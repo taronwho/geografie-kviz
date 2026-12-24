@@ -3077,15 +3077,15 @@ začínající vyhrává 49,9 %, únava rozhodne 0,5 % her.
 | Krkavec | 5 luceren, 4/5, Přelet | beze změny | |
 | Chobotnice | 4 lucerny, 3/4, Rychlá | beze změny | |
 
-Kolik her vyhraje balíček s kartou, když jsou ve hře všechny čtyři v konečné podobě (po 80 000 hrách na třech semínkách, u střídání botů
-60 000 a 120 000 her, náhodný rozptyl jednoho čísla asi 0,3 bodu):
+Kolik her vyhraje balíček s kartou, když jsou ve hře všechny čtyři v konečné podobě (první dva sloupce průměr ze tří semínek
+po 80 000 hrách, Mudrlant 60 000 her, poslední dva 120 000 her, náhodný rozptyl jednoho měření asi 0,3 bodu):
 
-| Karta | Smíšené balíčky | Balíčky hráčů | Mudrlant na obou stranách | Průměrný hráč |
-|---|---|---|---|---|
-| Havran | 51,1 % | 51,3 % | 50 % | 50,1 % |
-| Krkavec | 52,7 % | 53,3 % | 51,6 % | 51,6 % |
-| Kareta | 49,3 % | 50,6 % | 49,7 % | 49,4 % |
-| Chobotnice | 50,3 % | 50,1 % | 48,9 % | 48,9 % |
+| Karta | Smíšené balíčky | Balíčky hráčů | Mudrlant na obou stranách | Průměrný hráč | Silný hráč |
+|---|---|---|---|---|---|
+| Havran | 51,1 % | 51,3 % | 50 % | 50,1 % | 50,8 % |
+| Krkavec | 52,7 % | 53,3 % | 51,6 % | 51,6 % | 52,7 % |
+| Kareta | 49,3 % | 50,6 % | 49,7 % | 49,4 % | 49,2 % |
+| Chobotnice | 50,3 % | 50,1 % | 48,9 % | 48,9 % | 50,1 % |
 
 Krkavec je na horním kraji pásma 47 až 53 % a v balíčcích hráčů o tři desetiny nad ním (53,1, 53,6 a 53,1 %). Kdyby se měl ubrat, stačí jeden bod:
 4/4 má 49,1 a 50,7 %, 3/5 má 49 a 50,5 % (smíšené balíčky a balíčky hráčů, jedno semínko, na kterém měl krkavec 52,3 a 53,6 %).

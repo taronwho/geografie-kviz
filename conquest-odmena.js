@@ -60,7 +60,7 @@
     const placeWhy = (place, players) => (place && players && place >= players ? 'Za poslední místo nejsou XP ani věci do Hnízda.' : place > 3 ? 'XP a věci do Hnízda jsou za první tři místa.' : '');
     // Proč do Hnízda nic nepřišlo, i když hra odměnu dala
     const NEST_WHY = {
-        plno: `Dnešní ${DAILY} odměny do Hnízda už máš.`,
+        plno: `Do Hnízda dají odměnu jen první ${DAILY} hry dne.`,
         bez: 'Dobývání nosí i věci do Hnízda. První vejce ti do něj přinese Mudrlant na záložce Dnes.',
         pozdeji: 'Dobývání nosí i věci do Hnízda. Začneš ho vejcem od Mudrlanta, čeká na záložce Hrát.',
         ceka: 'Odměna do Hnízda dorazí, až se Hnízdo načte z účtu.'

@@ -588,7 +588,7 @@ test('Dobývání', { skip: !chromium && 'Playwright není nainstalovaný' }, as
         await tab.waitForFunction(() => (document.getElementById('dialog-overlay') || { dataset: {} }).dataset.title === 'Jak se hraje Dobývání');
         // Pět záložek (Základy, Útok, Stavby, Body, Pomůcky), souvislé věty; každá se vejde, tlačítko Dál vede na další
         for (const [tabId, pattern] of [['zaklady', /Hra se hraje na kola[\s\S]*Chci další kolo/], ['utok', /Zaútočit můžeš jen na území[\s\S]*nejrychleji/],
-            ['stavby', /palisádu, strážní věž, nebo důl[\s\S]*Bránit[\s\S]*2 body místo 1/], ['konec', /dostaneš 1 bod[\s\S]*regionů[\s\S]*Ankh vzkříšení[\s\S]*první tři místa máš XP a věci do Hnízda/],
+            ['stavby', /palisádu, strážní věž, nebo důl[\s\S]*Bránit[\s\S]*2 body místo 1/], ['konec', /dostaneš 1 bod[\s\S]*regionů[\s\S]*Ankh vzkříšení[\s\S]*První tři místa nosí peříčka a věci do Hnízda/],
             ['pomucky', /Tah navíc ti dá[\s\S]*50\/50 odebere[\s\S]*Ankh vzkříšení se nabídne/]]) {
             await tab.waitForSelector(`[data-cq-help="${tabId}"]`);
             assert.match(await tab.textContent('[data-cq-help]'), pattern, tabId);
@@ -2893,6 +2893,8 @@ test('Dobývání', { skip: !chromium && 'Playwright není nainstalovaný' }, as
                 await page.tab.waitForSelector('[data-cq-result] [data-cq-reward], [data-cq-result] [data-cq-no-reward]', { timeout: 15000 });
                 await page.tab.waitForFunction(() => [...document.querySelectorAll('[data-cq-nest] img')].every(img => img.complete));
                 await page.tab.waitForTimeout(500);
+                // (na snímek se počká, až zmizí zpráva o novém odznaku)
+                if (SHOTS) await page.tab.waitForFunction(() => !/nový odznak|poražen \d/i.test(document.body.innerText), null, { timeout: 25000 }).catch(() => {});
                 await shot(page.tab, `hnizdo-${name}-${width}-${colorScheme}`);
                 await resultFits(page.tab, height, `${name} ${size}`);
                 assert.deepEqual(page.log.errors, []);
@@ -2906,9 +2908,10 @@ test('Dobývání', { skip: !chromium && 'Playwright není nainstalovaný' }, as
             assert.match(await text(won.tab, '[data-cq-nest]'), /^Do Hnízda ?24 peříček/);
             assert.deepEqual(await conquestGrants(won.tab), [[DAY, 24]]);
             await won.context.close();
-            // Druhé místo v boji s boty: polovina peříček, materiál celý
+            // Druhé místo v boji s boty (plná hra šesti hráčů, nejdelší výsledek): polovina peříček, materiál celý
             const second = finished(2);
             const g = second.games[0];
+            ['zluta', 'fialova', 'oranzova'].forEach((colour, i) => g.players.push({ user: `x-${i}`, seat: 3 + i, flag_color: colour, emblem: ['lev', 'vlk', 'medved'][i], ready: true, score: 0, place: 4 + i }));
             for (const p of g.players.filter(x => x.user !== 'u-1')) {
                 const [was, now] = [p.user, `bot-${p.seat}`];
                 Object.assign(p, { user: now, bot: 'medium' });
@@ -2943,7 +2946,7 @@ test('Dobývání', { skip: !chromium && 'Playwright není nainstalovaný' }, as
             let full = Nest.parse(nestState());
             for (const [i, id] of ['x', 'y', 'z'].entries()) full = Nest.conquestReward(full, { id, place: 2, share: 100, at: Date.parse(`${DAY}T0${5 + i}:00:00Z`) }, { today: DAY, now: Date.parse(NOW) }).state;
             const plenty = await open(finished(), { ...inNest(), 'mudrlant.hnizdo': JSON.stringify(full) }, 'plno');
-            assert.match(await text(plenty.tab, '[data-cq-nest="plno"]'), /Dnešní 3 odměny do Hnízda už máš\./);
+            assert.match(await text(plenty.tab, '[data-cq-nest="plno"]'), /Do Hnízda dají odměnu jen první 3 hry dne\./);
             assert.equal((await conquestGrants(plenty.tab)).length, 3);
             await plenty.context.close();
         });

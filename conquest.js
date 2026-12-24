@@ -3938,7 +3938,7 @@
             'Tah navíc dostaneš hned za dobytí území s truhlou. Za dobytí domovského hradu soupeře máš o tah víc v příštím kole. Pevnost na tvém domovském hradu ti přidá tah v každém kole.',
             'Hra končí po nastaveném čase, nebo dřív, když všichni dohrají poslední kolo. Při shodě vyhraje, kdo bodů dosáhl dřív, a pak víc vyhraných bitev.',
             'Když přijdeš o všechna území, vrátí tě do hry pomůcka Ankh vzkříšení, nebo výhra v bitvě, ve které už jsi. Jinak hru jen sleduješ, nebo ji můžeš opustit.',
-            'Za první tři místa máš XP a věci do Hnízda, nejvýš 3× denně. Poslední místo nemá nic.'
+            'První tři místa nosí peříčka a věci do Hnízda, nejvýš 3× denně. Poslední místo nic nenosí.'
         ],
         pomucky: [
             'Pomůcky máš v zásobě a kolik jich máš, ukazuje rozcestník Dobývání. Tah navíc a 50/50 jdou v jedné hře použít jen jednou.',
