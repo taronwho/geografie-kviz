@@ -7187,6 +7187,14 @@ button.dv-side > b { margin-top: 4px; }
     .dv[data-tab="boti"]:has(> .dg-week) .dv-banner .du-hero { height: 54px; }
     .dv[data-tab="boti"] > .dg-week { min-height: 44px; padding-block: 1px 3px; }
 }
+@media (max-height: 700px) {
+    .dv[data-tab="boti"]:has(> .dg-week) { gap: 6px; padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+    .dv[data-tab="boti"]:has(> .dg-week) .dv-banner { min-height: 58px; }
+    .dv[data-tab="boti"]:has(> .dg-week) .dv-banner .du-hero { height: 50px; }
+    .dg-week + .dv-foes { gap: 5px; }
+    .dg-week + .dv-foes .dv-rank { gap: 3px; }
+}
+@container (max-height: 489px) { .dg-week + .dv-foes .dv-rank-head p { display: none; } }
 @media (max-width: 380px) {
     .dv-play:has(.dv-win-nest) { gap: 4px; padding-inline: 4px; }
     .dv-play:has(.dv-win-nest) svg { width: 17px; height: 17px; }
