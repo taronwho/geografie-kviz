@@ -42,7 +42,7 @@ test('lobby: správce odebere jen hráče, u kterého to server dovolí (can_kic
 test('lobby a zakládání: řádek, kdy hra odměnu nedá, místo podílu XP „Bez odměny“', () => {
     const duo = [seat('A', 'Jana', 0, 'cervena', { me: true, admin: true }), seat('B', 'Petr', 1, 'modra')];
     const html = C.lobbyDetailHtml({ game: lobbyGame({ max_players: 2, rewards_left: 3, reward_rule: 'aspon20' }, duo) });
-    assert.match(html, /data-cq-reward-note="info"[^]*Ve dvou je odměna, jen když hra potrvá aspoň 20 minut\./);
+    assert.match(html, /data-cq-reward-note="info"[^]*Ve dvou je odměna až od 20 minut hry\./);
     const limit = C.lobbyDetailHtml({ game: lobbyGame({ hours: 1, minutes: 60, rewards_left: 0, reward_rule: 'ok' }), botsOn: true });
     assert.match(limit, /data-cq-reward-note="warn"[^]*Dnes už máš odměnu za 3 hry/);
     assert.doesNotMatch(limit, /XP za hru/, 'podíl XP neslibuje, co hra nedá');
@@ -55,7 +55,7 @@ test('lobby a zakládání: řádek, kdy hra odměnu nedá, místo podílu XP �
     const draft = { map: 'evropa', preset: 'blesk', tempo: 'blesk', players: 2, vis: 'private', bots: { easy: 0, medium: 0, hard: 0 }, period: 'min5', minutes: 20, actions: 3 };
     const form = (rewardsLeft, extra = {}) => C.createHtml({ draft: { ...draft, ...extra }, maps: { evropa }, rewardsLeft });
     assert.match(form(3), /data-cq-reward-note="info"/);
-    assert.match(form(null), /data-cq-reward-note="warn"[^]*Ve dvou je odměna, jen když je hra aspoň na den\./, 'starší databáze má starší pravidlo');
+    assert.match(form(null), /data-cq-reward-note="warn"[^]*Ve dvou je odměna jen za hru aspoň na den\./, 'starší databáze má starší pravidlo');
     assert.match(form(null), /data-cq-xp-share>Bez odměny</);
     assert.match(form(0, { players: 4 }), /data-cq-xp-share>Bez odměny</);
     assert.doesNotMatch(form(3, { players: 4 }), /data-cq-reward-note/);
@@ -156,7 +156,7 @@ test('odpočty kola, konce hry a stáří tahu jdou podle hodin serveru (telefon
         assert.equal(C.periodLine(view, device), 'Další kolo za 2:30', `posun ${drift}`);
         const screen = plain(C.gameScreenHtml(view, { now: device }));
         assert.match(screen, /zbývá 15 min/, `posun ${drift}`);
-        assert.match(plain(C.recentHtml(view, device)), /před 3 min/, `posun ${drift}`);
+        assert.match(plain(C.recentHtml(view, { now: device })), /před 3 min/, `posun ${drift}`);
     }
     // Dohrané poslední kolo čeká na Ankh vyřazeného hráče
     const wait = C.viewOf(running({ round: { no: 1, ready: [], done: true, last: true, wait_until: at(45) } }), evropa, 'A');

@@ -1863,6 +1863,14 @@ test('boti mají robotí postavičku: Mudrlátko a Super Mudrlant svou, ostatní
     assert.match(lobby, /data-bot-face/);
 });
 
+test('konec hry: při stejných bodech i čase rozhodne místo ze serveru (víc vyhraných bitev), ne pořadí u stolu', () => {
+    const at = '2026-12-24T10:00:00Z';
+    const players = [{ id: 'A', seat: 0, score: 5, score_at: at, place: 2 }, { id: 'B', seat: 1, score: 5, score_at: at, place: 1 }, { id: 'C', seat: 2, score: 2, score_at: at, place: 3 }];
+    assert.deepEqual(C.rank(players).map(player => [player.id, player.place]), [['B', 1], ['A', 2], ['C', 3]]);
+    // V běžící hře (bez míst) zůstává společné místo
+    assert.deepEqual(C.rank(players.map(({ place, ...player }) => player)).map(player => player.place), [1, 1, 3]);
+});
+
 test('defeatedRobots: roboti botů, které hráč porazil (jednou každý, Robosovy ne)', () => {
     const bots = [{ id: 'b1', bot: 'medium', place: 3, score: 4 }, { id: 'b2', bot: 'medium', place: 4, score: 2 }, { id: 'b3', bot: 'easy', place: 2, score: 9 }, { id: 'h1', place: 1, score: 12 }, { id: 'b4', bot: 'medium', place: 1, score: 99 }];
     const robotId = (id) => C.robotOf({ id, bot: 'medium' }).id;

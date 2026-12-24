@@ -693,7 +693,7 @@
     // i čase rozhodne podle vyhraných bitev (schéma 108)
     const rank = (players) => {
         const at = (player) => { const time = parseTime(player.score_at) ?? Infinity; return player.score > 0 ? time : (time === Infinity ? Infinity : -time); };
-        const sorted = [...players].sort((a, b) => b.score - a.score || at(a) - at(b) || a.seat - b.seat);
+        const sorted = [...players].sort((a, b) => (a.place && b.place ? a.place - b.place : 0) || b.score - a.score || at(a) - at(b) || a.seat - b.seat);
         return sorted.map(player => ({ ...player, place: player.place || 1 + sorted.filter(other => other.score > player.score || (other.score === player.score && at(other) < at(player))).length }));
     };
     // Zdroje útoku: moje území sousedící s cílem, nejbližší (podle bodu popisku) první
@@ -2876,7 +2876,7 @@
             status = `Zbývá ${timeLeft((parseTime(game.ends_at) || now) - now)} · ${gameOut(game) ? 'všechna tvá území padla' : `Tahy ${budget.left}/${budget.total}`}`;
             button = `<button type="button" data-cq-play="${esc(game.id)}" class="${left ? GOLD_BUTTON : LIGHT_BUTTON} shrink-0"><i data-lucide="${left ? 'play' : 'map'}" class="h-4 w-4"></i>${left ? 'Hrát' : 'Mapa'}</button>`;
             // Vyřazený hráč může hru opustit a uvolnit si místo (schéma 108)
-            if (mine && game.can_quit) button += `<button type="button" data-cq="quit" data-game="${esc(game.id)}" class="${LIGHT_BUTTON} -ml-1 w-10 shrink-0 px-0" aria-label="Opustit hru ${esc(mapTitle(game.map))}" title="Opustit hru"><i data-lucide="log-out" class="h-4 w-4"></i></button>`;
+            if (mine && game.can_quit) button = `<span class="flex shrink-0 flex-col gap-1">${button}<button type="button" data-cq="quit" data-game="${esc(game.id)}" class="flex min-h-[2.25rem] items-center justify-center gap-1 rounded-xl px-2 text-[12.5px] font-black text-rose-700 active:scale-95 dark:text-rose-300" aria-label="Opustit hru ${esc(mapTitle(game.map))}"><i data-lucide="log-out" class="h-4 w-4"></i>Opustit</button></span>`;
         } else if (game.status === 'lobby') {
             const ready = (game.players || []).filter(player => player.ready).length;
             status = mine ? `Čeká na hráče · připraveno ${ready}/${(game.players || []).length}` : `${playersWord((game.players || []).length)} z ${game.max_players}`;

@@ -2238,7 +2238,7 @@
             }
             // Výsledky mých bitev, na které jsem nečekal v listu (zavřené čekání, návrat do hry)
             const results = res.results.filter(siege => !game.seenResults.has(siege.id) && !(move && move.siege && move.siege.id === siege.id));
-            results.forEach(siege => game.seenResults.add(siege.id));
+            if (!move) results.forEach(siege => game.seenResults.add(siege.id));
             // Další kolo: fajfky a odpočet hned; nové kolo (jiné období) = celý stav hry
             let periodChanged = false;
             if (res.round && game.state.round) {

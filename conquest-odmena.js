@@ -42,8 +42,8 @@
 
     // Proč hra odměnu nedala (výsledek hry)
     const WHY = {
-        limit: `Dnes už máš odměnu za ${DAILY} hry. Další dostaneš zítra.`,
-        kratka: `Hra ve dvou dá odměnu, jen když trvá aspoň ${DUO_MINUTES} minut.`,
+        limit: `Dnes už máš odměnu za ${DAILY} hry, další zítra.`,
+        kratka: `Hra ve dvou dá odměnu až od ${DUO_MINUTES} minut.`,
         nic: 'Odměnu dá jen hra, ve které aspoň jednou něco dobudeš.',
         malo: 'Odměnu dá jen hra, ve které odehraješ aspoň tři tahy a na konci máš body.',
         stara: 'Odměnu dá hra aspoň tří hráčů nebo hra aspoň na den, ve které odehraješ tři tahy a na konci máš body.',
@@ -57,15 +57,15 @@
     // a reward_rule ze serveru (null = databáze před schématem 108, platí její starší pravidlo)
     const note = ({ players = 0, max = 2, minutes = 0, left = null, rule = null }) => {
         const duo = rule ? rule !== 'ok' : (players >= 2 ? players : max) === 2;
-        if (!Number.isInteger(left) && !rule) return duo && minutes < OLD_DUO_MINUTES ? { tone: 'warn', text: 'Ve dvou je odměna, jen když je hra aspoň na den.' } : null;
+        if (!Number.isInteger(left) && !rule) return duo && minutes < OLD_DUO_MINUTES ? { tone: 'warn', text: 'Ve dvou je odměna jen za hru aspoň na den.' } : null;
         if (left === 0 && minutes < LONG_MINUTES) return { tone: 'warn', text: `Dnes už máš odměnu za ${DAILY} hry. Když hra skončí dnes, bude bez ní.` };
-        if (rule === 'kratka') return { tone: 'warn', text: `Bez odměny: hra ve dvou musí trvat aspoň ${DUO_MINUTES} minut.` };
-        return duo ? { tone: 'info', text: `Ve dvou je odměna, jen když hra potrvá aspoň ${DUO_MINUTES} minut.` } : null;
+        if (rule === 'kratka') return { tone: 'warn', text: `Bez odměny, ve dvou je až od ${DUO_MINUTES} minut hry.` };
+        return duo ? { tone: 'info', text: `Ve dvou je odměna až od ${DUO_MINUTES} minut hry.` } : null;
     };
     const leftText = (left) => (left > 0 ? `Dnes ještě ${games(left)} s odměnou` : `Dnešní ${DAILY} hry s odměnou už máš`);
     const noteHtml = (value, cls = '') => (value ? `<p data-cq-reward-note="${value.tone}" class="cq-reward-note cq-reward-${value.tone} flex items-center gap-1.5 rounded-xl px-2 py-1 text-[11.5px] font-bold leading-tight ${cls}"><i data-lucide="${value.tone === 'warn' ? 'ban' : 'award'}" class="h-3.5 w-3.5 shrink-0"></i><span class="min-w-0">${esc(value.text)}</span></p>` : '');
     // Rozcestník: kolik her s odměnou dnes zbývá (tři tečky a věta); null = databáze to neví
-    const leftHtml = (left) => (Number.isInteger(left) ? `<p data-cq-rewards-left="${left}" class="cq-rewards-left flex items-center gap-2 px-1.5 text-[12px] font-bold leading-tight text-slate-600 dark:text-slate-300"><span class="flex shrink-0 gap-1" aria-hidden="true">${Array.from({ length: DAILY }, (x, i) => `<span class="cq-reward-dot${i < left ? ' cq-reward-dot-on' : ''}"></span>`).join('')}</span><span class="min-w-0">${esc(leftText(left))}${left > 0 ? '' : ', hrát jde dál bez ní'}</span></p>` : '');
+    const leftHtml = (left) => (Number.isInteger(left) ? `<p data-cq-rewards-left="${left}" class="cq-rewards-left flex items-center gap-2 px-1.5 text-[12px] font-bold leading-tight text-slate-600 dark:text-slate-300"><span class="flex shrink-0 gap-1" aria-hidden="true">${Array.from({ length: DAILY }, (x, i) => `<span class="cq-reward-dot${i < left ? ' cq-reward-dot-on' : ''}"></span>`).join('')}</span><span class="min-w-0">${esc(leftText(left))}${left > 0 ? '' : ', hrát jde dál'}</span></p>` : '');
 
     // Karta odměny ve výsledku hry: odznak a XP, nebo proč odměna není. seal = pečeť (conquest.js), place a players = moje umístění
     const cardHtml = (reward, { seal = '', place = null, players = 0 } = {}) => {

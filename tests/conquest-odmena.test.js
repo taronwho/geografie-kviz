@@ -33,7 +33,7 @@ test('výsledek hry: důvod, proč odměna není, u posledního místa Bez XP, u
     const card = (reward, place = 1, players = 4) => Odmena.cardHtml(reward, { seal: '<svg></svg>', place, players });
     assert.match(card({ badge: true, xp: 150, left: 2 }), /data-cq-reward[^]*Odznak Dobyvatel · \+150 XP[^]*data-cq-reward-left>Dnes ještě 2 hry s odměnou\./);
     assert.match(card({ badge: false, xp: 47, share: 47 }, 2), /\+47 XP[^]*Hra s boty: 47 % XP/);
-    const why = { limit: /Dnes už máš odměnu za 3 hry\. Další dostaneš zítra\./, kratka: /jen když trvá aspoň 20 minut/, nic: /aspoň jednou něco dobudeš/, malo: /aspoň tři tahy a na konci máš body/, stara: /aspoň tří hráčů nebo hra aspoň na den/, cokoli: /Za tuhle hru odměna není\./ };
+    const why = { limit: /Dnes už máš odměnu za 3 hry, další zítra\./, kratka: /až od 20 minut/, nic: /aspoň jednou něco dobudeš/, malo: /aspoň tři tahy a na konci máš body/, stara: /aspoň tří hráčů nebo hra aspoň na den/, cokoli: /Za tuhle hru odměna není\./ };
     for (const [reason, text] of Object.entries(why)) {
         const html = card({ badge: false, xp: 0, reason, left: 0 });
         assert.match(html, new RegExp(`data-cq-no-reward="${reason}"`), reason);
@@ -53,17 +53,17 @@ test('výsledek hry: důvod, proč odměna není, u posledního místa Bez XP, u
 
 test('co říct o odměně předem: hra ve dvou, vyčerpané odměny dne, starší databáze; jinak nic', () => {
     const note = (value) => { const got = Odmena.note(value); return got && [got.tone, got.text]; };
-    assert.deepEqual(note({ max: 2, minutes: 20, left: 3 }), ['info', 'Ve dvou je odměna, jen když hra potrvá aspoň 20 minut.']);
-    assert.deepEqual(note({ players: 2, max: 6, minutes: 60, left: 3, rule: 'aspon20' }), ['info', 'Ve dvou je odměna, jen když hra potrvá aspoň 20 minut.'], 'zatím jen dva');
+    assert.deepEqual(note({ max: 2, minutes: 20, left: 3 }), ['info', 'Ve dvou je odměna až od 20 minut hry.']);
+    assert.deepEqual(note({ players: 2, max: 6, minutes: 60, left: 3, rule: 'aspon20' }), ['info', 'Ve dvou je odměna až od 20 minut hry.'], 'zatím jen dva');
     assert.equal(note({ players: 1, max: 4, minutes: 20, left: 3, rule: 'ok' }), null);
     assert.equal(note({ players: 3, max: 4, minutes: 20, left: 3, rule: 'ok' }), null);
     assert.equal(note({ players: 2, max: 2, minutes: 60, left: 3, rule: 'ok' }), null, 'hra ve dvou, která už dvacet minut trvá: rozhoduje server');
     assert.equal(note({ players: 3, max: 4, minutes: 60, left: 0, rule: 'ok' })[0], 'warn');
     assert.match(note({ max: 4, minutes: 60, left: 0 })[1], /Dnes už máš odměnu za 3 hry\. Když hra skončí dnes, bude bez ní\./);
     assert.equal(note({ max: 4, minutes: 1440, left: 0 }), null, 'dlouhá hra se do stropu nepočítá');
-    assert.deepEqual(note({ players: 2, max: 2, minutes: 10, left: 2, rule: 'kratka' }), ['warn', 'Bez odměny: hra ve dvou musí trvat aspoň 20 minut.']);
+    assert.deepEqual(note({ players: 2, max: 2, minutes: 10, left: 2, rule: 'kratka' }), ['warn', 'Bez odměny, ve dvou je až od 20 minut hry.']);
     // Databáze před schématem 108: pravidlo aspoň tři hráči, nebo hra aspoň na den
-    assert.deepEqual(note({ max: 2, minutes: 60 }), ['warn', 'Ve dvou je odměna, jen když je hra aspoň na den.']);
+    assert.deepEqual(note({ max: 2, minutes: 60 }), ['warn', 'Ve dvou je odměna jen za hru aspoň na den.']);
     assert.equal(note({ max: 2, minutes: 1440 }), null);
     assert.equal(note({ max: 3, minutes: 20 }), null);
 });
@@ -74,7 +74,7 @@ test('kolik her s odměnou dnes zbývá: tři tečky a věta, nula říká, že 
     assert.equal(dots(Odmena.leftHtml(3)), 3);
     assert.match(Odmena.leftHtml(1), /Dnes ještě 1 hra s odměnou/);
     assert.equal(dots(Odmena.leftHtml(1)), 1);
-    assert.match(Odmena.leftHtml(0), /Dnešní 3 hry s odměnou už máš, hrát jde dál bez ní/);
+    assert.match(Odmena.leftHtml(0), /Dnešní 3 hry s odměnou už máš, hrát jde dál/);
     assert.equal(dots(Odmena.leftHtml(0)), 0);
     assert.equal(Odmena.leftHtml(null), '', 'starší databáze nic neukáže');
     assert.match(C.mineHtml({ games: [], rewardsLeft: 2 }), /data-cq-rewards-left="2"/);
