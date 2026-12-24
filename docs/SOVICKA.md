@@ -118,3 +118,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [107. Hlídání, sklad a špatné datum: konec hlídání dá čas i sám, sklad během něj nestárne, vejce za sérii počká, Hnízdo podle času serveru, hlášení jen jednou (24. 12. 2026)](sovicka/107-hlidani-sklad-datum.md)
 - [108. Dva účty na jednom telefonu: každý má jen svoje Hnízdo, a Do hnízda se u obsazeného hnízda nejdřív zeptá (24. 12. 2026)](sovicka/108-dva-ucty-a-do-hnizda.md)
 - [110. Hádej, kde jsem a Hádej, co jsem: nejnovější nápověda vždy vidět i s klávesnicí, po známém městě žádná otázka na polohu (24. 12. 2026)](sovicka/110-hadej-hratelnost.md)
+- [111. Hádej, kde jsem: revize hratelnosti, jiná jména a místa jen pro tipování, směr podle mapy, opravené údaje, neznámé místo zdarma, Mapa tipů a sdílení (24. 12. 2026, platí od 26. 12.)](sovicka/111-hadej-kde-revize.md)
