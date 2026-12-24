@@ -1024,7 +1024,7 @@ Návrh pro duel, ve stejném duchu:
    tahy soupeře, rozdělená do dvou lekcí. Mudrlant jako rozhodčí (`mudrlant-rozhodci.webp`) ukazuje krok po kroku, zvýrazní jen to, na
    co se má klepnout, nic jiného nejde. Otázka je připravená a snadná, čas při lekci stojí. Hra je postavená tak, že vyjde při
    správné i špatné odpovědi. Hrdina hráče má obrázek jeho parťáka, ale čísla jsou pevná (výdrž 24), ať lekce vždy vyjde stejně.
-3. **Návod Jak se hraje** je hotový jako jedenáct stránek po obrázcích (85.31), ne záložky.
+3. **Návod Jak se hraje** je hotový jako dvanáct stránek po obrázcích (85.31), ne záložky.
 4. **Tip v pravou chvíli:** když se ve skutečné hře poprvé objeví Lest, Prostředí nebo prázdný balíček, Mudrlant to jednou bublinou
    připomene.
 5. Lekce jde kdykoli spustit znovu z nabídky duelu, vždy přeskočit, krátké věty pro děti, bez výpustek. Že je hráč viděl, se
@@ -1583,7 +1583,7 @@ zahodí, příprava balíčku zůstane.
 | `duel-odmeny.js` | `MudrlantDuelOdmeny` | odměny za hru: kolik XP, denní strop, každá hra jen jednou, bez DOMu (85.35) |
 | `duel-odmeny-ui.js` | `MudrlantDuelOdmenyUi` | pás s odměnou v okně výsledku, čísla před hrou, náhled (85.35) |
 | `duel-texty.js` | `MudrlantDuelTexty` | všechny věty na kartách podle čísel z katalogu: krátký text, detail v blocích, slova a jejich tvary (85.31) |
-| `duel-navod-ui.js` | `MudrlantDuelNavod` | návod Jak se hraje, jedenáct stránek po obrázcích (85.31) |
+| `duel-navod-ui.js` | `MudrlantDuelNavod` | návod Jak se hraje, dvanáct stránek po obrázcích (85.31) |
 | `duel-hrdina-ui.js` | `MudrlantDuelHrdina` | okno Tvůj hrdina a tři řádky Co hrdina ovlivňuje pro okno, hru i návod (85.38) |
 | `duel-lekce.js` | `MudrlantDuelLekce` | hrané lekce Základy a Taktika: připravené hry, kroky, tahy soupeře a otázky, bez DOMu (85.24) |
 | `duel-lekce-ui.js` | `MudrlantDuelLekceUi` | vrstva lekce: ztlumení, zlatý rámeček, bublina, konec lekce a nabídka Taktiky (85.24) |
@@ -1844,7 +1844,7 @@ Nad tvorem stojí „−2 výdrže“ a pod tím „jed vzal i zbylých 5“, z�
 Ptakopysk porazil Ježuru.“ Když by tvor padl i bez jedu, o jedu se nemluví. Karty Ptakopyska, Tarantule, Nágy a Wyverny říkají „Je
 jedovatý: tvor, kterému v boji ubere výdrž, je hned poražený.“
 
-**Návod Jak se hraje** (`duel-navod-ui.js`): jedenáct stránek, na každé velký obrázek ze hry a nejvýš tři krátké věty.
+**Návod Jak se hraje** (`duel-navod-ui.js`): dvanáct stránek, na každé velký obrázek ze hry a nejvýš tři krátké věty.
 
 | Stránka | Co se hráč dozví |
 |---|---|
@@ -1855,6 +1855,7 @@ jedovatý: tvor, kterému v boji ubere výdrž, je hned poražený.“
 | Odkrytý tvor | kdo se odkryje, že se nebrání a že na něj smí hned i právě zahraný tvor (85.44) |
 | Hlídka | na koho útočit nejde a proč, jak Hlídku poznat |
 | Další karty | Pomůcka, Prostředí a Lest, každá s jednou kartou jako příkladem, a Vejce: kdy se vylíhne a že ho jde rozbít |
+| Na co si dát pozor | co hráče překvapí: plná ruka, prázdný balíček, rozbité vejce a podobně (85.46) |
 | Kdo je na koho silnější | šest skupin podle `GROUPS[].prey` |
 | Tvůj hrdina | portrét hráčova hrdiny, co hrdina ovlivňuje (stejné tři řádky jako v 85.38), kdo jím smí být |
 | Co znamenají ikony | rada hrdiny a všechny ikony ze hry, jediná stránka, která se posouvá |
@@ -2827,9 +2828,9 @@ silnému hráči s běžným a s útočným balíčkem:
 - **Dvojitý útok:** odkryje ho jen ten útok, který mířil na hrdinu.
 - **Schopnost, která ubírá výdrž hrdinovi,** neodkrývá (albatros, krtník). Rozhoduje, na koho útok mířil, takže odkrývá i útok, který Lest Hejno
   přesměrovala.
-- **Bez ztráty výdrže hrdiny** jsou rozbité vejce, přivolaní tvorové bez karty (kuřátko, vrabčík), návrat do ruky, fénixův první návrat a Dělá mrtvého.
+- **Bez ztráty výdrže hrdiny** jsou rozbité vejce, kuřátko a vrabčík (i když je někdo zahrál z ruky, 85.46), návrat do ruky, fénixův první návrat a Dělá mrtvého.
 - **Silnější útok po odpovědi** nemá vejce ani tvor zahraný až po odpovědi. Vylíhlý tvor ho má.
-- Když poslední výdrž ztratí oba hrdinové najednou, je to remíza.
+- Když poslední výdrž ztratí oba hrdinové najednou, je to remíza. Poslední rána útokem na hrdinu je výhra (85.46).
 
 **Čísla karet.** Druhy se měřily dvěma způsoby hry, silným a průměrným (120 000 až 160 000 her, ±0,4 až 0,5). Upravené druhy, vždy o 1:
 
@@ -2959,3 +2960,46 @@ boty ale zbývá kolem poloviny her. Volný výběr šestky to jen dorovná, nov
 
 **Testy:** `tests/duel-losovani.test.js` (stejná šance všech karet, stropy, různost po sobě, vlastní tvorové, ruční výběr, vlastní za půjčeného, vejce, přijetí serverem),
 `tests/e2e-duel.test.js` (Namíchat, okna výměny a Vrátit na 320, 360 a 390 px), `tests/e2e-duel-michani.test.js` (Namíchat před Odvetou).
+
+### 85.46 Kontrola pravidel ze všech stran (24. 12. 2026)
+
+Přání uživatele: „důkladnou kontrolu logicky hry karetní duel ze všech možných úhlů, jestli tam nejsou nějaké díry a nesrovnalosti“. Pět
+nezávislých kontrol: pravidla proti textům karet, statisíce náhodných partií se stálými podmínkami, hra dvou lidí a server, průběh a odměny,
+strategie. Každý nález se před opravou ověřil spuštěním a každá oprava má test (`tests/duel-kontrola.test.js`, ostatní u svých oblastí).
+
+**Pravidla v boji**
+
+| Situace | Dřív | Teď |
+|---|---|---|
+| Ara, strakapoud nebo výr virginský útočí na Hlídku na Pískovcové skále | skála jim útok snížila, i když ho podle karty nic nesníží | uberou plný počet |
+| Puštíka bělavého zachránila Lest Dělá mrtvého | vyšší útok nedostal | dostane ho, výdrž přece ztratil |
+| Lest Dělá mrtvého a Fénix, který se ještě nevrátil | Lest se spotřebovala a Fénix zůstal s 1 výdrží | Fénix se vrátí sám, Lest počká na jiného tvora |
+| Fénix porazí Ostružiní uprostřed vlastního útoku | po návratu zaútočil dál | návratem jeho útok končí |
+| Sovice sněžná, kterou soupeř odhalil před jejím prvním útokem | znovu se neskryla | po prvním útoku se skryje vždycky |
+| Beruška a pták, kterého zachránila Lest | jed ho porazil podruhé | zůstane na poli |
+| Lest Varovné barvy a útočník, který v boji padl | Lest se spotřebovala nadarmo | počká na dalšího útočníka |
+| Poslední rána hrdinovi, který má Varovné barvy, a útočník s 1 až 2 výdržemi na hrdinovi | remíza | výhra, hra končí poslední ranou |
+| Kuřátko nebo vrabčík zahraný z ruky (Lest Kukaččí vejce, návrat do ruky) | jeho porážka stála hrdinu výdrž | nestojí nikdy, stejná karta znamená vždycky totéž |
+| Užovka zaútočí na vejce | vejce bylo „uspané“ | na vejce to neplatí |
+| Páv s Vějířem, kterému útok neubral nic | v tahu nebylo nic vidět | ukáže se zásah bez ztráty |
+
+**Hra dvou lidí:** porážky se vždycky počítají nejdřív u hráče na tahu. Telefon druhého hráče počítá hru zrcadlově a pořadí událostí se dřív mohlo
+lišit od serveru. Další opravy jsou v 98.27.
+
+**Náhled a texty**
+
+- Náhled útoku a zahrání řekne i to, co by hráč přehlédl: karta, která by teď přišla nazmar (`Nahled.warn`), a prázdný balíček, za který hrdina
+  ztratí výdrž. Přesnější jsou i detaily karet, kde se text a engine rozcházely.
+- Návod má stránku **Na co si dát pozor** (`meze`).
+- Okno s okruhy a výsledek odpovědi říkají i vyšší útok tvorů na poli, dřív jen lucernu.
+- U hrdiny s malým oborem se okruhy během hry vyčerpají (každý jde vybrat dvakrát). Text proto zní „Dokud v něm zbývají okruhy, je z něj
+  jeden ze tří v tahu.“
+
+**Průběh hry**
+
+- **Otázka se nenačte:** bez internetu nemají otázku okruhy, které se ptají obrázkem (17 ze 115), a hra proti botovi se tam zastavila. V okně je
+  teď vedle Zkusit znovu i **Vybrat jiný okruh**: hráč otázku neviděl a čas neběžel, takže nic nezíská. Proti lidem tlačítko není.
+- Obrázek, který se po návratu do hry nenačte, to napíše. Dřív zůstal prázdný rámeček.
+- **Co se stalo** dostane odpověď hned s novým stavem. Kdo aplikaci zavřel těsně po odpovědi, tomu řádek chyběl.
+- **Příprava balíčku:** půjčí se nejdřív druhy, které hráč doma nemá ani jako mládě. Když se doma mezi přípravou a hrou něco změní, půjčení
+  tvorové zůstanou a vymění se jen ti, kdo už nesedí.

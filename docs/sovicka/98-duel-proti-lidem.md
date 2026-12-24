@@ -290,6 +290,7 @@ pod sebou. Obrázek k otázce je malý a jde zvětšit. Vlastní otázka zůstá
 - **XP (rozhodnuto):** výhra 100, prohra 10, s kamarádem i s cizím stejně. Remíza 50 a vzdání nic se berou z 85.35.
 - **Strop 150 XP denně společný s boty.** Duel je jedna hra. Hlídá ho dál zařízení a účet jako dnes, server potvrdí jen výsledek.
 - **Vydání jednou:** `duel_claim` vrátí `claimed_now` jen poprvé, i ze dvou zařízení, stejně jako `conquest_claim`. Nevyzvednutá odměna počká 7 dní.
+  Telefon si hru před vyzvednutím zapíše (`save.owed`), takže XP nezmizí, ani když se odpověď serveru ztratí (98.27).
 - **Odvaha a odpovědi** jako proti botům: 10 bodů za dohranou hru, odpovědi do oborů, poznaných položek a Mých chyb.
 - **Nadhánění XP s kamarádem se nevyplatí.** Dva kamarádi, kteří se střídají v prohrávání, naplní strop dvěma až třemi hrami. Obyčejný Mix
   dá 185 až 220 XP za 4 až 6 minut bez stropu (85.35). Zvláštní omezení pro kamarády tedy není potřeba.
@@ -887,3 +888,20 @@ začne se stejnými balíčky, až ji zmáčknou oba.
 - `tests/duel-lide-michani.test.js`: logika nad databází v paměti, s výpadkem každého volání. Telefony jsou společné s `tests/duel-lide.test.js`
   (`tests/duel-lide-telefony.js`).
 - `tests/e2e-duel-michani.test.js`: dvě okna aplikace, všechny obrazovky na 360×640 a 390×780 světle i tmavě, čas nad každým oknem.
+
+### 98.27 Opravy z kontroly (24. 12. 2026)
+
+Kontrola z 85.46 hrála přes skutečnou logiku serveru a schválně přerušovala síť. Opravené věci, databáze se nemění:
+
+- **Ztracená odměna:** server označil odměnu za vyzvednutou a odpověď se cestou ztratila. Podruhé vrátil `claimed_now: false` a XP nepřišlo nikdy.
+  Telefon si teď hru zapíše před dotazem (`Odmeny.createClaims`, `save.owed`) a vyplatí ji podle záznamu. Záznam smaže po výplatě, nebo když server
+  odpoví 403. Za duel z minulého dne XP nejsou a okno to řekne.
+- **Rada při jiné verzi:** když měli oba hráči různou verzi, oba četli, že si mají aplikaci zavřít a otevřít. Telefon teď zjistí živou verzi a kdo ji
+  už má, čte „Čeká se, až si tvůj přítel aktualizuje aplikaci.“
+- **Změna nabídky karet bez změny pravidel** (`duel-vyber-ui.js`, `duel-losovani.js`) nechala otisk enginu stejný a server balíček odmítl nesrozumitelnou
+  chybou. Aplikace proto posílá i otisk přípravy (`PRIPRAVA` v `duel-verze.js`). Když se liší, server si nahraje čerstvou, a když balíček nesedí
+  ani potom, řekne, že vyšly nové karty.
+- **Pozdní otázka** po vypršení času hlásí „Čas na otázku už vypršel.“, dřív „Nejdřív vyber okruh.“
+- **Půjčení tvorové** proti lidem: druh, který hráč vyměnil za jiný nebo ho má doma, se nabídne, jen když jiný nezbyl.
+
+Testy: `tests/duel-odmeny.test.js`, `tests/duel-lide.test.js`, `tests/duel-losovani.test.js`, `tests/duel-motor.test.js`, `tests/sql-duel-server.test.js`.

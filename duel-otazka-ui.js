@@ -54,7 +54,7 @@
         };
         const topicsHtml = ({ opts, heroName, atk = 0 }) => `
             <div class="du-sheet du-sheet-topic" data-du="okruhy" role="dialog" aria-label="Vyber si okruh otázky">
-                <div class="du-sheet-head">${img(`${ART}/mudrlant-otazka.webp`, 'du-sheet-owl')}<div><h2>Vyber si okruh otázky</h2><p>Za správnou odpověď dostaneš v tomhle tahu 1 lucernu navíc${atk ? ` a tvoji tvorové na poli útok o ${atk} vyšší` : ''}.</p></div>${timeHtml(R.TOPIC_SECONDS)}</div>
+                <div class="du-sheet-head">${img(`${ART}/mudrlant-otazka.webp`, 'du-sheet-owl')}<div><h2>Vyber si okruh otázky</h2><p>Správná odpověď ti dá v tomhle tahu 1 lucernu navíc${atk ? ` a tvorům na poli útok o ${atk} vyšší` : ''}.</p></div>${timeHtml(R.TOPIC_SECONDS)}</div>
                 ${barHtml}
                 <div class="du-topics">${opts.map((opt, i) => topicTile(opt, i, heroName)).join('')}</div>
             </div>`;

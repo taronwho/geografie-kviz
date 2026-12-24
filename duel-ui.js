@@ -213,12 +213,14 @@
         };
         // Šipka míří na cíl: pruh uprostřed řekne slovy, jak dopadnou oba
         const aimedAt = (u, target) => { const item = target === null ? null : previews[target]; if (!sayTimer) board.panel(item ? Nahled.panel(item.r, faceHtml(FOE)) : '', item ? 'nahled' : ''); };
+        // Karta, na kterou stačí lucerna z Čtyřlístku, je taky ještě možný tah
+        const cloverPlay = () => G.st.p[ME].clover && Duel.legalActions({ ...G.st, p: G.st.p.map((x, i) => (i === ME ? { ...x, mana: x.mana + 1 } : x)) }, ME).some(a => a.type === 'play');
         const refresh = () => {
             if (!G || !board.root()) return;
             const acts = myMain() && !busy ? Duel.legalActions(G.st, ME) : [];
             const moves = acts.filter(a => a.type === 'play' || a.type === 'attack');
             const asked = sure > now();
-            const end = myMain() ? { text: asked ? 'Opravdu ukončit?' : 'Konec tahu', sure: asked, done: !moves.length && !busy } : { text: G.st.phase === 'over' ? 'Konec hry' : 'Konec tahu' };
+            const end = myMain() ? { text: asked ? 'Opravdu ukončit?' : 'Konec tahu', sure: asked, done: !moves.length && !busy && !cloverPlay() } : { text: G.st.phase === 'over' ? 'Konec hry' : 'Konec tahu' };
             makePreviews(acts);
             board.mark(G.st, { sel, acts, end: myMain() ? end : null, locked: busy || !myMain(), previews });
             if (!sayTimer) board.panel(tahani.active() ? '' : panelFor());
@@ -729,7 +731,7 @@
             if (!myMain() || busy) return;
             tahani.reset();
             const can = (type) => Duel.legalActions(G.st, ME).some(a => a.type === type);
-            const moves = [can('play') ? 'zahrát kartu' : '', can('attack') ? 'zaútočit' : ''].filter(Boolean).join(' nebo ');
+            const moves = [can('play') ? 'zahrát kartu' : cloverPlay() ? 'použít Čtyřlístek a zahrát kartu' : '', can('attack') ? 'zaútočit' : ''].filter(Boolean).join(' nebo ');
             if (moves && sure <= now() && !G.guide) {
                 sel = null;
                 sure = now() + 3500;
