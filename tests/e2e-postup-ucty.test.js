@@ -65,7 +65,7 @@ test('postup podle účtu: dva účty na jednom telefonu', { skip: !chromium && 
         for (const [id, account] of Object.entries(accounts)) account.profile.id = id;
         const context = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 360, height: 640 }, reducedMotion: 'reduce', acceptDownloads: true });
         await context.addInitScript(() => { window.MUDRLANT_NUMERIC_RATE = 0; });
-        const base = { 'mudrlant.variant': 'choices', 'mudrlant.account': '"host"', 'mudrlant.tutorial': { how: 'done' }, 'mudrlant.tips': { off: true }, 'mudrlant.nickDone': true, 'mudrlant.nickAsked': [A, B], 'mudrlant.avatarAsked': [A, B], ...seed };
+        const base = { 'mudrlant.variant': 'choices', 'mudrlant.account': '"host"', 'mudrlant.tutorial': { how: 'done' }, 'mudrlant.tips': { off: true }, 'mudrlant.nickDone': true, ...seed };
         await context.addInitScript((data) => {
             if (localStorage.getItem('test.seeded')) return;
             localStorage.setItem('test.seeded', '1');

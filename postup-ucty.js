@@ -89,13 +89,15 @@
         const phone = (keys) => Object.fromEntries(keys.map(key => [key, get(key)]).filter(([, raw]) => raw !== null));
         const readName = (name) => parse(get(P + name));
         const copyFor = (id) => Klice.copy(readName, id);
-        // Účty, které na telefonu už hrály
+        // Účty, které na telefonu už hrály. Hnízdo, počítadla a ochrany je znají až od 24. 12. 2026, starší přihlášení prozradí jen otázka na
+        // přezdívku a obrázek, dárky a připsaná XP
         const known = () => {
             const at = (name) => { const value = readName(name); return isObject(value) ? value : {}; };
+            const ids = (name) => { const value = readName(name); return Array.isArray(value) ? value : []; };
             const met = at('hnizdoUcet').met;
-            const { to, ...shares } = at('bonusUcty');
-            return [...new Set([...(Array.isArray(met) ? met : []), ...Object.keys(shares), ...Object.keys(at('ochranaUcty')), ...Object.keys(at('duelUcty')), ...Object.keys(isObject(at('bets').users) ? at('bets').users : {})])]
-                .filter(id => typeof id === 'string' && id);
+            const maps = ['bonusUcty', 'ochranaUcty', 'duelUcty', 'giftSeen', 'pushOffer', 'tourXpClaim', 'conquestPaid'].flatMap(name => Object.keys(at(name)).filter(id => id !== 'to' && id !== 'host'));
+            return [...new Set([...(Array.isArray(met) ? met : []), ...maps, ...ids('nickAsked'), ...ids('avatarAsked'), ...Object.keys(isObject(at('bets').users) ? at('bets').users : {})])]
+                .filter(id => typeof id === 'string' && /^[0-9a-f-]{36}$/i.test(id));
         };
 
         // --- Výměna ---

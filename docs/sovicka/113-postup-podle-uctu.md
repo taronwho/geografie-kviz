@@ -72,7 +72,7 @@ Rozhodnutí uživatele z 24. 12. 2026: když se na jednom telefonu střídají d
 | Odhlášení a hraní dál bez účtu | patří poslednímu účtu |
 | Přihlásí se jiný účet | postup prvního se odloží, druhý má jen svoje |
 | Účet je na telefonu poprvé | začne prázdný a dostane, co má v účtu. XP nahraná, než účet odpoví, se přičtou právě jednou. Poznané položky z účtu nesplní týdenní cíl, odznaky se neslaví podruhé a uložený vzhled se nepřepíše |
-| První spuštění po aktualizaci, na telefonu už hrály dva účty | postup patří tomu, kdo se tu naposledy sloučil. Druhý dostane jednou kopii toho, co je jen v telefonu, bez XP a odznaků, ty má v účtu |
+| První spuštění po aktualizaci, na telefonu už hrály dva účty | postup patří tomu, kdo se tu naposledy sloučil. Každý další účet, který tu kdy byl přihlášený, dostane jednou kopii toho, co je jen v telefonu, bez XP a odznaků, ty má v účtu |
 | Host se přihlásí k účtu, který tu má balíček | počítadla se sečtou, sbírky a odměny sjednotí, XP platí vyšší. Nic se nepřičte dvakrát |
 | Pád uprostřed výměny | od zapsané značky jsou v balíčcích oba celí, výměna se příště zopakuje |
 | Rozehraná výzva nebo zápas turnaje | čeká na svého hráče, druhému se nenabídne |

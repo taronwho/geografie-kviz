@@ -272,6 +272,18 @@ test('Přechod: kdo byl na telefonu naposledy, má všechno, další známý ú�
     full.limit = Infinity;
     assert.equal(open(full).bundles().length, 2);
 });
+test('Přechod: účet, který tu hrál, než ho začala znát Hnízda a počítadla, dostane kopii taky. Kdo tu nehrál, začíná od nuly', () => {
+    for (const trace of [{ nickAsked: [B] }, { avatarAsked: [A, B] }, { giftSeen: { [B]: ['d1'] } }, { tourXpClaim: { [B]: 1 } }, { conquestPaid: { [B]: [] } }, { pushOffer: { [B]: { n: 1 }, host: 1 } }, { bets: { users: { [B]: {} } } }]) {
+        const box = phoneOf(A, life(A, 3), Object.fromEntries(Object.entries(trace).map(([name, value]) => [`mudrlant.${name}`, JSON.stringify(value)])));
+        assert.deepEqual(open(box).bundles(), [B], JSON.stringify(trace));
+        auth(box, B);
+        assert.equal(JSON.parse(open(box).read('mudrlant.stats')).who, A);
+        // Podruhé už kopii nedostane nikdo a C začíná od nuly
+        auth(box, C);
+        assert.equal(open(box).read('mudrlant.stats'), null);
+        same(box, A, life(A, 3));
+    }
+});
 test('Návrat na starší verzi aplikace a zpět: nikomu nic neubude, kdo hrál ve starší, má i dny z ní', () => {
     const box = both();
     // Starší verze: hraje A i B do stejných klíčů, majitele nezná a podpis z postupu zahodí
