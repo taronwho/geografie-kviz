@@ -257,7 +257,7 @@
         if (has(t, 'pancir') && !ignore) { dmg -= 1; info.pancir = 1; }
         if (has(t, 'svine') && !ignore) { dmg -= 2; info.svine = 2; }
         const e = envDef(st);
-        if (e && e.guardShield && has(t, 'hlidka') && !ignore) { dmg -= e.guardShield; info.skala = e.guardShield; }
+        if (e && e.guardShield && has(t, 'hlidka')) { dmg -= e.guardShield; info.skala = e.guardShield; }
         if (dmg <= 0) { ev.push(info); return 0; }
         const poison = kind === 'boj' && src && !isEgg(t) && (has(src, 'jed') || (has(src, 'jedptaci') && t.g === 'ptak'));
         // Jed rozhodl, jen když by tvorovi po ztrátě v boji ještě něco zbylo: left = kolik výdrže vzal navíc, ptaci = beruška a pták
@@ -266,10 +266,9 @@
         info.n = dmg;
         if (poison) info.jed = true;
         ev.push(info);
-        if (t.h <= 0) saveFromDeath(st, s, t, ev);
-        // Až po záchraně: kdo díky Lsti zůstal s 1 výdrží, taky poprvé ztratil výdrž
         const enrage = abOf(t).enrage;
         if (enrage && !t.enr && t.h > 0) { t.enr = true; t.a += enrage; ev.push({ type: 'buff', side: s, u: t.u, a: enrage, why: 'enrage', by: t.u }); }
+        if (t.h <= 0) saveFromDeath(st, s, t, ev);
         // Škrcení (užovka): tvor, kterého zraní v boji, příští tah neútočí
         if (kind === 'boj' && src && has(src, 'skrceni') && t.h > 0) { t.frz = 1; ev.push({ type: 'freeze', side: s, u: t.u, by: src.u, why: 'skrceni' }); }
         return dmg;
@@ -278,8 +277,7 @@
     const saveFromDeath = (st, s, t, ev) => {
         if (isEgg(t)) return false;
         if (has(t, 'feign')) { dropKw(t, 'feign'); t.h = 1; ev.push({ type: 'feign', side: s, u: t.u }); return true; }
-        // Fénix se poprvé vrátí sám a s plnou výdrží, Lest by mu jen uškodila, proto počká
-        if (s !== st.cur && !t.rb && takeSecret(st, s, 'mrtvy-brouk', ev, { u: t.u })) { t.h = 1; return true; }
+        if (s !== st.cur && takeSecret(st, s, 'mrtvy-brouk', ev, { u: t.u })) { t.h = 1; return true; }
         return false;
     };
     const healCreature = (s, c, n, ev, by) => {
@@ -310,9 +308,8 @@
     };
     const hasSecret = (st, s, id) => s !== st.cur && st.p[s].secrets.some(x => x.id === id);
 
-    // Za koho hrdina ztratí výdrž: za každého tvora kromě kuřátka a vrabce z hejna. Ti se nepočítají nikdy, ani když je někdo zahrál
-    // z ruky (Lest Kukaččí vejce, návrat do ruky), aby stejná karta na poli neznamenala pokaždé něco jiného (85.46). Vejce tvor není
-    const countsLoss = (c) => !isEgg(c) && !c.tok && !K.TOKENS[c.id];
+    // Za koho hrdina ztratí výdrž: za každého tvora z karty. Vejce tvor není a přivolaní tvorové (vrabec, kuře) kartu nemají
+    const countsLoss = (c) => !isEgg(c) && !c.tok;
     // Úklid po zásazích: tvorové s výdrží 0 se vracejí domů (fénix se jednou vrátí s plnou výdrží), konec hry podle hrdinů
     const cleanup = (st, ev) => {
         const lost = [0, 0];
@@ -654,18 +651,15 @@
         if (has(a, 'skryty')) {
             dropKw(a, 'skryty');
             ev.push({ type: 'stealth-off', side: s, u: a.u });
+            if (has(a, 'restealthOnce')) { dropKw(a, 'restealthOnce'); a.hn = true; }
         }
-        // Rozhoduje první útok, i když ji předtím odhalil soupeř
-        if (has(a, 'restealthOnce')) { dropKw(a, 'restealthOnce'); a.hn = true; }
         // Ježura se útokem rozvine a zásahy ji už zraňují naplno
         if (has(a, 'svine')) dropKw(a, 'svine');
         // Lsti soupeře na útok
         if (takeSecret(st, foe, 'ostruzini', ev, { u: a.u })) {
-            const life = a.rb;
             hurt(st, s, a, 3, null, 'lest', ev);
             cleanup(st, ev);
-            // Koho to porazilo, ten už nezaútočí, ani Fénix, který se hned vrátil
-            if (st.win || !side.board.includes(a) || a.h <= 0 || life !== a.rb) return '';
+            if (st.win || !side.board.includes(a) || a.h <= 0) return '';
         }
         if (d && !isEgg(d) && takeSecret(st, foe, 'ukryt', ev, { u: d.u })) { ev.push({ type: 'miss', side: s, u: a.u }); return ''; }
         if (!d && st.p[foe].board.length < R.BOARD_MAX && takeSecret(st, foe, 'hejno', ev)) {
@@ -694,12 +688,10 @@
             }
             // Hořká kapka: pták, který berušku zraní, se vrací domů
             if (!calm && has(d, 'jedptaci') && a.g === 'ptak' && dealt > 0 && a.h > 0) { a.h = 0; ev.push({ type: 'hit', side: s, u: a.u, n: 0, jed: true, kind: 'boj', why: 'jedptaci', by: d.u }); saveFromDeath(st, s, a, ev); }
-            // Koho beruška sama zranila, toho už porazil její zásah. Kdo díky Lsti zůstal s 1 výdrží, tomu podruhé neublíží
-            if (has(a, 'jedptaci') && d.g === 'ptak' && back > 0 && dealt <= 0 && d.h > 0) { d.h = 0; ev.push({ type: 'hit', side: foe, u: d.u, n: 0, jed: true, kind: 'boj', why: 'jedptaci', by: a.u }); saveFromDeath(st, foe, d, ev); }
+            if (has(a, 'jedptaci') && d.g === 'ptak' && back > 0 && d.h > 0) { d.h = 0; ev.push({ type: 'hit', side: foe, u: d.u, n: 0, jed: true, kind: 'boj', why: 'jedptaci', by: a.u }); saveFromDeath(st, foe, d, ev); }
             if (!calm && abOf(d).freezeAttacker && a.h > 0) { a.frz = 1; ev.push({ type: 'freeze', side: s, u: a.u, by: d.u }); }
             const killed = d.h <= 0 && !isEgg(d);
-            // Útočník, který padl už v boji, po útoku nic ztratit nemůže, Lest proto počká na dalšího
-            if (a.h > 0 && takeSecret(st, foe, 'varovne-barvy', ev, { u: a.u })) hurt(st, s, a, 2, null, 'lest', ev);
+            if (takeSecret(st, foe, 'varovne-barvy', ev, { u: a.u })) hurt(st, s, a, 2, null, 'lest', ev);
             cleanup(st, ev);
             if (killed && !st.win && side.board.includes(a) && a.h > 0) {
                 const k = abOf(a).onKill;
@@ -710,9 +702,6 @@
             }
             return '';
         }
-        // Hra končí ve chvíli, kdy hrdina přijde o poslední výdrž. Lest poraženého hrdiny už z výhry remízu neudělá
-        checkWin(st, ev);
-        if (st.win) return '';
         if (takeSecret(st, foe, 'varovne-barvy', ev, { u: a.u })) hurt(st, s, a, 2, null, 'lest', ev);
         cleanup(st, ev);
         return '';

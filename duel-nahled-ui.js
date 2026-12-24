@@ -5,7 +5,6 @@
 //   loss = [moje, soupeřova] výdrž, kterou hrdinové ztratí za poražené tvory, end = 'win' | 'loss' | 'draw' | '' (85.44).
 // - chip(výsledek) = štítek na kartě cíle (nahoře cíl, dole hráčův tvor), panel(výsledek) = věty uprostřed, když šipka míří na cíl,
 //   say(výsledek) = totéž slovy pro čtečku.
-// - warn(stav, karta) = věta u karty z ruky, když by teď její účinek přišel nazmar nebo by hrdina ztratil výdrž za prázdný balíček.
 (function (root, factory) {
     const isNode = typeof module === 'object' && module.exports;
     const api = factory(
@@ -58,21 +57,6 @@
         return out;
     };
 
-    // --- Karta, která by teď přišla nazmar (85.46) ---
-    // Věta do panelu u karty z ruky, '' = nic zvláštního. Zase jen zkouška na kopii hry: zakryté Lsti soupeře v ní zůstanou zakryté
-    const IDLE = ['play', 'summon', 'knowledge'];
-    const warn = (state, card) => {
-        const kind = Duel.rules.kindOf(card.id);
-        if (kind === 'prostredi') return state.env && state.env.id === card.id ? 'Stejné Prostředí už platí.' : '';
-        const { events, error } = Duel.apply(Duel.view(state, ME), { type: 'play', u: card.u });
-        if (error) return '';
-        const lost = events.filter(e => e.type === 'fatigue' && e.side === ME).reduce((n, e) => n + e.n, 0);
-        if (lost) return `V balíčku nemáš dost karet, tvůj hrdina ztratí ${Texty.vydrze(lost)}.`;
-        if (events.some(e => !IDLE.includes(e.type)) || events.filter(e => e.type === 'summon').length > 1) return '';
-        if (kind === 'pomucka') return 'Karta by teď nic nezměnila.';
-        return kind === 'tvor' && Duel.rules.abOf({ id: card.id }).play ? 'Účinek po zahrání teď nemá na koho zapůsobit.' : '';
-    };
-
     // --- Slova ---
     const LEST = 'Nastražená Lest soupeře může výsledek změnit.';
     // Co se stane s hrdinou, když tvor padne. how = { loss, end, foe }: komu tvor patří a jestli tím hra skončí
@@ -117,5 +101,5 @@
         return `<div class="du-nahled"><div class="du-nahled-oba">${side(face(m), Karta.nameOf(m.id), m.from, m.to, mineText(r), m.dead)}<i class="du-tok-to du-tok-utok"></i>${right}</div>${openText(r) ? `<p class="du-nahled-lest du-nahled-odkryje">${esc(openText(r))}</p>` : ''}${r.lest ? `<p class="du-nahled-lest">${LEST}</p>` : ''}</div>`;
     };
 
-    return { LEST, attack, warn, fateText, say, chip, panel };
+    return { LEST, attack, fateText, say, chip, panel };
 });

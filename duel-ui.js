@@ -97,7 +97,7 @@
     const whyNotTarget = (st, attacker, target) => {
         if (target === 'hero') return Duel.rules.has(attacker, 'noface') ? 'Tenhle tvor na hrdinu útočit nesmí.' : Duel.rules.guardsOf(st, FOE).length ? GUARD_NOTE : 'Na hrdinu může zaútočit až ve tvém příštím tahu.';
         const t = st.p[FOE].board.find(c => c.u === target);
-        if (t && !Duel.rules.visible(t)) return 'Tenhle tvor je skrytý. Teď na něj zaútočit nejde.';
+        if (t && !Duel.rules.visible(t)) return 'Tenhle tvor je skrytý. Zaútočit na něj půjde, až sám zaútočí.';
         return Duel.rules.onlyOpen(attacker) && !Duel.rules.isOpen(t) ? 'Právě zahraný tvor smí hned zaútočit jen na odkryté tvory.' : GUARD_NOTE;
     };
 
@@ -186,7 +186,7 @@
                 const why = myMain() ? whyNoPlay(G.st, card) : 'Karty můžeš hrát jen ve svém tahu.';
                 const targets = why ? [] : Duel.rules.playTargets(G.st, ME, card);
                 const own = ['own', 'ownOther'].includes(Duel.rules.playTargetKind(card));
-                return `${text(Karta.nameOf(card.id), Karta.lineOf(card), why || (targets.length ? `Klepni na ${own ? 'svého tvora' : 'tvora soupeře'}.` : Nahled.warn(G.st, card)))}${why || targets.length ? '' : button('use', 'Zahrát')}`;
+                return `${text(Karta.nameOf(card.id), Karta.lineOf(card), why || (targets.length ? `Klepni na ${own ? 'svého tvora' : 'tvora soupeře'}.` : ''))}${why || targets.length ? '' : button('use', 'Zahrát')}`;
             }
             const s = G.st.p[ME].board.some(c => c.u === sel.u) ? ME : FOE;
             const c = G.st.p[s].board.find(x => x.u === sel.u);
