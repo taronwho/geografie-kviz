@@ -125,6 +125,24 @@ test('Spojení nespadne na poškozených hodnotách a nechá, co v účtu bylo',
     assert.deepEqual(out['mudrlant.looks'], ['a']);
 });
 
+test('Rozehraná hra a výzvy: kopie jen vlastních, při spojení se žádná neztratí a platí ta s víc odpověďmi', () => {
+    const open = (code, owner, results = 1, more = {}) => ({ code, owner, count: 10, results: Array(results).fill({}), ...more });
+    const phone = { session: { timestamp: 5, challenge: open('X', A) }, openChallenges: [open('X', A), open('Y', B), open('Z', null)], finishedChallenges: ['D'] };
+    const copy = Klice.copy(reader(phone), B);
+    assert.deepEqual([copy['mudrlant.session'], copy['mudrlant.openChallenges'].map(c => c.code), copy['mudrlant.finishedChallenges']], [undefined, ['Y', 'Z'], ['D']]);
+    assert.equal(Klice.copy(reader({ ...phone, openChallenges: [open('X', A)] }), B)['mudrlant.openChallenges'], undefined);
+    assert.equal(Klice.copy(reader(phone), A)['mudrlant.session'].timestamp, 5);
+    const zapas = (mid, n) => open('T', B, n, { tournament: { mid } });
+    const mine = k({ session: { timestamp: 9, id: 'mine' }, openChallenges: [open('Y', B, 2), zapas('m1', 1), zapas('m2', 4)], finishedChallenges: ['D', 'E'] });
+    const other = k({ session: { timestamp: 12, id: 'other' }, openChallenges: [open('Y', B, 5), zapas('m2', 1), open('N', B)], finishedChallenges: ['E', 'F'] });
+    for (const add of [true, false]) {
+        const out = Klice.join(mine, other, { add });
+        assert.equal(out['mudrlant.session'].id, 'other', 'novější');
+        assert.deepEqual(out['mudrlant.openChallenges'].map(c => [c.tournament ? c.tournament.mid : c.code, c.results.length]), [['Y', 5], ['m1', 1], ['m2', 4], ['N', 1]]);
+        assert.deepEqual(out['mudrlant.finishedChallenges'], ['D', 'E', 'F']);
+    }
+    assert.deepEqual(Klice.join(k({ openChallenges: 5 }), k({ openChallenges: [open('N', B)] }), { add: true })['mudrlant.openChallenges'], 5);
+});
 test('Klíče s víc účty a s jedním účtem uvnitř: vlastní část a zbytek ostatních', () => {
     const part = (name, value) => { const p = Klice.MANY[`mudrlant.${name}`]; return [p.mine(value, A), p.rest(value, A)]; };
     assert.deepEqual(part('conquestPaid', { [A]: [1], [B]: [2] }), [{ [A]: [1] }, { [B]: [2] }]);

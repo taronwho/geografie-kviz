@@ -5421,11 +5421,10 @@
         const key = openChallengeKey(c);
         writeJson(OPEN_CHALLENGES_KEY, [...savedOpenChallenges().filter(other => openChallengeKey(other) !== key), { ...c, sending: false, reacting: false, lastResults: null }].slice(-6));
     };
+    // Výzva rozehraná přihlášeným hráčem (nebo nikým z účtů): z doby, kdy je účty na telefonu měly společné, tu může být i cizí
+    const challengeIsMine = (saved) => { const id = storedUid(); return !saved.owner || !id || saved.owner === id; };
     // Poslední rozehraná (nedohraná a neodeslaná) výzva přihlášeného hráče ze seznamu; null = žádná
-    const latestOpenChallenge = () => {
-        const user = signedUser();
-        return savedOpenChallenges().filter(saved => !saved.tournament && !finishedChallenges().includes(saved.code) && (!saved.owner || !user || saved.owner === user.id)).pop() || null;
-    };
+    const latestOpenChallenge = () => savedOpenChallenges().filter(saved => !saved.tournament && !finishedChallenges().includes(saved.code) && challengeIsMine(saved)).pop() || null;
     const forgetOpenChallenge = (key) => {
         const list = savedOpenChallenges();
         if (list.some(other => openChallengeKey(other) === key)) writeJson(OPEN_CHALLENGES_KEY, list.filter(other => openChallengeKey(other) !== key));
@@ -7493,7 +7492,7 @@
         } catch (error) {
             // Poškozená uložená otázka nesmí zablokovat spuštění
             console.error(error);
-            try { localStorage.removeItem(KEYS.session); } catch (e) {}
+            keepJson(KEYS.session, null);
             current = null;
             round = null;
             return false;
@@ -7508,7 +7507,7 @@
     const restoreSession = () => {
         const session = readJson(KEYS.session);
         if (session && session.version === STATE_VERSION && session.challenge && !session.challenge.done && !session.challenge.tournament
-            && !finishedChallenges().includes(session.challenge.code) && Date.now() - session.timestamp < SESSION_MAX_AGE) challenge = session.challenge;
+            && !finishedChallenges().includes(session.challenge.code) && challengeIsMine(session.challenge) && Date.now() - session.timestamp < SESSION_MAX_AGE) challenge = session.challenge;
         // Relaci přepsal zápas turnaje nebo jiná hra: poslední rozehraná výzva ze seznamu
         if (!challenge) challenge = latestOpenChallenge();
         return false;
@@ -7518,7 +7517,7 @@
         if (challenge && challenge.tournament && !challenge.done) return { mid: challenge.tournament.mid, challenge };
         const session = readJson(KEYS.session);
         const fromSession = session && session.version === STATE_VERSION ? session.challenge : null;
-        const usable = (saved) => Boolean(saved && !saved.done && saved.tournament && saved.tournament.mid && Array.isArray(saved.results));
+        const usable = (saved) => Boolean(saved && !saved.done && saved.tournament && saved.tournament.mid && Array.isArray(saved.results) && challengeIsMine(saved));
         // Relaci mohla přepsat jiná výzva: pak se vezme zápas ze seznamu rozehraných
         const saved = usable(fromSession) ? fromSession : savedOpenChallenges().filter(usable).pop();
         if (!saved) return null;

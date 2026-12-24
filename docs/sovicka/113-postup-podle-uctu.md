@@ -59,9 +59,9 @@ Rozhodnutí uživatele z 24. 12. 2026: když se na jednom telefonu střídají d
 ### Hotovo: XP, odznaky, sbírky, série a vzhled (dávka 2, `postup-ucty.js`, `postup-klice.js`, `postup-zapojeni.js`)
 
 - **Chyba:** kdo se přihlásil po někom jiném, dostal do účtu jeho XP a odznaky, natrvalo a i do týdenního pořadí. Společné byly i poznané
-  položky, Pas, odměny, série, týdenní cíle, rekordy, Zlatá otázka, dnešní Kvíz, Boss a Řetězovka, talár a rámeček.
+  položky, Pas, odměny, série, týdenní cíle, rekordy, Zlatá otázka, dnešní Kvíz, Boss a Řetězovka, rozehrané výzvy, talár a rámeček.
 - **Teď:** pod klíči v telefonu leží vždy postup toho, kdo je na řadě. Postup ostatních je odložený v balíčku a při jejich přihlášení se
-  vrátí celý, i bez signálu. Střídá se 31 klíčů naráz (`SWAP` v `postup-klice.js`).
+  vrátí celý, i bez signálu. Střídá se 34 klíčů naráz (`SWAP` v `postup-klice.js`).
 - **Střídá se jen při startu**, dřív než cokoli postup přečte. Přihlásí-li se jiný účet za běhu, aplikace se jednou načte znovu. Bez sítě
   a bez uložené aplikace počká na připojení a do té doby nic neodešle.
 
@@ -75,6 +75,7 @@ Rozhodnutí uživatele z 24. 12. 2026: když se na jednom telefonu střídají d
 | První spuštění po aktualizaci, na telefonu už hrály dva účty | postup patří tomu, kdo se tu naposledy sloučil. Druhý dostane jednou kopii toho, co je jen v telefonu, bez XP a odznaků, ty má v účtu |
 | Host se přihlásí k účtu, který tu má balíček | počítadla se sečtou, sbírky a odměny sjednotí, XP platí vyšší. Nic se nepřičte dvakrát |
 | Pád uprostřed výměny | od zapsané značky jsou v balíčcích oba celí, výměna se příště zopakuje |
+| Rozehraná výzva nebo zápas turnaje | čeká na svého hráče, druhému se nenabídne |
 | Dvě karty | starší karta píše do balíčku svého účtu a hned se načte znovu. Rozehraná hra v ní skončí, co je uložené, zůstane jejímu hráči |
 | Plné úložiště | nejdřív se smaže mezipaměť, kterou si aplikace stáhne znovu. Když to nestačí, zůstane postup předchozího účtu, okno „Málo místa v zařízení“ to řekne a nic se nikam neposílá |
 | Návrat ke starší verzi aplikace a zpět | co se v ní nahrálo, dostanou všechny účty, které v ní hrály. Nikomu nic neubude |
@@ -133,7 +134,8 @@ Všech 142 klíčů z kódu k 24. 12. 2026, i s větví oprav Dobývání (`conq
 | zbytek `statistiky`, `skladacka`, `sorting`, `snack`, `duelXp` (rekordy, sbírka, hra dne, denní strop) | účet | 2, hotovo |
 | `look`, `looks`, `avatarColor`, `avatarParts`, `owlAvatar`, `settings` (obtížnost, témata a kategorie v mixu) | účet | 2, hotovo |
 | `mystery`, `weekendQuiz`, `vahy`, `hadej-co`, `hadej-kde`, `archiv`, `cistyDen`, `bossOdpovedi` | účet | 3 |
-| `session`, `openChallenges`, `finishedChallenges`, `answerStats.queue` | účet | 3 |
+| `session`, `openChallenges`, `finishedChallenges` (rozehraná hra a výzvy) | účet | 2, hotovo |
+| `answerStats.queue` | účet, má v sobě majitele | 3 |
 | `review`, `mistakes`, `pulnoc`, `nestLearn`, `leagueSeasons` (jen nejlepší liga, zbytek majitele má) | účet | 4 |
 | `conquest`, `conquestFinale`, `conquestAsked`, `conquestInvitesSeen`, `conquestKicked` | účet | 4 |
 | `hnizdo`, `hnizdoUcet`, `hnizdoUcty`, `ochranaUcty`, `duel`, `duelUcty` | účet, už oddělené | beze změny, jen pořadí při střídání (2) a smazání duelů (4) |

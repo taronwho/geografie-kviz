@@ -244,6 +244,24 @@ test('postup podle účtu: dva účty na jednom telefonu', { skip: !chromium && 
         await context.close();
     });
 
+    await t.test('rozehraná výzva čeká na svého hráče a druhému se nenabídne, ani první spuštění po aktualizaci ji nepředá', async () => {
+        const challenge = (code, owner, done) => ({ code, seed: code, topics: ['zemepis'], tier: 'easy', count: 5, results: Array(done).fill({ correct: true, points: 3 }), owner });
+        const accounts = { [A]: row(6200), [B]: row(300) };
+        // Oba tu už hráli a rozehrané výzvy měli společné
+        const { context, tab, problems } = await open({
+            seed: { ...seedA, 'mudrlant.openChallenges': [challenge('BBBB22', B, 1), challenge('AAAA22', A, 2)], 'mudrlant.bonussync': { v: 1, device: 'telefon1', user: A }, 'mudrlant.nickAsked': [A, B], 'mudrlant.auth': session(A) }, accounts
+        });
+        const offer = async () => { await nav.go(tab, 'souperi'); await tab.waitForTimeout(600); const row = await tab.$('[data-action="challenge-resume"]'); return row ? (await row.innerText()).replace(/\s+/g, ' ') : ''; };
+        await until(async () => /3\/5/.test(await offer()), 'A nevidí svoji výzvu');
+        await login(tab, B);
+        await until(async () => /2\/5/.test(await offer()), 'B nevidí svoji výzvu');
+        assert.deepEqual((await local(tab, 'openChallenges')).map(c => c.code), ['BBBB22']);
+        await login(tab, A);
+        await until(async () => /3\/5/.test(await offer()), 'A po návratu nevidí svoji výzvu');
+        assert.deepEqual(problems, []);
+        await context.close();
+    });
+
     await t.test('přihlášení bez spojení: B hraje od nuly, po připojení se jeho XP přičtou k účtu právě jednou', async () => {
         const accounts = { [A]: row(6200, ['tyden']), [B]: row(2500, ['strelec']) };
         const { context, tab, problems, net } = await open({ seed: { ...seedA, 'mudrlant.auth': session(A) }, accounts });

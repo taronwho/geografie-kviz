@@ -18,8 +18,8 @@
     const BUNDLE = `${P}ucet.`;
     const SWAP = names(`progress learned passport obor goals week rewards prestige prestige-seen perks tourXp freezeLog
         stats daily dailyQuiz chain boss modes gold statistiky skladacka sorting snack duelXp bonussync
-        look looks avatarColor avatarParts owlAvatar settings`);
-    const LATER = names(`mystery weekendQuiz vahy hadej-co hadej-kde archiv bossOdpovedi session openChallenges finishedChallenges
+        look looks avatarColor avatarParts owlAvatar settings session openChallenges finishedChallenges`);
+    const LATER = names(`mystery weekendQuiz vahy hadej-co hadej-kde archiv bossOdpovedi
         review mistakes pulnoc nestLearn leagueSeasons conquest conquestFinale conquestAsked conquestInvitesSeen conquestKicked`);
     const OWN = names('hnizdo hnizdoUcet hnizdoUcty ochranaUcty bonusUcty duel duelUcty');
     const PHONE = names(`variant sound reviewOn tutorial tips account ageSeen news schemaSeen errors cas casRekl history dnesHry hrajDal mapGap
@@ -73,6 +73,9 @@
     // Dostane, co je jen v telefonu. XP, odznaky, sbírky a odměny si vezme ze svého účtu a z oddělených počítadel, pokusy v denních hrách
     // jen vlastní. fresh = XP a snímek týdenních cílů se s účtem ještě nepotkaly (postup-ucty.js)
     const whole = (value) => value;
+    const lists = (make) => Object.assign(make, { list: true });
+    // Rozehraná výzva účtu id. Bez majitele (starší uložení) můžou pokračovat oba, stejnou výzvu od každého přijme server jednou
+    const openFor = (challenge, id) => isObject(challenge) && (!challenge.owner || challenge.owner === id);
     const mineOnly = (attempt, id) => (obj(attempt).owner === id ? attempt : null);
     const COPY = {
         progress: (value) => ({ xp: 0, badges: {}, counters: obj(obj(value).counters), fresh: true }),
@@ -91,7 +94,10 @@
         }),
         // Rámeček, titul a sova titulu jsou v profilu účtu, odtud by se do něj zapsaly cizí
         look: (value) => { const { frame, title, pose, ...rest } = value; return rest; },
-        duelXp: (value) => ({ paid: list(value.paid) })
+        duelXp: (value) => ({ paid: list(value.paid) }),
+        session: (value, id) => (openFor(value.challenge, id) ? value : null),
+        openChallenges: lists((value, id) => some(value.filter(challenge => openFor(challenge, id)))),
+        finishedChallenges: whole
     };
     // read(jméno bez předpony) = hodnota v telefonu. Vrací { klíč: hodnota }
     const copy = (read, id) => {
@@ -100,8 +106,9 @@
             const value = read(name);
             if (value === null || value === undefined) continue;
             // Poškozenou hodnotu nemá smysl kopírovat, chybějící si každá část aplikace založí sama
-            if (make !== whole && !isObject(value)) continue;
-            out[P + name] = make(value, id, read);
+            if (make !== whole && !(make.list ? Array.isArray(value) : isObject(value))) continue;
+            const own = make(value, id, read);
+            if (own !== null) out[P + name] = own;
         }
         if (!out[`${P}progress`]) out[`${P}progress`] = COPY.progress({});
         if (!out[`${P}goals`]) out[`${P}goals`] = { fresh: true };
@@ -159,6 +166,16 @@
         },
         prestige: (mine, other) => (num(other.n) > num(mine.n) ? other : mine),
         freezeLog: (mine, other) => (Array.isArray(mine) && Array.isArray(other) ? join2(mine, other).sort((a, b) => num(obj(a).at) - num(obj(b).at)) : mine),
+        session: (mine, other) => (num(other.timestamp) > num(mine.timestamp) ? other : mine),
+        // Tatáž výzva na obou stranách: platí ta s víc odpověďmi. Přidané jsou novější, aplikace nabízí poslední
+        openChallenges: (mine, other) => {
+            if (!Array.isArray(mine) || !Array.isArray(other)) return mine;
+            const code = (c) => (obj(obj(c).tournament).mid ? `t:${c.tournament.mid}` : `c:${obj(c).code}`);
+            const done = (c) => list(obj(c).results).length;
+            const out = mine.map(c => other.filter(x => code(x) === code(c)).reduce((best, x) => (done(x) > done(best) ? x : best), c));
+            return [...out, ...other.filter(x => !mine.some(c => code(c) === code(x)))].slice(-6);
+        },
+        finishedChallenges: (mine, other) => (Array.isArray(mine) && Array.isArray(other) ? [...new Set([...mine, ...other])].slice(-60) : mine),
         perks: join2, tourXp: join2, looks: join2, avatarParts: (mine, other) => ({ ...obj(other), ...obj(mine) })
     };
     // Snímek týdenních cílů: počítadla i poznané položky se spojením změní, splněný díl cíle ale zůstane, jaký hráč měl (sečtený z obou)
