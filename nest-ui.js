@@ -2001,21 +2001,24 @@
             save(result.state);
             sound('nest');
             const c = result.state.c[id];
+            // Dospělý, který místo uvolnil (vyměnili se): kdo odešel do lesa, řekne tatáž zpráva
+            const left = result.swapped ? result.state.c[result.swapped] : null;
+            const gone = left ? ` ${left.name || Nest.SPECIES[left.sp].short} ${fem(left, 'odešla', 'odešel')} do Sovího lesa.` : '';
             forestPick = '';
             // Vánoční tvor se vrací do krmítka (posun obrazovky), sova do hnízda cestou s kamerou
             if (result.place === 'krmitko') {
-                deps.showToast(`${c.name || 'Hýlek'} je zpátky v krmítku.`);
+                deps.showToast(`${c.name || 'Hýlek'} je zpátky v krmítku.${gone}`);
                 if (view === 'forest' && root()) switchTo('krmitko', -1);
                 else { view = 'krmitko'; lastHome = view; render(); }
                 return;
             }
             if (result.place !== 'nest') {
-                deps.showToast(Nest.isDomov(result.place) ? `${c.name || 'Tvor'} je zpátky ${Nest.SITE_INFO[result.place].where}.` : `${c.name || 'Sova'} je zpátky v hnízdě ${Nest.SITE_INFO[result.place].where}.`);
+                deps.showToast(`${Nest.isDomov(result.place) ? `${c.name || 'Tvor'} je zpátky ${Nest.SITE_INFO[result.place].where}.` : `${c.name || 'Sova'} je zpátky v hnízdě ${Nest.SITE_INFO[result.place].where}.`}${gone}`);
                 if (view === 'forest' && root()) switchTo(result.place, -1);
                 else { view = result.place; lastHome = view; render(); }
                 return;
             }
-            deps.showToast(`${c.name || 'Sova'} je zpátky v hnízdě.`);
+            deps.showToast(`${c.name || 'Sova'} je zpátky v hnízdě.${gone}`);
             if (view === 'forest' && root()) { finishPage(); travel('nest', { id, sp: Nest.lookOf(c) }); }
             else { view = 'nest'; render(); }
         };
