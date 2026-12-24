@@ -169,13 +169,18 @@
         return derivedId(id, giftId);
     };
     const derivedId = (id, giftId) => `${String(id).replace(/[^a-z0-9-]/g, '').slice(0, 30) || 'dar'}-${hash(`dar|${giftId}`).toString(36)}`;
-    // Přišel už tvor tímhle řádkem? Klíč odměny může po letech chybět (staré odměny se sčítají, nest.js trimGrants), server ale nevyřízený
-    // řádek posílá dál (schéma 107): tvor, který přišel tímhle řádkem nebo ještě později, podruhé nepřijde. Sečtená odměna je starší než
-    // hranice base.before, novější řádek se tak posuzuje jen podle klíče
+    // Je řádek starší než hranice sečtených jednorázových odměn? Pak jeho klíč může chybět, i když je vyřízený. Hranice je base.u ('' =
+    // žádné sečtené nejsou), kde chybí, sčítaly se spolu s denními (base.before). Stejně to bere server (nest_key_missing, schéma 107)
+    const maybeFolded = (state, ms) => {
+        const edge = typeof state.base.u === 'string' ? state.base.u : state.base.before;
+        return Boolean(ms && edge) && pragueDayOf(ms) < edge;
+    };
+    // Přišel už tvor tímhle řádkem? Server nevyřízený řádek posílá bez časového limitu (schéma 107) a klíč sečtené odměny chybí: tvor,
+    // který přišel tímhle řádkem nebo ještě později, podruhé nepřijde. Novější řádek se posuzuje jen podle klíče
     const cameIn = (state, id, giftId, c, ms) => {
         if (has(state.c, derivedId(id, giftId))) return true;
         const mine = state.c[id];
-        if (!ms || !state.base.before || pragueDayOf(ms) >= state.base.before) return false;
+        if (!maybeFolded(state, ms)) return false;
         return Boolean(mine && mine.dr && sameEgg(mine, c) && (mine.tk ? mine.tk >= ms : mine.dr >= pragueDayOf(ms)));
     };
     // Přijetí dárku (až po potvrzení serveru, nest_gift_claim). gift = { id (id dárku na serveru), from (jméno), creature (původní id),
@@ -313,7 +318,7 @@
         }
         // Vzpomínka chybí úplně (nebo ji na zařízení, které o nabídce nevědělo, smazal úklid skladu): tvor se vrátí z kopie v nabídce
         const cr = giftCreature(trade.payload, end === 'burza');
-        const old = has(state.x, cid) && state.base.before && ms && pragueDayOf(ms) < state.base.before;
+        const old = has(state.x, cid) && maybeFolded(state, ms);
         if (!cr || !ID.test(cid) || old) return fail(input, BACK_WORDS[end][1]);
         delete state.x[cid];
         arrive(state, cr, today);

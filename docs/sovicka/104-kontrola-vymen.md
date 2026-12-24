@@ -42,17 +42,19 @@ hráčů naráz. Na živém serveru do té doby neproběhl žádný dar, výměn
 - **Vlastní první tvor nejde zablokovat cizím:** zákaz dát dál 30 dní i „už je prodaný“ platí jen pro téhož tvora (`nest_same_creature`).
 - **Schránky bez limitu 60 dnů:** `nest_gift_inbox`, `nest_trade_inbox`, `nest_card_inbox` a `nest_swap_inbox` vrací vedle posledních 60 dnů i
   všechno, co Hnízdo v účtu ještě nevyřídilo (chybí pevný klíč odměny, u výměny čehokoliv záznam `vb`), nejvýš 200 řádků v seznamu. Řádek
-  starší než hranice sečtených odměn (`base.before`) se neposílá, protože z klíče už nejde poznat, jestli je vyřízený, a peříčka by mohla
-  přijít dvakrát. Tvor a karta mají stejnou pojistku i v aplikaci (`receive`, `cardIn`).
+  starší než hranice sečtených jednorázových odměn (`base.u`, kde chybí, `base.before`) se neposílá, protože z klíče už nejde poznat,
+  jestli je vyřízený, a peříčka by mohla přijít dvakrát. Tvor a karta mají stejnou pojistku i v aplikaci (`receive`, `cardIn`,
+  `maybeFolded`).
 - **Smazání účtu** maže dary a výměny i druhé straně. Těsně před ním proto `nest_close_account` uloží druhé straně do `nest_closed`, co z nich
   ještě nevyřídila: otevřená nabídka je zrušená, nepřijatý dar vrácený, hotová výměna dojde. Z údajů smazaného hráče zůstanou jen věci, které k
   druhé straně jdou, bez jeho jména a id. Chyba uložení smazání nezastaví. Dar, který příjemce ještě nepřevzal, zmizí s účtem dárce.
   Nabídka na Burze zmizí s prodávajícím: kdo ji koupil a ještě nepřevzal, má peníze zpátky.
+- Aktualizace nese i změny Karetního duelu ze schématu 107 (oddíl [98.28](98-duel-proti-lidem.md)).
 - `export_my_data` má navíc `hnizdo_uzavrene`. Aplikace funguje i se schématem 106, jen bez těchto pojistek.
 
 ### Pravidla pro další kód
 
 - Co řádek ze serveru s tvorem udělá, rozhodují jen `leaves`, `returns` a `mergePresun`. Nový druh přesunu mezi hráči zapíše `tk` (`stamp`).
 - Podle id nejde poznat, že jde o téhož tvora. V aplikaci platí `sameOne`, na serveru `nest_same_creature`.
-- Nový klíč, který server posílá bez časového limitu, se nesmí sčítat do základu odměn (`trimGrants`).
+- Nový klíč, který server posílá bez časového limitu, se nesmí sčítat do základu odměn.
 - **Testy:** `tests/nest-vymeny-kontrola.test.js` (každá chyba z tabulky) a `tests/sql-nest-kontrola.test.js`.

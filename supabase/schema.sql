@@ -17688,8 +17688,8 @@ grant execute on function public.nest_gift_inbox(integer), public.nest_gift_inbo
 --   odpověď serveru ztratila a Hnízdo v účtu ho pořád má. Rozhoduje čas: tk u tvora v účtu (ms, created_at řádku, kterým naposledy odešel,
 --   vrátil se nebo přišel, nest-presuny.js), u starší aplikace den příchodu a návratu (dr, tz) jako dřív u prodeje.
 -- • První vejce má u každého hráče stejné id (e-prvni). Zákazy podle id proto platí jen pro téhož tvora (den vzniku, vejce, druh).
--- • Schránky darů a výměn vrací, co hráč ještě nepřevzal (v Hnízdě v účtu chybí pevný klíč odměny), bez limitu 60 dnů. Staré odměny se
---   v Hnízdě sčítají (base.before): řádek starší než tahle hranice se podle klíče poznat nedá, takže se neposílá, ať nic nepřijde dvakrát.
+-- • Schránky darů a výměn vrací, co hráč ještě nepřevzal (v Hnízdě v účtu chybí pevný klíč odměny), bez limitu 60 dnů. Starší aplikace
+--   staré odměny sčítala (hranice base.u, base.before): řádek starší než tahle hranice se podle klíče poznat nedá, takže se neposílá, ať nic nepřijde dvakrát.
 -- • Smazání účtu maže dary a výměny i druhé straně (on delete cascade). Před ním se druhé straně uloží, co z nich ještě nevyřídila
 --   (nest_closed): moje otevřená nabídka jako zrušená, nepřijatý dar jako vrácený, hotová výměna beze změny. Z údajů smazaného hráče
 --   zůstanou jen věci, které k druhé straně jdou. Nepřevzatý dar od smazaného hráče zmizí s účtem.
@@ -17729,11 +17729,12 @@ language sql stable security definer set search_path = public as $$
     select public.nest_market_obj((select b.data -> 'hnizdo' from public.bonus_progress b where b.user_id = p_uid))
 $$;
 
--- Chybí v Hnízdě (h) klíč odměny p_key za událost z času p_at? Starší než hranice sečtených odměn (base.before) se poznat nedá, takže ne
+-- Chybí v Hnízdě (h) klíč odměny p_key za událost z času p_at? Starší než hranice sečtených odměn se poznat nedá, takže ne. Hranice
+-- jednorázových odměn je base.u ('' = žádné sečtené nejsou), starší aplikace ji neukládá a sčítala je spolu s denními (base.before)
 create or replace function public.nest_key_missing(h jsonb, p_key text, p_at timestamptz) returns boolean
 language sql stable set search_path = public as $$
     select not (public.nest_market_obj(h -> 'g') ? p_key)
-        and to_char(p_at at time zone 'Europe/Prague', 'YYYY-MM-DD') >= coalesce(h -> 'base' ->> 'before', '')
+        and to_char(p_at at time zone 'Europe/Prague', 'YYYY-MM-DD') >= coalesce(h -> 'base' ->> 'u', h -> 'base' ->> 'before', '')
 $$;
 
 -- Je tvor v Hnízdě (h) pořád, i když podle řádku odešel?
@@ -18205,7 +18206,8 @@ grant execute on function public.nest_gift_inbox(integer), public.nest_trade_inb
 -- 107: nic se cestou mezi hráči neztratí: tvor, který už odešel k jinému hráči, nejde nabídnout podruhé ani po ztracené odpovědi
 --     (nest_market_busy, nest_left_after), první vejce dvou hráčů se nepletou (nest_same_creature), schránky darů a výměn vrací nevyřízené
 --     bez limitu 60 dnů (nest_gift_inbox, nest_trade_inbox, nest_card_inbox, nest_swap_inbox) a po smazání účtu se druhé straně
---     nabídky uzavřou (nest_closed, nest_close_account), export_my_data má 'hnizdo_uzavrene', viz blok 107.
+--     nabídky uzavřou (nest_closed, nest_close_account), export_my_data má 'hnizdo_uzavrene', viz blok 107. Karetní duel: hry nad limit
+--     se do počtu her a výher nepřidají, pauza jen za hry s cizím soupeřem, zámek při potvrzení (duel_*, 98.28).
 create or replace function public.schema_version() returns integer
 language sql immutable as $$ select 107 $$;
 revoke all on function public.schema_version() from public, anon;

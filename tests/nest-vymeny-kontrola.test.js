@@ -311,6 +311,12 @@ test('tvor, který přišel dávno, nepřijde podruhé, ani když se klíč odm�
     // Opravdu nevyřízený starý řádek přijde i po takové době
     const fresh = Nest.reconcileGifts(player('dan', {}, { base: { before: ago(150), f: 0, i: {}, better: '' } }), { got: [gift], out: [], back: [] }, DAY, NOW);
     assert.equal(alive(fresh.state).length, 1);
+    // Hranice jednorázových odměn (base.u): '' = žádné sečtené nejsou, o starém řádku tak rozhoduje jen klíč. Bez klíče tedy tvor přijde
+    const waits = copy(player('dan', { kal: adult({ dr: ago(100) }) }));
+    waits.base.before = ago(60);
+    assert.equal(Nest.giftIn(waits, gift, DAY, NOW).fresh, false);
+    waits.base.u = '';
+    assert.equal(Nest.giftIn(waits, gift, DAY, NOW).fresh, true);
 });
 
 test('výměna čehokoliv: třetí stejná nabídka i návrat na druhém zařízení tvora neztratí', () => {

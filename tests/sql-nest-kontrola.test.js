@@ -199,6 +199,13 @@ test('SQL: kontrola výměn mezi hráči (blok 107)', { skip: !available && 'Pos
         const same = sync(b, Nest.parse(summed));
         assert.deepEqual(alive(same), ['dva', 'tri']);
         assert.equal(Nest.balance(same).feathers, 540);
+        // Hranice jednorázových odměn (base.u): '' = žádné sečtené nejsou, takže klíč platí i u řádku staršího než denní hranice
+        const missing = (edge) => q(`select nest_key_missing(${lit({ base: edge, g: { 'vym|b': {} } })}, 'vym|a', now() - interval '200 days'), nest_key_missing(${lit({ base: edge, g: { 'vym|a': {} } })}, 'vym|a', now())`);
+        assert.equal(missing({ before: ago(60), u: '' }), 't|f');
+        assert.equal(missing({ before: ago(60), u: ago(210) }), 't|f');
+        assert.equal(missing({ before: ago(60), u: ago(190) }), 'f|f');
+        assert.equal(missing({ before: ago(60) }), 'f|f');
+        assert.equal(missing({}), 't|f');
     });
 
     await t.test('výměna karet: nevyřízená se vrací i po 200 dnech', () => {

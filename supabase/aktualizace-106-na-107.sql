@@ -8,6 +8,9 @@
 -- - schránky nest_gift_inbox, nest_trade_inbox, nest_card_inbox a nest_swap_inbox: co hráč ještě nepřevzal, vrací bez limitu 60 dnů,
 -- - tabulka nest_closed a nest_close_account před smazáním profilu: nabídky pro hráče, který si smazal účet, se druhé straně vrátí a hotové
 --   výměny dojdou, export_my_data má 'hnizdo_uzavrene', verze schématu 107.
+-- - Karetní duel (docs/sovicka/98-duel-proti-lidem.md, 98.28): hry nad limit s týmž soupeřem se do počtu her a výher nepřidají (duel_rate,
+--   duel_peaks, duel_weekly_leaderboard), pauza jen za hry s cizím soupeřem (duel_pause), zámek při potvrzení (duel_confirm) a úroveň soupeře podle
+--   uloženého balíčku (duel_queue_join).
 -- Uložená data se nemění a nic se nemaže. Jde spustit opakovaně. Po spuštění: select schema_version(); musí vrátit 107.
 
 -- ===== 107: Nic se cestou mezi hráči neztratí (docs/sovicka/104-kontrola-vymen.md) — ZAČÁTEK BLOKU =====
@@ -16,8 +19,8 @@
 --   odpověď serveru ztratila a Hnízdo v účtu ho pořád má. Rozhoduje čas: tk u tvora v účtu (ms, created_at řádku, kterým naposledy odešel,
 --   vrátil se nebo přišel, nest-presuny.js), u starší aplikace den příchodu a návratu (dr, tz) jako dřív u prodeje.
 -- • První vejce má u každého hráče stejné id (e-prvni). Zákazy podle id proto platí jen pro téhož tvora (den vzniku, vejce, druh).
--- • Schránky darů a výměn vrací, co hráč ještě nepřevzal (v Hnízdě v účtu chybí pevný klíč odměny), bez limitu 60 dnů. Staré odměny se
---   v Hnízdě sčítají (base.before): řádek starší než tahle hranice se podle klíče poznat nedá, takže se neposílá, ať nic nepřijde dvakrát.
+-- • Schránky darů a výměn vrací, co hráč ještě nepřevzal (v Hnízdě v účtu chybí pevný klíč odměny), bez limitu 60 dnů. Starší aplikace
+--   staré odměny sčítala (hranice base.u, base.before): řádek starší než tahle hranice se podle klíče poznat nedá, takže se neposílá, ať nic nepřijde dvakrát.
 -- • Smazání účtu maže dary a výměny i druhé straně (on delete cascade). Před ním se druhé straně uloží, co z nich ještě nevyřídila
 --   (nest_closed): moje otevřená nabídka jako zrušená, nepřijatý dar jako vrácený, hotová výměna beze změny. Z údajů smazaného hráče
 --   zůstanou jen věci, které k druhé straně jdou. Nepřevzatý dar od smazaného hráče zmizí s účtem.
@@ -57,11 +60,12 @@ language sql stable security definer set search_path = public as $$
     select public.nest_market_obj((select b.data -> 'hnizdo' from public.bonus_progress b where b.user_id = p_uid))
 $$;
 
--- Chybí v Hnízdě (h) klíč odměny p_key za událost z času p_at? Starší než hranice sečtených odměn (base.before) se poznat nedá, takže ne
+-- Chybí v Hnízdě (h) klíč odměny p_key za událost z času p_at? Starší než hranice sečtených odměn se poznat nedá, takže ne. Hranice
+-- jednorázových odměn je base.u ('' = žádné sečtené nejsou), starší aplikace ji neukládá a sčítala je spolu s denními (base.before)
 create or replace function public.nest_key_missing(h jsonb, p_key text, p_at timestamptz) returns boolean
 language sql stable set search_path = public as $$
     select not (public.nest_market_obj(h -> 'g') ? p_key)
-        and to_char(p_at at time zone 'Europe/Prague', 'YYYY-MM-DD') >= coalesce(h -> 'base' ->> 'before', '')
+        and to_char(p_at at time zone 'Europe/Prague', 'YYYY-MM-DD') >= coalesce(h -> 'base' ->> 'u', h -> 'base' ->> 'before', '')
 $$;
 
 -- Je tvor v Hnízdě (h) pořád, i když podle řádku odešel?
@@ -480,6 +484,135 @@ revoke all on function public.nest_gift_inbox(integer), public.nest_trade_inbox(
 grant execute on function public.nest_gift_inbox(integer), public.nest_trade_inbox(), public.nest_card_inbox(), public.nest_swap_inbox(),
     public.nest_gift_send(uuid, text, text) to authenticated;
 -- ===== 107: Nic se cestou mezi hráči neztratí — KONEC BLOKU =====
+
+-- Karetní duel: změněné funkce ze schema.sql (98.28)
+create or replace function public.duel_rate(p_game uuid) returns void
+language plpgsql set search_path = public as $$
+declare
+    g public.duel_games;
+    a uuid; b uuid; ra integer; rb integer; score numeric; da integer; is_capped boolean;
+    at timestamptz := public.duel_now();
+    out_a text; out_b text;
+begin
+    select * into g from public.duel_games x where x.id = p_game;
+    if not g.rated or g.win is null then return; end if;
+    select p.user_id into a from public.duel_players p where p.game_id = p_game and p.side = 0;
+    select p.user_id into b from public.duel_players p where p.game_id = p_game and p.side = 1;
+    if a is null or b is null then return; end if;
+    insert into public.duel_rating (user_id, updated_at) values (a, at), (b, at) on conflict (user_id) do nothing;
+    perform 1 from public.duel_rating r where r.user_id in (a, b) order by r.user_id for update;
+    if exists (select 1 from public.duel_rating_history h where h.game_id = p_game) then return; end if;
+    select r.rating into ra from public.duel_rating r where r.user_id = a;
+    select r.rating into rb from public.duel_rating r where r.user_id = b;
+    score := case g.win when 0 then 1 when 1 then 0 else 0.5 end;
+    is_capped := (select count(*) from public.duel_rating_history h where h.user_id = a and h.opponent_id = b and not h.capped and h.created_at > at - interval '7 days') >= 3;
+    da := case when is_capped then 0 else round(24 * (score - 1 / (1 + power(10::numeric, (rb - ra)::numeric / 400))))::integer end;
+    da := least(greatest(da, 100 - ra), rb - 100);
+    out_a := case when score = 1 then 'win' when score = 0 then 'loss' else 'draw' end;
+    out_b := case when score = 1 then 'loss' when score = 0 then 'win' else 'draw' end;
+    update public.duel_rating r set rating = r.rating + case when r.user_id = a then da else -da end, games = r.games + 1,
+        wins = r.wins + (case when r.user_id = a then out_a else out_b end = 'win')::integer,
+        losses = r.losses + (case when r.user_id = a then out_a else out_b end = 'loss')::integer,
+        draws = r.draws + (out_a = 'draw')::integer, updated_at = at
+    where r.user_id in (a, b) and not is_capped;
+    insert into public.duel_rating_history (game_id, user_id, opponent_id, outcome, delta, rating_after, capped, created_at)
+    values (p_game, a, b, out_a, da, ra + da, is_capped, at), (p_game, b, a, out_b, -da, rb - da, is_capped, at);
+end;
+$$;
+
+create or replace function public.duel_pause(p_uid uuid) returns bigint
+language sql stable set search_path = public as $$
+    select case when count(*) >= 3 then greatest(0, 600000 - (public.duel_ms(public.duel_now()) - public.duel_ms(max(g.ended_at)))) else 0 end
+    from public.duel_players p join public.duel_games g on g.id = p.game_id
+    where p.user_id = p_uid and g.kind = 'nahodny' and g.status = 'konec' and not g.rated and g.why in ('concede', 'idle') and g.win = 1 - p.side
+        and (g.ended_at at time zone 'Europe/Prague')::date = (public.duel_now() at time zone 'Europe/Prague')::date
+$$;
+
+create or replace function public.duel_queue_join(p_motor text, p_waiting boolean default false) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare
+    uid uuid := auth.uid();
+    at timestamptz;
+    o public.duel_offers; me public.duel_queue; foe public.duel_queue; fo public.duel_offers;
+    gid uuid; points integer; ms bigint;
+begin
+    perform public.duel_check(uid, true);
+    perform pg_advisory_xact_lock(hashtext('duel:par'));
+    at := public.duel_now();
+    perform public.duel_tidy(uid);
+    select p.game_id into gid from public.duel_players p where p.user_id = uid and p.active;
+    if found then return jsonb_build_object('stav', 'hra', 'hra', gid); end if;
+    o := public.duel_ready(uid, p_motor);
+    ms := public.duel_pause(uid);
+    if ms > 0 then perform public.duel_error('pauza', 'Dnes už víckrát tvoje hra skončila hned na začátku. Další soupeř se najde za ' || ceil(ms / 60000.0) || ' min.'); end if;
+    points := coalesce((select r.rating from public.duel_rating r where r.user_id = uid), 1000);
+    insert into public.duel_queue as q (user_id, motor, level, rating, waiting, since, seen_at)
+    values (uid, p_motor, o.level + greatest(-1, least(1, (points - 1000) / 200.0)), points, coalesce(p_waiting, false), at, at)
+    on conflict (user_id) do update set motor = excluded.motor, level = excluded.level, rating = excluded.rating, waiting = excluded.waiting, seen_at = at,
+        since = case when q.seen_at < at - interval '30 seconds' then at else q.since end
+    returning * into me;
+    -- Úroveň soupeře podle balíčku, který má právě uložený (ve frontě je ta z chvíle, kdy se ptal naposledy)
+    select q.* into foe from public.duel_queue q join public.duel_offers d on d.user_id = q.user_id and d.side is not null and d.motor = q.motor
+    where q.user_id <> uid and q.motor = me.motor and q.seen_at > at - interval '30 seconds'
+        and abs(d.level + greatest(-1, least(1, (q.rating - 1000) / 200.0)) - me.level) <= least(public.duel_window(q.since), public.duel_window(me.since))
+        and not public.is_blocked(uid, q.user_id)
+        and not exists (select 1 from public.duel_players p where p.user_id = q.user_id and p.active)
+    order by abs(q.rating - me.rating), q.since, q.user_id limit 1;
+    if not found then return jsonb_build_object('stav', 'hledam', 'od', public.duel_ms(at) - public.duel_ms(me.since), 'pristi', (public.duel_set('ptej') -> 'ceka')); end if;
+    select * into fo from public.duel_offers d where d.user_id = foe.user_id;
+    gid := public.duel_make('nahodny', me.motor, uid, foe.user_id, o.side, fo.side, not me.waiting, not foe.waiting);
+    return jsonb_build_object('stav', 'hra', 'hra', gid);
+end;
+$$;
+
+create or replace function public.duel_confirm(p_game uuid, p_yes boolean) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); g public.duel_games;
+begin
+    if uid is null then raise exception 'Přihlas se.' using errcode = '42501'; end if;
+    perform pg_advisory_xact_lock(hashtext('duel:par'));
+    perform public.duel_tidy(uid);
+    -- Zámek: potvrzení přesně na konci 20 s se jinak potkalo s úklidem druhého telefonu a začala by hra, která už neexistuje
+    select x.* into g from public.duel_games x join public.duel_players p on p.game_id = x.id and p.user_id = uid where x.id = p_game for update of x;
+    if not found then return jsonb_build_object('stav', 'neni'); end if;
+    if g.status <> 'ceka' then return jsonb_build_object('stav', g.status); end if;
+    if not coalesce(p_yes, false) then
+        delete from public.duel_queue where user_id = uid;
+        delete from public.duel_games where id = p_game;
+        return jsonb_build_object('stav', 'neni');
+    end if;
+    update public.duel_players set ok = true, seen_at = public.duel_now() where game_id = p_game and user_id = uid;
+    if not exists (select 1 from public.duel_players p where p.game_id = p_game and not p.ok) then
+        perform public.duel_begin(p_game);
+        return jsonb_build_object('stav', 'nova');
+    end if;
+    return jsonb_build_object('stav', 'ceka');
+end;
+$$;
+
+create or replace function public.duel_peaks(p_uid uuid) returns table (month text, peak integer, games integer)
+language sql stable set search_path = public as $$
+    select to_char(h.created_at at time zone 'Europe/Prague', 'YYYY-MM'), max(h.rating_after)::integer, count(*)::integer
+    from public.duel_rating_history h where h.user_id = p_uid and not h.capped group by 1
+$$;
+
+create or replace function public.duel_weekly_leaderboard() returns table (
+    id uuid, display_name text, avatar text, color text, frame text, title_pref text, xp integer,
+    rating integer, league text, week_delta integer, week_wins integer, week_games integer, owl text, prestige integer
+)
+language sql stable security definer set search_path = public as $$
+    with week as (
+        select h.user_id, sum(h.delta)::integer as delta, (count(*) filter (where h.outcome = 'win'))::integer as wins, count(*)::integer as games
+        from public.duel_rating_history h
+        where h.created_at >= (date_trunc('week', public.duel_now() at time zone 'Europe/Prague') at time zone 'Europe/Prague') and not h.capped
+        group by h.user_id
+    )
+    select p.id, p.display_name, p.avatar, p.color, p.frame, p.title_pref, p.xp, r.rating, public.rating_league(r.rating), w.delta, w.wins, w.games, p.owl, p.prestige::integer
+    from week w join public.profiles p on p.id = w.user_id join public.duel_rating r on r.user_id = w.user_id
+    where auth.uid() is not null
+    order by w.delta desc, w.wins desc, r.rating desc, p.display_name
+    limit 20;
+$$;
 
 -- Moje data: navíc hnizdo_uzavrene (dary a výměny s hráčem, který si smazal účet)
 create or replace function public.export_my_data() returns jsonb
