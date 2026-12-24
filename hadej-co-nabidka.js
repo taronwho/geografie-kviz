@@ -46,6 +46,8 @@
     // Mezinárodní červený seznam: ohrožené kategorie (Jsi ohrožený druh? Ano), málo dotčený druh (Ne)
     const THREATENED = new Set(['VU', 'EN', 'CR']);
     // Sousedé Česka (všichni v Evropské unii)
+    // Poloha, kterou hráč zná, jakmile ví město (hlášení hráče 24. 12. 2026: po Londýnu nabízela hra za 6 bodů Část státu)
+    const CITY_PLACE = ['region', 'severPraha', 'vychodPraha', 'jih', 'tropy'];
     const CONTINENT_RE = /^[A-Z]{2}(\+[A-Z]{2})*$/;
     const europeOf = (code) => (code === 'EU' ? 1 : String(code).split('+').includes('EU') ? 'cast' : 0);
 
@@ -63,7 +65,7 @@
         return czech === list.length ? 1 : czech ? 'cast' : 0;
     };
 
-    const create = ({ KINDS, Druhy = null, usesV3 = () => false }) => {
+    const create = ({ KINDS, Druhy = null, usesV3 = () => false, usesV4 = () => false }) => {
         const KIND_IDS = Object.keys(KINDS);
         const DRUHY_IDS = Druhy ? Druhy.IDS : [];
         const classOf = (kind) => CLASS_OF_GROUP[KINDS[kind].group] || (PLACES.has(kind) ? 'misto' : 'jine');
@@ -80,6 +82,7 @@
             const stateContinent = new Map();
             const cityState = new Map();
             const regionState = new Map();
+            const cityPlace = new Map();
             const kindPairs = new Map();
             for (const item of items) {
                 const a = item.a || {};
@@ -90,6 +93,7 @@
                 if (item.kind === 'mesto') add(cityState, item.n, a.stat);
                 add(cityState, a.mesto, a.stat);
                 add(regionState, a.region, a.stat);
+                if (a.mesto !== undefined) for (const id of CITY_PLACE) add(cityPlace, `${a.mesto}>${id}`, a[id]);
                 const pairs = kindPairs.get(item.kind) || new Map();
                 for (const [from, to] of KIND_PAIRS) {
                     if (!(from in a) || !(to in a)) continue;
@@ -100,7 +104,7 @@
                 }
                 kindPairs.set(item.kind, pairs);
             }
-            return { stateContinent, cityState, regionState, kindPairs };
+            return { stateContinent, cityState, regionState, cityPlace, kindPairs };
         };
 
         // Pravidla: val(id) = známá odpověď (položená nebo odvozená), put(id, hodnota) = odpověď plyne z ostatních
@@ -137,7 +141,11 @@
                 if (typeof land === 'string') { put('cesko', ceskoOfLands([land])); if (t) put('odkud', t.stateContinent.get(land)); }
                 if (!t) return;
                 const city = val('mesto');
-                if (typeof city === 'string') put('stat', t.cityState.get(city));
+                if (typeof city === 'string') {
+                    put('stat', t.cityState.get(city));
+                    // Od 25. 12. 2026 (usesV4) i část státu, strany od Prahy, jižní polokoule a tropy
+                    if (ctx.v4) for (const id of CITY_PLACE) put(id, t.cityPlace.get(`${city}>${id}`));
+                }
                 const region = val('region');
                 if (typeof region === 'string') put('stat', t.regionState.get(region));
             },
@@ -316,7 +324,7 @@
                     if (value === 0 || (value === 1 && explicit)) put(id, value);
                 }
             }
-            const ctx = { cls: classes.size === 1 ? [...classes][0] : null, kinds, tables };
+            const ctx = { cls: classes.size === 1 ? [...classes][0] : null, kinds, tables, v4: usesV4(round) };
             do {
                 changed = false;
                 for (const rule of RULES) rule(val, put, ctx);

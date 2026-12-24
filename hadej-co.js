@@ -305,7 +305,11 @@
     const QUESTIONS_V3_FROM = Druhy.QUESTIONS_V3_FROM;
     const usesV3 = (round) => Boolean(round) && (Boolean(round.archive) || String(round.day || '') >= TIERS_FROM)
         && (round.mode === 'practice' || String(round.day || '') >= QUESTIONS_V3_FROM);
-    const nabidka = Nabidka.create({ KINDS, Druhy, usesV3 });
+    // Od hádanky 25. 12. 2026 (volná hra a archiv hned) nabídka po odpovědi Ve kterém městě stojíš? vynechá i ostatní otázky na polohu.
+    // Mění se jen nabídka, body ani přehrání zápisu ne.
+    const QUESTIONS_V4_FROM = '2026-12-25';
+    const usesV4 = (round) => usesV3(round) && (Boolean(round.archive) || round.mode === 'practice' || String(round.day || '') >= QUESTIONS_V4_FROM);
+    const nabidka = Nabidka.create({ KINDS, Druhy, usesV3, usesV4 });
     // Nejméně otázek druhu, které věc musí mít (aby po otázce Co jsi zač? bylo na co se ptát)
     const MIN_KIND_QUESTIONS = 1;
 
@@ -625,7 +629,7 @@
     };
 
     return {
-        KEY, DATA_URL, ART, QUESTIONS, GENERAL, GENERAL_REQUIRED, GENERAL2, GENERAL_ALL, QUESTIONS_V2_FROM, QUESTIONS_V3_FROM, usesV3, GENERAL_V3, KINDS, MIN_KIND_QUESTIONS, GROUPS, GROUP_BY_ID, LEVELS, DAILY_TIERS, BONUS_POINTS, XP,
+        KEY, DATA_URL, ART, QUESTIONS, GENERAL, GENERAL_REQUIRED, GENERAL2, GENERAL_ALL, QUESTIONS_V2_FROM, QUESTIONS_V3_FROM, usesV3, QUESTIONS_V4_FROM, usesV4, GENERAL_V3, KINDS, MIN_KIND_QUESTIONS, GROUPS, GROUP_BY_ID, LEVELS, DAILY_TIERS, BONUS_POINTS, XP,
         TIERS_FROM, TIER_COST, COST_V2_FROM, TIER_COST_V2, OFFER_SLOTS, LIMITS_OLD, LIMITS_TIERS, LIMITS_V2, usesTiers, tierOf, costsV2, costsOf, costOf, limitsOf, isBonus, isMaster, logPoints, openFor,
         YES, NO, UNSURE, ALIVE, POP_TEXT, centuryText, decadeText, decadeIn, inContinent, fromContinent, answerText, prepare, dailyGroupId, dailySeed, dailyPool, dailyItem, dailyRound, archiveRound,
         practiceRound, usesV2, questionsFor, offerFor, settledFor: (round, data) => nabidka.settled(round, data && data.tables), candidatesFor: (round) => nabidka.candidates(round), canAsk, step, ask, guess, guessText, giveUp, replay, setTime, history, parseLog, practiceDay, resumeRound, doneRound,

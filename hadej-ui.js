@@ -107,6 +107,33 @@
         if (typeof ResizeObserver === 'function') new ResizeObserver(check).observe(el);
     };
 
+    // Překreslení rozehrané hry bez řádku s tipem: políčko zůstane v dokumentu i s fokusem a rozepsaným textem, takže klávesnice telefonu
+    // po tipu neposkočí a obrazovka nezabliká (hlášení hráče 24. 12. 2026). keepScroll = seznamy zůstanou posunuté (Vzdát a jeho konec),
+    // jinak začnou nahoře u nejnovější nápovědy nebo stopy. Vrací false, když na obrazovce rozehraná hra není: kreslí se celá
+    const SCROLLERS = '[data-hadej-hints], [data-hadej-clues], [data-hadej-guesses]';
+    const swapPlay = (host, html, { keepScroll = false } = {}) => {
+        const wrap = host && host.firstElementChild;
+        if (!wrap || wrap.dataset.hadej !== 'play' || typeof document === 'undefined') return false;
+        const holder = document.createElement('div');
+        holder.innerHTML = html;
+        const next = holder.firstElementChild;
+        const form = wrap.querySelector(':scope > [data-hadej-form]');
+        const fresh = next && next.querySelector(':scope > [data-hadej-form]');
+        if (!form || !fresh || next.dataset.hadejGame !== wrap.dataset.hadejGame) return false;
+        const scrolls = keepScroll ? [...wrap.querySelectorAll(SCROLLERS)].map(el => [el.scrollTop, el.scrollLeft]) : [];
+        [...wrap.children].forEach(el => { if (el !== form) el.remove(); });
+        let after = false;
+        [...next.children].forEach(el => {
+            if (el === fresh) after = true;
+            else if (after) wrap.appendChild(el);
+            else wrap.insertBefore(el, form);
+        });
+        if (keepScroll) wrap.querySelectorAll(SCROLLERS).forEach((el, index) => { if (scrolls[index]) [el.scrollTop, el.scrollLeft] = scrolls[index]; });
+        return true;
+    };
+    // Klepnutí na Tipnout nesmí vzít políčku fokus: klávesnice by zajela a hned zase vyjela
+    const holdFocus = (el) => { if (el) ['pointerdown', 'mousedown'].forEach(name => el.addEventListener(name, (event) => event.preventDefault())); };
+
     // Název věci nebo místa ve výsledku (spis, pohlednice): dlouhé slovo (Yamoussoukro, RheinEnergieStadion) se neláme uprostřed,
     // písmo se zmenší, až se nejdelší slovo vejde; nejmenší velikost 10 px, pak teprve zalomení kdekoli
     const fitAnswer = (rootEl, min = 10) => {
@@ -190,7 +217,8 @@
         input.addEventListener('blur', () => setTimeout(() => { if (typeof document === 'undefined' || document.activeElement !== input) close(); }, 150));
         input.addEventListener('focus', () => { if (input.value.trim() && !picked) refresh(); });
         // Klepnutí do seznamu nesmí vzít poli fokus (klávesnice telefonu by zajela)
-        list.addEventListener('pointerdown', (event) => event.preventDefault());
+        holdFocus(list);
+        holdFocus(form.querySelector('[data-hadej-submit]'));
         list.addEventListener('click', (event) => {
             const option = event.target.closest('[data-q]');
             if (option) choose(items.find(entry => entry.q === option.dataset.q));
@@ -232,6 +260,7 @@
             void input.offsetWidth;
             input.classList.add('hadej-shake');
         };
+        holdFocus(form.querySelector('[data-hadej-submit]'));
         form.addEventListener('submit', (event) => {
             event.preventDefault();
             const tip = read(input.value);
@@ -321,5 +350,5 @@
         };
     };
 
-    return { ICONS, SUGGEST_LIMIT, esc, calmOf, dayLabel, introHtml, loadingHtml, errorHtml, headHtml, watchMore, fitAnswer, guessBarHtml, suggestItemsHtml, attachGuess, attachTyped, photoHtml, wirePhotos, countUp, sparks, xpHtmlOf, dataLoader };
+    return { ICONS, SUGGEST_LIMIT, esc, calmOf, dayLabel, introHtml, loadingHtml, errorHtml, headHtml, watchMore, swapPlay, fitAnswer, guessBarHtml, suggestItemsHtml, attachGuess, attachTyped, photoHtml, wirePhotos, countUp, sparks, xpHtmlOf, dataLoader };
 });
