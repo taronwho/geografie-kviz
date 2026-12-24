@@ -179,7 +179,7 @@
         const n = Math.floor(Number(count));
         if (!have) return fail(input, 'Tohle v zásobě nemáš.');
         if (!Number.isFinite(n) || n < 1 || n > Math.min(have, SELL_MAX)) return fail(input, 'Tolik kusů nemáš.');
-        if (decoPlaced(input, itemId) && !opts.takeDown) return fail(input, 'Ozdoba visí v hnízdě. Nejdřív ji sundej (Víc, Výzdoba).');
+        if (decoPlaced(input, itemId) && !opts.takeDown) return fail(input, 'Ozdoba je v hnízdě. Nejdřív ji sundej (Víc, Výzdoba).');
         const state = clone(input);
         if (decoPlaced(state, itemId)) {
             const dz = Object.fromEntries(Object.entries(state.dz).filter(([, id]) => id !== itemId));

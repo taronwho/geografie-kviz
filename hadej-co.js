@@ -485,7 +485,7 @@
         // Co jsi zač? po odhalení druhu otázkami na druh (od 23. 12. 2026) už nic nového neřekne
         return ids.map(id => ({
             id, text: QUESTIONS[id].text, asked: asked.has(id), kind: !GENERAL_ALL.includes(id) && !Druhy.GENERAL3.includes(id) && id !== 'zaco',
-            settled: settled.has(id) || (id === 'zaco' && round.revealed),
+            settled: settled.has(id) || (id === 'zaco' && round.revealed) || nabidka.needless(round, id),
             tier: tierOf(id), cost: costOf(round, id)
         }));
     };

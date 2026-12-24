@@ -46,8 +46,9 @@
     // Mezinárodní červený seznam: ohrožené kategorie (Jsi ohrožený druh? Ano), málo dotčený druh (Ne)
     const THREATENED = new Set(['VU', 'EN', 'CR']);
     // Sousedé Česka (všichni v Evropské unii)
-    // Poloha, kterou hráč zná, jakmile ví město (hlášení hráče 24. 12. 2026: po Londýnu nabízela hra za 6 bodů Část státu)
-    const CITY_PLACE = ['region', 'severPraha', 'vychodPraha', 'jih', 'tropy'];
+    // Poloha, kterou hráč zná, jakmile ví město (hlášení hráče 24. 12. 2026: po Londýnu nabízela hra za 6 bodů Část státu). Stát tu není,
+    // ten hlídá tabulka: Řím je ve hře v Itálii i ve Vatikánu
+    const AFTER_CITY = new Set(['kontinent', 'evropa', 'cesko', 'eu', 'soused', 'region', 'severPraha', 'vychodPraha', 'jih', 'tropy', 'praha']);
     const CONTINENT_RE = /^[A-Z]{2}(\+[A-Z]{2})*$/;
     const europeOf = (code) => (code === 'EU' ? 1 : String(code).split('+').includes('EU') ? 'cast' : 0);
 
@@ -82,7 +83,6 @@
             const stateContinent = new Map();
             const cityState = new Map();
             const regionState = new Map();
-            const cityPlace = new Map();
             const kindPairs = new Map();
             for (const item of items) {
                 const a = item.a || {};
@@ -93,7 +93,6 @@
                 if (item.kind === 'mesto') add(cityState, item.n, a.stat);
                 add(cityState, a.mesto, a.stat);
                 add(regionState, a.region, a.stat);
-                if (a.mesto !== undefined) for (const id of CITY_PLACE) add(cityPlace, `${a.mesto}>${id}`, a[id]);
                 const pairs = kindPairs.get(item.kind) || new Map();
                 for (const [from, to] of KIND_PAIRS) {
                     if (!(from in a) || !(to in a)) continue;
@@ -104,7 +103,7 @@
                 }
                 kindPairs.set(item.kind, pairs);
             }
-            return { stateContinent, cityState, regionState, cityPlace, kindPairs };
+            return { stateContinent, cityState, regionState, kindPairs };
         };
 
         // Pravidla: val(id) = známá odpověď (položená nebo odvozená), put(id, hodnota) = odpověď plyne z ostatních
@@ -141,11 +140,7 @@
                 if (typeof land === 'string') { put('cesko', ceskoOfLands([land])); if (t) put('odkud', t.stateContinent.get(land)); }
                 if (!t) return;
                 const city = val('mesto');
-                if (typeof city === 'string') {
-                    put('stat', t.cityState.get(city));
-                    // Od 25. 12. 2026 (usesV4) i část státu, strany od Prahy, jižní polokoule a tropy
-                    if (ctx.v4) for (const id of CITY_PLACE) put(id, t.cityPlace.get(`${city}>${id}`));
-                }
+                if (typeof city === 'string') put('stat', t.cityState.get(city));
                 const region = val('region');
                 if (typeof region === 'string') put('stat', t.regionState.get(region));
             },
@@ -324,7 +319,7 @@
                     if (value === 0 || (value === 1 && explicit)) put(id, value);
                 }
             }
-            const ctx = { cls: classes.size === 1 ? [...classes][0] : null, kinds, tables, v4: usesV4(round) };
+            const ctx = { cls: classes.size === 1 ? [...classes][0] : null, kinds, tables };
             do {
                 changed = false;
                 for (const rule of RULES) rule(val, put, ctx);
@@ -332,7 +327,11 @@
             return implied;
         };
 
-        return { tables, settled, candidates, classOf, explicit, kindKnown };
+        // Zbytečná otázka: odpověď hráč zná z toho, co ví o světě, i když ji pravidla nahoře neumí přesně odvodit (od 25. 12. 2026,
+        // usesV4). Známé město = všechny otázky na polohu.
+        const needless = (round, id) => usesV4(round) && AFTER_CITY.has(id) && knownOf(round).has('mesto');
+
+        return { tables, settled, needless, candidates, classOf, explicit, kindKnown };
     };
 
     return { CATEGORIES, CLASS_CATEGORY, CLASS_FIXED, KIND_FIXED, BINARY_FIELD, POP_MILLION, KIND_PAIRS, THREATENED, europeOf, ceskoOfLands, create };
