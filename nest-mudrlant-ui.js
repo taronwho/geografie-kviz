@@ -295,7 +295,9 @@
                 : e ? `<button type="button" data-mudr-edit-back data-x-back ${e.busy ? 'disabled' : ''} class="${BTN_SOFT}"><i data-lucide="chevron-left" class="h-4 w-4"></i>Zpět</button>`
                 : w.back ? `<button type="button" data-mudr-back data-x-back class="${BTN_SOFT}"><i data-lucide="chevron-left" class="h-4 w-4"></i>Zpět</button>` : '';
             const actions = back && action ? `<div class="grid shrink-0 ${w.tab === 'gift' && !e && !add ? 'grid-cols-[auto_1fr]' : 'grid-cols-2'} gap-2">${back}${action}</div>` : back || action ? `<div class="grid shrink-0 gap-2">${back || action}</div>` : '';
-            const body = `<div data-mudrlant="${pick ? 'pick' : add ? 'add' : peek ? 'peek' : who ? 'who' : e ? 'edit' : w.tab}" class="flex flex-col gap-1.5">
+            // Den a čas je řádek navíc: na nízkém telefonu se skládačka o kousek stáhne (data-mudr-tight v src/input.css)
+            const tight = w.tab === 'gift' && w.plan && !e && !pick && !add && !peek && !who;
+            const body = `<div data-mudrlant="${pick ? 'pick' : add ? 'add' : peek ? 'peek' : who ? 'who' : e ? 'edit' : w.tab}" ${tight ? 'data-mudr-tight ' : ''}class="flex flex-col gap-1.5">
                 ${tabs}
                 ${blocked ? note(blocked, 'data-mudr-blocked role="alert"') : ''}
                 ${main}

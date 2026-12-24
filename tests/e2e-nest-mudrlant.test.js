@@ -34,7 +34,7 @@ const PETR = id(2);
 // Hráči mimo přátele, najde je jen hledání podle přezdívky
 const STRANGER = 'ffffffff-0000-4000-8000-0000000000f7';
 const PLAYERS = [
-    { id: STRANGER, display_name: 'Zelda z lesa', avatar: '🦊', color: 'amber' },
+    { id: STRANGER, display_name: 'Zelda z Hlubokého lesíku', avatar: '🦊', color: 'amber' },
     ...Array.from({ length: 9 }, (v, i) => ({ id: `eeeeeeee-0000-4000-8000-00000000000${i}`, display_name: `Hráč s dlouhým jménem ${i}`, avatar: '🐸', color: 'emerald' }))
 ];
 const EVA = id(3);
@@ -642,12 +642,12 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             assert.deepEqual(lastCall(db, 'search_players').body, { term: 'zeld' });
             await tab.click(`#dialog-overlay [data-mudr-who="${STRANGER}"]`);
             await tab.waitForSelector('#dialog-overlay [data-mudrlant="gift"]');
-            assert.deepEqual(await tab.$eval('#mudr-to', el => [el.value, el.selectedOptions[0].textContent]), [STRANGER, 'Zelda z lesa']);
+            assert.deepEqual(await tab.$eval('#mudr-to', el => [el.value, el.selectedOptions[0].textContent]), [STRANGER, 'Zelda z Hlubokého lesíku']);
             await assertFits(tab, `${label}: Dárek, nalezený hráč`);
             await shot(tab, `komu-vybrano-${sfx}`);
             await sendMore();
             assert.equal(lastCall(db, 'dev_nest_grant').body.p_to, STRANGER);
-            assert.match(await tab.textContent('#dialog-overlay [data-mudr-status]'), /^Posláno: .+\. Pro: Zelda z lesa\.$/);
+            assert.match(await tab.textContent('#dialog-overlay [data-mudr-status]'), /^Posláno: .+\. Pro: Zelda z Hlubokého lesíku\.$/);
             // Naplánovaný dárek nalezenému hráči; celé id účtu jde vložit do stejného pole
             for (const [kind, day] of [['mlady', '2026-12-31'], ['karta', '2026-12-28']]) {
                 await tab.click(`#dialog-overlay [data-mudr-kind="${kind}"]`);
@@ -656,7 +656,7 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
                 await tab.fill('#mudr-when-t', '18:00');
                 await tab.click('#dialog-overlay [data-mudr-send]');
                 await tab.waitForFunction(() => { const el = document.querySelector('#dialog-overlay [data-mudr-status]'); return el && el.textContent.startsWith('Naplánováno'); });
-                assert.match(await tab.textContent('#dialog-overlay [data-mudr-status]'), /^Naplánováno: [^.]+\. Pro: Zelda z lesa\. Přijde /);
+                assert.match(await tab.textContent('#dialog-overlay [data-mudr-status]'), /^Naplánováno: [^.]+\. Pro: Zelda z Hlubokého lesíku\. Přijde /);
                 await assertFits(tab, `${label}: ${kind}, nalezený hráč, den a čas a zpráva`);
                 await tab.click('#dialog-overlay [data-mudr-when="hned"]');
             }
