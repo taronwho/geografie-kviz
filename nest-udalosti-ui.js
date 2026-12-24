@@ -192,7 +192,7 @@
             queue = todo.windows;
             if (!queue.length) { const text = newsOf(state, todo.small).join(' '); if (text) toast(text); return; }
             if (blocked()) { watch(); return; }
-            next();
+            if (!next()) resume();
         };
         return { next, show };
     };
