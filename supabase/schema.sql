@@ -5457,8 +5457,32 @@ begin
     return coalesce((select array_agg(s.territory) from public.conquest_sieges s where s.game_id = gid and s.status = 'open'), '{}'::text[]);
 end;
 $$;
+-- Domovy na začátku hry (blok 108): pro mapu a počet hráčů sady domovů, ve kterých má každý hráč podobnou šanci vyhrát. Dřív dostal první hráč
+-- náhodné území a každý další co nejdál od ostatních, takže z okrajových domovů (Island, Irsko, Portugalsko: celý region pár kroky, málo sousedů)
+-- se vyhrávalo i desetkrát častěji než ze středu mapy. Sady našel a ověřil hrami botů stejné síly scripts/dobyvani-domovy.js (postup a čísla jsou
+-- v docs/DOBYVANI-KONTROLA.md); po změně mapy, regionů nebo pravidel se hledají znovu. Sady odděluje |, domovy v sadě mezera.
+create or replace function public.conquest_home_sets(map_id text, players integer) returns table (homes text[])
+language sql immutable set search_path = public as $$
+    select string_to_array(x, ' ') from (values
+        ('evropa', 4, 'Q217 Q215 Q213 Q229|Q217 Q214 Q236 Q229|Q39 Q37 Q221 Q55|Q39 Q37 Q41 Q55|Q217 Q214 Q236 Q215|Q212 Q215 Q213 Q229|Q39 Q159 Q221 Q55|Q20 Q222 Q29 Q27|Q212 Q215 Q213 Q43|Q145 Q45 Q34 Q222|Q191 Q222 Q145 Q45|Q38 Q20 Q27 Q45')
+    ) v(map, n, sets), regexp_split_to_table(v.sets, '\|') x where v.map = map_id and v.n = players
+$$;
+-- Domovy pro hru: náhodná sada (ze semínka hry) v náhodném pořadí, takže pořadí v lobby o ničem nerozhoduje. Sada s územím, které na mapě není,
+-- se vynechá; bez použitelné sady null (conquest_start pak domovy vybírá po jednom přes conquest_far_territory).
+create or replace function public.conquest_homes(g public.conquest_games, players integer) returns text[]
+language plpgsql stable set search_path = public as $$
+declare pick text[];
+begin
+    select s.homes into pick from public.conquest_home_sets(g.map, players) s
+     where cardinality(s.homes) = players
+       and (select count(distinct r.territory) from public.conquest_regions r where r.map = g.map and r.territory = any (s.homes)) = players
+     order by md5(g.seed || array_to_string(s.homes, ' ')) limit 1;
+    if pick is null then return null; end if;
+    return (select array_agg(x order by md5(g.seed || 'domov' || x)) from unnest(pick) x);
+end;
+$$;
 -- Volné území co nejdál (počet kroků po sousedech) od všech obsazených; přednost mají území bez pokladu, při shodě náhoda ze semínka hry.
--- Obléhané území se nevybere (bitva o ně by jinak skončila dobytím nového domova).
+-- Záloha pro mapu a počet hráčů bez sady domovů. Obléhané území se nevybere (bitva o ně by jinak skončila dobytím nového domova).
 create or replace function public.conquest_far_territory(gid uuid, salt text) returns text
 language plpgsql volatile set search_path = public as $$
 declare g public.conquest_games; pick text; besieged text[] := public.conquest_besieged(gid);
@@ -5476,10 +5500,10 @@ begin
     return pick;
 end;
 $$;
--- Začátek hry: území, domovy (po jednom, každý co nejdál od dosavadních), poklady (pokud možno ne vedle domova), body
+-- Začátek hry: území, domovy (férová sada v náhodném pořadí, conquest_homes), poklady (pokud možno ne vedle domova), body
 create or replace function public.conquest_start(gid uuid) returns void
 language plpgsql set search_path = public as $$
-declare g public.conquest_games; p record; home_id text; treasure_count integer;
+declare g public.conquest_games; p record; home_id text; treasure_count integer; homes text[]; i integer := 0;
 begin
     select * into g from public.conquest_games where id = gid for update;
     if g.id is null or g.status <> 'lobby' then return; end if;
@@ -5487,8 +5511,10 @@ begin
         round_no = 0, round_at = null, round_prev_at = null, players_start = (select count(*) from public.conquest_players c where c.game_id = gid), started_by = auth.uid()
     where id = gid returning * into g;
     insert into public.conquest_territories (game_id, territory) select gid, r.territory from public.conquest_regions r where r.map = g.map on conflict do nothing;
-    for p in select * from public.conquest_players where game_id = gid order by seat loop
-        home_id := public.conquest_far_territory(gid, p.user_id::text);
+    homes := public.conquest_homes(g, g.players_start);
+    for p in select * from public.conquest_players where game_id = gid order by md5(g.seed || user_id) loop
+        i := i + 1;
+        home_id := coalesce(homes[i], public.conquest_far_territory(gid, p.user_id::text));
         update public.conquest_territories set owner = p.user_id, home = true, level = 0, captured_at = public.conquest_now() where game_id = gid and territory = home_id;
         insert into public.conquest_moves (game_id, user_id, period, kind, territory, success, result, at) values (gid, p.user_id, 0, 'home', home_id, true, 'home', public.conquest_now());
     end loop;
@@ -6303,14 +6329,14 @@ $$;
 revoke all on function public.conquest_now(), public.conquest_colors(), public.conquest_emblems(), public.conquest_presets(), public.conquest_check_look(text, text),
     public.conquest_new_code(), public.conquest_period_length(text), public.conquest_period(public.conquest_games), public.conquest_regions_owned(uuid, text, uuid),
     public.conquest_minutes(public.conquest_games), public.conquest_period_start(public.conquest_games, integer), public.conquest_period_end(public.conquest_games, integer),
-    public.conquest_rescore(uuid, uuid), public.conquest_start(uuid), public.conquest_finish(uuid), public.conquest_respawn(uuid),
+    public.conquest_rescore(uuid, uuid), public.conquest_far_territory(uuid, text), public.conquest_start(uuid), public.conquest_finish(uuid), public.conquest_respawn(uuid),
     public.conquest_housekeep(uuid), public.conquest_budget(uuid, uuid), public.conquest_invited_json(public.conquest_games, uuid), public.conquest_summary(public.conquest_games, uuid), public.conquest_ensure_lobbies(uuid),
     public.conquest_active_count(uuid), public.conquest_add_player(public.conquest_games, uuid, text, text, text, text), public.conquest_move_json(public.conquest_moves),
     public.conquest_besieged(uuid), public.conquest_attack_check(public.conquest_games, uuid, text, text), public.conquest_attack_apply(uuid, uuid, text, text, integer, boolean),
     public.conquest_xp_share(uuid), public.conquest_lobby_admin(uuid), public.conquest_battles_won(uuid, uuid), public.conquest_real_length(public.conquest_games),
     public.conquest_reward_players(public.conquest_games), public.conquest_reward_rule(public.conquest_games), public.conquest_reward_day(uuid, date),
     public.conquest_rewards_left(uuid), public.conquest_rewards_settle(uuid), public.conquest_reward_item(uuid, text), public.conquest_can_quit(public.conquest_games, uuid),
-    public.conquest_player_lock(uuid), public.conquest_entry_block(public.conquest_games, uuid), public.conquest_lobby_fresh(public.conquest_games)
+    public.conquest_homes(public.conquest_games, integer), public.conquest_home_sets(text, integer), public.conquest_player_lock(uuid), public.conquest_entry_block(public.conquest_games, uuid), public.conquest_lobby_fresh(public.conquest_games)
     from public, anon, authenticated;
 revoke all on function public.conquest_is_player(uuid), public.conquest_is_open(uuid), public.conquest_lobby(), public.conquest_create(text, integer, integer, text, integer, text, text, text, integer, text, text),
     public.conquest_join(uuid, text, text, text, text, text), public.conquest_set_look(uuid, text, text, text, text), public.conquest_ready(uuid, boolean), public.conquest_leave(uuid),
@@ -9781,6 +9807,9 @@ begin
         raise exception 'Takový bot ve hře není.' using errcode = '22023';
     end if;
     delete from public.conquest_players where game_id = game and user_id = bot;
+    -- Zbyli jen hráči, kteří chtějí hrát: hra hned začne (stejně jako po odchodu nebo odebrání člověka, blok 108)
+    perform public.conquest_bot_lobby_start(game);
+    select * into g from public.conquest_games where id = game;
     return public.conquest_summary(g, auth.uid());
 end;
 $$;
