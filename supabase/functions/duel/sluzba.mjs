@@ -6,7 +6,7 @@
 // - Balíček hráče skládá balík duel-priprava-<otisk>.js z Hnízda v účtu. Skrytá úroveň jde jen do databáze, nikdy do odpovědi.
 // - Volání = POST s { co, … } a přihlášením hráče:
 //     probud                                          jen funkci probudí a řekne, která verze karet platí
-//     balicek { motor, volba }                        ověří a uloží balíček na příští hru
+//     balicek { motor, priprava, volba }              ověří a uloží balíček na příští hru
 //     hra     { hra, zarizeni }                       založí hru, dořeší vypršelé termíny a vrátí hotový stav
 //     tah     { hra, ver, akce, klic, zarizeni }      provede akci nebo dávku akcí
 // - Odpověď: { ok, stav, strana, ver, zprava, vysledek, opakovane, chyba: { kod, text } }. I s chybou může přijít zpráva s platným stavem.
@@ -86,7 +86,16 @@ export const create = ({ rpc, whoami, download, sha256, token, random, clock = (
         if (live.motor !== body.motor) live = await getIndex(true); // stránka se mohla nasadit před chvílí
         if (live.motor !== body.motor) throw new Chyba('verze');
         const [offer, Priprava] = await Promise.all([rpc('duel_prep_load', { p_user: user }), prepare(live.priprava), storeEngine(live.motor)]);
-        const { side, level, error } = Priprava.prepare(offer.hnizdo, offer.den, offer.seminko, body.volba);
+        const check = (box) => box.prepare(offer.hnizdo, offer.den, offer.seminko, body.volba);
+        let result = check(Priprava);
+        // Balíček nesedí a telefon má jinou přípravu než stránka: buď se stránka právě nasadila a server má ještě starou, nebo je starý telefon
+        if (result.error && body.priprava !== live.priprava) {
+            const fresh = await getIndex(true);
+            if (fresh.motor !== live.motor) throw new Chyba('verze');
+            if (fresh.priprava !== live.priprava) result = check(await prepare(fresh.priprava));
+            if (result.error && body.priprava !== fresh.priprava) throw new Chyba('verze');
+        }
+        const { side, level, error } = result;
         if (error) throw new Chyba('balicek', error);
         const save = () => rpc('duel_prep_save', { p_user: user, p_seed: offer.seminko, p_motor: live.motor, p_side: side, p_level: level });
         let saved;

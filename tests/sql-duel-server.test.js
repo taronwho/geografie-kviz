@@ -357,6 +357,38 @@ test('SQL a server: hra dvou lidí', { skip: !L.available && 'PostgreSQL není d
         pages.live = built;
     });
 
+    await t.test('jiná jen nabídka karet: starý telefon dostane pokyn otevřít aplikaci znovu, nový na právě nasazené stránce projde', async () => {
+        const code = built.priprava.code.replaceAll('`dalsi|${n++}`', '`dalsi2|${n++}`');
+        assert.notEqual(code, built.priprava.code);
+        const otisk = Motor.hashOf(code);
+        const later = { motor: built.motor, priprava: { otisk, code, file: Motor.fileOf('priprava', otisk) } };
+        const NextVyber = Motor.loadBox(code).MudrlantDuelVyber;
+        const own = await L.serve(db, pages);
+        // Volba nad nabídkou z dané přípravy. Hledá se semínko, u kterého se obě nabídky opravdu liší
+        const send = async (V, priprava) => {
+            for (let n = 0; n < 20; n++) {
+                db.clock.t += 61000;
+                db.q(`update duel_offers set used_at = duel_now() where user_id = '${D}'`);
+                const { seminko } = await db.as(D, 'duel_offer', { p_new: true });
+                const volba = V.autofill(L.nestOf({}), DAY, { seed: seminko, pick: null, picks: [], others: [], looks: {} });
+                const other = (V === Vyber ? NextVyber : Vyber).plan(L.nestOf({}), DAY, { ...volba, seed: seminko });
+                if (other.ready) continue;
+                return own.post(D, { co: 'balicek', motor: MOTOR, ...(priprava ? { priprava } : {}), volba });
+            }
+            throw new Error('nabídky se neliší');
+        };
+        assert.deepEqual(await send(Vyber, built.priprava.otisk), { ok: true });
+        // Stránka se právě nasadila, server má v paměti ještě starou přípravu
+        pages.live = later;
+        assert.deepEqual(await send(NextVyber, otisk), { ok: true });
+        const wrong = { ok: false, chyba: { kod: 'verze', text: 'Vyšly nové karty. Zavři aplikaci, otevři ji a hraj.' } };
+        assert.deepEqual(await send(Vyber, built.priprava.otisk), wrong);
+        assert.deepEqual(await send(Vyber, ''), wrong, 'telefon z doby, kdy se otisk přípravy ještě neposílal');
+        // Stejná verze a opravdu špatná volba: hláška o Hnízdu zůstává
+        assert.equal((await own.post(D, { co: 'balicek', motor: MOTOR, priprava: otisk, volba: { others: ['nic'] } })).chyba.kod, 'balicek');
+        pages.live = built;
+    });
+
     await t.test('podvržený balík na stránce se nepoužije ani neuloží', async () => {
         const bad = { motor: { ...next.motor, otisk: 'a'.repeat(32), file: Motor.fileOf('motor', 'a'.repeat(32)) }, priprava: built.priprava };
         const own = await L.serve(db, L.pagesOf(bad));

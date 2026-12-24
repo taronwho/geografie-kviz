@@ -353,7 +353,7 @@
     };
 
     // --- Pozvánky ---
-    // env: { rpc, call, motor, later, cancel, now(), saveNest() → slib true, když je Hnízdo v účtu, onChange(home), again = zkusit nepovedené volání znovu }
+    // env: { rpc, call, motor, priprava, later, cancel, now(), saveNest() → slib true, když je Hnízdo v účtu, onChange(home), again = zkusit nepovedené volání znovu }
     const createLobby = (env) => {
         let home = null;
         let timer = 0;
@@ -385,7 +385,7 @@
         const deck = async (choice) => {
             if (!env.motor) throw fail('verze', 'Hra proti lidem se teď připravuje. Zkus to později.');
             if (!(await env.saveNest())) throw fail('hnizdo', 'Hnízdo se ještě neuložilo do účtu. Zkus to za chvíli.');
-            const r = await twice(() => env.call({ co: 'balicek', motor: env.motor, volba: choice }), 2 * CALL_MS);
+            const r = await twice(() => env.call({ co: 'balicek', motor: env.motor, priprava: env.priprava || '', volba: choice }), 2 * CALL_MS);
             if (!r.ok) throw fail(r.chyba.kod, r.chyba.text);
         };
         // Vrací { hra } (ten druhý mezitím pozval mě, hraje se hned), nebo { ceka: true }

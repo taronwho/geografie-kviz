@@ -454,3 +454,11 @@ test('odveta: kdo okno výsledku zavře, dá soupeři hned vědět, a naopak zav
     await x.w.run(1000);
     assert.equal(x.w.phones[0].sent.filter(y => y.co === 'duel_rematch_leave').length, 0);
 });
+
+test('jiná verze karet: kdo má stejnou verzi jako stránka, čeká na přítele, i když ji databáze ještě nezná', () => {
+    const { VERSION, versionText } = require('../duel-lide-ui.js');
+    assert.equal(versionText('stejna', false) + versionText(undefined, true), '');
+    assert.equal(versionText('moje_stara', false), VERSION.moje_stara);
+    assert.equal(versionText('moje_stara', true), VERSION.jeho_stara);
+    assert.equal(versionText('jeho_stara', false), VERSION.jeho_stara);
+});
