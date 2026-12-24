@@ -31,7 +31,8 @@
         };
     };
     // { freezes, freezesAt, dar }: vychází se ze strany, která ví víc (chybí jí méně změn), a dopočítají se jen změny, o kterých neví. Když
-    // vědí totéž, platí novější změna, při stejném čase menší počet. Ochrany z dárků od Mudrlanta (dar, blok 105) se dopočítají jako dosud.
+    // vědí totéž, platí novější změna, při stejném čase menší počet (bez času, tedy bez jediné změny, větší: prázdný účet nic neubere).
+    // Ochrany z dárků od Mudrlanta (dar, blok 105) se dopočítají jako dosud.
     // Nezáleží na pořadí stran a další sloučení s kteroukoli z nich už nic nezmění
     const count = (a, b, max, limits) => {
         const dar = Math.max(a.dar, b.dar);
@@ -41,7 +42,7 @@
         const at = Math.max(a.freezesAt, b.freezesAt);
         const freezes = missA !== missB ? (missA < missB ? from(a, toA) : from(b, toB))
             : a.freezesAt !== b.freezesAt ? (a.freezesAt > b.freezesAt ? from(a, toA) : from(b, toB))
-                : Math.min(from(a, toA), from(b, toB));
+                : Math[at ? 'min' : 'max'](from(a, toA), from(b, toB));
         // Dopočítaný počet je novější změna, ať ho zařízení se starší verzí aplikace nepřepíše
         const counted = missA + missB > 0 && [a, b].some(side => side.freezesAt === at && side.freezes + dar - side.dar !== freezes);
         return { freezes, freezesAt: at + (counted ? 1 : 0), dar };
@@ -54,8 +55,8 @@
     // rewards = rewards.js, load() a save(stav) = odměny v zařízení (save vrací false, když se zápis nepovedl), read a write(klíč, hodnota nebo
     // null) = úložiště, account() = přihlášený účet ('' = nikdo), known() = účet, který v zařízení hrál naposledy (než se začal pamatovat
     // majitel), off() = běží zkouška ve vývojáři, wrongDay() = telefon má špatné datum (cas-serveru.js), day() = pražský den, played() →
-    // ok(den) ze zařízení i z účtu, ready() = dny Kvízu dne z účtu jsou načtené, fetchDays(hned) a sync() = načtou dny a sloučí odměny s
-    // účtem (sync vrací false, když to teď nejde), used(výsledek, stav před) = ochrana zabrala, now kvůli testům
+    // ok(den) ze zařízení i z účtu, ready() = dny Kvízu dne z účtu jsou načtené, fetchDays(hned) a sync(ručně) = načtou dny a sloučí odměny s
+    // účtem (sync vrací false, když to teď nejde, ručně = hráč na výsledek čeká), used(výsledek, stav před) = ochrana zabrala, now kvůli testům
     const create = ({ rewards, load, save, read, write, account, known = () => '', off = () => false, wrongDay = () => false, day, played, ready, fetchDays, sync, used = () => {}, now = () => Date.now() }) => {
         let merged = { key: '', at: 0 }; // účet a den, pro který jsou odměny v zařízení sloučené s účtem
         let asked = 0;
@@ -72,12 +73,16 @@
             const owner = ownerOf(state);
             if (state.ucet === id) return true;
             const all = parked();
+            // Bez účtu není co přebírat, majitel se zapíše až s rozhodnutím (check)
+            if (!id && !owner) return true;
+            // Uložení starší verze (bez majitele): co dnes rozhodla, platí, ať se ochrana za tentýž den nepoužije podruhé
+            const decided = owner || state.ucet === null ? state.checked : '';
             if (owner && owner !== id) {
                 // Nejdřív odložit, pak vyměnit: kdyby se aplikace zavřela uprostřed, zopakuje se to
                 if (!write(PARKED, { ...all, [owner]: partOf(state) })) return false;
                 if (save({ ...state, ...partOf(rewards.parse(all[id])), ucet: id }) === false) return false;
             // Ochrany bez účtu přejdou do účtu. Co hráč rozhodl bez přihlášení, za účet rozhodnuté není (checked)
-            } else if (save({ ...(all[id] ? rewards.merge(state, all[id]) : state), checked: owner ? state.checked : '', ucet: id }) === false) return false;
+            } else if (save({ ...(all[id] ? rewards.merge(state, all[id]) : state), checked: decided, ucet: id }) === false) return false;
             if (all[id]) park(without(parked(), id));
             return true;
         };
@@ -100,7 +105,7 @@
             const ok = played();
             if (id && !(ready() && fresh(id)) && (late.length || !ok(rewards.addDays(today, -1)))) { wait(state); ask(force); return; }
             const before = JSON.stringify(state);
-            state = { ...state, ceka: [] };
+            state = { ...state, ceka: [], ucet: id };
             const hits = [];
             for (const entry of [...late, today]) {
                 const result = rewards.checkFreeze(state, entry, [{ id: 'kviz-dne', ok }], now());
@@ -121,7 +126,7 @@
                 const id = account();
                 use();
                 if (!id || !online || fresh(id)) return;
-                await Promise.race([Promise.resolve(sync()).catch(() => {}), new Promise(done => later(done, ms))]);
+                await Promise.race([Promise.resolve(sync(true)).catch(() => {}), new Promise(done => later(done, ms))]);
             },
             // Ochrany ostatních účtů (smazání účtu id je nechá) a jejich vrácení po vymazání zařízení
             others: (id) => { const state = load(); const owner = ownerOf(state); return { ...without(parked(), id), ...(owner && owner !== id ? { [owner]: partOf(state) } : {}) }; },

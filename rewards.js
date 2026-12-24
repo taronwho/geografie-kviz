@@ -68,7 +68,7 @@
     };
     const lastDays = (list, limit) => [...new Set((Array.isArray(list) ? list : []).filter(isDay))].sort().slice(-limit);
     const REWARD = /^(?:xp|(accessories|colors|frames|robes|themes|avatars):[a-z0-9-]{1,30})$/;
-    const empty = () => ({ v: 1, gifts: Object.fromEntries(OWN_CATEGORIES.map(category => [category, []])), chests: {}, ready: [], freezes: 0, freezesAt: 0, dar: 0, frozen: [], frozenQuiz: [], frozenTopics: {}, earned: [], gained: [], checked: '', ceka: [], ucet: '', diplomas: {}, robots: {}, name: '', season: null, past: null });
+    const empty = () => ({ v: 1, gifts: Object.fromEntries(OWN_CATEGORIES.map(category => [category, []])), chests: {}, ready: [], freezes: 0, freezesAt: 0, dar: 0, frozen: [], frozenQuiz: [], frozenTopics: {}, earned: [], gained: [], checked: '', ceka: [], ucet: null, diplomas: {}, robots: {}, name: '', season: null, past: null });
 
     // --- Sezóna (season.js): { id: 'RRRR-MM', startXp, claimed: { stupeň: odměna } }, minulá sezóna navíc endXp ---
     // Odměna stupně: části spojené „+“: 'kategorie:id' (věc), 'freeze' (ochrana série), 'xp:N'
@@ -127,7 +127,8 @@
         // Jen v zařízení: den, kdy se o ochraně naposledy rozhodlo, dny, které na rozhodnutí čekají, a účet, kterému ochrany patří
         state.checked = isDay(data.checked) ? data.checked : '';
         state.ceka = lastDays(data.ceka, Ochrana.LATE_DAYS + 1);
-        state.ucet = typeof data.ucet === 'string' ? data.ucet.slice(0, 64) : '';
+        // (null = uložila starší verze, která si majitele nepamatovala)
+        state.ucet = typeof data.ucet === 'string' ? data.ucet.slice(0, 64) : null;
         const diplomas = data.diplomas && typeof data.diplomas === 'object' && !Array.isArray(data.diplomas) ? data.diplomas : {};
         state.diplomas = Object.fromEntries(Object.entries(diplomas).filter(([topic, day]) => ID.test(topic) && isDay(day)));
         const robots = data.robots && typeof data.robots === 'object' && !Array.isArray(data.robots) ? data.robots : {};
@@ -136,6 +137,14 @@
         state.season = cleanSeason(data.season);
         state.past = cleanSeason(data.past, true);
         if (state.past && state.season && state.past.id >= state.season.id) state.past = null;
+        // Odměny uložené starší verzí klíče získaných ochran nemají (a ochrana ze stupně Sezóny neměla žádný): počítají se všechny, ať
+        // sloučení dvou zařízení nikomu ochranu neubere
+        if (!Array.isArray(data.gained)) {
+            const season = [state.past, state.season].filter(Boolean).flatMap(record => Object.entries(record.claimed)
+                .filter(([, reward]) => reward.split('+').includes('freeze')).map(([tier]) => `s:${record.id}-${tier.padStart(2, '0')}`));
+            state.earned = keys([...state.earned, ...season], LIMITS.earned);
+            state.gained = state.earned.slice(-LIMITS.gained);
+        }
         return state;
     };
 

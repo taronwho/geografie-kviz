@@ -16,6 +16,13 @@ na pořadí stran a další sloučení s kteroukoli z nich už nic nezmění.
 - **Den bez ochrany zůstává otevřený:** `checked` se zapíše, jen když bylo čím zachránit, nebo nebylo co zachraňovat. Ochrana získaná
   tentýž den (truhla, Sezóna, druhé zařízení) tak ještě zachrání včerejšek.
 - **Ruční záchrana** počká na účet nejvýš 4 sekundy, bez internetu platí počet v zařízení.
+- **Bez času změny platí větší počet:** když ani jedna strana ochrany nikdy neměnila (`freezesAt` 0), sloučení s prázdným účtem nic neubere.
+  Při stejném skutečném čase platí dál menší počet.
+- **První spuštění nové verze:** odměny uložené starší verzí nemají klíče získaných ochran ani majitele. Všechny známé klíče (i stupně
+  Sezóny s ochranou) se proto počítají jako získané, výsledek nikdy není menší než správný a nejvýš je plný. Den, který starší verze už
+  rozhodla (`checked`), se znovu nerozhoduje.
+- **Po startu se čeká na profil:** kontrola ochrany sama nespustí sloučení postupu, dokud aplikace nenačte profil. Jinak by ve starší
+  databázi zkoušela chybějící sloupce dvakrát. Ruční záchrana se účtu zeptá hned.
 - **Ochrany patří účtu:** když se na telefonu přihlásí někdo jiný, odloží se (`mudrlant.ochranaUcty`) a po návratu se zase vezmou. Hráč
   bez účtu je při prvním přihlášení přinese s sebou.
 
@@ -23,7 +30,7 @@ na pořadí stran a další sloučení s kteroukoli z nich už nic nezmění.
 
 | Co se dělo | Teď |
 |---|---|
-| Tvor přeskočil hranici fáze až růstem sloučeným ze dvou zařízení a karta té fáze navždy chyběla | karta se doplní při usazení ke dni, kdy tvor fázi dorostl, stejná jako na jednom zařízení (`settlePhaseCards`) |
+| Tvor přeskočil hranici fáze až růstem sloučeným ze dvou zařízení a karta té fáze navždy chyběla | karta se doplní při usazení ke dni, kdy tvor fázi dorostl, stejná jako na jednom zařízení (`settlePhaseCards`). Okno odhalení se otevře jen u jediné čerstvé karty (dnešní nebo včerejší), jinak se karty doplní potichu a řekne to jedna věta |
 | Luxusní karta za 50 stylů zmizela, když ji hráč dal tvorovi, který už takovou měl od předchozího hráče | karta od předchozího hráče dostane svůj klíč `lux\|od\|<den>-<styl>` (`renameLux`), tvor má obě |
 | Obory otevřené na dvou zařízeních různě se lišily podle toho, kdo slučoval, a střídaly se | společný začátek zůstane, další obory jdou podle kapek, nejvýš tři (`mergeObory`) |
 | Balíček otevřený na dvou zařízeních s jinou volbou: vejce mělo druh z jedné volby a vzhled z druhé, vylíhlý tvor zůstal různý | platí jedna volba pro vejce i vylíhlého tvora včetně vzhledu, jméno od hráče, růst a karty zůstanou (`settlePick`) |
@@ -46,14 +53,15 @@ na pořadí stran a další sloučení s kteroukoli z nich už nic nezmění.
 - Ruční záchrana na dvou zařízeních bez internetu může použít víc ochran, než kolik jich v účtu bylo. Počet pak je 0 a zachráněné dny
   zůstanou, zpátky se neberou.
 - Kdo hraje na druhém zařízení bez internetu těsně kolem půlnoci, může přijít o ochranu zbytečně: účet o hře ještě neví.
-- Odměny uložené starší verzí nemají klíče získaných ochran, slučují se jako dřív.
+- Když se dvě zařízení rozešla ještě se starší verzí, může po prvním sloučení vyjít o ochranu víc, nikdy méně.
 - Odehrané dny Kvízu dne v telefonu jsou společné pro všechny jeho účty (oddíl [108](108-dva-ucty-a-do-hnizda.md)).
 - Super vzácný tvor může mít po souběhu tři obory místo dvou, nic se neztratí.
 - Karty, které kvůli stropu zmizely dřív, a karty fází před 7. 12. 2026 se nevrátí. Luxusní karta, která už zmizela, taky ne.
 
 ### Testy
 
-- `tests/ochrana-serie.test.js` (17): počet po sloučení včetně náhodných použití na třech zařízeních, zařízení se starým počtem, obě pořadí,
-  bez internetu, přes půlnoc, hráč bez účtu, dva účty na telefonu, přechod ze starší verze, ruční záchrana.
-- `tests/nest-karty-kontrola.test.js` (20): každý řádek tabulky, u sloučení obě pořadí a opakování.
+- `tests/ochrana-serie.test.js` (21): počet po sloučení včetně náhodných použití na třech zařízeních, zařízení se starým počtem, obě pořadí,
+  bez internetu, přes půlnoc, hráč bez účtu, dva účty na telefonu, ruční záchrana, první spuštění nové verze (180 kombinací
+  přihlášení, účtu a rozhodnutého dne).
+- `tests/nest-karty-kontrola.test.js` (22): každý řádek tabulky, u sloučení obě pořadí a opakování, tiché doplnění karet fází.
 - `tests/e2e-quiz-streak.test.js`: zařízení se starým počtem počká na účet a sérii zachrání.

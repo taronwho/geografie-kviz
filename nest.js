@@ -1865,7 +1865,7 @@
         // dny péče uzavře)
         settleRoles(state, today);
         settleForeignLux(state);
-        settlePhaseCards(state, today);
+        settlePhaseCards(state, today, events);
         // Jiskry za uplynulé dny péče se rozdělí dřív, než dospělost dny péče uzavře
         for (const [id, c] of Object.entries(state.c)) if (c.hatched) { ensureSkills(state, id, c, today, migrate); settleSparks(state, id, c, today); }
         // V zimě dá Mudrlant jednou šálu (nespotřebuje se), když je komu zima; pevný klíč, dvě zařízení ji nesečtou. Bez okna: šála
@@ -2714,7 +2714,7 @@
         activeSit: (...args) => activeSit(...args), clone, fail: (...args) => fail(...args), homeId: (...args) => homeId(...args), isAdult, isDay, isObject, minDay
     });
     // Karty a role po sloučení dvou zařízení (docs/sovicka/109-karty-a-ochrana-serie.md; nest-spojeni.js)
-    const { mergeObory, mergeRoles, renameLux, settleForeignLux, settlePhaseCards, settlePick, settleRoles } = Spojeni.create({
+    const { mergeObory, mergeRoles, phaseCardsText, renameLux, settleForeignLux, settlePhaseCards, settlePick, settleRoles } = Spojeni.create({
         addDays, AUTO_PHASE_FROM, Cards, colorsFor, growOf, growth, isDay, maxDay, nameFor, packEgg, packEggs, packId, PHASE_KINDS, phaseOf, realAttach, rollExtraCard,
         SPECIES, get TOPIC_IDS() { return TOPIC_IDS; }, validHelper: (...args) => validHelper(...args)
     });
@@ -4610,7 +4610,7 @@
         hatchOrder, ordinalOf, SERIAL_ABC, SERIAL_RE, SPECIES_CODE, serialOf, CARD_ID, setProfile, splitSparks, note, sentenceOf, skillsView, LATIN, cardData, traitBias,
         Cards, cardClass, cardView, seeCards, wearCard, polishCard, polishExtra, cardAlbum, settleCards,
         cleanLux, mergeLux, luxAlbum, luxTargets, useLux, tellLux, luxUnseen, seeLux,
-        EGG_TINTS, EGG_CARD_TIERS, PHASE_KINDS, eggCardClass, extraChances, phaseCardInfo, savePhaseCard, autoPhaseCard, AUTO_PHASE_FROM, extraUnseen, seeExtra, extraView, devExtraCard,
+        EGG_TINTS, EGG_CARD_TIERS, PHASE_KINDS, eggCardClass, extraChances, phaseCardInfo, phaseCardsText, savePhaseCard, autoPhaseCard, AUTO_PHASE_FROM, extraUnseen, seeExtra, extraView, devExtraCard,
         // Oddíl 26: úroveň moudrosti dospělých v lese
         WISDOM_XP, WISDOM_MAX, WISDOM_REWARDS, WISDOM_GIFT, wisdomLevel, wisdomOf, wisdomReady, wisdomGiftChance, learnWisdom,
         // Oddíl 47: chytrý parťák a jedna Moudrost

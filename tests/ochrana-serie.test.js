@@ -18,7 +18,7 @@ class Server {
     played(id) { return this.days[id] || (this.days[id] = new Set()); }
 }
 class Device {
-    constructor(server, { rewards = null, days = [], user = '' } = {}) {
+    constructor(server, { rewards = null, days = [], user = '', known = '' } = {}) {
         this.server = server; this.store = {}; this.days = new Set(days); this.user = user; this.online = true; this.day = '2026-12-24'; this.time = at(this.day);
         this.quizOn = ''; this.used = []; this.gets = 0;
         if (rewards) this.store[Rewards.KEY] = clone(rewards);
@@ -26,7 +26,7 @@ class Device {
         this.ctl = Ochrana.create({
             rewards: Rewards, load: () => Rewards.parse(self.store[Rewards.KEY]), save: (state) => { self.store[Rewards.KEY] = clone(state); },
             read: (key) => (self.store[key] ? clone(self.store[key]) : null), write: (key, value) => { if (value === null) delete self.store[key]; else self.store[key] = clone(value); return true; },
-            account: () => self.user, day: () => self.day, now: () => self.time,
+            account: () => self.user, known: () => known, day: () => self.day, now: () => self.time,
             played: () => { const all = new Set([...self.days, ...(self.quizOn === `${self.user}|${self.day}` ? server.played(self.user) : [])]); return (day) => all.has(day); },
             ready: () => self.quizOn === `${self.user}|${self.day}`,
             fetchDays: async () => { if (!self.online) return false; self.quizOn = `${self.user}|${self.day}`; return true; },
@@ -100,7 +100,7 @@ test('sloučení: ochrana ze Sezóny i z truhly má klíč, takže se započít�
 
 test('sloučení nezáleží na pořadí stran a opakované nic nezmění (náhodná použití a zisky na třech zařízeních)', () => {
     let seed = 7;
-    const rnd = (n) => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed % n; };
+    const rnd = (n) => { seed = (seed * 1103515245 + 12345) % 2147483648; return Math.floor(seed / 2147483648 * n); };
     const topics = ['zemepis', 'historie', 'fyzika'];
     for (let round = 0; round < 400; round++) {
         const start = has(rnd(3), '2026-12-01', { earned: ['q:2026-11-30'], gained: ['q:2026-11-30'] });
@@ -116,7 +116,8 @@ test('sloučení nezáleží na pořadí stran a opakované nic nezmění (náho
             return s;
         });
         const [a, b, c] = devices;
-        const key = (s) => JSON.stringify(Rewards.payload(s));
+        // (na pořadí témat v zápisu nezáleží, Rewards.samePayload)
+        const key = (s) => JSON.stringify(Rewards.payload(s), (name, value) => (name === 'frozenTopics' ? Object.entries(value).sort() : value));
         const ab = Rewards.merge(a, b);
         assert.equal(key(ab), key(Rewards.merge(b, a)), 'pořadí stran');
         for (const side of [a, b, ab]) for (const again of [Rewards.merge(ab, side), Rewards.merge(side, ab)]) assert.equal(key(again), key(ab), 'opakované sloučení');
@@ -137,6 +138,112 @@ test('sloučení: starší záznamy bez klíčů a ochrany z dárku od Mudrlanta
     assert.equal(days.length, 90);
     const long = has(2, '2026-12-20', { frozenQuiz: days });
     assert.equal(Rewards.merge(long, has(1, '2026-08-01', { frozenQuiz: ['2026-07-30'] })).freezes, 2);
+});
+
+test('sloučení odměn uložených starší verzí (bez klíčů získaných ochran) nikomu ochranu neubere', () => {
+    // Stará verze pole gained, ceka a ucet neměla a odměny nese i v účtu
+    const old = (state) => { const s = clone(Rewards.payload(state)); delete s.gained; return s; };
+    const topics = ['zemepis', 'historie', 'fyzika'];
+    let seed = 5;
+    const rnd = (n) => { seed = (seed * 1103515245 + 12345) % 2147483648; return Math.floor(seed / 2147483648 * n); };
+    let parted = 0;
+    for (let round = 0; round < 300; round++) {
+        const start = old(has(rnd(3), '2026-12-01', { earned: ['q:2026-11-30'] }));
+        const change = [0, 0];
+        const sides = [0, 1].map(i => {
+            let s = clone(start);
+            for (let k = 0, day = '2026-12-02'; k < rnd(5); k++) {
+                day = Rewards.addDays(day, 1 + rnd(3));
+                const next = rnd(2) ? Rewards.earnFreeze(s, `${'cq'[i]}:${day}`, at(day, 8 + i)).state
+                    : Rewards.rescueTopic(s, day, { id: topics[rnd(3)], ok: (d) => d < Rewards.addDays(day, -1) }, at(day, 8 + i)).state;
+                change[i] += next.freezes - s.freezes;
+                s = old(next);
+            }
+            return s;
+        });
+        const days = (s) => Object.entries(s.frozenTopics).flatMap(([id, list]) => list.map(day => `${id}|${day}`));
+        const twice = days(sides[0]).filter(entry => days(sides[1]).includes(entry)).length; // tentýž den na obou stojí jednu
+        const truth = Math.max(0, Math.min(2, start.freezes + change[0] + change[1] + twice));
+        if (change[0] && change[1]) parted++;
+        for (const pair of [sides, [sides[1], sides[0]]]) {
+            const m = Rewards.merge(...pair);
+            assert.ok(m.freezes >= truth, `${m.freezes} místo ${truth}: ${JSON.stringify(pair)}`);
+            assert.equal(Rewards.merge(m, Rewards.payload(m)).freezes, m.freezes);
+        }
+        // Jedna strana se nezměnila: platí přesně ta druhá
+        for (const side of sides) for (const pair of [[side, start], [start, side]]) assert.equal(Rewards.merge(...pair).freezes, side.freezes);
+    }
+    assert.ok(parted > 50, `rozešlá zařízení: ${parted}`);
+    // Ochrana ze stupně Sezóny neměla ve staré verzi žádný klíč: pozná se podle vyzvednutého stupně
+    const base = old(has(1, '2026-12-05', { season: { id: '2026-12', startXp: 0, claimed: { 1: 'xp:50' } } }));
+    const claimed = { ...clone(base), freezes: 2, freezesAt: at('2026-12-20'), season: { id: '2026-12', startXp: 0, claimed: { 1: 'xp:50', 3: 'freeze' } } };
+    const spent = old(Rewards.rescueTopic(base, '2026-12-15', { id: 'zemepis', ok: (d) => d < '2026-12-14' }, at('2026-12-15')).state);
+    assert.equal(spent.freezes, 0);
+    for (const pair of [[claimed, spent], [spent, claimed]]) assert.equal(Rewards.merge(...pair).freezes, 1, 'Sezóna');
+    // Nová verze si klíč pamatuje sama a z téhož stupně ho znovu nepřidá
+    const now = Rewards.merge(claimed, spent);
+    assert.equal(Rewards.merge(now, claimed).freezes, 1);
+    assert.deepEqual(now.gained.filter(entry => entry.startsWith('s:')), ['s:2026-12-03']);
+    // Účet bez odměn a zařízení bez času změny: počet zůstane
+    for (const remote of [{}, { v: 1, freezes: 0, freezesAt: 0 }]) for (const pair of [[{ freezes: 2 }, remote], [remote, { freezes: 2 }]]) assert.equal(Rewards.merge(...pair).freezes, 2);
+});
+
+// --- První spuštění nové verze ---
+test('první spuštění nové verze: ochrana neubude ani se nepoužije za den, který už stará verze rozhodla', async () => {
+    // Uložení staré verze: bez polí gained, ceka a ucet
+    const old = (freezes, day, extra = {}) => ({ v: 1, gifts: {}, chests: {}, ready: [], freezes, freezesAt: at(day, 18), dar: 0, frozen: [], frozenQuiz: [], frozenTopics: {}, earned: ['q:2026-12-05'], checked: '', ...extra });
+    const REMOTE = {
+        'účet bez odměn': () => null,
+        'účet má totéž': (f) => ({ rewards: old(f, '2026-12-15'), want: f }),
+        'odměny v účtu starší': (f) => ({ rewards: old(Math.max(0, f - 1), '2026-12-05', { earned: [] }), want: f }),
+        'odměny v účtu novější, ochrana použitá jinde': (f) => ({ rewards: old(Math.max(0, f - 1), '2026-12-20', { frozenQuiz: f ? ['2026-12-18'] : [] }), want: Math.max(0, f - 1) }),
+        'odměny v účtu novější, ochrana získaná jinde': (f) => ({ rewards: old(Math.min(2, f + 1), '2026-12-20', { earned: ['q:2026-12-05', 'q:2026-12-20'] }), want: Math.min(2, f + 1) })
+    };
+    let cases = 0;
+    for (const [name, make] of Object.entries(REMOTE)) for (const known of ['', 'u1']) for (const login of ['přihlášený', 'přihlásí se až teď', 'bez účtu']) for (const decided of [true, false]) for (const freezes of [0, 1, 2]) {
+        const remote = make(freezes) || { rewards: null, want: freezes };
+        const server = new Server();
+        if (remote.rewards) server.rewards.u1 = clone(remote.rewards);
+        server.days.u1 = new Set(DAYS);
+        const phone = new Device(server, { user: login === 'přihlášený' ? 'u1' : '', rewards: old(freezes, '2026-12-15', { checked: decided ? '2026-12-24' : '2026-12-23' }), days: DAYS, known });
+        const what = `${name}, ${login}, poslední účet ${known || 'neznámý'}, ${decided ? 'dnes rozhodnuto' : 'dnes nerozhodnuto'}, ${freezes}`;
+        await phone.open();
+        if (login === 'přihlásí se až teď') { phone.user = 'u1'; await phone.open('2026-12-24', 9); }
+        await phone.sync();
+        await phone.open('2026-12-24', 10);
+        // Bez účtu platí počet v zařízení; po přihlášení se počítá i to, co rozhodl host
+        const count = login === 'bez účtu' ? freezes : remote.want;
+        if (decided) assert.deepEqual([phone.used, phone.rewards.freezes], [[], count], what);
+        else if (login === 'přihlásí se až teď') assert.ok(phone.used.length <= 1 && phone.rewards.freezes >= Math.max(0, count - 1), what);
+        else assert.deepEqual([phone.used, phone.rewards.freezes], [count ? ['2026-12-23'] : [], Math.max(0, count - 1)], what);
+        if (login !== 'bez účtu') assert.equal(server.rewards.u1.freezes, phone.rewards.freezes, `${what}: účet`);
+        const after = phone.rewards.freezes;
+        for (let k = 0; k < 3; k++) { await phone.sync(); await phone.open('2026-12-24', 11 + k); }
+        assert.equal(phone.rewards.freezes, after, `${what}: další otevření nic nemění`);
+        cases++;
+    }
+    assert.equal(cases, 5 * 2 * 3 * 2 * 3);
+    // Při startu se odměny uloží dřív, než se určí majitel (třeba nová truhla): že den rozhodla stará verze, se nezapomene
+    const server = new Server();
+    server.days.u1 = new Set(DAYS);
+    const phone = new Device(server, { user: 'u1', rewards: old(2, '2026-12-15', { checked: '2026-12-24' }), days: DAYS });
+    phone.rewards = Rewards.addChest(phone.rewards, '2026-12-14');
+    await phone.open();
+    await phone.sync();
+    assert.deepEqual([phone.used, phone.rewards.freezes, phone.rewards.ucet, phone.rewards.ready], [[], 2, 'u1', ['2026-12-14']]);
+    // Co rozhodl host už v nové verzi, za účet rozhodnuté není
+    const guest = new Device(server, { rewards: old(2, '2026-12-15', { checked: '2026-12-23' }), days: [...DAYS, '2026-12-23'] });
+    await guest.open();
+    assert.deepEqual([guest.rewards.checked, guest.rewards.ucet, guest.used], ['2026-12-24', '', []]);
+    guest.user = 'u1';
+    guest.ctl.use();
+    assert.equal(guest.rewards.checked, '');
+});
+
+test('po startu se ochrana na účet neptá dřív, než aplikace načte profil', () => {
+    // Dřív kontrola spustila sloučení postupu souběžně s profilem a ve starší databázi zkoušela chybějící sloupce znovu
+    const app = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'app.js'), 'utf8');
+    assert.match(app, /sync: \(manual\) => \{ const user = signedUser\(\); if \(!user \|\| \(!manual && \(!myProfile \|\| myProfile\.id !== user\.id\)\)\) return false;/);
 });
 
 // --- Kdy se rozhoduje ---
@@ -290,6 +397,16 @@ test('špatné datum v telefonu a zkouška ve vývojáři: ochrana se nepoužije
         ctl.check();
         assert.deepEqual([phone.rewards.freezes, phone.rewards.checked], [1, '']);
     }
+});
+
+test('ruční záchrana si o odměny z účtu řekne i dřív, než se načte profil, kontrola po startu ne', async () => {
+    const asked = [];
+    let rewards = has(1, '2026-12-05', { ucet: 'u1' });
+    const ctl = Ochrana.create({ rewards: Rewards, load: () => rewards, save: (s) => { rewards = s; }, read: () => null, write: () => true, account: () => 'u1', day: () => '2026-12-24',
+        now: () => at('2026-12-24'), played: () => (d) => DAYS.includes(d), ready: () => true, fetchDays: async () => true, sync: (manual) => { asked.push(manual === true); return manual ? Promise.resolve(true) : false; } });
+    ctl.check();
+    await ctl.fresh(1000, true, () => {});
+    assert.deepEqual(asked, [false, true]);
 });
 
 test('ruční záchrana počká na účet jen omezeně a bez spojení vůbec', async () => {

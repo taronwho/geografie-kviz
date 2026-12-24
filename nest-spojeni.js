@@ -20,7 +20,10 @@
     // Karta fáze se ukládá sama poslední den fáze (autoPhaseCard). Když hranici přeskočí až růst sloučený ze dvou zařízení, doplní se tady:
     // z dnů péče a posilovačů se pozná den, kdy tvor do další fáze dorostl, takže všechna zařízení doplní stejnou kartu. Před
     // AUTO_PHASE_FROM si ji hráč ukládal sám a růst uložený jen jako číslo (c.gn: u jiného hráče, dospělý) dny nemá, tam se nic nedoplní.
-    const settlePhaseCards = (state, today) => {
+    // Jedna čerstvá karta (dnešní nebo včerejší) čeká na odhalení jako každá nová. Starší, nebo když jich je víc najednou, se doplní potichu
+    // jako viděné a řekne to jedna věta (událost phase-cards), ať se po vstupu do Hnízda neotevírá řada oken
+    const settlePhaseCards = (state, today, events) => {
+        const added = [];
         for (const id of Object.keys(state.c).sort()) {
             const c = state.c[id];
             if (!c.hatched || !c.sp || c.w === 'memory') continue;
@@ -28,10 +31,15 @@
             const grow = growOf(c.sp);
             PHASE_KINDS.forEach((kind, k) => {
                 const day = days[grow[k + 2] - c.gn - 1];
-                if (day && day >= AUTO_PHASE_FROM && day <= today && !(c.ke && c.ke[kind])) rollExtraCard(state, id, kind, day);
+                if (day && day >= AUTO_PHASE_FROM && day <= today && !(c.ke && c.ke[kind])) { rollExtraCard(state, id, kind, day); added.push({ id, kind, day }); }
             });
         }
+        if (!added.length || (added.length === 1 && added[0].day >= addDays(today, -1))) return;
+        for (const { id, kind } of added) state.c[id].ke[kind].v = 1;
+        events.push({ kind: 'phase-cards', id: added[0].id, n: added.length });
     };
+    // Věta pro hráče: name = jméno tvora (u jediné karty)
+    const phaseCardsText = (name, n) => (n > 1 ? `Doplnily se ti chybějící karty fází (${n}). Najdeš je v Albu sbírky.` : `${name} má doplněnou kartu fáze, která chyběla. Najdeš ji v Albu sbírky.`);
 
     // --- Luxusní karta za album u tvora od jiného hráče ---
     // Milník alba má u každého hráče stejný klíč (lux|album50). Karta, kterou tvor dostal u předchozího hráče, proto dostane klíč podle dne
@@ -117,5 +125,5 @@
         }
     };
 
-    return { mergeObory, mergeRoles, renameLux, settleForeignLux, settlePhaseCards, settlePick, settleRoles };
+    return { mergeObory, mergeRoles, phaseCardsText, renameLux, settleForeignLux, settlePhaseCards, settlePick, settleRoles };
 });

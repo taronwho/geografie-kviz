@@ -6392,7 +6392,8 @@
         off: () => devActive(), wrongDay: () => nestClock.skew() !== 0, day: () => DailyQuiz.pragueDay(),
         played: quizDaysKnown,
         ready: () => Boolean(signedUser()) && quizAccountReady(), fetchDays: (force) => loadQuizAccount(force),
-        sync: () => { const user = signedUser(); return !user ? false : !Season || progressSyncedFor === user.id ? syncRewards() : syncProgress(); },
+        // (dokud se nenačetl profil, jen při ruční záchraně: aplikace po něm postup i odměny sloučí sama a už ví, které sloupce databáze má)
+        sync: (manual) => { const user = signedUser(); if (!user || (!manual && (!myProfile || myProfile.id !== user.id))) return false; return !Season || progressSyncedFor === user.id ? syncRewards() : syncProgress(); },
         // Proč ochrana zabrala: Kvíz dne nebyl dohraný a jak dlouhá série to byla
         used: (result, before) => {
             bumpCounter('freezesUsed');

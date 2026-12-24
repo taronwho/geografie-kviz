@@ -42,7 +42,7 @@ const careDay = (state, n, place = 'nest') => {
         const r = Nest.care(s, at(n), need, item, ms(n), place);
         if (r.ok) { s = r.state; break; }
     }
-    assert.ok(s.c[id].grown.includes(at(n)), `${at(n)}: den se počítá do růstu`);
+    assert.ok(s.c[id].grown.includes(at(n)) || s.c[id].adult === at(n), `${at(n)}: den se počítá do růstu`);
     return Nest.parse(s);
 };
 const phases = (c) => Object.keys(c.ke || {}).filter(k => k !== 'e').sort();
@@ -75,6 +75,51 @@ test('karta fáze: péče na jednom zařízení a vitamíny na druhém, i při d
     assert.equal(Nest.phaseOf(grown.c.a), 5);
     assert.ok(grown.c.a.adult);
     assert.deepEqual(phases(grown.c.a), ['f4'], 'karta dospívajícího nechybí');
+});
+
+test('karta fáze: dávno přeskočené karty se doplní potichu a řekne to jedna věta, žádná řada oken', () => {
+    // Šest tvorů, kteří hranici fáze přeskočili sloučeným růstem před pár dny (dva i dvě hranice)
+    const days = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => at(from + i));
+    const nest = (count, last) => player(Object.fromEntries(Array.from({ length: count }, (_, i) => [`t${i}`, young({ w: i ? 'wait' : 'nest', gn: i > 3 ? 13 - 9 : 13, grown: i > 3 ? days(last - 24, last) : days(last, last), hatched: at(-70), skd: at(-70) })])));
+    const many = Nest.settle(nest(6, 5), at(9), ms(9));
+    const filled = Object.values(many.state.c).flatMap(phases);
+    assert.ok(filled.length >= 6, `doplněných karet: ${filled.length}`);
+    assert.deepEqual(Nest.extraUnseen(many.state), [], 'žádné okno odhalení');
+    assert.deepEqual(many.events.filter(e => e.kind === 'phase-cards'), [{ kind: 'phase-cards', id: 't0', n: filled.length }]);
+    assert.equal(Nest.phaseCardsText('Pírko', filled.length), `Doplnily se ti chybějící karty fází (${filled.length}). Najdeš je v Albu sbírky.`);
+    // Podruhé už nic
+    const again = Nest.settle(many.state, at(9), ms(9));
+    assert.deepEqual([again.events.filter(e => e.kind === 'phase-cards'), Object.values(again.state.c).flatMap(phases).length], [[], filled.length]);
+    // Jedna stará karta také potichu, jedna čerstvá se odhalí jako každá nová, víc čerstvých najednou zase jen větou
+    const old = Nest.settle(nest(1, 5), at(9), ms(9));
+    assert.deepEqual([Nest.extraUnseen(old.state), old.events.filter(e => e.kind === 'phase-cards').map(e => e.n)], [[], [1]]);
+    assert.equal(Nest.phaseCardsText('Pírko', 1), 'Pírko má doplněnou kartu fáze, která chyběla. Najdeš ji v Albu sbírky.');
+    const fresh = Nest.settle(nest(1, 8), at(9), ms(9));
+    assert.deepEqual([Nest.extraUnseen(fresh.state), fresh.events.filter(e => e.kind === 'phase-cards')], [[{ id: 't0', kind: 'f1' }], []]);
+    const both = Nest.settle(nest(3, 8), at(9), ms(9));
+    assert.deepEqual([Nest.extraUnseen(both.state), both.events.filter(e => e.kind === 'phase-cards').map(e => e.n)], [[], [3]]);
+    assert.match(readSource('nest-ui.js'), /phase-cards/, 'věta je mezi drobnostmi Hnízda');
+});
+
+test('karta fáze: na jednom zařízení se nikdy nic nedoplňuje a karta, kterou hráč už viděl, se znovu neotevře', () => {
+    let s = Nest.settle(player({ a: young({ hatched: at(0), got: at(-7), skd: at(0), done: {} }) }), at(0), ms(0)).state;
+    const seen = [];
+    for (let n = 0; n < 75 && Nest.phaseOf(s.c.a) < 5; n++) {
+        const r = Nest.settle(s, at(n), ms(n));
+        assert.deepEqual(r.events.filter(e => e.kind === 'phase-cards'), [], `den ${n}`);
+        s = r.state;
+        if (n % 9 === 4) { const b = Nest.boost(s, at(n), 'vitaminy', ms(n)); if (b.ok) s = Nest.parse(b.state); }
+        s = careDay(s, n);
+        const sweep = Nest.careExtra(s, at(n), 'uklid', null, ms(n)); // (bez úklidu by tvor onemocněl)
+        if (sweep.ok) s = sweep.state;
+        for (const x of Nest.extraUnseen(s)) { seen.push(x.kind); s = Nest.seeExtra(s, x.id, x.kind).state; }
+    }
+    assert.deepEqual(seen, ['f1', 'f2', 'f3', 'f4'], 'každá karta jednou');
+    // Sloučení se zařízením, které stejnou kartu ještě nevidělo, ji znovu neukáže
+    const behind = tablet(s);
+    for (const x of Object.values(behind.c.a.ke)) delete x.v;
+    const n = 80;
+    for (const m of [Nest.merge(s, behind, at(n), ms(n)), Nest.merge(behind, s, at(n), ms(n))]) assert.deepEqual(Nest.extraUnseen(Nest.settle(m, at(n), ms(n)).state), []);
 });
 
 test('karta fáze: starší fáze, kterou hráč neuložil, a fáze u jiného hráče se nedoplní', () => {
