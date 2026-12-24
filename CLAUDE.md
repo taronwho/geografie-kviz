@@ -118,6 +118,7 @@ Body obnovy:
 - `02d2c74a` (24. 12. 2026): nasazená kontrola Karetního duelu (prázdné pole neodkryje, chytřejší boti; schéma 106, PR #478, živě `mudrlant-69da99c`), stav před schématem 107 (výměny v Hnízdě, výhry nad limit) a opravami Hnízda.
 - `de005b49` (24. 12. 2026): nasazená kontrola Hnízda (výměny, dny, odměny, okna po návratu) a Kvíz dne s Ukaž na mapě a Seřaď, stav před účty zvlášť, hlídáním a špatným datem v Hnízdě a před schématem 108 (Dobývání; schéma 107, PR #479, živě `mudrlant-b7cec65`).
 - `80ed2b8a` (24. 12. 2026): nasazené Hnízdo podle účtu a času serveru, dotaz Do hnízda, Hádej s nejnovější nápovědou nahoře a popisky výzdoby, stav před schématem 108 (Dobývání), kartami a ochranou série v Hnízdě a revizí Hádej (schéma 107, PR #480, živě `mudrlant-bb7cc39`).
+- `0b80c5a1` (24. 12. 2026): nasazená ochrana série podle účtu, vejce za každých 30 dní série a počítadla podle účtu, stav před revizí her Hádej a schématem 108 (Dobývání; schéma 107, PR #481, živě `mudrlant-0a5452a`).
 
 ## Testy
 - **Rychlá sada před nasazením** (přání uživatele 20. 12. 2026, platí pro každou změnu): logické testy oblasti, které se změna týká (`node --test tests/<oblast>*.test.js`), testy celku `tests/source-parts.test.js`, `tests/no-ellipsis.test.js` a `tests/docs.test.js`, prohlížečový test obrazovky, na které se pracovalo, a `tests/e2e-ui-audit.test.js` (vzhled, texty, lámání). Při změně okna i `tests/e2e-dialogs-fit.test.js`. Nejvýš dva prohlížečové soubory souběžně, velký `tests/e2e-nest.test.js` samostatně.

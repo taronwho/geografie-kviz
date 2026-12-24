@@ -13,10 +13,10 @@
 (function (root, factory) {
     const isNode = typeof module === 'object' && module.exports;
     const api = factory(isNode ? require('./quiz-core.js') : root.MudrlantCore, isNode ? require('./hadej.js') : root.MudrlantHadej,
-        isNode ? require('./hadej-kde-napovedy.js') : root.MudrlantHadejKdeNapovedy);
+        isNode ? require('./hadej-kde-napovedy.js') : root.MudrlantHadejKdeNapovedy, isNode ? require('./hadej-kde-mapa.js') : root.MudrlantHadejKdeMapa);
     if (isNode) module.exports = api;
     else root.MudrlantHadejKdeOblast = api;
-})(typeof self !== 'undefined' ? self : this, (core, H, Napovedy) => {
+})(typeof self !== 'undefined' ? self : this, (core, H, Napovedy, Mapa) => {
     'use strict';
 
     const EARTH = 6371;
@@ -49,6 +49,34 @@
     const colOf = (lo) => ((Math.floor((lo + 180) / G) % COLS) + COLS) % COLS;
     const cellOf = (la, lo) => rowOf(la) * COLS + colOf(lo);
     const SEAM_CELLS = Int32Array.from(Napovedy.SEAM_POINTS.map(point => cellOf(point.la, point.lo)));
+    const SEAM_CELLS_V4 = Int32Array.from(Napovedy.SEAM_POINTS_V4.map(point => cellOf(point.la, point.lo)));
+
+    // --- Směr podle mapy (od 26. 12. 2026, hadej-kde-mapa.js): výseč od bodu tipu na Mercatorově mapě, vše ve stupních délky ---
+    // Řada mřížky na mapě a poloměr buňky na ní (reach km = okolí navíc), u pólů se mapa bere jako v hadej-kde-mapa.js
+    const ROW_MAP = Float64Array.from({ length: ROWS }, (_, i) => Mapa.mercator(rowLat(i)));
+    const mapRadius = (la, km) => {
+        const deg = km / KM_PER_DEG;
+        return deg / Math.cos(Math.min(Mapa.LAT_MAX, Math.abs(la) + deg) * RAD);
+    };
+    const cellRadii = (km) => Float64Array.from({ length: ROWS }, (_, i) => {
+        const edge = Math.min(Mapa.LAT_MAX, Math.abs(rowLat(i)) + G / 2);
+        return Math.hypot(G / 2, G / 2 / Math.cos(edge * RAD)) + (km ? mapRadius(rowLat(i), km) : 0);
+    });
+    let mapCells = null;
+    const mapRadii = () => { if (!mapCells) mapCells = { R: cellRadii(0), E: cellRadii(MARGIN_KM) }; return mapCells; };
+    // Leží něco z kruhu (dx, dy, poloměr) ve výseči? U meze datové hranice (210 stupňů) a u 180. poledníku se zkusí obě cesty.
+    const inMapSector = (plain, lon, dy, radius, mid, half) => {
+        const test = (dx) => {
+            const length = Math.hypot(dx, dy);
+            return length <= radius || angleGap(Mapa.angle(dx, dy), mid) <= half + Math.asin(radius / length) / RAD;
+        };
+        if (test(Math.abs(plain) > Mapa.EDGE ? plain - Math.sign(plain) * 360 : plain)) return true;
+        const wide = Math.abs(plain);
+        if (Math.abs(wide - Mapa.EDGE) <= radius && (test(plain) || test(plain - Math.sign(plain) * 360))) return true;
+        if (180 - Math.abs(lon) > radius) return false;
+        const other = plain - Math.sign(lon) * 360;
+        return Math.abs(other) <= Mapa.EDGE + radius && test(other);
+    };
 
     // Úhlový rozdíl dvou azimutů (0 až 180)
     const angleGap = (a, b) => Math.abs(((a - b) % 360 + 540) % 360 - 180);
@@ -76,12 +104,13 @@
         return 2;
     };
     // Omezení: mezikruží kolem bodu [min, max] km a výseč (azimut od bodu ke středu strany ± half)
-    const ringFrom = (center, km, value, ref, side) => {
+    const ringFrom = (center, km, value, ref, side, map = false) => {
         const [lo, hi] = kmRange(km, value);
         const tol = TOL_KM + TOL_SHARE * hi + ref;
         const ring = { la: center.la, lo: center.lo, min: Math.max(0, lo - tol), max: hi + tol, ref };
         const index = sideIndex(side);
-        if (index >= 0 && km > ref * 2) ring.sector = { mid: index * 45, half: 22.5 + SECTOR_TOL + (ref > 0 ? Math.asin(Math.min(1, ref / km)) / RAD : 0) };
+        if (index >= 0 && map) ring.sector = { mid: index * 45, half: 22.5 + SECTOR_TOL, map: true, ref: ref > 0 ? mapRadius(center.la, ref) : 0 };
+        else if (index >= 0 && km > ref * 2) ring.sector = { mid: index * 45, half: 22.5 + SECTOR_TOL + (ref > 0 ? Math.asin(Math.min(1, ref / km)) / RAD : 0) };
         return ring;
     };
 
@@ -103,6 +132,8 @@
         'Egypt': { AF: [21.9, 31.8, 24.6, 32.6], AS: [27.7, 31.4, 32.3, 35] },
         'Indonésie': { AS: [-8.8, 5.9, 95, 119.5], OC: [-11, 4.5, 115.5, 141.1] }
     };
+    // Od 26. 12. 2026 (data.v4 z hadej-kde.js): Nová Guinea v Oceánii, zbytek Indonésie v Asii
+    const SPLIT_BOXES_V4 = { ...SPLIT_BOXES, 'Indonésie': { AS: [-11, 5.9, 95, 129.9], OC: [-9.2, 0.6, 129.9, 141.1] } };
     const cache = new WeakMap();
     // Buňky míst hned, kontinent místa bez vlastního až při potřebě (jen místa v okolí oblasti, telefon nečeká na všechna)
     const prepared = (data) => {
@@ -112,7 +143,7 @@
         const boxes = [];
         for (const state of items) {
             if (state.k !== 'stat') continue;
-            const sx = SPLIT_BOXES[state.n] || (singleCt(state.ct) && state.sx && typeof state.sx === 'object' ? state.sx : null);
+            const sx = (data.v4 ? SPLIT_BOXES_V4 : SPLIT_BOXES)[state.n] || (singleCt(state.ct) && state.sx && typeof state.sx === 'object' ? state.sx : null);
             if (!sx) continue;
             for (const [ct, box] of Object.entries(sx)) {
                 if (singleCt(ct) && Array.isArray(box) && box.length === 4) boxes.push({ ct, q: state.q, cell: boxOf(box, G / 2), item: boxOf(box, 0.3) });
@@ -156,7 +187,7 @@
             labels[k] = label;
             return label;
         };
-        const out = { items, cells: Int32Array.from(items.map(item => cellOf(item.la, item.lo))), own, labelAt, boxes };
+        const out = { items, seams: data.v4 ? SEAM_CELLS_V4 : SEAM_CELLS, cells: Int32Array.from(items.map(item => cellOf(item.la, item.lo))), own, labelAt, boxes };
         cache.set(data, out);
         return out;
     };
@@ -242,11 +273,14 @@
         const sinC = new Float64Array(n), cosC = new Float64Array(n), lonC = new Float64Array(n);
         const inR = new Float64Array(n), outR = new Float64Array(n), inE = new Float64Array(n), outE = new Float64Array(n);
         const mid = new Float64Array(n), half = new Float64Array(n);
+        const onMap = new Uint8Array(n), refC = new Float64Array(n), latM = new Float64Array(n);
+        const radii = list.some(ring => ring.sector && ring.sector.map) ? mapRadii() : null;
         list.forEach((ring, k) => {
             sinC[k] = Math.sin(ring.la * RAD); cosC[k] = Math.cos(ring.la * RAD); lonC[k] = ring.lo * RAD;
             inR[k] = cosAt(ring.min - CELL_KM); outR[k] = cosAt(ring.max + CELL_KM);
             inE[k] = cosAt(ring.min - CELL_KM - MARGIN_KM); outE[k] = cosAt(ring.max + CELL_KM + MARGIN_KM);
             mid[k] = ring.sector ? ring.sector.mid : 0; half[k] = ring.sector ? ring.sector.half : 0;
+            if (ring.sector && ring.sector.map) { onMap[k] = 1; refC[k] = ring.sector.ref; latM[k] = Mapa.mercator(ring.la); }
         });
         const lat = known && known.lat ? known.lat : [[-90, 90]];
         const lon = known && known.lon ? known.lon : [[-180, 180]];
@@ -285,7 +319,11 @@
                         const cosd = sinC[k] * SIN_ROW[i] + cosC[k] * COS_ROW[i] * cosDl;
                         if (cosd < outE[k] || cosd > inE[k]) { e = false; break; }
                         if (r && (cosd < outR[k] || cosd > inR[k])) r = false;
-                        if (half[k] > 0) {
+                        if (onMap[k]) {
+                            const lonJ = colLon(j), plain = lonJ - list[k].lo, dy = ROW_MAP[i] - latM[k];
+                            if (!inMapSector(plain, lonJ, dy, radii.E[i] + refC[k], mid[k], half[k])) { e = false; break; }
+                            if (r && !inMapSector(plain, lonJ, dy, radii.R[i] + refC[k], mid[k], half[k])) r = false;
+                        } else if (half[k] > 0) {
                             const km = Math.acos(cosd > 1 ? 1 : cosd < -1 ? -1 : cosd) * EARTH;
                             const y = Math.sin(dl) * COS_ROW[i];
                             const x = cosC[k] * SIN_ROW[i] - sinC[k] * COS_ROW[i] * cosDl;
@@ -310,15 +348,18 @@
 
     const create = (ctx) => {
         const { PRAGUE, cardKm, pragueKm, roundKm } = ctx;
+        // Směr podle mapy (od 26. 12. 2026), dřív nejkratší cesta po kouli
+        const map = Boolean(ctx.map);
+        const bearing = map ? Mapa.bearing : H.bearing;
         // Mezikruží z tipu, jak ho ukázala karta (fb s výsečí od třetího špatného tipu), tip bez vzdálenosti nic nedá
         const ringOf = (guessItem, fb) => {
             if (!guessItem || !fb || fb.right || fb.inside || fb.near || !Number.isFinite(fb.km)) return null;
-            return ringFrom(guessItem, fb.km, cardKm, refKm(guessItem), fb.side);
+            return ringFrom(guessItem, fb.km, cardKm, refKm(guessItem), fb.side, map);
         };
         // Odhalená vzdálenost od Prahy je totéž jako tip na Prahu se směrem
         const pragueRing = (secret) => {
             const km = core.distanceKm(PRAGUE, secret);
-            return ringFrom(PRAGUE, km, pragueKm, 0, H.sideOf(H.bearing(PRAGUE, secret)));
+            return ringFrom(PRAGUE, km, pragueKm, 0, H.sideOf(bearing(PRAGUE, secret)), map);
         };
 
         // Vzdálenost od Prahy z oblasti: stejná strana a malé rozpětí
@@ -328,7 +369,8 @@
             if (!cells.length || km < 30) return false;
             const shown = roundKm(km);
             const step = shown >= 1000 ? 100 : shown >= 100 ? 50 : 10;
-            const mid = H.SIDES.indexOf(H.sideOf(H.bearing(PRAGUE, secret))) * 45;
+            const mid = H.SIDES.indexOf(H.sideOf(bearing(PRAGUE, secret))) * 45;
+            const pragueMap = Mapa.mercator(PRAGUE.la);
             let low = Infinity, high = -Infinity;
             for (const cell of cells) {
                 const i = Math.floor(cell / COLS), j = cell % COLS;
@@ -339,6 +381,11 @@
                 low = Math.min(low, d - CELL_KM);
                 high = Math.max(high, d + CELL_KM);
                 if (high - low > PRAGUE_STEPS * step) return false;
+                if (map) {
+                    const dx = Mapa.lonStep(PRAGUE.lo, colLon(j)), dy = ROW_MAP[i] - pragueMap;
+                    if (angleGap(Mapa.angle(dx, dy), mid) + Math.asin(Math.min(1, mapRadii().R[i] / Math.hypot(dx, dy))) / RAD > 22.5) return false;
+                    continue;
+                }
                 const y = Math.sin(dl) * COS_ROW[i];
                 const x = cosP * SIN_ROW[i] - sinP * COS_ROW[i] * Math.cos(dl);
                 if (angleGap(Math.atan2(y, x) / RAD, mid) + Math.asin(Math.min(1, CELL_KM / d)) / RAD > 22.5) return false;
@@ -350,8 +397,8 @@
         const continentOf = (secret, shape, data) => {
             const ct = singleCt(secret.ct);
             if (!ct || !shape.E.length) return '';
-            for (const cell of SEAM_CELLS) if (shape.mask[cell]) return '';
-            const { cells, own, labelAt, boxes } = prepared(data);
+            const { cells, own, labelAt, boxes, seams } = prepared(data);
+            for (const cell of seams) if (shape.mask[cell]) return '';
             // Nejdřív místa s vlastním kontinentem (levné), pak místa bez něj
             const rest = [];
             for (let k = 0; k < cells.length; k++) {
@@ -395,5 +442,5 @@
         return { ringOf, pragueRing, knowledge, continentOf, pragueKnown };
     };
 
-    return { G, ROWS, COLS, CELL_KM, MARGIN_KM, SPLIT_BOXES, PRAGUE_STEPS, SAME_STATE_KM, kmRange, refKm, ringFrom, area, prepared, cellOf, columnRanges, create };
+    return { G, ROWS, COLS, CELL_KM, MARGIN_KM, SPLIT_BOXES, SPLIT_BOXES_V4, PRAGUE_STEPS, SAME_STATE_KM, kmRange, refKm, ringFrom, area, prepared, cellOf, columnRanges, create };
 });
