@@ -296,6 +296,8 @@
                 // Bez volného místa je místo Přijmout věta proč (Přijmout se ukáže, až bude kam)
                 const take = full || (house ? `<p data-gift-house class="hn-ink-2 flex items-center px-1 text-[11px] font-semibold leading-tight">${esc(house)}</p>`
                     : `<button type="button" data-gift-claim="${esc(row.id)}" ${box.busy ? 'disabled' : ''} class="${BTN} !min-h-[2.5rem]"><i data-lucide="${busy ? 'loader' : 'check'}" class="h-4 w-4${busy ? ' motion-safe:animate-spin' : ''}"></i>Přijmout</button>`);
+                const rest = kind === 'in' && PomuckyUi && PomuckyUi.isRest(row) ? PomuckyUi.restHtml({ esc, img, Nest }, row, take) : '';
+                if (rest) return rest;
                 const row2 = full ? 'grid-cols-[auto_1fr]' : 'grid-cols-2';
                 const buttons = kind === 'in'
                     ? `<button type="button" data-gift-decline="${esc(row.id)}" ${box.busy ? 'disabled' : ''} class="${BTN_SOFT} !min-h-[2.5rem]">Odmítnout</button>${take}`
@@ -1231,11 +1233,12 @@
             ibox.error = idata ? '' : (ierr || 'Dárky se nepodařilo načíst.');
             if (burzaMain()) drawBurza();
         };
-        // Co čeká: přehozené dražby (Moje), nabídky výměn pro mě, dárky na cestě ke mně a nepřijaté k vrácení (Kamarádi)
+        // Co čeká: přehozené dražby (Moje), nabídky výměn pro mě, dárky na cestě ke mně a nepřijaté k vrácení (Kamarádi). Zbytek dárku,
+        // na který zatím není místo, se nepočítá: nic s ním teď udělat nejde
         const burzaCounts = () => ({
             mine: market && market.mine ? (market.mine.bids || []).filter(row => !row.leading).length : 0,
             trades: trades ? allTradeItems(trades).filter(item => item.kind === 'in').length : 0,
-            gifts: inbox ? inboxItems(inbox.data).length : 0
+            gifts: inbox ? inboxItems(inbox.data).filter(({ row }) => !(row.rest === true && row.stuck === true)).length : 0
         });
         const drawBurza = () => {
             const b = burza;

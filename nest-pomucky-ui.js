@@ -1,6 +1,6 @@
 // Hnízdo: ochrana série a pomůcky v dárku od Mudrlanta (schéma 105, docs/sovicka/34b-mudrlant.md a 34c-rozbaleni-darku.md), část ovladače
 // nest-ui.js. HTML bez stavu: dlaždice pomůcek v rozbaleném balíčku a v Obsahu balíčku, velký obrázek samotné pomůcky v okně rozbalení,
-// věta místo Přijmout, když se z dárku teď nevejde nic, a věta o tom, co se nevešlo a zůstalo v Dárcích. Druhy, názvy, stropy a texty má
+// věta místo Přijmout, když se z dárku teď nevejde nic, zbytek dárku v Dárcích a věta o tom, co se nevešlo a zůstalo tam. Druhy, názvy, stropy a texty má
 // nest-pomucky.js (Nest.POMUCKY). Obsluhu klepnutí mají nest-burza-ui.js a nest-mudrlant-ui.js. Žádné inline styly (CSP).
 (function (root, factory) {
     const api = factory();
@@ -20,6 +20,19 @@
         const text = row && row.stuck === true ? h.Nest.pomuckyWait(row.full) : '';
         return text ? `<p data-gift-full class="hn-ink-2 flex items-center px-1 text-[11.5px] font-semibold leading-snug">${h.esc(text)}</p>` : '';
     };
+    // Zbytek dřív rozbaleného dárku v Dárcích (rest): žádné překvapení, ale jméno, obrázek a co s ním. Odmítnout nemá, jen by o něj hráč
+    // přišel, a dokud na něj není místo, nemá ani Přijmout (button = hotové tlačítko)
+    const isRest = (row) => Boolean(row && row.system === true && row.rest === true);
+    const restHtml = (h, row, button = '') => {
+        const box = h.Nest.boxOf(row.payload);
+        const v = box ? h.Nest.pomuckyRest(box.u, row.stuck === true) : null;
+        if (!v) return '';
+        return `<div data-gift-item="${h.esc(row.id)}" data-gift-kind="in" data-gift-system data-gift-rest class="hn-panel flex flex-col gap-1.5 rounded-2xl p-2">
+                    <div class="flex items-center gap-2.5">${picHtml(h, v.art, 'h-12 w-12 shrink-0')}<span class="min-w-0 flex-1"><span class="hn-ink block wrap-anywhere text-[14px] font-black leading-tight">${h.esc(v.title)}</span><span class="hn-ink-2 block wrap-anywhere text-[11.5px] font-semibold leading-snug">Zbytek rozbaleného dárku od Mudrlanta</span></span></div>
+                    <p data-gift-rest-text class="hn-ink-2 wrap-anywhere px-1 text-[12px] font-semibold leading-snug">${h.esc(`${v.what ? `${v.what} ` : ''}${v.text}`)}</p>
+                    ${row.stuck === true ? '' : button}
+                </div>`;
+    };
     // Co se z rozbaleného dárku nevešlo (u = obsah zbytku, který čeká v Dárcích)
     const leftHtml = (h, u) => {
         const text = h.Nest.pomuckyLeft(u);
@@ -33,5 +46,5 @@
                 <p data-unwrap-what class="hn-unwrap-line hn-ink wrap-anywhere text-center text-[16px] font-black leading-tight">${h.esc(t.name)}</p>
                 <p data-unwrap-sub class="hn-unwrap-line hn-ink-2 text-center text-[12.5px] font-semibold leading-snug">${h.esc(t.what)}</p>`;
     };
-    return { entries, leftHtml, picHtml, soloHtml, tiles, waitHtml };
+    return { entries, isRest, leftHtml, picHtml, restHtml, soloHtml, tiles, waitHtml };
 });

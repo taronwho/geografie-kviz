@@ -371,10 +371,14 @@ odstavec **Cokoliv, kdykoliv a z obrázků** (blok 104). Starší odstavce řík
   - **Obsah** má klíč `b.u` (`{ "fifty": 2 }`) a verzi 4. Samotná pomůcka je balíček jen s ní (`Nest.mudrlantGift`), v Přehledu se jmenuje
     podle sebe. Starší aplikace verzi 4 nezná, dárek nechá ležet a po aktualizaci ho přijme celý.
   - **Stropy**: jinde ve hře pomůcka nad strop propadne. U dárku se potichu neztratí nic, platí to samé, co pro mladého tvora bez volného
-    hnízda: dárek čeká ve schránce a místo Přijmout je věta („Ochrana série: máš plný počet (2). Dárek počká, až se místo uvolní.“).
+    hnízda: dárek čeká ve schránce a místo Přijmout je věta („Ochrana série: máš plný počet (2). Dárek počká, až se nějaká použije.“).
     Z balíčku přijde, co se vejde, a zbytek zůstane ve schránce jako další dárek ve stejném obalu (`nest_admin_grants.rest_of`), rozbalení
     to napíše. Zbytek se nepočítá do denního limitu správce, v Přehledu je jako „Zbytek dárku, čeká na místo“ a jde vzít zpět. Čip na
     Dnes o dárku, na který není místo, po prvním zhlédnutí mlčí a ukáže se zase, až se místo uvolní (`gift-notice.js`).
+  - **Zbytek v Dárcích** (24. 12. 2026, dotaz hráče „Co znamená tohle?“ nad zbytkem, který vypadal jako nový nerozbalený dárek): místo obalu
+    má obrázek a jméno pomůcky, pod nimi „Zbytek rozbaleného dárku od Mudrlanta“, co pomůcka dělá a proč čeká („Jednu takovou pomůcku už
+    máš a víc mít nejde. Tahle počká, až tu svou použiješ.“). Přijmout má, až na něj bude místo. Odmítnout nemá (hráč by o něj jen
+    přišel) a do té doby se nepočítá do červených čísel v Burze (`PomuckyUi.restHtml`, `Nest.pomuckyRest`).
   - **Právě jednou**: všechno připíše server v jedné transakci s přijetím (`nest_gift_claim`), zařízení si jen načte nový stav. Pomůcky
     mají v `player_item_grants` klíč `gift:<dárek>:<druh>:<pořadí>`. Ochrana série je v odměnách účtu (`profiles.rewards`), kde platí
     novější změna, proto si účet vede i počet darovaných ochran (`dar`). Sloučení (`rewards.js merge`) přičte jen rozdíl, takže se
