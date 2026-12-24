@@ -229,7 +229,7 @@
     // 99 = Čtyři běžné sovy ze světa (sýček králičí, výr virginský, puštík brýlatý, výreček americký) v katalogu Hnízda.
     // 100 = Osm běžných ptáků (červenka, stehlík, sojka, straka, strakapoud, holub hřivnáč, brhlík, poštolka) v katalogu Hnízda.
     // 104 = Naplánovaný dárek od Mudrlanta (dev_nest_grant s p_when) a širší obsah dárků (skutečná vejce, všechny balíčky karet, tvor v balíčku).
-    const REQUIRED_SCHEMA = 105;
+    const REQUIRED_SCHEMA = 106;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)
     const HISTORY_SIZE = 1500;
     const REQUEST_TIMEOUT = 12000;
@@ -15762,6 +15762,7 @@
                 mudrlant: {
                     admin: () => Social.isDevAdmin(), me: () => { const user = signedUser(); return user ? String(user.id) : ''; },
                     grant: (body) => Social.devNestGrant(body).then(row => { if (giftNotice) giftNotice.check(true); return row; }), grantCancel: (id) => Social.devNestGrantCancel(id),
+                    grantEdit: (body) => Social.devNestGrantEdit(body).then(row => { if (giftNotice) giftNotice.check(true); return row; }),
                     offer: (body) => Social.devMarketSystemOffer(body), offerCancel: (id) => Social.devMarketSystemCancel(id),
                     offerEdit: (body) => Social.devMarketSystemEdit(body),
                     overview: () => Social.devNestMudrlant(),

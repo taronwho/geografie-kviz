@@ -812,6 +812,11 @@
     // Naplánovaný dárek od Mudrlanta (schéma 104): den a čas doručení v pražském čase RRRR-MM-DDTHH:MM
     const GIFT_WHEN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
     const cleanWhen = (row) => (row && GIFT_WHEN.test(String(row.when || '')) ? { when: row.when, planned: row.planned === true } : {});
+    // Kolikrát a kdy správce dárek upravil (schéma 106); edits je zároveň verze, kterou úprava posílá zpátky
+    const cleanEdits = (row) => ({ edits: Number.isInteger(row && row.edits) && row.edits >= 0 ? row.edits : 0, edited_at: String((row && row.edited_at) || '') });
+    // Scény rozbalení dárku, které tahle aplikace umí (schéma 106): 1 = vánoční (vanocni-darek.js). Server dárek v obalu s novější scénou
+    // starší aplikaci neukáže, dokud se nenačte nová verze. S další scénou se číslo zvýší tady i v nest_gift_wrap_app
+    const GIFT_APP = 1;
     // Dárek s ochranou série či pomůckami (schéma 105): full = co se hráči teď nevejde ({ druh: počet }), stuck = teď nejde přijmout nic,
     // rest = zbytek dárku, který se dřív nevešel
     const cleanFull = (full) => Object.fromEntries(Object.entries(full && typeof full === 'object' && !Array.isArray(full) ? full : {}).filter(([kind, n]) => /^[a-z_]{1,16}$/.test(kind) && Number.isInteger(n) && n > 0 && n < 10).slice(0, 20));
@@ -842,7 +847,9 @@
         return row;
     };
     const nestGiftInbox = async () => {
-        const data = (await giftCall('nest_gift_inbox', {}, 'Dárky se nepodařilo načíst. Zkus to znovu.')) || {};
+        const fail = 'Dárky se nepodařilo načíst. Zkus to znovu.';
+        // Databáze před schématem 106 číslo scén nezná (404): schránka bez něj
+        const data = (await giftCall('nest_gift_inbox', { p_app: GIFT_APP }, fail).catch(error => { if (error.status !== 404) throw error; return giftCall('nest_gift_inbox', {}, fail); })) || {};
         const list = (name) => (Array.isArray(data[name]) ? data[name] : []).map(cleanGift).filter(Boolean).slice(0, 200);
         return { in: list('in'), got: list('got'), out: list('out'), back: list('back'), today: wholeNumber(data.today, 1000), limit: wholeNumber(data.limit, 1000) || 3 };
     };
@@ -1122,6 +1129,18 @@
         if (!row) throw new SocialError('Dárek se nepodařilo poslat. Zkus to znovu.', 500);
         return { ...row, ...cleanWhen(data) };
     };
+    // Úprava nepřijatého dárku (schéma 106): { id, edits (verze, kterou správce upravuje), kind, payload, note, wrap } a u naplánovaného when
+    // (den a čas, '' = přijde hned). Bez when čas zůstane. Vrací dárek jako přehled
+    const devNestGrantEdit = async ({ id, edits = 0, kind, payload, note = '', wrap = 'mudrlant', when = null }) => {
+        if (!GIFT_ROW_ID.test(String(id || ''))) throw new SocialError('Neplatný dárek.', 400);
+        if (when && !GIFT_WHEN.test(String(when))) throw new SocialError('Vyber den a čas, kdy má dárek přijít.', 400);
+        const body = { p_id: id, p_edits: Number.isInteger(edits) ? edits : 0, p_kind: kind, p_payload: mudrlantPayload(kind, payload, true), p_note: mudrlantNote(note),
+            p_wrap: WRAP_ID.test(String(wrap || '')) ? wrap : 'mudrlant', p_when: when === null ? null : String(when) };
+        const data = await devMudrlant('dev_nest_grant_edit', body, 'Uložit se nepodařilo. Zkus to znovu.', 'Upravit dárek databáze zatím neumí. Zkus to za chvíli.');
+        const row = cleanGift(data);
+        if (!row) throw new SocialError('Uložit se nepodařilo. Zkus to znovu.', 500);
+        return { ...row, ...cleanWhen(data), ...cleanEdits(data) };
+    };
     const devNestGrantCancel = async (id) => {
         if (!GIFT_ROW_ID.test(String(id || ''))) throw new SocialError('Neplatný dárek.', 400);
         return cleanGift(await devMudrlant('dev_nest_grant_cancel', { p_id: id }, 'Dárek se nepodařilo zrušit. Zkus to znovu.'));
@@ -1163,7 +1182,7 @@
         const name = (row) => cleanName(row && row.admin) || '';
         const limits = data.limits && typeof data.limits === 'object' ? data.limits : {};
         return {
-            grants: (Array.isArray(data.grants) ? data.grants : []).slice(0, 200).map(row => { const g = cleanGift(row); return g && { ...g, ...cleanWhen(row), status: ['sent', 'claimed', 'declined', 'cancelled'].includes(row.status) ? row.status : 'sent', admin: name(row) }; }).filter(Boolean),
+            grants: (Array.isArray(data.grants) ? data.grants : []).slice(0, 200).map(row => { const g = cleanGift(row); return g && { ...g, ...cleanWhen(row), ...cleanEdits(row), status: ['sent', 'claimed', 'declined', 'cancelled'].includes(row.status) ? row.status : 'sent', admin: name(row) }; }).filter(Boolean),
             offers: (Array.isArray(data.offers) ? data.offers : []).slice(0, 100).map(row => { const m = cleanMarket(row); return m && { ...m, note: typeof row.note === 'string' ? row.note.slice(0, 200) : '', admin: name(row), buyer: cleanName(row.buyer) || '', bidder: cleanName(row.bidder) || '',
                 // Úpravy (blok 68): kdo naposledy upravil, kdy a kolikrát
                 editor: cleanName(row.editor) || '', edited_at: marketTime(row.edited_at), edits: wholeNumber(row.edits, 100000) }; }).filter(Boolean),
@@ -2079,7 +2098,7 @@
         challengeDetails, tournamentDetails,
         // Zamrzlé otázky (schéma 17)
         claimQuestion, questionSnapshots, dailySnapshots,
-        nestGiftSend, nestGiftInbox, nestGiftClaim, nestGiftDecline, devNestGrant, devNestGrantCancel, devMarketSystemOffer, devMarketSystemEdit, devMarketSystemCancel, devNestMudrlant, nestTradeItems, nestTradeOffer, nestTradeInbox, nestTradeAccept, nestTradeClose, nestCardItems, nestCardOffer, nestCardInbox, nestCardAccept, nestCardClose, nestSwapOffer, nestSwapInbox, nestSwapAccept, nestSwapClose, nestMarketList, nestMarketMine, nestMarketOffer, nestMarketBuy, nestMarketBid, nestMarketCancel, nestMarketHistory,
+        nestGiftSend, nestGiftInbox, nestGiftClaim, nestGiftDecline, devNestGrant, devNestGrantCancel, devNestGrantEdit, devMarketSystemOffer, devMarketSystemEdit, devMarketSystemCancel, devNestMudrlant, nestTradeItems, nestTradeOffer, nestTradeInbox, nestTradeAccept, nestTradeClose, nestCardItems, nestCardOffer, nestCardInbox, nestCardAccept, nestCardClose, nestSwapOffer, nestSwapInbox, nestSwapAccept, nestSwapClose, nestMarketList, nestMarketMine, nestMarketOffer, nestMarketBuy, nestMarketBid, nestMarketCancel, nestMarketHistory,
         touchSeen, duelHome, duelLeague, duelWeekly, duelBalance, friendsList, addFriend, acceptFriend, removeFriend, REACTIONS, react, reactionsFor, lastReactionFrom, blockedPlayers, blockPlayer, unblockPlayer, REPORT_REASONS, reportPlayer, devReports, devBadNames, devResolveReport,
         submitAnswerStats, answerStatsTopic, devSuspiciousQuestions,
         // Kvíz dne (schéma 7)

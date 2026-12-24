@@ -28,7 +28,7 @@ const lit = (v) => `'${JSON.stringify(v).replace(/'/g, "''")}'::jsonb`;
 const ADMIN = id(1);
 const u = (tools, rest = {}) => ({ v: 4, b: { ...rest, u: tools } });
 const sendTo = (to, payload, { note = 'Pro radost', wrap = 'vanoce' } = {}) => as(ADMIN, `select dev_nest_grant('${to}', 'balicek', ${lit(payload)}, '${note}', '${wrap}');`);
-const inbox = (uid) => json(as(uid, 'select nest_gift_inbox();'));
+const inbox = (uid) => json(as(uid, 'select nest_gift_inbox(1);')); // aplikace s vánoční scénou (blok 106)
 const claimSql = (gid) => `select nest_gift_claim('${gid}');`;
 const claim = (uid, gid) => as(uid, claimSql(gid));
 const stock = (uid) => JSON.parse(q(`select coalesce(jsonb_object_agg(kind, count) filter (where count > 0), '{}'::jsonb) from player_items where user_id = '${uid}'`));
