@@ -110,12 +110,20 @@
         egg.rd = { z, d: today, h: seedMark(state), p: parents.map(id => parentEntry(state, id)) };
         return addCreature(state, eggId, egg) ? eggId : '';
     };
+    // Pár si svou větev zapamatuje (pe), i když si ji hráč nevybral: tvor bez vybrané větve sedí na první volné, takže by se posunul, jakmile
+    // z lesa odejde kdokoli před ním, a pár by se rozpadl (oddíl 105). Čas výběru (peAt) se jen o kousek posune: přebije stav bez větve
+    // z druhého zařízení, pozdější výběr hráče ho přebije vždy. Číslo větve v čase: kdyby dvě zařízení viděla pár jinde, vyberou obě totéž.
+    const keepPerch = (c, perch, slot) => {
+        if (c.pe === perch) return;
+        c.pe = perch;
+        c.peAt = (c.peAt || 0) + 1 + slot;
+    };
     // Při ustálení stavu (settle): páry podle větví (c.pr), vejce od páru a adopce. Pevné klíče vajec (samička a den jejího
     // posledního vejce, u adopce dvojice a den poslední adopce) zaručí, že dvě zařízení nesnesou dvě vejce.
     const settlePairs = (state, today, events = []) => {
         const list = Object.values(state.c).some(ready) ? pairs(state, today) : [];
         const partner = {};
-        for (const p of list) { partner[p.a] = p.b; partner[p.b] = p.a; }
+        for (const p of list) { partner[p.a] = p.b; partner[p.b] = p.a; keepPerch(state.c[p.a], p.slot, p.slot); keepPerch(state.c[p.b], p.slot + 1, p.slot); }
         for (const [id, c] of Object.entries(state.c)) {
             if (!partner[id]) { if (c.pr) delete c.pr; continue; }
             if (!c.pr || c.pr.i !== partner[id]) c.pr = { i: partner[id], d: today };

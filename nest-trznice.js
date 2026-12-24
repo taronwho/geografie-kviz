@@ -137,9 +137,10 @@
         const c = state.c[id];
         if (!canSell(c)) return fail(input, 'Tohle nejde předat.');
         const price = sellPrice(c);
-        grant(state, `prodej|${id}`, today, { f: price });
+        const out = grant(state, `prodej|${id}`, today, { f: price });
         c.w = 'memory'; c.end = 'given'; c.endDay = today; c.endCare = lastCare(c); c.at = bump(c.at, now); c.st = '';
-        return { state, ok: true, feathers: price };
+        // Opravdu připsaná peříčka (podruhé nic, klíč odměny je pevný)
+        return { state, ok: true, feathers: out ? out.f || 0 : 0 };
     };
 
     // --- Prodej předmětů v Tržnici (docs/SOVICKA.md oddíl 36, bez serveru): cokoli ze zásoby za SELL_RATE nákupní ceny (zaokrouhleně,

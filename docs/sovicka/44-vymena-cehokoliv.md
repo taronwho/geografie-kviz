@@ -45,7 +45,7 @@ přišlo) i odmítnuté, zrušené a propadlé nabídky.
   `vymk|<id>-k<pořadí>` (do Sbírky karet), peříčka a předměty `vymb|<id>`. Návrat nevyřízené nabídky: tvor `vymtz|<id>-<pořadí>`, karta
   `vymkz|<id>-k<pořadí>`, `vb` dostane `z`. Podruhé (druhé zařízení, ztracená odpověď) nic nepřidají ani neuberou; sloučení zařízení
   (`mergeVb`) nic nezdvojí.
-- Srovnání se serverem při otevření Burzy (`Nest.reconcileSwaps` z `nest_swap_inbox`): úschova i na zařízení, které o nabídce
+- Srovnání se serverem při otevření Burzy a při vstupu do Hnízda (`Nest.reconcileSwaps` z `nest_swap_inbox`, oddíl [104](104-kontrola-vymen.md)): úschova i na zařízení, které o nabídce
   nevědělo, příjem po přijetí přítelem, návrat odmítnuté, zrušené či propadlé nabídky.
 
 ### Server (blok 69, `supabase/aktualizace-68-na-69.sql`)

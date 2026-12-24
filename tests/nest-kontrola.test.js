@@ -354,10 +354,10 @@ test('předané vejce zůstane pryč, i když ho druhé zařízení mezitím dal
         assert.equal(feathers(m), sold.feathers, 'peříčka jednou');
         assert.equal(Nest.settle(m, at(1), ms(1)).state.c['e-prvni'].w, 'memory');
     }
-    // Tvora, o kterého se hráč na druhém zařízení staral i po dni předání, sloučení nevezme
+    // Předání je konečné, i když se hráč na druhém zařízení o vejce staral ještě další dny (peříčka už dostal)
     const kept = copy(moved);
     kept.c['e-prvni'].done.teplo = at(3);
-    assert.equal(merged(sold.state, kept, at(3), ms(3)).c['e-prvni'].w, moved.c['e-prvni'].w);
+    for (const [a, b] of [[sold.state, kept], [kept, sold.state]]) assert.equal(merged(a, b, at(3), ms(3)).c['e-prvni'].w, 'memory');
 });
 
 test('přesun na jinou větev nechá ostatní na místě i po synchronizaci', () => {
@@ -447,4 +447,33 @@ test('nemoc vyléčená na telefonu se ze starého zařízení nevrátí', () =>
     // Nemoc, která přišla dlouho po léku, zůstane
     old.c['e-prvni'].sick = { paraziti: at(40) };
     assert.deepEqual(ILL(merged(phone, old, at(40), ms(40)).c['e-prvni']), ['paraziti']);
+});
+
+test('co hráč udělal s tvorem z dárku nebo z vrácené nabídky, druhé zařízení pozdějším příchodem nevrátí', () => {
+    const id = '11111111-2222-3333-4444-555555555555';
+    const s = hatched();
+    s.c['e-prvni'].w = 'wait';
+    const row = (hour) => new Date(ms(8, hour)).toISOString();
+    const adult = { ...copy(s.c['e-prvni']), w: 'forest', gn: 70, adult: at(5), at: 0, peAt: 0 };
+    const egg = { ...copy(start().c['e-prvni']), w: 'sklad', st: at(6), at: 0 };
+    // Telefon dárek převzal a tvora dal do hnízda, tablet ho z téhož řádku převezme až o pár hodin později
+    for (const [c, move] of [[egg, Nest.moveToNest], [adult, Nest.bringHome]]) {
+        const gift = { id, from: 'Ala', creature: 'cizi', payload: { v: 1, c }, created_at: row(8) };
+        const phone = Nest.giftIn(s, gift, at(8), ms(8, 9));
+        const home = move(phone.state, phone.id, at(8), ms(8, 10));
+        assert.ok(home.ok, home.reason);
+        const late = Nest.giftIn(tablet(s), gift, at(8), ms(8, 14)).state;
+        assert.notEqual(late.c[phone.id].w, 'nest');
+        assert.equal(merged(home.state, late, at(8), ms(8, 15)).c[phone.id].w, 'nest');
+    }
+    // Totéž u stažené nabídky výměny
+    s.c.nabidka = { ...adult, at: 5 };
+    const offer = Nest.prepareTrade(s, 'nabidka', at(8));
+    const trade = { id, key: offer.key, creature: 'nabidka', payload: offer.payload, created_at: row(7) };
+    const gone = Nest.reconcileTrades(s, { out: [{ ...trade, status: 'offered' }], acc: [] }, at(8), ms(8, 7)).state;
+    assert.equal(gone.c.nabidka.end, 'trade');
+    const home = Nest.bringHome(Nest.tradeBack(gone, trade, at(8), ms(8, 9)).state, 'nabidka', at(8), ms(8, 10)).state;
+    const late = Nest.tradeBack(tablet(gone), trade, at(8), ms(8, 14)).state;
+    assert.equal(late.c.nabidka.w, 'forest');
+    assert.equal(merged(home, late, at(8), ms(8, 15)).c.nabidka.w, 'nest');
 });

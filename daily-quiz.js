@@ -374,7 +374,7 @@
                     ${topics.length ? `<div class="mt-2 flex flex-wrap justify-center gap-1" aria-label="Témata dnešních otázek">${topics.map(id => h.topicIcon(id)).join('')}</div>` : ''}
                 </div>
                 <ul class="flex flex-col gap-1.5">
-                    ${rule('users', 'Otázky z různých témat dostane dnes každý hráč stejné. Odpovídáš výběrem z možností nebo klepnutím na mapu.')}
+                    ${rule('users', 'Otázky z různých témat dostane dnes každý hráč stejné. Odpovídáš výběrem z možností, klepnutím na mapu nebo řazením.')}
                     ${rule('trophy', 'Pořadí rozhodují body (nápověda bod ubere), při shodě rychlejší čas.')}
                     ${rule('timer', 'Jeden pokus za den. Když kvíz přerušíš, dokončíš ho později, čas ale běží dál.')}
                 </ul>
@@ -476,7 +476,7 @@
     return {
         QUESTIONS, MAX_POINTS, MAX_SCORE, DIFFICULTY, CHAIN_DEPTH, COMPLETE_XP, PERFECT_XP, STREAK_XP, STREAK_XP_CAP, KEY,
         isDay, addDays, pragueDay, formatDay, formatTime, pointsWord, daysWord, hash32, seededRandom, seedFor, questionSeed,
-        slotsFor, tiersOf, pickFor, previousPicks, planDay,
+        slotsFor, tiersOf, weightedCategory, pickFor, previousPicks, planDay,
         summarize, bitsOf, emojiGrid, shareText, poseFor, streakOf, bestStreakOf, xpFor,
         PARTNER_MAX_LEVEL, partnerUsed, partnerAllowed, partnerBlocksHint, pointsWith,
         parseState, newAttempt, attemptSummary, rollover, playedDays, startDay, nextIndex, unsentAttempt, retryDelay,

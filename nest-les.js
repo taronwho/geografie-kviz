@@ -31,6 +31,9 @@
         return places.find(p => !homeId(state, p)) || places.find(p => isAdult(state.c[homeId(state, p)])) || '';
     };
     const canBringHome = (state, id = '', place = '') => Boolean(homeFor(state, id, place));
+    // Kdo by odešel do lesa, kdyby šel id domů ('' = místo je prázdné, nebo domů nemůže). Bez place platí jako homeFor: prázdné místo má
+    // přednost, takže neprázdná odpověď znamená, že prázdné žádné není (oddíl 105)
+    const bringSwap = (state, id, place = '') => { const to = homeFor(state, id, place); return to ? homeId(state, to) || '' : ''; };
     const bringHome = (input, id, today, now = Date.now(), target = '') => {
         const state = clone(input);
         const c = state.c[id];
@@ -171,7 +174,7 @@
     };
 
     return {
-        PERCHES, RELEASE_FEATHERS, WISDOM_GIFT, WISDOM_MAX, WISDOM_REWARDS, WISDOM_XP, bringHome, canBringHome, claimGift, forest, forestPages,
+        PERCHES, RELEASE_FEATHERS, WISDOM_GIFT, WISDOM_MAX, WISDOM_REWARDS, WISDOM_XP, bringHome, bringSwap, canBringHome, claimGift, forest, forestPages,
         forestSlots, giftReady, homeFor, learnWisdom, memories, movePerch, release, sendToForest, wisdomGiftChance, wisdomLevel, wisdomOf,
         wisdomReady
     };
