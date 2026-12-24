@@ -203,7 +203,7 @@ test('Liga duelu: kdo hru proti lidem nemá, z ní nic nevidí, a starší datab
         await P.openDuel(tab);
         await tab.waitForSelector('[data-duel="vyber"]');
         await tab.waitForTimeout(800);
-        assert.equal(await tab.$$eval('[data-duel-act="tab"]', list => list.length), 2, `${name}: jen Les a Roboti`);
+        assert.equal(await tab.$$eval('[data-duel-act="tab"]', list => list.length), 0, `${name}: jen boti, bez záložek`);
         await tab.reload();
         await nav.waitForHome(tab);
         await friendProfile(tab);

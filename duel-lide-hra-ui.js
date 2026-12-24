@@ -20,7 +20,10 @@
     const { T } = Server;
     const [ME, FOE] = [0, 1];
     const TICK = 250;
-    const SILENT = 15000; // po téhle době bez ozvání hráč uvidí, že soupeř není připojený
+    const STUCK = 15000; // tak dlouho nečeká zpráva na obrazovku nikdy, leda by se přehrávání zaseklo
+    // Po téhle době bez ozvání hráč uvidí, že soupeř není připojený. Kdo je na tahu a přemýšlí, ozve se jednou za 15 s a čekající se ptá po 3 s,
+    // takže kratší čas by tvrdil, že je odpojený někdo, kdo jen přemýšlí (hlídá test)
+    const SILENT = 22000;
     const SLOW = 900; // kdy se ukáže, že se čeká na server
     const SHOW = 2600; // jak dlouho je vidět soupeřova odpověď
     const SHOW_NEW = 4200; // totéž, když hráč otázku skoro neviděl
@@ -97,7 +100,8 @@
         let ctx = null;
         let playing = false; // přehrává se zpráva ze serveru
         let asking = false; // čeká se na odpověď serveru
-        let locked = false; // čas na karty vypršel, čeká se na zprávu
+        let locked = false; // čas na karty vypršel, čeká se na zprávu. Zámek je v ovladači (busy), takže ho musí otevřít tenhle soubor
+        let stuck = 0; // odkdy zpráva čeká, i když se nic nepřehrává
         let ended = false;
         let closed = false;
         let expired = ''; // tah a fáze, ve které hráči vypršel čas
@@ -111,6 +115,7 @@
 
         const el = (selector) => { const root = ctx && ctx.root(); return root ? root.querySelector(selector) : null; };
         const keyOf = (st) => `${st.turn}|${st.phase}`;
+        const hidden = () => document.hidden;
         const mineIn = (st) => (st.phase === 'mulligan' ? !st.p[ME].mul : st.cur === ME);
 
         // --- Panel ---
@@ -186,8 +191,21 @@
             x.dataset.low = secs(ms) <= 10 ? '1' : '';
             x.setAttribute('aria-label', `${side === ME ? 'Tvůj zbývající čas' : 'Soupeřův zbývající čas'} ${text}`);
         };
+        // Čas na karty vypršel a hráč je pořád na tahu: jen tehdy smí být plocha zamčená
+        const timeUp = () => { const c = game.clock; const st = ctx.state(); return Boolean(c && !game.over && c.faze === 'main' && c.moje && st.phase === 'main' && mineIn(st) && c.end !== undefined && c.end - now() < 1000); };
+        const unlock = () => { if (locked) { locked = false; ctx.lock(false); } };
+        // Pojistka: co přišlo ze serveru, se ukáže vždycky, i když to chvíle, kdy to přišlo, nedovolila
+        const rescue = () => {
+            if (playing) { stuck = 0; return; }
+            if (locked && !game.waiting() && !timeUp()) { unlock(); ctx.fix(); }
+            if (!game.waiting() || hidden()) { stuck = 0; return; }
+            if (locked || !ctx.busy()) { stuck = 0; news(); return; }
+            if (!stuck) stuck = now();
+            else if (now() - stuck > STUCK) { stuck = 0; ctx.lock(false); news(); }
+        };
         const tick = () => {
             if (closed || !ctx || !ctx.root()) return;
+            rescue();
             const st = ctx.state();
             const c = game.clock;
             const left = c && c.end !== undefined ? Math.max(0, c.end - now()) : null;
@@ -245,20 +263,29 @@
                 const msg = game.take();
                 const st = ctx.state();
                 const mineEnded = mineIn(st) && st.cur === ME && !msg.view.win && msg.view.cur === FOE;
-                if (locked) { locked = false; ctx.lock(false); }
+                unlock();
                 expired = '';
                 ctx.hush();
                 // Vlastní výměna karet na začátku zůstává otevřená, ta na soupeři nezávisí
                 if (!(st.phase === 'mulligan' && mineIn(st) && msg.view.phase === 'mulligan')) ctx.dropQuestion();
                 if (msg.over && msg.over.pocita) claim(msg.over);
-                const at = answerAt(msg);
-                if (at >= 0) {
-                    if (at > 0) ok = await ctx.play(msg.steps.slice(0, at), { view: msg.steps[at - 1].state });
-                    if (ok && !closed) await showResult(msg.q, ctx.state().turn);
-                    if (ok && !closed) ok = await ctx.play(msg.steps.slice(at), { view: msg.view });
-                } else {
-                    if (msg.steps.some(s => s.events.some(e => ['play', 'attack', 'end', 'secret-set'].includes(e.type)))) hide();
-                    ok = await ctx.play(msg.steps, { view: msg.view, jump: msg.jump });
+                try {
+                    const at = answerAt(msg);
+                    if (at >= 0) {
+                        if (at > 0) ok = await ctx.play(msg.steps.slice(0, at), { view: msg.steps[at - 1].state });
+                        if (ok && !closed) await showResult(msg.q, ctx.state().turn);
+                        if (ok && !closed) ok = await ctx.play(msg.steps.slice(at), { view: msg.view });
+                    } else {
+                        if (msg.steps.some(s => s.events.some(e => ['play', 'attack', 'end', 'secret-set'].includes(e.type)))) hide();
+                        ok = await ctx.play(msg.steps, { view: msg.view, jump: msg.jump });
+                    }
+                } catch (error) {
+                    // Chyba v přehrávání nesmí hru zastavit: ukáže se hotový stav
+                    console.error(error);
+                    if (closed) return;
+                    ctx.skip(null);
+                    hide();
+                    ok = await ctx.play([], { view: msg.view, jump: true });
                 }
                 if (ok && mineEnded && !msg.over) ctx.say('Čas na tah vypršel.', 1600);
             }
@@ -267,13 +294,19 @@
             game.hold(false);
             ctx.step();
         };
-        const news = () => { if (ctx && !closed && !playing && (locked || !ctx.busy())) ctx.step(); };
+        // Zamčená plocha se musí odemknout dřív, než se zavolá ovladač: jeho step se zámkem nic nedělá a zpráva by zůstala ležet (24. 12. 2026)
+        const news = () => {
+            if (!ctx || closed || playing) return;
+            if (game.waiting()) unlock();
+            if (!ctx.busy()) ctx.step();
+        };
         const fix = ({ state, text, ask }) => {
             if (!ctx || closed) return;
             ctx.set(state);
             if (ask) ctx.dropQuestion();
             if (text) ctx.say(text, 2600);
-            if (!ctx.busy()) ctx.fix();
+            if (locked && !timeUp()) unlock();
+            if (locked || !ctx.busy()) ctx.fix();
         };
         // Na odpověď serveru se čeká: vrací kroky k přehrání, nebo null (akce neplatí a stav je srovnaný)
         const reply = async (promise) => {
@@ -314,7 +347,6 @@
         };
 
         // --- Vlastní otázka ---
-        const hidden = () => document.hidden;
         const visible = () => new Promise(done => {
             const look = () => { if (closed || !hidden()) { document.removeEventListener('visibilitychange', look); done(); } };
             document.addEventListener('visibilitychange', look);

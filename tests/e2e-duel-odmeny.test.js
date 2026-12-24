@@ -230,13 +230,10 @@ test('Odměny za duel: čísla před hrou jsou vidět a vše se vejde', { skip, 
         const label = `${name}${opened ? '' : ' náhled'}`;
         await P.openDuel(tab);
         await tab.waitForSelector('[data-duel="vyber"]');
-        assert.deepEqual(await tab.$$eval('.dv-foe-xp', list => list.map(el => el.textContent.replace(/\u00a0/g, ' '))), ['výhra 20 XP', 'výhra 20 XP', 'výhra 50 XP', 'výhra 50 XP', 'výhra 100 XP', 'výhra 100 XP']);
+        assert.deepEqual(await tab.$$eval('.dv-foe-xp', list => list.map(el => el.textContent.replace(/\u00a0/g, ' '))), ['výhra 20 XP', 'výhra 50 XP', 'výhra 100 XP']);
         await P.assertFits(tab, `soupeři ${label}`);
-        await shot(tab, `souperi-les-${label.replace(/ /g, '-')}`);
-        await tab.click('[data-duel-act="tab"][data-id="robot"]');
-        await tab.waitForFunction(() => document.querySelectorAll('.dv-foe-robot').length === 3);
-        await P.assertFits(tab, `roboti ${label}`);
-        await shot(tab, `souperi-roboti-${label.replace(/ /g, '-')}`);
+        assert.equal(await tab.$$eval('.dv-foe', list => list.length), 9);
+        await shot(tab, `souperi-${label.replace(/ /g, '-')}`);
         await tab.click('[data-duel-act="foe"][data-id="super"]');
         await tab.waitForSelector('[data-duel="balicek"][data-ready="1"]');
         assert.equal(plain(await tab.innerText('.dv-play')), 'Hrát výhra 100 XP');
