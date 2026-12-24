@@ -18,8 +18,9 @@
     const BUNDLE = `${P}ucet.`;
     const SWAP = names(`progress learned passport obor goals week rewards prestige prestige-seen perks tourXp freezeLog
         stats daily dailyQuiz chain boss modes gold statistiky skladacka sorting snack duelXp bonussync
-        look looks avatarColor avatarParts owlAvatar settings session openChallenges finishedChallenges`);
-    const LATER = names(`mystery weekendQuiz vahy hadej-co hadej-kde archiv bossOdpovedi
+        look looks avatarColor avatarParts owlAvatar settings session openChallenges finishedChallenges
+        mystery`);
+    const LATER = names(`weekendQuiz vahy hadej-co hadej-kde archiv bossOdpovedi
         review mistakes pulnoc nestLearn leagueSeasons conquest conquestFinale conquestAsked conquestInvitesSeen conquestKicked`);
     const OWN = names('hnizdo hnizdoUcet hnizdoUcty ochranaUcty bonusUcty duel duelUcty');
     const PHONE = names(`variant sound reviewOn tutorial tips account ageSeen news schemaSeen errors cas casRekl history dnesHry hrajDal mapGap
@@ -92,6 +93,9 @@
     // Rozehraná výzva účtu id. Bez majitele (starší uložení) můžou pokračovat oba, stejnou výzvu od každého přijme server jednou
     const openFor = (challenge, id) => isObject(challenge) && (!challenge.owner || challenge.owner === id);
     const mineOnly = (attempt, id) => (obj(attempt).owner === id ? attempt : null);
+    // Dny denní hry, ve které není napsané, kdo ji hrál. Minulé jsou jen k prohlížení, dostanou je oba. Dnešek patří tomu, čí je postup:
+    // druhý účet si ho zahraje sám a výsledek ani neodeslaný tip prvního se pod ním neodešle. Bez známého dneška se nekopíruje nic
+    const before = (value, today) => Object.fromEntries(Object.entries(obj(value)).filter(([day]) => day < today));
     const COPY = {
         progress: (value) => ({ xp: 0, badges: {}, counters: obj(obj(value).counters), fresh: true }),
         // Kolik nových položek hráč tenhle týden poznal, zůstane: poznané položky přijdou z účtu a snímek se o ně posune
@@ -112,17 +116,19 @@
         duelXp: (value) => ({ paid: list(value.paid) }),
         session: (value, id) => (openFor(value.challenge, id) ? value : null),
         openChallenges: lists((value, id) => some(value.filter(challenge => openFor(challenge, id)))),
-        finishedChallenges: whole
+        finishedChallenges: whole,
+        // Tajemná otázka: rounds jsou zadání dnů, stejná pro všechny
+        mystery: (value, id, read, today) => ({ ...value, days: before(value.days, today) })
     };
-    // read(jméno bez předpony) = hodnota v telefonu. Vrací { klíč: hodnota }
-    const copy = (read, id) => {
+    // read(jméno bez předpony) = hodnota v telefonu, today = dnešní den ('' = neznámý). Vrací { klíč: hodnota }
+    const copy = (read, id, today = '') => {
         const out = {};
         for (const [name, make] of Object.entries(COPY)) {
             const value = read(name);
             if (value === null || value === undefined) continue;
             // Poškozenou hodnotu nemá smysl kopírovat, chybějící si každá část aplikace založí sama
             if (make !== whole && !(make.list ? Array.isArray(value) : isObject(value))) continue;
-            const own = make(value, id, read);
+            const own = make(value, id, read, today);
             if (own !== null) out[P + name] = own;
         }
         if (!out[`${P}progress`]) out[`${P}progress`] = COPY.progress({});
@@ -191,6 +197,12 @@
             return [...out, ...other.filter(x => !mine.some(c => code(c) === code(x)))].slice(-6);
         },
         finishedChallenges: (mine, other) => (Array.isArray(mine) && Array.isArray(other) ? [...new Set([...mine, ...other])].slice(-60) : mine),
+        // Tipy jednoho dne se nemíchají, server má jen jedny: platí mine, když v ní nějaké jsou
+        mystery: (mine, other) => {
+            const days = { ...obj(other.days), ...obj(mine.days) };
+            for (const [day, entry] of Object.entries(obj(other.days))) if (list(obj(entry).tips).length && !list(obj(days[day]).tips).length) days[day] = entry;
+            return { ...mine, days, rounds: { ...obj(other.rounds), ...obj(mine.rounds) } };
+        },
         perks: join2, tourXp: join2, looks: join2, avatarParts: (mine, other) => ({ ...obj(other), ...obj(mine) })
     };
     // Snímek týdenních cílů: počítadla i poznané položky se spojením změní, splněný díl cíle ale zůstane, jaký hráč měl (sečtený z obou)

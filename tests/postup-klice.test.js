@@ -9,6 +9,7 @@ const Rewards = require('../rewards.js');
 
 const ROOT = path.join(__dirname, '..');
 const A = 'ucet-a', B = 'ucet-b';
+const TODAY = '2026-12-24', YESTERDAY = '2026-12-23';
 const k = (values) => Object.fromEntries(Object.entries(values).map(([name, value]) => [`mudrlant.${name}`, value]));
 const reader = (values) => (name) => (values[name] === undefined ? null : values[name]);
 
@@ -142,6 +143,20 @@ test('Rozehraná hra a výzvy: kopie jen vlastních, při spojení se žádná n
         assert.deepEqual(out['mudrlant.finishedChallenges'], ['D', 'E', 'F']);
     }
     assert.deepEqual(Klice.join(k({ openChallenges: 5 }), k({ openChallenges: [open('N', B)] }), { add: true })['mudrlant.openChallenges'], 5);
+});
+test('Tajemná otázka: druhý účet nedostane dnešek prvního, takže se pod ním neodešle cizí tip. Historie zůstane oběma', () => {
+    const tip = (text, correct = false) => ({ text, correct, clues: 2, at: 5 });
+    const entry = (tips, synced, more = {}) => ({ topic: 'film', q: 'Q1', name: 'Kolja', tips, synced, ...more });
+    const phone = { mystery: { v: 1, days: { [YESTERDAY]: entry([tip('Kolja', true)], 1, { xp: 60 }), [TODAY]: entry([tip('Vlny'), tip('Samotáři')], 1) }, rounds: { [YESTERDAY]: { id: 'Q1' }, [TODAY]: { id: 'Q2' } } } };
+    const copy = Klice.copy(reader(phone), B, TODAY)['mudrlant.mystery'];
+    assert.deepEqual([Object.keys(copy.days), copy.rounds], [[YESTERDAY], phone.mystery.rounds]);
+    assert.deepEqual(Klice.copy(reader(phone), B)['mudrlant.mystery'].days, {}, 'bez známého dneška radši nic');
+    // Spojení: tipy dvou stran se nemíchají, otevřený den bez tipů ustoupí tomu s tipy
+    const other = { v: 1, days: { [YESTERDAY]: entry([], 0), [TODAY]: entry([tip('Pelíšky')], 0) }, rounds: { '2026-12-22': { id: 'Q3' } } };
+    const joined = (a, b) => Klice.join(k({ mystery: a }), k({ mystery: b }), { add: true })['mudrlant.mystery'];
+    assert.deepEqual(joined(phone.mystery, other).days, phone.mystery.days);
+    assert.deepEqual(Object.values(joined(other, phone.mystery).days).map(row => row.tips.length), [1, 1]);
+    assert.deepEqual(Object.keys(joined(other, phone.mystery).rounds).sort(), ['2026-12-22', YESTERDAY, TODAY]);
 });
 test('Klíče s víc účty a s jedním účtem uvnitř: vlastní část a zbytek ostatních', () => {
     const part = (name, value) => { const p = Klice.MANY[`mudrlant.${name}`]; return [p.mine(value, A), p.rest(value, A)]; };

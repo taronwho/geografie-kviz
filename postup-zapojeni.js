@@ -13,11 +13,11 @@
         title: 'Málo místa v zařízení',
         text: 'Postup dalšího účtu se sem už nevejde. Zůstává tu účet, který tu hrál naposledy, a\u00a0nic se neztratilo. Přihlas se zase jím, nebo hraj na jiném zařízení.'
     };
-    // storage() = localStorage, uid() = účet z uloženého přihlášení ('' = nikdo), frozen() = běží zkouška vývojáře, reload() = načíst znovu,
+    // storage() = localStorage, uid() = účet z uloženého přihlášení ('' = nikdo), frozen() = běží zkouška vývojáře, reload() = načíst znovu, today() = dnešní den,
     // nest() = Hnízdo přihlášeného účtu na řadu (nest-ucty.js use), counters(účet) = počítadla účtu na řadu (bonus-sync.js swap),
     // parts() = části postupu v účtu { id: { key, parse } } (jako v bonus-sync.js), Sync = bonus-sync.js, Rewards = rewards.js,
     // Season = season.js, Ochrana = ochrana-serie.js (moduly můžou chybět)
-    const create = ({ storage, uid, frozen, reload, nest = () => {}, counters = () => {}, parts = () => ({}), Sync = null, Rewards = null, Season = null, Ochrana = null }) => {
+    const create = ({ storage, uid, frozen, reload, today, nest = () => {}, counters = () => {}, parts = () => ({}), Sync = null, Rewards = null, Season = null, Ochrana = null }) => {
         let ucty = null;
         const read = (key) => parse(ucty.read(key));
         const write = (key, value) => ucty.write(key, value === null ? null : JSON.stringify(value));
@@ -43,7 +43,7 @@
             return Object.fromEntries(list.filter(([id]) => joined[id]).map(([id, part]) => [part.key, joined[id]]));
         };
         const moved = (rewards, xp) => (Season && xp > 0 ? Season.shift(Rewards.parse(rewards), xp) : Rewards.parse(rewards));
-        ucty = Ucty.create({ storage, uid, frozen, settle, bonus, rewards: Rewards ? (mine, guest, xp) => Rewards.merge(moved(mine, xp.mine), moved(guest, xp.other)) : null, reload });
+        ucty = Ucty.create({ storage, uid, frozen, settle, bonus, rewards: Rewards ? (mine, guest, xp) => Rewards.merge(moved(mine, xp.mine), moved(guest, xp.other)) : null, today, reload });
         return {
             ...ucty,
             // Změna účtu mimo přihlášení v téhle kartě: jiná karta postup vystřídala, nebo se stránka vrátila z mezipaměti prohlížeče

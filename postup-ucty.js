@@ -42,8 +42,9 @@
 
     // storage() = localStorage, uid() = účet z uloženého přihlášení ('' = nikdo), frozen() = běží zkouška vývojáře (postup v telefonu je
     // zkušební a nesmí se odložit), settle(účet) = srovná oddělení, která mají vlastní pravidla (počítadla, ochrany série), aby v telefonu
-    // patřila tomuhle účtu, false = nepovedlo se. bonus a rewards = spojení s hostem (postup-klice.js join), reload() = načíst aplikaci znovu
-    const create = ({ storage, uid, frozen = () => false, settle = () => true, bonus = null, rewards = null, reload = () => {} }) => {
+    // patřila tomuhle účtu, false = nepovedlo se. bonus a rewards = spojení s hostem (postup-klice.js join), today() = dnešní den
+    // (kopie pro druhý účet je bez dneška v denních hrách), reload() = načíst aplikaci znovu
+    const create = ({ storage, uid, frozen = () => false, settle = () => true, bonus = null, rewards = null, today = () => '', reload = () => {} }) => {
         const get = (key) => { try { return storage().getItem(key); } catch (error) { return null; } };
         const put = (key, raw) => {
             try {
@@ -88,7 +89,7 @@
         const keysOf = (...lists) => [...new Set([...SWAP, ...lists.flat()])];
         const phone = (keys) => Object.fromEntries(keys.map(key => [key, get(key)]).filter(([, raw]) => raw !== null));
         const readName = (name) => parse(get(P + name));
-        const copyFor = (id) => Klice.copy(readName, id);
+        const copyFor = (id) => Klice.copy(readName, id, today());
         // Účty, které na telefonu už hrály. Hnízdo, počítadla a ochrany je znají až od 24. 12. 2026, starší přihlášení prozradí jen otázka na
         // přezdívku a obrázek, dárky a připsaná XP
         const known = () => {

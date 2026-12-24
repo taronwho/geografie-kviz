@@ -6087,7 +6087,7 @@
     // postup přečte. Přihlásí-li se jiný za běhu (check), aplikace se jednou načte znovu
     migrateFromGeoQuiz();
     postup = window.MudrlantPostupZapojeni ? window.MudrlantPostupZapojeni.create({
-        storage: () => window.localStorage, uid: authUid, frozen: () => devActive(),
+        storage: () => window.localStorage, uid: authUid, frozen: () => devActive(), today: () => getDayKey(),
         // Bez sítě a bez service workeru by se stránka neotevřela: počká na připojení, do té doby se nikam nic neposílá
         reload: () => {
             const go = () => { swReloading = true; window.location.reload(); };
@@ -14176,7 +14176,10 @@
     };
     const pushMystery = async (day) => {
         if (!mysteryRanked() || day !== mysteryToday()) return;
-        for (let guard = 0; guard < Mystery.MAX_TIPS; guard++) {
+        // Tip posílá jen ten, komu patří: přihlásí-li se mezi dvěma tipy jiný účet, zbytek počká na návrat prvního
+        const user = signedUser().id;
+        const mine = () => mysteryRanked() && signedUser().id === user;
+        for (let guard = 0; guard < Mystery.MAX_TIPS && mine(); guard++) {
             const state = loadMystery();
             const entry = state.days[day];
             if (!entry || entry.synced >= entry.tips.length) return;
@@ -14186,6 +14189,7 @@
             try { server = await Social.mysteryGuess(day, idx, tip.correct, tip.clues); } catch (error) {
                 // Server tip odmítl (má jiný, jiné zařízení): převezme se jeho stav a dál se nezkouší
                 const current = await Social.mysteryState().catch(() => null);
+                if (!mine()) return;
                 if (current) { adoptMysteryServer(day, current); const fresh = loadMystery(); if (fresh.days[day]) { fresh.days[day].synced = Math.min(fresh.days[day].tips.length, current.guesses); saveMystery(fresh); } }
                 return;
             }
