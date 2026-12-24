@@ -39,8 +39,8 @@ Rozhodnutí uživatele z 24. 12. 2026 po kontrole Hnízda (místa a přechody tv
 - **Špatné datum** (oddíl [107](107-hlidani-sklad-datum.md)): naměřený rozdíl hodin patří telefonu, změna účtu ho nemaže. Spojení Hnízda hosta
   s účtem se řídí skutečným dnem.
 - **Stáhnout moje data** nemá v souboru Hnízda ostatních účtů.
-- **Ostatní části postupu se nemění.** XP, odznaky, Pas, Statistiky, Skládačka a poznané položky jsou dál společné pro zařízení
-  (oddíl [85](85-karetni-duel.md), Účty na jednom zařízení).
+- **Ostatní části postupu:** Statistiky a počítadla her má každý účet svoje, XP, odznaky, Pas a poznané položky se zatím míchají
+  (oddíl [113](113-postup-podle-uctu.md)).
 
 ### Do hnízda se u obsazeného hnízda nejdřív zeptá (`nest-misto-ui.js`)
 

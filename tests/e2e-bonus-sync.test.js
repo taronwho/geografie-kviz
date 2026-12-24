@@ -1,6 +1,7 @@
 // Postup bonusových funkcí v účtu v prohlížeči (bonus-sync.js, app.js syncBonus, social.js, schéma 52): telefon s pasem, poznanými položkami,
 // Jednohubkou, Řazením dne a Statistikami ho po přihlášení nahraje do účtu; nový telefon ho z účtu dostane (dlaždice Pas, záložka Postup se
 // vejde na 360×640 ve světlém i tmavém režimu); souběžný zápis jiného zařízení (odmítnutý podle verze) se sloučí znovu a nic se neztratí;
+// dva účty na jednom telefonu (počítadla má každý jen svoje, i bez signálu, a odpověď účtu, který se mezitím odhlásil, se zahodí);
 // se starou databází (schéma 51, bez tabulky) aplikace funguje dál, nic nezapisuje a dál se na tabulku neptá. MUDRLANT_SHOTS=… uloží snímky.
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -43,7 +44,12 @@ test('postup bonusových funkcí v účtu', { skip: !chromium && 'Playwright nen
 
     // Účet na „serveru“: řádek bonus_progress a bonus_progress_save se stejnou podmínkou verze jako v supabase/schema.sql.
     // old = databáze ve schématu 51 (tabulka ani funkce nejsou: 404); beforeSave = jiné zařízení zapíše těsně před zápisem tohoto
+    // Druhý účet (token tok-2) má svůj řádek; offline = účet na postup neodpoví, hold = čekání profilu prvního účtu
     const account = { row: null, old: false, gets: 0, saves: 0, beforeSave: null };
+    const first = account;
+    const second = { row: null, gets: 0, saves: 0 };
+    const profiles = { 'u-1': { id: 'u-1', display_name: 'Jana', avatar: '🦊', color: 'emerald', xp: 500, badges: [] }, 'u-2': { id: 'u-2', display_name: 'Bára', avatar: '🐼', color: 'sky', xp: 500, badges: [] } };
+    const sent = []; // zápisy do profilů: [účet podle tokenu, tělo]
     const backend = async (context) => {
         await context.route('**/config.js', route => route.fulfill({ contentType: 'text/javascript', body: 'window.MUDRLANT_CONFIG = { supabaseUrl: "https://proj.supabase.co", supabaseAnonKey: "anon-key" };' }));
         await context.route(/^https?:\/\/(?!127\.0\.0\.1)/, route => {
@@ -52,6 +58,9 @@ test('postup bonusových funkcí v účtu', { skip: !chromium && 'Playwright nen
             if (url.hostname !== 'proj.supabase.co') return route.abort();
             const json = (body, status = 200) => route.fulfill({ status, json: body });
             if (url.pathname.startsWith('/auth/')) return json({});
+            const me = /tok-2$/.test(request.headers().authorization || '') ? 'u-2' : 'u-1';
+            const account = me === 'u-2' ? second : first;
+            if (account.offline && /bonus_progress/.test(url.pathname)) return route.abort();
             if (url.pathname === '/rest/v1/bonus_progress') {
                 account.gets += 1;
                 if (account.old) return json({ code: 'PGRST205', message: 'Could not find the table' }, 404);
@@ -69,8 +78,10 @@ test('postup bonusových funkcí v účtu', { skip: !chromium && 'Playwright nen
                 return json(account.row.rev);
             }
             if (url.pathname === '/rest/v1/profiles') {
-                if (request.method() === 'PATCH') return json([{ id: 'u-1', display_name: 'Jana', avatar: '🦊', color: 'emerald', ...request.postDataJSON() }]);
-                return json([{ id: 'u-1', display_name: 'Jana', avatar: '🦊', color: 'emerald', xp: 500, badges: [] }]);
+                if (request.method() === 'PATCH') { sent.push([me, request.postDataJSON()]); return json([{ ...profiles[me], ...request.postDataJSON() }]); }
+                const asked = profiles[(url.searchParams.get('id') || '').replace('eq.', '')] || profiles[me];
+                if (asked.id === 'u-1' && account.hold && /select=xp/.test(url.search)) return account.hold.then(() => json([asked]).catch(() => {}));
+                return json([asked]);
             }
             if (url.pathname === '/rest/v1/rpc/schema_version') return json(account.old ? 51 : 52);
             return json([]);
@@ -184,6 +195,93 @@ test('postup bonusových funkcí v účtu', { skip: !chromium && 'Playwright nen
         await context.close();
     });
 
+    // Přihlášení jiného účtu jako po návratu z Googlu: nová relace a načtení aplikace
+    const session = (id) => ({ access_token: id === 'u-2' ? 'tok-2' : 'tok', refresh_token: 'r', expires_at: 4102444800, user: { id, email: 'hrac@example.com', name: 'Hráč' } });
+    const signIn = async (tab, id) => { await tab.evaluate(value => localStorage.setItem('mudrlant.auth', JSON.stringify(value)), session(id)); await tab.reload(); await nav.waitForHome(tab); };
+    const COUNTS = { 'mudrlant.snack': ['played', 'correct'], 'mudrlant.sorting': ['games'], 'mudrlant.skladacka': ['done'] };
+    const counts = (tab) => tab.evaluate((keys) => {
+        const read = (key) => JSON.parse(localStorage.getItem(key)) || {};
+        return [Object.values(read('mudrlant.statistiky').days || {}).reduce((sum, x) => sum + x[0], 0), ...Object.entries(keys).flatMap(([key, names]) => names.map(name => read(key)[name] || 0)), ((read('mudrlant.duelXp') || {}).wins || {}).mudrlatko || 0];
+    }, COUNTS);
+    const five = (n) => [n, n, n, n, n, n];
+    const share = (n) => ({ stats: { days: { [DAY]: [n, n] }, t: { biologie: { zvire: [n, n] } }, m: { practice: [n, n] } }, snack: { played: n, correct: n }, sorting: { games: n }, skladacka: { done: n }, duel: { wins: { mudrlatko: n } } });
+    const counted = (n) => ({
+        'mudrlant.statistiky': { v: 1, since: DAY, days: { [DAY]: [n, n] }, t: { zemepis: { stat: [n, n] } }, m: { practice: [n, n] } }, 'mudrlant.snack': { v: 1, day: DAY, xp: 0, played: n, correct: n, streak: 0, best: 5, past: 5 },
+        'mudrlant.sorting': { v: 1, day: DAY, xp: 0, games: n, perfect: 0, cards: 0, daily: {} }, 'mudrlant.skladacka': { v: 1, done: n, guessed: 0 }, 'mudrlant.duelXp': { day: '', xp: 0, wins: { mudrlatko: n } }
+    });
+    // Hraní na telefonu: ke každému počítadlu n
+    const playMore = (tab, n) => tab.evaluate(([n, day]) => {
+        const edit = (key, change) => { const value = JSON.parse(localStorage.getItem(key)) || {}; change(value); localStorage.setItem(key, JSON.stringify(value)); };
+        edit('mudrlant.statistiky', s => { s.days[day] = s.days[day] || [0, 0]; s.days[day][0] += n; s.days[day][1] += n; });
+        edit('mudrlant.snack', s => { s.played += n; s.correct += n; });
+        edit('mudrlant.sorting', s => { s.games += n; });
+        edit('mudrlant.skladacka', s => { s.done += n; });
+        edit('mudrlant.duelXp', s => { s.wins = s.wins || {}; s.wins.mudrlatko = (s.wins.mudrlatko || 0) + n; });
+    }, [n, DAY]);
+    const settled = (tab, n, message) => until(async () => JSON.stringify(await counts(tab)) === JSON.stringify(five(n)), message);
+
+    await t.test('dva účty na jednom telefonu: počítadla má každý jen svoje, i bez signálu, a střídáním nerostou', async () => {
+        // Oba hrají i na druhém telefonu: A tam má 50, B 30
+        Object.assign(first, { row: { data: { v: 1, dev: { druhytelefona: { at: 5, c: share(50) } } }, rev: 1 }, gets: 0, saves: 0, offline: false });
+        Object.assign(second, { row: { data: { v: 1, dev: { druhytelefonb: { at: 5, c: share(30) } } }, rev: 1 } });
+        const { context, tab, problems } = await open({ seed: counted(150) });
+        await settled(tab, 200, 'A nemá svoje hry z obou telefonů');
+        for (let round = 0; round < 2; round++) {
+            await signIn(tab, 'u-2');
+            await settled(tab, 30, `B nemá jen svoje hry (${round}. kolo)`);
+            await signIn(tab, 'u-1');
+            await settled(tab, 200, `A narostla čísla (${round}. kolo)`);
+        }
+        // A odehraje 7 her a odhlásí se, účet přitom neodpovídá: hry počkají, B je neuvidí a po návratu platí
+        first.offline = true;
+        await playMore(tab, 7);
+        await nav.go(tab, 'ja');
+        await tab.click('#ja-rows [data-ja="account"]');
+        await tab.click('#dialog-overlay [data-auth-logout]');
+        await tab.waitForFunction(() => localStorage.getItem('mudrlant.auth') === null, null, { timeout: 15000 });
+        assert.deepEqual(await counts(tab), five(207), 'po odhlášení zůstanou čísla vidět');
+        await signIn(tab, 'u-2');
+        await settled(tab, 30, 'B vidí hry A');
+        await signIn(tab, 'u-1');
+        await settled(tab, 207, 'A má svoje, i když účet neodpovídá');
+        first.offline = false;
+        await tab.reload();
+        await nav.waitForHome(tab);
+        const total = (row) => Object.values(row.data.dev).reduce((sum, entry) => sum + ((entry.c.snack || {}).played || 0), 0);
+        await until(() => total(first.row) === 207, 'neodeslané hry A se do účtu nedostaly');
+        assert.equal(total(second.row), 30, 'v účtu B nic nepřibylo');
+        assert.deepEqual(await counts(tab), five(207));
+        assert.deepEqual(problems, []);
+        await context.close();
+    });
+
+    await t.test('v druhé kartě se mezitím přihlásil jiný účet: XP z účtu, který se ptal, se do nového nezapíšou', async () => {
+        const { context, tab, problems } = await open({ seed: counted(1) });
+        await until(() => sent.some(([id]) => id === 'u-1') || first.saves > 0, 'první sloučení neproběhlo');
+        await tab.waitForTimeout(1500);
+        // A má v účtu 9 000 XP z jiného telefonu, odpověď ale přijde, až když je přihlášený B
+        profiles['u-1'].xp = 9000;
+        let release;
+        first.hold = new Promise(resolve => { release = resolve; });
+        const asked = tab.waitForRequest(request => /id=eq\.u-1&select=xp/.test(request.url()));
+        await tab.reload();
+        await nav.waitForHome(tab);
+        await asked;
+        const other = await context.newPage();
+        await other.goto(`${origin}/404`);
+        await other.evaluate(value => localStorage.setItem('mudrlant.auth', JSON.stringify(value)), session('u-2'));
+        await tab.waitForFunction(() => window.MudrlantAuth.getState().user.id === 'u-2');
+        sent.length = 0;
+        release();
+        first.hold = null;
+        await tab.waitForTimeout(3000);
+        assert.equal((await storage(tab, 'mudrlant.progress')).xp, 500, 'XP účtu A se do telefonu s účtem B nezapsalo');
+        assert.deepEqual(sent.filter(([, body]) => body.xp > 500), []);
+        profiles['u-1'].xp = 500;
+        assert.deepEqual(problems, []);
+        await context.close();
+    });
+
     await t.test('stará databáze (schéma 51): bez chyb, bez zápisu a po prvním 404 se na tabulku dál neptá', async () => {
         account.old = true;
         account.gets = 0;
@@ -198,7 +296,8 @@ test('postup bonusových funkcí v účtu', { skip: !chromium && 'Playwright nen
         assert.equal(account.gets, 1);
         assert.equal(account.saves, 0);
         assert.deepEqual((await storage(tab, 'mudrlant.passport')).stamps, oldPhone['mudrlant.passport'].stamps, 'postup v zařízení beze změny');
-        assert.equal(await tab.evaluate(() => localStorage.getItem('mudrlant.bonussync')), null, 'bez tabulky se nic nesloučilo');
+        // Zapsaný je jen majitel počítadel (kdo se přihlásil), díl zařízení a základ ze sloučení tam nejsou
+        assert.deepEqual(await storage(tab, 'mudrlant.bonussync'), { v: 1, user: 'u-1' }, 'bez tabulky se nic nesloučilo');
         await nav.go(tab, 'postup');
         await tab.waitForSelector('[data-open-passport]');
         assert.deepEqual(problems, []);
