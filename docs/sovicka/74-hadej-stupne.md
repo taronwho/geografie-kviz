@@ -11,7 +11,7 @@ postupně: dvě hodně obecné za nejmíň bodů, dvě víc navádějící a jed
 - **Velká otázka je, dokud hráč nezná druh, Co jsi zač?** Po ní přijdou velké otázky druhu (autor, režie, architekt, město)
   a pak otázky na jméno (první písmeno, počet slov, písmeno druhého slova). Velké otázky jdou položit až po Co jsi zač?
 - **Položená otázka uvolní místo** další otázce stejného stupně. Otázka, jejíž odpověď už plyne z odpovědí, se nenabízí
-  (`hadej-co-nabidka.js`, oddíl 66).
+  (`hadej-co-nabidka.js`, oddíl 66, od 26. 12. 2026 i `hadej-co-odhad.js`, oddíl 112).
 - **Když stupeň dojde**, jeho místo zaplní nejbližší levnější nebo stejně drahý stupeň: obecná a navádějící se zastoupí navzájem,
   místo velké zaplní navádějící, pak obecná (`OFFER_FILL`). Cena zůstane cenou otázky. Velká otázka tak není v nabídce nikdy víc
   než jedna. Na začátku navádějící ještě nejsou, takže nabídka je Jsi člověk?, Jsi zvíře?, Máš na mapě své pevné místo?,
@@ -137,8 +137,8 @@ Hráč napíše, co si myslí, a hra sama pozná, kterou věc z dat hry myslí (
 - **Rychlost:** tvary jmen všech věcí (asi 19 600) se spočítají jednou, když prohlížeč nic nedělá po začátku hry
   (v Node asi 0,25 s), tip pak trvá jednotky až desítky milisekund (s překlepem se porovnají jen názvy se stejným začátkem
   některého slova a vždy všechny tvary hledané věci).
-- Co neprojde a dalo by se doplnit jen dalšími názvy z Wikidat (bez sítě je skript nemá): samotné Napoleon (Napoleonů je
-  v datech pět), Svatovítská katedrála, Leonardo.
+- Běžné názvy, které tu chyběly (Napoleon, Svatovítská katedrála, Leonardo, britský parlament), doplnil 24. 12. 2026 ruční seznam
+  a hra uzná i jméno bez prostředních jmen nebo se slovem druhu navíc (oddíl 112).
 
 ### Částečný tip: Ano, ale buď přesnější (22. 12. 2026)
 
@@ -160,8 +160,10 @@ Přání hráče 22. 12. 2026: u věci Medvěd ušatý napsal tip „medvěd“ 
   (Karel V. u Karla IV. je jiný člověk, ne jiný druh), proto tam zůstane „Ne, to nejsem.“. Zvíře z rodového jména a jiného slova,
   které v datech není (medvěd grizzly), je obyčejný špatný tip, protože data nevědí, jestli takový druh existuje.
 - **Rodové jméno v hádance dne** (od 23. 12. 2026, i z archivu za takový den): u zvířete už není částečný tip, ale uhodnutí
-  (volavka u Volavky rusohlavé, oddíl 66). Ve volné hře a v hádankách do 22. 12. platí dál „Ano, ale buď přesnější!“.
-- **Body se nemění:** částečný tip i blízký druh stojí bod jako každý špatný tip a do zápisu jdou stejně jako dřív (`['t', text]`
+  (volavka u Volavky rusohlavé, oddíl 66). V hádankách do 22. 12. a ve volné hře v Těžké platí „Ano, ale buď přesnější!“ (oddíl 112).
+- **Bez bodu od 26. 12. 2026** (ve volné hře od 24. 12.): částečný tip nic nestojí, zápis nese značku `cast` (oddíl 112). Blízký druh stojí
+  bod dál.
+- **Do 25. 12. 2026 se body nemění:** částečný tip i blízký druh stojí bod jako každý špatný tip a do zápisu jdou stejně jako dřív (`['t', text]`
   nebo `['g', q]`), vyhodnocení se počítá až při zobrazení z hledané věci a textu tipu. Přehrání uložených her, body z Dnes,
   pořadí dne i archiv proto dají stejné body (test `tests/hadej-co-tip.test.js`). Hodně blízko (překlep, chybí slovo u vzácného
   názvu) dál nic nestojí a má přednost. Staré hry s našeptávačem (do 21. 12. 2026) se nevyhodnocují.
