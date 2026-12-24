@@ -111,8 +111,25 @@
         };
         // Hráč dárky viděl (otevřel seznam dárků z čipu, okna či upozornění): okno se pro ně už neukáže
         const seen = () => { const s = load(); if (s && Array.isArray(s.sys)) markSeen(s.sys.map(gift => gift.id)); };
+        // Vánoční obal: okno přes celou obrazovku se scénou, ve které Mudrlant s dárkem přiletí (vanocni-darek.js)
+        const xmasOf = (v) => (ctx.Vanoce && ctx.Vanoce.is(v.wrap) ? ctx.Vanoce : null);
         const popupHtml = (v, art) => {
             const esc = ctx.escapeHtml;
+            const Vanoce = xmasOf(v);
+            if (Vanoce) {
+                return `
+                <div id="gift-popup" data-gift-popup="${v.n}" data-gift-popup-kind="${esc(v.kind)}" class="vd-popup">
+                    ${Vanoce.popupHtml(esc, art, v.n > 1 ? `<span aria-hidden="true" class="vd-badge flex h-7 min-w-[1.75rem] items-center justify-center rounded-full bg-gold-400 px-1.5 text-[14px] font-black text-brand-950 shadow ring-2 ring-white">${v.n}</span>` : '')}
+                    <div class="vd-foot">
+                        ${v.note ? `<p data-gift-popup-note class="wrap-anywhere text-[15px] font-semibold italic leading-snug">„${esc(v.note)}“</p>` : ''}
+                        <p data-gift-popup-text class="text-[14px] font-bold leading-snug">${esc(v.text)}</p>
+                        <div class="grid grid-cols-[3fr_2fr] gap-2">
+                            <button type="button" data-gift-popup-go class="${ctx.PRIMARY_BUTTON}">Ukázat<i data-lucide="chevron-right" class="h-5 w-5"></i></button>
+                            <button type="button" data-close data-gift-popup-later class="${ctx.SECONDARY_BUTTON}">Později</button>
+                        </div>
+                    </div>
+                </div>`;
+            }
             const badge = v.n > 1 ? `<span aria-hidden="true" class="absolute right-0 top-1 flex h-7 min-w-[1.75rem] items-center justify-center rounded-full bg-gold-400 px-1.5 text-[14px] font-black text-brand-950 shadow ring-2 ring-white dark:ring-slate-900">${v.n}</span>` : '';
             return `
                 <div id="gift-popup" data-gift-popup="${v.n}" data-gift-popup-kind="${esc(v.kind)}" class="flex flex-col items-center gap-3 text-center">
@@ -147,6 +164,11 @@
             // Obrázek obalu se nenačetl (bez sítě): dárek od sovy
             if (img) img.addEventListener('error', () => { if (!img.src.endsWith(ART)) img.src = ART; }, { once: true });
             if (popup && ctx.renderIcons) ctx.renderIcons(popup);
+            if (popup && xmasOf(v)) {
+                ctx.Vanoce.playPopup(document.getElementById('dialog-overlay'), { still: Boolean(ctx.still && ctx.still()) });
+                // Fokus na Ukázat, ne na křížek přes oblohu
+                try { popup.querySelector('[data-gift-popup-go]').focus({ preventScroll: true }); } catch (error) { /* bez fokusu */ }
+            }
             return true;
         };
         // Okno s dárkem, až je hráč na Dnes a nic jiného neběží (rozehraná hra, jiné okno, oslava). Odejde-li hráč z Dnes, zkusí se
@@ -179,6 +201,8 @@
             if (shown) markSeen(summary(data).sys.map(gift => gift.id));
             const next = { u: uid, ...summary(data, seenOf(uid)) };
             ctx.writeJson(KEY, next);
+            // Čeká dárek ve Vánočním obalu: obrázky scény se stáhnou předem
+            if (ctx.Vanoce && waiting(data).some(row => ctx.Vanoce.is(row.wrap))) ctx.Vanoce.preload();
             last = now();
             confirmed = uid;
             if (sig(before) !== sig(next) || sig(next) !== drawn) ctx.changed();

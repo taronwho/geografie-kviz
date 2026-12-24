@@ -5,13 +5,15 @@
 // co se z něj vylíhne (i barvou dospělého, když ji Mudrlant vybral), tvor, karta. Klepnutí kamkoli rozbalení urychlí či přeskočí,
 // na konci Hotovo (vrátí Burzu). Bez pohybu, když si to hráč přeje (prefers-reduced-motion): jen prolnutí. Žádné inline styly (CSP):
 // barvy obalu jsou třídy .hn-wrap-<id>, rozlet konfet a pořadí věcí dělá CSS přes :nth-child (src/input.css).
+// Vánoční obal má místo toho vlastní scénu s příletem Mudrlanta a odhalením věc po věci (vanocni-darek.js, oddíl 103).
 // Čisté funkce stageHtml a revealHtml vracejí HTML (testuje tests/nest-rozbaleni-ui.test.js); create(ctx).show(u, done) kreslí okno.
 (function (root, factory) {
     const api = factory(root);
     if (typeof module === 'object' && module.exports) module.exports = api;
     else root.MudrlantNestRozbaleniUi = api;
-})(typeof self !== 'undefined' ? self : this, () => {
+})(typeof self !== 'undefined' ? self : this, (root) => {
     'use strict';
+    const Vanoce = typeof module === 'object' && module.exports ? require('./vanocni-darek.js') : root.MudrlantVanocniDarek;
     const CONFETTI = 28;
     // Délky fází v ms (vrtění, povolení mašle, záblesk s konfetami); bez pohybu jen krátké zastavení a prolnutí
     const TIMES = { shut: 2100, loose: 420, burst: 520, calm: 900 };
@@ -105,13 +107,14 @@
 
     // ctx = { Nest, esc, img, feather, BTN, BalicekUi, BalickyUi, thumb, cardThumb, styleName, KartaUi, calm, sound, renderIcons }
     const create = (ctx) => {
-        let open = null; // { el, u, done, phase, timers, onKey }
+        let open = null; // { el, u, done, phase, timers, onKey } a u vánoční scény { scene, steps, step, beats }
         const clear = (o) => { o.timers.forEach(t => clearTimeout(t)); o.timers = []; };
         const later = (o, ms, fn) => { o.timers.push(setTimeout(fn, ms)); };
         const close = () => {
             const o = open;
             if (!o) return;
             clear(o);
+            if (o.scene) o.scene.stop();
             document.removeEventListener('keydown', o.onKey, true);
             o.el.remove();
             open = null;
@@ -122,9 +125,12 @@
         // Obsah: dlaždice a obrázky vyskočí postupně (CSS); karta se nakreslí, ikony doplní lucide, fokus na Hotovo
         const reveal = (o) => {
             clear(o);
+            if (o.scene) { o.scene.finish(); o.el.querySelectorAll('[data-vd-small], [data-vd-hero]').forEach((box) => { box.innerHTML = ''; }); }
             setPhase(o, 'open');
             const box = o.el.querySelector('[data-unwrap-reveal]');
             box.innerHTML = revealHtml(ctx, o.u);
+            // Vánoční scéna: přání nad panelem (jen okrasa, stejné už bylo v kartě u dárku)
+            if (o.scene) box.firstElementChild.insertAdjacentHTML('beforebegin', `<div class="relative" aria-hidden="true"><p class="vd-kicker vd-wish">${Vanoce.KICKER}</p></div>`);
             // Karta jde zvětšit jako v Burze (nest-burza-karta-ui.js): zvětšení se přidá do tohoto okna, nad obsah
             if (ctx.KartaUi && ctx.KartaUi.paint) ctx.KartaUi.paint(o.el);
             if (ctx.renderIcons) ctx.renderIcons(box);
@@ -137,9 +143,20 @@
             if (ctx.sound) ctx.sound('badge');
             later(o, TIMES.burst, () => reveal(o));
         };
+        // Vánoční scéna (vanocni-darek.js): kroky z plan() jeden po druhém, po posledním panel s celým obsahem
+        const step = (o, i) => {
+            clear(o);
+            const s = o.steps[i];
+            if (!s) { reveal(o); return; }
+            o.step = i;
+            setPhase(o, s.phase);
+            o.scene.enter(s, { beats: o.beats, h: o.h });
+            later(o, s.ms, () => step(o, i + 1));
+        };
         const loose = (o) => { clear(o); setPhase(o, 'loose'); later(o, TIMES.loose, () => burst(o)); };
         // Klepnutí kamkoli: vrtění rovnou otevře, záblesk rovnou ukáže obsah, postupné vyskakování dokončí naráz
         const skip = (o) => {
+            if (o.scene && o.phase !== 'open') { if (o.steps) step(o, Vanoce.skipTo(o.steps, o.step)); return; }
             if (o.phase === 'shut' || o.phase === 'loose') { if (o.still) reveal(o); else burst(o); return; }
             if (o.phase === 'burst') { reveal(o); return; }
             if (o.phase === 'open') o.el.dataset.unwrapNow = '1';
@@ -156,9 +173,10 @@
             el.className = `hn-unwrap hn-wrap-${ctx.Nest.cleanWrap(u.wrap)} fixed inset-0 z-[70] flex flex-col items-center justify-center overflow-hidden px-4 py-4`;
             const o = { el, u, done, phase: 'shut', timers: [], still: Boolean(ctx.calm && ctx.calm()), back: document.activeElement };
             if (o.still) el.dataset.unwrapStill = '1';
-            el.innerHTML = stageHtml(ctx, u);
+            const xmas = Boolean(Vanoce && Vanoce.is(ctx.Nest.cleanWrap(u.wrap)));
+            el.innerHTML = xmas ? Vanoce.unwrapHtml(ctx, u) : stageHtml(ctx, u);
             fallback(el);
-            setPhase(o, 'shut');
+            setPhase(o, xmas ? 'wait' : 'shut');
             el.addEventListener('click', (event) => {
                 if (event.target.closest('[data-unwrap-done]')) { close(); return; }
                 skip(o);
@@ -174,6 +192,19 @@
             document.body.appendChild(el);
             open = o;
             try { el.focus({ preventScroll: true }); } catch (e) { /* bez fokusu */ }
+            if (xmas) {
+                // Karta v okně se kreslí stejně jako po rozbalení (nest-burza-karta-ui.js)
+                o.h = { ...ctx, paint: () => { if (ctx.KartaUi && ctx.KartaUi.paint) ctx.KartaUi.paint(el); } };
+                o.scene = Vanoce.mount(el, { still: o.still, sound: ctx.sound });
+                o.scene.ready.then(() => {
+                    if (open !== o || o.phase !== 'wait') return;
+                    const p = Vanoce.plan(o.h, u, { still: o.still });
+                    o.beats = p.beats;
+                    o.steps = p.steps;
+                    step(o, 0);
+                });
+                return;
+            }
             later(o, o.still ? TIMES.calm : TIMES.shut, () => (o.still ? reveal(o) : loose(o)));
         };
         return { show, close, isOpen: () => Boolean(open) };

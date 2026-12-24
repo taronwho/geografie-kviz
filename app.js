@@ -15804,7 +15804,8 @@
                 here: () => mainShown() && navTab === 'dnes', calm: () => giftPopupCalm(),
                 allowed: () => { try { return !navigator.webdriver || Boolean(localStorage.getItem(GiftNotice.TEST_KEY)); } catch (error) { return false; } },
                 showDialog: (...args) => showDialog(...args), closeDialog: () => closeDialog(), renderIcons, open: () => openGifts(),
-                wrapArt: (wrap) => (Nest.wrapArt ? Nest.wrapArt(wrap) : ''), PRIMARY_BUTTON, SECONDARY_BUTTON
+                wrapArt: (wrap) => (Nest.wrapArt ? Nest.wrapArt(wrap) : ''), PRIMARY_BUTTON, SECONDARY_BUTTON,
+                Vanoce: window.MudrlantVanocniDarek || null, still: () => reducedMotion()
             });
             // Návrat do aplikace: nový dárek se ověří nejvýš jednou za minutu
             document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'home') giftNotice.check(); });
