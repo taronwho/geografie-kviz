@@ -198,8 +198,8 @@ test('Půlnoční výzva a Novoroční vejce', { skip: !chromium && 'Playwright 
             passed = (await tab.getAttribute('[data-mode-result]', 'data-midnight-pass')) === '1';
         }
         assert.ok(passed, 'výzva splněná');
-        // Od 21. 12. 2026 jde Novoroční vejce (želvička) rovnou do jejího domova, na písečnou pláž (oddíl 72)
-        assert.match(await tab.textContent('[data-midnight-verdict]'), /Novoroční vejce je na písečné pláži/);
+        // Vejce se zahřívá v Tajemném hnízdě, písečná pláž by želvičku prozradila (oddíl 72)
+        assert.match(await tab.textContent('[data-midnight-verdict]'), /Novoroční vejce je v Tajemném hnízdě/);
         // Snímek až po oslavách (vejce, úroveň), které se na chvíli ukážou přes výsledek
         if (SHOTS) { await tab.waitForTimeout(9000); await shot(tab, 'pulnoc-vysledek-390'); }
         const nest = await storage(tab, 'mudrlant.hnizdo');
