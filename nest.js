@@ -1021,6 +1021,8 @@
         if (isDay(raw.mwd)) out.mwd = raw.mwd;
         // Oddíl 47: pz = otázky, ve kterých se parťák spletl (příště je ví), mn = oznámená Moudrost 4 či 5 (nest-partak.js cleanPartak)
         cleanPartak(raw, out);
+        // vl = den, od kterého se vejci v hnízdě počítá zahřívání (vložení ze skladu). got je den, kdy ho hráč dostal, a ten se nemění
+        if (!out.hatched && isDay(raw.vl)) out.vl = raw.vl;
         // Oddíl 32: tvor z balíčku karet (ve skladu nevychladne)
         if (raw.bal === 1) out.bal = 1;
         // Oddíl 33 (výměny): dr = den, kdy tvor přišel jako dárek (pak ho 30 dní nejde darovat dál), od = od koho, gk = klíč dárku,
@@ -1262,7 +1264,8 @@
     // Holátko bez odpočinku (tepla v hnízdě) dostane rýmu, jinak nemoc podle potřeby. Vejce neonemocní (oddíl 51): bez tepla
     // jen chladne (warning) a nakonec vychladne (END_AFTER)
     const illFor = (c, need) => (need === 'teplo' || (need === 'odpocinek' && phaseOf(c) === 1) ? 'ryma' : ILL_IDS.find(id => ILLS[id].need === need));
-    const startOf = (c) => maxDay(c.got, c.hatched);
+    // Od kdy se péče počítá: den líhnutí, u vejce den vložení do hnízda (vl), ne den, kdy ho hráč dostal (ve skladu mohlo ležet týdny)
+    const startOf = (c) => maxDay(c.got, c.hatched, c.vl);
     // (potřeby navíc z oddílu 22 se do péče nepočítají: pravidla zanedbání a odletu se nemění)
     const lastCare = (c) => maxDay(startOf(c), ...Object.entries(c.done).filter(([need]) => has(NEEDS, need)).map(([, day]) => day));
     // Oddíl 47: Náladu může za hráče splnit hravý strážce (guardPlayDay, c.hs); do péče hráče (lastCare, odlet) se nepočítá
@@ -1466,7 +1469,7 @@
         const colors = Object.keys(EGG_COLORS);
         return { s: shapes[Math.floor(rand(seed, `${key}|tvar`) * shapes.length)], c: colors[Math.floor(rand(seed, `${key}|barva`) * colors.length)] };
     };
-    const newCreature = (eg, day, w, now) => ({ eg, sp: isSuperEgg(eg) ? EGG_SHAPES[eg.s].sp : '', got: day, hatched: '', st: w === 'sklad' ? day : '', grown: [], gn: 0, boost: [], done: {}, sick: {}, cured: {}, name: '', nameAt: 0, pet: '', w, at: now, adult: '', end: '', endDay: '', endCare: '', pe: -1, peAt: 0 });
+    const newCreature = (eg, day, w, now) => ({ eg, sp: isSuperEgg(eg) ? EGG_SHAPES[eg.s].sp : '', got: day, hatched: '', st: w === 'sklad' ? day : '', grown: [], gn: 0, boost: [], done: {}, sick: {}, cured: {}, name: '', nameAt: 0, pet: '', w, at: now, adult: '', end: '', endDay: '', endCare: '', pe: -1, peAt: 0, ...(HOMES.includes(w) ? { vl: day } : {}) });
     // Nové běžné či vzácné vejce dostane realistický vzhled (realAttach, nest-realvejce.js)
     const addCreature = (state, id, creature) => { if (has(state.c, id) || has(state.x, id)) return false; realAttach(state, id, creature); state.c[id] = creature; return true; };
     const stored = (state) => Object.keys(state.c).filter(id => state.c[id].w === 'sklad').sort((a, b) => (state.c[a].st < state.c[b].st ? -1 : 1));
@@ -1816,6 +1819,22 @@
     // Vejce, které ve skladu nikdy nevychladne: super vzácné, z balíčku karet, přijaté od jiného hráče či Mudrlanta a od páru z lesa
     const storeKeeps = (c) => isSuperEgg(c.eg) || fromPack(c) || Boolean(c.dr) || keepsWarm(c);
 
+    // Oprava z 24. 12. 2026 (oddíl 102): do té doby den vložení do hnízda přepsala synchronizace s účtem zpátky na den, kdy hráč vejce
+    // dostal, takže vejce, které leželo ve skladu přes END_AFTER dní, zchladlo hned po vložení. Vejci v hnízdě bez vl (vložila ho starší
+    // verze) se den vložení doplní z času posledního přesunu (at). Vejce zchladlé ve starší verzi (vzpomínka bez vl) se do COLD_FIX_UNTIL
+    // vrátí do skladu: jestli zchladlo chybou, nebo po právu, se už nepozná. Co zchladne v nové verzi, vl má a vzpomínkou zůstane
+    const COLD_FIX_UNTIL = '2027-01-15';
+    const fixColdEgg = (c, id, today, now, events) => {
+        if (c.hatched || c.vl) return;
+        if (inHome(c)) {
+            const moved = c.at > 1e12 && now >= c.at ? addDays(today, -Math.min(400, Math.floor((now - c.at) / 86400000))) : '';
+            c.vl = maxDay(lastCare(c), moved);
+        } else if (c.w === 'memory' && c.end === 'cooled' && today <= COLD_FIX_UNTIL) {
+            c.w = 'sklad'; c.st = today; c.at = now; c.end = ''; c.endDay = ''; c.endCare = '';
+            events.push({ kind: 'egg-back', id });
+        }
+    };
+
     // --- Usazení stavu k dnešku: nemoci, dospělost, odlet, vychladlé vejce ve skladu ---
     // Vrací { state, events } (události ukáže nest-ui.js jako laskavé okno). Do hnízda se tu nikdy nic nepřidá.
     const settle = (input, today, now = Date.now()) => {
@@ -1848,6 +1867,7 @@
         const guardMap = guardDays(state, today);
         const guardSeen = new Map();
         for (const [id, c] of Object.entries(state.c)) {
+            fixColdEgg(c, id, today, now, events);
             // Barva se ustálí, jakmile tvor dospěje (kdekoli, i po sloučení nebo ve vývojářském režimu); pak se už nemění
             // Sova, která dospěla dřív (má adult, i z jiného zařízení se starší verzí), si nechá svůj vzhled (oddíl 27)
             if (c.hatched && hasColors(c.sp) && !c.col && growth(c) >= growOf(c.sp)[5]) c.col = isOwlSp(c.sp) && c.adult ? 'puvodni' : rollColor(ensureSeed(state), id, c);
@@ -2814,6 +2834,8 @@
         // Oddíl 47: paměť chyb parťáka sjednocená (novější den, strop), oznámená Moudrost na maximum (nest-partak.js mergePartak)
         mergePartak(x, y, out);
         if (x.bal || y.bal) out.bal = 1;
+        const vl = maxDay(x.vl, y.vl);
+        if (vl && !out.hatched) out.vl = vl;
         // Oddíl 33: darovaný tvor je pryč i na zařízení, kde se o něm ještě neví (dar potvrdil server). Vrátí se jen tím, že znovu
         // přijde jako dárek (dr a novější at než darování)
         const dr = maxDay(x.dr, y.dr);
@@ -3099,6 +3121,7 @@
         const day = addDays(today, -days);
         c.done[need] = day;
         if (c.got > day) c.got = day;
+        if (c.vl > day) c.vl = day;
         if (c.hatched > day) c.hatched = day;
         return devDone(state, today, now);
     };
@@ -3110,6 +3133,7 @@
         const day = addDays(today, -Math.max(0, Math.floor(days)));
         for (const need of needsOf(c)) c.done[need] = day;
         if (c.got > day) c.got = day;
+        if (c.vl > day) c.vl = day;
         if (c.hatched > day) c.hatched = day;
         c.sick = {}; c.cured = {};
         state.sits = {};
@@ -3121,6 +3145,7 @@
         const shiftMap = (map) => Object.fromEntries(Object.entries(map).map(([k, v]) => [k, shift(v)]));
         for (const c of Object.values(state.c)) {
             for (const key of ['got', 'hatched', 'st', 'pet', 'endDay', 'endCare']) c[key] = shift(c[key]);
+            if (c.vl) c.vl = shift(c.vl);
             c.grown = c.grown.map(shift); c.boost = c.boost.map(shift);
             c.done = shiftMap(c.done); c.sick = shiftMap(c.sick); c.cured = shiftMap(c.cured);
             // Oddíl 23: jiskry po dnech a začátek počítání

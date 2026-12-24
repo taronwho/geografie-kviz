@@ -37,7 +37,7 @@
             const state = load();
             const nameOf = (id) => (state.c[id] && state.c[id].name) || 'Sovička';
             const whoOf = () => (main && state.c[main.id]) || null;
-            const main = events.find(e => e.kind === 'flown') || events.find(e => e.kind === 'cooled') || events.find(e => e.kind === 'super-stored') || events.find(e => e.kind === 'adult') || events.find(e => e.kind === 'sick') || events.find(e => e.kind === 'stored-cooled');
+            const main = events.find(e => e.kind === 'egg-back') || events.find(e => e.kind === 'flown') || events.find(e => e.kind === 'cooled') || events.find(e => e.kind === 'super-stored') || events.find(e => e.kind === 'adult') || events.find(e => e.kind === 'sick') || events.find(e => e.kind === 'stored-cooled');
             // Nové pravidlo uspání (verze 3): jednou krátká zpráva, s jiným oknem jako věta navíc
             const sleepNews = events.some(e => e.kind === 'sleep-items') ? 'Uspávání teď potřebuje lampičku nebo polštářek, Mudrlant ti dal oboje. Další uspání ten den je zdarma.' : '';
             // Zima (oddíl 22): Mudrlant jednou dal šálu, věta navíc nebo krátká zpráva
@@ -63,11 +63,15 @@
             if (!main) { if (sleepNews || scarfNews || skillNews) toast([sleepNews, scarfNews, skillNews].filter(Boolean).join(' ')); return; }
             const who = whoOf();
             const owlish = !(who && Nest.isCreatureSp(who.sp));
-            const newEgg = events.some(e => e.kind === 'new-egg');
+            const newEgg = main.kind !== 'egg-back' && events.some(e => e.kind === 'new-egg');
+            const back = events.filter(e => e.kind === 'egg-back').length;
             // Texty jako funkce: počítá se jen ten pro hlavní událost (nemoc potřebuje main.ill, ostatní události ho nemají)
             const texts = {
                 flown: () => [`${nameOf(main.id)} ${fem(who, 'odletěla', 'odletěl')} do lesa`, `${nameOf(main.id)} se ${fem(who, 'cítila', 'cítil')} osaměle a ${fem(who, 'odletěla', 'odletěl')} do lesa k ostatním ${owlish ? 'sovám' : 'tvorům'}. Možná se jednou vrátí. Vzpomínka na ${fem(who, 'ni', 'něj')} zůstává v Sovím lese.`, 'feather'],
                 cooled: () => ['Vejce zchladlo', 'Vejce dlouho nikdo nezahřál a zchladlo. Nic se neděje, vzpomínka zůstává v Sovím lese.', 'feather'],
+                // Oddíl 102: vejce, které zchladlo chybou starší verze, je zpátky ve skladu (nest.js fixColdEgg)
+                'egg-back': () => (back > 1 ? ['Vejce jsou zpátky', 'Zchladla chybou aplikace, ne tvojí vinou. Mudrlant je vrátil do skladu a náhradní vejce ti nechává. Do hnízda je můžeš hned zase vložit.', 'heart']
+                    : ['Vejce je zpátky', 'Zchladlo chybou aplikace, ne tvojí vinou. Mudrlant ho vrátil do skladu a náhradní vejce ti nechává. Do hnízda ho můžeš hned zase vložit.', 'heart']),
                 'super-stored': () => [`${state.c[main.id] ? Nest.eggName(state.c[main.id]) : 'Super vzácné vejce'} je ve skladu`, `Vejce dlouho nikdo nezahřál. Super vzácné vejce ale nevychladne: Mudrlant ho uklidil do skladu. Až budeš mít čas, vlož ho zpátky do ${who && Nest.kindFor(who) === 'krmitko' ? 'krmítka' : 'hnízda'}.`, 'feather'],
                 adult: () => [`${nameOf(main.id)} je ${fem(who, 'dospělá', 'dospělý')}!`, `${nameOf(main.id)} ${fem(who, 'vyrostla', 'vyrostl')}.${colorNews(who)} ${adultWord(who)} nic nepotřebuje a nikdy neodletí. ${who && who.w === 'krmitko' ? `Může zůstat v krmítku, nebo ${fem(who, 'ji', 'ho')} pošli do Sovího lesa, kde nosí dárky. Pak bude krmítko volné pro další Vánoční vejce.` : who && Nest.isDomov(who.w) ? `Může zůstat ${Nest.SITE_INFO[who.w].where}, nebo ${fem(who, 'ji', 'ho')} pošli do Sovího lesa, kde nosí dárky. Pak se tu uvolní místo pro dalšího tvora.` : `Může zůstat v hnízdě, nebo ${fem(who, 'ji', 'ho')} pošli do Sovího lesa, kde nosí dárky. Pak bude hnízdo volné pro nové vejce.`}`, 'trees'],
                 sick: () => [owlish ? `Sovička onemocněla: ${Nest.ILLS[main.ill].name}` : `${nameOf(main.id)} ${fem(who, 'onemocněla', 'onemocněl')}: ${Nest.ILLS[main.ill].name}`, `${Nest.ILLS[main.ill].sign} Pomůže ${Nest.ITEMS[Nest.ILLS[main.ill].cure].name.toLowerCase()}. Když lék nemáš, dostaneš ho s denním balíčkem za Kvíz dne, nebo ho koupíš v Tržnici.`, 'heart'],
