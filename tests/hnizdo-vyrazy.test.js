@@ -1,4 +1,4 @@
-// Výrazy tvorů složené z vlastního těla (scripts/hnizdo-vyrazy.py EYES, docs/OBRAZKY.md oddíl 103): zavřené a šťastné oči nesmí
+// Výrazy tvorů složené z vlastního těla (scripts/hnizdo-vyrazy.py EYES, docs/OBRAZKY.md oddíl 101): zavřené a šťastné oči nesmí
 // v žádné barvě ani vzoru změnit nic mimo oko (kůži kolem oka, pusu, čelo) a víčko má barvu kůže kolem oka. Kokatrici při mrknutí
 // mizela červená kůže, wyverně zbyl v oblouku kus duhovky a mladé salamandře se při mrknutí měnila pusa.
 const test = require('node:test');

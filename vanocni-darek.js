@@ -1,4 +1,4 @@
-// Vánoční dárek od Mudrlanta (docs/sovicka/103-vanocni-darek.md): dárek ve Vánočním obalu (nest-obaly.js, obal 'vanoce') nepřijde
+// Vánoční dárek od Mudrlanta (docs/sovicka/101-vanocni-darek.md): dárek ve Vánočním obalu (nest-obaly.js, obal 'vanoce') nepřijde
 // v obyčejném okně, ale ve scéně štědrovečerní noci se stromečkem a sněhem. Modul má dvě použití:
 //   okno na Dnes (gift-notice.js, popupHtml a playPopup): přes celou obrazovku přiletí Mudrlant v červené čepici a shodí dárek pod stromeček,
 //   rozbalení po Přijmout (nest-rozbaleni-ui.js): unwrapHtml, plan a mount. Pořadí kroků (data-unwrap na okně): fly (přílet, jen
@@ -289,7 +289,8 @@
             const oy = (k) => -W * k * lift;
             const ms = TIMES.fly;
             // Souřadnice Mudrlanta vůči místu, kde dárek stojí (0, 0 = střed dole u dárku)
-            const path = [[-0.95, 1.02, -3], [-0.45, 0.93, 1], [0, 0.88, 3], [0.42, 1.0, -8], [1.1, 1.3, -14]];
+            const side = Math.max(1, (el.clientWidth / 2) / W + 0.4);
+            const path = [[-side, 1.02, -3], [-0.45, 0.93, 1], [0, 0.88, 3], [0.42, 1.0, -8], [side, 1.3, -14]];
             const at = [0, 0.24, 0.45, 0.66, 1];
             play(owl, path.map(([x, y, r], i) => ({ offset: at[i], transform: `translate(${(x * W).toFixed(1)}px, ${oy(y).toFixed(1)}px) rotate(${r}deg)`, opacity: 1 })), { duration: ms, easing: 'linear', fill: 'both' });
             const hold = (i) => `translate(${((path[i][0] - 0.02) * W).toFixed(1)}px, ${(oy(path[i][1]) + W * 0.2).toFixed(1)}px) scale(0.52) rotate(${path[i][2]}deg)`;

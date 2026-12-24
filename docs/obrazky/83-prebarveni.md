@@ -50,7 +50,7 @@ ve Slunečné a Tyrkysové přepálené tváře: jsou o něco sytější než zb
 a pera na uších, která navazují na obrys oka, takže ochrana celého oka na nich nechala hnědé fleky. Volba `core` pustí ochranu jen
 na oko s odleskem, do kterého se vejde kruh daného průměru (15 bodů). Zobák, nohy, obrys a oči jsou v rozdílu komprese shodné se
 základem ve všech barvách. Víčka šťastného výra 4 byla žlutá už ve zdroji, sýci rousnému 5 zbyly kolem zavřených očí béžové skvrny,
-obojí je opravené ve zdrojové vrstvě (oddíl 103).
+obojí je opravené ve zdrojové vrstvě (oddíl 101).
 
 **Dvanáct dalších sov (23. 12. 2026).** Pálená, puštík obecný, výreček malý a americký, výr velký a virginský, kalous ušatý, kulíšek
 nejmenší, sýček obecný a králičí, pustovka a sovice sněžná mají společné pravidlo `OWL_EYE` (`OWL` + `core` 15) a mnohoúhelníky
@@ -125,7 +125,7 @@ v nejhorší barvě před opravou):
       odlesky celá plocha mezi nimi), šíří se jen přes světlé body, takže tmavý obrys oka ji zastaví. Bez dosahu by zlaté peří
       obličeje kokatrice (barva duhovky) zůstalo kolem zavřených očí jako oranžová skvrna.
       `iris` patří jen k světlé duhovce podobné kůži. Tvor s tmavýma očima ji mít nesmí, jinak kolem očí a na víčkách zůstanou fleky původní
-      barvy (nága, ruměnice, beruška, oddíl 103). Tmavé oči v barvě těla vyřízne `cut` s pomocníkem `oval(x, y, rx, ry)`.
+      barvy (nága, ruměnice, beruška, oddíl 101). Tmavé oči v barvě těla vyřízne `cut` s pomocníkem `oval(x, y, rx, ry)`.
   - `owl` (+ `lmin`, `cmax`, `yellow`, `feet`): celé hnědé nebo pestré peří kromě tmavého obrysu, sytých očí a zobáku. Pro sovy a pestré ptáky.
   - `neutral` (+ `lmin`, `lmax`, `cmax`): šedá a bílá plocha v rozsahu světlosti (robot, labuť, pelikán, kakadu, čáp, hipogryf).
   - `dark`: černé a tmavě šedé peří (tučňák, pštros, albatros, tukan, papuchalk, kos), i tmavé šupiny (salamandra, wyverna,

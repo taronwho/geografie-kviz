@@ -37,6 +37,7 @@ jsou potřeba. Server je SQL blok 70 (schéma 70, spolu s barvou dospělého z o
   postupné vyskakování dokončí naráz), Escape přeskočí na obsah a pak okno zavře. Kdo si nepřeje pohyb (`prefers-reduced-motion`),
   uvidí jen krátké zastavení a prolnutí. Okno se vejde bez posouvání na 360×640 i 390×780, ve světlém i tmavém režimu. Dřívější
   samostatné okno rozbalení balíčku (Rozbalit, Uvnitř bylo) nahradilo toto společné.
+- **Vánoční obal** má od 24. 12. 2026 místo toho vlastní scénu s příletem Mudrlanta a odhalením věc po věci (oddíl [101](101-vanocni-darek.md)).
 - **Když se obrázek obalu nenačte** (bez sítě, chyba): okno místo něj ukáže obrázek Obyčejného obalu, a když chybí i ten, obrázek
   dárku od sovy (`darek-od-sovy.webp`, ukazuje ho i náhled balíčku v Burze).
 - **Ochrana série a pomůcky** (24. 12. 2026, schéma 105): samotná má v okně velký obrázek se štítkem počtu, jméno a větu, co dělá.

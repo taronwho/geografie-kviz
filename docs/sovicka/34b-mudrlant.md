@@ -125,7 +125,8 @@ odstavec **Cokoliv, kdykoliv a z obrázků** (blok 104). Starší odstavce řík
       dárků s počtem v rohu. Obal se pohoupne a za ním dýchá zlatá záře (`.gift-pop-art`, `.gift-pop-glow` v `src/input.css`, při
       omezeném pohybu jen záře). Pod ním „Čeká v Burze mezi dárky. Co je uvnitř, uvidíš po rozbalení.“ (víc dárků „Čekají“) a u jednoho
       dárku poznámka od Mudrlanta v uvozovkách. Obsah se neprozradí (dárek od Mudrlanta je překvapení, oddíl 34c). Tlačítka **Ukázat**
-      (Burza › Kamarádi › Dárky) a **Později**. Dárek od kamaráda okno nemá, jen čip.
+      (Burza › Kamarádi › Dárky) a **Později**. Dárek od kamaráda okno nemá, jen čip. Dárek ve Vánočním obalu má okno přes celou
+      obrazovku se scénou, ve které s ním Mudrlant přiletí (oddíl [101](101-vanocni-darek.md)).
     - **Jednou podle id dárku**: id ukázaných dárků se pamatují v zařízení zvlášť pro každý účet (`mudrlant.giftSeen`, nejvýš 60 id
       a 4 účty). Viděný je dárek z okna, dárky v seznamu otevřeném z čipu, řádku, okna či upozornění na telefonu (`openGifts` v `app.js`)
       a dárky načtené, když je seznam dárků v Burze otevřený. Okno se ukáže jen podle odpovědi serveru v této relaci, ne podle starého

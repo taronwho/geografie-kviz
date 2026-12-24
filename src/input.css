@@ -4750,7 +4750,7 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 }
 @keyframes hn-unwrap-in { 0% { transform: translateY(24px) scale(0.92); opacity: 0; } 100% { transform: none; opacity: 1; } }
 
-/* Vánoční dárek od Mudrlanta (vanocni-darek.js, docs/sovicka/103-vanocni-darek.md): scéna štědrovečerní noci v rozbalení dárku ve Vánočním
+/* Vánoční dárek od Mudrlanta (vanocni-darek.js, docs/sovicka/101-vanocni-darek.md): scéna štědrovečerní noci v rozbalení dárku ve Vánočním
    obalu (.vd v #nest-unwrap) a v okně s dárkem na Dnes (.vd-popup, okno přes celou obrazovku). Scéna je na výšku v poměru obrázku pozadí,
    kryje celý telefon a na širokém displeji stojí uprostřed s vytracením do stran. --vd-ground = kde stojí dárek (% výšky scény shora,
    vanocni-darek.js layout). Kroky v data-unwrap: wait, fly, shut, loose, burst, small, hero, open. Vždy noc, i ve světlém režimu. */
@@ -4783,7 +4783,7 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .vd-treeglow { position: absolute; left: 2%; right: 2%; top: 12%; height: 58%; background: radial-gradient(50% 50% at 50% 52%, rgb(255 214 120 / 0.7) 0%, rgb(255 186 90 / 0.28) 45%, transparent 100%); mix-blend-mode: screen; opacity: 0; transition: opacity 0.7s ease-out; }
 .vd-star { position: absolute; left: 49.7%; top: 19.9%; width: 34%; aspect-ratio: 1; transform: translate(-50%, -50%); opacity: 0.55; mix-blend-mode: screen; transition: opacity 0.5s ease-out;
     background: radial-gradient(circle, rgb(255 246 214) 0%, rgb(255 216 120 / 0.65) 12%, transparent 46%), linear-gradient(90deg, transparent 0%, rgb(255 236 180 / 0.85) 50%, transparent 100%) 50% 50% / 100% 1.6% no-repeat, linear-gradient(0deg, transparent 0%, rgb(255 236 180 / 0.85) 50%, transparent 100%) 50% 50% / 1.6% 100% no-repeat; }
-.vd-dim { position: absolute; inset: -20% -60%; background: radial-gradient(60% 46% at 50% 46%, rgb(8 12 34 / 0.5) 0%, rgb(6 9 26 / 0.82) 100%); opacity: 0; transition: opacity 0.6s ease-out; }
+.vd-dim { position: absolute; left: 50%; top: 50%; width: 200vw; height: 150dvh; transform: translate(-50%, -50%); background: radial-gradient(62dvh 66dvh at 50% 48%, rgb(8 12 34 / 0.5) 0%, rgb(6 9 26 / 0.82) 100%); opacity: 0; transition: opacity 0.6s ease-out; }
 .vd-beam { position: absolute; left: 0; right: 0; top: 0; bottom: calc(100% - var(--vd-ground) + 15%); opacity: 0; transition: opacity 0.6s ease-out; mix-blend-mode: screen; transform-origin: 50% 100%;
     background: conic-gradient(from -34deg at 50% 108%, transparent 0deg, rgb(255 214 120 / 0.28) 9deg, rgb(255 232 160 / 0.85) 24deg, rgb(255 244 205 / 0.95) 34deg, rgb(255 232 160 / 0.85) 44deg, rgb(255 214 120 / 0.28) 59deg, transparent 68deg, transparent 360deg);
     -webkit-mask-image: linear-gradient(0deg, #000 0%, rgb(0 0 0 / 0.6) 40%, rgb(0 0 0 / 0.16) 80%, transparent 100%); mask-image: linear-gradient(0deg, #000 0%, rgb(0 0 0 / 0.6) 40%, rgb(0 0 0 / 0.16) 80%, transparent 100%); }
@@ -4847,7 +4847,7 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 :is([data-unwrap="small"], [data-unwrap="hero"], [data-unwrap="open"]) .vd-lid { opacity: 0; }
 [data-unwrap="hero"] .vd-small, [data-unwrap="open"] .vd-small { opacity: 0; transform: translateY(-10px) scale(0.9); }
 [data-unwrap="open"] .vd-head { opacity: 0; visibility: hidden; }
-[data-unwrap="open"] :is(.vd-hero, .vd-owl) { display: none; }
+[data-unwrap="open"] .vd-hero, [data-unwrap]:not([data-unwrap="fly"]) .vd-owl { display: none; }
 /* Bez rozložené krabice (obrázky se nenačetly): po záblesku obal zmizí jako u ostatních dárků */
 :is([data-unwrap="small"], [data-unwrap="hero"], [data-unwrap="open"]) .vd:not([data-vd-parts]) .vd-wrap { opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {

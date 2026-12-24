@@ -5,7 +5,7 @@
 // co se z něj vylíhne (i barvou dospělého, když ji Mudrlant vybral), tvor, karta. Klepnutí kamkoli rozbalení urychlí či přeskočí,
 // na konci Hotovo (vrátí Burzu). Bez pohybu, když si to hráč přeje (prefers-reduced-motion): jen prolnutí. Žádné inline styly (CSP):
 // barvy obalu jsou třídy .hn-wrap-<id>, rozlet konfet a pořadí věcí dělá CSS přes :nth-child (src/input.css).
-// Vánoční obal má místo toho vlastní scénu s příletem Mudrlanta a odhalením věc po věci (vanocni-darek.js, oddíl 103).
+// Vánoční obal má místo toho vlastní scénu s příletem Mudrlanta a odhalením věc po věci (vanocni-darek.js, oddíl 101).
 // Čisté funkce stageHtml a revealHtml vracejí HTML (testuje tests/nest-rozbaleni-ui.test.js); create(ctx).show(u, done) kreslí okno.
 (function (root, factory) {
     const api = factory(root);
@@ -105,7 +105,7 @@
         return panel(`<div class="hn-unwrap-pop flex justify-center">${h.thumb(c, 'h-36 w-36')}</div>${title(c.name || (sp ? sp.name : ''))}${line(sub, 'data-unwrap-sub')}${where(u.where)}`);
     };
 
-    // ctx = { Nest, esc, img, feather, BTN, BalicekUi, BalickyUi, thumb, cardThumb, styleName, KartaUi, calm, sound, renderIcons }
+    // ctx = { Nest, esc, img, feather, BTN, BalicekUi, BalickyUi, thumb, cardThumb, styleName, KartaUi, calm, sound, renderIcons, tint }
     const create = (ctx) => {
         let open = null; // { el, u, done, phase, timers, onKey } a u vánoční scény { scene, steps, step, beats }
         const clear = (o) => { o.timers.forEach(t => clearTimeout(t)); o.timers = []; };
@@ -133,6 +133,8 @@
             if (o.scene) box.firstElementChild.insertAdjacentHTML('beforebegin', `<div class="relative" aria-hidden="true"><p class="vd-kicker vd-wish">${Vanoce.KICKER}</p></div>`);
             // Karta jde zvětšit jako v Burze (nest-burza-karta-ui.js): zvětšení se přidá do tohoto okna, nad obsah
             if (ctx.KartaUi && ctx.KartaUi.paint) ctx.KartaUi.paint(o.el);
+            // Barva namalovaného vejce (vrstvy s maskou, nest-ui.js tint)
+            if (ctx.tint) ctx.tint(box);
             if (ctx.renderIcons) ctx.renderIcons(box);
             const btn = box.querySelector('[data-unwrap-done]');
             if (btn) { try { btn.focus({ preventScroll: true }); } catch (e) { /* bez fokusu */ } }
@@ -194,7 +196,7 @@
             try { el.focus({ preventScroll: true }); } catch (e) { /* bez fokusu */ }
             if (xmas) {
                 // Karta v okně se kreslí stejně jako po rozbalení (nest-burza-karta-ui.js)
-                o.h = { ...ctx, paint: () => { if (ctx.KartaUi && ctx.KartaUi.paint) ctx.KartaUi.paint(el); } };
+                o.h = { ...ctx, paint: (box) => { if (ctx.tint) ctx.tint(box); if (ctx.KartaUi && ctx.KartaUi.paint) ctx.KartaUi.paint(el); } };
                 o.scene = Vanoce.mount(el, { still: o.still, sound: ctx.sound });
                 o.scene.ready.then(() => {
                     if (open !== o || o.phase !== 'wait') return;

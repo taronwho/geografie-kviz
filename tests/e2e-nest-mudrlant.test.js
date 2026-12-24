@@ -247,7 +247,8 @@ const unwrapFits = async (tab, label) => {
     const fit = await tab.evaluate(async () => {
         await Promise.all(document.getAnimations().filter(a => a.effect && a.effect.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => {})));
         const el = document.getElementById('nest-unwrap');
-        const out = [...el.querySelectorAll('button, img, p, li')].filter(x => { const r = x.getBoundingClientRect(); return r.width && (r.bottom > innerHeight + 1 || r.top < -1 || r.right > innerWidth + 1 || r.left < -1); }).map(x => x.outerHTML.slice(0, 80));
+        // Obrázky vánoční scény (vanocni-darek.js) schválně přesahují okraj displeje
+        const out = [...el.querySelectorAll('button, img, p, li')].filter(x => !x.closest('[data-vd-scene]')).filter(x => { const r = x.getBoundingClientRect(); return r.width && (r.bottom > innerHeight + 1 || r.top < -1 || r.right > innerWidth + 1 || r.left < -1); }).map(x => x.outerHTML.slice(0, 80));
         return { out, scroll: el.scrollHeight - el.clientHeight, wide: document.documentElement.scrollWidth - document.documentElement.clientWidth };
     });
     assert.ok(fit.out.length === 0 && fit.scroll <= 1 && fit.wide <= 0, `${label}: rozbalení se vejde (${JSON.stringify(fit)})`);
@@ -1101,10 +1102,12 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             await tab.click(`#dialog-overlay [data-gift-claim="${G_W}"]`);
             await tab.waitForSelector('#nest-unwrap.hn-wrap-vanoce[data-unwrap="shut"]');
             assert.equal(await tab.$('#nest-unwrap[data-unwrap-still]'), null, 'pohyb povolen');
-            assert.ok((await tab.evaluate(() => document.getAnimations().map(a => a.animationName))).includes('hn-unwrap-wiggle'), 'dárek se vrtí');
+            assert.ok((await tab.evaluate(() => document.getAnimations().map(a => a.animationName))).includes('vd-jingle'), 'dárek poskakuje');
             assert.equal(await tab.$('#nest-unwrap [data-unwrap-open]'), null, 'obsah ještě není');
-            await tab.waitForSelector('#nest-unwrap[data-unwrap="open"] [data-unwrap-open="egg"]', { timeout: 8000 });
-            assert.deepEqual(await tab.evaluate(() => window.unwrapPhases), ['loose', 'burst', 'open']);
+            await tab.waitForSelector('#nest-unwrap[data-unwrap="open"] [data-unwrap-open="egg"]', { timeout: 20000 });
+            // Vánoční obal má scénu (vanocni-darek.js): přílet, čekání, otevření, vejce velké v paprscích a panel
+            assert.deepEqual(await tab.evaluate(() => window.unwrapPhases), ['fly', 'shut', 'loose', 'burst', 'hero', 'open']);
+            assert.equal(await tab.$('#nest-unwrap [data-vd-hero] *'), null, 'velké věci po odhalení zmizely');
             const eggText = await tab.textContent('#nest-unwrap [data-unwrap-reveal]');
             assert.match(eggText, /Co se z něj vylíhne, ukáže až líhnutí\.[^]*Vejce je ve skladu vajec\./);
             assert.doesNotMatch(eggText, /dráč/i, 'kdo se vylíhne, je překvapení');
@@ -1119,12 +1122,10 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
                 await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
                 document.getAnimations().forEach(a => { if (a.animationName in at) { a.pause(); a.currentTime = at[a.animationName]; } });
             }, { name, at });
-            await phase('shut', { 'hn-unwrap-wiggle': 1720, 'hn-box-pulse': 600 });
-            await shot(tab, `rozbaleni-vrti-${colorScheme}`);
-            await phase('loose', { 'hn-unwrap-loose': 200, 'hn-box-pulse': 600 });
-            await shot(tab, `rozbaleni-masle-${colorScheme}`);
-            await phase('burst', { 'hn-unwrap-gone': 160, 'hn-unwrap-flash': 150, 'hn-unwrap-confetti': 620 });
-            await shot(tab, `rozbaleni-zablesk-${colorScheme}`);
+            await phase('shut', { 'vd-jingle': 1210, 'vd-lid': 1330, 'hn-box-pulse': 475 });
+            await shot(tab, `rozbaleni-vanoce-poskakuje-${colorScheme}`);
+            await phase('burst', { 'vd-flash': 500, 'vd-beam': 500 });
+            await shot(tab, `rozbaleni-vanoce-svetlo-${colorScheme}`);
             await phase('open', {});
             await unwrapDone(tab);
             // Klepnutí kamkoli: vrtění rovnou praskne, pak obsah balíčku naráz; Hotovo zavře
@@ -1139,6 +1140,13 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             assert.deepEqual(await tab.$$eval('#nest-unwrap [data-box-tile]', els => els.map(el => el.dataset.boxTile)), ['f', 'vitaminy', 'mak']);
             await unwrapFits(tab, `rozbalení s pohybem ${colorScheme}: balíček`);
             await shot(tab, `rozbaleni-balicek-${colorScheme}`);
+            await phase('shut', { 'hn-unwrap-wiggle': 1720, 'hn-box-pulse': 600 });
+            await shot(tab, `rozbaleni-vrti-${colorScheme}`);
+            await phase('loose', { 'hn-unwrap-loose': 200, 'hn-box-pulse': 600 });
+            await shot(tab, `rozbaleni-masle-${colorScheme}`);
+            await phase('burst', { 'hn-unwrap-gone': 160, 'hn-unwrap-flash': 150, 'hn-unwrap-confetti': 620 });
+            await shot(tab, `rozbaleni-zablesk-${colorScheme}`);
+            await phase('open', {});
             await unwrapDone(tab);
             await tab.waitForSelector('#dialog-overlay [data-gift-empty]');
             assert.deepEqual(problems, [], colorScheme);
