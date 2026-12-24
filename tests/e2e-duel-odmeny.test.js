@@ -44,8 +44,8 @@ const strike = async (tab, result) => {
 };
 const store = (tab) => tab.evaluate(() => Object.fromEntries(Object.keys(localStorage).sort().map(key => [key, localStorage.getItem(key)])));
 const read = async (tab, key) => JSON.parse((await store(tab))[key] || 'null');
-// Text pásu, až číslo naskočí celé. '' = pás v okně není
-const prize = async (tab) => { await tab.waitForSelector('[data-duel-result]', { timeout: 30000 }); await tab.waitForFunction(() => { const n = document.querySelector('[data-prize-count]'); return !n || n.textContent === n.dataset.prizeCount; }, null, { timeout: 5000 }); return (await tab.$('[data-duel-prize]')) ? plain(await tab.innerText('[data-duel-prize]')) : ''; };
+// Text pásu, až číslo naskočí celé. '' = pás v okně není. Řádek Do Hnízda má vlastní test (e2e-duel-hnizdo-odmeny.test.js)
+const prize = async (tab) => { await tab.waitForSelector('[data-duel-result]', { timeout: 30000 }); await tab.waitForFunction(() => { const n = document.querySelector('[data-prize-count]'); return !n || n.textContent === n.dataset.prizeCount; }, null, { timeout: 5000 }); return tab.evaluate(() => { const el = document.querySelector('[data-duel-prize]'); return el ? [...el.children].filter(x => !x.matches('.dg-row')).map(x => x.innerText).join(' ').replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim() : ''; }); };
 const play = async (browser, { result = 'win', foe = 'lstivka', seed = 'odmeny', fresh = false, main = true, ...options } = {}) => {
     const nest = nestWithKid({ fresh });
     const page = await P.open(browser, { nest, save: P.gameSave(nest, { foe, seed, change: last(result, main) }), ...options });
@@ -100,7 +100,7 @@ test('Odměny za duel: otevřený duel přičte XP, Odvahu i odpověď, jen jedn
     // Jiný soupeř: po stropu žádná čísla XP u soupeřů
     await tab.click('[data-duel-act="other-foe"]');
     await tab.waitForSelector('[data-duel="vyber"]');
-    assert.equal(plain(await tab.innerText('[data-duel-xp]')), 'Dnes už máš 150 XP z duelů. Další XP získáš zítra.');
+    assert.equal(plain(await tab.innerText('[data-duel-xp]')), 'Dnes už máš 150 XP z duelů. Další XP získáš zítra. Výhra dá i 1 kus na stavbu do Hnízda.');
     assert.equal(await tab.$$eval('.dv-foe-xp', list => list.length), 0);
     // Po novém spuštění se nic nepřičte podruhé
     await tab.reload();
@@ -126,9 +126,9 @@ test('Odměny za duel: hra přerušená během poslední animace, odměna přijd
     const xp0 = ((await read(tab, 'mudrlant.progress')) || { xp: 0 }).xp;
     assert.equal((await read(tab, 'mudrlant.duelXp')).paid.length, 0, 'zatím nevyplaceno');
     await P.openDuel(tab);
-    assert.equal(plain(await tab.textContent('[data-toast-text]')), 'Vyhraný duel ti dal 30 XP.', 'zbytek včerejšího stropu');
+    assert.equal(plain(await tab.textContent('[data-toast-text]')), 'Vyhraný duel ti dal 30 XP. K tomu máš do Hnízda 16 peříček a 4 věci.', 'zbytek včerejšího stropu');
     assert.equal((await read(tab, 'mudrlant.progress')).xp, xp0 + 30);
-    assert.equal(plain(await tab.innerText('.dv-play')), 'Hrát výhra 50 XP', 'dnešní strop zůstal celý');
+    assert.equal(plain(await tab.innerText('.dv-play')), 'Hrát výhra 50 XP 13', 'dnešní strop zůstal celý, do Hnízda druhá výhra dne');
     assert.ok(!('due' in (await P.saved(tab))));
     await tab.click('#btn-home');
     assert.equal(await tab.getAttribute('[data-duel-xp]', 'data-duel-xp'), '150');
@@ -147,7 +147,7 @@ test('Odměny za duel: odchod tlačítkem Zpět během poslední animace a vzdan
     await strike(tab, 'win');
     await tab.waitForFunction(() => JSON.parse(localStorage.getItem('mudrlant.duel')).due, null, { timeout: 5000 });
     await tab.goBack();
-    assert.equal(plain(await tab.textContent('[data-toast-text]')), 'Vyhraný duel ti dal 50 XP.');
+    assert.equal(plain(await tab.textContent('[data-toast-text]')), 'Vyhraný duel ti dal 50 XP. K tomu máš do Hnízda 16 peříček a 4 věci.');
     assert.equal((await read(tab, 'mudrlant.duelXp')).xp, 50);
     await context.close();
     // Vzdaná hra: věta bez pásu, nic se nepřičte
@@ -211,7 +211,7 @@ for (const { name, ...screen } of SCREENS) {
             await prize(tab);
             assert.equal(Boolean(await tab.$('.du-end-lesson')), fresh);
             await P.assertFits(tab, `${name} ${kind}${fresh ? ' s lekcí' : ''}`);
-            const inside = await tab.evaluate(() => { const box = document.querySelector('.du-prize').getBoundingClientRect(); return [...document.querySelectorAll('.du-prize b, .du-prize small, .du-prize .du-mini')].filter(el => { const b = el.getBoundingClientRect(); return b.left < box.left || b.right > box.right || b.top < box.top || b.bottom > box.bottom; }).map(el => el.textContent); });
+            const inside = await tab.evaluate(() => { const box = document.querySelector('.du-prize').getBoundingClientRect(); return [...document.querySelectorAll('.du-prize b, .du-prize small, .du-prize .du-mini')].filter(el => { const b = el.getBoundingClientRect(); return b.width > 0 && (b.left < box.left || b.right > box.right || b.top < box.top || b.bottom > box.bottom); }).map(el => el.textContent); });
             assert.deepEqual(inside, [], `${name} ${kind}: text je uvnitř pásu`);
             // Oslava nové úrovně přes okno po chvíli zmizí sama, na snímku má být okno celé
             if (SHOTS) await tab.evaluate(() => { const el = document.getElementById('celebration'); if (el) el.remove(); });
@@ -239,7 +239,7 @@ test('Odměny za duel: čísla před hrou jsou vidět a vše se vejde', { skip, 
         await shot(tab, `souperi-roboti-${label.replace(/ /g, '-')}`);
         await tab.click('[data-duel-act="foe"][data-id="super"]');
         await tab.waitForSelector('[data-duel="balicek"][data-ready="1"]');
-        assert.equal(plain(await tab.innerText('.dv-play')), 'Hrát výhra 100 XP');
+        assert.equal(plain(await tab.innerText('.dv-play')), opened ? 'Hrát výhra 100 XP 24' : 'Hrát výhra 100 XP');
         await P.assertFits(tab, `balíček ${label}`);
         await shot(tab, `balicek-${label.replace(/ /g, '-')}`);
         assert.deepEqual(problems, []);

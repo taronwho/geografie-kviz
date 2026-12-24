@@ -353,3 +353,11 @@ test('server: klíče balíčků z duelu projdou stejnou kontrolou jako ostatní
     const card = Object.keys(opened.sb).find(key => key.startsWith(`liga|duel-${at(0)}#`));
     assert.ok(card && Nest.sbCardData(opened, card), 'karta je ve Sbírce karet');
 });
+
+test('pět remíz: výhra nad denní počet nedá ani materiál a věci za první výhru dne, do týdne se počítá', () => {
+    const start = series(player(), 0, Array.from({ length: 5 }, () => ({ result: 'draw' })));
+    const r = play(start.state, 0, 'vyhra', { hour: 20 });
+    assert.equal(r.got, null);
+    assert.equal(feathers(r.state), feathers(start.state));
+    assert.deepEqual([Nest.duelView(r.state, at(0)).goals[0].wins, Nest.duelOffer(r.state, 'hard', at(0))], [1, null]);
+});

@@ -22,7 +22,7 @@
                 const pack = packNews(state, e.pack);
                 return { id: e.goal, title: pack.title, text: `${pack.from}. ${pack.egg ? 'Otevřeš ho v Hnízdě a vybereš si z něj jednoho tvora.' : 'Otevřeš ho v Hnízdě a karty přibudou do Sbírky. Vejce z něj není.'}`, art: Pack ? Pack.packIcon(Nest.packLook(e.pack), 'h-40 w-[7.15rem]') : '' };
             }
-            if (e.waits) return { id: e.goal, title: 'Vzácné vejce', text: `${FOR.vejce}. Sklad je plný, vejce počká, až v něm bude místo.`, art: img('icons/hnizdo/vejce-perite.webp', `${EGG} object-contain`) };
+            if (e.waits) return { id: e.goal, waits: true, title: 'Vzácné vejce', text: `${FOR.vejce}. Sklad je plný, vejce počká, až v něm bude místo.`, art: img('icons/hnizdo/vejce-perite.webp', `${EGG} object-contain`) };
             const c = state.c[e.egg.id];
             const eg = Nest.eggLook(c);
             // Super vzácné vejce ohlásí stejná věta jako jinde (kde leží a nápověda k němu), nadpis řekne vzácnost
