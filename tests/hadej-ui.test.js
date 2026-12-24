@@ -341,7 +341,7 @@ test('Hádej, kde jsem: kompas, nápovědy, tipy se vzdáleností a směrem od t
         assert.doesNotMatch(bar, /data-hadej-typed/);
     }
     assert.match(html, /Čti nápovědy a tipni si místo\./);
-    assert.equal((html.match(/class="hadej-hint"/g) || []).length, Kde.START_HINTS);
+    assert.equal((html.match(/class="hadej-hint hadej-papir-\d"/g) || []).length, Kde.START_HINTS);
     assert.match(html, /hadej-hint-locked/);
     assert.match(html, new RegExp(`hádanka dne · nápověda ${Kde.START_HINTS} z ${round.hints.length}`));
     for (const letter of ['s', 'v', 'j', 'z']) assert.match(html, new RegExp(`hadej-at-${letter}`));
@@ -354,7 +354,7 @@ test('Hádej, kde jsem: kompas, nápovědy, tipy se vzdáleností a směrem od t
         html = KdeUi.playHtml(round, list, ui({ fresh: true, freshHint: Kde.shownHints(round) - 1 }));
         clean(html, `tip ${index + 1}`);
         assert.match(html, /data-hadej-km data-km="\d+"/);
-        assert.match(html, /hadej-hint hadej-hint-in/);
+        assert.match(html, /hadej-hint hadej-papir-\d hadej-hint-in/);
         assert.equal((html.match(/class="hadej-pill/g) || []).length, index + 1);
         if (index < Kde.DIRECTION_FROM - 1) assert.match(html, /hadej-needle-idle/, 'směr ještě ne');
     }
@@ -478,7 +478,7 @@ test('Napsaný tip mimo data hry: Co jsem jako špatný tip (Ne, to nejsem), Kde
     assert.doesNotMatch(kdeHtml, /data-hadej-km/, 'bez vzdálenosti');
     assert.match(kdeHtml, /hadej-needle-idle/, 'bez směru');
     assert.match(kdeHtml, /<li class="hadej-pill hadej-pill-in"><b>Eduard &lt;Bass&gt;<\/b><\/li>/);
-    assert.equal((kdeHtml.match(/class="hadej-hint"|class="hadej-hint hadej-hint-in"/g) || []).length, Kde.START_HINTS + 1, 'přibyla nápověda');
+    assert.equal((kdeHtml.match(/class="hadej-hint hadej-papir-\d(?: hadej-hint-in)?"/g) || []).length, Kde.START_HINTS + 1, 'přibyla nápověda');
     // Po tipu z nabídky karta zase ukáže vzdálenost, štítek napsaného tipu zůstane bez ní
     const far = kdeData.cities.find(city => city.q !== kde.item.q && city.co !== kde.item.q && city.q !== kde.item.co);
     kde = Kde.guess(kde, far.q, kdeData);

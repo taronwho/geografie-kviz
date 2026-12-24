@@ -124,7 +124,8 @@
         c.w = place; c.st = ''; c.at = bump(c.at, now);
         // Oddíl 30: vzácné a super vzácné vejce dostane kartu hned, jak leží v hnízdě (ne až při dalším usazení)
         if (!c.hatched && EGG_CARD_TIERS.includes(eggTier(c)) && !(c.ke && c.ke.e)) rollExtraCard(state, id, 'e', today);
-        return { state, ok: true, place };
+        // swapped = vejce, které hnízdo uvolnilo a vrátilo se do skladu (oddíl 108: hráč se ptá předem, nest-misto-ui.js)
+        return { state, ok: true, place, swapped: current || '' };
     };
     const sellPrice = (c) => {
         const tier = eggTier(c);
@@ -178,7 +179,7 @@
         const n = Math.floor(Number(count));
         if (!have) return fail(input, 'Tohle v zásobě nemáš.');
         if (!Number.isFinite(n) || n < 1 || n > Math.min(have, SELL_MAX)) return fail(input, 'Tolik kusů nemáš.');
-        if (decoPlaced(input, itemId) && !opts.takeDown) return fail(input, 'Ozdoba visí v hnízdě. Nejdřív ji sundej (Víc, Výzdoba).');
+        if (decoPlaced(input, itemId) && !opts.takeDown) return fail(input, 'Ozdoba je v hnízdě. Nejdřív ji sundej (Víc, Výzdoba).');
         const state = clone(input);
         if (decoPlaced(state, itemId)) {
             const dz = Object.fromEntries(Object.entries(state.dz).filter(([, id]) => id !== itemId));

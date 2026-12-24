@@ -86,6 +86,25 @@ test('nabídka: Ne na Jsi člověk? nechá ostatní okruhy, Ne na všechno nech�
     assert.ok(offerIds(none).includes('dnes'));
 });
 
+// Hlášení hráče 24. 12. 2026: po odpovědi Ve městě Londýn. nabízela hra za 6 bodů Část státu
+test('nabídka: po Ve kterém městě stojíš? od 25. 12. 2026 žádná další otázka na polohu (všechny stavby), hra dne 24. 12. beze změny', () => {
+    const PLACE = ['stat', 'kontinent', 'evropa', 'cesko', 'region', 'severPraha', 'vychodPraha', 'jih', 'tropy', 'praha'];
+    const openAfterCity = (item, options) => Co.openFor(askAll(roundWith(item, options), ['zaco', 'mesto']), data).map(q => q.id).filter(id => PLACE.includes(id));
+    const left = data.items.filter(item => item.a && item.a.mesto).map(item => [item.n, openAfterCity(item, { mode: 'daily', day: '2026-12-25' })]).filter(([, ids]) => ids.length);
+    // Dvě města ve hře jsou ve dvou státech (Řím a Vatikán, anglický a americký Richmond): tam otázka na stát ještě něco řekne
+    left.forEach(([name, ids]) => {
+        const city = byName(name).a.mesto;
+        assert.deepEqual(ids, ['stat'], name);
+        const states = data.items.filter(item => item.a && (item.a.mesto === city || (item.kind === 'mesto' && item.n === city))).map(item => item.a.stat);
+        assert.ok(new Set(states).size > 1, `${name}: ${city}`);
+    });
+    const palace = data.items.find(item => item.q === 'Q62408');
+    assert.deepEqual(openAfterCity(palace, { mode: 'daily', day: '2026-12-25' }), []);
+    assert.ok(openAfterCity(palace, { mode: 'daily', day: '2026-12-24' }).includes('region'), 'hádanka 24. 12. 2026 má nabídku jako dřív');
+    assert.equal(Co.usesV4({ mode: 'daily', day: '2026-12-24' }), false);
+    assert.equal(Co.usesV4({ mode: 'practice', day: '2026-12-24' }), true);
+});
+
 test('nabídka: každý závěr sedí s opravdovou odpovědí věci (všechny věci, různé pořadí otázek)', () => {
     const errors = [];
     let checked = 0;

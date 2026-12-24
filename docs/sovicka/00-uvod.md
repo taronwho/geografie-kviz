@@ -4,7 +4,7 @@
 
 **Úpravy po zpětné vazbě hráčů (29. 11. 2026)** – rozhodnutí, která mají přednost před starším textem níže:
 - **Dospělá zůstává v hnízdě**, dokud ji hráč nepošle do Sovího lesa („Poslat do Sovího lesa“ s krátkým potvrzením). Nic nepotřebuje,
-  nikdy neodletí. Z lesa jde vzít zpátky („Do hnízda“ na kartičce sovy), když je hnízdo prázdné (nebo v něm sedí jiná dospělá – vymění se).
+  nikdy neodletí. Z lesa jde vzít zpátky („Do hnízda“ na kartičce sovy), když je hnízdo prázdné (nebo v něm sedí jiná dospělá – po potvrzení se vymění).
   Vejce do hnízda s dospělou nejde, nejdřív ji hráč pošle do lesa (žádný skrytý přesun).
 - **Hnízdo samo vejce nikdy nedostane.** Prázdné hnízdo má vlastní stav („Hnízdo je prázdné“, obrys vejce s plusem): vložit vejce ze skladu
   (výběr v okně, i sovička čekající u babičky) nebo koupit v Tržnici. Řádek na Dnes: „Hnízdo je prázdné · Vložit vejce“. Výjimky = volba

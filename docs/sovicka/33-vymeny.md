@@ -22,7 +22,8 @@ okna jen ohlásí „Výměny zatím na serveru nejsou.“ Logika `nest.js` (odd
   pak `giftIn`; vejce jde do skladu (i nad limit, nevychladne), dospělý do Sovího lesa. Tvor si nese `dr` (den, kdy přišel)
   a `od` (od koho). Odmítnutý dárek se vrátí dárci do jeho schránky, ten si ho vezme zpět (`giftBack`, vzpomínka ožije).
 - **Proti zneužití** (hlídá server, aplikace to jen předem řekne):
-  - jen přátelům (přijaté přátelství, ne blokovanému; blok přátelství zruší a dárky od blokovaného se ve schránce neukážou);
+  - jen přátelům (přijaté přátelství, ne blokovanému; blok přátelství zruší a dárky od blokovaného se ve schránce neukážou). Dárek, který je
+    už na cestě, jde přijmout i po zrušení přátelství, to je záměr (oddíl [108](108-dva-ucty-a-do-hnizda.md));
   - nejvýš **3 dary denně** (pražský den, `GIFT_DAY_MAX`), u příjemce nejvýš 20 nevyzvednutých dárků;
   - tvora z dárku **30 dní nejde darovat dál** (`GIFT_REGIFT_DAYS`, v aplikaci podle `c.dr`, na serveru podle přijatých darů
     i podle `dr` v Hnízdě v účtu), tentýž tvor nemůže být na cestě dvakrát;
