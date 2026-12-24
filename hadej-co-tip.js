@@ -7,8 +7,11 @@
 //   { q, genus }     = rodové jméno hledaného zvířete v hádance dne od 23. 12. 2026 (volavka), uhodnutí, v zápisu ['g', q, 'rod']
 //   { text }         = tip mimo data hry nebo nejasný tip, který nesedí na hledanou věc (špatný tip, v zápisu ['t', text])
 //   { reject: … }    = nic nestojí a do zápisu nejde: 'empty' (prázdný), 'used' (tenhle tip už padl), 'near' (hodně blízko:
-//                      větší překlep, slovo navíc nebo chybí, nebo tvar, který sedí na hledanou věc i na jinou, třeba samotné
-//                      příjmení nebo název bez místa v závorce)
+//                      větší překlep nebo slovo navíc), 'cele' (sedí na hledanou věc i na jinou stejně známou, třeba samotné
+//                      příjmení nebo název bez místa v závorce, nebo v názvu chybí slovo: Kleopatra u Kleopatry VII.)
+// Od 24. 12. 2026 (revize hratelnosti, docs/sovicka/112-hadej-co-revize.md) hra uzná i jméno bez prostředních jmen (Wolfgang Mozart),
+// slovo druhu navíc (hrad Křivoklát, město Kadaň), zkratku sv. a tvar společný s méně známou věcí (Darwin u Charlese Darwina, i když je
+// ve hře i město Darwin). Platí hned: hádanku ani nabídku to nemění, do zápisu jde rozpoznaná věc.
 // Do zápisu jde vždy už rozpoznaná věc (['g', q]), takže přehrání zápisu nic znovu nerozpoznává a dá stejné body.
 // Špatný tip se při zobrazení vyhodnotí (closeness, 22. 12. 2026): část názvu hledané věci (medvěd u Medvěda ušatého) je
 // Ano, ale buď přesnější, jiný druh stejného rodu a čeledi Blízko, ale jiný druh. Body ani zápis se tím nemění.
@@ -25,7 +28,8 @@
     const MESSAGES = {
         empty: 'Napiš svůj tip.',
         used: 'Tenhle tip už padl.',
-        near: 'Hodně blízko, zkus to napsat jinak.'
+        near: 'Hodně blízko, zkus to napsat jinak.',
+        cele: 'Blízko, ale napiš celý název.'
     };
     // Druhy osobností (příjmení jako tvar jména) a děl (vlastní jméno díla se nezkracuje, shortAnswerForms podle item.ty)
     const PERSON_KINDS = new Set(['panovnik', 'statnik', 'dejiny', 'herec', 'reziser', 'skladatel', 'hudebnik', 'spisovatel', 'filozof', 'fyzik',
@@ -34,9 +38,42 @@
     // Cizí obecné slovo na začátku názvu hory, jezera a ostrova (Mount Everest, Lago Maggiore, Isla Margarita)
     const GEO_KINDS = new Set(['hora', 'jezero', 'ostrov']);
     const GEO_HEADS = new Set(['mount', 'mont', 'monte', 'mt', 'pico', 'pik', 'cerro', 'lake', 'lago', 'loch', 'isla', 'isle', 'ile', 'piz', 'puy']);
+    // Slovo druhu, které hráč přidá k názvu (hrad Křivoklát, město Kadaň, film Vetřelci): bez něj se zkusí název znovu, jen když
+    // se k druhu hledané věci hodí. Normalizované, víc slov s mezerou.
+    const PERSON_WORDS = {
+        panovnik: 'kral kralovna cisar cisarovna car carevna sultan farao faraon knize knezna vevoda vevodkyne princ princezna',
+        statnik: 'prezident prezidentka premier premierka kancler kanclerka politik politicka', dejiny: 'svaty svata papez kardinal general marsal admiral cestovatel cestovatelka',
+        herec: 'herec herecka', reziser: 'reziser reziserka', skladatel: 'skladatel skladatelka', hudebnik: 'zpevak zpevacka hudebnik hudebnice raper kytarista',
+        spisovatel: 'spisovatel spisovatelka basnik basnirka dramatik autor autorka', filozof: 'filozof filozofka filosof', fyzik: 'fyzik fyzicka vedec vedkyne',
+        astronom: 'astronom astronomka astronaut astronautka kosmonaut kosmonautka', chemik: 'chemik chemicka vedec vedkyne',
+        sportovec: 'sportovec sportovkyne fotbalista hokejista tenista tenistka lyzar lyzarka bezec bezkyne plavec plavkyne', umelec: 'malir malirka sochar socharka umelec umelkyne',
+        vynalezce: 'vynalezce vynalezkyne podnikatel'
+    };
+    const KIND_WORDS = {
+        savec: 'zvire savec', ptak: 'zvire ptak', plaz: 'zvire plaz had', obojzivelnik: 'zvire obojzivelnik zaba', ryba: 'zvire ryba', hmyz: 'zvire hmyz brouk motyl', pravek: 'zvire dinosaurus',
+        stat: 'stat zeme republika ostrov', mesto: 'mesto|hlavni mesto|krajske mesto', hora: 'hora vrch kopec sopka vulkan', jezero: 'jezero prehrada', ostrov: 'ostrov', prvek: 'prvek kov plyn|chemicky prvek',
+        most: 'most', hrad: 'hrad zamek pevnost zricenina', vez: 'vez mrakodrap rozhledna', chram: 'kostel katedrala chram bazilika klaster kaple mesita synagoga dom', palac: 'palac zamek',
+        stadion: 'stadion arena hala', budova: 'budova stavba palac divadlo', film: 'film', animak: 'film pohadka|animovany film', serial: 'serial', kniha: 'kniha roman pohadka povidka hra',
+        obraz: 'obraz malba freska', pokrm: 'jidlo pokrm', sladkost: 'dezert zakusek sladkost', syr: 'syr', napoj: 'napoj piti caj kava', alkohol: 'napoj alkohol koktejl liker', ...PERSON_WORDS
+    };
+    const kindWordsOf = (kind) => String(KIND_WORDS[kind] || '').split('|').flatMap(part => (part.includes('mesto') || /^(chemicky|animovany) /.test(part) ? [part] : part.split(' '))).filter(Boolean);
+    // Tip bez slova druhu na začátku nebo na konci, '' když tam žádné není
+    const withoutKindWord = (text, kind) => {
+        const tokens = String(text).split(/\s+/).filter(Boolean);
+        for (const word of kindWordsOf(kind).sort((a, b) => b.length - a.length)) {
+            const size = word.split(' ').length;
+            if (tokens.length <= size) continue;
+            if (normalizeAnswer(tokens.slice(0, size).join(' ')) === word) return tokens.slice(size).join(' ');
+            if (normalizeAnswer(tokens.slice(-size).join(' ')) === word) return tokens.slice(0, -size).join(' ');
+        }
+        return '';
+    };
+    // Zkratka sv. (kostel sv. Mikuláše): slovy v tvarech, které názvy používají
+    const SAINT_RE = /(^|\s)sv\.?(?=\s)/gi;
+    const SAINT_FORMS = ['svatého', 'svaté', 'svatý', 'svatá', 'svatých'];
     // Síla tvaru: když tip nesedí na hledanou věc, ale na víc jiných, platí věc se silnějším tvarem (celý název před dalším názvem,
     // názvem bez závorky a kratším tvarem). Jen jedna věc s nejsilnějším tvarem je špatný tip na ni, jinak špatný tip textem.
-    const STRENGTH = { full: 0, alias: 1, base: 2, short: 3 };
+    const STRENGTH = { full: 0, alias: 1, name: 1, base: 2, short: 3 };
     // Předložky před místem (Notre-Dame v Paříži = Notre-Dame (Paříž)): porovnání bez nich, kmen slova pak pozná jiný pád
     const PREPOSITIONS = new Set(['v', 've', 'na', 'u', 'z', 'ze', 'nad', 'pod', 'pri', 'od', 'do']);
     // Tip s chybějícím nebo přebývajícím slovem je hodně blízko, jen když jeho společná slova jsou nejvýš ve 3 názvech věcí
@@ -143,6 +180,15 @@
                 }
             }
         }
+        // Osobnost bez prostředních jmen (Wolfgang Mozart, Amadeus Mozart, Edgar Poe, Robert Downey). Ne u jmen s číslem (Karel V.
+        // Habsburský), s čárkou a s místem na konci (Radecký z Radče).
+        if (PERSON_KINDS.has(item.kind) && !base.includes(',')) {
+            const words = base.split(' ').filter(word => !/^(?:Jr\.|Sr\.|ml\.|st\.|mladší|starší)$/u.test(word));
+            const last = words[words.length - 1];
+            if (words.length >= 3 && /^\p{Lu}\p{L}/u.test(last) && !words.some(word => /^[IVXL]+\.?$/.test(word)) && !/^(?:z|ze)$/.test(words[words.length - 2])) {
+                for (const word of words.slice(0, -1)) if (/^\p{Lu}\p{L}{2,}/u.test(word)) add(`${word} ${last}`, 'name');
+            } else if (words.length === 2 && words.join(' ') !== base) add(words.join(' '), 'name');
+        }
         // Hora, jezero a ostrov i bez cizího obecného slova na začátku (Mount Everest: Everest, Lago di Garda: di Garda ne, jen Garda)
         if (GEO_KINDS.has(item.kind)) {
             const words = base.split(' ');
@@ -176,7 +222,8 @@
         // Slova názvů věcí (kmeny): tip se slovem navíc nebo bez slova je hodně blízko, jen když jeho společná slova jsou
         // nejvýš ve 3 názvech (Karel V. ano, samotné Karel ne)
         const nameWords = data.items.map(item => new Set(normalizeAnswer(core.stripBrackets(String(item.n || ''))).split(' ').filter(Boolean).map(wordKey)));
-        const index = { forms, byQ, exact, nameWords };
+        const tiers = new Map(data.items.map(item => [item.q, item.tier]));
+        const index = { forms, byQ, exact, nameWords, tiers };
         indexes.set(data, index);
         return index;
     };
@@ -196,8 +243,11 @@
         const inline = normalizeAnswer(String(text).replace(/[()]/g, ' '));
         if (inline !== given) for (const key of new Set([inline, looseOf(inline), compactOf(inline)])) for (const form of index.exact.get(key) || []) keep(form, 0);
         if (found.size) return { exact: true, found };
-        for (const key of new Set([given, loose, compact])) for (const form of index.exact.get(key) || []) keep(form, 0);
-        if (found.size) return { exact: true, found };
+        // Napřed přesně napsané, teprve pak bez předložek a mezer (Filip V. Francouzský není Ludvík Filip Francouzský)
+        for (const keys of [[given], [loose, compact]]) {
+            for (const key of new Set(keys)) for (const form of index.exact.get(key) || []) keep(form, 0);
+            if (found.size) return { exact: true, found };
+        }
         const words = loose.split(' ');
         const heads = headsOf([...words, compact]);
         const close = (form) => Math.abs(form.compact.length - compact.length) <= 2 + 2 * form.words.length
@@ -214,35 +264,55 @@
     };
 
     // Hodně blízko hledané věci: větší překlep (jako isNearMiss v quiz-core.js) nebo o jedno slovo víc či míň se vzácným slovem
-    const isNear = (index, text, target) => {
+    // Vrací 'near', 'cele' (v tipu chybí slovo názvu: Kleopatra u Kleopatry VII.) nebo ''
+    const nearOf = (index, text, target) => {
         const given = normalizeAnswer(text);
         const compact = compactOf(given);
-        if (compact.length < 4) return false;
+        if (compact.length < 4) return '';
         const words = looseOf(given).split(' ');
         const all = given.split(' ');
-        return (index.byQ.get(target.q) || []).some(form => {
+        let result = '';
+        for (const form of index.byQ.get(target.q) || []) {
             // Větší překlep jen se stejnými čísly (Karel V. není skoro Karel IV.)
             if (form.compact.length >= 4 && numbersOf(all, !form.numbers) === form.numbers) {
                 const distance = levenshtein(compact, form.compact);
-                if (distance <= Math.max(2, wordTolerance(form.compact) + 1) && distance * 2 < form.compact.length) return true;
+                if (distance <= Math.max(2, wordTolerance(form.compact) + 1) && distance * 2 < form.compact.length) return 'near';
             }
-            if (form.type === 'short') return false;
+            if (form.type === 'short' || form.type === 'name') continue;
             const [longer, shorter] = words.length === form.words.length + 1 ? [words, form.words] : words.length + 1 === form.words.length ? [form.words, words] : [null, null];
-            if (!longer || !shorter.length) return false;
+            if (!longer || !shorter.length) continue;
             const keys = shorter.map(wordKey);
             let seen = 0;
-            for (const set of index.nameWords) if (keys.every(key => set.has(key)) && ++seen > RARE_WORD) return false;
-            return longer.some((_, skip) => sameWords(longer.filter((__, i) => i !== skip), shorter));
-        });
+            for (const set of index.nameWords) if (keys.every(key => set.has(key)) && ++seen > RARE_WORD) break;
+            if (seen > RARE_WORD || !longer.some((_, skip) => sameWords(longer.filter((__, i) => i !== skip), shorter))) continue;
+            result = result || (shorter === words ? 'cele' : 'near');
+        }
+        return result;
     };
 
     // Napsaný tip v kole (round = kolo hry, data = prepare(…) z hadej-co.js). V hádance dne od 23. 12. 2026 (i z archivu) navíc
     // rodové jméno hledaného zvířete: { q, genus: true } (genusTip níž), když běžné rozpoznání hledanou věc nenašlo.
     const read = (data, round, text) => {
         const tip = readName(data, round, text);
-        if (tip.q && round && round.item && tip.q === round.item.q) return tip;
-        if (tip.reject === 'empty' || !genusTip(data, round, text)) return tip;
-        return { q: round.item.q, genus: true };
+        if (tip.reject === 'empty') return tip;
+        const right = (result) => result.q === round.item.q;
+        if (right(tip)) return tip;
+        if (genusTip(data, round, text)) return { q: round.item.q, genus: true };
+        const clean = H.cleanGuessText(text);
+        // Zkratka sv. slovy, pak slovo druhu navíc: jen když to vyjde na hledanou věc (nebo jí chybí kus názvu), jinak platí první čtení
+        if (clean.search(SAINT_RE) >= 0) {
+            for (const word of SAINT_FORMS) {
+                const again = readName(data, round, clean.replace(SAINT_RE, `$1${word}`));
+                if (right(again)) return again;
+            }
+        }
+        const bare = withoutKindWord(clean, round.item.kind);
+        if (bare) {
+            const again = read(data, round, bare);
+            // stát Slovinsko u Slovenska je tip na Slovinsko, ne hodně blízko
+            if (right(again) || again.reject === 'cele' || (tip.reject === 'near' && again.q)) return again;
+        }
+        return tip;
     };
     const readName = (data, round, text) => {
         const clean = H.cleanGuessText(text);
@@ -261,14 +331,19 @@
             // Celý název hledané věci, nebo nejsilnější tvar, který nesedí na nic jiného: správně. Tvar společný s jinou věcí,
             // nebo slabší tvar, když jiná věc má tak celý název (Washington u George Washingtona): hodně blízko
             if ((exact && mine.form.type === 'full') || (top.length === 1 && top[0] === mine)) return { q: target.q };
-            return { reject: 'near' };
+            // Stejný tvar má i jiná věc, ale méně známá (nižší úroveň): Darwin je Charles Darwin, ne město Darwin, Bach je Johann Sebastian
+            if (exact && hits.every(hit => hit === mine || index.tiers.get(hit.form.q) > target.tier)) return { q: target.q };
+            return { reject: exact ? 'cele' : 'near' };
         }
         // Přesný celý nebo další název jedné jiné věci: špatný tip na ni (Slovinsko u Slovenska, Karel VI. u Karla IV., USA).
         // Shoda jen s překlepem nebo jen kratším tvarem se zapíše textem, jak ho hráč napsal (Albert není Josef Albers, Everest
         // u Mount Everestu není George Everest)
-        if (exact && top.length === 1 && top[0].form.strength <= STRENGTH.alias) return guessed.has(top[0].form.q) ? { reject: 'used' } : { q: top[0].form.q };
+        // Další název jiné věci, který je zároveň kusem názvu hledané (Napoleon u Napoleona III.), zůstane textem: Ano, ale buď přesnější
+        const partial = top.length === 1 && top[0].form.strength === STRENGTH.alias && isPart(closeIndexOf(data), target, clean);
+        if (exact && top.length === 1 && !partial && top[0].form.strength <= STRENGTH.alias) return guessed.has(top[0].form.q) ? { reject: 'used' } : { q: top[0].form.q };
         // Hodně blízko jen tip, který nesedí na žádnou jinou věc (Slovinskoo je překlep Slovinska, ne skoro Slovensko)
-        if (!hits.length && isNear(index, clean, target)) return { reject: 'near' };
+        const near = hits.length ? '' : nearOf(index, clean, target);
+        if (near) return { reject: near };
         if (H.textKeys(round.log).has(H.guessTextKey(clean))) return { reject: 'used' };
         return { text: clean };
     };
@@ -422,5 +497,5 @@
     // Výsledek tipu rodovým jménem: karta tipu a zápis
     const genusText = (item) => `Ano, je to ${String(item.n).trim()}!`;
 
-    return { MESSAGES, CLOSE_TEXT, GENUS_FROM, read, matches, formsOf, indexOf, closeness, isGeneric, genusRule, genusOf, genusLabel, genusTip, genusText };
+    return { MESSAGES, CLOSE_TEXT, GENUS_FROM, KIND_WORDS, withoutKindWord, read, matches, formsOf, indexOf, closeness, isGeneric, genusRule, genusOf, genusLabel, genusTip, genusText };
 });

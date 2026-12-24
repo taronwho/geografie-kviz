@@ -35,7 +35,7 @@ test('každá věc z dat projde svým názvem, malými písmeny bez diakritiky i
         assert.deepEqual(Tip.read(data, round, plain(item.n)), { q: item.q }, `${item.n} bez diakritiky`);
         for (const form of Tip.formsOf(data, item.q)) {
             const result = Tip.read(data, round, form.key);
-            assert.ok(result.q === item.q || result.reject === 'near', `${item.n}: vlastní tvar ${form.key} → ${JSON.stringify(result)}`);
+            assert.ok(result.q === item.q || result.reject === 'near' || result.reject === 'cele', `${item.n}: vlastní tvar ${form.key} → ${JSON.stringify(result)}`);
             if (result.reject) near += 1;
         }
     }
@@ -94,15 +94,17 @@ test('podobné, ale jiné věci neprojdou: jiný stát, jiný Karel, jiné měst
     assert.ok(pairs > 1000, `podobných dvojic ${pairs}`);
 });
 
-test('hodně blízko: větší překlep, slovo navíc nebo chybí, tvar společný s jinou věcí (nic nestojí)', () => {
-    const NEAR = [
-        ['Slovensko', 'Slovnsko'], ['Praha', 'Prag'], ['Impala', 'Impa'], ['Impala', 'Impala xy'], ['Kleopatra VII.', 'Kleopatra'],
-        ['Katedrála Notre-Dame (Paříž)', 'Notre-Dame'], ['Katedrála Notre-Dame (Paříž)', 'Katedrála Notre-Dame'], ['Pantheon (Paříž)', 'Pantheon'],
-        ['Vítězný oblouk (Paříž)', 'Vítězný oblouk'], ['George Washington', 'Washington'], ['Karel Čapek', 'Čapek'], ['Marie Curie-Skłodowská', 'Curie'],
-        ['Pierre Curie', 'Curie'], ['Mount Everest', 'Everest'], ['Star Wars: Epizoda IV – Nová naděje', 'Star Wars'], ['Markéta Lazarová', 'Markéta Lazerová']
-    ];
+test('hodně blízko: větší překlep nebo slovo navíc, chybí kus názvu nebo tvar společný s jinou věcí (nic nestojí)', () => {
+    const NEAR = [['Slovensko', 'Slovnsko'], ['Impala', 'Impa'], ['Impala', 'Impala xy'], ['Markéta Lazarová', 'Markéta Lazerová']];
     for (const [name, text] of NEAR) assert.deepEqual(tip(name, text), { reject: 'near' }, `${text} u ${name}`);
+    // Od 24. 12. 2026 zpráva řekne, že chybí celý název (tvar sedí i na jinou stejně nebo víc známou věc)
+    const WHOLE = [
+        ['Katedrála Notre-Dame (Paříž)', 'Notre-Dame'], ['Katedrála Notre-Dame (Paříž)', 'Katedrála Notre-Dame'], ['Pantheon (Paříž)', 'Pantheon'],
+        ['George Washington', 'Washington'], ['Karel Čapek', 'Čapek'], ['Pierre Curie', 'Curie'], ['Star Wars: Epizoda IV – Nová naděje', 'Star Wars'], ['Petr Pavel', 'Pavel']
+    ];
+    for (const [name, text] of WHOLE) assert.deepEqual(tip(name, text), { reject: 'cele' }, `${text} u ${name}`);
     assert.equal(Tip.MESSAGES.near, 'Hodně blízko, zkus to napsat jinak.');
+    assert.equal(Tip.MESSAGES.cele, 'Blízko, ale napiš celý název.');
     // Překlep jiné věci není hodně blízko hledané (Slovinskoo je Slovinsko s překlepem)
     assert.deepEqual(tip('Slovensko', 'Slovinskoo'), { text: 'Slovinskoo' });
     // Překlep v delším slově u náhodných věcí: správně, nebo hodně blízko, nikdy špatný tip
@@ -113,7 +115,7 @@ test('hodně blízko: větší překlep, slovo navíc nebo chybí, tvar společn
         const at = 2 + Math.floor(rng() * (word.length - 3));
         const typo = item.n.replace(word, word.slice(0, at) + (word[at] === 'e' ? 'a' : 'e') + word.slice(at + 1));
         const result = Tip.read(data, roundOf(item), typo);
-        assert.ok(result.q === item.q || result.reject === 'near', `${typo} u ${item.n}: ${JSON.stringify(result)}`);
+        assert.ok(result.q === item.q || result.reject === 'near' || result.reject === 'cele', `${typo} u ${item.n}: ${JSON.stringify(result)}`);
     }
 });
 
@@ -132,16 +134,16 @@ test('zápis kola: rozpoznaný tip jde do zápisu jako věc, hodně blízko a op
     assert.deepEqual(play('slovinsko'), { q: byName('Slovinsko').q });
     assert.equal(round.points, 2);
     assert.deepEqual(play('SLOVINSKO'), { reject: 'used' }, 'stejný tip jinak napsaný už padl');
-    assert.deepEqual(play('Narnie'), { text: 'Narnie' });
-    assert.deepEqual(play('narnie'), { reject: 'used' });
+    assert.deepEqual(play('Kdovíco'), { text: 'Kdovíco' });
+    assert.deepEqual(play('kdovico'), { reject: 'used' });
     assert.equal(round.points, 3);
-    assert.deepEqual(play('Slovenská republika'), { reject: 'near' });
+    assert.deepEqual(play('Slovensko xy'), { reject: 'near' });
     assert.deepEqual(play('slovensko'), { q: byName('Slovensko').q });
     assert.equal(round.done && round.won, true);
-    assert.deepEqual(round.log, [['q', 'mapa'], ['g', byName('Slovinsko').q], ['t', 'Narnie'], ['g', byName('Slovensko').q]]);
+    assert.deepEqual(round.log, [['q', 'mapa'], ['g', byName('Slovinsko').q], ['t', 'Kdovíco'], ['g', byName('Slovensko').q]]);
     const again = Co.replay({ ...Co.archiveRound(data, '2026-11-13'), item: byName('Slovensko') }, round.log);
     assert.equal(again.points, round.points);
-    assert.deepEqual(Co.history(again, data).filter(entry => entry.type === 'g').map(entry => entry.name), ['Slovinsko', 'Narnie', 'Slovensko']);
+    assert.deepEqual(Co.history(again, data).filter(entry => entry.type === 'g').map(entry => entry.name), ['Slovinsko', 'Kdovíco', 'Slovensko']);
 });
 
 test('další názvy v datech (alt): jen u věcí ze hry, nikdy celý název jiné věci, věci a odpovědi beze změny', () => {
@@ -191,8 +193,8 @@ test('částečný tip: smysluplná část názvu je Ano, ale buď přesnější
     assert.equal(Tip.CLOSE_TEXT.kin, 'Blízko, ale jiný druh.');
     const cases = [
         ['Medvěd ušatý', 'medvěd', 'part'], ['Medvěd ušatý', 'Medvěd', 'part'], ['Medvěd ušatý', 'Medvěd hnědý', 'kin'], ['Medvěd ušatý', 'hnědý medvěd', 'kin'],
-        ['Medvěd ušatý', 'ušatý', ''], ['Medvěd ušatý', 'medvěd grizzly', ''], ['Medvěd ušatý', 'Medvěd ušatý', 'right'],
-        ['Holub hřivnáč', 'holub', 'part'], ['Karel IV.', 'Karel', 'part'], ['Leonardo da Vinci', 'Leonardo', 'part'], ['Leonardo da Vinci', 'da', ''],
+        ['Medvěd ušatý', 'ušatý', ''], ['Medvěd ušatý', 'medvěd grizzly', 'kin'], ['Medvěd ušatý', 'Medvěd ušatý', 'right'],
+        ['Holub hřivnáč', 'holub', 'part'], ['Karel IV.', 'Karel', 'part'], ['Leonardo da Vinci', 'Leonardo', 'right'], ['Leonardo DiCaprio', 'Leonardo', 'part'], ['Napoleon III.', 'Napoleon', 'part'], ['Leonardo da Vinci', 'da', ''],
         ['Wolfgang Amadeus Mozart', 'Mozart', 'right'], ['Wolfgang Amadeus Mozart', 'Wolfgang', 'part'],
         ['Katedrála svatého Víta v Praze', 'katedrála', ''], ['Katedrála svatého Víta v Praze', 'svatý', ''], ['Katedrála svatého Víta v Praze', 'Praha', ''],
         ['Karlův most', 'most', ''], ['Albert Einstein', 'Isaac Newton', '']

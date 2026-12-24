@@ -3,6 +3,10 @@
 // věci ve hře a od tvarů, které hra pozná sama (bez závorky, bez slova Katedrála, příjmení). Název, který je celým názvem jiné
 // věci ve hře, se nepřidá. Zapíše je do data/hadej-co.json jako alt: { Q: [názvy] }, nic jiného v datech nemění (věci, úrovně
 // ani odpovědi), takže hádanky dne zůstanou stejné. Spuštění: node scripts/hadej-co-jmena.mjs (i po každém sestavení dat).
+// Od 24. 12. 2026 (hráč napsal u Westminsterského paláce britský parlament a hra tip neuznala) k nim přičte běžné a cizí názvy ze
+// scripts/hadej-co-nazvy.json: "Q…": [název věci ve hře pro kontrolu, další názvy]. Seznam je ručně psaný a doplněný z Wikidat, takže se
+// při dalším sestavení neztratí. Název ze seznamu smí být začátkem názvu méně známé věci (Napoleon, Elvis, Paris), jinak pro něj
+// platí stejná pravidla. Popis: docs/sovicka/112-hadej-co-revize.md.
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
@@ -35,7 +39,8 @@ for (const name of TOPICS) {
     for (const entry of topic.items) {
         const item = own.get(entry.q);
         if (!item) continue;
-        const known = new Set(Tip.formsOf(data, item.q).map(form => form.key));
+        // Tvar bez místa a jméno bez prostředních jmen hra pozná i sama, ale název článku je silnější (jako tip na jinou věc se zapíše věc)
+        const known = new Set(Tip.formsOf(data, item.q).filter(form => form.type !== 'base' && form.type !== 'name').map(form => form.key).concat(core.normalizeAnswer(item.n), core.normalizeAnswer(item.n.replace(/[()]/g, ' '))));
         // Název článku s upřesněním v závorce jen celý a jen s místem nebo jménem (Katedrála Panny Marie (Palma de Mallorca),
         // Zrození Venuše (Botticelli)), bez závorky by byl nejasný a s druhem nebo rokem (film, 1991) ho nikdo nenapíše
         const title = String(entry.t || '');
@@ -57,6 +62,30 @@ for (const name of TOPICS) {
         }
     }
 }
+// Ručně vedený seznam: název jiné věci ve hře ani název u dvou věcí se nepřidá
+const list = JSON.parse(readFileSync(new URL('./hadej-co-nazvy.json', import.meta.url), 'utf8'));
+const owners = new Map();
+const own2 = (key, q) => { if (!owners.has(key)) owners.set(key, new Set()); owners.get(key).add(q); };
+for (const [q, texts] of Object.entries(alt)) for (const text of texts) own2(core.normalizeAnswer(text), q);
+for (const [q, [, ...texts]] of Object.entries(list)) for (const text of texts) own2(core.normalizeAnswer(text), q);
+const skipped = [];
+let listed = 0;
+for (const [q, [label, ...texts]] of Object.entries(list)) {
+    const item = own.get(q);
+    if (!item || item.n !== label) { skipped.push(`${q} ${label}: ve hře ${item ? `jako ${item.n}` : 'není'}`); continue; }
+    const known = new Set([...Tip.formsOf(data, q).map(form => form.key), ...(alt[q] || []).map(text => core.normalizeAnswer(text))]);
+    for (const text of texts) {
+        const key = core.normalizeAnswer(text);
+        if (known.has(key)) continue;
+        const other = names.get(key);
+        if (key.replace(/ /g, '').length < 2 || owners.get(key).size > 1 || (other && [...other].some(id => id !== q))) { skipped.push(`${label}: ${text}`); continue; }
+        alt[q] = alt[q] || [];
+        alt[q].push(text);
+        known.add(key);
+        listed += 1;
+    }
+}
+if (skipped.length) console.log(`Přeskočeno ${skipped.length}: ${skipped.slice(0, 20).join('; ')}`);
 const sorted = Object.fromEntries(Object.entries(alt).sort(([a], [b]) => a.localeCompare(b)));
 writeFileSync(file, JSON.stringify({ ...raw, alt: sorted }));
-console.log(`Další názvy: ${added} u ${Object.keys(sorted).length} věcí`);
+console.log(`Další názvy: ${added} z témat a ${listed} ze seznamu u ${Object.keys(sorted).length} věcí`);

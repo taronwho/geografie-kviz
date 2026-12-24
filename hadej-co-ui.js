@@ -351,7 +351,7 @@
                         if (!round || !data) return { reject: Tip.MESSAGES.empty };
                         const tip = Tip.read(data, round, text);
                         // Hodně blízko (zkomolené jméno): lupa na kartě zakývá, jako by Mudrlant váhal
-                        if (tip.reject === 'near') hmm();
+                        if (tip.reject === 'near' || tip.reject === 'cele') hmm();
                         return tip.reject ? { reject: Tip.MESSAGES[tip.reject] } : tip;
                     },
                     // Tip rodovým jménem v hádance dne od 23. 12. 2026 (tip.genus): uhodnutí se značkou pro kartu tipu
