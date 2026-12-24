@@ -1,7 +1,7 @@
 ## 98. Karetní duel proti lidem (23. 12. 2026, hra s kamarádem ve zkušebním provozu jen pro povolené účty)
 
 Krok 9 z 85.13. Uživatel 23. 12. 2026 rozhodl všechny otázky (98.13) a schválil obrazovku čekajícího hráče i úpravu databáze. V aplikaci je hra
-s kamarádem (záložka Lidé), hru počítá Edge Function `duel` nad schématem 102 (98.20). Hrát smí jen účty v `dev_admins` a v seznamu `zkusebni`
+s kamarádem (záložka Proti lidem), hru počítá Edge Function `duel` nad schématem 102 (98.20). Hrát smí jen účty v `dev_admins` a v seznamu `zkusebni`
 v tabulce `duel_settings`, ostatní nic nového nevidí. Náhodný soupeř a liga přijdou v dalších krocích (98.11).
 
 **Jak číst čísla:** bez poznámky = ověřeno v kódu, ve schématu, v dokumentaci Supabase nebo změřeno. Slovo **odhad** = nejde to teď ověřit.
@@ -339,7 +339,7 @@ Každý krok jde nasadit a vyzkoušet zvlášť.
 | 1. Zkouška serveru | funkce, která načte engine a vrátí čas | rychlost, zabalené odpovědi, stejné výsledky jako v Node | **hotovo** (98.16 a 98.17) |
 | 2a. Rozhodčí | `duel-server.js`, čistá logika s testy | 1 000 partií místně dopadne stejně jako v enginu a nikdo nevidí cizí kartu | **hotovo** (98.15) |
 | 2b. Hra na serveru | balík `duel-motor-<otisk>.js`, tabulky, funkce `duel` | 10 partií na nasazené funkci dopadne stejně jako místně | **hotovo místně** (98.20), nasazení čeká na souhlas se schématem 102 |
-| 3. Dva telefony | záložka Lidé, pozvánka, hra, hodiny, obrazovka čekajícího hráče | dvě okna v testu dohrají partii, uživatel schválí snímek (98.8) a zahraje si s druhým telefonem | **hotovo v aplikaci** (98.21), vzhled čekajícího hráče uživatel schválil |
+| 3. Dva telefony | záložka Proti lidem, pozvánka, hra, hodiny, obrazovka čekajícího hráče | dvě okna v testu dohrají partii, uživatel schválí snímek (98.8) a zahraje si s druhým telefonem | **hotovo v aplikaci** (98.21), vzhled čekajícího hráče uživatel schválil |
 | 4. Když se něco pokazí | návrat do hry, prázdné tahy, dva telefony, verze, Odveta | test vypíná síť uprostřed každé části tahu | **hotovo v aplikaci** (98.21) |
 | 5. Náhodný soupeř | skrytá úroveň s cenou karet, fronta, čekání při hře s botem | simulace párování a skutečné hry | **hotovo v aplikaci** (98.23) |
 | 6. Liga a odměny | rating, žebříček, sezóny, XP, push pozvánka, blokování, nahlášení, export dat, úklid | SQL testy, týden provozu bez zaseknuté hry | obrazovky, **server hotový** ve 2b |
@@ -666,7 +666,7 @@ za spuštění po otevření duelu (`duel_home`).
 | `duel-lide-hra-ui.js` | hra: panel čekajícího hráče, odpočty, nepřipojený soupeř, výpadek, odměna |
 | `duel-lide-odveta-ui.js` | Odveta v okně výsledku |
 | `duel-lide-michani.js`, `duel-lide-michani-ui.js` | míchání balíčků před Odvetou (98.26) |
-| `duel-lide-ui.js` | záložka Lidé, pozvánka, čekání na druhého, vstup do hry a návrat |
+| `duel-lide-ui.js` | záložka Proti lidem, pozvánka, čekání na druhého, vstup do hry a návrat |
 
 **Jak telefon hraje**
 - **Akci ukáže hned a server ji potvrdí.** Co jde spočítat bez cizích karet, telefon spočítá stejným enginem. Co závisí na soupeřově Lsti nebo
@@ -703,12 +703,12 @@ Vidí ho stejné účty jako hru s kamarádem (98.21).
 | Soubor | Co v něm je |
 |---|---|
 | `duel-hledani.js` | hledání bez obrazovky: opakované dotazy, potvrzení, zrušení, výpadek, pozvánka přítele a důvody, proč hledání skončilo |
-| `duel-hledani-ui.js` | obrazovka hledání, štítek s časem, okno výzvy nad hrou s botem, řádky v záložce Lidé |
+| `duel-hledani-ui.js` | obrazovka hledání, štítek s časem, okno výzvy nad hrou s botem, řádky v záložce Proti lidem |
 | `duel-lide-ui.js` | balíček, vstup do nalezené hry a složení obou modulů dohromady |
 | `duel-ui.js` | `freeze` (hra s botem stojí pod oknem) a `park` (hra s botem se uloží, hraje se s člověkem) |
 
 **Průběh**
-1. Záložka Lidé má nahoře řádek **Náhodný soupeř**. Kdo ještě nehrál, dostane nejdřív nabídku lekce.
+1. Záložka Proti lidem má nahoře řádek **Náhodný soupeř**. Kdo ještě nehrál, dostane nejdřív nabídku lekce.
 2. Balíček se vybírá na stejné obrazovce jako u kamaráda, tlačítko je Najít soupeře. Server balíček ověří a začne se hledat.
 3. **Obrazovka hledání** ukazuje čas a tlačítko Zrušit hledání. Displej telefonu na ní nezhasne, pokud to telefon dovolí. Nalezená hra začne hned.
 4. Po 30 s se nabídne bot, nebo dohrání rozehrané hry s botem. **Hledá se dál.** Štítek s časem je v hlavičce a ve hře vedle křížku, klepnutí
@@ -719,7 +719,7 @@ Vidí ho stejné účty jako hru s kamarádem (98.21).
 **Co se stane s hrou s botem**
 - Pod oknem stojí celá, i s časem na okruh a otázku. Bez toho by čas během rozhodování doběhl a hráč by o otázku přišel.
 - **Teď ne:** okno se zavře, hra pokračuje tam, kde byla, a hledání skončí (tak to má server, 98.20).
-- **Hrát:** hra se uloží i se zbývajícím časem, a to až ve chvíli, kdy ji potvrdili oba. Dohrát jde z řádku **Rozehraná hra s botem** v záložce Lidé.
+- **Hrát:** hra se uloží i se zbývajícím časem, a to až ve chvíli, kdy ji potvrdili oba. Dohrát jde z řádku **Rozehraná hra s botem** v záložce Proti lidem.
 - Nová hra s botem by uloženou přepsala, proto se telefon nejdřív zeptá, jestli ji dohrát, nebo začít novou. Platí to i pro hru opuštěnou
   tlačítkem Hrát s přítelem, dřív zmizela bez varování.
 
@@ -734,7 +734,7 @@ Vidí ho stejné účty jako hru s kamarádem (98.21).
 | zavřená aplikace | server hráče do 30 s vyřadí. Když se zavřela při výzvě, po otevření se výzva ukáže znovu, dokud platí |
 | výpadek | „Spojení vypadlo. Hledá se dál, jakmile se vrátí.“ |
 | pozvánka přítele | na obrazovce hledání jako karta, nad hrou s botem jako okno. Přijetí hledání ukončí a hraje se s balíčkem, se kterým se hledalo |
-| hráče zvou dva přátelé | první má v záložce Lidé kartu s tlačítky, druhý je první v seznamu s textem „Zve tě do hry“ a klepnutím se jeho pozvánka přijme |
+| hráče zvou dva přátelé | první má v záložce Proti lidem kartu s tlačítky, druhý je první v seznamu s textem „Zve tě do hry“ a klepnutím se jeho pozvánka přijme |
 | hráč sám pozve přítele nebo odejde z duelu | hledání skončí a ukáže se o tom zpráva |
 | nová verze karet, plný server, pauza 10 minut | hledání skončí s větou ze serveru. U plného serveru a pauzy se nabídne bot |
 | balíček starší než hodina | server ho ověří znovu sám, hráč nic nepozná |
@@ -763,7 +763,7 @@ před sebou slovo Výzvy a Duel.
 | Kde | Co tam je |
 |---|---|
 | Okno výsledku hry proti člověku | erb, liga, změna („+14“), ukazatel a „Liga duelu 1064, zbývá 36 do Stříbra“. Postup je zlatý („Postup do Stříbra!“), sestup modrošedý |
-| Duel, záložka Lidé | pruh s ligou a ratingem, klepnutí otevře okno Liga duelu. Je pod hledáním soupeře a zabere jeden řádek přátel. Na nízkém telefonu ustoupí pozvánce |
+| Duel, záložka Proti lidem | pruh s ligou a ratingem, klepnutí otevře okno Liga duelu. Je pod hledáním soupeře a zabere jeden řádek přátel. Na nízkém telefonu ustoupí pozvánce |
 | Okno Liga duelu | rating, ukazatel, výhry, remízy a prohry, sezóna s cílem, rámečky za vrchol sezóny, 12 minulých sezón, cesta do žebříčku a vysvětlení |
 | Dlaždice duelu v Soupeřích | „Liga Stříbro · 1188“, když nečeká pozvánka ani rozehraná hra |
 | Záložka Já | řádek Duel pod řádkem Výzvy, od první hry v lize |
@@ -788,7 +788,7 @@ před sebou slovo Výzvy a Duel.
 - Rámečky `duel-*` okno ukazuje a slibuje, jen když je aplikace zná (`Look.find`). Kdy se získají, hlídá server (98.20), oslavu má výběr rámečků.
 
 **Testy:** `tests/duel-liga.test.js` (věty, okno, přístup, starší databáze) a `tests/e2e-duel-liga.test.js` (všechna místa na 360×640 a 390×780 světle i
-tmavě, plná záložka Lidé, skutečná hra ve dvou oknech s postupem, sestupem a opožděným serverem, hráč bez přístupu). Testovací databáze `tests/duel-lide-pamet.js` počítá
+tmavě, plná záložka Proti lidem, skutečná hra ve dvou oknech s postupem, sestupem a opožděným serverem, hráč bez přístupu). Testovací databáze `tests/duel-lide-pamet.js` počítá
 rating stejně jako `duel_rate`.
 
 ### 98.25 Míchání balíčků před Odvetou: databáze (schéma 103)
@@ -879,7 +879,7 @@ Schválil uživatel 23. 12. 2026. Server je v 98.25. Logika bez obrazovky je v `
 | výpadek | „Spojení vypadlo“ a telefon zkouší dál. Kdo vypadl na víc než 30 s, uvidí „Odveta skončila“ |
 | druhé zařízení | „Hraješ na jiném zařízení“ |
 | vyšly nové karty | míchat nejde, hra začne se stejnými balíčky hned po druhém zmáčknutí |
-| pozvánka od jiného hráče | počká v záložce Lidé, míchání nepřeruší |
+| pozvánka od jiného hráče | počká v záložce Proti lidem, míchání nepřeruší |
 | rozehraná hra s botem | zůstane uložená |
 
 **Starší databáze.** Dokud neběží schéma 103, `duel_rematch` s `p_michat` skončí chybou 404. Telefon ji zopakuje bez něj a Odveta se chová jako dřív:
@@ -921,3 +921,38 @@ Testy: `tests/duel-odmeny.test.js`, `tests/duel-lide.test.js`, `tests/duel-losov
   upravená aplikace mohla hledat se slabým balíčkem a hrát se silným.
 
 Na serveru zatím žádná hodnocená hra není, takže se nic zpětně nepřepočítává. Testy: `tests/sql-duel-lide.test.js`.
+
+### 98.29 Zaseknutá hra po konci času (24. 12. 2026)
+
+Zkušební hra uživatele skončila prohrou, i když měl internet v pořádku. Podle záznamů serveru se to stalo takhle:
+
+1. Hráči došel čas ve chvíli, kdy ještě hrál karty. Obrazovka se zamkla (`ctx.lock(true)`), aby po čase nešlo nic zahrát.
+2. Zámek měla zrušit zpráva serveru o konci tahu. Tu ale obrazovka přehrává, jen když není zaneprázdněná (`ctx.busy()`), a zaneprázdněná byla právě
+   kvůli zámku. Zprávy se hromadily, soupeř hrál dál a hráč viděl jen zamrzlou plochu.
+3. Server čekal na jeho další dva tahy, oba vypršely prázdné a podle pravidel to byla prohra. Text o odpojení byl zavádějící, spojení fungovalo celou dobu.
+
+Chyba byla ve hře od první verze (23. 12. 2026) a projevila se pokaždé, když čas na karty došel přímo na zapnuté obrazovce. Oprava je v
+`duel-lide-hra-ui.js`:
+
+- `news()` zámek zruší, jakmile čeká zpráva serveru, a teprve pak ji přehraje. `fix()` zruší zámek, který už k ničemu není (pozdní karta, na kterou
+  server odpověděl hotovým stavem).
+- `rescue()` běží s hodinami čtyřikrát za sekundu. Zámek bez důvodu odemkne, čekající zprávu pustí a obrazovku, která je zaneprázdněná déle než 15 s
+  a přitom na ni čeká zpráva, uvolní.
+- Chyba při přehrávání jedné zprávy hru nezastaví: ukáže se rovnou stav po ní.
+
+Testy: `tests/duel-lide-zamek.test.js` (logika) a „když dojde čas na karty, hra jede dál“ v `tests/e2e-duel-lide.test.js` (dvě okna, bez opravy zamrzne).
+
+### 98.30 Výběr soupeře: Proti lidem a Proti botům (24. 12. 2026)
+
+Přání uživatele: les a roboti jsou všechno boti, takže nemají mít dvě záložky, a hra s lidmi má být první možnost, u které je vidět, že jde hrát i s boty.
+
+- Záložky jsou dvě: **Proti lidem** (první a otevře se vždycky jako první) a **Proti botům**. Kdo proti lidem hrát nesmí, má boty rovnou a žádné záložky.
+- Všech devět botů je na jedné obrazovce ve třech řadách podle obtížnosti (Lehcí, Střední, Těžcí), v každé dva lesní a jeden robot. Obtížnost a XP za výhru
+  jsou jednou v nadpisu řady (`.dv-rank-head`), protože je mají všichni tři stejné. Jak soupeř hraje, se ukáže od výšky 420 px, jak často odpovídá
+  správně, od 450 px (`@container`), jinak jen ve čtečce (`aria-label`).
+- Rozdělaná příprava proti botovi se po otevření duelu nevrací, kdo smí hrát proti lidem, začíná výběrem soupeře. Rozehraná hra se otevře vždycky.
+- Šipka zpět z balíčku vede na záložku, odkud soupeř byl.
+- Telefon, kterému server hru proti lidem už jednou povolil (`mudrlant.duelLide`), ukáže záložky hned s textem Načítají se přátelé (`peopleSoon`), takže
+  se obrazovka po odpovědi neposune pod prstem. Když se hra proti lidem nenačte, zůstanou boti (`noPeople`).
+
+Test: `tests/e2e-duel-zalozky.test.js`.

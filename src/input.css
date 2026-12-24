@@ -7084,7 +7084,7 @@ button.dv-side > b { margin-top: 4px; }
 .dv-foe-text { display: flex; flex: none; flex-direction: column; align-items: center; margin-top: 3px; }
 .dv-foe-text b { font-size: 13px; font-weight: 900; line-height: 1.08; text-wrap: balance; }
 .dv-foe-text small { display: none; margin-top: 2px; font-size: 12px; font-weight: 700; line-height: 1.15; color: #7a4a2c; text-wrap: balance; }
-@container (min-height: 370px) { .dv-foe-text small { display: block; } }
+@container (min-height: 420px) { .dv-foe-text small { display: block; } }
 @container (min-height: 450px) { .dv-rank-head p { display: block; } }
 /* Kolik XP dá výhra nad soupeřem a kolik jde z duelů získat dnes (duel-odmeny-ui.js) */
 .dv-foe-xp svg { width: 12px; height: 12px; stroke-width: 2.6; }
