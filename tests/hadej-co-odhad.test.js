@@ -55,8 +55,8 @@ test('druh z odpovědi: každá hodnota druhu stavby, druhu jídla a řádu v da
 test('co hráč ví, se nenabízí: příklady z revize', () => {
     const NO = [
         ['Pesto', ['jidlo', 'druhJidla'], ['piti', 'jeNapoj', 'dnes']],
-        ['Praha', ['mapa', 'jeMesto'], ['dnes', 'stari']],
-        ['Westminsterský palác', ['stavba', 'mesto'], ['region', 'stat', 'kontinent', 'evropa', 'cesko']]
+        ['Praha', ['mapa', 'jeMesto'], ['dnes', 'zaco']],
+        ['Westminsterský palác', ['stavba', 'zaco', 'mesto'], ['region', 'stat', 'kontinent', 'evropa', 'cesko']]
     ];
     for (const [name, ids, hidden] of NO) for (const id of hidden) assert.ok(!open(askAll(daily(name), ids)).includes(id), `${name} po ${ids}: ${id}`);
 });
@@ -69,7 +69,7 @@ test('zbytečná otázka je vždy pravda: na vynechanou otázku mají všechny v
         for (let step = 0; step < 9; step++) {
             const kinds = new Set(Co.candidatesFor(round));
             const asked = round.log.map(entry => entry[1]).filter(id => id !== 'zaco');
-            const left = data.items.filter(other => kinds.has(other.kind) && asked.every(id => other.a[id] === undefined || Druhy.valueOf(other.a[id]) === Druhy.valueOf(item.a[id])));
+            const left = data.items.filter(other => kinds.has(other.kind) && asked.every(id => Druhy.valueOf(other.a[id]) === Druhy.valueOf(item.a[id])));
             assert.ok(left.includes(item), item.n);
             for (const q of Co.questionsFor(round, data)) {
                 if (!q.dull) continue;
@@ -96,8 +96,9 @@ test('nabídka nevyschne dřív než dosud a velká otázka není slabší než 
             const all = Co.questionsFor(round, data).filter(q => !q.asked && !q.settled);
             assert.equal(list.length > 0, all.length > 0, `${item.n}: nabídka ${list.length}, otevřených ${all.length}`);
             if (!list.length) break;
-            assert.ok(list.length >= Math.min(5, Co.openFor(round, data).length) || !Co.openFor(round, data).some(q => q.tier < 3), `${item.n}: ${list.length} otázek`);
             const cheap = Co.openFor(round, data).filter(q => q.tier < 3);
+            const big = Co.openFor(round, data).filter(q => q.tier === 3);
+            assert.ok(list.length >= Math.min(5, cheap.length + (big.length ? 1 : 0)), `${item.n}: ${list.length} otázek, levných ${cheap.length}, velkých ${big.length}`);
             for (const q of list) {
                 if (q.tier !== 3 || q.id === 'zaco' || q.bits === undefined || cheap.length < 5) continue;
                 gold++;
