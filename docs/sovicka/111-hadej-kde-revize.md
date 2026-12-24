@@ -16,7 +16,7 @@ dostane mapu s tipy a sdílení.
 
 ### Jména a místa
 
-- **Jiná jména** (`jmena`, `hadej-kde-jmena.js`): 4 622 jmen u 2 654 míst, česká i mezinárodní (Himeji, Hoover Dam, Tower of London,
+- **Jiná jména** (`jmena`, `hadej-kde-jmena.js`): 4 621 jmen u 2 653 míst, česká i mezinárodní (Himeji, Hoover Dam, Tower of London,
   Burj Khalifa, Svatopetrská bazilika, Štěpánský dóm, Celebes, USA, Holandsko, Mumbai). Zkratka „sv.“ platí za všechny tvary slova svatý.
   Slovo druhu smí přebývat i chybět (hrad, zámek, jezero, řeka, ostrov, hora, kostel, katedrála, most, město).
 - **Nic se neuzná omylem:** jméno, které patří víc místům, dá nabídku. V datech má na začátku `~`. `tests/hadej-kde-jmena.test.js` projde
