@@ -510,6 +510,29 @@ test('Aktualizace, po které se střídá víc klíčů, i uprostřed přerušen
     }
 });
 
+test('Kopie založená dávkou 2 dostane po aktualizaci i nové klíče, zůstane kopií a při nedostatku místa jde pryč', () => {
+    const later = ['mudrlant.mistakes', 'mudrlant.review', 'mudrlant.pulnoc'];
+    const box = phoneOf(A, life(A, 3), { 'mudrlant.conquestPaid': JSON.stringify({ [B]: ['g'] }) });
+    open(box);
+    const name = [...box.map.keys()].find(key => key.startsWith(`${BUNDLE}${B}`));
+    // Stav, jaký po sobě nechala verze, která tyhle klíče ještě nestřídala
+    const old = JSON.parse(box.map.get(name));
+    old.keys = old.keys.filter(key => !later.includes(key));
+    for (const key of later) { delete old.data[key]; delete old.raw[key]; }
+    box.map.set(name, JSON.stringify(old));
+    box.map.set(OWNER, JSON.stringify({ ...JSON.parse(box.map.get(OWNER)), keys: old.keys }));
+    const tab = open(box);
+    assert.ok(box.map.get(name).startsWith('{"v":1,"copy":1,'));
+    const now = has(box, B);
+    for (const key of later) assert.deepEqual(JSON.parse(now[key]), JSON.parse(box.map.get(key)), key);
+    box.limit = [...box.map].reduce((sum, [key, raw]) => sum + key.length + raw.length, 0) + 10;
+    assert.equal(tab.write('mudrlant.stats', JSON.stringify({ who: A, x: 'x'.repeat(1500) })), true);
+    assert.deepEqual(tab.bundles(), []);
+    // Při přihlášení ji dostane znovu
+    box.limit = Infinity;
+    auth(box, B);
+    assert.equal(JSON.parse(open(box).read('mudrlant.stats')).who, A);
+});
 test('Zkouška vývojáře: dokud běží, nic se nestřídá', () => {
     const box = both();
     let on = true;
