@@ -21,7 +21,7 @@ Seznam **60 tvorů**, kteří se líhnou z vajec, v aplikaci ještě nejsou (nad
 - [ ] **Dudek chocholatý** — výrazná pruhovaná křídla a chocholka
 - [ ] **Kvesal** — dlouhá smaragdová ocasní pera
 - [ ] **Vlha pestrá** — pestrý evropský pták
-- [ ] **Krkavec** *(nebo straka)* — skvělý kontrast pro vědomostní hru
+- [x] **Krkavec** *(nebo straka)* — skvělý kontrast pro vědomostní hru *(přidáno 24. 12. 2026, oddíl 111)*
 - [ ] **Červenka** — malá, kulatá, oranžová náprsenka
 - [x] **Labuť** — krásná proměna z „ošklivého káčátka“ *(přidáno 20. 12. 2026)*
 - [x] **Pelikán** — výrazný vak pod zobákem *(přidáno 20. 12. 2026)*
@@ -43,7 +43,7 @@ Seznam **60 tvorů**, kteří se líhnou z vajec, v aplikaci ještě nejsou (nad
 ### 3. Mořští tvorové a hmyz (6)
 
 - [ ] **Mořský koník** — vajíčka nosí samec, unikátní tvar
-- [ ] **Chobotnička** — velké oči, skvěle se jí hodí měnění výrazů
+- [x] **Chobotnička** *(ve hře Chobotnice karibská)* — velké oči, skvěle se jí hodí měnění výrazů *(přidáno 24. 12. 2026, oddíl 111)*
 - [ ] **Kapr koi** *(nebo bojovnice)* — elegantní ploutve a kresba
 - [x] **Beruška** — výrazný kontrast a známý tvar *(přidáno 19. 12. 2026, oddíl 59)*
 - [x] **Vážka** — velká očka a duhová průsvitná křídla *(přidáno 21. 12. 2026)*

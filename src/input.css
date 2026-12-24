@@ -7071,30 +7071,32 @@ button.dv-side > b { margin-top: 4px; }
 .dv-tabs button { display: flex; min-height: 40px; align-items: center; justify-content: center; gap: 7px; border-radius: 13px; font-size: 15px; font-weight: 900; }
 .dv-tabs button svg { width: 18px; height: 18px; }
 .dv-tabs [aria-selected="true"] { background: linear-gradient(#ffd97a, #e09a27); box-shadow: 0 0 0 1.5px #6b3a22; color: #3c121c; }
-.dv-foes { display: grid; min-height: 0; flex: 1; gap: 11px 10px; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; padding: 2px; }
-.dv-foes-robot { grid-template-columns: 1fr; }
-.dv-foe { position: relative; display: flex; min-height: 0; flex-direction: column; align-items: center; overflow: hidden; border-radius: 20px; padding: 4px 6px 7px; text-align: center; }
-.dv-foe-art { position: relative; min-height: 0; width: 100%; flex: 1 1 60px; border-radius: 16px; background: radial-gradient(circle at 50% 60%, #dfeec6, #a8c98a); }
+.dv-tabs button { white-space: nowrap; }
+/* Boti po obtížnosti (98.30): tři řady, nadpis řady nese obtížnost i odměnu. Jak soupeř hraje, se ukáže, jen když je na to výška */
+.dv-foes { display: flex; min-height: 285px; flex: 1; flex-direction: column; gap: 8px; container-type: size; }
+.dv-rank { display: flex; min-height: 0; flex: 1; flex-direction: column; gap: 5px; }
+.dv-rank-head { display: flex; flex: none; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 8px; padding: 0 2px; }
+.dv-rank-head p { display: none; order: 3; width: 100%; font-size: 12.5px; font-weight: 650; line-height: 1.25; }
+.dv-rank-row { display: grid; min-height: 0; flex: 1; gap: 8px; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 2px 2px 5px; }
+.dv-foe { position: relative; display: flex; min-height: 0; min-width: 0; flex-direction: column; align-items: center; overflow: hidden; border-radius: 17px; padding: 4px 4px 5px; text-align: center; }
+.dv-foe-art { position: relative; min-height: 0; width: 100%; flex: 1 1 36px; border-radius: 13px; background: radial-gradient(circle at 50% 60%, #dfeec6, #a8c98a); }
 .dv-foe-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; }
-.dv-foe-text { display: flex; flex: none; flex-direction: column; align-items: center; margin-top: 4px; }
-.dv-foe-text b { font-size: 14.5px; font-weight: 900; line-height: 1.12; }
-.dv-foe-text small { font-size: 12px; font-weight: 700; line-height: 1.2; color: #7a4a2c; }
+.dv-foe-text { display: flex; flex: none; flex-direction: column; align-items: center; margin-top: 3px; }
+.dv-foe-text b { font-size: 13px; font-weight: 900; line-height: 1.08; text-wrap: balance; }
+.dv-foe-text small { display: none; margin-top: 2px; font-size: 12px; font-weight: 700; line-height: 1.15; color: #7a4a2c; text-wrap: balance; }
+@container (min-height: 420px) { .dv-foe-text small { display: block; } }
+@container (min-height: 450px) { .dv-rank-head p { display: block; } }
 /* Kolik XP dá výhra nad soupeřem a kolik jde z duelů získat dnes (duel-odmeny-ui.js) */
-.dv-foe-row { display: flex; align-items: center; justify-content: center; gap: 5px; margin-bottom: 1px; white-space: nowrap; }
 .dv-foe-xp svg { width: 12px; height: 12px; stroke-width: 2.6; }
 .dv-foe-xp { position: relative; display: flex; align-items: center; gap: 3px; padding: 0 6px 1px 5px; border-radius: 9px; background: linear-gradient(#fff0bd, #f7cf69); box-shadow: 0 0 0 1.5px #8a5412; color: #4a2408; font-size: 12px; font-weight: 900; line-height: 1.3; white-space: nowrap; }
 .dv-xp { flex: none; font-size: 13px; font-weight: 700; line-height: 1.25; text-align: center; text-wrap: balance; }
 .dv-xp b { font-weight: 900; }
-.dv-level { font-size: 12.5px; font-weight: 900; line-height: 1.3; }
+.dv-level { font-size: 14.5px; font-weight: 900; line-height: 1.3; }
 .dv-level i { margin-right: 4px; font-style: normal; }
 .dv-level-easy { color: #2b7a2b; }
 .dv-level-medium { color: #a35200; }
 .dv-level-hard { color: #a3261b; }
-.dv-foe-robot { flex-direction: row; gap: 14px; padding: 8px 14px 9px 9px; text-align: left; }
-.dv-foe-robot .dv-foe-art { width: 104px; height: 100%; flex: none; background: radial-gradient(circle at 50% 60%, #dce8fb, #9db7e2); }
-.dv-foe-robot .dv-foe-text { min-width: 0; flex: 1; align-items: flex-start; margin: 0; }
-.dv-foe-robot .dv-foe-text b { font-size: 18px; }
-.dv-foe-robot .dv-foe-text small { margin-top: 3px; font-size: 13px; }
+.dv-foe-robot .dv-foe-art { background: radial-gradient(circle at 50% 60%, #dce8fb, #9db7e2); }
 .dv-actions { display: flex; flex: none; gap: 10px; }
 .du-box .dv-actions { width: 100%; }
 .du-box .dv-actions .dv-go { width: auto; flex: 1; }

@@ -23,7 +23,8 @@ test('Duel proti lidem: kdo ho nemá povolený, nic nevidí a nic se mu nestáhn
     await P.openDuel(tab);
     await tab.waitForSelector('[data-duel="vyber"]');
     await tab.waitForTimeout(1200);
-    assert.equal(await tab.$$eval('[data-duel-act="tab"]', list => list.length), 2, 'jen Les a Roboti');
+    assert.equal(await tab.$$eval('[data-duel-act="tab"]', list => list.length), 0, 'jen boti, bez záložek');
+    assert.equal(await tab.$$eval('[data-duel-act="foe"]', list => list.length), 9);
     assert.deepEqual(requests.filter(file => /duel-(lide|server|verze)/.test(file)), []);
     assert.deepEqual(w.calls, ['0:duel_home'], 'jediný dotaz na server');
     assert.equal(await tab.evaluate(() => localStorage.getItem('mudrlant.duelLide')), null);
@@ -227,6 +228,45 @@ test('Duel proti lidem: obnovení stránky v každé části tahu, výpadek, jin
     assert.match(glue(await me.tab.textContent('[data-duel-result]')), /Prohra.*Vzdaná hra je prohra bez odměny\..*Tvoje správné odpovědi0 z 1/s);
     for (const x of w.windows) assert.deepEqual(x.problems, []);
     assert.deepEqual(w.server.log, []);
+});
+
+// Zkouška 24. 12. 2026: hráči došel čas na karty a jeho obrazovka zůstala stát s časem 0:00, i když telefon byl připojený a hra běžela dál
+test('Duel proti lidem: když dojde čas na karty, hra jede dál, i když poslední karta dorazí na server pozdě', { skip, timeout: 300000 }, async (t) => {
+    const browser = await launch();
+    t.after(() => browser.close());
+    const w = await W.world(browser, [KAREL, JANA]);
+    const hra = await W.startGame(w);
+    for (const x of w.windows) await W.play(x.tab, 'vymena');
+    const { me, he } = await W.whoStarts(w);
+    const toCards = async (x) => { await W.until(x.tab, 'okruh'); await W.play(x.tab, 'okruh'); await W.until(x.tab, 'otazka'); await W.play(x.tab, 'otazka'); await W.until(x.tab, 'hra'); };
+    const left = (x) => x.tab.evaluate(() => window.__hra.clock.until - Date.now());
+    const turnOf = (x) => x.tab.getAttribute('.du', 'data-turn');
+    // 1. Hráč nestihne Konec tahu: po konci času je na tahu soupeř a je to vidět na obou telefonech
+    await toCards(me);
+    await me.tab.waitForTimeout(Math.max(0, await left(me)));
+    await me.tab.waitForFunction(() => document.querySelector('.dx-chip-me:not([hidden])')?.textContent === '0:00' || document.querySelector('.du').dataset.turn !== 'me', null, { timeout: 5000 });
+    await me.tab.waitForFunction(() => document.querySelector('.du').dataset.turn !== 'me' && window.__hra.waiting() === false, null, { timeout: 12000 });
+    await me.tab.waitForSelector('.dx-chip-me', { state: 'hidden', timeout: 3000 }); // vlastní čas po konci tahu zmizí
+    // 2. Soupeř zahraje kartu těsně před koncem a spojení vypadne: karta propadne a obrazovka se srovná podle serveru
+    await toCards(he);
+    const turn = hra.state.st.turn;
+    await he.tab.waitForTimeout(Math.max(0, await left(he) - 6000));
+    he.net.off = true;
+    await W.play(he.tab, 'hra');
+    await he.tab.waitForTimeout(Math.max(0, await left(he) + 5000));
+    he.net.off = false;
+    await W.until(me.tab, 'okruh', 20000);
+    await he.tab.waitForFunction(() => document.querySelector('.du').dataset.turn !== 'me' && !window.__hra.pending(), null, { timeout: 12000 });
+    assert.notEqual(hra.state.st.turn, turn);
+    // 3. Hráč může v dalším tahu normálně hrát a hra se dohraje
+    await toCards(me);
+    await W.endTurn(me.tab);
+    await W.until(he.tab, 'okruh');
+    assert.equal(await turnOf(he), 'me');
+    await W.giveUp(me.tab, he.tab);
+    assert.equal(hra.status, 'konec');
+    assert.deepEqual(w.server.log, []);
+    for (const x of w.windows) assert.deepEqual(x.problems, []);
 });
 
 // Nová aplikace proti databázi před aktualizací 103 (nejdřív se nasazuje aplikace): Odveta bez míchání. Míchání má e2e-duel-michani.test.js
