@@ -37,11 +37,12 @@
         isNode ? require('./duel-lekce-ui.js') : root.MudrlantDuelLekceUi,
         isNode ? require('./duel-odmeny.js') : root.MudrlantDuelOdmeny,
         isNode ? require('./duel-odmeny-ui.js') : root.MudrlantDuelOdmenyUi,
+        isNode ? require('./duel-hnizdo-ui.js') : root.MudrlantDuelHnizdoUi,
         isNode ? require('./duel-hrdina-ui.js') : root.MudrlantDuelHrdina
     );
     if (isNode) module.exports = api;
     else root.MudrlantDuelUI = api;
-})(typeof self !== 'undefined' ? self : this, (K, Duel, Boti, Balicek, Alba, Karta, Deska, Otazka, Kroky, Zaznam, Pohyb, Tahani, Nahled, Vyber, Texty, Navod, LekceUi, Odmeny, OdmenyUi, Hrdina) => {
+})(typeof self !== 'undefined' ? self : this, (K, Duel, Boti, Balicek, Alba, Karta, Deska, Otazka, Kroky, Zaznam, Pohyb, Tahani, Nahled, Vyber, Texty, Navod, LekceUi, Odmeny, OdmenyUi, HnizdoUi, Hrdina) => {
     'use strict';
     const R = K.RULES;
     const { ART, esc, img } = Karta;
@@ -65,7 +66,7 @@
         const kept = old && !old.play && !(old.pick || []).length ? { ...old, pick: null } : old;
         // Příprava hry s kamarádem platí, jen dokud je otevřená (duel-lide-ui.js), příště se začíná výběrem soupeře
         const prep = kept && kept.foe && !K.BOTS[kept.foe] ? { ...kept, foe: '', friend: null, step: '' } : kept;
-        return { ...empty, prep, game, last: raw.last || null, tips: raw.tips || {}, hero: typeof raw.hero === 'string' ? raw.hero : '', ...(raw.due ? { due: Odmeny.dueOf(raw.due) } : {}), ...(raw.lide ? { lide: raw.lide } : {}), ...(raw.owed ? { owed: Odmeny.owedOf(raw.owed) } : {}) };
+        return { ...empty, prep, game, last: raw.last || null, tips: raw.tips || {}, hero: typeof raw.hero === 'string' ? raw.hero : '', ...(raw.due ? { due: Odmeny.dueOf(raw.due) } : {}), ...(raw.nest ? { nest: Odmeny.waitOf(raw.nest) } : {}), ...(raw.lide ? { lide: raw.lide } : {}), ...(raw.owed ? { owed: Odmeny.owedOf(raw.owed) } : {}) };
     };
     // Hráč z minulé hry pro odvetu: základ výdrže hrdiny se mezi verzemi může změnit, polovina Pouta navíc zůstává
     const rematchOf = (mine) => {
@@ -126,7 +127,21 @@
         const quiz = Otazka.create({ topicOf: deps.topicOf, showImage: deps.showImage, renderIcons: deps.renderIcons });
         const foeName = () => (G ? Deska.foeShort(G.foe) : 'Soupeř');
         Alba.connect({ state: deps.nestState, today: deps.today, busy: () => busy });
-        const odmeny = Odmeny.create({ today: deps.today, nestState: deps.nestState, ...deps.odmeny });
+        // Velké odhalení milníku za výhry (oddíl 114): nad výsledkem hry i nad výběrem soupeře, tam až po oslavách aplikace
+        const milniky = HnizdoUi.createReveal({
+            show: (html) => { let el; if (G) { modal(html); el = board.modal(); } else el = openFloat(html); if (deps.tintNest) deps.tintNest(el); },
+            hide: () => { if (G) modal(''); else closeFloat(); }, shown: () => Boolean(deps.appContent.querySelector('[data-duel-milnik]')),
+            ready: () => (deps.getScreen() !== 'duel' || (G && G.st.phase !== 'over') || (lide && (lide.waiting() || lide.mixing())) ? -1
+                : (G ? modalOpen() : deps.appContent.querySelector('[data-duel-float]') || (deps.windowOpen && deps.windowOpen())) ? 0 : 1),
+            sound: () => deps.sound.play('record'), toast: (text) => deps.showToast(Karta.glue(text))
+        });
+        const toNest = deps.odmeny && deps.odmeny.nest;
+        const odmeny = Odmeny.create({
+            today: deps.today, nestState: deps.nestState, now, ...deps.odmeny,
+            ...(toNest ? { nest: (due, level) => { const got = toNest(due, level); if (got && got.goals && got.goals.length) milniky.hold(); return got; } } : {}),
+            // Hry, jejichž odměna čeká na Hnízdo účtu: bez parametru přečíst, s ním uložit
+            waiting: (...value) => { if (value.length) { if (value[0].length) [save.nest] = value; else delete save.nest; deps.write(save); } return save.nest || []; }
+        });
 
         // --- Ukládání ---
         // Skončená hra se s odměnou zapíše najednou, ještě než se ukáže poslední animace
@@ -141,7 +156,14 @@
         };
         const settle = (due) => { const prize = odmeny.settle(due); if (save.due) { delete save.due; deps.write(save); } return prize; };
         // Odměna za hru, u které hráč okno výsledku neviděl (zavřel aplikaci nebo odešel během poslední animace)
-        const settleLate = () => { const text = save.due ? OdmenyUi.lateText(settle(save.due)) : ''; if (text) deps.showToast(Karta.glue(text)); };
+        // i odměny, které čekaly na Hnízdo účtu. big = duel se právě otevřel, milníky ukáže velké odhalení nad výběrem soupeře
+        const settleLate = ({ big = false } = {}) => {
+            const prize = save.due ? settle(save.due) : null;
+            const nest = HnizdoUi.sum([prize && prize.nest, ...odmeny.nestLate()]);
+            const text = prize ? OdmenyUi.lateText({ ...prize, nest }, { big }) : HnizdoUi.lateText(nest, { big, lead: 'Z duelů máš do Hnízda' });
+            if (text) deps.showToast(Karta.glue(text));
+            if (big && nest) milniky.plan(nest.goals, 900);
+        };
         const say = (text, time = 1500) => {
             clearTimeout(sayTimer);
             board.panel(`<span>${esc(text)}</span>`, 'note');
@@ -583,18 +605,20 @@
             // Po první skutečné hře se jednou nabídne lekce Taktika (pak už je jen pod tlačítkem Lekce)
             const offer = !G.net && !lessonSeen('duelTaktika');
             if (offer) seeLesson('duelTaktika');
+            const view = odmeny.nestView();
             layer(`<div class="du-sheet du-sheet-end du-end-${result}${offer ? ' du-end-offer' : ''}${prize ? ' du-end-prize' : ''}" data-duel-result="${result}" role="dialog" aria-label="Konec hry">
                 <span class="du-end-glow" aria-hidden="true"></span>${img(`${ART}/${art}.webp`, 'du-end-art')}
                 <h2>${TITLE[result]}</h2><p>${esc(whyEnd(st, result))}</p>
                 <dl class="du-end-sides" data-du-end-hp>${endSide(st, ME, mood(ME))}${endSide(st, FOE, mood(FOE))}</dl>
                 <dl class="du-end-stats"><div><dt>Tvoje správné odpovědi</dt><dd>${G.count.ok} z ${G.count.asked}</dd></div><div><dt>Počet tvých tahů</dt><dd>${st.n[ME]}</dd></div></dl>
-                ${OdmenyUi.prizeHtml(prize, deps.nestState())}${G.net ? G.net.endNote() : ''}
+                ${OdmenyUi.prizeHtml(prize, deps.nestState(), view)}${G.net ? G.net.endNote() : ''}
                 ${offer ? LekceUi.offerHtml : ''}
                 <div class="du-end-actions">${G.net ? G.net.endActions() : `<button type="button" class="dv-go" data-duel-act="rematch"><i data-lucide="swords"></i>Odveta</button><div class="du-end-row"><button type="button" class="dv-go dv-go-light" data-duel-act="new-deck">Nový balíček</button><button type="button" class="dv-go dv-go-light" data-duel-act="other-foe">Jiný soupeř</button></div><button type="button" class="du-textbtn" data-duel-act="leave">Zavřít duel</button>`}</div>
             </div>`);
             OdmenyUi.mount(board.layer(), prize, { calm: deps.reducedMotion() });
+            if (prize && prize.nest) milniky.plan(prize.nest.goals, deps.reducedMotion() ? 700 : 1700);
             if (G.net) G.net.endShown(board.layer(), deps.reducedMotion());
-            board.live(`${TITLE[result]}. ${whyEnd(st, result)}${OdmenyUi.speech(prize)}${G.net ? G.net.endSpeech() : ''}`);
+            board.live(`${TITLE[result]}. ${whyEnd(st, result)}${OdmenyUi.speech(prize, view)}${G.net ? G.net.endSpeech() : ''}`);
         };
 
         // --- Okno nad hrou: detail karty, nabídka, vzdání ---
@@ -623,7 +647,7 @@
             if (lide) lide.clock();
             return el;
         };
-        const openBox = (html, label) => { openFloat(`<div class="du-veil" data-duel-act="close"></div><div class="du-box" role="dialog" aria-label="${esc(label)}">${html}</div>`); };
+        const openBox = (html, label) => openFloat(`<div class="du-veil" data-duel-act="close"></div><div class="du-box" role="dialog" aria-label="${esc(label)}">${html}</div>`);
         const closeFloat = () => { const el = deps.appContent.querySelector('[data-duel-float]'); if (el) el.remove(); return Boolean(el); };
         // Zavřel ho hráč, ne jiné okno
         const dismiss = () => {
@@ -753,7 +777,7 @@
             use: () => doSelected(undefined), info: () => { const c = sel && byU(sel.u); if (c) openCard(c); }, clover: () => { if (myMain() && !busy) select(sel && sel.kind === 'clover' ? null : { kind: 'clover' }); },
             env: () => { if (canDrop()) doSelected(undefined); else if (G.st.env) openCard({ id: G.st.env.id }); },
             secret: (el) => { const x = G.st.p[Number(el.dataset.side)].secrets[Number(el.dataset.i)]; if (x && (x.open || Number(el.dataset.side) === ME)) openCard({ id: x.id, foe: Number(el.dataset.side) === FOE }); else say('Soupeř má nastraženou Lest. Která to je, uvidíš, až se v tvém tahu spustí.', 2600); },
-            end: () => endTurn(), log: () => openLog(), menu: () => { if (lekce.active()) leaveLesson(); else if (G.st.phase === 'over') leave(); else openMenu(); }, close: () => modal(''), leave: () => leave(), concede: () => askConcede(), 'concede-yes': () => concede(),
+            end: () => endTurn(), log: () => openLog(), menu: () => { if (lekce.active()) leaveLesson(); else if (G.st.phase === 'over') leave(); else openMenu(); }, close: () => { if (!milniky.next()) modal(''); }, leave: () => leave(), concede: () => askConcede(), 'concede-yes': () => concede(),
             rematch: () => rematch(), 'new-deck': () => { const foe = G.foe; endGame(); newPrep({ foe, step: 'prehled' }); vyber.render(); }, 'other-foe': () => { endGame(); newPrep({}); vyber.render(); }, 'lekce-konec': () => leaveLesson(),
             'net-back': () => { if (G) persist(); showPeople(); }, 'net-photo': () => { if (G.net) G.net.photo(); }, 'net-odveta': () => { if (G.net) G.net.rematch(); }
         };
@@ -767,7 +791,7 @@
             if (name === 'navod') { if (actEl.dataset.page) navod.go(Number(actEl.dataset.page)); else openNavod(); return; }
             if (name === 'lekce') { closeFloat(); startLesson(actEl.dataset.id); return; }
             if (!G || !board.root()) {
-                if (name === 'close') { dismiss(); return; }
+                if (name === 'close') { if (!milniky.next()) dismiss(); return; }
                 const doIt = name && (vyber.actions[name] || (lide && lide.actions[name]));
                 if (doIt) doIt(actEl);
                 return;
@@ -915,14 +939,14 @@
             vyber.render();
             if (early) deps.showToast(Karta.glue('Lekci najdeš znovu pod tlačítkem Lekce.'));
         };
-        const endGame = () => { lekce.close(); if (G && G.net) G.net.close(); stopClock(); clearTimeout(sayTimer); sayTimer = 0; if (G) clearTimeout(G.lateTimer); run += 1; if (G) tahani.clear(); pohyb.clear(); G = null; sel = null; busy = false; board.unmount(); };
+        const endGame = () => { milniky.flush(); lekce.close(); if (G && G.net) G.net.close(); stopClock(); clearTimeout(sayTimer); sayTimer = 0; if (G) clearTimeout(G.lateTimer); run += 1; if (G) tahani.clear(); pohyb.clear(); G = null; sel = null; busy = false; board.unmount(); };
 
         const open = () => {
             // Z hry nebo lekce mohla hráče odvést jiná obrazovka aplikace: rozehraná hra se čte znovu z uložené, lekce se zahodí
             if (G) endGame();
             save = parseSave(deps.read(), deps.uid());
             if (lide && lide.uid !== deps.uid()) { lide.close(); lide = null; }
-            settleLate();
+            settleLate({ big: true });
             deps.setScreen('duel');
             bind();
             tidyCards();
@@ -959,7 +983,7 @@
         const leave = () => { if (G) persist(); endGame(); closeFloat(); if (lide) lide.close(); deps.setScreen('home'); deps.renderHome(); settleLate(); };
         // Zpět (šipka v hlavičce, tlačítko telefonu): zavře okno, z hry nabídka, z výběru o krok zpět, jinak ven
         const back = () => {
-            if (dismiss() || (lide && lide.over())) return true;
+            if (milniky.next() || dismiss() || (lide && lide.over())) return true;
             if (G) { if (modalOpen()) modal(''); else if (lekce.active()) leaveLesson(); else if (G.st.phase === 'over') leave(); else openMenu(); return true; }
             if (save.prep && vyber.back()) return true;
             leave();
@@ -1029,7 +1053,7 @@
         // Míchání před Odvetou je pro aplikaci součást hry: oslavy, obnovení na novou verzi i odkaz z pozvánky počkají
         const mixing = () => Boolean(lide && lide.mixing() && deps.getScreen() === 'duel');
 
-        return { open, back, leave, place, isPlaying: () => isPlaying() || mixing(), withHuman: () => withHuman() || mixing(), joinPeople, showPeople, openGuided, news, board: () => board, state: () => (G ? G.st : null), openCard };
+        return { open, back, leave, place, revealing: () => milniky.busy(), isPlaying: () => isPlaying() || mixing(), withHuman: () => withHuman() || mixing(), joinPeople, showPeople, openGuided, news, board: () => board, state: () => (G ? G.st : null), openCard };
     };
 
     return { SAVE_V, HOLD_MS, THINK_MS, parseSave, rematchOf, whyNoPlay, whyNoAttack, whyNotTarget, createController };

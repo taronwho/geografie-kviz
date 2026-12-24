@@ -1637,7 +1637,7 @@
         // Odměny za Karetní duel (nest-duel-odmeny-ui.js, oddíl 114)
         const duelOdmeny = DuelOdmenyUi.create({
             eggImg, img, isHome, load, Nest, now, Pack, packNews, save, today, idle: () => !busy && Boolean(root()), view: () => view,
-            render: (...args) => render(...args), superNews: (...args) => superNews(...args)
+            render: (...args) => render(...args), superNews: (...args) => superNews(...args), offerChip: () => offerChip()
         });
         // Výměny mezi hráči, výměna tvorů a karet a Burza (docs/SOVICKA.md oddíly 33, 33b a 34): nest-burza-ui.js createFlows
         const KartaUi = BurzaKarta ? BurzaKarta.create({ Binder, deps, duel, Nest, load, today }) : null;

@@ -184,8 +184,8 @@
         if (game.result !== 'loss') piece(state, content, on, key);
         grant(state, key, on, content);
         tidy(state, state.dv, game.result === 'win' ? { [on]: [id] } : {});
-        // Materiál a dvě běžné věci navíc za první výhru dne mají vlastní klíč, na obou telefonech stejný
-        if (game.result === 'win' && !has(state.g, firstKey(on))) {
+        // Materiál a dvě běžné věci navíc za první výhru dne mají vlastní klíč, na obou telefonech stejný. Hra nad denní počet je nedá
+        if (game.result === 'win' && has(state.g, key) && !has(state.g, firstKey(on))) {
             const extra = {};
             for (let k = 0; k < DUEL_FIRST.mats; k++) piece(state, extra, on, `${firstKey(on)}|${k}`);
             for (let k = 0; k < DUEL_FIRST.items; k++) basic(state, extra, `${firstKey(on)}|vec${k}`);
