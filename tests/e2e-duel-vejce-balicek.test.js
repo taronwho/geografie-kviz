@@ -100,6 +100,7 @@ test('Vejce v balíčku: přidat, změnit vzhled i druh, druhé nejde, a všechn
         await closed(tab);
         assert.deepEqual((await othersOf(tab)).filter(id => K.EGGS[id]), ['vejce-super']);
         await swapWindow(tab, 'vejce-super');
+        await tab.click(`[data-duel-act="swap-kind"][data-id="${K.OTHERS[before[2]].k}"]`);
         await tab.click(`[data-duel-act="swap-to"][data-id="${before[2]}"]`);
         await closed(tab);
         assert.deepEqual((await othersOf(tab)).sort(), [...before].sort(), `${label}: zpátky původní šestice`);
@@ -168,7 +169,7 @@ test('Vejce ve hře: z přípravy na pole, vylíhnout, dohrát a Odveta se stejn
 
     const browser = await launch();
     t.after(() => browser.close());
-    const { context, tab, problems } = await P.open(browser, { nest, tempo: 0.01, save: { v: Ui.SAVE_V, uid: P.ME, prep: { ...prep, play: good.play }, game: null, last: { foe: 'oriska' }, tips: { tazeni: 1 } } });
+    const { context, tab, problems } = await P.open(browser, { nest, tempo: 0.01, save: { v: Ui.SAVE_V, uid: P.ME, prep: { ...prep, play: good.play, hrano: false }, game: null, last: { foe: 'oriska' }, tips: { tazeni: 1 } } });
     await openDeck(tab);
     await swapWindow(tab, place);
     await tab.click('.ve-row');

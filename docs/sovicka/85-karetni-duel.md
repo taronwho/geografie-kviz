@@ -164,7 +164,7 @@ Starší návrh (kruh tří Sovy → Plazi → Ptáci → Sovy bez bezobratlých
 - **Vlastní karty** (85.0 body 2 a 3, mláďata ve fázi 1 až 3 jen když je hráč zvolí, v základní síle): tvorové z Hnízda (`state.c` ve hnízdě, domovech a Sovím lese), karty ze Sbírky karet
   (`state.sb`, z balíčků, Burzy a výměn). Data Hnízda nemají pole `ka`: karty tvorů jsou v tvorech (`c.card`, karty vejce a fází
   `c.ke`), Sbírka karet v `state.sb`, Album sbírky (druh a barva, kterou hráč kdy měl) v `state.al`.
-- **Víc než 12 vlastních druhů:** hra navrhne 12 nejsilnějších a hráč je může vyměnit. Více tvorů stejného druhu: navrhne se
+- **Víc než 12 vlastních druhů:** hra navrhne 12 nejsilnějších a hráč je může vyměnit (proti botům jich od 24. 12. 2026 losuje 12, 85.45). Více tvorů stejného druhu: navrhne se
   nejsilnější, hráč může zvolit jiného (třeba oblíbené jméno).
 - **Chybějící místa** (m = 12 − vlastní druhy) se doplní výběrem z půjčených karet. V kole si hráč nechá nejvýš 4 karty
   (`RULES.DRAFT_PICK_MAX`) z nabídky o 2 větší (`RULES.DRAFT_EXTRA`), protože 6 karet se na telefon vejde ve dvou řadách po třech
@@ -1397,6 +1397,7 @@ s obrazovkou duelu (85.28). Testy `tests/duel*.test.js`, simulace `scripts/duel-
 | `duel-okruhy.js` | `MudrlantDuelOkruhy` | 115 okruhů s aspoň 30 známými položkami, generuje `node scripts/duel-okruhy.js`, test hlídá shodu s daty |
 | `duel.js` | `MudrlantDuel` | engine: nová hra, akce, okruhy v tahu, co strana vidí |
 | `duel-balicek.js` | `MudrlantDuelBalicek` | návrh vlastních tvorů, výběr půjčených karet, nabídka dalších karet, body síly a skrytá úroveň, skladba vzácností pro bota |
+| `duel-losovani.js` | `MudrlantDuelLosovani` | losování výchozího balíčku a tlačítko Namíchat (85.45) |
 | `duel-hnizdo.js` | `MudrlantDuelHnizdo` | vlastní karty a hrdina z dat Hnízda přes funkce Hnízda (`phaseOf`, `traitsOf`, `talentStars`, `partnerId`, `oboryOf`, `collectionList`, `partakAccuracy`) |
 | `duel-boti.js` | `MudrlantDuelBoti` | balíček a tahy botů, dohrání hry botů |
 
@@ -1873,6 +1874,8 @@ slova, čísla a tvrzení návodu proti enginu, ikony), `tests/e2e-duel.test.js`
 otevírá, a že se vejde na 360 × 640 a 390 × 780).
 
 ### 85.32 Příprava balíčku: rovnou hotový, jedno tlačítko Hrát (22. 12. 2026)
+
+**Změněno 24. 12. 2026:** balíček už nedoplňuje doporučení hry, ale losování ze všech karet, a vedle Hrát je tlačítko Namíchat (85.45).
 
 Hráči vadilo, že při výběru nevidí všechny své tvory a že přehled s prázdnými místy a třemi tlačítky nedává najevo, co má udělat.
 Měřítko nové podoby: kdo hru vidí poprvé, do dvou sekund ví, co má udělat, a může hned hrát.
@@ -2901,3 +2904,50 @@ proměnnou `RULE`. S `MOTOR=hra` stejné skripty měří skutečnou hru.
 **Testy:** `tests/duel-odkryti.test.js` (pravidlo, vlastnosti, staré hry, vypnutí jednou řádkou), `tests/duel-boti.test.js` (jen hrdina je proti střednímu
 i těžkému botovi výrazně nejhorší), `tests/duel-ui.test.js` (uložené hry z předchozích verzí), `tests/duel-nahled.test.js`, `tests/duel-lekce.test.js` a
 `tests/e2e-duel-novinka.test.js` (okno Nová pravidla).
+
+### 85.45 Namíchat a losování ze všech karet (24. 12. 2026)
+
+Uživatel chtěl jedno tlačítko, které namíchá novou sestavu, a k tomu, aby se při zamíchání „opravdu dávaly náhodné karty ze všech možných“.
+Pořád totiž vídal tutéž Lest a Rozkvetlou louku. Měly to na svědomí dvě věci:
+
+1. **Balíček se po hře neměnil.** Semínko `prep.seed` měnilo jen Nový balíček a Jiný soupeř. Kdo z hotové hry odešel šipkou nebo zavřel
+   aplikaci, dostal příště stejných 18 karet.
+2. **Hra vybírala „nejlepší“ karty z nabídky.** Nabídka devíti karet byla rovnoměrná, ale výchozí šestka z ní skoro vždy vzala všech pět
+   Pomůcek a k nim jednu Lest. Prostředí přišlo jen v 12 až 14 % balíčků, skoro vždy Starý dub, Ledová kra a Sopečná jeskyně nikdy.
+
+**Tlačítko Namíchat** je dole vedle Hrát, protože se týká celého balíčku. Jedním klepnutím (bez potvrzení) dá jiných 18 karet a rozdá je od
+tlačítka, s omezeným pohybem se jen vymění. Jak se hraje je vedle něj stejně malé, ikona nad nápisem, ať na Hrát zbude místo i na 320 px.
+
+**Losování** (`duel-losovani.js`, `Vyber.remix` a `Vyber.autofill`), všechno ze semínka, takže sestava po návratu zůstane:
+
+| Karty | Proti botům | Proti lidem (server nabídku ověřuje, 98.5) |
+|---|---|---|
+| Ostatní karty (6) | náhodně ze všech 28, nejvýš 1 Prostředí a 3 Lsti (tolik jich mohlo být i v dřívější nabídce) | náhodných 6 z 9 nabídnutých |
+| Půjčení tvorové | náhodně ze všech 58 běžných a vzácných druhů (85.0 bod 4), nejvýš 5 levných a 7 drahých i s vlastními, aspoň 2 levní | náhodně z nabídky kola |
+| Vlastní dospělí tvorové | všichni. Kdo jich má víc, než se vejde (12, z nich 4 levní a 5 drahých), dostane náhodné z nich | sám dá doporučenou sestavu, Namíchat losuje ze všech |
+| Vejce | samo nepřijde, přidané při míchání zůstane | stejně |
+
+- **Ruční výběr** ve Změnit tvory (`prep.pick`) platí přesně i na další hru. Při Namíchat zůstane, když v něm hráč nechal schválně místo pro
+  půjčené, nebo když nikdo další dospělý není (`keepsOwn`). Plná ručně složená sestava se losuje znovu ze všech vlastních. Nejsilnější vlastní
+  vrátí tlačítko Doporučená sestava.
+- **Nová hra, nové karty:** přípravu, se kterou se hrálo, označí `prep.hrano` a při dalším otevření duelu se vylosuje nová proti stejnému
+  soupeři. Odveta hraje dál se stejnými 18 kartami.
+- **Výměna ostatní karty** proti botům nabízí všechny ostatní karty hry v záložkách Pomůcky, Prostředí a Lsti (`kindsFor`), seznam se posouvá
+  uvnitř okna. Plný druh místo karet řekne proč. Proti lidem a u půjčených tvorů je výměna jako dřív (zbytek nabídky).
+- **Server:** `Vyber.plan` pozná hru proti botovi podle `prep.foe`. Ověření na serveru soupeře nedostává (`Priprava.cleanChoice`), takže tam
+  vždycky platí nabídka ze semínka od serveru. Edge Function ani databáze se neměnily.
+
+**Změřeno** (10 000 nových balíčků nováčka): každá Pomůcka je v 25 až 27 % balíčků, každé Prostředí v 11 až 12 % (některé v 90 %
+balíčků), každá Lest v 24 až 25 % a každý půjčovaný druh ve 20 až 21 %.
+
+| Výhry proti všem devíti botům (3 150 her na políčko) | Dřívější doporučený balíček | Losovaný | Losovaný s nejsilnější ručně vybranou šestkou |
+|---|---|---|---|
+| Nováček bez tvorů | 74 % | 66 % | 74 % |
+| 2 vlastní tvorové | 76 % | 71 % | 76 % |
+| 7 vlastních tvorů | 73 % | 69 % | 78 % |
+
+Hráč tu hraje jako střední bot a správně odpoví na 60 % otázek. Náhodný balíček je tedy o 4 až 8 bodů slabší než dřívější doporučený, i na těžké
+boty ale zbývá kolem poloviny her. Volný výběr šestky to jen dorovná, novou výhodu nedává.
+
+**Testy:** `tests/duel-losovani.test.js` (stejná šance všech karet, stropy, různost po sobě, vlastní tvorové, ruční výběr, vejce, přijetí serverem),
+`tests/e2e-duel.test.js` (Namíchat a okno výměny na 320, 360 a 390 px), `tests/e2e-duel-michani.test.js` (Namíchat před Odvetou).

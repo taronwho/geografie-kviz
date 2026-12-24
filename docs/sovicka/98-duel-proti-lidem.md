@@ -176,7 +176,7 @@ Skládat otázky rovnou na serveru by šlo později: `createRoundData` je dnes u
   ceny. Server načte Hnízdo z účtu (`bonus_progress`, část `hnizdo`) a karty složí stejným kódem jako aplikace (`DuelHnizdo.deckFromNest`,
   `Balicek.buildDeck`, `Duel.validateDeck`). Tím je ověřené všechno najednou: dospělost, talent, Pouto, obory, vlastní karty vajec i počet rad.
 - **Nabídka půjčených a dalších karet** je dnes ze semínka v telefonu. Proti lidem semínko přidělí server a platí, dokud hráč nabídku nepoužije.
-  Zrušením přípravy se tedy lepší nabídka nevylosuje.
+  Zrušením přípravy se tedy lepší nabídka nevylosuje. Tlačítko Namíchat (85.45) tu losuje jen z téhle nabídky.
 - **Hnízdo se nestihlo uložit do účtu:** aplikace ho před přípravou uloží. Když to nejde, řekne „Hnízdo se ještě neuložilo do účtu. Zkus to za chvíli.“
   Stejnou situaci už řeší výměny a Burza.
 - **Hnízdo se během hry změní** (prodej, nový den, tvor dospěje): rozehrané hry se to netýká, balíček je od začátku zmrazený. Totéž platí pro
@@ -857,10 +857,10 @@ Schválil uživatel 23. 12. 2026. Server je v 98.25. Logika bez obrazovky je v `
 | nic nezměnil, nebo změny vrátil | `duel_rematch_ready` s `p_novy: false`, nic se neověřuje |
 | balíček změnil | nejdřív `balicek` (Edge Function ho porovná s Hnízdem), potom `duel_rematch_ready` s `p_novy: true` |
 | ověření nejde, odmítlo se, nebo se nestihlo | hraje se s minulým a hráč to vidí: „Nový balíček se nepodařilo ověřit. Hraješ s minulým.“ |
-| hra se hrála na jiném zařízení a tenhle telefon minulý balíček nezná | složí doporučený ze stejné nabídky karet a vždycky ho nechá ověřit |
+| hra se hrála na jiném zařízení a tenhle telefon minulý balíček nezná | vylosuje jiný ze stejné nabídky karet a vždycky ho nechá ověřit |
 
 - Minulý balíček si telefon pamatuje v uložené hře (`lide`: číslo hry, nabídka, volba). Přepíše se, až když nová hra opravdu začne,
-  a jen tím, s čím ji server založil (pole `novy`). Když to telefon neví, minulý balíček zapomene a příště nechá ověřit doporučený.
+  a jen tím, s čím ji server založil (pole `novy`). Když to telefon neví, minulý balíček zapomene a příště nechá ověřit nový.
 - Upravený balíček z Odvety, která nezačala, se nabídne v příští hře proti člověku i s půjčenými kartami (`lide.next`).
 - Když aplikace jde na pozadí, změněný balíček se ověří hned, protože v pozadí by telefon na konci času už nic poslat nemusel.
 

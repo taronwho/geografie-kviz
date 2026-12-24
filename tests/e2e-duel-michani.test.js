@@ -86,8 +86,12 @@ test('Míchání před Odvetou: kdo ji zmáčkne, vidí minulý balíček, oba m
     await b.waitForSelector('.dv-swap');
     await looks(b, 'michani-okno-vymena', async (label) => assert.equal(await chipFree(b), '', label));
     await b.click('[data-duel-act="swap-to"]');
+    const swapped = await deckOf(b);
+    assert.notDeepEqual(swapped, setup(hra, W.B));
+    // Namíchat losuje jen z nabídky od serveru, takže balíček projde ověřením (85.45)
+    await b.click('[data-duel-act="namichat"]');
     const mine = await deckOf(b);
-    assert.notDeepEqual(mine, setup(hra, W.B));
+    assert.notDeepEqual(mine, swapped);
     await b.click('[data-duel-act="hrdina"]');
     await b.click('[data-duel-hrdina] .hr-one[aria-checked="false"]');
     await b.click('[data-duel-act="hrdina-ok"]');

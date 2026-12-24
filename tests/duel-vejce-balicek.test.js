@@ -55,7 +55,7 @@ test('nejvýš jedno vejce: jiná karta se za druhé vyměnit nedá, vejce za ji
     for (const id of p.others.slice(1)) {
         assert.deepEqual(Vyber.eggsFor(p, id), []);
         assert.equal(Vyber.exchange(p, next, id, 'vejce-vzacne'), next, 'druhé vejce se do balíčku nedostane');
-        assert.equal(Vyber.spareFor(p, id).length, R.OTHER_OFFER - R.OTHERS + 1, 'karty z nabídky jdou vyměnit dál');
+        assert.ok(Vyber.spareFor(p, id).length >= 12, 'ostatní karty jdou vyměnit dál');
     }
     assert.deepEqual(Vyber.eggsFor(p, 'vejce-bezne'), ['vejce-vzacne', 'vejce-super']);
     [next, p] = [Vyber.exchange(p, next, 'vejce-bezne', 'vejce-super'), null];

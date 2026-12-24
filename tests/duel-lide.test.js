@@ -142,6 +142,7 @@ test('balíček: Hnízdo se nejdřív uloží, prázdná verze karet hru nezačn
 });
 
 test('celá partie: co telefon ukázal, sedí se serverem, nic se nesrovnává a oba mají stejný konec', async () => {
+    const sum = { calls: 0, actions: 0 };
     for (let round = 0; round < 3; round++) {
         const w = await world({ nests: round % 2 ? { [A]: null, [B]: L.playerNest() } : undefined });
         const hra = await w.start();
@@ -154,12 +155,14 @@ test('celá partie: co telefon ukázal, sedí se serverem, nic se nesrovnává a
         }
         const [x, y] = w.phones.map(p => p.game.over.vysledek);
         assert.ok({ win: 'loss', loss: 'win', draw: 'draw' }[x] === y, `${x} a ${y}`);
-        // Karty jdou v dávkách: volání serveru je výrazně méně než akcí
         const calls = w.phones.flatMap(p => p.tahy());
-        const actions = calls.reduce((sum, c) => sum + c.body.akce.length, 0);
-        assert.ok(calls.length < actions * 0.85, `${calls.length} volání na ${actions} akcí`);
+        sum.calls += calls.length;
+        sum.actions += calls.reduce((n, c) => n + c.body.akce.length, 0);
         assert.ok(calls.some(c => c.body.akce.length === 1 && c.body.akce[0].type === 'topic' && c.body.akce[0].data), 'okruh a otázka jdou jedním voláním');
     }
+    // Karty jdou v dávkách: volání serveru je výrazně méně než akcí (běžně kolem 0,65, bez dávek 1). Počítá se ze všech partií
+    // dohromady: na vytíženém počítači odpovídá server později a v jedné krátké partii vyšlo i 0,9
+    assert.ok(sum.calls < sum.actions * 0.9, `${sum.calls} volání na ${sum.actions} akcí`);
 });
 
 test('ztracená žádost i ztracená odpověď: totéž volání znovu, provede se jednou a nic neposkočí', async () => {

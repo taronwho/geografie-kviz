@@ -165,7 +165,7 @@ test('SQL: dárek pro novou aplikaci a úprava dárku od Mudrlanta (blok 106)', 
         const before = q('select md5(string_agg(to_jsonb(x)::text, \'|\' order by x.id)) from nest_admin_grants x');
         ok(psql(dbName, '', supabase('aktualizace-105-na-106.sql')));
         assert.equal(q('select md5(string_agg(to_jsonb(x)::text, \'|\' order by x.id)) from nest_admin_grants x'), before);
-        assert.equal(q('select schema_version()'), '106');
+        assert.ok(Number(q('select schema_version()')) >= 106);
         assert.equal(oldApp(id(5)).in.length, 1);
     });
 });

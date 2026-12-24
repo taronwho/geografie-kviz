@@ -118,7 +118,8 @@ const byCost = (test) => K.SPECIES_IDS.filter(id => Nest.SPECIES[id] && test(K.S
 test('volba vlastních tvorů: 0, 3 i 12 platí přesně, bez volby doporučená sestava, další karty změna nezahodí', () => {
     const species = [...byCost(c => c <= 2).slice(0, 5), ...byCost(c => c >= 3 && c <= 4).slice(0, 8), ...byCost(c => c >= 5).slice(0, 4)];
     const state = nestWith(species);
-    const base = { seed: 'volba', play: 'h', foe: 'oriska', step: 'prehled', pick: null, picks: [], others: [] };
+    // Proti lidem dává hra sama doporučenou sestavu, proti botům losuje (tests/duel-losovani.test.js)
+    const base = { seed: 'volba', play: 'h', foe: 'clovek', step: 'prehled', pick: null, picks: [], others: [] };
     const start = Vyber.plan(state, P.DAY, base);
     assert.equal(start.species.length, species.length);
     assert.deepEqual(start.own.map(c => c.id), start.recommended, 'předvybraná je doporučená sestava');
@@ -164,28 +165,31 @@ test('sestava z minula: kdo z ní mezitím odešel, toho nahradí další z dopo
 });
 
 test('výměna jedné karty: jen za kartu z téže nabídky, ostatní karty i nabídky zůstanou', () => {
-    const state = Nest.parse(P.nestOf(4));
-    let prep = Vyber.autofill(state, P.DAY, { seed: 'vymena', foe: 'oriska', step: 'prehled', picks: [], others: [] });
-    let p = Vyber.plan(state, P.DAY, prep);
-    const used = () => [...p.own.map(c => c.id), ...p.borrowed, ...p.others];
-    for (const id of [...p.borrowed, ...p.others]) {
-        const spare = Vyber.spareFor(p, id);
-        const offers = p.rounds.map(r => r.offer);
-        const round = p.rounds.find(r => r.picks.includes(id));
-        assert.equal(spare.length, round ? round.show - round.pick : p.otherOffer.length - R.OTHERS, id);
-        assert.ok(spare.every(x => !used().includes(x)), `${id}: nabídka nemá nic, co už v balíčku je`);
-        const next = Vyber.exchange(p, prep, id, spare[0]);
-        const after = Vyber.plan(state, P.DAY, next);
-        assert.ok(after.ready, `${id}: balíček zůstal hotový`);
-        assert.ok(!Vyber.deckOf(after).error);
-        assert.deepEqual(after.rounds.map(r => r.offer), offers, `${id}: ostatní nabídky se nepřelosovaly`);
-        const was = used();
-        prep = next; p = after;
-        assert.deepEqual(used(), was.map(x => (x === id ? spare[0] : x)), `${id}: změnila se jen jedna karta`);
-        assert.ok(Vyber.spareFor(p, spare[0]).includes(id), `${id}: jde vrátit zpátky`);
+    for (const foe of ['clovek', 'oriska']) {
+        const state = Nest.parse(P.nestOf(4));
+        let prep = Vyber.autofill(state, P.DAY, { seed: 'vymena', foe, step: 'prehled', picks: [], others: [] });
+        let p = Vyber.plan(state, P.DAY, prep);
+        const used = () => [...p.own.map(c => c.id), ...p.borrowed, ...p.others];
+        for (const id of [...p.borrowed, ...p.others]) {
+            const spare = Vyber.spareFor(p, id);
+            const offers = p.rounds.map(r => r.offer);
+            const round = p.rounds.find(r => r.picks.includes(id));
+            if (round || !p.free) assert.equal(spare.length, round ? round.show - round.pick : R.OTHER_OFFER - R.OTHERS, id);
+            else assert.ok(spare.length >= 12, `${id}: proti botům jde vybrat z celé hry (${spare.length})`);
+            assert.ok(spare.every(x => !used().includes(x)), `${id}: nabídka nemá nic, co už v balíčku je`);
+            const next = Vyber.exchange(p, prep, id, spare[0]);
+            const after = Vyber.plan(state, P.DAY, next);
+            assert.ok(after.ready, `${id}: balíček zůstal hotový`);
+            assert.ok(!Vyber.deckOf(after).error);
+            assert.deepEqual(after.rounds.map(r => r.offer), offers, `${id}: ostatní nabídky se nepřelosovaly`);
+            const was = used();
+            prep = next; p = after;
+            assert.deepEqual(used(), was.map(x => (x === id ? spare[0] : x)), `${id}: změnila se jen jedna karta`);
+            assert.ok(Vyber.spareFor(p, spare[0]).includes(id), `${id}: jde vrátit zpátky`);
+        }
+        assert.deepEqual(Vyber.spareFor(p, p.own[0].id), [], 'vlastní tvor se mění ve změně tvorů');
+        assert.equal(Vyber.exchange(p, prep, p.borrowed[0], 'neni'), prep, 'cizí karta se do balíčku nedostane');
     }
-    assert.deepEqual(Vyber.spareFor(p, p.own[0].id), [], 'vlastní tvor se mění ve změně tvorů');
-    assert.equal(Vyber.exchange(p, prep, p.borrowed[0], 'neni'), prep, 'cizí karta se do balíčku nedostane');
 });
 
 test('rozložení karet: všichni tvorové se vejdou bez posouvání, jinak záložky podle skupin', () => {

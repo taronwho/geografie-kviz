@@ -814,10 +814,10 @@
 
         // --- Příprava a obrazovky ---
         const newSeed = () => (deps.random ? deps.random() : Math.random().toString(36).slice(2, 12) + now().toString(36));
-        const newPrep = (extra) => { const old = save.prep || {}; save.prep = { seed: newSeed(), play: newSeed(), foe: '', pick: old.pick || null, looks: old.looks || {}, picks: [], others: [], step: '', ...extra }; persist(); };
+        const newPrep = (extra) => { const old = save.prep || {}; save.prep = { seed: newSeed(), play: newSeed(), foe: '', pick: old.pick || null, looks: old.looks || {}, picks: [], others: [], step: '', hrano: false, ...extra }; persist(); };
         const draw = (html) => { deps.appContent.innerHTML = Karta.glueHtml(html); deps.renderIcons(deps.appContent); deps.updateControlsUI(); return deps.appContent.firstElementChild; };
         const vyber = Vyber.create({
-            nestState: deps.nestState, today: deps.today, renderIcons: deps.renderIcons, getPrep: () => save.prep, setPrep: (prep) => { save.prep = prep; persist(); }, getHero: () => save.hero, setHero: (id) => { save.hero = id; persist(); }, draw, openCard, openBox, closeBox: () => closeFloat(), shown: (plan) => stockUp(plan),
+            nestState: deps.nestState, today: deps.today, renderIcons: deps.renderIcons, getPrep: () => save.prep, setPrep: (prep) => { save.prep = prep; persist(); }, getHero: () => save.hero, setHero: (id) => { save.hero = id; persist(); }, newSeed, draw, openCard, openBox, closeBox: () => closeFloat(), shown: (plan) => stockUp(plan),
             reduced: () => deps.reducedMotion(), speed, odmeny, lide: () => lide,
             toast: (text) => deps.showToast(Karta.glue(text)), sound: (name) => deps.sound.play(name), start: (info) => (info.prep.foe === Odmeny.HUMAN ? lide.start(info) : startGame(info))
         });
@@ -866,7 +866,7 @@
         const startGame = ({ prep, plan, deck }, sure = false) => {
             if (save.game && lide && !sure) { lide.askSaved(() => startGame({ prep, plan, deck }, true)); return; }
             const seed = `${prep.play || newSeed()}|${prep.foe}`;
-            save.prep = { ...prep, step: 'prehled', play: newSeed() };
+            save.prep = { ...prep, step: 'prehled', play: newSeed(), hrano: true };
             begin(prep.foe, seed, mineOf(plan, deck));
         };
         // Odveta: stejný soupeř a stejných 18 karet, jen jinak zamíchaných, bot si složí nový balíček
@@ -911,8 +911,10 @@
             bind();
             tidyCards();
             if (save.game) { resume(); return; }
-            // Rozdělaný výběr balíčku zůstává, jinak se začíná výběrem soupeře
+            // Rozdělaný výběr balíčku zůstává, jinak se začíná výběrem soupeře. Místo balíčku, se kterým se už hrálo (hrano, u přípravy ze
+            // starší verze to jisté není), se proti stejnému soupeři losuje nový: karty jsou vždycky jen na jednu hru
             if (!save.prep) newPrep({});
+            else if (save.prep.hrano !== false) newPrep({ foe: save.prep.foe, step: save.prep.foe ? 'prehled' : '' });
             // Úplně první otevření duelu: rovnou lekce Základy. Kdo už hrál, viděl návod nebo lekci na jiném zařízení, jde na výběr soupeře
             const first = !save.last && !Object.keys(save.tips).length && !lessonSeen('duelZaklady');
             if (first) { startLesson('zaklady'); return; }
