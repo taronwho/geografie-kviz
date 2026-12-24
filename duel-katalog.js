@@ -66,11 +66,13 @@
         // karet se vejde na telefon ve dvou řadách. 12 chybějících jsou 3 kola po 4 z 6
         BORROW_TIERS: ['B', 'V'], BORROW_WEIGHT: { B: 2, V: 1 }, DRAFT_RARE_MAX: 3, DRAFT_PICK_MAX: 4, DRAFT_EXTRA: 2,
         // Křivka cen balíčku (85.29, změřeno 22. 12. 2026): levný tvor stojí 1 až 2 lucerny, drahý 5 a víc. Do 5 levných je balíček
-        // vyrovnaný (47 až 53 % výher), se 6 klesá na 36 až 42 %, s 8 na 30 %, s 12 na 12 %. Doporučená sestava bere nejvýš CHEAP_BEST
-        // levných a HIGH_BEST drahých, upozornění se ukáže nad CHEAP_OK a HIGH_OK
-        CHEAP_BEST: 4, CHEAP_OK: 5, HIGH_BEST: 5, HIGH_OK: 7,
-        // Výdrž navíc u levného vlastního tvora přidá jen asi 0,8 % výher, u ostatních 2,7 %: do bodů pro bota se počítá touto částí
-        CHEAP_POINTS: 0.3,
+        // vyrovnaný (47 až 53 % výher), se 6 má asi 46 %, se 7 43 %, s 8 40 % a s 12 29 % (24. 12. 2026, 85.46). Půjčených se proto losuje
+        // nejvýš CHEAP_OK a v nabídce kola CHEAP_BEST. Vlastní levný tvor má výdrž navíc, takže těch se vyplatí až CHEAP_OWN: tolik jich
+        // bere doporučená sestava a nad ně se ukáže upozornění. Drahých bere nejvýš HIGH_BEST, upozornění je nad HIGH_OK
+        CHEAP_BEST: 4, CHEAP_OK: 5, CHEAP_OWN: 6, HIGH_BEST: 5, HIGH_OK: 7,
+        // Vlastní levný tvor přidá asi 2,0 % výher, ostatní 2,5 %. Do bodů pro bota se počítá touto částí: celý poměr (0,8) by hráče se
+        // silnými tvory srazil proti těžkým botům pod 42 % (85.46)
+        CHEAP_POINTS: 0.6,
         // Vzácnost druhů v balíčku bota, když UI nepošle skladbu hráče (Balicek.tiersOf): jako průměrný nováček s půjčenými kartami
         BOT_TIERS: { B: 7, V: 5, S: 0, L: 0 },
         // Ekonomie aury (kalous, husa): true = +1 výdrž zůstane, i když tvor s aurou odejde (rozhodnuto 22. 12. 2026)

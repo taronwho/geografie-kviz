@@ -36,7 +36,7 @@
     const { ART, esc, img } = Karta;
     const LEVEL_NAME = { easy: 'lehký', medium: 'střední', hard: 'těžký' };
     const LEVEL_NO = { easy: 1, medium: 2, hard: 3 };
-    const STYLE_NAME = { pomucky: 'Hraje hodně Pomůcek', rychlost: 'Rychle útočí', lsti: 'Nastražuje Lsti', hlidka: 'Má tvory s Hlídkou', bystrost: 'Dobře odpovídá', bajni: 'Má bájné tvory' };
+    const STYLE_NAME = { pomucky: 'Hraje hodně Pomůcek', rychlost: 'Rychle útočí', lsti: 'Nastražuje Lsti', hlidka: 'Má tvory s Hlídkou', bystrost: 'Dobře odpovídá', bajni: 'Vyzná se v mýtech' };
     const ROBOT_NOTE = { easy: 'Správně odpoví asi na každou druhou otázku.', medium: 'Správně odpoví asi na dvě otázky ze tří.', hard: 'Odpovídá skoro vždy správně a hraje chytře.' };
     const plural = (n, one, few, many) => (n === 1 ? one : n >= 2 && n <= 4 ? few : many);
     const kindOrder = { pomucka: 0, prostredi: 1, lest: 2, vejce: 3 };
@@ -182,7 +182,7 @@
     // Vlastní tvor z balíčku za půjčeného
     const lend = (p, prep, id) => ({ ...prep, ...withPick(p, prep, p.own.map(c => c.id).filter(x => x !== id)) });
     // Upozornění na sestavu, null = sestava je v pořádku. drop = koho hra radí vyměnit za půjčené
-    const ADVICE = { levne: { title: 'Moc slabých tvorů', text: 'Půjčení jsou silnější.' }, drahe: { title: 'Moc drahých tvorů', text: 'V prvních tazích na ně nebudeš mít lucerny.' } };
+    const ADVICE = { levne: { title: 'Moc levných tvorů', text: 'S dražšími půjčenými vyhraješ častěji.' }, drahe: { title: 'Moc drahých tvorů', text: 'V prvních tazích na ně nebudeš mít lucerny.' } };
     const adviceOf = (cards) => {
         const { kind, drop } = Balicek.ownAdvice(cards);
         return kind ? { kind, drop, ...ADVICE[kind], button: `Vyměnit ${drop.length}` } : null;

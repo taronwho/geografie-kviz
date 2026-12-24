@@ -79,13 +79,13 @@
     const isCheap = (id) => K.SPECIES[id].c <= 2;
     const isHigh = (id) => K.SPECIES[id].c >= 5;
     const countOf = (ids, test) => ids.filter(id => K.SPECIES[id] && test(id)).length;
-    // Doporučení: nejsilnější vlastní druhy, z nich nejvýš CHEAP_BEST levných a HIGH_BEST drahých. Koho nevezme, zůstane v nabídce
+    // Doporučení: nejsilnější vlastní druhy, z nich nejvýš CHEAP_OWN levných a HIGH_BEST drahých. Koho nevezme, zůstane v nabídce
     // vedle a hráč ho může přidat. Vrací seznam druhů.
     const recommendOwn = (entries, opts = {}) => {
         const out = [];
         for (const e of Object.values(ownBySpecies(entries, opts)).sort(byStrength)) {
             if (out.length >= R.CREATURES) break;
-            if (isCheap(e.id) && countOf(out, isCheap) >= R.CHEAP_BEST) continue;
+            if (isCheap(e.id) && countOf(out, isCheap) >= R.CHEAP_OWN) continue;
             if (isHigh(e.id) && countOf(out, isHigh) >= R.HIGH_BEST) continue;
             out.push(e.id);
         }
@@ -96,14 +96,14 @@
         const list = [...(cards || [])].filter(c => K.SPECIES[c.id]).sort(byStrength);
         const pickDrop = (test, best) => list.filter(c => test(c.id)).slice(best).map(c => c.id);
         const cheapN = countOf(list.map(c => c.id), isCheap);
-        if (cheapN > R.CHEAP_OK) return { kind: 'levne', count: cheapN, drop: pickDrop(isCheap, R.CHEAP_BEST) };
+        if (cheapN > R.CHEAP_OWN) return { kind: 'levne', count: cheapN, drop: pickDrop(isCheap, R.CHEAP_OWN) };
         const highN = countOf(list.map(c => c.id), isHigh);
         if (highN > R.HIGH_OK) return { kind: 'drahe', count: highN, drop: pickDrop(isHigh, R.HIGH_BEST) };
         return { kind: '', count: 0, drop: [] };
     };
     // Body síly skutečného balíčku (vlastní tvorové v něm a hrdina): podle nich dostane stejně silný balíček bot. Pro párování lidí
     // platí dál collectionPoints (celá sbírka), ať si nikdo nevybírá slabší balíček kvůli lehčímu soupeři.
-    // Levní vlastní tvorové přidají výdrží navíc málo, proto se počítají jen částí (RULES.CHEAP_POINTS).
+    // Levní vlastní tvorové přidají výdrží navíc míň než ostatní, proto se počítají jen částí (RULES.CHEAP_POINTS).
     const deckPoints = (cards, heroHp = R.HERO_HP) => Math.round(10 * (cards || []).filter(c => K.SPECIES[c.id]).reduce((s, c) => s + pointsOf(c) * (isCheap(c.id) ? R.CHEAP_POINTS : 1), 0)) / 10 + heroPoints(heroHp);
 
     // --- Výběr chybějících tvorů (draft, 85.4) ---

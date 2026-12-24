@@ -148,7 +148,7 @@ test('vlastní tvorové: kdo jich má málo, hraje vždycky se všemi, kdo jich 
         const seen = {};
         for (const { p } of mixes(Nest.parse(P.nestWith(many)), foe, 120)) {
             assert.equal(p.own.length, R.CREATURES);
-            assert.ok(count(p.own, c => cost(c.id) <= 2) <= R.CHEAP_BEST && count(p.own, c => cost(c.id) >= 5) <= R.HIGH_BEST);
+            assert.ok(count(p.own, c => cost(c.id) <= 2) <= R.CHEAP_OWN && count(p.own, c => cost(c.id) >= 5) <= R.HIGH_BEST);
             for (const card of p.own) seen[card.id] = (seen[card.id] || 0) + 1;
         }
         for (const id of many) assert.ok(seen[id] > 20, `${foe} ${id}: ${seen[id] || 0} ze 120`);

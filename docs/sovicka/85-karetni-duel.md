@@ -1668,13 +1668,13 @@ výhry proti botovi stejné úrovně, přesnost asi ±1 %):
 Do pěti levných je balíček v pořádku, od šesti padá rychle. Podobně škodí víc než sedm drahých.
 
 **Pravidla** (`duel-balicek.js`, čísla v `RULES`):
-- `recommendOwn`: od nejsilnějších, nejvýš 4 levní (`CHEAP_BEST`) a 5 drahých (`HIGH_BEST`). Zbytek se půjčí.
-- `ownAdvice`: upozornění nad 5 levných (`CHEAP_OK`) nebo nad 7 drahých (`HIGH_OK`), v `drop` nejslabší tvorové, které se vyplatí
+- `recommendOwn`: od nejsilnějších, nejvýš 6 levných (`CHEAP_OWN`, do 24. 12. 2026 4, viz 85.46) a 5 drahých (`HIGH_BEST`). Zbytek se půjčí.
+- `ownAdvice`: upozornění nad 6 levných (`CHEAP_OWN`, dřív nad 5) nebo nad 7 drahých (`HIGH_OK`), v `drop` nejslabší tvorové, které se vyplatí
   nahradit. Doporučená sestava nikdy neupozorňuje.
 - `draftOffer`: počítá i s vlastními tvory a nabídne nejvýš tolik levných, kolik do `CHEAP_BEST` chybí (aspoň jednoho). Když
   v nabídce dojdou dražší běžné karty, ustoupí nejdřív strop levných, až potom strop vzácných.
-- `deckPoints`: sílu bota určuje balíček, se kterým hráč opravdu hraje, ne celé Hnízdo. Levný vlastní tvor se počítá jen 0,3 bodu
-  (`CHEAP_POINTS`), protože jeho výdrž navíc pomůže málo (asi 0,8 % výher proti 2,7 % u ostatních).
+- `deckPoints`: sílu bota určuje balíček, se kterým hráč opravdu hraje, ne celé Hnízdo. Levný vlastní tvor se počítá jen částí bodu
+  (`CHEAP_POINTS` 0,6, do 24. 12. 2026 0,3), protože jeho výdrž navíc pomůže míň než u ostatních (85.46).
 
 **Ověření** (1 200 až 1 500 her, výběr půjčených jako Vybrat za mě):
 
@@ -1689,7 +1689,7 @@ Do pěti levných je balíček v pořádku, od šesti padá rychle. Podobně šk
 Hráč se slabým Hnízdem má tedy s doporučenou sestavou zhruba stejnou šanci jako ostatní.
 
 **Obrazovka:** od 85.32 je to **Změnit tvory** (dřív okno Vyber své tvory se zaškrtáváním). Hráč vezme 0 až 12 svých tvorů, na volná
-místa se půjčí sami. Upozornění je krátké („Moc slabých tvorů“, „Moc drahých tvorů“) s jedním tlačítkem Vyměnit 5, nic nezakazuje
+místa se půjčí sami. Upozornění je krátké („Moc levných tvorů“, „Moc drahých tvorů“) s jedním tlačítkem Vyměnit a počtem, nic nezakazuje
 a ukáže se při změně tvorů i na přehledu před hrou. Oranžový okraj = koho hra radí vyměnit. Uložení volby:
 - Ukládá se `prep.pick`: seznam druhů platí přesně (i prázdný = samé půjčené karty), `null` = doporučená sestava, která se sama
   obnoví, když přibude silnější tvor. Příprava ze starší verze s prázdným seznamem se načte jako `null`.
@@ -2925,7 +2925,7 @@ tlačítka, s omezeným pohybem se jen vymění. Jak se hraje je vedle něj stej
 |---|---|---|
 | Ostatní karty (6) | náhodně ze všech 28, nejvýš 1 Prostředí a 3 Lsti (tolik jich mohlo být i v dřívější nabídce) | náhodných 6 z 9 nabídnutých |
 | Půjčení tvorové | náhodně ze všech 58 běžných a vzácných druhů (85.0 bod 4), nejvýš 5 levných a 7 drahých i s vlastními, aspoň 2 levní | náhodně z nabídky kola |
-| Vlastní dospělí tvorové | všichni. Kdo jich má víc, než se vejde (12, z nich 4 levní a 5 drahých), dostane náhodné z nich | sám dá doporučenou sestavu, Namíchat losuje ze všech |
+| Vlastní dospělí tvorové | všichni. Kdo jich má víc, než se vejde (12, z nich nejvýš 6 levných a 5 drahých), dostane náhodné z nich | sám dá doporučenou sestavu, Namíchat losuje ze všech |
 | Vejce | samo nepřijde, přidané při míchání zůstane | stejně |
 
 - **Ruční výběr** ve Změnit tvory (`prep.pick`) platí přesně i na další hru. Při Namíchat (`ownCount`): komu se do balíčku vejdou všichni
@@ -3003,3 +3003,33 @@ lišit od serveru. Další opravy jsou v 98.27.
 - **Co se stalo** dostane odpověď hned s novým stavem. Kdo aplikaci zavřel těsně po odpovědi, tomu řádek chyběl.
 - **Příprava balíčku:** půjčí se nejdřív druhy, které hráč doma nemá ani jako mládě. Když se doma mezi přípravou a hrou něco změní, půjčení
   tvorové zůstanou a vymění se jen ti, kdo už nesedí.
+
+**Strategie a soupeři** (skript `scripts/duel-sim.js` a pokusy, 1 000 až 3 000 her na políčko, rozptyl asi ±1,3 bodu)
+
+- **Ostatní karty botů:** soupeř bral šest karet z nabídky devíti a podle povahy z ní vybíral pořád tytéž, takže Lsti skoro nehrál. Teď se mu
+  losují ze všech 28 jako hráči (`Losovani.othersOf`), jen oblíbený druh jeho povahy přichází častěji.
+- **Výhra na stole:** střední a těžký soupeř ji počítal jen z útoků na hrdinu. Teď vidí i cestu přes poražené tvory (za každého 2 výdrže) a přes
+  Hlídku, kterou jde nejdřív odklidit (`finisher`, `finish` v `LEVELS`). Lehký soupeř ne.
+- **Levní vlastní tvorové** jsou lepší, než co říkaly starší meze z doby před odkrytím (85.44). Hráč s osmi levnými vlastními vyhrává podle toho,
+  kolik jich v balíčku nechá:
+
+| Hvězdičky | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|
+| ★ | 46,9 % | 47,5 % | 45,1 % | 45,1 % | 43,8 % | 42,2 % |
+| ★★ | 47,1 % | 47,3 % | 46,5 % | 48,7 % | 47,7 % | 45,8 % |
+| ★★★ | 47,5 % | 48,4 % | 48,8 % | 49,2 % | 49,3 % | 47,7 % |
+
+  Doporučená sestava jich proto nechá až 6 (`CHEAP_OWN`), upozornění je až od sedmého a zní **Moc levných tvorů**, ne slabých. Pro půjčené karty
+  zůstaly dosavadní meze.
+- **Síla soupeře podle balíčku:** levný vlastní tvor se do ní počítá 0,6 bodu (dřív 0,3). Hráč s levnými tvory měl jinak proti botům výhodu, která
+  se do síly soupeře nepromítla.
+- **Doladění:** aby se obtížnost chytřejšími boty nezměnila, těžký soupeř po první kartě v tahu častěji nezahraje další (`hold` 0,45 na 0,53).
+
+| Hráč vyhraje (60 % správných odpovědí) | Lehký | Střední | Těžký |
+|---|---|---|---|
+| Nováček bez tvorů | 88 % | 50 % | 43 % |
+| Průměrný hráč | 88 % | 53 % | 44 % |
+| Hráč s dobrými tvory | 89 % | 52 % | 43 % |
+
+- **Krkavec Mrákota** má na kartě soupeře „Vyzná se v mýtech“. Dřívější „Má bájné tvory“ neplatilo pro hráče, který sám super vzácné tvory
+  nemá: bot má vzácnosti jako hráč a bájní tvorové jsou jen super vzácní a legendární.
