@@ -22,7 +22,8 @@ jsou potřeba. Server je SQL blok 70 (schéma 70, spolu s barvou dospělého z o
   `wrap`). Aplikace posílá dárek přes `dev_nest_grant(p_to, p_kind, p_payload, p_note, p_wrap)`: neznámý obal odmítne „Neznámý vzhled
   dárku“, obsah, limity a zápis jsou stejné jako u čtyř parametrů (starší aplikace volá ty a dárek přijde v Obyčejném obalu).
 - **Schránka (Burza › Kamarádi › Dárky)**: dárek od Mudrlanta je překvapení. Místo obsahu je obrázek obalu, nadpis Dárek od Mudrlanta,
-  věta Co je uvnitř, uvidíš po rozbalení. a poznámka. U mladého tvora zůstává věta, proč zatím nejde přijmout (chybí volné hnízdo).
+  věta Co je uvnitř, uvidíš po rozbalení. a poznámka. U mladého tvora zůstává věta, proč zatím nejde přijmout (chybí volné hnízdo),
+  a stejně tak u ochrany série a pomůcek, když jich má hráč plný počet (`nest-pomucky-ui.js`, oddíl [34b](34b-mudrlant.md)).
   Dárek od přítele ukazuje obsah jako dřív.
 - **Rozbalení** (po Přijmout, u dárku od Mudrlanta i od přítele, a po koupi či vyhrané dražbě balíčku od Mudrlanta na Burze): okno
   přes celou obrazovku v barvách obalu. Dárek se vrtí čím dál víc, mašle povolí, blikne světlo a vyletí konfety v barvách obalu,
@@ -38,3 +39,6 @@ jsou potřeba. Server je SQL blok 70 (schéma 70, spolu s barvou dospělého z o
   samostatné okno rozbalení balíčku (Rozbalit, Uvnitř bylo) nahradilo toto společné.
 - **Když se obrázek obalu nenačte** (bez sítě, chyba): okno místo něj ukáže obrázek Obyčejného obalu, a když chybí i ten, obrázek
   dárku od sovy (`darek-od-sovy.webp`, ukazuje ho i náhled balíčku v Burze).
+- **Ochrana série a pomůcky** (24. 12. 2026, schéma 105): samotná má v okně velký obrázek se štítkem počtu, jméno a větu, co dělá.
+  V balíčku je z každého druhu dlaždice s počtem. Co se nevešlo, řekne věta pod obsahem („Ochrana série se nevejde, máš plný počet.
+  Počká na tebe v Dárcích.“).

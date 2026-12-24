@@ -812,6 +812,10 @@
     // Naplánovaný dárek od Mudrlanta (schéma 104): den a čas doručení v pražském čase RRRR-MM-DDTHH:MM
     const GIFT_WHEN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
     const cleanWhen = (row) => (row && GIFT_WHEN.test(String(row.when || '')) ? { when: row.when, planned: row.planned === true } : {});
+    // Dárek s ochranou série či pomůckami (schéma 105): full = co se hráči teď nevejde ({ druh: počet }), stuck = teď nejde přijmout nic,
+    // rest = zbytek dárku, který se dřív nevešel
+    const cleanFull = (full) => Object.fromEntries(Object.entries(full && typeof full === 'object' && !Array.isArray(full) ? full : {}).filter(([kind, n]) => /^[a-z_]{1,16}$/.test(kind) && Number.isInteger(n) && n > 0 && n < 10).slice(0, 20));
+    const cleanRoom = (row) => ({ ...(row.full && typeof row.full === 'object' ? { full: cleanFull(row.full), stuck: row.stuck === true } : {}), ...(row.rest === true ? { rest: true } : {}) });
     const cleanGift = (row) => (row && typeof row === 'object' && GIFT_ROW_ID.test(String(row.id || '')) ? {
         id: String(row.id).toLowerCase(), key: String(row.key || '').slice(0, 60), creature: String(row.creature || '').slice(0, 40),
         kind: ['egg', 'mlady', 'karta', 'balicek'].includes(row.kind) ? row.kind : 'tvor', status: ['sent', 'claimed', 'declined', 'returned', 'expired', 'cancelled'].includes(row.status) ? row.status : 'sent',
@@ -820,7 +824,7 @@
         payload: row.payload && typeof row.payload === 'object' ? row.payload : null, dup: row.dup === true,
         // Dárek od Mudrlanta (blok 60, docs/sovicka/34b-mudrlant.md): system, poznámka správce, young = mladý tvor; obal (blok 70,
         // docs/sovicka/34c-rozbaleni-darku.md), neznámý tvar = Obyčejný (aplikace obal ještě ověří, Nest.cleanWrap)
-        ...(row.system === true ? { system: true, note: typeof row.note === 'string' ? row.note.slice(0, 200) : '', wrap: WRAP_ID.test(String(row.wrap || '')) ? row.wrap : 'mudrlant' } : {}),
+        ...(row.system === true ? { system: true, note: typeof row.note === 'string' ? row.note.slice(0, 200) : '', wrap: WRAP_ID.test(String(row.wrap || '')) ? row.wrap : 'mudrlant', ...cleanRoom(row) } : {}),
         ...(row.young === true ? { young: true } : {})
     } : null);
     const giftCall = async (name, body, fallback) => {
@@ -844,7 +848,11 @@
     };
     const nestGiftClaim = async (id) => {
         if (!GIFT_ROW_ID.test(String(id || ''))) throw new SocialError('Neplatný dárek.', 400);
-        return cleanGift(await giftCall('nest_gift_claim', { p_id: id }, 'Dárek se nepodařilo přijmout. Zkus to znovu.'));
+        const data = await giftCall('nest_gift_claim', { p_id: id }, 'Dárek se nepodařilo přijmout. Zkus to znovu.');
+        // left = zbytek dárku, který se nevešel a čeká ve schránce jako další dárek (schéma 105)
+        const left = data && data.left ? cleanGift(data.left) : null;
+        const row = cleanGift(data);
+        return row && left ? { ...row, left } : row;
     };
     const nestGiftDecline = async (id) => {
         if (!GIFT_ROW_ID.test(String(id || ''))) throw new SocialError('Neplatný dárek.', 400);

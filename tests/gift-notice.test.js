@@ -305,3 +305,18 @@ test('okno s dárkem: jiný účet má vlastní viděné dárky, zkouška vývoj
     trial.tick();
     assert.equal(trial.env.dialogs.length, 1);
 });
+
+// Schéma 105: dárek s ochranou série či pomůckou, na kterou teď není místo (stuck), a zbytek dárku (rest, docs/sovicka/34b-mudrlant.md)
+test('plný počet pomůcek: čip nepřipomíná dárek, který teď nejde přijmout, a ukáže se znovu, až se místo uvolní', () => {
+    const full = sys('p', 'balicek', { full: { serie: 1 }, stuck: true });
+    // Nový dárek se ohlásí, i když se teď nevejde
+    assert.equal(GiftNotice.summary({ in: [full] }).n, 1);
+    // Jakmile ho hráč viděl, čip mlčí; s volným místem je zpátky
+    assert.equal(GiftNotice.summary({ in: [full] }, ['p']).n, 0);
+    assert.equal(GiftNotice.summary({ in: [{ ...full, full: {}, stuck: false }] }, ['p']).n, 1);
+    // Zbytek po rozbalení neohlašuje okno a bez místa ani čip
+    const rest = sys('z', 'balicek', { rest: true, full: { serie: 1 }, stuck: true });
+    assert.equal(GiftNotice.summary({ in: [rest] }).n, 0);
+    const free = GiftNotice.summary({ in: [{ ...rest, stuck: false }] });
+    assert.deepEqual([free.n, free.sys], [1, []]);
+});

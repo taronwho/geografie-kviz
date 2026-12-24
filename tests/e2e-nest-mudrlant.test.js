@@ -143,8 +143,11 @@ const backend = async (context, db) => {
         if (name === 'nest_gift_claim' || name === 'nest_gift_decline') {
             const row = db.inbox.in.find(r => r.id === body.p_id);
             db.inbox.in = db.inbox.in.filter(r => r.id !== body.p_id);
-            const done = { ...row, status: name === 'nest_gift_claim' ? 'claimed' : 'declined' };
+            // Pomůcky nad strop (schéma 105): přijde, co se vešlo (db.parts[id].payload), zbytek zůstane ve schránce jako další dárek (left)
+            const part = (name === 'nest_gift_claim' && db.parts && db.parts[body.p_id]) || null;
+            const done = { ...row, ...(part ? { payload: part.payload } : {}), status: name === 'nest_gift_claim' ? 'claimed' : 'declined' };
             if (name === 'nest_gift_claim') db.inbox.got.unshift(done);
+            if (part && part.left) { db.inbox.in.unshift(part.left); return json({ ...done, left: part.left }); }
             return json(done);
         }
         if (name === 'dev_nest_grant') {
@@ -1203,6 +1206,131 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
         });
     }
 
+    // Schéma 105: ochrana série a pomůcky v dárku, samostatně i v Balíčku věcí, hned i v daný čas. Na Burzu nejdou. U hráče mají strop: co se
+    // nevejde, čeká ve schránce s větou místo Přijmout a z balíčku zůstane zbytek jako další dárek
+    for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 390, height: 780 }, 'dark']]) {
+        const label = `${viewport.width}×${viewport.height} ${colorScheme}`;
+        const sfx = `${viewport.width}-${colorScheme}`;
+        const D = '#dialog-overlay ';
+        await t.test(`pomůcky: správce pošle samotnou i v balíčku, hned i v daný čas, na Burze nejsou (${label})`, async () => {
+            const { context, tab, problems, db } = await open({ viewport, colorScheme });
+            const status = (re) => tab.waitForFunction((src) => new RegExp(src).test((document.querySelector('#dialog-overlay [data-mudr-status]') || {}).textContent || ''), re.source);
+            await openNest(tab);
+            await tab.click('[data-action="nest-menu"]');
+            await tab.click(D + '[data-menu="mudrlant"]');
+            await tab.click(D + '[data-mudr-kind="pomucka"]');
+            // Samotná pomůcka: dlaždice s obrázkem a počtem do stropu, výběr ukáže všechny druhy právě jednou
+            assert.equal(await slotValue(tab, 'pom'), 'serie');
+            assert.deepEqual(await tab.$$eval(D + '[data-mudr-pn]', els => els.map(el => el.dataset.mudrPn)), ['1', '2']);
+            await assertFits(tab, `${label}: Dárek, pomůcka`);
+            await openSlot(tab, 'pom');
+            assert.deepEqual(byName(await optionsOf(tab)), byName(Nest.POMUCKA_IDS));
+            await assertFits(tab, `${label}: výběr pomůcky`);
+            await noDots(tab, `${label}: výběr pomůcky`);
+            await pickBack(tab);
+            await tab.click(D + '[data-mudr-pn="2"]');
+            await shot(tab, `pomucka-ochrana-${sfx}`);
+            await tab.click(D + '[data-mudr-send]');
+            await status(/Posláno: ochrana série 2×\./);
+            assert.deepEqual([lastCall(db, 'dev_nest_grant').body.p_kind, lastCall(db, 'dev_nest_grant').body.p_payload], ['balicek', { v: 4, b: { u: { serie: 2 } } }]);
+            // Naplánovaná: počet se po změně druhu srovná na strop, pomůcka se stropem 1 počet nenabízí
+            await pickSlot(tab, 'pom', 'attempt');
+            assert.equal(await tab.$(D + '[data-mudr-pn]'), null);
+            await tab.click(D + '[data-mudr-when="cas"]');
+            await assertFits(tab, `${label}: Dárek, pomůcka na čas`);
+            await tab.click(D + '[data-mudr-send]');
+            await status(/Naplánováno: další pokus\./);
+            const planned = lastCall(db, 'dev_nest_grant').body;
+            assert.deepEqual(planned.p_payload, { v: 4, b: { u: { attempt: 1 } } });
+            assert.ok(planned.p_when, 'čas doručení');
+            // Balíček věcí: záložka Pomůcky, opakovaný výběr zvýší počet jen do stropu, klepnutím pryč
+            await tab.click(D + '[data-mudr-kind="balicek"]');
+            await tab.fill('#box-f', '20');
+            await tab.click(D + '[data-box-tab="u"]');
+            const add = async (what) => { await tab.click(D + '[data-box-new="pomucka"]'); await tab.click(D + `[data-mudr-pick="pom"] [data-mudr-opt="${what}"]`); await tab.waitForSelector(D + '[data-mudr-pick]', { state: 'detached' }); };
+            for (const what of ['fifty', 'fifty', 'serie', 'heart']) await add(what);
+            await add('fifty');
+            assert.match(await tab.textContent(D), /50\/50: víc než 2 hráč mít nemůže\./);
+            await assertFits(tab, `${label}: balíček s pomůckami a hláškou`);
+            assert.equal(await tab.$$eval(D + '[data-box-del-pomucka]', els => els.length), 3);
+            await tab.click(D + '[data-box-del-pomucka="2"]');
+            await tab.waitForFunction(() => document.querySelectorAll('#dialog-overlay [data-box-del-pomucka]').length === 2);
+            await noDots(tab, `${label}: balíček s pomůckami`);
+            await shot(tab, `pomucky-balicek-${sfx}`);
+            await tab.click(D + '[data-mudr-send]');
+            await status(/Naplánováno: balíček \(1 ochrana série, 2 pomůcky a 20 peříček\)\./);
+            assert.deepEqual(lastCall(db, 'dev_nest_grant').body.p_payload, { v: 4, b: { f: 20, u: { serie: 1, fifty: 2 } } });
+            assert.ok(lastCall(db, 'dev_nest_grant').body.p_when);
+            // Burza: druh ani záložka tu nejsou, z balíčku se pomůcky vynechají a text to řekne
+            await tab.click(D + '[data-mudr-tab="market"]');
+            await tab.waitForSelector(D + '[data-mudrlant="market"]');
+            assert.equal(await tab.$(D + '[data-mudr-kind="pomucka"]'), null);
+            assert.equal(await tab.$(D + '[data-box-tab="u"]'), null);
+            assert.match(await tab.textContent(D + '[data-box-text]'), /20 peříček \(pomůcky na Burzu nejdou\)/);
+            await tab.fill('#mudr-f', '30');
+            await assertFits(tab, `${label}: Burza bez pomůcek`);
+            await tab.click(D + '[data-mudr-offer]');
+            await status(/Na burze/);
+            assert.deepEqual(lastCall(db, 'dev_market_system_offer').body.p_payload, { v: 1, b: { f: 20 } });
+            // Přehled: samotná pomůcka se jmenuje podle sebe a nese obrázek
+            await tab.click(D + '[data-mudr-tab="list"]');
+            await tab.waitForSelector(D + '[data-mudr-row]');
+            await assertFits(tab, `${label}: Přehled s pomůckami`);
+            await shot(tab, `pomucky-prehled-${sfx}`);
+            const rows = await overviewRows(tab);
+            assert.ok(rows.some(r => /Ochrana série 2×/.test(r.text)) && rows.some(r => r.planned && /Další pokus/.test(r.text)), rows.map(r => r.text).join(' | '));
+            assert.deepEqual(problems, [], label);
+            await context.close();
+        });
+        await t.test(`pomůcky: hráč přijme samotnou, z balíčku přijde, co se vejde, plný počet počká (${label})`, async () => {
+            const G_ONE = 'abcdef01-2345-4678-89ab-cdef0123457a';
+            const G_FULL = 'abcdef01-2345-4678-89ab-cdef0123457b';
+            const G_MIX = 'abcdef01-2345-4678-89ab-cdef0123457c';
+            const G_LEFT = 'abcdef01-2345-4678-89ab-cdef0123457d';
+            const db = newDb({ admin: false });
+            db.inbox.in = [
+                sysGift(G_MIX, 'balicek', { v: 4, b: { f: 20, u: { serie: 1, fifty: 2 } } }, { young: false, full: { serie: 1 }, stuck: false }),
+                sysGift(G_ONE, 'balicek', { v: 4, b: { u: { revive: 2 } } }, { young: false, full: {}, stuck: false }),
+                sysGift(G_FULL, 'balicek', { v: 4, b: { u: { serie: 1 } } }, { young: false, full: { serie: 1 }, stuck: true })
+            ];
+            db.parts = { [G_MIX]: { payload: { v: 4, b: { f: 20, u: { fifty: 2 } } }, left: sysGift(G_LEFT, 'balicek', { v: 4, b: { u: { serie: 1 } } }, { young: false, rest: true, full: { serie: 1 }, stuck: true }) } };
+            const { context, tab, problems } = await open({ viewport, colorScheme, db });
+            await openNest(tab);
+            await tab.click('[data-action="nest-menu"]');
+            await tab.click(D + '[data-menu="burza"]');
+            await tab.click(D + '[data-burza-tab="friends"]');
+            await tab.click(D + '[data-burza-sub="gifts"]');
+            // Plný počet: věta místo Přijmout, odmítnout jde
+            await tab.waitForSelector(D + `[data-gift-item="${G_FULL}"] [data-gift-full]`);
+            assert.equal(await tab.$(D + `[data-gift-claim="${G_FULL}"]`), null);
+            assert.ok(await tab.$(D + `[data-gift-decline="${G_FULL}"]`));
+            assert.match(await tab.textContent(D + `[data-gift-item="${G_FULL}"] [data-gift-full]`), /Ochrana série: máš plný počet \(2\)\. Dárek počká, až se místo uvolní\./);
+            await assertFits(tab, `${label}: Dárky, plný počet`);
+            await noDots(tab, `${label}: Dárky, plný počet`);
+            await shot(tab, `pomucky-schranka-${sfx}`);
+            // Samotná pomůcka: velký obrázek, jméno a co dělá
+            await tab.click(D + `[data-gift-claim="${G_ONE}"]`);
+            assert.match(await unwrapOpen(tab, 'balicek'), /2×[^]*Ankh vzkříšení[^]*Vrátí tě do Dobývání/);
+            await unwrapFits(tab, `${label}: rozbalená pomůcka`);
+            await shot(tab, `pomucky-rozbaleni-${sfx}`);
+            await unwrapDone(tab);
+            // Balíček: peříčka a 50/50 přišly, ochrana série se nevešla a čeká ve schránce jako další dárek
+            await tab.click(D + `[data-gift-claim="${G_MIX}"]`);
+            assert.match(await unwrapOpen(tab, 'balicek'), /Ochrana série se nevejde, máš plný počet\. Počká na tebe v Dárcích\./);
+            assert.deepEqual(await tab.$$eval('#nest-unwrap [data-box-tile]', els => els.map(el => el.dataset.boxTool || el.dataset.boxTile)), ['f', 'fifty']);
+            await unwrapFits(tab, `${label}: rozbalený balíček se zbytkem`);
+            await shot(tab, `pomucky-rozbaleni-zbytek-${sfx}`);
+            await unwrapDone(tab);
+            await tab.waitForSelector(D + `[data-gift-item="${G_LEFT}"] [data-gift-full]`);
+            assert.equal(await tab.$(D + `[data-gift-item="${G_MIX}"]`), null);
+            const s = await tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.hnizdo')));
+            assert.equal(s.g[`vym|${G_MIX}`].f, 20, 'peříčka právě jednou');
+            assert.equal(db.calls.filter(c => c.name === 'nest_gift_claim').length, 2);
+            assert.deepEqual(problems, [], label);
+            await context.close();
+        });
+    }
+
     // Blok 67: balíček s vejci, kartami a balíčky karet (záložky Věci, Vejce, Karty, Balíčky) a balíček karet na Burze se Šancí v balíčku
     const M_PACK = 'abcdef01-2345-4678-89ab-cdef01234567';
     const M_PACK_AUC = 'abcdef01-2345-4678-89ab-cdef01234568';
@@ -1219,7 +1347,7 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             await tab.click('#dialog-overlay [data-menu="mudrlant"]');
             await tab.click('#dialog-overlay [data-mudr-kind="balicek"]');
             await tab.waitForSelector('#dialog-overlay [data-mudr-preview="balicek"]');
-            assert.deepEqual(await tab.$$eval('#dialog-overlay [data-box-tab]', els => els.map(el => `${el.dataset.boxTab}:${el.getAttribute('aria-pressed')}`)), ['i:true', 'e:false', 'k:false', 't:false', 'p:false']);
+            assert.deepEqual(await tab.$$eval('#dialog-overlay [data-box-tab]', els => els.map(el => `${el.dataset.boxTab}:${el.getAttribute('aria-pressed')}`)), ['i:true', 'e:false', 'k:false', 't:false', 'p:false', 'u:false']);
             await tab.fill('#box-f', '25');
             // Vejce: Přidat vejce otevře stejné dlaždice jako dárek vejce (i s barvou a kartou v dospělosti), klepnutí na vybrané ho odebere
             const add = async (what) => { await tab.click(`#dialog-overlay [data-box-new="${what}"]`); await tab.waitForSelector('#dialog-overlay [data-mudrlant="add"]'); };

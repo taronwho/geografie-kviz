@@ -68,7 +68,7 @@
     };
     const lastDays = (list, limit) => [...new Set((Array.isArray(list) ? list : []).filter(isDay))].sort().slice(-limit);
     const REWARD = /^(?:xp|(accessories|colors|frames|robes|themes|avatars):[a-z0-9-]{1,30})$/;
-    const empty = () => ({ v: 1, gifts: Object.fromEntries(OWN_CATEGORIES.map(category => [category, []])), chests: {}, ready: [], freezes: 0, freezesAt: 0, frozen: [], frozenQuiz: [], frozenTopics: {}, earned: [], checked: '', diplomas: {}, robots: {}, name: '', season: null, past: null });
+    const empty = () => ({ v: 1, gifts: Object.fromEntries(OWN_CATEGORIES.map(category => [category, []])), chests: {}, ready: [], freezes: 0, freezesAt: 0, dar: 0, frozen: [], frozenQuiz: [], frozenTopics: {}, earned: [], checked: '', diplomas: {}, robots: {}, name: '', season: null, past: null });
 
     // --- Sezóna (season.js): { id: 'RRRR-MM', startXp, claimed: { stupeň: odměna } }, minulá sezóna navíc endXp ---
     // Odměna stupně: části spojené „+“: 'kategorie:id' (věc), 'freeze' (ochrana série), 'xp:N'
@@ -114,6 +114,7 @@
         state.ready = lastDays(data.ready, LIMITS.ready).filter(week => !state.chests[week]);
         state.freezes = whole(data.freezes, MAX_FREEZES);
         state.freezesAt = whole(data.freezesAt, 1e13);
+        state.dar = whole(data.dar, 10000);
         state.frozen = lastDays(data.frozen, LIMITS.frozen);
         state.frozenQuiz = lastDays(data.frozenQuiz, LIMITS.frozen);
         const topicDays = data.frozenTopics && typeof data.frozenTopics === 'object' && !Array.isArray(data.frozenTopics) ? data.frozenTopics : {};
@@ -206,12 +207,14 @@
 
     // --- Ochrana série ---
     // Nová ochrana (key = zdroj a den, např. „q:2026-11-08“, každý jen jednou); nad strop se nepřidá. Vrátí { state, gained }
+    // Čas změny počtu ochran (freezesAt): vždy novější než poslední známá změna, i když ji zapsalo zařízení nebo server s hodinami napřed
+    const freezeTime = (s, now) => Math.max(now, s.freezesAt + 1);
     const earnFreeze = (state, key, now = Date.now()) => {
         const s = parse(state);
         if (!KEY_PATTERN.test(key) || s.earned.includes(key)) return { state: s, gained: false };
         const earned = [...s.earned, key].slice(-LIMITS.earned);
         if (s.freezes >= MAX_FREEZES) return { state: { ...s, earned }, gained: false };
-        return { state: { ...s, earned, freezes: s.freezes + 1, freezesAt: now }, gained: true };
+        return { state: { ...s, earned, freezes: s.freezes + 1, freezesAt: freezeTime(s, now) }, gained: true };
     };
     // Série končící dnem day: dny, kdy ok(day), po sobě; zachráněný den (frozen) se přeskočí a nepočítá
     const streakEndingAt = (ok, day, frozen = []) => {
@@ -243,7 +246,7 @@
         if (bridged.includes(day) || s.freezes < 1) return { state: checked, used: false, day: null, saved: [] };
         const saved = (series || []).filter(entry => !entry.ok(day) && streakEndingAt(entry.ok, addDays(day, -1), bridged) >= MIN_PROTECTED).map(entry => entry.id);
         if (!saved.length) return { state: checked, used: false, day: null, saved: [] };
-        return { state: { ...checked, freezes: s.freezes - 1, freezesAt: now, frozenQuiz: lastDays([...s.frozenQuiz, day], LIMITS.frozen) }, used: true, day, saved };
+        return { state: { ...checked, freezes: s.freezes - 1, freezesAt: freezeTime(s, now), frozenQuiz: lastDays([...s.frozenQuiz, day], LIMITS.frozen) }, used: true, day, saved };
     };
     // Série dnešních otázek, které jde ručně zachránit ochranou: včerejšek nevyšel (a není už zachráněný) a před ním běžela série aspoň MIN_PROTECTED
     // dní; ochrana musí být k mání. topics = [{ id, ok(day) }]. Vrátí [{ id, day, length }] od nejdelší série
@@ -264,7 +267,7 @@
         const found = rescuable(s, today, [entry])[0];
         if (!found) return { state: s, saved: false, day: null, length: 0 };
         const days = lastDays([...(s.frozenTopics[found.id] || []), found.day], LIMITS.frozenTopic);
-        return { state: { ...s, freezes: s.freezes - 1, freezesAt: now, frozenTopics: { ...s.frozenTopics, [found.id]: days } }, saved: true, day: found.day, length: found.length };
+        return { state: { ...s, freezes: s.freezes - 1, freezesAt: freezeTime(s, now), frozenTopics: { ...s.frozenTopics, [found.id]: days } }, saved: true, day: found.day, length: found.length };
     };
     // Série dosáhla násobku 7 dní: ochrana za zdroj (q = Kvíz dne, d = dnešní otázky) a den
     const streakFreeze = (state, source, day, streak, now = Date.now()) => (streak > 0 && streak % FREEZE_EVERY === 0 ? earnFreeze(state, `${source}:${day}`, now) : { state: parse(state), gained: false });
@@ -327,9 +330,10 @@
     // --- Účet: co se ukládá do profiles.rewards a jak se spojí se zařízením ---
     const payload = (state) => {
         const s = parse(state);
-        return { v: 1, gifts: s.gifts, chests: s.chests, ready: s.ready, freezes: s.freezes, freezesAt: s.freezesAt, frozen: s.frozen, frozenQuiz: s.frozenQuiz, frozenTopics: s.frozenTopics, earned: s.earned, diplomas: s.diplomas, robots: s.robots, season: s.season, past: s.past };
+        return { v: 1, gifts: s.gifts, chests: s.chests, ready: s.ready, freezes: s.freezes, freezesAt: s.freezesAt, dar: s.dar, frozen: s.frozen, frozenQuiz: s.frozenQuiz, frozenTopics: s.frozenTopics, earned: s.earned, diplomas: s.diplomas, robots: s.robots, season: s.season, past: s.past };
     };
-    // Sjednocení: věci, truhly, zachráněné dny a diplomy se sčítají (u diplomu dřívější den); počet ochran platí z novější změny;
+    // Sjednocení: věci, truhly, zachráněné dny a diplomy se sčítají (u diplomu dřívější den); počet ochran platí z novější změny a přičtou
+    // se k němu ochrany z dárků od Mudrlanta, o kterých ta strana ještě nevěděla (dar = kolik jich do účtu přišlo, jen roste, blok 105);
     // sezóna: tatáž sezóna = menší startXp a sjednocené stupně, novější sezóna nahradí starší (ta zůstane jako past)
     const merge = (localInput, remoteInput) => {
         const local = parse(localInput);
@@ -338,12 +342,13 @@
         const diplomas = { ...remote.diplomas };
         for (const [topic, day] of Object.entries(local.diplomas)) if (!diplomas[topic] || day < diplomas[topic]) diplomas[topic] = day;
         const newer = remote.freezesAt > local.freezesAt ? remote : local;
+        const dar = Math.max(local.dar, remote.dar);
         return parse({
             ...local,
             gifts: Object.fromEntries(OWN_CATEGORIES.map(category => [category, [...new Set([...local.gifts[category], ...remote.gifts[category]])]])),
             chests,
             ready: [...local.ready, ...remote.ready].filter(week => !chests[week]),
-            freezes: newer.freezes, freezesAt: newer.freezesAt,
+            freezes: Math.min(MAX_FREEZES, newer.freezes + dar - newer.dar), freezesAt: newer.freezesAt, dar,
             frozen: [...local.frozen, ...remote.frozen],
             frozenQuiz: [...local.frozenQuiz, ...remote.frozenQuiz],
             frozenTopics: Object.fromEntries([...new Set([...Object.keys(local.frozenTopics), ...Object.keys(remote.frozenTopics)])]
@@ -586,7 +591,7 @@
     return {
         KEY, MAX_FREEZES, MIN_PROTECTED, FREEZE_EVERY, CHEST_XP, NEAREST, GIFT_CATEGORIES, CHEST_CATEGORIES, CHEST_ONLY_CATEGORIES, OWN_CATEGORIES, KIND_NAMES, DIPLOMA_NAMES, SEASON_TIERS, SEASON_REWARD, cleanSeason, mergeSeasons,
         isDay, addDays, formatDay, isoWeek, empty, parse, gifts, owns, pendingChest, addChest, candidates, RARE_CHANCE, rareCandidates, pickGift, openChest, chestReward,
-        earnFreeze, streakEndingAt, bridgedStreak, checkFreeze, streakFreeze, diplomaTitle, noteDiplomas, frozenForQuiz, frozenForTopic, rescuable, rescueTopic, ROBOT_WINS, robotPool, noteRobots, setName, payload, merge, samePayload, isEmpty,
+        earnFreeze, freezeTime, streakEndingAt, bridgedStreak, checkFreeze, streakFreeze, diplomaTitle, noteDiplomas, frozenForQuiz, frozenForTopic, rescuable, rescueTopic, ROBOT_WINS, robotPool, noteRobots, setName, payload, merge, samePayload, isEmpty,
         nextStreakReward, streakRewardText, streakRewardHtml,
         freezeWord, freezeChip, freezeArt, freezeLogHtml, chestSvg, previewHtml, chestHtml, progressHtml, freezeHelpHtml, chestHelpHtml, diplomasHtml, diplomaDialogHtml
     };

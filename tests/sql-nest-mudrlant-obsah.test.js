@@ -132,7 +132,7 @@ test('SQL: obsah dárků od Mudrlanta, všechno ze hry (schéma 104)', { skip: !
         for (const [payload, re] of [
             [{ v: 3, b: { t: [adult, adult, adult, adult] } }, /nejvýš 3/], [{ v: 3, b: { t: adult } }, /nejvýš 3/], [{ v: 2, b: { t: [adult] } }, /verze 3/], [{ v: 1, b: { f: 1, t: [adult] } }, /verze 3/],
             [{ v: 3, b: { t: [egg] } }, /Tvor v balíčku:/], [{ v: 3, b: { t: [{ ...adult, sp: 'nikdo' }] } }, /Tvor v balíčku:/], [{ v: 3, b: { t: [{ ...young, col: 'rubinova' }] } }, /Tvor v balíčku: Barva rubinova/],
-            [{ v: 3, b: { t: [5] } }, /Tvor v balíčku:/], [{ v: 3, b: { t: [] } }, /prázdný/], [{ v: 4, b: { t: [adult] } }, /tvar/]
+            [{ v: 3, b: { t: [5] } }, /Tvor v balíčku:/], [{ v: 3, b: { t: [] } }, /prázdný/], [{ v: 5, b: { t: [adult] } }, /tvar/]
         ]) assert.match(box(payload).error || '', re, JSON.stringify(payload).slice(0, 100));
         assert.deepEqual(box({ v: 3, b: { f: 5 } }).payload, { v: 1, b: { f: 5 } }, 'bez tvorů nejnižší verze, kterou přečte i starší aplikace');
         // Dárek: vejce si barvu i kartu nese až do dospělosti, tvorové přijdou jako samostatný dárek

@@ -353,3 +353,26 @@ odstavec **Cokoliv, kdykoliv a z obrázků** (blok 104). Starší odstavce řík
     `tests/sql-nest-mudrlant-obsah.test.js` a `tests/nest-mudrlant-obsah.test.js` (vejce druhů, typy balíčků, tvorové),
     `tests/nest-mudrlant-vyber-ui.test.js` (úplnost výběrů, neplatné volby, Upravit), `tests/nest-mudrlant-kdy-ui.test.js`
     a `tests/e2e-nest-mudrlant.test.js` (celý průchod správce i hráče, 360 × 640 a 390 × 780).
+- **Ochrana série a pomůcky** (24. 12. 2026, blok 105, schéma 105). Přání správce: „ať může Mudrlant darovat v podstatě cokoliv“. Vzhled,
+  truhly, body, liga, úspěchy a rámečky se nedarují.
+  - **Druhy** (`nest-pomucky.js`, `Nest.POMUCKY`): Ochrana série (nejvýš 2), do Dobývání Tah navíc (1), 50/50 (2) a Ankh vzkříšení (3), do
+    Řetězovky Záchrana navíc (1), na Bosse týdne Dvojitý úder (2), Zmrazení času (2), Srdce navíc (1), Nápověda zdarma (2) a Další
+    pokus (1). Názvy, stropy a obrázky jsou stejné jako v `conquest.js` a `rewards.js`, hlídá to test.
+  - **Skládačka**: sedmý druh dárku **Pomůcka** má dlaždici s obrázkem a vedle ní Počet (jen tolik, kolik jich jde mít naráz), pod nimi
+    větu, co pomůcka dělá. V **Balíčku věcí** je šestá záložka **Pomůcky**: každý výběr přidá jednu, nad strop řekne proč to nejde.
+    Obojí jde poslat hned i na den a čas. Na Burzu pomůcky nejdou (koupené by se nemusely vejít): druh ani záložka tam nejsou
+    a z rozdělaného balíčku se vynechají, náhled to napíše. Překvapení (náhodný obsah) je nepřidává.
+  - **Obsah** má klíč `b.u` (`{ "fifty": 2 }`) a verzi 4. Samotná pomůcka je balíček jen s ní (`Nest.mudrlantGift`), v Přehledu se jmenuje
+    podle sebe. Starší aplikace verzi 4 nezná, dárek nechá ležet a po aktualizaci ho přijme celý.
+  - **Stropy**: jinde ve hře pomůcka nad strop propadne. U dárku se potichu neztratí nic, platí to samé, co pro mladého tvora bez volného
+    hnízda: dárek čeká ve schránce a místo Přijmout je věta („Ochrana série: máš plný počet (2). Dárek počká, až se místo uvolní.“).
+    Z balíčku přijde, co se vejde, a zbytek zůstane ve schránce jako další dárek ve stejném obalu (`nest_admin_grants.rest_of`), rozbalení
+    to napíše. Zbytek se nepočítá do denního limitu správce, v Přehledu je jako „Zbytek dárku, čeká na místo“ a jde vzít zpět. Čip na
+    Dnes o dárku, na který není místo, po prvním zhlédnutí mlčí a ukáže se zase, až se místo uvolní (`gift-notice.js`).
+  - **Právě jednou**: všechno připíše server v jedné transakci s přijetím (`nest_gift_claim`), zařízení si jen načte nový stav. Pomůcky
+    mají v `player_item_grants` klíč `gift:<dárek>:<druh>:<pořadí>`. Ochrana série je v odměnách účtu (`profiles.rewards`), kde platí
+    novější změna, proto si účet vede i počet darovaných ochran (`dar`). Sloučení (`rewards.js merge`) přičte jen rozdíl, takže se
+    ochrana neztratí ani nezapočte dvakrát, a spouštěč `profiles_keep_rewards_dar` ji uhlídá i při zápisu ze starší aplikace. Před
+    přijetím ochrany aplikace nejdřív pošle do účtu svoje odměny (`claimGift` v `app.js`).
+  - **Testy**: `tests/sql-nest-darek-pomucky.test.js` (stropy, zbytek, souběžné přijetí, zápis odměn), `tests/nest-pomucky.test.js`,
+    `tests/rewards.test.js`, `tests/gift-notice.test.js` a `tests/e2e-nest-mudrlant.test.js`.
