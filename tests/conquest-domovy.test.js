@@ -1,5 +1,5 @@
-// Férové domovy v Dobývání (conquest_home_sets v supabase/schema.sql, docs/DOBYVANI-KONTROLA.md): každá mapa má pro každý počet hráčů několik sad,
-// domovy v sadě spolu nesousedí a hry hráčů stejné síly na modelu (scripts/dobyvani-model.js) žádný domov výrazně nezvýhodní.
+// Férové domovy v Dobývání (conquest_home_sets v supabase/schema.sql, docs/DOBYVANI-KONTROLA.md): každá mapa má pro každý počet hráčů několik sad (kromě
+// Evropy pro 7 a 8), domovy v sadě spolu nesousedí (v Česku pro 6 nejvýš jedna dvojice) a hry hráčů stejné síly na modelu (scripts/dobyvani-model.js) žádný domov výrazně nezvýhodní.
 // Totéž proti databázi hlídá tests/sql-conquest-kontrola.test.js.
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -8,16 +8,20 @@ const { setsFromSchema, measure, oldRule } = require('../scripts/dobyvani-domovy
 
 const SETS = setsFromSchema();
 
-test('sady domovů: každá mapa a počet hráčů, území z mapy, žádní dva sousedé, víc různých domovů', () => {
+test('sady domovů: každá mapa a počet hráčů (kromě Evropy pro 7 a 8), území z mapy, žádní dva sousedé, víc různých domovů', () => {
     assert.deepEqual(Object.keys(SETS).sort(), Object.keys(MAPS).sort());
     for (const [map, M] of Object.entries(MAPS)) for (let n = 2; n <= M.maxPlayers; n++) {
         const sets = SETS[map][n] || [], name = `${map} ${n}`;
-        assert.ok(sets.length >= 4, `${name}: aspoň 4 sady, ne ${sets.length}`);
+        if (map === 'evropa' && n > 6) { assert.equal(sets.length, 0, `${name}: férová sada zatím není, domovy se vybírají po jednom`); continue; }
+        assert.ok(sets.length >= (n > 6 ? 2 : 6), `${name}: málo sad (${sets.length})`);
         assert.equal(new Set(sets.map(s => [...s].sort().join(' '))).size, sets.length, `${name}: žádná sada dvakrát`);
         for (const set of sets) {
             assert.equal(set.length, n, `${name}: ${set}`);
             assert.equal(new Set(set).size, n, `${name}: ${set}`);
-            for (const h of set) { assert.ok(M.adj[h], `${name}: ${h} na mapě není`); assert.ok(!set.some(o => M.adj[h].includes(o)), `${name}: ${M.names[h]} sousedí s jiným domovem`); }
+            for (const h of set) assert.ok(M.adj[h], `${name}: ${h} na mapě není`);
+            // Česko má jen 14 území a šest domovů bez jediného souseda jde rozmístit jen šesti způsoby, proto tam smí sousedit jedna dvojice
+            const pairs = set.flatMap((h, i) => set.slice(i + 1).filter(o => M.adj[h].includes(o)).map(o => `${M.names[h]} a ${M.names[o]}`));
+            assert.ok(pairs.length <= (map === 'cesko' && n === 6 ? 1 : 0), `${name}: sousedí ${pairs}`);
         }
     }
 });

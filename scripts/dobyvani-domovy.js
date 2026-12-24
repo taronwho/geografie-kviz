@@ -41,8 +41,9 @@ const search = (map, n, want, seconds, log = () => {}) => {
     for (; Date.now() < start + seconds * 250; first++) { const set = apart(2), w = {}; count(map, MIX[first % 4], 'medium', set, Math.floor(first / 4), w); const p = guess(set); set.forEach((h, i) => { s[h] += 0.1 / Math.sqrt(1 + first / 1000) * ((w[h] || 0) * n - p[i]); }); }
     log(`${first} her s náhodnými domovy`);
 
-    // Do čtyř hráčů radši domovy aspoň tři kroky od sebe (Česko je na to malé); vedle sebe nejsou nikdy
-    const close = (set) => (n <= 4 && M.ids.length > 20 ? 0.35 * set.reduce((a, h, i) => a + set.slice(i + 1).filter(o => d[h][o] < 3).length, 0) : 0);
+    // Do čtyř hráčů radši domovy aspoň tři kroky od sebe (Česko je na to malé); vedle sebe jen v nouzi (Česko pro 6)
+    const beside = (set) => set.reduce((a, h, i) => a + set.slice(i + 1).filter(o => d[h][o] < 2).length, 0);
+    const close = (set) => (beside(set) > 1 ? 9 : 2 * beside(set)) + (n <= 4 && M.ids.length > 20 ? 0.12 * set.reduce((a, h, i) => a + set.slice(i + 1).filter(o => d[h][o] < 3).length, 0) : 0);
     const good = [], near = [], used = {}, tried = {}, seen = new Set(); let total = 0;
     const key = (set) => [...set].sort().join(' '), tooFar = (v, [lo, hi]) => Math.min(...v) < lo || Math.max(...v) > hi;
     while (good.length < want && Date.now() < end) {

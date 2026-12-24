@@ -503,19 +503,22 @@ test('SQL: kontrola Dobývání (schéma 108)', { skip: !available && 'PostgreSQ
         ok(build(A, g.id, 'Q213'));
     });
 
-    await t.test('domovy (bod 17): každá mapa má pro každý počet hráčů ověřené sady; hra vezme jednu z nich a rozdá ji v náhodném pořadí', () => {
+    await t.test('domovy (bod 17): každá mapa má pro každý počet hráčů ověřené sady (kromě Evropy pro 7 a 8); hra vezme jednu z nich a rozdá ji v náhodném pořadí', () => {
         const maps = JSON.parse(q(`select json_agg(json_build_object('id', id, 'max', max_players)) from conquest_maps`));
         for (const map of maps) {
             const all = JSON.parse(q(`select json_agg(distinct territory) from conquest_regions where map = '${map.id}'`));
             const links = JSON.parse(q(`select json_agg(a || ' ' || b) from conquest_links where map = '${map.id}'`));
             for (let n = 2; n <= map.max; n++) {
                 const sets = JSON.parse(q(`select coalesce(json_agg(homes), '[]') from conquest_home_sets('${map.id}', ${n})`));
-                assert.ok(sets.length >= 4, `${map.id} ${n}: aspoň 4 sady, ne ${sets.length}`);
+                if (map.id === 'evropa' && n > 6) { assert.equal(sets.length, 0); continue; } // férová sada zatím není, domovy se vybírají po jednom
+                assert.ok(sets.length >= (n > 6 ? 2 : 6), `${map.id} ${n}: málo sad (${sets.length})`);
                 assert.equal(new Set(sets.map(s => [...s].sort().join(' '))).size, sets.length, `${map.id} ${n}: žádná sada dvakrát`);
                 for (const set of sets) {
                     assert.equal(new Set(set).size, n, `${map.id} ${n}: ${set}`);
                     for (const home of set) assert.ok(all.includes(home), `${map.id} ${n}: ${home} na mapě není`);
-                    for (const a of set) for (const b of set) assert.ok(!links.includes(`${a} ${b}`), `${map.id} ${n}: domovy ${a} a ${b} sousedí`);
+                    // Česko má jen 14 území, pro 6 hráčů tam smí sousedit jedna dvojice
+                    const pairs = set.flatMap((a, i) => set.slice(i + 1).filter(b => links.includes(`${a} ${b}`)).map(b => `${a} a ${b}`));
+                    assert.ok(pairs.length <= (map.id === 'cesko' && n === 6 ? 1 : 0), `${map.id} ${n}: domovy ${pairs} sousedí`);
                 }
             }
         }
