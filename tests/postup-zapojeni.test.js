@@ -106,6 +106,35 @@ test('Výplata z Dobývání: když se během dotazu přihlásí jiný účet, n
     assert.equal((await payer(p.tab).settle('g1', pay(p.tab))).fresh, false);
     assert.equal(p.read('progress').xp, 1150);
 });
+test('Vzhled před načtením odměn účtu: uloží se jen změněná volba, talár, motiv a doplňky zůstanou', () => {
+    const Look = require('../look.js');
+    const LOOK_KEY = 'mudrlant.look';
+    const box = new Map();
+    let waits = true;
+    const high = { level: 60, badges: {}, gifts: {}, diplomas: {} }, low = { ...high, level: 1 };
+    const pick = (list) => list.find(item => item.level > 5 && !item.exclusive);
+    const [robe, theme] = [pick(Look.ROBES), pick(Look.THEMES)];
+    const accs = Look.SLOTS.map(slot => Look.ACCESSORIES.find(item => item.slot === slot.id && item.level > 1 && item.level <= 60 && !item.noColors)).filter(Boolean).slice(0, 2);
+    const saved = { ...Look.DEFAULTS, robe: robe.id, theme: theme.id, acc: Object.fromEntries(accs.map(item => [item.slot, { id: item.id, color: 'original' }])) };
+    const at = () => JSON.parse(box.get(LOOK_KEY));
+    try {
+        Look.useStore({ read: (key) => box.get(key) || null, write: (key, raw) => { box.set(key, raw); return true; } }, () => waits);
+        box.set(LOOK_KEY, JSON.stringify(saved));
+        Look.reload(); Look.prefs(low);
+        assert.equal(Look.setPref('title', 'none', low), true);
+        assert.deepEqual(at(), { ...saved, title: 'none' });
+        const free = Look.ACCESSORIES.find(item => (item.level || 1) === 1 && !item.badge && !item.gift && item.slot !== accs[1].slot && Look.setPref('acc', { [item.slot]: { id: item.id, color: 'original' } }, low));
+        if (free) assert.deepEqual(at().acc, { ...saved.acc, [free.slot]: { id: free.id, color: 'original' } });
+        Look.setPref('acc', {}, low);
+        assert.deepEqual(at().acc[accs[1].slot], saved.acc[accs[1].slot], 'zamčený kousek, na který hráč nesáhl, zůstal');
+        // Odměny dorazily: platí zase všechno
+        waits = false; Look.reload();
+        const now = Look.prefs(high);
+        assert.deepEqual([now.robe, now.theme, now.title, now.acc[accs[1].slot].id], [robe.id, theme.id, 'none', accs[1].id]);
+        assert.equal(Look.setPref('title', 'level', high), true);
+        assert.deepEqual([at().robe, at().title], [robe.id, 'level']);
+    } finally { Look.useStore({ read: () => null, write: () => true }, () => false); Look.reload(); }
+});
 test('Týdenní cíle: poznané položky, které přišly z účtu, se do cíle nepočítají', () => {
     const metrics = (learned) => ({ answered: 3, learned, topics: {} });
     const state = Goals.ensureState({ fresh: true }, '2026-12-21', metrics(0));

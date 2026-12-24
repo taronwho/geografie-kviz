@@ -59,8 +59,9 @@ test('postup podle účtu: dva účty na jednom telefonu', { skip: !chromium && 
     t.after(async () => { await browser.close(); server.close(); });
 
     // accounts = { účet: { profile, bonus } } na serveru, writes = zápisy [účet z přihlášení, účet v adrese, tělo]
-    const open = async ({ seed, accounts, hash = '' }) => {
-        const net = { down: false };
+    // rpc = { funkce: (účet, tělo) → odpověď }, net.progress = nejde jen načtení XP a odznaků
+    const open = async ({ seed, accounts, hash = '', rpc = {} }) => {
+        const net = { down: false, progress: false };
         const writes = [];
         for (const [id, account] of Object.entries(accounts)) account.profile.id = id;
         const context = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 360, height: 640 }, reducedMotion: 'reduce', acceptDownloads: true });
@@ -83,6 +84,8 @@ test('postup podle účtu: dva účty na jednom telefonu', { skip: !chromium && 
             if (url.pathname.startsWith('/auth/')) return json({});
             const name = url.pathname.replace('/rest/v1/', '');
             const eq = (url.searchParams.get('id') || '').replace('eq.', '');
+            if (net.progress && name === 'profiles' && request.method() === 'GET' && /^xp,badges/.test(url.searchParams.get('select') || '')) return route.abort();
+            if (rpc[name.replace('rpc/', '')]) return json(rpc[name.replace('rpc/', '')](id, request.postDataJSON()));
             if (name === 'profiles' && request.method() === 'GET') return json(accounts[eq] ? [accounts[eq].profile] : []);
             if (name === 'profiles' && request.method() === 'PATCH') {
                 const body = request.postDataJSON();
@@ -345,6 +348,46 @@ test('postup podle účtu: dva účty na jednom telefonu', { skip: !chromium && 
         await pageB.reload();
         await nav.waitForHome(pageB);
         assert.equal(await owner(pageB), B);
+        await context.close();
+    });
+
+    await t.test('XP z účtu ještě nedorazila: výhra sázky se nepřičte dvakrát a změna titulu nechá motiv, oblek i rámeček', async () => {
+        const accounts = { [A]: row(6200), [B]: row(480000) };
+        Object.assign(accounts[B].profile, { frame: 'stribro', bet_won: 0, bet_lost: 0 });
+        const bet = { id: 'ABC234', stake: 50, unit: 'xp', state: 'accepted', role: 'creator', other: A, done: true, other_done: true, outcome: 'win', settled: false, delta: 50 };
+        const rpc = {
+            challenge_stakes: (id) => ({ limit: 50, week_xp: 0, open: 0, stats: { bets: 1, wins: 1 }, rows: id === B ? [bet] : [] }),
+            challenge_settle_stake: () => {
+                if (bet.settled) return { ...bet, fresh: false };
+                bet.settled = true;
+                Object.assign(accounts[B].profile, { xp: accounts[B].profile.xp + 50, bet_won: 50 });
+                return { ...bet, fresh: true, xp: accounts[B].profile.xp, won: 50, lost: 0 };
+            }
+        };
+        const { context, tab, problems, writes, net } = await open({ seed: { ...seedA, 'mudrlant.conquestPaid': { [B]: ['g2'] }, 'mudrlant.auth': session(A) }, accounts, rpc });
+        await synced(tab);
+        net.progress = true;
+        await login(tab, B);
+        await until(() => bet.settled, 'sázka se nevyrovnala');
+        await synced(tab);
+        assert.deepEqual([(await local(tab, 'progress')).fresh, (await local(tab, 'progress')).xp], [true, 0]);
+        await tab.evaluate(() => document.querySelectorAll('#celebration, #celebration-mini, #toast').forEach(node => node.remove()));
+        await nav.settings(tab, 'profile');
+        await tab.selectOption('#settings-overlay [data-title-select]', 'none');
+        await synced(tab);
+        const look = await local(tab, 'look');
+        assert.deepEqual([look.theme, look.robe, look.robeColor, look.title], ['more', 'vlastni', '#336699', 'none']);
+        assert.deepEqual([accounts[B].profile.frame, accounts[B].profile.title_pref], ['stribro', 'none']);
+        assert.equal(writes.some(([, , body]) => body.xp !== undefined && body.xp > 6200), false);
+        net.progress = false;
+        await tab.reload();
+        await nav.waitForHome(tab);
+        await until(async () => (await local(tab, 'progress')).xp === 480050, 'XP z účtu se nenačetla');
+        await synced(tab);
+        assert.deepEqual([(await local(tab, 'progress')).xp, accounts[B].profile.xp], [480050, 480050]);
+        const now = await local(tab, 'look');
+        assert.deepEqual([now.theme, now.robe, now.title, now.frame], ['more', 'vlastni', 'none', 'stribro']);
+        assert.deepEqual(problems, []);
         await context.close();
     });
 

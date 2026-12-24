@@ -18,11 +18,11 @@
     const BUNDLE = `${P}ucet.`;
     const SWAP = names(`progress learned passport obor goals week rewards prestige prestige-seen perks tourXp freezeLog
         stats daily dailyQuiz chain boss modes gold statistiky skladacka sorting snack duelXp bonussync
-        look looks avatarColor avatarParts owlAvatar settings session openChallenges finishedChallenges`);
+        look looks ageSeen avatarColor avatarParts owlAvatar settings session openChallenges finishedChallenges`);
     const LATER = names(`mystery weekendQuiz vahy hadej-co hadej-kde archiv bossOdpovedi
         review mistakes pulnoc nestLearn leagueSeasons conquest conquestFinale conquestAsked conquestInvitesSeen conquestKicked`);
     const OWN = names('hnizdo hnizdoUcet hnizdoUcty ochranaUcty bonusUcty duel duelUcty');
-    const PHONE = names(`variant sound reviewOn tutorial tips account ageSeen news schemaSeen errors cas casRekl history dnesHry hrajDal mapGap
+    const PHONE = names(`variant sound reviewOn tutorial tips account news schemaSeen errors cas casRekl history dnesHry hrajDal mapGap
         fakt wiki pohyb misto hnizdo-predem duelZarizeni cq.lite mystery-zare nestAlbumBig nestBurzaDruh nestProfileTab nestSpinTip nestPetTip
         hadejCo.pravidla quizSkipIntro tourPromo`);
     const WAIT = names('pendingChallenge pendingConquest pendingGroup referral nickPending quizLogin weekendLogin');
@@ -114,7 +114,7 @@
             const was = obj(obj(value).snapshot);
             return { ...value, snapshot: { ...was, learned: Math.min(0, (Number.isFinite(was.learned) ? was.learned : known) - known) }, fresh: true };
         },
-        stats: whole, daily: whole, modes: whole, gold: whole, week: whole, freezeLog: whole, looks: whole, avatarParts: whole, settings: whole, tourXp: whole,
+        stats: whole, daily: whole, modes: whole, gold: whole, week: whole, freezeLog: whole, looks: whole, ageSeen: whole, avatarParts: whole, settings: whole, tourXp: whole,
         dailyQuiz: (value, id) => ({ ...value, attempt: mineOnly(value.attempt, id) }),
         chain: (value, id) => ({ ...value, attempt: mineOnly(value.attempt, id) }),
         boss: (value, id) => ({
@@ -205,7 +205,7 @@
             return [...out, ...other.filter(x => !mine.some(c => code(c) === code(x)))].slice(-6);
         },
         finishedChallenges: (mine, other) => (Array.isArray(mine) && Array.isArray(other) ? [...new Set([...mine, ...other])].slice(-60) : mine),
-        perks: join2, tourXp: join2, looks: join2, avatarParts: (mine, other) => ({ ...obj(other), ...obj(mine) })
+        perks: join2, tourXp: join2, looks: join2, ageSeen: (mine, other) => Math.max(mine, other), avatarParts: (mine, other) => ({ ...obj(other), ...obj(mine) })
     };
     // Snímek týdenních cílů: počítadla i poznané položky se spojením změní, splněný díl cíle ale zůstane, jaký hráč měl (sečtený z obou)
     const metric = (counters, learned) => ({ ...counters, learned });

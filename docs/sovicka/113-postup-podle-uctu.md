@@ -61,7 +61,7 @@ Rozhodnutí uživatele z 24. 12. 2026: když se na jednom telefonu střídají d
 - **Chyba:** kdo se přihlásil po někom jiném, dostal do účtu jeho XP a odznaky, natrvalo a i do týdenního pořadí. Společné byly i poznané
   položky, Pas, odměny, série, týdenní cíle, rekordy, Zlatá otázka, dnešní Kvíz, Boss a Řetězovka, rozehrané výzvy, talár a rámeček.
 - **Teď:** pod klíči v telefonu leží vždy postup toho, kdo je na řadě. Postup ostatních je odložený v balíčku a při jejich přihlášení se
-  vrátí celý, i bez signálu. Střídá se 34 klíčů naráz (`SWAP` v `postup-klice.js`).
+  vrátí celý, i bez signálu. Střídá se 35 klíčů naráz (`SWAP` v `postup-klice.js`).
 - **Střídá se jen při startu**, dřív než cokoli postup přečte. Přihlásí-li se jiný účet za běhu, aplikace se jednou načte znovu. Bez sítě
   a bez uložené aplikace počká na připojení a do té doby nic neodešle.
 
@@ -72,20 +72,26 @@ Rozhodnutí uživatele z 24. 12. 2026: když se na jednom telefonu střídají d
 | Odhlášení a hraní dál bez účtu | patří poslednímu účtu |
 | Přihlásí se jiný účet | postup prvního se odloží, druhý má jen svoje |
 | Účet je na telefonu poprvé | začne prázdný a dostane, co má v účtu. XP nahraná, než účet odpoví, se přičtou právě jednou. Poznané položky z účtu nesplní týdenní cíl, odznaky se neslaví podruhé a uložený vzhled se nepřepíše |
-| První spuštění po aktualizaci, na telefonu už hrály dva účty | postup patří tomu, kdo se tu naposledy sloučil. Každý další účet, který tu kdy byl přihlášený, dostane jednou kopii toho, co je jen v telefonu, bez XP a odznaků, ty má v účtu |
+| První spuštění po aktualizaci, na telefonu už hrály dva účty | postup patří tomu, kdo se tu naposledy sloučil. Každý další účet, po kterém tu zůstala stopa hry (`players` v `postup-klice.js`), dostane jednou kopii toho, co je jen v telefonu, bez XP a odznaků, ty má v účtu |
+| Účet se tu dřív jen přihlásil, stopa po hře chybí | kopii dostane, až když se přihlásí, nejdéle 60 dní po aktualizaci. Vždy z doby, kdy byl postup společný, ne z toho, co mezitím nahrál někdo jiný |
 | Host se přihlásí k účtu, který tu má balíček | počítadla se sečtou, sbírky a odměny sjednotí, XP platí vyšší. Nic se nepřičte dvakrát |
 | Pád uprostřed výměny | od zapsané značky jsou v balíčcích oba celí, výměna se příště zopakuje |
 | Rozehraná výzva nebo zápas turnaje | čeká na svého hráče, druhému se nenabídne |
 | Dvě karty | starší karta píše do balíčku svého účtu a hned se načte znovu. Rozehraná hra v ní skončí, co je uložené, zůstane jejímu hráči |
-| Plné úložiště | nejdřív se smaže mezipaměť, kterou si aplikace stáhne znovu. Když to nestačí, zůstane postup předchozího účtu, okno „Málo místa v zařízení“ to řekne a nic se nikam neposílá |
+| Plné úložiště | nejdřív se smaže mezipaměť, kterou si aplikace stáhne znovu, pak kopie, na které jejich účet ještě nesáhl (dostane novou při přihlášení). Balíček s vlastním hraním se nesmaže nikdy. Když to nestačí, zůstane postup předchozího účtu, okno „Málo místa v zařízení“ to řekne a nic se nikam neposílá |
+| Záznam majitele chybí nebo je nečitelný | majitele prozradí podpis postupu, jinak účet, který se tu naposledy sloučil. Nejde-li to poznat, nic se neodešle |
+| Chyba při přípravě postupu | aplikace se spustí, okno „Postup se nenačetl“ to řekne, nic se neodešle ani nesmaže a příště se to zkusí znovu |
+| XP z účtu ještě nedorazila (`fresh`) | změna vzhledu uloží jen tu jednu volbu, zamčený motiv, oblek a doplňky zůstanou. Výhra nebo prohra sázky se v telefonu nepřipisuje, v XP z účtu už je |
 | Návrat ke starší verzi aplikace a zpět | co se v ní nahrálo, dostanou všechny účty, které v ní hrály. Nikomu nic neubude |
 | Smazání účtu | zmizí jen jeho postup, a když se nedokončí, dokončí se při dalším startu. Ostatní účty zůstanou celé |
 | Stáhnout moje data | jen data toho, kdo si o ně řekl, i z klíčů, kde je víc účtů najednou, a bez pokusů a výzev druhého hráče z doby, kdy byl postup společný |
 
-- **`mudrlant.postupUcet`** = `{ v, uid, n, keys, m, to, gone }`: majitel postupu v telefonu, kolikrát se střídalo, které klíče se střídají,
-  jestli postup nese podpis, rozdělaná výměna a rozdělané smazání.
+- **`mudrlant.postupUcet`** = `{ v, uid, n, keys, m, to, gone, c, at }`: majitel postupu v telefonu, kolikrát se střídalo, které klíče se
+  střídají, jestli postup nese podpis, rozdělaná výměna, rozdělané smazání, čí je postup z doby, kdy byl společný (`-` = už tu není),
+  a kdy se rozdělil.
 - **`mudrlant.ucet.<číslo účtu>.<pořadí>`** = balíček. Platí ten s nejvyšším pořadím, takže smazání vyzvednutého balíčku nikdy nesmaže
-  novější z jiné karty.
+  novější z jiné karty. `copy: 1` na začátku má jen kopie, na kterou její účet ještě nesáhl. Kopie se nezaloží, když by vedle ní
+  nezbylo 100 tisíc znaků volného místa (zkouší to dočasný klíč `misto`).
 - **Podpis `u` v `progress`** má postup, jen když je na telefonu účtů víc. Starší verze ho při prvním zápisu zahodí a podle toho se pozná,
   že mezitím běžela.
 - **`fresh` v `progress` a `goals`** = účet tu začal prázdný a se svým postupem ze serveru se ještě nepotkal.
@@ -132,7 +138,7 @@ Všech 142 klíčů z kódu k 24. 12. 2026, i s větví oprav Dobývání (`conq
 | `progress`, `learned`, `passport`, `obor`, `goals`, `week`, `rewards`, `prestige`, `prestige-seen`, `perks`, `tourXp`, `freezeLog` | účet | 2, hotovo |
 | `stats`, `daily`, `dailyQuiz`, `chain`, `boss`, `modes`, `gold` | účet | 2, hotovo |
 | zbytek `statistiky`, `skladacka`, `sorting`, `snack`, `duelXp` (rekordy, sbírka, hra dne, denní strop) | účet | 2, hotovo |
-| `look`, `looks`, `avatarColor`, `avatarParts`, `owlAvatar`, `settings` (obtížnost, témata a kategorie v mixu) | účet | 2, hotovo |
+| `look`, `looks`, `avatarColor`, `avatarParts`, `owlAvatar`, `ageSeen` (oslavená podoba Mudrlanta), `settings` (obtížnost, témata a kategorie v mixu) | účet | 2, hotovo |
 | `mystery`, `weekendQuiz`, `vahy`, `hadej-co`, `hadej-kde`, `archiv`, `cistyDen`, `bossOdpovedi` | účet | 3 |
 | `session`, `openChallenges`, `finishedChallenges` (rozehraná hra a výzvy) | účet | 2, hotovo |
 | `answerStats.queue` | účet, má v sobě majitele | 3 |
@@ -141,8 +147,8 @@ Všech 142 klíčů z kódu k 24. 12. 2026, i s větví oprav Dobývání (`conq
 | `hnizdo`, `hnizdoUcet`, `hnizdoUcty`, `ochranaUcty`, `duel`, `duelUcty` | účet, už oddělené | beze změny, jen pořadí při střídání (2) a smazání duelů (4) |
 | `duelUcet`, `duelLide`, `duelHraje`, `duelLiga`, `duelRamecky`, `quizAccount`, `profileSnapshot`, `giftNotice` | účet, má v sobě majitele | beze změny |
 | `bets`, `giftSeen`, `pushOffer`, `tourXpClaim`, `nickAsked`, `avatarAsked`, `reports`, `pendingSnapshots`, `conquestPaid` | víc účtů v jednom klíči | nestřídá se, ale smazání účtu a export berou jen vlastní část |
-| `variant`, `sound`, `reviewOn`, `tutorial`, `tips`, `account`, `ageSeen`, `news`, `schemaSeen`, `errors`, `cas`, `casRekl` | telefon | žádná |
-| `history`, `dnesHry`, `hrajDal`, `mapGap`, `fakt`, `wiki`, `answerStats.topic.*`, `pohyb`, `hnizdo-predem`, `duelZarizeni`, `cq.lite`, `mystery-zare` | telefon | žádná |
+| `variant`, `sound`, `reviewOn`, `tutorial`, `tips`, `account`, `news`, `schemaSeen`, `errors`, `cas`, `casRekl` | telefon | žádná |
+| `history`, `dnesHry`, `hrajDal`, `mapGap`, `fakt`, `wiki`, `answerStats.topic.*`, `pohyb`, `misto`, `hnizdo-predem`, `duelZarizeni`, `cq.lite`, `mystery-zare` | telefon | žádná |
 | `nestAlbumBig`, `nestBurzaDruh`, `nestProfileTab`, `nestSpinTip`, `nestPetTip`, `hadejCo.pravidla`, `quizSkipIntro`, `tourPromo` | telefon | žádná |
 | `pendingChallenge`, `pendingConquest`, `pendingGroup`, `referral`, `nickPending`, `quizLogin`, `weekendLogin` | nikdo, čeká na přihlášení | žádná, balíček je nesmí odložit |
 | `auth`, v sessionStorage `nav` a `accountDeleted` | přihlášení a záložka | žádná |

@@ -5785,8 +5785,10 @@
         applyXp: (delta) => {
             const progress = loadProgress();
             const before = levelProgress(progress.xp).level;
-            progress.xp = Bets.applyDelta(progress.xp, delta, levelFloorOf);
             if (delta > 0) chronicleLog({ xp: delta });
+            // Účet se se zařízením ještě nepotkal (fresh): XP z účtu se teprve přičtou a výhra nebo prohra už v nich je
+            if (progress.fresh) return;
+            progress.xp = Bets.applyDelta(progress.xp, delta, levelFloorOf);
             saveProgress(progress);
             announce(before, levelProgress(progress.xp).level, []);
             updateControlsUI();
@@ -6106,7 +6108,7 @@
             if (monitor) monitor.report('error', error);
         }
         postup.watch(window);
-        if (Look) Look.useStore(postup);
+        if (Look) Look.useStore(postup, () => lookWaits);
     }
     if (nestUcty) nestUcty.use();
     let nestFor = nestUcty ? nestUcty.owner() : ''; // čí Hnízdo tahle karta ukazuje
@@ -9634,10 +9636,12 @@
     // (kde je volba výchozí) převezme volba z účtu a jinou zvolenou volbu zařízení se do účtu nahraje.
     let adoptingLook = false;
     const accountLook = (prefs) => ({ frame: prefs.frame === 'zadny' ? null : prefs.frame, title_pref: prefs.title === 'level' ? null : prefs.title });
-    const saveLookToAccount = (prefs) => {
+    const saveLookToAccount = (prefs, key = '') => {
         const user = signedUser();
         if (!user || !Social || !myProfile || myProfile.id !== user.id) return; // i ve vývojářském režimu: rámeček a titul jsou jen vzhled, ať jdou vyzkoušet s druhým hráčem
         const next = accountLook(prefs);
+        // Dokud účtu nedorazila úroveň a odměny, je druhá volba nejspíš jen výchozí: pošle se jen změněná
+        if (lookWaits && key) { if (key === 'frame') next.title_pref = myProfile.title_pref || null; else next.frame = myProfile.frame || null; }
         myProfile = { ...myProfile, ...next };
         updateProfileButton();
         paintChallenges();
@@ -9652,6 +9656,7 @@
         if (Look) Look.reload();
         applyLook();
         syncLookWithAccount();
+        if (owlWaits) saveOwlToAccount();
     };
     const syncLookWithAccount = () => {
         if (!Look || !myProfile || devActive() || lookWaits) return;
@@ -9672,9 +9677,12 @@
     };
     // Sova jako obrázek profilu: po změně doplňků nebo barvy obleku se profil sám přeuloží (se zpožděním, ať se nepošle každé klepnutí)
     let owlSaveTimer = null;
+    let owlWaits = false; // změna sovy počká, až dorazí odměny účtu (jinak by se poslala bez zamčených kousků)
     const saveOwlToAccount = () => {
         const user = signedUser();
         if (!user || !Social || !myProfile || myProfile.id !== user.id || !myProfile.owl || devActive()) return;
+        owlWaits = lookWaits;
+        if (lookWaits) return;
         const owl = myOwlText();
         if (!owl || owl === myProfile.owl) return;
         myProfile = { ...myProfile, owl };
@@ -9702,7 +9710,7 @@
             owlSaveTimer = setTimeout(saveOwlToAccount, 800);
         }
         if (key === 'frame' && myProfile) { updateProfileButton(); paintChallenges(); }
-        if (!adoptingLook && (key === 'frame' || key === 'title')) saveLookToAccount(prefs);
+        if (!adoptingLook && (key === 'frame' || key === 'title')) saveLookToAccount(prefs, key);
     });
     // Profil se nenačetl: další pokus za 5 s, 15 s, 1 min a 3 min (pak až při dalším obnovení výzev nebo otevření Nastavení)
     const PROFILE_RETRY_MS = [5000, 15000, 60000, 180000];
