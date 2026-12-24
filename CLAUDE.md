@@ -114,6 +114,7 @@ Body obnovy:
 - `45d9ab93` (24. 12. 2026): nasazená úprava odeslaného dárku a dárek se scénou jen pro novou aplikaci (schéma 106, PR #474, živě `mudrlant-54dfdb7`), stav před Namíchat a losováním ze všech karet v Karetním duelu.
 - `8ed920a1` (24. 12. 2026): nasazené Namíchat a losování ze všech karet v Karetním duelu (schéma 106, PR #475, živě `mudrlant-4d8435d`), stav před Vrátit a půjčeným místo vlastního tvora.
 - `1538d315` (24. 12. 2026): nasazené Vrátit předchozí sestavu a půjčený místo vlastního tvora v Karetním duelu (schéma 106, PR #476, živě `mudrlant-fe9d5b6`).
+- `c3b12a7d` (24. 12. 2026): nasazená oprava vajec, která po vložení do hnízda hned zchladla, a popsaný zbytek dárku (schéma 106, PR #477, živě `mudrlant-36d9483`), stav před opravami z kontroly pravidel Karetního duelu.
 
 ## Testy
 - **Rychlá sada před nasazením** (přání uživatele 20. 12. 2026, platí pro každou změnu): logické testy oblasti, které se změna týká (`node --test tests/<oblast>*.test.js`), testy celku `tests/source-parts.test.js`, `tests/no-ellipsis.test.js` a `tests/docs.test.js`, prohlížečový test obrazovky, na které se pracovalo, a `tests/e2e-ui-audit.test.js` (vzhled, texty, lámání). Při změně okna i `tests/e2e-dialogs-fit.test.js`. Nejvýš dva prohlížečové soubory souběžně, velký `tests/e2e-nest.test.js` samostatně.
