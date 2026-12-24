@@ -7160,6 +7160,20 @@ button.dv-side > b { margin-top: 4px; }
 .dv-play small { font-size: 12.5px; font-weight: 800; line-height: 1.15; }
 .dv-play svg { width: 23px; height: 23px; fill: currentColor; }
 .dv-help { min-height: 46px; align-self: center; white-space: nowrap; }
+/* Jak se hraje a Namíchat: ikona nad krátkým nápisem, ať na Hrát zůstane co nejvíc místa (duel-vyber-ui.js, oddíl 85.45) */
+.dv-actions .dv-stack { min-height: 54px; flex: none; flex-direction: column; align-self: stretch; justify-content: center; gap: 4px; padding: 5px 8px 7px; font-size: 12.5px; font-weight: 800; line-height: 1; white-space: nowrap; }
+.dv-actions .dv-stack svg { width: 20px; height: 20px; }
+.dv-actions .dv-go.dv-stack { padding-inline: 11px; font-weight: 900; }
+.dv-play small { white-space: nowrap; }
+/* Najít soupeře, Pozvat do hry: delší nápis menším písmem na jeden řádek */
+.dv-play-long { gap: 5px; padding-inline: 6px; font-size: 15px; text-wrap: balance; }
+.dv-play-long svg { width: 18px; height: 18px; }
+@media (max-width: 350px) {
+    .dv-prehled .dv-actions { gap: 8px; }
+    .dv-actions .dv-stack { padding-inline: 5px; font-size: 12px; }
+    .dv-actions .dv-go.dv-stack { padding-inline: 8px; }
+    .dv-play { padding-inline: 6px; gap: 5px; }
+}
 .dv-play::after { content: ''; position: absolute; inset: -5px; border-radius: 22px; box-shadow: 0 0 0 3px rgb(255 200 80 / 0.9), 0 0 16px 4px rgb(255 190 60 / 0.75); opacity: 0; pointer-events: none; }
 /* Výměna jedné karty: okno s kartami, které místo ní smí být */
 .dv-swap { --dk-w: 66px; display: flex; flex-direction: column; gap: 10px; }
@@ -7167,6 +7181,11 @@ button.dv-side > b { margin-top: 4px; }
 /* S vejcem v balíčku zbývají na výměnu čtyři karty místo tří */
 .dv-swap-many { --dk-w: 56px; gap: 8px; }
 .dv-swap-many .dv-choice { padding-block: 5px 6px; }
+/* Proti botům všechny ostatní karty hry v záložkách podle druhu: okno drží výšku a posouvá se jen seznam v něm */
+.du-box:has(.dv-swap-all) { height: 100%; max-height: 700px; }
+.dv-swap-all { --dk-w: 48px; min-height: 0; flex: 1; margin: -3px -4px; padding: 4px 4px 7px; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: thin; }
+.dv-swap-all .dv-choice { flex: none; }
+.dv-full { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 0 12px; font-size: 15px; font-weight: 700; line-height: 1.35; text-align: center; text-wrap: balance; }
 /* Vejce v přípravě balíčku (duel-vejce-ui.js, oddíl 85.34): řádek v okně výměny, výběr vejce se šipkami na vzhled a výběr místa */
 .ve-row { display: flex; flex: none; align-items: center; gap: 11px; width: 100%; min-height: 54px; padding: 4px 10px 5px 7px; border-radius: 16px; background: linear-gradient(#fff3cf, #f8d98b); box-shadow: inset 0 0 0 1.5px #fffbe8, 0 0 0 2px #8a5412, 0 3px 0 2px #8a5412; color: #3c121c; text-align: left; }
 .ve-row:not(.ve-row-off):active { transform: translateY(2px); }
@@ -7205,6 +7224,7 @@ button.dv-side > b { margin-top: 4px; }
     .ve-places { --dk-w: 40px; gap: 6px; }
     .ve-place { min-height: 64px; }
     .dv-swap-many { --dk-w: 53px; }
+    .dv-swap-all { --dk-w: 46px; }
     .du-box:has(.ve-places, .dv-swap-many) { gap: 8px; padding: 12px 13px 13px; }
     .du-box:has(.ve-places, .dv-swap-many) .dv-go { min-height: 44px; }
 }

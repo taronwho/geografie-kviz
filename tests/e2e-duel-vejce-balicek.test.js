@@ -168,7 +168,7 @@ test('Vejce ve hře: z přípravy na pole, vylíhnout, dohrát a Odveta se stejn
 
     const browser = await launch();
     t.after(() => browser.close());
-    const { context, tab, problems } = await P.open(browser, { nest, tempo: 0.01, save: { v: Ui.SAVE_V, uid: P.ME, prep: { ...prep, play: good.play }, game: null, last: { foe: 'oriska' }, tips: { tazeni: 1 } } });
+    const { context, tab, problems } = await P.open(browser, { nest, tempo: 0.01, save: { v: Ui.SAVE_V, uid: P.ME, prep: { ...prep, play: good.play, hrano: false }, game: null, last: { foe: 'oriska' }, tips: { tazeni: 1 } } });
     await openDeck(tab);
     await swapWindow(tab, place);
     await tab.click('.ve-row');
