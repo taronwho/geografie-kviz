@@ -2893,7 +2893,7 @@
         mergeSits(a, b, out);
         for (const id of new Set([...Object.keys(a.c), ...Object.keys(b.c)])) {
             if (has(out.x, id)) {
-                if (tombHolds(out, a.c[id] || b.c[id], out.x[id], today)) continue;
+                if (tombHolds(out, a.c[id] || b.c[id], out.x[id])) continue;
                 delete out.x[id];
             }
             out.c[id] = a.c[id] && b.c[id] ? mergeCreature(a.c[id], b.c[id]) : clone(a.c[id] || b.c[id]);

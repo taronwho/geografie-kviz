@@ -5974,6 +5974,8 @@
     const Cas = window.MudrlantCas;
     const nestClock = Cas ? Cas.hnizdo({ cas: Cas, account: nestAccount, getDayKey: () => getDayKey(), pragueDay: window.MudrlantCore.pragueDayKey })
         : { skew: () => 0, now: () => Date.now(), day: () => getDayKey(), sure: () => false };
+    // Vrátí v Hnízdě následky dnů v budoucnosti; jen když je skutečný den jistý (nest-usazeni.js undoFuture)
+    const nestMend = (state) => (state && nestClock.sure() && window.MudrlantNestUsazeni ? window.MudrlantNestUsazeni.undoFuture(Nest, state, nestClock.day()) : state);
     const nestGate = Nest && window.MudrlantNestUsazeni ? window.MudrlantNestUsazeni.create({
         account: nestAccount, day: () => nestClock.day(), online: () => navigator.onLine !== false,
         // (než se přihlášení ověří, se nic nestahuje: souběžná obnova by token zneplatnila)
@@ -6051,7 +6053,7 @@
                     // se nic nezapíše (21. 12. 2026 se takhle zkušební Hnízdo dostalo do účtu)
                     if (!remote || !signedUser() || signedUser().id !== user.id || devActive()) return same;
                     // today: pražský den pro data problémů Hnízda (upozornění ze serveru, docs/sovicka/38-upozorneni.md)
-                    const result = BonusSync.sync({ local: bonusLocal(), remote: remote.data, meta: readJson(BonusSync.META_KEY), user: user.id, today: nestClock.day() });
+                    const result = BonusSync.sync({ local: bonusLocal(), remote: remote.data, meta: readJson(BonusSync.META_KEY), user: user.id, today: nestClock.day(), mend: nestMend });
                     // Do zařízení se zapíše i bez úspěšného zápisu do účtu: meta (base) odpovídá tomu, co je teď v zařízení započítané
                     if (bonusWrite(result.local)) changed = true;
                     synced = JSON.stringify(bonusLocal());
@@ -15788,9 +15790,11 @@
     if (Nest && NestUI) {
         nestCtl = NestUI.createController({
             appContent, setScreen: (name) => { screen = name; }, renderHome, renderIcons, updateControlsUI, closePlaceInfo, readJson, writeJson, getDayKey: () => nestClock.day(), now: () => nestClock.now(),
-            undoFuture: (state) => (nestClock.sure() ? window.MudrlantNestUsazeni.undoFuture(Nest, state, nestClock.day()) : state),
+            undoFuture: nestMend,
             showDialog, closeDialog, showToast, sound: Sound, playDays: () => loadProgress().counters.days || 0,
             seed: () => { const user = signedUser(); return user ? String(user.id).replace(/[^a-z0-9]/gi, '').toLowerCase().slice(0, 24) : ''; },
+            // Sloučení s účtem hned, nejdéle 6 s (Burza před hlášením prodeje, nest-burza-ui.js)
+            syncAccount: () => Promise.race([saveBonusNow(), new Promise(done => setTimeout(done, 6000))]),
             changed: () => syncBonus(), settleWait: () => Boolean(nestGate && nestGate.waiting()), reducedMotion: () => reducedMotion(), touch: (feature) => touchTip(feature === 'burza' ? 'burza' : 'nest'),
             // Okno Novinka: Burza v Hnízdě (nest-ohlaseni-ui.js): tip Burza v žárovce se pak už nenabídne
             tipSeen: (id) => { if (Tips) writeTipsState(Tips.markSeen(readTipsState(), id)); },

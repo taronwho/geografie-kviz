@@ -5,6 +5,7 @@ const assert = require('node:assert/strict');
 const Cas = require('../cas-serveru.js');
 const Usazeni = require('../nest-usazeni.js');
 const Nest = require('../nest.js');
+const Sync = require('../bonus-sync.js');
 
 const H = 3600000;
 const DAY = 24 * H;
@@ -125,6 +126,9 @@ const chick = () => {
     return Nest.settle(care(care(Nest.parse(s), -1), 0), at(0), ms(0)).state;
 };
 
+// Synchronizace ve skutečný den n se známým časem serveru (app.js nestMend)
+const sync = (local, remote, n = 0) => Sync.sync({ local: { hnizdo: local }, remote, meta: null, user: 'u1', now: ms(n), today: at(n), newDevice: () => 'dtest', mend: (state) => Usazeni.undoFuture(Nest, state, at(n)) });
+
 test('hodiny napřed bez internetu: po zjištění skutečného dne je tvor i vejce zpátky, i přes účet', () => {
     const base = chick();
     // Telefon o 70 dní napřed bez internetu: odlet, zchladlé vejce ve skladu
@@ -137,20 +141,43 @@ test('hodiny napřed bez internetu: po zjištění skutečného dne je tvor i ve
     const fine = Nest.settle(own, at(0), ms(0));
     assert.deepEqual(Nest.sickList(fine.state.c['e-prvni']), []);
     assert.deepEqual(fine.events, []);
-    // Účet má původní stav: v obou směrech se vrátí i vejce
+    // Sloučení s účtem v obou směrech vrátí i vejce a je hotové napoprvé (nic se nenahrává dokola)
     for (const [a, b] of [[bad, base], [base, bad]]) {
-        const m = Usazeni.undoFuture(Nest, Nest.merge(a, b, at(0), ms(0)), at(0));
-        const s = Nest.settle(m, at(0), ms(0)).state;
-        assert.equal(s.c['e-prvni'].w, 'nest');
-        assert.equal(s.c['vejce-1'].w, 'sklad');
-        // Další synchronizace se starou kopií v telefonu odlet nevrátí natrvalo
-        const again = Nest.settle(Usazeni.undoFuture(Nest, Nest.merge(s, bad, at(1), ms(1)), at(1)), at(1), ms(1)).state;
-        assert.equal(again.c['e-prvni'].w, 'nest');
+        const first = sync(a, sync(b, null).doc);
+        const s = Nest.settle(Nest.parse(first.local.hnizdo), at(0), ms(0)).state;
+        assert.deepEqual([s.c['e-prvni'].w, s.c['vejce-1'].w], ['nest', 'sklad']);
+        assert.deepEqual([first.doc.hnizdo.c['e-prvni'].w, first.doc.hnizdo.c['vejce-1'].w], ['nest', 'sklad'], 'i v účtu');
+        assert.equal(sync(s, first.doc).upload, false);
+        assert.equal(sync(bad, first.doc, 1).doc.hnizdo.c['e-prvni'].w, 'nest', 'ani stará kopie z telefonu odlet nevrátí');
     }
     // Obsazené hnízdo: tvor čeká u babičky
     const full = JSON.parse(JSON.stringify(bad));
     full.c.jiny = { ...JSON.parse(JSON.stringify(base.c['e-prvni'])), w: 'nest' };
     assert.equal(Usazeni.undoFuture(Nest, Nest.parse(full), at(0)).c['e-prvni'].w, 'wait');
+});
+
+test('nepravá nemoc nezůstane v účtu, aby přišla ve svůj den; bez jistého času se nic nevrací', () => {
+    const base = chick();
+    const ill = Nest.settle(base, at(8), ms(8)).state;
+    const doc = Sync.sync({ local: { hnizdo: ill }, remote: null, meta: null, user: 'u1', now: ms(8), today: at(8) }).doc;
+    assert.ok(Nest.sickList(doc.hnizdo.c['e-prvni']).length, 'telefon se špatným datem ji do účtu nahrál');
+    for (const local of [base, ill]) {
+        const r = sync(local, doc);
+        assert.equal(r.upload, true);
+        assert.deepEqual(Nest.sickList(r.doc.hnizdo.c['e-prvni']), []);
+        // Hráč se dál stará: ani ve dni nepravé nemoci tvor nestůně
+        let s = Nest.parse(r.local.hnizdo);
+        for (let n = 1; n <= 8; n++) s = Nest.settle(care(s, n), at(n), ms(n)).state;
+        assert.deepEqual(Nest.sickList(s.c['e-prvni']), []);
+    }
+    // Péče zapsaná v budoucnosti platí jako dnešní: žádných osm dní zadarmo
+    const early = Usazeni.undoFuture(Nest, care(Nest.settle(base, at(3), ms(3)).state, 3), at(0));
+    assert.equal(early.c['e-prvni'].done.hlad, at(0));
+    // Telefon pozadu a server neznámý (mend se nepředá): skutečná nemoc a uklizené vejce zůstanou
+    const gone = Nest.settle(base, at(70), ms(70)).state;
+    const kept = Sync.sync({ local: { hnizdo: base }, remote: Sync.sync({ local: { hnizdo: gone }, remote: null, meta: null, user: 'u1', now: ms(70), today: at(70) }).doc, meta: null, user: 'u1', now: ms(0), today: at(0) });
+    assert.equal(kept.doc.hnizdo.c['e-prvni'].end, 'flown');
+    assert.equal(kept.doc.hnizdo.c['vejce-1'], undefined);
 });
 
 test('budoucí nemoc a hlídání zmizí, skutečné následky a rozdíl jednoho dne zůstanou', () => {

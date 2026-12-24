@@ -1152,9 +1152,14 @@
         const marketNews = (r) => [r.sold ? `prodáno ${r.sold}` : '', r.won ? `vyhraná dražba ${r.won}` : '', r.bought ? `koupeno ${r.bought}` : '', r.back ? `vráceno ${r.back}` : ''].filter(Boolean);
         // Překreslení po odpovědi serveru: jen když je Hnízdo pořád na obrazovce (hráč mezitím mohl odejít jinam)
         const repaint = () => { if (typeof document === 'undefined' || document.querySelector('[data-nest-screen]')) render(); };
-        const syncMarket = (mine) => {
+        // Než se prodej, koupě nebo výměna ohlásí, stav se znovu sloučí s účtem: co hráč už viděl na jiném zařízení, se podruhé neřekne
+        // (oddíl 107). at = čas odpovědi serveru, čekáním nezestárne
+        const seenElsewhere = async () => { if (deps.syncAccount) { try { await deps.syncAccount(); } catch (e) { /* bez účtu se ohlásí hned */ } } };
+        const syncMarket = async (mine, wait = true) => {
             if (!mine) return;
-            const r = Nest.reconcileMarket(load(), mine, today(), now());
+            const at = now();
+            let r = Nest.reconcileMarket(load(), mine, today(), at);
+            if (wait && r.changed && marketNews(r).length) { await seenElsewhere(); r = Nest.reconcileMarket(load(), mine, today(), at); }
             if (!r.changed) return;
             save(r.state);
             // Vyhraná dražba balíčku od Mudrlanta (blok 68): obsah už je v Hnízdě, rozbalí se v Burze (koupě na jiném zařízení jen větou)
@@ -1174,11 +1179,14 @@
             if (!api || !api.signed()) return;
             if (api.marketMine && now() - marketSyncAt >= 60000) {
                 marketSyncAt = now();
-                try { syncMarket(await api.marketMine()); } catch (e) { /* bez sítě to zkusí příště */ }
+                try { await syncMarket(await api.marketMine()); } catch (e) { /* bez sítě to zkusí příště */ }
             }
             if (now() - friendsSyncAt < FRIENDS_SYNC_MS || burzaOn()) return;
             friendsSyncAt = now();
-            const r = applyFriends(await friendsData(api));
+            const all = await friendsData(api);
+            const at = now();
+            if (planFriends(load(), all, at).got) await seenElsewhere();
+            const r = applyFriends(all, at);
             if (r.changed) repaint();
             if (r.got) deps.showToast('Výměna s kamarádem je hotová. Vše je v Hnízdě.');
         };
@@ -1195,15 +1203,21 @@
         };
         // Srovnání se serverem (úschova, tvorové a karty z hotových výměn, návrat nevyřízených nabídek, odeslané dary zmizí, ztracené
         // přijetí daru se doplní). got = kolik věcí přibylo z výměn
-        const applyFriends = ({ data, cdata, idata, sdata }) => {
+        const planFriends = (input, { data, cdata, idata, sdata }, at) => {
+            let state = input;
             let changed = false;
             let got = 0;
-            const put = (r, n = 0) => { if (r.changed) { save(r.state); changed = true; got += n; } };
-            if (data) { const r = Nest.reconcileTrades(load(), data, today(), now()); put(r, r.got.length); }
-            if (cdata) { const r = Nest.reconcileCardTrades(load(), cdata, today(), now()); put(r, r.got.length); }
-            if (idata) put(Nest.reconcileGifts(load(), idata, today(), now()));
-            if (sdata) { const r = Nest.reconcileSwaps(load(), sdata, today(), now()); put(r, r.got.c.length + r.got.k.length + (r.got.f || Object.keys(r.got.i).length ? 1 : 0)); }
-            return { changed, got };
+            const put = (r, n = 0) => { if (r.changed) { state = r.state; changed = true; got += n; } };
+            if (data) { const r = Nest.reconcileTrades(state, data, today(), at); put(r, r.got.length); }
+            if (cdata) { const r = Nest.reconcileCardTrades(state, cdata, today(), at); put(r, r.got.length); }
+            if (idata) put(Nest.reconcileGifts(state, idata, today(), at));
+            if (sdata) { const r = Nest.reconcileSwaps(state, sdata, today(), at); put(r, r.got.c.length + r.got.k.length + (r.got.f || Object.keys(r.got.i).length ? 1 : 0)); }
+            return { state, changed, got };
+        };
+        const applyFriends = (all, at = now()) => {
+            const r = planFriends(load(), all, at);
+            if (r.changed) save(r.state);
+            return r;
         };
         // ----- Okno Burza (přání hráče 6. 12. 2026): jedno okno přes celou výšku místo tří ve Víc (Dárky, Výměny, Burza). Záložky
         // Nabídky, Moje, Kamarádi (Výměny | Dárky) a Historie (Burza | Kamarádi), HTML v nest-burza-ui.js. Po otevření se naráz načte
@@ -1244,7 +1258,8 @@
             if (burza !== b || market !== box) return;
             if (box.error) { box.down = true; if (burzaMain()) drawBurza(); return; }
             marketSyncAt = now();
-            syncMarket(mine);
+            await syncMarket(mine);
+            if (burza !== b || market !== box) return;
             box.mine = mine;
             showBoxQueue();
             if (b.tab === 'hist' && b.hist === 'market') await loadHistory(box); else await loadMarketList(box);
@@ -1834,7 +1849,7 @@
             try {
                 const res = await api.marketCancel(mid);
                 // Mezitím se prodala (server vrátil prodanou): srovná se cena a vzpomínka
-                if (res && res.status === 'sold') syncMarket({ mine: [{ ...row, ...res }] });
+                if (res && res.status === 'sold') syncMarket({ mine: [{ ...row, ...res }] }, false);
                 else {
                     const back = Nest.marketBack(load(), { ...row, ...(res || {}), status: 'cancelled' }, today(), now());
                     if (back.ok && back.state !== load()) save(back.state);
