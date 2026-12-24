@@ -100,10 +100,12 @@
     const freeHome = (state, kind = 'nest') => (kind !== 'nest' ? (homeId(state, kind) ? '' : kind) : builtNests(state).find(place => !homeId(state, place)) || '');
     // Materiál, který dnes už daly hry (odměny her mají klíč den|hra; péče, les a strážce mají vlastní jednou denně či řidčeji),
     // a přidání materiálu do obsahu odměny až po strop (jen dokud je co stavět). source: 'hra' (strop MAT_DAY_CAP), 'pece', 'les'
-    // (jednou denně: jen první dárek dne z lesa) a 'strazce' (dárek strážce, nejvýš jednou za 4 dny)
-    const MAT_SOURCE_CAP = { hra: MAT_DAY_CAP, pece: 1, les: 1, strazce: 1 };
+    // (jednou denně: jen první dárek dne z lesa), 'strazce' (dárek strážce, nejvýš jednou za 4 dny) a 'duel' (Karetní duel má vlastní
+    // strop, ať ostatním hrám nic neubírá: za každou z pěti výher dne kus a za první o jeden víc, nest-duel-odmeny.js)
+    const MAT_SOURCE_CAP = { hra: MAT_DAY_CAP, pece: 1, les: 1, strazce: 1, duel: 6 };
     const matCount = (g) => (g.i ? MATERIALS.reduce((n, id) => n + (g.i[id] || 0), 0) : 0);
-    const matsOn = (state, day, source = 'hra') => Object.entries(state.g).filter(([key, g]) => g.d === day && (source === 'hra' ? key.startsWith(`${day}|`) && !key.includes('|mat|')
+    const matsOn = (state, day, source = 'hra') => Object.entries(state.g).filter(([key, g]) => g.d === day && (source === 'hra' ? key.startsWith(`${day}|`) && !key.includes('|mat|') && !key.startsWith(`${day}|duel|`)
+        : source === 'duel' ? key.startsWith(`${day}|duel|`)
         : source === 'pece' ? key === `${day}|mat|pece` : source === 'les' ? key.startsWith('dar|') : key.startsWith('talent|'))).reduce((sum, [, g]) => sum + matCount(g), 0);
     const matsToday = (state, day) => Object.values(state.g).filter(g => g.d === day).reduce((sum, g) => sum + matCount(g), 0);
     const addMats = (state, content, day, list, source = 'hra') => {
