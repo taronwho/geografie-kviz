@@ -268,3 +268,58 @@ test('social.js: „příliš velký“ postup není chybějící tabulka', asyn
     answer = { status: 200, body: 6 };
     assert.equal(await Social.saveBonusProgress({ v: 1 }, 5), null, 'chybějící funkce se dál nezkouší');
 });
+
+// --- Hlídání, příchod od babičky a vejce ze skladu ---
+test('hlídání zrušené v den začátku se po synchronizaci nevrátí a nic nestojí', () => {
+    const base = careDay(hatched(), 8);
+    const on = Nest.startSit(base, at(9)).state;
+    const off = Nest.endSit(on, at(9));
+    assert.ok(off.ok && off.cancelled);
+    assert.equal(Nest.activeSit(off.state, at(9)), null);
+    assert.equal(Nest.sitInfo(off.state, at(9)).freeLeft, 2, 'zdarma se nepočítá');
+    assert.equal(off.state.c['e-prvni'].done.hlad, at(8), 'péče zůstane, jak byla');
+    // Účet a druhé zařízení mají hlídání ještě zapnuté
+    const m = Nest.parse(copy(merged(off.state, tablet(on), at(9), ms(9))));
+    assert.equal(Nest.activeSit(m, at(9)), null);
+    assert.equal(Nest.activeSit(m, at(12)), null);
+    assert.equal(Nest.effDays(m, at(8), at(12)), 4);
+    assert.ok(Nest.care(m, at(9), 'voda', null, ms(9)).ok, 'pečovat jde hned');
+    // Znovu až zítra
+    assert.equal(Nest.sitInfo(m, at(9)).tomorrow, true);
+    assert.match(Nest.startSit(m, at(9)).reason, /zítra/);
+    assert.ok(Nest.startSit(m, at(10)).ok);
+});
+
+test('babička ze zásoby se po zrušení v den začátku vrátí, i po sloučení jen jednou', () => {
+    const item = 'pomocnik-babicka-sova';
+    let s = give(careDay(hatched(), 8), { [item]: 1 }, 'test|babicka', at(8));
+    s.sits = { '2026-01-05': { to: '2026-01-10', i: 0 }, '2026-02-05': { to: '2026-02-10', i: 0 } };
+    const on = Nest.startSit(s, at(9));
+    assert.ok(on.ok && on.item);
+    assert.equal(Nest.balance(on.state).items[item] || 0, 0);
+    const off = Nest.endSit(on.state, at(9)).state;
+    assert.equal(Nest.balance(off).items[item], 1);
+    const other = Nest.endSit(tablet(on.state), at(9)).state;
+    assert.equal(Nest.balance(merged(off, other, at(9), ms(9))).items[item], 1);
+    // Ukončené další den se počítá jako dřív
+    assert.equal(Nest.balance(Nest.endSit(on.state, at(10)).state).items[item] || 0, 0);
+});
+
+test('mládě od babičky nebo z Burzy nepřijde s parazity, dřívější nemoc mu zůstane', () => {
+    const s = careDay(hatched(), 8);
+    Object.assign(s.c['e-prvni'], { w: 'wait' });
+    const home = Nest.moveToNest(s, 'e-prvni', at(40), ms(40));
+    assert.ok(home.ok, home.reason);
+    assert.deepEqual(ILL(Nest.settle(home.state, at(40), ms(40)).state.c['e-prvni']), []);
+    const ill = copy(s);
+    ill.c['e-prvni'].sick = { paraziti: at(30) };
+    assert.deepEqual(ILL(Nest.moveToNest(ill, 'e-prvni', at(40), ms(40)).state.c['e-prvni']), ['paraziti']);
+    // Mladý tvor koupený na Burze
+    const chick = copy(careDay(hatched(), 8).c['e-prvni']);
+    const buyer = Nest.acceptOffer(Nest.emptyState('kupec'), at(30), ms(30)).state;
+    buyer.c['e-prvni'].w = 'sklad';
+    const got = Nest.tradeIn(buyer, { id: UUID, from: 'Petr', creature: 'jiny', payload: { v: 1, c: chick }, young: true }, at(40), ms(40));
+    assert.ok(got.ok, got.reason);
+    assert.equal(got.state.c[got.id].w, 'nest');
+    assert.deepEqual(ILL(Nest.settle(got.state, at(40), ms(40)).state.c[got.id]), []);
+});

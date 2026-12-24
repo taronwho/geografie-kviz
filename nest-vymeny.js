@@ -123,14 +123,14 @@
         return { c, kind: c.hatched ? 'tvor' : 'egg', special: giftSpecial(c), title: c.hatched ? (c.name || SPECIES[c.sp].short) : eggName(c) };
     };
     // Kam přijde tvor z dárku, výměny či burzy, nebo vrácený z úschovy: vejce do skladu, dospělý do Sovího lesa, mladý tvor (oddíl 34,
-    // verze 2) do volného hnízda (Vánoční tvor do krmítka), jinak čeká u babičky sovy. Mladému tvorovi se péče počítá od včerejška, ať
-    // nepřijde hladový ani zanedbaný; nemoci a dosavadní péče jdou s ním
+    // verze 2) do volného hnízda (Vánoční tvor do krmítka), jinak čeká u babičky sovy. Mladému tvorovi se péče i úklid počítají od včerejška, ať
+    // nepřijde hladový, zanedbaný ani hned s parazity; nemoci a dosavadní péče jdou s ním
     const arrive = (state, c, today) => {
         if (!c.hatched) { c.w = 'sklad'; c.st = today; return; }
         c.st = '';
         if (isAdult(c)) { c.w = 'forest'; return; }
         c.w = placeFor(state, c) || 'wait';
-        for (const need of OWL_NEEDS) c.done[need] = maxDay(c.done[need], addDays(today, -1));
+        for (const need of [...OWL_NEEDS, 'uklid']) c.done[need] = maxDay(c.done[need], addDays(today, -1));
     };
     // Id přijatého tvora: původní, je-li volné (nebo jde o vlastní darovanou vzpomínku, ta se vrací), jinak odvozené z id dárku
     // (stejné na všech zařízeních, takže se tvor po sloučení nezdvojí)

@@ -118,8 +118,9 @@
             }
             other.w = 'sklad'; other.st = today; other.at = now;
         }
-        if (c.w === 'wait') for (const need of needsOf({ ...c, w: place })) c.done[need] = maxDay(c.done[need], addDays(today, -1));
-        else c.vl = maxDay(c.vl, addDays(today, -1));
+        // Mládě od babičky: péče i úklid (paraziti) se počítají od včerejška. Vejce: 14 dní na zahřátí od dneška (oddíl 102)
+        if (c.w === 'wait') for (const need of [...needsOf({ ...c, w: place }), 'uklid']) c.done[need] = maxDay(c.done[need], addDays(today, -1));
+        else c.vl = maxDay(c.vl, today);
         c.w = place; c.st = ''; c.at = now;
         // Oddíl 30: vzácné a super vzácné vejce dostane kartu hned, jak leží v hnízdě (ne až při dalším usazení)
         if (!c.hatched && EGG_CARD_TIERS.includes(eggTier(c)) && !(c.ke && c.ke.e)) rollExtraCard(state, id, 'e', today);

@@ -117,11 +117,11 @@
             const t = today();
             const info = Nest.sitInfo(state, t);
             const body = info.active ? `
-                <p class="text-[14px] font-semibold leading-snug text-slate-700 dark:text-slate-200">Babička sova hlídá do ${shortDate(info.active.to)}. Do té doby se nic nezhorší, jen se zastaví růst.</p>
+                <p class="text-[14px] font-semibold leading-snug text-slate-700 dark:text-slate-200">Babička sova hlídá do ${shortDate(info.active.to)}. Do té doby se nic nezhorší, jen se zastaví růst.${info.active.from === t ? ' Když hlídání ukončíš ještě dnes, nepočítá se a zapnout znovu ho jde zítra.' : ''}</p>
                 <button type="button" data-sit="end" class="${BTN} w-full">Jsem zpět, ukončit hlídání</button>` : `
                 <div class="flex items-center gap-3">${img(`${ART}/pomocnik-babicka-sova.webp`, 'h-16 w-16 shrink-0 object-contain')}<p class="text-[13.5px] font-semibold leading-snug text-slate-700 dark:text-slate-200">Jedeš pryč? Babička sova pohlídá hnízdo až ${Nest.SIT_DAYS} dní. Nic se nezhorší, jen se mezitím zastaví růst. Kdykoli se můžeš vrátit dřív.</p></div>
-                <p class="text-[12px] font-bold text-slate-500 dark:text-slate-400">${info.freeLeft ? `Letos zdarma ještě ${info.freeLeft}×.` : info.items ? `Hlídání zdarma letos došla, použije se babička ze zásoby (${info.items}×).` : 'Hlídání zdarma letos došla. Babičku sovu můžeš získat jako vzácnou věc za hraní.'}</p>
-                <button type="button" data-sit="start" ${info.freeLeft || info.items ? '' : 'disabled'} class="${BTN} w-full">Pohlídat ${Nest.SIT_DAYS} dní</button>`;
+                <p class="text-[12px] font-bold text-slate-500 dark:text-slate-400">${info.tomorrow ? 'Dnes už hlídání skončilo, další jde zítra.' : info.freeLeft ? `Letos zdarma ještě ${info.freeLeft}×.` : info.items ? `Hlídání zdarma letos došla, použije se babička ze zásoby (${info.items}×).` : 'Hlídání zdarma letos došla. Babičku sovu můžeš získat jako vzácnou věc za hraní.'}</p>
+                <button type="button" data-sit="start" ${!info.tomorrow && (info.freeLeft || info.items) ? '' : 'disabled'} class="${BTN} w-full">Pohlídat ${Nest.SIT_DAYS} dní</button>`;
             dialog('Hlídání babičkou sovou', `<div class="flex flex-col gap-3">${body}</div>`, (event) => {
                 const button = event.target.closest('[data-sit]');
                 if (!button) return;

@@ -1096,7 +1096,7 @@
                 state.dev[id] = { f: num(raw.f), b: cleanCounts(raw.b), u: cleanCounts(raw.u) };
             }
         }
-        if (isObject(v.sits)) for (const [from, raw] of Object.entries(v.sits)) if (isDay(from) && isObject(raw) && isDay(raw.to) && raw.to >= from) state.sits[from] = { to: raw.to, i: raw.i === 1 ? 1 : 0 };
+        if (isObject(v.sits)) for (const [from, raw] of Object.entries(v.sits)) if (isDay(from) && isObject(raw) && isDay(raw.to) && raw.to >= addDays(from, -1)) state.sits[from] = { to: raw.to, i: raw.i === 1 ? 1 : 0 };
         if (isObject(v.base)) state.base = { before: isDay(v.base.before) ? v.base.before : '', ...cleanMark(v.base.u, isDay(v.base.before) ? v.base.before : ''), f: num(v.base.f), i: cleanCounts(v.base.i), better: isDay(v.base.better) ? v.base.better : '' };
         if (isObject(v.play) && isDay(v.play.d)) state.play = { d: v.play.d, n: num(v.play.n, 1000) };
         const al = cleanAlbum(v.al);
@@ -2605,11 +2605,14 @@
     };
 
     // --- Hlídání babičkou sovou ---
-    const sitsThisYear = (state, today) => Object.entries(state.sits).filter(([from, sit]) => from.slice(0, 4) === today.slice(0, 4) && !sit.i).length;
+    // Hlídání zrušené v den začátku má konec den před začátkem: nikde se nepočítá, záznam ale zůstane, jinak by ho sloučení se zařízením,
+    // které o zrušení neví, zase zapnulo (docs/sovicka/103-kontrola-hnizda.md)
+    const sitsThisYear = (state, today) => Object.entries(state.sits).filter(([from, sit]) => sit.to >= from && from.slice(0, 4) === today.slice(0, 4) && !sit.i).length;
+    const SIT_ITEM = 'pomocnik-babicka-sova';
     const sitInfo = (state, today) => {
         const active = activeSit(state, today);
         const freeLeft = Math.max(0, SIT_FREE - sitsThisYear(state, today));
-        return { active, freeLeft, items: balance(state).items['pomocnik-babicka-sova'] || 0, days: SIT_DAYS };
+        return { active, freeLeft, items: balance(state).items[SIT_ITEM] || 0, days: SIT_DAYS, tomorrow: !active && has(state.sits, today) };
     };
     const startSit = (input, today, days = SIT_DAYS) => {
         const state = clone(input);
@@ -2618,18 +2621,22 @@
         const info = sitInfo(state, today);
         const useBabicka = info.freeLeft <= 0;
         if (useBabicka && !info.items) return fail(input, 'Hlídání zdarma letos došlo. Další s babičkou sovou.');
-        if (useBabicka) useItem(state, 'pomocnik-babicka-sova');
+        if (useBabicka) useItem(state, SIT_ITEM);
         const length = Math.max(1, Math.min(SIT_DAYS, Math.floor(days) || SIT_DAYS));
         state.sits[today] = { to: addDays(today, length - 1), i: useBabicka ? 1 : 0 };
         return { state, ok: true, item: useBabicka };
     };
-    // Předčasný konec: hlídání skončí včera (dnešek se už počítá jako běžný den)
+    // Předčasný konec: hlídání skončí včera (dnešek se už počítá jako běžný den). V den začátku se tím celé zruší: babička ze zásoby se vrátí
+    // (pevný klíč, ani dvě zařízení ji nevrátí dvakrát) a péče zůstane, jak byla
     const endSit = (input, today) => {
         const state = clone(input);
         const active = activeSit(state, today);
         if (!active) return fail(input, 'Nikdo nehlídá.');
-        if (active.from === today) delete state.sits[today];
-        else state.sits[active.from].to = addDays(today, -1);
+        state.sits[active.from].to = addDays(today, -1);
+        if (active.from === today) {
+            if (active.item) grant(state, `hlidani|${today}`, today, { i: { [SIT_ITEM]: 1 } });
+            return { state, ok: true, cancelled: true };
+        }
         // Potřeby se po návratu počítají ode dneška (hlídání je „pohlídalo“), v hnízdě i v krmítku
         for (const place of HOMES) {
             const id = homeId(state, place);
