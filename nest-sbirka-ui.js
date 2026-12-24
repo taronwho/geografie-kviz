@@ -836,7 +836,7 @@
             const roll = demo ? { k: kind || 'd', d: today(), s: demo, t: Nest.Cards.tierOf(demo) } : lux ? { k: 'x', d: lux.d, s: lux.s, t: 'luxus' } : kind ? ev.roll : view.unseen[0];
             // Kartu v dospělosti mohl vybrat Mudrlant (roll.u, blok 72): odhalení vypadá jako u losu, šance té vzácnosti, nic navíc
             const chance = lux ? 0 : kind ? ev.chance : Nest.Cards.chancesFor(view.cls, roll.p ? (roll.p === 2 ? 'epicka' : 'vzacna') : '')[Nest.Cards.tierIndex(roll.t)];
-            const note = !lux ? '' : luxKey === Nest.Cards.LUX_ALBUM_KEY ? `Odměna za ${Nest.Cards.LUX_ALBUM} objevených stylů karet.` : 'Luxusní karta z balíčku karet.';
+            const note = !lux ? '' : luxKey === Nest.Cards.LUX_ALBUM_KEY ? `Odměna za ${Nest.Cards.LUX_ALBUM} objevených stylů karet.` : luxKey.startsWith('lux|od|') ? 'Luxusní karta od předchozího hráče.' : 'Luxusní karta z balíčku karet.';
             const see = (st) => (lux ? Nest.seeLux(st, id, luxKey) : kind ? Nest.seeExtra(st, id, kind) : Nest.seeCards(st, id));
             dropUrls();
             if (opts.intro) { const seen = see(state); if (seen.ok) save(seen.state); }

@@ -257,7 +257,8 @@
         const freezes = parts.filter(part => part.freeze).length;
         const updated = { ...record, claimed: { ...record.claimed, [tier]: encode(parts) } };
         s = { ...s, gifts, [which]: updated };
-        if (freezes) s = { ...s, freezes: Math.min(Rewards.MAX_FREEZES, s.freezes + freezes), freezesAt: Rewards.freezeTime(s, now) };
+        // (klíč ochrany = měsíc a stupeň sezóny, ať ji sloučení dvou zařízení započítá právě jednou)
+        if (freezes) s = Rewards.earnFreeze(s, `s:${record.id}-${pad2(tier)}`, now).state;
         return { state: parse(s), opened: true, tier, kind, id: record.id, which, parts, xp: parts.reduce((sum, part) => sum + (part.xp || 0), 0) };
     };
 

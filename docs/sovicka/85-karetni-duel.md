@@ -2471,8 +2471,8 @@ který se přihlásil.
 - Drží se nejvýš pět účtů, pak vypadne ten, kdo duel hrál nejdřív. Jedno uložení má asi 6 kB.
 - Kdo v účtu klepne na Stáhnout moje data, dostane jen svůj duel, ne hry ostatních. Smazání účtu maže celé zařízení jako dosud,
   zůstanou jen Hnízda ostatních účtů (oddíl [108](108-dva-ucty-a-do-hnizda.md)).
-- **Postup je v aplikaci společný pro zařízení** (XP, odznaky, Pas, Statistiky, Skládačka). Přihlášením jiného účtu se do něj přidá, to platí u všech her a duel
-  to nemění. **Hnízdo ne:** od 24. 12. 2026 má každý účet jen svoje, takže i hrdinové a karty tvorů v duelu jsou jen toho, kdo je přihlášený.
+- **XP, odznaky a Pas jsou v aplikaci zatím společné pro zařízení.** Přihlášením jiného účtu se do nich přidá, to platí u všech her a duel
+  to nemění. **Hnízdo, Statistiky, počítadla her a výhry v duelu ne:** od 24. 12. 2026 má každý účet jen svoje (oddíl [113](113-postup-podle-uctu.md)), takže i hrdinové a karty tvorů v duelu jsou jen toho, kdo je přihlášený.
   Společný je i strop 150 XP: dva sourozenci na jednom tabletu mají dohromady 150 XP denně z duelu, stejně jako z Bleskovky.
 
 #### 2. Kdo duel otevře poprvé

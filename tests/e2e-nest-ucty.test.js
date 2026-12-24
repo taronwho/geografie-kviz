@@ -211,9 +211,9 @@ test('dva účty na jednom telefonu', { skip: !chromium && 'Playwright není nai
         await context.close();
     });
 
-    await t.test('smazání účtu: Hnízdo druhého účtu na telefonu zůstane', async () => {
+    await t.test('smazání účtu: Hnízdo a počítadla druhého účtu na telefonu zůstanou', async () => {
         const accounts = { [A]: {}, [B]: {} };
-        const { context, tab, problems } = await open({ seed: { 'mudrlant.hnizdo': nestOf('Bára'), 'mudrlant.auth': session(B) }, accounts });
+        const { context, tab, problems } = await open({ seed: { 'mudrlant.hnizdo': nestOf('Bára'), 'mudrlant.snack': { v: 1, played: 4, correct: 3 }, 'mudrlant.auth': session(B) }, accounts });
         await until(() => accounts[B].data && accounts[B].data.hnizdo, 'Hnízdo se neuložilo do účtu');
         await login(tab, A);
         await nav.go(tab, 'ja');
@@ -225,6 +225,7 @@ test('dva účty na jednom telefonu', { skip: !chromium && 'Playwright není nai
         assert.equal(await local(tab, 'mudrlant.auth'), null);
         assert.deepEqual(names(await local(tab)), []);
         assert.deepEqual(names((await local(tab, 'mudrlant.hnizdoUcty'))[B]), ['Bára']);
+        assert.deepEqual((await local(tab, 'mudrlant.bonusUcty'))[B].c.snack, { played: 4, correct: 3 });
         assert.deepEqual(problems, []);
         await context.close();
     });
