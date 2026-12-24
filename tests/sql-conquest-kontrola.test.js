@@ -364,6 +364,13 @@ test('SQL: kontrola Dobývání (schéma 108)', { skip: !available && 'PostgreSQ
         ok(as(C, `select conquest_leave('${g.id}');`));
         assert.equal(status(g.id), 'running');
         assert.equal(q(`select players_start from conquest_games where id = '${g.id}'`), '2');
+        // Lobby, které takhle uvázlo ještě ve schématu 107 (všichni zbylí připravení, a přesto nezačalo), rozjede i odebrání bota
+        const h = create(B, { players: 5 });
+        addBots(B, h.id, 3, 'easy');
+        q(`update conquest_players set ready = true where game_id = '${h.id}'`);
+        const bot = q(`select user_id from conquest_players where game_id = '${h.id}' and bot_level is not null limit 1`);
+        assert.equal(json(as(B, `select conquest_remove_bot('${h.id}', '${bot}');`)).status, 'running');
+        assert.equal(q(`select players_start from conquest_games where id = '${h.id}'`), '3');
     });
 
     await t.test('správce lobby (bod 20): odebere hráče, který neklikl na Chci hrát; ten dostane zprávu a vrátí se jen na pozvání; zbylí připravení hned hrají', () => {

@@ -1,5 +1,5 @@
 // Boti v Dobývání pro všechny (PostgreSQL 16, blok „42: Dobývání – boti pro všechny“, docs/DOBYVANI-BOTI.md): přidání a odebrání botů
-// zakladatelem v lobby (oprávnění, limity, obtížnosti i smíchané, jména), XP podle nejsilnějšího bota, rozvrh tahů v kole (nic před časem,
+// zakladatelem v lobby (oprávnění, limity, obtížnosti i smíchané, jména), XP podle průměru botů, rozvrh tahů v kole (nic před časem,
 // nejvýš rozpočet, dohánění), bitva bota s odpovědí po jeho čase, boti se přidají do bitvy člověka a brání věž, okno obrany 15/30 s,
 // úspěšnost a rychlost podle obtížnosti, strategie Super Mudrlanta, odměny a odemčení s boty, verze 42. Spouští se jen s psql a serverem
 // (viz tests/sql-rating.test.js), jinak se přeskočí.

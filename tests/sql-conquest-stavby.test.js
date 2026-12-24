@@ -1,6 +1,6 @@
 // Stavby, ozdoby a další sady hradů v Dobývání (PostgreSQL 16, blok „41: Dobývání – stavby, ozdoby a další sady hradů“,
 // docs/DOBYVANI-STAVBY.md): Postavit (opevnění, strážní věž, důl) i neplatné případy, obrana strážní věží odkudkoli (odražený útok,
-// vítězný útočník věž zbourá, bitva na obránce počká), upozornění „Útok na tvé území, braň ho!“, důl za 2 body i po dobytí, padlé opevnění,
+// vítězný útočník věž zbourá, bitva na obránce počká), upozornění na obranu se neposílá (schéma 108), důl za 2 body i po dobytí, padlé opevnění,
 // odemčení Perníkového hradu, Parostrojní pevnosti a Ledového paláce, boti se stavbami, verze 41. Spouští se jen s psql a serverem
 // (viz tests/sql-rating.test.js).
 const test = require('node:test');
