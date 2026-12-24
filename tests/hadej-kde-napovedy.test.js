@@ -211,9 +211,11 @@ test('odhalení: napsaný tip přidá nápovědu, přehrání zápisu a obnoven�
     const replayed = Kde.replay(roundOf('Taškent', 'mesto', 'hadej-kde|2026-12-23'), round.log, data);
     assert.deepEqual(Kde.hintList(replayed), Kde.hintList(round));
     assert.deepEqual([Kde.hintsTotal(replayed), Kde.hintsLeft(replayed)], [Kde.hintsTotal(round), Kde.hintsLeft(round)]);
-    const state = Kde.parse(JSON.parse(JSON.stringify(Kde.savePlay(Kde.parse({}), round))));
+    // Obnovení rozehrané volné hry (nová pravidla od 26. 12. 2026 platí ve volné hře hned)
+    const free = guessAll(Kde.newRound({ item: byName('Taškent', 'mesto'), mode: 'practice', level: 'easy', seed: 'a', data }), [['Kazachstán', 'stat'], ['Almaty', 'mesto']]);
+    const state = Kde.parse(JSON.parse(JSON.stringify(Kde.savePlay(Kde.parse({}), free))));
     const resumed = Kde.resumeRound(state, data, OLD.day);
-    assert.deepEqual(Kde.hintList(resumed), Kde.hintList(round), 'obnovení přehraje zápis');
+    assert.deepEqual(Kde.hintList(resumed), Kde.hintList(free), 'obnovení přehraje zápis');
     // Hra dne 23. 12. 2026: přehrání hotové hry (archiv) dá stejné nápovědy
     let daily = Kde.dailyRound(data, '2026-12-23');
     const far = data.cities.filter(city => city.co !== daily.item.co && city.q !== daily.item.q && city.q !== daily.item.co).slice(0, 3);
