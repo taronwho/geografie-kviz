@@ -104,7 +104,7 @@
         };
 
         // --- Lobby a moje hry ---
-        let lobby = null; // { open, mine, invites (pozvánky od přátel, blok 24), rewards_left, unclaimed, kicked (schéma 108) }
+        let lobby = null; // { open, mine, invites (pozvánky od přátel, blok 24), rewards_left, unclaimed, kicked (schéma 109) }
         let lobbyAt = 0;
         let lobbyLoading = null;
         let lobbyError = '';
@@ -130,7 +130,7 @@
                     lobbyError = '';
                     missing = false;
                     await Promise.all([...new Set([...data.mine, ...data.open, ...invites].map(game => game.map))].map(id => ensureMap(id).catch(() => null)));
-                    // Dohrané hry a nevyzvednuté odměny z dřívějška (unclaimed, schéma 108)
+                    // Dohrané hry a nevyzvednuté odměny z dřívějška (unclaimed, schéma 109)
                     new Set([...data.mine.filter(game => game.status === 'finished' && !game.claimed).map(game => game.id), ...(data.unclaimed || [])]).forEach(id => claim(id));
                 } catch (error) {
                     if (error && error.status === 404) missing = true;

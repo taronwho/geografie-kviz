@@ -13,7 +13,7 @@ tahy si rozloží do kola, chvíli přemýšlí, zakládají bitvy a přidávaj�
   zakladatel odešel) člověk, který je v lobby nejdéle (`joined_at`, při shodě nižší místo). Když odejde, je správcem další nejdéle
   čekající člověk. Bot správcem není nikdy. Souhrn hry má `admin` (jsem správce) a každý hráč `admin`; aplikace u něj ukáže štítek
   „správce lobby“ a jen správci řádek Přidat bota a křížky u botů. Starší databáze bez `admin`: jen zakladatel vlastní hry.
-- Správce lobby smí od schématu 108 odebrat i člověka, který ještě neklikl na Chci hrát (`conquest_kick`, docs/DOBYVANI-KONTROLA.md).
+- Správce lobby smí od schématu 109 odebrat i člověka, který ještě neklikl na Chci hrát (`conquest_kick`, docs/DOBYVANI-KONTROLA.md).
   Když po odebrání nebo odchodu zbylí chtějí hrát, hra hned začne.
 - RPC `conquest_add_bots(game, how_many, difficulty)` (`easy` | `medium` | `hard`) a `conquest_remove_bot(game, bot)`;
   jen přihlášení, kontrola správce lobby uvnitř.
@@ -63,7 +63,7 @@ tahy si rozloží do kola, chvíli přemýšlí, zakládají bitvy a přidávaj�
   (`conquest_bot_plans`, nejvýš dva boti na bitvu). Bitva na naplánované přidání počká jako na člověka. Otázku bitvy bota pošle
   první člověk, který se přidá (`needs_question`, `conquest_siege_join` s otázkou); když se nikdo nepřidá, otázka není potřeba.
 - **Lidé dohráli kolo**: boti zbytek tahů odehrají hned a okamžitě (bez bitvy, přidat se už nikdo nemůže). Dokud běží bitva
-  s člověkem, kolo za dohrané neplatí (schéma 108): bot si nechá tah na přidání nebo obranu věží. Další kolo chtějí,
+  s člověkem, kolo za dohrané neplatí (schéma 109): bot si nechá tah na přidání nebo obranu věží. Další kolo chtějí,
   až kolo dohrají (`conquest_round_player_done`, `bot_idle` = v kole neměl co hrát).
 - **Dohánění**: tah víc než 2 minuty po svém čase (hru nikdo neotevřel a server neběžel) se odehraje okamžitě; nikdy víc, než
   rozvrh do té chvíle dal, a nikdy přes počet tahů kola. Tahy minulých kol propadají jako lidem.
@@ -77,7 +77,7 @@ Server sám nic neplánuje, kromě volitelné úlohy pg_cron `upozorneni` (každ
 - `conquest_pulse` (aplikace ho volá každé 1,5–3 s, dokud je hra otevřená): boti nejvýš jednou za 4 s na hru
   (`conquest_games.bot_tick_at`), odpovědi a přidání botů do bitev při každém pulsu (s přesným časem).
 - `conquest_state`, `conquest_round_ready`, tahy hráčů a `tournament_tick` (otevření aplikace, pg_cron každou minutu). Minutový
-  běh od schématu 108 uzavírá i hry jen s lidmi (prošlé bitvy a konec hry) a chyba v jedné hře ostatní nezastaví.
+  běh od schématu 109 uzavírá i hry jen s lidmi (prošlé bitvy a konec hry) a chyba v jedné hře ostatní nezastaví.
 
 Výhody: žádná nová infrastruktura, časy odpovědí jsou přesné. Nevýhody: když hru nikdo neotevře a pg_cron neběží, útoky botů
 počkají a pak se doženou okamžitě (bez bitvy); bitvy bota se vyhodnotí, až se na hru někdo podívá. Ve hře na den boti v noci spí
@@ -85,7 +85,7 @@ počkají a pak se doženou okamžitě (bez bitvy); bitvy bota se vyhodnotí, a�
 
 ## Odměny a odemčení
 
-- **XP za hru s boty** podle průměru botů (schéma 108, dřív podle nejsilnějšího; `conquest_xp_share`, `xp_share` v souhrnu hry
+- **XP za hru s boty** podle průměru botů (schéma 109, dřív podle nejsilnějšího; `conquest_xp_share`, `xp_share` v souhrnu hry
   a v `conquest_claim`): Super Mudrlant 100 %, Mudrlant 50 %, Mudrlátko 20 %, průměr zaokrouhlený na celá procenta, bez botů
   100 %. Jeden Super Mudrlant a dvě Mudrlátka tak dají 47 %. Aplikace ukazuje „XP za hru“
   v Založit hru, v okně Boti, v lobby a ve výsledku hry.
@@ -100,7 +100,7 @@ počkají a pak se doženou okamžitě (bez bitvy); bitvy bota se vyhodnotí, a�
 
 Jakmile všichni dohrají **poslední kolo** (každý hráč bez tahu, bez území, nebo nemá co hrát; boti, až odehrají svůj rozvrh;
 žádná otevřená bitva), hra skončí hned (`conquest_end_early` v `conquest_housekeep` posune `ends_at` na teď) a uzavře se
-stejně jako po čase (pořadí, odměny, pomník vítěze, upozornění). Jediná výjimka (schéma 108): když má vyřazený hráč Ankh
+stejně jako po čase (pořadí, odměny, pomník vítěze, upozornění). Jediná výjimka (schéma 109): když má vyřazený hráč Ankh
 vzkříšení a může ho použít, dohrané poslední kolo na něj počká 60 s od posledního tahu (`round.wait_until`).
 
 ## Obrázky

@@ -20,7 +20,7 @@ a obléhané území stavět nejde.
 
 ### Strážní věž (č. 409)
 - Když někdo zaútočí na území s věží a majitel má hru otevřenou, hra mu útok ukáže a smí se do bitvy přidat, i když s územím
-  nesousedí. Se zavřenou aplikací věž nebrání: upozornění na telefon „Útok na tvé území, braň ho!“ od schématu 108 neposíláme,
+  nesousedí. Se zavřenou aplikací věž nebrání: upozornění na telefon „Útok na tvé území, braň ho!“ od schématu 109 neposíláme,
   na obranu je 15 nebo 30 s a zpráva dorazila za 1 až 3 minuty. Odpovídá stejnou otázku se stejným časem (60 s) jako ostatní.
 - Když majitel odpoví správně a nejrychleji ze všech, útok je odražen: území zůstane jeho a věž stojí dál. Do kroniky se zapíše
   „Útok odražen“.

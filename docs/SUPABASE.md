@@ -296,7 +296,7 @@ pořadí, týdenní XP, výzva, export, smazání účtu), `tests/groups.test.js
 
 Aplikace umí poslat upozornění: **začíná tvůj turnajový zápas** (dnes hraješ kolo, večer podruhé), **nová výzva od hráče**, **soupeř odehrál tvoji výzvu**, **zpráva o turnaji** (nepřijat, zrušen, vypadl jsi, výsledek)
 a **útok v Dobývání** (schéma 23: padlý hrad, dobyté území, pobořené opevnění, odražený útok; jedno souhrnné za hru, nejvýš jednou za 10 minut, sloupec `profiles.push_conquest`),
-**začátek hry Dobývání** (schéma 108: „Dobývání: hra začala“ pro lidi ve hře kromě toho, kdo ji spustil, platnost v push službě 10 minut),
+**začátek hry Dobývání** (schéma 109: „Dobývání: hra začala“ pro lidi ve hře kromě toho, kdo ji spustil, platnost v push službě 10 minut),
 **pozvánka do hry Dobývání** (schéma 24) a **kola v Dobývání** (schéma 29: „Všichni dohráli kolo“ pro toho, kdo ještě nechce další kolo, a „Kolo brzy končí“ pro toho,
 kdo má v kole tahy – kolo 5 minut 2 minuty předem, 10 minut 3 minuty, hodina 15 minut, den 3 hodiny; jednou za kolo, platnost v push službě 10 minut; vypíná je také `profiles.push_conquest`)
 a **problém v Hnízdě** (schéma 62: tvor doma dnes onemocní nebo mu hrozí odlet, vejce rýma a vychladnutí; nejvýš jedno denně, sloupec `profiles.push_hnizdo`,
@@ -815,7 +815,7 @@ a základní znaky (bez záložky Vzor) a vše ostatní běží jako dřív; apl
   `conquest_players_fill_key`), `conquest_links.sea` (námořní spoje; nastavuje je
   vygenerovaná část bloku 21 ze `scripts/build-dobyvani.js`), `conquest_looks` (co hráč odemkl a kdy to aplikace ohlásila).
 - **Odemčení** podle statistik, které server spočítá z dat, která už má (`conquest_look_stats`; platí tedy i zpětně): dohrané hry Dobývání
-  (počítá se hra s aspoň 3 vlastními tahy a 1 bodem, se 3 a více hráči, od schématu 108 i hra ve dvou, která trvala aspoň 20 minut), výhry
+  (počítá se hra s aspoň 3 vlastními tahy a 1 bodem, se 3 a více hráči, od schématu 109 i hra ve dvou, která trvala aspoň 20 minut), výhry
   podle mapy, tempa (Blesk = hra na 20 minut), se 4 a více hráči a po Návratu do hry, hry bez ztráty domovského hradu, celé regiony na konci
   her, vyhrané bitvy (útok, který dobyl nebo pobořil), území dobytá přes moře, Boss týdne (`boss_results`), nejdelší série Kvízu dne
   (`daily_quiz_results`, nebo odznak série), celé Řetězovky (`chain_results`, nebo odznak), odznaky Zlatokop, 15. stupeň Sezóny v prosinci až
@@ -853,7 +853,7 @@ stav hry nemá `items.can_revive`).
   pořadí hráčů s 0 body: kdo o poslední území přišel později, je výš (`conquest_finish`). Upozornění na útoky říká „Všechna tvá území
   padla. Vrátit se můžeš pomůckou Vzkříšení.“
 - **Zisk** (každý klíč jednou, s plnou zásobou propadne): startovní jedno (`starter`, `conquest_revive_starter` v `conquest_lobby`,
-  `conquest_state` a `player_items_mine`), dohraná hra s odměnou (`revive:<hra>`, od schématu 108 v `conquest_rewards_settle`,
+  `conquest_state` a `player_items_mine`), dohraná hra s odměnou (`revive:<hra>`, od schématu 109 v `conquest_rewards_settle`,
   podmínky v docs/ODMENY-DOBYVANI.md, oddíl 10; `conquest_claim` vrátí `revive_item`), milníky série Kvízu dne 7, 30, 100 a 365 dní
   (`daily-streak:<dny>`, `conquest_revive_streak` v `daily_quiz_answer`, výsledek má `revive_item`), 8. stupeň Sezóny
   (`season:<RRRR-MM>:8`), Truhla Mudrlanta (los 130–229 z 1000 = 10 %) a Zlatá truhla (200–349 = 15 %). Boti nic.
@@ -945,9 +945,9 @@ stávající cestou web push (VAPID klíče, `push_cron` v `app_secrets`, workfl
 - Dosavadní i naplánované dárky a starší aplikace fungují dál. Než se aktualizace spustí, dárek s pomůckou databáze odmítne a nic se neztratí.
 - Testy: `tests/sql-nest-darek-pomucky.test.js`, `tests/sql-nest-mudrlant.test.js`, `tests/sql-nest-mudrlant-obsah.test.js`.
 
-## Dobývání: kontrola odměn, domovů a zámků (schéma 108)
+## Dobývání: kontrola odměn, domovů a zámků (schéma 109)
 
-**Pořadí:** nejdřív se nasadí aplikace (`REQUIRED_SCHEMA` 108), hned potom se spustí `supabase/aktualizace-107-na-108.sql`. Potom
+**Pořadí:** nejdřív se nasadí aplikace (`REQUIRED_SCHEMA` 109), hned potom se spustí `supabase/aktualizace-108-na-109.sql`. Potom
 `select schema_version();` musí vrátit 108. Dohrané hry si nechají výsledek i vyzvednuté odměny, rozehrané hry běží dál, soubor jde spustit
 opakovaně. Rozehraným hrám zůstanou domovy, ověřené sady platí od další hry.
 

@@ -84,15 +84,15 @@ const backend = async (context, db) => {
         // Správce lobby (schéma 43): zakladatel, jinak člověk, který je v lobby nejdéle (pořadí v g.players); bot nikdy
         const adminOf = (g) => { const humans = g.players.filter(p => !p.bot && !p.user.startsWith('bot-')); return (humans.find(p => p.user === g.creator) || humans[0] || {}).user || null; };
         const players = (g) => g.players.map(p => ({ ...db.profiles[p.user], seat: p.seat, flag_color: p.flag_color, emblem: p.emblem, pattern: p.pattern || null, castle: p.castle || null, ready: p.ready, score: p.score || 0, score_at: p.score_at || null, place: p.place || null, me: p.user === me.id, bot: p.bot || null,
-            admin: g.status === 'lobby' && p.user === adminOf(g), ...(db.v108 ? { quit: Boolean(p.quit), can_kick: g.status === 'lobby' && adminOf(g) === me.id && p.user !== me.id && !p.bot && !p.ready } : {}) }));
+            admin: g.status === 'lobby' && p.user === adminOf(g), ...(db.v109 ? { quit: Boolean(p.quit), can_kick: g.status === 'lobby' && adminOf(g) === me.id && p.user !== me.id && !p.bot && !p.ready } : {}) }));
         // Pozvánky (blok 24): db.invites = [{ game, user, by, declined }]; čekající pozvané vidí jen hráči hry v lobby
         const waiting = (g) => (db.invites || []).filter(i => i.game === g.id && !i.declined && !g.players.some(p => p.user === i.user));
         const summary = (g) => ({ id: g.id, map: g.map, max_players: g.max_players, hours: g.hours, ...(g.minutes ? { minutes: g.minutes } : {}), period: g.period, actions: g.actions, visibility: g.visibility, preset: g.preset, status: g.status,
             created_at: g.created_at, started_at: g.started_at || null, ends_at: g.ends_at || null, mine: g.players.some(p => p.user === me.id), creator: g.creator === me.id, admin: g.status === 'lobby' && adminOf(g) === me.id, code: g.code, players: players(g),
             invited: g.status === 'lobby' && g.players.some(p => p.user === me.id) ? waiting(g).map(i => ({ ...db.profiles[i.user], by_me: i.by === me.id })) : null,
-            xp_share: shareOf(g), ...(db.v108 ? { reward_rule: g.players.length > 2 || (g.players.length < 2 && g.max_players > 2) ? 'ok' : (g.minutes || g.hours * 60) < 20 ? 'kratka' : 'aspon20', rewards_left: left(), can_quit: g.status === 'running' && Boolean(mine(g)) && !g.territories.some(t => t.o === me.id) } : {}) });
+            xp_share: shareOf(g), ...(db.v109 ? { reward_rule: g.players.length > 2 || (g.players.length < 2 && g.max_players > 2) ? 'ok' : (g.minutes || g.hours * 60) < 20 ? 'kratka' : 'aspon20', rewards_left: left(), can_quit: g.status === 'running' && Boolean(mine(g)) && !g.territories.some(t => t.o === me.id) } : {}) });
         const mine = (g) => g.players.find(p => p.user === me.id);
-        // XP s boty podle průměru jejich obtížností; db.v108 = schéma 108 (odměna s potvrzením, strop, odebrání a opuštění), db.rewardsLeft = zbývá dnes
+        // XP s boty podle průměru jejich obtížností; db.v109 = schéma 109 (odměna s potvrzením, strop, odebrání a opuštění), db.rewardsLeft = zbývá dnes
         const shareOf = (g) => { const bots = g.players.filter(p => p.bot).map(p => ({ easy: 20, medium: 50, hard: 100 })[p.bot]); return bots.length ? Math.round(bots.reduce((a, b) => a + b, 0) / bots.length) : 100; };
         const left = () => (db.rewardsLeft ?? 3);
         // penalty: v období g.penaltyPeriod hráč kvůli ztracenému hradu o tah méně (schéma 23)
@@ -290,7 +290,7 @@ const backend = async (context, db) => {
         }
         if (name === 'conquest_lobby') {
             // Vzory a vzácné znaky (blok 38): db.looks = { patterns, emblems, new, stats }, bez nich starší databáze; s castles i sady hradů (blok 40)
-            return json({ ...(db.v108 ? { rewards_left: left(), unclaimed: db.games.filter(g => g.status === 'finished' && mine(g) && !mine(g).claimed).map(g => g.id), kicked: (db.kicked || {})[me.id] || [] } : {}),
+            return json({ ...(db.v109 ? { rewards_left: left(), unclaimed: db.games.filter(g => g.status === 'finished' && mine(g) && !mine(g).claimed).map(g => g.id), kicked: (db.kicked || {})[me.id] || [] } : {}),
                 ...(db.items ? { items: stock() } : {}), ...(db.looks ? { looks: db.looks } : {}), open: db.games.filter(g => g.status === 'lobby' && g.visibility === 'public').map(summary),
                 mine: db.games.filter(g => mine(g) && !mine(g).quit).map(g => ({ ...summary(g), budget: g.status === 'running' ? budget(g) : null, claimed: Boolean(mine(g).claimed),
                     owners: g.territories ? Object.fromEntries(g.territories.filter(t => t.o).map(t => [t.t, g.players.find(p => p.user === t.o).seat])) : null,
@@ -423,14 +423,14 @@ const backend = async (context, db) => {
             return json({ ...state(g), move });
         }
         if (name === 'conquest_claim_ack') {
-            if (!db.v108) return absent();
+            if (!db.v109) return absent();
             if (db.ackFails) return json({ message: 'Bad gateway' }, 502);
             mine(find(body.game)).claimed = true;
             return route.fulfill({ status: 204, body: '' });
         }
-        // Správce odebere hráče, který ještě nechce hrát; vyřazený opustí běžící hru (schéma 108)
+        // Správce odebere hráče, který ještě nechce hrát; vyřazený opustí běžící hru (schéma 109)
         if (name === 'conquest_kick') {
-            if (!db.v108) return absent();
+            if (!db.v109) return absent();
             const g = find(body.game);
             const p = g.players.find(x => x.user === body.player);
             if (adminOf(g) !== me.id || !p || p.ready) return fail('Odebrat jde jen hráče, který ještě nechce hrát.');
@@ -439,7 +439,7 @@ const backend = async (context, db) => {
             return json(summary(g));
         }
         if (name === 'conquest_quit') {
-            if (!db.v108) return absent();
+            if (!db.v109) return absent();
             mine(find(body.game)).quit = true;
             return route.fulfill({ status: 204, body: '' });
         }
@@ -447,7 +447,7 @@ const backend = async (context, db) => {
             const g = find(body.game);
             const p = mine(g);
             const fresh = !p.claimed;
-            if (db.v108) {
+            if (db.v109) {
                 // Stejný výsledek s klíčem až do potvrzení (conquest_claim_ack)
                 const reason = db.noReward || '';
                 const share = shareOf(g);
@@ -2712,13 +2712,13 @@ test('Dobývání', { skip: !chromium && 'Playwright není nainstalovaný' }, as
         await context.close();
     });
 
-    // --- Schéma 108: odměna s potvrzením a stropem, odebrání hráče, opuštění hry ---
+    // --- Schéma 109: odměna s potvrzením a stropem, odebrání hráče, opuštění hry ---
     const xpOf = (tab) => tab.evaluate(() => { const p = JSON.parse(localStorage.getItem('mudrlant.progress') || '{}'); return [p.xp || 0, (p.counters || {}).conquestWins || 0]; });
     const dialogBox = (tab) => tab.evaluate(() => { const box = document.querySelector('#dialog-overlay > div'); const rect = box.getBoundingClientRect(); return { over: box.scrollHeight - box.clientHeight, top: rect.top, bottom: rect.bottom }; });
     // Dohraná hra tří hráčů, ve které má u-1 dané místo
     const finished = (place = 1) => {
         const db = running();
-        db.v108 = true;
+        db.v109 = true;
         const g = db.games[0];
         g.status = 'finished';
         g.ends_at = '2026-11-11T09:00:00Z';
@@ -2731,7 +2731,7 @@ test('Dobývání', { skip: !chromium && 'Playwright není nainstalovaný' }, as
         const size = `${width}×${height} (${colorScheme === 'dark' ? 'tmavý' : 'světlý'} režim)`;
         await t.test(`odebrání hráče na ${size}: správce lobby uvolní místo, odebraný dostane zprávu jednou; lobby řekne, kdy odměna nebude`, async () => {
             const db = newDb();
-            db.v108 = true;
+            db.v109 = true;
             db.rewardsLeft = 2;
             db.games.push({ id: uuid(5), creator: 'u-1', map: 'evropa', max_players: 2, hours: 1, minutes: 60, period: 'min10', actions: 3, visibility: 'private', code: 'SPR234', preset: null, status: 'lobby', created_at: NOW,
                 players: [{ user: 'u-1', seat: 0, flag_color: 'cervena', emblem: 'lev', ready: true }, { user: 'u-2', seat: 1, flag_color: 'modra', emblem: 'orel', ready: false }] });
@@ -2740,7 +2740,7 @@ test('Dobývání', { skip: !chromium && 'Playwright není nainstalovaný' }, as
             await tab.waitForSelector(`[data-cq-lobby="${uuid(5)}"]`);
             assert.match(await tab.textContent('[data-cq-rewards-left]'), /Dnes ještě 2 hry s odměnou/);
             assert.deepEqual(await fits(tab), { vertical: 0, page: 0, content: 0 }, 'Moje hry se vejdou');
-            await shot(tab, `108-moje-hry-${width}-${colorScheme}`);
+            await shot(tab, `109-moje-hry-${width}-${colorScheme}`);
             // Petr má otevřené lobby na druhém telefonu
             const guest = await start(db, { viewport: { width, height }, colorScheme, storage: login('tok-u2') });
             await guest.tab.click('#conquest-card');
@@ -2751,14 +2751,14 @@ test('Dobývání', { skip: !chromium && 'Playwright není nainstalovaný' }, as
             await tab.waitForSelector('[data-cq="player-kick"][data-player="u-2"]');
             assert.match(await tab.textContent('[data-cq-reward-note="info"]'), /Ve dvou je odměna až od 20 minut hry\./);
             assert.deepEqual(await fits(tab), { vertical: 0, page: 0, content: 0 }, 'lobby se vejde');
-            await shot(tab, `108-lobby-spravce-${width}-${colorScheme}`);
+            await shot(tab, `109-lobby-spravce-${width}-${colorScheme}`);
             await tab.click('[data-cq="player-kick"]');
             await tab.waitForSelector('[data-cq-ask]');
             assert.match(await tab.textContent('#dialog-overlay'), /Odebrat hráče[^]*Petr Svoboda ještě nechce hrát[^]*jen na pozvání/);
             const box = await dialogBox(tab);
             assert.ok(box.over <= 0 && box.top >= 0 && box.bottom <= height, JSON.stringify(box));
             await tab.waitForTimeout(400);
-            await shot(tab, `108-odebrat-${width}-${colorScheme}`);
+            await shot(tab, `109-odebrat-${width}-${colorScheme}`);
             await tab.click('[data-cq-ask-yes]');
             await tab.waitForFunction(() => !document.getElementById('dialog-overlay') && !document.querySelector('[data-cq="player-kick"]'));
             assert.deepEqual(db.calls.filter(call => call.name === 'conquest_kick').map(call => call.body), [{ game: uuid(5), player: 'u-2' }]);
@@ -2766,7 +2766,7 @@ test('Dobývání', { skip: !chromium && 'Playwright není nainstalovaný' }, as
             await guest.tab.waitForFunction(() => (document.getElementById('dialog-overlay') || { dataset: {} }).dataset.title === 'Odebrání ze hry', null, { timeout: 20000 });
             assert.match(await guest.tab.textContent('[data-cq-ask]'), /Správce lobby uvolnil tvoje místo ve hře Evropa[^]*jen na pozvání/);
             await guest.tab.waitForTimeout(400);
-            await shot(guest.tab, `108-odebrany-${width}-${colorScheme}`);
+            await shot(guest.tab, `109-odebrany-${width}-${colorScheme}`);
             await guest.tab.click('[data-cq-ask-no]');
             assert.equal(await guest.tab.locator('[data-cq-lobby-detail]').count(), 0);
             await guest.tab.reload();
@@ -2782,7 +2782,7 @@ test('Dobývání', { skip: !chromium && 'Playwright není nainstalovaný' }, as
 
         await t.test(`opuštění hry na ${size}: vyřazený hráč v okně po ztrátě území i v Mých hrách, místo se uvolní`, async () => {
             const db = running();
-            db.v108 = true;
+            db.v109 = true;
             db.revive = true;
             db.items = { 'u-1': { revive: 0 } };
             db.games[0].territories.forEach(x => { if (x.o === 'u-1') Object.assign(x, { o: 'u-2', h: false }); });
@@ -2790,16 +2790,16 @@ test('Dobývání', { skip: !chromium && 'Playwright není nainstalovaný' }, as
             await tab.click('#conquest-card');
             await tab.waitForSelector(`[data-cq="quit"][data-game="${uuid(1)}"]`);
             assert.deepEqual(await fits(tab), { vertical: 0, page: 0, content: 0 }, 'Moje hry s tlačítkem Opustit hru se vejdou');
-            await shot(tab, `108-moje-hry-opustit-${width}-${colorScheme}`);
+            await shot(tab, `109-moje-hry-opustit-${width}-${colorScheme}`);
             await tab.click(`[data-cq-play="${uuid(1)}"]`);
             await tab.waitForSelector('[data-cq-revive-none] [data-cq="quit"]', { timeout: 15000 });
             const box = await dialogBox(tab);
             assert.ok(box.over <= 0 && box.top >= 0 && box.bottom <= height, JSON.stringify(box));
-            await shot(tab, `108-vyrazeni-${width}-${colorScheme}`);
+            await shot(tab, `109-vyrazeni-${width}-${colorScheme}`);
             await tab.click('#dialog-overlay [data-cq="quit"]');
             await tab.waitForSelector('[data-cq-ask]');
             assert.match(await tab.textContent('[data-cq-ask]'), /uvolní se ti místo pro jinou hru[^]*dostaneš ji, až hra skončí/);
-            await shot(tab, `108-opustit-${width}-${colorScheme}`);
+            await shot(tab, `109-opustit-${width}-${colorScheme}`);
             await tab.click('[data-cq-ask-yes]');
             await tab.waitForFunction(() => /Zatím nehraješ žádnou hru/.test((document.getElementById('conquest-hub') || {}).textContent || ''), null, { timeout: 15000 });
             assert.deepEqual(db.calls.filter(call => call.name === 'conquest_quit').map(call => call.body), [{ game: uuid(1) }]);
@@ -2815,11 +2815,11 @@ test('Dobývání', { skip: !chromium && 'Playwright není nainstalovaný' }, as
             const none = await start(db, { viewport: { width, height }, colorScheme, reducedMotion: 'reduce' });
             await none.tab.click('#conquest-card');
             await none.tab.waitForSelector('[data-cq-rewards-left="0"]');
-            await shot(none.tab, `108-strop-moje-hry-${width}-${colorScheme}`);
+            await shot(none.tab, `109-strop-moje-hry-${width}-${colorScheme}`);
             await none.tab.click(`[data-cq-play="${uuid(1)}"]`);
             await none.tab.waitForSelector('[data-cq-result] [data-cq-no-reward="limit"]');
             assert.match(await none.tab.textContent('[data-cq-no-reward]'), /Bez odměny[^]*Dnes už máš odměnu za 3 hry, další zítra\./);
-            await shot(none.tab, `108-vysledek-strop-${width}-${colorScheme}`);
+            await shot(none.tab, `109-vysledek-strop-${width}-${colorScheme}`);
             assert.deepEqual(await xpOf(none.tab), [0, 0]);
             // Založit hru a hru ve dvou se stejným stropem
             await none.tab.click('[data-cq="hub"]');
@@ -2829,7 +2829,7 @@ test('Dobývání', { skip: !chromium && 'Playwright není nainstalovaný' }, as
             while (Number(await none.tab.textContent('[data-cq-value="players"]')) > 2) await none.tab.click('[data-cq-step="players"][data-delta="-1"]');
             await none.tab.waitForSelector('[data-cq-form] [data-cq-reward-note]');
             assert.deepEqual(await fits(none.tab), { vertical: 0, page: 0, content: 0 }, 'Založit hru s řádkem o odměně se vejde');
-            await shot(none.tab, `108-zalozit-ve-dvou-${width}-${colorScheme}`);
+            await shot(none.tab, `109-zalozit-ve-dvou-${width}-${colorScheme}`);
             assert.deepEqual(none.log.errors, []);
             assert.deepEqual(none.log.csp, []);
             await none.context.close();
@@ -2838,7 +2838,7 @@ test('Dobývání', { skip: !chromium && 'Playwright není nainstalovaný' }, as
             await paid.tab.click(`[data-cq-play="${uuid(1)}"]`);
             await paid.tab.waitForSelector('[data-cq-result] [data-cq-reward]');
             assert.match(await paid.tab.textContent('[data-cq-reward]'), /Odznak Dobyvatel · \+150 XP[^]*Dnes ještě 3 hry s odměnou/);
-            await shot(paid.tab, `108-vysledek-odmena-${width}-${colorScheme}`);
+            await shot(paid.tab, `109-vysledek-odmena-${width}-${colorScheme}`);
             await paid.context.close();
         });
     }
@@ -2932,7 +2932,7 @@ test('Dobývání', { skip: !chromium && 'Playwright není nainstalovaný' }, as
 
     await t.test('Založit hru: pozvaní přátelé mají přednost před boty a okno Boti s nimi počítá', async () => {
         const db = newDb();
-        db.v108 = true;
+        db.v109 = true;
         db.friends = { 'u-1': ['u-2', 'u-3'], 'u-2': ['u-1'], 'u-3': ['u-1'] };
         const { context, tab, log } = await start(db);
         await tab.click('#conquest-card');

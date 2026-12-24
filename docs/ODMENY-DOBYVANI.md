@@ -147,10 +147,10 @@ nic), k tomu jednou za měsíc ze Sezóny, občas z truhly a z milníků Kvízu 
 měsíc. Strop 3 drží, aby hráč nebyl nesmrtelný: kdo je vyřazen víckrát, zásobu rychle spotřebuje.
 
 **Vyřazení bez Vzkříšení** (schéma 39): hráč zůstane do konce hry mimo hru – hru sleduje, kolo za něj platí jako dohrané a „Chci další
-kolo“ za něj platí samo (jako za bota), upozornění na konec kola nedostane. Když na mapě nezbyl žádný člověk s územím, rozhoduje o dalším kole vyřazený sám (schéma 108). Vrátit
+kolo“ za něj platí samo (jako za bota), upozornění na konec kola nedostane. Když na mapě nezbyl žádný člověk s územím, rozhoduje o dalším kole vyřazený sám (schéma 109). Vrátit
 se může i bez Vzkříšení, když vyhraje bitvu, která ještě běží. Hra běží do svého konce jako dřív (nekončí dřív, protože
 Vzkříšení může přibýt i během hry, třeba za Kvíz dne, a hráč se pak vrátí). Kdo je vyřazený, smí **hru opustit** (`conquest_quit`,
-schéma 108): vzdá se návratu, uvolní si místo ze šesti a na odměnu, na kterou má nárok, nepřijde. Odměnu hráč s 0 body nedostane,
+schéma 109): vzdá se návratu, uvolní si místo ze šesti a na odměnu, na kterou má nárok, nepřijde. Odměnu hráč s 0 body nedostane,
 stejně jako dřív.
 
 **Plná zásoba**: zdroj dá jen to, co dával dřív. Boss, Kvíz dne, Řetězovka a výhra jen řeknou „Tah navíc už máš, víc jich mít nejde“,
@@ -196,7 +196,7 @@ pomůcku nikdy.
   boti, kolo, pořadí), `tests/conquest-items.test.js`, `tests/conquest-revive.test.js`, `tests/season.test.js` (5., 8. a 15. stupeň),
   `tests/e2e-conquest.test.js` (rozcestník, otázka, bitva, Kolo dohráno, Vzkříšení).
 
-## 10. Kdy hra dá odměnu (schéma 108)
+## 10. Kdy hra dá odměnu (schéma 109)
 
 Odměna je XP za místo (150, 100, 50, poslední místo nic, krát podíl podle botů), odznak za 1. místo, Vzkříšení za hru a za 1. místo Půl
 na půl. Všechny části mají stejné podmínky (`conquest_rewards_settle`), rozhodne se jednou a už se to nemění (`conquest_players.reward`):

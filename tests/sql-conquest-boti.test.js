@@ -503,7 +503,7 @@ test('SQL: boti v Dobývání (blok 42)', { skip: !available && 'PostgreSQL nen�
         clock = '2026-12-15T10:10:10Z';
         let st = state(C, fast.id);
         assert.equal(st.status, 'running');
-        // Poslední kolo (10:15–10:20): D dohraje, C zaútočí (bitva); dokud bitva běží, hra neskončí a bot si tah nechává (schéma 108: jinak by
+        // Poslední kolo (10:15–10:20): D dohraje, C zaútočí (bitva); dokud bitva běží, hra neskončí a bot si tah nechává (schéma 109: jinak by
         // se do poslední bitvy nemohl přidat ani bránit věží), po bitvě hned dohraje
         clock = '2026-12-15T10:15:10Z';
         ok(as(D, `select conquest_move('${fast.id}', '${homeD}', 'fortify', false, null);`));

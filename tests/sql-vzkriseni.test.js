@@ -59,7 +59,7 @@ const create = (uid, { players = 3, hours = 72, minutes = null, per = 'day', act
     as(uid, `select conquest_create('evropa', ${players}, ${hours}, ${lit(per)}, ${actions}, 'private', 'cervena', 'lev', ${minutes === null ? 'null' : minutes});`);
 const join = (uid, code, colour) => as(uid, `select conquest_join(null, ${lit(code)}, ${lit(colour)}, 'orel');`);
 const state = (uid, game) => json(as(uid, `select conquest_state(${lit(game)});`));
-// Okamžitý útok bez bitvy hráč od schématu 108 poslat nemůže (útočí se jen bitvou); scénáře si ho zahrají tak, jak ho na serveru hraje bot
+// Okamžitý útok bez bitvy hráč od schématu 109 poslat nemůže (útočí se jen bitvou); scénáře si ho zahrají tak, jak ho na serveru hraje bot
 const strike = (uid, game, target, correct, source = null) => psql(dbName, `set mudrlant.test_now = '${clock}'; select set_config('request.jwt.claim.sub', '${uid}', false);
     with m as materialized (select public.conquest_move_by('${uid}', ${lit(game)}, ${lit(target)}, 'attack', ${correct}, ${lit(source)}) as mv)
     select public.conquest_state(${lit(game)}) || jsonb_build_object('move', public.conquest_move_json(m.mv)) from m;`);

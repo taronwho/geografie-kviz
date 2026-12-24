@@ -54,7 +54,7 @@ const create = (uid, { map = 'evropa', players = 2, hours = 24, minutes = null, 
     as(uid, `select conquest_create(${lit(map)}, ${players}, ${hours === null ? 'null' : hours}, ${lit(per)}, ${actions}, 'private', ${lit(colour)}, ${lit(emblem)}, ${minutes === null ? 'null' : minutes}${tail(pattern, castle)});`);
 const join = (uid, code, { colour = 'modra', emblem = 'orel', pattern, castle } = {}) =>
     as(uid, `select conquest_join(null, ${lit(code)}, ${lit(colour)}, ${lit(emblem)}${tail(pattern, castle)});`);
-// Okamžitý útok bez bitvy hráč od schématu 108 poslat nemůže (útočí se jen bitvou); scénáře si ho zahrají tak, jak ho na serveru hraje bot
+// Okamžitý útok bez bitvy hráč od schématu 109 poslat nemůže (útočí se jen bitvou); scénáře si ho zahrají tak, jak ho na serveru hraje bot
 const strike = (uid, game, target, correct, source = null) => psql(dbName, `set mudrlant.test_now = '${clock}'; select set_config('request.jwt.claim.sub', '${uid}', false);
     with m as materialized (select public.conquest_move_by('${uid}', ${lit(game)}, ${lit(target)}, 'attack', ${correct}, ${lit(source)}) as mv)
     select public.conquest_state(${lit(game)}) || jsonb_build_object('move', public.conquest_move_json(m.mv)) from m;`);
@@ -70,7 +70,7 @@ const twoPlayerGame = (a, b, map, homeA, homeB) => {
     place(game.id, homeB, b, { home: true });
     return game;
 };
-// Konec hry po dni (hra dvou hráčů se počítá, když opravdu trvala aspoň 20 minut, schéma 108)
+// Konec hry po dni (hra dvou hráčů se počítá, když opravdu trvala aspoň 20 minut, schéma 109)
 const finish = (game) => q(`update conquest_games set started_at = '2026-10-31T00:00:00Z', ends_at = '2026-11-01T00:00:00Z' where id = ${lit(game.id)}`);
 
 test('SQL: výplně území a vzácné znaky v Dobývání', { skip: !available && 'PostgreSQL není dostupný' }, async (t) => {

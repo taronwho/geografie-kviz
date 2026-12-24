@@ -26,7 +26,7 @@ test('formy jen u druhů, které je v přírodě mají; ostatní sovy jen Původ
     // a ještěrka obecná (oddíl 57), k tomu devět vzácných ptáků ze schématu 86 (papuchalk, kivi, páv, kolibřík, husa, labuť, pelikán,
     // kakadu, ara), dva plazi ze schématu 97 (užovka stromová, varan krajkový) a osm běžných ptáků ze schématu 100 (oddíl 92).
     // Od schématu 101 i devět bezobratlých, dřív super vzácných (oddíl 97). Všichni mají pohádkové barvy jako super tvorové.
-    assert.equal(OWLS.length, 58);
+    assert.equal(OWLS.length, 62);
     const forms = { pustik: ['seda', 'rezava'], vyrecek: ['seda', 'rezava'], palena: ['tmavoprsa'], belavy: ['tmava'], americky: ['seda'] };
     for (const sp of OWLS.filter(sp => !Nest.isPaintSp(sp))) {
         assert.deepEqual(Nest.colorsFor(sp), ['puvodni', ...(forms[sp] || []), 'mesicni'], sp);

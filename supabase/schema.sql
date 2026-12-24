@@ -1184,7 +1184,7 @@ $$;
 -- (e) útoky soupeřů v Dobývání (conquest_push_items, blok 23), (f) pozvánky přátel do hry Dobývání (conquest_invite_push_items, blok 24),
 -- (g) kola v Dobývání: všichni dohráli kolo a kolo brzy končí (conquest_round_push_items, blok 29),
 -- (h) nový speciální turnaj s otevřenými přihláškami (tournament_special_push_items, blok 31),
--- (i) hra Dobývání, do které se hráč přidal, začala (conquest_start_push_items, blok 108),
+-- (i) hra Dobývání, do které se hráč přidal, začala (conquest_start_push_items, blok 109),
 -- (j) Hnízdo: tvor doma dnes onemocní nebo mu hrozí odlet (nest_push_items, blok 62),
 -- (k) Hnízdo: přišel dárek od Mudrlanta nebo od kamaráda (nest_gift_push_items, blok 63),
 -- (l) přítel zve na Karetní duel a čeká v aplikaci (duel_invite_push_items, blok 102).
@@ -1269,7 +1269,7 @@ begin
         -- (h) „Začíná speciální turnaj: …“ (druh 'tournament_special', klíč tsp:), blok 31
         select c.user_id, c.kind, c.title, c.body, c.url, c.dedupe_key, c.sort_at from public.tournament_special_push_items() c
         union all
-        -- (i) „Dobývání: hra začala“ (druh 'conquest_start', klíč cqs:), blok 108
+        -- (i) „Dobývání: hra začala“ (druh 'conquest_start', klíč cqs:), blok 109
         select c.user_id, c.kind, c.title, c.body, c.url, c.dedupe_key, c.sort_at from public.conquest_start_push_items() c
         union all
         -- (j) „Pírko je nemocná“, „Pírko brzy odletí“ z dat problémů Hnízda (druh 'nest', klíč nest:), blok 62
@@ -4129,14 +4129,14 @@ grant execute on function public.boss_submit(date, integer, integer, boolean), p
 -- hry; když všichni dohrají a chtějí další kolo, začne další období dřív, blok 26) a viditelností (veřejná
 -- v lobby, nebo soukromá jen kódem či pozvánkou od přítele, blok 24). Hráč si při založení i přidání vybere barvu (v jedné hře každou jen jeden hráč) a znak.
 -- Hra začne sama, když je plná, nebo když jsou v ní aspoň 2 hráči a všichni mají „Chci hrát“: každý dostane domovské území z ověřené
--- sady (conquest_homes, blok 108), na neutrálních územích se rozmístí poklady. Tah = otázka (správnost posílá aplikace, hrají spolu lidé, kteří se znají
+-- sady (conquest_homes, blok 109), na neutrálních územích se rozmístí poklady. Tah = otázka (správnost posílá aplikace, hrají spolu lidé, kteří se znají
 -- z lobby); útok jen na území sousedící s vlastním, opevnění jen vlastního. Úroveň opevnění 0–3 (palisáda, hradba, pevnost; pevnost
 -- jen na domovském území); úspěšný útok na opevněné území ubere úroveň, na neopevněné ho dobude. Tahy za období: základ hry, +1 za každý
 -- celý region, +1 za poklad dobytý v tomto období a +1 za každé domovské území soupeře dobyté v minulém období (kořist); komu soupeř
 -- v minulém období dobyl domovské území, má o 1 tah méně (blok 23). Kdo přijde
 -- o všechna území, vrátí se do hry jen pomůckou Ankh vzkříšení (blok 39; do schématu 38 dostal v dalším období nové domovské území sám,
 -- Návrat do hry). Konec v ends_at: body = území + 2 za celý region, při shodě vyhrává, kdo konečného počtu bodů dosáhl dřív (hráči bez
--- území: kdo vydržel déle), pak kdo vyhrál víc bitev (blok 108). Pro „Rychlou hru“ drží server pro každou předvolbu jednu otevřenou veřejnou hru
+-- území: kdo vydržel déle), pak kdo vyhrál víc bitev (blok 109). Pro „Rychlou hru“ drží server pro každou předvolbu jednu otevřenou veřejnou hru
 -- (a další, když v ní čeká někdo, s kým se hráč potkat nesmí). Lobby, do kterého se 7 dní nikdo nepřidal, zmizí. Hráč je nejvýš v 6 hrách
 -- najednou (hra, kterou vyřazený opustil, se nepočítá) a má nejvýš 2 vlastní otevřené hry.
 -- Data hry vidí jen její hráči (RLS), souhrn otevřených veřejných her každý přihlášený; zapisuje se jen přes funkce níže.
@@ -4283,7 +4283,7 @@ alter table public.conquest_territories add constraint conquest_territories_valu
     and (building is null or building in ('wall', 'tower', 'mine')) and (building is null or not home)
     and ((coalesce(building, '') = 'wall') = (level > 0 and not home)));
 
--- Kontrola Dobývání (blok 108): players_start = kolik hráčů hru začalo (odměna se podle něj řídí, i když si někdo mezitím smaže účet; starší hry
+-- Kontrola Dobývání (blok 109): players_start = kolik hráčů hru začalo (odměna se podle něj řídí, i když si někdo mezitím smaže účet; starší hry
 -- null = počet řádků), started_by = kdo hru spustil (nedostane upozornění „hra začala“); quit_at = kdy vyřazený hráč hru opustil
 -- (conquest_quit; místo ze šesti se mu uvolnilo)
 alter table public.conquest_games add column if not exists players_start smallint;
@@ -4326,9 +4326,9 @@ create index if not exists conquest_moves_game_idx on public.conquest_moves (gam
 create index if not exists conquest_moves_user_idx on public.conquest_moves (game_id, user_id, period);
 -- Statistiky hráče napříč hrami (blok 38: vyhrané bitvy a území přes moře pro odemčení vzorů a znaků)
 create index if not exists conquest_moves_player_idx on public.conquest_moves (user_id, kind, result);
--- Odměna za hru (blok 108): reward = rozhodnutí o odměně hráče po konci hry (conquest_rewards_settle; null = ještě nepadlo, '' = odměna je,
+-- Odměna za hru (blok 109): reward = rozhodnutí o odměně hráče po konci hry (conquest_rewards_settle; null = ještě nepadlo, '' = odměna je,
 -- jinak proč není: 'limit', 'kratka', 'nic', 'malo'), acked_at = kdy ji aplikace potvrdila uloženou (conquest_claim_ack), do té doby ji
--- conquest_claim vrací znovu. Hry dohrané před schématem 108 se jen jednou, při přidání sloupců, rozhodnou podle tehdejších pravidel
+-- conquest_claim vrací znovu. Hry dohrané před schématem 109 se jen jednou, při přidání sloupců, rozhodnou podle tehdejších pravidel
 -- a vyzvednuté odměny se označí za potvrzené, ať je nikdo nedostane podruhé.
 do $$ begin
     if not exists (select 1 from information_schema.columns c where c.table_schema = 'public' and c.table_name = 'conquest_players' and c.column_name = 'reward') then
@@ -4346,7 +4346,7 @@ do $$ begin
 end $$;
 alter table public.conquest_players drop constraint if exists conquest_players_reward;
 alter table public.conquest_players add constraint conquest_players_reward check (reward is null or reward in ('', 'limit', 'kratka', 'nic', 'malo'));
--- Hráči, které správce odebral z lobby (blok 108, conquest_kick): do stejné hry se vrátí jen na pozvání. Nikdo ji nečte ani nepíše přímo.
+-- Hráči, které správce odebral z lobby (blok 109, conquest_kick): do stejné hry se vrátí jen na pozvání. Nikdo ji nečte ani nepíše přímo.
 create table if not exists public.conquest_kicks (
     game_id uuid not null references public.conquest_games (id) on delete cascade,
     user_id uuid not null references public.profiles (id) on delete cascade,
@@ -5457,7 +5457,7 @@ begin
     return coalesce((select array_agg(s.territory) from public.conquest_sieges s where s.game_id = gid and s.status = 'open'), '{}'::text[]);
 end;
 $$;
--- Domovy na začátku hry (blok 108): pro mapu a počet hráčů sady domovů, ve kterých má každý hráč podobnou šanci vyhrát. Dřív dostal první hráč
+-- Domovy na začátku hry (blok 109): pro mapu a počet hráčů sady domovů, ve kterých má každý hráč podobnou šanci vyhrát. Dřív dostal první hráč
 -- náhodné území a každý další co nejdál od ostatních, takže z okrajových domovů (Island, Irsko, Portugalsko: celý region pár kroky, málo sousedů)
 -- se vyhrávalo i desetkrát častěji než ze středu mapy. Sady našel a ověřil hrami botů stejné síly scripts/dobyvani-domovy.js (postup a čísla jsou
 -- v docs/DOBYVANI-KONTROLA.md); po změně mapy, regionů nebo pravidel se hledají znovu. Sady odděluje |, domovy v sadě mezera.
@@ -5560,14 +5560,14 @@ begin
     if g.preset is not null then perform public.conquest_ensure_lobbies(); end if;
 end;
 $$;
--- Vyhrané bitvy hráče ve hře (dobytí, pobourání opevnění a obrana, která útok odrazila; blok 108: rozhodnou shodu bodů i času)
+-- Vyhrané bitvy hráče ve hře (dobytí, pobourání opevnění a obrana, která útok odrazila; blok 109: rozhodnou shodu bodů i času)
 create or replace function public.conquest_battles_won(gid uuid, uid uuid) returns integer
 language sql stable set search_path = public as $$
     select count(*)::integer from public.conquest_moves m
      where m.game_id = gid and m.user_id = uid and m.kind in ('attack', 'defend') and m.result in ('capture', 'breach', 'repel')
 $$;
 -- Konec hry v ends_at: pořadí podle bodů, při shodě dřív dosažené body; hráči bez bodů (bez území) podle toho, kdo vydržel déle (o poslední
--- území přišel později; blok 39). Když je stejný i čas, rozhodne víc vyhraných bitev (blok 108), a když ani ty ne, dělí se hráči o místo.
+-- území přišel později; blok 39). Když je stejný i čas, rozhodne víc vyhraných bitev (blok 109), a když ani ty ne, dělí se hráči o místo.
 -- Jednou (další volání nic nezmění). Otevřené bitvy (blok 25) se napřed vyhodnotí s odpověďmi, které do té doby přišly (kdo neodpověděl,
 -- prohrál). Odměny rozhodne až conquest_rewards_settle, když si pro ně hráč přijde (conquest_lobby, conquest_claim).
 create or replace function public.conquest_finish(gid uuid) returns void
@@ -5606,7 +5606,7 @@ begin
 end;
 $$;
 -- Tahy hráče v tomto období: základ + celé regiony + poklady dobyté v tomto období (i Ankhem vzkříšení na území s pokladem, blok 39; rozhoduje
--- čas dobytí, takže poklad z bitvy, která začala v minulém kole a skončila až v tomhle, dá tah tady, blok 108) + kořist (domovská území soupeřů dobytá v minulém období)
+-- čas dobytí, takže poklad z bitvy, která začala v minulém kole a skončila až v tomhle, dá tah tady, blok 109) + kořist (domovská území soupeřů dobytá v minulém období)
 -- + pevnost (fortress 1, když hráč drží domovské území opevněné na Pevnost; blok 25) − ztráta hradu (penalty 1, když hráči soupeř v minulém
 -- období dobyl domovské území; blok 23) + extra (1, když hráč v tomto období použil pomůcku Tah navíc; blok 30); nikdy méně než 0.
 -- Použité tahy (used) = zapsané útoky a opevnění období + reserved = účasti v otevřených bitvách přidaných v tomto období (blok 25;
@@ -5662,22 +5662,22 @@ $$;
 -- kód soukromé hry jen hráčům;
 -- invited = čekající pozvaní přátelé (jen hráčům, conquest_invited_json). Délka hry: minutes u každé hry (blok 26), hours jen u her
 -- na hodiny a dny (u rychlé hry na minuty null). Bot (blok 42) má u sebe bot = obtížnost ('easy', 'medium', 'hard'), člověk null;
--- xp_share = kolik procent XP hra dává (conquest_xp_share: s boty podle jejich průměru). Od bloku 108 reward_rule (conquest_reward_rule: dá hra
+-- xp_share = kolik procent XP hra dává (conquest_xp_share: s boty podle jejich průměru). Od bloku 109 reward_rule (conquest_reward_rule: dá hra
 -- odměnu, nebo se hraje ve dvou), rewards_left (kolik odměn hráči dnes zbývá, jen v jeho hrách), can_quit (vyřazený smí hru opustit)
 -- a u hráčů quit (hru opustil) a can_kick (správce ho smí z lobby odebrat).
--- XP za hru s boty (blok 42, od bloku 108 podle průměru botů): Super Mudrlant 100 %, Mudrlant 50 %, Mudrlátko 20 %, průměr na celá procenta
+-- XP za hru s boty (blok 42, od bloku 109 podle průměru botů): Super Mudrlant 100 %, Mudrlant 50 %, Mudrlátko 20 %, průměr na celá procenta
 -- (jeden Super Mudrlant a dvě Mudrlátka tedy 47 %); bez botů 100 %.
 create or replace function public.conquest_xp_share(gid uuid) returns integer
 language sql stable set search_path = public as $$
     select coalesce(round(avg(case c.bot_level when 'hard' then 100 when 'medium' then 50 else 20 end)), 100)::integer
       from public.conquest_players c where c.game_id = gid and c.bot_level is not null
 $$;
--- Jak dlouho hra opravdu trvala (nebo má trvat): od začátku do konce, zkrácená o přeskočené zbytky kol a předčasný konec (blok 108)
+-- Jak dlouho hra opravdu trvala (nebo má trvat): od začátku do konce, zkrácená o přeskočené zbytky kol a předčasný konec (blok 109)
 create or replace function public.conquest_real_length(g public.conquest_games) returns interval
 language sql immutable set search_path = public as $$
     select coalesce(g.ends_at - g.started_at, make_interval(mins => public.conquest_minutes(g)))
 $$;
--- Kolik hráčů se počítá do odměny (blok 108): kolik jich hru začalo, i když si někdo mezitím smazal účet (starší hry: kolik jich tam je);
+-- Kolik hráčů se počítá do odměny (blok 109): kolik jich hru začalo, i když si někdo mezitím smazal účet (starší hry: kolik jich tam je);
 -- v lobby kolik jich tam právě čeká, dokud je tam jeden, tak kolik se jich do hry vejde
 create or replace function public.conquest_reward_players(g public.conquest_games) returns integer
 language sql stable set search_path = public as $$
@@ -5685,7 +5685,7 @@ language sql stable set search_path = public as $$
       from (select count(*) as n from public.conquest_players c where c.game_id = g.id) x
 $$;
 -- Dá hra odměnu? 'ok' = aspoň tři hráči (i boti), nebo hra ve dvou, která opravdu trvala aspoň 20 minut; 'aspon20' = hrají dva a rozhodne
--- skutečná délka; 'kratka' = hrají dva a 20 minut už to nebude (blok 108)
+-- skutečná délka; 'kratka' = hrají dva a 20 minut už to nebude (blok 109)
 create or replace function public.conquest_reward_rule(g public.conquest_games) returns text
 language sql stable set search_path = public as $$
     select case when public.conquest_reward_players(g) >= 3 then 'ok'
@@ -5694,7 +5694,7 @@ language sql stable set search_path = public as $$
         else 'aspon20' end
 $$;
 -- Kolik odměn hráči dnes (pražský den) ještě zbývá: nejvýš tři hry denně, počítá se den, kdy hra skončila. Hra, která opravdu trvala
--- aspoň 12 hodin, se do tří nepočítá a odměnu dostane vždy (blok 108)
+-- aspoň 12 hodin, se do tří nepočítá a odměnu dostane vždy (blok 109)
 create or replace function public.conquest_reward_day(uid uuid, d date) returns integer
 language sql stable set search_path = public as $$
     select count(*)::integer from public.conquest_players c join public.conquest_games g on g.id = c.game_id
@@ -5705,7 +5705,7 @@ create or replace function public.conquest_rewards_left(uid uuid) returns intege
 language sql stable set search_path = public as $$
     select greatest(0, 3 - public.conquest_reward_day(uid, (public.conquest_now() at time zone 'Europe/Prague')::date))
 $$;
--- Smí hráč hru opustit (blok 108)? Jen vyřazený v běžící hře: nemá žádné území a nebojuje v otevřené bitvě (výhrou by se vrátil)
+-- Smí hráč hru opustit (blok 109)? Jen vyřazený v běžící hře: nemá žádné území a nebojuje v otevřené bitvě (výhrou by se vrátil)
 create or replace function public.conquest_can_quit(g public.conquest_games, uid uuid) returns boolean
 language plpgsql stable set search_path = public as $$
 begin
@@ -5740,11 +5740,11 @@ language sql stable set search_path = public as $$
         'admin', g.status = 'lobby' and uid is not null and a.adm is not distinct from uid)
       from (select public.conquest_lobby_admin(g.id) as adm) a
 $$;
--- Zámek hráče (blok 108): limity hráče (šest her, pozvánky, odměny za den) se počítají pod ním, ať je dvě zařízení neobejdou. Bere se vždycky
+-- Zámek hráče (blok 109): limity hráče (šest her, pozvánky, odměny za den) se počítají pod ním, ať je dvě zařízení neobejdou. Bere se vždycky
 -- jako první, před zámkem hry (hry podle id, zámek Rychlých her jako poslední); stejné pořadí všude = žádné uváznutí.
 create or replace function public.conquest_player_lock(uid uuid) returns void
 language sql set search_path = public as $$ select pg_advisory_xact_lock(hashtext('conquest:' || uid::text)) $$;
--- Proč hráč nesmí do lobby hry g (česky), nebo null, když smí (blok 108): zakladatel ho blokuje (nebo on jeho), ve veřejné hře (i Rychlé) čeká
+-- Proč hráč nesmí do lobby hry g (česky), nebo null, když smí (blok 109): zakladatel ho blokuje (nebo on jeho), ve veřejné hře (i Rychlé) čeká
 -- blokovaný hráč, nebo ho z ní správce odebral a nikdo ho pak znovu nepozval
 create or replace function public.conquest_entry_block(g public.conquest_games, uid uuid) returns text
 language plpgsql stable set search_path = public as $$
@@ -5759,7 +5759,7 @@ begin
     return null;
 end;
 $$;
--- Je lobby ještě živé? Zmizí 7 dní po založení nebo po posledním přidání člověka (blok 108: Rychlá hra otevřená týden by jinak zmizela
+-- Je lobby ještě živé? Zmizí 7 dní po založení nebo po posledním přidání člověka (blok 109: Rychlá hra otevřená týden by jinak zmizela
 -- i tomu, kdo se do ní před hodinou přidal)
 create or replace function public.conquest_lobby_fresh(g public.conquest_games) returns boolean
 language sql stable set search_path = public as $$
@@ -5767,7 +5767,7 @@ language sql stable set search_path = public as $$
         >= public.conquest_now() - interval '7 days'
 $$;
 -- Otevřená Rychlá hra pro každou předvolbu (bez zakladatele); souběžné volání hlídá zámek. S hráčem uid (conquest_lobby) taková, do které smí:
--- když v jediné otevřené čeká blokovaný hráč nebo ho z ní správce odebral, založí se vedle další (blok 108). Zámek se bere, jen když něco chybí.
+-- když v jediné otevřené čeká blokovaný hráč nebo ho z ní správce odebral, založí se vedle další (blok 109). Zámek se bere, jen když něco chybí.
 drop function if exists public.conquest_ensure_lobbies();
 create or replace function public.conquest_ensure_lobbies(uid uuid default null) returns void
 language plpgsql set search_path = public as $$
@@ -5786,7 +5786,7 @@ begin
     end loop;
 end;
 $$;
--- Hry, ve kterých hráč je (rozehrané a otevřené, bez těch, které jako vyřazený opustil, blok 108), proti limitu 6; zámek hráče drží volající
+-- Hry, ve kterých hráč je (rozehrané a otevřené, bez těch, které jako vyřazený opustil, blok 109), proti limitu 6; zámek hráče drží volající
 create or replace function public.conquest_active_count(uid uuid) returns integer
 language sql stable set search_path = public as $$
     select count(*)::integer from public.conquest_players c join public.conquest_games g on g.id = c.game_id
@@ -5819,7 +5819,7 @@ end;
 $$;
 
 -- Lobby: otevřené veřejné hry (Rychlé hry napřed; jen ty, do kterých hráč smí, conquest_entry_block) a moje hry (otevřené, rozehrané s mými
--- tahy a majiteli území bez těch, které hráč opustil, dohrané do 7 dnů). Od bloku 108: unclaimed = id dohraných her, za které hráči patří
+-- tahy a majiteli území bez těch, které hráč opustil, dohrané do 7 dnů). Od bloku 109: unclaimed = id dohraných her, za které hráči patří
 -- odměna a aplikace ji ještě nepotvrdila (nejstarší první, nejvýš 20, do 60 dnů po konci), rewards_left = kolik odměn dnes zbývá,
 -- kicked = [{ id, map, at }] her, ze kterých hráče za posledních 24 hodin odebral správce a zpátky v nich není.
 -- Pořadí zámků: hráč, jeho hry podle id, Rychlé hry (viz conquest_player_lock).
@@ -5911,7 +5911,7 @@ $$;
 
 -- Přidání do hry: veřejné podle id, soukromé (i veřejné) kódem, soukromé i podle id, když má hráč čekající pozvánku (blok 24);
 -- kdo už ve hře je, dostane souhrn beze změny. Přidáním pozvánka do hry zmizí (i odmítnutá). Komu do hry vstoupit nejde, řekne
--- conquest_entry_block (blokovaní hráči se ve veřejné hře nepotkají, odebraný správcem jen na pozvání, blok 108). Výplň území (pattern_id, blok 38) a sada
+-- conquest_entry_block (blokovaní hráči se ve veřejné hře nepotkají, odebraný správcem jen na pozvání, blok 109). Výplň území (pattern_id, blok 38) a sada
 -- hradů (castle_id, blok 40) nepovinné.
 drop function if exists public.conquest_join(uuid, text, text, text);
 drop function if exists public.conquest_join(uuid, text, text, text, text);
@@ -5985,7 +5985,7 @@ end;
 $$;
 
 -- Odchod z lobby (rozehranou hru smí opustit jen vyřazený, conquest_quit); prázdná vlastní hra zmizí (i když v ní zůstali jen boti, blok 42),
--- Rychlá hra zůstane otevřená (boti z ní odejdou s posledním člověkem). Když všichni zbylí chtějí hrát, hra hned začne (blok 108)
+-- Rychlá hra zůstane otevřená (boti z ní odejdou s posledním člověkem). Když všichni zbylí chtějí hrát, hra hned začne (blok 109)
 create or replace function public.conquest_leave(game uuid) returns void
 language plpgsql security definer set search_path = public as $$
 declare uid uuid := auth.uid(); g public.conquest_games;
@@ -6004,7 +6004,7 @@ begin
 end;
 $$;
 
--- Opustit rozehranou hru (blok 108): jen vyřazený hráč (conquest_can_quit: bez území a ne uprostřed bitvy), i když má Ankh vzkříšení (návratu se tím
+-- Opustit rozehranou hru (blok 109): jen vyřazený hráč (conquest_can_quit: bez území a ne uprostřed bitvy), i když má Ankh vzkříšení (návratu se tím
 -- vzdá). Místo ze šesti se mu hned uvolní, hra se mu mezi rozehranými přestane ukazovat a běží dál bez něj. O odměnu, na kterou má nárok,
 -- nepřijde: po konci hry ji dostane jako ostatní (unclaimed v conquest_lobby). Opakované volání nic nezmění.
 create or replace function public.conquest_quit(game uuid) returns jsonb
@@ -6032,7 +6032,7 @@ begin
     return public.conquest_summary(g, uid);
 end;
 $$;
--- Odebrat hráče z lobby (blok 108): jen správce lobby (conquest_lobby_admin) a jen člověka, který ještě neklikl na Chci hrát (boty odebírá
+-- Odebrat hráče z lobby (blok 109): jen správce lobby (conquest_lobby_admin) a jen člověka, který ještě neklikl na Chci hrát (boty odebírá
 -- conquest_remove_bot). Odebraný se do téhle hry vrátí jen na pozvání (conquest_kicks, conquest_entry_block) a v lobby dostane zprávu (kicked).
 -- Když všichni zbylí chtějí hrát, hra hned začne. Vrací souhrn hry. Opakované volání nic nezmění.
 create or replace function public.conquest_kick(game uuid, player uuid) returns jsonb
@@ -6237,7 +6237,7 @@ begin
     return mv;
 end;
 $$;
--- Tah hráče: stavba na vlastním území (udělá ji conquest_move_by); vrací stav hry a výsledek tahu (move). Útok jde od bloku 108 jen přes bitvu
+-- Tah hráče: stavba na vlastním území (udělá ji conquest_move_by); vrací stav hry a výsledek tahu (move). Útok jde od bloku 109 jen přes bitvu
 -- (conquest_siege_begin): dřívější útok jedním voláním obcházel sousedy i strážní věž a aplikace ho od schématu 25 nepotřebuje.
 create or replace function public.conquest_move(game uuid, target text, move_kind text, is_correct boolean, source text default null) returns jsonb
 language plpgsql security definer set search_path = public as $$
@@ -6250,14 +6250,14 @@ begin
 end;
 $$;
 
--- Odměny za dohrané hry (blok 108). Rozhodnutí o odměně padne jednou (conquest_players.reward) a už se nemění: '' = odměna je, jinak proč ne:
+-- Odměny za dohrané hry (blok 109). Rozhodnutí o odměně padne jednou (conquest_players.reward) a už se nemění: '' = odměna je, jinak proč ne:
 --  'kratka' = hra ve dvou (i s botem) opravdu trvala méně než 20 minut (conquest_reward_rule),
 --  'nic'    = hráč ve hře nedobyl ani jedno území,
 --  'malo'   = méně než 3 vlastní tahy, nebo na konci 0 bodů,
 --  'limit'  = čtvrtá a další hra s odměnou v tom pražském dni; počítá se den a pořadí konce hry (ne vyzvednutí) a hra, která opravdu trvala
 --             aspoň 12 hodin, odměnu dostane vždy a do tří se nepočítá.
 -- Odměna = XP za místo (150, 100, 50, poslední místo nic, krát conquest_xp_share), odznak za 1. místo, pomůcka Ankh vzkříšení (klíč revive:<hra>)
--- a za 1. místo pomůcka 50/50 (klíč conquest:<hra>, do bloku 108 ji vítěz dostal i za hru, která jinak odměnu nedala). Pomůcky připíše server tady.
+-- a za 1. místo pomůcka 50/50 (klíč conquest:<hra>, do bloku 109 ji vítěz dostal i za hru, která jinak odměnu nedala). Pomůcky připíše server tady.
 -- Volá se pod zámkem hráče (conquest_player_lock) z conquest_lobby a conquest_claim; rozhoduje hry hráče od nejdřív skončené.
 create or replace function public.conquest_rewards_settle(uid uuid) returns void
 language plpgsql set search_path = public as $$
@@ -6295,7 +6295,7 @@ $$;
 -- Výsledek po konci: place, players (kolik jich hru začalo), score, moves, reward (true/false) a reason (viz conquest_rewards_settle), xp = konečné XP
 -- po podílu botů (xp_share), items = pole získaných pomůcek (conquest_reward_item), rewards_left = kolik odměn dnes ještě zbývá a looks
 -- (vzory a znaky z bloku 38, i nově odemčené touto hrou).
--- confirm = true (aplikace od schématu 108): odměna se vrací při každém volání stejně s pevným klíčem key ('dobyvani|<id hry>') a claimed_now true,
+-- confirm = true (aplikace od schématu 109): odměna se vrací při každém volání stejně s pevným klíčem key ('dobyvani|<id hry>') a claimed_now true,
 -- dokud ji aplikace nepotvrdí (conquest_claim_ack); klíč hlídá, aby ji dvě zařízení nepřipsala dvakrát. Po potvrzení je key null a claimed_now false.
 -- Bez confirm (starší aplikace): claimed_now je true jen při prvním volání a hra se tím hned potvrdí; eligible = reward, item (50/50) a revive_item
 -- (Ankh) jen s claimed_now.
@@ -6342,7 +6342,7 @@ begin
         || case when to_regprocedure('public.conquest_looks_json(uuid)') is not null then jsonb_build_object('looks', public.conquest_looks_json(uid)) else '{}'::jsonb end;
 end;
 $$;
--- Aplikace odměnu uložila (blok 108): conquest_claim ji už nenabízí a hra zmizí z unclaimed. Opakované volání nic nezmění; nepřevzatou hru nepotvrdí.
+-- Aplikace odměnu uložila (blok 109): conquest_claim ji už nenabízí a hra zmizí z unclaimed. Opakované volání nic nezmění; nepřevzatou hru nepotvrdí.
 create or replace function public.conquest_claim_ack(game uuid) returns void
 language plpgsql security definer set search_path = public as $$
 declare uid uuid := auth.uid();
@@ -6590,7 +6590,7 @@ language sql stable set search_path = public as $$
             -- bez 'outrun' (prohraná bitva, blok 25): bitvu ohlásí tah jejího vítěze
             and m.user_id is distinct from m.victim and m.result in ('capture', 'breach', 'fail')
             and m.id > coalesce(s.last_id, 0) and not public.dev_is_bot(m.victim)
-            -- hráč, který hru opustil (blok 108), o ní už zprávy nedostává
+            -- hráč, který hru opustil (blok 109), o ní už zprávy nedostává
             and not exists (select 1 from public.conquest_players q where q.game_id = m.game_id and q.user_id = m.victim and q.quit_at is not null)
     ), ranked as (
         select h.*, row_number() over (partition by h.game_id, h.victim order by h.severity desc, h.id desc) as rk,
@@ -6628,7 +6628,7 @@ language sql stable set search_path = public as $$
             where l.map = r.map and l.a = r.territory) as near) x
     where r.rk = 1
 $$;
--- „Dobývání: hra začala“ (blok 108; druh 'conquest_start', klíč cqs:hra:hráč, jednou za hru): hra čeká v lobby třeba dny a začne sama, když se
+-- „Dobývání: hra začala“ (blok 109; druh 'conquest_start', klíč cqs:hra:hráč, jednou za hru): hra čeká v lobby třeba dny a začne sama, když se
 -- zaplní nebo když chtějí všichni hrát, takže ten, kdo zrovna nemá aplikaci otevřenou, by o prvních tazích nevěděl. Dostane ho každý člověk ve hře
 -- kromě toho, kdo ji svým klepnutím spustil (started_by) a kdo už táhl nebo bojuje; jen čerstvě po začátku (rychlá hra 5 minut, hra po hodinách
 -- 1 hodinu, hra po dnech 12 hodin, ať přijde i po nočním klidu).
@@ -6677,7 +6677,7 @@ create index if not exists conquest_invites_fresh_idx on public.conquest_invites
 alter table public.conquest_invites enable row level security;
 revoke all on public.conquest_invites from public, anon, authenticated;
 
--- Kolik pozvánek hráč za poslední hodinu poslal (blok 108): samostatný zápis, protože pozvánky zmizí s hrou, začátkem hry i přidáním, takže
+-- Kolik pozvánek hráč za poslední hodinu poslal (blok 109): samostatný zápis, protože pozvánky zmizí s hrou, začátkem hry i přidáním, takže
 -- by se limit 30 za hodinu dal obejít zakládáním a rušením her
 create table if not exists public.conquest_invite_log (
     user_id uuid not null references public.profiles (id) on delete cascade,
@@ -6804,7 +6804,7 @@ grant execute on function public.conquest_invite(uuid, uuid[]), public.conquest_
 -- časem, při shodě kdo se přidal dřív; jeho útok má stejný účinek jako dosud správný útok (conquest_attack_apply: dobytí, nebo pobourání
 -- opevnění). Ostatní mají zapsaný neúspěšný tah: špatně nebo bez odpovědi 'fail', správně, ale pomaleji 'outrun' (prohraná bitva); oběť
 -- je u všech majitel území. Když nikdo neodpoví správně, útok je odražen. Během obléhání majitel území neopevní a jinak než přidáním do
--- bitvy se na něj zaútočit nedá (conquest_move_by; okamžitý útok bez bitvy mají od bloku 108 jen boti),
+-- bitvy se na něj zaútočit nedá (conquest_move_by; okamžitý útok bez bitvy mají od bloku 109 jen boti),
 -- boti obléhaná území vynechají a Ankh vzkříšení (blok 39) je nedovolí. Tabulky bitev nikdo nečte ani nepíše přímo, jen přes funkce níže (správná
 -- odpověď je jen v conquest_sieges.correct_choice). Navíc: pevnost na domovském území dává +1 tah za období (conquest_budget: fortress).
 alter table public.conquest_games add column if not exists siege_rev integer not null default 0;
@@ -6870,7 +6870,7 @@ create or replace function public.conquest_siege_window() returns interval
 language sql immutable as $$ select interval '60 seconds' $$;
 create or replace function public.conquest_siege_grace() returns interval
 language sql immutable as $$ select interval '3 seconds' $$;
--- Konec hry utne i bitvu (blok 108): termín odpovědi ani konec bitvy nesmí být později než konec hry a bitva, na kterou by zbylo jen pár sekund,
+-- Konec hry utne i bitvu (blok 109): termín odpovědi ani konec bitvy nesmí být později než konec hry a bitva, na kterou by zbylo jen pár sekund,
 -- se nezačne (20 s) ani se do ní nejde přidat (10 s)
 create or replace function public.conquest_siege_deadline(gid uuid, joined timestamptz) returns timestamptz
 language sql stable set search_path = public as $$
@@ -6950,7 +6950,7 @@ create or replace function public.conquest_siege_view(s public.conquest_sieges, 
 language sql stable set search_path = public as $$
     select public.conquest_siege_json(s, uid) || jsonb_build_object('now', public.conquest_now())
         || case when me.user_id is null then '{}'::jsonb else jsonb_build_object(
-            -- název odpovědi (answerItem, podle něj aplikace neopakuje otázky) až po mé odpovědi: dřív by ji prozradil (blok 108)
+            -- název odpovědi (answerItem, podle něj aplikace neopakuje otázky) až po mé odpovědi: dřív by ji prozradil (blok 109)
             'question', case when me.answered_at is not null or s.status = 'resolved' then s.question else s.question - 'answerItem' end,
             'answer', case when me.answered_at is not null then jsonb_build_object('choice', me.picked, 'correct', coalesce(me.is_correct, false),
                 'answer_ms', (extract(epoch from (me.answered_at - me.joined_at)) * 1000)::integer,
@@ -6961,7 +6961,7 @@ language sql stable set search_path = public as $$
             'move', (select public.conquest_move_json(m) from public.conquest_moves m where m.id = me.move_id)) end
     from (select 1) one left join public.conquest_siege_players me on me.siege_id = s.id and me.user_id = uid
 $$;
--- Proč se hráč do bitvy přidat nemůže (česky), nebo null, když může (blok 108: jediné místo, podle kterého can_join v conquest_sieges_json
+-- Proč se hráč do bitvy přidat nemůže (česky), nebo null, když může (blok 109: jediné místo, podle kterého can_join v conquest_sieges_json
 -- slibuje i conquest_siege_join přijímá). Útočník do join_until a jen dokud někdo z bitvy ještě neodpověděl, se sousedním územím; majitel území
 -- se strážní věží (blok 41) do defend_until, i když útočníci už odpověděli; oba s tahem a ne těsně před koncem hry. Kdo už v bitvě je, sem nepatří.
 create or replace function public.conquest_siege_join_block(s public.conquest_sieges, g public.conquest_games, uid uuid) returns text
@@ -7248,7 +7248,7 @@ begin
     end if;
     if member and to_regprocedure('public.conquest_round_json(public.conquest_games, uuid)') is not null then
         round_info := public.conquest_round_json(g, uid);
-        -- Poslední kolo je dohrané a na Ankh vyřazeného se už nečeká: hra skončí hned, i když se jinak nic nemění (blok 108)
+        -- Poslední kolo je dohrané a na Ankh vyřazeného se už nečeká: hra skončí hned, i když se jinak nic nemění (blok 109)
         if (round_info ->> 'last')::boolean and (round_info ->> 'done')::boolean and round_info ->> 'wait_until' is null then
             perform public.conquest_housekeep(game);
             select * into g from public.conquest_games where id = game;
@@ -7310,7 +7310,7 @@ create or replace function public.conquest_round_countdown() returns interval
 language sql immutable as $$ select interval '10 seconds' $$;
 
 -- Dohrál hráč kolo? Když nemá žádné území (je mimo hru, vrátit se může Ankhem vzkříšení; blok 39), nemá tah, nebo nemá co
--- hrát (žádné cizí sousední území a všechno má opevněné naplno; území s dolem nebo věží opevnit nejde, blok 108); bot (od bloku 42 stejně jako člověk) i tehdy, když v kole neměl co hrát
+-- hrát (žádné cizí sousední území a všechno má opevněné naplno; území s dolem nebo věží opevnit nejde, blok 109); bot (od bloku 42 stejně jako člověk) i tehdy, když v kole neměl co hrát
 -- (bot_idle). Otevřené bitvy hlídá conquest_round_done.
 create or replace function public.conquest_round_player_done(g public.conquest_games, uid uuid) returns boolean
 language plpgsql stable set search_path = public as $$
@@ -7336,7 +7336,7 @@ language sql stable set search_path = public as $$
 $$;
 
 -- Rozhoduje hráč o dalším kole klepnutím na „Chci další kolo“? Člověk s územím vždycky; vyřazený jen tehdy, když žádný člověk na mapě území nemá
--- (zbyli jen boti), jinak by na každé kolo musel čekat do jeho konce (blok 108). Bot a kdo hru opustil nikdy.
+-- (zbyli jen boti), jinak by na každé kolo musel čekat do jeho konce (blok 109). Bot a kdo hru opustil nikdy.
 create or replace function public.conquest_round_voter(g public.conquest_games, uid uuid) returns boolean
 language sql stable set search_path = public as $$
     select uid is not null and not public.dev_is_bot(uid)
@@ -7344,7 +7344,7 @@ language sql stable set search_path = public as $$
         and (not public.conquest_round_auto(g, uid)
             or not exists (select 1 from public.conquest_players c where c.game_id = g.id and c.bot_level is null and not public.conquest_round_auto(g, c.user_id)))
 $$;
--- Do kdy dohrané poslední kolo počká na vyřazeného s Ankhem vzkříšení (blok 108): 60 s od posledního tahu, nejpozději do konce hry; null = nečeká se.
+-- Do kdy dohrané poslední kolo počká na vyřazeného s Ankhem vzkříšení (blok 109): 60 s od posledního tahu, nejpozději do konce hry; null = nečeká se.
 -- Počítá se člověk bez území, který hru neopustil a Ankh teď použít může (conquest_revive_block). Bez toho by hra skončila ve chvíli, kdy o poslední
 -- území přišel, a na Ankh by neměl ani vteřinu.
 create or replace function public.conquest_revive_wait(g public.conquest_games) returns timestamptz
@@ -7523,7 +7523,7 @@ language sql stable set search_path = public as $$
     from done d
     join people c on c.game_id = (d.g).id
     where not exists (select 1 from public.conquest_round_marks k where k.game_id = c.game_id and k.period = d.p and k.user_id = c.user_id)
-        -- hráč bez území (blok 39) další kolo chce sám, upozornění nedostane (jen když na mapě žádný člověk nezbyl, blok 108)
+        -- hráč bez území (blok 39) další kolo chce sám, upozornění nedostane (jen když na mapě žádný člověk nezbyl, blok 109)
         and public.conquest_round_voter(d.g, c.user_id)
     union all
     select c.user_id, 'conquest_ending'::text,
@@ -9226,7 +9226,7 @@ language sql immutable as $$ select grant_key like 'chest:%' and public.player_i
 -- Statistiky hráče pro odemykání (jen z dat serveru, tedy i zpětně). Bot nebo neznámý hráč {}.
 -- Boti (blok 42, proti sbírání odemčení na botech): hry a tahy Dobývání se počítají jen ze her aspoň dvou lidí (humans) a do „aspoň
 -- 3 hráčů“ se Mudrlátka nepočítají (players). Hra s jedním člověkem a boty dá XP (conquest_claim, podle průměru botů), ale odemčení ne.
--- Hráči se počítají podle začátku hry (players_start, blok 108): smazaný účet soupeře nikomu odemčení nevezme.
+-- Hráči se počítají podle začátku hry (players_start, blok 109): smazaný účet soupeře nikomu odemčení nevezme.
 create or replace function public.conquest_look_stats(uid uuid) returns jsonb
 language plpgsql stable security definer set search_path = public as $$
 declare p public.profiles; games jsonb; streak integer; counted_games uuid[];
@@ -9555,7 +9555,7 @@ revoke all on function public.conquest_castles(), public.conquest_check_castle(u
 -- (člověk s tahem, do join_until), bitva na něj počká i po odpovědích útočníků (conquest_siege_defender_due v conquest_siege_resolve).
 -- Odpoví-li obránce správně a nejrychleji, útok je odražen (tah 'defend' s výsledkem 'repel', bitva s outcome 'repel'): území i věž
 -- zůstávají. Vyhraje-li útočník, území dobude a věž padne (tah útoku má building 'tower'). Majitel, který má hru otevřenou, o útoku ví z pulsu
--- (can_defend); upozornění na telefon se neposílá (blok 108). Odražený útok se počítá mezi vyhrané bitvy (conquest_look_stats: battles).
+-- (can_defend); upozornění na telefon se neposílá (blok 109). Odražený útok se počítá mezi vyhrané bitvy (conquest_look_stats: battles).
 -- Důl: na konci hry 2 body místo 1 (conquest_rescore, body se počítají průběžně), při dobytí nepadá (dobyvatel ho má i s bodem navíc),
 -- obranu nemá. Opevnění: poslední úroveň pobořená útokem mimo domov = území bez stavby (tah útoku má building 'wall').
 -- Ozdoby se odvozují v aplikaci bez nové tabulky: Zřícenina na území, kde v tomto kole padlo opevnění nebo věž (tahy kola s building
@@ -9578,7 +9578,7 @@ begin
 end;
 $$;
 
--- Upozornění „Útok na tvé území, braň ho!“ (druh 'conquest_defend') se od bloku 108 neposílá: na obranu je 15 nebo 30 sekund a upozornění dorazí
+-- Upozornění „Útok na tvé území, braň ho!“ (druh 'conquest_defend') se od bloku 109 neposílá: na obranu je 15 nebo 30 sekund a upozornění dorazí
 -- za 1 až 3 minuty, takže vždycky přišlo pozdě. Věž brání, když má majitel hru otevřenou (can_defend v conquest_pulse).
 drop function if exists public.conquest_defend_push_items();
 revoke all on function public.conquest_siege_defender_due(public.conquest_sieges) from public, anon, authenticated;
@@ -9837,7 +9837,7 @@ begin
         raise exception 'Takový bot ve hře není.' using errcode = '22023';
     end if;
     delete from public.conquest_players where game_id = game and user_id = bot;
-    -- Všichni zbylí chtějí hrát: hra hned začne (blok 108; lobby, které uvázlo po odchodu hráče ještě před ním, tím ožije)
+    -- Všichni zbylí chtějí hrát: hra hned začne (blok 109; lobby, které uvázlo po odchodu hráče ještě před ním, tím ožije)
     perform public.conquest_bot_lobby_start(game);
     select * into g from public.conquest_games where id = game;
     return public.conquest_summary(g, auth.uid());
@@ -10101,7 +10101,7 @@ begin
     update public.conquest_games set ends_at = now_ts where id = gid and status = 'running';
 end;
 $$;
--- Dohráli kolo všichni lidé (boti pak zbytek odehrají hned)? Dokud běží bitva, ve které je člověk, ještě ne (blok 108): boti by si jinak při jeho
+-- Dohráli kolo všichni lidé (boti pak zbytek odehrají hned)? Dokud běží bitva, ve které je člověk, ještě ne (blok 109): boti by si jinak při jeho
 -- posledním tahu hned vyplýtvali tahy, takže by se naplánované obraně strážní věží ani přidání do bitvy nedostalo.
 create or replace function public.conquest_round_humans_done(g public.conquest_games) returns boolean
 language sql stable set search_path = public as $$
@@ -10167,7 +10167,7 @@ begin
 end;
 $$;
 -- Dobývání každou minutu (volá tournament_tick: otevření aplikace, odesílání upozornění, pg_cron): boti ve všech rozehraných hrách i s odpověďmi
--- v bitvách a od bloku 108 také hry jen s lidmi, kterým vypršel čas nebo v nich zůstala bitva po termínu (aplikaci zrovna nikdo nemusí mít otevřenou).
+-- v bitvách a od bloku 109 také hry jen s lidmi, kterým vypršel čas nebo v nich zůstala bitva po termínu (aplikaci zrovna nikdo nemusí mít otevřenou).
 -- Hry se zamykají podle id jako v conquest_lobby (jinak se dva souběžné běhy zablokují navzájem) a chyba jedné hry nezastaví ostatní, turnaje
 -- ani upozornění.
 create or replace function public.conquest_bots_tick() returns void
@@ -12469,7 +12469,8 @@ language sql immutable set search_path = public as $$
                 ('stehlik', 'bezne', 70, 'malba', '[]', false, false), ('sojka', 'bezne', 70, 'malba', '[]', false, false),
                 ('straka', 'bezne', 70, 'malba', '[]', false, false), ('strakapoud', 'bezne', 70, 'malba', '[]', false, false),
                 ('holub', 'bezne', 70, 'malba', '[]', false, false), ('brhlik', 'bezne', 70, 'malba', '[]', false, false),
-                ('postolka', 'bezne', 70, 'malba', '[]', false, false), ('rousny', 'vzacne', 70, 'sova', '[]', false, false),
+                ('postolka', 'bezne', 70, 'malba', '[]', false, false),
+                ('havran', 'bezne', 70, 'malba', '[]', false, false), ('rousny', 'vzacne', 70, 'sova', '[]', false, false),
                 ('belavy', 'vzacne', 70, 'sova', '["tmava"]', false, false), ('krahujova', 'vzacne', 70, 'sova', '[]', false, false),
                 ('snezna', 'vzacne', 70, 'sova', '[]', false, false), ('bradaty', 'vzacne', 70, 'sova', '[]', false, false),
                 ('vyr', 'vzacne', 70, 'sova', '[]', false, false), ('blakiston', 'vzacne', 70, 'malba', '[]', false, false),
@@ -12480,13 +12481,16 @@ language sql immutable set search_path = public as $$
                 ('husa', 'vzacne', 70, 'malba', '[]', false, false), ('labut', 'vzacne', 70, 'malba', '[]', false, false),
                 ('pelikan', 'vzacne', 70, 'malba', '[]', false, false), ('kakadu', 'vzacne', 70, 'malba', '[]', false, false),
                 ('ara', 'vzacne', 70, 'malba', '[]', false, false),
+                ('krkavec', 'vzacne', 70, 'malba', '[]', false, false),
                 ('chameleon', 'vzacne', 70, 'malba', '[]', false, false), ('jesterka', 'vzacne', 70, 'malba', '[]', false, false),
                 ('uzovka', 'vzacne', 70, 'malba', '[]', false, false), ('varan', 'vzacne', 70, 'malba', '[]', false, false),
+                ('kareta', 'vzacne', 70, 'malba', '[]', false, false),
                 ('beruska', 'vzacne', 70, 'malba', '["zlatotecka", "vitrazova"]', false, false),
                 ('vazka', 'vzacne', 70, 'malba', '[]', false, false), ('svetluska', 'vzacne', 70, 'malba', '[]', false, false),
                 ('tarantule', 'vzacne', 70, 'malba', '[]', false, false), ('rohac', 'vzacne', 70, 'malba', '[]', false, false),
                 ('snek', 'vzacne', 70, 'malba', '[]', false, false), ('rumenice', 'vzacne', 70, 'malba', '[]', false, false),
                 ('tesarik', 'vzacne', 70, 'malba', '[]', false, false), ('golias', 'vzacne', 70, 'malba', '[]', false, false),
+                ('chobotnice', 'vzacne', 70, 'malba', '[]', false, false),
                 ('dracek', 'super', 70, 'super', '["kostliva"]', false, false), ('fenix', 'super', 70, 'super', '["duhova"]', false, false),
                 ('axolotl', 'super', 70, 'super', '["hvezdna"]', false, false), ('tucnak', 'super', 70, 'super', '["polarni"]', false, false),
                 ('robot', 'super', 70, 'super', '["plechova"]', false, false), ('raptor', 'super', 70, 'super', '["bazanti"]', false, false),
@@ -12547,10 +12551,10 @@ language sql immutable set search_path = public as $$
             "galakticke", "mesicni", "fenixi", "duhove", "klenotnicke", "sametove"]'::jsonb,
         'real', '["sycek", "pustik", "palena", "kalous", "pustovka", "vyrecek", "kulisek", "kralici", "virginsky", "brylaty",
             "americky", "sykora", "kos", "vrabec", "cap", "vlastovka", "kachna", "cervenka", "stehlik", "sojka", "straka",
-            "strakapoud", "holub", "brhlik", "postolka", "rousny", "belavy", "krahujova", "snezna", "bradaty", "vyr",
+            "strakapoud", "holub", "brhlik", "postolka", "havran", "rousny", "belavy", "krahujova", "snezna", "bradaty", "vyr",
             "blakiston", "trpaslici", "lednacek", "tukan", "plamenak", "papuchalk", "kivi", "pav", "kolibrik", "husa", "labut",
-            "pelikan", "kakadu", "ara", "chameleon", "jesterka", "uzovka", "varan", "beruska", "vazka", "svetluska", "tarantule",
-            "rohac", "snek", "rumenice", "tesarik", "golias"]'::jsonb)
+            "pelikan", "kakadu", "ara", "krkavec", "chameleon", "jesterka", "uzovka", "varan", "kareta", "beruska", "vazka", "svetluska", "tarantule",
+            "rohac", "snek", "rumenice", "tesarik", "golias", "chobotnice"]'::jsonb)
 $$;
 
 -- Den 'RRRR-MM-DD' z JSON (jako nest.js isDay, navíc skutečné datum od roku 2020), jinak null
@@ -14011,7 +14015,7 @@ declare uid uuid := auth.uid(); m public.nest_market; w jsonb; k text; n integer
 begin
     if uid is null then raise exception 'Přihlas se.' using errcode = '42501'; end if;
     if p_id is null then raise exception 'Neplatná nabídka.' using errcode = '22023'; end if;
-    -- Napřed zámek výměn (nest_swap_offer, blok 108): z jedněch peříček nejde naráz koupit i nabídnout výměnu
+    -- Napřed zámek výměn (nest_swap_offer, blok 109): z jedněch peříček nejde naráz koupit i nabídnout výměnu
     perform pg_advisory_xact_lock(hashtext('nest_trade:' || uid::text));
     perform pg_advisory_xact_lock(hashtext('nest_market_buy:' || uid::text));
     perform public.nest_market_settle();
@@ -14057,7 +14061,7 @@ declare uid uuid := auth.uid(); m public.nest_market; w jsonb; k text; n integer
 begin
     if uid is null then raise exception 'Přihlas se.' using errcode = '42501'; end if;
     if p_id is null or p_amount is null or p_amount <= 0 or p_amount > 1000000 then raise exception 'Neplatný příhoz.' using errcode = '22023'; end if;
-    -- Napřed zámek výměn (nest_swap_offer, blok 108): z jedněch peříček nejde naráz koupit i nabídnout výměnu
+    -- Napřed zámek výměn (nest_swap_offer, blok 109): z jedněch peříček nejde naráz koupit i nabídnout výměnu
     perform pg_advisory_xact_lock(hashtext('nest_trade:' || uid::text));
     perform pg_advisory_xact_lock(hashtext('nest_market_buy:' || uid::text));
     perform public.nest_market_settle();
@@ -15806,7 +15810,7 @@ language sql immutable set search_path = public as $$
         ('raptor', 'pravek'), ('pterodaktyl', 'pravek'), ('axolotl', 'jezirko'), ('chameleon', 'prales'), ('jesterka', 'zidka'),
         ('slepice', 'dvorek'), ('beruska', 'louka'), ('robot', 'dilna'), ('kokatrice', 'hrad'), ('fenix', 'ohen'), ('salamandra', 'sopka'),
         ('dracek', 'sluj'), ('wyverna', 'stit'), ('hipogryf', 'horska'), ('amfisbaena', 'oaza'), ('pstros', 'savana'), ('ptakopysk', 'potok'),
-        ('zelvicka', 'laguna'), ('tucnak', 'kra'), ('albatros', 'utes'), ('noh', 'nebesa'), ('naga', 'lotos'), ('krtnik', 'nora'),
+        ('zelvicka', 'laguna'), ('kareta', 'laguna'), ('chobotnice', 'laguna'), ('tucnak', 'kra'), ('albatros', 'utes'), ('noh', 'nebesa'), ('naga', 'lotos'), ('krtnik', 'nora'),
         ('vazka', 'jezirko'), ('svetluska', 'louka'), ('tarantule', 'prales'), ('rohac', 'kmen'),
         ('snek', 'louka'), ('rumenice', 'louka'), ('tesarik', 'kmen'), ('golias', 'prales'),
         ('uzovka', 'zidka'), ('varan', 'haj'), ('jezura', 'haj')
@@ -18631,13 +18635,15 @@ grant execute on function public.nest_gift_inbox(integer), public.nest_trade_inb
 --     bez limitu 60 dnů (nest_gift_inbox, nest_trade_inbox, nest_card_inbox, nest_swap_inbox) a po smazání účtu se druhé straně
 --     nabídky uzavřou (nest_closed, nest_close_account), export_my_data má 'hnizdo_uzavrene', viz blok 107. Karetní duel: hry nad limit
 --     se do počtu her a výher nepřidají, pauza jen za hry s cizím soupeřem, zámek při potvrzení (duel_*, 98.28).
--- 108: kontrola Dobývání (docs/DOBYVANI-KONTROLA.md): odměna se vrací, dokud ji aplikace nepotvrdí (conquest_claim s confirm, conquest_claim_ack,
+-- 108: čtyři noví realističtí tvorové havran polní (běžný), krkavec velký, kareta obrovská a chobotnice karibská (vzácní, laguna)
+--     v nest_admin_catalog() a nest_domov_of().
+-- 109: kontrola Dobývání (docs/DOBYVANI-KONTROLA.md): odměna se vrací, dokud ji aplikace nepotvrdí (conquest_claim s confirm, conquest_claim_ack,
 --     unclaimed v conquest_lobby), nejvýš tři hry s odměnou denně, hra ve dvou aspoň 20 minut, XP podle průměru botů, shodu rozhodnou vyhrané bitvy
 --     (conquest_rewards_settle, conquest_reward_rule, conquest_battles_won), vyřazený smí hru opustit (conquest_quit), správce lobby smí odebrat
 --     hráče (conquest_kick), férovější domovy (conquest_homes), blokovaní hráči se ve veřejné hře nepotkají (conquest_entry_block), pořadí zámků
 --     bez uváznutí (conquest_player_lock), útok jen bitvou, upozornění „hra začala“ (conquest_start_push_items) místo „Útok na tvé území“.
 --     Hnízdo: nákup, příhoz, sázka a výměna mají společný zámek, z jedněch peříček nejde zaplatit dvakrát.
 create or replace function public.schema_version() returns integer
-language sql immutable as $$ select 108 $$;
+language sql immutable as $$ select 109 $$;
 revoke all on function public.schema_version() from public, anon;
 grant execute on function public.schema_version() to authenticated;

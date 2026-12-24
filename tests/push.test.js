@@ -382,7 +382,7 @@ test('send-push: runOnce pošle, zapíše jen doručené klíče a rozliší zru
     assert.equal(classifyError({ statusCode: 429 }), 'failed');
     assert.equal(classifyError(new Error('síť')), 'failed');
     assert.equal(payloadFor({ title: 'x'.repeat(300), body: 'y'.repeat(300) }).length < 400, true);
-    // Platnost v push službě: upozornění ke kolu a začátku hry v Dobývání (blok 29, schéma 108) a pozvánka na Karetní duel (blok 102) 10 minut, ostatní 6 hodin
+    // Platnost v push službě: upozornění ke kolu a začátku hry v Dobývání (blok 29, schéma 109) a pozvánka na Karetní duel (blok 102) 10 minut, ostatní 6 hodin
     assert.deepEqual(['conquest_round', 'conquest_ending', 'conquest_start', 'duel_invite', 'conquest', 'conquest_invite', 'challenge', 'test', undefined].map(kind => ttlFor({ kind })), [600, 600, 600, 600, 21600, 21600, 21600, 21600, 21600]);
     assert.equal(ttlFor(null), 21600);
     assert.match(read('scripts/send-push.mjs'), /sendNotification\(subscription, payload, \{ TTL: ttlFor\(row\), urgency: 'normal' \}\)/);

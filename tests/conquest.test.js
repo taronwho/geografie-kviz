@@ -1013,7 +1013,7 @@ test('přehrání podle období a odměny (jen poctivá hra, poslední místo be
     assert.deepEqual(C.rewardFor({ place: 3, players: 3, eligible: true }), { badge: false, xp: 0 });
     assert.deepEqual(C.rewardFor({ place: 2, players: 2, eligible: true }), { badge: false, xp: 0 });
     assert.deepEqual(C.rewardFor({ place: 1, players: 2, eligible: false }), { badge: false, xp: 0, reason: 'stara' });
-    // Hra s boty (blok 42, schéma 108): XP podle průměru botů
+    // Hra s boty (blok 42, schéma 109): XP podle průměru botů
     assert.deepEqual(C.rewardFor({ place: 1, players: 3, eligible: true, xp_share: 20 }), { badge: true, xp: 30, share: 20 });
     assert.deepEqual(C.rewardFor({ place: 2, players: 3, eligible: true, xp_share: 50 }), { badge: false, xp: 50, share: 50 });
     assert.deepEqual(C.rewardFor({ place: 1, players: 3, eligible: true, xp_share: 100 }), { badge: true, xp: 150 });

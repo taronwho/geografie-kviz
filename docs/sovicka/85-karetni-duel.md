@@ -962,7 +962,7 @@ Duel je hra v záložce **Soupeři** vedle Dobývání, proti lidem i proti bot�
 
 Jak je v Soupeřích zapojené Dobývání (`app.js` `renderSouperi`): záložka je jen pro přihlášené (`multiOn`, `signedUser`), hry jsou
 velké dlaždice v mřížce `#souperi-tiles` (`bigTile`, Dobývání `data-action="conquest-open"` a obsah z `ConquestUI.tile()`), hra
-s boty se zakládá přidáním botů tří obtížností (`conquestAddBots`) a XP se dělí podle průměru botů (20, 50 a 100 %, blok 42, od schématu 108 průměr místo nejsilnějšího).
+s boty se zakládá přidáním botů tří obtížností (`conquestAddBots`) a XP se dělí podle průměru botů (20, 50 a 100 %, blok 42, od schématu 109 průměr místo nejsilnějšího).
 
 Duel stejně: dlaždice **Karetní duel** (`DuelUI.tile()`, nový modul `duel-ui.js`) hned za Dobýváním. Kde ji uvidí nepřihlášený hráč, je otázka 1 v 85.39. Dokud je duel jen pro vývojáře,
 ukáže se jen po `Social.isDevAdmin()` (server `dev_is_admin`). Odkaz z Hnízda: tlačítko Hrát karetní duel
@@ -1966,8 +1966,8 @@ balíčků zmizí a místo nich přijde jiná karta), pravidla hry je znají dá
 
 | Karta | Cena | Výdrž | Líhne se z | Kdo ho smí hrát |
 |---|---|---|---|---|
-| Běžné vejce | 2 | 4 | 25 druhů | každý (půjčené, v Hnízdě kartu nemá) |
-| Vzácné vejce | 3 | 5 | 33 druhů | každý (půjčené, nebo se vzhledem vlastní karty) |
+| Běžné vejce | 2 | 4 | 26 druhů | každý (půjčené, v Hnízdě kartu nemá) |
+| Vzácné vejce | 3 | 5 | 36 druhů | každý (půjčené, nebo se vzhledem vlastní karty) |
 | Super vzácné vejce | 4 | 6 | 14 druhů | jen kdo má jeho kartu |
 | Legendární vejce | 5 | 6 | 8 druhů | jen kdo má jeho kartu |
 
@@ -2088,7 +2088,7 @@ jako Bleskovka a Přežití. Počítá to zařízení jako u všech her pro jedn
 
 #### Jak odměňuje Dobývání dnes
 
-Stav k 23. 12. 2026. Od schématu 108 má Dobývání strop 3 her s odměnou denně, XP podle průměru botů a odměnu s potvrzením (`docs/NOVE-MODY.md`).
+Stav k 23. 12. 2026. Od schématu 109 má Dobývání strop 3 her s odměnou denně, XP podle průměru botů a odměnu s potvrzením (`docs/NOVE-MODY.md`).
 
 | Co | Kde | Jak |
 |---|---|---|

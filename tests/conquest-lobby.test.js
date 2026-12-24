@@ -1,4 +1,4 @@
-// Dobývání: lobby a opuštění hry (conquest-lobby-ui.js a vykreslení v conquest.js, schéma 108). Společná místa pro boty a pozvané, odebrání
+// Dobývání: lobby a opuštění hry (conquest-lobby-ui.js a vykreslení v conquest.js, schéma 109). Společná místa pro boty a pozvané, odebrání
 // hráče správcem, zpráva odebranému, Opustit hru pro vyřazeného, kdy hra nedá odměnu, odpočty podle hodin serveru a poškozená otázka bitvy.
 const test = require('node:test');
 const assert = require('node:assert/strict');
