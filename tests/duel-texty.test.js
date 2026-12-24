@@ -135,7 +135,7 @@ const pos = (correct = true) => {
         events: [],
         get st() { return st; },
         side: (s) => st.p[s],
-        put: (s, id, opts = {}) => { const res = D.place(st, s, { id, ...(opts.card || {}) }, opts); st = res.state; assert.ok(res.u, id); return res.u; },
+        put: (s, id, opts = {}) => { const res = D.place(st, s, { id, ...(opts.card || {}) }, opts); st = res.state; assert.ok(res.u, id); if (id === DUMMY) for (const c of st.p[s].board) if (c.u === res.u) { const more = c.m - K.SPECIES[id].h; Object.assign(c, { a: 5, h: 4 + more, m: 4 + more }); } return res.u; },
         unit: (u) => st.p[0].board.find(c => c.u === u) || st.p[1].board.find(c => c.u === u),
         h: (u) => (api.unit(u) || { h: 0 }).h,
         a: (u) => D.rules.atkOf(st, api.unit(u)),
@@ -157,14 +157,14 @@ const pos = (correct = true) => {
 };
 const eq = assert.equal;
 // Bez lovu skupin: soupeř stejné skupiny, která se navzájem neloví. Sova proti sově, pták proti sově
-const DUMMY = 'pelikan'; // 5/4 pták bez vlastnosti
+const DUMMY = 'pelikan'; // 5/4 pták bez vlastnosti, čísla mu dává put, ať zkouška nezávisí na vyvážení karet
 // Vejce (85.34): bez správné odpovědi o tah později, náhodný druh stejné vzácnosti v základní síle, hned útočí, karty na něj nepůsobí
 const eggClaim = (id) => {
     const g = pos(); const u = g.play(id); g.end(); g.end(true);
     const c = g.unit(u); assert.ok(K.eggPool(id).includes(c.id)); assert.deepEqual([c.a, c.m], [S(c.id).a, S(c.id).h]); assert.ok(c.kw.includes('noface') || g.targets(u).includes('hero'), 'smí hned zaútočit');
     const b = pos(); const slow = b.play(id); b.round(); eq(b.unit(slow).id, id, 'po špatné odpovědi ještě ne'); b.round(); assert.ok(S(b.unit(slow).id), 'o tah později i po špatné');
     const w = pos(); const egg = w.put(1, id); eq(D.rules.playTargets(w.st, 0, { id: 'sisky' }).length, 0); w.play('vichrice'); eq(w.h(egg), K.EGGS[id].h); assert.deepEqual(w.targets(egg), []);
-    w.attack(w.put(0, DUMMY), egg); eq(w.unit(egg), undefined, 'útokem se rozbije'); eq(w.side(1).board.length, 0);
+    const strong = w.put(0, DUMMY); w.set(st => { st.p[0].board[0].a = K.EGGS[id].h; }); w.attack(strong, egg); eq(w.unit(egg), undefined, 'útokem se rozbije'); eq(w.side(1).board.length, 0);
 };
 const claims = {
     // Vlastnosti

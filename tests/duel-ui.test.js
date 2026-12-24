@@ -279,6 +279,102 @@ test('uložená hra: jen stejný účet a verze, dohraná se nenabízí', () => 
     for (const raw of [{ ...save, hero: 5 }, { ...save, hero: 't3', v: 99 }, { ...save, hero: 't3', uid: 'jiny' }]) assert.equal(Ui.parseSave(raw, P.ME).hero, '');
 });
 
+// Pravidlo odkrytí (85.44) si nese stav hry: hra uložená předchozí verzí aplikace ho nemá a dohraje se bez něj, odveta už je podle nového
+test('uložená hra z verze před odkrytím: jde v ní pokračovat podle starých pravidel, odveta dá hrdinovi dnešní výdrž', () => {
+    const save = JSON.parse(JSON.stringify(P.gameSave(P.nestOf(6), { change: P.fullBoard })));
+    const old = save.game.st;
+    assert.ok(old.od, 'nová hra pravidlo má');
+    delete old.od;
+    for (const p of old.p) { p.hp -= 4; p.max0 -= 4; p.hero.hp -= 4; for (const c of p.board) c.tmp = 0; }
+    const { game } = Ui.parseSave(JSON.parse(JSON.stringify(save)), P.ME);
+    assert.ok(game, 'rozehraná hra se neztratí');
+    let st = game.st;
+    const mine = st.p[0].board.find(c => Duel.rules.attackTargets(st, 0, c).length);
+    const done = Duel.apply(st, { type: 'attack', u: mine.u, target: Duel.rules.attackTargets(st, 0, mine)[0] });
+    assert.equal(done.error, '');
+    for (let i = 0; i < 900 && st.phase !== 'over'; i++) {
+        const side = st.cur;
+        const r = Duel.apply(st, Boti.botAction(Duel.view(st, side), side, 'lstivka'));
+        assert.equal(r.error, '');
+        assert.ok(!r.events.some(e => e.why === 'ztrata' || e.why === 'odpoved'));
+        st = r.state;
+        assert.ok(!st.p.some(p => p.board.some(c => c.op)));
+    }
+    assert.equal(st.phase, 'over');
+    // Balíček pro odvetu nesl hrdinu s výdrží 20 až 22
+    const back = [20, 21, 22].map(hp => Ui.rematchOf({ deck: [], hero: { name: 'Mudrlant', hp }, points: 5 }));
+    assert.deepEqual(back.map(m => m.hero.hp), [0, 1, 2].map(n => R.HERO_HP + n));
+    assert.deepEqual(back.map(Ui.rematchOf), back, 'podruhé už se nic nepřidá');
+});
+
+// Tvor na poli má svoje čísla ve stavu hry, karta v ruce a v balíčku se čte z katalogu. Změna čísel druhu proto rozehranou hru nerozbije
+test('uložená hra z verze s jinými čísly karet: tvorové na poli si je nechají, zahraní potom mají dnešní, hra se dohraje', () => {
+    // [druh, útok, výdrž] do 23. 12. 2026 (85.44)
+    const before = [['kivi', 3, 4], ['kolibrik', 2, 2], ['pelikan', 5, 4], ['tarantule', 1, 4], ['krtnik', 4, 6]];
+    for (const [id, a, h] of before) {
+        const save = P.gameSave(P.nestOf(6));
+        let st = P.toMain(save.game.st);
+        for (const p of st.p) p.board = [];
+        const units = [0, 1].map(side => { const put = Duel.place(st, side, { id }, { ready: true }); st = put.state; return put.u; });
+        for (const p of st.p) for (const c of p.board) Object.assign(c, { a, h, m: h });
+        const { game } = Ui.parseSave(JSON.parse(JSON.stringify({ ...save, game: { ...save.game, st } })), P.ME);
+        assert.ok(game, id);
+        const old = game.st.p[0].board.find(c => c.u === units[0]);
+        assert.deepEqual([old.a, old.h, old.m], [a, h, h], id);
+        assert.match(Karta.labelOf({ ...old, own: false }), new RegExp(`útok ${a}, výdrž ${h}\\.`), id);
+        const hand = Duel.giveCard(game.st, 0, { id });
+        hand.state.p[0].mana = 9;
+        const aim = Duel.rules.playTargets(hand.state, 0, { id })[0];
+        const played = Duel.apply(hand.state, { type: 'play', u: hand.u, ...(aim ? { target: aim.u } : {}) });
+        assert.equal(played.error, '', id);
+        const fresh = played.state.p[0].board.find(c => c.u === hand.u);
+        assert.deepEqual([fresh.a, fresh.m], [K.SPECIES[id].a, K.SPECIES[id].h], id);
+        st = played.state;
+        for (let i = 0; i < 900 && st.phase !== 'over'; i++) {
+            const r = Duel.apply(st, Boti.botAction(Duel.view(st, st.cur), st.cur, 'mudrlant'));
+            assert.equal(r.error, '', id);
+            st = r.state;
+        }
+        assert.equal(st.phase, 'over', id);
+    }
+});
+
+test('uložená hra se starým vejcem na poli: vejce si nechá výdrž, jde rozbít i se vylíhne a hra se dohraje', () => {
+    // [vejce, výdrž] do 23. 12. 2026 (85.44)
+    for (const [id, h] of [['vejce-vzacne', 4], ['vejce-super', 5], ['vejce-legendarni', 5]]) {
+        assert.equal(K.EGGS[id].h, h + 1, id);
+        const save = P.gameSave(P.nestOf(6));
+        let st = P.toMain(save.game.st);
+        for (const p of st.p) { p.board = []; p.secrets = []; }
+        const egg = Duel.place(st, 0, { id });
+        const other = Duel.place(egg.state, 1, { id }, { ready: true });
+        const bird = Duel.place(other.state, 0, { id: 'cap' }, { ready: true });
+        st = bird.state;
+        for (const p of st.p) for (const c of p.board) if (c.id === id) Object.assign(c, { h, m: h });
+        const { game } = Ui.parseSave(JSON.parse(JSON.stringify({ ...save, game: { ...save.game, st } })), P.ME);
+        const mine = () => game.st.p[0].board.find(c => c.u === egg.u);
+        assert.deepEqual([mine().h, mine().m], [h, h], id);
+        assert.match(Karta.labelOf(mine()), new RegExp(`výdrž ${h}\\.`), id);
+        // Rozbití: útok o síle staré výdrže stačí
+        const strong = JSON.parse(JSON.stringify(game.st));
+        strong.p[0].board.find(c => c.u === bird.u).a = h;
+        const broken = Duel.apply(strong, { type: 'attack', u: bird.u, target: other.u });
+        assert.equal(broken.error, '', id);
+        assert.equal(broken.state.p[1].board.length, 0, `${id}: rozbité`);
+        // Líhnutí a dohrání
+        st = game.st;
+        let hatched = false;
+        for (let i = 0; i < 900 && st.phase !== 'over'; i++) {
+            const r = Duel.apply(st, Boti.botAction(Duel.view(st, st.cur), st.cur, 'mudrlant'));
+            assert.equal(r.error, '', id);
+            hatched = hatched || r.events.some(e => e.type === 'hatch');
+            st = r.state;
+        }
+        assert.equal(st.phase, 'over', id);
+        assert.ok(hatched, `${id}: aspoň jedno se vylíhlo`);
+    }
+});
+
 test('proč to nejde: karty a útoky mají srozumitelný důvod a sedí s pravidly', () => {
     const st = P.gameSave(P.nestOf(6), { change: P.fullBoard }).game.st;
     const acts = Duel.legalActions(st, 0);

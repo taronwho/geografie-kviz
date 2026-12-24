@@ -423,6 +423,21 @@ test('víc akcí v jednom volání: provedou se popořadě, první chyba zastav�
     assert.equal(S.act(game, 0, Array(Server.ACTS_MAX + 1).fill(play), T0 + 5000).changed, false);
 });
 
+// Rozehranou hru počítá balík, se kterým začala (98.7). Pravidlo odkrytí (85.44) je navíc ve stavu hry, takže ji zvládne i novější
+test('hra rozehraná před odkrytím se na serveru dohraje podle svých pravidel, nová hra pravidlo nese a oba ho vidí', () => {
+    const fresh = start('odkryti', { first: 0 });
+    assert.deepEqual([0, 1].map(side => S.look(fresh.game, side, T0).view.od), [R.ODKRYTI, R.ODKRYTI]);
+    const game = JSON.parse(JSON.stringify(fresh.game));
+    delete game.st.od;
+    let g = answerTurn(toTopic(game), T0 + 2000).game;
+    for (const id of ['kalous', 'straka']) g.st = Duel.place(g.st, 0, { id }).state;
+    const a = g.st.p[0].board[0];
+    const r = go(g, 0, { type: 'attack', u: a.u, target: 'hero' }, T0 + 4000);
+    assert.ok(!r.game.st.p[0].board[0].op);
+    assert.equal(r.game.st.od, undefined);
+    assert.equal(r.out[1].view.od, undefined);
+});
+
 test('nesmyslné vstupy a cizí verze hru nezmění', () => {
     const game = answerTurn(toTopic(start('vstupy', { first: 0 }).game), T0 + 2000).game;
     for (const [side, a] of [[0, null], [0, 5], [0, {}], [0, { type: 'nic' }], [0, { type: 'play', u: 'x' }], [0, { type: 'attack', u: 1, target: { a: 1 } }], [2, { type: 'end' }], [0, { type: 'topic', i: 0 }], [0, { type: 'question' }]]) {

@@ -117,13 +117,14 @@ test('úrovně botů: silnější bot vyhrává proti slabšímu se stejným bal
     assert.ok(wins / n > 0.6, `Super Mudrlant vyhrál jen ${wins} z ${n}`);
 });
 
-// Přesná čísla (85.37) dá `node scripts/duel-sim.js souperi`. Tady 300 her na soupeře (rozptyl asi ±3 body)
+// Přesná čísla (85.44) dá `node scripts/duel-pokus/boti.js` a `node scripts/duel-sim.js souperi`. Lehký soupeř o odkrytí neví, proto s ním
+// hráč simulace vyhrává častěji než dřív. Tady 300 her na soupeře (rozptyl asi ±3 body)
 test('lehký soupeř je znatelně slabší než střední a tři lehcí jsou od sebe blízko', () => {
     const winOf = (level) => K.BOT_IDS.filter(id => K.BOTS[id].level === level).map(foe => Sim.runFoe({ foe, n: 300, label: 'test' }).win);
     const [easy, medium] = [winOf('easy'), winOf('medium')];
     const mean = (list) => list.reduce((s, x) => s + x, 0) / list.length;
     assert.equal(easy.length, 3);
-    assert.ok(mean(easy) > 72 && mean(easy) < 85, `proti lehkým hráč vyhrává ${easy} %`);
+    assert.ok(mean(easy) > 82 && mean(easy) < 95, `proti lehkým hráč vyhrává ${easy} %`);
     assert.ok(Math.max(...easy) - Math.min(...easy) < 12, `lehcí jsou moc různí: ${easy} %`);
     assert.ok(mean(easy) - mean(medium) > 15, `lehcí ${easy} %, střední ${medium} %`);
     assert.ok(Math.min(...easy) > Math.max(...medium), `lehcí ${easy} %, střední ${medium} %`);
@@ -203,11 +204,11 @@ test('závod o výdrž: do Hlídky, kterou společně neporazí, a do marného V
     for (const level of ['medium', 'hard']) assert.ok(Boti.chooseAttack(more, 1, exact(level), {}), level);
 });
 
-test('útočit pořád jen na hrdinu není proti střednímu ani těžkému soupeři nejlepší způsob hry (85.43)', () => {
+test('útočit pořád jen na hrdinu je proti střednímu i těžkému soupeři špatná taktika (85.44)', () => {
     const mean = (level, plan) => K.BOT_IDS.filter(id => K.BOTS[id].level === level).reduce((s, foe) => s + Sim.runFoe({ foe, plan, n: 400, label: 'utok' }).win, 0) / 3;
-    for (const [level, low, high] of [['medium', 44, 57], ['hard', 41, 54]]) {
+    for (const [level, low, high] of [['medium', 44, 57], ['hard', 38, 51]]) {
         const [hero, mix] = [mean(level, 'hrdina'), mean(level, 'kombinace')];
-        assert.ok(mix - hero > 4, `${level}: jen na hrdinu ${hero} %, kombinace ${mix} %`);
+        assert.ok(mix - hero > 9, `${level}: jen na hrdinu ${hero} %, kombinace ${mix} %`);
         assert.ok(mix > low && mix < high, `${level}: kombinace ${mix} %`);
     }
 });
@@ -215,6 +216,6 @@ test('útočit pořád jen na hrdinu není proti střednímu ani těžkému soup
 test('hladový bot simulace není mezi soupeři a hraje bez závodu a bez chyb (85.43)', () => {
     assert.ok(!K.BOT_IDS.includes(Boti.SIM_BOT) && !K.BOTS[Boti.SIM_BOT]);
     assert.equal(Sim.SIM_BOT, Boti.SIM_BOT);
-    assert.deepEqual(Boti.LEVELS.sim, { hold: 0, miss: 0, lethal: true, smart: false, race: false });
-    assert.equal(Boti.LEVELS.easy.race, false);
+    assert.deepEqual(Boti.LEVELS.sim, { hold: 0, miss: 0, lethal: true, smart: false, race: false, rule: true });
+    assert.deepEqual([Boti.LEVELS.easy.race, Boti.LEVELS.easy.rule], [false, false], 'lehký soupeř o závodu ani o odkrytí neví');
 });

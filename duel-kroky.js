@@ -90,6 +90,7 @@
             const lost = past(sex, 'ztratil');
             const art = e.hero || e.kind !== 'boj' ? 'efekt-zasah' : 'efekt-drap';
             const none = past(sex, 'neztratil');
+            if (e.why === 'ztrata') return [{ text: `−${Texty.vydrze(e.n)}`, sub: 'za poraženého tvora', tone: 'hit', art, say: `ztratil ${Texty.vydrze(e.n)}` }];
             if (e.ocas) return [{ text: 'Neztrácí nic', sub: 'jen poprvé', tone: 'shield', art: 'efekt-stit', say: `poprvé ${none} nic` }];
             if (e.jed && !e.n) return [{ text: 'Výdrž 0', sub: 'boj s beruškou', tone: 'poison', art: 'efekt-dym', say: `${past(sex, 'přišel')} v boji s beruškou o všechnu výdrž` }];
             if (!e.n) return [{ text: 'Neztrácí nic', sub: less ? `místo ${e.base}` : '', tone: 'shield', art: 'efekt-stit', say: `${none} žádnou výdrž` }];
@@ -133,6 +134,9 @@
     const onBoard = (st, u) => { for (const side of [0, 1]) { const c = st.p[side].board.find(x => x.u === u); if (c) return { c, side }; } return null; };
     const creatureIn = (step, u) => onBoard(step.to, u) || onBoard(step.was, u) || onBoard(step.end, u);
 
+    // Na konci tahu končí jen posila za správnou odpověď: žádná karta tvory neposílila, stačí krátce ukázat čísla
+    const onlyAnswer = (st, side) => Boolean(st.od && st.p[side].correct && st.p[side].board.every(c => !c.tmp || c.tmp === st.od.atk));
+
     // --- Události → kroky ---
     // before = stav před akcí, events a frames z Duel.apply(…, { trace: true }) (events smí být zkrácené přes eventsFor), after = nový stav
     const plan = ({ before, events, frames, after }) => {
@@ -175,6 +179,8 @@
                 case 'answer': reply = open('odpoved', { side: e.side, correct: e.correct }); settle(); return;
                 case 'mana': if (cur !== reply || !cur) open('lucerny', { side: e.side }); if (reply) reply.mana = e.n; settle(); return;
                 case 'play': open('karta', { side: e.side, u: e.u, card: { id: e.id || '', u: e.u }, kind: e.kind, target: e.target, first: frame }); settle(); return;
+                // Za poražené tvory ztratí výdrž jejich hrdina: vlastní krok, až když tvor z pole zmizel (85.44)
+                case 'hit': if (e.why !== 'ztrata') break; if (!cur || cur.type !== 'ztrata') { const { dead = [] } = cur || {}; open('ztrata', { side: e.side, gone: dead.filter(d => K.SPECIES[d.id]) }); } change(e); settle(); return;
                 case 'secret-set': case 'env': case 'env-off': if (cur) settle(); return;
                 case 'summon': {
                     const c = onBoard(frame, e.u);
@@ -213,7 +219,9 @@
             if (!['hit', 'heal', 'buff', 'freeze', 'stealth', 'stealth-off', 'feign', 'again', 'miss', 'return', 'mana-bonus', 'mana-next', 'secret-open'].includes(e.type)) return;
             // Zraněný Puštík bělavý vrací úder už s větším útokem a Škrcení platí hned: patří do stejného úderu
             if (cur && cur.type === 'uder' && ['enrage', 'skrceni'].includes(e.why)) { change(e, known()); settle(); return; }
-            if (e.why === 'temp-end') { if (!cur || cur.type !== 'konec-posil') open('konec-posil', { side: e.side }); }
+            // Správná odpověď posílí naráz všechny tvory na poli
+            if (e.why === 'odpoved') { if (!cur || cur.type !== 'posila') open('posila', { side: e.side }); }
+            else if (e.why === 'temp-end') { if (!cur || cur.type !== 'konec-posil') open('konec-posil', { side: e.side, short: onlyAnswer(last, e.side) }); }
             else if (e.type === 'hit' && (e.why === 'attack' || (e.kind === 'boj' && e.why !== 'jedptaci'))) strike(e);
             else if (e.type === 'hit' && e.kind === 'prostredi') { if (!cur || cur.type !== 'prostredi') open('prostredi', { side: e.side, card: { id: (last.env || frame.env || {}).id || '' } }); }
             else if (e.by !== undefined) ability(e, frame);
@@ -313,12 +321,19 @@
             return `${foe ? `${who.name} ${did(who, 'zahrál')}` : 'Hraješ'} kartu ${Karta.nameOf(id)}${n ? `, útok ${n.a} a výdrž ${n.h}` : ''}${on}${ved}${tail}`;
         }
         if (step.type === 'lihnuti') return `Z ${foe ? 'vejce soupeře' : 'tvého vejce'} se ${past(sexOf(id), 'vylíhl')} ${Karta.nameOf(id)}, útok ${Duel.rules.atkOf(step.to, step.card)} a výdrž ${step.card.h}.`;
-        if (step.type === 'mireni') { const x = creatureIn(step, step.u); return x ? `${Karta.cap(subject(step.side, x.c.id))} ${past(sexOf(x.c.id), 'zaútočil')} na ${targetText(step, step.side, step.target)}` : ''; }
+        if (step.type === 'mireni') { const x = creatureIn(step, step.u); return x ? `${Karta.cap(subject(step.side, x.c.id))} ${past(sexOf(x.c.id), 'zaútočil')} na ${targetText(step, step.side, step.target)}${step.target === 'hero' && step.to.od && !x.c.op ? ` a ${past(sexOf(x.c.id), 'odkryl')} se` : ''}` : ''; }
         if (step.type === 'uder') return `${step.moved ? `Útok místo hrdiny zasáhl ${targetText(step, step.side, step.target)}` : 'Útok pokračuje'}. ${changes ? Karta.cap(changes) : 'Nikdo neztratil výdrž'}. ${defeatText(step, attack)}`.trim();
         if (step.type === 'schopnost') return id ? `${Karta.cap(subject(step.side, id))} ${past(sexOf(id), 'použil')} svou schopnost${tail}` : '';
         if (step.type === 'vedeni') return `${foe ? `${who.name} má` : 'Máš'} bonus za správnou odpověď${tail}`;
         if (step.type === 'lest') return `Spustila se ${foe ? 'soupeřova' : 'tvoje'} Lest ${Karta.nameOf(id)}${step.stops ? `. Karta ${Karta.nameOf(step.stops)} nemá žádný účinek.` : tail}`;
         if (step.type === 'prostredi') return `Působí Prostředí ${Karta.nameOf(id)}${tail}`;
+        // „Hrdina soupeře za ni ztratil 2 výdrže.“ Když padli oba, přijdou o výdrž oba hrdinové
+        if (step.type === 'ztrata') {
+            const lost = (item) => sayAll(item.lines).replace(/^ztratil /, '');
+            if (step.changes.length > 1) return lost(step.changes[0]) === lost(step.changes[1]) ? `Oba hrdinové za to ztratili ${lost(step.changes[0])}.` : `${step.changes.map((item, i) => (i ? `${heroName(item.side)} ${lost(item)}` : `${Karta.cap(heroName(item.side))} za to ztratil ${lost(item)}`)).join(' a ')}.`;
+            return `${Karta.cap(heroName(step.side))} za ${step.gone.length === 1 ? by3(sexOf(step.gone[0].id), 'něj', 'ni', 'něj') : 'ně'} ztratil ${lost(step.changes[0])}.`;
+        }
+        if (step.type === 'posila') return `Za správnou odpověď mají ${foe ? 'soupeřovi' : 'tvoji'} tvorové na poli do konce tahu útok o ${step.to.od.atk} vyšší.`;
         if (step.type === 'konec-posil') return `Útok zvýšený jen na tenhle tah je zase normální${tail}`;
         if (step.type === 'odpoved') return foe ? `${who.name} ${did(who, 'odpověděl')} ${step.correct ? 'správně' : 'špatně'}. Má ${lanternsText(step.mana || 0)}.` : `Tvoje odpověď je ${step.correct ? 'správná' : 'špatná'}. Máš ${lanternsText(step.mana || 0)}.`;
         if (step.type === 'ctyrlistek') return foe ? `${who.name} ${did(who, 'použil')} Čtyřlístek a má o 1 lucernu víc.` : 'Používáš Čtyřlístek a máš o 1 lucernu víc.';
@@ -352,6 +367,10 @@
                 continue;
             }
             if (hit) { if (!/\.$/.test(hit.s)) hit.s += '.'; hit = null; }
+            // Ztráta za poraženého tvora patří do věty o tom, kdo ho porazil
+            const g = out[out.length - 1];
+            if (step.type === 'ztrata' && g && g.i.length) { const item = g.i[g.i.length - 1]; out[out.length - 1] = { ...g, i: [...g.i.slice(0, -1), { ...item, s: `${item.s} ${sentence(step, who)}` }] }; continue; }
+            if (step.type === 'konec-posil' && step.short) continue;
             const text = sentence(step, who, { attack: step.type === 'uder' ? { u: step.u, target: step.target } : attack });
             if (!text) continue;
             const dead = step.type === 'uder' || !step.dead.length ? '' : ` ${defeatText(step, null)}`;
