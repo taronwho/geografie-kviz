@@ -30,16 +30,17 @@ okna jen ohlásí „Výměny zatím na serveru nejsou.“ Logika `nest.js` (odd
     tvor, barva nebo moudrost neprojde. Tvor, který ještě není v účtu, se nepošle („Zkus to za chvíli.“);
   - vzácné dary s potvrzením zaškrtnutím (viz výše).
 - **Idempotentní klíče, nic se nezdvojí**:
-  - klíč daru `giftKey` = `<id tvora>-<otisk semínka, id a dne, kdy tvor přišel>`: stejný na všech zařízeních (semínko se slučuje),
+  - klíč daru `giftKey` = `<id tvora>-<otisk semínka, id, dne, kdy tvor přišel, a posledního návratu>`: stejný na všech zařízeních (semínko se slučuje),
     server má `unique (from_id, gift_key)`. Druhé zařízení, které chce tentýž tvor darovat (i jinému příteli), dostane zpět
-    původní dar (`dup`) a tvora odebere s ním. Tvor, který se vrátil jako nový dárek, má nové `dr`, a tedy nový klíč;
+    původní dar (`dup`) a tvora odebere s ním. Tvor, který se vrátil, má nový klíč, i když jde darovat týž den
+    (oddíl [104](104-kontrola-vymen.md));
   - přijetí má pevný klíč odměny `vym|<id dárku>` (prázdná odměna v `g`), vzetí zpět `vymz|<id dárku>`: podruhé nic nepřidají;
-  - id přijatého tvora je původní id (volné, nebo vlastní darovaná vzpomínka, která se tím vrací), jinak odvozené z id dárku
-    (`incomingId`), takže dvě zařízení dají tvorovi stejné id a sloučení ho spojí;
+  - id přijatého tvora je původní id (volné, nebo vlastní darovaná vzpomínka na téhož tvora, která se tím vrací), jinak odvozené z id
+    dárku (`incomingId`, `sameOne`), takže dvě zařízení dají tvorovi stejné id a sloučení ho spojí;
   - sloučení (`mergeCreature`): darovaný tvor (`end: 'gift'`) zůstane darovaný, i když druhé zařízení s ním mezitím pohnulo
-    (novější `at`). Ožije jen tvor, který se vrátil jako dárek (`dr` a novější `at` než darování);
-  - ztracená odpověď: schránka při každém otevření srovná stav se serverem (`reconcileGifts`): moje odeslané dary (`out`)
-    tvora odeberou i na zařízení, kde se o daru neví; přijaté (`got`, 60 dní) se doplní, když přijetí prošlo, ale odpověď ne;
+    (novější `at`). Ožije jen tvor, který se podle času serveru `tk` vrátil později (`mergePresun`, oddíl [104](104-kontrola-vymen.md));
+  - ztracená odpověď: schránka při každém otevření a při vstupu do Hnízda srovná stav se serverem (`reconcileGifts`): moje odeslané
+    dary (`out`) tvora odeberou i na zařízení, kde se o daru neví; přijaté (`got`, 60 dní a všechny nepřevzaté) se doplní, když přijetí prošlo, ale odpověď ne;
     vzaté zpět (`back` se stavem `returned`) se obnoví.
 - **Data v zařízení** (nová nepovinná pole tvora, verze stavu se nemění): `dr`, `od`, `gk`, `kd`; konec `end: 'gift'`.
   Darované vejce (`dr`) ve skladu nevychladne. Dárek obsahuje celého tvora (jméno, barvu, karty, schopnosti, moudrost, objevy),
@@ -84,15 +85,15 @@ SQL blok 56 na konci `supabase/schema.sql`. Testy `tests/nest-vymena.test.js` a 
   (`pg_advisory_xact_lock`), kontrola stavu, platnosti (7 dní), přátelství, přání A (`want_id`), tvora B z jeho Hnízda v účtu, a obě
   strany zapíše naráz (`status = 'accepted'`, `back_key`, `back_creature`, `back_payload`). Unikátní `(to_id, back_key)` a kontrola
   „odešel dřív, než se Hnízdo uložilo“ (`created_at`/`done_at` > `bonus_progress.updated_at`) brání dát jednoho tvora do dvou výměn.
-- **Idempotentní klíče**: klíč nabídky `tradeKey` = `<id>-t<otisk semínka, id, dne příchodu a dne návratu tz>` (jiný než u daru,
+- **Idempotentní klíče**: klíč nabídky `tradeKey` = `<id>-t<otisk semínka, id, dne příchodu a posledního návratu>` (jiný než u daru,
   stejný na všech zařízeních), server `unique (from_id, offer_key)`; tvor, který přijde z výměny, pevný klíč odměny
   **`vymt|<id výměny>`**; návrat nevyřízené nabídky **`vymtz|<id výměny>`**. Id přijatého tvora jako u daru (`incomingId`), jen
   vlastní vzpomínka z téže výměny se nepřepíše (kolize id obou tvorů).
-- **Srovnání** při každém otevření okna (`reconcileTrades`): moje nabídky `out` (offered/accepted: tvor do úschovy i na zařízení,
+- **Srovnání** při každém otevření okna a při vstupu do Hnízda (`reconcileTrades`): moje nabídky `out` (offered/accepted: tvor do úschovy i na zařízení,
   které o nabídce neví; accepted: tvor od přítele; declined/cancelled/expired: návrat `tradeBack`, tvor dostane `tz` = den návratu)
   a přijaté `acc` (můj tvor pryč, tvor od A u mě). Sloučení zařízení (`mergeCreature`): konce `gift`, `trade`, `sold` a `burza` jsou trvalé
-  (`GONE_ENDS`), ožije jen tvor s novějším přesunem a `dr` (znovu přišel) nebo `tz` (vrátil se z nevyřízené výměny). Vrácení daru
-  (`giftBack`) teď také zapíše `tz`, takže vrácený dar po sloučení se starou vzpomínkou zůstane doma.
+  (`GONE_ENDS`), ožije jen tvor, který podle času serveru `tk` znovu přišel nebo se vrátil později (oddíl [104](104-kontrola-vymen.md)).
+  Vrácení daru (`giftBack`) taky zapíše `tz` a `tk`, takže vrácený dar po sloučení se starou vzpomínkou zůstane doma.
 - **Pravidla jako u daru**: jen přátelé, vejce ze skladu nebo dospělý z lesa, 30 dní od příchodu (dárek či výměna) nejde vyměnit,
   vzácné s potvrzením. Navíc: **3 nabídky denně** (`TRADE_DAY_MAX`, počítá se zvlášť od darů), najednou nejvýš **5 otevřených
   nabídek**, u příjemce nejvýš 20, nabídka platí **7 dní** (`TRADE_EXPIRE_DAYS`, pak se tvor vrátí).
