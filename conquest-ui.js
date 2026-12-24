@@ -1732,7 +1732,7 @@
         const REVIVE_TITLE = 'Ankh vzkříšení';
         const openReviveOffer = () => {
             if (!game || !C.reviveOn(game.view)) return;
-            deps.showDialog(REVIVE_TITLE, C.reviveOfferHtml(game.state.items, { quit: Boolean(game.state.can_quit) }), {
+            deps.showDialog(REVIVE_TITLE, C.reviveOfferHtml(game.state.items, { quit: Boolean(game.state.can_quit), battle: [...(game.view.sieges || new Map()).values()].some(siege => siege.mine) }), {
                 onClick: (event) => {
                     if (event.target.closest('[data-cq="quit"]')) { rooms.quit(game && game.state); return; }
                     if (event.target.closest('[data-cq="revive-start"]')) { deps.closeDialog(); startRevive(); }

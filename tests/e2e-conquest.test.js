@@ -1969,7 +1969,7 @@ test('Dobývání', { skip: !chromium && 'Playwright není nainstalovaný' }, as
         const { context, tab, log } = await start(db, { reducedMotion: 'reduce' });
         await openFromHub(tab, g.id);
         await tab.waitForFunction(() => (document.getElementById('dialog-overlay') || { dataset: {} }).dataset.title === 'Ankh vzkříšení', null, { timeout: 15000 });
-        assert.match(await bodyText(tab, '#dialog-overlay'), /Všechna tvá území padla\.\s*Ankh vzkříšení nemáš, hru teď jen sleduješ\. Když ho během hry získáš, můžeš se vrátit\.\s*Jak získat Ankh vzkříšení: Jeden na začátek, dohraná započítaná hra Dobývání s body[\s\S]*Nejvýš 3\.\s*Rozumím/);
+        assert.match(await bodyText(tab, '#dialog-overlay'), /Všechna tvá území padla\.\s*Ankh vzkříšení nemáš, hru teď jen sleduješ\. Vrátíš se, když ho ještě získáš\.\s*Jak získat Ankh vzkříšení: Jeden na začátek, dohraná započítaná hra Dobývání s body[\s\S]*Nejvýš 3\.\s*Rozumím/);
         assert.ok(await reviveDialogFits(tab, 640));
         await shot(tab, 'vzkriseni-bez-pomucky-360');
         await tab.click('[data-cq="revive-later"]');

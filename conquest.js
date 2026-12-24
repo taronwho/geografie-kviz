@@ -2690,9 +2690,9 @@
     const extraChipHtml = (view) => (extraReady(view) && view.budget && view.budget.left <= 0 ? `<button type="button" data-cq="extra-use" class="cq-extra-chip pointer-events-auto flex max-w-full items-center gap-1.5 rounded-full py-1 pl-1 pr-2.5 text-[12.5px] font-black">${itemSealHtml('extra_move', 'h-6 w-6', { mark: 'text-[8px]' })}<span class="min-w-0 wrap-anywhere">Tah navíc</span></button>` : '');
     // --- Ankh vzkříšení (blok 39): okno po ztrátě všech území, výběr území na mapě, štítek dole na mapě ---
     // Okno „Všechna tvá území padla“: s Ankhem vzkříšení nabídka (Použít → výběr území), bez něj jak ho získat; jinak proč teď nejde.
-    // quit = hráč smí hru opustit (schéma 108): tlačítko dole
+    // quit = hráč smí hru opustit (schéma 108): tlačítko dole; battle = je v rozehrané bitvě, výhra ho vrátí i bez Ankhu
     const quitButton = (quit) => (quit ? `<button type="button" data-cq="quit" class="${DANGER_BUTTON} w-full"><i data-lucide="log-out" class="h-4 w-4"></i> Opustit hru</button>` : '');
-    const reviveOfferHtml = (items, { quit = false } = {}) => {
+    const reviveOfferHtml = (items, { quit = false, battle = false } = {}) => {
         const have = items || {};
         const head = `${itemSealHtml('revive', 'h-16 w-16', { empty: !have.revive })}<p class="text-[15px] font-black leading-snug text-slate-900 dark:text-white">Všechna tvá území padla.</p>`;
         if (have.can_revive) {
@@ -2703,7 +2703,7 @@
                 ${quitButton(quit)}
             </div>`;
         }
-        const why = have.revive ? (have.revive_block || 'Ankh vzkříšení teď použít nejde.') : 'Ankh vzkříšení nemáš, hru teď jen sleduješ. Vrátí tě do ní, když ho ještě získáš, nebo když vyhraješ bitvu, ve které teď jsi.';
+        const why = have.revive ? (have.revive_block || 'Ankh vzkříšení teď použít nejde.') : `Ankh vzkříšení nemáš, hru teď jen sleduješ. Vrátíš se, když ho ještě získáš${battle ? ', nebo když vyhraješ bitvu, ve které teď jsi' : ''}.`;
         return `<div class="flex flex-col items-center gap-2 text-center" data-cq-revive-none>${head}
             <p class="text-[13.5px] font-semibold leading-snug text-slate-700 dark:text-slate-200">${esc(why)}</p>
             <p class="cq-item-card w-full rounded-xl px-2.5 py-1.5 text-left text-[12px] font-semibold leading-snug"><b>Jak získat Ankh vzkříšení:</b> ${esc(ITEMS.revive.how)} Nejvýš ${ITEMS.revive.max}.</p>

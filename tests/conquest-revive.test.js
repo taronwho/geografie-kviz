@@ -114,8 +114,9 @@ test('okno „Všechna tvá území padla“: s Ankhem vzkříšení Teď ne / P
     const offer = C.reviveOfferHtml(ITEMS);
     assert.match(offer, /data-cq-revive-offer[\s\S]*Všechna tvá území padla\.[\s\S]*Použít Ankh vzkříšení\?[\s\S]*Na 60 s bude chráněné před útoky\. Domovské nebude\.[\s\S]*Máš 2 ze 3\.[\s\S]*data-cq="revive-later"[\s\S]*Teď ne[\s\S]*data-cq="revive-start"/, 'hlavní akce vpravo: Teď ne | Použít');
     const none = C.reviveOfferHtml({ ...ITEMS, revive: 0, can_revive: false, revive_block: 'Ankh vzkříšení teď nemáš.' });
-    assert.match(none, /data-cq-revive-none[\s\S]*Ankh vzkříšení nemáš, hru teď jen sleduješ\. Vrátí tě do ní, když ho ještě získáš, nebo když vyhraješ bitvu, ve které teď jsi\.[\s\S]*Jak získat Ankh vzkříšení:<\/b> Jeden na začátek, dohraná započítaná hra Dobývání s body, série Kvízu dne \(7, 30, 100 a 365 dní\), 8\. stupeň Sezóny Mudrlanta a vzácně Truhla Mudrlanta nebo Zlatá truhla\. Nejvýš 3\./);
+    assert.match(none, /data-cq-revive-none[\s\S]*Ankh vzkříšení nemáš, hru teď jen sleduješ\. Vrátíš se, když ho ještě získáš\.[\s\S]*Jak získat Ankh vzkříšení:<\/b> Jeden na začátek, dohraná započítaná hra Dobývání s body, série Kvízu dne \(7, 30, 100 a 365 dní\), 8\. stupeň Sezóny Mudrlanta a vzácně Truhla Mudrlanta nebo Zlatá truhla\. Nejvýš 3\./);
     assert.doesNotMatch(none, /revive-start/);
+    assert.match(C.reviveOfferHtml({ ...ITEMS, revive: 0, can_revive: false }, { battle: true }), /Vrátíš se, když ho ještě získáš, nebo když vyhraješ bitvu, ve které teď jsi\./);
     const blocked = C.reviveOfferHtml({ ...ITEMS, can_revive: false, revive_block: 'Na mapě teď není žádné volné ani neopevněné území.' });
     assert.match(blocked, /Na mapě teď není žádné volné ani neopevněné území\./);
     assert.match(C.reviveChipHtml(view()), /data-cq="revive-use"[\s\S]*Ankh vzkříšení 2\/3/);
