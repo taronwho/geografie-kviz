@@ -42,6 +42,8 @@
     const Odmeny = typeof module === 'object' && module.exports ? require('./nest-odmeny.js') : root.MudrlantNestOdmeny;
     // Hlídání babičkou sovou a vejce ve skladu během něj (nest-hlidani.js, docs/sovicka/107-hlidani-sklad-datum.md)
     const Hlidani = typeof module === 'object' && module.exports ? require('./nest-hlidani.js') : root.MudrlantNestHlidani;
+    // Vejce za sérii Kvízu dne a Dnešních otázek, i to, které čeká na místo ve skladu (nest-serie.js, oddíl 107)
+    const Serie = typeof module === 'object' && module.exports ? require('./nest-serie.js') : root.MudrlantNestSerie;
     // Čistý den: peříčka za čistý den do Hnízda (nest-cisty.js, docs/sovicka/77-cisty-den.md)
     const Cisty = typeof module === 'object' && module.exports ? require('./nest-cisty.js') : root.MudrlantNestCisty;
     // Balíčky karet od Mudrlanta: na Burze a v dárku, šance v balíčku (nest-balicky.js)
@@ -1928,6 +1930,8 @@
                 if (addCreature(state, eggId, newCreature(eggSpec(ensureSeed(state), eggId, 'bezne'), today, 'sklad', AUTO_AT))) events.push({ kind: 'new-egg', id: eggId, where: 'sklad' });
             }
         }
+        // Vzácné vejce za sérii, které čekalo na místo ve skladu
+        settleStreak(state, today, events);
         // Oddíl 47: krátká zpráva, co strážce zařídil (nejvýš jednou denně)
         strazceNews(state, today, events, guardSeen);
         // Oddíl 41: rodné jméno v den dospění, přepnutí jména po zvykání (nest-jmeno.js)
@@ -2382,38 +2386,16 @@
         if (game === 'dnes' && out && ctx.streak) eggs.push(...streakEggs(state, seed, today, ctx.streak, 'dnes-serie', ctx.now || Date.now()));
         // Nové balíčky karet (oddíl 32: série 365 dní)
         const packs = pendingPacks(state).filter(k => !hasPack(input, k));
-        return { state, grant: out ? { key, game, ...out } : null, eggs, packs };
+        // waits = vzácné vejce za sérii právě začalo čekat na místo v plném skladu (prefixy her)
+        const waits = streakWaits(state).filter(prefix => !streakWaits(input).includes(prefix));
+        return { state, grant: out ? { key, game, ...out } : null, eggs, packs, waits };
     };
-    // Vejce za sérii (prefix 'serie' = Kvíz dne, 'dnes-serie' = Dnešní otázky): 30 dní vzácné (STREAK_RARE_SUPER super), 100 a 365 super
-    // vzácné. Každé jen jednou (klíč odměny); vzácné při plném skladu počká na příští den. Vrací [{ key, id, why }].
-    const streakEggs = (state, seed, today, streak, prefix, now) => {
-        const days = num(streak, 100000);
-        const eggs = [];
-        const key = (n) => `${prefix}|${n}`;
-        const eggId = (n) => `${prefix === 'serie' ? 's' : 'd'}-${n}-${hash(`${seed}|${prefix}|${n}`).toString(36)}`;
-        if (days >= STREAK_RARE && !has(state.g, key(STREAK_RARE))) {
-            const id = eggId(STREAK_RARE);
-            const ok = rand(seed, `${key(STREAK_RARE)}|super`) < STREAK_RARE_SUPER ? addSuperEgg(state, seed, id, today, now)
-                : stored(state).length < STORE_MAX && addCreature(state, id, newCreature(eggSpec(seed, id, 'vzacne'), today, 'sklad', now));
-            if (ok) {
-                const content = { e: id };
-                const home = isSuperEgg(state.c[id].eg) ? superHome(state, id, today, now, content) : { place: 'sklad', moved: '' };
-                grant(state, key(STREAK_RARE), today, content);
-                eggs.push({ key: key(STREAK_RARE), id, why: 'serie', place: home.place, moved: home.moved });
-            }
-        }
-        // Oddíl 32: za 365 dní navíc balíček karet (Kvíz dne i Dnešní otázky zvlášť, každý jednou)
-        if (days >= 365) addPack(state, seed, key(365), today);
-        for (const n of STREAK_EGGS) {
-            if (days < n || has(state.g, key(n))) continue;
-            const id = eggId(n);
-            if (!addSuperEgg(state, seed, id, today, now)) continue;
-            const home = deliverEgg(state, id, today, now);
-            grant(state, key(n), today, warmGift(state.c[id], home) ? { e: id, i: { [WARM_ITEM]: WARM_START } } : { e: id });
-            eggs.push({ key: key(n), id, why: 'serie', place: home.place, moved: home.moved });
-        }
-        return eggs;
-    };
+    // Vejce za sérii (30, 100 a 365 dní) a vejce, které čeká na místo ve skladu (nest-serie.js, oddíl 107)
+    const { settleStreak, streakEggs, streakEggText, streakWaits, streakWaitText } = Serie.create({
+        addCreature, addPack: (...args) => addPack(...args), addSuperEgg, AUTO_AT, deliverEgg: (...args) => deliverEgg(...args), eggSpec, grant, has, hash,
+        isSuperEgg, newCreature, num, rand, STORE_MAX, stored, STREAK_EGGS, STREAK_RARE, STREAK_RARE_SUPER, superHome: (...args) => superHome(...args),
+        WARM_ITEM, WARM_START, warmGift: (...args) => warmGift(...args)
+    });
     // Super vzácná a sváteční vejce za Kvíz dne (každé pod vlastním klíčem odměny, takže jen jednou i na více zařízeních):
     // série 100 a 365 dní (ctx.streak z app.js), šance 1 : 200 každý den a sváteční vejce v období svátku. Vrací [{ key, id, why }].
     const quizEggs = (state, seed, today, ctx) => {
@@ -4586,7 +4568,7 @@
         merge, creatureView, homeView, owlArt, moodArt, eggArt, lookArt, offerLook, realOf, eggLayers, itemArt, wingArt, mouthArt, sinkOf, dxOf, placeCls, SPARKLER, sparklerOf, cleanName, started, PET_DECAY, PET_GRUMPY, PET_REACTIONS, PET_CALLS, petCall, petCombo, petReaction,
         DEV_NEGLECT, DEV_BACKUP_KEY, devBackup, devRestore, devEgg, speciesFor, devPhase, devSpecies, devSick, devNeed, devNeglect, devDay, devGrow, devColor, devCard, devPolish, devPose, devGive,
         CREATURE_PHASES, BIRD_PHASES, phaseNames, phaseNamesOf, isSuperSp, isLegendSp, isLegendEgg, rankMark, isBirdSp, isReptileSp, isBugSp, isMoodColSp, isCreatureSp, isReadySp, READY_IDS, SUPER_EGGS, SUPER_SHAPES, LIVE_SUPER, BUG_FROM, wasSuper, rankOf, isSuperEgg, superPick, LEGEND_CHANCE, eggName, shellArt, SUPER_FROM_RARE, SUPER_DAILY, TOURNAMENT_SUPER,
-        STREAK_EGGS, STREAK_RARE, STREAK_RARE_SUPER, streakEggs, SEASON_CHANCE, SEASON_PITY, SEASONS, seasonOf, easter,
+        STREAK_EGGS, STREAK_RARE, STREAK_RARE_SUPER, streakEggs, streakEggText, streakWaits, streakWaitText, SEASON_CHANCE, SEASON_PITY, SEASONS, seasonOf, easter,
         MIDNIGHT_EGG, midnightKey, midnightDone, midnightReward,
         // Oddíl 32: balíček karet
         PACK_SIZE, PACK_ODDS, PACK_KINDS, PACK_MIN, LEAGUE_PACKS, CHEST_PACK, packCards, packTier, packPool, pendingPacks, packReward, packView, packEggs, packLook, openPack, packId, hasPack, fromPack, SB_KEY, SB_MAX, sbForm, packCollection, cleanCollection, mergeCollection, fillCollection, collectionList, sbCardData,

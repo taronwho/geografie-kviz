@@ -1791,6 +1791,8 @@
                     const title = game === 'kviz' ? 'Denní balíček do Hnízda' : game === 'vikend' ? 'Víkendový balíček do Hnízda' : 'Do Hnízda';
                     if (!rewardPop(title, g)) { if (deps.showToast) deps.showToast(`${title}: ${parts.join(', ')}`); }
                 }
+                // Vzácné vejce za 30 dní série se nevešlo do plného skladu: počká (nest-serie.js, oddíl 107)
+                if (result.waits && result.waits.length && deps.showToast && !ctx.quiet) deps.showToast(Nest.streakWaitText(result.waits[0]));
                 if (eggs.length && deps.showToast && !ctx.celebrate && !ctx.quiet) deps.showToast(eggs.map(egg => `${egg.title}: ${egg.name}`).join(' · '));
                 // Balíček karet za sérii 365 dní (oddíl 32): oslavu ukáže app.js
                 const packs = (result.packs || []).map(key => packNews(result.state, key)).filter(Boolean);
