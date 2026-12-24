@@ -1630,7 +1630,7 @@
         const KartaUi = BurzaKarta ? BurzaKarta.create({ Binder, deps, duel, Nest, load, today }) : null;
         const { entryMarketSync, openBurza, openCardTrade, openGift, openSell, openTrade, tradeApi } = BurzaUi.createFlows({
             BalicekUi, BalickyUi, BTN, BTN_SOFT, BurzaFiltr, BurzaUi, cap, Card, deps, dialog, esc, feather, img, KartaUi, kindWord, load, Nest, now, ObsahUi, openAlbum, openProfile, openReadProfile, plural, PomuckyUi, ROW, RozbaleniUi, save,
-            shortDate, SmenaUi, thumb, today, openStyles: (...args) => openStyles(...args), render: (...args) => render(...args),
+            shortDate, SmenaUi, thumb, tint, today, openStyles: (...args) => openStyles(...args), render: (...args) => render(...args),
             get prof() { return sbirka.prof; }, set prof(value) { sbirka.prof = value; }
         });
         // Od Mudrlanta: dárek a nabídka na burze od správce, přehled a Poslat do mého účtu ze zkoušky (nest-mudrlant-ui.js)

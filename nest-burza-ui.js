@@ -122,7 +122,7 @@
     const createFlows = (ctx) => {
         const {
             BalicekUi, BalickyUi, BTN, BTN_SOFT, BurzaFiltr, BurzaUi, cap, Card, deps, dialog, esc, feather, img, KartaUi, kindWord, load, Nest, now, ObsahUi, openAlbum, openProfile, openReadProfile, plural, PomuckyUi, ROW,
-            RozbaleniUi, save, shortDate, SmenaUi, thumb, today, openStyles, render
+            RozbaleniUi, save, shortDate, SmenaUi, thumb, tint, today, openStyles, render
         } = ctx;
         // ----- Výměny mezi hráči (docs/SOVICKA.md oddíl 33): jen když jsou zapnuté (Nest.TRADE_ON, ve vývojářském režimu na zkoušku).
         // Darovat kamarádovi (z profilu › Další, nebo v Burze › Kamarádi › Dárky › Darovat kamarádovi): výběr přítele po stránkách,
@@ -424,7 +424,7 @@
             Nest, esc, img, feather, BTN, BalicekUi, BalickyUi, PomuckyUi, thumb, cardThumb: KartaUi ? boxCard : null, styleName: styleNameOf, KartaUi,
             calm: () => Boolean(deps.reducedMotion && deps.reducedMotion()),
             sound: (name) => { try { if (deps.sound) deps.sound.play(name); } catch (e) { /* bez zvuku */ } },
-            renderIcons: deps.renderIcons
+            renderIcons: deps.renderIcons, tint
         }));
         const unwrapOpen = () => Boolean(unwrapUi && unwrapUi.isOpen());
         // u = { wrap, head, note, kind, … } (nest-rozbaleni-ui.js show); po Hotovo další vyhraný balíček z fronty
