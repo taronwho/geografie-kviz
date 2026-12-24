@@ -59,7 +59,11 @@ const create = (uid, { players = 3, hours = 72, minutes = null, per = 'day', act
     as(uid, `select conquest_create('evropa', ${players}, ${hours}, ${lit(per)}, ${actions}, 'private', 'cervena', 'lev', ${minutes === null ? 'null' : minutes});`);
 const join = (uid, code, colour) => as(uid, `select conquest_join(null, ${lit(code)}, ${lit(colour)}, 'orel');`);
 const state = (uid, game) => json(as(uid, `select conquest_state(${lit(game)});`));
-const move = (uid, game, target, kind, correct, source = null) => as(uid, `select conquest_move(${lit(game)}, ${lit(target)}, ${lit(kind)}, ${correct}, ${lit(source)});`);
+// Okamžitý útok bez bitvy hráč od schématu 108 poslat nemůže (útočí se jen bitvou); scénáře si ho zahrají tak, jak ho na serveru hraje bot
+const strike = (uid, game, target, correct, source = null) => psql(dbName, `set mudrlant.test_now = '${clock}'; select set_config('request.jwt.claim.sub', '${uid}', false);
+    with m as materialized (select public.conquest_move_by('${uid}', ${lit(game)}, ${lit(target)}, 'attack', ${correct}, ${lit(source)}) as mv)
+    select public.conquest_state(${lit(game)}) || jsonb_build_object('move', public.conquest_move_json(m.mv)) from m;`);
+const move = (uid, game, target, kind, correct, source = null) => kind === 'attack' ? strike(uid, game, target, correct, source) : as(uid, `select conquest_move(${lit(game)}, ${lit(target)}, ${lit(kind)}, ${correct}, ${lit(source)});`);
 const revive = (uid, game, target) => as(uid, `select conquest_use_revive(${lit(game)}, ${lit(target)});`);
 const QUESTION = { kind: 'flag', prompt: 'Čí je tahle vlajka?', choices: [{ label: 'Slovensko', correct: true }, { label: 'Slovinsko' }, { label: 'Srbsko' }, { label: 'Rusko' }] };
 const begin = (uid, game, target) => as(uid, `select conquest_siege_begin(${lit(game)}, ${lit(target)}, ${lit(JSON.stringify(QUESTION))}::jsonb, 0::smallint, null);`);
@@ -259,6 +263,7 @@ test('SQL: pomůcka Ankh vzkříšení', { skip: !available && 'PostgreSQL není
         setStock(A, 'revive', 1);
         q(`insert into conquest_moves (game_id, user_id, period, kind, territory, success, result) select '${g.id}', u, 0, 'fortify', 'Q213', false, 'fail'
             from unnest(array['${A}', '${B}', '${C}']::uuid[]) u, generate_series(1, 3)`);
+        q(`insert into conquest_moves (game_id, user_id, period, kind, territory, success, result) values ('${g.id}', '${A}', 0, 'attack', 'Q40', true, 'capture')`);
         // A se vzkřísí (Fénix), B a C skončí bez území: C o poslední přišel dřív než B
         place(g.id, 'Q213', null);
         json(revive(A, g.id, 'Q183'));

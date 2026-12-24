@@ -196,6 +196,7 @@ test('texty před hrou a ukazatel výher', () => {
     // Proti lidem po dnešním stropu XP: co dá výhra do Hnízda, je vidět dál
     const noXp = { ...p.odmeny, left: () => 0 };
     assert.equal(plain(OdmenyUi.todayHtml(noXp, 0, view)), 'Dnes už máš 150 XP z duelů. Další XP získáš zítra. Výhra dá 24 peříček, 2 kusy na stavbu a 2 věci do Hnízda. Výhry tento týden 4 ze 7 Další odměna: balíček karet');
+    assert.equal(plain(OdmenyUi.todayHtml(p.odmeny, null, view)), 'Prohra dá 10 XP. Dnes můžeš získat ještě 150 XP. Výhra dá i 2 kusy na stavbu a 2 věci do Hnízda. Výhry tento týden 4 ze 7 Další odměna: balíček karet');
     assert.equal(plain(OdmenyUi.todayHtml(noXp, null, view)), 'Dnes už máš 150 XP z duelů. Další XP získáš zítra. Výhra dá i 2 kusy na stavbu a 2 věci do Hnízda. Výhry tento týden 4 ze 7 Další odměna: balíček karet');
     assert.match(plain(HnizdoUi.goalsHtml(view, OdmenyUi.dayText(p.odmeny))), /Posilovač máš 3 výhry za týden Balíček karet 4 ze 7 7 výher za týden Vzácné vejce 4 z 20 20 výher za měsíc Balíček s vejcem 4 ze 75 75 výher za čtvrtletí Výhra dá do Hnízda peříčka podle soupeře, 2 kusy na stavbu a 2 věci\. Počítá se nejvýš 5 her za den, dnes ještě 5\. Prohra dá 10 XP\. Dnes můžeš získat ještě 150 XP\. Zavřít$/);
     for (let i = 0; i < 5; i++) p.odmeny.settle(win(p, `g${i}`, { foe: 'oriska' }));

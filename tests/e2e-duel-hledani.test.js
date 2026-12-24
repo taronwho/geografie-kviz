@@ -148,7 +148,7 @@ test('Náhodný soupeř: po půl minutě bot, hledá se dál, výzva hru s botem
     await looks(a, 'lide-rozehrana');
     // Jiná hra s botem by ji přepsala: nejdřív otázka
     const kept = await saved(a);
-    await a.click('[data-duel-act="tab"][data-id="les"]');
+    await a.click('[data-duel-act="tab"][data-id="boti"]');
     await a.click('[data-duel-act="foe"]');
     await a.waitForSelector('[data-duel="balicek"][data-ready="1"]');
     await a.click('[data-duel-act="start"]');

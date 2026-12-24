@@ -1,4 +1,4 @@
-// Liga duelu proti lidem v prohlížeči (duel-liga-ui.js, docs/sovicka/98-duel-proti-lidem.md oddíl 98.24): pruh v záložce Lidé, okno Liga
+// Liga duelu proti lidem v prohlížeči (duel-liga-ui.js, docs/sovicka/98-duel-proti-lidem.md oddíl 98.24): pruh v záložce Proti lidem, okno Liga
 // duelu, žebříček, nápověda, profil hráče a záložka Já, okno výsledku skutečné hry dvou oken. Kdo hru proti lidem nemá povolenou, z ligy
 // duelu nic nevidí a na starší databázi nic nespadne. Okna se vejdou na 360×640 i 390×780, světle i tmavě. Snímky: SHOTS_DIR=složka.
 const test = require('node:test');
@@ -163,7 +163,7 @@ test('Liga duelu: záložka Lidé, okno ligy, žebříček, nápověda, Já a pr
     assert.deepEqual(problems, []);
 });
 
-test('Liga duelu: v záložce Lidé se vejde hledání soupeře, liga i přátele, pozvánka má přednost', { skip, timeout: 300000 }, async (t) => {
+test('Liga duelu: v záložce Proti lidem se vejde hledání soupeře, liga i přátele, pozvánka má přednost', { skip, timeout: 300000 }, async (t) => {
     const browser = await launch();
     t.after(() => browser.close());
     const friends = Array.from({ length: 11 }, (_, i) => ({ ...friend, id: `22222222-2222-4222-8222-2222222222${String(i + 10)}`, display_name: i ? `Přítel ${i}` : 'Nejkrásnější přezdívka 24' }));
@@ -203,7 +203,7 @@ test('Liga duelu: kdo hru proti lidem nemá, z ní nic nevidí, a starší datab
         await P.openDuel(tab);
         await tab.waitForSelector('[data-duel="vyber"]');
         await tab.waitForTimeout(800);
-        assert.equal(await tab.$$eval('[data-duel-act="tab"]', list => list.length), 2, `${name}: jen Les a Roboti`);
+        assert.equal(await tab.$$eval('[data-duel-act="tab"]', list => list.length), 0, `${name}: jen boti, bez záložek`);
         await tab.reload();
         await nav.waitForHome(tab);
         await friendProfile(tab);

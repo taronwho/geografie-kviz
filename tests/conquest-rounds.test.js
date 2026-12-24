@@ -209,5 +209,5 @@ test('schema.sql: blok 29 (upozornění na kola) před verzí schématu, verze a
     assert.doesNotMatch(code, /\b(dohrál|dohrála|zahrál|zahrála|jsi|byl|byla|mohl|mohla|chtěl|chtěla)\b/);
     assert.equal((code.match(/'\.\/\?dobyvani=' \|\| \([de]\.g\)\.code/g) || []).length, 2);
     // Nastavení: dlaždice Dobývání zmiňuje i nová upozornění
-    assert.match(app, /pref\('conquest', 'castle', 'Dobývání', 'Upozornění: útoky, pozvánky a konec kola v Dobývání'\)/);
+    assert.match(app, /pref\('conquest', 'castle', 'Dobývání', 'Upozornění: začátek hry, útoky, pozvánky a konec kola v Dobývání'\)/);
 });

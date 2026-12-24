@@ -69,9 +69,11 @@ otevření duelu, do svého dne.
   nepřišlo, řekne proč (dnešní odměny jsou pryč, čtvrtá hra se stejným soupeřem).
 - **Milník** má vlastní velké odhalení nad výsledkem, víc milníků jde po sobě. Oslava nové úrovně na ně počká. Kdo odejde dřív, dostane krátkou
   zprávu. Po hře dohrané při zavřené aplikaci se odhalí nad výběrem soupeře.
-- **Před hrou:** peříčka za výhru u každého soupeře vedle XP a na tlačítku Hrát, kusy na stavbu a věci v řádku nad soupeři (na nízkém
-  telefonu v okně ukazatele, ať zbude místo na obrázky soupeřů). Proti lidem je
-  výhra v řádku nad seznamem přátel, zbývající XP dne ukáže okno.
+- **Proti botům** (záložky podle [98.30](98-duel-proti-lidem.md)) stojí peříčka vedle XP jednou v nadpisu řady podle obtížnosti (`.dv-rank-win`).
+  **Proti lidem** je celá výhra v řádku nad seznamem přátel, i když už je dnešních XP plný počet. Peříčka jsou i na tlačítku Hrát.
+- **Místo na malém telefonu:** s ukazatelem výher je proužek hrdiny nižší a mezery užší a text o odměnách se schová (`.dv-xp-opt`, proti lidem
+  do výšky 700 px, proti botům do 800 px), celý je v okně ukazatele. Řady botů tak mají na 360×640 se záložkami asi 330 px (nejméně 285), na
+  390×780 asi 470 px, a obrázek bota má vždy aspoň 36 px. Seznam přátel ukáže na vyšším telefonu o jeden řádek méně (`WEEK` v `duel-lide-ui.js`).
 - **Ukazatel** „Výhry tento týden 4 ze 7“ s nejbližší odměnou. Po týdenních odměnách ukazuje měsíc a pak čtvrtletí. Klepnutí otevře okno se všemi
   čtyřmi odměnami, tím, co dá výhra, a kolik her s odměnou dnes zbývá.
 - **Bez Hnízda** nic nepřijde a okno výsledku jednou větou řekne proč a kudy na to: první vejce přinese Mudrlant na záložce Dnes, odložené

@@ -858,7 +858,7 @@
         const draw = (html) => { deps.appContent.innerHTML = Karta.glueHtml(html); deps.renderIcons(deps.appContent); deps.updateControlsUI(); return deps.appContent.firstElementChild; };
         const vyber = Vyber.create({
             nestState: deps.nestState, today: deps.today, renderIcons: deps.renderIcons, getPrep: () => save.prep, setPrep: (prep) => { save.prep = prep; persist(); }, getHero: () => save.hero, setHero: (id) => { save.hero = id; persist(); }, newSeed, draw, openCard, openBox, closeBox: () => closeFloat(), shown: (plan) => stockUp(plan),
-            reduced: () => deps.reducedMotion(), speed, odmeny, lide: () => lide,
+            reduced: () => deps.reducedMotion(), speed, odmeny, lide: () => lide, peopleSoon: deps.peopleSoon,
             toast: (text) => deps.showToast(Karta.glue(text)), sound: (name) => deps.sound.play(name), start: (info) => (info.prep.foe === Odmeny.HUMAN ? lide.start(info) : startGame(info))
         });
         const mountGame = () => {
@@ -941,6 +941,7 @@
         };
         const endGame = () => { milniky.flush(); lekce.close(); if (G && G.net) G.net.close(); stopClock(); clearTimeout(sayTimer); sayTimer = 0; if (G) clearTimeout(G.lateTimer); run += 1; if (G) tahani.clear(); pohyb.clear(); G = null; sel = null; busy = false; board.unmount(); };
 
+        const withPeople = () => Boolean(lide || (deps.peopleSoon && deps.peopleSoon()));
         const open = () => {
             // Z hry nebo lekce mohla hráče odvést jiná obrazovka aplikace: rozehraná hra se čte znovu z uložené, lekce se zahodí
             if (G) endGame();
@@ -950,11 +951,13 @@
             deps.setScreen('duel');
             bind();
             tidyCards();
-            if (save.game) { resume(); return; }
+            if (save.game) { vyber.showTab('boti'); resume(); return; }
             // Rozdělaný výběr balíčku zůstává, jinak se začíná výběrem soupeře. Místo balíčku, se kterým se už hrálo (hrano, u přípravy ze
-            // starší verze to jisté není), se proti stejnému soupeři losuje nový: karty jsou vždycky jen na jednu hru
+            // starší verze to jisté není), se proti stejnému soupeři losuje nový: karty jsou vždycky jen na jednu hru. Kdo smí hrát proti
+            // lidem, začíná vždycky výběrem soupeře, a to záložkou Proti lidem (98.30)
             if (!save.prep) newPrep({});
-            else if (save.prep.hrano !== false) newPrep({ foe: save.prep.foe, step: save.prep.foe ? 'prehled' : '' });
+            else if (save.prep.hrano !== false) { const foe = withPeople() ? '' : save.prep.foe; newPrep({ foe, step: foe ? 'prehled' : '' }); }
+            vyber.showTab('lide');
             // Úplně první otevření duelu: rovnou lekce Základy. Kdo už hrál, viděl návod nebo lekci na jiném zařízení, jde na výběr soupeře
             const first = !save.last && !Object.keys(save.tips).length && !lessonSeen('duelZaklady');
             if (first) { startLesson('zaklady'); return; }
@@ -1047,13 +1050,15 @@
             if (!G && deps.getScreen() === 'duel' && !(save.prep || {}).foe) vyber.render();
             return lide;
         };
+        // Hra proti lidem se nenačetla (bez sítě, nebo ji účet už nemá): výběr soupeře ukáže boty
+        const noPeople = () => { if (!G && deps.getScreen() === 'duel' && !(save.prep || {}).foe) vyber.render(); };
         // Výběr kamaráda: z nabídky hry s botem (ta zůstane uložená) i z okna výsledku
         const showPeople = () => { closeFloat(); if (G) endGame(); if (!save.prep || save.prep.foe) newPrep({}); vyber.showTab('lide'); vyber.render(); };
 
         // Míchání před Odvetou je pro aplikaci součást hry: oslavy, obnovení na novou verzi i odkaz z pozvánky počkají
         const mixing = () => Boolean(lide && lide.mixing() && deps.getScreen() === 'duel');
 
-        return { open, back, leave, place, revealing: () => milniky.busy(), isPlaying: () => isPlaying() || mixing(), withHuman: () => withHuman() || mixing(), joinPeople, showPeople, openGuided, news, board: () => board, state: () => (G ? G.st : null), openCard };
+        return { open, back, leave, place, revealing: () => milniky.busy(), isPlaying: () => isPlaying() || mixing(), withHuman: () => withHuman() || mixing(), joinPeople, noPeople, showPeople, openGuided, news, board: () => board, state: () => (G ? G.st : null), openCard };
     };
 
     return { SAVE_V, HOLD_MS, THINK_MS, parseSave, rematchOf, whyNoPlay, whyNoAttack, whyNotTarget, createController };

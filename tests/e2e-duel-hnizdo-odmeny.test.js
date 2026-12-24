@@ -86,7 +86,7 @@ test('Odměny do Hnízda: první výhra dne dá peříčka, materiál a věci, z
     // Před další hrou: druhá výhra dne je menší a dá jeden kus na stavbu
     await tab.click('[data-duel-act="other-foe"]');
     await tab.waitForSelector('[data-duel="vyber"]');
-    assert.deepEqual(await tab.$$eval('.dv-foe-nest', list => list.map(el => el.getAttribute('aria-label').replace(/\u00a0/g, ' '))), [6, 6, 13, 13, 19, 19].map(n => `výhra ${n} peříček do Hnízda`));
+    assert.deepEqual(await tab.$$eval('.dv-foe-nest', list => list.map(el => el.getAttribute('aria-label').replace(/\u00a0/g, ' '))), [6, 13, 19].map(n => `výhra ${n} peříček do Hnízda`));
     assert.match(plain(await tab.innerText('[data-duel-xp]')), /Výhra dá i 1 kus na stavbu do Hnízda\.$/);
     assert.equal(plain(await tab.innerText('.dg-week')), 'Výhry tento týden 2 ze 3 Další odměna: posilovač');
     // Po novém spuštění nic podruhé
@@ -218,10 +218,6 @@ for (const { name, ...screen } of SCREENS) {
         await shot(next.tab, `okno-odmen-${name}`);
         await P.assertFits(next.tab, `${name} okno odměn`);
         await next.tab.click('.du-box [data-duel-act="close"]');
-        await next.tab.click('[data-duel-act="tab"][data-id="robot"]');
-        await next.tab.waitForFunction(() => document.querySelectorAll('.dv-foe-robot').length === 3);
-        await shot(next.tab, `roboti-${name}`);
-        await P.assertFits(next.tab, `${name} roboti`);
         await next.tab.click('[data-duel-act="foe"][data-id="super"]');
         await next.tab.waitForSelector('[data-duel="balicek"][data-ready="1"]');
         assert.equal(plain(await next.tab.innerText('.dv-play')), 'Hrát výhra 100 XP 24');

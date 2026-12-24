@@ -271,7 +271,7 @@
             const ended = state().stav === 'konec';
             open = false;
             if (ended) search.stop();
-            if (ui.saved()) resumeBot(); else { ui.newPrep({}); ui.showTab('les'); ui.render(); }
+            if (ui.saved()) resumeBot(); else { ui.newPrep({}); ui.showTab('boti'); ui.render(); }
             search.wake();
             placeChip();
         };
@@ -298,7 +298,7 @@
             ui.openBox(`<h2>Máš rozehranou hru</h2><p class="du-box-note">Soupeř je ${esc(ui.saved().name)}. Když začneš novou hru s botem, tahle zmizí.</p>${button('bot-dohrat', 'Dohrát ji', { icon: 'play' })}${button('bot-nova', 'Začít novou', { cls: LIGHT })}`, 'Máš rozehranou hru');
         };
 
-        // --- Řádky v záložce Lidé ---
+        // --- Řádky v záložce Proti lidem ---
         const row = (act, icon, title, text) => `<button type="button" class="dx-friend dx-hl-radek" data-duel-act="${act}"><span class="dx-hl-ikona"><i data-lucide="${icon}"></i></span><span class="dx-name"><b>${esc(title)}</b><small>${esc(text)}</small></span><i data-lucide="chevron-right"></i></button>`;
         const rows = () => {
             const saved = ui.saved();
