@@ -113,7 +113,7 @@ Hádání druhu nebude. Super vzácných a legendárních vajec se změna netýk
 |---|---|
 | `nest.js` nové běžné vejce po vychladnutí a odletu | běžné, `eggSpec` |
 | `nest.js` lepší věc ze hry (`BETTER_POOL` vejce) | vzácné, s `SUPER_FROM_RARE` super |
-| `nest.js` série 30 dní | vzácné, s `STREAK_RARE_SUPER` 2 % super |
+| `nest-serie.js` každých 30 dní série (oddíl 107) | vzácné, s `STREAK_RARE_SUPER` 2 % super |
 | `nest.js` série 100 a 365 dní, sváteční, půlnoční | jen super (netýká se) |
 | `nest.js` turnaj | vzácné, s `TOURNAMENT_SUPER` 25, 15, 10 % super |
 | `nest.js` truhly | `CHEST_RARE` 20 a 60 %, `CHEST_SUPER` 1 a 3 %, jinak běžné |

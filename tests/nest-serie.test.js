@@ -77,6 +77,25 @@ test('zachráněný den: počítají se odehrané dny, takže se vejce o ten den
     }
 });
 
+test('zařízení si pamatuje jen posledních 120 dní Kvízu dne: vejce chodí dál po 30 dnech, i když účet zrovna není dostupný', () => {
+    for (const account of [true, false]) {
+        let s = player();
+        const got = [];
+        for (let n = 1; n <= 300; n++) {
+            const played = span(Math.max(1, n - 119), n);
+            const r = play(s, n, played, { streak: account || n % 3 ? n : played.length });
+            for (const [key] of eggs(r)) got.push([n, key]);
+            s = clear(r.state, n);
+        }
+        assert.deepEqual(got.map(([n]) => n), Array.from({ length: 10 }, (_, i) => 30 * (i + 1)), account ? 'účet' : 'střídavě bez účtu');
+    }
+    // Host bez účtu: víc než 120 dní série hra nezná
+    let s = player();
+    const host = [];
+    for (let n = 1; n <= 240; n++) { const r = play(s, n, span(Math.max(1, n - 119), n)); for (const [key] of eggs(r)) host.push([n, key]); s = clear(r.state, n); }
+    assert.deepEqual(host.map(([n]) => n), Array.from({ length: 8 }, (_, i) => 30 * (i + 1)));
+});
+
 test('přerušení se nikdy nevyplatí víc než udržení a rychleji než jednou za 30 dní vejce nepřijde', () => {
     let seed = 7;
     const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
@@ -231,7 +250,20 @@ test('klíče a id vajec projdou starší verzí i kontrolami serveru a vejce ne
     assert.match(key, /^[a-z0-9|:-]{1,90}$/, 'starší verze klíč nezahodí');
     const fresh = play(run(1, 59, () => true).state, 60, span(1, 60)).state;
     const c = fresh.c[id];
-    assert.equal(c.sp, '', 'druh se do vejce nezapíše');
+    assert.equal(c.sp, '', 'co se vylíhne, rozhodne až líhnutí');
+    // Základní druh (re.s) určuje jen vzhled skořápky (oddíl 82): název a text jsou pro všechny druhy stejné a nejmenují ho
+    const ready = run(1, 59, () => true).state;
+    const kinds = new Set();
+    const texts = new Set();
+    for (let i = 0; i < 60; i++) {
+        const r = Nest.reward(ready, 'kviz', { today: at(60), seed: `hrac-${i}`, streak: 60, now: 1, run: { played: span(1, 60), saved: [] } });
+        const egg = r.eggs.find(e => e.key === key);
+        if (!egg || Nest.isSuperEgg(r.state.c[egg.id].eg)) continue;
+        kinds.add(r.state.c[egg.id].re.s);
+        texts.add(`${Nest.eggName(r.state.c[egg.id])} ${Nest.originOf(r.state, egg.id).text}`);
+    }
+    assert.ok(kinds.size > 5, `různé druhy (${kinds.size})`);
+    assert.deepEqual([...texts], ['Přírodní vzácné vejce Za sérii v Kvízu dne']);
     assert.equal(Nest.eggTier(c), 'vzacne');
     assert.equal(Nest.originOf(fresh, id).text, 'Za sérii v Kvízu dne');
     // Aplikace posílá dny série, ze kterých se násobek pozná
