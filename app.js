@@ -2135,7 +2135,7 @@
         const text = kind === 'unsupported' && pushState.ios ? PUSH_TEXTS.iphone : PUSH_TEXTS[kind];
         if (kind === 'unsupported') return `<div class="flex min-h-[3rem] items-center gap-3 px-3 py-2"><i data-lucide="bell-off" class="h-5 w-5 shrink-0 text-slate-500 dark:text-slate-400"></i><span class="min-w-0 flex-1"><span class="block text-[13px] font-black leading-tight text-slate-800 dark:text-slate-100">Upozornění</span><span class="mt-0.5 block text-[11px] font-semibold leading-snug text-slate-500 dark:text-slate-400">${text}</span></span></div>`;
         const on = kind === 'on';
-        // Co posílat: malé přepínací dlaždice (ikona a popisek: turnaje, výzvy, Dobývání: útoky, pozvánky a konec kola) vedle spínače upozornění, ne další řádek –
+        // Co posílat: malé přepínací dlaždice (ikona a popisek: turnaje, výzvy, Dobývání: začátek hry, útoky, pozvánky a konec kola) vedle spínače upozornění, ne další řádek –
         // karta Hra se šestnácti barevnými tématy se tak i se zapnutými upozorněními vejde bez posouvání (390×780 i 360×640).
         // Dlaždice Dobývání jen s databází, která volbu zná (schéma 23, Push.getPrefs vrátí conquest true/false), dlaždice Hnízdo (nemoc
         // a hrozící odlet, docs/sovicka/38-upozorneni.md) od schématu 62 (hnizdo true/false). S dlaždicemi (44 px, popisek 9 px) má spínač

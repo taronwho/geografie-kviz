@@ -1012,12 +1012,13 @@ test('přehrání podle období a odměny (jen poctivá hra, poslední místo be
     assert.deepEqual(C.rewardFor({ place: 3, players: 4, eligible: true }), { badge: false, xp: 50 });
     assert.deepEqual(C.rewardFor({ place: 3, players: 3, eligible: true }), { badge: false, xp: 0 });
     assert.deepEqual(C.rewardFor({ place: 2, players: 2, eligible: true }), { badge: false, xp: 0 });
-    assert.deepEqual(C.rewardFor({ place: 1, players: 2, eligible: false }), { badge: false, xp: 0 });
-    // Hra s boty (blok 42): XP podle nejsilnějšího bota
+    assert.deepEqual(C.rewardFor({ place: 1, players: 2, eligible: false }), { badge: false, xp: 0, reason: 'stara' });
+    // Hra s boty (blok 42, schéma 108): XP podle průměru botů
     assert.deepEqual(C.rewardFor({ place: 1, players: 3, eligible: true, xp_share: 20 }), { badge: true, xp: 30, share: 20 });
     assert.deepEqual(C.rewardFor({ place: 2, players: 3, eligible: true, xp_share: 50 }), { badge: false, xp: 50, share: 50 });
     assert.deepEqual(C.rewardFor({ place: 1, players: 3, eligible: true, xp_share: 100 }), { badge: true, xp: 150 });
-    assert.deepEqual([C.botXpShare([]), C.botXpShare(['easy', 'easy']), C.botXpShare(['easy', 'medium']), C.botXpShare(['medium', 'hard', 'easy'])], [100, 20, 50, 100]);
+    assert.deepEqual([C.botXpShare([]), C.botXpShare(['easy', 'easy']), C.botXpShare(['easy', 'medium']), C.botXpShare(['medium', 'hard', 'easy'])], [100, 20, 35, 57]);
+    assert.equal(C.botXpShare(['hard', 'easy', 'easy']), 47, 'jeden Super Mudrlant a dvě Mudrlátka nedají plné XP');
     assert.deepEqual(C.BOT_LEVELS.map(level => [level.id, level.name, level.xp]), [['easy', 'Mudrlátko', 20], ['medium', 'Mudrlant', 50], ['hard', 'Super Mudrlant', 100]]);
     assert.deepEqual(C.BOT_ART, { easy: 'rmudra', medium: 'rmudrl', hard: 'rsuper' }, 'Robosovy obtížností (docs/OBRAZKY.md §37, č. 459–461)');
     for (const id of Object.values(C.BOT_ART)) assert.ok(require('node:fs').existsSync(`icons/avatars/${id}.webp`), id);
@@ -1026,7 +1027,7 @@ test('přehrání podle období a odměny (jen poctivá hra, poslední místo be
     assert.equal(C.botBadgeHtml(null), '', 'člověk štítek nemá');
     assert.deepEqual(C.botLevelsOf({ easy: 1, hard: 2, medium: 'x' }), ['easy', 'hard', 'hard']);
     const dialog = C.botsDialogHtml({ counts: { easy: 1 }, max: 1, have: ['medium'], lobby: true });
-    assert.match(dialog, /XP za hru: 50 %/, 'počítá i s boty, kteří už ve hře jsou');
+    assert.match(dialog, /XP za hru: 35 %/, 'průměr počítá i s boty, kteří už ve hře jsou');
     assert.match(dialog, /data-cq-bot-step="hard" data-delta="1" disabled/, 'nad volná místa ne');
 });
 
@@ -1146,8 +1147,9 @@ test('bitvy o území (blok 25): obléhané území na mapě, okno bitvy s varov
     assert.match(C.battleWaitHtml(view, siege, { correct: false, now: NOW }), /Tuhle bitvu už nevyhraješ/);
     // Proč se čeká: ještě někdo odpovídá / přidání do bitvy je otevřené (jen já jsem odpověděl) / už se vyhodnocuje
     assert.match(wait, /data-cq-wait-why[^>]*>Ještě odpovídá: Petr\./);
-    const alone = C.battleWaitHtml(view, { ...siege, started_at: at(-4), participants: [fighter('A', 'Jana', 0, 'cervena', { me: true, answered: true })] }, { correct: false, now: NOW });
-    assert.match(alone.replace(/\s+/g, ' '), /Do bitvy se ještě mohou přidat sousední hráči \(ještě <span class="tabular-nums" data-cq-until="\d+">0:06<\/span>\)\./);
+    const bots = { ...view, players: view.players.map(player => (player.id === 'B' ? { ...player, bot: 'medium' } : player)) };
+    const alone = C.battleWaitHtml(bots, { ...siege, started_at: at(-4), participants: [fighter('A', 'Jana', 0, 'cervena', { me: true, answered: true })] }, { correct: false, now: NOW });
+    assert.match(alone.replace(/\s+/g, ' '), /Do bitvy se ještě můžou přidat boti \(ještě <span class="tabular-nums" data-cq-until="\d+">0:06<\/span>\)\./);
     assert.match(C.battleWaitHtml(view, { ...siege, started_at: at(-11), participants: [fighter('A', 'Jana', 0, 'cervena', { me: true, answered: true })] }, { correct: false, now: NOW }), /Bitva se právě vyhodnocuje\./);
     // Výsledek: vítěz s časem, pomalejší správná odpověď, špatně a bez odpovědi
     const resolved = { ...siege, status: 'resolved', outcome: 'capture', participants: [

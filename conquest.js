@@ -2065,15 +2065,30 @@
         const used = new Set(((avoid && avoid.answers) || []).map(namePlain));
         const last = ((avoid && (avoid.forms || avoid.families)) || []).slice(-1)[0] || null;
         const none = new Set();
-        const passes = avoid ? [{ fresh: true, varied: true }, { fresh: true, varied: false }, { fresh: false, varied: false }] : [{ fresh: false, varied: false }];
-        for (const pass of passes) {
-            for (const form of order) {
-                if (pass.varied && form.id === last && order.length > 1) continue;
-                const question = form.build(ctx, pass.fresh ? used : none);
+        // Jeden průchod formami území: varied = ne stejná forma jako minule, skip = odpovědi, které už padly
+        const pick = (from, list, skip, varied) => {
+            for (const form of list) {
+                if (varied && form.id === last && list.length > 1) continue;
+                const question = form.build(from, skip);
                 if (question) return finish({ ...question, form: question.form || form.id });
             }
+            return null;
+        };
+        if (!avoid) return pick(ctx, order, none, false);
+        const fresh = pick(ctx, order, used, true) || pick(ctx, order, used, false);
+        if (fresh) return fresh;
+        // Malé území (Gambie, Katar) má jen pár odpovědí: než by se některá opakovala, přijde otázka ze sousedního území (near = jeho
+        // název do záhlaví otázky). Odpovědí nesmí být napadené území, to by záhlaví prozradilo
+        const nearUsed = new Set([...used, namePlain(item.n)]);
+        const around = [...(item.nb || [])].map(id => [rng(), indexMap(data).byId.get(id)]).filter(row => row[1]).sort((a, b) => a[0] - b[0]);
+        for (const [, near] of around) {
+            const nearCtx = contextOf(data, near, lv, topics, rng);
+            const nearForms = readyForms(nearCtx, local).filter(form => !only || form.id === only);
+            const nearOrder = weightedOrder(nearForms, formShares(nearForms, lv), rng);
+            const question = pick(nearCtx, nearOrder, nearUsed, true) || pick(nearCtx, nearOrder, nearUsed, false);
+            if (question) return { ...question, near: near.n };
         }
-        return null;
+        return pick(ctx, order, none, false);
     };
 
     // --- Doplnění otázky Mudrlanta obsahem z hlavní hry ---
@@ -3624,12 +3639,16 @@
         return next.image || next.text || next.facts || next.clue ? next : null;
     };
     const cleanQuestion = (question) => {
-        const choices = question.choices.map(choice => (choice && typeof choice === 'object' ? choice : { label: String(choice ?? '') }));
-        const mapped = choices.every(choice => Array.isArray(choice.point) && Number.isFinite(choice.point[0]) && Number.isFinite(choice.point[1]));
-        return { ...question, choices, content: cleanContent(question.content), kind: question.kind === 'map' && !mapped ? 'text' : question.kind };
+        const text = (value) => (typeof value === 'string' || typeof value === 'number' ? String(value) : '');
+        const choices = (Array.isArray(question.choices) ? question.choices : []).map(choice => (choice && typeof choice === 'object' ? { ...choice, label: text(choice.label) } : { label: text(choice) }));
+        const mapped = Boolean(choices.length) && choices.every(choice => Array.isArray(choice.point) && Number.isFinite(choice.point[0]) && Number.isFinite(choice.point[1]));
+        return { ...question, prompt: text(question.prompt), difficulty: [1, 2, 3].includes(question.difficulty) ? question.difficulty : 1, choices, content: cleanContent(question.content), kind: question.kind === 'map' && !mapped ? 'text' : question.kind };
     };
     const questionHtml = (question, { title, item, data, answered = null, kind = 'attack', correctIndex = null, battle = null, view = null, footer = '', compact = false, fifty = null, removed = null, fresh = false, photos = {} }) => {
         question = cleanQuestion(question);
+        // Otázka ze sousedního území (malé území už nemá novou odpověď): záhlaví řekne kterého a mapová otázka ukáže jeho mapu
+        if (typeof question.near === 'string' && question.near) title = `${title} · soused: ${question.near}`;
+        if (question.territory && data) item = indexMap(data).byId.get(question.territory) || item;
         const right = rightIndex(question, correctIndex);
         const gone = new Set(removed || []);
         const stars = starsHtml(question.difficulty);

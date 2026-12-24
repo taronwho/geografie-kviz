@@ -56,7 +56,7 @@
     // null (nic zvláštního). players = kolik hráčů ve hře je (méně než 2 = počítá se s max), minutes = délka hry, left a rule = rewards_left
     // a reward_rule ze serveru (null = databáze před schématem 108, platí její starší pravidlo)
     const note = ({ players = 0, max = 2, minutes = 0, left = null, rule = null }) => {
-        const duo = (players >= 2 ? players : max) === 2;
+        const duo = rule ? rule !== 'ok' : (players >= 2 ? players : max) === 2;
         if (!Number.isInteger(left) && !rule) return duo && minutes < OLD_DUO_MINUTES ? { tone: 'warn', text: 'Ve dvou je odměna, jen když je hra aspoň na den.' } : null;
         if (left === 0 && minutes < LONG_MINUTES) return { tone: 'warn', text: `Dnes už máš odměnu za ${DAILY} hry. Když hra skončí dnes, bude bez ní.` };
         if (rule === 'kratka') return { tone: 'warn', text: `Bez odměny: hra ve dvou musí trvat aspoň ${DUO_MINUTES} minut.` };

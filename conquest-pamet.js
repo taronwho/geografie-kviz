@@ -11,7 +11,8 @@
     'use strict';
     const KEY = 'mudrlant.conquestAsked';
     const GAMES = 20; // her v paměti
-    const PINS = 12; // nezodpovězených otázek v jedné hře
+    const PINS = 6; // nezodpovězených otázek v jedné hře (nejnovější)
+    const PIN_GAMES = 5; // nezodpovězené otázky si pamatují jen naposledy hrané hry (popis může mít i několik kB)
     const list = (value) => (Array.isArray(value) ? value.map(String) : []);
     // Místo otázky na mapě: území, stupeň opevnění a druh tahu (všechny stavby dostávají stejnou otázku)
     const placeOf = (territory, level, kind) => `${territory}|${level || 0}|${kind === 'attack' ? 'attack' : 'fortify'}`;
@@ -32,7 +33,8 @@
                 const next = change(entry(games, id));
                 games[id] = { a: next.answers.filter(Boolean).slice(-300), f: next.forms.filter(Boolean).slice(-6), t: Date.now(),
                     ...(Object.keys(next.pins).length ? { p: Object.fromEntries(Object.entries(next.pins).slice(-PINS)) } : {}) };
-                s.setItem(KEY, JSON.stringify(Object.fromEntries(Object.entries(games).sort((x, y) => ((y[1] || {}).t || 0) - ((x[1] || {}).t || 0)).slice(0, GAMES))));
+                const kept = Object.entries(games).sort((x, y) => ((y[1] || {}).t || 0) - ((x[1] || {}).t || 0)).slice(0, GAMES);
+                s.setItem(KEY, JSON.stringify(Object.fromEntries(kept.map(([key, row], i) => { if (i < PIN_GAMES || !row || !row.p) return [key, row]; const { p, ...rest } = row; return [key, rest]; }))));
             } catch (error) { /* bez úložiště se jen může otázka zopakovat */ }
         };
         // Co se už nemá ptát: zodpovězené otázky a ty, které čekají jinde na mapě
