@@ -271,7 +271,7 @@ const CLAIMS = {
     rumenice: () => { const g = pos(); const w = g.put(1, 'rumenice'); const u = g.put(0, 'vyr'); g.set(st => { st.p[0].board[0].h = 30; }); g.attack(u, w); eq(g.h(u), 30 - 3 - 1); },
     tesarik: () => { claims.skryty('tesarik'); vedeni('tesarik', (g, c, on) => eq(c.a, 2 + on * 2)); },
     golias: () => claims.pancir('golias'),
-    dracek: () => { const g = pos(); const a = g.put(1, DUMMY); const b = g.put(1, 'vyrecek'); const mine = g.put(0, 'kos'); g.play('dracek'); eq(g.h(a), 3); eq(g.h(b), 3, 'i skrytý'); eq(g.h(mine), 3); },
+    dracek: () => { claims.prelet('dracek'); const g = pos(); const a = g.put(1, DUMMY); const b = g.put(1, 'vyrecek'); const mine = g.put(0, 'kos'); g.play('dracek'); eq(g.h(a), 3); eq(g.h(b), 3, 'i skrytý'); eq(g.h(mine), 3); },
     fenix: () => { const g = pos(); const t = g.put(1, 'fenix'); g.attack(g.put(0, DUMMY), t); eq(g.h(t), 3); g.attack(g.put(0, DUMMY), t); eq(g.unit(t), undefined); const b = pos(); const u = b.put(0, 'fenix'); b.attack(u, b.put(1, DUMMY)); eq(b.h(u), 3); assert.deepEqual(b.targets(u), []); b.round(); assert.ok(b.targets(u).length); },
     robot: () => { const g = pos(); const b = g.put(0, 'husa'); g.put(0, 'robot'); g.set(st => { st.p[0].board[0].h = 1; }); g.end(); eq(g.h(b), 3); },
     noh: () => { const g = pos(); const cheap = g.put(1, 'husa'); const big = g.put(1, 'pelikan'); const u = D.giveCard(g.st, 0, { id: 'noh' }); assert.deepEqual(D.rules.playTargets(u.state, 0, { id: 'noh' }).map(c => c.u), [cheap]); g.play('noh', cheap); eq(g.unit(cheap), undefined); eq(g.side(1).hand.at(-1).id, 'husa'); assert.ok(g.unit(big)); },
