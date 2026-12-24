@@ -232,6 +232,10 @@
                 <div class="grid grid-cols-2 gap-2"><button type="button" data-gift-back${xb(f.burza)} class="${BTN_SOFT}"><i data-lucide="chevron-left" class="h-4 w-4"></i>Zpět</button><button type="button" data-gift-yes ${ready && !f.busy ? '' : 'disabled'} class="${BTN}"><i data-lucide="${f.busy ? 'loader' : 'send'}" class="h-4 w-4${f.busy ? ' motion-safe:animate-spin' : ''}"></i>${f.busy ? 'Posílám' : 'Darovat'}</button></div>
             </div>`, onGift);
         };
+        // Odeslání daru, výměny, karty i na Burzu jde přes Nest.sendOnce (nest-presuny.js): věc odejde, jen když ji server opravdu drží.
+        // keep = uloží stav po zápisu starého návratu, NOT_SENT = věta, když server nabídku nezapsal
+        const keep = (r) => { if (r.ok && r.state !== load()) save(r.state); };
+        const NOT_SENT = 'Nabídka se neodeslala, všechno zůstává u tebe. Zkus to znovu.';
         const sendGift = async () => {
             const f = giftFlow;
             const api = tradeApi();
@@ -241,13 +245,16 @@
             f.busy = true; f.error = '';
             drawGiftConfirm();
             try {
-                const row = await api.send({ to: f.to.id, key: offer.key, creature: f.id });
+                const { offer: sent, row } = await Nest.sendOnce({
+                    prepare: () => Nest.prepareGift(load(), f.id, today()), send: (o) => api.send({ to: f.to.id, key: o.key, creature: f.id }),
+                    away: Nest.giftAway, back: (old) => keep(Nest.giftBack(load(), old, today(), now())), fail: 'Dárek se neodeslal, zůstává u tebe. Zkus to znovu.'
+                });
                 // Server dar zapsal: teprve teď tvor zmizí (stejný klíč odeslaný dřív jinde vrátí původní dar a jeho příjemce)
-                const out = Nest.giftOut(load(), { id: f.id, key: row.key || offer.key, to: row.to || f.to.display_name }, today(), now());
+                const out = Nest.giftOut(load(), { id: f.id, key: row.key || sent.key, to: row.to || f.to.display_name, made: row.created_at }, today(), now());
                 if (out.ok && out.changed) save(out.state);
                 giftFlow = null;
                 if (f.burza) openBurza('friends', { friends: 'gifts' }); else deps.closeDialog();
-                deps.showToast(`Dárek je na cestě: ${row.dup ? row.to : f.to.display_name}`);
+                deps.showToast(row.dup && ['declined', 'expired'].includes(row.status) ? 'Dárek nikdo nepřijal. Vezmi si ho zpátky v Dárcích.' : `Dárek je na cestě: ${row.dup ? row.to : f.to.display_name}`);
                 render();
             } catch (e) {
                 if (!giftFlow) return;
@@ -393,7 +400,7 @@
                     // Přijetí: karta a mladý tvor od Mudrlanta přes giftRowIn (oddíl 34b), vejce a dospělý jako dřív
                     const got = item.kind === 'in'
                         ? Nest.giftRowIn(load(), { ...row, id: gid }, today(), now())
-                        : Nest.giftBack(load(), { id: gid, key: row.key, creature: row.creature, payload: row.payload }, today(), now());
+                        : Nest.giftBack(load(), { ...row, id: gid }, today(), now());
                     if (!got.ok) throw new Error(got.reason);
                     save(got.state);
                     if (item.kind === 'in') box.data.got = [...box.data.got, { ...row, status: 'claimed' }];
@@ -548,9 +555,12 @@
             f.busy = true; f.error = '';
             drawTrade();
             try {
-                const row = await api.offer({ to: f.to.id, key: offer.key, creature: f.id, want: f.want || '' });
+                const { offer: sent, row } = await Nest.sendOnce({
+                    prepare: () => Nest.prepareTrade(load(), f.id, today()), send: (o) => api.offer({ to: f.to.id, key: o.key, creature: f.id, want: f.want || '' }),
+                    away: Nest.tradeAway, back: (old) => keep(Nest.tradeBack(load(), old, today(), now())), fail: NOT_SENT
+                });
                 // Server nabídku zapsal: teprve teď jde tvor do úschovy
-                const out = Nest.tradeOut(load(), { id: f.id, key: row.key || offer.key, to: row.to || f.to.display_name }, today(), now());
+                const out = Nest.tradeOut(load(), { id: f.id, key: row.key || sent.key, to: row.to || f.to.display_name, made: row.created_at }, today(), now());
                 if (out.ok && out.changed) save(out.state);
                 tradeFlow = null;
                 if (f.burza) openBurza('friends', { friends: 'trades' }); else deps.closeDialog();
@@ -681,8 +691,8 @@
             try {
                 const res = await api.accept({ id: p.row.id, key, creature: p.mine });
                 // Server výměnu zapsal: můj tvor odejde, kamarádův přijde (pevné klíče, podruhé nic nepřidají)
-                const out = Nest.tradeOut(load(), { id: p.mine, key: res.back_key || key, to: p.row.from }, today(), now());
-                const got = Nest.tradeIn(out.ok ? out.state : load(), { id: p.row.id, from: p.row.from, creature: p.row.creature, payload: res.payload || p.row.payload, avoid: res.back_key || key }, today(), now());
+                const out = Nest.tradeOut(load(), { id: p.mine, key: res.back_key || key, to: p.row.from, made: res.done_at }, today(), now());
+                const got = Nest.tradeIn(out.ok ? out.state : load(), { id: p.row.id, from: p.row.from, creature: p.row.creature, payload: res.payload || p.row.payload, avoid: res.back_key || key, made: p.row.created_at }, today(), now());
                 if (!got.ok) throw new Error(got.reason);
                 save(got.state);
                 const c = got.state.c[got.id];
@@ -921,9 +931,12 @@
             f.busy = true; f.error = '';
             drawCardTrade();
             try {
-                const row = await api.cardOffer({ to: f.to.id, key: offer.key, card: f.ref, want: f.want || '' });
+                const { offer: sent, row } = await Nest.sendOnce({
+                    prepare: () => Nest.prepareCardTrade(load(), f.ref, today()), send: (o) => api.cardOffer({ to: f.to.id, key: o.key, card: f.ref, want: f.want || '' }),
+                    away: Nest.tradeAway, back: (old) => keep(Nest.cardBack(load(), old, today())), fail: NOT_SENT
+                });
                 // Server nabídku zapsal: teprve teď jde karta do úschovy
-                const out = Nest.tradeCardOut(load(), { ref: f.ref, key: row.key || offer.key }, today(), now());
+                const out = Nest.tradeCardOut(load(), { ref: f.ref, key: row.key || sent.key }, today(), now());
                 if (out.ok && out.changed) save(out.state);
                 cardFlow = null;
                 if (f.back === 'burza') openBurza('friends', { friends: 'trades' }); else deps.closeDialog();
@@ -1137,6 +1150,8 @@
         const auctionText = (row) => `${row.bid ? `Nejvyšší příhoz ${row.bid}` : 'Zatím bez příhozu'}, konec ${whenText(row.ends_at)}`;
         // Srovnání se serverem (moje nabídky, koupě a příhozy): úschova, prodané (cena), vrácené, koupené a vyhrané, blokované příhozy
         const marketNews = (r) => [r.sold ? `prodáno ${r.sold}` : '', r.won ? `vyhraná dražba ${r.won}` : '', r.bought ? `koupeno ${r.bought}` : '', r.back ? `vráceno ${r.back}` : ''].filter(Boolean);
+        // Překreslení po odpovědi serveru: jen když je Hnízdo pořád na obrazovce (hráč mezitím mohl odejít jinam)
+        const repaint = () => { if (typeof document === 'undefined' || document.querySelector('[data-nest-screen]')) render(); };
         const syncMarket = (mine) => {
             if (!mine) return;
             const r = Nest.reconcileMarket(load(), mine, today(), now());
@@ -1145,17 +1160,50 @@
             // Vyhraná dražba balíčku od Mudrlanta (blok 68): obsah už je v Hnízdě, rozbalí se v Burze (koupě na jiném zařízení jen větou)
             for (const x of r.boxes || []) if (x.mode === 'auction' && wrapOn()) boxQueue.push(boxUnwrap(x, 'Vyhraná dražba: balíček je tvůj'));
             // Nejdřív překreslit (může ohlásit kartu v Albu), pak hláška o burze, ať ji nic nepřepíše
-            render();
+            repaint();
             const news = marketNews(r);
             if (news.length) deps.showToast(`Burza: ${news.join(', ')}. Vše je v Hnízdě.`);
         };
-        // Po otevření Hnízda nebo Sovího lesa: peníze a tvorové z burzy se připíšou hned (nejvýš jednou za minutu, bez čekání na okno Burzy)
+        // Po otevření Hnízda nebo Sovího lesa: peníze a tvorové z burzy se připíšou hned (nejvýš jednou za minutu, bez čekání na okno Burzy),
+        // dary a výměny s kamarády nejvýš jednou za FRIENDS_SYNC_MS (oddíl 104). Otevřená Burza se o obojí stará sama
+        const FRIENDS_SYNC_MS = 600000;
         let marketSyncAt = 0;
+        let friendsSyncAt = 0;
         const entryMarketSync = async () => {
             const api = tradeApi();
-            if (!api || !api.marketMine || !api.signed() || now() - marketSyncAt < 60000) return;
-            marketSyncAt = now();
-            try { syncMarket(await api.marketMine()); } catch (e) { /* bez sítě to zkusí příště */ }
+            if (!api || !api.signed()) return;
+            if (api.marketMine && now() - marketSyncAt >= 60000) {
+                marketSyncAt = now();
+                try { syncMarket(await api.marketMine()); } catch (e) { /* bez sítě to zkusí příště */ }
+            }
+            if (now() - friendsSyncAt < FRIENDS_SYNC_MS || burzaOn()) return;
+            friendsSyncAt = now();
+            const r = applyFriends(await friendsData(api));
+            if (r.changed) repaint();
+            if (r.got) deps.showToast('Výměna s kamarádem je hotová. Vše je v Hnízdě.');
+        };
+        // Výměny tvorů a karet, dárky a výměna čehokoliv ze serveru naráz (null = nepodařilo se, terr a ierr = proč)
+        const friendsData = async (api) => {
+            const out = { terr: '', ierr: '' };
+            const get = (fn, err, text) => (fn ? fn().catch((e) => { out[err] = out[err] || (e && e.message) || text; return null; }) : null);
+            const T_FAIL = 'Výměny se nepodařilo načíst.';
+            [out.data, out.cdata, out.idata, out.sdata] = await Promise.all([
+                get(api.trades, 'terr', T_FAIL), get(api.cardTrades, 'terr', T_FAIL), get(api.inbox, 'ierr', 'Dárky se nepodařilo načíst.'),
+                get(swapOn() && api.swap ? api.swap.inbox : null, 'terr', T_FAIL)
+            ]);
+            return out;
+        };
+        // Srovnání se serverem (úschova, tvorové a karty z hotových výměn, návrat nevyřízených nabídek, odeslané dary zmizí, ztracené
+        // přijetí daru se doplní). got = kolik věcí přibylo z výměn
+        const applyFriends = ({ data, cdata, idata, sdata }) => {
+            let changed = false;
+            let got = 0;
+            const put = (r, n = 0) => { if (r.changed) { save(r.state); changed = true; got += n; } };
+            if (data) { const r = Nest.reconcileTrades(load(), data, today(), now()); put(r, r.got.length); }
+            if (cdata) { const r = Nest.reconcileCardTrades(load(), cdata, today(), now()); put(r, r.got.length); }
+            if (idata) put(Nest.reconcileGifts(load(), idata, today(), now()));
+            if (sdata) { const r = Nest.reconcileSwaps(load(), sdata, today(), now()); put(r, r.got.c.length + r.got.k.length + (r.got.f || Object.keys(r.got.i).length ? 1 : 0)); }
+            return { changed, got };
         };
         // ----- Okno Burza (přání hráče 6. 12. 2026): jedno okno přes celou výšku místo tří ve Víc (Dárky, Výměny, Burza). Záložky
         // Nabídky, Moje, Kamarádi (Výměny | Dárky) a Historie (Burza | Kamarádi), HTML v nest-burza-ui.js. Po otevření se naráz načte
@@ -1201,30 +1249,17 @@
             showBoxQueue();
             if (b.tab === 'hist' && b.hist === 'market') await loadHistory(box); else await loadMarketList(box);
         };
-        // Výměny tvorů, výměny karet a dárky naráz; srovnání se serverem (úschova, tvorové a karty z hotových výměn, návrat
-        // nevyřízených nabídek, odeslané dary zmizí, ztracené přijetí daru se doplní)
+        // Výměny tvorů, výměny karet a dárky naráz (friendsData) a srovnání se serverem (applyFriends)
         const loadFriends = async (b) => {
             const api = tradeApi();
             const tbox = trades;
             const ibox = inbox;
             if (!api) return;
-            let terr = '';
-            let ierr = '';
-            const swap = swapOn() ? api.swap : null;
-            const [data, cdata, idata, sdata] = await Promise.all([
-                api.trades ? api.trades().catch((e) => { terr = (e && e.message) || 'Výměny se nepodařilo načíst.'; return null; }) : null,
-                api.cardTrades ? api.cardTrades().catch((e) => { terr = terr || (e && e.message) || 'Výměny se nepodařilo načíst.'; return null; }) : null,
-                api.inbox ? api.inbox().catch((e) => { ierr = (e && e.message) || 'Dárky se nepodařilo načíst.'; return null; }) : null,
-                swap ? swap.inbox().catch((e) => { terr = terr || (e && e.message) || 'Výměny se nepodařilo načíst.'; return null; }) : null
-            ]);
+            friendsSyncAt = now();
+            const all = await friendsData(api);
+            const { data, cdata, idata, sdata, terr, ierr } = all;
+            if (applyFriends(all).changed) repaint();
             if (burza !== b || trades !== tbox || inbox !== ibox) return;
-            let changed = false;
-            if (data) { const r = Nest.reconcileTrades(load(), data, today(), now()); if (r.changed) { save(r.state); changed = true; } }
-            if (cdata) { const r = Nest.reconcileCardTrades(load(), cdata, today(), now()); if (r.changed) { save(r.state); changed = true; } }
-            if (idata) { const r = Nest.reconcileGifts(load(), idata, today(), now()); if (r.changed) { save(r.state); changed = true; } }
-            // Výměna čehokoliv (blok 69): úschova, věci z hotových výměn a návrat nevyřízených nabídek
-            if (sdata) { const r = Nest.reconcileSwaps(load(), sdata, today(), now()); if (r.changed) { save(r.state); changed = true; } }
-            if (changed) render();
             tbox.data = data || (cdata || sdata ? { in: [], out: [], acc: [], today: 0, open: 0, limit: Nest.TRADE_DAY_MAX } : null);
             tbox.cdata = cdata;
             tbox.sdata = sdata;
@@ -1929,20 +1964,24 @@
             const api = tradeApi();
             if (!f || f.busy || !api) return;
             const opts = { mode: f.mode, days: f.days };
-            const offer = f.card ? Nest.prepareCardMarket(load(), f.card, today(), f.price, opts) : Nest.prepareMarket(load(), f.id, today(), f.price, opts);
-            if (!offer.ok) { f.error = offer.reason; drawSell(); return; }
+            const prepare = () => (f.card ? Nest.prepareCardMarket(load(), f.card, today(), f.price, opts) : Nest.prepareMarket(load(), f.id, today(), f.price, opts));
+            const first = prepare();
+            if (!first.ok) { f.error = first.reason; drawSell(); return; }
             f.busy = true; f.error = '';
             drawSell();
             try {
-                const body = { key: offer.key, kind: offer.kind, price: offer.price, mode: offer.mode, days: offer.days };
-                const row = await api.marketOffer(f.card ? { ...body, card: offer.card } : { ...body, creature: f.id, cls: offer.cls });
+                const { offer, row } = await Nest.sendOnce({
+                    prepare,
+                    send: (o) => { const body = { key: o.key, kind: o.kind, price: o.price, mode: o.mode, days: o.days }; return api.marketOffer(f.card ? { ...body, card: o.card } : { ...body, creature: f.id, cls: o.cls }); },
+                    away: Nest.marketAway, back: (old) => keep(Nest.marketBack(load(), old, today(), now())), fail: NOT_SENT
+                });
                 // Server nabídku zapsal: teprve teď jde tvor či karta do úschovy (u ztracené odpovědi vrátí server původní nabídku)
                 const r = f.card ? Nest.cardOut(load(), { card: offer.card, key: row.key || offer.key }, today())
                     : Nest.reconcileMarket(load(), { mine: [{ ...row, key: row.key || offer.key, creature: row.creature || f.id, status: row.status || 'open' }] }, today(), now());
                 if (r.changed) save(r.state);
                 const from = f.from;
                 sellFlow = null;
-                deps.showToast(offer.mode === 'auction' ? 'Dražba začala' : 'Nabídka je na burze');
+                deps.showToast(row.status === 'sold' ? 'Už je prodáno' : offer.mode === 'auction' ? 'Dražba začala' : 'Nabídka je na burze');
                 render();
                 if (from === 'market') openBurza('mine'); else deps.closeDialog();
             } catch (e) {
