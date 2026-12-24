@@ -13,7 +13,7 @@
     const SkillApi = () => (typeof module === 'object' && module.exports ? require('./nest-schopnost-ui.js') : root.MudrlantNestSchopnostUi);
     const create = (ctl) => {
         const {
-            Album, Binder, BTN, BTN_DANGER, BTN_SOFT, calm, Card, CardsUi, choosePlace, confirmRelease, confirmSell, confirmSend, deps, dialog, duel, eggImg, esc,
+            Album, Binder, BTN, BTN_DANGER, BTN_SOFT, calm, Card, CardsUi, choosePlace, placeBlock, confirmRelease, confirmSell, confirmSend, deps, dialog, duel, eggImg, esc,
             feather, fem, isHome, lesBg, load, Nest, now, openLearn, openName, Pack, Photo, pragueHour, Profile, Reveal, root, save, shortDate,
             Skills, sound, thumb, Tilt, timeOfDay, tint, toast, today, bring, open, openCardTrade, openDev, openGift, openSell, openTrade, putEgg,
             render, tradeApi, openRepaint, openTake, openAtlas
@@ -496,12 +496,12 @@
                 }
                 if (what === 'forest') { confirmSend(id, backToProfile(id)); return; }
                 if (what === 'nest') {
-                    // Ze skladu do hnízda (s více prázdnými hnízdy výběr, kam); když je všude obsazeno, profil zůstane a řekne proč
-                    const tryIt = Nest.moveToNest(load(), id, today(), now());
-                    if (!tryIt.ok) { deps.showToast(tryIt.reason); return; }
+                    // Ze skladu do hnízda (výběr místa, u obsazeného otázka, nest-misto-ui.js); když to nikam nejde, profil zůstane a řekne proč
+                    const why = placeBlock(id, 'sklad');
+                    if (why) { deps.showToast(why); return; }
                     prof = null;
                     deps.closeDialog();
-                    choosePlace(id, 'sklad', (where) => putEgg(id, where));
+                    choosePlace(id, 'sklad', (where) => putEgg(id, where), backToProfile(id));
                     return;
                 }
                 return;
@@ -511,7 +511,7 @@
                 if (item.getAttribute('aria-disabled') === 'true') return;
                 const what = item.dataset.profileMenu;
                 prof.menu = false;
-                if (what === 'bring') { prof = null; deps.closeDialog(); choosePlace(id, 'forest', (where) => bring(id, where)); return; }
+                if (what === 'bring') { prof = null; deps.closeDialog(); choosePlace(id, 'forest', (where) => bring(id, where), backToProfile(id)); return; }
                 if (what === 'release') { confirmRelease(id); return; }
                 if (what === 'sell') { confirmSell(id, backToProfile(id)); return; }
                 if (what === 'market') { openSell(id); return; }
@@ -836,7 +836,7 @@
             const roll = demo ? { k: kind || 'd', d: today(), s: demo, t: Nest.Cards.tierOf(demo) } : lux ? { k: 'x', d: lux.d, s: lux.s, t: 'luxus' } : kind ? ev.roll : view.unseen[0];
             // Kartu v dospělosti mohl vybrat Mudrlant (roll.u, blok 72): odhalení vypadá jako u losu, šance té vzácnosti, nic navíc
             const chance = lux ? 0 : kind ? ev.chance : Nest.Cards.chancesFor(view.cls, roll.p ? (roll.p === 2 ? 'epicka' : 'vzacna') : '')[Nest.Cards.tierIndex(roll.t)];
-            const note = !lux ? '' : luxKey === Nest.Cards.LUX_ALBUM_KEY ? `Odměna za ${Nest.Cards.LUX_ALBUM} objevených stylů karet.` : 'Luxusní karta z balíčku karet.';
+            const note = !lux ? '' : luxKey === Nest.Cards.LUX_ALBUM_KEY ? `Odměna za ${Nest.Cards.LUX_ALBUM} objevených stylů karet.` : luxKey.startsWith('lux|od|') ? 'Luxusní karta od předchozího hráče.' : 'Luxusní karta z balíčku karet.';
             const see = (st) => (lux ? Nest.seeLux(st, id, luxKey) : kind ? Nest.seeExtra(st, id, kind) : Nest.seeCards(st, id));
             dropUrls();
             if (opts.intro) { const seen = see(state); if (seen.ok) save(seen.state); }

@@ -487,7 +487,9 @@ test('souhlas: aplikace nezapíná upozornění sama, odhlášení je maže a sc
     // samotná nabídka se prohlížeče neptá: tryPushOffer jen čte stav a ukazuje okno
     const offer = app.slice(app.indexOf('const tryPushOffer = async'), app.indexOf('const PUSH_OFFER_LEAD'));
     assert.doesNotMatch(offer, /enablePushNow|requestPermission|Push\.enable/);
-    assert.match(app, /Push\.disable\(\)\.catch\(\(\) => \{\}\)\s*:\s*Promise\.resolve\(\)\)\.then\(\(\) => Auth\.logout\(\)\)/);
+    // odhlášení (signOut, obě tlačítka) nejdřív smaže odběr a teprve potom odhlásí, jinde se Auth.logout nevolá bez smazání
+    assert.match(app, /const signOut = \(\) => Promise\.all\(\[\s*Push \? Push\.disable\(\)\.catch\(\(\) => \{\}\) : null,[\s\S]{0,260}?\]\)\.then\(\(\) => Auth\.logout\(\)\);/);
+    assert.equal((app.match(/signOut\(\);/g) || []).length, 2, 'Odhlásit se v Nastavení a v profilu');
     const schema = read('supabase/schema.sql');
     assert.match(schema, /from fresh f join public\.push_subscriptions s on s\.user_id = f\.user_id/);
     assert.match(schema, /create policy "push: vlastní odběry" on public\.push_subscriptions for select to authenticated using \(user_id = auth\.uid\(\)\)/);

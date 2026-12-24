@@ -34,12 +34,25 @@
     // Kdo by odešel do lesa, kdyby šel id domů ('' = místo je prázdné, nebo domů nemůže). Bez place platí jako homeFor: prázdné místo má
     // přednost, takže neprázdná odpověď znamená, že prázdné žádné není (oddíl 105)
     const bringSwap = (state, id, place = '') => { const to = homeFor(state, id, place); return to ? homeId(state, to) || '' : ''; };
+    // Proč tvor z lesa domů nemůže ('' = může): všude, kam patří, je vejce nebo mládě. S dospělým se vymění (oddíl 108)
+    const bringBlock = (state, id) => {
+        const c = state.c[id];
+        if (!c || canBringHome(state, id)) return '';
+        const kind = placeOf(c);
+        const homes = kind === 'nest' ? builtNests(state) : [kind];
+        if (homes.length > 1) return 'Počkej, až se některé hnízdo uvolní, nebo v něm někdo dospěje. Teď je všude vejce nebo mládě.';
+        const other = state.c[homeId(state, homes[0])];
+        const who = other && !other.hatched ? 'vejce' : 'mládě';
+        return kind === 'krmitko' ? `Počkej, až se krmítko uvolní, nebo v něm někdo dospěje. Teď je v něm ${who}.`
+            : isDomov(kind) ? `Počkej, až se domov uvolní, nebo v něm někdo dospěje. Teď je v něm ${who}.`
+                : `Počkej, až se hnízdo uvolní, nebo v něm někdo dospěje. Teď je v něm ${who}.`;
+    };
     const bringHome = (input, id, today, now = Date.now(), target = '') => {
         const state = clone(input);
         const c = state.c[id];
         if (!c || c.w !== 'forest') return fail(input, 'Tahle sova v lese není.');
         const place = homeFor(state, id, target);
-        if (!place) return fail(input, placeOf(c) === 'krmitko' ? 'Krmítko není prázdné.' : isDomov(placeOf(c)) ? 'Domov není volný.' : 'Hnízdo není prázdné.');
+        if (!place) return fail(input, bringBlock(state, id) || 'Tady už někdo bydlí.');
         const current = homeId(state, place);
         if (current) { state.c[current].w = 'forest'; state.c[current].at = bump(state.c[current].at, now); state.c[current].pe = -1; state.c[current].peAt = bump(state.c[current].peAt, now); }
         c.w = place; c.at = bump(c.at, now); c.adult = c.adult || today; c.pe = -1; c.peAt = bump(c.peAt, now);
@@ -174,7 +187,7 @@
     };
 
     return {
-        PERCHES, RELEASE_FEATHERS, WISDOM_GIFT, WISDOM_MAX, WISDOM_REWARDS, WISDOM_XP, bringHome, bringSwap, canBringHome, claimGift, forest, forestPages,
+        PERCHES, RELEASE_FEATHERS, WISDOM_GIFT, WISDOM_MAX, WISDOM_REWARDS, WISDOM_XP, bringBlock, bringHome, bringSwap, canBringHome, claimGift, forest, forestPages,
         forestSlots, giftReady, homeFor, learnWisdom, memories, movePerch, release, sendToForest, wisdomGiftChance, wisdomLevel, wisdomOf,
         wisdomReady
     };

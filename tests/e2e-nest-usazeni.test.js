@@ -1,7 +1,8 @@
 // Hnízdo se k novému dni usadí až nad stavem z účtu (nest-usazeni.js, docs/sovicka/103-kontrola-hnizda.md) v prohlížeči: tablet se starou kopií
 // nezaloží nemoci tvorovi, o kterého se hráč každý den staral na telefonu, a neukáže o nich okno; do odpovědi účtu se kreslí uložený stav
 // a nic se neuloží; když účet neodpoví, Hnízdo se po pár sekundách usadí i tak; bez účtu hned. Otevřené Hnízdo se po půlnoci překreslí
-// samo, ale ne pod otevřeným oknem. Hra dne dohraná po půlnoci dá odměnu za svůj den. Potřebuje Playwright (viz tests/e2e.test.js).
+// samo, ale ne pod otevřeným oknem. Hra dne dohraná po půlnoci dá odměnu za svůj den. Prodej a výměna, které hráč viděl na telefonu, se na
+// tabletu nehlásí podruhé (oddíl 107). Potřebuje Playwright (viz tests/e2e.test.js).
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -59,10 +60,18 @@ test('Hnízdo se usadí až nad stavem z účtu', { skip: !chromium && 'Playwrig
     const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
     t.after(async () => { await browser.close(); server.close(); });
 
-    // account.wait = na co čeká odpověď s postupem z účtu (slib), null = odpoví hned
+    // account.wait = na co čeká odpověď s postupem z účtu (slib), null = odpoví hned; account.rpc = odpovědi funkcí serveru podle jména,
+    // account.schema = schéma databáze. window.__toasts = hlášky v pořadí
     const open = async ({ seed, account = null, time = 0 }) => {
         const context = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 390, height: 780 }, reducedMotion: 'reduce' });
-        await context.addInitScript(() => { window.MUDRLANT_NUMERIC_RATE = 0; });
+        await context.addInitScript(() => {
+            window.MUDRLANT_NUMERIC_RATE = 0;
+            window.__toasts = [];
+            new MutationObserver(() => {
+                const text = (document.getElementById('toast') || {}).textContent || '';
+                if (text && window.__toasts[window.__toasts.length - 1] !== text) window.__toasts.push(text);
+            }).observe(document, { childList: true, subtree: true, characterData: true });
+        });
         await context.addInitScript((data) => {
             if (sessionStorage.getItem('seeded')) return;
             sessionStorage.setItem('seeded', '1');
@@ -89,8 +98,9 @@ test('Hnízdo se usadí až nad stavem z účtu', { skip: !chromium && 'Playwrig
                 return json(account.row.rev);
             }
             if (url.pathname === '/rest/v1/profiles') return json([{ id: 'u-1', display_name: 'Jana', avatar: '🦊', color: 'emerald', xp: 500, badges: [] }]);
-            if (url.pathname === '/rest/v1/rpc/schema_version') return json(52);
-            return json([]);
+            if (url.pathname === '/rest/v1/rpc/schema_version') return json(account.schema || 52);
+            const rpc = (account.rpc || {})[url.pathname.split('/').pop()];
+            return json(rpc === undefined ? [] : rpc);
         });
         const tab = await context.newPage();
         const problems = [];
@@ -132,6 +142,55 @@ test('Hnízdo se usadí až nad stavem z účtu', { skip: !chromium && 'Playwrig
         assert.equal(await tab.$('#dialog-overlay'), null);
         assert.ok(await tab.$('[data-nest-screen] [data-owl-id="e-prvni"]'), 'Hnízdo je dál vidět');
         assert.deepEqual(ILL(account.row.data.hnizdo), [], 'ani v účtu nemoc není');
+        assert.deepEqual(problems, []);
+        await context.close();
+    });
+
+    // Vejce prodané na burze a tvor vyměněný s kamarádem: tablet má obojí ještě v úschově, server hlásí hotovo
+    const trades = () => {
+        const more = (id, extra) => ({ ...JSON.parse(JSON.stringify(phone.c['e-prvni'])), sp: 'kalous', w: 'forest', hatched: ago(90), adult: ago(60), grown: [ago(80), ago(70), ago(60)], gn: 999, name: id, ...extra });
+        const base = JSON.parse(JSON.stringify(phone));
+        Object.assign(base.c, { kal: more('Kalous'), dalsi: more('Druhý') });
+        const start = Nest.parse(base);
+        const created = new Date(Date.now() - 3600000).toISOString();
+        const sale = Nest.prepareMarket(start, 'kal', DAY, { f: 120 });
+        const swap = Nest.prepareTrade(start, 'dalsi', DAY);
+        assert.ok(sale.ok && swap.ok, `${sale.reason} ${swap.reason}`);
+        const held = Nest.tradeOut(Nest.marketOut(start, { id: 'kal', key: sale.key }, DAY, Date.now() - 3600000).state, { id: 'dalsi', key: swap.key, to: 'Bobík' }, DAY, Date.now() - 3600000).state;
+        const market = { mine: [{ id: '5a1c2a0e-4b7a-4c1e-9d5e-2f1d7a3b9c10', key: sale.key, creature: 'kal', kind: sale.kind, cls: sale.cls, price: sale.price, payload: sale.payload, status: 'sold', seller: 'Jana', buyer: 'Eva', created_at: created, done_at: created }], bought: [], bids: [] };
+        const back = { ...JSON.parse(JSON.stringify(swap.payload)) };
+        const trade = { in: [], acc: [], out: [{ id: '6b1c2a0e-4b7a-4c1e-9d5e-2f1d7a3b9c11', key: swap.key, creature: 'dalsi', kind: swap.kind, payload: swap.payload, from: 'Jana', to: 'Bobík', want: '', status: 'accepted', back_key: 'jeho-v1', back_creature: 'jeho', back_payload: back, created_at: created, done_at: created }] };
+        // Telefon už obojí srovnal a ohlásil
+        const seen = Nest.reconcileTrades(Nest.reconcileMarket(held, market, DAY, Date.now()).state, trade, DAY, Date.now());
+        assert.equal(seen.got.length, 1);
+        assert.equal(Nest.balance(seen.state).feathers, Nest.balance(held).feathers + 120);
+        return { held, seen: seen.state, rpc: { nest_market_mine: market, nest_trade_inbox: trade } };
+    };
+    const news = (list) => list.filter(text => /Burza:|Výměna s kamarádem/.test(text));
+    const accountOf = (nest) => ({ data: Sync.sync({ local: { hnizdo: nest }, remote: null, meta: null, user: 'u-1', now: Date.now(), today: DAY }).doc, rev: 3 });
+
+    await t.test('prodej a výměna viděné na telefonu se na tabletu nehlásí podruhé', async () => {
+        const { held, seen, rpc } = trades();
+        const account = { row: accountOf(seen), schema: 68, rpc, wait: new Promise(resolve => setTimeout(resolve, 4000)) };
+        const { context, tab, problems } = await open({ seed: { 'mudrlant.hnizdo': held }, account });
+        await tab.click('#nest-row');
+        await tab.waitForSelector('[data-nest-screen]');
+        await until(async () => { const s = await saved(tab); return s.c.kal.end === 'sold' && Boolean(s.c.jeho); }, 'stav z účtu nedorazil');
+        await new Promise(resolve => setTimeout(resolve, 4000));
+        assert.deepEqual(news(await tab.evaluate(() => window.__toasts)), []);
+        assert.equal(Nest.balance(Nest.parse(await saved(tab))).feathers, Nest.balance(seen).feathers, 'peníze jednou');
+        assert.deepEqual(problems, []);
+        await context.close();
+    });
+
+    await t.test('prodej a výměna, o kterých ještě žádné zařízení neví, se ohlásí', async () => {
+        const { held, seen, rpc } = trades();
+        const account = { row: accountOf(held), schema: 68, rpc };
+        const { context, tab, problems } = await open({ seed: { 'mudrlant.hnizdo': held }, account });
+        await tab.click('#nest-row');
+        await until(async () => news(await tab.evaluate(() => window.__toasts)).length === 2, 'hláška nepřišla');
+        assert.deepEqual(news(await tab.evaluate(() => window.__toasts)), ['Burza: prodáno 1. Vše je v Hnízdě.', 'Výměna s kamarádem je hotová. Vše je v Hnízdě.']);
+        assert.equal(Nest.balance(Nest.parse(await saved(tab))).feathers, Nest.balance(seen).feathers);
         assert.deepEqual(problems, []);
         await context.close();
     });

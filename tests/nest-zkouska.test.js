@@ -93,7 +93,7 @@ test('app.js: synchronizace s účtem po každém čekání na účet znovu ově
     const body = (name) => { const i = app.indexOf(`const ${name} = async`); assert.ok(i > 0, name); return app.slice(i, app.indexOf('\n    };', i)); };
     assert.match(body('syncBonus'), /getBonusProgress\(user\.id\);\s*\n(?:\s*\/\/.*\n)*\s*if \(!remote[^\n]*devActive\(\)\) return same;/);
     assert.match(body('syncBonus'), /if \(devActive\(\)\) return same;\s*\n\s*const saved = await Social\.saveBonusProgress/);
-    assert.match(body('syncProgress'), /if \(!remote \|\| devActive\(\)\) return;/);
+    assert.match(body('syncProgress'), /if \(!remote \|\| devActive\(\) \|\| !signedUser\(\)[^\n]*\) return;/);
     assert.match(body('syncProgress'), /!sameRemote && !devActive\(\)/);
-    assert.match(body('syncRewards'), /if \(!remote \|\| devActive\(\)\) return;/);
+    assert.match(body('syncRewards'), /getRewards\(user\.id\);\s*\n(?:\s*\/\/.*\n)*\s*if \(devActive\(\) \|\| !signedUser\(\)[^\n]*\) return;/);
 });

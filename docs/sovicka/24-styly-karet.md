@@ -83,8 +83,8 @@ nekupuje se a nic se neztrácí.
     vyber tvora“. Do milníku ukazuje Album stylů pod počtem řádek s tenkým kovovým ukazatelem „Objeveno 37 z 50: pak luxusní karta“.
   - **Sloučení zařízení**: záznam `lx` se sjednotí (udělená jen jednou); použitá vyhrává nad nepoužitou; když ji dvě zařízení použila
     u různých tvorů dřív, než se potkala, platí dřívější den, pak menší id tvora, a u druhého tvora karta zmizí (`luxReconcile`: styl
-    zmizí ze sbírky, pokud ho karta nemá odjinud, a nasadí se nejvzácnější zbylý styl). Tvor, který přišel jako dárek (`dr`), si svou
-    luxusní kartu nechá. Viděné odhalení na kterémkoli zařízení = viděné.
+    zmizí ze sbírky, pokud ho karta nemá odjinud, a nasadí se nejvzácnější zbylý styl). Luxusní karta, kterou
+    tvor dostal u předchozího hráče, má svůj klíč `lux|od|…` (oddíl [109](109-karty-a-ochrana-serie.md)) a zůstane mu vždycky. Viděné odhalení na kterémkoli zařízení = viděné.
   - **Balíček karet** (od 8. 12. 2026 zrušeno, přání hráče: Luxusní je nejvzácnější, nejvýš 0,01 %): dřív každá karta s šancí 1 %
     (`LUX_PACK = 0,01`) nesla luxusní styl. Teď je `LUX_PACK = 0`, karta balíčku je luxusní jen se šancí stylu tvora (0,01 %)
     a nové balíčky `bal.x` nemají. Balíčky udělené dřív si luxusní kartu nechají a vše níž pro ně platí dál. Los byl ze semínka, klíče

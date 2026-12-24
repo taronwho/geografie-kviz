@@ -63,6 +63,8 @@
         });
         if (!response.ok) throw new Error(`refresh ${response.status}`);
         const data = await response.json();
+        // Token je právě vydaný: jeho čas prozradí špatné datum v zařízení (cas-serveru.js)
+        if (root.MudrlantCas) root.MudrlantCas.fromToken(data.access_token);
         return { access_token: data.access_token, refresh_token: data.refresh_token || refreshToken, expires_at: now() + expiresIn(data.expires_in), user: toUser(data.user) || (session && session.user) || null };
     };
 

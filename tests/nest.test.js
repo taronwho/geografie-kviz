@@ -980,7 +980,8 @@ test('super vzácná vejce: série Kvízu dne 100 a 365 dní, jednou za život; 
     const again = Nest.reward(s, 'kviz', { today: '2027-06-02', seed: 'hrac', streak: 101 });
     assert.ok(!again.eggs.some(e => e.why === 'serie'), 'série 100 jen jednou');
     const year = Nest.reward(again.state, 'kviz', { today: '2028-06-01', seed: 'hrac', streak: 400 });
-    assert.deepEqual(year.eggs.filter(e => e.why === 'serie').map(e => e.key), ['serie|365']);
+    // (a vzácné vejce za dalších 30 dní série, tests/nest-serie.test.js)
+    assert.deepEqual(year.eggs.filter(e => e.why === 'serie').map(e => e.key), ['serie|30-2', 'serie|365']);
     // Kdo sérii dohání pozdě (už má 400 dní), dostane obě najednou
     assert.deepEqual(Nest.reward(fresh(), 'kviz', { today: '2027-06-01', seed: 'hrac', streak: 400 }).eggs.filter(e => e.why === 'serie').map(e => e.key), ['serie|30', 'serie|100', 'serie|365']);
     // Super vejce je tvor, který hráči ještě chybí; když má všechny, kterýkoli (sváteční ne)

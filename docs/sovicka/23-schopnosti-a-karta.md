@@ -73,7 +73,8 @@ a barva ani vzor sílu nemění.
   je doma mládě nebo vejce a nehlídá babička. Talent je jen dárek do zásoby pod pevným klíčem `talent|…` (žížalky, myší sušenka,
   dečka, koupel, lampička, peříčka…), nikdy v kvízu; nemoci, tolerance ani pravidla péče se nemění. Úroveň podle Pouta strážce:
   ★ (1–2 pírka) jednou za 7 dní, ★★ (3–4) za 5, ★★★ (5) za 4; fénix (lékárnička) jednou za měsíc, axolotl (vitamíny) za 14 dní,
-  slepice Kvočna jednou za vejce (teplý kámen). Jeden společný rytmus pro všechny strážce, výměna strážce dárky nezrychlí.
+  slepice Kvočna za každé hlídané vejce jednou (teplý kámen, bez čekání, oddíl [109](109-karty-a-ochrana-serie.md)). Ostatní mají jeden
+  společný rytmus, výměna strážce dárky nezrychlí.
   Lékárničku, vitamíny i teplý kámen jde od 11. 12. 2026 koupit i v Tržnici za 80 peříček (oddíl 43); talent tím neztrácí smysl,
   dárek je zdarma.
 - **Znamení** (`SIGNS`, `c.zn`, jen ozdoba): prvorozený, jubilant (10., 25., 50., 100. tvor), sváteční (24.–26. 12., Silvestr, Velký

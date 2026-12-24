@@ -53,6 +53,11 @@
                 ...events.filter(e => e.kind === 'jmeno' && state.c[e.id]).map(e => `${e.from} si ${fem(state.c[e.id], 'zvykla', 'zvykl')} na nové jméno ${e.to}.`),
                 // Oddíl 47: co zařídil statečný či hravý strážce a nová dovednost (Odvaha nebo Hravost 3 či 5)
                 ...StrazceUi.news(state, events),
+                // Oddíl 107: vzácná vejce za sérii, která čekala na místo ve skladu (za každou hru jedna věta)
+                ...['serie', 'dnes-serie'].map(prefix => [prefix, events.filter(e => e.kind === 'streak-egg' && e.prefix === prefix && state.c[e.id] && state.c[e.id].w === 'sklad').length])
+                    .filter(([, count]) => count).map(([prefix, count]) => Nest.streakEggText(prefix, count)),
+                // Oddíl 109: karty fází, které přeskočil růst sloučený ze dvou zařízení, se doplnily potichu
+                ...events.filter(e => e.kind === 'phase-cards' && state.c[e.id]).map(e => Nest.phaseCardsText(state.c[e.id].name || Nest.SPECIES[state.c[e.id].sp].short, e.n)),
                 // Oddíl 72: speciální tvor se přestěhoval z hnízda do svého domova (nest-domovy-ui.js news)
                 ...[ctx.domovNews ? ctx.domovNews(state, events) : ''].filter(Boolean)
             ];

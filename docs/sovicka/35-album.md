@@ -38,12 +38,13 @@ jak chce“). Logika `nest.js` (oddíl „Oddíl 35“: `cleanAlbums`, `mergeAlb
   více albech. **Přidání**: přetažením karty na záložku vlastního alba (záložka svítí) nebo u vyjmuté karty **Přidat do alba**
   (seznam vlastních alb se zaškrtnutím, klepnutí přidá či vyjme, i Nové album, kam se karta hned přidá). Ve vlastním albu má vyjmutá
   karta i **Vyjmout z alba**. Nabídka vlastního alba: Seřadit automaticky, velikost karet, **Přejmenovat a barva desek**, **Smazat
-  album** (potvrzení „Karty zůstanou v Mých tvorech a ve Sbírce karet, zmizí jen tohle album.“). Stropy: 10 alb, 300 karet v albu.
+  album** (potvrzení „Karty zůstanou v Mých tvorech a ve Sbírce karet, zmizí jen tohle album.“). Stropy: 10 alb, 300 karet v albu
+  (počítají se jen karty, které jsou vidět, oddíl [109](109-karty-a-ochrana-serie.md)).
 - **Karty vzpomínek v albech nejsou** (přání hráče 11. 12. 2026): karty tvora, který je ve Vzpomínkách (vypuštěný, odletěný,
   předaný, vychladlé vejce), se neukazují v Mých tvorech ani ve vlastních albech, ať tam nejsou „mrtvé“ kapsy. Do vlastního alba jde
   vložit karta tvora (klíč `t:<id>` nebo `t:<id>:<karta>`) i karta ze Sbírky karet (`b:<klíč>`); když tvor odejde do Vzpomínek,
   jeho klíč ve vlastním albu **zůstane v datech** (přeskládání ani Seřadit automaticky ho nesmažou, nepočítá se do počtu karet na
-  deskách), jen se nekreslí. Vrátí-li se tvor (výměna zpět), karta je zase na svém místě. Kartu tvora ve Vzpomínkách do alba přidat
+  deskách), jen se nekreslí. Vrátí-li se tvor (výměna zpět), karta je zase na svém místě, tedy za kartou, za kterou byla. Kartu tvora ve Vzpomínkách do alba přidat
   nejde (`Nest.albumCard`: „Karta tvora ve Vzpomínkách do alba nejde.“). Karty ze Sbírky karet jsou samostatné a zůstávají vždy.
   Vlastní vypuštěné a odletěné tvory jde rozkliknout ve **Vzpomínkách** (oddíl 24, Karta vzpomínky).
 - **Velikost karet**: výchozí rozvržení jako dosud (3 × 3, když jsou karty skoro stejně velké jako při 2 × 3); v nabídce **Velké

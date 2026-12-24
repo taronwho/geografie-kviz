@@ -16,9 +16,11 @@
         let ready = ''; // účet a den, pro který je stav z účtu už sloučený (nebo se na něj přestalo čekat)
         let asked = { key: '', at: 0 };
         const keyOf = (id) => `${id}|${day()}`;
+        // (den se mohl během čekání změnit: synchronizace zjistila, že zařízení má špatné datum, cas-serveru.js)
         const finish = (key) => {
-            const waited = asked.key === key && ready !== key;
+            const waited = Boolean(asked.key);
             ready = key;
+            asked = { key: '', at: 0 };
             if (waited) later(redraw, 0);
         };
         // Má usazení ještě počkat? První dotaz dne synchronizaci sám spustí
@@ -36,6 +38,7 @@
             const passed = now() - asked.at;
             if (passed >= 0 && passed < WAIT_MS) return true;
             ready = key;
+            asked = { key: '', at: 0 };
             return false;
         };
         return {
@@ -46,5 +49,28 @@
             pending: () => { const id = account(); return Boolean(id) && asked.key === keyOf(id) && ready !== asked.key; }
         };
     };
-    return { WAIT_MS, create };
+    // Následky, které v Hnízdě spočítalo zařízení se špatným datem (hodiny napřed), mají den v budoucnosti: nic z toho se ještě nestalo.
+    // Nemoc zmizí, odletěný tvor a zchladlé vejce jsou zpátky (kde bydlely; je-li tam plno, tvor čeká u babičky a vejce ve skladu) a
+    // hlídání se zruší. Péče z budoucího dne platí jako dnešní. Vejce, které ze skladu zmizelo, se tu jen přestane počítat za uklizené
+    // a vrátí ho sloučení s účtem. Nic neudělá den, který se liší jen o jeden (cesty). Volá se, jen když je skutečný den jistý (čas
+    // serveru): při usazení (nest-ui.js) a před sloučením na obou stranách (bonus-sync.js), jinak by nemoc v účtu přečkala až do svého dne.
+    const undoFuture = (Nest, input, today) => {
+        const soon = Nest.addDays(today, 1);
+        let state = input;
+        const edit = () => { if (state === input) state = JSON.parse(JSON.stringify(input)); return state; };
+        for (const from of Object.keys(input.sits)) if (from > soon && Nest.activeSit(state, from)) state = Nest.endSit(state, from).state;
+        for (const [id, day] of Object.entries(input.x)) if (day > soon) delete edit().x[id];
+        // Vejce za sérii platí za příští v pořadí, jinak by další čekala až do dne z budoucnosti (nest-serie.js)
+        for (const [key, day] of Nest.streakFuture(input, today)) edit().g[key].d = day;
+        for (const [id, c] of Object.entries(input.c)) {
+            for (const need of Object.keys(c.done)) if (c.done[need] > soon) edit().c[id].done[need] = today;
+            for (const ill of Object.keys(c.sick)) if (c.sick[ill] > soon) delete edit().c[id].sick[ill];
+            if (c.w !== 'memory' || (c.end !== 'flown' && c.end !== 'cooled') || !(c.endDay > soon)) continue;
+            const place = Nest.placeOf(c);
+            const free = Nest.HOMES.includes(place) && !Nest.isTajne(place) && !Nest.homeId(edit(), place);
+            Object.assign(edit().c[id], { w: free ? place : c.hatched ? 'wait' : 'sklad', st: free || c.hatched ? '' : today, end: '', endDay: '', endCare: '', at: c.at + 1 });
+        }
+        return state;
+    };
+    return { WAIT_MS, create, undoFuture };
 });
