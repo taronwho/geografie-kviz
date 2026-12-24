@@ -586,9 +586,11 @@
             const loaded = load();
             // S účtem se první usazení dne odloží, dokud se stav nesloučí s účtem (nest-usazeni.js): zatím se kreslí, co je v zařízení
             if (!Nest.started(loaded) || (deps.settleWait && deps.settleWait())) return loaded;
-            const state = withProfile(loaded);
+            // Následky ze dnů v budoucnosti (zařízení mělo špatné datum) se vrátí, když je skutečný den jistý (nest-usazeni.js undoFuture)
+            const mended = deps.undoFuture ? deps.undoFuture(loaded) : loaded;
+            const state = withProfile(mended);
             const result = Nest.settle(state, today(), now());
-            if (JSON.stringify(result.state) !== JSON.stringify(state)) save(result.state);
+            if (mended !== loaded || JSON.stringify(result.state) !== JSON.stringify(state)) save(result.state);
             if (result.events.length) pendingEvents.push(...result.events);
             return result.state;
         };

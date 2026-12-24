@@ -64,8 +64,8 @@
     const storeOver = (state, c, today) => c.w === 'sklad' && isDay(c.st) && !storeKeeps(c) && !storeLeft(state, c, today);
     // Vejce vychladlé ve skladu (state.x) smaže i kopii z druhého zařízení, jen když v ní ve skladu opravdu tak dlouho leželo. Vylíhnutý
     // tvor, vejce v hnízdě, u jiného hráče nebo později vrácené zůstane: vychladlo jen na zařízení, které o tom nevědělo (oddíl 104).
-    // state = sloučený stav: hlídání, o kterém druhé zařízení nevědělo, se započítá
-    const tombHolds = (state, c, day) => c.w === 'sklad' && !c.hatched && !storeKeeps(c) && !(isDay(c.st) && storeLeft(state, c, day));
+    // state = sloučený stav: hlídání, o kterém druhé zařízení nevědělo, se započítá. Den v budoucnosti zapsalo zařízení se špatným datem
+    const tombHolds = (state, c, day, today = '') => !(isDay(today) && day > addDays(today, 1)) && c.w === 'sklad' && !c.hatched && !storeKeeps(c) && !(isDay(c.st) && storeLeft(state, c, day));
 
     // --- Sloučení dvou zařízení ---
     // Hlídání z obou stran, konec ten dřívější (ukončení nebo zrušení na jednom zařízení platí všude)

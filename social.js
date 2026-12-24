@@ -60,6 +60,8 @@
             headers: { apikey: config().supabaseAnonKey, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', ...(prefer ? { Prefer: prefer } : {}) },
             body: body === undefined ? undefined : JSON.stringify(body)
         });
+        // Čas serveru z odpovědi: pozná špatné datum v zařízení (cas-serveru.js)
+        if (root.MudrlantCas) root.MudrlantCas.fromResponse(response);
         // Server token odmítl (vypršel nebo byl zneplatněn): jednou se obnoví a požadavek se zopakuje
         if (response.status === 401 && !retried) return request(method, path, { body, prefer }, true);
         if (!response.ok) {

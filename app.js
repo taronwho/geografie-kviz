@@ -5970,12 +5970,30 @@
         const user = signedUser() || (authReady ? null : (readJson('mudrlant.auth') || {}).user);
         return user && user.id ? String(user.id) : '';
     };
+    // Datum Hnízda: přihlášenému hráči, kterému se datum v zařízení liší od serveru o víc než den, podle serveru (cas-serveru.js, oddíl 107)
+    const Cas = window.MudrlantCas;
+    const nestClock = Cas ? Cas.hnizdo({ cas: Cas, account: nestAccount, getDayKey: () => getDayKey(), pragueDay: window.MudrlantCore.pragueDayKey })
+        : { skew: () => 0, now: () => Date.now(), day: () => getDayKey(), sure: () => false };
     const nestGate = Nest && window.MudrlantNestUsazeni ? window.MudrlantNestUsazeni.create({
-        account: nestAccount, day: () => getDayKey(), online: () => navigator.onLine !== false,
+        account: nestAccount, day: () => nestClock.day(), online: () => navigator.onLine !== false,
         // (než se přihlášení ověří, se nic nestahuje: souběžná obnova by token zneplatnila)
         sync: () => { if (authReady && signedUser()) syncBonus(true); },
-        redraw: () => { if (screen === 'nest') { if (nestCtl) nestCtl.refresh(); } else if (screen === 'home' && navTab === 'dnes') paintTab('dnes'); }
+        redraw: () => nestRedraw()
     }) : null;
+    const nestRedraw = () => { if (screen === 'nest') { if (nestCtl) nestCtl.refresh(); } else if (screen === 'home' && navTab === 'dnes') paintTab('dnes'); };
+    // Špatné datum řekne hráči okno, jednou, dokud se nespraví: na úvodu nebo v Hnízdě, až je klid
+    if (Cas && Nest) {
+        const notice = Cas.createNotice({
+            clock: nestClock, getDayKey: () => getDayKey(), told: () => readJson(Cas.TOLD_KEY) === 1, tell: (on) => writeJson(Cas.TOLD_KEY, on ? 1 : 0),
+            calm: () => document.visibilityState === 'visible' && (screen === 'home' || screen === 'nest') && celebrationCalm() && !document.getElementById('celebration'),
+            show: (text) => showDialog(Cas.NOTICE_TITLE, `<div data-spatne-datum class="flex flex-col gap-3">
+                <p class="text-[14px] font-semibold leading-snug text-slate-700 dark:text-slate-200">${escapeHtml(text)}</p>
+                <p class="text-[13px] font-semibold leading-snug text-slate-600 dark:text-slate-300">${escapeHtml(Cas.NOTICE_HOW)}</p>
+                <button type="button" data-close class="${PRIMARY_BUTTON}">Rozumím</button></div>`)
+        });
+        Cas.onChange((moved) => { if (moved) setTimeout(nestRedraw, 0); notice(); });
+        setTimeout(notice, 3000);
+    }
     // Dnešní XP z duelů a výhry jdou do účtu, až bude duel otevřený všem (OPEN v duel-nacteni.js)
     const duelSaved = window.MudrlantDuelNacteni && window.MudrlantDuelNacteni.OPEN ? window.MudrlantDuelNacteni : null;
     const bonusLocal = () => ({
@@ -6023,6 +6041,8 @@
             }
             bonusBusy = true;
             bonusLast = { user: user.id, at: now, local: localText };
+            // Co je v účtu započítané: co hráč (nebo Hnízdo) změní během nahrávání, pošle hned další synchronizace
+            let synced = localText;
             let changed = false;
             try {
                 for (let attempt = 0; attempt < 3; attempt++) {
@@ -6031,9 +6051,10 @@
                     // se nic nezapíše (21. 12. 2026 se takhle zkušební Hnízdo dostalo do účtu)
                     if (!remote || !signedUser() || signedUser().id !== user.id || devActive()) return same;
                     // today: pražský den pro data problémů Hnízda (upozornění ze serveru, docs/sovicka/38-upozorneni.md)
-                    const result = BonusSync.sync({ local: bonusLocal(), remote: remote.data, meta: readJson(BonusSync.META_KEY), user: user.id, today: getDayKey() });
+                    const result = BonusSync.sync({ local: bonusLocal(), remote: remote.data, meta: readJson(BonusSync.META_KEY), user: user.id, today: nestClock.day() });
                     // Do zařízení se zapíše i bez úspěšného zápisu do účtu: meta (base) odpovídá tomu, co je teď v zařízení započítané
                     if (bonusWrite(result.local)) changed = true;
+                    synced = JSON.stringify(bonusLocal());
                     writeJson(BonusSync.META_KEY, result.meta);
                     bonusMerged = user.id;
                     if (nestGate) nestGate.done(user.id);
@@ -6047,7 +6068,7 @@
             } finally {
                 bonusBusy = false;
                 if (nestGate) nestGate.done(user.id);
-                bonusLast = { user: user.id, at: Date.now(), local: JSON.stringify(bonusLocal()) };
+                bonusLast = { user: user.id, at: Date.now(), local: synced };
             }
             // Z účtu přibylo něco nového: překreslí se úvod (dlaždice Pas, Statistiky, postup okruhů)
             if (changed && screen === 'home') { paintGoalsCard(); if (framesCtl) framesCtl.check(); }
@@ -15766,7 +15787,8 @@
     // Řádek na záložce Dnes (dnesExtrasHtml), odměny z her (nestGame na konci her) a synchronizace do účtu přes bonus-sync.js (část hnizdo)
     if (Nest && NestUI) {
         nestCtl = NestUI.createController({
-            appContent, setScreen: (name) => { screen = name; }, renderHome, renderIcons, updateControlsUI, closePlaceInfo, readJson, writeJson, getDayKey,
+            appContent, setScreen: (name) => { screen = name; }, renderHome, renderIcons, updateControlsUI, closePlaceInfo, readJson, writeJson, getDayKey: () => nestClock.day(), now: () => nestClock.now(),
+            undoFuture: (state) => (nestClock.sure() ? window.MudrlantNestUsazeni.undoFuture(Nest, state, nestClock.day()) : state),
             showDialog, closeDialog, showToast, sound: Sound, playDays: () => loadProgress().counters.days || 0,
             seed: () => { const user = signedUser(); return user ? String(user.id).replace(/[^a-z0-9]/gi, '').toLowerCase().slice(0, 24) : ''; },
             changed: () => syncBonus(), settleWait: () => Boolean(nestGate && nestGate.waiting()), reducedMotion: () => reducedMotion(), touch: (feature) => touchTip(feature === 'burza' ? 'burza' : 'nest'),
@@ -15876,7 +15898,8 @@
         markPlayed();
         try {
             if (!nestCtl) return;
-            const past = /^\d{4}-\d{2}-\d{2}$/.test(day || '') && day < getDayKey() ? { today: day } : {};
+            // (špatné datum v zařízení: odměna jen za skutečný dnešek a bez vejce za sérii, dny hry nejsou skutečné; oddíl 107)
+            const past = nestClock.skew() ? { streak: 0 } : /^\d{4}-\d{2}-\d{2}$/.test(day || '') && day < getDayKey() ? { today: day } : {};
             const got = nestCtl.reward(game, { ...ctx, ...past, celebrate: true });
             if (got && got.eggs) got.eggs.forEach(egg => showCelebration('vitez', egg.title, egg.text, null, egg.art));
             if (got && got.packs) got.packs.forEach(celebratePack);
@@ -16456,7 +16479,7 @@
             const push = !pushState ? '' : pushState.kind === 'off' ? 'off' : pushState.kind === 'on' ? 'on' : '';
             return {
                 nest: Nest.started(state), nestForest: forest.length,
-                nestPairable: kinds.some((sp, i) => kinds.indexOf(sp) !== i), nestPaired: Nest.pairs(state, getDayKey()).length > 0,
+                nestPairable: kinds.some((sp, i) => kinds.indexOf(sp) !== i), nestPaired: Nest.pairs(state, nestClock.day()).length > 0,
                 nestPackOpened: Object.values(state.bal || {}).some(pack => pack && pack.o),
                 nestTrade: Boolean(signedUser() && (Nest.TRADE_ON || tradeLive() || tradeForced())), nestPush: push,
                 // Posilovač už dostal některý tvor (c.boost; v dospělosti se seznam vymaže, proto jen dokud roste)
@@ -16548,7 +16571,7 @@
     };
     // Viděná jednorázová věc se zapíše do stavu Hnízda, který jde s účtem (Nest.seeHint, nest-napovedy.js), i hráči, který Hnízdo ještě nemá
     const seeNestHint = (id) => {
-        const seen = Nest ? Nest.seeHint(Nest.parse(readJson(Nest.KEY)), id, getDayKey()) : { ok: false };
+        const seen = Nest ? Nest.seeHint(Nest.parse(readJson(Nest.KEY)), id, nestClock.day()) : { ok: false };
         if (seen.ok) { writeJson(Nest.KEY, seen.state); syncBonus(); }
     };
     // --- Novinka: jednorázové okno chvíli po otevření aplikace, vždy jen jedna novinka a každému hráči jednou ---
