@@ -37,9 +37,8 @@ postupně: dvě hodně obecné za nejmíň bodů, dvě víc navádějící a jed
   dřív Co jsi zač?. Nově přišlé štítky přijedou (při „omezit pohyb“ ne). Pod nabídkou na začátku nápověda „Cena je v kroužku,
   položená otázka uvolní místo.“, zmizí po první otázce nebo tipu. Klepnout jde jen na otázku z nabídky.
 - **Pravidla v úvodu** podle dne (`GAME.rules(ui)` v `hadej-co-ui.js`, `introHtml` v `hadej-ui.js` bere pole i funkci):
-  „Dvě obecné otázky za 1 bod, dvě navádějící za 2, jedna velká za 4.“, „Velká je nejdřív Co jsi zač?, prozradí druh věci.
-  Méně bodů vyhrává.“, „Tip napiš do pole, překlep nevadí. Špatný tip stojí bod. Do 20 bodů XP navíc.“ (do 22. 12. „Tip napiš sám“,
-  změněno kvůli genderově neutrálním textům)
+  „Cena otázky je na žetonu: 1, 3 nebo 6 bodů.“, „Druh prozradí Co jsi zač?, levněji Jsi město?“, „Špatný tip stojí bod. Do 28 bodů
+  XP navíc.“ Do 24. 12. 2026 byly řádky delší a úvod s dolní lištou se na 360×640 nevešel (oddíl 112).
 - **Okno s pravidly napoprvé** (níž): hra se často otevírá rovnou z karty na Dnes nebo z archivu, takže pravidla v úvodu
   hráč nevidí.
 

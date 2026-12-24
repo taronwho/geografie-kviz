@@ -94,10 +94,11 @@ před známým okruhem a otázky na druh.
 ### Texty na obrazovce
 
 Hlavička ukáže okruh, jakmile ho hráč z odpovědí zná („Jsem stavba“), dřív dál tvrdila, že je tajný. V pravidlech je „Špatný tip stojí bod, skoro
-správný nic.“
+správný nic.“ Tři řádky pravidel v úvodu jsou kratší: s dolní lištou byl úvod na 360×640 od 22. 12. o 50 px vyšší než obrazovka. Všechno dál
+vysvětluje okno Jak se hraje.
 
 ### Testy
 
 `tests/hadej-co-nazvy.test.js` (názvy), `tests/hadej-co-odhad.test.js` (nabídka od 26. 12., zbytečná otázka má vždy jedinou možnou odpověď, velká
 není slabší, přehrání), `tests/hadej-co-okruhy.test.js` (zamíchané týdny), `tests/hadej-co-skoro.test.js` (tip bez bodu, uložené hry, nic zadarmo,
-dva podobně známí), `tests/hadej-co-rod.test.js` (rodové jméno podle obtížnosti), `tests/hadej-co-opravy.test.js` (opravené údaje).
+dva podobně známí), `tests/e2e-hadej.test.js` (28. 12. 2026 na 360×640: tip bez bodu, okruh v hlavičce, úvod, věta v Těžké), `tests/hadej-co-rod.test.js` (rodové jméno podle obtížnosti), `tests/hadej-co-opravy.test.js` (opravené údaje).

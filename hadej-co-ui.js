@@ -81,12 +81,13 @@
     ];
     // Ceny a hranice podle kola (Co.costsOf, Co.limitsOf): ve volné hře a v hádance dne od 23. 12. 2026 navádějící 3 body a velká 6,
     // starší hádanky dne (i z archivu) 2 a 4 body
+    // V úvodu jen tři krátké řádky (na 360×640 s dolní lištou se delší nevešly, 24. 12. 2026), všechno vysvětlí okno Jak se hraje
     const rulesTiers = (round) => {
         const cost = Co.costsOf(round);
         return [
-            ['circle-help', `Dvě obecné otázky za ${cost[1]} bod, dvě navádějící za ${cost[2]}, jedna velká za ${cost[3]}.`],
-            ['search', `Velká je nejdřív Co jsi zač?, prozradí druh věci${Co.usesV3(round) ? ', levněji i otázky jako Jsi město?' : '.'} Méně bodů vyhrává.`],
-            ['trophy', `Tip napiš do pole, překlep nevadí. Špatný tip stojí bod${Co.freeNear(round) ? ', skoro správný nic' : ''}. Do ${Co.limitsOf(round).bonus} bodů XP navíc.`]
+            ['circle-help', `Cena otázky je na žetonu: ${cost[1]}, ${cost[2]} nebo ${Co.pointsText(cost[3])}.`],
+            ['search', `Druh prozradí Co jsi zač?${Co.usesV3(round) ? ', levněji Jsi město?' : ''}`],
+            ['trophy', `Špatný tip stojí bod${Co.freeNear(round) ? ', skoro správný nic' : ''}. Do ${Co.limitsOf(round).bonus} bodů XP navíc.`]
         ];
     };
     // Nápověda pod nabídkou na začátku hry s cenami (zmizí po první otázce nebo tipu)
@@ -118,7 +119,7 @@
     const GAME = {
         id: ID, title: 'Hádej, co jsem', lead: 'Mudrlant si myslí věc. Ptej se a uhodni ji.', art: Co.ART, hero: 'detektiv', heroClass: 'hadej-hero-co', headArt: 'sova-detektiv-hlava',
         loadingArt: 'spis', guessIcon: 'search', levels: Co.LEVELS, xp: Co.XP, unit: (n) => Co.pointsText(n),
-        dailyNote: 'Věc dne z celého světa', levelNotes: { easy: 'slavné věci', medium: 'známé věci', hard: 'méně známé' },
+        dailyNote: 'Věc z celého světa', levelNotes: { easy: 'slavné věci', medium: 'známé věci', hard: 'méně známé' },
         // Pravidla podle dne (ui.day): do 21. 12. 2026 otázka za bod, od 22. 12. 2026 nabídka po stupních s cenou
         rules: (ui) => (Co.usesTiers({ day: ui && ui.day }) ? rulesTiers({ mode: 'daily', day: ui.day }) : RULES_OLD)
     };
