@@ -5405,7 +5405,14 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
     /* Obálka další nápovědy jen ubírá místo té nejnovější, kolik jich zbývá, píše hlavička (hlášení hráče 24. 12. 2026) */
     .hadej-hints > .hadej-hint-locked { display: none; }
 }
+/* Hádej, co jsem s otevřenou klávesnicí: poslední odpověď je hned nahoře ve stopách, karta s ní by brala místo stopám podruhé
+   (hlavička se kvůli ní posunula pod lištu). Čtečka obrazovky ji čte dál. */
+@media (max-height: 520px) {
+    [data-hadej-game="hadej-co"] > [data-hadej-last]:not(.hadej-tone-start) { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); border: 0; }
+    [data-hadej-game="hadej-co"] > .hadej-clues-empty { display: none; }
+}
 .hadej-note[data-hadej-last] p { color: #6b4f3a; }
+.hadej-note[data-hadej-last] [data-hadej-centre] { color: #6b4f3a; }
 .hadej-note[data-hadej-last] p + p, .hadej-note[data-hadej-last] p:only-child { color: #2b1a10; }
 .hadej-note[data-hadej-last] p + p + p { color: #6b4f3a; }
 .hadej-note[data-hadej-last].hadej-tone-yes p + p { color: #065f46; }
