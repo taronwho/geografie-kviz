@@ -2084,7 +2084,8 @@ Rozhodnuto je (85.0 body 9 a 19): XP podle obtížnosti soupeře s denním strop
 nic. Platí od otevření duelu 23. 12. 2026 (85.39). Tady jsou čísla, ochrana, obrazovky a na konci otázky i s odpověďmi uživatele.
 
 **V kostce:** výhra 20, 50 nebo 100 XP podle soupeře, remíza polovina, prohra 10 XP, vzdaná hra nic. Nejvýš 150 XP z duelů za den, stejně
-jako Bleskovka a Přežití. Počítá to zařízení jako u všech her pro jednoho hráče, **schéma databáze se nemění**.
+jako Bleskovka a Přežití. Počítá to zařízení jako u všech her pro jednoho hráče, **schéma databáze se nemění**. Od 24. 12. 2026 dává duel
+k XP i peříčka, věci a materiál do Hnízda (oddíl [114](114-odmeny-za-duel.md)).
 
 #### Jak odměňuje Dobývání dnes
 

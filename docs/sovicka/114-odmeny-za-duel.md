@@ -70,7 +70,8 @@ otevření duelu, do svého dne.
 - **Milník** má vlastní velké odhalení nad výsledkem, víc milníků jde po sobě. Oslava nové úrovně na ně počká. Kdo odejde dřív, dostane krátkou
   zprávu. Po hře dohrané při zavřené aplikaci se odhalí nad výběrem soupeře.
 - **Před hrou:** peříčka za výhru u každého soupeře vedle XP a na tlačítku Hrát, kusy na stavbu a věci v řádku nad soupeři (na nízkém
-  telefonu v okně ukazatele, ať zbude místo na obrázky soupeřů).
+  telefonu v okně ukazatele, ať zbude místo na obrázky soupeřů). Proti lidem je
+  výhra v řádku nad seznamem přátel, zbývající XP dne ukáže okno.
 - **Ukazatel** „Výhry tento týden 4 ze 7“ s nejbližší odměnou. Po týdenních odměnách ukazuje měsíc a pak čtvrtletí. Klepnutí otevře okno se všemi
   čtyřmi odměnami, tím, co dá výhra, a kolik her s odměnou dnes zbývá.
 - **Bez Hnízda** nic nepřijde a okno výsledku jednou větou řekne proč a kudy na to: první vejce přinese Mudrlant na záložce Dnes, odložené
