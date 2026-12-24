@@ -433,4 +433,11 @@ test('Tajemné hnízdo a sklad: vejce se do limitu skladu nepočítá a přijat�
     const account = Nest.forAccount({ ...moved.state, c: { vejce: moved.state.c[got.id] } });
     const old = Nest.settle(Nest.parse(oldRead(account)), day(30), 703).state;
     assert.ok(old.c.vejce && old.c.vejce.w !== 'memory');
+    // Texty o vychladnutí berou stejné pravidlo jako hra: koupené běžné vejce vychladne, přijaté, super vzácné, z balíčku a od páru ne
+    const plain = state.c[Nest.stored(state)[0]];
+    assert.equal(Nest.storeKeeps(plain), false);
+    assert.equal(Nest.storeKeeps(moved.state.c[got.id]), true);
+    assert.equal(Nest.storeKeeps(rare.state.c[rare.id]), true);
+    assert.equal(Nest.storeKeeps({ ...plain, bal: 1 }), true);
+    assert.equal(Nest.storeKeeps({ ...plain, rd: {} }), true);
 });

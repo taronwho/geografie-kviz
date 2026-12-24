@@ -10,6 +10,8 @@
     'use strict';
     // Obal balíčku (nest-pack.js se načte dřív, v Node až při volání)
     const PackApi = () => (typeof module === 'object' && module.exports ? require('./nest-pack.js') : root.MudrlantNestPack);
+    // Dlaždice ochrany série a pomůcek (nest-pomucky-ui.js, schéma 105)
+    const PomuckyUi = () => (typeof module === 'object' && module.exports ? require('./nest-pomucky-ui.js') : root.MudrlantNestPomuckyUi);
     const esc = (value) => String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
     const TIER_WORD = { bezne: 'Běžný', vzacne: 'Vzácný', super: 'Super vzácný' };
     const thumbHtml = (type, cls = 'h-12 w-[2.15rem]') => {
@@ -63,13 +65,14 @@
         ...((got && got.t) || []).filter(x => x && x.c).map((x, n) => tile(h.thumb(beingLook(h.Nest, x.c), 'h-9 w-9'), 1, x.c.name || (h.Nest.SPECIES[x.c.sp] || {}).short || '', `data-box-tile="being" data-box-being="${n}"`)),
         ...((got && got.k) || []).map(k => tile(h.cardThumb ? h.cardThumb(k.key, k.card, 'h-9 w-[1.6rem]') : h.thumb({ sp: k.card.sp, hatched: '2000-01-01', adult: '2000-01-01', gn: 999, grown: [], boost: [], eg: { s: 'ovalne-hladke', c: 'kremova' }, col: k.card.c || 'puvodni', w: 'forest', done: {}, sick: {}, cured: {} }, 'h-9 w-9'),
             1, `Karta: ${h.Nest.SPECIES[k.card.sp] ? h.Nest.SPECIES[k.card.sp].short : ''}`, `data-box-tile="card" data-box-card="${esc(k.key)}"`)),
-        ...((got && got.p) || []).map(p => tile(thumbHtml(p.t, 'h-9 w-[1.6rem]'), 1, h.Nest.packTypeName(p.t), `data-box-tile="pack" data-box-pack="${esc(p.key)}"`))
+        ...((got && got.p) || []).map(p => tile(thumbHtml(p.t, 'h-9 w-[1.6rem]'), 1, h.Nest.packTypeName(p.t), `data-box-tile="pack" data-box-pack="${esc(p.key)}"`)),
+        ...(got && got.u && PomuckyUi() ? PomuckyUi().tiles(h, got.u, tile) : [])
     ];
     // Samotný balíček karet od Mudrlanta (balíček věcí s jedinou položkou): v okně rozbalení je velký obal jako u vejce či tvora
     const soloPack = (got) => {
         const g = got || {};
         const none = (list) => !(list && list.length);
-        return g.p && g.p.length === 1 && !g.f && none(Object.keys(g.i || {})) && none(g.e) && none(g.t) && none(g.k) ? g.p[0] : null;
+        return g.p && g.p.length === 1 && !g.f && none(Object.keys(g.i || {})) && none(g.e) && none(g.t) && none(g.k) && !g.u ? g.p[0] : null;
     };
     // Kam co přišlo (jedna věta podle toho, co v balíčku bylo)
     const whereText = (Nest, got, items) => {
@@ -86,6 +89,7 @@
             waits ? `${waits === 1 ? 'mladý tvor čeká' : 'mladí tvorové čekají'} u babičky sovy na volné hnízdo` : '',
             got && got.k && got.k.length ? `${got.k.length === 1 ? 'karta je' : 'karty jsou'} ve Sbírce karet` : '',
             got && got.p && got.p.length ? `${got.p.length === 1 ? 'balíček karet čeká' : 'balíčky karet čekají'} v Hnízdě na otevření` : '',
+            ...(got && got.u ? Nest.pomuckyWhere(got.u) : []),
             items ? 'ostatní je v zásobě Hnízda' : ''].filter(Boolean);
         if (!parts.length) return 'Všechno je v zásobě Hnízda.';
         const text = parts.length > 1 ? `${parts.slice(0, -1).join(', ')} a ${parts[parts.length - 1]}` : parts[0];

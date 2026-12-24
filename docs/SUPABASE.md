@@ -928,6 +928,21 @@ stávající cestou web push (VAPID klíče, `push_cron` v `app_secrets`, workfl
 - Než se aktualizace spustí, dárky hned chodí jako dřív a plánování řekne, že ho databáze zatím neumí.
 - Testy: `tests/sql-nest-darek-cas.test.js`, `tests/sql-nest-mudrlant-obsah.test.js`, `tests/sql-nest-mudrlant.test.js`.
 
+## Ochrana série a pomůcky v dárku od Mudrlanta (schéma 105)
+
+**Pořadí:** nejdřív se nasadí aplikace (`REQUIRED_SCHEMA` 105), hned potom se spustí `supabase/aktualizace-104-na-105.sql`. Potom
+`select schema_version();` musí vrátit 105. Žádná data se nemění ani nemažou, soubor jde spustit opakovaně.
+
+- Obsah balíčku od Mudrlanta smí mít verzi 4 s pomůckami `u` (`nest_admin_box`), Burza je odmítne (`nest_admin_offer_item`). Klíče
+  `player_item_grants` smí začínat i `gift:` (rozšířená kontrola `player_item_grants_values`).
+- Nový sloupec `nest_admin_grants.rest_of` (dárek, ze kterého je tohle zbytek). `nest_gift_claim` připíše, co se vejde, a zbytek nechá ve
+  schránce jako další dárek (`left` v odpovědi). `nest_gift_inbox` u dárků s pomůckami řekne, co se teď nevejde (`full`) a jestli nejde
+  přijmout nic (`stuck`).
+- Darované ochrany série se počítají v `profiles.rewards` (`dar`). Spouštěč `profiles_keep_rewards_dar` je vrátí, když odměny zapíše
+  zařízení, které o dárku ještě neví.
+- Dosavadní i naplánované dárky a starší aplikace fungují dál. Než se aktualizace spustí, dárek s pomůckou databáze odmítne a nic se neztratí.
+- Testy: `tests/sql-nest-darek-pomucky.test.js`, `tests/sql-nest-mudrlant.test.js`, `tests/sql-nest-mudrlant-obsah.test.js`.
+
 ## Karetní duel proti lidem (schémata 102 a 103 a Edge Function `duel`)
 
 Popis je v `docs/sovicka/98-duel-proti-lidem.md`, oddíl 98.20. Jediná část projektu, která kromě databáze potřebuje i Edge Function. Pořadí

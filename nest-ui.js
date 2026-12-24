@@ -85,6 +85,8 @@
     const ObsahUi = typeof module === 'object' && module.exports ? require('./nest-balicek-obsah-ui.js') : root.MudrlantNestBalicekObsahUi;
     // Balíček karet od Mudrlanta v Burze a v okně Od Mudrlanta, šance v balíčku (nest-balicky-ui.js, docs/sovicka/34b-mudrlant.md)
     const BalickyUi = typeof module === 'object' && module.exports ? require('./nest-balicky-ui.js') : root.MudrlantNestBalickyUi;
+    // Ochrana série a pomůcky v dárku od Mudrlanta: rozbalení, věta ve schránce (nest-pomucky-ui.js, docs/sovicka/34b-mudrlant.md)
+    const PomuckyUi = typeof module === 'object' && module.exports ? require('./nest-pomucky-ui.js') : root.MudrlantNestPomuckyUi;
     // Okno jména: zvykání dospělého na nové jméno (nest-jmeno-ui.js, docs/sovicka/41-rodne-jmeno.md)
     const JmenoUi = typeof module === 'object' && module.exports ? require('./nest-jmeno-ui.js') : root.MudrlantNestJmenoUi;
     // Krátký průvodce při první návštěvě Hnízda (nest-pruvodce-ui.js, docs/sovicka/42-tipy-hnizdo.md)
@@ -1531,7 +1533,7 @@
                 const left = c.w === 'sklad' ? Math.max(0, Nest.STORE_DAYS - (Nest.dayNum(t) - Nest.dayNum(c.st || t))) : null;
                 return `<button type="button" data-pick="${esc(id)}" class="${ROW}">
                     ${thumb(c, 'hn-egg-pick h-11 w-11 shrink-0')}
-                    <span class="min-w-0 flex-1"><span class="hn-ink block wrap-anywhere text-[14px] font-black leading-tight">${esc(c.hatched ? c.name : Nest.isSuperEgg(c.eg) ? Nest.eggName(c) : Nest.EGG_TIERS[Nest.eggTier(c)])}</span><span class="${Nest.isSuperEgg(c.eg) && !c.hatched ? 'hn-super-text' : 'hn-ink-2'} block text-[11.5px] font-semibold leading-snug">${c.w === 'wait' ? 'Čeká u babičky sovy' : Nest.isSuperEgg(c.eg) ? 'Super vzácné vejce' : `${esc(Nest.isNatural(c) ? 'Přírodní' : Nest.EGG_COLORS[c.eg.c])} · ve skladu ještě ${daysText(left)}`}</span></span>
+                    <span class="min-w-0 flex-1"><span class="hn-ink block wrap-anywhere text-[14px] font-black leading-tight">${esc(c.hatched ? c.name : Nest.isSuperEgg(c.eg) ? Nest.eggName(c) : Nest.EGG_TIERS[Nest.eggTier(c)])}</span><span class="${Nest.isSuperEgg(c.eg) && !c.hatched ? 'hn-super-text' : 'hn-ink-2'} block text-[11.5px] font-semibold leading-snug">${c.w === 'wait' ? 'Čeká u babičky sovy' : Nest.isSuperEgg(c.eg) ? 'Super vzácné vejce' : `${esc(Nest.isNatural(c) ? 'Přírodní' : Nest.EGG_COLORS[c.eg.c])} · ${Nest.storeKeeps(c) ? 'nevychladne' : `ve skladu ještě ${daysText(left)}`}`}</span></span>
                     <span class="shrink-0 rounded-xl bg-brand-700 px-2.5 py-1.5 text-[12.5px] font-black text-white">Vložit</span>
                 </button>`;
             }).join('');
@@ -1627,12 +1629,12 @@
         // Výměny mezi hráči, výměna tvorů a karet a Burza (docs/SOVICKA.md oddíly 33, 33b a 34): nest-burza-ui.js createFlows
         const KartaUi = BurzaKarta ? BurzaKarta.create({ Binder, deps, duel, Nest, load, today }) : null;
         const { entryMarketSync, openBurza, openCardTrade, openGift, openSell, openTrade, tradeApi } = BurzaUi.createFlows({
-            BalicekUi, BalickyUi, BTN, BTN_SOFT, BurzaFiltr, BurzaUi, cap, Card, deps, dialog, esc, feather, img, KartaUi, kindWord, load, Nest, now, ObsahUi, openAlbum, openProfile, openReadProfile, plural, ROW, RozbaleniUi, save,
+            BalicekUi, BalickyUi, BTN, BTN_SOFT, BurzaFiltr, BurzaUi, cap, Card, deps, dialog, esc, feather, img, KartaUi, kindWord, load, Nest, now, ObsahUi, openAlbum, openProfile, openReadProfile, plural, PomuckyUi, ROW, RozbaleniUi, save,
             shortDate, SmenaUi, thumb, today, openStyles: (...args) => openStyles(...args), render: (...args) => render(...args),
             get prof() { return sbirka.prof; }, set prof(value) { sbirka.prof = value; }
         });
         // Od Mudrlanta: dárek a nabídka na burze od správce, přehled a Poslat do mého účtu ze zkoušky (nest-mudrlant-ui.js)
-        const mudrlant = MudrlantUi.create({ BalicekUi, BalickyUi, BTN, BTN_SOFT, Card, deps, eggImg, esc, feather, img, KartaUi, load, Nest, ObsahUi, plural, RozbaleniUi, thumb, tint, today });
+        const mudrlant = MudrlantUi.create({ BalicekUi, BalickyUi, BTN, BTN_SOFT, Card, deps, eggImg, esc, feather, img, KartaUi, load, Nest, ObsahUi, plural, PomuckyUi, RozbaleniUi, thumb, tint, today });
         // Vývojář: nástroje na zkoušku (nest-dev-ui.js)
         const { openDev } = DevUi.create({
             Album, Card, deps, eggImg, esc, here, hereId, isHome, load, mudrlant, Nest, now, openPolish, openReveal, owlPic, save, takeOver: (...args) => realvejce.openTake(...args), tint, today,

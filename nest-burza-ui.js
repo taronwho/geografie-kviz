@@ -121,7 +121,7 @@
     // místě, kde kód dřív byl): ctx dává pomocníky a kroky ovladače, sdílený stav (prof) se čte i zapisuje přes ctx.
     const createFlows = (ctx) => {
         const {
-            BalicekUi, BalickyUi, BTN, BTN_SOFT, BurzaFiltr, BurzaUi, cap, Card, deps, dialog, esc, feather, img, KartaUi, kindWord, load, Nest, now, ObsahUi, openAlbum, openProfile, openReadProfile, plural, ROW,
+            BalicekUi, BalickyUi, BTN, BTN_SOFT, BurzaFiltr, BurzaUi, cap, Card, deps, dialog, esc, feather, img, KartaUi, kindWord, load, Nest, now, ObsahUi, openAlbum, openProfile, openReadProfile, plural, PomuckyUi, ROW,
             RozbaleniUi, save, shortDate, SmenaUi, thumb, today, openStyles, render
         } = ctx;
         // ----- Výměny mezi hráči (docs/SOVICKA.md oddíl 33): jen když jsou zapnuté (Nest.TRADE_ON, ve vývojářském režimu na zkoušku).
@@ -291,15 +291,18 @@
                 const line = `${kind === 'in' ? `Od: ${row.from}` : row.status === 'declined' ? `Nepřijato: ${row.to}` : `Nevyzvednuto: ${row.to}`}`;
                 // Mladý tvor od Mudrlanta potřebuje volné hnízdo (krmítko) jako na burze; jinak Přijmout počká
                 const house = kind === 'in' && view.kind === 'mlady' && !Nest.canHouse(state, view.c) ? Nest.houseReason(view.c) : '';
+                // Ochrana série a pomůcky od Mudrlanta mají strop: když se teď nevejde nic, místo Přijmout je věta proč (schéma 105)
+                const full = kind === 'in' && PomuckyUi ? PomuckyUi.waitHtml({ esc, Nest }, row) : '';
                 // Bez volného místa je místo Přijmout věta proč (Přijmout se ukáže, až bude kam)
-                const take = house ? `<p data-gift-house class="hn-ink-2 flex items-center px-1 text-[11px] font-semibold leading-tight">${esc(house)}</p>`
-                    : `<button type="button" data-gift-claim="${esc(row.id)}" ${box.busy ? 'disabled' : ''} class="${BTN} !min-h-[2.5rem]"><i data-lucide="${busy ? 'loader' : 'check'}" class="h-4 w-4${busy ? ' motion-safe:animate-spin' : ''}"></i>Přijmout</button>`;
+                const take = full || (house ? `<p data-gift-house class="hn-ink-2 flex items-center px-1 text-[11px] font-semibold leading-tight">${esc(house)}</p>`
+                    : `<button type="button" data-gift-claim="${esc(row.id)}" ${box.busy ? 'disabled' : ''} class="${BTN} !min-h-[2.5rem]"><i data-lucide="${busy ? 'loader' : 'check'}" class="h-4 w-4${busy ? ' motion-safe:animate-spin' : ''}"></i>Přijmout</button>`);
+                const row2 = full ? 'grid-cols-[auto_1fr]' : 'grid-cols-2';
                 const buttons = kind === 'in'
                     ? `<button type="button" data-gift-decline="${esc(row.id)}" ${box.busy ? 'disabled' : ''} class="${BTN_SOFT} !min-h-[2.5rem]">Odmítnout</button>${take}`
                     : `<button type="button" data-gift-claim="${esc(row.id)}" ${box.busy ? 'disabled' : ''} class="${BTN} col-span-2 !min-h-[2.5rem]"><i data-lucide="${busy ? 'loader' : 'undo-2'}" class="h-4 w-4${busy ? ' motion-safe:animate-spin' : ''}"></i>Vzít zpět</button>`;
                 const chips = [system ? `<span data-gift-mudrlant class="hn-chip inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-black">${img('icons/logo.webp', 'h-3.5 w-3.5 object-contain')}Dárek od Mudrlanta</span>` : '',
                     view.special && !view.card ? `<span class="hn-chip inline-flex rounded-full px-2 py-0.5 text-[10.5px] font-black">${view.special === 'legend' ? 'Legendární' : view.special === 'season' ? 'Sváteční' : 'Super vzácné'}</span>` : ''].filter(Boolean).join('');
-                const pic = view.pack && BalickyUi ? BalickyUi.thumbHtml(view.pack, 'h-12 w-[2.15rem]') : view.kind === 'balicek' ? BalicekUi.thumbHtml({ img }, 'h-12 w-12 shrink-0') : view.card ? cardThumb({ ...view.card, t: view.tier, title: view.title }, 'h-12 w-[2.15rem]', { key: `burza|${String(row.id).toLowerCase()}`, day: row.created_at }) : thumb(view.c, 'h-12 w-12 shrink-0');
+                const pic = view.pack && BalickyUi ? BalickyUi.thumbHtml(view.pack, 'h-12 w-[2.15rem]') : view.pomucka && PomuckyUi ? PomuckyUi.picHtml({ img, Nest }, view.pomucka, 'h-12 w-12 shrink-0') : view.kind === 'balicek' ? BalicekUi.thumbHtml({ img }, 'h-12 w-12 shrink-0') : view.card ? cardThumb({ ...view.card, t: view.tier, title: view.title }, 'h-12 w-[2.15rem]', { key: `burza|${String(row.id).toLowerCase()}`, day: row.created_at }) : thumb(view.c, 'h-12 w-12 shrink-0');
                 const title = view.card ? `Karta: ${view.title}, ${styleNameOf(view.card.s)}` : view.title;
                 // Balíček: co v něm je, prozradí až rozbalení (tady jen kolik)
                 const inside = view.kind === 'balicek' ? `<p data-gift-box class="hn-ink-2 wrap-anywhere px-1 text-[12px] font-semibold leading-snug">Uvnitř: ${esc(view.text)}</p>` : '';
@@ -310,14 +313,14 @@
                     return `<div data-gift-item="${esc(row.id)}" data-gift-kind="${kind}" data-gift-system data-gift-wrapped="${esc(wrap)}" class="hn-panel flex flex-col gap-1.5 rounded-2xl p-2">
                     <div class="flex items-center gap-2.5"><span data-gift-wrap="${esc(wrap)}" class="flex h-12 w-12 shrink-0 items-center justify-center">${img(Nest.wrapArt(wrap), 'hn-wrap-art h-12 w-12 object-contain', `${Nest.WRAPS[wrap].name} obal`)}</span><span class="min-w-0 flex-1"><span data-gift-mudrlant class="hn-ink block wrap-anywhere text-[14px] font-black leading-tight">Dárek od Mudrlanta</span><span class="hn-ink-2 block wrap-anywhere text-[11.5px] font-semibold leading-snug">Co je uvnitř, uvidíš po rozbalení.</span></span></div>
                     ${note}
-                    <div class="grid grid-cols-2 gap-1.5">${buttons}</div>
+                    <div class="grid ${row2} gap-1.5">${buttons}</div>
                 </div>`;
                 }
                 return `<div data-gift-item="${esc(row.id)}" data-gift-kind="${kind}"${system ? ' data-gift-system' : ''} class="hn-panel flex flex-col gap-1.5 rounded-2xl p-2">
                     <div class="flex items-center gap-2.5">${pic}<span class="min-w-0 flex-1"><span class="hn-ink block wrap-anywhere text-[14px] font-black leading-tight">${esc(title)}</span><span class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5"><span class="hn-ink-2 wrap-anywhere text-[11.5px] font-semibold leading-snug">${esc(line)}</span>${chips}</span></span></div>
                     ${inside}
                     ${note}
-                    <div class="grid grid-cols-2 gap-1.5">${buttons}</div>
+                    <div class="grid ${row2} gap-1.5">${buttons}</div>
                 </div>`;
             };
             const data = box.data;
@@ -345,7 +348,7 @@
             const row = item.row;
             const system = row.system === true;
             const head = system ? { wrap: row.wrap, head: 'Dárek od Mudrlanta', note: row.note || '' } : { wrap: Nest.WRAP_DEFAULT, head: 'Dárek', from: row.from || '' };
-            if (item.view.kind === 'balicek') return { ...head, kind: 'balicek', box: got.box, got: got.got };
+            if (item.view.kind === 'balicek') return { ...head, kind: 'balicek', box: got.box, got: got.got, left: item.left || null };
             if (got.card) return { ...head, kind: 'karta', card: item.view.card, cardKey: `burza|${String(gid).toLowerCase()}`, where: giftWhere(got) };
             const c = got.state.c[got.id];
             return { ...head, kind: !c || !c.hatched ? 'egg' : Nest.isAdult(c) ? 'tvor' : 'mlady', c, where: giftWhere(got) };
@@ -380,7 +383,10 @@
                     deps.showToast(item.row.system === true ? 'Dárek zmizí' : 'Dárek se vrátí dárci');
                 } else {
                     if (item.kind === 'in' && item.view.kind === 'mlady' && !Nest.canHouse(load(), item.view.c)) throw new Error(Nest.houseReason(item.view.c));
-                    const res = await api.claim(gid);
+                    const res = await api.claim(gid, item.view.box ? item.view.box.u : null);
+                    // Pomůcky, které se nevešly, zůstaly ve schránce jako další dárek (schéma 105)
+                    const left = res && res.left ? Nest.boxOf(res.left.payload) : null;
+                    if (left && left.u) { item.left = left.u; box.data.in = [...box.data.in, res.left]; }
                     const row = { ...item.row, payload: (res && res.payload) || item.row.payload };
                     // Přijetí: karta a mladý tvor od Mudrlanta přes giftRowIn (oddíl 34b), vejce a dospělý jako dřív
                     const got = item.kind === 'in'
@@ -399,6 +405,8 @@
                 box.data.back = box.data.back.filter(row => row.id !== gid);
             } catch (e) {
                 deps.showToast((e && e.message) || 'Zkus to znovu.');
+                // Mezitím se zásoba pomůcek naplnila (jiné zařízení, hra): schránka se načte znovu a řekne proč dárek čeká
+                if (/počká ve schránce/.test((e && e.message) || '')) { const fresh = await api.inbox().catch(() => null); if (fresh) box.data = fresh; }
             }
             box.busy = '';
             if (inbox === box && burzaOn()) drawBurza();
@@ -413,7 +421,7 @@
         let unwrapUi = null;
         const wrapOn = () => Boolean(RozbaleniUi) && typeof document !== 'undefined';
         const unwrapper = () => unwrapUi || (unwrapUi = RozbaleniUi.create({
-            Nest, esc, img, feather, BTN, BalicekUi, BalickyUi, thumb, cardThumb: KartaUi ? boxCard : null, styleName: styleNameOf, KartaUi,
+            Nest, esc, img, feather, BTN, BalicekUi, BalickyUi, PomuckyUi, thumb, cardThumb: KartaUi ? boxCard : null, styleName: styleNameOf, KartaUi,
             calm: () => Boolean(deps.reducedMotion && deps.reducedMotion()),
             sound: (name) => { try { if (deps.sound) deps.sound.play(name); } catch (e) { /* bez zvuku */ } },
             renderIcons: deps.renderIcons

@@ -229,7 +229,7 @@
     // 99 = Čtyři běžné sovy ze světa (sýček králičí, výr virginský, puštík brýlatý, výreček americký) v katalogu Hnízda.
     // 100 = Osm běžných ptáků (červenka, stehlík, sojka, straka, strakapoud, holub hřivnáč, brhlík, poštolka) v katalogu Hnízda.
     // 104 = Naplánovaný dárek od Mudrlanta (dev_nest_grant s p_when) a širší obsah dárků (skutečná vejce, všechny balíčky karet, tvor v balíčku).
-    const REQUIRED_SCHEMA = 104;
+    const REQUIRED_SCHEMA = 105;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)
     const HISTORY_SIZE = 1500;
     const REQUEST_TIMEOUT = 12000;
@@ -6362,7 +6362,8 @@
         });
         syncRewards();
     };
-    // Odměny v účtu: sjednocení se zařízením (věci a truhly se sčítají, počet ochran platí z novější změny); bez sloupce nic
+    // Odměny v účtu: sjednocení se zařízením (věci a truhly se sčítají, počet ochran platí z novější změny); bez sloupce nic. Vrací true,
+    // když zařízení i účet mají totéž
     let syncingRewards = false;
     const syncRewards = async () => {
         const user = signedUser();
@@ -6384,7 +6385,21 @@
             // Prázdné odměny (hráč zatím nic nezískal, sezóna jen založená) se do účtu nezapisují – zbytečný zápis při každém prvním přihlášení
             const nothing = Rewards.isEmpty(merged);
             if (!nothing && (!remote.rewards || !Rewards.samePayload(merged, remote.rewards))) await Social.saveRewards(user.id, Rewards.payload(merged));
+            return true;
         } catch (error) { /* bez sítě nebo sloupce zůstanou odměny v zařízení */ } finally { syncingRewards = false; }
+    };
+    // Přijetí dárku od Mudrlanta s ochranou série či pomůckami (tools = obsah u, schéma 105): připisuje je server podle stavu účtu. Ochrany,
+    // které zařízení ještě neuložilo, se proto nejdřív pošlou do účtu, a po přijetí se odměny i zásoba pomůcek načtou znovu
+    const claimGift = async (id, tools) => {
+        if (tools && tools.serie && Rewards && !devActive()) {
+            for (let i = 0; i < 20 && syncingRewards; i++) await new Promise(resolve => setTimeout(resolve, 150));
+            const saved = await syncRewards();
+            if (!saved && loadRewards().freezes + tools.serie > Rewards.MAX_FREEZES) throw new Error('Tvoje ochrany série se ještě neuložily do účtu. Zkus to za chvíli.');
+        }
+        const row = await Social.nestGiftClaim(id);
+        if (tools && tools.serie) syncRewards();
+        if (tools) refreshItemStock();
+        return row;
     };
     // Cíle týdne, truhla, odměna Sezóny a Kronika se změnily: překreslí se záložka, která je ukazuje (Dnes nebo Postup)
     const paintGoalsCard = () => { if (navTab === 'dnes' || navTab === 'postup') paintTab(); else renderNav(); };
@@ -15724,7 +15739,7 @@
                 avatar: (player) => avatarHtml(player, 'h-9 w-9 text-lg'),
                 // Každé načtení dárků v Burze aktualizuje i řádek Dárek pro tebe na Dnes; přijatý či odmítnutý dárek z něj hned zmizí
                 friends: () => Social.friendsList(), send: (body) => Social.nestGiftSend(body), inbox: () => Social.nestGiftInbox().then(data => { if (giftNotice) giftNotice.feed(data, { seen: Boolean(document.querySelector('#dialog-overlay [data-gift-inbox]')) }); return data; }),
-                claim: (id) => Social.nestGiftClaim(id).then(row => { if (giftNotice) giftNotice.done(id); return row; }),
+                claim: (id, tools) => claimGift(id, tools).then(row => { if (giftNotice) giftNotice.done(id); return row; }),
                 decline: (id) => Social.nestGiftDecline(id).then(row => { if (giftNotice) giftNotice.done(id); return row; }),
                 // Výměna dvou tvorů (blok 56): tvorové přítele z jeho Hnízda v účtu, nabídka, přehled, přijetí, odmítnutí či zrušení
                 items: (friend) => Social.nestTradeItems(friend), offer: (body) => Social.nestTradeOffer(body), trades: () => Social.nestTradeInbox(),
