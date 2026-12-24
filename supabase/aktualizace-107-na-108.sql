@@ -105,10 +105,10 @@ language sql immutable set search_path = public as $$
             "galakticke", "mesicni", "fenixi", "duhove", "klenotnicke", "sametove"]'::jsonb,
         'real', '["sycek", "pustik", "palena", "kalous", "pustovka", "vyrecek", "kulisek", "kralici", "virginsky", "brylaty",
             "americky", "sykora", "kos", "vrabec", "cap", "vlastovka", "kachna", "cervenka", "stehlik", "sojka", "straka",
-            "strakapoud", "holub", "brhlik", "postolka", "rousny", "belavy", "krahujova", "snezna", "bradaty", "vyr",
+            "strakapoud", "holub", "brhlik", "postolka", "havran", "rousny", "belavy", "krahujova", "snezna", "bradaty", "vyr",
             "blakiston", "trpaslici", "lednacek", "tukan", "plamenak", "papuchalk", "kivi", "pav", "kolibrik", "husa", "labut",
-            "pelikan", "kakadu", "ara", "chameleon", "jesterka", "uzovka", "varan", "beruska", "vazka", "svetluska", "tarantule",
-            "rohac", "snek", "rumenice", "tesarik", "golias"]'::jsonb)
+            "pelikan", "kakadu", "ara", "krkavec", "chameleon", "jesterka", "uzovka", "varan", "kareta", "beruska", "vazka", "svetluska", "tarantule",
+            "rohac", "snek", "rumenice", "tesarik", "golias", "chobotnice"]'::jsonb)
 $$;
 
 create or replace function public.nest_domov_of(p_sp text) returns text
