@@ -227,7 +227,7 @@ const fits = (tab) => tab.evaluate(async () => {
     const overlay = document.getElementById('dialog-overlay');
     // Seznam v okně Burza (data-burza-scroll, až 20 záznamů) se posouvat smí, okno ne
     const panel = overlay ? [...overlay.querySelectorAll('*')].find(el => !el.matches('[data-burza-scroll]') && el.scrollHeight > el.clientHeight + 1 && ['auto', 'scroll'].includes(getComputedStyle(el).overflowY)) : null;
-    const out = overlay ? [...overlay.querySelectorAll('button, img, p, select, input')].filter(el => !el.closest('[data-burza-scroll]')).filter(el => { const r = el.getBoundingClientRect(); return r.width && (r.bottom > innerHeight + 1 || r.right > innerWidth + 1 || r.left < -1); }).length : 0;
+    const out = overlay ? [...overlay.querySelectorAll('button, img, p, select, input')].filter(el => !el.closest('[data-burza-scroll], [data-vd-scene]')).filter(el => { const r = el.getBoundingClientRect(); return r.width && (r.bottom > innerHeight + 1 || r.right > innerWidth + 1 || r.left < -1); }).length : 0;
     return { scroll: main.scrollHeight - main.clientHeight, wide: document.documentElement.scrollWidth - document.documentElement.clientWidth, dialog: panel ? panel.scrollHeight - panel.clientHeight : 0, out };
 });
 const assertFits = async (tab, label) => {
@@ -1123,7 +1123,6 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
                 document.getAnimations().forEach(a => { if (a.animationName in at) { a.pause(); a.currentTime = at[a.animationName]; } });
             }, { name, at });
             await phase('shut', { 'vd-jingle': 1210, 'vd-lid': 1330, 'hn-box-pulse': 475 });
-            await shot(tab, `rozbaleni-vanoce-poskakuje-${colorScheme}`);
             await phase('burst', { 'vd-flash': 500, 'vd-beam': 500 });
             await shot(tab, `rozbaleni-vanoce-svetlo-${colorScheme}`);
             await phase('open', {});
@@ -1153,6 +1152,48 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             await context.close();
         });
     }
+
+    // Vánoční dárek (vanocni-darek.js, oddíl 101): v okně na Dnes s ním Mudrlant přiletí, po Ukázat a Přijmout už ne. Balíček se
+    // odhalí věc po věci: předměty, pomůcky, vejce, klepnutí přeskočí vždy na další krok a na konci je celý obsah
+    await t.test('vánoční dárek s pohybem: přílet na Dnes, odhalení věc po věci, klepnutí přeskočí (360×640)', async () => {
+        const G_X = id('d');
+        const db = { ...newDb({ admin: false }), schema: 105 };
+        const { st, at, ...stored } = egg({ eg: { s: 'supinate', c: 'kremova' }, sp: 'dracek', got: DAY, col: 'pulnocni' });
+        db.inbox.in = [sysGift(G_X, 'balicek', { v: 4, b: { f: 55, i: { mech: 35, vetvicky: 40, rybicka: 4, vlajecka: 1 }, u: { serie: 1, attempt: 1, chain_rescue: 1 }, e: [stored] } }, { note: 'Veselé Vánoce', wrap: 'vanoce' })];
+        const { context, tab, problems } = await open({ viewport: { width: 360, height: 640 }, colorScheme: 'light', db, motion: true, seed: { 'mudrlant.giftPopupTest': '1' } });
+        await nav.go(tab, 'dnes');
+        await tab.waitForSelector('#gift-popup.vd-popup [data-vd="popup"][data-unwrap="fly"]');
+        assert.match(await tab.textContent('#dialog-overlay [data-dialog-head]'), /Krásné Vánoce[^]*Mudrlant ti poslal balíček/);
+        assert.equal((await tab.textContent('#gift-popup [data-gift-popup-note]')).trim(), '„Veselé Vánoce“');
+        await tab.waitForSelector('#gift-popup [data-vd="popup"][data-vd-parts][data-unwrap="shut"]');
+        await assertFits(tab, 'vánoční okno na Dnes');
+        await noDots(tab, 'vánoční okno na Dnes');
+        await shot(tab, 'vanoce-okno');
+        await tab.click('#gift-popup [data-gift-popup-go]');
+        await tab.waitForSelector(`#dialog-overlay [data-gift-item="${G_X}"][data-gift-wrapped="vanoce"]`);
+        await tab.click(`#dialog-overlay [data-gift-claim="${G_X}"]`);
+        const phase = (name) => tab.waitForSelector(`#nest-unwrap.hn-wrap-vanoce[data-unwrap="${name}"]`);
+        // Klepnutí a hned nový krok v jednom volání, ať pomalejší počítač krok nepřeběhne
+        const tap = () => tab.evaluate(() => { const box = document.getElementById('nest-unwrap'); box.click(); return box.dataset.unwrap; });
+        await phase('shut');
+        assert.deepEqual([await tap(), await tap()], ['burst', 'small']);
+        assert.deepEqual(await tab.$$eval('#nest-unwrap [data-vd-small] .vd-item b', els => els.map(el => el.textContent)), ['55×', '35×', '40×', '4×', '1×']);
+        assert.deepEqual(await tab.evaluate(() => { const box = document.getElementById('nest-unwrap'); while (box.dataset.unwrap === 'small') box.click(); return [box.dataset.unwrap, box.querySelector('[data-vd-title]').textContent.trim(), box.querySelectorAll('[data-vd-hero] .vd-pic').length]; }), ['hero', 'Pomůcky do her', 3]);
+        await tab.waitForFunction(() => /Super vzácné vejce/.test(document.querySelector('#nest-unwrap [data-vd-title]').textContent));
+        assert.match(await tab.textContent('#nest-unwrap [data-vd-hero]'), /Co se z něj vylíhne, ukáže až líhnutí\./);
+        assert.doesNotMatch(await tab.evaluate(() => document.querySelector('#nest-unwrap [data-vd-hero]').outerHTML), /dráč|dracek|pulnocni/i, 'kdo se vylíhne, je překvapení');
+        await tab.waitForTimeout(1300);
+        await shot(tab, 'vanoce-vejce');
+        await tap();
+        await unwrapOpen(tab, 'balicek');
+        assert.deepEqual(await tab.$$eval('#nest-unwrap [data-box-tile]', els => els.map(el => el.dataset.boxTile)), ['f', 'mech', 'vetvicky', 'rybicka', 'vlajecka', 'egg', 'tool', 'tool', 'tool']);
+        await unwrapFits(tab, 'vánoční balíček');
+        await shot(tab, 'vanoce-obsah');
+        await unwrapDone(tab);
+        assert.ok(await tab.$('#dialog-overlay [data-gift-inbox]'), 'Burza pod rozbalením zůstala');
+        assert.deepEqual(problems, []);
+        await context.close();
+    });
 
     // Balíček od Mudrlanta (blok 64): skládačka správce (peříčka, předměty, Překvapení, na Burzu ne) a rozbalení u hráče
     for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 390, height: 780 }, 'dark']]) {
