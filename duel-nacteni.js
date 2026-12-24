@@ -249,6 +249,7 @@
             return { text: (people && people.known() === deps.uid() && invited) || tileText(deps.read(), deps.uid(), people && people.idle ? people.idle() : '') };
         };
         let joining = Promise.resolve(null);
+        let soon = false; // účet hru proti lidem má (LIDE_KEY) a čeká se na server: výběr soupeře ukáže záložku Proti lidem hned
         // invite = otevírá ho odkaz z pozvánky, takže nic jiného neukazuje
         const open = async (invite) => {
             if (opening || !allowed() || !fresh(SCRIPTS)) return false;
@@ -257,10 +258,16 @@
             try {
                 const Ui = await load();
                 if (!allowed() || !deps.here()) return false;
-                if (!ctl) ctl = Ui.createController(deps.controller());
+                if (!ctl) ctl = Ui.createController({ ...deps.controller(), peopleSoon: () => soon });
+                soon = Boolean(people && deps.uid() && people.known() === deps.uid() && fresh(LIDE));
                 ctl.open();
                 images();
-                joining = joinPeople().catch(() => null);
+                joining = joinPeople().catch(() => null).then(lide => {
+                    const waited = soon;
+                    soon = false;
+                    if (waited && !lide) ctl.noPeople();
+                    return lide;
+                });
                 // Nová pravidla (85.44) až po něm: hra s člověkem i její okna mají přednost. Na pomalou síť se nečeká
                 Promise.race([joining, new Promise(done => setTimeout(done, NEWS_WAIT))]).then(() => { if (invite !== true && ctl.news) ctl.news(); });
                 if (deps.onOpen) deps.onOpen();
