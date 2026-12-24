@@ -1,5 +1,5 @@
 // Boti v Dobývání pro všechny (PostgreSQL 16, blok „42: Dobývání – boti pro všechny“, docs/DOBYVANI-BOTI.md): přidání a odebrání botů
-// zakladatelem v lobby (oprávnění, limity, obtížnosti i smíchané, jména), XP podle nejsilnějšího bota, rozvrh tahů v kole (nic před časem,
+// zakladatelem v lobby (oprávnění, limity, obtížnosti i smíchané, jména), XP podle průměru botů, rozvrh tahů v kole (nic před časem,
 // nejvýš rozpočet, dohánění), bitva bota s odpovědí po jeho čase, boti se přidají do bitvy člověka a brání věž, okno obrany 15/30 s,
 // úspěšnost a rychlost podle obtížnosti, strategie Super Mudrlanta, odměny a odemčení s boty, verze 42. Spouští se jen s psql a serverem
 // (viz tests/sql-rating.test.js), jinak se přeskočí.
@@ -97,7 +97,7 @@ test('SQL: boti v Dobývání (blok 42)', { skip: !available && 'PostgreSQL nen�
     });
 
     let lobbyGame;
-    await t.test('přidání: jen zakladatel, jen lobby, obtížnost uložená a smíchaná, jména ve hře neopakovaná, XP podle nejsilnějšího bota; odebrání', () => {
+    await t.test('přidání: jen zakladatel, jen lobby, obtížnost uložená a smíchaná, jména ve hře neopakovaná, XP podle průměru botů; odebrání', () => {
         lobbyGame = json(create(A, { players: 6 }));
         assert.equal(lobbyGame.xp_share, 100, 'bez botů 100 %');
         denied(addBots(B, lobbyGame.id, 1, 'easy'), /nehraješ/);
@@ -111,7 +111,7 @@ test('SQL: boti v Dobývání (blok 42)', { skip: !available && 'PostgreSQL nen�
         assert.equal(summary.players.find(p => p.me).bot, null, 'člověk bez obtížnosti');
         summary = json(addBots(A, lobbyGame.id, 2, 'hard'));
         assert.deepEqual(bots(summary).map(p => p.bot).sort(), ['easy', 'hard', 'hard']);
-        assert.equal(summary.xp_share, 100, 'Super Mudrlant: 100 %');
+        assert.equal(summary.xp_share, 73, 'průměr dvou Super Mudrlantů (100 %) a Mudrlátka (20 %)');
         assert.equal(new Set(bots(summary).map(p => p.display_name)).size, 3, 'jména ve hře se neopakují');
         assert.equal(new Set(summary.players.map(p => p.flag_color)).size, 5, 'barvy ve hře se neopakují');
         assert.equal(q(`select count(*) from conquest_players where game_id = '${lobbyGame.id}' and bot_level = 'hard'`), '2', 'obtížnost uložená u hráče');
@@ -123,7 +123,7 @@ test('SQL: boti v Dobývání (blok 42)', { skip: !available && 'PostgreSQL nen�
         denied(removeBot(A, lobbyGame.id, B), /Takový bot ve hře není/, 'člověka odebrat nejde');
         assert.deepEqual([bots(summary).length, summary.xp_share], [1, 20], 'jen Mudrlátko: 20 %');
         summary = json(addBots(A, lobbyGame.id, 1, 'medium'));
-        assert.equal(summary.xp_share, 50, 'nejsilnější Mudrlant: 50 %');
+        assert.equal(summary.xp_share, 35, 'průměr Mudrlanta (50 %) a Mudrlátka (20 %)');
         // Limit za hodinu
         q(`insert into conquest_bot_log (user_id, at) select '${A}', now() from generate_series(1, 30)`);
         denied(addBots(A, lobbyGame.id, 1, 'easy'), /za poslední hodinu přidáno hodně/);
@@ -503,13 +503,14 @@ test('SQL: boti v Dobývání (blok 42)', { skip: !available && 'PostgreSQL nen�
         clock = '2026-12-15T10:10:10Z';
         let st = state(C, fast.id);
         assert.equal(st.status, 'running');
-        // Poslední kolo (10:15–10:20): D dohraje, C zaútočí (bitva), boti dohrají hned po lidech; dokud bitva běží, hra neskončí
+        // Poslední kolo (10:15–10:20): D dohraje, C zaútočí (bitva); dokud bitva běží, hra neskončí a bot si tah nechává (schéma 108: jinak by
+        // se do poslední bitvy nemohl přidat ani bránit věží), po bitvě hned dohraje
         clock = '2026-12-15T10:15:10Z';
         ok(as(D, `select conquest_move('${fast.id}', '${homeD}', 'fortify', false, null);`));
         const s = json(begin(C, fast.id, target, homeC));
         st = state(C, fast.id);
         assert.equal(st.status, 'running', 'bitva ještě běží');
-        assert.equal(Number(q(`select count(*) from conquest_moves where game_id = '${fast.id}' and period = 3 and user_id not in ('${C}', '${D}') and kind in ('attack', 'fortify')`)) >= 1, true, 'bot dohrál hned po lidech');
+        assert.equal(Number(q(`select count(*) from conquest_moves where game_id = '${fast.id}' and period = 3 and user_id not in ('${C}', '${D}') and kind in ('attack', 'fortify')`)) >= 1, false, 'bot na konec bitvy počká');
         clock = '2026-12-15T10:15:20Z';
         const r = answer(C, s.id, 0);
         assert.equal(r.status, 'resolved');
@@ -533,10 +534,10 @@ test('SQL: boti v Dobývání (blok 42)', { skip: !available && 'PostgreSQL nen�
         assert.equal(state(C, other.id).status, 'running', 'D má ještě tahy');
     });
 
-    await t.test('odměny: boti se do „aspoň 3 hráčů“ počítají, XP podle nejsilnějšího bota; odemčení vzhledu jen ze her aspoň dvou lidí (Mudrlátka se do tří nepočítají)', () => {
+    await t.test('odměny: boti se do „aspoň 3 hráčů“ počítají, XP podle průměru botů; odemčení vzhledu jen ze her aspoň dvou lidí (Mudrlátka se do tří nepočítají)', () => {
         const finish = (g) => {
-            q(`insert into conquest_moves (game_id, user_id, period, kind, territory, success, result) select '${g}', u, 0, 'fortify', t.territory, false, 'fail'
-               from conquest_players p cross join lateral (select territory from conquest_territories where game_id = '${g}' and owner = p.user_id limit 1) t, unnest(array[p.user_id]) u, generate_series(1, 3)
+            q(`insert into conquest_moves (game_id, user_id, period, kind, territory, success, result) select '${g}', u, 0, case when i = 1 then 'attack' else 'fortify' end, t.territory, i = 1, case when i = 1 then 'capture' else 'fail' end
+               from conquest_players p cross join lateral (select territory from conquest_territories where game_id = '${g}' and owner = p.user_id limit 1) t, unnest(array[p.user_id]) u, generate_series(1, 3) i
                where p.game_id = '${g}' and p.bot_level is null`);
             q(`update conquest_games set ends_at = '${plus(clock, -1)}' where id = '${g}'`);
         };

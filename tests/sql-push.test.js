@@ -363,13 +363,17 @@ test('SQL: web push (odběry, tajemství, push_due, push_mark)', { skip: !availa
         q(`delete from push_tests; delete from push_sent; delete from push_subscriptions where user_id in ('${ADMIN}', '${OTHER}'); delete from dev_admins where user_id = '${ADMIN}';`);
     });
 
+    // Okamžitý útok bez bitvy (od schématu 108 ho hráč poslat nemůže, útočí se bitvou; na serveru ho hraje jen bot)
+    const strike = (uid, game, target, correct, source) => JSON.parse(last(ok(psql(dbName, `set mudrlant.test_today = '${TUE}'; select set_config('request.jwt.claim.sub', '${uid}', false);
+        select conquest_move_json(conquest_move_by('${uid}', '${game}', '${target}', 'attack', ${correct}, '${source}'));`))));
+
     await t.test('Dobývání (blok 23): útok soupeře = jedno souhrnné upozornění oběti; nejzávažnější událost v nadpisu; ne útočníkovi ani botovi; vypnutelné; dedupe a 10 minut', () => {
         const [VICTIM, ATTACKER, BOT] = [id(11), id(12), '00000000-0000-4000-8000-0000000000b1'];
         q(`insert into auth.users (id, email, raw_user_meta_data) values ('${BOT}', 'bot-${BOT}@bots.invalid', '{"full_name": "Bot Adam"}')`);
         q(`delete from push_sent`);
         const conquest = () => dueRows(TUE, 9).filter(row => row.kind === 'conquest');
         const play = (uid, sql) => { const r = ok(as(uid, TUE, sql)); return JSON.parse(last(r)); };
-        const attack = (uid, game, target, correct, source) => play(uid, `select conquest_move('${game}', '${target}', 'attack', ${correct}, '${source}');`).move;
+        const attack = (uid, game, target, correct, source) => strike(uid, game, target, correct, source);
         // Hra tří hráčů (oběť, útočník, bot): plná hra začne sama
         const game = play(VICTIM, `select conquest_create('evropa', 3, 72, 'day', 10, 'private', 'cervena', 'lev');`);
         play(ATTACKER, `select conquest_join(null, '${game.code}', 'modra', 'orel');`);
@@ -471,14 +475,20 @@ test('SQL: web push (odběry, tajemství, push_due, push_mark)', { skip: !availa
         q(`update conquest_territories set owner = null, level = 0, home = false, treasure = false where game_id = '${x.id}';
            update conquest_territories set owner = '${ONE}', home = (territory = 'Q213') where game_id = '${x.id}' and territory in ('Q213', 'Q214');
            update conquest_territories set owner = '${TWO}', home = true where game_id = '${x.id}' and territory = 'Q36';`);
-        assert.equal(play(TWO, `select conquest_move('${x.id}', 'Q214', 'attack', true, 'Q36');`).move.r, 'capture');
-        play(TWO, `select conquest_move('${x.id}', 'Q213', 'attack', false, 'Q36');`);
-        assert.deepEqual(conquest(ONE).map(row => row.kind), ['conquest'], 'zatím jen útok');
-        play(ONE, `select conquest_move('${x.id}', 'Q40', 'attack', false, 'Q213');`);
-        play(ONE, `select conquest_move('${x.id}', 'Q40', 'attack', false, 'Q213');`);
+        assert.equal(strike(TWO, x.id, 'Q214', true, 'Q36').r, 'capture');
+        strike(TWO, x.id, 'Q213', false, 'Q36');
+        assert.deepEqual(conquest(ONE).map(row => row.kind), ['conquest', 'conquest_start'], 'útok a začátek hry, kolo ještě ne');
+        strike(ONE, x.id, 'Q40', false, 'Q213');
+        strike(ONE, x.id, 'Q40', false, 'Q213');
         // Hra Y: kolo 0 skončí za minutu a půl (začalo před 3,5 minutami)
         const y = fastGame();
         q(`update conquest_games set started_at = now() - interval '3 minutes 30 seconds', ends_at = now() + interval '16 minutes 30 seconds' where id = '${y.id}'`);
+        // „Hra začala“ (schéma 108): kdo hru svým klepnutím nespustil a ještě nehrál; na telefon jednou za hru
+        assert.deepEqual(conquest(ONE).filter(row => row.kind === 'conquest_start').map(row => [row.title, row.body, row.key]), [
+            ['Dobývání: hra začala', 'Hra Evropa na 20 minut právě běží. Zahraj první tahy, než kolo skončí.', `cqs:${y.id}:${ONE}`]]);
+        assert.deepEqual(conquest(TWO).filter(row => row.kind === 'conquest_start'), [], 'TWO hru spustil přidáním');
+        mark([`cqs:${y.id}:${ONE}`], { okEndpoints: [endpointOf(70)] });
+        assert.equal(q(`select kind from push_sent where dedupe_key = 'cqs:${y.id}:${ONE}'`), 'conquest_start');
         // Každý druh jedna položka na hráče a běh; řádky podle hráče a druhu (útok, konec kola, další kolo)
         const rows = conquest(ONE);
         assert.deepEqual(rows.map(row => row.kind), ['conquest', 'conquest_ending', 'conquest_round'], JSON.stringify(rows));
@@ -490,7 +500,7 @@ test('SQL: web push (odběry, tajemství, push_due, push_mark)', { skip: !availa
         const keys = [...rows, ...conquest(TWO)].map(row => row.key);
         mark(keys, { okEndpoints: [endpointOf(70), endpointOf(71)] });
         assert.deepEqual(q(`select string_agg(kind || ' ' || (user_id = '${ONE}'), ',' order by kind) from push_sent where dedupe_key like 'cq_:%' and user_id = '${ONE}'`),
-            'conquest_ending true,conquest_round true');
+            'conquest_ending true,conquest_round true,conquest_start true');
         assert.deepEqual(conquest(ONE), []);
         assert.deepEqual(conquest(TWO), []);
         // Další kolo hry Y (za minutu a půl konec): nové upozornění až 3 minuty po posledním téhož druhu (ne 10 jako útoky, ne 55)

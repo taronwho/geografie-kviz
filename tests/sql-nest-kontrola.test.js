@@ -317,7 +317,9 @@ test('SQL: kontrola výměn mezi hráči (blok 107)', { skip: !available && 'Pos
         const shape = () => q(`select md5(string_agg(pg_get_functiondef(p.oid), '' order by p.oid::regprocedure::text)) || count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.prokind = 'f'`);
         const before = [inbox(a, 'trade').out, shape()];
         assert.equal(before[0].length, 1);
+        // Aktualizace 107 vrátí i funkce, které pak změnilo schéma 108 (společný zámek výměn), proto se po ní pustí i další
         ok(psql(dbName, '', supabase('aktualizace-106-na-107.sql')));
+        ok(psql(dbName, '', supabase('aktualizace-107-na-108.sql')));
         assert.deepEqual([inbox(a, 'trade').out, shape()], before);
         assert.ok(Number(q('select schema_version()')) >= 107);
     });

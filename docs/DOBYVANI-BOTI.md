@@ -13,6 +13,8 @@ tahy si rozloží do kola, chvíli přemýšlí, zakládají bitvy a přidávaj�
   zakladatel odešel) člověk, který je v lobby nejdéle (`joined_at`, při shodě nižší místo). Když odejde, je správcem další nejdéle
   čekající člověk. Bot správcem není nikdy. Souhrn hry má `admin` (jsem správce) a každý hráč `admin`; aplikace u něj ukáže štítek
   „správce lobby“ a jen správci řádek Přidat bota a křížky u botů. Starší databáze bez `admin`: jen zakladatel vlastní hry.
+- Správce lobby smí od schématu 108 odebrat i člověka, který ještě neklikl na Chci hrát (`conquest_kick`, docs/DOBYVANI-KONTROLA.md).
+  Když po odebrání nebo odchodu zbylí chtějí hrát, hra hned začne.
 - RPC `conquest_add_bots(game, how_many, difficulty)` (`easy` | `medium` | `hard`) a `conquest_remove_bot(game, bot)`;
   jen přihlášení, kontrola správce lobby uvnitř.
 - Boti nejvýš do volných míst a nejvýš `max_players − 1` (aspoň jeden člověk). Nejvýš 30 přidaných botů za hodinu na hráče
@@ -60,7 +62,8 @@ tahy si rozloží do kola, chvíli přemýšlí, zakládají bitvy a přidávaj�
 - **Reakce na bitvy**: při začátku každé bitvy (člověka i bota) si boti naplánují, jestli se přidají nebo budou bránit
   (`conquest_bot_plans`, nejvýš dva boti na bitvu). Bitva na naplánované přidání počká jako na člověka. Otázku bitvy bota pošle
   první člověk, který se přidá (`needs_question`, `conquest_siege_join` s otázkou); když se nikdo nepřidá, otázka není potřeba.
-- **Lidé dohráli kolo**: boti zbytek tahů odehrají hned a okamžitě (bez bitvy, přidat se už nikdo nemůže). Další kolo chtějí,
+- **Lidé dohráli kolo**: boti zbytek tahů odehrají hned a okamžitě (bez bitvy, přidat se už nikdo nemůže). Dokud běží bitva
+  s člověkem, kolo za dohrané neplatí (schéma 108): bot si nechá tah na přidání nebo obranu věží. Další kolo chtějí,
   až kolo dohrají (`conquest_round_player_done`, `bot_idle` = v kole neměl co hrát).
 - **Dohánění**: tah víc než 2 minuty po svém čase (hru nikdo neotevřel a server neběžel) se odehraje okamžitě; nikdy víc, než
   rozvrh do té chvíle dal, a nikdy přes počet tahů kola. Tahy minulých kol propadají jako lidem.
@@ -73,7 +76,8 @@ Server sám nic neplánuje, kromě volitelné úlohy pg_cron `upozorneni` (každ
 
 - `conquest_pulse` (aplikace ho volá každé 1,5–3 s, dokud je hra otevřená): boti nejvýš jednou za 4 s na hru
   (`conquest_games.bot_tick_at`), odpovědi a přidání botů do bitev při každém pulsu (s přesným časem).
-- `conquest_state`, `conquest_round_ready`, tahy hráčů a `tournament_tick` (otevření aplikace, pg_cron každou minutu).
+- `conquest_state`, `conquest_round_ready`, tahy hráčů a `tournament_tick` (otevření aplikace, pg_cron každou minutu). Minutový
+  běh od schématu 108 uzavírá i hry jen s lidmi (prošlé bitvy a konec hry) a chyba v jedné hře ostatní nezastaví.
 
 Výhody: žádná nová infrastruktura, časy odpovědí jsou přesné. Nevýhody: když hru nikdo neotevře a pg_cron neběží, útoky botů
 počkají a pak se doženou okamžitě (bez bitvy); bitvy bota se vyhodnotí, až se na hru někdo podívá. Ve hře na den boti v noci spí
@@ -81,19 +85,23 @@ počkají a pak se doženou okamžitě (bez bitvy); bitvy bota se vyhodnotí, a�
 
 ## Odměny a odemčení
 
-- **XP za hru s boty** podle nejsilnějšího bota (`conquest_xp_share`, `xp_share` v souhrnu hry a v `conquest_claim`):
-  bez botů 100 %, Super Mudrlant 100 %, nejsilnější Mudrlant 50 %, jen Mudrlátka 20 %. Aplikace ukazuje „XP za hru“
+- **XP za hru s boty** podle průměru botů (schéma 108, dřív podle nejsilnějšího; `conquest_xp_share`, `xp_share` v souhrnu hry
+  a v `conquest_claim`): Super Mudrlant 100 %, Mudrlant 50 %, Mudrlátko 20 %, průměr zaokrouhlený na celá procenta, bez botů
+  100 %. Jeden Super Mudrlant a dvě Mudrlátka tak dají 47 %. Aplikace ukazuje „XP za hru“
   v Založit hru, v okně Boti, v lobby a ve výsledku hry.
-- Do pravidla „aspoň 3 hráči, nebo hra aspoň na den“ pro odměnu (XP, Ankh vzkříšení, 50/50 za výhru) se boti počítají.
+- Odměnu (XP, odznak, Ankh vzkříšení, 50/50 za výhru) dá hra aspoň 3 hráčů včetně botů, nebo hra ve dvou (i s botem), která
+  opravdu trvala aspoň 20 minut. Platí i strop tří odměn denně a podmínka aspoň jednoho dobytí (docs/ODMENY-DOBYVANI.md, oddíl 10).
 - **Odemčení vzhledu** (`conquest_look_stats`: hry, výhry, bitvy, území přes moře, Pevnosti) jen ze her aspoň dvou lidí; do
-  „aspoň 3 hráčů“ se tam Mudrlátka nepočítají. Hra jen s boty tak dá XP (zmenšené), ale výplně, znaky a sady hradů ne – ani
+  „aspoň 3 hráčů“ se tam Mudrlátka nepočítají, hra ve dvou lidech se počítá od 20 minut. Strop tří her denně pro odemykání
+  neplatí. Hra jen s boty tak dá XP (zmenšené), ale výplně, znaky a sady hradů ne – ani
   se Super Mudrlanty (XP se škáluje, ale sbírat 100 vyhraných bitev proti botům by šlo i se Super Mudrlantem).
 
 ## Konec hry dřív
 
 Jakmile všichni dohrají **poslední kolo** (každý hráč bez tahu, bez území, nebo nemá co hrát; boti, až odehrají svůj rozvrh;
 žádná otevřená bitva), hra skončí hned (`conquest_end_early` v `conquest_housekeep` posune `ends_at` na teď) a uzavře se
-stejně jako po čase (pořadí, odměny, pomník vítěze, upozornění).
+stejně jako po čase (pořadí, odměny, pomník vítěze, upozornění). Jediná výjimka (schéma 108): když má vyřazený hráč Ankh
+vzkříšení a může ho použít, dohrané poslední kolo na něj počká 60 s od posledního tahu (`round.wait_until`).
 
 ## Obrázky
 
