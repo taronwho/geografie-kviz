@@ -280,7 +280,9 @@ test('SQL: burza v2 (bloky 57 a 58)', { skip: !available && 'PostgreSQL není do
         const slow = (sql) => asAsync(id(7), `begin; ${sql} select pg_sleep(1.2); commit;`);
         for (const [i, first] of ['koupě', 'výměna', 'příhoz'].entries()) {
             q(`update nest_market set status = 'cancelled' where status = 'open'; delete from nest_swaps where from_id = '${id(7)}'`);
-            nest(id(7), { base: { f: 100 }, c: {} });
+            nest(id(7), { base: { f: 1000 }, c: {} });
+            nest(id(7), { base: { f: 1100 - wallet(id(7)).f }, c: {} });   // dřívější koupě se od základu odečítají: k útratě je přesně 100
+            assert.equal(wallet(id(7)).f, 100);
             nest(id(1), { base: { f: 0 }, c: { [`k${i}`]: egg() } });
             const o = json(offer(id(1), { key: `k${i}-s1`, kind: 'egg', creature: `k${i}`, cls: 'bezne', price: { f: 60 }, ...(first === 'příhoz' ? { mode: 'auction', days: 1 } : {}) }));
             const buy = first === 'příhoz' ? `select nest_market_bid('${o.id}', 60);` : `select nest_market_buy('${o.id}');`;
