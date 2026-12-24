@@ -207,11 +207,11 @@ test('Duel proti lidem: obnovení stránky v každé části tahu, výpadek, jin
     if (SHOTS) await he.tab.screenshot({ path: path.join(SHOTS, 'ceka-na-tebe.png') });
     await he.tab.click('#waiting-section [data-wait="duel"]');
     await he.tab.waitForSelector('.du [data-du-hero]', { timeout: 20000 });
-    // Soupeř zavřel aplikaci: po 15 sekundách je to vidět
+    // Soupeř zavřel aplikaci: po 22 sekundách je to vidět
     if (await W.wants(me.tab) === 'hra') await W.endTurn(me.tab);
     await W.until(he.tab, 'okruh');
     he.net.off = true;
-    await me.tab.waitForSelector('[data-dx-silent]:not([hidden])', { timeout: 30000 });
+    await me.tab.waitForSelector('[data-dx-silent]:not([hidden])', { timeout: 40000 });
     assert.match(glue(await me.tab.textContent('[data-dx-silent]')), /^Soupeř není připojený\. Jeho tah skončí za \d:\d\d\.$/);
     await looks(me.tab, 'neni-pripojeny');
     he.net.off = false;

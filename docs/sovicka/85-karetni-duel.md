@@ -1966,8 +1966,8 @@ balíčků zmizí a místo nich přijde jiná karta), pravidla hry je znají dá
 
 | Karta | Cena | Výdrž | Líhne se z | Kdo ho smí hrát |
 |---|---|---|---|---|
-| Běžné vejce | 2 | 4 | 25 druhů | každý (půjčené, v Hnízdě kartu nemá) |
-| Vzácné vejce | 3 | 5 | 33 druhů | každý (půjčené, nebo se vzhledem vlastní karty) |
+| Běžné vejce | 2 | 4 | 26 druhů | každý (půjčené, v Hnízdě kartu nemá) |
+| Vzácné vejce | 3 | 5 | 36 druhů | každý (půjčené, nebo se vzhledem vlastní karty) |
 | Super vzácné vejce | 4 | 6 | 14 druhů | jen kdo má jeho kartu |
 | Legendární vejce | 5 | 6 | 8 druhů | jen kdo má jeho kartu |
 

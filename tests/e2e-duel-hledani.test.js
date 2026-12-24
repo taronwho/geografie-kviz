@@ -248,7 +248,7 @@ test('Náhodný soupeř: pozvánka přítele během hledání, zrušení, výpad
     await w.db.rpc('duel_prep_save', { p_user: PETRA, p_seed: seminko, p_motor: otisk, p_side: side });
     await w.db.as(PETRA, 'duel_invite', { p_friend: W.A, p_motor: otisk });
     await toPeople(a);
-    await a.waitForFunction(() => /Petra Zve tě/.test(document.querySelector('.dx-friends').innerText.replace(/\s+/g, ' ')), null, { timeout: 20000 });
+    await a.waitForFunction(() => /Petra Zve tě/.test(((document.querySelector('.dx-friends') || {}).innerText || '').replace(/\s+/g, ' ')), null, { timeout: 20000 });
     assert.equal(await a.$$eval('[data-dx-invite]', all => all.length), 1);
     await looks(a, 'dve-pozvanky');
     await a.click(`[data-duel-act="lide-pozvat"][data-id="${PETRA}"]`);

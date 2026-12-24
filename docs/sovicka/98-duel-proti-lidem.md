@@ -210,7 +210,7 @@ Skládat otázky rovnou na serveru by šlo později: `createRoundData` je dnes u
 4. Ozvání hráče je jen to, na co opravdu klepnul. Ohlášení, že animace doběhla (`ready`), ani otázku (`question`) posílá telefon sám, a tak se
    nepočítají. Kdo odejde a nechá aplikaci otevřenou před sebou, prohraje stejně, soupeř na něj čeká 80 s a podruhé 28 s.
 
-- **Co vidí soupeř** po 15 s bez spojení: v prvním tahu „Soupeř není připojený. Jeho tah skončí za 0:40.“, ve druhém „Soupeř není připojený.
+- **Co vidí soupeř** po 22 s bez spojení (do 24. 12. 2026 po 15 s, 98.29): v prvním tahu „Soupeř není připojený. Jeho tah skončí za 0:40.“, ve druhém „Soupeř není připojený.
   Když se neozve do 15 sekund, vyhráváš.“
 - **Návrat:** po otevření aplikace je hra první v řádku Čeká na tebe a duel ji sám otevře. Hráč dostane hotový stav a posledních pár tahů v záznamu,
   zmeškané animace se nepřehrávají.
@@ -929,7 +929,7 @@ Zkušební hra uživatele skončila prohrou, i když měl internet v pořádku. 
 1. Hráči došel čas ve chvíli, kdy ještě hrál karty. Obrazovka se zamkla (`ctx.lock(true)`), aby po čase nešlo nic zahrát.
 2. Zámek měla zrušit zpráva serveru o konci tahu. Tu ale obrazovka přehrává, jen když není zaneprázdněná (`ctx.busy()`), a zaneprázdněná byla právě
    kvůli zámku. Zprávy se hromadily, soupeř hrál dál a hráč viděl jen zamrzlou plochu.
-3. Server čekal na jeho další dva tahy, oba vypršely prázdné a podle pravidel to byla prohra. Text o odpojení byl zavádějící, spojení fungovalo celou dobu.
+3. Server čekal na jeho další dva tahy, oba vypršely prázdné a podle pravidel to byla prohra. Spojení přitom fungovalo celou dobu.
 
 Chyba byla ve hře od první verze (23. 12. 2026) a projevila se pokaždé, když čas na karty došel přímo na zapnuté obrazovce. Oprava je v
 `duel-lide-hra-ui.js`:
@@ -939,6 +939,9 @@ Chyba byla ve hře od první verze (23. 12. 2026) a projevila se pokaždé, kdy�
 - `rescue()` běží s hodinami čtyřikrát za sekundu. Zámek bez důvodu odemkne, čekající zprávu pustí a obrazovku, která je zaneprázdněná déle než 15 s
   a přitom na ni čeká zpráva, uvolní.
 - Chyba při přehrávání jedné zprávy hru nezastaví: ukáže se rovnou stav po ní.
+
+**Hláška o nepřipojeném soupeři** se ukazovala i u hráče, který jen přemýšlel: na tahu se telefon ozve jednou za 15 s a soupeř hlášku viděl právě
+po 15 s. Teď je hranice 22 s (`SILENT`), tedy víc než interval hráče na tahu a čekajícího dohromady.
 
 Testy: `tests/duel-lide-zamek.test.js` (logika) a „když dojde čas na karty, hra jede dál“ v `tests/e2e-duel-lide.test.js` (dvě okna, bez opravy zamrzne).
 
@@ -955,4 +958,6 @@ Přání uživatele: les a roboti jsou všechno boti, takže nemají mít dvě z
 - Telefon, kterému server hru proti lidem už jednou povolil (`mudrlant.duelLide`), ukáže záložky hned s textem Načítají se přátelé (`peopleSoon`), takže
   se obrazovka po odpovědi neposune pod prstem. Když se hra proti lidem nenačte, zůstanou boti (`noPeople`).
 
-Test: `tests/e2e-duel-zalozky.test.js`.
+- Přátelé se v záložce načtou znovu po minutě a hned, když hráče pozve někdo, kdo v seznamu není. Dřív se načetli jednou za spuštění aplikace.
+
+Test: `tests/e2e-duel-zalozky.test.js`, noví přátelé v `tests/e2e-duel-hledani.test.js`.

@@ -89,3 +89,10 @@ test('duel proti lidem: chyba při přehrávání tahu ukáže hotový stav a hr
     assert.deepEqual([w.shown, w.st.turn, w.busy, w.held], [[6], 6, false, false]);
     assert.equal(console.error.mock.callCount(), 1);
 });
+
+test('Kdo na tahu jen přemýšlí, není odpojený: hláška přijde až po delší době, než jak často se telefony ptají', () => {
+    const sql = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'supabase', 'schema.sql'), 'utf8');
+    const ask = JSON.parse(sql.match(/\('ptej', '(\{[^']+\})'/)[1]);
+    assert.ok(ask.tah > 0 && ask.ceka > 0);
+    assert.ok(HraUi.SILENT >= ask.tah + ask.ceka + 3000, `${HraUi.SILENT} proti ${JSON.stringify(ask)}`);
+});
