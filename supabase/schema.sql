@@ -12052,7 +12052,8 @@ language sql immutable set search_path = public as $$
                 ('stehlik', 'bezne', 70, 'malba', '[]', false, false), ('sojka', 'bezne', 70, 'malba', '[]', false, false),
                 ('straka', 'bezne', 70, 'malba', '[]', false, false), ('strakapoud', 'bezne', 70, 'malba', '[]', false, false),
                 ('holub', 'bezne', 70, 'malba', '[]', false, false), ('brhlik', 'bezne', 70, 'malba', '[]', false, false),
-                ('postolka', 'bezne', 70, 'malba', '[]', false, false), ('rousny', 'vzacne', 70, 'sova', '[]', false, false),
+                ('postolka', 'bezne', 70, 'malba', '[]', false, false),
+                ('havran', 'bezne', 70, 'malba', '[]', false, false), ('rousny', 'vzacne', 70, 'sova', '[]', false, false),
                 ('belavy', 'vzacne', 70, 'sova', '["tmava"]', false, false), ('krahujova', 'vzacne', 70, 'sova', '[]', false, false),
                 ('snezna', 'vzacne', 70, 'sova', '[]', false, false), ('bradaty', 'vzacne', 70, 'sova', '[]', false, false),
                 ('vyr', 'vzacne', 70, 'sova', '[]', false, false), ('blakiston', 'vzacne', 70, 'malba', '[]', false, false),
@@ -12063,13 +12064,16 @@ language sql immutable set search_path = public as $$
                 ('husa', 'vzacne', 70, 'malba', '[]', false, false), ('labut', 'vzacne', 70, 'malba', '[]', false, false),
                 ('pelikan', 'vzacne', 70, 'malba', '[]', false, false), ('kakadu', 'vzacne', 70, 'malba', '[]', false, false),
                 ('ara', 'vzacne', 70, 'malba', '[]', false, false),
+                ('krkavec', 'vzacne', 70, 'malba', '[]', false, false),
                 ('chameleon', 'vzacne', 70, 'malba', '[]', false, false), ('jesterka', 'vzacne', 70, 'malba', '[]', false, false),
                 ('uzovka', 'vzacne', 70, 'malba', '[]', false, false), ('varan', 'vzacne', 70, 'malba', '[]', false, false),
+                ('kareta', 'vzacne', 70, 'malba', '[]', false, false),
                 ('beruska', 'vzacne', 70, 'malba', '["zlatotecka", "vitrazova"]', false, false),
                 ('vazka', 'vzacne', 70, 'malba', '[]', false, false), ('svetluska', 'vzacne', 70, 'malba', '[]', false, false),
                 ('tarantule', 'vzacne', 70, 'malba', '[]', false, false), ('rohac', 'vzacne', 70, 'malba', '[]', false, false),
                 ('snek', 'vzacne', 70, 'malba', '[]', false, false), ('rumenice', 'vzacne', 70, 'malba', '[]', false, false),
                 ('tesarik', 'vzacne', 70, 'malba', '[]', false, false), ('golias', 'vzacne', 70, 'malba', '[]', false, false),
+                ('chobotnice', 'vzacne', 70, 'malba', '[]', false, false),
                 ('dracek', 'super', 70, 'super', '["kostliva"]', false, false), ('fenix', 'super', 70, 'super', '["duhova"]', false, false),
                 ('axolotl', 'super', 70, 'super', '["hvezdna"]', false, false), ('tucnak', 'super', 70, 'super', '["polarni"]', false, false),
                 ('robot', 'super', 70, 'super', '["plechova"]', false, false), ('raptor', 'super', 70, 'super', '["bazanti"]', false, false),
@@ -12130,10 +12134,10 @@ language sql immutable set search_path = public as $$
             "galakticke", "mesicni", "fenixi", "duhove", "klenotnicke", "sametove"]'::jsonb,
         'real', '["sycek", "pustik", "palena", "kalous", "pustovka", "vyrecek", "kulisek", "kralici", "virginsky", "brylaty",
             "americky", "sykora", "kos", "vrabec", "cap", "vlastovka", "kachna", "cervenka", "stehlik", "sojka", "straka",
-            "strakapoud", "holub", "brhlik", "postolka", "rousny", "belavy", "krahujova", "snezna", "bradaty", "vyr",
+            "strakapoud", "holub", "brhlik", "postolka", "havran", "rousny", "belavy", "krahujova", "snezna", "bradaty", "vyr",
             "blakiston", "trpaslici", "lednacek", "tukan", "plamenak", "papuchalk", "kivi", "pav", "kolibrik", "husa", "labut",
-            "pelikan", "kakadu", "ara", "chameleon", "jesterka", "uzovka", "varan", "beruska", "vazka", "svetluska", "tarantule",
-            "rohac", "snek", "rumenice", "tesarik", "golias"]'::jsonb)
+            "pelikan", "kakadu", "ara", "krkavec", "chameleon", "jesterka", "uzovka", "varan", "kareta", "beruska", "vazka", "svetluska", "tarantule",
+            "rohac", "snek", "rumenice", "tesarik", "golias", "chobotnice"]'::jsonb)
 $$;
 
 -- Den 'RRRR-MM-DD' z JSON (jako nest.js isDay, navíc skutečné datum od roku 2020), jinak null
@@ -15383,7 +15387,7 @@ language sql immutable set search_path = public as $$
         ('raptor', 'pravek'), ('pterodaktyl', 'pravek'), ('axolotl', 'jezirko'), ('chameleon', 'prales'), ('jesterka', 'zidka'),
         ('slepice', 'dvorek'), ('beruska', 'louka'), ('robot', 'dilna'), ('kokatrice', 'hrad'), ('fenix', 'ohen'), ('salamandra', 'sopka'),
         ('dracek', 'sluj'), ('wyverna', 'stit'), ('hipogryf', 'horska'), ('amfisbaena', 'oaza'), ('pstros', 'savana'), ('ptakopysk', 'potok'),
-        ('zelvicka', 'laguna'), ('tucnak', 'kra'), ('albatros', 'utes'), ('noh', 'nebesa'), ('naga', 'lotos'), ('krtnik', 'nora'),
+        ('zelvicka', 'laguna'), ('kareta', 'laguna'), ('chobotnice', 'laguna'), ('tucnak', 'kra'), ('albatros', 'utes'), ('noh', 'nebesa'), ('naga', 'lotos'), ('krtnik', 'nora'),
         ('vazka', 'jezirko'), ('svetluska', 'louka'), ('tarantule', 'prales'), ('rohac', 'kmen'),
         ('snek', 'louka'), ('rumenice', 'louka'), ('tesarik', 'kmen'), ('golias', 'prales'),
         ('uzovka', 'zidka'), ('varan', 'haj'), ('jezura', 'haj')
@@ -18208,7 +18212,9 @@ grant execute on function public.nest_gift_inbox(integer), public.nest_trade_inb
 --     bez limitu 60 dnů (nest_gift_inbox, nest_trade_inbox, nest_card_inbox, nest_swap_inbox) a po smazání účtu se druhé straně
 --     nabídky uzavřou (nest_closed, nest_close_account), export_my_data má 'hnizdo_uzavrene', viz blok 107. Karetní duel: hry nad limit
 --     se do počtu her a výher nepřidají, pauza jen za hry s cizím soupeřem, zámek při potvrzení (duel_*, 98.28).
+-- 108: čtyři noví realističtí tvorové havran polní (běžný), krkavec velký, kareta obrovská a chobotnice karibská (vzácní, laguna)
+--     v nest_admin_catalog() a nest_domov_of().
 create or replace function public.schema_version() returns integer
-language sql immutable as $$ select 107 $$;
+language sql immutable as $$ select 108 $$;
 revoke all on function public.schema_version() from public, anon;
 grant execute on function public.schema_version() to authenticated;

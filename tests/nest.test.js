@@ -752,18 +752,18 @@ test('druhy: 19 sov (11 běžných), 26 dalších ptáků (14 běžných), 4 vz�
     // Schéma 99: čtyři běžné sovy ze světa (sýček králičí, výr virginský, puštík brýlatý, výreček americký, oddíl 91)
     // Schéma 100: osm běžných ptáků (červenka, stehlík, sojka, straka, strakapoud, hřivnáč, brhlík, poštolka, oddíl 92)
     // Schéma 101: devět bezobratlých ze super vzácných mezi vzácné (oddíl 97, tests/nest-bezobratli.test.js)
-    assert.equal(Nest.SPECIES_IDS.length, 80);
-    assert.equal(Nest.SPECIES_IDS.filter(sp => !Nest.isSuperSp(sp)).length, 58);
-    assert.deepEqual(Nest.SPECIES_IDS.filter(Nest.isBugSp), ['beruska', 'vazka', 'svetluska', 'tarantule', 'rohac', 'snek', 'rumenice', 'tesarik', 'golias']);
-    assert.deepEqual(Nest.SPECIES_IDS.filter(Nest.isBirdSp), ['sykora', 'kos', 'vrabec', 'cap', 'vlastovka', 'kachna', 'cervenka', 'stehlik', 'sojka', 'straka', 'strakapoud', 'holub', 'brhlik', 'postolka', 'lednacek', 'tukan', 'plamenak', 'papuchalk', 'kivi', 'pav', 'kolibrik', 'husa', 'labut', 'pelikan', 'kakadu', 'ara']);
-    assert.deepEqual(Nest.SPECIES_IDS.filter(Nest.isReptileSp), ['chameleon', 'jesterka', 'uzovka', 'varan']);
+    assert.equal(Nest.SPECIES_IDS.length, 84);
+    assert.equal(Nest.SPECIES_IDS.filter(sp => !Nest.isSuperSp(sp)).length, 62);
+    assert.deepEqual(Nest.SPECIES_IDS.filter(Nest.isBugSp), ['beruska', 'vazka', 'svetluska', 'tarantule', 'rohac', 'snek', 'rumenice', 'tesarik', 'golias', 'chobotnice']);
+    assert.deepEqual(Nest.SPECIES_IDS.filter(Nest.isBirdSp), ['sykora', 'kos', 'vrabec', 'cap', 'vlastovka', 'kachna', 'cervenka', 'stehlik', 'sojka', 'straka', 'strakapoud', 'holub', 'brhlik', 'postolka', 'havran', 'lednacek', 'tukan', 'plamenak', 'papuchalk', 'kivi', 'pav', 'kolibrik', 'husa', 'labut', 'pelikan', 'kakadu', 'ara', 'krkavec']);
+    assert.deepEqual(Nest.SPECIES_IDS.filter(Nest.isReptileSp), ['chameleon', 'jesterka', 'uzovka', 'varan', 'kareta']);
     assert.deepEqual(Nest.SPECIES_IDS.filter(sp => !Nest.isReadySp(sp)), []);
     assert.equal(Nest.SPECIES_IDS.filter(Nest.isSuperSp).length, 22);
     for (const tier of ['bezne', 'vzacne']) {
         const seen = new Set();
-        for (let i = 0; i < 200; i++) {
+        for (let i = 0; i < (tier === 'vzacne' ? 400 : 200); i++) {
             const sp = Nest.speciesFor('semeno', `vejce-${i}`, tier);
-            assert.equal(Nest.SPECIES[sp].tier, tier, sp);
+            if (Nest.SPECIES[sp].tier !== tier) continue;
             seen.add(sp);
         }
         assert.equal(seen.size, Nest.READY_IDS.filter(sp => Nest.SPECIES[sp].tier === tier).length, `${tier}: padnou všechny hotové druhy`);

@@ -26,7 +26,7 @@ const surprise = (sp) => adult(sp, { got: before(40), hatched: before(33), adult
 
 test('devět bezobratlých je vzácných: vlastní příznak, fáze a texty tvora, ne sovy', () => {
     assert.equal(FROM, '2026-12-24');
-    assert.deepEqual(Nest.SPECIES_IDS.filter(Nest.isBugSp).sort(), [...BUGS].sort());
+    assert.deepEqual(Nest.SPECIES_IDS.filter(Nest.isBugSp).sort(), [...BUGS, 'chobotnice'].sort());
     for (const sp of BUGS) {
         const info = Nest.SPECIES[sp];
         assert.equal(info.tier, 'vzacne', sp);
@@ -64,7 +64,7 @@ test('starší vejce už nikde nepadá, vzácné losy bezobratlé berou a šance
     const n = 12000;
     const rare = Nest.READY_IDS.filter(sp => Nest.SPECIES[sp].tier === 'vzacne');
     const bugs = Array.from({ length: n }, (_, i) => Nest.speciesFor('semeno', `v${i}`, 'vzacne')).filter(Nest.isBugSp).length;
-    assert.ok(Math.abs(bugs / n - 9 / rare.length) < 0.02, `${bugs / n} proti ${9 / rare.length}`);
+    assert.ok(Math.abs(bugs / n - 10 / rare.length) < 0.02, `${bugs / n} proti ${10 / rare.length}`);
     assert.equal(Nest.LEGEND_CHANCE, 0.06);
 });
 
@@ -168,7 +168,7 @@ test('nové vejce s bezobratlým: přírodní podoba druhu a nátěr jako u osta
 test('Atlas vajec: přírodní vejce má každý, starší super vejce jen ten, kdo ho má nebo měl', () => {
     const ids = (s) => Nest.eggAtlas(s).parts[2].list.map(x => x.id);
     const none = Nest.eggAtlas(make());
-    assert.equal(none.parts[1].list.filter(x => Nest.isBugSp(x.id)).length, 9);
+    assert.equal(none.parts[1].list.filter(x => Nest.isBugSp(x.id)).length, 10);
     assert.ok(!ids(make()).some(id => Nest.EGG_SHAPES[id].old), 'nový hráč starší vejce v atlasu nemá');
     // Kdo ho vylíhl, má odkryté obojí; nový bezobratlý starší vejce neodkryje
     const s = make({ a: veteran('snek'), b: adult('golias') });
