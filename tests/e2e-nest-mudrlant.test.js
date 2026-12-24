@@ -182,6 +182,15 @@ const backend = async (context, db) => {
             Object.assign(o, { note: body.p_note || '', edits: (o.edits || 0) + 1, edited_at: `${DAY}T09:30:00Z`, editor: 'Jana' });
             return json(o);
         }
+        // Úprava nepřijatého dárku na místě (schéma 106): stejná verze edits, obsah, poznámka i obal celé, čas jen u naplánovaného ('' = hned)
+        if (name === 'dev_nest_grant_edit') {
+            const g = db.overview.grants.find(r => r.id === body.p_id);
+            if (g && g.status !== 'sent') return json({ message: 'Dárek už je přijatý, upravit nejde.' }, 400);
+            if (!g || (g.edits || 0) !== body.p_edits) return json({ message: 'Dárek se mezitím změnil. Načti přehled znovu.' }, 400);
+            Object.assign(g, { kind: body.p_kind, payload: body.p_payload, note: body.p_note || '', wrap: body.p_wrap, edits: body.p_edits + 1, edited_at: `${DAY}T09:30:00Z` });
+            if (body.p_when !== null) Object.assign(g, body.p_when ? { planned: true, when: body.p_when } : { planned: false, when: `${DAY}T11:00` });
+            return json(g);
+        }
         if (name === 'dev_market_system_cancel') return json({ ...db.overview.offers.find(g => g.id === body.p_id), status: 'cancelled' });
         return json({});
     });
@@ -725,10 +734,10 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             assert.deepEqual([fixed.p_mode, fixed.p_hours], ['fixed', null]);
             assert.match(await tab.textContent('#dialog-overlay [data-mudr-status]'), /Na burze:[^]*pevná cena bez časového omezení\./);
 
-            // Přehled: dárky po 4 na stránce, nahoře naplánovaný (den a čas, komu, Zrušit), Vzít zpět jen u čekajících ve schránce
+            // Přehled: dárky po 3 na stránce, nahoře naplánovaný (den a čas, komu, Zrušit), Vzít zpět jen u čekajících ve schránce
             await tab.click('#dialog-overlay [data-mudr-tab="list"]');
             await tab.waitForSelector('#dialog-overlay [data-mudrlant="list"] [data-mudr-rows]');
-            assert.equal(await tab.$$eval('#dialog-overlay [data-mudr-row]', els => els.length), 4);
+            assert.equal(await tab.$$eval('#dialog-overlay [data-mudr-row]', els => els.length), 3);
             assert.ok((await tab.textContent('#dialog-overlay [data-mudr-limits]')).includes(`Dnes dárků ${3 + grants()} z 50`));
             await assertFits(tab, `${label}: Přehled, dárky`);
             await noDots(tab, `${label}: Přehled`);
@@ -741,7 +750,7 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             for (const r of rows.slice(3)) assert.deepEqual([r.planned, r.cancel], ['', r.state === 'sent' ? 'Vzít zpět' : ''], r.text);
             assert.match(rows.find(r => r.id === id('a')).text, /Plamínek[^]*Pro: Petr Svoboda · Čeká ve schránce/);
             // Vzít zpět dárek ze schránky (poslední stránka), pak zrušit naplánovaný
-            const pageOf = (rid) => Math.floor(rows.findIndex(r => r.id === rid) / 4);
+            const pageOf = (rid) => Math.floor(rows.findIndex(r => r.id === rid) / 3);
             const goPage = async (n) => { for (let i = 0; i < 9 && !(await tab.textContent('#dialog-overlay [data-mudr-pager] span')).trim().startsWith(`${n + 1} /`); i++) await tab.click(`#dialog-overlay [data-mudr-page][aria-label="${Number((await tab.textContent('#dialog-overlay [data-mudr-pager] span')).trim().split(' ')[0]) > n + 1 ? 'Předchozí' : 'Další'} stránka"]`); };
             await goPage(pageOf(id('a')));
             assert.equal(await tab.getAttribute(`#dialog-overlay [data-mudr-cancel="${id('a')}"]`, 'aria-label'), 'Vzít zpět dárek: Plamínek');
@@ -1157,7 +1166,7 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
     // odhalí věc po věci: předměty, pomůcky, vejce, klepnutí přeskočí vždy na další krok a na konci je celý obsah
     await t.test('vánoční dárek s pohybem: přílet na Dnes, odhalení věc po věci, klepnutí přeskočí (360×640)', async () => {
         const G_X = id('d');
-        const db = { ...newDb({ admin: false }), schema: 105 };
+        const db = { ...newDb({ admin: false }), schema: 106 };
         const { st, at, ...stored } = egg({ eg: { s: 'supinate', c: 'kremova' }, sp: 'dracek', got: DAY, col: 'pulnocni' });
         db.inbox.in = [sysGift(G_X, 'balicek', { v: 4, b: { f: 55, i: { mech: 35, vetvicky: 40, rybicka: 4, vlajecka: 1 }, u: { serie: 1, attempt: 1, chain_rescue: 1 }, e: [stored] } }, { note: 'Veselé Vánoce', wrap: 'vanoce' })];
         const { context, tab, problems } = await open({ viewport: { width: 360, height: 640 }, colorScheme: 'light', db, motion: true, seed: { 'mudrlant.giftPopupTest': '1' } });
@@ -1291,6 +1300,93 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
         const label = `${viewport.width}×${viewport.height} ${colorScheme}`;
         const sfx = `${viewport.width}-${colorScheme}`;
         const D = '#dialog-overlay ';
+        await t.test(`správce: Upravit odeslaný dárek v Přehledu, poznámka, obsah, obal i čas (${label})`, async () => {
+            const db = newDb();
+            const egg = build({ kind: 'egg', re: 'fenix' }).payload.c;
+            // Čtyři velké balíčky na Štědrý den jako na serveru: peříčka, devět druhů věcí, vejce, pomůcky a poznámka
+            const items = Object.fromEntries(Nest.ITEM_IDS.slice(0, 9).map((x, i) => [x, i % 3 + 1]));
+            const big = Nest.boxBuild({ f: 55, i: items, e: [{ ...egg, got: '2026-12-24' }], u: { serie: 1, attempt: 1, chain_rescue: 1 } }).payload;
+            const gid = (n) => id(`${n}`);
+            const pack = (n, extra) => ({ ...sysGift(gid(n), 'balicek', big, { to: 'Petr Svoboda', to_id: PETR, note: 'Veselé Vánoce', wrap: 'vanoce' }), admin: 'Jana', planned: true, when: '2026-12-24T12:00', edits: 0, edited_at: null, ...extra });
+            db.overview.grants = [pack(1), pack(2, { to: 'Eva Mistr' }), pack(3, { note: '' }), pack(4), { ...db.overview.grants[0], edits: 0 }, { ...db.overview.grants[1] }];
+            const { context, tab, problems } = await open({ viewport, colorScheme, db });
+            const D = '#dialog-overlay ';
+            await openNest(tab);
+            await tab.click('[data-action="nest-menu"]');
+            await tab.click(D + '[data-menu="mudrlant"]');
+            await tab.click(D + '[data-mudr-tab="gift"]');
+            await tab.fill('#mudr-note', 'Rozepsaná poznámka');
+            await tab.click(D + '[data-mudr-tab="list"]');
+            await tab.waitForSelector(D + '[data-mudr-row]');
+            assert.deepEqual(await tab.$$eval(D + '[data-mudr-row] [data-mudr-row-actions]', els => els.map(el => [...el.children].map(b => b.textContent.trim()).join(' '))), Array(3).fill('Upravit Zrušit'));
+            assert.match(await tab.getAttribute(D + `[data-mudr-edit="${gid(1)}"]`, 'aria-label'), /^Upravit dárek: Balíček/);
+            await shot(tab, `darek-prehled-${sfx}`);
+            await assertFits(tab, `${label}: Přehled s velkými balíčky`);
+            // Jen poznámka: obsah odejde přesně tak, jak na serveru je (i den doručení), čas zůstane
+            const openEdit = async (gift) => { await tab.click(D + `[data-mudr-edit="${gift}"]`); await tab.waitForSelector(D + '[data-mudrlant="edit"] [data-mudr-edit-to]'); };
+            const save = async () => { await tab.click(D + '[data-mudr-save]'); await tab.waitForSelector(D + '[data-mudrlant="list"] [data-mudr-status]'); return tab.textContent(D + '[data-mudr-status]'); };
+            const sent = () => lastCall(db, 'dev_nest_grant_edit').body;
+            await openEdit(gid(1));
+            assert.equal((await tab.textContent(D + '[data-mudr-editing]')).trim(), 'Úprava dárku');
+            assert.match(await tab.textContent(D + '[data-mudr-edit-to]'), /^Pro: Petr Svoboda$/);
+            assert.equal(await tab.$(D + '[data-mudr-to]'), null, 'komu dárek jde, se nemění');
+            assert.deepEqual([await tab.inputValue('#mudr-note'), await tab.inputValue('#mudr-wrap'), await tab.inputValue('#mudr-when-d'), await tab.inputValue(D + '[data-mudr-when-t]'), await tab.inputValue('#box-f')], ['Veselé Vánoce', 'vanoce', '2026-12-24', '12:00', '55']);
+            assert.ok(await tab.$(D + '[data-mudr-kind="pomucka"]') && await tab.$(D + '[data-box-tab="u"]'), 'druhy jako v Dárku');
+            await assertFits(tab, `${label}: Upravit dárek`);
+            await noDots(tab, `${label}: Upravit dárek`);
+            await shot(tab, `darek-upravit-${sfx}`);
+            await tab.fill('#mudr-note', 'Pohodové svátky od Mudrlanta');
+            assert.match(await save(), /Upraveno\. Pro: Petr Svoboda\. Přijde 24\. 12\. ve 12:00\./);
+            assert.deepEqual(sent(), { p_id: gid(1), p_edits: 0, p_kind: 'balicek', p_payload: big, p_note: 'Pohodové svátky od Mudrlanta', p_wrap: 'vanoce', p_when: '2026-12-24T12:00' });
+            await tab.waitForFunction((g) => /„Pohodové svátky od Mudrlanta“ · upraveno/.test((document.querySelector(`#dialog-overlay [data-mudr-row="${g}"]`) || {}).textContent || ''), gid(1));
+            // Obsah, obal i den; vejce a pomůcky v balíčku zůstanou
+            await openEdit(gid(1));
+            await tab.fill('#box-f', '70');
+            await tab.selectOption('#mudr-wrap', 'narozeniny');
+            await tab.fill('#mudr-when-d', '2026-12-25');
+            assert.match(await save(), /Přijde 25\. 12\. ve 12:00\./);
+            assert.deepEqual([sent().p_edits, sent().p_payload, sent().p_wrap, sent().p_when], [1, { ...big, b: { ...big.b, f: 70 } }, 'narozeniny', '2026-12-25T12:00']);
+            // Hned místo na čas a prošlý čas, který server nepřijme
+            await openEdit(gid(2));
+            await tab.fill('#mudr-when-d', DAY);
+            await tab.fill(D + '[data-mudr-when-t]', '00:01');
+            await tab.click(D + '[data-mudr-save]');
+            await tab.waitForSelector(D + '[data-mudr-error]');
+            assert.match(await tab.textContent(D + '[data-mudr-error]'), /už byl/);
+            await assertFits(tab, `${label}: Upravit dárek s chybou`);
+            await shot(tab, `darek-upravit-chyba-${sfx}`);
+            await tab.click(D + '[data-mudr-when="hned"]');
+            await tab.waitForSelector('#mudr-when-d', { state: 'detached' });
+            assert.match(await save(), /Pro: Eva Mistr\. Dárek má ve schránce\./);
+            assert.equal(sent().p_when, '');
+            // Doručený a nepřijatý: všechno kromě času. Zpět nic neuloží, dárek, který hráč mezitím přijal, vrátí Přehled s větou
+            const old = db.overview.grants.find(g => g.id === id('a'));
+            for (let i = 0; i < 3 && !await tab.$(D + `[data-mudr-edit="${id('a')}"]`); i++) await tab.click(D + '[data-mudr-page][aria-label="Další stránka"]');
+            assert.equal((await tab.textContent(D + `[data-mudr-cancel="${id('a')}"]`)).trim(), 'Vzít zpět');
+            await openEdit(id('a'));
+            assert.match(await tab.textContent(D + '[data-mudr-edit-to]'), /Dárek už má ve schránce, zatím nepřijatý\./);
+            assert.equal(await tab.$(D + '[data-mudr-when]'), null);
+            await assertFits(tab, `${label}: Upravit doručený dárek`);
+            await shot(tab, `darek-upravit-doruceny-${sfx}`);
+            const count = () => db.calls.filter(c => c.name === 'dev_nest_grant_edit').length;
+            const before = count();
+            await tab.click(D + '[data-mudr-edit-back]');
+            await tab.waitForSelector(D + '[data-mudrlant="list"]');
+            assert.equal(count(), before);
+            await openEdit(id('a'));
+            await tab.fill('#mudr-note', 'Pozdě');
+            old.status = 'claimed';
+            await tab.click(D + '[data-mudr-save]');
+            await tab.waitForSelector(D + '[data-mudrlant="list"] [data-mudr-error]');
+            assert.match(await tab.textContent(D + '[data-mudr-error]'), /Dárek už je přijatý, upravit nejde\./);
+            assert.equal(sent().p_when, null);
+            // Rozepsaný nový dárek v záložce Dárek zůstal, jak byl
+            await tab.click(D + '[data-mudr-tab="gift"]');
+            assert.equal(await tab.inputValue('#mudr-note'), 'Rozepsaná poznámka');
+            assert.ok(await tab.$(D + '[data-mudr-to]'));
+            assert.deepEqual(problems, [], label);
+            await context.close();
+        });
         await t.test(`pomůcky: správce pošle samotnou i v balíčku, hned i v daný čas, na Burze nejsou (${label})`, async () => {
             const { context, tab, problems, db } = await open({ viewport, colorScheme });
             const status = (re) => tab.waitForFunction((src) => new RegExp(src).test((document.querySelector('#dialog-overlay [data-mudr-status]') || {}).textContent || ''), re.source);

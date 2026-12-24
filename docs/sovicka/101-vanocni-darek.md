@@ -2,7 +2,7 @@
 
 Přání uživatele 24. 12. 2026: „Stihneš ještě do 12 h udělat aby odeslané vánoční balíčky od mudrlanta přišly s nějakou speciální hezkou
 vkusnou vánoční animací“ a „To odhalení by mělo být epické, jsou tam dost velké dárky“. Platí pro každý dárek ve Vánočním obalu
-(`vanoce`, oddíl [34c](34c-rozbaleni-darku.md)), ostatní obaly mají okna beze změny. Server ani databáze se nemění. Obrázky a prompty jsou
+(`vanoce`, oddíl [34c](34c-rozbaleni-darku.md)), ostatní obaly mají okna beze změny. Scéna sama server nepotřebuje, schéma 106 jen hlídá, aby ji nedostala stará aplikace (101.5). Obrázky a prompty jsou
 v `docs/obrazky/110-vanocni-darek.md`, modul je `vanocni-darek.js`, styly `.vd-*` v `src/input.css`.
 
 ### 101.1 Scéna
@@ -50,5 +50,20 @@ Kroky jsou v `data-unwrap` na okně `#nest-unwrap`:
 
 Rozbalení teď dobarví i namalované běžné vejce (`tint`), dřív bylo v okně rozbalení šedé u všech obalů.
 
-Testy: `tests/vanocni-darek.test.js` (scéna, pořadí, kroky, přeskočení, okno na Dnes) a `tests/e2e-nest-mudrlant.test.js` (kroky v prohlížeči,
+### 101.5 Dárek až pro aplikaci, která scénu umí (schéma 106)
+
+Přání uživatele 24. 12. 2026: „Nebylo by možné aby balíček prošel s novou animací až potom co se hráčovi načte nová verze aplikace, byli by
+škoda aby o to přišel“.
+
+- Aplikace posílá do `nest_gift_inbox(p_app)` číslo `GIFT_APP` (`social.js`, teď 1). Starší aplikace volá `nest_gift_inbox()` bez čísla,
+  tedy 0. `nest_gift_wrap_app(obal)` říká, jaké číslo obal potřebuje (Vánoční 1, ostatní 0).
+- **Stará aplikace** dostane místo dárku zástupce: vlastní id, obsah jen 1 peříčko a poznámku „Překvapení ještě balím. Zavři okno a chvilku
+  počkej, aplikace se sama načte znovu a dárek tu bude.“ Skutečný obsah v odpovědi není. Přijmout ani odmítnout zástupce nejde
+  (`nest_gift_wait_check`), hráč uvidí „Dárek se otevře až v nové verzi aplikace“ s návodem. Nová verze se stahuje na pozadí a aplikace se
+  sama načte, jakmile hráč zavře okno.
+- **Pojistka**: tři dny po doručení dostane dárek i stará aplikace, aby o něj nikdo nepřišel.
+- **Až přibude další obal s vlastní scénou**: zvýšit `GIFT_APP` a obalu dát stejné číslo v `nest_gift_wrap_app` (nová verze schématu).
+- Nová aplikace proti databázi bez schématu 106 zavolá schránku bez čísla a funguje jako dřív.
+
+Testy: `tests/sql-nest-darek-uprava.test.js` (zástupce, přijetí, tři dny), `tests/vanocni-darek.test.js` (scéna, pořadí, kroky, přeskočení, okno na Dnes) a `tests/e2e-nest-mudrlant.test.js` (kroky v prohlížeči,
 okno na Dnes, 360×640 světle a tmavě, 390×780 tmavě).
