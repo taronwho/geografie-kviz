@@ -4685,8 +4685,8 @@
     const renderMapQuestion = (keepScroll) => {
         const data = current;
         const topic = TOPIC_BY_ID[data.topic];
-        // Zápas turnaje: čas běží i u otázky na mapě (jako u ostatních otázek zápasu)
-        const header = questionHeaderTop({ timed: Boolean(mode === 'challenge' && challenge && challenge.tournament) });
+        // Zápas turnaje a Kvíz dne: čas běží i u otázky na mapě (jako u ostatních otázek)
+        const header = questionHeaderTop({ timed: timedRound() });
         appContent.innerHTML = MapQuestion.questionScreen(data, { style: styleOf(topic), categoryIcon: categoryOf(topic, data.category).icon, typed: roundTyped(),
             extraTop: header.top, labelClass: header.label,
             guess: round.mapGuess, fresh: !keepScroll, report: canReport() && mode !== 'challenge' ? REPORT_ICON_BUTTON : '' });
@@ -4765,6 +4765,8 @@
         }
         return `<span data-opponent-chip="open" class="${OPPONENT_CHIP}" title="Výzvu zatím nikdo nepřijal: hraje ji, kdo dostane odkaz"><span aria-hidden="true" class="${OPPONENT_BUBBLE}"><i data-lucide="share-2" class="h-3 w-3"></i></span><span data-opponent-name class="wrap-anywhere">Otevřená výzva</span></span>`;
     };
+    // Čas otázky v záhlaví Ukaž na mapě a číselné otázky: rozhoduje v pořadí zápasu turnaje i Kvízu dne
+    const timedRound = () => Boolean((mode === 'challenge' && challenge && challenge.tournament) || mode === 'quiz');
     // Záhlaví otázky: ve hře proti hráči řádek „body (a čas) vlevo – soupeř vpravo“ nad štítkem druhu otázky, který pak má celou šířku
     // (vedle čipů by na telefonu zbylo na štítek jen pár písmen); jinak body vlevo a čas vpravo vedle štítku jako dřív.
     // Vrací { top: HTML nad štítkem, label: třída šířky štítku }
@@ -5292,10 +5294,10 @@
         style: styleOf(TOPIC_BY_ID[data.topic]), card: CARD, cardTitle: CARD_TITLE, art: uiArt, xpLine, variant: numericVariant(), wikiUrl: wikipediaUrl,
         statsCard: mode === 'challenge' ? '' : renderStatsCard(data), reportIcon: canReport() && mode !== 'challenge' ? REPORT_ICON_BUTTON : '',
         reportText: canReport() ? REPORT_TEXT_BUTTON : '', nextLabel: round.answered ? getNextLabel() : '',
-        // Záhlaví otázky: body ve hře, čas zápasu turnaje a soupeř (ve výsledku číselné otázky nic z toho, pořadí musí zůstat na očích)
+        // Záhlaví otázky: body ve hře, čas zápasu turnaje a Kvízu dne a soupeř (ve výsledku číselné otázky nic z toho, pořadí musí zůstat na očích)
         ...(() => {
             if (round.answered) return { headerTop: '', labelRoom: 'max-w-full' };
-            const header = questionHeaderTop({ timed: Boolean(mode === 'challenge' && challenge && challenge.tournament) });
+            const header = questionHeaderTop({ timed: timedRound() });
             return { headerTop: header.top, labelRoom: header.label };
         })()
     });

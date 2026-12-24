@@ -26,10 +26,13 @@ const Nest = require('../nest.js');
 const core = require('../quiz-core.js');
 const Numeric = require('../numeric-questions.js');
 const MapQuestion = require('../question-map.js');
-const TODAY = '2026-11-08';
+const Druhy = require('../daily-quiz-druhy.js');
+const DEFAULT_DAY = '2026-11-08';
+let TODAY = DEFAULT_DAY; // den serveru i zařízení; zkouška zaručené mapy a Seřaď si ho na chvíli změní
 
-const serveFile = (pathname) => {
-    if (fixtures.files[pathname]) return { status: 200, headers: { 'content-type': 'application/json' }, body: JSON.stringify(fixtures.files[pathname]) };
+// real = skutečná data témat místo malých testovacích
+const serveFile = (pathname, real = false) => {
+    if (!real && fixtures.files[pathname]) return { status: 200, headers: { 'content-type': 'application/json' }, body: JSON.stringify(fixtures.files[pathname]) };
     const file = path.join(ROOT, pathname === '/' ? 'index.html' : decodeURIComponent(pathname));
     if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) return { status: 404, headers: {}, body: '' };
     const headers = { 'content-type': CONTENT_TYPES[path.extname(file)] || 'application/octet-stream' };
@@ -139,7 +142,7 @@ const backend = async (context, db) => {
     });
 };
 
-const setup = async (browser, storage, { viewport = { width: 390, height: 780 }, colorScheme = 'light', db = null } = {}) => {
+const setup = async (browser, storage, { viewport = { width: 390, height: 780 }, colorScheme = 'light', db = null, real = false } = {}) => {
     // Bez animací (fade-in posouvá obsah o 10 px a měření výšky by ho počítalo)
     const context = await browser.newContext({ serviceWorkers: 'block', colorScheme, viewport, acceptDownloads: true, reducedMotion: 'reduce' });
     await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: ORIGIN });
@@ -156,7 +159,7 @@ const setup = async (browser, storage, { viewport = { width: 390, height: 780 },
     tab.on('console', message => { if (/Content Security Policy/i.test(message.text())) log.csp.push(message.text()); });
     await context.route('**/*', route => {
         const url = new URL(route.request().url());
-        if (url.origin === ORIGIN) return route.fulfill(serveFile(url.pathname));
+        if (url.origin === ORIGIN) return route.fulfill(serveFile(url.pathname, real));
         if (url.hostname === 'proj.supabase.co') return db ? route.fallback() : route.fulfill({ json: url.pathname.startsWith('/auth/') ? {} : [] });
         if (url.hostname === 'cs.wikipedia.org') return route.fulfill({ json: { query: { pages: { 7: { pageid: 7, title: 'Zkouška', extract: fixtures.extractFor(url.searchParams.get('titles')) } } } } });
         if (/\.(png|jpe?g|webp)$/.test(url.pathname) || url.hostname === 'upload.wikimedia.org' || url.hostname === 'tile.openstreetmap.org') return route.fulfill({ contentType: 'image/png', body: PNG });
@@ -229,6 +232,20 @@ const putInOrder = async (tab, { swap = false, confirm = true, count = 4 } = {})
     if (swap) [order[0], order[1]] = [order[1], order[0]];
     for (const index of order.slice(0, count)) await tab.click(`[data-action="order-pick"][data-index="${index}"]`);
     if (confirm) await tab.click('[data-action="order-confirm"]');
+};
+// Tip na mapě přímo v místě otázky: posune se výřez a klepne doprostřed (bez přesnosti stačí klepnutí kamkoli)
+const tapMap = async (tab) => {
+    const box = await tab.locator('[data-map-question]').boundingBox();
+    await tab.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await tab.click('[data-action="map-confirm"]');
+    await tab.waitForSelector('[data-action="next"]', { timeout: 30000 });
+};
+// Snímek bez přechodného oznámení (nový odznak), které by zakrylo záhlaví otázky
+const shot = async (tab, name) => {
+    if (!process.env.SCREENSHOT_DIR) return;
+    await tab.evaluate(() => { const toast = document.getElementById('toast'); if (toast) toast.style.display = 'none'; });
+    await tab.screenshot({ path: path.join(process.env.SCREENSHOT_DIR, `${name}.png`) });
+    await tab.evaluate(() => { const toast = document.getElementById('toast'); if (toast) toast.style.display = ''; });
 };
 // Stejné kontroly rozhraní jako tests/e2e-ui-audit.test.js (vodorovný posun, zakrytí, malé dotykové plochy, kontrast, uříznutý text)
 const INSPECT = (() => {
@@ -679,6 +696,166 @@ test('Kvíz dne v prohlížeči', { skip: !chromium && 'Playwright není nainsta
         assert.deepEqual(log.csp, []);
         await context.close();
     });
+
+    // Zaručené otázky Ukaž na mapě a Seřaď (daily-quiz-druhy.js, od 26. 12. 2026) na skutečných datech. Den, kdy jsou v kvízu obě
+    // a brzy (2. 1. 2027: Seřaď druhá, mapa čtvrtá otázka); co má být na obrazovce, spočítá stejný modul tady.
+    const SPECIAL_DAY = '2027-01-02';
+    const GROUPS = [['zemepis', 'vlajky', 'historie', 'mytologie'], ['biologie', 'geologie', 'chemie', 'fyzika', 'technika'], ['umeni', 'architektura', 'hudba', 'literatura', 'film', 'sport', 'jidlo']];
+    const special = Druhy.slotsOf(SPECIAL_DAY, GROUPS);
+    // Odpovědi od otázky from do otázky to (bez ní); zaručené otázky vrátí do shown podle druhu
+    const playUntil = async (tab, from, to, shown = {}) => {
+        for (let i = from; i < to; i++) {
+            await tab.waitForSelector('[data-action="choice"], [data-action="order-pick"], [data-action="map-confirm"]', { timeout: 60000 });
+            const data = await session(tab);
+            if (data.question.type === 'order') { shown.order = data; await putInOrder(tab); await tab.waitForSelector('[data-action="next"]'); await tab.click('[data-action="next"]'); }
+            else if (data.question.type === 'map') { shown.map = data; await tapMap(tab); await tab.click('[data-action="next"]'); }
+            else await answer(tab, { correct: true });
+        }
+        return shown;
+    };
+    const atSpecialDay = async (run) => { TODAY = SPECIAL_DAY; try { await run(); } finally { TODAY = DEFAULT_DAY; } };
+
+    for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 390, height: 780 }, 'light'], [{ width: 360, height: 640 }, 'dark'], [{ width: 390, height: 780 }, 'dark']]) {
+        const name = `${viewport.width}×${viewport.height} ${colorScheme === 'dark' ? 'tmavě' : 'světle'}`;
+        const file = `kviz-druhy-${viewport.width}x${viewport.height}-${colorScheme}`;
+        await t.test(`zaručená mapa a Seřaď v Kvízu dne (${name}): bez posouvání, bez nápověd, výsledek a další otázka`, () => atSpecialDay(async () => {
+            assert.ok(special.map > 0 && special.map < 5 && special.order > 0 && special.order < 5, JSON.stringify(special));
+            const { context, tab, log } = await setup(browser, {}, { viewport, colorScheme, real: true });
+            await openQuiz(tab);
+            await tab.waitForSelector('#quiz-intro');
+            assert.match(await compact(tab, '#quiz-intro'), /výběrem z možností, klepnutím na mapu nebo řazením/);
+            await fitsScreen(tab, `úvod Kvízu dne (${name})`);
+            await shot(tab, `${file}-uvod`);
+            await tab.click('[data-action="quiz-start"]');
+            let at = 0;
+            for (const [kind, index] of [['order', special.order], ['map', special.map]].sort((a, b) => a[1] - b[1])) {
+                await playUntil(tab, at, index);
+                at = index + 1;
+                await tab.waitForSelector(kind === 'order' ? '[data-action="order-pick"]' : '[data-action="map-confirm"]', { timeout: 60000 });
+                assert.match(await compact(tab, '#status-text'), new RegExp(`Kvíz dne · ${index + 1}/10`));
+                for (const none of ['choice', 'hint', 'nest-hint']) assert.equal(await tab.$(`[data-action="${none}"]`), null, `${kind}: bez ${none}`);
+                assert.ok(await tab.$('[data-tour-timer]'), `${kind}: běží čas`);
+                await fitsScreen(tab, `${kind} (${name})`);
+                await audit(tab, `${kind} (${name})`);
+                if (kind === 'order') {
+                    await putInOrder(tab, { count: 2, confirm: false });
+                    await shot(tab, `${file}-serad`);
+                    const { numeric } = await session(tab);
+                    for (const position of numeric.order.slice(0, 2)) await tab.click(`[data-action="order-pick"][data-index="${position}"]`);
+                    await putInOrder(tab, { swap: true });
+                    await tab.waitForSelector('[data-numeric-result="order"]');
+                    assert.equal((await quizStore(tab)).attempt.results[index].points, 2, 'jedna prohozená dvojice za 2 body');
+                    assert.equal((await quizStore(tab)).attempt.results[index].correct, true);
+                    // Verdikt a tlačítko Další jsou vidět bez posouvání (správné pořadí s dlouhými jmény se na 360×640 posouvá jako ve výzvách)
+                    const seen = await tab.evaluate(() => {
+                        const view = document.getElementById('app-content').getBoundingClientRect();
+                        const inside = (selector) => { const box = document.querySelector(selector).getBoundingClientRect(); return box.top >= view.top - 1 && box.bottom <= view.bottom + 1; };
+                        return inside('[data-verdict]') && inside('[data-action="next"]');
+                    });
+                    assert.ok(seen, `výsledek Seřaď na očích (${name})`);
+                } else {
+                    await shot(tab, `${file}-mapa`);
+                    await tapMap(tab);
+                }
+                await audit(tab, `výsledek ${kind} (${name})`);
+                await shot(tab, `${file}-${kind === 'order' ? 'serad' : 'mapa'}-vysledek`);
+                assert.match(await compact(tab, '[data-action="next"]'), new RegExp(`Další otázka \\(${index + 2}/10\\)`));
+                await tab.click('[data-action="next"]');
+            }
+            // Seřaď se do seznamu chyb nezapisuje, počítadla odznaků obou druhů se zvedla
+            const saved = await tab.evaluate(() => ({ progress: JSON.parse(localStorage.getItem('mudrlant.progress')), stats: localStorage.getItem('mudrlant.stats') }));
+            assert.equal(saved.progress.counters.orderAnswered, 1);
+            assert.equal(saved.progress.counters.mapAnswered, 1);
+            assert.deepEqual(log.errors, []);
+            assert.deepEqual(log.csp, []);
+            await context.close();
+        }));
+    }
+
+    await t.test('zaručená mapa a Seřaď: stejné pro druhého hráče i hosta, body na serveru, rozpis, pokračování po zavření a archiv', () => atSpecialDay(async () => {
+        const db = newDb();
+        db.snapshots = {};
+        const first = await setup(browser, login('tok-u1'), { db, real: true, viewport: { width: 360, height: 640 } });
+        await openQuiz(first.tab);
+        await first.tab.click('[data-action="quiz-start"]');
+        const shown = await playUntil(first.tab, 0, 10);
+        assert.ok(shown.order && shown.map, 'obě zaručené otázky');
+        await first.tab.waitForSelector('#quiz-result');
+        await first.tab.waitForSelector('[data-quiz-row="u-3"]', { timeout: 30000 });
+        assert.equal(db.quiz[`u-1|${TODAY}`].finished, true);
+        const order = db.answers.find(row => row.idx === special.order);
+        assert.deepEqual([order.is_correct, order.points, order.hints], [true, 4, 0]);
+        const map = db.answers.find(row => row.idx === special.map);
+        assert.equal(map.is_correct, map.points > 0);
+        assert.equal(db.snapshots[DQ.questionSeed(TODAY, special.order)].question.type, 'order', 'uložená pro ostatní');
+        assert.equal(db.snapshots[DQ.questionSeed(TODAY, special.map)].question.type, 'map');
+        await shot(first.tab, 'kviz-druhy-360x640-light-konec');
+        await first.tab.click('[data-quiz-row="u-3"] [data-action="quiz-breakdown"]');
+        await first.tab.waitForSelector('#breakdown-list [data-bd-row]', { timeout: 30000 });
+        assert.match(await compact(first.tab, `#breakdown-list [data-bd-row="${special.order}"]`), /Seřaď/);
+        assert.match(await compact(first.tab, `#breakdown-list [data-bd-row="${special.map}"]`), /Ukaž na mapě/);
+        await shot(first.tab, 'kviz-druhy-360x640-light-rozpis');
+        assert.deepEqual(first.log.errors, []);
+        await first.context.close();
+
+        // Host bez serveru: sestaví stejné otázky sám. Zavření uprostřed řazení vrátí tutéž otázku a čas běží dál
+        const guest = await setup(browser, {}, { real: true });
+        await openQuiz(guest.tab);
+        await guest.tab.click('[data-action="quiz-start"]');
+        await playUntil(guest.tab, 0, special.order);
+        await guest.tab.waitForSelector('[data-action="order-pick"]', { timeout: 60000 });
+        const rows = (data) => data.numeric.items.map(row => row.id);
+        assert.deepEqual(rows(await session(guest.tab)), rows(shown.order), 'host má stejné čtyři položky');
+        await putInOrder(guest.tab, { count: 3, confirm: false });
+        const { open } = (await quizStore(guest.tab)).attempt;
+        await guest.tab.reload();
+        await openQuiz(guest.tab);
+        await guest.tab.click('[data-action="quiz-start"]');
+        await guest.tab.waitForSelector('[data-action="order-pick"]', { timeout: 60000 });
+        assert.deepEqual(rows(await session(guest.tab)), rows(shown.order), 'po návratu stejná otázka');
+        assert.equal((await quizStore(guest.tab)).attempt.open.at, open.at, 'čas běží od prvního zobrazení');
+        const rest = await playUntil(guest.tab, special.order, 10);
+        assert.equal(rest.map.id, shown.map.id, 'host má stejné místo na mapě');
+        assert.deepEqual(rest.map.question.map, shown.map.question.map);
+        await guest.tab.waitForSelector('#quiz-result');
+        assert.deepEqual(guest.log.errors, []);
+        await guest.context.close();
+
+        // O pět dní později z archivu: stejné otázky (host, bez serveru)
+        TODAY = DQ.addDays(SPECIAL_DAY, 5);
+        const later = await setup(browser, {}, { real: true });
+        await openQuiz(later.tab);
+        await later.tab.click('#quiz-intro [data-action="archiv-open"][data-archiv-game="quiz"]');
+        await later.tab.click(`[data-archiv-day="${SPECIAL_DAY}"]`);
+        await later.tab.click('[data-archiv-play="quiz"]');
+        // Kolo z archivu se neukládá do relace: položky se čtou z obrazovky
+        for (let i = 0; i <= Math.max(special.order, special.map); i++) {
+            await later.tab.waitForSelector('[data-action="give-up"]', { timeout: 60000 });
+            if (i === special.order) assert.deepEqual(await later.tab.$$eval('[data-action="order-pick"]', list => list.map(button => button.getAttribute('aria-label').split(':')[0])), shown.order.numeric.items.map(row => row.name), 'archiv: stejná Seřaď');
+            if (i === special.map) assert.ok((await compact(later.tab, '#app-content')).includes(shown.map.question.title), 'archiv: stejná mapa');
+            await later.tab.click('[data-action="give-up"]');
+            await later.tab.waitForSelector('[data-action="next"]');
+            await later.tab.click('[data-action="next"]');
+        }
+        assert.deepEqual(later.log.errors, []);
+        await later.context.close();
+    }));
+
+    await t.test('zaručená mapa bez mapových dat (výpadek spojení): Zkusit znovu, ne jiná otázka; Seřaď se obejde bez nich', () => atSpecialDay(async () => {
+        const { context, tab, log } = await setup(browser, {}, { real: true });
+        let down = true;
+        await context.route('**/data/mapa.json', route => (down ? route.abort('internetdisconnected') : route.fallback()));
+        await openQuiz(tab);
+        await tab.click('[data-action="quiz-start"]');
+        await playUntil(tab, 0, special.map);
+        await tab.waitForSelector('[data-action="retry"]', { timeout: 60000 });
+        assert.equal((await quizStore(tab)).attempt.results.length, special.map, 'odpovědi zůstaly');
+        down = false;
+        await tab.click('[data-action="retry"]');
+        await tab.waitForSelector('[data-action="map-confirm"]', { timeout: 60000 });
+        assert.deepEqual(log.errors, []);
+        await context.close();
+    }));
 
     await t.test('starší databáze bez Kvízu dne: hraje se v zařízení, pořadí jen hlásí nedostupnost', async () => {
         const db = newDb();
