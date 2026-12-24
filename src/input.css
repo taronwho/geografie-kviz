@@ -5156,13 +5156,20 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .hadej-pill { display: inline-flex; align-items: baseline; gap: 0.25rem; border-radius: 999px; background: #fff; padding: 0.2rem 0.65rem; font-size: 12.5px; font-weight: 600; color: #585b60; box-shadow: 0 0 0 1px rgb(225 223 218); }
 .hadej-pill b { font-weight: 900; color: #2d3034; }
 /* Hádej, kde jsem: tipy v jednom vodorovném řádku (nejnovější vlevo), posouvá se prstem do strany */
-.hadej-guesses-row { max-height: none; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; padding: 1px 1px 2px; }
+.hadej-guesses-row { min-width: 0; max-height: none; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; padding: 1px 1px 2px; }
 .hadej-guesses-row::-webkit-scrollbar { display: none; }
 .hadej-guesses-row > .hadej-pill { flex: none; white-space: nowrap; }
+/* Hádej, kde jsem, výsledek (hadej-kde-vysledek-ui.js): tlačítko a okno Mapa tipů, pořadová čísla tipů stejná na mapě i v seznamu */
+.hadej-mapa-btn { display: inline-flex; min-height: 2.25rem; flex: none; align-items: center; gap: 0.35rem; border-radius: 0.9rem; background: #fff; padding: 0.3rem 0.7rem; font-size: 13px; font-weight: 800; white-space: nowrap; color: #41454a; }
+.hadej-mapa { aspect-ratio: 5 / 4; width: 100%; }
+.hadej-mapa-tipy { max-height: 26dvh; overflow-y: auto; list-style: none; padding: 1px; }
+.hadej-mapa-tipy .hadej-pill { align-items: center; padding: 0.15rem 0.55rem 0.15rem 0.35rem; font-size: 12px; }
+.hadej-mapa-cislo { display: inline-flex; min-width: 1.2rem; height: 1.2rem; align-items: center; justify-content: center; border-radius: 999px; background: rgb(var(--brand-700)); padding: 0 0.2rem; font-size: 11px; font-weight: 900; color: #fff; }
+.hadej-mapa-cil { box-shadow: 0 0 0 1.5px #059669; }
 /* Posuvný seznam (nápovědy, tipy): okraj s dalším obsahem se ztratí do průhledna (watchEdges v hadej-kde-ui.js) */
-.hadej-hints.hadej-fade-start { -webkit-mask-image: linear-gradient(180deg, transparent, #000 1.1rem); mask-image: linear-gradient(180deg, transparent, #000 1.1rem); }
-.hadej-hints.hadej-fade-end { -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 1.1rem), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 1.1rem), transparent); }
-.hadej-hints.hadej-fade-start.hadej-fade-end { -webkit-mask-image: linear-gradient(180deg, transparent, #000 1.1rem, #000 calc(100% - 1.1rem), transparent); mask-image: linear-gradient(180deg, transparent, #000 1.1rem, #000 calc(100% - 1.1rem), transparent); }
+.hadej-hints.hadej-fade-start, .hadej-mapa-tipy.hadej-fade-start { -webkit-mask-image: linear-gradient(180deg, transparent, #000 1.1rem); mask-image: linear-gradient(180deg, transparent, #000 1.1rem); }
+.hadej-hints.hadej-fade-end, .hadej-mapa-tipy.hadej-fade-end { -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 1.1rem), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 1.1rem), transparent); }
+.hadej-hints.hadej-fade-start.hadej-fade-end, .hadej-mapa-tipy.hadej-fade-start.hadej-fade-end { -webkit-mask-image: linear-gradient(180deg, transparent, #000 1.1rem, #000 calc(100% - 1.1rem), transparent); mask-image: linear-gradient(180deg, transparent, #000 1.1rem, #000 calc(100% - 1.1rem), transparent); }
 .hadej-guesses-row.hadej-fade-start { -webkit-mask-image: linear-gradient(90deg, transparent, #000 1.5rem); mask-image: linear-gradient(90deg, transparent, #000 1.5rem); }
 .hadej-guesses-row.hadej-fade-end { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 2rem), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 2rem), transparent); }
 .hadej-guesses-row.hadej-fade-start.hadej-fade-end { -webkit-mask-image: linear-gradient(90deg, transparent, #000 1.5rem, #000 calc(100% - 2rem), transparent); mask-image: linear-gradient(90deg, transparent, #000 1.5rem, #000 calc(100% - 2rem), transparent); }
@@ -5217,6 +5224,11 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .hadej-badge-img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; }
 .hadej-postcard-flag { left: 79.2%; top: 13.2%; width: 11.6%; height: 20.4%; padding: 0 1.5px; background: #fbf4e4; }
 .hadej-postcard-flag .hadej-badge-img { box-shadow: 0 0 0 0.5px rgb(60 30 10 / 0.4); }
+/* Místo na hranici států: vlajky všech států pod sebou v razítku pohlednice (nejvýš pět, od čtyř ve dvou sloupcích) */
+.hadej-flags { position: absolute; z-index: 1; left: 79.2%; top: 13.2%; display: grid; width: 11.6%; height: 20.4%; grid-auto-rows: minmax(0, 1fr); gap: 1.5px; background: #fbf4e4; padding: 1px 1.5px; pointer-events: none; }
+.hadej-flags .hadej-postcard-flag { position: relative; left: auto; top: auto; width: 100%; height: auto; min-height: 0; padding: 0; background: none; }
+.hadej-flags .hadej-badge-img { position: absolute; inset: 0; margin: auto; }
+.hadej-flags-4, .hadej-flags-5 { grid-template-columns: 1fr 1fr; }
 .hadej-postcard-arms { left: 40%; top: 60%; width: 14%; height: 27%; transform: rotate(7deg); filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 2px 2px rgb(60 30 10 / 0.45)); }
 .hadej-facts { position: relative; z-index: 3; display: flex; flex-shrink: 0; flex-wrap: wrap; align-items: flex-start; justify-content: center; gap: 0.3rem 0.4rem; width: 100%; max-width: 22rem; margin: -0.85rem auto 0; padding: 0 0.25rem; list-style: none; }
 .hadej-fact { display: flex; min-width: 3.5rem; max-width: 100%; flex-direction: column; align-items: center; gap: 0.05rem; border-radius: 0.3rem; background: #fdf6e7; padding: 0.3rem 0.55rem 0.3rem; text-align: center; color: #1e3a8a; box-shadow: inset 0 0 0 1.5px currentColor, inset 0 0 0 3px #fdf6e7, inset 0 0 0 3.6px currentColor, 0 3px 6px -3px rgb(60 30 10 / 0.5); rotate: -2deg; }
@@ -5256,6 +5268,8 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
     .hadej-clue.hadej-tone-word .hadej-clue-icon { color: #efc55c; }
     .hadej-hint-locked { background: transparent; color: #9d9a95; border-color: #585b60; box-shadow: none; }
     .hadej-pill { color: #c9c6c0; }
+    .hadej-mapa-btn { background: #2d3034; color: #eeece8; }
+    .hadej-mapa-cil { box-shadow: 0 0 0 1.5px #34d399; }
     /* Štítky otázek zůstanou kartičkami (jen ztlumené), písmo na nich tmavé */
     .hadej-chip { background: linear-gradient(180deg, #f1e6cd, #dcc9a2); color: #4a2f14; box-shadow: 0 0 0 1.5px #a98650, 0 2.5px 0 #6e5330; }
     .hadej-chip-kind { background: linear-gradient(180deg, #f6e7bd, #dcbd72); color: #4a2a08; box-shadow: 0 0 0 1.5px #a5741a, 0 2.5px 0 #673b1a; }

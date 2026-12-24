@@ -15809,6 +15809,8 @@
         style: styleOf(MIX), card: CARD, cardTitle: CARD_TITLE, sound: Sound, rank: minigameRankCtl, archive: archiveApi,
         // Okno aplikace (Hádej, co jsem: pravidla napoprvé a otazníkem v hlavičce hry, klíč mudrlant.hadejCo.pravidla jen v zařízení)
         showDialog,
+        // Sdílení výsledku hádanky dne textem (Hádej, kde jsem: hadej-kde-vysledek-ui.js)
+        shareCard: ShareCard, showToast, appName: APP_NAME, appUrl,
         loadData: (url) => fetch(url).then(response => { if (!response.ok) throw new Error(`${url}: ${response.status}`); return response.json(); }),
         // XP jako u Vah (den hraní, odznaky, cíle, sezóna) a předmět do Hnízda jednou za den; strop a výši hlídá hadej.js
         awardXp: (xp, day) => { nestGame(game, { day }); return awardModeXp(xp); }

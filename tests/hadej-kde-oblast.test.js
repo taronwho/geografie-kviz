@@ -2,6 +2,7 @@
 // hře, tipy Jakarta 3 800 km, Peking 1 700 km, Tokio 2 100 km a pak nápověda „Ležím v Asii.“). Oblast z mezikruží kolem tipů,
 // z ní šířka a délka, kontinent (jen jistý) a vzdálenost od Prahy. Hádanky dne do 22. 12. 2026 se nemění.
 // Popis: docs/sovicka/80-hadej-kde-napovedy.md.
+// Pravidla do 25. 12. 2026 (hádanka dne 24. 12. 2026, mode a day níž), od 26. 12. 2026 je hlídá tests/hadej-kde-revize.test.js.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -12,11 +13,12 @@ const Kde = require('../hadej-kde.js');
 const Oblast = require('../hadej-kde-oblast.js');
 const Napovedy = require('../hadej-kde-napovedy.js');
 
+const OLD = { mode: 'daily', day: '2026-12-24' };
 const ROOT = path.join(__dirname, '..');
 const data = Kde.prepare(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/hadej-kde.json'), 'utf8')));
 const byName = (name, kind) => data.items.find(item => item.n === name && (!kind || item.k === kind));
 const taipei = byName('Tchaj-pej', 'mesto');
-const roundOf = (item, seed = 'ex') => Kde.newRound({ item, mode: 'practice', seed, data });
+const roundOf = (item, seed = 'ex') => Kde.newRound({ item, ...OLD, seed, data });
 const guessAll = (round, names) => names.reduce((r, name) => Kde.guess(r, byName(name, 'mesto').q, data), round);
 const typedFirst = (round, n) => Array.from({ length: n }, (_, k) => `Neznámé místo ${k}`).reduce((r, text) => Kde.guessText(r, text, data), round);
 const BAND = /mezi 20\. a 30\. rovnoběžkou/;

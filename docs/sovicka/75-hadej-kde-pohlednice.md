@@ -101,6 +101,12 @@ už pod jménem, proto je jen výplní. Roky před naším letopočtem jako „3
 Hrané místo má vždy 2 nebo 3 údaje (1 733 míst 2, 1 113 míst 3). Almaty: 2 228 675 obyvatel, 893 m n. m., založení 1854, vlajka
 Kazachstánu a znak Almaty. Kazachstán: hlavní město Astana, 20 139 914 obyvatel, rozloha 2 724 900 km², vlajka a státní znak.
 
+### Opravy od hádanky 26. 12. 2026 (oddíl 111)
+
+- Místo na hranici má na pohlednici všechny státy („hora, Nepál a Čína“) a jejich vlajky pod sebou v razítku (nejvýš pět).
+- Malé ostrovy mají rozlohu v hektarech, nejistý rok stavby je jen století a sporné údaje razítko nemá.
+- Tip na stejně pojmenované místo (stát Irsko a ostrov Irsko) je nalezení jako tip na celek.
+
 ### Data a velikost
 
 Nová pole jsou krátká a jen u míst, kde dávají smysl: `in` (49 míst), `pa` (28, z toho 23 hraných), `ci` (546), `z` (934 měst
