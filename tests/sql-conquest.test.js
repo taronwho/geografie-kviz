@@ -191,7 +191,7 @@ test('SQL: Dobývání', { skip: !available && 'PostgreSQL není dostupný' }, a
         assert.deepEqual(running.budgets, { [A]: { left: 5, total: 5, extra: 0 }, [B]: { left: 5, total: 5, extra: 0 } });
         assert.equal(running.moves.length, 2);
         assert.ok(running.moves.every(m => m.r === 'home'));
-        // Domovy co nejdál od sebe: aspoň 3 kroky
+        // Domovy z ověřené sady spolu nesousedí
         const [h1, h2] = homes.map(item => item.t);
         const near = q(`select count(*) from conquest_links where map = 'evropa' and a = '${h1}' and b = '${h2}'`);
         assert.equal(near, '0');
