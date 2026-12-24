@@ -1813,6 +1813,9 @@
         }
     };
 
+    // Vejce, které ve skladu nikdy nevychladne: super vzácné, z balíčku karet, přijaté od jiného hráče či Mudrlanta a od páru z lesa
+    const storeKeeps = (c) => isSuperEgg(c.eg) || fromPack(c) || Boolean(c.dr) || keepsWarm(c);
+
     // --- Usazení stavu k dnešku: nemoci, dospělost, odlet, vychladlé vejce ve skladu ---
     // Vrací { state, events } (události ukáže nest-ui.js jako laskavé okno). Do hnízda se tu nikdy nic nepřidá.
     const settle = (input, today, now = Date.now()) => {
@@ -1848,7 +1851,7 @@
             // Barva se ustálí, jakmile tvor dospěje (kdekoli, i po sloučení nebo ve vývojářském režimu); pak se už nemění
             // Sova, která dospěla dřív (má adult, i z jiného zařízení se starší verzí), si nechá svůj vzhled (oddíl 27)
             if (c.hatched && hasColors(c.sp) && !c.col && growth(c) >= growOf(c.sp)[5]) c.col = isOwlSp(c.sp) && c.adult ? 'puvodni' : rollColor(ensureSeed(state), id, c);
-            if (c.w === 'sklad' && c.st && !isSuperEgg(c.eg) && !fromPack(c) && !c.dr && !keepsWarm(c) && dayNum(today) - dayNum(c.st) >= STORE_DAYS) {
+            if (c.w === 'sklad' && c.st && !storeKeeps(c) && dayNum(today) - dayNum(c.st) >= STORE_DAYS) {
                 grant(state, `chlad|${id}`, today, { f: STORE_COOL_FEATHERS });
                 delete state.c[id];
                 state.x[id] = today;
@@ -4548,7 +4551,7 @@
 
     return {
         KEY, VERSION, ART, SPECIES, SPECIES_IDS, PHASES, GROW, growOf, SCALES, EXPRESSIONS, NEEDS, OWL_NEEDS, FREE_NEEDS, REPEAT_NEEDS, SLEEP_ITEMS, SLEEP_START, WARM_ITEM, WARM_START, ILLS, ITEMS, ITEM_IDS, RENAMED_ITEMS, PERSONALITIES, PERSONALITY_FROM,
-        EGG_SHAPES, EGG_COLORS, EGG_TIERS, eggTierName, EGG_PRICE, STORE_MAX, STORE_DAYS, SIT_FREE, SIT_DAYS, COMMON_CAP, BETTER_CHANCE, PITY_DAYS, SICK_AFTER, END_AFTER, PARASITE_FROM, DIRTY_AFTER, PARASITE_AFTER, MESS_LEVELS, dirtDays, messInfo,
+        EGG_SHAPES, EGG_COLORS, EGG_TIERS, eggTierName, EGG_PRICE, STORE_MAX, STORE_DAYS, storeKeeps, SIT_FREE, SIT_DAYS, COMMON_CAP, BETTER_CHANCE, PITY_DAYS, SICK_AFTER, END_AFTER, PARASITE_FROM, DIRTY_AFTER, PARASITE_AFTER, MESS_LEVELS, dirtDays, messInfo,
         OFFER_AFTER_DAYS, OFFER_MAX, OFFER_GAP, NAMES, GAMES, SURPRISE_SUPER, SURPRISE_RARE, VYZVA_MAX, VYZVA_FEATHERS, PERCHES, MARKET_ITEMS, inSeason, marketItems, CHEST_DECO,
         dayNum, dayKey, addDays, hash, rand, emptyState, parse, forAccount, isEmpty, effDays, addEff, inSit, activeSit,
         growth, phaseOf, phaseInfo, scaleOf, hatchReady, isAdult, eggInNest, waiting, sendToForest, bringHome, canBringHome, release, RELEASE_FEATHERS, tournamentReward, TOURNAMENT_EGG_PAUSED, chestReward, CHEST_EGG, forestSlots, forestPages, movePerch, MAX_PERCH, TOURNAMENT_EGG, devEmpty, devToForest, devFromForest, devTake, needsOf, needView, checklist, sickList, neglect, lastCare, personality, isMasc, nounMasc, creatureSex, mood, warning, nestId, stored, forest, memories,

@@ -22,6 +22,8 @@ Návrh z oddílu 6 („jiný tvor“) postavený (`nest.js` `SPECIES` s `tier: '
   v období ho dá jistě (kdo hraje, dostane ho; kdo nehraje, nepřijde o nic jiného).
 - **Super vzácné vejce nikdy nevychladne:** ve skladu nemá 60denní lhůtu a sklad ho přijme i nad limit 5; v hnízdě bez péče nezchladne,
   Mudrlant ho po 14 dnech uklidí do skladu (teplo, které už mělo, mu zůstane). Vylíhnutý tvor se ale chová jako sovička (může odletět).
+  Ve skladu nevychladne ani vejce z balíčku karet, z dárku, výměny či Burzy a od páru z lesa. Pravidlo je na jednom místě
+  (`Nest.storeKeeps`), berou ho hra i texty v profilu, v Tržnici a v okně Vložit vejce do hnízda (od 24. 12. 2026).
 - **Hodnota:** předání do dobrých rukou 150 peříček za vejce (vylíhnutý +100 proti běžné sově), vypuštění 60 peříček.
 - **Ve hře:** super vejce má vlastní obrázek (nepřebarvuje se), v hnízdě zlatou záři a jiskry, krátký popis vejce (od 30. 11. bez hádání tvora, žádné spoilery) a v nadpisu své
   jméno; líhne se z vlastních skořápek. Zisk oslaví karta s obrázkem vejce (série, štěstí, svátek, turnaj), ve skladu má řádek

@@ -135,7 +135,7 @@
         const c = v.c;
         if (ro) return c.hatched ? v.phaseName : '';
         if (!c.hatched) {
-            if (c.w === 'sklad') return Nest.isSuperEgg(c.eg) || c.rd ? 'Ve skladu vajec · nevychladne' : 'Ve skladu vajec';
+            if (c.w === 'sklad') return Nest.storeKeeps(c) ? 'Ve skladu vajec · nevychladne' : 'Ve skladu vajec';
             return v.hatchReady ? 'Už se líhne!' : `Líhnutí za ${daysText(v.info.left)}`;
         }
         if (v.phase >= 5) return `${v.phaseName} · ${placeText(state, c)}`;
@@ -192,7 +192,7 @@
         const cardNote = hasCard ? 'Má kartu vejce. Najdeš ji na záložce Karty.' : tier === 'bezne' ? 'Kartu vejce dostávají jen vzácná a super vzácná vejce.' : 'Kartu vejce dostane, až ho vložíš do hnízda.';
         const left = c.w === 'sklad' ? Math.max(0, Nest.STORE_DAYS - (Nest.dayNum(today) - Nest.dayNum(c.st || today))) : 0;
         const where = c.w === 'sklad'
-            ? note(Nest.isSuperEgg(c.eg) ? 'Super vzácné vejce ve skladu nevychladne.' : c.rd ? 'Vejce od páru z lesa ve skladu nevychladne.' : `Ve skladu vydrží ${Nest.STORE_DAYS} dní, pak vychladne a promění se v peříčka. Zbývá ${daysText(left)}.`)
+            ? note(Nest.isSuperEgg(c.eg) ? 'Super vzácné vejce ve skladu nevychladne.' : c.rd ? 'Vejce od páru z lesa ve skladu nevychladne.' : Nest.storeKeeps(c) ? 'Tohle vejce ve skladu nevychladne.' : `Ve skladu vydrží ${Nest.STORE_DAYS} dní, pak vychladne a promění se v peříčka. Zbývá ${daysText(left)}.`)
             : '';
         const hatch = c.w === 'sklad' ? `${daysText(v.info.left)} po vložení do hnízda` : v.hatchReady ? 'Už se líhne!' : `Za ${daysText(v.info.left)}`;
         return `<div data-profile-panel="o" class="flex flex-col gap-1.5">
