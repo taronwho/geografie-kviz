@@ -86,10 +86,10 @@
             const pic = other ? thumb(other, 'h-12 w-12 shrink-0')
                 : Nest.isDomov(p) && !Nest.domovArtReady(p) ? domovy.placeIcon(p, 'h-12 w-12', tod())
                     : `<span class="hn-place-thumb relative h-12 w-12 shrink-0 overflow-hidden rounded-xl">${img(Nest.sceneArt(p, tod()), 'absolute inset-0 h-full w-full object-cover object-[50%_60%]')}</span>`;
-            const text = !other ? 'Volné' : swap ? `${nameOf(other)} · ${leftOf(other).replace(/^L/, 'l').replace(/^U/, 'u')}` : `Vymění se s: ${nameOf(other)}`;
+            const lines = !other ? ['Volné'] : swap ? [nameOf(other), leftOf(other)] : [`Vymění se s: ${nameOf(other)}`];
             return `<button type="button" data-place-pick="${p}" class="${ROW}">
                 ${pic}
-                <span class="min-w-0 flex-1"><span class="hn-ink block wrap-anywhere text-[14px] font-black leading-tight">${esc(Nest.SITE_INFO[p].name)}</span><span class="hn-ink-2 block text-[11.5px] font-semibold leading-snug">${esc(text)}</span></span>
+                <span class="min-w-0 flex-1"><span class="hn-ink block wrap-anywhere text-[14px] font-black leading-tight">${esc(Nest.SITE_INFO[p].name)}</span>${lines.map(line => `<span class="hn-ink-2 block text-[11.5px] font-semibold leading-snug">${esc(line)}</span>`).join('')}</span>
                 <span class="shrink-0 rounded-xl bg-brand-700 px-2.5 py-1.5 text-[12.5px] font-black text-white">${other ? 'Vyměnit' : from === 'forest' ? 'Sem' : 'Vložit'}</span>
             </button>`;
         }).join('');

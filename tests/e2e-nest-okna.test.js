@@ -105,9 +105,13 @@ const checkFit = async (tab, label) => {
 // Porovnává se text, ne prvek: neúspěšné porovnání prvku by vypisovalo celý Playwright a došla by paměť
 const noDialog = async (tab, label) => {
     const now = () => tab.evaluate(() => { const el = document.querySelector('#dialog-overlay #dialog-title'); return el ? el.textContent : ''; });
-    await tab.waitForTimeout(1500);
-    if (await now() === 'Nové vejce') { await tab.click('#dialog-overlay [data-close]'); await tab.waitForTimeout(600); }
-    assert.equal(await now(), '', `${label}: žádné další okno`);
+    // Převzetí se ptá asi 2 s po vykreslení Hnízda: kontrola proto trvá 3 s, ať okno nepřijde až po ní
+    for (let i = 0; i < 12; i++) {
+        await tab.waitForTimeout(250);
+        const seen = await now();
+        if (seen === 'Nové vejce') { await tab.click('#dialog-overlay [data-close]'); await tab.waitForTimeout(600); return; }
+        assert.equal(seen, '', `${label}: žádné další okno`);
+    }
 };
 const SIZES = [[{ width: 360, height: 640 }, 'light'], [{ width: 390, height: 780 }, 'dark']];
 
@@ -196,6 +200,65 @@ test('Hnízdo oddíl 105: okna po návratu', { skip: !chromium && 'Playwright ne
             await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
             assert.deepEqual(problems, [], label);
             await context.close();
+        });
+        // Oddíl 108: Do hnízda u obsazeného hnízda se nejdřív zeptá a ukáže, kdo tam je a kolik mu zbývá
+        await t.test(`${label}: Do hnízda u obsazeného hnízda`, async () => {
+            const warm = (w, days, extra = {}) => egg(w, 9, { grown: Array.from({ length: days }, (_, i) => ago(days - i)), done: { teplo: DAY }, vl: ago(8), ...extra });
+            const RARE = { s: 'ovalne-kropenate', c: 'modra' };
+            const start = async (c, extra) => {
+                const run = await open({ state: seeded(c, extra), viewport, colorScheme });
+                await openNest(run.tab);
+                await noDialog(run.tab, label);
+                return run;
+            };
+            const store = async (tab) => {
+                await tab.click('[data-action="nest-market"]');
+                await tab.click('[data-action="nest-market-tab"][data-tab="sklad"]');
+                await tab.click('[data-action="nest-to-nest"][data-id="nove"]');
+                await tab.waitForSelector('#dialog-overlay');
+            };
+            const where = async (tab) => Object.fromEntries(Object.entries((await nestState(tab)).c).map(([id, c]) => [id, c.w]));
+            const one = await start({ a: warm('nest', 4), nove: egg('sklad', 2, { eg: RARE }) }, { bd: {} });
+            await store(one.tab);
+            assert.equal(await title(one.tab), 'Hnízdo je obsazené');
+            assert.match((await one.tab.textContent('#dialog-overlay [data-swap-old]')).replace(/\s+/g, ' '), /Teď ?Běžné vejce ?Líhnutí za 3 dny/);
+            await checkFit(one.tab, `${label} výměna vejce`);
+            await shot(one.tab, `do-hnizda-vejce-${viewport.width}-${colorScheme}`);
+            await one.tab.click('#dialog-overlay [data-close]');
+            assert.deepEqual(await where(one.tab), { a: 'nest', nove: 'sklad' }, 'Nechat nic nezmění');
+            await one.tab.waitForSelector('#dialog-overlay', { state: 'detached' });
+            await one.tab.click('[data-action="nest-to-nest"][data-id="nove"]');
+            await one.tab.click('#dialog-overlay [data-swap-yes]');
+            await one.tab.waitForSelector('[data-nest-screen="nest"][data-nest-phase="0"]');
+            assert.deepEqual(await where(one.tab), { a: 'sklad', nove: 'nest' });
+            assert.deepEqual(one.problems, [], label);
+            await one.context.close();
+            const all = await start({ a: warm('nest', 4), b: warm('lipa', 6, { eg: { s: 'kulate-hladke', c: 'modra' } }), c: warm('skala', 1), nove: egg('sklad', 2) });
+            await store(all.tab);
+            assert.equal(await title(all.tab), 'Všude je obsazeno');
+            await checkFit(all.tab, `${label} výběr vejce k výměně`);
+            await shot(all.tab, `do-hnizda-vyber-${viewport.width}-${colorScheme}`);
+            await all.tab.click('#dialog-overlay [data-place-pick="lipa"]');
+            await all.tab.waitForSelector('#nest-lipa [data-nest-creature="egg"]');
+            assert.deepEqual(await where(all.tab), { a: 'nest', b: 'sklad', c: 'skala', nove: 'lipa' });
+            assert.deepEqual(all.problems, [], label);
+            await all.context.close();
+            const big = await start({ a: adult('Bartoloměj Velký', 'forest'), b: adult('Kleopatra Nilská', 'nest') }, { bd: {} });
+            await big.tab.click('[data-action="nest-forest"]');
+            await big.tab.waitForSelector('[data-nest-screen="forest"] [data-action="nest-owl"][data-id="a"]');
+            await big.tab.waitForSelector('[data-nest-trip]', { state: 'detached', timeout: 8000 }).catch(() => {});
+            await big.tab.click('[data-action="nest-owl"][data-id="a"]');
+            await big.tab.click('#dialog-overlay [data-profile-act="more"]');
+            await big.tab.click('#dialog-overlay [data-profile-menu="bring"]');
+            await shows(big.tab, 'Hnízdo je obsazené');
+            assert.match(await big.tab.textContent('#dialog-overlay'), /Kleopatra Nilská odejde do Sovího lesa\./);
+            await checkFit(big.tab, `${label} výměna s dospělým`);
+            await shot(big.tab, `do-hnizda-dospely-${viewport.width}-${colorScheme}`);
+            await big.tab.click('#dialog-overlay [data-swap-no]');
+            await big.tab.waitForSelector('#dialog-overlay [data-profile-act="more"]');
+            assert.deepEqual(await where(big.tab), { a: 'forest', b: 'nest' });
+            assert.deepEqual(big.problems, [], label);
+            await big.context.close();
         });
         await t.test(`${label}: Vzít domů k dospělému a vypuštění parťáka`, async () => {
             const state = seeded({ a: adult('Bartoloměj Velký', 'forest'), b: adult('Kleopatra Nilská', 'nest'), e: adult('Ema', 'forest') }, { bd: {}, pt: 'a', ptAt: 5, ptd: ago(5), gd: 'a', gdAt: 5, gdd: ago(5) });

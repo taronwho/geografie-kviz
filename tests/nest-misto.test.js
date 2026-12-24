@@ -51,7 +51,7 @@ test('víc hnízd: volné rovnou, všude vejce výběr s vejci, vedle dospěléh
     const one = press(make({ a: egg('nest', 4), nove: egg('sklad') }, LIPA), 'nove');
     assert.deepEqual([one.out.dialogs.length, one.homes()], [0, { a: 'nest', nove: 'lipa' }]);
     const both = press(make({ a: egg('nest', 4), b: egg('lipa', 6, { eg: RARE }), nove: egg('sklad') }, LIPA), 'nove');
-    assert.equal(plain(both.last.html), `Všude je obsazeno ${Nest.SITE_INFO.nest.name} Běžné vejce · líhnutí za 3 dny Vyměnit ${Nest.SITE_INFO.lipa.name} Vzácné vejce · líhnutí za 1 den Vyměnit Vejce z hnízda se vrátí do skladu, zahřáté dny mu zůstanou.`);
+    assert.equal(plain(both.last.html), `Všude je obsazeno ${Nest.SITE_INFO.nest.name} Běžné vejce Líhnutí za 3 dny Vyměnit ${Nest.SITE_INFO.lipa.name} Vzácné vejce Líhnutí za 1 den Vyměnit Vejce z hnízda se vrátí do skladu, zahřáté dny mu zůstanou.`);
     assert.deepEqual(both.homes(), { a: 'nest', b: 'lipa', nove: 'sklad' });
     both.last.click('[data-place-pick]', { placePick: 'lipa' });
     assert.deepEqual(both.homes(), { a: 'nest', b: 'sklad', nove: 'lipa' });
