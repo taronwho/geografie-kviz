@@ -6351,6 +6351,12 @@
     const streakRewardLine = (streak, cls = '') => { const next = nextStreakReward(streak); return next ? Rewards.streakRewardHtml(next, chestHelpers(), cls) : ''; };
     // Nejdelší běžící série dnešních otázek (přes všechna témata), podle ní se počítá odznak série
     const longestStreak = () => { const stats = loadStats(); return Math.max(0, ...TOPICS.map(topic => topicStreak(stats.daily[topic.id], undefined, topic.id))); };
+    // Dny té nejdelší série (odehrané a zachráněné) pro vejce za sérii v Hnízdě (nest-serie.js)
+    const longestRun = () => {
+        const daily = loadStats().daily;
+        const best = TOPICS.map(topic => ({ id: topic.id, streak: topicStreak(daily[topic.id], undefined, topic.id) })).sort((a, b) => b.streak - a.streak)[0];
+        return { played: Object.entries(daily[best.id] || {}).filter(([, result]) => result && result.correct).map(([day]) => day), saved: frozenTopicDays(best.id) };
+    };
     // Popisek štítku série na úvodu (úvod je bez posouvání plný, řádek se tam nevejde)
     const streakRewardTitle = (streak, badges) => { const next = nextStreakReward(streak, badges); return `Série ${streak} ${streak === 1 ? 'den' : streak <= 4 ? 'dny' : 'dní'}${next ? ` · ${Rewards.streakRewardText(next)}` : ''}`; };
     // Série Kvízu dne ze sjednocení dnů tohoto zařízení a účtu (quizAccountDays: řádky daily_quiz_results přihlášeného hráče), přes zachráněné dny.
@@ -7195,7 +7201,7 @@
         }
         writeJson(KEYS.stats, stats);
         // Hnízdo: Dnešní otázky (od 3 témat za den) a trénink (každá 5. odpověď)
-        if (mode === 'daily' && current.dailyDate && round.dailyFirst) nestGame('dnes', { count: TOPICS.filter(topic => (stats.daily[topic.id] || {})[current.dailyDate]).length, streak: longestStreak(), day: current.dailyDate });
+        if (mode === 'daily' && current.dailyDate && round.dailyFirst) nestGame('dnes', { count: TOPICS.filter(topic => (stats.daily[topic.id] || {})[current.dailyDate]).length, streak: longestStreak(), run: longestRun(), day: current.dailyDate });
         else if (mode === 'practice') nestGame('trenink');
         // Číselná otázka se ptá na čísla, ne na položku, Časové souvislosti na vztah v čase: do chyb, opakování ani poznaných položek nejdou
         if (isNumeric(current) || isTime(current)) { awardXp(stats); return; }
@@ -13777,8 +13783,9 @@
         if (summary.correct >= DailyQuiz.QUESTIONS) progress.counters.quizPerfect += 1;
         progress.counters.quizBestStreak = Math.max(progress.counters.quizBestStreak, streak);
         earnStreakFreeze('q', day, streak);
-        // Série Kvízu dne: za 100 a 365 dní super vzácné vejce do Hnízda (jednou za život)
-        nestGame('kviz', { streak, day });
+        // Série Kvízu dne: za každých 30 dní vzácné vejce do Hnízda, za 100 a 365 dní super vzácné (jednou za život). run = dny, ze
+        // kterých se pozná, kdy série násobku dosáhla (nest-serie.js)
+        nestGame('kviz', { streak, day, run: { played: [...DailyQuiz.playedDays(state, day), ...quizAccountDays(day)], saved: frozenQuizDays() } });
         const titles = grantBadges(progress);
         saveProgress(progress);
         announce(levelProgress(before.xp).level, levelProgress(progress.xp).level, titles);

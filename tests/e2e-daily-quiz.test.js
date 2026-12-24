@@ -1005,4 +1005,48 @@ test('Kvíz dne v prohlížeči', { skip: !chromium && 'Playwright není nainsta
             await context.close();
         });
     }
+
+    // Vzácné vejce za každých 30 dní série (docs/sovicka/107-hlidani-sklad-datum.md): 60. den Kvízu dne i Dnešních otázek, první vejce hráč už má
+    await t.test('60. den série: Kvíz dne i Dnešní otázky přinesou druhé vzácné vejce a oslava řekne, kdy přijde další', () => atSpecialDay(async () => {
+        const back = (n) => DQ.addDays(TODAY, -n);
+        const nest = JSON.parse(nestWith('film'));
+        nest.g['serie|30'] = { d: back(30), e: 's-30-prvni' };
+        nest.g['dnes-serie|30'] = { d: back(30), e: 'd-30-prvni' };
+        const past = (row, from) => Object.fromEntries(Array.from({ length: from }, (_, i) => [back(from - i), row]));
+        const first = { correct: true, points: 4, hintLevel: 0, levelCount: 3, typed: false, category: 'stat' };
+        const { context, tab, log } = await setup(browser, {
+            'mudrlant.hnizdo': JSON.stringify(nest),
+            'mudrlant.dailyQuiz': JSON.stringify({ v: 1, days: past({ answered: 10, correct: 7, score: 24, time_ms: 90000, bitmap: 127, done: true, xp: true }, 59), attempt: null }),
+            'mudrlant.stats': JSON.stringify({ daily: { zemepis: past(first, 59), film: { [TODAY]: first }, hudba: { [TODAY]: first } }, practice: {} })
+        }, { viewport: { width: 360, height: 640 }, real: true });
+        // Texty všech oslav, které za sebou přijdou
+        const cheers = async (pattern) => {
+            const seen = [];
+            for (let i = 0; i < 15 && !seen.some(text => pattern.test(text)); i++) {
+                await tab.waitForSelector('#celebration', { timeout: 15000 });
+                seen.push(await compact(tab, '#celebration'));
+                if (pattern.test(seen[seen.length - 1])) await shot(tab, `vejce-za-serii-${seen.length}`);
+                await tab.locator('#celebration').click({ timeout: 1500 }).catch(() => {});
+                await tab.waitForTimeout(400);
+            }
+            return seen.find(text => pattern.test(text)) || seen.join(' / ');
+        };
+        const eggs = () => tab.evaluate(() => { const s = JSON.parse(localStorage.getItem('mudrlant.hnizdo')); return Object.keys(s.g).filter(key => /serie\|/.test(key)).sort().map(key => `${key} ${s.g[key].d} ${s.c[s.g[key].e] ? s.c[s.g[key].e].w : '-'}`); });
+        await openQuiz(tab);
+        await tab.click('[data-action="quiz-start"]');
+        await playUntil(tab, 0, 10);
+        assert.match(await cheers(/Vzácné vejce/), /Vzácné vejce za 60 dní Kvízu dne.*čeká ve skladu v Hnízdě\. Další tě čeká na 90\. dni série\./);
+        assert.deepEqual(await eggs(), [`dnes-serie|30 ${back(30)} -`, `serie|30 ${back(30)} -`, `serie|30-2 ${TODAY} sklad`]);
+        // Dnešní otázka v tématu s nejdelší sérií
+        await tab.reload();
+        await tab.waitForSelector('#dnes-all', { timeout: 30000 });
+        await nav.daily(tab, 'zemepis');
+        await tab.waitForSelector('[data-action="choice"]', { timeout: 60000 });
+        await answer(tab, { correct: true, next: false });
+        assert.match(await cheers(/Vzácné vejce/), /Vzácné vejce za 60 dní Dnešních otázek/);
+        assert.deepEqual(await eggs(), [`dnes-serie|30 ${back(30)} -`, `dnes-serie|30-2 ${TODAY} sklad`, `serie|30 ${back(30)} -`, `serie|30-2 ${TODAY} sklad`]);
+        assert.deepEqual(log.errors, []);
+        assert.deepEqual(log.csp, []);
+        await context.close();
+    }));
 });

@@ -531,7 +531,7 @@
                 <ul class="mt-0.5 flex list-disc flex-col gap-0.5 pl-5 marker:text-amber-500">
                     <li>Víc XP: +2 XP za každý den série k dnešní otázce i Kvízu dne, nejvýš +20 XP.</li>
                     <li>Za každých ${FREEZE_EVERY} dní v řadě ochranu série.</li>
-                    <li>Za dlouhé série překvapení: vzácné rámečky, pomůcky do Dobývání a vejce do Hnízda.</li>
+                    <li>Za každých 30 dní v řadě vzácné vejce do Hnízda, za dlouhé série i rámečky a pomůcky do Dobývání.</li>
                 </ul>
             </div>
             <p><b>Ochrana série:</b> u Kvízu dne se po vynechaném dni použije sama, u Dnešních otázek ji použiješ ručně. Chrání série od ${MIN_PROTECTED} dní, dva vynechané dny v řadě nezachrání. Dostaneš ji za ${FREEZE_EVERY} dní v řadě a z Truhly Mudrlanta, nejvýš ${MAX_FREEZES}.</p>

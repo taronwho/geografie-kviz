@@ -11,11 +11,26 @@ Rozhodnutí uživatele z 24. 12. 2026 ke kontrole Hnízda (oddíl [103](103-kont
 - **Dvě zařízení:** `merge` složí hlídání (`mergeSits`) dřív než tvory. Co mezitím spočítalo zařízení, které o hlídání nevědělo, se vrátí:
   nemoc a odlet (`mergeSitCare`), zchladlé vejce ze skladu (`tombHolds`). Starší skutečná nemoc zůstane.
 
-### Vejce za sérii 30 dní při plném skladu (`nest-serie.js`)
+### Vejce za každých 30 dní série (`nest-serie.js`)
 
-- Vejce počká a hra to řekne. Čekání je odměna bez obsahu `ceka|serie|30` nebo `ceka|dnes-serie|30` s pevným id vejce (`e`), takže přežije
-  přerušenou sérii i sloučení zařízení. Jakmile je ve skladu místo, přinese ho usazení (událost `streak-egg`).
-- Každé z obou vajec je jen jednou, jako dřív. Dvakrát nepřijde ani ze dvou zařízení, protože id i vzhled jsou dané předem.
+Volba uživatele z 24. 12. 2026 „Za každou novou sérii“. Dřív přišlo vzácné vejce za 30 dní série jen jednou za život účtu.
+
+- **Pravidlo:** Kvíz dne i Dnešní otázky dají vzácné vejce na 30., 60., 90. a každém dalším třicátém dni série, po přerušení znovu od 30.
+  Super vzácné vejce za 100 a 365 dní zůstává jednou. Malá šance na super vzácné (`STREAK_RARE_SUPER`) platí u každého vejce zvlášť.
+- **Klíč odměny je pořadí vejce,** ne den ani násobek: `serie|30`, `serie|30-2`, `serie|30-3`, u Dnešních otázek `dnes-serie|…`. Z pořadí je
+  dané i id a vzhled, takže totéž vejce ze dvou zařízení je po sloučení jedno. Starší verze aplikace nové klíče nechá být.
+- **Den odměny** (`d`) je den, kdy hráč násobku dosáhl. Mezi dvěma vejci téže hry uběhne **aspoň 30 dní**, takže se přerušení ani střídání
+  témat nikdy nevyplatí víc než udržená série.
+- **Dny série** posílá `app.js` v `run` (odehrané a zachráněné). Zachráněný den se do násobku nepočítá, vejce se o něj posune. Když zařízení
+  zná jen délku série z účtu, den násobku se odhadne a dřív než po 30 dnech vejce nedá.
+- **Hra bez spojení:** násobek, který žádné zařízení neodměnilo, přijde při další hře a rytmus dalších vajec se neposune.
+- **Přechod:** násobky dosažené před `STREAK_AGAIN_FROM` (25. 12. 2026) se zpětně nepřidávají. Kdo už `serie|30` má, dostane další na příštím
+  násobku. Kdo je přes 30 dní a vejce nemá, dostane první hned jako dřív.
+- **Plný sklad:** vejce počká a hra to řekne. Čekání je odměna bez obsahu `ceka|<klíč>` s pevným id vejce (`e`), takže přežije přerušenou sérii
+  i sloučení zařízení. Čekat jich může víc, usazení je přinese od nejstaršího, jak se uvolní místo (událost `streak-egg`).
+- **Oslava** řekne násobek i na kterém dni série čeká další. Vejce vzniká stejně jako každé jiné vzácné (oddíl [82](82-realisticka-vejce.md)):
+  základní druh určuje jen vzhled skořápky (`re.s`), žádný text ho neprozradí a co se vylíhne, zůstává překvapením.
+- **Server** klíče odměn za hry nekontroluje a id vejce (`s-30-2-…`) projde darem, výměnou i Burzou. Schéma se nemění.
 
 ### Prodej v Tržnici
 
@@ -33,7 +48,8 @@ Prodej je konečný i proti pozdějšímu přesunu na druhém zařízení (`FINA
 - **Odměny** při špatném datu patří ke skutečnému dnešku, posouváním hodin jich nepřibude. Vejce za sérii počká na správné datum.
 - **Návrat následků** (`undoFuture` v `nest-usazeni.js`): co telefon spočítal bez internetu pro dny v budoucnosti, se zruší. Nemoc zmizí, odletěný
   tvor a zchladlé vejce jsou zpátky (v obsazeném domově tvor čeká u babičky a vejce ve skladu), hlídání z budoucnosti se zruší a péče platí
-  jako dnešní. Běží při usazení i před sloučením na obou stranách (`mend` v `bonus-sync.js`), jinak by nemoc v účtu počkala do svého dne.
+  jako dnešní. Vejce za sérii s dnem v budoucnosti platí za příští v pořadí, takže další nečekají roky a napřed vybraná se nevyplatí
+  (`streakFuture`). Běží při usazení i před sloučením na obou stranách (`mend` v `bonus-sync.js`), jinak by nemoc v účtu počkala do svého dne.
   **Jen se známým časem serveru:** telefon pozadu by jinak pokládal skutečné události za budoucí.
 
 ### Hlášení a nahrávání
@@ -48,5 +64,5 @@ Prodej je konečný i proti pozdějšímu přesunu na druhém zařízení (`FINA
 - Náhradní vejce za tvora, který se vrátil, hráči zůstane.
 - Kdo otevře Hnízdo na druhém zařízení do 20 s po prvním, uvidí hlášku ještě dvakrát: tak dlouho může trvat nahrání do účtu.
 
-Testy: `tests/nest-hlidani-sklad.test.js`, `tests/cas-serveru.test.js`, `tests/e2e-nest-datum.test.js` a „prodej a výměna“
-v `tests/e2e-nest-usazeni.test.js`.
+Testy: `tests/nest-hlidani-sklad.test.js`, `tests/nest-serie.test.js` (vejce za sérii), „60. den série“ v `tests/e2e-daily-quiz.test.js`,
+`tests/cas-serveru.test.js`, `tests/e2e-nest-datum.test.js` a „prodej a výměna“ v `tests/e2e-nest-usazeni.test.js`.
