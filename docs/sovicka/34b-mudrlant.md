@@ -78,7 +78,7 @@ odstavec **Cokoliv, kdykoliv a z obrázků** (blok 104). Starší odstavce řík
     skupinách, počet a +, nejvýš 6 druhů, klepnutí na dlaždici věc odebere; dřív 8 věcí z obchůdku a nejvýš 3 druhy, viz
     `34-burza.md` Cena z jakýchkoli předmětů), pevná cena či dražba (dražba aspoň 10 peříček), u dražby platnost v hodinách
     (prázdné = 72), u pevné ceny místo ní **Neomezeně**, poznámka pro správce (ve stejném řádku jako způsob prodeje), **Vystavit** (hláška „pevná cena bez časového omezení“). V Přehledu má živá pevná cena „· neomezeně“.
-    Přehled: dárky a nabídky po 4 řádcích, u dárku ve schránce **Vzít zpět**, u naplánovaného dárku a živé nabídky **Zrušit** (do
+    Přehled: dárky po 3 a nabídky po 4 řádcích, u dárku ve schránce **Vzít zpět**, u naplánovaného dárku a živé nabídky **Zrušit** (do
     24. 12. 2026 všude Stáhnout, což se četlo jako stažení souboru), dole dnešní počty a limity. Chyby serveru se ukážou v okně jako
     věta. Stav je pak Vzato zpět, nebo Zrušeno (`cleanGift` v `social.js` stav `cancelled` drží).
   - **Poslat do mého účtu** (zkouška): ve Vývojáři během zkoušky výběr z tvorů, vajec a karet zkušebního Hnízda (`Nest.mudrlantItems`)
@@ -382,3 +382,18 @@ odstavec **Cokoliv, kdykoliv a z obrázků** (blok 104). Starší odstavce řík
     přijetím ochrany aplikace nejdřív pošle do účtu svoje odměny (`claimGift` v `app.js`).
   - **Testy**: `tests/sql-nest-darek-pomucky.test.js` (stropy, zbytek, souběžné přijetí, zápis odměn), `tests/nest-pomucky.test.js`,
     `tests/rewards.test.js`, `tests/gift-notice.test.js` a `tests/e2e-nest-mudrlant.test.js`.
+
+- **Upravit odeslaný dárek** (přání uživatele 24. 12. 2026: „Prosím ať jdou odeslané balíčky kromě zrušení také upravit, včetně popisku
+  od mudrlanta“, schéma 106): v Přehledu má každý dárek, který hráč ještě nepřijal, nad **Zrušit** nebo **Vzít zpět** i **Upravit**.
+  - **Co jde změnit**: obsah (i druh dárku), poznámka a obal vždy, u naplánovaného i den a čas nebo **Hned**. Komu dárek jde, se nemění.
+    Doručený dárek má místo času větu „Dárek už má ve schránce, zatím nepřijatý.“ a hráč nové upozornění nedostane.
+  - **Skládačka** se předvyplní z obsahu (`startGift`, `Nest.mudrlantForm`). Když se obsah nezmění, odejde zpátky přesně ten, který je na
+    serveru (`edit.base`), takže se nic nepřepíše. Rozepsaný nový dárek v záložce Dárek po Zpět i Uložit zůstane.
+  - **Řádek v Přehledu**: balíček se jmenuje jen „Balíček“ a co v něm je, ukazuje řádek ikon přes celou šířku (4 a „+N“), po úpravě je
+    za poznámkou „upraveno 09:30“. Chyba při úpravě stojí v hlavičce místo „Úprava dárku“, protože skládačka s časem nemá na 360 × 640
+    volný řádek.
+  - **Server** (blok 106): `dev_nest_grant_edit(p_id, p_edits, p_kind, p_payload, p_note, p_wrap, p_when)` jen pro `dev_admins`. Obsah projde
+    stejnou kontrolou jako nový dárek, dny v něm se srovnají na den doručení. `p_when`: null = čas zůstává, '' = hned, text = nový čas.
+    `edits` hlídá, že dárek mezitím neupravil někdo jiný („Dárek se mezitím změnil. Načti přehled znovu.“), řádek je po dobu úpravy
+    zamčený, takže se nepotká s přijetím. Přijatý, odmítnutý a zrušený dárek upravit nejde. Denní limit se nepočítá znovu.
+  - Testy: `tests/sql-nest-darek-uprava.test.js` a `tests/e2e-nest-mudrlant.test.js`.

@@ -29,7 +29,8 @@
     const LOCKED = 'Dražba už má příhoz, změnit jde jen poznámka.';
     const GRANT_STATUS = { sent: 'Čeká ve schránce', claimed: 'Přijato', declined: 'Odmítnuto', cancelled: 'Vzato zpět' };
     const OFFER_STATUS = { open: 'Na burze', sold: 'Prodáno', expired: 'Vypršelo', cancelled: 'Zrušeno' };
-    const LIST_PAGE = 4;
+    // Řádků na stránce Přehledu: velký balíček má v dárku navíc den doručení a poznámku, proto jich je na stránce míň
+    const LIST_PAGE = { grants: 3, offers: 4 };
     const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
     const NOT_ADMIN = 'Tenhle účet není v dev_admins (návod v docs/SUPABASE.md).';
 
@@ -215,7 +216,7 @@
         // okno Obsah balíčku s úplným seznamem; karta pod klíčem, pod kterým ji hráč dostane (u nabídky s vodoznakem Na prodej)
         const obsahH = (grant) => ({ esc, img, feather, Nest, thumb, styleName, cardThumb: KartaUi ? (key, card, cls) => cardMini(card, '', cls, grant ? '' : 'prodej', key) : null });
         // Samotný balíček karet ho nepotřebuje, co v něm je, říká jeho název
-        const boxStrip = (v, row, grant) => (ObsahUi && v && v.kind === 'balicek' && v.box && !v.pack && !v.pomucka ? `<span class="mt-1 block">${ObsahUi.stripHtml(obsahH(grant), v.box, String(row.id).toLowerCase(), undefined, 5)}</span>` : '');
+        const boxStrip = (v, row, grant) => (ObsahUi && v && v.kind === 'balicek' && v.box && !v.pack && !v.pomucka ? `<span class="mt-1 block w-full">${ObsahUi.stripHtml(obsahH(grant), v.box, String(row.id).toLowerCase(), undefined, 4)}</span>` : '');
         const peekHtml = () => {
             const p = win.peek;
             const d = win.list.data;
@@ -232,12 +233,16 @@
             const d = l.data;
             const grants = l.sub === 'grants';
             const rows = d ? (grants ? d.grants : d.offers) : [];
-            const pages = Math.max(1, Math.ceil(rows.length / LIST_PAGE));
+            const size = LIST_PAGE[grants ? 'grants' : 'offers'];
+            const pages = Math.max(1, Math.ceil(rows.length / size));
             l.page = Math.min(l.page, pages - 1);
             const subs = `<div role="tablist" aria-label="Přehled" class="hn-tabs grid shrink-0 grid-cols-2 gap-1 rounded-2xl p-1">${[['grants', 'Dárky'], ['offers', 'Nabídky']].map(([id, label]) => `<button type="button" role="tab" data-mudr-sub="${id}" aria-selected="${l.sub === id}" class="${l.sub === id ? 'hn-tab-on' : 'hn-tab'} min-h-[2.25rem] rounded-xl text-[12.5px] font-black">${label}${d ? ` ${(id === 'grants' ? d.grants : d.offers).length}` : ''}</button>`).join('')}</div>`;
             const line = (row) => {
                 const v = rowView(row, grants);
                 const title = lineTitle(v, grants);
+                // Balíček: co v něm je, ukazuje řádek ikon přes celou šířku pod textem, v názvu se proto neopakuje
+                const strip = boxStrip(v, row, grants);
+                const name = strip ? (grants ? 'Balíček' : v.title) : title;
                 const open = grants ? row.status === 'sent' : row.status === 'open';
                 // Naplánovaný dárek (schéma 104): na vlastním řádku den a čas, kdy přijde, pod ním komu; hráč o něm do té doby neví
                 const planned = open && grants && row.planned && row.when ? Kdy.text(row.when) : '';
@@ -253,7 +258,7 @@
                 const cancel = `<button type="button" data-mudr-cancel="${esc(row.id)}" ${l.busy ? 'disabled' : ''} aria-label="${esc(`${word} ${grants ? 'dárek' : 'nabídku'}: ${title}`)}" class="${small}"><i data-lucide="${busy ? 'loader' : grants && !planned ? 'undo-2' : 'x'}" class="h-4 w-4${busy ? ' motion-safe:animate-spin' : ''}"></i>${word}</button>`;
                 const edit = editable ? `<button type="button" data-mudr-edit="${esc(row.id)}" ${l.busy ? 'disabled' : ''} aria-label="${esc(`Upravit ${grants ? 'dárek' : 'nabídku'}: ${title}`)}" class="${small}"><i data-lucide="pencil" class="h-4 w-4"></i>Upravit</button>` : '';
                 const actions = !open ? '' : edit ? `<span data-mudr-row-actions class="flex shrink-0 flex-col gap-1">${edit}${cancel}</span>` : cancel;
-                return `<div data-mudr-row="${esc(row.id)}" data-mudr-state="${esc(row.status)}"${planned ? ` data-mudr-planned="${esc(row.when)}"` : ''} class="hn-panel flex items-center gap-2 rounded-2xl p-1.5">${rowPic(v, row, grants)}<span class="min-w-0 flex-1"><span class="hn-ink block wrap-anywhere text-[12.5px] font-black leading-tight">${esc(title)}</span>${planned ? `<span data-mudr-comes class="hn-ink flex items-center gap-1 text-[11.5px] font-black leading-snug"><i data-lucide="clock" class="h-3.5 w-3.5 shrink-0"></i>Přijde ${esc(planned)}</span>` : ''}<span class="hn-ink-2 block wrap-anywhere text-[11px] font-semibold leading-snug">${esc(status)}</span>${extra ? `<span class="hn-ink-2 block wrap-anywhere text-[10.5px] font-semibold leading-snug">${esc(extra)}</span>` : ''}${boxStrip(v, row, grants)}</span>${actions}</div>`;
+                return `<div data-mudr-row="${esc(row.id)}" data-mudr-state="${esc(row.status)}"${planned ? ` data-mudr-planned="${esc(row.when)}"` : ''} class="hn-panel rounded-2xl p-1.5"><div class="flex items-center gap-2">${rowPic(v, row, grants)}<span class="min-w-0 flex-1"><span class="hn-ink block wrap-anywhere text-[12.5px] font-black leading-tight">${esc(name)}</span>${planned ? `<span data-mudr-comes class="hn-ink flex items-center gap-1 text-[11.5px] font-black leading-snug"><i data-lucide="clock" class="h-3.5 w-3.5 shrink-0"></i>Přijde ${esc(planned)}</span>` : ''}<span class="hn-ink-2 block wrap-anywhere text-[11px] font-semibold leading-snug">${esc(status)}</span>${extra ? `<span class="hn-ink-2 block wrap-anywhere text-[10.5px] font-semibold leading-snug">${esc(extra)}</span>` : ''}</span>${actions}</div>${strip}</div>`;
             };
             const pager = pages > 1 ? `<div data-mudr-pager class="flex items-center justify-center gap-2">
                 <button type="button" data-mudr-page="${l.page - 1}" ${l.page ? '' : 'disabled'} aria-label="Předchozí stránka" class="hn-disc flex h-9 w-9 items-center justify-center rounded-full disabled:opacity-40"><i data-lucide="chevron-left" class="h-5 w-5"></i></button>
@@ -261,7 +266,7 @@
                 <button type="button" data-mudr-page="${l.page + 1}" ${l.page < pages - 1 ? '' : 'disabled'} aria-label="Další stránka" class="hn-disc flex h-9 w-9 items-center justify-center rounded-full disabled:opacity-40"><i data-lucide="chevron-right" class="h-5 w-5"></i></button></div>` : '';
             const body = l.error ? note(l.error, 'data-mudr-list-error role="alert"') : !d ? loading('Načítám přehled')
                 : !rows.length ? note(grants ? 'Mudrlant zatím nic neposlal.' : 'Mudrlant zatím nic nevystavil.', 'data-mudr-list-empty')
-                    : `<div data-mudr-rows class="flex flex-col gap-1">${rows.slice(l.page * LIST_PAGE, (l.page + 1) * LIST_PAGE).map(line).join('')}</div>${pager}`;
+                    : `<div data-mudr-rows class="flex flex-col gap-1">${rows.slice(l.page * size, (l.page + 1) * size).map(line).join('')}</div>${pager}`;
             const lim = d ? `<p data-mudr-limits class="hn-ink-2 px-1 text-[11px] font-semibold leading-snug">Dnes dárků ${d.today_grants} z ${d.limits.grants_day}, nabídek ${d.today_offers} z ${d.limits.offers_day}. Na burze ${d.open_offers} z ${d.limits.offers_open}.</p>` : '';
             return `${subs}${body}${lim}`;
         };
@@ -288,6 +293,8 @@
             const head = (icon, text, attrs) => `<p ${attrs} class="hn-panel hn-ink flex min-h-[2.25rem] shrink-0 items-center gap-1.5 rounded-2xl px-3 text-[12.5px] font-black"><i data-lucide="${icon}" class="h-4 w-4 shrink-0"></i>${esc(text)}</p>`;
             const tabs = pick ? head('sparkles', vyber.title(kindNow(), pick), 'data-mudr-pick-title') : add ? head('package', ADD[add][3], 'data-mudr-add-title') : who ? head('search', 'Komu poslat dárek', 'data-mudr-who-title')
                 : peek ? `<p data-mudr-peeking class="hn-panel hn-ink flex min-h-[2.25rem] shrink-0 items-center gap-1.5 rounded-2xl px-3 text-[12.5px] font-black"><i data-lucide="eye" class="h-4 w-4 shrink-0"></i>Obsah balíčku</p>`
+                // Chyba při úpravě dárku stojí v hlavičce místo názvu: skládačka s dnem a časem nemá na nízkém telefonu volný řádek
+                : e && e.gift && w.error ? `<p data-mudr-editing data-mudr-error role="alert" class="hn-panel flex min-h-[2.25rem] shrink-0 items-center gap-1.5 rounded-2xl px-3 text-[12.5px] font-black leading-tight text-red-700 dark:text-red-300"><i data-lucide="info" class="h-4 w-4 shrink-0"></i><span class="min-w-0 wrap-anywhere">${esc(w.error)}</span></p>`
                 : e ? `<p data-mudr-editing class="hn-panel hn-ink flex min-h-[2.25rem] shrink-0 items-center gap-1.5 rounded-2xl px-3 text-[12.5px] font-black"><i data-lucide="pencil" class="h-4 w-4 shrink-0"></i>${e.gift ? 'Úprava dárku' : 'Úprava nabídky na Burze'}</p>`
                 : `<div role="tablist" aria-label="Od Mudrlanta" class="hn-tabs grid shrink-0 grid-cols-3 gap-1 rounded-2xl p-1">${TABS.map(([id, label]) => `<button type="button" role="tab" data-mudr-tab="${id}" aria-selected="${w.tab === id}" class="${w.tab === id ? 'hn-tab-on' : 'hn-tab'} min-h-[2.25rem] rounded-xl text-[12.5px] font-black">${label}</button>`).join('')}</div>`;
             const blocked = !mApi() || !signed() ? 'Jen s přihlášeným účtem v dev_admins.' : adminState().ok === false ? NOT_ADMIN : '';
@@ -307,7 +314,7 @@
                 ${blocked ? note(blocked, 'data-mudr-blocked role="alert"') : ''}
                 ${main}
                 ${pack.error && kindOn() === 'balicek' && !pick && !who && (w.tab !== 'list' || (e && !e.locked)) ? note(pack.error, 'data-box-error role="alert"') : ''}
-                ${w.error && !pick && !add && !who ? `<p data-mudr-error role="alert" class="px-1 text-[12px] font-bold leading-snug text-red-700 dark:text-red-300">${esc(w.error)}</p>` : ''}
+                ${w.error && !(e && e.gift) && !pick && !add && !who ? `<p data-mudr-error role="alert" class="px-1 text-[12px] font-bold leading-snug text-red-700 dark:text-red-300">${esc(w.error)}</p>` : ''}
                 ${w.status && !w.error && !pick && !add && !who ? `<p data-mudr-status role="status" class="px-1 text-[12px] font-bold leading-snug text-emerald-700 dark:text-emerald-300">${esc(w.status)}</p>` : ''}
                 ${actions}
             </div>`;

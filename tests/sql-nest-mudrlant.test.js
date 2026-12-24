@@ -35,7 +35,7 @@ const grant = (uid, to, kind, payload, note = null) => as(uid, `select dev_nest_
 const offer = (uid, kind, payload, price, mode = 'fixed', hours = null, note = null) =>
     as(uid, `select dev_market_system_offer(${str(kind)}, ${lit(payload)}, ${lit(price)}, ${str(mode)}, ${hours === null ? 'null' : hours}, ${str(note)});`);
 const item = (kind, payload) => JSON.parse(q(`select nest_admin_item(${str(kind)}, ${lit(payload)})`));
-const inbox = (uid) => json(as(uid, 'select nest_gift_inbox();'));
+const inbox = (uid) => json(as(uid, 'select nest_gift_inbox(1);')); // aplikace s vánoční scénou (blok 106)
 const mine = (uid) => json(as(uid, 'select nest_market_mine();'));
 const list = (uid, cls = null) => json(as(uid, `select nest_market_list(${str(cls)}, 0);`));
 const wallet = (uid) => JSON.parse(q(`select nest_market_wallet('${uid}')`));

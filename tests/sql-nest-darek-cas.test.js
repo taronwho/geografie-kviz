@@ -36,7 +36,7 @@ const inMinutes = (n) => {
 };
 const ADMIN = id(1);
 const plan = (uid, to, when, kind, payload, note = null, wrap = 'vanoce') => as(uid, `select dev_nest_grant(${str(to)}, ${str(kind)}, ${lit(payload)}, ${str(note)}, ${str(wrap)}, ${str(when)});`);
-const inbox = (uid) => json(as(uid, 'select nest_gift_inbox();'));
+const inbox = (uid) => json(as(uid, 'select nest_gift_inbox(1);')); // aplikace s vánoční scénou (blok 106)
 const push = (uid) => q(`select coalesce(string_agg(title || '|' || body || '|' || dedupe_key, E'\\n'), '') from nest_gift_push_items() where user_id = '${uid}'`);
 const deliver = (gid, minutes = 0) => q(`update nest_admin_grants set deliver_at = now() - interval '${minutes} minutes' where id = '${gid}'`);
 const overview = () => json(as(ADMIN, 'select dev_nest_mudrlant();')).grants;

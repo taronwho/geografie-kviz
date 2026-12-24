@@ -110,7 +110,8 @@ Body obnovy:
 - `1d81ca77` (24. 12. 2026): nasazené pravidlo odkrytí v Karetním duelu, stav před schématem 105 (ochrana série a pomůcky v dárku od Mudrlanta, schéma 104, PR #470, živě `mudrlant-79cd1aa`).
 - `bbb76330` (24. 12. 2026): nasazená ochrana série a pomůcky v dárku od Mudrlanta (schéma 105, PR #471, živě `mudrlant-3ed0c59`).
 - `dc15ae20` (24. 12. 2026): nasazený dárek od Mudrlanta podle přezdívky a dráček v duelu silný jako wyverna (schéma 105, PR #472, živě `mudrlant-a6d7626`).
-- `ff38b7df` (24. 12. 2026): nasazená vánoční scéna dárku od Mudrlanta (schéma 105, PR #473, živě `mudrlant-92ff975`).
+- `ff38b7df` (24. 12. 2026): nasazená vánoční scéna dárku od Mudrlanta, stav před schématem 106 (úprava odeslaného dárku, dárek se scénou jen pro novou aplikaci; schéma 105, PR #473, živě `mudrlant-92ff975`).
+- `45d9ab93` (24. 12. 2026): nasazená úprava odeslaného dárku a dárek se scénou jen pro novou aplikaci (schéma 106, PR #474, živě `mudrlant-54dfdb7`).
 
 ## Testy
 - **Rychlá sada před nasazením** (přání uživatele 20. 12. 2026, platí pro každou změnu): logické testy oblasti, které se změna týká (`node --test tests/<oblast>*.test.js`), testy celku `tests/source-parts.test.js`, `tests/no-ellipsis.test.js` a `tests/docs.test.js`, prohlížečový test obrazovky, na které se pracovalo, a `tests/e2e-ui-audit.test.js` (vzhled, texty, lámání). Při změně okna i `tests/e2e-dialogs-fit.test.js`. Nejvýš dva prohlížečové soubory souběžně, velký `tests/e2e-nest.test.js` samostatně.
