@@ -119,4 +119,5 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [108. Dva účty na jednom telefonu: každý má jen svoje Hnízdo, a Do hnízda se u obsazeného hnízda nejdřív zeptá (24. 12. 2026)](sovicka/108-dva-ucty-a-do-hnizda.md)
 - [109. Karty, album, schopnosti a ochrana série na dvou zařízeních: ochrana se rozhodne podle účtu, karta fáze se doplní, vejce neprozradí druh, kvočna za každé vejce, stropy karet (24. 12. 2026)](sovicka/109-karty-a-ochrana-serie.md)
 - [110. Hádej, kde jsem a Hádej, co jsem: nejnovější nápověda vždy vidět i s klávesnicí, po známém městě žádná otázka na polohu (24. 12. 2026)](sovicka/110-hadej-hratelnost.md)
+- [112. Hádej, co jsem: revize hratelnosti, běžné názvy, nabídka bez zbytečných otázek, zamíchané okruhy od 4. 1. 2027, skoro správný tip bez bodu, rodové jméno podle obtížnosti, opravené údaje (24. 12. 2026)](sovicka/112-hadej-co-revize.md)
 - [113. Postup podle účtu: Statistiky a počítadla her má na společném telefonu každý svoje, co se ještě míchá a návrh dalších dávek (24. 12. 2026)](sovicka/113-postup-podle-uctu.md)
