@@ -15764,7 +15764,9 @@
                     grant: (body) => Social.devNestGrant(body).then(row => { if (giftNotice) giftNotice.check(true); return row; }), grantCancel: (id) => Social.devNestGrantCancel(id),
                     offer: (body) => Social.devMarketSystemOffer(body), offerCancel: (id) => Social.devMarketSystemCancel(id),
                     offerEdit: (body) => Social.devMarketSystemEdit(body),
-                    overview: () => Social.devNestMudrlant()
+                    overview: () => Social.devNestMudrlant(),
+                    // Komu dárek přijde: hledání hráčů podle části přezdívky (nest-mudrlant-komu-ui.js)
+                    find: (query) => Social.searchPlayers(signedUser().id, query)
                 }
             } : null,
             // Učení tvora (docs/SOVICKA.md oddíl 22): jedna výběrová otázka připravená jako Jednohubka (náhodné téma z Mixu). seen jsou
