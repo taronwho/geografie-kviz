@@ -16,10 +16,10 @@
 // Stav v zařízení (mudrlant.rewards), po přihlášení i v účtu (profiles.rewards, schéma 9): merge() sjednotí obě strany.
 (function (root, factory) {
     const isNode = typeof module === 'object' && module.exports;
-    const api = factory(root.MudrlantLook || (isNode ? require('./look.js') : null));
+    const api = factory(root.MudrlantLook || (isNode ? require('./look.js') : null), root.MudrlantOchranaSerie || (isNode ? require('./ochrana-serie.js') : null));
     if (isNode) module.exports = api;
     else root.MudrlantRewards = api;
-})(typeof self !== 'undefined' ? self : this, (Look) => {
+})(typeof self !== 'undefined' ? self : this, (Look, Ochrana) => {
     'use strict';
     const KEY = 'mudrlant.rewards';
     const MAX_FREEZES = 2;
@@ -38,7 +38,7 @@
     // patří k úrovni (Kapybara v lázních je jen z truhly, Zmrzlinový kornout vzácný dárek)
     const CHEST_ONLY_CATEGORIES = ['avatars'];
     const CHEST_CATEGORIES = [...GIFT_CATEGORIES, ...CHEST_ONLY_CATEGORIES];
-    const LIMITS = { chests: 80, ready: 12, frozen: 90, frozenTopic: 30, frozenTopics: 30, earned: 40 };
+    const LIMITS = { chests: 80, ready: 12, frozen: 90, frozenTopic: 30, frozenTopics: 30, earned: 40, gained: 20 };
 
     // --- Dny (RRRR-MM-DD) ---
     const DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -68,7 +68,7 @@
     };
     const lastDays = (list, limit) => [...new Set((Array.isArray(list) ? list : []).filter(isDay))].sort().slice(-limit);
     const REWARD = /^(?:xp|(accessories|colors|frames|robes|themes|avatars):[a-z0-9-]{1,30})$/;
-    const empty = () => ({ v: 1, gifts: Object.fromEntries(OWN_CATEGORIES.map(category => [category, []])), chests: {}, ready: [], freezes: 0, freezesAt: 0, dar: 0, frozen: [], frozenQuiz: [], frozenTopics: {}, earned: [], checked: '', diplomas: {}, robots: {}, name: '', season: null, past: null });
+    const empty = () => ({ v: 1, gifts: Object.fromEntries(OWN_CATEGORIES.map(category => [category, []])), chests: {}, ready: [], freezes: 0, freezesAt: 0, dar: 0, frozen: [], frozenQuiz: [], frozenTopics: {}, earned: [], gained: [], checked: '', ceka: [], ucet: '', diplomas: {}, robots: {}, name: '', season: null, past: null });
 
     // --- Sezóna (season.js): { id: 'RRRR-MM', startXp, claimed: { stupeň: odměna } }, minulá sezóna navíc endXp ---
     // Odměna stupně: části spojené „+“: 'kategorie:id' (věc), 'freeze' (ochrana série), 'xp:N'
@@ -120,8 +120,14 @@
         const topicDays = data.frozenTopics && typeof data.frozenTopics === 'object' && !Array.isArray(data.frozenTopics) ? data.frozenTopics : {};
         state.frozenTopics = Object.fromEntries(Object.entries(topicDays).filter(([topic]) => ID.test(topic))
             .map(([topic, days]) => [topic, lastDays(days, LIMITS.frozenTopic)]).filter(([, days]) => days.length).slice(0, LIMITS.frozenTopics));
-        state.earned = [...new Set((Array.isArray(data.earned) ? data.earned : []).filter(key => typeof key === 'string' && KEY_PATTERN.test(key)))].slice(-LIMITS.earned);
+        const keys = (list, limit) => [...new Set((Array.isArray(list) ? list : []).filter(key => typeof key === 'string' && KEY_PATTERN.test(key)))].slice(-limit);
+        state.earned = keys(data.earned, LIMITS.earned);
+        // Klíče, které ochranu opravdu přidaly (ne nad plný počet): podle nich se dopočítá počet při sloučení (ochrana-serie.js)
+        state.gained = keys(data.gained, LIMITS.gained);
+        // Jen v zařízení: den, kdy se o ochraně naposledy rozhodlo, dny, které na rozhodnutí čekají, a účet, kterému ochrany patří
         state.checked = isDay(data.checked) ? data.checked : '';
+        state.ceka = lastDays(data.ceka, Ochrana.LATE_DAYS + 1);
+        state.ucet = typeof data.ucet === 'string' ? data.ucet.slice(0, 64) : '';
         const diplomas = data.diplomas && typeof data.diplomas === 'object' && !Array.isArray(data.diplomas) ? data.diplomas : {};
         state.diplomas = Object.fromEntries(Object.entries(diplomas).filter(([topic, day]) => ID.test(topic) && isDay(day)));
         const robots = data.robots && typeof data.robots === 'object' && !Array.isArray(data.robots) ? data.robots : {};
@@ -214,7 +220,7 @@
         if (!KEY_PATTERN.test(key) || s.earned.includes(key)) return { state: s, gained: false };
         const earned = [...s.earned, key].slice(-LIMITS.earned);
         if (s.freezes >= MAX_FREEZES) return { state: { ...s, earned }, gained: false };
-        return { state: { ...s, earned, freezes: s.freezes + 1, freezesAt: freezeTime(s, now) }, gained: true };
+        return { state: { ...s, earned, gained: [...s.gained, key].slice(-LIMITS.gained), freezes: s.freezes + 1, freezesAt: freezeTime(s, now) }, gained: true };
     };
     // Série končící dnem day: dny, kdy ok(day), po sobě; zachráněný den (frozen) se přeskočí a nepočítá
     const streakEndingAt = (ok, day, frozen = []) => {
@@ -236,16 +242,18 @@
     const frozenForTopic = (state, topic) => { const s = parse(state); return [...s.frozen, ...(s.frozenTopics[topic] || [])]; };
     // Automatická ochrana po spuštění (jednou denně) jen pro Kvíz dne: včerejšek nevyšel a před ním běžela série aspoň MIN_PROTECTED dní → použije
     // se ochrana a den se zapíše do frozenQuiz. Série dnešních otázek se samy nechrání, ty zachrání hráč ručně (rescuable, rescueTopic).
-    // series = [{ id, ok(day) }]. Vrátí { state, used, day, saved: [id série] }
+    // series = [{ id, ok(day) }]. Vrátí { state, used, day, saved: [id série] }. Když ochrana chybí, den se neuzavře (checked) a zkusí se znovu.
+    // Kdy se smí rozhodnout přihlášenému hráči, hlídá ochrana-serie.js
     const checkFreeze = (state, today, series, now = Date.now()) => {
         const s = parse(state);
         if (!isDay(today) || s.checked === today) return { state: s, used: false, day: null, saved: [] };
         const checked = { ...s, checked: today };
         const day = addDays(today, -1);
         const bridged = frozenForQuiz(s);
-        if (bridged.includes(day) || s.freezes < 1) return { state: checked, used: false, day: null, saved: [] };
+        if (bridged.includes(day)) return { state: checked, used: false, day: null, saved: [] };
         const saved = (series || []).filter(entry => !entry.ok(day) && streakEndingAt(entry.ok, addDays(day, -1), bridged) >= MIN_PROTECTED).map(entry => entry.id);
         if (!saved.length) return { state: checked, used: false, day: null, saved: [] };
+        if (s.freezes < 1) return { state: s, used: false, day: null, saved: [] };
         return { state: { ...checked, freezes: s.freezes - 1, freezesAt: freezeTime(s, now), frozenQuiz: lastDays([...s.frozenQuiz, day], LIMITS.frozen) }, used: true, day, saved };
     };
     // Série dnešních otázek, které jde ručně zachránit ochranou: včerejšek nevyšel (a není už zachráněný) a před ním běžela série aspoň MIN_PROTECTED
@@ -330,10 +338,10 @@
     // --- Účet: co se ukládá do profiles.rewards a jak se spojí se zařízením ---
     const payload = (state) => {
         const s = parse(state);
-        return { v: 1, gifts: s.gifts, chests: s.chests, ready: s.ready, freezes: s.freezes, freezesAt: s.freezesAt, dar: s.dar, frozen: s.frozen, frozenQuiz: s.frozenQuiz, frozenTopics: s.frozenTopics, earned: s.earned, diplomas: s.diplomas, robots: s.robots, season: s.season, past: s.past };
+        return { v: 1, gifts: s.gifts, chests: s.chests, ready: s.ready, freezes: s.freezes, freezesAt: s.freezesAt, dar: s.dar, frozen: s.frozen, frozenQuiz: s.frozenQuiz, frozenTopics: s.frozenTopics, earned: s.earned, gained: s.gained, diplomas: s.diplomas, robots: s.robots, season: s.season, past: s.past };
     };
-    // Sjednocení: věci, truhly, zachráněné dny a diplomy se sčítají (u diplomu dřívější den); počet ochran platí z novější změny a přičtou
-    // se k němu ochrany z dárků od Mudrlanta, o kterých ta strana ještě nevěděla (dar = kolik jich do účtu přišlo, jen roste, blok 105);
+    // Sjednocení: věci, truhly, zachráněné dny a diplomy se sčítají (u diplomu dřívější den); počet ochran dopočítá ochrana-serie.js podle
+    // toho, o čem která strana nevěděla, i s ochranami z dárků od Mudrlanta (dar = kolik jich do účtu přišlo, jen roste, blok 105);
     // sezóna: tatáž sezóna = menší startXp a sjednocené stupně, novější sezóna nahradí starší (ta zůstane jako past)
     const merge = (localInput, remoteInput) => {
         const local = parse(localInput);
@@ -341,19 +349,19 @@
         const chests = { ...remote.chests, ...local.chests };
         const diplomas = { ...remote.diplomas };
         for (const [topic, day] of Object.entries(local.diplomas)) if (!diplomas[topic] || day < diplomas[topic]) diplomas[topic] = day;
-        const newer = remote.freezesAt > local.freezesAt ? remote : local;
-        const dar = Math.max(local.dar, remote.dar);
+        const byDay = (list) => [...new Set(list)].sort((a, b) => a.slice(2).localeCompare(b.slice(2)) || a.localeCompare(b));
         return parse({
             ...local,
             gifts: Object.fromEntries(OWN_CATEGORIES.map(category => [category, [...new Set([...local.gifts[category], ...remote.gifts[category]])]])),
             chests,
             ready: [...local.ready, ...remote.ready].filter(week => !chests[week]),
-            freezes: Math.min(MAX_FREEZES, newer.freezes + dar - newer.dar), freezesAt: newer.freezesAt, dar,
+            ...Ochrana.count(local, remote, MAX_FREEZES, LIMITS),
             frozen: [...local.frozen, ...remote.frozen],
             frozenQuiz: [...local.frozenQuiz, ...remote.frozenQuiz],
             frozenTopics: Object.fromEntries([...new Set([...Object.keys(local.frozenTopics), ...Object.keys(remote.frozenTopics)])]
                 .map(topic => [topic, [...(local.frozenTopics[topic] || []), ...(remote.frozenTopics[topic] || [])]])),
-            earned: [...new Set([...remote.earned, ...local.earned])].sort((a, b) => a.slice(2).localeCompare(b.slice(2))),
+            earned: byDay([...remote.earned, ...local.earned]),
+            gained: byDay([...remote.gained, ...local.gained]),
             diplomas,
             robots: Object.fromEntries([...new Set([...Object.keys(local.robots), ...Object.keys(remote.robots)])].map(id => [id, Math.max(local.robots[id] || 0, remote.robots[id] || 0)])),
             ...mergeSeasons([local.season, local.past, remote.season, remote.past])

@@ -2784,6 +2784,8 @@
                 const mine = duelSaves.peek();
                 if (mine) out['mudrlant.duel'] = mine;
             }
+            // Ochrany série ostatních účtů (ochrana-serie.js) taky ne
+            if (ochranaCtl) delete out[window.MudrlantOchranaSerie.PARKED];
             // Hnízda ostatních účtů (nest-ucty.js) taky ne
             if (nestUcty) {
                 [window.MudrlantNestUcty.OWNER, window.MudrlantNestUcty.PARKED, ...(nestUcty.owner() === signedUser().id ? [] : [Nest.KEY])].forEach(key => { delete out[key]; });
@@ -2860,9 +2862,11 @@
         // Server je smazaný: odhlásit, vymazat data zařízení a načíst aplikaci znovu (čistý start); o výsledku řekne okno po načtení.
         // Hnízda ostatních účtů, které se na zařízení střídají, zůstanou odložená (nest-ucty.js)
         const nests = nestUcty ? nestUcty.others(signedUser().id) : null;
+        const freezes = ochranaCtl ? ochranaCtl.others(signedUser().id) : null;
         try { await Auth.logout(); } catch (e) { /* odhlášení v zařízení se vymaže stejně */ }
         wipeLocalData();
         if (nests) nestUcty.restore(nests);
+        if (freezes) ochranaCtl.restore(freezes);
         try { sessionStorage.setItem(DELETED_FLAG, complete ? 'full' : 'partial'); } catch (e) { /* bez úložiště se okno neukáže */ }
         window.location.reload();
     };
@@ -6370,29 +6374,31 @@
     const FREEZE_LOG_KEY = 'mudrlant.freezeLog';
     // at = kdy ochrana zabrala (od 27. 11. 2026; přehled série Kvízu dne ho ukáže u zachráněného dne)
     const logFreeze = (day, reasons) => writeJson(FREEZE_LOG_KEY, [{ day, reasons, at: Date.now() }, ...(readJson(FREEZE_LOG_KEY) || [])].slice(0, 10));
-    const checkStreakFreeze = () => {
-        if (!Rewards || !DailyQuiz || devActive()) return;
-        // Přihlášený hráč: nejdřív se načtou jeho dny z účtu (mohl včera hrát na jiném zařízení); bez nich by ochrana zabrala zbytečně
-        if (!quizAccountReady()) { loadQuizAccount().then(ok => { if (ok && quizAccountReady()) checkStreakFreeze(); }); return; }
-        try {
-            const today = DailyQuiz.pragueDay();
-            const quizDays = new Set([...DailyQuiz.playedDays(quizState(), today), ...quizAccountDays(today)]);
-            const series = [{ id: 'kviz-dne', ok: (day) => quizDays.has(day) }];
-            const before = loadRewards();
-            const result = Rewards.checkFreeze(before, getDayKey(), series);
-            if (result.state.checked === before.checked) return;
-            saveRewards(result.state);
-            if (!result.used) return;
+    // Kdy se ochrana smí použít a komu patří, hlídá ochrana-serie.js (docs/sovicka/109-karty-a-ochrana-serie.md): přihlášenému hráči až podle
+    // dnů Kvízu dne a odměn z účtu (mohl včera hrát nebo ochranu použít na jiném zařízení), bez spojení rozhodnutí počká
+    // Odehrané dny Kvízu dne ze zařízení i z účtu
+    const quizDaysKnown = () => { const today = DailyQuiz.pragueDay(); const days = new Set([...DailyQuiz.playedDays(quizState(), today), ...quizAccountDays(today)]); return (day) => days.has(day); };
+    const ochranaCtl = Rewards && window.MudrlantDailyQuiz && window.MudrlantOchranaSerie ? window.MudrlantOchranaSerie.create({
+        rewards: Rewards, load: () => loadRewards(), save: (state) => saveRewards(state), read: readJson,
+        write: (key, value) => { try { if (value === null) localStorage.removeItem(key); else localStorage.setItem(key, JSON.stringify(value)); return true; } catch (e) { return false; } },
+        account: () => { const user = Auth && Auth.isConfigured() && Social ? signedUser() || (authReady ? null : (readJson('mudrlant.auth') || {}).user) : null; return user && user.id ? String(user.id) : ''; },
+        known: () => (BonusSync ? (readJson(BonusSync.META_KEY) || {}).user : ''),
+        off: () => devActive(), wrongDay: () => nestClock.skew() !== 0, day: () => DailyQuiz.pragueDay(),
+        played: quizDaysKnown,
+        ready: () => Boolean(signedUser()) && quizAccountReady(), fetchDays: (force) => loadQuizAccount(force),
+        sync: () => { const user = signedUser(); return !user ? false : !Season || progressSyncedFor === user.id ? syncRewards() : syncProgress(); },
+        // Proč ochrana zabrala: Kvíz dne nebyl dohraný a jak dlouhá série to byla
+        used: (result, before) => {
             bumpCounter('freezesUsed');
             const left = result.state.freezes;
-            // Proč ochrana zabrala: Kvíz dne včera nebyl dohraný a jak dlouhá série to byla
-            const length = Rewards.streakEndingAt(series[0].ok, Rewards.addDays(result.day, -1), Rewards.frozenForQuiz(before));
+            const length = Rewards.streakEndingAt(quizDaysKnown(), Rewards.addDays(result.day, -1), Rewards.frozenForQuiz(before));
             const reason = `Kvíz dne: nebyl dohraný (série ${plural(length, 'den', 'dny', 'dní')})`;
             logFreeze(result.day, [reason]);
             showCelebration('serie', 'Ochrana série zabrala', `Zachráněný den ${Rewards.formatDay(result.day)}. Nevyšlo: ${reason}. ${left ? `Zbývá ${left} ${Rewards.freezeWord(left)}.` : 'Další ochranu získáš z truhly nebo za 7 dní v řadě.'}`);
-            syncRewards();
-        } catch (error) { console.error(error); }
-    };
+            setTimeout(() => { if (mainShown()) renderHeaderChips(); }, 0);
+        }
+    }) : null;
+    const checkStreakFreeze = (force) => { try { if (ochranaCtl) ochranaCtl.check(force === true); } catch (error) { console.error(error); } };
     // Série Dnešních otázek, které jde teď ručně zachránit: včera nevyšly, před tím běžely aspoň tři dny a ochrana je k mání ([{ id, day, length }])
     const topicSeries = (stats) => TOPICS.map(topic => ({ id: topic.id, ok: (day) => Boolean(((stats.daily[topic.id] || {})[day] || {}).correct) }));
     const rescuableTopics = () => (Rewards && !devActive() ? Rewards.rescuable(loadRewards(), getDayKey(), topicSeries(loadStats())) : []);
@@ -6412,6 +6418,9 @@
         return true;
     };
     // Okno Zachránit sérii: série Dnešních otázek, které včera nevyšly, s důvodem a tlačítkem; každá záchrana spotřebuje jednu ochranu
+    // Přihlášenému hráči až podle odměn z účtu (nejvýš RESCUE_WAIT ms): ochranu mohl použít nebo získat na jiném zařízení
+    const RESCUE_WAIT = 4000;
+    let rescuing = false;
     const openStreakRescue = () => {
         const list = rescuableTopics();
         if (!list.length) { closeDialog(); paintTab(); showToast('Teď není co zachraňovat.'); return; }
@@ -6428,9 +6437,14 @@
         showDialog('Zachránit sérii', `<div data-streak-rescue class="flex flex-col gap-2">
             <p class="text-[13px] font-semibold leading-snug text-slate-600 dark:text-slate-300">Včera ti nevyšla série v těchto tématech. Ochrana série (máš ${freezes}) zachrání jeden den jedné série, ostatní zůstanou přerušené.</p>
             <ul class="flex max-h-[14rem] flex-col gap-1.5 overflow-y-auto overscroll-contain">${rows}</ul>
-            <button type="button" data-close class="${SECONDARY_BUTTON}">Nechat být</button></div>`, { onClick: (event) => {
+            <button type="button" data-close class="${SECONDARY_BUTTON}">Nechat být</button></div>`, { onClick: async (event) => {
             const button = event.target.closest('[data-action="rescue-topic"]');
-            if (!button || !TOPIC_BY_ID[button.dataset.topic]) return;
+            if (!button || !TOPIC_BY_ID[button.dataset.topic] || rescuing) return;
+            rescuing = true;
+            button.disabled = true;
+            try { if (ochranaCtl) await ochranaCtl.fresh(RESCUE_WAIT, navigator.onLine !== false); } finally { rescuing = false; button.disabled = false; }
+            // Okno mezitím hráč zavřel: ochranu nechce použít
+            if (!button.isConnected) return;
             if (!rescueStreak(button.dataset.topic)) return;
             showToast(`Série v tématu ${TOPIC_BY_ID[button.dataset.topic].title} je zachráněná.`);
             paintTab();
@@ -6466,14 +6480,21 @@
     // Odměny v účtu: sjednocení se zařízením (věci a truhly se sčítají, počet ochran platí z novější změny); bez sloupce nic. Vrací true,
     // když zařízení i účet mají totéž
     let syncingRewards = false;
+    let rewardsAgain = false; // odměny se změnily během nahrávání: pošlou se hned po něm
     const syncRewards = async () => {
         const user = signedUser();
-        if (!Rewards || !user || !Social || syncingRewards || devActive()) return;
+        if (!Rewards || !user || !Social || devActive()) return;
+        if (syncingRewards) { rewardsAgain = true; return; }
         if (Season && progressSyncedFor !== user.id) return;
+        if (ochranaCtl && !ochranaCtl.use()) return;
         syncingRewards = true;
+        let known = false; // zařízení ví, co je v účtu (nebo že účet odměny neumí)
         try {
             const remote = await Social.getRewards(user.id);
-            if (!remote || devActive()) return;
+            // (mezitím se mohl přihlásit jiný účet: odpověď patří tomu, kdo se ptal)
+            if (devActive() || !signedUser() || signedUser().id !== user.id) return;
+            known = true;
+            if (!remote) return;
             const local = loadRewards();
             const merged = Rewards.merge(local, remote.rewards || {});
             if (!Rewards.samePayload(merged, local)) {
@@ -6487,7 +6508,11 @@
             const nothing = Rewards.isEmpty(merged);
             if (!nothing && (!remote.rewards || !Rewards.samePayload(merged, remote.rewards))) await Social.saveRewards(user.id, Rewards.payload(merged));
             return true;
-        } catch (error) { /* bez sítě nebo sloupce zůstanou odměny v zařízení */ } finally { syncingRewards = false; }
+        } catch (error) { /* bez sítě nebo sloupce zůstanou odměny v zařízení */ } finally {
+            syncingRewards = false;
+            if (known && ochranaCtl) ochranaCtl.synced(user.id);
+            if (rewardsAgain) { rewardsAgain = false; syncRewards(); }
+        }
     };
     // Přijetí dárku od Mudrlanta s ochranou série či pomůckami (tools = obsah u, schéma 105): připisuje je server podle stavu účtu. Ochrany,
     // které zařízení ještě neuložilo, se proto nejdřív pošlou do účtu, a po přijetí se odměny i zásoba pomůcek načtou znovu
@@ -18457,6 +18482,8 @@
             if (document.getElementById('account-welcome') && (Auth.hasSession() || state.error)) showStart();
             // Hnízdo přihlášeného účtu na řadu, ještě než se cokoli vykreslí. Z účtu se hned stáhne, co je v něm nového
             if (nestSwitch() && state.user) syncBonus(true);
+            // Ochrany série taky (ochrana-serie.js)
+            if (ochranaCtl) ochranaCtl.use();
             // Odhlášení, nebo přihlášení jiného účtu (třeba v jiné kartě): údaje předchozího účtu se zahodí, ať se nepromítnou do nového
             // (jeho bloky, přijímaná témata a výzvy by se jinak ukazovaly a ukládaly pod novým účtem)
             const userId = state.user ? state.user.id : null;
@@ -18494,6 +18521,8 @@
         });
         window.addEventListener('online', flushReports);
         window.addEventListener('online', () => { if (nestUcty && nestUcty.unknown()) syncBonus(true); });
+        // Rozhodnutí o ochraně série, které čekalo na připojení
+        window.addEventListener('online', () => checkStreakFreeze(true));
         // Po obnovení připojení se dopošlou odpovědi z dohraných her (rozehraná hra počká na svůj konec)
         window.addEventListener('online', () => { if (screen !== 'round') flushAnswerStats(); });
         // Neodeslané odpovědi Kvízu dne hned po obnovení spojení a po návratu do aplikace (hraná otázka si je pošle sama)
