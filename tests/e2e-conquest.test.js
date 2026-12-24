@@ -2893,8 +2893,8 @@ test('Dobývání', { skip: !chromium && 'Playwright není nainstalovaný' }, as
                 await page.tab.waitForSelector('[data-cq-result] [data-cq-reward], [data-cq-result] [data-cq-no-reward]', { timeout: 15000 });
                 await page.tab.waitForFunction(() => [...document.querySelectorAll('[data-cq-nest] img')].every(img => img.complete));
                 await page.tab.waitForTimeout(500);
-                // (na snímek se počká, až zmizí zpráva o novém odznaku)
-                if (SHOTS) await page.tab.waitForFunction(() => !/nový odznak|poražen \d/i.test(document.body.innerText), null, { timeout: 25000 }).catch(() => {});
+                // (na snímek se počká, až zmizí zpráva o novém odznaku a úrovni)
+                if (SHOTS) await page.tab.waitForFunction(() => !/nový odznak|úroveň \d|poražen \d/i.test(document.body.innerText), null, { timeout: 25000 }).catch(() => {});
                 await shot(page.tab, `hnizdo-${name}-${width}-${colorScheme}`);
                 await resultFits(page.tab, height, `${name} ${size}`);
                 assert.deepEqual(page.log.errors, []);
