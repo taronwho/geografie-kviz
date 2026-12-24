@@ -1890,7 +1890,7 @@ Měřítko nové podoby: kdo hru vidí poprvé, do dvou sekund ví, co má uděl
 - Upozornění na slabou sestavu je nad tlačítkem Hrát. Na 360 × 640 jsou s ním karty tvorů menší, ve dvou řadách po šesti.
 
 **Výměna jedné karty:** klepnutí na kartu ji ukáže celou. Tlačítko **Vyměnit** nabídne karty, které hráč místo ní smí mít: u půjčeného tvora
-zbylé dvě z nabídky jeho kola, u ostatních karet zbylé tři z devíti (s vejcem v balíčku čtyři) a vejce (85.34). U vlastního tvora otevře změnu tvorů. Pravidla (kola 4 ze 6, 6 z 9)
+zbylé dvě z nabídky jeho kola, u ostatních karet zbylé tři z devíti (s vejcem v balíčku čtyři) a vejce (85.34). U vlastního tvora nabídne půjčeného, nebo jiného vlastního (85.45). Pravidla (kola 4 ze 6, 6 z 9)
 proto platí pořád stejně, jen se jimi nemusí procházet. Nabídka dalších kol vychází z toho, co v předchozích doporučila hra (`best`), ne
 z toho, co si hráč vyměnil, takže výměna jedné karty nezmění ostatní. Kdo nic nemění, má přesně stejný balíček jako dřív s Doplnit za mě,
 rovnováha se nemění.
@@ -2927,9 +2927,17 @@ tlačítka, s omezeným pohybem se jen vymění. Jak se hraje je vedle něj stej
 | Vlastní dospělí tvorové | všichni. Kdo jich má víc, než se vejde (12, z nich 4 levní a 5 drahých), dostane náhodné z nich | sám dá doporučenou sestavu, Namíchat losuje ze všech |
 | Vejce | samo nepřijde, přidané při míchání zůstane | stejně |
 
-- **Ruční výběr** ve Změnit tvory (`prep.pick`) platí přesně i na další hru. Při Namíchat zůstane, když v něm hráč nechal schválně místo pro
-  půjčené, nebo když nikdo další dospělý není (`keepsOwn`). Plná ručně složená sestava se losuje znovu ze všech vlastních. Nejsilnější vlastní
-  vrátí tlačítko Doporučená sestava.
+- **Ruční výběr** ve Změnit tvory (`prep.pick`) platí přesně i na další hru. Při Namíchat (`ownCount`): komu se do balíčku vejdou všichni
+  dospělí, tomu výběr zůstane, protože koho v něm nemá, toho schválně vyřadil. Kdo jich má víc, tomu zůstane počet míst pro půjčené a jeho
+  vlastní tvorové se losují. Nejsilnější vlastní vrátí tlačítko Doporučená sestava.
+- **Vlastní tvor za půjčeného** jde vyměnit vždycky, i když má hráč víc než 12 vlastních (přání uživatele 24. 12. 2026): klepnutí na kartu,
+  Vyměnit a **Půjčený tvor** (`Vyber.lend`), nebo ve Změnit tvory klepnutím na tvora v balíčku. Kdo má doma další tvory, má v okně i **Jiný
+  tvůj tvor**. Přijde druh, který hráč doma nemá, dokud takový zbývá. Ostatní půjčení i ostatní karty zůstanou (`prep.keep`).
+- **Vrátit** (přání uživatele 24. 12. 2026) se po první změně karet objeví na místě Jak se hraje a vrací sestavy jednu po druhé, nejvýš 30.
+  Počítá se Namíchat, výměna karty, změna tvorů i vejce. Pamatuje se do začátku hry, změny soupeře nebo zavření aplikace. Na začátku historie
+  se na místo vrátí Jak se hraje, návod je i na výběru soupeře a v nabídce hry.
+- **Rozhodnuto uživatelem 24. 12. 2026:** půjčují se dál jen běžné a vzácné druhy, vlastní se u hráče s víc než 12 losují náhodně a proti
+  lidem zůstává nabídka od serveru.
 - **Nová hra, nové karty:** přípravu, se kterou se hrálo, označí `prep.hrano` a při dalším otevření duelu se vylosuje nová proti stejnému
   soupeři. Odveta hraje dál se stejnými 18 kartami.
 - **Výměna ostatní karty** proti botům nabízí všechny ostatní karty hry v záložkách Pomůcky, Prostředí a Lsti (`kindsFor`), seznam se posouvá
@@ -2949,5 +2957,5 @@ balíčků), každá Lest v 24 až 25 % a každý půjčovaný druh ve 20 až 21
 Hráč tu hraje jako střední bot a správně odpoví na 60 % otázek. Náhodný balíček je tedy o 4 až 8 bodů slabší než dřívější doporučený, i na těžké
 boty ale zbývá kolem poloviny her. Volný výběr šestky to jen dorovná, novou výhodu nedává.
 
-**Testy:** `tests/duel-losovani.test.js` (stejná šance všech karet, stropy, různost po sobě, vlastní tvorové, ruční výběr, vejce, přijetí serverem),
-`tests/e2e-duel.test.js` (Namíchat a okno výměny na 320, 360 a 390 px), `tests/e2e-duel-michani.test.js` (Namíchat před Odvetou).
+**Testy:** `tests/duel-losovani.test.js` (stejná šance všech karet, stropy, různost po sobě, vlastní tvorové, ruční výběr, vlastní za půjčeného, vejce, přijetí serverem),
+`tests/e2e-duel.test.js` (Namíchat, okna výměny a Vrátit na 320, 360 a 390 px), `tests/e2e-duel-michani.test.js` (Namíchat před Odvetou).
