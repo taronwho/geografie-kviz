@@ -290,6 +290,7 @@ pod sebou. Obrázek k otázce je malý a jde zvětšit. Vlastní otázka zůstá
 - **XP (rozhodnuto):** výhra 100, prohra 10, s kamarádem i s cizím stejně. Remíza 50 a vzdání nic se berou z 85.35.
 - **Strop 150 XP denně společný s boty.** Duel je jedna hra. Hlídá ho dál zařízení a účet jako dnes, server potvrdí jen výsledek.
 - **Vydání jednou:** `duel_claim` vrátí `claimed_now` jen poprvé, i ze dvou zařízení, stejně jako `conquest_claim`. Nevyzvednutá odměna počká 7 dní.
+  Telefon si hru před vyzvednutím zapíše (`save.owed`), takže XP nezmizí, ani když se odpověď serveru ztratí (98.27).
 - **Odvaha a odpovědi** jako proti botům: 10 bodů za dohranou hru, odpovědi do oborů, poznaných položek a Mých chyb.
 - **Nadhánění XP s kamarádem se nevyplatí.** Dva kamarádi, kteří se střídají v prohrávání, naplní strop dvěma až třemi hrami. Obyčejný Mix
   dá 185 až 220 XP za 4 až 6 minut bez stropu (85.35). Zvláštní omezení pro kamarády tedy není potřeba.
@@ -538,7 +539,8 @@ Stejná jako liga výzev, aby se hráč nemusel učit nic nového, ale **s vlast
   Remíza je půl výhry. Počítá ho server při konci hry, vzorec je stejný jako v `rate_challenge` a `rating.js`.
 - **Ligy:** Bronz, Stříbro od 1100, Zlato 1250, Platina 1400, Diamant 1550, Mistr 1700 (`leagueFor` z `rating.js`).
 - **Počítají se všechny hry proti lidem**, s kamarádem i s cizím, když měl každý aspoň 4 tahy. Vzdání a odchod jsou obyčejná prohra. Zrušená hra nic.
-- **S týmž soupeřem nejvýš 3 hry za 7 dní.** Další se zapíšou se změnou 0 a okno výsledku to řekne (věty jsou v 98.24).
+- **S týmž soupeřem nejvýš 3 hry za 7 dní.** Další se zapíšou se změnou 0 a okno výsledku to řekne (věty jsou v 98.24). Od schématu 107 se nepřidají
+  ani do počtu výher pro rámečky (98.28).
 - **Sezóny** jsou kalendářní měsíce, platí nejvyšší liga v měsíci (`league-seasons.js`). **Týdenní žebříček** ukáže 20 hráčů s největším ziskem od pondělí.
 - **Kde je vidět:** na dlaždici duelu a v profilu liga a rating, v okně výsledku změna („+14, zbývá 36 do Stříbra“), v žebříčcích nová záložka Duel vedle
   výzev. Rámeček za sezónu je otázka 1 v 98.19.
@@ -644,7 +646,7 @@ přípravy. Výdrže, hvězdičky, obory ani počet rad tak nejde podvrhnout a v
 nasazení potvrdí balíky a 10 partií na nasazené funkci se porovná s místními.
 
 **Pravidla, která databáze upřesnila**
-- Hra opuštěná před čtvrtým tahem se do pauzy 10 minut (98.14) počítá i po prohře kvůli nečinnosti. Odchod by se jinak vyplatil místo vzdání.
+- Hra s cizím soupeřem opuštěná před čtvrtým tahem se do pauzy 10 minut (98.14) počítá i po prohře kvůli nečinnosti. Hry s přítelem ne (98.28). Odchod by se jinak vyplatil místo vzdání.
 - Do limitu 3 hry za 7 dní se počítají jen hry, které rating opravdu změnily, takže po týdnu se zase počítá. U výzev (`rate_challenge`) se do
   schématu 101 počítaly i hry nad limit a dvojici, která hraje denně, se rating přestal měnit. Schéma 102 to opravuje stejně jako v duelu,
   minulé výsledky zůstávají.
@@ -887,3 +889,35 @@ začne se stejnými balíčky, až ji zmáčknou oba.
 - `tests/duel-lide-michani.test.js`: logika nad databází v paměti, s výpadkem každého volání. Telefony jsou společné s `tests/duel-lide.test.js`
   (`tests/duel-lide-telefony.js`).
 - `tests/e2e-duel-michani.test.js`: dvě okna aplikace, všechny obrazovky na 360×640 a 390×780 světle i tmavě, čas nad každým oknem.
+
+### 98.27 Opravy z kontroly (24. 12. 2026)
+
+Kontrola z 85.46 hrála přes skutečnou logiku serveru a schválně přerušovala síť. Opravené věci bez změny databáze (databázové jsou v 98.28):
+
+- **Ztracená odměna:** server označil odměnu za vyzvednutou a odpověď se cestou ztratila. Podruhé vrátil `claimed_now: false` a XP nepřišlo nikdy.
+  Telefon si teď hru zapíše před dotazem (`Odmeny.createClaims`, `save.owed`) a vyplatí ji podle záznamu. Záznam smaže po výplatě, nebo když server
+  odpoví 403. Za duel z minulého dne XP nejsou a okno to řekne.
+- **Rada při jiné verzi:** když měli oba hráči různou verzi, oba četli, že si mají aplikaci zavřít a otevřít. Telefon teď zjistí živou verzi a kdo ji
+  už má, čte „Čeká se, až si tvůj přítel aktualizuje aplikaci.“
+- **Změna nabídky karet bez změny pravidel** (`duel-vyber-ui.js`, `duel-losovani.js`) nechala otisk enginu stejný a server balíček odmítl nesrozumitelnou
+  chybou. Aplikace proto posílá i otisk přípravy (`PRIPRAVA` v `duel-verze.js`). Když se liší, server si nahraje čerstvou, a když balíček nesedí
+  ani potom, řekne, že vyšly nové karty.
+- **Pozdní otázka** po vypršení času hlásí „Čas na otázku už vypršel.“, dřív „Nejdřív vyber okruh.“
+- **Půjčení tvorové** proti lidem: druh, který hráč vyměnil za jiný nebo ho má doma, se nabídne, jen když jiný nezbyl.
+
+Testy: `tests/duel-odmeny.test.js`, `tests/duel-lide.test.js`, `tests/duel-losovani.test.js`, `tests/duel-motor.test.js`, `tests/sql-duel-server.test.js`.
+
+### 98.28 Opravy v databázi (schéma 107, 24. 12. 2026)
+
+- **Výhry nad limit se nepočítají do rámečků** (rozhodl uživatel: „Nepočítat“). S týmž soupeřem se za 7 dní počítají 3 hry. Další rating neměnily už
+  dřív, ale výhra se přičetla k výhrám pro rámečky Karetního duelu (oddíl 100), takže si je dva kamarádi mohli nahrát za večer. Teď se zapíše jen do historie:
+  nemění počet her, výher, proher ani remíz (`duel_rating`), sezónu (`duel_peaks`) ani týdenní žebříček. Vzájemná bilance dvou hráčů ji počítá dál a XP
+  za ni jsou stejná. Věta v okně výsledku se nemění: „Tahle hra se do ligy nepočítá.“
+- **Pauza 10 minut** po třetí hře opuštěné na začátku se týká jen her s cizím soupeřem (`duel_pause`). Dřív se do ní počítaly i zkušební hry
+  s přítelem, a hráč pak nesměl hledat, i když nikomu cizímu neutekl.
+- **Potvrzení na konci 20 sekund:** hra, kterou jeden telefon právě potvrzoval, šla ve stejné chvíli uklidit druhému. Zamyká se teď řádek hry
+  (`duel_confirm`), takže buď hra začne oběma, nebo ani jednomu a balíčky zůstanou připravené.
+- **Skrytá úroveň při hledání** se bere z balíčku, který má soupeř právě uložený (`duel_queue_join`). Dřív platila ta z chvíle, kdy začal hledat, takže
+  upravená aplikace mohla hledat se slabým balíčkem a hrát se silným.
+
+Na serveru zatím žádná hodnocená hra není, takže se nic zpětně nepřepočítává. Testy: `tests/sql-duel-lide.test.js`.

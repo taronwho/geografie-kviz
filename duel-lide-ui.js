@@ -36,6 +36,9 @@
     const STRIP = 66;
     // Pozvánka od hráče s jinou verzí karet se přijmout nedá
     const VERSION = { moje_stara: 'Vyšly nové karty. Zavři aplikaci, otevři ji a hraj.', jeho_stara: 'Čeká se, až si tvůj přítel aktualizuje aplikaci.' };
+    const VERSION_MS = 60000; // jak často se ptát, co je právě na stránce
+    // newest = telefon má stejnou verzi jako stránka, takže starou má ten druhý
+    const versionText = (verze, newest) => VERSION[verze === 'moje_stara' && newest ? 'jeho_stara' : verze] || '';
     // Obrazovka po odeslání pozvánky podle stavu na serveru: { title, text, dots = pořád se čeká, again = jde pozvat znovu }
     const KEEP = 'Nech aplikaci otevřenou. Když ji zavřeš, pozvánka do minuty zanikne.';
     const waitText = (stav, name) => ({
@@ -66,11 +69,15 @@
         let promised = 0; // do kdy platí zmáčknutá Odveta: hráč, který mezitím odešel k přátelům, se do nové hry vrátí sám
         const later = (fn, ms) => setTimeout(fn, ms);
         const cancel = (timer) => clearTimeout(timer);
-        const claims = new Map(); // odměny, o které si telefon už řekl
-        const claim = (id) => { if (!claims.has(id)) { const job = conn.rpc('duel_claim', { p_game: id }); claims.set(id, job); job.catch(() => claims.delete(id)); } return claims.get(id); };
+        // Odměny za hry, i za ty, u kterých hráč okno výsledku neviděl
+        const claims = Odmeny.createClaims({
+            rpc: (id) => conn.rpc('duel_claim', { p_game: id }), read: () => ui.owed(), write: (value) => ui.owed(value), odmeny: ui.odmeny,
+            late: (prize) => ui.toast(OdmenyUi.lateText(prize))
+        });
+        const payLate = () => claims.payLate((home && home.odmeny) || []);
 
         const lobby = Lide.createLobby({
-            rpc: conn.rpc, call: conn.call, motor: Verze.MOTOR, later, cancel, now: ui.now, saveNest: app.saveNest,
+            rpc: conn.rpc, call: conn.call, motor: Verze.MOTOR, priprava: Verze.PRIPRAVA, later, cancel, now: ui.now, saveNest: app.saveNest,
             onChange: (next) => {
                 home = next;
                 if (app.noteHome) app.noteHome(next);
@@ -78,6 +85,7 @@
                 if (!ui.here()) { leaveWait(); lobby.stop(); return; }
                 if (!home.pristup) { lobby.stop(); return; }
                 payLate();
+                checkVersion();
                 if (home.hra && home.hra.stav === 'ceka') hledani.pick(home.hra.id);
                 if (wait) { watchInvite(); return; }
                 if (home.hra && !home.hra.potvrdit && promised > ui.now()) { promised = 0; again(home.hra.id, home.hra.souper, true); return; }
@@ -93,20 +101,16 @@
         const fail = (error) => ui.toast(error && error.message && error.kod ? error.message : Lide.BAD_LINK);
         const invites = () => ((home && home.zvou) || []);
         const invited = (id) => invites().find(x => x.id === id);
+        // Databáze pozná starší verzi podle toho, která na server přišla dřív. Hned po vydání nových karet tu novou ještě nezná a radila by
+        // aktualizovat hráči, který už ji má. Telefon se proto zeptá, co je právě na stránce: kdo ji má stejnou, ten čeká na přítele
+        let newest = false, askedAt = 0;
+        const adviceOf = (x) => versionText(x.verze, newest);
+        const checkVersion = () => {
+            if (newest || ui.now() - askedAt < VERSION_MS || !invites().some(x => x.verze === 'moje_stara')) return;
+            askedAt = ui.now();
+            conn.call({ co: 'probud' }).then(r => { if (r && r.motor && r.motor === Verze.MOTOR) { newest = true; repaint(); } }).catch(() => {});
+        };
         const personOf = (id) => (friends || []).find(x => x.id === id) || null;
-
-        // --- Odměny za hry, u kterých hráč okno výsledku neviděl ---
-        const reward = (id, result, late) => {
-            const prize = ui.odmeny.settle(ui.odmeny.due({ id, foe: HUMAN, result, why: '' }));
-            if (late && prize) ui.toast(OdmenyUi.lateText(prize));
-            return prize;
-        };
-        const payLate = () => {
-            for (const x of (home && home.odmeny) || []) {
-                if (claims.has(x.hra) || !x.pocita || !(x.xp > 0)) continue;
-                claim(x.hra).then(r => { if (r && r.claimed_now) reward(x.hra, x.vysledek, true); }).catch(() => {});
-            }
-        };
 
         // --- Záložka Lidé ---
         const loadFriends = async () => {
@@ -115,12 +119,12 @@
             repaint();
         };
         let painted = '';
-        const repaint = () => { const next = `${shown}|${shown === 'lide' ? html() : invites().length}`; if (next === painted || !ui.here() || ui.playing()) return; ui.render(); };
+        const repaint = () => { const next = `${shown}|${shown === 'lide' ? html() : `${invites().length}${newest}`}`; if (next === painted || !ui.here() || ui.playing()) return; ui.render(); };
         const personHtml = (person, note, dot = '') => `<span class="dx-av">${app.avatar(person, AVATAR)}${dot}</span><span class="dx-name"><b>${esc(nameOf(person))}</b>${note ? `<small>${esc(note)}</small>` : ''}</span>`;
         const button = (act, text, { id = '', cls = '', icon = '', off = false } = {}) => `<button type="button" class="dv-go${cls}" data-duel-act="${act}"${id ? ` data-id="${esc(id)}"` : ''}${off ? ' disabled' : ''}>${icon ? `<i data-lucide="${icon}"></i>` : ''}${text}</button>`;
         const running = () => Boolean(home && home.hra && home.hra.stav !== 'ceka');
         const gameHtml = () => (running() ? `<div class="dx-card" data-dx-game><div class="dx-person">${personHtml(home.hra.souper, 'Máte rozehranou hru')}</div><div class="dx-row">${button('lide-zpet-do-hry', 'Vrátit se do hry', { icon: 'swords', off: working })}</div></div>` : '');
-        const inviteHtml = (x) => `<div class="dx-card" data-dx-invite="${esc(x.id)}"><div class="dx-person">${personHtml(x.od, VERSION[x.verze] || 'Zve tě do hry')}</div><div class="dx-row">${VERSION[x.verze] ? '' : button('lide-prijmout', 'Hrát', { id: x.id, icon: 'play', off: working })}${button('lide-odmitnout', 'Odmítnout', { id: x.id, cls: ' dv-go-light', off: working })}</div></div>`;
+        const inviteHtml = (x) => `<div class="dx-card" data-dx-invite="${esc(x.id)}"><div class="dx-person">${personHtml(x.od, adviceOf(x) || 'Zve tě do hry')}</div><div class="dx-row">${adviceOf(x) ? '' : button('lide-prijmout', 'Hrát', { id: x.id, icon: 'play', off: working })}${button('lide-odmitnout', 'Odmítnout', { id: x.id, cls: ' dv-go-light', off: working })}</div></div>`;
         const emptyHtml = (title, text, more = '') => `<div class="dx-empty"><p><b>${title}</b>${text}</p>${more}</div>`;
         const html = () => {
             const blocks = [gameHtml(), ...invites().slice(0, 1).map(inviteHtml)].filter(Boolean);
@@ -144,7 +148,7 @@
             const pages = Math.ceil(rest.length / size);
             page = Math.min(page, pages - 1);
             const list = rest.slice(page * size, (page + 1) * size);
-            return `${head}<div class="dx-friends">${list.map(x => { const a = app.activity(x.last_seen); return `<button type="button" class="dx-friend" data-duel-act="lide-pozvat" data-id="${esc(x.id)}"${working ? ' disabled' : ''}>${personHtml(x, calls(x) ? VERSION[calls(x).verze] || 'Zve tě do hry' : a.text, app.dot(a.level))}</button>`; }).join('')}</div>
+            return `${head}<div class="dx-friends">${list.map(x => { const a = app.activity(x.last_seen); return `<button type="button" class="dx-friend" data-duel-act="lide-pozvat" data-id="${esc(x.id)}"${working ? ' disabled' : ''}>${personHtml(x, calls(x) ? adviceOf(calls(x)) || 'Zve tě do hry' : a.text, app.dot(a.level))}</button>`; }).join('')}</div>
                 ${pages > 1 ? `<div class="dx-pages"><button type="button" class="dv-link" data-duel-act="lide-strana" data-id="-1" aria-label="Předchozí přátelé"${page ? '' : ' disabled'}><i data-lucide="chevron-left"></i></button><span>${page + 1} z ${pages}</span><button type="button" class="dv-link" data-duel-act="lide-strana" data-id="1" aria-label="Další přátelé"${page < pages - 1 ? '' : ' disabled'}><i data-lucide="chevron-right"></i></button></div>` : ''}`;
         };
 
@@ -169,7 +173,7 @@
         const choose = (id) => {
             const friend = personOf(id);
             if (!friend) return;
-            const call = invites().find(x => x.od && x.od.id === id && !VERSION[x.verze]);
+            const call = invites().find(x => x.od && x.od.id === id && !adviceOf(x));
             if (call) { prepare(friend, call.id); return; }
             if (ui.played()) { prepare(friend); return; }
             ui.openBox(firstHtml('lide-hrat-hned', id), 'První hra');
@@ -267,8 +271,8 @@
             wait = null;
             shown = 'hra';
             net = Hra.create({
-                game, name, avatar: app.avatar(friend, 'h-9 w-9 text-lg'), question: ui.question, showImage: ui.showImage, claim: () => claim(id),
-                reward: (result, late) => reward(id, result, late), sound: (what) => ui.sound.play(what), vibrate: app.vibrate, now: ui.now, speed: ui.speed, liga: app.liga,
+                game, name, avatar: app.avatar(friend, 'h-9 w-9 text-lg'), question: ui.question, showImage: ui.showImage, claim: (result) => claims.claim(id, result),
+                reward: (result, late) => { const prize = claims.reward(id, result); if (late && prize) ui.toast(OdmenyUi.lateText(prize)); return prize; }, sound: (what) => ui.sound.play(what), vibrate: app.vibrate, now: ui.now, speed: ui.speed, liga: app.liga,
                 gone: (kod, text) => (kod === 'jinde' ? elsewhere(id, friend) : back(text)), closed: (over) => { const now = app.marked(); if (over) mark(''); else if (now && now.id === id) app.mark({ ...now, left: true, at: Date.now() }); }, remember: (now) => mark(id, friend, now),
                 rematch: ({ live }) => Odveta.create({
                     id, device: app.device(), rpc: conn.rpc, now: ui.now, later, cancel, live, toast: ui.toast, sound: (what) => ui.sound.play(what), wants: (until) => { promised = until; },
@@ -291,7 +295,7 @@
         const hledani = HledaniUi.create({
             ui, app, conn, motor: Verze.MOTOR, lobby,
             host: {
-                toPeople, fail, nameOf, blocked: (x) => Boolean(VERSION[x.verze]), prepare: prepareRandom, toDeck: () => { shown = 'balicek'; ui.render(); },
+                toPeople, fail, nameOf, blocked: (x) => Boolean(adviceOf(x)), prepare: prepareRandom, toDeck: () => { shown = 'balicek'; ui.render(); },
                 begin: (id, friend, deck) => { wait = { friend, stav: 'prijata', deck }; draw(); enter(id, wait); }
             }
         });
@@ -376,11 +380,11 @@
             openInvite: async (id) => {
                 try { await lobby.load(); } catch (error) { fail(error); return; }
                 const x = invited(id);
-                if (!x) ui.toast('Pozvánka už neplatí.'); else if (VERSION[x.verze]) ui.toast(VERSION[x.verze]); else if (home.hra) ui.toast('Nejdřív dohraj rozehranou hru.'); else prepare(x.od, x.id);
+                if (!x) ui.toast('Pozvánka už neplatí.'); else if (adviceOf(x)) ui.toast(adviceOf(x)); else if (home.hra) ui.toast('Nejdřív dohraj rozehranou hru.'); else prepare(x.od, x.id);
             },
             close: () => { michani.close(); hledani.close(); leaveWait(); lobby.stop(); }
         };
     };
 
-    return { HUMAN, VERSION, nameOf, pageSize, waitText, create };
+    return { HUMAN, VERSION, versionText, nameOf, pageSize, waitText, create };
 });

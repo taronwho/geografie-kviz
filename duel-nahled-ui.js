@@ -5,6 +5,7 @@
 //   loss = [moje, soupeřova] výdrž, kterou hrdinové ztratí za poražené tvory, end = 'win' | 'loss' | 'draw' | '' (85.44).
 // - chip(výsledek) = štítek na kartě cíle (nahoře cíl, dole hráčův tvor), panel(výsledek) = věty uprostřed, když šipka míří na cíl,
 //   say(výsledek) = totéž slovy pro čtečku.
+// - warn(stav, karta) = věta u karty z ruky, když by teď její účinek přišel nazmar nebo by hrdina ztratil výdrž za prázdný balíček.
 (function (root, factory) {
     const isNode = typeof module === 'object' && module.exports;
     const api = factory(
@@ -50,11 +51,28 @@
         const out = { target, lest, mine: fateOf(mine, ME, result), miss: has('miss'), moved: has('redirect'), end: Duel.resultFor(result.state, ME) };
         out.win = out.end === 'win';
         out.loss = [ME, FOE].map(s => result.events.filter(e => e.type === 'hit' && e.hero && e.why === 'ztrata' && e.side === s).reduce((n, e) => n + e.n, 0));
+        // Kdo si po výhře bere kartu z prázdného balíčku, stojí to jeho hrdinu výdrž
+        out.empty = result.events.filter(e => e.type === 'fatigue' && e.side === ME).reduce((n, e) => n + e.n, 0);
         const after = result.state.p[ME].board.find(c => c.u === u);
         out.opens = Boolean(after && after.op && !mine.op);
         if (other) out.foe = fateOf(other, FOE, result);
         else out.hero = { from: Math.max(0, foe.hp), to: Math.max(0, result.state.p[FOE].hp) };
         return out;
+    };
+
+    // --- Karta, která by teď přišla nazmar (85.46) ---
+    // Věta do panelu u karty z ruky, '' = nic zvláštního. Zase jen zkouška na kopii hry: zakryté Lsti soupeře v ní zůstanou zakryté
+    const IDLE = ['play', 'summon', 'knowledge'];
+    const warn = (state, card) => {
+        const kind = Duel.rules.kindOf(card.id);
+        if (kind === 'prostredi') return state.env && state.env.id === card.id ? 'Stejné Prostředí už platí.' : '';
+        const { events, error } = Duel.apply(Duel.view(state, ME), { type: 'play', u: card.u });
+        if (error) return '';
+        const lost = events.filter(e => e.type === 'fatigue' && e.side === ME).reduce((n, e) => n + e.n, 0);
+        if (lost) return `V balíčku nemáš dost karet, tvůj hrdina ztratí ${Texty.vydrze(lost)}.`;
+        if (events.some(e => !IDLE.includes(e.type)) || events.filter(e => e.type === 'summon').length > 1) return '';
+        if (kind === 'pomucka') return 'Karta by teď nic nezměnila.';
+        return kind === 'tvor' && Duel.rules.abOf({ id: card.id }).play ? 'Účinek po zahrání teď nemá na koho zapůsobit.' : '';
     };
 
     // --- Slova ---
@@ -74,9 +92,13 @@
     const heroText = (r) => (r.win ? 'Vyhraješ.' : r.moved ? 'Útok místo něj zasáhne tvora.' : r.hero.from === r.hero.to ? 'Neztratí nic.' : `Ztratí ${Texty.vydrze(r.hero.from - r.hero.to)}.`);
     const foeText = (r) => (r.hero ? heroText(r) : r.miss ? 'Útok ho mine.' : fateText(r.foe, { loss: r.loss[FOE], end: r.end, foe: true }));
     const mineText = (r) => fateText(r.mine, { loss: r.loss[ME], end: r.end });
-    const openText = (r) => (r.opens && !r.win ? `${Karta.nameOf(r.mine.id)} se odkryje. Do tvého příštího tahu se nebrání.` : '');
+    // Věty navíc: odkrytí po útoku na hrdinu a únava, když si vítěz bere kartu z prázdného balíčku
+    const notes = (r) => [
+        r.opens && !r.win ? `${Karta.nameOf(r.mine.id)} se odkryje. Do tvého příštího tahu se nebrání.` : '',
+        r.empty && !r.win ? `V balíčku nemáš další kartu, tvůj hrdina ztratí ${Texty.vydrze(r.empty)}${r.end === 'loss' ? ' a prohraješ' : ''}.` : ''
+    ].filter(Boolean);
     const nameOf = (r) => (r.hero ? 'Hrdina soupeře' : Karta.nameOf(r.foe.id));
-    const say = (r) => `Když ${Karta.nameOf(r.mine.id)} zaútočí: ${nameOf(r)}: ${foeText(r)} ${Karta.nameOf(r.mine.id)}: ${mineText(r)}${[openText(r), r.lest ? LEST : ''].filter(Boolean).map(x => ` ${x}`).join('')}`;
+    const say = (r) => `Když ${Karta.nameOf(r.mine.id)} zaútočí: ${nameOf(r)}: ${foeText(r)} ${Karta.nameOf(r.mine.id)}: ${mineText(r)}${[...notes(r), r.lest ? LEST : ''].filter(Boolean).map(x => ` ${x}`).join('')}`;
 
     // --- Obrázky ---
     const heart = () => img(`${ART}/stat-vydrz.webp`);
@@ -98,8 +120,8 @@
         const side = (art, name, from, to, text, bad) => `<div class="du-nahled-kdo${bad ? ' du-nahled-padne' : ''}">${art}<p><b>${esc(name)}</b>${change(from, to)}<small>${esc(text)}</small></p></div>`;
         const m = r.mine;
         const right = r.hero ? side(`<span class="du-tok du-tok-hero">${heroFace}</span>`, 'Hrdina soupeře', r.hero.from, r.hero.to, heroText(r), false) : side(face(r.foe), Karta.nameOf(r.foe.id), r.foe.from, r.foe.to, foeText(r), false);
-        return `<div class="du-nahled"><div class="du-nahled-oba">${side(face(m), Karta.nameOf(m.id), m.from, m.to, mineText(r), m.dead)}<i class="du-tok-to du-tok-utok"></i>${right}</div>${openText(r) ? `<p class="du-nahled-lest du-nahled-odkryje">${esc(openText(r))}</p>` : ''}${r.lest ? `<p class="du-nahled-lest">${LEST}</p>` : ''}</div>`;
+        return `<div class="du-nahled"><div class="du-nahled-oba">${side(face(m), Karta.nameOf(m.id), m.from, m.to, mineText(r), m.dead)}<i class="du-tok-to du-tok-utok"></i>${right}</div>${notes(r).map(text => `<p class="du-nahled-lest du-nahled-odkryje">${esc(text)}</p>`).join('')}${r.lest ? `<p class="du-nahled-lest">${LEST}</p>` : ''}</div>`;
     };
 
-    return { LEST, attack, fateText, say, chip, panel };
+    return { LEST, attack, warn, fateText, say, chip, panel };
 });

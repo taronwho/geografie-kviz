@@ -450,8 +450,8 @@ test('Karetní duel: změna tvorů, všichni jsou vidět najednou, přidání, v
         assert.equal(await tab.$$eval('.dv-free', all => all.length), K.RULES.CREATURES);
         assert.match(await tab.textContent('[data-ds="count"]'), /všichni jsou půjčení/);
         await tap(cheap);
-        assert.match(await tab.textContent('[data-dv-advice]'), /Moc slabých tvorů.*Vyměnit 5/s);
-        assert.equal(await tab.$$eval('.dv-weak', all => all.length), 5);
+        assert.match(await tab.textContent('[data-dv-advice]'), /Moc levných tvorů.*Vyměnit 3/s);
+        assert.equal(await tab.$$eval('.dv-weak', all => all.length), 3);
         await P.assertFits(tab, `${label} upozornění`);
         await shot(tab, `${label}-tvorove-upozorneni`);
         // Volba platí, i když hráč upozornění nechá být, a přehled ho ukáže taky. Balíček je přesto hotový
@@ -466,14 +466,14 @@ test('Karetní duel: změna tvorů, všichni jsou vidět najednou, přidání, v
         await tab.click('[data-duel-act="swap-weak"]');
         await tab.waitForFunction(() => !document.querySelector('[data-dv-advice]'));
         const prep = (await P.saved(tab)).prep;
-        assert.equal(prep.pick.length, 4);
+        assert.equal(prep.pick.length, 6);
         assert.deepEqual(prep.others, others, 'ostatní karty zůstaly');
-        assert.equal(prep.picks.flat().length, 8, 'na volná místa se hned půjčilo');
+        assert.equal(prep.picks.flat().length, 6, 'na volná místa se hned půjčilo');
         // Stejná náprava ve změně tvorů, žádný vlastní tvor a návrat k doporučené sestavě
         await tab.click('[data-duel-act="mine"]');
         await tap(cheap.filter(id => !prep.pick.includes(id)));
         await tab.click('[data-duel-act="swap-weak"]');
-        assert.equal((await list('in')).length, 4);
+        assert.equal((await list('in')).length, 6);
         await tap(await list('in'));
         await tab.click('[data-duel-act="confirm"]');
         await tab.waitForSelector('[data-duel="balicek"][data-ready="1"]');

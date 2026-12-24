@@ -33,9 +33,10 @@
         // to bylo 20, výš jen kvůli odkrytí a ztrátě výdrže za poražené tvory, 85.44)
         HERO_HP: 24,
         // Útok na hrdinu (85.44): kdo na něj zaútočí, je do svého dalšího tahu odkrytý (nebrání se a smí na něj i právě zahraný tvor).
+        // clear = neodkryje se, když soupeř nemá na poli žádného tvora (rozhodl uživatel 24. 12. 2026, 85.46)
         // loss = kolik výdrže ztratí hrdina za svého poraženého tvora, atk = o kolik silnější útok mají po správné odpovědi do konce tahu
         // tvorové na poli. Hra si pravidlo pamatuje od začátku (stav.od), null = hra bez odkrytí (tak se hrálo do 23. 12. 2026)
-        ODKRYTI: { loss: 2, atk: 1 },
+        ODKRYTI: { loss: 2, atk: 1, clear: true },
         // Lucerny: v n-tém tahu n, nejvýš 6, správná odpověď +1 jen v tomto tahu (85.2)
         MANA_MAX: 6,
         // Ruka nejvýš 7 (osmá dobraná karta se odhodí), pole nejvýš 4 tvorové a vejce, nejvýš 2 různé Lsti naráz
@@ -66,11 +67,13 @@
         // karet se vejde na telefon ve dvou řadách. 12 chybějících jsou 3 kola po 4 z 6
         BORROW_TIERS: ['B', 'V'], BORROW_WEIGHT: { B: 2, V: 1 }, DRAFT_RARE_MAX: 3, DRAFT_PICK_MAX: 4, DRAFT_EXTRA: 2,
         // Křivka cen balíčku (85.29, změřeno 22. 12. 2026): levný tvor stojí 1 až 2 lucerny, drahý 5 a víc. Do 5 levných je balíček
-        // vyrovnaný (47 až 53 % výher), se 6 klesá na 36 až 42 %, s 8 na 30 %, s 12 na 12 %. Doporučená sestava bere nejvýš CHEAP_BEST
-        // levných a HIGH_BEST drahých, upozornění se ukáže nad CHEAP_OK a HIGH_OK
-        CHEAP_BEST: 4, CHEAP_OK: 5, HIGH_BEST: 5, HIGH_OK: 7,
-        // Výdrž navíc u levného vlastního tvora přidá jen asi 0,8 % výher, u ostatních 2,7 %: do bodů pro bota se počítá touto částí
-        CHEAP_POINTS: 0.3,
+        // vyrovnaný (47 až 53 % výher), se 6 má asi 46 %, se 7 43 %, s 8 40 % a s 12 29 % (24. 12. 2026, 85.46). Půjčených se proto losuje
+        // nejvýš CHEAP_OK a v nabídce kola CHEAP_BEST. Vlastní levný tvor má výdrž navíc, takže těch se vyplatí až CHEAP_OWN: tolik jich
+        // bere doporučená sestava a nad ně se ukáže upozornění. Drahých bere nejvýš HIGH_BEST, upozornění je nad HIGH_OK
+        CHEAP_BEST: 4, CHEAP_OK: 5, CHEAP_OWN: 6, HIGH_BEST: 5, HIGH_OK: 7,
+        // Vlastní levný tvor přidá asi 2,0 % výher, ostatní 2,5 %. Do bodů pro bota se počítá touto částí: celý poměr (0,8) by hráče se
+        // silnými tvory srazil proti těžkým botům pod 42 % (85.46)
+        CHEAP_POINTS: 0.6,
         // Vzácnost druhů v balíčku bota, když UI nepošle skladbu hráče (Balicek.tiersOf): jako průměrný nováček s půjčenými kartami
         BOT_TIERS: { B: 7, V: 5, S: 0, L: 0 },
         // Ekonomie aury (kalous, husa): true = +1 výdrž zůstane, i když tvor s aurou odejde (rozhodnuto 22. 12. 2026)
@@ -193,7 +196,7 @@
         vazka: { g: 'bezob', t: 'V', c: 3, a: 3, h: 3, kw: ['rychly'], ab: { hunt: ['bezob'] }, role: 'rychlá lovkyně hmyzu' },
         svetluska: { g: 'bezob', t: 'V', c: 3, a: 3, h: 4, kw: [], ab: { start: { mana: 1 } }, role: 'víc luceren' },
         tarantule: { g: 'bezob', t: 'V', c: 4, a: 1, h: 3, kw: ['jed'], ab: { play: { entangle: true } }, role: 'zastaví útočníka' },
-        rohac: { g: 'bezob', t: 'V', c: 5, a: 2, h: 4, kw: ['hlidka', 'pancir'], ab: {}, role: 'nejtvrdší Hlídka' },
+        rohac: { g: 'bezob', t: 'V', c: 5, a: 2, h: 5, kw: ['hlidka', 'pancir'], ab: {}, role: 'nejtvrdší Hlídka' },
         snek: { g: 'bezob', t: 'V', c: 3, a: 2, h: 3, kw: ['pancir', 'noface'], ab: { end: { grow: 1 } }, role: 'rostoucí zeď' },
         rumenice: { g: 'bezob', t: 'V', c: 3, a: 3, h: 4, kw: [], ab: { thorns: 1 }, role: 'trest za útok' },
         tesarik: { g: 'bezob', t: 'V', c: 3, a: 2, h: 3, kw: ['skryty'], ab: { vedeni: { atk: 2 } }, role: 'skrytý úder za vědění' },

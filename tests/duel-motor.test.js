@@ -96,8 +96,8 @@ test('nasazení: balíky, rejstřík i otisk pro telefon, staré balíky zmizí 
         assert.deepEqual(fs.readdirSync(dir).sort(), ['duel-motor.json', built.motor.file, built.priprava.file, 'duel-verze.js'].sort());
         assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir, 'duel-motor.json'), 'utf8')), { motor: built.motor.otisk, priprava: built.priprava.otisk });
         for (const kind of ['motor', 'priprava']) assert.equal(Motor.hashOf(fs.readFileSync(path.join(dir, Motor.fileOf(kind, index[kind])), 'utf8')), index[kind]);
-        assert.equal(require(path.join(dir, 'duel-verze.js')).MOTOR, index.motor);
-        assert.equal(require('../duel-verze.js').MOTOR, '', 'v repozitáři je prázdný');
+        assert.deepEqual(require(path.join(dir, 'duel-verze.js')), { MOTOR: index.motor, PRIPRAVA: index.priprava });
+        assert.deepEqual(require('../duel-verze.js'), { MOTOR: '', PRIPRAVA: '' }, 'v repozitáři jsou prázdné');
     } finally { fs.rmSync(dir, { recursive: true, force: true }); }
     const yml = fs.readFileSync(path.join(ROOT, '.github/workflows/pages.yml'), 'utf8');
     assert.ok(yml.indexOf('node scripts/duel-motor.js _site/app') > yml.indexOf('_site/app/sw.js'));

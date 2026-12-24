@@ -30,11 +30,17 @@
     const hasRoom = (id, list) => !KIND_MAX[kindOf(id)] || count(list, x => kindOf(x) === kindOf(id)) < KIND_MAX[kindOf(id)];
     // Karty nad strop druhu vypadnou (třeba z příliš starého uložení)
     const capped = (list) => list.reduce((out, id) => (hasRoom(id, out) ? [...out, id] : out), []);
-    // n karet k těm, které už v balíčku jsou (have). pool = z čeho se losuje
-    const others = (seed, n, have = [], pool = K.OTHER_IDS) => {
+    const takeOthers = (order, n, have = []) => {
         const out = [];
-        for (const id of mix(pool.filter(x => !have.includes(x)), seed, 'ostatni')) if (out.length < n && hasRoom(id, [...have, ...out])) out.push(id);
+        for (const id of order) if (out.length < n && hasRoom(id, [...have, ...out])) out.push(id);
         return out;
+    };
+    // n karet k těm, které už v balíčku jsou (have). pool = z čeho se losuje
+    const others = (seed, n, have = [], pool = K.OTHER_IDS) => takeOthers(mix(pool.filter(x => !have.includes(x)), seed, 'ostatni'), n, have);
+    // Šest karet bota (duel-boti.js): taky ze všech, jen oblíbený druh jeho povahy přichází častěji. weight = { druh: kolikrát navíc }
+    const othersOf = (seed, n, weight = {}) => {
+        const order = K.OTHER_IDS.map(id => ({ id, x: -Math.log(1 - Duel.rndKey(seed, `los|bot|${id}`)) / (1 + (weight[kindOf(id)] || 0)) })).sort((a, b) => a.x - b.x);
+        return takeOthers(order.map(c => c.id), n);
     };
 
     // --- Půjčení tvorové ---
@@ -69,10 +75,10 @@
     const fromOffer = (seed, offer, n, have, round) => { const picked = takeCreatures(mix(offer, seed, `kolo${round}`), n, have); return offer.filter(id => picked.includes(id)); };
 
     // --- Vlastní tvorové ---
-    // Dospělí se do balíčku dávají všichni. Kdo jich má víc, než se vejde (12, z nich nejvýš CHEAP_BEST levných a HIGH_BEST drahých jako
+    // Dospělí se do balíčku dávají všichni. Kdo jich má víc, než se vejde (12, z nich nejvýš CHEAP_OWN levných a HIGH_BEST drahých jako
     // v doporučené sestavě), dostane náhodné z nich, ne pořád ty nejsilnější. Vrací druhy v pořadí síly
     const adults = (entries) => Object.keys(Balicek.ownBySpecies(entries));
-    const fits = (id, list, n = R.CREATURES) => list.length < n && !(isCheap(id) && count(list, isCheap) >= R.CHEAP_BEST) && !(isHigh(id) && count(list, isHigh) >= R.HIGH_BEST);
+    const fits = (id, list, n = R.CREATURES) => list.length < n && !(isCheap(id) && count(list, isCheap) >= R.CHEAP_OWN) && !(isHigh(id) && count(list, isHigh) >= R.HIGH_BEST);
     const own = (seed, entries, n = R.CREATURES) => {
         const all = adults(entries);
         const picked = mix([...all].sort(), seed, 'vlastni').reduce((out, id) => (fits(id, out, n) ? [...out, id] : out), []);
@@ -86,5 +92,5 @@
         return all.every(id => pick.includes(id)) || own('', entries).length === all.length ? null : pick.length;
     };
 
-    return { CHEAP_MIN, KIND_MAX, hasRoom, capped, others, rounds, fromOffer, own, ownCount };
+    return { CHEAP_MIN, KIND_MAX, hasRoom, capped, others, othersOf, rounds, fromOffer, own, ownCount };
 });

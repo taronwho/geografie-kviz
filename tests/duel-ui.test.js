@@ -244,18 +244,18 @@ test('volba vlastních tvorů: upozornění na slabou a drahou sestavu a výměn
     const high = byCost(c => c >= 5).slice(0, 9);
     const cards = (ids) => ids.map(id => ({ id, own: true, st: 1, src: 'tvor' }));
     const weak = Vyber.adviceOf(cards(cheap));
-    assert.equal(weak.title, 'Moc slabých tvorů');
-    assert.equal(weak.button, 'Vyměnit 5');
+    assert.equal(weak.title, 'Moc levných tvorů');
+    assert.equal(weak.button, 'Vyměnit 3');
     assert.equal(Vyber.adviceOf(cards(high)).title, 'Moc drahých tvorů');
     assert.equal(Vyber.adviceOf(cards(high)).button, 'Vyměnit 4');
-    assert.equal(Vyber.adviceOf(cards(cheap.slice(0, 5))), null);
+    assert.equal(Vyber.adviceOf(cards(cheap.slice(0, R.CHEAP_OWN))), null);
     const state = nestWith(cheap);
     const prep = { seed: 'slabi', foe: 'oriska', step: 'prehled', pick: cheap, picks: [], others: [] };
     const p = Vyber.plan(state, P.DAY, prep);
     const advice = Vyber.adviceOf(p.own);
     const better = Vyber.plan(state, P.DAY, { ...prep, ...Vyber.withPick(p, prep, p.own.map(c => c.id).filter(id => !advice.drop.includes(id))) });
-    assert.equal(better.own.length, 4);
-    assert.equal(better.missing, 8);
+    assert.equal(better.own.length, 6);
+    assert.equal(better.missing, 6);
     assert.equal(Vyber.adviceOf(better.own), null);
 });
 

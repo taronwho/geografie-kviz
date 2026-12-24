@@ -172,7 +172,7 @@ test('výběr hrdiny: co okno slibuje, to engine dělá (výdrž obou stran, po�
             }
             for (const action of [{ type: 'topic', i: 0 }, { type: 'answer', correct: false }, { type: 'end' }]) { const r = D.apply(st, action); assert.equal(r.error, ''); st = r.state; }
         }
-        assert.match(rows.obory, hero.ob.length ? /^Obor(y)?: .*Jeden ze tří okruhů v tahu je z / : /^Žádný obor/);
+        assert.match(rows.obory, hero.ob.length ? /^Obor(y)?: .*Dokud v (něm|nich) zbývají okruhy, je z (něj|nich) jeden ze tří v tahu/ : /^Žádný obor/);
     }
     // Nejvyšší výdrž v textu platí a Pouto ani Moudrost ji nepřekročí
     assert.match(Texty.heroRows(H.heroStats(H.heroes(s, DAY)[0]))[0].text, new RegExp(`nejvýš na ${D.heroHpOf(5)}\\.`));
