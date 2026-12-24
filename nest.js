@@ -251,10 +251,12 @@
     // Fáze ptáků, kteří nejsou sovy (holátko jako u sov, dál jako tvorové)
     const BIRD_PHASES = ['Vejce', 'Holátko', 'Mládě', 'Odrostlé mládě', 'Dospívající', 'Dospělý'];
     const phaseNames = (sp) => (isBirdSp(sp) ? BIRD_PHASES : (isSuperSp(sp) || isReptileSp(sp) || isBugSp(sp)) ? CREATURE_PHASES.map((name, i) => (i === 5 && SPECIES[sp].g === 'f' ? 'Dospělá' : name)) : PHASES);
-    // Názvy fází konkrétního tvora: dospělost podle jeho pohlaví („Dospělý“ u samečka sovy, „Dospělá“ u samičky dráčka); vejce podle druhu
+    // Názvy fází konkrétního tvora: dospělost podle jeho pohlaví („Dospělý“ u samečka sovy, „Dospělá“ u samičky dráčka)
     const phaseNamesOf = (c) => {
+        // Vejce jen podle vzhledu (super vzácné „Mláďátko“, ostatní „Holátko“): podle druhu by napovědělo, kdo se vylíhne
+        if (c && !c.hatched) return isSuperEgg(c.eg) ? CREATURE_PHASES : PHASES;
         const names = phaseNames(c && c.sp);
-        if (!c || !c.hatched || !c.sp) return names;
+        if (!c || !c.sp) return names;
         const adult = isMasc(c) ? 'Dospělý' : 'Dospělá';
         return names[5] === adult ? names : names.map((name, i) => (i === 5 ? adult : name));
     };
@@ -498,18 +500,20 @@
     // Kde tvor bydlí (c.w): hnízdo, Vánoční krmítko (jen Vánoční tvor, SPECIES[…].home), nebo speciální domov (docs/sovicka/
     // 72-specialni-domovy.md, nest-domovy.js: každý speciální tvor má svůj, třeba Jezírko nebo Sopečnou jeskyni). Super vzácné vejce
     // zná svůj druh už od vzniku (c.sp), takže i vejce ví, kam patří.
+    // Vejce, u kterého je předem dané, kdo se vylíhne, se zahřívá v Tajemném hnízdě (tajne1, tajne2 a dál, až za ostatními místy) a domov
+    // se ukáže až při líhnutí, ať je vylíhnutí vždy překvapení (nest-domovy.js secretEgg).
     // Pořadí míst zleva doprava (posun obrazovky do strany, nest-ui.js switchTo): hnízdo v dubu, další hnízda ze stavby (docs/SOVICKA.md
     // oddíl 25: lípa u potoka, skalní výklenek), Vánoční krmítko a domovy v pořadí tabulky. Ve stavěném hnízdě může bydlet kdokoli, kdo
     // bydlí v hnízdě, jen když je postavené (builtHomes); krmítko je jen pro Vánočního tvora, domov pro jeho tvory a hosty.
-    const HOMES = ['nest', 'lipa', 'skala', 'krmitko', ...Domovy.DOMOV_IDS];
+    const HOMES = ['nest', 'lipa', 'skala', 'krmitko', ...Domovy.DOMOV_IDS, ...Domovy.TAJNE_IDS];
     const SITES = ['lipa', 'skala'];
     const NESTS = ['nest', ...SITES];
     const DOMOV_IDS = Domovy.DOMOV_IDS;
-    const isDomov = Domovy.isDomov;
+    const { isDomov, isTajne, TAJNE_IDS } = Domovy;
     const homeOf = (sp) => (SPECIES[sp] && SPECIES[sp].home) || Domovy.domovOf(sp) || 'nest';
     // Druh místa, kde tvor bydlí: 'nest' (kterékoli hnízdo), 'krmitko', nebo id domova
     const placeOf = (c) => homeOf(c && c.sp);
-    const kindOf = (place) => (place === 'krmitko' || isDomov(place) ? place : 'nest');
+    const kindOf = (place) => (place === 'krmitko' || isDomov(place) ? place : isTajne(place) ? 'tajne' : 'nest');
     // Popis super vejce (jen jak vypadá, tvora neprozradí; i vejce, které vzniklo dřív s jiným tvorem, popisuje samo sebe)
     const eggHint = (c) => {
         const shape = c && EGG_SHAPES[c.eg.s];
@@ -962,7 +966,7 @@
             grown: cleanDays(raw.grown, 120), gn: num(raw.gn, 1000), boost: cleanDays(raw.boost, 120),
             done: cleanDayMap(raw.done, ALL_NEEDS), sick: cleanDayMap(raw.sick, ILL_IDS), cured: cleanDayMap(raw.cured, ILL_IDS),
             name: cleanName(raw.name), nameAt: num(raw.nameAt, 1e13), pet: isDay(raw.pet) ? raw.pet : '',
-            w: WHERE.includes(raw.w) ? raw.w : 'sklad', at: num(raw.at, 1e13), adult: isDay(raw.adult) ? raw.adult : '',
+            w: WHERE.includes(raw.w) ? Domovy.tajneIn(raw.w, raw.tj) : 'sklad', at: num(raw.at, 1e13), adult: isDay(raw.adult) ? raw.adult : '',
             end: ENDS.includes(raw.end) ? raw.end : '', endDay: isDay(raw.endDay) ? raw.endDay : '', endCare: isDay(raw.endCare) ? raw.endCare : '',
             pe: Number.isInteger(raw.pe) && raw.pe >= 0 && raw.pe < MAX_PERCH ? raw.pe : -1, peAt: num(raw.peAt, 1e13)
         };
@@ -1073,6 +1077,8 @@
         state.start = isDay(v.start) ? v.start : '';
         if (isObject(v.offer)) state.offer = { n: num(v.offer.n, 10), next: isDay(v.offer.next) ? v.offer.next : '' };
         if (isObject(v.c)) for (const [id, raw] of Object.entries(v.c)) { if (!ID.test(id)) continue; const c = cleanCreature(raw); if (c) state.c[id] = c; }
+        // Vejce z domova do Tajemného hnízda (uložení před 23. 12. 2026, starší zařízení)
+        seatEggs(state);
         if (isObject(v.x)) for (const [id, day] of Object.entries(v.x)) if (ID.test(id) && isDay(day)) { state.x[id] = day; delete state.c[id]; }
         if (isObject(v.g)) for (const [key, raw] of Object.entries(v.g)) { if (!GKEY.test(key)) continue; const grant = cleanGrant(raw); if (grant) state.g[key] = grant; }
         if (isObject(v.dev)) {
@@ -1179,7 +1185,13 @@
         return state;
     };
     // Do účtu bez místních polí (id zařízení, dnešní počítadlo tréninku) a bez stop zkoušky
-    const forAccount = (state) => { const out = withoutTrial(clone(parse(state))); delete out.me; delete out.play; return out; };
+    // (Tajemné hnízdo se do účtu píše jako dosavadní místo s číslem tj, ať mu rozumí starší verze i server; parse ho vrátí)
+    const forAccount = (state) => {
+        const out = withoutTrial(clone(parse(state)));
+        delete out.me; delete out.play;
+        for (const c of Object.values(out.c)) Domovy.tajneOut(c, isAdult(c));
+        return out;
+    };
     const isEmpty = (state) => !Object.keys(state.c).length && !state.offer.n && !Object.keys(state.g).length;
 
     // --- Čas: dny hlídání se nepočítají ---
@@ -1911,7 +1923,10 @@
         c.at = now;
         if (!c.hatched) { c.w = 'sklad'; c.st = today; } else if (isAdult(c)) { c.w = 'forest'; c.adult = c.adult || today; } else c.w = 'wait';
     };
+    // Vejce ležící v domově či dvě na jednom místě se rozsadí po Tajemných hnízdech (nest-domovy.js seatEggs). Mládě, které o svůj domov
+    // přišlo sloučením (na dvou zařízeních se do něj vylíhli dva), počká v Tajemném hnízdě, kde o něj hráč může dál pečovat.
     const resolveNest = (state, today, now) => {
+        seatEggs(state);
         for (const place of HOMES) {
             const here = () => Object.keys(state.c).filter(id => state.c[id].w === place);
             // (do nepostaveného hnízda nikdo nepatří: poškozený stav, nebo starší zařízení bez stavby; kdo smí kde bydlet, nest-domovy.js
@@ -1921,7 +1936,11 @@
             if (ids.length <= 1) continue;
             const rank = (c) => (isAdult(c) ? -1 : growth(c));
             ids.sort((a, b) => rank(state.c[b]) - rank(state.c[a]) || (lastCare(state.c[b]) > lastCare(state.c[a]) ? 1 : lastCare(state.c[b]) < lastCare(state.c[a]) ? -1 : a < b ? -1 : 1));
-            for (const id of ids.slice(1)) moveAside(state.c[id], today, now);
+            for (const id of ids.slice(1)) {
+                const c = state.c[id];
+                const free = isDomov(place) && c.hatched && !isAdult(c) ? freeTajne(state) : '';
+                if (free) { c.w = free; c.at = now; } else moveAside(c, today, now);
+            }
         }
     };
 
@@ -2006,8 +2025,8 @@
         const item = ITEMS[itemId];
         if (!c || !item || !item.boost) return fail(input, 'Tohle není urychlovač.');
         if (item.boost === 'egg' ? c.hatched || hatchReady(c) : !c.hatched || phaseOf(c) >= 5) return fail(input, item.boost === 'egg' ? 'Teplý kámen pomůže jen vejci.' : isCreatureSp(c.sp) ? 'Tohle pomůže jen vylíhnutému mláděti.' : 'Tohle pomůže jen vylíhnuté sovičce.');
-        if (c.boost.includes(today)) return fail(input, isMasc(c) ? 'Dnes už dostal jeden urychlovač.' : 'Dnes už dostala jeden urychlovač.');
-        if (sickList(c).length) return fail(input, isMasc(c) ? 'Nejdřív ho vyléč.' : 'Nejdřív ji vyléč.');
+        if (c.boost.includes(today)) return fail(input, !c.hatched ? 'Dnes už vejce jeden posilovač dostalo.' : isMasc(c) ? 'Dnes už dostal jeden urychlovač.' : 'Dnes už dostala jeden urychlovač.');
+        if (sickList(c).length) return fail(input, !c.hatched || isMasc(c) ? 'Nejdřív ho vyléč.' : 'Nejdřív ji vyléč.');
         if (!(balance(state).items[itemId] > 0)) return fail(input, 'Tenhle předmět nemáš.');
         useItem(state, itemId);
         autoPhaseCard(state, id, today);
@@ -2035,9 +2054,10 @@
         const gift = grant(state, `spanek|${id}`, today, { i: SLEEP_START });
         // Schopnosti (oddíl 23): 4 vlastnosti po pírku, jiskry ode dneška, znamení dne vylíhnutí a sériové číslo
         ensureSkills(state, id, c, today, false);
-        // Mládě v hnízdě na stromě, které patří do domova (speciální tvor ze vzácného vejce, host), se hned přestěhuje, je-li volný
-        const moved = hatchHome(state, id, today, now);
-        return { state, ok: true, id, sleep: Boolean(gift), sign: signOf(c), moved, cuckoo: born.cuckoo };
+        // Teprve teď se ukáže domov: mládě, které patří do domova (speciální tvor, host), se hned přestěhuje, je-li volný; moved = kam šlo,
+        // left = dospělý, který mu ustoupil do lesa, wait = obsazený domov, na který čeká, fresh = domov, který hráč ještě neměl
+        const home = hatchHome(state, id, today, now);
+        return { state, ok: true, id, sleep: Boolean(gift), sign: signOf(c), moved: home.place, left: home.left, wait: home.wait, fresh: home.fresh, cuckoo: born.cuckoo };
     };
     // Přejmenování (rename, cancelRename) je v nest-jmeno.js: mládě hned, dospělý si 14 dní zvyká (oddíl 41)
     const pet = (input, id, today) => {
@@ -2389,28 +2409,34 @@
         return eggs;
     };
 
-    // Nové vejce Vánočního tvora jde rovnou do Vánočního krmítka (hnízdo navíc: hráč ho vychovává vedle hnízda), vejce speciálního
-    // tvora od DOMOVY_FROM rovnou do jeho domova (docs/sovicka/72-specialni-domovy.md). Dospělý obyvatel se přestěhuje do Sovího
-    // lesa (nic nepotřebuje, nikdy neodletí); vejce nebo mládě, o které se hráč stará (i host v domově), zůstane a nové vejce počká
-    // ve skladu (super vzácné nikdy nevychladne). Vrací { place: místo | 'sklad', moved: id dospělého, který šel do lesa }.
-    // Super vzácné vejce za lepší věc, sérii, truhlu a turnaj jde od DOMOVY_FROM rovnou do svého volného domova (deliverEgg) a Mudrlant
-    // k němu přidá 2 dečky do odměny (content). Vrací { place, moved } jako deliverEgg.
+    // Nové Vánoční vejce jde rovnou do Vánočního krmítka (hnízdo navíc: hráč ho vychovává vedle hnízda); dospělý obyvatel se přestěhuje
+    // do Sovího lesa (nic nepotřebuje, nikdy neodletí), vejce nebo mládě, o které se hráč stará, zůstane a nové vejce počká ve skladu.
+    // Ostatní super vzácná vejce jdou od DOMOVY_FROM rovnou do Tajemného hnízda (docs/sovicka/72-specialni-domovy.md), vždy a bez
+    // ohledu na to, jestli je domov tvora volný: čekání ve skladu nebo odchod dospělého by prozradily, kdo se vylíhne.
+    // Vrací { place: místo | 'sklad', moved: id dospělého, který šel z krmítka do lesa }.
+    // Super vzácné vejce za lepší věc, sérii, truhlu a turnaj (superHome): Mudrlant k němu do Tajemného hnízda přidá 2 dečky do odměny
+    // (content). Vrací { place, moved } jako deliverEgg.
     const superHome = (state, eggId, today, now, content) => {
         const home = deliverEgg(state, eggId, today, now);
-        if (isDomov(home.place)) content.i = { ...(content.i || {}), [WARM_ITEM]: ((content.i || {})[WARM_ITEM] || 0) + WARM_START };
+        if (isTajne(home.place)) content.i = { ...(content.i || {}), [WARM_ITEM]: ((content.i || {})[WARM_ITEM] || 0) + WARM_START };
         return home;
     };
-    // Dečky k vejci: Vánoční vejce vždy (jako dřív), vejce, které šlo rovnou do domova, taky (hráč ho do domova nevkládal sám)
-    const warmGift = (c, home) => Boolean(c) && (placeOf(c) === 'krmitko' || (isDomov(home.place) && home.place === c.w));
+    // Dečky k vejci: Vánoční vejce vždy (jako dřív), vejce, které šlo rovnou do Tajemného hnízda, taky (hráč ho tam nevkládal sám)
+    const warmGift = (c, home) => Boolean(c) && (placeOf(c) === 'krmitko' || (isTajne(home.place) && home.place === c.w));
     const deliverEgg = (state, id, today, now) => {
         const c = state.c[id];
-        const home = c ? placeOf(c) : '';
-        if (!c || c.w !== 'sklad' || (home !== 'krmitko' && !(isDomov(home) && today >= Domovy.DOMOVY_FROM))) return { place: c ? c.w : '', moved: '' };
-        const cur = homeId(state, home);
+        if (!c || c.w !== 'sklad') return { place: c ? c.w : '', moved: '' };
+        if (secretEgg(c)) {
+            const free = today >= Domovy.DOMOVY_FROM ? freeTajne(state) : '';
+            if (free) { c.w = free; c.st = ''; c.at = now; }
+            return { place: c.w, moved: '' };
+        }
+        if (placeOf(c) !== 'krmitko') return { place: c.w, moved: '' };
+        const cur = homeId(state, 'krmitko');
         if (cur && !isAdult(state.c[cur])) return { place: 'sklad', moved: '' };
         if (cur) { const o = state.c[cur]; o.w = 'forest'; o.at = now; o.pe = -1; o.peAt = now; o.adult = o.adult || today; }
-        c.w = home; c.st = ''; c.at = now;
-        return { place: home, moved: cur };
+        c.w = 'krmitko'; c.st = ''; c.at = now;
+        return { place: 'krmitko', moved: cur };
     };
 
     // --- Turnaj: vítěz často dostane vzácné vejce (app.js volá po skončení turnaje; klíč turnaje, takže jen jednou i na více zařízeních) ---
@@ -2530,10 +2556,9 @@
         const now = ctx.now || Date.now();
         const eggId = `p-${season}-${hash(`${seed}|${key}`).toString(36)}`.slice(0, 40);
         if (!addSuperEgg(state, seed, eggId, today, now, MIDNIGHT_EGG)) return { state: input, grant: null };
-        // Do volného hnízda, od DOMOVY_FROM do domova (želvička: písečná pláž, docs/sovicka/72-specialni-domovy.md)
+        // Do volného hnízda, od DOMOVY_FROM do Tajemného hnízda (docs/sovicka/72-specialni-domovy.md)
         const egg = state.c[eggId];
-        const domov = isDomov(placeOf(egg)) && today >= Domovy.DOMOVY_FROM;
-        const free = domov ? (started(input) ? freeHome(state, placeOf(egg)) : placeOf(egg)) : started(input) ? freeHome(state, 'nest') : 'nest';
+        const free = secretEgg(egg) && today >= Domovy.DOMOVY_FROM ? freeTajne(state) : started(input) ? freeHome(state, 'nest') : 'nest';
         const toNest = Boolean(free);
         if (toNest) { state.c[eggId].w = free; state.c[eggId].st = ''; }
         state.start = state.start || today;
@@ -2603,7 +2628,7 @@
         homeId, HOMES, inHome, isAdult, isCreatureSp, isDay, isMasc, ITEM_IDS, ITEMS, kindOf, lastCare, maxDay, needsOf, NESTS, newCreature, phaseOf,
         placeOf, rollExtraCard, SPECIES, spend, STORE_MAX, stored, freeHome: (...args) => freeHome(...args),
         siteBuilt: (...args) => siteBuilt(...args), placeFor: (...args) => placeFor(...args), canPlace: (...args) => canPlace(...args),
-        isDomov, DOMOVY: Domovy.DOMOVY
+        kindFor: (...args) => kindFor(...args), isDomov, isTajne, DOMOVY: Domovy.DOMOVY
     });
     // Soví les: do lesa a domů, vypuštění, větve, dárky a úroveň moudrosti (docs/SOVICKA.md oddíly 14 a 26; nest-les.js)
     const {
@@ -2637,7 +2662,7 @@
         eggName, eggTier, fail, formsOf, GIFT_KEY, grant, growOf, growth, has, hasColors, hash, HOMES, ID, inHome, isAdult, isDay, isObject,
         isLegendSp, isPaintSp, isReadySp, isSuperEgg, ITEM_IDS, ITEMS, lastCare, maxDay, minDay, num, OWL_NEEDS, placeOf, rankOf, SB_KEY, SPECIES, SPECIES_IDS, stored,
         tradeColorOk, waiting, forest: (...args) => forest(...args), freeHome: (...args) => freeHome(...args),
-        placeFor: (...args) => placeFor(...args), isDomov, DOMOVY: Domovy.DOMOVY, realIn,
+        placeFor: (...args) => placeFor(...args), isDomov, isTajne, DOMOVY: Domovy.DOMOVY, realIn,
         isLegendEgg: (...args) => isLegendEgg(...args), mergeCreature: (...args) => mergeCreature(...args),
         giftRowIn: (...args) => giftRowIn(...args), packMarketIn, packOfferView,
         boxMarketIn: (...args) => boxMarketIn(...args), boxOfferView: (...args) => boxOfferView(...args), isBugSp, sbTier, wasSuper
@@ -2675,11 +2700,11 @@
     // Páry v Sovím lese, vejce od páru, adopce, rodokmen a návštěvy rodičů (docs/SOVICKA.md oddíl 37; nest-par.js)
     const {
         EGG_EVERY, INHERIT, INHERIT_SHINY, PAIR_COURT, PAIR_POUTO, PAIR_SAME, PAIR_SPREAD, VISIT_CHANCE, VISIT_GIFT, VISIT_STAY, cleanPar,
-        devPair, devPairEgg, devVisit, greetVisit, keepsWarm, kidsOf, mergePar, originOf, pairInfo, pairNews, pairOf, pairs, pairSp, parColor, pedigree,
+        devPair, devPairEgg, devVisit, greetVisit, keepsWarm, kidsOf, knownEgg, mergePar, originOf, pairInfo, pairNews, pairOf, pairs, pairSp, parColor, pedigree,
         seeNews, seedMark, settlePairs, sexOf, sexSign, sexWord, visitOf
     } = Par.create({
         addCreature, addDays, cleanName, clone, COLOR_IDS, COLORS, colorsFor, creatureSex, eggSpec, ensureSeed, fail, FIXED_SEX, forestSlots, GAME_ITEMS,
-        grant, growOf, has, hash, ID, inHome, inSit, isAdult, isDay, isObject, isReadySp, isSuperSp, maxDay, minDay, newCreature, PERCHES, pickWeighted,
+        grant, growOf, has, hash, ID, inHome, inSit, isAdult, isDay, isObject, isReadySp, isSuperSp, isTajne, maxDay, minDay, newCreature, PERCHES, pickWeighted,
         rand, rollColor, SPECIES, SPECIES_IDS, STORE_MAX, stored, devDone: (...args) => devDone(...args), serialOf: (...args) => serialOf(...args),
         traitsOf: (...args) => traitsOf(...args)
     });
@@ -2694,6 +2719,19 @@
     // --- Sloučení dvou stavů (zařízení a účet): nic se neztratí ---
     const unionDays = (a, b, max) => [...new Set([...a, ...b])].sort().slice(-max);
     const maxMap = (a, b) => { const out = { ...a }; for (const [k, v] of Object.entries(b)) out[k] = maxDay(out[k], v); return out; };
+    // Kde tvor je, když ho obě strany přesunuly naposledy ve stejný čas (starší verze neznámé místo zapsala jako sklad a Tajemné hnízdo
+    // vidí jako sklad, čekání nebo les): skutečné místo má přednost před skladem, domov vylíhnutého tvora před Tajemným hnízdem, ze dvou
+    // Tajemných hnízd to s menším číslem. Vychází na obou zařízeních stejně, takže se tvor nestěhuje tam a zpět.
+    const sameTimePlace = (x, y) => {
+        if (x.w === y.w) return x.w;
+        if (isTajne(x.w) && isTajne(y.w)) return HOMES.indexOf(x.w) < HOMES.indexOf(y.w) ? x.w : y.w;
+        for (const [a, b] of [[x.w, y.w], [y.w, x.w]]) {
+            if (b === 'sklad' && HOMES.includes(a)) return a;
+            if (isTajne(a) && ['wait', 'forest'].includes(b)) return a;
+            if (isTajne(b) && HOMES.includes(a)) return a;
+        }
+        return x.w;
+    };
     const mergeCreature = (x, y) => {
         const newer = y.at > x.at ? y : x;
         const out = {
@@ -2701,7 +2739,7 @@
             grown: unionDays(x.grown, y.grown, 120), gn: Math.max(x.gn, y.gn), boost: unionDays(x.boost, y.boost, 120),
             done: maxMap(x.done, y.done), sick: maxMap(x.sick, y.sick), cured: maxMap(x.cured, y.cured),
             name: y.nameAt > x.nameAt ? y.name : x.name || y.name, nameAt: Math.max(x.nameAt, y.nameAt), pet: maxDay(x.pet, y.pet),
-            w: y.at === x.at && [x.w, y.w].includes('sklad') && HOMES.includes(x.w === 'sklad' ? y.w : x.w) ? (x.w === 'sklad' ? y.w : x.w) : newer.w, at: newer.at, adult: minDay(x.adult, y.adult), end: newer.end, endDay: newer.endDay, endCare: newer.endCare,
+            w: y.at === x.at ? sameTimePlace(x, y) : newer.w, at: newer.at, adult: minDay(x.adult, y.adult), end: newer.end, endDay: newer.endDay, endCare: newer.endCare,
             pe: y.peAt > x.peAt ? y.pe : x.pe, peAt: Math.max(x.peAt, y.peAt)
         };
         // Pamlsky: sjednocené dny (stejný den z obou zařízení: ten dřív v abecedě, ať je výsledek všude stejný); barva: kdo ji má
@@ -2955,7 +2993,11 @@
     const DEV_NEGLECT = [[0, 'V pořádku'], [3, 'Smutná'], [5, 'Nemocná'], [8, 'Poslední varování'], [13, 'Hrozí odlet'], [14, 'Odletí']];
     const devDone = (state, today, now) => { const after = settle(state, today, now); return { state: after.state, ok: true, events: after.events }; };
     // place: s kým nástroj pracuje – hnízdo ('nest'), nebo Vánoční krmítko ('krmitko'); panel ho bere z obrazovky, ze které se otevřel
-    const devNest = (state, place = 'nest') => { const id = homeId(state, place); return id ? [id, state.c[id]] : [null, null]; };
+    // (prázdný domov: vejce, které se z něj zahřívá v Tajemném hnízdě, ať jde nástrojem dorůst i tvor v domově)
+    const devNest = (state, place = 'nest') => {
+        const id = homeId(state, place) || (isDomov(place) ? TAJNE_IDS.map(p => homeId(state, p)).find(k => k && placeOf(state.c[k]) === place) || '' : '');
+        return id ? [id, state.c[id]] : [null, null];
+    };
     // Vejce z vývojáře: { s: tvar, c: barva, sp: druh, který se vylíhne ('' = podle vejce), re: 1 = realistické vejce (oddíl 82) }.
     // Realistické vejce vzniká jako každé nové (realAttach): sp je druh podle vzhledu, bez sp základní los. V c.sp zůstane prázdno jako
     // u vejce ze hry, takže vejce sedí v hnízdě, dokud se nevylíhne, a druh prozradí jen vzhled. Bez zadaného tvaru dostane nátěr losem.
@@ -2984,7 +3026,7 @@
         const id = `dev-${now.toString(36)}`;
         ensureSeed(state);
         const egg = devNewEgg(state, id, spec, today, 'nest', now);
-        egg.w = HOMES.includes(place) && canPlace(state, egg, place) && siteBuilt(state, place) ? place : placeOf(egg);
+        egg.w = HOMES.includes(place) && canPlace(state, egg, place) && siteBuilt(state, place) ? place : secretEgg(egg) ? freeTajne(state) || TAJNE_IDS[0] : placeOf(egg);
         const [, old] = devNest(state, egg.w);
         if (old) { old.at = now; if (!old.hatched) { old.w = 'sklad'; old.st = today; } else if (isAdult(old)) old.w = 'forest'; else old.w = 'wait'; }
         state.c[id] = egg;
@@ -3006,7 +3048,14 @@
             delete c.ps;
         } else {
             const p = Math.max(1, Math.min(5, Number(phase) || 1));
-            if (!c.hatched) { c.hatched = today; const born = hatchSpecies(state, id, c); c.sp = born.sp; if (born.cuckoo) c.re = { ...c.re, u: 1 }; }
+            if (!c.hatched) {
+                c.hatched = today;
+                const born = hatchSpecies(state, id, c);
+                c.sp = born.sp;
+                if (born.cuckoo) c.re = { ...c.re, u: 1 };
+                // Z Tajemného hnízda rovnou do domova jako při líhnutí
+                if (isTajne(c.w)) hatchHome(state, id, today, now);
+            }
             if (!c.name) { c.name = nameFor(c.sp, id); c.nameAt = now; }
             c.gn = growOf(c.sp)[p];
             c.done = Object.fromEntries(OWL_NEEDS.map(need => [need, today]));
@@ -3486,7 +3535,7 @@
         if (!isObject(raw)) return out;
         for (const [key, deco] of Object.entries(raw)) {
             const [place, slot] = key.split('|');
-            if (!HOMES.includes(place) || !DECO_SLOTS.includes(slot) || !DECO_IDS.includes(deco) || !ITEMS[deco].deco.includes(slot)) continue;
+            if (!HOMES.includes(place) || isTajne(place) || !DECO_SLOTS.includes(slot) || !DECO_IDS.includes(deco) || !ITEMS[deco].deco.includes(slot)) continue;
             if (Object.entries(out).some(([k, d]) => d === deco && k.startsWith(`${place}|`))) continue;
             out[key] = deco;
         }
@@ -3500,6 +3549,8 @@
     // Umístit ozdobu (slot) nebo ji sundat (slot ''); ozdoba z jiné pozice v tomtéž místě se přesune, co na pozici bylo, se sundá
     const placeDeco = (input, place, decoId, slot, now = Date.now()) => {
         if (!HOMES.includes(place) || !DECO_IDS.includes(decoId)) return fail(input, 'Tohle není ozdoba.');
+        // Tajemné hnízdo je jen na zahřívání vejce, ozdoby patří do hnízda a domova
+        if (isTajne(place)) return fail(input, 'V Tajemném hnízdě ozdoby nejsou. Zdobí se hnízdo a domov.');
         if (slot && !ITEMS[decoId].deco.includes(slot)) return fail(input, 'Sem se tahle ozdoba nehodí.');
         if (!(balance(input).items[decoId] > 0)) return fail(input, 'Tuhle ozdobu nemáš.');
         const state = clone(input);
@@ -4338,17 +4389,25 @@
     // Speciální domovy tvorů (docs/sovicka/72-specialni-domovy.md; nest-domovy.js): kdo kde smí bydlet, stěhování do domova,
     // oblíbená péče. Popisy míst (SITE_INFO) mají i domovy, ať texty „je v hnízdě …“ fungují všude stejně.
     const {
-        ownedDomovy, domovOwned, isHost, canStay, canPlace, guestHomes, preferredDomov, settleDomovy, hatchHome, moveHome: moveHomeIn, careOf
-    } = Domovy.create({ HOMES, NESTS, homeId, isAdult, kindOf, placeOf });
+        ownedDomovy, domovOwned, isHost, canStay, canPlace, guestHomes, preferredDomov, secretEgg, kindFor, freeTajne, seatEggs, eggPlace,
+        settleDomovy, hatchHome, moveHome: moveHomeIn, careOf
+    } = Domovy.create({ HOMES, NESTS, freeHome, homeId, isAdult, isSuperEgg, kindOf, placeOf });
     const SITE_INFO = {
         ...STAVBA_INFO,
-        ...Object.fromEntries(DOMOV_IDS.map(id => [id, { name: Domovy.DOMOVY[id].name, short: Domovy.DOMOVY[id].short, where: Domovy.DOMOVY[id].where, to: Domovy.DOMOVY[id].to, place: Domovy.DOMOVY[id].name, text: Domovy.DOMOVY[id].text, domov: true }]))
+        ...Object.fromEntries(DOMOV_IDS.map(id => [id, { name: Domovy.DOMOVY[id].name, short: Domovy.DOMOVY[id].short, where: Domovy.DOMOVY[id].where, to: Domovy.DOMOVY[id].to, place: Domovy.DOMOVY[id].name, text: Domovy.DOMOVY[id].text, domov: true }])),
+        // Tajemná hnízda se jmenují všechna stejně (bez čísla), hráč je pozná podle obrázku vejce
+        ...Object.fromEntries(TAJNE_IDS.map(id => [id, { ...Domovy.TAJNE, place: Domovy.TAJNE.name, tajne: true }]))
     };
-    // Domov je vidět (cedulka, přepínání, řádek na Dnes), jakmile ho hráč získá (první speciální tvor skupiny), nebo v něm někdo bydlí
-    const domovShown = (state, place) => isDomov(place) && (Boolean(homeId(state, place)) || domovOwned(state, place));
-    // Kam tvor jde, když přichází (vejce z balíčku, mládě z dárku, Burzy či od babičky): přednostně do volného domova (speciální tvor
-    // do svého, host do získaného, nest-domovy.js preferredDomov), jinak do prvního volného místa svého druhu; '' = nikam (sklad, čekání)
-    const placeFor = (state, c) => preferredDomov(state, c) || freeHome(state, placeOf(c));
+    // Kde to je, do vět „je …“ (v hnízdě, v hnízdě v lípě, ve Vánočním krmítku, v lesním jezírku, v Tajemném hnízdě)
+    const whereOf = (place) => (place === 'nest' ? 'v hnízdě' : place === 'krmitko' ? 've Vánočním krmítku'
+        : isDomov(place) || isTajne(place) ? SITE_INFO[place].where : SITE_INFO[place] ? `v hnízdě ${SITE_INFO[place].where}` : 've skladu');
+    // Domov je vidět (cedulka, přepínání, řádek na Dnes), jakmile ho hráč získá (vylíhne se první speciální tvor skupiny), nebo v něm někdo
+    // bydlí. Tajemné hnízdo je vidět, jen když v něm něco leží.
+    const domovShown = (state, place) => (isTajne(place) ? Boolean(homeId(state, place)) : isDomov(place) && (Boolean(homeId(state, place)) || domovOwned(state, place)));
+    // Kam tvor jde, když přichází: vejce do Tajemného hnízda, krmítka, nebo volného hnízda na stromě (nest-domovy.js eggPlace), mládě
+    // z dárku, Burzy či od babičky přednostně do volného domova (speciální tvor do svého, host do získaného, preferredDomov), jinak do
+    // prvního volného místa svého druhu; '' = nikam (sklad, čekání)
+    const placeFor = (state, c) => (c && !c.hatched ? eggPlace(state, c) : preferredDomov(state, c) || freeHome(state, placeOf(c)));
     // Přestěhování mezi hnízdem a domovem na přání hráče (host, nebo speciální tvor z hnízda do volného domova)
     const moveHome = (input, id, place, now = Date.now()) => {
         const state = clone(input);
@@ -4357,7 +4416,7 @@
     };
     // Upozornění při problému (docs/sovicka/38-upozorneni.md; nest-upozorneni.js): kdy by tvor doma bez péče onemocněl a kdy by hrozil odlet
     const { ALERT_KINDS, ALERT_MAX, cleanAlerts, alerts, withAlerts } = Upozorneni.create({
-        addEff, cleanName, emptyState, END_AFTER, HOMES, homeId, isCreatureSp, isDay, isMasc, isObject, needsOf, settle, sickList, SPECIES
+        addEff, cleanName, emptyState, END_AFTER, HOMES, homeId, isCreatureSp, isDay, isMasc, isObject, needsOf, settle, sickList, SPECIES, tajneIn: Domovy.tajneIn
     });
     // --- Přehled pro obrazovky a řádek na záložce Dnes ---
     const creatureView = (state, id, today) => {
@@ -4366,7 +4425,7 @@
         const info = phaseInfo(c);
         const pers = personality(c, id);
         return {
-            id, c, phase: info.phase, phaseName: info.name, info, scale: info.scale, species: c.sp ? SPECIES[c.sp] : null,
+            id, c, phase: info.phase, phaseName: info.name, info, scale: info.scale, species: c.hatched && c.sp ? SPECIES[c.sp] : null,
             name: c.name || (c.hatched ? (c.sp && isCreatureSp(c.sp) ? SPECIES[c.sp].short : 'Sovička') : eggName(c)),
             personality: pers, egg: { ...eggLook(c), tier: eggTier(c) }, hatchReady: hatchReady(c), adult: isAdult(c),
             sick: sickList(c), mood: mood(state, c, today), warning: warning(state, c, today),
@@ -4385,13 +4444,13 @@
         const kid = krmitkoId(state);
         const krmitko = kid ? creatureView(state, kid, today) : null;
         // Oddíl 25: všechna postavená hnízda, krmítko a domovy (s tvorem, nebo prázdná hnízda) v pořadí míst; others = tvorové v lípě,
-        // ve skále a v domovech (docs/sovicka/72-specialni-domovy.md; prázdný domov se na Dnes neukazuje)
-        const homes = HOMES.filter(place => (place === 'krmitko' || isDomov(place) ? Boolean(homeId(state, place)) : siteBuilt(state, place))).map(place => {
+        // ve skále, v domovech a v Tajemných hnízdech (docs/sovicka/72-specialni-domovy.md; prázdný domov se na Dnes neukazuje)
+        const homes = HOMES.filter(place => (place === 'krmitko' || isDomov(place) || isTajne(place) ? Boolean(homeId(state, place)) : siteBuilt(state, place))).map(place => {
             const hid = homeId(state, place);
             return { place, id: hid, view: hid ? creatureView(state, hid, today) : null };
         });
-        const others = homes.filter(h => (SITES.includes(h.place) || isDomov(h.place)) && h.view);
-        const extra = { homes, others, empty: homes.filter(h => h.place !== 'krmitko' && !isDomov(h.place) && !h.view).map(h => h.place) };
+        const others = homes.filter(h => (SITES.includes(h.place) || isDomov(h.place) || isTajne(h.place)) && h.view);
+        const extra = { homes, others, empty: homes.filter(h => h.place !== 'krmitko' && !isDomov(h.place) && !isTajne(h.place) && !h.view).map(h => h.place) };
         if (!id) return { kind: 'empty', stored: stored(state).length + waiting(state).length, forest: forest(state).length, krmitko, sit: activeSit(state, today), ...extra };
         const view = creatureView(state, id, today);
         return { kind: 'nest', view, sit: activeSit(state, today), krmitko, ...extra };
@@ -4476,7 +4535,8 @@
     // Pozadí scény podle místa a denní doby: hnízdo v dubu, nebo Vánoční krmítko
     // (oddíl 25: lípa u potoka lipa-*, skalní výklenek skala-*)
     // Domov (nest-domovy.js) má vlastní scénu, až jsou obrázky hotové (Domovy.ART_READY); do té doby skalní výklenek
-    const domovArtReady = (place) => isDomov(place) && Domovy.ART_READY.includes(place);
+    // a Tajemné hnízdo má jednu scénu pro všechna svá místa
+    const domovArtReady = (place) => (isDomov(place) || isTajne(place)) && Domovy.artReady(place);
     const sceneArt = (place, tod) => (domovArtReady(place) ? Domovy.domovArt(place, tod)
         : `${ART}/${place === 'krmitko' ? 'krmitko' : SITES.includes(place) ? place : isDomov(place) ? 'skala' : 'hnizdo'}-${tod}.webp`);
     // Okno Stavba hnízda (oddíl 25, obrázky docs/OBRAZKY.md oddíl 71): prázdné místo bez hnízda (jen den) a hnízdo po n-tém kroku
@@ -4503,10 +4563,10 @@
         MIDNIGHT_EGG, midnightKey, midnightDone, midnightReward,
         // Oddíl 32: balíček karet
         PACK_SIZE, PACK_ODDS, PACK_KINDS, PACK_MIN, LEAGUE_PACKS, CHEST_PACK, packCards, packTier, packPool, pendingPacks, packReward, packView, packEggs, packLook, openPack, packId, hasPack, fromPack, SB_KEY, SB_MAX, sbForm, packCollection, cleanCollection, mergeCollection, fillCollection, collectionList, sbCardData,
-        HOMES, homeOf, placeOf, homeId, krmitkoId, inHome, deliverEgg, eggsInHomes, krmitkoShown, isChristmas, eggHint, sceneArt, emptyArt, stageArt,
+        HOMES, TAJNE_IDS, isTajne, secretEgg, kindFor, freeTajne, homeOf, placeOf, homeId, krmitkoId, inHome, deliverEgg, eggsInHomes, krmitkoShown, isChristmas, eggHint, sceneArt, emptyArt, stageArt,
         // Speciální domovy tvorů (docs/sovicka/72-specialni-domovy.md, nest-domovy.js)
         DOMOVY: Domovy.DOMOVY, DOMOV_IDS, DOMOVY_FROM: Domovy.DOMOVY_FROM, isDomov, domovOf: Domovy.domovOf, hostDomovy: Domovy.hostDomovy,
-        domovShown, ownedDomovy, domovOwned, isHost, canStay, canPlace, guestHomes, preferredDomov, placeFor, moveHome, careOf, domovArtReady,
+        whereOf, domovShown, ownedDomovy, domovOwned, isHost, canStay, canPlace, guestHomes, preferredDomov, placeFor, moveHome, careOf, domovArtReady,
         domovFront: Domovy.domovFront,
         // Oddíl 25: další hnízda ze stavby
         SITES, NESTS, SITE_INFO, MATERIALS, STAGES, STAGE_COUNT, MAT_DAY_CAP, MAT_ODDS, kindOf, stagesDone, siteBuilt, builtNests, buildSite, building, freeHome,
@@ -4565,7 +4625,7 @@
         albumCardKey, albumKeyLive, arrange, albumOrder, albumsWith, setAlbumOrder, autoAlbumOrder, createAlbum, editAlbum, deleteAlbum, albumCard,
         // Oddíl 37: páry v Sovím lese, vejce od páru, adopce, rodokmen a návštěvy rodičů
         PAIR_POUTO, PAIR_SAME, PAIR_COURT, PAIR_SPREAD, EGG_EVERY, INHERIT, INHERIT_SHINY, VISIT_CHANCE, VISIT_GIFT, VISIT_STAY, FIXED_SEX,
-        sexOf, sexSign, sexWord, pairSp, seedMark, pairs, pairOf, pairInfo, keepsWarm, parColor, originOf, pedigree, kidsOf, pairNews, seeNews,
+        sexOf, sexSign, sexWord, pairSp, seedMark, pairs, pairOf, pairInfo, keepsWarm, parColor, originOf, pedigree, knownEgg, kidsOf, pairNews, seeNews,
         visitOf, greetVisit, devPair, devPairEgg, devVisit,
         // Oddíl 38: upozornění při problému (data pro server)
         ALERT_KINDS, ALERT_MAX, cleanAlerts, alerts, withAlerts,

@@ -15,7 +15,7 @@
     const KINDS = [
         ['real', 'Skutečná vejce druhů', ''],
         ['paint', 'Nabarvená vejce', 'Starší typ vejce, jen vzor a barva.'],
-        ['super', 'Super vzácná vejce', 'Vejce jde rovnou do domova svého tvora.'],
+        ['super', 'Super vzácná vejce', 'Vejce jde rovnou do Tajemného hnízda.'],
         ['season', 'Sváteční vejce', 'Vánoční vejce jde rovnou do krmítka.']
     ];
     // Jak skutečné vejce převzít (Nest.devEgg look)

@@ -92,9 +92,10 @@
             const ped = Nest.pedigree(state, id, t);
             const own = Boolean(c.rd) && c.rd.h === Nest.seedMark(state);
             const kids = ped.kids.filter(k => state.c[k]);
-            const species = c.hatched && Nest.SPECIES[c.sp] ? Nest.SPECIES[c.sp].short : c.rd && Nest.SPECIES[c.sp] ? `Vylíhne se ${say(c.sp)}` : 'Vejce';
+            const species = c.hatched && Nest.SPECIES[c.sp] ? Nest.SPECIES[c.sp].short : Nest.knownEgg(state, c) ? `Vylíhne se ${say(c.sp)}` : 'Vejce';
             const parents = ped.parents.length
                 ? `<div class="grid grid-cols-2 gap-1.5">${ped.parents.map(p => parentCard(p, own, bornOf(state, p))).join('')}</div>${ped.z === 'adopce' ? '<p class="hn-ink-2 px-0.5 text-[11.5px] font-semibold leading-snug">Vejce adoptovali. Biologičtí rodiče nejsou známí.</p>' : ''}`
+                : ped.secret ? '<p data-pedigree-secret class="hn-panel hn-ink-2 rounded-2xl px-3 py-2 text-[12px] font-semibold leading-snug">Vejce je od páru z lesa jiného hráče. Rodiče se ukážou, až se vejce vylíhne.</p>'
                 : `<p data-pedigree-none class="hn-panel hn-ink-2 rounded-2xl px-3 py-2 text-[12px] font-semibold leading-snug">Rodiče nejsou známí. Zapisují se jen u vajec od páru ze Sovího lesa.</p>`;
             const pair = pairText(state, id, ped.pair);
             return `<div data-pedigree="${esc(id)}" class="flex flex-col gap-2 short:gap-1.5">

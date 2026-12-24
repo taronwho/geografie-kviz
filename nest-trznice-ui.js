@@ -80,7 +80,7 @@
                         <span class="min-w-0 flex-1"><span class="hn-ink block wrap-anywhere text-[13px] font-black leading-tight">${esc(c.hatched ? c.name : Nest.isSuperEgg(c.eg) ? Nest.eggName(c) : Nest.EGG_TIERS[Nest.eggTier(c)])}</span><span class="${Nest.isSuperEgg(c.eg) && !c.hatched ? 'hn-super-text' : 'hn-ink-2'} block text-[11px] font-semibold leading-tight">${c.w === 'wait' ? 'Čeká u babičky sovy' : Nest.isSuperEgg(c.eg) ? 'Nikdy nevychladne' : `Vychladne za ${daysText(left)}`}</span></span>
                         </button>
                         <button type="button" data-action="nest-sell" data-id="${esc(id)}" aria-label="Předat do dobrých rukou" class="${BTN_SOFT} !px-2 shrink-0">${feather('h-4 w-4')}${Nest.sellPrice(c)}</button>
-                        <button type="button" data-action="nest-to-nest" data-id="${esc(id)}" class="${BTN} !px-2.5 shrink-0">${Nest.placeOf(c) === 'krmitko' ? 'Do krmítka' : Nest.isDomov(Nest.placeFor(state, c) || Nest.placeOf(c)) ? 'Do domova' : 'Do hnízda'}</button>
+                        <button type="button" data-action="nest-to-nest" data-id="${esc(id)}" class="${BTN} !px-2.5 shrink-0">${Nest.kindFor(c) === 'krmitko' ? 'Do krmítka' : c.hatched && Nest.isDomov(Nest.placeFor(state, c) || Nest.placeOf(c)) ? 'Do domova' : 'Do hnízda'}</button>
                     </div>`;
                 }).join('');
                 body = `<div class="flex min-h-0 flex-1 flex-col gap-1.5">${rows || '<p class="hn-ink-2 px-1 py-6 text-center text-[13px] font-semibold">Sklad je prázdný. Vejce koupíš na kartě Vejce.</p>'}</div>
@@ -279,7 +279,7 @@
                 if (!result.ok) { deps.showToast(result.reason); return; }
                 save(result.state);
                 deps.closeDialog();
-                deps.showToast(result.toNest ? (result.place === 'nest' ? 'Vejce je v hnízdě.' : Nest.isDomov(result.place) ? `Vejce je ${Nest.SITE_INFO[result.place].where}.` : `Vejce je v hnízdě ${Nest.SITE_INFO[result.place].where}.`) : 'Vejce je ve skladu.');
+                deps.showToast(result.toNest ? `Vejce je ${Nest.whereOf(result.place)}.` : 'Vejce je ve skladu.');
                 if (result.toNest) { ctx.view = result.place; ctx.lastHome = ctx.view; ctx.dropIn = true; }
                 render();
                 // Realistické vejce (oddíl 82): přírodní vzhled se odkryje až po koupi, hned okno převzetí s nátěry

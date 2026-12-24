@@ -128,7 +128,10 @@ test('tapeta: místo podle prvního tvora, název souboru a podpis s datem', () 
     assert.equal(Tapeta.homeFor('jezirko', [{ species: 'fenix' }]), 'jezirko');
     assert.equal(Tapeta.homeFor('neexistuje', [{ species: 'axolotl' }]), 'jezirko', 'neznámé místo: domov prvního tvora');
     assert.equal(Tapeta.homeFor(null, []), 'nest');
-    for (const home of Nest.HOMES) assert.equal(Tapeta.homeFor(home, []), home);
+    for (const home of Nest.HOMES.filter(place => !Nest.isTajne(place))) assert.equal(Tapeta.homeFor(home, []), home);
+    // Tajemné hnízdo (oddíl 72) místem tapety není: mládě, které v něm čeká, stojí ve svém domově
+    assert.equal(Tapeta.homeFor('tajne1', [{ species: 'fenix', phase: 1 }]), 'ohen');
+    assert.equal(Tapeta.homeFor('tajne1', []), 'nest');
     assert.equal(Tapeta.layout([{ species: 'axolotl', phase: 5 }], 1170, 2532, null).place, 'jezirko');
     assert.equal(Tapeta.fileName('2026-12-21'), 'mudrlant-tapeta-2026-12-21.png');
     assert.equal(Tapeta.signatureText('2026-12-21'), 'Mudrlant · Čistý den 21. 12. 2026');

@@ -81,7 +81,7 @@ test('SQL: dárek a nabídky od Mudrlanta (blok 60)', { skip: !available && 'Pos
             assert.equal(s.adult, Nest.growOf(sp)[5], `${sp}: práh dospělosti`);
             assert.deepEqual([...s.colors].sort(), [...Nest.colorsFor(sp)].sort(), `${sp}: barvy`);
             assert.equal(s.season, Boolean(Nest.SPECIES[sp].season), `${sp}: svátek`);
-            assert.equal(s.legend, Nest.giftSpecial({ eg: { s: 'ovalne-hladke', c: 'kremova' }, sp }) === 'legend', `${sp}: legenda`);
+            assert.equal(s.legend, Nest.giftSpecial({ eg: { s: 'ovalne-hladke', c: 'kremova' }, sp, hatched: '2027-01-10' }) === 'legend', `${sp}: legenda`);
         }
         assert.deepEqual(Object.keys(cat.shapes).sort(), Object.keys(Nest.EGG_SHAPES).sort(), 'tvary vajec');
         for (const [s, shape] of Object.entries(Nest.EGG_SHAPES)) {
@@ -92,12 +92,13 @@ test('SQL: dárek a nabídky od Mudrlanta (blok 60)', { skip: !available && 'Pos
         assert.deepEqual(cat.styles, Cards.STYLE_IDS);
         assert.deepEqual(cat.egg_styles, Cards.EGG_STYLE_IDS);
         assert.deepEqual([...cat.real].sort(), [...Nest.REAL_IDS].sort(), 'druhy se skutečným vejcem');
-        // Každý druh s každým běžným tvarem a super vejce se svým druhem: vzácnost jako nest.js marketClass
+        // Každý druh s každým běžným tvarem a super vejce se svým druhem: vzácnost vylíhlého tvora jako nest.js marketClass
+        // (nevylíhnuté vejce řekne aplikace jen podle vzhledu, druh by prozradila, docs/sovicka/72-specialni-domovy.md)
         const pairs = [];
         for (const sp of ready) for (const s of Object.keys(Nest.EGG_SHAPES)) if (!Nest.EGG_SHAPES[s].sp || Nest.EGG_SHAPES[s].sp === sp) pairs.push([sp, s]);
         const got = JSON.parse(q(`select jsonb_object_agg(x.sp || '|' || x.s, public.nest_admin_item('tvor', jsonb_build_object('v', 1, 'c',
             jsonb_build_object('eg', jsonb_build_object('s', x.s), 'sp', x.sp))) ->> 'cls') from (values ${pairs.map(([sp, s]) => `('${sp}', '${s}')`).join(', ')}) as x (sp, s)`));
-        for (const [sp, s] of pairs) assert.equal(got[`${sp}|${s}`], Nest.marketClass({ eg: { s, c: 'kremova' }, sp }), `${sp} z vejce ${s}`);
+        for (const [sp, s] of pairs) assert.equal(got[`${sp}|${s}`], Nest.marketClass({ eg: { s, c: 'kremova' }, sp, hatched: '2027-01-10' }), `${sp} z vejce ${s}`);
     });
 
     await t.test('obsah od správce přijme aplikace (giftView, marketView, cardFromPayload)', () => {

@@ -13,7 +13,7 @@
     'use strict';
     const {
         addCreature, addDays, cleanName, clone, COLOR_IDS, COLORS, colorsFor, creatureSex, eggSpec, ensureSeed, fail, FIXED_SEX, forestSlots, GAME_ITEMS, grant, growOf,
-        has, hash, ID, inHome, inSit, isAdult, isDay, isObject, isReadySp, isSuperSp, maxDay, minDay, newCreature, PERCHES, pickWeighted, rand,
+        has, hash, ID, inHome, inSit, isAdult, isDay, isObject, isReadySp, isSuperSp, isTajne, maxDay, minDay, newCreature, PERCHES, pickWeighted, rand,
         SPECIES, SPECIES_IDS, STORE_MAX, stored, devDone, rollColor, traitsOf
     } = ctx;
 
@@ -217,7 +217,7 @@
     const whereText = (c) => {
         if (!c) return '';
         if (c.w === 'memory') return c.end === 'wild' ? 'v divočině' : ['gift', 'trade', 'sold', 'burza'].includes(c.end) ? 'u jiného hráče' : 've vzpomínkách';
-        return WHERE_TEXT[c.w] || 'v hnízdě';
+        return WHERE_TEXT[c.w] || (isTajne(c.w) ? 'v Tajemném hnízdě' : 'v hnízdě');
     };
     // Rodič, jak ho ukázat: živý tvor ve hře (stejné semínko a druh), jinak zápis z rodokmenu
     const parentView = (state, p, own) => {
@@ -256,13 +256,17 @@
         if (block === 'pouto-b') return { can: false, why: `${nname} z vedlejší větve má málo Pouta.` };
         return { can: false, why: `S tvorem ${nname} z vedlejší větve pár netvoří.` };
     };
+    // Vejce, u kterého hráč druh zná: od jeho vlastního páru. U vejce od jiného hráče (dárek, výměna, Burza) se rodiče i druh ukážou až po vylíhnutí
+    const knownEgg = (state, c) => Boolean(c && !c.hatched && c.rd && !c.dr && SPECIES[c.sp]) && c.rd.h === seedMark(state);
     const pedigree = (state, id, today) => {
         const c = state.c[id];
         if (!c) return null;
         const own = Boolean(c.rd) && c.rd.h === seedMark(state);
+        const secret = Boolean(c.rd) && !c.hatched && !knownEgg(state, c);
         return {
+            secret,
             id, sex: sexOf(state, id), origin: originOf(state, id), z: c.rd ? c.rd.z : '', day: c.rd ? c.rd.d : '',
-            parents: c.rd ? c.rd.p.map(p => parentView(state, p, own)) : [], kids: kidsOf(state, id), pair: pairInfo(state, id, today)
+            parents: c.rd && !secret ? c.rd.p.map(p => parentView(state, p, own)) : [], kids: kidsOf(state, id), pair: pairInfo(state, id, today)
         };
     };
 
@@ -364,6 +368,6 @@
     return {
         PAIR_POUTO, PAIR_SAME, PAIR_COURT, PAIR_SPREAD, EGG_EVERY, INHERIT, INHERIT_SHINY, VISIT_CHANCE, VISIT_GIFT, VISIT_STAY, FIXED_SEX,
         sexOf, sexSign, sexWord, pairSp, seedMark, pairs, pairOf, pairInfo, settlePairs, keepsWarm, cleanPar, mergePar, parColor, originOf,
-        pedigree, kidsOf, pairNews, seeNews, visitOf, greetVisit, devPair, devPairEgg, devVisit
+        pedigree, knownEgg, kidsOf, pairNews, seeNews, visitOf, greetVisit, devPair, devPairEgg, devVisit
     };
 });

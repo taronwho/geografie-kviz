@@ -284,7 +284,9 @@
         const profileScene = (c) => {
             const tod = timeOfDay(pragueHour());
             if (c.w === 'forest') return lesBg(tod);
-            return Nest.sceneArt(Nest.inHome(c) ? c.w : Nest.placeOf(c) === 'krmitko' || Nest.isDomov(Nest.placeOf(c)) ? Nest.placeOf(c) : 'nest', tod);
+            // Vejce má pozadí podle toho, kde se zahřívá (Nest.kindFor: Tajemné hnízdo, krmítko, nebo strom), tvor podle svého domova
+            const kind = Nest.kindFor(c);
+            return Nest.sceneArt(Nest.inHome(c) ? c.w : kind === 'tajne' ? Nest.TAJNE_IDS[0] : kind, tod);
         };
         // opts: { tab, pick (karta v řadě), style (karta za dospělost v jiném stylu ze sbírky) }; bez tab poslední záložka
         const openProfile = (id, opts = {}) => {
@@ -1294,8 +1296,8 @@
                 }
                 const c = result.state.c[result.id];
                 const where = Nest.SITES.includes(result.place) ? Nest.SITE_INFO[result.place].where : '';
-                // Speciální domov (oddíl 72): vejce leží rovnou v domově (at = „v jezírku“)
-                const at = Nest.isDomov(result.place) ? Nest.SITE_INFO[result.place].where : '';
+                // Vejce speciálního tvora leží v Tajemném hnízdě (oddíl 72)
+                const at = Nest.isTajne(result.place) ? Nest.SITE_INFO[result.place].where : '';
                 swap(Pack.doneHtml({ card: pv.cards[i], place: result.place, where, at, egg: eggImg(Nest.eggLook(c), 'h-24 w-24 shrink-0 drop-shadow-lg'), more: Nest.pendingPacks(result.state).length, lux: result.lux, cards: result.cards || 0 }));
                 tint(overlay);
                 sound('nest');

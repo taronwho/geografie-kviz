@@ -59,7 +59,7 @@
     // Místo tapety: id domova, hnízdo ('nest', i 'dub'), lípa, skála nebo krmítko; jinak domov prvního tvora (Nest.homeOf)
     const homeFor = (home, creatures) => {
         const N = Nest();
-        const homes = (N && N.HOMES) || ['nest'];
+        const homes = ((N && N.HOMES) || ['nest']).filter(place => !(N && N.isTajne && N.isTajne(place)));
         const id = home === 'dub' ? 'nest' : home;
         if (id && homes.includes(id)) return id;
         const first = (Array.isArray(creatures) ? creatures : []).find(c => c && c.species);

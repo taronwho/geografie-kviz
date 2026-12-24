@@ -140,12 +140,13 @@ test('Hnízdo oddíl 25: další hnízda, stavba a přepínání', { skip: !chro
     await t.test('řádek na Dnes ukáže obě hnízda se společným seznamem péče', async () => {
         for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 390, height: 780 }, 'dark'], [{ width: 360, height: 640 }, 'dark'], [{ width: 390, height: 780 }, 'light']]) {
             const { context, tab, problems } = await open({ viewport, colorScheme });
-            // Banner Hnízda na Dnes (dnes-ui.js): jména, kde čeká péče a kolik je hotovo (štítek Hnízda jen v plném banneru); celý text pro čtečku
+            // Banner Hnízda na Dnes (dnes-ui.js): jména a společná péče bez místa (štítek Hnízda jen v plném banneru); celý text pro čtečku
             const row = await tab.waitForSelector('#nest-row');
             const text = (await row.textContent()).replace(/\s+/g, ' ');
             assert.match(text, /Pírko a vejce/);
-            assert.match(text, /Dub, lípa · péče 0\/6/);
-            assert.match(await row.getAttribute('aria-label'), /^Hnízda · Pírko a .+: Co dnes potřebuje 0\/6 · dub, lípa\. Pečovat$/);
+            assert.match(text, /Péče 0\/6/);
+            assert.doesNotMatch(text, /Dub|lípa/i);
+            assert.match(await row.getAttribute('aria-label'), /^Hnízda · Pírko a .+: Co dnes potřebuje 0\/6\. Pečovat$/);
             assert.ok(await tab.$('#nest-row [data-row-multi]'), 'obrázek s oběma tvory');
             await assertFits(tab, `Dnes ${viewport.width}×${viewport.height} ${colorScheme}`);
             if (viewport.width === 390) await shot(tab, `dnes-radek-${colorScheme}`);

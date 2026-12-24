@@ -23,7 +23,7 @@ vajec a chovají se jako ostatní běžné sovy: fáze holátko až dospělá, v
   v domově, který hráč už má a který je volný (`hosts` v `nest-domovy.js`, oddíl [72](72-specialni-domovy.md)):
   - **Sýček králičí na Savaně s akácií** (domov pštrosa). Oblíbená péče Proběhnout se savanou má pro něj vlastní větu o dlouhých nohách.
   - **Puštík brýlatý v Deštném pralese** (domov chameleona, tarantule a goliáše) stejně jako tukan a papoušci.
-  - Vejce jde rovnou do domova, stěhovat jde oběma směry a nepořádek je podle místa (skupina sova + savana nebo prales).
+  - Mládě se po vylíhnutí nastěhuje do volného získaného domova (vejce se zahřívá v Tajemném hnízdě nebo na stromě, oddíl 72), stěhovat jde oběma směry a nepořádek je podle místa (skupina sova + savana nebo prales).
   - Domovy jsou jen v aplikaci. Server hosty nezná (`nest_domov_of` vrací jen domov speciálních tvorů), schéma 99 se nemění.
   - Usazení ověřené na snímcích 390 × 780 a 360 × 640 (vejce, fáze 1 až 5, prázdný domov, světlý i tmavý režim, noc).
 - **Forma výrečka amerického:** základní obrázky jsou rezavé, protože tak se od výrečka malého pozná na první pohled. Šedá je přirozená
