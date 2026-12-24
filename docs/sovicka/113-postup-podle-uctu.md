@@ -73,7 +73,7 @@ Rozhodnutí uživatele z 24. 12. 2026: když se na jednom telefonu střídají d
 | Přihlásí se jiný účet | postup prvního se odloží, druhý má jen svoje |
 | Účet je na telefonu poprvé | začne prázdný a dostane, co má v účtu. XP nahraná, než účet odpoví, se přičtou právě jednou. Poznané položky z účtu nesplní týdenní cíl, odznaky se neslaví podruhé a uložený vzhled se nepřepíše |
 | První spuštění po aktualizaci, na telefonu už hrály dva účty | postup patří tomu, kdo se tu naposledy sloučil. Každý další účet, po kterém tu zůstala stopa hry (`players` v `postup-klice.js`), dostane jednou kopii toho, co je jen v telefonu, bez XP a odznaků, ty má v účtu |
-| Účet se tu dřív jen přihlásil, stopa po hře chybí | kopii dostane, až když se přihlásí, nejdéle 60 dní po aktualizaci. Vždy z doby, kdy byl postup společný, ne z toho, co mezitím nahrál někdo jiný |
+| Účet se tu dřív jen přihlásil, stopa po hře chybí | kopii dostane, až když se přihlásí, nejdéle 60 dní po aktualizaci. Kopíruje se postup toho, komu ten společný zůstal, ne toho, kdo tu hraje zrovna teď |
 | Host se přihlásí k účtu, který tu má balíček | počítadla se sečtou, sbírky a odměny sjednotí, XP platí vyšší. Nic se nepřičte dvakrát |
 | Pád uprostřed výměny | od zapsané značky jsou v balíčcích oba celí, výměna se příště zopakuje |
 | Rozehraná výzva nebo zápas turnaje | čeká na svého hráče, druhému se nenabídne |
