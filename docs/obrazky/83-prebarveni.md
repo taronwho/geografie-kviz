@@ -140,8 +140,9 @@ v nejhorší barvě před opravou):
     tmavé kůže a v jasných barvách z něj zbývaly útržky (salamandra, wyverna, amfisbaena, puštík brýlatý, všude 4).
     Mimo `dark` je to trojice (šířka, světlost od, do) a drží světlou obrysovou linku tam, kde vedle ní není žádná tmavá: růžový obrys
     ocasu axolotla (5, 0,62, 0,76) by jinak od 23. 12. 2026 s novou maskou scény dostal barvu těla.
-  - `band` = (šířka, světlost od, do) mimo `dark`: v pásu u kraje postavy zůstane tmavý obrys, i když je barevný jako tělo. Zatím jen sklípkan
-    v Měsíční (4, 0,3, 0,36), jinak z linky kolem nohou zbyly tečky.
+  - `band` = (šířka, světlost od, do): v pásu u kraje postavy zůstane tmavý obrys, i když je barevný jako tělo. Má ho sklípkan v Měsíční
+    (4, 0,3, 0,36, jinak z linky kolem nohou zbyly tečky), kareta (obrys má stejný hnědý odstín jako tmavé šupiny) a od 24. 12. 2026 i `dark`
+    u havrana a krkavce, kde se pás měří od kraje vlastní vrstvy (křídla mají jiný obrys než tělo).
   - `hot: {fáze: (x0, y0, x1, y1)}` u `dark`: v obdélníku snímku křídel se teplé plochy nepřebarví, i když jsou tmavé a málo syté (hnědá
     blána vzdáleného křídla dospělé wyverny byla v barvách flekatá).
   - `take: {fáze: [mnohoúhelníky]}` u `hue`: místa uvnitř plochy, která se přebarví celá, i když je barva jinak vynechá (široký lem
@@ -235,7 +236,8 @@ v nejhorší barvě před opravou):
    vrstvách stejně. Mnohoúhelník zobáku v `cut` má vést středem jeho linky: širší nechává kolem zobáku tmavý stín (strakapoud 3 a 4).
    Zavřené a šťastné oči straky řeší `lids` jako slovník (`line` = barva čáry, `eye` = střed a poloměr oka po fázích, funkce `clean_lids`):
    kolem oka doplní čisté přebarvené peří a nechá jedinou čáru, tmavou na světlé barvě a světlou na tmavé. Trojice čísel u puštíka brýlatého
-   jde dál přes `dark_lids`.
+   jde dál přes `dark_lids`. S `'vlastni': True` (havran, krkavec, funkce `own_lids`) se víčko nedoplňuje, protože ho z peří těla už složil
+   `scripts/hnizdo-vyrazy.py`. Přebarví se s hlavou a jen se překreslí čára, vínová na světlé barvě a krémová na tmavé.
    U barevných tmavých šupin (`cmax` 0,05–0,08 místo 0,03) pomáhají další volby: `line` = (od, do) posun světlosti vůči peří, ve kterém
    kresba (čáry šupin, víček a obočí) plynule přechází v peří (širší než výchozí (−0,07, −0,03), jinak zůstanou tmavé tečky), `soft` =
    σ rozmazání vrstvy před posouzením barvy (stínování k obrysu nezůstane zubaté) a `lfloor` = vlastní dolní mez světlosti místo 0,3
