@@ -235,6 +235,43 @@ test('Tajemná otázka dne v prohlížeči', { skip: !chromium && 'Playwright ne
         await context.close();
     });
 
+    // Hlášení hráče 25. 12. 2026: s klávesnicí bylo políčko napůl schované pod spodními tlačítky
+    for (const [width, height, low, scheme] of [[360, 780, 408, 'dark'], [360, 640, 330, 'light']]) {
+        await t.test(`klávesnice: políčko a nejnovější nápověda jsou celé vidět, po zavření se obrazovka vrátí (${width}×${low}, ${scheme})`, async () => {
+            const { context, tab, log } = await open(browser, {});
+            await tab.emulateMedia({ colorScheme: scheme });
+            await tab.evaluate((dark) => document.documentElement.classList.toggle('dark', dark), scheme === 'dark');
+            await tab.setViewportSize({ width, height });
+            await openScreen(tab);
+            await typeTip(tab, 'Atlantida');
+            await tab.waitForSelector('[data-mystery-tips]');
+            await tab.click('#mystery-input');
+            await tab.setViewportSize({ width, height: low });
+            await tab.waitForFunction(() => document.documentElement.classList.contains('kb-typing'));
+            await tab.waitForTimeout(200);
+            await shot(tab, `klavesnice-${width}x${low}-${scheme}`);
+            const seen = () => tab.evaluate(() => {
+                const box = document.getElementById('app-content').getBoundingClientRect();
+                const inside = (el) => { const r = el.getBoundingClientRect(); return r.top >= box.top - 1 && r.bottom <= box.bottom + 1 && el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); };
+                return { input: inside(document.querySelector('#mystery-input')), send: inside(document.querySelector('#mystery-form button')), clue: inside(document.querySelector('[data-mystery-clue] h3')),
+                    nav: document.getElementById('app-nav').getClientRects().length, bar: document.querySelector('[data-action="mystery-home"]').getClientRects().length };
+            });
+            assert.deepEqual(await seen(), { input: true, send: true, clue: true, nav: 0, bar: 0 });
+            await noSideScroll(tab, 'klávesnice');
+            await tab.evaluate(() => { const c = document.getElementById('app-content'); c.scrollTo(0, 300); });
+            assert.equal((await seen()).input, true, 'políčko zůstává nahoře i při posouvání nápověd');
+            // Odeslání tlačítkem dojde a po zavření klávesnice je všechno zpět
+            await typeTip(tab, 'Lemurie');
+            await tab.waitForFunction(() => /Lemurie/.test(document.querySelector('[data-mystery-tips]').textContent));
+            await tab.setViewportSize({ width, height });
+            await tab.waitForFunction(() => !document.documentElement.classList.contains('kb-typing'));
+            const after = await seen();
+            assert.ok(after.nav && after.bar, 'lišta i tlačítka jsou zpět');
+            assert.deepEqual(log.errors, []);
+            assert.deepEqual(log.csp, []);
+            await context.close();
+        });
+    }
     await t.test('host: hodiny běží – další nápověda se odkryje sama, ve 20:00 ostrá fotka, vyřešení, XP, odznak, sdílení bez odpovědi', async () => {
         const { context, tab, log } = await open(browser, {}, { time: prague('14:59'), install: true });
         await openScreen(tab);
