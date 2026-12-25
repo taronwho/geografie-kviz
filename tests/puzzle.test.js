@@ -10,6 +10,8 @@ const Sound = require('../sound.js');
 
 const ROOT = path.join(__dirname, '..');
 const DAY = '2026-11-26';
+// Pevné seznamy Skládačky dne: počet a otisk (neměnit, viz scripts/build-skladacka-obrazky.js)
+const FINGER = { painting: '52 be07ee20e1bb', animal: '85 5ccfbd303bd1', building: '97 49bb42455196', food: '69 7dead5226090', landscape: '38 625bbc403d1b' };
 const HRANE = [['outline', 'Q804'], ['flag', 'Q96'], ['outline', 'Q114']];
 const seeded = (seed = 1) => () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
 const countries = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/countries.json'), 'utf8')).countries;
@@ -297,7 +299,8 @@ test('nový plán Skládačky dne od 27. 12. 2026: sedm druhů dokola, fotky se 
     const outlines = Puzzle.outlineCandidates(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/zemepis.json'), 'utf8')).items, countries, shapes);
     const dayAt = (i) => new Date(Date.parse(Puzzle.DAILY_MIX_FROM) + i * 864e5).toISOString().slice(0, 10);
     assert.equal(Puzzle.DAILY_MIX_FROM, '2026-12-27');
-    assert.deepEqual([...Puzzle.DAILY_CYCLE].sort(), [...Puzzle.VARIANT_IDS].sort(), 'každý druh jednou za týden');
+    assert.deepEqual([...Puzzle.DAILY_CYCLE].sort(), ['animal', 'building', 'flag', 'food', 'landscape', 'outline', 'painting'], 'každý ze sedmi druhů jednou za týden');
+    assert.deepEqual(Puzzle.VARIANT_IDS.filter(id => !Puzzle.DAILY_CYCLE.includes(id)), ['tech', 'myth', 'sport'], 'nové druhy jen ve volné hře a v Mixu');
     // Podoba hry: 16 a 25, z dílků a prohazování; za 28 dní každý druh v každé podobě, dřívější dny vždy 16 dílků
     const forms = Array.from({ length: 28 }, (_, i) => { const f = Puzzle.dailyFormat(dayAt(i)); return `${Puzzle.dailyVariant(dayAt(i))}|${f.size}|${f.mode}`; });
     assert.equal(new Set(forms).size, 28);
@@ -390,4 +393,45 @@ test('tvar dílků: sousedé mají stejnou hranu, okraj je rovný a výběžky m
     }
     const signs = Array.from({ length: 40 }, (_, i) => Dilky.signOf(i % 2, Math.floor(i / 8), i % 4));
     assert.ok(signs.includes(1) && signs.includes(-1));
+});
+
+test('další obrázky: hodně jich je jen ve volné hře, Skládačka dne má dál pevný seznam ve stejném pořadí', () => {
+    const Obrazky = require('../puzzle-obrazky.js');
+    // Otisk pevných seznamů (Q-id, název, skupina, soubor, haš, fakt): změna by přeházela Skládačku dne i archiv
+    const print = (rows) => require('node:crypto').createHash('sha256').update(JSON.stringify(rows)).digest('hex').slice(0, 12);
+    assert.deepEqual(Object.fromEntries(Puzzle.DAILY_CYCLE.filter(id => Puzzle.VARIANTS[id].photo).map(id => [id, `${Obrazky[id].length} ${print(Obrazky[id])}`])), FINGER);
+    const least = { painting: 200, building: 300, animal: 350, landscape: 200, food: 250, tech: 300, myth: 120, sport: 180 };
+    assert.deepEqual(Object.keys(least).sort(), [...Puzzle.PHOTO_IDS].sort());
+    for (const [variant, min] of Object.entries(least)) {
+        const all = Puzzle.photoCandidates(variant);
+        const base = new Set(Puzzle.dailyPhotos(variant).map(item => item.id));
+        assert.ok(all.length >= min, `${variant}: ${all.length}`);
+        assert.equal(new Set(all.map(item => item.image.file)).size, all.length, `${variant}: soubor jen jednou`);
+        assert.deepEqual(all.slice(0, base.size).map(item => item.id), (Obrazky[variant] || []).map(row => row[0]));
+        for (let i = 0; i < 1200; i += 7) {
+            const day = new Date(Date.parse(Puzzle.DAILY_MIX_FROM) + i * 864e5).toISOString().slice(0, 10);
+            for (const id of Puzzle.photoDaily(day, variant)) assert.ok(base.has(id), `${variant} ${day}: ${id}`);
+        }
+    }
+    assert.ok(fs.statSync(path.join(ROOT, 'puzzle-obrazky.js')).size < 300000, 'velikost seznamu');
+    // Nesložené mají přednost, stejný obrázek nikdy dvakrát po sobě
+    const animals = Puzzle.photoCandidates('animal');
+    const state = Puzzle.parse({ got: { animal: animals.slice(0, -1).map(item => item.id) } });
+    assert.equal(Puzzle.pickNext(animals, state, 'animal', seeded(3)).id, animals[animals.length - 1].id);
+    const all = Puzzle.parse({ got: { animal: animals.map(item => item.id) } });
+    for (let i = 0; i < 50; i++) assert.notEqual(Puzzle.pickNext(animals, all, 'animal', Math.random, animals[5].id).id, animals[5].id);
+});
+
+test('nabídka tipu: jen jedna odpověď může platit', () => {
+    for (const [a, b] of [['Čaj', 'Zelený čaj'], ['Pantheon', 'Pantheon (Paříž)'], ['Camembert', 'Hermelín'], ['Klanění tří králů – Petr Brandl', 'Klanění tří králů – Albrecht Dürer'], ['O₂ arena', 'O2 Arena'], ['Plavání', 'Kraul']]) assert.ok(Puzzle.confusable(a, b) && Puzzle.confusable(b, a), `${a} a ${b}`);
+    assert.equal(Puzzle.confusable('Kočka divoká', 'Kachna divoká'), false);
+    const rng = seeded(11);
+    for (const variant of Puzzle.PHOTO_IDS) {
+        const list = Puzzle.photoCandidates(variant);
+        for (const item of list) {
+            const options = Puzzle.guessOptions(item, list, rng);
+            assert.equal(options.length, 4, item.name);
+            options.forEach((one, i) => options.slice(i + 1).forEach(two => assert.ok(!Puzzle.confusable(one.name, two.name), `${one.name} a ${two.name}`)));
+        }
+    }
 });

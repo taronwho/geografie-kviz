@@ -1,11 +1,11 @@
 // Skládačka: krátká hmatová minihra – složit obrázek z dílků tvarovaných jako skutečné puzzle (puzzle-dilky.js), nebo prohazováním čtverců.
-// Co se skládá: slavný obraz, stavba, zvíře, krajina a jídlo (ruční výběr fotek puzzle-obrazky.js), vlajka státu (obrázky z Wikimedia Commons, stažené jako blob:
+// Co se skládá: slavný obraz, stavba, zvíře, krajina, jídlo, technika, mytologie a sport (ruční výběr fotek puzzle-obrazky.js), vlajka státu (obrázky z Wikimedia Commons, stažené jako blob:
 // bez názvu souboru – photo-blob.js – a překreslený do vlastního obrázku přes canvas), nebo obrys státu (data/mapa-tvary.json, vykreslený
 // jako SVG). Mřížka 2×2 až 5×5 dílků; dílek se přetáhne (myš i dotyk) nebo klepnutím vybere a položí. Na správném místě
 // zapadne (cvaknutí přes sound.js, krátká vibrace) a už se nehne; jinam se vrátí do zásobníku. Stejné dílky (třeba dva červené pruhy
 // polské vlajky, moře kolem obrysu) jsou zaměnitelné: pozná se to z pixelů (pieceGroups), takže hráč nikdy nepoloží „správný“ dílek
 // na „špatné“ místo, které vypadá stejně. Dvakrát nesedící dílek ukáže, kam patří. Bez časovače, bez trestů, tahy se jen počítají.
-// Po složení název, krátký fakt a velké Další; předem jde jednou tipnout, co to je (bonus XP). Sbírka složených (X / Y) a malé XP
+// Po složení název, krátký fakt a velké Další; předem jde jednou tipnout, co to je (bonus XP). Sbírka složených (počet bez celku) a malé XP
 // s denním stropem (jako modes.js) se ukládají v zařízení (mudrlant.skladacka) a sbírka i Skládačky dne se synchronizují do účtu (bonus-sync.js).
 // Skládačka dne: jednou denně stejná pro všechny, druhy obrázků (DAILY_CYCLE) i podoba hry (DAILY_FORMATS) se střídají, dřív vlajka a obrys 4 × 4; API daily() / openDaily() pro jiné obrazovky.
 // Čistá logika bez DOMu je nahoře (testy v Node: tests/puzzle.test.js), obrazovky a ovládání v createController; app.js dodá jen napojení
@@ -32,9 +32,12 @@
         building: { id: 'building', title: 'Stavba', plural: 'Stavby', icon: 'landmark', photo: true, what: 'stavbu' },
         animal: { id: 'animal', title: 'Zvíře', plural: 'Zvířata', icon: 'paw-print', photo: true, what: 'zvíře' },
         landscape: { id: 'landscape', title: 'Krajina', plural: 'Krajiny', icon: 'mountain', photo: true, what: 'krajinu' },
-        food: { id: 'food', title: 'Jídlo', plural: 'Jídla', icon: 'utensils', photo: true, what: 'jídlo' }
+        food: { id: 'food', title: 'Jídlo', plural: 'Jídla', icon: 'utensils', photo: true, what: 'jídlo' },
+        tech: { id: 'tech', title: 'Technika', plural: 'Technika', icon: 'rocket', photo: true, what: 'stroj, vynález nebo vesmír' },
+        myth: { id: 'myth', title: 'Mytologie', plural: 'Mytologie', icon: 'sword', photo: true, what: 'postavu nebo výjev z bájí' },
+        sport: { id: 'sport', title: 'Sport', plural: 'Sport', icon: 'volleyball', photo: true, what: 'sport nebo sportoviště' }
     };
-    const VARIANT_IDS = ['painting', 'building', 'animal', 'landscape', 'food', 'flag', 'outline'];
+    const VARIANT_IDS = ['painting', 'building', 'animal', 'landscape', 'food', 'tech', 'myth', 'sport', 'flag', 'outline'];
     const PHOTO_IDS = VARIANT_IDS.filter(id => VARIANTS[id].photo);
     // Volba „Mix“ na úvodu: každá skládačka jiný druh
     const MIX = 'mix';
@@ -68,6 +71,7 @@
     const DAILY_FLAG_TRIES = 3;
     // Od tohoto dne se ve Skládačce dne střídá sedm druhů obrázků (přání uživatele 25. 12. 2026: rozmanitost); dřívější dny a archiv beze změny
     const DAILY_MIX_FROM = '2026-12-27';
+    // Jen těchto sedm: technika, mytologie a sport jsou jen ve volné hře a v Mixu (server má varianty pořadí pro sedm druhů)
     const DAILY_CYCLE = ['painting', 'animal', 'flag', 'building', 'food', 'outline', 'landscape'];
     // Podoba Skládačky dne se od DAILY_MIX_FROM střídá také: 16 a 25, z dílků a prohazování. Sedm druhů a čtyři podoby = za 28 dní
     // přijde každý druh v každé podobě
@@ -150,13 +154,46 @@
         return pool[Math.floor(rng() * pool.length) % pool.length];
     };
 
-    // Možnosti tipu: správná a tři jiné, přednostně ze stejného světadílu; zamíchané
+    // Názvy, které by na jedné fotce mohly platit oba: jeden je částí druhého („Čaj“ a „Zelený čaj“), liší se jen autorem („Klanění tří
+    // králů – …“), nebo jsou spolu v SAME (totéž místo, stejně vypadající sýr, plavecké způsoby)
+    const SAME = [
+        ['Camembert', 'Hermelín', 'Brie'], ['Niva', 'Roquefort', 'Gorgonzola'], ['Gouda', 'Eidam', 'Maasdam', 'Ementál', 'Čedar'], ['Parmezán', 'Pecorino'], ['Feta', 'Brynza'],
+        ['Lokum', 'Turecký med', 'Nugát', 'Chalva'], ['Pita', 'Nán', 'Čapátí', 'Lavaš', 'Tortilla', 'Indžera'], ['Rohlík', 'Croissant'], ['Žemlovka', 'Bublanina'],
+        ['Vánočka', 'Brioška'], ['Houska', 'Císařská houska'], ['Brusinka', 'Klikva', 'Rybíz'], ['Mandarinka', 'Pomeranč'], ['Limeta', 'Citron'],
+        ['Kebab', 'Gyros'], ['Šašlik', 'Suvlaki', 'Saté'], ['Pelmeně', 'Pirohy', 'Ravioly', 'Tortellini', 'Wonton'], ['Suši', 'Kimbap'], ['Carbonara', 'Špagety', 'Boloňská omáčka'],
+        ['Kuřecí tikka masala', 'Vindaloo', 'Kuře tandúrí'], ['Řízek', 'Kuřecí nugeta', 'Kyjevský kotlet'], ['Pilaf', 'Biryani', 'Smažená rýže', 'Nasi goreng', 'Rizoto'],
+        ['Zelňačka', 'Kapustnica', 'Šči', 'Gulášová polévka'], ['Guláš', 'Hovězí po burgundsku', 'Rendang'], ['Burrito', 'Quesadilla', 'Taco'],
+        ['Národní park Teide', 'Pico de Teide'], ['Krkonoše', 'Sněžka', 'Luční hora', 'Krkonošský národní park'], ['Pavlovské vrchy', 'CHKO Pálava'],
+        ['Adršpašsko-teplické skály', 'CHKO Broumovsko'], ['Pravčická brána', 'CHKO Labské pískovce'], ['Gejzír', 'Geysir', 'Old Faithful'], ['Meteor Crater', 'Impaktní kráter'],
+        ['Mount Everest', 'Národní park Sagarmatha', 'Himálaj'], ['Mount Cook', 'Jižní Alpy', 'Jižní ostrov'], ['Skye', 'Hebridy'], ['Bořeň', 'Milešovka'], ['Denali', 'Národní park Denali'],
+        ['Tatry', 'Tatranský národní park', 'Karpaty'], ['Hrubý Jeseník', 'Praděd'], ['Atlas', 'Ahaggar'], ['Vesuv', 'Etna', 'Sopka'],
+        ['Chufuova pyramida', 'Egyptské pyramidy'], ['Akropolis', 'Parthenón', 'Erechtheion'], ['Pyramida Slunce', 'Tikal'], ['Ještěd', 'Rozhledna a televizní vysílač Praděd'],
+        ['Hrdlička zahradní', 'Hrdlička divoká'], ['Vrána černá', 'Havran polní', 'Krkavec velký'], ['Volavka bílá', 'Volavka stříbřitá'], ['Osel domácí', 'Osel africký', 'Mula'],
+        ['Plavání', 'Kraul', 'Prsa', 'Motýlek', 'Znak'], ['Biatlon', 'Běh na lyžích'], ['Baseball', 'Softball'], ['Karate', 'Taekwondo'], ['Judo', 'Sambo', 'Zápas'],
+        ['Fotbal', 'Futsal', 'Plážový fotbal'], ['Lední hokej', 'Bandy'], ['Rychlobruslení', 'Short track'], ['Sportovní lezení', 'Bouldering', 'Horolezectví'], ['Skeleton', 'Saně'],
+        ['Silniční cyklistika', 'Cyklokros', 'Dráhová cyklistika'], ['Pétanque', 'Bowls'], ['Bowling', 'Kuželky'], ['Tenis', 'Padel'], ['Veslování', 'Rychlostní kanoistika'],
+        ['Kanoepolo', 'Vodní slalom'], ['Skok daleký', 'Trojskok'], ['Vodní lyžování', 'Wakeboarding'], ['Dáma', 'Šachy'], ['Šógi', 'Čínské šachy'],
+        ['Space Shuttle', 'Columbia', 'Discovery', 'Atlantis', 'Endeavour', 'Enterprise'], ['Boeing 747', 'Air Force One'], ['Oasis of the Seas', 'Symphony of the Seas'],
+        ['Mezinárodní vesmírná stanice', 'Mir', 'Skylab'], ['Sojuz (kosmická loď)', 'Progress'], ['Koloběžka', 'Elektrokoloběžka'], ['Letoun', 'Hydroplán', 'Kluzák'], ['Orlí mlhovina', 'Mlhovina Laguna'],
+        ['Concorde', 'Tupolev Tu-144'], ['Tatra 87', 'Tatra 77', 'Tatra 97'], ['Lada Niva', 'VAZ 2101/2102'], ['Magnetofon', 'Reproduktor'], ['Gabriel', 'Michael', 'Uriel']
+    ];
+    const wordsOf = (name) => String(name).split(' – ')[0].toLowerCase().replace(/₂/g, '2').match(/[\p{L}\p{N}]+/gu) || [];
+    const sameSets = SAME.map(list => new Set(list));
+    const confusable = (a, b) => {
+        const [short, long] = [wordsOf(a), wordsOf(b)].sort((x, y) => x.length - y.length);
+        return short.every(word => long.includes(word)) || sameSets.some(set => set.has(a) && set.has(b));
+    };
+    // Možnosti tipu: správná a tři jiné, přednostně ze stejného světadílu (u fotek ze stejné skupiny); zamíchané. Zaměnitelné se vynechají
     const guessOptions = (item, candidates, rng = Math.random, total = 4) => {
         const others = candidates.filter(other => other.id !== item.id && other.name !== item.name);
         const shuffled = (list) => list.map(value => ({ value, key: rng() })).sort((a, b) => a.key - b.key).map(entry => entry.value);
         const near = shuffled(others.filter(other => item.continent && other.continent === item.continent));
         const far = shuffled(others.filter(other => !(item.continent && other.continent === item.continent)));
-        const picked = [...near, ...far].slice(0, total - 1);
+        const picked = [];
+        for (const other of [...near, ...far]) {
+            if (picked.length >= total - 1) break;
+            if (![item, ...picked].some(one => confusable(one.name, other.name))) picked.push(other);
+        }
         return shuffled([item, ...picked]).map(option => ({ id: option.id, name: option.name, correct: option.id === item.id }));
     };
 
@@ -548,7 +585,12 @@
             art, facts: factsFor('outline', item, countries[item.q].continent) }));
 
     // Fotky a obrazy z ručního výběru (continent = skupina: jiné možnosti tipu přednostně ze stejné)
-    const photoCandidates = (variant) => (Obrazky[variant] || []).map(([id, name, group, file, hash, fact]) => ({ id, known: true, name, continent: group, image: { file, hash }, facts: fact ? [fact] : [] }));
+    const photoItem = ([id, name, group, file, hash, fact]) => ({ id, known: true, name, continent: group, image: { file, hash }, facts: fact ? [fact] : [] });
+    // Skládačka dne a archiv: jen pevný seznam (stojí na něm pořadí dnů)
+    const dailyPhotos = (variant) => (Obrazky[variant] || []).map(photoItem);
+    // Volná hra a Mix: pevný seznam a další obrázky (dalsi v puzzle-obrazky.js)
+    const photoCandidates = (variant) => [...dailyPhotos(variant), ...Object.entries((Obrazky.dalsi || {})[variant] || {})
+        .flatMap(([group, rows]) => rows.map(([id, name, file, hash, fact]) => photoItem([id, name, group, file, hash, fact])))];
 
     // ===================== Obrazovky (prohlížeč) =====================
     const esc = (text) => String(text === null || text === undefined ? '' : text).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
@@ -668,8 +710,10 @@
             return candidatesCache[variant];
         };
         const knownCounts = {};
-        const refreshCounts = () => Promise.all(VARIANT_IDS.map(variant => loadCandidates(variant).then(list => { knownCounts[variant] = list.map(item => item.id); }, () => null)))
-            .then(() => { if (live() && phase === 'intro') render(); });
+        // Vlajky a obrysy se načtou už na úvodu, ať skládačka začne hned (fotky jsou v puzzle-obrazky.js)
+        const preload = () => VARIANT_IDS.filter(variant => !VARIANTS[variant].photo).forEach(variant => {
+            loadCandidates(variant).then(list => { knownCounts[variant] = list.map(item => item.id); }, () => null);
+        });
 
         // Vlajka: obrázek z Commons (náhled PNG, když nejde, původní soubor) → vlastní canvas → vlastní blob a skupiny dílků
         // Fotka navíc ořízne na poměr PHOTO_ASPECT (úzké a dlouhé obrázky by měly malé dílky)
@@ -720,20 +764,17 @@
         };
 
         // --- Úvod ---
-        // Druh obrázku: ikona, název a kolik je ve sbírce; Mix = pokaždé jiný druh
+        // Druh obrázku: ikona a název, bez počtů (přání uživatele 25. 12. 2026); Mix = pokaždé jiný druh, dvojitá dlaždice (11 voleb ve 3 řadách po 4)
         const ON = 'border-teal-600 bg-teal-50 text-teal-900 dark:border-teal-400 dark:bg-teal-950/60 dark:text-teal-100';
         const OFF = 'border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200';
         const variantCard = (variant) => {
             const mix = variant === MIX;
             const def = mix ? { title: 'Mix', plural: 'Mix', icon: 'dices' } : VARIANTS[variant];
-            const list = mix ? null : knownCounts[variant];
-            const stats = list ? collection(state, variant, list) : null;
             const on = state.variant === variant;
             return `
-                <button type="button" data-action="puzzle-variant" data-variant="${variant}" aria-pressed="${on}" class="flex min-h-[4.25rem] min-w-0 flex-col items-center justify-center gap-0.5 rounded-2xl border-2 px-1 py-1.5 text-center transition-colors short:min-h-[3.75rem] short:py-1 ${on ? ON : OFF}">
+                <button type="button" data-action="puzzle-variant" data-variant="${variant}" aria-pressed="${on}" class="flex min-h-[3.25rem] min-w-0 items-center justify-center rounded-2xl border-2 px-0.5 py-1 text-center transition-colors short:min-h-[2.75rem] short:py-0.5 ${mix ? 'col-span-2 gap-2' : 'flex-col gap-0.5'} ${on ? ON : OFF}">
                     <i data-lucide="${def.icon}" class="h-5 w-5 shrink-0 ${on ? '' : 'text-teal-700 dark:text-teal-400'}"></i>
-                    <span class="text-[12.5px] font-black leading-tight">${esc(variant === 'outline' ? 'Obrysy' : def.plural)}</span>
-                    <span data-puzzle-count="${variant}" class="text-[11px] font-bold tabular-nums leading-tight text-slate-600 dark:text-slate-300">${mix ? 'od všeho' : stats ? `${stats.have} / ${stats.total}` : '&nbsp;'}</span>
+                    <span class="${mix ? 'text-[15px]' : 'text-[12.5px]'} font-black leading-tight">${esc(variant === 'outline' ? 'Obrysy' : def.plural)}</span>
                 </button>`;
         };
         const modeButton = (id) => {
@@ -773,7 +814,7 @@
             const xpText = left > 0
                 ? `Za složení ${SIZE_XP[4]} až ${SIZE_XP[25]} XP, za tip +${GUESS_XP} XP · dnes ještě až ${left} XP`
                 : `Dnešní strop ${DAILY_XP_CAP} XP je vyčerpaný – sbírka roste dál.`;
-            // Překreslení už otevřeného úvodu (dopočítané počty sbírky) nezopakuje náběh: úvod by znovu poskočil a na chvíli přetekl
+            // Překreslení už otevřeného úvodu (jiná volba) nezopakuje náběh: úvod by znovu poskočil a na chvíli přetekl
             const again = Boolean(deps.appContent.querySelector(':scope > #puzzle-intro'));
             deps.appContent.innerHTML = `
                 <div id="puzzle-intro" data-puzzle-phase="intro" class="${again ? '' : 'fade-in '}flex min-h-full w-full flex-col gap-3 bg-slate-50 p-4 short:gap-2 short:p-3 dark:bg-slate-900">
@@ -789,9 +830,10 @@
                     <div class="grid grid-cols-2 gap-1.5" role="group" aria-label="Jak skládat">${MODE_IDS.map(modeButton).join('')}</div>
                     <div class="grid grid-cols-4 gap-1.5" role="group" aria-label="Počet dílků">${SIZES.map(sizeButton).join('')}</div>
                     <p data-puzzle-xp class="text-xs font-semibold leading-snug text-slate-500 dark:text-slate-400">${esc(xpText)}</p>
-                    <div class="mt-auto flex flex-col gap-1">
-                        ${resume ? `<button type="button" data-action="puzzle-resume" class="${BUTTON}"><i data-lucide="play" class="h-5 w-5"></i> Pokračovat ve skládání</button>` : ''}
-                        <button type="button" data-action="puzzle-start" class="${resume ? 'flex min-h-[2.75rem] w-full items-center justify-center gap-2 rounded-[1.2rem] bg-slate-200 px-4 py-2.5 text-base font-bold text-slate-700 active:scale-95 dark:bg-slate-800 dark:text-slate-200' : BUTTON}"><i data-lucide="${resume ? 'shuffle' : 'puzzle'}" class="h-5 w-5"></i> ${resume ? 'Nová skládačka' : 'Skládat'}</button>
+                    <div class="mt-auto flex gap-1.5">
+                        ${resume ? `<button type="button" data-action="puzzle-start" class="flex min-h-[3.25rem] min-w-0 flex-1 items-center justify-center gap-2 rounded-[1.2rem] bg-slate-200 px-2 text-base font-bold text-slate-700 active:scale-95 dark:bg-slate-800 dark:text-slate-200"><i data-lucide="shuffle" class="h-5 w-5 shrink-0 short:hidden"></i> Nová skládačka</button>
+                        <button type="button" data-action="puzzle-resume" class="${BUTTON} min-h-[3.25rem] min-w-0 flex-1"><i data-lucide="play" class="h-5 w-5 shrink-0"></i> Pokračovat</button>`
+                        : `<button type="button" data-action="puzzle-start" class="${BUTTON}"><i data-lucide="puzzle" class="h-5 w-5"></i> Skládat</button>`}
                     </div>
                 </div>`;
         };
@@ -1159,7 +1201,7 @@
         const renderDone = () => {
             const g = game;
             const variant = VARIANTS[g.variant];
-            const list = knownCounts[g.variant] || [];
+            const list = variant.photo ? photoCandidates(g.variant).map(item => item.id) : knownCounts[g.variant] || [];
             const stats = collection(state, g.variant, list);
             const guessLine = !g.guess ? '' : g.guess.correct
                 ? `<p data-pz-guess="1" class="flex items-center gap-1.5 text-[13px] font-bold text-emerald-700 dark:text-emerald-300"><i data-lucide="circle-check" class="h-4 w-4 shrink-0"></i> Uhodnuto dřív, než bylo hotovo!</p>`
@@ -1181,7 +1223,7 @@
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         ${g.review ? `<span data-pz-daily-done class="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-[13px] font-black text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200"><i data-lucide="circle-check" class="h-4 w-4"></i> Skládačka dne je hotová</span>` : ''}
-                        ${g.archive ? '' : `<span data-pz-collection class="inline-flex items-center gap-1.5 rounded-full ${outcome && outcome.fresh ? 'bg-gold-400 text-brand-950' : 'bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-200'} px-3 py-1 text-[13px] font-black"><i data-lucide="${outcome && outcome.fresh ? 'sparkles' : 'layers'}" class="h-4 w-4"></i> ${outcome && outcome.fresh ? (stats.full ? 'Celá sbírka je složená' : 'Nové ve sbírce') : 'Už ve sbírce'} · ${stats.have} / ${stats.total}</span>`}
+                        ${g.archive ? '' : `<span data-pz-collection class="inline-flex items-center gap-1.5 rounded-full ${outcome && outcome.fresh ? 'bg-gold-400 text-brand-950' : 'bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-200'} px-3 py-1 text-[13px] font-black"><i data-lucide="${outcome && outcome.fresh ? 'sparkles' : 'layers'}" class="h-4 w-4"></i> ${outcome && outcome.fresh ? (stats.full ? 'Celá sbírka je složená' : 'Nové ve sbírce') : 'Už ve sbírce'} · ${plural(stats.have, 'obrázek', 'obrázky', 'obrázků')}</span>`}
                     </div>
                     ${g.daily && deps.rank ? deps.rank.strip('puzzle', g.daily, { archive: Boolean(g.archive) }) : ''}
                     ${outcome && (outcome.xp.total || outcome.xp.note) ? `<div data-pz-xp class="rounded-2xl bg-white px-3 py-2 shadow-sm ring-1 ring-slate-200/70 dark:bg-slate-800 dark:ring-slate-700/70">${deps.xpLine(outcome.xp, 'text-slate-700 dark:text-slate-200')}${outcome.xp.note ? `<p class="mt-1 text-xs font-semibold text-slate-500 dark:text-slate-400">${esc(outcome.xp.note)}</p>` : ''}</div>` : ''}
@@ -1274,7 +1316,7 @@
             if (deps.touchTip) deps.touchTip('puzzle');
             watchLayout();
             render();
-            refreshCounts();
+            preload();
         };
         const start = async (avoid = '') => {
             fromHome = false;
@@ -1361,7 +1403,7 @@
                 const side = sideOf(plan.size);
                 let made = null;
                 for (const [variant, id] of dailyAttempts(plan, entry)) {
-                    const list = VARIANTS[variant].photo ? photoCandidates(variant) : variant === 'flag' ? flags : outlines;
+                    const list = VARIANTS[variant].photo ? dailyPhotos(variant) : variant === 'flag' ? flags : outlines;
                     const candidate = list.find(item => item.id === id);
                     if (!candidate) continue;
                     const picture = await makeArt(variant, candidate, side);
@@ -1405,7 +1447,7 @@
             deps.setScreen('puzzle');
             watchLayout();
             startDaily(archiveDay);
-            refreshCounts();
+            preload();
         };
 
         const leave = () => {
@@ -1425,7 +1467,7 @@
             'puzzle-next': () => start(game && !game.daily ? game.item.id : ''),
             'puzzle-daily': () => openDaily(),
             'puzzle-today': () => { fromHome = true; openDaily(); },
-            'puzzle-intro': () => { if (fromHome) { leave(); return; } loadToken++; phase = 'intro'; render(); refreshCounts(); },
+            'puzzle-intro': () => { if (fromHome) { leave(); return; } loadToken++; phase = 'intro'; render(); preload(); },
             'puzzle-variant': (button) => {
                 state = choose(state, { variant: button.dataset.variant });
                 save();
@@ -1462,7 +1504,7 @@
             phase = 'intro';
             guessing = false;
             render();
-            refreshCounts();
+            preload();
         };
         // Veřejné API Skládačky dne (např. pro záložku Dnes): daily() = { day, done, moves, variant, playing, xp, title, label };
         // openDaily() nebo akce data-action="puzzle-daily" otevře rovnou Skládačku dne (dohranou jako výsledek); puzzle-today totéž ze záložky
@@ -1474,7 +1516,7 @@
     };
 
     return {
-        STORAGE_KEY, ART, VARIANTS, VARIANT_IDS, SIZES, SIZE_XP, GUESS_XP, MIX, CHOICES, PHOTO_IDS, MODES, DAILY_MIX_FROM, DAILY_CYCLE, DAILY_FORMATS, dailyFormat, parOf, PHOTO_ASPECT, cropFor, pickVariant, swap, settled, photoCandidates, DAILY_XP_CAP, HINT_AFTER, RECENT, TRAY_SCALE, SAMPLE, SAME_MAX,
+        STORAGE_KEY, ART, VARIANTS, VARIANT_IDS, SIZES, SIZE_XP, GUESS_XP, MIX, CHOICES, PHOTO_IDS, MODES, DAILY_MIX_FROM, DAILY_CYCLE, DAILY_FORMATS, dailyFormat, parOf, PHOTO_ASPECT, cropFor, pickVariant, swap, settled, photoCandidates, dailyPhotos, confusable, DAILY_XP_CAP, HINT_AFTER, RECENT, TRAY_SCALE, SAMPLE, SAME_MAX,
         DAILY_SIZE, DAILY_XP, DAILY_DAYS, DAILY_FLAG_TRIES, DAILY_KNOWN_MIN,
         MIN_KM2, MIN_FILL, parse, forDay, xpLeftToday, choose, collection, pickNext, guessOptions, shuffleOrder, createGame, placedCount, fits, place,
         hintFor, canGuess, guess, finish, dailyVariant, photoDaily, dailyPool, dailyPlan, dailyDone, dailyAttempts, seeded, pieceGroups, decodeRings, outlineArt, layoutFor, factsFor, flagCandidates, outlineCandidates, sideOf,

@@ -95,6 +95,20 @@ test('Skládačka: vlajka a obrys státu z dílků', { skip: !chromium && 'Playw
         await nav.waitForHome(tab);
         return { context, tab, problems, flagRequests };
     };
+    // Druhy obrázků na úvodu: 11 dlaždic jen s ikonou a názvem (bez „kolik z kolika“), aspoň 44 px vysoké, název se neořízne
+    const kinds = async (tab) => {
+        const tiles = await tab.$$eval('[data-action="puzzle-variant"]', list => list.map(el => {
+            const text = el.querySelector('span');
+            const range = document.createRange();
+            range.selectNodeContents(text);
+            const box = el.getBoundingClientRect(), inside = range.getBoundingClientRect();
+            return { id: el.dataset.variant, text: el.textContent.trim(), label: el.getAttribute('aria-label'), h: box.height, icon: Boolean(el.querySelector('svg')), fits: inside.left >= box.left && inside.right <= box.right && range.getClientRects().length === 1 };
+        }));
+        assert.deepEqual(tiles.map(tile => tile.text), ['Mix', 'Obrazy', 'Stavby', 'Zvířata', 'Krajiny', 'Jídla', 'Technika', 'Mytologie', 'Sport', 'Vlajky', 'Obrysy']);
+        for (const tile of tiles) assert.ok(tile.h >= 44 && tile.icon && tile.fits && !tile.label, JSON.stringify(tile));
+        assert.equal(await tab.locator('[data-puzzle-count]').count(), 0);
+        assert.doesNotMatch(await tab.textContent('#puzzle-intro'), /\d+ \/ \d+|od všeho/);
+    };
     const shot = async (tab, name) => { if (SHOTS) await tab.screenshot({ path: path.join(SHOTS, `${name}.png`) }); };
     const fits = (tab) => tab.evaluate(async () => {
         await Promise.all(document.getAnimations().filter(animation => animation.playState !== 'paused' && animation.effect && animation.effect.getComputedTiming().iterations !== Infinity).map(animation => animation.finished.catch(() => {})));
@@ -177,11 +191,10 @@ test('Skládačka: vlajka a obrys státu z dílků', { skip: !chromium && 'Playw
         assert.deepEqual(await fits(tab), { scroll: 0, wide: 0 });
         await openIntro(tab);
         assert.match(await tab.textContent('#status-badge'), /Skládačka/i);
-        // Uložená volba (obrys, 9 dílků), sbírka X / Y podle dat
+        // Uložená volba (obrys, 9 dílků)
         assert.equal(await tab.getAttribute('[data-action="puzzle-variant"][data-variant="outline"]', 'aria-pressed'), 'true');
         assert.equal(await tab.getAttribute('[data-action="puzzle-size"][data-size="9"]', 'aria-pressed'), 'true');
-        await tab.waitForFunction((n) => document.querySelector('[data-puzzle-count="flag"]').textContent.trim() === `${n - 1} / ${n}`, FLAG_STATES.length, { timeout: 5000 });
-        assert.match(await tab.textContent('[data-puzzle-count="outline"]'), /0 \/ 7/);
+        await kinds(tab);
         const intro = await tab.textContent('#puzzle-intro');
         assert.match(intro, /Bez časovače/);
         assert.match(intro, /dnes ještě až 40\sXP/);
@@ -289,7 +302,7 @@ test('Skládačka: vlajka a obrys státu z dílků', { skip: !chromium && 'Playw
         assert.match(done, /Vlajka · 4 dílky · 7 tahů/);
         assert.match(done, /Stát v Evropě · hlavní město Praha/);
         assert.match(done, /Uhodnuto dřív, než bylo hotovo!/);
-        assert.ok(done.includes(`Celá sbírka je složená · ${FLAG_STATES.length} / ${FLAG_STATES.length}`), done);
+        assert.ok(new RegExp(`Celá sbírka je složená · ${FLAG_STATES.length} obráz(ek|ky|ků)(?! ?/)`).test(done), done);
         assert.match(done, /\+4\sXP/);
         assert.match(done, /za složení \(4 dílky\)/);
         assert.match(done, /za uhodnutí předem/);
@@ -324,7 +337,7 @@ test('Skládačka: vlajka a obrys státu z dílků', { skip: !chromium && 'Playw
             assert.deepEqual(await fits(tab), { scroll: 0, wide: 0 });
             await shot(tab, `skladacka-hrat-360-${colorScheme}`);
             await openIntro(tab);
-            await tab.waitForFunction(() => /0 \/ 7/.test(document.querySelector('[data-puzzle-count="outline"]').textContent));
+            await kinds(tab);
             assert.deepEqual(await fits(tab), { scroll: 0, wide: 0 });
             await shot(tab, `skladacka-uvod-360-${colorScheme}`);
             await startPuzzle(tab);
@@ -362,7 +375,7 @@ test('Skládačka: vlajka a obrys státu z dílků', { skip: !chromium && 'Playw
             assert.deepEqual(await fits(tab), { scroll: 0, wide: 0 });
             assert.match(await tab.textContent('#puzzle-done'), /Obrys státu · 16 dílků/);
             assert.match(await tab.textContent('#puzzle-done'), /Rozloha \d/);
-            assert.match(await tab.textContent('#puzzle-done'), /Nové ve sbírce · 1 \/ 7/);
+            assert.match(await tab.textContent('#puzzle-done'), /Nové ve sbírce · 1 obrázek/);
             assert.match(await tab.textContent('#puzzle-done'), /\+6\sXP/);
             // Malá vlajka u obrysu (náhled z Commons jako blob, s rámečkem)
             await tab.waitForSelector('[data-pz-flag="shown"] img');
@@ -476,6 +489,35 @@ test('Skládačka: vlajka a obrys státu z dílků', { skip: !chromium && 'Playw
     }
 
     // Skládačka dne s fotkou (od 27. 12. 2026) a volné prohazování; obrázek z Commons podvržený, sbírka a okno zdroje podle druhu
+    for (const [variant, viewport, colorScheme] of [['tech', { width: 390, height: 780 }, 'dark'], ['myth', { width: 360, height: 640 }, 'light'], ['sport', { width: 360, height: 640 }, 'dark']]) {
+        await t.test(`nový druh ${variant} ve volné hře (${viewport.width}×${viewport.height}, ${colorScheme}): fotka z širšího výběru, výsledek bez celku`, async () => {
+            const { tab, context, problems } = await open({ viewport, colorScheme, seed: { 'mudrlant.skladacka': { variant, size: 4 } } });
+            await openIntro(tab);
+            await kinds(tab);
+            assert.equal(await tab.getAttribute(`[data-action="puzzle-variant"][data-variant="${variant}"]`, 'aria-pressed'), 'true');
+            assert.deepEqual(await fits(tab), { scroll: 0, wide: 0 });
+            await shot(tab, `skladacka-uvod-${viewport.width}-${colorScheme}-${variant}`);
+            await startPuzzle(tab);
+            // Rozehraná: na úvodu Nová skládačka i Pokračovat vedle sebe, pořád bez posouvání
+            await tab.click('[data-pz-piece="0"]');
+            await tab.click('button[data-pz-slot="0"]');
+            await tab.click('#btn-home');
+            await tab.waitForSelector('#puzzle-intro [data-action="puzzle-resume"]');
+            assert.deepEqual(await fits(tab), { scroll: 0, wide: 0 });
+            await shot(tab, `skladacka-uvod-rozehrana-${viewport.width}-${colorScheme}`);
+            await tab.click('[data-action="puzzle-resume"]');
+            await tab.waitForSelector('#puzzle-screen [data-pz-piece]');
+            await solve(tab);
+            const names = Puzzle.photoCandidates(variant).map(item => item.name);
+            assert.ok(names.includes((await tab.textContent('[data-pz-name]')).trim()));
+            assert.match(await tab.textContent('#puzzle-done'), /Nové ve sbírce · 1 obrázek/);
+            assert.equal((await storage(tab, 'mudrlant.skladacka')).got[variant].length, 1);
+            assert.deepEqual(await fits(tab), { scroll: 0, wide: 0 });
+            assert.deepEqual(problems, []);
+            await context.close();
+        });
+    }
+
     await t.test('Skládačka dne s fotkou a prohazování 5 × 5: bez posouvání, tažením i klepnutím, název až po složení', async () => {
         const day = '2026-12-27';
         const { tab, context, problems } = await open({ viewport: { width: 360, height: 640 }, day, seed: { 'mudrlant.skladacka': { variant: 'food', size: 25, mode: 'swap' } } });

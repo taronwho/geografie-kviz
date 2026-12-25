@@ -1,11 +1,15 @@
-## 116. Skládačka: skutečné dílky, stůl s Mudrlantem, sedm druhů obrázků a prohazování (25. 12. 2026)
+## 116. Skládačka: skutečné dílky, stůl s Mudrlantem, deset druhů obrázků a prohazování (25. 12. 2026)
 
 Přání uživatele: hra byla mezi prvními a chyběl jí hezký vzhled i rozmanitost.
 
 ### Druhy obrázků
 
-- Sedm druhů: slavný obraz, stavba, zvíře, krajina, jídlo, vlajka a obrys státu. Volba **Mix** (výchozí pro nové hráče) dá pokaždé jiný druh než minule. Uložená volba dosavadních hráčů zůstává.
+- Deset druhů: slavný obraz, stavba, zvíře, krajina, jídlo, technika (i rakety a vesmír), mytologie, sport, vlajka a obrys státu. Technika, mytologie a sport jsou jen ve volné hře a v Mixu. Volba **Mix** (výchozí pro nové hráče) dá pokaždé jiný druh než minule. Uložená volba dosavadních hráčů zůstává.
 - Fotky jsou ruční výběr z dat témat: `scripts/build-skladacka-obrazky.js` má názvy po skupinách a zapíše `puzzle-obrazky.js` (Q-id, název, skupina pro možnosti tipu, soubor na Commons, krátký fakt). **Seznam se po spuštění nemění**, stojí na něm plán Skládačky dne. Nové obrázky = nový plán od nového dne.
+- **Další obrázky** (přání uživatele 25. 12. 2026: obrázků bylo málo): stejný skript zapíše do `puzzle-obrazky.js` klíč `dalsi`, výběr v něm je `MORE`. Berou je jen volná hra a Mix (`photoCandidates`), Skládačka dne a archiv čtou jen pevný seznam (`dailyPhotos`). Celkem s pevným seznamem: obrazy 231, stavby 473, zvířata 647, krajiny 265, jídla 395, technika 372, mytologie 156, sport 209. Seznam `dalsi` se smí měnit.
+- Výběr je ruční a jen podle dat (název, soubor, popis). Vynechané jsou mapy, schémata, znaky, kosti, preparáty, nahota, krev, alkohol, sídla firem místo výrobků a fotky, ze kterých jde název přečíst. Skript se zastaví na chybějící, dvojí nebo jiné než `.jpg` položce.
+- Dlaždice druhů na úvodu mají jen ikonu a název, výsledek jen počet složených bez celku (přání uživatele 25. 12. 2026).
+- Nabídka tipu bere možnosti ze stejné skupiny a vynechá zaměnitelné (`confusable`): název, který je částí druhého, stejný námět od jiného malíře a dvojice v `SAME`.
 - Moc dlouhé a moc úzké fotky se oříznou na poměr stran `PHOTO_ASPECT` (0,62 až 1,85). Obrázek jde do hry jako `blob:`, takže název souboru odpověď neprozradí.
 
 ### Hra
