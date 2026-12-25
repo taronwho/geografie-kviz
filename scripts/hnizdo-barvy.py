@@ -106,7 +106,6 @@ GOLIAS_EYE = oval(353, 317, 17, 17)
 #  rim = (od, do[, odstín]) vínový obrys a kresba pod světlostí od až do zůstanou, i když je peří stejně tmavé;
 #  sheen = kovový lesk černého ptáka místo jedné světlosti (popis u sheen_color, havran a krkavec);
 #  band = (šířka pásu, světlost od, do) tmavý obrys u kraje postavy zůstane, i když je barevný jako tělo (i u dark, havran a krkavec);
-#  lids = {'vlastni': True, ...} víčko je z peří těla už dopočítané, překreslí se jen čára zavřeného oka (own_lids);
 #  white = (světlost od, do, sytost od, do) bílé peří zůstane; lmax = strop světlosti i u owl; ramp = šířka přechodu u lmin (výchozí 0,04);
 #  eye = celé otevřené oko i s duhovkou v barvě peří zůstane (eye_ball; číslo = same, menší rozdíl barvy je víčko a přebarví se); edge = bod na rozhraní dvou barev se smíchá znovu (clean_edges, i u dark);
 #  spread = podíl rozdílu odstínů, který po přebarvení zůstane (výchozí 0,55); sat = strop sytosti v násobku cíle;
@@ -1225,8 +1224,8 @@ SPECIES = {
     # 4 realističtí tvorové (24. 12. 2026, oddíl 111), pravidla přepsaná při kontrole téhož dne:
     #  - havran, krkavec: peří je modročerné, hnědočerné i černé, proto široký cmax kolem modrého středu (ref) a celá kresba uvnitř těla
     #    se přebarví jako tmavší odstín, vínová zůstane jen u kraje postavy (hem) a obrys drží i poloha (band). Zobák, holá kůže a nohy
-    #    jsou v cut, zobák přesně podle obrysu, aby se křídlo za ním přebarvilo celé. Víčko je v původní barvě už dopočítané z peří
-    #    (hnizdo-vyrazy.py), proto lids 'vlastni': jen překreslí čáru
+    #    jsou v cut, zobák přesně podle obrysu, aby se křídlo za ním přebarvilo celé. Víčko (hnizdo-vyrazy.py, klíč
+    #    vicko) je v odstínu peří a barví se s ním, zvláštní pravidlo nemá
     #  - kareta: jantarový krunýř, olivová kůže i tmavě hnědé šupiny na jeden odstín (široký hue od 330 do 150, nízké lmin, malý spread,
     #    strop cap), téměř černé plochy mláděte zůstanou, obrys drží band, krémové břicho cut
     #  - chobotnice: tyrkysová i šedozelená kůže, rezavé skvrny a jejich šedé okraje se posunou s ní (take, even srovná jejich sytost),
@@ -1677,28 +1676,6 @@ def clean_lids(rgb, lab, at, line, keep, around, paint):
     if not pale: return out
     end = (smooth(lab[..., 0], 0.3, 0.45) * keep * (d < 2 * r))[..., None]
     return out * (1 - end) + ink * end
-
-
-def own_lids(rgb, lab, at, line, pale):
-    """Čára zavřených a šťastných očí u tvora, jehož víčko je v původní barvě už plynule dopočítané z peří kolem (hnizdo-vyrazy.py, rule
-    'lids' s 'vlastni': True): víčko zůstane, jak ho přebarvilo pravidlo druhu, a světlá čára se na světlé barvě nakreslí barvou obrysu,
-    na tmavé zůstane světlá (pale: podle světlosti peří u oka, stejně pro zavřené i šťastné oči). Pod čárou se peří dopočítá z okolí,
-    ať kolem ní nezbude světlý lem."""
-    x, y, r = at
-    yy, xx = np.mgrid[0:lab.shape[0], 0:lab.shape[1]].astype(np.float32)
-    near = 1 - smooth(np.hypot(xx - x, yy - y), r + 1, r + 3)
-    L = lab[..., 0].astype(np.float32)
-    # Čára = světlé místo užší než 9 bodů (rozdíl proti morfologickému otevření), podíl podle světlosti čáry (asi 0,79)
-    low = cv2.morphologyEx(L, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9)))
-    t = np.clip((L - low) / np.maximum(0.79 - low, 0.2), 0, 1) * near * (low < 0.55)
-    # (jen největší souvislý kus, drobné odlesky peříček nad okem čára nejsou)
-    n, cc, st, _ = cv2.connectedComponentsWithStats((t > 0.12).astype(np.uint8), connectivity=8)
-    if n < 2: return rgb
-    t = np.where(cc == 1 + int(np.argmax(st[1:, cv2.CC_STAT_AREA])), t, 0)
-    hole = cv2.dilate((t > 0).astype(np.uint8), np.ones((3, 3), np.uint8))
-    base = cv2.inpaint(rgb.round().clip(0, 255).astype(np.uint8), hole, 4, cv2.INPAINT_TELEA).astype(np.float32)
-    ink = np.array(line, np.float32) if pale else np.array([196, 184, 178], np.float32)
-    return np.where(hole[..., None] > 0, base * (1 - t[..., None]) + ink * t[..., None], rgb)
 
 
 def recolor(rgb, weight, lab, C, h, rule, target, ref, strength=1.0):
@@ -2261,10 +2238,6 @@ def build_rule(sp, species_rule, colors=None, write=True, phases=PHASES, layers=
                     if rule.get('edge'): rgb = clean_edges(img[..., :3], rgb, w, inside, thin=rule['edge'] == 'thin')
                     if 'lids' in rule and name.endswith(('-zavrene', '-stastne')):
                         if isinstance(rule['lids'], tuple): rgb = dark_lids(rgb, lab, comp, body, rule['lids'], target, inside)
-                        elif rule['lids'].get('vlastni'):
-                            ex, ey = rule['lids']['eye'][phase][:2]
-                            power = float(np.broadcast_to(strength, w.shape)[int(ey), int(ex)])
-                            rgb = own_lids(rgb, lab, rule['lids']['eye'][phase], rule['lids']['line'], not rule.get('sheen') and power * target['L'] + (1 - power) * ref['L'] > 0.5)
                         elif phase in rule['lids']['eye']:
                             keep = np.zeros(w.shape, np.uint8)
                             polys = rule.get('cut', {}).get(phase, [])

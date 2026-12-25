@@ -236,8 +236,8 @@ v nejhorší barvě před opravou):
    vrstvách stejně. Mnohoúhelník zobáku v `cut` má vést středem jeho linky: širší nechává kolem zobáku tmavý stín (strakapoud 3 a 4).
    Zavřené a šťastné oči straky řeší `lids` jako slovník (`line` = barva čáry, `eye` = střed a poloměr oka po fázích, funkce `clean_lids`):
    kolem oka doplní čisté přebarvené peří a nechá jedinou čáru, tmavou na světlé barvě a světlou na tmavé. Trojice čísel u puštíka brýlatého
-   jde dál přes `dark_lids`. S `'vlastni': True` (havran, krkavec, funkce `own_lids`) se víčko nedoplňuje, protože ho z peří těla už složil
-   `scripts/hnizdo-vyrazy.py`. Přebarví se s hlavou a jen se překreslí čára, vínová na světlé barvě a krémová na tmavé.
+   jde dál přes `dark_lids`. Havran a krkavec `lids` nepotřebují: jejich
+   víčko (`vicko` v `scripts/hnizdo-vyrazy.py`) je v odstínu peří a barví se s ním.
    U barevných tmavých šupin (`cmax` 0,05–0,08 místo 0,03) pomáhají další volby: `line` = (od, do) posun světlosti vůči peří, ve kterém
    kresba (čáry šupin, víček a obočí) plynule přechází v peří (širší než výchozí (−0,07, −0,03), jinak zůstanou tmavé tečky), `soft` =
    σ rozmazání vrstvy před posouzením barvy (stínování k obrysu nezůstane zubaté) a `lfloor` = vlastní dolní mez světlosti místo 0,3
