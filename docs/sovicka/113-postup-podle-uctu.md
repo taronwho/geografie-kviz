@@ -128,7 +128,8 @@ Co dostane druhý účet, který na telefonu už hrál (jednou, při prvním spu
 | Opakování, chyby, Půlnoční výzva, učení v Hnízdě, volby a drobný stav Dobývání | všechno |
 | Nejlepší liga | jen vlastní. Účtu, který v telefonu zůstal, ji jednou opraví server, pak zase jen roste |
 
-- **Čistý den po odhlášení** patří poslednímu účtu, dřív kalendář zmizel a neodeslaný den se mohl přepsat.
+- **Čistý den po odhlášení** patří poslednímu účtu, dřív kalendář zmizel a neodeslaný den se mohl přepsat. Odpověď serveru, která dorazí, až
+  když se v druhé kartě přihlásil jiný účet, se zahodí a svému hráči přijde po návratu. Dřív peříčka přibyla do Hnízda toho druhého.
 - **Aktualizace uprostřed přerušené výměny:** nové klíče se nejdřív doplní do obou balíčků (`postup-ucty.js` `widen`), pak se výměna dokončí.
 - **Co vzniklo dřív,** se zpětně nerozdělí: dnešní výsledek na telefonu patří tomu, kdo tu hrál naposledy, i kdyby ho odehrál druhý.
 - **Návrat k verzi s dávkou 2** umí všechny klíče kromě `cistyDen` a `answerStats.queue`, odložené dny a odpovědi z nich by zmizely.
