@@ -83,6 +83,8 @@ test('SQL: pořadí dne v Řazení dne a Skládačce dne (minigame_*, schéma 53
         denied(submit(B, 'sorting', DAY, 201, 'rozloha'), /Neplatný výsledek/);
         denied(submit(B, 'puzzle', DAY, 15, 'flag:Q213'), /Neplatný výsledek/, 'méně tahů než dílků nejde');
         denied(submit(B, 'puzzle', DAY, 2001, 'flag:Q213'), /Neplatný výsledek/);
+        denied(submit(B, 'puzzle', DAY, 20, 'Obraz:Q1'), /Neplatný výsledek/);
+        denied(submit(B, 'puzzle', DAY, 20, 'painting:'), /Neplatný výsledek/);
         denied(submit(B, 'puzzle', DAY, 20, 'vlajka'), /Neplatný výsledek/);
         denied(submit(B, 'sorting', DAY, 2, 'Rozloha!'), /Neplatný výsledek/);
         denied(submit(B, 'snack', DAY, 2, 'x'), /Neznámá minihra/);
@@ -92,7 +94,7 @@ test('SQL: pořadí dne v Řazení dne a Skládačce dne (minigame_*, schéma 53
     await t.test('pořadí jen ve stejné variantě: obrys místo vlajky se jen započítá', () => {
         ok(submit(B, 'puzzle', DAY, 16, 'flag:Q213'));
         ok(submit(C, 'puzzle', DAY, 18, 'flag:Q213'));
-        ok(submit(D, 'puzzle', DAY, 16, 'outline:Q213'));
+        ok(submit(D, 'puzzle', DAY, 16, 'painting:Q213')); // i nové druhy (schéma 110)
         const board = json(as(A, `select minigame_board('puzzle', '${DAY}')::text;`));
         assert.equal(board.players, 3);
         assert.equal(board.other, 1);

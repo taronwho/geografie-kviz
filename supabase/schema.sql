@@ -10650,7 +10650,7 @@ alter table public.minigame_results alter column value type integer;
 alter table public.minigame_results drop constraint if exists minigame_results_values;
 alter table public.minigame_results add constraint minigame_results_values check (
     (game = 'sorting' and value between 1 and 200 and variant ~ '^[a-z0-9-]{1,40}$')
-    or (game = 'puzzle' and value between 16 and 2000 and variant ~ '^(flag|outline):Q[0-9]{1,12}$')
+    or (game = 'puzzle' and value between 16 and 2000 and variant ~ '^[a-z]{1,12}:Q[0-9]{1,12}$')
     or (game = 'vahy' and value between 0 and 100003999 and variant ~ '^[a-z0-9-]{1,30}:[0-9]{1,5}$')
     or (game in ('hadej-co', 'hadej-kde') and value between 0 and 1999999 and variant ~ '^Q[0-9]{1,10}$'));
 create index if not exists minigame_results_day on public.minigame_results (game, day, variant, value, created_at);
@@ -10697,7 +10697,7 @@ begin
     end if;
     if p_value is null or p_variant is null or length(p_variant) > 40
         or (p_game = 'sorting' and (p_value < 1 or p_value > 200 or p_variant !~ '^[a-z0-9-]{1,40}$'))
-        or (p_game = 'puzzle' and (p_value < 16 or p_value > 2000 or p_variant !~ '^(flag|outline):Q[0-9]{1,12}$'))
+        or (p_game = 'puzzle' and (p_value < 16 or p_value > 2000 or p_variant !~ '^[a-z]{1,12}:Q[0-9]{1,12}$'))
         or (p_game = 'vahy' and (p_value < 0 or p_value > 100003999 or p_variant !~ '^[a-z0-9-]{1,30}:[0-9]{1,5}$'))
         or (p_game in ('hadej-co', 'hadej-kde') and (p_value < 0 or p_value > 1999999 or p_variant !~ '^Q[0-9]{1,10}$')) then
         raise exception 'Neplatný výsledek.' using errcode = '22023';
@@ -18643,7 +18643,9 @@ grant execute on function public.nest_gift_inbox(integer), public.nest_trade_inb
 --     hráče (conquest_kick), férovější domovy (conquest_homes), blokovaní hráči se ve veřejné hře nepotkají (conquest_entry_block), pořadí zámků
 --     bez uváznutí (conquest_player_lock), útok jen bitvou, upozornění „hra začala“ (conquest_start_push_items) místo „Útok na tvé území“.
 --     Hnízdo: nákup, příhoz, sázka a výměna mají společný zámek, z jedněch peříček nejde zaplatit dvakrát.
+-- 110: pořadí Skládačky dne bere i nové druhy obrázků (slavný obraz, stavba, zvíře, krajina, jídlo): omezení minigame_results_values
+--     a minigame_submit v bloku 53, viz docs/sovicka/116-skladacka-dilky.md.
 create or replace function public.schema_version() returns integer
-language sql immutable as $$ select 109 $$;
+language sql immutable as $$ select 110 $$;
 revoke all on function public.schema_version() from public, anon;
 grant execute on function public.schema_version() to authenticated;

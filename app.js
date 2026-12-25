@@ -97,7 +97,7 @@
     const BossAnswers = (Boss && window.MudrlantBossOdpovedi) || null;
     // Řetězovka dne (chain.js): napojení je níž („Řetězovka dne“); tady kvůli odznakům Řetězovky (badgeContext, symbol medaile)
     const Chain = window.MudrlantChain || null;
-    // Skládačka (puzzle.js): minihra skládání vlajky nebo obrysu státu z dílků; bez skriptu se dlaždice nevykreslí
+    // Skládačka (puzzle.js): minihra skládání obrázku (obraz, stavba, zvíře, krajina, jídlo, vlajka, obrys státu) z dílků; bez skriptu se dlaždice nevykreslí
     const Puzzle = window.MudrlantPuzzle || null;
     // Postup bonusových funkcí v účtu (bonus-sync.js, schéma 52): pas, poznané položky a obory, Skládačka, Seřaď to, Jednohubka a Statistiky
     const BonusSync = window.MudrlantBonusSync || null;
@@ -232,7 +232,7 @@
     // 99 = Čtyři běžné sovy ze světa (sýček králičí, výr virginský, puštík brýlatý, výreček americký) v katalogu Hnízda.
     // 100 = Osm běžných ptáků (červenka, stehlík, sojka, straka, strakapoud, holub hřivnáč, brhlík, poštolka) v katalogu Hnízda.
     // 104 = Naplánovaný dárek od Mudrlanta (dev_nest_grant s p_when) a širší obsah dárků (skutečná vejce, všechny balíčky karet, tvor v balíčku).
-    const REQUIRED_SCHEMA = 109;
+    const REQUIRED_SCHEMA = 110;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)
     const HISTORY_SIZE = 1500;
     const REQUEST_TIMEOUT = 12000;
@@ -4227,7 +4227,7 @@
             // Hádej, co jsem a Hádej, kde jsem (hadej-co-ui.js, hadej-kde-ui.js): hádanky s Mudrlantem detektivem a cestovatelem
             ...(hadejCoCtl ? [modeTile('data-action="hadej-co-open" title="Hádej, co jsem: ptej se Mudrlanta a uhodni, co si myslí"', uiArt(HADEJ_CO_ART, 'h-9 w-9 short:h-8 short:w-8'), 'Co jsem')] : []),
             ...(hadejKdeCtl ? [modeTile('data-action="hadej-kde-open" title="Hádej, kde jsem: podle nápověd najdi, kde Mudrlant je"', uiArt(HADEJ_KDE_ART, 'h-9 w-9 short:h-8 short:w-8'), 'Kde jsem')] : []),
-            // Skládačka (puzzle.js): vlajka nebo obrys státu z dílků
+            // Skládačka (puzzle.js)
             ...(puzzleCtl ? [modeTile(`data-action="puzzle-open" title="${escapeHtml(puzzleCtl.homeTile().label)}"`, puzzleCtl.homeTile().art('h-9 w-9 short:h-8 short:w-8'), 'Skládačka')] : []),
             modeTile(`data-action="open-learn" title="Učení: okruhy, atlas a chyby k zopakování" aria-label="${due ? `Učení – k procvičení: ${due}` : 'Učení'}"`, uiArt('ucit-procvicit', 'h-9 w-9 short:h-8 short:w-8'), 'Učení',
                 due ? `<span data-review-due title="K procvičení: ${due}" class="absolute right-1.5 top-1.5 ${BADGE}"><span class="sr-only">K procvičení: </span>${due}</span>` : '')
@@ -15935,7 +15935,7 @@
     if (HadejCoUi) hadejCoCtl = HadejCoUi.createController(hadejDeps('hadej-co'));
     if (HadejKdeUi) hadejKdeCtl = HadejKdeUi.createController(hadejDeps('hadej-kde'));
 
-    // --- Skládačka (puzzle.js): vlajka nebo obrys státu z dílků; obrazovky, tažení a sbírku má puzzle.js, sem patří jen napojení ---
+    // --- Skládačka (puzzle.js, docs/sovicka/116-skladacka-dilky.md): sedm druhů obrázků z dílků; obrazovky, tažení a sbírku má puzzle.js, sem patří jen napojení ---
     // Data: vlajky států z tématu Vlajky (obrázek z Commons jako blob přes photo-blob.js), obrysy z data/mapa-tvary.json pro státy Zeměpisu.
     // XP za složení s denním stropem počítá puzzle.js; tady se připíše do postupu (den hraní jako u režimů) a synchronizuje.
     if (Puzzle) {

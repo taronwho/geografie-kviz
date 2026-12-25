@@ -44,6 +44,8 @@ const startServer = () => new Promise(resolve => {
     server.listen(0, '127.0.0.1', () => resolve(server));
 });
 
+// Fotka: přechody ve dvou směrech, žádné dva dílky nevypadají stejně
+const PHOTO = '<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600"><defs><linearGradient id="a"><stop stop-color="#f00"/><stop offset="1" stop-color="#00f"/></linearGradient><linearGradient id="b" x2="0" y2="1"><stop stop-color="#0f0" stop-opacity="0"/><stop offset="1" stop-color="#0f0"/></linearGradient></defs><rect width="900" height="600" fill="url(#a)"/><rect width="900" height="600" fill="url(#b)"/></svg>';
 test('Skládačka: vlajka a obrys státu z dílků', { skip: !chromium && 'Playwright není nainstalovaný' }, async (t) => {
     const server = await startServer();
     const origin = `http://127.0.0.1:${server.address().port}`;
@@ -81,7 +83,7 @@ test('Skládačka: vlajka a obrys státu z dílků', { skip: !chromium && 'Playw
             const url = new URL(route.request().url());
             if (url.origin === origin) return route.fallback();
             if (url.hostname === 'upload.wikimedia.org' && flagsOff) return route.abort();
-            if (url.hostname === 'upload.wikimedia.org') { flagRequests.push(url.pathname); return route.fulfill({ contentType: 'image/svg+xml', body: FLAG, headers: { 'access-control-allow-origin': '*' } }); }
+            if (url.hostname === 'upload.wikimedia.org') { flagRequests.push(url.pathname); return route.fulfill({ contentType: 'image/svg+xml', body: /\.jpe?g/i.test(url.pathname) ? PHOTO : FLAG, headers: { 'access-control-allow-origin': '*' } }); }
             if (url.hostname === 'cs.wikipedia.org') return route.fulfill({ json: { query: { pages: { 7: { pageid: 7, title: 'Zkouška', extract: fixtures.extractFor(url.searchParams.get('titles')) } } } } });
             return route.abort();
         });

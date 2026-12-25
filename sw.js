@@ -63,7 +63,7 @@ const APP_SHELL = [
     'snack.js',
     // Odškrtávací seznam okruhu a Můj obor v Učení
     'obor.js',
-    // Skládačka (puzzle.js): vlajka nebo obrys státu z dílků (obrysy států jsou v data/mapa-tvary.json výš)
+    // Skládačka (puzzle.js): tvary dílků, výběr fotek, hra a stůl (obrysy států jsou v data/mapa-tvary.json výš)
     'puzzle-dilky.js', 'puzzle-obrazky.js', 'puzzle.js', 'icons/skladacka/stul.webp',
     // Pořadí dne v Řazení dne, Skládačce dne a Vahách dne (minigame-rank.js)
     'minigame-rank.js',

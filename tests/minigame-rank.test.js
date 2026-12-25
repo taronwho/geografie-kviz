@@ -14,14 +14,15 @@ test('submission: meze jako na serveru, varianta podle hry', () => {
     assert.equal(MR.submission('sorting', { value: 2, variant: '' }), null, 'starý záznam bez vlastnosti');
     assert.equal(MR.submission('puzzle', { value: 15, variant: 'flag:Q213' }), null, 'méně tahů než dílků');
     assert.deepEqual(MR.submission('puzzle', { value: 17, variant: MR.puzzleVariant('outline', 'Q213') }), { value: 17, variant: 'outline:Q213' });
-    assert.equal(MR.submission('puzzle', { value: 17, variant: 'vlajka:Q1' }), null);
+    for (const kind of require('../puzzle.js').VARIANT_IDS) assert.equal(MR.submission('puzzle', { value: 17, variant: MR.puzzleVariant(kind, 'Q213') }).variant, `${kind}:Q213`, kind);
+    assert.equal(MR.submission('puzzle', { value: 17, variant: 'Vlajka:Q1' }), null);
     assert.equal(MR.submission('snack', { value: 17, variant: 'x' }), null);
 });
 
 test('summary a poznámka o jiné variantě: správné tvary slov', () => {
     assert.deepEqual(MR.summary('sorting', board()), ['3. místo z 12', 'napoprvé 42 %', 'nejlepší 1 pokus']);
     assert.deepEqual(MR.summary('puzzle', board({ best: 16, me: null })), ['12 hráčů', 'bez chyby 42 %', 'nejlepší 16 tahů']);
-    assert.equal(MR.otherNote('puzzle', 3), 'Mimo toto pořadí (jiný obrázek, třeba obrys místo vlajky): 3 hráči.');
+    assert.equal(MR.otherNote('puzzle', 3), 'Mimo toto pořadí (jiný obrázek, třeba obrys místo fotky): 3 hráči.');
     assert.equal(MR.otherNote('sorting', 1), 'Mimo toto pořadí (jiná vlastnost): 1 hráč.');
     assert.equal(MR.otherNote('sorting', 0), '');
 });
@@ -52,7 +53,7 @@ test('dialogHtml: záložky, zvýrazněná moje řádka, moje místo mimo nejlep
     // Moje místo mimo nejlepších 10: řádka pod tečkami
     const far = MR.dialogHtml({ game: 'puzzle', board: board({ best: 16, me: { value: 40, rank: 14 }, top: [{ rank: 1, id: 'b', display_name: 'Bára', value: 16 }], other: 2 }) }, h);
     assert.match(far, /⋯[\s\S]*14\.[\s\S]*Já \(ty\)[\s\S]*40 tahů/);
-    assert.match(far, /data-mg-other[^>]*>Mimo toto pořadí \(jiný obrázek, třeba obrys místo vlajky\): 2 hráči\./);
+    assert.match(far, /data-mg-other[^>]*>Mimo toto pořadí \(jiný obrázek, třeba obrys místo fotky\): 2 hráči\./);
     assert.match(MR.dialogHtml({ game: 'puzzle', board: board({ top: [], me: null }) }, h), /Budeš první/);
     assert.match(MR.dialogHtml({ game: 'puzzle', tab: 'friends', board: board(), friends: { friends: 0, other: 0, rows: [] } }, h), /Zatím nemáš přátele/);
     assert.match(MR.dialogHtml({ game: 'puzzle', tab: 'friends', board: board(), friends: { friends: 2, other: 0, rows: [{ rank: 1, id: 'a', display_name: 'Ája', value: 20, me: true }] } }, h), /nikdo nehrál/);

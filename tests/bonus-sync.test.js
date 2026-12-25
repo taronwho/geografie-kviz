@@ -59,7 +59,7 @@ test('výměna telefonu: nové zařízení dostane razítka, poznané položky, 
     assert.equal(s.obor.current, 'zemepis|c:stat');
     assert.equal(s.obor.fields['zemepis|c:stat'].cursor, 'Q36');
     assert.deepEqual(s.obor.seals, { 'biologie|savci': '2026-11-10' });
-    assert.deepEqual(s.skladacka.got, { flag: ['Q213'], outline: ['Q36'] });
+    assert.deepEqual([s.skladacka.got.flag, s.skladacka.got.outline], [['Q213'], ['Q36']]);
     assert.deepEqual([s.skladacka.done, s.skladacka.guessed, s.skladacka.xp], [5, 2, 12]);
     assert.deepEqual(s.skladacka.recent.flag, [], 'naposledy složené zůstávají v zařízení');
     assert.deepEqual(s.skladacka.daily, { '2026-11-20': { moves: 21, v: 'flag', id: 'Q213' } }, 'dohraná Skládačka dne už XP nevyplatí podruhé');
