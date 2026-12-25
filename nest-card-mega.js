@@ -95,11 +95,11 @@
             ctx.save(); shadow(ctx, T.creature.glow, 60); ctx.drawImage(A.body, x, y, s, s); ctx.restore();
             ctx.save(); shadow(ctx, 'rgba(0,0,0,.35)', 18, 0, 8); ctx.drawImage(A.body, x, y, s, s); ctx.restore();
         }
-        // Štítek vzácnosti: duhová pilulka nahoře uvnitř rámu
+        // Štítek vzácnosti: duhová pilulka nahoře uvnitř rámu (jiná vzácnost dá vlastní přechod T.tag)
         const tag = tierLabel(style).toUpperCase();
-        const tf = F(T.fonts.tag, 24, '#1b1b22', { weight: 700, spacing: 5 });
+        const tf = F(T.fonts.tag, 24, T.tagInk || '#1b1b22', { weight: 700, spacing: 5 });
         const tw = textWidth(ctx, tag, tf) + 64;
-        ctx.save(); shadow(ctx, 'rgba(255,255,255,.75)', 22); rrect(ctx, 540 - tw / 2, 92, tw, 48, 24, linear(ctx, 540 - tw / 2, 0, 540 + tw / 2, 0, RAINBOW)); ctx.restore();
+        ctx.save(); shadow(ctx, 'rgba(255,255,255,.75)', 22); rrect(ctx, 540 - tw / 2, 92, tw, 48, 24, linear(ctx, 540 - tw / 2, 0, 540 + tw / 2, 0, T.tag || RAINBOW)); ctx.restore();
         rrect(ctx, 540 - tw / 2 + 1.5, 93.5, tw - 3, 45, 22.5, null, 'rgba(255,255,255,.85)', 2);
         text(ctx, tag, 540 + 2.5, 125, tf, 'center');
         // Jméno a podtitul
@@ -126,7 +126,7 @@
         text(ctx, 'TALENT A OBOR', 759 + 2.5, y0 + 40, hf, 'center');
         TRAIT_ORDER.forEach((tr, k) => {
             const ry = y0 + 56 + k * 74;
-            text(ctx, TRAIT_NAMES[tr].toUpperCase(), 118, ry + 46, { ...F(T.fonts.body, 25, T.ink, { weight: 700 }), size: fitSize(ctx, TRAIT_NAMES[tr].toUpperCase(), F(T.fonts.body, 25, T.ink, { weight: 700 }), 160, 16) });
+            text(ctx, TRAIT_NAMES[tr].toUpperCase(), 118, ry + 46, { ...F(T.fonts.body, 25, T.ink, { weight: 700 }), size: fitSize(ctx, TRAIT_NAMES[tr].toUpperCase(), F(T.fonts.body, 25, T.ink, { weight: 700 }), 152, 16) });
             for (let q = 0; q < 5; q++) (typeof T.pip === 'function' ? T.pip : PIPS[T.pip])(ctx, 300 + q * 42, ry + 38, q < d.traits[tr], T.pipColors[tr]);
             if (k < 3) { ctx.save(); ctx.globalAlpha = 0.25; ctx.fillStyle = T.stroke; ctx.fillRect(118, ry + 72, 372, 1.5); ctx.restore(); }
         });
