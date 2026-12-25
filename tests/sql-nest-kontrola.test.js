@@ -324,6 +324,7 @@ test('SQL: kontrola výměn mezi hráči (blok 107)', { skip: !available && 'Pos
         ok(psql(dbName, '', supabase('aktualizace-110-na-111.sql')));
         ok(psql(dbName, '', supabase('aktualizace-111-na-112.sql')));
         ok(psql(dbName, '', supabase('aktualizace-112-na-113.sql')));
+        ok(psql(dbName, '', supabase('aktualizace-113-na-114.sql')));
         assert.deepEqual([inbox(a, 'trade').out, shape()], before);
         assert.ok(Number(q('select schema_version()')) >= 107);
     });

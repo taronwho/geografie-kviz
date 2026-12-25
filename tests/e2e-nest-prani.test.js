@@ -63,7 +63,7 @@ const newDb = ({ admin = true } = {}) => ({
     calls: [],
     wishes: [],
     wishRows: [{ key: 'triceratops', text: 'Triceratops', n: 4, status: 'open', who: [{ id: STRANGER, name: 'Zelda z Hlubokého lesíku' }, { id: PETR, name: 'Petr Svoboda' }, { id: EVA, name: 'Eva Mistr' }, { id: ME, name: 'Jana' }] },
-        ...Array.from({ length: 5 }, (v, i) => ({ key: `krokodyl ${i}`, text: `Krokodýl s hodně dlouhým jménem ${i}`, n: 1, status: 'open', who: [{ id: PETR, name: 'Petr Svoboda' }] }))],
+        ...Array.from({ length: 5 }, (v, i) => ({ key: `krokodyl ${i}`, text: i ? `Krokodýl s hodně dlouhým jménem ${i}` : 'Sojka obecná', n: 1, status: 'open', who: [{ id: PETR, name: 'Petr Svoboda' }] }))],
     admin,
     friends: [
         { id: PETR, display_name: 'Petr Svoboda', avatar: '🐼', color: 'sky', status: 'accepted', direction: 'out' },
@@ -118,11 +118,11 @@ const backend = async (context, db) => {
         db.calls.push({ name, body });
         // Přání (blok 113): stejné tvary a hlášky jako na serveru
         if (/nest_wish/.test(name) && db.noWishes) return json({ message: 'Could not find the function' }, 404);
-        const mineWishes = () => json({ max: 3, items: db.wishes });
+        const mineWishes = () => json({ max: 3, open: !db.wishClosed, items: db.wishes });
         if (name === 'nest_wishes_mine') return mineWishes();
         if (name === 'nest_wish_add') { db.wishes.push({ id: db.wishes.length + 100, text: body.p_text, status: 'open' }); return mineWishes(); }
         if (name === 'nest_wish_remove') { db.wishes = db.wishes.filter(w => w.id !== body.p_id); return mineWishes(); }
-        if (name === 'dev_nest_wish_set') db.wishRows.find(r => r.key === body.p_key).status = body.p_status;
+        if (name === 'dev_nest_wish_set') { const row = db.wishRows.find(r => r.key === body.p_key); if (body.p_user) { row.who = row.who.filter(p => p.id !== body.p_user); row.n--; } else row.status = body.p_status; }
         if (/^dev_nest_wish/.test(name)) return json(db.wishRows);
         if (name === 'dev_is_admin') return json(db.admin);
         if (name === 'schema_version' && db.schema) return json(db.schema);
@@ -310,7 +310,7 @@ test('Hnízdo oddíl 119: přání nových tvorů', { skip: !chromium && 'Playwr
             await shotTo(tab, `prani-pozvanka-${viewport.width}`);
             await tab.keyboard.press('Escape');
             await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
-            assert.ok(Nest.hintSeen(Nest.parse(await tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.hnizdo')))), 'praniTvoru'));
+            assert.ok(Nest.hintSeen(Nest.parse(await tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.hnizdo')))), 'praniDo30'));
             await tab.click('[data-action="nest-menu"]');
             await assertFit(tab, `${label}: Víc`);
             await shotTo(tab, `prani-vic-${viewport.width}`);
@@ -329,7 +329,7 @@ test('Hnízdo oddíl 119: přání nových tvorů', { skip: !chromium && 'Playwr
             await shotTo(tab, `prani-napoveda-${viewport.width}`);
             await tab.click('[data-wish-pick]');
             await tab.waitForSelector('[data-wish]');
-            for (const text of ['Gryf', 'Ohnivá stonožka z hlubokého lesa u řeky']) {
+            for (const text of ['Sojka obecná', 'Ohnivá stonožka z hlubokého lesa u řeky']) {
                 await tab.fill('#wish-text', text);
                 await tab.keyboard.press('Enter');
                 await tab.waitForFunction((name) => [...document.querySelectorAll('[data-wish]')].some(el => el.textContent.includes(name)), text);
@@ -357,7 +357,10 @@ test('Hnízdo oddíl 119: přání nových tvorů', { skip: !chromium && 'Playwr
             await shotTo(tab, `prani-spravce-${viewport.width}`);
             await tab.selectOption('[data-mudr-wish-set="triceratops"]', 'plan');
             await tab.waitForFunction(() => { const el = document.querySelector('[data-mudr-wish-set="triceratops"]'); return el && !el.disabled && el.value === 'plan'; });
-            assert.deepEqual(db.calls.filter(c => c.name === 'dev_nest_wish_set').map(c => c.body), [{ p_key: 'triceratops', p_status: 'plan' }]);
+            assert.deepEqual(db.calls.filter(c => c.name === 'dev_nest_wish_set').map(c => c.body), [{ p_key: 'triceratops', p_status: 'plan', p_from: 'open', p_user: null }]);
+            await tab.click(`[data-mudr-wish="triceratops"] [data-mudr-wish-ok="${EVA}"]`);
+            await tab.waitForFunction((id) => !document.querySelector(`[data-mudr-wish="triceratops"] [data-mudr-wish-ok="${id}"]`), EVA);
+            assert.deepEqual(db.calls.filter(c => c.name === 'dev_nest_wish_set').pop().body, { p_key: 'triceratops', p_status: 'done', p_from: 'plan', p_user: EVA });
             await tab.click('[data-mudr-wish-page="1"]');
             await tab.waitForSelector('[data-mudr-wish="krokodyl 4"]');
             await tab.click('[data-mudr-wish-page="0"]');
@@ -368,6 +371,19 @@ test('Hnízdo oddíl 119: přání nových tvorů', { skip: !chromium && 'Playwr
             await context.close();
         });
     }
+    await t.test('po uzávěrce: žádná pozvánka, přání jen ke čtení', async () => {
+        const db = newDb({ admin: false }); db.wishClosed = true; db.wishes = [{ id: 1, text: 'Krab', status: 'plan' }];
+        const { context, tab, problems } = await open({ viewport: { width: 360, height: 640 }, colorScheme: 'light', db });
+        await openNest(tab);
+        await tab.waitForTimeout(3600);
+        assert.equal(await tab.$('#dialog-overlay'), null);
+        await openWishes(tab);
+        assert.equal(await tab.$('[data-wish-form], [data-wish-remove]'), null);
+        await assertFit(tab, 'po uzávěrce');
+        await shotTo(tab, 'prani-konec-360');
+        assert.deepEqual(problems, []);
+        await context.close();
+    });
     await t.test('server bez přání (starší schéma): pozvánka se neukáže a okno to řekne', async () => {
         const db = newDb({ admin: false }); db.noWishes = true;
         const { context, tab, problems } = await open({ viewport: { width: 360, height: 640 }, colorScheme: 'light', db });

@@ -1,4 +1,4 @@
-// Přání nových tvorů pro Mudrlanta (docs/sovicka/119-prani-tvoru.md): kontrola „líhne se z vejce“, tvorové už ve hře, nápověda a okna.
+// Přání nových tvorů pro Mudrlanta (docs/sovicka/119-prani-tvoru.md): kontrola „líhne se z vejce“, nápověda a okna.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -22,15 +22,16 @@ test('savci, rostliny a prázdný či divný text neprojdou', () => {
     for (const bad of ['<b>krab</b>', 'krab@web.cz', 'https://krab.cz']) assert.match(why(bad), /Napiš jen jméno/);
     assert.notEqual(why('kurva'), '');
 });
-test('tvor, který už v Hnízdě je, a přání podruhé', () => {
-    assert.equal(why('sojka obecna'), 'Sojka obecná už ve hře je.');
-    assert.equal(why('Tučňák'), 'Tučňák císařský už ve hře je. Jiný druh napiš celým jménem.');
+test('tvor, který už ve hře je, projde, stejné přání podruhé ne', () => {
+    for (const name of [...have, 'sojka obecna', 'Tučňák']) assert.equal(why(name), '', name);
+    assert.equal(why('Krab', [{ text: 'Krab', status: 'no' }]), '', 'přání, které nešlo, jde napsat znovu');
+    assert.ok(Prani.known('tučňák', have) && !Prani.known('Triceratops', have));
     assert.match(why('KRAB', [{ text: 'Krab' }]), /už tu máš/);
     // Bez dat Biologie (bez internetu) projde neznámé, běžná jména savců se poznají i tak
     assert.equal(Prani.problem('Triceratops'), '');
     assert.match(Prani.problem('Kočka'), /Savci/);
 });
-test('nápověda: skutečná zvířata, žádný savec ani tvor ze hry, nejvýš čtyři', () => {
+test('nápověda: skutečná zvířata, žádný savec, nejvýš čtyři', () => {
     const names = Prani.suggest('kro', { list, have });
     assert.ok(names.length > 1 && names.length <= 4 && names.some(name => /^Krokodýl/.test(name)), names.join(', '));
     assert.deepEqual(Prani.suggest('k', { list, have }), []);
@@ -39,11 +40,15 @@ test('nápověda: skutečná zvířata, žádný savec ani tvor ze hry, nejvýš
 const h = { BTN: 'b', esc: (v) => String(v).replace(/</g, '&lt;').replace(/"/g, '&quot;'), img: () => '', INPUT: 'i', note: (t) => t, loading: (t) => t, plural: (n, a, b, c) => `${n} ${n === 1 ? a : n < 5 ? b : c}` };
 test('okno hráče: tři místa, stavy a jen poslední vyřízená', () => {
     const item = (id, status) => ({ id, text: `Tvor ${id}`, status });
-    const full = PraniUi.html(h, { data: { items: [item(1, 'done'), item(2, 'no'), item(3, 'done'), item(4, 'open'), item(5, 'plan'), item(6, 'open')] }, text: '' });
+    const full = PraniUi.html(h, { data: { items: [item(1, 'no'), item(2, 'no'), item(3, 'no'), item(4, 'open'), item(5, 'plan'), item(6, 'done')] }, text: '' });
     assert.equal((full.match(/data-wish="/g) || []).length, 5);
     assert.ok(!full.includes('data-wish="1"') && full.includes('data-wish-full') && !full.includes('data-wish-form'));
-    for (const status of ['Čeká', 'Chystá se', 'Už je ve hře', 'Do Hnízda nejde']) assert.ok(full.includes(status), status);
+    for (const status of ['Čeká', 'Chystá se', 'Splněno', 'Nejde']) assert.ok(full.includes(status), status);
     assert.ok(PraniUi.html(h, { data: { items: [] }, text: '<x' }).includes('value="&lt;x"'));
+    // Splněné přání nejde smazat; po uzávěrce už nejde psát ani mazat
+    assert.ok(full.includes('data-wish-remove="4"') && !full.includes('data-wish-remove="6"') && full.includes('data-wish-until'));
+    const closed = PraniUi.html(h, { data: { open: false, items: [item(1, 'open')] }, text: '' });
+    assert.ok(!/data-wish-(form|remove|until)/.test(closed) && closed.includes('Přání se psala do 30. prosince 23:59.'));
     assert.doesNotMatch(full, /style=/);
 });
 test('záložka správce: počet hráčů, jména, stav a stránky', () => {

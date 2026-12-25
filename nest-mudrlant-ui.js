@@ -299,7 +299,7 @@
                 : `<div role="tablist" aria-label="Od Mudrlanta" class="hn-tabs grid shrink-0 grid-cols-4 gap-1 rounded-2xl p-1">${TABS.map(([id, label]) => `<button type="button" role="tab" data-mudr-tab="${id}" aria-selected="${w.tab === id}" class="${w.tab === id ? 'hn-tab-on' : 'hn-tab'} min-h-[2.25rem] rounded-xl text-[12.5px] font-black">${label}</button>`).join('')}</div>`;
             const blocked = !mApi() || !signed() ? 'Jen s přihlášeným účtem v dev_admins.' : adminState().ok === false ? NOT_ADMIN : '';
             const main = pick ? vyber.pickHtml(form, kindNow(), pick) : add ? addHtml() : peek ? peekHtml() : who ? Komu.findHtml(whoH(), who, w.friends) : e ? (e.gift ? `${composerHtml(b, false)}${giftHtml()}` : e.locked ? lockedHtml(e) : `${composerHtml(b, true)}${marketHtml()}`)
-                : w.tab === 'prani' ? PraniUi.html({ esc, INPUT, loading, note, plural }, w.wish) : w.tab === 'list' ? listHtml() : `${composerHtml(b, w.tab === 'market')}${w.tab === 'gift' ? giftHtml() : marketHtml()}`;
+                : w.tab === 'prani' ? PraniUi.html({ esc, known: (text) => PraniUi.known(Nest, text), INPUT, loading, note, plural }, w.wish) : w.tab === 'list' ? listHtml() : `${composerHtml(b, w.tab === 'market')}${w.tab === 'gift' ? giftHtml() : marketHtml()}`;
             const action = peek || pick || who ? '' : add ? `<button type="button" data-mudr-add-yes class="${BTN}"><i data-lucide="plus" class="h-4 w-4"></i>Přidat</button>` : e ? `<button type="button" data-mudr-save ${e.busy || blocked ? 'disabled' : ''} class="${BTN}">${spin(e.busy, 'check')}${e.busy ? 'Ukládám' : 'Uložit'}</button>`
                 : w.tab === 'gift' ? `<button type="button" data-mudr-send ${w.busy || blocked ? 'disabled' : ''} class="${BTN}">${sendInner()}</button>`
                     : w.tab === 'market' ? `<button type="button" data-mudr-offer ${w.busy || blocked ? 'disabled' : ''} class="${BTN}"><i data-lucide="${w.busy ? 'loader' : 'tag'}" class="h-4 w-4${w.busy ? ' motion-safe:animate-spin' : ''}"></i>${w.busy ? 'Posílám' : 'Vystavit'}</button>` : '';
@@ -369,7 +369,7 @@
             if (!m || !m.wishes || w.wish.busy) return;
             w.wish.busy = true; w.wish.error = '';
             if (change) draw();
-            try { w.wish.rows = await (change ? m.wishSet(change.key, change.status) : m.wishes()); } catch (e) { w.wish.error = (e && e.message) || 'Přání se nepodařilo načíst. Zkus to znovu.'; }
+            try { w.wish.rows = await (change ? m.wishSet(change) : m.wishes()); } catch (e) { w.wish.error = (e && e.message) || 'Přání se nepodařilo načíst. Zkus to znovu.'; }
             w.wish.busy = false;
             if (win === w && w.tab === 'prani' && shown()) draw();
         };
@@ -659,6 +659,8 @@
             // Přání hráčů: stránka a dárek pro hráče, který si o tvora řekl
             const wishPage = t.closest('[data-mudr-wish-page]');
             if (wishPage) { w.wish.page = Number(wishPage.dataset.mudrWishPage); draw(); return; }
+            const okWish = t.closest('[data-mudr-wish-ok]');
+            if (okWish) { loadWish(w, { key: okWish.dataset.key, status: 'done', from: okWish.dataset.from, user: okWish.dataset.mudrWishOk }); return; }
             const wisher = t.closest('[data-mudr-wish-who]');
             if (wisher) {
                 const id = wisher.dataset.mudrWishWho;
@@ -718,7 +720,7 @@
             const w = win;
             if (!w) return;
             const t = event.target;
-            if (t.matches('[data-mudr-wish-set]')) { loadWish(w, { key: t.dataset.mudrWishSet, status: t.value }); return; }
+            if (t.matches('[data-mudr-wish-set]')) { loadWish(w, { key: t.dataset.mudrWishSet, status: t.value, from: t.dataset.from }); return; }
             if (t.matches('[data-mudr-field]')) {
                 if (t.tagName === 'SELECT') { setForm(t.dataset.mudrField, t.value); draw(); } else form = { ...form, [t.dataset.mudrField]: t.value };
                 return;
