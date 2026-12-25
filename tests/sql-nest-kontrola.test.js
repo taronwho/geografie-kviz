@@ -320,6 +320,7 @@ test('SQL: kontrola výměn mezi hráči (blok 107)', { skip: !available && 'Pos
         // Aktualizace 107 vrátí i funkce, které pak změnilo schéma 109 (společný zámek výměn), proto se po ní pustí i další
         ok(psql(dbName, '', supabase('aktualizace-106-na-107.sql')));
         ok(psql(dbName, '', supabase('aktualizace-108-na-109.sql')));
+        ok(psql(dbName, '', supabase('aktualizace-109-na-110.sql')));
         assert.deepEqual([inbox(a, 'trade').out, shape()], before);
         assert.ok(Number(q('select schema_version()')) >= 107);
     });

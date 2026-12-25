@@ -988,3 +988,11 @@ Popis je v `docs/sovicka/98-duel-proti-lidem.md`, oddíl 98.20. Jediná část p
   k tomu žádná úloha neběží.
 - Testy: `tests/sql-duel-lide.test.js` (databáze), `tests/sql-duel-odveta.test.js` (míchání před Odvetou), `tests/sql-duel-server.test.js` (celá hra s funkcí), `tests/duel-funkce.test.js` (spojení funkce
   s okolím), `tests/duel-motor.test.js` (balíky).
+
+## Skládačka dne: nové druhy obrázků v pořadí (schéma 110)
+
+**Pořadí:** nejdřív se nasadí aplikace (`REQUIRED_SCHEMA` 110), hned potom se spustí `supabase/aktualizace-109-na-110.sql`. Potom
+`select schema_version();` musí vrátit 110. Soubor jde spustit opakovaně a stávající výsledky nemění.
+
+- Omezení `minigame_results_values` a funkce `minigame_submit` berou u Skládačky variantu `<druh>:Q…` s libovolným druhem z malých písmen.
+- Starší aplikace funguje dál. Test: `tests/sql-minigame-rank.test.js`.

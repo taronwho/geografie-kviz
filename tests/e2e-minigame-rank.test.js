@@ -245,7 +245,7 @@ test('Pořadí dne v Řazení dne a Skládačce dne', { skip: !chromium && 'Play
             await shot(tab, `skladacka-vysledek-${label}`);
             await tab.click('[data-action="mg-rank-open"]');
             await tab.waitForSelector('#dialog-overlay [data-mg-dialog="puzzle"]');
-            assert.match(await compact(tab, '#dialog-overlay [data-mg-other]'), /Mimo toto pořadí \(jiný obrázek, třeba obrys místo vlajky\): 3 hráči\./);
+            assert.match(await compact(tab, '#dialog-overlay [data-mg-other]'), /Mimo toto pořadí \(jiný obrázek, třeba obrys místo fotky\): 3 hráči\./);
             assert.match(await compact(tab, '#dialog-overlay [data-mg-list]'), /16 tahů ✓/);
             await fitsDialog(tab, `okno Pořadí dne Skládačky (${label})`);
             await audit(tab, `okno Pořadí dne Skládačky (${label})`);

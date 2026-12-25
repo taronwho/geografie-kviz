@@ -4,7 +4,7 @@
 // (blok 53 v supabase/schema.sql, social.js minigameSubmit; jeden výsledek na hráče a den, první platí, den počítá server) a ve výsledku
 // uvidí pruh „3. místo z 12 · napoprvé 40 %“ (vzhled jako pruh Řetězovky) s tlačítkem Pořadí: okno s nejlepšími hráči a přáteli
 // (záložky Všichni / Přátelé jako u Kvízu dne, moje řádka zvýrazněná). Pořadí je jen mezi hráči stejné varianty: u Skládačky stejný
-// obrázek (bez internetu se místo vlajky skládá obrys, ten není stejně těžký), u Řazení stejná vlastnost; ostatní se jen spočítají.
+// obrázek (bez internetu se místo fotky nebo vlajky skládá obrys, ten není stejně těžký), u Řazení stejná vlastnost; ostatní se jen spočítají.
 // Nepřihlášený hráč vidí výzvu k přihlášení; databáze bez bloku 53 (starší schéma) srovnání neukáže vůbec.
 // Hádanky dne Hádej, co jsem a Hádej, kde jsem (hadej.js rankValue): vyřešené před nevyřešeným, pak body (otázky a tipy), pak čas, varianta
 // je věc nebo místo dne (Q…); „napoprvé“ je u nich vyřešeno.
@@ -48,9 +48,9 @@
             other: 'jiná vlastnost', login: 'Po přihlášení uvidíš své pořadí dne a kolik hráčů seřadilo karty napoprvé.'
         },
         puzzle: {
-            id: 'puzzle', title: 'Skládačka dne', min: 16, max: 2000, best: 16, variant: /^(flag|outline):Q\d{1,12}$/,
+            id: 'puzzle', title: 'Skládačka dne', min: 16, max: 2000, best: 16, variant: /^[a-z]{1,12}:Q\d{1,12}$/,
             word: (n) => plural(n, 'tah', 'tahy', 'tahů'), first: 'bez chyby', firstLong: 'Složilo bez chybného tahu',
-            other: 'jiný obrázek, třeba obrys místo vlajky', login: 'Po přihlášení uvidíš své pořadí dne a kolik hráčů složilo obrázek bez chybného tahu.'
+            other: 'jiný obrázek, třeba obrys místo fotky', login: 'Po přihlášení uvidíš své pořadí dne a kolik hráčů složilo obrázek bez chybného tahu.'
         },
         // Váhy dne: value = (odchylka v setinách procenta × 10 + zvážení) × 1000 + sekundy (vahy.js rankValue, blok 87), varianta
         // 'vlastnost:nejlepší odchylka'; Trefa = nejvýš o 0,2 procentního bodu horší než nejlepší možná (jako minigame_is_best)

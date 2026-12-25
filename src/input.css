@@ -2091,9 +2091,36 @@ html.kb-typing .taj-form { position: sticky; top: 0; z-index: 10; margin: 0 -0.7
 
 /* Skládačka (puzzle.js): místo pod taženým dílkem, nápověda „sem dílek patří“, zapadnutí dílku, složený obrázek.
    Pohyb jen bez „omezit pohyb“; zvýraznění barvou zůstává vždy. */
-.pz-over { background: rgb(20 184 166 / 0.28); outline: 2px solid #0d9488; outline-offset: -2px; }
-@media (prefers-color-scheme: dark) { .pz-over { background: rgb(45 212 191 / 0.25); outline-color: #2dd4bf; } }
-.pz-complete { box-shadow: 0 0 0 3px #14b8a6, 0 10px 30px -8px rgb(20 184 166 / 0.6); }
+/* Stůl s lampou, mapou a šálkem (icons/skladacka/stul.webp, docs/obrazky/85-vizual-her.md); v tmavém režimu ztlumený */
+.pz-table { background: #a96b3c url("icons/skladacka/stul.webp") center / cover no-repeat; }
+@media (prefers-color-scheme: dark) { .pz-table { background-image: linear-gradient(rgb(20 10 14 / 0.62), rgb(20 10 14 / 0.62)), url("icons/skladacka/stul.webp"); } }
+/* Deska: dřevěný rám (jen stínem, nezabírá místo v mřížce) a plstěné dno s vyříznutými obrysy dílků */
+.pz-board { background: #f3e6cf; border-radius: 3px; box-shadow: inset 0 2px 6px rgb(59 29 18 / 0.45), 0 0 0 2px #4a2414, 0 0 0 7px #8a4b26, 0 0 0 9px #4a2414, 0 10px 18px 6px rgb(30 12 6 / 0.45); }
+.pz-cuts path { stroke: #4a2414; stroke-opacity: 0.28; }
+@media (prefers-color-scheme: dark) { .pz-board { background: #4b3a34; } .pz-cuts path { stroke: #f3e6cf; stroke-opacity: 0.22; } }
+/* Dílky na stole leží trochu nakřivo a vrhají stín; vybraný se narovná a rozsvítí */
+.pz-piece { filter: drop-shadow(0 2px 1.5px rgb(30 12 6 / 0.55)); transition: transform 0.15s ease; }
+.pz-lean-0 { transform: rotate(-4deg); }
+.pz-lean-1 { transform: rotate(3deg); }
+.pz-lean-2 { transform: rotate(-1.5deg); }
+.pz-lean-3 { transform: rotate(5deg); }
+.pz-lean-4 { transform: rotate(1deg); }
+.pz-piece-on { transform: scale(1.12); filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px #fbbf24) drop-shadow(0 5px 5px rgb(30 12 6 / 0.6)); }
+.pz-ghost { filter: drop-shadow(0 8px 7px rgb(30 12 6 / 0.55)); }
+/* Prohazování: volné čtverce mají mezeru a oblé rohy, sedící splynou s obrázkem */
+.pz-tile { margin: 2px; border-radius: 6px; box-shadow: 0 2px 4px rgb(30 12 6 / 0.5); }
+.pz-tile-on { z-index: 10; box-shadow: 0 0 0 3px #fbbf24, 0 6px 12px rgb(30 12 6 / 0.6); }
+/* Bublina Mudrlanta u stolu: špička k sově vlevo */
+.pz-bubble { box-shadow: 0 2px 6px rgb(30 12 6 / 0.35); }
+.pz-bubble::before { content: ''; position: absolute; left: -7px; bottom: 11px; border: 7px solid transparent; border-left-width: 0; border-right-color: #fff; }
+@media (prefers-color-scheme: dark) { .pz-bubble::before { border-right-color: rgb(30 41 59); } }
+/* Složený obrázek ve zlatém rámu */
+.pz-gold { max-width: 100%; padding: 7px; border-radius: 4px; background: linear-gradient(135deg, #f7d774, #b57a1c 45%, #f3cf69 60%, #94600f); box-shadow: inset 0 0 0 2px #7a4a0c, 0 10px 20px -4px rgb(30 12 6 / 0.45); }
+.pz-gold-art { display: block; width: auto; max-width: min(100%, 20rem); height: 32dvh; box-shadow: 0 0 0 2px #7a4a0c; }
+@media (max-height: 700px) { .pz-gold-art { height: 27dvh; } }
+.pz-over { background: rgb(251 191 36 / 0.45); outline: 2px solid #d97706; outline-offset: -2px; }
+.pz-tile.pz-over { box-shadow: 0 0 0 3px #fbbf24; }
+.pz-complete { box-shadow: 0 0 0 2px #7a4a0c, 0 0 0 8px #f2c94c, 0 0 0 10px #7a4a0c, 0 0 34px 10px rgb(251 191 36 / 0.7); }
 @media (prefers-reduced-motion: no-preference) {
     .pz-snap { animation: pzSnap 0.32s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
     .pz-hint { animation: pzHint 1.4s ease-in-out infinite; }
