@@ -17,10 +17,10 @@ Přání uživatele: hra byla mezi prvními a chyběl jí hezký vzhled i rozman
 
 ### Skládačka dne
 
-- Od `DAILY_MIX_FROM` (27. 12. 2026) se střídá sedm druhů podle `DAILY_CYCLE`, každý jednou za týden. Vždy 16 dílků skládaných z dílků. Obrázky jednoho druhu mají pevné pořadí ze semínka, takže se žádný neopakuje, dokud se seznam druhu nevyčerpá (nejkratší má 38, tedy 38 týdnů).
+- Od `DAILY_MIX_FROM` (27. 12. 2026) se střídá sedm druhů podle `DAILY_CYCLE`, každý jednou za týden. Podoba hry se střídá po dnech podle `DAILY_FORMATS` (přání uživatele 25. 12. 2026): 16 dílků, 16 čtverců na prohazování, 25 dílků, 25 čtverců na prohazování. Za 28 dní přijde každý druh v každé podobě. XP je za všechny stejné (15). Obrázky jednoho druhu mají pevné pořadí ze semínka, takže se žádný neopakuje, dokud se seznam druhu nevyčerpá (nejkratší má 38, tedy 38 týdnů).
 - Když se fotka nenačte, zkusí se další dvě téhož druhu a bez internetu se skládá obrys státu.
 - Dřívější dny a archiv zůstaly beze změny (`tests/puzzle.test.js` má pevné otisky).
-- Pořadí dne bere nové druhy od schématu 110 (`supabase/aktualizace-109-na-110.sql`).
+- Pořadí dne bere nové druhy od schématu 110 (`supabase/aktualizace-109-na-110.sql`) a podoby hry od schématu 112 (`supabase/aktualizace-111-na-112.sql`): varianta `druh:Q…` je 16 dílků, `druh-d25:Q…` 25 dílků, `druh-z16:Q…` a `druh-z25:Q…` prohazování. Bez chyby je u dílků tah na dílek, u prohazování nejvýš o tah méně, než je čtverců (`parOf`, `minigame_is_best`).
 
 ### Testy
 

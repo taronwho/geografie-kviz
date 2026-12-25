@@ -10659,7 +10659,8 @@ alter table public.minigame_results alter column value type integer;
 alter table public.minigame_results drop constraint if exists minigame_results_values;
 alter table public.minigame_results add constraint minigame_results_values check (
     (game = 'sorting' and value between 1 and 200 and variant ~ '^[a-z0-9-]{1,40}$')
-    or (game = 'puzzle' and value between 16 and 2000 and variant ~ '^[a-z]{1,12}:Q[0-9]{1,12}$')
+    or (game = 'puzzle' and value between 1 and 2000 and (variant ~ '^[a-z]{1,12}-z(16|25):Q[0-9]{1,12}$'
+        or (variant ~ '^[a-z]{1,12}-d25:Q[0-9]{1,12}$' and value >= 25) or (variant ~ '^[a-z]{1,12}:Q[0-9]{1,12}$' and value >= 16)))
     or (game = 'vahy' and value between 0 and 100003999 and variant ~ '^[a-z0-9-]{1,30}:[0-9]{1,5}$')
     or (game in ('hadej-co', 'hadej-kde') and value between 0 and 1999999 and variant ~ '^Q[0-9]{1,10}$'));
 create index if not exists minigame_results_day on public.minigame_results (game, day, variant, value, created_at);
@@ -10685,6 +10686,8 @@ create or replace function public.minigame_is_best(p_game text, p_value integer,
 language sql immutable as $$
     select case when p_game = 'vahy' then p_variant ~ '^[a-z0-9-]{1,30}:[0-9]{1,5}$' and p_value / 10000 <= split_part(p_variant, ':', 2)::integer + 20
         when p_game in ('hadej-co', 'hadej-kde') then p_value < 1000000
+        -- Skládačka (schéma 112): z dílků tah na dílek, při prohazování nejvýš o tah méně, než je čtverců
+        when p_game = 'puzzle' then p_value <= case when p_variant ~ '-z25:' then 24 when p_variant ~ '-z16:' then 15 when p_variant ~ '-d25:' then 25 else 16 end
         else p_value = public.minigame_best_value(p_game) end
 $$;
 -- Můj výsledek s místem mezi hráči stejné varianty (místo = počet lepších + 1, stejný výsledek = stejné místo)
@@ -10706,7 +10709,8 @@ begin
     end if;
     if p_value is null or p_variant is null or length(p_variant) > 40
         or (p_game = 'sorting' and (p_value < 1 or p_value > 200 or p_variant !~ '^[a-z0-9-]{1,40}$'))
-        or (p_game = 'puzzle' and (p_value < 16 or p_value > 2000 or p_variant !~ '^[a-z]{1,12}:Q[0-9]{1,12}$'))
+        or (p_game = 'puzzle' and (p_value < 1 or p_value > 2000 or p_variant !~ '^[a-z]{1,12}(-d25|-z16|-z25)?:Q[0-9]{1,12}$'
+            or (p_variant ~ '-d25:' and p_value < 25) or (p_variant !~ '-' and p_value < 16)))
         or (p_game = 'vahy' and (p_value < 0 or p_value > 100003999 or p_variant !~ '^[a-z0-9-]{1,30}:[0-9]{1,5}$'))
         or (p_game in ('hadej-co', 'hadej-kde') and (p_value < 0 or p_value > 1999999 or p_variant !~ '^Q[0-9]{1,10}$')) then
         raise exception 'Neplatný výsledek.' using errcode = '22023';
@@ -18656,7 +18660,9 @@ grant execute on function public.nest_gift_inbox(integer), public.nest_trade_inb
 --     a minigame_submit v bloku 53, viz docs/sovicka/116-skladacka-dilky.md.
 -- 111: Tajemná otázka uzná zpětně dnešní tip, který starší verze aplikace neprávem odmítla (mystery_guess), viz
 --     docs/sovicka/117-bezne-nazvy.md.
+-- 112: pořadí Skládačky dne zná 25 dílků a prohazování (varianty -d25, -z16, -z25): omezení minigame_results_values, minigame_submit
+--     a minigame_is_best v bloku 53, viz docs/sovicka/116-skladacka-dilky.md.
 create or replace function public.schema_version() returns integer
-language sql immutable as $$ select 111 $$;
+language sql immutable as $$ select 112 $$;
 revoke all on function public.schema_version() from public, anon;
 grant execute on function public.schema_version() to authenticated;

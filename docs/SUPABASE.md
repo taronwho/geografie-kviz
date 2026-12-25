@@ -1001,3 +1001,8 @@ Popis je v `docs/sovicka/98-duel-proti-lidem.md`, oddíl 98.20. Jediná část p
 
 Nejdřív aplikace (`REQUIRED_SCHEMA` 111), hned potom `supabase/aktualizace-110-na-111.sql`. `mystery_guess` vezme správný tip místo už
 uloženého špatného, jen za dnešek a jen když otázka ještě není vyřešená. Test: `tests/sql-mystery.test.js`.
+
+## Skládačka dne: 25 dílků a prohazování v pořadí (schéma 112)
+
+Nejdřív aplikace (`REQUIRED_SCHEMA` 112), hned potom `supabase/aktualizace-111-na-112.sql`. Mění omezení `minigame_results_values`,
+`minigame_submit` a `minigame_is_best`. Test: `tests/sql-minigame-rank.test.js`.

@@ -298,6 +298,12 @@ test('nový plán Skládačky dne od 27. 12. 2026: sedm druhů dokola, fotky se 
     const dayAt = (i) => new Date(Date.parse(Puzzle.DAILY_MIX_FROM) + i * 864e5).toISOString().slice(0, 10);
     assert.equal(Puzzle.DAILY_MIX_FROM, '2026-12-27');
     assert.deepEqual([...Puzzle.DAILY_CYCLE].sort(), [...Puzzle.VARIANT_IDS].sort(), 'každý druh jednou za týden');
+    // Podoba hry: 16 a 25, z dílků a prohazování; za 28 dní každý druh v každé podobě, dřívější dny vždy 16 dílků
+    const forms = Array.from({ length: 28 }, (_, i) => { const f = Puzzle.dailyFormat(dayAt(i)); return `${Puzzle.dailyVariant(dayAt(i))}|${f.size}|${f.mode}`; });
+    assert.equal(new Set(forms).size, 28);
+    forms.forEach((form, i) => { if (i) assert.notEqual(form.split('|')[2], forms[i - 1].split('|')[2], 'způsob hry se střídá denně'); });
+    assert.deepEqual(['2026-12-25', '2026-12-26', '2026-12-27'].map(day => Puzzle.dailyFormat(day)), Array(3).fill({ size: 16, mode: 'jigsaw' }));
+    assert.deepEqual([Puzzle.parOf({ mode: 'jigsaw', size: 25 }), Puzzle.parOf({ mode: 'swap', size: 25 })], [25, 24]);
     const seen = {};
     for (let i = 0; i < 260; i++) {
         const day = dayAt(i);
