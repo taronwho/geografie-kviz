@@ -466,17 +466,82 @@ test('Klíč, který se začne střídat až později, a klíč, který zná jen
     box.map.set('mudrlant.gold', '{"shards":3}');
     open(box);
     assert.equal(has(box, B)['mudrlant.gold'], '{"shards":3}', 'druhý účet dostal kopii');
-    // Novější verze střídala i mystery, tahle ho neztratí ani nesmíchá
+    // Novější verze střídala i klíč, který tahle nezná: neztratí ho ani nesmíchá
     const next = both();
     const rec = JSON.parse(next.map.get(OWNER)), parked = JSON.parse(next.map.get(nameB(next)));
-    rec.keys.push('mudrlant.mystery'); parked.keys.push('mudrlant.mystery'); parked.data['mudrlant.mystery'] = { b: 1 };
-    next.map.set(OWNER, JSON.stringify(rec)); next.map.set(nameB(next), JSON.stringify(parked)); next.map.set('mudrlant.mystery', '{"a":1}');
+    rec.keys.push('mudrlant.budouci'); parked.keys.push('mudrlant.budouci'); parked.data['mudrlant.budouci'] = { b: 1 };
+    next.map.set(OWNER, JSON.stringify(rec)); next.map.set(nameB(next), JSON.stringify(parked)); next.map.set('mudrlant.budouci', '{"a":1}');
     auth(next, B); open(next);
-    assert.equal(next.map.get('mudrlant.mystery'), '{"b":1}');
+    assert.equal(next.map.get('mudrlant.budouci'), '{"b":1}');
     auth(next, A); open(next);
-    assert.equal(next.map.get('mudrlant.mystery'), '{"a":1}');
+    assert.equal(next.map.get('mudrlant.budouci'), '{"a":1}');
 });
 
+test('Aktualizace, po které se střídá víc klíčů, i uprostřed přerušené výměny: majitel má všechno, druhý kopii bez dneška', () => {
+    const today = () => '2026-12-24';
+    const LATE = ['mystery', 'weekendQuiz', 'vahy', 'hadej-co', 'hadej-kde', 'archiv', 'bossOdpovedi', 'cistyDen', 'answerStats.queue', 'review', 'mistakes', 'pulnoc', 'nestLearn', 'leagueSeasons', 'conquest', 'conquestFinale', 'conquestAsked', 'conquestInvitesSeen', 'conquestKicked'].map(name => `mudrlant.${name}`);
+    assert.deepEqual(LATE.filter(key => !SWAP.includes(key)), []);
+    const early = (values) => Object.fromEntries(Object.entries(values).filter(([key]) => !LATE.includes(key)));
+    const shared = {
+        'mudrlant.mystery': JSON.stringify({ v: 1, days: { '2026-12-23': { tips: [1], synced: 1 }, '2026-12-24': { tips: [1, 2], synced: 1 } }, rounds: {} }),
+        'mudrlant.vahy': '{ "games": 9, "daily": { "2026-12-24": { "dev": 1 } } }', 'mudrlant.review': '[{"topic":"film","q":"Q1"}]', 'mudrlant.cistyDen': JSON.stringify({ u: B, days: { '2026-12-24': {} } }), 'mudrlant.conquestKicked': '["g|1"]'
+    };
+    // Telefon ve starší verzi (společné klíče nemá v seznamu), výměna A → B přerušená po stop zápisech
+    const older = (stop) => {
+        const box = both();
+        auth(box, B); box.writes = 0; box.dieAt = stop; if (stop) open(box); box.dieAt = Infinity; if (!stop) auth(box, A);
+        for (const [key, raw] of [...box.map]) if (key === OWNER || key.startsWith(BUNDLE)) {
+            const value = JSON.parse(raw);
+            value.keys = value.keys.filter(name => !LATE.includes(name));
+            for (const name of LATE) for (const part of ['data', 'raw']) if (value[part]) delete value[part][name];
+            box.map.set(key, JSON.stringify(value));
+        }
+        for (const key of LATE) box.map.delete(key);
+        for (const [key, raw] of Object.entries(shared)) box.map.set(key, raw);
+        return box;
+    };
+    const total = (() => { const box = both(); auth(box, B); box.writes = 0; open(box); return box.writes; })();
+    for (let stop = 0; stop < total; stop += stop < 4 || stop > total - 6 ? 1 : 9) {
+        const last = (() => { const box = older(stop); box.writes = 0; open(box, { today }); return box.writes; })();
+        for (let at = 0; at <= last; at++) {
+            const box = older(stop), label = `starší verze ${stop}, nová ${at}`;
+            // Po dokončené výměně patří společné klíče tomu, kdo přišel na řadu
+            const [owner, other] = JSON.parse(box.map.get(OWNER)).uid === A ? [A, B] : [B, A];
+            box.writes = 0; box.dieAt = at || Infinity; open(box, { today }); box.dieAt = Infinity;
+            open(box, { today });
+            same(box, owner, { ...early(life(owner, owner === A ? 1 : 2)), ...shared }, label);
+            const copy = has(box, other);
+            assert.deepEqual(sorted(early(copy)), sorted(early(plain(life(other, other === A ? 1 : 2)))), label);
+            assert.deepEqual(JSON.parse(copy['mudrlant.mystery']).days, { '2026-12-23': { tips: [1], synced: 1 } }, label);
+            assert.deepEqual([JSON.parse(copy['mudrlant.vahy']).games, JSON.parse(copy['mudrlant.vahy']).daily, copy['mudrlant.review'], 'mudrlant.cistyDen' in copy], [9, {}, shared['mudrlant.review'], other === B], label);
+        }
+    }
+});
+
+test('Kopie založená dávkou 2 dostane po aktualizaci i nové klíče, zůstane kopií a při nedostatku místa se vyprázdní', () => {
+    const later = ['mudrlant.mistakes', 'mudrlant.review', 'mudrlant.pulnoc'];
+    const box = phoneOf(A, life(A, 3), { 'mudrlant.conquestPaid': JSON.stringify({ [B]: ['g'] }) });
+    open(box);
+    const name = [...box.map.keys()].find(key => key.startsWith(`${BUNDLE}${B}`));
+    // Stav, jaký po sobě nechala verze, která tyhle klíče ještě nestřídala
+    const old = JSON.parse(box.map.get(name));
+    old.keys = old.keys.filter(key => !later.includes(key));
+    for (const key of later) { delete old.data[key]; delete old.raw[key]; }
+    box.map.set(name, JSON.stringify(old));
+    box.map.set(OWNER, JSON.stringify({ ...JSON.parse(box.map.get(OWNER)), keys: old.keys }));
+    const tab = open(box);
+    assert.ok(box.map.get(name).startsWith('{"v":1,"copy":1,'));
+    const now = has(box, B);
+    for (const key of later) assert.deepEqual(JSON.parse(now[key]), JSON.parse(box.map.get(key)), key);
+    box.limit = [...box.map].reduce((sum, [key, raw]) => sum + key.length + raw.length, 0) + 10;
+    assert.equal(tab.write('mudrlant.stats', JSON.stringify({ who: A, x: 'x'.repeat(300) })), true);
+    assert.equal(box.map.get(name).startsWith('{"v":1,"copy"'), false);
+    // Pak začne tím, co má na serveru, i v nových klíčích
+    box.limit = Infinity;
+    auth(box, B);
+    const back = open(box);
+    assert.deepEqual(['mudrlant.stats', ...later].map(key => back.read(key)), [null, null, null, null]);
+});
 test('Zkouška vývojáře: dokud běží, nic se nestřídá', () => {
     const box = both();
     let on = true;
@@ -505,7 +570,7 @@ test('Smazání účtu: ostatní zůstanou celí, i když se přeruší. Host se
     const more = {
         'mudrlant.hnizdo': '{"a":1}', 'mudrlant.hnizdoUcet': JSON.stringify({ v: 1, uid: A, met: [A, B], one: [A] }), 'mudrlant.hnizdoUcty': JSON.stringify({ [B]: { b: 1 } }),
         'mudrlant.ochranaUcty': JSON.stringify({ [A]: { f: 1 }, [B]: { f: 2 } }), 'mudrlant.bonusUcty': JSON.stringify({ [B]: { d: 1 }, to: A }), 'mudrlant.duel': JSON.stringify({ uid: A }), 'mudrlant.duelUcty': JSON.stringify({ [B]: { uid: B } }),
-        'mudrlant.conquestPaid': JSON.stringify({ [A]: [1], [B]: [2] }), 'mudrlant.quizAccount': JSON.stringify({ userId: A }), 'mudrlant.duelLiga': JSON.stringify({ u: B }), 'mudrlant.mystery': '{"m":1}', 'geoQuizStats': '1'
+        'mudrlant.conquestPaid': JSON.stringify({ [A]: [1], [B]: [2] }), 'mudrlant.quizAccount': JSON.stringify({ userId: A }), 'mudrlant.duelLiga': JSON.stringify({ u: B }), 'mudrlant.mapGap': '{"m":1}', 'geoQuizStats': '1'
     };
     const ready = () => { const box = both(); for (const [key, raw] of Object.entries(more)) box.map.set(key, raw); return box; };
     const total = (() => { const box = ready(); box.writes = 0; open(box).wipe(A); return box.writes; })();
@@ -523,7 +588,7 @@ test('Smazání účtu: ostatní zůstanou celí, i když se přeruší. Host se
         assert.deepEqual([JSON.parse(now[OWNER]).uid, JSON.parse(now[OWNER]).c], ['', []], `${label}: záznam bez majitele, společný postup už je rozdělený`);
         for (const key of ['mudrlant.hnizdo', 'mudrlant.duel', 'mudrlant.quizAccount', 'geoQuizStats']) assert.equal(key in now, false, `${label}: ${key}`);
         assert.deepEqual([JSON.parse(now['mudrlant.hnizdoUcet']), JSON.parse(now['mudrlant.hnizdoUcty'])], [{ v: 1, uid: '', met: [B], one: [] }, { [B]: { b: 1 } }], label);
-        for (const [key, value] of [['ochranaUcty', { [B]: { f: 2 } }], ['bonusUcty', { [B]: { d: 1 } }], ['duelUcty', { [B]: { uid: B } }], ['conquestPaid', { [B]: [2] }], ['duelLiga', { u: B }], ['mystery', { m: 1 }]]) assert.deepEqual(JSON.parse(now[`mudrlant.${key}`]), value, `${label}: ${key}`);
+        for (const [key, value] of [['ochranaUcty', { [B]: { f: 2 } }], ['bonusUcty', { [B]: { d: 1 } }], ['duelUcty', { [B]: { uid: B } }], ['conquestPaid', { [B]: [2] }], ['duelLiga', { u: B }], ['mapGap', { m: 1 }]]) assert.deepEqual(JSON.parse(now[`mudrlant.${key}`]), value, `${label}: ${key}`);
         assert.equal(JSON.stringify(now).includes(A), false, `${label}: po smazaném účtu nezůstalo nic`);
         same(box, B, life(B, 2), label);
         // B se přihlásí na prázdném telefonu

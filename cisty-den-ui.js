@@ -32,7 +32,8 @@
     const create = (ctx) => {
         const esc = ctx.escapeHtml;
         const today = () => ctx.getDayKey();
-        const owner = () => ctx.userId() || 'host';
+        // Po odhlášení patří dny dál poslednímu účtu (postup-ucty.js), host = na telefonu ještě nikdo přihlášený nebyl
+        const owner = () => ctx.userId() || (ctx.lastUser && ctx.lastUser()) || 'host';
         const load = () => C.forUser(ctx.readJson(C.KEY), owner());
         const save = (state) => { ctx.writeJson(C.KEY, state); return state; };
         const serverOn = () => Boolean(ctx.userId()) && Boolean(ctx.serverOn());
