@@ -8,6 +8,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const core = require('../quiz-core.js');
 const Vahy = require('../vahy.js');
+const Zname = require('../vahy-zname.js');
 
 const ROOT = path.join(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
@@ -31,7 +32,7 @@ const checkRound = (round, label, { maxBest = 0.015 } = {}) => {
     const t = round.target.value;
     const values = round.cards.map(card => card.value);
     assert.equal(round.cards.length, level.cards, `${label}: počet karet`);
-    assert.ok(round.question.includes(round.target.name) && round.question.endsWith('?'), `${label}: otázka s cílem`);
+    assert.ok(round.question.toLowerCase().includes(round.target.name.toLowerCase()) && round.question.endsWith('?'), `${label}: otázka s cílem`);
     // Všechny karty různé položky a různé názvy, cíl mezi nimi není
     const ids = round.cards.map(card => card.id);
     assert.equal(new Set(ids).size, ids.length, `${label}: různé položky`);
@@ -72,9 +73,9 @@ test('vlastnosti: aspoň 14, aspoň polovina mimo zeměpis, sčítatelná čísl
     for (const prop of Vahy.PROPS) {
         assert.match(prop.id, /^[a-z0-9-]{1,30}$/, prop.id);
         assert.ok(Vahy.UNITS[prop.unit], `${prop.id}: jednotka`);
-        assert.ok(prop.title && prop.ask('X').includes('X') && prop.ask('X').endsWith('?'), `${prop.id}: otázka`);
+        assert.ok(prop.title && /x/i.test(prop.ask('X')) && prop.ask('X').endsWith('?'), `${prop.id}: otázka`);
         assert.ok(!/rok|pořad|tvrdost/i.test(prop.title), `${prop.id}: jen sčítatelné veličiny`);
-        const eligible = items(prop.topic).filter(item => Vahy.isEligible(prop, item));
+        const eligible = Vahy.itemsOf(prop, items(prop.topic)).filter(item => Vahy.isEligible(prop, item));
         assert.ok(eligible.length >= 40, `${prop.id}: ${eligible.length} položek`);
         assert.ok(eligible.filter(item => item.k === 1).length >= 15, `${prop.id}: známé položky`);
     }
@@ -82,6 +83,11 @@ test('vlastnosti: aspoň 14, aspoň polovina mimo zeměpis, sčítatelná čísl
 
 // Spolehlivost dat: u každé vlastnosti pár známých položek se skutečnou hodnotou (rozpětí kvůli zdrojům a zaokrouhlení)
 const ANCHORS = {
+    'biologie-zvirata-hmotnost': [['Slon africký', 5000, 7000], ['Kůň', 400, 600], ['Kočka domácí', 3.5, 5.5]],
+    'biologie-brezost-delka': [['Slon africký', 640, 680], ['Pes', 58, 68], ['Kráva', 275, 290]],
+    'jidlo-kalorie': [['Máslo', 700, 750], ['Rohlík', 270, 310], ['Jablko', 45, 60]],
+    'zemepis-svet-od-prahy': [['Vídeň', 240, 260], ['Londýn', 1000, 1060], ['Tokio', 8950, 9200]],
+    'zemepis-cesko-od-prahy': [['Brno', 180, 190], ['Ostrava', 270, 285], ['Plzeň', 80, 90]],
     'zemepis-stat-obyvatele': [['Německo', 80e6, 86e6], ['Česko', 10.4e6, 11e6], ['Čína', 1.38e9, 1.42e9]],
     'zemepis-stat-rozloha': [['Česko', 78000, 79500], ['Rusko', 17e6, 17.2e6]],
     'zemepis-reka-delka': [['Nil', 6500, 6900], ['Vltava', 420, 440]],
@@ -119,7 +125,7 @@ test('spolehlivost dat: známé položky každé vlastnosti mají skutečné hod
     for (const prop of Vahy.PROPS) {
         const anchors = ANCHORS[prop.id];
         assert.ok(anchors, `${prop.id}: kontrolní položky`);
-        const eligible = items(prop.topic).filter(item => Vahy.isEligible(prop, item));
+        const eligible = Vahy.itemsOf(prop, items(prop.topic)).filter(item => Vahy.isEligible(prop, item));
         for (const [name, min, max] of anchors) {
             const item = eligible.find(other => other.n === name);
             assert.ok(item, `${prop.id}: ${name} v datech`);
@@ -376,54 +382,99 @@ test('Váhy dne od 22. 12. 2026: všechny vlastnosti včetně nových, každý d
     assert.equal(Vahy.dailySpecId('2026-12-22'), 'historie-staty-trvani');
     assert.equal(Vahy.dailySpecId('2026-12-23'), 'chemie-latky-hmotnost');
     assert.equal(Vahy.dailySpecId('2026-12-24'), 'umeni-obrazy-plocha');
-    assert.equal(Vahy.dailySpecId('2026-12-26'), 'hudba-dila-delka');
-    assert.equal(Vahy.dailySpecId('2026-12-28'), 'literatura-dila-strany');
-    assert.equal(Vahy.dailySpecId('2027-01-02'), 'zemepis-ostrov-obyvatele');
+    assert.equal(Vahy.dailySpecId('2026-12-25'), 'vlajky-regiony-obyvatele', 'poslední den plánu');
     // Okruhy kultury (umění, hudba, literatura, film, architektura) nikdy dva dny po sobě
     const culture = new Set(['umeni', 'hudba', 'literatura', 'film', 'architektura']);
     for (let i = 0; i < plan.topics.length; i++) {
         const [a, b] = [plan.topics[i], plan.topics[(i + 1) % plan.topics.length]].map(specs => topicOf(specs[0]));
         assert.ok(!(culture.has(a) && culture.has(b)), `${a} a ${b} po sobě`);
     }
-    assert.equal(Vahy.dailySpecId(dayAfter('2026-12-22', plan.topics.length)), 'historie-staty-trvani', 'po projití všech okruhů znovu historie');
-    assert.equal(Vahy.dailySpecId(dayAfter('2026-12-23', plan.topics.length)), 'chemie-prvky-hmotnost', 'v okruhu další vlastnost');
-    // Další plán (nové okruhy nebo vlastnosti) jen na konec s pozdějším dnem, poslední plán má všechny vlastnosti
-    assert.deepEqual(plans[plans.length - 1].topics.flat().sort(), Vahy.PROPS.map(prop => prop.id).sort(), 'poslední plán má všechny vlastnosti');
-    plans.forEach((one, k) => {
-        if (k > 0) assert.ok(one.from > plans[k - 1].from, `${one.from}: plány po sobě podle dne`);
-        const ids = one.topics.flat();
-        assert.equal(new Set(ids).size, ids.length, `${one.from}: každá vlastnost jednou`);
-        for (const specs of one.topics) assert.equal(new Set(specs.map(topicOf)).size, 1, `${one.from}: jeden okruh ${specs}`);
-        assert.equal(new Set(one.topics.map(specs => topicOf(specs[0]))).size, one.topics.length, `${one.from}: každý okruh jednou`);
-    });
-    // Každý plán od druhého: v každém okně délky počtu okruhů různé okruhy, i s předchozím dnem podle dřívějšího plánu (21. 12. hraje
-    // zeměpis), a za počet okruhů × nejdelší okruh dní se vystřídají všechny vlastnosti plánu
-    plans.slice(1).forEach((one, k) => {
-        const next = plans[k + 2];
-        const count = one.topics.length;
-        const full = count * Math.max(...one.topics.map(specs => specs.length));
-        let span = full * 2;
-        if (next) span = Math.min(span, Math.round((Date.parse(next.from) - Date.parse(one.from)) / 86400000));
-        const days = Array.from({ length: span + 1 }, (_, i) => Vahy.dailySpecId(dayAfter(one.from, i - 1)));
-        for (let i = 0; i + count <= days.length; i++) {
-            assert.equal(new Set(days.slice(i, i + count).map(topicOf)).size, count, `${dayAfter(one.from, i - 1)}: okno bez opakování okruhu`);
-        }
-        if (span >= full) assert.deepEqual([...new Set(days.slice(1, full + 1))].sort(), one.topics.flat().sort(), `${one.from}: všechny vlastnosti plánu`);
-    });
+    for (const one of plans) for (const id of one.topics.flat()) assert.ok(Vahy.PROP_BY_ID.has(id), `${one.from}: ${id}`);
+    assert.deepEqual(plans.map(one => one.from), [...plans.map(one => one.from)].sort(), 'plány podle dne');
+});
+
+test('Váhy dne od 26. 12. 2026: jen odhadnutelné vlastnosti a ručně vybrané známé věci, cíle se dlouho neopakují', async () => {
+    // Přání uživatele 25. 12. 2026: denní otázky byly moc těžké (Ida-Virumaa, Vas, Alba), chce fakt známé věci a aby se to neopakovalo
+    const plan = Vahy.dailyPlan('2026-12-26');
+    assert.equal(plan, Vahy.DAILY_PLANS[Vahy.DAILY_PLANS.length - 1]);
+    assert.equal(plan.from, '2026-12-26');
+    assert.equal(plan.level, 'zname');
+    assert.deepEqual([Vahy.dailyLevel('2026-12-25').id, Vahy.dailyLevel('2026-12-26').id], ['daily', 'zname']);
+    const specs = plan.topics.flat();
+    assert.equal(new Set(specs).size, specs.length, 'každá vlastnost jednou');
+    for (const id of ['vlajky-regiony-obyvatele', 'vlajky-regiony-rozloha', 'chemie-latky-hmotnost', 'historie-staty-trvani', 'umeni-obrazy-plocha', 'hudba-dila-delka']) assert.ok(!specs.includes(id), `${id} jen ve volné hře`);
+    for (const id of specs) {
+        const prop = Vahy.PROP_BY_ID.get(id);
+        const all = Vahy.itemsOf(prop, items(prop.topic)).filter(item => Vahy.isEligible(prop, item));
+        const listed = all.filter(item => Vahy.isListed(prop, item));
+        assert.ok(prop.own || Zname.KNOWN[id], `${id}: ruční výběr`);
+        assert.ok(listed.length >= 26, `${id}: ${listed.length} známých věcí`);
+        if (Zname.KNOWN[id]) assert.equal(listed.length, Zname.KNOWN[id].size, `${id}: všechny vybrané věci jsou v datech`);
+        assert.ok(Zname.TARGETS[id].length >= 10, `${id}: cíle`);
+        const ids = new Set(listed.map(item => item.q));
+        assert.ok(Zname.TARGETS[id].every(q => ids.has(q)), `${id}: cíle jen ze známých věcí`);
+    }
+    const targets = new Map();
+    let previous = 'vlajky';
+    for (let i = 0; i < 400; i++) {
+        const day = dayAfter(plan.from, i);
+        const round = await Vahy.dailyRound(day, loadItems);
+        checkRound(round, day);
+        assert.equal(round.spec, Vahy.dailySpecId(day), `${day}: vlastnost dne`);
+        assert.equal(round.level, 'zname');
+        assert.equal(round.eased, false, `${day}: bez povolování`);
+        const prop = Vahy.PROP_BY_ID.get(round.spec);
+        if (!prop.own) for (const card of [round.target, ...round.cards]) assert.ok(Zname.KNOWN[round.spec].has(card.id), `${day}: ${card.name} není známá věc`);
+        assert.notEqual(round.topic, previous, `${day}: jiné téma než včera`);
+        previous = round.topic;
+        const seen = targets.get(round.spec) || [];
+        assert.ok(!seen.slice(-4).includes(round.target.id), `${day}: cíl ${round.target.name} se vrací moc brzy`);
+        targets.set(round.spec, [...seen, round.target.id]);
+    }
     // Záložní pořadí: vlastnost dne první, pak další dny plánu, každá vlastnost plánu jednou
     for (const day of ['2026-12-22', '2027-01-15']) {
         const order = Vahy.dailyOrder(day);
         assert.equal(order[0], Vahy.dailySpecId(day));
-        assert.equal(order[1], Vahy.dailySpecId(dayAfter(day, 1)));
         assert.deepEqual([...order].sort(), Vahy.dailyPlan(day).topics.flat().sort(), `${day}: všechny vlastnosti plánu jednou`);
     }
 });
 
-test('Váhy dne na 120 dní: platné zadání se zárukami, stejné semínko dá stejné zadání, sousední dny jiné téma', async () => {
+const HRANE = [
+    'Mode Gakuen Cocoon Tower 10 432 Park Avenue', 'Oranžská řeka 10 Jamuna', 'Republika Arcach 10 Protektorát Čechy a Morava', 'Riboflavin 10 Fosfan',
+    'Klanění tří králů – Sandro Botticelli 10 Jedlíci brambor', 'Ženeva 10 Penang'
+];
+test('už hrané Váhy dne se novým plánem nezměnily', async () => {
+    const targets = [];
+    for (const day of ['2026-12-20', '2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25']) {
+        const round = await Vahy.dailyRound(day, loadItems);
+        targets.push(`${round.target.name} ${round.cards.length} ${round.cards[0].name}`);
+    }
+    assert.deepEqual(targets, HRANE);
+});
+
+test('krátká čísla na cedulkách: bez slova z otázky a bez „asi“, vždy do 12 znaků', () => {
+    assert.equal(Vahy.shortValue('people', 249513), `249${NBSP}513`);
+    assert.equal(Vahy.shortValue('people', 1740405), `1,7${NBSP}mil.`);
+    assert.equal(Vahy.shortValue('people', 1404890000), `1,4${NBSP}mld.`);
+    assert.equal(Vahy.shortValue('km2', 17098246), `17,1${NBSP}mil.`);
+    assert.equal(Vahy.shortValue('km2', 78867), `78${NBSP}867${NBSP}km²`);
+    assert.equal(Vahy.shortValue('pages', 1424), `1${NBSP}424`);
+    assert.equal(Vahy.shortValue('akg', 6000), `6${NBSP}t`);
+    assert.equal(Vahy.shortValue('akg', 0.35), `350${NBSP}g`);
+    assert.equal(Vahy.formatValue({ unit: 'adays' }, 63), 'asi 63 dní');
+    for (const prop of Vahy.PROPS) {
+        for (const item of Vahy.itemsOf(prop, items(prop.topic)).filter(one => Vahy.isEligible(prop, one))) {
+            const text = Vahy.shortValue(prop.unit, Vahy.valueOf(prop, item));
+            assert.ok(text.length <= 12, `${prop.id}: ${text}`);
+        }
+    }
+});
+
+test('Váhy dne od 21. 12. na 60 dní: platné zadání se zárukami, stejné semínko dá stejné zadání, sousední dny jiné téma', async () => {
     let previous = null;
     let eased = 0;
     let over = 0;
-    for (let i = 0; i < 120; i++) {
+    for (let i = 0; i < 60; i++) {
         const day = dayAfter(FROM, i);
         const round = await Vahy.dailyRound(day, loadItems);
         checkRound(round, day);
@@ -453,6 +504,7 @@ test('volná hra: každá vlastnost na všech obtížnostech, stejné semínko =
         }
     }
     assert.deepEqual([Vahy.LEVELS.easy.cards, Vahy.LEVELS.medium.cards, Vahy.LEVELS.hard.cards, Vahy.LEVELS.daily.cards], [6, 8, 10, 10]);
+    assert.equal(Vahy.LEVELS.zname.cards, 8);
     assert.equal(Vahy.LEVELS.easy.minRatio, 1.3);
     assert.equal(Vahy.makeRound({ spec: 'neni', items: [], level: 'easy' }), null);
     assert.equal(Vahy.pickSpec({ spec: 'film-serialy-dily' }), 'film-serialy-dily');
@@ -729,7 +781,7 @@ test('uložený stav: rozehraná hra jde obnovit (i po zavření), historie 60 d
     assert.equal(fresh.status, 'new');
     assert.equal(fresh.text, Vahy.PROP_BY_ID.get(Vahy.dailySpecId(day)).title);
     // Hrací kusy jsou pro hráče závaží s nápisem (v kódu cards)
-    assert.equal(fresh.short, '10 závaží');
+    assert.equal(fresh.short, `${Vahy.dailyLevel(day).cards} závaží`);
     assert.match(fresh.label, /Vyrovnej váhu závažími/);
     for (const level of Object.values(Vahy.LEVELS)) assert.ok(level.note.includes('závaží') && !/kart/i.test(level.note), level.id);
     assert.ok(Vahy.PROPS.every(prop => prop.title.length <= 28), 'název vlastnosti se vejde do řádku');

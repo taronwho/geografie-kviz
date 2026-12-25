@@ -39,9 +39,9 @@ const startServer = () => new Promise(resolve => {
 });
 
 // Nová stránka s aplikací (host, bez tipů a průvodce); obrázky závaží a váhy skutečné (kvůli rozměrům), ostatní obrázky podvržené
-const opener = (browser, origin) => async ({ viewport = { width: 360, height: 640 }, colorScheme = 'light', reducedMotion = 'no-preference' } = {}) => {
+const opener = (browser, origin) => async ({ viewport = { width: 360, height: 640 }, colorScheme = 'light', reducedMotion = 'no-preference', now = '2026-12-16T10:00:00' } = {}) => {
     const context = await browser.newContext({ serviceWorkers: 'block', viewport, colorScheme, reducedMotion });
-    await context.clock.setFixedTime(new Date('2026-12-16T10:00:00'));
+    await context.clock.setFixedTime(new Date(now));
     await context.addInitScript(() => {
         window.MUDRLANT_NUMERIC_RATE = 0;
         if (sessionStorage.getItem('seeded')) return;
@@ -95,6 +95,28 @@ const drag = async (tab, fromSelector, to) => {
 };
 const bubble = (tab) => tab.textContent('[data-vahy-bubble]');
 
+// Cedulky, ze kterých text přetéká, a bublina přes součet na misce (hlášení uživatele 25. 12. 2026: „všude hodně přetéká text“)
+const overflows = (tab) => tab.evaluate(() => {
+    const bad = [];
+    for (const plate of document.querySelectorAll('.vahy-shelf .vahy-plaque')) {
+        const box = plate.getBoundingClientRect();
+        for (const part of plate.children) {
+            const range = document.createRange();
+            range.selectNodeContents(part);
+            const text = range.getBoundingClientRect();
+            if (text.left < box.left - 0.5 || text.right > box.right + 0.5) bad.push(part.textContent);
+        }
+        if (box.left < 0 || box.right > innerWidth) bad.push(`mimo obrazovku: ${plate.textContent}`);
+    }
+    const sum = document.querySelector('.vahy-sum');
+    const bubble = document.querySelector('[data-vahy-bubble]:not(.vahy-hidden)');
+    if (sum && bubble) {
+        const [a, b] = [sum, bubble].map(el => el.getBoundingClientRect());
+        if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) bad.push('bublina přes součet');
+    }
+    return bad;
+});
+
 test('Váhy: dlaždice, úvod, Váhy dne se závažími, přetahování, zvážení, výsledek, volná hra', { skip: !chromium && 'Playwright není nainstalovaný' }, async (t) => {
     const server = await startServer();
     const origin = `http://127.0.0.1:${server.address().port}`;
@@ -116,7 +138,7 @@ test('Váhy: dlaždice, úvod, Váhy dne se závažími, přetahování, zváže
     assert.match(await tab.textContent('[data-vahy="play"] h2'), /Váhy dne/);
     assert.equal(await tab.textContent('[data-vahy-load="0"] .vahy-plaque > b'), daily.target.name, 'cíl na levé misce');
     const playText = await tab.textContent('[data-vahy="play"]');
-    for (const card of [daily.target, ...daily.cards]) assert.ok(!playText.includes(card.label), `číslo ${card.label} je skryté`);
+    for (const card of [daily.target, ...daily.cards]) assert.ok(!playText.includes(card.label) && !playText.includes(card.short), `číslo ${card.label} je skryté`);
     assert.ok(!(await tab.isVisible('#app-nav')), 'při hře spodní lišta není');
     assert.equal(await bubble(tab), Ui.START_SPEECH);
     await assertFits(tab, 'Váhy dne');
@@ -188,7 +210,8 @@ test('Váhy: dlaždice, úvod, Váhy dne se závažími, přetahování, zváže
     const doneText = await tab.textContent('[data-vahy="done"]');
     assert.match(doneText, /Trefa!/);
     assert.match(doneText, /\+30 XP/);
-    for (const card of [daily.target, ...daily.cards]) assert.ok(doneText.includes(card.label), `číslo ${card.label}`);
+    assert.ok(doneText.includes(daily.target.label), `číslo ${daily.target.label}`);
+    for (const card of daily.cards) assert.ok(doneText.includes(card.short), `číslo ${card.short}`);
     assert.equal(await tab.$$eval('[data-vahy="done"] .vahy-star', list => list.length), daily.best.picks.length);
     assert.equal(await tab.$$eval('[data-vahy="done"] .vahy-mine', list => list.length), daily.best.picks.length);
     assert.equal(await bubble(tab), Ui.GRADE_SPEECH.trefa);
@@ -198,6 +221,7 @@ test('Váhy: dlaždice, úvod, Váhy dne se závažími, přetahování, zváže
     assert.equal(state.daily[day].weighings, 2);
     assert.equal(state.daily[day].grade, 'trefa');
     await assertFits(tab, 'výsledek Vah dne');
+    assert.deepEqual(await overflows(tab), [], 'čísla ani názvy z cedulek nepřetékají');
     await shot(tab, 'vysledek-svetly-360');
     // Hotové: z Dnes zmizí, v okně Všechny hry je hotové; otevření ukáže výsledek bez dalších XP
     await tab.click('#btn-home');
@@ -267,4 +291,35 @@ test('Váhy: dlaždice, úvod, Váhy dne se závažími, přetahování, zváže
         assert.deepEqual(dark.problems, []);
         await dark.context.close();
     }
+});
+
+test('Váhy dne: výsledek bez přetékání textu u regionů z hlášení i u nových druhů, telefon nízký i vysoký', { skip: !chromium && 'Playwright není nainstalovaný' }, async (t) => {
+    const server = await startServer();
+    const origin = `http://127.0.0.1:${server.address().port}`;
+    const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+    t.after(async () => { await browser.close(); server.close(); });
+    const open = opener(browser, origin);
+    // 25. 12. = Obyvatelé regionů (10 závaží), dál zvířata, státy, jídlo, světová města, stavby, seriály, mosty
+    const runs = [['2026-12-25', 1], ['2026-12-26', 0], ['2026-12-27', 1], ['2026-12-28', 0], ['2026-12-29', 1], ['2027-01-01', 0], ['2027-01-03', 1], ['2027-01-11', 0]];
+    const play = async ([day, tall]) => {
+        const { context, tab, problems } = await open({ now: `${day}T10:00:00`, viewport: tall ? { width: 390, height: 780 } : { width: 360, height: 640 }, colorScheme: tall ? 'dark' : 'light', reducedMotion: 'reduce' });
+        await nav.dnesGame(tab, 'vahy');
+        await tab.waitForSelector('[data-vahy="play"]');
+        await assertFits(tab, `${day} hra`);
+        assert.deepEqual(await overflows(tab), [], `${day}: názvy se vejdou`);
+        await shot(tab, `den-${day}-hra`);
+        // Dvě závaží jako na snímku z hlášení: pravá miska lehčí, tedy vysoko u bubliny
+        const daily = await Vahy.dailyRound(day, loadItems);
+        const light = daily.cards.map((card, index) => [card.value, index]).sort((a, b) => a[0] - b[0]).slice(0, 2);
+        for (const [, index] of light) { await tab.click(`[data-vahy-weight="${index}"]`); await settled(tab); }
+        await tab.click('[data-action="vahy-confirm"]');
+        await tab.waitForSelector('[data-vahy="done"]', { timeout: 8000 });
+        await tab.waitForTimeout(400);
+        await assertFits(tab, `${day} výsledek`);
+        assert.deepEqual(await overflows(tab), [], `${day}: výsledek bez přetékání`);
+        await shot(tab, `den-${day}-vysledek`);
+        assert.deepEqual(problems, []);
+        await context.close();
+    };
+    for (let i = 0; i < runs.length; i += 2) await Promise.all(runs.slice(i, i + 2).map(play));
 });

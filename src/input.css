@@ -5039,7 +5039,7 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .vahy-plaque::before { left: 1.5px; }
 .vahy-plaque::after { right: 1.5px; }
 .vahy-plaque > b { display: block; overflow-wrap: anywhere; hyphens: auto; font-weight: 900; }
-.vahy-plaque > small { margin-top: 1px; border-top: 1px solid rgb(107 69 32 / 0.35); padding-top: 1px; font-size: 0.95em; font-weight: 900; color: #87233f; white-space: nowrap; }
+.vahy-plaque > small { margin-top: 1px; border-top: 1px solid rgb(107 69 32 / 0.35); padding-top: 1px; font-size: 0.95em; font-weight: 900; color: #87233f; }
 .vahy-plaque.vahy-sm { font-size: 9px; }
 .vahy-plaque.vahy-xs { font-size: 8px; }
 .vahy-w-mosazne { --pw: 56%; } .vahy-w-mosazne .vahy-plaque { left: 45.8%; top: 64.8%; }

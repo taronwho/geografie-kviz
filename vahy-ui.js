@@ -207,7 +207,7 @@
         const best = round.best.picks.includes(index);
         const label = `${card.name}: ${card.label}${mine ? ', na tvé misce' : ''}${best ? ', v nejlepší kombinaci' : ''}`;
         return `<li aria-label="${esc(label)}" class="vahy-weight vahy-w-${looks[index]}${mine ? ' vahy-mine' : ''}">
-            <span class="vahy-wbox">${weightImg(looks[index])}${plaqueHtml(card.name, card.label, delay)}${best ? '<span class="vahy-star" aria-hidden="true"><i data-lucide="star" class="h-3 w-3"></i></span>' : ''}</span>
+            <span class="vahy-wbox">${weightImg(looks[index])}${plaqueHtml(card.name, card.short, delay)}${best ? '<span class="vahy-star" aria-hidden="true"><i data-lucide="star" class="h-3 w-3"></i></span>' : ''}</span>
         </li>`;
     };
     const verdictHtml = (round, ui) => {
@@ -274,7 +274,7 @@
                     <div class="min-w-0 flex-1">
                         <h2 id="vahy-daily-title" class="${ui.cardTitle}"><i data-lucide="calendar-days" class="h-4 w-4 ${ui.style.text}"></i> Váhy dne${streak > 1 ? ` <span class="rounded-md bg-gold-100 px-1.5 py-0.5 text-[10px] text-gold-800 dark:bg-gold-900/50 dark:text-gold-200">série ${streak}</span>` : ''}</h2>
                         <p class="mt-0.5 wrap-anywhere text-[15px] font-bold leading-tight text-slate-800 dark:text-slate-100">${esc(prop ? prop.title : '')}</p>
-                        <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">${done ? `${esc(grade.title)} · odchylka ${esc(V.percentText(done.dev))}` : `${V.LEVELS.daily.cards} závaží · stejné pro všechny`}</p>
+                        <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">${done ? `${esc(grade.title)} · odchylka ${esc(V.percentText(done.dev))}` : `${V.dailyLevel(day).cards} závaží · stejné pro všechny`}</p>
                         ${ui.archive ? '<button type="button" data-action="archiv-open" data-archiv-game="vahy" class="-mb-1.5 -ml-1 mt-0.5 flex min-h-[2rem] items-center gap-1 rounded-lg px-1 text-[13px] font-bold text-slate-600 underline-offset-2 hover:underline dark:text-slate-300"><i data-lucide="calendar-range" class="h-4 w-4"></i> Minulé dny</button>' : ''}
                     </div>
                     <button type="button" data-action="vahy-daily" class="${done ? 'btn-3d-light bg-white text-slate-700 dark:bg-slate-700 dark:text-slate-100' : `btn-3d text-white ${ui.style.button}`} flex min-h-[2.75rem] shrink-0 items-center gap-1.5 rounded-2xl px-4 text-sm font-black">
@@ -389,6 +389,24 @@
             const size = Math.min(base + (spare - 12) / rows, (shelf.clientWidth / perRow) * 0.98, 104);
             if (size > base + 1) wrap.style.setProperty('--fit-wh', `${Math.round(size)}px`);
         };
+        // Ve výsledku má pravá miska cedulku se součtem: bublina ustoupí nad ni (nebo zmizí, když nahoře není místo), ať číslo nezakryje
+        const placeBubble = () => {
+            const bubble = q('[data-vahy-bubble]');
+            const sum = q('.vahy-sum');
+            const scene = q('[data-vahy-scene]');
+            if (!geo || !bubble) return;
+            const base = geo.H - geo.face.y + 0.09 * geo.bg.h;
+            let bottom = base;
+            if (sum && scene) {
+                const frame = scene.getBoundingClientRect();
+                const plate = sum.getBoundingClientRect();
+                const right = frame.right - (Number.parseFloat(bubble.style.right) || 0);
+                const under = frame.bottom - base;
+                if (plate.right + 6 > right - bubble.offsetWidth && plate.left < right && plate.bottom + 4 > under - bubble.offsetHeight && plate.top - 10 < under) bottom = frame.bottom - plate.top + 10;
+            }
+            bubble.style.setProperty('bottom', `${bottom}px`);
+            bubble.classList.toggle('vahy-hidden', !bubble.textContent || bottom + bubble.offsetHeight > geo.H - 2);
+        };
         const layout = () => {
             const stage = q('[data-vahy-stage]');
             const scene = q('[data-vahy-scene]');
@@ -413,6 +431,7 @@
                 bubble.style.setProperty('max-width', `${0.34 * geo.W}px`);
             }
             drawBeam();
+            placeBubble();
         };
         const stopMotion = () => { if (motion.raf && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(motion.raf); motion.raf = 0; };
         const moveBeam = (to, { tremble = false, done = null } = {}) => {
@@ -424,6 +443,7 @@
                 motion.angle = to;
                 motion.swing = 0;
                 drawBeam();
+                placeBubble();
                 if (done) setTimeout(done, calm() ? 250 : 0);
                 return;
             }
@@ -439,7 +459,7 @@
                 if (t >= SETTLE) motion.swing = 0;
                 drawBeam();
                 if (t < SETTLE) motion.raf = requestAnimationFrame(frame);
-                else { motion.raf = 0; if (done) done(); }
+                else { motion.raf = 0; placeBubble(); if (done) done(); }
             };
             motion.raf = requestAnimationFrame(frame);
         };
