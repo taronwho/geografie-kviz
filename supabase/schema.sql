@@ -12562,7 +12562,8 @@ language sql immutable set search_path = public as $$
             "smaragd", "ohnostroj", "zlatylist", "hranol", "lava", "hlubina", "ledovec", "koraly", "fatamorgana", "cernadira", "zatmeni",
             "supernova", "prstence", "kometa", "chrom", "zlato", "stribro", "platina", "obsidian", "perlet", "ruzovezlato", "karbon",
             "mramor", "titan", "intarzie", "terakota", "sgrafito", "med", "svetr", "krajka", "filigran", "lak", "tapiserie", "hedvabi",
-            "malachit"]'::jsonb,
+            "malachit", "poklad", "ostrovy", "atlantida", "hodinar", "houby", "knihovna", "tresne", "alchymie", "chram", "cukrarna", "portal",
+            "karneval"]'::jsonb,
         'egg_styles', '["mechove", "slamene", "snezne", "poustni", "rakosove", "krmitko", "orli", "prales", "hvezdne", "zlate", "lucni",
             "strecha", "podzimni", "kvetinac", "mapove", "majak", "hodinove", "sopecne", "krystalove", "rajske", "koralove", "polarnizare",
             "galakticke", "mesicni", "fenixi", "duhove", "klenotnicke", "sametove"]'::jsonb,
@@ -18790,7 +18791,8 @@ grant execute on function public.nest_wishes_mine(), public.nest_wish_add(text),
 --     jednoho hráče), tři na hráče do 30. 12. 2026 23:59 (nest_wish_until), změny přímo v bloku 113.
 -- 115: legendární Garuda a Aruna (oba z Vejce věků, tvar má i alt) a cikavac (Uhlové vejce), domovy usvit a vcelin (nest_admin_catalog,
 --     nest_admin_item, nest_domov_of, nest_domov_ids), viz docs/sovicka/120-garuda-aruna-cikavac.md.
+-- 116: dvanáct nových Mega vzácných stylů karet (poklad až karneval) v katalogu Hnízda (nest_admin_catalog), viz docs/sovicka/24-styly-karet.md.
 create or replace function public.schema_version() returns integer
-language sql immutable as $$ select 115 $$;
+language sql immutable as $$ select 116 $$;
 revoke all on function public.schema_version() from public, anon;
 grant execute on function public.schema_version() to authenticated;

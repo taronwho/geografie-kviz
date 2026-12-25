@@ -82,7 +82,7 @@
         if (A.bg) ctx.drawImage(A.bg, 0, 0, W, H);
         if (T.scene) T.scene(ctx, live);
         // Klidnější plocha pod texty (uvnitř rámu)
-        ctx.save(); roundRect(ctx, 52, 800, W - 104, H - 860, 26); ctx.clip();
+        ctx.save(); const inset = T.inset || 52; roundRect(ctx, inset, 800, W - 2 * inset, H - 808 - inset, 26); ctx.clip();
         fill(ctx, linear(ctx, 0, 800, 0, 1100, [[0, 'rgba(0,0,0,0)'], [1, T.shade]]), 0, 800, W, H - 800);
         ctx.restore();
         // Tvor se září v barvě stylu (a stínem na skále u stylů, kde stojí)
@@ -127,7 +127,7 @@
         TRAIT_ORDER.forEach((tr, k) => {
             const ry = y0 + 56 + k * 74;
             text(ctx, TRAIT_NAMES[tr].toUpperCase(), 118, ry + 46, { ...F(T.fonts.body, 25, T.ink, { weight: 700 }), size: fitSize(ctx, TRAIT_NAMES[tr].toUpperCase(), F(T.fonts.body, 25, T.ink, { weight: 700 }), 160, 16) });
-            for (let q = 0; q < 5; q++) PIPS[T.pip](ctx, 300 + q * 42, ry + 38, q < d.traits[tr], T.pipColors[tr]);
+            for (let q = 0; q < 5; q++) (typeof T.pip === 'function' ? T.pip : PIPS[T.pip])(ctx, 300 + q * 42, ry + 38, q < d.traits[tr], T.pipColors[tr]);
             if (k < 3) { ctx.save(); ctx.globalAlpha = 0.25; ctx.fillStyle = T.stroke; ctx.fillRect(118, ry + 72, 372, 1.5); ctx.restore(); }
         });
         const rx = 556;
@@ -260,4 +260,6 @@
         }
     };
     C.addStyles(STYLES);
+    // Společná kostra pro další Mega vzácné styly (nest-card-mega-dalsi.js): T.pip může být i vlastní funkce značky
+    C.MEGA_KIT = { drawMega, PIPS, glow };
 })(typeof self !== 'undefined' ? self : this);
