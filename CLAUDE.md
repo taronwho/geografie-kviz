@@ -125,6 +125,7 @@ Body obnovy:
 - `170e85bb` (25. 12. 2026): nasazený postup zvlášť podle účtu (dávky 1 až 4), stav před tlačítkem „Hraje tu někdo jiný“ a opravami duelu po odhlášení (schéma aplikace 109, databáze na serveru 108, PR #487, živě `mudrlant-595adc7`).
 - `c05a20aa` (25. 12. 2026): nasazená Tajemná otázka s otevřenou klávesnicí, stav před dávkou 5 postupu podle účtu (schéma 109, PR #488, živě `mudrlant-176e622`).
 - `d01e9c91` (25. 12. 2026): nasazené celé oddělení postupu podle účtu i s tlačítkem Hraje tu někdo jiný (schéma 109, PR #490, živě `mudrlant-d9ea59a`).
+- `3a36d184` (25. 12. 2026): nasazená nová Skládačka s dílky a sedmi druhy obrázků, stav před schématem 111 (zpětné uznání tipu v Tajemné otázce; schéma 110, PR #492, živě `mudrlant-9feda94`).
 
 ## Testy
 - **Rychlá sada před nasazením** (přání uživatele 20. 12. 2026, platí pro každou změnu): logické testy oblasti, které se změna týká (`node --test tests/<oblast>*.test.js`), testy celku `tests/source-parts.test.js`, `tests/no-ellipsis.test.js` a `tests/docs.test.js`, prohlížečový test obrazovky, na které se pracovalo, a `tests/e2e-ui-audit.test.js` (vzhled, texty, lámání). Při změně okna i `tests/e2e-dialogs-fit.test.js`. Nejvýš dva prohlížečové soubory souběžně, velký `tests/e2e-nest.test.js` samostatně.
