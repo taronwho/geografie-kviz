@@ -348,70 +348,78 @@ test('Přechod: kdo byl na telefonu naposledy, má všechno, další známý ú�
     const other = phoneOf(B, life(A, 3), more);
     assert.equal(open(other).owner(), B);
     same(other, A, life(A, 3));
-    // Kopie se nevejde: počká na přihlášení a A to nepozná
+    // Kopie se nevejde: A to nepozná, B a C začnou tím, co mají na serveru, ani později nedostanou nic, co nahrál A sám
     const full = phoneOf(A, life(A, 3), more);
     full.limit = [...full.map].reduce((sum, [k, v]) => sum + k.length + v.length, 0) + 1600;
     const small = open(full);
     assert.deepEqual([small.owner(), small.bundles(), small.stuck()], [A, [], false]);
     same(full, A, life(A, 3));
     full.limit = Infinity;
-    assert.equal(open(full).bundles().length, 0);
-    for (const id of [B, C]) { auth(full, id); assert.equal(JSON.parse(open(full).read('mudrlant.stats')).who, A); }
+    assert.deepEqual(open(full).bundles(), []);
+    for (const id of [B, C]) { auth(full, id); const now = open(full); assert.deepEqual([now.owner(), now.read('mudrlant.stats'), JSON.parse(now.read('mudrlant.progress')).fresh], [id, null, true]); }
     same(full, A, life(A, 3));
 });
-test('Přechod: kdo tu prokazatelně hrál, dostane kopii hned, kdo se jen přihlásil, až při přihlášení. Kdo tu nebyl, začíná od nuly', () => {
-    const played = [{ tourXpClaim: { [B]: 1 } }, { conquestPaid: { [B]: [] } }, { bets: { users: { [B]: {} } } }, { duelUcty: { [B]: {} } }, { reports: [{ user: B }] }, { pendingSnapshots: { s: { owner: B } } },
-        { boss: { who: A, claims: { [B]: 'w' } } }, { boss: { weeks: { w: { attempts: [{ owner: 'host' }, { owner: B }] } } } }, { chain: { attempt: { owner: B } } }, { openChallenges: [{ code: 'X', owner: B }] }];
-    const visited = [{ nickAsked: [B] }, { avatarAsked: [A, B] }, { giftSeen: { [B]: ['d1'] } }, { pushOffer: { [B]: { n: 1 }, host: 1 } }, { hnizdoUcet: { uid: A, met: [A, B] } }];
-    for (const [list, copies] of [[played, [B]], [visited, []]]) for (const trace of list) {
-        const seed = Object.fromEntries(Object.entries(trace).map(([name, value]) => [`mudrlant.${name}`, JSON.stringify(value)]));
-        const life3 = { ...life(A, 3), ...Object.fromEntries(Object.entries(seed).filter(([key]) => SWAP.includes(key))) };
-        const box = phoneOf(A, life3, seed);
-        assert.deepEqual(open(box).bundles(), copies, JSON.stringify(trace));
-        assert.deepEqual(open(box).bundles(), copies, 'podruhé se nic nezakládá');
-        // Dva měsíce po přechodu už je v telefonu hlavně to, co nahrál A
-        const late = box.clone(); auth(late, B);
-        assert.equal(JSON.parse(open(late, { now: () => Date.now() + 61 * 86400000 }).read('mudrlant.stats') || '{}').who, copies.length ? A : undefined);
-        auth(box, B);
-        assert.equal(JSON.parse(open(box).read('mudrlant.stats')).who, A);
-        // Podruhé už kopii nedostane nikdo a C začíná od nuly
-        auth(box, C);
-        assert.equal(open(box).read('mudrlant.stats'), null);
-        same(box, A, life3);
-    }
+test('Přechod: každý, kdo se tu kdy přihlásil, dostane kopii z okamžiku oddělení, ať se vrátí kdykoli. Kdo tu nebyl, začíná od nuly', () => {
+    const traces = [{ tourXpClaim: { [B]: 1 } }, { conquestPaid: { [B]: [] } }, { bets: { users: { [B]: {} } } }, { duelUcty: { [B]: {} } }, { reports: [{ user: B }] }, { pendingSnapshots: { s: { owner: B } } },
+        { boss: { who: A, claims: { [B]: 'w' } } }, { boss: { weeks: { w: { attempts: [{ owner: 'host' }, { owner: B }] } } } }, { chain: { attempt: { owner: B } } }, { openChallenges: [{ code: 'X', owner: B }] },
+        { nickAsked: [B] }, { avatarAsked: [A, B] }, { giftSeen: { [B]: ['d1'] } }, { pushOffer: { [B]: { n: 1 }, host: 1 } }, { hnizdoUcet: { uid: A, met: [A, B] } }, { profileSnapshot: { id: B } }];
+    const real = Date.now, DAY = 86400000;
+    try {
+        for (const trace of traces) {
+            const seed = Object.fromEntries(Object.entries(trace).map(([name, value]) => [`mudrlant.${name}`, JSON.stringify(value)]));
+            const life3 = { ...life(A, 3), ...Object.fromEntries(Object.entries(seed).filter(([key]) => SWAP.includes(key))) };
+            const start = () => { const box = phoneOf(A, life3, seed); assert.deepEqual(open(box).bundles(), [B], JSON.stringify(trace)); return box; };
+            Date.now = real;
+            const at = has(start(), B);
+            // Datum v telefonu při aktualizaci (i špatné, rok 2020 a 2030) a den, kdy se B vrátí, na kopii nic nemění
+            for (const shift of [0, -2200, 1200]) for (const days of [1, 30, 61]) {
+                Date.now = () => real() + shift * DAY;
+                const box = start();
+                const tab = open(box);
+                Date.now = () => real() + days * DAY;
+                tab.write('mudrlant.stats', '{"who":"jen A"}');
+                tab.write('mudrlant.modes', '{"blitzBest":99}');
+                auth(box, B);
+                const back = open(box);
+                assert.deepEqual([back.owner(), back.stuck()], [B, false]);
+                same(box, B, at, `${JSON.stringify(trace)} posun ${shift}, za ${days} dní`);
+                // C začíná od nuly
+                auth(box, C);
+                assert.equal(open(box).read('mudrlant.stats'), null);
+                assert.equal(JSON.parse(has(box, A)['mudrlant.stats']).who, 'jen A');
+            }
+        }
+    } finally { Date.now = real; }
 });
-test('Kopie jsou vždy ze společného postupu, ne z postupu toho, kdo je zrovna na řadě', () => {
+test('Kopie zůstane z okamžiku oddělení, i když mezitím hraje nový účet nebo se první smaže', () => {
     const D = '44444444-4444-4444-8444-444444444444';
     const box = phoneOf(A, life(A, 3), { 'mudrlant.nickAsked': JSON.stringify([A, B, C]) });
     open(box);
-    // Nový účet D začne od nuly a hraje, pak se poprvé vrátí B
     auth(box, D);
-    const d = open(box);
-    d.write('mudrlant.stats', '{"who":"d"}');
+    open(box).write('mudrlant.stats', '{"who":"d"}');
     auth(box, B);
     assert.equal(JSON.parse(open(box).read('mudrlant.stats')).who, A);
-    // A se smaže: C už nemá odkud kopii vzít, cizí hraní nedostane
     auth(box, A); open(box).wipe(A);
     auth(box, D); assert.equal(JSON.parse(open(box).read('mudrlant.stats')).who, 'd');
-    auth(box, C);
-    assert.equal(open(box).read('mudrlant.stats'), null);
+    auth(box, C); assert.equal(JSON.parse(open(box).read('mudrlant.stats')).who, A);
 });
-test('Mnoho účtů na telefonu: kopie nezaplní úložiště, při nedostatku místa jdou pryč jako první a vlastní hraní nikdy', () => {
+test('Mnoho účtů na telefonu: kopie nezaplní úložiště, přednost mají účty se stopou po hře, při nedostatku místa jdou pryč od konce a vlastní hraní nikdy', () => {
     const size = (box) => [...box.map].reduce((sum, [key, raw]) => sum + key.length + raw.length, 0);
     const id = (i) => `${String(i).padStart(8, '0')}-1111-4111-8111-111111111111`;
     const big = { ...life(A), 'mudrlant.stats': JSON.stringify({ who: A, daily: { zemepis: { x: 'y'.repeat(150000) } } }) };
-    // Jen přihlášení: žádný balíček
-    const names = phoneOf(A, big, { 'mudrlant.nickAsked': JSON.stringify([A, ...Array.from({ length: 19 }, (_, i) => id(i))]) });
-    const before = size(names);
-    assert.deepEqual([open(names).bundles().length, size(names) - before < 1500], [0, true]);
-    // Deset účtů tu hrálo a místo dojde: vždy zůstane rezerva a A zapisuje dál
-    const box = phoneOf(A, big, { 'mudrlant.conquestPaid': JSON.stringify(Object.fromEntries(Array.from({ length: 10 }, (_, i) => [id(i), ['g']]))) });
-    box.limit = 1000000;
+    const full = (box) => Array.from({ length: 19 }, (_, i) => i).filter(i => (has(box, id(i)) || {})['mudrlant.stats']);
+    // Účty 0 až 2 tu hrály, 3 až 18 se jen přihlásily, naposledy 18
+    const phone = (limit) => { const box = phoneOf(A, big, { 'mudrlant.conquestPaid': JSON.stringify({ [id(0)]: ['g'], [id(1)]: ['g'], [id(2)]: ['g'] }), 'mudrlant.nickAsked': JSON.stringify([A, ...Array.from({ length: 19 }, (_, i) => id(i))]), 'mudrlant.wiki': 'w'.repeat(50000) }); box.limit = limit; return box; };
+    const all = phone(Infinity);
+    assert.equal(open(all).bundles().length, 19);
+    assert.equal(full(all).length, 19);
+    assert.equal(all.map.has('mudrlant.wiki'), true);
+    const box = phone(1100000);
     const tab = open(box);
-    const made = tab.bundles().length;
-    assert.ok(made >= 3 && made < 10, `kopií ${made}`);
+    assert.deepEqual(full(box), [0, 1, 2, 17, 18], 'nejdřív účty se stopou, pak naposledy viděné');
+    assert.equal(tab.bundles().length, 19, 'ostatní začnou tím, co mají na serveru');
     assert.ok(box.limit - size(box) >= 100000);
-    assert.equal([...box.map.keys()].includes('mudrlant.misto'), false);
+    assert.deepEqual(['mudrlant.misto', 'mudrlant.wiki'].map(key => box.map.has(key)), [false, false], 'mezipaměť šla pryč dřív než kopie');
     // Účet 0 má vlastní hraní
     auth(box, id(0));
     const own = open(box);
@@ -419,17 +427,17 @@ test('Mnoho účtů na telefonu: kopie nezaplní úložiště, při nedostatku m
     auth(box, A);
     const again = open(box);
     assert.deepEqual([again.owner(), again.stuck()], [A, false]);
-    for (let n = 200000; n <= 800000; n += 50000) assert.equal(again.write('mudrlant.stats', JSON.stringify({ who: A, x: 'w'.repeat(n) })), true, `zápis ${n}`);
-    assert.deepEqual(again.bundles(), [id(0)], 'kopie pryč, vlastní hraní zůstalo');
-    assert.equal(again.write('mudrlant.stats', JSON.stringify({ x: 'w'.repeat(950000) })), false, 'víc se nevejde, i tak zůstalo');
+    const left = [];
+    for (let n = 200000; n <= 950000; n += 50000) { assert.equal(again.write('mudrlant.stats', JSON.stringify({ who: A, x: 'w'.repeat(n) })), true, `zápis ${n}`); if (String(left[left.length - 1]) !== String(full(box))) left.push(full(box)); }
+    assert.deepEqual(left, [[0, 1, 2, 17, 18], [0, 1, 2, 18], [0, 1, 2], [0, 1], [0]].filter(step => left.some(row => String(row) === String(step))), 'mažou se od poslední založené');
+    assert.deepEqual(left[left.length - 1], [0], 'vlastní hraní zůstalo');
+    assert.equal(again.write('mudrlant.stats', JSON.stringify({ x: 'w'.repeat(1050000) })), false, 'víc se nevejde, i tak zůstalo');
     assert.equal(JSON.parse(has(box, id(0))['mudrlant.stats']).who, 'nula');
-    // Účet bez kopie ji dostane při přihlášení
+    // Účet bez kopie začne tím, co má na serveru. Co mezitím nahrál A sám, nedostane
     again.write('mudrlant.stats', big['mudrlant.stats']);
     auth(box, id(5));
-    assert.equal(JSON.parse(open(box).read('mudrlant.stats')).who, A);
-    auth(box, A); open(box);
-    // Další spuštění rezervu hlídá i bez zápisu
-    assert.equal(open(box).stuck(), false);
+    const five = open(box);
+    assert.deepEqual([five.owner(), five.read('mudrlant.stats'), JSON.parse(five.read('mudrlant.progress')).fresh], [id(5), null, true]);
 });
 test('Návrat na starší verzi aplikace a zpět: nikomu nic neubude, kdo hrál ve starší, má i dny z ní', () => {
     const box = both();
@@ -510,7 +518,7 @@ test('Aktualizace, po které se střídá víc klíčů, i uprostřed přerušen
     }
 });
 
-test('Kopie založená dávkou 2 dostane po aktualizaci i nové klíče, zůstane kopií a při nedostatku místa jde pryč', () => {
+test('Kopie založená dávkou 2 dostane po aktualizaci i nové klíče, zůstane kopií a při nedostatku místa se vyprázdní', () => {
     const later = ['mudrlant.mistakes', 'mudrlant.review', 'mudrlant.pulnoc'];
     const box = phoneOf(A, life(A, 3), { 'mudrlant.conquestPaid': JSON.stringify({ [B]: ['g'] }) });
     open(box);
@@ -526,12 +534,13 @@ test('Kopie založená dávkou 2 dostane po aktualizaci i nové klíče, zůstan
     const now = has(box, B);
     for (const key of later) assert.deepEqual(JSON.parse(now[key]), JSON.parse(box.map.get(key)), key);
     box.limit = [...box.map].reduce((sum, [key, raw]) => sum + key.length + raw.length, 0) + 10;
-    assert.equal(tab.write('mudrlant.stats', JSON.stringify({ who: A, x: 'x'.repeat(1500) })), true);
-    assert.deepEqual(tab.bundles(), []);
-    // Při přihlášení ji dostane znovu
+    assert.equal(tab.write('mudrlant.stats', JSON.stringify({ who: A, x: 'x'.repeat(300) })), true);
+    assert.equal(box.map.get(name).startsWith('{"v":1,"copy"'), false);
+    // Pak začne tím, co má na serveru, i v nových klíčích
     box.limit = Infinity;
     auth(box, B);
-    assert.equal(JSON.parse(open(box).read('mudrlant.stats')).who, A);
+    const back = open(box);
+    assert.deepEqual(['mudrlant.stats', ...later].map(key => back.read(key)), [null, null, null, null]);
 });
 test('Zkouška vývojáře: dokud běží, nic se nestřídá', () => {
     const box = both();
@@ -576,7 +585,7 @@ test('Smazání účtu: ostatní zůstanou celí, i když se přeruší. Host se
         const now = box.dump(), label = `přerušeno po ${at}`;
         for (const key of SWAP) assert.equal(key in now, false, `${label}: ${key}`);
         assert.equal(Object.keys(now).some(key => key.startsWith(BUNDLE + A)), false, label);
-        assert.deepEqual([JSON.parse(now[OWNER]).uid, JSON.parse(now[OWNER]).c], ['', '-'], `${label}: záznam bez majitele, společný postup byl smazaného`);
+        assert.deepEqual([JSON.parse(now[OWNER]).uid, JSON.parse(now[OWNER]).c], ['', []], `${label}: záznam bez majitele, společný postup už je rozdělený`);
         for (const key of ['mudrlant.hnizdo', 'mudrlant.duel', 'mudrlant.quizAccount', 'geoQuizStats']) assert.equal(key in now, false, `${label}: ${key}`);
         assert.deepEqual([JSON.parse(now['mudrlant.hnizdoUcet']), JSON.parse(now['mudrlant.hnizdoUcty'])], [{ v: 1, uid: '', met: [B], one: [] }, { [B]: { b: 1 } }], label);
         for (const [key, value] of [['ochranaUcty', { [B]: { f: 2 } }], ['bonusUcty', { [B]: { d: 1 } }], ['duelUcty', { [B]: { uid: B } }], ['conquestPaid', { [B]: [2] }], ['duelLiga', { u: B }], ['mapGap', { m: 1 }]]) assert.deepEqual(JSON.parse(now[`mudrlant.${key}`]), value, `${label}: ${key}`);

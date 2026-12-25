@@ -11,10 +11,10 @@
     const parse = (raw) => { try { return raw === null ? null : JSON.parse(raw); } catch (error) { return null; } };
     const FULL = {
         title: 'Málo místa v zařízení',
-        text: 'Postup dalšího účtu se sem už nevejde. Zůstává tu účet, který tu hrál naposledy, a\u00a0nic se neztratilo. Přihlas se zase jím, nebo hraj na jiném zařízení.'
+        text: 'Postup přihlášeného účtu se sem už nevejde, proto se teď nic neposílá. Co se tu nahrálo, zůstalo. Hraj na jiném zařízení. Jestli tu předtím hrál jiný účet, stačí se přihlásit jím.'
     };
     // Příprava postupu skončila chybou (postup-ucty.js halt)
-    const HALTED = { title: 'Postup se nenačetl', text: 'Nic se nesmazalo, jen se teď nic neposílá do\u00a0účtu. Zavři aplikaci a\u00a0otevři ji znovu.' };
+    const HALTED = { title: 'Postup se nenačetl', text: 'Nic se nesmazalo. Zatím se hraje za účet, který tu hrál naposledy, a\u00a0nic se neposílá. Zavři aplikaci a\u00a0otevři ji znovu.' };
     // storage() = localStorage, uid() = účet z uloženého přihlášení ('' = nikdo), frozen() = běží zkouška vývojáře, reload() = načíst znovu, today() = dnešní den,
     // nest() = Hnízdo přihlášeného účtu na řadu (nest-ucty.js use), counters(účet) = počítadla účtu na řadu (bonus-sync.js swap),
     // parts() = části postupu v účtu { id: { key, parse } } (jako v bonus-sync.js), Sync = bonus-sync.js, Rewards = rewards.js,
