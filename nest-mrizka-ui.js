@@ -28,7 +28,7 @@
     const seasonGroups = (Nest) => [{ title: '', items: superIds(Nest).filter(s => Nest.EGG_SHAPES[s].season).map(s => eggItem(Nest, s, Nest.EGG_SHAPES[s].name)) }];
     // Všechny druhy tvorů
     const speciesGroups = (Nest) => {
-        const legends = new Set(superIds(Nest).filter(s => Nest.EGG_SHAPES[s].legend).map(s => Nest.EGG_SHAPES[s].sp));
+        const legends = new Set(superIds(Nest).filter(s => Nest.EGG_SHAPES[s].legend).flatMap(s => Nest.eggSps(s)));
         return [['Běžní', sp => Nest.SPECIES[sp].tier === 'bezne'], ['Vzácní', sp => Nest.SPECIES[sp].tier === 'vzacne'],
             ['Super vzácní', sp => Nest.SPECIES[sp].tier === 'super' && !legends.has(sp)], ['Legendární', sp => legends.has(sp)]].map(([title, fits]) => ({
             title, items: Nest.READY_IDS.filter(fits).map(sp => ({ id: sp, name: Nest.SPECIES[sp].name, label: Nest.SPECIES[sp].short }))
