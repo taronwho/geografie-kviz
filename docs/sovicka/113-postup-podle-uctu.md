@@ -72,13 +72,13 @@ Rozhodnutí uživatele z 24. 12. 2026: když se na jednom telefonu střídají d
 | Odhlášení a hraní dál bez účtu | patří poslednímu účtu |
 | Přihlásí se jiný účet | postup prvního se odloží, druhý má jen svoje |
 | Účet je na telefonu poprvé | začne prázdný a dostane, co má v účtu. XP nahraná, než účet odpoví, se přičtou právě jednou. Poznané položky z účtu nesplní týdenní cíl, odznaky se neslaví podruhé a uložený vzhled se nepřepíše |
-| První spuštění po aktualizaci, na telefonu už hrály dva účty | postup patří tomu, kdo se tu naposledy sloučil. Každý další účet, po kterém tu zůstala stopa hry (`players` v `postup-klice.js`), dostane jednou kopii toho, co je jen v telefonu, bez XP a odznaků, ty má v účtu |
-| Účet se tu dřív jen přihlásil, stopa po hře chybí | kopii dostane, až když se přihlásí, nejdéle 60 dní po aktualizaci. Kopíruje se postup toho, komu ten společný zůstal, ne toho, kdo tu hraje zrovna teď |
+| První spuštění po aktualizaci, na telefonu už bylo víc účtů | postup patří tomu, kdo se tu naposledy sloučil. Každý další účet, který tu kdy byl přihlášený, dostane hned jednu kopii toho, co je jen v telefonu, bez XP a odznaků, ty má v účtu. Co první hráč nahraje potom, v ní není, ať se druhý vrátí kdykoli |
+| Účtů je tolik, že by kopie zaplnily telefon | přednost má ten, kdo se právě přihlásil, pak účty se stopou po hře (`players` v `postup-klice.js`), pak naposledy viděné. Na koho místo nezbylo, začne tím, co má na serveru |
 | Host se přihlásí k účtu, který tu má balíček | počítadla se sečtou, sbírky a odměny sjednotí, XP platí vyšší. Nic se nepřičte dvakrát |
 | Pád uprostřed výměny | od zapsané značky jsou v balíčcích oba celí, výměna se příště zopakuje |
 | Rozehraná výzva nebo zápas turnaje | čeká na svého hráče, druhému se nenabídne |
 | Dvě karty | starší karta píše do balíčku svého účtu a hned se načte znovu. Rozehraná hra v ní skončí, co je uložené, zůstane jejímu hráči |
-| Plné úložiště | nejdřív se smaže mezipaměť, kterou si aplikace stáhne znovu, pak kopie, na které jejich účet ještě nesáhl (dostane novou při přihlášení). Balíček s vlastním hraním se nesmaže nikdy. Když to nestačí, zůstane postup předchozího účtu, okno „Málo místa v zařízení“ to řekne a nic se nikam neposílá |
+| Plné úložiště | nejdřív se smaže mezipaměť, kterou si aplikace stáhne znovu, pak kopie, na které jejich účet ještě nesáhl, od poslední založené. Jejich účet začne tím, co má na serveru: pozdější kopie by nesla i to, co mezitím nahrál někdo jiný. Balíček s vlastním hraním se nesmaže nikdy. Když to nestačí, zůstane postup předchozího účtu, okno „Málo místa v zařízení“ to řekne a nic se nikam neposílá |
 | Záznam majitele chybí nebo je nečitelný | majitele prozradí podpis postupu, jinak účet, který se tu naposledy sloučil. Nejde-li to poznat, nic se neodešle |
 | Chyba při přípravě postupu | aplikace se spustí, okno „Postup se nenačetl“ to řekne, nic se neodešle ani nesmaže a příště se to zkusí znovu |
 | XP z účtu ještě nedorazila (`fresh`) | změna vzhledu uloží jen tu jednu volbu, zamčený motiv, oblek a doplňky zůstanou. Výhra nebo prohra sázky se v telefonu nepřipisuje, v XP z účtu už je |
@@ -86,11 +86,11 @@ Rozhodnutí uživatele z 24. 12. 2026: když se na jednom telefonu střídají d
 | Smazání účtu | zmizí jen jeho postup, a když se nedokončí, dokončí se při dalším startu. Ostatní účty zůstanou celé |
 | Stáhnout moje data | jen data toho, kdo si o ně řekl, i z klíčů, kde je víc účtů najednou, a bez pokusů a výzev druhého hráče z doby, kdy byl postup společný |
 
-- **`mudrlant.postupUcet`** = `{ v, uid, n, keys, m, to, gone, c, at }`: majitel postupu v telefonu, kolikrát se střídalo, které klíče se
-  střídají, jestli postup nese podpis, rozdělaná výměna, rozdělané smazání, čí je postup z doby, kdy byl společný (`-` = už tu není),
-  a kdy se rozdělil.
+- **`mudrlant.postupUcet`** = `{ v, uid, n, keys, m, to, gone, c }`: majitel postupu v telefonu, kolikrát se střídalo, které klíče se
+  střídají, jestli postup nese podpis, rozdělaná výměna, rozdělané smazání a značka, že se
+  společný postup už rozdělil (`c` = účty, na které nezbylo místo ani na prázdný balíček).
 - **`mudrlant.ucet.<číslo účtu>.<pořadí>`** = balíček. Platí ten s nejvyšším pořadím, takže smazání vyzvednutého balíčku nikdy nesmaže
-  novější z jiné karty. `copy: 1` na začátku má jen kopie, na kterou její účet ještě nesáhl. Kopie se nezaloží, když by vedle ní
+  novější z jiné karty. `copy` na začátku (pořadí, v jakém vznikla) má jen kopie, na kterou její účet ještě nesáhl. Kopie se nezaloží, když by vedle ní
   nezbylo 100 tisíc znaků volného místa (zkouší to dočasný klíč `misto`).
 - **Podpis `u` v `progress`** má postup, jen když je na telefonu účtů víc. Starší verze ho při prvním zápisu zahodí a podle toho se pozná,
   že mezitím běžela.

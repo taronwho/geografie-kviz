@@ -131,6 +131,8 @@ test('postup podle účtu: dva účty na jednom telefonu', { skip: !chromium && 
         await tab.reload();
         await nav.waitForHome(tab);
     };
+    // Okno je na displeji 360 × 640 celé
+    const fits = (tab) => tab.evaluate(() => { const r = document.querySelector('#dialog-overlay').firstElementChild.getBoundingClientRect(); return [r.top >= 0, r.bottom <= 640]; });
     // Přihlášení v jiné kartě: tahle se o něm dozví událostí
     const loginElsewhere = (tab, id) => tab.evaluate(value => { localStorage.setItem('mudrlant.auth', value); setTimeout(() => window.dispatchEvent(new StorageEvent('storage', { key: 'mudrlant.auth' })), 0); }, JSON.stringify(session(id)));
     const synced = (tab) => tab.waitForTimeout(2500);
@@ -300,6 +302,8 @@ test('postup podle účtu: dva účty na jednom telefonu', { skip: !chromium && 
         await tab.evaluate(value => { localStorage.removeItem('mudrlant.fakt'); localStorage.setItem('test.fill', localStorage.getItem('test.fill').slice(600)); localStorage.setItem('mudrlant.auth', value); }, JSON.stringify(session(B)));
         await tab.reload();
         await tab.waitForSelector('#dialog-overlay [data-malo-mista]');
+        assert.deepEqual(await fits(tab), [true, true]);
+        assert.match(await tab.innerText('#dialog-overlay'), /proto se teď nic neposílá/);
         const box = await tab.evaluate(() => { const card = document.querySelector('#dialog-overlay').firstElementChild; const r = card.getBoundingClientRect(); return { scroll: card.scrollHeight - card.clientHeight, bottom: r.bottom, top: r.top }; });
         assert.ok(box.scroll <= 1 && box.top >= 0 && box.bottom <= 640, JSON.stringify(box));
         await tab.click('#dialog-overlay [data-close]:not([aria-label])');
@@ -333,7 +337,8 @@ test('postup podle účtu: dva účty na jednom telefonu', { skip: !chromium && 
         await pageB.reload();
         await pageB.waitForSelector('#dialog-overlay [data-malo-mista]');
         assert.match(await pageB.innerText('#dialog-overlay'), /Postup se nenačetl/);
-        const box = await pageB.evaluate(() => { const r = document.querySelector('#dialog-overlay').firstElementChild.getBoundingClientRect(); return [r.top >= 0, r.bottom <= 640]; });
+        const box = await fits(pageB);
+        assert.match(await pageB.innerText('#dialog-overlay'), /za účet, který tu hrál naposledy/);
         assert.deepEqual(box, [true, true]);
         await pageB.click('#dialog-overlay [data-close]:not([aria-label])');
         await nav.go(pageB, 'postup');
