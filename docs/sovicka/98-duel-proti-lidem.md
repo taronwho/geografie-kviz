@@ -348,7 +348,7 @@ Každý krok jde nasadit a vyzkoušet zvlášť.
 | 7. Otevření všem | vypínač, okno Novinka | první verze: kamarád, náhodný soupeř i liga najednou | malý |
 | 8. Podle zájmu | Realtime, domluvený čas, reakce ve hře, hra na dny | | |
 
-- Kroky 2 až 6 vidí jen vývojářský účet a jeden zkušební účet.
+- Kroky 2 až 6 viděl do 25. 12. 2026 jen vývojářský účet a jeden zkušební účet, pak se hra otevřela všem (98.31).
 - Do první verze **nepatří:** chat, diváci, sázky o peříčka, turnaj, hra na dny, Realtime, vyrovnání výdrže.
 - Databáze pro kroky 2 až 6 je celá ve schématu 102, uživatel tak schvaluje jednou. Platí běžný postup: souhlas uživatele, nasadit aplikaci, potom
   aktualizovat Supabase. Funkci `duel` nasadí Claude přes napojení na Supabase, při změně karet se už nasazovat nemusí.
@@ -963,3 +963,14 @@ Přání uživatele: les a roboti jsou všechno boti, takže nemají mít dvě z
 - Přátelé se v záložce načtou znovu po minutě a hned, když hráče pozve někdo, kdo v seznamu není. Dřív se načetli jednou za spuštění aplikace.
 
 Test: `tests/e2e-duel-zalozky.test.js`, noví přátelé v `tests/e2e-duel-hledani.test.js`.
+
+### 98.31 Otevření všem (25. 12. 2026)
+
+Přání uživatele 25. 12. 2026: „Kdyžtak spusť už ať můžou hrát všichni hráči proti sobě karetní duel. Prosím co nejdříve.“
+
+- **Server:** `duel_settings` `pristup` = `"vsichni"`. Vrátit zpět: `update public.duel_settings set value = '"dev"' where key = 'pristup';`. Opakované
+  spuštění `schema.sql` hodnotu nemění.
+- **Aplikace:** `PEOPLE = true` v `duel-nacteni.js`: každý přihlášený vidí při otevření duelu hned záložku Proti lidem a dlaždice se ptá na
+  pozvánky. Když server hru odmítne, přestane se ptát. Skripty `LIDE` jsou v precache, ať jsou ze stejné verze jako zbytek hry.
+- **Okno Novinka: Duel proti lidem** (`NEWS`, `novinkaLide`) nahradilo Novinka: Karetní duel. Ukáže se jednou každému kromě úplně nových hráčů
+  a těch, kdo si duel mezitím otevřeli. Nepřihlášenému řekne, že se má pro hru proti lidem přihlásit.

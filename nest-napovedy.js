@@ -7,7 +7,8 @@
 // - 'novinkaBurza': okno Novinka: Burza (nest-ohlaseni-ui.js) jednou pro každého hráče, kterému se v Hnízdě ukazuje tlačítko Burzy
 //   (i tomu, kdo Burzu už otevřel); ne v tutéž návštěvu Hnízda jako průvodce.
 // - 'praniDo30': pozvánka Přání pro Mudrlanta (nest-prani-ui.js) jednou při nejbližším příchodu do Hnízda.
-// - 'novinkaDuel': okno Novinka: Karetní duel (app.js openNews, texty duel-nacteni.js) jednou každému hráči, i bez Hnízda.
+// - 'novinkaDuel' (do 25. 12. 2026) a 'novinkaLide' (Duel proti lidem): okno Novinka (app.js openNews, texty duel-nacteni.js) jednou
+//   každému hráči, i bez Hnízda.
 // - 'duelZaklady', 'duelTaktika': hrané lekce Karetního duelu (duel-lekce-ui.js). Základy se spustí samy při úplně prvním otevření
 //   duelu, Taktika se jednou nabídne po první skutečné hře.
 // - 'fakt:<klíč>': dlouhý fakt od Mudrlanta v bublině po použití věci (barevný pamlsek, miska s vodou u zvláštních druhů) jen
@@ -21,7 +22,7 @@
     'use strict';
     const { activeSit, clone, fail, homeId, isAdult, isDay, isObject, minDay } = ctx;
 
-    const HINT_IDS = ['pruvodce', 'posilovace', 'novinkaBurza', 'duelZaklady', 'duelTaktika', 'novinkaDuel', 'praniDo30'];
+    const HINT_IDS = ['pruvodce', 'posilovace', 'novinkaBurza', 'duelZaklady', 'duelTaktika', 'novinkaDuel', 'novinkaLide', 'praniDo30'];
     // Viděné fakty od Mudrlanta: klíč 'fakt:<druh věci>' (nejvýš FACT_MAX klíčů, ať stav neroste bez konce)
     const FACT_RE = /^fakt:[a-z0-9-]{1,40}$/;
     const FACT_MAX = 150;

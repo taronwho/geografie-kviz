@@ -50,7 +50,7 @@
         const own = have.find(name => starts(fold(name), key));
         // Ježek mořský a podobná jména, která jen znějí jako savec
         if (own || COMMON.some(a => a.key === key)) return '';
-        if (!lays && (hits.length || MAMMALS.includes(key.split(' ')[0]) || list.some(a => a.kind === 'savec' && starts(key, a.key)))) return 'Savci se z vejce nelíhnou. Zkus ptáka, plaza, dinosaura, rybu nebo brouka.';
+        if (!lays && (hits.length || MAMMALS.includes(key.split(' ')[0]) || list.some(a => a.kind === 'savec' && starts(key, a.key)))) return 'Savci se z vejce nelíhnou. Zkus ptáka, plaza, dinosaura, rybu nebo hmyz.';
         if (!hits.length && list.some(a => a.kind === 'rostlina' && a.key === key)) return 'Tohle není zvíře. Zkus tvora, který se líhne z vejce.';
         return '';
     };

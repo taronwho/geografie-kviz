@@ -36,7 +36,7 @@ const FRAME_ART = ['bronz', 'stribro', 'zlato', 'vavrin', 'plamen', 'diamant', '
     'duel-stribro', 'duel-zlato', 'duel-platina', 'duel-diamant', 'duel-mistr', 'hnizdo', 'plny-les', 'bajna-kridla', 'karetni-vejir', 'karetni-koruna', 'srdce-robota', 'bublinky', 'zlate-koste', 'arena', 'poklad'];
 // Karetní duel (docs/sovicka/85-karetni-duel.md, oddíl 85.39): s otevřeným duelem patří skripty hry do precache (asi 205 kB, 1 % celku), ať
 // jsou vždy ze stejného nasazení jako aplikace a po každé nové verzi jde duel i bez internetu. Než se otevře, stahuje je jen vývojářský
-// účet až při otevření. DUEL_OPEN se zapíná spolu s OPEN v duel-nacteni.js a seznam je stejný jako SCRIPTS tam (hlídá tests/duel-nacteni.test.js).
+// účet až při otevření. DUEL_OPEN se zapíná spolu s OPEN v duel-nacteni.js a seznam je stejný jako SCRIPTS a LIDE tam (hlídá tests/duel-nacteni.test.js).
 // Ostatní obrázky hry (icons/duel, asi 2,6 MB) se ukládají až při použití a nová verze je nemaže.
 const DUEL_OPEN = true;
 const DUEL = ['icons/duel/dlazdice.webp',
@@ -44,7 +44,10 @@ const DUEL = ['icons/duel/dlazdice.webp',
     'duel-skorapky-ui.js', 'duel-symboly.js', 'duel-karta-ui.js', 'duel-profil-ui.js', 'duel-boti.js', 'duel-odmeny.js', 'duel-hnizdo-ui.js', 'duel-portrety.js',
     'duel-portret-ui.js', 'duel-mrizka-ui.js', 'duel-hrdina-ui.js', 'duel-odmeny-ui.js', 'duel-deska-ui.js', 'duel-kroky.js',
     'duel-zaznam-ui.js', 'duel-efekty-ui.js', 'duel-pohyb-ui.js', 'duel-tahani-ui.js', 'duel-nahled-ui.js', 'duel-otazka-ui.js', 'duel-navod-ui.js',
-    'duel-lekce.js', 'duel-lekce-ui.js', 'duel-sestava-ui.js', 'duel-vejce-ui.js', 'duel-losovani.js', 'duel-vyber-ui.js', 'duel-predem.js', 'duel-ui.js'];
+    'duel-lekce.js', 'duel-lekce-ui.js', 'duel-sestava-ui.js', 'duel-vejce-ui.js', 'duel-losovani.js', 'duel-vyber-ui.js', 'duel-predem.js', 'duel-ui.js',
+    // Hra proti lidem (LIDE v duel-nacteni.js), od 25. 12. 2026 ji smí hrát každý přihlášený
+    'duel-verze.js', 'duel-server.js', 'duel-lide.js', 'duel-lide-hra-ui.js', 'duel-lide-odveta-ui.js', 'duel-lide-michani.js', 'duel-lide-michani-ui.js',
+    'duel-hledani.js', 'duel-hledani-ui.js', 'duel-lide-ui.js'];
 const APP_SHELL = [
     './', 'index.html', 'styles.css', 'config.js', 'friends.js', 'groups.js', 'soukromi.html', 'licence.html', 'licence.js', 'question-report.js', 'answer-stats.js', 'monitor.js', 'auth.js', 'slova.js', 'social.js', 'icons.js', 'quiz-core.js', 'mystery.js', 'mystery-story.js', 'photo-source.js', 'photo-source-ui.js', 'visuals.js', 'question-map.js', 'numeric-questions.js', 'time-questions.js', 'data/souvislosti.json', 'look-flags.js', 'look.js', 'look-themes.js', 'look-robes.js', 'look-frames.js', 'look-ramecky.js', 'look-ramecky-okno-ui.js', 'look-owl.js', 'hlavicka-pohyb.js', 'rating.js', 'league-seasons.js', 'showcase.js', 'prestige.js', 'weekend.js', 'referral.js', 'robe-color.js', 'tournament.js', 'review.js', 'goals.js', 'chronicle.js', 'tips.js', 'tutorial.js', 'push.js', 'daily-quiz.js', 'daily-quiz-druhy.js', 'quiz-streak.js', 'weekend-quiz.js', 'share-card-boss.js', 'share-card.js', 'ochrana-serie.js', 'postup-klice.js', 'postup-ucty.js', 'postup-zapojeni.js', 'postup-jiny-ui.js', 'rewards.js', 'season-vzhled.js', 'season.js', 'app.js', 'gold-ui.js', 'dnes-hraj-dal.js', 'dnes-ui.js', 'dnes-archiv.js', 'dnes-archiv-ui.js', 'daily-quiz-archiv.js', 'boss-odpovedi.js', 'weekend-quiz-ui.js', 'gift-notice.js', 'nest-ucty.js', 'nest-usazeni.js', 'cas-serveru.js', 'partak-rada-ui.js', 'profilovka-vyzva.js', 'cisty-den.js', 'cisty-den-ui.js', 'manifest.webmanifest', 'album.js', 'gold.js', 'boss.js', 'bets.js', 'chain-pestrost.js', 'chain-doplneni.js', 'chain.js', 'chain-legacy.js', 'data/retezovka.json', 'data/retezovka-kalendar.json', 'sorting.js', 'statistiky.js', 'passport.js',
     'topics/zemepis.js', 'data/zemepis.json', 'topics/historie.js', 'data/historie.json', 'topics/biologie.js', 'data/biologie.json',
