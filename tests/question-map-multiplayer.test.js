@@ -151,7 +151,7 @@ test('zapojení v aplikaci: výzva a turnaj podle semínka, Kvíz dne a dnešní
     assert.match(app, /data\.question\.type === 'map' \? Boolean\(MapQuestion && MapQuestion\.playableMap\(data\.question\)\)/);
     assert.match(app, /const MAP_BREAKDOWN_TITLE = 'Ukaž na mapě';/);
     assert.match(app, /const timedRound = \(\) => Boolean\(\(mode === 'challenge' && challenge && challenge\.tournament\) \|\| mode === 'quiz'\);/, 'čas v zápase turnaje i v Kvízu dne');
-    assert.match(app, /questionHeaderTop\(\{ timed: timedRound\(\) \}\);\n\s+appContent\.innerHTML = MapQuestion\.questionScreen/);
+    assert.match(app, /questionHeaderTop\(\{ timed: timedRound\(\) \}\);\n[\s\S]{0,300}appContent\.innerHTML = tripRound\(\) \? mapaCtl\.questionHtml[^\n]+\n\s+: MapQuestion\.questionScreen/);
 });
 
 test('body otázky na mapě projdou kontrolami databáze: nejvýš 4 u výběru z možností (turnaj), 8 u starší psané výzvy, správně = aspoň bod', () => {

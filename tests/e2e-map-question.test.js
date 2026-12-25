@@ -286,18 +286,19 @@ test('otázka „Ukaž na mapě“', { skip: !chromium && 'Playwright není nain
         await context.close();
     });
 
-    await t.test('režim Ukaž na mapě (zkušební): z výběru tématu jen otázky na mapě, jedna za druhou', async () => {
+    await t.test('výprava Na mapě: z výběru tématu úvod s okruhy tématu, pak jen otázky na mapě, jedna za druhou', async () => {
         // gap 0 = v běžném procvičování by otázka na mapě teď nepřišla; režim ji dá vždy
         const { context, tab, problems } = await open({ gap: 0, storage: { 'mudrlant.settings': JSON.stringify({ tier: 'known', seen: [], categories: { zemepis: ['mesto'] } }) } });
         await nav.topic(tab, 'zemepis', { play: false });
         await tab.waitForSelector('#play-chooser [data-chooser-map]');
         await tab.click('#play-chooser [data-chooser-map]');
+        await tab.click('[data-mapa-hra="intro"] [data-action="mapa-start"]');
         for (let i = 0; i < 3; i++) {
             await tab.waitForSelector('[data-action="map-confirm"]', { timeout: 30000 });
-            assert.match(await tab.textContent('#status-badge'), /Ukaž na mapě · Zeměpis/);
+            assert.match(await tab.textContent('#status-badge'), new RegExp(`Na mapě · ${i + 1}/10`));
             await tab.click('[data-action="give-up"]');
             await tab.waitForSelector('[data-verdict]');
-            assert.match(await tab.textContent('[data-action="next"]'), /Další na mapě/);
+            assert.match(await tab.textContent('[data-action="next"]'), /Další místo/);
             await tab.click('[data-action="next"]');
         }
         await tab.waitForSelector('[data-action="map-confirm"]', { timeout: 30000 });

@@ -1127,16 +1127,29 @@
         </div>`;
     const MAP_FRAME = 'border-sky-200 bg-sky-200 dark:border-slate-700 dark:bg-sky-950';
     const confirmLabel = (placed) => placed ? 'Potvrdit' : 'Nejdřív klepni na mapu';
-    const questionScreen = (data, ui) => {
+    // Díly otázky společné pro obyčejnou otázku na mapě a výpravu Na mapě (mapa-hra-ui.js): texty bodů, popisek oblasti a mapa
+    const questionParts = (data, { typed = false } = {}) => {
         const question = data.question;
         const region = mapRegionOf(question.map.region);
-        const max = maxPoints(ui.typed);
-        const placed = Boolean(ui.guess);
+        const max = maxPoints(typed);
         const tiers = pointTiers(question.map, max);
-        // Popisek oblasti: mapa Česka, nebo kontinent, když otázka začíná rovnou na něm (u celého světa žádný – nic neprozradí)
-        const badge = !region.projection ? region.label : question.map.view === 'continent' ? (REGION_BY_ID[question.map.region] || {}).label : '';
         const line = isLine(question.map.shape);
         const edge = line ? ' od řeky' : question.map.shape ? ' od okraje' : '';
+        const full = formatKm(tiers[0].km);
+        return {
+            // Popisek oblasti: mapa Česka, nebo kontinent, když otázka začíná rovnou na něm (u celého světa žádný – nic neprozradí)
+            badge: !region.projection ? region.label : question.map.view === 'continent' ? (REGION_BY_ID[question.map.region] || {}).label : '',
+            fullText: `Plné ${formatPoints(max)} ${line ? `do ${full} od řeky` : question.map.shape ? `uvnitř i do ${full} od okraje` : `do ${full}`}`,
+            tiers: [...tiers.map(tier => `${formatPoints(tier.points)} do ${formatKm(tier.km)}${edge}`), 'dál 0 bodů'],
+            ariaLabel: `${region.projection ? 'Mapa světa' : `Mapa ${region.label}`} bez popisků. Klepni, kde místo leží; šipkami tip posuneš, plus a minus přiblíží, Enter potvrdí.`,
+            zoomButtons: ZOOM_BUTTONS, frameClass: MAP_FRAME, confirmLabel
+        };
+    };
+    const questionScreen = (data, ui) => {
+        const question = data.question;
+        const parts = questionParts(data, ui);
+        const { badge } = parts;
+        const placed = Boolean(ui.guess);
         // Vedle čipu s body (a času) zbývá na telefonu na štítek jen kus řádku: „na mapě“ by ho zalomilo a mapa je vidět i bez něj
         const narrow = Boolean(ui.labelClass) && ui.labelClass !== 'max-w-full';
         return `
@@ -1148,12 +1161,12 @@
                     </span>
                     <h2 class="text-[22px] font-black leading-tight tracking-tight text-slate-800 dark:text-slate-50">${escapeHtml(question.title)}</h2>
                     <button type="button" data-map-tiers-toggle aria-expanded="false" aria-controls="map-tiers" class="inline-flex min-h-[1.5rem] items-center gap-1 rounded-lg px-2 text-xs font-bold text-slate-600 hover:bg-slate-200/60 dark:text-slate-300 dark:hover:bg-slate-700/60">
-                        <i data-lucide="target" class="h-3.5 w-3.5"></i> Plné ${formatPoints(max)} ${line ? `do ${formatKm(tiers[0].km)} od řeky` : question.map.shape ? `uvnitř i do ${formatKm(tiers[0].km)} od okraje` : `do ${formatKm(tiers[0].km)}`} <i data-lucide="chevron-down" class="h-3.5 w-3.5"></i>
+                        <i data-lucide="target" class="h-3.5 w-3.5"></i> ${parts.fullText} <i data-lucide="chevron-down" class="h-3.5 w-3.5"></i>
                     </button>
-                    <div id="map-tiers" data-map-tiers hidden><p class="flex flex-wrap justify-center gap-x-3 gap-y-0.5 text-xs font-semibold text-slate-500 dark:text-slate-400">${tiers.map(tier => `<span class="whitespace-nowrap">${formatPoints(tier.points)} do ${formatKm(tier.km)}${edge}</span>`).join('')}<span class="whitespace-nowrap">dál 0 bodů</span></p></div>
+                    <div id="map-tiers" data-map-tiers hidden><p class="flex flex-wrap justify-center gap-x-3 gap-y-0.5 text-xs font-semibold text-slate-500 dark:text-slate-400">${parts.tiers.map(text => `<span class="whitespace-nowrap">${text}</span>`).join('')}</p></div>
                 </div>
                 <section class="relative min-h-[13rem] flex-1 overflow-hidden rounded-2xl border ${MAP_FRAME}">
-                    <div data-map-question tabindex="0" role="application" aria-label="${region.projection ? 'Mapa světa' : `Mapa ${escapeHtml(region.label)}`} bez popisků. Klepni, kde místo leží; šipkami tip posuneš, plus a minus přiblíží, Enter potvrdí." class="absolute inset-0 overflow-hidden rounded-2xl"></div>
+                    <div data-map-question tabindex="0" role="application" aria-label="${escapeHtml(parts.ariaLabel)}" class="absolute inset-0 overflow-hidden rounded-2xl"></div>
                     ${ZOOM_BUTTONS}
                     ${badge ? `<span data-map-badge class="pointer-events-none absolute bottom-2 left-2 rounded-lg bg-black/65 px-2 py-1 text-[11px] font-bold text-white">${escapeHtml(badge)}</span>` : ''}
                 </section>
@@ -1342,7 +1355,7 @@
         REGIONS, REGION_BY_ID, WORLD, MAP_REGIONS, mapRegionOf, FRAME_UNITS, KINDS, GAP_KEY, MIN_GAP, MAX_GAP, MAX_ZOOM, WORLD_MAX_ZOOM,
         FULL_SHARE, ZERO_SHARE, COAST_TOLERANCE_KM, projector, equalEarth, projectionOf, frameOf, roundKm, pointTiers, destination, insideFrame, regionFor, candidate, isAmbiguous, radiiFor, maxPoints, pointsForDistance, scoreGuess, formatKm,
         titleFor, ringsOf, onDrawnLand, areaAt, decodeShape, isLine, shapeOf, distanceToShapeKm, nearestOnShape, mercator, viewFor, SHAPE_ONLY, needsShape, MAP_GROUPS, MAP_TOPICS, groupOf, buildQuestion, isDue, nextQuestion, evaluate, greatCircle,
-        questionScreen, mountQuestion, resultPane, mountResult, resultBanner, RESULT_FRESH, RESULT_MOTION_MS,
+        questionParts, questionScreen, mountQuestion, resultPane, mountResult, resultBanner, RESULT_FRESH, RESULT_MOTION_MS,
         MULTIPLAYER_SHARE, multiplayerShare: START_SHARE, MULTIPLAYER_SEED_MARK, MULTIPLAYER_TOURNAMENTS_FROM, seedAllowsMaps, tournamentAllowsMaps, multiplayerDue,
         multiplayerQuestion, playableMap
     };

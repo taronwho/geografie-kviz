@@ -21,7 +21,7 @@
     const SWAP = names(`progress learned passport obor goals week rewards prestige prestige-seen perks tourXp freezeLog
         stats daily dailyQuiz chain boss modes gold statistiky skladacka sorting snack duelXp bonussync
         look looks ageSeen avatarColor avatarParts owlAvatar settings session openChallenges finishedChallenges
-        mystery weekendQuiz vahy hadej-co hadej-kde archiv bossOdpovedi cistyDen answerStats.queue
+        mystery weekendQuiz vahy hadej-co hadej-kde mapaHra archiv bossOdpovedi cistyDen answerStats.queue
         review mistakes pulnoc nestLearn leagueSeasons conquest conquestFinale conquestAsked conquestInvitesSeen conquestKicked`);
     const OWN = names('hnizdo hnizdoUcet hnizdoUcty ochranaUcty bonusUcty duel duelUcty');
     const PHONE = names(`variant sound reviewOn tutorial tips account news schemaSeen errors cas casRekl history dnesHry hrajDal mapGap
@@ -145,7 +145,7 @@
         finishedChallenges: whole,
         // Tajemná otázka: rounds jsou zadání dnů, stejná pro všechny
         mystery: (value, id, read, today) => ({ ...value, days: before(value.days, today) }),
-        vahy: minigame, 'hadej-co': minigame, 'hadej-kde': minigame,
+        vahy: minigame, 'hadej-co': minigame, 'hadej-kde': minigame, mapaHra: whole,
         archiv: (value) => ({ ...value, xp: {} }),
         // Odpovědi ze soubojů s bossem jsou podle čísla pokusu, čí byl, ví boss
         bossOdpovedi: (value, id, read) => {
@@ -249,6 +249,12 @@
             return { ...mine, days, rounds: { ...obj(other.rounds), ...obj(mine.rounds) } };
         },
         weekendQuiz: newerAttempt, vahy: joinGame, 'hadej-co': joinGame, 'hadej-kde': joinGame,
+        // Na mapě: lepší rekord (podle podílu bodů, mapa-hra.js) a rozehraná výprava z téhle strany
+        mapaHra: (mine, other, add) => {
+            const share = (state) => num(obj(state.best).points) / (num(obj(state.best).max) || 1);
+            return { ...mine, best: share(other) > share(mine) ? other.best : mine.best || other.best || null, games: add ? num(mine.games) + num(other.games) : Math.max(num(mine.games), num(other.games)),
+                ...(mine.play ? {} : { play: other.play || null, open: other.open || null }) };
+        },
         archiv: (mine, other, add) => ({
             ...mine, xp: byDay(['games'])(obj(mine.xp), obj(other.xp), add),
             days: Object.fromEntries([...new Set([...Object.keys(obj(other.days)), ...Object.keys(obj(mine.days))])].map(day => [day, over(obj(mine.days)[day], obj(other.days)[day])]))
