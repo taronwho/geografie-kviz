@@ -25,6 +25,7 @@ SS = 6  # převzorkování kreslených čar
 # zakryjí plynulým přechodem okolní kůže (body, tloušťka čáry, 0 = plocha, None = čára oka
 # v obdélníku daném dvěma rohy), kresba = peří a čáry oka nakreslené na zdroj (body, barva,
 # tloušťka čáry nebo 0 = plocha, konce čáry), vypln = zbytky oka pod řasami přetřené barvou kůže (mnohoúhelník, RGB), duhovka = zbytek žluté duhovky ve zdroji zavřeného nebo šťastného oka (funkce iris_rest), hlida = výrazy z generátoru, které jen hlídá kontrola, bez_pozadi = výrazy, u kterých zdroj sahá za okraj samolepky a jeho pozadí do vrstvy nepatří, mouth a frown = čára úsměvu a smutné pusy, zilky = žilky vzoru, které zůstanou
+# vicko = (barva, podíl) skutečné víčko v černé hlavě (Eye.vicko),
 # z těla, pusa = pusa z jiného zdroje, vzory = odchylky pro výjimečný vzor.
 DEFAULT = {
     'in': 1, 'w': 4.5, 'grow': 5,
@@ -301,7 +302,8 @@ SKLADEM = ('zavrene', 'stastne', 'velke')
 _CERNY = {'w': 6, 'crease': 0.25, 'bulge': 0.06, 'ends': (0.35, 0.35), 'closed': [(-1.08, 0.02), (-0.6, 0.56), (0, 0.76), (0.6, 0.56), (1.08, 0.02)],
           'happy': [(-0.88, 0.46), (-0.58, -0.24), (0, -0.54), (0.58, -0.24), (0.88, 0.46)], 'happy_w': 1.1,
           'sparks': [(0.44, -0.2, 0.26, 'star'), (-0.42, 0.28, 0.13, 'dot')]}
-_CERNY_S = {**_CERNY, 'line': SVETLA, 'crease': 0, 'w': 5}
+_CERNY_S = {**_CERNY, 'line': (22, 9, 17), 'w': 7, 'vicko': ((150, 150, 168), 0.3), 'closed': [(-0.99, 0.08), (-0.6, 0.5), (0, 0.66), (0.6, 0.5), (0.99, 0.08)],
+            'happy': [(-0.86, 0.44), (-0.56, -0.12), (0, -0.36), (0.56, -0.12), (0.86, 0.44)]}
 _KARETA = {'w': 6.5, 'bulge': 0.08, 'crease': 0.5, 'closed': [(-0.86, -0.12), (-0.5, 0.42), (0.02, 0.66), (0.55, 0.72), (0.98, 0.72)],
            'happy': [(-0.72, 0.42), (-0.42, -0.2), (0.04, -0.42), (0.5, -0.1), (0.76, 0.5)], 'big': 1.16, 'skin_tol': 42,
            'sparks': [(-0.3, -0.22, 0.24, 'star'), (0.3, 0.28, 0.13, 'star')]}
@@ -464,6 +466,7 @@ class Eye:
         """Víčko v barvě hlavy: jemně vypouklé (světlejší nad středem) a s měkkým záhybem podél horního kraje oka."""
         s, w = self.s, self.win
         out = self.skin.copy()
+        if 'vicko' in s: return mix(self.B, alpha, self.vicko(out)) if alpha is not None else self.vicko(out)
         if s['bulge']:
             cx, cy = self.c[0] - 0.1 * self.r[0], self.c[1] - 0.18 * self.r[1]
             g = np.exp(-((w.xx - cx) / (0.62 * self.r[0])) ** 2 - ((w.yy - cy) / (0.5 * self.r[1])) ** 2)
@@ -474,12 +477,38 @@ class Eye:
             out = mix(out, c * s['crease'], self.line * 0.6 + self.skin * 0.4)
         return mix(self.B, alpha, out) if alpha is not None else out
 
+    def vicko(self, out, happy=False):
+        """Skutečné víčko v černé hlavě (klíč vicko = (barva, podíl)): oblá plocha oka ohraničená čárou řas, v odstínu peří, jen
+        světlejší, nahoře ve stínu obočí. Čára řas je tmavá a pod ní je tenký světlý kraj. Samotná světlá čára na černém peří vypadala
+        jako namalovaná (hlášení hráče 25. 12. 2026)."""
+        s, w = self.s, self.win
+        c, k = np.array(s['vicko'][0], np.float32), s['vicko'][1]
+        edge = spline(self.uv(s['happy' if happy else 'closed'], True))
+        side = 1 if happy else -1   # která strana čáry je víčko: u šťastných očí pod ní, u zavřených nad ní
+        far = np.array([[edge[-1][0], edge[-1][1] + side * 4 * self.r[1]], [edge[0][0], edge[0][1] + side * 4 * self.r[1]]])
+        area = np.minimum(w.fill((self.poly - self.c) * 0.99 + self.c), w.fill(np.vstack([edge, far])))
+        u, v = (w.xx - self.c[0]) / self.r[0], (w.yy - self.c[1]) / self.r[1]
+        # plocha víčka jen o málo světlejší než peří, u horního kraje oka přejde do peří a zvýrazní ji tmavý záhyb
+        soft = cv2.GaussianBlur(area, (0, 0), 2.2) * np.clip((v + 1.05) / 0.5, 0, 1)
+        glow = np.exp(-((u + 0.15 * s['in']) / 0.62) ** 2 - ((v - (0.3 if happy else 0.02)) / 0.42) ** 2)
+        tone = self.skin * (1 - k * 0.5) + c * k * 0.5
+        tone = tone + (c - tone) * (glow * k)[..., None]
+        ink = np.minimum(self.skin * 0.35, self.line)
+        if happy: out = mix(out, soft, tone)
+        else:
+            out = mix(out, soft, tone)
+            fold = spline(self.uv([(-1.12, -0.02), (-0.8, -0.6), (-0.1, -0.92), (0.6, -0.68), (0.98, -0.12)], True))
+            out = mix(out, cv2.GaussianBlur(w.stroke(fold, s['w'] * 0.8, (0.2, 0.2), 0.4), (0, 0), 0.8) * 0.75, ink)
+        # světlý kraj víčka pod řasami (u šťastných očí nad tváří)
+        rim = edge + [0, s['w'] * (0.8 if happy else 0.62)]
+        return mix(out, w.stroke(rim, s['w'] * 0.8, (0.15, 0.15), 0.35), self.skin * 0.25 + c * 0.75)
+
     def zavrene(self):
         out = self.lid(self.soft)
         return mix(out, self.win.stroke(spline(self.uv(self.s['closed'], True)), self.s['w'], self.s['ends']), self.line)
 
     def stastne(self):
-        out = mix(self.B, self.soft, self.skin)
+        out = mix(self.B, self.soft, self.vicko(self.skin.copy(), True) if 'vicko' in self.s else self.skin)
         return mix(out, self.win.stroke(spline(self.uv(self.s['happy'], True)), self.s['w'] * self.s['happy_w'], (0.8, 0.8)), self.line)
 
     def smutne(self):

@@ -300,3 +300,15 @@ test('návrhy jmen podle druhu: sovy sově, ptáci, plazi a super tvorové vlast
     assert.ok(Nest.namesFor('tukan').includes('Zobáček'));
     assert.ok(Nest.namesFor('robot').includes('Šroubek'));
 });
+
+test('vzácnost v okně po vylíhnutí je u každého druhu podle jeho údajů, ne podle toho, že není sova', () => {
+    const { tierText } = require('../nest-jmeno-ui.js');
+    const TEXT = { bezne: '', vzacne: 'Vzácný druh.', super: 'Super vzácný tvor.' };
+    for (const [sp, info] of Object.entries(Nest.SPECIES)) {
+        assert.ok(info.tier in TEXT, `${sp}: tier je bezne, vzacne nebo super`);
+        const text = tierText(Nest, { sp, hatched: '2027-01-01' });
+        assert.equal(text, Nest.isLegendSp(sp) ? 'Legendární tvor.' : TEXT[info.tier], sp);
+    }
+    assert.equal(tierText(Nest, { sp: 'cervenka', hatched: '2026-12-25' }), '', 'běžná červenka bez štítku');
+    assert.equal(tierText(Nest, { sp: 'kareta', hatched: '2026-12-25' }), 'Vzácný druh.');
+});

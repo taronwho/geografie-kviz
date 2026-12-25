@@ -49,6 +49,11 @@ Všechny fáze, výrazy, mrkání, křídla a barvy prošly kontaktními archy v
 
 **Vejce** jsou v pořádku: souměrná, skořápky i masky sedí na bod přesně a nic nepřesahuje obrys. Soubory `skorapka-prirodni-*-spodni`, `-vicko` a `vejce-prirodni-*-skorapka` existují u všech čtyř druhů. Kareta a chobotnice nemají `-podklad` správně, vejce bez kresby ho nepotřebuje.
 
+**Víčka havrana a krkavce (25. 12. 2026).** Hlášení hráče: „ti ptáci dva mají jenom namalované čárky jako zavřené oči“. Zavřené oko byla
+světlá čára rovnou na peří. Teď má ve fázích 2 až 5 oblé víčko v odstínu peří, nahoře tmavý záhyb, dole linku řas a pod ní tenký světlý
+kraj (klíč `vicko` v `scripts/hnizdo-vyrazy.py`), šťastné oko totéž pod obloukem. Barví se s peřím, pravidlo `lids` už oba druhy nemají.
+Obrázky se negenerovaly, cena 0 Kč. Peří má nově kovový lesk (`sheen`, oddíl 83). Obecný návod je v `docs/NOVY-TVOR.md`.
+
 **Co zůstalo:** fáze 2 a 3 a fáze 4 a 5 karety jsou skoro stejně velké (rozdíl do 5 bodů), poznají se hlavně podle barvy krunýře. Dospělé karetě v Měsíční má čára šťastného a smutného oka slabě hnědý kraj.
 
 Výrazy určují i výřezy portrétů v Karetním duelu: po změně vrstvy `-zavrene` se pouští `python3 scripts/duel-portrety.py`.
