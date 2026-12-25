@@ -350,6 +350,13 @@ const statsState = () => {
 };
 
 // start = záložka po načtení (výchozí Soupeři: většina oken se otevírá odtud; '' = nechat Dnes), now = čas aplikace, scale = hustota snímků
+// Telefon, na kterém po odhlášení leží postup účtu ME, waiting = čeká na něm i dřívější hra bez účtu (postup-ucty.js)
+const lastPlayer = (waiting) => ({
+    'mudrlant.progress': JSON.stringify({ xp: 12400, badges: {}, counters: { answered: 900, correct: 700, lastDay: '2026-07-01' } }),
+    'mudrlant.postupUcet': JSON.stringify({ v: 1, uid: ME, n: 2, keys: [] }),
+    'mudrlant.profileSnapshot': JSON.stringify({ id: ME, display_name: 'Nejdelší přezdívka hráče', avatar: '🦊', color: 'emerald' }),
+    ...(waiting ? { 'mudrlant.ucet.host.1': JSON.stringify({ v: 1, uid: 'host', keys: ['mudrlant.progress'], data: { 'mudrlant.progress': { xp: 123400, badges: {}, counters: { answered: 90, lastDay: '2026-06-28' } } }, raw: {} }) } : {})
+});
 const setup = async (browser, { viewport, storage = {}, db = newDb(), query = '', signedOut = false, scheme = SCHEME, welcome = false, start = 'souperi', now = NOW, scale = SHOTS ? 2 : 1 } = {}) => {
     const context = await browser.newContext({ serviceWorkers: 'block', colorScheme: scheme, viewport, reducedMotion: 'reduce', deviceScaleFactor: scale });
     await context.addInitScript(() => { window.MUDRLANT_NUMERIC_RATE = 0; });
@@ -908,6 +915,18 @@ test('okna se vejdou bez posouvání', { skip: !chromium && 'Playwright není na
             assert.deepEqual(log.csp, []);
             await context.close();
         });
+        // Odhlášený telefon s postupem účtu: Hraje tu někdo jiný (postup-jiny-ui.js) s nejdelší přezdívkou, s čekající hrou bez účtu i bez ní
+        await t.test(`Hraje tu někdo jiný (${size.width}×${size.height})`, async () => {
+            for (const waiting of [false, true]) {
+                const { context, tab, log } = await setup(browser, { viewport: size, signedOut: true, storage: lastPlayer(waiting) });
+                const open = async () => { await nav.go(tab, 'ja'); await tab.click('#ja-rows [data-ja="jiny"]'); await tab.waitForSelector('#dialog-overlay [data-jiny-text]'); };
+                await scene(tab, `Hraje tu někdo jiný${waiting ? ' – čekající hra' : ''}`, size, open);
+                if (waiting) await scene(tab, 'Hraje tu někdo jiný – začít načisto', size, async () => { await open(); await tab.click('#dialog-overlay [data-jiny-znovu]'); await tab.waitForSelector('#dialog-overlay [data-jiny-varovani]'); });
+                assert.deepEqual(log.csp, []);
+                assert.deepEqual(log.errors, []);
+                await context.close();
+            }
+        });
     }
 
     await t.test('výsledek: přetečení po oknech', () => {
@@ -1152,7 +1171,9 @@ test('stránka se neposouvá: obrazovky a okna ve světlém i tmavém režimu', 
             for (const size of SIZES) {
                 const key = `${size.width}×${size.height} ${scheme}`;
                 // Bez účtu: Soupeři nabízejí přihlášení, ostatní záložky fungují
-                const guest = await setup(browser, { viewport: size, scheme, signedOut: true });
+                const guest = await setup(browser, { viewport: size, scheme, signedOut: true, storage: lastPlayer(false) });
+                await nav.go(guest.tab, 'ja');
+                assert.equal(await guest.tab.locator('#ja-rows [data-ja="jiny"]').count(), 1, 'řádek Hraje tu někdo jiný');
                 await tabScenes(guest.tab, key, { signedIn: false });
                 await nav.go(guest.tab, 'souperi');
                 assert.equal(await guest.tab.locator('#souperi-login [data-action="auth-login"]').count(), 1, 'bez účtu pozvánka k přihlášení');

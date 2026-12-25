@@ -56,6 +56,25 @@ test('po odhlášení patří čisté dny poslednímu účtu a po přihlášení
     assert.deepEqual(C.forUser(state, 'b').days, {});
 });
 
+test('po aktualizaci se den, který odhlášený hráč už slavil ve starší verzi, neslaví podruhé', async () => {
+    const { ctx, store, log } = fakeCtx({ lastUser: () => 'a' });
+    ctx.writeJson(C.KEY, C.markSeen(C.markLocal(C.forUser(null, 'host'), DAY), DAY));
+    const ui = Ui.create(ctx);
+    ui.view({ games: { done: 9, total: 9 }, nest: nestDone });
+    ui.check();
+    await settle();
+    assert.equal(log.celebrations.length, 0);
+    assert.match(ui.panelHtml(), /id="cisty-den-panel"/);
+    // Přihlášený účet na novém telefonu si dnešek po hostovi oslaví i s odměnou
+    const signed = fakeCtx({ userId: () => 'a', lastUser: () => 'a', serverOn: () => true });
+    signed.ctx.writeJson(C.KEY, JSON.parse(store[C.KEY]));
+    const again = Ui.create(signed.ctx);
+    again.view({ games: { done: 9, total: 9 }, nest: nestDone });
+    again.check();
+    await settle();
+    assert.deepEqual([signed.log.celebrations.length, signed.log.claims], [1, [DAY]]);
+});
+
 test('host: oslava jednou za den, bez odměny, panel s větou o přihlášení', async () => {
     const plays = [];
     const picks = [];
@@ -98,6 +117,33 @@ test('host: oslava jednou za den, bez odměny, panel s větou o přihlášení',
         assert.match(panel, /data-action="cisty-kalendar"/);
         assert.deepEqual(ui.badgeContext(), { months: 0 });
     } finally { delete global.CistyDenAnim; }
+});
+
+test('odpověď pro hráče, kterého mezitím vystřídal jiný účet v druhé kartě, nejde do cizího Hnízda a přijde po návratu', async () => {
+    // slow = který dotaz se zdrží, než se přihlásí druhý účet
+    for (const slow of ['claim', 'list']) {
+        let user = 'a';
+        const asked = [];
+        const answer = (name, value) => async (...args) => { asked.push([user, name]); if (name === slow && user === 'a' && !back) user = ''; return value(...args); };
+        let back = false;
+        const { ctx, store, log } = fakeCtx({
+            userId: () => user, lastUser: () => 'a', serverOn: () => Boolean(user),
+            claim: answer('claim', (day) => ({ day, feathers: 30, streak: 7, pack: true, fresh: true })),
+            list: answer('list', () => ({ today: DAY, streak: 7, days: [{ d: DAY, f: 30, s: 7, p: true }] }))
+        });
+        ctx.writeJson(C.KEY, C.markSeen(C.markLocal(C.forUser(null, 'a'), DAY), DAY));
+        const ui = Ui.create(ctx);
+        await ui.refresh(true);
+        const first = slow === 'claim' ? 0 : 1; // první dotaz doběhl ještě za prvního hráče
+        assert.deepEqual([log.feathers.length, log.packs.length], [first, first], slow);
+        assert.ok(asked.every(([who]) => who === 'a'), 'pod druhým účtem se nic neptá');
+        assert.equal(JSON.parse(store[C.KEY]).u, 'a');
+        back = true;
+        user = 'a';
+        await ui.refresh(true);
+        assert.ok(log.feathers.length > first && log.packs.length > first, 'po návratu odměna přijde');
+        assert.deepEqual(C.pending(C.forUser(JSON.parse(store[C.KEY]), 'a')), []);
+    }
 });
 
 test('bez klidu oslava počká, nečistý den nic nespustí', async () => {

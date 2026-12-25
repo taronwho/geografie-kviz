@@ -123,3 +123,30 @@ test('nová verze aplikace: během duelu se stránka neobnoví, po odchodu z ně
     assert.deepEqual(problems, []);
     await context.close();
 });
+
+test('po odhlášení se duel hraje dál za poslední účet: hra nezmizí, jiný účet z ní nic nedostane a na server nejde nic', { skip }, async (t) => {
+    const browser = await launch();
+    t.after(() => browser.close());
+    const nest = P.nestOf();
+    const { context, tab, problems, calls } = await P.open(browser, { nest, save: P.gameSave(nest, { foe: 'bystrozor', change: last }), opened: true, admin: false });
+    await nav.waitForHome(tab);
+    await login(tab, '');
+    calls.length = 0;
+    assert.match(await tileText(tab), /Máš rozehranou hru/);
+    await P.openDuel(tab);
+    await strike(tab);
+    assert.deepEqual([(await saveOf(tab, P.ME)).last.foe, (await read(tab, 'mudrlant.duelXp')).xp], ['bystrozor', 100]);
+    const xp = (await read(tab, 'mudrlant.progress')).xp;
+    // Liga duelu ani hra proti lidem se bez přihlášení neotevřou
+    assert.equal(await tab.locator('[data-ja="duel-liga"], [data-duel-act^="lide"]').count(), 0);
+    assert.deepEqual(calls.filter(name => /duel|save|progress|bonus|nest/.test(name)), [], 'bez přihlášení se nic neposílá');
+    await login(tab, OTHER);
+    assert.match(await tileText(tab), /Karetní hra s tvory/);
+    await P.openDuel(tab);
+    await tab.waitForSelector('[data-duel="vyber"], #duel-lekce');
+    assert.equal(((await read(tab, 'mudrlant.progress')) || {}).xp || 0, 0, 'cizí XP ne');
+    await login(tab, P.ME);
+    assert.deepEqual([(await saveOf(tab, P.ME)).last.foe, (await read(tab, 'mudrlant.progress')).xp], ['bystrozor', xp]);
+    assert.deepEqual(problems, []);
+    await context.close();
+});

@@ -2833,7 +2833,7 @@
             ${privacyState ? `
             <div class="mt-3 rounded-xl border-2 border-rose-300 bg-rose-50 p-3 dark:border-rose-800 dark:bg-rose-950/40" role="alertdialog" aria-labelledby="del-title" aria-describedby="del-text">
                 <p id="del-title" class="text-sm font-black text-rose-800 dark:text-rose-200">Opravdu smazat účet?</p>
-                <p id="del-text" class="mt-1 text-xs leading-snug text-rose-900 dark:text-rose-100">Smaže se profil, úroveň, odznaky, rating, výzvy, výsledky a účast v turnajích. Zmizí i postup uložený v tomto zařízení a aplikace tě odhlásí.${postup && postup.bundles().length ? ' Ostatní účty, které tu hrají, zůstanou.' : ''} Nejde to vrátit. Chceš si předtím data stáhnout, použij „Stáhnout moje data“.</p>
+                <p id="del-text" class="mt-1 text-xs leading-snug text-rose-900 dark:text-rose-100">Smaže se profil, úroveň, odznaky, rating, výzvy, výsledky a účast v turnajích. Zmizí i postup uložený v tomto zařízení a aplikace tě odhlásí.${postup && postup.bundles().some(id => id !== 'host') ? ' Ostatní účty, které tu hrají, zůstanou.' : postup.bundles().length ? ' Hra bez účtu, která tu čeká, zůstane.' : ''} Nejde to vrátit. Chceš si předtím data stáhnout, použij „Stáhnout moje data“.</p>
                 <div class="mt-3 grid grid-cols-2 gap-2">
                     <button type="button" data-delete-cancel ${busy ? 'disabled' : ''} class="${SECONDARY_BUTTON} !py-2 text-sm">Zrušit</button>
                     <button type="button" data-delete-confirm ${busy ? 'disabled' : ''} class="${DANGER_CONFIRM} !px-3 !py-2 !text-sm">${busy ? 'Mažu…' : 'Ano, smazat navždy'}</button>
@@ -2886,10 +2886,11 @@
         window.location.reload();
     };
     // Účty se nevystřídaly, protože v úložišti prohlížeče není místo na další postup (postup-ucty.js stuck), nebo postup nešel připravit
-    // (halted): řekne to okno
+    // (halted): řekne to okno. Totéž, když se nevešla hra bez účtu (denied)
     const announceStuck = () => {
-        if (!postup || !(postup.stuck() || postup.halted())) return;
-        const { title, text } = window.MudrlantPostupZapojeni[postup.halted() ? 'HALTED' : 'FULL'];
+        const kind = !postup ? '' : postup.halted() ? 'HALTED' : postup.stuck() ? 'FULL' : postup.denied() ? 'DENIED' : '';
+        if (!kind) return;
+        const { title, text } = window.MudrlantPostupZapojeni[kind];
         showDialog(title, `<p data-malo-mista class="text-[14px] font-semibold leading-snug text-slate-700 dark:text-slate-200">${escapeHtml(text)}</p>
             <button type="button" data-close class="${PRIMARY_BUTTON} mt-3">Rozumím</button>`);
     };
@@ -3959,7 +3960,6 @@
     let sortingCtl = null; // ovladač minihry Seřaď to (sorting.js), založí se níž za Řetězovkou
     let duelEntry = null; // Karetní duel (duel-nacteni.js): dlaždice v Soupeřích, hra se načte až po otevření
     let duelLiga = null; // Liga duelu proti lidem (duel-liga-ui.js): jen u účtu, kterému server hru proti lidem otevřel
-    let duelSaves = null; // uložení duelu podle účtu (duel-nacteni.js createSaves)
     const duelCtl = () => (duelEntry ? duelEntry.ctl() : null);
     // Rovnou do duelu odjinud (Hnízdo, okno Novinka): záložka Soupeři, na kterou se z duelu vrací, a hned hra
     const playDuel = () => { closeDialog(); leaveToTab('souperi'); duelEntry.open(); };
@@ -6038,6 +6038,11 @@
         uid: storedUid,
         frozen: () => devActive(), today: () => nestDay(), synced: () => (BonusSync ? (readJson(BonusSync.META_KEY) || {}).user : '')
     }) : null;
+    // Karetní duel podle účtu (duel-nacteni.js createSaves). Čí je duel v telefonu: po odhlášení se hraje dál za poslední účet, jako u XP
+    // a ostatních her, nebo za hru bez účtu (postup-ucty.js). Přihlášený tím nikdo není (duelUid)
+    const duelHolder = () => { const user = signedUser(); return user ? String(user.id) : postup ? postup.owner() : ''; };
+    // Uložení duelu podle účtu
+    const duelSaves = window.MudrlantDuelNacteni && Nest ? window.MudrlantDuelNacteni.createSaves({ read: readJson, write: keepJson, uid: duelHolder }) : null;
     // Dnešní XP z duelů a výhry jdou do účtu, až bude duel otevřený všem (OPEN v duel-nacteni.js)
     const duelSaved = window.MudrlantDuelNacteni && window.MudrlantDuelNacteni.OPEN ? window.MudrlantDuelNacteni : null;
     // Moduly s počítadly (sčítají se přes zařízení)
@@ -6095,14 +6100,15 @@
     // Postup podle účtu (postup-zapojeni.js, docs/sovicka/113-postup-podle-uctu.md): přihlášený účet přijde na řadu při startu, dřív než cokoli
     // postup přečte. Přihlásí-li se jiný za běhu (check), aplikace se jednou načte znovu
     migrateFromGeoQuiz();
+    const reloadWaits = () => navigator.onLine === false && !(navigator.serviceWorker && navigator.serviceWorker.controller);
     postup = window.MudrlantPostupZapojeni ? window.MudrlantPostupZapojeni.create({
         storage: () => window.localStorage, uid: authUid, frozen: () => devActive(), today: () => getDayKey(),
         // Bez sítě a bez service workeru by se stránka neotevřela: počká na připojení, do té doby se nikam nic neposílá
         reload: () => {
             const go = () => { swReloading = true; window.location.reload(); };
-            if (navigator.onLine === false && !(navigator.serviceWorker && navigator.serviceWorker.controller)) window.addEventListener('online', go, { once: true }); else go();
+            if (reloadWaits()) window.addEventListener('online', go, { once: true }); else go();
         },
-        nest: () => { if (nestUcty) nestUcty.use(); }, counters: (id) => bonusTurn(id), parts: () => { const { hnizdo, ...parts } = bonusParts; return parts; },
+        nest: nestUcty, duel: duelSaves, counters: (id) => bonusTurn(id), parts: () => { const { hnizdo, ...parts } = bonusParts; return parts; },
         Sync: BonusSync, Rewards, Season: window.MudrlantSeason || null, Ochrana: window.MudrlantOchranaSerie || null
     }) : null;
     if (postup) {
@@ -10985,7 +10991,7 @@
     const flushAnswerStats = () => {
         const user = statsUser();
         if (!user || navigator.onLine === false) return null;
-        return AnswerStats.flush({ user: user.id, send: (answers) => Social.submitAnswerStats(answers), storage: statsStorage() }).catch(() => {});
+        return AnswerStats.flush({ user: user.id, mine: () => { const now = statsUser(); return Boolean(now) && now.id === user.id; }, send: (answers) => Social.submitAnswerStats(answers), storage: statsStorage() }).catch(() => {});
     };
     // Dev panel: Podezřelé otázky (databáze je pustí jen účtu v dev_admins); názvy položek a možností se doplní z dat témat
     const SUSPICIOUS_TITLE = 'Podezřelé otázky';
@@ -11670,6 +11676,7 @@
     // Řádky záložky Já jsou plastická tlačítka jako jinde v aplikaci (spodní hrana, při stisku se zamáčknou)
     const JA_ROW = `group relative flex w-full min-w-0 items-center gap-3 ${CARD_R} btn-3d-light bg-white px-3 py-2 text-left dark:bg-slate-800 max-[379px]:gap-2 max-[379px]:px-2.5 min-h-[3.4rem] short:min-h-[3rem] short:py-1.5 tiny:min-h-[2.7rem] tiny:py-1`;
     // Vlastní symboly záložky Já: bílé kresby (obrys a průsvitná výplň) na plastické dlaždici v barvě tématu
+    const JinyUi = window.MudrlantPostupJinyUi;
     const JA_SYMBOL_PATHS = {
         // Mudrlant: jednoduchá sova (ouška, velké oči, zobáček, pařátky)
         owl: '<path class="fill-white/25" d="M6.4 3.6 9 6.3a7.6 7.6 0 0 1 6 0l2.6-2.7.7 5.6c.9 1.3 1.4 2.8 1.4 4.4 0 4.4-3.4 7.4-7.7 7.4s-7.7-3-7.7-7.4c0-1.6.5-3.1 1.4-4.4z"/><path d="M6.4 3.6 9 6.3a7.6 7.6 0 0 1 6 0l2.6-2.7.7 5.6c.9 1.3 1.4 2.8 1.4 4.4 0 4.4-3.4 7.4-7.7 7.4s-7.7-3-7.7-7.4c0-1.6.5-3.1 1.4-4.4z"/><path d="M6.3 9.4 12 11.6l5.7-2.2"/>'
@@ -11687,8 +11694,18 @@
         // Účet: štít s fajfkou
         account: '<path class="fill-white/25" d="M12 2.8 19 5.5v5.7c0 4.5-3 7.9-7 9.6-4-1.7-7-5.1-7-9.6V5.5z"/><path d="M12 2.8 19 5.5v5.7c0 4.5-3 7.9-7 9.6-4-1.7-7-5.1-7-9.6V5.5z"/><path stroke-width="2.3" d="m8.6 11.8 2.4 2.4 4.6-4.8"/>',
         // Pozvi kamarády: obálka uprostřed
-        invite: '<rect class="fill-white/25" x="3" y="5.5" width="18" height="13" rx="2.4"/><rect x="3" y="5.5" width="18" height="13" rx="2.4"/><path d="m3.8 6.8 8.2 6.2 8.2-6.2"/>'
+        invite: '<rect class="fill-white/25" x="3" y="5.5" width="18" height="13" rx="2.4"/><rect x="3" y="5.5" width="18" height="13" rx="2.4"/><path d="m3.8 6.8 8.2 6.2 8.2-6.2"/>',
+        // Hraje tu někdo jiný: dva hráči
+        jiny: JinyUi ? JinyUi.SYMBOL : ''
     };
+    // Odhlášený telefon s postupem účtu: hra bez účtu (postup-jiny-ui.js)
+    const jiny = JinyUi && postup ? JinyUi.create({
+        offer: postup.offer, guest: postup.guest, level: (xp) => levelProgress(xp).level, formatDay: formatDayKey,
+        name: () => { const known = readJson(PROFILE_SNAPSHOT_KEY); return known && known.id === postup.owner() ? known.display_name || '' : ''; },
+        ready: () => writeJson(KEYS.account, 'host'), wait: reloadWaits,
+        showDialog, closeDialog, openChild, backButton: dialogBackButton, showToast, escapeHtml,
+        styles: { primary: PRIMARY_BUTTON, secondary: SECONDARY_BUTTON, danger: DANGER_BUTTON, confirm: DANGER_CONFIRM }
+    }) : null;
     const jaSymbol = (name) => `<span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-b from-brand-500 to-brand-700 text-white shadow-[0_3px_0_0_rgb(var(--brand-900))] short:h-9 short:w-9 tiny:h-8 tiny:w-8"><svg viewBox="0 0 24 24" class="h-7 w-7 short:h-6 short:w-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${JA_SYMBOL_PATHS[name]}</svg></span>`;
     const jaRow = ({ attrs, icon = '', art = '', title, text = '', tone = 'bg-brand-100 text-brand-700 dark:bg-brand-900/60 dark:text-brand-200', right = '<i data-lucide="chevron-right" class="h-4 w-4 shrink-0 text-slate-400"></i>' }) => `
             <button type="button" ${attrs} class="${JA_ROW}">
@@ -11731,13 +11748,15 @@
                     ${duel && duel.her ? DuelLiga.jaHtml(duel) : ''}
                 </div>
             </div>`;
+        const other = jiny && jiny.row();
         const rows = [
             ...(Owl ? [jaRow({ attrs: 'data-ja="owl"', art: jaSymbol('owl'), title: 'Mudrlant', text: 'Oblek, čepice a doplňky sovy' })] : []),
             ...(user ? [jaRow({ attrs: 'data-ja="profile"', art: jaSymbol('profile'), title: 'Profil', text: 'Přezdívka, obrázek, rámeček a titul' })] : []),
             jaRow({ attrs: 'data-ja="game"', art: jaSymbol('game'), title: 'Nastavení hry', text: 'Varianta, obtížnost, barvy a zvuky' }),
             ...(user && Push && Push.configured() && !(pushState && pushState.kind === 'hidden') ? [jaPushRow()] : []),
             ...(user ? [jaRow({ attrs: 'data-ja="account"', art: jaSymbol('account'), title: 'Účet', text: bonusTooBig ? 'Nové změny se teď ukládají jen v zařízení' : 'Přijímané výzvy, zablokovaní, moje data, odhlášení' })] : []),
-            ...(user && Referral && referralState ? [jaRow({ attrs: 'data-ja="referral"', art: jaSymbol('invite'), title: 'Pozvi kamarády', text: referralState.ready.length ? 'Čeká odměna za pozvání' : 'Odměna pro tebe i kamaráda' })] : [])
+            ...(user && Referral && referralState ? [jaRow({ attrs: 'data-ja="referral"', art: jaSymbol('invite'), title: 'Pozvi kamarády', text: referralState.ready.length ? 'Čeká odměna za pozvání' : 'Odměna pro tebe i kamaráda' })] : []),
+            ...(other ? [jaRow({ ...other, art: jaSymbol('jiny') })] : [])
         ];
         const login = state.configured && !user ? `
             <button type="button" data-ja="login" class="flex w-full shrink-0 items-center gap-3 rounded-[1.15rem] btn-3d bg-brand-700 px-4 py-2.5 text-left text-white">
@@ -11796,6 +11815,7 @@
         else if (kind === 'login') startLogin();
         else if (kind === 'account') openAccount();
         else if (kind === 'referral') openReferral();
+        else if (kind === 'jiny') { if (jiny) jiny.open(); }
         else if (kind === 'duel-liga') { if (duelLiga) duelLiga.open(); }
         else if (kind === 'push') { if (!(pushState && pushState.kind === 'unsupported')) togglePushFromJa(); }
         else if (kind === 'tutorial') { goTab('dnes'); if (Tutorial) Tutorial.restart(); }
@@ -13527,15 +13547,19 @@
     const pushQuiz = async (attempt) => {
         const user = signedUser();
         if (!attempt || !quizRanked() || attempt.owner !== user.id) return false;
+        // Každou odpověď posílá jen ten, komu patří: přihlásí-li se mezitím v jiné kartě jiný účet, zbytek počká na návrat prvního
+        const mine = () => quizRanked() && signedUser().id === user.id;
         let retried = false;
         for (;;) {
             try {
+                if (!mine()) return false;
                 if (attempt.synced < 0) {
                     const state = await Social.dailyQuizStart();
                     if (!state) return null;
                     if (!applyQuizServer(attempt, state)) return false;
                 }
                 while (attempt.synced < attempt.results.length) {
+                    if (!mine()) return false;
                     const index = attempt.synced;
                     const state = await Social.dailyQuizAnswer(attempt.day, index, attempt.results[index]);
                     if (!state) return null;
@@ -13547,7 +13571,7 @@
                 return true;
             } catch (error) {
                 // Server odpověď odmítl (má jinou, chybí mu předchozí): načte se jeho stav a zbytek se dopošle; podruhé už se nezkouší
-                if (retried || !error || !(error.status >= 400 && error.status < 500) || error.status === 401) return false;
+                if (retried || !error || !(error.status >= 400 && error.status < 500) || error.status === 401 || !mine()) return false;
                 retried = true;
                 const state = await Social.dailyQuizState().catch(() => null);
                 if (!state || !applyQuizServer(attempt, state)) return false;
@@ -14698,6 +14722,8 @@
         const user = signedUser();
         if (!bossRanked()) return Promise.resolve(null);
         if (bossSyncing) return bossSyncing;
+        // Pokus posílá jen ten, komu patří: přihlásí-li se mezitím v jiné kartě jiný účet, zbytek počká na návrat prvního
+        const mine = () => bossRanked() && signedUser().id === user.id;
         bossSyncing = (async () => {
             const state = loadBoss();
             const live = [Boss.weekOf(), Boss.weekOf(Date.now() - BOSS_GRACE_MS)];
@@ -14708,6 +14734,7 @@
             let last = null;
             for (const { week, index, attempt } of pending) {
                 if (!live.includes(week)) { patchBossAttempt(week, index, { synced: true }); continue; }
+                if (!mine()) return last;
                 try {
                     let idx = attempt.idx;
                     if (!Number.isInteger(idx)) {
@@ -14715,6 +14742,7 @@
                         if (stats === null) return null;
                         idx = Math.min(Boss.ATTEMPTS, stats.me ? stats.me.attempts : 0);
                         patchBossAttempt(week, index, { idx, owner: user.id });
+                        if (!mine()) return last;
                     }
                     const me = await Social.bossSubmit(week, idx, attempt.damage, attempt.defeated);
                     if (me === null) return null;
@@ -15829,7 +15857,7 @@
     if (window.MudrlantDuelNacteni && Social && Nest) {
         const DuelNacteni = window.MudrlantDuelNacteni;
         // (než se aplikace načte s jiným účtem, patří rozehraná hra pořád tomu, čí postup karta ukazuje)
-        const duelUid = () => { const user = signedUser(); return user ? String(user.id) : postup && authUid() ? postup.owner() : ''; };
+        const duelUid = () => { const user = signedUser(); return user ? String(user.id) : postup && authUid() && postup.owner() !== 'host' ? postup.owner() : ''; };
         // Číslo zařízení pro hru proti lidem: server podle něj pozná, že hráč pokračuje na jiném telefonu
         const duelDevice = () => {
             const key = 'mudrlant.duelZarizeni';
@@ -15839,7 +15867,6 @@
             writeJson(key, id);
             return id;
         };
-        duelSaves = DuelNacteni.createSaves({ read: readJson, write: writeJson, uid: duelUid });
         if (DuelLiga && LeagueSeasons) duelLiga = DuelLiga.create({
             uid: duelUid, known: () => readJson(DuelNacteni.LIDE_KEY) || '', read: readJson, write: writeJson, api: Social,
             showDialog, backButton: () => dialogBackButton('mt-2'),
@@ -15856,7 +15883,7 @@
             if (framesCtl && home && home.pristup && home.liga) framesCtl.noteDuel({ wins: home.liga.vyhry, best: home.liga.nejlepsi });
         };
         duelEntry = DuelNacteni.create({
-            uid: duelUid, isAdmin: () => Social.isDevAdmin(), repaint: () => paintChallenges(), read: duelSaves.read, write: duelSaves.write, toast: showToast, stale: () => swReloading,
+            uid: duelUid, holder: duelHolder, isAdmin: () => Social.isDevAdmin(), repaint: () => paintChallenges(), read: duelSaves.read, write: duelSaves.write, toast: showToast, stale: () => swReloading,
             known: () => readJson(DuelNacteni.KNOWN) || '', know: (uid) => writeJson(DuelNacteni.KNOWN, uid),
             // Hra proti lidem (oddíl 98.21): smí ji jen účet, kterému to server dovolí
             people: {
@@ -15874,7 +15901,7 @@
             controller: () => ({
                 appContent, setScreen: (name) => { screen = name; closePlaceInfo(); closeDialog(); }, getScreen: () => screen, renderHome, renderIcons, updateControlsUI, showToast,
                 reducedMotion: () => reducedMotion(), sound: { play: (name) => { if (Sound) Sound.play(name); }, answer: (correct) => { if (Sound) Sound.answer(correct); } },
-                read: duelSaves.read, write: duelSaves.write, uid: duelUid,
+                read: duelSaves.read, write: duelSaves.write, uid: duelUid, holder: duelHolder,
                 nestState: () => Nest.parse(readJson(Nest.KEY)), tintNest: (el) => { if (nestCtl && el) nestCtl.tint(el); }, today: () => getDayKey(), question: duelQuestion,
                 seeHint: seeNestHint, windowOpen: () => PUSH_OFFER_BLOCKERS.some(id => document.getElementById(id)),
                 // Odměny za dohranou hru (85.35) platí, až bude duel otevřený všem. XP a odpovědi jdou stejnou cestou jako z Bleskovky
@@ -16137,7 +16164,7 @@
     // { wait: true } = teď zapsat nejde a hra počká v uložení duelu: ještě se neví, jestli účet Hnízdo má (i když synchronizace selhala a
     // hlášky na Dnes už se vzdaly čekání, nestUnsure), na řadě je Hnízdo jiného účtu, běží zkouška vývojáře, nebo zápis skončil chybou.
     // Znovu se zkouší při každém otevření duelu, stejnou hru Hnízdo pozná podle čísla
-    const nestLater = () => !nestCtl || Boolean(nestUcty && nestUcty.waits(nestAccount(), nestFor));
+    const nestLater = () => !nestCtl || Boolean(nestUcty && nestUcty.waits(nestAccount(), nestFor, postup ? postup.owner() : ''));
     const nestEnded = (at, fallback = '') => {
         if (nestClock.skew()) return { past: '' };
         // (pražský den: getDayKey s datem dá den podle pásma telefonu a v cizině by hra po pražské půlnoci patřila do včerejška)

@@ -105,10 +105,12 @@
 
     // --- Uložení duelu podle účtu (85.39) ---
     // Pod KEY leží uložení toho, kdo hrál naposledy. Než ho jiný účet na stejném zařízení přepíše, odloží se pod PARKED a po návratu
-    // se zase vezme: rozehraná hra, hrdina ani nevyplacená odměna tak nezmizí a nikomu jinému nepřijdou. Duel nepřihlášeného hráče
-    // (uid '') přejde tomu, kdo se přihlásí, stejně jako XP a Kvíz dne. Má-li ten vlastní rozehranou hru, počká duel nepřihlášeného,
-    // až ji dohraje. store: { read(klíč), write(klíč, hodnota), uid() }
+    // se zase vezme: rozehraná hra, hrdina ani nevyplacená odměna tak nezmizí a nikomu jinému nepřijdou. Po odhlášení se hraje dál za
+    // poslední účet (postup-ucty.js owner). Duel z telefonu, kde ještě žádný účet nebyl (uid ''), přejde tomu, kdo se přihlásí, stejně
+    // jako XP a Kvíz dne. Má-li ten vlastní rozehranou hru, počká, až ji dohraje. store: { read(klíč), write(klíč, hodnota), uid() = čí duel je }
     const PARKED_MAX = 4;
+    const GUEST = 'host'; // hra bez účtu začatá tlačítkem Hraje tu někdo jiný (postup-ucty.js)
+    const NEXT = '+'; // účet+ = jeho druhá rozehraná hra, počká, až dohraje tu svou
     const live = (save) => Boolean(save && (save.game || save.due));
     const adopt = (mine, guest, uid) => (!mine ? { ...guest, uid } : {
         ...mine, ...(live(guest) ? { game: guest.game || null, prep: guest.prep || null, ...(guest.due ? { due: guest.due } : {}) } : {}),
@@ -118,38 +120,48 @@
     const createSaves = ({ read, write, uid }) => {
         const ok = (save) => Boolean(save) && typeof save === 'object' && save.v === SAVE_V && typeof save.uid === 'string';
         const parked = () => { const all = read(PARKED); return all && typeof all === 'object' && !Array.isArray(all) ? all : {}; };
-        const park = (all) => write(PARKED, Object.fromEntries(Object.entries(all).slice(-PARKED_MAX)));
-        const put = (value) => {
-            const raw = read(KEY);
-            const { [value.uid]: old, ...rest } = parked();
-            const other = ok(raw) && raw.uid !== value.uid ? raw : null;
-            if (other) delete rest[other.uid];
-            // Nejdřív odložit, pak přepsat: kdyby se aplikace zavřela uprostřed, nic se neztratí
-            if (other || old) park(other ? { ...rest, [other.uid]: other } : rest);
-            write(KEY, value);
-        };
-        const look = () => {
-            const me = uid();
+        // Do počtu účtů se nepočítá hra bez účtu ani druhá rozehraná hra
+        const extra = (id) => !id || id === GUEST || id.endsWith(NEXT);
+        const park = (all) => { const accounts = Object.keys(all).filter(id => !extra(id)).slice(-PARKED_MAX); return write(PARKED, Object.fromEntries(Object.entries(all).filter(([id]) => extra(id) || accounts.includes(id)))); };
+        // taken = uložení pod KEY si value právě vzala celé, takže se neodkládá: kdyby se aplikace zavřela uprostřed, dostal by ho ještě další účet
+        const put = (value, taken = false) => {
             const raw = read(KEY);
             const all = parked();
-            const own = (id) => (ok(raw) && raw.uid === id ? raw : ok(all[id]) ? all[id] : null);
-            const mine = own(me);
-            const guest = me ? own('') : null;
-            return !guest || (live(guest) && live(mine)) ? { save: mine } : { save: adopt(mine, guest, me), joined: true };
+            const other = ok(raw) && raw.uid !== value.uid && !(taken && raw.uid === '') ? raw : null;
+            // Nejdřív odložit, pak přepsat a nakonec uklidit vlastní odložené: kdyby se aplikace zavřela uprostřed, nic se neztratí
+            if (other) { delete all[other.uid]; all[other.uid] = other; if (write(PARKED, all) === false) return false; }
+            if (write(KEY, value) === false) return false;
+            const { [value.uid]: old, ...rest } = all;
+            return !(other || old) || park(rest) !== false;
         };
-        const get = () => {
-            const { save, joined } = look();
-            if (!joined) return save;
-            put(save);
-            const { '': gone, ...rest } = parked();
-            if (gone) park(rest);
+        const own = (id) => { const raw = read(KEY); const all = parked(); return ok(raw) && raw.uid === id ? raw : ok(all[id]) ? all[id] : null; };
+        // Uložení pryč, ať je pod KEY, nebo odložené
+        const drop = (id) => { const { [id]: gone, ...rest } = parked(); return (!gone || park(rest) !== false) && (!own(id) || write(KEY, null) !== false); };
+        const look = (me = uid()) => {
+            const mine = own(me);
+            const guest = me ? own('') || own(me + NEXT) : null;
+            return !guest || (live(guest) && live(mine)) ? { save: mine } : { save: adopt(mine, guest, me), joined: guest.uid };
+        };
+        const get = (me = uid()) => {
+            const { save, joined } = look(me);
+            if (joined !== undefined && put(save, true)) drop(joined);
             return save;
         };
+        // --- Střídání hráčů na telefonu (postup-zapojeni.js) ---
+        // leave(id): hráč jde z řady. Duel, který ještě nikomu nepatří, je jeho, i kdyby musel počkat (NEXT), ať ho nedostane nikdo další
+        const leave = (id) => {
+            get(id);
+            const loose = own('');
+            if (!loose) return true;
+            return !own(id + NEXT) && park({ ...parked(), [id + NEXT]: { ...loose, uid: id + NEXT } }) !== false && drop('');
+        };
+        // Hra bez účtu: release = dostane ji účet, který se přihlásí jako první, forget = pryč, kept = je v ní něco rozehraného
+        const release = () => { const save = own(GUEST); return !save || (put({ ...save, uid: '' }) && drop(GUEST)); };
         // peek = totéž bez zápisu (export dat, který jde otevřít i nad duelem)
-        return { read: get, peek: () => look().save, write: put };
+        return { read: () => get(), peek: () => look().save, write: (value) => put(value), leave, release, forget: () => drop(GUEST), kept: () => live(own(GUEST)) };
     };
 
-    // deps: { uid() ('' = nepřihlášený), isAdmin() → Promise<boolean>, repaint(), read(), write(uložení), toast(text), busy(on), controller() → deps pro
+    // deps: { uid() ('' = nepřihlášený), holder() = čí duel v telefonu je (po odhlášení pořád poslední účet), bez něj uid, isAdmin() → Promise<boolean>, repaint(), read(), write(uložení), toast(text), busy(on), controller() → deps pro
     //   duel-ui.js, here() = hráč je pořád na záložce, kde klepnul, known() a know(uid) = přečíst a uložit KNOWN, opened = OPEN (jen testy),
     //   onOpen() = hráč se do duelu dostal (okno Novinka už nepotřebuje),
     //   people = hra proti lidem, bez ní je duel jen proti botům: { home() → odpověď duel_home, known() a know(uid) = přečíst a uložit LIDE_KEY, idle() = text dlaždice, když se nic neděje,
@@ -157,6 +169,7 @@
     //   stale() = stránku už převzala nová verze a čeká se na obnovení: nic dalšího se nenačítá, ať se nepotkají staré a nové skripty }
     const create = (deps) => {
         const opened = deps.opened === undefined ? OPEN : deps.opened;
+        const holder = deps.holder || deps.uid;
         let who = { uid: '', yes: false, asked: false };
         let ctl = null;
         let opening = false;
@@ -247,7 +260,7 @@
             if (!allowed()) return null;
             if (fresh(SCRIPTS)) warm();
             peek();
-            return { text: (people && people.known() === deps.uid() && invited) || tileText(deps.read(), deps.uid(), people && people.idle ? people.idle() : '') };
+            return { text: (people && people.known() === deps.uid() && invited) || tileText(deps.read(), holder(), people && people.idle ? people.idle() : '') };
         };
         let joining = Promise.resolve(null);
         let soon = false; // účet hru proti lidem má (LIDE_KEY) a čeká se na server: výběr soupeře ukáže záložku Proti lidem hned
@@ -301,7 +314,7 @@
             const kept = people && people.app().marked();
             return kept && kept.uid === deps.uid() && kept.friend && Date.now() - kept.at < 10 * 60000 && allowed() ? kept.friend : null;
         };
-        return { tile, open, openInvite, resume, running, allowed, nest: { start, lib, rewards: () => opened, hero: () => heroOf(deps.read(), deps.uid()), setHero: (id) => deps.write(withHero(deps.read(), deps.uid(), id)) }, ctl: () => ctl };
+        return { tile, open, openInvite, resume, running, allowed, nest: { start, lib, rewards: () => opened, hero: () => heroOf(deps.read(), holder()), setHero: (id) => deps.write(withHero(deps.read(), holder(), id)) }, ctl: () => ctl };
     };
 
     return { OPEN, KEY, XP_KEY, PARKED, KNOWN, SCRIPTS, LIDE, LIDE_KEY, CARDS, load, loadCards, tileText, heroOf, withHero, NEWS, createSaves, create };

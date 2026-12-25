@@ -2468,19 +2468,24 @@ který se přihlásil.
 
 | Co se stane | Rozehraná hra, balíček, hrdina | Nevyplacená odměna |
 |---|---|---|
-| Nepřihlášený se přihlásí | přejdou do účtu | vyplatí se jednou, do účtu |
-| Přihlášený se odhlásí | počkají, nepřihlášený je nevidí | počká |
+| Na telefonu ještě žádný účet nebyl a hráč se přihlásí | přejdou do účtu | vyplatí se jednou, do účtu |
+| Přihlášený se odhlásí | hraje se dál za něj, jako XP a ostatní hry | vyplatí se jemu, do Hnízda až se ví, jestli ho má |
+| Odhlášený telefon a Hraje tu někdo jiný (oddíl [113](113-postup-podle-uctu.md)) | hra bez účtu má svoje, účtu zůstanou jeho | vyplatí se tomu, kdo hrál |
 | Přihlásí se jiný účet | počkají, cizí účet je nevidí ani nepřepíše | počká na svůj účet |
 | Účet se vrátí | všechno je zpátky | vyplatí se při otevření duelu |
 | Nepřihlášený i účet mají rozehranou hru | účet dohraje svou, pak se objeví ta druhá | každá jednou |
 
-- Dvakrát se odměna nevyplatí ani tak: číslo vyplacené hry (`paid` v `mudrlant.duelXp`) platí pro celé zařízení, ne pro účet.
+- **Po odhlášení patří duel poslednímu účtu** (25. 12. 2026). Do té doby se ukládal bez majitele, takže rozehraná hra po odhlášení zmizela a co se
+  zahrálo bez přihlášení, i s XP a odměnou do Hnízda, dostal další, kdo se přihlásil. V `app.js` proto `duelHolder` říká, čí je uložení, a `duelUid` dál,
+  kdo je přihlášený: liga duelu ani hra proti lidem se bez přihlášení neotevřou a na server nejde nic.
+- Zavře-li se aplikace uprostřed zápisu, nikdo o svůj duel nepřijde a hru nepřihlášeného nedostanou dva účty.
+
+- Dvakrát se odměna nevyplatí ani tak: číslo vyplacené hry (`paid` v `mudrlant.duelXp`) si pamatuje každý účet a uložení duelu má jen jeden.
 - Drží se nejvýš pět účtů, pak vypadne ten, kdo duel hrál nejdřív. Jedno uložení má asi 6 kB.
 - Kdo v účtu klepne na Stáhnout moje data, dostane jen svůj duel, ne hry ostatních. Smazání účtu maže celé zařízení jako dosud,
   zůstanou jen Hnízda ostatních účtů (oddíl [108](108-dva-ucty-a-do-hnizda.md)).
-- **XP, odznaky a Pas jsou v aplikaci zatím společné pro zařízení.** Přihlášením jiného účtu se do nich přidá, to platí u všech her a duel
-  to nemění. **Hnízdo, Statistiky, počítadla her a výhry v duelu ne:** od 24. 12. 2026 má každý účet jen svoje (oddíl [113](113-postup-podle-uctu.md)), takže i hrdinové a karty tvorů v duelu jsou jen toho, kdo je přihlášený.
-  Společný je i strop 150 XP: dva sourozenci na jednom tabletu mají dohromady 150 XP denně z duelu, stejně jako z Bleskovky.
+- XP, odznaky, Hnízdo, počítadla, výhry i denní strop 150 XP má každý účet jen svoje (oddíl [113](113-postup-podle-uctu.md)), takže i hrdinové a
+  karty tvorů v duelu jsou jen toho, čí postup je na řadě.
 
 #### 2. Kdo duel otevře poprvé
 
