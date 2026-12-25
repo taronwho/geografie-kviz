@@ -98,7 +98,7 @@
             try { w.data = await api.mine(); } catch (error) { w.error = (error && error.message) || 'Přání se nepodařilo načíst. Zkus to znovu.'; }
             if (win === w && shown()) draw();
         };
-        // Pozvánka: jednou, komu se už něco vylíhlo; počká, až neběží průvodce, jiné okno ani proměna
+        // Pozvánka: jednou každému při nejbližším příchodu do Hnízda, i když má zatím jen vejce; počká, až neběží průvodce, jiné okno ani proměna
         const ready = (name) => {
             const wrap = deps.appContent && deps.appContent.firstElementChild;
             return Boolean(wrap && isHome(wrap.dataset.nestScreen || '') && wrap.dataset.nestScreen === name && here() === name && !busy() && !pruvodce.pending() && !(deps.devTrial && deps.devTrial())
@@ -107,7 +107,7 @@
         const maybeStart = (name, first = false) => {
             root.clearTimeout(timer);
             const state = load();
-            if (first || !wishes() || pruvodce.pending() || Nest.hintSeen(state, HINT) || !Object.values(state.c).some(c => c && c.hatched)) return false;
+            if (first || !wishes() || pruvodce.pending() || Nest.hintSeen(state, HINT)) return false;
             timer = root.setTimeout(async () => {
                 if (!ready(name)) return;
                 let data = null;
