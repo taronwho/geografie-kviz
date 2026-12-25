@@ -229,7 +229,9 @@ test('SQL a server: hra dvou lidí', { skip: !L.available && 'PostgreSQL není d
     });
 
     await t.test('odměna jen jednou, i ze dvou zařízení naráz, a nevyzvednutá počká 7 dní', async () => {
-        const g = await play(await start(A, B));
+        // Hry jsou náhodné a výjimečně skončí remízou (50 XP oběma), test potřebuje vítěze
+        let g = await play(await start(A, B));
+        for (let n = 0; n < 5 && g.s[0].zprava.over.vysledek === 'draw'; n++) g = await play(await start(A, B));
         const win = g.ids[g.s[0].zprava.over.vysledek === 'win' ? 0 : 1];
         const r = await Promise.all([1, 2, 3].map(() => db.as(win, 'duel_claim', { p_game: g.game })));
         assert.deepEqual(r.map(x => x.claimed_now).sort(), [false, false, true]);

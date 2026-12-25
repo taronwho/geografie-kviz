@@ -34,7 +34,8 @@
         const today = () => ctx.getDayKey();
         // Po odhlášení patří dny dál poslednímu účtu (postup-ucty.js), host = na telefonu ještě nikdo přihlášený nebyl
         const owner = () => ctx.userId() || (ctx.lastUser && ctx.lastUser()) || 'host';
-        const load = () => C.forUser(ctx.readJson(C.KEY), owner());
+        // (den, který starší verze zapsala po odhlášení jako host, patří taky jemu, ať se dnešek neslaví podruhé)
+        const load = () => { const raw = ctx.readJson(C.KEY); return C.forUser(!ctx.userId() && raw && raw.u === 'host' ? { ...raw, u: owner() } : raw, owner()); };
         const save = (state) => { ctx.writeJson(C.KEY, state); return state; };
         const serverOn = () => Boolean(ctx.userId()) && Boolean(ctx.serverOn());
         let last = null;
@@ -122,16 +123,25 @@
             }
             return packs;
         };
-        const claimDay = async (day) => {
-            const row = await ctx.claim(day);
+        // Odpověď serveru patří hráči, který se ptal (me). Přihlásí-li se mezitím v druhé kartě prohlížeče jiný, zahodí se s chybou, ať se peříčka
+        // nezapíšou do cizího Hnízda. Svému hráči ji server dá znovu, až se vrátí
+        const ask = async (me, run) => {
+            const same = () => { if (ctx.userId() !== me) throw new Error('Mezitím se přihlásil jiný účet.'); };
+            same();
+            const value = await run();
+            same();
+            return value;
+        };
+        const claimDay = async (day, me = ctx.userId()) => {
+            const row = await ask(me, () => ctx.claim(day));
             if (!row || row.day !== day) return null;
             save(C.applyServer(load(), row));
             const packs = takeRows([row]);
             return { row, packs };
         };
         // Načte poslední dny (nebo měsíc kalendáře) ze serveru: razítka, peříčka a balíčky; zkusí znovu zapsat dnešní čistý den
-        const fetchRange = async (from, to) => {
-            const data = await ctx.list(from, to);
+        const fetchRange = async (from, to, me = ctx.userId()) => {
+            const data = await ask(me, () => ctx.list(from, to));
             if (!data || !Array.isArray(data.days)) return null;
             save(C.applyServer(load(), data.days, { from, to }, today()));
             return data;
@@ -141,12 +151,13 @@
             if (loading) return loading;
             if (!force && Date.now() - loadedAt < REFRESH_MS) return Promise.resolve(null);
             loadedAt = Date.now();
+            const me = ctx.userId();
             loading = (async () => {
                 const day = today();
                 const st = load();
-                if (st.seen === day && C.pending(st).includes(day)) { try { await claimDay(day); } catch (e) { /* zkusí se příště */ } }
+                if (st.seen === day && C.pending(st).includes(day)) { try { await claimDay(day, me); } catch (e) { /* zkusí se příště */ } }
                 const from = C.addDays(day, -RECENT_DAYS);
-                const data = await fetchRange(from, day);
+                const data = await fetchRange(from, day, me);
                 // Bez odpovědi (síť, starší databáze) to zkusí znovu nejdřív za minutu
                 if (!data) { loadedAt = Date.now() - REFRESH_MS + 60000; return null; }
                 const packs = takeRows(data.days);

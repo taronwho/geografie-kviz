@@ -5,64 +5,8 @@ const assert = require('node:assert/strict');
 const Klice = require('../postup-klice.js');
 const Ucty = require('../postup-ucty.js');
 
-const A = '11111111-1111-4111-8111-111111111111', B = '22222222-2222-4222-8222-222222222222', C = '33333333-3333-4333-8333-333333333333';
+const { A, B, C, Box, auth, authOf, tabOf, open, life, plain, has, sorted, same, phoneOf, both } = require('./postup-telefon.js');
 const { SWAP, OWNER, BUNDLE } = Klice;
-
-// Úložiště prohlížeče. limit = kolik znaků se vejde, dieAt = po kolika zápisech se aplikace zavře (další zápisy už se nestanou),
-// between(n) = co se stane před n-tou operací (jiná karta)
-class Box {
-    constructor(init = {}) { this.map = new Map(Object.entries(init)); this.writes = 0; this.ops = 0; this.limit = Infinity; this.dieAt = Infinity; this.between = null; }
-    get length() { return this.map.size; }
-    key(i) { return [...this.map.keys()][i] ?? null; }
-    step() { this.ops++; if (this.between) { const run = this.between; this.between = null; if (run(this.ops) !== true) this.between = run; } }
-    getItem(key) { this.step(); return this.map.has(key) ? this.map.get(key) : null; }
-    setItem(key, value) {
-        this.step();
-        if (this.writes >= this.dieAt) return;
-        const size = [...this.map].reduce((sum, [k, v]) => sum + (k === key ? 0 : k.length + v.length), key.length + String(value).length);
-        if (size > this.limit) throw new Error('QuotaExceededError');
-        this.writes++;
-        this.map.set(key, String(value));
-    }
-    removeItem(key) { this.step(); if (this.writes >= this.dieAt) return; this.writes++; this.map.delete(key); }
-    clone() { return new Box(Object.fromEntries(this.map)); }
-    dump() { return Object.fromEntries([...this.map].sort(([a], [b]) => (a < b ? -1 : 1))); }
-}
-const auth = (box, id) => (id ? box.map.set('mudrlant.auth', JSON.stringify({ user: { id } })) : box.map.delete('mudrlant.auth'));
-const authOf = (box) => { const raw = box.map.get('mudrlant.auth'); return raw ? JSON.parse(raw).user.id : ''; };
-const tabOf = (box, more = {}) => { const tab = Ucty.create({ storage: () => box, uid: () => authOf(box), reload: () => { tab.reloads = (tab.reloads || 0) + 1; }, ...more }); return tab; };
-const open = (box, more) => { const tab = tabOf(box, more); tab.start(); return tab; };
-// Postup hráče: každý střídaný klíč, i s hodnotou, kterou by JSON nevrátil stejně, a s chybějícím klíčem
-const life = (who, n = 1) => {
-    const out = {};
-    SWAP.forEach((key, i) => { if ((i + n) % 9 !== 0) out[key] = JSON.stringify({ who, key, n, pad: 'x'.repeat((i * 7 + n * 13) % 60) }); });
-    out['mudrlant.progress'] = JSON.stringify({ xp: 100 * n, badges: { [who]: '2026-12-01' }, counters: { answered: 10 * n } });
-    out['mudrlant.settings'] = `{ "tier": "all",  "who": "${who}" }`;
-    out['mudrlant.stats'] = JSON.stringify({ daily: { zemepis: { [`2026-12-0${n}`]: 1 } }, who });
-    out['mudrlant.bonussync'] = JSON.stringify({ v: 1, user: who, device: 'abcdefgh' });
-    return out;
-};
-const plain = (values) => { const out = { ...values }; if (out['mudrlant.progress']) { const { u, ...rest } = JSON.parse(out['mudrlant.progress']); out['mudrlant.progress'] = JSON.stringify(rest); } return out; };
-// Co má účet id v telefonu právě teď (na řadě v klíčích, jinak v balíčku)
-const has = (box, id) => {
-    const tab = open(box.clone(), { uid: () => '' });
-    if (tab.owner() === id) return plain(Object.fromEntries(SWAP.map(key => [key, tab.read(key)]).filter(([, raw]) => raw !== null)));
-    const bundle = tab.bundleOf(id);
-    return bundle ? plain(Object.fromEntries(SWAP.map(key => [key, Ucty.unpack(bundle, key)]).filter(([, raw]) => raw !== null))) : null;
-};
-const sorted = (values) => values && Object.fromEntries(Object.entries(values).sort(([a], [b]) => (a < b ? -1 : 1)));
-const same = (box, id, values, label) => assert.deepEqual(sorted(has(box, id)), sorted(plain(values)), label);
-const phoneOf = (id, values, more = {}) => { const box = new Box({ ...values, 'mudrlant.sound': '1', ...more }); auth(box, id); return box; };
-// Telefon, kde A i B mají svoje a na řadě je A
-const both = () => {
-    const box = phoneOf(A, life(A, 1));
-    open(box); auth(box, B); open(box);
-    for (const key of SWAP) box.map.delete(key);
-    for (const [key, raw] of Object.entries(life(B, 2))) box.map.set(key, raw);
-    open(box); auth(box, A); open(box);
-    same(box, A, life(A, 1)); same(box, B, life(B, 2));
-    return box;
-};
 
 test('Telefon s jedním účtem: po aktualizaci přibude jen záznam majitele, nic jiného se nezmění', () => {
     for (const more of [{}, { 'mudrlant.hnizdoUcet': JSON.stringify({ v: 1, uid: A, met: [A], one: [A] }), 'mudrlant.bets': JSON.stringify({ users: { [A]: { won: 5 } } }) }]) {
@@ -666,15 +610,17 @@ test('Náhodná zkouška: po každém kroku má každý účet přesně to, co m
         const rnd = (n) => { seed = (seed * 1103515245 + 12345) % 2147483648; return Math.floor(seed / 2147483648 * n); };
         const log = [];
         const box = new Box({ 'mudrlant.sound': '1' });
-        // want = co má kdo mít; '' = hráč bez účtu
+        // want = co má kdo mít; '' = hráč bez účtu, host = hra bez účtu začatá tlačítkem Hraje tu někdo jiný
         const want = { '': {} };
         const blank = () => Object.fromEntries(Object.entries(Klice.blank()).map(([key, value]) => [key, JSON.stringify(value)]));
         let turn = ''; // kdo má být na řadě
         const step = (name) => { log.push(name); seen[name.split(' ')[0]] = (seen[name.split(' ')[0]] || 0) + 1; };
         const arrive = () => {
             const id = authOf(box);
-            if (!id || id === turn) return;
-            if (!turn && !want[id]) { want[id] = want['']; want[''] = {}; } else if (!want[id]) want[id] = blank();
+            const now = open(box.clone(), { uid: () => '' }).owner();
+            if (!id || id === turn) { if (!id && now === Klice.GUEST && turn !== now) { want.host = want.host || {}; turn = now; } return; }
+            // Hru bez účtu si vezme účet, který tu ještě nebyl. Jinak se odloží a účet má jen svoje
+            if (['', Klice.GUEST].includes(turn) && !want[id]) { want[id] = want[turn]; if (turn) delete want.host; else want[''] = {}; } else if (!want[id]) want[id] = blank();
             turn = id;
         };
         let tabs = [open(box)];
@@ -684,16 +630,16 @@ test('Náhodná zkouška: po každém kroku má každý účet přesně to, co m
             const raw = rnd(6) ? key === 'mudrlant.progress' ? JSON.stringify(tab.sign({ xp: rnd(9999), badges: {}, counters: {} })) : JSON.stringify({ r: rnd(1e6), t: 'x'.repeat(rnd(80)) }) : null;
             if (!tab.write(key, raw)) return false;
             // Karta hosta, který se mezitím přihlásil: píše pod jeho účet
-            const mine = who || (want['mimo'] ? 'mimo' : turn && !Object.keys(want['']).length && want[turn] ? turn : '');
+            const mine = (who === Klice.GUEST ? (want.host ? who : turn) : who) || (want['mimo'] ? 'mimo' : turn && !Object.keys(want['']).length && want[turn] ? turn : '');
             if (raw === null) delete want[mine][key]; else want[mine][key] = raw;
             return true;
         };
         const verify = () => {
-            for (const id of ids) if (want[id]) assert.deepEqual(sorted(has(box, id) || {}), sorted(plain(want[id])), `běh ${run}, ${id.slice(0, 1)}: ${log.join(' > ')}`);
+            for (const id of [...ids, Klice.GUEST]) if (want[id]) assert.deepEqual(sorted(has(box, id) || {}), sorted(plain(want[id])), `běh ${run}, ${id.slice(0, 1)}: ${log.join(' > ')}`);
             for (const tab of tabs) { const who = tab.owner(); if (who && want[who]) for (const key of SWAP) { const now = tab.read(key); assert.equal(now === null ? undefined : plain({ [key]: now })[key], plain({ x: 1, ...want[who] })[key], `běh ${run}, karta ${who.slice(0, 1)} ${key}: ${log.join(' > ')}`); } }
         };
         for (let i = 0; i < 14; i++) {
-            const dice = rnd(12);
+            const dice = rnd(14);
             const tab = tabs[rnd(tabs.length)];
             if (dice < 5) { step('hra'); for (let n = rnd(4); n >= 0; n--) write(tab); }
             else if (dice === 5) { const id = ids[rnd(3)]; step(`prihlaseni ${id[0]}`); auth(box, id); }
@@ -722,6 +668,24 @@ test('Náhodná zkouška: po každém kroku má každý účet přesně to, co m
                 const one = open(box);
                 box.between = null;
                 tabs = second ? [one, second] : [one]; arrive();
+            } else if (dice >= 12) {
+                const quit = rnd(3);
+                if (quit) auth(box, '');
+                const button = quit === 1 ? open(box) : tab;
+                if (!button.offer()) { step('nejde'); continue; }
+                const clean = rnd(2) === 1;
+                step(`jiny ${clean ? 'nacisto' : 'zpet'}`);
+                assert.equal(button.guest(clean), true);
+                // Než se stránka načte znovu, může se přihlásit někdo jiný (žádost propadne), zavřít aplikace, nebo dojít místo
+                const how = rnd(4);
+                if (how === 1) auth(box, ids[rnd(3)]);
+                if (how === 2) { box.writes = 0; box.dieAt = rnd(70); open(box); box.dieAt = Infinity; }
+                if (how === 3) box.limit = [...box.map].reduce((sum, [k, v]) => sum + k.length + v.length, 0) + rnd(4000);
+                const one = open(box);
+                box.limit = Infinity;
+                if (one.denied()) step('nevesloSe'); else if (!authOf(box) || how === 2) { if (one.owner() === Klice.GUEST || !authOf(box)) { if (clean) want.host = {}; } }
+                tabs = [one]; arrive();
+                if (one.stuck()) { verify(); tabs = [open(box)]; arrive(); }
             } else {
                 step('navrat');
                 // Karta zjistí změnu: načte se znovu, nebo si vezme postup hosta
@@ -732,5 +696,6 @@ test('Náhodná zkouška: po každém kroku má každý účet přesně to, co m
             verify();
         }
     }
-    assert.ok(Object.keys(seen).length >= 8, JSON.stringify(seen));
+    if (process.env.KOL) console.log(JSON.stringify(seen));
+    assert.ok(seen.jiny > RUNS / 6 && seen.nevesloSe > 0 && Object.keys(seen).length >= 11, JSON.stringify(seen));
 });

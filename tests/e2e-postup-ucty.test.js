@@ -9,6 +9,7 @@ const path = require('node:path');
 const fixtures = require('./fixtures.js');
 const nav = require('./nav.js');
 const Klice = require('../postup-klice.js');
+const Nest = require('../nest.js');
 
 let chromium = null;
 try { ({ chromium } = require('playwright')); } catch (e) {}
@@ -443,6 +444,89 @@ test('postup podle účtu: dva účty na jednom telefonu', { skip: !chromium && 
         assert.deepEqual([(await local(tab, 'progress')).xp, accounts[B].profile.xp], [480050, 480050]);
         const now = await local(tab, 'look');
         assert.deepEqual([now.theme, now.robe, now.title, now.frame], ['les', 'vlastni', 'none', 'stribro']);
+        assert.deepEqual(problems, []);
+        await context.close();
+    });
+
+    await t.test('Hraje tu někdo jiný: hra bez účtu na telefonu odhlášeného A, návrat A, pokračování přes tlačítko, začít načisto a nový účet', async () => {
+        const creature = { grown: [], gn: 70, boost: [], done: {}, sick: {}, cured: {}, name: 'Tvor', nameAt: 1, pet: '', at: 1000, end: '', endDay: '', endCare: '', pe: -1, peAt: 0, eg: { s: 'ovalne-hladke', c: 'kremova' }, sp: 'sycek', got: ago(60), hatched: ago(53), w: 'forest', adult: ago(10), col: 'puvodni' };
+        const nest = Nest.parse({ v: Nest.VERSION, seed: 'seminkoA', start: ago(60), offer: { n: 0, next: '' }, c: { p: creature }, x: {}, g: {}, dev: {}, sits: {}, base: { before: '', f: 0, i: {}, better: '' }, me: 'telefon', play: { d: '', n: 0 } });
+        const accounts = { [A]: row(6200), [B]: row(300) };
+        accounts[A].profile.display_name = 'Adam';
+        const { context, tab, problems, writes, loads } = await open({ seed: { ...seedA, 'mudrlant.hnizdo': nest, 'mudrlant.auth': session(A) }, accounts });
+        await synced(tab);
+        const other = '#ja-rows [data-ja="jiny"]';
+        await nav.go(tab, 'ja');
+        assert.equal(await tab.locator(other).count(), 0, 'přihlášenému se nenabízí');
+        const logout = async () => { await tab.evaluate(() => localStorage.removeItem('mudrlant.auth')); await tab.reload(); await nav.waitForHome(tab); };
+        const reloaded = async (run) => { const n = loads.n; await run(); await until(() => loads.n > n, 'aplikace se nenačetla znovu'); await nav.waitForHome(tab); await tab.waitForTimeout(500); };
+        const nests = async () => Object.keys(((await local(tab, 'hnizdo')) || {}).c || {});
+        await logout();
+        const before = plain(await swapOf(tab));
+        // Okno řekne předem, co se stane, a samo nic nemění
+        await nav.go(tab, 'ja');
+        assert.match(await tab.innerText(other), /Hraje tu někdo jiný\s+Začne načisto, postup účtu zůstane/);
+        await tab.click(other);
+        assert.match((await tab.innerText('#dialog-overlay [data-jiny-text]')).replace(/\u00a0/g, ' '), /^Postup účtu Adam zůstane uložený a vrátí se po přihlášení\. Co se zahraje teď, zůstane mimo něj a najde se zase přes tohle tlačítko\. Když se tu ale přihlásí účet, který tu ještě nehrál, hra přejde na něj\.$/);
+        assert.deepEqual(await fits(tab), [true, true]);
+        await tab.click('#dialog-overlay [data-close]');
+        assert.deepEqual([plain(await swapOf(tab)), await owner(tab)], [before, A]);
+        // Bez připojení a bez service workeru se počká, stránka by se neměla odkud načíst
+        await context.setOffline(true);
+        await tab.click(other);
+        await tab.click('#dialog-overlay [data-jiny-dal]');
+        await tab.waitForFunction(() => /až se telefon připojí/.test(document.body.innerText));
+        assert.equal(await owner(tab), A);
+        await reloaded(() => context.setOffline(false));
+        // Hra bez účtu: nic po A, ani Hnízdo
+        assert.deepEqual([await owner(tab), (await local(tab, 'progress') || { xp: 0 }).xp, await local(tab, 'learned'), await nests()], ['host', 0, null, []]);
+        await nav.go(tab, 'ja');
+        assert.equal(await tab.locator(other).count(), 0, 've hře bez účtu už se nenabízí');
+        await tab.evaluate((day) => {
+            const progress = JSON.parse(localStorage.getItem('mudrlant.progress') || '{}');
+            localStorage.setItem('mudrlant.progress', JSON.stringify({ ...progress, xp: 450, badges: {}, counters: { answered: 30, correct: 20, lastDay: day } }));
+            localStorage.setItem('mudrlant.learned', JSON.stringify({ film: ['Q1'] }));
+        }, DAY);
+        await tab.reload(); await nav.waitForHome(tab);
+        assert.equal((await local(tab, 'progress')).xp, 450);
+        // A se přihlásí: má svoje, hra bez účtu se k němu nepřidala ani neodešla
+        writes.length = 0;
+        await login(tab, A);
+        await synced(tab);
+        const back = plain(await swapOf(tab));
+        for (const key of ['mudrlant.learned', 'mudrlant.stats', 'mudrlant.settings', 'mudrlant.look', 'mudrlant.gold']) assert.deepEqual(back[key], before[key], key);
+        assert.deepEqual([await owner(tab), back['mudrlant.progress'].xp, accounts[A].profile.xp, await nests()], [A, 6200, 6200, ['p']]);
+        assert.equal(JSON.stringify(writes).includes('450'), false);
+        // Po odhlášení se dá pokračovat a je vidět v čem
+        await logout();
+        await nav.go(tab, 'ja');
+        assert.match(await tab.innerText(other), /Pokračovat ve hře bez účtu/);
+        await tab.click(other);
+        assert.match(await tab.innerText('#dialog-overlay [data-jiny-drive]'), /Čeká tu hra bez účtu:\s*úroveň \d+, naposledy/);
+        assert.deepEqual(await fits(tab), [true, true]);
+        await tab.click('#dialog-overlay [data-jiny-znovu]');
+        await tab.waitForSelector('#dialog-overlay [data-jiny-varovani]');
+        assert.deepEqual(await fits(tab), [true, true]);
+        await tab.click('#dialog-overlay button:has-text("Zpět")');
+        await tab.waitForSelector('#dialog-overlay [data-jiny-drive]');
+        await reloaded(() => tab.click('#dialog-overlay [data-jiny-dal]'));
+        assert.deepEqual([await owner(tab), (await local(tab, 'progress')).xp, await local(tab, 'learned')], ['host', 450, { film: ['Q1'] }]);
+        // Účet, který tu ještě nebyl, si ji vezme celou bez dalšího načítání
+        const n = loads.n;
+        await login(tab, B);
+        await synced(tab);
+        assert.equal(loads.n, n + 1);
+        assert.deepEqual([await owner(tab), (await local(tab, 'learned')).film], [B, ['Q1']]);
+        await until(() => accounts[B].profile.xp === 450, 'XP nového účtu se neodeslala');
+        // Další hra bez účtu začíná načisto
+        await logout();
+        await nav.go(tab, 'ja');
+        await tab.click(other);
+        assert.equal(await tab.locator('#dialog-overlay [data-jiny-drive]').count(), 0);
+        await reloaded(() => tab.click('#dialog-overlay [data-jiny-dal]'));
+        assert.deepEqual([await owner(tab), await local(tab, 'learned')], ['host', null]);
+        await login(tab, A);
+        assert.deepEqual([(await local(tab, 'progress')).xp, await nests()], [6200, ['p']]);
         assert.deepEqual(problems, []);
         await context.close();
     });

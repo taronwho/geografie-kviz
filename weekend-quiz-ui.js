@@ -78,15 +78,19 @@
         const push = async (a) => {
             const user = ctx.signedUser();
             if (!a || !ranked() || a.owner !== user.id) return false;
+            // Každou odpověď posílá jen ten, komu patří: přihlásí-li se mezitím v jiné kartě jiný účet, zbytek počká na návrat prvního
+            const mine = () => { const now = ctx.signedUser(); return ranked() && Boolean(now) && now.id === user.id; };
             let retried = false;
             for (;;) {
                 try {
+                    if (!mine()) return false;
                     if (a.synced < 0) {
                         const state = await ctx.Social.weekendQuizStart();
                         if (!state) return null;
                         if (!applyServer(a, state)) return false;
                     }
                     while (a.synced < a.results.length) {
+                        if (!mine()) return false;
                         const i = a.synced;
                         const state = await ctx.Social.weekendQuizAnswer(a.day, i, a.results[i]);
                         if (!state) return null;
@@ -95,7 +99,7 @@
                     return true;
                 } catch (error) {
                     // Server odpověď odmítl (má jinou, chybí mu předchozí): načte se jeho stav a zbytek se dopošle; podruhé už se nezkouší
-                    if (retried || !error || !(error.status >= 400 && error.status < 500) || error.status === 401) return false;
+                    if (retried || !error || !(error.status >= 400 && error.status < 500) || error.status === 401 || !mine()) return false;
                     retried = true;
                     const state = await ctx.Social.weekendQuizState().catch(() => null);
                     if (!state || !applyServer(a, state)) return false;
