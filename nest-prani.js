@@ -14,20 +14,20 @@
     const STATUS = { open: 'Čeká', plan: 'Chystá se', done: 'Splněno', no: 'Nejde' };
     const ANIMALS = ['ptaci', 'savci', 'plazi', 'plemena', 'hmyz', 'ryby', 'bezobratli', 'pravek'];
     const PLANTS = ['rostliny', 'houby'];
-    // Savci, které hráč napíše běžným slovem nebo v datech nejsou (i bájní s tělem savce)
-    const MAMMALS = ('bobr clovek delfin fretka gepard gorila hroch jednorozec jezek jezevcik jezevec kocka kocour kote klokan koala kobyla kone kosatka koza krava kralik krecek krtek krysa kun '
-        + 'lama lenochod lev levhart liska los mamut medved morce mroz mys netopyr nosorozec opice osel ovce panda pantera pegas pes pejsek potkan prase puma rys slon srna stene surikata sob '
-        + 'simpanz tele tygr tulen upir vlk vlkodlak velbloud velryba veverka vydra yetti yeti zajic zebra zirafa zubr').split(' ');
+    // Savci, které hráč napíše běžným slovem nebo v datech nejsou
+    const MAMMALS = ('bobr clovek delfin fretka gepard gorila hroch jezek jezevcik jezevec kocka kocour kote klokan koala kobyla kone kosatka koza krava kralik krecek krtek krysa kun '
+        + 'lama lenochod lev levhart liska los mamut medved morce mroz mys netopyr nosorozec opice osel ovce panda pantera pes pejsek potkan prase puma rys slon srna stene surikata sob '
+        + 'simpanz tele tygr tulen vlk velbloud velryba veverka vydra zajic zebra zirafa zubr').split(' ');
     const fold = (text) => String(text || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
     const clean = (text) => String(text || '').replace(/\s+/g, ' ').trim().slice(0, TEXT_MAX);
     const starts = (name, query) => name === query || name.startsWith(`${query} `);
     // Do tří se počítají všechna přání kromě těch, která nejdou
     const active = (items) => (items || []).filter(w => w.status !== 'no');
     // Bájní tvorové, kteří v bájích vejce snášejí nebo k němu mají tělem blízko (ptáci, plazi, vodní obludy); plivníka, raroha a šotka si
-    // podle českých pověstí lidé vyseděli z vejce
-    const MYTHS = ['Alkonost', 'Amfisbéna', 'Bazilišek', 'Čínský drak', 'Drak', 'Dvouhlavý orel', 'Fénix', 'Garuda', 'Gryf', 'Harpyje', 'Hromový pták', 'Hydra', 'Kokatrice', 'Kraken', 'Ledový drak',
-        'Leviatan', 'Lochnesská příšera', 'Mořský had', 'Obří pavouk', 'Ohnivý drak', 'Ohnivý mlok', 'Opeřený had', 'Plivník', 'Pták Noh', 'Pták Ohnivák', 'Raroh', 'Saň', 'Simurg', 'Šotek', 'Třínohá vrána',
-        'Vodní drak', 'Wyverna', 'Zmok'].map(name => ({ name, key: fold(name), kind: 'vejce', known: true }));
+    // podle českých pověstí lidé vyseděli z vejce. Jednorožec, pegas a yetti jsou tu navíc: bájný tvor projde každý (hlášení uživatele 25. 12. 2026)
+    const MYTHS = ['Alkonost', 'Amfisbéna', 'Bazilišek', 'Čínský drak', 'Drak', 'Dvouhlavý orel', 'Fénix', 'Garuda', 'Gryf', 'Harpyje', 'Hromový pták', 'Hydra', 'Jednorožec', 'Kokatrice', 'Kraken', 'Ledový drak',
+        'Leviatan', 'Lochnesská příšera', 'Mořský had', 'Obří pavouk', 'Ohnivý drak', 'Ohnivý mlok', 'Opeřený had', 'Pegas', 'Plivník', 'Pták Noh', 'Pták Ohnivák', 'Raroh', 'Saň', 'Simurg', 'Šotek', 'Třínohá vrána',
+        'Vodní drak', 'Wyverna', 'Yetti', 'Zmok'].map(name => ({ name, key: fold(name), kind: 'vejce', known: true }));
     // Běžná jména, která v datech Biologie nejsou nebo jsou jen pod odborným názvem
     const COMMON = ['Dinosaurus', 'Dodo', 'Hvězdice mořská', 'Ježek mořský', 'Koník mořský', 'Kohout', 'Kuře', 'Langusta', 'Medúza', 'Mnohonožka', 'Mořská hvězdice', 'Mořská sasanka', 'Mořský ježek',
         'Mořský koník', 'Mosasaurus', 'Pakobylka', 'Pterodaktyl', 'Slepice', 'Šnek', 'T-rex', 'Tarantule', 'Zebřička'].map(name => ({ name, key: fold(name), kind: 'vejce', known: true }));

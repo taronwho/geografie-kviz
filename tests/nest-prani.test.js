@@ -16,7 +16,7 @@ test('projde, co se líhne z vejce, i bájní a neznámí tvorové', () => {
     for (const ok of ['Triceratops', 'Tyrannosaurus rex', 'Krokodýl nilský', 'krokodýl', 'Sýkora modřinka', 'Krab', 'Kobra', 'Žába', 'Žralok bílý', 'Motýl', 'Mravenec', 'Škorpion', 'Gryf', 'Bazilišek', 'Hydra', 'Vodní drak', 'Želva', 'Tučňák kroužkový', 'Rosnička zelená', 'Paježura Bruijnova', 'Kudlanka', 'Sépie']) assert.equal(why(ok), '', ok);
 });
 test('savci, rostliny a prázdný či divný text neprojdou', () => {
-    for (const bad of ['Pes', 'pes domácí', 'Kočka', 'VLK', 'vlk obecný', 'Medvěd', 'lev', 'slon', 'Panda velká', 'Delfín', 'Netopýr', 'Siamská kočka', 'Mamut', 'Jednorožec', 'jezevčík', 'křeček', 'veverka', 'Tygr', 'koník Pes'.slice(6)]) assert.match(why(bad), /Savci se z vejce nelíhnou/, bad);
+    for (const bad of ['Pes', 'pes domácí', 'Kočka', 'VLK', 'vlk obecný', 'Medvěd', 'lev', 'slon', 'Panda velká', 'Delfín', 'Netopýr', 'Siamská kočka', 'Mamut', 'jezevčík', 'křeček', 'veverka', 'Tygr', 'koník Pes'.slice(6)]) assert.match(why(bad), /Savci se z vejce nelíhnou/, bad);
     for (const bad of ['Muchomůrka červená', 'Smrk ztepilý']) assert.match(why(bad), /není zvíře/, bad);
     for (const bad of ['', ' ', 'x', '!!']) assert.match(why(bad), /Napiš jméno/);
     for (const bad of ['<b>krab</b>', 'krab@web.cz', 'https://krab.cz']) assert.match(why(bad), /Napiš jen jméno/);
@@ -43,6 +43,7 @@ test('nápověda: skutečná zvířata, žádný savec, nejvýš čtyři', () =>
     assert.deepEqual(Prani.suggest('k', { list, have }), []);
     // Bájní tvorové v nápovědě, i bez dat Biologie; každý projde kontrolou
     assert.ok(Prani.suggest('fen', { list, have }).includes('Fénix') && Prani.suggest('bazi', {}).includes('Bazilišek') && Prani.suggest('drak', { list, have }).length === 4);
+    for (const name of ['Jednorožec', 'jednorožec', 'Pegas', 'Yetti', 'Yeti', 'Vlkodlak', 'Kentaur']) assert.equal(why(name), '', `bájný tvor projde: ${name}`);
     for (const { name } of [...Prani.MYTHS, ...Prani.COMMON]) assert.equal(why(name), '', name);
     assert.match(PraniUi.suggestHtml(String, [], 'Kvakolak'), /Přidat můžeš i tvora/);
     for (const q of ['sy', 'ko', 'ps', 'tu', 'les', 've']) for (const name of Prani.suggest(q, { list, have })) assert.equal(why(name), '', name);
