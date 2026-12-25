@@ -58,8 +58,8 @@
         // Rady parťáka za hru podle Moudrosti parťáka: 1 a 2 jedna, 3 a 4 dvě, 5 tři (85.0 bod 18). Hráč bez parťáka (hrdina Mudrlant)
         // má jednu radu, přesnou jako parťák s Moudrostí ADVICE_NO_PARTNER_M (OTÁZKA v 85.27)
         ADVICE: { 1: 1, 2: 1, 3: 2, 4: 2, 5: 3 }, ADVICE_NO_PARTNER: 1, ADVICE_NO_PARTNER_M: 1,
-        // Časy (hlídá UI, engine je jen nese): výběr okruhu 10 s (pak první dlaždice), odpověď 20 s (pak špatně), rada do 15. sekundy
-        TOPIC_SECONDS: 10, ANSWER_SECONDS: 20, ADVICE_SECONDS: 15,
+        // Časy (hlídá UI, engine je jen nese): výběr okruhu 10 s (pak první dlaždice), odpověď 25 s (pak špatně, do 25. 12. 2026 20 s), rada do 20. sekundy
+        TOPIC_SECONDS: 10, ANSWER_SECONDS: 25, ADVICE_SECONDS: 20,
         // Okruhy: jen s aspoň 30 známými položkami, každý nejvýš dvakrát za hru (u každého hráče zvlášť), ne dva tahy po sobě
         OKRUH_MIN: 30, OKRUH_USES: 2,
         // Půjčují se běžné a vzácné druhy (85.0 bod 4), vzácné méně často (váha) a nejvýš DRAFT_RARE_MAX v jednom kole výběru. V jednom

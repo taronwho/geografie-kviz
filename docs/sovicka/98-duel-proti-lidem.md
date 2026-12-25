@@ -27,7 +27,7 @@ Na partii je asi 136 akcí, tedy 6 na tah: okruh, odpověď, zahrané karty, út
 |---|---|---|---|
 | Délka | 12 až 16 minut (odhad) | 23 předání. Když oba otevřou hru třikrát denně, 4 až 8 dní, když jednou denně, 12 až 23 dní (odhad) | podle volby |
 | Taktika | plná, plán drží v hlavě | ztrácí se: po dni hráč neví, co má v ruce a proč | podle volby |
-| 20 s na otázku | sedí | sedí, hodiny běží až po otevření tahu | sedí |
+| 25 s na otázku | sedí | sedí, hodiny běží až po otevření tahu | sedí |
 | Málo hráčů naráz | problém, řeší ho pozvánka a čekání při hře s botem (98.2) | nevadí | částečně |
 | Odchod uprostřed | musí se hned řešit (98.6) | skoro nevadí, stačí termín | obě varianty zvlášť |
 | Upozornění, že je hráč na tahu | v aplikaci hned | push, 1 až 2 minuty | obojí |
@@ -46,7 +46,7 @@ animací 3 s dělá asi 41 s na tah, krát 23 je 16 minut. Rychlí hráči to st
 |---|---|---|
 | Výměna karet na začátku, oba naráz | 30 s | karty zůstanou |
 | Výběr okruhu | 10 s (rozhodnuto) | vybere se první |
-| Otázka | 20 s (rozhodnuto) | špatná odpověď |
+| Otázka | 25 s (do 25. 12. 2026 20 s) | špatná odpověď |
 | Rada parťáka | hodiny otázky se posunou o 1,5 s (jako dnes) | |
 | Hraní karet a útoky | 60 s (rozhodnuto), 30 s, když se hráč v tomhle tahu ještě neozval | tah skončí |
 

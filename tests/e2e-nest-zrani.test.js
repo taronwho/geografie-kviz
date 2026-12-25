@@ -112,7 +112,7 @@ test('Hnízdo oddíl 120: Vejce věků se zeptá, jestli ho nechat dozrát', { s
                 const c = (await nestState(tab)).c.v;
                 assert.deepEqual([c.zr, c.hatched], [DAY, '']);
                 assert.equal(await tab.locator('[data-action="nest-hatch"]').count(), 0, 'vejce zraje, líhnout nejde');
-                assert.match(await tab.textContent('[data-nest-screen]'), /líhnutí za 5\sdní/);
+                assert.match(await tab.textContent('[data-nest-screen]'), /líhnutí\sza\s5\sdní/);
                 await shot(tab, `vejce-veku-zraje-${viewport.width}`);
             }
             assert.deepEqual(problems, []);
