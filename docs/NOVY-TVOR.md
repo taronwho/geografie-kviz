@@ -42,4 +42,13 @@ v repozitáři jsou v `CLAUDE.md`, příklad celého postupu i s chybami, které
 4. `node --test tests/nest-*.test.js tests/hnizdo-*.test.js tests/source-parts.test.js tests/no-ellipsis.test.js tests/docs.test.js`
 5. Zápis promptů, ceny a oprav do nového souboru v `docs/obrazky/` a řádek v `docs/OBRAZKY.md`.
 
+## 6. Karetní duel
+
+Každý druh má kartu a duel zůstává vyrovnaný (pravidlo uživatele 25. 12. 2026):
+
+1. Karta v `duel-katalog.js` (`SPECIES`), 4. pád v `duel-kroky.js`, texty v `duel-texty.js`, znaky v `duel-symboly.js`, výřez z `scripts/duel-portrety.py`
+   a pozice v `tests/duel-texty.test.js`, na které se ověří, že karta dělá přesně to, co je na ní napsané.
+2. `node scripts/duel-sim.js 60000`: každý druh má vyhrávat zhruba ve 47 až 53 % her. Zkontrolovat i ostatní druhy, nový tvor s nimi pohne.
+3. Když některá skupina výrazně převáží nebo zaostane, napsat to uživateli a navrhnout, jaké typy tvorů doplnit.
+
 Co se nepovedlo nebo nezkontrolovalo, napíše se do zápisu výslovně.

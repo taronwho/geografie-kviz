@@ -4229,7 +4229,7 @@
     // (naučené věty → Moudrost, objevené oblíbené věci a vyléčené nemoci → Pouto). Bez historie péče má všude 2 pírka (podlaha c.pk).
     const migrateSkills = (state, id, c, today) => {
         const youngDays = c.grown.filter(day => day >= c.hatched && day < today).length;
-        const care = isAdult(c) ? Math.max(0, growth(c) - growOf(c.sp)[1] - c.boost.length) : youngDays;
+        const care = isAdult(c) ? Math.max(0, growth(c) - hatchAt(c) - c.boost.length) : youngDays;
         const w = { ...((state.pf && state.pf.a) || {}) };
         w.m = (w.m || 0) + Object.keys(c.ln || {}).length * 2;
         w.p = (w.p || 0) + Object.keys(c.fv || {}).length * 2 + Object.keys(c.cured || {}).length * 2;

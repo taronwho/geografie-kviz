@@ -649,7 +649,7 @@ na úrovni druhů a pověsti bájných (85.25) a návrh nových tvorů (85.26). 
 Uživatel chce šest skupin a v tabulce „kdo na koho má“ i bezobratlé a bájné. Každá skupina má mít aspoň jednu kořist a každý vztah
 pravdivý důvod jednou větou (z přírody, u bájných z doložené pověsti). Lovec útočící na kořist má +1 útok.
 
-**Zařazení všech 84 druhů z `nest.js` (zkontrolováno skriptem, žádný druh nechybí, tři z 85.26, čtyři sovy z oddílu 91 a osm ptáků z oddílu 92 přibyli 22. 12. 2026, havran, krkavec, kareta a chobotnice 24. 12. 2026):**
+**Zařazení všech 87 druhů z `nest.js` (zkontrolováno skriptem, žádný druh nechybí, tři z 85.26, čtyři sovy z oddílu 91 a osm ptáků z oddílu 92 přibyli 22. 12. 2026, havran, krkavec, kareta a chobotnice 24. 12. 2026, Garuda, Aruna a cikavac v oddíle 120):**
 
 | Skupina | Druhy |
 |---|---|
@@ -657,7 +657,7 @@ pravdivý důvod jednou větou (z přírody, u bájných z doložené pověsti).
 | Ptáci (33) | běžní: sýkora, kos, vrabec, čáp, vlaštovka, kachna, červenka, stehlík, sojka, straka, strakapoud, holub hřivnáč, brhlík, poštolka, havran, vzácní: ledňáček, tukan, plameňák, papuchalk, kivi, páv, kolibřík, husa, labuť, pelikán, kakadu, ara, krkavec, super vzácní: tučňák, albatros, slepice, pštros, hýl |
 | Plazi a obojživelníci (9) | vzácní: chameleon, ještěrka, užovka stromová, varan krajkový, kareta, super vzácní: želvička, velociraptor, pterodaktyl, axolotl |
 | Bezobratlí (10) | vzácní (do 23. 12. 2026 super vzácní, oddíl [97](97-bezobratli-vzacni.md)): beruška, vážka, světluška, sklípkan (tarantule), roháč, šnek, ruměnice, tesařík, goliáš, chobotnice |
-| Bájní tvorové (11) | super vzácní: dráček, fénix, robot Šroubek, legendární: pták Noh, hipogryf, krtník, Nága, salamandra, kokatrice, wyverna, amfisbaena |
+| Bájní tvorové (14) | super vzácní: dráček, fénix, robot Šroubek, legendární: pták Noh, hipogryf, krtník, Nága, salamandra, kokatrice, wyverna, amfisbaena, Garuda, Aruna, cikavac |
 | Savci (2) | super vzácní: ptakopysk, ježura |
 
 Pravidlo pro nové druhy: `bird` Ptáci, `reptile` Plazi a obojživelníci, `kind: 'pohadka'` Bájní tvorové, sova bez příznaků Sovy,
@@ -1397,7 +1397,7 @@ s obrazovkou duelu (85.28). Testy `tests/duel*.test.js`, simulace `scripts/duel-
 
 | Soubor | Globální objekt | Co dělá |
 |---|---|---|
-| `duel-katalog.js` | `MudrlantDuelKatalog` | 84 druhů (skupina, vzácnost, cena, útok, výdrž, vlastnosti, schopnost), skupiny a lov, 28 dalších karet, 4 vejce (`EGGS`, `eggPool`), boti, `RULES` se všemi čísly pravidel |
+| `duel-katalog.js` | `MudrlantDuelKatalog` | 87 druhů (skupina, vzácnost, cena, útok, výdrž, vlastnosti, schopnost), skupiny a lov, 28 dalších karet, 4 vejce (`EGGS`, `eggPool`), boti, `RULES` se všemi čísly pravidel |
 | `duel-okruhy.js` | `MudrlantDuelOkruhy` | 115 okruhů s aspoň 30 známými položkami, generuje `node scripts/duel-okruhy.js`, test hlídá shodu s daty |
 | `duel.js` | `MudrlantDuel` | engine: nová hra, akce, okruhy v tahu, co strana vidí |
 | `duel-balicek.js` | `MudrlantDuelBalicek` | návrh vlastních tvorů, výběr půjčených karet, nabídka dalších karet, body síly a skrytá úroveň, skladba vzácností pro bota |
