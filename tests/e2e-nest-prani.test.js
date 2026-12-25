@@ -301,16 +301,20 @@ test('Hnízdo oddíl 119: přání nových tvorů', { skip: !chromium && 'Playwr
     const open = opener(browser);
     for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 390, height: 780 }, 'dark']]) {
         const label = `${viewport.width}×${viewport.height} ${colorScheme}`;
-        await t.test(`hráč: pozvánka jednou, tři přání, nápověda, savec neprojde (${label})`, async () => {
+        await t.test(`hráč: pozvánka při každém příchodu, tři přání, nápověda, savec neprojde (${label})`, async () => {
             const { context, tab, problems, db } = await open({ viewport, colorScheme, db: newDb({ admin: false }), full: true });
             await openNest(tab);
-            // Pozvánka se otevře sama a podruhé už ne
+            // Pozvánka se otevře sama při každém příchodu, dokud nejsou tři přání, v téže návštěvě jednou
             await tab.waitForSelector('#dialog-overlay [data-nest-prani] [data-wish-form]', { timeout: 15000 });
             await assertFit(tab, `${label}: pozvánka`);
             await shotTo(tab, `prani-pozvanka-${viewport.width}`);
             await tab.keyboard.press('Escape');
             await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
-            assert.ok(Nest.hintSeen(Nest.parse(await tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.hnizdo')))), 'praniDo30'));
+            await tab.click('#btn-home');
+            await openNest(tab);
+            await tab.waitForSelector('#dialog-overlay [data-nest-prani] [data-wish-form]', { timeout: 15000 });
+            await tab.keyboard.press('Escape');
+            await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
             await tab.click('[data-action="nest-menu"]');
             await assertFit(tab, `${label}: Víc`);
             await shotTo(tab, `prani-vic-${viewport.width}`);
@@ -386,6 +390,19 @@ test('Hnízdo oddíl 119: přání nových tvorů', { skip: !chromium && 'Playwr
         await tab.waitForSelector('#dialog-overlay [data-nest-prani] [data-wish-form]', { timeout: 15000 });
         assert.deepEqual(problems, []);
         await context.close();
+    });
+    await t.test('jedno přání: pozvánka zve k druhému, se třemi už se neukáže', async () => {
+        const one = (id) => ({ id, text: `Krab ${id}`, status: 'open' });
+        for (const n of [1, 3]) {
+            const db = newDb({ admin: false }); db.wishes = Array.from({ length: n }, (_, i) => one(i + 1));
+            const { context, tab, problems } = await open({ viewport: { width: 360, height: 640 }, colorScheme: 'light', db });
+            await openNest(tab);
+            await tab.waitForTimeout(3600);
+            if (n === 3) assert.equal(await tab.$('#dialog-overlay'), null);
+            else { assert.match(await tab.textContent('#dialog-overlay [data-nest-prani]'), /Tvoje druhé přání/); await assertFit(tab, 'pozvánka s jedním přáním'); }
+            assert.deepEqual(problems, []);
+            await context.close();
+        }
     });
     await t.test('po uzávěrce: žádná pozvánka, přání jen ke čtení', async () => {
         const db = newDb({ admin: false }); db.wishClosed = true; db.wishes = [{ id: 1, text: 'Krab', status: 'plan' }];
