@@ -13,6 +13,11 @@
     const daysText = (n) => plural(n, 'den', 'dny', 'dní');
     // Řádek zvykání (okno jména, profil tvora, krátká zpráva po uložení)
     const zvykaText = (next, left) => `Zvyká si na jméno ${next}, ještě ${daysText(left)}.`;
+    // Vzácnost vylíhlého mláděte: vždy z údajů o druhu (Nest.rankOf, tier v SPECIES), nikdy podle toho, že to není sova. Dřív okno
+    // tvrdilo „Super vzácný tvor“ u každého ptáka, plaza i bezobratlého (hlášení hráče 25. 12. 2026). U běžného druhu nic
+    const TIER_TEXT = { bezne: '', vzacne: 'Vzácný druh.', super: 'Super vzácný tvor.', legend: 'Legendární tvor.' };
+    const tierText = (Nest, c) => TIER_TEXT[Nest.isLegendSp(c.sp) ? 'legend' : Nest.rankOf(c)] || '';
+    const tierHtml = (Nest, c) => { const text = tierText(Nest, c); return text ? ` <b data-hatch-tier class="hn-super-text">${text}</b>` : ''; };
     const create = (ctx) => {
         const { BTN, BTN_SOFT, deps, esc, homeArt = () => '', img, load, Nest, now, owlPic, render, save, toast, today } = ctx;
         // sleep: k vylíhnutí Mudrlant přidal lampičku a polštářek na první uspání (Nest.hatch)
@@ -43,7 +48,7 @@
             const note = !adult ? '' : `<p data-name-note class="hn-ink-2 text-[12px] font-semibold leading-snug">${esc(info.next ? `Jiné jméno začne zvykání znovu, zase na ${daysText(Nest.JMENO_DNY)}.` : `${c.name} si na nové jméno bude ${daysText(Nest.JMENO_DNY)} zvykat a do té doby se bude jmenovat jako teď.`)}</p>`;
             deps.showDialog(fresh ? (creature ? 'Z vejce se vyklubalo mládě!' : 'Vylíhla se sovička!') : (creature ? 'Jméno' : 'Jméno sovičky'), `
                 <form data-name-form="${adult ? 'dospely' : 'hned'}" class="flex flex-col gap-3">
-                    ${fresh && c ? `<div class="flex items-center gap-3">${owlPic(c.sp, 1, 'stastne', 'h-20 w-20 shrink-0')}<p class="text-[13.5px] font-semibold leading-snug text-slate-700 dark:text-slate-200">Je to <b>${esc(said)}</b>!${creature ? ' <b class="hn-super-text">Super vzácný tvor.</b>' : ''} ${esc(Nest.SPECIES[c.sp].fact)}</p></div>` : ''}
+                    ${fresh && c ? `<div class="flex items-center gap-3">${owlPic(c.sp, 1, 'stastne', 'h-20 w-20 shrink-0')}<p class="text-[13.5px] font-semibold leading-snug text-slate-700 dark:text-slate-200">Je to <b>${esc(said)}</b>!${tierHtml(Nest, c)} ${esc(Nest.SPECIES[c.sp].fact)}</p></div>` : ''}
                     ${fresh && home ? `<div data-hatch-home="${esc(home.place)}"${home.fresh ? ' data-hatch-new' : ''} class="hn-panel${home.fresh ? ' hn-super-row' : ''} flex items-center gap-2.5 rounded-2xl px-2.5 py-2">${homeArt(home.place)}<span class="min-w-0 flex-1"><b class="hn-ink block text-[13.5px] font-black leading-tight">${esc(home.title)}</b><span class="hn-ink-2 block text-[12px] font-semibold leading-snug">${esc(home.text)}</span></span></div>` : ''}
                     ${fresh && sleep ? `<p data-hatch-sleep class="flex items-center gap-2 text-[12.5px] font-bold leading-snug text-slate-600 dark:text-slate-300"><span class="flex shrink-0">${Nest.SLEEP_ITEMS.map(item => img(Nest.itemArt(item), 'h-8 w-8 object-contain')).join('')}</span>Mudrlant přidal lampičku a polštářek. Na první uspání za den je potřeba jedno z nich.</p>` : ''}
                     ${zvyka}
@@ -105,5 +110,5 @@
         };
         return { openName };
     };
-    return { create, zvykaText, daysText };
+    return { tierText, create, zvykaText, daysText };
 });

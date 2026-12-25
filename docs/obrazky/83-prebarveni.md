@@ -254,8 +254,8 @@ Hlášení hráče nad dospělým krkavcem v Půlnoční: „Přebarvení krkavc
 zvedne celé peří na jednu světlost, u ptáka černého od hlavy k ocasu tak vznikla plochá barevná samolepka bez stínů. Havran a krkavec
 mají proto navíc `'sheen': (světlost stínu, zakřivení, posun odstínu)` (`sheen_color`): stín peří zůstane skoro černý s nádechem barvy
 posunutým k modrofialové, plnou barvu mají jen odlesky na hlavě, hrdle a krovkách. Zlatá a Měsíční (`shine`) a světlé barvy (Slunečná,
-Ledová) mají světlejší střed, ať se poznají od Mandarinkové a Popelavé. Oblast peří, zobák, nohy, oči a obrys jsou beze změny, čára
-zavřeného víčka zůstává světlá ve všech barvách. Všechny vrstvy, fáze 2 až 5 a barvy obou druhů zkontrolované v kontaktních arších 2×.
+Ledová) mají světlejší střed, ať se poznají od Mandarinkové a Popelavé. Oblast peří, zobák, nohy, oči a obrys jsou beze změny, víčko
+se barví s peřím. Všechny vrstvy, fáze 2 až 5 a barvy obou druhů zkontrolované v kontaktních arších 2×.
 
 ### Nový druh nebo nové obrázky
 
