@@ -15,6 +15,17 @@ test('submission: meze jako na serveru, varianta podle hry', () => {
     assert.equal(MR.submission('puzzle', { value: 15, variant: 'flag:Q213' }), null, 'méně tahů než dílků');
     assert.deepEqual(MR.submission('puzzle', { value: 17, variant: MR.puzzleVariant('outline', 'Q213') }), { value: 17, variant: 'outline:Q213' });
     for (const kind of require('../puzzle.js').VARIANT_IDS) assert.equal(MR.submission('puzzle', { value: 17, variant: MR.puzzleVariant(kind, 'Q213') }).variant, `${kind}:Q213`, kind);
+    // Podoby Skládačky dne (schéma 112): 25 dílků nejmíň 25 tahů, prohazování i méně tahů, než je čtverců
+    assert.equal(MR.puzzleVariant('food', 'Q1', { size: 16, mode: 'jigsaw' }), 'food:Q1');
+    const big = MR.puzzleVariant('food', 'Q1', { size: 25, mode: 'jigsaw' }), swap = MR.puzzleVariant('food', 'Q1', { size: 16, mode: 'swap' });
+    assert.deepEqual([big, swap, MR.puzzleVariant('food', 'Q1', { size: 25, mode: 'swap' })], ['food-d25:Q1', 'food-z16:Q1', 'food-z25:Q1']);
+    assert.equal(MR.submission('puzzle', { value: 24, variant: big }), null);
+    assert.equal(MR.submission('puzzle', { value: 25, variant: big }).value, 25);
+    assert.equal(MR.submission('puzzle', { value: 9, variant: swap }).value, 9);
+    assert.equal(MR.submission('puzzle', { value: 9, variant: 'food-x16:Q1' }), null);
+    const best = (value, variant) => MR.GAMES.puzzle.isBest(value, variant);
+    assert.deepEqual([best(16, 'food:Q1'), best(17, 'food:Q1'), best(25, big), best(26, big), best(15, swap), best(16, swap)], [true, false, true, false, true, false]);
+    assert.ok(MR.summary('puzzle', { ...board({ best: 11 }), variant: swap }).some(text => /^do 15 tahů/.test(text)));
     assert.equal(MR.submission('puzzle', { value: 17, variant: 'Vlajka:Q1' }), null);
     assert.equal(MR.submission('snack', { value: 17, variant: 'x' }), null);
 });

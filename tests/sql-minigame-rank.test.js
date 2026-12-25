@@ -82,6 +82,7 @@ test('SQL: pořadí dne v Řazení dne a Skládačce dne (minigame_*, schéma 53
         denied(submit(B, 'sorting', DAY, 0, 'rozloha'), /Neplatný výsledek/);
         denied(submit(B, 'sorting', DAY, 201, 'rozloha'), /Neplatný výsledek/);
         denied(submit(B, 'puzzle', DAY, 15, 'flag:Q213'), /Neplatný výsledek/, 'méně tahů než dílků nejde');
+        denied(submit(B, 'puzzle', DAY, 24, 'flag-d25:Q213'), /Neplatný výsledek/);
         denied(submit(B, 'puzzle', DAY, 2001, 'flag:Q213'), /Neplatný výsledek/);
         denied(submit(B, 'puzzle', DAY, 20, 'Obraz:Q1'), /Neplatný výsledek/);
         denied(submit(B, 'puzzle', DAY, 20, 'painting:'), /Neplatný výsledek/);

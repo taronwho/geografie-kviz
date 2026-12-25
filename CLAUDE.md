@@ -126,6 +126,7 @@ Body obnovy:
 - `c05a20aa` (25. 12. 2026): nasazená Tajemná otázka s otevřenou klávesnicí, stav před dávkou 5 postupu podle účtu (schéma 109, PR #488, živě `mudrlant-176e622`).
 - `d01e9c91` (25. 12. 2026): nasazené celé oddělení postupu podle účtu i s tlačítkem Hraje tu někdo jiný (schéma 109, PR #490, živě `mudrlant-d9ea59a`).
 - `3a36d184` (25. 12. 2026): nasazená nová Skládačka s dílky a sedmi druhy obrázků, stav před schématem 111 (zpětné uznání tipu v Tajemné otázce; schéma 110, PR #492, živě `mudrlant-9feda94`).
+- `ab760fac` (25. 12. 2026): nasazené běžné názvy v psaných odpovědích, stav před schématem 112 (střídání podob Skládačky dne; schéma 111, PR #493, živě `mudrlant-951de3e`).
 
 ## Testy
 - **Rychlá sada před nasazením** (přání uživatele 20. 12. 2026, platí pro každou změnu): logické testy oblasti, které se změna týká (`node --test tests/<oblast>*.test.js`), testy celku `tests/source-parts.test.js`, `tests/no-ellipsis.test.js` a `tests/docs.test.js`, prohlížečový test obrazovky, na které se pracovalo, a `tests/e2e-ui-audit.test.js` (vzhled, texty, lámání). Při změně okna i `tests/e2e-dialogs-fit.test.js`. Nejvýš dva prohlížečové soubory souběžně, velký `tests/e2e-nest.test.js` samostatně.
@@ -141,8 +142,8 @@ Body obnovy:
 - `supabase/schema.sql` se spouští vždy celý. Nové věci jako nové číslované bloky na konci.
 - `schema.sql` má přes 1 MB a SQL Editor v Supabase ho celý nepřijme („Query is too large“). Ke každé nové verzi proto přidej `supabase/aktualizace-<stará>-na-<nová>.sql` se změnami oproti předchozí verzi (nové bloky a změněná místa výš v souboru) a ověř na zkušební databázi, že starší schéma + aktualizace dá totéž co celý `schema.sql`.
 - `schema_version()` v SQL a `REQUIRED_SCHEMA` v `app.js` se zvyšují společně.
-- Aktualizaci spouští Claude přes Supabase MCP (projekt `mudrlant`, id `huddetwgroskdhozlkcf`, `execute_sql`), od 19. 12. 2026 se souhlasem uživatele: nejdřív ji ověří na zkušební databázi a po spuštění zkontroluje `schema_version()` na serveru.
-- **Souhlas předem** (přání uživatele 19. 12. 2026): na spuštění se Claude zeptá jednou, až je schéma hotové a ověřené na zkušební databázi, ještě před nasazením, a krátce shrne, co aktualizace mění. Pak už na odpověď nečeká.
+- Aktualizaci spouští Claude přes Supabase MCP (projekt `mudrlant`, id `huddetwgroskdhozlkcf`, `execute_sql`), od 19. 12. 2026: nejdřív ji ověří na zkušební databázi a po spuštění zkontroluje `schema_version()` na serveru.
+- **Bez ptaní** (přání uživatele 25. 12. 2026: „A nasaď hotové věci... Příště se mě nemusíš ptát a nasazuje rovnou“, nahrazuje souhlas předem z 19. 12. 2026): hotová a otestovaná věc se nasadí rovnou i s aktualizací schématu, která k ní patří. Aktualizace se předtím vždy ověří na zkušební databázi a uživatel po nasazení dostane shrnutí.
 - Pořadí (přání uživatele 19. 12. 2026): **nejdřív se nasadí aplikace** s novým `REQUIRED_SCHEMA` (PR do `main`, sloučení, ověření živého service workeru) **a hned potom se spustí aktualizace v Supabase**, ať nové funkce nečekají. Bez přístupu k Supabase ji pouští uživatel ručně v SQL Editoru. Ostatní změny dat v databázi také jen po souhlasu uživatele.
 
 ## Herní rovnováha

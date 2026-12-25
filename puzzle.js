@@ -7,7 +7,7 @@
 // na „špatné“ místo, které vypadá stejně. Dvakrát nesedící dílek ukáže, kam patří. Bez časovače, bez trestů, tahy se jen počítají.
 // Po složení název, krátký fakt a velké Další; předem jde jednou tipnout, co to je (bonus XP). Sbírka složených (X / Y) a malé XP
 // s denním stropem (jako modes.js) se ukládají v zařízení (mudrlant.skladacka) a sbírka i Skládačky dne se synchronizují do účtu (bonus-sync.js).
-// Skládačka dne: jednou denně stejná pro všechny, 4 × 4, druhy obrázků se střídají (plán DAILY_CYCLE, dřív vlajka a obrys); API daily() / openDaily() pro jiné obrazovky.
+// Skládačka dne: jednou denně stejná pro všechny, druhy obrázků (DAILY_CYCLE) i podoba hry (DAILY_FORMATS) se střídají, dřív vlajka a obrys 4 × 4; API daily() / openDaily() pro jiné obrazovky.
 // Čistá logika bez DOMu je nahoře (testy v Node: tests/puzzle.test.js), obrazovky a ovládání v createController; app.js dodá jen napojení
 // (data témat, obrysy, XP, hlavička) a dlaždici Skládačka na záložce Hrát mezi Režimy.
 (function (root, factory) {
@@ -69,6 +69,9 @@
     // Od tohoto dne se ve Skládačce dne střídá sedm druhů obrázků (přání uživatele 25. 12. 2026: rozmanitost); dřívější dny a archiv beze změny
     const DAILY_MIX_FROM = '2026-12-27';
     const DAILY_CYCLE = ['painting', 'animal', 'flag', 'building', 'food', 'outline', 'landscape'];
+    // Podoba Skládačky dne se od DAILY_MIX_FROM střídá také: 16 a 25, z dílků a prohazování. Sedm druhů a čtyři podoby = za 28 dní
+    // přijde každý druh v každé podobě
+    const DAILY_FORMATS = [{ size: 16, mode: 'jigsaw' }, { size: 16, mode: 'swap' }, { size: 25, mode: 'jigsaw' }, { size: 25, mode: 'swap' }];
     // Pro výběr dne stačí známé státy, když jich je aspoň tolik
     const DAILY_KNOWN_MIN = 20;
 
@@ -303,6 +306,10 @@
     const mod = (a, n) => ((a % n) + n) % n;
     const mixDay = (day) => (day >= DAILY_MIX_FROM ? dayNumber(day) - dayNumber(DAILY_MIX_FROM) : -1);
     const dailyVariant = (day) => (mixDay(day) >= 0 ? DAILY_CYCLE[mixDay(day) % DAILY_CYCLE.length] : mod(dayNumber(day), 2) === 0 ? 'flag' : 'outline');
+    const dailyFormat = (day) => (mixDay(day) >= 0 ? DAILY_FORMATS[mixDay(day) % DAILY_FORMATS.length] : { size: DAILY_SIZE, mode: 'jigsaw' });
+    // Nejvíc tahů pro výsledek bez chyby: z dílků každý tah položí dílek, při prohazování každý usadí aspoň jeden čtverec a poslední dva
+    const parOf = (game) => (game.mode === 'swap' ? game.size - 1 : game.size);
+    const partsWord = (size, mode) => (mode === 'swap' ? plural(size, 'čtverec', 'čtverce', 'čtverců') : plural(size, 'dílek', 'dílky', 'dílků'));
     // Fotka dne: druh má pevné pořadí (semínko), každý další den toho druhu další obrázek; další dva jen když se první nenačte
     const photoDaily = (day, variant) => {
         const rng = seeded(`skladacka-dne|${variant}`);
@@ -328,7 +335,7 @@
         const start = mod(mixDay(day) >= 0 ? dayNumber(DAILY_MIX_FROM) + Math.floor(mixDay(day) / DAILY_CYCLE.length) * 2 + (dailyVariant(day) === 'outline' ? 1 : 0) : dayNumber(day), order.length);
         const ids = Array.from({ length: Math.min(DAILY_FLAG_TRIES, order.length) }, (_, i) => order[(start + i) % order.length]);
         const variant = dailyVariant(day);
-        return { day, variant, ids, photos: VARIANTS[variant].photo ? photoDaily(day, variant) : [], size: DAILY_SIZE, seed: `skladacka-dne|${day}` };
+        return { day, variant, ids, photos: VARIANTS[variant].photo ? photoDaily(day, variant) : [], ...dailyFormat(day), seed: `skladacka-dne|${day}` };
     };
     const dailyDone = (state, day) => state.daily[day] || null;
     // Pořadí pokusů o obrázek dne [varianta, stát]: dohraná = její varianta a stát (pak obrys/vlajka téhož); jinak plán dne
@@ -982,7 +989,7 @@
             // Skládačka dne z archivu: XP a záznam jen do archivu (dnes-archiv.js), sbírka ani Skládačka dne se nemění
             if (game.archive) {
                 const guessed = Boolean(game.guess && game.guess.correct);
-                const xp = deps.archive ? deps.archive.finish('puzzle', game.daily, { base: DAILY_XP + (guessed ? GUESS_XP : 0), note: plural(game.moves, 'tah', 'tahy', 'tahů'), ok: game.moves === game.size }) : { total: 0, parts: [], note: '' };
+                const xp = deps.archive ? deps.archive.finish('puzzle', game.daily, { base: DAILY_XP + (guessed ? GUESS_XP : 0), note: plural(game.moves, 'tah', 'tahy', 'tahů'), ok: game.moves <= parOf(game) }) : { total: 0, parts: [], note: '' };
                 outcome = { fresh: false, guessed, already: false, xp };
                 phase = 'done';
                 render();
@@ -1163,7 +1170,7 @@
                         <div class="pz-reveal pz-gold">${wholeSvg(g.item.art, 'pz-gold-art')}</div>
                     </div>
                     <div data-verdict tabindex="-1" class="flex flex-col gap-1 outline-none">
-                        <p class="text-[11px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">${esc(g.archive && deps.archive ? deps.archive.label(g.daily) : g.daily ? 'Skládačka dne' : variant.title)} · ${plural(g.size, 'dílek', 'dílky', 'dílků')} · ${plural(g.moves, 'tah', 'tahy', 'tahů')}</p>
+                        <p class="text-[11px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">${esc(g.archive && deps.archive ? deps.archive.label(g.daily) : g.daily ? 'Skládačka dne' : variant.title)} · ${partsWord(g.size, g.mode)} · ${plural(g.moves, 'tah', 'tahy', 'tahů')}</p>
                         <div class="flex items-center gap-2.5">
                             <span data-pz-flag aria-hidden="true" class="hidden h-6 max-w-[3.25rem] shrink-0 overflow-hidden rounded-[5px] bg-white ring-1 ring-slate-300 dark:ring-slate-500"></span>
                             <h2 data-pz-name class="min-w-0 text-2xl font-black leading-tight text-slate-800 dark:text-slate-50">${esc(g.item.name)}</h2>
@@ -1190,7 +1197,7 @@
             const verdict = deps.appContent.querySelector('[data-verdict]');
             if (verdict) verdict.focus({ preventScroll: true });
             // Pořadí dne (minigame-rank.js): výsledek Skládačky dne na server (server vezme první) a pořadí mezi hráči stejného obrázku
-            if (g.daily && deps.rank) deps.rank.sync('puzzle', g.daily, { value: g.moves, variant: `${g.variant}:${g.item.id}` }, { archive: Boolean(g.archive) });
+            if (g.daily && deps.rank) deps.rank.sync('puzzle', g.daily, { value: g.moves, variant: root.MudrlantMinigameRank ? root.MudrlantMinigameRank.puzzleVariant(g.variant, g.item.id, g) : `${g.variant}:${g.item.id}` }, { archive: Boolean(g.archive) });
         };
         // Malá vlajka státu u názvu: u vlajky ze skládačky samé, u obrysu z tématu Vlajky (náhled z Commons přes photo-blob.js).
         // Když se nenačte, zůstane skrytá. Rámeček, aby byla vidět i bílá vlajka v tmavém režimu. S vlajkou se ukáže i „i“ za názvem
@@ -1316,10 +1323,11 @@
             const day = today();
             const entry = dailyDone(state, day);
             const variant = entry && entry.v ? entry.v : dailyVariant(day);
+            const { size, mode } = dailyFormat(day);
             const playing = Boolean(!entry && dailyGame && dailyGame.daily === day && !dailyGame.done);
             return {
                 day, done: Boolean(entry), moves: entry ? entry.moves : 0, variant, playing, xp: entry ? 0 : DAILY_XP, title: 'Skládačka dne',
-                label: entry ? `Hotovo · ${plural(entry.moves, 'tah', 'tahy', 'tahů')}` : `${VARIANTS[variant].title} · ${plural(DAILY_SIZE, 'dílek', 'dílky', 'dílků')}`
+                label: entry ? `Hotovo · ${plural(entry.moves, 'tah', 'tahy', 'tahů')}` : `${VARIANTS[variant].title} · ${partsWord(size, mode)}${mode === 'swap' ? ' na prohazování' : ''}`
             };
         };
         // archiveDay = minulý den z archivu: stejný obrázek jako ten den, vždy od začátku; rozehraná Skládačka dne zůstane
@@ -1350,7 +1358,7 @@
                 if (outlines.length) knownCounts.outline = outlines.map(item => item.id);
                 const plan = dailyPlan(day, flags, outlines);
                 if (!plan) throw new Error('Skládačka dne nejde sestavit');
-                const side = sideOf(DAILY_SIZE);
+                const side = sideOf(plan.size);
                 let made = null;
                 for (const [variant, id] of dailyAttempts(plan, entry)) {
                     const list = VARIANTS[variant].photo ? photoCandidates(variant) : variant === 'flag' ? flags : outlines;
@@ -1364,7 +1372,7 @@
                 // U obrysu malá vlajka z tématu Vlajky
                 const flagItem = flags.find(item => item.id === made.candidate.id);
                 const item = { ...made.candidate, art: made.art, flagImage: flagItem ? flagItem.image : null };
-                const created = createGame({ variant: made.variant, size: DAILY_SIZE, item, groups: made.groups, rng: seeded(plan.seed), daily: day });
+                const created = createGame({ variant: made.variant, size: plan.size, mode: plan.mode, item, groups: made.groups, rng: seeded(plan.seed), daily: day });
                 created.options = guessOptions(made.candidate, made.list, seeded(`${plan.seed}|tip`));
                 if (archive) {
                     created.archive = true;
@@ -1466,7 +1474,7 @@
     };
 
     return {
-        STORAGE_KEY, ART, VARIANTS, VARIANT_IDS, SIZES, SIZE_XP, GUESS_XP, MIX, CHOICES, PHOTO_IDS, MODES, DAILY_MIX_FROM, DAILY_CYCLE, PHOTO_ASPECT, cropFor, pickVariant, swap, settled, photoCandidates, DAILY_XP_CAP, HINT_AFTER, RECENT, TRAY_SCALE, SAMPLE, SAME_MAX,
+        STORAGE_KEY, ART, VARIANTS, VARIANT_IDS, SIZES, SIZE_XP, GUESS_XP, MIX, CHOICES, PHOTO_IDS, MODES, DAILY_MIX_FROM, DAILY_CYCLE, DAILY_FORMATS, dailyFormat, parOf, PHOTO_ASPECT, cropFor, pickVariant, swap, settled, photoCandidates, DAILY_XP_CAP, HINT_AFTER, RECENT, TRAY_SCALE, SAMPLE, SAME_MAX,
         DAILY_SIZE, DAILY_XP, DAILY_DAYS, DAILY_FLAG_TRIES, DAILY_KNOWN_MIN,
         MIN_KM2, MIN_FILL, parse, forDay, xpLeftToday, choose, collection, pickNext, guessOptions, shuffleOrder, createGame, placedCount, fits, place,
         hintFor, canGuess, guess, finish, dailyVariant, photoDaily, dailyPool, dailyPlan, dailyDone, dailyAttempts, seeded, pieceGroups, decodeRings, outlineArt, layoutFor, factsFor, flagCandidates, outlineCandidates, sideOf,

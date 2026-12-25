@@ -41,6 +41,11 @@
     });
 
     // Hry: meze hodnot stejné jako na serveru (minigame_results_values), nejlepší možný výsledek (best) a texty
+    // Skládačka dne: podoba hry je ve variantě (puzzle.js DAILY_FORMATS). Bez chyby = z dílků tolik tahů, kolik je dílků; při prohazování
+    // nejvýš o jeden méně, než je čtverců (jako minigame_is_best na serveru, schéma 112)
+    const PUZZLE_VARIANT = /^[a-z]{1,12}(?:-d25|-z16|-z25)?:Q\d{1,12}$/;
+    const puzzleForm = (variant) => { const [, kind, size] = /-([dz])(16|25):/.exec(String(variant || '')) || []; return { swap: kind === 'z', size: Number(size) || 16 }; };
+    const puzzlePar = (variant) => { const { swap, size } = puzzleForm(variant); return swap ? size - 1 : size; };
     const GAMES = {
         sorting: {
             id: 'sorting', title: 'Řazení dne', min: 1, max: 200, best: 1, variant: /^[a-z0-9-]{1,40}$/,
@@ -48,8 +53,9 @@
             other: 'jiná vlastnost', login: 'Po přihlášení uvidíš své pořadí dne a kolik hráčů seřadilo karty napoprvé.'
         },
         puzzle: {
-            id: 'puzzle', title: 'Skládačka dne', min: 16, max: 2000, best: 16, variant: /^[a-z]{1,12}:Q\d{1,12}$/,
-            word: (n) => plural(n, 'tah', 'tahy', 'tahů'), first: 'bez chyby', firstLong: 'Složilo bez chybného tahu',
+            id: 'puzzle', title: 'Skládačka dne', min: 1, max: 2000, best: null, variant: PUZZLE_VARIANT,
+            minOf: (variant) => (puzzleForm(variant).swap ? 1 : puzzleForm(variant).size), isBest: (n, variant) => n <= puzzlePar(variant),
+            word: (n) => plural(n, 'tah', 'tahy', 'tahů'), first: (variant) => (puzzleForm(variant).swap ? `do ${puzzlePar(variant)} tahů` : 'bez chyby'), firstLong: 'Složilo bez chybného tahu',
             other: 'jiný obrázek, třeba obrys místo fotky', login: 'Po přihlášení uvidíš své pořadí dne a kolik hráčů složilo obrázek bez chybného tahu.'
         },
         // Váhy dne: value = (odchylka v setinách procenta × 10 + zvážení) × 1000 + sekundy (vahy.js rankValue, blok 87), varianta
@@ -75,11 +81,11 @@
         if (!spec || !result) return null;
         const value = Math.floor(Number(result.value));
         const variant = String(result.variant || '');
-        if (!Number.isFinite(value) || value < spec.min || !spec.variant.test(variant)) return null;
+        if (!Number.isFinite(value) || value < spec.min || !spec.variant.test(variant) || (spec.minOf && value < spec.minOf(variant))) return null;
         return { value: Math.min(spec.max, value), variant };
     };
-    // Varianta Skládačky dne: 'flag:Q…' / 'outline:Q…'
-    const puzzleVariant = (variant, id) => `${variant}:${id}`;
+    // Varianta Skládačky dne: 'flag:Q…' (16 dílků), 'flag-d25:Q…' (25 dílků), 'flag-z16:Q…' a 'flag-z25:Q…' (prohazování)
+    const puzzleVariant = (variant, id, { size = 16, mode = 'jigsaw' } = {}) => `${variant}${mode === 'swap' ? `-z${size}` : size === 16 ? '' : `-d${size}`}:${id}`;
 
     // Shrnutí pro pruh i okno: „3. místo z 12 · napoprvé 40 % · nejlepší 1 pokus“
     const summary = (game, board, { me = true } = {}) => {
@@ -87,7 +93,7 @@
         const parts = [];
         if (me && board.me && board.me.rank) parts.push(`${board.me.rank}. místo z ${board.players}`);
         else parts.push(playersWord(board.players));
-        parts.push(`${spec.first} ${board.first_pct} %`);
+        parts.push(`${typeof spec.first === 'function' ? spec.first(board.variant || (board.me && board.me.variant) || '') : spec.first} ${board.first_pct} %`);
         if ((board.best || (board.best === 0 && spec.isBest)) && (!spec.bestShown || spec.bestShown(board.best))) parts.push(`nejlepší ${spec.word(board.best)}`);
         return parts;
     };

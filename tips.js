@@ -44,7 +44,7 @@
         { id: 'skladacka', icon: 'puzzle', after: 8, title: 'Skládačka', text: 'Na záložce Hrát mezi Režimy je Skládačka: slož slavný obraz, stavbu, zvíře nebo vlajku ze 4 až 25 dílků, nebo prohazuj čtverce. Bez časovače. Poznáš dřív, co skládáš?',
             action: { kind: 'play', label: 'Na záložku Hrát' }, used: (u) => Boolean(u.visited.puzzle) },
         // Skládačka dne (puzzle.js): kdo ji už otevřel, tip nepotřebuje
-        { id: 'skladacka-dne', icon: 'calendar-days', after: 14, title: 'Skládačka dne', text: 'Každý den čeká Skládačka dne, stejná pro všechny: 16 dílků a každý den v týdnu jiný druh obrázku. Najdeš ji nahoře na úvodu Skládačky. Za složení jednou denně +15 XP, bez časovače.',
+        { id: 'skladacka-dne', icon: 'calendar-days', after: 14, title: 'Skládačka dne', text: 'Každý den čeká Skládačka dne, stejná pro všechny: každý den v týdnu jiný druh obrázku, 16 nebo 25 kousků, z dílků nebo na prohazování. Najdeš ji nahoře na úvodu Skládačky. Za složení jednou denně +15 XP, bez časovače.',
             action: { kind: 'play', label: 'Na záložku Hrát' }, used: (u) => Boolean(u.visited.puzzleDaily) },
         { id: 'turnaj', icon: 'trophy', multi: true, account: true, after: 14, title: 'Týdenní turnaj', text: 'Každý týden začíná turnaj. Každý den se hraje jedno kolo: 10 otázek proti jednomu soupeři a kdo vyhraje, postupuje do dalšího kola. Přihlásit se můžeš na záložce Soupeři v okně Turnaje.',
             action: { kind: 'tournaments', label: 'Zobrazit' }, used: (u) => num(u.counters.tourPlayed) > 0 },
