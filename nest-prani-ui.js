@@ -26,7 +26,7 @@
         const shown = [...Prani.active(items), ...items.filter(item => item.status === 'no').slice(-2)];
         const field = room > 0 ? `<form data-wish-form class="flex flex-col gap-1.5">
                 <label for="wish-text" class="hn-ink px-1 text-[12.5px] font-black">${room === Prani.MAX ? 'Tvoje první přání' : room === 2 ? 'Tvoje druhé přání' : 'Tvoje třetí přání'}</label>
-                <div class="flex gap-1.5"><input id="wish-text" data-wish-text type="text" maxlength="${Prani.TEXT_MAX}" autocomplete="off" spellcheck="false" enterkeyhint="done" value="${esc(w.text)}" placeholder="Jméno tvora" class="hn-soft hn-ink min-h-[2.75rem] min-w-0 flex-1 rounded-xl px-3 text-[16px] font-bold"><button type="submit" data-wish-add ${w.busy ? 'disabled' : ''} class="${h.BTN} !w-auto shrink-0 !px-4">Přidat</button></div>
+                <div class="flex gap-1.5"><input id="wish-text" data-wish-text type="text" maxlength="${Prani.TEXT_MAX}" autocomplete="off" spellcheck="false" enterkeyhint="done" value="${esc(w.text)}" placeholder="Třeba krab nebo fénix" class="hn-soft hn-ink min-h-[2.75rem] min-w-0 flex-1 rounded-xl px-3 text-[16px] font-bold"><button type="submit" data-wish-add ${w.busy ? 'disabled' : ''} class="${h.BTN} !w-auto shrink-0 !px-4">Přidat</button></div>
                 <div data-wish-suggest class="flex flex-wrap gap-1.5"></div>
             </form>` : `<p data-wish-full class="hn-ink-2 px-1 text-[12.5px] font-semibold leading-snug">${closed ? 'Přání se psala do 30. prosince 23:59.' : 'Všechna tři přání máš napsaná. Do 30. prosince 23:59 je můžeš smazat a napsat jiná.'}</p>`;
         return `<div data-nest-prani class="flex flex-col gap-2">
@@ -37,7 +37,8 @@
             <p data-wish-message role="${w.error ? 'alert' : 'status'}" class="min-h-[1.1rem] px-1 text-[12.5px] font-bold leading-snug ${w.error ? 'text-red-700 dark:text-red-300' : 'text-emerald-700 dark:text-emerald-300'}">${esc(w.error || w.message || '')}</p>
         </div>`;
     };
-    const suggestHtml = (esc, names) => names.map(name => `<button type="button" data-wish-pick="${esc(name)}" class="hn-panel hn-ink min-h-[2.25rem] rounded-full px-3 text-[12.5px] font-black">${esc(name)}</button>`).join('');
+    // Nic k napovězení: ať nevypadá, že jiné jméno napsat nejde
+    const suggestHtml = (esc, names, text = '') => (!names.length && Prani.fold(text).length > 2 ? '<p data-wish-own class="hn-ink-2 px-1 text-[12px] font-semibold leading-snug">Přidat můžeš i tvora, který v nápovědě není.</p>' : '') + names.map(name => `<button type="button" data-wish-pick="${esc(name)}" class="hn-panel hn-ink min-h-[2.25rem] rounded-full px-3 text-[12.5px] font-black">${esc(name)}</button>`).join('');
 
     const create = (ctx) => {
         const { BTN, busy, deps, dialog, esc, here, img, isHome, load, Nest, pruvodce, save, today, blockers } = ctx;
@@ -50,7 +51,7 @@
         const rules = () => ({ list, have: Nest.READY_IDS.map(id => Nest.SPECIES[id].name), mine: win && win.data ? win.data.items : [] });
         const paintSuggest = () => {
             const box = doc.querySelector('#dialog-overlay [data-wish-suggest]');
-            if (box && win) box.innerHTML = suggestHtml(esc, Prani.suggest(win.text, rules()));
+            if (box && win) box.innerHTML = suggestHtml(esc, Prani.suggest(win.text, rules()), Prani.problem(win.text, rules()) ? '' : win.text);
         };
         const draw = () => {
             const overlay = dialog(TITLE, html({ BTN, esc, img }, win), onClick);

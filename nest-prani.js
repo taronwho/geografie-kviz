@@ -23,6 +23,11 @@
     const starts = (name, query) => name === query || name.startsWith(`${query} `);
     // Do tří se počítají všechna přání kromě těch, která nejdou
     const active = (items) => (items || []).filter(w => w.status !== 'no');
+    // Bájní tvorové, kteří v bájích vejce snášejí nebo k němu mají tělem blízko (ptáci, plazi, vodní obludy); plivníka, raroha a šotka si
+    // podle českých pověstí lidé vyseděli z vejce
+    const MYTHS = ['Alkonost', 'Amfisbéna', 'Bazilišek', 'Čínský drak', 'Drak', 'Dvouhlavý orel', 'Fénix', 'Garuda', 'Gryf', 'Harpyje', 'Hromový pták', 'Hydra', 'Kokatrice', 'Kraken', 'Ledový drak',
+        'Leviatan', 'Lochnesská příšera', 'Mořský had', 'Obří pavouk', 'Ohnivý drak', 'Ohnivý mlok', 'Opeřený had', 'Plivník', 'Pták Noh', 'Pták Ohnivák', 'Raroh', 'Saň', 'Simurg', 'Šotek', 'Třínohá vrána',
+        'Vodní drak', 'Wyverna', 'Zmok'].map(name => ({ name, key: fold(name), kind: 'vejce', known: true }));
     // Seznam z dat Biologie: { name, key, kind: vejce | savec | rostlina, known }
     const animals = (items) => (items || []).filter(item => item && item.n && (ANIMALS.includes(item.c) || PLANTS.includes(item.c))).map(item => {
         const f = item.f || {};
@@ -47,14 +52,14 @@
     };
     // Je tvor už ve hře (správce ho může rovnou darovat)
     const known = (text, have) => (have || []).some(name => starts(fold(name), fold(text)));
-    // Nápověda při psaní: známá zvířata napřed, jen ta, která projdou
+    // Nápověda při psaní: skutečná zvířata i bájní tvorové, známí napřed, jen ti, kteří projdou
     const suggest = (raw, ctx = {}) => {
         const key = fold(clean(raw));
         if (key.length < 2) return [];
         const seen = new Set();
-        return (ctx.list || []).filter(a => a.kind === 'vejce' && a.key !== key && a.name.length <= TEXT_MAX && (a.key.startsWith(key) || a.key.includes(` ${key}`)))
+        return [...MYTHS, ...(ctx.list || [])].filter(a => a.kind === 'vejce' && a.key !== key && a.name.length <= TEXT_MAX && (a.key.startsWith(key) || a.key.includes(` ${key}`)))
             .sort((a, b) => Number(b.key.startsWith(key)) - Number(a.key.startsWith(key)) || Number(b.known) - Number(a.known) || a.name.localeCompare(b.name, 'cs'))
             .filter(a => !seen.has(a.key) && seen.add(a.key)).slice(0, 12).filter(a => !problem(a.name, ctx)).slice(0, SUGGEST).map(a => a.name);
     };
-    return { active, animals, clean, fold, known, MAX, problem, STATUS, suggest, TEXT_MAX };
+    return { active, animals, clean, fold, known, MAX, MYTHS, problem, STATUS, suggest, TEXT_MAX };
 });

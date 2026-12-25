@@ -318,10 +318,18 @@ test('Hnízdo oddíl 119: přání nových tvorů', { skip: !chromium && 'Playwr
             await tab.waitForSelector('#dialog-overlay [data-wish-form]');
             // Savec neprojde a text v poli zůstane
             await tab.fill('#wish-text', 'Kočka');
+            assert.equal(await tab.$('[data-wish-own]'), null);
             await tab.click('[data-wish-add]');
             await tab.waitForFunction(() => /Savci se z vejce nelíhnou/.test(document.querySelector('[data-wish-message]').textContent));
             assert.equal(await tab.inputValue('#wish-text'), 'Kočka');
             await assertFit(tab, `${label}: savec`);
+            await tab.fill('#wish-text', 'fén');
+            await tab.waitForSelector('[data-wish-pick="Fénix"]');
+            await shotTo(tab, `prani-bajni-${viewport.width}`);
+            await tab.fill('#wish-text', 'Kvakolak');
+            await tab.waitForSelector('[data-wish-own]');
+            await assertFit(tab, `${label}: vlastní jméno`);
+            await shotTo(tab, `prani-vlastni-${viewport.width}`);
             // Nápověda skutečných zvířat a klepnutí na ni
             await tab.fill('#wish-text', 'kroko');
             await tab.waitForSelector('[data-wish-pick]', { timeout: 15000 });

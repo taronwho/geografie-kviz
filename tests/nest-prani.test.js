@@ -35,6 +35,10 @@ test('nápověda: skutečná zvířata, žádný savec, nejvýš čtyři', () =>
     const names = Prani.suggest('kro', { list, have });
     assert.ok(names.length > 1 && names.length <= 4 && names.some(name => /^Krokodýl/.test(name)), names.join(', '));
     assert.deepEqual(Prani.suggest('k', { list, have }), []);
+    // Bájní tvorové v nápovědě, i bez dat Biologie; každý projde kontrolou
+    assert.ok(Prani.suggest('fen', { list, have }).includes('Fénix') && Prani.suggest('bazi', {}).includes('Bazilišek') && Prani.suggest('drak', { list, have }).length === 4);
+    for (const { name } of Prani.MYTHS) assert.equal(why(name), '', name);
+    assert.match(PraniUi.suggestHtml(String, [], 'Kvakolak'), /Přidat můžeš i tvora/);
     for (const q of ['sy', 'ko', 'ps', 'tu', 'les', 've']) for (const name of Prani.suggest(q, { list, have })) assert.equal(why(name), '', name);
 });
 const h = { BTN: 'b', esc: (v) => String(v).replace(/</g, '&lt;').replace(/"/g, '&quot;'), img: () => '', INPUT: 'i', note: (t) => t, loading: (t) => t, plural: (n, a, b, c) => `${n} ${n === 1 ? a : n < 5 ? b : c}` };
