@@ -18595,9 +18595,9 @@ grant execute on function public.nest_gift_inbox(integer), public.nest_trade_inb
     public.nest_gift_send(uuid, text, text) to authenticated;
 -- ===== 107: Nic se cestou mezi hráči neztratí — KONEC BLOKU =====
 
--- ===== 113: Přání nových tvorů do Hnízda (docs/sovicka/119-prani-tvoru.md) — ZAČÁTEK BLOKU =====
+-- ===== 113: Přání tvorů do Hnízda, od schématu 114 i těch, kteří už ve hře jsou (docs/sovicka/119-prani-tvoru.md) — ZAČÁTEK BLOKU =====
 -- Hráč napíše Mudrlantovi až tři tvory, které by v Hnízdě uvítal, vlastními slovy. Správce (dev_admins) vidí přání sečtená podle tvora
--- i s přezdívkami a u tvora nastaví stav: open (čeká), plan (chystá se), done (je ve hře), no (do Hnízda nejde). Hráč svá přání čte
+-- i s přezdívkami a nastaví stav všem, nebo jednomu hráči: open (čeká), plan (chystá se), done (splněno), no (nejde). Hráč svá přání čte
 -- a mění jen přes funkce. Že se tvor líhne z vejce, kontroluje aplikace podle dat Biologie (nest-prani.js), poslední slovo má správce.
 create table if not exists public.nest_wishes (
     id bigint generated always as identity primary key,
@@ -18608,15 +18608,17 @@ create table if not exists public.nest_wishes (
     unique (user_id, key)
 );
 create index if not exists nest_wishes_key on public.nest_wishes (key);
-create table if not exists public.nest_wish_states (
-    key text primary key check (char_length(key) between 2 and 60),
-    status text not null check (status in ('plan', 'done', 'no')),
-    admin_id uuid references public.profiles (id) on delete set null,
-    updated_at timestamptz not null default now()
-);
+-- Stav má každé přání zvlášť (schéma 114), ve schématu 113 byl společný pro tvora
+alter table public.nest_wishes add column if not exists status text not null default 'open' check (status in ('open', 'plan', 'done', 'no'));
+do $$
+begin
+    if to_regclass('public.nest_wish_states') is not null then
+        update public.nest_wishes w set status = s.status from public.nest_wish_states s where s.key = w.key;
+        drop table public.nest_wish_states;
+    end if;
+end $$;
 alter table public.nest_wishes enable row level security;
-alter table public.nest_wish_states enable row level security;
-revoke all on public.nest_wishes, public.nest_wish_states from public, anon, authenticated;
+revoke all on public.nest_wishes from public, anon, authenticated;
 
 -- Stejný tvor napsaný s háčky, bez nich, velkými písmeny či s pomlčkou má stejný klíč
 create or replace function public.nest_wish_key(p text) returns text
@@ -18627,41 +18629,44 @@ language sql immutable set search_path = public as $$
         '[^a-z0-9]+', ' ', 'g'))
 $$;
 
+-- Uzávěrka přání (přání uživatele): do 30. 12. 2026 23:59 pražského času, vrací první okamžik po ní
+create or replace function public.nest_wish_until() returns timestamptz
+language sql immutable set search_path = public as $$ select timestamptz '2026-12-30 23:00:00+00' $$;
+
 create or replace function public.nest_wishes_mine() returns jsonb
 language plpgsql stable security definer set search_path = public as $$
 declare uid uuid := auth.uid();
 begin
     if uid is null then raise exception 'Přihlas se.' using errcode = '42501'; end if;
-    return jsonb_build_object('max', 3, 'items', coalesce((select jsonb_agg(jsonb_build_object('id', w.id, 'text', w.text,
-            'status', coalesce(s.status, 'open')) order by w.id)
-        from public.nest_wishes w left join public.nest_wish_states s on s.key = w.key where w.user_id = uid), '[]'::jsonb));
+    return jsonb_build_object('max', 3, 'open', now() < public.nest_wish_until(), 'items', coalesce((select jsonb_agg(jsonb_build_object('id', w.id, 'text', w.text,
+            'status', w.status) order by w.id)
+        from public.nest_wishes w where w.user_id = uid), '[]'::jsonb));
 end;
 $$;
 
--- Nové přání: do tří se počítají jen přání, která čekají nebo se chystají, takže po splnění je místo na další
+-- Nové přání jen do uzávěrky a celkem tři na hráče (i se splněnými), místo dostane zpět jen za přání, které nejde
 create or replace function public.nest_wish_add(p_text text) returns jsonb
 language plpgsql security definer set search_path = public as $$
-declare uid uuid := auth.uid(); t text := btrim(regexp_replace(coalesce(p_text, ''), '[[:space:]]+', ' ', 'g')); k text; st text;
+declare uid uuid := auth.uid(); t text := btrim(regexp_replace(coalesce(p_text, ''), '[[:space:]]+', ' ', 'g')); k text;
 begin
     if uid is null then raise exception 'Přihlas se.' using errcode = '42501'; end if;
     perform 1 from public.profiles where id = uid for update;
     if not found then raise exception 'Profil neexistuje.' using errcode = '42501'; end if;
+    if now() >= public.nest_wish_until() then raise exception 'Přání se psala do 30. prosince 23:59.' using errcode = '22023'; end if;
     k := public.nest_wish_key(t);
     if char_length(t) not between 2 and 40 or char_length(k) < 2 then raise exception 'Napiš jméno tvora, nejvýš 40 znaků.' using errcode = '22023'; end if;
     if t ~ '[[:cntrl:]<>{}@/\\:;|=]' or t ~ '[][]' then raise exception 'Napiš jen jméno tvora.' using errcode = '22023'; end if;
     if public.slova_spatne(t) then raise exception 'Tohle napsat nejde.' using errcode = '22023'; end if;
-    if exists (select 1 from public.nest_wishes w where w.user_id = uid and w.key = k) then raise exception 'Tohle přání už tu máš.' using errcode = '22023'; end if;
-    select s.status into st from public.nest_wish_states s where s.key = k;
-    if st = 'done' then raise exception 'Tenhle tvor už ve hře je.' using errcode = '22023'; end if;
-    if st = 'no' then raise exception 'Tenhle tvor do Hnízda bohužel nejde.' using errcode = '22023'; end if;
-    if (select count(*) from public.nest_wishes w left join public.nest_wish_states s on s.key = w.key
-        where w.user_id = uid and coalesce(s.status, 'open') in ('open', 'plan')) >= 3 then
+    if exists (select 1 from public.nest_wishes w where w.user_id = uid and w.key = k and w.status <> 'no') then raise exception 'Tohle přání už tu máš.' using errcode = '22023'; end if;
+    if (select count(*) from public.nest_wishes w where w.user_id = uid and w.status <> 'no') >= 3 then
         raise exception 'Přání můžeš mít nejvýš tři. Některé nejdřív smaž.' using errcode = '22023';
     end if;
-    -- Vyřízených přání si hráč nechá nejvýš sedm posledních, starší zmizí
-    delete from public.nest_wishes where id in (select w.id from public.nest_wishes w join public.nest_wish_states s on s.key = w.key
-        where w.user_id = uid and s.status in ('done', 'no') order by w.id desc offset 7);
-    insert into public.nest_wishes (user_id, key, text) values (uid, k, t);
+    -- Přání, která nejdou, si hráč nechá nejvýš sedm posledních, starší zmizí
+    delete from public.nest_wishes where user_id = uid and key = k;
+    delete from public.nest_wishes where id in (select w.id from public.nest_wishes w where w.user_id = uid and w.status = 'no' order by w.id desc offset 7);
+    -- Chystaný tvor se chystá i pro dalšího hráče
+    insert into public.nest_wishes (user_id, key, text, status)
+        values (uid, k, t, case when exists (select 1 from public.nest_wishes w where w.key = k and w.status = 'plan') then 'plan' else 'open' end);
     return public.nest_wishes_mine();
 end;
 $$;
@@ -18670,42 +18675,41 @@ create or replace function public.nest_wish_remove(p_id bigint) returns jsonb
 language plpgsql security definer set search_path = public as $$
 begin
     if auth.uid() is null then raise exception 'Přihlas se.' using errcode = '42501'; end if;
-    delete from public.nest_wishes where id = p_id and user_id = auth.uid();
+    delete from public.nest_wishes where id = p_id and user_id = auth.uid() and status <> 'done';
     return public.nest_wishes_mine();
 end;
 $$;
 
--- Přehled pro správce: tvor (nejčastější zápis), kolik hráčů si o něj řeklo, stav a kdo (nejvýš 20 jmen). Čekající napřed, pak podle počtu
+-- Přehled pro správce: tvor a stav (nejčastější zápis), kolik hráčů si o něj řeklo a kdo (nejvýš 20 jmen). Čekající napřed, pak podle počtu
 create or replace function public.dev_nest_wishes() returns jsonb
 language plpgsql stable security definer set search_path = public as $$
 begin
     perform public.nest_admin_check();
     return coalesce((select jsonb_agg(x.j order by x.o, x.n desc, x.last desc) from (
-        select count(*) n, max(w.created_at) last, case coalesce(max(s.status), 'open') when 'open' then 0 when 'plan' then 1 when 'done' then 2 else 3 end o,
-            jsonb_build_object('key', w.key, 'text', mode() within group (order by w.text), 'n', count(*), 'status', coalesce(max(s.status), 'open'),
+        select count(*) n, max(w.created_at) last, array_position(array['open', 'plan', 'done', 'no'], w.status) o,
+            jsonb_build_object('key', w.key, 'text', mode() within group (order by w.text), 'n', count(*), 'status', w.status,
                 'who', to_jsonb((array_agg(jsonb_build_object('id', p.id, 'name', p.display_name) order by w.created_at, w.id))[1:20])) j
-        from public.nest_wishes w join public.profiles p on p.id = w.user_id left join public.nest_wish_states s on s.key = w.key
-        group by w.key order by o, n desc, last desc limit 300) x), '[]'::jsonb);
+        from public.nest_wishes w join public.profiles p on p.id = w.user_id
+        group by w.key, w.status order by 3, 1 desc, 2 desc limit 300) x), '[]'::jsonb);
 end;
 $$;
 
-create or replace function public.dev_nest_wish_set(p_key text, p_status text) returns jsonb
+-- p_from = jen přání v tomto stavu (řádek přehledu), p_user = jen jeden hráč
+drop function if exists public.dev_nest_wish_set(text, text);
+create or replace function public.dev_nest_wish_set(p_key text, p_status text, p_from text default null, p_user uuid default null) returns jsonb
 language plpgsql security definer set search_path = public as $$
-declare uid uuid := public.nest_admin_check();
 begin
+    perform public.nest_admin_check();
     if p_status is null or p_status not in ('open', 'plan', 'done', 'no') then raise exception 'Neznámý stav přání.' using errcode = '22023'; end if;
-    if not exists (select 1 from public.nest_wishes where key = p_key) then raise exception 'Tohle přání už neexistuje.' using errcode = '22023'; end if;
-    if p_status = 'open' then delete from public.nest_wish_states where key = p_key;
-    else insert into public.nest_wish_states (key, status, admin_id) values (p_key, p_status, uid)
-        on conflict (key) do update set status = excluded.status, admin_id = excluded.admin_id, updated_at = now();
-    end if;
+    update public.nest_wishes set status = p_status where key = p_key and (p_from is null or status = p_from) and (p_user is null or user_id = p_user);
+    if not found then raise exception 'Tohle přání už neexistuje.' using errcode = '22023'; end if;
     return public.dev_nest_wishes();
 end;
 $$;
-revoke all on function public.nest_wish_key(text) from public, anon, authenticated;
-revoke all on function public.nest_wishes_mine(), public.nest_wish_add(text), public.nest_wish_remove(bigint), public.dev_nest_wishes(), public.dev_nest_wish_set(text, text) from public, anon;
-grant execute on function public.nest_wishes_mine(), public.nest_wish_add(text), public.nest_wish_remove(bigint), public.dev_nest_wishes(), public.dev_nest_wish_set(text, text) to authenticated;
--- ===== 113: Přání nových tvorů do Hnízda — KONEC BLOKU =====
+revoke all on function public.nest_wish_key(text), public.nest_wish_until() from public, anon, authenticated;
+revoke all on function public.nest_wishes_mine(), public.nest_wish_add(text), public.nest_wish_remove(bigint), public.dev_nest_wishes(), public.dev_nest_wish_set(text, text, text, uuid) from public, anon;
+grant execute on function public.nest_wishes_mine(), public.nest_wish_add(text), public.nest_wish_remove(bigint), public.dev_nest_wishes(), public.dev_nest_wish_set(text, text, text, uuid) to authenticated;
+-- ===== 113: Přání tvorů do Hnízda — KONEC BLOKU =====
 
 -- 81: vzácní ptáci tukan obrovský a plameňák růžový (vzacne, malba) v katalogu Hnízda (nest_admin_catalog).
 -- 82: legendární tvor Nága a Nefritové vejce (nefritove, legend: true) se vzorem Chrámová v katalogu Hnízda (nest_admin_catalog).
@@ -18777,7 +18781,9 @@ grant execute on function public.nest_wishes_mine(), public.nest_wish_add(text),
 --     a minigame_is_best v bloku 53, viz docs/sovicka/116-skladacka-dilky.md.
 -- 113: přání nových tvorů do Hnízda (nest_wishes, nest_wish_states, nest_wish_*, dev_nest_wishes, dev_nest_wish_set; export_my_data má
 --     i 'hnizdo_prani'), viz blok 113 a docs/sovicka/119-prani-tvoru.md.
+-- 114: přání i tvorů, kteří už ve hře jsou, stav má každé přání zvlášť (nest_wishes.status, bez nest_wish_states; dev_nest_wish_set umí
+--     jednoho hráče), tři na hráče do 30. 12. 2026 23:59 (nest_wish_until), změny přímo v bloku 113.
 create or replace function public.schema_version() returns integer
-language sql immutable as $$ select 113 $$;
+language sql immutable as $$ select 114 $$;
 revoke all on function public.schema_version() from public, anon;
 grant execute on function public.schema_version() to authenticated;

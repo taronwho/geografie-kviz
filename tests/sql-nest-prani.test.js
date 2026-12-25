@@ -20,7 +20,7 @@ const denied = (r, re) => { assert.notEqual(r.status, 0, `mělo selhat: ${r.stdo
 const add = (uid, text) => as(uid, `select nest_wish_add('${text.replace(/'/g, "''")}');`);
 const mine = (uid) => json(as(uid, 'select nest_wishes_mine();'));
 const list = (uid) => json(as(uid, 'select dev_nest_wishes();'));
-const set = (uid, key, status) => as(uid, `select dev_nest_wish_set('${key}', '${status}');`);
+const set = (uid, key, status, from, user) => as(uid, `select dev_nest_wish_set('${key}', '${status}', ${from ? `'${from}'` : 'null'}, ${user ? `'${user}'` : 'null'});`);
 
 test('přání tvorů v databázi', { skip: !available && 'PostgreSQL není dostupný' }, async (t) => {
     const created = psql('postgres', `create database ${dbName}`);
@@ -40,7 +40,14 @@ test('přání tvorů v databázi', { skip: !available && 'PostgreSQL není dost
     q(`insert into dev_admins (user_id) values ('${SPRAVCE}')`);
 
     await t.test('hráč: tři přání, duplicita, kontrola textu', () => {
-        assert.deepEqual(mine(JANA), { max: 3, items: [] });
+        // Uzávěrka 30. 12. 2026 23:59 v Praze; pro ostatní kroky se posune, ať test nezávisí na dnešku
+        assert.equal(q("select nest_wish_until() at time zone 'Europe/Prague'"), '2026-12-31 00:00:00');
+        const until = (when) => q(`create or replace function nest_wish_until() returns timestamptz language sql immutable as $$ select timestamptz '${when}' $$`);
+        until('2020-01-01');
+        assert.equal(mine(JANA).open, false);
+        denied(add(JANA, 'Krab'), /do 30\. prosince/);
+        until('2099-01-01');
+        assert.deepEqual(mine(JANA), { max: 3, open: true, items: [] });
         assert.equal(json(add(JANA, '  Rys   ostrovní ')).items[0].text, 'Rys ostrovní');
         denied(add(JANA, 'RYS-OSTROVNI'), /už tu máš/);
         json(add(JANA, 'Ledoun'));
@@ -52,7 +59,6 @@ test('přání tvorů v databázi', { skip: !available && 'PostgreSQL není dost
     });
     await t.test('hráč nečte tabulky, cizí přání nesmaže a správcovské funkce nemá', () => {
         denied(as(PETR, 'select * from nest_wishes;'), /permission denied/);
-        denied(as(PETR, 'select * from nest_wish_states;'), /permission denied/);
         denied(as(PETR, 'select dev_nest_wishes();'), /dev_admins/);
         denied(set(PETR, 'triceratops', 'done'), /dev_admins/);
         denied(as('', 'select nest_wishes_mine();'), /Přihlas se/);
@@ -71,16 +77,30 @@ test('přání tvorů v databázi', { skip: !available && 'PostgreSQL není dost
         assert.equal(json(set(SPRAVCE, 'triceratops', 'plan')).find(r => r.key === 'triceratops').status, 'plan');
         assert.equal(mine(JANA).items[2].status, 'plan');
         denied(add(JANA, 'Krab'), /nejvýš tři/);
-        json(set(SPRAVCE, 'triceratops', 'done'));
-        assert.equal(json(add(JANA, 'Krab')).items.length, 4, 'po splnění je místo na další přání');
-        json(as(PETR, `select nest_wish_remove(${mine(PETR).items[0].id});`));
-        denied(add(PETR, 'Triceratops'), /už ve hře je/);
-        json(set(SPRAVCE, 'krab', 'no'));
-        denied(add(PETR, 'Krab'), /bohužel nejde/);
-        json(set(SPRAVCE, 'krab', 'open'));
-        json(add(PETR, 'Krab'));
+        // Splněné jen jednomu hráči: ostatním se dál chystá a přehled má dva řádky
+        json(set(SPRAVCE, 'triceratops', 'done', 'plan', JANA));
+        assert.deepEqual(list(SPRAVCE).filter(r => r.key === 'triceratops').map(r => [r.status, r.n]), [['plan', 2], ['done', 1]]);
+        assert.equal(mine(JANA).items[2].status, 'done');
+        // Splněné se dál počítá do tří a smazat nejde; za přání, které nejde, je místo na jiné
+        denied(add(JANA, 'Krab'), /nejvýš tři/);
+        json(as(JANA, `select nest_wish_remove(${mine(JANA).items[2].id});`));
+        assert.equal(mine(JANA).items.length, 3);
+        denied(add(JANA, 'Triceratops'), /už tu máš/);
+        json(set(SPRAVCE, 'rys ostrovni', 'no'));
+        assert.equal(json(add(JANA, 'Krab')).items.length, 4);
+        denied(add(JANA, 'Rys ostrovní'), /nejvýš tři/);
+        json(set(SPRAVCE, 'triceratops', 'done', 'plan'));
+        assert.deepEqual(list(SPRAVCE).filter(r => r.key === 'triceratops').map(r => [r.status, r.n]), [['done', 3]]);
+        json(set(SPRAVCE, 'krab', 'plan'));
+        assert.equal(json(add(PETR, 'Krab')).items[1].status, 'plan', 'chystaný tvor se chystá i dalšímu hráči');
         denied(set(SPRAVCE, 'nic takového', 'plan'), /už neexistuje/);
         denied(set(SPRAVCE, 'krab', 'jiny'), /Neznámý stav/);
+    });
+    await t.test('převod ze schématu 113: stav tvora přejde na přání', () => {
+        q(`drop function dev_nest_wish_set(text, text, text, uuid); alter table nest_wishes drop column status;
+            create table nest_wish_states (key text primary key, status text not null); insert into nest_wish_states values ('ledoun', 'plan')`);
+        for (let i = 0; i < 2; i++) { const r = psql(dbName, '', path.join(__dirname, '..', 'supabase', 'aktualizace-113-na-114.sql')); assert.equal(r.status, 0, r.stderr); }
+        assert.deepEqual(mine(JANA).items.map(w => w.status), ['open', 'plan', 'open', 'open']);
     });
     await t.test('export dat a smazání účtu', () => {
         const out = json(as(JANA, 'select export_my_data();'));

@@ -1197,7 +1197,7 @@
     };
     const cleanWishes = (data) => {
         if (!data || !Array.isArray(data.items)) throw new SocialError('Přání se nepodařilo načíst. Zkus to znovu.', 502);
-        return { items: data.items.slice(0, 20).filter(row => row && Number.isSafeInteger(row.id) && wishText(row.text)).map(row => ({ id: row.id, text: wishText(row.text), status: wishStatus(row.status) })) };
+        return { open: data.open !== false, items: data.items.slice(0, 20).filter(row => row && Number.isSafeInteger(row.id) && wishText(row.text)).map(row => ({ id: row.id, text: wishText(row.text), status: wishStatus(row.status) })) };
     };
     const nestWishes = async () => cleanWishes(await wishCall('nest_wishes_mine', {}, 'Přání se nepodařilo načíst. Zkus to znovu.'));
     const nestWishAdd = async (text) => cleanWishes(await wishCall('nest_wish_add', { p_text: String(text || '').slice(0, 40) }, 'Přání se nepodařilo uložit. Zkus to znovu.'));
@@ -1210,7 +1210,7 @@
         who: (Array.isArray(row.who) ? row.who : []).slice(0, 20).map(p => ({ id: String((p && p.id) || ''), name: cleanName(p && p.name) || 'Hráč' })).filter(p => p.id)
     }));
     const devNestWishes = async () => cleanWishRows(await devMudrlant('dev_nest_wishes', {}, 'Přání se nepodařilo načíst. Zkus to znovu.'));
-    const devNestWishSet = async (key, status) => cleanWishRows(await devMudrlant('dev_nest_wish_set', { p_key: String(key), p_status: wishStatus(status) }, 'Stav se nepodařilo uložit. Zkus to znovu.'));
+    const devNestWishSet = async ({ key, status, from = null, user = null }) => cleanWishRows(await devMudrlant('dev_nest_wish_set', { p_key: String(key), p_status: wishStatus(status), p_from: from, p_user: user }, 'Stav se nepodařilo uložit. Zkus to znovu.'));
     const devNestMudrlant = async () => {
         const data = (await devMudrlant('dev_nest_mudrlant', {}, 'Přehled se nepodařilo načíst. Zkus to znovu.')) || {};
         const name = (row) => cleanName(row && row.admin) || '';
