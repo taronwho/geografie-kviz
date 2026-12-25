@@ -148,7 +148,7 @@
     const kindWord = (c) => (c && Nest.isCreatureSp(c.sp) ? Nest.SPECIES[c.sp].say || Nest.SPECIES[c.sp].short.toLowerCase() : 'sova');
     const cap = (text) => text.charAt(0).toUpperCase() + text.slice(1);
     // Na koho přetáhnout lék (4. pád): vejce, sovičku, nebo super vzácného tvora
-    const ACC = { dracek: 'dráčka', fenix: 'fénixe', axolotl: 'axolotla', tucnak: 'tučňáka', robot: 'robota Šroubka', raptor: 'raptora', pterodaktyl: 'pterodaktyla', albatros: 'albatrosa', slepice: 'slepici', pstros: 'pštrosa', ptakopysk: 'ptakopyska', hyl: 'hýlka', zelvicka: 'želvičku', lednacek: 'ledňáčka', tukan: 'tukana', plamenak: 'plameňáka', sykora: 'sýkoru', kos: 'kosa', vrabec: 'vrabce', cap: 'čápa', vlastovka: 'vlaštovku', kachna: 'kachnu', cervenka: 'červenku', stehlik: 'stehlíka', sojka: 'sojku', straka: 'straku', strakapoud: 'strakapouda', holub: 'holuba', brhlik: 'brhlíka', postolka: 'poštolku', chameleon: 'chameleona', jesterka: 'ještěrku', uzovka: 'užovku', varan: 'varana', noh: 'ptáka Noha', hipogryf: 'hipogryfa', krtnik: 'krtníka', beruska: 'berušku', naga: 'nágu', salamandra: 'salamandru', kokatrice: 'kokatrici', wyverna: 'wyvernu', amfisbaena: 'amfisbaenu', vazka: 'vážku', svetluska: 'světlušku', tarantule: 'tarantuli', rohac: 'roháče', snek: 'šneka', rumenice: 'ruměnici', tesarik: 'tesaříka', golias: 'goliáše', jezura: 'ježuru', havran: 'havrana', krkavec: 'krkavce', kareta: 'karetu', chobotnice: 'chobotnici' };
+    const ACC = { dracek: 'dráčka', fenix: 'fénixe', axolotl: 'axolotla', tucnak: 'tučňáka', robot: 'robota Šroubka', raptor: 'raptora', pterodaktyl: 'pterodaktyla', albatros: 'albatrosa', slepice: 'slepici', pstros: 'pštrosa', ptakopysk: 'ptakopyska', hyl: 'hýlka', zelvicka: 'želvičku', lednacek: 'ledňáčka', tukan: 'tukana', plamenak: 'plameňáka', sykora: 'sýkoru', kos: 'kosa', vrabec: 'vrabce', cap: 'čápa', vlastovka: 'vlaštovku', kachna: 'kachnu', cervenka: 'červenku', stehlik: 'stehlíka', sojka: 'sojku', straka: 'straku', strakapoud: 'strakapouda', holub: 'holuba', brhlik: 'brhlíka', postolka: 'poštolku', chameleon: 'chameleona', jesterka: 'ještěrku', uzovka: 'užovku', varan: 'varana', noh: 'ptáka Noha', hipogryf: 'hipogryfa', krtnik: 'krtníka', beruska: 'berušku', naga: 'nágu', salamandra: 'salamandru', kokatrice: 'kokatrici', wyverna: 'wyvernu', amfisbaena: 'amfisbaenu', garuda: 'Garudu', aruna: 'Arunu', cikavac: 'cikavace', vazka: 'vážku', svetluska: 'světlušku', tarantule: 'tarantuli', rohac: 'roháče', snek: 'šneka', rumenice: 'ruměnici', tesarik: 'tesaříka', golias: 'goliáše', jezura: 'ježuru', havran: 'havrana', krkavec: 'krkavce', kareta: 'karetu', chobotnice: 'chobotnici' };
     const cureTarget = (c) => (!c || !c.hatched ? 'vejce' : ACC[c.sp] || 'sovičku');
     // Přídavné jméno se shoduje s názvem druhu (dospělá sova, dospělý dráček), ne s pohlavím
     const adultWord = (c) => `${Nest.nounMasc(c) ? 'Dospělý' : 'Dospělá'} ${kindWord(c)}`;
@@ -1674,11 +1674,31 @@
         // 3. záblesk, jiskry a padající peříčka, 4. holátko se vyklube (s přestřelením), protřepe se a poprvé mrkne, spodní skořápka
         // se sesune a zmizí, 5. pak jméno. Při „omezit pohyb“ jen prolínání (praskliny, holátko, záblesk), bez třesení a letu.
         // Animace je v nest-lihnuti-ui.js (play), tady stav hry. -----
-        const hatchNow = () => {
+        // Volba před líhnutím (oddíl 120): nechat vejce dozrát, nebo mu pomoct ven hned
+        const askRipe = () => {
+            const T = Nest.ZRANI_TEXTS;
+            dialog(T.title, `
+                <div data-egg-ask class="flex flex-col gap-3">
+                    <p class="hn-ink text-[15px] font-bold leading-snug">${esc(T.ask)}</p>
+                    <p class="hn-ink-2 text-[14px] font-semibold leading-snug">${esc(T.choice)}</p>
+                    <button type="button" data-egg-ripe class="${BTN}">${esc(T.wait)}</button>
+                    <button type="button" data-egg-help class="${BTN_SOFT}">${esc(T.help)}</button>
+                </div>`, (event) => {
+                if (event.target.closest('[data-egg-help]')) { deps.closeDialog(); hatchNow(true); return; }
+                if (!event.target.closest('[data-egg-ripe]')) return;
+                const result = Nest.ripen(load(), today(), here());
+                deps.closeDialog();
+                if (result.ok) { save(result.state); toast(T.ripe); }
+                render();
+            });
+        };
+        const hatchNow = (helped = false) => {
             if (busy) return;
             const state = load();
             const id = hereId(state);
             if (!id || !Nest.hatchReady(state.c[id])) return;
+            // Vejce věků se napřed zeptá, jestli ho nechat dozrát (nest-zrani.js, oddíl 120)
+            if (!helped && Nest.eggAsks(state.c[id])) { askRipe(); return; }
             const result = Nest.hatch(state, today(), '', now(), here());
             if (!result.ok) return;
             busy = true;

@@ -196,6 +196,19 @@
             text: 'Suchý australský háj s vysokými blahovičníky, pruhy loupané kůry a termitištěm z červené hlíny.',
             sp: ['varan', 'jezura'], hosts: [], plan: [],
             care: { label: 'Prozkoumat termitiště', icon: 'pickaxe', text: 'Ježura v termitišti chytá termity dlouhým lepkavým jazykem. Samice varana do něj klade vejce, protože uvnitř je stálé teplo.' }
+        },
+        // Tři bájní ptáci (25. 12. 2026, oddíl 120): Garuda a Aruna jsou bratři, bydlí na jednom štítu, cikavac u úlů, kam létá pro med
+        usvit: {
+            name: 'Štít nad oblaky', short: 'Úsvit', where: 'na štítu nad oblaky', to: 'na štít nad oblaky',
+            text: 'Skalní římsa vysoko v Himálaji, nad mořem mraků, s praporky a kvetoucími pěnišníky.',
+            sp: ['garuda', 'aruna'], hosts: [], plan: [],
+            care: { label: 'Počkat na východ slunce', icon: 'sun', text: 'Chce to trpělivost. Nejdřív zrůžoví vrcholky, pak mraky a nakonec vyjde slunce.' }
+        },
+        vcelin: {
+            name: 'Kvetoucí včelín', short: 'Včelín', where: 've včelíně', to: 'do včelína',
+            text: 'Zahrada s úly pod akáty, plná jetele a levandule.',
+            sp: ['cikavac'], hosts: [], plan: [],
+            care: { label: 'Ochutnat med', icon: 'flower-2', text: 'Akátový med je světlý a dlouho zůstane tekutý. Lesní je tmavý a voní po pryskyřici.' }
         }
     };
     const DOMOV_IDS = Object.keys(DOMOVY);

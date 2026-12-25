@@ -131,6 +131,7 @@ Body obnovy:
 - `508ec138` (25. 12. 2026): nasazené odhalení karet bez načítání, stav před schématem 113 (přání nových tvorů pro Mudrlanta; schéma 112, PR #497, živě `mudrlant-830f59d`).
 - `b04187a1` (25. 12. 2026): nasazená přání nových tvorů, stav před schématem 114 (přání i tvorů ze hry, uzávěrka 30. 12.; schéma 113, PR #498, živě `mudrlant-faa2fc9`).
 - `2fe030ea` (25. 12. 2026): nasazená přání s našeptávačem, stav před otevřením duelu proti lidem všem (schéma 114, PR #502, živě `mudrlant-1f7ca39`).
+- `6f520caa` (25. 12. 2026): nasazený duel proti lidem pro všechny a 25 sekund na odpověď, stav před schématem 115 (Garuda, Aruna, cikavac; schéma 114, PR #504, živě `mudrlant-4f57c07`).
 
 ## Testy
 - **Rychlá sada před nasazením** (přání uživatele 20. 12. 2026, platí pro každou změnu): logické testy oblasti, které se změna týká (`node --test tests/<oblast>*.test.js`), testy celku `tests/source-parts.test.js`, `tests/no-ellipsis.test.js` a `tests/docs.test.js`, prohlížečový test obrazovky, na které se pracovalo, a `tests/e2e-ui-audit.test.js` (vzhled, texty, lámání). Při změně okna i `tests/e2e-dialogs-fit.test.js`. Nejvýš dva prohlížečové soubory souběžně, velký `tests/e2e-nest.test.js` samostatně.

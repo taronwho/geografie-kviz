@@ -361,6 +361,10 @@ MEZERY = {
     'zelvicka-4': [(231, 408), (306, 245), (316, 256)],
     'zelvicka-5': [(215, 414), (276, 256), (288, 265), (334, 368), (387, 372), (405, 276, 6), (406, 266), (411, 253, 6),
         (419, 258, 6)],
+    # Bájní ptáci (docs/obrazky/113-garuda-aruna-cikavac.md): mezi nohama mláďat, mezi krkem a zvednutým křídlem a pod zobákem
+    'garuda-2': [(258, 412)], 'garuda-2-kridla': [(258, 412)], 'garuda-3-kridla': [(361, 232)],
+    'aruna-2-kridla': [(174, 291)], 'aruna-3-kridla': [(254, 244), (244, 217)], 'aruna-4-kridla': [(200, 294)],
+    'cikavac-2': [(256, 412)], 'cikavac-2-kridla': [(256, 412)], 'cikavac-4-kridla': [(351, 220)],
 }
 NENI = {
     'belavy-4-kridla': [(328, 351)],

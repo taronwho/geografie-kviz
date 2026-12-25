@@ -90,6 +90,7 @@
     const HEAL_TEAM = { w: 'play', art: 'stat-vydrz', s: '{zahraj}, vrátí se každému [tvému tvorovi|tvorovi soupeře] 1 výdrž.', d: '{zahraj}, vrátí se každému [tvému tvorovi|tvorovi soupeře] na poli 1 ztracená výdrž. Kdo žádnou neztratil, nedostane nic.' };
     const HEAL_ONE = { art: 'stat-vydrz', s: '{konec} vrátí 1 výdrž jinému [tvému tvorovi|tvorovi soupeře], kterému jí chybí nejvíc.', d: '{konec} vrátí 1 výdrž jinému [tvému tvorovi|tvorovi soupeře]. Hra sama vybere toho, kterému chybí nejvíc.' };
     const GROW = { art: 'stat-vydrz', s: '{konec} se {mu} zvýší výdrž o 1.', d: '{konec} se {mu} pokaždé zvýší výdrž o 1.' };
+    const LANTERN = { art: 'lucerna-sviti', s: 'Dokud je na poli, [dostaneš|dostane soupeř] na začátku každého svého tahu 1 lucernu navíc.', x: 'Na poli [ti|soupeři] dává každý tah 1 lucernu navíc.', d: 'Dokud je na poli, [dostaneš|dostane soupeř] na začátku každého svého tahu 1 lucernu navíc.' };
     const REVEAL = [
         { w: 'play', art: 'stav-lest', s: '{zahraj}, [uvidíš Lsti soupeře|uvidí tvoje Lsti] a [jeho|tvoji] tvorové přestanou být skrytí.', d: '{zahraj}, [uvidíš, jaké Lsti má soupeř nastražené|uvidí, jaké Lsti máš nastražené]. Lsti tím nezmizí a dál se spustí.' },
         { w: 'play', art: 'stav-skryty', s: '', d: 'Skrytí tvorové [soupeře|na tvé straně] přestanou být skrytí, takže na ně [smíš|soupeř smí] hned zaútočit.' }
@@ -138,7 +139,7 @@
         raptor: [{ icon: 'swords', s: 'Když útokem porazí tvora, smí zaútočit znovu.', d: 'Když zaútočí, porazí tvora a {sam} zůstane na poli, smí ve stejném tahu zaútočit znovu. Může se to opakovat.' }],
         pterodaktyl: [hit(1)],
         axolotl: [{ art: 'stat-vydrz', s: '{konec} se {mu} vrátí všechna ztracená výdrž.' }],
-        svetluska: [{ art: 'lucerna-sviti', s: 'Dokud je na poli, [dostaneš|dostane soupeř] na začátku každého svého tahu 1 lucernu navíc.' }],
+        svetluska: [LANTERN],
         tarantule: [SLEEP],
         snek: [GROW],
         rumenice: [{ calm: true, art: 'stat-utok', s: 'Tvor, který na {nej} zaútočí, ztratí navíc 1 výdrž.', d: 'Tvor, který na {nej} zaútočí, ztratí 1 výdrž navíc k té, kterou ztratí v boji.' }],
@@ -153,6 +154,9 @@
             lost: c => c.kd, off: '[Hrdina soupeře|Tvůj hrdina] už 4 výdrže ztratil. Podruhé se to nestane.'
         }],
         salamandra: [{ art: 'stat-utok', s: '{konec} ztratí každý [tvor soupeře|tvůj tvor] 1 výdrž.', d: '{konec} ztratí každý [tvor soupeře|tvůj tvor] na poli 1 výdrž, i skrytý.' }],
+        garuda: [{ w: 'play', art: 'stat-utok', s: '{zahraj}, vybraný [tvor soupeře|tvůj tvor] ztratí 2 výdrže, plaz a obojživelník 3.', x: 'Po zahrání ztratí vybraný [tvor soupeře|tvůj tvor] 2 výdrže, plaz a obojživelník 3.', d: '{zahraj}, [vybereš|vybere si] jednoho [tvora soupeře|tvého tvora] a ten ztratí 2 výdrže. Když je to plaz nebo obojživelník, ztratí 3 výdrže.' }],
+        aruna: [LANTERN],
+        cikavac: [{ art: 'stat-vydrz', s: '{konec} vrátí [tvému hrdinovi|hrdinovi soupeře] 2 výdrže.', d: '{konec} vrátí [tvému hrdinovi|hrdinovi soupeře] 2 ztracené výdrže. Víc, než měl na začátku hry, mu nepřidá.' }],
         kokatrice: [{ calm: true, art: 'stav-spanek', s: 'Tvor, který na {nej} zaútočí, nesmí v příštím tahu útočit.', d: 'Tvor, který na {nej} zaútočí a zůstane na poli, nesmí {jeho} zaútočit.' }],
         jezura: [{ calm: true, art: 'stat-utok', s: 'Tvor, který na {nej} zaútočí, ztratí navíc 1 výdrž.', d: 'Tvor, který na {nej} zaútočí, ztratí 1 výdrž navíc k té, kterou ztratí v boji.' }]
     };

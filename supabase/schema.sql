@@ -12518,6 +12518,8 @@ language sql immutable set search_path = public as $$
                 ('kokatrice', 'super', 70, 'super', '["kralovska"]', false, true),
                 ('wyverna', 'super', 70, 'super', '["astralni"]', false, true),
                 ('amfisbaena', 'super', 70, 'super', '["porcelanova"]', false, true),
+                ('garuda', 'super', 70, 'super', '["zlatotepana"]', false, true), ('aruna', 'super', 70, 'super', '["perletova"]', false, true),
+                ('cikavac', 'super', 70, 'super', '["medova"]', false, true),
                 ('jezura', 'super', 70, 'super', '["pastelkova"]'::jsonb, false, false))
                 as s (id, tier, adult, pal, extra, season, legend)),
         'shapes', '{"ovalne-hladke": {"tier": "bezne"}, "kulate-hladke": {"tier": "bezne"}, "velke-hladke": {"tier": "bezne"},
@@ -12546,6 +12548,7 @@ language sql immutable set search_path = public as $$
             "erbovni": {"tier": "super", "sp": "kokatrice", "legend": true},
             "safirove": {"tier": "super", "sp": "wyverna", "legend": true},
             "dvojhlave": {"tier": "super", "sp": "amfisbaena", "legend": true},
+            "veku": {"tier": "super", "sp": "garuda", "alt": "aruna", "legend": true}, "uhlove": {"tier": "super", "sp": "cikavac", "legend": true},
             "vazci": {"tier": "super", "sp": "vazka"}, "svetelkujici": {"tier": "super", "sp": "svetluska"},
             "kokon": {"tier": "super", "sp": "tarantule"}, "dubove": {"tier": "super", "sp": "rohac"},
             "sneci": {"tier": "super", "sp": "snek"}, "rumenicove": {"tier": "super", "sp": "rumenice"},
@@ -12675,7 +12678,8 @@ begin
     if sp <> '' and not ((cat -> 'species') ? sp) then
         return jsonb_build_object('error', format('Neznámý nebo ještě nehotový druh: %s.', sp));
     end if;
-    if shp ? 'sp' and sp <> shp ->> 'sp' then
+    -- alt = druhý tvor z téhož vejce (Vejce věků, schéma 115): jen vylíhnutý, vejce si ho volí až před líhnutím
+    if shp ? 'sp' and sp <> shp ->> 'sp' and (p_kind = 'egg' or sp <> coalesce(shp ->> 'alt', '')) then
         return jsonb_build_object('error', format('Z vejce %s se líhne jen %s.', shape, shp ->> 'sp'));
     end if;
     if p_kind <> 'egg' and sp = '' then return jsonb_build_object('error', 'Vylíhnutý tvor potřebuje druh (sp).'); end if;
@@ -15827,14 +15831,15 @@ language sql immutable set search_path = public as $$
         ('zelvicka', 'laguna'), ('kareta', 'laguna'), ('chobotnice', 'laguna'), ('tucnak', 'kra'), ('albatros', 'utes'), ('noh', 'nebesa'), ('naga', 'lotos'), ('krtnik', 'nora'),
         ('vazka', 'jezirko'), ('svetluska', 'louka'), ('tarantule', 'prales'), ('rohac', 'kmen'),
         ('snek', 'louka'), ('rumenice', 'louka'), ('tesarik', 'kmen'), ('golias', 'prales'),
-        ('uzovka', 'zidka'), ('varan', 'haj'), ('jezura', 'haj')
+        ('uzovka', 'zidka'), ('varan', 'haj'), ('jezura', 'haj'),
+        ('garuda', 'usvit'), ('aruna', 'usvit'), ('cikavac', 'vcelin')
     ) as d (sp, domov) where d.sp = p_sp
 $$;
 revoke all on function public.nest_domov_of(text) from public, anon, authenticated;
 create or replace function public.nest_domov_ids() returns text[]
 language sql immutable set search_path = public as $$
     select array['pravek', 'jezirko', 'prales', 'zidka', 'dvorek', 'louka', 'dilna', 'hrad', 'ohen', 'sopka', 'sluj', 'stit', 'horska', 'oaza',
-        'savana', 'potok', 'laguna', 'kra', 'utes', 'nebesa', 'lotos', 'nora', 'kmen', 'haj']::text[]
+        'savana', 'potok', 'laguna', 'kra', 'utes', 'nebesa', 'lotos', 'nora', 'kmen', 'haj', 'usvit', 'vcelin']::text[]
 $$;
 revoke all on function public.nest_domov_ids() from public, anon, authenticated;
 
@@ -18783,7 +18788,9 @@ grant execute on function public.nest_wishes_mine(), public.nest_wish_add(text),
 --     i 'hnizdo_prani'), viz blok 113 a docs/sovicka/119-prani-tvoru.md.
 -- 114: přání i tvorů, kteří už ve hře jsou, stav má každé přání zvlášť (nest_wishes.status, bez nest_wish_states; dev_nest_wish_set umí
 --     jednoho hráče), tři na hráče do 30. 12. 2026 23:59 (nest_wish_until), změny přímo v bloku 113.
+-- 115: legendární Garuda a Aruna (oba z Vejce věků, tvar má i alt) a cikavac (Uhlové vejce), domovy usvit a vcelin (nest_admin_catalog,
+--     nest_admin_item, nest_domov_of, nest_domov_ids), viz docs/sovicka/120-garuda-aruna-cikavac.md.
 create or replace function public.schema_version() returns integer
-language sql immutable as $$ select 114 $$;
+language sql immutable as $$ select 115 $$;
 revoke all on function public.schema_version() from public, anon;
 grant execute on function public.schema_version() to authenticated;
