@@ -123,6 +123,7 @@ Body obnovy:
 - `7412366b` (25. 12. 2026): nasazené hry Hádej po revizi, Dobývání připravené na schéma 109 a opravení noví tvorové, stav před aktualizací databáze 108 → 109, odměnami za duel do Hnízda a oddělením postupu podle účtu (databáze ve schématu 108, PR #485, živě `mudrlant-523e9e9`).
 - `411ab49e` (25. 12. 2026): nasazené odměny do Hnízda za Karetní duel a Dobývání, stav před oddělením postupu podle účtu (schéma aplikace 109, databáze 108, PR #486, živě `mudrlant-277ad92`).
 - `170e85bb` (25. 12. 2026): nasazený postup zvlášť podle účtu (dávky 1 až 4), stav před tlačítkem „Hraje tu někdo jiný“ a opravami duelu po odhlášení (schéma aplikace 109, databáze na serveru 108, PR #487, živě `mudrlant-595adc7`).
+- `c05a20aa` (25. 12. 2026): nasazená Tajemná otázka s otevřenou klávesnicí, stav před dávkou 5 postupu podle účtu (schéma 109, PR #488, živě `mudrlant-176e622`).
 
 ## Testy
 - **Rychlá sada před nasazením** (přání uživatele 20. 12. 2026, platí pro každou změnu): logické testy oblasti, které se změna týká (`node --test tests/<oblast>*.test.js`), testy celku `tests/source-parts.test.js`, `tests/no-ellipsis.test.js` a `tests/docs.test.js`, prohlížečový test obrazovky, na které se pracovalo, a `tests/e2e-ui-audit.test.js` (vzhled, texty, lámání). Při změně okna i `tests/e2e-dialogs-fit.test.js`. Nejvýš dva prohlížečové soubory souběžně, velký `tests/e2e-nest.test.js` samostatně.
