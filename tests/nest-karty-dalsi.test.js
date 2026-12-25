@@ -61,10 +61,10 @@ test('Neobvyklá a Vzácná měly po 10 stylech: staré styly zůstanou na svýc
         assert.ok(Cards.isCardStyle(id) && !Cards.isEggStyle(id), id);
         assert.ok(!Object.keys(Cards.EGG_STYLE_TIER).includes(id), `${id}: nekoliduje s vaječným stylem`);
     }
-    // Ostatní vzácnosti beze změny
+    // Ostatní vzácnosti do čísla 126 beze změny
     const want = { zakladni: 10, obycejna: 10, epicka: 8, legendarni: 8, extremni: 8, neuveritelna: 7, mega: 17, luxus: 10 };
-    for (const [t, n] of Object.entries(want)) assert.equal(Cards.stylesIn(t).length, n, t);
-    // Šance vzácností se nemění, jen výběr stylu uvnitř vzácnosti; v albu je dosažitelných 102 (bez Luxusních)
+    for (const [t, n] of Object.entries(want)) assert.equal(Cards.stylesIn(t).filter(id => Cards.STYLE_NO[id] < 127).length, n, t);
+    // Šance vzácností se nemění, jen výběr stylu uvnitř vzácnosti; v albu je dosažitelných 226 (bez Luxusních)
     assert.deepEqual(Cards.CLASSES.sova.chances, [54.98, 25, 12, 5, 2.3, 0.6, 0.075, 0.02, 0.015, 0.01]);
     assert.equal(Cards.ALBUM_REACHABLE, 226);
 });

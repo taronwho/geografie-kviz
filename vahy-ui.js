@@ -806,6 +806,7 @@
                 render();
             }
         };
+        let previous = ''; // vlastnost minulého volného kola: další kolo vezme jiné téma
         const startPractice = async (resume = false) => {
             fromHome = false;
             const state = load();
@@ -817,10 +818,11 @@
                 const resumed = Boolean(made);
                 for (let attempt = 0; attempt < 4 && !made; attempt++) {
                     const settings = state.last;
-                    made = await V.practiceRound({ topic: settings.topic, spec: attempt === 0 ? settings.spec : '', level: settings.level, loadItems, day: today() });
+                    made = await V.practiceRound({ topic: settings.topic, spec: attempt === 0 ? settings.spec : '', level: settings.level, avoid: previous, loadItems, day: today() });
                 }
                 if (mine !== token) return;
                 if (!made) throw new Error('Váhu nejde sestavit');
+                previous = made.spec;
                 begin(made, !resumed);
                 keep();
             } catch (error) {

@@ -705,17 +705,21 @@
             return null;
         })();
     };
-    // Vlastnost pro volnou hru: daná (spec), nebo náhodná z tématu, nebo ze všech (topic 'mix')
-    const pickSpec = ({ topic = 'mix', spec = '' } = {}, rng = Math.random) => {
+    // Vlastnost pro volnou hru: daná (spec), nebo náhodná z tématu. Všechna témata (topic 'mix'): nejdřív se losuje téma, všechna
+    // mají stejnou šanci (zeměpis má dvanáct vlastností, film jednu). avoid = vlastnost minulého kola: téma (u jednoho tématu
+    // vlastnost) se nezopakuje dvakrát po sobě, pokud je z čeho vybírat (přání uživatele 25. 12. 2026)
+    const pickSpec = ({ topic = 'mix', spec = '', avoid = '' } = {}, rng = Math.random) => {
         if (PROP_BY_ID.has(spec)) return spec;
-        const list = topic && topic !== 'mix' && propsFor(topic).length ? propsFor(topic) : PROPS;
-        return list[Math.floor(rng() * list.length)].id;
+        const pick = (list, skip) => { const fresh = list.filter(one => one !== skip); const from = fresh.length ? fresh : list; return from[Math.floor(rng() * from.length)]; };
+        const before = PROP_BY_ID.get(avoid);
+        const from = topic && topic !== 'mix' && propsFor(topic).length ? topic : pick(TOPIC_IDS.filter(id => propsFor(id).length), before && before.topic);
+        return pick(propsFor(from), before).id;
     };
     // Semínko volné hry (uloží se s rozehranou hrou: ze stejného semínka a dat vznikne stejné zadání)
     const practiceSeed = (rng = Math.random) => `vahy|volna|${Date.now().toString(36)}|${Math.floor(rng() * 1e9).toString(36)}`;
-    const practiceRound = ({ topic = 'mix', spec = '', level = 'medium', seed = '', loadItems, day = '' }) => {
+    const practiceRound = ({ topic = 'mix', spec = '', level = 'medium', seed = '', avoid = '', loadItems, day = '' }) => {
         const usedSeed = seed || practiceSeed();
-        const specId = pickSpec({ topic, spec }, createSeededRandom(`${usedSeed}|vlastnost`));
+        const specId = pickSpec({ topic, spec, avoid }, createSeededRandom(`${usedSeed}|vlastnost`));
         return (async () => {
             const { items, ctx } = await itemsFor(PROP_BY_ID.get(specId), loadItems);
             return makeRound({ spec: specId, items, level: LEVEL_IDS.includes(level) ? level : 'medium', seed: usedSeed, ctx, mode: 'practice', day });
@@ -835,7 +839,8 @@
             games: count(data.games), trefy: count(data.trefy), daily, play: parsePlay(data.play),
             last: {
                 topic: last.topic === 'mix' || TOPIC_IDS.includes(last.topic) ? last.topic : 'mix',
-                spec: PROP_BY_ID.has(last.spec) ? last.spec : '',
+                // Vlastnost jen k vybranému tématu: do 25. 12. 2026 se sem ukládala i právě dohraná a Všechna témata pak hrála pořád totéž
+                spec: PROP_BY_ID.has(last.spec) && PROP_BY_ID.get(last.spec).topic === last.topic ? last.spec : '',
                 level: LEVEL_IDS.includes(last.level) ? last.level : 'medium'
             }
         };
@@ -924,7 +929,7 @@
         }
         const paid = room - left;
         const note = earned > paid ? (paid > 0 ? `Dnešní strop ${DAILY_XP_CAP} XP za volné Váhy je naplněný.` : `Dnešní strop ${DAILY_XP_CAP} XP za volné Váhy je vyčerpaný, hrát můžeš dál pro radost.`) : '';
-        return { state: { ...base, xp: state.xp + paid, last: { topic: base.last.topic, spec: round.spec, level: level.id } }, xp: { total: paid, parts, note } };
+        return { state: { ...base, xp: state.xp + paid, last: { ...base.last, level: level.id } }, xp: { total: paid, parts, note } };
     };
 
     // Řádek Vah dne na záložce Dnes: new = ještě nehráno (vlastnost dne), progress = rozehráno, done = hotovo (hodnocení a odchylka)

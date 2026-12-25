@@ -406,6 +406,12 @@ test('Hnízdo oddíl 24: 215 stylů karty, odhalení, šance a pojistka, styly k
             poklad: 'dragon', ostrovy: 'isles', atlantida: 'sunken', hodinar: 'clock', houby: 'shroom', knihovna: 'library', tresne: 'sakura', alchymie: 'alchemy', chram: 'temple', cukrarna: 'candy', portal: 'portal', karneval: 'fair',
             // 6. 12. 2026: nové Extrémně a Neuvěřitelně vzácné styly mají společnou vrstvu glint, Luxusní kovový odlesk lux
             ...Object.fromEntries(['lava', 'hlubina', 'ledovec', 'koraly', 'fatamorgana', 'cernadira', 'zatmeni', 'supernova', 'prstence', 'kometa'].map(id => [id, 'glint'])),
+            // 25. 12. 2026: malované styly 127–243, vrstva podle pozadí
+            ...Object.fromEntries('avalon pirati hrad pyramida vikingove zapad olymp tisicnoci kamennykruh ponorka expres pravek'.split(' ').map(id => [id, 'glint'])),
+            gejzir: 'obr-steam', kanon: 'obr-dust', zrcadleni: 'obr-stars', levandule: 'obr-motes', javor: 'obr-leaves', fjord: 'obr-stars', priliv: 'obr-stars',
+            svetlusky: 'obr-motes', kristaly: 'obr-stars', palac: 'obr-snow', orchideje: 'obr-petals', lastura: 'obr-bubbles', oaza: 'obr-stars', zlatyles: 'obr-gold',
+            snezitko: 'obr-snow', bubliny: 'obr-bubbles', balony: 'obr-dust', duhovymost: 'obr-stars', ohnivekvety: 'obr-embers', vlna: 'obr-bubbles',
+            klenotnice: 'obr-gold', mesicnipalac: 'obr-stars', zivly: 'obr-elements',
             ...Object.fromEntries(Cards.stylesIn('luxus').map(id => [id, 'lux'])),
             // Vaječné styly Extrémně až Mega vzácné (glint) a Luxusní (lux)
             ...Object.fromEntries(['koralove', 'polarnizare', 'galakticke', 'mesicni', 'fenixi', 'duhove'].map(id => [id, 'glint'])),

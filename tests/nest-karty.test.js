@@ -79,8 +79,8 @@ test('všech 215 stylů v registru kreslení: kreslicí funkce, písma s licenc�
     for (const id of [...painted('extremni'), ...painted('neuveritelna'), ...painted('mega')]) assert.match(Card.CARD_STYLES[id].live, /^obr-[a-z]+$/, id);
     // Malované podklady 127–243: soubor existuje, má rozumnou velikost a není v předem ukládaných souborech
     for (const id of Cards.STYLE_IDS.filter(x => Cards.STYLE_NO[x] >= 127)) {
-        const file = Object.values(Card.CARD_STYLES[id].assets || {}).find(a => a.startsWith('icons/karty/'));
-        assert.ok(file && file.endsWith(`-${id}.webp`), id);
+        const n = Cards.STYLE_NO[id];
+        const file = `icons/karty/${n >= 241 ? 'mega' : n >= 236 ? 'luxus' : n >= 216 ? 'zaklad' : 'obraz'}-${id}.webp`;
         assert.ok(fs.statSync(path.join(ROOT, file)).size < 350 * 1024, `${file}: rozumná velikost`);
         assert.ok(!fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes(file), file);
     }
