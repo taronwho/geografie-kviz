@@ -111,6 +111,9 @@ Rozhodnutí uživatele z 24. 12. 2026: když se na jednom telefonu střídají d
 - **Tip se posílá i po přihlášení, po obnovení spojení a při odhlášení**, ne až při dalším otevření Tajemné otázky.
 - **Odhlášení nejdřív odešle, co čeká** (nejvýš 2,5 s, bez sítě hned): Kvíz dne, Víkendový kvíz, tip Tajemné otázky, souboj s bossem,
   statistiky odpovědí, hlášení, Hnízdo a XP. Co se nestihne, počká v telefonu na téhož hráče (`app.js` `sendWaiting`).
+- **Dvě karty prohlížeče:** přihlášení mají společné. Kdo je přihlášený, se proto ověří před každou odeslanou odpovědí Kvízu dne a Víkendového
+  kvízu, pokusem u bosse, tipem Tajemné otázky a dávkou statistik, ne jen na začátku. Přihlásí-li se mezitím jiný účet, zbytek počká na
+  svého hráče (`tests/odeslani-dve-karty.test.js`). Dřív mohly odejít pod cizím jménem.
 - **Dobývání a statistiky odpovědí** si úložiště berou zvenku, dostávají `accountStorage` (`app.js`), který jde přes postup účtu.
 
 Co dostane druhý účet, který na telefonu už hrál (jednou, při prvním spuštění po aktualizaci):

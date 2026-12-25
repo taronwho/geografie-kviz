@@ -71,14 +71,15 @@
 
     // Odešle čekající odpovědi po dávkách (nejvýš maxBatches dávek po BATCH_MAX); jedna dávka = jedno volání databáze.
     // send(list) vrací počet započtených odpovědí, nebo null, když databáze statistiky ještě neumí (fronta pak počká na aktualizaci schématu).
+    // mine() = je pořád přihlášený účet user? Ptá se před každou dávkou, mohl se mezitím přihlásit jiný v druhé kartě prohlížeče.
     // Souběžná volání sdílí jedno odesílání, ať se dávka nepošle dvakrát. Vrací počet odeslaných odpovědí.
     let flushing = null;
-    const flushQueue = async ({ user, send, storage, maxBatches = 3 }) => {
+    const flushQueue = async ({ user, send, storage, mine = () => true, maxBatches = 3 }) => {
         if (!user || !send || !storage) return 0;
         let sent = 0;
         for (let batch = 0; batch < maxBatches; batch++) {
             const queue = readQueue(storage);
-            if (queue.user !== user || !queue.list.length) break;
+            if (queue.user !== user || !queue.list.length || !mine()) break;
             const part = queue.list.slice(0, BATCH_MAX);
             let delivered = true;
             try {

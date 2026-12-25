@@ -10985,7 +10985,7 @@
     const flushAnswerStats = () => {
         const user = statsUser();
         if (!user || navigator.onLine === false) return null;
-        return AnswerStats.flush({ user: user.id, send: (answers) => Social.submitAnswerStats(answers), storage: statsStorage() }).catch(() => {});
+        return AnswerStats.flush({ user: user.id, mine: () => { const now = statsUser(); return Boolean(now) && now.id === user.id; }, send: (answers) => Social.submitAnswerStats(answers), storage: statsStorage() }).catch(() => {});
     };
     // Dev panel: Podezřelé otázky (databáze je pustí jen účtu v dev_admins); názvy položek a možností se doplní z dat témat
     const SUSPICIOUS_TITLE = 'Podezřelé otázky';
@@ -13527,15 +13527,19 @@
     const pushQuiz = async (attempt) => {
         const user = signedUser();
         if (!attempt || !quizRanked() || attempt.owner !== user.id) return false;
+        // Každou odpověď posílá jen ten, komu patří: přihlásí-li se mezitím v jiné kartě jiný účet, zbytek počká na návrat prvního
+        const mine = () => quizRanked() && signedUser().id === user.id;
         let retried = false;
         for (;;) {
             try {
+                if (!mine()) return false;
                 if (attempt.synced < 0) {
                     const state = await Social.dailyQuizStart();
                     if (!state) return null;
                     if (!applyQuizServer(attempt, state)) return false;
                 }
                 while (attempt.synced < attempt.results.length) {
+                    if (!mine()) return false;
                     const index = attempt.synced;
                     const state = await Social.dailyQuizAnswer(attempt.day, index, attempt.results[index]);
                     if (!state) return null;
@@ -13547,7 +13551,7 @@
                 return true;
             } catch (error) {
                 // Server odpověď odmítl (má jinou, chybí mu předchozí): načte se jeho stav a zbytek se dopošle; podruhé už se nezkouší
-                if (retried || !error || !(error.status >= 400 && error.status < 500) || error.status === 401) return false;
+                if (retried || !error || !(error.status >= 400 && error.status < 500) || error.status === 401 || !mine()) return false;
                 retried = true;
                 const state = await Social.dailyQuizState().catch(() => null);
                 if (!state || !applyQuizServer(attempt, state)) return false;
@@ -14698,6 +14702,8 @@
         const user = signedUser();
         if (!bossRanked()) return Promise.resolve(null);
         if (bossSyncing) return bossSyncing;
+        // Pokus posílá jen ten, komu patří: přihlásí-li se mezitím v jiné kartě jiný účet, zbytek počká na návrat prvního
+        const mine = () => bossRanked() && signedUser().id === user.id;
         bossSyncing = (async () => {
             const state = loadBoss();
             const live = [Boss.weekOf(), Boss.weekOf(Date.now() - BOSS_GRACE_MS)];
@@ -14708,6 +14714,7 @@
             let last = null;
             for (const { week, index, attempt } of pending) {
                 if (!live.includes(week)) { patchBossAttempt(week, index, { synced: true }); continue; }
+                if (!mine()) return last;
                 try {
                     let idx = attempt.idx;
                     if (!Number.isInteger(idx)) {
@@ -14715,6 +14722,7 @@
                         if (stats === null) return null;
                         idx = Math.min(Boss.ATTEMPTS, stats.me ? stats.me.attempts : 0);
                         patchBossAttempt(week, index, { idx, owner: user.id });
+                        if (!mine()) return last;
                     }
                     const me = await Social.bossSubmit(week, idx, attempt.damage, attempt.defeated);
                     if (me === null) return null;
