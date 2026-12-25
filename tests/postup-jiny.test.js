@@ -173,6 +173,14 @@ test('Dvě karty: stará karta hry bez účtu nepíše do té, která mezitím z
     assert.equal(old.check(), true, 'načte se znovu');
     auth(box, A); open(box);
     assert.equal(old.write('mudrlant.settings', '{"stará":3}'), false, 'ani do odložené nové hry');
+    // Vezme-li si hru bez účtu nový účet v jiné kartě, stará karta už do ní nepíše a načte se znovu
+    auth(box, ''); open(box).guest();
+    const last = open(box);
+    auth(box, C);
+    const taken = open(box);
+    assert.deepEqual([taken.owner(), taken.check(), taken.mine(C)], [C, false, true]);
+    assert.deepEqual([last.write('mudrlant.settings', '{"stará":4}'), last.mine(C), last.check()], [false, false, true]);
+    auth(box, A); open(box);
     // Tlačítko v kartě, kterou mezitím vystřídala jiná, nic neudělá
     auth(box, '');
     const [one, two] = [open(box), open(box)];
@@ -379,7 +387,7 @@ test('Okno: předem řekne, co bude s postupem účtu a kde se hra najde, a zač
     assert.deepEqual(ui.row(), { attrs: 'data-ja="jiny"', title: 'Hraje tu někdo jiný', text: 'Začne načisto, postup účtu zůstane' });
     ui.open();
     const text = dialog().html.replace(/\u00a0/g, ' ');
-    assert.match(text, /Postup účtu Jana &lt;b> zůstane uložený a vrátí se po přihlášení\. Co se zahraje teď, zůstane mimo něj a najde se zase přes tohle tlačítko\./);
+    assert.match(text, /Postup účtu Jana &lt;b> zůstane uložený a vrátí se po přihlášení\. Co se zahraje teď, zůstane mimo něj a najde se zase přes tohle tlačítko\. Když se tu ale přihlásí účet, který tu ještě nehrál, hra přejde na něj\./);
     assert.equal(/style=|data-jiny-drive|data-jiny-znovu/.test(text), false);
     click('dal');
     assert.deepEqual(log, [['guest', false], ['ready'], ['close']]);

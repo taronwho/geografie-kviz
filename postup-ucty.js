@@ -265,7 +265,12 @@
         // Karta ukazuje postup toho, kdo je na řadě
         const show = () => { const rec = stored() || { uid: '', n: 0 }; page = { uid: rec.uid || rec.to || '', n: rec.n }; return page.uid; };
         // Hru bez účtu si vezme účet id, a jen on: žádný její zbytek tu nezůstane, takže se tlačítkem nedá přidat ještě dalšímu účtu
-        const take = (rec, id) => { if (rec.uid === GUEST) { drop(); if (parts.take) parts.take(); } return setOwner({ ...rec, uid: id }); };
+        // Pořadí se posune, aby se načetly znovu i ostatní karty, které hru bez účtu ještě ukazují (jinak by duel zapsaly zase pod ni)
+        const take = (rec, id) => {
+            const guest = rec.uid === GUEST;
+            if (guest) { drop(); if (parts.take) parts.take(); }
+            return setOwner({ ...rec, uid: id, n: guest ? rec.n + 1 : rec.n });
+        };
         const start = () => {
             page = null;
             stuck = false;
@@ -318,7 +323,7 @@
             const id = uid();
             if (!id || id === rec.uid) return false;
             if (!noOne(rec) || nameOf(id)) return leave();
-            if (take(rec, id)) page.uid = id;
+            if (take(rec, id)) page = { uid: id, n: owner().n };
             return false;
         };
         // Hraje tu někdo jiný: co se smí nabídnout? null = nic (někdo je přihlášený, hraje se bez účtu, běží zkouška), { back: false } = začne

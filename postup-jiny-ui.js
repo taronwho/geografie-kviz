@@ -37,7 +37,7 @@
             if (!can) return;
             const who = name();
             showDialog(TITLE, `
-                ${note(`Postup ${who ? `účtu ${escapeHtml(who)}` : 'posledního účtu'} zůstane uložený a\u00a0vrátí se po přihlášení. Co se zahraje teď, zůstane mimo něj a\u00a0najde se zase přes tohle tlačítko.`, 'data-jiny-text')}
+                ${note(`Postup ${who ? `účtu ${escapeHtml(who)}` : 'posledního účtu'} zůstane uložený a\u00a0vrátí se po přihlášení. Co se zahraje teď, zůstane mimo něj a\u00a0najde se zase přes tohle tlačítko. Když se tu ale přihlásí účet, který tu ještě nehrál, hra přejde na něj.`, 'data-jiny-text')}
                 ${can.back ? `
                 <p data-jiny-drive class="mt-3 rounded-xl bg-brand-50 px-3 py-2 text-[13px] font-semibold leading-snug text-slate-700 dark:bg-slate-800 dark:text-slate-200"><span class="font-black">Čeká tu hra bez účtu:</span> ${known(can)}</p>
                 <button type="button" data-jiny-dal class="${styles.primary} mt-3">Pokračovat v ní</button>

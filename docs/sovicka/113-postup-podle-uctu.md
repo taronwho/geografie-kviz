@@ -145,7 +145,7 @@ Vidět ho je jen po odhlášení a jen tam, kde leží postup účtu. Na Dnes ni
 - **Hra bez účtu patří někomu jinému než účtům na telefonu.** Střídá se jako další hráč s číslem `host`: má vlastní XP, dny, rekordy, odměny,
   Hnízdo, duel, počítadla i ochrany a začíná úplně načisto. S účtem, který tu postup už má, se nikdy nespojí.
 - **Okno to řekne předem:** postup účtu zůstane uložený a vrátí se po přihlášení, co se zahraje teď, zůstane mimo něj a najde se zase přes tohle
-  tlačítko. Čeká-li už dřívější hra bez účtu, okno ukáže její úroveň a kdy se naposledy hrála a nabídne pokračovat.
+  tlačítko, a že hra přejde na účet, který se tu přihlásí poprvé. Ostatní karty se pak načtou znovu (pořadí střídání `n` se posune). Čeká-li už dřívější hra bez účtu, okno ukáže její úroveň a kdy se naposledy hrála a nabídne pokračovat.
 - **Začít načisto** dřívější hru bez účtu smaže i s Hnízdem a duelem, proto až po druhém potvrzení. Účtů se to netýká.
 
 | Co se stane | Postup |

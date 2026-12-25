@@ -467,7 +467,7 @@ test('postup podle účtu: dva účty na jednom telefonu', { skip: !chromium && 
         await nav.go(tab, 'ja');
         assert.match(await tab.innerText(other), /Hraje tu někdo jiný\s+Začne načisto, postup účtu zůstane/);
         await tab.click(other);
-        assert.match((await tab.innerText('#dialog-overlay [data-jiny-text]')).replace(/\u00a0/g, ' '), /^Postup účtu Adam zůstane uložený a vrátí se po přihlášení\. Co se zahraje teď, zůstane mimo něj a najde se zase přes tohle tlačítko\.$/);
+        assert.match((await tab.innerText('#dialog-overlay [data-jiny-text]')).replace(/\u00a0/g, ' '), /^Postup účtu Adam zůstane uložený a vrátí se po přihlášení\. Co se zahraje teď, zůstane mimo něj a najde se zase přes tohle tlačítko\. Když se tu ale přihlásí účet, který tu ještě nehrál, hra přejde na něj\.$/);
         assert.deepEqual(await fits(tab), [true, true]);
         await tab.click('#dialog-overlay [data-close]');
         assert.deepEqual([plain(await swapOf(tab)), await owner(tab)], [before, A]);
