@@ -235,7 +235,7 @@ const saved = (tab) => tab.evaluate(() => JSON.parse(localStorage.getItem('mudrl
 
 // Vejde se bez posouvání: obsah i plocha, nic nepřečuhuje do stran a žádný text ve hře není menší, než má být
 const fits = (tab) => tab.evaluate(async () => {
-    await Promise.all(document.getAnimations().filter(a => a.effect && a.effect.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => {})));
+    await Promise.all(document.getAnimations().filter(a => a.playState !== 'paused' && a.effect && a.effect.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => {})));
     const main = document.getElementById('app-content');
     const over = [];
     const vh = window.innerHeight;

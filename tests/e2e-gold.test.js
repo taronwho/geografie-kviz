@@ -96,7 +96,7 @@ test('Zlatá otázka', { skip: !chromium && 'Playwright není nainstalovaný' },
     const storage = (tab, key) => tab.evaluate((key) => JSON.parse(localStorage.getItem(key) || 'null'), key);
     // Po doběhnutí úvodních animací: přetečení obsahu svisle a vodorovně
     const fits = (tab) => tab.evaluate(async () => {
-        await Promise.all(document.getAnimations().filter(animation => animation.effect && animation.effect.getComputedTiming().iterations !== Infinity).map(animation => animation.finished.catch(() => {})));
+        await Promise.all(document.getAnimations().filter(animation => animation.playState !== 'paused' && animation.effect && animation.effect.getComputedTiming().iterations !== Infinity).map(animation => animation.finished.catch(() => {})));
         const main = document.getElementById('app-content');
         return { scroll: main.scrollHeight - main.clientHeight, wide: document.documentElement.scrollWidth - document.documentElement.clientWidth };
     });

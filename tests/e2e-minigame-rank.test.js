@@ -140,7 +140,7 @@ const audit = async (tab, scene) => {
     for (const kind of Object.keys(found)) assert.deepEqual(found[kind], [], `${scene}: ${kind}`);
 };
 const settle = (tab) => tab.evaluate(async () => {
-    await Promise.all(document.getAnimations().filter(animation => animation.effect && animation.effect.getComputedTiming().iterations !== Infinity).map(animation => animation.finished.catch(() => {})));
+    await Promise.all(document.getAnimations().filter(animation => animation.playState !== 'paused' && animation.effect && animation.effect.getComputedTiming().iterations !== Infinity).map(animation => animation.finished.catch(() => {})));
 });
 const fitsScreen = async (tab, what) => {
     await settle(tab);

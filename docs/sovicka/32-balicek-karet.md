@@ -122,7 +122,7 @@ Odměna za velké úspěchy: balíček s pěti kartami tvorů, z nichž si hrá�
     - **Kreslení předem** (`nest-ui.js` `openPack` › `prepFaces`): hned po otevření okna, během čekání na roztržení, jedna karta po
       druhé s pauzou (`requestIdleCallback`), během tahu prstem se čeká; plátno 1080 × 1512 se zmenší na šířku karty podle hustoty
       pixelů a uloží jako WebP (`blob:` URL, uvolní se při dalším balíčku). Do nakreslení je na líci zástupce (dřívější líc: tvor na
-      barevném přechodu se štítkem vzácnosti tvora a jménem); otočení počká na nakreslený líc nejdéle 4 s (`nest-reveal.js` `ready`).
+      barevném přechodu se štítkem vzácnosti tvora a jménem); otočení vždy počká na nakreslený líc (`nest-reveal.js` `ready`, oddíl 118).
     - **Štítky pod kartami** (aktivní karta, jeden řádek bez přetečení): vzácnost stylu karty (Obyčejná karta až Luxusní karta,
       barvy `.hn-tier` jako v okně karty) až po otočení, vzácnost tvora (Běžný, Vzácný, Super vzácný, Legendární tvor) i před ním
       (rub ji napoví). Karta v luxusním stylu má dál kovový odlesk (`.hn-reveal-sheen`), i když styl padl losem.

@@ -90,7 +90,7 @@ const shot = async (tab, name) => { if (SHOTS) await tab.screenshot({ path: path
 const sbShot = async (tab, name) => { if (SHOTS) await tab.screenshot({ path: path.join(SHOTS, `sbirka-${name.replace(/[^a-z0-9-]+/gi, '-')}.png`) }); };
 const nestState = async (tab) => Nest.parse(await tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.hnizdo') || 'null')));
 const fits = (tab) => tab.evaluate(async () => {
-    await Promise.all(document.getAnimations().filter(a => a.effect && a.effect.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => {})));
+    await Promise.all(document.getAnimations().filter(a => a.playState !== 'paused' && a.effect && a.effect.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => {})));
     const main = document.getElementById('app-content');
     const overlay = document.getElementById('dialog-overlay');
     const panel = overlay ? [...overlay.querySelectorAll('*')].find(el => !el.matches('[data-pack-row]') && el.scrollHeight > el.clientHeight + 1 && ['auto', 'scroll'].includes(getComputedStyle(el).overflowY)) : null;
@@ -155,7 +155,7 @@ test('Balíček karet: cedulka, roztržení, karty k přejetí, otočení, volba
             assert.equal(await tab.isDisabled('[data-pack-pick]'), true, 'vybrat jde až otočenou kartu');
             // Další karta vpravo vykukuje zešedlá (po rozdání karet)
             await tab.waitForSelector('[data-pack-slot="0"][data-phase="wait"]');
-            await tab.evaluate(() => Promise.all(document.getAnimations().filter(a => a.effect && a.effect.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => {}))));
+            await tab.evaluate(() => Promise.all(document.getAnimations().filter(a => a.playState !== 'paused' && a.effect && a.effect.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => {}))));
             const peek = await tab.evaluate(() => {
                 const dialog = document.querySelector('#dialog-overlay [data-pack-row]').getBoundingClientRect();
                 const next = document.querySelector('[data-pack-slot="1"]');

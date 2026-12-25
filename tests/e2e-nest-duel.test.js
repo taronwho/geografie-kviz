@@ -29,7 +29,7 @@ const shot = async (tab, name) => { if (SHOTS) await tab.screenshot({ path: path
 // Okno i vrstva nad ním se vejdou bez posouvání, nic nečouhá z obrazovky a nikde nejsou tři tečky
 const assertFits = async (tab, label) => {
     const out = await tab.evaluate(async () => {
-        await Promise.all(document.getAnimations().filter(a => a.effect && a.effect.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => {})));
+        await Promise.all(document.getAnimations().filter(a => a.playState !== 'paused' && a.effect && a.effect.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => {})));
         const bad = [];
         const overlay = document.getElementById('dialog-overlay');
         const zoom = overlay.querySelector('.hn-zoom');

@@ -96,7 +96,7 @@ test('Bleskovka, Přežití, zvuky a vibrace', { skip: !chromium && 'Playwright 
     const shot = async (tab, name) => { if (SHOTS) await tab.screenshot({ path: path.join(SHOTS, `${name}.png`) }); };
     // Po doběhnutí úvodních animací (fade-in posouvá obsah o 10 px), nekonečné (pulz, pohupování) se nečekají
     const fits = (tab) => tab.evaluate(async () => {
-        await Promise.all(document.getAnimations().filter(animation => animation.effect && animation.effect.getComputedTiming().iterations !== Infinity).map(animation => animation.finished.catch(() => {})));
+        await Promise.all(document.getAnimations().filter(animation => animation.playState !== 'paused' && animation.effect && animation.effect.getComputedTiming().iterations !== Infinity).map(animation => animation.finished.catch(() => {})));
         const main = document.getElementById('app-content');
         return { scroll: main.scrollHeight - main.clientHeight, wide: document.documentElement.scrollWidth - document.documentElement.clientWidth };
     });
@@ -219,7 +219,7 @@ test('Bleskovka, Přežití, zvuky a vibrace', { skip: !chromium && 'Playwright 
         assert.match(await tab.getAttribute(`[data-action="mode-choice"][data-index="${second.wrong}"]`, 'class'), /ans-shake/);
         assert.match(await tab.textContent('[data-mode-question] [role="status"]'), new RegExp(`Správně je ${second.answer}`));
         // Snímek až po doběhnutí pohybu odpovědi (značky naskočí za 60 ms až 360 ms)
-        if (SHOTS) await tab.evaluate(() => Promise.all(document.getAnimations().filter(animation => animation.effect && animation.effect.getComputedTiming().iterations !== Infinity).map(animation => animation.finished.catch(() => {}))));
+        if (SHOTS) await tab.evaluate(() => Promise.all(document.getAnimations().filter(animation => animation.playState !== 'paused' && animation.effect && animation.effect.getComputedTiming().iterations !== Infinity).map(animation => animation.finished.catch(() => {}))));
         await shot(tab, 'bleskovka-chyba-390');
         // Chyba je v Mých chybách a v kartách procvičování, správná odpověď v poznaných položkách
         assert.ok((await storage(tab, 'mudrlant.mistakes')).includes(`zemepis:${second.item.q}`));

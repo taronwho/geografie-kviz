@@ -133,7 +133,7 @@ nekupuje se a nic se neztrácí.
   2,1 s) a pak se **sama otočí**. Při otočení záblesk a rozlet jisker z prostředku karty; od Vzácné točící se paprsky; od Legendární
   pomalejší dramatičtější otočení s nadzvednutím (1,5 s), velký záblesk a stoupající jiskry; u dvou nejvyšších vzácností navíc
   **déšť jisker** (Extrémně vzácná zlatý, Neuvěřitelně vzácná duhový) a nápis vzácnosti. **Klepnutí urychlí**: během příletu a záře
-  kartu hned otočí, během otočení ho zrychlí. Otočení počká na nakreslený líc (nejdéle 4 s). Fáze jsou v `data-phase` (fly, charge,
+  kartu hned otočí, během otočení ho zrychlí. Otočení vždy počká na nakreslený líc (oddíl 118). Fáze jsou v `data-phase` (fly, charge,
   flip, done), animace jen transform a opacity; při **„omezit pohyb“** karta nepřiletí ani se netřese, rub chvíli stále září a pak
   se rub a líc prolnou. Navazuje na proměnu tvora (`nest-promena.js`, oddíl 26): nejdřív proměna, pak okno Dospělost s odhalením.
   Pod kartou styl, vzácnost a „Šance na tuto vzácnost byla X %“, tlačítka Do alba a Karta (u milníku Nechat starou a Vzít novou).

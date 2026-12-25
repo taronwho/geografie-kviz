@@ -18,7 +18,7 @@ const SCREENS = [[360, 640, 'light'], [360, 640, 'dark'], [390, 780, 'light'], [
 const NEWS = '#news-dialog[data-news="duel-2026-12"]';
 // Hráč, který už někdy hrál. V automatických testech se okno ukáže jen s mudrlant.newsTest
 const PLAYED = { 'mudrlant.newsTest': 1, 'mudrlant.progress': { xp: 900, counters: { days: 4, lastDay: '2026-12-20' } } };
-const settled = (tab) => tab.evaluate(() => Promise.all(document.getAnimations().filter(a => a.effect && a.effect.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => {}))));
+const settled = (tab) => tab.evaluate(() => Promise.all(document.getAnimations().filter(a => a.playState !== 'paused' && a.effect && a.effect.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => {}))));
 
 test('Soupeři bez účtu: dlaždice Karetní duel přes celou šířku nad přihlášením, vejde se a otevře duel', { skip }, async (t) => {
     const browser = await launch();
