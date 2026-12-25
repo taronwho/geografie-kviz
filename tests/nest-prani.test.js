@@ -22,6 +22,12 @@ test('savci, rostliny a prázdný či divný text neprojdou', () => {
     for (const bad of ['<b>krab</b>', 'krab@web.cz', 'https://krab.cz']) assert.match(why(bad), /Napiš jen jméno/);
     assert.notEqual(why('kurva'), '');
 });
+// Žádný tvor z vejce nesmí být odmítnutý omylem: všechna jména z dat, i s přehozenými slovy a bez načtených dat
+test('každé zvíře z vejce v datech Biologie projde', () => {
+    const wrong = [];
+    for (const a of list.filter(x => x.kind === 'vejce')) for (const name of [a.name, a.name.split(' ').reverse().join(' ')]) if (why(name) || Prani.problem(name)) wrong.push(name);
+    assert.deepEqual(wrong, []);
+});
 test('tvor, který už ve hře je, projde, stejné přání podruhé ne', () => {
     for (const name of [...have, 'sojka obecna', 'Tučňák']) assert.equal(why(name), '', name);
     assert.equal(why('Krab', [{ text: 'Krab', status: 'no' }]), '', 'přání, které nešlo, jde napsat znovu');
@@ -37,7 +43,7 @@ test('nápověda: skutečná zvířata, žádný savec, nejvýš čtyři', () =>
     assert.deepEqual(Prani.suggest('k', { list, have }), []);
     // Bájní tvorové v nápovědě, i bez dat Biologie; každý projde kontrolou
     assert.ok(Prani.suggest('fen', { list, have }).includes('Fénix') && Prani.suggest('bazi', {}).includes('Bazilišek') && Prani.suggest('drak', { list, have }).length === 4);
-    for (const { name } of Prani.MYTHS) assert.equal(why(name), '', name);
+    for (const { name } of [...Prani.MYTHS, ...Prani.COMMON]) assert.equal(why(name), '', name);
     assert.match(PraniUi.suggestHtml(String, [], 'Kvakolak'), /Přidat můžeš i tvora/);
     for (const q of ['sy', 'ko', 'ps', 'tu', 'les', 've']) for (const name of Prani.suggest(q, { list, have })) assert.equal(why(name), '', name);
 });

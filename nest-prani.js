@@ -28,6 +28,9 @@
     const MYTHS = ['Alkonost', 'Amfisbéna', 'Bazilišek', 'Čínský drak', 'Drak', 'Dvouhlavý orel', 'Fénix', 'Garuda', 'Gryf', 'Harpyje', 'Hromový pták', 'Hydra', 'Kokatrice', 'Kraken', 'Ledový drak',
         'Leviatan', 'Lochnesská příšera', 'Mořský had', 'Obří pavouk', 'Ohnivý drak', 'Ohnivý mlok', 'Opeřený had', 'Plivník', 'Pták Noh', 'Pták Ohnivák', 'Raroh', 'Saň', 'Simurg', 'Šotek', 'Třínohá vrána',
         'Vodní drak', 'Wyverna', 'Zmok'].map(name => ({ name, key: fold(name), kind: 'vejce', known: true }));
+    // Běžná jména, která v datech Biologie nejsou nebo jsou jen pod odborným názvem
+    const COMMON = ['Dinosaurus', 'Dodo', 'Hvězdice mořská', 'Ježek mořský', 'Koník mořský', 'Kohout', 'Kuře', 'Langusta', 'Medúza', 'Mnohonožka', 'Mořská hvězdice', 'Mořská sasanka', 'Mořský ježek',
+        'Mořský koník', 'Mosasaurus', 'Pakobylka', 'Pterodaktyl', 'Slepice', 'Šnek', 'T-rex', 'Tarantule', 'Zebřička'].map(name => ({ name, key: fold(name), kind: 'vejce', known: true }));
     // Seznam z dat Biologie: { name, key, kind: vejce | savec | rostlina, known }
     const animals = (items) => (items || []).filter(item => item && item.n && (ANIMALS.includes(item.c) || PLANTS.includes(item.c))).map(item => {
         const f = item.f || {};
@@ -45,7 +48,8 @@
         const hits = list.filter(a => a.kind !== 'rostlina' && starts(a.key, key));
         const lays = hits.some(a => a.kind === 'vejce');
         const own = have.find(name => starts(fold(name), key));
-        if (own) return '';
+        // Ježek mořský a podobná jména, která jen znějí jako savec
+        if (own || COMMON.some(a => a.key === key)) return '';
         if (!lays && (hits.length || MAMMALS.includes(key.split(' ')[0]) || list.some(a => a.kind === 'savec' && starts(key, a.key)))) return 'Savci se z vejce nelíhnou. Zkus ptáka, plaza, dinosaura, rybu nebo brouka.';
         if (!hits.length && list.some(a => a.kind === 'rostlina' && a.key === key)) return 'Tohle není zvíře. Zkus tvora, který se líhne z vejce.';
         return '';
@@ -57,9 +61,9 @@
         const key = fold(clean(raw));
         if (key.length < 2) return [];
         const seen = new Set();
-        return [...MYTHS, ...(ctx.list || [])].filter(a => a.kind === 'vejce' && a.key !== key && a.name.length <= TEXT_MAX && (a.key.startsWith(key) || a.key.includes(` ${key}`)))
+        return [...COMMON, ...MYTHS, ...(ctx.list || [])].filter(a => a.kind === 'vejce' && a.key !== key && a.name.length <= TEXT_MAX && (a.key.startsWith(key) || a.key.includes(` ${key}`)))
             .sort((a, b) => Number(b.key.startsWith(key)) - Number(a.key.startsWith(key)) || Number(b.known) - Number(a.known) || a.name.localeCompare(b.name, 'cs'))
             .filter(a => !seen.has(a.key) && seen.add(a.key)).slice(0, 12).filter(a => !problem(a.name, ctx)).slice(0, SUGGEST).map(a => a.name);
     };
-    return { active, animals, clean, fold, known, MAX, MYTHS, problem, STATUS, suggest, TEXT_MAX };
+    return { active, animals, clean, COMMON, fold, known, MAX, MYTHS, problem, STATUS, suggest, TEXT_MAX };
 });
