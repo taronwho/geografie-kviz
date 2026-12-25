@@ -13,7 +13,7 @@
     if (!C || !C.MEGA_KIT) return;
     const { W, H, fam, text, textWidth, fitSize, paragraph, roundRect, sparkle, starPath, shadow, noShadow, linear, radial, TRAIT_ORDER, TRAIT_NAMES, starText, textsOf } = C.helpers;
     const { drawMega, glow } = C.MEGA_KIT;
-    const Cards = root.MudrlantNestCards;
+    const Cards = root.MudrlantNestCards || (typeof module === 'object' && module.exports ? require('./nest-cards.js') : null);
     const F = (key, size, color, extra = {}) => {
         const def = C.FONTS[key];
         return { family: fam(key, 'sans'), weight: Number(String(def.weight).split(' ')[0]) || 400, style: def.style, size, color, ...extra };
