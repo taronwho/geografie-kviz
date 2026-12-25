@@ -6720,6 +6720,8 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 :is(.du-hand[data-rows="2"], .dv-low) [data-up="5"] > .dk-alb { top: -2.5em; }
 :is(.du-hand[data-rows="2"], .dv-low) [data-up="6"] > .dk-alb { top: -3em; }
 :is(.du-hand[data-rows="2"], .dv-low) [data-up="7"] > .dk-alb { top: -3.5em; }
+:is(.du-hand[data-rows="2"], .dv-low) [data-up="8"] > .dk-alb { top: -4em; }
+:is(.du-hand[data-rows="2"], .dv-low) [data-up="10"] > .dk-alb { top: -5em; }
 :is(.du-hand[data-rows="2"], .dv-low) [data-up="11"] > .dk-alb { top: -5.5em; }
 :is(.du-hand[data-rows="2"], .dv-low) [data-up="12"] > .dk-alb { top: -6em; }
 :is(.du-hand[data-rows="2"], .dv-low) [data-up="13"] > .dk-alb { top: -6.5em; }

@@ -12563,7 +12563,18 @@ language sql immutable set search_path = public as $$
             "supernova", "prstence", "kometa", "chrom", "zlato", "stribro", "platina", "obsidian", "perlet", "ruzovezlato", "karbon",
             "mramor", "titan", "intarzie", "terakota", "sgrafito", "med", "svetr", "krajka", "filigran", "lak", "tapiserie", "hedvabi",
             "malachit", "poklad", "ostrovy", "atlantida", "hodinar", "houby", "knihovna", "tresne", "alchymie", "chram", "cukrarna", "portal",
-            "karneval"]'::jsonb,
+            "karneval",
+            "gejzir", "kanon", "zrcadleni", "levandule", "javor", "fjord", "priliv", "svetlusky", "kristaly", "palac", "orchideje",
+            "lastura", "oaza", "zlatyles", "snezitko", "bubliny", "balony", "duhovymost", "ohnivekvety", "vlna", "avalon",
+            "pirati", "hrad", "pyramida", "vikingove", "zapad", "olymp", "tisicnoci", "kamennykruh", "ponorka", "expres", "pravek",
+            "carodej", "stanice", "vzducholod", "stinohra", "sklarna", "observator", "benatky", "korunystromu", "labyrint", "vily",
+            "dul", "zenzahrada", "divadlo", "tus", "herbar", "lekniny", "kintsugi", "secese", "freska", "astrolab", "terarium",
+            "hracistrojek", "keramika", "kuze", "prouti", "macrame", "kovani", "kachle", "pernik", "batika", "plst", "oblazky",
+            "vosk", "quilling", "pisek", "rezba", "smalt", "pohlednice", "jizdenka", "kalendar", "recept", "noty", "krizovka",
+            "obalka", "karton", "nastenka", "milimetr", "negativ", "fotoalbum", "samolepky", "krida", "vodovky", "knofliky",
+            "prosivani", "dzinovina", "puzzle", "kostky", "jezero", "reka", "plaz", "poust", "ostrov", "zahrada", "sad", "vinice",
+            "mokrad", "skaly", "jeskyne", "dest", "duha", "mlha", "svitani", "soumrak", "jaro", "leto", "podzim", "zima",
+            "diamant", "lapis", "damasek", "cernaperla", "nefrit", "klenotnice", "mesicnipalac", "zivly"]'::jsonb,
         'egg_styles', '["mechove", "slamene", "snezne", "poustni", "rakosove", "krmitko", "orli", "prales", "hvezdne", "zlate", "lucni",
             "strecha", "podzimni", "kvetinac", "mapove", "majak", "hodinove", "sopecne", "krystalove", "rajske", "koralove", "polarnizare",
             "galakticke", "mesicni", "fenixi", "duhove", "klenotnicke", "sametove"]'::jsonb,
@@ -18792,7 +18803,8 @@ grant execute on function public.nest_wishes_mine(), public.nest_wish_add(text),
 -- 115: legendární Garuda a Aruna (oba z Vejce věků, tvar má i alt) a cikavac (Uhlové vejce), domovy usvit a vcelin (nest_admin_catalog,
 --     nest_admin_item, nest_domov_of, nest_domov_ids), viz docs/sovicka/120-garuda-aruna-cikavac.md.
 -- 116: dvanáct nových Mega vzácných stylů karet (poklad až karneval) v katalogu Hnízda (nest_admin_catalog), viz docs/sovicka/24-styly-karet.md.
+-- 117: sto sedmnáct nových stylů karet všech vzácností (čísla 127 až 243) v katalogu Hnízda (nest_admin_catalog), viz docs/sovicka/24-styly-karet.md.
 create or replace function public.schema_version() returns integer
-language sql immutable as $$ select 116 $$;
+language sql immutable as $$ select 117 $$;
 revoke all on function public.schema_version() from public, anon;
 grant execute on function public.schema_version() to authenticated;

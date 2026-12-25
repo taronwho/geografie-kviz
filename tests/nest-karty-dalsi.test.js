@@ -49,9 +49,9 @@ const stubCtx = () => {
 const creature = (extra = {}) => ({ eg: { s: 'ovalne-hladke', c: 'kremova' }, sp: 'sycek', got: ago(90), hatched: ago(83), grown: [], gn: 70, boost: [], done: {}, sick: {}, cured: {}, name: 'Pírko', nameAt: 1, pet: '', w: 'forest', at: 2, adult: ago(13), end: '', endDay: '', endCare: '', pe: -1, peAt: 0, sb: { m: 4, o: 4, h: 4, p: 4 }, ...extra });
 const base = (c, extra = {}) => ({ v: Nest.VERSION, seed: 'dalsiseed', start: ago(100), offer: { n: 0, next: '' }, c, x: {}, g: { 'test|start': { d: ago(2), f: 1000 } }, dev: {}, sits: {}, base: { before: '', f: 0, i: {}, better: '' }, me: 'dtest', play: { d: '', n: 0 }, ...extra });
 
-test('Neobvyklá a Vzácná mají po 10 stylech: staré styly zůstanou na svých místech, nové jsou na konci (čísla 104–114)', () => {
+test('Neobvyklá a Vzácná měly po 10 stylech: staré styly zůstanou na svých místech, nové jsou na konci (čísla 104–114)', () => {
     for (const tier of ['neobvykla', 'vzacna']) {
-        assert.deepEqual(Cards.stylesIn(tier), [...OLD[tier], ...NEW[tier]], tier);
+        assert.deepEqual(Cards.stylesIn(tier).slice(0, 10), [...OLD[tier], ...NEW[tier]], tier); // malované styly z 25. 12. 2026 jsou až za nimi
         for (const id of NEW[tier]) assert.equal(Cards.tierOf(id), tier, id);
     }
     assert.deepEqual(NEW_IDS.map(id => Cards.STYLE_NO[id]), Array.from({ length: 11 }, (_, k) => 104 + k));
@@ -66,7 +66,7 @@ test('Neobvyklá a Vzácná mají po 10 stylech: staré styly zůstanou na svýc
     for (const [t, n] of Object.entries(want)) assert.equal(Cards.stylesIn(t).length, n, t);
     // Šance vzácností se nemění, jen výběr stylu uvnitř vzácnosti; v albu je dosažitelných 102 (bez Luxusních)
     assert.deepEqual(Cards.CLASSES.sova.chances, [54.98, 25, 12, 5, 2.3, 0.6, 0.075, 0.02, 0.015, 0.01]);
-    assert.equal(Cards.ALBUM_REACHABLE, 114);
+    assert.equal(Cards.ALBUM_REACHABLE, 226);
 });
 
 test('nové styly v registru kreslení: jména, vzácnost a číslo z tabulky, písma s licencí, bez živé vrstvy a bez obrázků', () => {
@@ -88,7 +88,7 @@ test('nové styly v registru kreslení: jména, vzácnost a číslo z tabulky, p
     // Každý nový styl má jiné písmo jména nebo jinou dvojici písem, ať se od sebe na první pohled liší
     const pairs = NEW_IDS.map(id => Card.CARD_STYLES[id].fonts.slice(0, 2).join('+'));
     assert.equal(new Set(pairs).size, pairs.length, pairs.join(', '));
-    const src = fs.readFileSync(path.join(ROOT, 'nest-card-dalsi.js', 'nest-card-obrazy.js'), 'utf8');
+    const src = fs.readFileSync(path.join(ROOT, 'nest-card-dalsi.js'), 'utf8');
     assert.doesNotMatch(src, /https?:\/\/|…|\.\.\.'|icons\/|ctx\.filter|style="/);
 });
 
@@ -135,16 +135,16 @@ test('staré karty si styl nechají: los, sbírka stylů, karty vajec i Sbírka 
 test('nový soubor se načte po stylech, na kterých staví, a je v sw.js, index.html, pages.yml i tailwind.config.js', () => {
     const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
     const at = (f) => html.indexOf(`<script src="${f}" defer></script>`);
-    assert.ok(at('nest-card-dalsi.js', 'nest-card-obrazy.js') > at('nest-card-more.js') && at('nest-card-more.js') > 0, 'po nest-card-more.js (MORE_KIT)');
-    assert.ok(at('nest-card-dalsi.js', 'nest-card-obrazy.js') > at('nest-card.js') && at('nest-card.js') > 0);
-    assert.ok(at('nest-card-dalsi.js', 'nest-card-obrazy.js') < at('nest-cards-ui.js'), 'před ovladačem karet');
+    assert.ok(at('nest-card-dalsi.js') > at('nest-card-more.js') && at('nest-card-more.js') > 0, 'po nest-card-more.js (MORE_KIT)');
+    assert.ok(at('nest-card-dalsi.js') > at('nest-card.js') && at('nest-card.js') > 0);
+    assert.ok(at('nest-card-dalsi.js') < at('nest-cards-ui.js'), 'před ovladačem karet');
     assert.match(fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8'), /'nest-card-dalsi\.js'/);
     assert.match(fs.readFileSync(path.join(ROOT, '.github/workflows/pages.yml'), 'utf8'), / nest-card-dalsi\.js /);
     assert.match(fs.readFileSync(path.join(ROOT, 'tailwind.config.js'), 'utf8'), /'\.\/nest-card-dalsi\.js'/);
     // Bez nest-card-more.js (MORE_KIT) se nic nezapíše a nespadne
     global.self = { MudrlantNestCard: { ...Card, MORE_KIT: undefined, addStyles: () => assert.fail('bez kostry se nic nezapíše') }, MudrlantNestCards: Cards };
-    delete require.cache[require.resolve('../nest-card-dalsi.js', '../nest-card-obrazy.js')];
-    assert.doesNotThrow(() => require('../nest-card-dalsi.js', '../nest-card-obrazy.js'));
+    delete require.cache[require.resolve('../nest-card-dalsi.js')];
+    assert.doesNotThrow(() => require('../nest-card-dalsi.js'));
     delete global.self;
 });
 

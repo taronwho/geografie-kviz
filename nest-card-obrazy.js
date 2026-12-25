@@ -269,26 +269,26 @@
     // ---------- Papírky: Obyčejná ----------
     // [jméno, písma, barva papíru, inkoust, zvýraznění, pata, značka, uchycení papírku (paska, spendlik, steh, nic), velikost]
     const PAPER = {
-        pohlednice: ['Pohlednice', 'cav', '#fffaf0', '#2f3a4c', '#c8423a', 0.61, 'kruh', 'paska'],
-        jizdenka: ['Stará jízdenka', 'str', '#f3ecd6', '#23402f', '#2f7a52', 0.61, 'ctverec', 'nic'],
-        kalendar: ['Trhací kalendář', 'alf', '#fffaf0', '#33261c', '#c2302a', 0.61, 'slunce', 'nic'],
-        recept: ['Rodinný recept', 'cav', '#fff6df', '#4a2c18', '#b8622a', 0.61, 'srdce', 'paska'],
-        noty: ['Notový papír', 'ele', '#fbf2dc', '#33261c', '#b2566a', 0.61, 'kruh', 'nic'],
-        krizovka: ['Křížovka', 'str', '#fffdf6', '#1c1c1e', '#d0801a', 0.61, 'ctverec', 'nic'],
-        obalka: ['Dopis v obálce', 'cav', '#fffaf0', '#3a2418', '#8a2434', 0.61, 'kosoctverec', 'nic'],
-        karton: ['Kartonové divadlo', 'rup', '#f2dfc2', '#42301e', '#a8622a', 0.61, 'hvezda', 'paska'],
-        nastenka: ['Korková nástěnka', 'rup', '#fff9e0', '#3a2a1a', '#d03a3a', 0.61, 'kruh', 'spendlik'],
-        milimetr: ['Milimetrový papír', 'str', '#fff3ea', '#4a2a22', '#d0603a', 0.61, 'kosoctverec', 'nic'],
-        negativ: ['Filmový pás', 'pla', '#fbeed4', '#3a2210', '#b0561a', 0.61, 'ctverec', 'nic'],
-        fotoalbum: ['Rodinné album', 'ele', '#fbf4e4', '#3a2a20', '#8a5a34', 0.61, 'list', 'paska'],
-        samolepky: ['Sešit se samolepkami', 'sha', '#ffffff', '#4a3a6a', '#e85a9a', 0.61, 'srdce', 'paska'],
-        krida: ['Křídou na chodníku', 'sha', '#f4f4f0', '#36383c', '#3a8ac0', 0.61, 'hvezda', 'paska'],
-        vodovky: ['Vodovky', 'cav', '#ffffff', '#2c3a5c', '#e0507a', 0.61, 'kapka', 'paska'],
-        knofliky: ['Krabička knoflíků', 'fra', '#fffaf0', '#4a3222', '#c8443a', 0.61, 'kruh', 'steh'],
-        prosivani: ['Prošívaná deka', 'fra', '#fffbf2', '#2c3a58', '#c23a4a', 0.61, 'ctverec', 'steh'],
-        dzinovina: ['Džínovina', 'alf', '#fbf3e2', '#1f3558', '#d0782a', 0.61, 'hvezda', 'steh'],
-        puzzle: ['Rozsypané puzzle', 'buc', '#fffaf0', '#2f4a34', '#3a8a5a', 0.61, 'ctverec', 'nic'],
-        kostky: ['Stavebnice', 'buc', '#ffffff', '#1f2c4a', '#d8342c', 0.61, 'ctverec', 'nic']
+        pohlednice: ['Pohlednice', 'cav', '#fffaf0', '#2f3a4c', '#c8423a', 0.592, 'kruh', 'paska'],
+        jizdenka: ['Stará jízdenka', 'str', '#f3ecd6', '#23402f', '#2f7a52', 0.592, 'ctverec', 'nic'],
+        kalendar: ['Trhací kalendář', 'alf', '#fffaf0', '#33261c', '#c2302a', 0.592, 'slunce', 'nic'],
+        recept: ['Rodinný recept', 'cav', '#fff6df', '#4a2c18', '#b8622a', 0.592, 'srdce', 'paska'],
+        noty: ['Notový papír', 'ele', '#fbf2dc', '#33261c', '#b2566a', 0.592, 'kruh', 'nic'],
+        krizovka: ['Křížovka', 'str', '#fffdf6', '#1c1c1e', '#d0801a', 0.592, 'ctverec', 'nic'],
+        obalka: ['Dopis v obálce', 'cav', '#fffaf0', '#3a2418', '#8a2434', 0.592, 'kosoctverec', 'nic'],
+        karton: ['Kartonové divadlo', 'rup', '#f2dfc2', '#42301e', '#a8622a', 0.592, 'hvezda', 'paska'],
+        nastenka: ['Korková nástěnka', 'rup', '#fff9e0', '#3a2a1a', '#d03a3a', 0.592, 'kruh', 'spendlik'],
+        milimetr: ['Milimetrový papír', 'str', '#fff3ea', '#4a2a22', '#d0603a', 0.592, 'kosoctverec', 'nic'],
+        negativ: ['Filmový pás', 'pla', '#fbeed4', '#3a2210', '#b0561a', 0.592, 'ctverec', 'nic'],
+        fotoalbum: ['Rodinné album', 'ele', '#fbf4e4', '#3a2a20', '#8a5a34', 0.592, 'list', 'paska'],
+        samolepky: ['Sešit se samolepkami', 'sha', '#ffffff', '#4a3a6a', '#e85a9a', 0.592, 'srdce', 'paska'],
+        krida: ['Křídou na chodníku', 'sha', '#f4f4f0', '#36383c', '#3a8ac0', 0.592, 'hvezda', 'paska'],
+        vodovky: ['Vodovky', 'cav', '#ffffff', '#2c3a5c', '#e0507a', 0.592, 'kapka', 'paska'],
+        knofliky: ['Krabička knoflíků', 'fra', '#fffaf0', '#4a3222', '#c8443a', 0.592, 'kruh', 'steh'],
+        prosivani: ['Prošívaná deka', 'fra', '#fffbf2', '#2c3a58', '#c23a4a', 0.592, 'ctverec', 'steh'],
+        dzinovina: ['Džínovina', 'alf', '#fbf3e2', '#1f3558', '#d0782a', 0.592, 'hvezda', 'steh'],
+        puzzle: ['Rozsypané puzzle', 'buc', '#fffaf0', '#2f4a34', '#3a8a5a', 0.592, 'ctverec', 'nic'],
+        kostky: ['Stavebnice', 'buc', '#ffffff', '#1f2c4a', '#d8342c', 0.592, 'ctverec', 'nic']
     };
     const drawPaper = (id) => (ctx, d, A) => {
         const [, fk, paper, ink, accent, foot, shape, fix, size = 500] = PAPER[id];
@@ -313,19 +313,19 @@
         ctx.save(); shadow(ctx, 'rgba(0,0,0,.35)', 10, 0, 4); roundRect(ctx, 540 - lw / 2, 54, lw, 44, 8); ctx.fillStyle = ink; ctx.fill(); ctx.restore();
         text(ctx, label, 541.5, 84, lf, 'center');
         // Dva papírky s údaji
-        slip(300, 1282, 456, 372, -1.1, false, () => {
+        slip(300, 1270, 456, 392, -1.1, false, () => {
             const hf = F(f.head, 22, accent, { weight: 700, spacing: 3 });
             text(ctx, 'VLASTNOSTI', 34, 58, hf);
             const pip = mark(shape, { k: 0.84, glowing: false, rim: ink, off: ink, dark: 'rgba(0,0,0,.04)' });
             TRAIT_ORDER.forEach((tr, k) => {
-                const y = 78 + k * 70;
+                const y = 84 + k * 74;
                 const nf = F(f.body, 32, ink, { weight: 700 });
                 text(ctx, TRAIT_NAMES[tr], 34, y + 40, { ...nf, size: fitSize(ctx, TRAIT_NAMES[tr], nf, 190, 18) });
                 for (let q = 0; q < 5; q++) pip(ctx, 256 + q * 38, y + 30, q < d.traits[tr], accent);
                 if (k < 3) { ctx.save(); ctx.globalAlpha = 0.25; ctx.fillStyle = ink; ctx.fillRect(34, y + 60, 388, 1.6); ctx.restore(); }
             });
         });
-        slip(782, 1286, 480, 372, 0.9, false, () => {
+        slip(782, 1274, 480, 392, 0.9, false, () => {
             const x = 34; const w = 412;
             const hf = F(f.body, 32, ink, { weight: 700 });
             const st = F('baloo', 25, accent, { weight: 700 });
@@ -333,12 +333,12 @@
             let y = 24;
             if (d.talent) { inline(ctx, [{ t: `${d.talent.name} `, f: hf }, { t: starText(d.talent.stars || 1), f: st }], x, y + 32, w); const b = paragraph(ctx, d.talent.text, x, y + 42, pf, w, 112, 1.2, 15); y += 42 + b.height + 14; }
             inline(ctx, [{ t: d.obor ? `Obor ${d.obor.name} ` : 'Obor zatím žádný', f: hf }, d.obor ? { t: starText(d.obor.stars), f: st } : null], x, y + 32, w);
-            if (t.sentence) paragraph(ctx, `„${t.sentence}“`, x, y + 44, pf, w, 292 - y - 44, 1.2, 14);
+            if (t.sentence) paragraph(ctx, `„${t.sentence}“`, x, y + 44, pf, w, 306 - y - 44, 1.2, 14);
             const mf = F(f.body, 22, ink, { weight: 500 });
             const a = `${t.hatchedWord} ${t.date}`;
-            text(ctx, a, x, 318, { ...mf, size: fitSize(ctx, a, mf, w, 14) });
+            text(ctx, a, x, 336, { ...mf, size: fitSize(ctx, a, mf, w, 14) });
             const b = `znamení ${d.sign ? d.sign.name : 'žádné'} · č. ${d.serial}`;
-            text(ctx, b, x, 344, { ...mf, size: fitSize(ctx, b, mf, w, 14) });
+            text(ctx, b, x, 363, { ...mf, size: fitSize(ctx, b, mf, w, 14) });
         });
         // Jméno na proužku papíru přes horní okraj papírků
         const name = f.upper ? String(d.name).toUpperCase() : String(d.name);
@@ -348,9 +348,9 @@
         const sf = F(f.body, 28, ink, { weight: 600 });
         const ss = fitSize(ctx, sub, sf, 800, 15);
         const nw = Math.min(900, Math.max(520, textWidth(ctx, name, { ...nf, size: ns }) + 130, textWidth(ctx, sub, { ...sf, size: ss }) + 90));
-        slip(540, 1000, nw, 150, 0, true, () => {
-            text(ctx, name, nw / 2, 82, { ...nf, size: ns }, 'center');
-            text(ctx, sub, nw / 2, 124, { ...sf, size: ss, color: accent }, 'center');
+        slip(540, 964, nw, 140, 0, true, () => {
+            text(ctx, name, nw / 2, 78, { ...nf, size: ns }, 'center');
+            text(ctx, sub, nw / 2, 117, { ...sf, size: ss, color: accent }, 'center');
         });
     };
 
