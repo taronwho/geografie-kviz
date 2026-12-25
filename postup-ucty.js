@@ -161,7 +161,7 @@
             const before = back ? (key) => unpack(back, key) : intact ? ((all) => (key) => (has(all, key) ? all[key] : null))(phone(keys)) : null;
             if (replace(keys, key => unpack(next, key)) && setOwner({ ...rest, keys, uid: to, n: rec.n + 1 })) { put(taken, null); return true; }
             // Nevešlo se to: předchozí postup zpátky. Kdyby nešel vrátit ani ten, zůstane značka a oba balíčky, zkusí se to při dalším startu
-            if (before && replace(keys, before) && setOwner(rest)) { if (back) put(nameOf(rec.uid), null); if (to === GUEST) settle(rec.uid); }
+            if (before && replace(keys, before) && setOwner(rest) && back) put(nameOf(rec.uid), null);
             return false;
         };
         // Odložené balíčky hry bez účtu pryč, kromě except
@@ -188,10 +188,10 @@
                 const mine = JSON.stringify({ ...bundle, data: signed(bundle.data, rec.uid) });
                 if (moved()) return null;
                 // Hra bez účtu nesmí vidět nic cizího: oddělení s vlastními pravidly (Hnízdo) jdou na ni ještě před značkou. Přeruší-li se to,
-                // žádost (next) platí dál a zopakuje se to
+                // žádost (next) platí dál a zopakuje se to, nevejde-li se to, vrátí je start (settle)
                 const left = depart(rec.uid);
                 const fits = (id !== GUEST || (left && (!parts.out || parts.out()))) && keep(newName(rec.uid, rec), mine);
-                if (!fits) { if (clean) put(newName(id, rec), null); settle(rec.uid); return false; }
+                if (!fits) { if (clean) put(newName(id, rec), null); return false; }
                 // Načisto: dřívější hra bez účtu se maže, až když je na všechno místo
                 if (clean) { drop(newName(id, rec)); if (parts.clean) parts.clean(); }
             }

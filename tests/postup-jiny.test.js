@@ -199,11 +199,12 @@ test('Smazání účtu nechá hru bez účtu na pokoji a hraje se v ní dál. Ex
 const PARTS = { snack: { key: Snack.STORAGE_KEY, parse: Snack.parse }, stats: { key: Stats.KEY, parse: Stats.parse } };
 const phone = (seed = {}) => {
     const map = new Map(Object.entries(seed).map(([key, value]) => [`mudrlant.${key}`, JSON.stringify(value)]));
-    const p = { map, user: '', dieAt: Infinity, writes: 0 };
+    const p = { map, user: '', dieAt: Infinity, writes: 0, limit: Infinity };
+    p.size = (skip) => [...map].reduce((sum, [k, v]) => sum + (k === skip ? 0 : k.length + v.length), 0);
     const live = () => ++p.writes <= p.dieAt;
-    const box = { get length() { return map.size; }, key: (i) => [...map.keys()][i], getItem: (key) => (map.has(key) ? map.get(key) : null), setItem: (key, raw) => { if (live()) map.set(key, String(raw)); }, removeItem: (key) => { if (live()) map.delete(key); } };
+    const box = { get length() { return map.size; }, key: (i) => [...map.keys()][i], getItem: (key) => (map.has(key) ? map.get(key) : null), setItem: (key, raw) => { if (p.size(key) + key.length + String(raw).length > p.limit) throw new Error('QuotaExceededError'); if (live()) map.set(key, String(raw)); }, removeItem: (key) => { if (live()) map.delete(key); } };
     const json = (key) => { const raw = p.tab ? p.tab.read(key) : box.getItem(key); return raw === null ? null : JSON.parse(raw); };
-    const keep = (key, value) => (p.tab ? p.tab.write(key, value === null ? null : JSON.stringify(value)) : true);
+    const keep = (key, value) => { try { return p.tab ? p.tab.write(key, value === null ? null : JSON.stringify(value)) : true; } catch (error) { return false; } };
     p.read = (name) => json(`mudrlant.${name}`);
     p.put = (name, value) => keep(`mudrlant.${name}`, value);
     const counters = (id) => {
@@ -311,6 +312,45 @@ test('Pád po každém zápisu se skutečným Hnízdem a duelem: nic se neztrat�
             else assert.ok(['host tvor,host duel', 'B tvor,B duel'].includes(got.join()), `${label}: ${got}`);
         }
     }
+});
+
+test('Plné úložiště se skutečným Hnízdem a duelem: buď se vystřídá všechno, nebo nic', () => {
+    const seen = { denied: 0, done: 0 };
+    for (const pad of [0, 3000]) for (const clean of [false, true]) for (let more = 0; more < 5200 + pad; more += 97) {
+        const p = homeA();
+        p.put('hnizdo', { ...p.read('hnizdo'), pad: 'x'.repeat(pad) }); // Hnízdo bývá větší než celý zbytek postupu
+        p.tab.guest(); p.open(); playGuest(p); p.open(A).open('');
+        p.tab.guest(clean);
+        p.limit = p.size() + more;
+        p.open();
+        const label = `načisto ${clean}, volno ${more}, Hnízdo ${pad}`;
+        const denied = p.tab.denied();
+        seen[denied ? 'denied' : 'done'] += 1;
+        p.limit = Infinity;
+        if (denied) {
+            isA(p, label);
+            isA(p.open(), label);
+            assert.deepEqual(p.tab.offer(), { back: true, xp: 120, day: '' }, label);
+            p.tab.guest(); p.open();
+        }
+        const gone = clean && !denied;
+        assert.deepEqual([p.tab.owner(), creatures(p), (p.duel.read() || {}).game, (p.read('snack') || {}).played], gone ? [GUEST, [], undefined, undefined] : [GUEST, ['c-g'], { g: 1 }, 3], label);
+        isA(p.open(A), label);
+    }
+    assert.ok(seen.denied > 5 && seen.done > 5, JSON.stringify(seen));
+});
+
+test('Hnízdo a duel, které účet založil až po odhlášení, jdou s ním, ne do hry bez účtu', () => {
+    const p = phone({ progress: { xp: 900, badges: {}, counters: { answered: 50 } }, bonussync: { v: 1, device: 'telefon1', user: A, base: {}, own: {} } });
+    p.open(A).open('');
+    p.put('hnizdo', nestWith('a')); p.nest.use();
+    p.save({ uid: '', game: { a: 1 } });
+    p.open();
+    assert.deepEqual(creatures(p), ['c-a']);
+    p.tab.guest(); p.open();
+    assert.deepEqual([p.tab.owner(), creatures(p), p.duel.read()], [GUEST, [], null]);
+    p.open(A);
+    assert.deepEqual([creatures(p), p.duel.read().game], [['c-a'], { a: 1 }]);
 });
 
 test('Odměny na začátek nejde získat pro účet, který je už má: s hrou bez účtu se nespojí ani po smazání jiného účtu', () => {
