@@ -167,6 +167,14 @@
         postolka: { g: 'ptak', t: 'B', c: 4, a: 4, h: 3, kw: ['prelet'], ab: { hunt: ['savec'] }, role: 'útok shora přes Hlídku' },
         havran: { g: 'ptak', t: 'B', c: 3, a: 2, h: 5, kw: [], ab: { vedeni: { draw: 1 } }, role: 'odolný, dobírá za vědění' },
         krkavec: { g: 'ptak', t: 'V', c: 5, a: 4, h: 5, kw: ['prelet'], ab: { vedeni: { draw: 1 } }, role: 'silný chytrý letec' },
+        alkoun: { g: 'ptak', t: 'V', c: 4, a: 4, h: 4, kw: ['first'], ab: {}, role: 'rychlý potápěč z útesu' },
+        drozd: { g: 'ptak', t: 'V', c: 2, a: 2, h: 4, kw: [], ab: { vedeni: { heroHp: 2 } }, role: 'léčí hrdinu za vědění' },
+        cetie: { g: 'ptak', t: 'V', c: 2, a: 3, h: 3, kw: ['skryty'], ab: {}, role: 'skrytá v rákosí' },
+        emu: { g: 'ptak', t: 'V', c: 5, a: 4, h: 6, kw: ['hlidka'], ab: {}, role: 'velká vytrvalá Hlídka' },
+        tinama: { g: 'ptak', t: 'V', c: 3, a: 2, h: 6, kw: [], ab: { end: { healOther: 1 } }, role: 'nenápadný pralesní léčitel' },
+        sokol: { g: 'ptak', t: 'V', c: 4, a: 5, h: 3, kw: ['rychly'], ab: { hunt: ['ptak'] }, role: 'nejrychlejší lovec ptáků' },
+        kulik: { g: 'ptak', t: 'V', c: 3, a: 3, h: 4, kw: ['prelet'], ab: { vedeni: { atk: 1 } }, role: 'vytrvalý dálkový letec' },
+        vlhovec: { g: 'ptak', t: 'V', c: 3, a: 3, h: 4, kw: ['hlidka'], ab: { vedeni: { draw: 1 } }, role: 'strážce mokřadů, dobírá' },
         lednacek: { g: 'ptak', t: 'V', c: 3, a: 2, h: 5, kw: ['first'], ab: {}, role: 'čistý odstřel útokem' },
         tukan: { g: 'ptak', t: 'V', c: 3, a: 3, h: 4, kw: ['prelet'], ab: {}, role: 'obchází Hlídku' },
         plamenak: { g: 'ptak', t: 'V', c: 3, a: 2, h: 4, kw: [], ab: { end: { grow: 1 } }, role: 'roste, když přežije' },
@@ -302,7 +310,8 @@
         axolotl: 'plaz', zelvicka: 'plaz', raptor: 'plaz', pterodaktyl: 'plaz', tucnak: 'ptak', albatros: 'ptak', slepice: 'ptak',
         pstros: 'ptak', hyl: 'ptak', ptakopysk: 'savec', jezura: 'savec', beruska: 'bezob', vazka: 'bezob', svetluska: 'bezob', tarantule: 'bezob',
         rohac: 'bezob', snek: 'bezob', rumenice: 'bezob', tesarik: 'bezob', golias: 'bezob',
-        havran: 'ptak', krkavec: 'ptak', kareta: 'plaz', chobotnice: 'bezob'
+        havran: 'ptak', krkavec: 'ptak', kareta: 'plaz', chobotnice: 'bezob',
+        alkoun: 'ptak', drozd: 'ptak', cetie: 'ptak', emu: 'ptak', tinama: 'ptak', sokol: 'ptak', kulik: 'ptak', vlhovec: 'ptak'
     };
     const groupRule = (nestSpecies, id) => {
         const s = nestSpecies && nestSpecies[id];

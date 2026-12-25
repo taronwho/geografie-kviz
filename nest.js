@@ -167,6 +167,15 @@
         ara: { paint: true, name: 'Ara ararauna', short: 'Ara', tier: 'vzacne', bird: true, g: 'm', wings: true, sink: [0, 0, 0, 0.06, 0.07, 0.07], dx: [0, 0, -0.04, 0, 0, 0], fact: 'Pestrý jihoamerický papoušek s modrými zády a zlatým bříškem. Silným zobákem snadno rozlouskne i tvrdé ořechy a žije v párech často po celý život.' },
         // Krkavec velký (24. 12. 2026, schéma 108): vzácný pták
         krkavec: { paint: true, name: 'Krkavec velký', short: 'Krkavec', tier: 'vzacne', bird: true, g: 'm', wings: true, fact: 'Největší pěvec světa s rozpětím křídel přes metr a čtvrt. Patří mezi nejchytřejší ptáky: dokáže řešit složité úkoly, používat nástroje i hrát si ve větru. Od havrana ho poznáš podle mohutného zobáku porostlého štětinami a rozčepýřeného peří na hrdle.' },
+        // 8 vzácných ptáků s pestrými přírodními vejci (25. 12. 2026, schéma 113, docs/obrazky/113-osm-ptaku-pestra-vejce.md)
+        alkoun: { paint: true, name: 'Alkoun úzkozobý', short: 'Alkoun', tier: 'vzacne', bird: true, g: 'm', wings: true, fact: 'Mořský pták severních útesů, který pod vodou doslova létá křídly a potopí se i hlouběji než sto metrů. Nestaví žádné hnízdo: samice klade jediné hruškovité vejce přímo na holou skalní římsu.' },
+        drozd: { paint: true, name: 'Drozd stěhovavý', short: 'Drozd', tier: 'vzacne', bird: true, g: 'm', wings: true, fact: 'Nejznámější severoamerický pěvec s cihlově oranžovou hrudí a žlutým zobákem. Často poskakuje po trávnících a poslouchá žížaly pod zemí. Proslavil se čistě tyrkysovými vejci bez jediné tečky.' },
+        cetie: { paint: true, name: 'Cetie jižní', short: 'Cetie', tier: 'vzacne', bird: true, g: 'f', wings: true, fact: 'Nenápadný hnědý rákosní pěvec s širokým vztyčeným ocasem, kterého mnohem spíš uslyšíš než uvidíš: z hustého křoví u vody se ozývá pronikavým výbušným zpěvem. Snáší sytě cihlově červená vejce.' },
+        emu: { paint: true, name: 'Emu hnědý', short: 'Emu', tier: 'vzacne', bird: true, g: 'm', wings: false, fact: 'Druhý největší pták na světě po pštrosovi, který pochází z Austrálie. Neumí létat, ale dokáže běžet rychlostí až padesát kilometrů za hodinu. Na jeho obrovských tmavozelených vejcích sedí výhradně samec.' },
+        tinama: { paint: true, name: 'Tinama větší', short: 'Tinama', tier: 'vzacne', bird: true, g: 'f', wings: true, fact: 'Plachý pralesní pták Střední a Jižní Ameriky, který se raději skrývá v podrostu a létá jen v nouzi. Snáší nápadná zářivě tyrkysová vejce tak lesklá, že vypadají jako glazovaný porcelán.' },
+        sokol: { paint: true, name: 'Sokol stěhovavý', short: 'Sokol', tier: 'vzacne', bird: true, g: 'm', wings: true, fact: 'Nejrychlejší živočich na planetě: při střemhlavém letu za kořistí přesáhne rychlost tři sta kilometrů za hodinu. Hnízdí na vysokých skalních římsách i věžích měst a poznáš ho podle černé helmy a výrazného vousu pod okem.' },
+        kulik: { paint: true, name: 'Kulík zlatý', short: 'Kulík', tier: 'vzacne', bird: true, g: 'm', wings: true, fact: 'Severský bahňák vřesovišť a tundry, který na jaře obléká zlatě skvrnitý svatební šat s černou hrudí a ostrým bílým pruhem. Při tahu uletí tisíce kilometrů a snáší čtyři hruškovitá okrová vejce špičkami k sobě.' },
+        vlhovec: { paint: true, name: 'Vlhovec červenokřídlý', short: 'Vlhovec', tier: 'vzacne', bird: true, g: 'm', wings: true, fact: 'Severoamerický obyvatel mokřadů a rákosin. Samce bezpečně poznáš podle sametově černého peří a zářivě šarlatové skvrny se žlutým lemem na křídle, kterou hrdě ukazuje při obhajobě svého území.' },
         // Vzácný plaz ze vzácného vejce (docs/SOVICKA.md oddíl 56, docs/OBRAZKY.md oddíl 74): první vzácný tvor, který není sova ani pták.
         // Fáze CREATURE_PHASES, texty a hlášky jako tvor, bez křídel. Pohádkové barvy jako vzácní ptáci (paint) a pro původní barvu navíc
         // mění odstín a sytost podle nálady (moodCol, stejně jako skutečný chameleon díky drobným krystalkům v kůži).
@@ -662,6 +671,14 @@
         postolka: 'Skutečný sameček poštolky má šedomodrou hlavu a ocas a rezavá záda s černými skvrnami, samička je hnědá a pruhovaná.',
         havran: 'Skutečný havran polní je celý černý s modrofialovým leskem a světlou lysinou kolem zobáku.',
         krkavec: 'Skutečný krkavec velký je celý uhlově černý s jemným modrým až fialovým leskem.',
+        alkoun: 'Skutečný alkoun úzkozobý má tmavě hnědočerná záda i hlavu a čistě bílé břicho.',
+        drozd: 'Skutečný drozd stěhovavý má tmavě šedá záda a hlavu, bílý kroužek kolem oka, žlutý zobák a cihlově oranžovou hruď.',
+        cetie: 'Skutečná cetie jižní má teplé kaštanově hnědé peří na hřbetě a širokém ocasu a světlé krémové bříško.',
+        emu: 'Skutečný emu hnědý má huňaté šedohnědé splývavé peří a jemně modrošedou kůži po stranách krku.',
+        tinama: 'Skutečná tinama větší má olivově hnědé vlnkované peří a rezavě kaštanovou čepičku na hlavě.',
+        sokol: 'Skutečný sokol stěhovavý má modrošedá záda, černou helmu s vousem, bílé tváře a jemně pruhovanou hruď.',
+        kulik: 'Skutečný kulík zlatý má ve svatebním šatu zlatě černě kropenatá záda, černé břicho a výrazný bílý pruh po stranách.',
+        vlhovec: 'Skutečný samec vlhovce červenokřídlého je leskle černý se zářivě červenou a žlutě lemovanou skvrnou na křídle.',
         kareta: 'Skutečná kareta obrovská má olivově hnědý až jantarově žíhaný krunýř a světlé břicho.',
         chobotnice: 'Skutečná chobotnice karibská bývá nejčastěji modrozelená s hnědavým mramorováním, umí ale měnit barvu podle okolí.'
     };
@@ -684,6 +701,14 @@
         golias: 'Skutečný goliáš má kresbu danou, jídlem se nezmění. Pohádkové barvy jsou jen ve hře.',
         havran: 'Skutečnému havranovi barvu peří určují geny, jídlem se nezmění. Pohádkové barvy jsou jen ve hře.',
         krkavec: 'Skutečnému krkavci barvu peří určují geny, jídlem se nezmění. Pohádkové barvy jsou jen ve hře.',
+        alkoun: 'Skutečnému alkounovi barvu peří určují geny a roční období, jídlem se nezmění. Pohádkové barvy jsou jen ve hře.',
+        drozd: 'Skutečnému drozdovi barvu peří určují geny a barviva z potravy, pamlsky ve hře jsou jen pohádkové kouzlo.',
+        cetie: 'Skutečná cetie má nenápadné hnědé peří pro ukrytí v rákosí. Pohádkové barvy jsou jen ve hře.',
+        emu: 'Skutečnému emu barvu peří určují geny a věk, mláďata jsou pruhovaná. Pohádkové barvy jsou jen ve hře.',
+        tinama: 'Skutečnou tinamu v pralese chrání olivově hnědé maskovací peří. Pohádkové barvy jsou jen ve hře.',
+        sokol: 'Skutečnému sokolovi barvu peří určují geny a věk: mláďata jsou hnědá, dospělí břidlicově šedí. Pohádkové barvy jsou jen ve hře.',
+        kulik: 'Skutečný kulík mění peří podle ročního období, jídlem se nepřebarví. Pohádkové barvy jsou jen ve hře.',
+        vlhovec: 'Červené skvrny na křídlech samce vlhovce tvoří karotenoidy z potravy, ostatní barvy tady jsou jen kouzlo hry.',
         kareta: 'Skutečné karetě barvu krunýře určují geny a věk, jídlem se nezmění. Pohádkové barvy jsou jen ve hře.',
         chobotnice: 'Skutečná chobotnice umí měnit barvu kůže podle okolí a nálady, ne jídlem. Pohádkové barvy jsou jen ve hře.'
     };
@@ -2202,6 +2227,14 @@
         postolka: ['Kli-kli-kli!', 'Kí-kí!', 'Ví!', 'Mám tě, myško!'],
         havran: ['Krá-krá!', 'Krák!', 'Na pole!', 'Chytrý tah!'],
         krkavec: ['Krók!', 'Krá-krá!', 'Nad skály!', 'Všechno vidím!'],
+        alkoun: ['Árr-árr!', 'Šup do hlubin!', 'Rybka čeká!', 'Na útes!'],
+        drozd: ['Čír-líp!', 'Čír-li!', 'Jaro je tu!', 'Kde je žížalka?'],
+        cetie: ['Čit! Či-či-čit!', 'Kví-kví!', 'Jsem v rákosí!', 'Z rákosí zním!'],
+        emu: ['Bum-bum!', 'Dup-dup!', 'Závodíme!', 'Běžíme!'],
+        tinama: ['Fíí-tú!', 'Tí-tí!', 'V pralese!', 'Šeptám si!'],
+        sokol: ['Kjak-kjak!', 'Kí-kjak!', 'Jak blesk!', 'Vysoko v nebi!'],
+        kulik: ['Tlý-í!', 'Plí-í!', 'Zlatá pírka!', 'Vítr ze severu!'],
+        vlhovec: ['Konk-la-ríí!', 'Čak-čak!', 'Můj rákos!', 'Červená pírka!'],
         papuchalk: ['Ááá-rr!', 'Šup do vln!', 'Rybička!', 'Brum!'],
         kivi: ['Kii-vii!', 'Šňup-šňup!', 'Křup!', 'Písk!'],
         pav: ['Le-ón!', 'Krásný ocas!', 'Víí-á!', 'Třpyt!'],
@@ -3415,6 +3448,14 @@
         postolka: { hlad: 'mysi-susenka', nalada: 'pericko-na-proutku', fact: 'Poštolka loví hlavně hraboše, denně jich potřebuje čtyři až osm.' },
         havran: { hlad: 'brouci', nalada: 'siska', fact: 'Havran polní vytahuje silným zobákem z půdy larvy hmyzu a žížaly, na podzim rád jí i ořechy a obilí.' },
         krkavec: { hlad: 'maso', nalada: 'zrcatko', fact: 'Krkavec je všežravec a velmi hravý pták: v zimě se umí klouzat po zasněženém svahu na zádech jen tak pro radost.' },
+        alkoun: { hlad: 'rybicka', nalada: 'bubliny', fact: 'Alkoun úzkozobý se potápí za malými rybkami, hlavně smáčky a sledi, a pod vodou kormidluje křídly.' },
+        drozd: { hlad: 'zizalky', nalada: 'zvonecek', fact: 'Drozd stěhovavý rád hledá po ránu žížaly na trávnících a odpoledne zobá bobule a ovoce.' },
+        cetie: { hlad: 'brouci', nalada: 'pericko-na-proutku', fact: 'Cetie jižní sbírá drobné broučky, mušky a pavoučky v hustém křoví podél potoků a rákosin.' },
+        emu: { hlad: 'pampeliska', nalada: 'klubicko', fact: 'Emu je všežravec: spásá výhonky, květy, semena a plody a zobne i hmyz; pro lepší trávení polyká drobné kamínky.' },
+        tinama: { hlad: 'seminka', nalada: 'siska', fact: 'Tinama větší sbírá na zemi v pralese spadané plody, semena, bobule a občas i drobný hmyz.' },
+        sokol: { hlad: 'maso', nalada: 'pericko-na-proutku', fact: 'Sokol stěhovavý loví středně velké ptáky přímo v letu po strmém střemhlavém útoku shora.' },
+        kulik: { hlad: 'zizalky', nalada: 'micek-z-peri', fact: 'Kulík zlatý sbírá na vřesovištích a vlhkých loukách žížaly, brouky, larvy a na podzim i bobule.' },
+        vlhovec: { hlad: 'seminka', nalada: 'zvonecek', fact: 'Vlhovec červenokřídlý jí v létě hlavně hmyz u vody a mimo hnízdní období velká hejna zobají semena.' },
         papuchalk: { hlad: 'rybicka', nalada: 'bubliny', fact: 'Papuchalk umí v zobáku udržet i víc než deset rybiček najednou: přidržuje je jazykem proti drsnému patru.' },
         kivi: { hlad: 'zizalky', nalada: 'siska', fact: 'Kivi loví v noci hlavně žížaly a brouky. Vyčmuchá je dírkami na samotné špičce zobáku.' },
         pav: { hlad: 'seminka', nalada: 'zrcatko', fact: 'Páv jí semínka, bobule, hmyz i drobné ještěrky. Rád se předvádí, i když si jen protahuje peří.' },
@@ -3948,6 +3989,14 @@
         postolka: { name: 'Třepotání na místě', text: 'Zastaví se ve vzduchu, zamíří a přinese mláděti myší sušenku.', brings: 'myší sušenku', gift: { i: { 'mysi-susenka': 1 } } },
         havran: { name: 'Chytrý sběrač', text: 'Vyorá zobákem ze země misku s brouky pro mládě.', brings: 'misku s brouky', gift: { i: { brouci: 1 } } },
         krkavec: { name: 'Bystrá hlava', text: 'Přinese ze skal masíčko a 2 peříčka.', brings: 'masíčko a 2 peříčka', gift: { f: 2, i: { maso: 1 } } },
+        alkoun: { name: 'Hlubinný potápěč', text: 'Ponoří se křídly pod vlny a přinese rybičku.', brings: 'rybičku', gift: { i: { rybicka: 1 } } },
+        drozd: { name: 'Ranní posluchač', text: 'Vyslechne žížalky v trávě a přinese je mláděti.', brings: 'žížalky', gift: { i: { zizalky: 1 } } },
+        cetie: { name: 'Hlas z rákosí', text: 'Prozkoumá křoví u vody a přinese misku s brouky.', brings: 'misku s brouky', gift: { i: { brouci: 1 } } },
+        emu: { name: 'Australský běžec', text: 'Proběhne rozlehlou step a přinese pampelišku a 2 peříčka.', brings: 'pampelišku a 2 peříčka', gift: { f: 2, i: { pampeliska: 1 } } },
+        tinama: { name: 'Tichý pralesní sběrač', text: 'Najde pod listím semínka pro mládě.', brings: 'semínka', gift: { i: { seminka: 1 } } },
+        sokol: { name: 'Střemhlavý let', text: 'Sletí jako blesk a přinese masíčko a 2 peříčka.', brings: 'masíčko a 2 peříčka', gift: { f: 2, i: { maso: 1 } } },
+        kulik: { name: 'Severský poutník', text: 'Z vlhké louky přinese žížalky a 1 peříčko.', brings: 'žížalky a 1 peříčko', gift: { f: 1, i: { zizalky: 1 } } },
+        vlhovec: { name: 'Strážce mokřadu', text: 'Nasbírá mezi stébly hrst semínek pro mládě.', brings: 'semínka', gift: { i: { seminka: 1 } } },
         papuchalk: { name: 'Lovec z útesu', text: 'Ponoří se do chladných vln a přinese mláděti rybičku.', brings: 'rybičku', gift: { i: { rybicka: 1 } } },
         kivi: { name: 'Noční čmuchal', text: 'Vyčmuchá v mechu čerstvé žížalky pro mládě.', brings: 'žížalky', gift: { i: { zizalky: 1 } } },
         pav: { name: 'Královské pírko', text: 'Nechá mláděti zářivé pírko a 3 peříčka navíc.', brings: '3 peříčka a zrcátko', gift: { f: 3, i: { zrcatko: 1 } } },
@@ -4142,7 +4191,8 @@
         raptor: 'RAP', pterodaktyl: 'PTE', albatros: 'ALB', slepice: 'SLE', pstros: 'PST', ptakopysk: 'PTK', hyl: 'HYL', zelvicka: 'ZEL', noh: 'NOH', hipogryf: 'HIP', krtnik: 'KRT', beruska: 'BER', naga: 'NAG',
         salamandra: 'SAL', kokatrice: 'KOK', wyverna: 'WYV', amfisbaena: 'AMF',
         vazka: 'VAZ', svetluska: 'SVE', tarantule: 'TAR', rohac: 'ROH', snek: 'HLE', rumenice: 'RUM', tesarik: 'TES', golias: 'GOL', jezura: 'JEZ',
-        havran: 'HAV', krkavec: 'KRK', kareta: 'KAR', chobotnice: 'CHO'
+        havran: 'HAV', krkavec: 'KRK', kareta: 'KAR', chobotnice: 'CHO',
+        alkoun: 'ALK', drozd: 'DRZ', cetie: 'CET', emu: 'EMU', tinama: 'TIN', sokol: 'SOK', kulik: 'KLK', vlhovec: 'VLH'
     };
     const serialOf = (seed, id, c) => {
         let h = hash(`${seed}|${id}|cislo`);
@@ -4335,7 +4385,9 @@
         ptakopysk: 'Ornithorhynchus anatinus', hyl: 'Pyrrhula pyrrhula', beruska: 'Coccinella septempunctata',
         vazka: 'Anax imperator', svetluska: 'Lampyris noctiluca', tarantule: 'Caribena versicolor', rohac: 'Lucanus cervus',
         snek: 'Helix pomatia', rumenice: 'Pyrrhocoris apterus', tesarik: 'Rosalia alpina', golias: 'Goliathus goliatus', jezura: 'Tachyglossus aculeatus',
-        havran: 'Corvus frugilegus', krkavec: 'Corvus corax', kareta: 'Chelonia mydas', chobotnice: 'Octopus briareus'
+        havran: 'Corvus frugilegus', krkavec: 'Corvus corax', kareta: 'Chelonia mydas', chobotnice: 'Octopus briareus',
+        alkoun: 'Uria aalge', drozd: 'Turdus migratorius', cetie: 'Cettia cetti', emu: 'Dromaius novaehollandiae',
+        tinama: 'Tinamus major', sokol: 'Falco peregrinus', kulik: 'Pluvialis apricaria', vlhovec: 'Agelaius phoeniceus'
     };
     // Data sběratelské karty (nest-card.js kreslí): vše skutečné z tvora, nic vymyšleného
     // Póza karty: uložená u karty (c.kr.o), jinak spočítaná ze semínka (mládě s náhledem karty)

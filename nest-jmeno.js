@@ -60,7 +60,15 @@
         havran: ['Krák', 'Černík', 'Uhlík', 'Pírko', 'Křídlák', 'Polňák', 'Oříšek', 'Bystrouš'],
         krkavec: ['Vichr', 'Stín', 'Krók', 'Havraník', 'Skalák', 'Onyx', 'Mudrc', 'Bystrý'],
         kareta: ['Vlnka', 'Lagunka', 'Korálka', 'Ploutvička', 'Písečka', 'Mořenka', 'Krunýřka', 'Perla'],
-        chobotnice: ['Inkoustka', 'Chápadélka', 'Tyrkyska', 'Úteska', 'Modřenka', 'Přísavka', 'Vlnka', 'Korálka']
+        chobotnice: ['Inkoustka', 'Chápadélka', 'Tyrkyska', 'Úteska', 'Modřenka', 'Přísavka', 'Vlnka', 'Korálka'],
+        alkoun: ['Útesák', 'Vlník', 'Potápka', 'Rybáček', 'Brázdík', 'Křídlák', 'Seveřan', 'Pěník'],
+        drozd: ['Cihláček', 'Zpěváček', 'Jarník', 'Červánek', 'Sadík', 'Tyrkys', 'Píšťalka', 'Hvízdal'],
+        cetie: ['Rákoska', 'Pěnice', 'Skořička', 'Švitořka', 'Vějířka', 'Cihlinka', 'Tůňka', 'Hvízda'],
+        emu: ['Běžec', 'Krokoun', 'Stepík', 'Pruháček', 'Smaragd', 'Chlupáč', 'Šlapač', 'Běhoun'],
+        tinama: ['Porcelánka', 'Praleska', 'Olivka', 'Lesněnka', 'Mechulka', 'Hnědka', 'Tyrkyska', 'Šepotka'],
+        sokol: ['Blesk', 'Střela', 'Vichr', 'Šíp', 'Skalák', 'Ostrý', 'Mrak', 'Dravec'],
+        kulik: ['Zlaťák', 'Tundrák', 'Bahňáček', 'Kropenáč', 'Pískáček', 'Sluníčko', 'Rychlík', 'Hvízdík'],
+        vlhovec: ['Šarlat', 'Plamínek', 'Rákosník', 'Křídlák', 'Uhlík', 'Mokřadník', 'Červík', 'Zpěvák']
     };
     // Neznámý druh, který není sova (nový tvor bez vlastního seznamu): jména bez sovího nádechu
     const NEUTRAL_NAMES = ['Puntík', 'Kulička', 'Hvězdička', 'Bambulka', 'Lískáček', 'Šiška', 'Knoflík', 'Jiskřička'];

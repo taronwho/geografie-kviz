@@ -408,5 +408,7 @@ test('obrázky: vzhled druh~barva vede na přebarvené obrázky ve stejném rám
     // docs/obrazky/99, 350 souborů a asi 3 MiB na druh, dohromady 23,8 MiB), celkem asi 178,4 MiB. Hráč stahuje jen barvu svého tvora.
     // 200 MiB: od 23. 12. 2026 kvůli opraveným křídlům a přebarvení (docs/obrazky/83-prebarveni.md, Velikost složky): zachovaný obrys, zobák
     // a oči i celá zvednutá křídla soubory zvětší, po všech křídlech celkem asi 176 MiB. Hráč dál stahuje jen svého tvora.
-    assert.ok(total < 200 * 1024 * 1024, `icons/hnizdo/barvy celkem ${total} B`);
+    // 225 MiB: od 25. 12. 2026 osm vzácných ptáků s pestrými vejci (alkoun, drozd, cetie, emu, tinama, sokol, kulík, vlhovec; oddíl 113,
+    // ~26 MiB pro všech 8 druhů ve všech barvách a vrstvách), celkem asi 203,4 MiB. Hráč dál stahuje jen barvu svého tvora.
+    assert.ok(total < 225 * 1024 * 1024, `icons/hnizdo/barvy celkem ${total} B`);
 });
