@@ -353,7 +353,7 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             await tab.click('#dialog-overlay [data-menu="mudrlant"]');
             await tab.waitForSelector('#dialog-overlay [data-mudrlant="gift"] [data-mudr-preview="egg"]');
             assert.equal(await tab.textContent('#dialog-title'), 'Od Mudrlanta');
-            assert.deepEqual(await tab.$$eval('#dialog-overlay [data-mudr-tab]', els => els.map(el => `${el.dataset.mudrTab}:${el.getAttribute('aria-selected')}`)), ['gift:true', 'market:false', 'list:false']);
+            assert.deepEqual(await tab.$$eval('#dialog-overlay [data-mudr-tab]', els => els.map(el => `${el.dataset.mudrTab}:${el.getAttribute('aria-selected')}`)), ['gift:true', 'market:false', 'list:false', 'prani:false']);
             assert.equal(await tab.$('#dialog-overlay [data-mudr-back]'), null, 'z Víc bez Zpět (zavře křížek)');
             // Přátelé v Komu (načtou se po otevření)
             await tab.waitForSelector(`#dialog-overlay [data-mudr-to] option[value="${PETR}"]`, { state: 'attached' });

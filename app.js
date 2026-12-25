@@ -232,7 +232,7 @@
     // 99 = Čtyři běžné sovy ze světa (sýček králičí, výr virginský, puštík brýlatý, výreček americký) v katalogu Hnízda.
     // 100 = Osm běžných ptáků (červenka, stehlík, sojka, straka, strakapoud, holub hřivnáč, brhlík, poštolka) v katalogu Hnízda.
     // 104 = Naplánovaný dárek od Mudrlanta (dev_nest_grant s p_when) a širší obsah dárků (skutečná vejce, všechny balíčky karet, tvor v balíčku).
-    const REQUIRED_SCHEMA = 112;
+    const REQUIRED_SCHEMA = 113;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)
     const HISTORY_SIZE = 1500;
     const REQUEST_TIMEOUT = 12000;
@@ -16114,7 +16114,13 @@
                 marketBid: (id, amount, rev) => Social.nestMarketBid(id, amount, rev), marketHistory: (page) => Social.nestMarketHistory(page),
                 // Dárek a nabídky od Mudrlanta (blok 60, docs/sovicka/34b-mudrlant.md): jen účet v dev_admins (server to hlídá sám);
                 // formulář správce, přehled se stažením a Poslat do mého účtu ze zkušebního režimu (nest-mudrlant-ui.js)
+                // Přání nových tvorů pro Mudrlanta (nest-prani-ui.js): zvířata na nápovědu a kontrolu jsou z dat Biologie
+                wishes: {
+                    mine: () => Social.nestWishes(), add: (text) => Social.nestWishAdd(text), remove: (id) => Social.nestWishRemove(id),
+                    animals: () => loadTopic('biologie').then(ctx => ctx.items)
+                },
                 mudrlant: {
+                    wishes: () => Social.devNestWishes(), wishSet: (key, status) => Social.devNestWishSet(key, status),
                     admin: () => Social.isDevAdmin(), me: () => { const user = signedUser(); return user ? String(user.id) : ''; },
                     grant: (body) => Social.devNestGrant(body).then(row => { if (giftNotice) giftNotice.check(true); return row; }), grantCancel: (id) => Social.devNestGrantCancel(id),
                     grantEdit: (body) => Social.devNestGrantEdit(body).then(row => { if (giftNotice) giftNotice.check(true); return row; }),
