@@ -3646,6 +3646,17 @@ html.kb-typing .taj-form { position: sticky; top: 0; z-index: 10; margin: 0 -0.7
 .hn-reveal-title { color: var(--hn-ink); }
 .hn-reveal[data-flipped] .hn-reveal-rays { opacity: 0.55; }
 .hn-reveal-high[data-flipped] .hn-reveal-sparks i { opacity: 1; }
+/* Plynulost odhalení (oddíl 118): po dobu odhalení bez rozmazaného pozadí okna (telefon by ho počítal v každém snímku), živá scéna
+   Hnízda za oknem stojí a pohyblivé vrstvy na líci čekají na otočení */
+#dialog-overlay:has([data-card-reveal]) { background-color: rgb(15 23 42 / 0.86); -webkit-backdrop-filter: none; backdrop-filter: none; }
+body:has(> #dialog-overlay [data-card-reveal]) [data-nest-screen] * { animation-play-state: paused !important; }
+[data-card-reveal]:not([data-open]) .hn-reveal-front * { animation-play-state: paused !important; }
+.hn-reveal-inner, .hn-reveal-fly { will-change: transform; }
+.hn-reveal-hint-hold { display: none; }
+[data-hold] .hn-reveal-hint-hold { display: inline; }
+[data-hold] .hn-reveal-hint-tap { display: none; }
+.hn-reveal-hint { z-index: 10; }
+[data-hold] .hn-reveal-hint.hn-reveal-hint { opacity: 1; }
 /* Při „omezit pohyb“ rub jen stále září, žádný třes, rozlet ani déšť */
 /* Rub čeká na klepnutí (nest-reveal.js wait): nápověda „Klepni a otoč“, rub jemně pulzuje a trochu září */
 .hn-reveal-hint { opacity: 0; transition: opacity 0.3s ease; }
@@ -3660,6 +3671,7 @@ html.kb-typing .taj-form { position: sticky; top: 0; z-index: 10; margin: 0 -0.7
     .hn-reveal[data-phase="charge"] .hn-reveal-glow, .hn-reveal[data-phase="charge"] .hn-reveal-back::after { animation: hnCardGlowUp 1.2s ease-in both; }
     .hn-reveal-rare[data-phase="charge"] .hn-reveal-inner, .hn-reveal-rare[data-phase="charge"] .hn-reveal-glow, .hn-reveal-rare[data-phase="charge"] .hn-reveal-back::after { animation-duration: 1.6s; }
     .hn-reveal-high[data-phase="charge"] .hn-reveal-inner, .hn-reveal-high[data-phase="charge"] .hn-reveal-glow, .hn-reveal-high[data-phase="charge"] .hn-reveal-back::after { animation-duration: 2.1s; }
+    [data-hold] .hn-reveal[data-phase="charge"] .hn-reveal-inner { animation: hnCardWait 1.5s ease-in-out infinite; }
     .hn-reveal[data-phase][data-flipped] .hn-reveal-inner { animation: hnCardFlip 0.85s cubic-bezier(0.25, 0.8, 0.25, 1) both; }
     .hn-reveal-high[data-phase][data-flipped] .hn-reveal-inner { animation: hnCardFlipHigh 1.5s cubic-bezier(0.45, 0, 0.2, 1) both; }
     .hn-reveal[data-phase][data-flipped] .hn-reveal-glow { animation: hnCardGlowOut 1.2s ease-out both; }

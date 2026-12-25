@@ -11,6 +11,7 @@
 })(typeof self !== 'undefined' ? self : this, (root) => {
     'use strict';
     const SkillApi = () => (typeof module === 'object' && module.exports ? require('./nest-schopnost-ui.js') : root.MudrlantNestSchopnostUi);
+    const OdhaleniPredem = typeof module === 'object' && module.exports ? require('./nest-odhaleni-predem.js') : root.MudrlantNestOdhaleniPredem;
     const create = (ctl) => {
         const {
             Album, Binder, BTN, BTN_DANGER, BTN_SOFT, calm, Card, CardsUi, choosePlace, placeBlock, confirmRelease, confirmSell, confirmSend, deps, dialog, duel, eggImg, esc,
@@ -822,6 +823,38 @@
         // opts.demo = styl (vývojář): jen ukázka odhalení v tom stylu, nic se neukládá
         // opts.kind = karta vejce (e) či fáze (f1–f4, oddíl 30): stejné odhalení, zapíše se jako viděná karta navíc
         // opts.lux = klíč luxusní karty mimo los (oddíl 24: lux|album50 za milník alba, lux|bal|… z balíčku karet)
+        const ahead = OdhaleniPredem && Card ? OdhaleniPredem.create({ Card, Cards: Nest.Cards }) : null;
+        // Které karty se teď odhalí a v jakém pořadí: los za dospělost a milník, karta vejce a fáze, luxusní karta (revealCards)
+        const quietCards = (state) => Object.keys(state.c).filter(id => {
+            const c = state.c[id];
+            const first = c.kr && c.kr.r && c.kr.r[0];
+            const unseen = c.kr ? Nest.Cards.unseen(c.kr) : [];
+            // Kartu vybranou Mudrlantem (u, blok 72) hráč vždy odhalí otočením
+            return unseen.length && first.k === 'g' && unseen.every(r => r.d === first.d && (r.k === 'g' || r.k === 'm') && !r.u);
+        });
+        const nextCards = (state) => {
+            const quiet = new Set(quietCards(state));
+            // Karta vejce počká, až si hráč vybere nátěr nového vejce (nest-realvejce-ui.js openTake), ať mu do něj neskočí
+            const unpainted = new Set(Nest.realPending(state));
+            return [
+                ...Object.keys(state.c).sort().filter(id => !quiet.has(id) && state.c[id].kr && Nest.Cards.unseen(state.c[id].kr).length).map(id => ({ id, opts: {} })),
+                ...Nest.extraUnseen(state).filter(e => !(e.kind === 'e' && unpainted.has(e.id))).map(e => ({ id: e.id, opts: { kind: e.kind } })),
+                ...Nest.luxUnseen(state).map(lux => ({ id: lux.id, opts: { lux: lux.k } }))
+            ];
+        };
+        // Data líce karty, která se odhalí: { data, style, tier }, stejná jako v openReveal
+        const faceOf = (state, { id, opts }) => {
+            const data = Nest.cardData(state, id, today(), opts.kind || '');
+            if (!data) return null;
+            const roll = opts.lux ? { s: ((state.c[id].kr || {}).x || []).find(e => e.k === opts.lux).s, t: 'luxus' }
+                : opts.kind ? Nest.extraView(state, id, opts.kind).roll : Nest.cardView(state, id, today()).unseen[0];
+            return { data: { ...data, card: roll.s }, style: roll.s, tier: roll.t };
+        };
+        const facesOf = (state, count) => { try { return nextCards(state).slice(0, count).map(next => faceOf(state, next)).filter(Boolean); } catch (e) { return []; } };
+        // Stav, jaký bude po otevření Hnízda (dospělost a fáze k dnešku), jen v kopii: karty se připraví už na hlavní obrazovce
+        const settledCopy = () => { const state = load(); try { return Nest.started(state) ? Nest.settle(state, today(), now()).state : state; } catch (e) { return state; } };
+        const revealFiles = () => (ahead ? facesOf(settledCopy(), 3).flatMap(f => [Nest.Cards.backOf(f.tier).src, Nest.Cards.backOf(f.tier).logo, ...Card.cardFiles(f.data, f.style)]) : []);
+        const revealAhead = (count = 2) => (ahead ? facesOf(settledCopy(), count).reduce((p, f) => p.then(() => ahead.front(f.data, f.style, f.tier).promise), Promise.resolve()) : Promise.resolve());
         const openReveal = (id, opts = {}) => {
             const state = load();
             const kind = opts.kind || '';
@@ -838,6 +871,7 @@
             const chance = lux ? 0 : kind ? ev.chance : Nest.Cards.chancesFor(view.cls, roll.p ? (roll.p === 2 ? 'epicka' : 'vzacna') : '')[Nest.Cards.tierIndex(roll.t)];
             const note = !lux ? '' : luxKey === Nest.Cards.LUX_ALBUM_KEY ? `Odměna za ${Nest.Cards.LUX_ALBUM} objevených stylů karet.` : luxKey.startsWith('lux|od|') ? 'Luxusní karta od předchozího hráče.' : 'Luxusní karta z balíčku karet.';
             const see = (st) => (lux ? Nest.seeLux(st, id, luxKey) : kind ? Nest.seeExtra(st, id, kind) : Nest.seeCards(st, id));
+            if (ahead) ahead.cancel();
             dropUrls();
             if (opts.intro) { const seen = see(state); if (seen.ok) save(seen.state); }
             let fx = null;
@@ -870,40 +904,55 @@
                 if (!(ctl.nextEvent && ctl.nextEvent()) && !revealCards()) deps.closeDialog();
             });
             const box = overlay && overlay.querySelector('[data-card-box]');
-            const ready = previewInto(box, { ...data, card: roll.s }, roll.s, `Sběratelská karta: ${data.name}`).catch(() => {});
+            const face = { ...data, card: roll.s };
+            // Hotový líc (nakreslený předem) se jen vloží; jinak rub počká, až se dokreslí
+            const put = (job) => {
+                if (!job.img) return previewInto(box, face, roll.s, `Sběratelská karta: ${data.name}`);
+                if (!box || !box.isConnected) return null;
+                const img = job.img.isConnected ? job.img.cloneNode() : job.img;
+                const def = Card.CARD_STYLES[roll.s];
+                Object.assign(img, { alt: `Sběratelská karta: ${data.name}`, className: 'h-full w-full object-contain', draggable: false });
+                img.dataset.cardPreview = '';
+                img.dataset.style = roll.s;
+                box.innerHTML = def && def.live ? CardsUi.liveHtml(def.live) : '';
+                box.prepend(img);
+                return null;
+            };
+            const job = ahead ? ahead.front(face, roll.s, roll.t) : { done: true };
+            const ready = Promise.resolve(job.done ? put(job) : job.promise.then(put)).catch(() => {});
             const stage = overlay && overlay.querySelector('[data-card-reveal]');
-            if (stage && Reveal) fx = Reveal.run(stage, { tier: roll.t, calm: calm(), ready, onFlip: flipped });
+            // Další karta se nakreslí až po otočení téhle, ať kreslení nezdrží animaci
+            if (stage && Reveal) fx = Reveal.run(stage, { tier: roll.t, calm: calm(), ready, onFlip: flipped, onDone: () => { setTimeout(() => { revealAhead(1).catch(() => {}); }, 400); } });
             // Po dokončení odhalení jde kartou otáčet (nest-tilt.js), během odhalení ne
             if (stage && Tilt) Tilt.reveal(stage, { calm: calm() });
             return true;
         };
         // Neodhalené karty: los za dospělost a za milník se odhalí otočením; první karty po vydání (už dospělí tvorové) jen krátkou
         // zprávou, ať hráče nezahltí řada oken
-        const revealCards = () => {
-            if (!Card || ctl.busy) return false;
+        const revealCards = (late = false) => {
+            if (!Card) return false;
             let state = load();
-            const quiet = Object.keys(state.c).filter(id => {
-                const c = state.c[id];
-                const first = c.kr && c.kr.r && c.kr.r[0];
-                const unseen = c.kr ? Nest.Cards.unseen(c.kr) : [];
-                // Kartu vybranou Mudrlantem (u, blok 72) hráč vždy odhalí otočením
-                return unseen.length && first.k === 'g' && unseen.every(r => r.d === first.d && (r.k === 'g' || r.k === 'm') && !r.u);
-            });
+            // Běží líhnutí nebo proměna: karty se jen stáhnou, kreslení by animaci seklo
+            if (ctl.busy) { if (ahead) for (const f of facesOf(state, 2)) ahead.files(f.data, f.style, f.tier); return false; }
+            const quiet = quietCards(state);
             if (quiet.length) {
                 for (const id of quiet) { const r = Nest.seeCards(state, id); if (r.ok) state = r.state; }
                 save(state);
                 deps.showToast(quiet.length === 1 ? 'Tvůj dospělý tvor dostal sběratelskou kartu. Najdeš ji v Albu sbírky.' : 'Tví dospělí tvorové dostali sběratelské karty. Najdeš je v Albu sbírky.');
             }
-            const next = Object.keys(state.c).sort().find(id => { const c = state.c[id]; return c.kr && Nest.Cards.unseen(c.kr).length; });
-            if (next) return openReveal(next);
-            // Oddíl 30: karta vzácného vejce (i vejce, které v hnízdě leželo už před kartami vajec) a uložená karta fáze
-            // Karta vejce počká, až si hráč vybere nátěr nového vejce (nest-realvejce-ui.js openTake), ať mu do něj neskočí
-            const unpainted = new Set(Nest.realPending(state));
-            const extra = Nest.extraUnseen(state).find(e => !(e.kind === 'e' && unpainted.has(e.id)));
-            if (extra) return openReveal(extra.id, { kind: extra.kind });
-            // Oddíl 24: luxusní karta z balíčku (při dospělosti) či za milník alba se odhalí stejně; nový milník alba se oslaví jednou
-            const lux = Nest.luxUnseen(state)[0];
-            if (lux) return openReveal(lux.id, { lux: lux.k });
+            // Pořadí: karta za dospělost a milník, karta vejce a fáze (oddíl 30), luxusní karta z balíčku či za milník alba (oddíl 24).
+            // Okno se otevře až s nakreslenou kartou (oddíl 118); do té doby hráč vidí Hnízdo, ne načítání
+            const next = nextCards(state)[0];
+            if (next) {
+                const f = ahead && !late ? faceOf(state, next) : null;
+                const job = f ? ahead.front(f.data, f.style, f.tier) : null;
+                if (job && !job.done) {
+                    ahead.soon(job, () => !ctl.busy && !document.getElementById('dialog-overlay') && Boolean(root() && root().matches('[data-nest-screen], :has([data-nest-screen])')), () => revealCards(true));
+                    return false;
+                }
+                return openReveal(next.id, next.opts);
+            }
+            // Nový milník alba se oslaví jednou
             const la = Nest.luxAlbum(state);
             return la.ready && !la.told ? openLuxGift() : false;
         };
@@ -1353,7 +1402,7 @@
                 return packNews(result.state, result.pack);
             } catch (error) { return null; }
         };
-        return { cardsAhead, duelReady, grantPack, openAlbum, openHelpers, openMemories, openPack, openPolish, openProfile, openReadProfile, openReveal, openStyles, packCount, packNews, revealCards, shotTabs, get prof() { return prof; }, set prof(value) { prof = value; } };
+        return { cardsAhead, revealAhead, revealFiles, duelReady, grantPack, openAlbum, openHelpers, openMemories, openPack, openPolish, openProfile, openReadProfile, openReveal, openStyles, packCount, packNews, revealCards, shotTabs, get prof() { return prof; }, set prof(value) { prof = value; } };
     };
     return { create };
 });

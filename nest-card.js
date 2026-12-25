@@ -56,12 +56,15 @@
     const FALLBACK = { serif: 'Georgia, "Times New Roman", serif', sans: 'system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif', mono: '"Courier New", monospace', hand: '"Comic Sans MS", "Segoe Print", cursive' };
     const fam = (key, fb = 'serif') => `"${FONTS[key].family}", ${FALLBACK[fb]}`;
     const loaded = new Set();
+    const loading = new Map(); // klíč písma → slib: druhá karta kreslená zároveň na totéž písmo také počká
     const loadFonts = async (keys, timeout = 5000) => {
         if (!root.FontFace || !root.document || !root.document.fonts) return false;
-        const jobs = [];
+        const all = [];
         for (const key of keys) {
-            if (loaded.has(key) || !FONTS[key]) continue;
+            if (!FONTS[key]) continue;
+            if (loading.has(key)) { all.push(loading.get(key)); continue; }
             loaded.add(key);
+            const jobs = [];
             const f = FONTS[key];
             for (const [part, range] of f.ext === false ? [['latin', LATIN]] : [['latin', LATIN], ['latin-ext', LATIN_EXT]]) {
                 try {
@@ -70,9 +73,11 @@
                     jobs.push(face.load().catch(() => null));
                 } catch (error) { /* bez písma záložní */ }
             }
+            loading.set(key, Promise.all(jobs));
+            all.push(loading.get(key));
         }
         let timer = null;
-        await Promise.race([Promise.all(jobs), new Promise(resolve => { timer = setTimeout(resolve, timeout); })]);
+        await Promise.race([Promise.all(all), new Promise(resolve => { timer = setTimeout(resolve, timeout); })]);
         clearTimeout(timer);
         return true;
     };
@@ -1176,6 +1181,8 @@
     // Soubory, které karta v tomhle stylu potřebuje navíc k obrázku tvora (podklady a písma), pro stahování předem (nest-predem.js)
     const styleFiles = (id) => (CARD_STYLES[id] ? [...Object.values(ASSETS[id]), ...CARD_STYLES[id].fonts.filter(key => FONTS[key])
         .flatMap(key => (FONTS[key].ext === false ? ['latin'] : ['latin', 'latin-ext']).map(part => `fonts/${FONTS[key].file}-${part}.woff2`))] : []);
+    // Všechny soubory jedné karty (tvor, pozadí a písma stylu) pro stažení předem (nest-odhaleni-predem.js)
+    const cardFiles = (d, id) => [...new Set([...Object.values(assetList(d, id).list), ...styleFiles(id)].filter(Boolean))];
     // Vzácnosti stylů (id → název) pro okna
     const STYLE_RARITY = Object.fromEntries(Cards.TIERS.map(t => [t.id, t.name.toLowerCase()]));
     // Styl bez c.card: dospělý jako před losováním (legacyStyle), mládě náhled ze Základních stylů (karta padne v dospělosti)
@@ -1312,7 +1319,7 @@
         for (const layer of layers) Nater.paint(ctx, layer, w, h, pic, canvas);
         return el;
     };
-    const loadAssets = async (d, style) => {
+    const assetList = (d, style) => {
         const tints = d.tints || [];
         const list = { body: d.art, eyes: d.eyes, wink: d.wink || '', wings: d.wings || '', topic: d.obor ? `icons/topics/${d.obor.topic}.webp` : '', ...ASSETS[style] };
         const masks = [...new Set(tints.flatMap(tn => [tn.mask, tn.shade]).filter(Boolean))];
@@ -1320,6 +1327,10 @@
         if (d.wings) list.shape = wingShape(d.wings);
         // Ořez obrysu (karta vejce): maska -scena odřízne krémový okraj samolepky jako ve scéně Hnízda
         if (d.cut) list.cut = d.cut;
+        return { list, tints, masks };
+    };
+    const loadAssets = async (d, style) => {
+        const { list, tints, masks } = assetList(d, style);
         const keys = Object.keys(list);
         const images = await Promise.all(keys.map(key => loadImage(list[key])));
         const A = Object.fromEntries(keys.map((key, i) => [key, images[i]]));
@@ -1421,5 +1432,5 @@
     };
     // Pomůcky pro styly v dalších souborech (nest-card-styles.js)
     const HELP = { W, H, fam, FALLBACK, font, textWidth, text, fitSize, glue, wrap, fitBox, paragraph, rich, roundRect, starPath, sparkle, contain, canvas, recolor, gray, ink, gold, tile, rng, seedOf, shadow, noShadow, linear, radial, holo, HOLO, sorted, TRAIT_ORDER, TRAIT_NAMES, starText, date, textsOf, rankOf, tierAdj, signBadge, archPath };
-    return { W, H, FONTS, CARD_STYLES, STYLE_RARITY, addStyles, helpers: HELP, styleFiles, defaultStyle, styleOf, loadFonts, render, prepare, toBlob, fileName, textsOf, wingShape, wingedBody, LATIN, LATIN_EXT };
+    return { W, H, FONTS, CARD_STYLES, STYLE_RARITY, addStyles, helpers: HELP, styleFiles, cardFiles, defaultStyle, styleOf, loadFonts, render, prepare, toBlob, fileName, textsOf, wingShape, wingedBody, LATIN, LATIN_EXT };
 });

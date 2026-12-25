@@ -570,8 +570,12 @@
                 forest: (tod) => [lesBg(tod), lesExt(tod)],
                 // Podklady a písma jen těch stylů karet, které hráč v albu má
                 cards: (state) => (Card ? [...new Set(['tvorove', 'sbirka'].flatMap(tab => Album.orderedCards(state, tab)).map(x => x.style))].flatMap(Card.styleFiles) : []),
-                owl: owlIcons
+                owl: owlIcons,
+                // Karty, které se hráči odhalí příště (i po dnešním usazení): tvor, podklad, písma a rub, i na mobilních datech
+                reveal: () => sbirka.revealFiles()
             },
+            // a jejich líc se nakreslí v klidu, ať odhalení nemusí nic načítat (nest-odhaleni-predem.js, oddíl 118)
+            reveal: () => sbirka.revealAhead(2),
             // Malé karty alba se nakreslí v klidu (v Hnízdě, nebo v hlavní nabídce), ať se album otevře s hotovými kartami
             cards: (limit) => sbirka.cardsAhead(limit),
             idle: () => !busy && !document.getElementById('dialog-overlay') && Boolean(document.querySelector('#app-content > [data-tab-root], [data-nest-screen]'))

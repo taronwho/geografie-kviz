@@ -1127,3 +1127,42 @@ test('rub karty: Mudrlant v barvě podle rubu', () => {
     assert.equal(Cards.backOf('neobvykla').logo, 'icons/logo-zelena.webp');
     assert.equal(Cards.backOf('zakladni').logo, 'icons/logo.webp');
 });
+
+test('odhalení: karta se nikdy neotočí bez nakresleného líce, zápis počká na první snímky otočení', async () => {
+    const Reveal = require('../nest-reveal.js');
+    const wait = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+    const make = () => { const flip = { dataset: {} }; return { box: { dataset: {}, isConnected: true, querySelector: () => flip }, flip }; };
+    // Líc se nenačetl ani po záři: rub drží (data-hold), další klepnutí nic neotočí, po dokreslení se otočí sám
+    const { box, flip } = make();
+    let done = null;
+    let flips = 0;
+    const fx = Reveal.run(box, { tier: 'zakladni', calm: true, ready: new Promise(resolve => { done = resolve; }), onFlip: () => { flips++; } });
+    fx.tap();
+    fx.tap();
+    assert.equal(fx.phase(), 'charge');
+    assert.equal(box.dataset.hold, '1', 'klepnutí při záři bez líce rub podrží');
+    assert.equal(flip.dataset.flipped, undefined);
+    done();
+    await wait(0);
+    assert.equal(fx.phase(), 'flip');
+    assert.equal(box.dataset.hold, undefined);
+    assert.equal(flips, 0, 'zápis až po prvních snímcích');
+    await wait(Reveal.AFTER_FLIP + 40);
+    assert.equal(flips, 1);
+    fx.stop();
+    // Hotový líc: klepnutí při záři otočí hned
+    const b = make();
+    const fast = Reveal.run(b.box, { tier: 'zakladni', calm: true });
+    await wait(0);
+    fast.tap();
+    fast.tap();
+    assert.equal(fast.phase(), 'flip');
+    fast.stop();
+});
+
+test('líc nakreslený předem: šířka podle displeje, nejvýš jak ji kreslí karta', () => {
+    const { widthFor } = require('../nest-odhaleni-predem.js');
+    assert.equal(widthFor(1), 540);
+    assert.ok(widthFor(3) > 750 && widthFor(3) < 850);
+    assert.equal(widthFor(5), 1080);
+});
