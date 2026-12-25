@@ -103,7 +103,7 @@
     };
 
     // deps: { appContent, setScreen, getScreen, renderHome, renderIcons, updateControlsUI, showToast, reducedMotion, sound,
-    //   read(), write(value), uid(), now(), nestState(), today(), topicOf(id), question({ topic, categories, tier, key, seen }),
+    //   read(), write(value), uid() = přihlášený účet, holder() = čí uložení duelu je (po odhlášení poslední účet, bez něj uid), now(), nestState(), today(), topicOf(id), question({ topic, categories, tier, key, seen }),
     //   prefetch(témata), showImage(el, url), random(), seeHint(značka) = zápis „viděno“ do stavu Hnízda (nest-napovedy.js),
     //   odmeny = napojení odměn (duel-odmeny.js create) }
     const createController = (deps) => {
@@ -111,6 +111,7 @@
         const speed = () => { const v = typeof window !== 'undefined' ? Number(window.MUDRLANT_DUEL_TEMPO) : NaN; return v >= 0 && v <= 4 ? v : 1; };
         const now = () => (deps.now ? deps.now() : Date.now());
         const wait = (n) => new Promise(resolve => setTimeout(resolve, n * speed()));
+        const holder = deps.holder || deps.uid;
         let save = parseSave(null, '');
         let G = null; // běžící hra { foe, st, q, count, guide }
         let sel = null;
@@ -139,7 +140,7 @@
         const odmeny = Odmeny.create({
             today: deps.today, nestState: deps.nestState, now, ...deps.odmeny,
             // (uložení i čekající hry patří účtu, se kterým se duel otevřel: přihlásí-li se mezitím jiný, počkají na svůj)
-            ...(toNest ? { nest: (due, level) => { const got = save.uid === deps.uid() ? toNest(due, level) : { wait: true }; if (got && got.goals && got.goals.length) milniky.hold(); return got; } } : {}),
+            ...(toNest ? { nest: (due, level) => { const got = save.uid === holder() ? toNest(due, level) : { wait: true }; if (got && got.goals && got.goals.length) milniky.hold(); return got; } } : {}),
             // Hry, jejichž odměna čeká na Hnízdo účtu: bez parametru přečíst, s ním uložit
             waiting: (...value) => { if (value.length) { if (value[0].length) [save.nest] = value; else delete save.nest; deps.write(save); } return save.nest || []; }
         });
@@ -946,7 +947,7 @@
         const open = () => {
             // Z hry nebo lekce mohla hráče odvést jiná obrazovka aplikace: rozehraná hra se čte znovu z uložené, lekce se zahodí
             if (G) endGame();
-            save = parseSave(deps.read(), deps.uid());
+            save = parseSave(deps.read(), holder());
             if (lide && lide.uid !== deps.uid()) { lide.close(); lide = null; }
             settleLate({ big: true });
             deps.setScreen('duel');

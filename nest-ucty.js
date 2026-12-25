@@ -146,7 +146,8 @@
         const guard = (api) => Object.fromEntries(Object.entries(api).map(([key, value]) => [key, typeof value === 'function' ? held(value) : isObject(value) ? guard(value) : value]));
         const mine = (id) => { const rec = owner(); return !frozen() && Boolean(id) && rec.uid === id && rec.to === undefined; };
         // Prázdné Hnízdo účtu, na který se zařízení ještě nezeptalo: v účtu už může být
-        const unknown = (id = uid()) => mine(id) && !owner().met.includes(id) && !used(parsed());
+        const unasked = (id) => !owner().met.includes(id) && !used(parsed());
+        const unknown = (id = uid()) => mine(id) && unasked(id);
         const remoteOf = (doc) => { const nest = isObject(doc) ? Nest.parse(doc.hnizdo) : null; return used(nest) ? nest : null; };
         return {
             use, mine, held, guard, owner: () => owner().uid,
@@ -168,8 +169,9 @@
             },
             unknown,
             // Odměna za duel nebo Dobývání má počkat: na řadě není Hnízdo hráče id (přihlásila ho jiná karta prohlížeče, běží zkouška), nebo
-            // se ještě neví, jestli účet Hnízdo má. shown = čí Hnízdo ukazuje tahle karta, když nikdo přihlášený není (id '')
-            waits: (id, shown = '') => (id ? !mine(id) || unknown(id) : frozen() || owner().uid !== shown)
+            // se ještě neví, jestli účet Hnízdo má. Bez přihlášení (id ''): shown = čí Hnízdo ukazuje tahle karta, last = účet, za který se tu dál
+            // hraje, i u něj se nemusí vědět, jestli Hnízdo má
+            waits: (id, shown = '', last = '') => (id ? !mine(id) || unknown(id) : frozen() || owner().uid !== shown || (Boolean(last) && unasked(last)))
         };
     };
 

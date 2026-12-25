@@ -12,6 +12,7 @@ const Core = require('../quiz-core.js');
 const Ucty = require('../nest-ucty.js');
 const Usazeni = require('../nest-usazeni.js');
 const Odmeny = require('../duel-odmeny.js');
+const Nacteni = require('../duel-nacteni.js');
 const Dobyvani = require('../conquest-odmena.js');
 const NestDuelUi = require('../nest-duel-odmeny-ui.js');
 const NestDobyvaniUi = require('../nest-dobyvani-odmeny-ui.js');
@@ -23,13 +24,13 @@ const nestOf = (seed) => Nest.parse({ v: Nest.VERSION, seed, start: '2026-04-01'
 
 const app = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
 const cut = (from, to) => { const a = app.indexOf(from); const b = app.indexOf(to, a); assert.ok(a >= 0 && b > a, `v app.js chybí ${from}`); return app.slice(a, b); };
-const SOURCE = [cut('const nestAccount = () =>', '// Datum Hnízda:'), cut('const nestUnsure = () =>', 'const nestGate = '), cut('const nestLater = () =>', '// Balíček karet do Hnízda')].join('\n');
+const SOURCE = [cut('const nestAccount = () =>', '// Datum Hnízda:'), cut('const nestUnsure = () =>', 'const nestGate = '), cut('const nestLater = () =>', '// Balíček karet do Hnízda'), cut('const duelHolder = () =>', '// Číslo zařízení pro hru')].join('\n');
 
 // Karta prohlížeče s aplikací nad diskem, který může sdílet s jinou kartou. user = kdo je přihlášený ('' = nikdo)
 const tabOf = (disk, user = '') => {
     const read = (key) => (disk[key] === undefined ? null : JSON.parse(disk[key]));
     const write = (key, value) => { if (value === null) delete disk[key]; else disk[key] = JSON.stringify(value); return true; };
-    const t = { read, write, day: DAY, now: ms(DAY), online: true, dev: false, die: '', user: '' };
+    const t = { read, write, day: DAY, now: ms(DAY), online: true, dev: false, die: '', user: '', last: '' }; // last = čí postup v telefonu leží (postup-ucty.js owner)
     const timers = [];
     const later = (fn, wait) => timers.push([t.now + wait, fn]);
     t.go = (wait) => { t.now += wait; for (const timer of timers.splice(0)) if (timer[0] <= t.now) timer[1](); else timers.push(timer); };
@@ -41,14 +42,14 @@ const tabOf = (disk, user = '') => {
     const duel = NestDuelUi.create({ ...deps, Pack, img: () => '', eggImg: () => '', packNews: () => ({}), superNews: () => ({}) });
     const env = {
         Nest, navigator: { get onLine() { return t.online; } }, window: { MudrlantCore: Core, MudrlantNestUcty: Ucty }, readJson: read, nestUcty: ucty, nestFor: '', BonusSync: {}, Social: { getBonusProgress: true }, Auth: { isConfigured: () => true },
-        devActive: () => t.dev, signedUser: () => (t.user ? { id: t.user } : null), authReady: true, nestClock: { skew: () => 0 }, getDayKey: () => t.day,
+        postup: { owner: () => t.last }, devActive: () => t.dev, signedUser: () => (t.user ? { id: t.user } : null), authReady: true, nestClock: { skew: () => 0 }, getDayKey: () => t.day,
         nestCtl: { duelReward: duel.reward, conquestReward: NestDobyvaniUi.create(deps).reward }
     };
-    const fns = new Function('env', `with (env) { ${SOURCE}\nreturn { nestAccount, nestUnsure, nestDuel, nestConquest }; }`)(env);
+    const fns = new Function('env', `with (env) { ${SOURCE}\nreturn { nestAccount, nestUnsure, nestDuel, nestConquest, duelHolder }; }`)(env);
     env.nestGate = Usazeni.create({ account: fns.nestAccount, day: () => t.day, online: () => t.online, now: () => t.now, later });
     Object.assign(t, fns, { env, ucty, gate: env.nestGate });
     // Přihlášení (uložená relace je společná všem kartám) a přepnutí Hnízda jako nestSwitch v app.js
-    t.login = (id) => { write('mudrlant.auth', id ? { user: { id } } : null); t.user = id; t.see(); };
+    t.login = (id) => { write('mudrlant.auth', id ? { user: { id } } : null); t.user = id; if (id) t.last = id; t.see(); };
     t.see = () => { ucty.use(); env.nestFor = ucty.owner(); };
     // Uložení duelu a kniha Dobývání podle účtu
     const list = (key) => (...value) => { const all = read(key) || {}; if (value.length) write(key, { ...all, [t.user]: value[0] }); return all[t.user] || []; };
@@ -60,6 +61,8 @@ const tabOf = (disk, user = '') => {
     // Hnízdo z účtu dorazilo (null = účet žádné nemá)
     t.synced = (nest) => { if (nest) write(Nest.KEY, nest); ucty.merged(t.user, nest ? { hnizdo: nest } : {}, true); t.gate.done(t.user); };
     t.feathers = () => Nest.balance(deps.load()).feathers;
+    // Uložení duelu a kdo ho vidí
+    t.saves = Nacteni.createSaves({ read, write, uid: () => fns.duelHolder() });
     if (user) t.login(user); else t.see();
     return t;
 };
@@ -153,6 +156,37 @@ test('hra bez účtu: odměna přijde hned, i po odhlášení, a do Hnízda úč
     petr.login('petr');
     petr.synced(nestOf('petr'));
     assert.deepEqual([host.play('hra3').nest, petr.feathers()], [{ waits: true }, 0]);
+});
+
+test('po odhlášení patří duel i odměna do Hnízda poslednímu účtu, další přihlášený z nich nedostane nic', () => {
+    // Jana v telefonu Hnízdo ještě nemá stažené (nové zařízení bez sítě) a odhlásí se
+    const t = tabOf({}, 'jana');
+    const save = (extra) => ({ v: 1, uid: t.duelHolder(), prep: null, game: null, last: null, tips: {}, hero: '', ...extra });
+    t.saves.write(save({ game: { foe: 'oriska' } }));
+    t.login('');
+    assert.equal(t.duelHolder(), 'jana');
+    assert.equal(t.saves.read().game.foe, 'oriska', 'rozehraná hra po odhlášení nezmizí');
+    const due = t.duel.due({ id: 'hra1', foe: 'super', result: 'win', why: 'hero' });
+    t.saves.write(save({ due }));
+    assert.deepEqual(t.duel.settle(due).nest, { waits: true }, 'neví se, jestli Hnízdo má, takže odměna počká');
+    t.saves.write(save({ due, nest: [due] })); // aplikace se zavřela dřív, než vyplacenou odměnu smazala
+    t.login('petr');
+    t.synced(nestOf('petr'));
+    assert.deepEqual([t.saves.read(), t.feathers()], [null, 0]);
+    t.login('jana');
+    t.synced(nestOf('jana'));
+    const { due: again, nest } = t.saves.read();
+    assert.deepEqual([again.id, nest.length], ['hra1', 1]);
+    assert.deepEqual([t.duel.settle(again), t.feathers()], [null, 0], 'XP podruhé ne');
+    const pay = () => [t.nestDuel(nest[0], 'hard').f, t.feathers()];
+    assert.deepEqual([pay(), pay()], [[24, 24], [0, 24]], 'a do Hnízda jednou');
+});
+
+test('po odhlášení: účet, o kterém se ví, že Hnízdo nemá, nic neslibuje', () => {
+    const t = tabOf({}, 'jana');
+    t.synced(null);
+    t.login('');
+    assert.deepEqual(t.play('hra1').nest, { none: true, later: false });
 });
 
 test('zkouška vývojáře: odměna počká na skutečné Hnízdo', async () => {

@@ -311,6 +311,36 @@ test('uložení: vlastní rozehraná hra má přednost, hra nepřihlášeného p
     assert.deepEqual([q.saves.read().game.foe, q.saves.read().hero], ['oriska', 't9']);
 });
 
+test('uložení: zavře-li se aplikace uprostřed zápisu, nikdo o svůj duel nepřijde a nepřihlášeného nedostanou dva', () => {
+    const DIED = new Error('konec');
+    // Začátek: v telefonu leží '' (nebo cizí hra) a jana má svoji odloženou. Zápis se utne po n krocích
+    const run = (first, n) => {
+        const p = phone();
+        let left = Infinity;
+        const step = (key, value) => { if (left-- <= 0) throw DIED; p.write(key, value); };
+        let uid = 'jana';
+        const saves = Nacteni.createSaves({ read: p.read, write: step, uid: () => uid });
+        saves.write(saved('jana', { hero: 't1', last: { foe: 'brumla' } }));
+        uid = first;
+        saves.write(saved(first, { game: { foe: 'oriska' } }));
+        uid = 'jana';
+        left = n;
+        try { const mine = saves.read(); saves.write({ ...mine, hero: 't2' }); } catch (error) { assert.equal(error, DIED); }
+        left = Infinity;
+        const back = saves.read();
+        uid = 'petr';
+        const other = saves.read();
+        uid = 'eva';
+        return { back, other, eva: saves.read() };
+    };
+    for (let n = 0; n < 7; n++) {
+        const host = run('', n);
+        assert.deepEqual([host.back.last.foe, host.back.game.foe, host.other, host.eva], ['brumla', 'oriska', null, null], `host, ${n} zápisů`);
+        const petr = run('petr', n);
+        assert.deepEqual([petr.back.last.foe, petr.back.game, petr.other.game.foe], ['brumla', null, 'oriska'], `Petr, ${n} zápisů`);
+    }
+});
+
 test('uložení: poškozená data nespadnou a drží se nejvýš pět účtů', () => {
     for (const bad of ['text', 5, [], { v: 9, uid: 'jana' }, { v: 1 }]) {
         const p = phone();

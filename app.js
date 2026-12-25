@@ -15830,6 +15830,8 @@
         const DuelNacteni = window.MudrlantDuelNacteni;
         // (než se aplikace načte s jiným účtem, patří rozehraná hra pořád tomu, čí postup karta ukazuje)
         const duelUid = () => { const user = signedUser(); return user ? String(user.id) : postup && authUid() ? postup.owner() : ''; };
+        // Čí je duel v telefonu: po odhlášení se hraje dál za poslední účet, jako u XP a ostatních her. Přihlášený tím nikdo není (duelUid)
+        const duelHolder = () => { const user = signedUser(); return user ? String(user.id) : postup ? postup.owner() : ''; };
         // Číslo zařízení pro hru proti lidem: server podle něj pozná, že hráč pokračuje na jiném telefonu
         const duelDevice = () => {
             const key = 'mudrlant.duelZarizeni';
@@ -15839,7 +15841,7 @@
             writeJson(key, id);
             return id;
         };
-        duelSaves = DuelNacteni.createSaves({ read: readJson, write: writeJson, uid: duelUid });
+        duelSaves = DuelNacteni.createSaves({ read: readJson, write: writeJson, uid: duelHolder });
         if (DuelLiga && LeagueSeasons) duelLiga = DuelLiga.create({
             uid: duelUid, known: () => readJson(DuelNacteni.LIDE_KEY) || '', read: readJson, write: writeJson, api: Social,
             showDialog, backButton: () => dialogBackButton('mt-2'),
@@ -15856,7 +15858,7 @@
             if (framesCtl && home && home.pristup && home.liga) framesCtl.noteDuel({ wins: home.liga.vyhry, best: home.liga.nejlepsi });
         };
         duelEntry = DuelNacteni.create({
-            uid: duelUid, isAdmin: () => Social.isDevAdmin(), repaint: () => paintChallenges(), read: duelSaves.read, write: duelSaves.write, toast: showToast, stale: () => swReloading,
+            uid: duelUid, holder: duelHolder, isAdmin: () => Social.isDevAdmin(), repaint: () => paintChallenges(), read: duelSaves.read, write: duelSaves.write, toast: showToast, stale: () => swReloading,
             known: () => readJson(DuelNacteni.KNOWN) || '', know: (uid) => writeJson(DuelNacteni.KNOWN, uid),
             // Hra proti lidem (oddíl 98.21): smí ji jen účet, kterému to server dovolí
             people: {
@@ -15874,7 +15876,7 @@
             controller: () => ({
                 appContent, setScreen: (name) => { screen = name; closePlaceInfo(); closeDialog(); }, getScreen: () => screen, renderHome, renderIcons, updateControlsUI, showToast,
                 reducedMotion: () => reducedMotion(), sound: { play: (name) => { if (Sound) Sound.play(name); }, answer: (correct) => { if (Sound) Sound.answer(correct); } },
-                read: duelSaves.read, write: duelSaves.write, uid: duelUid,
+                read: duelSaves.read, write: duelSaves.write, uid: duelUid, holder: duelHolder,
                 nestState: () => Nest.parse(readJson(Nest.KEY)), tintNest: (el) => { if (nestCtl && el) nestCtl.tint(el); }, today: () => getDayKey(), question: duelQuestion,
                 seeHint: seeNestHint, windowOpen: () => PUSH_OFFER_BLOCKERS.some(id => document.getElementById(id)),
                 // Odměny za dohranou hru (85.35) platí, až bude duel otevřený všem. XP a odpovědi jdou stejnou cestou jako z Bleskovky
@@ -16137,7 +16139,7 @@
     // { wait: true } = teď zapsat nejde a hra počká v uložení duelu: ještě se neví, jestli účet Hnízdo má (i když synchronizace selhala a
     // hlášky na Dnes už se vzdaly čekání, nestUnsure), na řadě je Hnízdo jiného účtu, běží zkouška vývojáře, nebo zápis skončil chybou.
     // Znovu se zkouší při každém otevření duelu, stejnou hru Hnízdo pozná podle čísla
-    const nestLater = () => !nestCtl || Boolean(nestUcty && nestUcty.waits(nestAccount(), nestFor));
+    const nestLater = () => !nestCtl || Boolean(nestUcty && nestUcty.waits(nestAccount(), nestFor, postup ? postup.owner() : ''));
     const nestEnded = (at, fallback = '') => {
         if (nestClock.skew()) return { past: '' };
         // (pražský den: getDayKey s datem dá den podle pásma telefonu a v cizině by hra po pražské půlnoci patřila do včerejška)
