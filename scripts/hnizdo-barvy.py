@@ -104,6 +104,7 @@ GOLIAS_EYE = oval(353, 317, 17, 17)
 # iris = (sytost, světlost[, dosah]) duhovky podobné kůži, která v očích zůstane vždy (s dosahem jen u bílých odlesků oka); csat = násobek cílové sytosti (tmavá srst s jasným bříškem by jinak křičela); over = vlastní cíl barvy pro druh, kde by obecný splynul s původní barvou (h, c, l)
 # Volby pestrých ptáků (23. 12. 2026, docs/obrazky/83-prebarveni.md), většina i po fázích:
 #  rim = (od, do[, odstín]) vínový obrys a kresba pod světlostí od až do zůstanou, i když je peří stejně tmavé;
+#  sheen = kovový lesk černého ptáka místo jedné světlosti (popis u sheen_color, havran a krkavec);
 #  band = (šířka pásu, světlost od, do) tmavý obrys u kraje postavy zůstane, i když je barevný jako tělo (i u dark, havran a krkavec);
 #  lids = {'vlastni': True, ...} víčko je z peří těla už dopočítané, překreslí se jen čára zavřeného oka (own_lids);
 #  white = (světlost od, do, sytost od, do) bílé peří zůstane; lmax = strop světlosti i u owl; ramp = šířka přechodu u lmin (výchozí 0,04);
@@ -1231,7 +1232,7 @@ SPECIES = {
     #  - chobotnice: tyrkysová i šedozelená kůže, rezavé skvrny a jejich šedé okraje se posunou s ní (take, even srovná jejich sytost),
     #    krémové přísavky a otvor nálevky (cut) zůstanou
     # Oči všech drží balls podle tabulky očí v hnizdo-vyrazy.py, smutné oko má vlastní mnohoúhelník (jen viditelná část pod víčkem).
-    'havran': {'dark': True, 'paint': True, 'soft': 0.8, 'hem': 5, 'band': (3, 0.34, 0.44), 'gloss': {4: [(0.0, -0.07, 0.05)], 5: [(0.0, -0.07, 0.05)]}, 'cmax': {2: 0.045, 3: 0.045, 4: 0.075, 5: 0.075}, 'ref': {4: (0.006, -0.044), 5: (0.006, -0.044)},
+    'havran': {'dark': True, 'sheen': (0.2, 1.0, 25), 'paint': True, 'soft': 0.8, 'hem': 5, 'band': (3, 0.34, 0.44), 'gloss': {4: [(0.0, -0.07, 0.05)], 5: [(0.0, -0.07, 0.05)]}, 'cmax': {2: 0.045, 3: 0.045, 4: 0.075, 5: 0.075}, 'ref': {4: (0.006, -0.044), 5: (0.006, -0.044)},
                'lfloor': {2: 0.14, 3: 0.14, 4: 0.15, 5: 0.15}, 'line': (-0.5, -0.4), 'ring': 1.1, 'ldiff': 0.4, 'lmax': 0.74,
                'eyes': {2: (308.5, 206.3, 18.5, 308.5, 206.3, 22.5), 3: (321, 201.5, 15.5, 321, 201.5, 18.8), 4: (332.9, 155.3, 13.8, 332.9, 155.3, 16.6), 5: (333, 155.3, 13.8, 333, 155.3, 16.6)},
                'balls': {'smutne': {2: [[(284, 203), (286, 200), (290, 199), (296, 198), (302, 196), (307, 193), (312, 190.5), (317, 191.5), (321, 196), (324, 202), (324.5, 208), (322, 215), (317, 220), (310, 223.5), (302, 224), (293, 221), (287, 217), (284.5, 210)]],
@@ -1247,7 +1248,7 @@ SPECIES = {
                            [(212, 386), (228, 388), (237, 390), (246, 389), (262, 402), (272, 381), (282, 383), (291, 381), (302, 388), (366, 400), (366, 456), (212, 456)]],
                        5: [[(331, 177), (333, 170), (338, 165), (344, 161), (346, 155), (345, 151), (353, 147), (361, 142), (370, 142), (377, 143), (390, 149), (405, 154), (418, 161), (428, 169), (433, 177), (425, 178), (400, 180), (374, 182), (358, 185), (349, 188), (340, 188), (334, 184)],
                            [(205, 401), (224, 399), (232, 394), (243, 392), (252, 395), (262, 402), (274, 392), (280, 388), (291, 385), (300, 388), (370, 400), (370, 460), (205, 460)]]}},
-    'krkavec': {'dark': True, 'paint': True, 'soft': 0.8, 'hem': 5, 'band': (3, 0.34, 0.44), 'gloss': {4: [(0.0, -0.07, 0.05)], 5: [(0.0, -0.07, 0.05)]}, 'cmax': {2: 0.045, 3: 0.045, 4: 0.065, 5: 0.065}, 'ref': {4: (0.006, -0.036), 5: (0.006, -0.036)},
+    'krkavec': {'dark': True, 'sheen': (0.2, 1.0, 25), 'paint': True, 'soft': 0.8, 'hem': 5, 'band': (3, 0.34, 0.44), 'gloss': {4: [(0.0, -0.07, 0.05)], 5: [(0.0, -0.07, 0.05)]}, 'cmax': {2: 0.045, 3: 0.045, 4: 0.065, 5: 0.065}, 'ref': {4: (0.006, -0.036), 5: (0.006, -0.036)},
                 'lfloor': {2: 0.14, 3: 0.14, 4: 0.14, 5: 0.14}, 'line': (-0.5, -0.4), 'ring': 1.1, 'ldiff': 0.4, 'lmax': 0.74,
                 'eyes': {2: (314.7, 165, 17.3, 314.7, 165, 21.2), 3: (322.4, 158.2, 15.8, 322.4, 158.2, 19.3), 4: (332.5, 136.9, 13.8, 332.5, 136.9, 16.6), 5: (332.7, 136.9, 13.8, 332.7, 136.9, 16.6)},
                 'balls': {'smutne': {2: [[(290, 166), (297, 162.5), (305, 159.5), (313, 156), (320, 153), (326, 155), (329, 161), (329, 169), (325, 177), (316, 179), (308, 180), (303, 184), (295, 183.5), (290, 181), (288.5, 176)]],
@@ -1563,10 +1564,39 @@ def dark_region(lab, inside, rule, ref, phase=None):
     return region
 
 
+def sheen_color(L, sheen, target, ref):
+    """Kovový lesk černého ptáka (rule 'sheen', havran a krkavec): stín peří zůstane skoro černý s nádechem barvy a plnou barvu mají jen
+    odlesky, jako když na skutečné peří dopadne světlo. Bez toho je celé tělo v jedné světlosti a vypadá jako plochá samolepka (hlášení
+    25. 12. 2026). sheen = (světlost stínu, zakřivení, posun odstínu stínu k modrofialové ve stupních)."""
+    low, power, turn = sheen
+    # Zlatá a Měsíční svítí víc (kov, stříbro) a světlé barvy (Slunečná, Ledová) mají světlejší střed, ať se poznají od tmavších sousedek
+    if target.get('shine'): low, power, turn = low + 0.08, power * 0.62, turn * 0.4
+    elif target['L'] > 0.7: low, power, turn = low + 0.04, power * 0.78, turn * 0.7
+    lo, hi = ref['lo'], ref['hi']
+    t = np.clip((L - lo) / max(hi - lo, 0.05), 0, 1.35)
+    k = t ** power
+    top = 0.34 + 0.6 * target['L'] if target['L'] < 0.7 else target['L']
+    nL = np.clip(low + (top - low) * k - 0.35 * np.clip(lo - L, 0, 1), 0.05, 0.95)
+    nc = target['c'] * np.clip(0.42 + 0.75 * k, 0, 1.12)
+    away = (285 - target['h'] + 540) % 360 - 180
+    nh = np.radians(target['h'] + np.clip(away, -turn, turn) * (1 - np.clip(k, 0, 1)))
+    new = np.stack([nL, nc * np.cos(nh), nc * np.sin(nh)], -1)
+    for _ in range(10):
+        out = from_oklab(new)
+        bad = ((out < -0.5) | (out > 255.5)).any(-1)
+        if not bad.any(): break
+        new[bad, 1:] *= 0.88
+    return new
+
+
 def recolor_dark(rgb, weight, lab, rule, target, ref, strength=1.0):
     """Tmavé peří: střed plochy dostane světlost, sytost a odstín cíle, stíny a kresba zůstanou jako odchylky od středu."""
     L = lab[..., 0]
     Lt = target['L']
+    if rule.get('sheen'):
+        out = np.clip(from_oklab(sheen_color(L, rule['sheen'], target, ref)), 0, 255)
+        w = (weight * strength)[..., None]
+        return rgb * (1 - w) + out * w
     s = rule.get('contrast', 1.0) * (1.15 if target.get('shine') else 1.0)
     s = min(s, (0.965 - Lt) / max(ref['hi'] - ref['L'], 0.03), (Lt - 0.1) / max(ref['L'] - ref['lo'], 0.03))
     nL = np.clip(Lt + (L - ref['L']) * s, 0.04, 0.975)
@@ -2236,7 +2266,7 @@ def build_rule(sp, species_rule, colors=None, write=True, phases=PHASES, layers=
                         elif rule['lids'].get('vlastni'):
                             ex, ey = rule['lids']['eye'][phase][:2]
                             power = float(np.broadcast_to(strength, w.shape)[int(ey), int(ex)])
-                            rgb = own_lids(rgb, lab, rule['lids']['eye'][phase], rule['lids']['line'], power * target['L'] + (1 - power) * ref['L'] > 0.5)
+                            rgb = own_lids(rgb, lab, rule['lids']['eye'][phase], rule['lids']['line'], not rule.get('sheen') and power * target['L'] + (1 - power) * ref['L'] > 0.5)
                         elif phase in rule['lids']['eye']:
                             keep = np.zeros(w.shape, np.uint8)
                             polys = rule.get('cut', {}).get(phase, [])

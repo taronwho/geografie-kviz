@@ -71,6 +71,9 @@
                     if (result.ok && adult && result.next && !result.same) toast(zvykaText(result.next, result.left));
                     else if (result.ok && result.cancel) toast(`Zůstane jméno ${c.name}.`);
                     done();
+                    // Mládě se z hnízda přestěhovalo do svého domova (oddíl 72): řekne se to ještě jednou i se jménem
+                    const born = fresh && home ? load().c[id] : null;
+                    if (born && born.w === home.place && !Nest.isTajne(born.w)) toast(`${born.name || 'Mládě'} teď bydlí ${Nest.whereOf(born.w)}.`);
                 },
                 onClick: (event) => {
                     if (event.target.closest('[data-name-idea]')) {

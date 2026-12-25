@@ -248,6 +248,15 @@ v nejhorší barvě před opravou):
 4. **Všechny vrstvy stejně:** barva peří se určí z těla a platí pro výrazy, křídla i mrkací vrstvu. Oblast se u vrstvy hledá na vrstvě
    složené přes tělo (pro `-mrk` přes zavřené oči), proto je tvor ve všech vrstvách stejně barevný a při mrkání nic neproblikne.
 
+### Kovový lesk černých ptáků (`sheen`, 25. 12. 2026)
+
+Hlášení hráče nad dospělým krkavcem v Půlnoční: „Přebarvení krkavce vypadá hrozně“, „To stejné třeba u havrana“. Pravidlo `dark`
+zvedne celé peří na jednu světlost, u ptáka černého od hlavy k ocasu tak vznikla plochá barevná samolepka bez stínů. Havran a krkavec
+mají proto navíc `'sheen': (světlost stínu, zakřivení, posun odstínu)` (`sheen_color`): stín peří zůstane skoro černý s nádechem barvy
+posunutým k modrofialové, plnou barvu mají jen odlesky na hlavě, hrdle a krovkách. Zlatá a Měsíční (`shine`) a světlé barvy (Slunečná,
+Ledová) mají světlejší střed, ať se poznají od Mandarinkové a Popelavé. Oblast peří, zobák, nohy, oči a obrys jsou beze změny, čára
+zavřeného víčka zůstává světlá ve všech barvách. Všechny vrstvy, fáze 2 až 5 a barvy obou druhů zkontrolované v kontaktních arších 2×.
+
 ### Nový druh nebo nové obrázky
 
 1. Zvol pravidlo podle těla: černé nebo tmavě šedé peří `dark`, bílé a šedé `neutral`, hnědé a pestré `owl`, jednobarevné tělo `hue`.
