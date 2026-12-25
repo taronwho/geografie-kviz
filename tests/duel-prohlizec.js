@@ -148,8 +148,9 @@ const open = async (browser, { viewport = { width: 360, height: 640 }, colorSche
         if (/\.(png|jpe?g|webp|svg)$/i.test(url.pathname) || url.hostname === 'upload.wikimedia.org') return route.fulfill({ contentType: 'image/png', body: PNG });
         return route.abort();
     });
+    // Hru proti lidem (PEOPLE) mají jen testy, které na duel_home odpovídají, ostatní zkoušejí duel s roboty
     // opened = duel otevřený všem i s odměnami. Platí volba testu, ať je vypínač OPEN v duel-nacteni.js jakkoli
-    await context.route('**/duel-nacteni.js*', route => { const file = serveFile('/duel-nacteni.js'); const body = String(file.body).replace(/const OPEN = (?:true|false);/, `const OPEN = ${opened};`); assert.ok(body.includes(`const OPEN = ${opened};`)); route.fulfill({ ...file, body }); });
+    await context.route('**/duel-nacteni.js*', route => { const file = serveFile('/duel-nacteni.js'); const body = String(file.body).replace(/const OPEN = (?:true|false);/, `const OPEN = ${opened};`).replace('const PEOPLE = true;', `const PEOPLE = ${Boolean(answers.duel_home)};`); assert.ok(body.includes(`const OPEN = ${opened};`)); route.fulfill({ ...file, body }); });
     await context.route('**/config.js', route => route.fulfill({ contentType: 'text/javascript', body: CONFIG }));
     await context.route('https://proj.supabase.co/**', route => {
         const url = new URL(route.request().url());

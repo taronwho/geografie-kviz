@@ -16894,7 +16894,7 @@
         if (seen.ok) { writeJson(Nest.KEY, seen.state); syncBonus(); }
     };
     // --- Novinka: jednorázové okno chvíli po otevření aplikace, vždy jen jedna novinka a každému hráči jednou ---
-    // Teď Karetní duel (texty a obrázky má NEWS v duel-nacteni.js, docs/sovicka/85-karetni-duel.md oddíl 85.39). Viděno se zapíše hned při ukázání
+    // Teď Duel proti lidem (texty a obrázky má NEWS v duel-nacteni.js, docs/sovicka/98-duel-proti-lidem.md oddíl 98.31). Viděno se zapíše hned při ukázání
     // do zařízení (NEWS_KEY) a do stavu Hnízda, takže se přes účet neukáže znovu ani na druhém zařízení (stejně jako Novinka: Burza).
     // Ukáže se na hlavní obrazovce, až nic jiného neběží (tutoriál, hra, jiné okno, oslava; pushOfferBlocked), a s účtem až po sloučení
     // postupu z účtu. Úplně nový hráč ho první den neuvidí a kdo si duel mezitím otevřel sám, už ho nepotřebuje. Automatické testy (navigator.webdriver) ho vidí jen s mudrlant.newsTest.
@@ -16916,9 +16916,8 @@
         if (!newsAllowed() || swReloading || pushOfferBlocked() || screen !== 'home') return false;
         const user = signedUser();
         if (user && BonusSync && Social && Social.getBonusProgress && bonusMerged !== user.id) return false;
-        const own = Object.values(Nest.parse(readJson(Nest.KEY)).c || {}).some(c => c && c.hatched);
         markNews();
-        showDialog(News.TITLE, News.html({ own, primary: PRIMARY_BUTTON, secondary: SECONDARY_BUTTON }), {
+        showDialog(News.TITLE, News.html({ signed: Boolean(user), primary: PRIMARY_BUTTON, secondary: SECONDARY_BUTTON }), {
             // Duel sám začne lekcí Základy, kdo ji už viděl, jde na výběr soupeře nebo do rozehrané hry
             onClick: (event) => { if (event.target.closest('[data-news-go]')) playDuel(); }
         });

@@ -26,7 +26,8 @@ test('Duel proti lidem: kdo ho nemá povolený, nic nevidí a nic se mu nestáhn
     assert.equal(await tab.$$eval('[data-duel-act="tab"]', list => list.length), 0, 'jen boti, bez záložek');
     assert.equal(await tab.$$eval('[data-duel-act="foe"]', list => list.length), 9);
     assert.deepEqual(requests.filter(file => /duel-(lide|server|verze)/.test(file)), []);
-    assert.deepEqual(w.calls, ['0:duel_home'], 'jediný dotaz na server');
+    // Dlaždice se ptá na pozvánky a duel při otevření na přístup, po odmítnutí už nic (98.31)
+    assert.ok(w.calls.length >= 1 && w.calls.length <= 2 && w.calls.every(call => call === '0:duel_home'), w.calls.join(', '));
     assert.equal(await tab.evaluate(() => localStorage.getItem('mudrlant.duelLide')), null);
     assert.deepEqual(problems, []);
 });

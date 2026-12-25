@@ -43,7 +43,7 @@ test('precache: zavřený duel v ní není, otevřený tam má všechny skripty 
     assert.deepEqual(shell(false).list.sort(), base);
     const open = shell(true);
     assert.equal(open.open, true);
-    assert.deepEqual(open.list.sort(), [...base, ...Nacteni.SCRIPTS, 'icons/duel/dlazdice.webp'].sort(), 'DUEL v sw.js = SCRIPTS a dlaždice, ostatní obrázky hry až při použití');
+    assert.deepEqual(open.list.sort(), [...base, ...Nacteni.SCRIPTS, ...Nacteni.LIDE, 'icons/duel/dlazdice.webp'].sort(), 'DUEL v sw.js = SCRIPTS, LIDE a dlaždice, ostatní obrázky hry až při použití');
     assert.ok(fs.existsSync(path.join(ROOT, 'icons/duel/dlazdice.webp')));
 });
 
@@ -400,12 +400,12 @@ test('nová verze převzala stránku: nenačte se nic nového, dokud se stránka
 
 // --- Okno Novinka: Karetní duel ---
 const DAY = '2026-12-23';
-test('Novinka: krátké texty podle toho, jestli hráč má tvora, a okno bez vložených stylů', () => {
+test('Novinka: krátké texty podle toho, jestli je hráč přihlášený, a okno bez vložených stylů', () => {
     const { NEWS } = Nacteni;
-    const lines = (own) => NEWS.lines(own).map(line => line.replace(/\u00a0/g, ' '));
-    assert.deepEqual(lines(true), ['Tvoji tvorové teď umí hrát karty.', 'Zahraj si proti zvířátkům z lesa nebo robotům.', 'Duel najdeš v záložce Soupeři.']);
-    assert.deepEqual(lines(false), ['Zahraj si karty proti zvířátkům z lesa nebo robotům.', 'Žádného tvora ještě nemáš? Karty ti půjčíme.', 'Duel najdeš v záložce Soupeři.']);
-    const html = NEWS.html({ own: true, primary: 'hlavni', secondary: 'vedlejsi' });
+    const lines = (signed) => NEWS.lines(signed).map(line => line.replace(/\u00a0/g, ' '));
+    assert.deepEqual(lines(true), ['V Karetním duelu teď hraješ i proti lidem.', 'Pozvi přítele, nebo si nech najít soupeře.', 'Máš vlastní ligu a za ni rámečky profilu.', 'Duel najdeš v záložce Soupeři.']);
+    assert.deepEqual(lines(false), ['V Karetním duelu teď hraješ i proti lidem.', 'K hraní proti lidem se přihlas.', 'Duel najdeš v záložce Soupeři.']);
+    const html = NEWS.html({ signed: true, primary: 'hlavni', secondary: 'vedlejsi' });
     assert.doesNotMatch(html, /style=|\.\.\.|…/);
     assert.match(html, /<button type="button" data-news-go class="hlavni">Zahrát si<\/button>\s*<button type="button" data-close class="vedlejsi">Teď ne<\/button>/);
     const images = [...html.matchAll(/src="([^"]+)"/g)].map(m => m[1]);
@@ -441,20 +441,30 @@ const human = (over = {}) => {
     };
     return { mem, people };
 };
-test('hra proti lidem: dlaždice se na pozvánky ptá, jen když účtu server hru už otevřel', async () => {
+test('hra proti lidem: dlaždice se na pozvánky ptá u každého přihlášeného, dokud server hru neodmítne', async () => {
     const { mem, people } = human();
     const { api, calls } = entry({ opened: true, people });
     assert.equal(api.tile().text, 'Karetní hra s tvory');
     await settle();
-    assert.equal(mem.homes, 0, 'neznámý účet se neptá');
-    mem.known = 'u1';
-    api.tile();
-    await settle();
     assert.deepEqual([mem.homes, calls.repaint, api.tile().text], [1, 1, 'Karel tě zve do hry']);
     api.tile();
     assert.equal(mem.homes, 1, 'překreslení se neptá znovu');
-    mem.known = 'u2';
-    assert.equal(api.tile().text, 'Karetní hra s tvory', 'cizí účet pozvánku nevidí');
+    const no = human({ home: async () => { no.mem.homes += 1; return { pristup: false }; } });
+    const closed = entry({ opened: true, people: no.people }).api;
+    closed.tile();
+    await settle();
+    assert.equal(closed.tile().text, 'Karetní hra s tvory', 'server odmítl');
+    let me = 'u1';
+    const shared = entry({ opened: true, uid: () => me, people }).api;
+    shared.tile();
+    await settle();
+    assert.equal(shared.tile().text, 'Karel tě zve do hry');
+    me = 'u2';
+    assert.equal(shared.tile().text, 'Karetní hra s tvory', 'cizí účet pozvánku nevidí');
+    const guest = human();
+    entry({ opened: true, uid: () => '', people: guest.people }).api.tile();
+    await settle();
+    assert.equal(guest.mem.homes, 0, 'bez účtu se neptá');
 });
 test('hra proti lidem: rozehraná hra má na dlaždici přednost a obnovená stránka se do ní vrací jen svému účtu a do hodiny', async () => {
     const { mem, people } = human({ home: async () => ({ pristup: true, hra: { id: 'h' }, zvou: [] }) });
