@@ -2432,10 +2432,10 @@
         const answered = view.past || status === 'solved' || (playing && over);
         const reveal = answered && view.name ? `<p data-mystery-answer class="mt-1 text-2xl font-black leading-tight text-gold-200${motion.solve ? ' mys-answer-pop' : ''}">${esc(view.name)}</p>${info}` : '';
         const form = view.canGuess ? `
-            <form id="mystery-form" class="taj-form flex flex-col gap-1.5" autocomplete="off">
+            <form id="mystery-form" class="taj-form flex flex-col gap-1.5 bg-slate-50 dark:bg-slate-900" autocomplete="off">
                 <label for="mystery-input" class="${LABEL} px-1">Tvůj tip · ${esc(tipsWord(left))}${playing ? '' : ' na celý den'} · teď za ${esc(pointsWord(view.pointsNow))}</label>
                 <div class="flex gap-2">
-                    <input id="mystery-input" type="text" inputmode="text" enterkeyhint="send" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${esc(view.placeholder || 'Co to je?')}" class="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-4 py-3 text-[16px] text-slate-800 placeholder:text-slate-500 focus:border-violet-400 focus:outline-none focus:ring-2 focus:ring-violet-400/30 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-400">
+                    <input id="mystery-input" type="search" inputmode="text" enterkeyhint="send" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${esc(view.placeholder || 'Co to je?')}" class="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-4 py-3 text-[16px] text-slate-800 placeholder:text-slate-500 focus:border-violet-400 focus:outline-none focus:ring-2 focus:ring-violet-400/30 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-400">
                     <button type="submit" aria-label="Odeslat tip" class="btn-3d flex items-center justify-center rounded-xl bg-violet-700 px-4 text-white shadow-md"><i data-lucide="send" class="h-5 w-5"></i></button>
                 </div>
             </form>` : '';

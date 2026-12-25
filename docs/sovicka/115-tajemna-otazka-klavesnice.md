@@ -8,6 +8,6 @@ tlačítky Minulé dny a Zpět domů.
 - **`kb-typing`** na `<html>` (`app.js` `syncKeyboard`): píše se a klávesnice ubrala místo. Chrome na Androidu s klávesnicí zmenší celé okno
   (`interactive-widget=resizes-content`), takže `kb-open` tam nevznikne a klávesnice se pozná podle výšky okna bez ní. Třída zmizí až
   s návratem výšky, ne se ztrátou zaměření, ať tlačítko neuhne pod prstem.
-- **Políčko** má stejná nastavení jako v Hádej (`autocomplete="off"` přímo na něm, bez `name`), aby Chrome nepřidával pruh
-  s automatickým vyplňováním. V testu se to ověřit nedá, jen na telefonu.
+- **Políčko** je `type="search"` bez křížku: u obyčejného textu Chrome přidával nad klávesnici pruh s automatickým vyplňováním (60 px),
+  i s `autocomplete="off"`. V testu se to ověřit nedá, jen na telefonu.
 - Test: `tests/e2e-mystery.test.js` (klávesnice, 360×408 tmavý a 360×330 světlý režim).

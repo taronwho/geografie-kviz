@@ -240,7 +240,6 @@ test('Tajemná otázka dne v prohlížeči', { skip: !chromium && 'Playwright ne
         await t.test(`klávesnice: políčko a nejnovější nápověda jsou celé vidět, po zavření se obrazovka vrátí (${width}×${low}, ${scheme})`, async () => {
             const { context, tab, log } = await open(browser, {});
             await tab.emulateMedia({ colorScheme: scheme });
-            await tab.evaluate((dark) => document.documentElement.classList.toggle('dark', dark), scheme === 'dark');
             await tab.setViewportSize({ width, height });
             await openScreen(tab);
             await typeTip(tab, 'Atlantida');
@@ -258,6 +257,9 @@ test('Tajemná otázka dne v prohlížeči', { skip: !chromium && 'Playwright ne
             });
             assert.deepEqual(await seen(), { input: true, send: true, clue: true, nav: 0, bar: 0 });
             await noSideScroll(tab, 'klávesnice');
+            const color = (sel) => tab.evaluate((s) => getComputedStyle(document.querySelector(s)).backgroundColor, sel);
+            assert.equal(await color('#mystery-form'), await color('#mystery-screen'), 'kolem políčka není jiná barva');
+            assert.equal(await color('#mystery-screen'), scheme === 'dark' ? 'rgb(33, 35, 38)' : 'rgb(247, 246, 243)');
             await tab.evaluate(() => { const c = document.getElementById('app-content'); c.scrollTo(0, 300); });
             assert.equal((await seen()).input, true, 'políčko zůstává nahoře i při posouvání nápověd');
             // Odeslání tlačítkem dojde a po zavření klávesnice je všechno zpět
