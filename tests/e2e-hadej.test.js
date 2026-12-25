@@ -77,7 +77,7 @@ const opener = (browser, origin) => async ({ viewport = { width: 360, height: 64
 
 const shot = async (tab, name) => { if (SHOTS) await tab.screenshot({ path: path.join(SHOTS, `${name}.png`) }); };
 const fits = (tab) => tab.evaluate(async () => {
-    await Promise.all(document.getAnimations().filter(animation => animation.effect && animation.effect.getComputedTiming().iterations !== Infinity).map(animation => animation.finished.catch(() => {})));
+    await Promise.all(document.getAnimations().filter(animation => animation.playState !== 'paused' && animation.effect && animation.effect.getComputedTiming().iterations !== Infinity).map(animation => animation.finished.catch(() => {})));
     const main = document.getElementById('app-content');
     return { scroll: main.scrollHeight - main.clientHeight, wide: document.documentElement.scrollWidth - document.documentElement.clientWidth };
 });
@@ -91,7 +91,7 @@ const RULES = '#dialog-overlay [data-hadej-pravidla]';
 const assertRules = async (tab, label, coins = ['1', '2', '4']) => {
     await tab.waitForSelector(RULES);
     const box = await tab.evaluate(async () => {
-        await Promise.all(document.getAnimations().filter(animation => animation.effect && animation.effect.getComputedTiming().iterations !== Infinity).map(animation => animation.finished.catch(() => {})));
+        await Promise.all(document.getAnimations().filter(animation => animation.playState !== 'paused' && animation.effect && animation.effect.getComputedTiming().iterations !== Infinity).map(animation => animation.finished.catch(() => {})));
         const overlay = document.getElementById('dialog-overlay');
         const panel = overlay.firstElementChild;
         const rect = panel.getBoundingClientRect();
@@ -795,7 +795,7 @@ test('Hádej, co jsem a Hádej, kde jsem: hádanky dne, otázky, tipy, kompas, v
             await tab.click('[data-action="hadej-kde-mapa"]');
             await tab.waitForSelector('#dialog-overlay [data-kde-target]');
             const map = await tab.evaluate(async () => {
-                await Promise.all(document.getAnimations().filter(animation => animation.effect && animation.effect.getComputedTiming().iterations !== Infinity).map(animation => animation.finished.catch(() => {})));
+                await Promise.all(document.getAnimations().filter(animation => animation.playState !== 'paused' && animation.effect && animation.effect.getComputedTiming().iterations !== Infinity).map(animation => animation.finished.catch(() => {})));
                 const panel = document.getElementById('dialog-overlay').firstElementChild;
                 const rect = panel.getBoundingClientRect();
                 const frame = panel.querySelector('.hadej-mapa').getBoundingClientRect();

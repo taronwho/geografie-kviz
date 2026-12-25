@@ -186,7 +186,7 @@ const audit = async (tab, scene) => {
 // Měří se po doběhnutí konečných animací (příchod obrazovky posouvá obsah o 10 px), takže platí i bez omezeného pohybu
 const fitsScreen = async (tab, what) => {
     const size = await tab.evaluate(async () => {
-        await Promise.all(document.getAnimations().filter(animation => animation.effect && animation.effect.getComputedTiming().iterations !== Infinity).map(animation => animation.finished.catch(() => {})));
+        await Promise.all(document.getAnimations().filter(animation => animation.playState !== 'paused' && animation.effect && animation.effect.getComputedTiming().iterations !== Infinity).map(animation => animation.finished.catch(() => {})));
         const main = document.getElementById('app-content');
         return { scroll: main.scrollHeight, client: main.clientHeight };
     });

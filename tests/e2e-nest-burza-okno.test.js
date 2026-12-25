@@ -191,7 +191,7 @@ const opener = (browser) => async ({ viewport, colorScheme, db = newDb() }) => {
     return { context, tab, problems, db };
 };
 const fits = (tab) => tab.evaluate(async () => {
-    await Promise.all(document.getAnimations().filter(a => a.effect && a.effect.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => {})));
+    await Promise.all(document.getAnimations().filter(a => a.playState !== 'paused' && a.effect && a.effect.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => {})));
     // Obrázky v okně dorazily (pruh tržiště, ikony záložek), ať se rozměry už nemění; líné obrázky daleko v seznamu se nenačtou
     await Promise.all([...document.querySelectorAll('#dialog-overlay img')].map(img => (img.complete ? null : new Promise(done => { img.onload = done; img.onerror = done; if (img.loading === 'lazy') setTimeout(done, 1500); }))));
     const main = document.getElementById('app-content');

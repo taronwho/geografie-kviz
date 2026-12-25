@@ -74,7 +74,7 @@ const opener = (browser, origin) => async ({ viewport = { width: 360, height: 64
 };
 const shot = async (tab, name) => { if (SHOTS) await tab.screenshot({ path: path.join(SHOTS, `${name}.png`) }); };
 const nestState = (tab) => tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.hnizdo') || 'null'));
-const settled = (tab) => tab.evaluate(() => Promise.all(document.getAnimations().filter(a => a.effect && a.effect.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => {}))));
+const settled = (tab) => tab.evaluate(() => Promise.all(document.getAnimations().filter(a => a.playState !== 'paused' && a.effect && a.effect.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => {}))));
 const fits = (tab) => tab.evaluate(() => {
     const main = document.getElementById('app-content');
     return { scroll: main.scrollHeight - main.clientHeight, side: main.scrollWidth - main.clientWidth, wide: document.documentElement.scrollWidth - document.documentElement.clientWidth };

@@ -167,7 +167,7 @@ const opener = (browser) => async ({ state = seeded(), viewport = { width: 360, 
 };
 const nestState = (tab) => tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.hnizdo') || 'null'));
 const fits = (tab) => tab.evaluate(async () => {
-    await Promise.all(document.getAnimations().filter(a => a.effect && a.effect.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => {})));
+    await Promise.all(document.getAnimations().filter(a => a.playState !== 'paused' && a.effect && a.effect.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => {})));
     const main = document.getElementById('app-content');
     const overlay = document.getElementById('dialog-overlay');
     // Seznam v okně Burza (data-burza-scroll, až 20 záznamů) se posouvat smí, okno ne
@@ -322,7 +322,7 @@ test('Hnízdo oddíl 33: výměny mezi hráči', { skip: !chromium && 'Playwrigh
             assert.equal((await tab.textContent('#nest-unwrap-title')).trim(), 'Dárek');
             assert.equal((await tab.textContent('#nest-unwrap [data-unwrap-from]')).trim(), 'Od: Petr Svoboda');
             assert.match(await tab.textContent('#nest-unwrap [data-unwrap-reveal]'), /Bělka[^]*Je v Sovím lese\./);
-            await tab.evaluate(() => Promise.all(document.getAnimations().filter(a => a.effect && a.effect.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => {}))));
+            await tab.evaluate(() => Promise.all(document.getAnimations().filter(a => a.playState !== 'paused' && a.effect && a.effect.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => {}))));
             if (SHOTS && viewport.width === 360) await tab.screenshot({ path: path.join(SHOTS, `vymena-rozbaleni-${colorScheme}.png`) });
             await tab.click('#nest-unwrap [data-unwrap-done]');
             await tab.waitForSelector('#nest-unwrap', { state: 'detached' });

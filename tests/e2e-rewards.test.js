@@ -67,7 +67,7 @@ test('odměny: truhla, ochrana série, diplomy, sdílení obrázku', { skip: !ch
     };
     // Po doběhnutí úvodních animací (fade-in posouvá obsah o 10 px), nekonečné (pohupování truhly) se nečekají
     const noScroll = (tab) => tab.evaluate(async () => {
-        await Promise.all(document.getAnimations().filter(animation => animation.effect && animation.effect.getComputedTiming().iterations !== Infinity).map(animation => animation.finished.catch(() => {})));
+        await Promise.all(document.getAnimations().filter(animation => animation.playState !== 'paused' && animation.effect && animation.effect.getComputedTiming().iterations !== Infinity).map(animation => animation.finished.catch(() => {})));
         const box = document.getElementById('app-content');
         return box.scrollHeight <= box.clientHeight + 1 && document.documentElement.scrollWidth <= window.innerWidth;
     });
@@ -266,12 +266,12 @@ test('odměny: truhla, ochrana série, diplomy, sdílení obrázku', { skip: !ch
 
     // Záložka Postup se vejde bez posouvání na 390×780 i 360×640 (hráč s hodně odznaky a dvěma odměnami u odznaků); okna z ní také
     const tabOverflow = (tab) => tab.evaluate(async () => {
-        await Promise.all(document.getAnimations().filter(animation => animation.effect && animation.effect.getComputedTiming().iterations !== Infinity).map(animation => animation.finished.catch(() => {})));
+        await Promise.all(document.getAnimations().filter(animation => animation.playState !== 'paused' && animation.effect && animation.effect.getComputedTiming().iterations !== Infinity).map(animation => animation.finished.catch(() => {})));
         const content = document.getElementById('app-content');
         return { y: content.firstElementChild.scrollHeight - content.clientHeight, x: document.documentElement.scrollWidth - document.documentElement.clientWidth };
     });
     const overflow = (tab) => tab.evaluate(async () => {
-        await Promise.all(document.getAnimations().filter(animation => animation.effect && animation.effect.getComputedTiming().iterations !== Infinity).map(animation => animation.finished.catch(() => {})));
+        await Promise.all(document.getAnimations().filter(animation => animation.playState !== 'paused' && animation.effect && animation.effect.getComputedTiming().iterations !== Infinity).map(animation => animation.finished.catch(() => {})));
         const box = document.getElementById('dialog-overlay').firstElementChild;
         return { y: box.scrollHeight - box.clientHeight, x: document.documentElement.scrollWidth - document.documentElement.clientWidth };
     });
@@ -367,7 +367,7 @@ test('odměny: truhla, ochrana série, diplomy, sdílení obrázku', { skip: !ch
                 await tab.click(`[data-me-tab="${tabId}"]`);
                 await tab.waitForSelector(`[data-me-tab="${tabId}"][aria-selected="true"]`);
                 const scroll = await tab.evaluate(async () => {
-                    await Promise.all(document.getAnimations().filter(animation => animation.effect && animation.effect.getComputedTiming().iterations !== Infinity).map(animation => animation.finished.catch(() => {})));
+                    await Promise.all(document.getAnimations().filter(animation => animation.playState !== 'paused' && animation.effect && animation.effect.getComputedTiming().iterations !== Infinity).map(animation => animation.finished.catch(() => {})));
                     const boxes = [...document.querySelectorAll('#settings-overlay *')].filter(el => { const style = getComputedStyle(el); return /(auto|scroll)/.test(style.overflowY) && el.scrollHeight > el.clientHeight + 1; });
                     return { y: Math.max(0, ...boxes.map(el => el.scrollHeight - el.clientHeight)), x: document.documentElement.scrollWidth - document.documentElement.clientWidth };
                 });

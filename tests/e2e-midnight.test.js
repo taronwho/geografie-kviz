@@ -85,7 +85,7 @@ test('Půlnoční výzva a Novoroční vejce', { skip: !chromium && 'Playwright 
     const shot = async (tab, name) => { if (SHOTS) await tab.screenshot({ path: path.join(SHOTS, `${name}.png`) }); };
     // Čeká jen na běžící konečné animace (pozastavené, např. v předem připravených kopiích dalších míst, by čekání nikdy neskončily)
     const fits = (tab) => tab.evaluate(async () => {
-        await Promise.all(document.getAnimations().filter(animation => animation.playState === 'running' && animation.effect && animation.effect.getComputedTiming().iterations !== Infinity).map(animation => animation.finished.catch(() => {})));
+        await Promise.all(document.getAnimations().filter(animation => animation.playState === 'running' && animation.playState !== 'paused' && animation.effect && animation.effect.getComputedTiming().iterations !== Infinity).map(animation => animation.finished.catch(() => {})));
         const main = document.getElementById('app-content');
         return { scroll: main.scrollHeight - main.clientHeight, wide: document.documentElement.scrollWidth - document.documentElement.clientWidth };
     });

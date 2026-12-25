@@ -878,8 +878,9 @@
             const flipped = () => {
                 sound(Nest.Cards.tierIndex(roll.t) >= 5 ? 'nestPet' : 'nest');
                 if (demo) return;
-                const seen = see(load());
-                if (seen.ok) save(seen.state);
+                // Zápis stavu (i odeslání k účtu) až ve volné chvilce, ať otočení neseká
+                const keep = () => { const seen = see(load()); if (seen.ok) save(seen.state); };
+                if (typeof requestIdleCallback === 'function') requestIdleCallback(keep, { timeout: 700 }); else setTimeout(keep, 300);
             };
             const title = opts.title || (kind === 'e' ? 'Karta vzácného vejce' : kind ? 'Karta fáze' : 'Nová karta');
             const kindText = kind ? extraTitle(ev) : '';

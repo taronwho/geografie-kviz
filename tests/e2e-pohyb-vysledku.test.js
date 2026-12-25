@@ -64,7 +64,7 @@ test('pohyb výsledků a scény v úvodech soutěží', { skip: !chromium && 'Pl
     };
     // Po doběhnutí konečných animací (nekonečné pulzy se nečekají)
     const settle = (tab) => tab.evaluate(() => Promise.all(document.getAnimations()
-        .filter(animation => animation.effect && animation.effect.getComputedTiming().iterations !== Infinity)
+        .filter(animation => animation.playState !== 'paused' && animation.effect && animation.effect.getComputedTiming().iterations !== Infinity)
         .map(animation => animation.finished.catch(() => {}))));
     const snap = (tab) => tab.evaluate(() => {
         const card = document.querySelector('#quiz-result [data-quiz-card]');

@@ -102,7 +102,7 @@ const opener = (browser, origin) => async ({ viewport = { width: 390, height: 78
 // a spustit znovu, proto se opakuje, dokud nějaká běží (přerušená animace jinak skončí hned a měřilo by se na začátku té nové).
 const settle = (tab) => tab.evaluate(async () => {
     const frame = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-    const running = () => document.getAnimations().filter(animation => animation.effect && animation.effect.getComputedTiming().iterations !== Infinity
+    const running = () => document.getAnimations().filter(animation => animation.playState !== 'paused' && animation.effect && animation.effect.getComputedTiming().iterations !== Infinity
         && animation.playState !== 'finished' && animation.playState !== 'idle');
     for (let round = 0; round < 20; round++) {
         await frame();
