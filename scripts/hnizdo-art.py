@@ -1206,7 +1206,9 @@ DARK_OUTLINE = ('hnizdo-kolibrik-2', 'hnizdo-kolibrik-3', 'hnizdo-kolibrik-4', '
                 # 24. 12. 2026: černí ptáci mají obrys i peří skoro šedé, maska jim okusovala prsty, ocas a zobák
                 'hnizdo-havran-1', 'hnizdo-havran-2', 'hnizdo-havran-3', 'hnizdo-havran-4', 'hnizdo-havran-5',
                 'hnizdo-krkavec-1', 'hnizdo-krkavec-2', 'hnizdo-krkavec-3', 'hnizdo-krkavec-4', 'hnizdo-krkavec-5',
-                'hnizdo-cikavac-1', 'hnizdo-cikavac-2', 'hnizdo-cikavac-3', 'hnizdo-cikavac-4', 'hnizdo-cikavac-5')
+                'hnizdo-cikavac-1', 'hnizdo-cikavac-2', 'hnizdo-cikavac-3', 'hnizdo-cikavac-4', 'hnizdo-cikavac-5',
+                # 25. 12. 2026: Lochneska má obrys tmavě zelenošedý
+                'hnizdo-lochneska-1', 'hnizdo-lochneska-3', 'hnizdo-lochneska-4')
 # Světlejší obrys, než bere podmínka (největší složka barvy do 120): růžový obrys ploutve axolotla a hlava dospělé želvičky
 # prosvícená prskavkou. Hodnota = nová mez pro druh a fázi
 LIGHT_OUTLINE = {'hnizdo-axolotl-2': 215, 'hnizdo-axolotl-3': 215, 'hnizdo-axolotl-4': 195, 'hnizdo-axolotl-5': 195, 'hnizdo-zelvicka-5': 160}

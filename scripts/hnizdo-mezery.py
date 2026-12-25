@@ -367,7 +367,7 @@ MEZERY = {
     'cikavac-2': [(256, 412)], 'cikavac-2-kridla': [(256, 412)], 'cikavac-4-kridla': [(351, 220)],
     # Lochneska a jednorožec (docs/obrazky/115-lochneska-jednorozec.md): u ploutví, ve smyčce ocasu, v hřívě a mezi nohama. Výplň krémové
     # (SCENE_CREAM_FLOOD) mít nemohou, prošla by rohem, kopyty a bílou srstí
-    'lochneska-2': [(342, 183), (265, 319), (208, 424)], 'lochneska-3': [(304, 140), (302, 288)],
+    'lochneska-2': [(342, 183), (265, 319), (208, 424)], 'lochneska-3': [(302, 288)],
     'lochneska-4': [(95, 228), (145, 258), (134, 380), (272, 212)], 'lochneska-5': [(294, 141), (285, 184), (296, 225), (314, 260), (352, 98), (134, 212), (310, 278), (118, 382), (224, 400)],
     'jednorozec-1': [(329, 213), (252, 442), (235, 340), (169, 354)], 'jednorozec-2': [(320, 320), (172, 422), (270, 441)],
     'jednorozec-3': [(363, 132), (244, 250), (116, 348), (156, 350), (186, 394), (290, 396), (296, 431)],
