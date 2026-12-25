@@ -352,7 +352,7 @@ test('Okno s čekající hrou: ukáže úroveň a den, pokračuje v ní, načist
     const { ui, log, click, dialog } = uiOf(back);
     assert.equal(ui.row().text, 'Pokračovat ve hře bez účtu');
     ui.open();
-    assert.match(dialog().html, /úroveň 5, naposledy den 2026-12-24/);
+    assert.match(dialog().html.replace(/\u00a0/g, ' '), /úroveň 5, naposledy den 2026-12-24/);
     click('dal');
     assert.deepEqual(log.shift(), ['guest', false]);
     log.length = 0;

@@ -15,7 +15,7 @@
     const create = ({ offer, guest, name, level, formatDay, ready, wait, showDialog, closeDialog, openChild, backButton, showToast, escapeHtml, styles }) => {
         const note = (text, attr) => `<p ${attr} class="text-[14px] font-semibold leading-snug text-slate-700 dark:text-slate-200">${text}</p>`;
         // V čem se dá pokračovat: úroveň a kdy se hrálo
-        const known = ({ xp, day }) => escapeHtml(`úroveň ${level(xp)}${day ? `, naposledy ${formatDay(day)}` : ''}`);
+        const known = ({ xp, day }) => escapeHtml(`úroveň ${level(xp)}${day ? `, naposledy ${formatDay(day).replace(/ /g, '\u00a0')}` : ''}`);
         const go = (clean) => {
             const later = wait();
             if (!guest(clean)) { showToast('Teď to nejde, zkus to za chvíli.'); return; }

@@ -2470,6 +2470,7 @@ který se přihlásil.
 |---|---|---|
 | Na telefonu ještě žádný účet nebyl a hráč se přihlásí | přejdou do účtu | vyplatí se jednou, do účtu |
 | Přihlášený se odhlásí | hraje se dál za něj, jako XP a ostatní hry | vyplatí se jemu, do Hnízda až se ví, jestli ho má |
+| Odhlášený telefon a Hraje tu někdo jiný (oddíl [113](113-postup-podle-uctu.md)) | hra bez účtu má svoje, účtu zůstanou jeho | vyplatí se tomu, kdo hrál |
 | Přihlásí se jiný účet | počkají, cizí účet je nevidí ani nepřepíše | počká na svůj účet |
 | Účet se vrátí | všechno je zpátky | vyplatí se při otevření duelu |
 | Nepřihlášený i účet mají rozehranou hru | účet dohraje svou, pak se objeví ta druhá | každá jednou |

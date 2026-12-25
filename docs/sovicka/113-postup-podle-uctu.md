@@ -1,7 +1,7 @@
 ## 113. Postup podle účtu: na společném telefonu má každý svoje XP, odznaky, série i počítadla her (24. 12. 2026)
 
 Rozhodnutí uživatele z 24. 12. 2026: když se na jednom telefonu střídají dva účty, oddělí se podle účtu celý postup, stejně jako Hnízdo
-(oddíl [108](108-dva-ucty-a-do-hnizda.md)). Dělá se to po dávkách, hotové jsou první čtyři.
+(oddíl [108](108-dva-ucty-a-do-hnizda.md)). Dělalo se to po dávkách, hotových je všech pět.
 
 ### Hotovo: počítadla (dávka 1, `bonus-sync.js`, `app.js` `bonusTurn`)
 
@@ -86,8 +86,8 @@ Rozhodnutí uživatele z 24. 12. 2026: když se na jednom telefonu střídají d
 | Smazání účtu | zmizí jen jeho postup, a když se nedokončí, dokončí se při dalším startu. Ostatní účty zůstanou celé |
 | Stáhnout moje data | jen data toho, kdo si o ně řekl, i z klíčů, kde je víc účtů najednou, a bez pokusů a výzev druhého hráče z doby, kdy byl postup společný |
 
-- **`mudrlant.postupUcet`** = `{ v, uid, n, keys, m, to, gone, c }`: majitel postupu v telefonu, kolikrát se střídalo, které klíče se
-  střídají, jestli postup nese podpis, rozdělaná výměna, rozdělané smazání a značka, že se
+- **`mudrlant.postupUcet`** = `{ v, uid, n, keys, m, to, gone, next, c }`: majitel postupu v telefonu, kolikrát se střídalo, které klíče se
+  střídají, jestli postup nese podpis, rozdělaná výměna, rozdělané smazání, žádost o hru bez účtu (dávka 5) a značka, že se
   společný postup už rozdělil (`c` = účty, na které nezbylo místo ani na prázdný balíček).
 - **`mudrlant.ucet.<číslo účtu>.<pořadí>`** = balíček. Platí ten s nejvyšším pořadím, takže smazání vyzvednutého balíčku nikdy nesmaže
   novější z jiné karty. `copy` na začátku (pořadí, v jakém vznikla) má jen kopie, na kterou její účet ještě nesáhl. Kopie se nezaloží, když by vedle ní
@@ -137,21 +137,50 @@ Co dostane druhý účet, který na telefonu už hrál (jednou, při prvním spu
 - Testy: `tests/postup-klice.test.js` (kopie a spojení každého klíče), `tests/postup-ucty.test.js` (aktualizace přerušená po každém zápisu),
   `tests/e2e-postup-ucty.test.js` (cizí tip se neodešle, vlastní odejde po návratu i při odhlášení).
 
+### Hotovo: Hraje tu někdo jiný (dávka 5, `postup-jiny-ui.js`, `postup-ucty.js` `offer` a `guest`)
+
+Odhlášený telefon patří dál poslednímu účtu. Kdo na něm chce hrát sám za sebe a účet nemá, najde na záložce Já řádek „Hraje tu někdo jiný“.
+Vidět ho je jen po odhlášení a jen tam, kde leží postup účtu. Na Dnes nic nepřibylo.
+
+- **Hra bez účtu patří někomu jinému než účtům na telefonu.** Střídá se jako další hráč s číslem `host`: má vlastní XP, dny, rekordy, odměny,
+  Hnízdo, duel, počítadla i ochrany a začíná úplně načisto. S účtem, který tu postup už má, se nikdy nespojí.
+- **Okno to řekne předem:** postup účtu zůstane uložený a vrátí se po přihlášení, co se zahraje teď, zůstane mimo něj a najde se zase přes tohle
+  tlačítko. Čeká-li už dřívější hra bez účtu, okno ukáže její úroveň a kdy se naposledy hrála a nabídne pokračovat.
+- **Začít načisto** dřívější hru bez účtu smaže i s Hnízdem a duelem, proto až po druhém potvrzení. Účtů se to netýká.
+
+| Co se stane | Postup |
+|---|---|
+| Přihlásí se účet, který tu postup má | vrátí se mu všechno, i bez signálu. Hra bez účtu se odloží a po odhlášení na ni čeká tlačítko |
+| Přihlásí se účet, který tu ještě nebyl | hru bez účtu dostane celou, jako dnes na novém telefonu: XP platí vyšší číslo, sbírky a Hnízda se spojí. Jen jednou, nic z ní tu nezůstane a dalšímu účtu ji přidat nejde |
+| Hra bez účtu čeká a účet, který tu ještě nebyl, se přihlásí, když je na řadě jiný účet | začne prázdný, hra bez účtu čeká dál |
+| Zavřená aplikace, několik dnů hraní | hraje se dál bez účtu, dokud se někdo nepřihlásí |
+| Po klepnutí se aplikace načte znovu | do té doby se nic nemění. Přihlásí-li se mezitím někdo, žádost (`next` v `mudrlant.postupUcet`) propadne |
+| Bez sítě a bez uložené aplikace | počká se na připojení, hráč to ví |
+| Plné úložiště | nic se nesmaže ani nevystřídá, okno „Málo místa v zařízení“ to řekne |
+| Pád uprostřed | postup účtů i hra bez účtu zůstanou celé, výměna se příště dokončí nebo zopakuje. Dřívější hra se při Začít načisto maže, až když je na všechno místo |
+| Dvě karty | stará karta nepíše do hry, která mezitím začala načisto, a hned se načte znovu |
+| Rozehraná hra, neodeslané odpovědi | zůstanou v postupu svého hráče. Odesílají se jen pod svým účtem |
+| Smazání posledního účtu na telefonu | hraje se dál ve hře bez účtu, když tu nějaká čeká |
+| Zkouška vývojáře | tlačítko se nenabízí |
+
+- **Odměny podruhé nejde získat:** první vejce, dárek na začátek, Čistý den, denní odměny do Hnízda i XP dne má hra bez účtu svoje a účet, který tu
+  hrál, z ní nedostane nic. Nový účet ji dostane jednou, stejně jako na novém telefonu nebo v anonymním okně.
+- **Duel:** rozehraná hra bez majitele jde s tím, kdo z řady odchází. Má-li ten i svou, počká v `duelUcty` pod `<číslo účtu>+`, až ji dohraje.
+- **Co tlačítko neumí:** omylem zahranou hru bez účtu nejde přidat k účtu, který tu postup už má. K postupu účtu se dá
+  vrátit jen přihlášením.
+- **Návrat ke starší verzi** (před dávkou 5) bere hru bez účtu jako další účet: nic se neztratí, jen ji nový účet nedostane.
+- Testy: `tests/postup-jiny.test.js` (pád po každém zápisu i se skutečným Hnízdem a duelem), náhodná zkouška v `tests/postup-ucty.test.js`,
+  `tests/e2e-postup-ucty.test.js`, okna v `tests/e2e-dialogs-fit.test.js`.
+
 ### Rozhodnutí uživatele
 
-1. **Hraní po odhlášení patří poslednímu účtu**, jako u Hnízda. Odhlášený hráč k tomu dostane tlačítko „Hraje tu někdo jiný“, které začne
-   načisto a nic cizího nesmaže.
+1. **Hraní po odhlášení patří poslednímu účtu**, jako u Hnízda. Odhlášený hráč k tomu má tlačítko „Hraje tu někdo jiný“, které začne
+   načisto a nic cizího nesmaže. Taková hra se s účtem, který tu postup už má, nespojí (dávka 5).
 2. **Účet, který už na telefonu hrál, dostane jednorázovou kopii** toho, co je jen v telefonu (série, opakování, rekordy). XP a odznaky
    ze serveru.
 3. **Motiv, talár, rámeček a vzhled Mudrlanta patří hráči.** Zvuk, velikost písma a způsob odpovídání telefonu.
 4. XP a odznaky, které už na serveru k jinému účtu přešly, se neopravují. Nejde poznat, čí jsou, a někomu by klesla úroveň.
 5. XP nahrané bez účtu a XP v účtu se nesčítají, dál platí vyšší číslo.
-
-### Návrh dalších dávek
-
-| Dávka | Obsah |
-|---|---|
-| 5 | Tlačítko „Hraje tu někdo jiný“ u odhlášeného hráče. Spojení hosta s účtem už umí dávka 2 |
 
 ### Komu patří který klíč
 
