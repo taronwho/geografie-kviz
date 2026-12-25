@@ -76,7 +76,7 @@ opuštění duelu. Okno výsledku místo věcí řekne „Odměna do Hnízda dor
 | V novém zařízení se ještě neví, jestli účet Hnízdo má | ptá se přímo na účet (`unknown`), ne na hlášku na Dnes: ta to po 6 sekundách nebo po chybě synchronizace vzdá |
 | Na řadě je Hnízdo jiného účtu | druhá karta prohlížeče mezitím přihlásila někoho jiného, nebo se účet vyměnil při otevřeném duelu |
 | Běží zkouška vývojáře | Hnízdo v zařízení je zkušební |
-| Zápis skončil chybou | plné úložiště nebo chyba při kreslení, stejnou hru Hnízdo pozná podle čísla a podruhé nic nepřidá |
+| Zápis skončil chybou v kódu | stejnou hru Hnízdo pozná podle čísla, takže podruhé nic nepřidá, ani když se napoprvé zapsala |
 
 Kdo hraje bez účtu, dostane odměnu hned, i po odhlášení. Čekající hry nepřihlášeného hráče převezme účet, který se přihlásí, i když má v zařízení
 svoje uložení duelu (`adopt` v `duel-nacteni.js`). Hlídá `tests/hnizdo-odmeny-cekani.test.js`.
@@ -177,6 +177,8 @@ dvě karty prohlížeče, chyba zápisu) a `tests/e2e-conquest.test.js` (okno v�
 
 ### Známé věci, které zůstávají
 
+- **Plné úložiště telefonu** aplikace nepozná (`writeJson` chybu spolkne), a tak odměnu ohlásí, i když se neuložila. Platí to pro celé Hnízdo i
+  ostatní postup, ne jen pro duel.
 - **Dluh peříček po sloučení:** když dvě zařízení bez sítě odehrají každé celý den a peříčka hned utratí, platí po sloučení jen pět her dne a
   útraty z obou. Zůstatek může vyjít pod nulu. Hnízdo pak ukazuje 0 a první další peříčka dluh nejdřív srovnají. Stejně to mají ostatní
   hry s denním stropem.

@@ -36,7 +36,7 @@ const tabOf = (disk, user = '') => {
     const ucty = Ucty.create({ read, write, uid: () => (read('mudrlant.auth') || { user: {} }).user.id || '', frozen: () => t.dev, today: () => t.day });
     const deps = {
         load: () => Nest.parse(read(Nest.KEY)), Nest, today: () => t.day, now: () => t.now, offerChip: () => false, render: () => {}, isHome: () => false, idle: () => true, view: () => null,
-        save: (state) => { if (t.die === 'zapis') throw new Error('plné úložiště'); write(Nest.KEY, state); if (t.die === 'po-zapisu') throw new Error('chyba při kreslení'); }
+        save: (state) => { if (t.die === 'zapis') throw new Error('chyba při zápisu'); write(Nest.KEY, state); if (t.die === 'po-zapisu') throw new Error('chyba při kreslení'); }
     };
     const duel = NestDuelUi.create({ ...deps, Pack, img: () => '', eggImg: () => '', packNews: () => ({}), superNews: () => ({}) });
     const env = {
