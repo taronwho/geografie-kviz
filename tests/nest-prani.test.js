@@ -1,0 +1,55 @@
+// Přání nových tvorů pro Mudrlanta (docs/sovicka/119-prani-tvoru.md): kontrola „líhne se z vejce“, tvorové už ve hře, nápověda a okna.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const Nest = require('../nest.js');
+const Prani = require('../nest-prani.js');
+const PraniUi = require('../nest-prani-ui.js');
+const AdminUi = require('../nest-mudrlant-prani-ui.js');
+
+const list = Prani.animals(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'biologie.json'), 'utf8')).items);
+const have = Nest.READY_IDS.map(id => Nest.SPECIES[id].name);
+const why = (text, mine = []) => Prani.problem(text, { list, have, mine });
+
+test('projde, co se líhne z vejce, i bájní a neznámí tvorové', () => {
+    for (const ok of ['Triceratops', 'Tyrannosaurus rex', 'Krokodýl nilský', 'krokodýl', 'Sýkora modřinka', 'Krab', 'Kobra', 'Žába', 'Žralok bílý', 'Motýl', 'Mravenec', 'Škorpion', 'Gryf', 'Bazilišek', 'Hydra', 'Vodní drak', 'Želva', 'Tučňák kroužkový', 'Rosnička zelená', 'Paježura Bruijnova', 'Kudlanka', 'Sépie']) assert.equal(why(ok), '', ok);
+});
+test('savci, rostliny a prázdný či divný text neprojdou', () => {
+    for (const bad of ['Pes', 'pes domácí', 'Kočka', 'VLK', 'vlk obecný', 'Medvěd', 'lev', 'slon', 'Panda velká', 'Delfín', 'Netopýr', 'Siamská kočka', 'Mamut', 'Jednorožec', 'jezevčík', 'křeček', 'veverka', 'Tygr', 'koník Pes'.slice(6)]) assert.match(why(bad), /Savci se z vejce nelíhnou/, bad);
+    for (const bad of ['Muchomůrka červená', 'Smrk ztepilý']) assert.match(why(bad), /není zvíře/, bad);
+    for (const bad of ['', ' ', 'x', '!!']) assert.match(why(bad), /Napiš jméno/);
+    for (const bad of ['<b>krab</b>', 'krab@web.cz', 'https://krab.cz']) assert.match(why(bad), /Napiš jen jméno/);
+    assert.notEqual(why('kurva'), '');
+});
+test('tvor, který už v Hnízdě je, a přání podruhé', () => {
+    assert.equal(why('sojka obecna'), 'Sojka obecná už ve hře je.');
+    assert.equal(why('Tučňák'), 'Tučňák císařský už ve hře je. Jiný druh napiš celým jménem.');
+    assert.match(why('KRAB', [{ text: 'Krab' }]), /už tu máš/);
+    // Bez dat Biologie (bez internetu) projde neznámé, běžná jména savců se poznají i tak
+    assert.equal(Prani.problem('Triceratops'), '');
+    assert.match(Prani.problem('Kočka'), /Savci/);
+});
+test('nápověda: skutečná zvířata, žádný savec ani tvor ze hry, nejvýš čtyři', () => {
+    const names = Prani.suggest('kro', { list, have });
+    assert.ok(names.length > 1 && names.length <= 4 && names.some(name => /^Krokodýl/.test(name)), names.join(', '));
+    assert.deepEqual(Prani.suggest('k', { list, have }), []);
+    for (const q of ['sy', 'ko', 'ps', 'tu', 'les', 've']) for (const name of Prani.suggest(q, { list, have })) assert.equal(why(name), '', name);
+});
+const h = { BTN: 'b', esc: (v) => String(v).replace(/</g, '&lt;').replace(/"/g, '&quot;'), img: () => '', INPUT: 'i', note: (t) => t, loading: (t) => t, plural: (n, a, b, c) => `${n} ${n === 1 ? a : n < 5 ? b : c}` };
+test('okno hráče: tři místa, stavy a jen poslední vyřízená', () => {
+    const item = (id, status) => ({ id, text: `Tvor ${id}`, status });
+    const full = PraniUi.html(h, { data: { items: [item(1, 'done'), item(2, 'no'), item(3, 'done'), item(4, 'open'), item(5, 'plan'), item(6, 'open')] }, text: '' });
+    assert.equal((full.match(/data-wish="/g) || []).length, 5);
+    assert.ok(!full.includes('data-wish="1"') && full.includes('data-wish-full') && !full.includes('data-wish-form'));
+    for (const status of ['Čeká', 'Chystá se', 'Už je ve hře', 'Do Hnízda nejde']) assert.ok(full.includes(status), status);
+    assert.ok(PraniUi.html(h, { data: { items: [] }, text: '<x' }).includes('value="&lt;x"'));
+    assert.doesNotMatch(full, /style=/);
+});
+test('záložka správce: počet hráčů, jména, stav a stránky', () => {
+    const rows = Array.from({ length: 7 }, (_, i) => ({ key: `tvor ${i}`, text: `Tvor ${i}`, n: i ? 1 : 5, status: 'plan', who: Array.from({ length: i ? 1 : 5 }, (_, k) => ({ id: `id${k}`, name: `Hráč ${k}` })) }));
+    const out = AdminUi.html(h, { rows, page: 0, error: '', busy: false });
+    assert.equal((out.match(/data-mudr-wish="/g) || []).length, AdminUi.PAGE);
+    assert.ok(out.includes('5 hráčů') && out.includes('a další: 2') && out.includes('value="plan" selected') && out.includes('1 / 2'));
+    assert.match(AdminUi.html(h, { rows: [], page: 0 }), /Zatím si nikdo/);
+});
