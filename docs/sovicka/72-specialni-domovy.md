@@ -106,8 +106,10 @@ pořadí míst, scény, upozornění, popisku pro čtečku ani ze stažených ob
 - **Prázdné se neukazuje.** Není to místo ke stavbě ani zdobení (ozdoby v něm nejsou). Péče, dečky, nepořádek i Foťák fungují jako jinde.
 - **Líhnutí odhalí domov** (`hatchHome`): mládě jde rovnou do svého domova. Dospělý obyvatel do té doby zůstane a ustoupí do Sovího lesa
   až při vylíhnutí. Bydlí-li v domově mládě, nové mládě počká v Tajemném hnízdě, dokud se domov neuvolní (`settleDomovy`). Host jde do
-  volného získaného domova, ostatní do volného hnízda na stromě. Okno jména to ukáže řádkem s obrázkem („Nový domov: Dračí sluj
-  s pokladem“, nebo „Mládě se nastěhovalo do dračí sluje. Šupinák teď bydlí v Sovím lese.“).
+  volného získaného domova, ostatní do volného hnízda na stromě. Okno jména to řekne řádkem s obrázkem („Nový domov: Dračí sluj
+  s pokladem. Mládě se tam z hnízda hned nastěhovalo.“, nebo „Mládě se z hnízda hned nastěhovalo do dračí sluje. Šupinák teď bydlí
+  v Sovím lese.“) a po uložení jména zpráva „Uhlík teď bydlí v dračí sluji.“ (25. 12. 2026, hráče stěhování chobotnice z hnízda
+  v dubu na písečnou pláž překvapilo, protože okno u nového domova jen popisovalo místo).
 - **Darovat, vyměnit a prodat** jde vejce z Tajemného hnízda stejně jako ze skladu (`giftKind`, `tradeable`). Server ho v účtu
   vidí ve skladu a jeho odmítnutí o domově nemluví.
 - **Uložení:** v aplikaci `c.w = 'tajneN'`, v účtu a při spojení zařízení (`Nest.forAccount`) `c.w = 'sklad'` (mládě `wait`, dospělý `forest`)

@@ -303,13 +303,14 @@ test('Hnízdo: speciální domovy tvorů', { skip: !chromium && 'Playwright nen�
             // Líhnutí: teprve teď se ukáže domov, scéna i řádek v okně jména
             await tab.click('[data-nest-screen="tajne1"] [data-action="nest-hatch"]');
             await tab.waitForSelector('#dialog-overlay [data-hatch-home]', { timeout: 15000 });
-            assert.match(await tab.textContent('#dialog-overlay [data-hatch-home]'), /Nový domov: Dračí sluj s pokladem/);
+            assert.match(await tab.textContent('#dialog-overlay [data-hatch-home]'), /Nový domov: Dračí sluj s pokladem\s*Mládě se tam z hnízda hned nastěhovalo\./);
             await tab.waitForSelector('[data-nest-screen="sluj"]:not([data-nest-empty])');
             await tab.waitForTimeout(500);
             await fitOk(tab, `${label} okno jména s domovem`);
             await shot(tab, `lihnuti-${viewport.width}-${colorScheme}`);
             await tab.click('#dialog-overlay [data-name-form] [type="submit"]');
             await tab.waitForTimeout(400);
+            assert.match(await tab.textContent('body'), /teď bydlí v dračí sluji\./, 'po pojmenování zpráva, kde mládě bydlí');
             await shot(tab, `lihnuti-domov-${viewport.width}-${colorScheme}`);
             assert.deepEqual(problems, []);
             await context.close();
@@ -326,7 +327,7 @@ test('Hnízdo: speciální domovy tvorů', { skip: !chromium && 'Playwright nen�
         await tab.waitForTimeout(300);
         await tab.click('[data-nest-screen="tajne1"] [data-action="nest-hatch"]');
         await tab.waitForSelector('#dialog-overlay [data-hatch-home]', { timeout: 15000 });
-        assert.match(await tab.textContent('#dialog-overlay [data-hatch-home]'), /Mládě se nastěhovalo do dračí sluje\. .+ teď bydlí v Sovím lese\./);
+        assert.match(await tab.textContent('#dialog-overlay [data-hatch-home]'), /Mládě se z hnízda hned nastěhovalo do dračí sluje\. .+ teď bydlí v Sovím lese\./);
         await fitOk(tab, 'okno jména, nastěhování');
         await shot(tab, 'lihnuti-nastehovani-390-dark');
         assert.deepEqual(problems, []);

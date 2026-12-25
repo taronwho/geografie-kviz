@@ -361,8 +361,8 @@
             if (!r.moved) return Nest.isTajne(state.c[r.id].w) ? { place: state.c[r.id].w, fresh: false, title: 'Zatím v Tajemném hnízdě', text: 'Hnízda na stromě jsou teď obsazená. Až se některé uvolní, můžeš tam mládě přestěhovat.' } : null;
             const left = r.left && state.c[r.left] ? ` ${state.c[r.left].name || 'Dospělý tvor'} teď bydlí v Sovím lese.` : '';
             if (!info(r.moved)) return { place: r.moved, fresh: false, title: `Bydlí ${Nest.whereOf(r.moved)}`, text: `Z Tajemného hnízda se mládě hned přestěhovalo.${left}` };
-            return r.fresh ? { place: r.moved, fresh: true, title: `Nový domov: ${info(r.moved).name}`, text: info(r.moved).text }
-                : { place: r.moved, fresh: false, title: info(r.moved).name, text: `Mládě se nastěhovalo ${info(r.moved).to}.${left}` };
+            return r.fresh ? { place: r.moved, fresh: true, title: `Nový domov: ${info(r.moved).name}`, text: `Mládě se tam z hnízda hned nastěhovalo.${left}` }
+                : { place: r.moved, fresh: false, title: info(r.moved).name, text: `Mládě se z hnízda hned nastěhovalo ${info(r.moved).to}.${left}` };
         };
         // Karta oblíbené péče v záložce Navíc (Nest.extrasOf: id 'domov', label, icon a text z tabulky domovů)
         const careCard = (x) => ({
