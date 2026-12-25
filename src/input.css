@@ -108,6 +108,14 @@
 /* Otevřená klávesnice (app.js nastaví --kb a třídu kb-open): okno se zvedne nad ni a zkrátí se, obsah se pak posouvá uvnitř okna */
 html.kb-open #settings-overlay, html.kb-open #dialog-overlay { padding-bottom: calc(0.75rem + var(--kb, 0px)); }
 html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-height: calc(100dvh - var(--kb, 0px) - 1.5rem); }
+/* Tajemná otázka při psaní (kb-typing, app.js): jen stav s tipy, políčko a nápovědy. Políčko zůstává nahoře i při posouvání nápověd */
+html.kb-typing:has(#mystery-screen) #app-nav { display: none; }
+html.kb-typing :is(.taj-hero-art, .taj-hero-head, .taj-bar) { display: none; }
+html.kb-typing #mystery-screen { flex-shrink: 0; gap: 0.4rem; padding: 0.5rem 0.75rem calc(1rem + var(--kb, 0px)); }
+html.kb-typing .taj-hero { padding: 0.3rem 0.75rem 0.4rem; border-radius: 1rem; }
+html.kb-typing .taj-hero [data-mystery-tips] { margin-top: -0.25rem; }
+html.kb-typing .taj-form { position: sticky; top: 0; z-index: 10; margin: 0 -0.75rem; padding: 0.15rem 0.75rem 0.35rem; background: theme('colors.slate.50'); }
+html.kb-typing.dark .taj-form { background: theme('colors.slate.900'); }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 /* Obecná hláška (app.js showToast, 14. 12. 2026): kompaktní karta nahoře pod bezpečnou oblastí displeje (výřez, stavový řádek), nikdy
    dole přes ovládání; švihnutí nahoru ji odsune prstem (--toast-dy) a zavře. Skrytá (.opacity-0) klepnutí nezachytí. Sjetí shora

@@ -2432,10 +2432,10 @@
         const answered = view.past || status === 'solved' || (playing && over);
         const reveal = answered && view.name ? `<p data-mystery-answer class="mt-1 text-2xl font-black leading-tight text-gold-200${motion.solve ? ' mys-answer-pop' : ''}">${esc(view.name)}</p>${info}` : '';
         const form = view.canGuess ? `
-            <form id="mystery-form" class="flex flex-col gap-1.5" autocomplete="off">
+            <form id="mystery-form" class="taj-form flex flex-col gap-1.5" autocomplete="off">
                 <label for="mystery-input" class="${LABEL} px-1">Tvůj tip · ${esc(tipsWord(left))}${playing ? '' : ' na celý den'} · teď za ${esc(pointsWord(view.pointsNow))}</label>
                 <div class="flex gap-2">
-                    <input id="mystery-input" name="answer" type="text" enterkeyhint="send" placeholder="${esc(view.placeholder || 'Co to je?')}" class="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-4 py-3 text-[16px] text-slate-800 placeholder:text-slate-500 focus:border-violet-400 focus:outline-none focus:ring-2 focus:ring-violet-400/30 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-400">
+                    <input id="mystery-input" type="text" inputmode="text" enterkeyhint="send" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${esc(view.placeholder || 'Co to je?')}" class="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-4 py-3 text-[16px] text-slate-800 placeholder:text-slate-500 focus:border-violet-400 focus:outline-none focus:ring-2 focus:ring-violet-400/30 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-400">
                     <button type="submit" aria-label="Odeslat tip" class="btn-3d flex items-center justify-center rounded-xl bg-violet-700 px-4 text-white shadow-md"><i data-lucide="send" class="h-5 w-5"></i></button>
                 </div>
             </form>` : '';
@@ -2456,9 +2456,9 @@
                 : view.pastLink ? `<div class="flex gap-2">${pastButton(' shrink-0 px-3')}${home(PRIMARY_ROW)}</div>` : home(PRIMARY);
         return `
             <div id="mystery-screen" data-mystery-status="${status}"${archive ? ` data-mystery-archiv="${playing ? 'play' : 'day'}"` : ''} class="${settled ? '' : 'fade-in '}flex min-h-full w-full flex-col gap-2.5 bg-slate-50 p-4 pb-6 short:gap-2 short:p-3 dark:bg-slate-900${skipClass(motion.tip)}">
-                <div class="${motion.rain ? 'shrink-0 overflow-hidden ' : ''}rounded-[1.5rem] bg-gradient-to-br from-indigo-950 via-violet-900 to-indigo-900 px-4 pb-3 pt-3 text-center text-white shadow-lg short:pt-2">
-                    ${motion.solve ? owlSwapHtml(motion.rain) : art(status === 'solved' ? 'sova-oslava' : ART, 'mx-auto h-16 w-16 short:h-12 short:w-12')}
-                    <p class="mt-1 text-[11px] font-black uppercase tracking-widest text-gold-300">${esc(header)}</p>
+                <div class="${motion.rain ? 'shrink-0 overflow-hidden ' : ''}taj-hero rounded-[1.5rem] bg-gradient-to-br from-indigo-950 via-violet-900 to-indigo-900 px-4 pb-3 pt-3 text-center text-white shadow-lg short:pt-2">
+                    ${motion.solve ? owlSwapHtml(motion.rain) : art(status === 'solved' ? 'sova-oslava' : ART, 'taj-hero-art mx-auto h-16 w-16 short:h-12 short:w-12')}
+                    <p class="taj-hero-head mt-1 text-[11px] font-black uppercase tracking-widest text-gold-300">${esc(header)}</p>
                     ${reveal}
                     <p data-mystery-summary class="mt-0.5 text-[14px] font-bold text-violet-100">${esc(summary)}</p>
                     ${tips ? `<div class="mt-2">${tips}</div>` : ''}
@@ -2477,7 +2477,7 @@
                 <ol class="flex flex-col gap-2" aria-label="Nápovědy">${clues.map(clue => clueHtml(clue, moving, h)).join('')}${locked.map(clue => clueHtml(clue, moving, h)).join('')}</ol>
                 ${playing && !over ? `<p class="px-1 text-[12px] font-semibold leading-snug text-slate-500 dark:text-slate-400">Tajemná otázka z ${esc(formatDay(view.day))}, stejná jako ten den. Nápovědy odkrývá tlačítko Další nápověda. Čím dřív uhodneš, tím víc bodů: s 1. nápovědou ${MAX_POINTS}, s každou další o bod méně a každý špatný tip bod ubere. Archiv dá polovinu XP.</p>` : ''}
                 ${!view.past && !view.finished && !archive ? `<p class="px-1 text-[12px] font-semibold leading-snug text-slate-500 dark:text-slate-400">Stejná tajemná otázka pro všechny. Nápovědy přibývají během dne (${CLUE_HOURS.map(hour => `${hour}:00`).join(', ')}). Čím dřív uhodneš, tím víc bodů: s 1. nápovědou ${MAX_POINTS}, s každou další o bod méně a každý špatný tip bod ubere.</p>` : ''}
-                <div class="sticky bottom-0 z-10 -mx-4 -mb-6 mt-auto flex flex-col gap-2 bg-slate-50/95 px-4 pb-6 pt-2 backdrop-blur short:-mx-3 short:px-3 dark:bg-slate-900/95">
+                <div class="taj-bar sticky bottom-0 z-10 -mx-4 -mb-6 mt-auto flex flex-col gap-2 bg-slate-50/95 px-4 pb-6 pt-2 backdrop-blur short:-mx-3 short:px-3 dark:bg-slate-900/95">
                     ${bar}
                 </div>
             </div>`;

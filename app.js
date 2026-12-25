@@ -18392,7 +18392,7 @@
 
     appContent.addEventListener('submit', (event) => {
         if (event.target.id === 'estimate-form') { event.preventDefault(); numericEstimate(event.target); return; }
-        if (event.target.id === 'mystery-form') { event.preventDefault(); submitMysteryTip({ text: event.target.elements.answer.value.trim() }); return; }
+        if (event.target.id === 'mystery-form') { event.preventDefault(); submitMysteryTip({ text: document.getElementById('mystery-input').value.trim() }); return; }
         if (event.target.id === 'boss-form') { event.preventDefault(); answerBoss({ text: event.target.elements.answer.value.trim() }); return; }
         if (event.target.id !== 'answer-form') return;
         event.preventDefault();
@@ -18719,6 +18719,7 @@
     // Výška klávesnice jde do proměnné --kb (styles: okna se o ni zvednou a zkrátí) a zaměřené pole se posune do viditelné části okna.
     const viewport = window.visualViewport;
     if (viewport) {
+        let fullWidth = 0, fullHeight = 0; // výška okna bez klávesnice při dané šířce
         const syncKeyboard = () => {
             // Kolik spodku okna klávesnice zakrývá (okna se o tolik zvednou). Chrome na Androidu při psaní do pole dole viditelnou
             // plochu posune dolů (offsetTop), takže zakrytá část bývá malá i při otevřené klávesnici.
@@ -18732,11 +18733,23 @@
             const was = root.classList.contains('kb-open');
             root.style.setProperty('--kb', `${open ? inset : 0}px`);
             root.classList.toggle('kb-open', open);
+            // kb-typing: píše se a klávesnice ubrala místo. Chrome na Androidu s ní zmenší celé okno (interactive-widget), takže se pozná
+            // podle výšky okna bez klávesnice. Zruší se až s výškou, ne ztrátou zaměření, ať obrazovka neuhne pod prstem
+            if (window.innerWidth !== fullWidth) { fullWidth = window.innerWidth; fullHeight = 0; }
+            fullHeight = Math.max(fullHeight, window.innerHeight);
+            const low = fullHeight - window.innerHeight > 120 || (window.innerHeight - viewport.height > 80 && viewport.scale < 1.05);
+            if (!low) root.classList.remove('kb-typing');
+            else if (typing && !root.classList.contains('kb-typing')) {
+                root.classList.add('kb-typing');
+                // Tajemná otázka: nahoře políčko a hned pod ním nejnovější nápověda
+                if (document.activeElement.id === 'mystery-input') appContent.scrollTo(0, 0);
+            }
             const field = document.activeElement;
             if (open && !was && field && field.closest && field.closest('#dialog-overlay, #settings-overlay')) {
                 requestAnimationFrame(() => field.scrollIntoView({ block: 'nearest' }));
             }
         };
+        syncKeyboard();
         viewport.addEventListener('resize', syncKeyboard);
         viewport.addEventListener('scroll', syncKeyboard);
     }
