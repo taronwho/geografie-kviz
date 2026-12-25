@@ -106,7 +106,7 @@
         nora: { y: 1185, name: 'Vymést noru', tool: BROOM, done: 'Nora je vymetená a mechový pelíšek čistý.' },
         kmen: { y: 1165, name: 'Uklidit kmen', tool: BROOM, done: 'Vršek kmene je ometený od pilin a kůry.' },
         haj: { y: 1221, name: 'Uklidit háj', tool: BROOM, done: 'Pelíšek pod blahovičníky je čistý a voní eukalyptem.' },
-        usvit: { y: 1223, x: 22, name: 'Vymést hnízdo', tool: BROOM, done: 'Hnízdo nad oblaky je vymetené a nastlané květy.' },
+        usvit: { y: 1223, name: 'Vymést hnízdo', tool: BROOM, done: 'Hnízdo nad oblaky je vymetené a nastlané květy.' },
         vcelin: { y: 1201, s: 0.9, name: 'Omést pařez', tool: BROOM, done: 'Pařez je ometený a hnízdo voní levandulí.' }
     };
     // Místo bez řádku (nový domov): čára podle usazení tvora (nest-domovy-ui.js BED_*), nepořádek ze skalního výklenku a obecné texty

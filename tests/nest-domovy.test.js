@@ -29,7 +29,7 @@ const legacy = (day, phase = 2) => {
 };
 
 test('tabulka domovů: každý speciální tvor má domov, sovy a běžní ptáci ne; hosté jen běžní a vzácní, texty bez tří teček', () => {
-    assert.equal(Nest.DOMOV_IDS.length, 24);
+    assert.equal(Nest.DOMOV_IDS.length, 26);
     // Speciální = super vzácní a legendární (i ptáci) a všichni, kdo nejsou sova ani pták (plazi, bezobratlí); hýl má Vánoční krmítko
     for (const sp of Nest.SPECIES_IDS) {
         const special = Nest.isSuperSp(sp) || Nest.isReptileSp(sp) || Nest.isBugSp(sp);

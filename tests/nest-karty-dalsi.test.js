@@ -164,7 +164,7 @@ const loadAll = () => {
 test('legendární tvor má na kartě „legendární tvor“ ve všech stylech, super vzácný a běžný zůstávají; balíček, vejce a uložené obrázky také', () => {
     const All = loadAll();
     const legends = Nest.SPECIES_IDS.filter(Nest.isLegendSp);
-    assert.deepEqual([...legends].sort(), Object.values(Nest.SUPER_EGGS).filter(e => e.legend).map(e => e.sp).sort());
+    assert.deepEqual([...legends].sort(), Object.values(Nest.SUPER_EGGS).filter(e => e.legend).flatMap(e => [e.sp, e.alt].filter(Boolean)).sort());
     const drawn = (d, id) => {
         const { ctx, texts } = stubCtx();
         All.CARD_STYLES[id].draw(ctx, d, { body: {} }, false);
