@@ -53,7 +53,8 @@
         const app = deps.appContent;
         const doc = root.document;
         const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
-        const storage = () => { try { return root.localStorage; } catch (error) { return null; } };
+        // deps.storage = úložiště podle účtu (app.js accountStorage)
+        const storage = () => { try { return deps.storage || root.localStorage; } catch (error) { return null; } };
         const readPrefs = () => { try { const s = storage(); return JSON.parse((s && s.getItem(STORE)) || '{}') || {}; } catch (error) { return {}; } };
         const writePrefs = (patch) => { try { const s = storage(); if (s) s.setItem(STORE, JSON.stringify({ ...readPrefs(), ...patch })); } catch (error) { /* bez úložiště se volba nepamatuje */ } };
         const reduced = () => { try { return root.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (error) { return false; } };

@@ -743,7 +743,11 @@ test('hra více hráčů: výzvy, obnova, okna a profil', { skip: !chromium && '
         await tab.waitForFunction(() => /14 z 16 témat/.test(document.querySelector('[data-action="open-accept"]').textContent));
         const other = await context.newPage();
         await other.goto(`${ORIGIN}/licence.html`);
+        // Karta se kvůli jinému účtu načte znovu (postup-ucty.js) a zůstane na své záložce
+        const again = tab.waitForEvent('load');
         await other.evaluate((auth) => localStorage.setItem('mudrlant.auth', auth), login('tok-u2')['mudrlant.auth']);
+        await again;
+        await tab.waitForSelector('[data-action="open-accept"]');
         await tab.waitForFunction(() => /Petr Svoboda/.test(document.getElementById('btn-settings').getAttribute('aria-label')));
         await tab.waitForFunction(() => /všechna témata/.test(document.querySelector('[data-action="open-accept"]').textContent));
         await tab.click('[data-action="open-accept"]');

@@ -169,15 +169,7 @@
             unknown,
             // Odměna za duel nebo Dobývání má počkat: na řadě není Hnízdo hráče id (přihlásila ho jiná karta prohlížeče, běží zkouška), nebo
             // se ještě neví, jestli účet Hnízdo má. shown = čí Hnízdo ukazuje tahle karta, když nikdo přihlášený není (id '')
-            waits: (id, shown = '') => (id ? !mine(id) || unknown(id) : frozen() || owner().uid !== shown),
-            // Hnízda ostatních účtů (smazání účtu id je nechá) a jejich vrácení po vymazání zařízení
-            others: (id) => {
-                const rec = owner();
-                const all = omit(parked(), id);
-                if (rec.uid && rec.uid !== id && main()) all[rec.uid] = main();
-                return { all, met: without(rec.met, id), one: without(rec.one, id) };
-            },
-            restore: ({ all, met, one }) => { if (Object.keys(all).length && park(all)) put({ v: 1, uid: '', met, one }); }
+            waits: (id, shown = '') => (id ? !mine(id) || unknown(id) : frozen() || owner().uid !== shown)
         };
     };
 
