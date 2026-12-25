@@ -7,7 +7,7 @@
         SATELLITE_TILES, OSM_TILES,
         escapeHtml, plural, isRealPhoto, commonsPhotoUrl, commonsFileUrl, displayName, formatPoints, getDayKey, formatDayKey, createSeededRandom, pickRandom, itemsAsOf, dailyPick: pickDailyItem,
         censorName, hideAnswer, buildQuestionTexts, OUT_OF_CONTEXT,
-        processWikiText, checkAnswer, isNearMiss, normalizeAnswer, filterItems, levelOf, pickItem, sortItems,
+        processWikiText, checkAnswer, isNearMiss, isPartialAnswer, normalizeAnswer, filterItems, levelOf, pickItem, sortItems,
         buildItemChoices, replaceConflicts, choiceConflict, cultureLandsFor, findAnswerItem, setCountries, updateMistakes, nameAnswers, pointsFor, LEGACY_TYPED_FACTOR,
         computeStreak, buildShareText, getTileLayout, shuffle,
         LEVEL_XP, xpForLevel, MAX_LEVEL, LEVEL_TITLES, titleOwlTier,
@@ -232,7 +232,7 @@
     // 99 = Čtyři běžné sovy ze světa (sýček králičí, výr virginský, puštík brýlatý, výreček americký) v katalogu Hnízda.
     // 100 = Osm běžných ptáků (červenka, stehlík, sojka, straka, strakapoud, holub hřivnáč, brhlík, poštolka) v katalogu Hnízda.
     // 104 = Naplánovaný dárek od Mudrlanta (dev_nest_grant s p_when) a širší obsah dárků (skutečná vejce, všechny balíčky karet, tvor v balíčku).
-    const REQUIRED_SCHEMA = 110;
+    const REQUIRED_SCHEMA = 111;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)
     const HISTORY_SIZE = 1500;
     const REQUEST_TIMEOUT = 12000;
@@ -14215,7 +14215,7 @@
         if (!server || server.day !== day) return;
         const state = loadMystery();
         const entry = state.days[day];
-        if (!entry || server.guesses <= entry.tips.length) return;
+        if (!entry || server.guesses <= entry.tips.length || (entry.solved && !server.solved)) return;
         const at = server.solved_at ? Mystery.pragueTime(day, ...server.solved_at.split(':').map(Number)) : Date.now();
         const tips = Array.from({ length: server.guesses }, (_, i) => entry.tips[i] || { text: '', correct: false, clues: server.clues, at });
         if (server.solved) tips[server.guesses - 1] = { ...tips[server.guesses - 1], correct: true, clues: server.clues, at };
@@ -14436,6 +14436,8 @@
                 const fresh = loadMystery();
                 if (!fresh.days[day]) { fresh.days[day] = Mystery.newEntry({ name: fresh.rounds[day].name, q: fresh.rounds[day].id, topic: fresh.rounds[day].topic }); saveMystery(fresh); }
                 markMysterySeen(day);
+                await loadTopic(loadMystery().rounds[day].topic).catch(() => null);
+                if (healMystery(day)) { awardMysteryXp(day); showToast(MYSTERY_HEALED); }
                 if (mysteryRanked()) {
                     const server = await within(Social.mysteryState().catch(() => undefined), 5000);
                     if (server) adoptMysteryServer(day, server);
@@ -14474,12 +14476,43 @@
         // Skoro správně („Sfinga“ u Sfinx): tip se nepočítá a hra upozorní na chybu (nejvýš Mystery.NEAR_MISSES× za den).
         // Přesně název jiné položky (Slovinsko u Slovenska) je jiná odpověď a upozornění nedostane.
         const otherExact = !correct && item && (() => { const otherId = findAnswerItem(text, item, ctx.items); const other = otherId && ctx.byId.get(otherId); return Boolean(other && normalizeAnswer(other.n) === normalizeAnswer(text)); })();
-        const near = !correct && !otherExact && nearUsed < Mystery.NEAR_MISSES && isNearMiss(text, data.question);
-        return { label: text, correct, near };
+        const mayNear = !correct && !otherExact && nearUsed < Mystery.NEAR_MISSES;
+        const near = mayNear && isNearMiss(text, data.question);
+        // Jen část názvu („Hubbleův“): také blízko, hra řekne, že název není celý
+        const partial = mayNear && !near && isPartialAnswer(text, data.question);
+        return { label: text, correct, near: near || partial, partial };
     };
-    const mysteryNearNotice = (text) => `„${text}“ je velmi blízko, ale něco tam nesedí. Zkontroluj pravopis – tenhle tip se nepočítá.`;
+    const mysteryNearNotice = (text, partial = false) => (partial ? `„${text}“ je blízko, ale není to celý název. Tenhle tip se nepočítá.` : `„${text}“ je velmi blízko, ale něco tam nesedí. Zkontroluj pravopis – tenhle tip se nepočítá.`);
     const mysteryRepeatNotice = (label) => `„${label}“ už jsi zkoušel(a). Zkus něco jiného.`;
     const mysteryWrongNotice = (label, left, over) => `„${label}“ to není. ${left ? (left === 1 ? 'Zbývá poslední tip.' : `${Mystery.leftWord(left).replace(/^z/, 'Z')}.`) : over}`;
+    // Dnešní tip, který hra dřív odmítla a teď ho uzná (nová verze zná víc názvů): platí jako správný od té chvíle, kdy ho hráč napsal.
+    // Pozdější tipy odpadnou a server opravu převezme (mystery_guess, schéma 111)
+    const healMystery = (day) => {
+        const state = loadMystery();
+        const data = state.rounds[day];
+        const entry = state.days[day];
+        if (!data || !entry || entry.solved || day !== mysteryToday()) return false;
+        const idx = entry.tips.findIndex(tip => tip.text && !tip.correct && (judgeMysteryTip(data, { text: tip.text, shown: tip.clues, nearUsed: Mystery.NEAR_MISSES }) || {}).correct);
+        if (idx < 0) return false;
+        const tips = entry.tips.slice(0, idx + 1);
+        tips[idx] = { ...tips[idx], correct: true };
+        state.days[day] = Mystery.cleanEntry({ ...entry, tips, synced: Math.min(entry.synced, idx) });
+        saveMystery(state);
+        return true;
+    };
+    const MYSTERY_HEALED = 'Tvůj dřívější tip v Tajemné otázce byl správně. Záhada je vyřešená.';
+    // Po spuštění aplikace: kdo má dnešní otázku neprávem prohranou, už by ji sám neotevřel
+    if (Mystery) setTimeout(async () => {
+        const day = mysteryToday();
+        const { days, rounds } = loadMystery();
+        if (screen !== 'home' || !days[day] || !rounds[day] || days[day].solved || !days[day].tips.length) return;
+        await loadTopic(rounds[day].topic).catch(() => null);
+        if (screen !== 'home' || !healMystery(day)) return;
+        awardMysteryXp(day);
+        if (mysteryRanked()) syncMystery(day);
+        renderHome();
+        showToast(MYSTERY_HEALED);
+    }, 2500);
     // Tip na dnešní otázku
     const submitMysteryTip = async ({ text = '', choice = null }) => {
         const view = mysteryView;
@@ -14499,7 +14532,7 @@
         if (judged.near) {
             state.days[view.day] = { ...entry, near: (entry.near || 0) + 1 };
             saveMystery(state);
-            view.notice = mysteryNearNotice(text);
+            view.notice = mysteryNearNotice(text, judged.partial);
             renderMystery();
             return;
         }
@@ -14580,7 +14613,7 @@
         const judged = judgeMysteryTip(play.data, { text, choice, shown: play.shown, nearUsed: play.near });
         if (!judged) return;
         const { label, correct } = judged;
-        if (judged.near) { play.near += 1; view.notice = mysteryNearNotice(text); renderMystery(); return; }
+        if (judged.near) { play.near += 1; view.notice = mysteryNearNotice(text, judged.partial); renderMystery(); return; }
         if (!correct && play.entry.tips.some(tip => normalizeAnswer(tip.text) === normalizeAnswer(label))) { view.notice = mysteryRepeatNotice(label); renderMystery(); return; }
         Object.assign(play, Mystery.archiveTip(play, { text: label, correct, at: Date.now() }));
         const left = Mystery.tipsLeft(play.entry);

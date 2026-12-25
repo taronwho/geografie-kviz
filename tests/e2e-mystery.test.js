@@ -488,6 +488,45 @@ test('Tajemná otázka dne v prohlížeči', { skip: !chromium && 'Playwright ne
         await context.close();
     });
 
+    // Tip, který starší verze odmítla (Hubbleův teleskop, 25. 12. 2026): po otevření se uzná, XP se připíše a server dostane opravu
+    await t.test('přihlášený: neprávem odmítnutý dnešní tip se po otevření uzná zpětně; část názvu je blízko a nepočítá se', async () => {
+        const db = newDb();
+        const { context, tab, log } = await open(browser, login('tok-u1'), { viewport: { width: 360, height: 640 }, db, time: prague('13:41') });
+        await openScreen(tab);
+        const round = await roundOf(tab);
+        await typeTip(tab, 'Atlantida');
+        await tab.waitForFunction(() => /Zbývají 2/.test((document.querySelector('[data-mystery-notice]') || {}).textContent || ''));
+        const reopen = async (change) => {
+            await tab.evaluate(([day, change]) => {
+                const state = JSON.parse(localStorage.getItem('mudrlant.mystery'));
+                const wrong = (text) => ({ text, correct: false, clues: 3, at: Date.now() - 3600000 });
+                const question = state.rounds[day].question;
+                question.accepted = ['Hubbleův vesmírný dalekohled'];
+                state.days[day].tips = change.map(wrong);
+                state.days[day].synced = change.length;
+                localStorage.setItem('mudrlant.mystery', JSON.stringify(state));
+            }, [TODAY, change]);
+            await tab.goto(`${ORIGIN}/`);
+        };
+        assert.ok(round.name);
+        await reopen(['Atlantida']);
+        await openScreen(tab);
+        await typeTip(tab, 'Vesmírný Hubbleův');
+        await tab.waitForFunction(() => /je blízko, ale není to celý název/.test((document.querySelector('[data-mystery-notice]') || {}).textContent || ''));
+        assert.equal((await store(tab)).days[TODAY].tips.length, 1, 'část názvu se nepočítá');
+        db.calls.length = 0;
+        await reopen(['Atlantida', 'Hubbleův teleskop', 'Webbův teleskop']);
+        // Prohraná otázka se opraví sama už na úvodu, bez otevření
+        await tab.waitForFunction((day) => { const entry = JSON.parse(localStorage.getItem('mudrlant.mystery')).days[day]; return entry.solved && entry.xp; }, TODAY, { timeout: 15000 });
+        const entry = (await store(tab)).days[TODAY];
+        assert.deepEqual([entry.tips.length, entry.solved, entry.clues, entry.points], [2, true, 3, 7]);
+        assert.ok(entry.xp > 0, 'XP');
+        await tab.waitForFunction((day) => JSON.parse(localStorage.getItem('mudrlant.mystery')).days[day].synced === 2, TODAY);
+        assert.deepEqual(db.calls.filter(call => call.name === 'mystery_guess').map(call => call.body), [{ for_day: TODAY, idx: 1, is_correct: true, clues: 3 }]);
+        assert.deepEqual(log.errors, []);
+        await context.close();
+    });
+
     await t.test('druhý den skrytí křížkem přímo na úvodu (360×640, tmavý režim)', async () => {
         const solved = M.addTip(M.newEntry({ topic: 'zemepis', q: 'Q4242', name: 'Testovací hora' }), { text: 'Testovací hora', correct: true, clues: 3, at: prague('10:05').getTime() });
         const { context, tab, log } = await open(browser, { 'mudrlant.mystery': JSON.stringify({ days: { [TODAY]: { ...solved, xp: 26 } }, rounds: {} }) }, { colorScheme: 'dark', time: prague('11:00', TOMORROW) });

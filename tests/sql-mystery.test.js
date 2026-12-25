@@ -117,7 +117,14 @@ test('SQL: Tajemná otázka dne', { skip: !available && 'PostgreSQL není dostup
         state = json(guess(C, 2, false, 3, at('10:00')));
         assert.deepEqual([state.guesses, state.solved, state.points, state.finished], [3, false, 0, true]);
         denied(guess(C, 3, true, 8, at('20:15')), /Neplatný tip/);
-        denied(guess(C, 2, true, 8, at('20:15')), /už máš uložený/);
+        // Schéma 111: dřívější tip, který aplikace neprávem odmítla, se uzná zpětně (tip 2 se 3 nápovědami → 11 − 3 − 1 = 7), pak už nic
+        denied(guess(C, 2, false, 8, at('0:10'), '2026-11-11'), /už skončila/);
+        const row = q(`select to_jsonb(m) from mystery_results m where user_id = '${C}'`);
+        state = json(guess(C, 1, true, 3, at('20:15')));
+        assert.deepEqual([state.guesses, state.solved, state.clues, state.points, state.solved_at, state.finished], [2, true, 3, 7, '10:00', true]);
+        assert.equal(json(guess(C, 1, true, 3, at('20:16'))).points, 7, 'opakované odeslání opravy');
+        denied(guess(C, 0, true, 1, at('20:16')), /už máš uložený/);
+        q(`delete from mystery_results where user_id = '${C}'; insert into mystery_results select (jsonb_populate_record(null::mystery_results, '${row}')).*`);
         // D: tvrdí 1. nápovědu, ale tip přišel v 15:00 (před 10 minutami bylo vidět 7 nápověd) → počítá se 7; 2 špatné předtím → 11 − 7 − 2 = 2
         ok(guess(D, 0, false, 1, at('18:30')));
         ok(guess(D, 1, false, 1, at('18:30')));

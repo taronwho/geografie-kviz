@@ -1043,6 +1043,46 @@
         if (form.single && form.adjective) return foreign(index.words.get(answerWordKey(form.text)));
         return foreign(index.forms.get(form.single ? answerWordKey(form.text) : form.text));
     };
+    // Běžné názvy místo úředního (docs/sovicka/117-bezne-nazvy.md): stejné obecné slovo jinak (dalekohled × teleskop), vynechaný
+    // malý přívlastek uprostřed (Hubbleův vesmírný dalekohled → Hubbleův dalekohled) a ruční tabulka pro ostatní. Tvar, který by seděl
+    // i na jinou položku tématu, hlídá shortFormBlocked a commonNameShared.
+    const SAME_WORDS = [['dalekohled', 'teleskop'], ['jev', 'efekt'], ['nemoc', 'choroba'], ['letadlo', 'letoun'], ['vrtulnik', 'helikoptera'], ['automobil', 'auto']];
+    const COMMON_NAMES = {
+        'hubbleuv vesmirny dalekohled': ['Hubble', 'HST'],
+        'vesmirny dalekohled jamese webba': ['Webbův dalekohled', 'Webbův vesmírný dalekohled', 'James Webb', 'JWST', 'Webb']
+    };
+    const commonNameForms = (answer, item = null) => {
+        if (item && item.ty && NAMED_TYPES.test(String(item.ty).toLocaleLowerCase('cs'))) return [];
+        const original = stripBrackets(String(answer ?? '')).trim().split(/\s+/).filter(Boolean);
+        const base = [normalizeAnswer(answer), ...(COMMON_NAMES[normalizeAnswer(answer)] || []).map(normalizeAnswer)];
+        const middle = original.slice(1, -1);
+        if (original.length >= 3 && /(?:ův|ova|ovo|in|ina|ino)$/u.test(original[0]) && /^\p{Lu}/u.test(original[0]) && /^\p{Ll}/u.test(original[original.length - 1])
+            && middle.every(word => /^\p{Ll}+(?:ý|á|é|í)$/u.test(word))) base.push(normalizeAnswer(`${original[0]} ${original[original.length - 1]}`));
+        const forms = new Set(base);
+        for (const text of base) {
+            const words = text.split(' ');
+            if (words.length < 2) continue;
+            words.forEach((word, i) => { for (const group of SAME_WORDS) if (group.includes(word)) group.forEach(other => forms.add([...words.slice(0, i), other, ...words.slice(i + 1)].join(' '))); });
+        }
+        forms.delete(normalizeAnswer(answer));
+        return [...forms];
+    };
+    // Běžný název, který sedí i na jinou položku tématu (Newtonův zákon u více zákonů), se neuzná
+    const commonShared = new WeakMap();
+    const commonNameShared = (text, scope) => {
+        if (!scope || !scope.item || !Array.isArray(scope.items)) return false;
+        if (!commonShared.has(scope.items)) {
+            const index = new Map();
+            for (const other of scope.items) for (const form of [normalizeAnswer(other.n), ...commonNameForms(other.n, other)]) {
+                const key = stemSignature(form);
+                if (!index.has(key)) index.set(key, new Set());
+                index.get(key).add(normalizeAnswer(other.n));
+            }
+            commonShared.set(scope.items, index);
+        }
+        const own = normalizeAnswer(scope.item.n);
+        return [...(commonShared.get(scope.items).get(stemSignature(text)) || [])].some(name => name !== own);
+    };
     // Další přijímané tvary otázky kromě accepted: další názvy z úvodu článku (question.textAliases, composeRound) a kratší tvary bez
     // obecného slova druhu ze všech názvů. Druh položky (item.ty) se bere jen u otázky na název.
     const looseAnswerForms = (question, scope = null) => {
@@ -1058,6 +1098,9 @@
         for (const answer of [...accepted, ...aliases]) {
             for (const form of shortAnswerForms(answer, item)) if (!seen.has(form.text)) { seen.add(form.text); forms.push({ ...form, raw: form.text }); }
         }
+        if (question.type === 'name') for (const answer of [...accepted, ...aliases]) {
+            for (const text of commonNameForms(answer, item)) if (!seen.has(text) && !commonNameShared(text, scope)) { seen.add(text); forms.push({ text, raw: text, single: !text.includes(' '), adjective: false, kind: 'alias' }); }
+        }
         return forms;
     };
     // Skoro správně (Tajemná otázka): špatná psaná odpověď o kousek dál, než překlepy dovolí („Sfinga“, „Sphinx“ u Sfinx).
@@ -1072,6 +1115,22 @@
             if (expected.length < 4 || expected === given) return false;
             const distance = levenshtein(given, expected);
             return distance <= Math.max(2, wordTolerance(expected) + 1) && distance * 2 < expected.length;
+        });
+    };
+    // Část správného názvu (Tajemná otázka): „Hubbleův“ u Hubbleova vesmírného dalekohledu, „Einstein“ u Alberta Einsteina. Všechna
+    // výrazná slova tipu jsou v názvu (i v jiném pádě nebo jako přivlastnění) a aspoň jedno není jen druh věci nebo obecný přívlastek.
+    const partialRoot = (word) => answerWordKey(word).replace(/(?:ov|in)$/, '').replace(/[aeiou]$/, '');
+    const isKindWord = (word) => HEAD_WORDS.has(word) || TAIL_WORDS.has(word) || COMMON_NAME_WORD.test(word) || PLAIN_ADJECTIVE.test(word) || SAME_WORDS.some(group => group.includes(word)) || word === 'vesmirny';
+    const isPartialAnswer = (input, question) => {
+        if (!question || question.match || question.type !== 'name') return false;
+        const given = normalizeAnswer(input).split(' ').filter(word => word.length >= 3);
+        if (!given.length || !given.some(word => word.length >= 4 && !isKindWord(word))) return false;
+        return (question.accepted || []).some(answer => {
+            const words = normalizeAnswer(answer).split(' ').filter(word => word.length >= 3);
+            if (words.length < 2) return false;
+            const types = typeWordsOf({ ty: question.kind });
+            return given.every(word => types.has(word) || words.some(own => own === word || (partialRoot(own).length >= 4 && partialRoot(own) === partialRoot(word))
+                || SAME_WORDS.some(group => group.includes(own) && group.includes(word))));
         });
     };
     // Odpověď podle druhu otázky: match = 'century' | 'symbol' | 'formula', jinak názvy s tolerancí překlepů a jiného pádu
@@ -4805,7 +4864,7 @@
         JOINING_WORDS, distinctiveTokens, structureLeaks, sealStructure, contentWords, newWords, addsInformation, commonChoiceText,
         choicePoints, choicesView, fitMapToChoices, FIT_SHARE, WORLD_MIN_SPAN, buildHints, planRound, MIN_DESCRIPTION_WORDS, MIN_EXCERPT_WORDS,
         composeRound, retextRound, roundWeakness, RICH_TEXT_FROM, BARE_TEXT_FROM, SUPPORT_FROM, SCANT_TEXT_FROM, PLACES_FROM, isScantText, isBareText, rankLeadFacts, swapSimilar, clueFactsOf, contradicts, identifyAnswer, clueFor, pickClue, clueCandidates, uniqueChoices, uniqueInfo, needsUniqueness, wrongItemsOf, isSpecificText, parseClueFact,
-        setCountries, landOf, landsOf, landFromDescription, cultureDistance, CULTURE_GROUPS, cultureScore, cultureLandsFor, getWordStems, censorName, mergeCensored, swallowAliases, censorCountry, isKnownCountry, processWikiText, stripFactSentences, takeLeadFacts, normalizeAnswer, levenshtein, isAnswerMatch, isNearMiss, registerNames, isSymbolMatch, isCenturyMatch, isFormulaMatch, formulaCounts, checkAnswer,
+        setCountries, landOf, landsOf, landFromDescription, cultureDistance, CULTURE_GROUPS, cultureScore, cultureLandsFor, getWordStems, censorName, mergeCensored, swallowAliases, censorCountry, isKnownCountry, processWikiText, stripFactSentences, takeLeadFacts, normalizeAnswer, levenshtein, isAnswerMatch, isPartialAnswer, isNearMiss, registerNames, isSymbolMatch, isCenturyMatch, isFormulaMatch, formulaCounts, checkAnswer,
         shortAnswerForms, headlessForms, looseAnswerForms, textAnswerAliases, answerWordKey, prepareAnswerScope,
         inCollection, filterItems, levelOf, tierLevel, pickItem, sortItems, getCountryNames, getContinent, continentAt, getCountryAliases,
         distanceKm, nearness, STATE_STEPS, sharesGroup, eraNearness, personSimilarity, rankBySimilarity, takeDistinct, isNamePart, nameStems, sameNameStem,

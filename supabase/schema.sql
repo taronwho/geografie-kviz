@@ -3554,6 +3554,15 @@ begin
             update public.mystery_results set calls = calls + 1 where user_id = uid and day = d returning * into r;
             return public.mystery_json(r, d);
         end if;
+        -- Schéma 111: tip, který starší verze aplikace neprávem odmítla (Hubbleův teleskop), nová uzná zpětně. Platí s nápovědami,
+        -- které hráč při tipu viděl, nejvýš s počtem u posledního uloženého tipu; pozdější tipy odpadnou.
+        if is_correct and not r.solved then
+            seen := least(clues, r.clues);
+            update public.mystery_results m set guesses = idx + 1, solved = true, clues = seen, points = greatest(1, 11 - seen - idx),
+                solved_at = r.last_at, calls = m.calls + 1
+            where m.user_id = uid and m.day = d returning * into r;
+            return public.mystery_json(r, d);
+        end if;
         raise exception 'Tenhle tip už máš uložený.' using errcode = '22023';
     end if;
     if r.solved then raise exception 'Tajemnou otázku už máš vyřešenou.' using errcode = '22023'; end if;
@@ -18645,7 +18654,9 @@ grant execute on function public.nest_gift_inbox(integer), public.nest_trade_inb
 --     Hnízdo: nákup, příhoz, sázka a výměna mají společný zámek, z jedněch peříček nejde zaplatit dvakrát.
 -- 110: pořadí Skládačky dne bere i nové druhy obrázků (slavný obraz, stavba, zvíře, krajina, jídlo): omezení minigame_results_values
 --     a minigame_submit v bloku 53, viz docs/sovicka/116-skladacka-dilky.md.
+-- 111: Tajemná otázka uzná zpětně dnešní tip, který starší verze aplikace neprávem odmítla (mystery_guess), viz
+--     docs/sovicka/117-bezne-nazvy.md.
 create or replace function public.schema_version() returns integer
-language sql immutable as $$ select 110 $$;
+language sql immutable as $$ select 111 $$;
 revoke all on function public.schema_version() from public, anon;
 grant execute on function public.schema_version() to authenticated;
