@@ -209,6 +209,8 @@ na půl. Všechny části mají stejné podmínky (`conquest_rewards_settle`), r
 | Nejvýš 3 hry s odměnou za pražský den, rozhoduje den a pořadí konce hry, ne vyzvednutí | `limit` |
 
 - Hra, která opravdu trvala aspoň 12 hodin, dá odměnu vždycky a do tří za den se nepočítá.
+- **Do Hnízda** dá první až třetí místo peříčka a materiál na stavbu, nejvýš za 3 hry denně i u dlouhých her. Počítá to aplikace podle téhle odpovědi
+  serveru (oddíl [114](sovicka/114-odmeny-za-duel.md)), databáze o tom neví.
 - Počet hráčů platí ze začátku hry (`players_start`): když si soupeř smaže účet, odměna zůstane.
 - **Pořadí:** víc bodů, při shodě dřív dosažené, při shodě i času víc vyhraných bitev (dobytí, pobourání i odražený útok), jinak
   společné místo s plnou odměnou pro oba. Hráči s 0 body podle toho, kdo o poslední území přišel později.

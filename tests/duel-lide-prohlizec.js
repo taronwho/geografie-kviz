@@ -178,6 +178,8 @@ const looks = async (tab, name, check = async () => {}, tiny = []) => {
         await tab.setViewportSize({ width, height });
         await tab.emulateMedia({ colorScheme });
         await tab.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+        // (po přepnutí režimu dobíhají přechody barev, třeba štítek nahoře by byl na snímku ještě světlý s už světlým textem)
+        await tab.evaluate(() => Promise.all(document.getAnimations().filter(x => x instanceof CSSTransition).map(x => Promise.race([x.finished.catch(() => null), new Promise(done => setTimeout(done, 700))]))));
         if (SHOTS) await tab.screenshot({ path: path.join(SHOTS, `${name}-${width}-${colorScheme}.png`) });
         await P.assertFits(tab, `${name} ${width}×${height} ${colorScheme}`, tiny);
         await check(`${name} ${width}×${height} ${colorScheme}`);

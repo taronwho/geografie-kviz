@@ -56,6 +56,8 @@
                 // Oddíl 107: vzácná vejce za sérii, která čekala na místo ve skladu (za každou hru jedna věta)
                 ...['serie', 'dnes-serie'].map(prefix => [prefix, events.filter(e => e.kind === 'streak-egg' && e.prefix === prefix && state.c[e.id] && state.c[e.id].w === 'sklad').length])
                     .filter(([, count]) => count).map(([prefix, count]) => Nest.streakEggText(prefix, count)),
+                // Oddíl 114: milníky za výhry v duelu, kterých hráč dosáhl až sloučením dvou zařízení, a vejce, které čekalo na místo
+                ...(ctx.duelNews ? ctx.duelNews(state, events) : []),
                 // Oddíl 109: karty fází, které přeskočil růst sloučený ze dvou zařízení, se doplnily potichu
                 ...events.filter(e => e.kind === 'phase-cards' && state.c[e.id]).map(e => Nest.phaseCardsText(state.c[e.id].name || Nest.SPECIES[state.c[e.id].sp].short, e.n)),
                 // Oddíl 72: speciální tvor se přestěhoval z hnízda do svého domova (nest-domovy-ui.js news)

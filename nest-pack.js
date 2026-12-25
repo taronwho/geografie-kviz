@@ -34,9 +34,10 @@
     // obrázek s CSS filtrem oříznutý maskou talára a pruhů (icons/hnizdo/balicek-obal-maska.webp), obličej a ruce sovy se nepřebarví.
     // Liga vínová (původní), mistrovství tématu smaragdové, série Kvízu dne ohnivá, série Dnešních otázek modrá, Zlatá truhla zlatá;
     // nižší ligové balíčky (Nest.packView look): za Platinu stříbrný, za Diamant tyrkysový; Čistý den (docs/sovicka/77-cisty-den.md):
-    // blankytný (starší, za 7 dnů v řadě), pískový (občas, jen karty), bronzový, ametystový a duhový za 60, 120 a 360 dnů v řadě
+    // blankytný (starší, za 7 dnů v řadě), pískový (občas, jen karty), bronzový, ametystový a duhový za 60, 120 a 360 dnů v řadě;
+    // výhry v Karetním duelu (docs/sovicka/114-odmeny-za-duel.md): olivový za týden (jen karty) a korálový za čtvrtletí
     const PACK_ART = 'icons/hnizdo/balicek-obal.webp';
-    const TINTS = ['liga', 'mistr', 'serie', 'dnes-serie', 'zlata', 'platina', 'diamant', 'cisty', 'cistyk', 'cisty60', 'cisty120', 'cisty360'];
+    const TINTS = ['liga', 'mistr', 'serie', 'dnes-serie', 'zlata', 'platina', 'diamant', 'cisty', 'cistyk', 'cisty60', 'cisty120', 'cisty360', 'duel', 'duelq'];
     const tint = (kind) => `hn-pack-tint-${TINTS.includes(kind) ? kind : 'liga'}`;
     const packArt = () => `<img src="${PACK_ART}" alt="" draggable="false" decoding="async"><span class="hn-pack-paint"></span>`;
     // Malý obal (ikonka na cedulce v Hnízdě, v oslavě, v okně Mistrovství a Ligových sezón): jen obrázek bez roztržení

@@ -40,6 +40,9 @@ Odměna za velké úspěchy: balíček s pěti kartami tvorů, z nichž si hrá�
     `Nest.openPack` jen označí balíček otevřený a dá 5 karet do Sbírky, žádný tvor) a za milníky série 60, 120 a 360 čistých dnů
     v řadě Bronzový, Ametystový a Duhový balíček s vejcem (`-m60`, `-m120`, `-m360`, šance jako Tyrkysový, Vínový a Červený).
     Druh zůstává `liga` (klíče karet do 40 znaků zná server i Burza beze změny).
+  - Karetní duel (oddíl [114](114-odmeny-za-duel.md)): za 7 výher v týdnu **Olivový balíček** jen s kartami bez vejce (`liga|duel-<pondělí>`, šance
+    jako Pískový), za 75 výher ve čtvrtletí **Korálový balíček** i s vejcem (`liga|duel-RRRR-q1` až `q4`, šance jako Tyrkysový). Vzhledy jsou
+    v `DUEL_PACKS`, Mudrlant je nenabízí.
 - **Udělení**: jen s rozehraným Hnízdem (jako ostatní odměny). Mistrovství a ligu kontroluje `app.js` `nestPacks()` po každé hře,
   po načtení ligových sezón a chvíli po spuštění; podmínka trvá, takže kdo Hnízdo začne později, balíček dostane potom. Nový
   balíček oslaví karta s názvem podle barvy („Vínový balíček“) a obrázkem obalu.

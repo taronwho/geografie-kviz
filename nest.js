@@ -46,6 +46,9 @@
     const Hlidani = typeof module === 'object' && module.exports ? require('./nest-hlidani.js') : root.MudrlantNestHlidani;
     // Vejce za sérii Kvízu dne a Dnešních otázek, i to, které čeká na místo ve skladu (nest-serie.js, oddíl 107)
     const Serie = typeof module === 'object' && module.exports ? require('./nest-serie.js') : root.MudrlantNestSerie;
+    // Odměny za Karetní duel: peříčka a materiál za hru, milníky za výhry (nest-duel-odmeny.js, docs/sovicka/114-odmeny-za-duel.md)
+    const DuelOdmeny = typeof module === 'object' && module.exports ? require('./nest-duel-odmeny.js') : root.MudrlantNestDuelOdmeny;
+    const DobyvaniOdmeny = typeof module === 'object' && module.exports ? require('./nest-dobyvani-odmeny.js') : root.MudrlantNestDobyvaniOdmeny;
     // Čistý den: peříčka za čistý den do Hnízda (nest-cisty.js, docs/sovicka/77-cisty-den.md)
     const Cisty = typeof module === 'object' && module.exports ? require('./nest-cisty.js') : root.MudrlantNestCisty;
     // Balíčky karet od Mudrlanta: na Burze a v dárku, šance v balíčku (nest-balicky.js)
@@ -1204,6 +1207,9 @@
         // Oddíl 42: jednorázové nápovědy (id → den, kdy je hráč viděl; nest-napovedy.js)
         const nap = cleanNap(v.nap);
         if (Object.keys(nap).length) state.nap = nap;
+        // Oddíl 114: výhry v duelu pro milníky (den → čísla her, nest-duel-odmeny.js)
+        const dv = cleanWins(v.dv);
+        if (Object.keys(dv).length) state.dv = dv;
         // Obnova Hnízda v účtu (rs = čas obnovy v ms): stav s novější obnovou při sloučení vyhraje celý (merge), takže opravené Hnízdo
         // z účtu nahradí starší stav v zařízení a nic z něj se zpátky nepřimíchá
         const rs = Math.floor(Number(v.rs));
@@ -1961,8 +1967,10 @@
                 if (addCreature(state, eggId, newCreature(eggSpec(ensureSeed(state), eggId, 'bezne'), today, 'sklad', AUTO_AT))) events.push({ kind: 'new-egg', id: eggId, where: 'sklad' });
             }
         }
-        // Vzácné vejce za sérii, které čekalo na místo ve skladu
+        // Vzácné vejce za sérii, které čekalo na místo ve skladu, a milníky za výhry v duelu (i ty, které dosáhlo až sloučení)
         settleStreak(state, today, events);
+        settleDuel(state, today, events);
+        rankConquest(state);
         // Oddíl 47: krátká zpráva, co strážce zařídil (nejvýš jednou denně)
         strazceNews(state, today, events, guardSeen);
         // Oddíl 41: rodné jméno v den dospění, přepnutí jména po zvykání (nest-jmeno.js)
@@ -2427,10 +2435,23 @@
         return { state, grant: out ? { key, game, ...out } : null, eggs, packs, waits };
     };
     // Vejce za sérii (každých 30 dní, 100 a 365 dní) a vejce, která čekají na místo ve skladu (nest-serie.js, oddíl 107)
-    const { settleStreak, STREAK_AGAIN_FROM, streakEggs, streakEggText, streakFuture, streakWaits, streakWaitText } = Serie.create({
+    const { addRare, settleStreak, STREAK_AGAIN_FROM, streakEggs, streakEggText, streakFuture, streakWaits, streakWaitText } = Serie.create({
         addCreature, addDays, maxDay, minDay, addPack: (...args) => addPack(...args), addSuperEgg, AUTO_AT, deliverEgg: (...args) => deliverEgg(...args), eggSpec, grant, has, hash,
         isSuperEgg, newCreature, num, rand, STORE_MAX, stored, STREAK_EGGS, STREAK_RARE, STREAK_RARE_SUPER, superHome: (...args) => superHome(...args),
         WARM_ITEM, WARM_START, warmGift: (...args) => warmGift(...args)
+    });
+    // Odměny za Karetní duel (nest-duel-odmeny.js, oddíl 114)
+    const {
+        basic: basicItem, cleanWins, DUEL_DAY, DUEL_FEATHERS, DUEL_FIRST, DUEL_GOALS, DUEL_LOSS, DUEL_MATS, duelEggText, duelOffer, duelReward, duelView, duelWaitText,
+        mergeDuel, piece: gamePiece, settleDuel, timeIn
+    } = DuelOdmeny.create({
+        addDays, addMats: (...args) => addMats(...args), addPack: (...args) => addPack(...args), addRare, addSuperEgg, AUTO_AT, BASIC: GAME_ITEMS.basic,
+        building: (...args) => building(...args), clone, dayNum, ensureSeed, grant, has, hash, hasPack: (...args) => hasPack(...args), inBase, isDay, isObject,
+        matPick: (...args) => matPick(...args), minDay, pickWeighted, rand, started, STREAK_RARE_SUPER, superHome: (...args) => superHome(...args)
+    });
+    // Odměny za Dobývání (nest-dobyvani-odmeny.js, oddíl 114)
+    const { CONQUEST_DAY, CONQUEST_FEATHERS, CONQUEST_MATS, CONQUEST_MIN, CONQUEST_PIECES, conquestReward, rankConquest } = DobyvaniOdmeny.create({
+        basic: basicItem, clone, grant, has, hash, isDay, minDay, piece: gamePiece, started, timeIn
     });
     // Super vzácná a sváteční vejce za Kvíz dne (každé pod vlastním klíčem odměny, takže jen jednou i na více zařízeních):
     // série 100 a 365 dní (ctx.streak a ctx.run z app.js), šance 1 : 200 každý den a sváteční vejce v období svátku. Vrací [{ key, id, why }].
@@ -2560,7 +2581,7 @@
     // Karty a sbírka: Balíček, Sbírka karet, alba, karty tvorů, Luxusní karta, karty vajec a fází (oddíly 24, 30, 32 a 35; nest-karty.js)
     const {
         ALBUM_BUILTIN_COLOR, ALBUM_CARDS, ALBUM_CARD_KEY, ALBUM_KEYS, ALBUM_COLORS, ALBUM_COLOR_IDS, ALBUM_MAX, ALBUM_NAME_MAX, AUTO_PHASE_FROM, CHEST_PACK,
-        EGG_CARD_TIERS, GIVEN_PACK_LETTER, LEAGUE_PACKS, PACK_KINDS, PACK_MIN, PACK_NAMES, PACK_ODDS, PACK_SIZE, PHASE_KINDS, SB_KEY, SB_MAX, addPack, albumCard, albumCardKey, albumKeyLive,
+        DUEL_PACKS, EGG_CARD_TIERS, GIVEN_PACK_LETTER, LEAGUE_PACKS, PACK_KINDS, PACK_MIN, PACK_NAMES, PACK_ODDS, PACK_SIZE, PHASE_KINDS, SB_KEY, SB_MAX, addPack, albumCard, albumCardKey, albumKeyLive,
         albumOrder, albumsWith, arrange, autoAlbumOrder, autoPhaseCard, cardAlbum, cardClass, cardView, cleanAlbumName, cleanAlbums, cleanCollection,
         cleanLux, cleanPacks, cleanSbb, collectionList, createAlbum, customAlbums, deleteAlbum, devExtraCard, editAlbum, eggCardClass,
         ensureSeedView, extraChances, extraUnseen, extraView, fillCollection, fromPack, hasPack, isCustomAlbum, isLegendEgg, luxAlbum, luxReconcile,
@@ -2950,6 +2971,9 @@
         }
         // Odměny a jejich součet base (nest-odmeny.js)
         mergeGrants(out, a, b, today);
+        // Oddíl 114: hry duelu a Dobývání z obou zařízení se seřadí do jednoho dne a výhry pro milníky sjednotí
+        mergeDuel(out, a, b);
+        rankConquest(out);
         for (const source of [a, b]) {
             for (const [id, dev] of Object.entries(source.dev)) {
                 const mine = out.dev[id] || { f: 0, b: {}, u: {} };
@@ -4622,8 +4646,11 @@
         CREATURE_PHASES, BIRD_PHASES, phaseNames, phaseNamesOf, isSuperSp, isLegendSp, isLegendEgg, rankMark, isBirdSp, isReptileSp, isBugSp, isMoodColSp, isCreatureSp, isReadySp, READY_IDS, SUPER_EGGS, SUPER_SHAPES, LIVE_SUPER, BUG_FROM, wasSuper, rankOf, isSuperEgg, superPick, LEGEND_CHANCE, eggName, shellArt, SUPER_FROM_RARE, SUPER_DAILY, TOURNAMENT_SUPER,
         STREAK_AGAIN_FROM, STREAK_EGGS, STREAK_RARE, STREAK_RARE_SUPER, streakEggs, streakEggText, streakFuture, streakWaits, streakWaitText, SEASON_CHANCE, SEASON_PITY, SEASONS, seasonOf, easter,
         MIDNIGHT_EGG, midnightKey, midnightDone, midnightReward,
+        // Oddíl 114: odměny za Karetní duel
+        DUEL_DAY, DUEL_FEATHERS, DUEL_FIRST, DUEL_GOALS, DUEL_LOSS, DUEL_MATS, duelEggText, duelOffer, duelReward, duelView, duelWaitText,
+        CONQUEST_DAY, CONQUEST_FEATHERS, CONQUEST_MATS, CONQUEST_MIN, CONQUEST_PIECES, conquestReward,
         // Oddíl 32: balíček karet
-        PACK_SIZE, PACK_ODDS, PACK_KINDS, PACK_MIN, LEAGUE_PACKS, CHEST_PACK, packCards, packTier, packPool, pendingPacks, packReward, packView, packEggs, packLook, openPack, packId, hasPack, fromPack, SB_KEY, SB_MAX, sbForm, packCollection, cleanCollection, mergeCollection, fillCollection, collectionList, sbCardData,
+        PACK_SIZE, PACK_ODDS, PACK_KINDS, PACK_MIN, LEAGUE_PACKS, DUEL_PACKS, CHEST_PACK, packCards, packTier, packPool, pendingPacks, packReward, packView, packEggs, packLook, openPack, packId, hasPack, fromPack, SB_KEY, SB_MAX, sbForm, packCollection, cleanCollection, mergeCollection, fillCollection, collectionList, sbCardData,
         HOMES, TAJNE_IDS, isTajne, secretEgg, kindFor, freeTajne, homeOf, placeOf, homeId, krmitkoId, inHome, deliverEgg, eggsInHomes, krmitkoShown, isChristmas, eggHint, sceneArt, emptyArt, stageArt,
         // Speciální domovy tvorů (docs/sovicka/72-specialni-domovy.md, nest-domovy.js)
         DOMOVY: Domovy.DOMOVY, DOMOV_IDS, DOMOVY_FROM: Domovy.DOMOVY_FROM, isDomov, domovOf: Domovy.domovOf, hostDomovy: Domovy.hostDomovy,

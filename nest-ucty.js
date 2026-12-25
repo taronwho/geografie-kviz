@@ -145,6 +145,8 @@
         // Totéž pro celé rozhraní se serverem (výměny a Burza v app.js), i vnořené
         const guard = (api) => Object.fromEntries(Object.entries(api).map(([key, value]) => [key, typeof value === 'function' ? held(value) : isObject(value) ? guard(value) : value]));
         const mine = (id) => { const rec = owner(); return !frozen() && Boolean(id) && rec.uid === id && rec.to === undefined; };
+        // Prázdné Hnízdo účtu, na který se zařízení ještě nezeptalo: v účtu už může být
+        const unknown = (id = uid()) => mine(id) && !owner().met.includes(id) && !used(parsed());
         const remoteOf = (doc) => { const nest = isObject(doc) ? Nest.parse(doc.hnizdo) : null; return used(nest) ? nest : null; };
         return {
             use, mine, held, guard, owner: () => owner().uid,
@@ -164,8 +166,10 @@
                 const next = { ...rec, met: [...without(rec.met, id), id], one: one ? [...without(rec.one, id), id] : rec.one };
                 if (JSON.stringify(next) !== JSON.stringify(rec)) put(next);
             },
-            // Prázdné Hnízdo účtu, na který se zařízení ještě nezeptalo: v účtu už může být
-            unknown: (id = uid()) => mine(id) && !owner().met.includes(id) && !used(parsed()),
+            unknown,
+            // Odměna za duel nebo Dobývání má počkat: na řadě není Hnízdo hráče id (přihlásila ho jiná karta prohlížeče, běží zkouška), nebo
+            // se ještě neví, jestli účet Hnízdo má. shown = čí Hnízdo ukazuje tahle karta, když nikdo přihlášený není (id '')
+            waits: (id, shown = '') => (id ? !mine(id) || unknown(id) : frozen() || owner().uid !== shown),
             // Hnízda ostatních účtů (smazání účtu id je nechá) a jejich vrácení po vymazání zařízení
             others: (id) => {
                 const rec = owner();

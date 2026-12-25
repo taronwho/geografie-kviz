@@ -39,7 +39,7 @@ const shell = (open) => {
 test('precache: zavřený duel v ní není, otevřený tam má všechny skripty hry a dlaždici', () => {
     assert.match(read('sw.js'), new RegExp(`const DUEL_OPEN = ${Nacteni.OPEN};`), 'DUEL_OPEN v sw.js se zapíná spolu s OPEN v duel-nacteni.js');
     // icons/dnes/souperi-duel.webp je obrázek karty Hraj dál na Dnes, tam jsou v precache všechny
-    const base = ['duel-liga-ui.js', 'duel-nacteni.js', 'icons/dnes/souperi-duel.webp', 'nest-duel-ui.js'];
+    const base = ['duel-liga-ui.js', 'duel-nacteni.js', 'icons/dnes/souperi-duel.webp', 'nest-duel-odmeny-ui.js', 'nest-duel-odmeny.js', 'nest-duel-ui.js'];
     assert.deepEqual(shell(false).list.sort(), base);
     const open = shell(true);
     assert.equal(open.open, true);
@@ -260,6 +260,20 @@ test('uložení: jiný účet na stejném zařízení nesmaže rozehranou hru, h
     p.login('jana');
     assert.equal(p.saves.read().hero, 't2');
     assert.deepEqual(Object.keys(p.read(Nacteni.PARKED)), ['petr'], 'každý účet je uložený jen jednou');
+});
+
+test('uložení: hry, které čekají na Hnízdo, po přihlášení nezmizí, ani když má účet svoje uložení', () => {
+    const waits = (id) => ({ id, foe: 'oriska', result: 'win', day: '2026-12-22', at: 5 });
+    const p = phone();
+    p.login('jana');
+    p.saves.write(saved('jana', { nest: [waits('a')], game: { foe: 'lstivka' } }));
+    p.login('');
+    p.saves.write(saved('', { nest: [waits('b')] }));
+    p.login('jana');
+    assert.deepEqual([p.saves.read().nest.map(x => x.id), p.saves.read().game.foe], [['a', 'b'], 'lstivka']);
+    assert.deepEqual(p.read(Nacteni.PARKED), {}, 'hostovo uložení je převzaté, podruhé se nepřidá');
+    p.login('petr');
+    assert.equal(p.saves.read(), null, 'jinému účtu nic');
 });
 
 test('uložení: duel nepřihlášeného hráče přejde tomu, kdo se přihlásí, jen jednou', () => {

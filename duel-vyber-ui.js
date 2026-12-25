@@ -27,11 +27,12 @@
         isNode ? require('./duel-hrdina-ui.js') : root.MudrlantDuelHrdina,
         isNode ? require('./duel-vejce-ui.js') : root.MudrlantDuelVejce,
         isNode ? require('./duel-losovani.js') : root.MudrlantDuelLosovani,
-        isNode ? require('./duel-odmeny.js') : root.MudrlantDuelOdmeny
+        isNode ? require('./duel-odmeny.js') : root.MudrlantDuelOdmeny,
+        isNode ? require('./duel-hnizdo-ui.js') : root.MudrlantDuelHnizdoUi
     );
     if (isNode) module.exports = api;
     else root.MudrlantDuelVyber = api;
-})(typeof self !== 'undefined' ? self : this, (K, Balicek, Hnizdo, Karta, Deska, Alba, Mrizka, Sestava, OdmenyUi, Hrdina, Vejce, Losovani, Odmeny) => {
+})(typeof self !== 'undefined' ? self : this, (K, Balicek, Hnizdo, Karta, Deska, Alba, Mrizka, Sestava, OdmenyUi, Hrdina, Vejce, Losovani, Odmeny, HnizdoUi) => {
     'use strict';
     const R = K.RULES;
     const { ART, esc, img } = Karta;
@@ -258,9 +259,10 @@
                 <span class="dv-foe-art">${img(Deska.foeArt(id))}</span><span class="dv-foe-text"><b>${esc(bot.name)}</b><small>${esc(style)}</small></span></button>`;
         };
         // Boti po obtížnosti: vedle sebe jsou soupeři, kteří hrají stejně dobře a dají stejnou odměnu, takže obojí stojí jednou nad nimi
-        const levelHtml = (level) => {
+        const levelHtml = (level, view) => {
             const ids = K.BOT_IDS.filter(id => K.BOTS[id].level === level);
-            return `<section class="dv-rank" data-duel-level="${level}" aria-label="${LEVEL_HEAD[level]} soupeři"><div class="dv-rank-head"><h3 class="dv-level dv-level-${level}"><i aria-hidden="true">${'★'.repeat(LEVEL_NO[level])}</i>${LEVEL_HEAD[level]}</h3><p>${LEVEL_NOTE[level]}</p>${OdmenyUi.badge(ctx.odmeny.winXp(ids[0]))}</div>
+            const win = `${OdmenyUi.badge(ctx.odmeny.winXp(ids[0]))}${HnizdoUi.badge(view && view.offers[level])}`; // XP a peříčka do Hnízda (oddíl 114)
+            return `<section class="dv-rank" data-duel-level="${level}" aria-label="${LEVEL_HEAD[level]} soupeři"><div class="dv-rank-head"><h3 class="dv-level dv-level-${level}"><i aria-hidden="true">${'★'.repeat(LEVEL_NO[level])}</i>${LEVEL_HEAD[level]}</h3><p>${LEVEL_NOTE[level]}</p>${win ? `<span class="dv-rank-win">${win}</span>` : ''}</div>
                 <div class="dv-rank-row">${ids.map(foeTile).join('')}</div></section>`;
         };
         const foeHtml = () => {
@@ -269,6 +271,7 @@
             const now = tabNow();
             const waiting = lide ? lide.badge() : 0;
             const human = now === 'lide';
+            const view = ctx.odmeny.nestView();
             return `
             <section class="dv" data-duel="vyber" data-tab="${now}">
                 <div class="dv-banner" data-duel-act="hrdina">${heroStrip(p.hero, p.advice)}</div>
@@ -276,8 +279,8 @@
                     ${[['lide', 'Proti lidem', 'users'], ['boti', 'Proti botům', 'bot']].map(([id, name, icon]) => `<button type="button" role="tab" aria-selected="${now === id}" data-duel-act="tab" data-id="${id}"><i data-lucide="${icon}"></i>${name}${id === 'lide' && waiting ? `<em class="dx-badge" aria-label="Nové pozvánky ${waiting}">${waiting}</em>` : ''}</button>`).join('')}
                 </div>` : ''}
                 <div class="dv-cap dv-cap-foe"><h2>${human ? 'S kým si zahraješ?' : 'Proti komu si zahraješ?'}</h2><button type="button" class="dv-link" data-duel-act="lekce-nabidka"><i data-lucide="graduation-cap"></i>Lekce</button><button type="button" class="dv-link" data-duel-act="navod"><i data-lucide="circle-help"></i>Jak se hraje</button></div>
-                ${OdmenyUi.todayHtml(ctx.odmeny, human ? ctx.odmeny.winXp(HUMAN) : 0)}
-                ${!human ? `<div class="dv-foes">${LEVELS.map(levelHtml).join('')}</div>` : `<div class="dx-people">${lide ? lide.html() : '<div class="dx-empty"><p><b>Načítají se přátelé</b></p></div>'}</div>`}
+                ${OdmenyUi.todayHtml(ctx.odmeny, human ? ctx.odmeny.winXp(HUMAN) : null, view)}
+                ${!human ? `<div class="dv-foes">${LEVELS.map(level => levelHtml(level, view)).join('')}</div>` : `<div class="dx-people">${lide ? lide.html() : '<div class="dx-empty"><p><b>Načítají se přátelé</b></p></div>'}</div>`}
             </section>`;
         };
 
@@ -315,7 +318,7 @@
                 <div class="dv-cap${canEgg ? ' dv-cap-egg' : ''}">${canEgg ? `<div><h2>Ostatní karty <b>${R.OTHERS}</b></h2><p>Klepnutím kartu vyměníš</p></div><button type="button" class="dv-link" data-duel-act="vejce" data-du="pridat-vejce"><i data-lucide="egg"></i>Přidat vejce</button>` : `<h2>Ostatní karty <b>${R.OTHERS}</b></h2><p>Klepnutím kartu vyměníš</p>`}</div>
                 <div class="dv-others">${others.map(otherHtml).join('')}</div>
                 ${advice ? adviceHtml(advice) : ''}
-                <div class="dv-actions">${help}<button type="button" class="dv-go dv-go-light dv-stack" data-duel-act="namichat" data-du="namichat" aria-label="Namíchat novou sestavu"><i data-lucide="shuffle"></i>Namíchat</button><button type="button" class="dv-go dv-play${playText.length > 6 ? ' dv-play-long' : ''}" data-duel-act="start" data-du="hrat"><i data-lucide="play"></i><span>${playText}${OdmenyUi.winLine(ctx.odmeny.winXp(prep.foe))}</span></button></div>
+                <div class="dv-actions">${help}<button type="button" class="dv-go dv-go-light dv-stack" data-duel-act="namichat" data-du="namichat" aria-label="Namíchat novou sestavu"><i data-lucide="shuffle"></i>Namíchat</button><button type="button" class="dv-go dv-play${playText.length > 6 ? ' dv-play-long' : ''}" data-duel-act="start" data-du="hrat"><i data-lucide="play"></i><span>${playText}${OdmenyUi.winLine(ctx.odmeny.winXp(prep.foe), ctx.odmeny.nestOffer(prep.foe))}</span></button></div>
             </section>`;
         };
         // Karty co největší, aby se všechno vešlo: na vyšším displeji celé, na nízkém výřez s tvorem
@@ -427,7 +430,7 @@
             const lide = people();
             if (lide && lide.waiting()) { lide.draw(); return; }
             if (prep.foe) tab = K.BOTS[prep.foe] ? 'boti' : 'lide'; // zpátky z balíčku se jde na záložku, odkud soupeř byl
-            if (!prep.foe) ctx.draw(foeHtml());
+            if (!prep.foe) HnizdoUi.mount(ctx.draw(foeHtml()));
             else if (prep.step === 'vlastni' && load().species.length) sestava.open();
             else renderDeck(mixed);
             if (ctx.shown) ctx.shown(load());
@@ -439,6 +442,8 @@
             tab: (el) => { tab = el.dataset.id; render(); },
             foe: (el) => go({ foe: el.dataset.id, step: 'prehled' }),
             'lekce-nabidka': () => ctx.openBox(lessonsHtml, 'Lekce'),
+            // Odměny za výhry do Hnízda (oddíl 114)
+            vyhry: () => { const view = ctx.odmeny.nestView(); if (view) HnizdoUi.mount(ctx.openBox(HnizdoUi.goalsHtml(view, OdmenyUi.dayText(ctx.odmeny)), 'Odměny za výhry v duelu')); },
             mine: () => go({ step: 'vlastni' }),
             ...sestava.actions,
             ...hrdina.actions,

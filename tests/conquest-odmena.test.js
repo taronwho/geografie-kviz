@@ -41,8 +41,8 @@ test('výsledek hry: důvod, proč odměna není, u posledního místa Bez XP, u
         assert.match(html, text, reason);
         assert.doesNotMatch(html, /\+\d+ XP|\sstyle=|…|\.\.\.|;<\/span>/);
     }
-    assert.match(card({ badge: false, xp: 0, left: 1 }, 4), /data-cq-no-reward="misto"[^]*Bez XP[^]*Za poslední místo XP nejsou\./);
-    assert.match(card({ badge: false, xp: 0 }, 4, 6), /XP jsou za první tři místa\./);
+    assert.match(card({ badge: false, xp: 0, left: 1 }, 4), /data-cq-no-reward="misto"[^]*Bez XP[^]*Za poslední místo nejsou XP ani věci do Hnízda\./);
+    assert.match(card({ badge: false, xp: 0 }, 4, 6), /XP a věci do Hnízda jsou za první tři místa\./);
     assert.equal(card(null), '');
     // Ve výsledku hry na obrazovce
     const view = C.viewOf({ id: GAME, map: 'cesko', status: 'finished', hours: 24, period: 'hour', actions: 3, territories: [], moves: [], ends_at: '2026-12-24T10:00:00Z',

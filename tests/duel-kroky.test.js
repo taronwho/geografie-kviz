@@ -194,7 +194,7 @@ test('v celých hrách se nic nezmění bez příčiny, kroky navazují a věty 
     const CAUSED = ['ztrata', 'posila', 'karta', 'uder', 'schopnost', 'vedeni', 'lest', 'prostredi', 'konec-posil', 'ctyrlistek', 'unava', 'mireni'];
     let actions = 0;
     const seen = new Set();
-    for (let g = 0; g < 120; g++) {
+    for (let g = 0; g < 200; g++) {
         const [a, b] = [K.BOT_IDS[g % 9], K.BOT_IDS[(g * 5 + 2) % 9]];
         let st = Duel.newGame({ seed: `z${g}`, me: Boti.botDeck(a, { seed: `z${g}a`, egg: g % 2 ? K.EGG_IDS[(g >> 1) % 4] : '' }), opponent: Boti.botDeck(b, { seed: `z${g}b`, egg: g % 2 ? K.EGG_IDS[(g >> 1) % 4] : '' }) });
         let log = [];
@@ -239,7 +239,7 @@ test('v celých hrách se nic nezmění bez příčiny, kroky navazují a věty 
         assert.ok(JSON.stringify(log).length < 40000, 'záznam celé hry je malý');
     }
     assert.ok(actions > 3000);
-    for (const type of ['karta', 'mireni', 'uder', 'schopnost', 'vedeni', 'lest', 'prostredi', 'konec-posil', 'odpoved', 'tah', 'liznuti', 'ctyrlistek', 'lihnuti', 'ztrata', 'posila']) assert.ok(seen.has(type), `ve 120 hrách se objevil krok ${type}`);
+    for (const type of ['karta', 'mireni', 'uder', 'schopnost', 'vedeni', 'lest', 'prostredi', 'konec-posil', 'odpoved', 'tah', 'liznuti', 'ctyrlistek', 'lihnuti', 'ztrata', 'posila']) assert.ok(seen.has(type), `ve 200 hrách se objevil krok ${type}`);
 });
 
 test('vejce: položení, rozbití a líhnutí mají svůj krok a větu o tom, čí vejce to je', () => {

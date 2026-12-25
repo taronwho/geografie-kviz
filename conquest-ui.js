@@ -130,8 +130,10 @@
                     lobbyError = '';
                     missing = false;
                     await Promise.all([...new Set([...data.mine, ...data.open, ...invites].map(game => game.map))].map(id => ensureMap(id).catch(() => null)));
-                    // Dohrané hry a nevyzvednuté odměny z dřívějška (unclaimed, schéma 109)
-                    new Set([...data.mine.filter(game => game.status === 'finished' && !game.claimed).map(game => game.id), ...(data.unclaimed || [])]).forEach(id => claim(id));
+                    // Dohrané hry a nevyzvednuté odměny z dřívějška (unclaimed, schéma 109, od nejdřív skončené), pak ty, které čekaly na Hnízdo
+                    const ended = data.mine.filter(game => game.status === 'finished' && !game.claimed).sort((a, b) => (Date.parse(a.ends_at) || 0) - (Date.parse(b.ends_at) || 0));
+                    new Set([...(data.unclaimed || []), ...ended.map(game => game.id)]).forEach(id => claim(id));
+                    nestLate();
                 } catch (error) {
                     if (error && error.status === 404) missing = true;
                     lobbyError = errorText(error, 'Hry se nepodařilo načíst.');
@@ -762,11 +764,22 @@
         // se serveru potvrdí. rewards = odměny ukázané ve výsledku hry, claiming = vyřízené (nebo právě vyřizované) hry
         const rewards = new Map();
         const claiming = new Set();
+        // Kdy hra skončila (den a pořadí odměny do Hnízda): otevřená hra a Moje hry to vědí, u dřívější nevyzvednuté se zeptá serveru
+        const endOf = (known) => { const at = Date.parse((known && known.ends_at) || ''); return at > 0 ? at : 0; };
+        const endedAt = async (id) => endOf(game && game.id === id ? game.state : null) || endOf(findGame(id)) || endOf(await Social.conquestState(id).catch(() => null));
         const payer = Odmena.createPayer({
             read: () => { try { const s = storage(); return s ? JSON.parse(s.getItem(Odmena.PAID_KEY) || '{}') : {}; } catch (error) { return {}; } },
             write: (book) => { try { const s = storage(); if (s) s.setItem(Odmena.PAID_KEY, JSON.stringify(book)); } catch (error) { /* bez úložiště platí kniha v paměti */ } },
-            userId: () => (deps.signedUser() || {}).id || '', claim: (id) => Social.conquestClaim(id), ack: (id) => Social.conquestClaimAck(id)
+            userId: () => (deps.signedUser() || {}).id || '', claim: (id) => Social.conquestClaim(id), ack: (id) => Social.conquestClaimAck(id),
+            ended: endedAt, nest: deps.nest || null
         });
+        // Odměna, která čekala na Hnízdo účtu (nové zařízení), se připíše při dalším otevření
+        const nestLate = () => {
+            const came = payer.late();
+            if (!came) return;
+            rewards.clear();
+            deps.showToast(`Do Hnízda dorazila odměna z Dobývání: ${Odmena.nestText(came)}.`);
+        };
         const payOut = async (id, result, reward) => {
             if (reward.xp || reward.badge) deps.award({ ...reward, place: result.place });
             // Pomůcka 50/50 za výhru (blok 30) a Ankh vzkříšení za započítanou hru s body (blok 39)
@@ -781,9 +794,15 @@
                 if (robots.length) deps.robotsBeaten(robots);
             }
         };
-        const claim = async (id) => {
-            if (claiming.has(id)) return;
+        // Hry se vyřizují po jedné, od nejdřív skončené: podle pořadí ve dni se počítají peříčka do Hnízda
+        let claims = Promise.resolve();
+        const claim = (id) => {
+            if (claiming.has(id)) return claims;
             claiming.add(id);
+            claims = claims.then(() => claimNow(id));
+            return claims;
+        };
+        const claimNow = async (id) => {
             try {
                 const { reward, acked } = await payer.settle(id, (result, fresh) => payOut(id, result, fresh));
                 if (reward) rewards.set(id, reward);
@@ -2297,11 +2316,11 @@
             const holder = sheet();
             if (!holder || !game) return;
             holder.classList.remove('top-0');
-            holder.innerHTML = `<div class="cq-sheet cq-result-sheet cq-sheet-in max-h-[78vh] overflow-y-auto rounded-t-2xl p-2.5 pb-3" role="dialog" aria-label="Výsledky">
+            holder.innerHTML = `<div class="cq-sheet cq-result-sheet cq-sheet-in max-h-[86vh] overflow-y-auto short:max-h-[90vh] short:pb-2 rounded-t-2xl p-2.5 pb-3" role="dialog" aria-label="Výsledky">
                 <div class="flex items-start gap-1"><span class="w-10 shrink-0"></span>
-                <div class="flex min-w-0 flex-1 justify-center"><div class="cq-cartouche-art aspect-[29/10] h-[4.5rem] max-w-full px-[15%] pt-[4px] flex min-w-0 flex-col items-center justify-center text-center"><h2 class="cq-cartouche-title max-w-full wrap-anywhere">Konec tažení</h2><span class="max-w-full wrap-anywhere text-[10.5px] font-bold leading-3 text-amber-900/80">${esc(C.mapTitle(game.state.map))}</span></div></div>
+                <div class="flex min-w-0 flex-1 justify-center"><div class="cq-cartouche-art aspect-[29/10] h-[4.5rem] short:h-16 max-w-full px-[15%] pt-[4px] flex min-w-0 flex-col items-center justify-center text-center"><h2 class="cq-cartouche-title max-w-full wrap-anywhere">Konec tažení</h2><span class="max-w-full wrap-anywhere text-[10.5px] font-bold leading-3 text-amber-900/80">${esc(C.mapTitle(game.state.map))}</span></div></div>
                 <button type="button" data-cq="sheet-close" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-slate-500 dark:text-slate-400" aria-label="Zavřít"><i data-lucide="x" class="h-5 w-5"></i></button></div>
-                ${C.resultHtml(game.view, { reward: rewards.get(game.id) || payer.paid(game.id) })}</div>`;
+                ${C.resultHtml(game.view, { reward: rewards.get(game.id) || payer.paid(game.id), item: deps.nestItem })}</div>`;
             deps.renderIcons(holder);
         };
         // Konec hry (poprvé): celá mapa, ostatní území zešednou a území vítěze se postupně rozzáří, přes mapu se rozvine kartuše
