@@ -209,6 +209,19 @@
             text: 'Zahrada s úly pod akáty, plná jetele a levandule.',
             sp: ['cikavac'], hosts: [], plan: [],
             care: { label: 'Ochutnat med', icon: 'flower-2', text: 'Akátový med je světlý a dlouho zůstane tekutý. Lesní je tmavý a voní po pryskyřici.' }
+        },
+        // Lochneska a jednorožec (25. 12. 2026, oddíl 121)
+        jezero: {
+            name: 'Zátoka u jezera', short: 'Jezero', where: 'u jezera', to: 'k jezeru',
+            text: 'Tichá zátoka skotského jezera s vřesem, mlhou nad vodou a starým hradem v dálce.',
+            sp: ['lochneska'], hosts: [], plan: [],
+            care: { label: 'Dívat se na hladinu', icon: 'waves', text: 'Voda je tmavá od rašeliny. Po hladině běží kruhy a nikdo neví, kdo je udělal.' }
+        },
+        paseka: {
+            name: 'Kouzelná paseka', short: 'Paseka', where: 'na pasece', to: 'na paseku',
+            text: 'Mýtina ve starém lese, kde mezi stromy padá světlo na mech a zvonky.',
+            sp: ['jednorozec'], hosts: [], plan: [],
+            care: { label: 'Poslouchat les', icon: 'leaf', text: 'Potůček zurčí, zvonky se kývou a mezi stromy se něco zatřpytí.' }
         }
     };
     const DOMOV_IDS = Object.keys(DOMOVY);

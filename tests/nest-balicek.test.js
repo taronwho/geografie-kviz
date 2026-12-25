@@ -474,7 +474,7 @@ test('Sbírka karet: zpětné doplnění dřív otevřených balíčků, čišt�
         ...filled.sb,
         'nic|x#0': { sp: 'sycek', s: 'les', d: DAY },
         'liga|2026-10#5': { sp: 'sycek', s: 'les', d: DAY },
-        'liga|2026-10#0': { sp: 'jednorozec', s: 'les', d: DAY },
+        'liga|2026-10#0': { sp: 'neznamy', s: 'les', d: DAY },
         'liga|2026-10#1': { sp: 'sycek', s: 'mechove', d: DAY },
         'liga|2026-10#2': { sp: 'sycek', s: 'les', d: '6. 12.' },
         'liga|2026-10#3': { sp: 'sycek', s: 'les', c: 'seda', d: DAY, navic: 1 },

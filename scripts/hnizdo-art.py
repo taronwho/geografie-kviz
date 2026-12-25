@@ -174,7 +174,7 @@ FRONT_SNAP = (440, 565)   # úsek hrany (x v pixelech pozadí), který se dolad�
 # Pelíšek je uprostřed šířky, nohy tvora v 60 % výšky (y 1147) stojí v něm.
 # Výřezy u devíti domovů posouvají a mírně přibližují obraz, aby pelíšek seděl pod nohama a byl asi v polovině šířky.
 DOMOVY = ['pravek', 'jezirko', 'prales', 'zidka', 'dvorek', 'louka', 'dilna', 'hrad', 'sopka', 'sluj', 'oaza', 'laguna', 'kra', 'utes',
-          'nebesa', 'lotos', 'nora', 'ohen', 'stit', 'horska', 'savana', 'potok', 'kmen', 'haj', 'usvit', 'vcelin',
+          'nebesa', 'lotos', 'nora', 'ohen', 'stit', 'horska', 'savana', 'potok', 'kmen', 'haj', 'usvit', 'vcelin', 'jezero', 'paseka',
           'tajne']   # tajne = Tajemné hnízdo, kde se zahřívají vejce s předem daným druhem (docs/OBRAZKY.md oddíl 109), scéna jako domov
 DOMOV_TODS = ['den', 'soumrak', 'noc']
 DOMOV_SRC = os.path.join(SRC, 'domovy')
@@ -184,7 +184,8 @@ DOMOV_CROPS = {'utes': (13.8, 0.3, 710.5, 1257.8), 'oaza': (12.0, 136.3, 700.1, 
                'laguna': (17.6, 61.0, 742.7, 1314.9), 'dilna': (15.9, 0.1, 734.2, 1299.9), 'stit': (0, 56.3, 700.1, 1239.4),
                'jezirko': (38.0, 71.5, 730.0, 1292.4), 'prales': (19.7, 86.0, 728.7, 1290.0), 'savana': (9.4, 49.1, 749.3, 1326.5),
                'kmen': (66.6, 0, 628.9, 1113.3), 'haj': (38.7, 150.0, 692.5, 1226.0), 'tajne': (49.0, 172.0, 680.0, 1203.9),
-               'usvit': (70, 0, 647, 1145.4), 'vcelin': (34, 0, 710, 1257)}
+               'usvit': (70, 0, 647, 1145.4), 'vcelin': (34, 0, 710, 1257),
+               'jezero': (71.5, 0, 668, 1182.6), 'paseka': (48, 90, 669, 1184.4)}
 # Pelíšek, který Gemini nakreslil moc široký a nízko (háj, věnec z listí): domov_bed() ho i se dnem zmenší a posune ještě ve zdroji
 # (768 × 1376), uvolněnou zem doplní stejnou zemí. outline = obrys pelíšku i s konci listů, ground = kousek čisté země na doplnění
 # (x0, y0, x1, y1), scale = zmenšení, at = střed pelíšku ve zdroji a kam přijde.
@@ -253,15 +254,20 @@ DOMOV_EDGE = {
                (640, 1206), (700, 1190), (750, 1168), (795, 1140), (840, 1130), (890, 1150), (930, 1210), (945, 1350)]),
     'vcelin': (10, [(285, 1330), (290, 1220), (305, 1160), (330, 1140), (360, 1158), (400, 1180), (450, 1192), (500, 1199), (540, 1201), (580, 1199), (620, 1190),
                (660, 1178), (700, 1162), (745, 1140), (780, 1150), (800, 1210), (810, 1330)]),
+    'jezero': (8, [(190, 1350), (200, 1230), (235, 1165), (275, 1130), (320, 1150), (370, 1188), (420, 1207), (470, 1212), (520, 1213), (570, 1210),
+               (620, 1203), (670, 1188), (720, 1168), (770, 1145), (820, 1125), (870, 1140), (920, 1200), (935, 1350)]),
+    'paseka': (3, [(225, 1350), (240, 1200), (262, 1160), (300, 1195), (340, 1225), (370, 1200), (400, 1185), (430, 1205), (455, 1235), (480, 1232),
+               (500, 1218), (525, 1232), (550, 1246), (575, 1232), (600, 1216), (630, 1228), (660, 1232), (690, 1222), (730, 1205), (760, 1180),
+               (800, 1150), (835, 1130), (860, 1180), (870, 1350)]),
     'tajne': (8, [(160, 1350), (172, 1205), (205, 1153), (250, 1152), (290, 1168), (308, 1184), (350, 1188), (385, 1200), (415, 1213), (450, 1221),
                (490, 1215), (540, 1212), (600, 1216), (650, 1219), (680, 1206), (720, 1194), (748, 1189), (766, 1169), (800, 1159), (850, 1151), (890, 1190), (905, 1350)]),
 }
 # Zvlnění hrany u vláknitých a sypkých pelíšků (seno, větvičky, mech, tráva, vřes, mince, písek, sníh): amplituda v px, ať tvor
 # nemá nohy useknuté rovnou čarou (součet tří sinusovek s pevnou fází podle názvu domova)
 DOMOV_WOBBLE = {'pravek': 3, 'prales': 3, 'dvorek': 3, 'hrad': 2, 'sopka': 2, 'sluj': 3, 'oaza': 2, 'laguna': 2, 'kra': 2, 'utes': 3, 'nora': 3,
-                'ohen': 3, 'stit': 3, 'savana': 3, 'potok': 3, 'haj': 3, 'tajne': 3, 'usvit': 3, 'vcelin': 3}
+                'ohen': 3, 'stit': 3, 'savana': 3, 'potok': 3, 'haj': 3, 'tajne': 3, 'usvit': 3, 'vcelin': 3, 'jezero': 3}
 DOMOV_BOTTOM = {'pravek': 1330, 'dvorek': 1295, 'sopka': 1300, 'sluj': 1280, 'oaza': 1350, 'laguna': 1350, 'utes': 1270, 'ohen': 1330, 'savana': 1290,
-                'potok': 1280, 'haj': 1350, 'tajne': 1350, 'usvit': 1350, 'vcelin': 1330}   # spodní kraj vrstvy (px pozadí), jinak 1260 nebo nejnižší bod hrany
+                'potok': 1280, 'haj': 1350, 'tajne': 1350, 'usvit': 1350, 'vcelin': 1330, 'jezero': 1350, 'paseka': 1350}   # spodní kraj vrstvy (px pozadí), jinak 1260 nebo nejnižší bod hrany
 PANORAMAS = ['cesta-do-lesa', 'cesta-do-lesa-den', 'cesta-do-lesa-noc']
 # Okolí voliéry Sovího lesa (dokreslené do stran, nahoru i dolů): původní obrázek na EXT_AT, zakrytý prostředek EXT_HOLE (x0, y0, x1, y1)
 EXTENDED = ['sovi-les-siroky', 'sovi-les-siroky-den', 'sovi-les-siroky-noc']
@@ -283,6 +289,8 @@ BG_MAX = 250_000
 PANO_W = 1800
 PANO_MAX = 300_000
 SCENE_REACH = 19   # kam nejdál od průhledného okolí sahá krémový okraj (zdroj 1024)
+# Tenký obrys (jednorožec ve fázi 4, asi 5 px): výplň s plným dosahem ho drobnou mezerou u kopyt obešla a obrys zmizel
+SCENE_REACH_OF = {'hnizdo-jednorozec-4': 14}
 SCENE_INSET = 2.5   # o kolik pixelů zdroje (1024) se maska scény zúží od vnějšího kraje tmavého obrysu (obrys má asi 9 px)
 # Druhy s hustými dlouhými bodlinami (krtník ve fázi 4 a 5, docs/OBRAZKY.md oddíl 73): krémový okraj samolepky vyplní mezery mezi
 # bodlinami hlouběji než SCENE_REACH od průhledného okolí a ve scéně by mezi trny zůstaly krémové zbytky. U nich se k okolí přidá
@@ -299,6 +307,8 @@ SCENE_CREAM_FLOOD = ('krtnik', 'tukan', 'plamenak', 'sykora', 'kos', 'vrabec', '
                      'kralici', 'virginsky', 'brylaty', 'americky',  # krémové mezery mezi nohama a pod ocasem čtyř nových sov (22. 12. 2026)
                      'havran', 'krkavec', 'kareta', 'chobotnice',  # 4 realističtí tvorové (24. 12. 2026)
                      'garuda', 'aruna', 'cikavac')  # bájní ptáci (25. 12. 2026)
+# Lochneska a jednorožec tu nejsou: výplň by prošla slonovinovým rohem, kopyty a bílou srstí (barva okraje samolepky), mezery
+# mezi nohama, u ploutví a v oblouku ocasu řeší scripts/hnizdo-mezery.py
 EGG_RIM = 12        # vejce a skořápky mají kreslený obrys asi dvakrát silnější než sovy (asi 20 px zdroje): ve scéně se ztenčí na tolik
 # Vejce s krémovým okrajem samolepky širším než SCENE_REACH: výplň krémovou plochou až k obrysu, jinak kolem obrysu zbyl světlý proužek
 EGG_CREAM = {'vejce-prirodni-uzovka', 'vejce-vodni', 'vejce-ricni'}
@@ -542,7 +552,7 @@ WINK_MAIN_EYE = ('papuchalk', 'kivi', 'pav', 'kolibrik', 'husa', 'labut', 'pelik
                  'cervenka', 'stehlik', 'sojka', 'strakapoud', 'straka', 'holub', 'brhlik', 'postolka',
                  'uzovka-4', 'varan-3', 'varan-4', 'varan-5', 'lednacek-5',
                  'havran', 'krkavec', 'kareta', 'chobotnice-4', 'chobotnice-5',
-                 'garuda', 'aruna', 'cikavac')
+                 'garuda', 'aruna', 'cikavac', 'lochneska', 'jednorozec')
 WINK_ONE_PART = ()
 # Pootevřené oko bez pusy: nága ve fázi 4 má v zavřených očích otevřenou pusu s jazykem a maska očí i pusy je jeden celek; pootevřené
 # oko bere jen řádky nad touto hranicí (px zdroje 1024), pusa zůstane z vrstvy zavřených očí
@@ -660,7 +670,7 @@ HEAD_HOLE_FILL = ('papuchalk', 'kivi', 'pav', 'kolibrik', 'husa', 'labut', 'peli
                   'salamandra', 'kokatrice', 'wyverna', 'amfisbaena',
                   'cervenka', 'stehlik', 'sojka', 'strakapoud', 'straka', 'holub', 'brhlik', 'postolka',
                   'vazka', 'svetluska', 'tarantule', 'rohac', 'snek', 'rumenice', 'tesarik', 'golias', 'uzovka', 'varan', 'jezura',
-                  'havran', 'krkavec', 'kareta', 'chobotnice', 'garuda', 'aruna', 'cikavac')  # oči ve světlých skvrnách se nesmí vyříznout
+                  'havran', 'krkavec', 'kareta', 'chobotnice', 'garuda', 'aruna', 'cikavac', 'lochneska', 'jednorozec')  # oči ve světlých skvrnách se nesmí vyříznout
 # Větší uzavřená plocha v horní polovině, která je kresba (px² obdélníku zdroje 1024): tmavý pruh mezi bílými pruhy štítu goliáše
 # ve fázi 5 vypadá jako mezera lemovaná krémovou barvou, černý pruh od zobáku k rameni mladého strakapouda má barvu pozadí
 HEAD_HOLE_MAX = {'hnizdo-golias-5': 12000, 'hnizdo-strakapoud-2-kridla': 34000}
@@ -1196,7 +1206,9 @@ DARK_OUTLINE = ('hnizdo-kolibrik-2', 'hnizdo-kolibrik-3', 'hnizdo-kolibrik-4', '
                 # 24. 12. 2026: černí ptáci mají obrys i peří skoro šedé, maska jim okusovala prsty, ocas a zobák
                 'hnizdo-havran-1', 'hnizdo-havran-2', 'hnizdo-havran-3', 'hnizdo-havran-4', 'hnizdo-havran-5',
                 'hnizdo-krkavec-1', 'hnizdo-krkavec-2', 'hnizdo-krkavec-3', 'hnizdo-krkavec-4', 'hnizdo-krkavec-5',
-                'hnizdo-cikavac-1', 'hnizdo-cikavac-2', 'hnizdo-cikavac-3', 'hnizdo-cikavac-4', 'hnizdo-cikavac-5')
+                'hnizdo-cikavac-1', 'hnizdo-cikavac-2', 'hnizdo-cikavac-3', 'hnizdo-cikavac-4', 'hnizdo-cikavac-5',
+                # 25. 12. 2026: Lochneska má obrys tmavě zelenošedý
+                'hnizdo-lochneska-1', 'hnizdo-lochneska-3', 'hnizdo-lochneska-4')
 # Světlejší obrys, než bere podmínka (největší složka barvy do 120): růžový obrys ploutve axolotla a hlava dospělé želvičky
 # prosvícená prskavkou. Hodnota = nová mez pro druh a fázi
 LIGHT_OUTLINE = {'hnizdo-axolotl-2': 215, 'hnizdo-axolotl-3': 215, 'hnizdo-axolotl-4': 195, 'hnizdo-axolotl-5': 195, 'hnizdo-zelvicka-5': 160}
@@ -1216,7 +1228,7 @@ OUTLINE_SEALS = {'hnizdo-postolka-3': [((423, 200), (434, 199)), ((418, 222), (4
                  'hnizdo-strakapoud-5-kridla': [((618, 674), (642, 678))]}
 
 
-def scene_alpha(a, alpha, rim=None, cream=False, dark_any=False, hole_cream=True, pockets=(), seals=(), line=None, limit=120):
+def scene_alpha(a, alpha, rim=None, cream=False, dark_any=False, hole_cream=True, pockets=(), seals=(), line=None, limit=120, dosah=SCENE_REACH):
     """Průhlednost pro scénu (0–1, 1024²): uvnitř vnějšího kraje tmavého obrysu, bez krémového okraje, zúžená o SCENE_INSET a vyhlazená.
     a = zdroj (RGB), alpha = průhlednost vyříznuté samolepky (díry v ní zůstanou průhledné). rim = cílová tloušťka obrysu (px zdroje):
     silnější obrys se zúžením masky ztenčí (vejce, skořápky), jinak zůstane celý. cream = krémové mezery mezi bodlinami (SCENE_CREAM_FLOOD)
@@ -1230,7 +1242,7 @@ def scene_alpha(a, alpha, rim=None, cream=False, dark_any=False, hole_cream=True
         dark = dark | (seal > 0)
     # Krémový okraj je asi 11 px široký, za ním obrys asi 9 px: výplň od okraje smí jen do SCENE_REACH pixelů od průhledného okolí,
     # takže mezerou v obrysu (bývá u peří) do těla neproteče
-    reach = cv2.distanceTransform((alpha > 128).astype(np.uint8), cv2.DIST_L2, 5) > SCENE_REACH
+    reach = cv2.distanceTransform((alpha > 128).astype(np.uint8), cv2.DIST_L2, 5) > dosah
     barrier = dark | reach
     outside = flood_outside(barrier)
     if cream:
@@ -1286,7 +1298,7 @@ def save_scene(a, alpha, name, dy, rim=None):
     """Maska scény: bílá s průhledností scene_alpha (jen průhlednost se používá)."""
     m = scene_alpha(a, alpha, rim, cream=name in EGG_CREAM or any(f'-{sp}-' in name for sp in SCENE_CREAM_FLOOD), dark_any=name in DARK_OUTLINE,
                     pockets=CREAM_POCKETS.get(name, ()), seals=OUTLINE_SEALS.get(name, ()), line=EGG_LINE.get(name),
-                    limit=LIGHT_OUTLINE.get(name, 120)) * 255
+                    limit=LIGHT_OUTLINE.get(name, 120), dosah=SCENE_REACH_OF.get(name, SCENE_REACH)) * 255
     base = SPARKLERS.get(name)
     if base:
         # Záře na hrotu prskavky leží mimo obrys, ve scéně se ale oříznout nemá

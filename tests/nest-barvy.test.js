@@ -25,7 +25,7 @@ test('barvy: super vzácní tvorové všechny, sovy jen původní, své skutečn
     for (const sp of SUPER) {
         const list = Nest.colorsFor(sp);
         // 11 běžných (od 30. 11. 2026 i Slunečná, Mandarinková, Tyrkysová, Růžová, Čokoládová, Popelavá), 2 vzácné, třpytivá, případně vzor
-        assert.ok(list.length >= 14 && list.length <= 16, `${sp}: ${list.length}`);
+        assert.ok(list.length >= 14 && list.length <= (['lochneska', 'jednorozec'].includes(sp) ? 18 : 16), `${sp}: ${list.length}`);
         for (const tier of ['bezne', 'vzacne', 'trpytiva']) assert.ok(list.some(id => Nest.COLORS[id].tier === tier), `${sp} ${tier}`);
         for (const id of list) assert.notEqual(Nest.COLORS[id].ready, false, `${sp} ${id}`);
         assert.ok(!list.some(id => Nest.COLORS[id].owl), `${sp}: barvy sov ne`);
@@ -55,6 +55,12 @@ test('určení barvy: deterministicky ze semínka, asi 70 % běžné, 25 % vzác
     const robot = roll(creature({ sp: 'robot', eg: { s: 'kovove', c: 'kremova' } }));
     assert.equal(share(robot, id => Nest.COLORS[id].tier === 'vzor' && !Nest.COLORS[id].only.includes('robot')), 0, 'cizí vzor ne');
     assert.ok(robot.includes('plechova'), 'vlastní vzor robota');
+    // Tři vzory (Lochneska, jednorožec) dohromady stejně často jako jediný vzor ostatních a každý zhruba stejně
+    const vz = (sp, s) => roll(creature({ sp, eg: { s, c: 'kremova' } }), 30000).filter(id => Nest.COLORS[id].tier === 'vzor');
+    const jeden = vz('dracek', 'supinate').length;
+    const tri = vz('jednorozec', 'opalove');
+    assert.ok(jeden > 500 && Math.abs(tri.length / jeden - 1) < 0.2, `vzory ${tri.length} proti ${jeden}`);
+    for (const id of ['opalova', 'hvezdnata', 'kvetova']) assert.ok(share(tri, x => x === id) > 0.27, id);
     // Sova (oddíl 27): jen své formy a Měsíční (podrobně tests/nest-sovy-formy.test.js)
     for (const col of roll(creature({ sp: 'pustik', eg: { s: 'ovalne-hladke', c: 'modra' } }), 500)) assert.ok(['puvodni', 'seda', 'rezava', 'mesicni'].includes(col), col);
 });

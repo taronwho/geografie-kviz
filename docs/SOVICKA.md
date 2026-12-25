@@ -129,4 +129,5 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [118. Odhalení karty bez načítání a plynule: karta se připraví předem a nikdy se neotočí prázdná (25. 12. 2026)](sovicka/118-odhaleni-plynule.md)
 - [119. Přání nových tvorů pro Mudrlanta: tři přání hráče, podmínka vejce, přehled a stavy pro správce (25. 12. 2026)](sovicka/119-prani-tvoru.md)
 - [120. Garuda, Aruna a cikavac: Vejce věků, které potřebuje trpělivost, dva nové domovy a karty do duelu (25. 12. 2026)](sovicka/120-garuda-aruna-cikavac.md)
+- [121. Lochneska a jednorožec: tři vlastní vzory pro každého, dva nové domovy a karty do duelu (25. 12. 2026)](sovicka/121-lochneska-jednorozec.md)
 - [122. Na mapě: výprava po deseti místech s volbou okruhů, rekordem a vzhledem Hádej, kde jsem (25. 12. 2026)](sovicka/122-na-mape.md)

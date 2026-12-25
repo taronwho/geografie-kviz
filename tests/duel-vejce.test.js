@@ -42,7 +42,7 @@ const round = (st, correct) => next(next(st, true)[0], correct);
 
 test('katalog: čtyři vejce podle vzácnosti, líhnou se ze všech druhů své vzácnosti, mezi Pomůckami, Prostředími a Lstmi nejsou', () => {
     assert.deepEqual(K.EGG_IDS.map(id => K.EGGS[id].t), ['B', 'V', 'S', 'L']);
-    assert.deepEqual(K.EGG_IDS.map(id => K.eggPool(id).length), [26, 36, 14, 11]);
+    assert.deepEqual(K.EGG_IDS.map(id => K.eggPool(id).length), [26, 36, 14, 13]);
     for (const id of K.EGG_IDS) {
         assert.deepEqual([...K.eggPool(id)].sort(), K.SPECIES_IDS.filter(sp => K.SPECIES[sp].t === K.EGGS[id].t).sort());
         assert.equal(K.EGGS[id].k, 'vejce');
