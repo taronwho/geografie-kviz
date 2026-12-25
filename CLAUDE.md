@@ -129,6 +129,7 @@ Body obnovy:
 - `3a36d184` (25. 12. 2026): nasazená nová Skládačka s dílky a sedmi druhy obrázků, stav před schématem 111 (zpětné uznání tipu v Tajemné otázce; schéma 110, PR #492, živě `mudrlant-9feda94`).
 - `ab760fac` (25. 12. 2026): nasazené běžné názvy v psaných odpovědích, stav před schématem 112 (střídání podob Skládačky dne; schéma 111, PR #493, živě `mudrlant-951de3e`).
 - `508ec138` (25. 12. 2026): nasazené odhalení karet bez načítání, stav před schématem 113 (přání nových tvorů pro Mudrlanta; schéma 112, PR #497, živě `mudrlant-830f59d`).
+- `b04187a1` (25. 12. 2026): nasazená přání nových tvorů, stav před schématem 114 (přání i tvorů ze hry, uzávěrka 30. 12.; schéma 113, PR #498, živě `mudrlant-faa2fc9`).
 
 ## Testy
 - **Rychlá sada před nasazením** (přání uživatele 20. 12. 2026, platí pro každou změnu): logické testy oblasti, které se změna týká (`node --test tests/<oblast>*.test.js`), testy celku `tests/source-parts.test.js`, `tests/no-ellipsis.test.js` a `tests/docs.test.js`, prohlížečový test obrazovky, na které se pracovalo, a `tests/e2e-ui-audit.test.js` (vzhled, texty, lámání). Při změně okna i `tests/e2e-dialogs-fit.test.js`. Nejvýš dva prohlížečové soubory souběžně, velký `tests/e2e-nest.test.js` samostatně.
