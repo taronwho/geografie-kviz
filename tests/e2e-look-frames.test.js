@@ -734,6 +734,8 @@ test('odměny v Profilu: rámečky, titul a postavičky', { skip: !chromium && '
         await backend(context, db);
         await tab.goto(`${ORIGIN}/`);
         await waitForHome(tab);
+        // (odměny se po přihlášení ještě chvíli zapisují: ochrana série čeká na odpověď účtu, konec pozná podle checked)
+        await tab.waitForFunction(() => { const r = JSON.parse(localStorage.getItem('mudrlant.rewards') || '{}'); return Boolean(r.checked && r.season && !(r.ceka || []).length); });
         const before = await tab.evaluate(() => localStorage.getItem('mudrlant.rewards'));
         await nav.settings(tab);
         await tab.click('[data-dev="chest"]');
