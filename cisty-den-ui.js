@@ -34,7 +34,8 @@
         const today = () => ctx.getDayKey();
         // Po odhlášení patří dny dál poslednímu účtu (postup-ucty.js), host = na telefonu ještě nikdo přihlášený nebyl
         const owner = () => ctx.userId() || (ctx.lastUser && ctx.lastUser()) || 'host';
-        const load = () => C.forUser(ctx.readJson(C.KEY), owner());
+        // (den, který starší verze zapsala po odhlášení jako host, patří taky jemu, ať se dnešek neslaví podruhé)
+        const load = () => { const raw = ctx.readJson(C.KEY); return C.forUser(!ctx.userId() && raw && raw.u === 'host' ? { ...raw, u: owner() } : raw, owner()); };
         const save = (state) => { ctx.writeJson(C.KEY, state); return state; };
         const serverOn = () => Boolean(ctx.userId()) && Boolean(ctx.serverOn());
         let last = null;

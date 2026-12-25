@@ -56,6 +56,25 @@ test('po odhlášení patří čisté dny poslednímu účtu a po přihlášení
     assert.deepEqual(C.forUser(state, 'b').days, {});
 });
 
+test('po aktualizaci se den, který odhlášený hráč už slavil ve starší verzi, neslaví podruhé', async () => {
+    const { ctx, store, log } = fakeCtx({ lastUser: () => 'a' });
+    ctx.writeJson(C.KEY, C.markSeen(C.markLocal(C.forUser(null, 'host'), DAY), DAY));
+    const ui = Ui.create(ctx);
+    ui.view({ games: { done: 9, total: 9 }, nest: nestDone });
+    ui.check();
+    await settle();
+    assert.equal(log.celebrations.length, 0);
+    assert.match(ui.panelHtml(), /id="cisty-den-panel"/);
+    // Přihlášený účet na novém telefonu si dnešek po hostovi oslaví i s odměnou
+    const signed = fakeCtx({ userId: () => 'a', lastUser: () => 'a', serverOn: () => true });
+    signed.ctx.writeJson(C.KEY, JSON.parse(store[C.KEY]));
+    const again = Ui.create(signed.ctx);
+    again.view({ games: { done: 9, total: 9 }, nest: nestDone });
+    again.check();
+    await settle();
+    assert.deepEqual([signed.log.celebrations.length, signed.log.claims], [1, [DAY]]);
+});
+
 test('host: oslava jednou za den, bez odměny, panel s větou o přihlášení', async () => {
     const plays = [];
     const picks = [];
