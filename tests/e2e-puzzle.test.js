@@ -178,11 +178,10 @@ test('Skládačka: vlajka a obrys státu z dílků', { skip: !chromium && 'Playw
         // Uložená volba (obrys, 9 dílků), sbírka X / Y podle dat
         assert.equal(await tab.getAttribute('[data-action="puzzle-variant"][data-variant="outline"]', 'aria-pressed'), 'true');
         assert.equal(await tab.getAttribute('[data-action="puzzle-size"][data-size="9"]', 'aria-pressed'), 'true');
-        await tab.waitForFunction((n) => document.querySelector('[data-puzzle-count="flag"]').textContent.trim() === `Sbírka ${n - 1} / ${n}`, FLAG_STATES.length, { timeout: 5000 });
-        assert.match(await tab.textContent('[data-puzzle-count="outline"]'), /Sbírka 0 \/ 7/);
+        await tab.waitForFunction((n) => document.querySelector('[data-puzzle-count="flag"]').textContent.trim() === `${n - 1} / ${n}`, FLAG_STATES.length, { timeout: 5000 });
+        assert.match(await tab.textContent('[data-puzzle-count="outline"]'), /0 \/ 7/);
         const intro = await tab.textContent('#puzzle-intro');
         assert.match(intro, /Bez časovače/);
-        assert.match(intro, /přetáhni na jeho místo, nebo ho klepnutím vyber/);
         assert.match(intro, /dnes ještě až 40\sXP/);
         await tab.click('[data-action="puzzle-variant"][data-variant="flag"]');
         await tab.click('[data-action="puzzle-size"][data-size="4"]');
@@ -323,12 +322,12 @@ test('Skládačka: vlajka a obrys státu z dílků', { skip: !chromium && 'Playw
             assert.deepEqual(await fits(tab), { scroll: 0, wide: 0 });
             await shot(tab, `skladacka-hrat-360-${colorScheme}`);
             await openIntro(tab);
-            await tab.waitForFunction(() => /Sbírka 0 \/ 7/.test(document.querySelector('[data-puzzle-count="outline"]').textContent));
+            await tab.waitForFunction(() => /0 \/ 7/.test(document.querySelector('[data-puzzle-count="outline"]').textContent));
             assert.deepEqual(await fits(tab), { scroll: 0, wide: 0 });
             await shot(tab, `skladacka-uvod-360-${colorScheme}`);
             await startPuzzle(tab);
             assert.equal(await tab.locator('[data-pz-piece]').count(), 16);
-            assert.equal(await tab.locator("#puzzle-screen [data-pz-piece] svg path").count(), 16, 'obrys v každém dílku (SVG)');
+            assert.equal(await tab.locator("#puzzle-screen [data-pz-piece] svg g > path[fill-rule]").count(), 16, 'obrys v každém dílku (SVG)');
             assert.deepEqual(await fits(tab), { scroll: 0, wide: 0 });
             // Deska i zásobník celé na obrazovce, dílky aspoň 40 px na šířku na desce
             const boxes = await tab.evaluate(() => {
@@ -459,13 +458,60 @@ test('Skládačka: vlajka a obrys státu z dílků', { skip: !chromium && 'Playw
         });
     }
 
+    // Skládačka dne s fotkou (od 27. 12. 2026) a volné prohazování; obrázek z Commons podvržený, sbírka a okno zdroje podle druhu
+    await t.test('Skládačka dne s fotkou a prohazování 5 × 5: bez posouvání, tažením i klepnutím, název až po složení', async () => {
+        const day = '2026-12-27';
+        const { tab, context, problems } = await open({ viewport: { width: 360, height: 640 }, day, seed: { 'mudrlant.skladacka': { variant: 'food', size: 25, mode: 'swap' } } });
+        await openIntro(tab);
+        assert.match((await tab.textContent('[data-puzzle-daily="open"]')).replace(/\s+/g, ' '), /Slavný obraz · 16 dílků/);
+        assert.equal(await tab.getAttribute('[data-action="puzzle-mode"][data-mode="swap"]', 'aria-pressed'), 'true');
+        await tab.click('[data-action="puzzle-daily"]');
+        await tab.waitForSelector('#puzzle-screen[data-variant="painting"][data-mode="jigsaw"] [data-pz-piece]', { timeout: 15000 });
+        const answer = Puzzle.photoCandidates('painting').find(item => item.id === Puzzle.photoDaily(day, 'painting')[0]);
+        assert.ok(!(await tab.innerHTML('#puzzle-screen')).includes(answer.name), 'název není v DOMu');
+        assert.deepEqual(await fits(tab), { scroll: 0, wide: 0 });
+        await solve(tab);
+        assert.equal((await tab.textContent('[data-pz-name]')).trim(), answer.name);
+        assert.equal((await storage(tab, 'mudrlant.skladacka')).daily[day].v, 'painting');
+        assert.equal(await tab.locator('[data-pz-flag]').count(), 0, 'vlajka k obrazu nepatří');
+        assert.deepEqual(await fits(tab), { scroll: 0, wide: 0 });
+        // Hrát volně = prohazování podle uložené volby
+        await tab.click('[data-action="puzzle-start"]');
+        await tab.waitForSelector('#puzzle-screen[data-mode="swap"] [data-pz-tile]', { timeout: 15000 });
+        assert.equal(await tab.locator('[data-pz-slot]').count(), 25);
+        assert.deepEqual(await fits(tab), { scroll: 0, wide: 0 });
+        await shot(tab, 'skladacka-prohazovani-360-light');
+        const tiles = () => tab.$$eval('[data-pz-tile]', list => list.map(el => Number(el.dataset.pzTile)));
+        if ((await tiles()).length > 1) {
+            const [from, to] = await tiles();
+            await mouseDrag(tab, `[data-pz-tile="${from}"]`, `[data-pz-slot="${to}"]`);
+            assert.equal(await tab.textContent('[data-pz-moves]'), '1', 'tažení prohodí');
+        }
+        // Dál klepnutím: každý čtverec zkusit na každé místo, dokud nesedí (výřez čtverce prozradí jeho místo)
+        for (let i = 0; i < 40 && (await tiles()).length; i++) {
+            const move = await tab.evaluate(() => {
+                const svg = (el) => { const [x, y, w, h] = el.querySelector('svg').getAttribute('viewBox').split(' ').map(Number); return Math.round(y / h) * 5 + Math.round(x / w); };
+                const list = [...document.querySelectorAll('[data-pz-tile]')];
+                const one = list.find(el => list.some(other => Number(other.dataset.pzTile) === svg(el)));
+                return one ? [one.dataset.pzTile, String(svg(one))] : [list[0].dataset.pzTile, list[1].dataset.pzTile];
+            });
+            await tab.click(`[data-pz-tile="${move[0]}"]`);
+            await tab.click(`[data-pz-tile="${move[1]}"]`);
+        }
+        await tab.waitForSelector('#puzzle-done');
+        assert.match(await tab.textContent('#puzzle-done'), /Jídlo · 25 dílků/);
+        assert.match(await tab.textContent('#puzzle-done'), /\+8\sXP/);
+        assert.deepEqual(problems, []);
+        await context.close();
+    });
+
     await t.test('Skládačka dne v den vlajky bez internetu: skládá se obrys téhož státu, malá vlajka chybí a nic se nerozbije', async () => {
         const { tab, context, problems } = await open({ viewport: { width: 360, height: 640 }, day: FLAG_DAY, flagsOff: true });
         await openIntro(tab);
         await tab.click('[data-action="puzzle-daily"]');
         await tab.waitForSelector('#puzzle-screen [data-pz-piece]', { timeout: 20000 });
         assert.equal(await tab.getAttribute('#puzzle-screen', 'data-variant'), 'outline');
-        assert.match(await tab.textContent('[data-pz-status]'), /Vlajka se teď nenačetla, dnes se skládá obrys státu/);
+        assert.match(await tab.textContent('[data-pz-status]'), /Obrázek se teď nenačetl, dnes se skládá obrys státu/);
         await solve(tab);
         assert.equal(await tab.locator('[data-pz-flag="shown"]').count(), 0);
         assert.deepEqual(await fits(tab), { scroll: 0, wide: 0 });

@@ -10,17 +10,19 @@ const Sound = require('../sound.js');
 
 const ROOT = path.join(__dirname, '..');
 const DAY = '2026-11-26';
+const HRANE = [['outline', 'Q804'], ['flag', 'Q96'], ['outline', 'Q114']];
 const seeded = (seed = 1) => () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
 const countries = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/countries.json'), 'utf8')).countries;
 const shapes = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/mapa-tvary.json'), 'utf8')).shapes;
 
 test('uložený stav: výchozí hodnoty, oprava nesmyslů, volba varianty a velikosti', () => {
     const empty = Puzzle.parse(null);
-    assert.equal(empty.variant, 'flag');
+    assert.equal(empty.variant, 'mix');
+    assert.equal(empty.mode, 'jigsaw');
     assert.equal(empty.size, 9);
-    assert.deepEqual(empty.got, { flag: [], outline: [] });
+    assert.deepEqual(empty.got, Object.fromEntries(Puzzle.VARIANT_IDS.map(id => [id, []])));
     const odd = Puzzle.parse({ variant: 'nic', size: 7, got: { flag: ['Q1', 'Q1', 'x', 5], outline: 'Q2' }, xp: 999, day: 'včera', done: -3 });
-    assert.equal(odd.variant, 'flag');
+    assert.equal(odd.variant, 'mix');
     assert.equal(odd.size, 9);
     assert.deepEqual(odd.got.flag, ['Q1']);
     assert.deepEqual(odd.got.outline, []);
@@ -30,7 +32,10 @@ test('uložený stav: výchozí hodnoty, oprava nesmyslů, volba varianty a veli
     const chosen = Puzzle.choose(empty, { variant: 'outline', size: 16 });
     assert.equal(chosen.variant, 'outline');
     assert.equal(chosen.size, 16);
-    assert.equal(Puzzle.choose(chosen, { size: 5 }).size, 16, 'jen 4, 9 nebo 16 dílků');
+    assert.equal(Puzzle.choose(chosen, { size: 5 }).size, 16, 'jen 4, 9, 16 nebo 25 dílků');
+    assert.equal(Puzzle.choose(chosen, { size: 25, mode: 'swap' }).size, 25);
+    assert.equal(Puzzle.choose(chosen, { mode: 'swap' }).mode, 'swap');
+    assert.equal(Puzzle.choose(chosen, { mode: 'nic' }).mode, 'jigsaw');
 });
 
 test('výběr další skládačky: nejdřív nesložené známé, pak nesložené, nikdy hned ta samá', () => {
@@ -188,7 +193,7 @@ test('kandidáti: vlajky všech států a obrysy států Zeměpisu', () => {
 test('rozložení: deska se zásobníkem se vejde, užší obrázek dá zásobník vedle desky', () => {
     for (const [width, height] of [[336, 430], [366, 560], [296, 380]]) {
         for (const aspect of [3 / 2, 2, 1, 0.5, 0.8]) {
-            for (const side of [2, 3, 4]) {
+            for (const side of [2, 3, 4, 5]) {
                 const fit = Puzzle.layoutFor({ aspect, side, width, height });
                 assert.ok(fit, `${width}×${height} ${aspect} ${side}`);
                 const totalW = fit.dir === 'row' ? fit.board.w + 10 + fit.tray.w : Math.max(fit.board.w, fit.tray.w);
@@ -221,11 +226,12 @@ test('zvuky a vibrace Skládačky existují, obrazovky nemají inline styly ani 
     assert.doesNotMatch(source, /style="/, 'bez inline stylů (CSP)');
     assert.doesNotMatch(source, /<script|on(click|load)=/i);
     assert.match(source, /data-pz-piece[^`]*touch-none/, 'dílek v zásobníku má touch-action: none');
+    assert.match(source, /data-pz-tile[^`]*touch-none/, 'čtverec prohazování také');
     assert.ok(fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes("'puzzle.js'"), 'puzzle.js v mezipaměti');
     assert.ok(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').includes('<script src="puzzle.js" defer></script>'));
     assert.ok(fs.readFileSync(path.join(ROOT, 'tailwind.config.js'), 'utf8').includes("'./puzzle.js'"));
     const icons = fs.readFileSync(path.join(ROOT, 'icons.js'), 'utf8');
-    for (const icon of ['puzzle', 'hand', 'circle-help', 'check', 'lightbulb', 'flag', 'map', 'shuffle', 'layers', 'sparkles', 'settings-2', 'arrow-right', 'calendar-days', 'circle-check', 'eye', 'play', 'chevron-left'])
+    for (const icon of ['puzzle', 'hand', 'circle-help', 'check', 'lightbulb', 'flag', 'map', 'shuffle', 'layers', 'sparkles', 'settings-2', 'arrow-right', 'calendar-days', 'circle-check', 'eye', 'play', 'chevron-left', 'palette', 'landmark', 'paw-print', 'mountain', 'utensils', 'dices'])
         assert.ok(icons.includes(`"${icon}"`), `ikona ${icon}`);
 });
 
@@ -237,7 +243,7 @@ test('Skládačka dne: stejná pro všechny, střídá vlajku a obrys, 4 × 4, X
     // Varianta: den po dni střídavě
     assert.notEqual(Puzzle.dailyVariant('2026-11-26'), Puzzle.dailyVariant('2026-11-27'));
     assert.equal(Puzzle.dailyVariant('2026-11-26'), Puzzle.dailyVariant('2026-11-28'));
-    assert.equal(Puzzle.dailyVariant('2026-12-31'), Puzzle.dailyVariant('2027-01-02'), 'přes konec roku dál střídavě');
+    assert.equal(Puzzle.dailyVariant('2026-12-24'), Puzzle.dailyVariant('2026-12-26'));
     // Pool: jen státy s vlajkou i obrysem (v den vlajky jde bez internetu složit obrys téhož státu)
     const pool = Puzzle.dailyPool(flags, outlines);
     const flagIds = new Set(flags.map(item => item.id));
@@ -251,7 +257,7 @@ test('Skládačka dne: stejná pro všechny, střídá vlajku a obrys, 4 × 4, X
     assert.equal(plan.ids.length, Puzzle.DAILY_FLAG_TRIES);
     assert.equal(new Set(plan.ids).size, plan.ids.length);
     const month = Array.from({ length: 30 }, (_, i) => Puzzle.dailyPlan(`2026-12-${String(i + 1).padStart(2, '0')}`, flags, outlines).ids[0]);
-    assert.equal(new Set(month).size, 30, 'za měsíc se stát neopakuje');
+    assert.equal(new Set(month.slice(0, 26)).size, 26, 'za měsíc se stát neopakuje');
     assert.equal(Puzzle.dailyPlan(DAY, [], []), null);
     // Pokusy: vlajka (až tři státy), pak obrys prvního; dohraná = její varianta a stát
     assert.deepEqual(Puzzle.dailyAttempts({ variant: 'flag', ids: ['Q1', 'Q2', 'Q3'] }), [['flag', 'Q1'], ['flag', 'Q2'], ['flag', 'Q3'], ['outline', 'Q1']]);
@@ -284,4 +290,98 @@ test('Skládačka dne: stejná pro všechny, střídá vlajku a obrys, 4 × 4, X
     assert.equal(Object.keys(parsed.daily).length, Puzzle.DAILY_DAYS);
     assert.deepEqual(parsed.daily['2026-11-03'], { moves: 4, v: '', id: '' });
     assert.equal(parsed.daily['2026-11-02'], undefined);
+});
+
+test('nový plán Skládačky dne od 27. 12. 2026: sedm druhů dokola, fotky se dlouho neopakují, dřívější dny beze změny', () => {
+    const flags = Puzzle.flagCandidates(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/vlajky.json'), 'utf8')).items, countries);
+    const outlines = Puzzle.outlineCandidates(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/zemepis.json'), 'utf8')).items, countries, shapes);
+    const dayAt = (i) => new Date(Date.parse(Puzzle.DAILY_MIX_FROM) + i * 864e5).toISOString().slice(0, 10);
+    assert.equal(Puzzle.DAILY_MIX_FROM, '2026-12-27');
+    assert.deepEqual([...Puzzle.DAILY_CYCLE].sort(), [...Puzzle.VARIANT_IDS].sort(), 'každý druh jednou za týden');
+    const seen = {};
+    for (let i = 0; i < 260; i++) {
+        const day = dayAt(i);
+        const plan = Puzzle.dailyPlan(day, flags, outlines);
+        assert.equal(plan.variant, Puzzle.DAILY_CYCLE[i % 7], day);
+        const attempts = Puzzle.dailyAttempts(plan, null);
+        const id = attempts[0][1];
+        assert.equal(attempts[0][0], plan.variant);
+        assert.ok(attempts.some(([variant]) => variant === 'outline'), 'bez internetu obrys');
+        (seen[plan.variant] = seen[plan.variant] || []).push(id);
+    }
+    for (const [variant, list] of Object.entries(seen)) assert.equal(new Set(list).size, list.length, `${variant}: ${list.length} dní bez opakování`);
+    assert.equal(seen.flag.some((id, i) => seen.outline[i] === id), false, 'týž týden jiný stát ve vlajce a v obrysu');
+    // Pevné otisky už hraných dnů (vlajka a obrys střídavě, stejné státy jako před změnou)
+    assert.deepEqual(['2026-12-24', '2026-12-25', '2026-12-26'].map(day => { const plan = Puzzle.dailyPlan(day, flags, outlines); return [plan.variant, plan.ids[0]]; }), HRANE);
+    // Fotka dohraná: znovu jen ona, ne obrys téhož Q-id
+    assert.deepEqual(Puzzle.dailyAttempts(Puzzle.dailyPlan(dayAt(0), flags, outlines), { v: 'painting', id: 'Q1' })[0], ['painting', 'Q1']);
+});
+
+test('fotky pro Skládačku: ruční výběr bez opakování, jen rastrové obrázky, tip ze stejné skupiny a výřez moc dlouhých', () => {
+    for (const variant of Puzzle.PHOTO_IDS) {
+        const list = Puzzle.photoCandidates(variant);
+        assert.ok(list.length >= 38, `${variant}: ${list.length}`);
+        assert.equal(new Set(list.map(item => item.id)).size, list.length, variant);
+        assert.equal(new Set(list.map(item => item.name)).size, list.length, variant);
+        for (const item of list) {
+            assert.match(item.id, /^Q\d+$/);
+            assert.match(item.image.file, /\.jpe?g$/i, item.name);
+            assert.match(item.image.hash, /^[0-9a-f]{2}$/);
+            const options = Puzzle.guessOptions(item, list, seeded(7));
+            assert.equal(options.length, 4);
+            assert.equal(options.filter(option => option.correct).length, 1);
+        }
+    }
+    assert.deepEqual(Puzzle.cropFor(1000, 800), [0, 0, 1000, 800]);
+    for (const [w, h] of [[4000, 800], [500, 2000]]) {
+        const [x, y, sw, sh] = Puzzle.cropFor(w, h);
+        assert.ok(x >= 0 && y >= 0 && x + sw <= w && y + sh <= h);
+        assert.ok(sw / sh >= Puzzle.PHOTO_ASPECT[0] - 0.01 && sw / sh <= Puzzle.PHOTO_ASPECT[1] + 0.01);
+    }
+    for (let i = 0; i < 40; i++) assert.notEqual(Puzzle.pickVariant('mix', 'food'), 'food', 'Mix nedá dvakrát po sobě stejný druh');
+    assert.equal(Puzzle.pickVariant('animal', 'animal'), 'animal');
+});
+
+test('prohazování: sedící čtverec se nehýbe, stejně vypadající jsou zaměnitelné, konec po srovnání všech', () => {
+    for (const size of Puzzle.SIZES) {
+        let game = Puzzle.createGame({ variant: 'food', size, item: { id: 'Q1' }, rng: seeded(size), mode: 'swap' });
+        assert.equal(Puzzle.placedCount(game), 0, 'na začátku nic nesedí');
+        assert.deepEqual([...game.slots].sort((a, b) => a - b), Array.from({ length: size }, (_, i) => i));
+        for (let slot = 0; slot < size; slot++) {
+            if (Puzzle.settled(game, slot)) continue;
+            const { game: next, result } = Puzzle.swap(game, game.slots.indexOf(slot), slot);
+            assert.equal(result, 'placed');
+            assert.equal(next.moves, game.moves + 1);
+            game = next;
+        }
+        assert.equal(game.done, true);
+        assert.ok(game.moves < size);
+        assert.equal(Puzzle.swap(game, 0, 1).result, 'none', 'po složení nic');
+    }
+    const same = Puzzle.createGame({ variant: 'flag', size: 4, item: { id: 'Q1' }, groups: [0, 0, 2, 2], rng: seeded(3), mode: 'swap' });
+    assert.equal(Puzzle.placedCount(same), 0);
+    const { game: one } = Puzzle.swap(same, 0, 2);
+    assert.equal(Puzzle.placedCount(one), 2);
+    assert.equal(Puzzle.swap(one, 0, 1).result, 'none', 'sedící čtverec se nehýbe');
+});
+
+test('tvar dílků: sousedé mají stejnou hranu, okraj je rovný a výběžky míří na obě strany', () => {
+    const Dilky = require('../puzzle-dilky.js');
+    for (const side of [2, 3, 4, 5]) {
+        const curves = {};
+        for (let piece = 0; piece < side * side; piece++) {
+            const path = Dilky.piecePath(piece, side, 900, 600);
+            assert.match(path, /^M[\d.LC -]+Z$/);
+            const row = Math.floor(piece / side), col = piece % side;
+            const inner = (row > 0) + (row < side - 1) + (col > 0) + (col < side - 1);
+            assert.equal(path.split('C').length - 1, inner * 3, `dílek ${piece}: výběžek jen na vnitřních hranách`);
+            // Vrchol výběžku (prostřední křivka) je pro oba sousedy stejný: obě řídicí hodnoty se jen prohodí
+            for (const match of path.matchAll(/C([\d. -]+?)C([\d. -]+?)C/g)) { const key = match[2].match(/-?[\d.]+/g).slice(0, 4).map(Number); const id = [key.slice(0, 2), key.slice(2)].map(p => p.join(' ')).sort().join('|'); curves[id] = (curves[id] || 0) + 1; }
+        }
+        const counts = Object.values(curves);
+        assert.equal(counts.length, 2 * side * (side - 1));
+        assert.ok(counts.every(n => n === 2), `${side}: každá hrana právě u dvou dílků`);
+    }
+    const signs = Array.from({ length: 40 }, (_, i) => Dilky.signOf(i % 2, Math.floor(i / 8), i % 4));
+    assert.ok(signs.includes(1) && signs.includes(-1));
 });

@@ -1,19 +1,21 @@
-// Skládačka: krátká hmatová minihra – složit obrázek z dílků. Co se skládá: vlajka státu (obrázek z Wikimedia Commons, stažený jako blob:
+// Skládačka: krátká hmatová minihra – složit obrázek z dílků tvarovaných jako skutečné puzzle (puzzle-dilky.js), nebo prohazováním čtverců.
+// Co se skládá: slavný obraz, stavba, zvíře, krajina a jídlo (ruční výběr fotek puzzle-obrazky.js), vlajka státu (obrázky z Wikimedia Commons, stažené jako blob:
 // bez názvu souboru – photo-blob.js – a překreslený do vlastního obrázku přes canvas), nebo obrys státu (data/mapa-tvary.json, vykreslený
-// jako SVG). Mřížka 2×2, 3×3 nebo 4×4 dílků; dílek se přetáhne (myš i dotyk) nebo klepnutím vybere a položí. Na správném místě
+// jako SVG). Mřížka 2×2 až 5×5 dílků; dílek se přetáhne (myš i dotyk) nebo klepnutím vybere a položí. Na správném místě
 // zapadne (cvaknutí přes sound.js, krátká vibrace) a už se nehne; jinam se vrátí do zásobníku. Stejné dílky (třeba dva červené pruhy
 // polské vlajky, moře kolem obrysu) jsou zaměnitelné: pozná se to z pixelů (pieceGroups), takže hráč nikdy nepoloží „správný“ dílek
 // na „špatné“ místo, které vypadá stejně. Dvakrát nesedící dílek ukáže, kam patří. Bez časovače, bez trestů, tahy se jen počítají.
 // Po složení název, krátký fakt a velké Další; předem jde jednou tipnout, co to je (bonus XP). Sbírka složených (X / Y) a malé XP
 // s denním stropem (jako modes.js) se ukládají v zařízení (mudrlant.skladacka) a sbírka i Skládačky dne se synchronizují do účtu (bonus-sync.js).
-// Skládačka dne: jednou denně stejná pro všechny, 4 × 4, střídavě vlajka a obrys; API daily() / openDaily() pro jiné obrazovky.
+// Skládačka dne: jednou denně stejná pro všechny, 4 × 4, druhy obrázků se střídají (plán DAILY_CYCLE, dřív vlajka a obrys); API daily() / openDaily() pro jiné obrazovky.
 // Čistá logika bez DOMu je nahoře (testy v Node: tests/puzzle.test.js), obrazovky a ovládání v createController; app.js dodá jen napojení
 // (data témat, obrysy, XP, hlavička) a dlaždici Skládačka na záložce Hrát mezi Režimy.
 (function (root, factory) {
-    const api = factory(root);
-    if (typeof module === 'object' && module.exports) module.exports = api;
+    const node = typeof module === 'object' && module.exports;
+    const api = factory(root, node ? require('./puzzle-dilky.js') : root.MudrlantPuzzleDilky, node ? require('./puzzle-obrazky.js') : root.MudrlantPuzzleObrazky);
+    if (node) module.exports = api;
     else root.MudrlantPuzzle = api;
-})(typeof self !== 'undefined' ? self : this, (root) => {
+})(typeof self !== 'undefined' ? self : this, (root, Dilky, Obrazky) => {
     'use strict';
     const STORAGE_KEY = 'mudrlant.skladacka';
     // Obrázek režimu (dlaždice, úvod, Skládačka dne): icons/topics/skladacka.webp (docs/OBRAZKY.md č. 1304); bez uiArt odznak s ikonou Lucide puzzle
@@ -25,12 +27,27 @@
     const ERROR_ART = { offline: 'sova-bez-signalu', other: 'sova-oprava' };
     const VARIANTS = {
         flag: { id: 'flag', title: 'Vlajka', plural: 'Vlajky', icon: 'flag', topic: 'vlajky', what: 'vlajku státu' },
-        outline: { id: 'outline', title: 'Obrys státu', plural: 'Obrysy států', icon: 'map', topic: 'zemepis', what: 'obrys státu' }
+        outline: { id: 'outline', title: 'Obrys státu', plural: 'Obrysy států', icon: 'map', topic: 'zemepis', what: 'obrys státu' },
+        painting: { id: 'painting', title: 'Slavný obraz', plural: 'Obrazy', icon: 'palette', photo: true, what: 'slavný obraz' },
+        building: { id: 'building', title: 'Stavba', plural: 'Stavby', icon: 'landmark', photo: true, what: 'stavbu' },
+        animal: { id: 'animal', title: 'Zvíře', plural: 'Zvířata', icon: 'paw-print', photo: true, what: 'zvíře' },
+        landscape: { id: 'landscape', title: 'Krajina', plural: 'Krajiny', icon: 'mountain', photo: true, what: 'krajinu' },
+        food: { id: 'food', title: 'Jídlo', plural: 'Jídla', icon: 'utensils', photo: true, what: 'jídlo' }
     };
-    const VARIANT_IDS = ['flag', 'outline'];
-    const SIZES = [4, 9, 16];
+    const VARIANT_IDS = ['painting', 'building', 'animal', 'landscape', 'food', 'flag', 'outline'];
+    const PHOTO_IDS = VARIANT_IDS.filter(id => VARIANTS[id].photo);
+    // Volba „Mix“ na úvodu: každá skládačka jiný druh
+    const MIX = 'mix';
+    const CHOICES = [MIX, ...VARIANT_IDS];
+    // Způsob skládání volné hry: dílky ze stolu na desku, nebo čtverce na desce, které se mezi sebou prohazují
+    const MODES = {
+        jigsaw: { id: 'jigsaw', title: 'Z dílků', icon: 'puzzle', text: 'Dílky ze stolu dej na jejich místo' },
+        swap: { id: 'swap', title: 'Prohazování', icon: 'shuffle', text: 'Prohazuj čtverce, dokud nesedí' }
+    };
+    const MODE_IDS = ['jigsaw', 'swap'];
+    const SIZES = [4, 9, 16, 25];
     // XP za složení podle počtu dílků, bonus za uhodnutí předem a denní strop (bonus se do stropu počítá také)
-    const SIZE_XP = { 4: 2, 9: 4, 16: 6 };
+    const SIZE_XP = { 4: 2, 9: 4, 16: 6, 25: 8 };
     const GUESS_XP = 2;
     const DAILY_XP_CAP = 40;
     // Po kolika nepovedených položeních téhož dílku se ukáže, kam patří
@@ -49,20 +66,15 @@
     const DAILY_DAYS = 62;
     // Kolik vlajek dne se zkusí (stejné pořadí pro všechny), než se místo vlajky skládá obrys téhož státu (bez internetu)
     const DAILY_FLAG_TRIES = 3;
+    // Od tohoto dne se ve Skládačce dne střídá sedm druhů obrázků (přání uživatele 25. 12. 2026: rozmanitost); dřívější dny a archiv beze změny
+    const DAILY_MIX_FROM = '2026-12-27';
+    const DAILY_CYCLE = ['painting', 'animal', 'flag', 'building', 'food', 'outline', 'landscape'];
     // Pro výběr dne stačí známé státy, když jich je aspoň tolik
     const DAILY_KNOWN_MIN = 20;
 
     const plural = (count, one, few, many) => `${count} ${count === 1 ? one : count >= 2 && count <= 4 ? few : many}`;
     const sideOf = (size) => Math.round(Math.sqrt(size));
     const formatNumber = (value) => String(Math.round(value)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-
-    // --- Pravidla na úvodní obrazovku (ikona Lucide a věta) ---
-    const rules = () => [
-        { icon: 'hand', text: 'Dílek přetáhni na jeho místo, nebo ho klepnutím vyber a klepni na místo.' },
-        { icon: 'check', text: 'Na svém místě dílek zapadne a už se nehne.' },
-        { icon: 'lightbulb', text: `Když dílek ${HINT_AFTER}× nesedí, ukáže se, kam patří.` },
-        { icon: 'circle-help', text: 'Víš dřív, co skládáš? Jednou si tipni o bonus.' }
-    ];
 
     // --- Uložený stav: sbírka složených (podle varianty), naposledy složené, zvolená varianta a velikost, dnešní XP ---
     const ID = /^Q\d{1,12}$/;
@@ -91,7 +103,8 @@
         }
         return {
             v: 1,
-            variant: VARIANT_IDS.includes(data.variant) ? data.variant : 'flag',
+            variant: CHOICES.includes(data.variant) ? data.variant : MIX,
+            mode: MODE_IDS.includes(data.mode) ? data.mode : 'jigsaw',
             size: SIZES.includes(data.size) ? data.size : 9,
             got, recent,
             done: count(data.done),
@@ -105,7 +118,8 @@
     const xpLeftToday = (state, dayKey) => Math.max(0, DAILY_XP_CAP - forDay(state, dayKey).xp);
     const choose = (state, change) => ({
         ...state,
-        variant: VARIANT_IDS.includes(change.variant) ? change.variant : state.variant,
+        variant: CHOICES.includes(change.variant) ? change.variant : state.variant,
+        mode: MODE_IDS.includes(change.mode) ? change.mode : state.mode,
         size: SIZES.includes(change.size) ? change.size : state.size
     });
     // Sbírka varianty: kolik z dostupných je složeno (složené, které v datech už nejsou, se nepočítají)
@@ -124,6 +138,13 @@
         const tiers = [fresh.filter(item => item.known), fresh, candidates.filter(item => !recent.has(item.id)), candidates.filter(item => item.id !== avoid), candidates];
         const pool = tiers.find(tier => tier.length) || [];
         return pool.length ? pool[Math.floor(rng() * pool.length) % pool.length] : null;
+    };
+
+    // Mix: náhodný druh, ne ten samý jako minule
+    const pickVariant = (choice, last = '', rng = Math.random) => {
+        if (choice !== MIX) return choice;
+        const pool = VARIANT_IDS.filter(id => id !== last);
+        return pool[Math.floor(rng() * pool.length) % pool.length];
     };
 
     // Možnosti tipu: správná a tři jiné, přednostně ze stejného světadílu; zamíchané
@@ -156,9 +177,14 @@
         return list.map((group, index) => { if (!first.has(group)) first.set(group, index); return first.get(group); });
     };
     // daily = den Skládačky dne ('' = volná hra)
-    const createGame = ({ variant, size, item, groups = null, rng = Math.random, daily = '' }) => {
+    const createGame = ({ variant, size, item, groups = null, rng = Math.random, daily = '', mode = 'jigsaw' }) => {
         const n = SIZES.includes(size) ? size : 9;
+        if (mode === 'swap') {
+            const same = normalGroups(groups, n);
+            return { variant, mode, size: n, side: sideOf(n), item, daily, groups: same, slots: shuffleSwap(n, same, rng), tray: [], moves: 0, misses: {}, guess: null, done: false };
+        }
         return {
+            mode: 'jigsaw',
             variant, size: n, side: sideOf(n), item, daily,
             groups: normalGroups(groups, n),
             slots: Array(n).fill(null),
@@ -166,7 +192,28 @@
             moves: 0, misses: {}, guess: null, done: false
         };
     };
-    const placedCount = (game) => game.slots.filter(piece => piece !== null).length;
+    // Prohazování: všechny čtverce leží na desce, sedící (stejně vypadající) už se nehýbou. Zamíchání, ve kterém hned sedí co nejméně
+    const settled = (game, slot) => game.slots[slot] !== null && game.groups[game.slots[slot]] === game.groups[slot];
+    const shuffleSwap = (size, groups, rng) => {
+        let best = null, least = Infinity;
+        for (let attempt = 0; attempt < 24 && least > 0; attempt++) {
+            const order = shuffleOrder(size, rng);
+            const right = order.filter((piece, slot) => groups[piece] === groups[slot]).length;
+            if (right < least) { best = order; least = right; }
+        }
+        return best;
+    };
+    // Prohození dvou míst: { game, result: 'placed' (aspoň jeden čtverec sedí) | 'moved' | 'none' }
+    const swap = (game, from, to) => {
+        const ok = (slot) => Number.isInteger(slot) && slot >= 0 && slot < game.size && !settled(game, slot);
+        if (game.mode !== 'swap' || game.done || from === to || !ok(from) || !ok(to)) return { game, result: 'none' };
+        const slots = game.slots.slice();
+        [slots[from], slots[to]] = [slots[to], slots[from]];
+        const next = { ...game, slots, moves: game.moves + 1 };
+        next.done = slots.every((_, slot) => settled(next, slot));
+        return { game: next, result: settled(next, from) || settled(next, to) ? 'placed' : 'moved' };
+    };
+    const placedCount = (game) => (game.mode === 'swap' ? game.slots.filter((_, slot) => settled(game, slot)).length : game.slots.filter(piece => piece !== null).length);
     const inTray = (game, piece) => game.tray.includes(piece);
     const fits = (game, piece, slot) => Number.isInteger(slot) && slot >= 0 && slot < game.size && game.slots[slot] === null && game.groups[piece] === game.groups[slot];
     // Položení dílku na místo: { game, result: 'placed' | 'wrong' | 'taken' | 'none' }; tah se počítá u položení i nepovedeného pokusu
@@ -254,7 +301,15 @@
         };
     };
     const mod = (a, n) => ((a % n) + n) % n;
-    const dailyVariant = (day) => (mod(dayNumber(day), 2) === 0 ? 'flag' : 'outline');
+    const mixDay = (day) => (day >= DAILY_MIX_FROM ? dayNumber(day) - dayNumber(DAILY_MIX_FROM) : -1);
+    const dailyVariant = (day) => (mixDay(day) >= 0 ? DAILY_CYCLE[mixDay(day) % DAILY_CYCLE.length] : mod(dayNumber(day), 2) === 0 ? 'flag' : 'outline');
+    // Fotka dne: druh má pevné pořadí (semínko), každý další den toho druhu další obrázek; další dva jen když se první nenačte
+    const photoDaily = (day, variant) => {
+        const rng = seeded(`skladacka-dne|${variant}`);
+        const order = (Obrazky[variant] || []).map(row => ({ id: row[0], key: rng() })).sort((a, b) => a.key - b.key).map(entry => entry.id);
+        const start = Math.floor(Math.max(0, mixDay(day)) / DAILY_CYCLE.length);
+        return Array.from({ length: Math.min(DAILY_FLAG_TRIES, order.length) }, (_, i) => order[(start + i) % order.length]);
+    };
     // Státy pro Skládačku dne: s vlajkou z Commons i s obrysem (v den vlajky jde bez internetu složit obrys téhož státu); známé, když jich je dost
     const dailyPool = (flags, outlines) => {
         const outlineIds = new Set(outlines.map(item => item.id));
@@ -269,9 +324,11 @@
         if (!pool.length) return null;
         const rng = seeded('skladacka-dne');
         const order = pool.map(id => ({ id, key: rng() })).sort((a, b) => a.key - b.key).map(entry => entry.id);
-        const start = mod(dayNumber(day), order.length);
+        // Při střídání druhů přijde vlajka (obrys) jednou za týden: pořadí jde dál po jednom, ne po sedmi
+        const start = mod(mixDay(day) >= 0 ? dayNumber(DAILY_MIX_FROM) + Math.floor(mixDay(day) / DAILY_CYCLE.length) * 2 + (dailyVariant(day) === 'outline' ? 1 : 0) : dayNumber(day), order.length);
         const ids = Array.from({ length: Math.min(DAILY_FLAG_TRIES, order.length) }, (_, i) => order[(start + i) % order.length]);
-        return { day, variant: dailyVariant(day), ids, size: DAILY_SIZE, seed: `skladacka-dne|${day}` };
+        const variant = dailyVariant(day);
+        return { day, variant, ids, photos: VARIANTS[variant].photo ? photoDaily(day, variant) : [], size: DAILY_SIZE, seed: `skladacka-dne|${day}` };
     };
     const dailyDone = (state, day) => state.daily[day] || null;
     // Pořadí pokusů o obrázek dne [varianta, stát]: dohraná = její varianta a stát (pak obrys/vlajka téhož); jinak plán dne
@@ -279,7 +336,9 @@
     const dailyAttempts = (plan, entry) => {
         const other = (variant) => (variant === 'flag' ? 'outline' : 'flag');
         const list = [];
-        if (entry && entry.v && entry.id) list.push([entry.v, entry.id], [other(entry.v), entry.id]);
+        if (entry && entry.v && entry.id) { list.push([entry.v, entry.id]); if (!VARIANTS[entry.v].photo) list.push([other(entry.v), entry.id]); }
+        // Fotka: až tři v pevném pořadí, bez internetu obrys státu
+        if (VARIANTS[plan.variant].photo) { plan.photos.forEach(id => list.push([plan.variant, id])); list.push(['outline', plan.ids[0]]); return list; }
         if (plan.variant === 'flag') { plan.ids.forEach(id => list.push(['flag', id])); list.push(['outline', plan.ids[0]]); }
         else list.push(['outline', plan.ids[0]], ['flag', plan.ids[0]]);
         return list;
@@ -406,8 +465,15 @@
 
     // --- Rozložení obrazovky: deska a zásobník pod ní (col), nebo vedle ní (row, úzký vysoký obrázek); vrátí největší desku ---
     // aspect = šířka / výška obrázku; width a height = místo pro desku se zásobníkem; gap = mezera mezi dílky v zásobníku, between = mezi deskou a zásobníkem
-    const layoutFor = ({ aspect, side, width, height, gap = 6, between = 10, scale = TRAY_SCALE }) => {
+    const layoutFor = ({ aspect, side, width, height, gap = 6, between = 10, scale = TRAY_SCALE, bare = false }) => {
         const n = side * side;
+        // Prohazování: jen deska přes celé místo, bez zásobníku
+        if (bare) {
+            const boardW = Math.floor(Math.min(width, height * aspect) / side) * side;
+            if (!(boardW > 0)) return null;
+            const piece = { w: boardW / side, h: Math.floor(boardW / side / aspect * 100) / 100 };
+            return { dir: 'col', board: { w: boardW, h: Math.round(piece.h * side * 100) / 100 }, piece, cell: { w: 0, h: 0 }, tray: { cols: 0, rows: 0, w: 0, h: 0 } };
+        }
         const options = [];
         // Pod sebou: zásobník má side sloupců a side řádků
         {
@@ -474,6 +540,9 @@
         .map(({ item, art }) => ({ id: item.q, known: item.k === 1, name: countries[item.q].name, continent: countries[item.q].continent,
             art, facts: factsFor('outline', item, countries[item.q].continent) }));
 
+    // Fotky a obrazy z ručního výběru (continent = skupina: jiné možnosti tipu přednostně ze stejné)
+    const photoCandidates = (variant) => (Obrazky[variant] || []).map(([id, name, group, file, hash, fact]) => ({ id, known: true, name, continent: group, image: { file, hash }, facts: fact ? [fact] : [] }));
+
     // ===================== Obrazovky (prohlížeč) =====================
     const esc = (text) => String(text === null || text === undefined ? '' : text).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
     const CARD = 'bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 rounded-[1.5rem] shadow-sm';
@@ -490,11 +559,23 @@
     const artInner = (art) => art.kind === 'outline'
         ? `<rect width="${art.width}" height="${art.height}" class="fill-sky-100 dark:fill-sky-950"/><path d="${art.path}" fill-rule="evenodd" stroke-width="${art.stroke}" stroke-linejoin="round" class="fill-emerald-500 stroke-emerald-800 dark:fill-emerald-600 dark:stroke-emerald-200"/>`
         : `<image href="${esc(art.src)}" width="${art.width}" height="${art.height}" preserveAspectRatio="none"/>`;
-    // Výřez jednoho dílku (piece = jeho správné místo)
+    // Čtverec prohazování (piece = jeho správné místo): rovný výřez
     const pieceSvg = (art, side, piece) => {
         const w = art.width / side, h = art.height / side;
         return `<svg viewBox="${(piece % side) * w} ${Math.floor(piece / side) * h} ${w} ${h}" preserveAspectRatio="none" class="pointer-events-none block h-full w-full" aria-hidden="true" focusable="false">${artInner(art)}</svg>`;
     };
+    // Dílek s výběžky: výřez má velikost políčka, výběžky ho přesahují (overflow-visible)
+    let clipId = 0;
+    const jigsawSvg = (art, side, piece) => {
+        const w = art.width / side, h = art.height / side, x = (piece % side) * w, y = Math.floor(piece / side) * h;
+        const path = Dilky.piecePath(piece, side, art.width, art.height);
+        const id = `pz-clip-${clipId = (clipId + 1) % 100000}`;
+        const line = Math.min(w, h) * 0.022;
+        return `<svg viewBox="${x} ${y} ${w} ${h}" preserveAspectRatio="none" class="pz-shape pointer-events-none block h-full w-full overflow-visible" aria-hidden="true" focusable="false"><defs><clipPath id="${id}"><path d="${path}"/></clipPath></defs>`
+            + `<g clip-path="url(#${id})">${artInner(art)}<path d="${path}" fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="${line * 3}" transform="translate(${line} ${line})"/></g>`
+            + `<path d="${path}" fill="none" stroke="#3b1d12" stroke-opacity="0.75" stroke-width="${line}" stroke-linejoin="round"/></svg>`;
+    };
+    const cutsSvg = (art, side) => `<svg viewBox="0 0 ${art.width} ${art.height}" preserveAspectRatio="none" class="pz-cuts pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true" focusable="false"><path d="${Dilky.cutsPath(side, art.width, art.height)}" fill="none" stroke-width="${Math.min(art.width, art.height) / side * 0.03}"/></svg>`;
     const wholeSvg = (art, cls) => `<svg viewBox="0 0 ${art.width} ${art.height}" preserveAspectRatio="xMidYMid meet" class="${cls}" aria-hidden="true" focusable="false">${artInner(art)}</svg>`;
 
     // Obrázek vlajky: blob: přes photo-blob.js, pak do vlastního canvasu (zmenšený, bez názvu souboru) → vlastní blob a podpisy dílků
@@ -519,6 +600,14 @@
         } catch (error) {
             return null;
         }
+    };
+    // Výřez fotky na poměr stran PHOTO_ASPECT: [x, y, šířka, výška] uprostřed (na výšku blíž hornímu okraji, bývá tam hlava nebo věž)
+    const PHOTO_ASPECT = [0.62, 1.85];
+    const cropFor = (w, h) => {
+        const aspect = w / h;
+        if (aspect > PHOTO_ASPECT[1]) { const sw = Math.round(h * PHOTO_ASPECT[1]); return [Math.round((w - sw) / 2), 0, sw, h]; }
+        if (aspect < PHOTO_ASPECT[0]) { const sh = Math.round(w / PHOTO_ASPECT[0]); return [0, Math.round((h - sh) * 0.3), w, sh]; }
+        return [0, 0, w, h];
     };
     const drawOutline = (art) => (ctx, w, h) => {
         const Path = root.Path2D;
@@ -562,6 +651,7 @@
         const loadCandidates = (variant) => {
             if (!candidatesCache[variant]) {
                 candidatesCache[variant] = (async () => {
+                    if (VARIANTS[variant].photo) return photoCandidates(variant);
                     const [ctx, countries] = await Promise.all([deps.loadTopic(VARIANTS[variant].topic), deps.loadCountries()]);
                     if (variant === 'flag') return flagCandidates(ctx.items, countries);
                     const shapes = await deps.loadShapes();
@@ -575,22 +665,24 @@
             .then(() => { if (live() && phase === 'intro') render(); });
 
         // Vlajka: obrázek z Commons (náhled PNG, když nejde, původní soubor) → vlastní canvas → vlastní blob a skupiny dílků
-        const prepareFlag = async (candidate, side) => {
-            const urls = [deps.commonsPhotoUrl(candidate.image.file, candidate.image.hash, 500), deps.commonsFileUrl(candidate.image.file, candidate.image.hash)];
+        // Fotka navíc ořízne na poměr PHOTO_ASPECT (úzké a dlouhé obrázky by měly malé dílky)
+        const prepareImage = async (candidate, side, photo) => {
+            const urls = [deps.commonsPhotoUrl(candidate.image.file, candidate.image.hash, photo ? 960 : 500), deps.commonsFileUrl(candidate.image.file, candidate.image.hash)];
             for (const url of urls) {
                 const loaded = deps.photoBlob ? await deps.photoBlob.load(url).catch(() => null) : { src: url };
                 if (!loaded) continue;
                 const image = await loadPicture(loaded.src).catch(() => null);
                 if (!image || !image.naturalWidth || !image.naturalHeight) continue;
-                const scale = Math.min(1, 600 / image.naturalWidth);
-                const width = Math.max(1, Math.round(image.naturalWidth * scale));
-                const height = Math.max(1, Math.round(image.naturalHeight * scale));
-                const groups = groupsByPixels(side, (ctx, w, h) => ctx.drawImage(image, 0, 0, w, h));
+                const [sx, sy, sw, sh] = photo ? cropFor(image.naturalWidth, image.naturalHeight) : [0, 0, image.naturalWidth, image.naturalHeight];
+                const scale = Math.min(1, (photo ? 900 : 600) / Math.max(sw, photo ? sh : 0));
+                const width = Math.max(1, Math.round(sw * scale));
+                const height = Math.max(1, Math.round(sh * scale));
+                const groups = groupsByPixels(side, (ctx, w, h) => ctx.drawImage(image, sx, sy, sw, sh, 0, 0, w, h));
                 let src = loaded.src;
                 try {
                     const canvas = canvasOf(width, height);
-                    canvas.getContext('2d').drawImage(image, 0, 0, width, height);
-                    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+                    canvas.getContext('2d').drawImage(image, sx, sy, sw, sh, 0, 0, width, height);
+                    const blob = await new Promise(resolve => (photo ? canvas.toBlob(resolve, 'image/jpeg', 0.9) : canvas.toBlob(resolve, 'image/png')));
                     if (blob) src = root.URL.createObjectURL(blob);
                 } catch (err) { /* canvas nejde (cizí obrázek bez CORS): ukáže se blob z photo-blob.js */ }
                 return { art: { kind: 'image', src, width, height, own: src !== loaded.src }, groups };
@@ -616,23 +708,31 @@
         };
         // Obrázek skládačky: vlajka (null, když se nenačte) nebo obrys; s podpisy dílků
         const makeArt = async (variant, candidate, side) => {
-            if (variant === 'flag') return prepareFlag(candidate, side);
+            if (variant !== 'outline') return prepareImage(candidate, side, Boolean(VARIANTS[variant].photo));
             return candidate.art ? { art: candidate.art, groups: groupsByPixels(side, drawOutline(candidate.art)) } : null;
         };
 
         // --- Úvod ---
+        // Druh obrázku: ikona, název a kolik je ve sbírce; Mix = pokaždé jiný druh
+        const ON = 'border-teal-600 bg-teal-50 text-teal-900 dark:border-teal-400 dark:bg-teal-950/60 dark:text-teal-100';
+        const OFF = 'border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200';
         const variantCard = (variant) => {
-            const def = VARIANTS[variant];
-            const list = knownCounts[variant];
+            const mix = variant === MIX;
+            const def = mix ? { title: 'Mix', plural: 'Mix', icon: 'dices' } : VARIANTS[variant];
+            const list = mix ? null : knownCounts[variant];
             const stats = list ? collection(state, variant, list) : null;
             const on = state.variant === variant;
-            const share = stats && stats.total ? Math.round(stats.have / stats.total * 100) : 0;
             return `
-                <button type="button" data-action="puzzle-variant" data-variant="${variant}" aria-pressed="${on}" class="flex min-h-[4.5rem] min-w-0 flex-col items-start gap-1 rounded-2xl border-2 px-3 py-2 text-left transition-colors short:min-h-[4rem] short:py-1.5 ${on ? 'border-teal-600 bg-teal-50 text-teal-900 dark:border-teal-400 dark:bg-teal-950/60 dark:text-teal-100' : 'border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'}">
-                    <span class="flex w-full items-center gap-1.5 text-[15px] font-black leading-tight"><i data-lucide="${def.icon}" class="h-4 w-4 shrink-0"></i><span class="min-w-0 flex-1 wrap-anywhere">${esc(def.title)}</span><i data-lucide="${on ? 'circle-check' : 'circle'}" class="h-4 w-4 shrink-0 ${on ? '' : 'opacity-40'}"></i></span>
-                    <span data-puzzle-count="${variant}" class="text-xs font-bold tabular-nums leading-tight text-slate-600 dark:text-slate-300">${stats ? `Sbírka ${stats.have} / ${stats.total}` : 'Sbírka …'}</span>
-                    <span class="block h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700" aria-hidden="true"><span data-puzzle-bar="${share}" class="block h-full rounded-full bg-teal-500"></span></span>
+                <button type="button" data-action="puzzle-variant" data-variant="${variant}" aria-pressed="${on}" class="flex min-h-[4.25rem] min-w-0 flex-col items-center justify-center gap-0.5 rounded-2xl border-2 px-1 py-1.5 text-center transition-colors short:min-h-[3.75rem] short:py-1 ${on ? ON : OFF}">
+                    <i data-lucide="${def.icon}" class="h-5 w-5 shrink-0 ${on ? '' : 'text-teal-700 dark:text-teal-400'}"></i>
+                    <span class="text-[12.5px] font-black leading-tight">${esc(variant === 'outline' ? 'Obrysy' : def.plural)}</span>
+                    <span data-puzzle-count="${variant}" class="text-[11px] font-bold tabular-nums leading-tight text-slate-600 dark:text-slate-300">${mix ? 'od všeho' : stats ? `${stats.have} / ${stats.total}` : '&nbsp;'}</span>
                 </button>`;
+        };
+        const modeButton = (id) => {
+            const def = MODES[id];
+            const on = state.mode === id;
+            return `<button type="button" data-action="puzzle-mode" data-mode="${id}" aria-pressed="${on}" class="flex min-h-[3.25rem] min-w-0 items-center gap-2 rounded-2xl border-2 px-2.5 py-1.5 text-left transition-colors ${on ? ON : OFF}"><i data-lucide="${def.icon}" class="h-5 w-5 shrink-0 ${on ? '' : 'text-teal-700 dark:text-teal-400'}"></i><span class="min-w-0"><span class="block text-sm font-black leading-tight">${def.title}</span><span class="block text-[11px] font-semibold leading-tight text-slate-600 dark:text-slate-300">${def.text}</span></span></button>`;
         };
         const sizeButton = (size) => {
             const on = state.size === size;
@@ -664,7 +764,7 @@
             const left = xpLeftToday(state, today());
             const resume = freeGame && !freeGame.done;
             const xpText = left > 0
-                ? `Za složení ${SIZE_XP[4]}–${SIZE_XP[16]} XP, za tip +${GUESS_XP} XP · dnes ještě až ${left} XP`
+                ? `Za složení ${SIZE_XP[4]} až ${SIZE_XP[25]} XP, za tip +${GUESS_XP} XP · dnes ještě až ${left} XP`
                 : `Dnešní strop ${DAILY_XP_CAP} XP je vyčerpaný – sbírka roste dál.`;
             // Překreslení už otevřeného úvodu (dopočítané počty sbírky) nezopakuje náběh: úvod by znovu poskočil a na chvíli přetekl
             const again = Boolean(deps.appContent.querySelector(':scope > #puzzle-intro'));
@@ -678,18 +778,15 @@
                         </div>
                     </div>
                     ${dailyCard()}
-                    <div class="grid grid-cols-2 gap-2" role="group" aria-label="Co skládat">${VARIANT_IDS.map(variantCard).join('')}</div>
-                    <div class="grid grid-cols-3 gap-2" role="group" aria-label="Počet dílků">${SIZES.map(sizeButton).join('')}</div>
-                    <ul class="${CARD} flex flex-col gap-2 p-3 short:gap-1.5 short:p-2.5">
-                        ${rules().map(rule => `<li class="flex items-center gap-2.5 text-[13px] font-semibold leading-snug text-slate-700 short:text-[12.5px] dark:text-slate-200"><i data-lucide="${rule.icon}" class="h-5 w-5 shrink-0 text-teal-600 dark:text-teal-400"></i><span>${esc(rule.text)}</span></li>`).join('')}
-                    </ul>
+                    <div class="grid grid-cols-4 gap-1.5" role="group" aria-label="Co skládat">${CHOICES.map(variantCard).join('')}</div>
+                    <div class="grid grid-cols-2 gap-1.5" role="group" aria-label="Jak skládat">${MODE_IDS.map(modeButton).join('')}</div>
+                    <div class="grid grid-cols-4 gap-1.5" role="group" aria-label="Počet dílků">${SIZES.map(sizeButton).join('')}</div>
                     <p data-puzzle-xp class="text-xs font-semibold leading-snug text-slate-500 dark:text-slate-400">${esc(xpText)}</p>
                     <div class="mt-auto flex flex-col gap-1">
                         ${resume ? `<button type="button" data-action="puzzle-resume" class="${BUTTON}"><i data-lucide="play" class="h-5 w-5"></i> Pokračovat ve skládání</button>` : ''}
                         <button type="button" data-action="puzzle-start" class="${resume ? 'flex min-h-[2.75rem] w-full items-center justify-center gap-2 rounded-[1.2rem] bg-slate-200 px-4 py-2.5 text-base font-bold text-slate-700 active:scale-95 dark:bg-slate-800 dark:text-slate-200' : BUTTON}"><i data-lucide="${resume ? 'shuffle' : 'puzzle'}" class="h-5 w-5"></i> ${resume ? 'Nová skládačka' : 'Skládat'}</button>
                     </div>
                 </div>`;
-            deps.appContent.querySelectorAll('[data-puzzle-bar]').forEach(bar => bar.style.setProperty('width', `${bar.dataset.puzzleBar}%`));
         };
 
         const renderLoading = () => {
@@ -703,12 +800,12 @@
         const errorArt = (name, cls) => (deps.uiArt ? deps.uiArt(name, cls) : `<img src="icons/topics/${name}.webp" alt="" class="${cls} shrink-0 object-contain drop-shadow-sm">`);
         const renderError = () => {
             const offline = root.navigator && root.navigator.onLine === false;
-            const flag = state.variant === 'flag';
+            const flag = state.variant !== 'outline';
             deps.appContent.innerHTML = `
                 <div id="puzzle-error" data-puzzle-phase="error" class="fade-in flex min-h-full flex-col items-center justify-center gap-2 bg-slate-50 p-8 text-center dark:bg-slate-900">
                     ${errorArt(offline ? ERROR_ART.offline : ERROR_ART.other, 'mb-1 h-28 w-28')}
                     <h2 class="text-xl font-bold text-slate-700 dark:text-slate-200">${offline ? 'Chyba spojení' : 'Skládačka se nepřipravila'}</h2>
-                    <p class="mb-3 text-slate-500 dark:text-slate-400">${flag ? 'Vlajku se nepodařilo stáhnout. Zkontroluj připojení k internetu, nebo zkus obrys státu – ten jde i bez internetu.' : 'Zkus to prosím znovu.'}</p>
+                    <p class="mb-3 text-slate-500 dark:text-slate-400">${flag ? 'Obrázek se nepodařilo stáhnout. Zkontroluj připojení k internetu, nebo zkus obrys státu – ten jde i bez internetu.' : 'Zkus to prosím znovu.'}</p>
                     <button type="button" data-action="puzzle-start" class="rounded-2xl bg-teal-700 px-6 py-3 font-bold text-white shadow-lg active:scale-95">Zkusit znovu</button>
                     ${flag ? '<button type="button" data-action="puzzle-variant" data-variant="outline" data-start="1" class="rounded-2xl px-4 py-3 font-bold text-teal-700 underline-offset-4 hover:underline dark:text-teal-300">Skládat obrys státu</button>' : ''}
                     <button type="button" data-action="puzzle-intro" class="${BACK_LINK}"><i data-lucide="chevron-left" class="h-4 w-4"></i> Zpět</button>
@@ -718,26 +815,31 @@
         // --- Hra ---
         const statusText = () => {
             if (message) return message;
+            if (game.mode === 'swap') return selected !== null ? 'Teď klepni na čtverec, se kterým ho prohodíš.' : placedCount(game) ? `Sedí ${placedCount(game)} z ${game.size}.` : 'Klepni na dva čtverce, nebo jeden přetáhni na druhý.';
             if (selected !== null) return 'Dílek je vybraný. Klepni na místo, kam patří.';
             return placedCount(game) ? `Složeno ${placedCount(game)} z ${game.size}.` : 'Přetáhni dílek na desku, nebo ho klepnutím vyber.';
         };
         const renderPlay = () => {
             const g = game;
             const hints = selected !== null ? hintFor(g, selected) : [];
+            const swapping = g.mode === 'swap';
             const slots = g.slots.map((piece, slot) => {
                 const row = Math.floor(slot / g.side) + 1, col = (slot % g.side) + 1;
+                if (swapping && !g.done && !settled(g, slot)) {
+                    return `<button type="button" data-pz-slot="${slot}" data-pz-tile="${slot}" aria-pressed="${selected === slot}" aria-label="Místo ${row}. řádek, ${col}. sloupec${selected === slot ? ', vybraný čtverec' : ''}" class="pz-tile relative touch-none select-none overflow-hidden ${selected === slot ? 'pz-tile-on' : ''}">${pieceSvg(g.item.art, g.side, piece)}</button>`;
+                }
                 if (piece !== null) {
-                    return `<div data-pz-slot="${slot}" data-filled="1" class="relative overflow-hidden ${slot === snapSlot ? 'pz-snap' : ''}" role="img" aria-label="Místo ${row}. řádek, ${col}. sloupec: dílek sedí">${pieceSvg(g.item.art, g.side, piece)}</div>`;
+                    return `<div data-pz-slot="${slot}" data-filled="1" class="relative ${swapping ? 'overflow-hidden' : 'pz-placed'} ${slot === snapSlot ? 'pz-snap' : ''}" role="img" aria-label="Místo ${row}. řádek, ${col}. sloupec: dílek sedí">${swapping ? pieceSvg(g.item.art, g.side, slot) : jigsawSvg(g.item.art, g.side, slot)}</div>`;
                 }
                 const hinted = hints.includes(slot);
-                return `<button type="button" data-pz-slot="${slot}" aria-label="Místo ${row}. řádek, ${col}. sloupec${hinted ? ' – sem dílek patří' : ''}" class="relative outline-dashed outline-1 -outline-offset-1 outline-slate-300 transition-colors dark:outline-slate-600 ${hinted ? 'pz-hint bg-gold-200/70 outline-2 outline-gold-500 dark:bg-gold-700/40 dark:outline-gold-400' : 'hover:bg-teal-100/60 dark:hover:bg-teal-900/40'}"></button>`;
+                return `<button type="button" data-pz-slot="${slot}" aria-label="Místo ${row}. řádek, ${col}. sloupec${hinted ? ' – sem dílek patří' : ''}" class="relative transition-colors ${hinted ? 'pz-hint bg-gold-300/70 outline outline-2 -outline-offset-2 outline-gold-500' : ''}"></button>`;
             }).join('');
             const tray = guessing ? guessPanel() : g.tray.map((piece, index) => piece === null
-                ? '<span aria-hidden="true" class="block aspect-[var(--pz-ratio)] rounded-md border border-dashed border-slate-200 dark:border-slate-700/70"></span>'
-                : `<button type="button" data-pz-piece="${piece}" aria-pressed="${selected === piece}" aria-label="Dílek ${index + 1}${selected === piece ? ', vybraný' : ''}" class="pz-piece relative block aspect-[var(--pz-ratio)] touch-none select-none overflow-hidden rounded-md shadow-md ring-1 ring-slate-300/80 transition-transform dark:ring-slate-600 ${selected === piece ? 'z-10 scale-[1.06] ring-[3px] ring-teal-500 dark:ring-teal-400' : ''}">${pieceSvg(g.item.art, g.side, piece)}</button>`).join('');
+                ? '<span aria-hidden="true" class="block aspect-[var(--pz-ratio)]"></span>'
+                : `<button type="button" data-pz-piece="${piece}" aria-pressed="${selected === piece}" aria-label="Dílek ${index + 1}${selected === piece ? ', vybraný' : ''}" class="pz-piece pz-lean-${(piece * 7 + 3) % 5} relative block aspect-[var(--pz-ratio)] touch-none select-none rounded-md ${selected === piece ? 'pz-piece-on z-10' : ''}">${jigsawSvg(g.item.art, g.side, piece)}</button>`).join('');
             const name = g.guess && g.guess.correct ? g.item.name : '';
             deps.appContent.innerHTML = `
-                <div id="puzzle-screen" data-puzzle-phase="play" data-size="${g.size}" data-variant="${g.variant}" class="flex h-full min-h-0 w-full flex-col gap-2 bg-slate-50 p-3 pb-2 dark:bg-slate-900">
+                <div id="puzzle-screen" data-puzzle-phase="play" data-size="${g.size}" data-variant="${g.variant}" data-mode="${g.mode}" class="pz-table flex h-full min-h-0 w-full flex-col gap-2 p-3 pb-2">
                     <div data-pz-top class="flex items-center gap-2">
                         <span class="${CHIP}" aria-label="Složeno ${placedCount(g)} z ${g.size}"><i data-lucide="puzzle" class="h-4 w-4 text-teal-600 dark:text-teal-400"></i><span data-pz-placed>${placedCount(g)}</span><span class="text-xs font-bold text-slate-500 dark:text-slate-400">/ ${g.size}</span></span>
                         <span class="${CHIP}" aria-label="Tahy: ${g.moves}"><span class="text-xs font-bold text-slate-500 dark:text-slate-400">Tahy</span><span data-pz-moves>${g.moves}</span></span>
@@ -747,12 +849,15 @@
                         ${canGuess(g) ? `<button type="button" data-action="puzzle-guess" aria-expanded="${guessing}" class="flex min-h-[2.5rem] shrink-0 items-center gap-1.5 rounded-xl btn-3d-light bg-white px-2.5 text-sm font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-100"><i data-lucide="circle-help" class="h-4 w-4 text-gold-600 dark:text-gold-400"></i> Co to je?</button>` : ''}
                     </div>
                     <div data-pz-area class="flex min-h-0 flex-1 items-center justify-center">
-                        <div data-pz-wrap class="flex items-center justify-center gap-2.5">
-                            <div data-pz-board class="grid h-[var(--pz-board-h)] w-[var(--pz-board-w)] shrink-0 ${['', '', 'grid-cols-2 grid-rows-2', 'grid-cols-3 grid-rows-3', 'grid-cols-4 grid-rows-4'][g.side]} overflow-hidden rounded-lg bg-white shadow-inner ring-1 ring-slate-300 dark:bg-slate-800 dark:ring-slate-600 ${g.done ? 'pz-complete' : ''}" role="group" aria-label="Deska ${g.side} × ${g.side}">${slots}</div>
-                            <div data-pz-tray class="grid w-[var(--pz-tray-w)] shrink-0 gap-1.5 ${guessing ? 'grid-cols-2' : 'grid-cols-1'}" role="group" aria-label="${guessing ? 'Co to je?' : 'Zásobník dílků'}">${tray}</div>
+                        <div data-pz-wrap class="flex items-center justify-center gap-5">
+                            <div data-pz-board class="grid h-[var(--pz-board-h)] w-[var(--pz-board-w)] shrink-0 ${['', '', 'grid-cols-2 grid-rows-2', 'grid-cols-3 grid-rows-3', 'grid-cols-4 grid-rows-4', 'grid-cols-5 grid-rows-5'][g.side]} pz-board relative ${g.done ? 'pz-complete' : ''}" role="group" aria-label="Deska ${g.side} × ${g.side}">${swapping ? '' : cutsSvg(g.item.art, g.side)}${slots}</div>
+                            <div data-pz-tray class="${swapping && !guessing ? 'hidden' : 'grid'} w-[var(--pz-tray-w)] shrink-0 ${guessing ? 'grid-cols-2 gap-1.5' : 'grid-cols-1 gap-2.5'}" role="group" aria-label="${guessing ? 'Co to je?' : 'Zásobník dílků'}">${tray}</div>
                         </div>
                     </div>
-                    <p data-pz-status role="status" class="min-h-[2.5rem] text-center text-sm font-semibold leading-snug text-slate-600 dark:text-slate-300">${esc(statusText())}</p>
+                    <div class="flex items-end justify-center gap-2.5">
+                        ${errorArt(g.done ? 'sova-radost' : guessing ? 'sova-premysleni' : 'sova-tip', '-mb-1 h-14 w-14 short:h-12 short:w-12')}
+                        <p data-pz-status role="status" class="pz-bubble relative mb-2 flex min-h-[2.5rem] min-w-0 max-w-[17rem] flex-1 items-center rounded-2xl bg-white px-3 py-1.5 text-[13px] font-bold leading-snug text-slate-700 dark:bg-slate-800 dark:text-slate-100">${esc(statusText())}</p>
+                    </div>
                 </div>`;
             icons(deps.appContent.querySelector('[data-pz-top]'));
             if (guessing) icons(deps.appContent.querySelector('[data-pz-tray]'));
@@ -764,9 +869,10 @@
         const guessPanel = () => {
             const options = game.options || [];
             return options.map(option => `<button type="button" data-action="puzzle-guess-pick" data-id="${esc(option.id)}" class="btn-3d-light flex min-h-[3rem] items-center justify-center rounded-xl bg-white px-2 py-1.5 text-center text-sm font-bold leading-tight text-slate-700 dark:bg-slate-700 dark:text-slate-100">${esc(option.name)}</button>`).join('')
-                + '<button type="button" data-action="puzzle-guess-cancel" class="col-span-2 flex min-h-[2.75rem] items-center justify-center gap-1 text-sm font-bold text-slate-500 underline-offset-4 hover:underline dark:text-slate-400"><i data-lucide="chevron-left" class="h-4 w-4"></i> Zpět ke skládání</button>';
+                + '<button type="button" data-action="puzzle-guess-cancel" class="col-span-2 flex min-h-[2.75rem] items-center justify-center gap-1 rounded-xl bg-slate-900/70 text-sm font-bold text-white"><i data-lucide="chevron-left" class="h-4 w-4"></i> Zpět ke skládání</button>';
         };
         // Velikost desky a zásobníku podle volného místa (CSS proměnné přes CSSOM; inline styly CSP nedovolí)
+        const FRAME = 9; // dřevěný rám desky (.pz-board) kolem mřížky
         const layout = () => {
             const screen = deps.appContent.querySelector('#puzzle-screen');
             if (!screen || !game) return;
@@ -774,7 +880,7 @@
             const wrap = screen.querySelector('[data-pz-wrap]');
             const tray = screen.querySelector('[data-pz-tray]');
             const art = game.item.art;
-            const fit = layoutFor({ aspect: art.width / art.height, side: game.side, width: area.clientWidth, height: area.clientHeight, gap: 6, between: 10 });
+            const fit = layoutFor({ aspect: art.width / art.height, side: game.side, width: area.clientWidth - 2 * FRAME, height: area.clientHeight - 2 * FRAME, gap: 10, between: 20, bare: game.mode === 'swap' && !guessing });
             if (!fit) return;
             screen.style.setProperty('--pz-board-w', `${fit.board.w}px`);
             screen.style.setProperty('--pz-board-h', `${fit.board.h}px`);
@@ -783,11 +889,11 @@
             wrap.classList.toggle('flex-row', fit.dir === 'row');
             if (guessing) {
                 screen.style.setProperty('--pz-tray-w', `${Math.min(area.clientWidth, Math.max(fit.board.w, 280))}px`);
-                tray.classList.remove(...['grid-cols-1', 'grid-cols-3', 'grid-cols-4']);
+                tray.classList.remove(...['grid-cols-1', 'grid-cols-3', 'grid-cols-4', 'grid-cols-5']);
             } else {
                 screen.style.setProperty('--pz-tray-w', `${fit.tray.w}px`);
-                tray.classList.remove(...['grid-cols-1', 'grid-cols-2', 'grid-cols-3', 'grid-cols-4']);
-                tray.classList.add(['', 'grid-cols-1', 'grid-cols-2', 'grid-cols-3', 'grid-cols-4'][fit.tray.cols]);
+                tray.classList.remove(...['grid-cols-1', 'grid-cols-2', 'grid-cols-3', 'grid-cols-4', 'grid-cols-5']);
+                tray.classList.add(['', 'grid-cols-1', 'grid-cols-2', 'grid-cols-3', 'grid-cols-4', 'grid-cols-5'][Math.max(1, fit.tray.cols)]);
             }
         };
         const watchLayout = () => {
@@ -832,6 +938,30 @@
                 renderPlay();
             }
             return result;
+        };
+        // Prohození dvou čtverců (klepnutím i tažením)
+        const attemptSwap = (from, to, rect = null) => {
+            const { game: next, result } = swap(game, from, to);
+            if (result === 'none') return result;
+            updateGame(next);
+            selected = null;
+            snapSlot = to;
+            flyFrom = rect;
+            const left = game.size - placedCount(game);
+            message = game.done ? 'Hotovo! Obrázek je složený.' : result === 'placed' ? `Sedí! ${left === 1 ? 'Zbývá 1 čtverec.' : left <= 4 ? `Zbývají ${left} čtverce.` : `Zbývá ${left} čtverců.`}` : '';
+            if (result === 'placed') snapFeedback(game.done);
+            renderPlay();
+            animateSnap();
+            if (game.done) scheduleDone();
+            return result;
+        };
+        const tapTile = (slot) => {
+            if (!game || game.done || settled(game, slot)) return;
+            message = '';
+            if (selected !== null && selected !== slot) attemptSwap(selected, slot);
+            else { selected = selected === slot ? null : slot; snapSlot = -1; renderPlay(); }
+            const again = deps.appContent.querySelector(`button[data-pz-slot="${slot}"]`);
+            if (again) again.focus({ preventScroll: true });
         };
         const animateSnap = () => {
             const target = snapSlot >= 0 ? deps.appContent.querySelector(`[data-pz-slot="${snapSlot}"]`) : null;
@@ -890,12 +1020,13 @@
         };
         const startGhost = (event) => {
             const board = deps.appContent.querySelector('[data-pz-board]');
-            const slotRect = board ? board.firstElementChild.getBoundingClientRect() : drag.source.getBoundingClientRect();
+            const cell = board ? board.querySelector('[data-pz-slot]') : null;
+            const slotRect = (cell || drag.source).getBoundingClientRect();
             const sourceRect = drag.source.getBoundingClientRect();
             const ghost = doc.createElement('div');
-            ghost.className = 'pz-ghost pointer-events-none fixed left-0 top-0 z-[80] overflow-hidden rounded-md shadow-2xl ring-2 ring-teal-500';
+            ghost.className = `pz-ghost pointer-events-none fixed left-0 top-0 z-[80] ${drag.tile ? 'overflow-hidden rounded-md shadow-2xl ring-2 ring-teal-500' : ''}`;
             ghost.setAttribute('aria-hidden', 'true');
-            ghost.innerHTML = pieceSvg(game.item.art, game.side, drag.piece);
+            ghost.innerHTML = drag.tile ? pieceSvg(game.item.art, game.side, game.slots[drag.piece]) : jigsawSvg(game.item.art, game.side, drag.piece);
             ghost.style.width = `${slotRect.width}px`;
             ghost.style.height = `${slotRect.height}px`;
             // Dílek drží pod prstem na stejném místě, jaké hráč chytil (poměrně ke zvětšenému dílku)
@@ -920,10 +1051,11 @@
         const drop = (current, slot, cancelled) => {
             const ghost = current.ghost;
             const ghostRect = ghost.getBoundingClientRect();
-            const result = slot && slot.isConnected && !slot.dataset.filled ? attempt(current.piece, Number(slot.dataset.pzSlot), ghostRect) : 'none';
-            if (result === 'placed') { ghost.remove(); return; }
+            const target = slot && slot.isConnected && !slot.dataset.filled ? Number(slot.dataset.pzSlot) : -1;
+            const result = target < 0 ? 'none' : current.tile ? attemptSwap(current.piece, target, ghostRect) : attempt(current.piece, target, ghostRect);
+            if (result === 'placed' || result === 'moved') { ghost.remove(); return; }
             // Zpět do zásobníku (bez trestu)
-            const back = deps.appContent.querySelector(`[data-pz-piece="${current.piece}"]`);
+            const back = deps.appContent.querySelector(current.tile ? `[data-pz-tile="${current.piece}"]` : `[data-pz-piece="${current.piece}"]`);
             if (back) back.classList.remove('opacity-30');
             if (back && !stillMotion() && typeof ghost.animate === 'function') {
                 const to = back.getBoundingClientRect();
@@ -932,8 +1064,8 @@
                 anim.onfinish = () => ghost.remove();
                 anim.oncancel = () => ghost.remove();
             } else ghost.remove();
-            if (result === 'none' && !cancelled && game && !game.done && slot === null) {
-                message = 'Dílek se vrátil do zásobníku.';
+            if (result === 'none' && !current.tile && !cancelled && game && !game.done && slot === null) {
+                message = 'Dílek se vrátil na stůl.';
                 const status = deps.appContent.querySelector('[data-pz-status]');
                 if (status) status.textContent = message;
             }
@@ -950,7 +1082,7 @@
         const tapSlot = (index) => {
             if (!game || game.done || game.slots[index] !== null) return;
             if (selected === null) {
-                message = 'Nejdřív vyber dílek ze zásobníku.';
+                message = 'Nejdřív vyber dílek ze stolu.';
                 const status = deps.appContent.querySelector('[data-pz-status]');
                 if (status) status.textContent = message;
                 return;
@@ -969,11 +1101,12 @@
             if (!screen) return;
             screen.addEventListener('pointerdown', (event) => {
                 if (event.pointerType === 'mouse' && event.button !== 0) return;
-                const piece = event.target.closest('[data-pz-piece]');
-                const slot = event.target.closest('button[data-pz-slot]');
+                const tile = event.target.closest('[data-pz-tile]');
+                const piece = tile || event.target.closest('[data-pz-piece]');
+                const slot = tile ? null : event.target.closest('button[data-pz-slot]');
                 press = slot ? { slot: Number(slot.dataset.pzSlot), id: event.pointerId, x: event.clientX, y: event.clientY } : null;
                 if (!piece || drag) return;
-                drag = { piece: Number(piece.dataset.pzPiece), source: piece, x: event.clientX, y: event.clientY, ghost: null, over: null, id: event.pointerId };
+                drag = { piece: Number(tile ? tile.dataset.pzTile : piece.dataset.pzPiece), tile: Boolean(tile), source: piece, x: event.clientX, y: event.clientY, ghost: null, over: null, id: event.pointerId };
                 // Dotyk má zachycení ukazatele sám od sebe (implicitní), myš a pero ho potřebují, aby tažení neuteklo mimo dílek
                 if (event.pointerType !== 'touch') { try { piece.setPointerCapture(event.pointerId); } catch (err) { /* nic */ } }
             });
@@ -989,10 +1122,10 @@
             screen.addEventListener('pointerup', (event) => {
                 if (drag && event.pointerId === drag.id) {
                     if (drag.ghost) { endDrag(event, false); return; }
-                    const piece = drag.piece;
+                    const { piece, tile } = drag;
                     drag = null;
                     pointerTapUntil = Date.now() + 800;
-                    later(event, () => tapPiece(piece));
+                    later(event, () => (tile ? tapTile(piece) : tapPiece(piece)));
                     return;
                 }
                 const tapped = press;
@@ -1009,7 +1142,8 @@
                 const slot = event.target.closest('button[data-pz-slot]');
                 if (!piece && !slot) return;
                 if (event.detail > 0 && Date.now() < pointerTapUntil) { event.preventDefault(); return; }
-                if (piece) tapPiece(Number(piece.dataset.pzPiece));
+                if (slot && slot.dataset.pzTile) tapTile(Number(slot.dataset.pzTile));
+                else if (piece) tapPiece(Number(piece.dataset.pzPiece));
                 else tapSlot(Number(slot.dataset.pzSlot));
             });
         };
@@ -1026,7 +1160,7 @@
             deps.appContent.innerHTML = `
                 <div id="puzzle-done" data-puzzle-phase="done" class="fade-in flex min-h-full w-full flex-col gap-2.5 bg-slate-50 p-4 short:gap-2 short:p-3 dark:bg-slate-900">
                     <div class="flex min-h-0 flex-1 items-center justify-center">
-                        ${wholeSvg(g.item.art, 'pz-reveal max-h-[34dvh] w-full max-w-[20rem] rounded-lg drop-shadow-md short:max-h-[28dvh]')}
+                        <div class="pz-reveal pz-gold">${wholeSvg(g.item.art, 'pz-gold-art')}</div>
                     </div>
                     <div data-verdict tabindex="-1" class="flex flex-col gap-1 outline-none">
                         <p class="text-[11px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">${esc(g.archive && deps.archive ? deps.archive.label(g.daily) : g.daily ? 'Skládačka dne' : variant.title)} · ${plural(g.size, 'dílek', 'dílky', 'dílků')} · ${plural(g.moves, 'tah', 'tahy', 'tahů')}</p>
@@ -1064,6 +1198,8 @@
         const miniFlag = (g) => {
             const holder = deps.appContent.querySelector('[data-pz-flag]');
             if (!holder) return;
+            // Fotka nebo obraz: vlajka k nim nepatří, jen „i“ se zdrojem
+            if (VARIANTS[g.variant].photo) { holder.remove(); mountSource(g, flagSourceUrl(g, 960), false); return; }
             const show = (src, url) => {
                 if (!holder.isConnected || !src) return;
                 const img = doc.createElement('img');
@@ -1094,7 +1230,7 @@
             const Source = root.MudrlantPhotoSource;
             const slot = deps.appContent.querySelector('[data-pz-source]');
             if (!Source || !Source.attach || !slot || !url) return;
-            Source.attach(slot, [{ url, label: `Vlajka: ${g.item.name}` }], { secret, place: 'inline', tone: 'light' });
+            Source.attach(slot, [{ url, label: `${VARIANTS[g.variant].photo ? VARIANTS[g.variant].title : 'Vlajka'}: ${g.item.name}` }], { secret, place: 'inline', tone: 'light' });
         };
 
         const render = () => {
@@ -1138,8 +1274,8 @@
             if (deps.sound && deps.sound.unlock) deps.sound.unlock();
             clearTimeout(doneTimer);
             const token = ++loadToken;
-            const variant = state.variant;
-            const size = state.size;
+            const variant = pickVariant(state.variant, game && !game.daily ? game.variant : '');
+            const { size, mode } = state;
             phase = 'loading';
             selected = null; message = ''; guessing = false; outcome = null; snapSlot = -1;
             deps.setScreen('puzzle');
@@ -1163,7 +1299,7 @@
                 if (token !== loadToken || !live()) { if (made && made.art.own) revoke(made.art.src); return; }
                 if (!made) throw new Error('Skládačka se nepřipravila');
                 const item = { ...made.candidate, art: made.art };
-                const created = createGame({ variant, size, item, groups: made.groups });
+                const created = createGame({ variant, size, item, groups: made.groups, mode });
                 created.options = guessOptions(made.candidate, candidates);
                 setGame(created, 'free');
                 phase = 'play';
@@ -1217,22 +1353,23 @@
                 const side = sideOf(DAILY_SIZE);
                 let made = null;
                 for (const [variant, id] of dailyAttempts(plan, entry)) {
-                    const candidate = (variant === 'flag' ? flags : outlines).find(item => item.id === id);
+                    const list = VARIANTS[variant].photo ? photoCandidates(variant) : variant === 'flag' ? flags : outlines;
+                    const candidate = list.find(item => item.id === id);
                     if (!candidate) continue;
                     const picture = await makeArt(variant, candidate, side);
                     if (token !== loadToken || !live()) { if (picture && picture.art.own) revoke(picture.art.src); return; }
-                    if (picture) { made = { variant, candidate, ...picture }; break; }
+                    if (picture) { made = { variant, candidate, list, ...picture }; break; }
                 }
                 if (!made) throw new Error('Skládačka dne se nepřipravila');
                 // U obrysu malá vlajka z tématu Vlajky
                 const flagItem = flags.find(item => item.id === made.candidate.id);
                 const item = { ...made.candidate, art: made.art, flagImage: flagItem ? flagItem.image : null };
                 const created = createGame({ variant: made.variant, size: DAILY_SIZE, item, groups: made.groups, rng: seeded(plan.seed), daily: day });
-                created.options = guessOptions(made.candidate, made.variant === 'flag' ? flags : outlines, seeded(`${plan.seed}|tip`));
+                created.options = guessOptions(made.candidate, made.list, seeded(`${plan.seed}|tip`));
                 if (archive) {
                     created.archive = true;
                     setGame(created, '');
-                    if (plan.variant === 'flag' && made.variant === 'outline') message = 'Vlajka se teď nenačetla, skládá se obrys státu.';
+                    if (plan.variant !== 'outline' && made.variant === 'outline') message = 'Obrázek se teď nenačetl, skládá se obrys státu.';
                     phase = 'play';
                 } else if (entry) {
                     // Už dohraná: jen výsledek (bez XP)
@@ -1245,7 +1382,7 @@
                     phase = 'done';
                 } else {
                     setGame(created, 'daily');
-                    if (plan.variant === 'flag' && made.variant === 'outline') message = 'Vlajka se teď nenačetla, dnes se skládá obrys státu.';
+                    if (plan.variant !== 'outline' && made.variant === 'outline') message = 'Obrázek se teď nenačetl, dnes se skládá obrys státu.';
                     phase = 'play';
                 }
                 render();
@@ -1286,6 +1423,7 @@
                 save();
                 if (button.dataset.start) start(); else render();
             },
+            'puzzle-mode': (button) => { state = choose(state, { mode: button.dataset.mode }); save(); render(); },
             'puzzle-size': (button) => { state = choose(state, { size: Number(button.dataset.size) }); save(); render(); },
             'puzzle-guess': () => { if (game && canGuess(game)) { guessing = !guessing; selected = null; message = guessing ? 'Co skládáš? Vyber jednu možnost – tipnout jde jen jednou.' : ''; renderPlay(); icons(); } },
             'puzzle-guess-cancel': () => { guessing = false; message = ''; renderPlay(); icons(); },
@@ -1303,7 +1441,7 @@
         };
         // Popis místa v hlavičce aplikace
         const placeLabel = () => ({ icon: 'puzzle', ...(deps.uiArt ? { art: ART } : {}), text: game && phase !== 'intro' ? (game.archive && deps.archive ? deps.archive.label(game.daily) : game.daily ? 'Skládačka dne' : `Skládačka · ${VARIANTS[game.variant].title}`) : 'Skládačka' });
-        const homeTile = () => ({ title: 'Skládačka', label: 'Skládačka: slož vlajku nebo obrys státu z dílků', art: (cls) => badge(cls, 'h-5 w-5', deps.uiArt) });
+        const homeTile = () => ({ title: 'Skládačka', label: 'Skládačka: slož obraz, stavbu, zvíře, vlajku a další z dílků', art: (cls) => badge(cls, 'h-5 w-5', deps.uiArt) });
         // Šipka zpět: ze hry (načítání, chyby, výsledku) na úvod Skládačky (rozehraná skládačka zůstane), z úvodu domů
         const back = () => {
             if (phase === 'intro') { leave(); return; }
@@ -1328,10 +1466,10 @@
     };
 
     return {
-        STORAGE_KEY, ART, VARIANTS, VARIANT_IDS, SIZES, SIZE_XP, GUESS_XP, DAILY_XP_CAP, HINT_AFTER, RECENT, TRAY_SCALE, SAMPLE, SAME_MAX,
+        STORAGE_KEY, ART, VARIANTS, VARIANT_IDS, SIZES, SIZE_XP, GUESS_XP, MIX, CHOICES, PHOTO_IDS, MODES, DAILY_MIX_FROM, DAILY_CYCLE, PHOTO_ASPECT, cropFor, pickVariant, swap, settled, photoCandidates, DAILY_XP_CAP, HINT_AFTER, RECENT, TRAY_SCALE, SAMPLE, SAME_MAX,
         DAILY_SIZE, DAILY_XP, DAILY_DAYS, DAILY_FLAG_TRIES, DAILY_KNOWN_MIN,
-        MIN_KM2, MIN_FILL, rules, parse, forDay, xpLeftToday, choose, collection, pickNext, guessOptions, shuffleOrder, createGame, placedCount, fits, place,
-        hintFor, canGuess, guess, finish, dailyVariant, dailyPool, dailyPlan, dailyDone, dailyAttempts, seeded, pieceGroups, decodeRings, outlineArt, layoutFor, factsFor, flagCandidates, outlineCandidates, sideOf,
+        MIN_KM2, MIN_FILL, parse, forDay, xpLeftToday, choose, collection, pickNext, guessOptions, shuffleOrder, createGame, placedCount, fits, place,
+        hintFor, canGuess, guess, finish, dailyVariant, photoDaily, dailyPool, dailyPlan, dailyDone, dailyAttempts, seeded, pieceGroups, decodeRings, outlineArt, layoutFor, factsFor, flagCandidates, outlineCandidates, sideOf,
         createController
     };
 });
