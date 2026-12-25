@@ -6,7 +6,7 @@
 // - 'posilovace': karta K čemu jsou v záložce Posilovače zmizí, jakmile na ni hráč poprvé klepne.
 // - 'novinkaBurza': okno Novinka: Burza (nest-ohlaseni-ui.js) jednou pro každého hráče, kterému se v Hnízdě ukazuje tlačítko Burzy
 //   (i tomu, kdo Burzu už otevřel); ne v tutéž návštěvu Hnízda jako průvodce.
-// - 'praniDo30': pozvánka Přání pro Mudrlanta (nest-prani-ui.js) jednou, komu se už něco vylíhlo.
+// - 'praniDo30': pozvánka Přání pro Mudrlanta (nest-prani-ui.js) jednou při nejbližším příchodu do Hnízda.
 // - 'novinkaDuel': okno Novinka: Karetní duel (app.js openNews, texty duel-nacteni.js) jednou každému hráči, i bez Hnízda.
 // - 'duelZaklady', 'duelTaktika': hrané lekce Karetního duelu (duel-lekce-ui.js). Základy se spustí samy při úplně prvním otevření
 //   duelu, Taktika se jednou nabídne po první skutečné hře.

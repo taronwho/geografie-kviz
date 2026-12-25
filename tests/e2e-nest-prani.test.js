@@ -371,6 +371,14 @@ test('Hnízdo oddíl 119: přání nových tvorů', { skip: !chromium && 'Playwr
             await context.close();
         });
     }
+    await t.test('kdo má zatím jen vejce, uvidí pozvánku při příchodu do Hnízda také', async () => {
+        const nest = { ...seeded(), c: { vejce: egg() } };
+        const { context, tab, problems } = await open({ viewport: { width: 360, height: 640 }, colorScheme: 'light', db: newDb({ admin: false }), seed: { 'mudrlant.hnizdo': JSON.stringify(nest) } });
+        await openNest(tab);
+        await tab.waitForSelector('#dialog-overlay [data-nest-prani] [data-wish-form]', { timeout: 15000 });
+        assert.deepEqual(problems, []);
+        await context.close();
+    });
     await t.test('po uzávěrce: žádná pozvánka, přání jen ke čtení', async () => {
         const db = newDb({ admin: false }); db.wishClosed = true; db.wishes = [{ id: 1, text: 'Krab', status: 'plan' }];
         const { context, tab, problems } = await open({ viewport: { width: 360, height: 640 }, colorScheme: 'light', db });
