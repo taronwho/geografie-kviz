@@ -137,7 +137,20 @@
         lak: 'vzacna', // 111 Lakovaná skříňka
         tapiserie: 'vzacna', // 112 Tapiserie
         hedvabi: 'vzacna', // 113 Hedvábný šátek
-        malachit: 'vzacna' // 114 Malachit
+        malachit: 'vzacna', // 114 Malachit
+        // Rozšíření 25. 12. 2026 (přání uživatele: víc Mega vzácných, nest-card-mega-dalsi.js), malované podklady, čísla 115–126
+        poklad: 'mega', // 115 Dračí poklad
+        ostrovy: 'mega', // 116 Létající ostrovy
+        atlantida: 'mega', // 117 Ztracená Atlantida
+        hodinar: 'mega', // 118 Stroj času
+        houby: 'mega', // 119 Houbový hvozd
+        knihovna: 'mega', // 120 Kouzelná knihovna
+        tresne: 'mega', // 121 Noc třešňových květů
+        alchymie: 'mega', // 122 Alchymická dílna
+        chram: 'mega', // 123 Chrám slunce
+        cukrarna: 'mega', // 124 Cukrové království
+        portal: 'mega', // 125 Brána světů
+        karneval: 'mega' // 126 Noční karneval
     };
     // Pořadí stylů (číslo návrhu): stejné pořadí na všech zařízeních pro los uvnitř vzácnosti a pro album
     const STYLE_NO = {
@@ -148,7 +161,9 @@
         kaleidoskop: 56, neon: 57, porcelan: 58, pavi: 59, lucerny: 60, opal: 61, smaragd: 62, ohnostroj: 63, zlatylist: 64, hranol: 65,
         lava: 66, hlubina: 67, ledovec: 68, koraly: 69, fatamorgana: 70, cernadira: 71, zatmeni: 72, supernova: 73, prstence: 74, kometa: 75,
         chrom: 76, zlato: 77, stribro: 78, platina: 79, obsidian: 80, perlet: 81, ruzovezlato: 82, karbon: 83, mramor: 84, titan: 85,
-        intarzie: 104, terakota: 105, sgrafito: 106, med: 107, svetr: 108, krajka: 109, filigran: 110, lak: 111, tapiserie: 112, hedvabi: 113, malachit: 114
+        intarzie: 104, terakota: 105, sgrafito: 106, med: 107, svetr: 108, krajka: 109, filigran: 110, lak: 111, tapiserie: 112, hedvabi: 113, malachit: 114,
+        poklad: 115, ostrovy: 116, atlantida: 117, hodinar: 118, houby: 119, knihovna: 120, tresne: 121, alchymie: 122, chram: 123,
+        cukrarna: 124, portal: 125, karneval: 126
     };
     const STYLE_IDS = Object.keys(STYLE_NO).sort((a, b) => STYLE_NO[a] - STYLE_NO[b]);
     // ===== Vaječné styly (docs/SOVICKA.md oddíl 30, přání hráče 1. 12. 2026): jen pro karty vzácných vajec, různá hnízda. Taky JEDINÁ

@@ -1,4 +1,4 @@
-// Hnízdo, oddíl 24 (docs/SOVICKA.md) v prohlížeči: všech 86 stylů sběratelské karty se vykreslí skutečným kódem hry (1080 × 1512,
+// Hnízdo, oddíl 24 (docs/SOVICKA.md) v prohlížeči: všech 98 stylů sběratelské karty se vykreslí skutečným kódem hry (1080 × 1512,
 // přibalená písma, tvor, kontrola pixelů), odhalení nové karty otočením (při „omezit pohyb“ prolnutí), šance a pojistka v okně,
 // styly karty a nasazení, leštění (výběr ze tří stylů, peříčka a úkol), album stylů karet, animované vrstvy nejvzácnějších stylů.
 // Telefon: okna se vejdou bez posouvání na 360×640 i 390×780, světle i tmavě, bez chyb a porušení CSP.
@@ -50,7 +50,7 @@ const SPEC = {
     26: ['bradaty', '', 'Severka'], 27: ['raptor', 'puvodni', 'Jantárek'], 28: ['dracek', 'levandulova', 'Ametyst'], 29: ['axolotl', 'hvezdna', 'Mlhovina'], 30: ['fenix', 'zlata', 'Slunovrat'],
     31: ['axolotl', 'hvezdna', 'Kometka'], 32: ['snezna', '', 'Stříbrnka'], 33: ['dracek', 'pulnocni', 'Hromík'], 34: ['ptakopysk', 'tyrkysova', 'Kapička'], 35: ['vyr', '', 'Kořínek']
 };
-// 35 tvorů v lese (každý v jednom z původních stylů 1–35); všech 86 stylů se kreslí na tyto tvory dokola
+// 35 tvorů v lese (každý v jednom z původních stylů 1–35); všech 98 stylů se kreslí na tyto tvory dokola
 const STYLES_N = 35;
 const ALL_NOS = Object.values(Cards.STYLE_NO).sort((a, b) => a - b);
 const TOPICS = ['hudba', 'zemepis', 'sport', 'vlajky', 'biologie', 'historie', 'mytologie', 'chemie', 'technika', 'literatura', 'film', 'architektura'];
@@ -144,17 +144,17 @@ const openPocket = async (tab, style) => {
 };
 const openNest = async (tab) => { await tab.click('[data-action="nest-open"]'); await tab.waitForSelector('[data-nest-screen="nest"] [data-nest-inv]'); };
 
-test('Hnízdo oddíl 24: 86 stylů karty, odhalení, šance a pojistka, styly karty, leštění, album stylů', { skip: !chromium && 'Playwright není nainstalovaný' }, async (t) => {
+test('Hnízdo oddíl 24: 98 stylů karty, odhalení, šance a pojistka, styly karty, leštění, album stylů', { skip: !chromium && 'Playwright není nainstalovaný' }, async (t) => {
     const server = await startServer();
     const origin = `http://127.0.0.1:${server.address().port}`;
     const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
     t.after(async () => { await browser.close(); server.close(); });
     const open = opener(browser, origin);
 
-    await t.test('všech 86 stylů skutečným kódem hry: 1080 × 1512, písma, tvor, pestrost a barva pozadí podle návrhu', async () => {
+    await t.test('všech 98 stylů skutečným kódem hry: 1080 × 1512, písma, tvor, pestrost a barva pozadí podle návrhu', async () => {
         const { context, tab, problems } = await open({ state: seeded({ reveal: '' }) });
         const ids = await tab.evaluate(() => Object.values(window.MudrlantNestCard.CARD_STYLES).filter(s => !s.egg).sort((a, b) => a.no - b.no).map(s => s.id));
-        assert.equal(ids.length, 86);
+        assert.equal(ids.length, 98);
         assert.deepEqual(ids, ALL_NOS.map(n => STYLE_OF[n]));
         for (const n of ALL_NOS) {
             const style = STYLE_OF[n];
@@ -402,6 +402,8 @@ test('Hnízdo oddíl 24: 86 stylů karty, odhalení, šance a pojistka, styly ka
         const { context, tab, problems } = await open({ state: seeded({ reveal: '' }), viewport: { width: 390, height: 780 }, reducedMotion: 'no-preference' });
         const live = await tab.evaluate(() => Object.fromEntries(Object.values(window.MudrlantNestCard.CARD_STYLES).filter(s => s.live).map(s => [s.id, s.live])));
         assert.deepEqual(live, { polarni: 'aurora', jantar: 'amber', geoda: 'geode', klenot: 'cosmic', koruna: 'sun', mlhovina: 'nebula', zrcadla: 'mirror', bourka: 'storm', vodopad: 'falls', strom: 'tree',
+            // 25. 12. 2026: dvanáct nových Mega vzácných, každý má svou vrstvu
+            poklad: 'dragon', ostrovy: 'isles', atlantida: 'sunken', hodinar: 'clock', houby: 'shroom', knihovna: 'library', tresne: 'sakura', alchymie: 'alchemy', chram: 'temple', cukrarna: 'candy', portal: 'portal', karneval: 'fair',
             // 6. 12. 2026: nové Extrémně a Neuvěřitelně vzácné styly mají společnou vrstvu glint, Luxusní kovový odlesk lux
             ...Object.fromEntries(['lava', 'hlubina', 'ledovec', 'koraly', 'fatamorgana', 'cernadira', 'zatmeni', 'supernova', 'prstence', 'kometa'].map(id => [id, 'glint'])),
             ...Object.fromEntries(Cards.stylesIn('luxus').map(id => [id, 'lux'])),
@@ -435,7 +437,7 @@ test('Hnízdo oddíl 30: karty vzácných vajec a karty fází', { skip: !chromi
     t.after(async () => { await browser.close(); server.close(); });
     const open = opener(browser, origin);
 
-    await t.test('28 vaječných stylů a všech 86 běžných stylů nakreslí kartu vejce; karta fáze ve stylech kreslí tvora v té fázi', async () => {
+    await t.test('28 vaječných stylů a všech 98 běžných stylů nakreslí kartu vejce; karta fáze ve stylech kreslí tvora v té fázi', async () => {
         const state = seeded({ reveal: '' });
         state.c.vz = rareEgg({ w: 'sklad', st: ago(1), ke: { e: { d: ago(1), s: 'mechove', t: 'obycejna', v: 1 } } });
         state.c.le = rareEgg({ eg: { s: 'balvanove', c: 'kremova' }, sp: 'noh', w: 'sklad', st: ago(1), ke: { e: { d: ago(1), s: 'zlate', t: 'legendarni', v: 1 } } });

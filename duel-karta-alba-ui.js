@@ -27,9 +27,9 @@
     // Styly podle toho, o kolik se karta v nízké podobě (ruka o dvou řadách) posune nahoru, v půlkách em (karta má na výšku 28 em)
     const MISTA = {
         1: 'mraz hologram', 3: 'kolaz linoryt akvarium mozaika chrom zlato stribro platina obsidian perlet ruzovezlato karbon mramor titan',
-        4: 'folie znamka geoda', 5: 'souhvezdi akvarel razba klenot neon',
-        6: 'louka nebe drevo jantar koruna mlhovina zrcadla strom hory more snih pole noc tabule kaleidoskop pavi lucerny opal smaragd ohnostroj zlatylist hranol lava hlubina ledovec koraly fatamorgana cernadira zatmeni supernova prstence kometa med krajka lak tapiserie hedvabi',
-        7: 'cokolada les papir modrotisk ubrus origami lidovy intarzie terakota sgrafito filigran malachit', 11: 'vysivka vitraz porcelan svetr',
+        4: 'folie znamka geoda', 5: 'souhvezdi akvarel razba klenot neon alchymie',
+        6: 'louka nebe drevo jantar koruna mlhovina zrcadla strom hory more snih pole noc tabule kaleidoskop pavi lucerny opal smaragd ohnostroj zlatylist hranol lava hlubina ledovec koraly fatamorgana cernadira zatmeni supernova prstence kometa med krajka lak tapiserie hedvabi poklad ostrovy hodinar houby knihovna cukrarna karneval',
+        7: 'cokolada les papir modrotisk ubrus origami lidovy intarzie terakota sgrafito filigran malachit atlantida chram tresne portal', 11: 'vysivka vitraz porcelan svetr',
         12: 'bourka vodopad', 13: 'polarni', 15: 'kronika'
     };
     const PLACE = Object.fromEntries(Object.entries(MISTA).flatMap(([up, ids]) => ids.split(' ').map(id => [id, Number(up)])));

@@ -16,7 +16,7 @@ const ROOT = path.join(__dirname, '..');
 const OUT = path.join(__dirname, 'duel-karty-mereni.json');
 const ORIGIN = 'https://geo.test';
 const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
-const SCRIPTS = ['nest-cards.js', 'nest-card.js', 'nest-card-styles.js', 'nest-card-mega.js', 'nest-card-more.js', 'nest-card-luxus.js', 'nest-card-dalsi.js', 'nest-card-eggs.js'];
+const SCRIPTS = ['nest-cards.js', 'nest-card.js', 'nest-card-styles.js', 'nest-card-mega.js', 'nest-card-mega-dalsi.js', 'nest-card-more.js', 'nest-card-luxus.js', 'nest-card-dalsi.js', 'nest-card-eggs.js'];
 const PAGE = `<!DOCTYPE html><html lang="cs"><head><meta charset="utf-8"><link rel="stylesheet" href="/styles.css"></head><body>${SCRIPTS.map(src => `<script src="/${src}"></script>`).join('')}</body></html>`;
 const SPECIES = ['kalous', 'labut', 'chameleon', 'fenix'];
 const PAIRS = [['Hůj', 'Šég'], ['Bělíčjk', 'Šypůňgá'], ['Mudrlantíjek', 'Šípkorožegůň']];
