@@ -121,6 +121,32 @@ test('dvě zařízení: stejná hra jednou, různé hry se seřadí podle konce 
     assert.equal(feathers(one), 54);
 });
 
+test('strop materiálu platí i po sloučení: tři výhry ze dvou nebo tří zařízení dají 5 kusů jako jeden telefon', () => {
+    const start = player();
+    const mats = (state) => Nest.matsOn(state, at(0), 'dobyvani');
+    const one = series(start, 0, [{ hour: 10 }, { hour: 11 }, { hour: 12 }]).state;
+    assert.deepEqual([mats(one), feathers(one)], [5, 54]);
+    const phone = series(start, 0, [{ hour: 10 }, { hour: 11 }], 'telefon').state;
+    const other = play(tablet(start), 0, 'tablet', { hour: 12 }).state;
+    assert.equal(mats(phone) + mats(other), 6);
+    const both = [merged(phone, other, 0), merged(other, phone, 0)];
+    for (const state of both) {
+        assert.deepEqual([mats(state), feathers(state), games(state).length], [5, 54, 3]);
+        assert.deepEqual([mats(merged(state, phone, 0)), mats(merged(tablet(state), other, 0)), feathers(merged(state, other, 0))], [5, 5, 54], 'další sloučení nic nevrátí');
+    }
+    assert.deepEqual(both[0].g, both[1].g);
+    // Každá hra na jiném zařízení, v každém pořadí stejně
+    const sides = ['a', 'b', 'c'].map((id, k) => play(Nest.parse({ ...copy(start), me: `z${id}` }), 0, id, { hour: 10 + k }).state);
+    const orders = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]].map(([x, y, z]) => merged(merged(sides[x], sides[y], 0), sides[z], 0));
+    for (const state of orders) assert.deepEqual([mats(state), feathers(state), state.g], [5, 54, orders[0].g]);
+    // Plná zásoba: místo kusů peříčka, i ta jen za pět kusů
+    const full = player({ ...built(), g: { 'test|vse': { d: at(-2), i: { zizalky: 60 } } } });
+    const alone = series(full, 0, [{ hour: 10 }, { hour: 11 }, { hour: 12 }]).state;
+    const left = series(full, 0, [{ hour: 10 }, { hour: 11 }], 'telefon').state;
+    const right = play(tablet(full), 0, 'tablet', { hour: 12 }).state;
+    for (const state of [merged(left, right, 0), merged(right, left, 0)]) assert.deepEqual([feathers(state), feathers(state) - feathers(full)], [feathers(alone), 24 + 18 + 12 + 6]);
+});
+
 test('starší aplikace odměny jen přenese: po sčítání starých dnů ani po uložení nic neubude', () => {
     const { state } = series(player(), 0, Array(3).fill({}));
     const saved = Nest.parse(copy(state));

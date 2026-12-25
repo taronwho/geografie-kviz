@@ -136,7 +136,7 @@ test('Odměny do Hnízda: milníky se odhalí jeden po druhém a jsou v Hnízdě
     assert.deepEqual(seen.filter(x => x[0] !== 'vejce').map(x => x[1]), ['Olivový balíček', 'Korálový balíček']);
     const state = await nestNow(tab);
     for (const key of ['duel-vejce|2026-12', `liga|duel-${MONDAY}`, 'liga|duel-2026-q4']) assert.ok(state.g[key] || (state.bal || {})[key], `${key} je v Hnízdě`);
-    assert.ok(state.c['dv-2026-12'], 'vejce je v Hnízdě');
+    assert.ok(state.c[state.g['duel-vejce|2026-12'].e], 'vejce je v Hnízdě');
     await tab.click('[data-duel-act="other-foe"]');
     await tab.waitForSelector('[data-duel="vyber"]');
     assert.equal(plain(await tab.innerText('.dg-week')), 'Všechny odměny za výhry máš Další přijdou s novým týdnem');
@@ -192,6 +192,54 @@ test('Odměny do Hnízda: hra dohraná při zavřené aplikaci, odchod před odh
     assert.equal(await none.tab.$('.dv-foe-nest, .dg-week'), null);
     assert.deepEqual([...late.problems, ...quick.problems, ...none.problems], []);
     await none.context.close();
+});
+
+test('Odměny do Hnízda: nové zařízení, účet při hře neodpovídá. Odměna počká, výsledek to řekne a po načtení Hnízda přijde jednou', { skip, timeout: 120000 }, async (t) => {
+    const browser = await launch();
+    t.after(() => browser.close());
+    // Účet Hnízdo má, zařízení je prázdné a server zatím vrací chybu
+    const account = { down: true, asked: 0, data: { hnizdo: nestWith({ week: 1 }) }, rev: 1 };
+    const server = async (context) => {
+        await clock(context);
+        await context.route('https://proj.supabase.co/rest/v1/bonus_progress**', route => { account.asked += 1; return account.down ? route.fulfill({ status: 503, json: {} }) : route.fulfill({ json: [{ data: account.data, rev: account.rev }] }); });
+        await context.route('https://proj.supabase.co/rest/v1/rpc/bonus_progress_save', route => { const { p_data: data, p_rev: rev } = route.request().postDataJSON(); if (account.down || rev !== account.rev) return route.fulfill({ json: null }); Object.assign(account, { data, rev: rev + 1 }); return route.fulfill({ json: account.rev }); });
+    };
+    const { context, tab, problems } = await play(browser, { nest: null, before: server });
+    const had = Nest.balance(Nest.parse(account.data.hnizdo)).feathers;
+    for (let i = 0; i < 100 && !account.asked; i++) await tab.waitForTimeout(100);
+    assert.ok(account.asked > 0, 'aplikace se účtu zeptala a dostala chybu');
+    await P.openDuel(tab);
+    await strike(tab);
+    await settled(tab);
+    assert.equal(await row(tab), 'Odměna do Hnízda dorazí, až se Hnízdo načte z účtu.');
+    await calm(tab);
+    await P.assertFits(tab, 'odměna čeká');
+    await shot(tab, 'vysledek-ceka');
+    assert.equal((await read(tab, 'duel')).nest.length, 1);
+    // Zavřít výsledek ani otevřít duel znovu odměnu nezahodí
+    await tab.click('[data-duel-act="other-foe"]');
+    await tab.waitForSelector('[data-duel="vyber"]');
+    await tab.reload();
+    await nav.waitForHome(tab);
+    await P.openDuel(tab);
+    await tab.waitForSelector('[data-duel="vyber"]');
+    assert.equal((await read(tab, 'duel')).nest.length, 1);
+    // Server už odpovídá: Hnízdo se stáhne a odměna do něj přijde
+    account.down = false;
+    await tab.reload();
+    await nav.waitForHome(tab);
+    await tab.waitForFunction(() => Object.keys((JSON.parse(localStorage.getItem('mudrlant.hnizdo') || '{}')).c || {}).length > 1, null, { timeout: 20000 });
+    await P.openDuel(tab);
+    assert.match(plain(await tab.textContent('[data-toast-text]')), /^Z duelů máš do Hnízda 24 peříček a 4 věci\.$/);
+    const state = await nestNow(tab);
+    assert.deepEqual([Nest.balance(state).feathers, state.dv[TODAY].length, (await read(tab, 'duel')).nest], [had + 24, 1, undefined]);
+    await tab.reload();
+    await nav.waitForHome(tab);
+    await P.openDuel(tab);
+    await tab.waitForSelector('[data-duel="vyber"]');
+    assert.equal(Nest.balance(await nestNow(tab)).feathers, had + 24, 'podruhé nic');
+    assert.deepEqual(problems, []);
+    await context.close();
 });
 
 const SCREENS = [[360, 640], [390, 780]].flatMap(([width, height]) => ['light', 'dark'].map(colorScheme => ({ viewport: { width, height }, colorScheme, name: `${width}-${colorScheme === 'dark' ? 'tmavy' : 'svetly'}` })));

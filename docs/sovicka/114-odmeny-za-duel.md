@@ -40,7 +40,11 @@ databáze se nemění.
 - Počítá se nejvýš 5 výher denně, každá odměna přijde jednou za období. Výhry se počítají ode dne nasazení, starší se nedopočítávají.
 - **Šance** se nemění: vejce bere `STREAK_RARE_SUPER`, Olivový balíček má šance Pískového za Čistý den, Korálový Tyrkysového za Diamant
   (`nest-karty.js` `DUEL_PACKS`). Mudrlant je na Burze ani v dárku nenabízí, proto nejsou v `LEAGUE_PACKS`.
-- **Plný sklad:** vejce počká jako u série (oddíl [107](107-hlidani-sklad-datum.md)), nárok drží klíč `ceka|duel-vejce|RRRR-MM`.
+- **Vejce každého hráče je jiné:** jeho číslo je `dv-RRRR-MM-<otisk semínka Hnízda>` (`eggId`), jako u vejce za sérii. Dvě zařízení téhož hráče
+  ho mají stejné, takže přijde jednou. S vejcem za tentýž měsíc od někoho jiného (dar, výměna, Burza) se nikdy nespojí. Že je milník
+  vyplacený, řekne klíč odměny, ne to, jestli takové vejce v Hnízdě je.
+- **Plný sklad:** vejce počká jako u série (oddíl [107](107-hlidani-sklad-datum.md)), nárok drží klíč `ceka|duel-vejce|RRRR-MM`. Nikdy nepropadne:
+  `settleDuel` prochází čekající klíče (`eggWaits`), protože výhry se po konci dalšího čtvrtletí smažou.
 - **Obaly** jsou z existujícího obrázku jinou barvou (`.hn-pack-tint-duel`, `.hn-pack-tint-duelq`), nový obrázek není.
 
 ### Jak se to ukládá (`nest-duel-odmeny.js`)
@@ -62,8 +66,20 @@ databáze se nemění.
 
 Pořadí je Hnízdo, zápis, že je hra vyplacená, Odvaha a XP. Hnízdo pozná hru podle čísla, proto může jít první: když se aplikace zavře uprostřed,
 do Hnízda příště nic navíc nepřijde a XP se nepřičtou dvakrát. Hra patří do dne, kdy skončila (`due.at`, u hry proti člověku čas ze serveru).
-V novém zařízení se neví, jestli účet Hnízdo má, dokud se nestáhne. Hra pak počká v uložení duelu toho účtu (`nest`) a přijde při dalším
-otevření duelu, do svého dne.
+
+**Odměna, kterou teď zapsat nejde, počká** v uložení duelu toho účtu (`nest`, nejvýš 60 her) a přijde do svého dne při dalším otevření nebo
+opuštění duelu. Okno výsledku místo věcí řekne „Odměna do Hnízda dorazí, až se Hnízdo načte z účtu.“ Rozhoduje `nestLater` v `app.js` přes
+`nestUcty.waits`, stejně pro duel i Dobývání:
+
+| Kdy čeká | Proč |
+|---|---|
+| V novém zařízení se ještě neví, jestli účet Hnízdo má | ptá se přímo na účet (`unknown`), ne na hlášku na Dnes: ta to po 6 sekundách nebo po chybě synchronizace vzdá |
+| Na řadě je Hnízdo jiného účtu | druhá karta prohlížeče mezitím přihlásila někoho jiného, nebo se účet vyměnil při otevřeném duelu |
+| Běží zkouška vývojáře | Hnízdo v zařízení je zkušební |
+| Zápis skončil chybou | plné úložiště nebo chyba při kreslení, stejnou hru Hnízdo pozná podle čísla a podruhé nic nepřidá |
+
+Kdo hraje bez účtu, dostane odměnu hned, i po odhlášení. Čekající hry nepřihlášeného hráče převezme účet, který se přihlásí, i když má v zařízení
+svoje uložení duelu (`adopt` v `duel-nacteni.js`). Hlídá `tests/hnizdo-odmeny-cekani.test.js`.
 
 ### Co hráč vidí (`duel-hnizdo-ui.js`, `nest-duel-odmeny-ui.js`)
 
@@ -122,7 +138,8 @@ S Dobýváním (stejný výpočet, bez duelu):
 - **Poslední místo** a hra, kterou server neodmění (moc krátká ve dvou, bez dobytí, skoro neodehraná, čtvrtá za den), nedá nic. Rozhoduje
   odpověď serveru, hranice se v aplikaci podruhé nepočítají.
 - **Strop:** 3 hry denně i pro hry aspoň na 12 hodin, které se do denních XP nepočítají, a vlastní strop 5 kusů materiálu denně
-  (`MAT_SOURCE_CAP.dobyvani`). Nejvýš tedy 54 peříček denně. Když už není co stavět, je místo materiálu běžná věc.
+  (`MAT_SOURCE_CAP.dobyvani`). Nejvýš tedy 54 peříček denně. Když už není co stavět, je místo materiálu běžná věc. Strop platí i po
+  sloučení dvou zařízení, která hrála každé zvlášť: kusy navíc ubere `rankConquest` u nejpozdější hry dne.
 - **Výhry do týdne** se z Dobývání nepočítají, milníky jsou jen za duel.
 
 **Klíč** je `<den>|dobyvani|<čas konce>-<místo><kusy>-<podíl>-<číslo hry>`. Pořadí v něm není, spočítá ho `rankConquest` ze všech her dne podle
@@ -155,4 +172,17 @@ zavře hned po zápisu do Hnízda, odměna v něm zůstane a chybí jen XP. Žá
 ale do Hnízda nic nepřišlo, je tam krátká věta proč. Poslední místo má větu „Za poslední místo nejsou XP ani věci do Hnízda.“ Nápověda ke hře to
 říká jednou větou na záložce Body.
 
-Testy: `tests/dobyvani-hnizdo-odmeny.test.js` (čísla, dvě zařízení, výpadky, účty, schéma 108) a `tests/e2e-conquest.test.js` (okno výsledku).
+Testy: `tests/dobyvani-hnizdo-odmeny.test.js` (čísla, dvě zařízení, výpadky, účty, schéma 108), `tests/hnizdo-odmeny-cekani.test.js` (nové zařízení,
+dvě karty prohlížeče, chyba zápisu) a `tests/e2e-conquest.test.js` (okno výsledku).
+
+### Známé věci, které zůstávají
+
+- **Dluh peříček po sloučení:** když dvě zařízení bez sítě odehrají každé celý den a peříčka hned utratí, platí po sloučení jen pět her dne a
+  útraty z obou. Zůstatek může vyjít pod nulu. Hnízdo pak ukazuje 0 a první další peříčka dluh nejdřív srovnají. Stejně to mají ostatní
+  hry s denním stropem.
+- **Posunuté datum bez účtu:** kdo hraje bez přihlášení a posouvá si datum v telefonu, nasbírá výhry „v jiných“ měsících a s nimi víc vzácných vajec
+  a balíčků. Každé vejce ho pořád stojí 20 vyhraných her a každé období platí jednou. `undoFuture` (`nest-usazeni.js`) výhry, vejce ani balíčky z
+  budoucích dnů nevrací. Přihlášeným hlídá datum server (oddíl 107). Oprava by musela měnit výhry, vejce i obsah balíčků na obou stranách
+  slučování, poctivému hráči se špatným datem by brala odměny a posun do minulosti stejně nepozná.
+- **Stará verze aplikace** otevře Olivový balíček jako ligový, tedy i s nabídkou vejce. Týká se jen zařízení, které se ještě neaktualizovalo a
+  balíček dostalo sloučením z novějšího.
