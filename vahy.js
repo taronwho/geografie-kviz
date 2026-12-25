@@ -2,7 +2,8 @@
 // stejnou vlastností (jiné státy), každou nejvýš jednou, a snaží se, aby součet byl co nejblíž cíli. Čísla jsou skrytá, hráč má tři
 // zkušební zvážení: váha se nakloní podle rozdílu (při skoro stejné váze se jen zachvěje). Pak potvrdí a ukážou se všechna čísla.
 // Hodnotí se jen přesnost (odchylka |součet − cíl| / cíl) a výsledek se porovná s nejlepší kombinací, kterou nabízené karty dovolí.
-// Váhy dne: jedno zadání denně stejné pro všechny (semínko = pražský den, pevný seznam vlastností), 10 karet. Volná hra: Lehká 6,
+// Váhy dne: jedno zadání denně stejné pro všechny (semínko = pražský den, pevný seznam vlastností), od 26. 12. 2026
+// 8 karet jen z ručně vybraných známých věcí (vahy-zname.js), dřív 10. Volná hra: Lehká 6,
 // Střední 8, Těžká 10 karet. Vlastnosti jsou jen sčítatelná čísla z dat témat (obyvatelé, rozlohy, délky, hmotnosti, kapacity, díly,
 // výkon a další), roky, pořadí ani tvrdost ne. Vlastnosti, které už mají otázky Seřaď (numeric-questions.js SPECS), berou stejný výběr
 // spolehlivých položek (base), ostatní mají vlastní filtr tady.
@@ -12,10 +13,11 @@
 // Testy: tests/vahy.test.js (na skutečných datech). Popis: docs/sovicka/64-vahy.md.
 (function (root, factory) {
     const isNode = typeof module === 'object' && module.exports;
-    const api = factory(isNode ? require('./quiz-core.js') : root.MudrlantCore, isNode ? require('./numeric-questions.js') : root.MudrlantNumeric);
+    const api = factory(isNode ? require('./quiz-core.js') : root.MudrlantCore, isNode ? require('./numeric-questions.js') : root.MudrlantNumeric,
+        isNode ? require('./vahy-zname.js') : root.MudrlantVahyZname);
     if (isNode) module.exports = api;
     else root.MudrlantVahy = api;
-})(typeof self !== 'undefined' ? self : this, (core, Numeric) => {
+})(typeof self !== 'undefined' ? self : this, (core, Numeric, Zname) => {
     'use strict';
     const { shuffle, normalizeAnswer, createSeededRandom } = core;
 
@@ -68,10 +70,13 @@
     // (los), good = kolik kombinací smí mít odchylku do 5 % (ani moc lehké, ani náhoda), best = nejvyšší odchylka nejlepší kombinace
     // (zkouší se postupně: nejdřív do 1 %, když se zadání nesestaví, povolí se víc)
     const LEVELS = {
-        easy: { id: 'easy', title: 'Lehká', cards: 6, known: true, minRatio: 1.3, near: false, sizes: [2, 2, 3, 3, 3, 4], good: [2, 8], best: [0.01, 0.015, 0.02], xp: 6, note: '6 závaží, čísla daleko od sebe' },
+        easy: { id: 'easy', title: 'Lehká', cards: 6, known: true, listed: true, minRatio: 1.3, near: false, sizes: [2, 2, 3, 3, 3, 4], good: [2, 8], best: [0.01, 0.015, 0.02], xp: 6, note: '6 závaží, čísla daleko od sebe' },
         medium: { id: 'medium', title: 'Střední', cards: 8, known: true, minRatio: 1.12, near: false, sizes: [2, 3, 3, 4, 4, 5], good: [2, 14], best: [0.01, 0.015], xp: 8, note: '8 závaží' },
         hard: { id: 'hard', title: 'Těžká', cards: 10, known: false, minRatio: 1.03, near: true, sizes: [3, 3, 4, 4, 5, 5], good: [2, 20], best: [0.01, 0.015], xp: 10, note: '10 závaží, méně známé, čísla blízko u sebe' },
-        daily: { id: 'daily', title: 'Váhy dne', cards: 10, known: true, minRatio: 1.08, near: false, sizes: [2, 3, 3, 4, 4, 5], good: [2, 20], best: [0.01, 0.015], xp: 0, note: '10 závaží, stejné pro všechny' }
+        daily: { id: 'daily', title: 'Váhy dne', cards: 10, known: true, minRatio: 1.08, near: false, sizes: [2, 3, 3, 4, 4, 5], good: [2, 20], best: [0.01, 0.015], xp: 0, note: '10 závaží, stejné pro všechny' },
+        // Váhy dne od 26. 12. 2026 (přání uživatele: opravdu známé věci): jen ručně vybrané položky (listed, vahy-zname.js), nikdy méně
+        // známé, osm závaží a čísla dál od sebe
+        zname: { id: 'zname', title: 'Váhy dne', cards: 8, known: true, listed: true, minRatio: 1.15, small: 0.25, near: false, sizes: [2, 2, 3, 3, 3, 4], good: [2, 12], best: [0.01, 0.015, 0.02], xp: 0, note: '8 závaží, stejné pro všechny' }
     };
     const LEVEL_IDS = ['easy', 'medium', 'hard'];
     // Kolik zadání (cíl a sada karet) se zkusí na jeden stupeň povolení, než se povolí další
@@ -101,6 +106,8 @@
         const value = Math.max(0, dev) * 100;
         return `${num(value, value < 1 ? 2 : 1)}${NBSP}%`;
     };
+    // Přibližné hodnoty vlastních dat (vahy-zname.js): vždy s „asi“
+    const about = (format) => (value) => `asi ${format(value)}`;
     const UNITS = {
         people: counted(['obyvatel', 'obyvatelé', 'obyvatel']),
         seats: counted(['divák', 'diváci', 'diváků']),
@@ -114,6 +121,9 @@
         mkm: (value) => (value < 1000 ? `${num(value)}${NBSP}m` : `${num(value / 1000, 2)}${NBSP}km`),
         // Hmotnost: od tuny v tunách
         kg: (value) => (value >= 1000 ? `${num(value / 1000, 2)}${NBSP}t` : `${num(value, value < 10 ? 2 : value < 100 ? 1 : 0)}${NBSP}kg`),
+        akg: about((value) => (value >= 1000 ? `${num(value / 1000, 2)}${NBSP}t` : value < 1 ? `${num(value * 1000)}${NBSP}g` : `${num(value, 1)}${NBSP}kg`)),
+        adays: about(counted(['den', 'dny', 'dní'])),
+        kcal: about((value) => `${num(value)}${NBSP}kcal`),
         // Relativní atomová hmotnost (u)
         u: (value) => `${num(value, value < 10 ? 3 : 2)}${NBSP}u`,
         mw: (value) => `${num(value)}${NBSP}MW`,
@@ -134,6 +144,16 @@
             }
             return [total >= 60 ? `${Math.floor(total / 60)}${NBSP}min` : '', total % 60 || total < 60 ? `${total % 60}${NBSP}s` : ''].filter(Boolean).join(' ');
         }
+    };
+
+    // Krátké číslo na malé cedulce závaží: bez „asi“ a bez slova, které už říká otázka (obyvatel, diváků, stran); od milionu v milionech
+    const WORD_UNITS = ['people', 'seats', 'athletes', 'episodes', 'years', 'pieces', 'pages', 'adays'];
+    const shortValue = (unit, value) => {
+        if (WORD_UNITS.includes(unit) || (unit === 'km2' && value >= 1e6)) {
+            if (value >= 1e9) return `${num(value / 1e9, 2)}${NBSP}mld.`;
+            return value >= 1e6 ? `${num(value / 1e6, 1)}${NBSP}mil.` : num(Math.round(value));
+        }
+        return UNITS[unit](value).replace(/^asi /, '');
     };
 
     // --- Vlastnosti ---
@@ -181,6 +201,16 @@
     // 1 kg (u pěvců asi desetina skutečné hmotnosti), mluvčí jazyků (míchaní rodilí a všichni mluvčí), cestující na letištích (různé
     // roky), průměry vesmírných těles (jen 41 položek, zadání se většinou nedá sestavit), olympijská zlata (malá celá čísla, moc
     // trefných kombinací), délka filmů (jen 40 až 250 minut: chybí malé i velké návnady a skoro každá dvojice je „dobrá“)
+    // Vzdálenost vzduchem od středu Prahy v km (koule o poloměru 6 371 km), celé kilometry
+    const fromPrague = (item) => {
+        if (!Number.isFinite(item.la) || !Number.isFinite(item.lo) || item.q === 'Q1085') return null;
+        const rad = (deg) => deg * Math.PI / 180;
+        const [a, b] = [rad(50.088), rad(item.la)];
+        const h = Math.sin((b - a) / 2) ** 2 + Math.cos(a) * Math.cos(b) * Math.sin(rad(item.lo - 14.421) / 2) ** 2;
+        return Math.round(2 * 6371 * Math.asin(Math.sqrt(h)));
+    };
+    const czech = (item) => (item.co || []).includes('Q213');
+    const lower = (name) => name.charAt(0).toLowerCase() + name.slice(1);
     const PROPS = [
         // Zeměpis
         { id: 'zemepis-stat-obyvatele', topic: 'zemepis', category: 'stat', key: 'pop', unit: 'people', base: 'zemepis-stat-obyvatele',
@@ -239,6 +269,7 @@
             title: 'Trvání států minulosti', ask: (name) => `Které státy minulosti trvaly dohromady tak dlouho jako ${name}?` },
         // Architektura
         { id: 'architektura-mrakodrapy-vyska', topic: 'architektura', category: 'mrakodrapy', key: 'h', unit: 'm', base: 'architektura-mrakodrapy-vyska', detail: detailOf('city'),
+            short: (name) => name.replace('Rozhledna a televizní vysílač Praděd', 'Vysílač Praděd'),
             title: 'Výška mrakodrapů a věží', ask: (name) => `Které stavby by postavené na sebe měřily tolik co ${name}?` },
         { id: 'architektura-mosty-delka', topic: 'architektura', category: 'mosty', key: 'len', unit: 'mkm', base: 'architektura-mosty-delka', detail: detailOf('city'),
             title: 'Délka mostů a tunelů', ask: (name) => `Které mosty a tunely jsou dohromady stejně dlouhé jako ${name}?` },
@@ -301,7 +332,19 @@
                 a330: ['Q6478', 'Q21814460'], c130: ['Q182027', 'Q1187536', 'Q431231'], f15: ['Q29251', 'Q844500'], il76: ['Q142549', 'Q182617'],
                 ah1: ['Q219629', 'Q2419137'], dc3: ['Q190211', 'Q714326'], dc9: ['Q221414', 'Q207400'], mig29: ['Q130681', 'Q220529'], su27: ['Q173680', 'Q459133']
             }),
-            title: 'Vyrobená letadla', ask: (name) => `Kterých letadel se vyrobilo dohromady tolik kusů jako ${name}?` }
+            title: 'Vyrobená letadla', ask: (name) => `Kterých letadel se vyrobilo dohromady tolik kusů jako ${name}?` },
+        // Od 26. 12. 2026 (přání uživatele: známé věci, které jde odhadnout). Vlastní data (own) jsou ve vahy-zname.js, z dat témat se
+        // k nim nic nebere. Vzdálenosti se počítají ze souřadnic měst
+        { id: 'biologie-zvirata-hmotnost', topic: 'biologie', category: 'zvirata', key: 'v', unit: 'akg', own: 'zvirata',
+            title: 'Hmotnost zvířat', ask: (name) => `Která zvířata váží dohromady tolik co ${lower(name)}?` },
+        { id: 'biologie-brezost-delka', topic: 'biologie', category: 'brezost', key: 'v', unit: 'adays', own: 'brezost',
+            title: 'Jak dlouho se čeká mládě', ask: (name) => `Která zvířata čekají mládě dohromady tak dlouho jako ${lower(name)}?` },
+        { id: 'jidlo-kalorie', topic: 'jidlo', category: 'jidlo', key: 'v', unit: 'kcal', own: 'jidlo',
+            title: 'Kalorie ve 100 g', ask: (name) => `Které potraviny mají ve 100 g dohromady tolik kalorií jako ${lower(name)}?` },
+        { id: 'zemepis-svet-od-prahy', topic: 'zemepis', category: 'mesto', value: fromPrague, unit: 'km', detail: countriesOf, filter: (item) => !czech(item),
+            title: 'Světová města od Prahy', ask: (name) => `Která města jsou od Prahy vzduchem dohromady tak daleko jako ${name}?` },
+        { id: 'zemepis-cesko-od-prahy', topic: 'zemepis', category: 'mesto', value: fromPrague, unit: 'km', filter: (item) => czech(item) && fromPrague(item) >= 15,
+            title: 'Česká města od Prahy', ask: (name) => `Která města jsou od Prahy vzduchem dohromady tak daleko jako ${name}?` }
     ];
     const PROP_BY_ID = new Map(PROPS.map(prop => [prop.id, prop]));
     const TOPIC_IDS = [...new Set(PROPS.map(prop => prop.topic))];
@@ -373,6 +416,18 @@
             ['zemepis-ostrov-obyvatele', 'zemepis-stat-rozloha', 'zemepis-more-rozloha', 'zemepis-mesto-obyvatele', 'zemepis-np-rozloha',
                 'zemepis-stat-obyvatele', 'zemepis-hora-vyska', 'zemepis-jezero-rozloha', 'zemepis-ostrov-rozloha', 'zemepis-reka-delka']
         ]
+    }, {
+        // Od 26. 12. 2026 (přání uživatele 25. 12. 2026: „měly by tam fakt známý věci“): jen vlastnosti, které jde odhadnout, a v nich
+        // jen ručně vybrané položky (level zname). Vypadly regiony, látky, prvky, obrazy, hudba, státy minulosti, elektrárny, letadla,
+        // moře, jezera, parky, obyvatelé ostrovů, stadiony a olympiády (zůstávají ve volné hře). Zeměpis je ob den, sousední dny jsou
+        // vždy z jiného tématu. Cíl dne se bere z pevného pořadí (turn), takže se vrátí, až se vystřídají ostatní
+        from: '2026-12-26', level: 'zname',
+        topics: [
+            ['biologie-zvirata-hmotnost'], ['zemepis-stat-obyvatele'], ['jidlo-kalorie'], ['zemepis-svet-od-prahy'], ['biologie-psi-hmotnost'],
+            ['zemepis-reka-delka'], ['architektura-mrakodrapy-vyska', 'technika-lode-delka'], ['zemepis-stat-rozloha'], ['film-serialy-dily'], ['zemepis-cesko-od-prahy'],
+            ['biologie-pravek-delka'], ['zemepis-hora-vyska'], ['literatura-dila-strany'], ['zemepis-mesto-obyvatele'], ['biologie-brezost-delka'],
+            ['zemepis-ostrov-rozloha'], ['architektura-mosty-delka']
+        ]
     }];
     // Plán platný v daný den (poslední, který už začal), null = dny před 21. 12. 2026 (DAILY_SPECS)
     const dailyPlan = (day) => DAILY_PLANS.filter(plan => dayNumber(plan.from) <= dayNumber(day)).pop() || null;
@@ -397,6 +452,13 @@
         const index = dayNumber(day) - dayNumber(plan.from);
         const period = plan.topics.length * Math.max(...plan.topics.map(specs => specs.length));
         return [...new Set(Array.from({ length: period }, (_, step) => planSpec(plan, index + step)))];
+    };
+    // Kolikátý den plánu hraje tuhle vlastnost (0 = poprvé): podle toho se od plánu 26. 12. 2026 střídají cíle
+    const dailyTurn = (day, specId) => {
+        const plan = dailyPlan(day);
+        const index = plan ? dayNumber(day) - dayNumber(plan.from) : 0;
+        const row = plan ? plan.topics.findIndex(specs => specs.includes(specId)) : 0;
+        return plan ? Math.floor((index - row + plan.topics.length - 1) / plan.topics.length / plan.topics[row].length) : 0;
     };
     const dailySeed = (day, specId) => `vahy|${day}|${specId}`;
 
@@ -499,7 +561,7 @@
     const decoysFor = (cards, pool, t, level, rng) => {
         const need = level.cards - cards.length;
         const big = within(pool, t * 1.3, t * 4);
-        const small = within(pool, t * 0.02, t * 0.1);
+        const small = within(pool, t * 0.02, t * (level.small || 0.1));
         const mid = within(pool, t * 0.05, t * 0.72);
         let bigCount = big.length ? (level.cards >= 10 && rng() < 0.5 ? 2 : 1) : 0;
         let smallCount = level.cards >= 10 ? 2 : 1;
@@ -532,7 +594,19 @@
     };
 
     // Jedna sada karet pro vlastnost a obtížnost; null, když se z dat nesestaví
-    const generate = (prop, items, level, rng, knownOnly, maxBest) => {
+    // listed = ručně vybrané známé položky (vahy-zname.js). turn (Váhy dne od 26. 12. 2026) = kolikáté zadání vlastnosti to je: cíle jdou
+    // v pevném pořadí vlastnosti po jednom a každý dostane víc pokusů, takže se stejný cíl vrátí, až se vystřídají ostatní
+    const TURN_TRIES = 40;
+    const isListed = (prop, item) => Boolean(prop.own) || !Zname.KNOWN[prop.id] || Zname.KNOWN[prop.id].has(item.q);
+    // Kdyby cíl na řadě nevyšel, další se bere o půl seznamu dál (soused je na řadě příště, ať není dvakrát po sobě)
+    const turnIndex = (turn, step, length) => (turn + step * Math.floor(length / 2) + Math.floor(step / 2)) % length;
+    // Pořadí cílů Vah dne: seznam TARGETS (cíle, ke kterým se zadání opravdu dá sestavit, zamíchané), bez něj zamíchané všechny možné
+    const turnTargets = (prop, targets) => {
+        const byId = new Map(targets.map(entry => [entry.item.q, entry]));
+        const list = (Zname.TARGETS[prop.id] || []).map(id => byId.get(id)).filter(Boolean);
+        return list.length ? list : shuffle(targets, createSeededRandom(`vahy|cile|${prop.id}`));
+    };
+    const generate = (prop, items, level, rng, knownOnly, maxBest, turn = -1, only = '') => {
         const entries = items.filter(item => isEligible(prop, item)).map(item => ({ item, v: valueOf(prop, item), key: normalizeAnswer(item.n), fam: prop.family ? prop.family(item) : '' }));
         const cardPool = (knownOnly ? entries.filter(entry => entry.item.k === 1) : entries).sort((a, b) => a.v - b.v);
         const knownTargets = entries.filter(entry => entry.item.k === 1);
@@ -540,9 +614,11 @@
         // Vlastnost může cíle omezit (target: u hudby alba od 50 minut, kratší se ze známých písní a alb skoro nikdy složit nedají)
         const targets = (knownTargets.length ? knownTargets : entries).filter(entry => (!prop.target || prop.target(entry.v)) && within(cardPool, entry.v * 0.05, entry.v * 0.72).length >= level.cards - 2);
         if (!targets.length) return null;
-        const order = shuffle(targets, rng);
-        for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
-            const target = order[attempt % order.length];
+        // only = jen tenhle cíl (scripts/build-vahy-zname.js zkouší, ke kterým cílům se zadání sestaví)
+        const order = only ? targets.filter(entry => entry.item.q === only) : turn >= 0 ? turnTargets(prop, targets) : shuffle(targets, rng);
+        const limit = turn >= 0 ? order.length * TURN_TRIES : ATTEMPTS;
+        for (let attempt = 0; attempt < limit; attempt++) {
+            const target = order[turn >= 0 ? turnIndex(turn, Math.floor(attempt / TURN_TRIES), order.length) : attempt % order.length];
             const t = target.v;
             const pool = cardPool.filter(entry => entry.item.q !== target.item.q && !clash(entry, target));
             const parts = within(pool, t * 0.05, t * 0.72);
@@ -573,26 +649,29 @@
         if (!full || full[1] !== name || name.split(/\s+/).length > 3) return name;
         return /^\p{Lu}/u.test(full[2]) && !/\d/.test(full[2]) ? `${name} (${full[2]})` : name;
     };
-    const makeRound = ({ spec: specId, items: allItems, level: levelId = 'medium', seed = '', rng = null, ctx = null, mode = 'practice', day = '' }) => {
+    const makeRound = ({ spec: specId, items: allItems, level: levelId = 'medium', seed = '', rng = null, ctx = null, mode = 'practice', day = '', turn = -1, only = '' }) => {
         const prop = PROP_BY_ID.get(specId);
         const level = LEVELS[levelId] || LEVELS.medium;
         if (!prop || !Array.isArray(allItems)) return null;
-        const items = allItems.filter(item => !leftOut(item, day));
+        const items = (prop.own ? Zname.OWN[prop.own] : allItems).filter(item => !leftOut(item, day));
         const usedSeed = seed || `vahy|${specId}|${level.id}`;
         const random = rng || createSeededRandom(usedSeed);
-        const tries = level.best.map(maxBest => ({ known: level.known, maxBest }));
-        if (level.known) tries.push(...level.best.map(maxBest => ({ known: false, maxBest })));
+        const picked = level.listed && Zname.KNOWN[prop.id] ? items.filter(item => isListed(prop, item)) : null;
+        const tries = (picked ? level.best.map(maxBest => ({ known: true, maxBest, from: picked })) : []);
+        const fixed = tries.length;
+        if (!fixed || level.id !== 'zname') tries.push(...level.best.map(maxBest => ({ known: level.known, maxBest })));
+        if (level.known && level.id !== 'zname') tries.push(...level.best.map(maxBest => ({ known: false, maxBest })));
         // Název na závaží a v otázce (u národních parků a dlouhých úředních názvů států zkrácený, short)
         const nameFor = (item) => (prop.short ? prop.short(nameOf(item)) : nameOf(item));
         for (const [index, attempt] of tries.entries()) {
-            const made = generate(prop, items, level, random, attempt.known, attempt.maxBest);
+            const made = generate(prop, attempt.from || items, level, random, attempt.known, attempt.maxBest, turn, only);
             if (!made) continue;
             // Popisek, který jen opakuje název (Stadion Wembley, Wembley), se vynechá; krátké značky (S u Síry) zůstanou
             const detailFor = (item) => {
                 const text = String((prop.detail ? prop.detail(item, ctx) : '') || '');
                 return text && (text.length < 4 || !normalizeAnswer(nameFor(item)).includes(normalizeAnswer(text))) ? text : '';
             };
-            const card = (entry) => ({ id: entry.item.q, name: nameFor(entry.item), detail: detailFor(entry.item), value: entry.v, label: formatValue(prop, entry.v), known: entry.item.k === 1 });
+            const card = (entry) => ({ id: entry.item.q, name: nameFor(entry.item), detail: detailFor(entry.item), value: entry.v, label: formatValue(prop, entry.v), short: shortValue(prop.unit, entry.v), known: entry.item.k === 1 });
             const { best, good } = made.result;
             return {
                 v: 1, mode, day, seed: usedSeed, level: level.id, topic: prop.topic, spec: prop.id, unit: prop.unit, eased: index > 0,
@@ -605,17 +684,22 @@
         return null;
     };
 
-    // Váhy dne: stejné pro všechny (semínko = den a vlastnost, 10 karet); položky tak, jak byly v ten den (core.itemsAsOf).
+    // Váhy dne: stejné pro všechny (semínko = den a vlastnost, karet podle plánu); položky tak, jak byly v ten den (core.itemsAsOf).
     // loadItems(téma) → { items, ctx } (v aplikaci z loadTopic). Když by se vlastnost dne z dat nesestavila, vezme se další z dailyOrder
+    // Vlastní data (zvířata, březost, jídlo) žádné téma nestahují
+    const itemsFor = (prop, loadItems) => (prop.own ? { items: [], ctx: null } : loadItems(prop.topic));
+    const dailyLevel = (day) => LEVELS[(dailyPlan(day) || {}).level] || LEVELS.daily;
     const dailyRound = (day, loadItems) => {
         const order = dailyOrder(day);
+        const plan = dailyPlan(day);
+        const level = (plan && plan.level) || 'daily';
         return (async () => {
             for (const specId of order) {
                 const prop = PROP_BY_ID.get(specId);
                 if (!prop) continue;
-                const { items, ctx } = await loadItems(prop.topic);
+                const { items, ctx } = await itemsFor(prop, loadItems);
                 const dayItems = core.itemsAsOf ? core.itemsAsOf(items, day) : items;
-                const round = makeRound({ spec: specId, items: dayItems, level: 'daily', seed: dailySeed(day, specId), ctx, mode: 'daily', day });
+                const round = makeRound({ spec: specId, items: dayItems, level, seed: dailySeed(day, specId), ctx, mode: 'daily', day, turn: level === 'zname' ? dailyTurn(day, specId) : -1 });
                 if (round) return round;
             }
             return null;
@@ -633,7 +717,7 @@
         const usedSeed = seed || practiceSeed();
         const specId = pickSpec({ topic, spec }, createSeededRandom(`${usedSeed}|vlastnost`));
         return (async () => {
-            const { items, ctx } = await loadItems(PROP_BY_ID.get(specId).topic);
+            const { items, ctx } = await itemsFor(PROP_BY_ID.get(specId), loadItems);
             return makeRound({ spec: specId, items, level: LEVEL_IDS.includes(level) ? level : 'medium', seed: usedSeed, ctx, mode: 'practice', day });
         })();
     };
@@ -793,7 +877,7 @@
         const made = play.mode === 'daily'
             ? dailyRound(today, loadItems)
             : (async () => {
-                const { items, ctx } = await loadItems(PROP_BY_ID.get(play.spec).topic);
+                const { items, ctx } = await itemsFor(PROP_BY_ID.get(play.spec), loadItems);
                 return makeRound({ spec: play.spec, items, level: play.level, seed: play.seed, ctx, mode: 'practice', day: play.day });
             })();
         return made.then(round => (playFits(play, round) ? restorePlay(state, round) : null));
@@ -859,14 +943,14 @@
             const left = WEIGHINGS - play.weighings.length;
             return { status: 'progress', text: `Rozehráno · zbývá ${left} ${word(left, 'zvážení', 'zvážení', 'zvážení')}`, short: 'Rozehráno', cta: 'Hrát dál', label: `Váhy dne: rozehráno (${what}), zbývají ${left} zkušební zvážení. Hrát dál` };
         }
-        return { status: 'new', text: what, short: `${LEVELS.daily.cards} závaží`, cta: 'Hrát', label: `Váhy dne: ${what}. Vyrovnej váhu závažími, stejné pro všechny${series}. Hrát` };
+        return { status: 'new', text: what, short: `${dailyLevel(day).cards} závaží`, cta: 'Hrát', label: `Váhy dne: ${what}. Vyrovnej váhu závažími, stejné pro všechny${series}. Hrát` };
     };
 
     return {
         KEY, ART, HISTORY_DAYS, WEIGHINGS, MAX_ANGLE, MIN_ANGLE, TREMBLE, GOOD_DEV, SINGLE_DEV, TREFA_GAP, BONUS_DEV, GRADES, LEVELS, LEVEL_IDS,
         DAILY_XP, DAILY_BONUS_XP, PRACTICE_BONUS_XP, DAILY_XP_CAP, RANK_DEV_CAP, RANK_SECONDS_CAP, RANK_SCORE_MAX, RANK_VALUE_MAX, RANK_VARIANT_RE,
         DAILY_SPECS, DAILY_ROTATION, DAILY_PLANS, PROPS, PROP_BY_ID, TOPIC_IDS, UNITS,
-        num, percentText, formatValue, propsFor, valueOf, isEligible, nameOf, LEFT_OUT, deviation, analyze, greedyPicks, sumOf, isTrefa,
+        num, percentText, formatValue, shortValue, isListed, itemsOf: (prop, items) => (prop.own ? Zname.OWN[prop.own] : items), dailyLevel, dailyTurn, propsFor, valueOf, isEligible, nameOf, LEFT_OUT, deviation, analyze, greedyPicks, sumOf, isTrefa,
         dailySpecId, dailyPlan, dailyOrder, dailySeed, makeRound, dailyRound, pickSpec, practiceSeed, practiceRound,
         panSum, toggleCard, addCard, removeCard, clearPan, weighingsLeft, canWeigh, sameAsLastWeighing, tilt, weigh,
         gradeOf, rankScore, decodeRankScore, rankValue, decodeRankValue, rankVariant, confirm, setTime,

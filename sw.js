@@ -86,7 +86,7 @@ const APP_SHELL = [
         'darek-cerveny-zavreny', 'darek-cerveny-otevreny', 'darek-cerveny-viko', 'darek-zeleny-zavreny', 'darek-zeleny-otevreny', 'darek-zeleny-viko',
         'darek-modry-zavreny', 'darek-modry-otevreny', 'darek-modry-viko'].map(id => `icons/cisty-den/${id}.webp`),
     // Váhy (vahy.js logika, vahy-ui.js obrazovky): stánek s Mudrlantem, díly váhy a 12 závaží (docs/obrazky/81-vahy.md)
-    'vahy.js', 'vahy-ui.js',
+    'vahy-zname.js', 'vahy.js', 'vahy-ui.js',
     ...['trh', 'stojan', 'rameno', 'miska', 'miska-okraj', ...['mosazne', 'litinove', 'sudove', 'kamenne', 'patinove', 'stribrne', 'bronzove', 'cervene', 'pohary', 'zelezne', 'pytel', 'kralovske'].map(id => `zavazi-${id}`)].map(id => `icons/vahy/${id}.webp`),
     // Karetní duel: dlaždice a načtení, hra jen s otevřeným duelem (DUEL výš)
     'duel-nacteni.js', 'duel-liga-ui.js', ...(DUEL_OPEN ? DUEL : []),

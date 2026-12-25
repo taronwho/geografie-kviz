@@ -286,3 +286,15 @@ Tabulka `minigame_results` (blok 53) přijímá i `game = 'vahy'`: sloupec `valu
 kontrola hodnoty 0 až 100 003 999 a varianty podle `RANK_VARIANT_RE`. Trefu pro „kolik hráčů trefilo“ pozná server funkcí
 `minigame_is_best(hra, hodnota, varianta)`: u Vah `floor(hodnota / 10000) <= nejlepší z varianty + 20`, u ostatních her jako dřív.
 V aplikaci `minigame-rank.js` (`GAMES.vahy`: odchylka, zvážení a čas v řádku, Trefa). Aktualizace `supabase/aktualizace-86-na-87.sql`.
+
+## Váhy dne z opravdu známých věcí (25. 12. 2026)
+
+Přání uživatele: „přijde mi že ty denní otázky jsou moc těžký... Měly by tam fakt známý věci... Ale zároveň samozřejmě potřebujeme hodně dát aby se to neopakovalo“ (snímek Obyvatelé regionů států: Ida-Virumaa, Vas, Alba). A k výsledku: „všude hodně přetéká text“.
+
+- **Nový plán od 26. 12. 2026** (třetí v `DAILY_PLANS`, `level: 'zname'`): 18 vlastností v 17 dnech dokola, zeměpis ob den. Už hrané dny (i s archivem) se nezměnily, hlídá test. Vypadly regiony, látky, prvky, obrazy, hudba, státy minulosti, elektrárny, letadla, moře, jezera, národní parky, obyvatelé ostrovů, stadiony a olympiády. Ve volné hře zůstávají.
+- **Ruční výběr známých věcí** `vahy-zname.js` (`KNOWN`, asi 900 věcí). Příznak „známé“ (`k: 1`) v datech je pro Váhy moc široký, proto vlastní seznam. Denní hra bere jen z něj a nikdy ho nepovolí. Bere z něj i volná hra Lehká. Modul generuje `scripts/build-vahy-zname.js`, kde jsou seznamy psané jménem. Seznamy a pořadí plánu po spuštění NEMĚNIT, změnily by hrané dny (nové věci = nový plán).
+- **Pět nových vlastností**: Hmotnost zvířat, Jak dlouho se čeká mládě, Kalorie ve 100 g (vlastní data `OWN`, obvyklé hodnoty z příruček, kalorie podle USDA, vždy s „asi“), Světová města od Prahy a Česká města od Prahy (vzduchem, ze souřadnic).
+- **Lehčí zadání**: 8 závaží místo 10, čísla dál od sebe (poměr aspoň 1,15).
+- **Neopakuje se**: cíle jdou v pevném pořadí (`TARGETS`, jen cíle, ke kterým se zadání spolehlivě sestaví, `dailyTurn`), takže se cíl vrátí, až se vystřídají ostatní. Simulace tří let: žádné povolené zadání, nejkratší odstup stejného cíle 5 her téže vlastnosti (lodě), u většiny 20 až 60.
+- **Cedulky ve výsledku** ukazují krátké číslo (`shortValue`: bez „asi“ a bez slova, které říká otázka, od milionu „1,7 mil.“), celé znění zůstává v popisku pro čtečku, na cíli a na součtu. Bublina Mudrlanta uhne nad součet na pravé misce (`placeBubble`), a když nahoře není místo, schová se. Hlídá `tests/e2e-vahy.test.js` (osm dní, 360×640 a 390×780).
+
