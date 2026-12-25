@@ -56,7 +56,7 @@ test('jediná tabulka vzácností: 98 stylů, 10 vzácností, minimální počty
 test('všech 98 stylů v registru kreslení: kreslicí funkce, písma s licencí a soubory, obrázky ze stejného původu', () => {
     // nest-card-styles.js a nest-card-mega.js se v prohlížeči zapíšou do MudrlantNestCard; tady stejný registr přes self
     global.self = { MudrlantNestCard: Card, MudrlantNestCards: Cards };
-    for (const file of ['../nest-card-styles.js', '../nest-card-mega.js', '../nest-card-mega-dalsi.js', '../nest-card-more.js', '../nest-card-luxus.js', '../nest-card-dalsi.js']) { delete require.cache[require.resolve(file)]; require(file); }
+    for (const file of ['../nest-card-styles.js', '../nest-card-mega.js', '../nest-card-mega-dalsi.js', '../nest-card-more.js', '../nest-card-luxus.js', '../nest-card-dalsi.js', '../nest-card-obrazy.js']) { delete require.cache[require.resolve(file)]; require(file); }
     delete global.self;
     const Licence = require('../licence.js');
     const families = new Set(Licence.FONTS.map(f => f.family));
@@ -75,7 +75,7 @@ test('všech 98 stylů v registru kreslení: kreslicí funkce, písma s licencí
     const Ui = require('../nest-cards-ui.js');
     const css = fs.readFileSync(path.join(ROOT, 'src/input.css'), 'utf8');
     for (const s of Object.values(Card.CARD_STYLES).filter(x => x.live)) { assert.ok(Ui.LIVE[s.live] > 0, s.id); assert.match(css, new RegExp(`\\.hn-live-${s.live} i`), s.id); }
-    for (const file of ['nest-card-styles.js', 'nest-card-mega.js', 'nest-card-mega-dalsi.js', 'nest-card-more.js', 'nest-card-luxus.js', 'nest-card-dalsi.js']) {
+    for (const file of ['nest-card-styles.js', 'nest-card-mega.js', 'nest-card-mega-dalsi.js', 'nest-card-more.js', 'nest-card-luxus.js', 'nest-card-dalsi.js', 'nest-card-obrazy.js']) {
         const src = fs.readFileSync(path.join(ROOT, file), 'utf8');
         for (const asset of new Set(src.match(/icons\/[a-z0-9/_.-]+\.webp/g))) assert.ok(fs.existsSync(path.join(ROOT, asset)), asset);
         assert.doesNotMatch(src, /https?:\/\//, 'žádné obrázky ani písma odjinud');
@@ -98,8 +98,8 @@ test('všech 98 stylů v registru kreslení: kreslicí funkce, písma s licencí
         assert.ok(!sw.includes(bg), 'podklad se načte líně');
     }
     assert.doesNotMatch(fs.readFileSync(path.join(ROOT, 'nest-card-more.js'), 'utf8').replace(/icons\/karty\/[^']*/g, ''), /icons\/karty\//);
-    assert.doesNotMatch(fs.readFileSync(path.join(ROOT, 'nest-card-dalsi.js'), 'utf8'), /icons\//, 'styly 104–114 jen kódem');
-    for (const file of ['nest-card-mega', 'nest-card-mega-dalsi', 'nest-card-more', 'nest-card-luxus', 'nest-card-dalsi']) {
+    assert.doesNotMatch(fs.readFileSync(path.join(ROOT, 'nest-card-dalsi.js', 'nest-card-obrazy.js'), 'utf8'), /icons\//, 'styly 104–114 jen kódem');
+    for (const file of ['nest-card-mega', 'nest-card-mega-dalsi', 'nest-card-more', 'nest-card-luxus', 'nest-card-dalsi', 'nest-card-obrazy']) {
         assert.match(sw, new RegExp(`'${file}\\.js'`));
         assert.match(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), new RegExp(`<script src="${file}\\.js" defer></script>`));
     }
@@ -720,7 +720,7 @@ test('sloučení zařízení: karty vajec a fází nic neztratí, viděná na je
 
 test('vaječné styly v registru kreslení: 5 kreslených kódem, 5 s líně načteným podkladem (ne v sw.js), písma s licencí', () => {
     global.self = { MudrlantNestCard: Card, MudrlantNestCards: Cards };
-    for (const file of ['../nest-card-styles.js', '../nest-card-mega.js', '../nest-card-mega-dalsi.js', '../nest-card-more.js', '../nest-card-luxus.js', '../nest-card-dalsi.js', '../nest-card-eggs.js']) { delete require.cache[require.resolve(file)]; require(file); }
+    for (const file of ['../nest-card-styles.js', '../nest-card-mega.js', '../nest-card-mega-dalsi.js', '../nest-card-more.js', '../nest-card-luxus.js', '../nest-card-dalsi.js', '../nest-card-obrazy.js', '../nest-card-eggs.js']) { delete require.cache[require.resolve(file)]; require(file); }
     delete global.self;
     const Licence = require('../licence.js');
     const families = new Set(Licence.FONTS.map(f => f.family));

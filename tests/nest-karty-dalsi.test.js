@@ -23,7 +23,7 @@ const NAMES = {
 const load = () => {
     class P { rect() {} arc() {} moveTo() {} lineTo() {} closePath() {} ellipse() {} bezierCurveTo() {} quadraticCurveTo() {} roundRect() {} }
     global.self = { MudrlantNestCard: Card, MudrlantNestCards: Cards, Path2D: P };
-    for (const file of ['../nest-card-styles.js', '../nest-card-mega.js', '../nest-card-mega-dalsi.js', '../nest-card-more.js', '../nest-card-luxus.js', '../nest-card-dalsi.js']) { delete require.cache[require.resolve(file)]; require(file); }
+    for (const file of ['../nest-card-styles.js', '../nest-card-mega.js', '../nest-card-mega-dalsi.js', '../nest-card-more.js', '../nest-card-luxus.js', '../nest-card-dalsi.js', '../nest-card-obrazy.js']) { delete require.cache[require.resolve(file)]; require(file); }
     delete global.self;
 };
 // Atrapa plátna: každá metoda projde, fillText se zapíše
@@ -88,7 +88,7 @@ test('nové styly v registru kreslení: jména, vzácnost a číslo z tabulky, p
     // Každý nový styl má jiné písmo jména nebo jinou dvojici písem, ať se od sebe na první pohled liší
     const pairs = NEW_IDS.map(id => Card.CARD_STYLES[id].fonts.slice(0, 2).join('+'));
     assert.equal(new Set(pairs).size, pairs.length, pairs.join(', '));
-    const src = fs.readFileSync(path.join(ROOT, 'nest-card-dalsi.js'), 'utf8');
+    const src = fs.readFileSync(path.join(ROOT, 'nest-card-dalsi.js', 'nest-card-obrazy.js'), 'utf8');
     assert.doesNotMatch(src, /https?:\/\/|…|\.\.\.'|icons\/|ctx\.filter|style="/);
 });
 
@@ -135,23 +135,23 @@ test('staré karty si styl nechají: los, sbírka stylů, karty vajec i Sbírka 
 test('nový soubor se načte po stylech, na kterých staví, a je v sw.js, index.html, pages.yml i tailwind.config.js', () => {
     const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
     const at = (f) => html.indexOf(`<script src="${f}" defer></script>`);
-    assert.ok(at('nest-card-dalsi.js') > at('nest-card-more.js') && at('nest-card-more.js') > 0, 'po nest-card-more.js (MORE_KIT)');
-    assert.ok(at('nest-card-dalsi.js') > at('nest-card.js') && at('nest-card.js') > 0);
-    assert.ok(at('nest-card-dalsi.js') < at('nest-cards-ui.js'), 'před ovladačem karet');
+    assert.ok(at('nest-card-dalsi.js', 'nest-card-obrazy.js') > at('nest-card-more.js') && at('nest-card-more.js') > 0, 'po nest-card-more.js (MORE_KIT)');
+    assert.ok(at('nest-card-dalsi.js', 'nest-card-obrazy.js') > at('nest-card.js') && at('nest-card.js') > 0);
+    assert.ok(at('nest-card-dalsi.js', 'nest-card-obrazy.js') < at('nest-cards-ui.js'), 'před ovladačem karet');
     assert.match(fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8'), /'nest-card-dalsi\.js'/);
     assert.match(fs.readFileSync(path.join(ROOT, '.github/workflows/pages.yml'), 'utf8'), / nest-card-dalsi\.js /);
     assert.match(fs.readFileSync(path.join(ROOT, 'tailwind.config.js'), 'utf8'), /'\.\/nest-card-dalsi\.js'/);
     // Bez nest-card-more.js (MORE_KIT) se nic nezapíše a nespadne
     global.self = { MudrlantNestCard: { ...Card, MORE_KIT: undefined, addStyles: () => assert.fail('bez kostry se nic nezapíše') }, MudrlantNestCards: Cards };
-    delete require.cache[require.resolve('../nest-card-dalsi.js')];
-    assert.doesNotThrow(() => require('../nest-card-dalsi.js'));
+    delete require.cache[require.resolve('../nest-card-dalsi.js', '../nest-card-obrazy.js')];
+    assert.doesNotThrow(() => require('../nest-card-dalsi.js', '../nest-card-obrazy.js'));
     delete global.self;
 });
 
 // Všechny styly včetně nejstarších v nest-card.js: nová kopie modulů s atrapou plátna, Path2D a dokumentu
 const loadAll = () => {
     class P { constructor() { return new Proxy(this, { get: () => () => {} }); } }
-    const files = ['../nest-card.js', '../nest-card-styles.js', '../nest-card-mega.js', '../nest-card-mega-dalsi.js', '../nest-card-more.js', '../nest-card-luxus.js', '../nest-card-dalsi.js'].map(f => require.resolve(f));
+    const files = ['../nest-card.js', '../nest-card-styles.js', '../nest-card-mega.js', '../nest-card-mega-dalsi.js', '../nest-card-more.js', '../nest-card-luxus.js', '../nest-card-dalsi.js', '../nest-card-obrazy.js'].map(f => require.resolve(f));
     const before = files.map(f => require.cache[f]);
     global.self = { MudrlantNestCards: Cards, Path2D: P, DOMMatrix: P, document: { createElement: () => ({ width: 0, height: 0, dataset: {}, getContext: () => stubCtx().ctx }) } };
     files.forEach((f, i) => { delete require.cache[f]; const api = require(f); if (!i) global.self.MudrlantNestCard = api; });

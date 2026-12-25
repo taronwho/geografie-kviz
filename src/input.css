@@ -4401,6 +4401,51 @@ body:has(> #dialog-overlay [data-card-reveal]) [data-nest-screen] * { animation-
 @keyframes hnMegaSway { from { transform: rotate(-7deg) scaleX(0.9); opacity: 0.35; } to { transform: rotate(7deg) scaleX(1.15); opacity: 0.9; } }
 @keyframes hnMegaBlink { 0%, 30% { opacity: 0.1; } 70%, 100% { opacity: 1; } }
 @keyframes hnMegaVortex { from { transform: scaleX(0.68) rotate(360deg); } to { transform: scaleX(0.68) rotate(0); } }
+/* ===== Malované karty 127–146 a 241–243 (nest-card-obrazy.js, 25. 12. 2026) =====
+   Dvanáct drobků po horní části karty, místa jsou společná, druh vrstvy určuje tvar, barvu a pohyb: stoupání (pára, prach, světlušky,
+   bubliny, jiskry), padání (listí, sníh, okvětí, zlato) a třpyt hvězd. Jen transform a opacity, při „omezit pohyb“ vše stojí. */
+.hn-live-obr i { width: 1.4%; aspect-ratio: 1; border-radius: 9999px; opacity: 0.8; }
+.hn-live-obr i:nth-child(1) { left: 12%; top: 18%; }
+.hn-live-obr i:nth-child(2) { left: 24%; top: 40%; }
+.hn-live-obr i:nth-child(3) { left: 33%; top: 14%; }
+.hn-live-obr i:nth-child(4) { left: 42%; top: 30%; }
+.hn-live-obr i:nth-child(5) { left: 52%; top: 10%; }
+.hn-live-obr i:nth-child(6) { left: 61%; top: 26%; }
+.hn-live-obr i:nth-child(7) { left: 70%; top: 16%; }
+.hn-live-obr i:nth-child(8) { left: 80%; top: 36%; }
+.hn-live-obr i:nth-child(9) { left: 89%; top: 22%; }
+.hn-live-obr i:nth-child(10) { left: 16%; top: 52%; }
+.hn-live-obr i:nth-child(11) { left: 84%; top: 54%; }
+.hn-live-obr i:nth-child(12) { left: 47%; top: 48%; }
+.hn-live-obr-steam i { width: 9%; margin: 0 0 0 -4.5%; background: radial-gradient(closest-side, rgb(255 255 255 / 0.4), transparent); }
+.hn-live-obr-dust i { width: 0.9%; background: #ffe6b0; box-shadow: 0 0 6px 1px rgb(255 205 120 / 0.8); }
+.hn-live-obr-motes i { width: 1.2%; background: #fff6b8; box-shadow: 0 0 10px 3px rgb(255 232 110 / 0.85); }
+.hn-live-obr-embers i { width: 1%; background: #ffd070; box-shadow: 0 0 8px 2px rgb(255 100 30 / 0.9); }
+.hn-live-obr-bubbles i { width: 3.4%; background: radial-gradient(circle at 32% 28%, rgb(255 255 255 / 0.95) 0 9%, rgb(255 255 255 / 0.12) 26%, transparent 55%, rgb(200 235 255 / 0.55) 92%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.55); }
+.hn-live-obr-bubbles i:nth-child(3n) { width: 2.2%; }
+.hn-live-obr-stars i { width: 2.8%; margin: -1.4% 0 0 -1.4%; border-radius: 0; background: #fff; clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); }
+.hn-live-obr-stars i:nth-child(2n) { width: 1.8%; margin: -0.9% 0 0 -0.9%; }
+.hn-live-obr-snow i { background: #fff; box-shadow: 0 0 5px 1px rgb(220 240 255 / 0.8); }
+.hn-live-obr-leaves i { width: 2.6%; border-radius: 100% 0 100% 0; background: linear-gradient(135deg, #ffd06a, #e0402a); }
+.hn-live-obr-petals i { width: 2.2%; border-radius: 100% 0 100% 0; background: linear-gradient(135deg, #fff, #ee7cc4); }
+.hn-live-obr-gold i { width: 1.6%; border-radius: 100% 0 100% 0; background: linear-gradient(135deg, #fffbe0, #e8a828); }
+.hn-live-obr-elements i { background: #ffb070; box-shadow: 0 0 8px 2px rgb(255 100 30 / 0.85); }
+.hn-live-obr-elements i:nth-child(4n+2) { background: #fff; box-shadow: 0 0 8px 2px rgb(230 240 255 / 0.85); }
+.hn-live-obr-elements i:nth-child(4n+3) { background: #bfe6ff; box-shadow: 0 0 8px 2px rgb(60 150 255 / 0.85); }
+.hn-live-obr-elements i:nth-child(4n) { background: #d2ffc8; box-shadow: 0 0 8px 2px rgb(80 220 90 / 0.85); }
+@media (prefers-reduced-motion: no-preference) {
+    .hn-live-obr i { animation: hnObrRise 6s ease-in-out infinite; }
+    .hn-live-obr i:nth-child(2n) { animation-delay: -2.6s; animation-duration: 7.5s; }
+    .hn-live-obr i:nth-child(3n) { animation-delay: -4.4s; animation-duration: 5.2s; }
+    .hn-live-obr i:nth-child(5n) { animation-delay: -1.4s; animation-duration: 8.6s; }
+    .hn-live-obr-stars i { animation-name: hnGlint; animation-duration: 2.6s; animation-direction: alternate; }
+    .hn-live-obr-stars i:nth-child(n) { animation-duration: 2.6s; }
+    .hn-live-obr-stars i:nth-child(2n) { animation-duration: 1.9s; }
+    :is(.hn-live-obr-leaves, .hn-live-obr-snow, .hn-live-obr-petals, .hn-live-obr-gold) i { animation: hnMegaFall 9s linear infinite; }
+    :is(.hn-live-obr-leaves, .hn-live-obr-snow, .hn-live-obr-petals, .hn-live-obr-gold) i:nth-child(2n) { animation-delay: -4s; animation-duration: 7.5s; }
+    :is(.hn-live-obr-leaves, .hn-live-obr-snow, .hn-live-obr-petals, .hn-live-obr-gold) i:nth-child(3n) { animation-delay: -6.5s; animation-duration: 11s; }
+}
+@keyframes hnObrRise { 0% { transform: translate(0, 260%); opacity: 0; } 25% { opacity: 0.95; } 60% { transform: translate(90%, -160%); opacity: 0.8; } 100% { transform: translate(-40%, -520%); opacity: 0; } }
 /* ===== Luxusní (docs/SOVICKA.md oddíl 24, 6. 12. 2026): nejvyšší skupina, deset materiálů (nest-card-luxus.js) =====
    Štítek: šampaňský kovový přechod s tmavým písmem. Rub: černý klavírní lak se zlatými vločkami (docs/OBRAZKY.md č. 2016) s pomalým
    třpytem. Odhalení je schválně střídmé: bez paprsků, deště a stoupajících jisker; při otočení karta potichu ztmavne (.hn-reveal-hush)

@@ -2534,7 +2534,28 @@
         more: { c1: '#1f8aa0', c2: '#14606f', acc: '#dff4f7', sky: ['#9fdcf0', '#e8f8fc'] },
         snih: { c1: '#6f8fb8', c2: '#4a6890', acc: '#eaf1fa', sky: ['#cfe0f2', '#f4f8fc'] },
         pole: { c1: '#c9772a', c2: '#94511a', acc: '#fbecd8', sky: ['#ffb27a', '#ffe6b0'] },
-        noc: { c1: '#3a3f8a', c2: '#262a63', acc: '#e6e7f7', sky: ['#1c2350', '#3a4688'] }
+        noc: { c1: '#3a3f8a', c2: '#262a63', acc: '#e6e7f7', sky: ['#1c2350', '#3a4688'] },
+        // Styly 216–235 (25. 12. 2026): scéna je malovaný podklad okna icons/karty/zaklad-<id>.webp (960 × 760, docs/obrazky/116-nove-karty.md)
+        jezero: { c1: '#4f8a9a', c2: '#2f6070', acc: '#e2ecee', sky: ['#e2ecee', '#ffffff'], photo: true },
+        reka: { c1: '#5f8f6a', c2: '#3c6648', acc: '#e5ede7', sky: ['#e5ede7', '#ffffff'], photo: true },
+        plaz: { c1: '#2f9a9a', c2: '#1c6a70', acc: '#ddeeee', sky: ['#ddeeee', '#ffffff'], photo: true },
+        poust: { c1: '#c98a52', c2: '#935c2c', acc: '#f6ece3', sky: ['#f6ece3', '#ffffff'], photo: true },
+        ostrov: { c1: '#3f86b0', c2: '#26597c', acc: '#e0ebf2', sky: ['#e0ebf2', '#ffffff'], photo: true },
+        zahrada: { c1: '#c0607a', c2: '#8a3c54', acc: '#f4e5e9', sky: ['#f4e5e9', '#ffffff'], photo: true },
+        sad: { c1: '#b84a3a', c2: '#7f2f24', acc: '#f3e2df', sky: ['#f3e2df', '#ffffff'], photo: true },
+        vinice: { c1: '#7a5a9a', c2: '#523a70', acc: '#e9e4ee', sky: ['#e9e4ee', '#ffffff'], photo: true },
+        mokrad: { c1: '#5a7a6a', c2: '#3a5448', acc: '#e4e9e7', sky: ['#e4e9e7', '#ffffff'], photo: true },
+        skaly: { c1: '#8a7a62', c2: '#5e5240', acc: '#ece9e5', sky: ['#ece9e5', '#ffffff'], photo: true },
+        jeskyne: { c1: '#7a5a3e', c2: '#523a26', acc: '#e9e4e0', sky: ['#e9e4e0', '#ffffff'], photo: true },
+        dest: { c1: '#4a6a80', c2: '#2f4858', acc: '#e2e7ea', sky: ['#e2e7ea', '#ffffff'], photo: true },
+        duha: { c1: '#7a6ac0', c2: '#524490', acc: '#e9e7f4', sky: ['#e9e7f4', '#ffffff'], photo: true },
+        mlha: { c1: '#7a8a88', c2: '#4e5e5c', acc: '#e9eceb', sky: ['#e9eceb', '#ffffff'], photo: true },
+        svitani: { c1: '#d0708a', c2: '#96465e', acc: '#f7e8ec', sky: ['#f7e8ec', '#ffffff'], photo: true },
+        soumrak: { c1: '#d0603a', c2: '#8f3a22', acc: '#f7e5df', sky: ['#f7e5df', '#ffffff'], photo: true },
+        jaro: { c1: '#8a9a3a', c2: '#5c6a20', acc: '#eceedf', sky: ['#eceedf', '#ffffff'], photo: true },
+        leto: { c1: '#d09a1a', c2: '#946a0a', acc: '#f7eeda', sky: ['#f7eeda', '#ffffff'], photo: true },
+        podzim: { c1: '#b8602a', c2: '#803e16', acc: '#f3e5dc', sky: ['#f3e5dc', '#ffffff'], photo: true },
+        zima: { c1: '#6a8aa8', c2: '#445f78', acc: '#e7ecf1', sky: ['#e7ecf1', '#ffffff'], photo: true }
     };
     const basicScene = (ctx, kind, v, A) => {
         // SVG 960 × 680 vyplní okno 960 × 760 (preserveAspectRatio slice)
@@ -2632,7 +2653,8 @@
         ctx.lineWidth = 10; ctx.strokeStyle = v.c1; ctx.stroke();
         roundRect(ctx, 60, 168, 960, 760, 22); ctx.clip();
         ctx.translate(60, 168);
-        basicScene(ctx, kind, v, A);
+        if (v.photo) { fill(ctx, linear(ctx, 0, 0, 0, 760, [[0, v.sky[0]], [1, v.sky[1]]]), 0, 0, 960, 760); if (A.bg) ctx.drawImage(A.bg, 0, 0, 960, 760); }
+        else basicScene(ctx, kind, v, A);
         creature(ctx, A, 150, 50, 660, 660, ['rgba(40,30,20,.3)', 10, 0, 10]);
         ctx.restore();
         // Řádek druhu
@@ -2857,6 +2879,26 @@
         snih: { name: 'Základní · Sníh', fonts: BASIC_FONTS, draw: drawBasic('snih'), assets: { logo: 'icons/logo.webp' } },
         pole: { name: 'Základní · Pole', fonts: BASIC_FONTS, draw: drawBasic('pole'), assets: { logo: 'icons/logo.webp' } },
         noc: { name: 'Základní · Noc', fonts: BASIC_FONTS, draw: drawBasic('noc'), assets: { logo: 'icons/logo.webp' } },
+        jezero: { name: 'Základní · Jezero', fonts: BASIC_FONTS, draw: drawBasic('jezero'), assets: { logo: 'icons/logo.webp', bg: 'icons/karty/zaklad-jezero.webp' } },
+        reka: { name: 'Základní · Řeka', fonts: BASIC_FONTS, draw: drawBasic('reka'), assets: { logo: 'icons/logo.webp', bg: 'icons/karty/zaklad-reka.webp' } },
+        plaz: { name: 'Základní · Pláž', fonts: BASIC_FONTS, draw: drawBasic('plaz'), assets: { logo: 'icons/logo.webp', bg: 'icons/karty/zaklad-plaz.webp' } },
+        poust: { name: 'Základní · Poušť', fonts: BASIC_FONTS, draw: drawBasic('poust'), assets: { logo: 'icons/logo.webp', bg: 'icons/karty/zaklad-poust.webp' } },
+        ostrov: { name: 'Základní · Ostrov', fonts: BASIC_FONTS, draw: drawBasic('ostrov'), assets: { logo: 'icons/logo.webp', bg: 'icons/karty/zaklad-ostrov.webp' } },
+        zahrada: { name: 'Základní · Zahrada', fonts: BASIC_FONTS, draw: drawBasic('zahrada'), assets: { logo: 'icons/logo.webp', bg: 'icons/karty/zaklad-zahrada.webp' } },
+        sad: { name: 'Základní · Jabloňový sad', fonts: BASIC_FONTS, draw: drawBasic('sad'), assets: { logo: 'icons/logo.webp', bg: 'icons/karty/zaklad-sad.webp' } },
+        vinice: { name: 'Základní · Vinice', fonts: BASIC_FONTS, draw: drawBasic('vinice'), assets: { logo: 'icons/logo.webp', bg: 'icons/karty/zaklad-vinice.webp' } },
+        mokrad: { name: 'Základní · Mokřad', fonts: BASIC_FONTS, draw: drawBasic('mokrad'), assets: { logo: 'icons/logo.webp', bg: 'icons/karty/zaklad-mokrad.webp' } },
+        skaly: { name: 'Základní · Skalní město', fonts: BASIC_FONTS, draw: drawBasic('skaly'), assets: { logo: 'icons/logo.webp', bg: 'icons/karty/zaklad-skaly.webp' } },
+        jeskyne: { name: 'Základní · Jeskyně', fonts: BASIC_FONTS, draw: drawBasic('jeskyne'), assets: { logo: 'icons/logo.webp', bg: 'icons/karty/zaklad-jeskyne.webp' } },
+        dest: { name: 'Základní · Déšť', fonts: BASIC_FONTS, draw: drawBasic('dest'), assets: { logo: 'icons/logo.webp', bg: 'icons/karty/zaklad-dest.webp' } },
+        duha: { name: 'Základní · Duha', fonts: BASIC_FONTS, draw: drawBasic('duha'), assets: { logo: 'icons/logo.webp', bg: 'icons/karty/zaklad-duha.webp' } },
+        mlha: { name: 'Základní · Mlha', fonts: BASIC_FONTS, draw: drawBasic('mlha'), assets: { logo: 'icons/logo.webp', bg: 'icons/karty/zaklad-mlha.webp' } },
+        svitani: { name: 'Základní · Svítání', fonts: BASIC_FONTS, draw: drawBasic('svitani'), assets: { logo: 'icons/logo.webp', bg: 'icons/karty/zaklad-svitani.webp' } },
+        soumrak: { name: 'Základní · Soumrak', fonts: BASIC_FONTS, draw: drawBasic('soumrak'), assets: { logo: 'icons/logo.webp', bg: 'icons/karty/zaklad-soumrak.webp' } },
+        jaro: { name: 'Základní · Jaro', fonts: BASIC_FONTS, draw: drawBasic('jaro'), assets: { logo: 'icons/logo.webp', bg: 'icons/karty/zaklad-jaro.webp' } },
+        leto: { name: 'Základní · Léto', fonts: BASIC_FONTS, draw: drawBasic('leto'), assets: { logo: 'icons/logo.webp', bg: 'icons/karty/zaklad-leto.webp' } },
+        podzim: { name: 'Základní · Podzim', fonts: BASIC_FONTS, draw: drawBasic('podzim'), assets: { logo: 'icons/logo.webp', bg: 'icons/karty/zaklad-podzim.webp' } },
+        zima: { name: 'Základní · Zima', fonts: BASIC_FONTS, draw: drawBasic('zima'), assets: { logo: 'icons/logo.webp', bg: 'icons/karty/zaklad-zima.webp' } },
         noviny: {
             name: 'Mimořádné vydání', fonts: ['oldStd', 'oldStdBold', 'oldStdItalic', 'oswald', 'fraktur', 'bebas', 'playfair', 'playfairItalic', 'abril'], draw: drawNews,
             assets: { logo: 'icons/logo.webp' },
