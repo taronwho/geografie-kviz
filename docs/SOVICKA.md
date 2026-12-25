@@ -123,3 +123,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [112. Hádej, co jsem: revize hratelnosti, běžné názvy, nabídka bez zbytečných otázek, zamíchané okruhy od 4. 1. 2027, skoro správný tip bez bodu, rodové jméno podle obtížnosti, opravené údaje (24. 12. 2026)](sovicka/112-hadej-co-revize.md)
 - [113. Postup podle účtu: na společném telefonu má každý svoje XP, odznaky, série, vzhled, denní hry, opakování i počítadla her, neodeslané hry se neztratí ani na pátém zařízení a návrh další dávky (24. 12. 2026)](sovicka/113-postup-podle-uctu.md)
 - [114. Odměny z Karetního duelu a z Dobývání do Hnízda: peříčka a materiál za výhry a za místo na stupních, Olivový balíček, vzácné vejce a Korálový balíček za víc výher (24. 12. 2026)](sovicka/114-odmeny-za-duel.md)
+- [115. Tajemná otázka s otevřenou klávesnicí: při psaní jen tipy, políčko a nejnovější nápověda (25. 12. 2026)](sovicka/115-tajemna-otazka-klavesnice.md)
