@@ -138,7 +138,8 @@
         const toNest = deps.odmeny && deps.odmeny.nest;
         const odmeny = Odmeny.create({
             today: deps.today, nestState: deps.nestState, now, ...deps.odmeny,
-            ...(toNest ? { nest: (due, level) => { const got = toNest(due, level); if (got && got.goals && got.goals.length) milniky.hold(); return got; } } : {}),
+            // (uložení i čekající hry patří účtu, se kterým se duel otevřel: přihlásí-li se mezitím jiný, počkají na svůj)
+            ...(toNest ? { nest: (due, level) => { const got = save.uid === deps.uid() ? toNest(due, level) : { wait: true }; if (got && got.goals && got.goals.length) milniky.hold(); return got; } } : {}),
             // Hry, jejichž odměna čeká na Hnízdo účtu: bez parametru přečíst, s ním uložit
             waiting: (...value) => { if (value.length) { if (value[0].length) [save.nest] = value; else delete save.nest; deps.write(save); } return save.nest || []; }
         });

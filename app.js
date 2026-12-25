@@ -16043,8 +16043,11 @@
         nestPacks();
     };
     // Odměna do Hnízda za dohraný duel (docs/sovicka/114-odmeny-za-duel.md), vrací, co přišlo (nest-duel-odmeny-ui.js reward). Hra z jiného
-    // dne patří do svého dne, se špatným datem v zařízení do skutečného dneška. { wait: true } = ještě se neví, jestli účet Hnízdo má
-    const nestLater = () => !Nest.started(Nest.parse(readJson(Nest.KEY))) && Boolean(nestUnsure());
+    // dne patří do svého dne, se špatným datem v zařízení do skutečného dneška.
+    // { wait: true } = teď zapsat nejde a hra počká v uložení duelu: ještě se neví, jestli účet Hnízdo má (i když synchronizace selhala a
+    // hlášky na Dnes už se vzdaly čekání, nestUnsure), na řadě je Hnízdo jiného účtu, běží zkouška vývojáře, nebo zápis skončil chybou.
+    // Znovu se zkouší při každém otevření duelu, stejnou hru Hnízdo pozná podle čísla
+    const nestLater = () => !nestCtl || Boolean(nestUcty && nestUcty.waits(nestAccount(), nestFor));
     const nestEnded = (at, fallback = '') => {
         if (nestClock.skew()) return { past: '' };
         // (pražský den: getDayKey s datem dá den podle pásma telefonu a v cizině by hra po pražské půlnoci patřila do včerejška)
@@ -16052,18 +16055,16 @@
         return { ...(at ? { at } : {}), past: day && day < getDayKey() ? day : '' };
     };
     const nestDuel = (due, level) => {
-        if (!nestCtl) return null;
         try {
             if (nestLater()) return { wait: true };
             const { at, past } = nestEnded(due.at, due.day);
             return nestCtl.duelReward({ id: due.id, level, result: due.result, at }, past);
-        } catch (error) { return null; /* Hnízdo nesmí rozbít hru */ }
+        } catch (error) { return { wait: true }; /* Hnízdo nesmí rozbít hru */ }
     };
-    // Totéž za Dobývání (nest-dobyvani-odmeny-ui.js). Odměna, kterou teď zapsat nejde (na řadě je Hnízdo jiného účtu nebo zkouška vývojáře),
-    // počká v knize vyplacených her (conquest-odmena.js)
+    // Totéž za Dobývání (nest-dobyvani-odmeny-ui.js), odměna čeká v knize vyplacených her (conquest-odmena.js)
     const nestConquest = (due) => {
         try {
-            if (!nestCtl || nestLater() || (nestUcty && !nestUcty.mine((signedUser() || {}).id))) return { wait: true };
+            if (nestLater()) return { wait: true };
             const { at, past } = nestEnded(due.at);
             return nestCtl.conquestReward({ ...due, at }, past);
         } catch (error) { return { wait: true }; /* Hnízdo nesmí rozbít hru */ }

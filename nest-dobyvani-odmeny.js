@@ -26,19 +26,26 @@
     const gameId = (id) => hash(`dobyvani|${id}`).toString(36);
     const count = (i) => Object.values(i || {}).reduce((sum, n) => sum + n, 0);
     const feathersFor = (place, order, share = 100) => Math.max(CONQUEST_MIN, Math.round(CONQUEST_FEATHERS[place - 1][order] * share / 100));
-    // Peříčka podle pořadí ve dni, hry nad denní počet pryč a každá hra jen jednou. Závisí jen na tom, které hry ve stavu jsou
+    // Nejvýš tolik kusů, vždy stejné: dvě zařízení, která den srovnají každé samo, se neliší
+    const trim = (items, max) => { const out = {}; let left = max; for (const id of Object.keys(items || {}).sort()) { const n = Math.min(items[id], left); if (n > 0) out[id] = n; left -= n; } return out; };
+    // Peříčka podle pořadí ve dni, hry a kusy nad denní počet pryč a každá hra jen jednou. Závisí jen na tom, které hry ve stavu jsou
     const rankConquest = (state) => {
         const seen = new Set();
         const days = new Map();
         for (const game of gamesOf(state)) {
-            const order = days.get(game.day) || 0;
-            const over = seen.has(game.id) || order >= CONQUEST_DAY;
+            const day = days.get(game.day) || { games: 0, pieces: 0 };
+            days.set(game.day, day);
+            const over = seen.has(game.id) || day.games >= CONQUEST_DAY;
             seen.add(game.id);
             if (over) { delete state.g[game.key]; continue; }
-            days.set(game.day, order + 1);
-            // (věc, která se nevešla do plné zásoby, je peříčko navíc, viz grant v nest.js)
+            // Strop kusů hlídá conquestReward, přes něj se den dostane až sloučením dvou zařízení, z nichž každé vidělo jen své hry
+            const pieces = Math.min(game.pieces, CONQUEST_MATS - day.pieces);
             const g = state.g[game.key];
-            g.f = feathersFor(game.place, order, game.share) + Math.max(0, game.pieces - count(g.i));
+            if (count(g.i) > pieces) { const i = trim(g.i, pieces); if (count(i)) g.i = i; else delete g.i; }
+            // (věc, která se nevešla do plné zásoby, je peříčko navíc, viz grant v nest.js)
+            g.f = feathersFor(game.place, day.games, game.share) + pieces - count(g.i);
+            day.games += 1;
+            day.pieces += pieces;
         }
     };
     const add = (out, g) => { if (!g) return out; out.f += g.f || 0; for (const [id, n] of Object.entries(g.i || {})) out.i[id] = (out.i[id] || 0) + n; return out; };

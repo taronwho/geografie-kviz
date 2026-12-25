@@ -112,6 +112,7 @@
     const live = (save) => Boolean(save && (save.game || save.due));
     const adopt = (mine, guest, uid) => (!mine ? { ...guest, uid } : {
         ...mine, ...(live(guest) ? { game: guest.game || null, prep: guest.prep || null, ...(guest.due ? { due: guest.due } : {}) } : {}),
+        ...(mine.nest || guest.nest ? { nest: [...(mine.nest || []), ...(guest.nest || [])] } : {}),
         last: mine.last || guest.last, tips: { ...guest.tips, ...mine.tips }, hero: mine.hero || guest.hero
     });
     const createSaves = ({ read, write, uid }) => {

@@ -36,6 +36,8 @@ const MATS = Nest.MATERIALS;
 const matsOf = (got) => MATS.reduce((sum, id) => sum + ((got && got.i[id]) || 0), 0);
 const itemsOf = (got) => Object.entries((got && got.i) || {}).filter(([id]) => !MATS.includes(id)).reduce((sum, [, n]) => sum + n, 0);
 const feathers = (state) => Nest.balance(state).feathers;
+const ownEgg = (state, month = '2027-02') => `dv-${month}-${Nest.hash(`${state.seed}|duel-vejce|${month}`).toString(36)}`;
+const monthEggs = (state, month = '2027-02') => Object.keys(state.c).filter(id => id.startsWith(`dv-${month}`)).sort();
 const built = () => ({ bd: Object.fromEntries(['lipa', 'skala'].flatMap(site => [1, 2, 3, 4, 5, 6].map(n => [Nest.stepKey(site, n), at(-50)]))) });
 
 test('peříčka podle pořadí výhry a síly soupeře, od šesté hry nic', () => {
@@ -251,11 +253,62 @@ test('plný sklad: vejce počká, přijde, jakmile je místo, a jen jednou', () 
     assert.deepEqual(Nest.settle(state, at(3), ms(at(3))).events.filter(e => e.kind === 'duel-goal'), [], 'znovu se nehlásí');
     const room = Nest.sell(state, 'v0', at(3), ms(at(3))).state;
     const phone = Nest.settle(room, at(3), ms(at(3)));
-    assert.deepEqual(phone.events.filter(e => e.kind === 'duel-goal').map(e => [e.goal, e.late, e.egg.id]), [['vejce', true, 'dv-2027-02']]);
+    assert.deepEqual(phone.events.filter(e => e.kind === 'duel-goal').map(e => [e.goal, e.late, e.egg.id]), [['vejce', true, ownEgg(state)]]);
     // Druhý telefon udělá místo sám, vejce je po sloučení jedno
     const other = Nest.settle(Nest.sell(tablet(state), 'v1', at(3), ms(at(3))).state, at(3), ms(at(3))).state;
     const both = merged(phone.state, other, 3);
     assert.equal(Object.keys(both.c).filter(id => id.startsWith('dv-')).length, 1);
+});
+
+test('čekající vejce nepropadne: přijde i po konci dalšího čtvrtletí, kdy výhry toho měsíce už ve stavu nejsou', () => {
+    const month = (from, days) => { let s = player({ c: { p: adult, ...Object.fromEntries(Array.from({ length: Nest.STORE_MAX }, (_, k) => [`v${k}`, { ...egg(-3), got: from, st: from }])) } }); for (let n = 0; n < days; n++) s = series(s, n, wins(5)).state; return s; };
+    const waiting = month(at(9), 4); // výhry 1. až 4. 2., sklad plný
+    assert.ok(waiting.g['ceka|duel-vejce|2027-02'] && !waiting.g['duel-vejce|2027-02']);
+    // Hraje se dál s plným skladem, místo se udělá až 1. 7.
+    let state = waiting;
+    for (const day of ['2027-03-31', '2027-04-01', '2027-06-30', '2027-07-01']) {
+        for (const id of Nest.stored(state)) state.c[id].st = day;
+        const r = Nest.settle(state, day, ms(day));
+        assert.deepEqual(r.events.filter(e => e.kind === 'duel-goal'), [], day);
+        state = r.state;
+    }
+    assert.equal(state.dv, undefined, 'výhry z února jsou uklizené');
+    const room = Nest.sell(state, 'v0', '2027-07-01', ms('2027-07-01')).state;
+    const got = Nest.settle(room, '2027-07-01', ms('2027-07-01'));
+    assert.deepEqual(got.events.filter(e => e.kind === 'duel-goal').map(e => [e.goal, e.period, e.late, e.egg.id]), [['vejce', '2027-02', true, ownEgg(state)]]);
+    // Jednou: znovu nepřijde, ani z druhého telefonu, který místo udělal sám, ani po prodeji
+    const other = Nest.settle(Nest.sell(tablet(state), 'v1', '2027-07-01', ms('2027-07-01')).state, '2027-07-01', ms('2027-07-01')).state;
+    const both = Nest.settle(Nest.merge(got.state, other, '2027-07-01', ms('2027-07-01')), '2027-07-01', ms('2027-07-01'));
+    assert.deepEqual([monthEggs(both.state).length, both.events.filter(e => e.kind === 'duel-goal')], [1, []]);
+    const sold = Nest.sell(both.state, ownEgg(state), '2027-07-01', ms('2027-07-01')).state;
+    assert.deepEqual(Nest.settle(sold, '2027-07-02', ms('2027-07-02')).events.filter(e => e.kind === 'duel-goal'), []);
+    // Dlouho zavřená aplikace: totéž hned při prvním otevření
+    const late = Nest.settle(Nest.settle(waiting, '2027-07-01', ms('2027-07-01')).state, '2027-07-01', ms('2027-07-01')).state;
+    assert.equal(monthEggs(late).length, 1);
+});
+
+test('vejce za tentýž měsíc od jiného hráče (dar, výměna, Burza) hráči jeho vlastní nevezme', () => {
+    const month = (state, from, days, prefix) => { const events = []; for (let n = from; n < from + days; n++) { const r = series(state, n, wins(5), `${prefix}${n}`); state = r.state; events.push(...r.events); } return { state, eggs: events.filter(e => e.goal === 'vejce').map(e => e.egg.id) }; };
+    const friend = month(player({ seed: 'kamarad' }), 0, 4, 'k');
+    const start = month(player(), 0, 3, 'm').state; // 15 výher
+    const [mine, foreign] = [ownEgg(start), friend.eggs[0]];
+    assert.notEqual(foreign, mine);
+    const { payload } = Nest.prepareGift(friend.state, foreign, at(4));
+    const gift = (state, n) => Nest.giftIn(state, { id: '0a1b2c3d-0000-4000-8000-000000000001', from: 'Anna', creature: foreign, payload, created_at: new Date(ms(at(n))).toISOString() }, at(n), ms(at(n))).state;
+    // Cizí vejce přijde dřív než dvacátá výhra
+    const first = month(gift(start, 4), 4, 1, 'm');
+    assert.deepEqual([first.eggs, monthEggs(first.state)], [[mine], [mine, foreign].sort()]);
+    // A obráceně
+    const second = gift(month(start, 4, 1, 'm').state, 4);
+    assert.deepEqual(monthEggs(second), [mine, foreign].sort());
+    assert.deepEqual(second.c[foreign].eg, friend.state.c[foreign].eg);
+    // Dar přijatý na telefonu, dvacátá výhra na tabletu: po sloučení obě, z obou stran stejně
+    const phone = gift(start, 4);
+    const other = month(tablet(start), 4, 1, 'm').state;
+    for (const both of [merged(phone, other, 5), merged(other, phone, 5)]) assert.deepEqual([monthEggs(both), both.g['duel-vejce|2027-02'].e], [[mine, foreign].sort(), mine]);
+    // Dvacátou výhru dosáhl každý telefon sám, s jinými hrami: jedno vlastní vejce
+    const again = merged(month(tablet(start), 4, 1, 'x').state, month(phone, 4, 1, 'y').state, 5);
+    assert.deepEqual(monthEggs(again), [mine, foreign].sort());
 });
 
 test('milník, který dosáhne až sloučení dvou telefonů, přijde při usazení a jen jednou', () => {

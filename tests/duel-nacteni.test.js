@@ -262,6 +262,20 @@ test('uložení: jiný účet na stejném zařízení nesmaže rozehranou hru, h
     assert.deepEqual(Object.keys(p.read(Nacteni.PARKED)), ['petr'], 'každý účet je uložený jen jednou');
 });
 
+test('uložení: hry, které čekají na Hnízdo, po přihlášení nezmizí, ani když má účet svoje uložení', () => {
+    const waits = (id) => ({ id, foe: 'oriska', result: 'win', day: '2026-12-22', at: 5 });
+    const p = phone();
+    p.login('jana');
+    p.saves.write(saved('jana', { nest: [waits('a')], game: { foe: 'lstivka' } }));
+    p.login('');
+    p.saves.write(saved('', { nest: [waits('b')] }));
+    p.login('jana');
+    assert.deepEqual([p.saves.read().nest.map(x => x.id), p.saves.read().game.foe], [['a', 'b'], 'lstivka']);
+    assert.deepEqual(p.read(Nacteni.PARKED), {}, 'hostovo uložení je převzaté, podruhé se nepřidá');
+    p.login('petr');
+    assert.equal(p.saves.read(), null, 'jinému účtu nic');
+});
+
 test('uložení: duel nepřihlášeného hráče přejde tomu, kdo se přihlásí, jen jednou', () => {
     const due = { id: 'hra1', foe: 'oriska', result: 'win', day: '2026-12-22' };
     const p = phone();

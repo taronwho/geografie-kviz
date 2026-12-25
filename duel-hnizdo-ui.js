@@ -48,16 +48,18 @@
     // --- Okno výsledku ---
     const NONE = 'Výhry nosí i věci do Hnízda. První vejce ti do něj přinese Mudrlant na záložce Dnes.';
     const NONE_LATER = 'Výhry nosí i věci do Hnízda. Začneš ho vejcem od Mudrlanta, čeká na záložce Hrát.';
+    const WAITS = 'Odměna do Hnízda dorazí, až se Hnízdo načte z účtu.'; // stejně Dobývání (conquest-odmena.js NEST_WHY.ceka)
     const LIMIT = 'Do Hnízda se počítají nejvýš 3 hry se stejným soupeřem za 7 dní.';
     const FULL = 'Dnešní odměny do Hnízda už máš všechny.';
     const LOSSES = 'Do Hnízda už dnes něco dá jen výhra nebo remíza.';
+    const came = (nest) => Boolean(nest) && !nest.none && !nest.limit && !nest.waits; // odměna opravdu přišla (klidně prázdná)
     const empty = (nest) => !nest.f && !(nest.items || []).length;
     // Proč do Hnízda nic nešlo ('' = něco šlo). view = Hnízdo po odměně (duel-odmeny.js nestView)
-    const why = (nest, view) => (nest.none ? (nest.later ? NONE_LATER : NONE) : nest.limit ? LIMIT : !empty(nest) ? '' : view && view.left > 0 ? LOSSES : FULL);
+    const why = (nest, view) => (nest.waits ? WAITS : nest.none ? (nest.later ? NONE_LATER : NONE) : nest.limit ? LIMIT : !empty(nest) ? '' : view && view.left > 0 ? LOSSES : FULL);
     const rowHtml = (nest, view = null) => {
         if (!nest) return '';
         const note = why(nest, view);
-        if (note) return `<p class="dg-row dg-row-note" data-duel-nest="${nest.none ? 'none' : nest.limit ? 'limit' : 'full'}">${esc(note)}</p>`;
+        if (note) return `<p class="dg-row dg-row-note" data-duel-nest="${nest.waits ? 'waits' : nest.none ? 'none' : nest.limit ? 'limit' : 'full'}">${esc(note)}</p>`;
         const list = [...(nest.f ? [{ src: FEATHER, n: nest.f, name: many(nest.f, 'peříčko', 'peříčka', 'peříček'), plain: true }] : []), ...nest.items.map(x => ({ src: x.art, n: x.n, name: x.name }))];
         const next = view && view.next;
         return `<div class="dg-row" data-duel-nest="${nest.f}"><p><b>Do Hnízda</b>${next && next.wins ? `<small>${PER[next.per].toLowerCase()} ${score(next)}</small>` : ''}</p>
@@ -71,11 +73,11 @@
     const speech = (nest, view = null) => (!nest ? '' : ` ${why(nest, view) || `Do Hnízda ${join([...(nest.f ? [feathers(nest.f)] : []), ...nest.items.map(x => (x.n > 1 ? `${x.name} ×${x.n}` : x.name))])}.`}`);
     // Víc odměn najednou (hry, které čekaly na Hnízdo účtu)
     const sum = (list) => {
-        const got = list.filter(nest => nest && !nest.none && !nest.limit);
+        const got = list.filter(came);
         return got.length ? { f: got.reduce((all, nest) => all + nest.f, 0), items: got.flatMap(nest => nest.items), goals: got.flatMap(nest => nest.goals) } : null;
     };
     // Odměna, u které hráč okno výsledku neviděl: jen co opravdu přišlo. big = milníky ukáže velké odhalení
-    const lateText = (nest, { big = false, lead = 'K tomu máš do Hnízda' } = {}) => (!nest || nest.none || nest.limit ? '' : [empty(nest) ? '' : `${lead} ${gainText(nest)}.`, big || !nest.goals.length ? '' : goalsText(nest.goals)].filter(Boolean).join(' '));
+    const lateText = (nest, { big = false, lead = 'K tomu máš do Hnízda' } = {}) => (!came(nest) ? '' : [empty(nest) ? '' : `${lead} ${gainText(nest)}.`, big || !nest.goals.length ? '' : goalsText(nest.goals)].filter(Boolean).join(' '));
 
     // --- Před hrou ---
     const badge = (offer) => (offer ? `<span class="dv-foe-nest" role="img" aria-label="výhra ${feathers(offer.f)} do Hnízda">${img(FEATHER)}${offer.f}</span>` : '');
@@ -151,5 +153,5 @@
         return { plan, next, flush, hold: () => { held = Date.now(); }, busy: () => Boolean(timer || (open && deps.shown()) || (held && Date.now() - held < HOLD_MS)) };
     };
 
-    return { NONE, NONE_LATER, LIMIT, FULL, LOSSES, GOALS, mount, rowHtml, speech, sum, lateText, goalsText, badge, moreLine, winMark, winText, weekHtml, goalsHtml, revealHtml, createReveal };
+    return { NONE, NONE_LATER, WAITS, LIMIT, FULL, LOSSES, GOALS, mount, rowHtml, speech, sum, lateText, goalsText, badge, moreLine, winMark, winText, weekHtml, goalsHtml, revealHtml, createReveal };
 });

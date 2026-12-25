@@ -106,15 +106,19 @@
     // --- Milníky ---
     const goalKey = { posilovac: (p) => `duel-tyden|${p}`, balicek: (p) => `liga|duel-${p}`, vejce: (p) => `duel-vejce|${p}`, velky: (p) => `liga|duel-${p}` };
     const waitKey = (period) => `ceka|${goalKey.vejce(period)}`;
+    const WAIT = /^ceka\|duel-vejce\|(\d{4}-\d{2})$/;
     const reached = (state, goal, period) => {
         const key = goalKey[goal.id](period);
         return has(state.g, key) || hasPack(state, key) || (goal.id === 'posilovac' && inBase(state, key, period));
     };
     // Vzácné vejce za měsíc, se stejnou šancí na super vzácné jako za 30 dní série. Do plného skladu se vzácné nevejde a počká (jako v
-    // nest-serie.js), nárok drží odměna bez obsahu. Id má jen měsíc, ať ho dva telefony nedají každý jiné
+    // nest-serie.js), nárok drží odměna bez obsahu. Id je z měsíce a semínka Hnízda: dva telefony téhož hráče ho mají stejné, vejce za
+    // tentýž měsíc od jiného hráče (dar, výměna, Burza) jiné, takže se s ním nikdy nespojí
+    const eggId = (state, period) => `dv-${period}-${hash(`${ensureSeed(state)}|${goalKey.vejce(period)}`).toString(36)}`;
     const giveEgg = (state, period, today, now) => {
         const key = goalKey.vejce(period);
-        const id = `dv-${period}`;
+        const id = eggId(state, period);
+        // (vlastní vejce už v Hnízdě je nebo bylo a chybí jen zápis o něm)
         if (has(state.c, id) || has(state.x, id)) { grant(state, key, today, { e: id }); return null; }
         const lucky = rand(ensureSeed(state), `${key}|super`) < STREAK_RARE_SUPER;
         const content = { e: id };
@@ -139,12 +143,21 @@
     // telefonu dorazit až v pondělí
     const settleGoals = (state, today, now) => DUEL_GOALS.flatMap(goal => [...winsBy(state, goal.per)].filter(([period, wins]) => wins >= goal.need && !reached(state, goal, period)).sort()
         .map(([period]) => { const got = give[goal.id](state, period, today, now); return got ? { kind: 'duel-goal', goal: goal.id, period, ...got } : null; }).filter(Boolean));
+    // Měsíce, jejichž vejce čeká na místo ve skladu. Nárok drží klíč čekání, ne výhry: ty se po konci dalšího čtvrtletí smažou
+    const eggWaits = (state) => Object.keys(state.g).map(key => WAIT.exec(key)).filter(Boolean).map(m => m[1]).filter(period => !has(state.g, goalKey.vejce(period))).sort();
     const settleDuel = (state, today, events, now = AUTO_AT) => {
-        if (!started(state) || !(state.dv || gamesOf(state).length)) return;
-        tidy(state, state.dv);
-        const from = keepFrom(today);
-        if (state.dv) setWins(state, Object.fromEntries(Object.entries(state.dv).filter(([day]) => day >= from)));
-        events.push(...settleGoals(state, today, now));
+        if (!started(state)) return;
+        if (state.dv || gamesOf(state).length) {
+            tidy(state, state.dv);
+            // (staré výhry pryč dřív než milníky: starší otevřené balíčky se ze stavu uklízejí a za dávný týden by přišel další)
+            const from = keepFrom(today);
+            if (state.dv) setWins(state, Object.fromEntries(Object.entries(state.dv).filter(([day]) => day >= from)));
+            events.push(...settleGoals(state, today, now));
+        }
+        for (const period of eggWaits(state)) {
+            const got = giveEgg(state, period, today, now);
+            if (got) events.push({ kind: 'duel-goal', goal: 'vejce', period, ...got });
+        }
     };
 
     // --- Odměna za dohranou hru ---

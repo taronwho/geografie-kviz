@@ -125,7 +125,10 @@ test('nové zařízení: odměna počká, dokud se neví, jestli účet Hnízdo 
     const p = phone(disk, { day: VCERA });
     p.app.unsure = true;
     const prize = p.odmeny.settle(win(p, 'a'));
-    assert.deepEqual([prize.xp, 'nest' in prize], [100, false]);
+    assert.deepEqual([prize.xp, prize.nest], [100, { waits: true }]);
+    assert.match(HnizdoUi.rowHtml(prize.nest), /data-duel-nest="waits">Odměna do Hnízda dorazí, až se Hnízdo načte z účtu\.</);
+    assert.equal(HnizdoUi.speech(prize.nest), ' Odměna do Hnízda dorazí, až se Hnízdo načte z účtu.');
+    assert.deepEqual([HnizdoUi.sum([prize.nest]), OdmenyUi.lateText(prize)], [null, 'Vyhraný duel ti dal 100 XP.']);
     p.odmeny.settle(win(p, 'b'));
     assert.deepEqual(disk.wait.map(x => x.id), ['a', 'b']);
     assert.deepEqual(p.odmeny.nestLate(), [], 'pořád se neví');

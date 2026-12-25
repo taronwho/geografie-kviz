@@ -47,8 +47,8 @@
 
     // Nevyplacená odměna za skončenou hru, null = vzdaná hra (nebo cizí data). at = kdy hra skončila (den a pořadí odměn do Hnízda)
     const dueOf = ({ id, foe, result, why, day, at }) => (why !== 'concede' && typeof id === 'string' && id && known(foe) && RESULTS.includes(result) && isDay(day) ? { id, foe, result, day, ...(Number.isFinite(at) && at > 0 ? { at: Math.floor(at) } : {}) } : null);
-    // Hry, které čekají na Hnízdo účtu
-    const WAIT_MAX = 20;
+    // Hry, které čekají na Hnízdo účtu. Bez sítě to může být i pár dní, denní strop spočítá až Hnízdo
+    const WAIT_MAX = 60;
     const waitOf = (raw) => (Array.isArray(raw) ? raw : []).map(due => due && dueOf(due)).filter(Boolean).slice(-WAIT_MAX);
 
     // Vyplacení. Platí strop dne, kdy hra skončila. Přijde-li odměna později a mezitím se hrálo i jiný den (třeba na druhém zařízení),
@@ -81,7 +81,7 @@
 
     // deps: { open, today(), now(), nestState(), read(), write(stav), courage() = zápis dohraného duelu do Hnízda, award(xp) = XP do postupu,
     //   answer(data, správně) = odpověď do zbytku hry, nest(hra, síla) = odměna do Hnízda (nest-duel-odmeny-ui.js reward, { wait: true } =
-    //   neví se, jestli účet Hnízdo má), nestDay() = den Hnízda, waiting(...seznam) = hry čekající na Hnízdo: bez parametru přečíst, s ním
+    //   teď zapsat nejde, zkusí se příště), nestDay() = den Hnízda, waiting(...seznam) = hry čekající na Hnízdo: bez parametru přečíst, s ním
     //   uložit }. Bez deps (testy obrazovek) jen náhled
     const create = (deps = {}) => {
         const open = deps.open === true;
@@ -103,12 +103,12 @@
             // Proti jednomu soupeři se za 7 dní počítají nejvýš tři hry (řekne to server)
             if (due.limit) return { limit: true };
             const got = deps.nest(due, levelOf(due.foe));
-            if (got && got.wait) { if (deps.waiting) deps.waiting(waitOf([...deps.waiting().filter(x => x.id !== due.id), due])); return null; }
+            if (got && got.wait) { if (deps.waiting) deps.waiting(waitOf([...deps.waiting().filter(x => x.id !== due.id), due])); return { waits: true }; }
             return got || null;
         };
         return {
             open, left,
-            // Hry, u kterých se nevědělo, jestli účet Hnízdo má. Vrací jejich odměny
+            // Zkusí zapsat hry, které čekaly na Hnízdo účtu. Vrací jejich odměny, co nejde ani teď, čeká dál
             nestLate: () => {
                 const list = open && deps.waiting ? deps.waiting() : [];
                 if (!list.length) return [];
