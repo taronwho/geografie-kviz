@@ -14,6 +14,7 @@
     const OWNER = 'mudrlant.hnizdoUcet'; // { v, uid, met: [účty, kterých se zařízení už zeptalo], one: [účty, jejichž Hnízdo tady a v účtu je totéž], to: rozdělané střídání }
     const PARKED = 'mudrlant.hnizdoUcty'; // { účet: stav Hnízda }
     const SWITCHED = 'Mezitím se přihlásil jiný účet.';
+    const GUEST = 'host'; // hra bez účtu začatá tlačítkem Hraje tu někdo jiný (postup-ucty.js) má Hnízdo jako každý jiný hráč
     const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
     const own = (object, key) => (isObject(object) && Object.prototype.hasOwnProperty.call(object, key) ? object[key] : undefined);
     const omit = (object, key) => { const { [key]: gone, ...rest } = object; return rest; };
@@ -109,7 +110,7 @@
             if (rec.to !== undefined) { finish(rec); rec = owner(); }
             if (rec.uid === id || !id) {
                 // Bez přihlášení: Hnízdo zůstane, jak je. Prázdné nikomu nepatří, takže co v něm kdo založí, dostane další přihlášený
-                if (!id && rec.uid && !used(parsed())) put({ ...rec, uid: '' });
+                if (!id && rec.uid && rec.uid !== GUEST && !used(parsed())) put({ ...rec, uid: '' });
                 else if (!read(OWNER)) put(rec);
                 return false;
             }
@@ -134,6 +135,12 @@
             if (!park(state ? { ...all, [rec.uid]: state } : omit(all, rec.uid))) return false;
             return put({ ...rec, to: id }) && finish({ ...rec, to: id });
         };
+        // Hnízdo hry bez účtu: kept = je odložené a něco v něm je, forget = pryč, ať už je odložené, nebo na řadě, release = dostane ho účet,
+        // který se přihlásí jako první (a jen ten, proto pryč i odložený zbytek z přerušeného střídání)
+        const kept = () => used(Nest.parse(own(parked(), GUEST) || null));
+        const unpark = () => { const all = parked(); if (own(all, GUEST)) park(omit(all, GUEST)); };
+        const forget = () => { unpark(); if (owner().uid === GUEST) write(Nest.KEY, null); };
+        const release = () => { const rec = owner(); if (rec.uid !== GUEST) return; unpark(); put({ ...rec, uid: '' }); };
         // Odpověď serveru patří účtu, který se ptal. Přihlásí-li se mezitím (v jiné kartě) jiný, zahodí se s chybou (account: true), ať se dárek
         // nebo koupě nezapíše do cizího Hnízda. Svůj účet si ji vyzvedne znovu, až se vrátí (srovnání v Burze)
         const held = (run) => (...args) => {
@@ -150,7 +157,7 @@
         const unknown = (id = uid()) => mine(id) && unasked(id);
         const remoteOf = (doc) => { const nest = isObject(doc) ? Nest.parse(doc.hnizdo) : null; return used(nest) ? nest : null; };
         return {
-            use, mine, held, guard, owner: () => owner().uid,
+            use, kept, forget, release, mine, held, guard, owner: () => owner().uid,
             // Stav Hnízda k synchronizaci s účtem id; null = na řadě je cizí Hnízdo a do účtu nesmí. doc = dokument z účtu (bonus-sync.js)
             local: (id, state, doc) => {
                 if (!mine(id) || !state) return null;
@@ -170,8 +177,8 @@
             unknown,
             // Odměna za duel nebo Dobývání má počkat: na řadě není Hnízdo hráče id (přihlásila ho jiná karta prohlížeče, běží zkouška), nebo
             // se ještě neví, jestli účet Hnízdo má. Bez přihlášení (id ''): shown = čí Hnízdo ukazuje tahle karta, last = účet, za který se tu dál
-            // hraje, i u něj se nemusí vědět, jestli Hnízdo má
-            waits: (id, shown = '', last = '') => (id ? !mine(id) || unknown(id) : frozen() || owner().uid !== shown || (Boolean(last) && unasked(last)))
+            // hraje, i u něj se nemusí vědět, jestli Hnízdo má (hra bez účtu žádný účet nemá)
+            waits: (id, shown = '', last = '') => (id ? !mine(id) || unknown(id) : frozen() || owner().uid !== shown || (Boolean(last) && last !== GUEST && unasked(last)))
         };
     };
 

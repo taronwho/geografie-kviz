@@ -16,6 +16,8 @@
     const names = (text) => text.trim().split(/\s+/).map(name => P + name);
     const OWNER = `${P}postupUcet`;
     const BUNDLE = `${P}ucet.`;
+    // Hra bez účtu začatá tlačítkem „Hraje tu někdo jiný“ se střídá jako účet s tímhle číslem
+    const GUEST = 'host';
     const SWAP = names(`progress learned passport obor goals week rewards prestige prestige-seen perks tourXp freezeLog
         stats daily dailyQuiz chain boss modes gold statistiky skladacka sorting snack duelXp bonussync
         look looks ageSeen avatarColor avatarParts owlAvatar settings session openChallenges finishedChallenges
@@ -323,5 +325,5 @@
             || size(obj(values[`${P}stats`]).daily) > 0;
     };
 
-    return { P, OWNER, BUNDLE, SWAP, OWN, PHONE, WAIT, TEST, SIGN, INSIDE, MANY, COPY, prune, kindOf, players, copy, blank, join, used };
+    return { P, OWNER, BUNDLE, GUEST, SWAP, OWN, PHONE, WAIT, TEST, SIGN, INSIDE, MANY, COPY, prune, kindOf, players, copy, blank, join, used };
 });

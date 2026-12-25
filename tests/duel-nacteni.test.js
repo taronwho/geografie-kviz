@@ -341,6 +341,39 @@ test('uložení: zavře-li se aplikace uprostřed zápisu, nikdo o svůj duel ne
     }
 });
 
+test('uložení: kdo jde z řady, odnese si i duel bez majitele, a hru bez účtu dostane jen jeden nový účet', () => {
+    const data = {};
+    let me = 'A';
+    const saves = Nacteni.createSaves({ read: (key) => (key in data ? JSON.parse(JSON.stringify(data[key])) : null), write: (key, value) => { if (value === null) delete data[key]; else data[key] = value; return true; }, uid: () => me });
+    const game = (uid, n) => ({ v: 1, uid, game: { n } });
+    // A má rozehranou hru a k tomu jednu z doby, kdy tu ještě žádný účet nebyl
+    saves.write(game('A', 1)); me = ''; saves.write(game('', 2));
+    assert.equal(saves.leave('A'), true);
+    me = 'host';
+    assert.equal(saves.read(), null, 'hra bez účtu začíná bez duelu');
+    saves.write(game('host', 3));
+    me = 'B';
+    assert.equal(saves.read(), null, 'B nemá ani duel A, ani duel hry bez účtu');
+    me = 'A';
+    assert.equal(saves.read().game.n, 1);
+    saves.write({ v: 1, uid: 'A', game: null });
+    assert.equal(saves.read().game.n, 2, 'druhá hra přijde na řadu, až první skončí');
+    assert.equal(saves.kept(), true);
+    // Nový účet C si hru bez účtu vezme, D už ne
+    assert.equal(saves.release(), true);
+    me = 'C';
+    assert.deepEqual([saves.read().game.n, saves.read().uid], [3, 'C']);
+    assert.equal(saves.kept(), false);
+    me = 'D';
+    assert.equal(saves.read(), null);
+    // Načisto smaže jen hru bez účtu
+    me = 'host'; saves.write(game('host', 4)); me = 'A'; saves.read();
+    assert.equal(saves.forget(), true);
+    me = 'host'; assert.equal(saves.read(), null);
+    me = 'A'; assert.equal(saves.read().game.n, 2);
+    me = 'C'; assert.equal(saves.read().game.n, 3);
+});
+
 test('uložení: poškozená data nespadnou a drží se nejvýš pět účtů', () => {
     for (const bad of ['text', 5, [], { v: 9, uid: 'jana' }, { v: 1 }]) {
         const p = phone();

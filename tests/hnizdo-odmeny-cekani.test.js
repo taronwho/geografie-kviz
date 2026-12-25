@@ -24,7 +24,7 @@ const nestOf = (seed) => Nest.parse({ v: Nest.VERSION, seed, start: '2026-04-01'
 
 const app = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
 const cut = (from, to) => { const a = app.indexOf(from); const b = app.indexOf(to, a); assert.ok(a >= 0 && b > a, `v app.js chybí ${from}`); return app.slice(a, b); };
-const SOURCE = [cut('const nestAccount = () =>', '// Datum Hnízda:'), cut('const nestUnsure = () =>', 'const nestGate = '), cut('const nestLater = () =>', '// Balíček karet do Hnízda'), cut('const duelHolder = () =>', '// Číslo zařízení pro hru')].join('\n');
+const SOURCE = [cut('const nestAccount = () =>', '// Datum Hnízda:'), cut('const nestUnsure = () =>', 'const nestGate = '), cut('const nestLater = () =>', '// Balíček karet do Hnízda'), cut('const duelHolder = () =>', '// Uložení duelu podle účtu')].join('\n');
 
 // Karta prohlížeče s aplikací nad diskem, který může sdílet s jinou kartou. user = kdo je přihlášený ('' = nikdo)
 const tabOf = (disk, user = '') => {
