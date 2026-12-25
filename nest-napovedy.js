@@ -6,7 +6,7 @@
 // - 'posilovace': karta K čemu jsou v záložce Posilovače zmizí, jakmile na ni hráč poprvé klepne.
 // - 'novinkaBurza': okno Novinka: Burza (nest-ohlaseni-ui.js) jednou pro každého hráče, kterému se v Hnízdě ukazuje tlačítko Burzy
 //   (i tomu, kdo Burzu už otevřel); ne v tutéž návštěvu Hnízda jako průvodce.
-// - 'praniDo30': pozvánka Přání pro Mudrlanta (nest-prani-ui.js) jednou při nejbližším příchodu do Hnízda.
+// - 'praniDo30': dřívější jednorázová pozvánka Přání pro Mudrlanta, od 25. 12. 2026 se ukazuje pokaždé a značka se nepoužívá.
 // - 'novinkaDuel' (do 25. 12. 2026) a 'novinkaLide' (Duel proti lidem): okno Novinka (app.js openNews, texty duel-nacteni.js) jednou
 //   každému hráči, i bez Hnízda.
 // - 'duelZaklady', 'duelTaktika': hrané lekce Karetního duelu (duel-lekce-ui.js). Základy se spustí samy při úplně prvním otevření

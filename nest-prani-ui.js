@@ -1,5 +1,5 @@
 // Hnízdo: okno Přání pro Mudrlanta (docs/sovicka/119-prani-tvoru.md): hráč napíše až tři tvory, které by v Hnízdě uvítal, a vidí, co se
-// s nimi děje. Okno se otevírá z Víc › Přání a jednou samo jako pozvánka (hintSeen 'praniDo30'), až když server přání umí. Pravidla jsou
+// s nimi děje. Okno se otevírá z Víc › Přání a samo jako pozvánka při každém příchodu do Hnízda, dokud hráč nemá tři přání. Pravidla jsou
 // v nest-prani.js, správcovská záložka v nest-mudrlant-prani-ui.js. Žádné inline styly (CSP).
 (function (root, factory) {
     const node = typeof module === 'object' && module.exports;
@@ -8,7 +8,6 @@
     else root.MudrlantNestPraniUi = api;
 })(typeof self !== 'undefined' ? self : this, (root, Prani) => {
     'use strict';
-    const HINT = 'praniDo30';
     const TITLE = 'Přání pro Mudrlanta';
     // Déle než průvodce, Novinka: Burza a převzetí vejce, ať mají přednost
     const DELAY = 2600;
@@ -41,7 +40,7 @@
     const suggestHtml = (esc, names, text = '') => (!names.length && Prani.fold(text).length > 2 ? '<p data-wish-own class="hn-ink-2 px-1 text-[12px] font-semibold leading-snug">Přidat můžeš i tvora, který v nápovědě není.</p>' : '') + names.map(name => `<button type="button" data-wish-pick="${esc(name)}" class="hn-panel hn-ink min-h-[2.25rem] rounded-full px-3 text-[12.5px] font-black">${esc(name)}</button>`).join('');
 
     const create = (ctx) => {
-        const { BTN, busy, deps, dialog, esc, here, img, isHome, load, Nest, pruvodce, save, today, blockers } = ctx;
+        const { BTN, busy, deps, dialog, esc, here, img, isHome, Nest, pruvodce, blockers } = ctx;
         const doc = root.document;
         const wishes = () => (deps.trade && deps.trade.signed && deps.trade.signed() && deps.trade.wishes) || null;
         let win = null;
@@ -99,32 +98,31 @@
             try { w.data = await api.mine(); } catch (error) { w.error = (error && error.message) || 'Přání se nepodařilo načíst. Zkus to znovu.'; }
             if (win === w && shown()) draw();
         };
-        // Pozvánka: jednou každému při nejbližším příchodu do Hnízda, i když má zatím jen vejce; počká, až neběží průvodce, jiné okno ani proměna
+        // Pozvánka: při každém příchodu do Hnízda (přání uživatele 25. 12. 2026), dokud hráč nemá tři přání nebo neskončí uzávěrka, i když
+        // má zatím jen vejce. Při přecházení mezi hnízdy se v téže návštěvě neopakuje (asked, vynuluje ho odchod). Počká, až neběží průvodce, jiné okno ani proměna
         const ready = (name) => {
             const wrap = deps.appContent && deps.appContent.firstElementChild;
             return Boolean(wrap && isHome(wrap.dataset.nestScreen || '') && wrap.dataset.nestScreen === name && here() === name && !busy() && !pruvodce.pending() && !(deps.devTrial && deps.devTrial())
                 && !blockers.some(id => doc.getElementById(id)) && !doc.querySelector('body > [aria-modal="true"]'));
         };
+        let asked = false;
         const maybeStart = (name, first = false) => {
             root.clearTimeout(timer);
-            const state = load();
-            if (first || !wishes() || pruvodce.pending() || Nest.hintSeen(state, HINT)) return false;
+            if (asked || first || !wishes() || pruvodce.pending()) return false;
             timer = root.setTimeout(async () => {
                 if (!ready(name)) return;
                 let data = null;
                 try { data = await wishes().mine(); } catch (error) { return; }
-                if (!data || data.open === false || !ready(name)) return;
-                const seen = Nest.seeHint(load(), HINT, today());
-                if (!seen.ok) return;
-                save(seen.state);
-                if (!data.items.length) open(data);
+                if (!data || !ready(name)) return;
+                asked = true;
+                if (data.open !== false && Prani.active(data.items).length < Prani.MAX) open(data);
             }, DELAY);
             return true;
         };
         const menuHtml = (wide) => (!wishes() ? '' : wide
             ? `<button type="button" data-menu="prani" class="${ctx.ROW}"><i data-lucide="feather" class="h-6 w-6 shrink-0"></i><span class="hn-ink min-w-0 flex-1 text-[14px] font-black">Přání pro Mudrlanta</span></button>`
             : '<button type="button" data-menu="prani" aria-label="Přání: napiš Mudrlantovi, jaké tvory má přidat" class="hn-panel hn-ink flex w-[4.25rem] shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-0.5"><i data-lucide="feather" class="h-5 w-5"></i><span class="text-[11px] font-black leading-tight">Přání</span></button>');
-        return { finish: () => { root.clearTimeout(timer); timer = 0; }, maybeStart, menuHtml, open };
+        return { finish: () => { root.clearTimeout(timer); timer = 0; asked = false; }, maybeStart, menuHtml, open };
     };
-    return { chipHtml, create, DELAY, HINT, html, suggestHtml, TITLE };
+    return { chipHtml, create, DELAY, html, suggestHtml, TITLE };
 });
