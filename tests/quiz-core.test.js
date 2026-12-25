@@ -902,6 +902,21 @@ test('textAnswerAliases: další názvy jen z článku o položce, bez zlomků, 
     assert.deepEqual(aliasesOf('Gulášová polévka, také guláš, je hustá polévka.', soup, [soup, { n: 'Guláš' }]), []);
 });
 
+test('běžné názvy místo úředních a část názvu', () => {
+    const hst = { n: 'Hubbleův vesmírný dalekohled' }, webb = { n: 'Vesmírný dalekohled Jamese Webba' }, n1 = { n: 'Newtonův gravitační zákon' }, n2 = { n: 'Newtonův pohybový zákon' };
+    const items = [hst, webb, n1, n2, { n: 'Edwin Hubble' }, { n: 'Krugerův národní park' }];
+    const check = (text, item) => core.checkAnswer(text, { type: 'name', accepted: [item.n] }, { item, items });
+    for (const text of ['Hubbleův teleskop', 'hubbleuv dalekohled', 'Hubble', 'Hubbleův vesmírný teleskop']) assert.ok(check(text, hst), text);
+    for (const text of ['Webbův teleskop', 'teleskop', 'Edwin Hubble']) assert.ok(!check(text, hst), text);
+    for (const text of ['Webbův teleskop', 'James Webb', 'JWST']) assert.ok(check(text, webb), text);
+    assert.ok(check('Krugerův park', items[5]));
+    assert.ok(!check('Newtonův zákon', n1), 'sedí na víc položek');
+    const partial = (text, name) => core.isPartialAnswer(text, { type: 'name', accepted: [name] });
+    assert.ok(partial('Webbův', webb.n));
+    assert.ok(partial('Einstein', 'Albert Einstein'));
+    for (const [text, name] of [['teleskop', hst.n], ['Albert Schweitzer', 'Albert Einstein'], ['Hubbleův zákon', hst.n], ['jezero', 'Bodamské jezero'], ['Sfinga', 'Sfinx']]) assert.ok(!partial(text, name), text);
+});
+
 test('isNearMiss: skoro správný tip (Tajemná otázka) jen kousek za tolerancí překlepů', () => {
     const q = { accepted: ['Sfinx'] };
     assert.ok(core.isNearMiss('Sphinx', q));

@@ -996,3 +996,8 @@ Popis je v `docs/sovicka/98-duel-proti-lidem.md`, oddíl 98.20. Jediná část p
 
 - Omezení `minigame_results_values` a funkce `minigame_submit` berou u Skládačky variantu `<druh>:Q…` s libovolným druhem z malých písmen.
 - Starší aplikace funguje dál. Test: `tests/sql-minigame-rank.test.js`.
+
+## Tajemná otázka: zpětné uznání tipu (schéma 111)
+
+Nejdřív aplikace (`REQUIRED_SCHEMA` 111), hned potom `supabase/aktualizace-110-na-111.sql`. `mystery_guess` vezme správný tip místo už
+uloženého špatného, jen za dnešek a jen když otázka ještě není vyřešená. Test: `tests/sql-mystery.test.js`.

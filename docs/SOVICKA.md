@@ -125,3 +125,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [114. Odměny z Karetního duelu a z Dobývání do Hnízda: peříčka a materiál za výhry a za místo na stupních, Olivový balíček, vzácné vejce a Korálový balíček za víc výher (24. 12. 2026)](sovicka/114-odmeny-za-duel.md)
 - [115. Tajemná otázka s otevřenou klávesnicí: při psaní jen tipy, políčko a nejnovější nápověda (25. 12. 2026)](sovicka/115-tajemna-otazka-klavesnice.md)
 - [116. Skládačka: skutečné dílky, stůl s Mudrlantem, sedm druhů obrázků a prohazování (25. 12. 2026)](sovicka/116-skladacka-dilky.md)
+- [117. Psané odpovědi: běžné názvy místo úředních, část názvu a zpětné uznání tipu (25. 12. 2026)](sovicka/117-bezne-nazvy.md)
