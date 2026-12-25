@@ -269,7 +269,11 @@ test('postup bonusových funkcí v účtu', { skip: !chromium && 'Playwright nen
         await asked;
         const other = await context.newPage();
         await other.goto(`${origin}/404`);
+        const again = tab.waitForEvent('load');
         await other.evaluate(value => localStorage.setItem('mudrlant.auth', JSON.stringify(value)), session('u-2'));
+        // Karta se kvůli jinému účtu načte znovu (postup-ucty.js)
+        await again;
+        await nav.waitForHome(tab);
         await tab.waitForFunction(() => window.MudrlantAuth.getState().user.id === 'u-2');
         sent.length = 0;
         release();

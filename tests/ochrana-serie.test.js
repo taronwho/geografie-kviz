@@ -4,6 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const Rewards = require('../rewards.js');
 const Season = require('../season.js');
+const Postup = require('../postup-ucty.js');
 const Ochrana = require('../ochrana-serie.js');
 
 const clone = (value) => JSON.parse(JSON.stringify(value));
@@ -370,10 +371,10 @@ test('dva účty na jednom telefonu: každý má svoje ochrany, zachráněné dn
     assert.deepEqual([phone.rewards.ucet, phone.rewards.freezes, saves(phone.rewards), phone.rewards.frozenTopics], ['u1', 0, ['2026-12-23'], { zemepis: ['2026-12-23'] }]);
     assert.equal(server.rewards.u1.freezes, 0);
     // Smazání účtu u1 nechá ochrany druhého
-    const others = phone.ctl.others('u1');
-    assert.deepEqual(Object.keys(others), ['u2']);
-    phone.store = {};
-    phone.ctl.restore(others);
+    // (maže celé postup-ucty.js, app.js wipeLocalData)
+    Postup.create({ storage: () => ({ get length() { return Object.keys(phone.store).length; }, key: (i) => Object.keys(phone.store)[i], getItem: (key) => (key in phone.store ? JSON.stringify(phone.store[key]) : null), setItem: (key, raw) => { phone.store[key] = JSON.parse(raw); }, removeItem: (key) => { delete phone.store[key]; } }), uid: () => 'u1' }).wipe('u1');
+    assert.deepEqual(Object.keys(phone.store[Ochrana.PARKED]), ['u2']);
+    assert.equal(phone.rewards.ucet, null);
     phone.user = 'u2';
     await phone.open('2026-12-24', 12);
     assert.deepEqual([phone.rewards.ucet, saves(phone.rewards)], ['u2', ['2026-12-05', '2026-12-23']]);

@@ -127,10 +127,7 @@
                 use();
                 if (!id || !online || fresh(id)) return;
                 await Promise.race([Promise.resolve(sync(true)).catch(() => {}), new Promise(done => later(done, ms))]);
-            },
-            // Ochrany ostatních účtů (smazání účtu id je nechá) a jejich vrácení po vymazání zařízení
-            others: (id) => { const state = load(); const owner = ownerOf(state); return { ...without(parked(), id), ...(owner && owner !== id ? { [owner]: partOf(state) } : {}) }; },
-            restore: (all) => { if (Object.keys(all).length) park(all); }
+            }
         };
     };
     return { LATE_DAYS, FRESH_MS, PARKED, count, create };

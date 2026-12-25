@@ -26,6 +26,9 @@
     // Tipy od Mudrlanta (tips.js): žárovka u sovy, když má hráč na co upozornit; bez skriptu se jen nezobrazí
     const Tips = window.MudrlantTips || null;
     const Goals = window.MudrlantGoals || null;
+    // Odměny (rewards.js) a Cestovní pas (passport.js)
+    const Rewards = window.MudrlantRewards || null;
+    const Passport = window.MudrlantPassport || null;
     // Mudrlantova kronika (chronicle.js): týden v kostce z denních záznamů v zařízení; bez skriptu se jen nenabídne
     const Chronicle = window.MudrlantChronicle || null;
     // Statistiky pro nadšence (statistiky.js): souhrn odpovědí v zařízení a okno s čísly (Postup → Statistiky); bez skriptu se jen nenabídnou
@@ -282,16 +285,22 @@
 
     // --- Uložená data (localStorage může být zakázaný, proto vše přes try/catch) ---
 
+    // Postup podle účtu (postup-ucty.js, docs/sovicka/113-postup-podle-uctu.md): karta, jejíž účet už v zařízení není na řadě, čte a píše do
+    // jeho odloženého postupu. Klíče postupu se proto čtou a píšou jen přes store. Bez skriptu rovnou localStorage
+    let postup = null;
+    const PLAIN_STORE = { read: (key) => localStorage.getItem(key), write: (key, raw) => { if (raw === null) localStorage.removeItem(key); else localStorage.setItem(key, raw); return true; } };
+    const store = () => postup || PLAIN_STORE;
     const readJson = (key) => {
         try {
-            const value = localStorage.getItem(key);
+            const value = store().read(key);
             return value ? JSON.parse(value) : null;
         } catch (e) {
             return null;
         }
     };
+    // Vrací, jestli se zápis povedl (plné úložiště = false)
     const writeJson = (key, value) => {
-        try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+        try { return store().write(key, JSON.stringify(value)); } catch (e) { return false; }
     };
 
     // Převzetí uložených dat z dřívějšího Geo Kvízu (jednou): varianta, výsledky zeměpisu, chyby a nastavení
@@ -358,6 +367,8 @@
         try { dev = localStorage.getItem('mudrlant.dev.backup') !== null; } catch (e) { /* bez úložiště */ }
         return dev ? learned : Object.fromEntries(Object.entries(learned).map(([topic, ids]) => [topic, (Array.isArray(ids) ? ids : []).filter(id => !/^dev\d+$/.test(id))]));
     };
+
+    const knownCount = () => { const learned = loadLearned(); return TOPICS.reduce((sum, topic) => sum + (learned[topic.id] || []).length, 0); };
 
     // Karty opakování (review.js): dřívější chyby ze seznamu „Moje chyby“ se přidají jako karty na dnes
     const loadReview = () => Review ? Review.importMistakes(Review.parse(readJson(KEYS.review)), loadMistakes(), getDayKey()) : [];
@@ -1324,6 +1335,7 @@
     // Zkušební postup ve vývojářském režimu: XP sezóny se nepočítá (stojí na XP před zkouškou), jen jde-li o zkoušku postupu
     const devSeasonFrozen = () => devActive() && !devPlain();
     const devApply = (kind) => {
+        if (postup && postup.check()) return;
         try {
             // resume = Pokračovat ve zkoušce: obnoví zkušební stav odložený přes pause, beze změny (nejdřív zazálohuje skutečný postup jako na začátku zkoušky)
             if (kind === 'resume') {
@@ -1468,7 +1480,10 @@
             else if (kind === 'nostars') { writeJson(KEYS.learned, {}); localStorage.setItem(DEV_LEARNED_BACKUP, '{}'); }
             else if (kind.startsWith('level:')) progress.xp = xpForLevel(Number(kind.slice(6)));
             saveProgress(progress);
-        } catch (e) { console.error(e); }
+        } catch (e) { console.error(e); } finally {
+            // Během zkoušky se účty nestřídají: přihlásil-li se mezitím jiný, vystřídá se hned po ní
+            if (postup) postup.check();
+        }
     };
     // Vývojářské nástroje turnajů: boti, okamžitý start, skok o kolo, mazání botů (databáze je pustí jen účtu v dev_admins).
     // Nástroje 'tour-…' míří na týdenní turnaj, 'sp-…' na speciální turnaj na téma a hlasování (schéma 31).
@@ -2777,23 +2792,17 @@
                 const raw = localStorage.getItem(key);
                 try { out[key] = JSON.parse(raw); } catch (e) { out[key] = raw; }
             });
-            // Karetní duel má uložení podle účtu (duel-nacteni.js createSaves): hry ostatních účtů ze stejného zařízení do exportu nepatří
+            // Do exportu patří jen data přihlášeného účtu, ne ostatních, kteří se v zařízení střídají (postup-ucty.js exported). Části
+            // s vlastním oddělením: Karetní duel (duel-nacteni.js createSaves)
             if (duelSaves) {
-                delete out['mudrlant.duelUcty'];
                 delete out['mudrlant.duel'];
                 const mine = duelSaves.peek();
                 if (mine) out['mudrlant.duel'] = mine;
             }
-            // Ochrany série ostatních účtů (ochrana-serie.js) taky ne
-            if (ochranaCtl) delete out[window.MudrlantOchranaSerie.PARKED];
-            // Počítadla ostatních účtů (bonus-sync.js) taky ne
-            if (BonusSync) delete out[BonusSync.SHARES];
-            // Hnízda ostatních účtů (nest-ucty.js) taky ne
-            if (nestUcty) {
-                [window.MudrlantNestUcty.OWNER, window.MudrlantNestUcty.PARKED, ...(nestUcty.owner() === signedUser().id ? [] : [Nest.KEY])].forEach(key => { delete out[key]; });
-            }
+            // a Hnízdo (nest-ucty.js)
+            if (nestUcty && nestUcty.owner() !== signedUser().id) delete out[Nest.KEY];
         } catch (e) { /* bez úložiště nic není */ }
-        return out;
+        return postup ? postup.exported(String(signedUser().id), out) : out;
     };
     const downloadJson = (name, data) => {
         const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
@@ -2818,7 +2827,7 @@
             ${privacyState ? `
             <div class="mt-3 rounded-xl border-2 border-rose-300 bg-rose-50 p-3 dark:border-rose-800 dark:bg-rose-950/40" role="alertdialog" aria-labelledby="del-title" aria-describedby="del-text">
                 <p id="del-title" class="text-sm font-black text-rose-800 dark:text-rose-200">Opravdu smazat účet?</p>
-                <p id="del-text" class="mt-1 text-xs leading-snug text-rose-900 dark:text-rose-100">Smaže se profil, úroveň, odznaky, rating, výzvy, výsledky a účast v turnajích. Zmizí i postup uložený v tomto zařízení a aplikace tě odhlásí. Nejde to vrátit. Chceš si předtím data stáhnout, použij „Stáhnout moje data“.</p>
+                <p id="del-text" class="mt-1 text-xs leading-snug text-rose-900 dark:text-rose-100">Smaže se profil, úroveň, odznaky, rating, výzvy, výsledky a účast v turnajích. Zmizí i postup uložený v tomto zařízení a aplikace tě odhlásí.${postup && postup.bundles().length ? ' Ostatní účty, které tu hrají, zůstanou.' : ''} Nejde to vrátit. Chceš si předtím data stáhnout, použij „Stáhnout moje data“.</p>
                 <div class="mt-3 grid grid-cols-2 gap-2">
                     <button type="button" data-delete-cancel ${busy ? 'disabled' : ''} class="${SECONDARY_BUTTON} !py-2 text-sm">Zrušit</button>
                     <button type="button" data-delete-confirm ${busy ? 'disabled' : ''} class="${DANGER_CONFIRM} !px-3 !py-2 !text-sm">${busy ? 'Mažu…' : 'Ano, smazat navždy'}</button>
@@ -2846,11 +2855,14 @@
         downloadJson(`mudrlant-moje-data-${getDayKey()}.json`, { aplikace: 'Mudrlant', stazeno: new Date().toISOString(), server, zarizeni: localDataSnapshot() });
         if (document.getElementById('dialog-overlay') && document.getElementById('privacy-note')) openPrivacy(note, '[data-export-data]');
     };
-    const wipeLocalData = () => {
+    // Postup smazaného účtu pryč ze zařízení, ostatní účty, které se v něm střídají, zůstanou celé (postup-ucty.js wipe)
+    const wipeLocalData = (id) => {
+        if (postup) { postup.wipe(id); return; }
         try { Object.keys(localStorage).filter(key => key.startsWith('mudrlant.') || key.startsWith('geoQuiz') || key === 'geoSessionState').forEach(key => localStorage.removeItem(key)); } catch (e) { /* bez úložiště není co mazat */ }
     };
     const deleteMyAccount = async () => {
         if (!Social || !signedUser() || privacyState === 'busy') return;
+        const id = String(signedUser().id);
         privacyState = 'busy';
         openPrivacy();
         let complete;
@@ -2861,18 +2873,19 @@
             if (document.getElementById('privacy-note')) openPrivacy(error.message || 'Účet se nepodařilo smazat, zkus to znovu.', '[data-delete-account]');
             return;
         }
-        // Server je smazaný: odhlásit, vymazat data zařízení a načíst aplikaci znovu (čistý start); o výsledku řekne okno po načtení.
-        // Hnízda ostatních účtů, které se na zařízení střídají, zůstanou odložená (nest-ucty.js)
-        const nests = nestUcty ? nestUcty.others(signedUser().id) : null;
-        const freezes = ochranaCtl ? ochranaCtl.others(signedUser().id) : null;
-        const { [signedUser().id]: gone, to, ...counts } = (BonusSync && readJson(BonusSync.SHARES)) || {};
+        // Server je smazaný: odhlásit, vymazat data zařízení a načíst aplikaci znovu (čistý start); o výsledku řekne okno po načtení
         try { await Auth.logout(); } catch (e) { /* odhlášení v zařízení se vymaže stejně */ }
-        wipeLocalData();
-        if (nests) nestUcty.restore(nests);
-        if (freezes) ochranaCtl.restore(freezes);
-        if (Object.keys(counts).length) keepJson(BonusSync.SHARES, counts);
+        wipeLocalData(id);
         try { sessionStorage.setItem(DELETED_FLAG, complete ? 'full' : 'partial'); } catch (e) { /* bez úložiště se okno neukáže */ }
         window.location.reload();
+    };
+    // Účty se nevystřídaly, protože v úložišti prohlížeče není místo na další postup (postup-ucty.js stuck), nebo postup nešel připravit
+    // (halted): řekne to okno
+    const announceStuck = () => {
+        if (!postup || !(postup.stuck() || postup.halted())) return;
+        const { title, text } = window.MudrlantPostupZapojeni[postup.halted() ? 'HALTED' : 'FULL'];
+        showDialog(title, `<p data-malo-mista class="text-[14px] font-semibold leading-snug text-slate-700 dark:text-slate-200">${escapeHtml(text)}</p>
+            <button type="button" data-close class="${PRIMARY_BUTTON} mt-3">Rozumím</button>`);
     };
     // Po smazání účtu: jednorázové okno s potvrzením
     const announceDeletion = () => {
@@ -5409,11 +5422,10 @@
         const key = openChallengeKey(c);
         writeJson(OPEN_CHALLENGES_KEY, [...savedOpenChallenges().filter(other => openChallengeKey(other) !== key), { ...c, sending: false, reacting: false, lastResults: null }].slice(-6));
     };
+    // Výzva rozehraná přihlášeným hráčem (nebo nikým z účtů): z doby, kdy je účty na telefonu měly společné, tu může být i cizí
+    const challengeIsMine = (saved) => { const id = storedUid(); return !saved.owner || !id || saved.owner === id; };
     // Poslední rozehraná (nedohraná a neodeslaná) výzva přihlášeného hráče ze seznamu; null = žádná
-    const latestOpenChallenge = () => {
-        const user = signedUser();
-        return savedOpenChallenges().filter(saved => !saved.tournament && !finishedChallenges().includes(saved.code) && (!saved.owner || !user || saved.owner === user.id)).pop() || null;
-    };
+    const latestOpenChallenge = () => savedOpenChallenges().filter(saved => !saved.tournament && !finishedChallenges().includes(saved.code) && challengeIsMine(saved)).pop() || null;
     const forgetOpenChallenge = (key) => {
         const list = savedOpenChallenges();
         if (list.some(other => openChallengeKey(other) === key)) writeJson(OPEN_CHALLENGES_KEY, list.filter(other => openChallengeKey(other) !== key));
@@ -5528,10 +5540,12 @@
         return {
             xp: Number.isFinite(saved.xp) && saved.xp > 0 ? Math.floor(saved.xp) : 0,
             counters: normalizeCounters(saved.counters),
-            badges: saved.badges && typeof saved.badges === 'object' && !Array.isArray(saved.badges) ? saved.badges : {}
+            badges: saved.badges && typeof saved.badges === 'object' && !Array.isArray(saved.badges) ? saved.badges : {},
+            // Účet začal v zařízení s prázdným postupem a s tím v účtu se ještě nepotkal: XP jsou jen ta, která tu od té doby získal (syncProgress)
+            ...(saved.fresh ? { fresh: true } : {})
         };
     };
-    const saveProgress = (progress) => writeJson(KEYS.progress, progress);
+    const saveProgress = (progress) => writeJson(KEYS.progress, postup ? postup.sign(progress) : progress);
     // Souvislosti pro odznaky: úroveň, kolik položek hráč poznal a hvězdy mistrovství v tématech
     const badgeContext = (progress) => {
         const learnedMap = loadLearned();
@@ -5554,7 +5568,8 @@
     let freshBadgeIds = [];
     const grantBadges = (progress) => {
         const context = badgeContext(progress);
-        const fresh = earnedBadgeIds(progress.counters, context).filter(id => !progress.badges[id]);
+        // (než přijde postup z účtu, nic nového: odznak, který už hráč má, by se oslavil podruhé)
+        const fresh = progress.fresh ? [] : earnedBadgeIds(progress.counters, context).filter(id => !progress.badges[id]);
         fresh.forEach(id => { progress.badges[id] = getDayKey(); });
         noteDiplomas(context.topicStars);
         // Album sbírky: nové odznaky a diplomy sbírku zvednou – milník nebo celá sekce se připíše hned, ne až po další odpovědi
@@ -5770,8 +5785,10 @@
         applyXp: (delta) => {
             const progress = loadProgress();
             const before = levelProgress(progress.xp).level;
-            progress.xp = Bets.applyDelta(progress.xp, delta, levelFloorOf);
             if (delta > 0) chronicleLog({ xp: delta });
+            // Účet se se zařízením ještě nepotkal (fresh): XP z účtu se teprve přičtou a výhra nebo prohra už v nich je
+            if (progress.fresh) return;
+            progress.xp = Bets.applyDelta(progress.xp, delta, levelFloorOf);
             saveProgress(progress);
             announce(before, levelProgress(progress.xp).level, []);
             updateControlsUI();
@@ -5924,17 +5941,21 @@
             // Kamarádské sázky (bets.js): výhry a prohry sázek, které zařízení ještě nemá (vyrovnané na jiném zařízení), se připíšou dřív,
             // než se XP sloučí – jinak by starší vyšší XP ze zařízení prohru v účtu přepsalo
             const betXp = BetsCtl ? BetsCtl.reconcileXp(user.id, local.xp, remote) : local.xp;
-            const betChanged = betXp !== local.xp;
-            local.xp = betXp;
+            // První setkání postupu, který tu účet začal od nuly, s účtem (fresh): XP získaná tady se k účtu přičtou, i se sázkami
+            const { fresh: first, ...known } = local;
+            const betChanged = !first && betXp !== local.xp;
+            if (betChanged) known.xp = betXp;
             // Větší XP a sjednocení odznaků: na novém zařízení se postup načte z účtu, na starém se do účtu nahraje
             // (do účtu jde jen nejvyšší stupeň každé skupiny, nižší se dopočítají)
-            const merged = { ...local, xp: Math.max(local.xp, remote.xp || 0), badges: { ...local.badges } };
+            const merged = { ...known, xp: Math.max(first ? Math.min(500000, local.xp + (remote.xp || 0)) : known.xp, remote.xp || 0), badges: { ...local.badges } };
             const remoteIds = expandBadges((remote.badges || []).filter(id => BADGE_BY_ID[id]));
             remoteIds.forEach(id => { if (!merged.badges[id]) merged.badges[id] = getDayKey(); });
-            const changedLocal = merged.xp !== local.xp || Object.keys(merged.badges).length !== Object.keys(local.badges).length;
+            const changedLocal = merged.xp !== known.xp || Object.keys(merged.badges).length !== Object.keys(local.badges).length;
+            // Bez zápisu do zařízení ani do účtu: příště by se tatáž XP přičetla znovu
+            if (first && !saveProgress(merged)) return;
             // XP z účtu (získané na jiném zařízení) se do sezóny tady nepočítá: začátek sezóny se posune o totéž (season.js shift);
             // sloučení odměn s účtem pak vezme menší začátek, takže XP sezóny z jiného zařízení se vrátí přes jeho zápis v účtu
-            if (Season && Rewards && merged.xp > local.xp) saveRewards(Season.shift(loadRewards(), merged.xp - local.xp));
+            if (Season && Rewards && merged.xp > known.xp) saveRewards(Season.shift(loadRewards(), merged.xp - known.xp));
             if (changedLocal || betChanged) { saveProgress(merged); updateControlsUI(); }
             progressSyncedFor = user.id;
             // Společný bonus Bosse týdne až po sloučení XP s účtem (jinak by ho přebilo větší XP z účtu)
@@ -5987,8 +6008,8 @@
     let authReady = false; // uložené přihlášení je ověřené (do té doby se účet pozná jen z uložené relace)
     const nestAccount = () => {
         if (!BonusSync || !Social || !Social.getBonusProgress || !Auth || !Auth.isConfigured() || devActive()) return '';
-        const user = signedUser() || (authReady ? null : (readJson('mudrlant.auth') || {}).user);
-        return user && user.id ? String(user.id) : '';
+        const user = signedUser();
+        return user ? String(user.id) : authReady ? '' : storedUid();
     };
     // Datum Hnízda: přihlášenému hráči, kterému se datum v zařízení liší od serveru o víc než den, podle serveru (cas-serveru.js, oddíl 107)
     const Cas = window.MudrlantCas;
@@ -6000,15 +6021,95 @@
     // Kdo je přihlášený, se čte z uložené relace, kterou mají všechny karty prohlížeče společnou
     // (den i pro hráče, který ještě přihlášený není: naměřený rozdíl hodin patří telefonu, ne účtu)
     const nestDay = Cas ? Cas.hnizdo({ cas: Cas, account: () => true, getDayKey: () => getDayKey(), pragueDay: window.MudrlantCore.pragueDayKey }).day : () => getDayKey();
-    const storedUid = () => { const user = Auth && Auth.isConfigured() ? (readJson('mudrlant.auth') || {}).user : null; return user && typeof user.id === 'string' ? user.id : ''; };
+    const authUid = () => { const user = Auth && Auth.isConfigured() ? (readJson('mudrlant.auth') || {}).user : null; return user && typeof user.id === 'string' ? user.id : ''; };
+    // Dokud v zařízení leží postup jiného účtu (než se aplikace načte znovu, nebo když se výměna nevešla), není tu přihlášený nikdo
+    const storedUid = () => { const id = authUid(); return postup && !postup.mine(id) ? '' : id; };
     // Zápis, který řekne, jestli se povedl (plné úložiště = false); null = smazat
-    const keepJson = (key, value) => { try { if (value === null) localStorage.removeItem(key); else localStorage.setItem(key, JSON.stringify(value)); return true; } catch (e) { return false; } };
+    const keepJson = (key, value) => { try { return store().write(key, value === null ? null : JSON.stringify(value)); } catch (e) { return false; } };
     const nestUcty = Nest && window.MudrlantNestUcty ? window.MudrlantNestUcty.create({
         read: readJson,
         write: keepJson,
         uid: storedUid,
         frozen: () => devActive(), today: () => nestDay(), synced: () => (BonusSync ? (readJson(BonusSync.META_KEY) || {}).user : '')
     }) : null;
+    // Dnešní XP z duelů a výhry jdou do účtu, až bude duel otevřený všem (OPEN v duel-nacteni.js)
+    const duelSaved = window.MudrlantDuelNacteni && window.MudrlantDuelNacteni.OPEN ? window.MudrlantDuelNacteni : null;
+    // Moduly s počítadly (sčítají se přes zařízení)
+    const bonusCounted = () => ({
+        skladacka: Puzzle ? Puzzle.parse(readJson(Puzzle.STORAGE_KEY)) : null,
+        sorting: Sorting ? Sorting.parse(readJson(Sorting.KEY)) : null,
+        snack: Snack ? Snack.parse(readJson(Snack.STORAGE_KEY)) : null,
+        stats: Stats ? Stats.parse(readJson(Stats.KEY)) : null,
+        duel: duelSaved ? BonusSync.duelState(readJson(duelSaved.XP_KEY)) : null
+    });
+    // Části postupu, které se slučují s účtem (bonus-sync.js): klíč v zařízení a parse modulu. Chybějící modul tu není
+    const bonusParts = Object.fromEntries(Object.entries({
+        learned: { key: KEYS.learned, parse: (value) => value || {} },
+        passport: Passport && { key: Passport.KEY, parse: Passport.parse },
+        obor: Obor && { key: Obor.STORAGE_KEY, parse: Obor.parse },
+        skladacka: Puzzle && { key: Puzzle.STORAGE_KEY, parse: Puzzle.parse },
+        sorting: Sorting && { key: Sorting.KEY, parse: Sorting.parse },
+        snack: Snack && { key: Snack.STORAGE_KEY, parse: Snack.parse },
+        stats: Stats && { key: Stats.KEY, parse: Stats.parse },
+        hnizdo: Nest && { key: Nest.KEY, parse: Nest.parse },
+        duel: duelSaved && BonusSync && { key: duelSaved.XP_KEY, parse: BonusSync.duelState }
+    }).filter(([, part]) => part));
+    // Sloučené stavy do zařízení přes parse modulů; vrací, jestli se něco změnilo. failed() = některý se nezapsal (plné úložiště)
+    const bonusWrite = (states, failed = () => {}) => {
+        let changed = false;
+        for (const [part, value] of Object.entries(states)) {
+            const { key, parse } = bonusParts[part] || {};
+            if (!key || !value) continue;
+            const next = parse(value);
+            if (JSON.stringify(next) === JSON.stringify(readJson(key) || parse(null))) continue;
+            if (part === 'obor') saveObor(next); else if (!keepJson(key, next)) failed();
+            changed = true;
+        }
+        return changed;
+    };
+    // Počítadla podle účtu (bonus-sync.js swap, docs/sovicka/113-postup-podle-uctu.md): přihlásí-li se na zařízení jiný účet, odloží se díl
+    // předchozího a na řadu přijde jeho vlastní, i bez sítě. Rozehraná Skládačka drží stav v paměti, střídá se až po ní. Vrací true, když
+    // se čísla v zařízení vyměnila
+    const bonusTurn = (id = storedUid()) => {
+        if (!BonusSync || devActive() || screen === 'puzzle') return false;
+        const meta = readJson(BonusSync.META_KEY);
+        const turn = BonusSync.swap({ local: bonusCounted, meta, shares: readJson(BonusSync.SHARES), user: id });
+        if (!turn) {
+            const claimed = BonusSync.claim(meta, id);
+            if (claimed) writeJson(BonusSync.META_KEY, claimed);
+            return false;
+        }
+        // Dojde-li místo uprostřed, výměna se příště zopakuje (značka to) a do té doby se do účtu nic nepošle (bonusMine)
+        let full = !keepJson(BonusSync.SHARES, turn.both);
+        if (!full) bonusWrite(turn.local, () => { full = true; });
+        if (full || !keepJson(BonusSync.META_KEY, turn.meta)) return false;
+        keepJson(BonusSync.SHARES, Object.keys(turn.shares).length ? turn.shares : null);
+        return true;
+    };
+    // Postup podle účtu (postup-zapojeni.js, docs/sovicka/113-postup-podle-uctu.md): přihlášený účet přijde na řadu při startu, dřív než cokoli
+    // postup přečte. Přihlásí-li se jiný za běhu (check), aplikace se jednou načte znovu
+    migrateFromGeoQuiz();
+    postup = window.MudrlantPostupZapojeni ? window.MudrlantPostupZapojeni.create({
+        storage: () => window.localStorage, uid: authUid, frozen: () => devActive(),
+        // Bez sítě a bez service workeru by se stránka neotevřela: počká na připojení, do té doby se nikam nic neposílá
+        reload: () => {
+            const go = () => { swReloading = true; window.location.reload(); };
+            if (navigator.onLine === false && !(navigator.serviceWorker && navigator.serviceWorker.controller)) window.addEventListener('online', go, { once: true }); else go();
+        },
+        nest: () => { if (nestUcty) nestUcty.use(); }, counters: (id) => bonusTurn(id), parts: () => { const { hnizdo, ...parts } = bonusParts; return parts; },
+        Sync: BonusSync, Rewards, Season: window.MudrlantSeason || null, Ochrana: window.MudrlantOchranaSerie || null
+    }) : null;
+    if (postup) {
+        // Chyba v datech nesmí aplikaci zastavit: spustí se, jen se nic nepošle do účtu ani nesmaže (announceStuck to řekne)
+        try { postup.start(); } catch (error) {
+            console.error(error);
+            postup.halt();
+            const monitor = window.MudrlantMonitor && window.MudrlantMonitor.instance;
+            if (monitor) monitor.report('error', error);
+        }
+        postup.watch(window);
+        if (Look) Look.useStore(postup, () => lookWaits);
+    }
     if (nestUcty) nestUcty.use();
     let nestFor = nestUcty ? nestUcty.owner() : ''; // čí Hnízdo tahle karta ukazuje
     // Po přihlášení, odhlášení a jiném účtu (i z jiné karty) přijde na řadu Hnízdo přihlášeného účtu. Vrací true, když se vyměnilo:
@@ -6053,16 +6154,6 @@
         Cas.onChange((moved) => { if (moved) setTimeout(nestRedraw, 0); notice(); });
         setTimeout(notice, 3000);
     }
-    // Dnešní XP z duelů a výhry jdou do účtu, až bude duel otevřený všem (OPEN v duel-nacteni.js)
-    const duelSaved = window.MudrlantDuelNacteni && window.MudrlantDuelNacteni.OPEN ? window.MudrlantDuelNacteni : null;
-    // Moduly s počítadly (sčítají se přes zařízení)
-    const bonusCounted = () => ({
-        skladacka: Puzzle ? Puzzle.parse(readJson(Puzzle.STORAGE_KEY)) : null,
-        sorting: Sorting ? Sorting.parse(readJson(Sorting.KEY)) : null,
-        snack: Snack ? Snack.parse(readJson(Snack.STORAGE_KEY)) : null,
-        stats: Stats ? Stats.parse(readJson(Stats.KEY)) : null,
-        duel: duelSaved ? BonusSync.duelState(readJson(duelSaved.XP_KEY)) : null
-    });
     const bonusLocal = () => ({
         learned: loadLearned(),
         passport: Passport ? Passport.parse(readJson(Passport.KEY)) : null,
@@ -6070,39 +6161,6 @@
         ...bonusCounted(),
         hnizdo: Nest ? Nest.parse(readJson(Nest.KEY)) : null
     });
-    // Sloučené stavy do zařízení přes parse modulů; vrací, jestli se něco změnilo. failed() = některý se nezapsal (plné úložiště)
-    const bonusWrite = (states, failed = () => {}) => {
-        const parsers = { learned: null, passport: Passport && Passport.parse, obor: Obor && Obor.parse, skladacka: Puzzle && Puzzle.parse, sorting: Sorting && Sorting.parse, snack: Snack && Snack.parse, stats: Stats && Stats.parse, hnizdo: Nest && Nest.parse, duel: duelSaved && BonusSync.duelState };
-        const keys = { learned: KEYS.learned, passport: Passport && Passport.KEY, obor: Obor && Obor.STORAGE_KEY, skladacka: Puzzle && Puzzle.STORAGE_KEY, sorting: Sorting && Sorting.KEY, snack: Snack && Snack.STORAGE_KEY, stats: Stats && Stats.KEY, hnizdo: Nest && Nest.KEY, duel: duelSaved && duelSaved.XP_KEY };
-        let changed = false;
-        for (const [part, value] of Object.entries(states)) {
-            if (!keys[part] || !value) continue;
-            const next = parsers[part] ? parsers[part](value) : value;
-            if (JSON.stringify(next) === JSON.stringify(readJson(keys[part]) || (parsers[part] ? parsers[part](null) : {}))) continue;
-            if (part === 'obor') saveObor(next); else if (!keepJson(keys[part], next)) failed();
-            changed = true;
-        }
-        return changed;
-    };
-    // Počítadla podle účtu (bonus-sync.js swap, docs/sovicka/113-postup-podle-uctu.md): přihlásí-li se na zařízení jiný účet, odloží se díl
-    // předchozího a na řadu přijde jeho vlastní, i bez sítě. Rozehraná Skládačka drží stav v paměti, střídá se až po ní. Vrací true, když
-    // se čísla v zařízení vyměnila
-    const bonusTurn = () => {
-        if (!BonusSync || devActive() || screen === 'puzzle') return false;
-        const meta = readJson(BonusSync.META_KEY);
-        const turn = BonusSync.swap({ local: bonusCounted, meta, shares: readJson(BonusSync.SHARES), user: storedUid() });
-        if (!turn) {
-            const claimed = BonusSync.claim(meta, storedUid());
-            if (claimed) writeJson(BonusSync.META_KEY, claimed);
-            return false;
-        }
-        // Dojde-li místo uprostřed, výměna se příště zopakuje (značka to) a do té doby se do účtu nic nepošle (bonusMine)
-        let full = !keepJson(BonusSync.SHARES, turn.both);
-        if (!full) bonusWrite(turn.local, () => { full = true; });
-        if (full || !keepJson(BonusSync.META_KEY, turn.meta)) return false;
-        keepJson(BonusSync.SHARES, Object.keys(turn.shares).length ? turn.shares : null);
-        return true;
-    };
     // Patří počítadla v zařízení účtu id? (nebo zatím nikomu, pak si je první přihlášený vezme)
     const bonusMine = (id) => { const owner = (readJson(BonusSync.META_KEY) || {}).user; return !owner || owner === id; };
     const BONUS_BIG_TEXT = 'Hnízdo, sbírky a Statistiky jsou na účet moc velké. Nové změny se teď ukládají jen v tomhle zařízení.';
@@ -6142,7 +6200,11 @@
                     if (nestUcty) local.hnizdo = nestUcty.local(user.id, local.hnizdo, remote.data);
                     const result = BonusSync.sync({ local, remote: remote.data, meta: readJson(BonusSync.META_KEY), user: user.id, today: nestClock.day(), mend: nestMend });
                     // Do zařízení se zapíše i bez úspěšného zápisu do účtu: meta (base) odpovídá tomu, co je teď v zařízení započítané
+                    const knownBefore = knownCount();
                     if (bonusWrite(result.local)) changed = true;
+                    // Účet, který tu začal od nuly: poznané položky z účtu nejsou nové (cíl týdne Poznej nové položky)
+                    const goals = Goals ? readJson(KEYS.goals) : null;
+                    if (goals && goals.fresh) writeJson(KEYS.goals, Goals.arrived(goals, knownCount() - knownBefore));
                     synced = JSON.stringify(bonusLocal());
                     writeJson(BonusSync.META_KEY, result.meta);
                     if (nestUcty) nestUcty.merged(user.id, remote.data, !result.upload && !result.tooBig);
@@ -6178,10 +6240,7 @@
         navigator.onLine === false ? null : Promise.race([saveBonusNow().catch(() => {}), new Promise(done => setTimeout(done, SIGN_OUT_MS))])
     ]).then(() => Auth.logout());
     // --- Týdenní cíle (goals.js): tři cíle na týden, postup z počítadel rozdílem od snímku na začátku týdne ---
-    const goalMetrics = (progress) => {
-        const learnedMap = loadLearned();
-        return { ...normalizeCounters(progress.counters), learned: TOPICS.reduce((sum, topic) => sum + (learnedMap[topic.id] || []).length, 0) };
-    };
+    const goalMetrics = (progress) => ({ ...normalizeCounters(progress.counters), learned: knownCount() });
     // Nabídka cílů: hra více hráčů jen s účtem, Kvíz dne, Bleskovka a Přežití, Seřaď jen když je aplikace má; cíle na víc dní jen, když
     // na ně týden má dost dní (stav týdne vzniklý v neděli nedostane „Zahraj Kvíz dne 3×“)
     const goalOptions = () => ({ topics: TOPICS.map(topic => ({ id: topic.id, title: topic.title })), multiplayer: Boolean(Auth && Auth.isConfigured() && Social), skip: reviewEnabled() ? [] : ['opakovani'],
@@ -6353,11 +6412,8 @@
 
     // --- Odměny (rewards.js): Truhla Mudrlanta za cíle týdne, ochrana série a diplomy za mistrovství tématu ---
     // Stav v zařízení (mudrlant.rewards), po přihlášení i v účtu (profiles.rewards, schéma 9; se starší databází jen v zařízení)
-    const Rewards = window.MudrlantRewards || null;
     // Album sbírky (album.js): co všechno jde sbírat, co hráč má a co chybí; okno a napojení v oddílu „Album sbírky“ u Mého postupu
     const Album = window.MudrlantAlbum || null;
-    // Cestovní pas (passport.js): razítka za poznané státy; napojení v oddílu „Cestovní pas“ u Alba sbírky
-    const Passport = window.MudrlantPassport || null;
     const loadRewards = () => (Rewards ? Rewards.parse(readJson(Rewards.KEY)) : null);
     const saveRewards = (state) => {
         if (!Rewards) return;
@@ -6424,8 +6480,8 @@
     const quizDaysKnown = () => { const today = DailyQuiz.pragueDay(); const days = new Set([...DailyQuiz.playedDays(quizState(), today), ...quizAccountDays(today)]); return (day) => days.has(day); };
     const ochranaCtl = Rewards && window.MudrlantDailyQuiz && window.MudrlantOchranaSerie ? window.MudrlantOchranaSerie.create({
         rewards: Rewards, load: () => loadRewards(), save: (state) => saveRewards(state), read: readJson,
-        write: (key, value) => { try { if (value === null) localStorage.removeItem(key); else localStorage.setItem(key, JSON.stringify(value)); return true; } catch (e) { return false; } },
-        account: () => { const user = Auth && Auth.isConfigured() && Social ? signedUser() || (authReady ? null : (readJson('mudrlant.auth') || {}).user) : null; return user && user.id ? String(user.id) : ''; },
+        write: keepJson,
+        account: () => { const user = Auth && Auth.isConfigured() && Social ? signedUser() : null; return user ? String(user.id) : Social && !authReady ? storedUid() : ''; },
         known: () => (BonusSync ? (readJson(BonusSync.META_KEY) || {}).user : ''),
         off: () => devActive(), wrongDay: () => nestClock.skew() !== 0, day: () => DailyQuiz.pragueDay(),
         played: quizDaysKnown,
@@ -6556,6 +6612,7 @@
         } catch (error) { /* bez sítě nebo sloupce zůstanou odměny v zařízení */ } finally {
             syncingRewards = false;
             if (known && ochranaCtl) ochranaCtl.synced(user.id);
+            if (known) releaseLook();
             if (rewardsAgain) { rewardsAgain = false; syncRewards(); }
         }
     };
@@ -7444,7 +7501,7 @@
         } catch (error) {
             // Poškozená uložená otázka nesmí zablokovat spuštění
             console.error(error);
-            try { localStorage.removeItem(KEYS.session); } catch (e) {}
+            keepJson(KEYS.session, null);
             current = null;
             round = null;
             return false;
@@ -7459,7 +7516,7 @@
     const restoreSession = () => {
         const session = readJson(KEYS.session);
         if (session && session.version === STATE_VERSION && session.challenge && !session.challenge.done && !session.challenge.tournament
-            && !finishedChallenges().includes(session.challenge.code) && Date.now() - session.timestamp < SESSION_MAX_AGE) challenge = session.challenge;
+            && !finishedChallenges().includes(session.challenge.code) && challengeIsMine(session.challenge) && Date.now() - session.timestamp < SESSION_MAX_AGE) challenge = session.challenge;
         // Relaci přepsal zápas turnaje nebo jiná hra: poslední rozehraná výzva ze seznamu
         if (!challenge) challenge = latestOpenChallenge();
         return false;
@@ -7469,7 +7526,7 @@
         if (challenge && challenge.tournament && !challenge.done) return { mid: challenge.tournament.mid, challenge };
         const session = readJson(KEYS.session);
         const fromSession = session && session.version === STATE_VERSION ? session.challenge : null;
-        const usable = (saved) => Boolean(saved && !saved.done && saved.tournament && saved.tournament.mid && Array.isArray(saved.results));
+        const usable = (saved) => Boolean(saved && !saved.done && saved.tournament && saved.tournament.mid && Array.isArray(saved.results) && challengeIsMine(saved));
         // Relaci mohla přepsat jiná výzva: pak se vezme zápas ze seznamu rozehraných
         const saved = usable(fromSession) ? fromSession : savedOpenChallenges().filter(usable).pop();
         if (!saved) return null;
@@ -8267,9 +8324,9 @@
     // Seznam: všechny položky okruhu v pořadí prohlížení, zaškrtnuté = aspoň jednou správně poznané (mudrlant.learned, jako postup
     // okruhu a Mistrovství). Pečeť za 100 % se zapíše při prvním zobrazení hotového okruhu (razítko a zvuk, s omezeným pohybem bez animace).
     // Můj obor: okruh nebo kategorie hraná popořadě, nejdřív co hráč neumí; pozice a rozpracované obory jsou v mudrlant.obor.
-    const oborStore = () => { try { return window.localStorage; } catch (e) { return null; } };
-    const loadObor = () => (Obor && oborStore() ? Obor.load(oborStore()) : Obor ? Obor.parse(null) : null);
-    const saveObor = (state) => { if (Obor && oborStore()) Obor.save(oborStore(), state); };
+    const oborStore = { getItem: (key) => store().read(key), setItem: (key, raw) => store().write(key, raw) };
+    const loadObor = () => (Obor ? Obor.load(oborStore) : null);
+    const saveObor = (state) => { if (Obor) Obor.save(oborStore, state); };
     // Celé téma má v klíči hvězdičku (pečeť za celé téma; jako obor ho hrát nejde)
     const oborKey = (topicId, collectionId) => Obor.keyOf(topicId, collectionId || '*');
     const knownOf = (topicId) => new Set(loadLearned()[topicId] || []);
@@ -9428,7 +9485,8 @@
     let recentOlder = { rows: [], loading: false, done: false, error: false };
     let recentObserver = null;
     let challengesLoading = false;
-    const signedUser = () => (Auth && Auth.getState().user) || null;
+    // null i tehdy, když v zařízení leží postup jiného účtu (postup-ucty.js): nic z něj se nesmí odeslat ani ukázat pod cizím jménem
+    const signedUser = () => { const user = (Auth && Auth.getState().user) || null; return user && postup && !postup.mine(String(user.id)) ? null : user; };
     const playerName = (player) => (player && player.display_name) || 'Hráč';
     // Hráči, jejichž obrázek jde klepnout (klepnutí otevře profil); id → údaje o hráči
     const knownPlayers = new Map();
@@ -9578,17 +9636,30 @@
     // (kde je volba výchozí) převezme volba z účtu a jinou zvolenou volbu zařízení se do účtu nahraje.
     let adoptingLook = false;
     const accountLook = (prefs) => ({ frame: prefs.frame === 'zadny' ? null : prefs.frame, title_pref: prefs.title === 'level' ? null : prefs.title });
-    const saveLookToAccount = (prefs) => {
+    const saveLookToAccount = (prefs, key = '') => {
         const user = signedUser();
         if (!user || !Social || !myProfile || myProfile.id !== user.id) return; // i ve vývojářském režimu: rámeček a titul jsou jen vzhled, ať jdou vyzkoušet s druhým hráčem
         const next = accountLook(prefs);
+        // Dokud účtu nedorazila úroveň a odměny, je druhá volba nejspíš jen výchozí: pošle se jen změněná
+        if (lookWaits && key) { if (key === 'frame') next.title_pref = myProfile.title_pref || null; else next.frame = myProfile.frame || null; }
         myProfile = { ...myProfile, ...next };
         updateProfileButton();
         paintChallenges();
         Social.saveLook(user.id, { frame: next.frame, title: next.title_pref }).catch(() => {});
     };
+    // Účet začal v zařízení s prázdným postupem (fresh): než přijdou z účtu XP, odznaky a odměny, je skoro všechno zamčené a uložená volba
+    // by se přepsala výchozí. Volby se čtou znovu až po nich (syncRewards)
+    let lookWaits = Boolean(loadProgress().fresh);
+    const releaseLook = () => {
+        if (!lookWaits || loadProgress().fresh) return;
+        lookWaits = false;
+        if (Look) Look.reload();
+        applyLook();
+        syncLookWithAccount();
+        if (owlWaits) saveOwlToAccount();
+    };
     const syncLookWithAccount = () => {
-        if (!Look || !myProfile || devActive()) return;
+        if (!Look || !myProfile || devActive() || lookWaits) return;
         const ctx = lookContext();
         adoptingLook = true;
         try {
@@ -9606,9 +9677,12 @@
     };
     // Sova jako obrázek profilu: po změně doplňků nebo barvy obleku se profil sám přeuloží (se zpožděním, ať se nepošle každé klepnutí)
     let owlSaveTimer = null;
+    let owlWaits = false; // změna sovy počká, až dorazí odměny účtu (jinak by se poslala bez zamčených kousků)
     const saveOwlToAccount = () => {
         const user = signedUser();
         if (!user || !Social || !myProfile || myProfile.id !== user.id || !myProfile.owl || devActive()) return;
+        owlWaits = lookWaits;
+        if (lookWaits) return;
         const owl = myOwlText();
         if (!owl || owl === myProfile.owl) return;
         myProfile = { ...myProfile, owl };
@@ -9636,7 +9710,7 @@
             owlSaveTimer = setTimeout(saveOwlToAccount, 800);
         }
         if (key === 'frame' && myProfile) { updateProfileButton(); paintChallenges(); }
-        if (!adoptingLook && (key === 'frame' || key === 'title')) saveLookToAccount(prefs);
+        if (!adoptingLook && (key === 'frame' || key === 'title')) saveLookToAccount(prefs, key);
     });
     // Profil se nenačetl: další pokus za 5 s, 15 s, 1 min a 3 min (pak až při dalším obnovení výzev nebo otevření Nastavení)
     const PROFILE_RETRY_MS = [5000, 15000, 60000, 180000];
@@ -11892,7 +11966,7 @@
         return { level: levelProgress(progress.xp).level, badges: progress.badges, gifts: rewards ? rewards.gifts : {}, diplomas: rewards ? rewards.diplomas : {}, topics: TOPICS, today: getDayKey() };
     };
     const albumBadgeContext = (progress) => (Album ? Album.badgeContext(albumInput(progress)) : { percent: 0, sections: {} });
-    const albumDueBadges = (progress) => (Album ? Album.dueBadges(albumInput(progress)).filter(id => !progress.badges[id]) : []);
+    const albumDueBadges = (progress) => (Album && !progress.fresh ? Album.dueBadges(albumInput(progress)).filter(id => !progress.badges[id]) : []);
     // Kontrola na úvodu, v Mém postupu a v albu: dosažený milník (třeba po truhle nebo po synchronizaci s účtem) se připíše a oslaví hned.
     // Jen odznaky alba – ostatní odznaky přibývají při hře (grantBadges), tady se nepřepočítávají
     // Mudrlant stárne (look.js AGE_STAGES): když sova po dalších dnech hraní dosáhne nového stupně, oslava s novou podobou a uložení do účtu.
@@ -12076,7 +12150,7 @@
             showDialog: (...args) => showDialog(...args), back: () => dialogBack(), changed: () => { applyLook(); updateControlsUI(); },
             avatar: (frame, cls) => (framesDraft ? avatarHtml({ ...framesDraft, frame }, cls) : framePreview(frame, cls)),
             badge: (id) => { const badge = BADGE_BY_ID[id]; const progress = loadProgress(); return badge ? { title: badge.title, text: badge.text, goal: badge.goal, value: badge.value(progress.counters, badgeContext(progress)) } : null; },
-            raw: (key) => { try { return localStorage.getItem(key) || ''; } catch (e) { return ''; } },
+            raw: (key) => { try { return store().read(key) || ''; } catch (e) { return ''; } },
             keys: { nest: Nest ? Nest.KEY : 'mudrlant.hnizdo', duel: 'mudrlant.duelXp', cisty: 'mudrlant.cistyDen', boss: Boss ? Boss.KEY : 'mudrlant.boss' },
             userId: () => { const user = signedUser(); return user ? String(user.id) : 'host'; },
             cleanDays: () => (window.CistyDen ? Object.keys(window.CistyDen.forUser(readJson(window.CistyDen.KEY), signedUser() ? signedUser().id : '').days).length : 0),
@@ -15739,7 +15813,8 @@
     };
     if (window.MudrlantDuelNacteni && Social && Nest) {
         const DuelNacteni = window.MudrlantDuelNacteni;
-        const duelUid = () => { const user = signedUser(); return user ? String(user.id) : ''; };
+        // (než se aplikace načte s jiným účtem, patří rozehraná hra pořád tomu, čí postup karta ukazuje)
+        const duelUid = () => { const user = signedUser(); return user ? String(user.id) : postup && authUid() ? postup.owner() : ''; };
         // Číslo zařízení pro hru proti lidem: server podle něj pozná, že hráč pokračuje na jiném telefonu
         const duelDevice = () => {
             const key = 'mudrlant.duelZarizeni';
@@ -18540,7 +18615,6 @@
             window.history.replaceState(window.history.state, '', window.location.pathname + (query ? `?${query}` : '') + window.location.hash);
         }
     } catch (e) { /* bez úložiště se vývojářský režim nezapne */ }
-    migrateFromGeoQuiz();
     loadVersion();
     const pushTab = takeTabParam();
     if (pushTabOf(pushTab)) setNav(pushTabOf(pushTab));
@@ -18556,6 +18630,8 @@
         const referralInvite = takeReferralCode();
         let shownUserId = null;
         Auth.onChange((state) => {
+            // Přihlásil se jiný účet, než jehož postup je v zařízení: aplikace se načte znovu a postupy se při startu vystřídají
+            if (postup && postup.check()) return;
             if (document.getElementById('settings-overlay')) openSettings();
             // Úvod s přihlášením: po přihlášení dál (k variantě nebo domů), po neúspěchu znovu s chybou
             if (document.getElementById('account-welcome') && (Auth.hasSession() || state.error)) showStart();
@@ -18680,6 +18756,7 @@
         if (pushNest) openNestFromPush(pushNest === 'dary');
         welcomeBack();
         announceDeletion();
+        announceStuck();
     } catch (error) {
         console.error(error);
         renderHome();

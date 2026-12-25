@@ -4,6 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const Nest = require('../nest.js');
 const Sync = require('../bonus-sync.js');
+const Postup = require('../postup-ucty.js');
 const Ucty = require('../nest-ucty.js');
 
 const DAY = '2026-12-24';
@@ -309,6 +310,11 @@ test('zkouška ve vývojářském režimu: zkušební Hnízdo se neodloží, vys
     assert.deepEqual([names(p.nest()), names(p.read(Ucty.PARKED).a)], [[], ['Adam']]);
 });
 
+// Smazání účtu z telefonu maže celé postup-ucty.js (app.js wipeLocalData)
+const wipe = (p, id) => Postup.create({
+    storage: () => ({ get length() { return p.data.size; }, key: (i) => [...p.data.keys()][i], getItem: (key) => (p.data.has(key) ? p.data.get(key) : null), setItem: (key, raw) => p.data.set(key, raw), removeItem: (key) => p.data.delete(key) }),
+    uid: () => id
+}).wipe(id);
 test('smazání účtu: Hnízda ostatních účtů na telefonu zůstanou, smazaného ne', () => {
     const server = {};
     const p = phone({ [Nest.KEY]: nestOf('Adam') });
@@ -318,9 +324,7 @@ test('smazání účtu: Hnízda ostatních účtů na telefonu zůstanou, smazan
     p.save(nestOf('Bára'));
     p.sync(server);
     p.login('a');
-    const kept = p.ucty.others('a');
-    p.data.clear();
-    p.ucty.restore(kept);
+    wipe(p, 'a');
     delete server.a;
     p.make();
     p.logout();
@@ -332,9 +336,7 @@ test('smazání účtu: Hnízda ostatních účtů na telefonu zůstanou, smazan
     // Jediný účet na telefonu: nezůstane nic
     const single = phone({ [Nest.KEY]: nestOf('Adam') });
     single.login('a');
-    const none = single.ucty.others('a');
-    single.data.clear();
-    single.ucty.restore(none);
+    wipe(single, 'a');
     assert.equal(single.data.size, 0);
 });
 

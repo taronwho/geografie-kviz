@@ -133,9 +133,16 @@
             // Uložené cíle týdne; stav bez nich (ze starší verze) se pozná podle legacy
             if (Array.isArray(saved.goals) && saved.goals.length === COUNT && saved.goals.every(id => typeof id === 'string')) kept.goals = saved.goals.slice();
             else kept.legacy = true;
+            if (saved.fresh) kept.fresh = true;
             return kept;
         }
-        return { week, snapshot: snapshotOf(metrics), claimed: [], bonus: false };
+        return { week, snapshot: snapshotOf(metrics), claimed: [], bonus: false, ...(saved && saved.fresh ? { fresh: true } : {}) };
+    };
+    // fresh = účet, který na telefonu začal s prázdným postupem (postup-ucty.js): count poznaných položek teď přišlo z účtu. Do cíle Poznej
+    // nové položky se nepočítají, snímek se o ně posune
+    const arrived = (state, count) => {
+        const { fresh, ...rest } = state;
+        return rest.snapshot ? { ...rest, snapshot: { ...rest.snapshot, learned: number(rest.snapshot.learned) + count } } : rest;
     };
     const progressOf = (goal, state, metrics) => Math.max(0, Math.min(goal.target, valueOf(metrics, goal.metric) - valueOf(state.snapshot, goal.metric)));
     const progress = (goals, state, metrics) => goals.map(goal => {
@@ -153,5 +160,5 @@
         return { state: next, awards, bonus, xp: awards.reduce((sum, award) => sum + award.xp, 0) + bonus, allDone };
     };
 
-    return { COUNT, BONUS_XP, REWARDS, KINDS, pragueDay, weekKey, weekLabel, daysLeft, seededRandom, available, weeklyGoals, goalsFromIds, goalsFor, valueOf, snapshotOf, ensureState, progress, settle };
+    return { COUNT, BONUS_XP, REWARDS, KINDS, pragueDay, weekKey, weekLabel, daysLeft, seededRandom, available, weeklyGoals, goalsFromIds, goalsFor, valueOf, snapshotOf, ensureState, arrived, progress, settle };
 });
