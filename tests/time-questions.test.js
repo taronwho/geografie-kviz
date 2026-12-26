@@ -155,7 +155,7 @@ test('Mohli se potkat před naším letopočtem: osy a roky ve vysvětlení', ()
         assert.equal(data.byId.get(planned.ids[planned.correct]).n, 'Aristotelés', 'jen Aristotelés žil současně');
     }
     const round = Time.buildRound(plans[0], ctx);
-    assert.equal(round.time.subject.years, '355–322 př. n. l.');
+    assert.equal(round.time.subject.years, '356–323 př. n. l.');
     assert.ok(round.resultVisual.rows.some(row => row.from < 0));
     // Osa výsledku zvládne roky před naším letopočtem
     const layout = Time.chronologyLayout(round.resultVisual, 360, 230);

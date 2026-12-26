@@ -47,7 +47,7 @@ const LAND = {
 };
 // Doba ražby, kterou Wikidata nemají (pražský groš podle české Wikipedie 1300–1547, první tolar – guldiner – 1486,
 // římský denár od roku 211 př. n. l.)
-const PERIODS = { Q539573: [1300, 1547], Q162528: [1486, undefined], Q187776: [-211, undefined] };
+const PERIODS = { Q539573: [1300, 1547], Q162528: [1486, undefined], Q187776: [-210, undefined] };
 // Drobné jednotky: čeho jsou setinou (nápověda a údaj po odpovědi)
 const PARTS = { Q558904: 'setina koruny', Q58093: 'setina dolaru, eura a dalších měn', Q234129: 'setina libry', Q1415602: 'setina rublu a hřivny', Q165717: 'setina marky' };
 // Další přijímané odpovědi (běžné české tvary)

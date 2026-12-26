@@ -81,7 +81,8 @@
     const timeText = (s) => (s < 60 ? `${num(s, 1)} s` : s < 3600 ? `${num(s / 60, 1)} min` : s < 86400 ? `${num(s / 3600)} h` : s < 40 * 86400 ? many(Math.round(s / 86400), 'den', 'dny', 'dní')
         : s < 31e6 ? `${num(s / 86400)} dní` : many(Math.round(s / 31557600), 'rok', 'roky', 'let'));
     const OWN_UNITS = {
-        rok: value => core.formatYear(value),
+        // Vlastní data mají rok, jak se píše (−44 = 44 př. n. l.), data témat astronomický (core.formatYear)
+        rok: value => (value < 0 ? `${-value} př. n. l.` : core.formatYear(value)),
         mil: value => (value < 1 ? `asi ${num(value * 1e6)} let` : `asi ${num(value, 1)} mil. let`),
         km2: value => (value >= 1e6 ? `${num(value / 1e6, 1)} mil. km²` : `${num(value, value < 100 ? 1 : 0)} km²`),
         milkm2: value => `${num(value, 1)} mil. km²`,

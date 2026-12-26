@@ -558,7 +558,7 @@
     // --- Pohlednice ve výsledku: 2 až 4 krátké údaje podle druhu (hodnota a popisek), čísla česky s mezerou po tisících ---
     const CONTINENT_NAME = { EU: 'Evropa', AS: 'Asie', AF: 'Afrika', NA: 'Severní Amerika', SA: 'Jižní Amerika', OC: 'Austrálie a Oceánie', AN: 'Antarktida' };
     const MINUS = '\u2212';
-    const yearText = (y) => (y < 0 ? `${-y}${NBSP}př.${NBSP}n.${NBSP}l.` : String(y));
+    const yearText = (y) => (y < 0 ? `${core.eraYear(y)}${NBSP}př.${NBSP}n.${NBSP}l.` : String(y));
     const metres = (m) => `${m < 0 ? MINUS : ''}${H.num(Math.abs(m))}${NBSP}m`;
     const aboveSea = (m) => `${metres(m)}${NBSP}n.${NBSP}m.`;
     const oldAreaValue = (a) => `${a < 1 ? String(Math.round(a * 100) / 100).replace('.', ',') : a < 10 ? decimal(a) : H.num(a)}${NBSP}km²`;

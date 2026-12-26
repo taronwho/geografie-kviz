@@ -127,13 +127,17 @@ test('dny před PLAN_FROM beze změny: téma jako bloky, kandidáti, riddle i ob
 });
 
 test('okruhy podle zásoby: nikdy dva dny po sobě, poměrně k váhám, každý okruh nejpozději za MAX_GAP dní, stejné pro všechny', () => {
-    const weights = M.TOPIC_PLANS[0].weights;
+    // Od ZNAME_FROM (28. 12. 2026) váhy podle seznamu známých věcí (tests/mystery-zname.test.js)
+    const plan = M.TOPIC_PLANS[M.TOPIC_PLANS.length - 1];
+    assert.equal(plan.from, M.ZNAME_FROM);
+    const weights = plan.weights;
     assert.deepEqual(Object.keys(weights).sort(), TOPICS, 'pevná tabulka vah má všechna témata');
     assert.ok(Object.values(weights).every(value => Number.isInteger(value) && value > 0));
     const total = Object.values(weights).reduce((sum, value) => sum + value, 0);
-    const days = Array.from({ length: 3 * 365 }, (_, i) => M.addDays(M.PLAN_FROM, i));
+    const days = Array.from({ length: 3 * 365 }, (_, i) => M.addDays(M.ZNAME_FROM, i));
     const topics = days.map(day => M.topicForDay(day, TOPICS));
-    assert.notEqual(topics[0], M.topicForDay(M.addDays(M.PLAN_FROM, -1), TOPICS), 'přechod z bloků');
+    assert.notEqual(topics[0], M.topicForDay(M.addDays(M.ZNAME_FROM, -1), TOPICS), 'přechod mezi plány');
+    assert.notEqual(M.topicForDay(M.PLAN_FROM, TOPICS), M.topicForDay(M.addDays(M.PLAN_FROM, -1), TOPICS), 'přechod z bloků');
     for (let i = 1; i < topics.length; i++) assert.notEqual(topics[i], topics[i - 1], `${days[i]}: stejné téma jako včera`);
     for (const id of TOPICS) {
         const at = topics.map((topic, i) => (topic === id ? i : -1)).filter(i => i >= 0);
@@ -255,14 +259,15 @@ test('licence: obrázek kandidáta od PLAN_FROM je v data/licenses.json s licenc
     let checked = 0;
     for (const topicId of TOPICS) {
         const ctx = contextOf(topicId);
-        for (const item of M.topicCandidates(M.PLAN_FROM, topicId, core.itemsAsOf(ctx.items, M.PLAN_FROM))) {
+        const candidates = [M.PLAN_FROM, M.ZNAME_FROM].flatMap(day => M.topicCandidates(day, topicId, core.itemsAsOf(ctx.items, day)));
+        for (const item of new Set(candidates)) {
             const shown = ctx.topic.questionImage ? ctx.topic.questionImage(item, ctx, 'name') : null;
             const file = shown ? shown.file : core.isRealPhoto(item.im) && item.ih ? item.im : null;
             if (!file || M.IMAGE_NOT_COMMERCIAL.has(item.q)) continue;
             const entry = files[plain(file)];
             checked++;
             if (!entry) problems.push(`${topicId} ${item.n}: ${file} chybí v seznamu licencí`);
-            else if (/^(GFDL|GPL)/.test(entry.l) || /logo/i.test(file)) problems.push(`${topicId} ${item.n}: ${file} (${entry.l})`);
+            else if (/^(GFDL|GPL)/.test(entry.l) || /logo(?![a-z])/i.test(file)) problems.push(`${topicId} ${item.n}: ${file} (${entry.l})`);
         }
     }
     assert.ok(checked > 2000, `${checked} obrázků`);

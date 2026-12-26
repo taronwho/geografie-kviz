@@ -10,7 +10,7 @@
 // Čistá logika bez DOMu a sítě (výběr položky ze semínka dne, rozvrh nápověd v pražském čase i při změně času, body, XP, uložený stav, text
 // ke sdílení bez prozrazení) a vykreslení jako HTML; app.js napojí data témat (createRoundData), server (social.js, schéma 19) a klepnutí.
 // Testy: tests/mystery.test.js, tests/mystery-fill.test.js (všechny položky, které tajemná otázka může vybrat), tests/mystery-known.test.js,
-// tests/mystery-opakovani.test.js (položka se v tématu neopakuje).
+// tests/mystery-opakovani.test.js (položka se v tématu neopakuje), tests/mystery-zname.test.js (známé věci a revize nápověd od ZNAME_FROM).
 (function (root, factory) {
     const api = factory();
     if (typeof module === 'object' && module.exports) module.exports = api;
@@ -152,11 +152,22 @@
     // data nepřeházela naplánované dny. Nový okruh nebo nové váhy = nový řádek TOPIC_PLANS s pozdějším datem: dřívější dny zůstanou.
     // Okruh, který v tabulce není (zkušební témata), dostane průměrnou váhu; okruh z tabulky, který v seznamu není, se vynechá.
     const PLAN_FROM = '2026-12-24';
+    // Od ZNAME_FROM (přání hráče 26. 12. 2026: hledaná věc má být docela známá, hádanka zůstává těžká) se vybírá jen z ručně
+    // sestaveného seznamu známých věcí (mystery-zname.js, scripts/build-mystery-zname.js, docs/sovicka/124-tajemna-otazka-zname-veci.md)
+    const ZNAME_FROM = '2026-12-28';
     const TOPIC_PLANS = [{
         from: PLAN_FROM,
         weights: {
             architektura: 175, biologie: 389, chemie: 179, film: 231, fyzika: 210, geologie: 130, historie: 328, hudba: 197,
             jidlo: 108, literatura: 249, mytologie: 158, sport: 221, technika: 116, umeni: 144, vlajky: 108, zemepis: 365
+        }
+    }, {
+        // Známé věci (ZNAME_FROM): počty ručně vybraných položek z mystery-zname.js, jen Film a Vlajky srovnané (412 → 400, 66 → 130),
+        // aby okruh přišel nejčastěji asi jednou za 9 dní a nejvzácněji jednou za 29 dní
+        from: ZNAME_FROM,
+        weights: {
+            architektura: 191, biologie: 387, chemie: 164, film: 400, fyzika: 156, geologie: 131, historie: 271, hudba: 279,
+            jidlo: 276, literatura: 272, mytologie: 147, sport: 229, technika: 206, umeni: 163, vlajky: 130, zemepis: 309
         }
     }];
     const MAX_GAP = 60;
@@ -295,7 +306,25 @@
             .forEach(item => { if (factCount(item) >= (hasPhoto(item) ? 2 : 3)) result.push(item); }));
         return result;
     };
+    // Kandidáti od ZNAME_FROM: ručně vybrané známé věci okruhu se stejnými podmínkami jako planCandidates (známá, dá se na ni ptát,
+    // s fotkou dva fakty, bez fotky tři). SKIP_CATEGORIES tu neplatí (Vánoce, Bible, Svatý Martin jsou v seznamu schválně).
+    // Bez modulu, u okruhu mimo seznam nebo s méně než ZNAME_MIN kandidáty platí dosavadní pravidlo.
+    const ZNAME_MIN = 25;
+    const znameApi = () => {
+        try { if (typeof module === 'object' && module.exports && typeof require === 'function') return require('./mystery-zname.js'); } catch (error) { /* bez seznamu dosavadní pravidlo */ }
+        return (typeof self !== 'undefined' && self.MudrlantMysteryZname) || null;
+    };
+    const znameCandidates = (topicId, items) => {
+        const api = znameApi();
+        const listed = api && api.KNOWN && api.KNOWN[topicId];
+        if (!listed) return [];
+        return (items || []).filter(item => item && listed.has(item.q) && item.n && item.k === 1 && !item.nq && factCount(item) >= (hasPhoto(item) ? 2 : 3));
+    };
     const topicCandidates = (day, topicId, items) => {
+        if (String(day) >= ZNAME_FROM) {
+            const known = znameCandidates(topicId, items);
+            if (known.length >= ZNAME_MIN) return known;
+        }
         const skip = SKIP_CATEGORIES[topicId];
         const list = skip ? (items || []).filter(item => !(item && skip.has(item.c))) : items;
         if (String(day) >= PLAN_FROM) {
@@ -345,7 +374,7 @@
         if (!memo) { memo = { picks: [], until: HISTORY_FROM }; byKey.set(key, memo); }
         if (day > memo.until) {
             const lastUsed = new Map(memo.picks.map(pick => [pick.q, pick.day]));
-            // Kandidáti závisí na dni jen přes data dne (itemsAsOf vrací pro dny bez změn úrovní stejné pole) a hranice EASY_FROM a POOL_FROM.
+            // Kandidáti závisí na dni jen přes data dne (itemsAsOf vrací pro dny bez změn úrovní stejné pole) a hranice pravidel (rule).
             // Jakmile itemsAsOf vrátí celá data, žádná změna úrovní už nečeká a vrátil by je i pro všechny další dny (dny jdou po sobě),
             // takže se dál nevolá (u velkých témat stojí asi milisekundu na den)
             const pools = new Map();
@@ -353,7 +382,7 @@
             const candidatesOn = (past) => {
                 const items = settled ? all : itemsOn(all, past);
                 if (items === all) settled = true;
-                const rule = `${past >= EASY_FROM}|${past >= POOL_FROM}|${past >= PLAN_FROM}`;
+                const rule = `${past >= EASY_FROM}|${past >= POOL_FROM}|${past >= PLAN_FROM}|${past >= ZNAME_FROM}`;
                 if (!pools.has(items)) pools.set(items, new Map());
                 const byRule = pools.get(items);
                 if (!byRule.has(rule)) byRule.set(rule, topicCandidates(past, topicId, items));
@@ -932,7 +961,9 @@
             } else if (died !== null || born < year - 110) when.push({ q: 'Žije ještě?', a: false });
         } else {
             const made = madeOf(item, topicId);
-            const statement = made && ageStatement(made, year);
+            // Od ZNAME_FROM se u filmu, pořadu, hry a programu neptá na 100 a víc let (Je to starší než 100 let? u seriálu nic neřekne)
+            const young = String(day) >= ZNAME_FROM && (topicId === 'film' || ['videohry', 'elektronika', 'software'].includes(item.c));
+            const statement = made && ageStatement(made, year, young ? AGE_STEPS.filter(step => step < 100) : AGE_STEPS);
             if (statement) when.push(statement);
         }
         // Co: velikost, ocenění a vlastnosti, které data uvádějí přesně
@@ -955,7 +986,8 @@
             if (['VU', 'EN', 'CR'].includes(f.iucn)) what.push({ q: 'Je to ohrožený druh?', a: true });
             else if (f.iucn === 'LC') what.push({ q: 'Je to ohrožený druh?', a: false });
             else if (f.iucn === 'EX' || f.iucn === 'EW') what.push({ q: 'Je to vyhynulý druh?', a: true });
-            const mass = num(f.mass);
+            // Od ZNAME_FROM bez hmotnosti divokých zvířat: data míchají mláďata a dospělé (MIXED_SIZES)
+            const mass = String(day) >= ZNAME_FROM && MIXED_SIZES.has(item.c) ? null : num(f.mass);
             if (mass !== null && mass > 0) {
                 const step = pickStep(mass, MASS_STEPS.map(([value]) => value), 0.1);
                 if (step !== null) more(`Může vážit víc než ${MASS_STEPS.find(([value]) => value === step)[1]}?`, mass, step);
@@ -1611,7 +1643,61 @@
         const fame = riddle && typeof riddle.fame === 'number' ? riddle.fame : data.riddle && typeof data.riddle.fame === 'number' ? data.riddle.fame : null;
         return level === PORTRAIT && fame !== null && fame < FAMOUS_FACE ? 'konec' : level;
     };
-    const buildClues = (data, { topicTitle = '', day = '', strictText = false } = {}) => {
+    // --- Revize nápověd od ZNAME_FROM (docs/sovicka/124-tajemna-otazka-zname-veci.md; dřívější dny beze změny) ---
+    // Druh v první nápovědě: podle seznamu známých věcí, když ho data říkají zavádějícím nebo prozrazujícím slovem (večerníček, ne
+    // animovaný seriál; prezident, ne prezident Polska)
+    const kindOf = (data) => {
+        const api = znameApi();
+        return (data && api && api.kindOf && api.kindOf(data.topic, data.category, data.id)) || (data && data.typeLabel) || '';
+    };
+    // Fakta, která věc skoro pojmenují (autor, zakladatel, představitelé, k čemu to je, z čeho se to vyrábí, kdy se to slaví): nepatří do
+    // první nápovědy a dostanou přirážku NAMING_BOOST, takže přijdou až za hrubými nápovědami. První tři nápovědy zůstávají obecné (generalFirst)
+    const NAMING_LABELS = new Set(['Architekti', 'Architekt', 'Zakladatel', 'Zakladatelé', 'Tvůrce', 'Tvůrci', 'Vydavatel', 'Vývojář', 'Moderace', 'Hlas', 'Hlasy', 'Spojeno se jménem', 'Album',
+        'Představitelé', 'Uloženo', 'Ústřední postava', 'Ústřední postavy', 'Vychází z učení', 'Kdy se slaví', 'Kdy', 'Zapsal', 'Navrhl', 'Objevil', 'Symboly', 'Souhvězdí', 'Souvislost',
+        'Využití', 'Výroba', 'Složení', 'Původ', 'Typické znaky', 'Zajímavost', 'Jak vzniká', 'Druh jevu', 'Měří', 'Léčí', 'Léčí třeba', 'Veličina', 'Jednotka SI', 'Surovina', 'Suroviny',
+        'Píše se jím', 'Kde to je', 'Atributy', 'Hrají', 'Libreto']);
+    const NAMING_BOOST = 0.5;
+    // Údaje o čase, které časová osa ukazuje taky (Narození: 1820 vedle osy 1820–1871)
+    const TIMELINE_LABELS = new Set(['Narození', 'Úmrtí', 'Život', 'Vláda', 'V úřadu', 'Doba trvání', 'Doba', 'Vznik', 'Rok', 'Premiéra']);
+    const FULL_YEAR = /(?<![\d\u00a0.,])(?:1\d{3}|20\d{2})(?![\d\u00a0,])/;
+    // Míry zvířat v datech míchají mláďata a dospělé (jaguár 800 g, tučňák císařský 425 g)
+    const MIXED_SIZES = new Set(['savci', 'ptaci', 'plazi', 'ryby']);
+    const SIZE_LABELS = new Set(['Hmotnost', 'Délka', 'Výška']);
+    // Věty, které jen opakují druh (Státní symbol českého státu u vlajky)
+    const EMPTY_TEXT = /^(?:Státní symbol|Historický státní útvar)(?![\p{L}])/u;
+    // Má text slovo se stejným začátkem (5 písmen) jako výrazné slovo odpovědi? (Buddha u Buddhismu, sacharidy u Sacharózy)
+    const nameSaid = (data) => {
+        const core = coreApi();
+        const stems = new Set(fold(bareName((data && data.name) || '')).split(/[^\p{L}]+/u).filter(word => word.length >= 5 && !(core && core.isGenericWord && core.isGenericWord(word))).map(word => word.slice(0, 5)));
+        return (text) => fold(text).split(/[^\p{L}]+/u).some(word => word.length >= 5 && stems.has(word.slice(0, 5)));
+    };
+    // Fakt tak, jak ho nápověda ukáže, nebo null, když nic nepřidá: neúplná hodnota (… majalis), údaj, který už říká ano/ne, vzdálenost od
+    // Prahy nebo časová osa, nespolehlivá míra zvířete a hodnota se stejným kmenem jako odpověď (Siddhártha Gautama (Buddha) u Buddhismu)
+    const factReview = (data, { yesno = [], near = false, hints = [] } = {}) => {
+        const asked = (pattern) => yesno.some(entry => pattern.test(entry.q));
+        const years = new Set(hints.filter(hint => hint.kind === 'visual' && hint.spec && hint.spec.type === 'timeline')
+            .flatMap(hint => [...(hint.spec.spans || []).flatMap(span => [span.from, span.to]), ...(hint.spec.points || [])]).filter(Number.isFinite).map(Math.abs));
+        const says = nameSaid(data);
+        return (fact) => {
+            const { label, value } = fact;
+            if (/(?:^|\s)…/.test(value) || /^chybí údaje$/i.test(value)) return null;
+            if (data.topic === 'biologie' && MIXED_SIZES.has(data.category) && SIZE_LABELS.has(label)) return null;
+            if (label === 'Ohrožení' && value === 'málo dotčený' && asked(/ohrožený druh/)) return null;
+            if (label === 'Kontinent' && value === 'Evropa' && (near || asked(/v Evropě/))) return null;
+            const said = TIMELINE_LABELS.has(label) ? (value.match(/\d{2,4}/g) || []).map(Number) : [];
+            if (said.length && said.every(year => years.has(year))) return null;
+            if (says(value)) return null;
+            // Zaokrouhlená délka stavby (Délka: 0,1 km) nic neříká
+            return /^0(?:,\d)?\s?km$/.test(value) ? null : fact;
+        };
+    };
+    // Silná nápověda, která mezi první tři nepatří, když je po ruce slabší: související jméno, místo na mapě, text, obrázek, písmena odpovědi
+    // a fakta z NAMING_LABELS nebo s vědeckým názvem
+    const strongEntry = (entry) => entry.parts.some(part => ['related', 'near', 'text', 'cast', 'pattern'].includes(part.type) || (part.type === 'photo' && !part.heavy)
+        || (part.type === 'visual' && part.spec && part.spec.type === 'map') || (part.type === 'facts' && part.facts.some(fact => NAMING_LABELS.has(fact.label) || NAME_LABELS.has(fact.label))));
+    const buildClues = (given, { topicTitle = '', day = '', strictText = false } = {}) => {
+        const znameDay = String(day) >= ZNAME_FROM;
+        const data = znameDay && given ? { ...given, typeLabel: kindOf(given) } : given;
         const placeOrder = String(day) >= PLACE_ORDER_FROM;
         const landText = String(day) >= LAND_TEXT_FROM;
         const wordsDay = String(day) >= WORDS_FROM;
@@ -1630,6 +1716,11 @@
         if (knownLast) {
             if (riddle.related && (knownLast.related || knownSays(riddle.related.name))) riddle.related = null;
             riddle.keywords = riddle.keywords.filter(word => !knownSays(word));
+        }
+        if (znameDay) {
+            const says = nameSaid(data);
+            riddle.keywords = riddle.keywords.filter(word => !says(word));
+            extra.words = extra.words.filter(word => !says(word));
         }
         // Od STORY_FROM se indicie se stejným kmenem jako související jméno (Shakespearovy hry × William Shakespeare) neukáže: nic nepřidá
         const storyDay = String(day) >= STORY_FROM;
@@ -1668,6 +1759,9 @@
         // Fakt, ze kterého je indicie, odpadne celý (indicie je jeho hádankovou podobou); související jméno z výčtu ve faktu chybí
         // (Kluby: Juventus FC bez Realu Madrid); dobu nahradí i fakt „Století“
         const clueWords = new Set([...riddle.keywords, ...sameWords].map(fold));
+        // Od ZNAME_FROM: Je to ohrožený druh? Ne říká totéž co Ohrožení: málo dotčený; výrok zůstane, jen když by bez něj ano/ne chybělo
+        if (znameDay && riddle.yesno.length > 1) riddle.yesno = riddle.yesno.filter(entry => entry.a || !/ohrožený druh/.test(entry.q));
+        const review = znameDay && data ? factReview(data, { yesno: riddle.yesno, near: data.category !== 'vlajka' && Boolean(compassFor(data)), hints }) : (fact) => fact;
         const used = new Set([...clueWords, ...(riddle.related ? [fold(riddle.related.name)] : [])]);
         // Od YESNO_FROM po době i další přesné údaje o čase (Založení: 1937, Uvedení na trh: 2013 – rok před „30. léta 20. století“ by dobu prozradil)
         const covered = new Set([...COVERS.filter(([pattern]) => riddle.yesno.some(entry => pattern.test(entry.q))).flatMap(([, labels]) => labels),
@@ -1676,7 +1770,7 @@
         const cleanFacts = (list, known = seen) => list
             .filter(fact => fact && fact.label && fact.value !== undefined && fact.value !== '')
             .filter(fact => { const key = `${fact.label}|${fact.value}`; if (known.has(key)) return false; known.add(key); return true; })
-            .map(fact => ({ label: String(fact.label), value: String(fact.value), ...(data && data.known === false ? { known: false } : {}) }))
+            .map(fact => ({ label: String(fact.label), value: String(fact.value), ...(data && data.known === false ? { known: false } : {}) })).map(review).filter(Boolean)
             .filter(fact => !listOf(fact.value).some(part => clueWords.has(fold(part))))
             // Výčet (Kluby: Real Madrid CF, Juventus FC) bez jména, které už je souvisejícím jménem
             .map(fact => (listOf(fact.value).length > 1 && listOf(fact.value).some(part => used.has(fold(part))) ? { ...fact, value: listOf(fact.value).filter(part => !used.has(fold(part))).join(', ') } : fact))
@@ -1696,10 +1790,13 @@
         const factCountries = new Set(wordsDay ? facts.flatMap(countriesOf) : []);
         const spareFacts = wordsDay ? cleanFacts(riddle.spare.filter(notKnown)).filter(fact => !facts.some(other => other.label === fact.label || fold(other.value) === fold(fact.value)))
             .filter(fact => { const lands = countriesOf(fact); return !lands.length || lands.some(name => !factCountries.has(name)); }) : [];
+        // Od ZNAME_FROM je po době každý fakt s letopočtem (Vysílání: 1994–2004, Olympijské hry: LOH 2008), dřív by dobu prozradil
+        if (znameDay && riddle.era) [...facts, ...spareFacts, ...extra.facts].filter(fact => FULL_YEAR.test(fact.value)).forEach(fact => covered.add(fact.label));
+        const naming = (fact) => (znameDay && NAMING_LABELS.has(fact.label) ? NAMING_BOOST : 0);
         const narrow = (fact) => placeOrder && NARROW_LABELS.has(fact.label);
         // Suroviny jídla zúží odpověď jako kuchyně nebo země původu (od WORDS_FROM)
         const ingredient = (fact) => wordsDay && INGREDIENT_LABELS.has(fact.label);
-        const weight = (fact) => factScore(fact) + (covered.has(fact.label) ? 0.15 : 0) + (narrow(fact) || ingredient(fact) ? PLACE_BOOST : 0);
+        const weight = (fact) => factScore(fact) + (covered.has(fact.label) ? 0.15 : 0) + (narrow(fact) || ingredient(fact) ? PLACE_BOOST : 0) + naming(fact);
         // Jména souvisejících osob, která zůstanou vidět (riddle.names, od NAMES_FROM)
         const keepNames = riddle.names.length ? new Set(riddle.names) : null;
         // Dodatečná jména (data.shownNames: otázka sestavená bez riddle.names) se jen ukážou: pořadí nápověd se počítá z textu
@@ -1738,6 +1835,7 @@
             .filter(value => typeof value === 'string' && value).join(' · ')).map(keyOf)) : null;
         const timeKnown = Boolean(riddle.era) || facts.some(fact => TIME_LABELS.has(fact.label));
         const fresh = (text) => {
+            if (znameDay && EMPTY_TEXT.test(String(text || ''))) return false;
             if (!knownKeys && !knownLast) return true;
             const open = openSources.length ? openText(text, openSources, openStems) : String(text || '');
             // Od KNOWN_LAST_FROM ani věta, která prozradí, čím je položka známá (to je až poslední nápověda)
@@ -1792,7 +1890,7 @@
         const factQueue = ranked.filter(fact => fact !== opener);
         const takeFacts = (count, keep) => {
             const part = factQueue.splice(0, count);
-            if (part.length) queue.push({ title: 'Fakta', icon: 'info', keep, bonus: part.filter(fact => covered.has(fact.label)).length * 0.15 + part.filter(fact => narrow(fact) || ingredient(fact)).length * PLACE_BOOST, parts: [{ type: 'facts', facts: part }] });
+            if (part.length) queue.push({ title: 'Fakta', icon: 'info', keep, bonus: part.filter(fact => covered.has(fact.label)).length * 0.15 + part.filter(fact => narrow(fact) || ingredient(fact)).length * PLACE_BOOST + part.reduce((sum, fact) => sum + naming(fact), 0), parts: [{ type: 'facts', facts: part }] });
         };
         if (riddle.yesno.length) queue.push({ title: 'Ano, nebo ne', icon: 'circle-check', keep: 0, parts: [{ type: 'yesno', items: riddle.yesno }] });
         const compass = flagDay ? null : compassFor(data);
@@ -2022,6 +2120,16 @@
                 if (/Z popisu|Další věta popisu/.test(entry.title)) sentenceSeen = true;
             });
         };
+        // Od ZNAME_FROM první tři nápovědy obecné: silnou (strongEntry) na jejich místě předběhne nejbližší slabší, když je (nepředběhne výrok
+        // ano/ne, na který odpoví); pořadí ostatních zůstane
+        const generalFirst = () => {
+            if (!znameDay) return;
+            for (let i = 0; i < 2 - (early ? 1 : 0); i++) {
+                if (!slots[i] || !strongEntry(slots[i])) continue;
+                const index = slots.findIndex((entry, j) => j > i && !strongEntry(entry) && !slots.slice(i, j).some(other => spoils(entry, other)));
+                if (index > i) slots.splice(i, 0, ...slots.splice(index, 1));
+            }
+        };
         if (chosen.length <= middle) {
             slots.push(...(filled || [...chosen, ...spare]));
             placeFirst();
@@ -2093,6 +2201,7 @@
             groups.forEach(group => slots.push(group.length === 1 ? group[0] : { title: group.map(entry => (entry.title === 'Další věta popisu' ? 'Z popisu' : entry.title)).filter((title, index, all) => all.indexOf(title) === index).join(' · '), icon: group[group.length - 1].icon, parts: group.flatMap(entry => entry.parts) }));
             placeFirst();
         }
+        generalFirst();
         const first = { title: 'Co hledáme', icon: 'telescope', parts: [{ type: 'type', topic: topicTitle, label: (data && data.typeLabel) || '' }, ...(opener ? [{ type: 'facts', facts: [opener] }] : [])] };
         // Od STORY_FROM rozmazaná méně (soft: 6 px místo 16 px), ať je poznat, co na fotce zhruba je
         const blurred = photo ? [{ title: imageWords[0], icon: 'image', parts: [{ type: 'photo', url: photo, blur: true, ...(storyDay ? { soft: true } : {}), ...(flagDay ? { label: imageWords[0] } : {}) }] }] : [];
@@ -2486,7 +2595,7 @@
     return {
         CLUES, CLUE_HOURS, MAP_LATE_FROM, MAX_TIPS, NEAR_MISSES, MAX_POINTS, XP_BASE, XP_PER_POINT, KEY, ART,
         isDay, addDays, pragueClock, pragueDay, pragueTime, cluesAt, clueTime, hourLabel, nextClue, formatClock, formatDay, pointsWord, tipsWord, withClues, cluesWord,
-        hash32, seededRandom, seedFor, topicForDay, topicDays, hasPhoto, candidatesOf, pickItem, NO_REPEAT_FROM, HISTORY_FROM, PLAN_FROM, TOPIC_PLANS, MAX_GAP, CATEGORY_SHARE, planCandidates, topicCandidates, leftWord,
+        hash32, seededRandom, seedFor, topicForDay, topicDays, hasPhoto, candidatesOf, pickItem, NO_REPEAT_FROM, HISTORY_FROM, PLAN_FROM, ZNAME_FROM, ZNAME_MIN, znameCandidates, TOPIC_PLANS, MAX_GAP, CATEGORY_SHARE, planCandidates, topicCandidates, leftWord,
         sentencesOf, answerPattern, letterCount, strongMask, openMask, openText, answerStemsOf, OPEN_TEXT_FROM, NAMES_FROM, SHOWN_NAMES_FROM, PLACE_ORDER_FROM, LAND_TEXT_FROM, WORDS_FROM, usualWordsOf, landShown, shownNamesOf, relatedNames, roundTexts, cleanRiddle, textScore, revealScore, buildClues, pointsFor, xpFor,
         PRAGUE, haversineKm, bearingDeg, roundKm, compassOf, compassFor, eraOfYear, eraOfSpan, eraOf, yesNoOf, riddleOf, answerGuard,
         FILL_FROM, FILL_ORDER_FROM, GENERIC_PHOTO_FROM, GENERIC_PHOTO, IMAGE_REVEAL, IMAGE_NOT_COMMERCIAL, FAMOUS_FACE, imageRevealOf, flagOf, fameOf, YESNO_FROM, CONTEXT_FROM, needsContext, extraOf, cleanExtra, STORY_FROM, cleanStory,

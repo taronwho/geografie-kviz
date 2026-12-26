@@ -55,20 +55,21 @@ test('medaile v pořadích: minihry, Řetězovka, Kvíz dne, Víkendový kvíz a
 
 test('vizuál her: scény v úvodech, chybové sovy a medaile existují a jsou v sw.js, třída hra-hero ve stylech', () => {
     const sw = read('sw.js');
-    for (const file of ['icons/uvody/serad-to.webp', 'icons/uvody/skladacka.webp', 'icons/topics/sova-bez-signalu.webp', 'icons/topics/sova-oprava.webp',
+    for (const file of ['icons/razeni/knihovnik.webp', 'icons/uvody/skladacka.webp', 'icons/topics/sova-bez-signalu.webp', 'icons/topics/sova-oprava.webp',
         ...['zelena', 'modra', 'ruzova', 'fialova', 'cerna', 'zlata', 'bila'].flatMap(robe => [`icons/topics/sova-bez-signalu-${robe}.webp`, `icons/topics/sova-oprava-${robe}.webp`])]) {
         assert.ok(fs.existsSync(path.join(ROOT, file)), file);
     }
     assert.match(sw, /'medaile\.js'/);
     assert.match(sw, /'medaile-zlato', 'medaile-stribro', 'medaile-bronz', 'sova-oprava', 'sova-bez-signalu'/);
-    assert.match(sw, /\['serad-to', 'skladacka'\]\.map\(id => `icons\/uvody\/\$\{id\}\.webp`\)/);
+    assert.match(sw, /'icons\/uvody\/skladacka\.webp'/);
     const css = read('src/input.css');
     assert.match(css, /\.hra-hero \{[^}]*object-fit: cover; object-position: 50% 35%;/, 'čepice Mudrlanta celá (35 %, ne 42 %)');
     assert.match(css, /@media \(max-height: 770px\) \{ \.hra-hero \{ display: none; \} \}/);
     assert.match(css, /\.fit-short \.hra-hero \{ display: none; \}/);
     assert.match(css, /@media \(prefers-color-scheme: dark\) \{ \.hra-hero \{ filter: brightness\(0\.85\); \} \}/);
     // Úvody: pruh scény v kartě dne, chybové obrazovky se sovou místo ikon wifi-off a search-x
-    assert.match(read('sorting.js'), /<img src="\$\{HERO\}" alt="" class="hra-hero" draggable="false">/);
+    // Seřaď to má od 26. 12. 2026 vlastní scénu (Mudrlantova knihovna, docs/sovicka/123-serad-to-knihovna.md)
+    assert.match(read('sorting.js'), /data-raz-scena/);
     assert.match(read('puzzle.js'), /<img src="\$\{HERO\}" alt="" class="hra-hero \[--hero-y:0\.625rem\]" draggable="false">/);
     for (const file of ['sorting.js', 'puzzle.js', 'snack.js']) {
         assert.doesNotMatch(read(file), /data-lucide="(?:wifi-off|search-x)"|'wifi-off'|'search-x'/, `${file}: bez ikon wifi-off a search-x`);

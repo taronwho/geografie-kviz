@@ -9,7 +9,7 @@
 })(typeof self !== 'undefined' ? self : this, (core) => {
     'use strict';
 
-    const { formatYear, formatFacts, centuryOf, centuryLabel, getCountryNames, shuffle, eraNearness, personSimilarity, buildCountryChoices, countryAnswers,
+    const { formatYear, eraYear, formatFacts, centuryOf, centuryLabel, getCountryNames, shuffle, eraNearness, personSimilarity, buildCountryChoices, countryAnswers,
         censorCountry, getCountryAliases, findAnswerCountry, distanceKm, censorName } = core;
 
     const PERSON = { question: 'Kdo to je?', placeholder: 'Napiš jméno…', sort: { by: 'y' } };
@@ -115,13 +115,13 @@
     // Období: „871–899“, „753–509 př. n. l.“, „27 př. n. l. – 476“
     const range = (from, to) => {
         if (to === undefined || to === from) return formatYear(from);
-        if (from < 0 && to < 0) return `${-from}–${-to} př. n. l.`;
+        if (from < 0 && to < 0) return `${eraYear(from)}–${eraYear(to)} př. n. l.`;
         if (from < 0) return `${formatYear(from)} – ${formatYear(to)}`;
         return to < 1000 ? `${from}–${formatYear(to)}` : `${from}–${to}`;
     };
 
     // Pravěk s desetitisíci let: „313 000 – 31 000 př. n. l.“ (s mezerami tisíců)
-    const deep = (year) => year <= -10000 ? `${core.formatNumber(-year)} př. n. l.` : formatYear(year);
+    const deep = (year) => year <= -10000 ? `${core.formatNumber(eraYear(year))} př. n. l.` : formatYear(year);
     const span = (from, to) => from > -10000 ? range(from, to) : to === undefined ? deep(from) : `${core.formatNumber(-from)} – ${deep(to)}`;
 
     // Fakta: roky se u otázky na století vynechají (prozradily by odpověď)
