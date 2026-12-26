@@ -74,7 +74,7 @@ test('obor osobnosti z popisu, když je obor kategorie zavádějící (Henry Sco
 
 test('panel otázky bez osobnosti: bez posouvání uvnitř (obrázky 2 × 2 na výšku panelu), autoři a obory v možnostech', () => {
     const row = (name, photo) => ({ id: name, name, detail: 'x', photo, from: 1900, to: 1950, correct: false });
-    const html = Time.leadHtml({ time: { type: 'order', kind: 'film', rows: [row('A', 'https://upload.wikimedia.org/a.jpg'), row('B', 'https://upload.wikimedia.org/b.jpg'), row('C', null), row('D', 'https://upload.wikimedia.org/d.jpg')] } });
+    const html = Time.leadHtml({ time: { type: 'order', kind: 'film', rows: [row('A', 'https://upload.wikimedia.org/a.jpg'), row('B', 'https://upload.wikimedia.org/b.jpg'), row('C', 'https://upload.wikimedia.org/c.jpg'), row('D', 'https://upload.wikimedia.org/d.jpg')] } });
     assert.ok(!/overflow-y-auto/.test(html), 'panel se neposouvá');
     assert.match(html, /grid h-full grid-cols-2 grid-rows-2/);
     assert.equal((html.match(/<li /g) || []).length, 4);
@@ -83,6 +83,11 @@ test('panel otázky bez osobnosti: bez posouvání uvnitř (obrázky 2 × 2 na v
     const plain = Time.leadHtml({ time: { type: 'order', kind: 'film', rows: ['A', 'B', 'C', 'D'].map(name => row(name, null)) } });
     assert.match(plain, /podle roku premiéry\. Roky dvou z nich ukáže nápověda\./);
     assert.ok(!/overflow-y-auto/.test(plain));
+    // Obrázky u všech čtyř, nebo u žádné: jedna položka bez obrázku = žádné obrázky ani ikony místo nich (panel i tlačítka)
+    const mixed = { time: { type: 'order', kind: 'film', rows: ['A', 'B', 'C', 'D'].map(name => row(name, name === 'C' ? null : `https://upload.wikimedia.org/${name}.jpg`)) } };
+    assert.equal(Time.hasThumbs(mixed), false);
+    assert.equal(Time.leadHtml(mixed), plain);
+    assert.equal(Time.choiceThumb(mixed, { id: 'C' }), '');
     const born = Time.leadHtml({ time: { type: 'born', rows: ['A', 'B', 'C', 'D'].map(name => row(name, null)) } });
     assert.match(born, /podle roku narození/);
     // Skutečná data: u otázky bez osobnosti mají možnosti krátký popis (režisér, autor, obor a země)

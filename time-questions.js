@@ -951,36 +951,36 @@
         }
         // Bez osobnosti: obrázky čtyř možností ve stejném rozložení 2 × 2 jako tlačítka možností pod panelem (názvy, autoři a obory
         // jsou v tlačítkách). Dlaždice se roztáhnou na výšku panelu, takže se vejdou bez posouvání i na telefonu 360 × 640.
-        // Když obrázky skoro chybí (filmy, seriály), panel jen řekne, co se porovnává a co ukáže nápověda
-        if (time.rows.filter(row => row.photo).length < 2) {
-            return `
-            <div class="absolute inset-0 flex items-center justify-center gap-3 px-4 py-2" data-time-lead="items">
+        // Když některý obrázek chybí (filmy, seriály, méně známé osobnosti), panel jen řekne, co se porovnává a co ukáže nápověda:
+        // obrázky jsou vždy u všech čtyř, nebo u žádné (přání uživatele 26. 12. 2026), ikona místo obrázku nic neřekne
+        const note = `
                 <i data-lucide="${ICON}" class="h-8 w-8 shrink-0 text-amber-600 short:h-6 short:w-6 dark:text-amber-300" aria-hidden="true"></i>
-                <p class="text-[17px] font-semibold leading-snug text-slate-600 short:text-[13px] dark:text-slate-300">${escapeHtml(listNote(time))}</p>
+                <p class="text-[17px] font-semibold leading-snug text-slate-600 short:text-[13px] dark:text-slate-300">${escapeHtml(listNote(time))}</p>`;
+        if (!hasThumbs(data)) {
+            return `
+            <div class="absolute inset-0 flex items-center justify-center gap-3 px-4 py-2" data-time-lead="items">${note}
             </div>`;
         }
         return `
             <div class="absolute inset-0 p-2 short:p-1.5" data-time-lead="items">
-                <ul class="grid h-full grid-cols-2 grid-rows-2 gap-1.5" aria-label="Obrázky možností">
+                <ul data-time-photos class="grid h-full grid-cols-2 grid-rows-2 gap-1.5" aria-label="Obrázky možností">
                     ${time.rows.map(row => `
-                        <li ${row.photo ? 'data-photo-host="bl" ' : ''}class="relative flex min-h-0 flex-col overflow-hidden rounded-xl bg-slate-100 dark:bg-slate-900/60">
+                        <li data-photo-host="bl" class="relative flex min-h-0 flex-col overflow-hidden rounded-xl bg-slate-100 dark:bg-slate-900/60">
                             <span class="shrink-0 px-1.5 pt-1 text-center text-[11px] font-bold leading-tight text-slate-600 short:hidden dark:text-slate-300" aria-hidden="true">${escapeHtml(row.name)}</span>
                             <span class="relative flex min-h-0 flex-1 items-center justify-center">
-                            ${row.photo
-                                ? `<span data-time-photo="${escapeHtml(row.photo)}" data-photo-thumb data-photo-label="${escapeHtml(row.name)}" class="absolute inset-1 bg-contain bg-center bg-no-repeat" aria-hidden="true"></span><span ${NO_PHOTO}><i data-lucide="${ICON}" class="h-5 w-5 text-amber-600 dark:text-amber-300"></i></span>`
-                                : `<i data-lucide="${ICON}" class="h-5 w-5 text-amber-600 dark:text-amber-300"></i>`}
+                                <span data-time-photo="${escapeHtml(row.photo)}" data-photo-thumb data-photo-label="${escapeHtml(row.name)}" class="absolute inset-1 bg-contain bg-center bg-no-repeat" aria-hidden="true"></span>
                             </span>
                         </li>`).join('')}
                 </ul>
+                <div ${NO_PHOTO}><div class="flex h-full items-center justify-center gap-3 px-2">${note}</div></div>
             </div>`;
     };
-    // Obrázky možností (otázka bez osobnosti, aspoň dva obrázky). Na nízkém displeji jsou přímo v tlačítkách možností (choiceThumb), na
-    // vyšším v panelu i se jmény. Společné „i“ se zdroji má karta možností (data-photo-group a data-photo-slot v app.js)
-    const hasThumbs = (data) => Boolean(data && data.time && !data.time.subject && data.time.rows.filter(row => row.photo).length > 1);
+    // Obrázky možností (otázka bez osobnosti, obrázek mají všechny čtyři). Na nízkém displeji jsou přímo v tlačítkách možností (choiceThumb),
+    // na vyšším v panelu i se jmény. Společné „i“ se zdroji má karta možností (data-photo-group a data-photo-slot v app.js)
+    const hasThumbs = (data) => Boolean(data && data.time && !data.time.subject && data.time.rows.length && data.time.rows.every(row => row.photo));
     const choiceThumb = (data, choice) => {
         const found = data.time.rows.find(row => row.id === choice.id);
-        const size = 'h-10 w-10';
-        return `<span class="hidden short:contents">${found && found.photo ? `${thumb(found.photo, size, found.name)}<span ${NO_PHOTO}>${thumb(null, size)}</span>` : thumb(null, size)}</span>`;
+        return found && found.photo ? `<span data-time-photos class="hidden short:contents">${thumb(found.photo, 'h-10 w-10', found.name)}</span>` : '';
     };
     const LEAD_NOTES = {
         meet: 'Stačí, aby žili ve stejné době. Kdy osobnost žila, ukáže nápověda.',
@@ -1032,6 +1032,20 @@
         const fallback = box.nextElementSibling;
         if (fallback && fallback.hasAttribute('data-time-nophoto')) fallback.classList.replace('hidden', 'contents');
     };
+    // Jeden z obrázků čtyř možností se nenačetl: skryjí se všechny (jen jména na střed, v panelu věta, co se porovnává). Výška panelu
+    // i tlačítek zůstane, ať odpovědi neuskočí pod prstem. Platí i po dalším vykreslení téže otázky (nápověda)
+    const lost = new WeakSet();
+    const dropPhotos = (rootElement) => {
+        rootElement.querySelectorAll('[data-time-photos]').forEach(box => {
+            box.classList.add('hidden');
+            box.classList.remove('grid');
+            box.classList.remove('short:contents');
+            const note = box.nextElementSibling;
+            if (note && note.hasAttribute('data-time-nophoto')) note.classList.replace('hidden', 'contents');
+        });
+        rootElement.querySelectorAll('[data-photo-slot]').forEach(slot => slot.classList.remove('short:flex'));
+        rootElement.querySelectorAll('[data-time-choices]').forEach(group => { group.dataset.bezObrazku = ''; fitChoices(group); });
+    };
     // Možnosti s dlouhým slovem (Rabíndranáth, Elektromagnetická): vedle miniatury se na úzkém displeji nevejde a rozdělilo by se uprostřed.
     // Vezme se první krok, ve kterém se celé vejde každé slovo všech čtyř možností, takže vypadají vždy stejně: 0 = miniatura vedle textu,
     // 1 = miniatura nad textem, 2 až 4 = totéž menším písmem (vzhled kroků je v src/input.css u [data-krok]). Měří se skutečná šířka
@@ -1047,7 +1061,8 @@
         const boxes = Array.from(group.querySelectorAll('[data-choice-text]'));
         if (!boxes.length || !group.clientWidth) return;
         group.classList.add('cas-mereni');
-        for (let step = 0; step < CHOICE_STEPS; step++) {
+        // Bez obrázků (nenačetly se) rovnou uspořádání na střed
+        for (let step = group.dataset.bezObrazku === undefined ? 0 : 1; step < CHOICE_STEPS; step++) {
             group.dataset.krok = String(step);
             if (boxes.every(wordFits)) break;
         }
@@ -1065,9 +1080,11 @@
             fitChoices(group);
         }).observe(group);
     };
-    const mount = (rootElement) => {
+    const mount = (rootElement, data = null) => {
         if (!rootElement) return;
+        const time = data && data.time;
         rootElement.querySelectorAll('[data-time-choices]').forEach(watchChoices);
+        if (time && lost.has(time)) { dropPhotos(rootElement); return; }
         const thumbs = Array.from(rootElement.querySelectorAll('[data-time-photo]'));
         thumbs.forEach(element => { if (element.dataset.timePhoto) showPhoto(element, element.dataset.timePhoto); });
         const Source = typeof self !== 'undefined' ? self.MudrlantPhotoSource : null;
@@ -1075,7 +1092,11 @@
         if (Source && Source.wireThumbs) {
             Source.wireThumbs(rootElement, element => element.dataset.timePhoto, {
                 onLoad: (element, src) => { if (src !== element.dataset.timePhoto) showPhoto(element, src); },
-                onFail: noPhoto
+                onFail: element => {
+                    if (!element.closest('[data-time-photos]')) { noPhoto(element); return; }
+                    if (time) lost.add(time);
+                    dropPhotos(rootElement);
+                }
             });
         }
     };

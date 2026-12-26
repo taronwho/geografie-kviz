@@ -195,8 +195,10 @@ test('Časové souvislosti v prohlížeči', { skip: !chromium && 'Playwright ne
             // Panel nad možnostmi by ukazoval čtyři jména podruhé, na nízkém displeji přijde až s nápovědou
             assert.ok(look.inner <= 1, `${force}: panel se neposouvá uvnitř (${look.inner} px)`);
             assert.equal(look.shown, false, `${force}: jména jsou jen v možnostech`);
-            if (data.time.rows.filter(row => row.photo).length > 1) {
-                assert.ok(look.thumbs > 1, `${force}: obrázky jsou přímo u možností`);
+            // Obrázky u všech čtyř možností, nebo u žádné
+            if (!data.time.rows.every(row => row.photo)) assert.equal(look.thumbs, 0, `${force}: jeden obrázek chybí, žádný se neukáže`);
+            else {
+                assert.equal(look.thumbs, 4, `${force}: obrázky jsou přímo u možností`);
                 assert.ok(look.slot, `${force}: „i“ se zdroji obrázků je u možností`);
             }
             assert.ok(await overflow(tab) <= 1, `${force}: bez posouvání stránky`);
@@ -225,7 +227,7 @@ test('Časové souvislosti v prohlížeči', { skip: !chromium && 'Playwright ne
         for (const [width, height, colorScheme] of [[360, 640, 'light'], [320, 568, 'dark'], [390, 780, 'light']]) {
             const { context, tab, problems } = await open({ width, height, colorScheme, topic: 'literatura', categories: ['spisovatele'], force: 'born' });
             const { data } = await session(tab);
-            assert.ok(data.time.rows.filter(row => row.photo).length > 1, 'otázka s obrázky');
+            assert.ok(await tab.locator('[data-time-choices] [data-time-photo]').count() === 4, 'otázka s obrázky');
             for (const [number, set] of sets.entries()) {
                 const look = await tab.evaluate((choices) => {
                     const boxes = [...document.querySelectorAll('[data-time-choices] [data-choice-text]')];
@@ -259,6 +261,56 @@ test('Časové souvislosti v prohlížeči', { skip: !chromium && 'Playwright ne
                 if (height > 600) assert.ok(await tab.evaluate(() => { const content = document.getElementById('app-content'); return content.scrollHeight - content.clientHeight; }) <= 1, `bez posouvání: ${what}`);
                 if (number < 3) await shot(tab, `cas-dlouhe-${number}-${width}-${colorScheme}`);
             }
+            assert.deepEqual(problems, []);
+            await context.close();
+        }
+    });
+
+    // Přání uživatele 26. 12. 2026: obrázek u možností jen tehdy, když ho mají všechny čtyři. Nenačtené obrázky zmizí celé (žádná ikona ani
+    // prázdná plocha), jména jsou na střed a výška odpovědí se nezmění, i po další nápovědě
+    await t.test('obrázky možností se nenačtou: zůstanou jen jména na střed a věta v panelu, nic neuskočí (360×640, 390×844)', async () => {
+        for (const [width, height, colorScheme] of [[360, 640, 'light'], [390, 844, 'dark']]) {
+            const scene = `${width}×${height}, ${colorScheme}`;
+            let opened = null;
+            for (let attempt = 0; attempt < 8 && !opened; attempt++) {
+                const candidate = await open({ width, height, colorScheme, topic: 'historie', categories: ['osobnosti'], force: 'born', photos: false });
+                if ((await session(candidate.tab)).data.time.rows.every(row => row.photo)) opened = candidate; else await candidate.context.close();
+            }
+            assert.ok(opened, `${scene}: otázka s obrázky v datech`);
+            const { context, tab, problems } = opened;
+            const state = () => tab.evaluate(() => ({
+                photos: [...document.querySelectorAll('[data-time-photo]')].filter(element => element.getClientRects().length).length,
+                infos: [...document.querySelectorAll('[data-photo-info]')].filter(element => element.getClientRects().length).length,
+                note: [...document.querySelectorAll('[data-time-lead="items"] p')].some(p => p.getClientRects().length && /podle roku narození/.test(p.textContent)),
+                lead: [...document.querySelectorAll('[data-time-lead="items"]')].some(lead => lead.offsetParent),
+                off: Math.max(...[...document.querySelectorAll('[data-time-choices] > button')].map(button => {
+                    const box = button.getBoundingClientRect();
+                    const range = document.createRange();
+                    range.selectNodeContents(button.querySelector('[data-choice-text]'));
+                    const text = range.getBoundingClientRect();
+                    return Math.abs((text.left + text.right) / 2 - (box.left + box.right) / 2);
+                })),
+                low: Math.min(...[...document.querySelectorAll('[data-time-choices] > button')].map(button => button.getBoundingClientRect().height))
+            }));
+            await tab.waitForFunction(() => 'bezObrazku' in document.querySelector('[data-time-choices]').dataset, null, { timeout: 20000 });
+            const check = (look, when) => {
+                assert.equal(look.photos + look.infos, 0, `${scene}, ${when}: žádné obrázky ani „i“`);
+                assert.equal(look.lead, look.note, `${scene}, ${when}: v panelu věta`);
+                assert.ok(look.off < 4, `${scene}, ${when}: jména na střed (${look.off} px)`);
+                assert.ok(look.low >= 48, `${scene}, ${when}: výška tlačítek ${look.low} px`);
+            };
+            check(await state(), 'otázka');
+            await shot(tab, `cas-bez-obrazku-${width}-${colorScheme}`);
+            await audit(tab, `možnosti bez načtených obrázků (${scene})`);
+            await tab.click('[data-action="hint"]');
+            await tab.waitForTimeout(400);
+            check(await state(), 'po nápovědě');
+            await tab.click('[data-action="hint-tab"][data-step="text"]');
+            await tab.waitForSelector('[data-time-lead="items"]');
+            const back = await state();
+            assert.ok(back.note, `${scene}: záložka Možnosti po nápovědě ukáže větu`);
+            check(back, 'záložka Možnosti');
+            assert.ok(await overflow(tab) <= 1, `${scene}: bez posouvání`);
             assert.deepEqual(problems, []);
             await context.close();
         }

@@ -4755,7 +4755,7 @@
     // Obsah panelů dokreslíme až v DOM (fotka se načítá, mapa a nápovědy potřebují rozměry)
     const mountPanels = () => {
         if (!current) return;
-        if (isTime(current)) TimeQ.mount(appContent);
+        if (isTime(current)) TimeQ.mount(appContent, current);
         if (Denni) Denni.watchMore(appContent);
         // Vybraná záložka musí být vidět, i když se řádek záložek na úzký displej nevejde
         appContent.querySelectorAll('[role="tablist"]').forEach(list => {

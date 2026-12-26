@@ -35,7 +35,7 @@ const PLACES = [
     ['fotka připíchnutá na spisu: „i“ po načtení (hadej-ui.js)', 'hadej-ui.js', /<img data-hadej-photo/, 'hadej-ui.js', /if \(info\) mountSource\(box, img\)/],
     ['pohlednice v Hádej, kde jsem (fotka, vlajka, znak)', 'hadej-kde-ui.js', /data-hadej-badge-img/, 'hadej-kde-ui.js', /wireSources\(wrap\);/],
     ['miniatury v číselných otázkách', 'numeric-questions.js', /data-numeric-photo=/, 'numeric-questions.js', /Source\.wireThumbs\(root, element => element\.dataset\.numericPhoto, \{\s+onLoad:[^\n]+\n\s+onFail:/],
-    ['miniatury v časových otázkách', 'time-questions.js', /data-time-photo=/, 'time-questions.js', /Source\.wireThumbs\(rootElement, element => element\.dataset\.timePhoto, \{\s+onLoad:[^\n]+\n\s+onFail: noPhoto/]
+    ['miniatury v časových otázkách', 'time-questions.js', /data-time-photo=/, 'time-questions.js', /Source\.wireThumbs\(rootElement, element => element\.dataset\.timePhoto, \{\s+onLoad:[^\n]+\n\s+onFail:/]
 ];
 
 test('„i“ u obrázků z Commons: každé místo s obrázkem má své „i“', () => {
@@ -78,9 +78,9 @@ test('„i“ u obrázků z Commons: miniatury číselných a časových otázek
     const subject = Time.leadHtml({ time: { type: 'meet', subject: { name: 'Albert Einstein', photo: url }, rows: [] } });
     assert.match(subject, /<span data-photo-host class="relative shrink-0"><span data-time-photo="[^"]+" data-photo-thumb data-photo-label="Albert Einstein"/);
     const row = (name, photo) => ({ id: name, name, detail: 'x', photo, from: 1900, to: 1950, correct: false });
-    const grid = Time.leadHtml({ time: { type: 'order', kind: 'obraz', rows: [row('A', url), row('B', url), row('C', null), row('D', url)] } });
-    assert.equal((grid.match(/<li data-photo-host="bl" /g) || []).length, 3);
-    assert.equal((grid.match(/data-photo-thumb data-photo-label="[ABD]"/g) || []).length, 3);
+    const grid = Time.leadHtml({ time: { type: 'order', kind: 'obraz', rows: [row('A', url), row('B', url), row('C', url), row('D', url)] } });
+    assert.equal((grid.match(/<li data-photo-host="bl" /g) || []).length, 4);
+    assert.equal((grid.match(/data-photo-thumb data-photo-label="[ABCD]"/g) || []).length, 4);
     assert.ok(!/<ul[^>]*aria-hidden/.test(grid), 'tlačítka „i“ nejsou ve skrytém seznamu');
     // Číselné otázky: řádky jsou samy tlačítkem, proto jedno „i“ karty (data-photo-group a data-photo-slot), samostatná miniatura v rohu
     const numeric = read('numeric-questions.js');
@@ -299,14 +299,18 @@ test('„i“ u miniatur: časová otázka s nenačtenou fotkou ukáže náhradu
         assert.equal(subject.querySelector('[data-photo-info]'), null, 'bez „i“');
         const fallback = subject.querySelector('[data-time-nophoto]');
         assert.ok(!fallback.classList.contains('hidden') && fallback.classList.contains('contents'), 'náhrada vidět');
-        // Čtyři obrázky možností: v dlaždici s nenačteným obrázkem ikona, bez „i“
+        // Čtyři obrázky možností: když se některý nenačte, skryjí se všechny a v panelu je věta, bez „i“. Platí i po dalším vykreslení
         const row = (name, photo) => ({ id: name, name, detail: 'x', photo, from: 1900, to: 1950, correct: false });
-        const grid = parseInto(new FakeElement('div'), Time.leadHtml({ time: { type: 'order', kind: 'obraz', rows: [row('A', GREGORY), row('B', GREGORY), row('C', null), row('D', GREGORY)] } }));
-        Time.mount(grid);
+        const data = { time: { type: 'order', kind: 'obraz', rows: [row('A', GREGORY), row('B', GREGORY), row('C', GREGORY), row('D', GREGORY)] } };
+        const grid = parseInto(new FakeElement('div'), Time.leadHtml(data));
+        const hidden = (element) => element.querySelector('[data-time-photos]').classList.contains('hidden') && element.querySelector('[data-time-nophoto]').classList.contains('contents');
+        Time.mount(grid, data);
+        assert.ok(!hidden(grid), 'dokud se načítá, obrázky zůstávají');
         await tick(); await tick(); await tick();
-        assert.equal(grid.querySelectorAll('[data-photo-info]').length, 0);
-        assert.equal(grid.querySelectorAll('[data-time-photo]').filter(element => element.classList.contains('hidden')).length, 3);
-        assert.equal(grid.querySelectorAll('[data-time-nophoto]').filter(element => element.classList.contains('contents')).length, 3);
+        assert.ok(hidden(grid), 'všechny obrázky skryté, věta vidět');
+        const again = parseInto(new FakeElement('div'), Time.leadHtml(data));
+        Time.mount(again, data);
+        assert.ok(hidden(again), 'po dalším vykreslení (nápověda) se obrázky neukážou znovu');
     } finally {
         if (previous === undefined) delete globalThis.self; else globalThis.self = previous;
     }
