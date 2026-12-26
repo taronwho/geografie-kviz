@@ -1,0 +1,19 @@
+{
+    "name": "Mudrlant",
+    "short_name": "Mudrlant",
+    "description": "Kvíz o všem v 16 okruzích od zeměpisu a dějin po vědu, film, hudbu a sport. Každý den nové otázky a hry, výzvy s kamarády a tvorové v Hnízdě.",
+    "lang": "cs",
+    "id": "/mudrlant/app/",
+    "start_url": "./",
+    "scope": "./",
+    "display": "standalone",
+    "orientation": "portrait",
+    "background_color": "#2d3034",
+    "theme_color": "#87233f",
+    "icons": [
+        { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+        { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+        { "src": "icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+        { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    ]
+}
