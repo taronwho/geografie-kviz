@@ -63,5 +63,9 @@ Kontaktní archy ve zvětšení 2× (všechny fáze, výrazy, křídla, masky sc
 - **Mezery mezi nohama** alkouna 2–5, drozda 1 a sokola 1 a 2 a mezery mezi pery jsou v `MEZERY` (`scripts/hnizdo-mezery.py`).
 - Křídla cetie ve fázích 2 a 3 jsou přebarvená znovu ve všech barvách.
 
-**Zbývá (potřebuje nový obrázek):** `sokol-3-kridla` a `alkoun-4-kridla` mají v předloze vedle roztaženého křídla i složené, křídlo sokola je navíc
-rezavé jako u poštolky. U `alkoun-2-kridla` a `alkoun-4-kridla` je mezi hrudí a vzdáleným křídlem tenký světlý proužek.
+**Křídla nakreslená znovu (č. 4984–4986, 3 obr., asi 0,10 $, 2,30 Kč):** `sokol-3-kridla`, `alkoun-2-kridla` a `alkoun-4-kridla`. Dřívější snímky
+měly vedle roztaženého křídla i složené (sokol navíc rezavé jako poštolka) a u alkouna světlý proužek mezi hrudí a vzdáleným křídlem.
+Nano Banana 2 Lite (`lite`), 1K, `generate_image` s vlastním tělem jako předlohou, všechny vyšly napoprvé. Prompt: vše kromě křídel beze změny,
+složené křídlo z boku úplně pryč a bok domalovat stejným peřím, bližší křídlo zvednuté doleva za hřbet, menší vzdálené za hrudí vpravo pod
+zobákem a přímo u obrysu hrudi bez světlé mezery, právě dvě křídla, obrys `#3a1b20`, krémový okraj `#fbf4e2`, pozadí `#2d3034`. U sokola navíc
+čokoládově hnědá pera s tenkými světlými lemy, žádná rezavá.
