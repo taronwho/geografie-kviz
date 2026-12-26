@@ -130,7 +130,7 @@ test('přední okraj a výzdoba domova: výřez vrstvy -predek.webp podle obráz
     for (const id of [...Nest.DOMOV_IDS, 'tajne1', 'tajne24']) {
         assert.ok(Nest.domovArtReady(id), id);
         for (const tod of DomovyUi.TODS) {
-            for (const file of [Nest.sceneArt(id, tod), Nest.domovFront(id, tod)]) assert.ok(fs.existsSync(path.join(ROOT, file)), file);
+            for (const file of [Nest.sceneArt(id, tod), Nest.domovFront(id, tod)]) assert.ok(fs.existsSync(path.join(ROOT, file.split('?')[0])), file);
         }
     }
     // Obrázky domovů se stáhnou až při použití jako ostatní obrázky Hnízda (v předběžné mezipaměti nejsou)

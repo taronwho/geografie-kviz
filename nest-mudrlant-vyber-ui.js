@@ -13,6 +13,8 @@
     'use strict';
     // Póza karty v jednom výběru: oči (e) nebo moment (a), jako Cards.cleanPose
     const POSES = [['', 'Bez pózy'], ['m', 'Mrknutí'], ['z', 'Zavřené oči'], ['k', 'Křídla'], ['s', 'Šťastné oči'], ['v', 'Velké oči']];
+    // Jednorožec nemá křídla, stejná póza u něj zvedne nohu
+    const poseText = (Nest, id, text, sp) => (id === 'k' && Nest.hasLeg(sp) ? 'Zvednutá noha' : text);
     const poseOf = (id) => (id === 'm' || id === 'z' ? { e: id } : ['k', 's', 'v'].includes(id) ? { a: id } : {});
     const CLS_LABEL = { bezne: 'Běžné', vzacne: 'Vzácné', super: 'Super vzácné', season: 'Sváteční', legend: 'Legendární' };
     // Nátěr skutečného vejce druhu (Nest.MUDRLANT_PAINTS): kdo a kdy ho vybere
@@ -189,7 +191,7 @@
             const now = current ? cardOf(form, kind, what, current) : null;
             const guess = what === 'dk' && !adultSp(Nest, form, kind) ? 'Druh určí až líhnutí, sova na kartách je jen na ukázku.' : '';
             // Vybraná karta velká, klepnutím se zvětší a otáčí; mladý má u karty i pózu (dospělý a karta na ni mají vlastní dlaždici)
-            const pose = what === 'card' && kind === 'mlady' && current ? `<select id="mudr-pose" data-mudr-field="pose" aria-label="Póza karty" class="${INPUT} hn-mudr-sel mt-1 w-full">${POSES.filter(([id]) => id !== 'k' || Nest.wingArt(spFor(Nest, form, kind), 5)).map(([id, text]) => `<option value="${id}"${id === form.pose ? ' selected' : ''}>${esc(text)}</option>`).join('')}</select>` : '';
+            const pose = what === 'card' && kind === 'mlady' && current ? `<select id="mudr-pose" data-mudr-field="pose" aria-label="Póza karty" class="${INPUT} hn-mudr-sel mt-1 w-full">${POSES.filter(([id]) => id !== 'k' || Nest.wingArt(spFor(Nest, form, kind), 5)).map(([id, text]) => `<option value="${id}"${id === form.pose ? ' selected' : ''}>${esc(poseText(Nest, id, text, spFor(Nest, form, kind)))}</option>`).join('')}</select>` : '';
             const head = now ? `<div data-mudr-now class="hn-panel flex shrink-0 items-center gap-3 rounded-2xl p-1.5">${cardPic(now, 'hn-vyber-big', true)}<span class="min-w-0 flex-1"><span class="hn-ink block wrap-anywhere text-[13px] font-black leading-tight">Teď: ${esc(styleName(current))}</span><span class="hn-ink-2 block text-[11px] font-semibold leading-snug">${esc(tierName(current))}. Klepnutím kartu zvětšíš.</span>${pose}</span></div>` : '';
             return `${head}${guess ? `<p data-mudr-guess class="${H.hint}">${esc(guess)}</p>` : ''}${gridOf(what, [...(none ? [lead(random(none), icon(what === 'dk' ? 'dices' : 'x'))] : []), ...groups], (s) => (s ? cardPic(cardOf(form, kind, what, s), 'hn-vyber-card') : ''), current, { cols: 'grid-cols-3', cls: 'hn-vyber-tall', find: 'Hledat styl karty' })}`;
         };
@@ -218,7 +220,7 @@
         const poseGrid = (form, kind) => {
             const s = Nest.Cards.isCardStyle(form.card) ? form.card : Nest.Cards.STYLE_IDS[0];
             const poses = POSES.filter(([id]) => id !== 'k' || Nest.wingArt(spFor(Nest, form, kind), 5));
-            return gridOf('pose', [{ title: '', items: poses.map(([id, name]) => ({ id, name, label: name })) }], (id) => cardPic(cardOf(form, kind, 'card', s, id), 'hn-vyber-card'), form.pose || '', { cols: 'grid-cols-3', cls: 'hn-vyber-tall' });
+            return gridOf('pose', [{ title: '', items: poses.map(([id, text]) => [id, poseText(Nest, id, text, spFor(Nest, form, kind))]).map(([id, name]) => ({ id, name, label: name })) }], (id) => cardPic(cardOf(form, kind, 'card', s, id), 'hn-vyber-card'), form.pose || '', { cols: 'grid-cols-3', cls: 'hn-vyber-tall' });
         };
         // Balíčky karet podle obalu, zvlášť ty, ze kterých si hráč vybere i vejce
         const packGrid = (form) => gridOf('pt', [[true, 'Karty a jedno vejce na výběr'], [false, 'Jen karty, bez vejce']].map(([egg, title]) => ({ title, items: Nest.PACK_TYPES.filter(t => Nest.packTypeEggs(t) === egg).map(t => ({ id: t, name: `${Nest.packTypeName(t)}, ${Nest.packTypeText(t)}`, label: Nest.packTypeName(t) })) })), (t) => (BalickyUi ? BalickyUi.thumbHtml(t, 'hn-vyber-card') : ''), form.pt, { cols: 'grid-cols-3', cls: 'hn-vyber-tall' });

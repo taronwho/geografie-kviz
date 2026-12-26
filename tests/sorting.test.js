@@ -125,29 +125,59 @@ test('Řazení dne od 27. 12. 2026: 51 druhů jen ze známých věcí, sousední
         assert.ok(Sorting.rowText(spec).length <= 29, `${id}: text řádku na Dnes ${Sorting.rowText(spec)}`);
     });
     const { KNOWN } = require('../serad-zname.js');
-    const sets = new Set();
-    for (let i = 0; i < 4 * 51; i++) {
-        const day = new Date((number(START) + i) * 86400000).toISOString().slice(0, 10);
+    // Plán platil jediný den, od 28. 12. 2026 běží další (test níž); starší den se tím nezměnil
+    const round = await Sorting.dailyRound(START, loadItems);
+    assert.equal(round.spec, plan.specs[0]);
+    assert.equal(round.items.length, 6);
+    if (KNOWN[round.spec]) assert.ok(round.items.every(card => KNOWN[round.spec].has(card.id)));
+});
+
+test('Řazení dne od 28. 12. 2026: 153 druhů, vrátí se až po 153 dnech a s jinými kartami', async () => {
+    const loadItems = async (topic) => ({ items: items(topic), ctx: null });
+    const START = '2026-12-28';
+    const { KNOWN } = require('../serad-zname.js');
+    const plan = Sorting.DAILY_PLANS[1];
+    const COUNT = 153;
+    assert.equal(plan.from, START);
+    assert.equal(plan.specs.length, COUNT);
+    assert.equal(new Set(plan.specs).size, COUNT, 'žádný druh dvakrát');
+    const topicOf = (id) => Sorting.SPEC_BY_ID.get(id).topic;
+    assert.notEqual(topicOf(Sorting.dailySpecId('2026-12-27')), topicOf(plan.specs[0]));
+    plan.specs.forEach((id, i) => {
+        const spec = Sorting.SPEC_BY_ID.get(id);
+        assert.ok(spec && Sorting.hasKnown(spec), id);
+        assert.notEqual(topicOf(id), topicOf(plan.specs[(i + 1) % COUNT]), `${id}: další den jiné téma`);
+        assert.ok(Sorting.rowText(spec).length <= 29, `${id}: text řádku na Dnes ${Sorting.rowText(spec)}`);
+    });
+    const number = Date.parse(`${START}T00:00:00Z`) / 86400000;
+    const last = new Map();
+    let repeated = 0;
+    for (let i = 0; i < 3 * COUNT; i++) {
+        const day = new Date((number + i) * 86400000).toISOString().slice(0, 10);
         const round = await Sorting.dailyRound(day, loadItems);
-        assert.equal(round.spec, plan.specs[i % 51], `${day}: druh dne se sestavil`);
+        assert.equal(round.spec, plan.specs[i % COUNT], `${day}: druh dne se sestavil`);
         assert.equal(round.items.length, 6, day);
         if (KNOWN[round.spec]) assert.ok(round.items.every(card => KNOWN[round.spec].has(card.id)), `${day}: jen vybrané známé položky`);
         const values = round.correct.map(index => round.items[index].value);
         for (let k = 1; k < values.length; k++) assert.ok(round.dir === 'desc' ? values[k - 1] > values[k] : values[k - 1] < values[k], day);
         assert.equal(new Set(round.items.map(card => card.label)).size, 6, `${day}: ukázané hodnoty se liší (${round.items.map(card => card.label)})`);
         assert.ok(round.items.every(card => !/undefined|NaN|\(/.test(card.label)), day);
-        sets.add(`${round.spec}|${round.items.map(card => card.id).sort()}`);
+        const before = last.get(round.spec);
+        if (before) repeated += round.items.filter(card => before.has(card.id)).length;
+        last.set(round.spec, new Set(round.items.map(card => card.id)));
     }
-    assert.ok(sets.size > 190, `stejná šestice se vrací jen výjimečně (${sets.size} z 204)`);
+    // Jen u krátkých seznamů (planety, hlasitost) se pár karet z minula vrátí: nejvýš pět procent
+    assert.ok(repeated <= 2 * COUNT * 6 * 0.06, `karet z minulého výskytu ${repeated} z ${2 * COUNT * 6}`);
 });
 
 test('Řazení dne a Váhy dne: stejná věc není v ten den ani den vedle', () => {
     const Vahy = require('../vahy.js');
     if (!Vahy.dailySpecId) return;
-    const same = { 'znam-zvirata': /hmotnost|vaha|zvirata/, 'zemepis-stat-rozloha': /stat.*rozloha/, 'zemepis-stat-obyvatele': /stat.*obyvatel/, 'zemepis-hora-vyska': /hora/, 'zemepis-reka-delka': /reka/ };
+    const same = { 'znam-zvirata': /hmotnost|vaha|zvirata/, 'zemepis-stat-rozloha': /stat.*rozloha/, 'zemepis-stat-obyvatele': /stat.*obyvatel/, 'zemepis-hora-vyska': /hora/, 'zemepis-reka-delka': /reka/,
+        'zemepis-mesto-obyvatele': /mesto-obyvatele/, 'znam-velkomesta': /mesto-obyvatele/, 'znam-ceskeserialy': /serialy/, 'znam-svetserialy': /serialy/, 'znam-jidlo': /kalorie/, 'znam-brezost': /brezost/ };
     const number = Date.parse('2026-12-27T00:00:00Z') / 86400000;
     const dayAt = (i) => new Date((number + i) * 86400000).toISOString().slice(0, 10);
-    for (let i = 0; i < 340; i++) {
+    for (let i = 0; i < 620; i++) {
         const match = same[Sorting.dailySpecId(dayAt(i))];
         if (match) for (const near of [-1, 0, 1]) if (i + near >= 0) assert.doesNotMatch(String(Vahy.dailySpecId(dayAt(i + near))), match, dayAt(i));
     }

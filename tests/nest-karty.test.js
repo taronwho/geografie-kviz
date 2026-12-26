@@ -498,10 +498,10 @@ const egg = (s, extra = {}) => ({ eg: { s, c: 'modra' }, sp: '', got: ago(3), ha
 const SEEN = { r: [{ k: 'd', d: ago(13), s: 'list', t: 'obycejna' }], s: { list: ago(13) }, v: 1 };
 const young = (sp, gn, extra = {}) => ({ ...adult(sp), gn, adult: '', w: 'nest', done: { hlad: DAY, cistota: DAY, nalada: DAY, odpocinek: DAY, voda: DAY }, ...extra });
 
-test('karta vejce: vzácné, super i legendární vejce ji dostane, hned jak leží v hnízdě; běžné vejce ani vejce ve skladu ne; po vylíhnutí zůstane', () => {
+test('karta vejce: každé vejce včetně běžného ji dostane, hned jak leží v hnízdě; vejce ve skladu ne; po vylíhnutí zůstane', () => {
     const s = Nest.parse(base({
         vz: egg('ovalne-kropenate'), su: egg('supinate', { sp: 'dracek', w: 'lipa' }), le: egg('balvanove', { sp: 'noh', w: 'skala' }),
-        be: egg('ovalne-hladke', { w: 'krmitko' }), sk: egg('velke-kropenate', { w: 'sklad', st: ago(1) })
+        sk: egg('velke-kropenate', { w: 'sklad', st: ago(1) })
     }, { bd: { 'lipa|1': ago(9), 'lipa|2': ago(9), 'lipa|3': ago(9), 'skala|1': ago(9), 'skala|2': ago(9), 'skala|3': ago(9) } }));
     const a = Nest.settle(s, DAY, 10).state;
     const b = Nest.settle(Nest.parse({ ...s, me: 'jine' }), DAY, 99).state;
@@ -512,11 +512,17 @@ test('karta vejce: vzácné, super i legendární vejce ji dostane, hned jak le�
         assert.ok(a.ka[a.c[id].ke.e.s], `${id}: styl je v albu stylů`);
         assert.equal(a.c[id].ke.e.v, undefined, 'zatím neodhalená');
     }
-    assert.equal(a.c.be.ke, undefined, 'běžné vejce kartu nedostane');
     assert.equal(a.c.sk.ke, undefined, 'vejce ve skladu (zatím) ne');
     assert.deepEqual(Nest.extraUnseen(a).map(x => `${x.id}|${x.kind}`), ['le|e', 'su|e', 'vz|e']);
-    // Třída šancí: vzácné vejce jako vzácná sova, super jako super tvor, legendární jako vzácná barva
+    // Třída šancí: běžné vejce jako běžná sova, vzácné vejce jako vzácná sova, super jako super tvor, legendární jako vzácná barva
     assert.equal(Nest.eggCardClass(a.c.vz), 'sovaVzacna');
+    const plain = Nest.settle(Nest.parse(base({ be: egg('ovalne-hladke') })), DAY, 10).state;
+    assert.ok(plain.c.be.ke && plain.c.be.ke.e, 'běžné vejce má kartu taky');
+    assert.deepEqual(Nest.extraUnseen(plain).map(x => `${x.id}|${x.kind}`), ['be|e']);
+    assert.equal(Nest.eggCardClass(plain.c.be), 'sova');
+    assert.equal(Nest.extraView(plain, 'be', 'e').className, 'Běžné vejce');
+    const common = Nest.cardData(plain, 'be', DAY, 'e');
+    assert.deepEqual([common.species, common.tier, common.born], ['Běžné vejce', 'bezne', null]);
     assert.equal(Nest.eggCardClass(a.c.su), 'super');
     assert.equal(Nest.eggCardClass(a.c.le), 'barva');
     // Data karty vejce: jméno vejce, bez spoileru druhu; vzácné vejce se přebarví jako ve hře
@@ -682,7 +688,7 @@ test('vaječné styly: 28 stylů od Obyčejné po Luxusní, karta vejce losuje a
     assert.equal(Cards.cleanExtras({ f1: { d: DAY, s: 'mechove', t: 'obycejna' } }), null);
     assert.deepEqual(Cards.cleanExtras({ e: { d: DAY, s: 'mechove', t: 'obycejna', v: 1, x: 5 } }), { e: { d: DAY, s: 'mechove', t: 'obycejna', v: 1 } });
     // Šance každého sloupce dají 100 %; Mega vzácná je stejná jako u karty tvora
-    for (const cls of ['sovaVzacna', 'super', 'barva']) {
+    for (const cls of ['sova', 'sovaVzacna', 'super', 'barva']) {
         const chances = Cards.eggChances(cls);
         assert.ok(Math.abs(chances.reduce((a, b) => a + b, 0) - 100) < 0.01, cls);
         assert.equal(chances[8], Cards.chancesFor(cls)[8], `${cls}: Mega vzácná`);
@@ -751,8 +757,14 @@ test('vaječné styly v registru kreslení: 5 kreslených kódem, 5 s líně na�
     }
     const src = fs.readFileSync(path.join(ROOT, 'nest-card-eggs.js'), 'utf8');
     const bgs = [...new Set(src.match(/icons\/karty\/vejce-[a-z]+\.webp/g))].sort();
-    assert.deepEqual(bgs, ['duhove', 'fenixi', 'hvezdne', 'klenotnicke', 'krmitko', 'orli', 'prales', 'sametove', 'zlate'].map(id => `icons/karty/vejce-${id}.webp`));
+    assert.deepEqual(bgs, ['duhove', 'fenixi', 'galakticke', 'hvezdne', 'klenotnicke', 'krmitko', 'mesicni', 'orli', 'prales', 'sametove', 'zlate'].map(id => `icons/karty/vejce-${id}.webp`));
     for (const bg of bgs) assert.ok(fs.statSync(path.join(ROOT, bg)).size < 350 * 1024, `${bg}: podklad existuje a má rozumnou velikost`);
+    // Vesmírné styly karet tvorů (docs/obrazky/119-karty-vesmir.md): malované pozadí, kreslené zůstává jako záloha
+    const more = fs.readFileSync(path.join(ROOT, 'nest-card-more.js'), 'utf8');
+    for (const id of ['cernadira', 'zatmeni', 'supernova', 'prstence', 'kometa']) {
+        assert.ok(more.includes(`assets: { bg: 'icons/karty/obraz-${id}.webp' }`), id);
+        assert.ok(fs.statSync(path.join(ROOT, `icons/karty/obraz-${id}.webp`)).size < 350 * 1024, id);
+    }
     for (const id of ['mechove', 'slamene', 'snezne', 'poustni', 'rakosove']) assert.ok(!src.includes(`vejce-${id}.webp`), `${id}: jen kód`);
     assert.doesNotMatch(src, /https?:\/\/|…|ctx\.filter/);
     const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');

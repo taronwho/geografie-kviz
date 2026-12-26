@@ -80,7 +80,6 @@
         const phase = c.hatched ? Nest.phaseOf(c) : 0;
         const pc = c.hatched ? Nest.phaseCardInfo(state, id) : null;
         const cv = c.hatched ? Nest.cardView(state, id, today) : null;
-        const tier = Nest.EGG_SHAPES[c.eg.s] ? Nest.eggTier(c) : 'bezne';
         return KINDS.map((kind, i) => {
             const name = names[i];
             if (kind === 'd') {
@@ -90,7 +89,6 @@
             const ev = Nest.extraView(state, id, kind);
             if (ev) return { kind, name, state: 'have', tier: ev.tier, style: ev.style };
             if (kind === 'e') {
-                if (tier === 'bezne') return { kind, name, state: 'none', why: 'Jen vzácná vejce' };
                 return c.hatched ? { kind, name, state: 'missed', why: 'Bez karty' } : { kind, name, state: 'later', why: 'Po vložení do hnízda' };
             }
             if (!c.hatched) return { kind, name, state: 'later', why: 'Po vylíhnutí' };
@@ -189,7 +187,7 @@
         const v = Nest.creatureView(state, id, today);
         const tier = v.egg.tier;
         const hasCard = Boolean(c.ke && c.ke.e);
-        const cardNote = hasCard ? 'Má kartu vejce. Najdeš ji na záložce Karty.' : tier === 'bezne' ? 'Kartu vejce dostávají jen vzácná a super vzácná vejce.' : 'Kartu vejce dostane, až ho vložíš do hnízda.';
+        const cardNote = hasCard ? 'Má kartu vejce. Najdeš ji na záložce Karty.' : 'Kartu vejce dostane, až ho vložíš do hnízda.';
         const left = c.w === 'sklad' ? Nest.storeLeft(state, c, today) : 0;
         const where = c.w === 'sklad'
             ? note(Nest.isSuperEgg(c.eg) ? 'Super vzácné vejce ve skladu nevychladne.' : c.rd ? 'Vejce od páru z lesa ve skladu nevychladne.' : Nest.storeKeeps(c) ? 'Tohle vejce ve skladu nevychladne.' : `Ve skladu vydrží ${Nest.STORE_DAYS} dní, pak vychladne a promění se v peříčka. Zbývá ${daysText(left)}.`)
@@ -331,7 +329,7 @@
             const tier = main && opts.style ? Nest.Cards.tierOf(opts.style) : sel.tier;
             shown = ` data-nest-card="${esc(style)}"${main ? '' : ` data-card-kind="${sel.kind}"`}`;
             preview = `<div data-card-box data-profile-kind="${sel.kind}" data-wear="${esc(style)}" class="hn-pf-preview hn-panel relative flex aspect-[5/7] items-center justify-center overflow-hidden hn-card-corners"><i data-lucide="loader" class="h-6 w-6 motion-safe:animate-spin"></i></div>`;
-            const pose = main ? Nest.Cards.poseNote((opts.pose || {}), Boolean(opts.fem)) : '';
+            const pose = main ? Nest.Cards.poseNote((opts.pose || {}), Boolean(opts.fem), Boolean(opts.leg)) : '';
             caption = `<p data-profile-caption class="hn-ink-2 flex flex-wrap items-center gap-1 text-[11px] font-bold leading-snug">${CardsUi.chip(tier)}<span>${esc(styleName(style))}</span></p>${pose ? `<p data-card-pose class="hn-ink text-[11px] font-bold leading-snug">${esc(pose)}</p>` : ''}`;
             const cv = main ? Nest.cardView(state, id, today) : null;
             const tool = (act, icon, label, primary = false, off = false) => `<button type="button" data-card-do="${act}" ${off ? 'disabled' : ''} class="${primary ? 'btn-3d bg-brand-700 text-white' : 'btn-3d-light hn-soft'} hn-pf-tool flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-0.5 text-center font-black disabled:opacity-50"><i data-lucide="${icon}" class="h-[18px] w-[18px]"></i><span class="hn-pf-tool-label">${esc(label)}</span></button>`;
@@ -346,7 +344,6 @@
             preview = `<div data-profile-empty class="hn-pf-preview hn-pf-slot-empty relative flex aspect-[5/7] items-center justify-center rounded-xl" aria-hidden="true"><i data-lucide="lock" class="hn-ink-2 h-6 w-6 opacity-60"></i></div>`;
             const why = sel.state === 'open' ? 'Karta tohoto věku zatím není uložená.'
                 : sel.state === 'wait' ? sel.reason
-                : sel.state === 'none' ? 'Kartu vejce dostávají jen vzácná a super vzácná vejce.'
                     : sel.state === 'missed' ? (sel.kind === 'e' ? 'Vejce kartu nedostalo.' : 'V tomhle věku se karta neuložila. Ukládá se jen v daném věku.')
                         : sel.kind === 'd' ? `Kartu dostane, až ${fem(c, 'dospěje', 'dospěje')}.`
                             : sel.kind === 'e' ? 'Kartu vejce dostane, až ho vložíš do hnízda.'

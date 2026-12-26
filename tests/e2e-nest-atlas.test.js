@@ -9,6 +9,7 @@ const http = require('node:http');
 const path = require('node:path');
 const nav = require('./nav.js');
 const Nest = require('../nest.js');
+const videneKarty = require('./nest-videne-karty.js');
 const Cards = require('../nest-cards.js');
 
 let chromium = null;
@@ -72,7 +73,7 @@ const opener = (browser, origin) => async ({ state, viewport = { width: 360, hei
         localStorage.setItem('mudrlant.tutorial', JSON.stringify({ how: 'done' }));
         localStorage.setItem('mudrlant.tips', JSON.stringify({ off: true }));
         for (const [key, value] of Object.entries(entries)) localStorage.setItem(key, value);
-    }, { entries: { 'mudrlant.hnizdo': JSON.stringify(state) } });
+    }, { entries: { 'mudrlant.hnizdo': JSON.stringify(videneKarty(state)) } });
     await context.route('**/*', route => {
         const url = new URL(route.request().url());
         if (url.origin === origin) return route.fallback();

@@ -11,6 +11,7 @@ const http = require('node:http');
 const path = require('node:path');
 const nav = require('./nav.js');
 const Nest = require('../nest.js');
+const videneKarty = require('./nest-videne-karty.js');
 
 let chromium = null;
 try { ({ chromium } = require('playwright')); } catch (e) {}
@@ -38,7 +39,7 @@ const startServer = () => new Promise(resolve => {
 
 const raw = (extra) => ({ eg: { s: 'ovalne-hladke', c: 'kremova' }, sp: '', got: ago(2), hatched: '', st: '', grown: [], gn: 0, boost: [], done: {}, sick: {}, cured: {}, name: '', nameAt: 0, pet: '', w: 'sklad', at: 1, adult: '', end: '', endDay: '', endCare: '', pe: -1, peAt: 0, ...extra });
 // Vzácné a super vejce (ještě nevylíhnuté) má kartu vejce (docs/SOVICKA.md oddíl 30) už odhalenou, ať okno odhalení nezakryje stavbu a přepínání
-const base = (extra) => { const c = raw(extra); if (!c.hatched && !/hladke/.test(c.eg.s)) c.ke = { e: { d: ago(1), s: 'mechove', t: 'obycejna', v: 1 } }; return c; };
+const base = (extra) => { const c = raw(extra); if (!c.hatched) c.ke = { e: { d: ago(1), s: 'mechove', t: 'obycejna', v: 1 } }; return c; };
 // Sýček v dubu, vejce v lípě (postavená), skála rozestavěná (1. etapa), materiál na 2. etapu skály, dospělý kalous v lese, vejce ve skladu
 const seeded = (extra = {}) => ({
     v: Nest.VERSION, seed: 'testseed', start: ago(120), offer: { n: 0, next: '' },
@@ -68,7 +69,7 @@ const opener = (browser, origin) => async ({ state = seeded(), viewport = { widt
         localStorage.setItem('mudrlant.tutorial', JSON.stringify({ how: 'done' }));
         localStorage.setItem('mudrlant.tips', JSON.stringify({ off: true }));
         for (const [key, value] of Object.entries(entries)) localStorage.setItem(key, value);
-    }, { entries: { 'mudrlant.hnizdo': JSON.stringify(state) } });
+    }, { entries: { 'mudrlant.hnizdo': JSON.stringify(videneKarty(state)) } });
     await context.route('**/*', route => {
         const url = new URL(route.request().url());
         if (url.origin === origin) {

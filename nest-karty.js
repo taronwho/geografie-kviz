@@ -606,7 +606,7 @@
     const settleCards = (state, today) => {
         // Oddíl 32: karty z balíčků otevřených před Sbírkou karet se doplní zpětně (stejný los)
         fillCollection(state);
-        // Oddíl 30: vzácné a super vzácné vejce dostane kartu, jakmile leží v hnízdě či v krmítku (i vejce z doby před kartami vajec)
+        // Oddíl 30: každé vejce dostane kartu, jakmile leží v hnízdě či v krmítku (i vejce z doby před kartami vajec)
         for (const id of Object.keys(state.c).sort()) {
             const c = state.c[id];
             if (c.hatched || !inHome(c) || !EGG_CARD_TIERS.includes(eggTier(c)) || (c.ke && c.ke.e)) continue;
@@ -816,11 +816,11 @@
     };
 
     // --- Oddíl 30 (docs/SOVICKA.md): karty vzácných vajec a karty fází ---
-    // Karta vejce: vzácné a super vzácné vejce (i legendární) ji dostane, jakmile leží v hnízdě; po vylíhnutí zůstane jako památka.
+    // Karta vejce: každé vejce (od 26. 12. 2026 i běžné, přání uživatele, šance jako běžná sova) ji dostane, jakmile leží v hnízdě; po vylíhnutí zůstane jako památka.
     // Karta fáze: v každé fázi před dospělostí (1 holátko či mláďátko, 2 mládě, 3 mladá sova či odrostlé mládě, 4 dospívající) si ji hráč
     // může jednou uložit (savePhaseCard). Styl se losuje jako u ostatních karet (stejné šance, pojistka, Mega vzácná); karta vejce
     // většinou z vaječných stylů (nest-cards.js rollExtra). Losy jsou ze semínka hráče a id tvora, takže stejné na všech zařízeních.
-    const EGG_CARD_TIERS = ['vzacne', 'super'];
+    const EGG_CARD_TIERS = ['bezne', 'vzacne', 'super'];
     const PHASE_KINDS = ['f1', 'f2', 'f3', 'f4'];
     const isLegendEgg = (eg) => isSuperEgg(eg) && Boolean(EGG_SHAPES[eg.s].legend);
     const eggCardClass = (c) => Cards.eggClass(eggTier(c), isLegendEgg(c.eg));

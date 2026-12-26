@@ -325,7 +325,7 @@
             const html = Profile.profileHtml(state, id, t, {
                 tab: prof.tab, pick: prof.pick, style: prof.style, menu: prof.menu, scene: profileScene(c),
                 portrait: thumb(c, 'absolute inset-0 h-full w-full', 'stastne'), pic: thumb(c, 'absolute inset-0 h-full w-full', 'stastne'),
-                styles: Card ? Card.CARD_STYLES : {}, pose: data ? data.pose : null, fem: data ? data.fem : false, trade: !ro && Boolean(tradeApi()), readOnly: Boolean(ro), duel: duelTab, hero: prof.tab === 'd' && duel.isHero(state, id)
+                styles: Card ? Card.CARD_STYLES : {}, pose: data ? data.pose : null, fem: data ? data.fem : false, leg: Boolean(data) && Nest.hasLeg(data.sp), trade: !ro && Boolean(tradeApi()), readOnly: Boolean(ro), duel: duelTab, hero: prof.tab === 'd' && duel.isHero(state, id)
             });
             // Oddíl 37: Rodokmen (původ, rodiče, mláďata, pár) vedle tužky
             const pedigree = ctl.openPedigree ? `<button type="button" data-profile-pedigree aria-label="Rodokmen" title="Rodokmen" class="hn-disc flex h-9 w-9 items-center justify-center rounded-full"><i data-lucide="network" class="h-4 w-4"></i></button>` : '';
@@ -572,7 +572,7 @@
                 <div data-nest-card="${esc(style.id)}" class="flex flex-col items-center gap-2">
                     <div data-card-box class="hn-panel relative flex aspect-[5/7] ${phaseRow ? 'h-[min(40vh,21rem)] short:h-[min(33vh,17rem)]' : 'h-[min(44vh,23rem)] short:h-[min(38vh,20rem)]'} items-center justify-center overflow-hidden hn-card-corners"><i data-lucide="loader" class="h-6 w-6 motion-safe:animate-spin"></i></div>
                     <p class="hn-ink-2 flex flex-wrap items-center justify-center gap-1.5 text-center text-[11.5px] font-bold leading-snug">${CardsUi.chip(style.rarity)}<span>${esc(style.name)} · č. ${esc(data.serial)}</span></p>
-                    ${Nest.Cards.poseNote(data.pose, data.fem) ? `<p data-card-pose class="hn-ink text-center text-[12px] font-bold leading-snug">${esc(Nest.Cards.poseNote(data.pose, data.fem))}</p>` : ''}
+                    ${Nest.Cards.poseNote(data.pose, data.fem, Nest.hasLeg(data.sp)) ? `<p data-card-pose class="hn-ink text-center text-[12px] font-bold leading-snug">${esc(Nest.Cards.poseNote(data.pose, data.fem, Nest.hasLeg(data.sp)))}</p>` : ''}
                     <div class="grid w-full grid-cols-2 gap-2">
                         <button type="button" data-card-do="save" disabled class="${BTN_SOFT}"><i data-lucide="download" class="h-4 w-4"></i>Stáhnout</button>
                         <button type="button" data-card-do="share" disabled class="${BTN}"><i data-lucide="share-2" class="h-4 w-4"></i>Sdílet</button>
@@ -882,7 +882,7 @@
                 const keep = () => { const seen = see(load()); if (seen.ok) save(seen.state); };
                 if (typeof requestIdleCallback === 'function') requestIdleCallback(keep, { timeout: 700 }); else setTimeout(keep, 300);
             };
-            const title = opts.title || (kind === 'e' ? 'Karta vzácného vejce' : kind ? 'Karta fáze' : 'Nová karta');
+            const title = opts.title || (kind === 'e' ? 'Karta vejce' : kind ? 'Karta fáze' : 'Nová karta');
             const kindText = kind ? extraTitle(ev) : '';
             const overlay = dialog(lux ? 'Luxusní karta' : title, CardsUi.revealHtml({ name: data.name, roll, styles: Card.CARD_STYLES, chance, logo: 'icons/logo.webp', intro: opts.intro || '', kindText, note }), (event) => {
                 const flip = event.target.closest('[data-reveal-flip]');

@@ -1757,7 +1757,7 @@ test('karta fáze se od AUTO_PHASE_FROM uloží sama těsně před dorostením d
     assert.ok(r.ok, r.reason);
     assert.equal(Nest.phaseOf(r.state.c[last.id]), 2);
     assert.ok(r.state.c[last.id].ke && r.state.c[last.id].ke.f1, 'karta holátka uložená');
-    assert.deepEqual(Nest.extraUnseen(r.state).filter(x => x.id === last.id).map(x => x.kind), ['f1']);
+    assert.deepEqual(Nest.extraUnseen(r.state).filter(x => x.id === last.id).map(x => x.kind), ['e', 'f1']);
     // Uprostřed fáze se nic neukládá; před AUTO_PHASE_FROM taky ne
     const mid = prep(3);
     assert.ok(!(Nest.boost(mid.s, day, 'vitaminy', 1).state.c[mid.id].ke || {}).f1);

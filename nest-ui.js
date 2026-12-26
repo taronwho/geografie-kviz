@@ -848,8 +848,9 @@
             if (isHome(name)) bublina.redraw();
             // Oddíl 37: host v hnízdě (sám odletí), nový pár v lese, novinka o vejci od páru či adopci
             par.afterPaint(name);
-            // Oddíl 24: nová karta (dospělost, milník) se odhalí, když není otevřené jiné okno
-            if (!(typeof document !== 'undefined' && document.getElementById('dialog-overlay'))) revealCards();
+            // Oddíl 24: nová karta (dospělost, milník, vejce) se odhalí, když není otevřené jiné okno. Při první návštěvě má přednost
+            // průvodce Hnízdem (karta prvního vejce by ho zakryla), karta přijde po první péči nebo při dalším příchodu
+            if (!pruvodce.pending() && !(typeof document !== 'undefined' && document.getElementById('dialog-overlay'))) revealCards();
         };
 
         // ----- Hnízdo a Vánoční krmítko (stejná obrazovka, place = 'nest' | 'krmitko') -----

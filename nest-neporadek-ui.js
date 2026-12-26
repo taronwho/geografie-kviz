@@ -109,7 +109,7 @@
         haj: { y: 1221, name: 'Uklidit háj', tool: BROOM, done: 'Pelíšek pod blahovičníky je čistý a voní eukalyptem.' },
         usvit: { y: 1223, name: 'Vymést hnízdo', tool: BROOM, done: 'Hnízdo nad oblaky je vymetené a nastlané květy.' },
         vcelin: { y: 1201, s: 0.9, name: 'Omést pařez', tool: BROOM, done: 'Pařez je ometený a hnízdo voní levandulí.' },
-        jezero: { y: 1213, name: 'Uklidit zátoku', tool: BROOM, done: 'Hnízdo na břehu je čisté a voní vřesem.' },
+        jezero: { y: 1190, x: 14, name: 'Vyčistit tůňku', tool: NET, done: 'Voda v tůňce je zase čistá a průzračná.' },
         paseka: { y: 1246, name: 'Uklidit paseku', tool: BROOM, done: 'Mechový pelíšek na pasece je čistý a voní květinami.' }
     };
     // Místo bez řádku (nový domov): čára podle usazení tvora (nest-domovy-ui.js BED_*), nepořádek ze skalního výklenku a obecné texty

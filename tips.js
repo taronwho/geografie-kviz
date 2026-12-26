@@ -281,7 +281,7 @@
         { id: 'hnizdo-album', icon: 'book-open', after: 11, title: 'Album sbírky', text: 'V Hnízdě pod tlačítkem Víc je Album sbírky. Je jako opravdové album: v kapsách jsou karty tvých tvorů z hnízda, z lesa i ze vzpomínek. Listuješ šipkami nebo prstem, klepnutím kartu vyjmeš a můžeš s ní otáčet. Co dalšího se může vylíhnout, zůstává překvapením.',
             ready: (u) => Boolean(u.nest), used: () => false },
         // Karty vzácných vajec a karty fází (docs/SOVICKA.md oddíl 30): kdo Hnízdo má
-        { id: 'hnizdo-karty-vajec', icon: 'egg', after: 12, title: 'Karty vajec a věků', text: 'Vzácné a super vzácné vejce dostane v hnízdě svou sběratelskou kartu. Mladý tvor si v každém věku může jednou uložit kartu: v jeho profilu na záložce Karty klepni na Uložit kartu. Tečka na záložce napoví, že to jde.',
+        { id: 'hnizdo-karty-vajec', icon: 'egg', after: 12, title: 'Karty vajec a věků', text: 'Každé vejce dostane v hnízdě svou sběratelskou kartu. Mladý tvor si v každém věku může jednou uložit kartu: v jeho profilu na záložce Karty klepni na Uložit kartu. Tečka na záložce napoví, že to jde.',
             ready: (u) => Boolean(u.nest), used: () => false },
         // Odměna do Hnízda za umístění v turnaji (nest.js tournamentReward): kdo Hnízdo má; vejce za turnaj je pozastavené
         // (nest.js TOURNAMENT_EGG_PAUSED), tip se proto neukazuje

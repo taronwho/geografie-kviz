@@ -78,11 +78,16 @@
     // T: paint(ctx, R, live) pozadí, window (tvar okna: rect | circle | arch | diamond | ''), win (výplň okna), winLine (linka okna),
     // halo a glow (záře tvora bez okna), shade (ztmavení pod texty, '' = žádné), tag [pozadí štítku, písmo], fonts { name, head, body,
     // italic }, name (přechod jména), nameUnder, nameShadow, sub, panel, stroke, head, ink, ink2, pip, pipOn (barvy vlastností), pipOff,
-    // over(ctx, R, live) kresba nad vším (rám, jiskry)
+    // over(ctx, R, live) kresba nad vším (rám, jiskry),
+    // stand { y, size } (kde na malovaném pozadí icons/karty/obraz-<id>.webp stojí tvor), rim a spark (rám a jiskry přes obrázek)
     const drawMore = (T, style) => (ctx, d, A, live = false) => {
         const t = textsOf(d);
         const R = rng(T.seed || 7);
-        ctx.save(); T.paint(ctx, R, live); ctx.restore();
+        // Malované pozadí (T.stand a načtený A.bg): obrázek místo kreslení, tvor stojí na malovaném místě. Bez obrázku zůstává kreslené pozadí
+        const painted = !!(T.stand && A.bg);
+        ctx.save();
+        if (painted) { ctx.drawImage(A.bg, 0, 0, W, H); rim(ctx, 14, T.rim); if (!live) cornerSparks(ctx, T.spark); } else T.paint(ctx, R, live);
+        ctx.restore();
         if (T.shade) { ctx.save(); fill(ctx, linear(ctx, 0, 880, 0, 1120, [[0, 'rgba(0,0,0,0)'], [1, T.shade]]), 0, 880, W, H - 880); ctx.restore(); }
         // Tvor: v okně, nebo volně se září
         if (T.window) {
@@ -92,6 +97,13 @@
             if (A.body) { ctx.save(); shadow(ctx, 'rgba(0,0,0,.28)', 14, 0, 10); ctx.drawImage(A.body, 270, 330, 540, 540); ctx.restore(); }
             ctx.restore();
             ctx.save(); windowPath(ctx, T.window); ctx.strokeStyle = T.winLine; ctx.lineWidth = 8; ctx.stroke(); ctx.restore();
+        } else if (painted) {
+            // Patky tvora jsou v 95 % výšky jeho obrázku, pod nimi měkký stín na kameni
+            const size = T.stand.size || 510;
+            const top = T.stand.y - size * 0.95;
+            ctx.save(); ctx.fillStyle = radial(ctx, 540, 0, 0, size * 0.36, [[0, 'rgba(0,0,0,.6)'], [1, 'rgba(0,0,0,0)']]); ctx.translate(0, T.stand.y); ctx.scale(1, 0.2); ctx.fillRect(540 - size / 2, -size / 2, size, size); ctx.restore();
+            glow(ctx, 540, top + size * 0.5, size * 0.62, T.halo, 0.9);
+            if (A.body) { ctx.save(); shadow(ctx, T.glow, 26); ctx.drawImage(A.body, 540 - size / 2, top, size, size); ctx.restore(); }
         } else {
             glow(ctx, 540, 590, 330, T.halo, 0.9);
             if (A.body) {
@@ -580,11 +592,11 @@
         koraly: { name: 'Korálový útes', fonts: ['fredoka', 'dancing'], live: 'glint', T: dark(paintKoraly, { seed: 69, fonts: { name: 'dancing', head: 'fredoka', body: 'fredoka', italic: 'fredoka' }, upper: false, nameSize: 120, nameSpacing: 0, halo: 'rgba(255,255,255,.35)', glow: 'rgba(255,255,255,.85)', name: [[0, '#fff0f4'], [0.5, '#ffd0a0'], [1, '#ff8aa8']], nameUnder: '#0a3a5a', nameShadow: 'rgba(0,40,70,.9)', panel: 'rgba(4,40,60,.82)', stroke: 'rgba(255,208,160,.8)', head: '#ffd04a', pip: 'dot', pipOn: { m: '#4affc0', o: '#ff6f8a', h: '#ffd04a', p: '#c06bff' } }) },
         fatamorgana: { name: 'Fata morgána', fonts: ['cinzelDeco', 'cinzel', 'cormorant', 'cormorantItalic'], live: 'glint', T: dark(paintFata, { seed: 70, halo: 'rgba(255,220,160,.4)', glow: 'rgba(255,210,150,.85)', name: [[0, '#fff6dc'], [0.5, '#ffc45a'], [1, '#ff7a5a']], nameUnder: '#3a1a08', nameShadow: 'rgba(120,40,10,.9)', panel: 'rgba(40,16,8,.82)', stroke: 'rgba(255,220,138,.8)', head: '#ffe08a', ink: '#fff4e4', ink2: '#ecd0b0', pip: 'spark', pipOn: { m: '#ffe08a', o: '#ff7a5a', h: '#ffc45a', p: '#b07cff' } }) },
 
-        cernadira: { name: 'Černá díra', fonts: ['chakraBold', 'comfortaa'], live: 'glint', T: dark(paintDira, { seed: 71, fonts: { name: 'chakraBold', head: 'chakraBold', body: 'comfortaa', italic: 'comfortaa' }, halo: 'rgba(255,180,100,.25)', glow: 'rgba(255,200,140,.8)', name: [[0, '#ffffff'], [0.4, '#ffd08a'], [1, '#ff8a3a']], nameShadow: 'rgba(255,150,60,.9)', panel: 'rgba(6,4,14,.86)', stroke: 'rgba(255,208,138,.75)', head: '#ffd08a', pip: 'planet', pipOn: COSMIC }) },
-        zatmeni: { name: 'Zatmění Slunce', fonts: ['cinzelDeco', 'cinzel', 'cormorant', 'cormorantItalic'], live: 'glint', T: dark(paintZatmeni, { seed: 72, halo: 'rgba(200,220,255,.3)', glow: 'rgba(220,235,255,.85)', name: [[0, '#ffffff'], [0.5, '#dfe8ff'], [1, '#8aa8ff']], nameShadow: 'rgba(140,170,255,.9)', panel: 'rgba(6,8,24,.86)', stroke: 'rgba(220,235,255,.75)', head: '#dfe8ff', pip: 'spark', pipOn: COSMIC }) },
-        supernova: { name: 'Supernova', fonts: ['chakraBold', 'comfortaa'], live: 'glint', T: dark(paintSupernova, { seed: 73, fonts: { name: 'chakraBold', head: 'chakraBold', body: 'comfortaa', italic: 'comfortaa' }, halo: 'rgba(255,240,220,.4)', glow: 'rgba(255,220,240,.9)', name: [[0, '#ffffff'], [0.4, '#ffd0e6'], [0.7, '#ffd08a'], [1, '#7ad0ff']], nameShadow: 'rgba(255,90,160,.9)', panel: 'rgba(8,4,18,.86)', stroke: 'rgba(255,170,210,.75)', head: '#ffb0d8', pip: 'spark', pipOn: COSMIC }) },
-        prstence: { name: 'Prstence Saturnu', fonts: ['cinzelDeco', 'cinzel', 'cormorant', 'cormorantItalic'], live: 'glint', T: dark(paintPrstence, { seed: 74, halo: 'rgba(255,230,180,.25)', glow: 'rgba(255,230,190,.8)', name: [[0, '#fffbe6'], [0.5, '#ffe0a8'], [1, '#d8a86a']], nameShadow: 'rgba(255,200,120,.7)', panel: 'rgba(6,6,20,.86)', stroke: 'rgba(255,224,168,.75)', head: '#ffe0a8', pip: 'planet', pipOn: COSMIC }) },
-        kometa: { name: 'Kometa', fonts: ['comfortaa', 'cinzelDeco'], live: 'glint', T: dark(paintKometa, { seed: 75, fonts: { name: 'cinzelDeco', head: 'comfortaa', body: 'comfortaa', italic: 'comfortaa' }, halo: 'rgba(160,210,255,.3)', glow: 'rgba(180,220,255,.85)', name: [[0, '#ffffff'], [0.5, '#cfe6ff'], [1, '#6aa0ff']], nameShadow: 'rgba(90,150,255,.9)', panel: 'rgba(4,8,26,.86)', stroke: 'rgba(170,210,255,.75)', head: '#a8d0ff', pip: 'spark', pipOn: COSMIC }) }
+        cernadira: { name: 'Černá díra', assets: { bg: 'icons/karty/obraz-cernadira.webp' }, fonts: ['chakraBold', 'comfortaa'], live: 'glint', T: dark(paintDira, { seed: 71, stand: { y: 895 }, rim: [[0, '#ffd08a'], [0.5, '#5a3aff'], [1, '#36e0d0']], spark: 'rgba(255,200,140,1)', fonts: { name: 'chakraBold', head: 'chakraBold', body: 'comfortaa', italic: 'comfortaa' }, halo: 'rgba(255,180,100,.25)', glow: 'rgba(255,200,140,.8)', name: [[0, '#ffffff'], [0.4, '#ffd08a'], [1, '#ff8a3a']], nameShadow: 'rgba(255,150,60,.9)', panel: 'rgba(6,4,14,.86)', stroke: 'rgba(255,208,138,.75)', head: '#ffd08a', pip: 'planet', pipOn: COSMIC }) },
+        zatmeni: { name: 'Zatmění Slunce', assets: { bg: 'icons/karty/obraz-zatmeni.webp' }, fonts: ['cinzelDeco', 'cinzel', 'cormorant', 'cormorantItalic'], live: 'glint', T: dark(paintZatmeni, { seed: 72, stand: { y: 850 }, rim: [[0, '#e6f0ff'], [0.5, '#8aa8ff'], [1, '#36e0d0']], spark: 'rgba(200,220,255,1)', halo: 'rgba(200,220,255,.3)', glow: 'rgba(220,235,255,.85)', name: [[0, '#ffffff'], [0.5, '#dfe8ff'], [1, '#8aa8ff']], nameShadow: 'rgba(140,170,255,.9)', panel: 'rgba(6,8,24,.86)', stroke: 'rgba(220,235,255,.75)', head: '#dfe8ff', pip: 'spark', pipOn: COSMIC }) },
+        supernova: { name: 'Supernova', assets: { bg: 'icons/karty/obraz-supernova.webp' }, fonts: ['chakraBold', 'comfortaa'], live: 'glint', T: dark(paintSupernova, { seed: 73, stand: { y: 890 }, rim: [[0, '#ff7ab0'], [0.35, '#ffd08a'], [0.7, '#7ad0ff'], [1, '#36e0d0']], spark: 'rgba(255,200,230,1)', fonts: { name: 'chakraBold', head: 'chakraBold', body: 'comfortaa', italic: 'comfortaa' }, halo: 'rgba(255,240,220,.4)', glow: 'rgba(255,220,240,.9)', name: [[0, '#ffffff'], [0.4, '#ffd0e6'], [0.7, '#ffd08a'], [1, '#7ad0ff']], nameShadow: 'rgba(255,90,160,.9)', panel: 'rgba(8,4,18,.86)', stroke: 'rgba(255,170,210,.75)', head: '#ffb0d8', pip: 'spark', pipOn: COSMIC }) },
+        prstence: { name: 'Prstence Saturnu', assets: { bg: 'icons/karty/obraz-prstence.webp' }, fonts: ['cinzelDeco', 'cinzel', 'cormorant', 'cormorantItalic'], live: 'glint', T: dark(paintPrstence, { seed: 74, stand: { y: 885 }, rim: [[0, '#ffe0a8'], [0.5, '#8a7aff'], [1, '#36e0d0']], spark: 'rgba(255,230,180,1)', halo: 'rgba(255,230,180,.25)', glow: 'rgba(255,230,190,.8)', name: [[0, '#fffbe6'], [0.5, '#ffe0a8'], [1, '#d8a86a']], nameShadow: 'rgba(255,200,120,.7)', panel: 'rgba(6,6,20,.86)', stroke: 'rgba(255,224,168,.75)', head: '#ffe0a8', pip: 'planet', pipOn: COSMIC }) },
+        kometa: { name: 'Kometa', assets: { bg: 'icons/karty/obraz-kometa.webp' }, fonts: ['comfortaa', 'cinzelDeco'], live: 'glint', T: dark(paintKometa, { seed: 75, stand: { y: 905 }, rim: [[0, '#e0f0ff'], [0.5, '#6aa0ff'], [1, '#36e0d0']], spark: 'rgba(170,210,255,1)', fonts: { name: 'cinzelDeco', head: 'comfortaa', body: 'comfortaa', italic: 'comfortaa' }, halo: 'rgba(160,210,255,.3)', glow: 'rgba(180,220,255,.85)', name: [[0, '#ffffff'], [0.5, '#cfe6ff'], [1, '#6aa0ff']], nameShadow: 'rgba(90,150,255,.9)', panel: 'rgba(4,8,26,.86)', stroke: 'rgba(170,210,255,.75)', head: '#a8d0ff', pip: 'spark', pipOn: COSMIC }) }
     };
     // Štítek vzácnosti: barva vzácnosti (přechod kreslí kostra přes CanvasGradient, proto se tu jen předá funkce pozadí)
     const withTag = (style, T) => {
@@ -596,7 +608,7 @@
     const STYLES = {};
     for (const [id, def] of Object.entries(DEFS)) {
         STYLES[id] = {
-            name: def.name, fonts: def.fonts, live: def.live || '',
+            name: def.name, fonts: def.fonts, live: def.live || '', ...(def.assets ? { assets: def.assets } : {}),
             draw: (ctx, d, A, live = false) => {
                 const T = withTag(id, def.T);
                 if (T.tagStops) T.tag = [linear(ctx, 380, 0, 700, 0, T.tagStops), T.tag[1]];

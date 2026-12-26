@@ -15,7 +15,7 @@ průměr kolem tří pokusů, nejtěžší den osm. Pro běžného hráče to by
   - `KNOWN`: u sedmi vlastností z dat (státy podle obyvatel a rozlohy, hory, řeky, česká města, filmy, knihy) seznam povolených položek,
   - `OWN`: 44 vlastních druhů s vlastními kartami (`znam-…`): události, prezidenti, hlasitost, teploty, sousedé států, míče, planety,
     kapely, seriály, pravěk, rychlosti a další. Roky před naším letopočtem jsou v nich jako záporné číslo, které se ukáže (−44 = 44 př. n. l.).
-- Plán `DAILY_PLANS` v `sorting.js`: **51 druhů dokola**, takže se druh vrátí nejdřív za 51 dní a pokaždé s jinou šesticí karet. Sousední dny
+- Od 28. 12. 2026 platí nový plán se 153 druhy (oddíl 126). Původní plán `DAILY_PLANS` v `sorting.js`: **51 druhů dokola**, takže se druh vrátí nejdřív za 51 dní a pokaždé s jinou šesticí karet. Sousední dny
   jsou z jiného tématu a stejná věc jako ve Vahách dne nevychází na ten den ani den vedle (plán Vah má 17 dní, 51 = 3 × 17).
   Pořadí se nemění, jiný seznam = další plán s vlastním dnem začátku. Dny do 26. 12. 2026 (archiv) zůstaly, jak byly.
 - Úroveň `zname`: šest karet, hodnoty aspoň 1,5násobek odstupu vlastnosti. Když se nesestaví, povolí se jen menší odstup, nikdy méně známá

@@ -122,7 +122,7 @@ nekupuje se a nic se neztrácí.
     balíčku a pořadí karty (`packLux`) při udělení a uloží se do balíčku (`bal.x`: pořadí karty → styl), takže se nedá přelosovat
     a starší balíčky ho nemají. Líc karty má tmavé pozadí s kovovým rámečkem a štítek „Luxusní karta“, po otočení přes ni pomalu
     přejede kovový odlesk (`.hn-pack-lux`); pod kartami „Luxusní karta! Když si tohoto tvora vybereš, dostane ji v dospělosti.“,
-    ve výsledku „V dospělosti dostane luxusní kartu.“ Vejce ani mládě kartu nemá (vejce běžného tvora kartu vejce nedostává, proto
+    ve výsledku „V dospělosti dostane luxusní kartu.“ Vejce ani mládě kartu tvora nemá (vejce běžného tvora tehdy nemělo ani kartu vejce, proto
     až v dospělosti): když tvor z balíčku (`packId`) dospěje, dostane k běžné kartě za dospělost i luxusní kartu (klíč
     `lux|bal|<klíč balíčku>`), ta se nasadí a po okně Dospělost odhalí s větou „Luxusní karta z balíčku karet.“ Od Sbírky karet
     (oddíl 32) je luxusní karta balíčku navíc hned po otevření ve Sbírce karet jako luxusní karta toho druhu (všech 5 karet balíčku).
