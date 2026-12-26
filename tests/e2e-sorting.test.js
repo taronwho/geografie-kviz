@@ -153,7 +153,7 @@ test('Seřaď to: úvod, Řazení dne, přesuny, kontrola, výsledek a volná hr
     before = after;
     await tab.click('[data-action="sorting-card"][data-pos="0"]');
     assert.equal(await tab.getAttribute('[data-action="sorting-card"][data-pos="0"]', 'aria-pressed'), 'true');
-    assert.match(await tab.textContent('[data-sort-hint]'), /Klepni na kartu, se kterou ji prohodit/);
+    assert.match(await tab.textContent('[data-sort-hint]'), /Klepni na knihu, se kterou ji prohodit/);
     await tab.click('[data-action="sorting-card"][data-pos="3"]');
     after = await names(tab);
     assert.equal(after[0], before[3]);
@@ -213,13 +213,13 @@ test('Seřaď to: úvod, Řazení dne, přesuny, kontrola, výsledek a volná hr
     assert.match(await tab.textContent('[data-sorting="intro"]'), /Hotovo · 2 pokusy/);
 
     // --- Volná hra: téma, vlastnost a těžká obtížnost (7 karet) ---
-    await tab.selectOption('#sorting-topic', 'zemepis');
+    await tab.click('[data-action="sorting-group"][data-group="zemepis"]');
     await tab.waitForSelector('#sorting-spec:not([disabled])');
     await tab.selectOption('#sorting-spec', 'zemepis-hora-vyska');
     await tab.click('[data-action="sorting-level"][data-level="hard"]');
     assert.equal(await tab.getAttribute('[data-level="hard"]', 'aria-pressed'), 'true');
     state = await storage(tab);
-    assert.deepEqual(state.last, { topic: 'zemepis', spec: 'zemepis-hora-vyska', level: 'hard' });
+    assert.deepEqual(state.last, { groups: ['zemepis'], spec: 'zemepis-hora-vyska', level: 'hard' });
     await assertFits(tab, 'úvod po výběru');
     await tab.click('[data-sorting="intro"] [data-action="sorting-start"]');
     await tab.waitForSelector('[data-sorting="play"]');
@@ -271,7 +271,7 @@ test('Seřaď to: sedm karet s dlouhými názvy se vejde na 360×640', { skip: !
     for (let round = 1; round <= 3; round++) {
         const page = await open({ colorScheme: 'dark', reducedMotion: 'reduce' });
         await openSorting(page.tab);
-        await page.tab.selectOption('#sorting-topic', 'technika');
+        await page.tab.click('[data-action="sorting-group"][data-group="technika"]');
         await page.tab.waitForSelector('#sorting-spec:not([disabled])');
         await page.tab.selectOption('#sorting-spec', 'technika-elektrarny-vykon');
         await page.tab.click('[data-action="sorting-level"][data-level="hard"]');

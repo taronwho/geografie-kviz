@@ -3,26 +3,29 @@
 // Tlačítko Zkontrolovat: karty na správném místě zezelenají a zamknou se, ostatní se jen jemně zhoupnou a dál se přesouvají mezi volnými místy
 // (zamčené karty stojí). Žádný trest, počítají se jen pokusy. Na konci karty ukážou skutečné hodnoty a postupně „zapadnou“.
 // Vlastnosti a hodnoty jsou ty spolehlivé z numeric-questions.js (SPECS: stejné jako u otázek Seřaď uvnitř kvízu), obtížnost = počet karet
-// a jak blízko jsou hodnoty u sebe. Řazení dne: každý den jedna sada stejná pro všechny (semínko = pražský den, pevný seznam vlastností).
+// a jak blízko jsou hodnoty u sebe. Řazení dne: každý den jedna sada stejná pro všechny (semínko = pražský den, pevný seznam vlastností),
+// od 27. 12. 2026 jen z ručně vybraných známých věcí (serad-zname.js, 51 druhů dokola). Vzhled: Mudrlantova knihovna, karty jsou ležící
+// knihy ve skříni (třídy raz-* v src/input.css, icons/razeni, docs/sovicka/123-serad-to-knihovna.md).
 // Čistá logika bez DOMu (výběr karet, přesuny, kontrola, XP s denním stropem, uložený stav) a vykreslení s ovládáním (createController);
 // app.js jen napojí data témat (loadTopic), XP (awardModeXp) a klepnutí. Stav je jen v zařízení (mudrlant.sorting).
 // Testy: tests/sorting.test.js (logika na skutečných datech), tests/e2e-sorting.test.js (v prohlížeči, 360×640 i 390×780).
 (function (root, factory) {
     const isNode = typeof module === 'object' && module.exports;
-    const api = factory(isNode ? require('./quiz-core.js') : root.MudrlantCore, isNode ? require('./numeric-questions.js') : root.MudrlantNumeric);
+    const api = factory(isNode ? require('./quiz-core.js') : root.MudrlantCore, isNode ? require('./numeric-questions.js') : root.MudrlantNumeric,
+        isNode ? require('./serad-zname.js') : root.MudrlantSeradZname);
     if (isNode) module.exports = api;
     else root.MudrlantSorting = api;
-})(typeof self !== 'undefined' ? self : this, (core, Numeric) => {
+})(typeof self !== 'undefined' ? self : this, (core, Numeric, Zname) => {
     'use strict';
     const { escapeHtml, shuffle, normalizeAnswer, createSeededRandom } = core;
 
     const KEY = 'mudrlant.sorting';
     // Obrázek režimu (dlaždice Seřaď to, Řazení dne, štítek v hlavičce): icons/topics/serad-to.webp (docs/OBRAZKY.md č. 1305)
     const ART = 'serad-to';
-    // Scéna v pruhu nahoře v kartě Řazení dne (třída hra-hero, src/input.css): Mudrlant na žebříku zasouvá poslední knihu do seřazené řady
-    // (docs/obrazky/85-vizual-her.md č. 2509). Chybová obrazovka (karty se nepřipravily, radí zkontrolovat připojení): sova s vytaženým
+    // Scéna v kartě Řazení dne: Mudrlant knihovník se stohem knih, vpravo tmavá knihovna pod text (docs/obrazky/118-razeni-knihovna.md). Chybová obrazovka (karty se nepřipravily, radí zkontrolovat připojení): sova s vytaženým
     // kabelem (č. 2516, přebarví se podle obleku, look-robes.js)
-    const HERO = 'icons/uvody/serad-to.webp';
+    const ICONS = 'icons/razeni/';
+    const BOOKS = 7; // barev knih (kniha-0 až kniha-6, třídy raz-kniha-N)
     const ERROR_ART = 'sova-bez-signalu';
     const HISTORY_DAYS = 60;
     // Obtížnost: počet karet, jen známé položky a jak daleko od sebe hodnoty jsou (spread násobí odstup z numeric-questions.js SPECS.gap;
@@ -30,7 +33,9 @@
     const LEVELS = {
         easy: { id: 'easy', title: 'Lehká', cards: 5, known: true, spread: 2, close: false, note: '5 karet, hodnoty daleko od sebe' },
         medium: { id: 'medium', title: 'Střední', cards: 6, known: true, spread: 1.35, close: false, note: '6 karet' },
-        hard: { id: 'hard', title: 'Těžká', cards: 7, known: false, spread: 1, close: true, note: '7 karet, hodnoty blízko u sebe' }
+        hard: { id: 'hard', title: 'Těžká', cards: 7, known: false, spread: 1, close: true, note: '7 karet, hodnoty blízko u sebe' },
+        // Řazení dne od 27. 12. 2026: jen ručně vybrané opravdu známé věci (serad-zname.js), méně známá položka se nevezme nikdy
+        zname: { id: 'zname', title: 'Známé', cards: 6, known: true, spread: 1.5, close: false, picked: true, note: '6 karet, jen známé věci' }
     };
     const LEVEL_IDS = ['easy', 'medium', 'hard'];
     // XP: volná hra 2 XP za kartu a 4 XP navíc za seřazení napoprvé, nejvýš 60 XP denně; Řazení dne 20 XP a 10 XP navíc napoprvé (jednou denně,
@@ -51,10 +56,106 @@
         'architektura-mrakodrapy-vyska', 'geologie-nerosty-tvrdost', 'hudba-kapely-from', 'sport-sportoviste-kapacita', 'literatura-dila-year'
     ];
 
+    // Od 27. 12. 2026 (přání uživatele 26. 12. 2026: denní řazení má zvládnout běžný hráč a druhy se nemají opakovat): 51 druhů řazení
+    // jen ze známých věcí (docs/sovicka/123-serad-to-knihovna.md). Každý druh se vrátí nejdřív za 51 dní, sousední dny jsou z jiného
+    // tématu a stejná věc (rozloha států, hmotnost zvířat) není v ten den ani den vedle ve Váhách dne (jejich plán má 17 dní, 51 = 3 × 17).
+    // Pořadí NEMĚNIT, jiný seznam = další plán na konec s dnem, od kterého platí
+    const DAILY_PLANS = [{ from: '2026-12-27', level: 'zname', specs: [
+        'znam-hustota', 'znam-teploty', 'znam-brezost', 'znam-severjih', 'znam-prikon', 'znam-skladby',
+        'znam-hlasitost', 'zemepis-stat-obyvatele', 'znam-panovnici', 'znam-mice', 'znam-animovane', 'znam-jezera',
+        'znam-cukr', 'znam-telesa', 'znam-vyska', 'zemepis-mesto-obyvatele', 'znam-pravek', 'znam-serialy',
+        'znam-nohy', 'znam-kapely', 'znam-sousede', 'znam-olympiady', 'znam-pocty', 'znam-rozpeti',
+        'znam-svetadily', 'znam-lide', 'znam-jidlo', 'znam-velikosti', 'znam-odprahy', 'znam-doziti',
+        'znam-trate', 'znam-prezidenti', 'zemepis-reka-delka', 'znam-planety', 'literatura-dila-year', 'znam-zvirata',
+        'znam-udalosti', 'zemepis-stat-rozloha', 'film-filmy-year', 'znam-hraci', 'znam-stavby', 'znam-ostrovy',
+        'znam-rychlosti', 'znam-znacky', 'znam-rychlostzvirat', 'znam-zapadvychod', 'znam-obrazy', 'znam-trvani',
+        'znam-uspechy', 'zemepis-hora-vyska', 'znam-vynalezy'
+    ] }];
+
     // --- Vlastnosti ---
-    const SPEC_BY_ID = new Map(Numeric.SPECS.filter(spec => spec.order).map(spec => [spec.id, spec]));
+    // Vlastní vlastnosti ze serad-zname.js (události, prezidenti, hlasitost, sousedé států…): stejný tvar jako SPECS v numeric-questions.js,
+    // k tomu own (všechny karty) a label (jak ukázat hodnotu). Přibližné hodnoty mají „asi“
+    const num = (value, digits = 0) => Number(value).toLocaleString('cs-CZ', { maximumFractionDigits: digits });
+    const many = (value, one, few, more) => `${num(value, 1)} ${value === 1 ? one : value >= 2 && value <= 4 ? few : more}`;
+    const lengthText = (m) => (m >= 1000 ? `${num(m / 1000, m < 100000 ? 1 : 0)} km` : m >= 1 ? `${num(m, m < 100 ? 1 : 0)} m` : m >= 0.01 ? `${num(m * 100)} cm` : m >= 0.0005 ? `${num(m * 1000, 1)} mm` : `${num(m * 1000, 4)} mm`);
+    const timeText = (s) => (s < 60 ? `${num(s, 1)} s` : s < 3600 ? `${num(s / 60, 1)} min` : s < 86400 ? `${num(s / 3600)} h` : s < 40 * 86400 ? many(Math.round(s / 86400), 'den', 'dny', 'dní')
+        : s < 31e6 ? `${num(s / 86400)} dní` : many(Math.round(s / 31557600), 'rok', 'roky', 'let'));
+    const OWN_UNITS = {
+        rok: value => core.formatYear(value),
+        mil: value => (value < 1 ? `asi ${num(value * 1e6)} let` : `asi ${num(value, 1)} mil. let`),
+        km2: value => (value >= 1e6 ? `${num(value / 1e6, 1)} mil. km²` : `${num(value, value < 100 ? 1 : 0)} km²`),
+        milkm2: value => `${num(value, 1)} mil. km²`,
+        sousedi: value => (value ? many(value, 'soused', 'sousedi', 'sousedů') : 'žádný soused'),
+        asikmh: value => (value > 1e8 ? `${num(value / 1e6)} mil. km/h` : `asi ${num(value, 2)} km/h`),
+        asilet: value => (value < 0.01 ? 'asi 1 den' : value < 1 ? `asi ${num(value * 365)} dní` : `asi ${many(value, 'rok', 'roky', 'let').replace(/^2,5 roky$/, '2,5 roku')}`),
+        nohy: value => (value ? `${num(value)} ${value <= 4 ? 'nohy' : 'nohou'}` : 'žádné nohy'),
+        asicm: value => `asi ${num(value)} cm`,
+        asikg: value => (value >= 1000 ? `asi ${num(value / 1000, 1)} t` : value >= 1 ? `asi ${num(value, 1)} kg` : `asi ${num(value * 1000)} g`),
+        asidni: value => `asi ${num(value)} dní`,
+        metru: value => `${num(value)} m`,
+        milkm: value => `${num(value)} mil. km`,
+        kmsig: value => `${num(value)} km`,
+        kmvzduchem: value => `${num(value)} km`,
+        sirka: value => `${num(Math.abs(value), 1)}° ${value < 0 ? 'jižně' : 'severně'}`,
+        delkaz: value => `${num(value, 1)}° východně`,
+        stupne: value => `${num(value)} °C`.replace('-', '−'),
+        asidb: value => `asi ${num(value)} dB`,
+        delka: lengthText,
+        cas: timeText,
+        kusy: value => num(value),
+        kglitr: value => `${num(value, 2)} kg`,
+        asiw: value => (value >= 1e6 ? `asi ${num(value / 1e6)} MW` : value >= 1000 ? `asi ${num(value / 1000, 1)} kW` : `asi ${num(value)} W`),
+        kcal: value => `asi ${num(value)} kcal`,
+        cukr: value => `asi ${num(value, 1)} g`,
+        cm: value => `${num(value, 1)} cm`,
+        hraci: value => many(value, 'hráč', 'hráči', 'hráčů')
+    };
+    const OWN_SPECS = Object.entries(Zname.OWN).map(([id, one]) => ({
+        id: `znam-${id}`, topic: one.topic, category: id, key: 'v', unit: one.unit, gap: { mode: one.gap[0], min: one.gap[1] },
+        order: { [one.dir]: [one.title, one.label] }, own: one.items, label: item => OWN_UNITS[one.unit](item.f.v)
+    }));
+    const SPEC_BY_ID = new Map([...Numeric.SPECS.filter(spec => spec.order), ...OWN_SPECS].map(spec => [spec.id, spec]));
+    const valueOf = (spec, item) => (spec.own ? item.f.v : Numeric.valueOf(spec, item));
+    // Má vlastnost ručně vybrané známé položky? (Lehká a Řazení dne berou jen je)
+    const hasKnown = (spec) => Boolean(spec.own || Zname.KNOWN[spec.id]);
     const TOPIC_IDS = [...new Set([...SPEC_BY_ID.values()].map(spec => spec.topic))];
     const specsFor = (topicId) => [...SPEC_BY_ID.values()].filter(spec => spec.topic === topicId);
+    // Okruhy volné hry: podobná témata pohromadě, ať se výběr vejde na jednu obrazovku
+    const GROUPS = [
+        { id: 'zemepis', title: 'Zeměpis', icon: 'globe', topics: ['zemepis', 'vlajky', 'geologie'] },
+        { id: 'historie', title: 'Historie', icon: 'landmark', topics: ['historie'] },
+        { id: 'zvirata', title: 'Zvířata', icon: 'paw-print', topics: ['biologie'] },
+        { id: 'jidlo', title: 'Jídlo', icon: 'utensils', topics: ['jidlo'] },
+        { id: 'veda', title: 'Věda', icon: 'flask-conical', topics: ['fyzika', 'chemie'] },
+        { id: 'technika', title: 'Technika', icon: 'cog', topics: ['technika'] },
+        { id: 'stavby', title: 'Stavby', icon: 'building-2', topics: ['architektura'] },
+        { id: 'umeni', title: 'Umění', icon: 'palette', topics: ['umeni', 'literatura'] },
+        { id: 'hudba', title: 'Hudba', icon: 'music', topics: ['hudba'] },
+        { id: 'film', title: 'Film', icon: 'film', topics: ['film'] },
+        { id: 'sport', title: 'Sport', icon: 'trophy', topics: ['sport'] }
+    ];
+    // Platná volba okruhů v pevném pořadí; prázdná = všechny
+    const cleanGroups = (list) => { const ids = GROUPS.map(group => group.id).filter(id => Array.isArray(list) && list.includes(id)); return ids.length === GROUPS.length ? [] : ids; };
+    const toggleGroup = (groups, id) => cleanGroups(groups.includes(id) ? groups.filter(one => one !== id) : [...groups, id]);
+    const groupTopics = (groups) => GROUPS.filter(group => !groups.length || groups.includes(group.id)).flatMap(group => group.topics);
+    // Dřívější volba jednoho tématu → okruh, do kterého patří
+    const groupOfTopic = (topicId) => (GROUPS.find(group => group.topics.includes(topicId)) || {}).id || '';
+    const groupSpecs = (groups) => groupTopics(groups).flatMap(topicId => specsFor(topicId));
+    // Druh řazení pro volnou hru: náhodné téma z okruhů a v něm druh, který nebyl v posledních kolech (recent). Lehká jen druhy s vybranými
+    // známými položkami, když je téma má
+    const pickSpec = ({ groups = [], level = 'medium', recent = [], rng = Math.random }) => {
+        const usable = (topicId) => { const all = specsFor(topicId); const known = level === 'easy' ? all.filter(hasKnown) : all; return known.length ? known : level === 'easy' && groupTopics(groups).some(id => specsFor(id).some(hasKnown)) ? [] : all; };
+        const pools = groupTopics(groups).map(usable).filter(list => list.length);
+        // Když už se vystřídaly všechny, ubírá se od nejstaršího: naposled hraný druh se nevrátí hned
+        let fresh = [];
+        for (let skip = 0; skip < Math.max(1, recent.length) && !fresh.length; skip++) fresh = pools.map(list => list.filter(spec => !recent.slice(skip).includes(spec.id))).filter(list => list.length);
+        const last = recent.length ? (SPEC_BY_ID.get(recent[recent.length - 1]) || {}).topic : '';
+        // Dvě kola po sobě ne ze stejného tématu, když je z čeho vybírat
+        const other = fresh.filter(list => list[0].topic !== last);
+        const from = other.length ? other : fresh.length ? fresh : pools;
+        const list = from[Math.floor(rng() * from.length)];
+        return list[Math.floor(rng() * list.length)].id;
+    };
     // Směr řazení: vždy první uvedený u vlastnosti (hory od nejvyšší, roky od nejstaršího), ať je pravidlo předvídatelné
     const dirOf = (spec) => Object.keys(spec.order)[0];
     const pickText = (value, group) => value && typeof value === 'object' ? value[group] || '' : value || '';
@@ -70,7 +171,17 @@
     const DAY = /^\d{4}-\d{2}-\d{2}$/;
     const dayNumber = (day) => { const [y, m, d] = String(day).split('-').map(Number); return Math.round(Date.UTC(y, m - 1, d) / 86400000); };
     const shiftDay = (day, count) => new Date((dayNumber(day) + count) * 86400000).toISOString().slice(0, 10);
-    const dailySpecId = (day) => DAILY_SPECS[(dayNumber(day) % DAILY_SPECS.length + DAILY_SPECS.length) % DAILY_SPECS.length];
+    // Plán platný v daný den (null = dny před 27. 12. 2026, DAILY_SPECS)
+    const dailyPlan = (day) => DAILY_PLANS.filter(plan => dayNumber(plan.from) <= dayNumber(day)).pop() || null;
+    const dailyLevel = (day) => (dailyPlan(day) || {}).level || DAILY_LEVEL;
+    // Druhy, které se zkusí (první = druh dne, další jen kdyby se z dat nesestavil)
+    const dailyOrder = (day) => {
+        const plan = dailyPlan(day);
+        const list = plan ? plan.specs : DAILY_SPECS;
+        const start = ((dayNumber(day) - (plan ? dayNumber(plan.from) : 0)) % list.length + list.length) % list.length;
+        return list.map((id, step) => list[(start + step) % list.length]);
+    };
+    const dailySpecId = (day) => dailyOrder(day)[0];
 
     // --- Výběr karet ---
     // Dvě hodnoty jsou dost daleko od sebe: odstup vlastnosti (SPECS.gap) násobený obtížností
@@ -80,12 +191,14 @@
         return Math.abs(a - b) >= gap.min * spread;
     };
     const distance = (gap, a, b) => (gap.mode === 'ratio' ? Math.abs(Math.log(a / b)) : Math.abs(a - b));
-    const eligibleFor = (spec, items, knownOnly) => items.filter(item => Numeric.isEligible(spec, item) && (!knownOnly || item.k === 1));
+    // knownOnly: známé položky (k: 1), pickedOnly: jen ručně vybrané (serad-zname.js)
+    const eligibleFor = (spec, items, knownOnly, pickedOnly = false) => (spec.own ? spec.own : items.filter(item => Numeric.isEligible(spec, item)
+        && (pickedOnly && Zname.KNOWN[spec.id] ? Zname.KNOWN[spec.id].has(item.q) : !knownOnly || item.k === 1)));
 
     // count položek se stejnou skupinou, různými názvy a hodnotami dost daleko od sebe (close: nejbližší k výchozí, jinak náhodně)
     const pickCards = (spec, eligible, count, spread, close, rng) => {
         if (eligible.length < count) return null;
-        const value = (item) => Numeric.valueOf(spec, item);
+        const value = (item) => valueOf(spec, item);
         for (const anchor of shuffle(eligible, rng).slice(0, 16)) {
             const group = groupOf(spec, anchor);
             const chosen = [anchor];
@@ -108,13 +221,20 @@
     // položky, nakonec méně karet (nejméně 5). Vrátí { items, cards, eased } nebo null
     const chooseCards = (spec, items, level, rng) => {
         const tries = [];
-        for (let cards = level.cards; cards >= 5; cards--) {
-            tries.push({ cards, known: level.known, spread: level.spread });
-            if (level.spread > 1) tries.push({ cards, known: level.known, spread: 1 });
-            if (level.known) tries.push({ cards, known: false, spread: 1 });
+        if (level.picked) {
+            // Řazení dne ze známých věcí: povolí se jen menší odstup, nikdy méně známá položka ani méně karet
+            tries.push({ cards: level.cards, known: true, picked: true, spread: level.spread }, { cards: level.cards, known: true, picked: true, spread: 1 });
+        } else {
+            // Lehká bere nejdřív ručně vybrané známé položky, když je vlastnost má
+            if (level.id === 'easy' && hasKnown(spec)) tries.push({ cards: level.cards, known: true, picked: true, spread: level.spread }, { cards: level.cards, known: true, picked: true, spread: 1 });
+            for (let cards = level.cards; cards >= 5; cards--) {
+                tries.push({ cards, known: level.known, spread: level.spread });
+                if (level.spread > 1) tries.push({ cards, known: level.known, spread: 1 });
+                if (level.known) tries.push({ cards, known: false, spread: 1 });
+            }
         }
         for (const [index, attempt] of tries.entries()) {
-            const chosen = pickCards(spec, eligibleFor(spec, items, attempt.known), attempt.cards, attempt.spread, level.close, rng);
+            const chosen = pickCards(spec, eligibleFor(spec, items, attempt.known, attempt.picked), attempt.cards, attempt.spread, level.close, rng);
             if (chosen) return { items: chosen, cards: attempt.cards, eased: index > 0 };
         }
         return null;
@@ -132,15 +252,16 @@
         const picked = chooseCards(spec, items, level, rng);
         if (!picked) return null;
         const dir = dirOf(spec);
-        const unit = Numeric.UNITS[spec.unit];
+        const unit = spec.own ? null : Numeric.UNITS[spec.unit];
         // Popisek pod názvem jen tehdy, když ho mají všechny karty a je stejného druhu (jako u otázky Seřaď) a nic neopakuje
-        const details = picked.items.map(item => String((spec.detail ? spec.detail(item, ctx) : item.ty) || ''));
+        const details = picked.items.map(item => String((spec.own ? '' : spec.detail ? spec.detail(item, ctx) : item.ty) || ''));
         const keys = spec.detail && spec.detail.keyOf ? picked.items.map(item => spec.detail.keyOf(item)) : null;
         const sameDetail = details.every(Boolean) && (!keys || keys.every(key => key === keys[0]));
         const cards = picked.items.map((item, index) => {
-            const value = Numeric.valueOf(spec, item);
+            const value = valueOf(spec, item);
             const detail = sameDetail && !normalizeAnswer(item.n).includes(normalizeAnswer(details[index])) ? details[index] : '';
-            return { id: item.q, name: item.n, detail, value, label: spec.label ? spec.label(item) : unit.format(value) };
+            // link = položka tématu, jejíž popis jde ve výsledku otevřít (vlastní karty ho mít nemusí)
+            return { id: item.q, link: spec.own ? item.link : item.q, name: item.n, detail, value, label: spec.label ? spec.label(item) : unit.format(value) };
         });
         const correct = cards.map((card, index) => index).sort((a, b) => (dir === 'desc' ? cards[b].value - cards[a].value : cards[a].value - cards[b].value));
         // Začíná se zamícháno: nejvýš jedna karta náhodou na správném místě, nikdy celé pořadí ani obrácené
@@ -154,22 +275,18 @@
         };
     };
 
-    // Řazení dne: stejné pro všechny (semínko = den, střední obtížnost); položky tak, jak byly v ten den (core.itemsAsOf).
-    // Když by se vlastnost dne z dat nesestavila, vezme se další ze seznamu
-    const dailyRound = (day, loadItems) => {
-        const start = DAILY_SPECS.indexOf(dailySpecId(day));
-        return (async () => {
-            for (let step = 0; step < DAILY_SPECS.length; step++) {
-                const specId = DAILY_SPECS[(start + step) % DAILY_SPECS.length];
-                const spec = SPEC_BY_ID.get(specId);
-                if (!spec) continue;
-                const { items, ctx } = await loadItems(spec.topic);
-                const dayItems = core.itemsAsOf ? core.itemsAsOf(items, day) : items;
-                const round = makeRound({ spec: specId, items: dayItems, level: DAILY_LEVEL, rng: createSeededRandom(`serad-to|${day}|${specId}`), ctx, mode: 'daily', day });
-                if (round) return round;
-            }
-            return null;
-        })();
+    // Řazení dne: stejné pro všechny (semínko = den); položky tak, jak byly v ten den (core.itemsAsOf).
+    // Když by se druh dne z dat nesestavil, vezme se další ze seznamu
+    const dailyRound = async (day, loadItems) => {
+        for (const specId of dailyOrder(day)) {
+            const spec = SPEC_BY_ID.get(specId);
+            if (!spec) continue;
+            const { items, ctx } = spec.own ? { items: [], ctx: null } : await loadItems(spec.topic);
+            const dayItems = core.itemsAsOf ? core.itemsAsOf(items, day) : items;
+            const round = makeRound({ spec: specId, items: dayItems, level: dailyLevel(day), rng: createSeededRandom(`serad-to|${day}|${specId}`), ctx, mode: 'daily', day });
+            if (round) return round;
+        }
+        return null;
     };
 
     // --- Přesuny (jen mezi volnými místy; zamčené karty stojí) ---
@@ -226,17 +343,14 @@
             if (DAY.test(day) && entry && typeof entry === 'object' && count(entry.attempts, 1000)) daily[day] = { attempts: count(entry.attempts, 1000), spec: SPEC_BY_ID.has(entry.spec) ? entry.spec : '' };
         }
         const last = data.last && typeof data.last === 'object' ? data.last : {};
+        const groups = cleanGroups(Array.isArray(last.groups) ? last.groups : [groupOfTopic(last.topic)]);
         const play = data.play && typeof data.play === 'object' && DAY.test(data.play.day) ? data.play : null;
         return {
             v: 1, day: typeof data.day === 'string' && DAY.test(data.day) ? data.day : '', xp: count(data.xp, 100000),
             games: count(data.games), perfect: count(data.perfect), cards: count(data.cards), daily,
             // Rozehrané Řazení dne (odchod z obrazovky ho nezahodí): pořadí, zamčené karty a pokusy
             play: play && Array.isArray(play.order) && Array.isArray(play.locked) ? { day: play.day, order: play.order.slice(0, 9), locked: play.locked.slice(0, 9).map(Boolean), attempts: count(play.attempts, 1000), checks: Array.isArray(play.checks) ? play.checks.slice(0, 1000).map(value => count(value, 9)) : [] } : null,
-            last: {
-                topic: last.topic === 'mix' || TOPIC_IDS.includes(last.topic) ? last.topic : 'mix',
-                spec: SPEC_BY_ID.has(last.spec) ? last.spec : '',
-                level: LEVELS[last.level] ? last.level : 'medium'
-            }
+            last: { groups, spec: groups.length === 1 && groupSpecs(groups).some(spec => spec.id === last.spec) ? last.spec : '', level: LEVEL_IDS.includes(last.level) ? last.level : 'medium' }
         };
     };
     const forDay = (state, day) => (state.day === day ? state : { ...state, day, xp: 0 });
@@ -295,13 +409,15 @@
     // dlouhé názvy Řazení dne mají kratší podobu; celý název je v popisku pro čtečku (e2e-sorting kontroluje, že se vejdou všechny)
     const ROW_TEXT = {
         'literatura-spisovatele-narozeni': 'Spisovatelé podle narození', 'zemepis-mesto-obyvatele': 'Česká města podle velikosti',
-        'architektura-mrakodrapy-vyska': 'Mrakodrapy podle výšky', 'sport-sportoviste-kapacita': 'Stadiony podle kapacity'
+        'architektura-mrakodrapy-vyska': 'Mrakodrapy podle výšky', 'sport-sportoviste-kapacita': 'Stadiony podle kapacity',
+        'znam-svetadily': 'Rozloha světadílů a moří', 'znam-odprahy': 'Jak daleko je z Prahy', 'znam-rychlostzvirat': 'Zvířata podle rychlosti',
+        'znam-serialy': 'Seriály podle začátku', 'znam-planety': 'Planety od Slunce', 'znam-cukr': 'Jídla a pití podle cukru', 'znam-trate': 'Sportoviště podle délky'
     };
     const rowText = (spec) => ROW_TEXT[spec.id] || specLabel(spec).replace(/\s*\([^)]*\)$/, '');
     const homeView = (state, day) => {
         const spec = SPEC_BY_ID.get(dailySpecId(day));
         const what = spec ? specLabel(spec) : 'Řazení dne';
-        const cards = LEVELS[DAILY_LEVEL].cards;
+        const cards = LEVELS[dailyLevel(day)].cards;
         const done = dailyDone(state, day);
         const streak = dailyStreak(state, day);
         const series = streak > 1 ? `, série ${streak} dní` : '';
@@ -316,19 +432,15 @@
         }
         return { status: 'new', text: spec ? rowText(spec) : what, short: `${cards} karet`, cta: 'Hrát', label: `Řazení dne: seřaď ${cards} karet – ${what}. Stejné pro všechny, bez časovače${series}. Hrát` };
     };
-    const CARD_FREE = 'border-slate-200 bg-white dark:border-slate-600 dark:bg-slate-700';
-    const CARD_PICKED = 'border-gold-500 bg-gold-50 ring-2 ring-gold-400 dark:border-gold-400 dark:bg-gold-900/30';
-    const CARD_LOCKED = 'border-emerald-400 bg-emerald-50 dark:border-emerald-700 dark:bg-emerald-900/30';
-    const BADGE_FREE = 'bg-slate-100 text-slate-600 dark:bg-slate-600 dark:text-slate-100';
-    const BADGE_LOCKED = 'bg-emerald-600 text-white dark:bg-emerald-500 dark:text-emerald-950';
-    const ARROW = 'flex h-10 w-9 shrink-0 items-center justify-center rounded-xl text-slate-600 hover:bg-slate-100 disabled:opacity-30 dark:text-slate-200 dark:hover:bg-slate-600';
+    const ARROW = 'raz-sipka flex h-10 w-9 shrink-0 items-center justify-center disabled:opacity-30';
+    const bookClass = (index) => `raz-kniha raz-kniha-${index % BOOKS}`;
 
     // Řádek postupu: jeden dílek za každou kartu, zelený za zamčenou (viditelný postup ke 100 %)
     const progressHtml = (round) => {
         const placed = round.locked.filter(Boolean).length;
         return `
-            <div class="flex items-center gap-2" data-sorting-progress="${placed}">
-                <span class="flex min-w-0 flex-1 gap-1" aria-hidden="true">${round.locked.map(on => `<span class="h-2 flex-1 rounded-full ${on ? 'bg-emerald-500' : 'bg-slate-200 dark:bg-slate-700'}"></span>`).join('')}</span>
+            <div class="flex shrink-0 items-center gap-2 px-1" data-sorting-progress="${placed}">
+                <span class="flex min-w-0 flex-1 gap-1" aria-hidden="true">${round.locked.map(on => `<span class="raz-dilek${on ? ' raz-dilek-on' : ''}"></span>`).join('')}</span>
                 <span class="shrink-0 text-xs font-bold tabular-nums text-slate-600 dark:text-slate-300">Na místě ${placed} z ${round.order.length}</span>
             </div>`;
     };
@@ -337,22 +449,24 @@
         const where = `${position + 1}. místo: ${card.name}${card.detail ? `, ${card.detail}` : ''}`;
         return round.locked[position] ? `${where}. Na správném místě.` : `${where}. Šipkou nahoru nebo dolů kartu posuneš, klepnutím ji vybereš k prohození.`;
     };
+    const cardText = (card) => `<span class="sort-name block wrap-anywhere break-words text-[15px] font-bold leading-tight">${escapeHtml(card.name)}</span>
+                        ${card.detail ? `<span class="sort-detail block wrap-anywhere text-[11px] font-semibold leading-tight">${escapeHtml(card.detail)}</span>` : ''}`;
+    // Číslo místa na hřbetu; zamčená kniha má zelenou pečeť s fajfkou
+    const placeHtml = (position, locked) => `<span class="raz-cislo${locked ? ' raz-cislo-ok' : ''}" aria-hidden="true">${locked ? '<i data-lucide="check" class="h-4 w-4"></i>' : position + 1}</span>`;
     const cardHtml = (round, position, ui, marks) => {
         const index = round.order[position];
         const card = round.items[index];
         const locked = round.locked[position];
         const picked = ui.picked === position;
         const anim = marks.newly.includes(position) ? 'sort-snap' : marks.wrong.includes(position) ? 'sort-nudge' : '';
-        const tight = round.order.length >= 7 ? 'min-h-[2.75rem]' : 'min-h-[3rem]';
         return `
             <li data-sort-slot="${position}">
-                <div data-sort-card data-pos="${position}" data-item="${index}" class="sort-card ${anim} flex ${tight} touch-none select-none items-center gap-2 rounded-2xl border-2 py-0.5 pl-1.5 pr-0.5 ${locked ? CARD_LOCKED : picked ? CARD_PICKED : CARD_FREE}">
-                    <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-black tabular-nums ${locked ? BADGE_LOCKED : BADGE_FREE}" aria-hidden="true">${position + 1}</span>
-                    <button type="button" data-action="sorting-card" data-pos="${position}" ${locked ? 'aria-disabled="true"' : `aria-pressed="${picked}"`} aria-label="${escapeHtml(cardLabel(round, position))}" class="sort-text min-w-0 flex-1 self-stretch py-1 text-left ${locked ? 'cursor-default' : 'cursor-grab'}">
-                        <span class="sort-name block wrap-anywhere break-words text-[15px] font-bold leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(card.name)}</span>
-                        ${card.detail ? `<span class="sort-detail block wrap-anywhere text-[11px] font-semibold leading-tight text-slate-500 dark:text-slate-400">${escapeHtml(card.detail)}</span>` : ''}
+                <div data-sort-card data-pos="${position}" data-item="${index}" class="sort-card ${bookClass(index)}${locked ? ' raz-kniha-ok' : picked ? ' raz-kniha-vybrana' : ''} ${anim} flex min-h-[3rem] touch-none select-none items-center">
+                    ${placeHtml(position, locked)}
+                    <button type="button" data-action="sorting-card" data-pos="${position}" ${locked ? 'aria-disabled="true"' : `aria-pressed="${picked}"`} aria-label="${escapeHtml(cardLabel(round, position))}" class="raz-nazev sort-text min-w-0 flex-1 self-stretch py-1 text-left ${locked ? 'cursor-default' : 'cursor-grab'}">
+                        ${cardText(card)}
                     </button>
-                    ${locked ? '<span class="flex h-10 w-12 shrink-0 items-center justify-center text-emerald-700 dark:text-emerald-300" aria-hidden="true"><i data-lucide="lock" class="h-4 w-4"></i></span>' : `
+                    ${locked ? '' : `
                     <span class="flex shrink-0" data-sort-arrow>
                         <button type="button" data-action="sorting-up" data-pos="${position}" ${neighbour(round, position, -1) < 0 ? 'disabled' : ''} aria-label="${escapeHtml(`Posunout ${card.name} výš`)}" class="${ARROW}"><i data-lucide="chevron-up" class="h-5 w-5"></i></button>
                         <button type="button" data-action="sorting-down" data-pos="${position}" ${neighbour(round, position, 1) < 0 ? 'disabled' : ''} aria-label="${escapeHtml(`Posunout ${card.name} níž`)}" class="${ARROW}"><i data-lucide="chevron-down" class="h-5 w-5"></i></button>
@@ -360,123 +474,120 @@
                 </div>
             </li>`;
     };
-    // Rada pod kartami: co dělat dál (bez slov o chybách)
+    // Rada pod knihami: jak se ovládá a co dělat dál (bez nápovědy, která kniha kam patří)
     const hintText = (round, ui) => {
-        if (ui.picked !== null && ui.picked !== undefined && round.items[round.order[ui.picked]]) return `Vybráno: ${round.items[round.order[ui.picked]].name}. Klepni na kartu, se kterou ji prohodit.`;
-        if (!round.attempts) return 'Přetáhni karty, nebo je posuň šipkami. Pak klepni na Zkontrolovat.';
+        if (ui.picked !== null && ui.picked !== undefined && round.items[round.order[ui.picked]]) return `Vybráno: ${round.items[round.order[ui.picked]].name}. Klepni na knihu, se kterou ji prohodit.`;
+        if (!round.attempts) return 'Přetáhni knihy, nebo je posuň šipkami. Pak klepni na Zkontrolovat.';
         const placed = round.locked.filter(Boolean).length;
-        return `Zelené karty sedí a zůstanou. Zbylé ${round.order.length - placed === 1 ? 'přesuň' : 'přesuň mezi sebou'} a zkontroluj znovu.`;
+        const left = round.order.length - placed;
+        return placed ? `Knihy s fajfkou sedí a zůstanou. Zbylé ${left <= 4 ? left : 'knihy'} přesuň mezi sebou a zkontroluj znovu.` : 'Zatím žádná nesedí. Přesuň knihy a zkontroluj znovu.';
     };
+    // Hlavička: Mudrlant knihovník v medailonu, co se řadí a mosazný štítek s počtem pokusů
     const headerHtml = (round) => `
-        <div class="flex flex-col items-center text-center">
-            <h2 class="text-xl font-black leading-tight tracking-tight text-slate-800 dark:text-slate-50">${escapeHtml(round.title)}</h2>
-            <p class="text-[13px] font-semibold leading-snug text-slate-500 dark:text-slate-400">${escapeHtml(round.subtitle)}</p>
+        <div class="hadej-head raz-head flex shrink-0 items-center gap-2">
+            <span class="hadej-avatar" aria-hidden="true"><img src="${ICONS}knihovnik-hlava.webp" alt="" draggable="false"></span>
+            <div class="min-w-0 flex-1">
+                <h2 class="text-lg font-black leading-tight tracking-tight text-slate-800 dark:text-slate-50">${escapeHtml(round.title)}</h2>
+                <p class="wrap-anywhere text-[12.5px] font-semibold leading-tight text-slate-600 dark:text-slate-300">${escapeHtml(round.subtitle)}</p>
+            </div>
+            <span class="hadej-counter flex h-9 shrink-0 items-center text-[15px] font-black tabular-nums" data-sort-attempts="${round.attempts}" title="Pokusy" aria-label="Pokusy: ${round.attempts}">${round.attempts}</span>
         </div>`;
 
     const playHtml = (round, ui, marks = { newly: [], wrong: [] }) => `
-        <div data-sorting="play" class="fade-in flex min-h-full w-full flex-col gap-2 bg-slate-50 p-3 short:gap-1.5 short:py-2 dark:bg-slate-900">
+        <div data-sorting="play" class="flex min-h-full w-full flex-col gap-2 bg-slate-50 p-2 short:gap-1.5 short:py-1.5 dark:bg-slate-900">
             ${headerHtml(round)}
             ${progressHtml(round)}
-            <ol data-sort-list class="relative flex flex-col gap-1.5" aria-label="Karty k seřazení">${round.order.map((index, position) => cardHtml(round, position, ui, marks)).join('')}</ol>
-            <p data-sort-hint class="min-h-[2rem] text-center text-xs font-semibold leading-snug text-slate-500 dark:text-slate-400">${escapeHtml(hintText(round, ui))}</p>
+            <ol data-sort-list class="raz-skrin" aria-label="Karty k seřazení">${round.order.map((index, position) => cardHtml(round, position, ui, marks)).join('')}</ol>
+            <p data-sort-hint class="min-h-[2rem] px-1 text-center text-xs font-semibold leading-snug text-slate-600 dark:text-slate-300">${escapeHtml(hintText(round, ui))}</p>
             <p data-sort-live class="sr-only" aria-live="polite">${escapeHtml(ui.live || '')}</p>
-            <div class="mt-auto flex items-center gap-2">
-                <button type="button" data-action="sorting-check" class="btn-3d flex min-h-[3rem] min-w-0 flex-1 items-center justify-center gap-2 rounded-2xl px-4 text-base font-black text-white ${ui.style.button}">
-                    <i data-lucide="check" class="h-5 w-5"></i> Zkontrolovat
-                </button>
-                <span class="shrink-0 text-center text-[11px] font-bold leading-tight text-slate-500 dark:text-slate-400" data-sort-attempts="${round.attempts}">${round.attempts ? `${attemptsText(round.attempts)}<br>zatím` : 'bez časovače'}</span>
-            </div>
+            <button type="button" data-action="sorting-check" class="btn-3d mt-auto flex min-h-[3rem] w-full shrink-0 items-center justify-center gap-2 rounded-2xl px-4 text-base font-black text-white ${ui.style.button}">
+                <i data-lucide="check" class="h-5 w-5"></i> Zkontrolovat
+            </button>
         </div>`;
 
-    // Seřazeno: karty se skutečnými hodnotami postupně „zapadnou“ (sort-reveal se zpožděním sort-d1…), klepnutím popis položky
+    // Seřazeno: knihy se skutečnými hodnotami na papírových štítcích postupně „zapadnou“ (sort-reveal se zpožděním sort-d1…).
+    // Klepnutím popis položky, když ji téma má (card.link); vlastní karta bez popisu je jen řádek
     const doneHtml = (round, ui) => {
         const first = round.attempts === 1;
+        const linked = (card) => (card.link === undefined ? card.id : card.link);
         const rows = round.correct.map((index, position) => {
             const card = round.items[index];
+            const shape = `sort-reveal sort-d${Math.min(7, position + 1)} ${bookClass(index)} flex ${round.order.length >= 7 || ui.rankHtml ? 'min-h-[2.75rem]' : 'min-h-[3rem]'} w-full items-center text-left`;
+            const inside = `${placeHtml(position, false)}
+                        <span class="raz-nazev sort-text min-w-0 flex-1 py-0.5">${cardText(card)}</span>
+                        <span class="raz-hodnota">${escapeHtml(card.label)}</span>`;
             return `
-                <li>
-                    <button type="button" data-action="item-info" data-topic="${escapeHtml(round.topic)}" data-id="${escapeHtml(card.id)}" aria-label="${escapeHtml(`${position + 1}. ${card.name}, ${card.label}. Klepnutím zobrazíš popis.`)}" class="sort-reveal sort-d${Math.min(7, position + 1)} flex ${round.order.length >= 7 || ui.rankHtml ? 'min-h-[2.75rem]' : 'min-h-[3rem]'} w-full items-center gap-2 rounded-2xl border-2 px-1.5 py-0.5 text-left ${CARD_LOCKED}">
-                        <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-black tabular-nums ${BADGE_LOCKED}" aria-hidden="true">${position + 1}</span>
-                        <span class="sort-text min-w-0 flex-1">
-                            <span class="sort-name block wrap-anywhere break-words text-[15px] font-bold leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(card.name)}</span>
-                            ${card.detail ? `<span class="sort-detail block wrap-anywhere text-[11px] font-semibold leading-tight text-slate-500 dark:text-slate-400">${escapeHtml(card.detail)}</span>` : ''}
-                        </span>
-                        <span class="shrink-0 pr-1 text-right text-[13px] font-black tabular-nums leading-tight text-emerald-800 dark:text-emerald-200">${escapeHtml(card.label)}</span>
-                    </button>
-                </li>`;
+                <li>${linked(card)
+                    ? `<button type="button" data-action="item-info" data-topic="${escapeHtml(round.topic)}" data-id="${escapeHtml(linked(card))}" aria-label="${escapeHtml(`${position + 1}. ${card.name}, ${card.label}. Klepnutím zobrazíš popis.`)}" class="${shape}">${inside}</button>`
+                    : `<div class="${shape}">${inside}</div>`}</li>`;
         }).join('');
+        const anyLink = round.items.some(linked);
         const streak = round.mode === 'daily' && !round.archive && ui.streak > 1 ? ` · série ${ui.streak} dní` : '';
-        // Na nízkém displeji (short:) věta „Klepnutím na kartu…“ chybí, ať se výsledek s pořadím dne a tlačítky vejde bez posouvání
-        // (karty ji mají v aria-label)
+        const verdict = first ? 'Seřazeno napoprvé!' : `Seřazeno! ${attemptsText(round.attempts)}`;
+        const light = 'btn-3d-light flex min-h-[3rem] shrink-0 items-center justify-center gap-1.5 rounded-2xl bg-white px-4 text-base font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-100';
+        // Na nízkém displeji (short:) věta „Klepnutím na knihu…“ chybí, ať se výsledek s pořadím dne a tlačítky vejde bez posouvání
+        // (knihy ji mají v aria-label)
         return `
-        <div data-sorting="done" class="fade-in flex min-h-full w-full flex-col gap-2 bg-slate-50 p-3 short:gap-1.5 short:py-2 dark:bg-slate-900">
+        <div data-sorting="done" class="flex min-h-full w-full flex-col gap-2 bg-slate-50 p-2 short:gap-1.5 short:py-1.5 dark:bg-slate-900">
             ${headerHtml(round)}
-            <div data-verdict tabindex="-1" class="sort-pop flex items-center gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 outline-none dark:border-emerald-800 dark:bg-emerald-900/30">
+            <div data-verdict tabindex="-1" class="sort-pop mapa-verdikt mapa-verdikt-full shrink-0 outline-none">
                 ${ui.uiArt(first ? 'sova-vitez' : 'sova-radost', 'h-12 w-12 -my-1')}
                 <div class="min-w-0 flex-1">
-                    <p class="font-black leading-tight text-emerald-800 dark:text-emerald-200">${first ? 'Seřazeno napoprvé!' : `Seřazeno! ${attemptsText(round.attempts)}`}${escapeHtml(streak)}</p>
+                    <p class="font-black leading-tight text-emerald-800 dark:text-emerald-200">${verdict}${escapeHtml(streak)}</p>
                     ${ui.xpHtml || ''}
                 </div>
             </div>
-            <ol class="flex flex-col gap-1.5" aria-label="Správné pořadí s hodnotami">${rows}</ol>
-            <p class="text-center text-[11px] font-semibold text-slate-500 short:hidden dark:text-slate-400">Klepnutím na kartu se o ní dozvíš víc.</p>
+            <ol class="raz-skrin" aria-label="Správné pořadí s hodnotami">${rows}</ol>
+            ${anyLink ? '<p class="text-center text-[11px] font-semibold text-slate-500 short:hidden dark:text-slate-400">Klepnutím na knihu se dozvíš víc.</p>' : ''}
             ${round.mode === 'daily' && ui.rankHtml ? ui.rankHtml : ''}
             <div class="mt-auto flex gap-2">
-                ${round.archive ? `<button type="button" data-action="archiv-back" data-archiv-day="${escapeHtml(round.day)}" class="btn-3d-light flex min-h-[3rem] shrink-0 items-center justify-center gap-1.5 rounded-2xl bg-white px-4 text-base font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-100"><i data-lucide="calendar-range" class="h-5 w-5"></i> Archiv</button>`
-                    : `<button type="button" data-action="sorting-intro" class="btn-3d-light flex min-h-[3rem] shrink-0 items-center justify-center gap-1.5 rounded-2xl bg-white px-4 text-base font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-100"><i data-lucide="list-ordered" class="h-5 w-5"></i> Výběr</button>`}
-                <button type="button" data-action="sorting-start" class="btn-3d flex min-h-[3rem] min-w-0 flex-1 items-center justify-center gap-2 rounded-2xl px-4 text-base font-black text-white ${ui.style.button}"><i data-lucide="shuffle" class="h-5 w-5"></i> ${round.mode === 'daily' ? 'Hrát volně' : 'Další karty'}</button>
+                ${round.archive ? `<button type="button" data-action="archiv-back" data-archiv-day="${escapeHtml(round.day)}" class="${light}"><i data-lucide="calendar-range" class="h-5 w-5"></i> Archiv</button>`
+                    : `<button type="button" data-action="sorting-intro" class="${light}"><i data-lucide="list-ordered" class="h-5 w-5"></i> Výběr</button>`}
+                <button type="button" data-action="sorting-start" class="btn-3d flex min-h-[3rem] min-w-0 flex-1 items-center justify-center gap-2 rounded-2xl px-4 text-base font-black text-white ${ui.style.button}"><i data-lucide="shuffle" class="h-5 w-5"></i> ${round.mode === 'daily' ? 'Hrát volně' : 'Další řazení'}</button>
             </div>
         </div>`;
     };
 
-    // Úvod: Řazení dne a volná hra (téma, vlastnost, obtížnost)
+    // Úvod: Řazení dne ve scéně knihovny a volná hra (okruhy, u jednoho okruhu i druh řazení, obtížnost)
     const introHtml = (state, ui) => {
         const day = ui.day;
         const done = dailyDone(state, day);
         const spec = SPEC_BY_ID.get(dailySpecId(day));
         const playing = state.play && state.play.day === day && !done;
         const streak = dailyStreak(state, day);
-        const settings = state.last;
-        const options = (list) => list.map(([value, label]) => `<option value="${escapeHtml(value)}"${value === (list.selected || '') ? ' selected' : ''}>${escapeHtml(label)}</option>`).join('');
-        const topicList = [['mix', 'Všechna témata'], ...ui.topics.map(topic => [topic.id, topic.title])];
-        topicList.selected = settings.topic;
-        const specList = settings.topic === 'mix' ? [['', 'Náhodná vlastnost']] : [['', 'Náhodná vlastnost'], ...specsFor(settings.topic).map(one => [one.id, specLabel(one)])];
-        specList.selected = settings.topic === 'mix' ? '' : settings.spec;
+        const { groups, spec: chosen, level } = state.last;
+        const one = groups.length === 1;
+        const specs = one ? groupSpecs(groups) : [];
         const left = xpLeftToday(state, day);
-        const select = 'min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-[15px] font-bold text-slate-800 focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-400/30 disabled:opacity-60 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100';
+        const tile = (id, title, icon, on) => `<button type="button" data-action="sorting-group" data-group="${id}" aria-pressed="${on}" class="mapa-okruh raz-okruh${on ? ' mapa-okruh-on raz-okruh-on' : ''}"><i data-lucide="${icon}" class="h-5 w-5 shrink-0"></i><span>${title}</span></button>`;
         return `
-        <div data-sorting="intro" class="fade-in flex min-h-full w-full flex-col gap-2.5 bg-slate-50 p-3 short:gap-2 dark:bg-slate-900">
-            <div class="flex items-center gap-3">
-                ${ui.uiArt('sova-premysleni', 'h-12 w-12 -my-1')}
-                <div class="min-w-0">
-                    <h1 class="text-2xl font-black leading-tight tracking-tight text-slate-800 dark:text-slate-50">Seřaď to</h1>
-                    <p class="text-[13px] font-semibold leading-snug text-slate-600 dark:text-slate-300">Bez časovače, opravuj, kolikrát chceš.</p>
-                </div>
-            </div>
-            <section class="${ui.card} shrink-0 overflow-hidden p-3" aria-labelledby="sorting-daily-title">
-                <img src="${HERO}" alt="" class="hra-hero" draggable="false">
-                <div class="flex items-center gap-3">
-                    <div class="min-w-0 flex-1">
-                        <h2 id="sorting-daily-title" class="${ui.cardTitle}"><i data-lucide="calendar-days" class="h-4 w-4 ${ui.style.text}"></i> Řazení dne${streak > 1 ? ` <span class="rounded-md bg-gold-100 px-1.5 py-0.5 text-[10px] text-gold-800 dark:bg-gold-900/50 dark:text-gold-200">série ${streak}</span>` : ''}</h2>
-                        <p class="mt-0.5 wrap-anywhere text-[15px] font-bold leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(spec ? specLabel(spec) : '')}</p>
-                        <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">${done ? `Hotovo · ${attemptsText(done.attempts)}` : `${LEVELS[DAILY_LEVEL].cards} karet · stejné pro všechny`}</p>
-                        ${ui.archive ? '<button type="button" data-action="archiv-open" data-archiv-game="sorting" class="-mb-1.5 -ml-1 mt-0.5 flex min-h-[2rem] items-center gap-1 rounded-lg px-1 text-[13px] font-bold text-slate-600 underline-offset-2 hover:underline dark:text-slate-300"><i data-lucide="calendar-range" class="h-4 w-4"></i> Minulé dny</button>' : ''}
+        <div data-sorting="intro" class="flex min-h-full w-full flex-col gap-2.5 bg-slate-50 p-3 short:gap-2 short:py-2 dark:bg-slate-900">
+            <h1 class="sr-only">Seřaď to</h1>
+            <section class="raz-dnes shrink-0" data-raz-scena aria-labelledby="sorting-daily-title">
+                <img src="${ICONS}knihovnik.webp" alt="" class="raz-dnes-scena" draggable="false">
+                <div class="raz-dnes-text">
+                    <h2 id="sorting-daily-title" class="raz-dnes-nadpis">Řazení dne${streak > 1 ? ` <span class="raz-dnes-serie">série ${streak}</span>` : ''}</h2>
+                    <p class="wrap-anywhere text-[15px] font-bold leading-tight">${escapeHtml(spec ? specLabel(spec) : '')}</p>
+                    <p class="raz-dnes-pozn">${done ? `Hotovo · ${attemptsText(done.attempts)}` : `${LEVELS[dailyLevel(day)].cards} karet · stejné pro všechny`}</p>
+                    <div class="raz-dnes-akce">
+                        <button type="button" data-action="sorting-daily" class="btn-3d flex min-h-[2.75rem] items-center gap-1.5 rounded-2xl px-5 text-base font-black text-white ${ui.style.button}">
+                            <i data-lucide="${done ? 'check' : 'play'}" class="h-4 w-4"></i> ${done ? 'Ukázat' : playing ? 'Pokračovat' : 'Hrát'}
+                        </button>
+                        ${ui.archive ? '<button type="button" data-action="archiv-open" data-archiv-game="sorting" class="raz-dnes-archiv"><i data-lucide="calendar-range" class="h-4 w-4"></i> Minulé dny</button>' : ''}
                     </div>
-                    <button type="button" data-action="sorting-daily" class="${done ? 'btn-3d-light bg-white text-slate-700 dark:bg-slate-700 dark:text-slate-100' : `btn-3d text-white ${ui.style.button}`} flex min-h-[2.75rem] shrink-0 items-center gap-1.5 rounded-2xl px-4 text-sm font-black">
-                        <i data-lucide="${done ? 'check' : 'play'}" class="h-4 w-4"></i> ${done ? 'Ukázat' : playing ? 'Pokračovat' : 'Hrát'}
-                    </button>
                 </div>
             </section>
-            <section class="${ui.card} flex flex-col gap-2 p-3" aria-labelledby="sorting-free-title">
+            <section class="${ui.card} flex shrink-0 flex-col gap-2 p-3 short:gap-1.5 short:py-2" aria-labelledby="sorting-free-title">
                 <h2 id="sorting-free-title" class="${ui.cardTitle}"><i data-lucide="shuffle" class="h-4 w-4 ${ui.style.text}"></i> Volná hra</h2>
-                <label class="flex items-center gap-2"><span class="w-[4.5rem] shrink-0 text-xs font-bold leading-tight text-slate-600 dark:text-slate-300">Téma</span>
-                    <select id="sorting-topic" class="${select}">${options(topicList)}</select></label>
-                <label class="flex items-center gap-2"><span class="w-[4.5rem] shrink-0 text-xs font-bold leading-tight text-slate-600 dark:text-slate-300">Podle čeho</span>
-                    <select id="sorting-spec" class="${select}" ${settings.topic === 'mix' ? 'disabled' : ''}>${options(specList)}</select></label>
-                <div role="group" aria-label="Obtížnost" class="grid grid-cols-3 gap-1.5">
-                    ${LEVEL_IDS.map(id => `<button type="button" data-action="sorting-level" data-level="${id}" aria-pressed="${settings.level === id}" title="${escapeHtml(LEVELS[id].note)}" class="flex min-h-[2.75rem] flex-col items-center justify-center rounded-xl border-2 px-1 py-1 text-center ${settings.level === id ? ui.style.on : 'border-slate-200 bg-white text-slate-700 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200'}"><span class="text-sm font-black leading-tight">${LEVELS[id].title}</span><span class="text-[11px] font-semibold leading-tight opacity-80">${LEVELS[id].cards} karet</span></button>`).join('')}
+                <div role="group" aria-label="Okruhy" class="mapa-okruhy">
+                    ${tile('', 'Vše', 'library', !groups.length)}
+                    ${GROUPS.map(group => tile(group.id, group.title, group.icon, groups.includes(group.id))).join('')}
                 </div>
-                <button type="button" data-action="sorting-start" class="btn-3d flex min-h-[3rem] w-full items-center justify-center gap-2 rounded-2xl px-4 text-base font-black text-white ${ui.style.button}"><i data-lucide="play" class="h-5 w-5"></i> Hrát</button>
+                <select id="sorting-spec" aria-label="Podle čeho řadit" class="raz-vyber" ${one ? '' : 'disabled'}><option value="">${one ? 'Podle čeho: náhodně' : 'Podle čeho: vyber jeden okruh'}</option>${specs.map(item => `<option value="${escapeHtml(item.id)}"${item.id === chosen ? ' selected' : ''}>${escapeHtml(specLabel(item))}</option>`).join('')}</select>
+                <div role="group" aria-label="Obtížnost" class="grid grid-cols-3 gap-1.5">
+                    ${LEVEL_IDS.map(id => `<button type="button" data-action="sorting-level" data-level="${id}" aria-pressed="${level === id}" title="${escapeHtml(LEVELS[id].note)}" class="mapa-okruh raz-uroven${level === id ? ' mapa-okruh-on raz-okruh-on' : ''}"><b class="text-sm font-black leading-tight">${LEVELS[id].title}</b><span class="text-[11px] font-semibold leading-tight">${LEVELS[id].cards} karet</span></button>`).join('')}
+                </div>
+                <button type="button" data-action="sorting-start" class="btn-3d flex min-h-[3rem] w-full items-center justify-center gap-2 rounded-2xl px-4 text-base font-black text-white ${ui.style.button}"><i data-lucide="play" class="h-5 w-5"></i> Hrát volně</button>
             </section>
             <p class="text-center text-[11px] font-semibold leading-snug text-slate-500 dark:text-slate-400">${left > 0 ? `${XP_PER_CARD} XP za kartu, napoprvé +${FIRST_TRY_XP} XP · dnes ještě až ${left} XP` : `Dnešní strop ${DAILY_XP_CAP} XP je vyčerpaný, hraj dál pro radost.`}</p>
         </div>`;
@@ -484,7 +595,7 @@
     const loadingHtml = (ui) => `
         <div data-sorting="loading" class="flex min-h-full w-full flex-col items-center justify-center gap-3 bg-slate-50 p-6 dark:bg-slate-900">
             ${ui.uiArt('sova-premysleni', 'bob h-20 w-20')}
-            <p class="text-sm font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Chystám karty…</p>
+            <p class="text-sm font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Chystám knihy</p>
         </div>`;
     const errorHtml = (ui) => `
         <div data-sorting="error" class="fade-in flex min-h-full flex-col items-center justify-center gap-2 bg-slate-50 p-8 text-center dark:bg-slate-900">
@@ -512,11 +623,11 @@
         const load = () => parse(deps.readJson(KEY));
         const save = (state) => deps.writeJson(KEY, state);
         const today = () => deps.getDayKey();
-        const topics = () => deps.topics().filter(topic => TOPIC_IDS.includes(topic.id));
+        const recent = []; // poslední druhy volné hry, ať se neopakují
         // Pořadí dne (minigame-rank.js, deps.rank): pruh ve výsledku Řazení dne; výsledek se pošle na server při každém zobrazení (server vezme první)
         // Archiv (deps.archive, dnes-archiv.js): Řazení minulého dne, pořadí toho dne jen ke čtení
         const rankHtml = () => (deps.rank && round && round.mode === 'daily' && view === 'done' ? deps.rank.strip('sorting', round.day, { archive: Boolean(round.archive) }) : '');
-        const ui = () => ({ uiArt: deps.uiArt, style: deps.style, card: deps.card, cardTitle: deps.cardTitle, picked, live, xpHtml, day: today(), topics: topics(), streak: dailyStreak(load(), today()), rankHtml: rankHtml(), archive: Boolean(deps.archive && deps.archive.has('sorting')) });
+        const ui = () => ({ uiArt: deps.uiArt, style: deps.style, card: deps.card, cardTitle: deps.cardTitle, picked, live, xpHtml, day: today(), streak: dailyStreak(load(), today()), rankHtml: rankHtml(), archive: Boolean(deps.archive && deps.archive.has('sorting')) });
         const root = () => deps.appContent.firstElementChild;
 
         // FLIP: karty se z původního místa plynule přesunou na nové (při „omezit pohyb“ hned)
@@ -555,13 +666,13 @@
             }
             glide(before);
             if (!wrap) return;
-            // Scéna v úvodu (hra-hero) je jen navíc: když by se úvod s ní nevešel bez posouvání, nebo kvůli ní zmizela spodní lišta
-            // (app.js placeBar ji schová, když by se obsah s ní nevešel), pruh se odebere a lišta se vrátí. Obal úvodu je vysoký
+            // Scéna v úvodu se zmenší (raz-dnes-nizka), když by se s ní úvod nevešel bez posouvání nebo kvůli ní zmizela spodní lišta
+            // (app.js placeBar ji schová, když by se obsah s ní nevešel); lišta se pak vrátí. Obal úvodu je vysoký
             // jako #app-content a obsah navíc přetéká: měří se scrollHeight obalu, ne posunutý náběh fade-in.
-            const hero = view === 'intro' ? wrap.querySelector('.hra-hero') : null;
+            const hero = view === 'intro' ? wrap.querySelector('[data-raz-scena]') : null;
             const bar = document.getElementById('app-nav');
-            if (hero && hero.offsetHeight && (wrap.scrollHeight > deps.appContent.clientHeight + 1 || (bar && bar.classList.contains('hidden')))) {
-                hero.remove();
+            if (hero && hero.offsetHeight && !hero.classList.contains('raz-dnes-nizka') && (wrap.scrollHeight > deps.appContent.clientHeight + 1 || (bar && bar.classList.contains('hidden')))) {
+                hero.classList.add('raz-dnes-nizka');
                 deps.updateControlsUI();
             }
             if (view === 'intro') wrap.addEventListener('change', onChange);
@@ -628,14 +739,14 @@
             view = 'loading';
             render();
             try {
-                const rng = Math.random;
                 let made = null;
                 for (let attempt = 0; attempt < 6 && !made; attempt++) {
-                    const topicId = settings.topic === 'mix' ? TOPIC_IDS[Math.floor(rng() * TOPIC_IDS.length)] : settings.topic;
-                    const specs = specsFor(topicId);
-                    const specId = settings.topic !== 'mix' && settings.spec && attempt === 0 ? settings.spec : specs[Math.floor(rng() * specs.length)].id;
-                    const { items, ctx } = await loadItems(topicId);
-                    made = makeRound({ spec: specId, items, level: settings.level, rng, ctx, mode: 'practice' });
+                    const specId = settings.spec && attempt === 0 ? settings.spec : pickSpec({ groups: settings.groups, level: settings.level, recent });
+                    const spec = SPEC_BY_ID.get(specId);
+                    const { items, ctx } = spec.own ? { items: [], ctx: null } : await loadItems(spec.topic);
+                    made = makeRound({ spec: specId, items, level: settings.level, ctx, mode: 'practice' });
+                    recent.push(specId);
+                    if (recent.length > 12) recent.shift();
                 }
                 if (mine !== token) return;
                 if (!made) throw new Error('Karty nejde sestavit');
@@ -778,11 +889,10 @@
             step(Number(button.dataset.pos), event.key === 'ArrowUp' ? -1 : 1);
         };
         const onChange = (event) => {
+            if (event.target.id !== 'sorting-spec') return;
             const state = load();
-            if (event.target.id === 'sorting-topic') save({ ...state, last: { ...state.last, topic: event.target.value, spec: '' } });
-            else if (event.target.id === 'sorting-spec') save({ ...state, last: { ...state.last, spec: event.target.value } });
-            else return;
-            render({ focus: `#${event.target.id}`, top: false });
+            save({ ...state, last: { ...state.last, spec: event.target.value } });
+            render({ focus: '#sorting-spec', top: false });
         };
 
         const actions = {
@@ -792,9 +902,15 @@
             // Řádek Řazení dne na záložce Dnes: rovnou kolo (nebo výsledek), bez úvodu
             'sorting-today': () => { if (deps.isLoading && deps.isLoading()) return; stopDrag(); fromHome = true; startDaily(); },
             'sorting-start': () => startPractice(),
+            'sorting-group': (button) => {
+                const state = load();
+                const id = button.dataset.group || '';
+                save({ ...state, last: { ...state.last, groups: id ? toggleGroup(state.last.groups, id) : [], spec: '' } });
+                render({ focus: `[data-action="sorting-group"][data-group="${id}"]`, top: false });
+            },
             'sorting-level': (button) => {
                 const state = load();
-                if (!LEVELS[button.dataset.level]) return;
+                if (!LEVEL_IDS.includes(button.dataset.level)) return;
                 save({ ...state, last: { ...state.last, level: button.dataset.level } });
                 render({ focus: `[data-level="${button.dataset.level}"]`, top: false });
             },
@@ -819,8 +935,8 @@
     };
 
     return {
-        KEY, ART, LEVELS, LEVEL_IDS, XP_PER_CARD, FIRST_TRY_XP, DAILY_XP_CAP, DAILY_XP, DAILY_FIRST_XP, DAILY_SPECS, DAILY_LEVEL, TOPIC_IDS,
-        SPEC_BY_ID, specsFor, specLabel, dirOf, dailySpecId, apart, chooseCards, makeRound, dailyRound, placedCount,
+        KEY, ART, LEVELS, LEVEL_IDS, XP_PER_CARD, FIRST_TRY_XP, DAILY_XP_CAP, DAILY_XP, DAILY_FIRST_XP, DAILY_SPECS, DAILY_LEVEL, DAILY_PLANS, TOPIC_IDS, GROUPS,
+        SPEC_BY_ID, OWN_SPECS, hasKnown, dailyPlan, dailyLevel, dailyOrder, cleanGroups, toggleGroup, groupTopics, pickSpec, specsFor, specLabel, dirOf, dailySpecId, apart, chooseCards, makeRound, dailyRound, placedCount,
         freePositions, movedOrder, moveCard, stepCard, swapCards, neighbour, check,
         parse, forDay, xpLeftToday, dailyDone, dailyStreak, restorePlay, savePlay, finish, homeView, rowText,
         introHtml, playHtml, doneHtml, createController

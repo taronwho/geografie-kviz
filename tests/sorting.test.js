@@ -104,6 +104,99 @@ test('Řazení dne: stejné pro všechny, střídá vlastnosti, dva dny po sobě
     for (const day of days) assert.ok(await Sorting.dailyRound(day, loadItems), day);
 });
 
+test('Řazení dne od 27. 12. 2026: 51 druhů jen ze známých věcí, sousední dny jiné téma, starší dny beze změny', async () => {
+    const loadItems = async (topic) => ({ items: items(topic), ctx: null });
+    const START = '2026-12-27';
+    const plan = Sorting.DAILY_PLANS[0];
+    assert.equal(plan.from, START);
+    assert.equal(new Set(plan.specs).size, plan.specs.length);
+    assert.equal(plan.specs.length, 51, 'druh se vrátí nejdřív za 51 dní');
+    // Dny před začátkem dál podle původního seznamu (archiv)
+    assert.equal(Sorting.dailyPlan('2026-12-26'), null);
+    assert.equal(Sorting.dailyLevel('2026-12-26'), 'medium');
+    const number = (day) => Date.parse(`${day}T00:00:00Z`) / 86400000;
+    assert.equal(Sorting.dailySpecId('2026-12-26'), Sorting.DAILY_SPECS[number('2026-12-26') % Sorting.DAILY_SPECS.length]);
+    const topicOf = (id) => Sorting.SPEC_BY_ID.get(id).topic;
+    assert.notEqual(topicOf(Sorting.dailySpecId('2026-12-26')), topicOf(plan.specs[0]));
+    plan.specs.forEach((id, i) => {
+        const spec = Sorting.SPEC_BY_ID.get(id);
+        assert.ok(spec && Sorting.hasKnown(spec), id);
+        assert.notEqual(topicOf(id), topicOf(plan.specs[(i + 1) % plan.specs.length]), `${id}: další den jiné téma`);
+        assert.ok(Sorting.rowText(spec).length <= 29, `${id}: text řádku na Dnes ${Sorting.rowText(spec)}`);
+    });
+    const { KNOWN } = require('../serad-zname.js');
+    const sets = new Set();
+    for (let i = 0; i < 4 * 51; i++) {
+        const day = new Date((number(START) + i) * 86400000).toISOString().slice(0, 10);
+        const round = await Sorting.dailyRound(day, loadItems);
+        assert.equal(round.spec, plan.specs[i % 51], `${day}: druh dne se sestavil`);
+        assert.equal(round.items.length, 6, day);
+        if (KNOWN[round.spec]) assert.ok(round.items.every(card => KNOWN[round.spec].has(card.id)), `${day}: jen vybrané známé položky`);
+        const values = round.correct.map(index => round.items[index].value);
+        for (let k = 1; k < values.length; k++) assert.ok(round.dir === 'desc' ? values[k - 1] > values[k] : values[k - 1] < values[k], day);
+        assert.equal(new Set(round.items.map(card => card.label)).size, 6, `${day}: ukázané hodnoty se liší (${round.items.map(card => card.label)})`);
+        assert.ok(round.items.every(card => !/undefined|NaN|\(/.test(card.label)), day);
+        sets.add(`${round.spec}|${round.items.map(card => card.id).sort()}`);
+    }
+    assert.ok(sets.size > 190, `stejná šestice se vrací jen výjimečně (${sets.size} z 204)`);
+});
+
+test('Řazení dne a Váhy dne: stejná věc není v ten den ani den vedle', () => {
+    const Vahy = require('../vahy.js');
+    if (!Vahy.dailySpecId) return;
+    const same = { 'znam-zvirata': /hmotnost|vaha|zvirata/, 'zemepis-stat-rozloha': /stat.*rozloha/, 'zemepis-stat-obyvatele': /stat.*obyvatel/, 'zemepis-hora-vyska': /hora/, 'zemepis-reka-delka': /reka/ };
+    const number = Date.parse('2026-12-27T00:00:00Z') / 86400000;
+    const dayAt = (i) => new Date((number + i) * 86400000).toISOString().slice(0, 10);
+    for (let i = 0; i < 340; i++) {
+        const match = same[Sorting.dailySpecId(dayAt(i))];
+        if (match) for (const near of [-1, 0, 1]) if (i + near >= 0) assert.doesNotMatch(String(Vahy.dailySpecId(dayAt(i + near))), match, dayAt(i));
+    }
+});
+
+test('vlastní známé věci: čísla, názvy a odkazy na popis platí', () => {
+    const byId = {};
+    for (const spec of Sorting.OWN_SPECS) {
+        assert.ok(spec.own.length >= 8, `${spec.id}: ${spec.own.length} položek`);
+        assert.equal(new Set(spec.own.map(item => core.normalizeAnswer(item.n))).size, spec.own.length, spec.id);
+        const known = byId[spec.topic] || (byId[spec.topic] = new Set(items(spec.topic).map(item => item.q)));
+        for (const item of spec.own) {
+            assert.ok(Number.isFinite(item.f.v), `${spec.id} ${item.n}`);
+            assert.ok(!item.link || known.has(item.link), `${spec.id} ${item.n}: odkaz`);
+            assert.ok(!/…|\.\.\./.test(item.n), item.n);
+        }
+    }
+});
+
+test('volná hra: okruhy se dají skládat, lehká jen ze známých, druhy se neopakují', () => {
+    const topics = new Set(Sorting.GROUPS.flatMap(group => group.topics));
+    assert.deepEqual([...topics].sort(), [...Sorting.TOPIC_IDS].sort(), 'každé téma patří do okruhu');
+    assert.deepEqual(Sorting.toggleGroup([], 'film'), ['film']);
+    assert.deepEqual(Sorting.toggleGroup(['film'], 'zvirata'), ['zvirata', 'film'], 'pevné pořadí');
+    assert.deepEqual(Sorting.toggleGroup(['film'], 'film'), [], 'bez okruhu = vše');
+    assert.deepEqual(Sorting.cleanGroups(Sorting.GROUPS.map(group => group.id)), [], 'všechny = vše');
+    // Dřívější uložená volba jednoho tématu
+    assert.deepEqual(Sorting.parse({ last: { topic: 'zemepis', spec: 'zemepis-hora-vyska', level: 'hard' } }).last, { groups: ['zemepis'], spec: 'zemepis-hora-vyska', level: 'hard' });
+    assert.equal(Sorting.parse({ last: { groups: ['zemepis', 'film'], spec: 'zemepis-hora-vyska' } }).last.spec, '', 'druh jen u jednoho okruhu');
+    for (const level of Sorting.LEVEL_IDS) {
+        for (const groups of [[], ['film'], ['zvirata', 'sport'], ['stavby']]) {
+            const allowed = Sorting.groupTopics(groups);
+            const recent = [];
+            const rng = seeded(`${level}${groups}`);
+            for (let i = 0; i < 40; i++) {
+                const id = Sorting.pickSpec({ groups, level, recent, rng });
+                const spec = Sorting.SPEC_BY_ID.get(id);
+                assert.ok(allowed.includes(spec.topic), id);
+                if (level === 'easy') assert.ok(Sorting.hasKnown(spec), id);
+                assert.notEqual(id, recent[recent.length - 1], 'dvakrát po sobě ne');
+                if (!groups.length) { assert.ok(!recent.includes(id), id); if (recent.length) assert.notEqual(spec.topic, topicOfId(recent[recent.length - 1])); }
+                recent.push(id);
+                if (recent.length > 12) recent.shift();
+            }
+        }
+    }
+    function topicOfId(id) { return Sorting.SPEC_BY_ID.get(id).topic; }
+});
+
 test('XP: volná hra 2 za kartu a 4 napoprvé s denním stropem 60, Řazení dne 20 + 10 jednou denně; série a rozehraný den', () => {
     const day = '2026-11-26';
     const round = (extra) => ({ ...Sorting.makeRound({ spec: 'zemepis-reka-delka', items: items('zemepis'), level: 'medium', rng: seeded('r') }), done: true, ...extra });
@@ -143,7 +236,7 @@ test('XP: volná hra 2 za kartu a 4 napoprvé s denním stropem 60, Řazení dne
     const forged = Sorting.parse({ play: { ...saved.play, locked: saved.play.locked.map(() => true) } });
     assert.deepEqual(Sorting.restorePlay(forged, fresh).locked, playing.locked, 'zamknout se dá jen správná karta');
     // Poškozený stav nevadí
-    assert.deepEqual(Sorting.parse('x').last, { topic: 'mix', spec: '', level: 'medium' });
+    assert.deepEqual(Sorting.parse('x').last, { groups: [], spec: '', level: 'medium' });
     assert.equal(Sorting.parse({ last: { topic: 'neco', spec: 'x', level: 'nejtezsi' } }).last.level, 'medium');
 });
 
@@ -174,10 +267,12 @@ test('řádek Řazení dne na záložce Dnes: nehrané, rozehrané a seřazené 
 });
 
 test('HTML: úvod, hra a výsledek bez vložených stylů, s popisky pro čtečku a hodnotami až na konci', () => {
-    const ui = { uiArt: (name, cls) => `<img src="icons/topics/${name}.webp" class="${cls}" alt="">`, style: { button: 'bg-brand-700', text: 'text-brand-700', on: 'border-brand-500' }, card: 'card', cardTitle: 'title', picked: null, live: '', xpHtml: '', day: '2026-11-26', topics: [{ id: 'zemepis', title: 'Zeměpis' }], streak: 0 };
+    const ui = { uiArt: (name, cls) => `<img src="icons/topics/${name}.webp" class="${cls}" alt="">`, style: { button: 'bg-brand-700', text: 'text-brand-700', on: 'border-brand-500' }, card: 'card', cardTitle: 'title', picked: null, live: '', xpHtml: '', day: '2026-11-26', streak: 0 };
     const intro = Sorting.introHtml(Sorting.parse(null), ui);
     assert.match(intro, /Řazení dne/);
-    assert.match(intro, /id="sorting-topic"/);
+    assert.equal((intro.match(/data-action="sorting-group"/g) || []).length, Sorting.GROUPS.length + 1, 'Vše a okruhy');
+    assert.match(intro, /id="sorting-spec"[^>]*disabled/);
+    assert.match(Sorting.introHtml(Sorting.parse({ last: { groups: ['sport'] } }), ui), /id="sorting-spec" aria-label="[^"]+" class="[^"]+" ><option/);
     assert.match(intro, /data-action="sorting-level" data-level="hard"/);
     const round = Sorting.makeRound({ spec: 'zemepis-hora-vyska', items: items('zemepis'), level: 'hard', rng: seeded('html') });
     const play = Sorting.playHtml(round, ui);
@@ -188,6 +283,11 @@ test('HTML: úvod, hra a výsledek bez vložených stylů, s popisky pro čtečk
     for (const card of round.items) assert.ok(done.includes(core.escapeHtml(card.label)), card.label);
     assert.match(done, /Seřazeno napoprvé!/);
     assert.match(done, /sort-reveal sort-d7/);
+    // Vlastní karta bez popisu není tlačítko
+    const own = Sorting.makeRound({ spec: 'znam-hlasitost', items: [], level: 'zname', rng: seeded('zvuky') });
+    const ownDone = Sorting.doneHtml({ ...own, done: true, attempts: 2, locked: own.locked.map(() => true), order: [...own.correct] }, ui);
+    assert.equal((ownDone.match(/data-action="item-info"/g) || []).length, own.items.filter(card => card.link).length);
+    assert.doesNotMatch(ownDone, /Klepnutím na knihu/);
     for (const html of [intro, play, done]) assert.doesNotMatch(html, /style=/);
 });
 
@@ -198,8 +298,12 @@ test('napojení: index.html, service worker, nasazení, Tailwind, ikony, styly, 
     assert.match(read('sw.js'), /'sorting\.js'/);
     assert.match(read('.github/workflows/pages.yml'), /\bsorting\.js\b/);
     assert.match(read('tailwind.config.js'), /'\.\/sorting\.js'/);
+    // Známé věci se načtou před hrou a jsou všude, kde hra
+    assert.ok(index.indexOf('src="serad-zname.js"') > 0 && index.indexOf('src="serad-zname.js"') < index.indexOf('src="sorting.js"'));
+    for (const file of ['sw.js', '.github/workflows/pages.yml', 'tailwind.config.js']) assert.ok(read(file).includes('serad-zname.js'), file);
+    for (const name of ['kniha-0', 'kniha-6', 'knihovna', 'knihovnik', 'knihovnik-hlava']) assert.ok(fs.existsSync(path.join(ROOT, `icons/razeni/${name}.webp`)), name);
     const icons = read('icons.js');
-    for (const icon of ['chevron-up', 'chevron-down', 'lock', 'list-ordered', 'calendar-days', 'shuffle']) assert.ok(icons.includes(`"${icon}":`), icon);
+    for (const icon of ['chevron-up', 'chevron-down', 'check', 'library', 'paw-print', 'utensils', 'flask-conical', 'cog', 'building-2', 'palette', 'music', 'film', 'trophy', 'landmark', 'globe', 'list-ordered', 'calendar-days', 'shuffle']) assert.ok(icons.includes(`"${icon}":`), icon);
     const styles = read('styles.css');
     for (const cls of ['sort-snap', 'sort-nudge', 'sort-reveal', 'sort-lift', 'sort-d7']) assert.ok(styles.includes(cls), cls);
     const app = read('app.js');
