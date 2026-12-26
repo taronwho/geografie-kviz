@@ -25,7 +25,7 @@ test('barvy: super vzácní tvorové všechny, sovy jen původní, své skutečn
     for (const sp of SUPER) {
         const list = Nest.colorsFor(sp);
         // 11 běžných (od 30. 11. 2026 i Slunečná, Mandarinková, Tyrkysová, Růžová, Čokoládová, Popelavá), 2 vzácné, třpytivá, případně vzor
-        assert.ok(list.length >= 14 && list.length <= 16, `${sp}: ${list.length}`);
+        assert.ok(list.length >= 14 && list.length <= (['lochneska', 'jednorozec'].includes(sp) ? 18 : 16), `${sp}: ${list.length}`);
         for (const tier of ['bezne', 'vzacne', 'trpytiva']) assert.ok(list.some(id => Nest.COLORS[id].tier === tier), `${sp} ${tier}`);
         for (const id of list) assert.notEqual(Nest.COLORS[id].ready, false, `${sp} ${id}`);
         assert.ok(!list.some(id => Nest.COLORS[id].owl), `${sp}: barvy sov ne`);
@@ -55,6 +55,12 @@ test('určení barvy: deterministicky ze semínka, asi 70 % běžné, 25 % vzác
     const robot = roll(creature({ sp: 'robot', eg: { s: 'kovove', c: 'kremova' } }));
     assert.equal(share(robot, id => Nest.COLORS[id].tier === 'vzor' && !Nest.COLORS[id].only.includes('robot')), 0, 'cizí vzor ne');
     assert.ok(robot.includes('plechova'), 'vlastní vzor robota');
+    // Tři vzory (Lochneska, jednorožec) dohromady stejně často jako jediný vzor ostatních a každý zhruba stejně
+    const vz = (sp, s) => roll(creature({ sp, eg: { s, c: 'kremova' } }), 30000).filter(id => Nest.COLORS[id].tier === 'vzor');
+    const jeden = vz('dracek', 'supinate').length;
+    const tri = vz('jednorozec', 'opalove');
+    assert.ok(jeden > 500 && Math.abs(tri.length / jeden - 1) < 0.2, `vzory ${tri.length} proti ${jeden}`);
+    for (const id of ['opalova', 'hvezdnata', 'kvetova']) assert.ok(share(tri, x => x === id) > 0.27, id);
     // Sova (oddíl 27): jen své formy a Měsíční (podrobně tests/nest-sovy-formy.test.js)
     for (const col of roll(creature({ sp: 'pustik', eg: { s: 'ovalne-hladke', c: 'modra' } }), 500)) assert.ok(['puvodni', 'seda', 'rezava', 'mesicni'].includes(col), col);
 });
@@ -408,7 +414,7 @@ test('obrázky: vzhled druh~barva vede na přebarvené obrázky ve stejném rám
     // docs/obrazky/99, 350 souborů a asi 3 MiB na druh, dohromady 23,8 MiB), celkem asi 178,4 MiB. Hráč stahuje jen barvu svého tvora.
     // 200 MiB: od 23. 12. 2026 kvůli opraveným křídlům a přebarvení (docs/obrazky/83-prebarveni.md, Velikost složky): zachovaný obrys, zobák
     // a oči i celá zvednutá křídla soubory zvětší, po všech křídlech celkem asi 176 MiB. Hráč dál stahuje jen svého tvora.
-    // 225 MiB: od 25. 12. 2026 osm vzácných ptáků s pestrými vejci (alkoun, drozd, cetie, emu, tinama, sokol, kulík, vlhovec; oddíl 113,
-    // ~26 MiB pro všech 8 druhů ve všech barvách a vrstvách), celkem asi 203,4 MiB. Hráč dál stahuje jen barvu svého tvora.
+    // 225 MiB: od 25. 12. 2026 Lochneska a jednorožec (oddíl 115) a osm vzácných ptáků s pestrými vejci (alkoun, drozd, cetie, emu, tinama, sokol, kulík, vlhovec; oddíl 117,
+    // ~26 MiB pro všech 8 druhů ve všech barvách a vrstvách), celkem asi 215,4 MiB. Hráč dál stahuje jen barvu svého tvora.
     assert.ok(total < 225 * 1024 * 1024, `icons/hnizdo/barvy celkem ${total} B`);
 });

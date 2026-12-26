@@ -47,7 +47,7 @@ test('Namíchat proti botům: každá z 28 ostatních karet i každý půjčovan
     assert.equal(Object.values(groups).flat().length, 28 + Balicek.BORROW.length);
     // I mezi cenami je šance podobná, levných a drahých tvorů nepřijde výrazně méně
     const share = (list) => list.reduce((s, x) => s + x, 0) / list.length / N;
-    for (const name of ['levny', 'stredni', 'drahy']) assert.ok(Math.abs(share(groups[name]) - 12 / 58) < 0.03, `${name}: ${share(groups[name])}`);
+    for (const name of ['levny', 'stredni', 'drahy']) assert.ok(Math.abs(share(groups[name]) - 12 / Balicek.BORROW.length) < 0.03, `${name}: ${share(groups[name])}`);
 });
 
 test('Namíchat: sestava je vždycky hotová a hratelná a dvě po sobě se liší, proti botům i proti lidem', () => {

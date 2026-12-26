@@ -246,6 +246,9 @@
         garuda: { name: 'Pták z rodu Garudů', short: 'Garuda', say: 'Garuda', tier: 'super', kind: 'pohadka', g: 'm', wings: true, fact: 'Obří sluneční pták z indických bájí, kterého ctí hinduisté i buddhisté. Podle Mahábháraty se líhl celá staletí a na svět přišel zářivý jako oheň. V buddhistických příbězích jsou garudové celý rod obřích ptáků. Garudu mají ve státním znaku Indonésie i Thajsko.' },
         aruna: { name: 'Aruna, pták úsvitu', short: 'Aruna', say: 'Aruna', tier: 'super', kind: 'pohadka', g: 'm', wings: true, fact: 'V indických bájích netrpělivá Vinatá po pěti stech letech rozbila jedno ze dvou vajec. Vylíhl se z něj Aruna, který ještě neměl dorostlé nohy. Stal se vozatajem Slunce a jeho záře jsou ranní červánky. Druhé vejce nechala Vinatá v klidu dozrát.' },
         cikavac: { name: 'Cikavac', short: 'Cikavac', say: 'cikavac', tier: 'super', kind: 'pohadka', g: 'm', wings: true, fact: 'Bájný pták ze srbských pověstí s dlouhým zobákem a vakem jako pelikán. Líhl se z vejce černé slepice, které člověk nosil čtyřicet dní v podpaží. V noci pak svému pánovi nosil med z cizích úlů. Ve skutečnosti nikdy nežil.' },
+        // Lochneska a jednorožec (25. 12. 2026, schéma 118, docs/sovicka/121-lochneska-jednorozec.md): první tvorové s třemi vzory
+        lochneska: { name: 'Lochneská příšera', short: 'Lochneska', say: 'Lochneska', tier: 'super', kind: 'pohadka', g: 'f', wings: false, fact: 'Bájná obyvatelka skotského jezera Loch Ness, říká se jí Nessie. Slavná je od roku 1933. Nejznámější snímek z roku 1934 byl podvrh: krk s hlavou stál na hračce ponorky. Skutečnou příšeru v jezeře nikdo nenašel.' },
+        jednorozec: { name: 'Jednorožec', short: 'Jednorožec', say: 'jednorožec', tier: 'super', kind: 'pohadka', g: 'm', wings: false, fact: 'Bájný kůň s jedním rohem na čele. Ve středověku lidé věřili, že jeho roh očistí vodu od jedu, a místo něj kupovali kly narvalů. Jednorožec je národní zvíře Skotska. Ve skutečnosti nikdy nežil.' },
         // 8 bezobratlých (21. 12. 2026, schéma 93, Gemini Batch): do 24. 12. 2026 super vzácní z vlastních vajec, teď ze vzácného vejce
         // s pohádkovými barvami (bug, docs/sovicka/97-bezobratli-vzacni.md). Anax imperator je česky šídlo královské.
         vazka: { paint: true, name: 'Šídlo královské', short: 'Vážka', say: 'vážka', tier: 'vzacne', bug: true, g: 'f', wings: true, fact: 'Jedna z našich největších a nejobratnějších vážek. Jako larva žije pod vodou i dva roky a teprve pak se promění v bleskurychlého letce. Umí létat i pozpátku a její složené oči zabírají skoro celou hlavu.' },
@@ -514,6 +517,8 @@
         // Vejce věků (Garuda, nebo Aruna): alt = kdo se vylíhne, když mu hráč pomůže ven dřív, než dozraje (nest-zrani.js)
         veku: { sp: 'garuda', alt: 'aruna', tone: 'zlata', name: 'Vejce věků', hint: 'Rubínový smalt, nad kterým vychází zlaté slunce.', fx: '#e0a12a', legend: true },
         uhlove: { sp: 'cikavac', tone: 'seda', name: 'Uhlové vejce', hint: 'Černé jako uhel, s jantarovou řekou uvnitř.', fx: '#e09a2b', legend: true },
+        hlubinne: { sp: 'lochneska', tone: 'modra', name: 'Hlubinné vejce', hint: 'Hluboký tyrkysový lesk, zlatá spirála a perly.', fx: '#1fa79a', legend: true },
+        opalove: { sp: 'jednorozec', tone: 'ruzova', name: 'Opálové vejce', hint: 'Duhový opál se zlatými větvičkami a květy.', fx: '#e6b9d8', legend: true },
         vazci: { sp: 'vazka', tone: 'zlata', name: 'Vážčí vajíčko', hint: 'Protáhlé, hladké a průsvitné jako jantarové zrnko rýže.', fx: '#47b8c9' },
         svetelkujici: { sp: 'svetluska', tone: 'zlata', name: 'Světélkující vejce', hint: 'Téměř dokonale kulaté a krémové, s jemným nazelenalým jasem uvnitř.', fx: '#d4e157' },
         kokon: { sp: 'tarantule', tone: 'kremova', name: 'Pavoučí kokon', hint: 'Měkký kulatý bílý kokon jemně spletený z hedvábných vláken.', fx: '#9b59b6' },
@@ -609,6 +614,13 @@
         zlatotepana: { name: 'Zlatotepaná', loc: 'zlatotepané', tier: 'vzor', only: ['garuda'], hex: '#d4a02a' },
         perletova: { name: 'Perleťová', loc: 'perleťové', tier: 'vzor', only: ['aruna'], hex: '#e9d3e6' },
         medova: { name: 'Medová', loc: 'medové', tier: 'vzor', only: ['cikavac'], hex: '#e2a024' },
+        // Lochneska a jednorožec mají každý tři vzory: šance na vzor je stejná jako u ostatních, jen se dělí mezi ně (docs/obrazky/115)
+        severska: { name: 'Polární záře', loc: 'polární záře', tier: 'vzor', only: ['lochneska'], hex: '#2fd0a8', noun: true },
+        tartanova: { name: 'Skotský tartan', loc: 'skotského tartanu', tier: 'vzor', only: ['lochneska'], hex: '#2f5a45', noun: true },
+        keltska: { name: 'Keltský poklad', loc: 'keltského pokladu', tier: 'vzor', only: ['lochneska'], hex: '#2a4a9c', noun: true },
+        opalova: { name: 'Opálová', loc: 'opálové', tier: 'vzor', only: ['jednorozec'], hex: '#f0c9dc' },
+        hvezdnata: { name: 'Hvězdná noc', loc: 'hvězdné noci', tier: 'vzor', only: ['jednorozec'], hex: '#4a3f94', noun: true },
+        kvetova: { name: 'Růžová zahrada', loc: 'růžové zahrady', tier: 'vzor', only: ['jednorozec'], hex: '#e0776f', noun: true },
         porcelanova: { name: 'Porcelánová', loc: 'porcelánové', tier: 'vzor', only: ['amfisbaena'], hex: '#e8e4da' },
         // Super vzácní tvorové, kteří vzor neměli (22. 12. 2026, docs/obrazky/93-vzory-super-tvoru.md): pterodaktyl jako dráček
         // z chladnoucí lávy, tučňák s polární září, robot jako stará plechová hračka, raptor v peří bažanta, albatros s vlnou
@@ -1743,7 +1755,12 @@
         const pick = (list, key) => list[Math.floor(rand(seed, `${id}|barva|${key}`) * list.length)];
         const shiny = ready.filter(col => COLORS[col].tier === 'trpytiva' || COLORS[col].tier === 'vzor');
         const rare = ready.filter(col => COLORS[col].tier === 'vzacne');
-        if (r < chance.trpytiva && shiny.length) return pick(shiny, 'trpyt');
+        if (r < chance.trpytiva && shiny.length) {
+            // Víc vzorů druhu (Lochneska, jednorožec) se dělí o stejnou šanci, jakou má jediný vzor ostatních
+            const vzory = shiny.filter(col => COLORS[col].tier === 'vzor');
+            if (vzory.length < 2) return pick(shiny, 'trpyt');
+            return rand(seed, `${id}|barva|trpyt`) < 0.5 ? pick(shiny.filter(col => !vzory.includes(col)), 'trpyt-zlata') : pick(vzory, 'trpyt-vzor');
+        }
         if (r < chance.trpytiva + chance.vzacne && rare.length) return pick(rare, 'vzacna');
         return pickWeighted(colorWeights(c), rand(seed, `${id}|barva|bezna`));
     };
@@ -2300,6 +2317,8 @@
         garuda: ['Kííí-á!', 'K slunci!', 'Vzhůru!', 'Mám čas!'],
         aruna: ['Tjú-lí!', 'Už svítá!', 'Dobré ráno!', 'Na obláček!'],
         cikavac: ['Cik-cik!', 'Med!', 'Mňam!', 'Šup do úlu!'],
+        lochneska: ['Blub!', 'Žbluňk!', 'Skok do vody!', 'Kdo mě fotí?'],
+        jednorozec: ['Íhaha!', 'Cink!', 'Na paseku!', 'Zář!'],
         vazka: ['Bzzz!', 'Nad rákosem!', 'Vzhůru!', 'Rychlý let!'],
         svetluska: ['Blik-blik!', 'Malé světlo!', 'Tichá noc!', 'Jemná záře!'],
         tarantule: ['Ťap-ťap!', 'Měkký kokon!', 'Pst!', 'Osm nožek!'],
@@ -3537,6 +3556,8 @@
         garuda: { hlad: 'maso', nalada: 'zvonecek', fact: 'V bájích je Garuda odvěký nepřítel hadů. I ve skutečné Indii žije dravec, který loví hlavně hady: orlík chocholatý.' },
         aruna: { hlad: 'datle', nalada: 'zrcatko', fact: 'Jméno Aruna je ze sanskrtu a znamená načervenalý, jako obloha těsně před východem slunce.' },
         cikavac: { hlad: 'maliny', nalada: 'bubliny', fact: 'Med vzniká z nektaru květů. Na jednu lžičku medu nasbírá nektar za celý život asi tucet včel.' },
+        lochneska: { hlad: 'rybicka', nalada: 'bubliny', fact: 'V jezeře Loch Ness je víc vody než ve všech jezerech Anglie a Walesu dohromady. Hluboké je přes 220 metrů.' },
+        jednorozec: { hlad: 'mrkev', nalada: 'zvonecek', fact: 'Narval má dlouhý stočený kel, který vypadá jako roh jednorožce. Je to zub a může měřit až tři metry.' },
         vazka: { hlad: 'brouci', nalada: 'bubliny', fact: 'Vážky mají jedny z nejostřejších očí v hmyzí říši a dokážou za letu lovit drobné mušky s neuvěřitelnou přesností.' },
         svetluska: { hlad: 'zizalky', nalada: 'zrcatko', fact: 'Světlo světlušek nehřeje: skoro všechna energie se mění přímo na světlo, zatímco žárovka většinu ztratí jako teplo.' },
         tarantule: { hlad: 'brouci', nalada: 'klubicko', fact: 'Sklípkan barevný mění během růstu barvu: mláďata jsou zářivě modrá, dospělci mají tyrkysovou hlavu a purpurový zadeček.' },
@@ -4081,6 +4102,8 @@
         garuda: { name: 'Křídla jako slunce', text: 'Sletí z himálajského štítu s masíčkem a 3 peříčky.', brings: 'masíčko a 3 peříčka', gift: { f: 3, i: { maso: 1 } } },
         aruna: { name: 'Vozataj úsvitu', text: 'Přiveze s ranními červánky datle a 3 peříčka.', brings: 'datle a 3 peříčka', gift: { f: 3, i: { datle: 1 } } },
         cikavac: { name: 'Noční let pro med', text: 'Přinese ve vaku sladkou malinovou kuličku a 3 peříčka.', brings: 'malinovou kuličku a 3 peříčka', gift: { f: 3, i: { maliny: 1 } } },
+        lochneska: { name: 'Vlna z hlubin', text: 'Vyloví z jezera rybičku a 3 peříčka.', brings: 'rybičku a 3 peříčka', gift: { f: 3, i: { rybicka: 1 } } },
+        jednorozec: { name: 'Kouzelný roh', text: 'Najde na pasece mrkvovou kuličku a 3 peříčka.', brings: 'mrkvovou kuličku a 3 peříčka', gift: { f: 3, i: { mrkev: 1 } } },
         vazka: { name: 'Let nad vodou', text: 'Přinese z rákosí misku s brouky a 2 peříčka.', brings: 'misku s brouky a 2 peříčka', gift: { f: 2, i: { brouci: 1 } } },
         svetluska: { name: 'Lucernička', text: 'Posvítí si v noci na cestu a donese žížalky a 2 peříčka.', brings: 'žížalky a 2 peříčka', gift: { f: 2, i: { zizalky: 1 } } },
         tarantule: { name: 'Hedvábný kokon', text: 'Přinese z úkrytu misku s brouky a klubíčko na hraní.', brings: 'misku s brouky a klubíčko', gift: { i: { brouci: 1, klubicko: 1 } } },
@@ -4237,7 +4260,7 @@
         papuchalk: 'PAP', kivi: 'KIV', pav: 'PAV', kolibrik: 'KOL', husa: 'HUS', labut: 'LAB', pelikan: 'PEL', kakadu: 'KAK', ara: 'ARA',
         chameleon: 'CHM', jesterka: 'JES', uzovka: 'UZO', varan: 'VAR', dracek: 'DRA', fenix: 'FNX', axolotl: 'AXO', tucnak: 'TUC', robot: 'ROB',
         raptor: 'RAP', pterodaktyl: 'PTE', albatros: 'ALB', slepice: 'SLE', pstros: 'PST', ptakopysk: 'PTK', hyl: 'HYL', zelvicka: 'ZEL', noh: 'NOH', hipogryf: 'HIP', krtnik: 'KRT', beruska: 'BER', naga: 'NAG',
-        salamandra: 'SAL', kokatrice: 'KOK', wyverna: 'WYV', amfisbaena: 'AMF', garuda: 'GAR', aruna: 'ARU', cikavac: 'CIK',
+        salamandra: 'SAL', kokatrice: 'KOK', wyverna: 'WYV', amfisbaena: 'AMF', garuda: 'GAR', aruna: 'ARU', cikavac: 'CIK', lochneska: 'LOC', jednorozec: 'JED',
         vazka: 'VAZ', svetluska: 'SVE', tarantule: 'TAR', rohac: 'ROH', snek: 'HLE', rumenice: 'RUM', tesarik: 'TES', golias: 'GOL', jezura: 'JEZ',
         havran: 'HAV', krkavec: 'KRK', kareta: 'KAR', chobotnice: 'CHO',
         alkoun: 'ALK', drozd: 'DRZ', cetie: 'CET', emu: 'EMU', tinama: 'TIN', sokol: 'SOK', kulik: 'KLK', vlhovec: 'VLH'

@@ -18,7 +18,7 @@
     'use strict';
     // --- Rod podle krátkého jména na kartě (Beruška ona, Šnek on, Kuřátko ono) ---
     const FEMALE = ['palena', 'pustovka', 'krahujova', 'snezna', 'sykora', 'vlastovka', 'kachna', 'cervenka', 'sojka', 'straka', 'postolka', 'kareta', 'chobotnice', 'husa', 'labut', 'slepice', 'jesterka', 'uzovka', 'zelvicka', 'beruska', 'vazka',
-        'svetluska', 'tarantule', 'rumenice', 'naga', 'salamandra', 'kokatrice', 'wyverna', 'amfisbaena', 'jezura', 'cetie', 'tinama'];
+        'svetluska', 'tarantule', 'rumenice', 'naga', 'salamandra', 'kokatrice', 'wyverna', 'amfisbaena', 'jezura', 'lochneska', 'cetie', 'tinama'];
     const genderOf = (id) => (FEMALE.includes(id) ? 'f' : id === 'kure' || K.EGGS[id] ? 'n' : 'm');
     const FORMS = {
         ho: ['ho', 'ji', 'ho'], mu: ['mu', 'jí', 'mu'], nej: ['něj', 'ni', 'něj'], nem: ['něm', 'ní', 'něm'], sam: ['sám', 'sama', 'samo'], a: ['', 'a', 'o'],
@@ -159,6 +159,7 @@
         garuda: [{ w: 'play', art: 'stat-utok', s: '{zahraj}, vybraný [tvor soupeře|tvůj tvor] ztratí 2 výdrže, plaz a obojživelník 3.', x: 'Po zahrání ztratí vybraný [tvor soupeře|tvůj tvor] 2 výdrže, plaz a obojživelník 3.', d: '{zahraj}, [vybereš|vybere si] jednoho [tvora soupeře|tvého tvora] a ten ztratí 2 výdrže. Když je to plaz nebo obojživelník, ztratí 3 výdrže.' }],
         aruna: [LANTERN],
         cikavac: [{ art: 'stat-vydrz', s: '{konec} vrátí [tvému hrdinovi|hrdinovi soupeře] 2 výdrže.', d: '{konec} vrátí [tvému hrdinovi|hrdinovi soupeře] 2 ztracené výdrže. Víc, než měl na začátku hry, mu nepřidá.' }],
+        jednorozec: [{ w: 'play', art: 'stat-vydrz', s: '{zahraj}, vrátí se každému [tvému tvorovi|tvorovi soupeře] 2 výdrže.', d: '{zahraj}, vrátí se každému [tvému tvorovi|tvorovi soupeře] na poli 2 ztracené výdrže. Kdo žádnou neztratil, nedostane nic.' }],
         kokatrice: [{ calm: true, art: 'stav-spanek', s: 'Tvor, který na {nej} zaútočí, nesmí v příštím tahu útočit.', d: 'Tvor, který na {nej} zaútočí a zůstane na poli, nesmí {jeho} zaútočit.' }],
         jezura: [{ calm: true, art: 'stat-utok', s: 'Tvor, který na {nej} zaútočí, ztratí navíc 1 výdrž.', d: 'Tvor, který na {nej} zaútočí, ztratí 1 výdrž navíc k té, kterou ztratí v boji.' }]
     };
@@ -190,7 +191,7 @@
         jezirko: { art: 'stat-utok', s: `Kachna, labuť, ledňáček, axolotl a vážka mají útok o 1 vyšší.${BOTH}` },
         prales: {
             art: 'stat-utok', s: `Tvorové, kteří se umějí skrýt, mají útok o 1 vyšší.${BOTH}`,
-            d: `Výreček, sovice sněžná, cetie, kivi, chameleon, tesařík, krtník a ptakopysk mají útok o 1 vyšší, i když zrovna nejsou skrytí.${BOTH}`
+            d: `Výreček, sovice sněžná, cetie, kivi, chameleon, tesařík, krtník, Lochneska a ptakopysk mají útok o 1 vyšší, i když zrovna nejsou skrytí.${BOTH}`
         },
         zidka: { art: 'skupina-plazi', s: `Každý plaz a obojživelník má útok o 1 vyšší.${BOTH}`, d: `Každý plaz a obojživelník na poli má útok o 1 vyšší. Na kartě má znak ještěrky.${BOTH}` },
         dub: { art: 'skupina-sovy', s: `Každá sova má výdrž o 1 vyšší.${BOTH}`, d: `Každá sova na poli má výdrž o 1 vyšší. Na kartě má znak sovy.${BOTH}` },

@@ -44,9 +44,10 @@
         playfair: { family: 'Playfair Display', file: 'playfair-display', weight: '400 900', style: 'normal' },
         playfairItalic: { family: 'Playfair Display', file: 'playfair-display-italic', weight: '400 900', style: 'italic' },
         fraktur: { family: 'UnifrakturMaguntia', file: 'unifrakturmaguntia', weight: '400', style: 'normal', ext: false },
-        lilita: { family: 'Lilita One', file: 'lilita-one', weight: '400', style: 'normal' },
+        // Lilita One a Fredoka nemají č, ď, ě, ň, ř, ť, ů (jména se kreslila napůl náhradním písmem), od 25. 12. 2026 je zastupuje Baloo 2
+        lilita: { family: 'Baloo 2', file: 'baloo-2', weight: '800', style: 'normal' },
         jetbrains: { family: 'JetBrains Mono', file: 'jetbrains-mono', weight: '400 800', style: 'normal' },
-        fredoka: { family: 'Fredoka', file: 'fredoka', weight: '400 700', style: 'normal' },
+        fredoka: { family: 'Baloo 2', file: 'baloo-2', weight: '400 800', style: 'normal' },
         comfortaa: { family: 'Comfortaa', file: 'comfortaa', weight: '400 700', style: 'normal' },
         dancing: { family: 'Dancing Script', file: 'dancing-script', weight: '400 700', style: 'normal' },
         chakra: { family: 'Chakra Petch', file: 'chakra-petch-medium', weight: '500', style: 'normal' },

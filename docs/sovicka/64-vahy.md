@@ -61,6 +61,7 @@ o 20 větší než zaokrouhlená odchylka nejlepší kombinace (`isTrefa`).
   má všechny vlastnosti a že v každém okně délky počtu okruhů (i přes hranici plánů) jsou různé okruhy.
 - **Volná hra** (`practiceRound`): téma nebo mix, obtížnost jako u Řazení. Zadání vzniká ze semínka (`practiceSeed`), takže
   rozehraná hra jde po zavření aplikace obnovit (`resumeRound`).
+  U Všech témat se nejdřív losuje téma (všechna mají stejnou šanci), pak vlastnost, a další kolo nikdy nevezme stejné téma jako minulé (od 25. 12. 2026, `pickSpec` s `avoid`). Dohraná vlastnost se už neukládá jako vybraná.
 
 | Obtížnost | Karet | Položky | Čísla karet |
 |---|---|---|---|

@@ -83,6 +83,7 @@
     const Obor = window.MudrlantObor || null;
     // Otázka „Ukaž na mapě“ (question-map.js); bez skriptu se hraje bez ní
     const MapQuestion = window.MudrlantMapQuestion || null;
+    const MapaHraUi = MapQuestion && window.MudrlantMapaHra && window.MudrlantHadejUi && window.MudrlantMapaHraUi ? window.MudrlantMapaHraUi : null;
     // Číselné otázky Seřaď a Odhadni číslo (numeric-questions.js); bez skriptu jen nejsou
     const Numeric = window.MudrlantNumeric || null;
     // Časové souvislosti (time-questions.js): Co bylo dřív, Mohli se potkat, Za života…; bez skriptu nebo dat jen nejsou
@@ -233,8 +234,9 @@
     // 100 = Osm běžných ptáků (červenka, stehlík, sojka, straka, strakapoud, holub hřivnáč, brhlík, poštolka) v katalogu Hnízda.
     // 104 = Naplánovaný dárek od Mudrlanta (dev_nest_grant s p_when) a širší obsah dárků (skutečná vejce, všechny balíčky karet, tvor v balíčku).
     // 115 = Garuda, Aruna a cikavac v katalogu Hnízda, domovy Štít nad oblaky a Kvetoucí včelín.
-    // 117 = Osm vzácných ptáků s pestrými vejci (alkoun, drozd, cetie, emu, tinama, sokol, kulík, vlhovec) v katalogu Hnízda.
-    const REQUIRED_SCHEMA = 117;
+    // 118 = Lochneska a jednorožec v katalogu Hnízda, domovy Zátoka u jezera a Kouzelná paseka.
+    // 119 = Osm vzácných ptáků s pestrými vejci (alkoun, drozd, cetie, emu, tinama, sokol, kulík, vlhovec) v katalogu Hnízda.
+    const REQUIRED_SCHEMA = 119;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)
     const HISTORY_SIZE = 1500;
     const REQUEST_TIMEOUT = 12000;
@@ -3267,7 +3269,7 @@
                 <button type="button" data-chooser-play class="flex w-full items-center justify-center gap-2 rounded-[1.2rem] py-3.5 text-xl font-black text-white shadow-lg transition-all active:scale-95 short:py-2 tiny:py-1.5 ${style.button} btn-3d">
                     <i data-lucide="play" class="h-6 w-6"></i> Hrát
                 </button>
-                ${modeChooserButtons(Boolean(MapQuestion && (isMix || MAP_TOPICS.includes(chooser.topic))))}
+                ${modeChooserButtons(Boolean(mapaCtl && (isMix || MAP_TOPICS.includes(chooser.topic))))}
                 </div>
                 <div class="mb-1.5 mt-2 flex items-center justify-between short:mb-1 short:mt-1">
                     <h3 class="${SETTINGS_HEADING}">${isMix ? 'Témata' : 'Kategorie'}</h3>
@@ -3327,10 +3329,10 @@
                 markSeen(pick.kind === 'mix' ? 'mix' : pick.topic);
                 startPractice(pick.kind === 'mix' ? { kind: 'mix' } : { kind: 'topic', topic: pick.topic });
             } else if (event.target.closest('[data-chooser-map]')) {
-                // Ukaž na mapě: jen otázky na mapě z místa (Zeměpis, Sport) nebo z obou v Mixu
+                // Na mapě: úvod výpravy s předvybranými okruhy tématu (v Mixu s naposledy zvolenými)
                 const pick = chooser;
                 closeChooser();
-                startPractice({ kind: 'map', topic: pick.kind === 'topic' && MAP_TOPICS.includes(pick.topic) ? pick.topic : null });
+                mapaCtl.open({ topic: pick.kind === 'topic' && MAP_TOPICS.includes(pick.topic) ? pick.topic : null });
             } else if (event.target.closest('[data-chooser-mode]')) {
                 // Bleskovka a Přežití s vybraným tématem (kategoriemi) nebo mixem: úvod s pravidly a rekordy
                 const pick = chooser;
@@ -3404,6 +3406,7 @@
         if (screen === 'duel' && duelCtl()) return { ...duelCtl().place(), topic: null };
         if (screen === 'hadej-co' && hadejCoCtl) return { ...hadejCoCtl.place(), topic: null };
         if (screen === 'hadej-kde' && hadejKdeCtl) return { ...hadejKdeCtl.place(), topic: null };
+        if (screen === 'mapa-hra' && mapaCtl) return { ...mapaCtl.place(), topic: null };
         if (screen === 'puzzle' && puzzleCtl) return { ...puzzleCtl.place(), topic: null };
         if (screen === 'nest' && nestCtl) return { ...nestCtl.place(), topic: null };
         // Úvod: sova z loga, název a dnešní datum
@@ -3424,7 +3427,7 @@
         if (mode === 'quiz') return { icon: topic.icon, text: quiz && quiz.archive ? `Archiv · ${shortDay(quiz.day)} · ${quizIndex + 1}/${DailyQuiz.QUESTIONS}` : `Kvíz dne · ${quizIndex + 1}/${DailyQuiz.QUESTIONS}`, topic };
         if (mode === 'vikend' && weekendCtl) return weekendCtl.place();
         if (pool.kind === 'mistakes') return { icon: 'repeat', art: 'chyby', text: `Procvičování chyb · ${loadMistakes().length}`, topic };
-        if (pool.kind === 'map') return { icon: 'crosshair', art: 'rezim-mapa', text: `Ukaž na mapě · ${pool.topic ? topic.title : 'Mix'}`, topic };
+        if (pool.kind === 'map') return { icon: 'crosshair', art: 'rezim-mapa', text: pool.trip && mapaCtl ? mapaCtl.placeText(pool, round && round.answered) : 'Na mapě', topic };
         if (pool.kind === 'review') return { icon: 'repeat', art: 'procvicovani', text: `Procvičování · ${Math.min(pool.done + 1, pool.total)}/${pool.total}`, topic };
         if (pool.kind === 'collection') {
             const ctx = loadedTopics.get(pool.topic);
@@ -3761,6 +3764,7 @@
         else if (screen === 'duel' && duelCtl()) duelCtl().leave();
         else if (screen === 'hadej-co' && hadejCoCtl) hadejCoCtl.leave();
         else if (screen === 'hadej-kde' && hadejKdeCtl) hadejKdeCtl.leave();
+        else if (screen === 'mapa-hra' && mapaCtl) mapaCtl.leave();
         else if (screen === 'puzzle' && puzzleCtl) puzzleCtl.leave();
         else if (screen === 'nest' && nestCtl) nestCtl.leave();
         else renderHome();
@@ -3771,7 +3775,7 @@
     // otázky (výsledek otázky, výsledek výzvy). Skrytá je, dokud hráč odpovídá: u jedné otázky od zadání po odpověď, v režimech
     // na čas a v sérii (Kvíz dne, Řetězovka, souboj s bossem, Bleskovka, Přežití) od první otázky po výsledek, a v běžící hře
     // Dobývání (mapa přes celou plochu a tahy na čas). Výsledek jedné otázky ji má jen na vyšším displeji (viz níž).
-    const CALM_SCREENS = '[data-tab-root], #quiz-intro, #quiz-result, #chain-intro, #chain-result, #boss-intro, #boss-result, [data-mode-intro], [data-mode-result], #conquest-hub, #mystery-screen, [data-sorting="intro"], [data-vahy="intro"], [data-vahy="error"], [data-hadej="intro"], [data-hadej="error"], #puzzle-intro, #puzzle-done, #puzzle-error, [data-nest-screen]';
+    const CALM_SCREENS = '[data-tab-root], #quiz-intro, #quiz-result, #chain-intro, #chain-result, #boss-intro, #boss-result, [data-mode-intro], [data-mode-result], #conquest-hub, #mystery-screen, [data-sorting="intro"], [data-vahy="intro"], [data-vahy="error"], [data-hadej="intro"], [data-hadej="error"], [data-mapa-hra="intro"], [data-mapa-hra="done"], #puzzle-intro, #puzzle-done, #puzzle-error, [data-nest-screen]';
     const barShown = () => {
         if (screen === 'welcome' || !appContent.firstElementChild) return false;
         if (screen === 'home') return mainShown();
@@ -3967,6 +3971,7 @@
     const playDuel = () => { closeDialog(); leaveToTab('souperi'); duelEntry.open(); };
     let vahyCtl = null; // ovladač Vah (vahy-ui.js, logika vahy.js), založí se níž za Seřaď to
     let hadejCoCtl = null; // ovladač Hádej, co jsem (hadej-co-ui.js), založí se níž za Vahami
+    let mapaCtl = null; // ovladač výpravy Na mapě (mapa-hra-ui.js, logika mapa-hra.js), založí se níž za Hádej
     let hadejKdeCtl = null; // ovladač Hádej, kde jsem (hadej-kde-ui.js), založí se níž za Vahami
     let puzzleCtl = null; // ovladač Skládačky (puzzle.js), založí se níž za Řetězovkou
     let nestCtl = null; // ovladač Hnízda (nest-ui.js), založí se níž za Skládačkou
@@ -4221,7 +4226,7 @@
         const due = reviewDueCount();
         const modes = [
             ...(Modes ? Modes.IDS.map(id => modeTile(`data-action="mode-tile" data-mode="${id}" title="${escapeHtml(`${Modes.MODES[id].title}: ${Modes.MODES[id].tagline}`)}"`, modeBadge(id, 'h-9 w-9 short:h-8 short:w-8', 'h-5 w-5'), escapeHtml(Modes.MODES[id].title))) : []),
-            ...(MapQuestion ? [modeTile('data-action="map-tile" title="Ukaž na mapě: jen otázky na mapě, zkušební režim"', uiArt('rezim-mapa', 'h-9 w-9 short:h-8 short:w-8'), 'Na mapě')] : []),
+            ...(mapaCtl ? [modeTile('data-action="map-tile" title="Na mapě: výprava po deseti místech"', uiArt('rezim-mapa', 'h-9 w-9 short:h-8 short:w-8'), 'Na mapě')] : []),
             // Seřaď to (sorting.js): vlastní obrázek (č. 1305 serad-to)
             ...(sortingCtl ? [modeTile('data-action="sorting-open" title="Seřaď to: seřaď karty podle vlastnosti, bez časovače"', uiArt(SORTING_ART, 'h-9 w-9 short:h-8 short:w-8'), 'Seřaď to')] : []),
             // Váhy (vahy-ui.js): vyrovnej váhu závažími se skrytými čísly
@@ -4718,14 +4723,18 @@
     const REPORT_ICON_BUTTON = '<button type="button" data-action="report-question" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-200 dark:text-slate-400 dark:hover:bg-slate-800" title="Nahlásit chybu v otázce" aria-label="Nahlásit chybu v otázce"><i data-lucide="flag" class="h-4 w-4"></i></button>';
     const REPORT_TEXT_BUTTON = '<button type="button" data-action="report-question" class="flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-slate-100 px-3 py-3 text-sm font-bold text-slate-700 transition-colors hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700" aria-label="Nahlásit chybu v otázce"><i data-lucide="flag" class="h-4 w-4"></i> Nahlásit chybu</button>';
     // Otázka „Ukaž na mapě“: vlastní obrazovka z question-map.js (mapa místo popisu, nápověd a možností), tip se ukládá do kola
+    // Otázka výpravy Na mapě (mapa-hra-ui.js): vlastní vzhled otázky a výsledku; otázky na mapě v ostatních hrách ho nemají
+    const tripRound = () => Boolean(mapaCtl && mode === 'practice' && pool.kind === 'map' && pool.trip && current && current.question.type === 'map');
     const renderMapQuestion = (keepScroll) => {
         const data = current;
         const topic = TOPIC_BY_ID[data.topic];
         // Zápas turnaje a Kvíz dne: čas běží i u otázky na mapě (jako u ostatních otázek)
         const header = questionHeaderTop({ timed: timedRound() });
-        appContent.innerHTML = MapQuestion.questionScreen(data, { style: styleOf(topic), categoryIcon: categoryOf(topic, data.category).icon, typed: roundTyped(),
+        const report = canReport() && mode !== 'challenge' ? REPORT_ICON_BUTTON : '';
+        appContent.innerHTML = tripRound() ? mapaCtl.questionHtml(pool, data, { categoryIcon: categoryOf(topic, data.category).icon, guess: round.mapGuess, fresh: !keepScroll, report })
+            : MapQuestion.questionScreen(data, { style: styleOf(topic), categoryIcon: categoryOf(topic, data.category).icon, typed: roundTyped(),
             extraTop: header.top, labelClass: header.label,
-            guess: round.mapGuess, fresh: !keepScroll, report: canReport() && mode !== 'challenge' ? REPORT_ICON_BUTTON : '' });
+            guess: round.mapGuess, fresh: !keepScroll, report });
         renderIcons(appContent);
         if (appContent.querySelector('[data-tour-timer]')) {
             if (!round.timerStart) round.timerStart = Date.now();
@@ -5013,6 +5022,7 @@
     // fresh = první vykreslení po odpovědi: sova vyskočí a štítky bodů o chvíli později, u chyby se sova skloní a rámeček Správná odpověď
     // jednou zazáří (src/input.css „Odpověď a oslava“); při překreslení výsledku se nic nepřehrává
     const renderResultBanner = (data, fresh = false) => {
+        if (tripRound()) return mapaCtl.verdictHtml(pool, data, round, fresh);
         if (data.question.type === 'map' && MapQuestion) return MapQuestion.resultBanner(data, round, { uiArt, xpLine, totalLine: scoreTotalLine });
         // Kolik nápověd hráč použil z kolika, které otázka měla
         const levels = `${round.hintLevel - 1}/${data.hints.length}`;
@@ -5214,7 +5224,7 @@
         }
         if (pool.kind === 'review') return pool.keys.length ? `Další karta (zbývá ${pool.keys.length})` : 'Hotovo – souhrn procvičování';
         if (pool.kind === 'obor') return oborSealDue() ? 'Uzavřít okruh zlatou pečetí' : 'Další z oboru';
-        return pool.kind === 'collection' ? 'Další z okruhu' : pool.kind === 'map' ? 'Další na mapě' : 'Další otázka';
+        return pool.kind === 'collection' ? 'Další z okruhu' : pool.kind === 'map' && pool.trip ? mapaCtl.nextLabel(pool) : 'Další otázka';
     };
 
     // Výsledek: verdikt, název, záložky s fotkou, mapou a nápovědami, pak popis a fakta; tlačítko Další je přilepené dole
@@ -5244,10 +5254,12 @@
 
         // Verdikt se pohne jen poprvé po odpovědi; výsledek se jen krátce prolne (bez posunu), ať vynikne verdikt
         const fresh = freshVerdicts.delete(round);
+        const trip = tripRound(); // výprava Na mapě: mapa v rámu hned pod verdiktem
         appContent.innerHTML = `
             <div class="${keepScroll ? '' : 'res-in '}flex min-h-full w-full flex-col bg-slate-50 dark:bg-slate-900">
                 <div class="flex flex-grow flex-col gap-4 p-4">
                     ${renderResultBanner(data, fresh)}
+                    ${trip ? mapaCtl.frameHtml(resultPanel(data)) : ''}
                     ${mode === 'daily' && data.dailyDate ? renderStatsCard(data) : ''}
 
                     <div>
@@ -5265,7 +5277,7 @@
                         </p>`}
                     </div>
 
-                    ${resultPanel(data)}
+                    ${trip ? '' : resultPanel(data)}
                     ${renderOtherChoices(data)}
 
                     ${isTime(data) ? '' : `<p data-answer-text class="${answerText ? '' : 'hidden '}text-[15px] font-medium leading-relaxed text-slate-700 dark:text-slate-200">${escapeHtml(answerText)}</p>`}
@@ -5535,6 +5547,8 @@
         // a výzva by šla hrát znovu od začátku, zápas turnaje by už nešel dohrát
         const keptChallenge = mode === 'challenge' ? challenge : (challenge && !challenge.done ? challenge : null);
         writeJson(KEYS.session, { version: STATE_VERSION, data: current, round, mode, pool, challenge: keptChallenge, timestamp: Date.now() });
+        // Rozehrané místo výpravy Na mapě má i vlastní uložení (relaci může přepsat jiná hra)
+        if (tripRound()) mapaCtl.keep(pool, current, round);
         if (mode === 'daily' && current.dailyDate) {
             const daily = readJson(KEYS.daily) || {};
             daily[current.topic] = { date: current.dailyDate, data: current, round };
@@ -5632,6 +5646,7 @@
         if (screen === 'duel') return !(duelCtl() && (duelCtl().isPlaying() || duelCtl().revealing())) && !document.querySelector('[data-navod]');
         if (screen === 'hadej-co') return !(hadejCoCtl && hadejCoCtl.isPlaying());
         if (screen === 'hadej-kde') return !(hadejKdeCtl && hadejKdeCtl.isPlaying());
+        if (screen === 'mapa-hra') return true;
         if (screen === 'puzzle') return !puzzleCtl || puzzleCtl.calm();
         if (screen === 'nest') return !nestCtl || nestCtl.calm();
         if (mode === 'challenge' || mode === 'quiz' || mode === 'vikend') return false;
@@ -7311,6 +7326,7 @@
             stats.practice.correct += round.correct ? 1 : 0;
             stats.practice.points += round.points;
             recordPracticeRun();
+            if (tripRound()) pool = mapaCtl.answered(pool, current, round);
         }
         writeJson(KEYS.stats, stats);
         // Hnízdo: Dnešní otázky (od 3 témat za den) a trénink (každá 5. odpověď)
@@ -7514,6 +7530,8 @@
             mode = session.mode;
             challenge = session.challenge || challenge;
             pool = session.pool && (session.pool.kind !== 'topic' || TOPIC_BY_ID[session.pool.topic]) ? session.pool : { kind: 'mix' };
+            // Hra na mapě uložená starší verzí ještě nemá výpravu: dostane ji teď
+            if (pool.kind === 'map') pool = mapaCtl ? mapaCtl.poolFor(pool) : { kind: 'mix' };
             renderRound();
         } catch (error) {
             // Poškozená uložená otázka nesmí zablokovat spuštění
@@ -8004,6 +8022,10 @@
     // Hra: jedno téma (vybrané kategorie), mix vybraných témat, okruh z učení, nebo chyby
     const startPractice = (nextPool = pool) => {
         if (isLoading) return;
+        if (nextPool.kind === 'map') {
+            nextPool = mapaCtl ? mapaCtl.poolFor(nextPool) : { kind: 'mix' };
+            if (nextPool.trip && nextPool.trip.done) { pool = nextPool; mapaCtl.open(); return; }
+        }
         pool = nextPool;
         mode = 'practice';
         closeChooser();
@@ -8072,22 +8094,11 @@
                 pool.total = picked.total;
             }
             if (pool.kind === 'map') {
-                // Jen místa, která jde ukázat na mapě (podle známosti z nastavení, když jich je dost); pár pokusů, kdyby místo nebylo na kreslené mapě
-                // Nejdřív druh místa (město, řeka, bitva, stát…) – každý přijde zhruba stejně často, ne samé stadiony –, pak místo
-                // z jeho tématu; druh bez vhodných míst se pro tuto otázku vynechá
+                // Na mapě: další místo výpravy z vybraných okruhů (mapa-hra.js), bez opakování; když už žádné není, výprava skončí
                 const map = await loadMapData();
-                let groups = MapQuestion.MAP_GROUPS.filter(group => !pool.topic || group.topics.includes(pool.topic));
-                for (let attempt = 0; attempt < 10 && !item && groups.length; attempt++) {
-                    const group = pickRandom(groups, Math.random);
-                    const topicIds = pool.topic ? [pool.topic] : group.topics;
-                    ctx = await loadTopic(pickRandom(topicIds, Math.random));
-                    const all = ctx.items.filter(entry => group.test(entry) && MapQuestion.candidate(entry, ctx, map));
-                    const tiered = filterItems(all, { tier: settings.tier });
-                    const choices = tiered.length >= 8 ? tiered : all;
-                    if (!choices.length) { groups = groups.filter(other => other !== group); continue; }
-                    const pickedItem = pickItem(choices, Math.random, history, ctx.topic.categories.map(c => c.key), null, { balanced: true });
-                    if (pickedItem && MapQuestion.buildQuestion(pickedItem, ctx, map)) item = pickedItem;
-                }
+                const picked = await mapaCtl.pick(pool, { loadTopic, map, tier: settings.tier, history });
+                if (!picked) return { abort: () => mapaCtl.runOut(pool) };
+                ({ ctx, item } = picked);
             }
             if (pool.kind === 'topic' || pool.kind === 'mix') {
                 ctx = await loadTopic(pool.kind === 'topic' ? pool.topic : pickRandom(settings.topics, Math.random));
@@ -8100,7 +8111,7 @@
             }
             if (item) rememberPlayed(item);
             return { item, ctx, rng: Math.random, numeric, time };
-        }, pool.kind === 'topic' || pool.kind === 'collection' || pool.kind === 'obor' || (pool.kind === 'map' && pool.topic) ? TOPIC_BY_ID[pool.topic] : pool.kind === 'mix' || pool.kind === 'map' ? MIX : null);
+        }, pool.kind === 'topic' || pool.kind === 'collection' || pool.kind === 'obor' ? TOPIC_BY_ID[pool.topic] : pool.kind === 'mix' || pool.kind === 'map' ? MIX : null);
     };
 
     // Opakování karet, které jsou dnes na řadě (review.js): hra s pevným seznamem položek, po dohrání souhrn v učení
@@ -8170,6 +8181,8 @@
             openLearn('obor');
             return;
         }
+        // Na mapě: po desátém místě závěr výpravy
+        if (pool.kind === 'map' && pool.trip && mapaCtl && mapaCtl.next(pool)) return;
         startPractice();
     };
 
@@ -9403,8 +9416,8 @@
             const label = escapeHtml(`${def.title}: ${def.tagline}`);
             return { attrs: `data-chooser-mode="${id}" title="${label}" aria-label="${label}"`, art: (cls) => modeBadge(id, cls, 'h-5 w-5'), title: def.title, sub: id === 'blitz' ? '60 sekund' : id === 'survival' ? '3 životy' : '' };
         });
-        const mapLabel = 'Ukaž na mapě: jen otázky na mapě, zkušební režim';
-        if (withMap) tiles.push({ attrs: `data-chooser-map title="${mapLabel}" aria-label="${mapLabel}"`, art: (cls) => uiArt('rezim-mapa', cls), title: 'Ukaž na mapě', sub: 'jen otázky na mapě · zkušební režim', subCompact: 'zkušební režim' });
+        const mapLabel = 'Na mapě: výprava po deseti místech';
+        if (withMap) tiles.push({ attrs: `data-chooser-map title="${mapLabel}" aria-label="${mapLabel}"`, art: (cls) => uiArt('rezim-mapa', cls), title: 'Na mapě', sub: 'výprava po 10 místech', subCompact: '10 míst' });
         if (!tiles.length) return '';
         const compact = tiles.length > 2;
         return `<div class="mt-2 grid ${compact ? 'grid-cols-3' : tiles.length === 2 ? 'grid-cols-2' : 'grid-cols-1'} gap-2 short:mt-1.5 tiny:mt-1 tiny:gap-1.5">${tiles.map(tile => chooserTile(tile, compact)).join('')}</div>`;
@@ -15970,6 +15983,34 @@
     if (HadejCoUi) hadejCoCtl = HadejCoUi.createController(hadejDeps('hadej-co'));
     if (HadejKdeUi) hadejKdeCtl = HadejKdeUi.createController(hadejDeps('hadej-kde'));
 
+    // --- Na mapě (mapa-hra-ui.js, docs/sovicka/122-na-mape.md): úvod s okruhy, výprava po deseti místech a závěr; otázky jsou běžný trénink ---
+    if (MapaHraUi) {
+        mapaCtl = MapaHraUi.createController({
+            appContent, setScreen: (name) => { screen = name; }, renderIcons, updateControlsUI, closePlaceInfo, uiArt, xpLine, readJson, writeJson, getDayKey, showToast,
+            goPlay: () => goTab('hrat'), goHome: () => renderHome(), reducedMotion: () => reducedMotion(), style: styleOf(MIX), card: CARD, cardTitle: CARD_TITLE, sound: Sound,
+            version: STATE_VERSION, typed: () => Boolean(round && roundTyped()), play: (nextPool) => startPractice(nextPool),
+            playing: () => (mode === 'practice' && pool.kind === 'map' && pool.trip && current && round ? { trip: pool.trip.id, answered: round.answered } : null),
+            showRound: (nextPool) => { pool = nextPool; renderRound(); },
+            restoreRound: (data, kept, nextPool) => {
+                if (isLoading || !TOPIC_BY_ID[data.topic]) return false;
+                try {
+                    current = upgradeRoundData(data);
+                    round = kept;
+                    mode = 'practice';
+                    pool = nextPool;
+                    renderRound();
+                } catch (error) {
+                    console.error(error);
+                    current = null;
+                    round = null;
+                    return false;
+                }
+                refreshWhenTopicLoads(current);
+                return true;
+            }
+        });
+    }
+
     // --- Skládačka (puzzle.js, docs/sovicka/116-skladacka-dilky.md): sedm druhů obrázků z dílků; obrazovky, tažení a sbírku má puzzle.js, sem patří jen napojení ---
     // Data: vlajky států z tématu Vlajky (obrázek z Commons jako blob přes photo-blob.js), obrysy z data/mapa-tvary.json pro státy Zeměpisu.
     // XP za složení s denním stropem počítá puzzle.js; tady se připíše do postupu (den hraní jako u režimů) a synchronizuje.
@@ -18342,6 +18383,7 @@
         // Hádej, co jsem a Hádej, kde jsem (hadej-co-ui.js, hadej-kde-ui.js)
         ...(hadejCoCtl ? hadejCoCtl.actions : {}),
         ...(hadejKdeCtl ? hadejKdeCtl.actions : {}),
+        ...(mapaCtl ? mapaCtl.actions : {}),
         // Skládačka (puzzle.js)
         ...(puzzleCtl ? puzzleCtl.actions : {}),
         // Hnízdo (nest-ui.js); seznam dárků přes openGifts (dárky se zapamatují jako viděné)
@@ -18365,7 +18407,6 @@
         // Režimy na záložce Hrát: Bleskovka a Přežití s Mixem (s tématem jdou z okna Co hrát), Ukaž na mapě a rozehraná otázka tréninku
         'mode-tile': (button) => openModeIntro(button.dataset.mode, { kind: 'mix' }),
         'midnight-open': () => openMidnight(),
-        'map-tile': () => startPractice({ kind: 'map', topic: null }),
         'resume-practice': () => showPractice(),
         // Tematický víkend: pruh na úvodu hraje téma víkendu (v pátek před 18:00 jen připomene, kdy začne)
         'weekend-play': (button) => { if (button.dataset.weekendState === 'soon') { showToast('Tematický víkend začne dnes v 18:00. Pak budou otázky z tématu za dvojnásobek XP.'); return; } playTopic(button.dataset.topic); },
@@ -18563,7 +18604,8 @@
             // (rozehraný pokus zůstane v paměti, po návratu pokračuje stejnou otázkou)
             const archived = mode === 'daily' && current && current.archive ? current.dailyDate : '';
             const archivedQuiz = mode === 'quiz' && quiz && quiz.archive ? quiz.day : '';
-            if (fromLearn) openLearn(pool.kind === 'mistakes' ? 'mistakes' : pool.kind === 'review' ? 'home' : pool.kind === 'obor' ? 'obor' : learn.view);
+            if (mode === 'practice' && pool.kind === 'map' && mapaCtl) mapaCtl.open();
+            else if (fromLearn) openLearn(pool.kind === 'mistakes' ? 'mistakes' : pool.kind === 'review' ? 'home' : pool.kind === 'obor' ? 'obor' : learn.view);
             else { renderHome(); if (archived && archiveCtl) archiveCtl.openTopics(archived); else if (archivedQuiz && archiveCtl) archiveCtl.back(archivedQuiz); }
         } else if (screen === 'challenge-done') {
             challengeHome();
@@ -18593,6 +18635,8 @@
             if (hadejCoCtl) hadejCoCtl.back(); else renderHome();
         } else if (screen === 'hadej-kde') {
             if (hadejKdeCtl) hadejKdeCtl.back(); else renderHome();
+        } else if (screen === 'mapa-hra') {
+            if (mapaCtl) mapaCtl.back(); else renderHome();
         } else if (screen === 'puzzle') {
             if (puzzleCtl) puzzleCtl.back(); else renderHome();
         } else if (screen === 'nest') {

@@ -41,6 +41,26 @@ nekupuje se a nic se neztrácí.
   a Neuvěřitelně vzácné styly mají v okně živou vrstvu `glint` (jiskry v rozích a u tvora, občas přejede lesk). Počty stylů:
   Základní 5 → 10, Obyčejná 5 → 10, Neobvyklá 5, Vzácná 4, Epická 3 → 8, Legendární 3 → 8, Extrémně vzácná 3 → 8, Neuvěřitelně
   vzácná 2 → 7, Mega vzácná 5. Šance vzácností se nemění, styly uvnitř vzácnosti mají stejnou šanci; Album stylů je bere z tabulky.
+- **Velké rozšíření: 117 malovaných stylů (25. 12. 2026, přání uživatele)**: čísla 127–243, stylů karty je teď 215. Každá vzácnost má
+  vlastní kostru, ať jde poznat na první pohled:
+  - Základní 216–235 (šablona Základní, scéna je malovaný obrázek okna): Jezero, Řeka, Pláž, Poušť, Ostrov, Zahrada, Jabloňový sad, Vinice, Mokřad, Skalní město, Jeskyně, Déšť, Duha, Mlha, Svítání, Soumrak, Jaro, Léto, Podzim, Zima.
+  - Obyčejná 196–215 (dva papírky a jméno na proužku papíru): Pohlednice, Stará jízdenka, Trhací kalendář, Rodinný recept, Notový papír, Křížovka, Dopis v obálce, Kartonové divadlo, Korková nástěnka, Milimetrový papír, Filmový pás, Rodinné album, Sešit se samolepkami, Křídou na chodníku, Vodovky, Krabička knoflíků, Prošívaná deka, Džínovina, Rozsypané puzzle, Stavebnice.
+  - Neobvyklá 181–195 (řemesla, jeden široký panel): Glazovaná keramika, Ražená kůže, Proutěný košík, Macramé, Kované železo, Kachlová kamna, Zdobený perník, Batika, Plstěná krajina, Říční oblázky, Včelí vosk, Papírové spirály, Barevný písek, Lidová řezba, Smaltovaná cedule.
+  - Vzácná 171–180 (panel s dvojitou linkou): Staré divadlo, Kresba tuší, Zlatý herbář, Leknínové jezírko, Zlatě spravené, Secesní zahrada, Antická freska, Astroláb, Terárium, Hrací strojek.
+  - Epická 159–170 (panel se svítícím okrajem): Čarodějova věž, Vesmírná stanice, Vzducholoď, Stínohra, Sklárna, Hvězdárna, Noc v Benátkách, Vesnice v korunách, Růžový labyrint, Vílí mýtina, Trpasličí důl, Zenová zahrada.
+  - Legendární 147–158 (zlatý svítící rám, jiskry): Mystický ostrov, Pirátský poklad, Rytířský hrad, Zapomenutá pyramida, Vikinská loď, Divoký západ, Olymp, Tisíc a jedna noc, Kamenný kruh, Kapitánova ponorka, Noční expres, Ztracený pravěk.
+  - Extrémně vzácná 127–133 (růžový rám, vlastní pohyb): Duhový pramen, Vlnitý kaňon, Nebeské zrcadlo, Levandulový soumrak, Javorový oheň, Půlnoční slunce, Zářící příliv.
+  - Neuvěřitelně vzácná 134–146 (tyrkysový rám s drahokamy, vlastní pohyb): Světluščí les, Křišťálová jeskyně, Ledový palác, Skleník orchidejí, Srdce lastury, Oáza pod hvězdami, Zlatý les, Sněžítko, Mýdlové bubliny, Balónové ráno, Duhový most, Ohnivé květy, Skleněná vlna.
+  - Luxusní 236–240: Diamant, Lapis lazuli, Damašková ocel, Černá perleť, Císařský nefrit.
+  - Mega vzácná 241–243 (malovaný rám): Královská klenotnice, Měsíční palác, Chrám živlů.
+
+  Kreslí je `nest-card-obrazy.js` (tabulky `TOP`, `ROW` a `PAPER`), Základní `nest-card-styles.js`, Luxusní `nest-card-luxus.js` a Mega
+  `nest-card-mega-dalsi.js`. Pohyb v okně karty jsou společné vrstvy `.hn-live-obr-*` (pára, prach, hvězdy, světlušky, listí, sníh,
+  okvětí, bubliny, zlato, jiskry, živly), jen transform a opacity, při „omezit pohyb“ stojí. Podklady a prompty
+  `docs/obrazky/116-nove-karty.md`. Počty stylů: Základní 30, Obyčejná 30, Neobvyklá 25, Vzácná 20, Epická 20, Legendární 20, Extrémně
+  vzácná 15, Neuvěřitelně vzácná 20, Mega vzácná 20, Luxusní 15. **Šance vzácností se nemění**, styly uvnitř vzácnosti mají stejnou
+  šanci a karty, které hráči už mají, zůstaly. Zároveň písma Lilita One a Fredoka, která nemají č, ě, ř, ň, zastoupilo na kartách
+  Baloo 2, takže jména už nejsou napůl náhradním písmem. Schéma 117 přidává styly do katalogu dárků od Mudrlanta.
 - **Dalších dvanáct Mega vzácných (25. 12. 2026, přání uživatele)**: styly 115–126 v `nest-card-mega-dalsi.js`, Mega vzácných je
   teď 17. **Dračí poklad** (rám z dračích šupin s rubíny ve zlatých drápech), **Létající ostrovy** (mramor, květiny, ostrovy
   s vodopády), **Ztracená Atlantida** (bronz s perlami, potopené město), **Stroj času** (mosazná kola, zářící prstenec), **Houbový

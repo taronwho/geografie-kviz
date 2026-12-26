@@ -65,7 +65,7 @@
         snek: ['Šneka', 'm'], rumenice: ['Ruměnici', 'f'], tesarik: ['Tesaříka', 'm'], golias: ['Goliáše', 'm'], chobotnice: ['Chobotnici', 'f'], dracek: ['Dráčka', 'm'],
         fenix: ['Fénixe', 'm'], robot: ['Robota Šroubka', 'm'], noh: ['Ptáka Noha', 'm'], hipogryf: ['Hipogryfa', 'm'], krtnik: ['Krtníka', 'm'],
         naga: ['Nágu', 'f'], salamandra: ['Salamandru', 'f'], kokatrice: ['Kokatrici', 'f'], wyverna: ['Wyvernu', 'f'],
-        amfisbaena: ['Amfisbaenu', 'f'], garuda: ['Garudu', 'm'], aruna: ['Arunu', 'm'], cikavac: ['Cikavce', 'm'], ptakopysk: ['Ptakopyska', 'm'], jezura: ['Ježuru', 'f'], vrabcik: ['Vrabce z hejna', 'm'], kure: ['Kuřátko', 'n'],
+        amfisbaena: ['Amfisbaenu', 'f'], garuda: ['Garudu', 'm'], aruna: ['Arunu', 'm'], cikavac: ['Cikavce', 'm'], lochneska: ['Lochnesku', 'f'], jednorozec: ['Jednorožce', 'm'], ptakopysk: ['Ptakopyska', 'm'], jezura: ['Ježuru', 'f'], vrabcik: ['Vrabce z hejna', 'm'], kure: ['Kuřátko', 'n'],
         ...Object.fromEntries(K.EGG_IDS.map(id => [id, [K.EGGS[id].name, 'n']]))
     };
     const FOE_SEX = { oriska: 'f', lstivka: 'f', mudrlatko: 'n' }; // ostatní soupeři jsou mužského rodu

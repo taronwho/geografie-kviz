@@ -121,4 +121,6 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [112. Skládačka: stůl pod hrou přes Gemini (č. 4550)](obrazky/112-skladacka-stul.md)
 - [113. Hnízdo – Garuda, Aruna a cikavac, Vejce věků a Uhlové vejce, domovy Štít nad oblaky a Kvetoucí včelín přes Gemini (č. 4551–4606)](obrazky/113-garuda-aruna-cikavac.md)
 - [114. Dvanáct dalších Mega vzácných karet: podklady s rámem přes Gemini (č. 4607–4618)](obrazky/114-dalsi-mega-karty.md)
-- [115. Hnízdo – 8 vzácných ptáků s pestrými přírodními vejci (alkoun úzkozobý, drozd stěhovavý, cetie jižní, emu hnědý, tinama větší, sokol stěhovavý, kulík zlatý, vlhovec červenokřídlý) přes Gemini (č. 4619–4756)](obrazky/115-osm-ptaku-pestra-vejce.md)
+- [115. Hnízdo – Lochneská příšera a Jednorožec, Hlubinné a Opálové vejce, domovy u jezera a na pasece přes Gemini (č. 4619–4645)](obrazky/115-lochneska-jednorozec.md)
+- [116. Sto sedmnáct nových stylů karet všech vzácností: podklady přes Gemini (č. 4719–4845)](obrazky/116-nove-karty.md)
+- [117. Hnízdo – 8 vzácných ptáků s pestrými přírodními vejci (alkoun úzkozobý, drozd stěhovavý, cetie jižní, emu hnědý, tinama větší, sokol stěhovavý, kulík zlatý, vlhovec červenokřídlý) přes Gemini (č. 4846–4983)](obrazky/117-osm-ptaku-pestra-vejce.md)

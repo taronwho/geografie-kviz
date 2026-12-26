@@ -23,7 +23,7 @@ const NAMES = {
 const load = () => {
     class P { rect() {} arc() {} moveTo() {} lineTo() {} closePath() {} ellipse() {} bezierCurveTo() {} quadraticCurveTo() {} roundRect() {} }
     global.self = { MudrlantNestCard: Card, MudrlantNestCards: Cards, Path2D: P };
-    for (const file of ['../nest-card-styles.js', '../nest-card-mega.js', '../nest-card-mega-dalsi.js', '../nest-card-more.js', '../nest-card-luxus.js', '../nest-card-dalsi.js']) { delete require.cache[require.resolve(file)]; require(file); }
+    for (const file of ['../nest-card-styles.js', '../nest-card-mega.js', '../nest-card-mega-dalsi.js', '../nest-card-more.js', '../nest-card-luxus.js', '../nest-card-dalsi.js', '../nest-card-obrazy.js']) { delete require.cache[require.resolve(file)]; require(file); }
     delete global.self;
 };
 // Atrapa plátna: každá metoda projde, fillText se zapíše
@@ -49,9 +49,9 @@ const stubCtx = () => {
 const creature = (extra = {}) => ({ eg: { s: 'ovalne-hladke', c: 'kremova' }, sp: 'sycek', got: ago(90), hatched: ago(83), grown: [], gn: 70, boost: [], done: {}, sick: {}, cured: {}, name: 'Pírko', nameAt: 1, pet: '', w: 'forest', at: 2, adult: ago(13), end: '', endDay: '', endCare: '', pe: -1, peAt: 0, sb: { m: 4, o: 4, h: 4, p: 4 }, ...extra });
 const base = (c, extra = {}) => ({ v: Nest.VERSION, seed: 'dalsiseed', start: ago(100), offer: { n: 0, next: '' }, c, x: {}, g: { 'test|start': { d: ago(2), f: 1000 } }, dev: {}, sits: {}, base: { before: '', f: 0, i: {}, better: '' }, me: 'dtest', play: { d: '', n: 0 }, ...extra });
 
-test('Neobvyklá a Vzácná mají po 10 stylech: staré styly zůstanou na svých místech, nové jsou na konci (čísla 104–114)', () => {
+test('Neobvyklá a Vzácná měly po 10 stylech: staré styly zůstanou na svých místech, nové jsou na konci (čísla 104–114)', () => {
     for (const tier of ['neobvykla', 'vzacna']) {
-        assert.deepEqual(Cards.stylesIn(tier), [...OLD[tier], ...NEW[tier]], tier);
+        assert.deepEqual(Cards.stylesIn(tier).slice(0, 10), [...OLD[tier], ...NEW[tier]], tier); // malované styly z 25. 12. 2026 jsou až za nimi
         for (const id of NEW[tier]) assert.equal(Cards.tierOf(id), tier, id);
     }
     assert.deepEqual(NEW_IDS.map(id => Cards.STYLE_NO[id]), Array.from({ length: 11 }, (_, k) => 104 + k));
@@ -61,12 +61,12 @@ test('Neobvyklá a Vzácná mají po 10 stylech: staré styly zůstanou na svýc
         assert.ok(Cards.isCardStyle(id) && !Cards.isEggStyle(id), id);
         assert.ok(!Object.keys(Cards.EGG_STYLE_TIER).includes(id), `${id}: nekoliduje s vaječným stylem`);
     }
-    // Ostatní vzácnosti beze změny
+    // Ostatní vzácnosti do čísla 126 beze změny
     const want = { zakladni: 10, obycejna: 10, epicka: 8, legendarni: 8, extremni: 8, neuveritelna: 7, mega: 17, luxus: 10 };
-    for (const [t, n] of Object.entries(want)) assert.equal(Cards.stylesIn(t).length, n, t);
-    // Šance vzácností se nemění, jen výběr stylu uvnitř vzácnosti; v albu je dosažitelných 102 (bez Luxusních)
+    for (const [t, n] of Object.entries(want)) assert.equal(Cards.stylesIn(t).filter(id => Cards.STYLE_NO[id] < 127).length, n, t);
+    // Šance vzácností se nemění, jen výběr stylu uvnitř vzácnosti; v albu je dosažitelných 226 (bez Luxusních)
     assert.deepEqual(Cards.CLASSES.sova.chances, [54.98, 25, 12, 5, 2.3, 0.6, 0.075, 0.02, 0.015, 0.01]);
-    assert.equal(Cards.ALBUM_REACHABLE, 114);
+    assert.equal(Cards.ALBUM_REACHABLE, 226);
 });
 
 test('nové styly v registru kreslení: jména, vzácnost a číslo z tabulky, písma s licencí, bez živé vrstvy a bez obrázků', () => {
@@ -151,7 +151,7 @@ test('nový soubor se načte po stylech, na kterých staví, a je v sw.js, index
 // Všechny styly včetně nejstarších v nest-card.js: nová kopie modulů s atrapou plátna, Path2D a dokumentu
 const loadAll = () => {
     class P { constructor() { return new Proxy(this, { get: () => () => {} }); } }
-    const files = ['../nest-card.js', '../nest-card-styles.js', '../nest-card-mega.js', '../nest-card-mega-dalsi.js', '../nest-card-more.js', '../nest-card-luxus.js', '../nest-card-dalsi.js'].map(f => require.resolve(f));
+    const files = ['../nest-card.js', '../nest-card-styles.js', '../nest-card-mega.js', '../nest-card-mega-dalsi.js', '../nest-card-more.js', '../nest-card-luxus.js', '../nest-card-dalsi.js', '../nest-card-obrazy.js'].map(f => require.resolve(f));
     const before = files.map(f => require.cache[f]);
     global.self = { MudrlantNestCards: Cards, Path2D: P, DOMMatrix: P, document: { createElement: () => ({ width: 0, height: 0, dataset: {}, getContext: () => stubCtx().ctx }) } };
     files.forEach((f, i) => { delete require.cache[f]; const api = require(f); if (!i) global.self.MudrlantNestCard = api; });

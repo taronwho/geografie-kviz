@@ -12524,6 +12524,8 @@ language sql immutable set search_path = public as $$
                 ('amfisbaena', 'super', 70, 'super', '["porcelanova"]', false, true),
                 ('garuda', 'super', 70, 'super', '["zlatotepana"]', false, true), ('aruna', 'super', 70, 'super', '["perletova"]', false, true),
                 ('cikavac', 'super', 70, 'super', '["medova"]', false, true),
+                ('lochneska', 'super', 70, 'super', '["severska", "tartanova", "keltska"]', false, true),
+                ('jednorozec', 'super', 70, 'super', '["opalova", "hvezdnata", "kvetova"]', false, true),
                 ('jezura', 'super', 70, 'super', '["pastelkova"]'::jsonb, false, false))
                 as s (id, tier, adult, pal, extra, season, legend)),
         'shapes', '{"ovalne-hladke": {"tier": "bezne"}, "kulate-hladke": {"tier": "bezne"}, "velke-hladke": {"tier": "bezne"},
@@ -12553,6 +12555,7 @@ language sql immutable set search_path = public as $$
             "safirove": {"tier": "super", "sp": "wyverna", "legend": true},
             "dvojhlave": {"tier": "super", "sp": "amfisbaena", "legend": true},
             "veku": {"tier": "super", "sp": "garuda", "alt": "aruna", "legend": true}, "uhlove": {"tier": "super", "sp": "cikavac", "legend": true},
+            "hlubinne": {"tier": "super", "sp": "lochneska", "legend": true}, "opalove": {"tier": "super", "sp": "jednorozec", "legend": true},
             "vazci": {"tier": "super", "sp": "vazka"}, "svetelkujici": {"tier": "super", "sp": "svetluska"},
             "kokon": {"tier": "super", "sp": "tarantule"}, "dubove": {"tier": "super", "sp": "rohac"},
             "sneci": {"tier": "super", "sp": "snek"}, "rumenicove": {"tier": "super", "sp": "rumenice"},
@@ -12567,7 +12570,18 @@ language sql immutable set search_path = public as $$
             "supernova", "prstence", "kometa", "chrom", "zlato", "stribro", "platina", "obsidian", "perlet", "ruzovezlato", "karbon",
             "mramor", "titan", "intarzie", "terakota", "sgrafito", "med", "svetr", "krajka", "filigran", "lak", "tapiserie", "hedvabi",
             "malachit", "poklad", "ostrovy", "atlantida", "hodinar", "houby", "knihovna", "tresne", "alchymie", "chram", "cukrarna", "portal",
-            "karneval"]'::jsonb,
+            "karneval",
+            "gejzir", "kanon", "zrcadleni", "levandule", "javor", "fjord", "priliv", "svetlusky", "kristaly", "palac", "orchideje",
+            "lastura", "oaza", "zlatyles", "snezitko", "bubliny", "balony", "duhovymost", "ohnivekvety", "vlna", "avalon",
+            "pirati", "hrad", "pyramida", "vikingove", "zapad", "olymp", "tisicnoci", "kamennykruh", "ponorka", "expres", "pravek",
+            "carodej", "stanice", "vzducholod", "stinohra", "sklarna", "observator", "benatky", "korunystromu", "labyrint", "vily",
+            "dul", "zenzahrada", "divadlo", "tus", "herbar", "lekniny", "kintsugi", "secese", "freska", "astrolab", "terarium",
+            "hracistrojek", "keramika", "kuze", "prouti", "macrame", "kovani", "kachle", "pernik", "batika", "plst", "oblazky",
+            "vosk", "quilling", "pisek", "rezba", "smalt", "pohlednice", "jizdenka", "kalendar", "recept", "noty", "krizovka",
+            "obalka", "karton", "nastenka", "milimetr", "negativ", "fotoalbum", "samolepky", "krida", "vodovky", "knofliky",
+            "prosivani", "dzinovina", "puzzle", "kostky", "jezero", "reka", "plaz", "poust", "ostrov", "zahrada", "sad", "vinice",
+            "mokrad", "skaly", "jeskyne", "dest", "duha", "mlha", "svitani", "soumrak", "jaro", "leto", "podzim", "zima",
+            "diamant", "lapis", "damasek", "cernaperla", "nefrit", "klenotnice", "mesicnipalac", "zivly"]'::jsonb,
         'egg_styles', '["mechove", "slamene", "snezne", "poustni", "rakosove", "krmitko", "orli", "prales", "hvezdne", "zlate", "lucni",
             "strecha", "podzimni", "kvetinac", "mapove", "majak", "hodinove", "sopecne", "krystalove", "rajske", "koralove", "polarnizare",
             "galakticke", "mesicni", "fenixi", "duhove", "klenotnicke", "sametove"]'::jsonb,
@@ -15838,14 +15852,15 @@ language sql immutable set search_path = public as $$
         ('vazka', 'jezirko'), ('svetluska', 'louka'), ('tarantule', 'prales'), ('rohac', 'kmen'),
         ('snek', 'louka'), ('rumenice', 'louka'), ('tesarik', 'kmen'), ('golias', 'prales'),
         ('uzovka', 'zidka'), ('varan', 'haj'), ('jezura', 'haj'),
-        ('garuda', 'usvit'), ('aruna', 'usvit'), ('cikavac', 'vcelin')
+        ('garuda', 'usvit'), ('aruna', 'usvit'), ('cikavac', 'vcelin'),
+        ('lochneska', 'jezero'), ('jednorozec', 'paseka')
     ) as d (sp, domov) where d.sp = p_sp
 $$;
 revoke all on function public.nest_domov_of(text) from public, anon, authenticated;
 create or replace function public.nest_domov_ids() returns text[]
 language sql immutable set search_path = public as $$
     select array['pravek', 'jezirko', 'prales', 'zidka', 'dvorek', 'louka', 'dilna', 'hrad', 'ohen', 'sopka', 'sluj', 'stit', 'horska', 'oaza',
-        'savana', 'potok', 'laguna', 'kra', 'utes', 'nebesa', 'lotos', 'nora', 'kmen', 'haj', 'usvit', 'vcelin']::text[]
+        'savana', 'potok', 'laguna', 'kra', 'utes', 'nebesa', 'lotos', 'nora', 'kmen', 'haj', 'usvit', 'vcelin', 'jezero', 'paseka']::text[]
 $$;
 revoke all on function public.nest_domov_ids() from public, anon, authenticated;
 
@@ -18797,9 +18812,12 @@ grant execute on function public.nest_wishes_mine(), public.nest_wish_add(text),
 -- 115: legendární Garuda a Aruna (oba z Vejce věků, tvar má i alt) a cikavac (Uhlové vejce), domovy usvit a vcelin (nest_admin_catalog,
 --     nest_admin_item, nest_domov_of, nest_domov_ids), viz docs/sovicka/120-garuda-aruna-cikavac.md.
 -- 116: dvanáct nových Mega vzácných stylů karet (poklad až karneval) v katalogu Hnízda (nest_admin_catalog), viz docs/sovicka/24-styly-karet.md.
--- 117: osm vzácných ptáků s pestrými přírodními vejci (alkoun, drozd, cetie, emu, tinama, sokol, kulík, vlhovec) v katalogu Hnízda
---     (nest_admin_catalog: species i real), viz docs/obrazky/115-osm-ptaku-pestra-vejce.md.
+-- 117: sto sedmnáct nových stylů karet všech vzácností (čísla 127 až 243) v katalogu Hnízda (nest_admin_catalog), viz docs/sovicka/24-styly-karet.md.
+-- 118: legendární Lochneska (Hlubinné vejce) a jednorožec (Opálové vejce), každý se třemi vzory, domovy jezero a paseka (nest_admin_catalog,
+--     nest_domov_of, nest_domov_ids), viz docs/sovicka/121-lochneska-jednorozec.md.
+-- 119: osm vzácných ptáků s pestrými přírodními vejci (alkoun, drozd, cetie, emu, tinama, sokol, kulík, vlhovec) v katalogu Hnízda
+--     (nest_admin_catalog: species i real), viz docs/obrazky/117-osm-ptaku-pestra-vejce.md.
 create or replace function public.schema_version() returns integer
-language sql immutable as $$ select 117 $$;
+language sql immutable as $$ select 119 $$;
 revoke all on function public.schema_version() from public, anon;
 grant execute on function public.schema_version() to authenticated;

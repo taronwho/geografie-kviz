@@ -1,4 +1,4 @@
-// Luxusní styly sběratelské karty 76–85 (docs/SOVICKA.md oddíl 24, přání hráče 6. 12. 2026): nová nejvyšší skupina Luxusní s deseti
+// Luxusní styly sběratelské karty 76–85 a 236–240 (docs/SOVICKA.md oddíl 24, přání hráče 6. 12. 2026): nová nejvyšší skupina Luxusní s deseti
 // materiály (černý chrom, zlato, stříbro, platina, obsidián, perleť, růžové zlato, karbon, mramor se zlatem, titan). Střídmé
 // a minimalistické: materiál přes celou kartu, vlasové linky, hodně volného místa, žádné postavy ani ornamenty. Materiál je malovaný
 // podklad z ElevenLabs (icons/karty/luxus-*.webp, prompty docs/OBRAZKY.md oddíl 64, načte se, až když se styl kreslí); tvora a texty
@@ -41,7 +41,13 @@
         ruzovezlato: { name: 'Růžové zlato', bg: [[0, '#f2c2b0'], [0.5, '#b87a66'], [1, '#e8b4a0']], dark: false, ink: '#30140e', ink2: '#52281e', metal: 'cocoa', nameMetal: 'cocoa', panel: 'rgba(255,232,222,.3)' },
         karbon: { name: 'Karbon', bg: [[0, '#2a2c2e'], [0.5, '#0e0f10'], [1, '#26282a']], dark: true, ink: '#f2f3f4', ink2: '#b4b8bc', metal: 'silver', nameMetal: 'silver', panel: 'rgba(6,7,8,.55)' },
         mramor: { name: 'Mramor se zlatem', bg: [[0, '#fafafa'], [1, '#e4e4e2']], dark: false, ink: '#1c1c1c', ink2: '#45423c', metal: 'gold', nameMetal: 'gold', panel: 'rgba(255,255,255,.55)' },
-        titan: { name: 'Titan', bg: [[0, '#5a6068'], [0.5, '#2a2e34'], [1, '#4a5058']], dark: true, ink: '#eef1f5', ink2: '#b4bcc6', metal: 'silver', nameMetal: 'silver', panel: 'rgba(14,16,20,.45)' }
+        titan: { name: 'Titan', bg: [[0, '#5a6068'], [0.5, '#2a2e34'], [1, '#4a5058']], dark: true, ink: '#eef1f5', ink2: '#b4bcc6', metal: 'silver', nameMetal: 'silver', panel: 'rgba(14,16,20,.45)' },
+        // Styly 236–240 (25. 12. 2026)
+        diamant: { name: 'Diamant', bg: [[0, '#f4f7fa'], [0.5, '#d2dae2'], [1, '#eef2f6']], dark: false, ink: '#18202a', ink2: '#3a4654', metal: 'graphite', nameMetal: 'graphite', panel: 'rgba(255,255,255,.5)' },
+        lapis: { name: 'Lapis lazuli', bg: [[0, '#1c3a9a'], [0.5, '#0a1e6a'], [1, '#16308a']], dark: true, ink: '#f4f2ea', ink2: '#c6cbe2', metal: 'gold', nameMetal: 'gold', panel: 'rgba(4,10,44,.45)' },
+        damasek: { name: 'Damašková ocel', bg: [[0, '#4a4c50'], [0.5, '#1c1d20'], [1, '#3a3c40']], dark: true, ink: '#f4f5f6', ink2: '#c2c6cc', metal: 'silver', nameMetal: 'silver', panel: 'rgba(8,9,11,.68)' },
+        cernaperla: { name: 'Černá perleť', bg: [[0, '#2a3034'], [0.5, '#0c0e12'], [1, '#2a2430']], dark: true, ink: '#f6f3f4', ink2: '#c8c4cc', metal: 'rose', nameMetal: 'rose', panel: 'rgba(8,8,12,.6)' },
+        nefrit: { name: 'Císařský nefrit', bg: [[0, '#1a7a52'], [0.5, '#0a4a30'], [1, '#166a46']], dark: true, ink: '#f4f6ee', ink2: '#c6dccc', metal: 'gold', nameMetal: 'gold', panel: 'rgba(2,26,16,.48)' }
     };
     const metal = (ctx, kind, x0, y0, x1, y1) => linear(ctx, x0, y0, x1, y1, METAL[kind]);
     const hair = (ctx, M, x0, y0, x1, y1, lw = 2) => { ctx.strokeStyle = metal(ctx, M.metal, x0, y0, x1 || x0 + 1, y1 || y0 + 1); ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); };

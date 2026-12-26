@@ -26,11 +26,18 @@
 
     // Styly podle toho, o kolik se karta v nízké podobě (ruka o dvou řadách) posune nahoru, v půlkách em (karta má na výšku 28 em)
     const MISTA = {
-        1: 'mraz hologram', 3: 'kolaz linoryt akvarium mozaika chrom zlato stribro platina obsidian perlet ruzovezlato karbon mramor titan',
-        4: 'folie znamka geoda', 5: 'souhvezdi akvarel razba klenot neon alchymie',
-        6: 'louka nebe drevo jantar koruna mlhovina zrcadla strom hory more snih pole noc tabule kaleidoskop pavi lucerny opal smaragd ohnostroj zlatylist hranol lava hlubina ledovec koraly fatamorgana cernadira zatmeni supernova prstence kometa med krajka lak tapiserie hedvabi poklad ostrovy hodinar houby knihovna cukrarna karneval',
-        7: 'cokolada les papir modrotisk ubrus origami lidovy intarzie terakota sgrafito filigran malachit atlantida chram tresne portal', 11: 'vysivka vitraz porcelan svetr',
-        12: 'bourka vodopad', 13: 'polarni', 15: 'kronika'
+        1: 'mraz hologram',
+        3: 'kolaz linoryt akvarium mozaika chrom zlato stribro platina obsidian perlet ruzovezlato karbon mramor titan diamant lapis damasek cernaperla nefrit',
+        4: 'folie znamka geoda',
+        5: 'souhvezdi akvarel razba klenot neon alchymie',
+        6: 'louka nebe drevo jantar koruna mlhovina zrcadla strom hory more snih pole noc tabule kaleidoskop pavi lucerny opal smaragd ohnostroj zlatylist hranol lava hlubina ledovec koraly fatamorgana cernadira zatmeni supernova prstence kometa med krajka lak tapiserie hedvabi poklad ostrovy hodinar houby knihovna cukrarna karneval gejzir kanon zrcadleni levandule priliv lastura oaza bubliny pyramida zapad kamennykruh labyrint vily dul jezero reka plaz poust ostrov zahrada sad vinice mokrad skaly jeskyne dest duha mlha svitani soumrak jaro leto podzim zima',
+        7: 'cokolada les papir modrotisk ubrus origami lidovy intarzie terakota sgrafito filigran malachit atlantida chram tresne portal',
+        8: 'stanice',
+        10: 'vikingove',
+        11: 'vysivka vitraz porcelan svetr javor fjord svetlusky kristaly palac orchideje zlatyles snezitko balony duhovymost ohnivekvety vlna avalon pirati hrad olymp tisicnoci ponorka expres pravek stinohra sklarna pohlednice jizdenka recept krizovka obalka milimetr negativ vodovky klenotnice mesicnipalac',
+        12: 'bourka vodopad carodej vzducholod observator benatky korunystromu zenzahrada divadlo tus herbar lekniny kintsugi secese freska astrolab terarium hracistrojek keramika kuze prouti macrame kovani kachle pernik batika plst oblazky vosk quilling pisek rezba smalt kalendar noty karton nastenka fotoalbum samolepky krida knofliky prosivani dzinovina puzzle kostky zivly',
+        13: 'polarni',
+        15: 'kronika'
     };
     const PLACE = Object.fromEntries(Object.entries(MISTA).flatMap(([up, ids]) => ids.split(' ').map(id => [id, Number(up)])));
     // Styly s tvorem u kraje karty: v nízké podobě by ho zakryla cena a čísla, proto je karta větší a posunutá [zvětšení, vlevo, nahoru v em]

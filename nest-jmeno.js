@@ -57,6 +57,8 @@
         garuda: ['Zářivec', 'Slunko', 'Zlatoun', 'Paprsek', 'Štítoun', 'Rubín', 'Výšin', 'Plamínek'],
         aruna: ['Červánek', 'Úsvit', 'Ranníček', 'Obláček', 'Růžek', 'Svítání', 'Jitřenka', 'Rosníček'],
         cikavac: ['Medoun', 'Uhlík', 'Plástvík', 'Sladkoun', 'Úlek', 'Nočník', 'Mlsálek', 'Jantárek'],
+        lochneska: ['Vlnka', 'Hlubinka', 'Mlženka', 'Perlinka', 'Tůňka', 'Skotka', 'Nessinka', 'Kapička'],
+        jednorozec: ['Třpytek', 'Opálek', 'Sněhoun', 'Kvítek', 'Stříbroň', 'Duhánek', 'Rosánek', 'Hvězdoun'],
         uzovka: ['Klička', 'Smyčka', 'Olivka', 'Stužka', 'Vlnka', 'Větvička', 'Lesněnka', 'Zlatobříška'],
         varan: ['Krajka', 'Drápek', 'Šplhoun', 'Větvoun', 'Krajkoun', 'Mlsoun', 'Čmuchal', 'Ocasák'],
         jezura: ['Bodlinka', 'Ostninka', 'Kulička', 'Jehlička', 'Mravenka', 'Hrabalka', 'Čmuchalka', 'Pichlinka'],

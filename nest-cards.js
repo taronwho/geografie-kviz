@@ -150,7 +150,126 @@
         chram: 'mega', // 123 Chrám slunce
         cukrarna: 'mega', // 124 Cukrové království
         portal: 'mega', // 125 Brána světů
-        karneval: 'mega' // 126 Noční karneval
+        karneval: 'mega', // 126 Noční karneval
+        // Velké rozšíření 25. 12. 2026 (přání uživatele: 117 nových karet ve všech vzácnostech), malované podklady, čísla 127–243.
+        // Základní kreslí nest-card-styles.js, Luxusní nest-card-luxus.js, Mega nest-card-mega-dalsi.js, ostatní nest-card-obrazy.js
+        gejzir: 'extremni', // 127 Duhový pramen
+        kanon: 'extremni', // 128 Vlnitý kaňon
+        zrcadleni: 'extremni', // 129 Nebeské zrcadlo
+        levandule: 'extremni', // 130 Levandulový soumrak
+        javor: 'extremni', // 131 Javorový oheň
+        fjord: 'extremni', // 132 Půlnoční slunce
+        priliv: 'extremni', // 133 Zářící příliv
+        svetlusky: 'neuveritelna', // 134 Světluščí les
+        kristaly: 'neuveritelna', // 135 Křišťálová jeskyně
+        palac: 'neuveritelna', // 136 Ledový palác
+        orchideje: 'neuveritelna', // 137 Skleník orchidejí
+        lastura: 'neuveritelna', // 138 Srdce lastury
+        oaza: 'neuveritelna', // 139 Oáza pod hvězdami
+        zlatyles: 'neuveritelna', // 140 Zlatý les
+        snezitko: 'neuveritelna', // 141 Sněžítko
+        bubliny: 'neuveritelna', // 142 Mýdlové bubliny
+        balony: 'neuveritelna', // 143 Balónové ráno
+        duhovymost: 'neuveritelna', // 144 Duhový most
+        ohnivekvety: 'neuveritelna', // 145 Ohnivé květy
+        vlna: 'neuveritelna', // 146 Skleněná vlna
+        avalon: 'legendarni', // 147 Mystický ostrov
+        pirati: 'legendarni', // 148 Pirátský poklad
+        hrad: 'legendarni', // 149 Rytířský hrad
+        pyramida: 'legendarni', // 150 Zapomenutá pyramida
+        vikingove: 'legendarni', // 151 Vikinská loď
+        zapad: 'legendarni', // 152 Divoký západ
+        olymp: 'legendarni', // 153 Olymp
+        tisicnoci: 'legendarni', // 154 Tisíc a jedna noc
+        kamennykruh: 'legendarni', // 155 Kamenný kruh
+        ponorka: 'legendarni', // 156 Kapitánova ponorka
+        expres: 'legendarni', // 157 Noční expres
+        pravek: 'legendarni', // 158 Ztracený pravěk
+        carodej: 'epicka', // 159 Čarodějova věž
+        stanice: 'epicka', // 160 Vesmírná stanice
+        vzducholod: 'epicka', // 161 Vzducholoď
+        stinohra: 'epicka', // 162 Stínohra
+        sklarna: 'epicka', // 163 Sklárna
+        observator: 'epicka', // 164 Hvězdárna
+        benatky: 'epicka', // 165 Noc v Benátkách
+        korunystromu: 'epicka', // 166 Vesnice v korunách
+        labyrint: 'epicka', // 167 Růžový labyrint
+        vily: 'epicka', // 168 Vílí mýtina
+        dul: 'epicka', // 169 Trpasličí důl
+        zenzahrada: 'epicka', // 170 Zenová zahrada
+        divadlo: 'vzacna', // 171 Staré divadlo
+        tus: 'vzacna', // 172 Kresba tuší
+        herbar: 'vzacna', // 173 Zlatý herbář
+        lekniny: 'vzacna', // 174 Leknínové jezírko
+        kintsugi: 'vzacna', // 175 Zlatě spravené
+        secese: 'vzacna', // 176 Secesní zahrada
+        freska: 'vzacna', // 177 Antická freska
+        astrolab: 'vzacna', // 178 Astroláb
+        terarium: 'vzacna', // 179 Terárium
+        hracistrojek: 'vzacna', // 180 Hrací strojek
+        keramika: 'neobvykla', // 181 Glazovaná keramika
+        kuze: 'neobvykla', // 182 Ražená kůže
+        prouti: 'neobvykla', // 183 Proutěný košík
+        macrame: 'neobvykla', // 184 Macramé
+        kovani: 'neobvykla', // 185 Kované železo
+        kachle: 'neobvykla', // 186 Kachlová kamna
+        pernik: 'neobvykla', // 187 Zdobený perník
+        batika: 'neobvykla', // 188 Batika
+        plst: 'neobvykla', // 189 Plstěná krajina
+        oblazky: 'neobvykla', // 190 Říční oblázky
+        vosk: 'neobvykla', // 191 Včelí vosk
+        quilling: 'neobvykla', // 192 Papírové spirály
+        pisek: 'neobvykla', // 193 Barevný písek
+        rezba: 'neobvykla', // 194 Lidová řezba
+        smalt: 'neobvykla', // 195 Smaltovaná cedule
+        pohlednice: 'obycejna', // 196 Pohlednice
+        jizdenka: 'obycejna', // 197 Stará jízdenka
+        kalendar: 'obycejna', // 198 Trhací kalendář
+        recept: 'obycejna', // 199 Rodinný recept
+        noty: 'obycejna', // 200 Notový papír
+        krizovka: 'obycejna', // 201 Křížovka
+        obalka: 'obycejna', // 202 Dopis v obálce
+        karton: 'obycejna', // 203 Kartonové divadlo
+        nastenka: 'obycejna', // 204 Korková nástěnka
+        milimetr: 'obycejna', // 205 Milimetrový papír
+        negativ: 'obycejna', // 206 Filmový pás
+        fotoalbum: 'obycejna', // 207 Rodinné album
+        samolepky: 'obycejna', // 208 Sešit se samolepkami
+        krida: 'obycejna', // 209 Křídou na chodníku
+        vodovky: 'obycejna', // 210 Vodovky
+        knofliky: 'obycejna', // 211 Krabička knoflíků
+        prosivani: 'obycejna', // 212 Prošívaná deka
+        dzinovina: 'obycejna', // 213 Džínovina
+        puzzle: 'obycejna', // 214 Rozsypané puzzle
+        kostky: 'obycejna', // 215 Stavebnice
+        jezero: 'zakladni', // 216 Základní · Jezero
+        reka: 'zakladni', // 217 Základní · Řeka
+        plaz: 'zakladni', // 218 Základní · Pláž
+        poust: 'zakladni', // 219 Základní · Poušť
+        ostrov: 'zakladni', // 220 Základní · Ostrov
+        zahrada: 'zakladni', // 221 Základní · Zahrada
+        sad: 'zakladni', // 222 Základní · Jabloňový sad
+        vinice: 'zakladni', // 223 Základní · Vinice
+        mokrad: 'zakladni', // 224 Základní · Mokřad
+        skaly: 'zakladni', // 225 Základní · Skalní město
+        jeskyne: 'zakladni', // 226 Základní · Jeskyně
+        dest: 'zakladni', // 227 Základní · Déšť
+        duha: 'zakladni', // 228 Základní · Duha
+        mlha: 'zakladni', // 229 Základní · Mlha
+        svitani: 'zakladni', // 230 Základní · Svítání
+        soumrak: 'zakladni', // 231 Základní · Soumrak
+        jaro: 'zakladni', // 232 Základní · Jaro
+        leto: 'zakladni', // 233 Základní · Léto
+        podzim: 'zakladni', // 234 Základní · Podzim
+        zima: 'zakladni', // 235 Základní · Zima
+        diamant: 'luxus', // 236 Diamant
+        lapis: 'luxus', // 237 Lapis lazuli
+        damasek: 'luxus', // 238 Damašková ocel
+        cernaperla: 'luxus', // 239 Černá perleť
+        nefrit: 'luxus', // 240 Císařský nefrit
+        klenotnice: 'mega', // 241 Královská klenotnice
+        mesicnipalac: 'mega', // 242 Měsíční palác
+        zivly: 'mega' // 243 Chrám živlů
     };
     // Pořadí stylů (číslo návrhu): stejné pořadí na všech zařízeních pro los uvnitř vzácnosti a pro album
     const STYLE_NO = {
@@ -163,7 +282,16 @@
         chrom: 76, zlato: 77, stribro: 78, platina: 79, obsidian: 80, perlet: 81, ruzovezlato: 82, karbon: 83, mramor: 84, titan: 85,
         intarzie: 104, terakota: 105, sgrafito: 106, med: 107, svetr: 108, krajka: 109, filigran: 110, lak: 111, tapiserie: 112, hedvabi: 113, malachit: 114,
         poklad: 115, ostrovy: 116, atlantida: 117, hodinar: 118, houby: 119, knihovna: 120, tresne: 121, alchymie: 122, chram: 123,
-        cukrarna: 124, portal: 125, karneval: 126
+        cukrarna: 124, portal: 125, karneval: 126,
+        gejzir: 127, kanon: 128, zrcadleni: 129, levandule: 130, javor: 131, fjord: 132, priliv: 133, svetlusky: 134, kristaly: 135, palac: 136, orchideje: 137, lastura: 138, oaza: 139,
+        zlatyles: 140, snezitko: 141, bubliny: 142, balony: 143, duhovymost: 144, ohnivekvety: 145, vlna: 146, avalon: 147, pirati: 148, hrad: 149, pyramida: 150, vikingove: 151, zapad: 152,
+        olymp: 153, tisicnoci: 154, kamennykruh: 155, ponorka: 156, expres: 157, pravek: 158, carodej: 159, stanice: 160, vzducholod: 161, stinohra: 162, sklarna: 163, observator: 164, benatky: 165,
+        korunystromu: 166, labyrint: 167, vily: 168, dul: 169, zenzahrada: 170, divadlo: 171, tus: 172, herbar: 173, lekniny: 174, kintsugi: 175, secese: 176, freska: 177, astrolab: 178,
+        terarium: 179, hracistrojek: 180, keramika: 181, kuze: 182, prouti: 183, macrame: 184, kovani: 185, kachle: 186, pernik: 187, batika: 188, plst: 189, oblazky: 190, vosk: 191,
+        quilling: 192, pisek: 193, rezba: 194, smalt: 195, pohlednice: 196, jizdenka: 197, kalendar: 198, recept: 199, noty: 200, krizovka: 201, obalka: 202, karton: 203, nastenka: 204,
+        milimetr: 205, negativ: 206, fotoalbum: 207, samolepky: 208, krida: 209, vodovky: 210, knofliky: 211, prosivani: 212, dzinovina: 213, puzzle: 214, kostky: 215, jezero: 216, reka: 217,
+        plaz: 218, poust: 219, ostrov: 220, zahrada: 221, sad: 222, vinice: 223, mokrad: 224, skaly: 225, jeskyne: 226, dest: 227, duha: 228, mlha: 229, svitani: 230,
+        soumrak: 231, jaro: 232, leto: 233, podzim: 234, zima: 235, diamant: 236, lapis: 237, damasek: 238, cernaperla: 239, nefrit: 240, klenotnice: 241, mesicnipalac: 242, zivly: 243
     };
     const STYLE_IDS = Object.keys(STYLE_NO).sort((a, b) => STYLE_NO[a] - STYLE_NO[b]);
     // ===== Vaječné styly (docs/SOVICKA.md oddíl 30, přání hráče 1. 12. 2026): jen pro karty vzácných vajec, různá hnízda. Taky JEDINÁ

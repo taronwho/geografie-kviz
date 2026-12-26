@@ -508,6 +508,21 @@ test('volná hra: každá vlastnost na všech obtížnostech, stejné semínko =
     assert.equal(Vahy.LEVELS.easy.minRatio, 1.3);
     assert.equal(Vahy.makeRound({ spec: 'neni', items: [], level: 'easy' }), null);
     assert.equal(Vahy.pickSpec({ spec: 'film-serialy-dily' }), 'film-serialy-dily');
+    // Všechna témata: každé kolo jiné téma než minule a časem všechna; jedno téma: jiná vlastnost, když jich má víc
+    const seen = new Set();
+    for (let i = 0, avoid = ''; i < 400; i++) {
+        const id = Vahy.pickSpec({ avoid });
+        const topic = Vahy.PROP_BY_ID.get(id).topic;
+        if (avoid) assert.notEqual(topic, Vahy.PROP_BY_ID.get(avoid).topic);
+        seen.add(topic);
+        avoid = id;
+    }
+    assert.equal(seen.size, Vahy.TOPIC_IDS.length);
+    assert.equal(Vahy.pickSpec({ topic: 'film', avoid: 'film-serialy-dily' }), 'film-serialy-dily');
+    for (let i = 0; i < 50; i++) assert.notEqual(Vahy.pickSpec({ topic: 'biologie', avoid: Vahy.propsFor('biologie')[0].id }), Vahy.propsFor('biologie')[0].id);
+    // Uložený stav ze starší verze: dohraná vlastnost u Všech témat se zahodí
+    assert.equal(Vahy.parse({ last: { topic: 'mix', spec: 'film-serialy-dily', level: 'easy' } }).last.spec, '');
+    assert.equal(Vahy.parse({ last: { topic: 'film', spec: 'film-serialy-dily', level: 'easy' } }).last.spec, 'film-serialy-dily');
     assert.equal(Vahy.PROP_BY_ID.get(Vahy.pickSpec({ topic: 'biologie' }, core.createSeededRandom('t'))).topic, 'biologie');
 });
 
@@ -714,7 +729,7 @@ test('XP: Váhy dne 20 a 10 za trefu nebo do 2 % jen poprvé, volná hra podle o
     hit = Vahy.confirm(hit);
     const one = Vahy.finish(state, hit, day);
     assert.equal(one.xp.total, Vahy.LEVELS.hard.xp + Vahy.PRACTICE_BONUS_XP);
-    assert.deepEqual(one.state.last, { topic: 'mix', spec: 'chemie-prvky-hmotnost', level: 'hard' });
+    assert.deepEqual(one.state.last, { topic: 'mix', spec: '', level: 'hard' }, 'dohraná vlastnost se neuloží jako vybraná');
     state = one.state;
     let total = one.xp.total;
     for (let i = 0; i < 6; i++) { const next = Vahy.finish(state, hit, day); total += next.xp.total; state = next.state; }

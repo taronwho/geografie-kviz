@@ -221,8 +221,11 @@
     // glint = obecné jiskry v rozích a pomalý lesk (nové Extrémně a Neuvěřitelně vzácné styly z nest-card-more.js),
     // lux = pomalý kovový odlesk přes celou kartu (Luxusní, nest-card-luxus.js)
     // Další Mega vzácné 115–126 (nest-card-mega-dalsi.js) mají každý svou vrstvu: záře, jiskry, stoupající a padající drobky
+    const OBR_LIVE = ['steam', 'dust', 'stars', 'motes', 'leaves', 'snow', 'petals', 'bubbles', 'gold', 'embers', 'elements'];
     const LIVE = { aurora: 4, amber: 9, geode: 7, cosmic: 12, sun: 12, nebula: 12, mirror: 5, storm: 8, falls: 9, tree: 14, glint: 7, lux: 2,
-        dragon: 14, isles: 13, sunken: 14, clock: 12, shroom: 14, library: 11, sakura: 14, alchemy: 13, temple: 13, candy: 14, portal: 13, fair: 15 };
-    const liveHtml = (kind) => (LIVE[kind] ? `<span data-card-live="${kind}" class="hn-live hn-live-${kind}" aria-hidden="true">${'<i></i>'.repeat(LIVE[kind])}</span>` : '');
+        dragon: 14, isles: 13, sunken: 14, clock: 12, shroom: 14, library: 11, sakura: 14, alchemy: 13, temple: 13, candy: 14, portal: 13, fair: 15,
+        // Malované karty 127–146 a 241–243 (25. 12. 2026): společná stavba po dvanácti drobcích, druh určuje tvar, barvu a směr pohybu
+        ...Object.fromEntries(OBR_LIVE.map(k => [`obr-${k}`, 12])) };
+    const liveHtml = (kind) => (LIVE[kind] ? `<span data-card-live="${kind}" class="hn-live hn-live-${kind}${kind.startsWith('obr-') ? ' hn-live-obr' : ''}" aria-hidden="true">${'<i></i>'.repeat(LIVE[kind])}</span>` : '');
     return { chip, revealHtml, oddsHtml, ODDS_SAY, stylesHtml, polishHtml, polishFxHtml, albumHtml, albumStyles, luxLineHtml, luxGiftHtml, luxPickHtml, LUX_PER, liveHtml, pct, odds, KIND_TEXT, HIGH, RAYS, RAIN, LIVE };
 });

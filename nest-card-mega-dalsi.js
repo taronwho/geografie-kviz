@@ -1,4 +1,4 @@
-// Další Mega vzácné styly sběratelské karty 115–126 (docs/sovicka/24-styly-karet.md, přání uživatele 25. 12. 2026): Dračí poklad,
+// Další Mega vzácné styly sběratelské karty 115–126 a 241–243 (docs/sovicka/24-styly-karet.md, přání uživatele 25. 12. 2026): Dračí poklad,
 // Létající ostrovy, Ztracená Atlantida, Stroj času, Houbový hvozd, Kouzelná knihovna, Noc třešňových květů, Alchymická dílna,
 // Chrám slunce, Cukrové království, Brána světů a Noční karneval. Pozadí s rámem jsou malované podklady (icons/karty/mega-*.webp,
 // prompty docs/obrazky/114-dalsi-mega-karty.md, načtou se, až když se styl kreslí), tvora, jméno, vlastnosti, talent a obor kreslí
@@ -153,7 +153,29 @@
             creature: { y: 422, size: 478, halo: 'rgba(255,235,200,.32)', glow: 'rgba(255,214,140,.85)', ground: true },
             nameSize: 92, nameY: 1000, nameWeight: 400, name: [[0, '#fffbe0'], [0.45, '#ffd76a'], [0.75, '#ff8f5a'], [1, '#ff6f9e']], nameUnder: '#1c0a30', nameShadow: 'rgba(20,10,50,.95)', sub: '#ffeccb',
             panel: 'rgba(26,22,66,.86)', stroke: 'rgba(255,208,110,.88)', head: '#ffd36a', ink: '#fff8ee', ink2: '#cfc8ec', pip: PIP.star5, pipColors: { m: '#5fc0ff', o: '#ff5f8a', h: '#ffd23e', p: '#4fe6c4' }
+        }),
+        // 241–243 (25. 12. 2026)
+        klenotnice: style('klenotnice', 'Královská klenotnice', 'obr-gold', { tag: 'cinzel', name: 'cinzelDeco', head: 'cinzel', ...ANTIQUA }, {
+            bg: [[0, '#3a1030'], [0.5, '#7a3a4a'], [1, '#1c0a1c']], inset: 118, shade: 'rgba(28,8,26,.68)',
+            scene: scene({ back: 'rgba(255,220,150,.32)', lights: corners(9, 6.5, 90, 'rgba(255,215,120,.6)'), sparks: [[26, 46, 12], [74, 47, 12], [32, 42, 9], [69, 43, 10], [40, 20, 9], [60, 26, 8]], tint: 'rgba(255,220,130,1)' }),
+            creature: { y: 408, size: 465, halo: 'rgba(255,230,170,.34)', glow: 'rgba(255,205,110,.9)', ground: true },
+            nameSize: 88, nameY: 990, nameWeight: 900, name: [[0, '#fff8d8'], [0.4, '#ffd866'], [0.65, '#c4862a'], [0.85, '#fff0b0'], [1, '#d4923a']], nameUnder: '#240818', nameShadow: 'rgba(0,0,0,.9)', sub: '#ffe9c4',
+            panel: 'rgba(40,10,34,.86)', stroke: 'rgba(255,208,110,.9)', head: '#ffd37a', ink: '#fff6ec', ink2: '#e8c8d0', pip: PIP.crystal, pipColors: GEMS
+        }),
+        mesicnipalac: style('mesicnipalac', 'Měsíční palác', 'obr-stars', { tag: 'cinzel', name: 'cinzel', head: 'cinzel', ...ANTIQUA }, {
+            bg: [[0, '#0c1636'], [0.5, '#5a7ab0'], [1, '#0c1430']], inset: 100, shade: 'rgba(10,18,46,.6)',
+            scene: scene({ back: 'rgba(225,238,255,.3)', lights: corners(9, 6.5, 90, 'rgba(210,230,255,.65)'), sparks: [[24, 24, 10], [72, 14, 11], [34, 14, 9], [78, 32, 10], [20, 40, 9]], tint: 'rgba(200,225,255,1)' }),
+            creature: { y: 396, size: 460, halo: 'rgba(235,244,255,.36)', glow: 'rgba(200,225,255,.9)', ground: true },
+            nameSize: 92, nameY: 992, nameWeight: 900, name: [[0, '#ffffff'], [0.45, '#d5e6ff'], [0.75, '#8fb0e6'], [1, '#f2f7ff']], nameUnder: '#0a1230', nameShadow: 'rgba(0,4,30,.95)', sub: '#e4eeff',
+            panel: 'rgba(14,24,56,.84)', stroke: 'rgba(205,224,255,.85)', head: '#bcd6ff', ink: '#f6f9ff', ink2: '#bccbe6', pip: PIP.star5, pipColors: PASTEL
+        }),
+        zivly: style('zivly', 'Chrám živlů', 'obr-elements', { tag: 'cinzel', name: 'cinzelDeco', head: 'cinzel', ...ANTIQUA }, {
+            bg: [[0, '#4a3a3a'], [0.5, '#b8a48c'], [1, '#22242c']], inset: 100, shade: 'rgba(20,22,32,.7)',
+            scene: scene({ back: 'rgba(255,250,235,.3)', lights: [[9, 6.5, 100, 'rgba(255,110,40,.8)'], [90, 6.5, 100, 'rgba(235,240,255,.6)'], [9, 94, 100, 'rgba(80,170,255,.8)'], [90, 94, 100, 'rgba(110,240,110,.7)']], sparks: [[30, 22, 10], [70, 26, 10], [28, 44, 9], [74, 44, 9]], tint: 'rgba(255,236,190,1)' }),
+            creature: { y: 446, size: 470, halo: 'rgba(255,250,230,.34)', glow: 'rgba(255,240,200,.85)', ground: true },
+            nameSize: 88, nameY: 1000, nameWeight: 900, name: [[0, '#ff9a5c'], [0.35, '#ffffff'], [0.65, '#8fd0ff'], [1, '#8ff09a']], nameUnder: '#14161e', nameShadow: 'rgba(0,0,0,.95)', sub: '#fff4de',
+            panel: 'rgba(24,26,38,.86)', stroke: 'rgba(255,214,140,.85)', head: '#ffd79a', ink: '#ffffff', ink2: '#d2d4e0', pip: PIP.sun, pipColors: { m: '#5fb4ff', o: '#ff6a3a', h: '#e8eefc', p: '#5fe06a' }
         })
     });
-    C.MEGA_DALSI = ['poklad', 'ostrovy', 'atlantida', 'hodinar', 'houby', 'knihovna', 'tresne', 'alchymie', 'chram', 'cukrarna', 'portal', 'karneval'];
+    C.MEGA_DALSI = ['poklad', 'ostrovy', 'atlantida', 'hodinar', 'houby', 'knihovna', 'tresne', 'alchymie', 'chram', 'cukrarna', 'portal', 'karneval', 'klenotnice', 'mesicnipalac', 'zivly'];
 })(typeof self !== 'undefined' ? self : this);
