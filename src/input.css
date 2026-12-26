@@ -7804,7 +7804,7 @@ button.dv-side > b { margin-top: 4px; }
 /* Nízký displej: počty jsou v záložkách, nadpis nabídky ustoupí kartám */
 @media (max-height: 700px) { .dv-tabbed .dv-tray-cap { display: none; } }
 .dv-groups[hidden], .dv-actions [hidden] { display: none; }
-.dv-groups button { display: flex; min-width: 0; height: 44px; flex: 1 1 auto; flex-direction: column; align-items: center; justify-content: center; border-radius: 11px; background: rgb(255 252 242 / 0.7); box-shadow: inset 0 0 0 1px rgb(107 58 34 / 0.35); color: #3c121c; }
+.dv-groups button { display: flex; min-width: 40px; height: 44px; flex: 1 1 auto; flex-direction: column; align-items: center; justify-content: center; border-radius: 11px; background: rgb(255 252 242 / 0.7); box-shadow: inset 0 0 0 1px rgb(107 58 34 / 0.35); color: #3c121c; }
 .dv-groups button span { display: flex; align-items: center; gap: 3px; font-size: 14px; font-weight: 900; line-height: 1; }
 .dv-groups .dk-medal { width: 21px; height: 21px; object-fit: contain; }
 .dv-groups small { margin-top: 1px; font-size: 10px; font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; }

@@ -1103,7 +1103,8 @@ def kontrola_lemu(species=()):
 
 MASK_BITE = 13      # nejmenší plocha (bodů 512) tmavého obrysu, který maska scény uřízne, menší drobnosti na špičkách peří nejsou vidět
 # Tmavá místa, která maska schová správně: (obrázek, x, y, poloměr, důvod)
-MASK_KEEP = [('hnizdo-plamenak-1', 237, 428, 12, 'stín mezi nohama mláděte, patří k mezeře')]
+MASK_KEEP = [('hnizdo-plamenak-1', 237, 428, 12, 'stín mezi nohama mláděte, patří k mezeře'),
+             ('hnizdo-drozd-1', 237, 434, 12, 'zbytek pozadí v mezeře mezi nohama mláděte')]
 
 
 def kontrola_masky(species=()):
