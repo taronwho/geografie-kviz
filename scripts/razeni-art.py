@@ -31,6 +31,18 @@ for y, on in enumerate(rows):
         start = None
 assert len(bands) == 7, bands
 HEIGHT = 112
+
+
+def recolour(rgb, hue, sat, light):
+    # Přebarví jen kůži (zelené a tyrkysové odstíny), zlaté linky zůstanou
+    hsv = np.asarray(Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8)).convert('HSV')).astype(np.float32)
+    leather = np.clip((hsv[..., 0] - 48) / 14, 0, 1)[..., None]
+    out = np.dstack([np.full(hsv.shape[:2], hue * 255 / 360), np.clip(hsv[..., 1] * sat, 0, 255), np.clip(hsv[..., 2] * light, 0, 255)])
+    return rgb * (1 - leather) + np.asarray(Image.fromarray(out.astype(np.uint8), 'HSV').convert('RGB')).astype(np.float32) * leather
+
+
+# Zelená patří jen knize na správném místě (kniha-ok): lesní zelená → okrová, tyrkysová → grafitová
+RECOLOUR = {2: [('kniha-2', 40, 1.35, 1.35), ('kniha-ok', 157, 1.9, 1.5)], 5: [('kniha-5', 215, 0.22, 0.95)]}
 for index, (top, bottom) in enumerate(bands):
     top, bottom = top - 6, bottom + 6
     part = a[top:bottom]
@@ -43,11 +55,13 @@ for index, (top, bottom) in enumerate(bands):
     inner = np.zeros(alpha.shape, bool)
     inner[11:-11, 26:-26] = True
     alpha[inner] = 1
-    # Lem bez bílého pozadí: barva okraje z ztmavené knihy
-    edge = np.median(part[10:16, 340:700].reshape(-1, 3), axis=0) * 0.45
-    colour = np.where(alpha[..., None] < 1, edge, joined)
-    im = Image.fromarray(np.dstack([np.clip(colour, 0, 255), alpha * 255]).astype(np.uint8), 'RGBA')
-    save(im.resize((im.width, HEIGHT), Image.LANCZOS), f'kniha-{index}', 88)
+    for name, *change in RECOLOUR.get(index, [(f'kniha-{index}',)]):
+        book = recolour(joined, *change) if change else joined
+        # Lem bez bílého pozadí: barva okraje z ztmavené knihy
+        edge = np.median(book[10:16, 150:210].reshape(-1, 3), axis=0) * 0.45
+        colour = np.where(alpha[..., None] < 1, edge, book)
+        im = Image.fromarray(np.dstack([np.clip(colour, 0, 255), alpha * 255]).astype(np.uint8), 'RGBA')
+        save(im.resize((im.width, HEIGHT), Image.LANCZOS), name, 88)
 
 case = Image.open(os.path.join(SRC, 'knihovna.jpg')).convert('RGB')
 save(case.resize((round(case.width * 0.8), round(case.height * 0.8)), Image.LANCZOS), 'knihovna', 80)

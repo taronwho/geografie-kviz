@@ -35,7 +35,7 @@ průměr kolem tří pokusů, nejtěžší den osm. Pro běžného hráče to by
 Třídy `raz-*` na konci `src/input.css`, obrázky `icons/razeni` (`docs/obrazky/118-razeni-knihovna.md`, `scripts/razeni-art.py`).
 
 - Karty jsou ležící kožené knihy ve skříni z ořechu, barva podle karty, takže kniha při přesunu barvu nemění. Zlaté číslo na hřbetu je místo,
-  zamčená kniha má zelenou pečeť s fajfkou, vybraná září zlatě.
+  zamčená kniha je celá smaragdová se zlatým lemem a pečetí s fajfkou (`kniha-ok`, zelenou jinak žádná kniha nemá), vybraná září zlatě.
 - Hlavička jako ve hrách Hádej: Mudrlant knihovník, co se řadí a mosazný štítek s počtem pokusů.
 - Výsledek je stejná skříň, hodnoty jsou na papírových štítcích. Klepnutí na knihu otevře popis, jen když ji téma má (`card.link`).
 - Úvod: scéna knihovny s Řazením dne, pod ní dlaždice okruhů. Na nízkém displeji je scéna menší a Minulé dny jsou jen ikona.

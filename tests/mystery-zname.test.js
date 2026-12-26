@@ -124,10 +124,11 @@ test('bez dost dlouhého seznamu platí dosavadní pravidlo', () => {
     assert.deepEqual(M.topicCandidates(M.ZNAME_FROM, 'fyzika', few), old);
 });
 
-test('dva roky od 28. 12. 2026: jen věci ze seznamu, nic dvakrát, okruh nejdřív za dva dny', () => {
+// Přání hráče 26. 12. 2026: pět až šest let bez opakování
+test('šest let od 28. 12. 2026: jen věci ze seznamu, nic dvakrát, okruh nejdřív za dva dny', () => {
     const seen = new Map();
     let before = M.topicForDay('2026-12-27', TOPICS);
-    for (const day of daysFrom(M.ZNAME_FROM, 730)) {
+    for (const day of daysFrom(M.ZNAME_FROM, 6 * 365 + 2)) {
         const { topicId, item } = pick(day);
         assert.ok(Z.KNOWN[topicId].has(item.q), `${day}: položka mimo seznam`);
         assert.ok(!seen.has(item.q), `${day}: totéž co ${seen.get(item.q)}`);
@@ -137,10 +138,10 @@ test('dva roky od 28. 12. 2026: jen věci ze seznamu, nic dvakrát, okruh nejdř
     }
 });
 
-test('okruhy: v průměru nejčastěji za 8 a nejvýš za 30 dní', () => {
+test('okruhy: v průměru nejčastěji za 8 a nejvýš za 36 dní', () => {
     const { weights } = M.TOPIC_PLANS[M.TOPIC_PLANS.length - 1];
     const total = Object.values(weights).reduce((sum, value) => sum + value, 0);
-    for (const [topicId, weight] of Object.entries(weights)) assert.ok(total / weight >= 8 && total / weight <= 30, `${topicId}: ${(total / weight).toFixed(1)} dne`);
+    for (const [topicId, weight] of Object.entries(weights)) assert.ok(total / weight >= 8 && total / weight <= 36, `${topicId}: ${(total / weight).toFixed(1)} dne`);
 });
 
 test('druh v první nápovědě nezavádí ani neprozradí: večerníček, prezident, sportovkyně, stavba', () => {

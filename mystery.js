@@ -162,12 +162,12 @@
             jidlo: 108, literatura: 249, mytologie: 158, sport: 221, technika: 116, umeni: 144, vlajky: 108, zemepis: 365
         }
     }, {
-        // Známé věci (ZNAME_FROM): počty ručně vybraných položek z mystery-zname.js, jen Film a Vlajky srovnané (412 → 400, 66 → 130),
-        // aby okruh přišel nejčastěji asi jednou za 9 dní a nejvzácněji jednou za 29 dní
+        // Známé věci (ZNAME_FROM): počty ručně vybraných položek z mystery-zname.js, jen Film a Vlajky srovnané (412 → 400, 66 → 105),
+        // aby okruh přišel nejčastěji asi jednou za 9 dní a nejvzácněji jednou za 35 dní
         from: ZNAME_FROM,
         weights: {
             architektura: 191, biologie: 387, chemie: 164, film: 400, fyzika: 156, geologie: 131, historie: 271, hudba: 279,
-            jidlo: 276, literatura: 272, mytologie: 147, sport: 229, technika: 206, umeni: 163, vlajky: 130, zemepis: 309
+            jidlo: 276, literatura: 272, mytologie: 147, sport: 229, technika: 206, umeni: 163, vlajky: 105, zemepis: 309
         }
     }];
     const MAX_GAP = 60;

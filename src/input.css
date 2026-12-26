@@ -8169,7 +8169,7 @@ header:has(.dx-mich-stitek[data-nove="1"]) #status-badge { display: none; }
 
 /* ===== Seřaď to: Mudrlantova knihovna (sorting.js, docs/sovicka/123-serad-to-knihovna.md; obrázky icons/razeni, scripts/razeni-art.py) =====
    Karty jsou ležící kožené knihy ve skříni z tmavého ořechu, barva podle karty (raz-kniha-0 až 6; barva pozadí pod obrázkem platí, než se načte). Číslo místa je na hřbetu, zamčená kniha
-   má zelenou pečeť, vybraná zlatou záři, ve výsledku je hodnota na papírovém štítku. Skříň i knihy jsou border-image (řezy v razeni-art.py). */
+   je celá smaragdová (raz-kniha-ok), vybraná má zlatou záři, ve výsledku je hodnota na papírovém štítku. Skříň i knihy jsou border-image (řezy v razeni-art.py). */
 .raz-head { background-image: linear-gradient(90deg, #fdf8ea, #f3e3bf); box-shadow: 0 0 0 1.5px #cfa862, inset 0 -2px 0 rgb(185 119 27 / 0.25); }
 .raz-head .hadej-avatar img { object-position: 50% 40%; }
 .hadej-head.raz-head .hadej-counter::before { width: 1rem; height: 1rem; background: currentColor; -webkit-mask: none; mask: none; clip-path: polygon(38% 72%, 88% 12%, 100% 24%, 39% 98%, 0 58%, 13% 46%); }
@@ -8181,21 +8181,24 @@ header:has(.dx-mich-stitek[data-nove="1"]) #status-badge { display: none; }
 .raz-kniha::before { content: ''; position: absolute; inset: -2px 0; z-index: -1; border-style: solid; border-width: 0 0.9rem 0 3.1rem; border-image: var(--raz-hrbet) 0 36 0 150 fill / 0 0.9rem 0 3.1rem stretch; filter: drop-shadow(0 2px 1.5px rgb(30 12 4 / 0.6)); }
 .raz-kniha-0 { background-color: #64222b; --raz-hrbet: url(icons/razeni/kniha-0.webp); }
 .raz-kniha-1 { background-color: #25375c; --raz-hrbet: url(icons/razeni/kniha-1.webp); }
-.raz-kniha-2 { background-color: #2c5229; --raz-hrbet: url(icons/razeni/kniha-2.webp); }
+.raz-kniha-2 { background-color: #6d5522; --raz-hrbet: url(icons/razeni/kniha-2.webp); }
 .raz-kniha-3 { background-color: #4c2a1b; --raz-hrbet: url(icons/razeni/kniha-3.webp); }
 .raz-kniha-4 { background-color: #412348; --raz-hrbet: url(icons/razeni/kniha-4.webp); }
-.raz-kniha-5 { background-color: #1b4a51; --raz-hrbet: url(icons/razeni/kniha-5.webp); }
+.raz-kniha-5 { background-color: #34383d; --raz-hrbet: url(icons/razeni/kniha-5.webp); }
 .raz-kniha-6 { background-color: #7d3215; --raz-hrbet: url(icons/razeni/kniha-6.webp); }
 .raz-cislo { display: flex; flex: none; width: 1.45rem; height: 1.45rem; margin: 0 1.6rem 0 0.35rem; align-items: center; justify-content: center; border-radius: 999px; background: radial-gradient(circle at 35% 28%, #ffeeb0, #e9b445 55%, #b9771b); box-shadow: 0 0 0 1px rgb(60 30 8 / 0.75), 0 1px 2px rgb(0 0 0 / 0.5); font-size: 13px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; color: #4a2708; text-shadow: 0 1px 0 rgb(255 246 208 / 0.7); }
 .raz-cislo svg { stroke-width: 4; }
-.raz-cislo-ok { background: radial-gradient(circle at 35% 28%, #8df0c4, #12a472 55%, #076046); color: #fff; text-shadow: none; }
+.raz-cislo-ok { background: radial-gradient(circle at 35% 28%, #fffdf3, #ffe9a8 60%, #e9b445); color: #066144; text-shadow: none; }
 .raz-nazev { display: flex; flex-direction: column; justify-content: center; color: inherit; outline: none; }
 .raz-nazev .sort-detail { color: #f3dcb0; }
 .raz-sipka { color: #ffd97a; filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.7)); -webkit-tap-highlight-color: transparent; }
 .raz-sipka svg { stroke-width: 3; }
 .raz-sipka:active { transform: scale(0.88); }
 .raz-nazev:focus-visible, .raz-sipka:focus-visible { outline: 2.5px solid #ffd97a; outline-offset: -3px; border-radius: 0.6rem; }
-.raz-kniha-ok::before { filter: drop-shadow(0 0 1px #6ff0bd) drop-shadow(0 0 3px #17b981); }
+/* Kniha na správném místě: celá smaragdová se zlatým lemem (zelenou jinak žádná kniha nemá), bílé písmo */
+.raz-kniha.raz-kniha-ok { background-color: #0b5f43; --raz-hrbet: url(icons/razeni/kniha-ok.webp); color: #fff; }
+.raz-kniha-ok .raz-nazev .sort-detail { color: #e2fff2; }
+.raz-kniha-ok::before { filter: drop-shadow(0 0 0.5px #ffd873) drop-shadow(0 0 1px #ffd873) drop-shadow(0 0 5px rgb(47 224 157 / 0.75)); }
 .raz-kniha-vybrana::before { filter: drop-shadow(0 0 1px #fff1b0) drop-shadow(0 0 5px #ffcf4a) brightness(1.18); }
 @media (max-height: 770px) { [data-sorting="done"] .raz-skrin { gap: 0.3rem; padding-top: 0.75rem; padding-bottom: 0.75rem; } }
 .raz-kniha.sort-lift { box-shadow: none; }

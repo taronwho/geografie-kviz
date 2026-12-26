@@ -8,7 +8,9 @@ docela známé mělo být.“ Vše platí od `ZNAME_FROM` (28. 12. 2026), dny do
   hlásí chybějící a nejednoznačné názvy, málo faktů i stejnou věc ve dvou okruzích a zapíše `mystery-zname.js` (`--kontrola` jen ověří).
 - **Výběr** (`znameCandidates` v `mystery.js`): podmínky počtu faktů a pravidlo bez opakování zůstaly. Bez modulu nebo s méně než 25 věcmi
   v okruhu platí dosavadní pravidlo. Dřív vynechané části Mytologie (náboženství, světci, záhady) jsou v seznamu schválně.
-- **Okruhy**: nový řádek `TOPIC_PLANS` podle velikosti seznamu, každý okruh v průměru jednou za 9 až 29 dní. Film a Vlajky jsou srovnané.
+- **Okruhy**: nový řádek `TOPIC_PLANS` podle velikosti seznamu, každý okruh v průměru jednou za 9 až 36 dní. Film a Vlajky jsou srovnané.
+- **Aspoň šest let bez opakování** (přání hráče 26. 12. 2026, hlídá test): simulace 12 let dala nejbližší návrat stejné věci po 10 letech, jen
+  u Vlajek (66 věcí, váha 105) po 6,3 roku.
 - **Druh v první nápovědě** (`KINDS` ve skriptu, `kindOf`): večerníček místo animovaného seriálu, stavba místo obchodního domu u Paláce
   Lucerna, prezident bez země, sportovkyně místo jména sportu, které věc rovnou prozradilo. Jinde platí druh z dat.
 - **První tři nápovědy jsou obecné**: související jméno, text, písmena odpovědi a fakta, která věc skoro pojmenují (`NAMING_LABELS`:
@@ -18,5 +20,5 @@ docela známé mělo být.“ Vše platí od `ZNAME_FROM` (28. 12. 2026), dny do
 - **Nic zavádějícího ani prázdného**: neúplné hodnoty, „chybí údaje“, délka 0,1 km, otázka na 100 a víc let u filmů, her a programů. Hmotnost,
   délka a výška divokých zvířat se neukazují, protože data míchají mláďata a dospělé (jaguár 800 g).
 - **Nic neprozradí jméno**: fakt nebo indicie se slovem, které začíná stejně jako odpověď, se vynechá (zakladatel u Buddhismu).
-- Testy: `tests/mystery-zname.test.js` (zamrzlý výběr 1. – 27. 12., dva roky bez opakování, vzorek nápověd ze všech okruhů), upravené
+- Testy: `tests/mystery-zname.test.js` (zamrzlý výběr 1. – 27. 12., šest let bez opakování, vzorek nápověd ze všech okruhů), upravené
   `tests/mystery-plan.test.js` a `tests/mystery-opakovani.test.js`.
