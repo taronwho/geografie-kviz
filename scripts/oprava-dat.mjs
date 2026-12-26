@@ -20,7 +20,7 @@ const FIXES = {
         Q180623: { f: { formula: 'C₇H₁₆NO₂⁺', plain: 'C7H16NO2⁺' } }
     },
     fyzika: { Q211569: { f: { unit: 'farad na metr' } }, Q186300: { f: { unit: 'radián za sekundu na druhou' } } },
-    zemepis: { Q216875: { f: { len: 1100 } } },
+    zemepis: { Q216875: { f: { len: 1100 }, g: ['asie'] } },
     // Vznik díla, ne rok prvního tisku (Shakespearovy hry vyšly v souboru až 1623)
     literatura: {
         Q464928: year(1913), Q246732: year(60), Q1044767: year(170), Q130283: year(1606), Q86440: year(1611), Q743194: year(1611), Q221211: year(1601),
