@@ -73,7 +73,7 @@ const quizJobs = () => {
             const ctx = contextOf(slot.topic);
             const item = ctx.byId.get(slot.q);
             if (!item) continue;
-            jobs.push({ generator: 'kvíz dne', topic: slot.topic, level: core.levelOf(item), item, day, make: () => { const rng = core.createSeededRandom(DailyQuiz.questionSeed(day, slot.slot)); return { ...questionFromRng(item, ctx, rng), rng }; } });
+            jobs.push({ generator: 'kvíz dne', topic: slot.topic, level: core.levelOf(item), item, day, make: () => { const rng = core.createSeededRandom(DailyQuiz.questionSeed(day, slot.slot)); return { ...questionFromRng(item, ctx, rng, { day }), rng }; } });
         }
     }
 };

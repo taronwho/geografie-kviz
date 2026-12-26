@@ -4,17 +4,19 @@
 // jako HTML; app.js jen napojí hru (runRound), server (social.js, schéma 6) a klepnutí. Testy: tests/daily-quiz.test.js.
 (function (root, factory) {
     const isNode = typeof module === 'object' && module.exports;
-    const api = factory(isNode ? require('./medaile.js') : root.MudrlantMedaile);
+    const api = isNode ? factory(require('./medaile.js'), require('./denni-vyber.js')) : factory(root.MudrlantMedaile, root.MudrlantDenniVyber);
     if (isNode) module.exports = api;
     else root.MudrlantDailyQuiz = api;
-})(typeof self !== 'undefined' ? self : this, (Medaile) => {
+})(typeof self !== 'undefined' ? self : this, (Medaile, Vyber) => {
     'use strict';
     const QUESTIONS = 10;
     // Výběr ze čtyř možností: bez nápovědy 4 body, každá nápověda bod dolů (pointsFor v quiz-core.js); psaní se v Kvízu dne nepoužívá
     const MAX_POINTS = 4;
     const MAX_SCORE = QUESTIONS * MAX_POINTS;
-    // Obtížnost v rámci známých položek: 3 snadnější, 4 střední, 3 těžší; otázky jdou od snadnějších (stejný mix každý den)
+    // Obtížnost v rámci známých položek: 3 snadnější, 4 střední, 3 těžší; otázky jdou od snadnějších (stejný mix každý den).
+    // Od denni-vyber.js FROM jen věci z ručního seznamu známých: 0 = zná skoro každý, 1 = ostatní známé (QUIZ_TIERS)
     const DIFFICULTY = [0, 0, 0, 1, 1, 1, 1, 2, 2, 2];
+    const tiersFor = (day) => (Vyber && Vyber.applies(day) ? Vyber.QUIZ_TIERS : DIFFICULTY);
     // Kolik dní zpět se dopočítává řetěz „žádná položka ze včerejška“ (víc nemá smysl: shoda tří dní po sobě prakticky nenastane)
     const CHAIN_DEPTH = 3;
     // XP za dokončený kvíz (odpovědi mají své XP jako jinde): základ, za sérii dní 2 XP za den (nejvýš 10 dní, jako u Dnešních otázek) a bonus bez chyby
@@ -103,7 +105,7 @@
             .forEach(({ index }) => { if (left > 0 && counts[index] < lists[index].length) { counts[index] += 1; left -= 1; } });
         let chosen = lists.flatMap((group, index) => shuffle(group, rng).slice(0, counts[index]));
         while (chosen.length < QUESTIONS) chosen = chosen.concat(shuffle(chosen.slice(0, take), rng));
-        return shuffle(chosen.slice(0, QUESTIONS), rng).map((topic, slot) => ({ slot, topic, tier: DIFFICULTY[slot] }));
+        return shuffle(chosen.slice(0, QUESTIONS), rng).map((topic, slot) => ({ slot, topic, tier: tiersFor(day)[slot] }));
     };
     // Obtížnost známé položky: data témat jsou v každé kategorii seřazená podle známosti (počtu jazykových verzí Wikipedie),
     // takže první třetina známých položek kategorie je snadnější (0), prostřední střední (1) a poslední těžší (2)
@@ -156,6 +158,24 @@
         }
         return best;
     };
+    // Známé věci bez opakování (denni-vyber.js, od jeho FROM): položky tématu v daný den podle pozic; null = dosavadní výběr (pickFor)
+    const tiersIn = (topicId, groups) => (day) => slotsFor(day, groups).filter(slot => slot.topic === topicId).map(slot => slot.tier);
+    const knownPicks = (day, topicId, groups, data) => {
+        if (!Vyber || !Vyber.applies(day) || !data) return null;
+        const days = Vyber.quizSchedule(topicId, data, tiersIn(topicId, groups), JSON.stringify(groups), day);
+        return days ? days.get(day) || [] : null;
+    };
+    // Položka pozice slot v daný den: ze známých věcí, jinak podle obtížnosti a otisku. exclude = co už téma ukázalo (jen dosavadní výběr)
+    const pickOn = (day, slot, groups, data, exclude) => {
+        const known = knownPicks(day, slot.topic, groups, data);
+        if (!known) return pickFor(day, slot.slot, slot.topic, slot.tier, data, exclude());
+        return known[slotsFor(day, groups).filter(entry => entry.topic === slot.topic).findIndex(entry => entry.slot === slot.slot)] || null;
+    };
+    // Co má téma v Kvízu dne do radius dní kolem dne (a v Dnešních otázkách těsně kolem): prázdné před FROM
+    const around = (day, topicId, groups, data, radius) => (Vyber && Vyber.applies(day)
+        ? Vyber.quizAround(topicId, day, data, tiersIn(topicId, groups), JSON.stringify(groups), radius) : new Set());
+    // Obtížnost známých položek podle dne: od FROM ruční seznam (0 a 1), dřív třetiny podle známosti
+    const levelsOn = (day, topicId, items) => (Vyber && Vyber.applies(day) && Vyber.tiersOf(topicId, items)) || tiersOf(items);
     // Co téma dostalo předchozí den (se stejným pravidlem, depth dní zpět); křížové shody mezi tématy se tu neřeší (stejná položka ve dvou tématech
     // dva dny po sobě je velmi vzácná a výsledek je pro všechny hráče stejný)
     const previousPicks = (day, topicId, groups, data, depth) => {
@@ -166,7 +186,7 @@
         if (!slots.length) return out;
         const before = previousPicks(yesterday, topicId, groups, data, depth - 1);
         slots.forEach(slot => {
-            const item = pickFor(yesterday, slot.slot, topicId, slot.tier, data, new Set([...before, ...out]));
+            const item = pickOn(yesterday, slot, groups, data, () => new Set([...before, ...out]));
             if (item) out.add(item.q);
         });
         return out;
@@ -180,8 +200,7 @@
         for (const slot of slots.slice(0, upTo + 1)) {
             const data = dataOf(slot.topic);
             if (!data) break;
-            const exclude = new Set([...previousPicks(day, slot.topic, groups, data, CHAIN_DEPTH), ...used]);
-            const item = pickFor(day, slot.slot, slot.topic, slot.tier, data, exclude);
+            const item = pickOn(day, slot, groups, data, () => new Set([...previousPicks(day, slot.topic, groups, data, CHAIN_DEPTH), ...used]));
             plan.push({ ...slot, q: item ? item.q : null });
             if (item) used.add(item.q);
         }
@@ -476,7 +495,7 @@
     return {
         QUESTIONS, MAX_POINTS, MAX_SCORE, DIFFICULTY, CHAIN_DEPTH, COMPLETE_XP, PERFECT_XP, STREAK_XP, STREAK_XP_CAP, KEY,
         isDay, addDays, pragueDay, formatDay, formatTime, pointsWord, daysWord, hash32, seededRandom, seedFor, questionSeed,
-        slotsFor, tiersOf, weightedCategory, pickFor, previousPicks, planDay,
+        slotsFor, tiersOf, weightedCategory, pickFor, pickOn, around, levelsOn, previousPicks, planDay,
         summarize, bitsOf, emojiGrid, shareText, poseFor, streakOf, bestStreakOf, xpFor,
         PARTNER_MAX_LEVEL, partnerUsed, partnerAllowed, partnerBlocksHint, pointsWith,
         parseState, newAttempt, attemptSummary, rollover, playedDays, startDay, nextIndex, unsentAttempt, retryDelay,

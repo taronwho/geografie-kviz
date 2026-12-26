@@ -155,7 +155,7 @@ test('aplikace: Kvíz dne z archivu nic neposílá na server, nic neukládá do 
     assert.match(app, /if \(mode === 'quiz' && quiz && !quiz\.archive\) syncQuiz\(quiz\);/);
     assert.match(app, /let attempt = quiz && !quiz\.archive && quiz\.day === today \? quiz : null;[\s\S]*?if \(!quiz \|\| !quiz\.archive\) quiz = stored;/);
     // Otázky toho dne: uložené na serveru se jen čtou (bez snapshotSeed), jinak plán dne podle dat toho dne a pravidel podle dne otázky
-    assert.match(app, /const past = attempt\.archive \? \{ archive: true, roundDay: attempt\.day \} : \{ snapshotSeed: seed \};\n[\s\S]*?const frozen = \(await timed\('zamrzle', frozenQuestions\(\[seed\]\)\)\)\[seed\];\n\s+if \(frozen\) \{ [^\n]*return \{ frozen, \.\.\.past \}; \}/);
+    assert.match(app, /const past = \{ roundDay: attempt\.day, \.\.\.\(attempt\.archive \? \{ archive: true \} : \{ snapshotSeed: seed \}\) \};\n[\s\S]*?const frozen = \(await timed\('zamrzle', frozenQuestions\(\[seed\]\)\)\)\[seed\];\n\s+if \(frozen\) \{ [^\n]*return \{ frozen, \.\.\.past \}; \}/);
     assert.match(app, /return \{ \.\.\.picked, \.\.\.past, stable: attempt\.day >= DAILY_STABLE_FROM, map \};/);
     assert.match(app, /await quizDayPlan\(attempt\.day, index\)/);
     assert.match(app, /const quizDayPlan = async \(day, upTo\) => \{[\s\S]*?ctxAsOf\(ctx, day\)/);

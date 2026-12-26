@@ -13,6 +13,7 @@ import { core, loadContext, categoryOf, visualInfo, TOPIC_IDS } from './audit.mj
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const DailyQuiz = require(path.join(ROOT, 'daily-quiz.js'));
+export const DenniVyber = require(path.join(ROOT, 'denni-vyber.js'));
 export const Conquest = require(path.join(ROOT, 'conquest.js'));
 export { TOPIC_IDS };
 
@@ -56,19 +57,20 @@ export const nameQuestionOf = (item, ctx, rng, wrong = null) => {
     };
 };
 // Otázka ze semínka jako ve hře: nejdřív zvláštní otázka tématu (plain = jen otázka na název), pak otázka na název
-export const questionFromRng = (item, ctx, rng, { plain = false, wrong = null } = {}) => {
-    const special = plain || wrong ? null : (ctx.topic.specialQuestion ? ctx.topic.specialQuestion(item, ctx, rng) : null);
+// day = den otázky Kvízu dne a Dnešních otázek (od denni-vyber.js FROM bez hádacích druhů)
+export const questionFromRng = (item, ctx, rng, { plain = false, wrong = null, day = '' } = {}) => {
+    const special = plain || wrong ? null : DenniVyber.specialQuestion(item, ctx, rng, day);
     return { question: special || nameQuestionOf(item, ctx, rng, wrong), special: Boolean(special) };
 };
 // Sestavení otázky stejnou funkcí jádra jako hra (quiz-core.js composeRound). after: false = stav před úpravou (bez rozlišujícího
 // údaje, prodloužení popisu a výměny možností); fixed = pevné nesprávné možnosti (Dobývání); swaps = smí se možnosti vyměnit
 // stableChoices = denní módy (možnosti jen podle krátkého popisu z Wikidat), stableSwaps = výzvy (výměna jen podle něj)
 export const assemble = ({ item, ctx, question, special = false, fetched, after = true, fixed = false, swaps = true, plain = false, stableChoices = false, stableSwaps = false,
-    rng = Math.random, legacyBare = false, photoReady = true }) => {
+    rng = Math.random, legacyBare = false, photoReady = true, day = '' }) => {
     const shown = ctx.topic.questionImage ? ctx.topic.questionImage(item, ctx, question.type) : null;
     // photoReady: fotka položky se načetla (hra ji ověří; audit předpokládá, že ano) – neinformativní popis ji pak u zvířat ukáže hned
     const composed = core.composeRound({ item, ctx, question, special, fetched, shown, rng, photoUrl: null, describeVisual: visualInfo, photoMasks: ctx.photoMasks || {},
-        textPhotos: ctx.textPhotos || new Set(), swaps, fixed, plain, unique: after, stableChoices, stableSwaps, legacyBare, photoReady });
+        textPhotos: ctx.textPhotos || new Set(), swaps, fixed, plain, unique: after, stableChoices, stableSwaps, legacyBare, photoReady, skipKinds: DenniVyber.skipKinds(day) });
     const nowShown = ctx.topic.questionImage ? ctx.topic.questionImage(item, ctx, composed.question.type) : null;
     return { item, ...composed, shown: composed.leadPhoto || nowShown };
 };

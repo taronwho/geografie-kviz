@@ -88,6 +88,11 @@
     const Numeric = window.MudrlantNumeric || null;
     // Časové souvislosti (time-questions.js): Co bylo dřív, Mohli se potkat, Za života…; bez skriptu nebo dat jen nejsou
     const TimeQ = window.MudrlantTime || null;
+    // Známé věci Kvízu dne a Dnešních otázek od 28. 12. 2026 (denni-vyber.js); bez skriptu platí dosavadní výběr
+    const DenniVyber = window.MudrlantDenniVyber || null;
+    // Zvláštní druh otázky tématu (ve kterém státě, kdo je autor); day = den otázky Kvízu dne a Dnešních otázek (bez hádacích druhů)
+    const specialQuestionFor = (item, ctx, rng, day = '') => (DenniVyber ? DenniVyber.specialQuestion(item, ctx, rng, day)
+        : ctx.topic.specialQuestion ? ctx.topic.specialQuestion(item, ctx, rng) : null);
     // Zdroj obrázku z Wikimedia Commons (photo-source.js): tlačítko „i“ u obrázků; bez skriptu se jen neukáže
     const PhotoSource = window.MudrlantPhotoSource || null;
     // Fotky z Commons jako blob: (photo-blob.js): název souboru v adrese bývá odpovědí; bez skriptu se fotky načtou obyčejně
@@ -982,9 +987,11 @@
         // options.plain = vždy základní otázka „Co je to?“ bez mapy a zvláštních druhů (Tajemná otázka dne, mystery.js)
         // options.kind = druh otázky, který určil Víkendový kvíz (weekend-quiz.js kindsFor): 'name' = otázka na název, jiný druh sestaví
         // téma (topic.kindQuestion); když to u položky nejde, otázka na název. Bez options.kind losuje druh téma samo (specialQuestion)
+        // Kvíz dne a Dnešní otázky: den otázky, podle kterého se vynechají hádací druhy (denni-vyber.js)
+        const dailyDay = ['daily', 'quiz'].includes(options.mode || mode) ? String(options.day || getDayKey()) : '';
         const special = options.plain ? null : (await mapQuestionFor(item, ctx, options))
             || (options.kind ? (options.kind !== 'name' && topic.kindQuestion ? topic.kindQuestion(options.kind, item, ctx, rng) : null)
-                : (topic.specialQuestion ? topic.specialQuestion(item, ctx, rng) : null));
+                : specialQuestionFor(item, ctx, rng, dailyDay));
         const category = categoryOf(topic, item.c);
         let question = special || {
             type: 'name',
@@ -1022,7 +1029,7 @@
         // možností, otázka se jménem; quiz-core.js composeRound) – společně s audity
         const composed = composeRound({ item, ctx, question, special: Boolean(special), fetched: fetchedText, fallback: fallbackText(item), stableChoices,
             stableSwaps: (options.mode || mode) === 'challenge', shown, rng, photoUrl, describeVisual, photoMasks, textPhotos: ctx.textPhotos || new Set(),
-            swaps: uniqueSwapsNow(options), fixed: Boolean(options.wrong), plain: Boolean(options.plain),
+            swaps: uniqueSwapsNow(options), fixed: Boolean(options.wrong), plain: Boolean(options.plain), skipKinds: DenniVyber ? DenniVyber.skipKinds(dailyDay) : null,
             // Den otázky před MASK_RULES_FROM: možnosti denních módů se vyberou se zakrýváním jako dřív (dnešní sada zůstane stejná)
             legacyChoices: String(options.day || getDayKey()) < MASK_RULES_FROM,
             // Neinformativní popis se neukáže a u zvířat a rostlin je místo něj ověřená fotka zdarma (leadPhoto); otázky dne před BARE_TEXT_FROM
@@ -7953,7 +7960,9 @@
             }
             const ctx = ctxAsOf(await loadTopic(topicId), today);
             if (today >= DAILY_STABLE_FROM) {
-                const item = pickDailyItem(ctx.items, { seed: dailySeed(ctx.topic, today), categories: ctx.topic.categories.map(c => c.key), hardShare: DAILY_HARD_SHARE, rotation: { prefix: dailySeed(ctx.topic, ''), day: today, from: DAILY_ROTATION_FROM } });
+                // Od denni-vyber.js FROM známé věci z ručního seznamu bez opakování, dřív podle dat (quiz-core.js dailyPick)
+                const known = DenniVyber ? DenniVyber.dailyPick(topicId, today, ctx.items) : null;
+                const item = known || pickDailyItem(ctx.items, { seed: dailySeed(ctx.topic, today), categories: ctx.topic.categories.map(c => c.key), hardShare: DAILY_HARD_SHARE, rotation: { prefix: dailySeed(ctx.topic, ''), day: today, from: DAILY_ROTATION_FROM } });
                 const map = Boolean(item && dailyMapDue(ctx.topic, today) && MapQuestion.candidate(item, ctx));
                 if (archive) return { item, ctx, rng: createSeededRandom(dailySeed(ctx.topic, today)), dailyDate: today, stable: true, map, archive };
                 return { item, ctx, rng: createSeededRandom(dailySeed(ctx.topic, today)), dailyDate: today, snapshotSeed, stable: true, map };
@@ -13076,14 +13085,14 @@
     // Otázka do rozpisu: zadání, u otázky „ve kterém státě“ i místo, správná odpověď a položka pro okno s popisem
     // Otázka na mapě v rozpisu: „Ukaž na mapě“ a místo (odpověď hráče je „Vedle o 312 km“ a body)
     const MAP_BREAKDOWN_TITLE = 'Ukaž na mapě';
-    const describeChallengeQuestion = ({ item, ctx, rng, numeric, time }) => {
+    const describeChallengeQuestion = ({ item, ctx, rng, numeric, time, quizDay = '' }) => {
         if (!item || !ctx) return null;
         const built = numeric && Numeric ? Numeric.buildRound(numeric, ctx) : null;
         if (built) return { topic: ctx.topic.id, id: built.id, title: built.question.title, subject: built.numeric.kind === 'estimate' ? built.name : '', answer: built.question.answerLabel };
         const timed = time && TimeQ ? TimeQ.buildRound(time, ctx) : null;
         if (timed) return { topic: ctx.topic.id, id: timed.id, title: timed.question.title, subject: timed.time.subject ? timed.time.subject.name : '', answer: timed.question.answerLabel };
         // Stejné pořadí losování jako createRoundData (otázka na mapě rng nebere, tu řeší describeChallengeStep)
-        const special = ctx.topic.specialQuestion ? ctx.topic.specialQuestion(item, ctx, rng) : null;
+        const special = specialQuestionFor(item, ctx, rng, quizDay);
         const category = categoryOf(ctx.topic, item.c);
         return {
             topic: ctx.topic.id, id: item.q, title: special ? special.title : ((ctx.topic.questionTitle && ctx.topic.questionTitle(item)) || category.question || ctx.topic.words.question),
@@ -13709,7 +13718,7 @@
             const ctx = pick ? contexts.get(pick.topic) : null;
             const item = ctx ? ctx.byId.get(pick.q) : null;
             const time = await quizTime(day, index, ctx, item).catch(() => null);
-            try { return await describeChallengeStep({ item, ctx, rng: createSeededRandom(DailyQuiz.questionSeed(day, index)), time, map: quizMapDue(day, index, { item, ctx, time }) }); } catch (error) { console.error(error); return null; }
+            try { return await describeChallengeStep({ item, ctx, rng: createSeededRandom(DailyQuiz.questionSeed(day, index)), time, map: quizMapDue(day, index, { item, ctx, time }), quizDay: day }); } catch (error) { console.error(error); return null; }
         }));
     };
     // Rozpis Kvízu dne z pořadí: klepnutý hráč vedle mě (moje odpovědi i z tohoto zařízení); cizí odpovědi pošle server až po dohrání
@@ -13805,8 +13814,9 @@
     const quizPick = async (attempt, index) => {
         const seed = DailyQuiz.questionSeed(attempt.day, index);
         // Kvíz dne z archivu: uložená otázka se jen přečte, sestavená se neukládá (bez snapshotSeed), sestavuje se podle dne otázky
-        // (roundDay: pravidla zakrývání a možností, jak platila ten den) a kolo je z archivu (current.archive: bez statistik a Hnízda)
-        const past = attempt.archive ? { archive: true, roundDay: attempt.day } : { snapshotSeed: seed };
+        // a kolo je z archivu (current.archive: bez statistik a Hnízda). roundDay = den pokusu: pravidla výběru, zakrývání a možností, jak
+        // platila ten den (i když se včerejší pokus dohrává po půlnoci)
+        const past = { roundDay: attempt.day, ...(attempt.archive ? { archive: true } : { snapshotSeed: seed }) };
         // Otázka uložená na serveru (zamrzlé otázky): stejná pro všechny, i když má tohle zařízení jinou verzi dat
         const frozen = (await timed('zamrzle', frozenQuestions([seed])))[seed];
         if (frozen) { await loadTopic(frozen.topic).catch(() => null); return { frozen, ...past }; }
