@@ -131,3 +131,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [120. Garuda, Aruna a cikavac: Vejce věků, které potřebuje trpělivost, dva nové domovy a karty do duelu (25. 12. 2026)](sovicka/120-garuda-aruna-cikavac.md)
 - [121. Lochneska a jednorožec: tři vlastní vzory pro každého, dva nové domovy a karty do duelu (25. 12. 2026)](sovicka/121-lochneska-jednorozec.md)
 - [122. Na mapě: výprava po deseti místech s volbou okruhů, rekordem a vzhledem Hádej, kde jsem (25. 12. 2026)](sovicka/122-na-mape.md)
+- [123. Seřaď to: Mudrlantova knihovna a denní řazení ze známých věcí, 51 druhů dokola (26. 12. 2026)](sovicka/123-serad-to-knihovna.md)

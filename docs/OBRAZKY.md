@@ -124,3 +124,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [115. Hnízdo – Lochneská příšera a Jednorožec, Hlubinné a Opálové vejce, domovy u jezera a na pasece přes Gemini (č. 4619–4645)](obrazky/115-lochneska-jednorozec.md)
 - [116. Sto sedmnáct nových stylů karet všech vzácností: podklady přes Gemini (č. 4719–4845)](obrazky/116-nove-karty.md)
 - [117. Hnízdo – 8 vzácných ptáků s pestrými přírodními vejci (alkoun úzkozobý, drozd stěhovavý, cetie jižní, emu hnědý, tinama větší, sokol stěhovavý, kulík zlatý, vlhovec červenokřídlý) přes Gemini (č. 4846–4983)](obrazky/117-osm-ptaku-pestra-vejce.md)
+- [118. Seřaď to: Mudrlantova knihovna, knihy, skříň a Mudrlant knihovník přes Gemini (č. 4987–4989)](obrazky/118-razeni-knihovna.md)

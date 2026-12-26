@@ -136,6 +136,7 @@ Body obnovy:
 - `1bbc3dc7` (25. 12. 2026): nasazených dvanáct Mega vzácných karet (PR #508, živě `mudrlant-9ea8fe9`), stav před schématem 117 (117 nových stylů karet všech vzácností; schéma 116).
 - `1cdb960c` (25. 12. 2026): nasazená výprava Na mapě, Skládačka s deseti druhy obrázků a 117 stylů karet, stav před schématem 118 (Lochneska a jednorožec; schéma 117, PR #510, živě `mudrlant-99a8d32`).
 - `44a40e02` (25. 12. 2026): nasazená Lochneska a jednorožec, stav před schématem 119 (osm vzácných ptáků s pestrými vejci; schéma 118, PR #511, živě `mudrlant-6d7904c`).
+- `88472683` (26. 12. 2026): nasazená Tajemná otázka bez prozrazeného druhu, stav před novým Řazením (Mudrlantova knihovna, 51 denních řazení ze známých věcí od 27. 12. 2026; schéma 119, PR #515, živě `mudrlant-2707ea1`).
 
 ## Testy
 - **Rychlá sada před nasazením** (přání uživatele 20. 12. 2026, platí pro každou změnu): logické testy oblasti, které se změna týká (`node --test tests/<oblast>*.test.js`), testy celku `tests/source-parts.test.js`, `tests/no-ellipsis.test.js` a `tests/docs.test.js`, prohlížečový test obrazovky, na které se pracovalo, a `tests/e2e-ui-audit.test.js` (vzhled, texty, lámání). Při změně okna i `tests/e2e-dialogs-fit.test.js`. Nejvýš dva prohlížečové soubory souběžně, velký `tests/e2e-nest.test.js` samostatně.
