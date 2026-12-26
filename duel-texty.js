@@ -18,7 +18,7 @@
     'use strict';
     // --- Rod podle krátkého jména na kartě (Beruška ona, Šnek on, Kuřátko ono) ---
     const FEMALE = ['palena', 'pustovka', 'krahujova', 'snezna', 'sykora', 'vlastovka', 'kachna', 'cervenka', 'sojka', 'straka', 'postolka', 'kareta', 'chobotnice', 'husa', 'labut', 'slepice', 'jesterka', 'uzovka', 'zelvicka', 'beruska', 'vazka',
-        'svetluska', 'tarantule', 'rumenice', 'naga', 'salamandra', 'kokatrice', 'wyverna', 'amfisbaena', 'jezura', 'lochneska'];
+        'svetluska', 'tarantule', 'rumenice', 'naga', 'salamandra', 'kokatrice', 'wyverna', 'amfisbaena', 'jezura', 'lochneska', 'cetie', 'tinama'];
     const genderOf = (id) => (FEMALE.includes(id) ? 'f' : id === 'kure' || K.EGGS[id] ? 'n' : 'm');
     const FORMS = {
         ho: ['ho', 'ji', 'ho'], mu: ['mu', 'jí', 'mu'], nej: ['něj', 'ni', 'něj'], nem: ['něm', 'ní', 'něm'], sam: ['sám', 'sama', 'samo'], a: ['', 'a', 'o'],
@@ -131,6 +131,8 @@
         holub: [HEAL_ONE],
         brhlik: [GROW],
         postolka: [hunt('savec')],
+        tinama: [HEAL_ONE],
+        sokol: [hunt('ptak')],
         albatros: [{ art: 'stat-utok', s: '{konec} ztratí [hrdina soupeře|tvůj hrdina] 1 výdrž.', d: '{konec} ztratí [hrdina soupeře|tvůj hrdina] pokaždé 1 výdrž.' }],
         slepice: [{ art: 'karta-kuratko', s: '{konec} přivede kuřátko s útokem 1 a výdrží 1. Celkem nejvýš dvě.', d: '{konec} přivede na pole kuřátko s útokem 1 a výdrží 1. Dokud je na poli, přivede nejvýš dvě. Když už na [tvém poli|poli soupeře] není volné místo, kuřátko nepřijde.', lost: c => c.ch >= 2, off: 'Dvě kuřátka už přivedla, další nepřijde.' }],
         pstros: [KICK],
@@ -189,7 +191,7 @@
         jezirko: { art: 'stat-utok', s: `Kachna, labuť, ledňáček, axolotl a vážka mají útok o 1 vyšší.${BOTH}` },
         prales: {
             art: 'stat-utok', s: `Tvorové, kteří se umějí skrýt, mají útok o 1 vyšší.${BOTH}`,
-            d: `Výreček, sovice sněžná, kivi, chameleon, tesařík, krtník, Lochneska a ptakopysk mají útok o 1 vyšší, i když zrovna nejsou skrytí.${BOTH}`
+            d: `Výreček, sovice sněžná, cetie, kivi, chameleon, tesařík, krtník, Lochneska a ptakopysk mají útok o 1 vyšší, i když zrovna nejsou skrytí.${BOTH}`
         },
         zidka: { art: 'skupina-plazi', s: `Každý plaz a obojživelník má útok o 1 vyšší.${BOTH}`, d: `Každý plaz a obojživelník na poli má útok o 1 vyšší. Na kartě má znak ještěrky.${BOTH}` },
         dub: { art: 'skupina-sovy', s: `Každá sova má výdrž o 1 vyšší.${BOTH}`, d: `Každá sova na poli má výdrž o 1 vyšší. Na kartě má znak sovy.${BOTH}` },

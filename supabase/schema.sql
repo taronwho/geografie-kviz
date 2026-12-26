@@ -12496,6 +12496,10 @@ language sql immutable set search_path = public as $$
                 ('pelikan', 'vzacne', 70, 'malba', '[]', false, false), ('kakadu', 'vzacne', 70, 'malba', '[]', false, false),
                 ('ara', 'vzacne', 70, 'malba', '[]', false, false),
                 ('krkavec', 'vzacne', 70, 'malba', '[]', false, false),
+                ('alkoun', 'vzacne', 70, 'malba', '[]', false, false), ('drozd', 'vzacne', 70, 'malba', '[]', false, false),
+                ('cetie', 'vzacne', 70, 'malba', '[]', false, false), ('emu', 'vzacne', 70, 'malba', '[]', false, false),
+                ('tinama', 'vzacne', 70, 'malba', '[]', false, false), ('sokol', 'vzacne', 70, 'malba', '[]', false, false),
+                ('kulik', 'vzacne', 70, 'malba', '[]', false, false), ('vlhovec', 'vzacne', 70, 'malba', '[]', false, false),
                 ('chameleon', 'vzacne', 70, 'malba', '[]', false, false), ('jesterka', 'vzacne', 70, 'malba', '[]', false, false),
                 ('uzovka', 'vzacne', 70, 'malba', '[]', false, false), ('varan', 'vzacne', 70, 'malba', '[]', false, false),
                 ('kareta', 'vzacne', 70, 'malba', '[]', false, false),
@@ -12585,7 +12589,8 @@ language sql immutable set search_path = public as $$
             "americky", "sykora", "kos", "vrabec", "cap", "vlastovka", "kachna", "cervenka", "stehlik", "sojka", "straka",
             "strakapoud", "holub", "brhlik", "postolka", "havran", "rousny", "belavy", "krahujova", "snezna", "bradaty", "vyr",
             "blakiston", "trpaslici", "lednacek", "tukan", "plamenak", "papuchalk", "kivi", "pav", "kolibrik", "husa", "labut",
-            "pelikan", "kakadu", "ara", "krkavec", "chameleon", "jesterka", "uzovka", "varan", "kareta", "beruska", "vazka", "svetluska", "tarantule",
+            "pelikan", "kakadu", "ara", "krkavec", "alkoun", "drozd", "cetie", "emu", "tinama", "sokol", "kulik", "vlhovec",
+            "chameleon", "jesterka", "uzovka", "varan", "kareta", "beruska", "vazka", "svetluska", "tarantule",
             "rohac", "snek", "rumenice", "tesarik", "golias", "chobotnice"]'::jsonb)
 $$;
 
@@ -18810,7 +18815,9 @@ grant execute on function public.nest_wishes_mine(), public.nest_wish_add(text),
 -- 117: sto sedmnáct nových stylů karet všech vzácností (čísla 127 až 243) v katalogu Hnízda (nest_admin_catalog), viz docs/sovicka/24-styly-karet.md.
 -- 118: legendární Lochneska (Hlubinné vejce) a jednorožec (Opálové vejce), každý se třemi vzory, domovy jezero a paseka (nest_admin_catalog,
 --     nest_domov_of, nest_domov_ids), viz docs/sovicka/121-lochneska-jednorozec.md.
+-- 119: osm vzácných ptáků s pestrými přírodními vejci (alkoun, drozd, cetie, emu, tinama, sokol, kulík, vlhovec) v katalogu Hnízda
+--     (nest_admin_catalog: species i real), viz docs/obrazky/117-osm-ptaku-pestra-vejce.md.
 create or replace function public.schema_version() returns integer
-language sql immutable as $$ select 118 $$;
+language sql immutable as $$ select 119 $$;
 revoke all on function public.schema_version() from public, anon;
 grant execute on function public.schema_version() to authenticated;

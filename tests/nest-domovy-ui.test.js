@@ -198,7 +198,7 @@ test('prázdný domov: mládě od babičky, dospělý z lesa, mladý host z hní
     // Albatros vypuštěný do divočiny: vzpomínka zůstává, domov taky
     assert.ok(Nest.domovShown(released.state, 'utes'));
     const html2 = ui({ state: released.state }).emptyHtml(released.state, 'utes', head, layers, 'root');
-    assert.match(html2, /Bydlí tu albatros\. Hodí se sem i papuchalk\. Až se vylíhne další, nastěhuje se rovnou sem\./);
+    assert.match(html2, /Bydlí tu albatros\. Hodí se sem i papuchalk a alkoun\. Až se vylíhne další, nastěhuje se rovnou sem\./);
     // Domov jen pro jeden druh (přání hráče 23. 12. 2026: dřív „Až přijde další vejce, půjde rovnou sem.“)
     const dragon = grownAway('dracek');
     const gone = Nest.release(dragon.s, dragon.id, D, 14).state;

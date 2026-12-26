@@ -306,7 +306,8 @@ SCENE_CREAM_FLOOD = ('krtnik', 'tukan', 'plamenak', 'sykora', 'kos', 'vrabec', '
                      'uzovka', 'varan', 'jezura',  # smyčky hada, mezera mezi nohama a ocasem varana, bodliny ježury (22. 12. 2026)
                      'kralici', 'virginsky', 'brylaty', 'americky',  # krémové mezery mezi nohama a pod ocasem čtyř nových sov (22. 12. 2026)
                      'havran', 'krkavec', 'kareta', 'chobotnice',  # 4 realističtí tvorové (24. 12. 2026)
-                     'garuda', 'aruna', 'cikavac')  # bájní ptáci (25. 12. 2026)
+                     'garuda', 'aruna', 'cikavac',  # bájní ptáci (25. 12. 2026)
+                     'alkoun', 'drozd', 'cetie', 'emu', 'tinama', 'sokol', 'kulik', 'vlhovec')  # 8 ptáků s pestrými vejci (25. 12. 2026)
 # Lochneska a jednorožec tu nejsou: výplň by prošla slonovinovým rohem, kopyty a bílou srstí (barva okraje samolepky), mezery
 # mezi nohama, u ploutví a v oblouku ocasu řeší scripts/hnizdo-mezery.py
 EGG_RIM = 12        # vejce a skořápky mají kreslený obrys asi dvakrát silnější než sovy (asi 20 px zdroje): ve scéně se ztenčí na tolik
@@ -316,7 +317,7 @@ EGG_CREAM = {'vejce-prirodni-uzovka', 'vejce-vodni', 'vejce-ricni'}
 EGG_LINE = {'vejce-bodlinkove': 16, 'vejce-ricni': 13, 'vejce-supinate': 17, 'vejce-ohnive': 17, 'vejce-kovove': 16,
             'vejce-otisky': 17, 'vejce-nebeske': 17, 'vejce-balvanove': 16, 'vejce-vanocni': 14, 'vejce-velikonocni': 17,
             'vejce-halloweenske': 16, 'vejce-novorocni': 16, 'vejce-perite': 14, 'vejce-dvojhlave': 11, 'vejce-ledove': 14,
-            'vejce-zkamenele': 15, 'vejce-nefritove': 21, 'vejce-erbovni': 13, 'vejce-magmaticke': 16}
+            'vejce-zkamenele': 15, 'vejce-nefritove': 21, 'vejce-erbovni': 13, 'vejce-magmaticke': 16, 'vejce-prirodni-emu': 14}
 # Prskavka dospělé želvičky (docs/OBRAZKY.md oddíl 51, docs/SOVICKA.md oddíl 21): statické paprsky a jiskry se ze zdroje (tělo,
 # výrazy, pootevřené oko, masky scény; barevné varianty z hotových obrázků v scripts/hnizdo-barvy.py) odstraní, zůstane tyčinka
 # a malá teplá záře na hrotu; jiskry animuje hra (nest.js SPARKLER, nest-ui.js). Souřadnice v pixelech zdroje 1024²:
@@ -552,7 +553,8 @@ WINK_MAIN_EYE = ('papuchalk', 'kivi', 'pav', 'kolibrik', 'husa', 'labut', 'pelik
                  'cervenka', 'stehlik', 'sojka', 'strakapoud', 'straka', 'holub', 'brhlik', 'postolka',
                  'uzovka-4', 'varan-3', 'varan-4', 'varan-5', 'lednacek-5',
                  'havran', 'krkavec', 'kareta', 'chobotnice-4', 'chobotnice-5',
-                 'garuda', 'aruna', 'cikavac', 'lochneska', 'jednorozec')
+                 'garuda', 'aruna', 'cikavac', 'lochneska', 'jednorozec',
+                 'alkoun', 'drozd', 'cetie', 'emu', 'tinama', 'sokol', 'kulik', 'vlhovec')
 WINK_ONE_PART = ()
 # Pootevřené oko bez pusy: nága ve fázi 4 má v zavřených očích otevřenou pusu s jazykem a maska očí i pusy je jeden celek; pootevřené
 # oko bere jen řádky nad touto hranicí (px zdroje 1024), pusa zůstane z vrstvy zavřených očí
@@ -670,7 +672,8 @@ HEAD_HOLE_FILL = ('papuchalk', 'kivi', 'pav', 'kolibrik', 'husa', 'labut', 'peli
                   'salamandra', 'kokatrice', 'wyverna', 'amfisbaena',
                   'cervenka', 'stehlik', 'sojka', 'strakapoud', 'straka', 'holub', 'brhlik', 'postolka',
                   'vazka', 'svetluska', 'tarantule', 'rohac', 'snek', 'rumenice', 'tesarik', 'golias', 'uzovka', 'varan', 'jezura',
-                  'havran', 'krkavec', 'kareta', 'chobotnice', 'garuda', 'aruna', 'cikavac', 'lochneska', 'jednorozec')  # oči ve světlých skvrnách se nesmí vyříznout
+                  'havran', 'krkavec', 'kareta', 'chobotnice', 'garuda', 'aruna', 'cikavac', 'lochneska', 'jednorozec',  # oči ve světlých skvrnách se nesmí vyříznout
+                  'alkoun', 'drozd', 'cetie', 'emu', 'tinama', 'sokol', 'kulik', 'vlhovec')
 # Větší uzavřená plocha v horní polovině, která je kresba (px² obdélníku zdroje 1024): tmavý pruh mezi bílými pruhy štítu goliáše
 # ve fázi 5 vypadá jako mezera lemovaná krémovou barvou, černý pruh od zobáku k rameni mladého strakapouda má barvu pozadí
 HEAD_HOLE_MAX = {'hnizdo-golias-5': 12000, 'hnizdo-strakapoud-2-kridla': 34000}
@@ -1063,15 +1066,15 @@ WING_BODY_SHOWS = ()
 # Složená křídla těla, která přesahují obrys tvora ve snímku s roztaženými křídly (docs/obrazky/104-wyverna-slozena-kridla.md
 # a 107-kridla-tvoru.md): v masce křídel platí snímek celý, i s krémovým okrajem samolepky a průhledným pozadím. Složené křídlo těla schová
 # ve scéně i na kartě maska -kridla-scena (nest-card.js, wingedBody).
-WING_FOLDS = ('wyverna', 'amfisbaena', 'kokatrice', 'husa', 'dracek', 'kolibrik', 'cap', 'papuchalk', 'tukan', 'kos', 'labut', 'kakadu', 'pelikan', 'slepice', 'pterodaktyl', 'albatros', 'hipogryf', 'vazka', 'vlastovka', 'plamenak', 'sykora', 'vrabec', 'kachna', 'lednacek', 'ara', 'pav', 'havran', 'krkavec', 'garuda', 'aruna', 'cikavac')
+WING_FOLDS = ('wyverna', 'amfisbaena', 'kokatrice', 'husa', 'dracek', 'kolibrik', 'cap', 'papuchalk', 'tukan', 'kos', 'labut', 'kakadu', 'pelikan', 'slepice', 'pterodaktyl', 'albatros', 'hipogryf', 'vazka', 'vlastovka', 'plamenak', 'sykora', 'vrabec', 'kachna', 'lednacek', 'ara', 'pav', 'havran', 'krkavec', 'garuda', 'aruna', 'cikavac', 'alkoun', 'drozd', 'cetie', 'tinama', 'sokol', 'kulik', 'vlhovec')
 # Zdroje křídel, které jsou už usazené přesně na těle (docs/obrazky/111): dorovnání podle obličeje by je jen posunulo, protože
 # roztažené křídlo za zobákem měření mate (havran a krkavec ve fázi 5 měli dvojí chodidla)
-WING_SEATED = ('havran', 'krkavec', 'garuda', 'aruna', 'cikavac')
+WING_SEATED = ('havran', 'krkavec', 'garuda', 'aruna', 'cikavac', 'sokol-5', 'drozd-5', 'kulik-4', 'tinama-3', 'cetie-3')
 # Křídlo těsně za okem: vyhlazený kraj obrysu hlavy (průhlednost nad 85 %) patří ještě hlavě, jinak by vrstva křídel sahala na kraj oka
 WING_EYE = ('hnizdo-vazka-4',)
 # Snímky křídel nakreslené znovu na stejné tělo (docs/obrazky/107-kridla-tvoru.md): do masky křídel patří i malé rozdíly barvy, takže ze
 # složeného křídla těla nic neprosvítá a mnohoúhelník ve WING_FORCE není potřeba. Kreslí se s neutrálním tmavým obrysem (dark_any).
-WING_FINE = ('amfisbaena', 'kokatrice', 'husa', 'dracek', 'kolibrik', 'cap', 'papuchalk', 'tukan', 'kos', 'labut', 'kakadu', 'pelikan', 'slepice', 'pterodaktyl', 'albatros', 'hipogryf', 'vazka', 'vlastovka', 'plamenak', 'sykora', 'vrabec', 'kachna', 'lednacek', 'ara', 'pav', 'havran', 'krkavec', 'garuda', 'aruna', 'cikavac')
+WING_FINE = ('amfisbaena', 'kokatrice', 'husa', 'dracek', 'kolibrik', 'cap', 'papuchalk', 'tukan', 'kos', 'labut', 'kakadu', 'pelikan', 'slepice', 'pterodaktyl', 'albatros', 'hipogryf', 'vazka', 'vlastovka', 'plamenak', 'sykora', 'vrabec', 'kachna', 'lednacek', 'ara', 'pav', 'havran', 'krkavec', 'garuda', 'aruna', 'cikavac', 'alkoun', 'drozd', 'cetie', 'tinama', 'sokol', 'kulik', 'vlhovec')
 # Wyverna: celé složené křídlo těla (kosti a blána jsou podobně tmavé jako bok pod nimi, jinak by z křídla zůstal dráp a spodní hrana).
 # Holub ve fázi 4: bílý proužek letek složeného křídla nad kořenem ocasu (docs/obrazky/99-novi-bezni-ptaci.md).
 WING_FORCE = {'hnizdo-holub-4-kridla': [(240, 630), (430, 630), (430, 695), (330, 725), (235, 750)],
@@ -1208,7 +1211,12 @@ DARK_OUTLINE = ('hnizdo-kolibrik-2', 'hnizdo-kolibrik-3', 'hnizdo-kolibrik-4', '
                 'hnizdo-krkavec-1', 'hnizdo-krkavec-2', 'hnizdo-krkavec-3', 'hnizdo-krkavec-4', 'hnizdo-krkavec-5',
                 'hnizdo-cikavac-1', 'hnizdo-cikavac-2', 'hnizdo-cikavac-3', 'hnizdo-cikavac-4', 'hnizdo-cikavac-5',
                 # 25. 12. 2026: Lochneska má obrys tmavě zelenošedý
-                'hnizdo-lochneska-1', 'hnizdo-lochneska-3', 'hnizdo-lochneska-4')
+                'hnizdo-lochneska-1', 'hnizdo-lochneska-3', 'hnizdo-lochneska-4',
+                # 25. 12. 2026: tmavé peří a studený obrys nových ptáků
+                'hnizdo-alkoun-1', 'hnizdo-alkoun-2', 'hnizdo-alkoun-3', 'hnizdo-alkoun-4', 'hnizdo-alkoun-5',
+                'hnizdo-drozd-4', 'hnizdo-drozd-5', 'hnizdo-emu-3', 'hnizdo-emu-4', 'hnizdo-emu-5',
+                'hnizdo-sokol-3', 'hnizdo-sokol-4', 'hnizdo-sokol-5', 'hnizdo-kulik-4', 'hnizdo-kulik-5',
+                'hnizdo-vlhovec-4', 'hnizdo-vlhovec-5')
 # Světlejší obrys, než bere podmínka (největší složka barvy do 120): růžový obrys ploutve axolotla a hlava dospělé želvičky
 # prosvícená prskavkou. Hodnota = nová mez pro druh a fázi
 LIGHT_OUTLINE = {'hnizdo-axolotl-2': 215, 'hnizdo-axolotl-3': 215, 'hnizdo-axolotl-4': 195, 'hnizdo-axolotl-5': 195, 'hnizdo-zelvicka-5': 160}
@@ -1406,7 +1414,9 @@ def themed_shells(name, a, egg, dy):
     back = y0 + (SHELL_CUT - 0.2) * eh + 0.03 * eh * tri((X - x0) / (ew / 7) + 0.3)
     Y = np.arange(h, dtype=np.float32)[:, None]
     dark = outline(a)
-    line_rgb = np.median(a[dark & (alpha > 0.9)], axis=0)
+    pts = a[dark & (alpha > 0.9)]
+    if not len(pts): pts = a[(a.max(axis=2) < 55) & (alpha > 0.9)]
+    line_rgb = np.median(pts, axis=0) if len(pts) else np.array([40, 24, 26], np.float32)
     ring = a[(alpha > 0.9) & (scene < 0.05) & ~dark]
     light = ring[ring.min(axis=1) > 175]
     cream = np.median(light, axis=0) if len(light) else np.array([246, 236, 214], np.float32)

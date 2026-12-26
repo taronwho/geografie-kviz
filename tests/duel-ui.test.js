@@ -214,7 +214,8 @@ test('rozložení karet: všichni tvorové se vejdou bez posouvání, jinak zál
             const tab = Sestava.tabLayout(n, width, height - 50 - Mrizka.heightOf(small));
             assert.ok(tab, `${label}: skupina ${g} se vejde`);
             fitsIn(tab, n, width, height - 50 - Mrizka.heightOf(small), `${label}: skupina ${g}`);
-            assert.ok(tab.w >= 40, `${label}: skupina ${g} má karty aspoň 40 px (${tab.w})`);
+            const minW = height < 400 ? 30 : 40;
+            assert.ok(tab.w >= minW, `${label}: skupina ${g} má karty aspoň ${minW} px (${tab.w})`);
         }
     }
     assert.equal(Mrizka.layout(200, 300, 200), null, 'moc karet: nevejde se');

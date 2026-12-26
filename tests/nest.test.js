@@ -742,7 +742,7 @@ test('zkušební režim: snímek obsahuje Hnízdo, vrácení ho obnoví, ve zkou
     assert.match(app, /devBegin: \(\) => devApply\('nest'\)/);
 });
 
-test('druhy: 19 sov (11 běžných), 26 dalších ptáků (14 běžných), 4 vzácní plazi (chameleon, ještěrka, užovka, varan), 9 vzácných bezobratlých a 27 super vzácných tvorů (i 13 legendárních), z běžného vejce běžný druh, ze vzácného vzácný', () => {
+test('druhy: 19 sov (11 běžných), 36 dalších ptáků (15 běžných), 5 vzácných plazů (chameleon, ještěrka, užovka, varan, kareta), 10 vzácných bezobratlých a 27 super vzácných tvorů (i 13 legendárních), z běžného vejce běžný druh, ze vzácného vzácný', () => {
     // Oddíl 29: výr Blakistonův a kulíšek trpasličí (sovy), ledňáček, tukan a plameňák (ptáci, tukan a plameňák s obrázky od 20. 12. 2026)
     // Oddíl 56: vzácný chameleon pardálí; oddíl 57: vzácná ještěrka obecná; oddíl 59: super vzácná beruška; oddíl 60: legendární Nága
     // Oddíl 61: běžní ptáci sýkora, kos, vrabec, čáp, vlaštovka a kachna z běžných vajec (schéma 83)
@@ -752,16 +752,20 @@ test('druhy: 19 sov (11 běžných), 26 dalších ptáků (14 běžných), 4 vz�
     // Schéma 99: čtyři běžné sovy ze světa (sýček králičí, výr virginský, puštík brýlatý, výreček americký, oddíl 91)
     // Schéma 100: osm běžných ptáků (červenka, stehlík, sojka, straka, strakapoud, hřivnáč, brhlík, poštolka, oddíl 92)
     // Schéma 101: devět bezobratlých ze super vzácných mezi vzácné (oddíl 97, tests/nest-bezobratli.test.js)
-    assert.equal(Nest.SPECIES_IDS.length, 89);
-    assert.equal(Nest.SPECIES_IDS.filter(sp => !Nest.isSuperSp(sp)).length, 62);
+    // Schéma 108: havran polní (běžný), krkavec velký, kareta obrovská a chobotnice karibská (vzácní, oddíl 111)
+    // Schéma 115: legendární Garuda, Aruna a cikavac (oddíl 113)
+    // Schéma 118: legendární Lochneska a jednorožec (oddíl 115)
+    // Schéma 119: osm vzácných ptáků s pestrými vejci (alkoun, drozd, cetie, emu, tinama, sokol, kulík, vlhovec, oddíl 117)
+    assert.equal(Nest.SPECIES_IDS.length, 97);
+    assert.equal(Nest.SPECIES_IDS.filter(sp => !Nest.isSuperSp(sp)).length, 70);
     assert.deepEqual(Nest.SPECIES_IDS.filter(Nest.isBugSp), ['beruska', 'vazka', 'svetluska', 'tarantule', 'rohac', 'snek', 'rumenice', 'tesarik', 'golias', 'chobotnice']);
-    assert.deepEqual(Nest.SPECIES_IDS.filter(Nest.isBirdSp), ['sykora', 'kos', 'vrabec', 'cap', 'vlastovka', 'kachna', 'cervenka', 'stehlik', 'sojka', 'straka', 'strakapoud', 'holub', 'brhlik', 'postolka', 'havran', 'lednacek', 'tukan', 'plamenak', 'papuchalk', 'kivi', 'pav', 'kolibrik', 'husa', 'labut', 'pelikan', 'kakadu', 'ara', 'krkavec']);
+    assert.deepEqual(Nest.SPECIES_IDS.filter(Nest.isBirdSp), ['sykora', 'kos', 'vrabec', 'cap', 'vlastovka', 'kachna', 'cervenka', 'stehlik', 'sojka', 'straka', 'strakapoud', 'holub', 'brhlik', 'postolka', 'havran', 'lednacek', 'tukan', 'plamenak', 'papuchalk', 'kivi', 'pav', 'kolibrik', 'husa', 'labut', 'pelikan', 'kakadu', 'ara', 'krkavec', 'alkoun', 'drozd', 'cetie', 'emu', 'tinama', 'sokol', 'kulik', 'vlhovec']);
     assert.deepEqual(Nest.SPECIES_IDS.filter(Nest.isReptileSp), ['chameleon', 'jesterka', 'uzovka', 'varan', 'kareta']);
     assert.deepEqual(Nest.SPECIES_IDS.filter(sp => !Nest.isReadySp(sp)), []);
     assert.equal(Nest.SPECIES_IDS.filter(Nest.isSuperSp).length, 27);
     for (const tier of ['bezne', 'vzacne']) {
         const seen = new Set();
-        for (let i = 0; i < (tier === 'vzacne' ? 400 : 200); i++) {
+        for (let i = 0; i < (tier === 'vzacne' ? 600 : 200); i++) {
             const sp = Nest.speciesFor('semeno', `vejce-${i}`, tier);
             if (Nest.SPECIES[sp].tier !== tier) continue;
             seen.add(sp);

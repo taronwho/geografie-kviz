@@ -31,25 +31,28 @@
         jezirko: {
             name: 'Lesní jezírko', short: 'Jezírko', where: 'v lesním jezírku', to: 'do lesního jezírka',
             text: 'Klidné lesní jezírko s lekníny, orobincem a vrbou nad vodou.',
-            sp: ['axolotl', 'vazka'], hosts: ['kachna', 'labut', 'lednacek'], plan: ['rosnička', 'mlok skvrnitý', 'kapr koi'],
+            sp: ['axolotl', 'vazka'], hosts: ['kachna', 'labut', 'lednacek', 'cetie', 'vlhovec'], plan: ['rosnička', 'mlok skvrnitý', 'kapr koi'],
             care: { label: 'Zaplavat si', icon: 'waves', text: 'Voda v jezírku je čistá a chladivá. Mezi lekníny se plave nejlíp.',
                 guest: {
                     kachna: { text: 'Hlava pod vodou, ocásek nahoře. Kachna divoká tak sbírá potravu z mělkého dna.' },
                     labut: { text: 'Dlouhým krkem labuť dosáhne na vodní rostliny hluboko pod hladinou. Potápět se kvůli tomu nemusí.' },
-                    lednacek: { label: 'Zalovit z větve', icon: 'fish', text: 'Ledňáček číhá na větvi nad vodou. Pro rybku se vrhne střemhlav a hned se s ní vrací zpátky.' }
+                    lednacek: { label: 'Zalovit z větve', icon: 'fish', text: 'Ledňáček číhá na větvi nad vodou. Pro rybku se vrhne střemhlav a hned se s ní vrací zpátky.' },
+                    cetie: { label: 'Zazpívat z rákosí', icon: 'bird', text: 'Z hustého rákosí u břehu se ozve hlasitý výbušný popěvek. Cetie je skvěle slyšet, ale málokdy vidět.' },
+                    vlhovec: { label: 'Hlídat z orobince', icon: 'eye', text: 'Sameček vlhovce se usadí vysoko na stéble orobince a červenými křídly dává najevo, že tahle rákosina je jeho.' }
                 } }
         },
         prales: {
             name: 'Deštný prales', short: 'Prales', where: 'v deštném pralese', to: 'do deštného pralesa',
             text: 'Mechem obrostlá větev v pralese plném lian, orchidejí a listů velkých jako deštník.',
-            sp: ['chameleon', 'tarantule', 'golias'], hosts: ['tukan', 'ara', 'kakadu', 'kolibrik', 'brylaty'], plan: ['leguán', 'bazilišek zelený'],
+            sp: ['chameleon', 'tarantule', 'golias'], hosts: ['tukan', 'ara', 'kakadu', 'kolibrik', 'brylaty', 'tinama'], plan: ['leguán', 'bazilišek zelený'],
             care: { label: 'Osvěžit se v dešti', icon: 'droplets', text: 'Teplé kapky z listů osvěží. V deštném pralese prší skoro každý den.',
                 guest: {
                     tukan: { label: 'Utrhnout si plod', icon: 'leaf', text: 'Dlouhým zobákem tukan dosáhne i na plody na tenkých větvičkách, které by ho neunesly.' },
                     ara: { label: 'Rozlousknout ořech', icon: 'sprout', text: 'Křup. Silným zobákem ara rozlouskne i tvrdé ořechy a semena.' },
                     kakadu: { text: 'Kakadu v dešti načechrá peří a roztáhne křídla. Taková sprcha peří pěkně umyje.' },
                     kolibrik: { label: 'Napít se nektaru', icon: 'flower-2', text: 'Kolibřík se u květu zastaví ve vzduchu a sladký nektar nabírá dlouhým jazykem.' },
-                    brylaty: { label: 'Zdřímnout si v listí', icon: 'moon', text: 'Přes den puštík brýlatý odpočívá schovaný v hustém listí. Na lov se vydává až po setmění.' }
+                    brylaty: { label: 'Zdřímnout si v listí', icon: 'moon', text: 'Přes den puštík brýlatý odpočívá schovaný v hustém listí. Na lov se vydává až po setmění.' },
+                    tinama: { label: 'Sbírat plody pod listím', icon: 'leaf', text: 'Tinama větší tiše našlapuje po zemi v šeru pralesa a zobá spadané plody i semena.' }
                 } }
         },
         zidka: {
@@ -107,14 +110,16 @@
         stit: {
             name: 'Skalní štít ve vichru', short: 'Štít', where: 'na skalním štítu', to: 'na skalní štít',
             text: 'Vysoký skalní štít nad mraky, kolem kterého fičí vítr.',
-            sp: ['wyverna'], hosts: [], plan: [],
-            care: { label: 'Proletět se ve vichru', icon: 'feather', text: 'Silný vítr nese křídla vysoko nad skály.' }
+            sp: ['wyverna'], hosts: ['sokol'], plan: [],
+            care: { label: 'Proletět se ve vichru', icon: 'feather', text: 'Silný vítr nese křídla vysoko nad skály.',
+                guest: { sokol: { label: 'Rozhlédnout se z útesu', icon: 'eye', text: 'Z vysoké skalní římsy má sokol stěhovavý rozhled po celé obloze a může vyrazit do střemhlavého letu.' } } }
         },
         horska: {
             name: 'Horská louka pod hradem', short: 'Horská louka', where: 'na horské louce', to: 'na horskou louku',
             text: 'Horská louka s hořcem a kvítím, nad kterou stojí starý hrad.',
-            sp: ['hipogryf'], hosts: [], plan: [],
-            care: { label: 'Proběhnout se po louce', icon: 'mountain', text: 'Na horské louce je dost místa na cval i na rozběh ke vzletu.' }
+            sp: ['hipogryf'], hosts: ['kulik'], plan: [],
+            care: { label: 'Proběhnout se po louce', icon: 'mountain', text: 'Na horské louce je dost místa na cval i na rozběh ke vzletu.',
+                guest: { kulik: { label: 'Poslouchat na louce', icon: 'footprints', text: 'Kulík zlatý popoběhne po horské louce, na chvíli ztuhne a naslouchá, kde se v mechu pohnul brouček.' } } }
         },
         oaza: {
             name: 'Pouštní oáza', short: 'Oáza', where: 'v pouštní oáze', to: 'do pouštní oázy',
@@ -155,9 +160,12 @@
         utes: {
             name: 'Mořský útes', short: 'Útes', where: 'na mořském útesu', to: 'na mořský útes',
             text: 'Travnatá římsa na strmém útesu nad mořem, kde hnízdí mořští ptáci.',
-            sp: ['albatros'], hosts: ['papuchalk'], plan: [],
+            sp: ['albatros'], hosts: ['papuchalk', 'alkoun'], plan: [],
             care: { label: 'Zaplachtit ve větru', icon: 'bird', text: 'Vítr od oceánu nese křídla skoro bez mávnutí.',
-                guest: { papuchalk: { label: 'Vyhrabat si noru', icon: 'pickaxe', text: 'Papuchalk si zobákem a nohama hrabe noru v trávě nad mořem. Bezpečně v ní hnízdí.' } } }
+                guest: {
+                    papuchalk: { label: 'Vyhrabat si noru', icon: 'pickaxe', text: 'Papuchalk si zobákem a nohama hrabe noru v trávě nad mořem. Bezpečně v ní hnízdí.' },
+                    alkoun: { label: 'Ponořit se do vln', icon: 'waves', text: 'Alkoun úzkozobý se ze strmého útesu vrhá rovnou do moře a pod vodou kormidluje křídly za malými rybkami.' }
+                } }
         },
         nebesa: {
             name: 'Nebeská terasa', short: 'Nebesa', where: 'na nebeské terase', to: 'na nebeskou terasu',
@@ -194,8 +202,9 @@
         haj: {
             name: 'Blahovičníkový háj', short: 'Háj', where: 'v blahovičníkovém háji', to: 'do blahovičníkového háje',
             text: 'Suchý australský háj s vysokými blahovičníky, pruhy loupané kůry a termitištěm z červené hlíny.',
-            sp: ['varan', 'jezura'], hosts: [], plan: [],
-            care: { label: 'Prozkoumat termitiště', icon: 'pickaxe', text: 'Ježura v termitišti chytá termity dlouhým lepkavým jazykem. Samice varana do něj klade vejce, protože uvnitř je stálé teplo.' }
+            sp: ['varan', 'jezura'], hosts: ['emu'], plan: [],
+            care: { label: 'Prozkoumat termitiště', icon: 'pickaxe', text: 'Ježura v termitišti chytá termity dlouhým lepkavým jazykem. Samice varana do něj klade vejce, protože uvnitř je stálé teplo.',
+                guest: { emu: { label: 'Proběhnout se hájem', icon: 'footprints', text: 'Emu má dlouhé silné nohy a v řídkém blahovičníkovém háji uběhne dlouhé kilometry za potravou a vodou.' } } }
         },
         // Tři bájní ptáci (25. 12. 2026, oddíl 120): Garuda a Aruna jsou bratři, bydlí na jednom štítu, cikavac u úlů, kam létá pro med
         usvit: {

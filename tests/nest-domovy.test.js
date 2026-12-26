@@ -62,11 +62,11 @@ test('tabulka domovů: každý speciální tvor má domov, sovy a běžní ptác
         assert.equal(Nest.kindOf(id), id);
     }
     // Hosté podle zadání (přání hráče 21. 12. 2026)
-    assert.deepEqual(Nest.DOMOVY.jezirko.hosts, ['kachna', 'labut', 'lednacek']);
+    assert.deepEqual(Nest.DOMOVY.jezirko.hosts, ['kachna', 'labut', 'lednacek', 'cetie', 'vlhovec']);
     assert.deepEqual(Nest.DOMOVY.dvorek.hosts, ['husa']);
-    assert.deepEqual(Nest.DOMOVY.utes.hosts, ['papuchalk']);
+    assert.deepEqual(Nest.DOMOVY.utes.hosts, ['papuchalk', 'alkoun']);
     assert.deepEqual(Nest.DOMOVY.laguna.hosts, ['pelikan', 'plamenak']);
-    assert.deepEqual(Nest.DOMOVY.prales.hosts, ['tukan', 'ara', 'kakadu', 'kolibrik', 'brylaty']);
+    assert.deepEqual(Nest.DOMOVY.prales.hosts, ['tukan', 'ara', 'kakadu', 'kolibrik', 'brylaty', 'tinama']);
     // Dvě nové sovy (rozhodnutí hráče 22. 12. 2026): puštík brýlatý v pralese, sýček králičí na savaně, ostatní sovy jen na stromě
     assert.deepEqual(Nest.DOMOVY.savana.hosts, ['kralici']);
     // Osm běžných ptáků (oddíl 92): červenka na zídce, stehlík na louce, strakapoud a brhlík ve starém kmeni, poštolka na zřícenině
@@ -74,6 +74,9 @@ test('tabulka domovů: každý speciální tvor má domov, sovy a běžní ptác
     assert.deepEqual(Nest.DOMOVY.louka.hosts, ['stehlik']);
     assert.deepEqual(Nest.DOMOVY.kmen.hosts, ['strakapoud', 'brhlik']);
     assert.deepEqual(Nest.DOMOVY.hrad.hosts, ['postolka']);
+    assert.deepEqual(Nest.DOMOVY.stit.hosts, ['sokol']);
+    assert.deepEqual(Nest.DOMOVY.horska.hosts, ['kulik']);
+    assert.deepEqual(Nest.DOMOVY.haj.hosts, ['emu']);
     assert.deepEqual(Nest.SPECIES_IDS.filter(sp => Nest.SPECIES[sp].tier === 'bezne' && !Nest.isBirdSp(sp) && Nest.hostDomovy(sp).length).sort(), ['brylaty', 'kralici']);
     assert.deepEqual(Nest.DOMOVY.pravek.sp, ['raptor', 'pterodaktyl']);
     // Starý kmen (přání hráče 22. 12. 2026): tesařík z horské louky a roháč z rozkvetlé louky, larvy žijí v tlejícím dřevě
@@ -216,11 +219,13 @@ test('oblíbená péče hosta: každý host má vlastní větu a název podle sv
     // Názvy, které by k ptákovi neseděly (hlášení 23. 12. 2026): ledňáček neplave mezi lekníny, papuchalk neplachtí, strakapoud ani brhlík
     // se nezavrtávají do dřeva, stehlík po květech neleze
     assert.deepEqual(names, {
-        kachna: 'Zaplavat si', labut: 'Zaplavat si', lednacek: 'Zalovit z větve', tukan: 'Utrhnout si plod', ara: 'Rozlousknout ořech',
-        kakadu: 'Osvěžit se v dešti', kolibrik: 'Napít se nektaru', brylaty: 'Zdřímnout si v listí', cervenka: 'Vyhřát se na kameni',
-        husa: 'Popást se na trávě', stehlik: 'Poletovat mezi květy', postolka: 'Vyhlížet hraboše', kralici: 'Proběhnout se savanou',
-        pelikan: 'Nabrat ryby do vaku', plamenak: 'Zabrouzdat si v mělčině', papuchalk: 'Vyhrabat si noru', strakapoud: 'Oťukat kůru',
-        brhlik: 'Prohlédnout dutinu'
+        kachna: 'Zaplavat si', labut: 'Zaplavat si', lednacek: 'Zalovit z větve', cetie: 'Zazpívat z rákosí', vlhovec: 'Hlídat z orobince',
+        tukan: 'Utrhnout si plod', ara: 'Rozlousknout ořech', kakadu: 'Osvěžit se v dešti', kolibrik: 'Napít se nektaru',
+        brylaty: 'Zdřímnout si v listí', tinama: 'Sbírat plody pod listím', cervenka: 'Vyhřát se na kameni',
+        husa: 'Popást se na trávě', stehlik: 'Poletovat mezi květy', postolka: 'Vyhlížet hraboše',
+        sokol: 'Rozhlédnout se z útesu', kulik: 'Poslouchat na louce', kralici: 'Proběhnout se savanou',
+        pelikan: 'Nabrat ryby do vaku', plamenak: 'Zabrouzdat si v mělčině', papuchalk: 'Vyhrabat si noru', alkoun: 'Ponořit se do vln',
+        strakapoud: 'Oťukat kůru', brhlik: 'Prohlédnout dutinu', emu: 'Proběhnout se hájem'
     });
     // Domácí tvor má dál název domova
     assert.equal(Nest.careOf(young('tesarik', 'kmen')).label, 'Zavrtat se do trouchu');
