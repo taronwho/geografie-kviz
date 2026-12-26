@@ -7,6 +7,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const nav = require('./nav.js');
 const Nest = require('../nest.js');
+const videneKarty = require('./nest-videne-karty.js');
 
 let chromium = null;
 try { ({ chromium } = require('playwright')); } catch (e) {}
@@ -54,7 +55,7 @@ const opener = (browser) => async ({ state = raw(), viewport = { width: 360, hei
         localStorage.setItem('mudrlant.tutorial', JSON.stringify({ how: 'done' }));
         localStorage.setItem('mudrlant.tips', JSON.stringify({ off: true }));
         for (const [key, value] of Object.entries(entries)) localStorage.setItem(key, value);
-    }, { entries: { 'mudrlant.hnizdo': JSON.stringify(state), ...LOGIN } });
+    }, { entries: { 'mudrlant.hnizdo': JSON.stringify(videneKarty(state)), ...LOGIN } });
     await context.route(`${ORIGIN}/**`, route => route.fulfill(serveFile(new URL(route.request().url()).pathname)));
     await context.route('**/*', route => {
         const url = new URL(route.request().url());

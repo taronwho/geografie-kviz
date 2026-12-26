@@ -9,6 +9,7 @@ const http = require('node:http');
 const path = require('node:path');
 const nav = require('./nav.js');
 const Nest = require('../nest.js');
+const videneKarty = require('./nest-videne-karty.js');
 
 let chromium = null;
 try { ({ chromium } = require('playwright')); } catch (e) {}
@@ -63,7 +64,7 @@ const opener = (browser, origin) => async ({ state, viewport = { width: 360, hei
         localStorage.setItem('mudrlant.variant', 'choices');
         localStorage.setItem('mudrlant.tutorial', JSON.stringify({ how: 'done' }));
         for (const [key, value] of Object.entries(entries)) localStorage.setItem(key, value);
-    }, { entries: { 'mudrlant.hnizdo': JSON.stringify(state), 'mudrlant.tips': tips, ...(trade ? { 'mudrlant.dev': '1', 'mudrlant.dev.vymeny': '1' } : {}) } });
+    }, { entries: { 'mudrlant.hnizdo': JSON.stringify(videneKarty(state)), 'mudrlant.tips': tips, ...(trade ? { 'mudrlant.dev': '1', 'mudrlant.dev.vymeny': '1' } : {}) } });
     await context.route('**/*', route => {
         const url = new URL(route.request().url());
         if (url.origin === origin) return route.fallback();
