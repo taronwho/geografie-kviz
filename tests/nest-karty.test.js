@@ -501,11 +501,11 @@ const young = (sp, gn, extra = {}) => ({ ...adult(sp), gn, adult: '', w: 'nest',
 test('karta vejce: každé vejce včetně běžného ji dostane, hned jak leží v hnízdě; vejce ve skladu ne; po vylíhnutí zůstane', () => {
     const s = Nest.parse(base({
         vz: egg('ovalne-kropenate'), su: egg('supinate', { sp: 'dracek', w: 'lipa' }), le: egg('balvanove', { sp: 'noh', w: 'skala' }),
-        be: egg('ovalne-hladke', { w: 'krmitko' }), sk: egg('velke-kropenate', { w: 'sklad', st: ago(1) })
+        sk: egg('velke-kropenate', { w: 'sklad', st: ago(1) })
     }, { bd: { 'lipa|1': ago(9), 'lipa|2': ago(9), 'lipa|3': ago(9), 'skala|1': ago(9), 'skala|2': ago(9), 'skala|3': ago(9) } }));
     const a = Nest.settle(s, DAY, 10).state;
     const b = Nest.settle(Nest.parse({ ...s, me: 'jine' }), DAY, 99).state;
-    for (const id of ['vz', 'su', 'le', 'be']) {
+    for (const id of ['vz', 'su', 'le']) {
         assert.ok(a.c[id].ke && a.c[id].ke.e, `${id}: karta vejce`);
         assert.deepEqual(a.c[id].ke.e, b.c[id].ke.e, `${id}: stejná na jiném zařízení`);
         assert.equal(a.c[id].ke.e.d, DAY);
@@ -513,12 +513,15 @@ test('karta vejce: každé vejce včetně běžného ji dostane, hned jak leží
         assert.equal(a.c[id].ke.e.v, undefined, 'zatím neodhalená');
     }
     assert.equal(a.c.sk.ke, undefined, 'vejce ve skladu (zatím) ne');
-    assert.deepEqual(Nest.extraUnseen(a).map(x => `${x.id}|${x.kind}`), ['be|e', 'le|e', 'su|e', 'vz|e']);
+    assert.deepEqual(Nest.extraUnseen(a).map(x => `${x.id}|${x.kind}`), ['le|e', 'su|e', 'vz|e']);
     // Třída šancí: běžné vejce jako běžná sova, vzácné vejce jako vzácná sova, super jako super tvor, legendární jako vzácná barva
     assert.equal(Nest.eggCardClass(a.c.vz), 'sovaVzacna');
-    assert.equal(Nest.eggCardClass(a.c.be), 'sova');
-    assert.equal(Nest.extraView(a, 'be', 'e').className, 'Běžné vejce');
-    const common = Nest.cardData(a, 'be', DAY, 'e');
+    const plain = Nest.settle(Nest.parse(base({ be: egg('ovalne-hladke') })), DAY, 10).state;
+    assert.ok(plain.c.be.ke && plain.c.be.ke.e, 'běžné vejce má kartu taky');
+    assert.deepEqual(Nest.extraUnseen(plain).map(x => `${x.id}|${x.kind}`), ['be|e']);
+    assert.equal(Nest.eggCardClass(plain.c.be), 'sova');
+    assert.equal(Nest.extraView(plain, 'be', 'e').className, 'Běžné vejce');
+    const common = Nest.cardData(plain, 'be', DAY, 'e');
     assert.deepEqual([common.species, common.tier, common.born], ['Běžné vejce', 'bezne', null]);
     assert.equal(Nest.eggCardClass(a.c.su), 'super');
     assert.equal(Nest.eggCardClass(a.c.le), 'barva');
