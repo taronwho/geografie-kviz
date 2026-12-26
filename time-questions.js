@@ -14,7 +14,7 @@
 })(typeof self !== 'undefined' ? self : this, (core, root) => {
     'use strict';
 
-    const { escapeHtml, shuffle, pickRandom, plural, normalizeAnswer, formatYear, centuryOf, centuryLabel, commonsPhotoUrl, isRealPhoto, createSeededRandom, timelineKnown } = core;
+    const { escapeHtml, shuffle, pickRandom, plural, normalizeAnswer, formatYear, eraYear, centuryOf, centuryLabel, commonsPhotoUrl, isRealPhoto, createSeededRandom, timelineKnown } = core;
 
     // Asi každá desátá otázka hry tématu a mixu (po číselných otázkách, jen kde téma má data). Testy: api.rate a api.force,
     // window.MUDRLANT_TIME_RATE; MUDRLANT_NUMERIC_RATE = 0 (testy jen s obyčejnými otázkami) vypne i Časové souvislosti
@@ -51,6 +51,8 @@
     const isEstimate = (year) => (year < 1500 && year % 50 === 0) || year === 1 || year === 0;
     // Starověk a raný středověk: kulatý rok narození či úmrtí je odhad (papež Linus 10–79, Plútarchos 40–120, Hugo Kapet 940)
     const isRoundEarly = (year) => Number.isInteger(year) && year < 1000 && year % 10 === 0;
+    // Odhad na desítky posunutý v datech na astronomický rok (scripts/oprava-pnl.mjs: Eurípidés −479 = kolem 480 př. n. l.)
+    const ROUND_LIFE = new Set(['Q311835', 'Q312548', 'Q48305', 'Q41683', 'Q129772', 'Q52166', 'Q212872', 'Q10261', 'Q41155', 'Q41980', 'Q216072', 'Q272411']);
     // Popis s „asi 27–66“, „cca 380“ nebo otazníkem u roku: data jsou nejistá
     const UNCERTAIN = /(?:^|[\s(])(?:asi|cca|kolem|okolo|c\.)\s*\d|\d\s*\?/u;
     // Díla a vynálezy do roku 1700 s kulatým rokem (1600, 1320, „klavír 1700“) mívají rok jen přibližný
@@ -110,7 +112,7 @@
             const alive = f.died === undefined;
             if (alive && b < THIS_YEAR - 100) return null;
             if (!alive && (!Number.isInteger(f.died) || isEstimate(f.died) || f.died - b < 15 || f.died - b > 110 || f.died > THIS_YEAR)) return null;
-            if (isRoundEarly(b) || isRoundEarly(f.died) || UNCERTAIN.test(item.d || '')) return null;
+            if (isRoundEarly(b) || isRoundEarly(f.died) || ROUND_LIFE.has(item.q) || UNCERTAIN.test(item.d || '')) return null;
             return { ...base, b, d: alive ? null : f.died, ...(item.sx === 'f' ? { sx: 'f' } : {}), ty: personKind(item, topicId), l: firstOf(f.land) };
         }
         let kd = null;
@@ -191,7 +193,7 @@
     };
     const centuryOfEntry = (entry) => centuryOf(entry.y);
     const yearsText = (entry) => (isPerson(entry)
-        ? (entry.d === null || entry.d === undefined ? `nar. ${formatYear(entry.b)}` : entry.b < 0 && entry.d < 0 ? `${-entry.b}–${-entry.d} př. n. l.` : entry.b < 0 ? `${formatYear(entry.b)} – ${formatYear(entry.d)}` : `${entry.b}–${formatYear(entry.d)}`)
+        ? (entry.d === null || entry.d === undefined ? `nar. ${formatYear(entry.b)}` : entry.b < 0 && entry.d < 0 ? `${eraYear(entry.b)}–${eraYear(entry.d)} př. n. l.` : entry.b < 0 ? `${formatYear(entry.b)} – ${formatYear(entry.d)}` : `${entry.b}–${formatYear(entry.d)}`)
         : formatYear(entry.y));
     const ageOf = (person) => endOf(person) - person.b;
     const displayName = (entry) => {

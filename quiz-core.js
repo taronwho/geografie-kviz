@@ -3193,7 +3193,14 @@
     const formatPopulation = (value) => value >= 1e6
         ? `${(value / 1e6).toLocaleString('cs-CZ', { maximumFractionDigits: 1 })} mil.`
         : formatNumber(value);
-    const formatYear = (value) => value < 0 ? `${-value} př. n. l.` : value < 1000 ? `${value} n. l.` : String(value);
+    // Roky v datech témat jsou astronomické: rok 0 = 1 př. n. l., −43 = 44 př. n. l. (docs/sovicka/125-roky-pred-letopoctem.md).
+    // Roky dělitelné padesáti a před rokem 1000 př. n. l. i deseti jsou v datech zaokrouhlený odhad (−500 = kolem 500 př. n. l.,
+    // −2510 = kolem 2510 př. n. l.), ty se ukážou, jak jsou.
+    const roundBC = (number) => number > 0 && (number % 50 === 0 || (number > 1000 && number % 10 === 0));
+    const eraYear = (value) => value > 0 ? value : roundBC(-value) ? -value : 1 - value;
+    // Opačně: číslo roku př. n. l. z textu → rok v datech (44 → −43)
+    const yearFromEra = (number) => roundBC(number) ? -number : 1 - number;
+    const formatYear = (value) => value <= 0 ? `${eraYear(value)} př. n. l.` : value < 1000 ? `${value} n. l.` : String(value);
     // formats: [[klíč faktu, popisek, formátovací funkce], …] – chybějící a nulové údaje se vynechají (rok i záporný)
     const formatFacts = (item, formats, yearKeys = ['year']) => {
         const facts = [];
@@ -3421,6 +3428,7 @@
     // Odhad šířky znaku popisku v px (písmo 11 px) a mezera mezi popisky
     const CHAR_WIDTH = 5.6;
     const LABEL_GAP = 8;
+    // Značky na ose a orientační události (anchors) mají rok, jak se píše (−44 = 44 př. n. l.), ne astronomický
     const formatTick = (year) => year < 0 ? `${-year} př. n. l.` : String(year);
 
     // Rozvržení časové osy na šířku width: dílky s roky, pruhy období, body událostí a nejvýš tři orientační události.
@@ -3446,7 +3454,7 @@
         const ticks = [];
         if (!blind) for (let year = Math.ceil(start / step) * step; year <= end; year += step) ticks.push({ x: x(year), year, label: formatTick(year) });
         const bars = spans.map(span => ({ kind: span.kind, x: x(span.from), width: x(span.to ?? span.from + 1) - x(span.from) }));
-        const own = new Set(years);
+        const own = new Set(years.map(year => (year < 0 ? -eraYear(year) : year)));
         const candidates = events
             .filter(([year, text]) => year > start && year < end && !own.has(year) && !(hide && censorName(text, hide).includes('[***]')))
             .map(([year, text, near]) => ({ x: x(year), year, label: blind ? text : `${formatTick(year)} ${text}`, near: Number(near) || 0 }));
@@ -3944,7 +3952,7 @@
     const parseYearPart = (text) => {
         const match = String(text).trim().match(/^(?:\*\s*|nar\.\s*|kolem\s+|asi\s+|cca\s+|po\s+|od\s+)?(\d{1,4})(?:\s*(př\.)?\s*n\.\s*l\.)?$/u);
         if (!match) return null;
-        return match[2] ? -Number(match[1]) : Number(match[1]);
+        return match[2] ? yearFromEra(Number(match[1])) : Number(match[1]);
     };
     // Rozpětí let: „1905–1980“, „527–565 n. l.“, „300 př. n. l. – 500 n. l.“, „* 1992“ (žije), „od 2016“
     const parseYearSpan = (value) => {
@@ -4869,7 +4877,7 @@
         inCollection, filterItems, levelOf, tierLevel, pickItem, sortItems, getCountryNames, getContinent, continentAt, getCountryAliases,
         distanceKm, nearness, STATE_STEPS, sharesGroup, eraNearness, personSimilarity, rankBySimilarity, takeDistinct, isNamePart, nameStems, sameNameStem,
         buildItemChoices, buildCountryChoices, sameArticle, namedIn, choiceConflict, replaceConflicts, findAnswerItem, findAnswerCountry, updateMistakes, nameAnswers, countryAnswers,
-        pointsFor, TYPED_FACTOR, LEGACY_TYPED_FACTOR, typedFactor, dropKnownFacts, scaleKnown, timelineKnown, dropChoiceNames, sharesWordRoot, chooseDescription, censoredShare, MAX_CENSORED_SHARE, isFactVisible, formatNumber, formatPopulation, formatYear, formatFacts, getMapSpan, buildBlindMap, blindMapSpan, visibleOutline,
+        pointsFor, TYPED_FACTOR, LEGACY_TYPED_FACTOR, typedFactor, dropKnownFacts, scaleKnown, timelineKnown, dropChoiceNames, sharesWordRoot, chooseDescription, censoredShare, MAX_CENSORED_SHARE, isFactVisible, formatNumber, formatPopulation, formatYear, eraYear, yearFromEra, formatFacts, getMapSpan, buildBlindMap, blindMapSpan, visibleOutline,
         mercatorY, inverseMercatorY, ringLons, regionalView, buildRegionalMap, mapExtent, REGIONAL_WINDOW, REGIONAL_DIGITS, decodeNumbers,
         buildTimeline, centuryOf, centuryLabel, computeStreak, buildShareText, getTileLayout
     };

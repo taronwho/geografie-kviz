@@ -108,6 +108,8 @@
     const withoutDiacritics = (text) => text.normalize('NFD').replace(/\p{M}/gu, '');
     // Vznik díla: „kolem 1503“, „2. století př. n. l.“, u pravěku „kolem 29 000 př. n. l.“
     const yearText = (f) => {
+        // Přibližný rok na celé desítky se ukáže, jak je („kolem 440 př. n. l.“), ne o rok posunutý
+        if (f.ya && f.year < 0 && f.year % 10 === 0) return `kolem ${-f.year} př. n. l.`;
         if (f.year !== undefined) return `${f.ya ? 'kolem ' : ''}${formatYear(f.year)}`;
         if (f.yc === undefined) return undefined;
         return f.yc <= -30 ? `kolem ${core.formatNumber(-f.yc * 100)} př. n. l.` : centuryLabel(f.yc);

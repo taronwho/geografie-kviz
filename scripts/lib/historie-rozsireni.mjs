@@ -285,8 +285,8 @@ const AREAS = {
     Q379519: 'Čína a východní Asie', Q844844: 'Spojené království', Q746851: 'Spojené státy americké', Q10244: 'Indie', Q10259: 'Indie a Nepál',
     Q309256: 'Mexiko', Q181817: 'Irsko', Q483236: 'Írán a střední Asie', Q102400: 'Mnichov', Q35232: 'Brazílie', Q814168: 'Itálie'
 };
-// Rok vzniku, který mají Wikidata chybně (Kýrův válec: 539 př. n. l.)
-const MADE_FIX = { Q405008: -539 };
+// Rok vzniku, který mají Wikidata chybně (Kýrův válec: 539 př. n. l., v datech astronomicky −538)
+const MADE_FIX = { Q405008: -538 };
 const N_OVERRIDES = { Q73735: 'Vynášení smrti', Q20526833: 'Masopustní obchůzky na Hlinecku', Q2703710: 'Boží hod vánoční', Q760225: 'Svátek svatého Mikuláše' };
 
 // --- Pomocné ---

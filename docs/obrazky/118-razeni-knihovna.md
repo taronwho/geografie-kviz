@@ -20,3 +20,6 @@ Prompty (zkráceně):
   corners, warm light inside, empty, no books, no text.
 
 Řezy pro border-image: kniha 150 vlevo a 36 vpravo (celá výška), skříň 102 ze všech stran.
+
+Přebarvení ve skriptu (26. 12. 2026, bez generování): zelená `kniha-2` je okrová, tyrkysová `kniha-5` grafitová a ze zelené vznikla smaragdová
+`kniha-ok` pro knihu na správném místě.

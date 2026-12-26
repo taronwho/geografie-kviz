@@ -81,7 +81,8 @@
     const timeText = (s) => (s < 60 ? `${num(s, 1)} s` : s < 3600 ? `${num(s / 60, 1)} min` : s < 86400 ? `${num(s / 3600)} h` : s < 40 * 86400 ? many(Math.round(s / 86400), 'den', 'dny', 'dní')
         : s < 31e6 ? `${num(s / 86400)} dní` : many(Math.round(s / 31557600), 'rok', 'roky', 'let'));
     const OWN_UNITS = {
-        rok: value => core.formatYear(value),
+        // Vlastní data mají rok, jak se píše (−44 = 44 př. n. l.), data témat astronomický (core.formatYear)
+        rok: value => (value < 0 ? `${-value} př. n. l.` : core.formatYear(value)),
         mil: value => (value < 1 ? `asi ${num(value * 1e6)} let` : `asi ${num(value, 1)} mil. let`),
         km2: value => (value >= 1e6 ? `${num(value / 1e6, 1)} mil. km²` : `${num(value, value < 100 ? 1 : 0)} km²`),
         milkm2: value => `${num(value, 1)} mil. km²`,
@@ -451,7 +452,7 @@
     };
     const cardText = (card) => `<span class="sort-name block wrap-anywhere break-words text-[15px] font-bold leading-tight">${escapeHtml(card.name)}</span>
                         ${card.detail ? `<span class="sort-detail block wrap-anywhere text-[11px] font-semibold leading-tight">${escapeHtml(card.detail)}</span>` : ''}`;
-    // Číslo místa na hřbetu; zamčená kniha má zelenou pečeť s fajfkou
+    // Číslo místa na hřbetu; zamčená kniha je celá smaragdová se zlatou pečetí a fajfkou
     const placeHtml = (position, locked) => `<span class="raz-cislo${locked ? ' raz-cislo-ok' : ''}" aria-hidden="true">${locked ? '<i data-lucide="check" class="h-4 w-4"></i>' : position + 1}</span>`;
     const cardHtml = (round, position, ui, marks) => {
         const index = round.order[position];
@@ -480,7 +481,7 @@
         if (!round.attempts) return 'Přetáhni knihy, nebo je posuň šipkami. Pak klepni na Zkontrolovat.';
         const placed = round.locked.filter(Boolean).length;
         const left = round.order.length - placed;
-        return placed ? `Knihy s fajfkou sedí a zůstanou. Zbylé ${left <= 4 ? left : 'knihy'} přesuň mezi sebou a zkontroluj znovu.` : 'Zatím žádná nesedí. Přesuň knihy a zkontroluj znovu.';
+        return placed ? `Zelené knihy s fajfkou sedí. Zbylé ${left <= 4 ? left : 'knihy'} přesuň mezi sebou a zkontroluj znovu.` : 'Zatím žádná nesedí. Přesuň knihy a zkontroluj znovu.';
     };
     // Hlavička: Mudrlant knihovník v medailonu, co se řadí a mosazný štítek s počtem pokusů
     const headerHtml = (round) => `

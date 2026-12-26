@@ -430,6 +430,10 @@ test('století: kladná i před naším letopočtem, popisek', () => {
     assert.equal(core.centuryOf(1400), 14);
     assert.equal(core.centuryOf(1401), 15);
     assert.equal(core.centuryOf(1), 1);
+    // Roky v datech jsou astronomické (−43 = 44 př. n. l.), násobky padesáti zaokrouhlený odhad
+    assert.deepEqual([-43, -29, -752, -489, -2559, -500, -3000, 0, 1, 476, 1348].map(core.formatYear),
+        ['44 př. n. l.', '30 př. n. l.', '753 př. n. l.', '490 př. n. l.', '2560 př. n. l.', '500 př. n. l.', '3000 př. n. l.', '1 př. n. l.', '1 n. l.', '476 n. l.', '1348']);
+    for (let year = -3000; year < 0; year++) if ((year - 1) % 10) assert.equal(core.yearFromEra(core.eraYear(year)), year);
     assert.equal(core.centuryOf(-44), -1);
     assert.equal(core.centuryOf(-753), -8);
     assert.equal(core.centuryLabel(14), '14. století');
@@ -462,7 +466,7 @@ test('časová osa: pruhy uvnitř šířky, rozumné značky, známé události 
     assert.deepEqual(core.buildTimeline({ spans: [{ kind: 'reign', from: 1346, to: 1378 }], anchors: [[1347, 'morová epidemie']] }, 400).anchors.map(a => a.label), ['1347 morová epidemie']);
     assert.deepEqual(core.buildTimeline({ spans: [{ kind: 'reign', from: 1346, to: 1378 }] }, 400).anchors, [], 'bez událostí od tématu žádné');
     // Bod před naším letopočtem a popisky let
-    const ancient = core.buildTimeline({ spans: [], points: [-44], hide: 'Atentát', anchors: [[-44, 'zavraždění Caesara']] }, 360);
+    const ancient = core.buildTimeline({ spans: [], points: [-43], hide: 'Atentát', anchors: [[-44, 'zavraždění Caesara']] }, 360);
     assert.equal(ancient.points.length, 1);
     assert.ok(ancient.ticks.some(tick => /př\. n\. l\./.test(tick.label)));
     assert.ok(!ancient.anchors.some(anchor => anchor.year === -44));

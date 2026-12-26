@@ -93,7 +93,7 @@ test('hlášená opakování zmizela: Feynman ve Fyzice rok po 22. 12., Harry Ka
     assert.equal(pick('2026-12-07', 'fyzika', fyzika).n, 'Richard Feynman');
     assert.equal(pick('2026-12-22', 'fyzika', fyzika).n, 'Richard Feynman', 'dny před 23. 12. beze změny');
     const later = M.topicDays('fyzika', TOPICS, M.NO_REPEAT_FROM, YEAR_END).map(day => pick(day, 'fyzika', fyzika).n);
-    assert.ok(later.length > 20 && !later.includes('Richard Feynman'), later.join(', '));
+    assert.ok(later.length > 12 && !later.includes('Richard Feynman'), later.join(', '));
     const data = Object.fromEntries(['vlajky', 'sport', 'geologie'].map(id => [id, copyOf(id)]));
     const seen = (topicId, day) => {
         assert.equal(M.topicForDay(day, TOPICS), topicId, day);

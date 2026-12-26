@@ -219,7 +219,7 @@ test('historie: časová osa, události z vlastních dějin, otázka na století
     const asLine = asLineOf;
     assert.ok(asLine(historie.facts(charles, histCtx, 'result')).includes('Století: 14. století'));
     assert.equal(historie.subtitle(person('Alfréd Veliký', 'panovnik', { born: 849, died: 899, from: 871, to: 899 }), histCtx), '849–899 n. l.');
-    assert.equal(historie.subtitle(person('Caesar', 'statnik', { born: -100, died: -44 }), histCtx), '100–44 př. n. l.');
+    assert.equal(historie.subtitle(person('Caesar', 'statnik', { born: -99, died: -43 }), histCtx), '100–44 př. n. l.');
 });
 
 test('historie: okruhy a známé osobnosti ve skutečných datech', () => {

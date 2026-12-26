@@ -97,7 +97,7 @@ zůstanou (jsou jen text). V tmavém režimu jsou vlajka a razítka mírně ztlu
 | přírodní místo | výška nebo nadmořská výška |
 
 Má-li místo méně než 2 údaje, doplní se druh stavby (kaple, most) nebo přírodního místa a pak světadíl. Druh stavby je na pohlednici
-už pod jménem, proto je jen výplní. Roky před naším letopočtem jako „300 př. n. l.“, rozloha pod 1 km² na setiny (Alcatraz 0,09 km²).
+už pod jménem, proto je jen výplní. Roky před naším letopočtem jako „300 př. n. l.“ (oddíl 125), rozloha pod 1 km² na setiny (Alcatraz 0,09 km²).
 Hrané místo má vždy 2 nebo 3 údaje (1 733 míst 2, 1 113 míst 3). Almaty: 2 228 675 obyvatel, 893 m n. m., založení 1854, vlajka
 Kazachstánu a znak Almaty. Kazachstán: hlavní město Astana, 20 139 914 obyvatel, rozloha 2 724 900 km², vlajka a státní znak.
 
