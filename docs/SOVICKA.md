@@ -134,3 +134,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [123. Seřaď to: Mudrlantova knihovna a denní řazení ze známých věcí, 51 druhů dokola (26. 12. 2026)](sovicka/123-serad-to-knihovna.md)
 - [124. Tajemná otázka: známé věci a revize nápověd od 28. 12. 2026 (26. 12. 2026)](sovicka/124-tajemna-otazka-zname-veci.md)
 - [125. Roky před naším letopočtem: v datech astronomicky, na obrazovce jak se píšou (26. 12. 2026)](sovicka/125-roky-pred-letopoctem.md)
+- [126. Seřaď to: dalších 108 druhů, denní řazení se opakuje až po 153 dnech (26. 12. 2026)](sovicka/126-razeni-vic-druhu.md)

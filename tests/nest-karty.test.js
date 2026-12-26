@@ -754,8 +754,9 @@ test('vaječné styly v registru kreslení: 5 kreslených kódem, 5 s líně na�
     assert.deepEqual(bgs, ['duhove', 'fenixi', 'galakticke', 'hvezdne', 'klenotnicke', 'krmitko', 'mesicni', 'orli', 'prales', 'sametove', 'zlate'].map(id => `icons/karty/vejce-${id}.webp`));
     for (const bg of bgs) assert.ok(fs.statSync(path.join(ROOT, bg)).size < 350 * 1024, `${bg}: podklad existuje a má rozumnou velikost`);
     // Vesmírné styly karet tvorů (docs/obrazky/119-karty-vesmir.md): malované pozadí, kreslené zůstává jako záloha
+    const more = fs.readFileSync(path.join(ROOT, 'nest-card-more.js'), 'utf8');
     for (const id of ['cernadira', 'zatmeni', 'supernova', 'prstence', 'kometa']) {
-        assert.equal(Card.CARD_STYLES[id].assets.bg, `icons/karty/obraz-${id}.webp`);
+        assert.ok(more.includes(`assets: { bg: 'icons/karty/obraz-${id}.webp' }`), id);
         assert.ok(fs.statSync(path.join(ROOT, `icons/karty/obraz-${id}.webp`)).size < 350 * 1024, id);
     }
     for (const id of ['mechove', 'slamene', 'snezne', 'poustni', 'rakosove']) assert.ok(!src.includes(`vejce-${id}.webp`), `${id}: jen kód`);

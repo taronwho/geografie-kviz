@@ -331,7 +331,7 @@
             const tier = main && opts.style ? Nest.Cards.tierOf(opts.style) : sel.tier;
             shown = ` data-nest-card="${esc(style)}"${main ? '' : ` data-card-kind="${sel.kind}"`}`;
             preview = `<div data-card-box data-profile-kind="${sel.kind}" data-wear="${esc(style)}" class="hn-pf-preview hn-panel relative flex aspect-[5/7] items-center justify-center overflow-hidden hn-card-corners"><i data-lucide="loader" class="h-6 w-6 motion-safe:animate-spin"></i></div>`;
-            const pose = main ? Nest.Cards.poseNote((opts.pose || {}), Boolean(opts.fem)) : '';
+            const pose = main ? Nest.Cards.poseNote((opts.pose || {}), Boolean(opts.fem), Boolean(opts.leg)) : '';
             caption = `<p data-profile-caption class="hn-ink-2 flex flex-wrap items-center gap-1 text-[11px] font-bold leading-snug">${CardsUi.chip(tier)}<span>${esc(styleName(style))}</span></p>${pose ? `<p data-card-pose class="hn-ink text-[11px] font-bold leading-snug">${esc(pose)}</p>` : ''}`;
             const cv = main ? Nest.cardView(state, id, today) : null;
             const tool = (act, icon, label, primary = false, off = false) => `<button type="button" data-card-do="${act}" ${off ? 'disabled' : ''} class="${primary ? 'btn-3d bg-brand-700 text-white' : 'btn-3d-light hn-soft'} hn-pf-tool flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-0.5 text-center font-black disabled:opacity-50"><i data-lucide="${icon}" class="h-[18px] w-[18px]"></i><span class="hn-pf-tool-label">${esc(label)}</span></button>`;

@@ -70,7 +70,37 @@
         'znam-udalosti', 'zemepis-stat-rozloha', 'film-filmy-year', 'znam-hraci', 'znam-stavby', 'znam-ostrovy',
         'znam-rychlosti', 'znam-znacky', 'znam-rychlostzvirat', 'znam-zapadvychod', 'znam-obrazy', 'znam-trvani',
         'znam-uspechy', 'zemepis-hora-vyska', 'znam-vynalezy'
-    ] }];
+    ] }, {
+        // Od 28. 12. 2026 dalších 108 druhů (docs/sovicka/126-razeni-vic-druhu.md): stejný druh se vrátí až za 153 dní a s jinými kartami (fresh).
+        // Pořadí spočítal scripts/serad-poradi.js, délka je násobek kola Vah dne (17)
+        from: '2026-12-28', level: 'zname', fresh: true, specs: [
+        'znam-lesy', 'znam-oscary', 'znam-hudbadelka', 'znam-pravek', 'znam-hracky', 'znam-hlavnivyska',
+        'znam-organy', 'znam-spisovatele', 'znam-bilkoviny', 'znam-rychlostsport', 'znam-telesa', 'znam-delkavozidel',
+        'znam-kapacita', 'znam-detskeserialy', 'znam-struny', 'znam-nosice', 'znam-odprahy', 'znam-bitvy',
+        'znam-hraci', 'znam-pocty', 'znam-sousede', 'znam-ceskeveze', 'znam-olympiady', 'znam-zvirata',
+        'znam-ostrovy', 'znam-zivot', 'znam-filmserie', 'znam-rychlostzvirat', 'znam-vesmir', 'znam-vitaminc',
+        'znam-hradyzamky', 'znam-prvky', 'znam-pohadkyfilm', 'znam-jidlorok', 'znam-brezost', 'literatura-dila-year',
+        'zemepis-hora-vyska', 'znam-nastrojevel', 'znam-znacky', 'znam-hloubky', 'znam-obdobi', 'znam-hlasitost',
+        'znam-postavyvek', 'znam-rybniky', 'znam-spanek', 'znam-udalosti', 'znam-ovocekus', 'znam-vyskyveci',
+        'znam-vykon', 'znam-souteze', 'zemepis-mesto-obyvatele', 'znam-zuby', 'znam-patra', 'znam-animovane',
+        'znam-cukr', 'znam-pobrezi', 'znam-telocisla', 'znam-planety', 'znam-skladby', 'znam-svetserialy',
+        'znam-stavby', 'znam-teplotymest', 'znam-hvezdyvlajek', 'znam-herci', 'znam-sportcas', 'znam-delkaveci',
+        'zemepis-stat-rozloha', 'znam-vysko', 'znam-kyselost', 'znam-rostliny', 'znam-vznikjidel', 'znam-naradi',
+        'znam-velkomesta', 'znam-panovnici', 'znam-pohadkypocty', 'znam-videohry', 'znam-velikosti', 'znam-trate',
+        'znam-serialy', 'znam-tvrdost', 'znam-kapely', 'znam-rozpeti', 'znam-dobastavby', 'znam-filmdelka',
+        'znam-uspechy', 'znam-sochy', 'znam-mladata', 'znam-casvareni', 'znam-delkavlady', 'znam-teploty',
+        'znam-novyrok', 'znam-kola', 'znam-porevoluce', 'znam-jidlo', 'znam-obrazy', 'zemepis-reka-delka',
+        'znam-doziti', 'znam-zpevaci', 'znam-cervenavlajek', 'znam-hektary', 'znam-ceskeserialy', 'znam-schody',
+        'znam-vynalezy', 'znam-gramy', 'znam-delkazvirat', 'znam-pochutiny', 'znam-mice', 'znam-rimske',
+        'film-filmy-year', 'znam-psi', 'znam-zapadvychod', 'znam-prezidenti', 'znam-trvani', 'znam-olympsporty',
+        'znam-skupiny', 'znam-postavyvyska', 'znam-svetadily', 'znam-alkohol', 'znam-obrazysirka', 'znam-mosty',
+        'znam-spaleno', 'znam-srazky', 'znam-jmeniny', 'znam-auta', 'znam-rekordy', 'znam-zalozenimest',
+        'znam-nohy', 'znam-kresleni', 'znam-body', 'znam-hudebnicivek', 'znam-vyska', 'znam-vahydoma',
+        'znam-hustota', 'znam-lide', 'znam-jezera', 'znam-weby', 'znam-vejceptaku', 'znam-katastrofy',
+        'znam-spotreba', 'znam-prikon', 'znam-svatky', 'znam-nezavislost', 'znam-rychlosti', 'znam-skaly',
+        'znam-praha', 'znam-severjih', 'znam-filmpisne', 'znam-hrypocty', 'znam-voda', 'zemepis-stat-obyvatele',
+        'znam-sportovci', 'znam-objemy', 'znam-cesko20'
+        ] }];
 
     // --- Vlastnosti ---
     // Vlastní vlastnosti ze serad-zname.js (události, prezidenti, hlasitost, sousedé států…): stejný tvar jako SPECS v numeric-questions.js,
@@ -80,6 +110,8 @@
     const lengthText = (m) => (m >= 1000 ? `${num(m / 1000, m < 100000 ? 1 : 0)} km` : m >= 1 ? `${num(m, m < 100 ? 1 : 0)} m` : m >= 0.01 ? `${num(m * 100)} cm` : m >= 0.0005 ? `${num(m * 1000, 1)} mm` : `${num(m * 1000, 4)} mm`);
     const timeText = (s) => (s < 60 ? `${num(s, 1)} s` : s < 3600 ? `${num(s / 60, 1)} min` : s < 86400 ? `${num(s / 3600)} h` : s < 40 * 86400 ? many(Math.round(s / 86400), 'den', 'dny', 'dní')
         : s < 31e6 ? `${num(s / 86400)} dní` : many(Math.round(s / 31557600), 'rok', 'roky', 'let'));
+    const MONTHS = ['ledna', 'února', 'března', 'dubna', 'května', 'června', 'července', 'srpna', 'září', 'října', 'listopadu', 'prosince'];
+    const dateText = (dayOfYear) => { const date = new Date(Date.UTC(2026, 0, dayOfYear)); return `${date.getUTCDate()}. ${MONTHS[date.getUTCMonth()]}`; };
     const OWN_UNITS = {
         // Vlastní data mají rok, jak se píše (−44 = 44 př. n. l.), data témat astronomický (core.formatYear)
         rok: value => (value < 0 ? `${-value} př. n. l.` : core.formatYear(value)),
@@ -109,7 +141,10 @@
         kcal: value => `asi ${num(value)} kcal`,
         cukr: value => `asi ${num(value, 1)} g`,
         cm: value => `${num(value, 1)} cm`,
-        hraci: value => many(value, 'hráč', 'hráči', 'hráčů')
+        hraci: value => many(value, 'hráč', 'hráči', 'hráčů'),
+        // Pořadí dne v nepřestupném roce jako datum (svátky, jmeniny, sezónní jídla)
+        datum: value => dateText(value),
+        asidatum: value => `kolem ${dateText(value)}`
     };
     // Vzor jednotky v datech: # = číslo (velká čísla slovy), {jeden|dva|pět} = tvar podle počtu („asi # {den|dny|dnů}“)
     const bigNum = (value) => (value >= 1e9 ? `${num(value / 1e9, 1)} mld.` : value >= 1e6 ? `${num(value / 1e6, 1)} mil.` : num(value, 2).replace('-', '−'));
@@ -437,7 +472,28 @@
         'literatura-spisovatele-narozeni': 'Spisovatelé podle narození', 'zemepis-mesto-obyvatele': 'Česká města podle velikosti',
         'architektura-mrakodrapy-vyska': 'Mrakodrapy podle výšky', 'sport-sportoviste-kapacita': 'Stadiony podle kapacity',
         'znam-svetadily': 'Rozloha světadílů a moří', 'znam-odprahy': 'Jak daleko je z Prahy', 'znam-rychlostzvirat': 'Zvířata podle rychlosti',
-        'znam-serialy': 'Seriály podle začátku', 'znam-planety': 'Planety od Slunce', 'znam-cukr': 'Jídla a pití podle cukru', 'znam-trate': 'Sportoviště podle délky'
+        'znam-serialy': 'Seriály podle začátku', 'znam-planety': 'Planety od Slunce', 'znam-cukr': 'Jídla a pití podle cukru', 'znam-trate': 'Sportoviště podle délky',
+        'znam-praha': 'Praha podle roku otevření', 'znam-teplotymest': 'Místa podle průměrné teploty', 'znam-cervenavlajek': 'Vlajky podle podílu červené',
+        'znam-hradyzamky': 'Hrady a zámky podle stáří', 'znam-novyrok': 'Kde dřív odbije Nový rok', 'znam-lesy': 'Státy podle podílu lesů',
+        'znam-nezavislost': 'Státy podle nezávislosti', 'znam-pobrezi': 'Státy podle délky pobřeží', 'znam-rybniky': 'České vodní plochy',
+        'znam-katastrofy': 'Sopky a zemětřesení', 'znam-velkomesta': 'Evropská města podle obyvatel', 'znam-ceskeveze': 'České věže podle výšky',
+        'znam-hlavnivyska': 'Výška hlavních měst nad mořem', 'znam-hektary': 'Známá místa podle rozlohy', 'znam-svatky': 'Svátky podle data',
+        'znam-nosice': 'Elektronika podle roku', 'znam-cesko20': 'Česko ve 20. století', 'znam-weby': 'Weby a aplikace podle roku',
+        'znam-auta': 'Auta podle začátku výroby', 'znam-jmeniny': 'Jmeniny podle kalendáře', 'znam-delkavozidel': 'Vozidla podle délky',
+        'znam-prvky': 'Prvky podle čísla v tabulce', 'znam-zivot': 'V kolika letech to přijde', 'znam-delkavlady': 'Vládci podle délky vlády',
+        'znam-obdobi': 'Období podle délky trvání', 'znam-vahydoma': 'Domácnost podle hmotnosti', 'znam-sportovci': 'Sportovci podle narození',
+        'znam-delkazvirat': 'Zvířata podle délky', 'znam-vitaminc': 'Ovoce podle vitaminu C', 'znam-naradi': 'Náčiní podle hmotnosti',
+        'znam-rekordy': 'Světové rekordy', 'znam-casvareni': 'Jak dlouho se jídlo vaří', 'znam-mladata': 'Zvířata podle počtu mláďat',
+        'znam-pochutiny': 'Dobroty podle prvního prodeje', 'znam-olympsporty': 'Sporty podle první olympiády', 'znam-spotreba': 'Spotřeba jídla v Česku',
+        'znam-ovocekus': 'Ovoce podle hmotnosti kusu', 'znam-organy': 'Části těla podle hmotnosti', 'znam-jidlorok': 'Dobroty během roku',
+        'znam-souteze': 'Soutěže podle prvního ročníku', 'znam-zuby': 'Zvířata podle počtu zubů', 'znam-vznikjidel': 'Dobroty podle vzniku',
+        'znam-detskeserialy': 'Dětské seriály podle roku', 'znam-pohadkyfilm': 'Filmové pohádky podle roku', 'znam-ceskeserialy': 'České seriály podle dílů',
+        'znam-svetserialy': 'Světové seriály podle dílů', 'znam-oscary': 'Filmy podle počtu Oscarů', 'znam-filmserie': 'Série podle počtu filmů',
+        'znam-postavyvyska': 'Postavy podle výšky', 'znam-herci': 'Herečky a herci podle věku', 'znam-struny': 'Nástroje podle počtu strun',
+        'znam-nastrojevel': 'Nástroje podle velikosti', 'znam-skupiny': 'Kapely podle počtu členů', 'znam-hudbadelka': 'Slavná hudba podle délky',
+        'znam-hudebnicivek': 'Dožitý věk hudebníků', 'znam-filmpisne': 'Písničky z filmů podle roku', 'znam-zpevaci': 'Zpěváci podle narození',
+        'znam-spisovatele': 'Dožitý věk spisovatelů', 'znam-sochy': 'Sochy podle výšky', 'znam-kresleni': 'Kreslení hrdinové podle roku',
+        'znam-hrypocty': 'Kolik čeho je ve hrách', 'znam-hracky': 'Hračky a hry podle roku', 'znam-videohry': 'Počítačové hry podle roku'
     };
     const rowText = (spec) => ROW_TEXT[spec.id] || specLabel(spec).replace(/\s*\([^)]*\)$/, '');
     const homeView = (state, day) => {

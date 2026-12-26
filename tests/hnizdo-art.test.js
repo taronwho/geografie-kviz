@@ -33,7 +33,8 @@ const DOMOV_BGS = DOMOVY.flatMap(d => ['den', 'soumrak', 'noc'].map(tod => `domo
 const DOMOV_FRONTS = DOMOV_BGS.map(name => `${name}-predek`);
 // Snímek protřepání křídel od mláděte (holátko má jen chmýří, protřepe se kódem): vrstva křídel a maska scény s křídly.
 // Tvorové bez křídel (axolotl, robot, raptor, ptakopysk, želvička; nest.js wingArt) snímek nemají, protřepou se kódem v každé fázi.
-const WINGLESS = SPECIES.filter(s => Nest.SPECIES[s] && Nest.SPECIES[s].wings === false);
+// Jednorožec má místo křídel zvednutou nohu ve stejných vrstvách (scripts/hnizdo-noha.py)
+const WINGLESS = SPECIES.filter(s => Nest.SPECIES[s] && Nest.SPECIES[s].wings === false && !Nest.hasLeg(s));
 const WINGS = SPECIES.filter(s => !WINGLESS.includes(s)).flatMap(s => [2, 3, 4, 5].map(n => `hnizdo-${s}-${n}-kridla`));
 // Vzdálené oko zakryté kůží ve výrazu (scripts/hnizdo-art.py FAR_EYE) leží u malé hlavy amfisbainy ve fázi 4 při protřepání pod
 // křídlem (snímek křídel kreslí křídlo před hlavou), kruh toho oka se proto do očí nepočítá: [x, y, poloměr] v px vrstvy 512
@@ -135,7 +136,7 @@ test('každý obrázek z branding/hnizdo má WebP v icons/hnizdo', () => {
     assert.deepEqual(SPECIES, Nest.SPECIES_IDS.filter(sp => !Nest.SPECIES[sp].stand && Nest.isReadySp(sp)).sort());
     for (const sp of Nest.SPECIES_IDS.filter(id => Nest.SPECIES[id].stand)) assert.ok(SPECIES.includes(Nest.SPECIES[sp].stand), `${sp}: zástupný druh má obrázky`);
     for (const id of Object.keys(Nest.SUPER_EGGS).filter(egg => Nest.SUPER_EGGS[egg].stand)) assert.ok(OWN_EGGS.includes(Nest.SUPER_EGGS[id].stand), `${id}: zástupné vejce má obrázky`);
-    assert.deepEqual(WINGLESS, ['axolotl', 'beruska', 'chameleon', 'chobotnice', 'emu', 'golias', 'jednorozec', 'jesterka', 'jezura', 'kareta', 'kivi', 'krtnik', 'lochneska', 'naga', 'ptakopysk', 'raptor', 'robot', 'rohac', 'rumenice', 'salamandra', 'snek', 'svetluska', 'tarantule', 'tesarik', 'uzovka', 'varan', 'zelvicka']);
+    assert.deepEqual(WINGLESS, ['axolotl', 'beruska', 'chameleon', 'chobotnice', 'emu', 'golias', 'jesterka', 'jezura', 'kareta', 'kivi', 'krtnik', 'lochneska', 'naga', 'ptakopysk', 'raptor', 'robot', 'rohac', 'rumenice', 'salamandra', 'snek', 'svetluska', 'tarantule', 'tesarik', 'uzovka', 'varan', 'zelvicka']);
     // Nic navíc (staré názvy po přejmenování)
     const known = new Set([...expected, ...THEMED_SHELLS, ...MASKS, ...COATS, ...LAYERS, ...SCENES, ...WING_SCENES, ...WINKS, ...MOUTHS, ...FRONTS, ...DOMOV_BGS, ...DOMOV_FRONTS, ...PLAYER, ...Object.keys(BOOK), ...Object.keys(ATLAS), ...Object.keys(BURZA), ...OBALY]);
     // Nic navíc (staré názvy po přejmenování); barevné varianty tvorů jsou ve složce barvy (scripts/hnizdo-barvy.py, tests/nest-barvy.test.js)

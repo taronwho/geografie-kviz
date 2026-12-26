@@ -10,7 +10,7 @@ const Zname = require('../serad-zname.js');
 const FROM = '2026-12-28';
 const COUNT = 153;
 // Jen ve volné hře: pro běžného hráče moc těžké, nebo skoro totéž co jiný druh
-const ONLY_FREE = (process.env.VYNECHAT || 'hlubokyton tezba vlajkyrok').split(' ');
+const ONLY_FREE = (process.env.VYNECHAT || 'hlubokyton tezba vlajkyrok napeti knihydelka tani').split(' ');
 const SIMILAR = [
     'zvirata psi vejceptaku naradi organy ovocekus', 'vyska postavyvyska sochy rostliny ceskeveze skaly zemepis-hora-vyska hlavnivyska patra schody',
     'lide herci sportovci zpevaci', 'prezidenti panovnici', 'doziti hudebnicivek spisovatele postavyvek',
@@ -20,7 +20,9 @@ const SIMILAR = [
     'pocty hrypocty pohadkypocty telocisla body', 'teploty teplotymest', 'delkazvirat velikosti pravek nastrojevel', 'olympiady olympsporty souteze uspechy',
     'zemepis-stat-rozloha svetadily ostrovy jezera rybniky hektary lesy', 'zemepis-stat-obyvatele zemepis-mesto-obyvatele velkomesta kapacita',
     'odprahy severjih zapadvychod novyrok', 'mosty zemepis-reka-delka pobrezi trate', 'nezavislost zalozenimest', 'vynalezy videohry hracky znacky',
-    'literatura-dila-year knihydelka', ...(process.env.PODOBNE ? process.env.PODOBNE.split(';') : [])
+    'gramy vahydoma naradi organy', 'delkavozidel delkaveci', 'vykon prikon', 'svatky jmeniny jidlorok', 'cesko20 porevoluce udalosti bitvy',
+    'weby nosice vynalezy videohry', 'auta znacky', 'kola nohy struny', 'obdobi delkavlady trvani', 'vysko vyskyveci vyska', 'zivot doziti postavyvek', 'voda cukr alkohol',
+    'prvky kyselost hustota'
 ].map(line => line.split(' '));
 const SAME = {
     jidlo: /kalorie/, odprahy: /od-prahy/, psi: /psi/, 'zemepis-reka-delka': /reka/, vyska: /mrakodrapy/, patra: /mrakodrapy/, 'zemepis-stat-rozloha': /stat-rozloha/,

@@ -453,9 +453,10 @@
         return p.e === 'z' ? 'zavrene' : p.e === 'm' ? 'mrk' : '';
     };
     // Jedna krátká věta pro nováčka jen u vzácných póz (mrknutí, moment)
-    const poseNote = (pose, fem = false) => {
+    const poseNote = (pose, fem = false, leg = false) => {
         const p = pose || {};
         if (p.e === 'm' && p.a !== 's' && p.a !== 'v') return 'Mrká na tebe! Taková karta je vzácná.';
+        if (p.a === 'k' && leg) return `${fem ? 'Zvedla' : 'Zvedl'} nohu! Taková karta je vzácná.`;
         if (p.a === 'k') return `${fem ? 'Roztáhla' : 'Roztáhl'} křídla! Taková karta je vzácná.`;
         if (p.a === 's') return 'Má radostný výraz! Taková karta je vzácná.';
         if (p.a === 'v') return 'Kouká velkýma očima! Taková karta je vzácná.';

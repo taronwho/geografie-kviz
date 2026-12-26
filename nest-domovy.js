@@ -222,7 +222,7 @@
         // Lochneska a jednorožec (25. 12. 2026, oddíl 121)
         jezero: {
             name: 'Zátoka u jezera', short: 'Jezero', where: 'u jezera', to: 'k jezeru',
-            text: 'Tichá zátoka skotského jezera s vřesem, mlhou nad vodou a starým hradem v dálce.',
+            text: 'Skalní tůňka na břehu skotského jezera, s vřesem, mlhou nad vodou a starým hradem v dálce.',
             sp: ['lochneska'], hosts: [], plan: [],
             care: { label: 'Dívat se na hladinu', icon: 'waves', text: 'Voda je tmavá od rašeliny. Po hladině běží kruhy a nikdo neví, kdo je udělal.' }
         },
@@ -283,7 +283,9 @@
     const ART_DIR = 'icons/hnizdo';
     // Scéna Tajemného hnízda je jen jedna pro všechna místa (docs/obrazky/109-tajemne-hnizdo.md): klíč obrázků a tabulek vzhledu
     const artKey = (place) => (isTajne(place) ? 'tajne' : place);
-    const domovArt = (place, tod) => `${ART_DIR}/domov-${artKey(place)}-${tod}.webp`;
+    // Překreslené pozadí má novou adresu, ať se z mezipaměti obrázků nesejde staré pozadí s novou přední vrstvou
+    const ART_V = { jezero: 'tunka' };
+    const domovArt = (place, tod) => `${ART_DIR}/domov-${artKey(place)}-${tod}.webp${ART_V[place] ? `?v=${ART_V[place]}` : ''}`;
     const domovFront = (place, tod) => `${ART_DIR}/domov-${artKey(place)}-${tod}-predek.webp`;
     const artReady = (place) => isTajne(place) || ART_READY.includes(place);
     // Od kterého dne se speciální tvor sám stěhuje z hnízda do volného domova a super vzácné vejce za hry jde rovnou do domova
