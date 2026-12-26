@@ -14376,7 +14376,9 @@
             archive: archive ? { play: playing } : null, settled: Boolean(archive && archive.painted),
             // Odkaz Minulé dny (archiv jen Tajemné otázky) na dnešní i včerejší záhadě, jakmile má Tajemná otázka aspoň jeden minulý den
             pastLink: !archive && Boolean(archiveApi && archiveApi.has('mystery')),
-            placeholder: data.question.placeholder, pointsNow: Mystery.pointsFor(shown, Mystery.wrongTips(entry))
+            // Text v poli je u všech otázek stejný: text kategorie („Napiš název večerníčku“) by prozradil víc než nápověda
+            // („Hledáme: animovaný seriál“, zpětná vazba hráče 26. 12. 2026)
+            placeholder: 'Napiš svůj tip', pointsNow: Mystery.pointsFor(shown, Mystery.wrongTips(entry))
         }, mysteryHelpers());
         if (archive) archive.painted = true;
         renderIcons(appContent);

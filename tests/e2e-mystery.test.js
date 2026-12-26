@@ -587,6 +587,8 @@ test('Tajemná otázka dne v prohlížeči', { skip: !chromium && 'Playwright ne
         assert.equal(await compact(tab, '[data-mystery-others]'), 'Není to Berlín ani Řím.');
         assert.ok(await tab.$('[data-mystery-photo="blur"].blur-lg'), 'rozmazaná fotka');
         assert.doesNotMatch(await compact(tab, '#mystery-screen'), /Testov/, 'odpověď nikde');
+        // Text v poli nesmí prozradit druh přesněji než nápověda (26. 12. 2026: „Napiš název večerníčku“ u animovaného seriálu)
+        assert.equal(await tab.$eval('#mystery-input', input => input.placeholder), 'Napiš svůj tip');
         await audit(tab, 'chudá otázka, všechny nápovědy');
         await shot(tab, 'chuda-otazka-360x640');
         if (SHOTS) {
