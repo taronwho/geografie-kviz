@@ -129,6 +129,10 @@ test('Hnízdo: okno nátěru nového vejce', { skip: !chromium && 'Playwright ne
         // Karta vejce, která na okno čekala, se ukáže hned po něm
         await tab.waitForFunction(() => /karta/i.test((document.querySelector('#dialog-overlay #dialog-title') || {}).textContent || ''));
         assert.equal((await egg(tab, rare)).re.v, 1, 'zavřené okno se samo znovu neukáže');
+        // Zavřít až otočenou kartu (zavřená před otočením by se podle pravidel odhalila znovu)
+        await tab.click('#dialog-overlay [data-reveal-flip]');
+        await tab.waitForSelector('#dialog-overlay [data-card-reveal][data-open]');
+        await tab.waitForFunction(id => JSON.parse(localStorage.getItem('mudrlant.hnizdo')).c[id].ke.e.v === 1, rare);
         await tab.click('#dialog-overlay [data-close]');
         await tab.waitForFunction(() => !document.querySelector('#dialog-overlay'));
         const toPaint = async () => {
