@@ -12,6 +12,8 @@
 //   node scripts/build-retezovka-kalendar.mjs [--do=2027-12-31] [--od=<první přepočítaný den>] [--varianty=6] [--nejvic=24] [--workers=4]
 //   --od: výchozí je zítřek (pražský den), nejdřív CALENDAR_FROM; dřívější dny si nechají variantu z dosavadního kalendáře
 //   --znovu: přepočítá všechno od CALENDAR_FROM (jen než se kalendář poprvé nasadí)
+//   --overit: postaví jen vybrané varianty všech dnů a porovná je s kalendářem (pár minut). Když se žádný řetěz nezměnil (změna dat, která
+//   se grafu netýká, třeba plocha obrazu), přepíše jen otisk dat, jinak skončí chybou a kalendář se musí přepočítat celý
 // Prodloužení: --do=<nový poslední den> (např. 2028-12-31) a pak tests/chain-kalendar.test.js; stačí jednou za rok, nejpozději v prosinci.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -92,6 +94,15 @@ if (!isMainThread && workerData && workerData.jobs) {
         })));
         return results.flat();
     };
+    if (args.overit) {
+        if (!previous || previous.to !== TO) throw new Error('Ověřit jde jen celý dosavadní kalendář');
+        const rows = await run(days.map(day => [day, Doplneni.variantOf(previous, day)]));
+        const changed = rows.filter(row => row.hash !== previous.hashes.substr(days.indexOf(row.day) * 8, 8)).map(row => row.day).sort();
+        console.log(`ověřeno ${rows.length} řetězů, změněných ${changed.length} (${Math.round((Date.now() - started) / 1000)} s)`);
+        if (changed.length) { console.error(`Přepočítej kalendář celý: ${changed.slice(0, 10).join(', ')}`); process.exit(1); }
+        fs.writeFileSync(FILE, `${JSON.stringify({ ...previous, fingerprint: fingerprint() }, null, 1)}\n`);
+        process.exit(0);
+    }
     const computed = new Map();
     const key = (day, variant) => `${day}|${variant}`;
     const store = (rows) => rows.forEach(row => computed.set(key(row.day, row.variant), row));

@@ -4377,9 +4377,11 @@
     // Nenačtená fotka: co zavolá tlačítko Zkusit znovu a kolikrát už se fotka nenačetla
     const photoRetry = new WeakMap();
     const photoFails = new WeakMap();
-    // alwaysZoom = zvětšení i u fotky, která se vejde (obraz nebo nerost, na který se otázka ptá)
-    const showPhoto = async (element, url, onFail, alwaysZoom = false, masks = null) => {
+    // alwaysZoom = zvětšení i u fotky, která se vejde (obraz nebo nerost, na který se otázka ptá). address = adresa, nebo funkce, která
+    // ji teprve zjistí (questionImageUrl)
+    const showPhoto = async (element, address, onFail, alwaysZoom = false, masks = null) => {
         try {
+            const url = typeof address === 'function' ? await address() : address;
             if (!url) throw new Error('Fotka chybí');
             const shown = PhotoBlob ? await PhotoBlob.attach(url, element) : { src: url, ...(await loadImageSize(url)) };
             if (!shown) throw new Error('Fotka se nenačetla');
@@ -4410,11 +4412,27 @@
             failure.classList.remove('hidden');
             photoRetry.set(failure.querySelector('[data-photo-retry]'), () => {
                 failure.classList.add('hidden');
-                showPhoto(element, url, onFail, alwaysZoom, masks);
+                showPhoto(element, address, onFail, alwaysZoom, masks);
             });
             photoFails.set(element, (photoFails.get(element) || 0) + 1);
             if (element.id === 'question-image' && photoFails.get(element) > 1) freeTextForPhoto();
         }
+    };
+    // Obrázek otázky, který se nenačetl už při přípravě otázky (createRoundData), nemá uloženou adresu: zjistí se znovu z dat tématu
+    // a po načtení se k otázce uloží, takže ho ukáže i výsledek
+    const questionImageUrl = async (data) => {
+        const topic = TOPIC_BY_ID[data.topic];
+        if (data.questionImage.url || !topic || !topic.questionImage) return data.questionImage.url;
+        const ctx = await loadTopic(data.topic);
+        const item = ctx.byId.get(data.id);
+        const shown = item ? topic.questionImage(item, ctx, data.question.type) : null;
+        if (!shown) return null;
+        const url = await probePhoto(commonsPhotoUrl(shown.file, shown.hash, 960)) || await probePhoto(commonsFileUrl(shown.file, shown.hash));
+        if (url && current === data) {
+            data.questionImage.url = url;
+            persistState();
+        }
+        return url;
     };
     // Obrázek otázky se nenačetl ani podruhé: popis z nápověd se otevře zdarma, ať jde odpovídat i bez obrázku. Ve výzvě ne
     // (soupeř má stejné nápovědy) a v Bossovi a v režimech také ne (vlastní cena nápověd)
@@ -4468,7 +4486,7 @@
         <div ${attributes} class="absolute inset-0 bg-contain bg-center bg-no-repeat" aria-hidden="true"></div>
         <div data-photo-failed class="hidden absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-slate-200 px-3 text-center dark:bg-slate-800">
             <p class="text-sm font-semibold leading-snug text-slate-600 dark:text-slate-300">Fotku se nepodařilo načíst</p>
-            <button type="button" data-photo-retry class="btn-3d-light flex min-h-[2.75rem] items-center gap-2 rounded-xl bg-white px-4 text-sm font-bold text-slate-700 dark:bg-slate-700 dark:text-slate-100"><i data-lucide="refresh-cw" class="h-4 w-4"></i> Zkusit znovu</button>
+            <button type="button" data-photo-retry class="btn-3d-light flex min-h-[2.75rem] items-center gap-2 rounded-xl bg-white px-4 text-sm font-bold text-slate-700 dark:bg-slate-700 dark:text-slate-100"><i data-lucide="repeat" class="h-4 w-4"></i> Zkusit znovu</button>
         </div>
         <button type="button" data-photo-zoom aria-label="Zvětšit fotku" class="hidden absolute bottom-2 right-2 rounded-xl bg-black/65 p-3.5 text-white shadow backdrop-blur-sm"><i data-lucide="expand" class="h-4 w-4"></i></button>
         ${PhotoSource ? PhotoSource.buttonHtml() : ''}`;
@@ -4743,7 +4761,8 @@
         const hintPhoto = document.getElementById('hint-photo');
         if (hintPhoto) showPhoto(hintPhoto, current.photoUrl, null, false, current.photoMasks);
         const questionImage = document.getElementById('question-image');
-        if (questionImage) showPhoto(questionImage, current.questionImage.url, null, true, current.questionImage.masks);
+        const shownData = current;
+        if (questionImage) showPhoto(questionImage, current.questionImage.url || (() => questionImageUrl(shownData)), null, true, current.questionImage.masks);
         const resultImage = document.getElementById('result-image');
         if (resultImage) showPhoto(resultImage, current.questionImage.url);
         current.hints.filter(hint => hint.kind === 'visual').forEach(hint => {

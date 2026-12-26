@@ -254,15 +254,15 @@
                     ${chip('bg-amber-50 text-amber-900 dark:bg-amber-900/30 dark:text-amber-100', 'Nejdelší', daysWord(view.best), 'data-qs-best')}
                     ${chip('bg-sky-50 text-sky-900 dark:bg-sky-900/30 dark:text-sky-100', 'Ochrana', `${freezes} z ${max}`, 'data-qs-freezes')}
                 </div>
-                <div class="rounded-2xl bg-white px-2 pb-2 pt-1 shadow-sm ring-1 ring-slate-200/70 dark:bg-slate-800/70 dark:ring-slate-700/70" data-qs-calendar data-qs-shown="${shown}">
+                <div class="rounded-2xl bg-white px-2 pb-2 pt-1 short:pb-1 short:pt-0 shadow-sm ring-1 ring-slate-200/70 dark:bg-slate-800/70 dark:ring-slate-700/70" data-qs-calendar data-qs-shown="${shown}">
                     <div class="flex items-center justify-between">
                         ${arrow(prev, 'chevron-left', 'Předchozí měsíc')}
                         <p class="text-[15px] font-black text-slate-800 dark:text-slate-100" data-qs-month-title aria-live="polite">${esc(monthTitle(shown))}</p>
                         ${arrow(next, 'chevron-right', 'Další měsíc')}
                     </div>
                     <div class="grid grid-cols-7 text-center text-[11px] font-bold text-slate-500 dark:text-slate-400" aria-hidden="true">${WEEK_HEAD.map(day => `<span>${day}</span>`).join('')}</div>
-                    <div class="mt-1 grid grid-cols-7 gap-y-1" role="group" aria-label="${esc(`Kvíz dne, ${monthTitle(shown)}`)}">${rows.map(row => row.map(cell => cellHtml(cell, pick, view.today)).join('')).join('')}</div>
-                    <p class="mt-1.5 flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 whitespace-nowrap text-[11px] font-semibold text-slate-500 dark:text-slate-400" aria-hidden="true" data-qs-legend>
+                    <div class="mt-1 grid grid-cols-7 gap-y-1 short:mt-0 short:gap-y-0" role="group" aria-label="${esc(`Kvíz dne, ${monthTitle(shown)}`)}">${rows.map(row => row.map(cell => cellHtml(cell, pick, view.today)).join('')).join('')}</div>
+                    <p class="mt-1.5 flex flex-wrap items-center justify-center gap-x-2 short:mt-0.5 gap-y-0.5 whitespace-nowrap text-[11px] font-semibold text-slate-500 dark:text-slate-400" aria-hidden="true" data-qs-legend>
                         <span class="inline-flex items-center gap-0.5">${swatch(BAND.current)}série</span>
                         <span class="inline-flex items-center gap-0.5">${swatch(BAND.played)}odehráno</span>
                         <span class="inline-flex items-center gap-0.5">${shieldImg('h-3 w-3')}ochrana</span>

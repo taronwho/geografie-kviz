@@ -29,7 +29,7 @@ const FIXES = {
         // Článek o románu z roku 1930, popsaný jako divadelní hra (hra je z roku 1890)
         Q22121483: NO_QUESTION
     },
-    umeni: { Q321303: { f: { y: 1500 } }, Q1572966: NO_QUESTION, Q298920: { n: 'Charles Schulz' }, Q128910: { f: { cm: [460, 880] } } },
+    umeni: { Q321303: { f: { y: 1500 } }, Q1572966: NO_QUESTION, Q298920: { n: 'Charles Schulz' }, Q128910: { f: { cm: [460, 880], m2: 40.5 } } },
     film: {
         Q984022: { f: { born: 1899 } }, Q102438: { f: { len: 152 } }, Q131074: { f: { len: 201 } }, Q39071378: { n: 'Bluey' }, Q3013: { n: 'iCarly' }
     },

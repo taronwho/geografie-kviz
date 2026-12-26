@@ -117,7 +117,7 @@ test('aplikace: createRoundData nesprávnou možnost se jménem v popisu nahrad�
     const app = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
     const coreSource = fs.readFileSync(path.join(ROOT, 'quiz-core.js'), 'utf8');
     assert.match(coreSource, /choiceConflict\(choice, \{ question, item, ctx, text: seen \}\)/);
-    assert.match(coreSource, /fixed \|\| attempt === 3 \? null : replaceConflicts\(\{ question, item, ctx, text: seen, rng \}\)/);
+    assert.match(coreSource, /fixed \|\| attempt === 3 \? null : replaceConflicts\(\{ question, item, ctx, text: seen, rng, sameText \}\)/);
     assert.match(app, /composeRound\(\{[^}]*fixed: Boolean\(options\.wrong\)/);
     assert.match(app, /if \(data\.choiceConflict && form !== 'photo'\) return null;/);
 });
