@@ -53,3 +53,15 @@ Všechny fáze 1–5, výrazy, mrknutí, roztažená křídla, přírodní vejce
 ### Co se nezkontrolovalo lokálně
 
 - V pracovním VM není nainstalovaný lokální PostgreSQL ani Playwright: shoda `nest_admin_catalog()` v `supabase/schema.sql` i `supabase/aktualizace-118-na-119.sql` byla ověřena 1:1 proti `Nest.SPECIES_IDS` (97), `Nest.REAL_IDS` (70) a `Cards.STYLE_IDS` (215) skriptem v Node a spuštěním migrace přímo v Supabase; plné SQL a E2E Playwright testy ověřuje CI na GitHub Actions a vizuální zobrazení v aplikaci (390 × 780, den i noc, dub i speciální domovy) bylo ověřeno ve vestavěném prohlížeči.
+
+### Kontrola po nasazení (26. 12. 2026)
+
+Kontaktní archy ve zvětšení 2× (všechny fáze, výrazy, křídla, masky scény a barvy dospělých). Žádný obrázek se negeneroval znovu, 0 Kč:
+
+- **Cetie 2:** výplň krémových mezer protekla mezerou v obrysu světlou hrudí, ve scéně měla v hrudi díru. Stejná výplň vyřízla podšívku
+  vzdáleného křídla u alkouna 2 a 4 a sokola 2. Tyto snímky jsou v `SCENE_FLOOD_OFF` (`scripts/hnizdo-art.py`).
+- **Mezery mezi nohama** alkouna 2–5, drozda 1 a sokola 1 a 2 a mezery mezi pery jsou v `MEZERY` (`scripts/hnizdo-mezery.py`).
+- Křídla cetie ve fázích 2 a 3 jsou přebarvená znovu ve všech barvách.
+
+**Zbývá (potřebuje nový obrázek):** `sokol-3-kridla` a `alkoun-4-kridla` mají v předloze vedle roztaženého křídla i složené, křídlo sokola je navíc
+rezavé jako u poštolky. U `alkoun-2-kridla` a `alkoun-4-kridla` je mezi hrudí a vzdáleným křídlem tenký světlý proužek.

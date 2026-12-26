@@ -290,7 +290,8 @@ PANO_W = 1800
 PANO_MAX = 300_000
 SCENE_REACH = 19   # kam nejdál od průhledného okolí sahá krémový okraj (zdroj 1024)
 # Tenký obrys (jednorožec ve fázi 4, asi 5 px): výplň s plným dosahem ho drobnou mezerou u kopyt obešla a obrys zmizel
-SCENE_REACH_OF = {'hnizdo-jednorozec-4': 14}
+# Křídla cetie ve fázi 2 mají krémový okraj samolepky dvojnásobně široký
+SCENE_REACH_OF = {'hnizdo-jednorozec-4': 14, 'hnizdo-cetie-2-kridla': 36}
 SCENE_INSET = 2.5   # o kolik pixelů zdroje (1024) se maska scény zúží od vnějšího kraje tmavého obrysu (obrys má asi 9 px)
 # Druhy s hustými dlouhými bodlinami (krtník ve fázi 4 a 5, docs/OBRAZKY.md oddíl 73): krémový okraj samolepky vyplní mezery mezi
 # bodlinami hlouběji než SCENE_REACH od průhledného okolí a ve scéně by mezi trny zůstaly krémové zbytky. U nich se k okolí přidá
@@ -310,6 +311,10 @@ SCENE_CREAM_FLOOD = ('krtnik', 'tukan', 'plamenak', 'sykora', 'kos', 'vrabec', '
                      'alkoun', 'drozd', 'cetie', 'emu', 'tinama', 'sokol', 'kulik', 'vlhovec')  # 8 ptáků s pestrými vejci (25. 12. 2026)
 # Lochneska a jednorožec tu nejsou: výplň by prošla slonovinovým rohem, kopyty a bílou srstí (barva okraje samolepky), mezery
 # mezi nohama, u ploutví a v oblouku ocasu řeší scripts/hnizdo-mezery.py
+# Výjimky (26. 12. 2026): světlá hruď a podšívka vzdáleného křídla mají barvu okraje samolepky a výplň do nich mezerou v obrysu protekla
+# (cetie ve fázi 2 měla ve scéně díru v hrudi). Mezery u nohou těchto snímků řeší scripts/hnizdo-mezery.py
+SCENE_FLOOD_OFF = ('hnizdo-cetie-2', 'hnizdo-cetie-2-kridla', 'hnizdo-alkoun-2-kridla', 'hnizdo-alkoun-4-kridla', 'hnizdo-sokol-2-kridla')
+cream_flood = lambda name: name not in SCENE_FLOOD_OFF and any(f'-{sp}-' in f'{name}-' for sp in SCENE_CREAM_FLOOD)
 EGG_RIM = 12        # vejce a skořápky mají kreslený obrys asi dvakrát silnější než sovy (asi 20 px zdroje): ve scéně se ztenčí na tolik
 # Vejce s krémovým okrajem samolepky širším než SCENE_REACH: výplň krémovou plochou až k obrysu, jinak kolem obrysu zbyl světlý proužek
 EGG_CREAM = {'vejce-prirodni-uzovka', 'vejce-vodni', 'vejce-ricni'}
@@ -782,7 +787,7 @@ def keep_edge(rgb, m, base, expr, expr_rgb, alpha):
     """Vrstva výrazu (RGB, maska) bez okraje samolepky výrazu tam, kde tělo ještě kreslí (nadočnicový oblouk raptora, řasy pštrosa):
     zůstane tělo."""
     if expr not in KEEP_EDGE.get(base, ()): return rgb, m
-    look = dict(cream=any(f'-{sp}-' in f'{base}-' for sp in SCENE_CREAM_FLOOD), dark_any=base in DARK_OUTLINE, pockets=CREAM_POCKETS.get(base, ()),
+    look = dict(cream=cream_flood(base), dark_any=base in DARK_OUTLINE, pockets=CREAM_POCKETS.get(base, ()),
                 seals=OUTLINE_SEALS.get(base, ()), limit=LIGHT_OUTLINE.get(base, 120))
     keep = (scene_alpha(raw(base), alpha, **look) > 0.02) & (scene_alpha(expr_rgb, alpha, **look) < 0.5) & (m > 0.01)
     n, labels, stats, _ = cv2.connectedComponentsWithStats(keep.astype(np.uint8), connectivity=8)
@@ -1147,12 +1152,12 @@ def wing_layer(base, body):
         print(f'  {name}: zarovnání {np.round(warp, 3).tolist()}')
     if base in WING_SMILE: face = face | smile_region(body_rgb, base)
     # Stejné vyplnění krémových mezer jako u masky těla (save_scene), jinak by se maska mimo křídla lišila od těla
-    cream = any(f'-{sp}-' in f'{base}-' for sp in SCENE_CREAM_FLOOD)
+    cream = cream_flood(base)
     da = base in DARK_OUTLINE
     fine = any(f'-{sp}-' in f'{base}-' for sp in WING_FINE)
     scene_b = scene_alpha(body[..., :3], body[..., 3], cream=cream, dark_any=da, pockets=CREAM_POCKETS.get(base, ()), seals=OUTLINE_SEALS.get(base, ()),
                           limit=LIGHT_OUTLINE.get(base, 120))   # vyčištěné tělo, stejně jako save_scene
-    scene_f = scene_alpha(frame_rgb, frame[..., 3], cream=cream, dark_any=da or fine, pockets=CREAM_POCKETS.get(base, ()), seals=OUTLINE_SEALS.get(f'{base}-kridla', OUTLINE_SEALS.get(base, ())))
+    scene_f = scene_alpha(frame_rgb, frame[..., 3], cream=cream_flood(name), dark_any=da or fine, pockets=CREAM_POCKETS.get(base, ()), seals=OUTLINE_SEALS.get(f'{base}-kridla', OUTLINE_SEALS.get(base, ())), dosah=SCENE_REACH_OF.get(name, SCENE_REACH))
     folds = any(f'-{sp}-' in f'{base}-' for sp in WING_FOLDS)
     m = wing_mask(body_rgb, frame_rgb, body[..., 3], frame[..., 3], face, WING_FORCE.get(name),
                   np.minimum(scene_b * 1.18, 1) if base in WING_EYE else scene_b if folds else None, fine)
@@ -1304,7 +1309,7 @@ def cream_ratio(px):
 
 def save_scene(a, alpha, name, dy, rim=None):
     """Maska scény: bílá s průhledností scene_alpha (jen průhlednost se používá)."""
-    m = scene_alpha(a, alpha, rim, cream=name in EGG_CREAM or any(f'-{sp}-' in name for sp in SCENE_CREAM_FLOOD), dark_any=name in DARK_OUTLINE,
+    m = scene_alpha(a, alpha, rim, cream=name in EGG_CREAM or (name not in SCENE_FLOOD_OFF and any(f'-{sp}-' in name for sp in SCENE_CREAM_FLOOD)), dark_any=name in DARK_OUTLINE,
                     pockets=CREAM_POCKETS.get(name, ()), seals=OUTLINE_SEALS.get(name, ()), line=EGG_LINE.get(name),
                     limit=LIGHT_OUTLINE.get(name, 120), dosah=SCENE_REACH_OF.get(name, SCENE_REACH)) * 255
     base = SPARKLERS.get(name)

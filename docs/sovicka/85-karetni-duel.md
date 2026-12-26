@@ -3103,3 +3103,21 @@ Krkavec je na horním kraji pásma 47 až 53 % a v balíčcích hráčů o tři 
   až za 6 luceren, i když server by ji pustil za 5. Nová hra se spáruje jen mezi telefony se stejnými kartami.
 
 Hlídají to `tests/duel-katalog.test.js` (uložená hra s botem) a `tests/duel-lide.test.js` (celá hra na starším balíku s novými telefony).
+
+### 85.48 Osm ptáků s pestrými vejci: vyvážení a záložky (26. 12. 2026)
+
+S alkounem, drozdem, cetií, emu, tinamou, sokolem, kulíkem a vlhovcem má hra 97 druhů, z toho 41 ptáků. Měření `scripts/duel-sim.js`
+(60 000 her), kolik her vyhraje balíček s kartou:
+
+| Karta | Dřív | Teď | Výhry před | Výhry po |
+|---|---|---|---|---|
+| Vlhovec | 3 lucerny, 3/4 | 3 lucerny, **3/3** | 53,8 % | 50,4 % |
+| Cetie | 2 lucerny, 3/3 | 2 lucerny, **3/2** | 53,3 % | 49,9 % |
+| Emu | 5 luceren, 4/6 | 5 luceren, **4/5** | 53,2 % | 51 % |
+| Poštolka | 4 lucerny, 4/3 | 4 lucerny, **4/4** | 46,4 % | v pásmu |
+
+Po změně jsou všechny karty mezi 47,3 a 53,3 % (nejvýš ptakopysk), začínající vyhrává asi 50 %. Schéma databáze se nemění, engine
+si server bere ze stránky (98.20).
+
+**Záložky ve změně tvorů:** 41 ptáků v jedné záložce by na 360 × 640 mělo karty nižší než 40 px. Skupina, které by to hrozilo, se proto
+rozdělí na dvě záložky podle abecedy (`splitGroup` v `duel-sestava-ui.js`, třeba A–K a L–Ž). Na větším displeji a s méně tvory zůstává jedna.

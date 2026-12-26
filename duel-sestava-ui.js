@@ -40,13 +40,27 @@
     // V záložce se karty podle potřeby zmenší víc, ať se ani největší skupina neposouvá (31 ptáků na 360×640: sedm vedle sebe po 42 px)
     const tabLayout = (count, width, height) => [{}, { min: 44, gap: 6 }, { min: 40, gap: 4 }, { min: 30, gap: 4 }].reduce((grid, options) => grid || Mrizka.layout(count, width, height, options), null);
 
+    // Skupina, jejíž karty by v jedné záložce byly užší nebo nižší než TOUCH, se rozdělí na dvě podle abecedy (Ptáci A–K a L–Ž). Hranice je
+    // u začátku jména nejblíž polovině, takže stejné písmeno je vždy celé v jedné záložce. null = skupina má jen jedno písmeno
+    const TOUCH = 40;
+    const letterOf = (id) => { const name = Karta.nameOf(id); return /^ch/i.test(name) ? 'Ch' : name[0].toUpperCase(); };
+    const splitGroup = (ids) => {
+        const sorted = [...ids].sort((a, b) => Karta.nameOf(a).localeCompare(Karta.nameOf(b), 'cs'));
+        const cuts = sorted.map((id, i) => i).filter(i => i && letterOf(sorted[i]) !== letterOf(sorted[i - 1]));
+        if (!cuts.length) return null;
+        const cut = cuts.reduce((best, i) => (Math.abs(i - sorted.length / 2) < Math.abs(best - sorted.length / 2) ? i : best));
+        return { second: new Set(sorted.slice(cut)), labels: [`A–${letterOf(sorted[cut - 1])}`, `${letterOf(sorted[cut])}–Ž`] };
+    };
+
     // ctx: { load() = plán přípravy, getPrep(), save(druhy, start) uloží volbu (start = plán a příprava při otevření), draw(html),
     //   renderIcons, sort(karty), adviceOf(karty), adviceHtml(rada), countText(vlastních), motion (Mrizka.create), sound(name), done() }
     const create = (ctx) => {
-        let S = null; // { start, cards: druh → karta, order: [druhy], slots: [druh nebo null], recommended, pending, tabbed, group, els, inGrid, outGrid }
+        let S = null; // { start, cards: druh → karta, order: [druhy], slots: [druh nebo null], recommended, pending, tabbed, group (záložka), split: skupina → splitGroup, els, inGrid, outGrid }
         const here = () => (S && S.root.isConnected ? S.root : null);
         const chosen = () => S.slots.filter(Boolean);
         const rest = () => S.order.filter(id => !S.slots.includes(id));
+        // Záložka tvora: skupina, u rozdělené skupiny skupina-1 nebo skupina-2
+        const tabOf = (id) => { const g = groupOf(id); const cut = S.split && S.split[g]; return cut ? `${g}-${cut.second.has(id) ? 2 : 1}` : g; };
         const zone = (name) => S.root.querySelector(`[data-ds="${name}"]`);
 
         const shell = () => `
@@ -81,9 +95,11 @@
             if (!left) return '<h2>Všichni tvoji tvorové jsou v balíčku</h2><p>Klepni na tvora a přijde za něj půjčený</p>';
             return '<h2>Klepni na tvora, kterého chceš přidat</h2><p>Klepni na tvora v balíčku a přijde za něj půjčený</p>';
         };
-        const groupsHtml = () => K.GROUP_IDS.filter(g => S.order.some(id => groupOf(id) === g)).map(g => {
-            const n = rest().filter(id => groupOf(id) === g).length;
-            return `<button type="button" role="tab" data-duel-act="group" data-id="${g}" aria-selected="${S.group === g}"${n ? '' : ' data-empty="1"'}><span>${Karta.medal(g)}<b>${n}</b></span><small>${GROUP_NAME[g]}</small></button>`;
+        const groupsHtml = () => K.GROUP_IDS.filter(g => S.order.some(id => groupOf(id) === g)).flatMap(g => (S.split && S.split[g] ? [`${g}-1`, `${g}-2`] : [g])).map(tab => {
+            const [g, part] = tab.split('-');
+            const n = rest().filter(id => tabOf(id) === tab).length;
+            const name = part ? S.split[g].labels[part - 1] : GROUP_NAME[g];
+            return `<button type="button" role="tab" data-duel-act="group" data-id="${tab}" aria-selected="${S.group === tab}"${part ? ` aria-label="${GROUP_NAME[g]} ${name}, ${n}"` : ''}${n ? '' : ' data-empty="1"'}><span>${Karta.medal(g)}<b>${n}</b></span><small>${name}</small></button>`;
         }).join('');
 
         // Vše podle stavu S. moved = druhy, které hráč přesunul (letí nad ostatními)
@@ -92,7 +108,7 @@
             const [inEl, outEl, groupsEl] = [zone('in'), zone('out'), zone('groups')];
             const before = new Map();
             if (!still) S.els.forEach((el, id) => { if (el.isConnected) before.set(id, el.getBoundingClientRect()); });
-            const tabBox = (id) => { const el = groupsEl.querySelector(`[data-id="${groupOf(id)}"]`); return el ? el.getBoundingClientRect() : null; };
+            const tabBox = (id) => { const el = groupsEl.querySelector(`[data-id="${tabOf(id)}"]`); return el ? el.getBoundingClientRect() : null; };
             const left = rest();
             const focus = document.activeElement; // přesunem v dokumentu by karta přišla o zaměření
 
@@ -111,7 +127,19 @@
             if (!S.inGrid) S.inGrid = plansFor(width, inEl.clientHeight + outEl.clientHeight, S.tabbed ? Infinity : left.length);
             inEl.style.setProperty('height', `${Mrizka.heightOf(S.inGrid).toFixed(1)}px`);
             const height = outEl.clientHeight;
-            const count = S.tabbed ? S.order.filter(id => groupOf(id) === S.group).length : left.length;
+            if (S.tabbed && !S.split) {
+                S.split = {};
+                for (const g of K.GROUP_IDS) {
+                    const ids = S.order.filter(id => groupOf(id) === g);
+                    const grid = ids.length ? tabLayout(ids.length, width, height) : null;
+                    if (ids.length && (!grid || Math.min(grid.w, grid.h) < TOUCH)) { const cut = splitGroup(ids); if (cut) S.split[g] = cut; }
+                }
+                const [g] = S.group.split('-');
+                S.group = S.split[g] ? (S.group === g ? `${g}-1` : S.group) : g;
+                if (moved.length) S.group = tabOf(moved[0]);
+                groupsEl.innerHTML = Karta.glueHtml(groupsHtml());
+            }
+            const count = S.tabbed ? S.order.filter(id => tabOf(id) === S.group).length : left.length;
             if (S.tabbed) S.outGrid = tabLayout(count, width, height);
             else { const best = restLayout(count, width, height); if (!holds(S.outGrid, count, best)) S.outGrid = best; }
             if (!S.outGrid) {
@@ -121,7 +149,7 @@
                 paint({ moved, still });
                 return;
             }
-            const shown = S.tabbed ? left.filter(id => groupOf(id) === S.group) : left;
+            const shown = S.tabbed ? left.filter(id => tabOf(id) === S.group) : left;
 
             inEl.replaceChildren(...S.slots.map(id => (id ? elOf(id) : free())));
             outEl.replaceChildren(...shown.map(elOf));
@@ -145,7 +173,7 @@
                 const from = before.get(id);
                 const lift = moved.includes(id);
                 if (el.isConnected) { const start = from || (lift && S.tabbed ? tabBox(id) : null); if (start) ctx.motion.fly(el, start, lift); else ctx.motion.pop(el); }
-                else if (from && lift) { ctx.motion.vanish(el, from, tabBox(id), S.root); ctx.motion.nudge(groupsEl.querySelector(`[data-id="${groupOf(id)}"] span`)); }
+                else if (from && lift) { ctx.motion.vanish(el, from, tabBox(id), S.root); ctx.motion.nudge(groupsEl.querySelector(`[data-id="${tabOf(id)}"] span`)); }
             });
         };
 
@@ -155,7 +183,7 @@
             const own = ctx.sort(p.own).map(card => card.id);
             const cards = new Map(p.species.map(card => [card.id, card]));
             S = {
-                start: { plan: p, prep: ctx.getPrep() }, cards, order: ctx.sort(p.species).map(card => card.id), recommended: p.recommended, pending: '', tabbed: false, group: '', els: new Map(), inGrid: null, outGrid: null,
+                start: { plan: p, prep: ctx.getPrep() }, cards, order: ctx.sort(p.species).map(card => card.id), recommended: p.recommended, pending: '', tabbed: false, group: '', split: null, els: new Map(), inGrid: null, outGrid: null,
                 slots: [...own, ...Array(Math.max(0, R.CREATURES - own.length)).fill(null)]
             };
             S.root = ctx.draw(shell());
@@ -193,9 +221,9 @@
             'swap-weak': () => { const advice = ctx.adviceOf(chosen().map(id => S.cards.get(id))); if (advice) drop(advice.drop); },
             confirm: () => ctx.done()
         };
-        const relayout = () => { if (here()) { S.inGrid = null; S.outGrid = null; paint({ still: true }); } };
+        const relayout = () => { if (here()) { S.inGrid = null; S.outGrid = null; S.split = null; paint({ still: true }); } };
         return { open, actions, relayout, isOpen: () => Boolean(here()) };
     };
 
-    return { SPARE, GROUP_NAME, plansFor, restLayout, tabLayout, create };
+    return { SPARE, GROUP_NAME, plansFor, restLayout, tabLayout, splitGroup, create };
 });
