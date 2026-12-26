@@ -79,6 +79,7 @@ Body obnovy:
 - `24e8bea0` (22. 12. 2026): nasazené vzory super vzácných tvorů a karta Hraj dál na Dnes, stav před schématem 96 (pestré dárky za Čistý den; schéma 95, PR #436, živě `mudrlant-6ca2a17`).
 - `fce10cd7` (22. 12. 2026): nasazené pestré dárky za Čistý den a Moje odpovědi u bosse, stav před schématem 97 (užovka stromová, varan krajkový, ježura; schéma 96, PR #437, živě `mudrlant-abdc13e`).
 - `77f2e0ff` (22. 12. 2026): nasazená užovka, varan a ježura, nepořádek podle tvora a místa a geologie z fotky, stav před schématem 98 (domov Blahovičníkový háj; schéma 97, PR #438, živě `mudrlant-c072828`).
+- `69608caf` (26. 12. 2026): nasazených 153 denních řazení a karta k běžnému vejci, stav před Kvízem dne a Dnešními otázkami jen ze známých věcí (oddíl 127; schéma 119, PR #518, živě `mudrlant-5147d8e`).
 - `4b23dba6` (22. 12. 2026): nasazený Blahovičníkový háj, karetní duel s kartami z alba (vývojářský účet) a vyčištěná salamandra, stav před schématem 99 (čtyři nové běžné sovy; schéma 98, PR #441, živě `mudrlant-d500fb2`).
 - `6eeb84a2` (22. 12. 2026): nasazené čtyři sovy, atlas vajec jako album, šest krásných super vzácných vajec a okno Vývojář, stav před nátěrem podle obrysu druhu, složenými křídly wyverny, 17 novými super vejci a tahem soupeře v duelu krok za krokem (schéma 99, PR #442, živě `mudrlant-2809621`).
 - `90245387` (23. 12. 2026): nasazené nové texty karet a okno výsledku v duelu, krásná super vzácná vejce a Atlas vajec, stav před přípravou balíčku (schéma 99, PR #443, živě `mudrlant-b240251`).

@@ -8281,6 +8281,8 @@ details.den-xp { display: block; margin-top: 0; }
 .den-xp > ul { margin: 0.35rem 0 0.1rem; font-weight: 600; line-height: 1.45; }
 .den-xp[open] .den-xp-sipka { transform: rotate(180deg); }
 /* Okamžik odpovědi: popisek možnosti (povolání, země) má na zeleném a červeném tlačítku barvu tlačítka, jinak by se ztratil */
+/* (pravidlo níž); panel otázky s dalším textem pod okrajem: spodní hrana se rozplývá (denni-vzhled.js watchMore) */
+[data-vic] > :first-child { -webkit-mask-image: linear-gradient(#000 calc(100% - 1.75rem), rgb(0 0 0 / 0.15)); mask-image: linear-gradient(#000 calc(100% - 1.75rem), rgb(0 0 0 / 0.15)); }
 .ans-done.text-white > span:not([data-answer-mark]), .ans-done.text-white > span:not([data-answer-mark]) span { color: inherit; }
 @media (prefers-color-scheme: dark) {
     .den-dilek { background: rgb(255 240 210 / 0.12); box-shadow: inset 0 0 0 1px rgb(255 240 210 / 0.3); }

@@ -954,22 +954,33 @@
         // Když obrázky skoro chybí (filmy, seriály), panel jen řekne, co se porovnává a co ukáže nápověda
         if (time.rows.filter(row => row.photo).length < 2) {
             return `
-            <div class="absolute inset-0 flex items-center gap-3 px-4 py-2" data-time-lead="items">
+            <div class="absolute inset-0 flex items-center justify-center gap-3 px-4 py-2" data-time-lead="items">
                 <i data-lucide="${ICON}" class="h-8 w-8 shrink-0 text-amber-600 short:h-6 short:w-6 dark:text-amber-300" aria-hidden="true"></i>
-                <p class="text-sm font-semibold leading-snug text-slate-600 short:text-[13px] dark:text-slate-300">${escapeHtml(listNote(time))}</p>
+                <p class="text-[17px] font-semibold leading-snug text-slate-600 short:text-[13px] dark:text-slate-300">${escapeHtml(listNote(time))}</p>
             </div>`;
         }
         return `
             <div class="absolute inset-0 p-2 short:p-1.5" data-time-lead="items">
                 <ul class="grid h-full grid-cols-2 grid-rows-2 gap-1.5" aria-label="Obrázky možností">
                     ${time.rows.map(row => `
-                        <li ${row.photo ? 'data-photo-host="bl" ' : ''}class="relative flex min-h-0 items-center justify-center overflow-hidden rounded-xl bg-slate-100 dark:bg-slate-900/60">
+                        <li ${row.photo ? 'data-photo-host="bl" ' : ''}class="relative flex min-h-0 flex-col overflow-hidden rounded-xl bg-slate-100 dark:bg-slate-900/60">
+                            <span class="shrink-0 px-1.5 pt-1 text-center text-[11px] font-bold leading-tight text-slate-600 short:hidden dark:text-slate-300" aria-hidden="true">${escapeHtml(row.name)}</span>
+                            <span class="relative flex min-h-0 flex-1 items-center justify-center">
                             ${row.photo
                                 ? `<span data-time-photo="${escapeHtml(row.photo)}" data-photo-thumb data-photo-label="${escapeHtml(row.name)}" class="absolute inset-1 bg-contain bg-center bg-no-repeat" aria-hidden="true"></span><span ${NO_PHOTO}><i data-lucide="${ICON}" class="h-5 w-5 text-amber-600 dark:text-amber-300"></i></span>`
                                 : `<i data-lucide="${ICON}" class="h-5 w-5 text-amber-600 dark:text-amber-300"></i>`}
+                            </span>
                         </li>`).join('')}
                 </ul>
             </div>`;
+    };
+    // Obrázky možností (otázka bez osobnosti, aspoň dva obrázky). Na nízkém displeji jsou přímo v tlačítkách možností (choiceThumb), na
+    // vyšším v panelu i se jmény. Společné „i“ se zdroji má karta možností (data-photo-group a data-photo-slot v app.js)
+    const hasThumbs = (data) => Boolean(data && data.time && !data.time.subject && data.time.rows.filter(row => row.photo).length > 1);
+    const choiceThumb = (data, choice) => {
+        const found = data.time.rows.find(row => row.id === choice.id);
+        const size = 'h-10 w-10';
+        return `<span class="hidden short:contents">${found && found.photo ? `${thumb(found.photo, size, found.name)}<span ${NO_PHOTO}>${thumb(null, size)}</span>` : thumb(null, size)}</span>`;
     };
     const LEAD_NOTES = {
         meet: 'Stačí, aby žili ve stejné době. Kdy osobnost žila, ukáže nápověda.',
@@ -1048,7 +1059,7 @@
         RATE, rate: START_RATE, force: null, QUIZ_FROM, FAME_FROM, DATA_FILE, LABEL, ICON, TYPES, WEIGHTS, GROUPS, KIND_ONE, TYPE_LABELS, SUBJECT_TYPES,
         timeFacts, extraFacts, authorFits, authorsOf, setIndex, load, entriesFor, plan, buildRound, check, isKind, idsOf,
         adultOverlap, lifeOverlap, lifeGap, canMeet, cannotMeet, marginAt, orderGap, centuryCore, inOneCentury, aliveAt, missedBy, yearsText, titleOf, relatedTo,
-        quizSlots, quizPlan, chronologyLayout, leadHtml, leadLabel, explainHtml, mount, hintTimeline,
+        quizSlots, quizPlan, chronologyLayout, leadHtml, leadLabel, hasThumbs, choiceThumb, explainHtml, mount, hintTimeline,
         get index() { return index; }
     };
     return api;

@@ -4363,6 +4363,9 @@
     });
     // Zvětšení fotky: co ukázat (blob nebo adresa) a rozmazané nápisy, u tlačítka jen v paměti
     const photoZoomTargets = new WeakMap();
+    // Nenačtená fotka: co zavolá tlačítko Zkusit znovu a kolikrát už se fotka nenačetla
+    const photoRetry = new WeakMap();
+    const photoFails = new WeakMap();
     // alwaysZoom = zvětšení i u fotky, která se vejde (obraz nebo nerost, na který se otázka ptá)
     const showPhoto = async (element, url, onFail, alwaysZoom = false, masks = null) => {
         try {
@@ -4392,8 +4395,26 @@
         } catch (e) {
             if (onFail) onFail();
             const failure = element.parentElement && element.parentElement.querySelector('[data-photo-failed]');
-            if (failure) failure.classList.remove('hidden');
+            if (!failure) return;
+            failure.classList.remove('hidden');
+            photoRetry.set(failure.querySelector('[data-photo-retry]'), () => {
+                failure.classList.add('hidden');
+                showPhoto(element, url, onFail, alwaysZoom, masks);
+            });
+            photoFails.set(element, (photoFails.get(element) || 0) + 1);
+            if (element.id === 'question-image' && photoFails.get(element) > 1) freeTextForPhoto();
         }
+    };
+    // Obrázek otázky se nenačetl ani podruhé: popis z nápověd se otevře zdarma, ať jde odpovídat i bez obrázku. Ve výzvě ne
+    // (soupeř má stejné nápovědy) a v Bossovi a v režimech také ne (vlastní cena nápověd)
+    const freeTextForPhoto = () => {
+        if (screen !== 'round' || mode === 'challenge' || !round || round.answered || !current) return;
+        const at = current.hints.findIndex((hint, index) => index >= round.hintLevel - 1 && hint.text && (hint.kind === 'text' || hint.kind === 'excerpt'));
+        if (at < 0) return;
+        current.freeText = current.hints.splice(at, 1)[0];
+        round.tab = 'free-text';
+        showToast('Obrázek se nenačetl, popis máš zdarma');
+        renderRound({ keepScroll: true });
     };
     // Zvětšená fotka přes celou obrazovku; zavře se klepnutím kamkoli nebo Escape
     const closePhotoZoom = () => {
@@ -4432,9 +4453,12 @@
     // Rámeček fotky: zástupná ikona, rozmazané pozadí, celá fotka a skryté tlačítko na zvětšení
     const photoFrame = (attributes) => `
         <div class="absolute inset-0 flex items-center justify-center bg-slate-200 text-slate-500 dark:bg-slate-800 dark:text-slate-600"><i data-lucide="image" class="h-10 w-10"></i></div>
-        <p data-photo-failed class="hidden absolute inset-x-0 top-1/2 mt-8 text-center text-sm text-slate-500 dark:text-slate-400">Fotku se nepodařilo načíst</p>
         <div data-photo-backdrop class="absolute inset-0 scale-110 bg-cover bg-center opacity-50 blur-xl" aria-hidden="true"></div>
         <div ${attributes} class="absolute inset-0 bg-contain bg-center bg-no-repeat" aria-hidden="true"></div>
+        <div data-photo-failed class="hidden absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-slate-200 px-3 text-center dark:bg-slate-800">
+            <p class="text-sm font-semibold leading-snug text-slate-600 dark:text-slate-300">Fotku se nepodařilo načíst</p>
+            <button type="button" data-photo-retry class="btn-3d-light flex min-h-[2.75rem] items-center gap-2 rounded-xl bg-white px-4 text-sm font-bold text-slate-700 dark:bg-slate-700 dark:text-slate-100"><i data-lucide="refresh-cw" class="h-4 w-4"></i> Zkusit znovu</button>
+        </div>
         <button type="button" data-photo-zoom aria-label="Zvětšit fotku" class="hidden absolute bottom-2 right-2 rounded-xl bg-black/65 p-3 text-white shadow backdrop-blur-sm"><i data-lucide="expand" class="h-4 w-4"></i></button>
         ${PhotoSource ? PhotoSource.buttonHtml() : ''}`;
 
@@ -4488,26 +4512,27 @@
     const textPane = (data, style, hint = null) => {
         const name = hint ? hint.name : data.question.showName ? data.name : '';
         const text = hint ? hint.text : data.questionText;
+        // Krátký popis je větší, ať karta nepůsobí prázdně, na nízkém displeji je delší o stupeň menší, ať se vejde celý
         return `
-        <div class="absolute inset-0 overflow-y-auto overscroll-contain p-3.5">
+        <div class="absolute inset-0 flex overflow-y-auto overscroll-contain p-3.5 short:p-2.5"><div class="m-auto w-full">
             ${name ? `
                 <div class="${HINT_CHIP}">
                     <i data-lucide="tag" class="w-4 h-4 ${style.text}"></i>
                     <span class="font-medium">Název:</span> <b class="text-slate-800 dark:text-slate-100">${escapeHtml(name)}</b>
                 </div>` : ''}
             ${text
-                ? `<p ${hint ? '' : 'data-question-text '}class="text-[15px] font-medium italic leading-snug text-slate-700 dark:text-slate-200">„${escapeHtml(text)}“</p>`
+                ? `<p ${hint ? '' : 'data-question-text '}class="${text.length <= 130 ? 'text-[18px] short:text-[16px]' : 'text-[15px] short:text-[14px]'} font-medium italic leading-snug text-slate-700 dark:text-slate-200">„${escapeHtml(text)}“</p>`
                 : hint || name || (data.leadFacts || []).length ? '' : `<p class="text-sm text-slate-500 dark:text-slate-400">${data.bareText ? 'Popis z Wikipedie by nic neřekl – pomůžou nápovědy.' : 'Popis se teď nepodařilo načíst z Wikipedie – pomůžou nápovědy.'}</p>`}
             ${!hint && !text && (data.leadFacts || []).length ? renderFactsList(data.leadFacts, 'Co o tom víme') : ''}
             ${!hint && text && (data.leadFacts || []).length ? `
                 <dl class="mt-2.5 flex flex-wrap gap-1.5" aria-label="Co o tom víme">
                     ${data.leadFacts.map(fact => `<div class="rounded-lg bg-slate-100 px-2 py-1 text-xs dark:bg-slate-900/60"><dt class="inline font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">${escapeHtml(fact.label)}:</dt> <dd class="inline font-bold text-slate-800 dark:text-slate-100">${escapeHtml(fact.value)}</dd></div>`).join('')}
                 </dl>` : ''}
-        </div>`;
+        </div></div>`;
     };
     const excerptPane = (hint) => `
-        <div class="absolute inset-0 overflow-y-auto overscroll-contain p-3.5">
-            <p class="text-[15px] font-medium italic leading-snug text-slate-700 dark:text-slate-200">„${escapeHtml(hint.text)}“</p>
+        <div class="absolute inset-0 overflow-y-auto overscroll-contain p-3.5 short:p-2.5">
+            <p class="text-[15px] font-medium italic leading-snug text-slate-700 short:text-[14px] dark:text-slate-200">„${escapeHtml(hint.text)}“</p>
         </div>`;
 
     // Panel se záložkami a jednou plochou pevné výšky – nápovědy se nepřidávají pod sebe, takže se nic neposouvá
@@ -4522,7 +4547,8 @@
     // Vybraná záložka s názvem, ostatní jen ikonou (s popiskem pro čtečku) – vejdou se i na úzký displej;
     // jediná plocha záložky nepotřebuje, jen nadpis
     // strip = řádek pod záložkami, vidět u každé záložky (rozlišující údaj otázky)
-    const renderTabbedPanel = (panes, active, action, height, strip = '') => {
+    // extra = další třídy celé karty. Nadpis jediné plochy se na nízkém displeji neukazuje (druh otázky říká štítek nad ní), místo dostane obsah
+    const renderTabbedPanel = (panes, active, action, height, strip = '', extra = '') => {
         const style = styleOf(TOPIC_BY_ID[current.topic]);
         const pane = panes.find(candidate => candidate.key === active) || panes[0];
         const fill = height === 'fill' || height === TIME_PANEL_HEIGHT;
@@ -4536,9 +4562,9 @@
                         </button>`;
                 }).join('')}
             </div>` : `
-            <h3 class="${CARD_TITLE} min-h-[2.75rem] shrink-0 border-b border-slate-100 px-4 dark:border-slate-700"><i data-lucide="${pane.icon}" class="h-4 w-4 ${style.text}"></i> ${escapeHtml(pane.label)}</h3>`;
+            <h3 class="${CARD_TITLE} min-h-[2.75rem] shrink-0 border-b border-slate-100 px-4 dark:border-slate-700${fill ? ' short:sr-only' : ''}"><i data-lucide="${pane.icon}" class="h-4 w-4 ${style.text}"></i> ${escapeHtml(pane.label)}</h3>`;
         return `
-            <section id="${action}-panel" class="${CARD} ${fill ? 'flex max-h-[21rem] flex-1 flex-col' : 'shrink-0'} overflow-hidden">
+            <section id="${action}-panel" class="${CARD} ${fill ? `flex ${extra || 'max-h-[21rem]'} flex-1 flex-col` : 'shrink-0'} overflow-hidden">
                 ${tabs}
                 ${strip}
                 <div class="relative ${fill ? `${height === TIME_PANEL_HEIGHT ? 'min-h-[4rem]' : 'min-h-[7rem]'} flex-1` : height} overflow-hidden" role="tabpanel">${pane.html}</div>
@@ -4570,8 +4596,14 @@
         const free = isTime(data) ? [{ key: 'text', label: TimeQ.leadLabel(data), icon: TimeQ.ICON, html: TimeQ.leadHtml(data) }]
             // Bez popisu (neinformativní popis se neukazuje, quiz-core.js isBareText) jen fakta ukázaná hned: záložka Fakta
             : !textAsHint && !data.questionImage ? [{ key: 'text', ...(!data.questionText && (data.leadFacts || []).length ? { label: 'Fakta', icon: 'info' } : { label: 'Popis', icon: 'quote' }), html: textPane(data, style) }] : [];
-        const panes = [...image, ...free, ...hintPanes(unlocked, data, style)];
-        return renderTabbedPanel(panes, round.tab || panes[0].key, 'hint-tab', isTime(data) ? TIME_PANEL_HEIGHT : QUESTION_PANEL_HEIGHT, clueStrip(data, style));
+        // Popis zdarma, když se obrázek nenačetl (freeTextForPhoto)
+        const instead = data.freeText ? [{ key: 'free-text', label: 'Popis', icon: 'quote', html: data.freeText.kind === 'excerpt' ? excerptPane(data.freeText) : textPane(data, style, data.freeText) }] : [];
+        const panes = [...image, ...free, ...instead, ...hintPanes(unlocked, data, style)];
+        // Časové souvislosti bez osobnosti: na nízkém displeji jsou obrázky přímo v možnostech, panel přijde až s nápovědou. Bez obrázků
+        // je v panelu jen věta, stačí mu menší výška
+        const items = isTime(data) && !data.time.subject && screen === 'round';
+        const extra = !items ? '' : `${TimeQ.hasThumbs(data) ? 'max-h-[21rem]' : 'max-h-[11rem]'}${panes.length === 1 ? ' short:hidden' : ''}`;
+        return renderTabbedPanel(panes, round.tab || panes[0].key, 'hint-tab', isTime(data) ? TIME_PANEL_HEIGHT : QUESTION_PANEL_HEIGHT, clueStrip(data, style), extra);
     };
     // Rozlišující údaj (quiz-core.js planRound: clue): údaj z dat, podle kterého jde odpověď mezi možnostmi poznat bez nápovědy,
     // když ji popis neurčí. Je vidět hned a u všech záložek, stejně jako fakta u chudého popisu
@@ -4623,9 +4655,11 @@
         const gone = (index) => round.nestHint === index;
         const strike = nestStrike;
         nestStrike = false;
+        // Časové souvislosti bez osobnosti: na nízkém displeji je obrázek přímo v možnosti (time-questions.js choiceThumb)
+        const pictured = isTime(data) && TimeQ.hasThumbs(data);
         const choicesHtml = data.question.choices.map((choice, index) => `
-            <button type="button" data-action="choice" data-index="${index}" ${gone(index) ? `disabled aria-hidden="true" data-nest-removed${strike ? ' data-nest-strike' : ''}` : ''}${partakRada ? partakRada.mark(index) : ''} class="btn-3d-light ${gone(index) ? 'relative ' : ''}min-h-[3rem] rounded-xl bg-white px-3 py-1.5 text-sm font-bold leading-tight text-slate-700 disabled:pointer-events-none disabled:opacity-25 dark:bg-slate-700 dark:text-slate-100">
-                ${escapeHtml(choice.label)}${choice.detail ? `<span class="mt-0.5 block text-[11px] font-semibold leading-tight text-slate-500 dark:text-slate-300">${escapeHtml(choice.detail)}</span>` : ''}
+            <button type="button" data-action="choice" data-index="${index}" ${gone(index) ? `disabled aria-hidden="true" data-nest-removed${strike ? ' data-nest-strike' : ''}` : ''}${partakRada ? partakRada.mark(index) : ''} class="btn-3d-light ${gone(index) ? 'relative ' : ''}min-h-[3rem] rounded-xl bg-white px-3 py-1.5 text-sm font-bold leading-tight text-slate-700 disabled:pointer-events-none disabled:opacity-25 dark:bg-slate-700 dark:text-slate-100${pictured ? ' short:flex short:min-h-[3.75rem] short:items-center short:gap-2 short:px-2 short:text-left' : ''}">
+                ${pictured ? TimeQ.choiceThumb(data, choice) : ''}<span class="${pictured ? 'block min-w-0 wrap-anywhere' : ''}">${escapeHtml(choice.label)}${choice.detail ? `<span class="mt-0.5 block text-[11px] font-semibold leading-tight text-slate-500 dark:text-slate-300">${escapeHtml(choice.detail)}</span>` : ''}</span>
             </button>
         `).join('');
         const partner = nestHintInfo(data);
@@ -4687,6 +4721,7 @@
     const mountPanels = () => {
         if (!current) return;
         if (isTime(current)) TimeQ.mount(appContent);
+        if (Denni) Denni.watchMore(appContent);
         // Vybraná záložka musí být vidět, i když se řádek záložek na úzký displej nevejde
         appContent.querySelectorAll('[role="tablist"]').forEach(list => {
             const active = list.querySelector('[aria-selected="true"]');
@@ -4870,7 +4905,8 @@
         const freshHint = hintFresh === round;
         hintFresh = null;
         const answerCard = `
-            <section class="${CARD} p-3">
+ 
+            <section ${isTime(data) && TimeQ.hasThumbs(data) ? 'data-photo-group ' : ''}class="${CARD} p-3">
                 <div class="mb-2 flex items-center justify-between gap-2">
                     <h3 class="${CARD_TITLE} shrink-0"><i data-lucide="target" class="w-4 h-4 ${style.text}"></i> Za ${formatPoints(pointsFor(level + nestHintPoints(), typedScale(typed)))}</h3>
                     ${data.hints.length ? `<span class="flex items-center gap-1.5 text-[11px] font-bold text-slate-500 dark:text-slate-400" title="Použité nápovědy">Nápovědy ${level - 1}/${data.hints.length}<span class="flex gap-1" aria-hidden="true">${data.hints.map((_, index) => `<span class="h-2 w-2 rounded-full ${index < level - 1 ? 'bg-gold-500' : 'bg-slate-300 dark:bg-slate-600'}${freshHint && index === level - 2 ? ' hint-dot-new' : ''}"></span>`).join('')}</span></span>` : ''}
@@ -5469,7 +5505,10 @@
         closePlaceInfo();
         persistState();
         if (round.answered) renderResult(keepScroll);
-        else renderQuestion(keepScroll);
+        else {
+            if (!keepScroll) clearMiniCelebration();
+            renderQuestion(keepScroll);
+        }
         paintGold();
         updateControlsUI();
         releaseHeld(held);
@@ -5698,20 +5737,29 @@
         if (mode === 'challenge' || mode === 'quiz' || mode === 'vikend') return false;
         return Boolean(round && round.answered) && !answerReveal;
     };
-    const MINI_CELEBRATION = 'pointer-events-none fixed right-3 top-[4.5rem] z-[60] flex max-w-[70vw] items-center gap-1.5 rounded-2xl bg-brand-900/90 px-3 py-1.5 text-xs font-black leading-tight text-gold-200 shadow-lg ring-1 ring-gold-400/60';
+    const MINI_CELEBRATION = 'pointer-events-none fixed z-[60] flex items-center gap-1.5 rounded-2xl bg-brand-900/90 px-3 py-1.5 text-xs font-black leading-tight text-gold-200 shadow-lg ring-1 ring-gold-400/60';
     const miniCelebration = (item) => {
         const old = document.getElementById('celebration-mini');
         if (old) old.remove();
         const chip = document.createElement('div');
         chip.id = 'celebration-mini';
         chip.setAttribute('role', 'status');
-        chip.className = `cele-in ${MINI_CELEBRATION}`;
-        // Krátký štítek během hry: celý text, zalomí se (celá karta se ukáže, až bude klid)
-        chip.innerHTML = `<i data-lucide="sparkles" class="h-3.5 w-3.5 shrink-0"></i><span class="wrap-anywhere">${escapeHtml(item.title)}: ${escapeHtml(item.text)}</span>`;
+        // Během otázek leží štítek nad spodním tlačítkem (nahoře by zakryl verdikt) a má jen název, jinde je nahoře s celým textem.
+        // Celá karta se ukáže, až bude klid
+        const playing = screen === 'round' && !document.getElementById('settings-overlay') && !document.getElementById('dialog-overlay');
+        const text = playing ? item.text.replace(/ – .*$/, '').replace(/ \([^)]*\)$/, '') : item.text;
+        chip.className = `cele-in ${MINI_CELEBRATION} ${playing ? 'inset-x-3 bottom-[5.75rem] mx-auto w-fit max-w-[92vw]' : 'right-3 top-[4.5rem] max-w-[70vw]'}`;
+        chip.innerHTML = `<i data-lucide="sparkles" class="h-3.5 w-3.5 shrink-0"></i><span class="wrap-anywhere">${escapeHtml(item.title)}: ${escapeHtml(text)}</span>`;
         document.body.appendChild(chip);
         renderIcons(chip);
+        if (playing) requestAnimationFrame(() => {
+            const button = appContent.querySelector('[data-action="next"]');
+            if (button) chip.style.setProperty('bottom', `${Math.max(0, Math.round(window.innerHeight - button.getBoundingClientRect().top + 10))}px`);
+        });
         setTimeout(() => chip.remove(), 2500);
     };
+    // Štítek z minulé odpovědi nesmí zakrýt další otázku
+    const clearMiniCelebration = () => { const chip = document.getElementById('celebration-mini'); if (chip) chip.remove(); };
     const deferredCelebrations = [];
     let celebrationItem = null; // právě ukázaná oslava (když ji zakryje okno, ukáže se znovu, až bude klid)
     // art = vlastní obrázek místo sovy (HTML, např. nová postavička)
@@ -18614,6 +18662,8 @@
     document.getElementById('fact-hint').addEventListener('click', () => { if (!openOwlMessage()) openFact(); });
     // Zvětšení fotky funguje všude: v nápovědě, ve výsledku, v okně s popisem i v atlasu
     document.addEventListener('click', (event) => {
+        const retry = event.target.closest('[data-photo-retry]');
+        if (retry && photoRetry.has(retry)) { photoRetry.get(retry)(); return; }
         const zoom = event.target.closest('[data-photo-zoom]');
         const zoomTarget = zoom ? photoZoomTargets.get(zoom) : null;
         if (zoomTarget) openPhotoZoom(zoomTarget.src, zoomTarget.masks, zoom.parentElement && zoom.parentElement.querySelector('[data-photo-info]'));

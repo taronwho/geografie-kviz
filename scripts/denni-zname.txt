@@ -30,7 +30,7 @@
 # vlajky
 ## vlajka
 1: Japonsko|Kanada|Norsko|Spojené státy americké|Irsko|Austrálie|Španělsko|Belgie|Finsko|Polsko|Maďarsko|Argentina|Švýcarsko|Švédsko|Itálie|Turecko|Řecko|Portugalsko|Rakousko|Francie|Spojené království|Čína|Rusko|Německo|Brazílie|Ukrajina|Česko|Slovensko|Chorvatsko|Izrael|Nizozemsko|Dánsko
-2: Indonésie|Alžírsko|Jihoafrická republika|Chile|Lucembursko|Lichtenštejnsko|Srbsko|Severní Korea|Peru|Litva|Indie|Nový Zéland|Kambodža|Uruguay|Keňa|Egypt|Mexiko|Lotyšsko|Island|Venezuela|Kolumbie|Bulharsko|Estonsko|Bělorusko|Slovinsko|Moldavsko|Albánie|Severní Makedonie|Rumunsko|Bosna a Hercegovina|Írán|Gruzie|Kypr|Kazachstán|Monako|Irák|Vatikán|Libanon|Malta|Černá Hora|Kuba|Pákistán|Nepál|Saúdská Arábie|Thajsko|Tchaj-wan|Vietnam|Spojené arabské emiráty|Jižní Korea|Maroko|Tunisko|Stát Palestina
+2: Indonésie|Alžírsko|Jihoafrická republika|Chile|Lucembursko|Lichtenštejnsko|Srbsko|Severní Korea|Peru|Litva|Indie|Nový Zéland|Kambodža|Uruguay|Keňa|Egypt|Mexiko|Lotyšsko|Island|Venezuela|Kolumbie|Bulharsko|Estonsko|Bělorusko|Slovinsko|Moldavsko|Albánie|Severní Makedonie|Rumunsko|Bosna a Hercegovina|Írán|Gruzie|Kypr|Kazachstán|Monako|Irák|Vatikán|Libanon|Malta|Černá Hora|Kuba|Pákistán|Nepál|Saúdská Arábie|Thajsko|Tchaj-wan|Vietnam|Spojené arabské emiráty|Jižní Korea|Maroko|Tunisko|Stát Palestina|Arménie|Singapur|Mongolsko|Etiopie|Ekvádor|Bolívie|Ázerbájdžán|Andorra|Panama|Jordánsko|Malajsie|San Marino|Sýrie|Srí Lanka|Afghánistán|Bangladéš|Libye|Nigérie|Filipíny|Ghana|Tanzanie|Paraguay
 ## znak
 1: Spojené státy americké|Polsko|Švýcarsko|Rusko|Německo|Ukrajina|Česko|Slovensko|Chorvatsko
 2: Japonsko|Kanada|Španělsko|Maďarsko|Švédsko|Rakousko|Francie|Mexiko|Spojené království|Slovinsko|Albánie|Vatikán|Dánsko
@@ -39,12 +39,12 @@
 2: Ostrava|Plzeň|Liberec|Olomouc|České Budějovice|Hradec Králové|Pardubice|Ústí nad Labem|Zlín|Kladno|Most|Opava|Jihlava|Karlovy Vary|Mladá Boleslav|Jablonec nad Nisou|Třebíč|Tábor|Znojmo|Cheb|Kroměříž|Kutná Hora|Mariánské Lázně|Český Krumlov|Litomyšl|Středočeský kraj|Kraj Vysočina|Jihomoravský kraj|Čechy|Morava|Slezsko
 ## uzemi
 1: Evropská unie|Organizace spojených národů|Severoatlantická aliance
-2: Faerské ostrovy|Gibraltar|Grónsko|Hongkong|Portoriko|Aljaška|Havaj|Kanárské ostrovy|Organizace zemí vyvážejících ropu|UNESCO|Světová zdravotnická organizace
+2: Faerské ostrovy|Gibraltar|Grónsko|Hongkong|Portoriko|Aljaška|Havaj|Kanárské ostrovy|Organizace zemí vyvážejících ropu|UNESCO|Světová zdravotnická organizace|Guam|Falklandy|Nová Kaledonie|Benelux|Varšavská smlouva|Společnost národů|Martinik
 ## regiony
 1: Anglie|Skotsko
-2: Korsika|Berlín|Hamburk|Bavorsko|Kalifornie|Texas|Arizona|Colorado|Sicílie|Sardinie|Moskva|Québec|Wales|Valonsko|Istrijská župa|Katalánsko
+2: Korsika|Berlín|Hamburk|Bavorsko|Kalifornie|Texas|Arizona|Colorado|Sicílie|Sardinie|Moskva|Québec|Wales|Valonsko|Istrijská župa|Katalánsko|Florida|New York|Massachusetts|Nevada|Toskánsko|Lombardie|Andalusie|Galicie|Vídeň|Korutany|Bern|Ženeva|Bali|Ontario|Zakarpatská oblast|Kaliningradská oblast|Čečensko|Tasmánie|Laponsko|Alberta|Buenos Aires|Petrohrad
 ## mesta
-2: Paříž|Řím|New York|Hongkong|Washington, D.C.|Jeruzalém|Istanbul|Athény|Varšava|Kyjev|Lisabon|Bangkok|Budapešť|Kodaň|Dublin|Bělehrad|Bratislava|Záhřeb|Bern
+2: Paříž|Řím|New York|Hongkong|Washington, D.C.|Jeruzalém|Istanbul|Athény|Varšava|Kyjev|Lisabon|Bangkok|Budapešť|Kodaň|Dublin|Bělehrad|Bratislava|Záhřeb|Bern|Rio de Janeiro|Tokio|Helsinky|Chicago|Stockholm|Sydney|Káhira|Soul|Bagdád|Teherán|Brusel|Bukurešť|Minsk|Bombaj|Tallinn|Vilnius|Sofie|Toronto|Lima|Kapské Město|Reykjavík|Sarajevo|Melbourne|Kábul|Damašek
 ## historie
 1: Sovětský svaz|Německá demokratická republika|Socialistická federativní republika Jugoslávie
 2: Jugoslávie|Osmanská říše|Německé císařství|Rakousko-Uhersko|Prusko|Konfederované státy americké|Japonské císařství|Italské království|Francouzské království|Svatá říše římská|Benátská republika|Španělské impérium
@@ -175,22 +175,22 @@
 2: Mastek|Sádrovec|Kalcit|Fluorit|Apatit|Ortoklas|Korund|Uraninit|Chalcedon|Beryl|Borax|Halit|Hematit|Dolomit|Pyrit|Malachit|Magnetit|Zirkon|Kaolinit|Azurit|Aragonit|Galenit|Chalkopyrit|Baryt|Olivín|Sfalerit|Biotit|Muskovit|Limonit
 ## kameny
 1: Diamant|Rubín|Safír|Smaragd|Ametyst|Křišťál|Vltavín|Jantar|Perla
-2: Akvamarín|Topaz|Citrín|Záhněda|Růženín|Tygří oko|Achát|Onyx|Jaspis|Opál|Tyrkys|Lapis lazuli|Turmalín|Pyrop|Nefrit|Koh-i-Noor
+2: Akvamarín|Topaz|Citrín|Záhněda|Růženín|Tygří oko|Achát|Onyx|Jaspis|Opál|Tyrkys|Lapis lazuli|Turmalín|Pyrop|Nefrit|Koh-i-Noor|Cullinan|Hope
 ## horniny
 1: Žula|Čedič|Pískovec|Vápenec|Černé uhlí|Hnědé uhlí|Mramor|Písek|Rašelina
-2: Gabro|Obsidián|Pemza|Znělec|Slepenec|Opuka|Travertin|Pazourek|Antracit|Bauxit|Buližník|Rula|Svor|Fylit|Kaolin
+2: Gabro|Obsidián|Pemza|Znělec|Slepenec|Opuka|Travertin|Pazourek|Antracit|Bauxit|Buližník|Rula|Svor|Fylit|Kaolin|Diorit|Andezit
 ## obdobi
 1: Prvohory|Druhohory|Třetihory|Čtvrtohory|Jura
-2: Kambrium|Karbon|Trias|Křída
+2: Kambrium|Karbon|Trias|Křída|Proterozoikum|Kenozoikum|Prekambrium
 ## utvary
 1: Sopečný kráter|Gejzír|Fjord|Kaňon|Říční delta|Laguna|Korálový útes|Duna|Stalaktit|Stalagmit|Meteorit|Zemětřesení|Tsunami|Sopečný popel|Ledovec|Vodopád|Rokle|Kopec|Údolí|Pohoří|Oáza|Sopka|Lavina|Panská skála|Vřídlo|Hranická propast|Punkevní jeskyně|Pravčická brána|Tunguská událost
-2: Kaldera|Stratovulkán|Moréna|Kar|Permafrost|Ledovcové jezero|Meandr|Zlom|Hlubokomořský příkop|Impaktní kráter|Sopečné jezero|Termální pramen|Stolová hora|Náhorní plošina|Vrása|Eroze|Obrův chodník|Devils Tower|Geysir|Pamukkale|Kappadokie|Meteor Crater|Čeljabinský meteor|Barrandien
+2: Kaldera|Stratovulkán|Moréna|Kar|Permafrost|Ledovcové jezero|Meandr|Zlom|Hlubokomořský příkop|Impaktní kráter|Sopečné jezero|Termální pramen|Stolová hora|Náhorní plošina|Vrása|Eroze|Obrův chodník|Devils Tower|Geysir|Pamukkale|Kappadokie|Meteor Crater|Čeljabinský meteor|Barrandien|Podmořská sopka|Hora|Old Faithful|Chicxulubský kráter
 ## zkameneliny
 1: Trilobiti
 2: Amoniti|Lilijice|Zkamenělé dřevo
 ## katastrofy
 1: Povodně v Evropě (2002)|Povodně na Moravě a Odře (1997)|Tornádo na Břeclavsku a Hodonínsku|Richterova stupnice
-2: Zemětřesení a tsunami v Tóhoku (2011)|Zemětřesení v Turecku a Sýrii (2023)|Zemětřesení v Myanmaru (2025)|Zemětřesení v Maroku (2023)|Zemětřesení v L'Aquile (2009)|Krakatoa|Eyjafjallajökull|Yellowstonská kaldera|Santorin|Hurikán Irma|Povodně v západní Evropě (2021)|Požáry v Austrálii (2019–2020)|Beaufortova stupnice
+2: Zemětřesení a tsunami v Tóhoku (2011)|Zemětřesení v Turecku a Sýrii (2023)|Zemětřesení v Myanmaru (2025)|Zemětřesení v Maroku (2023)|Zemětřesení v L'Aquile (2009)|Krakatoa|Eyjafjallajökull|Yellowstonská kaldera|Santorin|Hurikán Irma|Povodně v západní Evropě (2021)|Požáry v Austrálii (2019–2020)|Beaufortova stupnice|Hurikán Harvey|Tajfun Haiyan
 ## klima
 1: Tropický pás|Polární pás|Tundra|Savana|Step|Poušť|Tropický deštný les|Monzun|Globální oteplování|Doba ledová|Ozonová díra|Golfský proud
 2: Subtropický pás|Mírný pás|Středomořské podnebí|Kontinentální podnebí|El Niño|Pasát|Malá doba ledová|Bóra|Bríza

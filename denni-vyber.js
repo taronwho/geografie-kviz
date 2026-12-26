@@ -62,6 +62,8 @@
         }
         return [...list].sort((a, b) => position.get(String(a.q)) - position.get(String(b.q)) || (String(a.q) < String(b.q) ? -1 : 1));
     };
+    // Nejkratší odstup téže věci je tři čtvrtiny kola (geologie 150 dní, historie 519)
+    const RECENT = 0.75;
     const rotation = (prefix) => {
         const lists = new Map();
         return (name, list, banned) => {
@@ -74,7 +76,7 @@
             const fits = (item) => !banned.has(item.q) && !late.has(item.q);
             const item = roundOf(least).find(entry => usedBy(entry) === least && fits(entry)) || roundOf(least + 1).find(fits) || roundOf(least).find(entry => usedBy(entry) === least);
             state.used.set(item.q, usedBy(item) + 1);
-            state.recent = [...state.recent, item.q].slice(-Math.floor(list.length / 2));
+            state.recent = [...state.recent, item.q].slice(-Math.floor(list.length * RECENT));
             return item;
         };
     };

@@ -74,11 +74,23 @@
                     ${correct || wrong ? `<div class="den-verdikt-radky">${correct ? answerRow(correct, true) : ''}${wrong ? answerRow(wrong, false) : ''}</div>` : ''}
                 </div>`;
 
+    // --- Panel otázky: pod okrajem je další text ---
+    // Delší popis se posouvá uvnitř plochy. Dokud pod okrajem něco je, spodní hrana se rozplývá (src/input.css [data-vic]), po dojetí zmizí
+    const watchMore = (rootEl) => {
+        rootEl.querySelectorAll('[role="tabpanel"]').forEach(panel => {
+            const scroller = panel.firstElementChild;
+            if (!scroller || !scroller.classList.contains('overflow-y-auto')) return;
+            const mark = () => panel.toggleAttribute('data-vic', scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop > 6);
+            mark();
+            scroller.addEventListener('scroll', mark, { passive: true });
+        });
+    };
+
     // --- Cesta dál: další hra dne, která ještě čeká ---
     // tiles = popisy her dne (app.js DNES_HRY), own = klíč hry, která právě skončila
     const nextGame = (tiles, own) => tiles.find(tile => tile && !tile.done && tile.key !== own && tile.action) || null;
     const nextHtml = (tile, cls, artHtml = '') => (tile
         ? `<button type="button" data-next-game="${esc(tile.key)}" data-action="${esc(tile.action)}" class="${cls}">${artHtml}<span class="min-w-0 wrap-anywhere">Dál: ${esc(tile.title)}</span> <i data-lucide="arrow-right" class="h-5 w-5 shrink-0"></i></button>` : '');
 
-    return { states, postupHtml, postupLabel, paintPostup, xpHtml, answerRow, verdictHtml, nextGame, nextHtml };
+    return { states, postupHtml, postupLabel, paintPostup, xpHtml, answerRow, verdictHtml, watchMore, nextGame, nextHtml };
 });
