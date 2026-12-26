@@ -74,9 +74,11 @@
         && !(f.year !== undefined && f.end !== undefined && f.end < f.year)
         && !(f.from !== undefined && f.to !== undefined && f.to < f.from)
         && [f.born, f.died, f.from, f.year].every(year => year === undefined || year <= THIS_YEAR);
+    // Panovníci s více trůny, každý v jiném století (František I. rakouským císařem 1804, římským 1792): na století se neptá
+    const TWO_STARTS = new Set(['Q517', 'Q130834', 'Q57124', 'Q168254']);
     const centuryEvent = (item) => {
         const f = item.f || {};
-        if (!hasValidDates(f)) return null;
+        if (!hasValidDates(f) || TWO_STARTS.has(item.q)) return null;
         const ending = item.sx === 'f' ? 'a' : '';
         if (item.c === 'panovnik' && f.from !== undefined) return { year: f.from, title: `Ve kterém století začal${ending} vládnout?` };
         // Úřad i u papežů a dalších osobností – narození je u nich často jen odhad

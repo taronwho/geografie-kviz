@@ -8248,3 +8248,52 @@ header:has(.dx-mich-stitek[data-nove="1"]) #status-badge { display: none; }
     .raz-okruh-on { background: linear-gradient(180deg, #7c2a31, #52161d); box-shadow: inset 0 0 0 1.5px #d9a63a, 0 2px 0 #2b0a0e; }
     .raz-vyber { border-color: #5b4d38; background: #2a2826; color: #f0e2c8; }
 }
+
+/* ===== Kvíz dne a Dnešní otázky: společný vzhled (denni-vzhled.js, app.js) =====
+   Postup: dílek za otázku na spodním okraji hlavičky (místo barevné čáry, obsahu neubere místo). Zelený správně, červený s proužky
+   špatně (poznat jde i bez barev), bílý s okrajem právě teď, bledý čeká. Barvy jako raz-dilek a mapa-step. */
+#app-header.den-hlavicka { border-color: transparent; }
+.den-postup { position: absolute; left: 1rem; right: 1rem; bottom: -0.375rem; display: flex; gap: 0.25rem; pointer-events: none; }
+.den-postup-husty { gap: 0.15rem; }
+.den-dilek { height: 0.5rem; min-width: 0; flex: 1 1 0%; border-radius: 999px; background: rgb(120 90 50 / 0.2); box-shadow: inset 0 0 0 1px rgb(120 90 50 / 0.35); }
+.den-dilek-ok { background: linear-gradient(180deg, #2cc48d, #0d8a5f); box-shadow: inset 0 0 0 1px #0a6d4b; }
+.den-dilek-miss { background: repeating-linear-gradient(135deg, #dd5266 0 3px, #f6c3cb 3px 5px); box-shadow: inset 0 0 0 1px #9d2338; }
+.den-dilek-now { background: #fff; box-shadow: inset 0 0 0 2px rgb(var(--brand-600)); }
+/* Verdikt: rámeček mapa-verdikt, pod ním přes celou šířku řádek správné a hráčovy odpovědi */
+.den-verdikt { flex-wrap: wrap; row-gap: 0.45rem; }
+.den-verdikt-titul { padding-right: 2.75rem; font-size: 1.0625rem; font-weight: 900; line-height: 1.2; color: #065f46; }
+.mapa-verdikt-miss .den-verdikt-titul { color: #9f1239; }
+.den-verdikt-pozn { font-size: 13px; font-weight: 600; line-height: 1.3; color: #585b60; }
+.den-verdikt-radky { display: flex; flex: 0 0 100%; flex-direction: column; gap: 0.35rem; padding-left: 0.2rem; }
+.den-odpoved { display: flex; width: 100%; min-height: 2.75rem; align-items: center; gap: 0.5rem; border-radius: 0.8rem; padding: 0.3rem 0.7rem; text-align: left; font-size: 14px; font-weight: 600; line-height: 1.25; }
+.den-odpoved-ok { background: #ecfdf5; box-shadow: inset 0 0 0 2px #10b981; color: #064e3b; }
+.den-odpoved-ok b { display: block; font-size: 1rem; font-weight: 900; }
+.den-odpoved-ok svg { color: #047857; }
+.den-odpoved-popis { display: block; font-size: 10px; font-weight: 900; letter-spacing: 0.05em; text-transform: uppercase; color: #047857; }
+.den-odpoved-miss { background: rgb(255 241 242 / 0.8); box-shadow: inset 0 0 0 1px #f3b6bf; color: #9f1239; }
+.den-odpoved-miss s { font-weight: 800; text-decoration-thickness: 2px; }
+.den-xp { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; margin-top: 0.25rem; font-size: 12px; font-weight: 700; line-height: 1.25; color: #585b60; }
+.den-xp-za { font-weight: 600; }
+/* Rozpis XP: řádek se štítkem je celý klepací (44 px), záporný okraj drží verdikt nízký */
+details.den-xp { display: block; margin-top: 0; }
+.den-xp > summary { display: inline-flex; min-height: 2.75rem; flex-wrap: wrap; align-items: center; gap: 0.3rem; margin: -0.35rem 0 -0.55rem; cursor: pointer; list-style: none; }
+.den-xp > summary::-webkit-details-marker { display: none; }
+.den-xp > ul { margin: 0.35rem 0 0.1rem; font-weight: 600; line-height: 1.45; }
+.den-xp[open] .den-xp-sipka { transform: rotate(180deg); }
+/* Okamžik odpovědi: popisek možnosti (povolání, země) má na zeleném a červeném tlačítku barvu tlačítka, jinak by se ztratil */
+.ans-done.text-white > span:not([data-answer-mark]), .ans-done.text-white > span:not([data-answer-mark]) span { color: inherit; }
+@media (prefers-color-scheme: dark) {
+    .den-dilek { background: rgb(255 240 210 / 0.12); box-shadow: inset 0 0 0 1px rgb(255 240 210 / 0.3); }
+    .den-dilek-ok { background: linear-gradient(180deg, #35d29a, #12a472); }
+    .den-dilek-miss { background: repeating-linear-gradient(135deg, #e2647a 0 3px, #5a2530 3px 5px); box-shadow: inset 0 0 0 1px #f08c9d; }
+    .den-dilek-now { background: #161719; box-shadow: inset 0 0 0 2px rgb(var(--brand-300)); }
+    .den-verdikt-titul { color: #a7f3d0; }
+    .mapa-verdikt-miss .den-verdikt-titul { color: #fecdd3; }
+    .den-verdikt-pozn, .den-xp { color: #c9c6c0; }
+    .den-odpoved-ok { background: rgb(6 78 59 / 0.5); color: #ecfdf5; }
+    .den-odpoved-ok svg, .den-odpoved-popis { color: #6ee7b7; }
+    .den-odpoved-miss { background: rgb(136 19 55 / 0.25); box-shadow: inset 0 0 0 1px #8d3e4b; color: #fecdd3; }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .den-dilek-novy { animation: vahyPop 0.45s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+}

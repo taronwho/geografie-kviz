@@ -237,9 +237,11 @@
         if (f.genre && f.genre === g.genre) score += 1;
         return score;
     };
+    // Lidové pohádky, které zapsalo víc autorů (Popelka: Perrault i bratři Grimmové): na autora se neptá
+    const FOLK_TALES = new Set(['Q11841', 'Q11838', 'Q11824']);
     const authorQuestion = (item, ctx, rng) => {
         const author = authorOf(item, ctx);
-        if (!author || GENERIC_TITLE.test(item.n)) return null;
+        if (!author || GENERIC_TITLE.test(item.n) || FOLK_TALES.has(item.q)) return null;
         const excluded = new Set([author.q, ...(item.xa || [])]);
         // Autor, jehož jméno je v názvu (Hamlet × Shakespeare ne, ale „Deník Anne Frankové“ ano), by byl nápadný
         const candidates = ctx.items.filter(other => other.c === 'spisovatele' && !excluded.has(other.q) && !censorName(item.n, other.n).includes('[***]'));

@@ -1314,10 +1314,12 @@
         }
     };
 
-    // Verdikt nad výsledkem: trefa / blízko / vedle, body a vzdálenost; ui = { uiArt, xpLine }
+    // Verdikt nad výsledkem: trefa / blízko / vedle, body a vzdálenost; ui = { uiArt, xpLine, verdict } (verdict = kompaktní rámeček
+    // Kvízu dne a Dnešních otázek z app.js denniVerdict, jinak velký rámeček níž)
     const resultBanner = (data, round, ui) => {
         const result = round.map || null;
         const name = escapeHtml(data.question.answerLabel);
+        if (!result && ui.verdict) return ui.verdict({ ok: false, title: 'Tentokrát bez odpovědi', note: `${data.question.answerLabel} je na mapě zeleně` });
         if (!result) {
             return `
                 <div data-verdict tabindex="-1" class="relative flex items-center gap-3 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 outline-none dark:border-rose-800 dark:bg-rose-900/30">
@@ -1339,6 +1341,7 @@
         const detail = full ? (edge === ' od okraje' && result.km === 0 ? 'Tip je přímo uvnitř' : `Vedle jen o ${formatKm(result.km)}${edge}`)
             : good ? `Vedle o ${formatKm(result.km)}${edge} · plné body do ${formatKm(data.question.map.full)}`
             : `Vedle o ${formatKm(result.km)}${edge} · body jen do ${formatKm(data.question.map.zero)}`;
+        if (ui.verdict) return ui.verdict({ ok: good, title: heading, note: detail });
         return `
             <div data-verdict tabindex="-1" class="relative flex items-center gap-3 rounded-2xl border px-4 py-3 outline-none ${tone}">
                 ${ui.uiArt(good ? 'sova-radost' : 'sova-smutek', 'h-[4.5rem] w-[4.5rem] -my-3')}

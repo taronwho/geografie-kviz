@@ -220,7 +220,7 @@
     const head = ({ friday, title, okruh }, inner) => `
                 <div data-intro-card class="shrink-0 overflow-hidden rounded-[1.5rem] bg-gradient-to-br from-brand-600 to-brand-900 px-4 pb-3 pt-3 text-center text-white shadow-lg short:pt-2">
                     <img src="${HERO}" alt="" class="hra-hero [--hero-x:1rem]" draggable="false">
-                    ${art('vikend', 'hra-hero-alt mx-auto h-14 w-14 short:h-10 short:w-10')}
+                    ${art('vikend', 'hra-hero-alt mx-auto h-14 w-14 short:h-10 short:w-10 tiny:hidden')}
                     <p class="mt-1 text-[11px] font-black uppercase tracking-widest text-gold-300">${esc(title)} · ${esc(rangeOf(friday))}</p>
                     <h1 data-weekend-okruh class="mt-0.5 text-2xl font-black leading-tight max-[389px]:text-xl">${esc(okruh)}</h1>
                     ${inner}

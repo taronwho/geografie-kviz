@@ -390,10 +390,10 @@
             <div id="quiz-intro" class="fade-in flex min-h-full w-full shrink-0 flex-col gap-2.5 bg-slate-50 p-4 short:gap-2 short:p-3 dark:bg-slate-900">
                 <div data-intro-card class="shrink-0 overflow-hidden rounded-[1.5rem] bg-gradient-to-br from-brand-600 to-brand-900 px-4 pb-3 pt-3 text-center text-white shadow-lg short:pt-2">
                     <img src="${HERO}" alt="" class="hra-hero [--hero-x:1rem]" draggable="false">
-                    ${art('stopky', 'hra-hero-alt mx-auto h-14 w-14 short:h-10 short:w-10')}
+                    ${art('stopky', 'hra-hero-alt mx-auto h-14 w-14 short:h-10 short:w-10 tiny:hidden')}
                     <p class="mt-1 text-[11px] font-black uppercase tracking-widest text-gold-300">Kvíz dne · ${esc(formatDay(day, true))}</p>
-                    <h1 class="mt-0.5 text-xl font-black leading-tight max-[389px]:text-[17px]">Stejných ${QUESTIONS} otázek pro všechny</h1>
-                    ${topics.length ? `<div class="mt-2 flex flex-wrap justify-center gap-1" aria-label="Témata dnešních otázek">${topics.map(id => h.topicIcon(id)).join('')}</div>` : ''}
+                    <h1 class="mt-0.5 text-xl font-black leading-tight max-[389px]:text-[17px] max-[340px]:text-[15px]">Stejných ${QUESTIONS} otázek pro všechny</h1>
+                    ${topics.length ? `<div class="mt-2 flex flex-wrap justify-center gap-1 max-[340px]:gap-0.5" aria-label="Témata dnešních otázek">${topics.map(id => h.topicIcon(id)).join('')}</div>` : ''}
                 </div>
                 <ul class="flex flex-col gap-1.5">
                     ${rule('users', 'Různá témata, odpovídáš výběrem z možností, klepnutím na mapu nebo řazením.')}

@@ -438,6 +438,7 @@
 
     // Otázka podle druhu (štítek nad otázkou ukazuje druh, otázka mu musí odpovídat): program letů není „sonda nebo přístroj“
     const KIND_QUESTIONS = {
+        vesmir: { 'souhvězdí': 'Které souhvězdí to je?', 'mlhovina': 'Která mlhovina to je?', 'galaxie': 'Která galaxie to je?', 'hvězdokupa': 'Která hvězdokupa to je?' },
         astronomie: {
             'jev': 'Který astronomický jev to je?', 'meteorický roj': 'Který meteorický roj to je?', 'druh tělesa': 'Jaký druh vesmírného tělesa to je?',
             'oblast vesmíru': 'Která oblast vesmíru to je?', 'útvar': 'Který útvar to je?', 'hvězdný obrazec': 'Který hvězdný obrazec to je?',

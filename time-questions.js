@@ -266,6 +266,19 @@
 
     // --- Data otázek: položky hraného tématu + známé z ostatních (data/souvislosti.json) ---
 
+    // Jména, která mají dvě věci z různých let (Bídníci: román 1862 a muzikál 1980): bez dalšího popisu hráč neví, o kterou jde
+    const twinsOf = (entries) => {
+        const years = new Map();
+        const twins = new Set();
+        for (const entry of entries) {
+            if (!entry || typeof entry.n !== 'string') continue;
+            const name = entry.n.toLowerCase();
+            const year = isPerson(entry) ? entry.b : entry.y;
+            if (years.has(name) && years.get(name) !== year) twins.add(name);
+            years.set(name, year);
+        }
+        return twins;
+    };
     let index = null;
     const setIndex = (data) => {
         // Soubor má jen známé položky (úroveň Základní); žijící osoby bez roku úmrtí
@@ -275,7 +288,7 @@
         const flag = (list) => list.map(entry => (obscure.has(entry.q) ? { ...entry, o: true } : entry));
         index = data && Array.isArray(data.people) && Array.isArray(data.dated) ? {
             people: flag(known(data.people).filter(isPerson)), dated: flag(known(data.dated).filter(entry => Number.isInteger(entry.y) && entry.kd)),
-            extras: new Set(data.dated.filter(entry => entry && entry.x).map(entry => entry.q)), obscure
+            extras: new Set(data.dated.filter(entry => entry && entry.x).map(entry => entry.q)), obscure, twins: twinsOf([...data.people, ...data.dated])
         } : null;
         entryCache = new WeakMap();
         return index;
@@ -540,7 +553,7 @@
     // stejné semínko = stejná otázka). pool = položky, ze kterých hra právě vybírá (kategorie a známost), item = vylosovaná položka;
     // položky hraného tématu jen z pool, z ostatních témat jen známé
     // legacy = výběr jako před FAME_FROM (Kvíz dne dřívějších dnů): i položky bez slávy (příznak o) se berou mezi známé
-    // known = (téma, Q-id) → smí se položka brát (jen opravdu známé věci) a types = povolené druhy: Kvíz dne od denni-vyber.js FROM;
+    // known = (téma, Q-id) → smí se položka brát (jen opravdu známé věci, ne jméno dvou věcí z různých let) a types = povolené druhy: Kvíz dne od denni-vyber.js FROM;
     // s known jsou i vztahy zřetelnější (větší odstupy let)
     const plan = ({ ctx, item, pool, rng, rate = api.rate, force = api.force, legacy = false, known = null, types = TYPES }) => {
         const topic = ctx && ctx.topic;
@@ -553,7 +566,7 @@
         // Hraní jen známých (úroveň Základní, Kvíz dne): položka tématu bez slávy se nebere ani za otázku, ani za možnost
         const knownPool = pool.every(entry => core.levelOf(entry) === 1);
         const famous = (entry) => legacy || !entry.o;
-        const allowed = (entry) => !known || known(entry.tp, entry.q);
+        const allowed = (entry) => !known || (known(entry.tp, entry.q) && !index.twins.has(entry.n.toLowerCase()));
         const okOwn = (entry) => entry.tp === topic.id && allowed(entry) && (entry.x ? !entry.c || poolCategories.has(entry.c) : poolIds.has(entry.q)) && (!knownPool || famous(entry));
         const okAny = (entry) => okOwn(entry) || (entry.tp !== topic.id && entry.lvl === 1 && famous(entry) && allowed(entry));
         const anchor = item ? data.byId.get(item.q) : null;

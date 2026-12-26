@@ -2901,8 +2901,12 @@
         const own = articleInfo(b).name;
         return parts.some(part => part.length === own.length && part.every(word => tokenFits(word, own)) && own.every(word => tokenFits(word, part)));
     };
+    // Druh a jeho zástupce nejsou spolu mezi možnostmi, popis sedí na oba (antibiotikum × penicilin, avantgarda × kubismus)
+    const PART_OF = { Q12187: ['Q12190'], Q102932: ['Q42934', 'Q6034', 'Q131221', 'Q39427', 'Q80113', 'Q207103'], Q483654: ['Q191057'] };
+    const isPartOf = (a, b) => (PART_OF[a.q] || []).includes(b.q);
     const sameArticle = (a, b) => {
         if (!a || !b || a === b || (a.q && a.q === b.q) || typeof a !== 'object' || typeof b !== 'object') return false;
+        if (isPartOf(a, b) || isPartOf(b, a)) return true;
         const key = articleInfo(a).key;
         return Boolean(key && key === articleInfo(b).key) || jointWith(a, b) || jointWith(b, a);
     };

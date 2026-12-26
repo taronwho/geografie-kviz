@@ -47,6 +47,8 @@
     const Medaile = window.MudrlantMedaile || null;
     // Mudrlant v hlavičce reaguje a XP pruh přiteče (hlavicka-pohyb.js, docs/sovicka/68-pohyb-otazky.md), bez skriptu hlavička jen stojí
     const Hlavicka = window.MudrlantHlavicka || null;
+    // Společný vzhled Kvízu dne a Dnešních otázek (denni-vzhled.js): postup v hlavičce, kompaktní verdikt, další hra dne
+    const Denni = window.MudrlantDenniVzhled || null;
     const placeMark = (place, cls, me = false) => (Medaile ? Medaile.html(place, { cls, me }) : `${place}.`);
     // Scéna v úvodu (třída hra-hero) je jen navíc: když by se úvod s ní nevešel bez posouvání, nebo kvůli ní zmizela spodní lišta
     // (placeBar ji schová, když by se obsah s ní nevešel), pruh se odebere a lišta se vrátí (stejně jako sorting.js a puzzle.js).
@@ -3449,6 +3451,22 @@
         return { icon: topic.icon, text: `${topic.title}${scope}`, topic, switch: true };
     };
 
+    // Postup v hlavičce (dílek za otázku): Kvíz dne 10, Dnešní otázky 16 v pořadí témat jako v jejich okně; jinde (a u dnešní otázky z archivu) nic
+    const denniPostup = () => {
+        if (screen !== 'round') return null;
+        if (mode === 'quiz' && quiz && DailyQuiz) {
+            const summary = DailyQuiz.attemptSummary(quiz);
+            return { key: `kviz:${quiz.day}`, total: DailyQuiz.QUESTIONS, bits: DailyQuiz.bitsOf(summary.bitmap, summary.answered), now: quizIndex };
+        }
+        if (mode === 'daily' && current && !current.archive) {
+            const day = current.dailyDate || getDayKey();
+            const daily = loadStats().daily || {};
+            return { key: `dnesni:${day}`, total: TOPICS.length, now: TOPICS.findIndex(topic => topic.id === current.topic),
+                bits: TOPICS.map(topic => { const result = (daily[topic.id] || {})[day]; return result ? Boolean(result.correct) : null; }) };
+        }
+        return null;
+    };
+
     const HEADER_BASE = 'relative shrink-0 w-full px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-3 flex items-center gap-2 z-30 bg-slate-50 dark:bg-slate-900 border-b-4';
     const BADGE_BASE = 'min-h-[2.75rem] min-w-0 px-2.5 py-2 rounded-2xl shadow-sm text-sm font-bold flex items-center gap-2 transition-colors border';
     const BADGE_LOGO = 'min-h-[2.75rem] min-w-[2.75rem] flex items-center gap-2 rounded-2xl py-0.5 pr-1 text-left';
@@ -3476,6 +3494,7 @@
         const style = place.topic ? styleOf(place.topic) : null;
         updateFactHint();
         document.getElementById('app-header').className = `${HEADER_BASE} ${style && (screen === 'round' || screen === 'mode' || screen === 'snack') ? style.accent : 'border-brand-200 dark:border-brand-900'}`;
+        if (Denni) Denni.paintPostup(document.getElementById('app-header'), denniPostup());
         const badge = document.getElementById('status-badge');
         badge.className = place.logo ? BADGE_LOGO
             : `${BADGE_BASE} ${style ? `${style.soft} border-transparent` : 'bg-white text-slate-700 border-slate-200/60 dark:bg-slate-800 dark:border-slate-700'}`;
@@ -3790,7 +3809,8 @@
         // Výsledek otázky je na nízkém displeji (do 770 px) rozvržený na celou výšku (verdikt, pořadí, lepkavé Další): lišta jen na vyšším
         // Během tutoriálu se výsledek zkušební otázky nemění pod zvýrazněním (lišta by obsah posunula), lišta je tam skrytá
         // Během okamžiku odpovědi je na obrazovce pořád otázka: lišta až s výsledkem
-        if (screen === 'round') return Boolean(round && round.answered) && !answerReveal && !window.matchMedia('(max-height: 770px)').matches && !(Tutorial && Tutorial.isActive());
+        // V Kvízu dne lišta až na výsledku celého kvízu: mezi otázkami by skákala a klepnutí na ni by z rozehraného kvízu odešlo
+        if (screen === 'round') return Boolean(round && round.answered) && mode !== 'quiz' && !answerReveal && !window.matchMedia('(max-height: 770px)').matches && !(Tutorial && Tutorial.isActive());
         if (screen === 'learn' || screen === 'challenge-done') return true;
         return Boolean(appContent.querySelector(CALM_SCREENS));
     };
@@ -5023,16 +5043,35 @@
     };
     // Řádek „+30 XP“ s rozpisem (odpověď, dnešní otázka, série…) pod výsledkem
     // xp.stamp = nové razítko do Cestovního pasu (název státu): malý čip s razítkem, celé razítko až v pasu
-    const xpLine = (xp, tone) => xp && (xp.total || (xp.badges && xp.badges.length) || xp.stamp)
-        ? `<div class="mt-0.5 text-xs font-bold ${tone}">${xp.total ? `<span data-xp-chip class="inline-block rounded-md bg-gold-500 px-1.5 py-0.5 font-black text-brand-950">+${xp.total} XP</span>` : ''}${(xp.badges || []).map(title => `<span class="ml-1 inline-flex items-center gap-1 rounded-md bg-brand-700 px-1.5 py-0.5 font-black text-white"><i data-lucide="award" class="h-3 w-3"></i>${escapeHtml(title)}</span>`).join('')}${xp.stamp && Passport ? `<span data-stamp-chip class="ml-1 inline-flex items-center gap-1 rounded-md border border-current px-1.5 py-px font-black" title="${escapeHtml(Passport.chipText(xp.stamp))}"><i data-lucide="stamp" class="h-3 w-3"></i>${escapeHtml(xp.stamp)}</span>` : ''}${xp.parts.length === 1 && !(xp.badges || []).length && xp.parts[0].xp === xp.total ? ` <span class="ml-0.5 font-semibold opacity-90">${escapeHtml(xp.parts[0].label)}</span>` : xp.parts.length ? `<ul class="mt-1 space-y-0.5 font-semibold opacity-90">${xp.parts.map(part => `<li>+${part.xp} XP ${escapeHtml(part.label)}</li>`).join('')}</ul>` : ''}</div>` : '';
+    const xpChips = (xp) => (xp && (xp.total || (xp.badges && xp.badges.length) || xp.stamp)
+        ? `${xp.total ? `<span data-xp-chip class="inline-block rounded-md bg-gold-500 px-1.5 py-0.5 font-black text-brand-950">+${xp.total} XP</span>` : ''}${(xp.badges || []).map(title => `<span class="ml-1 inline-flex items-center gap-1 rounded-md bg-brand-700 px-1.5 py-0.5 font-black text-white"><i data-lucide="award" class="h-3 w-3"></i>${escapeHtml(title)}</span>`).join('')}${xp.stamp && Passport ? `<span data-stamp-chip class="ml-1 inline-flex items-center gap-1 rounded-md border border-current px-1.5 py-px font-black" title="${escapeHtml(Passport.chipText(xp.stamp))}"><i data-lucide="stamp" class="h-3 w-3"></i>${escapeHtml(xp.stamp)}</span>` : ''}` : '');
+    const xpLine = (xp, tone) => xpChips(xp)
+        ? `<div class="mt-0.5 text-xs font-bold ${tone}">${xpChips(xp)}${xp.parts.length === 1 && !(xp.badges || []).length && xp.parts[0].xp === xp.total ? ` <span class="ml-0.5 font-semibold opacity-90">${escapeHtml(xp.parts[0].label)}</span>` : xp.parts.length ? `<ul class="mt-1 space-y-0.5 font-semibold opacity-90">${xp.parts.map(part => `<li>+${part.xp} XP ${escapeHtml(part.label)}</li>`).join('')}</ul>` : ''}</div>` : '';
 
     // fresh = první vykreslení po odpovědi: sova vyskočí a štítky bodů o chvíli později, u chyby se sova skloní a rámeček Správná odpověď
     // jednou zazáří (src/input.css „Odpověď a oslava“); při překreslení výsledku se nic nepřehrává
+    // Kolik nápověd hráč použil z kolika, které otázka měla („Bez nápovědy“, „Nápovědy 1 z 2“)
+    const hintsUsedText = (data) => (!data.hints.length ? '' : round.hintLevel > 1 ? `Nápovědy ${round.hintLevel - 1} z ${data.hints.length}` : 'Bez nápovědy');
+    // Kompaktní verdikt (denni-vzhled.js, vzhled jako v Řazení) jen v Kvízu dne a Dnešních otázkách; jinde null = dosavadní velký rámeček.
+    // Vrací funkci { ok, title, note, correct, wrong } → HTML, kterou dostanou i otázky na mapě a číselné otázky (ui.verdict)
+    const denniVerdict = (data, fresh = false) => (Denni && (mode === 'quiz' || mode === 'daily') ? (parts) => {
+        const tone = 'text-slate-600 dark:text-slate-300';
+        return Denni.verdictHtml({ ...parts, fresh, owl: uiArt(parts.ok ? 'sova-radost' : 'sova-smutek', `h-12 w-12 -my-1${fresh ? ' verdict-owl' : ''}`),
+            total: scoreTotalLine(parts.ok ? 'text-emerald-800 dark:text-emerald-200' : 'text-rose-800 dark:text-rose-200'), stats: answerStatsLine(data, tone),
+            xp: Denni.xpHtml({ chips: xpChips(round.xp), parts: (round.xp && round.xp.parts) || [] }) });
+    } : null);
     const renderResultBanner = (data, fresh = false) => {
         if (tripRound()) return mapaCtl.verdictHtml(pool, data, round, fresh);
-        if (data.question.type === 'map' && MapQuestion) return MapQuestion.resultBanner(data, round, { uiArt, xpLine, totalLine: scoreTotalLine });
-        // Kolik nápověd hráč použil z kolika, které otázka měla
-        const levels = `${round.hintLevel - 1}/${data.hints.length}`;
+        const compact = denniVerdict(data, fresh);
+        if (data.question.type === 'map' && MapQuestion) return MapQuestion.resultBanner(data, round, { uiArt, xpLine, totalLine: scoreTotalLine, verdict: compact });
+        const correctChoice = (data.question.choices || []).find(choice => choice.correct);
+        const correctRef = correctChoice && correctChoice.id ? { topic: correctChoice.topic || data.topic, id: correctChoice.id } : null;
+        if (compact) {
+            const hints = hintsUsedText(data);
+            return round.correct ? compact({ ok: true, title: `Správně! +${formatPoints(round.points)}`, note: [round.typed ? 'Napsaná odpověď' : '', hints].filter(Boolean).join(' · ') })
+                : compact({ ok: false, title: round.gaveUp ? 'Tentokrát bez odpovědi' : 'Bohužel, to není ono', correct: { label: data.question.answerLabel, ref: isKnownRef(correctRef) ? correctRef : null },
+                    wrong: round.answer ? { label: round.answer, ref: round.answerRef } : null });
+        }
         const owlMotion = fresh ? ' verdict-owl' : '';
         if (round.correct) {
             return `
@@ -5040,7 +5079,7 @@
                     ${uiArt('sova-radost', `h-[4.5rem] w-[4.5rem] -my-3${owlMotion}`)}
                     <div>
                         <p class="pr-10 font-black text-emerald-800 dark:text-emerald-200">Správně! +${formatPoints(round.points)}</p>
-                        <p class="text-sm text-emerald-800 dark:text-emerald-300">${round.typed ? 'Napsaná odpověď' : 'Výběr z možností'}${data.hints.length ? ` · nápovědy ${levels}` : ''}</p>
+                        <p class="text-sm text-emerald-800 dark:text-emerald-300">${escapeHtml([round.typed ? 'Napsaná odpověď' : '', hintsUsedText(data)].filter(Boolean).join(' · ') || 'Výběr z možností')}</p>
                         ${scoreTotalLine('text-emerald-800 dark:text-emerald-300')}
                         ${answerStatsLine(data, 'text-emerald-800 dark:text-emerald-300')}
                         ${xpLine(round.xp, 'text-emerald-800 dark:text-emerald-300')}
@@ -5048,8 +5087,6 @@
                 </div>`;
         }
         // Správná odpověď jako první a nejvýraznější (zelený rámeček), hráčova odpověď pod ní přeškrtnutá
-        const correctChoice = (data.question.choices || []).find(choice => choice.correct);
-        const correctRef = correctChoice && correctChoice.id ? { topic: correctChoice.topic || data.topic, id: correctChoice.id } : null;
         const correctInfo = isKnownRef(correctRef);
         const correctBody = `
             <span class="flex items-center gap-1 text-[10px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-300"><i data-lucide="circle-check" class="h-3.5 w-3.5"></i>Správná odpověď</span>
@@ -5069,7 +5106,7 @@
                     ${answerStatsLine(data, 'text-rose-800 dark:text-rose-300')}
                     ${xpLine(round.xp, 'text-rose-800 dark:text-rose-300')}
                     ${round.answerRef ? `
-                        <button type="button" data-action="item-info" data-topic="${escapeHtml(round.answerRef.topic)}" data-id="${escapeHtml(round.answerRef.id)}" class="mt-1.5 inline-flex min-h-[2.25rem] items-center gap-1.5 rounded-lg bg-white px-2.5 py-1 text-xs font-bold text-rose-700 shadow-sm transition-colors hover:bg-rose-100 dark:bg-rose-950 dark:text-rose-200 dark:hover:bg-rose-900">
+                        <button type="button" data-action="item-info" data-topic="${escapeHtml(round.answerRef.topic)}" data-id="${escapeHtml(round.answerRef.id)}" class="mt-1.5 inline-flex min-h-[2.75rem] items-center gap-1.5 rounded-lg bg-white px-2.5 py-1 text-xs font-bold text-rose-700 shadow-sm transition-colors hover:bg-rose-100 dark:bg-rose-950 dark:text-rose-200 dark:hover:bg-rose-900">
                             <i data-lucide="info" class="h-3.5 w-3.5"></i> Ukaž ${escapeHtml(round.answer)}
                         </button>
                     ` : ''}
@@ -5120,10 +5157,10 @@
                     </div>
                     ${streakRewardLine(topicStreak(stats.daily[data.topic], undefined, data.topic), 'justify-center')}
                     <div class="grid grid-cols-2 gap-2">
-                        <button type="button" data-action="share" aria-label="Sdílet výsledek" class="flex min-w-0 items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-sm font-bold text-white shadow-md transition-all active:scale-95 ${styleOf(TOPIC_BY_ID[data.topic]).button}">
+                        <button type="button" data-action="share" aria-label="Sdílet výsledek" class="flex min-h-[2.75rem] min-w-0 items-center justify-center gap-1.5 rounded-xl btn-3d-light bg-white px-3 py-2 text-sm font-bold text-slate-800 dark:bg-slate-700 dark:text-slate-100">
                             <i data-lucide="share-2" class="h-4 w-4 shrink-0"></i> Sdílet
                         </button>
-                        ${card ? `<button type="button" data-action="share-image" class="flex min-w-0 items-center justify-center gap-1.5 rounded-xl btn-3d-light bg-white px-3 py-2.5 text-sm font-bold text-slate-800 transition-all active:scale-95 dark:bg-slate-700 dark:text-slate-100"><i data-lucide="image" class="h-4 w-4 shrink-0"></i> Sdílet obrázek</button>` : ''}
+                        ${card ? `<button type="button" data-action="share-image" class="flex min-h-[2.75rem] min-w-0 items-center justify-center gap-1.5 rounded-xl btn-3d-light bg-white px-3 py-2 text-sm font-bold text-slate-800 dark:bg-slate-700 dark:text-slate-100"><i data-lucide="image" class="h-4 w-4 shrink-0"></i> Sdílet obrázek</button>` : ''}
                     </div>
                 </section>`;
         }
@@ -5262,12 +5299,13 @@
         // Verdikt se pohne jen poprvé po odpovědi; výsledek se jen krátce prolne (bez posunu), ať vynikne verdikt
         const fresh = freshVerdicts.delete(round);
         const trip = tripRound(); // výprava Na mapě: mapa v rámu hned pod verdiktem
+        const mapFirst = !trip && data.question && data.question.type === 'map'; // otázka na mapě: hned pod verdiktem mapa s tipem a správným místem
         appContent.innerHTML = `
             <div class="${keepScroll ? '' : 'res-in '}flex min-h-full w-full flex-col bg-slate-50 dark:bg-slate-900">
                 <div class="flex flex-grow flex-col gap-4 p-4">
                     ${renderResultBanner(data, fresh)}
-                    ${trip ? mapaCtl.frameHtml(resultPanel(data)) : ''}
-                    ${mode === 'daily' && data.dailyDate ? renderStatsCard(data) : ''}
+                    ${trip ? mapaCtl.frameHtml(resultPanel(data)) : mapFirst ? resultPanel(data) : ''}
+                    ${mode === 'daily' && data.archive ? renderStatsCard(data) : ''}
 
                     <div>
                         ${isTime(data) ? '' : `<div class="mb-1.5 flex flex-wrap items-center gap-1.5">
@@ -5284,7 +5322,7 @@
                         </p>`}
                     </div>
 
-                    ${trip ? '' : resultPanel(data)}
+                    ${trip || mapFirst ? '' : resultPanel(data)}
                     ${renderOtherChoices(data)}
 
                     ${isTime(data) ? '' : `<p data-answer-text class="${answerText ? '' : 'hidden '}text-[15px] font-medium leading-relaxed text-slate-700 dark:text-slate-200">${escapeHtml(answerText)}</p>`}
@@ -5303,7 +5341,7 @@
                         </section>
                     ` : ''}
 
-                    ${(mode === 'daily' && data.dailyDate) || mode === 'challenge' || mode === 'quiz' || mode === 'vikend' ? '' : renderStatsCard(data)}
+                    ${(mode === 'daily' && data.archive) || mode === 'challenge' || mode === 'quiz' || mode === 'vikend' ? '' : renderStatsCard(data)}
 
                     <div class="flex gap-2">
                         <a href="${wikipediaUrl(data.title)}" target="_blank" rel="noopener noreferrer" class="flex min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-slate-100 py-3 text-sm font-bold text-slate-700 transition-colors hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700">
@@ -5347,7 +5385,8 @@
     const numericPlan = (ctx, item, pool, rng) => (Numeric && ctx && item ? Numeric.plan({ topic: ctx.topic, item, pool, rng }) : null);
     const numericUi = (data) => ({
         style: styleOf(TOPIC_BY_ID[data.topic]), card: CARD, cardTitle: CARD_TITLE, art: uiArt, xpLine, variant: numericVariant(), wikiUrl: wikipediaUrl,
-        statsCard: mode === 'challenge' ? '' : renderStatsCard(data), reportIcon: canReport() && mode !== 'challenge' ? REPORT_ICON_BUTTON : '',
+        // Souhrn tréninku pod výsledkem jen v tréninku (ve hrách s pořadím nedává smysl)
+        statsCard: mode === 'practice' ? renderStatsCard(data) : '', verdict: round.answered ? denniVerdict(data, freshVerdicts.delete(round)) : null, reportIcon: canReport() && mode !== 'challenge' ? REPORT_ICON_BUTTON : '',
         reportText: canReport() ? REPORT_TEXT_BUTTON : '', nextLabel: round.answered ? getNextLabel() : '',
         // Záhlaví otázky: body ve hře, čas zápasu turnaje a Kvízu dne a soupeř (ve výsledku číselné otázky nic z toho, pořadí musí zůstat na očích)
         ...(() => {
