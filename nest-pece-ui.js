@@ -426,7 +426,7 @@
                 say.className = `hn-say pointer-events-none absolute${wrap.querySelector('[data-place-switch]') ? ' hn-say-side' : ''}${asleep ? ' hn-say-sleep' : ''}`;
                 say.dataset.nestSay = asleep ? 'sleep' : '1';
                 say.setAttribute('role', 'status');
-                say.innerHTML = `<span class="hn-say-who block">${asleep ? 'Ze spaní mumlá: Pamatuju si…' : 'Pamatuju si:'}</span><span class="hn-say-text block">${esc(text)}</span>`;
+                say.innerHTML = `<span class="hn-say-who block">${asleep ? 'Ze spaní mumlá, co si pamatuje:' : 'Pamatuju si:'}</span><span class="hn-say-text block">${esc(text)}</span>`;
                 // Pod štítky (nemoc, varování, hlídání) vlevo nahoře, ať je nic nezakryje
                 const tags = wrap.querySelector('[data-nest-tags]');
                 if (tags && tags.children.length) say.style.top = `${tags.getBoundingClientRect().bottom - fx.getBoundingClientRect().top + 6}px`;

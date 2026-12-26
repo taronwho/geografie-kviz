@@ -73,11 +73,14 @@
 
     // --- Otázka na zemi původu ---
 
+    // Jídla a pití, u kterých je země původu sporná nebo jich je víc (halušky, vafle, whisky, stout, chilli con carne): na zemi se neptá
+    const NO_ORIGIN = new Set(['Q1575225', 'Q375', 'Q152526', 'Q749593', 'Q2474644', 'Q131748', 'Q3596097', 'Q746471', 'Q6099', 'Q44541', 'Q368610',
+        'Q4545971', 'Q207220', 'Q273027', 'Q281', 'Q217825', 'Q863794', 'Q234646', 'Q1570052']);
     // Stát původu, na který se dá ptát: jediný dnešní stát v tabulce a název ho neprozradí (u Řeckého salátu ne, u Vídeňského řízku
     // ano – město v názvu jen napoví). Na české položky (svíčková, Pohlreich) se neptá, odpověď by byla zadarmo
     const originCountry = (item, countries) => {
         const id = item.f && item.f.co;
-        if (!id || !countries || !countries[id] || item.cz === 1) return null;
+        if (!id || !countries || !countries[id] || item.cz === 1 || NO_ORIGIN.has(item.q)) return null;
         const words = [countries[id].name, ...getCountryAliases([id])];
         return words.some(word => core.isFactVisible(word, item.n)) ? null : id;
     };
@@ -89,9 +92,13 @@
         // jednu možnost vyřadí; chybějící doplní sousední státy
         const shuffled = shuffle([...origins], rng);
         const same = shuffled.filter(qid => countries[qid].continent === countries[id].continent);
-        const other = shuffled.filter(qid => countries[qid].continent !== countries[id].continent);
+        // Sýr odjinud než z Evropy je v datech jen panýr, Indie by byla u každého
+        const other = item.c === 'syry' ? [] : shuffled.filter(qid => countries[qid].continent !== countries[id].continent);
         const wrong = [...same.slice(0, other.length ? 2 : 3), ...other.slice(0, 1), ...same.slice(2)].slice(0, 3);
-        const fallback = buildCountryChoices(id, countries, rng).filter(choice => !choice.correct && !wrong.includes(choice.id)).map(choice => choice.id);
+        // Doplňují se jen země, ze kterých je v tématu aspoň něco (k Mexiku ne Grenada)
+        const lands = new Set([id, ...ctx.items.map(entry => entry.f && entry.f.co).filter(Boolean)]);
+        const known = Object.fromEntries(Object.entries(countries).filter(([qid]) => lands.has(qid)));
+        const fallback = buildCountryChoices(id, Object.keys(known).length > 3 ? known : countries, rng).filter(choice => !choice.correct && !wrong.includes(choice.id)).map(choice => choice.id);
         const picked = [...wrong, ...fallback].slice(0, 3);
         return shuffle([id, ...picked], rng).map(qid => ({ id: qid, label: countries[qid].name, correct: qid === id, topic: 'zemepis' }));
     };

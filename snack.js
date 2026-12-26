@@ -166,7 +166,7 @@
             appContent.innerHTML = `
                 <div id="snack-screen" data-snack-phase="loading" class="flex min-h-full w-full flex-col items-center justify-center gap-2 bg-slate-50 p-6 text-center dark:bg-slate-900">
                     ${deps.loadingArt}
-                    <p class="text-sm font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Chystám jednohubku…</p>
+                    <p class="text-sm font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Chystám jednohubku</p>
                 </div>`;
             deps.renderIcons(appContent);
         };

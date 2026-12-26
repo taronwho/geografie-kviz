@@ -253,7 +253,7 @@
                 <li class="flex gap-1.5"><i data-lucide="shield-check" class="mt-0.5 h-3.5 w-3.5 shrink-0 text-gold-300"></i><span>Nic neztratíš: XP, odznaky, odměny, žebříčky i všechno odemčené ti zůstane.</span></li>
                 <li class="flex gap-1.5"><i data-lucide="sparkles" class="mt-0.5 h-3.5 w-3.5 shrink-0 text-gold-300"></i><span>${v.prestige === 1 ? `Za druhou prestiž postavička Smrtka na dovolené. Každá úroveň za ${formatXp(LEVEL_XP)} XP.` : v.prestige ? `Každá úroveň za ${formatXp(LEVEL_XP)} XP.` : `Získáš rámeček Prestižní a postavičku Avokádo jogín. Každá další úroveň za ${formatXp(LEVEL_XP)} XP.`}</span></li>
             </ul>
-            <button type="button" data-prestige-go ${busy ? 'disabled' : ''} class="flex w-full items-center justify-center gap-2 rounded-2xl btn-3d bg-gold-500 px-4 py-2.5 text-[15px] font-black text-brand-950 disabled:opacity-60"><i data-lucide="star" class="h-5 w-5"></i>${busy ? 'Chvilku…' : `Přejít do prestiže ${next}`}</button>
+            <button type="button" data-prestige-go ${busy ? 'disabled' : ''} class="flex w-full items-center justify-center gap-2 rounded-2xl btn-3d bg-gold-500 px-4 py-2.5 text-[15px] font-black text-brand-950 disabled:opacity-60"><i data-lucide="star" class="h-5 w-5"></i>${busy ? 'Chvilku' : `Přejít do prestiže ${next}`}</button>
             ${signedIn ? '' : '<p class="text-center text-[11px] font-semibold text-white/75">Bez přihlášení se prestiž pamatuje jen v tomhle zařízení.</p>'}
         </div>`;
     };
@@ -267,7 +267,7 @@
             <p class="text-[13px] leading-snug text-slate-600 dark:text-slate-300">Úroveň se ti ukáže znovu od 1 se značkou ★${v.prestige + 1} a ${medalNews(v.prestige + 1)}. Celkové XP (${formatXp(v.realXp || 0)} XP), odznaky, odměny i postavení v žebříčcích zůstanou. Vrátit to nejde, ale nic tím neztratíš.</p>
             <div class="grid grid-cols-2 gap-2">
                 <button type="button" data-prestige-cancel class="min-h-[2.75rem] rounded-2xl bg-slate-100 text-[14px] font-black text-slate-700 dark:bg-slate-700 dark:text-slate-200">Zpět</button>
-                <button type="button" data-prestige-confirm-go ${busy ? 'disabled' : ''} class="flex min-h-[2.75rem] items-center justify-center gap-1.5 rounded-2xl btn-3d bg-gold-500 text-[14px] font-black text-brand-950 disabled:opacity-60"><i data-lucide="star" class="h-4 w-4"></i>${busy ? 'Chvilku…' : 'Ano, do prestiže'}</button>
+                <button type="button" data-prestige-confirm-go ${busy ? 'disabled' : ''} class="flex min-h-[2.75rem] items-center justify-center gap-1.5 rounded-2xl btn-3d bg-gold-500 text-[14px] font-black text-brand-950 disabled:opacity-60"><i data-lucide="star" class="h-4 w-4"></i>${busy ? 'Chvilku' : 'Ano, do prestiže'}</button>
             </div>
         </div>`;
 

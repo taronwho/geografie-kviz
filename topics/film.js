@@ -524,6 +524,8 @@
         return [{ kind: 'facts', facts: factsOf(item, 'name') }, castHint, authorHint];
     };
 
+    // Seriál, který český hráč za anime nepovažuje (Včelka Mája)
+    const SERIES = new Set(['Q1564651']);
     const QUESTION_TITLES = [['postavy', 'Které postavy to jsou?'], ['postava', 'Která postava to je?'], ['tým', 'Který tým to je?'], ['klub', 'Který klub to je?'],
         ['manga', 'Která manga to je?'], ['anime', 'Které anime to je?']];
 
@@ -659,7 +661,7 @@
         visual: (item, ctx, mode) => !isWork(item) || mode === 'result' || mode === 'card' ? timelineOf(item) : null,
         facts: (item, ctx, mode) => factsOf(item, mode),
         // Otázka podle druhu: postava, tým, manga, anime, komiks (kategorie Komiksy a anime je smíšená)
-        questionTitle: (item) => isComic(item) ? (QUESTION_TITLES.find(([word]) => (item.ty || '').includes(word)) || [null, 'Který komiks to je?'])[1] : null,
+        questionTitle: (item) => SERIES.has(item.q) ? 'Který seriál to je?' : isComic(item) ? (QUESTION_TITLES.find(([word]) => (item.ty || '').includes(word)) || [null, 'Který komiks to je?'])[1] : null,
         subtitle: (item) => {
             const f = item.f || {};
             if (isComic(item)) return [f.year, f.pub || (f.land || [])[0]].filter(Boolean).join(' · ');

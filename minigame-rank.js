@@ -108,7 +108,7 @@
         if (guest) {
             if (!canLogin) return '';
             body = `<p class="min-w-0 flex-1 text-[12.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300">${esc(archive ? ARCHIVE_LOGIN : spec.login)}</p><button type="button" data-action="mg-rank-login" class="${SECONDARY} shrink-0"><i data-lucide="log-in" class="h-4 w-4"></i> Přihlásit se</button>`;
-        } else if (board === null || board === undefined) body = '<p class="min-w-0 flex-1 text-[12.5px] font-semibold text-slate-500 dark:text-slate-400">Načítám pořadí dne…</p>';
+        } else if (board === null || board === undefined) body = '<p class="min-w-0 flex-1 text-[12.5px] font-semibold text-slate-500 dark:text-slate-400">Načítám pořadí dne</p>';
         else if (board === false) body = '<p class="min-w-0 flex-1 text-[12.5px] font-semibold text-slate-500 dark:text-slate-400">Pořadí dne teď není k dispozici.</p>';
         else if (archive && !board.players) body = '<p data-mg-summary class="min-w-0 flex-1 text-[12.5px] font-semibold text-slate-500 dark:text-slate-400">Ten den nikdo z hráčů nehrál.</p>';
         else {
@@ -141,7 +141,7 @@
         // Varianta, ve které se pořadí ukazuje (moje): podle ní Váhy poznají Trefu
         const variant = board && board.me ? board.me.variant : null;
         if (tab === 'friends') {
-            if (friends === null || friends === undefined) body = note('Načítám přátele…');
+            if (friends === null || friends === undefined) body = note('Načítám přátele');
             else if (!friends) body = note('Přátele se teď nepodařilo načíst.');
             else {
                 other = friends.other;
@@ -150,7 +150,7 @@
                 else if (!friends.rows.some(row => !row.me)) body = `${list}${note(archive ? 'Z přátel ten den nikdo nehrál.' : 'Z přátel dnes ještě nikdo nehrál.')}`;
                 else body = list;
             }
-        } else if (board === null || board === undefined) body = note('Načítám pořadí…');
+        } else if (board === null || board === undefined) body = note('Načítám pořadí');
         else if (!board) body = note('Pořadí se teď nepodařilo načíst.');
         else {
             other = board.other;

@@ -8,6 +8,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const core = require('../quiz-core.js');
 const Q = require('../daily-quiz.js');
+const Vyber = require('../denni-vyber.js');
 const D = require('../daily-quiz-druhy.js');
 const TimeQ = require('../time-questions.js');
 const MapQuestion = require('../question-map.js');
@@ -142,7 +143,9 @@ test('skutečná data, 400 dní: otázka vyjde vždy, ze stejného tématu a obt
             const item = ctx.byId.get(found.q);
             const tiers = Q.tiersOf(ctx.items);
             assert.ok(item && item.k === 1 && !item.nq, `${day}: známá položka`);
-            assert.equal(tiers.get(found.q), base.tier, `${day}: obtížnost pozice`);
+            // Od denni-vyber.js FROM jen ze seznamu známých věcí (obtížnost pozice má přednost, u malých zásob ne vždy)
+            if (Vyber.applies(day)) assert.ok(Vyber.levelOf(base.topic, found.q), `${day}: ${found.q} ze seznamu známých`);
+            else assert.equal(tiers.get(found.q), base.tier, `${day}: obtížnost pozice`);
             topics[kind].add(base.topic);
             total += 1;
             if (found.q === base.q) kept += 1;

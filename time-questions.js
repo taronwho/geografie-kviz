@@ -8,7 +8,7 @@
 // Testy: tests/time-questions.test.js, ukázky a kontrola na skutečných datech: npm run audit:souvislosti.
 (function (root, factory) {
     const isNode = typeof module === 'object' && module.exports;
-    const api = factory(isNode ? require('./quiz-core.js') : root.MudrlantCore, root);
+    const api = isNode ? factory(require('./quiz-core.js'), { ...root, MudrlantDenniVyber: require('./denni-vyber.js') }) : factory(root.MudrlantCore, root);
     if (isNode) module.exports = api;
     else root.MudrlantTime = api;
 })(typeof self !== 'undefined' ? self : this, (core, root) => {
@@ -266,6 +266,19 @@
 
     // --- Data otázek: položky hraného tématu + známé z ostatních (data/souvislosti.json) ---
 
+    // Jména, která mají dvě věci z různých let (Bídníci: román 1862 a muzikál 1980): bez dalšího popisu hráč neví, o kterou jde
+    const twinsOf = (entries) => {
+        const years = new Map();
+        const twins = new Set();
+        for (const entry of entries) {
+            if (!entry || typeof entry.n !== 'string') continue;
+            const name = entry.n.toLowerCase();
+            const year = isPerson(entry) ? entry.b : entry.y;
+            if (years.has(name) && years.get(name) !== year) twins.add(name);
+            years.set(name, year);
+        }
+        return twins;
+    };
     let index = null;
     const setIndex = (data) => {
         // Soubor má jen známé položky (úroveň Základní); žijící osoby bez roku úmrtí
@@ -275,7 +288,7 @@
         const flag = (list) => list.map(entry => (obscure.has(entry.q) ? { ...entry, o: true } : entry));
         index = data && Array.isArray(data.people) && Array.isArray(data.dated) ? {
             people: flag(known(data.people).filter(isPerson)), dated: flag(known(data.dated).filter(entry => Number.isInteger(entry.y) && entry.kd)),
-            extras: new Set(data.dated.filter(entry => entry && entry.x).map(entry => entry.q)), obscure
+            extras: new Set(data.dated.filter(entry => entry && entry.x).map(entry => entry.q)), obscure, twins: twinsOf([...data.people, ...data.dated])
         } : null;
         entryCache = new WeakMap();
         return index;
@@ -359,16 +372,19 @@
     // Mohli se potkat: právě jedna osoba žila současně (jako dospělí aspoň MEET_YEARS let), ostatní vůbec ne (s odstupem)
     const canMeet = (a, b) => adultOverlap(a, b) >= MEET_YEARS;
     const cannotMeet = (a, b) => lifeGap(a, b) >= marginAt(Math.max(a.b, b.b));
+    // Zřetelné vztahy pro Kvíz dne (clear): dlouhý společný život, jinak mezera aspoň dvě generace
+    const CLEAR_MEET = 20;
+    const CLEAR_GAP = 50;
     const nearInTime = (subject, other) => lifeGap(subject, other) <= horizonAt(subject.b);
-    const buildMeet = (type, subject, data, ok, rng) => {
+    const buildMeet = (type, subject, data, ok, rng, clear = false) => {
         if (!isPerson(subject)) return null;
         const others = data.people.filter(other => other.q !== subject.q && ok(other) && !sharesName(subject, other));
-        const meet = others.filter(other => canMeet(subject, other));
-        const apart = others.filter(other => cannotMeet(subject, other) && nearInTime(subject, other));
+        const meet = others.filter(other => canMeet(subject, other) && (!clear || adultOverlap(subject, other) >= CLEAR_MEET));
+        const apart = others.filter(other => cannotMeet(subject, other) && (clear ? lifeGap(subject, other) >= CLEAR_GAP : nearInTime(subject, other)));
         // Jiný obor je zajímavější (Newton a Bach), blízká doba těžší
         const crossField = (other) => (other.tp === subject.tp ? 0.5 : 0);
         // Nesprávné jasně mimo, ale ne zjevně: mezera kolem 15–60 let
-        const gapScore = (other) => Math.abs(lifeGap(subject, other) - 35) / 40;
+        const gapScore = (other) => Math.abs(lifeGap(subject, other) - (clear ? 100 : 35)) / (clear ? 80 : 40);
         if (type === 'meet') {
             const correct = pickDistinct(meet, 1, [subject], rng, crossField);
             if (!correct) return null;
@@ -460,7 +476,7 @@
         }
         return chosen.length === 4 ? chosen : null;
     };
-    const buildOrder = (type, anchor, data, okOwn, rng) => {
+    const buildOrder = (type, anchor, data, okOwn, rng, clear = false) => {
         const dir = type === 'oldest' ? 'max' : rng() < 0.5 ? 'first' : 'last';
         let candidates;
         let valueOf;
@@ -470,13 +486,13 @@
             if (isPerson(anchor) || !ORDER_TITLES[anchor.kd]) return null;
             candidates = data.own.filter(other => !isPerson(other) && other.kd === anchor.kd && okOwn(other) && other.lvl === 1 && other.q !== anchor.q);
             valueOf = (entry) => entry.y;
-            gapAt = (year) => orderGap(year, anchor.kd);
+            gapAt = (year) => orderGap(year, anchor.kd) * (clear ? 2 : 1);
             extra = { kind: anchor.kd, dir };
         } else if (type === 'born') {
             if (!isPerson(anchor)) return null;
             candidates = data.own.filter(other => isPerson(other) && other.c === anchor.c && okOwn(other) && other.lvl === 1 && other.q !== anchor.q);
             valueOf = (entry) => entry.b;
-            gapAt = (year) => orderGap(year, 'born');
+            gapAt = (year) => orderGap(year, 'born') * (clear ? 3 : 1);
             extra = { dir };
         } else {
             if (!isPerson(anchor) || anchor.d === null || anchor.d === undefined || anchor.b < 1000) return null;
@@ -524,20 +540,22 @@
     const typesFor = (entry) => (isPerson(entry)
         ? ['meet', 'nomeet', 'born', ...(entry.d !== null && entry.d !== undefined ? ['after', 'during', 'oldest'] : [])]
         : ['alive', 'century', 'order', ...(AGE_KINDS.has(entry.kd) && entry.byq ? ['age'] : [])]);
-    const buildFor = (type, anchor, data, okOwn, okAny, rng) => {
-        if (type === 'meet' || type === 'nomeet') return buildMeet(type, anchor, data, okAny, rng);
+    const buildFor = (type, anchor, data, okOwn, okAny, rng, clear = false) => {
+        if (type === 'meet' || type === 'nomeet') return buildMeet(type, anchor, data, okAny, rng, clear);
         if (type === 'after' || type === 'during') return buildLife(type, anchor, data, okAny, rng);
         if (type === 'alive') return buildAlive(anchor, data, okAny, rng);
         if (type === 'century') return buildCentury(anchor, data, okAny, rng);
         if (type === 'age') return buildAge(anchor, data, rng);
-        return buildOrder(type, anchor, data, okOwn, rng);
+        return buildOrder(type, anchor, data, okOwn, rng, clear);
     };
 
     // Plán otázky: druh, osobnost či věc, možnosti v pořadí a správná. null = obyčejná otázka. Volání rng v pevném pořadí (Kvíz dne:
     // stejné semínko = stejná otázka). pool = položky, ze kterých hra právě vybírá (kategorie a známost), item = vylosovaná položka;
     // položky hraného tématu jen z pool, z ostatních témat jen známé
     // legacy = výběr jako před FAME_FROM (Kvíz dne dřívějších dnů): i položky bez slávy (příznak o) se berou mezi známé
-    const plan = ({ ctx, item, pool, rng, rate = api.rate, force = api.force, legacy = false }) => {
+    // known = (téma, Q-id) → smí se položka brát (jen opravdu známé věci, ne jméno dvou věcí z různých let) a types = povolené druhy: Kvíz dne od denni-vyber.js FROM;
+    // s known jsou i vztahy zřetelnější (větší odstupy let)
+    const plan = ({ ctx, item, pool, rng, rate = api.rate, force = api.force, legacy = false, known = null, types = TYPES }) => {
         const topic = ctx && ctx.topic;
         if (!index || !topic || !Array.isArray(pool) || !pool.length || typeof rng !== 'function') return null;
         if (!(rng() < (force ? 1 : rate))) return null;
@@ -548,10 +566,11 @@
         // Hraní jen známých (úroveň Základní, Kvíz dne): položka tématu bez slávy se nebere ani za otázku, ani za možnost
         const knownPool = pool.every(entry => core.levelOf(entry) === 1);
         const famous = (entry) => legacy || !entry.o;
-        const okOwn = (entry) => entry.tp === topic.id && (entry.x ? !entry.c || poolCategories.has(entry.c) : poolIds.has(entry.q)) && (!knownPool || famous(entry));
-        const okAny = (entry) => okOwn(entry) || (entry.tp !== topic.id && entry.lvl === 1 && famous(entry));
+        const allowed = (entry) => !known || (known(entry.tp, entry.q) && !index.twins.has(entry.n.toLowerCase()));
+        const okOwn = (entry) => entry.tp === topic.id && allowed(entry) && (entry.x ? !entry.c || poolCategories.has(entry.c) : poolIds.has(entry.q)) && (!knownPool || famous(entry));
+        const okAny = (entry) => okOwn(entry) || (entry.tp !== topic.id && entry.lvl === 1 && famous(entry) && allowed(entry));
         const anchor = item ? data.byId.get(item.q) : null;
-        const kinds = force && typeof force === 'string' && TYPES.includes(force) ? [force] : TYPES;
+        const kinds = force && typeof force === 'string' && TYPES.includes(force) ? [force] : types;
         // Přednost má vylosovaná položka (Mozart → Za života), jinak pár dalších z pool
         const anchors = [anchor && okOwn(anchor) ? anchor : null, ...shuffle(data.own.filter(okOwn), rng).slice(0, 8)].filter(Boolean);
         for (const candidate of anchors) {
@@ -560,7 +579,7 @@
             while (left.length) {
                 const type = core.pickWeighted(left, option => WEIGHTS[option], rng);
                 left = left.filter(option => option !== type);
-                const planned = buildFor(type, candidate, data, okOwn, okAny, rng);
+                const planned = buildFor(type, candidate, data, okOwn, okAny, rng, Boolean(known));
                 if (planned) return { ...planned, topic: topic.id, anchor: item && item.q ? item.q : candidate.q };
             }
         }
@@ -833,7 +852,11 @@
     // Plán otázky Kvízu dne: jen známé položky, vlastní řada čísel ze semínka otázky
     const quizPlan = (seed, ctx, item) => {
         const day = (/\d{4}-\d{2}-\d{2}/.exec(String(seed)) || [''])[0];
-        return plan({ ctx, item, pool: ctx.items.filter(entry => entry.k === 1 && !entry.nq), rng: createSeededRandom(`${seed}:cas`), force: true, legacy: Boolean(day) && day < FAME_FROM });
+        // Od denni-vyber.js FROM jen známé věci z ručního seznamu a druhy, které jde odhadnout z doby (narození, setkání, pořadí)
+        const Vyber = root && root.MudrlantDenniVyber;
+        const easy = Vyber && Vyber.applies(day) && Vyber.knownItems(ctx.topic.id, ctx.items).length >= Vyber.MIN_ITEMS
+            ? { known: (topic, q) => Vyber.levelOf(topic, q) > 0, types: Vyber.TIME_TYPES } : {};
+        return plan({ ctx, item, pool: ctx.items.filter(entry => entry.k === 1 && !entry.nq), rng: createSeededRandom(`${seed}:cas`), force: true, legacy: Boolean(day) && day < FAME_FROM, ...easy });
     };
 
     // --- Rozvržení osy výsledku (visuals.js typ chronology kreslí SVG) ---
@@ -931,22 +954,33 @@
         // Když obrázky skoro chybí (filmy, seriály), panel jen řekne, co se porovnává a co ukáže nápověda
         if (time.rows.filter(row => row.photo).length < 2) {
             return `
-            <div class="absolute inset-0 flex items-center gap-3 px-4 py-2" data-time-lead="items">
+            <div class="absolute inset-0 flex items-center justify-center gap-3 px-4 py-2" data-time-lead="items">
                 <i data-lucide="${ICON}" class="h-8 w-8 shrink-0 text-amber-600 short:h-6 short:w-6 dark:text-amber-300" aria-hidden="true"></i>
-                <p class="text-sm font-semibold leading-snug text-slate-600 short:text-[13px] dark:text-slate-300">${escapeHtml(listNote(time))}</p>
+                <p class="text-[17px] font-semibold leading-snug text-slate-600 short:text-[13px] dark:text-slate-300">${escapeHtml(listNote(time))}</p>
             </div>`;
         }
         return `
             <div class="absolute inset-0 p-2 short:p-1.5" data-time-lead="items">
                 <ul class="grid h-full grid-cols-2 grid-rows-2 gap-1.5" aria-label="Obrázky možností">
                     ${time.rows.map(row => `
-                        <li ${row.photo ? 'data-photo-host="bl" ' : ''}class="relative flex min-h-0 items-center justify-center overflow-hidden rounded-xl bg-slate-100 dark:bg-slate-900/60">
+                        <li ${row.photo ? 'data-photo-host="bl" ' : ''}class="relative flex min-h-0 flex-col overflow-hidden rounded-xl bg-slate-100 dark:bg-slate-900/60">
+                            <span class="shrink-0 px-1.5 pt-1 text-center text-[11px] font-bold leading-tight text-slate-600 short:hidden dark:text-slate-300" aria-hidden="true">${escapeHtml(row.name)}</span>
+                            <span class="relative flex min-h-0 flex-1 items-center justify-center">
                             ${row.photo
                                 ? `<span data-time-photo="${escapeHtml(row.photo)}" data-photo-thumb data-photo-label="${escapeHtml(row.name)}" class="absolute inset-1 bg-contain bg-center bg-no-repeat" aria-hidden="true"></span><span ${NO_PHOTO}><i data-lucide="${ICON}" class="h-5 w-5 text-amber-600 dark:text-amber-300"></i></span>`
                                 : `<i data-lucide="${ICON}" class="h-5 w-5 text-amber-600 dark:text-amber-300"></i>`}
+                            </span>
                         </li>`).join('')}
                 </ul>
             </div>`;
+    };
+    // Obrázky možností (otázka bez osobnosti, aspoň dva obrázky). Na nízkém displeji jsou přímo v tlačítkách možností (choiceThumb), na
+    // vyšším v panelu i se jmény. Společné „i“ se zdroji má karta možností (data-photo-group a data-photo-slot v app.js)
+    const hasThumbs = (data) => Boolean(data && data.time && !data.time.subject && data.time.rows.filter(row => row.photo).length > 1);
+    const choiceThumb = (data, choice) => {
+        const found = data.time.rows.find(row => row.id === choice.id);
+        const size = 'h-10 w-10';
+        return `<span class="hidden short:contents">${found && found.photo ? `${thumb(found.photo, size, found.name)}<span ${NO_PHOTO}>${thumb(null, size)}</span>` : thumb(null, size)}</span>`;
     };
     const LEAD_NOTES = {
         meet: 'Stačí, aby žili ve stejné době. Kdy osobnost žila, ukáže nápověda.',
@@ -998,8 +1032,42 @@
         const fallback = box.nextElementSibling;
         if (fallback && fallback.hasAttribute('data-time-nophoto')) fallback.classList.replace('hidden', 'contents');
     };
+    // Možnosti s dlouhým slovem (Rabíndranáth, Elektromagnetická): vedle miniatury se na úzkém displeji nevejde a rozdělilo by se uprostřed.
+    // Vezme se první krok, ve kterém se celé vejde každé slovo všech čtyř možností, takže vypadají vždy stejně: 0 = miniatura vedle textu,
+    // 1 = miniatura nad textem, 2 až 4 = totéž menším písmem (vzhled kroků je v src/input.css u [data-krok]). Měří se skutečná šířka
+    // řádků bez dělení slov (na setiny px, celá čísla scrollWidth nestačí), takže platí pro každou šířku displeje i velikost písma v systému
+    const CHOICE_STEPS = 5;
+    const wordFits = (box) => {
+        const range = document.createRange();
+        range.selectNodeContents(box);
+        const width = box.getBoundingClientRect().width + 0.02;
+        return Array.from(range.getClientRects()).every(rect => rect.width <= width);
+    };
+    const fitChoices = (group) => {
+        const boxes = Array.from(group.querySelectorAll('[data-choice-text]'));
+        if (!boxes.length || !group.clientWidth) return;
+        group.classList.add('cas-mereni');
+        for (let step = 0; step < CHOICE_STEPS; step++) {
+            group.dataset.krok = String(step);
+            if (boxes.every(wordFits)) break;
+        }
+        group.classList.remove('cas-mereni');
+    };
+    // Po otočení telefonu (jiná šířka) a po načtení písma se přeměří
+    const watchChoices = (group) => {
+        fitChoices(group);
+        if (typeof document !== 'undefined' && document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(() => { if (group.isConnected) fitChoices(group); });
+        if (typeof ResizeObserver !== 'function') return;
+        let width = group.clientWidth;
+        new ResizeObserver(() => {
+            if (group.clientWidth === width) return;
+            width = group.clientWidth;
+            fitChoices(group);
+        }).observe(group);
+    };
     const mount = (rootElement) => {
         if (!rootElement) return;
+        rootElement.querySelectorAll('[data-time-choices]').forEach(watchChoices);
         const thumbs = Array.from(rootElement.querySelectorAll('[data-time-photo]'));
         thumbs.forEach(element => { if (element.dataset.timePhoto) showPhoto(element, element.dataset.timePhoto); });
         const Source = typeof self !== 'undefined' ? self.MudrlantPhotoSource : null;
@@ -1025,7 +1093,7 @@
         RATE, rate: START_RATE, force: null, QUIZ_FROM, FAME_FROM, DATA_FILE, LABEL, ICON, TYPES, WEIGHTS, GROUPS, KIND_ONE, TYPE_LABELS, SUBJECT_TYPES,
         timeFacts, extraFacts, authorFits, authorsOf, setIndex, load, entriesFor, plan, buildRound, check, isKind, idsOf,
         adultOverlap, lifeOverlap, lifeGap, canMeet, cannotMeet, marginAt, orderGap, centuryCore, inOneCentury, aliveAt, missedBy, yearsText, titleOf, relatedTo,
-        quizSlots, quizPlan, chronologyLayout, leadHtml, leadLabel, explainHtml, mount, hintTimeline,
+        quizSlots, quizPlan, chronologyLayout, leadHtml, leadLabel, hasThumbs, choiceThumb, explainHtml, mount, hintTimeline,
         get index() { return index; }
     };
     return api;

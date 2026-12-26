@@ -423,7 +423,7 @@
             icon: 'map',
             frame: 'border-sky-200 bg-sky-200 dark:border-slate-700 dark:bg-sky-950',
             // Výřez mapy regionu (celý stát) je známý až po načtení dat – do té doby bez čísla
-            corner: (spec) => spec.regional && !spec.measured ? '↔ …' : `↔ ${formatDistance(mapWidthKm(spec))}`,
+            corner: (spec) => spec.regional && !spec.measured ? '↔' : `↔ ${formatDistance(mapWidthKm(spec))}`,
             describe: (spec) => spec.regional && !spec.measured ? `Slepá mapa bez popisků. ${spec.label}.`
                 : `Slepá mapa bez popisků. ${spec.label}, výřez je široký asi ${formatDistance(mapWidthKm(spec))}.`,
             render: renderMap

@@ -114,7 +114,7 @@ test('mytologie: otázka na protějšek – Zeus a Jupiter, Apollón bez protěj
     const hints = mytologie.hints(zeus, ctx, 'counterpart');
     assert.deepEqual(hints.map(step => step.label), ['oblast a symboly', 'rodina v římské mytologii', 'první písmeno']);
     assert.deepEqual(hints[1].facts[0], { label: 'Rodiče', value: 'Saturn a Ops' });
-    assert.equal(hints[2].facts[0].value, 'J…');
+    assert.equal(hints[2].facts[0].value, 'J');
     // Hráč napsal jiného římského boha
     assert.deepEqual(mytologie.findAnswer('counterpart', 'Neptun', zeus, ctx), { topic: 'mytologie', id: find('Neptun').q });
 });

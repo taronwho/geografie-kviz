@@ -592,15 +592,17 @@
             </div>`;
     };
 
-    // Verdikt výsledku: sova, slova podle bodů a XP
+    // Verdikt výsledku: sova, slova podle bodů a XP; ui.verdict = kompaktní rámeček Kvízu dne (app.js denniVerdict)
     const verdictHtml = (round, ui, good, partial, bad, line) => {
         const ok = round.correct;
         const tone = ok ? 'text-emerald-800 dark:text-emerald-300' : 'text-rose-800 dark:text-rose-300';
+        const title = `${round.gaveUp ? 'Tentokrát bez odpovědi' : ok ? (partial ? partial : good) : bad}${ok ? ` +${formatPoints(round.points)}` : ''}`;
+        if (ui.verdict) return ui.verdict({ ok, title, note: line });
         return `
             <div data-verdict tabindex="-1" class="flex items-center gap-3 rounded-2xl border px-4 py-3 outline-none ${ok ? 'border-emerald-200 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-900/30' : 'border-rose-200 bg-rose-50 dark:border-rose-800 dark:bg-rose-900/30'}">
                 ${ui.art(ok ? 'sova-radost' : 'sova-smutek', 'h-[4.5rem] w-[4.5rem] -my-3')}
                 <div class="min-w-0">
-                    <p class="font-black ${ok ? 'text-emerald-800 dark:text-emerald-200' : 'text-rose-800 dark:text-rose-200'}">${escapeHtml(round.gaveUp ? 'Tentokrát bez odpovědi' : ok ? (partial ? partial : good) : bad)}${ok ? ` +${escapeHtml(formatPoints(round.points))}` : ''}</p>
+                    <p class="font-black ${ok ? 'text-emerald-800 dark:text-emerald-200' : 'text-rose-800 dark:text-rose-200'}">${escapeHtml(title)}</p>
                     ${line ? `<p class="text-sm ${tone}">${escapeHtml(line)}</p>` : ''}
                     ${ui.xpLine(round.xp, tone)}
                 </div>
@@ -633,14 +635,14 @@
                     : `<span class="inline-flex items-center gap-0.5 text-[11px] font-black text-rose-700 dark:text-rose-300"><i data-lucide="x" class="h-3.5 w-3.5"></i> tvoje ${mine + 1}.</span>`;
                 return `
                     <li>
-                        <button type="button" data-action="item-info" data-topic="${escapeHtml(data.topic)}" data-id="${escapeHtml(row.id)}" aria-label="${escapeHtml(`${position + 1}. ${row.name}, ${row.label}${answered ? (right ? ', na správném místě' : `, ty jsi dal ${mine + 1}. místo`) : ''}. Klepnutím zobrazíš popis.`)}" class="flex min-h-[3.25rem] w-full items-center gap-2.5 rounded-2xl border-2 px-2.5 py-1.5 text-left transition-colors ${!answered ? 'border-slate-200 bg-white dark:border-slate-600 dark:bg-slate-700' : right ? 'border-emerald-300 bg-emerald-50 dark:border-emerald-700 dark:bg-emerald-900/30' : 'border-rose-200 bg-rose-50 dark:border-rose-800 dark:bg-rose-900/25'}">
-                            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-black text-white ${solidOf(ui.style)}" aria-hidden="true">${position + 1}</span>
-                            ${thumb(row.photo, 'h-9 w-9', row.name)}
+                        <button type="button" data-action="item-info" data-topic="${escapeHtml(data.topic)}" data-id="${escapeHtml(row.id)}" aria-label="${escapeHtml(`${position + 1}. ${row.name}, ${row.label}${answered ? (right ? ', na správném místě' : `, tvoje ${mine + 1}. místo`) : ''}. Klepnutím zobrazíš popis.`)}" class="flex min-h-[3.25rem] w-full items-center gap-2.5 rounded-2xl border-2 px-2.5 py-1.5 text-left transition-colors short:min-h-[2.75rem] short:gap-2 short:px-2 short:py-0.5 ${!answered ? 'border-slate-200 bg-white dark:border-slate-600 dark:bg-slate-700' : right ? 'border-emerald-300 bg-emerald-50 dark:border-emerald-700 dark:bg-emerald-900/30' : 'border-rose-200 bg-rose-50 dark:border-rose-800 dark:bg-rose-900/25'}">
+                            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-black text-white short:h-6 short:w-6 short:text-[13px] ${solidOf(ui.style)}" aria-hidden="true">${position + 1}</span>
+                            ${thumb(row.photo, 'h-9 w-9 short:h-8 short:w-8', row.name)}
                             <span class="min-w-0 flex-1">
-                                <span class="block wrap-anywhere break-words text-[15px] font-bold leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(row.name)}</span>
-                                ${row.detail ? `<span class="block wrap-anywhere text-xs font-semibold text-slate-500 dark:text-slate-300">${escapeHtml(row.detail)}</span>` : ''}
+                                <span class="block wrap-anywhere break-words text-[15px] font-bold leading-tight text-slate-800 short:text-[14px] dark:text-slate-100">${escapeHtml(row.name)}</span>
+                                ${row.detail ? `<span class="block wrap-anywhere text-xs font-semibold leading-tight text-slate-500 short:text-[11px] dark:text-slate-300">${escapeHtml(row.detail)}</span>` : ''}
                             </span>
-                            <span class="flex shrink-0 flex-col items-end" aria-hidden="true">
+                            <span class="flex shrink-0 flex-col items-end leading-tight" aria-hidden="true">
                                 <span class="text-sm font-black tabular-nums text-slate-800 dark:text-slate-100">${escapeHtml(row.label)}</span>
                                 ${mark}
                             </span>
@@ -649,12 +651,12 @@
             }).join('');
             return `
             <div class="fade-in flex min-h-full w-full flex-col bg-slate-50 dark:bg-slate-900" data-numeric-result="order">
-                <div class="flex flex-grow flex-col gap-4 p-4">
+                <div class="flex flex-grow flex-col gap-4 p-4 short:gap-2 short:p-3">
                     ${verdictHtml(round, ui, 'Správně!', score.base === MAX_BASE ? '' : 'Skoro!', 'Pořadí nesedí', line)}
-                    <section data-photo-group class="${ui.card} p-3">
-                        <div class="mb-1 flex items-center justify-between gap-2"><h3 class="${ui.cardTitle}"><i data-lucide="hash" class="h-4 w-4 ${ui.style.text}"></i> Správné pořadí</h3>${PHOTO_SLOT}</div>
-                        <p class="mb-2.5 text-sm font-semibold text-slate-600 dark:text-slate-300">${escapeHtml(n.title)} · ${escapeHtml(n.detail)}</p>
-                        <ol class="flex flex-col gap-2">${rows}</ol>
+                    <section data-photo-group class="${ui.card} p-3 short:p-2">
+                        <div class="mb-1 flex items-center justify-between gap-2 short:px-1"><h3 class="${ui.cardTitle}"><i data-lucide="hash" class="h-4 w-4 ${ui.style.text}"></i> Správné pořadí</h3>${PHOTO_SLOT}</div>
+                        <p class="mb-2.5 text-sm font-semibold text-slate-600 short:sr-only dark:text-slate-300">${escapeHtml(n.title)} · ${escapeHtml(n.detail)}</p>
+                        <ol class="flex flex-col gap-2 short:gap-1">${rows}</ol>
                         <p class="mt-2.5 text-xs font-semibold text-slate-500 dark:text-slate-400">Klepnutím na položku se o ní dozvíš víc. Body: celé pořadí ${formatPoints(pointsFor(MAX_BASE, ui.variant))}, jedna prohozená sousední dvojice ${formatPoints(pointsFor(2, ui.variant))}.</p>
                     </section>
             ${footerHtml(ui)}`;

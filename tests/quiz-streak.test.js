@@ -159,7 +159,7 @@ test('bez záznamu: dny před prvním známým kvízem, a když se účet přihl
     assert.equal(failed.statusOf('2026-11-21'), 'unknown', 'řádky účtu se při chybě nepoužijí a den se neoznačí jako vynechaný');
     assert.equal(QS.dayDetail(failed, '2026-11-21').text, 'bez záznamu, účet se nenačetl');
     const loading = QS.build({ today: TODAY, local, account: 'loading' });
-    assert.equal(QS.dayDetail(loading, '2026-11-22').text, 'načítám účet…');
+    assert.equal(QS.dayDetail(loading, '2026-11-22').text, 'načítám účet');
     const empty = QS.build({ today: TODAY, account: 'ok', server: [] });
     assert.equal(empty.current, 0);
     assert.equal(empty.statusOf('2026-11-25'), 'unknown');

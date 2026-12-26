@@ -264,7 +264,7 @@ test('oprava položky od data (pu, quiz-core itemsAsOf): Svatá rodina se svatou
     assert.equal(oldItem.pu, undefined);
     // Stejné pořadí polí položky jako před opravou, ostatní položky beze změny
     assert.deepEqual(Object.keys(oldItem), Object.keys(item).filter(key => key !== 'pu'));
-    assert.ok(old.every((entry, i) => entry === items[i] || entry.q === 'Q563727' || items[i].ku || items[i].ks || items[i].xs));
+    assert.ok(old.every((entry, i) => entry === items[i] || entry.q === 'Q563727' || items[i].ku || items[i].ks || items[i].xs || items[i].pu));
     assert.equal(core.itemsAsOf(items, fixDay).find(entry => entry.q === 'Q563727'), item);
     assert.equal(core.itemsAsOf(items, Chain.addDays(fixDay, -1)), old, 'mezipaměť');
 });

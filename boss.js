@@ -160,7 +160,7 @@
             hit: ['Ó! Falešný tón… u mě!', 'Au! Praskla mi struna!', 'Taktovka mi vyletěla z ruky!'],
             taunt: {
                 1: ['Falešný tón! Až mi zabrněla taktovka.', 'Ne, ne, ne! Tohle neznělo ani jako kočičí koncert.', 'Chyba! Tak se nehraje ani na hřebenu.'],
-                2: ['Hm… ještě že ta chyba zazněla potichu…', 'Takt drží, takt drží… snad.'],
+                2: ['Hm… ještě že ta chyba zazněla potichu.', 'Takt drží, takt drží… snad.'],
                 3: ['Chyba! Konečně trochu harmonie pro starého maestra!', 'Hrajte dál, hrajte! Finále ještě nezaznělo!']
             },
             stage: {
@@ -185,7 +185,7 @@
             },
             stage: {
                 2: ['Au! Na hlavu mi přistálo hnízdo i s kosem!', 'Ztrácím listí… a to ještě není podzim!'],
-                3: ['Vadnu… potřebuju trochu deště…', 'Tohle je podzim mého bossování…']
+                3: ['Vadnu… potřebuju trochu deště.', 'Tohle je podzim mého bossování.']
             },
             defeat: ['Padám jako starý dub… Tvoje znalost přírody je obdivuhodná.', 'Dobrá, dobrá. Les se ti klaní. A houby taky.'],
             win: ['Les zůstává můj. Přijď znovu, až vyrosteš jako houba po dešti!', 'Klid a mír. Tentokrát vítězí druid a jeho houby.']
@@ -200,7 +200,7 @@
             hit: ['Au! Blesk do vlastní brady!', 'Při Diových fousech, zásah!', 'Hrom do mě udeřil!'],
             taunt: {
                 1: ['Cha! Tohle ví na Olympu každá nymfa!', 'Bum! Blesk do špatné odpovědi!', 'Ha! I Pegas by to věděl, a ten myslí kopyty.'],
-                2: ['Hm… hrom… to byl jen takový malý hromeček…', 'Uf, ještě že se nebe na chvilku vyjasnilo.'],
+                2: ['Hm… hrom… to byl jen takový malý hromeček.', 'Uf, ještě že se nebe na chvilku vyjasnilo.'],
                 3: ['Chyba! Ó Die, děkuji ti! Ještě mám jeden blesk v rukávu!', 'Ha! Olymp se ještě nezřítil!']
             },
             stage: {
@@ -225,7 +225,7 @@
             },
             stage: {
                 2: ['Au! Kdo přepsal scénář?! Tohle tam nebylo!', 'Můj baret je zmačkaný! Tohle je skandál!'],
-                3: ['Dochází nám film… a mně dech…', 'Tohle má být finále? Ne! Chci jiný konec!']
+                3: ['Dochází nám film… a mně dech.', 'Tohle má být finále? Ne! Chci jiný konec!']
             },
             defeat: ['Střih! Konec! Tohle drama vyhrála hlavní hvězda. Oscar je tvůj!', 'Padá opona… Bravo! Takový konec bych nenatočil ani já.'],
             win: ['Střih! Šťastný konec pro režiséra. Zkus to znovu, natočíme pokračování!', 'A je to v plechovce! Dnes vítězí režie.']
@@ -817,7 +817,7 @@
             </div>`;
         }
         if (!stats) {
-            return `<div data-boss-community="${loading ? 'loading' : 'off'}" class="rounded-2xl bg-black/30 px-3 py-2 text-[12px] font-semibold text-white/85 ring-1 ring-white/15">${loading ? 'Načítám, jak si vedou ostatní…' : 'Společná lišta hráčů teď není k dispozici.'}</div>`;
+            return `<div data-boss-community="${loading ? 'loading' : 'off'}" class="rounded-2xl bg-black/30 px-3 py-2 text-[12px] font-semibold text-white/85 ring-1 ring-white/15">${loading ? 'Načítám, jak si vedou ostatní' : 'Společná lišta hráčů teď není k dispozici.'}</div>`;
         }
         const percent = stats.players ? Math.round(100 * stats.defeated / stats.players) : 0;
         const reached = communityReached(stats);

@@ -913,7 +913,7 @@
             ui.kind = 'game';
             ui.gameId = id;
             deps.enter();
-            app.innerHTML = `<div class="flex min-h-full flex-col items-center justify-center gap-3 p-6 text-center"><img src="icons/topics/${esc(C.ART.card)}.webp" alt="" class="bob h-20 w-20 object-contain"><p class="text-sm font-bold text-slate-600 dark:text-slate-300">Rozbaluji mapu…</p></div>`;
+            app.innerHTML = `<div class="flex min-h-full flex-col items-center justify-center gap-3 p-6 text-center"><img src="icons/topics/${esc(C.ART.card)}.webp" alt="" class="bob h-20 w-20 object-contain"><p class="text-sm font-bold text-slate-600 dark:text-slate-300">Rozbaluji mapu</p></div>`;
             try {
                 const sentAt = Date.now();
                 const state = await Social.conquestState(id);
@@ -1472,7 +1472,7 @@
             const target = game.selected;
             const move = { kind, target, source: kind === 'attack' ? (source || C.sourcesFor(game.view, target)[0] || null) : null, phase: 'loading', answered: null };
             game.move = move;
-            fillSheet('<div class="cq-sheet rounded-t-2xl p-4 text-center text-sm font-bold text-slate-600 dark:text-slate-300" role="status">Připravuji otázku…</div>');
+            fillSheet('<div class="cq-sheet rounded-t-2xl p-4 text-center text-sm font-bold text-slate-600 dark:text-slate-300" role="status">Připravuji otázku</div>');
             let question = null;
             // Stavby (blok 41: strážní věž, důl) dostanou stejnou otázku jako opevnění, chystá se už při otevření listu
             try { question = await prepare(target, kind === 'attack' ? 'attack' : 'fortify'); } catch (error) { question = null; }
@@ -1937,7 +1937,7 @@
             const defend = Boolean(siege.can_defend);
             const move = { kind: 'attack', target, source: defend ? null : C.sourcesFor(game.view, target)[0] || null, phase: 'loading', answered: null, battle: true, defend };
             game.move = move;
-            fillSheet(`<div class="cq-sheet rounded-t-2xl p-4 text-center text-sm font-bold text-slate-600 dark:text-slate-300" role="status">${defend ? 'Bráníš území…' : 'Vstupuješ do bitvy…'}</div>`);
+            fillSheet(`<div class="cq-sheet rounded-t-2xl p-4 text-center text-sm font-bold text-slate-600 dark:text-slate-300" role="status">${defend ? 'Bráníš území' : 'Vstupuješ do bitvy'}</div>`);
             showMoveFx(move);
             // Bitva bota (blok 42) zatím otázku nemá: kdo se přidá první, pošle ji (připraví se jako u útoku na to území)
             let question = null;
@@ -1966,7 +1966,7 @@
             const mineRow = siege.participants.find(player => player.me) || {};
             const move = { kind: 'attack', target: territory, source: mineRow.source || C.sourcesFor(game.view, territory)[0] || null, phase: 'loading', answered: null, battle: true };
             game.move = move;
-            fillSheet('<div class="cq-sheet rounded-t-2xl p-4 text-center text-sm font-bold text-slate-600 dark:text-slate-300" role="status">Vracíš se do bitvy…</div>');
+            fillSheet('<div class="cq-sheet rounded-t-2xl p-4 text-center text-sm font-bold text-slate-600 dark:text-slate-300" role="status">Vracíš se do bitvy</div>');
             showMoveFx(move);
             let res;
             try { res = await serverCall(() => Social.conquestSiegeStatus(siege.id)); } catch (error) { failBattle(move, error, 'Bitvu se nepodařilo načíst.'); return; }

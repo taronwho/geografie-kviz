@@ -2814,7 +2814,7 @@
                 <button type="button" data-action="conquest-invite" data-game="${esc(invite.id)}" data-cta class="${HOME_CTA}"><i data-lucide="user-plus" class="h-4 w-4 shrink-0"></i><span data-cta-label class="min-w-0 flex-1 text-center">Přidat se</span></button>
             </div>`;
         }
-        const text = loading && !games ? 'Načítám hry…' : waiting.length ? (waiting.length === 1 ? 'Tvoje hra čeká na další hráče' : `Tvoje hry čekají na další hráče (${waiting.length})`) : 'Najdi hru nebo založ vlastní';
+        const text = loading && !games ? 'Načítám hry' : waiting.length ? (waiting.length === 1 ? 'Tvoje hra čeká na další hráče' : `Tvoje hry čekají na další hráče (${waiting.length})`) : 'Najdi hru nebo založ vlastní';
         return `<div id="conquest-card" class="flex items-center gap-2.5 ${HOME_CARD} cq-card-paper p-2 pr-3 max-[379px]:pr-2.5">
             <button type="button" data-action="conquest-open" class="flex min-w-0 flex-1 items-center gap-2.5 text-left">
                 ${art(ART.card, 'h-11 w-11 -my-1')}${head}<span class="wrap-anywhere text-[12px] font-bold text-slate-600 dark:text-slate-300">${esc(text)}</span></span>
@@ -2840,7 +2840,7 @@
             const from = invites[0] && invites[0].invited_by && invites[0].invited_by.display_name;
             html = esc(count === 1 ? (from ? `Zve tě ${from}` : 'Máš pozvánku do hry') : `Pozvánky do her: ${count}`);
         } else {
-            html = esc(loading && !games ? 'Načítám hry…' : waiting.length ? (waiting.length === 1 ? 'Tvoje hra čeká na další hráče' : `Tvoje hry čekají na další hráče (${waiting.length})`) : 'Najdi hru nebo založ vlastní');
+            html = esc(loading && !games ? 'Načítám hry' : waiting.length ? (waiting.length === 1 ? 'Tvoje hra čeká na další hráče' : `Tvoje hry čekají na další hráče (${waiting.length})`) : 'Najdi hru nebo založ vlastní');
         }
         return { html, badge: count + movable, waits: count > 0 || movable > 0 };
     };
@@ -2952,7 +2952,7 @@
         // Pozvánky nahoře, pod nimi pruh pomůcek (blok 30) a kolik her s odměnou dnes zbývá (schéma 109, jinak null); rada bez her jen tehdy, když nečeká ani pozvánka
         const invited = invitesHtml(invites, { maps, avatar });
         const top = invited + itemsStripHtml(items) + Odmena.leftHtml(rewardsLeft);
-        if (games === null) return `${top}${note(error || 'Načítám tvoje hry…', 'sova-ceka')}`;
+        if (games === null) return `${top}${note(error || 'Načítám tvoje hry', 'sova-ceka')}`;
         if (!games.length) return `${top}${invited ? '' : note('Zatím nehraješ žádnou hru. Přidej se k Rychlé hře v Lobby, nebo založ vlastní.', 'sova-dalekohled')}
             <div class="grid grid-cols-2 gap-2"><button type="button" data-cq-tab="lobby" class="${BRAND_BUTTON}"><i data-lucide="users" class="h-4 w-4"></i> Lobby</button><button type="button" data-cq-tab="create" class="${LIGHT_BUTTON}"><i data-lucide="plus" class="h-4 w-4"></i> Založit hru</button></div>${codeRow()}`;
         const { list, more } = orderedGames(games, finishedLimit);
@@ -2960,7 +2960,7 @@
         return `${top}<ul class="flex flex-col gap-1.5">${list.map(game => gameRowHtml(game, { maps, now, mine: true })).join('')}${loader}</ul>${codeRow()}`;
     };
     const lobbyHtml = ({ games, maps, now, error = '' }) => {
-        if (games === null) return note(error || 'Načítám lobby…', 'sova-ceka');
+        if (games === null) return note(error || 'Načítám lobby', 'sova-ceka');
         const open = games.filter(game => !game.mine);
         return `${open.length ? `<ul class="flex flex-col gap-1.5">${open.map(game => gameRowHtml(game, { maps, now })).join('')}</ul>` : note('Teď tu žádná otevřená hra není. Založ vlastní a počkej na ostatní.', 'sova-ceka')}${codeRow()}`;
     };
@@ -3053,7 +3053,7 @@
                     <output class="text-[15px] font-black leading-none" data-cq-bot-count="${level.id}">${now[level.id]}</output>
                     <button type="button" data-cq-bot-step="${level.id}" data-delta="-1" ${now[level.id] <= 0 ? 'disabled' : ''} class="flex h-7 w-9 items-center justify-center rounded-b-xl disabled:opacity-30" aria-label="${esc(level.name)}: méně"><i data-lucide="minus" class="h-4 w-4"></i></button></span></li>`).join('')}</ul>
             <p class="flex items-center justify-between gap-2 px-0.5 text-[12px] font-bold text-slate-600 dark:text-slate-300"><span data-cq-bots-room>${max > 0 ? `Místa pro boty: ${total}/${max}${friends ? `, pozvaní: ${friends}` : ''}` : friends ? 'Volná místa čekají na pozvané přátele.' : 'Pro boty už tu není místo.'}</span><span class="cq-xp-share shrink-0 rounded-full px-2 py-0.5 font-black" data-cq-bots-xp>XP za hru: ${share} %</span></p>
-            <button type="button" data-cq-bots-done ${busy || (lobby && !total) ? 'disabled' : ''} class="${GOLD_BUTTON} w-full py-2.5 text-[15px]"><i data-lucide="${lobby ? 'user-plus' : 'check'}" class="h-5 w-5"></i> ${lobby ? (busy ? 'Přidávám…' : total > 1 ? `Přidat boty (${total})` : 'Přidat bota') : 'Hotovo'}</button>
+            <button type="button" data-cq-bots-done ${busy || (lobby && !total) ? 'disabled' : ''} class="${GOLD_BUTTON} w-full py-2.5 text-[15px]"><i data-lucide="${lobby ? 'user-plus' : 'check'}" class="h-5 w-5"></i> ${lobby ? (busy ? 'Přidávám' : total > 1 ? `Přidat boty (${total})` : 'Přidat bota') : 'Hotovo'}</button>
             ${error ? `<p class="text-[13px] font-semibold text-rose-700 dark:text-rose-400" role="status">${esc(error)}</p>` : ''}
         </div>`;
     };
@@ -3115,7 +3115,7 @@
                 ${Odmena.noteHtml(note, 'col-span-2')}
             </section>
             <div class="grid ${invitable ? 'grid-cols-2' : 'grid-cols-1'} gap-1.5">${lookRow(draft, invitable)}${invitable ? inviteRow(invites, avatar) : ''}</div>
-            <button type="submit" ${busy ? 'disabled' : ''} class="${GOLD_BUTTON} cq-create-go sticky bottom-1 z-10 w-full py-2.5 text-[15px] short:py-2"><i data-lucide="flag" class="h-5 w-5"></i> ${busy ? 'Zakládám…' : 'Založit hru'}</button>
+            <button type="submit" ${busy ? 'disabled' : ''} class="${GOLD_BUTTON} cq-create-go sticky bottom-1 z-10 w-full py-2.5 text-[15px] short:py-2"><i data-lucide="flag" class="h-5 w-5"></i> ${busy ? 'Zakládám' : 'Založit hru'}</button>
             ${error ? `<p class="text-[13px] font-semibold text-rose-700 dark:text-rose-400" role="status">${esc(error)}</p>` : ''}
         </form>`;
     };
@@ -3255,7 +3255,7 @@
         const count = chosen.size;
         const any = Boolean(friends && friends.length);
         let list;
-        if (loading) list = '<p class="px-1 py-5 text-center text-[13px] font-semibold text-amber-900/75 dark:text-gold-200/80">Načítám přátele…</p>';
+        if (loading) list = '<p class="px-1 py-5 text-center text-[13px] font-semibold text-amber-900/75 dark:text-gold-200/80">Načítám přátele</p>';
         else if (!friends) list = `<div class="flex items-center gap-3 px-1">${art('sova-ceka', 'h-12 w-12')}<p class="min-w-0 text-[13px] font-semibold leading-snug text-slate-700 dark:text-slate-200">Přátele se nepodařilo načíst. Zkontroluj připojení a zkus to znovu.</p></div>`;
         else if (!any) list = `<div data-cq-no-friends class="flex items-center gap-3 px-1">${art('sova-dalekohled', 'h-12 w-12')}<p class="min-w-0 text-[13px] font-semibold leading-snug text-slate-700 dark:text-slate-200">Zatím nemáš přátele. Najdeš je na záložce Soupeři: u Přátel klepni na plus.</p></div>`;
         else list = `<ul data-cq-friend-list role="group" aria-label="Přátelé" class="-mx-1 flex max-h-[min(19rem,46dvh)] flex-col gap-1 overflow-y-auto px-1 py-0.5">${friends.map(friend => {
@@ -3272,7 +3272,7 @@
         return `<div class="cq-look cq-card-paper flex flex-col gap-2 rounded-2xl p-2.5" data-cq-invite-picker>
             ${hint ? `<p data-cq-invite-hint class="px-1 text-[12px] font-bold leading-snug text-amber-900/85 dark:text-gold-200/85">${esc(hint)}</p>` : ''}
             ${list}
-            ${any && !loading ? `<button type="button" data-cq="invite-done" ${busy || (!create && !count) ? 'disabled' : ''} class="${GOLD_BUTTON} w-full py-2.5 text-[15px]"><i data-lucide="${count ? 'send' : 'check'}" class="h-5 w-5"></i> ${busy ? 'Posílám pozvánky…' : label}</button>` : ''}
+            ${any && !loading ? `<button type="button" data-cq="invite-done" ${busy || (!create && !count) ? 'disabled' : ''} class="${GOLD_BUTTON} w-full py-2.5 text-[15px]"><i data-lucide="${count ? 'send' : 'check'}" class="h-5 w-5"></i> ${busy ? 'Posílám pozvánky' : label}</button>` : ''}
             ${error ? `<p class="text-[13px] font-semibold text-rose-700 dark:text-rose-400" role="status">${esc(error)}</p>` : ''}
         </div>`;
     };

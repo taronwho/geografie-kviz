@@ -33,7 +33,7 @@ const clean = (html, label) => {
 };
 
 test('okno Pozvat přátele: načítání, chyba, bez přátel rada, seznam s obrázky; kdo hraje nebo je pozvaný, nejde vybrat; limit volných míst', () => {
-    assert.match(text(C.friendsPickerHtml({ loading: true })), /Načítám přátele…/);
+    assert.match(text(C.friendsPickerHtml({ loading: true })), /Načítám přátele/);
     assert.match(text(C.friendsPickerHtml({ friends: null })), /Přátele se nepodařilo načíst/);
     const none = C.friendsPickerHtml({ friends: [], limit: 3, create: true });
     assert.match(text(none), /^Zatím nemáš přátele\. Najdeš je na záložce Soupeři: u Přátel klepni na plus\.$/);
@@ -62,7 +62,7 @@ test('okno Pozvat přátele: načítání, chyba, bez přátel rada, seznam s ob
     assert.match(lobby, /data-cq="invite-done" disabled/);
     assert.match(text(lobby), /Volná místa: 1\. Vyber, koho pozveš\./);
     assert.match(text(C.friendsPickerHtml({ friends, limit: 0, invited: ['u-2', 'u-3'] })), /Volná místa ve hře už čekají na pozvané přátele\./);
-    assert.match(text(C.friendsPickerHtml({ friends, limit: 1, selected: ['u-4'], busy: true })), /Posílám pozvánky…/);
+    assert.match(text(C.friendsPickerHtml({ friends, limit: 1, selected: ['u-4'], busy: true })), /Posílám pozvánky/);
     assert.match(text(C.friendsPickerHtml({ friends, limit: 1, error: 'Pozvat můžeš jen své přátele.' })), /Pozvat můžeš jen své přátele\./);
 });
 

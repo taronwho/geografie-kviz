@@ -10,7 +10,7 @@
 
     const { censorName, displayName, normalizeAnswer, shuffle, isRealPhoto, isAnswerMatch, nameAnswers, mergeCensored } = core;
 
-    const PERSON = { question: 'Kdo je to?', placeholder: 'Napiš jméno…', sort: { by: 'name' } };
+    const PERSON = { question: 'Kdo to je?', placeholder: 'Napiš jméno…', sort: { by: 'name' } };
     const CATEGORIES = [
         { key: 'recka', label: 'Řecká a římská mytologie', one: 'postava', icon: 'zap', ...PERSON },
         { key: 'egyptska', label: 'Egyptská mytologie', one: 'postava', icon: 'pyramid', ...PERSON },
@@ -25,7 +25,7 @@
         { key: 'predmety', label: 'Bájná místa a předměty', one: 'místo či předmět', icon: 'compass', question: 'Co je to?', placeholder: 'Napiš název…', sort: { by: 'name' } },
         // Rozšíření (scripts/lib/mytologie-rozsireni.mjs): náboženství, světci a záhady
         { key: 'nabozenstvi', label: 'Náboženství', one: 'náboženský pojem', icon: 'sun-moon', question: 'Co je to?', placeholder: 'Napiš název…', sort: { by: 'name' } },
-        { key: 'svetci', label: 'Světci a světice', one: 'světec', icon: 'cross', question: 'Kdo je to?', placeholder: 'Napiš jméno…', sort: { by: 'name' } },
+        { key: 'svetci', label: 'Světci a světice', one: 'světec', icon: 'cross', question: 'Kdo to je?', placeholder: 'Napiš jméno…', sort: { by: 'name' } },
         { key: 'zahady', label: 'Záhady a legendy', one: 'záhada', icon: 'search', question: 'Co je to?', placeholder: 'Napiš název…', sort: { by: 'name' } }
     ];
     const EXTRA = new Set(['nabozenstvi', 'svetci', 'zahady']);
@@ -58,7 +58,7 @@
     // Slova, která v popisu prozradí mytologii (řecký, Olymp, faraon, Edda, Slované…), i jména národů (Babyloňané, Egypťané, Číňané)
     const MYTH_WORDS = /(?<![\p{L}\d])(?:staro|pra)?(?:řeck|římsk|helén|antick|egyp[tť]|babyl|japon|Čí[nň]|Ind(?:ové|ů|ům)|hindu|asy[rř]|May(?:ové|ů|ům)|féni|akka[dď]|severs|germán|skandináv|nordick|norsk|islandsk|vikin|slovan|olymp|Řím|Řek(?:ové|ů|ům)|Egypt|Edd|Ásgard|Ás[ouy]|Vanov|faraon|Slovan|Nil|Thé[bv]|Memfi|Heliopol|Valhal|Walhal|Ragnar|Ygg|Midgard|Atén|Athén|Trój|Homér|Hésiod|Ovid|Vergil|indick|Indi[eiíe]|hinduis|védsk|keltsk|Kelt|irsk|Irsk|velšsk|artuš|Artuš|Camelot|japonsk|Japonsk|šintoi|čínsk|Čín|taoi|mezopotám|sumer|akkad|babylon|babylón|asyrsk|aztéc|Azték|Aztéc|mayš|maysk|májsk|Maj(?:ové|ů)|inck|Ink(?:ové|ů|a|y|ou)|persk|perš|Persi|zoroastr|kanaán|Kanaán|fénick|biblick|Bibl|křesťan|židovsk|abrahám|islám|Jeruzalém|Eden|judais|kabal|džinis|buddh|muslim|konfuci|galsk|Gal(?:ové|ů)|Galie|íránsk|Írán|ugarit|hebrej|Izrael|izraelsk|sumersk|Babylón|Asýri|Ninive|Uruk|Ur\b|Andy|andsk|Peru|Mexik|Tenochtitl|Yucatán|Tibet|tibetsk|Nepál|Srí|Kambodž|Angkor)\p{L}*/giu;
 
-    // Jak často se místo „Kdo je to?“ ptáme na protějšek (u klasických dvojic) nebo na mytologii
+    // Jak často se místo „Kdo to je?“ ptáme na protějšek (u klasických dvojic) nebo na mytologii
     const COUNTERPART_QUIZ_SHARE = 0.35;
     const MYTH_QUIZ_SHARE = 0.2;
 
@@ -224,7 +224,7 @@
             return [
                 step(attributeFacts(item), 'oblast a symboly', 'sparkles'),
                 step(familyFacts(item, family), `rodina v ${sideLabel(f(item).cpk)} mytologii`, 'users'),
-                step([{ label: 'Začíná na', value: `${answer.charAt(0)}…` }, { label: 'Počet písmen', value: String(answer.replace(/\s/g, '').length) }], 'první písmeno', 'type')
+                step([{ label: 'Začíná na', value: answer.charAt(0) }, { label: 'Počet písmen', value: String(answer.replace(/\s/g, '').length) }], 'první písmeno', 'type')
             ];
         }
         if (type === 'myth') {
@@ -254,13 +254,13 @@
         },
         svetci: {
             'světec': 'Který světec je to?', 'světice': 'Která světice je to?', 'apoštol': 'Který apoštol je to?', 'evangelista': 'Který evangelista je to?',
-            'světci': 'Kteří světci to jsou?', 'blahoslavený': 'Kdo je to?'
+            'světci': 'Kteří světci to jsou?', 'blahoslavený': 'Kdo to je?'
         },
         zahady: {
             'kryptid': 'Který tajemný tvor to je?', 'ztracená země': 'Která bájná země to je?', 'záhadné místo': 'Které záhadné místo to je?',
             'záhadný jev': 'Který záhadný jev to je?', 'teorie': 'O jakou teorii jde?', 'záhadná událost': 'Která záhadná událost to je?',
             'loď duchů': 'Která loď duchů to je?', 'záhadný předmět': 'Který záhadný předmět to je?', 'nerozluštěné písmo': 'Které nerozluštěné písmo to je?',
-            'legendární postava': 'Kdo je to?', 'záhadná osobnost': 'Kdo je to?', 'legendární bytost': 'Co je to za bytost?', 'tajná společnost': 'Která tajná společnost to je?'
+            'legendární postava': 'Kdo to je?', 'záhadná osobnost': 'Kdo to je?', 'legendární bytost': 'Co je to za bytost?', 'tajná společnost': 'Která tajná společnost to je?'
         }
     };
     // Fakt, který odpověď prozradí: slovo (aspoň čtyři písmena), které začíná stejně jako slovo jména (Luteránství – Martin Luther,
@@ -322,7 +322,7 @@
     // U světců první písmeno jména za „Svatý“ (všechny možnosti začínají stejně)
     const nameShapeHint = (item) => {
         const saint = /^(Svat[ýáí]) (\p{L})/u.exec(item.n);
-        if (saint) return step([{ label: 'Jméno', value: `${saint[1]} ${saint[2].toUpperCase()}…` }], 'první písmeno', 'type');
+        if (saint) return step([{ label: 'Jméno', value: `${saint[1]} ${saint[2].toUpperCase()}.` }], 'první písmeno', 'type');
         const words = item.n.trim().split(/\s+/).length;
         return step([{ label: 'Název', value: `${words} ${words === 1 ? 'slovo' : words < 5 ? 'slova' : 'slov'}, začíná na ${item.n.charAt(0).toUpperCase()}` }], 'tvar názvu', 'type');
     };
@@ -480,7 +480,7 @@
         dataFile: 'data/mytologie.json',
         subtitleIcon: 'book-open',
         words: {
-            question: 'Kdo je to?',
+            question: 'Kdo to je?',
             one: 'postava',
             next: 'Další postava',
             atlas: 'Atlas mýtů a pověstí',

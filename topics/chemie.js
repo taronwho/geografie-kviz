@@ -62,6 +62,19 @@
     const METALS = /^(Li|Na|K|Rb|Cs|Be|Mg|Ca|Sr|Ba|Al|Fe|Cu|Zn|Ag|Au|Hg|Pb|Sn|Mn|Cr|Ni|Co|Ti)$/;
     // Anorganická látka s kyslíkem před dalším prvkem (O₂Pb, O₄PbS, H₂O₄Se) je také Hillův zápis – obvykle PbO₂, PbSO₄, H₂SeO₄
     const oxygenFirst = (symbols) => !symbols.includes('C') && symbols.includes('O') && symbols.slice(symbols.indexOf('O') + 1).some(symbol => !/^(H|O|F)$/.test(symbol));
+    // Otázka podle druhu: mezi pojmy a reakcemi jsou i přístroje, látky a skupiny látek (Penicilin není „pojem nebo metoda“)
+    const GROUP_WORD = /(?:oly|ery|ony|aminy|amidy|yny|eny|ydy|oidy|idy|aridy|any|áty|loviny)$/u;
+    const DEVICES = new Set(['Hustoměr', 'Kalorimetr', 'Galvanický článek', 'Autokláv', 'Vysoká pec', 'Siemensova-Martinova pec', 'Bessemerův konvertor']);
+    const SUBSTANCES = new Set(['Deoxyribonukleová kyselina', 'Ribonukleová kyselina', 'Bílkovina', 'Enzym', 'Penicilin', 'Kyselina chlorovodíková', 'Kyselina fluorovodíková',
+        'Atropin', 'Pektin', 'Ivermektin', 'Elektrolyt', 'Roztok', 'Polymer']);
+    const GROUPS = new Set(['Soli', 'Areny', 'Alkan', 'Alken', 'Uhlovodík', 'Aminokyselina', 'Karboxylová kyselina', 'Mastná kyselina', 'Omega-3 mastná kyselina', 'Oxid', 'Peptid',
+        'Nukleotid', 'Nukleová kyselina', 'Dusičnan', 'Kyanid', 'Triacylglycerol', 'Aminy', 'Kamenec']);
+    const kindQuestion = (item) => {
+        if (item.c !== 'pojmy' && item.c !== 'reakce') return null;
+        if (DEVICES.has(item.n)) return 'Co je to za zařízení?';
+        if (item.c === 'reakce') return null;
+        return SUBSTANCES.has(item.n) ? 'Co je to za látku?' : GROUPS.has(item.n) || (!item.n.includes(' ') && GROUP_WORD.test(item.n)) ? 'Která skupina látek to je?' : null;
+    };
     const looksUsual = (formula) => {
         const symbols = symbolsOf(formula);
         if (symbols.length > 1 && /^(Cl|Br|I|F)$/.test(symbols[0])) return false;
@@ -201,6 +214,7 @@
 
         // Nesprávné možnosti: prvky ze stejné skupiny a z okolí v tabulce, látky stejného druhu (kyselina ke kyselinám)
         // a podobného složení, chemici stejného pohlaví a doby
+        questionTitle: kindQuestion,
         similarity: (item, other) => {
             const f = item.f || {};
             const g = other.f || {};
@@ -220,7 +234,7 @@
             if (item.c === 'reakce' || item.c === 'pojmy') {
                 // Historické a legendární představy (Kámen mudrců, Flogiston) k sobě, ne k Avogadrově konstantě
                 const archaic = (entry) => ARCHAIC.test(`${entry.n} ${entry.d || ''}`);
-                return (item.c === other.c ? 2 : 0) + (sharesGroup(item, other) ? 3 : 0) + (archaic(item) && archaic(other) ? 6 : 0)
+                return (item.c === other.c ? 2 : 0) + (sharesGroup(item, other) ? 3 : 0) + (kindQuestion(item) && kindQuestion(item) === kindQuestion(other) ? 3 : 0) + (archaic(item) && archaic(other) ? 6 : 0)
                     + (normalizeAnswer(item.n).split(' ').pop() === normalizeAnswer(other.n).split(' ').pop() ? 2 : 0)
                     + (normalizeAnswer(item.n).slice(-3) === normalizeAnswer(other.n).slice(-3) ? 1 : 0);
             }

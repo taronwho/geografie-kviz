@@ -224,12 +224,12 @@ test('vlastnosti z nových dat 20. 12. 2026: obrazy, knihy a hudba bez chybných
     const prop = (id) => Vahy.PROP_BY_ID.get(id);
     const eligible = (id) => items(prop(id).topic).filter(item => Vahy.isEligible(prop(id), item));
     const names = (id) => new Set(eligible(id).map(item => item.n));
-    // Obrazy: bez sérií obrazů (víc verzí) a nad 100 m², Poslední večeře jen malba (v datech 700 × 880 cm, správně 460 × 880 cm)
+    // Obrazy: bez sérií obrazů (víc verzí) a nad 100 m², Poslední večeře jen malba (460 × 880 cm, Váhy ji počítají přesně)
     const paintings = names('umeni-obrazy-plocha');
     for (const name of ['Výkřik', 'Slunečnice', 'Lekníny', 'Poslední soud', 'Stropní fresky v Sixtinské kapli']) assert.ok(!paintings.has(name), name);
     for (const name of ['Mona Lisa', 'Stvoření Adama', 'Zahrada pozemských rozkoší']) assert.ok(paintings.has(name), name);
     const supper = items('umeni').find(item => item.n === 'Poslední večeře');
-    assert.equal(supper.f.m2, 61.6, 'data témat beze změny');
+    assert.equal(supper.f.m2, 40.5, 'data témat opravená (scripts/oprava-dat.mjs)');
     assert.equal(Vahy.valueOf(prop('umeni-obrazy-plocha'), supper), 40.48);
     assert.ok(eligible('umeni-obrazy-plocha').every(item => item.ty !== 'série obrazů' && Vahy.valueOf(prop('umeni-obrazy-plocha'), item) <= 100));
     // Knihy: bez pohádek, básní a povídek, bez Anny Kareninové (390 stran) a Dona Quijota (509 stran)

@@ -842,7 +842,7 @@
             deps.appContent.innerHTML = `
                 <div id="puzzle-loading" data-puzzle-phase="loading" class="flex min-h-full w-full flex-col items-center justify-center gap-3 bg-slate-50 p-8 text-center dark:bg-slate-900">
                     ${badge('bob h-16 w-16', 'h-8 w-8', deps.uiArt)}
-                    <p class="text-sm font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Chystám skládačku…</p>
+                    <p class="text-sm font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Chystám skládačku</p>
                 </div>`;
         };
         // Póza sovy na chybové obrazovce (bez uiArt stejný obrázek přímo, look-robes.js ho přebarví i tak)

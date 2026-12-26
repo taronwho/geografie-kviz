@@ -438,6 +438,8 @@
         const rounded = km < 10 ? Math.round(km * 10) / 10 : km < 1000 ? Math.round(km) : Math.round(km / 10) * 10;
         return `${rounded.toLocaleString('cs-CZ')} km`;
     };
+    // Ve verdiktu drží číslo a jednotka na jednom řádku (pevná mezera)
+    const kmText = (km) => formatKm(km).replace(/ /g, '\u00a0');
 
     // --- Otázka ---
 
@@ -1160,10 +1162,11 @@
                         <i data-lucide="${escapeHtml(ui.categoryIcon)}" class="h-3 w-3 shrink-0"></i> <span class="leading-tight">${escapeHtml(question.map.label || data.typeLabel)}${narrow ? '' : ' · na mapě'}</span>
                     </span>
                     <h2 class="text-[22px] font-black leading-tight tracking-tight text-slate-800 dark:text-slate-50">${escapeHtml(question.title)}</h2>
-                    <button type="button" data-map-tiers-toggle aria-expanded="false" aria-controls="map-tiers" class="inline-flex min-h-[1.5rem] items-center gap-1 rounded-lg px-2 text-xs font-bold text-slate-600 hover:bg-slate-200/60 dark:text-slate-300 dark:hover:bg-slate-700/60">
+                    <button type="button" data-map-tiers-toggle aria-expanded="false" aria-controls="map-tiers" class="relative z-10 -my-2.5 inline-flex min-h-[2.75rem] items-center gap-1 rounded-lg px-3 text-xs font-bold text-slate-600 dark:text-slate-300">
                         <i data-lucide="target" class="h-3.5 w-3.5"></i> ${parts.fullText} <i data-lucide="chevron-down" class="h-3.5 w-3.5"></i>
                     </button>
-                    <div id="map-tiers" data-map-tiers hidden><p class="flex flex-wrap justify-center gap-x-3 gap-y-0.5 text-xs font-semibold text-slate-500 dark:text-slate-400">${parts.tiers.map(text => `<span class="whitespace-nowrap">${text}</span>`).join('')}</p></div>
+                    <!-- Stupnice leží přes horní okraj mapy, mapa se pod prstem neposune -->
+                    <div id="map-tiers" data-map-tiers hidden class="absolute inset-x-0 top-full z-20 mt-1 rounded-xl bg-white/95 px-2 py-2 shadow-lg ring-1 ring-slate-200 dark:bg-slate-800/95 dark:ring-slate-600"><p class="flex flex-wrap justify-center gap-x-3 gap-y-0.5 text-xs font-semibold text-slate-600 dark:text-slate-300">${parts.tiers.map(text => `<span class="whitespace-nowrap">${text}</span>`).join('')}</p></div>
                 </div>
                 <section class="relative min-h-[13rem] flex-1 overflow-hidden rounded-2xl border ${MAP_FRAME}">
                     <div data-map-question tabindex="0" role="application" aria-label="${escapeHtml(parts.ariaLabel)}" class="absolute inset-0 overflow-hidden rounded-2xl"></div>
@@ -1314,10 +1317,12 @@
         }
     };
 
-    // Verdikt nad výsledkem: trefa / blízko / vedle, body a vzdálenost; ui = { uiArt, xpLine }
+    // Verdikt nad výsledkem: trefa / blízko / vedle, body a vzdálenost; ui = { uiArt, xpLine, verdict } (verdict = kompaktní rámeček
+    // Kvízu dne a Dnešních otázek z app.js denniVerdict, jinak velký rámeček níž)
     const resultBanner = (data, round, ui) => {
         const result = round.map || null;
         const name = escapeHtml(data.question.answerLabel);
+        if (!result && ui.verdict) return ui.verdict({ ok: false, title: 'Tentokrát bez odpovědi', note: `${data.question.answerLabel} je na mapě zeleně` });
         if (!result) {
             return `
                 <div data-verdict tabindex="-1" class="relative flex items-center gap-3 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 outline-none dark:border-rose-800 dark:bg-rose-900/30">
@@ -1336,9 +1341,10 @@
         const text = good ? 'text-emerald-800 dark:text-emerald-300' : 'text-rose-800 dark:text-rose-300';
         const heading = full ? `Trefa! +${formatPoints(result.points)}` : good ? `Blízko! +${formatPoints(result.points)}` : 'Tentokrát vedle';
         const edge = isLine(data.question.map.shape) ? ' od řeky' : data.question.map.shape ? ' od okraje' : '';
-        const detail = full ? (edge === ' od okraje' && result.km === 0 ? 'Tip je přímo uvnitř' : `Vedle jen o ${formatKm(result.km)}${edge}`)
-            : good ? `Vedle o ${formatKm(result.km)}${edge} · plné body do ${formatKm(data.question.map.full)}`
-            : `Vedle o ${formatKm(result.km)}${edge} · body jen do ${formatKm(data.question.map.zero)}`;
+        const detail = full ? (edge === ' od okraje' && result.km === 0 ? 'Tip je přímo uvnitř' : `Vedle jen o ${kmText(result.km)}${edge}`)
+            : good ? `Vedle o ${kmText(result.km)}${edge} · plné body do ${kmText(data.question.map.full)}`
+            : `Vedle o ${kmText(result.km)}${edge} · body jen do ${kmText(data.question.map.zero)}`;
+        if (ui.verdict) return ui.verdict({ ok: good, title: heading, note: detail });
         return `
             <div data-verdict tabindex="-1" class="relative flex items-center gap-3 rounded-2xl border px-4 py-3 outline-none ${tone}">
                 ${ui.uiArt(good ? 'sova-radost' : 'sova-smutek', 'h-[4.5rem] w-[4.5rem] -my-3')}

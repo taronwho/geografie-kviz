@@ -183,13 +183,13 @@ const LISTS = {
         tance: 'Čardáš|Čtverylka|Flamenco|Cha-cha|Kankán|Mazurka|Menuet|Polka|Polonéza|Rumba|Samba|Tango|Twist|Valčík|Charleston|Foxtrot|Slovácký verbuňk'
     },
     jidlo: {
-        pokrmy: 'Pizza|Bramborák|Suši|Sekaná|Hamburger|Sendvič|Majonéza|Brynzové halušky|Hranolky|Kebab|Boršč|Omeleta|Špagety|Kečup|Hot dog|Falafel|Kuskus|Kari|Lasagne|Hořčice|Hummus|Musaka|Guláš|Paella|Pesto|Taco|Guacamole'
+        pokrmy: 'Pizza|Bramborák|Suši|Sekaná|Hamburger|Sendvič|Majonéza|Brynzové halušky|Hranolky|Kebab|Boršč|Omeleta|Špagety|Hot dog|Falafel|Kuskus|Kari|Lasagne|Hořčice|Hummus|Musaka|Guláš|Paella|Pesto|Taco|Guacamole'
             + '|Fish and chips|Kuře na paprice|Rizoto|Volské oko|Bramborová kaše|Pelmeně|Polenta|Fondue|Smažený sýr|Burrito|Tzatziki|Carbonara|Ravioly|Řecký salát|Salát Caesar|Nachos|Noky|Tatarská omáčka|Bramborový salát|Chilli con carne'
             + '|Boloňská omáčka|Pirohy|Tatarský biftek|Vídeňský řízek|Bruschetta|Carpaccio|Gyros|Svíčková na smetaně|Tortellini|Čevabčiči|Jarní závitky|Rajská omáčka|Čočková polévka|Hrachová polévka|Kuřecí nugeta|Langoš|Segedínský guláš'
             + '|Kulajda|Lečo|Španělský ptáček|Vepřo knedlo zelo|Dršťková polévka|Gulášová polévka|Koprová omáčka',
         sladkosti: 'Čokoláda|Rohlík|Baklava|Buchta|Americká kobliha|Tiramisu|Karamel|Croissant|Trdelník|Sušenka|Marcipán|Vafle|Lívanec|Preclík|Bageta|Cukrová vata|Sacherův dort|Koláč|Nugát|Marshmallow|Medovník|Brownie|Tortilla|Cheesecake'
             + '|Panna cotta|Bagel|Muffin|Makronky|Žemlovka|Želé|Vánočka|Jablečný závin|Ciabatta|Koláček štěstí|Bábovka|Štóla|Kobliha|Kremrole|Vanilkové rohlíčky|Punčový řez|Houska|Karlovarské oplatky|Pusinky',
-        syry: 'Mozzarella|Tvaroh|Parmezán|Camembert|Olomoucké tvarůžky|Feta|Brie|Čedar|Ementál|Gorgonzola|Gouda|Roquefort|Mascarpone|Eidam|Hermelín|Tavený sýr|Romadur|Sýr s modrou plísní',
+        syry: 'Mozzarella|Parmezán|Camembert|Olomoucké tvarůžky|Feta|Brie|Čedar|Ementál|Gorgonzola|Gouda|Roquefort|Mascarpone|Eidam|Hermelín|Tavený sýr|Romadur|Sýr s modrou plísní',
         ovoce: 'Jablko|Banán|Hroznové víno|Pomeranč|Mango|Arašídy|Meruňka|Kdoule|Kešu|Liči|Grapefruit|Angrešt|Třešně|Brusinka|Kiwi|Švestka|Višně|Pistácie|Rybíz|Malina|Jedlý kaštan|Limeta|Vlašský ořech|Lískový ořech|Ostružina|Para ořech'
             + '|Datle|Oliva|Hruška|Granátové jablko|Kokosový ořech|Mandle|Nektarinka|Citron|Mandarinka|Broskev|Ananas|Vodní meloun|Avokádo|Jahoda|Borůvka',
         zelenina: 'Kukuřice|Rajče|Brambor|Cibule|Česnek|Okurka|Lilek|Batáty|Sója|Mrkev|Hrách|Špenát|Ředkev|Chilli paprička|Petržel|Zelí|Cizrna|Fazole|Chřest|Květák|Brokolice|Čočka|Pórek|Paprika|Artyčok|Křen|Kedluben|Celer'

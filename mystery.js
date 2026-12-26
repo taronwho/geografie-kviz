@@ -2497,7 +2497,7 @@
         if (statsOld) body = `<p data-mystery-old class="text-[13px] font-semibold leading-snug text-slate-600 dark:text-slate-300">Výsledky ostatních jsou jen za posledních ${STATS_DAYS} dní.</p>`;
         else if (guest) {
             body = `<p class="text-[13px] font-semibold leading-snug text-slate-600 dark:text-slate-300">${canLogin ? 'Po přihlášení uvidíš, kolik hráčů tajemnou otázku uhodlo a jak si vedli tvoji přátelé.' : 'Výsledky ostatních jsou jen pro přihlášené hráče.'}</p>${canLogin ? `<button type="button" data-action="mystery-login" class="${SECONDARY} w-full"><i data-lucide="log-in" class="h-4 w-4"></i> Přihlásit se přes Google</button>` : ''}`;
-        } else if (stats === null || stats === undefined) body = '<p class="text-[13px] font-semibold text-slate-500 dark:text-slate-400">Načítám, jak si vedli ostatní…</p>';
+        } else if (stats === null || stats === undefined) body = '<p class="text-[13px] font-semibold text-slate-500 dark:text-slate-400">Načítám, jak si vedli ostatní</p>';
         else if (stats === false) body = '<p class="text-[13px] font-semibold text-slate-500 dark:text-slate-400">Výsledky ostatních teď nejsou k dispozici.</p>';
         else if (stats.hidden) body = '<p class="text-[13px] font-semibold text-slate-500 dark:text-slate-400">Jak si vedli ostatní, uvidíš po vyřešení (nebo zítra).</p>';
         else if (!stats.players) body = `<p class="text-[13px] font-semibold text-slate-500 dark:text-slate-400">${past ? 'Ten den nikdo z hráčů nehrál.' : 'Zatím nikdo netipoval. Budeš první!'}</p>`;

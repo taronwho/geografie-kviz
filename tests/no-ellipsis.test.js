@@ -3,6 +3,8 @@
 // nebo se změní rozvržení (README, docs/NOVE-MODY.md). Test hlídá zdroje aplikace (JS a HTML v kořeni, topics/, pages-root/,
 // src/input.css) i vygenerovaný styles.css: žádné truncate, line-clamp, text-ellipsis ani text-overflow: ellipsis a žádné zkracování
 // řetězce pro zobrazení přes slice/substring s „…“ na konci.
+// Od 26. 12. 2026 hlídá i texty, které třemi tečkami končí („Načítám…“ → „Načítám“, přání hráče: žádný text nekončí třemi tečkami).
+// Zástupné texty polí v topics/ („Napiš šachový pojem…“) zůstávají, složku topics/ proto kontrola konců nečte.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -31,6 +33,27 @@ const CSS_RULES = [
 const JS_SHORTEN = /\.(slice|substring|substr)\(/;
 const ELLIPSIS = /…|\\u2026|&hellip;|\.\.\.(?=['"`])/;
 
+// Text zakončený třemi tečkami: „…“ nebo ... za písmenem, číslicí nebo závorkou těsně před koncem řetězce, značkou, vložkou ${ } nebo koncem
+// řádku. Komentáře se nečtou. Uprostřed věty (odmlka) tečky být smějí
+const TRAILING = /(?<=[\p{L}\d)])\s?(?:…|\\u2026|&hellip;|\.\.\.)(?=[“”»]?\s*(?:['"`<]|\$\{|$))/u;
+// Pixelové vzory tulipánu a srdce v kartách tvorů ('...rrr...') nejsou text
+const TRAILING_SKIP = ['nest-card-styles.js'];
+const stripComments = (code, file) => {
+    const blank = (part) => part.replace(/[^\n]/g, '');
+    const rest = code.replace(/\/\*[\s\S]*?\*\//g, blank).replace(/<!--[\s\S]*?-->/g, blank);
+    return /\.html$/.test(file) ? rest : rest.replace(/(^|\s)\/\/.*$/gm, '$1');
+};
+const trailing = () => {
+    const found = [];
+    for (const file of sources().filter(name => !name.startsWith('topics/') && !name.endsWith('.css') && !TRAILING_SKIP.includes(name))) {
+        stripComments(fs.readFileSync(path.join(ROOT, file), 'utf8'), file).split('\n').forEach((line, index) => {
+            const hit = TRAILING.exec(line);
+            if (hit) found.push(`${file}:${index + 1} ${line.slice(Math.max(0, hit.index - 60), hit.index + 12).trim()}`);
+        });
+    }
+    return found;
+};
+
 const findings = () => {
     const found = [];
     for (const file of sources()) {
@@ -52,6 +75,11 @@ test('text se nikdy nezkracuje třemi tečkami: žádné truncate, line-clamp, t
     assert.deepEqual(unused, [], 'nepoužitá výjimka v ALLOW');
 });
 
+test('žádný text nekončí třemi tečkami („Načítám“, ne „Načítám…“)', () => {
+    const bad = trailing();
+    assert.deepEqual(bad, [], `Text nesmí končit třemi tečkami, tečky smaž nebo větu dokonči:\n${bad.join('\n')}`);
+});
+
 test('vygenerovaný styles.css nemá žádné zkracování textu', () => {
     const css = fs.readFileSync(path.join(ROOT, 'styles.css'), 'utf8');
     assert.doesNotMatch(css, /text-overflow\s*:\s*ellipsis/, 'styles.css: text-overflow: ellipsis (npm run build:css po odstranění třídy)');
@@ -71,4 +99,8 @@ test('kontrola sama funguje: zkracující třídy a řetězce najde, běžné te
     assert.equal(shorten("name.substring(0, 5) + '...'"), true);
     assert.equal(shorten('const top = [...list.slice(0, 3)];'), false);
     assert.equal(shorten("'Načítám…'"), false);
+    // Konec textu: řetězec, značka, uvozovka i vložka; odmlka uprostřed věty a komentář ne
+    for (const line of ["note('Načítám pořadí…')", '<p class="x">Načítám…</p>', "busy ? 'Ukládám...' : 'Uložit'", '`Načítám…${tail}`', '„Začíná turnaj…“</p>']) assert.ok(TRAILING.test(line), line);
+    for (const line of ["'Hm… hrom… to byl jen hromeček.'", "'Zapínám (potvrď dotaz)'", 'const top = [...list, ...rest];']) assert.ok(!TRAILING.test(line), line);
+    assert.equal(TRAILING.test(stripComments("const a = 1; // načítá se…", 'x.js')), false);
 });

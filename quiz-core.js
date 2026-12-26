@@ -590,11 +590,15 @@
     // Věty textu, které říkají totéž co nápověda „Fakta“ (hlavní město, počet obyvatel, rozloha, rok…): z nápovědy s dalšími
     // větami se vyřadí, ať hráč nedostane fakta dřív, než si o ně řekne. Čísla se porovnávají jen přítomností (text je často
     // zaokrouhluje jinak: 208 000 km² × 207 597 km²), slova podle prvních pěti písmen.
+    // Konec věty před velkým písmenem; tečka za iniciálou a zkratkou (V. I. Lenin, sv. Jan, č. 118) větu nekončí
+    const SENTENCE_END = String.raw`(?<=[.!?])(?<!(?<![\p{L}\p{N}])(?:\p{Lu}|[Ss]v|[Ss]t|[Mm]t|[Dd]r|[Ii]ng|[Pp]rof|[Rr]esp|č|čp|ul|např)\.)\s+`;
+    const FACT_SENTENCES = new RegExp(`${SENTENCE_END}(?=\\p{Lu}|\\[)`, 'u');
+    const SENTENCES = new RegExp(`${SENTENCE_END}(?=\\p{Lu}|\\d)`, 'u');
     const stripFactSentences = (text, facts) => {
         const values = (facts || []).map(fact => String(fact.value));
         const hasNumbers = values.some(value => /\d/.test(value));
         const words = new Set(values.flatMap(value => (value.match(/\p{L}{4,}/gu) || []).map(word => word.toLowerCase().slice(0, 5))));
-        return String(text || '').split(/(?<=[.!?])\s+(?=\p{Lu}|\[)/u).filter(sentence => {
+        return String(text || '').split(FACT_SENTENCES).filter(sentence => {
             if (hasNumbers && /\d/.test(sentence)) return false;
             return !(sentence.match(/\p{L}{4,}/gu) || []).some(word => words.has(word.toLowerCase().slice(0, 5)));
         }).join(' ');
@@ -611,7 +615,7 @@
     // Popis, jehož zakrytá verze je skoro samá mezera, nahradí následující věty úvodu, které se zakrývají méně
     // (a mají aspoň minWords skutečných slov); přeskočená věta i použité věty z dalších vět zmizí.
     // censor = zakrytí textu tak, jak ho uvidí hráč; startOk = smí věta začínat popis (ne „Jeho…“, „Ten…“)?
-    const splitSentences = (text) => String(text || '').split(/(?<=[.!?])\s+(?=\p{Lu}|\d)/u).filter(Boolean);
+    const splitSentences = (text) => String(text || '').split(SENTENCES).filter(Boolean);
     // Kolik slov psaných malým písmenem ze zadání zakrytí odstranilo (běžné slovo v názvu, např. „práci“ a „silou“ u Mechanické práce);
     // zakrytý výčet jmen (Marie Salomea [***], rozená [***]) smysl neztrácí, běžná slova ano
     const maskedCommonWords = (original, censored) => {
@@ -1342,7 +1346,7 @@
         // Druhy staveb a míst, které mají i jiné možnosti („fotbalový stadion“, „gotická věž“): obecně použité nic neprozradí
         'stadion', 'aréna', 'arena', 'stadium', 'hala', 'sportoviště', 'okruh', 'věže', 'rozhledna', 'radnice', 'divadlo', 'brána', 'pyramida', 'pevnost', 'kaple',
         'rotunda', 'dóm', 'maják', 'mauzoleum', 'přehrada', 'nádrž', 'sopka', 'jeskyně', 'ledovec', 'kaňon', 'zahrada', 'letiště', 'nádraží', 'knihovna', 'galerie',
-        'univerzita', 'opatství', 'zřícenina', 'tvrz', 'mrakodrap', 'chrámy', 'obelisk', 'akvadukt', 'amfiteátr', 'podobizna', 'autoportrét']);
+        'univerzita', 'opatství', 'zřícenina', 'tvrz', 'mrakodrap', 'tunel', 'chrámy', 'obelisk', 'akvadukt', 'amfiteátr', 'podobizna', 'autoportrét']);
     // Běžná slova, která se v názvech tématu opakují (teplota v Curieova, Néelova, Debyeova teplota; sodný v názvech solí):
     // sama o sobě odpověď neprozradí a zakrytá by z věty udělala nesmysl („[***], při které se materiály stávají…“)
     const genericWordsOf = (ctx) => {
@@ -2230,7 +2234,7 @@
     };
 
     // Věta vytržená z kontextu („Doprovázejí boha Rea…“, „Část odborníků se k tomuto výkladu kloní…“) nedává smysl
-    const OUT_OF_CONTEXT = /^(?:ten|ta|to|ti|ty|tento|tato|toto|tito|tyto|tomuto|tohoto|této|těchto|tuto|tím|jeho|její|jejich|on|ona|ono|oni|ony|část|ostatní|také|rovněž|dále|však|proto|tam|zde|odtud|později|nicméně|přesto)(?![\p{L}])/iu;
+    const OUT_OF_CONTEXT = /^(?:ten|ta|to|ti|ty|tento|tato|toto|tito|tyto|tomuto|tohoto|této|těchto|tuto|tím|jeho|její|jejich|on|ona|ono|oni|ony|část|ostatní|také|rovněž|dále|však|proto|tam|zde|odtud|později|nicméně|přesto|spolu)(?![\p{L}])/iu;
     // Popis, který se po zakrytí skoro celý skládá z [***], hráči nic neřekne a skrývá podezřelé zbytky jmen: zahodí se
     // a otázku nesou ostatní nápovědy (fakta, fotka, osa)
     const MAX_USABLE_CENSORED_SHARE = 0.5;
@@ -2273,7 +2277,9 @@
     // looseChoices = úvodní přívlastek nesprávné možnosti (Elektrický vodič) se zakryje jen ve spojení celé možnosti (hideOtherChoices loose)
     // rich = otázka ukáže víc z úvodu článku (další věty za popisem, zakryté stejně; RICH_TEXT_*); vrátí i extra = věty úvodu bez zakrytí,
     // které otázka ukázala navíc k popisu (text.description) – výsledek je ukáže celé
-    const buildQuestionTexts = (item, ctx, question, fetched, { special = false, extend = true, short = null, rich = true, looseChoices = false } = {}) => {
+    const MIN_LISTED_NAMES = 4;
+    // avoid = další věta, která jmenuje nesprávnou možnost, se vynechá (zakryté jméno by jí změnilo smysl: „[***] byl nejvýznamnějším…“)
+    const buildQuestionTexts = (item, ctx, question, fetched, { special = false, extend = true, short = null, rich = true, looseChoices = false, avoid = false } = {}) => {
         if (ctx.topic.withholdText && ctx.topic.withholdText(question.type, item, ctx)) {
             return { text: fetched, questionText: '', moreText: '', origin: 'withheld', extra: [] };
         }
@@ -2290,8 +2296,13 @@
         // looseChoices: zakrytý podmět věty se do čitelnosti nepočítá (tooManyMasksLoose); krátký popis z Wikidat se posuzuje jako dřív
         const unreadable = (value, maxMasks) => (looseChoices ? tooManyMasksLoose(value, maxMasks) : tooManyMasks(value, maxMasks));
         const censorText = (value) => hideAnswer(value, question, item, ctx, { aliases, lead: !fetched.fallback && isLead(value), loose: looseChoices });
+        // Popis z prostředku úvodu začne radši větou, která odpověď jmenuje („[***] vznikl ve Francii…“), jinak visí ve vzduchu a lepší je
+        // krátký popis z Wikidat, když něco říká (aspoň MIN_PREFIX_WORDS slov, ne „Druh plazů.“)
+        const shortSeen = named && short && short.description && !fetched.fallback ? leakFreeText(hideAnswer(short.description, question, item, ctx), question, item, ctx) : '';
+        const strictStart = countRealWords(shortSeen) >= MIN_PREFIX_WORDS && !tooManyMasks(shortSeen);
+        const startOk = (sentence) => !OUT_OF_CONTEXT.test(sentence) && (!strictStart || censorText(sentence).includes('[***]'));
         const text = fetched.fallback ? fetched
-            : { ...fetched, ...chooseDescription(fetched.description, fetched.more, censorText, { startOk: sentence => !OUT_OF_CONTEXT.test(sentence), unreadable: (value) => unreadable(value) }) };
+            : { ...fetched, ...chooseDescription(fetched.description, fetched.more, censorText, { startOk, unreadable: (value) => unreadable(value) }) };
         const leakFree = (value) => leakFreeText(value, question, item, ctx);
         let questionText = leakFree(censorText(text.description));
         let origin = fetched.fallback ? 'fallback' : 'article';
@@ -2309,6 +2320,14 @@
         // zůstal úvodní větou článku (chooseDescription ho nevyměnil)
         const richSource = rich && !fetched.fallback && Array.isArray(fetched.following) && text.description === fetched.description;
         let rest = richSource ? fetched.following.join(' ') : text.more || '';
+        if (avoid && rest && !question.match) {
+            const others = (question.choices || []).filter(choice => !choice.correct).map(choice => choice.label);
+            const sentences = splitSentences(rest);
+            // Věta s výčtem dalších jmen (sousední státy, spoluzakladatelé) dává smysl i se zakrytým jménem, ta zůstane
+            const listed = (sentence) => (sentence.slice(1).match(/(?<![\p{L}])\p{Lu}\p{Ll}+/gu) || []).filter(word => !others.some(other => namedIn(word, other))).length >= MIN_LISTED_NAMES;
+            const naming = (sentence) => others.some(other => namedIn(sentence, other)) && !listed(sentence);
+            if (sentences.some(naming)) rest = sentences.filter((sentence, index) => !naming(sentence) && !(index && naming(sentences[index - 1]) && OUT_OF_CONTEXT.test(sentence))).join(' ');
+        }
         const shownExtra = [];
         const shownImage = ctx.topic.questionImage ? ctx.topic.questionImage(item, ctx, question.type) : null;
         if (extend && named && !special && !shownImage && origin === 'article' && questionText && rest && !isSpecificText(questionText)) {
@@ -2882,26 +2901,32 @@
         const own = articleInfo(b).name;
         return parts.some(part => part.length === own.length && part.every(word => tokenFits(word, own)) && own.every(word => tokenFits(word, part)));
     };
+    // Druh a jeho zástupce nejsou spolu mezi možnostmi, popis sedí na oba (antibiotikum × penicilin, avantgarda × kubismus)
+    const PART_OF = { Q12187: ['Q12190'], Q102932: ['Q42934', 'Q6034', 'Q131221', 'Q39427', 'Q80113', 'Q207103'], Q483654: ['Q191057'] };
+    const isPartOf = (a, b) => (PART_OF[a.q] || []).includes(b.q);
     const sameArticle = (a, b) => {
         if (!a || !b || a === b || (a.q && a.q === b.q) || typeof a !== 'object' || typeof b !== 'object') return false;
+        if (isPartOf(a, b) || isPartOf(b, a)) return true;
         const key = articleInfo(a).key;
         return Boolean(key && key === articleInfo(b).key) || jointWith(a, b) || jointWith(b, a);
     };
     // Nesprávná možnost, na kterou sedí to, co hráč vidí: její jméno v popisu či dalších větách nezakryté, popis je přesně její krátký
     // popis z Wikidat (záložní popis), nebo je to položka téhož článku jako správná odpověď
-    const choiceConflict = (choice, { question, item, ctx, text = '' }) => {
+    // sameText: false = stejný krátký popis není střet (Kvíz dne a Dnešní otázky, composeRound daily: možnosti se tam vybírají jen podle
+    // krátkého popisu, takže by vypadly právě ty nejpodobnější – Saturn a Mars u Neptuna; hráč vidí úvod článku nebo rozlišující údaj)
+    const choiceConflict = (choice, { question, item, ctx, text = '', sameText = true }) => {
         if (!choice || choice.correct || question.match) return false;
         const other = ctx && ctx.byId ? ctx.byId.get(choice.id) : null;
         if (other && item && sameArticle(item, other)) return true;
         if (text && namedIn(text, choice.label)) return true;
-        return Boolean(other && other.d && text && normalizeAnswer(other.d) === normalizeAnswer(text));
+        return Boolean(sameText && other && other.d && text && normalizeAnswer(other.d) === normalizeAnswer(text));
     };
     // Náhrada nesprávné možnosti, na kterou sedí popis: položka stejné kategorie co nejpodobnější té vyřazené (similarity tématu),
     // u států jiný stát stejného kontinentu; bez střetu s ostatními možnostmi i s popisem. Pořadí možností zůstane. Vrátí novou otázku,
     // nebo null, když náhrada nejde
     // accept(položka) = smí položka být nesprávnou možností (rozlišující údaj ji vyvrací: uniqueChoices)
-    const replaceConflicts = ({ question, item, ctx, text, rng, accept = () => true }) => {
-        const conflicts = (question.choices || []).filter(choice => choiceConflict(choice, { question, item, ctx, text }));
+    const replaceConflicts = ({ question, item, ctx, text, rng, sameText = true, accept = () => true }) => {
+        const conflicts = (question.choices || []).filter(choice => choiceConflict(choice, { question, item, ctx, text, sameText }));
         if (!conflicts.length) return question;
         const choices = [...question.choices];
         const inUse = new Set(choices.map(choice => choice.id));
@@ -2920,7 +2945,7 @@
             const pick = pool.find(candidate => !inUse.has(candidate.id) && !labels.has(normalizeAnswer(candidate.label))
                 && !choices.some(choice => choice.id !== conflict.id && candidate.ref && ctx.byId.get(choice.id) && sameArticle(candidate.ref, ctx.byId.get(choice.id)))
                 && !(candidate.ref && isNamePart(item.n, candidate.label)) && (!candidate.ref || accept(candidate.ref))
-                && !choiceConflict({ id: candidate.id, label: candidate.label, correct: false }, { question, item, ctx, text }));
+                && !choiceConflict({ id: candidate.id, label: candidate.label, correct: false }, { question, item, ctx, text, sameText }));
             if (!pick) return null;
             choices[choices.indexOf(conflict)] = { ...conflict, id: pick.id, label: pick.label };
             inUse.add(pick.id);
@@ -2948,12 +2973,15 @@
             .filter(entry => entry.value > -Infinity)
             .sort((a, b) => b.value - a.value);
         const taken = new Set([normalizeAnswer(item.n)]);
+        // Prochází se jen do třetí možnosti: porovnat každého s každým by u sedmi set položek trvalo na telefonu znatelně dlouho
         const apart = [];
-        let distractors = takeDistinct(entries.map(entry => entry.candidate).filter(candidate => {
-            if (apart.some(other => sameArticle(other, candidate))) return false;
+        let distractors = [];
+        for (const { candidate } of entries) {
+            if (distractors.length === 3) break;
+            if (apart.some(other => sameArticle(other, candidate))) continue;
             apart.push(candidate);
-            return true;
-        }), 3, taken, other => other.n);
+            distractors.push(...takeDistinct([candidate], 1, taken, other => other.n));
+        }
         // Ke známé položce aspoň jedna známá možnost, i když ze stejné země jsou jen méně známé (jinak by známá odpověď mezi
         // samými neznámými byla nápadná): nahradí nejhorší z vybraných nejlepší známou ze stejné oblasti kultury
         if (item.k === 1 && distractors.length === 3 && !distractors.some(other => other.k === 1)) {
@@ -4243,7 +4271,7 @@
             + Math.min(3, (from.g || []).filter(group => (to.g || []).includes(group)).length);
     };
     // maxSwaps = kolik možností se smí vyměnit (composeRound: nejdřív jen jedna, jinak radši otázka se jménem)
-    const uniqueChoices = (question, item, ctx, { fixed = false, shown = null, open = null, text = '', maxSwaps = 3 } = {}) => {
+    const uniqueChoices = (question, item, ctx, { fixed = false, shown = null, open = null, text = '', maxSwaps = 3, sameText = true } = {}) => {
         if (!needsUniqueness(question, item, ctx, shown)) return { question, ok: true, swapped: false, swaps: [] };
         const wrong = wrongItemsOf(question, ctx);
         if (!wrong) return { question, ok: true, swapped: false, swaps: [] };
@@ -4263,7 +4291,7 @@
         const ownNames = new Set([item.n, displayName(item.t || '')].map(normalizeAnswer));
         const pool = (ctx.items || []).filter(other => other.c === item.c && other.q !== item.q && !other.nq && !ownNames.has(normalizeAnswer(other.n))
             && !sameArticle(item, other) && !isNamePart(item.n, other.n) && !wrong.includes(other)
-            && !(text && choiceConflict({ id: other.q, label: other.n, correct: false }, { question, item, ctx, text })));
+            && !(text && choiceConflict({ id: other.q, label: other.n, correct: false }, { question, item, ctx, text, sameText })));
         for (const cover of covers.slice(0, 8)) {
             const missing = pending.filter(other => !cover.covered.has(other));
             if (missing.length > maxSwaps) continue;
@@ -4642,14 +4670,18 @@
     // Wikipedie načetla. Rozlišující údaj (jen zobrazení) se vybírá podle textu, který hráč opravdu vidí.
     // shownMissing = fotka v otázce se nenačetla: když mezi možnostmi rozhoduje jen ona (topic.photoDecides: záměrně zaměnitelné útvary
     // v Geologii), ukáže se místo ní hned údaj, který téma vrátí; možnosti se nemění
+    // daily = pravidla Kvízu dne a Dnešních otázek (denni-vyber.js rules, od jeho FROM; null = ostatní hry a dřívější dny): na otázku, u které
+    // daily.skip vrátí true, se položka nepřevede (hádací druhy), možnost se stejným krátkým popisem zůstane (choiceConflict sameText)
+    // a věta se jménem nesprávné možnosti se vynechá (buildQuestionTexts avoid)
     const composeRoundNow = ({ item, ctx, question, special = false, fetched, fallback = null, stableChoices = false, stableSwaps = false, shown = null, rng = Math.random,
         photoUrl = null, describeVisual = () => null, photoMasks = {}, textPhotos = new Set(), swaps = true, fixed = false, plain = false, unique = true, legacyChoices = false,
-        legacyBare = false, legacyAgreement = false, legacyNouns = false, legacyRich = false, legacySupport = false, legacyScant = false, legacyPlaces: legacyPlacePick = false, photoReady = false, shownMissing = false }) => {
+        legacyBare = false, legacyAgreement = false, legacyNouns = false, legacyRich = false, legacySupport = false, legacyScant = false, legacyPlaces: legacyPlacePick = false, photoReady = false, shownMissing = false, daily = null }) => {
         const { topic } = ctx;
         const category = (topic.categories || []).find(entry => entry.key === item.c) || { one: topic.words.one };
         let isSpecial = Boolean(special);
         const stableText = fallback || { description: item.d ? `${item.d.charAt(0).toUpperCase()}${item.d.slice(1)}.` : '', funFacts: [], more: '', fallback: true };
-        const build = (source, more = {}) => buildQuestionTexts(item, ctx, question, source, { special: isSpecial, extend: unique, short: stableText, rich: unique && !legacyRich, ...more });
+        const sameText = !daily;
+        const build = (source, more = {}) => buildQuestionTexts(item, ctx, question, source, { special: isSpecial, extend: unique, short: stableText, rich: unique && !legacyRich, avoid: Boolean(daily), ...more });
         const photoFacts = shownMissing && !isSpecial && question.type === 'name' && topic.photoDecides ? topic.photoDecides(item, ctx) : null;
         const choiceSource = stableChoices ? stableText : fetched;
         let texts = null;
@@ -4669,9 +4701,9 @@
         texts = build(choiceSource);
         for (let attempt = 0; attempt <= 3; attempt++) {
             const seen = [texts.questionText, texts.moreText].filter(Boolean).join(' ');
-            if (!(question.choices || []).some(choice => choiceConflict(choice, { question, item, ctx, text: seen }))) { conflict = false; break; }
+            if (!(question.choices || []).some(choice => choiceConflict(choice, { question, item, ctx, text: seen, sameText }))) { conflict = false; break; }
             conflict = true;
-            const replaced = fixed || attempt === 3 ? null : replaceConflicts({ question, item, ctx, text: seen, rng });
+            const replaced = fixed || attempt === 3 ? null : replaceConflicts({ question, item, ctx, text: seen, rng, sameText });
             if (!replaced) break;
             question = replaced;
             texts = build(choiceSource);
@@ -4684,7 +4716,7 @@
             const trySwap = (maxSwaps) => {
                 if (!decide.unresolved.length || isSpecial) return;
                 const seen = [decideTexts.questionText, decideTexts.moreText].filter(Boolean).join(' ');
-                const result = uniqueChoices(question, item, ctx, { fixed, shown, open: decide.unresolved, text: seen, maxSwaps });
+                const result = uniqueChoices(question, item, ctx, { fixed, shown, open: decide.unresolved, text: seen, maxSwaps, sameText });
                 if (!result.ok || !result.swapped) return;
                 question = result.question;
                 swapped = true;
@@ -4702,7 +4734,7 @@
                     let first = true;
                     const alt = topic.specialQuestion(item, ctx, () => { if (first) { first = false; return roll; } return seeded(); });
                     const altShown = alt && topic.questionImage ? topic.questionImage(item, ctx, alt.type) : null;
-                    if (!alt || !alt.showName || (altShown && altShown.file) !== (shown && shown.file)) continue;
+                    if (!alt || !alt.showName || (daily && daily.skip(alt)) || (altShown && altShown.file) !== (shown && shown.file)) continue;
                     question = alt;
                     isSpecial = true;
                     converted = true;

@@ -278,7 +278,7 @@
         const f = cleanUnit(view.unit) === 'f';
         if (view.kind === 'pending') return `Sázka ${amount} čeká, až ji ${name} přijme. Bez přijetí se hraje bez sázky.`;
         if (view.kind === 'active') return f ? `Sázka ${amount} platí. Rozhodne se, až dohrajete oba (do ${F_DAYS} dní od výzvy).` : `Sázka ${amount} platí. Rozhodne se, až dohrajete oba.`;
-        if (view.kind === 'settling') return `Sázka ${amount}: vyrovnávám…`;
+        if (view.kind === 'settling') return `Sázka ${amount}: vyrovnávám`;
         if (view.kind === 'void') return `Sázka ${amount} propadla: nedohráli jste ji do ${F_DAYS} dní. Peříčka se vrátila.`;
         if (view.kind === 'declined') return 'Hraje se bez sázky.';
         return '';

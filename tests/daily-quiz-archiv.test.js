@@ -130,7 +130,8 @@ test('odkaz Minulé dny: na úvodu i výsledku Kvízu dne, jen když archiv Kví
     assert.match(intro, /data-action="quiz-skip-intro"[\s\S]*data-action="archiv-open" data-archiv-game="quiz"[\s\S]*Minulé dny[\s\S]*data-action="quiz-start"/);
     assert.doesNotMatch(Q.introHtml({ day: '2026-12-21', topics: [] }, h), /archiv-open/);
     const result = Q.resultHtml({ day: '2026-12-21', summary: summaryOf(36, 9, 95000), pastLink: true }, { ...h, xpLine: () => '' });
-    assert.match(result, /data-action="archiv-open" data-archiv-game="quiz"[\s\S]*Minulé dny<\/button><button type="button" data-action="quiz-home"/);
+    // Vedle série, dole je Zpět domů (a další hra dne)
+    assert.match(result, /data-quiz-streak[\s\S]*data-action="archiv-open" data-archiv-game="quiz"[\s\S]*Minulé dny<\/button>[\s\S]*data-action="quiz-home"/);
     assert.doesNotMatch(Q.resultHtml({ day: '2026-12-21', summary: summaryOf(36, 9, 95000) }, { ...h, xpLine: () => '' }), /archiv-open/);
     const app = readSource('app.js');
     assert.match(app, /const quizPastLink = \(\) => Boolean\(DailyQuizArchiv && archiveApi && archiveApi\.has\('quiz'\)\);/);
@@ -155,7 +156,7 @@ test('aplikace: Kvíz dne z archivu nic neposílá na server, nic neukládá do 
     assert.match(app, /if \(mode === 'quiz' && quiz && !quiz\.archive\) syncQuiz\(quiz\);/);
     assert.match(app, /let attempt = quiz && !quiz\.archive && quiz\.day === today \? quiz : null;[\s\S]*?if \(!quiz \|\| !quiz\.archive\) quiz = stored;/);
     // Otázky toho dne: uložené na serveru se jen čtou (bez snapshotSeed), jinak plán dne podle dat toho dne a pravidel podle dne otázky
-    assert.match(app, /const past = attempt\.archive \? \{ archive: true, roundDay: attempt\.day \} : \{ snapshotSeed: seed \};\n[\s\S]*?const frozen = \(await timed\('zamrzle', frozenQuestions\(\[seed\]\)\)\)\[seed\];\n\s+if \(frozen\) \{ [^\n]*return \{ frozen, \.\.\.past \}; \}/);
+    assert.match(app, /const past = \{ roundDay: attempt\.day, \.\.\.\(attempt\.archive \? \{ archive: true \} : \{ snapshotSeed: seed \}\) \};\n[\s\S]*?const frozen = \(await timed\('zamrzle', frozenQuestions\(\[seed\]\)\)\)\[seed\];\n\s+if \(frozen\) \{ [^\n]*return \{ frozen, \.\.\.past \}; \}/);
     assert.match(app, /return \{ \.\.\.picked, \.\.\.past, stable: attempt\.day >= DAILY_STABLE_FROM, map \};/);
     assert.match(app, /await quizDayPlan\(attempt\.day, index\)/);
     assert.match(app, /const quizDayPlan = async \(day, upTo\) => \{[\s\S]*?ctxAsOf\(ctx, day\)/);

@@ -6,11 +6,11 @@
 // Čistá logika bez DOMu a sítě, data témat a mapy podá app.js (quizSpecial). Testy: tests/daily-quiz-druhy.test.js.
 (function (root, factory) {
     const isNode = typeof module === 'object' && module.exports;
-    const api = isNode ? factory(require('./daily-quiz.js'), require('./time-questions.js'), require('./question-map.js'), require('./numeric-questions.js'), require('./quiz-core.js'))
-        : factory(root.MudrlantDailyQuiz, root.MudrlantTime, root.MudrlantMapQuestion, root.MudrlantNumeric, root.MudrlantCore);
+    const api = isNode ? factory(require('./daily-quiz.js'), require('./time-questions.js'), require('./question-map.js'), require('./numeric-questions.js'), require('./quiz-core.js'), require('./denni-vyber.js'))
+        : factory(root.MudrlantDailyQuiz, root.MudrlantTime, root.MudrlantMapQuestion, root.MudrlantNumeric, root.MudrlantCore, root.MudrlantDenniVyber);
     if (isNode) module.exports = api;
     else root.MudrlantDailyQuizDruhy = api;
-})(typeof self !== 'undefined' ? self : this, (Q, TimeQ, MapQuestion, Numeric, core) => {
+})(typeof self !== 'undefined' ? self : this, (Q, TimeQ, MapQuestion, Numeric, core, Vyber) => {
     'use strict';
 
     const FROM = '2026-12-26';
@@ -19,6 +19,8 @@
     const MAX_GAP = 3;
     // Map nejvýš za den: zaručená a k ní nejvýš jedna z náhodného losu (MapQuestion.multiplayerDue, asi desetina vhodných otázek)
     const MAX_MAPS = 2;
+    // Náhradní položka není nic, co má téma v Kvízu dne v tolika dnech před ním a po něm (od denni-vyber.js FROM)
+    const NEAR_DAYS = 45;
     // Jídlo se neřadí: jediná vlastnost s čísly je tam rok narození kuchařů (28 lidí)
     const NO_ORDER = new Set(['jidlo']);
     const TOPICS = {
@@ -91,7 +93,7 @@
     const basePick = (day, topic, groups, ctx) => {
         const slot = slotOfTopic(day, topic, groups);
         const data = dataOf(ctx);
-        const item = slot ? Q.pickFor(day, slot.slot, topic, slot.tier, data, Q.previousPicks(day, topic, groups, data, Q.CHAIN_DEPTH)) : null;
+        const item = slot ? Q.pickOn(day, slot, groups, data, () => Q.previousPicks(day, topic, groups, data, Q.CHAIN_DEPTH)) : null;
         return item ? item.q : null;
     };
     // Potřebuje výběr mapová data? Mapa vždy, Seřaď jen když mělo totéž téma včera mapu (její položka se nesmí vrátit)
@@ -104,9 +106,35 @@
     };
     // Obtížnosti od nejbližší pozici (stejně daleko: dřív snadnější)
     const nearest = (tier) => [0, 1, 2].sort((a, b) => Math.abs(a - tier) - Math.abs(b - tier) || a - b);
+    // Kolikátá zaručená otázka druhu u tématu to od denni-vyber.js FROM je (0, 1, 2…); tier = jen na pozicích té obtížnosti, null = na všech
+    const counts = new Map();
+    const nthOf = (day, kind, topic, tier, groups) => {
+        const key = `${kind}|${topic}|${tier}|${JSON.stringify(groups)}|${day}`;
+        if (!counts.has(key)) {
+            let n = -1;
+            for (let other = Vyber.FROM; other <= day; other = Q.addDays(other, 1)) {
+                if (!schedule(kind, groups, other).has(other)) continue;
+                const slot = Q.slotsFor(other, groups)[slotsOf(other, groups)[kind]];
+                if (slot && slot.topic === topic && (tier === null || slot.tier === tier)) n += 1;
+            }
+            counts.set(key, Math.max(0, n));
+        }
+        return counts.get(key);
+    };
+    // Náhradní známé položky od denni-vyber.js FROM: ze seznamu známých věcí, dokola bez opakování. Na snadnější pozici ty, které zná skoro
+    // každý, na ostatních zbytek; když by těch nejznámějších bylo málo (vlajky regionů), střídají se všechny společně
+    const MIN_EASY = 30;
+    const rotated = (day, kind, topic, tier, groups, ctx, suits) => {
+        const levels = Q.levelsOn(day, topic, ctx.items);
+        const usable = ctx.items.filter(item => levels.has(item.q) && suits(item));
+        const pools = [0, 1].map(level => usable.filter(item => levels.get(item.q) === level));
+        if (pools.some(pool => pool.length < MIN_EASY)) return Vyber.nthOrder(`${kind}|${topic}`, usable, nthOf(day, kind, topic, null, groups));
+        const own = tier === 0 ? 0 : 1;
+        return [...Vyber.nthOrder(`${kind}|${topic}|${own}`, pools[own], nthOf(day, kind, topic, tier, groups)), ...pools[1 - own]];
+    };
     // Náhradní známé položky tématu, které druh umí: nejdřív obtížnost pozice, v ní vylosovaná kategorie, v ní nejmenší otisk (jako pickFor)
     const ranked = (day, kind, topic, tier, ctx, suits) => {
-        const tiers = Q.tiersOf(ctx.items);
+        const tiers = Q.levelsOn(day, topic, ctx.items);
         const usable = ctx.items.filter(item => tiers.has(item.q) && suits(item));
         const order = dataOf(ctx).categories;
         const rng = Q.seededRandom(`${Q.seedFor(day)}:druhy:${kind}:${topic}:kategorie`);
@@ -123,7 +151,7 @@
     const canOrder = (topic, item) => orderSpecs(topic).some(spec => Numeric.isEligible(spec, item));
     // Seřaď s položkou anchor mezi čtyřmi: ostatní tři ze známých, u snadnějších pozic přednostně ne ty nejtěžší
     const orderRound = (day, slot, anchor, ctx, banned) => {
-        const tiers = Q.tiersOf(ctx.items);
+        const tiers = Q.levelsOn(day, slot.topic, ctx.items);
         const known = ctx.items.filter(item => tiers.has(item.q) && (item === anchor || !banned.has(item.q)));
         for (const pool of [known.filter(item => item === anchor || tiers.get(item.q) <= Math.max(1, slot.tier)), known]) {
             const planned = Numeric.plan({ topic: ctx.topic, item: anchor, pool, rng: core.createSeededRandom(`${Q.questionSeed(day, slot.slot)}:cisla`), force: 'order' });
@@ -148,10 +176,12 @@
         if (!kind || !ctx || !slot || (kind === 'map' && !mapData)) return null;
         const { topic } = slot;
         const banned = new Set([...used, base, basePick(Q.addDays(day, 1), topic, groups, ctx), ...Q.previousPicks(day, topic, groups, dataOf(ctx), Q.CHAIN_DEPTH),
-            ...shownIds(Q.addDays(day, -1), topic, groups, ctx, mapData)].filter(Boolean));
+            ...shownIds(Q.addDays(day, -1), topic, groups, ctx, mapData), ...Q.around(day, topic, groups, dataOf(ctx), NEAR_DAYS)].filter(Boolean));
         const suits = kind === 'map' ? (item) => Boolean(MapQuestion.candidate(item, ctx, mapData)) : (item) => canOrder(topic, item);
         const kept = [saved, base].map(q => (q ? ctx.byId.get(q) : null)).filter(item => item && item.k === 1 && !item.nq && suits(item));
-        for (const item of [...kept, ...ranked(day, kind, topic, slot.tier, ctx, entry => !banned.has(entry.q) && suits(entry))]) {
+        const others = Vyber && Vyber.applies(day) && Vyber.tiersOf(topic, ctx.items)
+            ? rotated(day, kind, topic, slot.tier, groups, ctx, suits).filter(item => !banned.has(item.q)) : ranked(day, kind, topic, slot.tier, ctx, entry => !banned.has(entry.q) && suits(entry));
+        for (const item of [...kept, ...others]) {
             if (kind === 'map') { if (MapQuestion.buildQuestion(item, ctx, mapData)) return { kind, q: item.q, ids: [item.q], round: null }; continue; }
             const round = orderRound(day, slot, item, ctx, banned);
             if (round) return { kind, q: item.q, ids: round.numeric.items.map(row => row.id), round };

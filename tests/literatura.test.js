@@ -64,7 +64,9 @@ test('literatura: úrovně obtížnosti – Základní v každém okruhu a kateg
         assert.deepEqual([old.k, old.x, old.ks], [0, undefined, undefined], name);
     }
     assert.equal(core.itemsAsOf(data.items, '2026-12-08'), before, 'stejné pole pro tentýž den');
-    assert.equal(core.itemsAsOf(data.items, '2026-12-09'), data.items, 'od změny data, jak jsou');
+    assert.ok(['Boris Vian', 'Pěna dní'].every(name => core.itemsAsOf(data.items, '2026-12-09').find(item => item.n === name).k === 1), 'od změny jsou známé');
+    // Opravy roků (pu) platí od 28. 12. 2026, od toho dne data, jak jsou
+    assert.equal(core.itemsAsOf(data.items, '2026-12-28'), data.items);
     for (const name of ['Polednice', 'Hordubal', 'Broučci']) assert.ok(find(name) && !find(name).x, `${name} není perlička`);
     assert.ok(data.items.filter(item => item.x && item.c === 'spisovatele').length >= 200);
     // Žánry a směry: Jane Austenová není autorka hororů, surrealista není realista, Tonio Kröger není česká literatura
