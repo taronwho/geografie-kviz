@@ -135,7 +135,7 @@ const seeded = ({ growth = 20, items = {}, feathers = 120, forest = 0, egg = fal
     const c = { 'e-prvni': owl };
     const species = ['sycek', 'pustik', 'palena'];
     for (let i = 0; i < forest; i++) c[`les-${i}`] = { ...owl, sp: species[i % 3], name: ['Hůhů', 'Mžourek', 'Šiška', 'Puntík', 'Kulička', 'Bambulka', 'Chmýří'][i % 7], gn: 70, grown: [], w: 'forest', at: 2 + i, done: {} };
-    for (let i = 0; i < stored; i++) c[`sklad-${i}`] = { ...owl, hatched: '', sp: '', name: '', grown: [], gn: 0, adult: '', w: 'sklad', st: ago(5), eg: { s: 'kulate-hladke', c: 'zelena' } };
+    for (let i = 0; i < stored; i++) c[`sklad-${i}`] = { ...owl, hatched: '', sp: '', name: '', grown: [], gn: 0, adult: '', w: 'sklad', st: ago(5), eg: { s: 'kulate-hladke', c: 'zelena' }, ke: { e: { d: ago(5), s: 'mechove', t: 'obycejna', v: 1 } } };
     return {
         v, seed: 'testseed', start: ago(40), offer: { n: 0, next: '' }, c, x: {},
         g: { 'test|start': { d: ago(2), f: feathers, ...(Object.keys(items).length ? { i: items } : {}) } }, dev: {}, sits: {}, base: { before: '', f: 0, i: {}, better: '' }, me: 'dtest', play: { d: '', n: 0 }
@@ -200,6 +200,13 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Soví les, Tržnice a h
         await assertFits(tab, 'Hnízdo s vejcem');
         // Realistická vejce (oddíl 82): chvíli po příchodu do Hnízda okno Nové vejce s výběrem vzhledu, Uložit nechá přírodní vzhled
         await takeEgg(tab);
+        // Hned potom karta vejce, dostane ji i běžné vejce (oddíl 30); druh neprozradí
+        await tab.waitForSelector('#dialog-overlay [data-card-reveal][data-kind="e"]', { timeout: 15000 });
+        assert.match(await tab.textContent('#dialog-overlay [data-card-reveal]'), /Karta vejce: .*běžné vejce/i);
+        await tab.click('#dialog-overlay [data-reveal-flip]');
+        await tab.waitForSelector('#dialog-overlay [data-card-reveal][data-open]', { timeout: 15000 });
+        await assertFits(tab, 'Karta prvního vejce');
+        await closeDialog(tab);
         assert.match(await tab.textContent('[data-nest-count]'), /0\/1/);
         // Vejce: záložky Zahřát, Navíc (babička sova, hlídání zdarma) a Posilovače (krmení, koupel, hra a spánek nedávají smysl; Léky ne,
         // vejce neonemocní, oddíl 51); výchozí je Zahřát s dečkou
