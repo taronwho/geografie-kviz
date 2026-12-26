@@ -14,6 +14,14 @@ const fixes = [
     ...Object.entries(read('./hadej-co-opravy.json')),
     ...Object.entries(read('./hadej-co-priroda.json').polozky).map(([q, [name, , , value]]) => [q, [name, { priroda: value }]])
 ];
+// Opravený název věci (překlep nebo jiný přepis z Wikidat), starý zůstane přijímanou odpovědí
+const NAMES = { Q470519: ['Moči', 'Mochi'], Q3013: ['ICarly', 'iCarly'], Q39071378: ['Blue', 'Bluey'] };
+for (const [q, [old, name]] of Object.entries(NAMES)) {
+    const row = rows.get(q);
+    if (!row || (row[1] !== old && row[1] !== name)) throw new Error(`Název nesedí s daty: ${q} ${old}`);
+    row[1] = name;
+    raw.alt[q] = [...new Set([...(raw.alt[q] || []).filter(other => other !== name), old])];
+}
 const wrong = [];
 let changed = 0;
 for (const [q, [name, fields]] of fixes) {

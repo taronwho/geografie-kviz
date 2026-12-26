@@ -263,6 +263,20 @@ const audit = async (tab, scene) => {
     for (const kind of Object.keys(found)) assert.deepEqual(found[kind], [], `${scene}: ${kind}`);
 };
 // Měří se po doběhnutí konečných animací (příchod obrazovky posouvá obsah o 10 px), takže platí i bez omezeného pohybu
+// Karta úvodu není uvnitř uříznutá: stránka se vejde, ale karta s overflow-hidden by se mohla smrsknout a schovat nadpis i ikony témat.
+// Tlačítko Začít je celé vidět
+const cardWhole = async (tab, what) => {
+    const box = await tab.evaluate(() => {
+        const card = document.querySelector('[data-intro-card]');
+        const start = document.querySelector('[data-action="quiz-start"]').getBoundingClientRect();
+        const view = document.getElementById('app-content').getBoundingClientRect();
+        return { inside: card.scrollHeight - card.clientHeight, height: card.clientHeight, start: start.top >= view.top - 1 && start.bottom <= view.bottom + 1 };
+    });
+    assert.ok(box.inside <= 1 && box.height > 60, `${what}: karta s nadpisem je celá (${JSON.stringify(box)})`);
+    assert.ok(box.start, `${what}: tlačítko Začít je vidět`);
+};
+// Políčka postupu v hlavičce: o = správně, x = špatně, n = právě teď, . = čeká
+const postup = (tab) => tab.$$eval('#app-header [data-postup] > span', cells => cells.map(cell => (/den-dilek-ok/.test(cell.className) ? 'o' : /den-dilek-miss/.test(cell.className) ? 'x' : /den-dilek-now/.test(cell.className) ? 'n' : '.')).join(''));
 const fitsScreen = async (tab, what) => {
     const size = await tab.evaluate(async () => {
         await Promise.all(document.getAnimations().filter(animation => animation.playState !== 'paused' && animation.effect && animation.effect.getComputedTiming().iterations !== Infinity).map(animation => animation.finished.catch(() => {})));
@@ -288,10 +302,20 @@ test('Kvíz dne v prohlížeči', { skip: !chromium && 'Playwright není nainsta
         const intro = await compact(tab, '#quiz-intro');
         assert.match(intro, /Kvíz dne · 8\. 11\. 2026/);
         assert.match(intro, /Stejných 10 otázek pro všechny/);
-        assert.match(intro, /Dnešní otázky \(jedna z každého tématu\) zůstávají zvlášť/);
+        assert.match(intro, /Různá témata, odpovídáš výběrem z možností, klepnutím na mapu nebo řazením\./);
         assert.match(intro, /Hraješ bez přihlášení/);
         assert.equal(await tab.$$eval('#quiz-intro [aria-label="Témata dnešních otázek"] > *', items => items.length), 10, 'deset témat dne');
         await fitsScreen(tab, 'úvod Kvízu dne (360×640)');
+        await cardWhole(tab, 'úvod Kvízu dne (360×640)');
+        // Užší a nižší displeje: karta celá, na 320×568 je Začít kvíz aspoň pořád na očích (spodní část je lepkavá)
+        for (const [width, height] of [[375, 667], [390, 780], [320, 568]]) {
+            await tab.setViewportSize({ width, height });
+            await tab.waitForTimeout(250);
+            await cardWhole(tab, `úvod Kvízu dne (${width}×${height})`);
+            if (height > 600) await fitsScreen(tab, `úvod Kvízu dne (${width}×${height})`);
+        }
+        await tab.setViewportSize({ width: 360, height: 640 });
+        await tab.waitForTimeout(250);
         await audit(tab, 'úvod Kvízu dne (360×640)');
         await tab.click('[data-action="quiz-start"]');
         const seen = [];
@@ -304,7 +328,11 @@ test('Kvíz dne v prohlížeči', { skip: !chromium && 'Playwright není nainsta
             assert.equal(await compact(tab, '[data-score-chip]'), `${4 * (i - (i > 2 ? 1 : 0))} b`);
             assert.ok(await tab.evaluate(() => document.querySelector('[data-score-chip]').getBoundingClientRect().right < document.querySelector('[data-score-chip] ~ span').getBoundingClientRect().left), 'čip a čas se nepřekrývají');
             if (i === 5 && process.env.SCREENSHOT_DIR) await tab.screenshot({ path: path.join(process.env.SCREENSHOT_DIR, 'kviz-dne-body-360x640-light.png') });
+            // Postup v hlavičce: deset políček, zodpovězená zeleně nebo červeně, právě tahle otázka zvýrazněná
+            assert.equal(await postup(tab), Array.from({ length: 10 }, (_, index) => (index < i ? (index === 2 ? 'x' : 'o') : index === i ? 'n' : '.')).join(''));
             const data = await answer(tab, { correct: i !== 2, next: false });
+            assert.equal((await postup(tab))[i], i === 2 ? 'x' : 'o', 'políčko se po odpovědi obarví');
+            assert.ok(await tab.isHidden('#app-nav'), 'po odpovědi se spodní lišta neukáže (jen Další otázka)');
             seen.push(`${data.topic}:${data.id}`);
             assert.match(await compact(tab, '[data-action="next"]'), i < 9 ? new RegExp(`Další otázka \\(${i + 2}/10\\)`) : /Dokončit Kvíz dne/);
             await tab.click('[data-action="next"]');
@@ -319,6 +347,15 @@ test('Kvíz dne v prohlížeči', { skip: !chromium && 'Playwright není nainsta
         assert.match(result, /Přihlas se a uvidíš se v pořadí/);
         await audit(tab, 'výsledek hosta (360×640)');
         assert.equal(await tab.$$eval('[data-quiz-grid] > span', cells => cells.map(cell => cell.className.includes('emerald') ? 1 : 0).join('')), '1101111111');
+        // Moje odpovědi i bez přihlášení: rozpis všech deseti otázek z tohoto zařízení
+        await tab.click('[data-action="quiz-my-answers"]');
+        await tab.waitForSelector('#breakdown-list [data-bd-row]', { timeout: 30000 });
+        assert.equal(await tab.$$eval('#breakdown-list [data-bd-row]', rows => rows.map(row => (row.querySelector('[data-bd-cell="ok"]') ? 1 : 0)).join('')), '1101111111');
+        assert.equal(await tab.locator('#breakdown-list [data-bd-row="0"] [data-bd-cell]').count(), 1, 'jen můj sloupec');
+        await tab.keyboard.press('Escape');
+        await tab.waitForFunction(() => !document.getElementById('dialog-overlay'));
+        // Cesta dál: další nehraná hra dne vedle Domů
+        assert.match(await compact(tab, '#quiz-result [data-next-game]'), /^Dál: /);
         // Text ke sdílení: bez navigator.share (headless) jde do schránky
         await tab.click('[data-action="quiz-share"]');
         await tab.waitForSelector('#toast:not(.opacity-0)');
@@ -438,6 +475,8 @@ test('Kvíz dne v prohlížeči', { skip: !chromium && 'Playwright není nainsta
         assert.match(ranking, /Jana Nováková \(ty\)/);
         assert.match(await compact(tab, '[data-quiz-streak]'), /2 dny/, 'série ze serveru (včera + dnes)');
         assert.match(await compact(tab, '#quiz-result'), /\+4 XP za sérii 2 dní Kvízu dne/);
+        // Moje místo je hned na kartě výsledku: 32 bodů za Evou (40)
+        assert.match(await compact(tab, '[data-quiz-my-place]'), /2\. místo z 3 hráčů k 1\. místu chybí 8 bodů/);
         // Odpovědi jdou na server i s textem a nápovědami (rozpis, schéma 15)
         assert.ok(db.answers.every(a => typeof a.answer === 'string' && a.answer && a.hints === 0), JSON.stringify(db.answers[0]));
         // Rozpis z pořadí: klepnutí na Evu ukáže otázky, mé odpovědi a Evu vedle

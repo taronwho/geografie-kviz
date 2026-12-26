@@ -71,30 +71,18 @@
 
     // --- Výsledek hry z archivu (HTML; h = pomocné funkce z app.js: avatarHtml, topicIcon, xpLine, meRow) ---
     const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
-    const art = (name, cls) => `<img src="icons/topics/${name}.webp" alt="" class="${cls} shrink-0 object-contain drop-shadow-sm">`;
     const SECONDARY = 'flex min-w-0 shrink-0 items-center justify-center gap-1.5 rounded-2xl btn-3d-light bg-white px-4 py-2.5 text-sm font-bold text-slate-800 dark:bg-slate-800 dark:text-slate-100';
     const HOME = 'flex min-w-0 flex-1 items-center justify-center gap-2 rounded-2xl btn-3d bg-brand-700 px-4 py-3 text-base font-black text-white';
     const NOTE = 'rounded-2xl bg-white px-3 py-3 text-center text-sm font-semibold text-slate-600 shadow-sm dark:bg-slate-800 dark:text-slate-300';
     // view = { day, summary, xp ({ total, parts, note } z archivu), guest (bez přihlášení), old (starší než 30 dní), ranking ({ tab, board, friends }), place }
     const resultHtml = ({ day, summary, xp = null, guest = false, old = false, ranking = null, place = null }, h) => {
-        const bits = Q.bitsOf(summary.bitmap, summary.answered);
-        const grid = bits.map((bit, index) => `<span class="h-5 w-5 rounded-md ${bit === true ? 'bg-emerald-400' : bit === false ? 'bg-rose-400' : 'bg-white/25'}" title="${index + 1}. otázka: ${bit === true ? 'správně' : bit === false ? 'špatně' : 'bez odpovědi'}"></span>`).join('');
-        const right = bits.map((bit, index) => (bit ? index + 1 : null)).filter(Boolean);
-        const gridLabel = `Správně: ${right.length ? `${right.join(', ')}. otázka` : 'žádná otázka'}`;
-        const xpHtml = xp && xp.total ? h.xpLine(xp) : xp && xp.note ? `<p data-archiv-note class="mt-2 text-[12px] font-semibold text-white/90">${esc(xp.note)}</p>` : '';
+        const xpHtml = xp && xp.total ? h.xpLine(xp) : xp && xp.note ? `<p data-archiv-note class="text-[12px] font-semibold text-white/90">${esc(xp.note)}</p>` : '';
         const others = guest ? `<p data-quiz-archiv-others class="${NOTE}">Po přihlášení uvidíš, jak ten den hráli ostatní.</p>`
             : old ? `<p data-quiz-archiv-others class="${NOTE}">Pořadí Kvízu dne je jen za posledních ${RANK_DAYS} dní.</p>`
                 : `${place ? `<p data-quiz-place class="px-1 text-[13px] font-bold leading-snug text-slate-700 dark:text-slate-200">${esc(placeText(place))}</p>` : ''}${ranking ? Q.rankingHtml({ ...ranking, archive: true }, h) : ''}`;
         return `
             <div id="quiz-result" data-quiz-archiv="${esc(day)}" class="fade-in flex min-h-full w-full flex-col gap-3 bg-slate-50 p-4 pb-6 dark:bg-slate-900">
-                <div data-quiz-card class="rounded-[1.5rem] bg-gradient-to-br from-brand-600 to-brand-900 p-4 text-center text-white shadow-lg">
-                    ${art(`sova-${Q.poseFor(summary.correct)}`, 'mx-auto -mt-1 h-20 w-20')}
-                    <p class="mt-1 text-xs font-black uppercase tracking-widest text-white/80">Archiv · Kvíz dne · ${esc(Q.formatDay(day, true))}</p>
-                    <p data-quiz-score class="mt-0.5 text-4xl font-black tabular-nums">${esc(Q.pointsWord(summary.score))}</p>
-                    <p data-quiz-correct class="mt-0.5 text-sm font-bold text-white/90">${summary.correct}/${Q.QUESTIONS} správně · čas ${esc(Q.formatTime(summary.time_ms))}</p>
-                    <div data-quiz-grid role="img" aria-label="${esc(gridLabel)}" class="mt-2.5 flex justify-center gap-1">${grid}</div>
-                    ${xpHtml}
-                </div>
+                ${Q.cardHtml({ title: `Archiv · Kvíz dne · ${Q.formatDay(day, true)}`, summary, xp: xpHtml })}
                 ${others}
                 <div class="sticky bottom-0 z-10 -mx-4 -mb-6 mt-auto flex gap-2 bg-slate-50/95 px-4 pb-6 pt-2 backdrop-blur dark:bg-slate-900/95">
                     <button type="button" data-action="archiv-back" data-archiv-day="${esc(day)}" class="${SECONDARY}"><i data-lucide="calendar-range" class="h-4 w-4 shrink-0"></i> Archiv</button>

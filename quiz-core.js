@@ -2973,12 +2973,15 @@
             .filter(entry => entry.value > -Infinity)
             .sort((a, b) => b.value - a.value);
         const taken = new Set([normalizeAnswer(item.n)]);
+        // Prochází se jen do třetí možnosti: porovnat každého s každým by u sedmi set položek trvalo na telefonu znatelně dlouho
         const apart = [];
-        let distractors = takeDistinct(entries.map(entry => entry.candidate).filter(candidate => {
-            if (apart.some(other => sameArticle(other, candidate))) return false;
+        let distractors = [];
+        for (const { candidate } of entries) {
+            if (distractors.length === 3) break;
+            if (apart.some(other => sameArticle(other, candidate))) continue;
             apart.push(candidate);
-            return true;
-        }), 3, taken, other => other.n);
+            distractors.push(...takeDistinct([candidate], 1, taken, other => other.n));
+        }
         // Ke známé položce aspoň jedna známá možnost, i když ze stejné země jsou jen méně známé (jinak by známá odpověď mezi
         // samými neznámými byla nápadná): nahradí nejhorší z vybraných nejlepší známou ze stejné oblasti kultury
         if (item.k === 1 && distractors.length === 3 && !distractors.some(other => other.k === 1)) {

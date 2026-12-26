@@ -120,7 +120,7 @@
     // Okno Skupiny: seznam, nebo vysvětlení, když ještě žádnou nemám; dole Založit a Mám kód
     const listHtml = (groups, { error = '' } = {}) => {
         const full = Array.isArray(groups) && groups.length >= MAX_GROUPS;
-        const body = groups === undefined ? note('Načítám skupiny…')
+        const body = groups === undefined ? note('Načítám skupiny')
             : groups === false ? note('Skupiny se nepodařilo načíst. Zkontroluj připojení.')
                 : groups === null ? note('Skupiny zatím nejsou k dispozici.')
                 : !groups.length ? `<div class="flex items-start gap-3 ${CARD} p-3">${art('skupiny', 'h-14 w-14')}<div class="flex min-w-0 flex-col gap-1.5"><p class="text-[14px] font-black leading-snug text-slate-800 dark:text-slate-100">Soukromé pořadí pro třídu, rodinu nebo kamarády</p><p class="text-[13px] leading-snug text-slate-600 dark:text-slate-300">Založ skupinu a pošli ostatním kód. Uvidíte, kdo dnes vede v Kvízu dne, kdo má nejvíc bodů za týden a kdo získal nejvíc XP.</p></div></div>`
@@ -147,7 +147,7 @@
             <label class="flex flex-col gap-1.5"><span class="${LABEL}">Název</span>
                 <input id="group-name" data-autofocus type="text" maxlength="${NAME_MAX}" placeholder="Např. 5.B nebo Rodina Novákových" value="${esc(name)}" class="${INPUT}"></label>
             <div class="flex flex-col gap-1.5"><span class="${LABEL}">Ikona</span>${iconPickerHtml(icon)}</div>
-            <button type="submit" ${busy ? 'disabled' : ''} class="${BRAND_BUTTON} w-full py-3 text-base">${busy ? 'Ukládám…' : esc(submit)}</button>
+            <button type="submit" ${busy ? 'disabled' : ''} class="${BRAND_BUTTON} w-full py-3 text-base">${busy ? 'Ukládám' : esc(submit)}</button>
             ${errorNote(error)}
         </form>`;
     // Přidání kódem: pole na kód, po nalezení náhled skupiny a tlačítko Přidat se
@@ -159,11 +159,11 @@
                 <span class="block wrap-anywhere text-[12px] font-semibold text-slate-500 dark:text-slate-400">${esc(membersWord(preview.members))}${preview.owner ? ` · zakladatel: ${esc(preview.owner.display_name)}` : ''}</span></span>
             </div>
             ${preview.member ? `<button type="button" data-group-open="${esc(preview.id)}" class="${BRAND_BUTTON} w-full py-3 text-base"><i data-lucide="users" class="h-5 w-5"></i> Už jsi členem: otevřít</button>`
-                : `<button type="button" data-group-join ${busy ? 'disabled' : ''} class="${BRAND_BUTTON} w-full py-3 text-base"><i data-lucide="user-plus" class="h-5 w-5"></i> ${busy ? 'Přidávám…' : 'Přidat se'}</button>`}` : '';
+                : `<button type="button" data-group-join ${busy ? 'disabled' : ''} class="${BRAND_BUTTON} w-full py-3 text-base"><i data-lucide="user-plus" class="h-5 w-5"></i> ${busy ? 'Přidávám' : 'Přidat se'}</button>`}` : '';
         return `
             <form data-group-find class="flex flex-col gap-3" autocomplete="off">
                 <input id="group-code" ${preview ? '' : 'data-autofocus'} type="text" inputmode="text" autocapitalize="characters" maxlength="200" placeholder="Např. K7M2QX" value="${esc(code)}" aria-label="Kód skupiny" class="${INPUT} py-3 text-center text-xl font-black uppercase tracking-widest">
-                ${preview ? '' : `<button type="submit" ${busy ? 'disabled' : ''} class="${BRAND_BUTTON} w-full py-3 text-base">${busy ? 'Hledám…' : 'Najít skupinu'}</button>`}
+                ${preview ? '' : `<button type="submit" ${busy ? 'disabled' : ''} class="${BRAND_BUTTON} w-full py-3 text-base">${busy ? 'Hledám' : 'Najít skupinu'}</button>`}
                 ${found}
                 ${errorNote(error)}
             </form>`;
@@ -213,7 +213,7 @@
     // Detail skupiny: hlavička, kód s pozvánkou, záložky Dnes / Týden (v týdnu Kvíz dne / XP), výzva skupiny a akce. Pořadí je seznam
     // všech členů (u velké skupiny se okno posouvá): Vyzvat skupinu a Spravovat / Opustit jsou dole lepkavě, zůstanou vidět
     const detailHtml = (detail, view, h) => {
-        if (!detail) return note(view.error || 'Načítám skupinu…');
+        if (!detail) return note(view.error || 'Načítám skupinu');
         const tab = (id, label) => `<button type="button" role="tab" data-group-tab="${id}" aria-selected="${view.tab === id}" class="flex min-h-[2.5rem] flex-1 items-center justify-center rounded-xl px-2 text-[13px] font-black ${view.tab === id ? 'btn-3d bg-brand-700 text-white' : 'text-slate-600 dark:text-slate-300'}">${label}</button>`;
         const by = (id, label) => `<button type="button" data-group-by="${id}" aria-pressed="${view.by === id}" class="min-h-[2rem] rounded-full px-3 text-[12px] font-black ${view.by === id ? 'bg-brand-700 text-white' : 'bg-white text-slate-600 ring-1 ring-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-700'}">${label}</button>`;
         const me = detail.rows.find(row => row.me);

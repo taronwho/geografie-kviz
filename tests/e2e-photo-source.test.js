@@ -54,7 +54,7 @@ test('zdroj obrázku: „i“ u vlajky před odpovědí a po ní', { skip: !chro
     t.after(async () => { await browser.close(); server.close(); });
 
     // licenses: 'missing' = seznam licencí se nenačte (bez sítě a bez mezipaměti), jinak podvržený malý seznam
-    const open = async ({ width, height, colorScheme, commonsDown = false, atlas = false, licenses = LICENSES }) => {
+    const open = async ({ width, height, colorScheme, commonsDown = false, atlas = false, licenses = LICENSES, photos = { down: false } }) => {
         const context = await browser.newContext({ serviceWorkers: 'block', viewport: { width, height }, colorScheme });
         await context.route(/\/data\/licenses\.json(\?|$)/, route => (licenses === 'missing' ? route.fulfill({ status: 404, body: '' }) : route.fulfill({ json: licenses })));
         await context.addInitScript(() => {
@@ -79,6 +79,7 @@ test('zdroj obrázku: „i“ u vlajky před odpovědí a po ní', { skip: !chro
                 return route.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(metadata(url.searchParams.get('titles'))) });
             }
             // Jako skutečné Commons: obrázky s Access-Control-Allow-Origin: * (stahují se přes fetch a ukazují jako blob:)
+            if (url.hostname === 'upload.wikimedia.org' && photos.down) return route.fulfill({ status: 503, headers: { 'access-control-allow-origin': '*' }, body: '' });
             if (url.hostname === 'upload.wikimedia.org') return route.fulfill({ contentType: 'image/png', headers: { 'access-control-allow-origin': '*' }, body: PNG });
             // Uložené denní otázky (daily_snapshots_get čte i host, schéma 33): zatím žádné – s obrázky nesouvisí
             if (url.hostname.endsWith('.supabase.co')) return route.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '[]' });
@@ -271,5 +272,39 @@ test('zdroj obrázku: „i“ u vlajky před odpovědí a po ní', { skip: !chro
         assert.equal(log.commons.length, 2, 'nepovedený dotaz se příště zkusí znovu');
         assert.deepEqual(log.errors, []);
         await context.close();
+    });
+
+    // Nenačtený obrázek otázky (výpadek Commons): tlačítko Zkusit znovu ho načte, po druhém neúspěchu je popis z nápověd zdarma
+    await t.test('obrázek otázky se nenačetl: Zkusit znovu, napodruhé popis zdarma bez ztráty bodu', async () => {
+        const photos = { down: true };
+        const { context, tab, log } = await open({ width: 360, height: 640, colorScheme: 'light', photos });
+        const retry = tab.locator('#hint-tab-panel [data-photo-failed]:not(.hidden) [data-photo-retry]');
+        await retry.waitFor({ timeout: 15000 });
+        const box = await retry.boundingBox();
+        assert.ok(box.height >= 43.5, `tlačítko na dotyk (${box.height} px)`);
+        assert.match(await tab.textContent('#hint-tab-panel [data-photo-failed]'), /Fotku se nepodařilo načíst/);
+        photos.down = false;
+        await retry.click();
+        await tab.waitForFunction(() => /^url\("/.test(document.getElementById('question-image').style.backgroundImage));
+        assert.equal(await tab.locator('#hint-tab-panel [data-photo-failed]:not(.hidden)').count(), 0, 'po načtení hláška zmizí');
+        assert.equal((await readRound(tab)).freeText, undefined);
+        await context.close();
+
+        const again = await open({ width: 360, height: 640, colorScheme: 'dark', photos: { down: true } });
+        const before = await readRound(again.tab);
+        const hint = before.hints.find(entry => entry.text && (entry.kind === 'text' || entry.kind === 'excerpt'));
+        const second = again.tab.locator('#hint-tab-panel [data-photo-failed]:not(.hidden) [data-photo-retry]');
+        await second.waitFor({ timeout: 15000 });
+        const price = await again.tab.textContent('#app-content h3:has-text("Za ")');
+        await second.click();
+        if (hint) {
+            await again.tab.waitForSelector('#hint-tab-panel [role="tab"][data-step="free-text"][aria-selected="true"]', { timeout: 15000 });
+            assert.ok((await again.tab.textContent('#hint-tab-panel')).includes(hint.text.slice(0, 40)), 'popis je vidět');
+            assert.equal(await again.tab.textContent('#app-content h3:has-text("Za ")'), price, 'popis bod nestojí');
+            assert.equal((await readRound(again.tab)).hints.length, before.hints.length - 1, 'popis už není mezi placenými nápovědami');
+        } else await second.waitFor({ timeout: 15000 });
+        assert.deepEqual(log.errors, []);
+        assert.deepEqual(again.log.errors, []);
+        await again.context.close();
     });
 });

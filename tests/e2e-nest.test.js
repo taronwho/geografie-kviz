@@ -754,7 +754,7 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Soví les, Tržnice a h
             // Pootevřené oko je vrstva jen s jedním okem (-mrk), ne tělo s maskou přes půl obličeje (druhé oko by zprůsvitnělo)
             // (od oddílu 27 může mít mladá sova nádech barevné formy: -mrk-<forma>.webp)
             assert.match(await sleepy.tab.getAttribute(`${owl} .hn-pe-wink`, 'src'), /-mrk(-[a-z]+)?\.webp$/, 'pootevřené oko');
-            assert.match(await sleepy.tab.textContent('[data-nest-fx] .hn-speech'), /^(Mhm…|Chrr…)$/);
+            assert.match(await sleepy.tab.textContent('[data-nest-fx] .hn-speech'), /^(Mhm\.|Chrr\.)$/);
             assert.deepEqual(sleepy.problems, []);
             await sleepy.context.close();
         });

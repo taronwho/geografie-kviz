@@ -216,6 +216,21 @@ test('Víkendový kvíz v prohlížeči', { skip: !chromium && 'Playwright není
         assert.match(intro, /Trénink: Architektura · 2× XP/);
         assert.match(await compact(tab, '#status-text'), /Víkendový kvíz · 18\.–20\. 12\./);
         await fitsScreen(tab, 'úvod Víkendového kvízu (360×640)');
+        // Karta s nadpisem není uvnitř uříznutá a Začít je na očích i na jiných displejích (stejně jako úvod Kvízu dne)
+        for (const [width, height] of [[360, 640], [375, 667], [390, 780], [320, 568]]) {
+            await tab.setViewportSize({ width, height });
+            await tab.waitForTimeout(250);
+            const box = await tab.evaluate(() => {
+                const card = document.querySelector('#weekend-intro [data-intro-card]');
+                const start = document.querySelector('[data-action="vikend-start"]').getBoundingClientRect();
+                const view = document.getElementById('app-content').getBoundingClientRect();
+                return { inside: card.scrollHeight - card.clientHeight, height: card.clientHeight, start: start.top >= view.top - 1 && start.bottom <= view.bottom + 1 };
+            });
+            assert.ok(box.inside <= 1 && box.height > 60 && box.start, `úvod Víkendového kvízu (${width}×${height}): karta celá a Začít vidět (${JSON.stringify(box)})`);
+            if (height > 600) await fitsScreen(tab, `úvod Víkendového kvízu (${width}×${height})`);
+        }
+        await tab.setViewportSize({ width: 360, height: 640 });
+        await tab.waitForTimeout(250);
         await audit(tab, 'úvod Víkendového kvízu (360×640)');
         await tab.click('[data-action="vikend-start"]');
         const seen = [];

@@ -195,7 +195,7 @@
         else if (status === 'partial') parts = [`rozehráno ${entry.answered}/${QUESTIONS}, počítá se`];
         else if (status === 'saved') parts = ['zachráněno ochranou'];
         else if (status === 'missed') parts = ['vynecháno'];
-        else if (status === 'unknown') parts = [view.account === 'loading' ? 'načítám účet…' : view.account === 'failed' ? 'bez záznamu, účet se nenačetl' : 'bez záznamu'];
+        else if (status === 'unknown') parts = [view.account === 'loading' ? 'načítám účet' : view.account === 'failed' ? 'bez záznamu, účet se nenačetl' : 'bez záznamu'];
         else if (status === 'progress') parts = [`rozehráno ${entry.answered}/${QUESTIONS}, dohraj do půlnoci`];
         else if (status === 'today') parts = ['ještě nehráno'];
         const text = parts.filter(Boolean).join(' · ');
@@ -223,7 +223,7 @@
     const shieldImg = (cls) => `<img src="icons/topics/ochrana-serie.webp" alt="" class="${cls} object-contain">`;
     const cellHtml = (cell, selected, today) => {
         if (!cell) return '<span aria-hidden="true"></span>';
-        if (!cell.status) return `<span aria-hidden="true" class="flex h-8 items-center justify-center text-[13px] font-semibold text-slate-300 short:h-7 dark:text-slate-600">${cell.n}</span>`;
+        if (!cell.status) return `<span aria-hidden="true" class="flex h-11 items-center justify-center text-[13px] font-semibold text-slate-300 dark:text-slate-600">${cell.n}</span>`;
         const band = cell.band ? `${BAND[cell.band]} ${cell.joinLeft ? '' : 'rounded-l-full'} ${cell.joinRight ? '' : 'rounded-r-full'}` : '';
         const ring = cell.day === today ? ' ring-2 ring-inset ring-slate-800 dark:ring-slate-100' : '';
         const pick = cell.day === selected ? ' outline outline-2 outline-offset-1 outline-sky-500' : '';
@@ -231,7 +231,7 @@
             : cell.broke ? '<span aria-hidden="true" class="absolute -right-1 -top-1 text-[10px] font-black leading-none text-rose-600 dark:text-rose-300">×</span>' : '';
         const broke = cell.broke ? ' ring-1 ring-inset ring-rose-400 dark:ring-rose-400/80' : '';
         const label = `${longDay(cell.day)}: ${STATUS[cell.status]}${cell.band === 'current' ? ', současná série' : ''}${cell.day === today ? ', dnes' : ''}`;
-        return `<button type="button" data-qs-day="${cell.day}" data-qs-status="${cell.status}" data-qs-band="${cell.band}" aria-pressed="${cell.day === selected}" aria-label="${esc(label)}" class="flex h-8 w-full items-center justify-center short:h-7 ${band}"><span class="relative flex h-7 w-7 items-center justify-center rounded-full text-[13px] font-bold leading-none short:h-6 short:w-6 ${cell.band ? '' : INNER[cell.status] || ''}${broke}${ring}${pick}">${cell.n}${badge}</span></button>`;
+        return `<button type="button" data-qs-day="${cell.day}" data-qs-status="${cell.status}" data-qs-band="${cell.band}" aria-pressed="${cell.day === selected}" aria-label="${esc(label)}" class="flex h-11 w-full items-center justify-center ${band}"><span class="relative flex h-8 w-8 items-center justify-center rounded-full text-[13px] font-bold leading-none ${cell.band ? '' : INNER[cell.status] || ''}${broke}${ring}${pick}">${cell.n}${badge}</span></button>`;
     };
     const WEEK_HEAD = ['Po', 'Út', 'St', 'Čt', 'Pá', 'So', 'Ne'];
     const swatch = (cls) => `<span class="inline-block h-2.5 w-4 rounded-full ${cls}"></span>`;
@@ -244,8 +244,8 @@
         const pick = selected && selected.slice(0, 7) === shown && view.statusOf(selected) ? selected : '';
         const detail = pick ? dayDetail(view, pick) : null;
         const rows = monthGrid(view, shown);
-        const arrow = (target, icon, label) => `<button type="button" ${target ? `data-qs-month="${target}"` : 'disabled'} aria-label="${label}" class="flex h-10 w-10 items-center justify-center rounded-xl text-slate-700 hover:bg-slate-100 disabled:opacity-25 dark:text-slate-200 dark:hover:bg-slate-700"><i data-lucide="${icon}" class="h-5 w-5"></i></button>`;
-        const source = view.account === 'loading' ? ' Načítám účet…' : view.account === 'failed' ? ' Účet se nenačetl, ukazuji toto zařízení.' : '';
+        const arrow = (target, icon, label) => `<button type="button" ${target ? `data-qs-month="${target}"` : 'disabled'} aria-label="${label}" class="flex h-11 w-11 items-center justify-center rounded-xl text-slate-700 hover:bg-slate-100 disabled:opacity-25 dark:text-slate-200 dark:hover:bg-slate-700"><i data-lucide="${icon}" class="h-5 w-5"></i></button>`;
+        const source = view.account === 'loading' ? ' Načítám účet' : view.account === 'failed' ? ' Účet se nenačetl, ukazuji toto zařízení.' : '';
         const chip = (cls, label, value, attr) => `<p class="rounded-xl px-0.5 py-1 font-bold ${cls}">${label} <b class="text-[13px]" ${attr}>${esc(value)}</b></p>`;
         return `
             <div class="flex flex-col gap-2 text-[13px] leading-snug text-slate-700 short:gap-1.5 dark:text-slate-200" data-quiz-streak-view>

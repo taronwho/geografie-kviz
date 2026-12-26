@@ -2291,7 +2291,7 @@
             </div>`;
     };
     // Načítání: řetěz se skládá (data témat a výpočet řetězu)
-    const loadingHtml = (h, text = 'Skládám dnešní řetěz…') => `
+    const loadingHtml = (h, text = 'Skládám dnešní řetěz') => `
         <div id="chain-loading" class="flex min-h-full flex-col items-center justify-center gap-3 bg-slate-50 p-6 text-center dark:bg-slate-900">
             ${h.uiArt(ART.intro, 'h-20 w-20')}
             <div class="chain-loading w-48" aria-hidden="true">${linkSvg(['done', 'done', 'done', 'done', 'done', 'done', 'done'])}</div>
@@ -2437,7 +2437,7 @@
         let body;
         if (guest) {
             body = `<p class="min-w-0 flex-1 text-[12.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300">${canLogin ? (archive ? 'Po přihlášení uvidíš, jak ten den hráli ostatní.' : 'Po přihlášení uvidíš své pořadí dne a kolik hráčů dalo celý řetěz.') : 'Pořadí dne je jen pro přihlášené hráče.'}</p>${canLogin ? `<button type="button" data-action="chain-login" class="${SECONDARY} shrink-0"><i data-lucide="log-in" class="h-4 w-4"></i> Přihlásit se</button>` : ''}`;
-        } else if (stats === null || stats === undefined) body = '<p class="min-w-0 flex-1 text-[12.5px] font-semibold text-slate-500 dark:text-slate-400">Načítám pořadí dne…</p>';
+        } else if (stats === null || stats === undefined) body = '<p class="min-w-0 flex-1 text-[12.5px] font-semibold text-slate-500 dark:text-slate-400">Načítám pořadí dne</p>';
         else if (stats === false) body = '<p class="min-w-0 flex-1 text-[12.5px] font-semibold text-slate-500 dark:text-slate-400">Pořadí dne teď není k dispozici.</p>';
         else if (archive && !stats.players) body = '<p data-chain-community class="min-w-0 flex-1 text-[12.5px] font-semibold text-slate-500 dark:text-slate-400">Ten den nikdo z hráčů nehrál.</p>';
         else {
@@ -2855,7 +2855,7 @@
         const startPractice = async () => {
             if (opening || busy) return;
             stopTimers();
-            show(loadingHtml(helpers(), 'Skládám cvičný řetěz…'));
+            show(loadingHtml(helpers(), 'Skládám cvičný řetěz'));
             let built;
             try { built = await graph(today()); } catch (error) { deps.showToast('Cvičnou řetězovku se teď nepodařilo načíst.'); deps.renderHome(); return; }
             await new Promise(resolve => setTimeout(resolve, 30));
@@ -2883,7 +2883,7 @@
                 const arrow = chips[hidden].nextElementSibling;
                 if (arrow && arrow.getAttribute('aria-hidden') === 'true') arrow.classList.add('hidden');
                 hidden += 1;
-                if (hidden === 1) path.insertAdjacentHTML('afterbegin', '<li data-chain-more class="text-gold-200">…<span class="sr-only"> starší články</span></li><li aria-hidden="true" class="text-gold-300/80">→</li>');
+                if (hidden === 1) path.insertAdjacentHTML('afterbegin', '<li data-chain-more class="text-gold-200">⋯<span class="sr-only"> starší články</span></li><li aria-hidden="true" class="text-gold-300/80">→</li>');
             }
         };
         // Úvod předchozí odpovědi se vejde do karty bez posouvání a bez uříznutého textu: celé věty (dvě, jinak jedna), jinak jen fotka;

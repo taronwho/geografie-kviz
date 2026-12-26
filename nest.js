@@ -2366,7 +2366,7 @@
             if (id === 'otravena') return 'Hmpf!';
             if (id === 'kychnuti') return 'Hepčí!';
             if (id === 'rozhled') return '?';
-            if (id === 'rozespala') return rnd() < 0.5 ? 'Mhm…' : 'Chrr…';
+            if (id === 'rozespala') return rnd() < 0.5 ? 'Mhm.' : 'Chrr.';
             return '';
         };
         const out = (id, tier, say = false) => ({ id, tier, bubble: bubble(id), ...(say ? { say: true } : {}) });

@@ -130,7 +130,8 @@ test('odkaz Minulé dny: na úvodu i výsledku Kvízu dne, jen když archiv Kví
     assert.match(intro, /data-action="quiz-skip-intro"[\s\S]*data-action="archiv-open" data-archiv-game="quiz"[\s\S]*Minulé dny[\s\S]*data-action="quiz-start"/);
     assert.doesNotMatch(Q.introHtml({ day: '2026-12-21', topics: [] }, h), /archiv-open/);
     const result = Q.resultHtml({ day: '2026-12-21', summary: summaryOf(36, 9, 95000), pastLink: true }, { ...h, xpLine: () => '' });
-    assert.match(result, /data-action="archiv-open" data-archiv-game="quiz"[\s\S]*Minulé dny<\/button><button type="button" data-action="quiz-home"/);
+    // Vedle série, dole je Zpět domů (a další hra dne)
+    assert.match(result, /data-quiz-streak[\s\S]*data-action="archiv-open" data-archiv-game="quiz"[\s\S]*Minulé dny<\/button>[\s\S]*data-action="quiz-home"/);
     assert.doesNotMatch(Q.resultHtml({ day: '2026-12-21', summary: summaryOf(36, 9, 95000) }, { ...h, xpLine: () => '' }), /archiv-open/);
     const app = readSource('app.js');
     assert.match(app, /const quizPastLink = \(\) => Boolean\(DailyQuizArchiv && archiveApi && archiveApi\.has\('quiz'\)\);/);

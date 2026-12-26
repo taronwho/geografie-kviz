@@ -239,7 +239,7 @@
         const topicTitle = (id) => titles[id] || id;
         if (!s.answered) return { id: 'klid', title: 'Odpočívající sova', text: 'Tenhle týden si Mudrlant odpočinul. Příště to rozjedeme!', owl: 'spi' };
         if (s.answered >= 10 && share(s.hours[3]) >= 0.4) return { id: 'nocni', title: 'Noční sova týdne', text: 'Nejvíc otázek padlo po desáté večer. Moudrost nikdy nespí!', owl: 'premysleni' };
-        if (s.answered >= 10 && share(s.hours[0]) >= 0.4) return { id: 'ranni', title: 'Ranní ptáče týdne', text: 'Nejvíc otázek padlo před devátou ráno. Kdo ráno vstává…', owl: 'radost' };
+        if (s.answered >= 10 && share(s.hours[0]) >= 0.4) return { id: 'ranni', title: 'Ranní ptáče týdne', text: 'Nejvíc otázek padlo před devátou ráno. Kdo ráno vstává, ten vyhrává.', owl: 'radost' };
         if (s.challenges.won >= 3) return { id: 'postrach', title: 'Postrach soupeřů', text: `${plural(s.challenges.won, 'vyhraná výzva', 'vyhrané výzvy', 'vyhraných výzev')} – soupeři mají respekt.`, owl: 'vitez' };
         if (s.activeDays === 7) return { id: 'neunavny', title: 'Neúnavný Mudrlant', text: 'Sedm dní ze sedmi. Ani den bez Mudrlanta!', owl: 'serie' };
         if (s.answered >= 30 && s.accuracy >= 90) return { id: 'ostrostrelec', title: 'Ostrostřelec týdne', text: `${s.accuracy} % správně. Skoro bez chyby!`, owl: 'oslava' };

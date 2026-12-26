@@ -1217,7 +1217,7 @@
     // nejnovější verze; načítá se vždy ze sítě, bez internetu ta uložená
     let appVersion = null;
     const versionLabel = () => {
-        if (!appVersion) return 'Verze: načítá se…';
+        if (!appVersion) return 'Verze: načítá se';
         if (!appVersion.built) return 'Verze: vývojová';
         const built = new Date(appVersion.built);
         const date = built.toLocaleDateString('cs-CZ', { day: 'numeric', month: 'numeric', year: 'numeric' });
@@ -1520,7 +1520,7 @@
             if (kind === 'sp-poll') {
                 await Social.devTournament('dev_tournament_poll_close', {});
                 tournamentPollAt = 0;
-                message = 'Hlasování je uzavřené. Nové je skryté, témata mu nastavíš v Hlasování…';
+                message = 'Hlasování je uzavřené. Nové je skryté, témata mu nastavíš v Hlasování';
             } else if (kind === 'sp-delete') {
                 if (!open) throw new Error('Žádný speciální turnaj, který ještě nezačal, není.');
                 await Social.devTournament('dev_special_tournament_delete', { tid: open.id });
@@ -1582,7 +1582,7 @@
     const openSpecialTournamentCreate = async () => {
         if (!Social || !signedUser() || !Tournament) { showToast('Nejdřív se přihlas.'); return; }
         const title = 'Nový speciální turnaj';
-        showDialog(title, '<p class="py-4 text-center text-sm font-semibold text-slate-500 dark:text-slate-400">Načítám hlasování…</p>');
+        showDialog(title, '<p class="py-4 text-center text-sm font-semibold text-slate-500 dark:text-slate-400">Načítám hlasování</p>');
         const poll = Tournament.pollView(await Social.tournamentPoll().catch(() => null), { all: true });
         if (!dialogTitled(title)) return;
         const voted = poll ? poll.options : [];
@@ -1613,8 +1613,8 @@
                     </select>
                 </label>
                 <p id="sp-summary" class="text-xs font-semibold leading-snug text-slate-600 dark:text-slate-300">${escapeHtml(summary())}</p>
-                <p class="text-[11px] leading-snug text-slate-500 dark:text-slate-400">Přihlášky se otevřou hned a hráčům s upozorněními přijde „Začíná speciální turnaj“. Téma z hlasování hlasování uzavře a otevře nové, skryté (zveřejníš ho v Hlasování…).</p>
-                <button type="submit" class="${PRIMARY_BUTTON}" ${form.busy ? 'disabled' : ''}>${form.busy ? 'Zakládám…' : 'Založit turnaj'}</button>
+                <p class="text-[11px] leading-snug text-slate-500 dark:text-slate-400">Přihlášky se otevřou hned a hráčům s upozorněními přijde „Začíná speciální turnaj“. Téma z hlasování hlasování uzavře a otevře nové, skryté (zveřejníš ho v Hlasování).</p>
+                <button type="submit" class="${PRIMARY_BUTTON}" ${form.busy ? 'disabled' : ''}>${form.busy ? 'Zakládám' : 'Založit turnaj'}</button>
                 ${form.note ? DIALOG_NOTE(form.note) : ''}
             </form>`, {
             onInput: (event) => {
@@ -1652,7 +1652,7 @@
     const openPollSetup = async () => {
         if (!Social || !signedUser() || !Tournament) { showToast('Nejdřív se přihlas.'); return; }
         const title = 'Hlasování o turnaji';
-        showDialog(title, '<p class="py-4 text-center text-sm font-semibold text-slate-500 dark:text-slate-400">Načítám hlasování…</p>');
+        showDialog(title, '<p class="py-4 text-center text-sm font-semibold text-slate-500 dark:text-slate-400">Načítám hlasování</p>');
         const current = Tournament.pollView(await Social.tournamentPoll().catch(() => null), { all: true });
         if (!dialogTitled(title)) return;
         const form = { themes: current ? current.options.map(option => option.id).filter(id => Tournament.themeOf(id)) : [], show: Boolean(current && current.visible), busy: false, note: '' };
@@ -1680,7 +1680,7 @@
                         <button type="button" data-poll-show role="switch" aria-checked="${form.show}" class="shrink-0">${switchMark(form.show)}</button>
                     </label>
                     <p class="text-[11px] leading-snug text-slate-500 dark:text-slate-400">${same ? 'Stejná témata jako teď: hlasy zůstanou, změní se jen zobrazení.' : current ? 'Jiná témata: dosavadní hlasování se uzavře (vítěz podle hlasů) a otevře se nové.' : 'Otevře se nové hlasování.'} Hráči hlasují v okně Turnaje na záložce Soupeři.</p>
-                    <button type="submit" class="${PRIMARY_BUTTON}" ${form.busy || !ready ? 'disabled' : ''}>${form.busy ? 'Ukládám…' : 'Uložit hlasování'}</button>
+                    <button type="submit" class="${PRIMARY_BUTTON}" ${form.busy || !ready ? 'disabled' : ''}>${form.busy ? 'Ukládám' : 'Uložit hlasování'}</button>
                     ${form.note ? DIALOG_NOTE(form.note) : ''}
                 </form>`, {
                 onClick: (event) => {
@@ -1719,7 +1719,7 @@
     // Chyby z provozu (monitor.js → client_errors): posledních 50 seskupených podle otisku, jen pro účet v dev_admins
     const openClientErrors = async () => {
         if (!Social || !signedUser()) { showToast('Nejdřív se přihlas.'); return; }
-        showDialog('Chyby z provozu', '<p class="py-4 text-center text-sm font-semibold text-slate-500 dark:text-slate-400">Načítám…</p>');
+        showDialog('Chyby z provozu', '<p class="py-4 text-center text-sm font-semibold text-slate-500 dark:text-slate-400">Načítám</p>');
         let rows = [];
         try { rows = await Social.devClientErrors(); } catch (error) {
             if (document.getElementById('dialog-overlay')) showDialog('Chyby z provozu', `<p class="text-sm font-semibold text-rose-700 dark:text-rose-400" role="alert">${escapeHtml(error && error.message ? error.message : 'Načtení se nepodařilo.')}</p>`);
@@ -1838,7 +1838,7 @@
             ${Social ? `<p class="mb-1 mt-2 text-[11px] font-black uppercase tracking-widest text-amber-700 dark:text-amber-400">Turnaj (boti)</p>
             <div class="flex flex-wrap gap-1">${[['tour-bots', '+31 botů'], ['tour-start', 'Spustit hned'], ['tour-play', 'Boti odehrají kolo'], ['tour-next', 'Další kolo'], ['tour-reset', 'Smazat odehraný turnaj'], ['tour-clear', 'Smazat boty']].map(([kind, label]) => `<button type="button" data-dev="${kind}" class="rounded-lg bg-emerald-100 px-2 py-1 text-[11px] font-bold text-emerald-900 active:scale-95 dark:bg-emerald-900/50 dark:text-emerald-100">${label}</button>`).join('')}</div>
             <p class="mb-1 mt-2 text-[11px] font-black uppercase tracking-widest text-amber-700 dark:text-amber-400">Speciální turnaj a hlasování</p>
-            <div id="dev-special" class="flex flex-wrap gap-1">${[['sp-create', 'Založit speciální turnaj…'], ['sp-poll-set', 'Hlasování…'], ['sp-poll', 'Uzavřít hlasování'], ['sp-bots', '+31 botů'], ['sp-start', 'Spustit hned'], ['sp-play', 'Boti odehrají kolo'], ['sp-next', 'Další kolo'], ['sp-delete', 'Smazat nezačatý']].map(([kind, label]) => `<button type="button" data-dev="${kind}" class="rounded-lg bg-gold-100 px-2 py-1 text-[11px] font-bold text-gold-900 active:scale-95 dark:bg-gold-900/50 dark:text-gold-100">${label}</button>`).join('')}</div>
+            <div id="dev-special" class="flex flex-wrap gap-1">${[['sp-create', 'Založit speciální turnaj'], ['sp-poll-set', 'Hlasování'], ['sp-poll', 'Uzavřít hlasování'], ['sp-bots', '+31 botů'], ['sp-start', 'Spustit hned'], ['sp-play', 'Boti odehrají kolo'], ['sp-next', 'Další kolo'], ['sp-delete', 'Smazat nezačatý']].map(([kind, label]) => `<button type="button" data-dev="${kind}" class="rounded-lg bg-gold-100 px-2 py-1 text-[11px] font-bold text-gold-900 active:scale-95 dark:bg-gold-900/50 dark:text-gold-100">${label}</button>`).join('')}</div>
             <p class="mb-1 mt-2 text-[11px] font-black uppercase tracking-widest text-amber-700 dark:text-amber-400">Provoz</p>
             <div class="flex flex-wrap gap-1"><button type="button" data-dev="errors" class="rounded-lg bg-rose-100 px-2 py-1 text-[11px] font-bold text-rose-900 active:scale-95 dark:bg-rose-900/50 dark:text-rose-100">Chyby z provozu</button></div>` : ''}
             ${Push ? `<p class="mb-1 mt-2 text-[11px] font-black uppercase tracking-widest text-amber-700 dark:text-amber-400">Upozornění</p>
@@ -1938,7 +1938,7 @@
         if (myProfile && myProfile.owl && !myPose()) {
             return `<p data-owl-avatar-on class="mt-2 flex items-center gap-2 rounded-2xl bg-emerald-50 px-3 py-2.5 text-[13px] font-bold leading-snug text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-200"><i data-lucide="check" class="h-4 w-4 shrink-0"></i>Tvůj Mudrlant je profilový obrázek. Změny se v profilu ukážou samy.</p>`;
         }
-        return `<button type="button" data-owl-as-avatar ${owlAvatarBusy ? 'disabled' : ''} class="mt-2 flex w-full items-center justify-center gap-2 rounded-2xl btn-3d bg-brand-700 px-4 py-2.5 text-[15px] font-black text-white disabled:opacity-60 short:mt-0.5 short:py-2"><i data-lucide="user-round" class="h-5 w-5"></i>${owlAvatarBusy ? 'Ukládám…' : 'Použít jako profilový obrázek'}</button>`;
+        return `<button type="button" data-owl-as-avatar ${owlAvatarBusy ? 'disabled' : ''} class="mt-2 flex w-full items-center justify-center gap-2 rounded-2xl btn-3d bg-brand-700 px-4 py-2.5 text-[15px] font-black text-white disabled:opacity-60 short:mt-0.5 short:py-2"><i data-lucide="user-round" class="h-5 w-5"></i>${owlAvatarBusy ? 'Ukládám' : 'Použít jako profilový obrázek'}</button>`;
     };
     const useOwlAsAvatar = async () => {
         if (!meDraft || owlAvatarBusy) return;
@@ -2183,7 +2183,7 @@
             typeof pushPrefs.hnizdo === 'boolean' ? pref('hnizdo', 'bird', 'Hnízdo', 'Upozornění: nemoc, hrozící odlet a dárky v Hnízdě') : ''
         ].filter(Boolean) : [];
         const stack = tiles.length > 3;
-        const busyText = pushBusy === 'on' ? 'Zapínám… (potvrď dotaz prohlížeče)' : pushBusy === 'off' ? 'Vypínám…' : '';
+        const busyText = pushBusy === 'on' ? 'Zapínám (potvrď dotaz prohlížeče)' : pushBusy === 'off' ? 'Vypínám' : '';
         const note = !busyText && pushNote ? pushNote : null;
         return `
             <div data-push-panel>
@@ -2253,7 +2253,7 @@
                     <div class="mt-2 flex flex-col gap-2">${others.map(id => helpSection(id)).join('')}</div>
                 </details>
                 ${pushHelp.note ? `<p data-push-help-note role="alert" class="rounded-xl bg-rose-50 px-3 py-2 text-[13px] font-semibold leading-snug text-rose-800 ring-1 ring-rose-200 dark:bg-rose-950/40 dark:text-rose-200 dark:ring-rose-800/60">${escapeHtml(pushHelp.note)}</p>` : ''}
-                <button type="button" data-push-help-check class="${PRIMARY_BUTTON}"${pushHelp.busy ? ' disabled' : ''}><i data-lucide="${pushHelp.busy ? 'hourglass' : 'repeat'}" class="h-5 w-5${pushHelp.busy ? ' animate-pulse' : ''}"></i> ${pushHelp.busy ? 'Zapínám…' : 'Mám povoleno – zkontrolovat'}</button>
+                <button type="button" data-push-help-check class="${PRIMARY_BUTTON}"${pushHelp.busy ? ' disabled' : ''}><i data-lucide="${pushHelp.busy ? 'hourglass' : 'repeat'}" class="h-5 w-5${pushHelp.busy ? ' animate-pulse' : ''}"></i> ${pushHelp.busy ? 'Zapínám' : 'Mám povoleno – zkontrolovat'}</button>
             </div>`, {
             onClick: (event) => {
                 if (!event.target.closest('[data-push-help-check]') || pushHelp.busy) return;
@@ -2299,7 +2299,7 @@
     const PUSH_DIAG_TITLE = 'Diagnostika upozornění';
     const openPushDiagnostics = async () => {
         if (!Push) return;
-        showDialog(PUSH_DIAG_TITLE, '<p class="py-4 text-center text-sm font-semibold text-slate-500 dark:text-slate-400">Zjišťuji…</p>');
+        showDialog(PUSH_DIAG_TITLE, '<p class="py-4 text-center text-sm font-semibold text-slate-500 dark:text-slate-400">Zjišťuji</p>');
         let d = null;
         try { d = await Push.diagnose(); } catch (error) { d = null; }
         const overlay = document.getElementById('dialog-overlay');
@@ -2368,7 +2368,7 @@
         showPushTest(`${testBox('error', note.short)}${note.advice ? `<p class="${TEST_TEXT}">${escapeHtml(note.advice)}</p>` : ''}${CLOSE_TEST()}`);
     };
     const runLocalTest = async () => {
-        showPushTest(`<p class="${TEST_TEXT}" role="status">Posílám zkušební upozornění…</p>`);
+        showPushTest(`<p class="${TEST_TEXT}" role="status">Posílám zkušební upozornění</p>`);
         const result = await Push.testLocal();
         if (!pushTestOpen()) { showToast(result.ok ? 'Zkušební upozornění odesláno' : 'Zkušební upozornění se nezobrazilo'); return; }
         if (result.ok) {
@@ -2412,7 +2412,7 @@
     };
     const devPushServer = async () => {
         if (!Push || !signedUser()) { showToast('Nejdřív se přihlas.'); return; }
-        showPushTest(`<p class="${TEST_TEXT}" role="status">Zařazuji zkušební upozornění…</p>`);
+        showPushTest(`<p class="${TEST_TEXT}" role="status">Zařazuji zkušební upozornění</p>`);
         let devices = 0;
         // Stav serveru se zjišťuje souběžně; když nejde zjistit (starší databáze), je null a okno ukáže obecný text
         const statusWork = Push.serverPushStatus ? Push.serverPushStatus().catch(() => null) : Promise.resolve(null);
@@ -2712,7 +2712,7 @@
                         ${meTab === 'profile' && profileBody && showcaseMiniButton() ? `<div class="mt-1.5 flex items-center justify-between gap-2"><button type="button" data-open-progress class="flex min-w-0 items-center gap-1 text-left text-[11px] font-black text-brand-700 dark:text-cream">${escapeHtml(ownTitleText(level.level))} <i data-lucide="chevron-right" class="h-3 w-3 shrink-0"></i></button>${showcaseMiniButton()}</div>`
                             : `<button type="button" data-open-progress class="mt-0.5 flex items-center gap-1 text-[11px] font-black text-brand-700 dark:text-cream">${escapeHtml(ownTitleText(level.level))} <i data-lucide="chevron-right" class="h-3 w-3"></i></button>`}
                     </div>
-                    <button type="button" data-close aria-label="Zavřít" class="-m-0.5 self-start rounded-xl p-2.5 text-slate-500 hover:bg-slate-200 dark:text-slate-400 dark:hover:bg-slate-800"><i data-lucide="x" class="h-5 w-5"></i></button>
+                    <button type="button" data-close aria-label="Zavřít" class="-m-1 self-start rounded-xl p-3 text-slate-500 hover:bg-slate-200 dark:text-slate-400 dark:hover:bg-slate-800"><i data-lucide="x" class="h-5 w-5"></i></button>
                 </div>
                 ${tabs}
                 <div class="mt-3 short:mt-1.5">${meTab === 'profile' && profileBody ? profileBody : meTab === 'owl' ? owlBody : gameBody}</div>
@@ -2849,7 +2849,7 @@
                 <p id="del-text" class="mt-1 text-xs leading-snug text-rose-900 dark:text-rose-100">Smaže se profil, úroveň, odznaky, rating, výzvy, výsledky a účast v turnajích. Zmizí i postup uložený v tomto zařízení a aplikace tě odhlásí.${postup && postup.bundles().some(id => id !== 'host') ? ' Ostatní účty, které tu hrají, zůstanou.' : postup && postup.bundles().length ? ' Hra bez účtu, která tu čeká, zůstane.' : ''} Nejde to vrátit. Chceš si předtím data stáhnout, použij „Stáhnout moje data“.</p>
                 <div class="mt-3 grid grid-cols-2 gap-2">
                     <button type="button" data-delete-cancel ${busy ? 'disabled' : ''} class="${SECONDARY_BUTTON} !py-2 text-sm">Zrušit</button>
-                    <button type="button" data-delete-confirm ${busy ? 'disabled' : ''} class="${DANGER_CONFIRM} !px-3 !py-2 !text-sm">${busy ? 'Mažu…' : 'Ano, smazat navždy'}</button>
+                    <button type="button" data-delete-confirm ${busy ? 'disabled' : ''} class="${DANGER_CONFIRM} !px-3 !py-2 !text-sm">${busy ? 'Mažu' : 'Ano, smazat navždy'}</button>
                 </div>
             </div>` : `
             <div class="mt-3 grid gap-2">
@@ -3271,7 +3271,7 @@
                             ? `<p id="chooser-note" class="text-sm font-semibold leading-snug text-rose-700 short:text-xs dark:text-rose-400" role="status">${escapeHtml(note)}</p>`
                             : `<p class="text-sm leading-snug text-slate-500 short:text-xs tiny:hidden dark:text-slate-400">${isMix ? 'Z jakých témat chceš otázky?' : 'Co chceš hrát?'}</p>`}
                     </div>
-                    <button type="button" data-close aria-label="Zavřít" class="-m-0.5 rounded-xl p-2.5 text-slate-500 hover:bg-slate-200 dark:text-slate-400 dark:hover:bg-slate-800"><i data-lucide="x" class="h-5 w-5"></i></button>
+                    <button type="button" data-close aria-label="Zavřít" class="-m-1 rounded-xl p-3 text-slate-500 hover:bg-slate-200 dark:text-slate-400 dark:hover:bg-slate-800"><i data-lucide="x" class="h-5 w-5"></i></button>
                 </div>
                 <div data-chooser-actions class="sticky -top-4 z-10 -mx-4 bg-slate-50 px-4 pb-2 pt-1 short:-top-3 tiny:-top-2.5 tiny:pb-1.5 tiny:pt-0.5 dark:bg-slate-900">
                 ${noteInHead ? '' : `<p id="chooser-note" class="${note ? 'mb-1.5 ' : ''}text-sm font-semibold text-rose-700 dark:text-rose-400" role="status">${escapeHtml(note)}</p>`}
@@ -3396,7 +3396,7 @@
 
     // Kde hráč je: štítek vlevo nahoře (ikona, text, téma kvůli barvě; switch = klepnutím jde změnit téma)
     const describePlace = () => {
-        if (isLoading) return { icon: 'hourglass', text: 'Načítám…', topic: mode === 'practice' && pool.kind === 'topic' ? TOPIC_BY_ID[pool.topic] || null : null };
+        if (isLoading) return { icon: 'hourglass', text: 'Načítám', topic: mode === 'practice' && pool.kind === 'topic' ? TOPIC_BY_ID[pool.topic] || null : null };
         if (screen === 'learn') {
             const topic = learn.topic && learn.view !== 'home' && learn.view !== 'mistakes' ? TOPIC_BY_ID[learn.topic] : null;
             return { icon: 'graduation-cap', art: 'ucit-procvicit', text: topic ? `Učení · ${topic.title}` : 'Učení', topic };
@@ -3547,7 +3547,7 @@
 
     // Načítání v barvě a s ikonou tématu, které se načítá (jinak pohupující se sova z loga)
     const LOADING_OWL = '<img src="icons/topics/sova-premysleni.webp" alt="" class="bob mb-3 h-32 w-32 object-contain drop-shadow-lg">';
-    const renderLoading = (text = 'Vybírám otázku…', topic = null) => {
+    const renderLoading = (text = 'Vybírám otázku', topic = null) => {
         appContent.innerHTML = `
             <div class="absolute inset-0 z-10 flex flex-col items-center justify-center fade-in bg-slate-50/80 backdrop-blur-sm dark:bg-slate-900/80">
                 ${topic ? (topicArt(topic) ? topicIcon(topic, 'bob mb-5 h-20 w-20') : `<i data-lucide="${topic.icon}" class="w-14 h-14 ${styleOf(topic).text} spin mb-5 drop-shadow-md"></i>`) : LOADING_OWL}
@@ -4093,6 +4093,12 @@
     // v DNES_HRY: funkce, která vrátí popis hry, nebo null, když dnes není.
     const DNES_SOUTEZ = [() => quizHomeCard(), () => (weekendCtl ? weekendCtl.homeTile() : ''), () => weekendThemeTile(), () => mysteryHomeCard(), () => bossHomeTile(), () => midnightHomeTile()];
     const DNES_HRY = [() => dailyToday(), () => chainHomeTile(), () => sortingToday(), () => vahyToday(), () => puzzleToday(), () => hadejCoToday(), () => hadejKdeToday()];
+    // Další nehraná hra dne (Kvíz dne a Hry dne v jejich pořadí): tlačítko „Dál: Řetězovka“ ve výsledku Kvízu dne a v hotových Dnešních
+    // otázkách. own = hra, která právě skončila; '' = všechno dohrané
+    const nextGameButton = (own, cls) => {
+        const tile = Denni ? Denni.nextGame([() => quizHomeCard(), ...DNES_HRY].map(get => get()).filter(Boolean), own) : null;
+        return tile ? Denni.nextHtml(tile, cls) : '';
+    };
     // Okno Dnešní otázky: všech 14 témat se stavem dne a sérií; klepnutí spustí dnešní otázku tématu (zodpovězenou ukáže znovu).
     // Tři sloupce: do čtyř by se na telefonu nevešly celé názvy („Vlajky a znaky“, „Architektura“); na nízkém displeji bez řádku
     // se stavem (ten ukáže tečka či fajfka v rohu a popisek pro čtečku), ať se všech 16 témat vejde bez posouvání
@@ -4100,29 +4106,34 @@
         const { stats, today, answered } = dailyStats();
         const badges = loadProgress().badges;
         const left = TOPICS.length - answered;
-        const tiles = TOPICS.map(topic => {
+        // Osamocená poslední dlaždice je přes celou šířku a nízká (obrázek vedle názvu)
+        const tiles = TOPICS.map((topic, index) => {
+            const wide = TOPICS.length % 3 === 1 && index === TOPICS.length - 1;
             const status = dailyStatus(topic.id, stats);
             const result = (stats.daily[topic.id] || {})[today];
             const streak = topicStreak(stats.daily[topic.id], today, topic.id);
             const mark = !result ? '<span aria-hidden="true" class="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-gold-500"></span>'
                 : `<span aria-hidden="true" class="absolute right-1 top-1 flex h-4 w-4 items-center justify-center rounded-full text-white ${result.correct ? 'bg-emerald-600' : 'bg-rose-600'}"><i data-lucide="${result.correct ? 'check' : 'x'}" class="h-3 w-3 stroke-[3]"></i></span>`;
             return `
-                <button type="button" data-action="daily" data-topic="${topic.id}" title="Dnešní otázka – ${escapeHtml(topic.title)}" aria-label="Dnešní otázka – ${escapeHtml(topic.title)}: ${escapeHtml(status.text)}" class="relative flex min-h-[4.25rem] min-w-0 flex-col items-center justify-center gap-0.5 rounded-2xl bg-white px-0.5 py-1.5 shadow-sm ring-1 ring-slate-200/70 transition-transform active:scale-95 short:min-h-[3.6rem] short:py-1 dark:bg-slate-800 dark:ring-slate-700/70">
+                <button type="button" data-action="daily" data-topic="${topic.id}" title="Dnešní otázka – ${escapeHtml(topic.title)}" aria-label="Dnešní otázka – ${escapeHtml(topic.title)}: ${escapeHtml(status.text)}" class="relative flex min-w-0 items-center justify-center rounded-2xl bg-white shadow-sm ring-1 ring-slate-200/70 transition-transform active:scale-95 dark:bg-slate-800 dark:ring-slate-700/70 ${wide ? 'col-span-3 min-h-[2.75rem] gap-2 px-12 py-1' : 'min-h-[4.25rem] flex-col gap-0.5 px-0.5 py-1.5 short:min-h-[3.6rem] short:py-1'}">
                     ${topicIcon(topic, 'h-8 w-8 short:h-7 short:w-7', `rounded-lg p-1 ${styleOf(topic).soft}`, 'h-5 w-5')}
                     <span class="block max-w-full wrap-anywhere text-[10.5px] font-black leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(topic.shortTitle || topic.title)}</span>
                     <span class="block max-w-full wrap-anywhere text-[10px] font-bold leading-tight short:hidden ${status.tone}">${status.text}</span>
                     ${mark}
-                    ${streak ? `<span class="absolute -left-1 -top-1.5 flex items-center rounded-lg bg-slate-900/85 py-px pl-0 pr-1.5 text-[10px] font-black text-white shadow ring-1 ring-white/20" title="${escapeHtml(streakRewardTitle(streak, badges))}">${uiArt('serie', 'h-4 w-4')}${streak}</span>` : ''}
+                    ${streak ? `<span class="absolute left-1 top-1 flex items-center rounded-md bg-slate-900/85 py-px pl-0 pr-1 text-[10px] font-black leading-none text-white" title="${escapeHtml(streakRewardTitle(streak, badges))}">${uiArt('serie', 'h-3.5 w-3.5')}${streak}</span>` : ''}
                 </button>`;
         }).join('');
         // Minulé dny (archiv, jen Dnešní otázky) v záhlaví okna vedle nadpisu
         const archiveLink = archiveCtl ? `<button type="button" data-action="archiv-open" data-archiv-game="daily" class="-my-2 flex min-h-[2.75rem] items-center gap-1 rounded-xl px-2 text-[13px] font-bold text-slate-600 hover:bg-slate-200 dark:text-slate-300 dark:hover:bg-slate-800"><i data-lucide="calendar-range" class="h-4 w-4"></i> Minulé dny</button>` : '';
+        // Hotovo: souhrn dne nahoře a dole tlačítko na další nehranou hru dne
+        const right = TOPICS.filter(topic => ((stats.daily[topic.id] || {})[today] || {}).correct).length;
+        const next = left ? '' : nextGameButton('daily', PRIMARY_BUTTON);
         showDialog('Dnešní otázky', `
             <div id="daily-sheet" class="flex flex-col gap-2.5 short:gap-2">
-                <p class="flex items-center gap-1.5 text-[12.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300"><span>Každý den jedna otázka z každého tématu. Splněno <b class="text-slate-800 dark:text-slate-100">${answered}/${TOPICS.length}</b>.</span>${Rewards && loadRewards().freezes ? `<button type="button" data-action="freeze-info" class="ml-auto shrink-0 rounded-md">${Rewards.freezeChip(loadRewards().freezes)}</button>` : ''}</p>
+                <p class="flex items-center gap-1.5 text-[12.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300">${left ? `<span>Každý den jedna otázka z každého tématu. Splněno <b class="text-slate-800 dark:text-slate-100">${answered}/${TOPICS.length}</b>.</span>`
+                    : `<span data-daily-summary class="flex min-h-[2.25rem] min-w-0 flex-1 items-center justify-center gap-1.5 rounded-2xl bg-emerald-50 px-3 py-1.5 text-[13px] font-bold text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300"><i data-lucide="circle-check" class="h-4 w-4 shrink-0"></i> <span>Dnešní otázky máš hotové · <b class="font-black">${right} z ${TOPICS.length} správně</b></span></span>`}${Rewards && loadRewards().freezes ? `<button type="button" data-action="freeze-info" class="ml-auto shrink-0 rounded-md">${Rewards.freezeChip(loadRewards().freezes)}</button>` : ''}</p>
                 <div class="grid grid-cols-3 gap-2 short:gap-1.5">${tiles}</div>
-                ${left ? `<button type="button" data-action="play-daily" class="${PRIMARY_BUTTON}"><i data-lucide="play" class="h-5 w-5"></i> ${answered ? 'Hrát dál' : 'Hrát vše'} <span class="font-bold opacity-90">· zbývá ${left}</span></button>`
-                    : '<p class="flex items-center justify-center gap-1.5 rounded-2xl bg-emerald-50 px-3 py-2.5 text-[13px] font-bold text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300"><i data-lucide="circle-check" class="h-4 w-4"></i> Dnešní otázky máš hotové</p>'}
+                ${left ? `<button type="button" data-action="play-daily" class="${PRIMARY_BUTTON}"><i data-lucide="play" class="h-5 w-5"></i> ${answered ? 'Hrát dál' : 'Hrát vše'} <span class="font-bold opacity-90">· zbývá ${left}</span></button>` : next}
             </div>`, { onClick: (event) => {
             const button = event.target.closest('[data-action]');
             if (!button || !ACTIONS[button.dataset.action]) return;
@@ -4432,7 +4443,7 @@
         overlay.className = 'fade-in fixed inset-0 z-[60] bg-black/90 p-3';
         overlay.innerHTML = `
             <div data-zoom-image class="h-full w-full bg-contain bg-center bg-no-repeat" aria-hidden="true"></div>
-            <button type="button" data-close aria-label="Zavřít" class="absolute right-3 top-3 rounded-full bg-white/15 p-2 text-white backdrop-blur-sm"><i data-lucide="x" class="h-6 w-6"></i></button>`;
+            <button type="button" data-close aria-label="Zavřít" class="absolute right-3 top-3 rounded-full bg-white/15 p-2.5 text-white backdrop-blur-sm"><i data-lucide="x" class="h-6 w-6"></i></button>`;
         const zoomImage = overlay.querySelector('[data-zoom-image]');
         // Blob fotky platí, dokud ho ukazuje i zvětšení
         if (PhotoBlob) PhotoBlob.hold(url, zoomImage);
@@ -4459,7 +4470,7 @@
             <p class="text-sm font-semibold leading-snug text-slate-600 dark:text-slate-300">Fotku se nepodařilo načíst</p>
             <button type="button" data-photo-retry class="btn-3d-light flex min-h-[2.75rem] items-center gap-2 rounded-xl bg-white px-4 text-sm font-bold text-slate-700 dark:bg-slate-700 dark:text-slate-100"><i data-lucide="refresh-cw" class="h-4 w-4"></i> Zkusit znovu</button>
         </div>
-        <button type="button" data-photo-zoom aria-label="Zvětšit fotku" class="hidden absolute bottom-2 right-2 rounded-xl bg-black/65 p-3 text-white shadow backdrop-blur-sm"><i data-lucide="expand" class="h-4 w-4"></i></button>
+        <button type="button" data-photo-zoom aria-label="Zvětšit fotku" class="hidden absolute bottom-2 right-2 rounded-xl bg-black/65 p-3.5 text-white shadow backdrop-blur-sm"><i data-lucide="expand" class="h-4 w-4"></i></button>
         ${PhotoSource ? PhotoSource.buttonHtml() : ''}`;
 
     // Okno „Zdroj obrázku“ (tlačítko „i“ u obrázku, photo-source-ui.js): licence hned, autor, popis a odkaz na Commons až po odpovědi.
@@ -4515,7 +4526,8 @@
         // Krátký popis je větší, ať karta nepůsobí prázdně, na nízkém displeji je delší o stupeň menší, ať se vejde celý
         return `
         <div class="absolute inset-0 flex overflow-y-auto overscroll-contain p-3.5 short:p-2.5"><div class="m-auto w-full">
-            ${name ? `
+            ${name && !text ? `
+                <p class="text-center"><span class="block text-[11px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">Název<span class="sr-only">:</span></span> <b class="block wrap-anywhere text-[24px] font-black leading-tight text-slate-800 dark:text-slate-50">${escapeHtml(name)}</b></p>` : name ? `
                 <div class="${HINT_CHIP}">
                     <i data-lucide="tag" class="w-4 h-4 ${style.text}"></i>
                     <span class="font-medium">Název:</span> <b class="text-slate-800 dark:text-slate-100">${escapeHtml(name)}</b>
@@ -4553,11 +4565,11 @@
         const pane = panes.find(candidate => candidate.key === active) || panes[0];
         const fill = height === 'fill' || height === TIME_PANEL_HEIGHT;
         const tabs = panes.length > 1 ? `
-            <div class="flex shrink-0 items-center gap-1 overflow-x-auto border-b border-slate-100 p-1.5 dark:border-slate-700" role="tablist">
+            <div class="flex shrink-0 items-center gap-1 overflow-x-auto border-b border-slate-100 p-1.5 short:py-0.5 dark:border-slate-700" role="tablist">
                 ${panes.map(candidate => {
                     const selected = candidate.key === pane.key;
                     return `
-                        <button type="button" role="tab" aria-selected="${selected}" aria-label="${escapeHtml(candidate.label)}" title="${escapeHtml(candidate.label)}" data-action="${action}" data-step="${candidate.key}" class="flex min-h-[2.5rem] shrink-0 items-center justify-center gap-1.5 rounded-xl text-xs font-bold transition-colors ${selected ? `px-3 ${style.tab}` : `min-w-[2.75rem] px-2.5 ${TAB_OFF}`}">
+                        <button type="button" role="tab" aria-selected="${selected}" aria-label="${escapeHtml(candidate.label)}" title="${escapeHtml(candidate.label)}" data-action="${action}" data-step="${candidate.key}" class="flex min-h-[2.75rem] shrink-0 items-center justify-center gap-1.5 rounded-xl text-xs font-bold transition-colors ${selected ? `px-3 ${style.tab}` : `min-w-[2.75rem] px-2.5 ${TAB_OFF}`}">
                             <i data-lucide="${candidate.icon}" class="h-4 w-4"></i>${selected ? escapeHtml(candidate.label) : ''}
                         </button>`;
                 }).join('')}
@@ -4659,7 +4671,7 @@
         const pictured = isTime(data) && TimeQ.hasThumbs(data);
         const choicesHtml = data.question.choices.map((choice, index) => `
             <button type="button" data-action="choice" data-index="${index}" ${gone(index) ? `disabled aria-hidden="true" data-nest-removed${strike ? ' data-nest-strike' : ''}` : ''}${partakRada ? partakRada.mark(index) : ''} class="btn-3d-light ${gone(index) ? 'relative ' : ''}min-h-[3rem] rounded-xl bg-white px-3 py-1.5 text-sm font-bold leading-tight text-slate-700 disabled:pointer-events-none disabled:opacity-25 dark:bg-slate-700 dark:text-slate-100${pictured ? ' short:flex short:min-h-[3.75rem] short:items-center short:gap-2 short:px-2 short:text-left' : ''}">
-                ${pictured ? TimeQ.choiceThumb(data, choice) : ''}<span class="${pictured ? 'block min-w-0 wrap-anywhere' : ''}">${escapeHtml(choice.label)}${choice.detail ? `<span class="mt-0.5 block text-[11px] font-semibold leading-tight text-slate-500 dark:text-slate-300">${escapeHtml(choice.detail)}</span>` : ''}</span>
+                ${pictured ? `${TimeQ.choiceThumb(data, choice)}<span class="min-w-0 wrap-anywhere">` : ''}${escapeHtml(choice.label)}${choice.detail ? `<span class="mt-0.5 block text-[11px] font-semibold leading-tight text-slate-500 dark:text-slate-300">${escapeHtml(choice.detail)}</span>` : ''}${pictured ? '</span>' : ''}
             </button>
         `).join('');
         const partner = nestHintInfo(data);
@@ -4905,10 +4917,10 @@
         const freshHint = hintFresh === round;
         hintFresh = null;
         const answerCard = `
- 
             <section ${isTime(data) && TimeQ.hasThumbs(data) ? 'data-photo-group ' : ''}class="${CARD} p-3">
                 <div class="mb-2 flex items-center justify-between gap-2">
                     <h3 class="${CARD_TITLE} shrink-0"><i data-lucide="target" class="w-4 h-4 ${style.text}"></i> Za ${formatPoints(pointsFor(level + nestHintPoints(), typedScale(typed)))}</h3>
+                    ${isTime(data) && TimeQ.hasThumbs(data) ? '<span data-photo-slot class="ml-auto hidden shrink-0 items-center short:flex"></span>' : ''}
                     ${data.hints.length ? `<span class="flex items-center gap-1.5 text-[11px] font-bold text-slate-500 dark:text-slate-400" title="Použité nápovědy">Nápovědy ${level - 1}/${data.hints.length}<span class="flex gap-1" aria-hidden="true">${data.hints.map((_, index) => `<span class="h-2 w-2 rounded-full ${index < level - 1 ? 'bg-gold-500' : 'bg-slate-300 dark:bg-slate-600'}${freshHint && index === level - 2 ? ' hint-dot-new' : ''}"></span>`).join('')}</span></span>` : ''}
                 </div>
                 ${renderAnswerInput(data)}
@@ -4981,7 +4993,7 @@
                         <i data-lucide="${topic.subtitleIcon || 'navigation'}" class="h-4 w-4 shrink-0 ${styleOf(topic).text}"></i> ${escapeHtml(topic.subtitle(item, ctx))}
                     </p>
                 </div>
-                <p data-card-text class="text-[15px] leading-relaxed text-slate-500 dark:text-slate-400">Načítám popis…</p>
+                <p data-card-text class="text-[15px] leading-relaxed text-slate-500 dark:text-slate-400">Načítám popis</p>
                 ${visual && Visuals.info(visual) ? renderVisualFrame(visual, { height: compact ? 'h-40' : 'h-52', caption: true }) : ''}
                 ${facts.length ? renderFactsList(facts) : ''}
                 <a href="${wikipediaUrl(item.t)}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-2 rounded-xl bg-slate-100 py-3 text-sm font-bold text-slate-700 transition-colors hover:bg-slate-200 dark:bg-slate-700 dark:text-slate-100 dark:hover:bg-slate-600">
@@ -5030,8 +5042,8 @@
         overlay.innerHTML = `
             <div class="fade-in relative max-h-[88dvh] w-full max-w-md overflow-y-auto rounded-[1.75rem] bg-white shadow-2xl dark:bg-slate-900">
                 <!-- Zavírací tlačítko zůstane vidět i po posunutí dolů -->
-                <div class="pointer-events-none sticky top-0 z-10 -mb-14 flex justify-end p-3">
-                    <button type="button" data-close aria-label="Zavřít" class="pointer-events-auto rounded-full bg-slate-900/60 p-2.5 text-white shadow backdrop-blur-sm hover:bg-slate-900/80 dark:bg-slate-600/90 dark:hover:bg-slate-500">
+                <div class="pointer-events-none sticky top-0 z-10 -mb-[3.75rem] flex justify-end p-3">
+                    <button type="button" data-close aria-label="Zavřít" class="pointer-events-auto rounded-full bg-slate-900/60 p-3 text-white shadow backdrop-blur-sm hover:bg-slate-900/80 dark:bg-slate-600/90 dark:hover:bg-slate-500">
                         <i data-lucide="x" class="h-5 w-5"></i>
                     </button>
                 </div>
@@ -5163,7 +5175,7 @@
                 <h3 class="${CARD_TITLE} mb-3"><i data-lucide="graduation-cap" class="w-4 h-4 ${styleOf(TOPIC_BY_ID[data.topic]).text}"></i> ${answered ? 'A ostatní možnosti?' : 'Co byly ostatní možnosti?'}</h3>
                 <div class="flex flex-wrap gap-2">
                     ${others.map(choice => `
-                        <button type="button" data-action="item-info" data-topic="${escapeHtml(choice.topic)}" data-id="${escapeHtml(choice.id)}" class="inline-flex min-h-[2.5rem] items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-bold text-slate-700 transition-colors hover:border-slate-400 hover:bg-white dark:border-slate-600 dark:bg-slate-700/60 dark:text-slate-100 dark:hover:border-slate-400 dark:hover:bg-slate-700">
+                        <button type="button" data-action="item-info" data-topic="${escapeHtml(choice.topic)}" data-id="${escapeHtml(choice.id)}" class="inline-flex min-h-[2.75rem] items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-bold text-slate-700 transition-colors hover:border-slate-400 hover:bg-white dark:border-slate-600 dark:bg-slate-700/60 dark:text-slate-100 dark:hover:border-slate-400 dark:hover:bg-slate-700">
                             <i data-lucide="info" class="h-4 w-4 ${styleOf(TOPIC_BY_ID[data.topic]).text}"></i> ${escapeHtml(choice.label)}
                         </button>`).join('')}
                 </div>
@@ -5296,7 +5308,7 @@
         if (mode === 'daily' && current && current.archive) return 'Zpět do archivu';
         if (mode === 'daily') {
             const next = nextDailyTopic(current && current.topic);
-            return next ? `Další dnešní: ${next.shortTitle || next.title}` : 'Hotovo – zpět do menu';
+            return next ? `Další dnešní: ${next.shortTitle || next.title}` : 'Hotovo · souhrn dne';
         }
         if (pool.kind === 'mistakes') {
             const remaining = loadMistakes().length;
@@ -7889,7 +7901,7 @@
         closeChooser();
         closeSettings();
         updateControlsUI();
-        renderLoading('Vybírám otázku…', loadingTopic);
+        renderLoading('Vybírám otázku', loadingTopic);
         const roundStart = perfNow();
         try {
             let picked = await timed('vyber', pick(0));
@@ -8261,7 +8273,11 @@
         if (mode === 'daily') {
             const next = nextDailyTopic(current && current.topic);
             if (next) startNextDaily(next.id);
-            else renderHome();
+            else {
+                // Všech 16 témat zodpovězených: okno se souhrnem dne a tlačítkem na další hru
+                renderHome();
+                openDailySheet();
+            }
             return;
         }
         if (pool.kind === 'review' && !pool.keys.length) {
@@ -8734,7 +8750,7 @@
         updateControlsUI();
         const renderId = ++learnRenderId;
         const needsTopic = learn.view !== 'home' && learn.view !== 'mistakes' && learn.topic;
-        if ((needsTopic && !loadedTopics.has(learn.topic)) || learn.view === 'mistakes') renderLoading('Načítám…');
+        if ((needsTopic && !loadedTopics.has(learn.topic)) || learn.view === 'mistakes') renderLoading('Načítám');
         let body;
         let ctx = null;
         try {
@@ -9312,7 +9328,7 @@
                 ${game.asked || game.kind === 'blitz' ? modeStatus(game) : ''}
                 <div class="flex flex-1 flex-col items-center justify-center">
                     ${topicArt(topic) ? topicIcon(topic, 'bob mb-4 h-20 w-20') : LOADING_OWL}
-                    <p class="text-sm font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">${game.asked ? 'Chystám další otázku…' : 'Chystám otázky…'}</p>
+                    <p class="text-sm font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">${game.asked ? 'Chystám další otázku' : 'Chystám otázky'}</p>
                     ${game.kind === 'blitz' ? '<p class="mt-1 text-xs font-semibold text-slate-500 dark:text-slate-400">Čas zatím stojí</p>' : ''}
                 </div>
             </div>`;
@@ -9935,7 +9951,7 @@
                     <label for="nick-input" class="sr-only">Přezdívka</label>
                     <input id="nick-input" data-autofocus type="text" maxlength="${Social.NAME_MAX || 24}" value="${escapeHtml(draft.name)}" placeholder="Přezdívka" class="w-full rounded-xl border-2 border-slate-200 bg-white px-3 py-2.5 text-base font-bold text-slate-800 focus:border-brand-600 focus:outline-none dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100">
                     ${draft.note ? DIALOG_NOTE(draft.note) : ''}
-                    <button type="submit" ${draft.busy ? 'disabled' : ''} class="${PRIMARY_BUTTON}">${draft.busy ? 'Ukládám…' : 'Uložit přezdívku'}</button>
+                    <button type="submit" ${draft.busy ? 'disabled' : ''} class="${PRIMARY_BUTTON}">${draft.busy ? 'Ukládám' : 'Uložit přezdívku'}</button>
                     <button type="button" data-close class="${SECONDARY_BUTTON}">Teď ne</button>
                 </form>`, {
                 onInput: (event) => { if (event.target.id === 'nick-input') draft.name = event.target.value; },
@@ -10101,7 +10117,7 @@
             if (event.target.closest('[data-league-help]')) openChild('Zpět na žebříček', () => openWeeklyBoard(kind), () => openLeagueHelp(kind));
             else if (event.target.closest('[data-liga-okno]')) openChild('Zpět na žebříček', () => openWeeklyBoard(kind), () => duelLiga.open());
         };
-        showDialog('Týdenní žebříček', `<div class="flex flex-col gap-3">${head}<p class="py-4 text-center text-sm font-semibold text-slate-500 dark:text-slate-400">Načítám…</p></div>`, { onClick });
+        showDialog('Týdenní žebříček', `<div class="flex flex-col gap-3">${head}<p class="py-4 text-center text-sm font-semibold text-slate-500 dark:text-slate-400">Načítám</p></div>`, { onClick });
         let rows;
         try { rows = await (duel ? Social.duelWeekly() : Social.weeklyLeaderboard()); } catch (error) { rows = undefined; }
         const open = document.getElementById('dialog-overlay');
@@ -10293,7 +10309,7 @@
             if (opened && !(overlay && overlay.dataset.title === 'Vitrína')) return;
             opened = true;
             const body = myShowcase === null
-                ? `<p class="py-4 text-center text-sm font-semibold text-slate-500 dark:text-slate-400">${loading ? 'Načítám…' : 'Vitrína zatím není k dispozici (databáze potřebuje nejnovější schema.sql).'}</p>`
+                ? `<p class="py-4 text-center text-sm font-semibold text-slate-500 dark:text-slate-400">${loading ? 'Načítám' : 'Vitrína zatím není k dispozici (databáze potřebuje nejnovější schema.sql).'}</p>`
                 : `<div class="flex flex-col gap-3" data-showcase-dialog>
                     <div class="flex items-center gap-3">${uiArt('vitrina', 'h-14 w-14 -my-1')}<p class="min-w-0 flex-1 text-[13px] leading-snug text-slate-600 dark:text-slate-300">Vyber až ${Showcase.MAX} trofeje, které uvidí ostatní ve tvém profilu. Přidáš je tlačítkem <b class="text-slate-800 dark:text-slate-100">Vystavit</b> u odznaku, diplomu, ligové sezóny nebo odměny ze Sezóny.</p></div>
                     ${Showcase.tilesHtml(myShowcase, showcaseHelpers(), { remove: true, slots: true, label: 'Moje vitrína' })}
@@ -10336,7 +10352,7 @@
             const showcase = Showcase && myShowcase && signedUser() ? { on: (entry) => myShowcase.includes(entry), toggle: (entry) => showcaseToggle(entry) } : null;
             const body = leagueSeasons
                 ? LeagueSeasons.dialogHtml({ data: leagueSeasons, best: leagueBestNow(), rating: myRating ? myRating.rating : null, now: new Date(), selected: seasonPick, showcase }, seasonHelpers())
-                : '<p class="py-4 text-center text-sm font-semibold text-slate-500 dark:text-slate-400">Načítám…</p>';
+                : '<p class="py-4 text-center text-sm font-semibold text-slate-500 dark:text-slate-400">Načítám</p>';
             showDialog('Ligové sezóny', `${body}
                 <button type="button" data-league-help class="mt-1 flex short:mt-0 min-h-[2.5rem] w-full items-center justify-center gap-1.5 rounded-xl text-[13px] font-black text-brand-700 dark:text-cream"><i data-lucide="info" class="h-4 w-4"></i> Jak fungují ligy a sezóny</button>`, {
                 onClick: (event) => {
@@ -10390,9 +10406,9 @@
         // Rozbalený seznam: na konci hlídka, která při dojetí dolů načte starší výzvy (a tlačítko pro případ, že posouvání nejde)
         const tail = !recentExpanded ? '' : recentOlder.done
             ? `<p data-recent-end class="px-1 py-1 text-center text-[11px] font-semibold text-slate-500 dark:text-slate-400">${rows.length > 3 ? 'To jsou všechny tvoje výzvy.' : ''}</p>`
-            : `<button type="button" data-action="recent-older" data-recent-sentinel class="flex min-h-[2.5rem] w-full items-center justify-center gap-1.5 rounded-xl text-[12px] font-bold text-slate-500 dark:text-slate-400">${recentOlder.loading ? 'Načítám starší výzvy…' : recentOlder.error ? 'Starší výzvy se nepodařilo načíst. Zkusit znovu' : 'Načíst starší výzvy'}</button>`;
+            : `<button type="button" data-action="recent-older" data-recent-sentinel class="flex min-h-[2.5rem] w-full items-center justify-center gap-1.5 rounded-xl text-[12px] font-bold text-slate-500 dark:text-slate-400">${recentOlder.loading ? 'Načítám starší výzvy' : recentOlder.error ? 'Starší výzvy se nepodařilo načíst. Zkusit znovu' : 'Načíst starší výzvy'}</button>`;
         const body = myChallenges === null
-            ? '<p class="px-1 text-xs font-semibold text-slate-500 dark:text-slate-400">Načítám výzvy…</p>'
+            ? '<p class="px-1 text-xs font-semibold text-slate-500 dark:text-slate-400">Načítám výzvy</p>'
             : rows.length ? `<div data-recent-list class="flex flex-col gap-1.5">${(recentExpanded ? rows : rows.slice(0, 3)).map(challengeRow).join('')}${tail}</div>`
                 : `<div class="flex items-center gap-3 ${CARD_R} ${SURFACE} p-2.5">${uiArt('sova-prazdna-posta', 'h-12 w-12 -my-1')}<p class="text-sm text-slate-600 dark:text-slate-300">Zatím žádné výzvy. Založ první tlačítkem Vyzvat.</p></div>`;
         return `<div class="flex flex-col gap-1"><div class="flex min-h-[2rem] items-center justify-between gap-2"><h2 class="${SEC_LABEL}">Poslední výzvy</h2>${toggle}</div>${body}</div>`;
@@ -10571,7 +10587,7 @@
         const empty = `
             <div data-tournament-empty class="flex items-center gap-3 ${CARD_R} ${SURFACE} p-3">
                 ${uiArt('turnaj', 'h-12 w-12 -my-1')}
-                <p class="text-sm font-semibold leading-snug text-slate-600 dark:text-slate-300">${tournamentsMissing ? 'Turnaje tu teď nejsou k dispozici.' : tournamentView === null && tournamentRefreshing ? 'Načítám turnaje…' : 'Teď se žádný turnaj nehraje. Týdenní turnaj se otevírá každý týden, přihlášky najdeš tady.'}</p>
+                <p class="text-sm font-semibold leading-snug text-slate-600 dark:text-slate-300">${tournamentsMissing ? 'Turnaje tu teď nejsou k dispozici.' : tournamentView === null && tournamentRefreshing ? 'Načítám turnaje' : 'Teď se žádný turnaj nehraje. Týdenní turnaj se otevírá každý týden, přihlášky najdeš tady.'}</p>
             </div>`;
         const LINK = `flex min-h-[2.75rem] min-w-0 items-center justify-center gap-2 ${CARD_R} ${TILE_3D} px-2 text-[13px] font-black text-slate-800 dark:text-slate-100`;
         return `
@@ -10674,7 +10690,7 @@
             <div id="friends-dialog" class="flex flex-col gap-3">
                 <form id="friends-search" class="flex gap-2" autocomplete="off">
                     <label class="min-w-0 flex-1"><span class="sr-only">Najít hráče podle přezdívky</span><input id="friends-query" type="search" maxlength="${Social.NAME_MAX}" value="${escapeHtml(friendsDraft.query)}" placeholder="Najít hráče podle přezdívky" class="h-11 w-full rounded-xl border-2 border-slate-200 bg-white px-3 text-[15px] font-bold text-slate-800 focus:border-brand-600 focus:outline-none dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"></label>
-                    <button type="submit" ${friendsDraft.busy ? 'disabled' : ''} class="flex h-11 shrink-0 items-center justify-center rounded-xl btn-3d bg-brand-700 px-4 text-[14px] font-black text-white disabled:opacity-50">${friendsDraft.busy ? 'Hledám…' : 'Hledat'}</button>
+                    <button type="submit" ${friendsDraft.busy ? 'disabled' : ''} class="flex h-11 shrink-0 items-center justify-center rounded-xl btn-3d bg-brand-700 px-4 text-[14px] font-black text-white disabled:opacity-50">${friendsDraft.busy ? 'Hledám' : 'Hledat'}</button>
                 </form>
                 ${friendsDraft.note ? `<p role="alert" class="-mt-1 px-1 text-[12.5px] font-semibold text-rose-700 dark:text-rose-400">${escapeHtml(friendsDraft.note)}</p>` : ''}
                 ${results}
@@ -10947,7 +10963,7 @@
                 <div data-dialog-head class="sticky -top-5 z-20 -mx-5 -mt-5 mb-2 flex items-center justify-between bg-slate-50 px-5 pb-2 pt-5 dark:bg-slate-900">
                     <h2 id="dialog-title" class="text-lg font-black text-slate-800 dark:text-slate-100">${escapeHtml(title)}</h2>
                     ${aside ? `<span class="ml-auto mr-1 shrink-0">${aside}</span>` : ''}
-                    <button type="button" data-close aria-label="Zavřít" class="-m-0.5 rounded-xl p-2.5 text-slate-500 hover:bg-slate-200 dark:text-slate-400 dark:hover:bg-slate-800"><i data-lucide="x" class="h-5 w-5"></i></button>
+                    <button type="button" data-close aria-label="Zavřít" class="-m-1 rounded-xl p-3 text-slate-500 hover:bg-slate-200 dark:text-slate-400 dark:hover:bg-slate-800"><i data-lucide="x" class="h-5 w-5"></i></button>
                 </div>
                 ${body}
             </div>`;
@@ -11003,7 +11019,7 @@
                     <label for="report-note" class="mb-1 mt-3 block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Poznámka (nepovinná)</label>
                     <textarea id="report-note" rows="3" maxlength="${Report.NOTE_MAX}" placeholder="Co je správně, nebo co ti vadí" class="w-full resize-none rounded-xl border-2 border-slate-200 bg-white px-3 py-2 text-[15px] text-slate-800 outline-none focus:border-brand-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">${escapeHtml(draft.note)}</textarea>
                     ${DIALOG_NOTE(draft.message)}
-                    <button type="submit" class="${PRIMARY_BUTTON}"${draft.reason && !draft.busy ? '' : ' disabled'}><i data-lucide="send" class="h-5 w-5"></i> ${draft.busy ? 'Odesílám…' : 'Odeslat hlášení'}</button>
+                    <button type="submit" class="${PRIMARY_BUTTON}"${draft.reason && !draft.busy ? '' : ' disabled'}><i data-lucide="send" class="h-5 w-5"></i> ${draft.busy ? 'Odesílám' : 'Odeslat hlášení'}</button>
                 </form>`, {
                 onClick: (event) => {
                     const button = event.target.closest('[data-reason]');
@@ -11045,7 +11061,7 @@
         });
         // Zavřené okno se po pozdní odpovědi znovu neotevře
         const stillOpen = () => { const overlay = document.getElementById('dialog-overlay'); return Boolean(overlay && overlay.dataset.title === 'Hlášení otázek'); };
-        draw('<p class="py-6 text-center text-sm font-semibold text-slate-500 dark:text-slate-400" role="status">Načítám hlášení…</p>');
+        draw('<p class="py-6 text-center text-sm font-semibold text-slate-500 dark:text-slate-400" role="status">Načítám hlášení</p>');
         let rows;
         try { rows = await Social.getQuestionReports(100); } catch (error) {
             if (stillOpen()) draw(DIALOG_NOTE(error.status === 401 || error.status === 403 ? 'Tenhle účet není v dev_admins (návod v docs/SUPABASE.md).' : (error.message || 'Hlášení se nepodařilo načíst.')));
@@ -11113,7 +11129,7 @@
             const button = event.target.closest('[data-suspicious-item]');
             if (button) openItemInfo(button.dataset.topic, button.dataset.id);
         };
-        showDialog(SUSPICIOUS_TITLE, '<p class="py-6 text-center text-sm font-semibold text-slate-500 dark:text-slate-400" role="status">Načítám statistiky…</p>', { onClick });
+        showDialog(SUSPICIOUS_TITLE, '<p class="py-6 text-center text-sm font-semibold text-slate-500 dark:text-slate-400" role="status">Načítám statistiky</p>', { onClick });
         let rows;
         try { rows = AnswerStats.cleanSuspicious(await Social.devSuspiciousQuestions()); } catch (error) {
             if (stillOpen()) showDialog(SUSPICIOUS_TITLE, DIALOG_NOTE(error.message || 'Statistiky se nepodařilo načíst.'), { onClick });
@@ -11186,7 +11202,7 @@
         const LABEL = 'text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-400';
         const foundRows = () => {
             // Prázdné pole nic nepíše (radí zástupný text), rada o dvou znacích až po prvním písmenu
-            if (draft.found === null) return draft.query.trim().length >= 2 ? '<p class="px-1 text-xs font-semibold text-slate-500 dark:text-slate-400">Hledám…</p>' : draft.query.trim() ? '<p class="px-1 text-xs text-slate-500 dark:text-slate-400">Napiš aspoň 2 znaky přezdívky.</p>' : '';
+            if (draft.found === null) return draft.query.trim().length >= 2 ? '<p class="px-1 text-xs font-semibold text-slate-500 dark:text-slate-400">Hledám</p>' : draft.query.trim() ? '<p class="px-1 text-xs text-slate-500 dark:text-slate-400">Napiš aspoň 2 znaky přezdívky.</p>' : '';
             if (!draft.found.length) return `<div class="flex items-center gap-2.5 px-1">${uiArt('sova-dalekohled', 'h-12 w-12')}<p class="min-w-0 text-xs font-semibold text-slate-500 dark:text-slate-400">Žádný takový hráč. Zkus jinou přezdívku.</p></div>`;
             return draft.found.map(player => `
                 <button type="button" data-pick-opp="${escapeHtml(player.id)}" class="flex w-full items-center gap-3 rounded-xl bg-white p-2 text-left shadow-sm active:scale-[0.99] dark:bg-slate-800">
@@ -11311,7 +11327,7 @@
                 </div>
                 ${betPickerHtml(draft)}
                 <div class="sticky -bottom-5 -mx-5 mt-1 bg-slate-50/95 px-5 pb-5 pt-3 backdrop-blur short:pt-1.5 dark:bg-slate-900/95">
-                    <button type="button" data-ch-create ${busy ? 'disabled' : ''} class="${PRIMARY_BUTTON} short:py-2.5">${uiArt('vyzva', 'h-7 w-7')} ${busy ? 'Zakládám…' : 'Vytvořit a hrát'}</button>
+                    <button type="button" data-ch-create ${busy ? 'disabled' : ''} class="${PRIMARY_BUTTON} short:py-2.5">${uiArt('vyzva', 'h-7 w-7')} ${busy ? 'Zakládám' : 'Vytvořit a hrát'}</button>
                     ${note ? (Object.values(NO_RANDOM_OPPONENT).includes(note) ? lookoutNote(note) : DIALOG_NOTE(note)) : ''}
                 </div>
             </div>`, {
@@ -11833,7 +11849,7 @@
     const jaPushRow = () => {
         const on = Boolean(pushState && pushState.kind === 'on');
         const unsupported = Boolean(pushState && pushState.kind === 'unsupported');
-        const busyText = pushBusy === 'on' ? 'Zapínám… (potvrď dotaz prohlížeče)' : pushBusy === 'off' ? 'Vypínám…' : '';
+        const busyText = pushBusy === 'on' ? 'Zapínám (potvrď dotaz prohlížeče)' : pushBusy === 'off' ? 'Vypínám' : '';
         return jaRow({
             attrs: `data-ja="push"${unsupported ? '' : ` role="switch" aria-checked="${on}"`}${pushBusy ? ' disabled aria-busy="true"' : ''}`,
             art: jaSymbol(on ? 'bell' : 'bellOff'), title: 'Upozornění',
@@ -11896,7 +11912,7 @@
                 <p class="wrap-anywhere text-[12.5px] font-semibold text-slate-500 dark:text-slate-400">${escapeHtml(user.email || user.name || '')}</p>
                 ${bonusTooBig ? `<p data-bonus-big class="rounded-xl bg-amber-50 px-3 py-2 text-[12.5px] font-semibold leading-snug text-amber-900 dark:bg-amber-900/30 dark:text-amber-200">${BONUS_BIG_TEXT}</p>` : ''}
                 ${row('data-open-accept', 'shield-check', 'Přijímané výzvy', escapeHtml(acceptSummary()))}
-                ${Friends ? row('data-open-blocked', 'ban', 'Zablokovaní hráči', myBlocks ? (myBlocks.length ? `Zablokováno: ${myBlocks.length}` : 'Nikoho neblokuješ') : 'Načítám…') : ''}
+                ${Friends ? row('data-open-blocked', 'ban', 'Zablokovaní hráči', myBlocks ? (myBlocks.length ? `Zablokováno: ${myBlocks.length}` : 'Nikoho neblokuješ') : 'Načítám') : ''}
                 ${row('data-open-privacy', 'download', 'Moje data', 'Stažení dat a smazání účtu')}
                 <button type="button" data-auth-logout class="${SECONDARY_BUTTON} mt-1"><i data-lucide="log-out" class="h-5 w-5"></i> Odhlásit se</button>
             </div>`, { onClick: (event) => {
@@ -12662,7 +12678,7 @@
             opened = true;
             let body;
             if (failed) body = '<p class="text-sm font-semibold text-rose-700 dark:text-rose-400">Profil se nepodařilo načíst. Zkontroluj připojení.</p>';
-            else if (!stats) body = '<p class="text-sm font-semibold text-slate-500 dark:text-slate-400">Načítám…</p>';
+            else if (!stats) body = '<p class="text-sm font-semibold text-slate-500 dark:text-slate-400">Načítám</p>';
             else {
                 const percent = stats.answered ? `${Math.round(stats.correct / stats.answered * 100)} %` : '–';
                 const record = (label, x, attr = '') => `<div class="flex flex-wrap items-center justify-center gap-1.5"${attr}><p class="text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">${label}</p>${chip(plural(x.wins, 'výhra', 'výhry', 'výher'), 'bg-emerald-700 text-white')}${chip(plural(x.draws, 'remíza', 'remízy', 'remíz'), 'bg-slate-500 text-white')}${chip(plural(x.losses, 'prohra', 'prohry', 'proher'), 'bg-rose-700 text-white')}</div>`;
@@ -12680,7 +12696,7 @@
                         ${theirBets && theirBets.bets ? `<div class="mt-2 border-t border-slate-200 pt-2 dark:border-slate-700${menuOpen || view === 'block' ? ' short:hidden' : ''}">${Bets.balanceHtml(theirBets, betHelpers())}</div>` : ''}
                     </div>
                     <div>
-                        <button type="button" data-rematch ${busy ? 'disabled' : ''} class="${PRIMARY_BUTTON}">${uiArt('vyzva', 'h-7 w-7')} ${busy ? 'Zakládám…' : stats.last ? 'Vyzvat k odvetě' : 'Vyzvat'}</button>
+                        <button type="button" data-rematch ${busy ? 'disabled' : ''} class="${PRIMARY_BUTTON}">${uiArt('vyzva', 'h-7 w-7')} ${busy ? 'Zakládám' : stats.last ? 'Vyzvat k odvetě' : 'Vyzvat'}</button>
                         <div class="mt-1 flex items-center gap-2">
                             <p class="min-w-0 flex-1 text-xs leading-snug text-slate-500 dark:text-slate-400">${stats.last ? 'Stejné nastavení jako naposledy' : 'První výzva'}: ${escapeHtml(same)}</p>
                             <button type="button" data-edit-challenge ${busy ? 'disabled' : ''} class="flex min-h-[2.5rem] shrink-0 items-center gap-1 rounded-xl px-2 text-[13px] font-black text-brand-700 hover:bg-slate-200 disabled:opacity-50 dark:text-cream dark:hover:bg-slate-800"><i data-lucide="settings-2" class="h-4 w-4"></i> Upravit<span class="sr-only"> nastavení výzvy</span></button>
@@ -12780,7 +12796,7 @@
         const render = () => showDialog('Zablokovaní hráči', `
             <div class="flex flex-col gap-3">
                 <p class="text-xs leading-snug text-slate-500 dark:text-slate-400">Zablokovaný hráč tě nenajde v hledání, nevyzve tě a nevybere se ti jako náhodný soupeř. V žebříčku zůstává.</p>
-                ${myBlocks === undefined ? '<p class="text-sm font-semibold text-slate-500 dark:text-slate-400">Načítám…</p>' : Friends.blockedList(myBlocks, friendsHelpers())}
+                ${myBlocks === undefined ? '<p class="text-sm font-semibold text-slate-500 dark:text-slate-400">Načítám</p>' : Friends.blockedList(myBlocks, friendsHelpers())}
                 ${note ? DIALOG_NOTE(note) : ''}
                 ${dialogBackButton()}
             </div>`, {
@@ -12817,7 +12833,7 @@
         let note = '';
         const render = () => showDialog('Nahlášení hráči', `
             <div class="flex flex-col gap-3">
-                ${rows === null ? '<p class="text-sm font-semibold text-slate-500 dark:text-slate-400">Načítám…</p>' : Friends.devReports(rows, Social.REPORT_REASONS, friendsHelpers()) + Friends.devBadNames(badNames)}
+                ${rows === null ? '<p class="text-sm font-semibold text-slate-500 dark:text-slate-400">Načítám</p>' : Friends.devReports(rows, Social.REPORT_REASONS, friendsHelpers()) + Friends.devBadNames(badNames)}
                 ${note ? DIALOG_NOTE(note) : ''}
             </div>`, {
             onClick: async (event) => {
@@ -12874,7 +12890,7 @@
             { onClick: (event) => { if (event.target.closest('[data-auth-login-dialog]')) startLogin(); } });
             return;
         }
-        showDialog('Výzva', '<p class="py-6 text-center text-sm font-semibold text-slate-500 dark:text-slate-400">Načítám výzvu…</p>');
+        showDialog('Výzva', '<p class="py-6 text-center text-sm font-semibold text-slate-500 dark:text-slate-400">Načítám výzvu</p>');
         // Hráč mezitím okno zavřel nebo otevřel jinou výzvu: pozdní odpověď se zahodí (okno se samo znovu neotevře)
         const token = ++challengeToken;
         const stillOpen = () => { const overlay = document.getElementById('dialog-overlay'); return token === challengeToken && Boolean(overlay && overlay.dataset.title === 'Výzva'); };
@@ -12916,7 +12932,7 @@
             else startChallenge({ ...def, group, synced: Array.isArray(progress) ? 0 : -1 }, 0, []);
         };
         const betButtons = () => `<div class="flex flex-col gap-2" data-stake-buttons>
-                <button type="button" data-stake-answer="yes" ${betBusy ? 'disabled' : ''} class="flex w-full items-center justify-center gap-2 rounded-2xl btn-3d bg-gradient-to-b from-gold-400 to-gold-600 px-4 py-3 text-base font-black text-brand-950 disabled:opacity-60">${Bets.coinHtml('h-6 w-6', bet.unit)} ${betBusy ? 'Potvrzuji…' : 'Přijmout sázku'}</button>
+                <button type="button" data-stake-answer="yes" ${betBusy ? 'disabled' : ''} class="flex w-full items-center justify-center gap-2 rounded-2xl btn-3d bg-gradient-to-b from-gold-400 to-gold-600 px-4 py-3 text-base font-black text-brand-950 disabled:opacity-60">${Bets.coinHtml('h-6 w-6', bet.unit)} ${betBusy ? 'Potvrzuji' : 'Přijmout sázku'}</button>
                 <button type="button" data-stake-answer="no" ${betBusy ? 'disabled' : ''} class="${SECONDARY_BUTTON} disabled:opacity-60"><i data-lucide="play" class="h-5 w-5"></i> Hrát bez sázky</button>
                 ${betNote ? `<p data-stake-error class="text-sm font-semibold leading-snug text-rose-700 dark:text-rose-400" role="status">${escapeHtml(betNote)}</p>` : ''}
             </div>`;
@@ -13113,7 +13129,7 @@
                     <p data-challenge-outcome="${outcome}" class="mt-1 text-xl font-black leading-tight ${verdictTone[outcome]}">${escapeHtml(Rating.HEADLINES[outcome])}</p>
                     <p data-challenge-quip class="mx-auto mt-0.5 max-w-[17rem] text-[13px] font-semibold italic leading-snug text-white/85">${escapeHtml(Rating.quipFor(outcome, c.code))}</p>` : '';
         const body = state === 'sending'
-            ? '<p class="py-4 text-center text-sm font-semibold text-slate-500 dark:text-slate-400">Ukládám výsledek…</p>'
+            ? '<p class="py-4 text-center text-sm font-semibold text-slate-500 dark:text-slate-400">Ukládám výsledek</p>'
             : state === 'error'
                 ? `<div class="flex flex-col gap-2"><p class="text-sm font-semibold text-rose-700 dark:text-rose-400">Výsledek se nepodařilo uložit. Zkontroluj připojení.</p><button type="button" data-action="challenge-retry" class="${PRIMARY_BUTTON}">Zkusit znovu</button></div>`
                 : `<ol class="flex flex-col gap-1.5">${results && results.length ? rankingRows(results, c.count, user && user.id) : ''}</ol>
@@ -13292,13 +13308,13 @@
             return `<li data-bd-row="${index}" class="rounded-2xl bg-white p-2 shadow-sm dark:bg-slate-800">
                 ${question && isKnownRef(question) ? `<button type="button" data-bd-info data-topic="${escapeHtml(question.topic)}" data-id="${escapeHtml(question.id)}" class="flex w-full items-start gap-2 rounded-xl text-left" aria-label="${escapeHtml(`Otázka ${index + 1}: ${question.answer} – popis`)}">${head}<i data-lucide="info" class="mt-0.5 h-4 w-4 shrink-0 text-slate-400 dark:text-slate-500"></i></button>`
                     : `<div class="flex items-start gap-2">${head}</div>`}
-                <div class="mt-1.5 grid grid-cols-2 gap-1.5">${breakdownCell(mineRows[index] || null, meLabel, question)}${rival ? breakdownCell(rivalRows[index] || null, playerName(rival.player), question) : ''}</div>
+                <div class="mt-1.5 grid ${rival ? 'grid-cols-2 ' : ''}gap-1.5">${breakdownCell(mineRows[index] || null, meLabel, question)}${rival ? breakdownCell(rivalRows[index] || null, playerName(rival.player), question) : ''}</div>
             </li>`;
         }).join('');
         const picker = rivals.length > 1 ? `<div role="group" aria-label="Porovnat s hráčem" class="flex gap-1.5 overflow-x-auto pb-1">${rivals.slice(0, 20).map(row => `<button type="button" data-bd-rival="${escapeHtml(row.user_id)}" aria-pressed="${rival && row.user_id === rival.user_id}" class="flex shrink-0 items-center gap-1.5 rounded-xl px-2 py-1 text-left text-[12px] font-bold leading-tight ${rival && row.user_id === rival.user_id ? 'bg-brand-700 text-white' : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200'}">${avatarHtml(row.player, 'h-5 w-5 text-[11px]')}<span class="max-w-[8rem] wrap-anywhere">${escapeHtml(playerName(row.player))}</span></button>`).join('')}</div>` : '';
         return `<div class="flex flex-col gap-2">
                 ${picker}
-                <div class="sticky top-11 z-10 -mx-1 grid grid-cols-2 gap-1.5 bg-slate-50 px-1 py-1.5 dark:bg-slate-900">
+                <div class="sticky top-11 z-10 -mx-1 grid ${rival ? 'grid-cols-2 ' : ''}gap-1.5 bg-slate-50 px-1 py-1.5 dark:bg-slate-900">
                     ${breakdownHead({ ...me, count }, meLabel)}
                     ${rival ? breakdownHead({ ...rival, count }, playerName(rival.player)) : ''}
                 </div>
@@ -13312,14 +13328,15 @@
     // viewAs = divák cizího zápasu: první sloupec patří tomuto hráči (jménem, ne „Ty“)
     // questions = vlastní seznam zadání (Kvíz dne); jinak se otázky vyberou ze semínka výzvy (def)
     // back = { label, run }: nahoře tlačítko zpět do okna, ze kterého se rozpis otevřel (okno turnaje, turnaj z archivu)
-    const openBreakdown = async ({ def, players, load, local = null, viewAs = null, questions: questionList = null, back = null }) => {
-        const user = signedUser();
-        if (!user || !Social) return;
+    // alone = jen moje odpovědi (Kvíz dne), jde i bez přihlášení
+    const openBreakdown = async ({ def, players, load, local = null, viewAs = null, questions: questionList = null, back = null, alone = false }) => {
+        const user = signedUser() || (alone ? { id: 'host' } : null);
+        if (!user || (!Social && !alone)) return;
         const token = ++breakdownToken;
         const stillOpen = () => { const overlay = document.getElementById('dialog-overlay'); return token === breakdownToken && Boolean(overlay && overlay.dataset.title === BREAKDOWN_TITLE); };
         const backHtml = back ? `<button type="button" data-bd-back data-x-back class="mb-2 inline-flex min-h-[2.5rem] items-center gap-1 rounded-xl bg-white px-2.5 text-[12px] font-black text-slate-700 ring-1 ring-slate-300/70 active:scale-95 dark:bg-slate-800 dark:text-slate-200 dark:ring-slate-600"><i data-lucide="chevron-left" class="h-4 w-4"></i>${escapeHtml(back.label)}</button>` : '';
         const goBack = (event) => { if (back && event.target.closest('[data-bd-back]')) { back.run(); return true; } return false; };
-        showDialog(BREAKDOWN_TITLE, `${backHtml}<p class="py-6 text-center text-sm font-semibold text-slate-500 dark:text-slate-400">Načítám rozpis…</p>`, { onClick: goBack });
+        showDialog(BREAKDOWN_TITLE, `${backHtml}<p class="py-6 text-center text-sm font-semibold text-slate-500 dark:text-slate-400">Načítám rozpis</p>`, { onClick: goBack });
         const [answers, questions] = await Promise.all([
             Promise.resolve().then(load).then(value => ({ value }), error => ({ error })),
             (questionList || challengeQuestionList(def)).catch(error => { console.error(error); return null; })
@@ -13809,6 +13826,22 @@
         }));
     };
     // Rozpis Kvízu dne z pořadí: klepnutý hráč vedle mě (moje odpovědi i z tohoto zařízení); cizí odpovědi pošle server až po dohrání
+    // Moje odpovědi z karty výsledku: i bez přihlášení, z archivu a dřív, než se načte pořadí. Otázku po otázce má toto zařízení,
+    // den dohraný jinde doplní server
+    const openMyQuizAnswers = () => {
+        if (!quiz || !DailyQuiz) return;
+        const attempt = quiz;
+        const user = signedUser();
+        const summary = DailyQuiz.attemptSummary(attempt);
+        const id = user ? user.id : 'host';
+        const local = attempt.results.filter(Boolean).length > 0 && attempt.results.filter(Boolean).every(hasDetails);
+        const remote = !local && !attempt.archive && user && Social && Social.dailyQuizDetails;
+        openBreakdown({
+            def: { count: DailyQuiz.QUESTIONS }, alone: true, players: [{ user_id: id, player: { ...quizHelpers().meRow, id }, correct: summary.correct, points: summary.score, time_ms: summary.time_ms }],
+            questions: quizQuestionList(attempt.day), local: attempt.results,
+            load: () => (remote ? Social.dailyQuizDetails(attempt.day, [id]).then(rows => (rows && rows[id] && rows[id].some(Boolean) ? rows : {})).catch(() => ({})) : {})
+        });
+    };
     const openQuizBreakdown = (playerId) => {
         const user = signedUser();
         if (!user || !quizView || !Social || !Social.dailyQuizDetails) return;
@@ -13843,7 +13876,7 @@
             let server;
             if (quizRanked()) {
                 screen = 'quiz';
-                renderLoading('Načítám Kvíz dne…');
+                renderLoading('Načítám Kvíz dne');
                 updateControlsUI();
                 server = await within(Social.dailyQuizState().catch(() => undefined), 6000);
                 if (server) { quizServer = { userId: signedUser().id, day: server.day, state: server }; quizServerAt = Date.now(); }
@@ -14092,7 +14125,8 @@
         appContent.innerHTML = DailyQuiz.resultHtml({
             day: attempt.day, summary, xp: attempt.xp, streak, best, guest: !ranked, canLogin, closed: summary.answered < DailyQuiz.QUESTIONS, pending,
             freezes: Rewards ? Rewards.freezeChip(loadRewards().freezes) : '',
-            ranking: ranked ? { tab: quizView.tab, board: quizView.board, friends: quizView.friends } : null, pastLink: quizPastLink()
+            ranking: ranked ? { tab: quizView.tab, board: quizView.board, friends: quizView.friends } : null, rank: attempt.rank || null,
+            next: (cls) => nextGameButton('quiz', cls), pastLink: quizPastLink()
         }, quizHelpers());
         renderIcons(appContent);
         appContent.scrollTo(0, keep);
@@ -15296,7 +15330,7 @@
         const box = document.getElementById('boss-question');
         if (!box) return;
         const topic = TOPIC_BY_ID[fight.boss.topic];
-        box.innerHTML = `<div data-boss-loading class="flex flex-1 flex-col items-center justify-center gap-2 py-8 text-center">${topic && topicArt(topic) ? topicIcon(topic, 'bob h-16 w-16') : LOADING_OWL}<p class="text-sm font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">${fight.slot ? 'Boss chystá další otázku…' : 'Boss chystá otázky…'}</p><p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Čas zatím stojí</p></div>`;
+        box.innerHTML = `<div data-boss-loading class="flex flex-1 flex-col items-center justify-center gap-2 py-8 text-center">${topic && topicArt(topic) ? topicIcon(topic, 'bob h-16 w-16') : LOADING_OWL}<p class="text-sm font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">${fight.slot ? 'Boss chystá další otázku' : 'Boss chystá otázky'}</p><p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Čas zatím stojí</p></div>`;
     };
     const paintBossError = (error) => {
         const box = document.getElementById('boss-question');
@@ -17534,7 +17568,7 @@
         const view = tournamentArchived ? archiveViews.get(tournamentDialogId) || null : findTournament(tournamentDialogId);
         const archived = Boolean(tournamentArchived && view);
         const title = tournamentArchived ? ARCHIVE_DETAIL : tourDialogTitle(view);
-        if (!user || !view) { showDialog(title, '<p class="py-6 text-center text-sm font-semibold text-slate-500 dark:text-slate-400">Načítám turnaj…</p>'); return null; }
+        if (!user || !view) { showDialog(title, '<p class="py-6 text-center text-sm font-semibold text-slate-500 dark:text-slate-400">Načítám turnaj</p>'); return null; }
         const { tournament, entries, matches, state } = view;
         const today = Tournament.pragueToday();
         const names = Tournament.nameMap(entries);
@@ -17587,7 +17621,7 @@
                 ${rankingHtml(view, user.id)}`;
             body += `
                 ${hasBracket ? `<div role="group" aria-label="Pohled na turnaj" class="grid grid-cols-2 gap-1 rounded-xl bg-slate-200/70 p-1 dark:bg-slate-800">${[['rounds', 'Seznam kol'], ['bracket', 'Pavouk']].map(([mode, title]) => `<button type="button" data-t-mode="${mode}" aria-pressed="${(mode === 'bracket') === bracketOn}" class="rounded-lg px-2 py-1.5 text-[13px] font-black ${(mode === 'bracket') === bracketOn ? 'bg-white text-brand-700 shadow-sm dark:bg-slate-700 dark:text-white' : 'text-slate-600 dark:text-slate-300'}">${title}</button>`).join('')}</div>` : ''}
-                ${tournament.size >= 16 ? `<input id="tournament-search" type="search" value="${escapeHtml(tournamentQuery)}" placeholder="Najít hráče…" autocomplete="off" maxlength="24" aria-label="Najít hráče v pavouku" class="w-full rounded-xl bg-white px-3 py-2 text-sm font-semibold text-slate-800 ring-1 ring-slate-300 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-600 dark:bg-slate-800 dark:text-slate-100 dark:ring-slate-600">` : ''}
+                ${tournament.size >= 16 ? `<input id="tournament-search" type="search" value="${escapeHtml(tournamentQuery)}" placeholder="Najít hráče" autocomplete="off" maxlength="24" aria-label="Najít hráče v pavouku" class="w-full rounded-xl bg-white px-3 py-2 text-sm font-semibold text-slate-800 ring-1 ring-slate-300 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-600 dark:bg-slate-800 dark:text-slate-100 dark:ring-slate-600">` : ''}
                 ${bracketOn ? `<div id="tournament-bracket" class="flex flex-col gap-2">${bracketHtml(view, user.id, today)}</div>` : `<div id="tournament-rounds" class="flex flex-col gap-1.5">${matches.length ? tournamentRoundsHtml(view, user.id, today) : '<p class="text-sm text-slate-500 dark:text-slate-400">Zápasy zatím nejsou.</p>'}</div>`}
                 <p id="tournament-empty" class="hidden text-sm text-slate-500 dark:text-slate-400">Takový hráč tu není.</p>
                 ${rules}`;
@@ -17767,10 +17801,10 @@
         if (rows.length) list = `<ol id="tournament-archive" class="flex flex-col gap-2">${rows.map(row => archiveRowHtml(row, user.id)).join('')}</ol>`;
         else if (archive.error) list = `${DIALOG_NOTE('Archiv se nepodařilo načíst. Zkontroluj připojení a zkus to znovu.')}${retry}`;
         else if (archive.done) list = `<div id="archive-empty" class="flex flex-col items-center gap-1 py-2 text-center">${uiArt('sova-prach', 'h-24 w-24')}<p class="text-sm font-semibold text-slate-500 dark:text-slate-400">Zatím žádný turnaj neskončil. Až první dohraje, najdeš ho tady.</p></div>`;
-        else list = note('Načítám archiv…', 'data-archive-loading');
+        else list = note('Načítám archiv', 'data-archive-loading');
         let foot = '';
         if (rows.length) {
-            if (archive.loading) foot = note('Načítám starší turnaje…', 'data-archive-loading');
+            if (archive.loading) foot = note('Načítám starší turnaje', 'data-archive-loading');
             else if (archive.error) foot = `${DIALOG_NOTE('Starší turnaje se nepodařilo načíst.')}${retry}`;
             else if (archive.done) foot = `<p data-archive-end class="text-center text-xs font-semibold text-slate-500 dark:text-slate-400">${rows.length > 1 ? 'Starší turnaje už nejsou.' : 'Jiné skončené turnaje zatím nejsou.'}</p>`;
             else foot = `<div data-archive-sentinel></div><button type="button" data-archive-more class="${SECONDARY_BUTTON}">Starší turnaje</button>`;
@@ -17895,7 +17929,7 @@
         const row = archive.rows.find(item => item.tournament.id === tid);
         if (archiveViews.has(tid) || !row) { renderTournamentDialog(); dialogScrollTo(0); return; }
         const back = `<button type="button" data-t-archive-back data-x-back class="${SECONDARY_BUTTON}"><i data-lucide="chevron-left" class="h-5 w-5"></i> Zpět na archiv</button>`;
-        showDialog(ARCHIVE_DETAIL, `<p class="py-6 text-center text-sm font-semibold text-slate-500 dark:text-slate-400">Načítám turnaj…</p>${back}`, { onClick: (event) => { if (event.target.closest('[data-t-archive-back]')) backToArchive(); } });
+        showDialog(ARCHIVE_DETAIL, `<p class="py-6 text-center text-sm font-semibold text-slate-500 dark:text-slate-400">Načítám turnaj</p>${back}`, { onClick: (event) => { if (event.target.closest('[data-t-archive-back]')) backToArchive(); } });
         dialogScrollTo(0);
         const still = () => tournamentArchived && tournamentDialogId === tid && dialogTitled(ARCHIVE_DETAIL) && signedUser() && signedUser().id === user.id;
         try {
@@ -18111,7 +18145,7 @@
             text = `Soupeř byl lepší.${info.label ? ` Končíš na ${info.label}.` : ''}`;
         }
         const body = state === 'sending'
-            ? '<p class="py-4 text-center text-sm font-semibold text-slate-500 dark:text-slate-400">Ukládám výsledek…</p>'
+            ? '<p class="py-4 text-center text-sm font-semibold text-slate-500 dark:text-slate-400">Ukládám výsledek</p>'
             : state === 'error'
                 ? `<div class="flex flex-col gap-2"><p class="text-sm font-semibold text-rose-700 dark:text-rose-400" role="alert">${escapeHtml(message || 'Výsledek se nepodařilo uložit. Zkontroluj připojení.')}</p><button type="button" data-action="challenge-retry" class="${PRIMARY_BUTTON}">Zkusit znovu</button></div>`
                 : `<p data-tournament-outcome class="text-center text-sm font-semibold leading-snug text-slate-700 dark:text-slate-200">${escapeHtml(text)}</p>
@@ -18417,6 +18451,7 @@
         'quiz-open': () => openQuiz(),
         'quiz-start': () => startQuiz(),
         'quiz-breakdown': (button) => openQuizBreakdown(button.dataset.player),
+        'quiz-my-answers': () => openMyQuizAnswers(),
         'quiz-skip-intro': (button) => {
             const on = button.getAttribute('aria-checked') !== 'true';
             setQuizSkipIntro(on);

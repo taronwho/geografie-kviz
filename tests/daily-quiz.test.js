@@ -182,7 +182,7 @@ test('vykreslení: dlaždice na úvodu, úvod, výsledek s pořadím a pozvánka
     assert.equal(done.fresh, false);
     assert.equal(DQ.homeTile({ status: 'done', summary: { correct: 8, score: 26 } }).text, '8/10 · 26 bodů');
     const intro = DQ.introHtml({ day: '2026-11-08', topics: ['zemepis', 'hudba'], guest: true }, h);
-    assert.match(intro, /Dnešní otázky \(jedna z každého tématu\) zůstávají zvlášť/);
+    assert.match(intro, /Různá témata, odpovídáš výběrem z možností, klepnutím na mapu nebo řazením\./);
     assert.match(intro, /Hraješ bez přihlášení/);
     assert.match(intro, /Začít kvíz/);
     assert.match(DQ.introHtml({ day: '2026-11-08', answered: 4 }, h), /Pokračovat · otázka 5\/10/);
@@ -200,7 +200,29 @@ test('vykreslení: dlaždice na úvodu, úvod, výsledek s pořadím a pozvánka
     const guest = DQ.resultHtml({ day: '2026-11-08', summary: DQ.summarize([]), guest: true, canLogin: true }, h);
     assert.match(guest, /Přihlas se a uvidíš se v pořadí/);
     assert.match(guest, /data-action="quiz-login"/);
-    for (const html of [intro, result, guest]) assert.doesNotMatch(html, /style=|<script/);
+    // Karta výsledku: moje místo hned pod body, políčka otázek jako tlačítko Moje odpovědi (správně a špatně i značkou)
+    assert.match(result, /data-quiz-my-place[^>]*>[\s\S]*?23\. místo z 60 hráčů/);
+    assert.match(result, /data-action="quiz-my-answers"[\s\S]*?data-quiz-grid[\s\S]*?data-lucide="check"[\s\S]*?Moje odpovědi/);
+    assert.match(DQ.resultHtml({ day: '2026-11-08', summary: DQ.summarize([]), ranking: { tab: 'all', board: null, friends: null } }, h), /data-quiz-my-place[^>]*>Načítám pořadí</, 'místo má předem vyhrazený řádek');
+    assert.match(DQ.resultHtml({ day: '2026-11-08', summary: DQ.summarize([]), rank: { rank: 1, total: 1 }, ranking: { tab: 'all', board: null, friends: null } }, h), /1\. místo z 1 hráče/, 'místo uložené u pokusu');
+    assert.doesNotMatch(guest, /data-quiz-my-place/);
+    // Cesta dál: další nehraná hra dne vedle Zpět domů
+    const onward = DQ.resultHtml({ day: '2026-11-08', summary: DQ.summarize([]), next: (cls) => `<button data-next-game="chain" class="${cls}">Dál: Řetězovka</button>` }, h);
+    assert.match(onward, /data-action="quiz-home"[\s\S]*?Domů<\/button><button data-next-game="chain"/);
+    for (const html of [intro, result, guest, onward]) assert.doesNotMatch(html, /style=|<script|…|\.\.\./);
+});
+
+test('kolik chybí na místo před hráčem: body, při shodě čas, první vede, mimo načtený seznam nic', () => {
+    const row = (rank, score, time) => ({ rank, id: `p${rank}`, score, correct: 8, time_ms: time });
+    const board = (me, top) => ({ total: 15, top, me });
+    const top = [row(1, 38, 60000), row(2, 33, 70000), row(3, 30, 80000)];
+    assert.equal(DQ.gapText(board(row(3, 30, 80000), top)), 'k 2. místu chybí 3 body');
+    assert.equal(DQ.gapText(board(row(4, 29, 80000), top)), 'k 3. místu chybí 1 bod');
+    assert.equal(DQ.gapText(board(row(4, 30, 92000), top)), 'k 3. místu chybí 12 s');
+    assert.equal(DQ.gapText(board(row(4, 30, 155000), top)), 'k 3. místu chybí 1:15 min');
+    assert.equal(DQ.gapText(board(row(1, 38, 60000), top)), 'Vedeš pořadí dne');
+    assert.equal(DQ.gapText(board(row(14, 10, 60000), top)), '', 'místo nad hráčem v seznamu není');
+    assert.equal(DQ.gapText(null), '');
 });
 
 test('daily-quiz.js a share-card.js jsou zapojené: index.html, service worker, nasazení a Tailwind', () => {

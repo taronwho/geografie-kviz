@@ -21,7 +21,9 @@
     const MANY = 9;
     const STATUS = { day: 'Hráno v ten den', archiv: 'V archivu', '': 'Hrát' };
     const TONE = { day: 'text-emerald-700 dark:text-emerald-300', archiv: 'text-sky-700 dark:text-sky-300', '': 'text-slate-500 dark:text-slate-400' };
-    const NAV = 'flex h-9 w-9 short:h-8 short:w-8 shrink-0 items-center justify-center rounded-xl bg-white text-slate-700 shadow-sm ring-1 ring-slate-200/70 disabled:opacity-30 dark:bg-slate-800 dark:text-slate-100 dark:ring-slate-700/70';
+    // Šipky měsíce i dny mají mít 44 px. V okně jedné hry se vejdou i na nízký displej, v okně všech her tam mají dny jen 36 px a mezeru,
+    // jinak by se okno posouvalo
+    const NAV = 'flex h-11 w-11 short:-my-0.5 shrink-0 items-center justify-center rounded-xl bg-white text-slate-700 shadow-sm ring-1 ring-slate-200/70 disabled:opacity-30 dark:bg-slate-800 dark:text-slate-100 dark:ring-slate-700/70';
     const TILE = 'relative flex min-h-[4.25rem] min-w-0 flex-col items-center justify-center gap-0.5 rounded-2xl bg-white px-0.5 py-1.5 shadow-sm ring-1 ring-slate-200/70 transition-transform active:scale-95 short:min-h-[3.25rem] short:py-1 dark:bg-slate-800 dark:ring-slate-700/70';
     const TILE_MANY = 'relative flex min-w-0 flex-col items-center justify-center gap-0.5 rounded-2xl bg-white px-0.5 py-1 shadow-sm ring-1 ring-slate-200/70 transition-transform active:scale-95 short:py-0.5 dark:bg-slate-800 dark:ring-slate-700/70';
     const cap = (text) => (text ? `${text.charAt(0).toUpperCase()}${text.slice(1)}` : '');
@@ -45,7 +47,7 @@
             const marks = A.marks(st, day, today, (id, d) => played(id, d), ids());
             if (!marks.length) {
                 const isToday = day === today;
-                return `<span ${isToday ? 'data-archiv-today ' : ''}class="flex h-10 items-center justify-center rounded-xl text-[13px] font-bold short:h-8 ${isToday ? 'text-slate-500 border border-dashed border-slate-300 dark:text-slate-400 dark:border-slate-600' : 'text-slate-300 dark:text-slate-600'}" ${isToday ? 'title="Dnešní hry jsou na záložce Dnes"' : 'aria-hidden="true"'}>${number}</span>`;
+                return `<span ${isToday ? 'data-archiv-today ' : ''}class="flex ${only ? 'h-11' : 'h-11 short:h-9'} items-center justify-center rounded-xl text-[13px] font-bold ${isToday ? 'text-slate-500 border border-dashed border-slate-300 dark:text-slate-400 dark:border-slate-600' : 'text-slate-300 dark:text-slate-600'}" ${isToday ? 'title="Dnešní hry jsou na záložce Dnes"' : 'aria-hidden="true"'}>${number}</span>`;
             }
             const selected = day === pick;
             const done = marks.filter(entry => entry.mark).length;
@@ -54,7 +56,7 @@
             // Víc než čtyři hry: tečky ve dvou řádcích, aby se vešly do úzké dlaždice (osm her by na 360 px přetekly, devět po pěti)
             const dotRow = marks.length > 4 ? `grid ${DOT_COLS[marks.length] || 'grid-cols-4'} gap-0.5` : 'flex gap-0.5';
             const label = `${cap(A.longDay(day))}: ${only ? (done ? STATUS[marks[0].mark] : 'nehráno') : `hotovo ${done} z ${marks.length} her`}`;
-            return `<button type="button" data-archiv-day="${day}" aria-pressed="${selected}" aria-label="${esc(label)}" class="flex h-10 min-w-0 flex-col items-center justify-center gap-1 rounded-xl text-[13px] font-black leading-none transition-transform active:scale-95 short:h-8 short:gap-0.5 ${selected ? 'btn-3d bg-brand-700 text-white' : 'bg-white text-slate-800 shadow-sm ring-1 ring-slate-200/70 dark:bg-slate-800 dark:text-slate-100 dark:ring-slate-700/70'}"><span>${number}</span><span class="${dotRow}" aria-hidden="true">${dots}</span></button>`;
+            return `<button type="button" data-archiv-day="${day}" aria-pressed="${selected}" aria-label="${esc(label)}" class="flex ${only ? 'h-11' : 'h-11 short:h-9'} min-w-0 flex-col items-center justify-center gap-1 rounded-xl text-[13px] font-black leading-none transition-transform active:scale-95 short:gap-0.5 ${selected ? 'btn-3d bg-brand-700 text-white' : 'bg-white text-slate-800 shadow-sm ring-1 ring-slate-200/70 dark:bg-slate-800 dark:text-slate-100 dark:ring-slate-700/70'}"><span>${number}</span><span class="${dotRow}" aria-hidden="true">${dots}</span></button>`;
         };
         const tileHtml = (entry, day, st, played, many = false) => {
             const g = A.game(entry.id);
@@ -108,7 +110,7 @@
                         <button type="button" data-archiv-month="${next}" aria-label="Další měsíc" class="${NAV}" ${next > range.to ? 'disabled' : ''}><i data-lucide="chevron-right" class="h-5 w-5"></i></button>
                     </div>
                     <div class="grid grid-cols-7 gap-1 text-center text-[10.5px] font-bold uppercase text-slate-500 dark:text-slate-400" aria-hidden="true">${WEEK.map(day => `<span>${day}</span>`).join('')}</div>
-                    <div data-archiv-grid class="grid grid-cols-7 gap-1">${cells}</div>
+                    <div data-archiv-grid class="grid grid-cols-7 gap-1 short:gap-y-0.5">${cells}</div>
                     <p class="flex flex-wrap items-center justify-center gap-x-3 gap-y-0.5 text-[10.5px] font-semibold text-slate-500 dark:text-slate-400"><span class="flex items-center gap-1"><span class="h-1.5 w-1.5 rounded-full ${DOT.day}"></span>v ten den</span><span class="flex items-center gap-1"><span class="h-1.5 w-1.5 rounded-full ${DOT.archiv}"></span>v archivu</span><span class="flex items-center gap-1"><span class="h-1.5 w-1.5 rounded-full ${DOT['']}"></span>nehráno</span></p>
                     ${panel}
                     ${pick ? '' : note}

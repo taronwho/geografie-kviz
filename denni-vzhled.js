@@ -88,9 +88,10 @@
 
     // --- Cesta dál: další hra dne, která ještě čeká ---
     // tiles = popisy her dne (app.js DNES_HRY), own = klíč hry, která právě skončila
-    const nextGame = (tiles, own) => tiles.find(tile => tile && !tile.done && tile.key !== own && tile.action) || null;
+    const keyOf = (tile) => tile.key || String(tile.id || '').replace(/-card$/, '');
+    const nextGame = (tiles, own) => tiles.find(tile => tile && !tile.done && keyOf(tile) !== own && tile.action) || null;
     const nextHtml = (tile, cls, artHtml = '') => (tile
-        ? `<button type="button" data-next-game="${esc(tile.key)}" data-action="${esc(tile.action)}" class="${cls}">${artHtml}<span class="min-w-0 wrap-anywhere">Dál: ${esc(tile.title)}</span> <i data-lucide="arrow-right" class="h-5 w-5 shrink-0"></i></button>` : '');
+        ? `<button type="button" data-next-game="${esc(keyOf(tile))}" data-action="${esc(tile.action)}" class="${cls}">${artHtml}<span class="min-w-0 wrap-anywhere">Dál: ${esc(tile.title)}</span> <i data-lucide="arrow-right" class="h-5 w-5 shrink-0"></i></button>` : '');
 
     return { states, postupHtml, postupLabel, paintPostup, xpHtml, answerRow, verdictHtml, watchMore, nextGame, nextHtml };
 });

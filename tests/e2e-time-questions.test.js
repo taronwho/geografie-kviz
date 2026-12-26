@@ -84,7 +84,8 @@ test('Časové souvislosti v prohlížeči', { skip: !chromium && 'Playwright ne
         await tab.waitForFunction(() => Boolean(window.MudrlantTime));
         await tab.evaluate((kind) => { window.MudrlantTime.force = kind; }, force);
         await nav.topic(tab, topic);
-        await tab.waitForSelector('[data-time-lead]', { timeout: 30000 });
+        // Na nízkém displeji se panel se čtyřmi položkami skryje (obrázky jsou přímo u možností), v HTML ale zůstává
+        await tab.waitForSelector('[data-time-lead]', { state: 'attached', timeout: 30000 });
         return { context, tab, problems };
     };
     const read = (tab, key) => tab.evaluate(k => JSON.parse(localStorage.getItem(k)), key);
@@ -182,13 +183,22 @@ test('Časové souvislosti v prohlížeči', { skip: !chromium && 'Playwright ne
         await context.close();
     });
 
-    await t.test('Kdo se narodil nejdřív a Co bylo dřív na 360×640: panel se čtyřmi položkami se vejde bez posouvání uvnitř, popisy v možnostech', async () => {
+    await t.test('Kdo se narodil nejdřív a Co bylo dřív na 360×640: panel s jmény možnosti neopakuje, obrázky a popisy jsou v možnostech', async () => {
         for (const [topic, categories, force, colorScheme] of [['literatura', ['spisovatele'], 'born', 'light'], ['film', ['filmy'], 'order', 'dark'], ['hudba', ['skladatele'], 'oldest', 'dark']]) {
             const { context, tab, problems } = await open({ topic, categories, force, colorScheme });
             const { data } = await session(tab);
             assert.equal(data.time.type, force);
-            const inner = await tab.evaluate(() => { const lead = document.querySelector('[data-time-lead="items"]'); return lead.scrollHeight - lead.clientHeight; });
-            assert.ok(inner <= 1, `${force}: panel se neposouvá uvnitř (${inner} px)`);
+            const look = await tab.evaluate(() => {
+                const lead = document.querySelector('[data-time-lead="items"]');
+                return { shown: Boolean(lead.offsetParent), inner: lead.scrollHeight - lead.clientHeight, thumbs: document.querySelectorAll('[data-action="choice"] [data-time-photo]').length, slot: Boolean([...document.querySelectorAll('[data-photo-group] [data-photo-slot]')].some(element => element.offsetParent)) };
+            });
+            // Panel nad možnostmi by ukazoval čtyři jména podruhé, na nízkém displeji přijde až s nápovědou
+            assert.ok(look.inner <= 1, `${force}: panel se neposouvá uvnitř (${look.inner} px)`);
+            assert.equal(look.shown, false, `${force}: jména jsou jen v možnostech`);
+            if (data.time.rows.filter(row => row.photo).length > 1) {
+                assert.ok(look.thumbs > 1, `${force}: obrázky jsou přímo u možností`);
+                assert.ok(look.slot, `${force}: „i“ se zdroji obrázků je u možností`);
+            }
             assert.ok(await overflow(tab) <= 1, `${force}: bez posouvání stránky`);
             assert.ok(data.question.choices.filter(choice => choice.detail).length >= 3, `${force}: popisy v možnostech`);
             await shot(tab, `cas-${force}-360-${colorScheme}`);

@@ -26,6 +26,12 @@ Přání uživatele 26. 12. 2026: „Udělej ještě kontrolu kvízu dne a denn�
 
 Hmotnosti vajec a mláďat místo dospělých zvířat (70 položek bez hmotnosti), vznik Shakespearových her místo roku tisku 1623, Hledání ztraceného času, Satirikon, Zlatý osel, vzorce (HCN), jednotky, země původu (salát Caesar Mexiko, brownie USA), délka Harryho Pottera a Návratu krále, rozměry Poslední večeře, Oldřich Nový narozen 1899, překlepy. Patnáct známých zvířat (zebra stepní, klokan obrovský, mamut srstnatý), Emil Hácha a Boleslav II. jsou nově mezi známými. Opravy platí v denních hrách od 28. 12. 2026 (`pu`, `ks`). Po novém sestavení dat témat se skript pustí znovu a po něm kalendář řetězů.
 
+Chybné hmotnosti byly i ve hře Hádej, co jsem (Vážíš víc než 1 kilogram?): 36 zvířat odpovídalo opačně (čáp bílý, vydra říční, tučňák císařský), 11 na hranici kilogramu teď odpoví, že se to nedá jednoznačně říct. Opraveno i Salát Caesar, Brownie, Hledání ztraceného času a názvy Mochi, iCarly a Bluey (`scripts/hadej-co-opravy.json`, `.mjs`). Hádanky dne zůstávají stejné.
+
+### Rychlost
+
+Výběr nesprávných možností (`buildItemChoices`) porovnával každou položku kategorie s každou. Teď skončí u třetí možnosti: z 19 ms na 3,6 ms na otázku, výsledek je stejný (ověřeno na 2 365 otázkách). Týká se všech kvízů.
+
 VZHLED
 
 ### Kontroly

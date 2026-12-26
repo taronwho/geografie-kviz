@@ -837,8 +837,8 @@ test('pohlazení: počítadlo klepnutí a stupňování reakcí podle počtu, po
     // Podržení = mazlení (i ve spánku), spící sova při klepnutí pootevře oko a zabručí
     assert.equal(Nest.petReaction({ n: 9, hold: true }).id, 'mazleni');
     assert.equal(Nest.petReaction({ n: 1, hold: true, asleep: true }).id, 'mazleni');
-    assert.deepEqual(Nest.petReaction({ n: 6, asleep: true, rnd: seq(0.2) }), { id: 'rozespala', tier: 0, bubble: 'Mhm…' });
-    assert.equal(Nest.petReaction({ n: 2, asleep: true, rnd: seq(0.8) }).bubble, 'Chrr…');
+    assert.deepEqual(Nest.petReaction({ n: 6, asleep: true, rnd: seq(0.2) }), { id: 'rozespala', tier: 0, bubble: 'Mhm.' });
+    assert.equal(Nest.petReaction({ n: 2, asleep: true, rnd: seq(0.8) }).bubble, 'Chrr.');
     // Vzácné překvapení (pírko, kýchnutí, tanec) až od 2. klepnutí, ne u otrávené
     const surprise = Nest.petReaction({ n: 3, rnd: seq(0.01, 0.1) });
     assert.equal(surprise.tier, 0);
@@ -855,10 +855,10 @@ test('pohlazení: počítadlo klepnutí a stupňování reakcí podle počtu, po
     assert.ok(count('hrava', 'piruet') > count('klidna', 'piruet') * 3, 'hravá točí piruetky');
     assert.ok(count('statecna', 'kridla') > count('', 'kridla'), 'statečná se víc čepýří');
     assert.ok(count('zvidava', 'rozhled', 2) > count('', 'rozhled', 2) * 3, 'i na 2. stupni');
-    // Texty bublin jen z pevné sady: „Hú!“ (mlsná občas „Mňam?“), „?“, „Hmpf!“, „Hepčí!“, spánek „Mhm…“ / „Chrr…“
+    // Texty bublin jen z pevné sady: „Hú!“ (mlsná občas „Mňam?“), „?“, „Hmpf!“, „Hepčí!“, spánek „Mhm.“ / „Chrr.“
     const bubbles = new Set();
     for (let i = 0; i < 400; i++) for (const pers of ['', 'mlsna', 'zvidava']) for (const n of [1, 2, 5, 9]) bubbles.add(Nest.petReaction({ n, pers, phase: 5, asleep: i % 7 === 0, rnd: seq(((i * 53) % 400) / 400, ((i * 17) % 400) / 400) }).bubble);
-    assert.deepEqual([...bubbles].sort(), ['', '?', 'Chrr…', 'Hepčí!', 'Hmpf!', 'Hú!', 'Hú-hú!', 'Mhm…', 'Mňam?'].sort());
+    assert.deepEqual([...bubbles].sort(), ['', '?', 'Chrr.', 'Hepčí!', 'Hmpf!', 'Hú!', 'Hú-hú!', 'Mhm.', 'Mňam?'].sort());
     // Každá reakce je ze seznamu a nest-ui.js ji umí zahrát
     for (let i = 0; i < 300; i++) assert.ok(Nest.PET_REACTIONS.includes(Nest.petReaction({ n: 1 + (i % 12), hold: i % 23 === 0, asleep: i % 19 === 0, pers: Nest.PERSONALITIES[i % 8].id, phase: 1 + (i % 5) }).id));
     const ui = readSource('nest-ui.js');
