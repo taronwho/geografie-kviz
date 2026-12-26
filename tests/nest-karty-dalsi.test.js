@@ -23,7 +23,7 @@ const NAMES = {
 const load = () => {
     class P { rect() {} arc() {} moveTo() {} lineTo() {} closePath() {} ellipse() {} bezierCurveTo() {} quadraticCurveTo() {} roundRect() {} }
     global.self = { MudrlantNestCard: Card, MudrlantNestCards: Cards, Path2D: P };
-    for (const file of ['../nest-card-styles.js', '../nest-card-mega.js', '../nest-card-more.js', '../nest-card-luxus.js', '../nest-card-dalsi.js']) { delete require.cache[require.resolve(file)]; require(file); }
+    for (const file of ['../nest-card-styles.js', '../nest-card-mega.js', '../nest-card-mega-dalsi.js', '../nest-card-more.js', '../nest-card-luxus.js', '../nest-card-dalsi.js']) { delete require.cache[require.resolve(file)]; require(file); }
     delete global.self;
 };
 // Atrapa plátna: každá metoda projde, fillText se zapíše
@@ -55,18 +55,18 @@ test('Neobvyklá a Vzácná mají po 10 stylech: staré styly zůstanou na svýc
         for (const id of NEW[tier]) assert.equal(Cards.tierOf(id), tier, id);
     }
     assert.deepEqual(NEW_IDS.map(id => Cards.STYLE_NO[id]), Array.from({ length: 11 }, (_, k) => 104 + k));
-    assert.deepEqual(Cards.STYLE_IDS.slice(-11), NEW_IDS, 'nové styly na konci seznamu stylů');
+    assert.deepEqual(Cards.STYLE_IDS.filter(id => Cards.STYLE_NO[id] >= 104 && Cards.STYLE_NO[id] <= 114), NEW_IDS, 'pořadí podle čísel');
     for (const id of NEW_IDS) {
         assert.match(id, /^[a-z]{2,12}$/);
         assert.ok(Cards.isCardStyle(id) && !Cards.isEggStyle(id), id);
         assert.ok(!Object.keys(Cards.EGG_STYLE_TIER).includes(id), `${id}: nekoliduje s vaječným stylem`);
     }
     // Ostatní vzácnosti beze změny
-    const want = { zakladni: 10, obycejna: 10, epicka: 8, legendarni: 8, extremni: 8, neuveritelna: 7, mega: 5, luxus: 10 };
+    const want = { zakladni: 10, obycejna: 10, epicka: 8, legendarni: 8, extremni: 8, neuveritelna: 7, mega: 17, luxus: 10 };
     for (const [t, n] of Object.entries(want)) assert.equal(Cards.stylesIn(t).length, n, t);
     // Šance vzácností se nemění, jen výběr stylu uvnitř vzácnosti; v albu je dosažitelných 102 (bez Luxusních)
     assert.deepEqual(Cards.CLASSES.sova.chances, [54.98, 25, 12, 5, 2.3, 0.6, 0.075, 0.02, 0.015, 0.01]);
-    assert.equal(Cards.ALBUM_REACHABLE, 102);
+    assert.equal(Cards.ALBUM_REACHABLE, 114);
 });
 
 test('nové styly v registru kreslení: jména, vzácnost a číslo z tabulky, písma s licencí, bez živé vrstvy a bez obrázků', () => {
@@ -151,7 +151,7 @@ test('nový soubor se načte po stylech, na kterých staví, a je v sw.js, index
 // Všechny styly včetně nejstarších v nest-card.js: nová kopie modulů s atrapou plátna, Path2D a dokumentu
 const loadAll = () => {
     class P { constructor() { return new Proxy(this, { get: () => () => {} }); } }
-    const files = ['../nest-card.js', '../nest-card-styles.js', '../nest-card-mega.js', '../nest-card-more.js', '../nest-card-luxus.js', '../nest-card-dalsi.js'].map(f => require.resolve(f));
+    const files = ['../nest-card.js', '../nest-card-styles.js', '../nest-card-mega.js', '../nest-card-mega-dalsi.js', '../nest-card-more.js', '../nest-card-luxus.js', '../nest-card-dalsi.js'].map(f => require.resolve(f));
     const before = files.map(f => require.cache[f]);
     global.self = { MudrlantNestCards: Cards, Path2D: P, DOMMatrix: P, document: { createElement: () => ({ width: 0, height: 0, dataset: {}, getContext: () => stubCtx().ctx }) } };
     files.forEach((f, i) => { delete require.cache[f]; const api = require(f); if (!i) global.self.MudrlantNestCard = api; });
@@ -164,7 +164,7 @@ const loadAll = () => {
 test('legendární tvor má na kartě „legendární tvor“ ve všech stylech, super vzácný a běžný zůstávají; balíček, vejce a uložené obrázky také', () => {
     const All = loadAll();
     const legends = Nest.SPECIES_IDS.filter(Nest.isLegendSp);
-    assert.deepEqual([...legends].sort(), Object.values(Nest.SUPER_EGGS).filter(e => e.legend).map(e => e.sp).sort());
+    assert.deepEqual([...legends].sort(), Object.values(Nest.SUPER_EGGS).filter(e => e.legend).flatMap(e => [e.sp, e.alt].filter(Boolean)).sort());
     const drawn = (d, id) => {
         const { ctx, texts } = stubCtx();
         All.CARD_STYLES[id].draw(ctx, d, { body: {} }, false);

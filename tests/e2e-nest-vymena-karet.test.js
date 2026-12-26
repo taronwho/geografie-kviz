@@ -150,7 +150,7 @@ const opener = (browser) => async ({ state = raw(), viewport = { width: 360, hei
 };
 const nestState = async (tab) => Nest.parse(await tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.hnizdo') || 'null')));
 const fits = (tab) => tab.evaluate(async () => {
-    await Promise.all(document.getAnimations().filter(a => a.effect && a.effect.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => {})));
+    await Promise.all(document.getAnimations().filter(a => a.playState !== 'paused' && a.effect && a.effect.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => {})));
     const main = document.getElementById('app-content');
     const overlay = document.getElementById('dialog-overlay');
     // Seznam v okně Burza (data-burza-scroll, až 20 záznamů) se posouvat smí, okno ne

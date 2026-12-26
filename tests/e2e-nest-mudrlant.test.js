@@ -230,7 +230,7 @@ const opener = (browser) => async ({ viewport, colorScheme, db = newDb(), dev = 
     return { context, tab, problems, db };
 };
 const fits = (tab) => tab.evaluate(async () => {
-    await Promise.all(document.getAnimations().filter(a => a.effect && a.effect.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => {})));
+    await Promise.all(document.getAnimations().filter(a => a.playState !== 'paused' && a.effect && a.effect.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => {})));
     await Promise.all([...document.querySelectorAll('#dialog-overlay img')].map(img => (img.complete ? null : new Promise(done => { img.onload = done; img.onerror = done; if (img.loading === 'lazy') setTimeout(done, 1500); }))));
     const main = document.getElementById('app-content');
     const overlay = document.getElementById('dialog-overlay');
@@ -254,7 +254,7 @@ const assertFits = async (tab, label) => {
 // Okno rozbalení dárku (nest-rozbaleni-ui.js, oddíl 34c) přes celou obrazovku: nic nepřeteče, okno se neposouvá
 const unwrapFits = async (tab, label) => {
     const fit = await tab.evaluate(async () => {
-        await Promise.all(document.getAnimations().filter(a => a.effect && a.effect.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => {})));
+        await Promise.all(document.getAnimations().filter(a => a.playState !== 'paused' && a.effect && a.effect.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => {})));
         const el = document.getElementById('nest-unwrap');
         // Obrázky vánoční scény (vanocni-darek.js) schválně přesahují okraj displeje
         const out = [...el.querySelectorAll('button, img, p, li')].filter(x => !x.closest('[data-vd-scene]')).filter(x => { const r = x.getBoundingClientRect(); return r.width && (r.bottom > innerHeight + 1 || r.top < -1 || r.right > innerWidth + 1 || r.left < -1); }).map(x => x.outerHTML.slice(0, 80));
@@ -353,7 +353,7 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             await tab.click('#dialog-overlay [data-menu="mudrlant"]');
             await tab.waitForSelector('#dialog-overlay [data-mudrlant="gift"] [data-mudr-preview="egg"]');
             assert.equal(await tab.textContent('#dialog-title'), 'Od Mudrlanta');
-            assert.deepEqual(await tab.$$eval('#dialog-overlay [data-mudr-tab]', els => els.map(el => `${el.dataset.mudrTab}:${el.getAttribute('aria-selected')}`)), ['gift:true', 'market:false', 'list:false']);
+            assert.deepEqual(await tab.$$eval('#dialog-overlay [data-mudr-tab]', els => els.map(el => `${el.dataset.mudrTab}:${el.getAttribute('aria-selected')}`)), ['gift:true', 'market:false', 'list:false', 'prani:false']);
             assert.equal(await tab.$('#dialog-overlay [data-mudr-back]'), null, 'z Víc bez Zpět (zavře křížek)');
             // Přátelé v Komu (načtou se po otevření)
             await tab.waitForSelector(`#dialog-overlay [data-mudr-to] option[value="${PETR}"]`, { state: 'attached' });

@@ -1184,6 +1184,33 @@
         return cleanMarket(await devMudrlant('dev_market_system_cancel', { p_id: id }, 'Nabídku se nepodařilo zrušit. Zkus to znovu.'));
     };
     // Přehled pro správce: grants (dárky, admin = kdo poslal, naplánované s when a planned jsou nahoře), offers (nabídky, note, admin, buyer, bidder), dnešní počty a limity
+    // Přání nových tvorů (blok 113, docs/sovicka/119-prani-tvoru.md): hráč { items: [{ id, text, status }] }, správce řádky podle tvora
+    const WISH_STATUS = ['open', 'plan', 'done', 'no'];
+    const wishStatus = (value) => (WISH_STATUS.includes(value) ? value : 'open');
+    const wishText = (value) => (typeof value === 'string' ? value.slice(0, 40) : '');
+    const wishCall = async (name, body, fallback) => {
+        try { return await request('POST', `rpc/${name}`, { body }); } catch (error) {
+            if (error instanceof SocialError && error.status === 404) throw new SocialError('Přání zatím na serveru nejsou.', 404);
+            if (error instanceof SocialError && error.status < 500 && CZECH_MESSAGE.test(error.message)) throw error;
+            throw new SocialError(fallback, error && error.status);
+        }
+    };
+    const cleanWishes = (data) => {
+        if (!data || !Array.isArray(data.items)) throw new SocialError('Přání se nepodařilo načíst. Zkus to znovu.', 502);
+        return { open: data.open !== false, items: data.items.slice(0, 20).filter(row => row && Number.isSafeInteger(row.id) && wishText(row.text)).map(row => ({ id: row.id, text: wishText(row.text), status: wishStatus(row.status) })) };
+    };
+    const nestWishes = async () => cleanWishes(await wishCall('nest_wishes_mine', {}, 'Přání se nepodařilo načíst. Zkus to znovu.'));
+    const nestWishAdd = async (text) => cleanWishes(await wishCall('nest_wish_add', { p_text: String(text || '').slice(0, 40) }, 'Přání se nepodařilo uložit. Zkus to znovu.'));
+    const nestWishRemove = async (id) => {
+        if (!Number.isSafeInteger(id)) throw new SocialError('Neplatné přání.', 400);
+        return cleanWishes(await wishCall('nest_wish_remove', { p_id: id }, 'Přání se nepodařilo smazat. Zkus to znovu.'));
+    };
+    const cleanWishRows = (rows) => (Array.isArray(rows) ? rows : []).slice(0, 300).filter(row => row && typeof row.key === 'string' && wishText(row.text)).map(row => ({
+        key: row.key.slice(0, 60), text: wishText(row.text), n: wholeNumber(row.n, 1000000), status: wishStatus(row.status),
+        who: (Array.isArray(row.who) ? row.who : []).slice(0, 20).map(p => ({ id: String((p && p.id) || ''), name: cleanName(p && p.name) || 'Hráč' })).filter(p => p.id)
+    }));
+    const devNestWishes = async () => cleanWishRows(await devMudrlant('dev_nest_wishes', {}, 'Přání se nepodařilo načíst. Zkus to znovu.'));
+    const devNestWishSet = async ({ key, status, from = null, user = null }) => cleanWishRows(await devMudrlant('dev_nest_wish_set', { p_key: String(key), p_status: wishStatus(status), p_from: from, p_user: user }, 'Stav se nepodařilo uložit. Zkus to znovu.'));
     const devNestMudrlant = async () => {
         const data = (await devMudrlant('dev_nest_mudrlant', {}, 'Přehled se nepodařilo načíst. Zkus to znovu.')) || {};
         const name = (row) => cleanName(row && row.admin) || '';
@@ -2156,6 +2183,7 @@
         challengeDetails, tournamentDetails,
         // Zamrzlé otázky (schéma 17)
         claimQuestion, questionSnapshots, dailySnapshots,
+        nestWishes, nestWishAdd, nestWishRemove, devNestWishes, devNestWishSet,
         nestGiftSend, nestGiftInbox, nestGiftClaim, nestGiftDecline, devNestGrant, devNestGrantCancel, devNestGrantEdit, devMarketSystemOffer, devMarketSystemEdit, devMarketSystemCancel, devNestMudrlant, nestTradeItems, nestTradeOffer, nestTradeInbox, nestTradeAccept, nestTradeClose, nestCardItems, nestCardOffer, nestCardInbox, nestCardAccept, nestCardClose, nestSwapOffer, nestSwapInbox, nestSwapAccept, nestSwapClose, nestMarketList, nestMarketMine, nestMarketOffer, nestMarketBuy, nestMarketBid, nestMarketCancel, nestMarketHistory,
         touchSeen, duelHome, duelLeague, duelWeekly, duelBalance, friendsList, addFriend, acceptFriend, removeFriend, REACTIONS, react, reactionsFor, lastReactionFrom, blockedPlayers, blockPlayer, unblockPlayer, REPORT_REASONS, reportPlayer, devReports, devBadNames, devResolveReport,
         submitAnswerStats, answerStatsTopic, devSuspiciousQuestions,

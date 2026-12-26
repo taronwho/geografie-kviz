@@ -99,6 +99,8 @@
     const DobyvaniOdmenyUi = typeof module === 'object' && module.exports ? require('./nest-dobyvani-odmeny-ui.js') : root.MudrlantNestDobyvaniOdmenyUi;
     // Jednorázové okno Novinka: Burza (nest-ohlaseni-ui.js, docs/sovicka/42-tipy-hnizdo.md)
     const OhlaseniUi = typeof module === 'object' && module.exports ? require('./nest-ohlaseni-ui.js') : root.MudrlantNestOhlaseniUi;
+    // Přání nových tvorů pro Mudrlanta (nest-prani-ui.js, docs/sovicka/119-prani-tvoru.md)
+    const PraniUi = typeof module === 'object' && module.exports ? require('./nest-prani-ui.js') : root.MudrlantNestPraniUi;
     // Realistická vejce: okno převzetí a přemalování (nest-realvejce-ui.js, oddíl 82)
     const RealVejceUi = typeof module === 'object' && module.exports ? require('./nest-realvejce-ui.js') : root.MudrlantNestRealVejceUi;
     // Atlas vajec: sbírka objevených vajec v kožených deskách (nest-atlas-ui.js, docs/sovicka/94-atlas-vajec.md)
@@ -146,7 +148,7 @@
     const kindWord = (c) => (c && Nest.isCreatureSp(c.sp) ? Nest.SPECIES[c.sp].say || Nest.SPECIES[c.sp].short.toLowerCase() : 'sova');
     const cap = (text) => text.charAt(0).toUpperCase() + text.slice(1);
     // Na koho přetáhnout lék (4. pád): vejce, sovičku, nebo super vzácného tvora
-    const ACC = { dracek: 'dráčka', fenix: 'fénixe', axolotl: 'axolotla', tucnak: 'tučňáka', robot: 'robota Šroubka', raptor: 'raptora', pterodaktyl: 'pterodaktyla', albatros: 'albatrosa', slepice: 'slepici', pstros: 'pštrosa', ptakopysk: 'ptakopyska', hyl: 'hýlka', zelvicka: 'želvičku', lednacek: 'ledňáčka', tukan: 'tukana', plamenak: 'plameňáka', sykora: 'sýkoru', kos: 'kosa', vrabec: 'vrabce', cap: 'čápa', vlastovka: 'vlaštovku', kachna: 'kachnu', cervenka: 'červenku', stehlik: 'stehlíka', sojka: 'sojku', straka: 'straku', strakapoud: 'strakapouda', holub: 'holuba', brhlik: 'brhlíka', postolka: 'poštolku', chameleon: 'chameleona', jesterka: 'ještěrku', uzovka: 'užovku', varan: 'varana', noh: 'ptáka Noha', hipogryf: 'hipogryfa', krtnik: 'krtníka', beruska: 'berušku', naga: 'nágu', salamandra: 'salamandru', kokatrice: 'kokatrici', wyverna: 'wyvernu', amfisbaena: 'amfisbaenu', vazka: 'vážku', svetluska: 'světlušku', tarantule: 'tarantuli', rohac: 'roháče', snek: 'šneka', rumenice: 'ruměnici', tesarik: 'tesaříka', golias: 'goliáše', jezura: 'ježuru', havran: 'havrana', krkavec: 'krkavce', kareta: 'karetu', chobotnice: 'chobotnici', alkoun: 'alkouna', drozd: 'drozda', cetie: 'cetii', emu: 'emu', tinama: 'tinamu', sokol: 'sokola', kulik: 'kulíka', vlhovec: 'vlhovce' };
+    const ACC = { dracek: 'dráčka', fenix: 'fénixe', axolotl: 'axolotla', tucnak: 'tučňáka', robot: 'robota Šroubka', raptor: 'raptora', pterodaktyl: 'pterodaktyla', albatros: 'albatrosa', slepice: 'slepici', pstros: 'pštrosa', ptakopysk: 'ptakopyska', hyl: 'hýlka', zelvicka: 'želvičku', lednacek: 'ledňáčka', tukan: 'tukana', plamenak: 'plameňáka', sykora: 'sýkoru', kos: 'kosa', vrabec: 'vrabce', cap: 'čápa', vlastovka: 'vlaštovku', kachna: 'kachnu', cervenka: 'červenku', stehlik: 'stehlíka', sojka: 'sojku', straka: 'straku', strakapoud: 'strakapouda', holub: 'holuba', brhlik: 'brhlíka', postolka: 'poštolku', chameleon: 'chameleona', jesterka: 'ještěrku', uzovka: 'užovku', varan: 'varana', noh: 'ptáka Noha', hipogryf: 'hipogryfa', krtnik: 'krtníka', beruska: 'berušku', naga: 'nágu', salamandra: 'salamandru', kokatrice: 'kokatrici', wyverna: 'wyvernu', amfisbaena: 'amfisbaenu', garuda: 'Garudu', aruna: 'Arunu', cikavac: 'cikavace', vazka: 'vážku', svetluska: 'světlušku', tarantule: 'tarantuli', rohac: 'roháče', snek: 'šneka', rumenice: 'ruměnici', tesarik: 'tesaříka', golias: 'goliáše', jezura: 'ježuru', havran: 'havrana', krkavec: 'krkavce', kareta: 'karetu', chobotnice: 'chobotnici', alkoun: 'alkouna', drozd: 'drozda', cetie: 'cetii', emu: 'emu', tinama: 'tinamu', sokol: 'sokola', kulik: 'kulíka', vlhovec: 'vlhovce' };
     const cureTarget = (c) => (!c || !c.hatched ? 'vejce' : ACC[c.sp] || 'sovičku');
     // Přídavné jméno se shoduje s názvem druhu (dospělá sova, dospělý dráček), ne s pohlavím
     const adultWord = (c) => `${Nest.nounMasc(c) ? 'Dospělý' : 'Dospělá'} ${kindWord(c)}`;
@@ -570,8 +572,12 @@
                 forest: (tod) => [lesBg(tod), lesExt(tod)],
                 // Podklady a písma jen těch stylů karet, které hráč v albu má
                 cards: (state) => (Card ? [...new Set(['tvorove', 'sbirka'].flatMap(tab => Album.orderedCards(state, tab)).map(x => x.style))].flatMap(Card.styleFiles) : []),
-                owl: owlIcons
+                owl: owlIcons,
+                // Karty, které se hráči odhalí příště (i po dnešním usazení): tvor, podklad, písma a rub, i na mobilních datech
+                reveal: () => sbirka.revealFiles()
             },
+            // a jejich líc se nakreslí v klidu, ať odhalení nemusí nic načítat (nest-odhaleni-predem.js, oddíl 118)
+            reveal: () => sbirka.revealAhead(2),
             // Malé karty alba se nakreslí v klidu (v Hnízdě, nebo v hlavní nabídce), ať se album otevře s hotovými kartami
             cards: (limit) => sbirka.cardsAhead(limit),
             idle: () => !busy && !document.getElementById('dialog-overlay') && Boolean(document.querySelector('#app-content > [data-tab-root], [data-nest-screen]'))
@@ -816,7 +822,7 @@
             // Okno Novinka: Burza (nest-ohlaseni-ui.js) jednou za život, ne v téže návštěvě jako průvodce (ten se rozhoduje první)
             if (isHome(name) && !(same && wrap.dataset.nestScreen === same)) {
                 const guide = pruvodce.maybeStart(name);
-                ohlaseni.maybeStart(name);
+                prani.maybeStart(name, ohlaseni.maybeStart(name));
                 // Okno převzetí nového realistického vejce (nest-realvejce-ui.js), až po průvodci a novince
                 realvejce.maybeStart(name);
                 if (!guide && !maybePetTip()) maybeSay();
@@ -1503,6 +1509,7 @@
             // Host v hnízdě či v domově (oddíl 72): přestěhování mezi hnízdem a získaným domovem na přání hráče. Tajemné hnízdo se nezdobí
             const move = domovy.moveOption(state, hereId(state));
             const row = (attrs, icon, title, text) => `<button type="button" ${attrs} class="${ROW}">${icon}<span class="min-w-0 flex-1"><span class="hn-ink block wrap-anywhere text-[14px] font-black leading-tight">${title}</span><span class="hn-ink-2 block wrap-anywhere text-[11.5px] font-semibold leading-snug">${text}</span></span><i data-lucide="chevron-right" class="hn-ink-2 h-4 w-4 shrink-0"></i></button>`;
+            const duelRow = duel.menuHtml();
             dialog('Hnízdo', `
                 <div data-nest-menu class="flex flex-col gap-1.5">
                     <div class="grid auto-rows-fr grid-cols-2 gap-1.5">
@@ -1514,7 +1521,7 @@
                         ${tile('sit', art(`${ART}/pomocnik-babicka-sova.webp`), 'Hlídání', sit.active ? `Hlídá do ${shortDate(sit.active.to)}` : `Zdarma ještě ${sit.freeLeft}×${sit.items ? `, babičky ${sit.items}×` : ''}`, Nest.isTajne(here()) ? 'col-span-2 ' : '')}
                     </div>
                     ${tradeApi() ? `<div class="flex gap-1.5"><button type="button" data-menu="burza" class="${ROW} hn-burza-menu min-w-0 flex-1 !min-h-[2.75rem] !gap-2.5 !py-1 !pl-2">${img(BurzaUi.IMG.buy, 'h-9 w-9 shrink-0 object-contain')}<span class="min-w-0 flex-1"><span class="hn-ink block text-[14px] font-black leading-tight">Burza</span><span class="hn-ink-2 block wrap-anywhere text-[11px] font-semibold leading-snug">Nabídky, dražby, výměny a dárky</span></span><i data-lucide="chevron-right" class="hn-ink-2 h-4 w-4 shrink-0"></i></button>${mudrlantBtn}</div>` : ''}
-                    ${duel.menuHtml()}
+                    ${duelRow && prani.menuHtml() ? `<div class="flex gap-1.5"><div class="min-w-0 flex-1">${duelRow}</div>${prani.menuHtml()}</div>` : duelRow || prani.menuHtml(true)}
                     ${move ? row(`data-menu="move" data-to="${move.to}"`, '<span class="hn-disc flex h-10 w-10 shrink-0 items-center justify-center rounded-full"><i data-lucide="house" class="h-5 w-5"></i></span>', esc(move.title), esc(move.text)) : ''}
                     <p data-menu-profile class="hn-ink-2 flex items-start gap-1.5 px-1 text-[11.5px] font-semibold leading-snug"><i data-lucide="info" class="hn-accent mt-0.5 h-3.5 w-3.5 shrink-0"></i><span>Jméno, schopnosti a karty tvora najdeš v jeho profilu. Klepni na jméno nad obrázkem.</span></p>
                     ${devMode ? `<div data-nest-dev-row class="rounded-2xl border-2 border-dashed border-amber-400/70 p-1">${row('data-menu="dev"', '<span class="flex h-10 w-10 items-center justify-center rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200"><i data-lucide="settings-2" class="h-5 w-5"></i></span>', 'Vývojář', 'Vejce, fáze, barvy, karty, čas a předměty na zkoušku')}</div>` : ''}
@@ -1531,6 +1538,7 @@
                 else if (which === 'dev') openDev();
                 else if (which === 'mudrlant') mudrlant.openMudrlant();
                 else if (which === 'burza') openBurza();
+                else if (which === 'prani') prani.open();
                 else if (which === 'duel') duel.play();
                 else if (which === 'move') domovy.moveHome(hereId(load()), button.dataset.to);
             });
@@ -1608,6 +1616,8 @@
             BTN, BTN_SOFT, busy: () => busy || Boolean(morph), deps, dialog, here, img, isHome, load, Nest, pruvodce, save, today,
             openBurza: (...args) => openBurza(...args)
         });
+        // Přání nových tvorů (oddíl 119): okno z Víc a jednou pozvánka
+        const prani = PraniUi.create({ blockers: OhlaseniUi.BLOCKERS, BTN, busy: () => busy || Boolean(morph), deps, dialog, esc, here, img, isHome, Nest, pruvodce, ROW });
         // Realistická vejce (oddíl 82): okno převzetí nového vejce a přemalování (nest-realvejce-ui.js)
         const realvejce = RealVejceUi.create({
             BTN, BTN_SOFT, busy: () => busy || Boolean(morph), deps, dialog, eggImg, esc, feather, here, img, isHome, load, Nest, plural, pruvodce, save,
@@ -1664,11 +1674,31 @@
         // 3. záblesk, jiskry a padající peříčka, 4. holátko se vyklube (s přestřelením), protřepe se a poprvé mrkne, spodní skořápka
         // se sesune a zmizí, 5. pak jméno. Při „omezit pohyb“ jen prolínání (praskliny, holátko, záblesk), bez třesení a letu.
         // Animace je v nest-lihnuti-ui.js (play), tady stav hry. -----
-        const hatchNow = () => {
+        // Volba před líhnutím (oddíl 120): nechat vejce dozrát, nebo mu pomoct ven hned
+        const askRipe = () => {
+            const T = Nest.ZRANI_TEXTS;
+            dialog(T.title, `
+                <div data-egg-ask class="flex flex-col gap-3">
+                    <p class="hn-ink text-[15px] font-bold leading-snug">${esc(T.ask)}</p>
+                    <p class="hn-ink-2 text-[14px] font-semibold leading-snug">${esc(T.choice)}</p>
+                    <button type="button" data-egg-ripe class="${BTN}">${esc(T.wait)}</button>
+                    <button type="button" data-egg-help class="${BTN_SOFT}">${esc(T.help)}</button>
+                </div>`, (event) => {
+                if (event.target.closest('[data-egg-help]')) { deps.closeDialog(); hatchNow(true); return; }
+                if (!event.target.closest('[data-egg-ripe]')) return;
+                const result = Nest.ripen(load(), today(), here());
+                deps.closeDialog();
+                if (result.ok) { save(result.state); toast(T.ripe); }
+                render();
+            });
+        };
+        const hatchNow = (helped = false) => {
             if (busy) return;
             const state = load();
             const id = hereId(state);
             if (!id || !Nest.hatchReady(state.c[id])) return;
+            // Vejce věků se napřed zeptá, jestli ho nechat dozrát (nest-zrani.js, oddíl 120)
+            if (!helped && Nest.eggAsks(state.c[id])) { askRipe(); return; }
             const result = Nest.hatch(state, today(), '', now(), here());
             if (!result.ok) return;
             busy = true;
@@ -1729,7 +1759,7 @@
             render();
             entryMarketSync();
         };
-        const leave = () => { bublina.clear(); pruvodce.finish(); ohlaseni.finish(); realvejce.finish(); finishTrip(); finishSlide(); preDrop(); prechody.preBack = null; finishPage(); stopLife(); view = null; stopMorph(); busy = false; forestMove = ''; deps.renderHome(); };
+        const leave = () => { bublina.clear(); pruvodce.finish(); ohlaseni.finish(); prani.finish(); realvejce.finish(); finishTrip(); finishSlide(); preDrop(); prechody.preBack = null; finishPage(); stopLife(); view = null; stopMorph(); busy = false; forestMove = ''; deps.renderHome(); };
         // Zpět (šipka v hlavičce, Zpět v telefonu): o jeden krok; v lese nejdřív zruší stěhování, pak výběr tvora (kartička dole)
         const back = () => { if (morph) { stopMorph(); return; } if (busy) return; if (view === 'forest' && forestMove) { forestMove = ''; render(); return; } if (view === 'forest' && forestPick && deps.appContent.querySelector('[data-forest-card]')) { forestPick = ''; render(); return; } if (view === 'forest') { finishPage(); travel('nest'); } else if (view === 'market') { view = lastHome; render(); } else if (isHome(view) && view !== 'nest') switchTo('nest', -1); else leave(); };
         const place = () => ({ icon: 'bird', art: null, text: view === 'forest' ? 'Soví les' : view === 'market' ? 'Tržnice' : view === 'krmitko' ? 'Vánoční krmítko' : isHome(view) && view !== 'nest' ? Nest.SITE_INFO[view].name : 'Hnízdo' });

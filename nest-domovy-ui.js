@@ -91,6 +91,12 @@
             ['pollen', [[0.5, 0.44], [0.7, 0.4], [0.86, 0.5]], 'den'], ['mist', [[0.15, 0.34, 0.5, 0.08], [0.5, 0.38, 0.45, 0.07]], 'soumrak'],
             ['moon', [[0.5, 0, 0.5, 0.45]], 'noc'], ['glint', [[0.28, 0.1], [0.36, 0.2], [0.3, 0.27]], 'noc'],
             ['firefly', [[0.5, 0.46], [0.72, 0.43], [0.1, 0.62], [0.92, 0.64]], 'noc']],
+        usvit: [['ray', [[-0.05, 0, 0.45, 0.34]], 'den'], ['mist', [[-0.12, 0.36, 0.6, 0.09], [0.1, 0.44, 0.5, 0.08], [-0.1, 0.52, 0.4, 0.07]]],
+            ['mote', [[0.14, 0.2], [0.28, 0.3], [0.4, 0.22], [0.2, 0.42]], 'den soumrak'], ['glint', [[0.36, 0.26], [0.63, 0.24], [0.5, 0.29]], 'den soumrak'],
+            ['glint', [[0.08, 0.14], [0.3, 0.2], [0.5, 0.17], [0.7, 0.21], [0.2, 0.05]], 'noc']],
+        vcelin: [['ray', [[0, 0, 0.42, 0.4]], 'den'], ['pollen', [[0.14, 0.42], [0.36, 0.38], [0.6, 0.44], [0.8, 0.5], [0.22, 0.56], [0.9, 0.36]], 'den soumrak'],
+            ['glow', [[0.6, 0.77, 0.2, 0.11]], 'soumrak noc'], ['glint', [[0.64, 0.82], [0.72, 0.85]], 'den soumrak'], ['moon', [[0.1, 0, 0.5, 0.45]], 'noc'],
+            ['glint', [[0.2, 0.05], [0.28, 0.1], [0.4, 0.13]], 'noc'], ['firefly', [[0.1, 0.55], [0.3, 0.5], [0.7, 0.52], [0.92, 0.6], [0.24, 0.76], [0.5, 0.84]], 'soumrak noc']],
         // Tajemné hnízdo (oddíl 109): mlha při zemi, světlo shora a pár jiskřiček nad mechem
         tajne: [['mist', [[-0.12, 0.46, 0.55, 0.09], [0.55, 0.5, 0.55, 0.09], [0.05, 0.74, 0.6, 0.08]]],
             ['ray', [[0.3, 0, 0.4, 0.42]], 'den'], ['moon', [[0.3, 0, 0.4, 0.42]], 'noc'],
@@ -120,7 +126,7 @@
         kra: [180, 1213, 900, 1260], utes: [290, 1097, 810, 1270], nebesa: [160, 1142, 940, 1330], lotos: [345, 1077, 760, 1260],
         nora: [170, 1125, 910, 1300], ohen: [200, 1120, 905, 1330], stit: [210, 1135, 875, 1330], horska: [150, 1063, 950, 1300],
         savana: [280, 1140, 810, 1290], potok: [330, 1135, 850, 1280], kmen: [183, 1136, 895, 1300],
-        haj: [130, 1183, 945, 1350], tajne: [160, 1138, 905, 1350]
+        haj: [130, 1183, 945, 1350], usvit: [160, 1103, 945, 1350], vcelin: [285, 1125, 810, 1330], tajne: [160, 1138, 905, 1350]
     };
     // Usazení v pelíšku: o kolik pixelů pozadí jsou nohy dospělého tvora níž než v dubu (60 % výšky pozadí, 1147 px), aby stál uprostřed
     // pelíšku a přední okraj (hrana přední vrstvy, DOMOV_EDGE ve scripts/hnizdo-art.py) mu kryl prsty asi 5–15 px nad nohama jako mech
@@ -128,7 +134,7 @@
     // okrajem (lotos, květinové a ohnivé hnízdo) zůstávají na 0. nest-ui.js fitScene z toho dělá --hn-bed v px scény.
     const BED_PX = {
         pravek: 82, jezirko: 0, prales: 0, zidka: 0, dvorek: 47, louka: 0, dilna: 0, hrad: 12, sopka: 50, sluj: 32, oaza: 98, laguna: 100,
-        kra: 0, utes: 18, nebesa: 78, lotos: 0, nora: 52, ohen: 0, stit: 50, horska: 0, savana: 40, potok: 30, kmen: 0, haj: 100, tajne: 45
+        kra: 0, utes: 18, nebesa: 78, lotos: 0, nora: 52, ohen: 0, stit: 50, horska: 0, savana: 40, potok: 30, kmen: 0, haj: 100, usvit: 76, vcelin: 54, tajne: 45
     };
     const bedPx = (place) => (Domovy.artReady(place) && BED_PX[Domovy.artKey(place)]) || 0;
     // Svisle celá plocha: o kolik px pozadí stojí všichni (dospělý, mládě i vejce stejně) níž (kladné) nebo výš (záporné) než v dubu.
@@ -192,7 +198,9 @@
         savana: { vlevo: [0.04, 0.44, 0.15, 0.085], vpravo: [0.8, 0.43, 0.15, 0.085], 'mech-l': [0.06, 0.61, 0.11, 0.05], 'mech-r': [0.83, 0.61, 0.11, 0.05] },
         potok: { vlevo: [0.04, 0.38, 0.15, 0.085], vpravo: [0.8, 0.43, 0.15, 0.085], 'mech-l': [0.22, 0.66, 0.11, 0.05], 'mech-r': [0.82, 0.62, 0.11, 0.05] },
         kmen: { vlevo: [0.04, 0.44, 0.15, 0.085], vpravo: [0.81, 0.44, 0.15, 0.085], 'mech-l': [0.02, 0.6, 0.11, 0.05], 'mech-r': [0.86, 0.6, 0.11, 0.05] },
-        haj: { vlevo: [0.04, 0.4, 0.15, 0.085], vpravo: [0.8, 0.42, 0.15, 0.085], 'mech-l': [0.03, 0.6, 0.11, 0.05], 'mech-r': [0.86, 0.6, 0.11, 0.05] }
+        haj: { vlevo: [0.04, 0.4, 0.15, 0.085], vpravo: [0.8, 0.42, 0.15, 0.085], 'mech-l': [0.03, 0.6, 0.11, 0.05], 'mech-r': [0.86, 0.6, 0.11, 0.05] },
+        usvit: { vlevo: [0.02, 0.42, 0.15, 0.085], vpravo: [0.68, 0.36, 0.15, 0.085], 'mech-l': [0.03, 0.665, 0.11, 0.05], 'mech-r': [0.86, 0.655, 0.11, 0.05] },
+        vcelin: { vlevo: [0.04, 0.43, 0.15, 0.085], vpravo: [0.78, 0.43, 0.15, 0.085], 'mech-l': [0.13, 0.62, 0.11, 0.05], 'mech-r': [0.755, 0.62, 0.11, 0.05] }
     };
     // Tajemné hnízdo ozdoby nemá: vejce v něm jen čeká na vylíhnutí
     const decoAt = (place) => (Domovy.isTajne(place) ? {} : DOMOV_DECO_AT[place] || DECO_AT);

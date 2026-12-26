@@ -126,3 +126,6 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [115. Tajemná otázka s otevřenou klávesnicí: při psaní jen tipy, políčko a nejnovější nápověda (25. 12. 2026)](sovicka/115-tajemna-otazka-klavesnice.md)
 - [116. Skládačka: skutečné dílky, stůl s Mudrlantem, sedm druhů obrázků a prohazování (25. 12. 2026)](sovicka/116-skladacka-dilky.md)
 - [117. Psané odpovědi: běžné názvy místo úředních, část názvu a zpětné uznání tipu (25. 12. 2026)](sovicka/117-bezne-nazvy.md)
+- [118. Odhalení karty bez načítání a plynule: karta se připraví předem a nikdy se neotočí prázdná (25. 12. 2026)](sovicka/118-odhaleni-plynule.md)
+- [119. Přání nových tvorů pro Mudrlanta: tři přání hráče, podmínka vejce, přehled a stavy pro správce (25. 12. 2026)](sovicka/119-prani-tvoru.md)
+- [120. Garuda, Aruna a cikavac: Vejce věků, které potřebuje trpělivost, dva nové domovy a karty do duelu (25. 12. 2026)](sovicka/120-garuda-aruna-cikavac.md)

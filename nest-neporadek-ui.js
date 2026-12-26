@@ -21,7 +21,7 @@
             'blakiston', 'trpaslici', 'kralici', 'virginsky', 'brylaty', 'americky'],
         // pírka a slupky slunečnicových semínek
         ptak: ['sykora', 'kos', 'vrabec', 'vlastovka', 'kachna', 'husa', 'labut', 'kivi', 'pav', 'kolibrik', 'kakadu', 'ara', 'tukan', 'slepice',
-            'pstros', 'hyl', 'cervenka', 'stehlik', 'sojka', 'straka', 'strakapoud', 'holub', 'brhlik', 'postolka', 'havran', 'krkavec',
+            'pstros', 'hyl', 'cervenka', 'stehlik', 'sojka', 'straka', 'strakapoud', 'holub', 'brhlik', 'postolka', 'havran', 'krkavec', 'cikavac',
             'drozd', 'cetie', 'emu', 'tinama', 'sokol', 'kulik', 'vlhovec'],
         // pírko, rybí kostra, krunýř krevety a rybí šupina
         rybar: ['cap', 'lednacek', 'papuchalk', 'pelikan', 'plamenak', 'albatros', 'tucnak', 'chobotnice', 'alkoun'],
@@ -44,7 +44,7 @@
         // šroubek, matka a kapky oleje
         robot: ['robot'],
         // zlatá duhová pírka a zlaté chmýří
-        bajny: ['noh', 'hipogryf', 'kokatrice'],
+        bajny: ['noh', 'hipogryf', 'kokatrice', 'garuda', 'aruna'],
         // zelené ostny s kuličkou
         krtnik: ['krtnik'],
         // chomáčky srsti a krunýře malých raků
@@ -106,7 +106,9 @@
         lotos: { y: 1090, s: 0.92, name: 'Uklidit květ', tool: NET, done: 'Lotosový květ je čistý a voda kolem průzračná.' },
         nora: { y: 1185, name: 'Vymést noru', tool: BROOM, done: 'Nora je vymetená a mechový pelíšek čistý.' },
         kmen: { y: 1165, name: 'Uklidit kmen', tool: BROOM, done: 'Vršek kmene je ometený od pilin a kůry.' },
-        haj: { y: 1221, name: 'Uklidit háj', tool: BROOM, done: 'Pelíšek pod blahovičníky je čistý a voní eukalyptem.' }
+        haj: { y: 1221, name: 'Uklidit háj', tool: BROOM, done: 'Pelíšek pod blahovičníky je čistý a voní eukalyptem.' },
+        usvit: { y: 1223, name: 'Vymést hnízdo', tool: BROOM, done: 'Hnízdo nad oblaky je vymetené a nastlané květy.' },
+        vcelin: { y: 1201, s: 0.9, name: 'Omést pařez', tool: BROOM, done: 'Pařez je ometený a hnízdo voní levandulí.' }
     };
     // Místo bez řádku (nový domov): čára podle usazení tvora (nest-domovy-ui.js BED_*), nepořádek ze skalního výklenku a obecné texty
     const BASE_Y = 1147;

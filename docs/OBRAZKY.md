@@ -119,3 +119,6 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [110. Vánoční dárek od Mudrlanta: noc se stromečkem, Mudrlant s dárkem, krabice a víko přes Gemini (č. 4410–4413)](obrazky/110-vanocni-darek.md)
 - [111. Hnízdo – 4 realističtí tvorové (havran polní, krkavec velký, kareta obrovská, chobotnice karibská) a jejich přírodní vejce přes Gemini (č. 4420–4540)](obrazky/111-havran-krkavec-kareta-chobotnice.md)
 - [112. Skládačka: stůl pod hrou přes Gemini (č. 4550)](obrazky/112-skladacka-stul.md)
+- [113. Hnízdo – Garuda, Aruna a cikavac, Vejce věků a Uhlové vejce, domovy Štít nad oblaky a Kvetoucí včelín přes Gemini (č. 4551–4606)](obrazky/113-garuda-aruna-cikavac.md)
+- [114. Dvanáct dalších Mega vzácných karet: podklady s rámem přes Gemini (č. 4607–4618)](obrazky/114-dalsi-mega-karty.md)
+- [115. Hnízdo – 8 vzácných ptáků s pestrými přírodními vejci (alkoun úzkozobý, drozd stěhovavý, cetie jižní, emu hnědý, tinama větší, sokol stěhovavý, kulík zlatý, vlhovec červenokřídlý) přes Gemini (č. 4619–4756)](obrazky/115-osm-ptaku-pestra-vejce.md)

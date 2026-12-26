@@ -43,8 +43,8 @@ Kde se text dalších oddílů liší, platí tato rozhodnutí. Body 1 až 21 js
 15. **Vědění** platí při zahrání karty v tahu se správnou odpovědí.
 16. **Otázka:** hráč si každý tah vybere ze tří konkrétních okruhů: jeden z oborů parťáka, jeden z oborů tvorů v balíčku, jeden
     náhodný. Jen okruhy s aspoň 30 známými položkami, každý nejvýš dvakrát za hru (každému hráči zvlášť, bod 24). Na výběr
-    10 s, na odpověď 20 s (85.20).
-17. **Časový limit 20 s** na každou otázku, i proti botům.
+    10 s, na odpověď 25 s (85.20).
+17. **Časový limit 25 s (do 25. 12. 2026 20 s, přání uživatele)** na každou otázku, i proti botům.
 18. **Rada parťáka** pomáhá i ve hře proti lidem (oba hráči mají parťáka a je to důvod parťáka cvičit). Počet podle Moudrosti:
     Moudrost 1 a 2 jedna rada za hru, 3 a 4 dvě, 5 tři (85.22). Hráč bez parťáka (hrdina Mudrlant) má jednu radu za hru
     (druhý dotazník).
@@ -94,7 +94,7 @@ Co uživatel řekl a z čeho návrh vychází (21. a 22. 12. 2026):
 ### 85.1 Hra v kostce (jak ji vysvětlit nováčkovi)
 
 Dva hráči, každý má hrdinu (svého parťáka z Hnízda) a balíček 18 karet: tvory, pomůcky, prostředí a lsti. Hráči se střídají v tazích.
-Na začátku tahu si hráč vybere jeden ze tří okruhů a odpoví na otázku (20 s). Za správnou odpověď je v tom tahu lucerna navíc. Za lucerny se hrají karty: tvorové přijdou na pole
+Na začátku tahu si hráč vybere jeden ze tří okruhů a odpoví na otázku (25 s). Za správnou odpověď je v tom tahu lucerna navíc. Za lucerny se hrají karty: tvorové přijdou na pole
 a od dalšího tahu útočí na tvory soupeře nebo na jeho hrdinu. Kdo zaútočí na hrdinu, ten se odkryje a do svého dalšího tahu se nebrání (na prázdném poli soupeře ne, 85.46).
 Za každého poraženého tvora ztratí jeho hrdina 2 výdrže (85.44). Kdo první srazí výdrž soupeřova hrdiny na nulu, vyhrává.
 Partie má trvat do 10 minut (asi 6 až 11 tahů každého hráče).
@@ -241,7 +241,7 @@ Bez párování by sběratel se samými dospělými vyhrál proti stejně šikov
   v balíčku, jeden překvapivý, ze semínka), hráč jeden vybere (10 s, pak se vybere první). Jak konkrétní okruhy budou: 85.20.
   `questionTopic(state)` pak vrátí `{ topic, categories, tier }`. Obtížnost: známé položky (`tier: 'known'`), ať otázka hru nezdržuje
   a nováček nemá pocit, že nic neví.
-- **Časový limit 20 s** na každou otázku, i proti botům (85.0 bod 17). Po vypršení je odpověď špatná. Čas stojí, když parťák radí
+- **Časový limit 25 s** na každou otázku, i proti botům (85.0 bod 17). Po vypršení je odpověď špatná. Čas stojí, když parťák radí
   (85.22). Odpovídá jen ten, kdo je na tahu, soupeř mezitím vidí okruh a odpočet.
 - **Bot** neodpovídá na skutečnou otázku: správnost určí semínko a přesnost obtížnosti.
 - **Pozor pro hru proti lidem:** `answer(state, correct)` věří tomu, kdo ho volá. Proti lidem musí správnost (i čas a radu) ověřit server,
@@ -423,7 +423,7 @@ a pro hru proti lidem schéma databáze. Proto doporučení: sílu vždy počít
 - **Skrytá informace:** bot nesmí vidět ruku ani lsti hráče (`view`).
 - **Telefon:** 4 tvorové na stranu, 2 lsti, jedno prostředí a ruka do 7 karet se na 360 × 640 vejdou jen s malými kartami a zvětšením
   podržením. Texty karet musí být krátké (nejvýš asi 60 znaků).
-- **Délka:** otázka každý tah je asi 10 otázek za hru. Limit 20 s platí všude (85.0 bod 17), výběr okruhu má vlastních 10 s.
+- **Délka:** otázka každý tah je asi 10 otázek za hru. Limit 25 s platí všude (85.0 bod 17), výběr okruhu má vlastních 10 s.
 - **Pouto dospělého nerostlo** (změněno 23. 12. 2026, 85.21): uživatel chce růst u parťáka. Je to změna pravidel Hnízda, proto pomalá a jen pro jednoho tvora
   (85.21). Pozor na strop součtu vlastností 16.
 - **Skrytá úroveň a párování** (85.19) musí proti lidem počítat server, jinak by šla úroveň v zařízení podvrhnout.
@@ -649,7 +649,7 @@ na úrovni druhů a pověsti bájných (85.25) a návrh nových tvorů (85.26). 
 Uživatel chce šest skupin a v tabulce „kdo na koho má“ i bezobratlé a bájné. Každá skupina má mít aspoň jednu kořist a každý vztah
 pravdivý důvod jednou větou (z přírody, u bájných z doložené pověsti). Lovec útočící na kořist má +1 útok.
 
-**Zařazení všech 84 druhů z `nest.js` (zkontrolováno skriptem, žádný druh nechybí, tři z 85.26, čtyři sovy z oddílu 91 a osm ptáků z oddílu 92 přibyli 22. 12. 2026, havran, krkavec, kareta a chobotnice 24. 12. 2026):**
+**Zařazení všech 87 druhů z `nest.js` (zkontrolováno skriptem, žádný druh nechybí, tři z 85.26, čtyři sovy z oddílu 91 a osm ptáků z oddílu 92 přibyli 22. 12. 2026, havran, krkavec, kareta a chobotnice 24. 12. 2026, Garuda, Aruna a cikavac v oddíle 120):**
 
 | Skupina | Druhy |
 |---|---|
@@ -657,7 +657,7 @@ pravdivý důvod jednou větou (z přírody, u bájných z doložené pověsti).
 | Ptáci (33) | běžní: sýkora, kos, vrabec, čáp, vlaštovka, kachna, červenka, stehlík, sojka, straka, strakapoud, holub hřivnáč, brhlík, poštolka, havran, vzácní: ledňáček, tukan, plameňák, papuchalk, kivi, páv, kolibřík, husa, labuť, pelikán, kakadu, ara, krkavec, super vzácní: tučňák, albatros, slepice, pštros, hýl |
 | Plazi a obojživelníci (9) | vzácní: chameleon, ještěrka, užovka stromová, varan krajkový, kareta, super vzácní: želvička, velociraptor, pterodaktyl, axolotl |
 | Bezobratlí (10) | vzácní (do 23. 12. 2026 super vzácní, oddíl [97](97-bezobratli-vzacni.md)): beruška, vážka, světluška, sklípkan (tarantule), roháč, šnek, ruměnice, tesařík, goliáš, chobotnice |
-| Bájní tvorové (11) | super vzácní: dráček, fénix, robot Šroubek, legendární: pták Noh, hipogryf, krtník, Nága, salamandra, kokatrice, wyverna, amfisbaena |
+| Bájní tvorové (14) | super vzácní: dráček, fénix, robot Šroubek, legendární: pták Noh, hipogryf, krtník, Nága, salamandra, kokatrice, wyverna, amfisbaena, Garuda, Aruna, cikavac |
 | Savci (2) | super vzácní: ptakopysk, ježura |
 
 Pravidlo pro nové druhy: `bird` Ptáci, `reptile` Plazi a obojživelníci, `kind: 'pohadka'` Bájní tvorové, sova bez příznaků Sovy,
@@ -853,7 +853,7 @@ v zařízení se dají upravit. Moudrost parťáka se do úrovně nepočítá: r
 ### 85.20 Okruhy otázek v tahu (otázka 16 doplňující)
 
 **Rozhodnuto 22. 12. 2026: varianta B**, tři konkrétní okruhy (obor parťáka, obor tvorů v balíčku, náhodný), jen okruhy s aspoň
-30 známými položkami, každý nejvýš dvakrát za hru, 10 s na výběr a 20 s na odpověď.
+30 známými položkami, každý nejvýš dvakrát za hru, 10 s na výběr a 25 s na odpověď.
 
 Co aplikace má: 16 velkých témat (`TOPIC_IDS` v `nest.js`, soubory `topics/*.js`) a v nich 149 okruhů (kategorie témat, např.
 Biologie: Savci, Ptáci, Plazi a obojživelníci, Ryby, Hmyz a dalších 10, Zeměpis: Státy, Města, Hory a sopky, Řeky a dalších 5).
@@ -861,7 +861,7 @@ Známých položek (`k: 1`, obtížnost Základní) je v okruhu medián 58, 34 o
 se 6). Obory tvorů jsou velká témata (★ Učeň, ★★ Znalec, ★★★ Mistr). Parťák dosáhne radou na své obory, s Moudrostí 4 i na
 příbuzná témata (`TOPIC_FAMILIES`) a s Moudrostí 5 všude.
 
-Výběr okruhu je před 20 s na otázku a má vlastních 10 s (pak se vybere první dlaždice), ať hráč proti lidem nezdržuje.
+Výběr okruhu je před 25 s na otázku a má vlastních 10 s (pak se vybere první dlaždice), ať hráč proti lidem nezdržuje.
 
 - **A) Tři velká témata.** Na obrazovce tři dlaždice pod sebou: ikona tématu a velký název, pod ním malý řádek, odkud nabídka je.
   Příklad: „Zeměpis · obor parťáka ★★“, „Biologie · obor Uhlíka“, „Hudba · překvapení“. Skladba: jedno téma z oborů parťáka, jedno
@@ -945,7 +945,7 @@ Jak to je v tréninku (`nest-partak.js`): „Přivolat parťáka“ asi každou 
 Moudrosti 55, 65, 75, 85 a 92 %, ve vlastním oboru +5 % (nejvýš 95 %). Druhy rady: jistě, myslím, jedna ze dvou, vyřazení, tip
 naslepo a poctivé „nevím“. Otázku, ve které se spletl, si parťák zapamatuje a příště ji ví.
 
-V duelu: tlačítko **Zeptat se na radu** jde zmáčknout do 15. sekundy, než parťák odpoví (asi 1,5 s), čas stojí. Rada se ukáže stejně
+V duelu: tlačítko **Zeptat se na radu** jde zmáčknout do 20. sekundy, než parťák odpoví (asi 1,5 s), čas stojí. Rada se ukáže stejně
 jako v tréninku. Soupeř vidí, že hráč radu použil, a kolik mu jich zbývá. Proti lidem radu losuje server (jinak by šla podvrhnout).
 Vliv na hru: rada zvedne správnost asi o 3 až 8 bodů, to je asi 1 až 3 % výhry.
 
@@ -1038,7 +1038,7 @@ dva kroky mají jiné znění po špatné odpovědi:
 | Tvůj hrdina | hrdina dole | Tohle je tvůj hrdina. Číslo v srdci je jeho výdrž. Když o všechnu přijde, prohraješ. | Dál |
 | Soupeř | hrdina Oříšky | Tohle je hrdina soupeře, Veverka Oříška. Už jí zbývají jen 4 výdrže. Když přijde i o ně, vyhraješ. | Dál |
 | Okruh | výběr okruhu | Každý tvůj tah začíná otázkou. Vyber si okruh, kterému rozumíš. | klep |
-| Otázka | otázka | Odpověz na otázku. Teď máš času dost, ve hře je to 20 sekund. | klep |
+| Otázka | otázka | Odpověz na otázku. Teď máš času dost, ve hře je to 25 sekund. | klep |
 | Lucerny | lucerny | Lucernami platíš za karty. Za správnou odpověď máš o 1 lucernu víc a tvoji tvorové na poli mají do konce tahu útok o 1 vyšší. (Po špatné: Když odpovíš správně, máš o 1 lucernu víc a dál stejně.) | Dál |
 | Zahraj kartu | sýkora v ruce, pole | Sýkora stojí 1 lucernu. Přetáhni ji do pole, nebo na ni klepni a potom klepni na Zahrát. | tah nebo klep |
 | Bonus | nová karta v ruce, po špatné odpovědi sýkora | Sýkora má bonus za správnou odpověď, proto máš v ruce o 1 kartu víc. Co karta umí, uvidíš, když ji podržíš. (Po špatné: Sýkora má i bonus. Když v tom tahu odpovíš správně, dá ti 1 kartu z balíčku. Co karta umí, uvidíš, když ji podržíš.) | Dál, kartu jde podržet |
@@ -1397,7 +1397,7 @@ s obrazovkou duelu (85.28). Testy `tests/duel*.test.js`, simulace `scripts/duel-
 
 | Soubor | Globální objekt | Co dělá |
 |---|---|---|
-| `duel-katalog.js` | `MudrlantDuelKatalog` | 84 druhů (skupina, vzácnost, cena, útok, výdrž, vlastnosti, schopnost), skupiny a lov, 28 dalších karet, 4 vejce (`EGGS`, `eggPool`), boti, `RULES` se všemi čísly pravidel |
+| `duel-katalog.js` | `MudrlantDuelKatalog` | 87 druhů (skupina, vzácnost, cena, útok, výdrž, vlastnosti, schopnost), skupiny a lov, 28 dalších karet, 4 vejce (`EGGS`, `eggPool`), boti, `RULES` se všemi čísly pravidel |
 | `duel-okruhy.js` | `MudrlantDuelOkruhy` | 115 okruhů s aspoň 30 známými položkami, generuje `node scripts/duel-okruhy.js`, test hlídá shodu s daty |
 | `duel.js` | `MudrlantDuel` | engine: nová hra, akce, okruhy v tahu, co strana vidí |
 | `duel-balicek.js` | `MudrlantDuelBalicek` | návrh vlastních tvorů, výběr půjčených karet, nabídka dalších karet, body síly a skrytá úroveň, skladba vzácností pro bota |

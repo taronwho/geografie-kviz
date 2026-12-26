@@ -444,7 +444,7 @@ test('první nátěr zdarma jde otevřít z profilu, dokud ho hráč nevyužije,
     const painted = Nest.realPick(closed, 'e', 0).state;
     assert.equal(Nest.realFree(painted.c.e), false, 'po nátěru už jen placené přemalování');
     const sbirka = fs.readFileSync(path.join(__dirname, '..', 'nest-sbirka-ui.js'), 'utf8');
-    assert.match(sbirka, /realPending\(state\)[\s\S]{0,200}extraUnseen/, 'karta vejce počká, až si hráč vybere nátěr');
+    assert.match(sbirka, /Nest\.extraUnseen\(state\)\.filter\(e => !\(e\.kind === 'e' && unpainted\.has\(e\.id\)\)\)/, 'karta vejce počká, až si hráč vybere nátěr');
 });
 
 test('okno převzetí: druh se nikde nenapíše, zapíše se jako viděné, přemalování se vykreslí (atlas: tests/nest-atlas.test.js)', () => {

@@ -13,10 +13,10 @@
 // win.who (hledání hráče podle přezdívky).
 (function (root, factory) {
     const node = typeof module === 'object' && module.exports;
-    const api = factory(node ? require('./nest-mudrlant-vyber-ui.js') : root.MudrlantNestMudrlantVyberUi, node ? require('./nest-mudrlant-kdy-ui.js') : root.MudrlantNestMudrlantKdyUi, node ? require('./nest-mudrlant-komu-ui.js') : root.MudrlantNestMudrlantKomuUi);
+    const api = factory(node ? require('./nest-mudrlant-vyber-ui.js') : root.MudrlantNestMudrlantVyberUi, node ? require('./nest-mudrlant-kdy-ui.js') : root.MudrlantNestMudrlantKdyUi, node ? require('./nest-mudrlant-komu-ui.js') : root.MudrlantNestMudrlantKomuUi, node ? require('./nest-mudrlant-prani-ui.js') : root.MudrlantNestMudrlantPraniUi);
     if (node) module.exports = api;
     else root.MudrlantNestMudrlantUi = api;
-})(typeof self !== 'undefined' ? self : this, (Vyber, Kdy, Komu) => {
+})(typeof self !== 'undefined' ? self : this, (Vyber, Kdy, Komu, PraniUi) => {
     'use strict';
     const { POSES, poseOf } = Vyber;
     // Druhy obsahu, stejné pro dárek i Burzu: balíček karet je jeden balíček karet, balíček věcí skládá peříčka, předměty, vejce, karty,
@@ -149,7 +149,7 @@
         // do balíčku věcí), busy, error, status, back (Zpět do Vývojáře), list: { data, sub: grants | offers, page, busy (id), error } } -----
         let win = null;
         const shown = () => typeof document !== 'undefined' && Boolean(document.querySelector('#dialog-overlay [data-mudrlant]'));
-        const TABS = [['gift', 'Dárek'], ['market', 'Burza'], ['list', 'Přehled']];
+        const TABS = [['gift', 'Dárek'], ['market', 'Burza'], ['list', 'Přehled'], ['prani', 'Přání']];
         const note = (text, attrs = '') => `<p ${attrs} class="hn-panel hn-ink-2 rounded-2xl px-3 py-2 text-[12.5px] font-semibold leading-snug">${esc(text)}</p>`;
         const loading = (text) => `<p data-mudr-loading class="hn-ink-2 flex items-center justify-center gap-2 py-6 text-[13px] font-semibold"><i data-lucide="loader" class="h-4 w-4 motion-safe:animate-spin"></i>${esc(text)}</p>`;
         const goodName = (id) => (Nest.ITEMS[id] ? Nest.ITEMS[id].name : id);
@@ -296,10 +296,10 @@
                 // Chyba při úpravě dárku stojí v hlavičce místo názvu: skládačka s dnem a časem nemá na nízkém telefonu volný řádek
                 : e && e.gift && w.error ? `<p data-mudr-editing data-mudr-error role="alert" class="hn-panel flex min-h-[2.25rem] shrink-0 items-center gap-1.5 rounded-2xl px-3 text-[12.5px] font-black leading-tight text-red-700 dark:text-red-300"><i data-lucide="info" class="h-4 w-4 shrink-0"></i><span class="min-w-0 wrap-anywhere">${esc(w.error)}</span></p>`
                 : e ? `<p data-mudr-editing class="hn-panel hn-ink flex min-h-[2.25rem] shrink-0 items-center gap-1.5 rounded-2xl px-3 text-[12.5px] font-black"><i data-lucide="pencil" class="h-4 w-4 shrink-0"></i>${e.gift ? 'Úprava dárku' : 'Úprava nabídky na Burze'}</p>`
-                : `<div role="tablist" aria-label="Od Mudrlanta" class="hn-tabs grid shrink-0 grid-cols-3 gap-1 rounded-2xl p-1">${TABS.map(([id, label]) => `<button type="button" role="tab" data-mudr-tab="${id}" aria-selected="${w.tab === id}" class="${w.tab === id ? 'hn-tab-on' : 'hn-tab'} min-h-[2.25rem] rounded-xl text-[12.5px] font-black">${label}</button>`).join('')}</div>`;
+                : `<div role="tablist" aria-label="Od Mudrlanta" class="hn-tabs grid shrink-0 grid-cols-4 gap-1 rounded-2xl p-1">${TABS.map(([id, label]) => `<button type="button" role="tab" data-mudr-tab="${id}" aria-selected="${w.tab === id}" class="${w.tab === id ? 'hn-tab-on' : 'hn-tab'} min-h-[2.25rem] rounded-xl text-[12.5px] font-black">${label}</button>`).join('')}</div>`;
             const blocked = !mApi() || !signed() ? 'Jen s přihlášeným účtem v dev_admins.' : adminState().ok === false ? NOT_ADMIN : '';
             const main = pick ? vyber.pickHtml(form, kindNow(), pick) : add ? addHtml() : peek ? peekHtml() : who ? Komu.findHtml(whoH(), who, w.friends) : e ? (e.gift ? `${composerHtml(b, false)}${giftHtml()}` : e.locked ? lockedHtml(e) : `${composerHtml(b, true)}${marketHtml()}`)
-                : w.tab === 'list' ? listHtml() : `${composerHtml(b, w.tab === 'market')}${w.tab === 'gift' ? giftHtml() : marketHtml()}`;
+                : w.tab === 'prani' ? PraniUi.html({ esc, known: (text) => PraniUi.known(Nest, text), INPUT, loading, note, plural }, w.wish) : w.tab === 'list' ? listHtml() : `${composerHtml(b, w.tab === 'market')}${w.tab === 'gift' ? giftHtml() : marketHtml()}`;
             const action = peek || pick || who ? '' : add ? `<button type="button" data-mudr-add-yes class="${BTN}"><i data-lucide="plus" class="h-4 w-4"></i>Přidat</button>` : e ? `<button type="button" data-mudr-save ${e.busy || blocked ? 'disabled' : ''} class="${BTN}">${spin(e.busy, 'check')}${e.busy ? 'Ukládám' : 'Uložit'}</button>`
                 : w.tab === 'gift' ? `<button type="button" data-mudr-send ${w.busy || blocked ? 'disabled' : ''} class="${BTN}">${sendInner()}</button>`
                     : w.tab === 'market' ? `<button type="button" data-mudr-offer ${w.busy || blocked ? 'disabled' : ''} class="${BTN}"><i data-lucide="${w.busy ? 'loader' : 'tag'}" class="h-4 w-4${w.busy ? ' motion-safe:animate-spin' : ''}"></i>${w.busy ? 'Posílám' : 'Vystavit'}</button>` : '';
@@ -363,6 +363,16 @@
             try { w.list.data = await m.overview(); } catch (e) { w.list.error = (e && e.message) || 'Přehled se nepodařilo načíst. Zkus to znovu.'; }
             if (win === w && w.tab === 'list' && shown()) draw();
         };
+        // Přání hráčů (schéma 113): seznam a změna stavu, server vrací vždy celý seznam
+        const loadWish = async (w, change = null) => {
+            const m = mApi();
+            if (!m || !m.wishes || w.wish.busy) return;
+            w.wish.busy = true; w.wish.error = '';
+            if (change) draw();
+            try { w.wish.rows = await (change ? m.wishSet(change) : m.wishes()); } catch (e) { w.wish.error = (e && e.message) || 'Přání se nepodařilo načíst. Zkus to znovu.'; }
+            w.wish.busy = false;
+            if (win === w && w.tab === 'prani' && shown()) draw();
+        };
         // opts.back: Zpět (a křížek) vede zpátky, třeba do okna Vývojář
         const openMudrlant = (opts = {}) => {
             // Okno zavřené uprostřed úpravy: skládačka se vrátí, jak byla před ní, a okno otevře Přehled
@@ -371,11 +381,12 @@
             if (editing) endEdit(win);
             // Vzhled dárku: obal podle dne; ručně změněný (wrapSet) zůstane do zavření aplikace
             const wrapSet = Boolean(win && win.wrapSet);
-            const w = { tab: editing ? 'list' : (win && win.tab) || 'gift', to: 'me', found: (win && win.found) || [], who: null, note: '', plan: null, pick: '', pickNew: false, add: '', wrap: wrapSet ? win.wrap : Nest.wrapForDay(today()), wrapSet, price: { f: 50, i: {} }, item: '', n: 1, mode: 'fixed', hours: '', mnote: '', surprise: Boolean(win && win.surprise), edit: null, friends: null, busy: false, error: '', status: '', back: typeof opts.back === 'function' ? opts.back : null, list: { data: null, sub: editSub, page: 0, busy: '', error: '' } };
+            const w = { tab: editing ? 'list' : (win && win.tab) || 'gift', to: 'me', found: (win && win.found) || [], who: null, wish: PraniUi.empty(), note: '', plan: null, pick: '', pickNew: false, add: '', wrap: wrapSet ? win.wrap : Nest.wrapForDay(today()), wrapSet, price: { f: 50, i: {} }, item: '', n: 1, mode: 'fixed', hours: '', mnote: '', surprise: Boolean(win && win.surprise), edit: null, friends: null, busy: false, error: '', status: '', back: typeof opts.back === 'function' ? opts.back : null, list: { data: null, sub: editSub, page: 0, busy: '', error: '' } };
             win = w;
             draw();
             loadFriends(w);
             if (w.tab === 'list') loadList(w);
+            if (w.tab === 'prani') loadWish(w);
             if (!adminKnown()) checkAdmin().then(() => { if (win === w && shown()) draw(); });
         };
         const sendGift = async () => {
@@ -644,7 +655,19 @@
             if (editRow && !editRow.disabled) { startEdit(editRow.dataset.mudrEdit); return; }
             if (t.closest('[data-mudr-back]')) { const back = w.back; win = null; if (back) back(); else deps.closeDialog(); return; }
             const tab = t.closest('[data-mudr-tab]');
-            if (tab) { w.peek = null; w.pick = ''; w.add = ''; w.tab = tab.dataset.mudrTab; w.error = ''; w.status = ''; draw(); if (w.tab === 'list' && !w.list.data) loadList(w); return; }
+            if (tab) { w.peek = null; w.pick = ''; w.add = ''; w.tab = tab.dataset.mudrTab; w.error = ''; w.status = ''; draw(); if (w.tab === 'list' && !w.list.data) loadList(w); if (w.tab === 'prani') loadWish(w); return; }
+            // Přání hráčů: stránka a dárek pro hráče, který si o tvora řekl
+            const wishPage = t.closest('[data-mudr-wish-page]');
+            if (wishPage) { w.wish.page = Number(wishPage.dataset.mudrWishPage); draw(); return; }
+            const okWish = t.closest('[data-mudr-wish-ok]');
+            if (okWish) { loadWish(w, { key: okWish.dataset.key, status: 'done', from: okWish.dataset.from, user: okWish.dataset.mudrWishOk }); return; }
+            const wisher = t.closest('[data-mudr-wish-who]');
+            if (wisher) {
+                const id = wisher.dataset.mudrWishWho;
+                w.found = Komu.remember(w.found, { id, display_name: wisher.dataset.name }); w.to = id; w.tab = 'gift'; w.error = ''; w.status = '';
+                draw();
+                return;
+            }
             const kind = t.closest('[data-mudr-kind]');
             if (kind) { form = { ...form, kind: kind.dataset.mudrKind }; w.error = ''; draw(); return; }
             // Balíček: přidat, odebrat, vyprázdnit, Překvapení
@@ -697,6 +720,7 @@
             const w = win;
             if (!w) return;
             const t = event.target;
+            if (t.matches('[data-mudr-wish-set]')) { loadWish(w, { key: t.dataset.mudrWishSet, status: t.value, from: t.dataset.from }); return; }
             if (t.matches('[data-mudr-field]')) {
                 if (t.tagName === 'SELECT') { setForm(t.dataset.mudrField, t.value); draw(); } else form = { ...form, [t.dataset.mudrField]: t.value };
                 return;

@@ -59,7 +59,7 @@
     // Skupiny adres v pořadí důležitosti: [{ id, core, list }]; core = stáhne se i na mobilních datech. art = obrázky, které znají
     // jen části obrazovky (nest-ui.js): front(místo, doba) přední vrstva scény, mess(místo, druh) nepořádek, trip(doba) přechod
     // do lesa, forest(doba) pozadí lesa, places(stav) místa, která hráč má, cards(stav) podklady a písma jeho karet, owl() ikony
-    // v okně Mudrlanta. Co chybí, vynechá se.
+    // v okně Mudrlanta, reveal(stav) karty, které se odhalí příště. Co chybí, vynechá se.
     const groups = (Nest, state, tod, art = {}) => {
         if (!state || !state.c || !Object.keys(state.c).length) return [];
         const get = (name, ...args) => (art[name] ? art[name](...args) || [] : []);
@@ -72,6 +72,7 @@
         const taking = Nest.realPending ? Nest.realPending(state) : [];
         const eggs = [...Nest.stored(state), ...Nest.waiting(state)];
         return [
+            { id: 'odhaleni', core: true, list: get('reveal', state) },
             { id: 'doma', core: true, list: [...taking.flatMap(id => [...creatureArt(Nest, state.c[id], true), ...coatArt(Nest, state, id)]), ...home.flatMap(([place, id]) => [...creatureArt(Nest, state.c[id], true), ...scene(place, tod), ...(state.c[id].hatched ? get('mess', place, state.c[id].sp) : [])])] },
             { id: 'okna', core: true, list: [...COMMON.map(name => `${Nest.ART}/${name}.webp`), ...get('trip', tod)] },
             { id: 'mista', core: true, list: places.flatMap(place => scene(place, tod)) },
@@ -158,6 +159,8 @@
         let drawing = false;
         const draw = async () => {
             const how = plan(navigator.connection);
+            // Karta k odhalení se nakreslí i na mobilních datech (soubory už se stáhly první), stačí chvilka bez dotyku
+            if (how && deps.reveal && !document.hidden && deps.idle()) await Promise.resolve().then(() => deps.reveal()).catch(() => {});
             if (drawing || !window.caches || !deps.cards || !how || how.core) return;
             drawing = true;
             try {

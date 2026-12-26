@@ -15,10 +15,10 @@ const scale = process.env.SCREENSHOT_DIR ? 2 : 1;
 const plain = (text) => text.replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
 const read = (tab, key) => tab.evaluate((key) => JSON.parse(localStorage.getItem(key) || 'null'), key);
 const SCREENS = [[360, 640, 'light'], [360, 640, 'dark'], [390, 780, 'light'], [390, 780, 'dark']];
-const NEWS = '#news-dialog[data-news="duel-2026-12"]';
+const NEWS = '#news-dialog[data-news="duel-lide-2026-12"]';
 // Hráč, který už někdy hrál. V automatických testech se okno ukáže jen s mudrlant.newsTest
 const PLAYED = { 'mudrlant.newsTest': 1, 'mudrlant.progress': { xp: 900, counters: { days: 4, lastDay: '2026-12-20' } } };
-const settled = (tab) => tab.evaluate(() => Promise.all(document.getAnimations().filter(a => a.effect && a.effect.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => {}))));
+const settled = (tab) => tab.evaluate(() => Promise.all(document.getAnimations().filter(a => a.playState !== 'paused' && a.effect && a.effect.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => {}))));
 
 test('Soupeři bez účtu: dlaždice Karetní duel přes celou šířku nad přihlášením, vejde se a otevře duel', { skip }, async (t) => {
     const browser = await launch();
@@ -60,8 +60,8 @@ test('Novinka bez účtu: jednou chvíli po otevření, vejde se, hlavní tlač�
         await tab.waitForSelector(NEWS, { timeout: 15000 });
         await tab.waitForFunction(() => [...document.querySelectorAll('#news-dialog img')].every(img => img.complete && img.naturalWidth > 0));
         await settled(tab);
-        assert.equal(plain(await tab.innerText('#dialog-title')), 'Novinka: Karetní duel', label);
-        assert.deepEqual((await tab.$$eval('#news-dialog li', all => all.map(li => li.textContent))).map(plain), ['Zahraj si karty proti zvířátkům z lesa nebo robotům.', 'Žádného tvora ještě nemáš? Karty ti půjčíme.', 'Duel najdeš v záložce Soupeři.']);
+        assert.equal(plain(await tab.innerText('#dialog-title')), 'Novinka: Duel proti lidem', label);
+        assert.deepEqual((await tab.$$eval('#news-dialog li', all => all.map(li => li.textContent))).map(plain), ['V Karetním duelu teď hraješ i proti lidem.', 'K hraní proti lidem se přihlas.', 'Duel najdeš v záložce Soupeři.']);
         const fit = await tab.evaluate(() => {
             const box = document.querySelector('#dialog-overlay > div');
             const at = box.getBoundingClientRect();
@@ -70,9 +70,9 @@ test('Novinka bez účtu: jednou chvíli po otevření, vejde se, hlavní tlač�
         assert.ok(fit.scroll <= 1 && fit.inside && !fit.small, `${label}: vejde se (${JSON.stringify(fit)})`);
         await shot(tab, `novinka-duel-${width}-${colorScheme}`);
         // Viděno se zapíše hned při ukázání, do zařízení i do stavu Hnízda (jde s účtem)
-        assert.deepEqual(await read(tab, 'mudrlant.news'), ['duel-2026-12']);
+        assert.deepEqual(await read(tab, 'mudrlant.news'), ['duel-lide-2026-12']);
         const nest = await read(tab, 'mudrlant.hnizdo');
-        assert.match(nest.nap.novinkaDuel, /^\d{4}-\d\d-\d\d$/);
+        assert.match(nest.nap.novinkaLide, /^\d{4}-\d\d-\d\d$/);
         assert.deepEqual([nest.start, nest.c], ['', {}], 'Hnízdo se tím nezaloží');
         if (colorScheme === 'dark') {
             await tab.click('#news-dialog [data-news-go]');
@@ -100,11 +100,11 @@ test('Novinka s účtem: kdo zná lekci, jde rovnou do duelu, a druhé zařízen
     const first = await P.open(browser, { opened: true, admin: false, store: PLAYED, rpc: { bonus_progress_save: ({ p_data: data }) => { doc = data; return 1; } } });
     // Nejdřív doběhnou oslavy na domovské obrazovce (úroveň, návrat po dnech), okno Novinka na ně počká
     await first.tab.waitForSelector(NEWS, { timeout: 40000 });
-    assert.deepEqual((await first.tab.$$eval('#news-dialog li', all => all.map(li => li.textContent))).map(plain)[0], 'Tvoji tvorové teď umí hrát karty.');
+    assert.deepEqual((await first.tab.$$eval('#news-dialog li', all => all.map(li => li.textContent))).map(plain)[0], 'V Karetním duelu teď hraješ i proti lidem.');
     await first.tab.click('#news-dialog [data-news-go]');
     await first.tab.waitForSelector('[data-duel="vyber"]', { timeout: 20000 });
-    for (let i = 0; i < 60 && !(doc && doc.hnizdo && (doc.hnizdo.nap || {}).novinkaDuel); i++) await first.tab.waitForTimeout(500);
-    assert.ok(doc.hnizdo.nap.novinkaDuel, 'viděno je v účtu');
+    for (let i = 0; i < 60 && !(doc && doc.hnizdo && (doc.hnizdo.nap || {}).novinkaLide); i++) await first.tab.waitForTimeout(500);
+    assert.ok(doc.hnizdo.nap.novinkaLide, 'viděno je v účtu');
     assert.deepEqual(first.problems, []);
     await first.context.close();
     // Druhé zařízení se stejným účtem: nejdřív se sloučí postup z účtu, okno se pak už neukáže
@@ -113,7 +113,7 @@ test('Novinka s účtem: kdo zná lekci, jde rovnou do duelu, a druhé zařízen
     await second.tab.evaluate(() => localStorage.setItem('mudrlant.newsTest', '1'));
     await second.tab.reload();
     await nav.waitForHome(second.tab);
-    await second.tab.waitForFunction(() => ((JSON.parse(localStorage.getItem('mudrlant.hnizdo') || '{}').nap) || {}).novinkaDuel, null, { timeout: 20000 });
+    await second.tab.waitForFunction(() => ((JSON.parse(localStorage.getItem('mudrlant.hnizdo') || '{}').nap) || {}).novinkaLide, null, { timeout: 20000 });
     await second.tab.waitForTimeout(6000);
     assert.equal(await second.tab.locator('#news-dialog').count(), 0);
     assert.equal(await read(second.tab, 'mudrlant.news'), null);
@@ -154,7 +154,7 @@ test('Novinka nepřekáží: úplně nový hráč ji nevidí, přes jiné okno, 
     const found = await P.open(browser, { login: false, opened: true, store: PLAYED });
     await P.openDuel(found.tab);
     await found.tab.waitForSelector('[data-duel="vyber"]', { timeout: 20000 });
-    assert.deepEqual(await read(found.tab, 'mudrlant.news'), ['duel-2026-12']);
+    assert.deepEqual(await read(found.tab, 'mudrlant.news'), ['duel-lide-2026-12']);
     await found.tab.reload();
     await nav.waitForHome(found.tab);
     await found.tab.waitForTimeout(6000);
@@ -168,7 +168,7 @@ test('Nová pravidla duelu: jednou tomu, kdo hrál před odkrytím, po zavření
     t.after(() => browser.close());
     const BOX = '[data-duel-pravidla]';
     const saved = (more = {}) => ({ v: require('../duel-ui.js').SAVE_V, uid: P.ME, prep: null, game: null, last: { foe: 'oriska', result: 'win', at: 1 }, tips: { tazeni: 1 }, ...more });
-    const open = (save, options = {}) => P.open(browser, { nest: P.nestOf(), save, store: { 'mudrlant.newsTest': 1, 'mudrlant.news': ['duel-2026-12'] }, ...options });
+    const open = (save, options = {}) => P.open(browser, { nest: P.nestOf(), save, store: { 'mudrlant.newsTest': 1, 'mudrlant.news': ['duel-lide-2026-12'] }, ...options });
     for (const [width, height, colorScheme] of SCREENS) {
         const label = `${width}×${height} ${colorScheme}`;
         const { context, tab, problems } = await open(saved(), { viewport: { width, height }, colorScheme, scale });

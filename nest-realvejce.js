@@ -303,7 +303,9 @@
     // (old, docs/sovicka/97-bezobratli-vzacni.md) už nepadají: ukáže je jen ten, kdo je má nebo měl, a objeví je jen tvor z té doby.
     const superAtlas = (state, keys) => {
         const shapes = Object.keys(EGG_SHAPES).filter(s => EGG_SHAPES[s].tier === 'super');
-        const mainOf = (sp, day) => { const own = shapes.filter(s => EGG_SHAPES[s].sp === sp && (!EGG_SHAPES[s].old || wasSuper(sp, day))); return own.find(s => !EGG_SHAPES[s].season) || own[0] || ''; };
+        // Vejce věků dává dva tvory (alt, nest-zrani.js)
+        const gives = (s, sp) => EGG_SHAPES[s].sp === sp || EGG_SHAPES[s].alt === sp;
+        const mainOf = (sp, day) => { const own = shapes.filter(s => gives(s, sp) && (!EGG_SHAPES[s].old || wasSuper(sp, day))); return own.find(s => !EGG_SHAPES[s].season) || own[0] || ''; };
         const got = {};
         const who = {};
         const put = (shape, day, sp) => {
@@ -318,7 +320,7 @@
             put(own, c.got || c.hatched, sp);
             if (!sp) continue;
             seen[sp] = true;
-            if (!own || EGG_SHAPES[own].sp !== sp) put(mainOf(sp, c.hatched), c.hatched, sp);
+            if (!own || !gives(own, sp)) put(mainOf(sp, c.hatched), c.hatched, sp);
         }
         for (const sp of Object.keys(keys)) if (has(SPECIES, sp) && !seen[sp]) put(mainOf(sp, keys[sp]), keys[sp], sp);
         const rank = (s) => (EGG_SHAPES[s].legend ? 2 : EGG_SHAPES[s].season ? 1 : 0);

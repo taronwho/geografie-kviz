@@ -27,7 +27,7 @@ Na partii je asi 136 akcí, tedy 6 na tah: okruh, odpověď, zahrané karty, út
 |---|---|---|---|
 | Délka | 12 až 16 minut (odhad) | 23 předání. Když oba otevřou hru třikrát denně, 4 až 8 dní, když jednou denně, 12 až 23 dní (odhad) | podle volby |
 | Taktika | plná, plán drží v hlavě | ztrácí se: po dni hráč neví, co má v ruce a proč | podle volby |
-| 20 s na otázku | sedí | sedí, hodiny běží až po otevření tahu | sedí |
+| 25 s na otázku | sedí | sedí, hodiny běží až po otevření tahu | sedí |
 | Málo hráčů naráz | problém, řeší ho pozvánka a čekání při hře s botem (98.2) | nevadí | částečně |
 | Odchod uprostřed | musí se hned řešit (98.6) | skoro nevadí, stačí termín | obě varianty zvlášť |
 | Upozornění, že je hráč na tahu | v aplikaci hned | push, 1 až 2 minuty | obojí |
@@ -46,7 +46,7 @@ animací 3 s dělá asi 41 s na tah, krát 23 je 16 minut. Rychlí hráči to st
 |---|---|---|
 | Výměna karet na začátku, oba naráz | 30 s | karty zůstanou |
 | Výběr okruhu | 10 s (rozhodnuto) | vybere se první |
-| Otázka | 20 s (rozhodnuto) | špatná odpověď |
+| Otázka | 25 s (do 25. 12. 2026 20 s) | špatná odpověď |
 | Rada parťáka | hodiny otázky se posunou o 1,5 s (jako dnes) | |
 | Hraní karet a útoky | 60 s (rozhodnuto), 30 s, když se hráč v tomhle tahu ještě neozval | tah skončí |
 
@@ -348,7 +348,7 @@ Každý krok jde nasadit a vyzkoušet zvlášť.
 | 7. Otevření všem | vypínač, okno Novinka | první verze: kamarád, náhodný soupeř i liga najednou | malý |
 | 8. Podle zájmu | Realtime, domluvený čas, reakce ve hře, hra na dny | | |
 
-- Kroky 2 až 6 vidí jen vývojářský účet a jeden zkušební účet.
+- Kroky 2 až 6 viděl do 25. 12. 2026 jen vývojářský účet a jeden zkušební účet, pak se hra otevřela všem (98.31).
 - Do první verze **nepatří:** chat, diváci, sázky o peříčka, turnaj, hra na dny, Realtime, vyrovnání výdrže.
 - Databáze pro kroky 2 až 6 je celá ve schématu 102, uživatel tak schvaluje jednou. Platí běžný postup: souhlas uživatele, nasadit aplikaci, potom
   aktualizovat Supabase. Funkci `duel` nasadí Claude přes napojení na Supabase, při změně karet se už nasazovat nemusí.
@@ -963,3 +963,14 @@ Přání uživatele: les a roboti jsou všechno boti, takže nemají mít dvě z
 - Přátelé se v záložce načtou znovu po minutě a hned, když hráče pozve někdo, kdo v seznamu není. Dřív se načetli jednou za spuštění aplikace.
 
 Test: `tests/e2e-duel-zalozky.test.js`, noví přátelé v `tests/e2e-duel-hledani.test.js`.
+
+### 98.31 Otevření všem (25. 12. 2026)
+
+Přání uživatele 25. 12. 2026: „Kdyžtak spusť už ať můžou hrát všichni hráči proti sobě karetní duel. Prosím co nejdříve.“
+
+- **Server:** `duel_settings` `pristup` = `"vsichni"`. Vrátit zpět: `update public.duel_settings set value = '"dev"' where key = 'pristup';`. Opakované
+  spuštění `schema.sql` hodnotu nemění.
+- **Aplikace:** `PEOPLE = true` v `duel-nacteni.js`: každý přihlášený vidí při otevření duelu hned záložku Proti lidem a dlaždice se ptá na
+  pozvánky. Když server hru odmítne, přestane se ptát. Skripty `LIDE` jsou v precache, ať jsou ze stejné verze jako zbytek hry.
+- **Okno Novinka: Duel proti lidem** (`NEWS`, `novinkaLide`) nahradilo Novinka: Karetní duel. Ukáže se jednou každému kromě úplně nových hráčů
+  a těch, kdo si duel mezitím otevřeli. Nepřihlášenému řekne, že se má pro hru proti lidem přihlásit.

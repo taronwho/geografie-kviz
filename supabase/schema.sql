@@ -1619,6 +1619,7 @@ begin
         'vyzvy_zalozene', coalesce((select jsonb_agg(to_jsonb(c) order by c.created_at) from public.challenges c where c.creator_id = uid), '[]'::jsonb),
         'vyzvy_vysledky', coalesce((select jsonb_agg(to_jsonb(r) order by r.finished_at) from public.challenge_results r where r.user_id = uid), '[]'::jsonb),
         'rating_historie', coalesce((select jsonb_agg(to_jsonb(h) order by h.created_at) from public.rating_history h where h.user_id = uid), '[]'::jsonb),
+        'hnizdo_prani', coalesce((select jsonb_agg(jsonb_build_object('tvor', w.text, 'pridano', w.created_at) order by w.id) from public.nest_wishes w where w.user_id = uid), '[]'::jsonb),
         'turnaje_prihlasky', coalesce((select jsonb_agg(to_jsonb(e) order by e.joined_at) from public.tournament_entries e where e.user_id = uid), '[]'::jsonb),
         'turnaje_zapasy', coalesce((select jsonb_agg(to_jsonb(m)) from public.tournament_matches m where uid in (m.p1, m.p2)), '[]'::jsonb),
         'turnaje_vysledky', coalesce((select jsonb_agg(to_jsonb(t) order by t.started_at) from public.tournament_results t where t.user_id = uid), '[]'::jsonb),
@@ -12495,6 +12496,10 @@ language sql immutable set search_path = public as $$
                 ('pelikan', 'vzacne', 70, 'malba', '[]', false, false), ('kakadu', 'vzacne', 70, 'malba', '[]', false, false),
                 ('ara', 'vzacne', 70, 'malba', '[]', false, false),
                 ('krkavec', 'vzacne', 70, 'malba', '[]', false, false),
+                ('alkoun', 'vzacne', 70, 'malba', '[]', false, false), ('drozd', 'vzacne', 70, 'malba', '[]', false, false),
+                ('cetie', 'vzacne', 70, 'malba', '[]', false, false), ('emu', 'vzacne', 70, 'malba', '[]', false, false),
+                ('tinama', 'vzacne', 70, 'malba', '[]', false, false), ('sokol', 'vzacne', 70, 'malba', '[]', false, false),
+                ('kulik', 'vzacne', 70, 'malba', '[]', false, false), ('vlhovec', 'vzacne', 70, 'malba', '[]', false, false),
                 ('chameleon', 'vzacne', 70, 'malba', '[]', false, false), ('jesterka', 'vzacne', 70, 'malba', '[]', false, false),
                 ('uzovka', 'vzacne', 70, 'malba', '[]', false, false), ('varan', 'vzacne', 70, 'malba', '[]', false, false),
                 ('kareta', 'vzacne', 70, 'malba', '[]', false, false),
@@ -12517,6 +12522,8 @@ language sql immutable set search_path = public as $$
                 ('kokatrice', 'super', 70, 'super', '["kralovska"]', false, true),
                 ('wyverna', 'super', 70, 'super', '["astralni"]', false, true),
                 ('amfisbaena', 'super', 70, 'super', '["porcelanova"]', false, true),
+                ('garuda', 'super', 70, 'super', '["zlatotepana"]', false, true), ('aruna', 'super', 70, 'super', '["perletova"]', false, true),
+                ('cikavac', 'super', 70, 'super', '["medova"]', false, true),
                 ('jezura', 'super', 70, 'super', '["pastelkova"]'::jsonb, false, false))
                 as s (id, tier, adult, pal, extra, season, legend)),
         'shapes', '{"ovalne-hladke": {"tier": "bezne"}, "kulate-hladke": {"tier": "bezne"}, "velke-hladke": {"tier": "bezne"},
@@ -12545,6 +12552,7 @@ language sql immutable set search_path = public as $$
             "erbovni": {"tier": "super", "sp": "kokatrice", "legend": true},
             "safirove": {"tier": "super", "sp": "wyverna", "legend": true},
             "dvojhlave": {"tier": "super", "sp": "amfisbaena", "legend": true},
+            "veku": {"tier": "super", "sp": "garuda", "alt": "aruna", "legend": true}, "uhlove": {"tier": "super", "sp": "cikavac", "legend": true},
             "vazci": {"tier": "super", "sp": "vazka"}, "svetelkujici": {"tier": "super", "sp": "svetluska"},
             "kokon": {"tier": "super", "sp": "tarantule"}, "dubove": {"tier": "super", "sp": "rohac"},
             "sneci": {"tier": "super", "sp": "snek"}, "rumenicove": {"tier": "super", "sp": "rumenice"},
@@ -12558,7 +12566,8 @@ language sql immutable set search_path = public as $$
             "smaragd", "ohnostroj", "zlatylist", "hranol", "lava", "hlubina", "ledovec", "koraly", "fatamorgana", "cernadira", "zatmeni",
             "supernova", "prstence", "kometa", "chrom", "zlato", "stribro", "platina", "obsidian", "perlet", "ruzovezlato", "karbon",
             "mramor", "titan", "intarzie", "terakota", "sgrafito", "med", "svetr", "krajka", "filigran", "lak", "tapiserie", "hedvabi",
-            "malachit"]'::jsonb,
+            "malachit", "poklad", "ostrovy", "atlantida", "hodinar", "houby", "knihovna", "tresne", "alchymie", "chram", "cukrarna", "portal",
+            "karneval"]'::jsonb,
         'egg_styles', '["mechove", "slamene", "snezne", "poustni", "rakosove", "krmitko", "orli", "prales", "hvezdne", "zlate", "lucni",
             "strecha", "podzimni", "kvetinac", "mapove", "majak", "hodinove", "sopecne", "krystalove", "rajske", "koralove", "polarnizare",
             "galakticke", "mesicni", "fenixi", "duhove", "klenotnicke", "sametove"]'::jsonb,
@@ -12566,7 +12575,8 @@ language sql immutable set search_path = public as $$
             "americky", "sykora", "kos", "vrabec", "cap", "vlastovka", "kachna", "cervenka", "stehlik", "sojka", "straka",
             "strakapoud", "holub", "brhlik", "postolka", "havran", "rousny", "belavy", "krahujova", "snezna", "bradaty", "vyr",
             "blakiston", "trpaslici", "lednacek", "tukan", "plamenak", "papuchalk", "kivi", "pav", "kolibrik", "husa", "labut",
-            "pelikan", "kakadu", "ara", "krkavec", "chameleon", "jesterka", "uzovka", "varan", "kareta", "beruska", "vazka", "svetluska", "tarantule",
+            "pelikan", "kakadu", "ara", "krkavec", "alkoun", "drozd", "cetie", "emu", "tinama", "sokol", "kulik", "vlhovec",
+            "chameleon", "jesterka", "uzovka", "varan", "kareta", "beruska", "vazka", "svetluska", "tarantule",
             "rohac", "snek", "rumenice", "tesarik", "golias", "chobotnice"]'::jsonb)
 $$;
 
@@ -12674,7 +12684,8 @@ begin
     if sp <> '' and not ((cat -> 'species') ? sp) then
         return jsonb_build_object('error', format('Neznámý nebo ještě nehotový druh: %s.', sp));
     end if;
-    if shp ? 'sp' and sp <> shp ->> 'sp' then
+    -- alt = druhý tvor z téhož vejce (Vejce věků, schéma 115): jen vylíhnutý, vejce si ho volí až před líhnutím
+    if shp ? 'sp' and sp <> shp ->> 'sp' and (p_kind = 'egg' or sp <> coalesce(shp ->> 'alt', '')) then
         return jsonb_build_object('error', format('Z vejce %s se líhne jen %s.', shape, shp ->> 'sp'));
     end if;
     if p_kind <> 'egg' and sp = '' then return jsonb_build_object('error', 'Vylíhnutý tvor potřebuje druh (sp).'); end if;
@@ -15826,14 +15837,15 @@ language sql immutable set search_path = public as $$
         ('zelvicka', 'laguna'), ('kareta', 'laguna'), ('chobotnice', 'laguna'), ('tucnak', 'kra'), ('albatros', 'utes'), ('noh', 'nebesa'), ('naga', 'lotos'), ('krtnik', 'nora'),
         ('vazka', 'jezirko'), ('svetluska', 'louka'), ('tarantule', 'prales'), ('rohac', 'kmen'),
         ('snek', 'louka'), ('rumenice', 'louka'), ('tesarik', 'kmen'), ('golias', 'prales'),
-        ('uzovka', 'zidka'), ('varan', 'haj'), ('jezura', 'haj')
+        ('uzovka', 'zidka'), ('varan', 'haj'), ('jezura', 'haj'),
+        ('garuda', 'usvit'), ('aruna', 'usvit'), ('cikavac', 'vcelin')
     ) as d (sp, domov) where d.sp = p_sp
 $$;
 revoke all on function public.nest_domov_of(text) from public, anon, authenticated;
 create or replace function public.nest_domov_ids() returns text[]
 language sql immutable set search_path = public as $$
     select array['pravek', 'jezirko', 'prales', 'zidka', 'dvorek', 'louka', 'dilna', 'hrad', 'ohen', 'sopka', 'sluj', 'stit', 'horska', 'oaza',
-        'savana', 'potok', 'laguna', 'kra', 'utes', 'nebesa', 'lotos', 'nora', 'kmen', 'haj']::text[]
+        'savana', 'potok', 'laguna', 'kra', 'utes', 'nebesa', 'lotos', 'nora', 'kmen', 'haj', 'usvit', 'vcelin']::text[]
 $$;
 revoke all on function public.nest_domov_ids() from public, anon, authenticated;
 
@@ -18594,6 +18606,122 @@ grant execute on function public.nest_gift_inbox(integer), public.nest_trade_inb
     public.nest_gift_send(uuid, text, text) to authenticated;
 -- ===== 107: Nic se cestou mezi hráči neztratí — KONEC BLOKU =====
 
+-- ===== 113: Přání tvorů do Hnízda, od schématu 114 i těch, kteří už ve hře jsou (docs/sovicka/119-prani-tvoru.md) — ZAČÁTEK BLOKU =====
+-- Hráč napíše Mudrlantovi až tři tvory, které by v Hnízdě uvítal, vlastními slovy. Správce (dev_admins) vidí přání sečtená podle tvora
+-- i s přezdívkami a nastaví stav všem, nebo jednomu hráči: open (čeká), plan (chystá se), done (splněno), no (nejde). Hráč svá přání čte
+-- a mění jen přes funkce. Že se tvor líhne z vejce, kontroluje aplikace podle dat Biologie (nest-prani.js), poslední slovo má správce.
+create table if not exists public.nest_wishes (
+    id bigint generated always as identity primary key,
+    user_id uuid not null references public.profiles (id) on delete cascade,
+    key text not null check (char_length(key) between 2 and 60),
+    text text not null check (char_length(text) between 2 and 40),
+    created_at timestamptz not null default now(),
+    unique (user_id, key)
+);
+create index if not exists nest_wishes_key on public.nest_wishes (key);
+-- Stav má každé přání zvlášť (schéma 114), ve schématu 113 byl společný pro tvora
+alter table public.nest_wishes add column if not exists status text not null default 'open' check (status in ('open', 'plan', 'done', 'no'));
+do $$
+begin
+    if to_regclass('public.nest_wish_states') is not null then
+        update public.nest_wishes w set status = s.status from public.nest_wish_states s where s.key = w.key;
+        drop table public.nest_wish_states;
+    end if;
+end $$;
+alter table public.nest_wishes enable row level security;
+revoke all on public.nest_wishes from public, anon, authenticated;
+
+-- Stejný tvor napsaný s háčky, bez nich, velkými písmeny či s pomlčkou má stejný klíč
+create or replace function public.nest_wish_key(p text) returns text
+language sql immutable set search_path = public as $$
+    select btrim(regexp_replace(translate(normalize(coalesce(p, ''), nfc),
+        'áàâäãåąăčćçďđéèêëęěíìîïĺľłňńñóòôöõőøŕřšśșťțúùûüűůýÿžźżÁÀÂÄÃÅĄĂČĆÇĎĐÉÈÊËĘĚÍÌÎÏĹĽŁŇŃÑÓÒÔÖÕŐØŔŘŠŚȘŤȚÚÙÛÜŰŮÝŸŽŹŻABCDEFGHIJKLMNOPQRSTUVWXYZ',
+        'aaaaaaaacccddeeeeeeiiiilllnnnooooooorrsssttuuuuuuyyzzzaaaaaaaacccddeeeeeeiiiilllnnnooooooorrsssttuuuuuuyyzzzabcdefghijklmnopqrstuvwxyz'),
+        '[^a-z0-9]+', ' ', 'g'))
+$$;
+
+-- Uzávěrka přání (přání uživatele): do 30. 12. 2026 23:59 pražského času, vrací první okamžik po ní
+create or replace function public.nest_wish_until() returns timestamptz
+language sql immutable set search_path = public as $$ select timestamptz '2026-12-30 23:00:00+00' $$;
+
+create or replace function public.nest_wishes_mine() returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare uid uuid := auth.uid();
+begin
+    if uid is null then raise exception 'Přihlas se.' using errcode = '42501'; end if;
+    return jsonb_build_object('max', 3, 'open', now() < public.nest_wish_until(), 'items', coalesce((select jsonb_agg(jsonb_build_object('id', w.id, 'text', w.text,
+            'status', w.status) order by w.id)
+        from public.nest_wishes w where w.user_id = uid), '[]'::jsonb));
+end;
+$$;
+
+-- Nové přání jen do uzávěrky a celkem tři na hráče (i se splněnými), místo dostane zpět jen za přání, které nejde
+create or replace function public.nest_wish_add(p_text text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); t text := btrim(regexp_replace(coalesce(p_text, ''), '[[:space:]]+', ' ', 'g')); k text;
+begin
+    if uid is null then raise exception 'Přihlas se.' using errcode = '42501'; end if;
+    perform 1 from public.profiles where id = uid for update;
+    if not found then raise exception 'Profil neexistuje.' using errcode = '42501'; end if;
+    if now() >= public.nest_wish_until() then raise exception 'Přání se psala do 30. prosince 23:59.' using errcode = '22023'; end if;
+    k := public.nest_wish_key(t);
+    if char_length(t) not between 2 and 40 or char_length(k) < 2 then raise exception 'Napiš jméno tvora, nejvýš 40 znaků.' using errcode = '22023'; end if;
+    if t ~ '[[:cntrl:]<>{}@/\\:;|=]' or t ~ '[][]' then raise exception 'Napiš jen jméno tvora.' using errcode = '22023'; end if;
+    if public.slova_spatne(t) then raise exception 'Tohle napsat nejde.' using errcode = '22023'; end if;
+    if exists (select 1 from public.nest_wishes w where w.user_id = uid and w.key = k and w.status <> 'no') then raise exception 'Tohle přání už tu máš.' using errcode = '22023'; end if;
+    if (select count(*) from public.nest_wishes w where w.user_id = uid and w.status <> 'no') >= 3 then
+        raise exception 'Přání můžeš mít nejvýš tři. Některé nejdřív smaž.' using errcode = '22023';
+    end if;
+    -- Přání, která nejdou, si hráč nechá nejvýš sedm posledních, starší zmizí
+    delete from public.nest_wishes where user_id = uid and key = k;
+    delete from public.nest_wishes where id in (select w.id from public.nest_wishes w where w.user_id = uid and w.status = 'no' order by w.id desc offset 7);
+    -- Chystaný tvor se chystá i pro dalšího hráče
+    insert into public.nest_wishes (user_id, key, text, status)
+        values (uid, k, t, case when exists (select 1 from public.nest_wishes w where w.key = k and w.status = 'plan') then 'plan' else 'open' end);
+    return public.nest_wishes_mine();
+end;
+$$;
+
+create or replace function public.nest_wish_remove(p_id bigint) returns jsonb
+language plpgsql security definer set search_path = public as $$
+begin
+    if auth.uid() is null then raise exception 'Přihlas se.' using errcode = '42501'; end if;
+    delete from public.nest_wishes where id = p_id and user_id = auth.uid() and status <> 'done';
+    return public.nest_wishes_mine();
+end;
+$$;
+
+-- Přehled pro správce: tvor a stav (nejčastější zápis), kolik hráčů si o něj řeklo a kdo (nejvýš 20 jmen). Čekající napřed, pak podle počtu
+create or replace function public.dev_nest_wishes() returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+begin
+    perform public.nest_admin_check();
+    return coalesce((select jsonb_agg(x.j order by x.o, x.n desc, x.last desc) from (
+        select count(*) n, max(w.created_at) last, array_position(array['open', 'plan', 'done', 'no'], w.status) o,
+            jsonb_build_object('key', w.key, 'text', mode() within group (order by w.text), 'n', count(*), 'status', w.status,
+                'who', to_jsonb((array_agg(jsonb_build_object('id', p.id, 'name', p.display_name) order by w.created_at, w.id))[1:20])) j
+        from public.nest_wishes w join public.profiles p on p.id = w.user_id
+        group by w.key, w.status order by 3, 1 desc, 2 desc limit 300) x), '[]'::jsonb);
+end;
+$$;
+
+-- p_from = jen přání v tomto stavu (řádek přehledu), p_user = jen jeden hráč
+drop function if exists public.dev_nest_wish_set(text, text);
+create or replace function public.dev_nest_wish_set(p_key text, p_status text, p_from text default null, p_user uuid default null) returns jsonb
+language plpgsql security definer set search_path = public as $$
+begin
+    perform public.nest_admin_check();
+    if p_status is null or p_status not in ('open', 'plan', 'done', 'no') then raise exception 'Neznámý stav přání.' using errcode = '22023'; end if;
+    update public.nest_wishes set status = p_status where key = p_key and (p_from is null or status = p_from) and (p_user is null or user_id = p_user);
+    if not found then raise exception 'Tohle přání už neexistuje.' using errcode = '22023'; end if;
+    return public.dev_nest_wishes();
+end;
+$$;
+revoke all on function public.nest_wish_key(text), public.nest_wish_until() from public, anon, authenticated;
+revoke all on function public.nest_wishes_mine(), public.nest_wish_add(text), public.nest_wish_remove(bigint), public.dev_nest_wishes(), public.dev_nest_wish_set(text, text, text, uuid) from public, anon;
+grant execute on function public.nest_wishes_mine(), public.nest_wish_add(text), public.nest_wish_remove(bigint), public.dev_nest_wishes(), public.dev_nest_wish_set(text, text, text, uuid) to authenticated;
+-- ===== 113: Přání tvorů do Hnízda — KONEC BLOKU =====
+
 -- 81: vzácní ptáci tukan obrovský a plameňák růžový (vzacne, malba) v katalogu Hnízda (nest_admin_catalog).
 -- 82: legendární tvor Nága a Nefritové vejce (nefritove, legend: true) se vzorem Chrámová v katalogu Hnízda (nest_admin_catalog).
 -- 83: běžní ptáci sýkora koňadra, kos černý, vrabec domácí, čáp bílý, vlaštovka obecná a kachna divoká (bezne, malba) v katalogu Hnízda.
@@ -18662,7 +18790,16 @@ grant execute on function public.nest_gift_inbox(integer), public.nest_trade_inb
 --     docs/sovicka/117-bezne-nazvy.md.
 -- 112: pořadí Skládačky dne zná 25 dílků a prohazování (varianty -d25, -z16, -z25): omezení minigame_results_values, minigame_submit
 --     a minigame_is_best v bloku 53, viz docs/sovicka/116-skladacka-dilky.md.
+-- 113: přání nových tvorů do Hnízda (nest_wishes, nest_wish_states, nest_wish_*, dev_nest_wishes, dev_nest_wish_set; export_my_data má
+--     i 'hnizdo_prani'), viz blok 113 a docs/sovicka/119-prani-tvoru.md.
+-- 114: přání i tvorů, kteří už ve hře jsou, stav má každé přání zvlášť (nest_wishes.status, bez nest_wish_states; dev_nest_wish_set umí
+--     jednoho hráče), tři na hráče do 30. 12. 2026 23:59 (nest_wish_until), změny přímo v bloku 113.
+-- 115: legendární Garuda a Aruna (oba z Vejce věků, tvar má i alt) a cikavac (Uhlové vejce), domovy usvit a vcelin (nest_admin_catalog,
+--     nest_admin_item, nest_domov_of, nest_domov_ids), viz docs/sovicka/120-garuda-aruna-cikavac.md.
+-- 116: dvanáct nových Mega vzácných stylů karet (poklad až karneval) v katalogu Hnízda (nest_admin_catalog), viz docs/sovicka/24-styly-karet.md.
+-- 117: osm vzácných ptáků s pestrými přírodními vejci (alkoun, drozd, cetie, emu, tinama, sokol, kulík, vlhovec) v katalogu Hnízda
+--     (nest_admin_catalog: species i real), viz docs/obrazky/115-osm-ptaku-pestra-vejce.md.
 create or replace function public.schema_version() returns integer
-language sql immutable as $$ select 112 $$;
+language sql immutable as $$ select 117 $$;
 revoke all on function public.schema_version() from public, anon;
 grant execute on function public.schema_version() to authenticated;

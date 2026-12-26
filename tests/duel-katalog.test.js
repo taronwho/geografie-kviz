@@ -9,7 +9,7 @@ const K = require('../duel-katalog.js');
 const D = require('../duel.js');
 const Okruhy = require('../scripts/duel-okruhy.js');
 
-const LEGENDS = Object.values(Nest.SUPER_EGGS).filter(e => e.legend).map(e => e.sp);
+const LEGENDS = Object.values(Nest.SUPER_EGGS).filter(e => e.legend).flatMap(e => [e.sp, e.alt].filter(Boolean));
 // Klíče schopností a vlastností, které engine umí (duel.js); nový klíč v katalogu bez kódu v enginu by se tiše nehrál
 const AB_KEYS = {
     vedeni: ['atk', 'hp', 'draw', 'heroHp'], hunt: null, preyTo: null, play: ['dmg', 'dmgVs', 'dmgAll', 'teamAtk', 'teamG', 'reveal', 'token', 'buffOther', 'healTeam', 'manaNow', 'entangle', 'bounce'],
@@ -17,9 +17,9 @@ const AB_KEYS = {
     onKill: ['heal', 'draw', 'again'], enrage: null, kick: null, ignoreArmor: null, thorns: null, rebirth: null, krtnik: ['turn', 'dmg'], freezeAttacker: null
 };
 
-test('katalog má všech 92 druhů Hnízda a každý má talent (schopnost v duelu)', () => {
+test('katalog má všech 95 druhů Hnízda a každý má talent (schopnost v duelu)', () => {
     assert.deepEqual([...K.SPECIES_IDS].sort(), Object.keys(Nest.SPECIES).sort());
-    assert.equal(K.SPECIES_IDS.length, 92);
+    assert.equal(K.SPECIES_IDS.length, 95);
     for (const id of K.SPECIES_IDS) assert.ok(Nest.TALENTS[id] && Nest.TALENTS[id].name, `${id}: talent`);
 });
 
@@ -33,7 +33,7 @@ test('skupiny podle pravidla z 85.18 a vzácnost podle Hnízda', () => {
         const want = tier === 'bezne' ? 'B' : tier === 'vzacne' ? 'V' : LEGENDS.includes(id) ? 'L' : 'S';
         assert.equal(K.SPECIES[id].t, want, `${id}: vzácnost`);
     }
-    assert.equal(LEGENDS.length, 8);
+    assert.equal(LEGENDS.length, 11);
     // Lov podle skupin: varianta B
     assert.deepEqual(Object.fromEntries(K.GROUP_IDS.map(g => [g, K.GROUPS[g].prey])), { sova: ['savec'], ptak: ['bezob'], plaz: ['savec'], bezob: ['ptak'], baj: ['plaz'], savec: ['bezob'] });
 });

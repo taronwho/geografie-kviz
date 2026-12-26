@@ -69,7 +69,7 @@ const opener = (browser, origin) => async ({ viewport = { width: 360, height: 64
 };
 
 const shot = async (tab, name) => { if (SHOTS) await tab.screenshot({ path: path.join(SHOTS, `${name}.png`) }); };
-const calmDown = (tab) => tab.evaluate(() => Promise.all(document.getAnimations().filter(a => a.effect && a.effect.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => {}))));
+const calmDown = (tab) => tab.evaluate(() => Promise.all(document.getAnimations().filter(a => a.playState !== 'paused' && a.effect && a.effect.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => {}))));
 // Obrazovka hry se vejde bez posouvání; okno se vejde celé (bez posuvníku v okně)
 const assertScreenFits = async (tab, label) => {
     await calmDown(tab);

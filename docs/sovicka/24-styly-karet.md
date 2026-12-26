@@ -41,6 +41,17 @@ nekupuje se a nic se neztrácí.
   a Neuvěřitelně vzácné styly mají v okně živou vrstvu `glint` (jiskry v rozích a u tvora, občas přejede lesk). Počty stylů:
   Základní 5 → 10, Obyčejná 5 → 10, Neobvyklá 5, Vzácná 4, Epická 3 → 8, Legendární 3 → 8, Extrémně vzácná 3 → 8, Neuvěřitelně
   vzácná 2 → 7, Mega vzácná 5. Šance vzácností se nemění, styly uvnitř vzácnosti mají stejnou šanci; Album stylů je bere z tabulky.
+- **Dalších dvanáct Mega vzácných (25. 12. 2026, přání uživatele)**: styly 115–126 v `nest-card-mega-dalsi.js`, Mega vzácných je
+  teď 17. **Dračí poklad** (rám z dračích šupin s rubíny ve zlatých drápech), **Létající ostrovy** (mramor, květiny, ostrovy
+  s vodopády), **Ztracená Atlantida** (bronz s perlami, potopené město), **Stroj času** (mosazná kola, zářící prstenec), **Houbový
+  hvozd** (svítící houby), **Kouzelná knihovna** (svíčky ve vzduchu), **Noc třešňových květů** (měsíc a most), **Alchymická dílna**
+  (lektvary v rámu), **Chrám slunce** (zlato a lapis), **Cukrové království** (lízátka), **Brána světů** (led vlevo, láva vpravo)
+  a **Noční karneval** (žárovky, ruské kolo). Podklady `icons/karty/mega-*.webp` (`docs/obrazky/114-dalsi-mega-karty.md`), kostra
+  z `nest-card-mega.js` (`C.MEGA_KIT.drawMega`), vlastní tvar značky vlastností u každého stylu (mince, obláček, lastura, ozubené
+  kolo, houba, kniha, květ, baňka, slunce, lízátko, krystal, hvězda) a vlastní živá vrstva v okně karty (`LIVE`, `.hn-live-dragon`
+  až `.hn-live-fair`: stoupající jiskry a bubliny, padající lístky a konfety, světlo na prstenci, blikající žárovky, vír v bráně).
+  **Celková šance na Mega vzácnou se nemění**, styly uvnitř ní mají stejnou šanci. Karty, které hráči už mají, zůstaly. Schéma 116
+  přidává styly do katalogu dárků od Mudrlanta.
 - **Další Neobvyklé a Vzácné (7. 12. 2026)**: 11 stylů kreslených jen kódem (žádný obrázek, žádné kredity) v `nest-card-dalsi.js`
   na stejné kostře jako `nest-card-more.js` (`C.MORE_KIT`), čísla 104–114 (86–103 mají vaječné styly). Neobvyklá 104–108, řemeslné
   materiály: **Intarzie** (javorová dýha, kompasová růžice, ořechová cedulka se jménem), **Terakota** (pálená hlína, černý pás
@@ -133,7 +144,7 @@ nekupuje se a nic se neztrácí.
   2,1 s) a pak se **sama otočí**. Při otočení záblesk a rozlet jisker z prostředku karty; od Vzácné točící se paprsky; od Legendární
   pomalejší dramatičtější otočení s nadzvednutím (1,5 s), velký záblesk a stoupající jiskry; u dvou nejvyšších vzácností navíc
   **déšť jisker** (Extrémně vzácná zlatý, Neuvěřitelně vzácná duhový) a nápis vzácnosti. **Klepnutí urychlí**: během příletu a záře
-  kartu hned otočí, během otočení ho zrychlí. Otočení počká na nakreslený líc (nejdéle 4 s). Fáze jsou v `data-phase` (fly, charge,
+  kartu hned otočí, během otočení ho zrychlí. Otočení vždy počká na nakreslený líc (oddíl 118). Fáze jsou v `data-phase` (fly, charge,
   flip, done), animace jen transform a opacity; při **„omezit pohyb“** karta nepřiletí ani se netřese, rub chvíli stále září a pak
   se rub a líc prolnou. Navazuje na proměnu tvora (`nest-promena.js`, oddíl 26): nejdřív proměna, pak okno Dospělost s odhalením.
   Pod kartou styl, vzácnost a „Šance na tuto vzácnost byla X %“, tlačítka Do alba a Karta (u milníku Nechat starou a Vzít novou).
@@ -220,7 +231,7 @@ nekupuje se a nic se neztrácí.
   setrvačnosti, bez dobíhání a bez animovaného návratu (dvojklepnutí kartu narovná hned). Důvod: velké otáčení celé plochy
   a dobíhání po puštění je přesně pohyb, který lidem citlivým na pohyb vadí; malý náklon pod prstem je přímá odezva na dotyk
   a pocit trojrozměrné karty (hrana, odlesk) zůstane. Hlídá `tests/e2e-nest-otaceni.test.js` (360×640 a 390×780, světle i tmavě).
-- **Animace nejvzácnějších stylů** (Polární záře, Jantar, Geoda, Kosmický klenot, Sluneční koruna a Mega vzácné 31–35): v okně karty se plátno nakreslí bez
+- **Animace nejvzácnějších stylů** (Polární záře, Jantar, Geoda, Kosmický klenot, Sluneční koruna a Mega vzácné 31–35 a 115–126): v okně karty se plátno nakreslí bez
   pohyblivých prvků a nad ním běží vrstvy (`.hn-live`: vlnící se záře, lesk a bublinky, blikající jiskry, planety na drahách, otáčející
   se paprsky, stoupající uhlíky; jen transform a opacity, při „omezit pohyb“ stojí). Sdílení a stažení je vždy statický PNG.
 - **Data** (`c.kr`, `nest-cards.js` clean a merge): `s` styly karty (styl → den), `r` losy `{ k, d, s, t, p }`, `l` leštění, `q` dny

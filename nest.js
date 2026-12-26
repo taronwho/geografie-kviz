@@ -79,6 +79,8 @@
     const Pouto = typeof module === 'object' && module.exports ? require('./nest-pouto.js') : root.MudrlantNestPouto;
     // Nátěr realistického vejce: obrys druhu zůstává, mění se barva a vzor (nest-nater.js)
     const Nater = typeof module === 'object' && module.exports ? require('./nest-nater.js') : root.MudrlantNestNater;
+    // Vejce, které potřebuje trpělivost: volba před líhnutím (nest-zrani.js, oddíl 120)
+    const Zrani = typeof module === 'object' && module.exports ? require('./nest-zrani.js') : root.MudrlantNestZrani;
     // Realistická vejce: skutečné vejce druhu, nátěr při převzetí, přemalování, kukaččí vejce a atlas vajec (nest-realvejce.js, oddíl 82)
     const RealVejce = typeof module === 'object' && module.exports ? require('./nest-realvejce.js') : root.MudrlantNestRealVejce;
     const KEY = 'mudrlant.hnizdo';
@@ -238,6 +240,12 @@
         kokatrice: { name: 'Kokatrice', short: 'Kokatrice', say: 'kokatrice', tier: 'super', kind: 'pohadka', g: 'f', wings: true, dx: [0, 0, 0, 0, 0, 0.05], fact: 'Středověký bájný tvor s hlavou, hřebenem a křídly kohouta a dlouhým hadím ocasem. V erbech symbolizovala ostražitost a statečnost. Ve skutečnosti nikdy nežila.' },
         wyverna: { name: 'Wyverna', short: 'Wyverna', say: 'wyverna', tier: 'super', kind: 'pohadka', g: 'f', wings: true, fact: 'Ušlechtilý okřídlený drak z evropských středověkých erbů, často s oštěpovým hrotem na konci ocasu. V heraldice znamená sílu a ochranu. Ve skutečnosti nikdy nežila.' },
         amfisbaena: { name: 'Amfisbaena', short: 'Amfisbaena', say: 'amfisbaena', tier: 'super', kind: 'pohadka', g: 'f', wings: true, fact: 'Prastarý bájný tvor z antických a středověkých bestiářů: má dvě hlavy — jednu vpředu a druhou na konci ocasu — a často se zobrazuje s křídly a silnými nohama. Ve skutečnosti nikdy nežila.' },
+        // Tři bájní ptáci (25. 12. 2026, schéma 115, docs/sovicka/120-garuda-aruna-cikavac.md). Garuda a Aruna jsou z jednoho Vejce věků:
+        // kdo ho nechá dozrát, dočká se Garudy, kdo mu pomůže ven hned, najde Arunu (nest-zrani.js). Garuda je pro hinduisty i buddhisty
+        // posvátný, proto pták z rodu Garudů, čistě zvířecí podoba a uctivý text.
+        garuda: { name: 'Pták z rodu Garudů', short: 'Garuda', say: 'Garuda', tier: 'super', kind: 'pohadka', g: 'm', wings: true, fact: 'Obří sluneční pták z indických bájí, kterého ctí hinduisté i buddhisté. Podle Mahábháraty se líhl celá staletí a na svět přišel zářivý jako oheň. V buddhistických příbězích jsou garudové celý rod obřích ptáků. Garudu mají ve státním znaku Indonésie i Thajsko.' },
+        aruna: { name: 'Aruna, pták úsvitu', short: 'Aruna', say: 'Aruna', tier: 'super', kind: 'pohadka', g: 'm', wings: true, fact: 'V indických bájích netrpělivá Vinatá po pěti stech letech rozbila jedno ze dvou vajec. Vylíhl se z něj Aruna, který ještě neměl dorostlé nohy. Stal se vozatajem Slunce a jeho záře jsou ranní červánky. Druhé vejce nechala Vinatá v klidu dozrát.' },
+        cikavac: { name: 'Cikavac', short: 'Cikavac', say: 'cikavac', tier: 'super', kind: 'pohadka', g: 'm', wings: true, fact: 'Bájný pták ze srbských pověstí s dlouhým zobákem a vakem jako pelikán. Líhl se z vejce černé slepice, které člověk nosil čtyřicet dní v podpaží. V noci pak svému pánovi nosil med z cizích úlů. Ve skutečnosti nikdy nežil.' },
         // 8 bezobratlých (21. 12. 2026, schéma 93, Gemini Batch): do 24. 12. 2026 super vzácní z vlastních vajec, teď ze vzácného vejce
         // s pohádkovými barvami (bug, docs/sovicka/97-bezobratli-vzacni.md). Anax imperator je česky šídlo královské.
         vazka: { paint: true, name: 'Šídlo královské', short: 'Vážka', say: 'vážka', tier: 'vzacne', bug: true, g: 'f', wings: true, fact: 'Jedna z našich největších a nejobratnějších vážek. Jako larva žije pod vodou i dva roky a teprve pak se promění v bleskurychlého letce. Umí létat i pozpátku a její složené oči zabírají skoro celou hlavu.' },
@@ -503,6 +511,9 @@
         erbovni: { sp: 'kokatrice', tone: 'zlata', name: 'Erbovní vejce', hint: 'Bronzový erb se zlatými křídly a smaragdovým štítem.', fx: '#c9932b', legend: true },
         safirove: { sp: 'wyverna', tone: 'modra', name: 'Safírové vejce', hint: 'Modrozelené dračí šupiny lemované zlatými žebry.', fx: '#1f7a9c', legend: true },
         dvojhlave: { sp: 'amfisbaena', tone: 'zelena', name: 'Zrcadlové vejce', hint: 'Smalt a perleť, spojené zlatým pásem dvou hadů.', fx: '#2e9e6e', legend: true },
+        // Vejce věků (Garuda, nebo Aruna): alt = kdo se vylíhne, když mu hráč pomůže ven dřív, než dozraje (nest-zrani.js)
+        veku: { sp: 'garuda', alt: 'aruna', tone: 'zlata', name: 'Vejce věků', hint: 'Rubínový smalt, nad kterým vychází zlaté slunce.', fx: '#e0a12a', legend: true },
+        uhlove: { sp: 'cikavac', tone: 'seda', name: 'Uhlové vejce', hint: 'Černé jako uhel, s jantarovou řekou uvnitř.', fx: '#e09a2b', legend: true },
         vazci: { sp: 'vazka', tone: 'zlata', name: 'Vážčí vajíčko', hint: 'Protáhlé, hladké a průsvitné jako jantarové zrnko rýže.', fx: '#47b8c9' },
         svetelkujici: { sp: 'svetluska', tone: 'zlata', name: 'Světélkující vejce', hint: 'Téměř dokonale kulaté a krémové, s jemným nazelenalým jasem uvnitř.', fx: '#d4e157' },
         kokon: { sp: 'tarantule', tone: 'kremova', name: 'Pavoučí kokon', hint: 'Měkký kulatý bílý kokon jemně spletený z hedvábných vláken.', fx: '#9b59b6' },
@@ -520,7 +531,7 @@
     const SUPER_SHAPES = Object.keys(SUPER_EGGS);
     const LIVE_SUPER = SUPER_SHAPES.filter(id => !EGG_SHAPES[id].old);
     // Legendární tvor = druh z legendárního vejce. Vzácnost ve hře má dál super, liší se jen označení (karty, balíček, dárky, Burza)
-    const LEGEND_SP = Object.values(SUPER_EGGS).filter(egg => egg.legend).map(egg => egg.sp);
+    const LEGEND_SP = Object.values(SUPER_EGGS).filter(egg => egg.legend).flatMap(egg => [egg.sp, egg.alt].filter(Boolean));
     const isLegendSp = (sp) => LEGEND_SP.includes(sp);
     // Značka do klíčů uložených obrázků karet u druhů, kterým se na kartě změnilo slovo vzácnosti (ostatní karty se znovu nekreslí)
     const rankMark = (sp) => (isLegendSp(sp) ? ['legend'] : isBugSp(sp) ? ['bezob'] : []);
@@ -594,6 +605,10 @@
         solarna: { name: 'Solární', loc: 'solární', tier: 'vzor', only: ['salamandra'], hex: '#4db6e5' },
         kralovska: { name: 'Královská', loc: 'královské', tier: 'vzor', only: ['kokatrice'], hex: '#4a2b5e' },
         astralni: { name: 'Astrální', loc: 'astrální', tier: 'vzor', only: ['wyverna'], hex: '#23244a' },
+        // Garuda jako tepané zlato s drahokamy, Aruna v perleti úsvitu, cikavac s kresbou medové plástve (docs/obrazky/113-garuda-aruna-cikavac.md)
+        zlatotepana: { name: 'Zlatotepaná', loc: 'zlatotepané', tier: 'vzor', only: ['garuda'], hex: '#d4a02a' },
+        perletova: { name: 'Perleťová', loc: 'perleťové', tier: 'vzor', only: ['aruna'], hex: '#e9d3e6' },
+        medova: { name: 'Medová', loc: 'medové', tier: 'vzor', only: ['cikavac'], hex: '#e2a024' },
         porcelanova: { name: 'Porcelánová', loc: 'porcelánové', tier: 'vzor', only: ['amfisbaena'], hex: '#e8e4da' },
         // Super vzácní tvorové, kteří vzor neměli (22. 12. 2026, docs/obrazky/93-vzory-super-tvoru.md): pterodaktyl jako dráček
         // z chladnoucí lávy, tučňák s polární září, robot jako stará plechová hračka, raptor v peří bažanta, albatros s vlnou
@@ -1044,6 +1059,8 @@
         // Oddíl 82: realistické vejce (neplatné re se zahodí)
         const re = cleanReal(raw.re, out.eg);
         if (re) out.re = re;
+        // Oddíl 120: zr = den, kdy hráč nechal Vejce věků dozrát
+        cleanZr(raw, out);
         // Oddíl 26: ps = poslední fáze, kterou hráč u tvora viděl (proměna do další fáze se ukáže jednou). Starší uložení bez ps
         // dostane fázi, kterou tvor má teď (bez proměny); vejce ps nemá
         if (out.hatched) out.ps = Number.isInteger(raw.ps) && raw.ps >= 1 && raw.ps <= 5 ? raw.ps : phaseOf(out);
@@ -1304,7 +1321,11 @@
         for (let i = 1; i < grow.length; i++) if (g >= grow[i]) phase = i;
         return phase;
     };
-    const hatchReady = (c) => !c.hatched && growth(c) >= growOf(c.sp)[1];
+    // Vejce, které potřebuje trpělivost (nest-zrani.js, oddíl 120): volba před líhnutím a dny navíc
+    const { ZRANI, ZRANI_TEXTS, bornSp, cleanZr, eggAlt, eggAsks, eggSps, hatchAt, mergeZr, ripen, ripening } = Zrani.create({
+        clone, EGG_SHAPES, fail: (...args) => fail(...args), growOf, growth, homeId: (...args) => homeId(...args), isDay, minDay
+    });
+    const hatchReady = (c) => !c.hatched && growth(c) >= hatchAt(c);
     const isAdult = (c) => Boolean(c && c.hatched) && phaseOf(c) >= 5;
     // Velikost podle věku: od měřítka fáze plynule k další (dospělá 1)
     const scaleOf = (c) => {
@@ -1321,8 +1342,9 @@
         const names = phaseNamesOf(c);
         const grow = growOf(c.sp);
         if (phase === 0) {
-            const left = Math.max(0, grow[1] - g);
-            return { phase, name: names[0], left, pct: Math.min(100, Math.round(g / grow[1] * 100)), next: names[1], scale: 1 };
+            const need = hatchAt(c);
+            const left = Math.max(0, need - g);
+            return { phase, name: names[0], left, pct: Math.min(100, Math.round(g / need * 100)), next: names[1], scale: 1 };
         }
         if (phase === 5) return { phase, name: names[5], left: 0, pct: 100, next: '', scale: 1 };
         const span = grow[phase + 1] - grow[phase];
@@ -1396,7 +1418,7 @@
         if (!c.hatched) {
             const left = neglect(state, c, today);
             if (left >= 3) return { id: 'cold', expr: 'base', text: 'Vejce chladne' };
-            return { id: 'ok', expr: 'base', text: hatchReady(c) ? 'Už se líhne!' : 'Vejce je v teple' };
+            return { id: 'ok', expr: 'base', text: eggAsks(c) ? 'Vejce se chvěje' : hatchReady(c) ? 'Už se líhne!' : ripening(c) ? ZRANI_TEXTS.mood : 'Vejce je v teple' };
         }
         // Texty podle pohlaví tvora (isMasc)
         const f = (fem, masc) => (isMasc(c) ? masc : fem);
@@ -1543,8 +1565,9 @@
     const superPick = (state, seed, key) => {
         const legend = rand(seed, `${key}|legenda`) < LEGEND_CHANCE;
         const list = LIVE_SUPER.filter(id => !EGG_SHAPES[id].season && Boolean(EGG_SHAPES[id].legend) === legend);
-        const had = new Set(Object.values(state.c).map(c => c.sp || (isSuperEgg(c.eg) ? EGG_SHAPES[c.eg.s].sp : '')));
-        const missing = list.filter(id => !had.has(EGG_SHAPES[id].sp));
+        // (Vejce věků chybí, dokud z něj hráč nemá oba tvory; dokud leží nevylíhnuté, další nepřijde)
+        const had = new Set(Object.values(state.c).flatMap(c => (!c.hatched && isSuperEgg(c.eg) ? eggSps(c.eg.s) : [c.sp])));
+        const missing = list.filter(id => !eggSps(id).every(sp => had.has(sp)));
         const pool = missing.length ? missing : list;
         return pool[hash(`${seed}|${key}|tvor`) % pool.length];
     };
@@ -1580,6 +1603,8 @@
     } = RealVejce.create({ balance, clone, EGG_COLORS, EGG_SHAPES, EGG_TIERS, ensureSeed, fail: (...args) => fail(...args), has, hash, isObject, isCream: Nater.isCream, isSuperEgg, patternOf: Nater.patternOf, rand, READY_IDS, SPECIES, speciesFor, spend, wasSuper });
     // Druh při líhnutí: vlastní druh vejce (pár, balíček, super vejce), u realistického vejce druh podle vzhledu nebo kukaččí vejce, jinak los
     const hatchSpecies = (state, id, c) => {
+        // Vejce věků: podle toho, jestli dozrálo (nest-zrani.js). Druh v c.sp do vylíhnutí nerozhoduje
+        if (eggAlt(c)) return { sp: bornSp(c), cuckoo: false };
         if (c.sp) return { sp: c.sp, cuckoo: false };
         if (isSuperEgg(c.eg)) return { sp: EGG_SHAPES[c.eg.s].sp, cuckoo: false };
         if (c.re) return realHatch(ensureSeed(state), id, c);
@@ -1603,6 +1628,12 @@
         && !isAdult({ ...c, gn: Number(c.gn) || 0, grown: Array.isArray(c.grown) ? c.grown : [], boost: Array.isArray(c.boost) ? c.boost : [] }) ? c.col : '');
     // Karta v dospělosti předem zvolená u vejce či mladého tvora (blok 72, oddíl 53): styl karty, která v dospělosti padne místo losu
     // (c.dk). Platí jen, dokud karta dospělosti (los d či g) nepadla. Bere i surový obsah dárku či nabídky. '' = žádná
+    // Barva zvolená předem, kterou vylíhnutý druh nemá (vzor druhého tvora z Vejce věků): místo ní jeho vlastní vzor
+    const fitCol = (c) => {
+        if (!c.col || !c.sp || colorsFor(c.sp).includes(c.col)) return;
+        const own = COLOR_IDS.find(id => COLORS[id].tier === 'vzor' && (COLORS[id].only || []).includes(c.sp));
+        if (own && COLORS[c.col] && COLORS[c.col].tier === 'vzor') c.col = own; else delete c.col;
+    };
     const adultCardRoll = (kr) => Boolean(kr && Array.isArray(kr.r) && kr.r.some(roll => roll && (roll.k === 'd' || roll.k === 'g')));
     const presetCard = (c) => (c && typeof c === 'object' && Cards.isCardStyle(c.dk) && !adultCardRoll(c.kr) ? c.dk : '');
     // Pamlsek, který barvu tvora opravdu postrčí: super tvorovi každý barevný, sově jen ten, který táhne k některé její formě
@@ -2047,7 +2078,7 @@
         const c = state.c[id];
         const list = checklist(state, c, today);
         if (!list.total || list.done < list.total || sickList(c).length || c.grown.includes(today)) return false;
-        if (!c.hatched && growth(c) >= growOf(c.sp)[1]) return false;
+        if (!c.hatched && growth(c) >= hatchAt(c)) return false;
         autoPhaseCard(state, id, today);
         c.grown.push(today);
         grant(state, `k|${id}|${today}`, today, { f: 2 });
@@ -2139,6 +2170,7 @@
         c.hatched = today;
         const born = hatchSpecies(state, id, c);
         c.sp = born.sp;
+        if (eggAlt(c)) fitCol(c);
         // Kukaččí vejce (oddíl 82): z realistického vejce se vylíhl vzácnější tvor, než ukazoval vzhled
         if (born.cuckoo) c.re = { ...c.re, u: 1 };
         c.name = cleanName(name) || nameFor(c.sp, id);
@@ -2265,6 +2297,9 @@
         kokatrice: ['Kykyry-sss!', 'Zlatý hřeben!', 'Šust!', 'Na stráži!'],
         wyverna: ['Rrr-hů!', 'K oblakům!', 'Šup k nebi!', 'Křídla vzhůru!'],
         amfisbaena: ['Sss-ss!', 'Dvě hlavy!', 'Dva směry!', 'Klid a síla!'],
+        garuda: ['Kííí-á!', 'K slunci!', 'Vzhůru!', 'Mám čas!'],
+        aruna: ['Tjú-lí!', 'Už svítá!', 'Dobré ráno!', 'Na obláček!'],
+        cikavac: ['Cik-cik!', 'Med!', 'Mňam!', 'Šup do úlu!'],
         vazka: ['Bzzz!', 'Nad rákosem!', 'Vzhůru!', 'Rychlý let!'],
         svetluska: ['Blik-blik!', 'Malé světlo!', 'Tichá noc!', 'Jemná záře!'],
         tarantule: ['Ťap-ťap!', 'Měkký kokon!', 'Pst!', 'Osm nožek!'],
@@ -2861,6 +2896,9 @@
         if (col) out.col = col;
         // Oddíl 82: realistické vejce (vyšší kolo přemalování, s ním i jeho nátěr)
         mergeReal(out, x, y);
+        // Oddíl 120: dozrávající vejce a tvor, který se z něj vylíhl
+        mergeZr(x, y, out);
+        if (eggAlt(out)) fitCol(out);
         // Oddíl 26: viděná fáze z kteréhokoli zařízení (proměnu, kterou hráč už viděl jinde, nezopakuje)
         const ps = Math.max(x.ps || 0, y.ps || 0);
         if (out.hatched && ps) out.ps = ps;
@@ -3141,6 +3179,8 @@
         c.grown = []; c.boost = []; c.sick = {}; c.cured = {};
         if (phase === 0 || phase === 'ready') {
             c.hatched = '';
+            // Vejce věků z vývojáře se k líhnutí vrátí před volbu
+            delete c.zr;
             c.gn = phase === 'ready' ? growOf(c.sp)[1] : 0;
             c.done = { teplo: today };
             c.adult = '';
@@ -3148,6 +3188,8 @@
         } else {
             const p = Math.max(1, Math.min(5, Number(phase) || 1));
             if (!c.hatched) {
+                // Vejce věků rovnou do fáze: dozrálé (Aruna jde vyzkoušet volbou ve fázi K líhnutí nebo přidáním druhu)
+                if (eggAlt(c)) c.zr = today;
                 c.hatched = today;
                 const born = hatchSpecies(state, id, c);
                 c.sp = born.sp;
@@ -3492,6 +3534,9 @@
         kokatrice: { hlad: 'seminka', nalada: 'zrcatko', fact: 'Středověké erby často zdobila kokatrice jako symbol bystrého zraku a strážkyně královských pokladů.' },
         wyverna: { hlad: 'rybicka', nalada: 'micek-z-peri', fact: 'V heraldických erbech se wyverna objevuje už od 12. století jako symbol síly, odvahy a ochrany hradů.' },
         amfisbaena: { hlad: 'zizalky', nalada: 'klubicko', fact: 'Jméno amfisbaena pochází z řečtiny a znamená „chodící oběma směry“, protože podle pověstí umí běžet vpřed i vzad.' },
+        garuda: { hlad: 'maso', nalada: 'zvonecek', fact: 'V bájích je Garuda odvěký nepřítel hadů. I ve skutečné Indii žije dravec, který loví hlavně hady: orlík chocholatý.' },
+        aruna: { hlad: 'datle', nalada: 'zrcatko', fact: 'Jméno Aruna je ze sanskrtu a znamená načervenalý, jako obloha těsně před východem slunce.' },
+        cikavac: { hlad: 'maliny', nalada: 'bubliny', fact: 'Med vzniká z nektaru květů. Na jednu lžičku medu nasbírá nektar za celý život asi tucet včel.' },
         vazka: { hlad: 'brouci', nalada: 'bubliny', fact: 'Vážky mají jedny z nejostřejších očí v hmyzí říši a dokážou za letu lovit drobné mušky s neuvěřitelnou přesností.' },
         svetluska: { hlad: 'zizalky', nalada: 'zrcatko', fact: 'Světlo světlušek nehřeje: skoro všechna energie se mění přímo na světlo, zatímco žárovka většinu ztratí jako teplo.' },
         tarantule: { hlad: 'brouci', nalada: 'klubicko', fact: 'Sklípkan barevný mění během růstu barvu: mláďata jsou zářivě modrá, dospělci mají tyrkysovou hlavu a purpurový zadeček.' },
@@ -4033,6 +4078,9 @@
         kokatrice: { name: 'Královská hlídka', text: 'Ostražitě pohlídá hnízdo a přinese semínka a 3 peříčka.', brings: 'semínka a 3 peříčka', gift: { f: 3, i: { seminka: 1 } } },
         wyverna: { name: 'Pán oblaků', text: 'Sletí z věže s rybičkou a 3 peříčky.', brings: 'rybičku a 3 peříčka', gift: { f: 3, i: { rybicka: 1 } } },
         amfisbaena: { name: 'Dvojí zrak', text: 'Hlídá oba směry najednou a přinese žížalky a 3 peříčka.', brings: 'žížalky a 3 peříčka', gift: { f: 3, i: { zizalky: 1 } } },
+        garuda: { name: 'Křídla jako slunce', text: 'Sletí z himálajského štítu s masíčkem a 3 peříčky.', brings: 'masíčko a 3 peříčka', gift: { f: 3, i: { maso: 1 } } },
+        aruna: { name: 'Vozataj úsvitu', text: 'Přiveze s ranními červánky datle a 3 peříčka.', brings: 'datle a 3 peříčka', gift: { f: 3, i: { datle: 1 } } },
+        cikavac: { name: 'Noční let pro med', text: 'Přinese ve vaku sladkou malinovou kuličku a 3 peříčka.', brings: 'malinovou kuličku a 3 peříčka', gift: { f: 3, i: { maliny: 1 } } },
         vazka: { name: 'Let nad vodou', text: 'Přinese z rákosí misku s brouky a 2 peříčka.', brings: 'misku s brouky a 2 peříčka', gift: { f: 2, i: { brouci: 1 } } },
         svetluska: { name: 'Lucernička', text: 'Posvítí si v noci na cestu a donese žížalky a 2 peříčka.', brings: 'žížalky a 2 peříčka', gift: { f: 2, i: { zizalky: 1 } } },
         tarantule: { name: 'Hedvábný kokon', text: 'Přinese z úkrytu misku s brouky a klubíčko na hraní.', brings: 'misku s brouky a klubíčko', gift: { i: { brouci: 1, klubicko: 1 } } },
@@ -4189,7 +4237,7 @@
         papuchalk: 'PAP', kivi: 'KIV', pav: 'PAV', kolibrik: 'KOL', husa: 'HUS', labut: 'LAB', pelikan: 'PEL', kakadu: 'KAK', ara: 'ARA',
         chameleon: 'CHM', jesterka: 'JES', uzovka: 'UZO', varan: 'VAR', dracek: 'DRA', fenix: 'FNX', axolotl: 'AXO', tucnak: 'TUC', robot: 'ROB',
         raptor: 'RAP', pterodaktyl: 'PTE', albatros: 'ALB', slepice: 'SLE', pstros: 'PST', ptakopysk: 'PTK', hyl: 'HYL', zelvicka: 'ZEL', noh: 'NOH', hipogryf: 'HIP', krtnik: 'KRT', beruska: 'BER', naga: 'NAG',
-        salamandra: 'SAL', kokatrice: 'KOK', wyverna: 'WYV', amfisbaena: 'AMF',
+        salamandra: 'SAL', kokatrice: 'KOK', wyverna: 'WYV', amfisbaena: 'AMF', garuda: 'GAR', aruna: 'ARU', cikavac: 'CIK',
         vazka: 'VAZ', svetluska: 'SVE', tarantule: 'TAR', rohac: 'ROH', snek: 'HLE', rumenice: 'RUM', tesarik: 'TES', golias: 'GOL', jezura: 'JEZ',
         havran: 'HAV', krkavec: 'KRK', kareta: 'KAR', chobotnice: 'CHO',
         alkoun: 'ALK', drozd: 'DRZ', cetie: 'CET', emu: 'EMU', tinama: 'TIN', sokol: 'SOK', kulik: 'KLK', vlhovec: 'VLH'
@@ -4231,7 +4279,7 @@
     // (naučené věty → Moudrost, objevené oblíbené věci a vyléčené nemoci → Pouto). Bez historie péče má všude 2 pírka (podlaha c.pk).
     const migrateSkills = (state, id, c, today) => {
         const youngDays = c.grown.filter(day => day >= c.hatched && day < today).length;
-        const care = isAdult(c) ? Math.max(0, growth(c) - growOf(c.sp)[1] - c.boost.length) : youngDays;
+        const care = isAdult(c) ? Math.max(0, growth(c) - hatchAt(c) - c.boost.length) : youngDays;
         const w = { ...((state.pf && state.pf.a) || {}) };
         w.m = (w.m || 0) + Object.keys(c.ln || {}).length * 2;
         w.p = (w.p || 0) + Object.keys(c.fv || {}).length * 2 + Object.keys(c.cured || {}).length * 2;
@@ -4686,7 +4734,7 @@
         EGG_SHAPES, EGG_COLORS, EGG_TIERS, eggTierName, EGG_PRICE, STORE_MAX, STORE_DAYS, storeKeeps, SIT_FREE, SIT_DAYS, COMMON_CAP, BETTER_CHANCE, PITY_DAYS, SICK_AFTER, END_AFTER, PARASITE_FROM, DIRTY_AFTER, PARASITE_AFTER, MESS_LEVELS, dirtDays, messInfo,
         OFFER_AFTER_DAYS, OFFER_MAX, OFFER_GAP, NAMES, GAMES, SURPRISE_SUPER, SURPRISE_RARE, VYZVA_MAX, VYZVA_FEATHERS, PERCHES, MARKET_ITEMS, inSeason, marketItems, CHEST_DECO,
         dayNum, dayKey, addDays, hash, rand, emptyState, parse, forAccount, isEmpty, effDays, addEff, inSit, activeSit,
-        growth, phaseOf, phaseInfo, scaleOf, hatchReady, isAdult, eggInNest, waiting, sendToForest, bringBlock, bringHome, bringSwap, canBringHome, release, RELEASE_FEATHERS, tournamentReward, TOURNAMENT_EGG_PAUSED, chestReward, CHEST_EGG, forestSlots, forestPages, movePerch, MAX_PERCH, TOURNAMENT_EGG, devEmpty, devToForest, devFromForest, devTake, needsOf, needView, checklist, sickList, neglect, lastCare, personality, isMasc, nounMasc, creatureSex, mood, warning, nestId, stored, forest, memories,
+        growth, phaseOf, phaseInfo, scaleOf, hatchReady, ZRANI, ZRANI_TEXTS, eggAlt, eggAsks, eggSps, hatchAt, ripen, ripening, isAdult, eggInNest, waiting, sendToForest, bringBlock, bringHome, bringSwap, canBringHome, release, RELEASE_FEATHERS, tournamentReward, TOURNAMENT_EGG_PAUSED, chestReward, CHEST_EGG, forestSlots, forestPages, movePerch, MAX_PERCH, TOURNAMENT_EGG, devEmpty, devToForest, devFromForest, devTake, needsOf, needView, checklist, sickList, neglect, lastCare, personality, isMasc, nounMasc, creatureSex, mood, warning, nestId, stored, forest, memories,
         balance, commonCount, settle, care, cure, boost, hatch, rename, pet, reward, offerDue, acceptOffer, declineOffer,
         // Oddíl 41: rodné jméno a zvykání dospělého na nové jméno
         JMENO_DNY, cancelRename, nameInfo, devNameNow, nameFor, namesFor,

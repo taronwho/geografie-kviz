@@ -86,7 +86,7 @@ test('kronika týdne: pruh, příběh, sdílení, skrytí a Můj postup', { skip
     const storage = (tab, key) => tab.evaluate((name) => JSON.parse(localStorage.getItem(name)), key);
     const shot = async (tab, name) => { if (SHOTS) await tab.screenshot({ path: path.join(SHOTS, `${name}.png`) }); };
     const noScroll = (tab) => tab.evaluate(async () => {
-        await Promise.all(document.getAnimations().filter(animation => animation.effect && animation.effect.getComputedTiming().iterations !== Infinity).map(animation => animation.finished.catch(() => {})));
+        await Promise.all(document.getAnimations().filter(animation => animation.playState !== 'paused' && animation.effect && animation.effect.getComputedTiming().iterations !== Infinity).map(animation => animation.finished.catch(() => {})));
         const box = document.getElementById('app-content');
         return box.scrollHeight <= box.clientHeight + 1 && document.documentElement.scrollWidth <= window.innerWidth;
     });

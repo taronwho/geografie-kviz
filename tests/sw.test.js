@@ -304,7 +304,8 @@ test('nasazení (pages.yml) kopíruje všechny soubory z předběžného seznamu
     const listed = [...new Set((source.match(/'\.?\/?[\w.-]+\.(?:js|css|html|json|webmanifest)'/g) || []).map(entry => entry.replace(/^'\.?\/?|'$/g, '')))]
         .filter(file => fs.existsSync(path.join(root, file)) && !file.includes('/'));
     assert.ok(listed.length > 20, `${listed.length} souborů`);
-    const missing = listed.filter(file => !copied.has(file) && file !== 'version.json');
+    // version.json a duel-verze.js (scripts/duel-motor.js) vznikají až při nasazení
+    const missing = listed.filter(file => !copied.has(file) && !['version.json', 'duel-verze.js'].includes(file));
     assert.deepEqual(missing, []);
 });
 

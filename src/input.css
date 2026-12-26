@@ -3646,6 +3646,17 @@ html.kb-typing .taj-form { position: sticky; top: 0; z-index: 10; margin: 0 -0.7
 .hn-reveal-title { color: var(--hn-ink); }
 .hn-reveal[data-flipped] .hn-reveal-rays { opacity: 0.55; }
 .hn-reveal-high[data-flipped] .hn-reveal-sparks i { opacity: 1; }
+/* Plynulost odhalení (oddíl 118): po dobu odhalení bez rozmazaného pozadí okna (telefon by ho počítal v každém snímku), živá scéna
+   Hnízda za oknem stojí a pohyblivé vrstvy na líci čekají na otočení */
+#dialog-overlay:has([data-card-reveal]) { background-color: rgb(15 23 42 / 0.86); -webkit-backdrop-filter: none; backdrop-filter: none; }
+body:has(> #dialog-overlay [data-card-reveal]) [data-nest-screen] * { animation-play-state: paused !important; }
+[data-card-reveal]:not([data-open]) .hn-reveal-front * { animation-play-state: paused !important; }
+.hn-reveal-inner, .hn-reveal-fly { will-change: transform; }
+.hn-reveal-hint-hold { display: none; }
+[data-hold] .hn-reveal-hint-hold { display: inline; }
+[data-hold] .hn-reveal-hint-tap { display: none; }
+.hn-reveal-hint { z-index: 10; }
+[data-hold] .hn-reveal-hint.hn-reveal-hint { opacity: 1; }
 /* Při „omezit pohyb“ rub jen stále září, žádný třes, rozlet ani déšť */
 /* Rub čeká na klepnutí (nest-reveal.js wait): nápověda „Klepni a otoč“, rub jemně pulzuje a trochu září */
 .hn-reveal-hint { opacity: 0; transition: opacity 0.3s ease; }
@@ -3660,6 +3671,7 @@ html.kb-typing .taj-form { position: sticky; top: 0; z-index: 10; margin: 0 -0.7
     .hn-reveal[data-phase="charge"] .hn-reveal-glow, .hn-reveal[data-phase="charge"] .hn-reveal-back::after { animation: hnCardGlowUp 1.2s ease-in both; }
     .hn-reveal-rare[data-phase="charge"] .hn-reveal-inner, .hn-reveal-rare[data-phase="charge"] .hn-reveal-glow, .hn-reveal-rare[data-phase="charge"] .hn-reveal-back::after { animation-duration: 1.6s; }
     .hn-reveal-high[data-phase="charge"] .hn-reveal-inner, .hn-reveal-high[data-phase="charge"] .hn-reveal-glow, .hn-reveal-high[data-phase="charge"] .hn-reveal-back::after { animation-duration: 2.1s; }
+    [data-hold] .hn-reveal[data-phase="charge"] .hn-reveal-inner { animation: hnCardWait 1.5s ease-in-out infinite; }
     .hn-reveal[data-phase][data-flipped] .hn-reveal-inner { animation: hnCardFlip 0.85s cubic-bezier(0.25, 0.8, 0.25, 1) both; }
     .hn-reveal-high[data-phase][data-flipped] .hn-reveal-inner { animation: hnCardFlipHigh 1.5s cubic-bezier(0.45, 0, 0.2, 1) both; }
     .hn-reveal[data-phase][data-flipped] .hn-reveal-glow { animation: hnCardGlowOut 1.2s ease-out both; }
@@ -4066,6 +4078,329 @@ html.kb-typing .taj-form { position: sticky; top: 0; z-index: 10; margin: 0 -0.7
 @keyframes hnFallsFlow { from { transform: translateY(-8%); opacity: 0; } 30% { opacity: 0.55; } 70% { opacity: 0.55; } to { transform: translateY(14%); opacity: 0; } }
 @keyframes hnRainbow { from { opacity: 0.25; } to { opacity: 0.8; } }
 @keyframes hnGemPulse { from { opacity: 0.35; transform: scale(0.8); } to { opacity: 1; transform: scale(1.15); } }
+/* ===== Další Mega vzácné styly 115–126 (nest-card-mega-dalsi.js, 25. 12. 2026): vlastní živá vrstva každého stylu =====
+   Pozice v % karty podle podkladů icons/karty/mega-*.webp. Stavba je společná: záře (hnGemPulse), jiskry (hnGlint), stoupající
+   (hnCardRise) a padající (hnMegaFall) drobky; hýbe se jen transform a opacity, při „omezit pohyb“ vše stojí. */
+.hn-live-dragon i:nth-child(n+1):nth-child(-n+6),
+.hn-live-isles i:nth-child(n+2):nth-child(-n+5),
+.hn-live-sunken i:nth-child(n+4):nth-child(-n+7),
+.hn-live-clock i:nth-child(n+2):nth-child(-n+6),
+.hn-live-shroom i:nth-child(n+1):nth-child(-n+8),
+.hn-live-library i:nth-child(n+2):nth-child(-n+8),
+.hn-live-sakura i:nth-child(n+2):nth-child(-n+4),
+.hn-live-alchemy i:nth-child(n+3):nth-child(-n+6),
+.hn-live-temple i:nth-child(n+2):nth-child(-n+5),
+.hn-live-candy i:nth-child(n+1):nth-child(-n+4),
+.hn-live-portal i:nth-child(n+2):nth-child(-n+7),
+.hn-live-fair i:nth-child(n+4):nth-child(-n+7) { aspect-ratio: 1; border-radius: 9999px; background: radial-gradient(closest-side, var(--hn-gem), transparent); mix-blend-mode: screen; opacity: 0.6; }
+.hn-live-dragon i:nth-child(n+13):nth-child(-n+14),
+.hn-live-isles i:nth-child(n+6):nth-child(-n+13),
+.hn-live-clock i:nth-child(n+7):nth-child(-n+12),
+.hn-live-candy i:nth-child(n+5):nth-child(-n+10),
+.hn-live-fair i:nth-child(n+8):nth-child(-n+11) { width: 3.6%; aspect-ratio: 1; margin: -1.8% 0 0 -1.8%; clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); opacity: 0.75; }
+.hn-live-dragon i:nth-child(n+7):nth-child(-n+12),
+.hn-live-sunken i:nth-child(n+8):nth-child(-n+14),
+.hn-live-shroom i:nth-child(n+9):nth-child(-n+14),
+.hn-live-library i:nth-child(n+9):nth-child(-n+11),
+.hn-live-alchemy i:nth-child(n+7):nth-child(-n+13),
+.hn-live-temple i:nth-child(n+6):nth-child(-n+13),
+.hn-live-portal i:nth-child(n+8):nth-child(-n+13) { width: 0.9%; aspect-ratio: 1; border-radius: 9999px; }
+.hn-live-sakura i:nth-child(n+5):nth-child(-n+14),
+.hn-live-candy i:nth-child(n+11):nth-child(-n+14),
+.hn-live-fair i:nth-child(n+12):nth-child(-n+15) { width: 1.8%; aspect-ratio: 1.3; opacity: 0.85; }
+/* 115 Dračí poklad: rubíny v rozích a ohně v jeskyni pulzují, nad pokladem stoupají jiskry */
+.hn-live-dragon i:nth-child(1) { --hn-gem: rgb(255 110 40 / 0.75); left: 12%; top: 9%; width: 17%; margin: -8.5% 0 0 -8.5%; }
+.hn-live-dragon i:nth-child(2) { --hn-gem: rgb(255 110 40 / 0.75); left: 88%; top: 9%; width: 17%; margin: -8.5% 0 0 -8.5%; }
+.hn-live-dragon i:nth-child(3) { --hn-gem: rgb(255 110 40 / 0.75); left: 12%; top: 91%; width: 17%; margin: -8.5% 0 0 -8.5%; }
+.hn-live-dragon i:nth-child(4) { --hn-gem: rgb(255 110 40 / 0.75); left: 88%; top: 91%; width: 17%; margin: -8.5% 0 0 -8.5%; }
+.hn-live-dragon i:nth-child(5) { --hn-gem: rgb(255 170 70 / 0.8); left: 28.3%; top: 45%; width: 13%; margin: -6.5% 0 0 -6.5%; }
+.hn-live-dragon i:nth-child(6) { --hn-gem: rgb(255 170 70 / 0.8); left: 71.7%; top: 45%; width: 13%; margin: -6.5% 0 0 -6.5%; }
+.hn-live-dragon i:nth-child(7) { left: 18%; top: 56%; }
+.hn-live-dragon i:nth-child(8) { left: 28%; top: 52%; }
+.hn-live-dragon i:nth-child(9) { left: 39%; top: 58%; }
+.hn-live-dragon i:nth-child(10) { left: 62%; top: 57%; }
+.hn-live-dragon i:nth-child(11) { left: 73%; top: 53%; }
+.hn-live-dragon i:nth-child(12) { left: 83%; top: 55%; }
+.hn-live-dragon i:nth-child(13) { left: 22%; top: 51%; }
+.hn-live-dragon i:nth-child(14) { left: 80%; top: 49%; }
+.hn-live-dragon i:nth-child(n+13):nth-child(-n+14) { background: #fff0b8; }
+.hn-live-dragon i:nth-child(n+7):nth-child(-n+12) { background: #ffc45a; box-shadow: 0 0 6px #ff7a20; }
+/* 116 Létající ostrovy: drahokamy v rozích dýchají, paprsky od slunce se otáčí, vodopády a květiny jiskří */
+.hn-live-isles i:nth-child(1) { left: 50%; top: 27%; width: 110%; aspect-ratio: 1; margin: -55% 0 0 -55%; border-radius: 9999px; background: repeating-conic-gradient(rgb(255 244 205 / 0.2) 0deg 5deg, transparent 5deg 18deg); -webkit-mask: radial-gradient(closest-side, transparent 18%, #000 40%, transparent 78%); mask: radial-gradient(closest-side, transparent 18%, #000 40%, transparent 78%); mix-blend-mode: screen; }
+.hn-live-isles i:nth-child(2) { --hn-gem: rgb(130 220 255 / 0.8); left: 9.5%; top: 7%; width: 14%; margin: -7% 0 0 -7%; }
+.hn-live-isles i:nth-child(3) { --hn-gem: rgb(130 220 255 / 0.8); left: 90.5%; top: 7%; width: 14%; margin: -7% 0 0 -7%; }
+.hn-live-isles i:nth-child(4) { --hn-gem: rgb(130 220 255 / 0.8); left: 9.5%; top: 92.5%; width: 14%; margin: -7% 0 0 -7%; }
+.hn-live-isles i:nth-child(5) { --hn-gem: rgb(130 220 255 / 0.8); left: 90.5%; top: 92.5%; width: 14%; margin: -7% 0 0 -7%; }
+.hn-live-isles i:nth-child(6) { left: 14%; top: 27%; }
+.hn-live-isles i:nth-child(7) { left: 23%; top: 46%; }
+.hn-live-isles i:nth-child(8) { left: 86%; top: 45%; }
+.hn-live-isles i:nth-child(9) { left: 30%; top: 40%; }
+.hn-live-isles i:nth-child(10) { left: 6%; top: 34%; }
+.hn-live-isles i:nth-child(11) { left: 94%; top: 26%; }
+.hn-live-isles i:nth-child(12) { left: 32%; top: 97%; }
+.hn-live-isles i:nth-child(13) { left: 68%; top: 97%; }
+.hn-live-isles i:nth-child(n+6):nth-child(-n+13) { background: #ffffff; }
+/* 117 Ztracená Atlantida: paprsky ve vodě se vlní, perly v lasturách září, stoupají bubliny */
+.hn-live-sunken i:nth-child(1) { left: 26%; top: 6%; width: 16%; height: 46%; background: linear-gradient(90deg, transparent, rgb(200 255 250 / 0.4), transparent); -webkit-mask: linear-gradient(#000, transparent); mask: linear-gradient(#000, transparent); mix-blend-mode: screen; transform-origin: 50% 0; opacity: 0.6; }
+.hn-live-sunken i:nth-child(2) { left: 50%; top: 6%; width: 20%; height: 46%; background: linear-gradient(90deg, transparent, rgb(200 255 250 / 0.34), transparent); -webkit-mask: linear-gradient(#000, transparent); mask: linear-gradient(#000, transparent); mix-blend-mode: screen; transform-origin: 50% 0; opacity: 0.6; }
+.hn-live-sunken i:nth-child(3) { left: 66%; top: 6%; width: 12%; height: 46%; background: linear-gradient(90deg, transparent, rgb(200 255 250 / 0.42), transparent); -webkit-mask: linear-gradient(#000, transparent); mask: linear-gradient(#000, transparent); mix-blend-mode: screen; transform-origin: 50% 0; opacity: 0.6; }
+.hn-live-sunken i:nth-child(4) { --hn-gem: rgb(255 236 248 / 0.8); left: 9%; top: 8%; width: 12%; margin: -6% 0 0 -6%; }
+.hn-live-sunken i:nth-child(5) { --hn-gem: rgb(255 236 248 / 0.8); left: 91%; top: 8%; width: 12%; margin: -6% 0 0 -6%; }
+.hn-live-sunken i:nth-child(6) { --hn-gem: rgb(255 236 248 / 0.8); left: 9%; top: 92%; width: 12%; margin: -6% 0 0 -6%; }
+.hn-live-sunken i:nth-child(7) { --hn-gem: rgb(255 236 248 / 0.8); left: 91%; top: 92%; width: 12%; margin: -6% 0 0 -6%; }
+.hn-live-sunken i:nth-child(8) { left: 22%; top: 55%; }
+.hn-live-sunken i:nth-child(9) { left: 30%; top: 50%; }
+.hn-live-sunken i:nth-child(10) { left: 41%; top: 60%; }
+.hn-live-sunken i:nth-child(11) { left: 60%; top: 59%; }
+.hn-live-sunken i:nth-child(12) { left: 70%; top: 52%; }
+.hn-live-sunken i:nth-child(13) { left: 79%; top: 56%; }
+.hn-live-sunken i:nth-child(14) { left: 27%; top: 40%; }
+.hn-live-sunken i:nth-child(n+8):nth-child(-n+14) { background: transparent; box-shadow: inset 0 0 0 1px rgb(225 255 255 / 0.85), inset 1px 1px 3px #fff; }
+.hn-live-sunken i:nth-child(n+8):nth-child(-n+14) { width: 2.4%; }
+/* 118 Stroj času: po zářícím prstenci běží světlo, koule v rozích pulzují, jiskří energie času */
+.hn-live-clock i:nth-child(1) { left: 50%; top: 32.8%; width: 45%; aspect-ratio: 1; margin: -22.5% 0 0 -22.5%; border-radius: 9999px; background: conic-gradient(transparent 0deg 200deg, rgb(255 236 180 / 0.15) 240deg, rgb(255 250 225 / 0.95) 350deg, transparent 360deg); -webkit-mask: radial-gradient(closest-side, transparent 84%, #000 88%, #000 96%, transparent 99%); mask: radial-gradient(closest-side, transparent 84%, #000 88%, #000 96%, transparent 99%); mix-blend-mode: screen; }
+.hn-live-clock i:nth-child(2) { --hn-gem: rgb(110 200 255 / 0.75); left: 10.3%; top: 6.7%; width: 17%; margin: -8.5% 0 0 -8.5%; }
+.hn-live-clock i:nth-child(3) { --hn-gem: rgb(110 200 255 / 0.75); left: 90%; top: 6.7%; width: 17%; margin: -8.5% 0 0 -8.5%; }
+.hn-live-clock i:nth-child(4) { --hn-gem: rgb(110 200 255 / 0.75); left: 10.3%; top: 92%; width: 17%; margin: -8.5% 0 0 -8.5%; }
+.hn-live-clock i:nth-child(5) { --hn-gem: rgb(110 200 255 / 0.75); left: 90%; top: 92%; width: 17%; margin: -8.5% 0 0 -8.5%; }
+.hn-live-clock i:nth-child(6) { --hn-gem: rgb(255 214 120 / 0.8); left: 72.3%; top: 20.5%; width: 12%; margin: -6% 0 0 -6%; }
+.hn-live-clock i:nth-child(7) { left: 31%; top: 30%; }
+.hn-live-clock i:nth-child(8) { left: 69%; top: 26%; }
+.hn-live-clock i:nth-child(9) { left: 66%; top: 46%; }
+.hn-live-clock i:nth-child(10) { left: 35%; top: 45%; }
+.hn-live-clock i:nth-child(11) { left: 50%; top: 16%; }
+.hn-live-clock i:nth-child(12) { left: 27%; top: 36%; }
+.hn-live-clock i:nth-child(n+7):nth-child(-n+12) { background: #bfe6ff; }
+/* 119 Houbový hvozd: velké houby střídavě světélkují, vzduchem stoupají výtrusy */
+.hn-live-shroom i:nth-child(1) { --hn-gem: rgb(80 240 245 / 0.5); left: 23%; top: 20%; width: 34%; margin: -17% 0 0 -17%; }
+.hn-live-shroom i:nth-child(2) { --hn-gem: rgb(240 110 255 / 0.5); left: 80%; top: 20%; width: 34%; margin: -17% 0 0 -17%; }
+.hn-live-shroom i:nth-child(3) { --hn-gem: rgb(190 110 255 / 0.55); left: 28%; top: 35%; width: 24%; margin: -12% 0 0 -12%; }
+.hn-live-shroom i:nth-child(4) { --hn-gem: rgb(240 120 255 / 0.5); left: 78%; top: 35%; width: 24%; margin: -12% 0 0 -12%; }
+.hn-live-shroom i:nth-child(5) { --hn-gem: rgb(110 225 255 / 0.6); left: 10%; top: 8%; width: 20%; margin: -10% 0 0 -10%; }
+.hn-live-shroom i:nth-child(6) { --hn-gem: rgb(110 225 255 / 0.6); left: 91%; top: 8%; width: 20%; margin: -10% 0 0 -10%; }
+.hn-live-shroom i:nth-child(7) { --hn-gem: rgb(110 225 255 / 0.6); left: 10%; top: 88%; width: 20%; margin: -10% 0 0 -10%; }
+.hn-live-shroom i:nth-child(8) { --hn-gem: rgb(110 225 255 / 0.6); left: 91%; top: 88%; width: 20%; margin: -10% 0 0 -10%; }
+.hn-live-shroom i:nth-child(9) { left: 34%; top: 46%; }
+.hn-live-shroom i:nth-child(10) { left: 43%; top: 52%; }
+.hn-live-shroom i:nth-child(11) { left: 56%; top: 50%; }
+.hn-live-shroom i:nth-child(12) { left: 66%; top: 45%; }
+.hn-live-shroom i:nth-child(13) { left: 37%; top: 33%; }
+.hn-live-shroom i:nth-child(14) { left: 62%; top: 30%; }
+.hn-live-shroom i:nth-child(n+9):nth-child(-n+14) { background: #fff2a8; box-shadow: 0 0 7px #ffe66a; }
+/* 120 Kouzelná knihovna: okno a svíčky se mihotají, smaragdy v rozích září, ve světle poletuje prach */
+.hn-live-library i:nth-child(1) { left: 51%; top: 21%; width: 34%; aspect-ratio: 1; margin: -17% 0 0 -17%; border-radius: 9999px; background: radial-gradient(closest-side, rgb(255 232 165 / 0.6), transparent); mix-blend-mode: screen; }
+.hn-live-library i:nth-child(2) { --hn-gem: rgb(255 205 100 / 0.85); left: 35%; top: 14.5%; width: 9%; margin: -4.5% 0 0 -4.5%; }
+.hn-live-library i:nth-child(3) { --hn-gem: rgb(255 205 100 / 0.85); left: 67.5%; top: 10.5%; width: 9%; margin: -4.5% 0 0 -4.5%; }
+.hn-live-library i:nth-child(4) { --hn-gem: rgb(255 205 100 / 0.85); left: 64%; top: 22%; width: 9%; margin: -4.5% 0 0 -4.5%; }
+.hn-live-library i:nth-child(5) { --hn-gem: rgb(90 255 170 / 0.85); left: 11.5%; top: 4%; width: 8%; margin: -4% 0 0 -4%; }
+.hn-live-library i:nth-child(6) { --hn-gem: rgb(90 255 170 / 0.85); left: 90%; top: 4%; width: 8%; margin: -4% 0 0 -4%; }
+.hn-live-library i:nth-child(7) { --hn-gem: rgb(90 255 170 / 0.85); left: 11.5%; top: 88.3%; width: 8%; margin: -4% 0 0 -4%; }
+.hn-live-library i:nth-child(8) { --hn-gem: rgb(90 255 170 / 0.85); left: 90%; top: 88.3%; width: 8%; margin: -4% 0 0 -4%; }
+.hn-live-library i:nth-child(9) { left: 42%; top: 46%; }
+.hn-live-library i:nth-child(10) { left: 52%; top: 48%; }
+.hn-live-library i:nth-child(11) { left: 60%; top: 45%; }
+.hn-live-library i:nth-child(n+9):nth-child(-n+11) { background: #ffe9ac; box-shadow: 0 0 5px #ffce66; }
+/* 121 Noc třešňových květů: měsíc dýchá, lampiony se houpou ve světle, padají okvětní lístky */
+.hn-live-sakura i:nth-child(1) { left: 50%; top: 21%; width: 50%; aspect-ratio: 1; margin: -25% 0 0 -25%; border-radius: 9999px; background: radial-gradient(closest-side, transparent 52%, rgb(236 222 255 / 0.5) 60%, transparent); mix-blend-mode: screen; }
+.hn-live-sakura i:nth-child(2) { --hn-gem: rgb(255 180 90 / 0.8); left: 12%; top: 34%; width: 14%; margin: -7% 0 0 -7%; }
+.hn-live-sakura i:nth-child(3) { --hn-gem: rgb(255 180 90 / 0.8); left: 88%; top: 33%; width: 14%; margin: -7% 0 0 -7%; }
+.hn-live-sakura i:nth-child(4) { --hn-gem: rgb(255 180 90 / 0.8); left: 11.5%; top: 75%; width: 12%; margin: -6% 0 0 -6%; }
+.hn-live-sakura i:nth-child(5) { left: 16%; top: 14%; }
+.hn-live-sakura i:nth-child(6) { left: 27%; top: 22%; }
+.hn-live-sakura i:nth-child(7) { left: 38%; top: 9%; }
+.hn-live-sakura i:nth-child(8) { left: 48%; top: 18%; }
+.hn-live-sakura i:nth-child(9) { left: 59%; top: 11%; }
+.hn-live-sakura i:nth-child(10) { left: 70%; top: 20%; }
+.hn-live-sakura i:nth-child(11) { left: 80%; top: 12%; }
+.hn-live-sakura i:nth-child(12) { left: 88%; top: 26%; }
+.hn-live-sakura i:nth-child(13) { left: 33%; top: 33%; }
+.hn-live-sakura i:nth-child(14) { left: 66%; top: 36%; }
+.hn-live-sakura i:nth-child(n+5):nth-child(-n+14) { background: linear-gradient(135deg, #fff, #ff9cc8); border-radius: 100% 0 100% 0; }
+/* 122 Alchymická dílna: lektvary v rozích pulzují, páry se vlní, z baněk stoupají bublinky */
+.hn-live-alchemy i:nth-child(1) { left: 14%; top: 12%; width: 32%; height: 34%; border-radius: 9999px; background: radial-gradient(closest-side, rgb(90 255 140 / 0.34), transparent); mix-blend-mode: screen; }
+.hn-live-alchemy i:nth-child(2) { left: 56%; top: 8%; width: 32%; height: 36%; border-radius: 9999px; background: radial-gradient(closest-side, rgb(190 100 255 / 0.36), transparent); mix-blend-mode: screen; }
+.hn-live-alchemy i:nth-child(3) { --hn-gem: rgb(80 255 140 / 0.75); left: 11%; top: 9%; width: 19%; margin: -9.5% 0 0 -9.5%; }
+.hn-live-alchemy i:nth-child(4) { --hn-gem: rgb(80 255 140 / 0.75); left: 91%; top: 9%; width: 19%; margin: -9.5% 0 0 -9.5%; }
+.hn-live-alchemy i:nth-child(5) { --hn-gem: rgb(80 255 140 / 0.75); left: 11%; top: 91%; width: 19%; margin: -9.5% 0 0 -9.5%; }
+.hn-live-alchemy i:nth-child(6) { --hn-gem: rgb(80 255 140 / 0.75); left: 91%; top: 91%; width: 19%; margin: -9.5% 0 0 -9.5%; }
+.hn-live-alchemy i:nth-child(7) { left: 25%; top: 40%; }
+.hn-live-alchemy i:nth-child(8) { left: 32%; top: 46%; }
+.hn-live-alchemy i:nth-child(9) { left: 20%; top: 44%; }
+.hn-live-alchemy i:nth-child(10) { left: 67%; top: 45%; }
+.hn-live-alchemy i:nth-child(11) { left: 74%; top: 42%; }
+.hn-live-alchemy i:nth-child(12) { left: 82%; top: 46%; }
+.hn-live-alchemy i:nth-child(13) { left: 50%; top: 52%; }
+.hn-live-alchemy i:nth-child(n+7):nth-child(-n+13) { background: #b8ffc8; box-shadow: 0 0 6px #4aff8a; }
+/* 123 Chrám slunce: paprsky se pomalu otáčí kolem slunce v bráně, modré kameny září, ve světle víří prach */
+.hn-live-temple i:nth-child(1) { left: 50%; top: 34.5%; width: 130%; aspect-ratio: 1; margin: -65% 0 0 -65%; border-radius: 9999px; background: repeating-conic-gradient(rgb(255 236 160 / 0.26) 0deg 5deg, transparent 5deg 20deg); -webkit-mask: radial-gradient(closest-side, transparent 14%, #000 32%, transparent 72%); mask: radial-gradient(closest-side, transparent 14%, #000 32%, transparent 72%); mix-blend-mode: screen; }
+.hn-live-temple i:nth-child(2) { --hn-gem: rgb(100 150 255 / 0.85); left: 7.6%; top: 5.3%; width: 13%; margin: -6.5% 0 0 -6.5%; }
+.hn-live-temple i:nth-child(3) { --hn-gem: rgb(100 150 255 / 0.85); left: 92.4%; top: 5.3%; width: 13%; margin: -6.5% 0 0 -6.5%; }
+.hn-live-temple i:nth-child(4) { --hn-gem: rgb(100 150 255 / 0.85); left: 7.6%; top: 94.7%; width: 13%; margin: -6.5% 0 0 -6.5%; }
+.hn-live-temple i:nth-child(5) { --hn-gem: rgb(100 150 255 / 0.85); left: 92.4%; top: 94.7%; width: 13%; margin: -6.5% 0 0 -6.5%; }
+.hn-live-temple i:nth-child(6) { left: 24%; top: 48%; }
+.hn-live-temple i:nth-child(7) { left: 34%; top: 54%; }
+.hn-live-temple i:nth-child(8) { left: 44%; top: 50%; }
+.hn-live-temple i:nth-child(9) { left: 57%; top: 52%; }
+.hn-live-temple i:nth-child(10) { left: 67%; top: 55%; }
+.hn-live-temple i:nth-child(11) { left: 77%; top: 47%; }
+.hn-live-temple i:nth-child(12) { left: 30%; top: 36%; }
+.hn-live-temple i:nth-child(13) { left: 70%; top: 34%; }
+.hn-live-temple i:nth-child(n+6):nth-child(-n+13) { background: #ffe9a0; box-shadow: 0 0 5px #ffc850; }
+/* 124 Cukrové království: lízátka se lesknou, na obloze se třpytí cukr, padají barevné posypky */
+.hn-live-candy i:nth-child(1) { --hn-gem: rgb(255 255 255 / 0.55); left: 12%; top: 7.5%; width: 17%; margin: -8.5% 0 0 -8.5%; }
+.hn-live-candy i:nth-child(2) { --hn-gem: rgb(255 255 255 / 0.55); left: 88%; top: 7.5%; width: 17%; margin: -8.5% 0 0 -8.5%; }
+.hn-live-candy i:nth-child(3) { --hn-gem: rgb(255 255 255 / 0.55); left: 12%; top: 88%; width: 17%; margin: -8.5% 0 0 -8.5%; }
+.hn-live-candy i:nth-child(4) { --hn-gem: rgb(255 255 255 / 0.55); left: 88%; top: 88%; width: 17%; margin: -8.5% 0 0 -8.5%; }
+.hn-live-candy i:nth-child(5) { left: 30%; top: 14%; }
+.hn-live-candy i:nth-child(6) { left: 44%; top: 20%; }
+.hn-live-candy i:nth-child(7) { left: 62%; top: 12%; }
+.hn-live-candy i:nth-child(8) { left: 70%; top: 22%; }
+.hn-live-candy i:nth-child(9) { left: 5%; top: 47%; }
+.hn-live-candy i:nth-child(10) { left: 95%; top: 58%; }
+.hn-live-candy i:nth-child(11) { left: 25%; top: 18%; }
+.hn-live-candy i:nth-child(12) { left: 40%; top: 10%; }
+.hn-live-candy i:nth-child(13) { left: 55%; top: 16%; }
+.hn-live-candy i:nth-child(14) { left: 74%; top: 12%; }
+.hn-live-candy i:nth-child(n+5):nth-child(-n+10) { background: #ffffff; }
+.hn-live-candy i:nth-child(n+11):nth-child(-n+14) { background: #ff7fb4; border-radius: 9999px; }
+.hn-live-candy i:nth-child(2n+11) { background: #7fe6c4; }
+/* 125 Brána světů: vír v bráně se otáčí, krystaly pulzují ledem a ohněm, vlevo stoupá mráz a vpravo jiskry */
+.hn-live-portal i:nth-child(1) { left: 50%; top: 39%; width: 56%; aspect-ratio: 1; margin: -28% 0 0 -28%; border-radius: 9999px; background: conic-gradient(rgb(120 250 245 / 0.5), transparent 70deg 110deg, rgb(205 160 255 / 0.5) 170deg, transparent 230deg 260deg, rgb(255 190 130 / 0.5) 310deg, transparent 350deg); -webkit-mask: radial-gradient(closest-side, transparent 56%, #000 76%, transparent 98%); mask: radial-gradient(closest-side, transparent 56%, #000 76%, transparent 98%); mix-blend-mode: screen; transform: scaleX(0.68) rotate(0); }
+.hn-live-portal i:nth-child(2) { --hn-gem: rgb(110 215 255 / 0.7); left: 8.5%; top: 7%; width: 20%; margin: -10% 0 0 -10%; }
+.hn-live-portal i:nth-child(3) { --hn-gem: rgb(255 160 80 / 0.7); left: 91.5%; top: 7%; width: 20%; margin: -10% 0 0 -10%; }
+.hn-live-portal i:nth-child(4) { --hn-gem: rgb(110 215 255 / 0.7); left: 8.5%; top: 92%; width: 20%; margin: -10% 0 0 -10%; }
+.hn-live-portal i:nth-child(5) { --hn-gem: rgb(255 160 80 / 0.7); left: 91.5%; top: 92%; width: 20%; margin: -10% 0 0 -10%; }
+.hn-live-portal i:nth-child(6) { --hn-gem: rgb(120 220 255 / 0.7); left: 9.5%; top: 63%; width: 20%; margin: -10% 0 0 -10%; }
+.hn-live-portal i:nth-child(7) { --hn-gem: rgb(255 140 50 / 0.7); left: 91.5%; top: 63%; width: 20%; margin: -10% 0 0 -10%; }
+.hn-live-portal i:nth-child(8) { left: 17%; top: 54%; }
+.hn-live-portal i:nth-child(9) { left: 24%; top: 46%; }
+.hn-live-portal i:nth-child(10) { left: 20%; top: 36%; }
+.hn-live-portal i:nth-child(11) { left: 77%; top: 54%; }
+.hn-live-portal i:nth-child(12) { left: 84%; top: 46%; }
+.hn-live-portal i:nth-child(13) { left: 80%; top: 36%; }
+.hn-live-portal i:nth-child(n+8):nth-child(-n+13) { background: #dff6ff; box-shadow: 0 0 6px #7fdcff; }
+.hn-live-portal i:nth-child(n+11) { background: #ffd08a; box-shadow: 0 0 6px #ff7a20; }
+/* 126 Noční karneval: žárovky v rámu blikají střídavě, světlo krouží po ruském kole, lampiony svítí, padají konfety */
+.hn-live-fair i:nth-child(1) { inset: 0; background: radial-gradient(circle at 5% 22.2%, rgb(255 244 200 / 0.95) 0 0.9%, rgb(255 205 100 / 0.5) 1.6%, transparent 3.6%), radial-gradient(circle at 94.8% 22.2%, rgb(255 244 200 / 0.95) 0 0.9%, rgb(255 205 100 / 0.5) 1.6%, transparent 3.6%), radial-gradient(circle at 5% 35.6%, rgb(255 244 200 / 0.95) 0 0.9%, rgb(255 205 100 / 0.5) 1.6%, transparent 3.6%), radial-gradient(circle at 94.8% 35.6%, rgb(255 244 200 / 0.95) 0 0.9%, rgb(255 205 100 / 0.5) 1.6%, transparent 3.6%), radial-gradient(circle at 5% 70.9%, rgb(255 244 200 / 0.95) 0 0.9%, rgb(255 205 100 / 0.5) 1.6%, transparent 3.6%), radial-gradient(circle at 94.8% 70.9%, rgb(255 244 200 / 0.95) 0 0.9%, rgb(255 205 100 / 0.5) 1.6%, transparent 3.6%); mix-blend-mode: screen; }
+.hn-live-fair i:nth-child(2) { inset: 0; background: radial-gradient(circle at 5% 28.9%, rgb(255 244 200 / 0.95) 0 0.9%, rgb(255 205 100 / 0.5) 1.6%, transparent 3.6%), radial-gradient(circle at 94.8% 28.9%, rgb(255 244 200 / 0.95) 0 0.9%, rgb(255 205 100 / 0.5) 1.6%, transparent 3.6%), radial-gradient(circle at 5% 64.4%, rgb(255 244 200 / 0.95) 0 0.9%, rgb(255 205 100 / 0.5) 1.6%, transparent 3.6%), radial-gradient(circle at 94.8% 64.4%, rgb(255 244 200 / 0.95) 0 0.9%, rgb(255 205 100 / 0.5) 1.6%, transparent 3.6%), radial-gradient(circle at 5% 77.8%, rgb(255 244 200 / 0.95) 0 0.9%, rgb(255 205 100 / 0.5) 1.6%, transparent 3.6%), radial-gradient(circle at 94.8% 77.8%, rgb(255 244 200 / 0.95) 0 0.9%, rgb(255 205 100 / 0.5) 1.6%, transparent 3.6%); mix-blend-mode: screen; }
+.hn-live-fair i:nth-child(3) { left: 17.6%; top: 37.5%; width: 30%; aspect-ratio: 1; margin: -15% 0 0 -15%; border-radius: 9999px; background: repeating-conic-gradient(rgb(255 226 240 / 0.6) 0deg 6deg, transparent 12deg 40deg, rgb(150 230 255 / 0.5) 45deg); -webkit-mask: radial-gradient(closest-side, transparent 12%, #000 30%, #000 92%, transparent); mask: radial-gradient(closest-side, transparent 12%, #000 30%, #000 92%, transparent); mix-blend-mode: screen; opacity: 0.6; }
+.hn-live-fair i:nth-child(4) { --hn-gem: rgb(80 245 225 / 0.7); left: 16.5%; top: 20.5%; width: 13%; margin: -6.5% 0 0 -6.5%; }
+.hn-live-fair i:nth-child(5) { --hn-gem: rgb(255 90 150 / 0.7); left: 27%; top: 18.6%; width: 13%; margin: -6.5% 0 0 -6.5%; }
+.hn-live-fair i:nth-child(6) { --hn-gem: rgb(255 214 110 / 0.7); left: 83%; top: 20.5%; width: 13%; margin: -6.5% 0 0 -6.5%; }
+.hn-live-fair i:nth-child(7) { --hn-gem: rgb(255 90 150 / 0.7); left: 73%; top: 18.6%; width: 13%; margin: -6.5% 0 0 -6.5%; }
+.hn-live-fair i:nth-child(8) { left: 7.5%; top: 5.6%; }
+.hn-live-fair i:nth-child(9) { left: 92.5%; top: 5.6%; }
+.hn-live-fair i:nth-child(10) { left: 7.5%; top: 94%; }
+.hn-live-fair i:nth-child(11) { left: 92.5%; top: 94%; }
+.hn-live-fair i:nth-child(12) { left: 34%; top: 14%; }
+.hn-live-fair i:nth-child(13) { left: 46%; top: 10%; }
+.hn-live-fair i:nth-child(14) { left: 58%; top: 15%; }
+.hn-live-fair i:nth-child(15) { left: 68%; top: 9%; }
+.hn-live-fair i:nth-child(n+8):nth-child(-n+11) { background: #fff6d0; }
+.hn-live-fair i:nth-child(n+12):nth-child(-n+15) { background: #ffd23e; }
+.hn-live-fair i:nth-child(2n+12) { background: #ff6f9e; }
+@media (prefers-reduced-motion: no-preference) {
+    .hn-live-isles i:nth-child(1) { animation: hnSpin 90s linear infinite; }
+    .hn-live-sunken i:nth-child(1) { animation: hnMegaSway 6s ease-in-out infinite alternate; }
+    .hn-live-sunken i:nth-child(2) { animation: hnMegaSway 6s ease-in-out infinite alternate; }
+    .hn-live-sunken i:nth-child(3) { animation: hnMegaSway 6s ease-in-out infinite alternate; }
+    .hn-live-clock i:nth-child(1) { animation: hnSpin 8s linear infinite; }
+    .hn-live-library i:nth-child(1) { animation: hnPulse 5s ease-in-out infinite alternate; }
+    .hn-live-sakura i:nth-child(1) { animation: hnPulse 5s ease-in-out infinite alternate; }
+    .hn-live-alchemy i:nth-child(1) { animation: hnMegaSway 7s ease-in-out infinite alternate; }
+    .hn-live-alchemy i:nth-child(2) { animation: hnMegaSway 8s ease-in-out -3s infinite alternate; }
+    .hn-live-temple i:nth-child(1) { animation: hnSpin 80s linear infinite; }
+    .hn-live-portal i:nth-child(1) { animation: hnMegaVortex 14s linear infinite; }
+    .hn-live-fair i:nth-child(1) { animation: hnMegaBlink 1.8s ease-in-out infinite alternate; }
+    .hn-live-fair i:nth-child(2) { animation: hnMegaBlink 1.8s ease-in-out -1.8s infinite alternate; }
+    .hn-live-fair i:nth-child(3) { animation: hnSpin 24s linear infinite; }
+    .hn-live-dragon i:nth-child(n+1):nth-child(-n+6),
+    .hn-live-isles i:nth-child(n+2):nth-child(-n+5),
+    .hn-live-sunken i:nth-child(n+4):nth-child(-n+7),
+    .hn-live-clock i:nth-child(n+2):nth-child(-n+6),
+    .hn-live-shroom i:nth-child(n+1):nth-child(-n+8),
+    .hn-live-library i:nth-child(n+2):nth-child(-n+8),
+    .hn-live-sakura i:nth-child(n+2):nth-child(-n+4),
+    .hn-live-alchemy i:nth-child(n+3):nth-child(-n+6),
+    .hn-live-temple i:nth-child(n+2):nth-child(-n+5),
+    .hn-live-candy i:nth-child(n+1):nth-child(-n+4),
+    .hn-live-portal i:nth-child(n+2):nth-child(-n+7),
+    .hn-live-fair i:nth-child(n+4):nth-child(-n+7) { animation: hnGemPulse 2.8s ease-in-out infinite alternate; }
+    .hn-live-dragon i:nth-child(n+1):nth-child(-n+6):nth-child(2n),
+    .hn-live-isles i:nth-child(n+2):nth-child(-n+5):nth-child(2n),
+    .hn-live-sunken i:nth-child(n+4):nth-child(-n+7):nth-child(2n),
+    .hn-live-clock i:nth-child(n+2):nth-child(-n+6):nth-child(2n),
+    .hn-live-shroom i:nth-child(n+1):nth-child(-n+8):nth-child(2n),
+    .hn-live-library i:nth-child(n+2):nth-child(-n+8):nth-child(2n),
+    .hn-live-sakura i:nth-child(n+2):nth-child(-n+4):nth-child(2n),
+    .hn-live-alchemy i:nth-child(n+3):nth-child(-n+6):nth-child(2n),
+    .hn-live-temple i:nth-child(n+2):nth-child(-n+5):nth-child(2n),
+    .hn-live-candy i:nth-child(n+1):nth-child(-n+4):nth-child(2n),
+    .hn-live-portal i:nth-child(n+2):nth-child(-n+7):nth-child(2n),
+    .hn-live-fair i:nth-child(n+4):nth-child(-n+7):nth-child(2n) { animation-delay: -1.4s; }
+    .hn-live-dragon i:nth-child(n+1):nth-child(-n+6):nth-child(3n),
+    .hn-live-isles i:nth-child(n+2):nth-child(-n+5):nth-child(3n),
+    .hn-live-sunken i:nth-child(n+4):nth-child(-n+7):nth-child(3n),
+    .hn-live-clock i:nth-child(n+2):nth-child(-n+6):nth-child(3n),
+    .hn-live-shroom i:nth-child(n+1):nth-child(-n+8):nth-child(3n),
+    .hn-live-library i:nth-child(n+2):nth-child(-n+8):nth-child(3n),
+    .hn-live-sakura i:nth-child(n+2):nth-child(-n+4):nth-child(3n),
+    .hn-live-alchemy i:nth-child(n+3):nth-child(-n+6):nth-child(3n),
+    .hn-live-temple i:nth-child(n+2):nth-child(-n+5):nth-child(3n),
+    .hn-live-candy i:nth-child(n+1):nth-child(-n+4):nth-child(3n),
+    .hn-live-portal i:nth-child(n+2):nth-child(-n+7):nth-child(3n),
+    .hn-live-fair i:nth-child(n+4):nth-child(-n+7):nth-child(3n) { animation-delay: -0.7s; animation-duration: 3.6s; }
+    .hn-live-dragon i:nth-child(n+13):nth-child(-n+14),
+    .hn-live-isles i:nth-child(n+6):nth-child(-n+13),
+    .hn-live-clock i:nth-child(n+7):nth-child(-n+12),
+    .hn-live-candy i:nth-child(n+5):nth-child(-n+10),
+    .hn-live-fair i:nth-child(n+8):nth-child(-n+11) { animation: hnGlint 2.4s ease-in-out infinite alternate; }
+    .hn-live-dragon i:nth-child(n+13):nth-child(-n+14):nth-child(2n),
+    .hn-live-isles i:nth-child(n+6):nth-child(-n+13):nth-child(2n),
+    .hn-live-clock i:nth-child(n+7):nth-child(-n+12):nth-child(2n),
+    .hn-live-candy i:nth-child(n+5):nth-child(-n+10):nth-child(2n),
+    .hn-live-fair i:nth-child(n+8):nth-child(-n+11):nth-child(2n) { animation-delay: -1s; animation-duration: 1.8s; }
+    .hn-live-dragon i:nth-child(n+13):nth-child(-n+14):nth-child(3n),
+    .hn-live-isles i:nth-child(n+6):nth-child(-n+13):nth-child(3n),
+    .hn-live-clock i:nth-child(n+7):nth-child(-n+12):nth-child(3n),
+    .hn-live-candy i:nth-child(n+5):nth-child(-n+10):nth-child(3n),
+    .hn-live-fair i:nth-child(n+8):nth-child(-n+11):nth-child(3n) { animation-delay: -1.9s; animation-duration: 3.1s; }
+    .hn-live-dragon i:nth-child(n+7):nth-child(-n+12),
+    .hn-live-sunken i:nth-child(n+8):nth-child(-n+14),
+    .hn-live-shroom i:nth-child(n+9):nth-child(-n+14),
+    .hn-live-library i:nth-child(n+9):nth-child(-n+11),
+    .hn-live-alchemy i:nth-child(n+7):nth-child(-n+13),
+    .hn-live-temple i:nth-child(n+6):nth-child(-n+13),
+    .hn-live-portal i:nth-child(n+8):nth-child(-n+13) { animation: hnMegaRise 6s linear infinite; }
+    .hn-live-dragon i:nth-child(n+7):nth-child(-n+12):nth-child(2n),
+    .hn-live-sunken i:nth-child(n+8):nth-child(-n+14):nth-child(2n),
+    .hn-live-shroom i:nth-child(n+9):nth-child(-n+14):nth-child(2n),
+    .hn-live-library i:nth-child(n+9):nth-child(-n+11):nth-child(2n),
+    .hn-live-alchemy i:nth-child(n+7):nth-child(-n+13):nth-child(2n),
+    .hn-live-temple i:nth-child(n+6):nth-child(-n+13):nth-child(2n),
+    .hn-live-portal i:nth-child(n+8):nth-child(-n+13):nth-child(2n) { animation-delay: -3s; animation-duration: 7s; }
+    .hn-live-dragon i:nth-child(n+7):nth-child(-n+12):nth-child(3n),
+    .hn-live-sunken i:nth-child(n+8):nth-child(-n+14):nth-child(3n),
+    .hn-live-shroom i:nth-child(n+9):nth-child(-n+14):nth-child(3n),
+    .hn-live-library i:nth-child(n+9):nth-child(-n+11):nth-child(3n),
+    .hn-live-alchemy i:nth-child(n+7):nth-child(-n+13):nth-child(3n),
+    .hn-live-temple i:nth-child(n+6):nth-child(-n+13):nth-child(3n),
+    .hn-live-portal i:nth-child(n+8):nth-child(-n+13):nth-child(3n) { animation-delay: -4.6s; animation-duration: 8.5s; }
+    .hn-live-sakura i:nth-child(n+5):nth-child(-n+14),
+    .hn-live-candy i:nth-child(n+11):nth-child(-n+14),
+    .hn-live-fair i:nth-child(n+12):nth-child(-n+15) { animation: hnMegaFall 9s linear infinite; }
+    .hn-live-sakura i:nth-child(n+5):nth-child(-n+14):nth-child(2n),
+    .hn-live-candy i:nth-child(n+11):nth-child(-n+14):nth-child(2n),
+    .hn-live-fair i:nth-child(n+12):nth-child(-n+15):nth-child(2n) { animation-delay: -4s; animation-duration: 7.5s; }
+    .hn-live-sakura i:nth-child(n+5):nth-child(-n+14):nth-child(3n),
+    .hn-live-candy i:nth-child(n+11):nth-child(-n+14):nth-child(3n),
+    .hn-live-fair i:nth-child(n+12):nth-child(-n+15):nth-child(3n) { animation-delay: -6.5s; animation-duration: 11s; }
+}
+@keyframes hnMegaRise { 0% { transform: translate(0, 0); opacity: 0; } 15% { opacity: 1; } 55% { transform: translate(180%, -900%); opacity: 0.9; } 100% { transform: translate(-120%, -1900%); opacity: 0; } }
+@keyframes hnMegaFall { 0% { transform: translate(0, -500%) rotate(0); opacity: 0; } 12% { opacity: 0.95; } 50% { transform: translate(260%, 800%) rotate(220deg); } 85% { opacity: 0.9; } 100% { transform: translate(-120%, 2300%) rotate(480deg); opacity: 0; } }
+@keyframes hnMegaSway { from { transform: rotate(-7deg) scaleX(0.9); opacity: 0.35; } to { transform: rotate(7deg) scaleX(1.15); opacity: 0.9; } }
+@keyframes hnMegaBlink { 0%, 30% { opacity: 0.1; } 70%, 100% { opacity: 1; } }
+@keyframes hnMegaVortex { from { transform: scaleX(0.68) rotate(360deg); } to { transform: scaleX(0.68) rotate(0); } }
 /* ===== Luxusní (docs/SOVICKA.md oddíl 24, 6. 12. 2026): nejvyšší skupina, deset materiálů (nest-card-luxus.js) =====
    Štítek: šampaňský kovový přechod s tmavým písmem. Rub: černý klavírní lak se zlatými vločkami (docs/OBRAZKY.md č. 2016) s pomalým
    třpytem. Odhalení je schválně střídmé: bez paprsků, deště a stoupajících jisker; při otočení karta potichu ztmavne (.hn-reveal-hush)
