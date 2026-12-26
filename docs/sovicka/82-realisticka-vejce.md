@@ -233,7 +233,7 @@ XL 1,1 (nad 60 mm). Obrázky mají vejce vždy stejně velké, měřítko přid�
 
 #### Karta vejce
 
-- Karty vajec (oddíl 30) dál jen u vzácných vajec. Přírodní vejce má v kartě „Přírodní“ a obecnou větu (zajímavost skupiny až po vylíhnutí), nabarvené dnešní vzhled.
+- Karty vajec (oddíl 30) dřív jen u vzácných vajec, od 26. 12. 2026 u všech. Přírodní vejce má v kartě „Přírodní“ a obecnou větu (zajímavost skupiny až po vylíhnutí), nabarvené dnešní vzhled.
 - Po vylíhnutí karta přidá skutečný rozměr, snůšku, dobu sezení a fakt o druhu (tabulka `REAL_EGGS`). Fakta se před zapojením ověří
   ve dvou zdrojích.
 

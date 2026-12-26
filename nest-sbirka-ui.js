@@ -882,7 +882,7 @@
                 const keep = () => { const seen = see(load()); if (seen.ok) save(seen.state); };
                 if (typeof requestIdleCallback === 'function') requestIdleCallback(keep, { timeout: 700 }); else setTimeout(keep, 300);
             };
-            const title = opts.title || (kind === 'e' ? 'Karta vzácného vejce' : kind ? 'Karta fáze' : 'Nová karta');
+            const title = opts.title || (kind === 'e' ? 'Karta vejce' : kind ? 'Karta fáze' : 'Nová karta');
             const kindText = kind ? extraTitle(ev) : '';
             const overlay = dialog(lux ? 'Luxusní karta' : title, CardsUi.revealHtml({ name: data.name, roll, styles: Card.CARD_STYLES, chance, logo: 'icons/logo.webp', intro: opts.intro || '', kindText, note }), (event) => {
                 const flip = event.target.closest('[data-reveal-flip]');

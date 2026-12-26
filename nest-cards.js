@@ -401,7 +401,7 @@
     const KINDS = ['d', 'g', 'm'];
     // Klíč nabídky na burze (oddíl 34), stejný tvar jako v nest.js GIFT_KEY
     const MARKET_KEY = /^[a-z0-9-]{1,60}$/;
-    // Karty navíc u tvora (c.ke, oddíl 30): e = karta vzácného vejce, f1–f4 = karta fáze před dospělostí (holátko až dospívající)
+    // Karty navíc u tvora (c.ke, oddíl 30): e = karta vejce, f1–f4 = karta fáze před dospělostí (holátko až dospívající)
     const EXTRA_KINDS = ['e', 'f1', 'f2', 'f3', 'f4'];
     const ALL_KINDS = [...EXTRA_KINDS, ...KINDS];
 
@@ -679,8 +679,8 @@
     // ----- Karty vajec a fází (oddíl 30) -----
     // Vzácnost vejce pro tabulku šancí: vzácné vejce jako vzácná sova, super vejce jako super tvor, legendární vejce (pták Noh, hipogryf, krtník)
     // jako super tvor ve vzácné barvě
-    const eggClass = (eggTier, legend = false) => (eggTier !== 'super' ? 'sovaVzacna' : legend ? 'barva' : 'super');
-    const EGG_CLASS_NAME = { sovaVzacna: 'Vzácné vejce', super: 'Super vzácné vejce', barva: 'Legendární vejce' };
+    const eggClass = (eggTier, legend = false) => (eggTier === 'bezne' ? 'sova' : eggTier !== 'super' ? 'sovaVzacna' : legend ? 'barva' : 'super');
+    const EGG_CLASS_NAME = { sova: 'Běžné vejce', sovaVzacna: 'Vzácné vejce', super: 'Super vzácné vejce', barva: 'Legendární vejce' };
     // Karta vejce losuje většinou z vaječných stylů (EGG_POOL), výjimečně z běžných stylů karet. Vaječné styly začínají Obyčejnou,
     // proto se v jejich sadě šance Základní přičte Obyčejné. Od rozšíření 6. 12. 2026 mají vaječné styly všechny vzácnosti od Obyčejné
     // po Luxusní; kdyby tabulka některou vzácnost vyprázdnila, los té vzácnosti vezme běžné styly karet (rollExtra).

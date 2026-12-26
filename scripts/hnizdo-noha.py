@@ -95,7 +95,7 @@ def work(job):
         Image.fromarray(np.clip(np.dstack([rgb, alpha]) * 255, 0, 255).astype('uint8')).save(f'{folder}/hnizdo-{name}-{phase}-kridla{col}.webp', quality=88)
     full = np.maximum(body, warp((scene * poly)[..., None], how)[..., 0])
     white = np.full((512, 512, 3), 255, 'uint8')
-    Image.fromarray(np.dstack([white, np.clip(full * 255, 0, 255).astype('uint8')])).save(f'{OUT}/hnizdo-{name}-{phase}-kridla-scena.webp', quality=88)
+    Image.fromarray(np.dstack([white, np.clip(full * 255, 0, 255).astype('uint8')])).save(f'{OUT}/hnizdo-{name}-{phase}-kridla-scena.webp', lossless=True, quality=100, method=4)
     return len(files)
 
 

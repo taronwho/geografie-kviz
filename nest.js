@@ -4534,7 +4534,7 @@
         for (let i = 0; i < 4; i++) { tail += SERIAL_ABC[h % SERIAL_ABC.length]; h = Math.floor(h / SERIAL_ABC.length); }
         const sp = c.hatched && c.sp ? SPECIES[c.sp] : null;
         return {
-            id, ck: 'e', name: eggName(c), species: tierWord, short: 'Vejce', latin: '', kind: '', fem: false, tier: tier === 'super' ? 'super' : 'vzacne',
+            id, ck: 'e', name: eggName(c), species: tierWord, short: 'Vejce', latin: '', kind: '', fem: false, tier,
             tierWord, legend, phase: 0, phaseName: 'Vejce', adult: false, look: '', art, cut: maskArt(art), tints: eggLayers(view), pose: {}, eyes: '', wink: '', wings: '',
             color: null, hatched: roll.d, serial: `VEJ-${roll.d.slice(2, 4)}-${tail}`, ordinal: ordinalOf(state, id) || hatchOrder(state).length + 1,
             personality: '', persText: '', traits: { m: 0, o: 0, h: 0, p: 0 }, talent: null, obor: null, obory: [], sentence: null, fact, sign: null,

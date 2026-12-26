@@ -23,7 +23,7 @@
     // Štítek vzácnosti stylu (barva vzácnosti, tmavé písmo: čitelné světle i tmavě)
     const chip = (tier, extra = '') => `<span data-tier="${esc(tier)}" class="hn-tier hn-tier-${esc(tier)} inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-[10.5px] font-black leading-none ${extra}">${esc(Cards.tierName(tier))}</span>`;
     const styleName = (styles, id) => (styles[id] ? styles[id].name : id);
-    // Karta vejce a karty fází (oddíl 30): e = vzácné vejce v hnízdě, f1–f4 = uložená karta fáze (název fáze dodá nest-ui.js)
+    // Karta vejce a karty fází (oddíl 30): e = vejce v hnízdě, f1–f4 = uložená karta fáze (název fáze dodá nest-ui.js)
     const KIND_TEXT = { d: 'Karta za dospělost', g: 'První karta tvora', m: 'Karta navíc', x: 'Luxusní karta', e: 'Karta vejce', f1: 'Karta fáze', f2: 'Karta fáze', f3: 'Karta fáze', f4: 'Karta fáze' };
     const plural = (n, one, few, many) => `${n} ${n === 1 ? one : n >= 2 && n <= 4 ? few : many}`;
 

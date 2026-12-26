@@ -1,4 +1,9 @@
-## 30. Karty vzácných vajec a karty fází (1. 12. 2026)
+## 30. Karty vajec a karty fází (1. 12. 2026)
+
+> **Od 26. 12. 2026 (přání uživatele) dostane kartu každé vejce, i běžné** (`EGG_CARD_TIERS` v `nest-karty.js`). Běžné vejce losuje se
+> šancemi běžné sovy (třída `sova`, v okně Šance „Běžné vejce“), jinak platí vše níž: odhalení, leštění, album, pojistka. Vejce, které
+> už v hnízdě leží, kartu dostane při příštím otevření Hnízda. Tvorům, kteří se z běžného vejce vylíhli dřív, se karta nedoplňuje.
+> Nadpis okna je „Karta vejce“. Druh se do vylíhnutí neprozradí.
 
 Rozhodnutí hráče (závazné): vzácná vejce dostanou vlastní sběratelskou kartu a mladý tvor si v každém věku může jednou uložit kartu
 fáze; v albu leží karty jednoho tvora u sebe jako řada vývoje. (Logika `nest-cards.js` `EGG_STYLE_TIER`, `rollExtra`, `eggChances`,
@@ -10,7 +15,7 @@ obrázky `docs/OBRAZKY.md` oddíl 60; testy `tests/nest-karty.test.js`, `tests/e
 - **Karta vejce**: jakmile v hnízdě (v dubu, lípě, skále) nebo ve Vánočním krmítku leží vzácné nebo super vzácné vejce (i legendární
   Balvanové, Peřité a Hrbolaté a vzácná vejce, ze kterých se líhnou ptáci), dostane kartu (`c.ke.e`) a ta se odhalí stejně jako karta tvora:
   přilétne rubem, třese se a září v barvě vzácnosti a otočí se (nadpis okna „Karta vzácného vejce“, nad kartou „Karta vejce: Modré
-  vzácné vejce“). Běžná vejce kartu nedostávají, vejce ve skladu až v hnízdě. Po vylíhnutí karta zůstane jako památka: na kartě i v okně
+  vzácné vejce“). Vejce ve skladu dostane kartu až v hnízdě. Po vylíhnutí karta zůstane jako památka: na kartě i v okně
   je „Vylíhl se z něj Uhlík.“, do vylíhnutí jen „Co se z něj vylíhne?“ a druh se neprozradí. Na kartě je jméno vejce, vzácnost vejce,
   odkdy leží v hnízdě, popis (u super vejce jeho popis, u vzácného tvar a vzor) a číslo `VEJ-RR-XXXX`. Vzácné vejce se na kartě
   přebarví stejně jako ve hře (vrstvy skořápky a vzoru v hard-light).
