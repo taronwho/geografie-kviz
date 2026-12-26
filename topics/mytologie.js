@@ -224,7 +224,7 @@
             return [
                 step(attributeFacts(item), 'oblast a symboly', 'sparkles'),
                 step(familyFacts(item, family), `rodina v ${sideLabel(f(item).cpk)} mytologii`, 'users'),
-                step([{ label: 'Začíná na', value: `${answer.charAt(0)}…` }, { label: 'Počet písmen', value: String(answer.replace(/\s/g, '').length) }], 'první písmeno', 'type')
+                step([{ label: 'Začíná na', value: answer.charAt(0) }, { label: 'Počet písmen', value: String(answer.replace(/\s/g, '').length) }], 'první písmeno', 'type')
             ];
         }
         if (type === 'myth') {
@@ -322,7 +322,7 @@
     // U světců první písmeno jména za „Svatý“ (všechny možnosti začínají stejně)
     const nameShapeHint = (item) => {
         const saint = /^(Svat[ýáí]) (\p{L})/u.exec(item.n);
-        if (saint) return step([{ label: 'Jméno', value: `${saint[1]} ${saint[2].toUpperCase()}…` }], 'první písmeno', 'type');
+        if (saint) return step([{ label: 'Jméno', value: `${saint[1]} ${saint[2].toUpperCase()}.` }], 'první písmeno', 'type');
         const words = item.n.trim().split(/\s+/).length;
         return step([{ label: 'Název', value: `${words} ${words === 1 ? 'slovo' : words < 5 ? 'slova' : 'slov'}, začíná na ${item.n.charAt(0).toUpperCase()}` }], 'tvar názvu', 'type');
     };

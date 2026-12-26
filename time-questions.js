@@ -1032,8 +1032,42 @@
         const fallback = box.nextElementSibling;
         if (fallback && fallback.hasAttribute('data-time-nophoto')) fallback.classList.replace('hidden', 'contents');
     };
+    // Možnosti s dlouhým slovem (Rabíndranáth, Elektromagnetická): vedle miniatury se na úzkém displeji nevejde a rozdělilo by se uprostřed.
+    // Vezme se první krok, ve kterém se celé vejde každé slovo všech čtyř možností, takže vypadají vždy stejně: 0 = miniatura vedle textu,
+    // 1 = miniatura nad textem, 2 až 4 = totéž menším písmem (vzhled kroků je v src/input.css u [data-krok]). Měří se skutečná šířka
+    // řádků bez dělení slov (na setiny px, celá čísla scrollWidth nestačí), takže platí pro každou šířku displeje i velikost písma v systému
+    const CHOICE_STEPS = 5;
+    const wordFits = (box) => {
+        const range = document.createRange();
+        range.selectNodeContents(box);
+        const width = box.getBoundingClientRect().width + 0.02;
+        return Array.from(range.getClientRects()).every(rect => rect.width <= width);
+    };
+    const fitChoices = (group) => {
+        const boxes = Array.from(group.querySelectorAll('[data-choice-text]'));
+        if (!boxes.length || !group.clientWidth) return;
+        group.classList.add('cas-mereni');
+        for (let step = 0; step < CHOICE_STEPS; step++) {
+            group.dataset.krok = String(step);
+            if (boxes.every(wordFits)) break;
+        }
+        group.classList.remove('cas-mereni');
+    };
+    // Po otočení telefonu (jiná šířka) a po načtení písma se přeměří
+    const watchChoices = (group) => {
+        fitChoices(group);
+        if (typeof document !== 'undefined' && document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(() => { if (group.isConnected) fitChoices(group); });
+        if (typeof ResizeObserver !== 'function') return;
+        let width = group.clientWidth;
+        new ResizeObserver(() => {
+            if (group.clientWidth === width) return;
+            width = group.clientWidth;
+            fitChoices(group);
+        }).observe(group);
+    };
     const mount = (rootElement) => {
         if (!rootElement) return;
+        rootElement.querySelectorAll('[data-time-choices]').forEach(watchChoices);
         const thumbs = Array.from(rootElement.querySelectorAll('[data-time-photo]'));
         thumbs.forEach(element => { if (element.dataset.timePhoto) showPhoto(element, element.dataset.timePhoto); });
         const Source = typeof self !== 'undefined' ? self.MudrlantPhotoSource : null;

@@ -36,7 +36,7 @@
         // Hnízdo (app.js dnesExtrasHtml): řádek #nest-row, na nízké obrazovce čip; nový hráč ho ještě nemá (nabídka vejce přijde po pár dnech hraní),
         // pak se krok vynechá a nepočítá (hidden)
         { id: 'nest', phase: 'tour', owl: 'sova-vitej', mode: 'info', skippable: true, target: '#nest-row', alt: '[data-nest-chip]', title: 'Hnízdo', text: 'Tady se staráš o sovičku z vejce. Stačí jedna krátká návštěva denně.', wait: 'Chvilku', waitLong: TOUR_WAIT },
-        { id: 'play', phase: 'tour', owl: 'sova-vitej', mode: 'info', target: '[data-nav="hrat"]', title: 'Hrát', text: 'Volná hra podle chuti: Mix, 14 témat, Bleskovka, Přežití a Učení.', wait: 'Chvilku', waitLong: TOUR_WAIT },
+        { id: 'play', phase: 'tour', owl: 'sova-vitej', mode: 'info', target: '[data-nav="hrat"]', title: 'Hrát', text: 'Volná hra podle chuti: Mix, 16 témat, Bleskovka, Přežití a Učení.', wait: 'Chvilku', waitLong: TOUR_WAIT },
         { id: 'multi', phase: 'tour', owl: 'sova-vyzva', mode: 'info', target: '[data-nav="souperi"]', title: 'Soupeři', text: 'Výzvy s kamarády, turnaje, Dobývání a skupiny. Chce to přihlášení přes Google.', wait: TOUR_WAIT, waitLong: TOUR_WAIT, skippable: true },
         { id: 'progress', phase: 'tour', owl: 'sova-vitej', mode: 'info', target: '[data-nav="postup"]', title: 'Postup', text: 'Tvoje úroveň, odznaky, sezóna a cíle týdne.', wait: 'Chvilku', waitLong: TOUR_WAIT },
         { id: 'settings', phase: 'tour', owl: 'sova-vitej', mode: 'info', target: '[data-nav="ja"]', title: 'Já', text: 'Tady oblékneš Mudrlanta, nastavíš hru a přihlásíš se.', wait: 'Chvilku', waitLong: TOUR_WAIT },

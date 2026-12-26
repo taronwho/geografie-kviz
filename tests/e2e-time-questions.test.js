@@ -208,6 +208,62 @@ test('Časové souvislosti v prohlížeči', { skip: !chromium && 'Playwright ne
         }
     });
 
+    // Dlouhé slovo ve jméně nebo popisu (Rabíndranáth, Elektromagnetická) se vedle miniatury nerozdělí: všechny čtyři možnosti dostanou stejný
+    // krok (data-krok). Možnosti jsou pevně dané, ať to nezáleží na náhodně vybrané otázce
+    await t.test('dlouhá slova v možnostech s obrázkem: žádné se nerozdělí, všechny čtyři možnosti vypadají stejně, bez posouvání (360×640, 320×568, 390×780)', async () => {
+        const index = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/souvislosti.json'), 'utf8'));
+        const entries = [...index.people, ...index.dated].map(entry => ({ label: entry.t || entry.n, detail: [entry.ty, entry.by].filter(Boolean).join(' · ') }));
+        const longest = (text) => Math.max(0, ...text.split(/[\s\-–·/]+/).map(word => [...word].length));
+        const top = (key) => [...entries].sort((x, y) => longest(y[key]) - longest(x[key]) || y[key].length - x[key].length);
+        const names = top('label');
+        const details = top('detail');
+        const short = { label: 'Homér', detail: 'básník' };
+        // Čtyři nejdelší slova pohromadě, jedno dlouhé mezi krátkými, nejdelší popisy a případ, na kterém test 26. 12. 2026 napoprvé spadl
+        const sets = [[{ label: 'Rabíndranáth Thákur', detail: 'spisovatel' }, short, short, short], [names[0], short, short, short]];
+        for (let i = 0; i < 24; i += 4) sets.push(names.slice(i, i + 4));
+        for (let i = 0; i < 8; i += 4) sets.push(details.slice(i, i + 4));
+        for (const [width, height, colorScheme] of [[360, 640, 'light'], [320, 568, 'dark'], [390, 780, 'light']]) {
+            const { context, tab, problems } = await open({ width, height, colorScheme, topic: 'literatura', categories: ['spisovatele'], force: 'born' });
+            const { data } = await session(tab);
+            assert.ok(data.time.rows.filter(row => row.photo).length > 1, 'otázka s obrázky');
+            for (const [number, set] of sets.entries()) {
+                const look = await tab.evaluate((choices) => {
+                    const boxes = [...document.querySelectorAll('[data-time-choices] [data-choice-text]')];
+                    boxes.forEach((box, at) => {
+                        box.textContent = choices[at].label;
+                        const detail = document.createElement('span');
+                        detail.className = 'mt-0.5 block text-[11px] font-semibold leading-tight text-slate-500 dark:text-slate-300';
+                        detail.textContent = choices[at].detail;
+                        box.append(detail);
+                    });
+                    window.MudrlantTime.mount(document.getElementById('app-content'));
+                    const split = [];
+                    const walker = document.createTreeWalker(document.querySelector('[data-time-choices]'), NodeFilter.SHOW_TEXT);
+                    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+                        for (const match of node.textContent.matchAll(/[^\s\-–·/[\]]{4,}/gu)) {
+                            const range = document.createRange();
+                            range.setStart(node, match.index);
+                            range.setEnd(node, match.index + match[0].length);
+                            if (new Set([...range.getClientRects()].filter(rect => rect.width > 0).map(rect => Math.round(rect.top))).size > 1) split.push(match[0]);
+                        }
+                    }
+                    const buttons = [...document.querySelectorAll('[data-time-choices] > button')];
+                    const styles = new Set(buttons.map(button => `${getComputedStyle(button).flexDirection} ${getComputedStyle(button).fontSize}`));
+                    const wide = boxes.filter(box => box.getBoundingClientRect().right > box.closest('button').getBoundingClientRect().right).length;
+                    return { split, styles: [...styles], wide, step: document.querySelector('[data-time-choices]').dataset.krok };
+                }, set);
+                const what = `${width}×${height}, ${set.map(item => item.label).join(' | ')} (krok ${look.step})`;
+                assert.deepEqual(look.split, [], `rozdělené slovo: ${what}`);
+                assert.equal(look.styles.length, 1, `stejný vzhled všech možností: ${what}`);
+                assert.equal(look.wide, 0, `text v tlačítku: ${what}`);
+                if (height > 600) assert.ok(await tab.evaluate(() => { const content = document.getElementById('app-content'); return content.scrollHeight - content.clientHeight; }) <= 1, `bez posouvání: ${what}`);
+                if (number < 3) await shot(tab, `cas-dlouhe-${number}-${width}-${colorScheme}`);
+            }
+            assert.deepEqual(problems, []);
+            await context.close();
+        }
+    });
+
     await t.test('ve variantě psaní jsou u Časových souvislostí možnosti (body jako u psaní, jako u číselných otázek)', async () => {
         const { context, tab, problems } = await open({ variant: 'typed', topic: 'hudba', categories: ['skladatele'], force: 'after' });
         const { data } = await session(tab);

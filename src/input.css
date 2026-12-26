@@ -8282,6 +8282,15 @@ details.den-xp { display: block; margin-top: 0; }
 .den-xp[open] .den-xp-sipka { transform: rotate(180deg); }
 /* Panel otázky s dalším textem pod okrajem: spodní hrana se rozplývá, dokud hráč nedojede na konec (denni-vzhled.js watchMore) */
 [data-vic] > :first-child { -webkit-mask-image: linear-gradient(#000 calc(100% - 1.75rem), rgb(0 0 0 / 0.15)); mask-image: linear-gradient(#000 calc(100% - 1.75rem), rgb(0 0 0 / 0.15)); }
+/* Časové souvislosti, možnosti s dlouhým slovem (time-questions.js fitChoices): krok 0 = miniatura vedle textu, 1 = nad textem, 2 až 4 menší
+   písmo. Platí pro všechny čtyři najednou. cas-mereni jen po dobu měření: slovo se nedělí, takže přesah jde změřit */
+[data-krok] [data-choice-text] { max-width: 100%; }
+[data-krok]:not([data-krok="0"]) > button { flex-direction: column; justify-content: center; gap: 0.25rem; padding-left: 0.5rem; padding-right: 0.5rem; text-align: center; }
+[data-krok="2"] > button { font-size: 13px; }
+[data-krok="3"] > button { font-size: 12px; }
+[data-krok="4"] > button { font-size: 11px; }
+[data-krok="4"] > button [data-choice-text] > span { font-size: 10px; }
+.cas-mereni [data-choice-text] { overflow-wrap: normal; }
 /* Okamžik odpovědi: popisek možnosti (povolání, země) má na zeleném a červeném tlačítku barvu tlačítka, jinak by se ztratil */
 .ans-done.text-white > span:not([data-answer-mark]), .ans-done.text-white > span:not([data-answer-mark]) span { color: inherit; }
 @media (prefers-color-scheme: dark) {

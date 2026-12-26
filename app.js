@@ -4099,7 +4099,7 @@
         const tile = Denni ? Denni.nextGame([() => quizHomeCard(), ...DNES_HRY].map(get => get()).filter(Boolean), own) : null;
         return tile ? Denni.nextHtml(tile, cls) : '';
     };
-    // Okno Dnešní otázky: všech 14 témat se stavem dne a sérií; klepnutí spustí dnešní otázku tématu (zodpovězenou ukáže znovu).
+    // Okno Dnešní otázky: všech 16 témat se stavem dne a sérií; klepnutí spustí dnešní otázku tématu (zodpovězenou ukáže znovu).
     // Tři sloupce: do čtyř by se na telefonu nevešly celé názvy („Vlajky a znaky“, „Architektura“); na nízkém displeji bez řádku
     // se stavem (ten ukáže tečka či fajfka v rohu a popisek pro čtečku), ať se všech 16 témat vejde bez posouvání
     const openDailySheet = () => {
@@ -4131,7 +4131,7 @@
         showDialog('Dnešní otázky', `
             <div id="daily-sheet" class="flex flex-col gap-2.5 short:gap-2">
                 <p class="flex items-center gap-1.5 text-[12.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300">${left ? `<span>Každý den jedna otázka z každého tématu. Splněno <b class="text-slate-800 dark:text-slate-100">${answered}/${TOPICS.length}</b>.</span>`
-                    : `<span data-daily-summary class="flex min-h-[2.25rem] min-w-0 flex-1 items-center justify-center gap-1.5 rounded-2xl bg-emerald-50 px-3 py-1.5 text-[13px] font-bold text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300"><i data-lucide="circle-check" class="h-4 w-4 shrink-0"></i> <span>Dnešní otázky máš hotové · <b class="font-black">${right} z ${TOPICS.length} správně</b></span></span>`}${Rewards && loadRewards().freezes ? `<button type="button" data-action="freeze-info" class="ml-auto shrink-0 rounded-md">${Rewards.freezeChip(loadRewards().freezes)}</button>` : ''}</p>
+                    : `<span data-daily-summary class="flex min-h-[2.25rem] min-w-0 flex-1 items-center justify-center gap-1.5 rounded-2xl bg-emerald-50 px-3 py-1.5 text-[13px] font-bold text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300"><i data-lucide="circle-check" class="h-4 w-4 shrink-0"></i> <span>Dnešní otázky máš hotové · <b class="whitespace-nowrap font-black">${right} z ${TOPICS.length} správně</b></span></span>`}${Rewards && loadRewards().freezes ? `<button type="button" data-action="freeze-info" class="ml-auto shrink-0 rounded-md">${Rewards.freezeChip(loadRewards().freezes)}</button>` : ''}</p>
                 <div class="grid grid-cols-3 gap-2 short:gap-1.5">${tiles}</div>
                 ${left ? `<button type="button" data-action="play-daily" class="${PRIMARY_BUTTON}"><i data-lucide="play" class="h-5 w-5"></i> ${answered ? 'Hrát dál' : 'Hrát vše'} <span class="font-bold opacity-90">· zbývá ${left}</span></button>` : next}
             </div>`, { onClick: (event) => {
@@ -4221,7 +4221,7 @@
     }) : null;
     const renderDnes = () => (dnesCtl ? dnesCtl.render() : '');
 
-    // ----- Záložka Hrát: volná hra podle chuti (Mix, 14 témat, režimy) -----
+    // ----- Záložka Hrát: volná hra podle chuti (Mix, 16 témat, režimy) -----
     // Rozehraná otázka tréninku (Domů uprostřed otázky, obnovená relace) jde dohrát tlačítkem vedle Mixu
     const practiceOpen = () => Boolean(current && mode === 'practice' && round && !round.answered && TOPIC_BY_ID[current.topic]);
     // Název režimu se nikdy nezkracuje třemi tečkami: na úzkém displeji (do 340 px) dlaždice bez vnitřního okraje a menší písmo (níž u #mode-tiles)
@@ -4434,15 +4434,18 @@
         }
         return url;
     };
-    // Obrázek otázky se nenačetl ani podruhé: popis z nápověd se otevře zdarma, ať jde odpovídat i bez obrázku. Ve výzvě ne
+    // Obrázek otázky se nenačetl ani podruhé: popis (nebo fakta) z nápověd se otevře zdarma, ať jde odpovídat i bez obrázku. Ve výzvě ne
     // (soupeř má stejné nápovědy) a v Bossovi a v režimech také ne (vlastní cena nápověd)
     const freeTextForPhoto = () => {
         if (screen !== 'round' || mode === 'challenge' || !round || round.answered || !current) return;
-        const at = current.hints.findIndex((hint, index) => index >= round.hintLevel - 1 && hint.text && (hint.kind === 'text' || hint.kind === 'excerpt'));
+        const locked = (test) => current.hints.findIndex((hint, index) => index >= round.hintLevel - 1 && test(hint));
+        const words = locked(hint => hint.text && (hint.kind === 'text' || hint.kind === 'excerpt'));
+        // Otázka bez popisu (vlajka) dostane místo něj fakta
+        const at = words >= 0 ? words : locked(hint => hint.kind === 'facts' && (hint.facts || []).length);
         if (at < 0) return;
         current.freeText = current.hints.splice(at, 1)[0];
         round.tab = 'free-text';
-        showToast('Obrázek se nenačetl, popis máš zdarma');
+        showToast(`Obrázek se nenačetl, ${words >= 0 ? 'popis' : 'fakta'} máš zdarma`);
         renderRound({ keepScroll: true });
     };
     // Zvětšená fotka přes celou obrazovku; zavře se klepnutím kamkoli nebo Escape
@@ -4626,8 +4629,8 @@
         const free = isTime(data) ? [{ key: 'text', label: TimeQ.leadLabel(data), icon: TimeQ.ICON, html: TimeQ.leadHtml(data) }]
             // Bez popisu (neinformativní popis se neukazuje, quiz-core.js isBareText) jen fakta ukázaná hned: záložka Fakta
             : !textAsHint && !data.questionImage ? [{ key: 'text', ...(!data.questionText && (data.leadFacts || []).length ? { label: 'Fakta', icon: 'info' } : { label: 'Popis', icon: 'quote' }), html: textPane(data, style) }] : [];
-        // Popis zdarma, když se obrázek nenačetl (freeTextForPhoto)
-        const instead = data.freeText ? [{ key: 'free-text', label: 'Popis', icon: 'quote', html: data.freeText.kind === 'excerpt' ? excerptPane(data.freeText) : textPane(data, style, data.freeText) }] : [];
+        // Popis nebo fakta zdarma, když se obrázek nenačetl (freeTextForPhoto)
+        const instead = data.freeText ? hintPanes([data.freeText], data, style).map(pane => ({ ...pane, key: 'free-text' })) : [];
         const panes = [...image, ...free, ...instead, ...hintPanes(unlocked, data, style)];
         // Časové souvislosti bez osobnosti: na nízkém displeji jsou obrázky přímo v možnostech, panel přijde až s nápovědou. Bez obrázků
         // je v panelu jen věta, stačí mu menší výška
@@ -4686,16 +4689,18 @@
         const strike = nestStrike;
         nestStrike = false;
         // Časové souvislosti bez osobnosti: na nízkém displeji je obrázek přímo v možnosti (time-questions.js choiceThumb)
-        const pictured = isTime(data) && TimeQ.hasThumbs(data);
+        // Dlouhé slovo ve jméně se nesmí rozdělit: TimeQ.mount zvolí všem čtyřem možnostem stejné uspořádání (data-time-choices, data-krok)
+        const timed = isTime(data);
+        const pictured = timed && TimeQ.hasThumbs(data);
         const choicesHtml = data.question.choices.map((choice, index) => `
             <button type="button" data-action="choice" data-index="${index}" ${gone(index) ? `disabled aria-hidden="true" data-nest-removed${strike ? ' data-nest-strike' : ''}` : ''}${partakRada ? partakRada.mark(index) : ''} class="btn-3d-light ${gone(index) ? 'relative ' : ''}min-h-[3rem] rounded-xl bg-white px-3 py-1.5 text-sm font-bold leading-tight text-slate-700 disabled:pointer-events-none disabled:opacity-25 dark:bg-slate-700 dark:text-slate-100${pictured ? ' short:flex short:min-h-[3.75rem] short:items-center short:gap-2 short:px-2 short:text-left' : ''}">
-                ${pictured ? `${TimeQ.choiceThumb(data, choice)}<span class="min-w-0 wrap-anywhere">` : ''}${escapeHtml(choice.label)}${choice.detail ? `<span class="mt-0.5 block text-[11px] font-semibold leading-tight text-slate-500 dark:text-slate-300">${escapeHtml(choice.detail)}</span>` : ''}${pictured ? '</span>' : ''}
+                ${pictured ? TimeQ.choiceThumb(data, choice) : ''}${timed ? '<span data-choice-text class="block min-w-0 wrap-anywhere">' : ''}${escapeHtml(choice.label)}${choice.detail ? `<span class="mt-0.5 block text-[11px] font-semibold leading-tight text-slate-500 dark:text-slate-300">${escapeHtml(choice.detail)}</span>` : ''}${timed ? '</span>' : ''}
             </button>
         `).join('');
         const partner = nestHintInfo(data);
         // Přivolaný parťák (partak-rada-ui.js) má řádek pod možnostmi místo nápovědy škrtnutím (u otázky s nabídkou se škrtnutí neukazuje)
         const summoned = partakRada ? partakRada.row(data) : '';
-        return `<div class="grid grid-cols-2 gap-2">${choicesHtml}</div>${summoned || (partner && NestSkills ? `<div data-nest-hint class="mt-2">${NestSkills.hintButton(partner, partner.art, Number.isInteger(round.nestHint))}</div>` : '')}`;
+        return `<div class="grid grid-cols-2 gap-2"${timed ? ' data-time-choices' : ''}>${choicesHtml}</div>${summoned || (partner && NestSkills ? `<div data-nest-hint class="mt-2">${NestSkills.hintButton(partner, partner.art, Number.isInteger(round.nestHint))}</div>` : '')}`;
     };
     // --- Nápověda parťáka z Hnízda (docs/SOVICKA.md oddíl 23): trénink a procvičování, v Kvízu dne jednou za kvíz. Rozhoduje
     // Nest.hintAllowed (výčet POVOLENÝCH míst, nikdy výčet zakázaných), tady se jen předá, kde hráč je. Dnešní otázky, výzva, turnaj,

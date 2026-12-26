@@ -41,9 +41,9 @@ Výběr nesprávných možností (`buildItemChoices`) porovnával každou polož
 - V Kvízu dne se po odpovědi neukáže spodní lišta, vrátí se až na výsledku. V Dnešních otázkách zůstává.
 - Po odpovědi na mapě je hned pod verdiktem mapa s vyznačeným místem i tipem. Seznam „Kolik bodů za jakou vzdálenost“ se otevírá přes mapu a neposouvá ji. Výprava Na mapě se nemění.
 - Výsledek Seřaď je na nízkém displeji zhuštěný a vejde se bez posouvání, u špatně zařazené položky je „tvoje 3. místo“.
-- Časové souvislosti se čtyřmi věcmi neukazují jména dvakrát: na nízkém displeji jsou obrázky přímo v tlačítkách možností, na vyšším je panel s obrázky a jmény nad nimi.
+- Časové souvislosti se čtyřmi věcmi neukazují jména dvakrát: na nízkém displeji jsou obrázky přímo v tlačítkách možností, na vyšším je panel s obrázky a jmény nad nimi. Když se některé slovo vedle obrázku nevejde celé (Rabíndranáth), všechny čtyři možnosti přejdou na obrázek nad textem, případně na menší písmo (`fitChoices` v `time-questions.js`, kroky `data-krok` v `src/input.css`). Hlídá to `tests/e2e-time-questions.test.js` na nejdelších slovech z `data/souvislosti.json`.
 - Popis nebo název v panelu otázky je větší a na střed, u delšího textu je dole přechod, dokud je pod okrajem další text.
-- Když se obrázek nenačte, je u něj Zkusit znovu. Po druhém neúspěchu se odemkne popis zdarma a bod nestojí (neplatí ve výzvách a u Bosse).
+- Když se obrázek otázky nenačte, je u něj Zkusit znovu. Adresa se přitom zjistí znovu z dat tématu (`questionImageUrl` v `app.js`), protože otázka připravená bez obrázku ji uloženou nemá. Po druhém neúspěchu se zdarma otevře popis, u vlajek fakta. Bod to nestojí (neplatí ve výzvách a u Bosse). Hlídá `tests/e2e-photo-source.test.js`.
 - Oslava odznaku během hry je malý štítek nad spodním tlačítkem jen se jménem odznaku a s další otázkou zmizí.
 - Výsledek Kvízu dne: vedle skóre moje místo a kolik chybí k místu výš, mřížka s fajfkami a křížky otevře Moje odpovědi (rozpis i bez přihlášení), série a Minulé dny jsou vedle sebe a dole je vedle Domů tlačítko Dál s první nehranou hrou dne.
 - Poslední dnešní otázka končí souhrnem: okno Dnešní otázky s počtem správných a tlačítkem na další hru dne.
@@ -52,4 +52,4 @@ Výběr nesprávných možností (`buildItemChoices`) porovnával každou polož
 
 ### Kontroly
 
-`tests/denni-vyber.test.js`, `tests/daily-quiz*.test.js`, `tests/denni-sameness.test.js`, `tests/jednoznacnost.test.js`, `node scripts/build-denni-zname.js --kontrola`.
+`tests/denni-vyber.test.js`, `tests/daily-quiz*.test.js`, `tests/denni-sameness.test.js`, `tests/jednoznacnost.test.js`, `node scripts/build-denni-zname.js --kontrola`, vzhled `tests/denni-vzhled.test.js`, `tests/e2e-daily-quiz.test.js`, `tests/e2e-time-questions.test.js`.
