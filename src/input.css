@@ -8168,7 +8168,7 @@ header:has(.dx-mich-stitek[data-nove="1"]) #status-badge { display: none; }
 @keyframes mapaTep { 0%, 100% { transform: none; } 50% { transform: scale(1.3); } }
 
 /* ===== Seřaď to: Mudrlantova knihovna (sorting.js, docs/sovicka/123-serad-to-knihovna.md; obrázky icons/razeni, scripts/razeni-art.py) =====
-   Karty jsou ležící kožené knihy ve skříni z tmavého ořechu, barva podle karty (raz-kniha-0 až 6). Číslo místa je na hřbetu, zamčená kniha
+   Karty jsou ležící kožené knihy ve skříni z tmavého ořechu, barva podle karty (raz-kniha-0 až 6; barva pozadí pod obrázkem platí, než se načte). Číslo místa je na hřbetu, zamčená kniha
    má zelenou pečeť, vybraná zlatou záři, ve výsledku je hodnota na papírovém štítku. Skříň i knihy jsou border-image (řezy v razeni-art.py). */
 .raz-head { background-image: linear-gradient(90deg, #fdf8ea, #f3e3bf); box-shadow: 0 0 0 1.5px #cfa862, inset 0 -2px 0 rgb(185 119 27 / 0.25); }
 .raz-head .hadej-avatar img { object-position: 50% 40%; }
@@ -8177,15 +8177,15 @@ header:has(.dx-mich-stitek[data-nove="1"]) #status-badge { display: none; }
 .raz-dilek-on { background: linear-gradient(180deg, #2cc48d, #0d8a5f); box-shadow: inset 0 0 0 1px #0a6d4b; }
 .raz-skrin { position: relative; isolation: isolate; display: flex; flex-direction: column; gap: 0.375rem; margin: 0; padding: 0.95rem 0.8rem; list-style: none; }
 .raz-skrin::before { content: ''; position: absolute; inset: 0; z-index: -1; border-style: solid; border-width: 1.5rem; border-image: url(icons/razeni/knihovna.webp) 102 fill / 1.5rem stretch; border-radius: 0.6rem; box-shadow: 0 5px 12px -5px rgb(50 24 8 / 0.7); }
-.raz-kniha { position: relative; isolation: isolate; color: #fff6e0; text-shadow: 0 1px 1.5px rgb(0 0 0 / 0.8), 0 0 3px rgb(0 0 0 / 0.35); -webkit-tap-highlight-color: transparent; }
+.raz-kniha { position: relative; border-radius: 0.8rem; isolation: isolate; color: #fff6e0; text-shadow: 0 1px 1.5px rgb(0 0 0 / 0.8), 0 0 3px rgb(0 0 0 / 0.35); -webkit-tap-highlight-color: transparent; }
 .raz-kniha::before { content: ''; position: absolute; inset: -2px 0; z-index: -1; border-style: solid; border-width: 0 0.9rem 0 3.1rem; border-image: var(--raz-hrbet) 0 36 0 150 fill / 0 0.9rem 0 3.1rem stretch; filter: drop-shadow(0 2px 1.5px rgb(30 12 4 / 0.6)); }
-.raz-kniha-0 { --raz-hrbet: url(icons/razeni/kniha-0.webp); }
-.raz-kniha-1 { --raz-hrbet: url(icons/razeni/kniha-1.webp); }
-.raz-kniha-2 { --raz-hrbet: url(icons/razeni/kniha-2.webp); }
-.raz-kniha-3 { --raz-hrbet: url(icons/razeni/kniha-3.webp); }
-.raz-kniha-4 { --raz-hrbet: url(icons/razeni/kniha-4.webp); }
-.raz-kniha-5 { --raz-hrbet: url(icons/razeni/kniha-5.webp); }
-.raz-kniha-6 { --raz-hrbet: url(icons/razeni/kniha-6.webp); }
+.raz-kniha-0 { background-color: #64222b; --raz-hrbet: url(icons/razeni/kniha-0.webp); }
+.raz-kniha-1 { background-color: #25375c; --raz-hrbet: url(icons/razeni/kniha-1.webp); }
+.raz-kniha-2 { background-color: #2c5229; --raz-hrbet: url(icons/razeni/kniha-2.webp); }
+.raz-kniha-3 { background-color: #4c2a1b; --raz-hrbet: url(icons/razeni/kniha-3.webp); }
+.raz-kniha-4 { background-color: #412348; --raz-hrbet: url(icons/razeni/kniha-4.webp); }
+.raz-kniha-5 { background-color: #1b4a51; --raz-hrbet: url(icons/razeni/kniha-5.webp); }
+.raz-kniha-6 { background-color: #7d3215; --raz-hrbet: url(icons/razeni/kniha-6.webp); }
 .raz-cislo { display: flex; flex: none; width: 1.45rem; height: 1.45rem; margin: 0 1.6rem 0 0.35rem; align-items: center; justify-content: center; border-radius: 999px; background: radial-gradient(circle at 35% 28%, #ffeeb0, #e9b445 55%, #b9771b); box-shadow: 0 0 0 1px rgb(60 30 8 / 0.75), 0 1px 2px rgb(0 0 0 / 0.5); font-size: 13px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; color: #4a2708; text-shadow: 0 1px 0 rgb(255 246 208 / 0.7); }
 .raz-cislo svg { stroke-width: 4; }
 .raz-cislo-ok { background: radial-gradient(circle at 35% 28%, #8df0c4, #12a472 55%, #076046); color: #fff; text-shadow: none; }
@@ -8197,6 +8197,7 @@ header:has(.dx-mich-stitek[data-nove="1"]) #status-badge { display: none; }
 .raz-nazev:focus-visible, .raz-sipka:focus-visible { outline: 2.5px solid #ffd97a; outline-offset: -3px; border-radius: 0.6rem; }
 .raz-kniha-ok::before { filter: drop-shadow(0 0 1px #6ff0bd) drop-shadow(0 0 3px #17b981); }
 .raz-kniha-vybrana::before { filter: drop-shadow(0 0 1px #fff1b0) drop-shadow(0 0 5px #ffcf4a) brightness(1.18); }
+@media (max-height: 770px) { [data-sorting="done"] .raz-skrin { gap: 0.3rem; padding-top: 0.75rem; padding-bottom: 0.75rem; } }
 .raz-kniha.sort-lift { box-shadow: none; }
 .raz-kniha.sort-lift::before { filter: drop-shadow(0 9px 8px rgb(20 8 2 / 0.7)) brightness(1.1); }
 .raz-hodnota { flex: none; max-width: 46%; margin: 0 0.7rem 0 0.4rem; border-radius: 0.3rem; background: linear-gradient(180deg, #fffaeb, #f3dfb1); padding: 0.2rem 0.45rem; text-align: right; overflow-wrap: anywhere; font-size: 13px; font-weight: 900; line-height: 1.15; font-variant-numeric: tabular-nums; color: #4a2708; text-shadow: none; box-shadow: 0 0 0 1px #b98a3c, 0 1px 2px rgb(0 0 0 / 0.5); }
@@ -8204,6 +8205,8 @@ header:has(.dx-mich-stitek[data-nove="1"]) #status-badge { display: none; }
 .sort-fit .raz-nazev { display: block; align-self: center; }
 .sort-fit-2 .raz-skrin { padding-top: 0.7rem; padding-bottom: 0.7rem; }
 .sort-fit-2 .raz-kniha { min-height: 2.25rem; }
+.sort-fit-3 .raz-skrin { gap: 0.25rem; padding-top: 0.55rem; padding-bottom: 0.55rem; }
+.sort-fit-3 .mapa-verdikt { padding-top: 0.35rem; padding-bottom: 0.35rem; }
 /* Úvod: scéna knihovny, sova vlevo a Řazení dne vpravo na tmavém */
 .raz-dnes { position: relative; isolation: isolate; overflow: hidden; border-radius: 1.25rem; background: #2c1509; color: #fff4dc; box-shadow: 0 0 0 1.5px #c48f3c, 0 6px 14px -8px rgb(50 24 8 / 0.8); }
 .raz-dnes-scena { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 12% 50%; }

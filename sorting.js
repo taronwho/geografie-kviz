@@ -656,13 +656,20 @@
             // obrazovky a nápověda (sort-fit-3). Před FLIP přesunem,
             // ať karty plynou na svá konečná místa.
             if (wrap && (view === 'play' || view === 'done')) {
-                let fitted = false;
-                for (const step of ['sort-fit', 'sort-fit-2', 'sort-fit-3']) {
-                    if (wrap.scrollHeight <= deps.appContent.clientHeight + 1) break;
-                    wrap.classList.add(step);
-                    fitted = true;
-                }
-                if (fitted) deps.updateControlsUI();
+                const fit = () => {
+                    let fitted = false;
+                    for (const step of ['sort-fit', 'sort-fit-2', 'sort-fit-3']) {
+                        if (wrap.scrollHeight <= deps.appContent.clientHeight + 1) break;
+                        if (wrap.classList.contains(step)) continue;
+                        wrap.classList.add(step);
+                        fitted = true;
+                    }
+                    if (fitted) deps.updateControlsUI();
+                };
+                fit();
+                // Pruh s pořadím dne se doplní až po odpovědi serveru a může být vyšší: pak se výsledek zhustí znovu
+                const strip = view === 'done' && wrap.querySelector('[data-mg-rank]');
+                if (strip && typeof ResizeObserver === 'function') new ResizeObserver(fit).observe(strip);
             }
             glide(before);
             if (!wrap) return;
