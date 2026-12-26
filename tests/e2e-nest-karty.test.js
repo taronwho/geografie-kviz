@@ -503,7 +503,7 @@ test('Hnízdo oddíl 30: karty vzácných vajec a karty fází', { skip: !chromi
             await tab.waitForSelector('#dialog-overlay [data-card-reveal][data-kind="e"]', { timeout: 30000 });
             await tab.waitForSelector('#dialog-overlay [data-card-reveal] [data-card-preview]', { timeout: 30000 });
             assert.match(await tab.textContent('#dialog-overlay [data-card-reveal]'), /Karta vejce: Modré vzácné vejce/);
-            assert.equal(await tab.textContent('#dialog-title'), 'Karta vzácného vejce');
+            assert.equal(await tab.textContent('#dialog-title'), 'Karta vejce');
             await assertFits(tab, `${label}: odhalení karty vejce`);
             await tab.click('#dialog-overlay [data-reveal-flip]');
             await tab.waitForSelector('#dialog-overlay [data-card-reveal][data-open]');

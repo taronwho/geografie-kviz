@@ -203,6 +203,10 @@ test('Hnízdo oddíl 42: průvodce při první návštěvě', { skip: !chromium 
         await tab.keyboard.press('Escape');
         await tab.waitForSelector('#nest-pruvodce', { state: 'detached' });
         assert.ok(await tab.$('[data-nest-screen="nest"]'), 'Escape nezavře Hnízdo');
+        // Karta prvního vejce průvodce nezakryje, přijde až po první péči
+        assert.equal(await tab.$('#dialog-overlay'), null, 'karta počká na průvodce');
+        await tab.click('[data-nest-cards] [data-action="nest-use"]');
+        await tab.waitForSelector('#dialog-overlay [data-card-reveal][data-kind="e"]', { timeout: 15000 });
         assert.deepEqual(problems, []);
         await context.close();
     });
