@@ -642,8 +642,11 @@ test('Karetní duel: změna tvorů se vejde bez posouvání pro 5 tvorů i pro v
         // Tvor vyřazený z balíčku je hned vidět ve své skupině
         const first = await tab.getAttribute('[data-ds="in"] .dv-card', 'data-id');
         await tab.click('[data-ds="in"] .dv-card');
-        const group = `[data-ds="groups"]:not([hidden]) [data-id="${K.SPECIES[first].g}"]`;
-        if (await tab.$(group)) await tab.click(group);
+        // (záložka skupiny, u rozdělené skupiny jedna ze dvou: ptak-1, ptak-2)
+        for (const el of await tab.$$eval(`[data-ds="groups"]:not([hidden]) [data-id^="${K.SPECIES[first].g}"]`, all => all.map(x => x.dataset.id))) {
+            await tab.click(`[data-ds="groups"] [data-id="${el}"]`);
+            if (await tab.$(`[data-ds="out"] .dv-card[data-id="${first}"]`)) break;
+        }
         await tab.waitForSelector(`[data-ds="out"] .dv-card[data-id="${first}"]`);
         await P.assertFits(tab, `${label} po vyřazení`);
         assert.deepEqual(problems, []);
