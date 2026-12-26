@@ -541,8 +541,9 @@
         for (const [cx, cy, rr] of [[-220, -120, 130], [200, 60, 170], [-120, 200, 90]]) { ctx.beginPath(); for (let k = 0; k <= 24; k++) { const a = k / 24 * Math.PI * 2; const q = rr * (0.75 + 0.25 * Math.sin(a * 3 + cx)); ctx.lineTo(cx + Math.cos(a) * q, cy + Math.sin(a) * q * 0.7); } ctx.stroke(); }
         ctx.setLineDash([14, 12]); ctx.strokeStyle = 'rgba(170,40,30,.8)'; ctx.beginPath(); ctx.moveTo(-300, -220); ctx.bezierCurveTo(-100, -260, 0, 80, 260, -60); ctx.stroke(); ctx.setLineDash([]);
         ctx.strokeStyle = 'rgba(110,70,30,.25)'; ctx.lineWidth = 2; for (let x = -380; x < 380; x += 76) { ctx.beginPath(); ctx.moveTo(x, -300); ctx.lineTo(x, 300); ctx.stroke(); } for (let y = -300; y < 300; y += 76) { ctx.beginPath(); ctx.moveTo(-380, y); ctx.lineTo(380, y); ctx.stroke(); }
+        // Růžice je nakreslená na mapě (leží v jejím rohu a otáčí se s ní), nepřečnívá přes okraj
+        compass(ctx, 288, -208, 62, '#7a4a1a');
         ctx.restore();
-        compass(ctx, 860, 420, 80, '#7a4a1a');
         frame(ctx, linear(ctx, 0, 0, W, H, [[0, '#5a3418'], [0.5, '#7a4a22'], [1, '#3a200c']]), 'rgba(230,190,110,.9)', 30, 26);
         for (const [x, y] of [[30, 30], [W - 30, 30], [30, H - 30], [W - 30, H - 30]]) { dot(ctx, x, y, 28, '#c9a050'); dot(ctx, x, y, 14, '#7a5a20'); }
     };
@@ -935,12 +936,12 @@
             draw: drawEggCard({ paint: paintAurora, back: iceNest.back, front: iceNest.front, after: sparks('rgba(120,255,200,1)'), halo: 'rgba(190,255,230,.75)', eggGlow: 'rgba(170,255,220,.95)', panel: 'rgba(4,16,36,.86)', stroke: '#9affd8', stroke2: 'rgba(154,255,216,.3)', ink: '#f0fffa', ink2: '#bce4dc', accent: '#c8a8ff', fonts: { name: 'comfortaa', head: 'comfortaa', body: 'comfortaa', italic: 'comfortaa' }, nameSize: 70 }, 'polarnizare')
         },
         galakticke: {
-            name: 'Galaktické hnízdo', fonts: ['chakraBold', 'comfortaa'], live: 'glint',
-            draw: drawEggCard({ paint: paintGalaxy, back: stardustBack, front: stardustFront, after: sparks('rgba(200,170,255,1)'), halo: 'rgba(230,210,255,.75)', eggGlow: 'rgba(220,190,255,.95)', panel: 'rgba(6,4,20,.86)', stroke: '#c8b0ff', stroke2: 'rgba(200,176,255,.3)', ink: '#f8f4ff', ink2: '#cfc4ee', accent: '#ffb0d8', fonts: { name: 'chakraBold', head: 'chakraBold', body: 'comfortaa', italic: 'comfortaa' }, nameSize: 86 }, 'galakticke')
+            name: 'Galaktické hnízdo', fonts: ['chakraBold', 'comfortaa'], live: 'glint', assets: { bg: 'icons/karty/vejce-galakticke.webp' },
+            draw: drawEggCard({ nest: { x: 545, y: 668, rx: 195, ry: 98 }, paint: paintGalaxy, back: stardustBack, front: stardustFront, after: sparks('rgba(200,170,255,1)'), halo: 'rgba(230,210,255,.75)', eggGlow: 'rgba(220,190,255,.95)', panel: 'rgba(6,4,20,.86)', stroke: '#c8b0ff', stroke2: 'rgba(200,176,255,.3)', ink: '#f8f4ff', ink2: '#cfc4ee', accent: '#ffb0d8', fonts: { name: 'chakraBold', head: 'chakraBold', body: 'comfortaa', italic: 'comfortaa' }, nameSize: 86 }, 'galakticke')
         },
         mesicni: {
-            name: 'Hnízdo v měsíčním kráteru', fonts: ['chakraBold', 'comfortaa'], live: 'glint',
-            draw: drawEggCard({ paint: paintMoon, back: craterBack, front: craterFront, after: sparks('rgba(170,210,255,1)'), halo: 'rgba(220,230,255,.7)', eggGlow: 'rgba(200,220,255,.9)', panel: 'rgba(8,8,18,.86)', stroke: '#c8d4f0', stroke2: 'rgba(200,212,240,.3)', ink: '#f4f6ff', ink2: '#c8cce0', accent: '#8ac0ff', fonts: { name: 'chakraBold', head: 'chakraBold', body: 'comfortaa', italic: 'comfortaa' }, nameSize: 80 }, 'mesicni')
+            name: 'Hnízdo v měsíčním kráteru', fonts: ['chakraBold', 'comfortaa'], live: 'glint', assets: { bg: 'icons/karty/vejce-mesicni.webp' },
+            draw: drawEggCard({ nest: { x: 540, y: 742, rx: 200, ry: 62 }, paint: paintMoon, back: craterBack, front: craterFront, after: sparks('rgba(170,210,255,1)'), halo: 'rgba(220,230,255,.7)', eggGlow: 'rgba(200,220,255,.9)', panel: 'rgba(8,8,18,.86)', stroke: '#c8d4f0', stroke2: 'rgba(200,212,240,.3)', ink: '#f4f6ff', ink2: '#c8cce0', accent: '#8ac0ff', fonts: { name: 'chakraBold', head: 'chakraBold', body: 'comfortaa', italic: 'comfortaa' }, nameSize: 80 }, 'mesicni')
         },
         fenixi: {
             name: 'Fénixí hnízdo', fonts: ['cinzelDeco', 'cinzel', 'cormorantItalic'], live: 'glint', assets: { bg: 'icons/karty/vejce-fenixi.webp' },

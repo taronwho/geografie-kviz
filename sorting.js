@@ -111,9 +111,13 @@
         cm: value => `${num(value, 1)} cm`,
         hraci: value => many(value, 'hráč', 'hráči', 'hráčů')
     };
+    // Vzor jednotky v datech: # = číslo (velká čísla slovy), {jeden|dva|pět} = tvar podle počtu („asi # {den|dny|dnů}“)
+    const bigNum = (value) => (value >= 1e9 ? `${num(value / 1e9, 1)} mld.` : value >= 1e6 ? `${num(value / 1e6, 1)} mil.` : num(value, 2).replace('-', '−'));
+    const patternText = (pattern, value) => pattern.replace('#', bigNum(value)).replace(/\{([^|}]*)\|([^|}]*)\|([^}]*)\}/, (all, one, few, more) => (value === 1 ? one : [2, 3, 4].includes(value) ? few : more));
+    const ownText = (unit, value) => (unit.includes('#') ? patternText(unit, value) : OWN_UNITS[unit](value));
     const OWN_SPECS = Object.entries(Zname.OWN).map(([id, one]) => ({
         id: `znam-${id}`, topic: one.topic, category: id, key: 'v', unit: one.unit, gap: { mode: one.gap[0], min: one.gap[1] },
-        order: { [one.dir]: [one.title, one.label] }, own: one.items, label: item => OWN_UNITS[one.unit](item.f.v)
+        order: { [one.dir]: [one.title, one.label] }, own: one.items, label: item => ownText(one.unit, item.f.v)
     }));
     const SPEC_BY_ID = new Map([...Numeric.SPECS.filter(spec => spec.order), ...OWN_SPECS].map(spec => [spec.id, spec]));
     const valueOf = (spec, item) => (spec.own ? item.f.v : Numeric.valueOf(spec, item));
@@ -220,7 +224,8 @@
 
     // Karty pro vlastnost a obtížnost. Když se z dat nedají sestavit (málo známých položek), postupně se povolí: menší odstup, méně známé
     // položky, nakonec méně karet (nejméně 5). Vrátí { items, cards, eased } nebo null
-    const chooseCards = (spec, items, level, rng) => {
+    // avoid: karty z minulých výskytů druhu (nejnovější první), vynechají se, dokud to jde
+    const chooseCards = (spec, items, level, rng, avoid = []) => {
         const tries = [];
         if (level.picked) {
             // Řazení dne ze známých věcí: povolí se jen menší odstup, nikdy méně známá položka ani méně karet
@@ -234,9 +239,13 @@
                 if (level.known) tries.push({ cards, known: false, spread: 1 });
             }
         }
-        for (const [index, attempt] of tries.entries()) {
-            const chosen = pickCards(spec, eligibleFor(spec, items, attempt.known, attempt.picked), attempt.cards, attempt.spread, level.close, rng);
-            if (chosen) return { items: chosen, cards: attempt.cards, eased: index > 0 };
+        for (let used = avoid.length; used >= 0; used--) {
+            const skip = new Set(avoid.slice(0, used).flat());
+            for (const [index, attempt] of tries.entries()) {
+                const eligible = eligibleFor(spec, items, attempt.known, attempt.picked);
+                const chosen = pickCards(spec, skip.size ? eligible.filter(item => !skip.has(item.q)) : eligible, attempt.cards, attempt.spread, level.close, rng);
+                if (chosen) return { items: chosen, cards: attempt.cards, eased: index > 0 };
+            }
         }
         return null;
     };
@@ -246,11 +255,11 @@
 
     // Kolo: karty (název, popisek, hodnota), správné pořadí a zamíchané pořadí na začátku.
     // order[pozice] = index karty, correct[pozice] = index karty ve správném pořadí, locked[pozice] = karta je zkontrolovaná na správném místě
-    const makeRound = ({ spec: specId, items, level: levelId = 'medium', rng = Math.random, ctx = null, mode = 'practice', day = '' }) => {
+    const makeRound = ({ spec: specId, items, level: levelId = 'medium', rng = Math.random, ctx = null, mode = 'practice', day = '', avoid = [] }) => {
         const spec = SPEC_BY_ID.get(specId);
         const level = LEVELS[levelId] || LEVELS.medium;
         if (!spec || !Array.isArray(items)) return null;
-        const picked = chooseCards(spec, items, level, rng);
+        const picked = chooseCards(spec, items, level, rng, avoid);
         if (!picked) return null;
         const dir = dirOf(spec);
         const unit = spec.own ? null : Numeric.UNITS[spec.unit];
@@ -278,13 +287,29 @@
 
     // Řazení dne: stejné pro všechny (semínko = den); položky tak, jak byly v ten den (core.itemsAsOf).
     // Když by se druh dne z dat nesestavil, vezme se další ze seznamu
+    // Plán s fresh: karty z posledních dvou výskytů téhož druhu (nejnovější první) se vynechají, takže se druh vrátí s jinými věcmi.
+    // Dřívější dny se dopočítají stejně, jak se tehdy hrály
+    const lastCards = (day, spec, items) => {
+        const plan = dailyPlan(day);
+        if (!plan || !plan.fresh) return [];
+        const before = (one) => [1, 2].map(back => shiftDay(one, -back * plan.specs.length)).filter(past => dayNumber(past) >= dayNumber(plan.from)).map(cardsOf);
+        const known = new Map();
+        const cardsOf = (one) => {
+            if (!known.has(one)) {
+                const picked = chooseCards(spec, core.itemsAsOf ? core.itemsAsOf(items, one) : items, LEVELS[plan.level], createSeededRandom(`serad-to|${one}|${spec.id}`), before(one));
+                known.set(one, picked ? picked.items.map(item => item.q) : []);
+            }
+            return known.get(one);
+        };
+        return before(day);
+    };
     const dailyRound = async (day, loadItems) => {
         for (const specId of dailyOrder(day)) {
             const spec = SPEC_BY_ID.get(specId);
             if (!spec) continue;
             const { items, ctx } = spec.own ? { items: [], ctx: null } : await loadItems(spec.topic);
             const dayItems = core.itemsAsOf ? core.itemsAsOf(items, day) : items;
-            const round = makeRound({ spec: specId, items: dayItems, level: dailyLevel(day), rng: createSeededRandom(`serad-to|${day}|${specId}`), ctx, mode: 'daily', day });
+            const round = makeRound({ spec: specId, items: dayItems, level: dailyLevel(day), rng: createSeededRandom(`serad-to|${day}|${specId}`), ctx, mode: 'daily', day, avoid: lastCards(day, spec, items) });
             if (round) return round;
         }
         return null;

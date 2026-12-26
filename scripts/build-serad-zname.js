@@ -105,6 +105,14 @@ OWN.zvirata = size('biologie', 'Seřaď od nejtěžšího', 'Zvířata podle hmo
 OWN.brezost = size('biologie', 'Seřaď od nejdelší', 'Savci podle délky březosti', 'asidni', 1.15, fromVahy('brezost', 'Slon africký|Žirafa|Velbloud|Kůň|Kráva|Člověk|Hroch|Šimpanz|Ovce|Prase|Lev|Kočka domácí|Pes|Liška|Zajíc|Veverka|Ježek|Králík|Myš|Křeček'), { link: true });
 OWN.jidlo = size('jidlo', 'Seřaď od nejvíc kalorií', 'Jídla podle kalorií ve 100 g', 'kcal', 1.15, fromVahy('jidlo', 'Slunečnicový olej|Máslo|Vlašské ořechy|Hořká čokoláda|Mléčná čokoláda|Bramborové chipsy|Uherský salám|Cukr|Kobliha|Hranolky|Med|Rohlík|Eidam|Chléb|Zmrzlina|Vařené brambory|Banán|Jablko|Mléko|Mrkev|Rajče|Okurka|Meloun|Kuřecí prsa'));
 
+// Další druhy po tématech (scripts/serad-seznamy, docs/sovicka/126-razeni-vic-druhu.md), bez odkazů na popis
+for (const part of ['zemepis', 'historie-veda', 'priroda-sport', 'kultura']) {
+    for (const [id, spec] of Object.entries(require(`./serad-seznamy/${part}.js`))) {
+        if (OWN[id]) throw new Error(`${part}: druh ${id} už existuje`);
+        OWN[id] = { ...spec, link: false };
+    }
+}
+
 const lists = Object.entries(LISTS).map(([id, text]) => {
     const spec = Numeric.SPECS.find(one => one.id === id);
     const ids = text.split('|').map(name => {
