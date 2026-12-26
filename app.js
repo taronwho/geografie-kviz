@@ -1029,7 +1029,7 @@
         // možností, otázka se jménem; quiz-core.js composeRound) – společně s audity
         const composed = composeRound({ item, ctx, question, special: Boolean(special), fetched: fetchedText, fallback: fallbackText(item), stableChoices,
             stableSwaps: (options.mode || mode) === 'challenge', shown, rng, photoUrl, describeVisual, photoMasks, textPhotos: ctx.textPhotos || new Set(),
-            swaps: uniqueSwapsNow(options), fixed: Boolean(options.wrong), plain: Boolean(options.plain), skipKinds: DenniVyber ? DenniVyber.skipKinds(dailyDay) : null,
+            swaps: uniqueSwapsNow(options), fixed: Boolean(options.wrong), plain: Boolean(options.plain), daily: DenniVyber ? DenniVyber.rules(dailyDay) : null,
             // Den otázky před MASK_RULES_FROM: možnosti denních módů se vyberou se zakrýváním jako dřív (dnešní sada zůstane stejná)
             legacyChoices: String(options.day || getDayKey()) < MASK_RULES_FROM,
             // Neinformativní popis se neukáže a u zvířat a rostlin je místo něj ověřená fotka zdarma (leadPhoto); otázky dne před BARE_TEXT_FROM

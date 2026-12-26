@@ -18,8 +18,15 @@
     const APART = 30;
     // Když má téma v datech míň věcí ze seznamu (testy s vymyšlenými daty), platí dosavadní výběr
     const MIN_ITEMS = 20;
-    // Druhy otázek, které jsou i u známých věcí jen tip (podíl správných odpovědí hráčů 22–47 % ze čtyř možností): místo nich otázka na název
+    // Druhy otázek, které jsou i u známých věcí jen tip (podíl správných odpovědí hráčů 22–47 % ze čtyř možností): místo nich otázka na název.
+    // Století jen od 18. (po roce 1700 správně 69 %, dřív 32 %)
     const GUESS_KINDS = new Set(['decade', 'creator', 'studio', 'formula', 'style', 'host', 'founder', 'myth', 'group']);
+    const MIN_CENTURY = 18;
+    const isGuess = (question) => {
+        if (GUESS_KINDS.has(question.type)) return true;
+        const correct = question.type === 'century' ? (question.choices || []).find(choice => choice.correct) : null;
+        return Boolean(correct) && !(Number(String(correct.id).replace('stoleti-', '')) >= MIN_CENTURY);
+    };
     // Časové souvislosti jen se vztahy, které jde odhadnout z doby, kdy lidé žili (time-questions.js plan, types)
     const TIME_TYPES = ['meet', 'nomeet', 'born', 'order'];
 
@@ -32,11 +39,13 @@
     // Známé položky tématu, na které se dá ptát
     const knownItems = (topic, items) => (items || []).filter(item => item && item.q && !item.nq && levelOf(topic, item.q) > 0);
 
-    const skipKinds = (day) => (applies(day) ? GUESS_KINDS : null);
+    // Pravidla sestavení otázky dne (quiz-core.js composeRound daily): od FROM bez hádacích druhů, dřív a v jiných hrách nic
+    const RULES = { skip: isGuess };
+    const rules = (day) => (applies(day) ? RULES : null);
     // Zvláštní druh otázky tématu, jak ho losuje samo téma (ve kterém státě, kdo je autor); od FROM bez hádacích druhů (null = otázka na název)
     const specialQuestion = (item, ctx, rng, day = '') => {
         const special = ctx.topic.specialQuestion ? ctx.topic.specialQuestion(item, ctx, rng) : null;
-        return special && skipKinds(day) && GUESS_KINDS.has(special.type) ? null : special;
+        return special && applies(day) && isGuess(special) ? null : special;
     };
 
     // --- Střídání bez opakování ---
@@ -143,5 +152,5 @@
     // Obtížnost známých položek pro náhradní výběr (daily-quiz-druhy.js): Map Q-id → 0 (zná skoro každý) nebo 1; null = dosavadní třetiny
     const tiersOf = (topic, items) => (poolsOf(topic, items) ? memo(items, `tiers|${topic}`, () => new Map(knownItems(topic, items).map(item => [item.q, levelOf(topic, item.q) - 1]))) : null);
 
-    return { FROM, QUIZ_TIERS, APART, MIN_ITEMS, GUESS_KINDS, TIME_TYPES, applies, levelOf, knownItems, skipKinds, specialQuestion, dailyPick, quizSchedule, quizAround, nthOrder, tiersOf };
+    return { FROM, QUIZ_TIERS, APART, MIN_ITEMS, GUESS_KINDS, TIME_TYPES, applies, levelOf, knownItems, rules, isGuess, specialQuestion, dailyPick, quizSchedule, quizAround, nthOrder, tiersOf };
 });

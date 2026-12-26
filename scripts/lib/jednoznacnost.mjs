@@ -70,7 +70,7 @@ export const assemble = ({ item, ctx, question, special = false, fetched, after 
     const shown = ctx.topic.questionImage ? ctx.topic.questionImage(item, ctx, question.type) : null;
     // photoReady: fotka položky se načetla (hra ji ověří; audit předpokládá, že ano) – neinformativní popis ji pak u zvířat ukáže hned
     const composed = core.composeRound({ item, ctx, question, special, fetched, shown, rng, photoUrl: null, describeVisual: visualInfo, photoMasks: ctx.photoMasks || {},
-        textPhotos: ctx.textPhotos || new Set(), swaps, fixed, plain, unique: after, stableChoices, stableSwaps, legacyBare, photoReady, skipKinds: DenniVyber.skipKinds(day) });
+        textPhotos: ctx.textPhotos || new Set(), swaps, fixed, plain, unique: after, stableChoices, stableSwaps, legacyBare, photoReady, daily: DenniVyber.rules(day) });
     const nowShown = ctx.topic.questionImage ? ctx.topic.questionImage(item, ctx, composed.question.type) : null;
     return { item, ...composed, shown: composed.leadPhoto || nowShown };
 };
