@@ -24,7 +24,7 @@ Přání uživatele 26. 12. 2026: „Udělej ještě kontrolu kvízu dne a denn�
 
 ### Opravy dat (`scripts/oprava-dat.mjs`)
 
-Hmotnosti vajec a mláďat místo dospělých zvířat (70 položek bez hmotnosti), vznik Shakespearových her místo roku tisku 1623, Hledání ztraceného času, Satirikon, Zlatý osel, vzorce (HCN), jednotky, země původu (salát Caesar Mexiko, brownie USA), délka Harryho Pottera a Návratu krále, rozměry Poslední večeře, Oldřich Nový narozen 1899, překlepy. Patnáct známých zvířat (zebra stepní, klokan obrovský, mamut srstnatý), Emil Hácha a Boleslav II. jsou nově mezi známými. Opravy platí v denních hrách od 28. 12. 2026 (`pu`, `ks`). Po novém sestavení dat témat se skript pustí znovu a po něm kalendář řetězů.
+Hmotnosti vajec a mláďat místo dospělých zvířat (70 položek bez hmotnosti), vznik Shakespearových her místo roku tisku 1623, Hledání ztraceného času, Satirikon, Zlatý osel, vzorce (HCN), jednotky, země původu (salát Caesar Mexiko, brownie USA), délka Harryho Pottera a Návratu krále, rozměry Poslední večeře, Oldřich Nový narozen 1899, překlepy. Patnáct známých zvířat (zebra stepní, klokan obrovský, mamut srstnatý), Emil Hácha a Boleslav II. jsou nově mezi známými. Opravy platí v denních hrách od 28. 12. 2026 (`pu`, `ks`). Po novém sestavení dat témat se skript pustí znovu a po něm kalendář řetězů. Změna dat, která se řetězů netýká, stačí ověřit: `node scripts/build-retezovka-kalendar.mjs --overit` (pár minut).
 
 Chybné hmotnosti byly i ve hře Hádej, co jsem (Vážíš víc než 1 kilogram?): 36 zvířat odpovídalo opačně (čáp bílý, vydra říční, tučňák císařský), 11 na hranici kilogramu teď odpoví, že se to nedá jednoznačně říct. Opraveno i Salát Caesar, Brownie, Hledání ztraceného času a názvy Mochi, iCarly a Bluey (`scripts/hadej-co-opravy.json`, `.mjs`). Hádanky dne zůstávají stejné.
 
@@ -32,7 +32,23 @@ Chybné hmotnosti byly i ve hře Hádej, co jsem (Vážíš víc než 1 kilogram
 
 Výběr nesprávných možností (`buildItemChoices`) porovnával každou položku kategorie s každou. Teď skončí u třetí možnosti: z 19 ms na 3,6 ms na otázku, výsledek je stejný (ověřeno na 2 365 otázkách). Týká se všech kvízů.
 
-VZHLED
+### Vzhled na telefonu
+
+- Nový modul `denni-vzhled.js` (globálně `MudrlantDenniVzhled`, v `app.js` konstanta `Denni`): postup jako políčka, kompaktní verdikt, odznak XP s rozpisem, náznak dalšího textu pod okrajem a tlačítko na další hru dne. Jen funkce data → HTML, bez stavu. Styly mají v `src/input.css` předponu `den-`, testy jsou v `tests/denni-vzhled.test.js`.
+- Úvod Kvízu dne i Víkendového kvízu: karta s nadpisem a ikonami témat se nikdy nesmrskne (`data-intro-card`, `shrink-0`), na nízkých displejích mizí okraje a vedlejší text. Začít kvíz je přilepené dole, takže je vidět i na 320×568. Rozměry 360×640, 375×667, 390×780 a 320×568 hlídají `tests/e2e-daily-quiz.test.js` a `tests/e2e-weekend-quiz.test.js` podmínkou, že karta uvnitř nic neuřezává.
+- Postup v hlavičce: 10 políček v Kvízu dne, 16 v Dnešních otázkách. Zelená je správně, červená šrafovaná špatně (rozdíl není jen barvou), obrys je právě otevřená otázka. Čtečka dostane větu „Hotovo 3 z 10, správně 2“.
+- Verdikt po odpovědi má v obou hrách stejnou podobu jako v Řazení: sova, nadpis s body, správná a tvoje odpověď (klepnutím se otevře popis) a jeden odznak XP s rozpisem „za co“. Trénink, výzvy a Víkendový kvíz mají dál původní velký verdikt.
+- V Kvízu dne se po odpovědi neukáže spodní lišta, vrátí se až na výsledku. V Dnešních otázkách zůstává.
+- Po odpovědi na mapě je hned pod verdiktem mapa s vyznačeným místem i tipem. Seznam „Kolik bodů za jakou vzdálenost“ se otevírá přes mapu a neposouvá ji. Výprava Na mapě se nemění.
+- Výsledek Seřaď je na nízkém displeji zhuštěný a vejde se bez posouvání, u špatně zařazené položky je „tvoje 3. místo“.
+- Časové souvislosti se čtyřmi věcmi neukazují jména dvakrát: na nízkém displeji jsou obrázky přímo v tlačítkách možností, na vyšším je panel s obrázky a jmény nad nimi.
+- Popis nebo název v panelu otázky je větší a na střed, u delšího textu je dole přechod, dokud je pod okrajem další text.
+- Když se obrázek nenačte, je u něj Zkusit znovu. Po druhém neúspěchu se odemkne popis zdarma a bod nestojí (neplatí ve výzvách a u Bosse).
+- Oslava odznaku během hry je malý štítek nad spodním tlačítkem jen se jménem odznaku a s další otázkou zmizí.
+- Výsledek Kvízu dne: vedle skóre moje místo a kolik chybí k místu výš, mřížka s fajfkami a křížky otevře Moje odpovědi (rozpis i bez přihlášení), série a Minulé dny jsou vedle sebe a dole je vedle Domů tlačítko Dál s první nehranou hrou dne.
+- Poslední dnešní otázka končí souhrnem: okno Dnešní otázky s počtem správných a tlačítkem na další hru dne.
+- Pořadí a kalendáře: na řádek pořadí jde klepnout celý, dny a šipky v Minulých dnech a v sérii mají dotykovou plochu 44 px (okno se všemi hrami má na nízkém displeji dny 36 px vysoké, aby se vešlo bez posouvání).
+- Texty: žádný text v aplikaci nekončí třemi tečkami („Načítám pořadí“, ne „Načítám pořadí…“). Hlídá `tests/no-ellipsis.test.js`, výjimkou jsou zástupné texty polí v `topics/`.
 
 ### Kontroly
 
