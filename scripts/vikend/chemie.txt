@@ -15,7 +15,7 @@ kolik|2|Jaké protonové číslo má vodík?|1|2|8|0|Má jediný proton a je nej
 rada|2|Seřaď od nejlehčího|Prvky podle hmotnosti atomu|Vodík=1|Kyslík=16|Železo=56|Zlato=197
 
 ## kuchyne | Chemie v kuchyni a domácnosti
-nazev: Porcelán; Mýdlo; Kyselina citronová; Alobal; Vazelína
+nazev: Porcelán; Mýdlo; Alobal; Vazelína
 co|1|Jaký je chemický název kuchyňské soli?|Chlorid sodný|Uhličitan sodný|Hydroxid sodný|Dusičnan draselný|Chlor je jedovatý plyn a sodík ve vodě prudce hoří. Dohromady z nich je sůl do polévky.|Chlorid sodný|Skládá se ze dvou prvků a jeden z nich čistí vodu v bazénech.
 co|1|Čím odstraníš z rychlovarné konvice vodní kámen?|Octem|Olejem|Cukrem|Solí|Kyselina octová rozpustí uhličitan vápenatý a uvolňují se přitom bublinky. Stejně dobře poslouží kyselina citronová.|Kyselina octová|Dává se i do okurek.
 proc|1|Proč těsto s kypřicím práškem nakyne?|Uvolňuje se z něj plyn|Mouka se roztaví|Vejce ztuhnou|Vypaří se cukr|Jedlá soda s kyselinou uvolní oxid uhličitý. Jeho bublinky těsto nadzvednou.|Hydrogenuhličitan sodný|V těstě vznikají bublinky.

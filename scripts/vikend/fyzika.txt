@@ -11,7 +11,7 @@ kolik|1|Při jaké teplotě vře voda na úrovni moře?|Při 100 °C|Při 80 °C
 kdo|2|Komu podle legendy pomohlo s objevem jablko?|Isaacu Newtonovi|Galileu Galileimu|Albertu Einsteinovi|Archimédovi|Přemýšlel, proč padá vždycky dolů, a dospěl ke gravitačnímu zákonu. Že by ho trefilo do hlavy, je výmysl.|Newtonův gravitační zákon|Angličan po sobě nechal tři pohybové zákony.
 co|2|Co dělá pračka při ždímání, aby voda z prádla odešla?|Rychle se točí|Zahřívá prádlo|Vysává vzduch|Mačká ho mezi válci|Prádlo zůstává v bubnu, ale voda jím proletí dírkami ven. Buben se otočí i víc než tisíckrát za minutu.|Setrvačnost|Podobně drží lidi u stěny některé pouťové atrakce.
 vetrelec|2|Který z těchto kovů magnet nepřitáhne?|Měď|Železo|Nikl|Kobalt|Magnet přitahuje jen několik málo kovů. Podle toho se dá poznat, jestli je mince uvnitř z oceli.|Magnet|Dělají se z ní elektrické dráty.
-kolik|2|Jak dlouho letí světlo ze Slunce na Zemi?|Asi 8 minut|Asi 1 sekundu|Asi 2 hodiny|Asi 1 den|Urazí přitom 150 milionů kilometrů. Kdyby Slunce zhaslo, chvíli bychom to nevěděli.|Rychlost světla|Je to déle než od Měsíce, ale kávu bys mezitím stihl vypít.
+kolik|2|Jak dlouho letí světlo ze Slunce na Zemi?|Asi 8 minut|Asi 1 sekundu|Asi 2 hodiny|Asi 1 den|Urazí přitom 150 milionů kilometrů. Kdyby Slunce zhaslo, chvíli bychom to nevěděli.|Rychlost světla|Je to déle než od Měsíce, ale hrnek kávy by mezitím nevystydl.
 rada|2|Seřaď od nejpomalejšího|Rychlosti|Chodec@Rychlost=5 km/h|Zvuk ve vzduchu@Rychlost zvuku=1 230 km/h|Mezinárodní vesmírná stanice=28 000 km/h|Světlo@Rychlost světla=1,1 miliardy km/h
 
 ## lety | Lety do vesmíru
@@ -20,7 +20,7 @@ land: Sojuz; Challenger; Starship
 kdo|1|Kdo byl prvním člověkem ve vesmíru?|Jurij Gagarin|Neil Armstrong|Vladimír Remek|John Glenn|Letěl 12. dubna 1961 a za 108 minut jednou obletěl Zemi. Přistál na poli na padáku.|Jurij Alexejevič Gagarin|Byl to Rus.
 kdo|1|Kdo jako první stanul na Měsíci?|Neil Armstrong|Buzz Aldrin|Michael Collins|Alan Shepard|Stalo se to v červenci 1969. Řekl větu o malém kroku pro člověka a velkém skoku pro lidstvo.|Neil Armstrong|Jmenuje se podobně jako trumpetista Louis.
 co|1|Které zvíře obletělo Zemi v roce 1957 jako první?|Fenka Lajka|Opice Albert|Kočka Félicette|Myš Hektor|Do družice Sputnik 2 se dostala z moskevské ulice. Z letu se bohužel nevrátila.|-|Uměla štěkat.
-kdo|1|Který Čech letěl do vesmíru?|Vladimír Remek|Jiří Grygar|Oldřich Pelčák|Luboš Kohoutek|V březnu 1978 strávil ve vesmíru týden. Byl prvním kosmonautem z jiné země než ze Sovětského svazu a USA.|Vladimír Remek|Letěl v roce 1978.
+kdo|1|Který Čech letěl do vesmíru?|Vladimír Remek|Jiří Grygar|Oldřich Pelčák|Luboš Kohoutek|V březnu 1978 strávil ve vesmíru skoro osm dní. Byl prvním kosmonautem z jiné země než ze Sovětského svazu a USA.|Vladimír Remek|Letěl v roce 1978.
 proc|1|Proč se astronauti na oběžné dráze vznášejí?|Padají spolu s lodí|Není tam gravitace|Drží je vzduch|Mají lehké skafandry|Zemská přitažlivost je tam jen o málo slabší než dole. Loď ale pořád padá kolem Země a oni s ní.|Oběžná dráha|Je to jako v utrženém výtahu.
 kolik|1|Kolik lidí se zatím prošlo po Měsíci?|Dvanáct|Dva|Šest|Třicet|Všichni byli Američané a letěli v letech 1969 až 1972. Na povrchu nechali i tři auta.|Program Apollo|Je to rovný tucet.
 kdo|2|Která žena letěla do vesmíru jako první?|Valentina Těreškovová|Sally Rideová|Světlana Savická|Christa McAuliffeová|Stalo se to v roce 1963. Bylo jí 26 let a předtím pracovala v textilce.|Valentina Těreškovová|Pocházela ze Sovětského svazu.
