@@ -8,7 +8,9 @@ const Chain = createRequire(import.meta.url)('../chain.js');
 
 export const LINKS = 7;
 export const PAIR_REST = 365;
-export const NODE_REST = 40;
+// Věc se vrací nejdřív za NODE_REST dní, plánovač se napřed snaží o NODE_WISH a kratší odstup (a jen tři různé okruhy v řetězu místo čtyř) zkusí, až když den jinak postavit nejde
+export const NODE_REST = 30;
+export const NODE_WISH = 40;
 export const PLACE_REST = 6;
 export const HUB_REST = 7;
 const START_MAX = 34;
@@ -24,17 +26,17 @@ export const GROUP_TYPES = new Set(['pantheon', 'skupina', 'nastrojdruh', 'horni
 export const GROUP_REST = 12;
 const isGroup = (node) => { if (node.group === undefined) node.group = node.edges.some(edge => edge.a === node && GROUP_TYPES.has(edge.type)); return node.group; };
 export const isHub = (node) => HUB_KINDS.has(node.kind) || isGroup(node);
-export const restOf = (node) => (node.geo ? PLACE_REST : HUB_KINDS.has(node.kind) ? HUB_REST : isGroup(node) ? GROUP_REST : NODE_REST);
+export const restNeeded = (node) => (node.geo ? PLACE_REST : HUB_KINDS.has(node.kind) ? HUB_REST : isGroup(node) ? GROUP_REST : NODE_REST);
 
 const GENERAL = new Set(['osobazeme', 'obor', 'stoleti', 'psaljazyk', 'napoveda', 'osobamesto', 'telocast', 'chutna']);
 // Země, obor, století a rodné město osoby otázku z okruhu odvádějí jinam: nepočítají se do řady otázek ze stejného okruhu
 const BRIDGE = new Set(['osobazeme', 'obor', 'stoleti', 'osobamesto']);
-// Obor nebo sport osoby by po otázce z téhož oboru (kdo složil, kdo hrál) byl jasný: po takové otázce smí být jen v prvních dvou článcích
+// Obor nebo sport osoby by po otázce z téhož oboru (kdo složil, kdo hrál) byl jasný: po takové otázce smí být jen v prvních třech článcích, a to nerad (OBVIOUS)
 const NEUTRAL = new Set(['osobazeme', 'osobamesto', 'stoleti', 'manzele', 'rodic', 'sourozenci', 'cena', 'telocast', 'chutna', 'letiste', 'hrob', 'vyrok', 'slavnyhrad', 'zivotopis', 'postavamisto', 'bankovka', 'civil']);
 const obvious = (before, type, to) => (type === 'obor' && to.kind === 'obor' && !NEUTRAL.has(before)) || (type === 'sportovec' && to.kind === 'sport' && !NEUTRAL.has(before) && before !== 'sportzeme');
 const OBVIOUS = 4;
 // Méně zajímavé vazby přes století a obory: plánovač po nich sahá, až když není nic lepšího
-const DULL = { obor: 2.2, stoleti: 2.2, stoletiveci: 1.4, stoletiudalosti: 0.7, leta: 1, kapelaleta: 1.2, osobazeme: 0.7 };
+const DULL = { obor: 1.8, stoleti: 1.6, stoletiveci: 0.8, stoletiudalosti: 0.3, leta: 0.8, kapelaleta: 0.9, osobazeme: 0.4 };
 const personDomain = (node) => { for (const edge of node.edges) if (!GENERAL.has(edge.type)) return TYPES[edge.type].domain; return 'historie'; };
 
 export const pairKey = (edge) => (edge.a.id < edge.b.id ? `${edge.a.id}#${edge.b.id}` : `${edge.b.id}#${edge.a.id}`);
@@ -107,7 +109,8 @@ export const createPlanner = (builder, { seed = 'hotove', banned = new Set() } =
 
     // --- Cesta jednoho dne ---
     // Pravidla mezi sousedy a v celém řetězu; links je cesta od začátku (bez prvního článku, dokud se nevybere)
-    const search = (day, rng, { tries = 6, budget: limit = 260, evict = 0, check = null } = {}) => {
+    const search = (day, rng, { tries = 6, budget: limit = 260, evict = 0, check = null, wish = false } = {}) => {
+        const restOf = (node) => { const rest = restNeeded(node); return wish && rest === NODE_REST ? NODE_WISH : rest; };
         // check(cesta) = dá se cesta opravdu sestavit (zbývají k ní jistě špatné možnosti)
         // evict > 0: cesta smí použít i věc nebo dvojici, kterou drží nejvýš tolik jiných dnů (ty se pak postaví znovu)
         const nodeFree = (node) => evict > 0 || far(nodeDays.get(nameOf(node)), day, restOf(node));
@@ -186,7 +189,7 @@ export const createPlanner = (builder, { seed = 'hotove', banned = new Set() } =
             if (!first) return false;
             const sum = hard + first.entry.level;
             const spread = new Set([first.entry.domain, ...links.map(link => link.domain)]).size;
-            if (sum < SUM[0] || sum > SUM[1] || spread < 4) return false;
+            if (sum < SUM[0] || sum > SUM[1] || spread < (wish ? 4 : 3)) return false;
             const score = value + first.score + (spread - 4) * 0.8;
             if (!best || score > best.score) {
                 const path = [{ entry: first.entry, from: first.entry.other, to: second }, ...links.map(entry => ({ entry, from: entry.from, to: entry.other }))];
@@ -203,10 +206,11 @@ export const createPlanner = (builder, { seed = 'hotove', banned = new Set() } =
             const list = [];
             for (const entry of open(node)) {
                 if (!entry.out || (k < LINKS && !inner(entry.other)) || (evict && !widen(entry)) || !fits(entry, k)) continue;
-                if (k > 2 && obvious(links[links.length - 1].type, entry.type, entry.other)) continue;
+                const clear = k > 2 && obvious(links[links.length - 1].type, entry.type, entry.other);
+                if (clear && k > 3) continue;
                 const leaf = k === LINKS && !inner(entry.other) ? 1.2 : 0;
                 const spare = k > 2 && entry.level <= LIMITS[1][1] ? (k === 6 ? -2 : -1.5) : 0;
-                const gain = worth(entry) + leaf + spare - (evict ? clashes(entry).length * 4 : 0);
+                const gain = worth(entry) + leaf + spare - (evict ? clashes(entry).length * 4 : 0) - (clear ? OBVIOUS : 0);
                 list.push({ entry, gain, score: gain + rng() * 1.6 });
             }
             list.sort((p, q) => q.score - p.score);
@@ -244,7 +248,7 @@ export const createPlanner = (builder, { seed = 'hotove', banned = new Set() } =
     const run = ({ days, tries = 6, repairs = 4000, check = null, log = () => {} }) => {
         for (let day = 0; day < days; day += 1) {
             if (plan[day] || locked.has(day)) continue;
-            const found = search(day, rngFor(day), { tries, check });
+            const found = search(day, rngFor(day), { tries, check, wish: true }) || search(day, rngFor(`${day}:dřív`), { tries, check });
             if (found) put(day, found.path); else plan[day] = null;
             if (day % 50 === 49) log(`den ${day + 1}, prázdných ${plan.filter(path => !path).length}`);
         }
@@ -271,11 +275,11 @@ export const createPlanner = (builder, { seed = 'hotove', banned = new Set() } =
             const entry = (around.get(from) || []).find(item => item.edge === edge && item.other === to);
             if (!entry || (!lock && !index && !canStart(from))) return false;
             if (!lock && (!entry.out || entry.level < LIMITS[index][0] || entry.level > LIMITS[index][1] || !far(pairDays[entry.pair], day, PAIR_REST))) return false;
-            if (!lock && index > 1 && obvious(steps[index - 1].edge.type, edge.type, to)) return false;
+            if (!lock && index > 2 && obvious(steps[index - 1].edge.type, edge.type, to)) return false;
             path.push({ entry, from, to });
         }
         const sum = path.reduce((total, link) => total + link.entry.level, 0);
-        if (!lock && (sum < SUM[0] || sum > SUM[1] || nodesOf(path).some(node => !far(nodeDays.get(nameOf(node)), day, restOf(node))))) return false;
+        if (!lock && (sum < SUM[0] || sum > SUM[1] || nodesOf(path).some(node => !far(nodeDays.get(nameOf(node)), day, restNeeded(node))))) return false;
         put(day, path);
         return true;
     };

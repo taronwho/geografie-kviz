@@ -185,7 +185,7 @@ Adéla ještě nevečeřela = *Michal Dočolomanský:Nick Carter; Rudolf Hruší
 Tajemství hradu v Karpatech = Michal Dočolomanský:Hrabě Teleke
 Princ a Večernice = Juraj Kukura; Libuše Šafránková
 Anděl na horách = *Jaroslav Marvan:Gustav Anděl
-Slunce, seno, jahody = *Helena Růžičková:Škopková; Luděk Kopřiva:Otík@osoba
+Slunce, seno, jahody = *Helena Růžičková:Škopková; Luděk Kopřiva:Farář Otík
 Cesta do hlubin študákovy duše = Jindřich Plachta:Profesor Matulka
 Vrchní, prchni! = Josef Abrhám:Dalibor Vrána
 Rebelové = Zuzana Norisová:Tereza
@@ -225,7 +225,7 @@ Arabela@postava = *Jana Nagyová
 Rumburak = *Jiří Lábus
 Karel Majer = *Vladimír Menšík
 Četník Arazím = Tomáš Töpfer
-Krakonoš = Karel Heřmánek; +František Peterka
+Krakonoš = František Peterka; +Karel Heřmánek
 Kajínek@osoba = Konstantin Lavroněnko
 ## serialpostava
 Simpsonovi = *Bart Simpson; *Homer Simpson; Marge Simpsonová; Ned Flanders

@@ -31,8 +31,8 @@ stejně jako u ostatních denních her, které odpovědi počítají přímo v t
 - Začátek a první dva články jsou vždy lehké, články 3 až 5 střední, 6 a 7 těžší, ale fér (`LIMITS`). Odborná vazba (sloh, olympiáda)
   je nejvýš jedna na řetěz a jen v článcích 6 a 7.
 - Zrušené vazby: učitel a žák, účast v bitvě, město úmrtí, město narození u méně známých, sloh tam a zpět.
-- Obor nebo sport osoby se neptá hned po otázce, která ho prozradila (kdo režíroval, kdo hrál), kromě prvních dvou článků.
-- Řetěz má věci aspoň ze čtyř okruhů. Dvojice se vrací nejdřív za rok, věc za 40 dní, skupina (žánr, nástroj) za 12, obor a století za 7,
+- Obor nebo sport osoby se neptá hned po otázce, která ho prozradila (kdo režíroval, kdo hrál), kromě prvních tří článků.
+- Řetěz má věci skoro vždy aspoň ze čtyř okruhů, nikdy méně než ze tří. Dvojice se vrací nejdřív za rok, věc nejdřív za 30 dní (obvykle za 40, `NODE_WISH`), skupina (žánr, nástroj) za 12, obor a století za 7,
   země a velké město za 6 dní, vždycky s jinou dvojicí (`PAIR_REST`, `NODE_REST`, `GROUP_REST`, `HUB_REST`, `PLACE_REST`).
 - Čísla obtížnosti článku: úroveň vazby, její typ a jak blízké jsou nesprávné možnosti. Součet za den má být kolem `TARGET`,
   test hlídá rozptyl.

@@ -556,11 +556,11 @@ Ostrava = +Petr Bende
 Praha = +Karel Gott; +Olympic; +Lucie; +Tři sestry; +Antonín Dvořák; +Bedřich Smetana; +Pražský výběr
 Cremona = +Antonio Stradivari
 ## zvirekontinent
-Afrika = Zebra; Hroch obojživelný; Fenek; Hyena skvrnitá; Šimpanz učenlivý; Okapi; Gepard štíhlý; Pakůň žíhaný; Hadilov písař; Prase bradavičnaté; Mamba černá; Medojed kapský; +Levhart skvrnitý; +Nosorožec dvourohý; +Papoušek šedý; +Velbloud jednohrbý
-Asie = Tygr ussurijský; Panda červená; Levhart sněžný; Orangutan bornejský; Makak japonský; Gibon lar; Páv korunkatý; Jak domácí; Bourec morušový; Velbloud dvouhrbý; Kobra indická
-Jižní Amerika = Jaguár americký; Kondor andský; Pásovec devítipásý; Tapír jihoamerický; Ara arakanga; Činčila; Lama krotká; Alpaka; Pralesnička strašná
-Severní Amerika = Mýval severní; Krocan divoký; Vačice virginská; Skunk pruhovaný; Bizon americký; Kojot prérijní; Orel bělohlavý; Aligátor severoamerický; +Jaguár americký; +Medvěd grizzly; +Axolotl mexický
-Austrálie a Oceánie = Vombat obecný; Emu hnědý; Ďábel medvědovitý; Klokan rudý; Koala medvídkovitý; Ptakopysk podivný; Kivi; Nestor kea; Ježura australská; Andulka vlnkovaná
+Afrika = +Kobra indická; Zebra; Hroch obojživelný; Fenek; Hyena skvrnitá; Šimpanz učenlivý; Okapi; Gepard štíhlý; Pakůň žíhaný; Hadilov písař; Prase bradavičnaté; Mamba černá; Medojed kapský; +Levhart skvrnitý; +Nosorožec dvourohý; +Papoušek šedý; +Velbloud jednohrbý
+Asie = +Gepard štíhlý; +Medojed kapský; +Krokodýl nilský; Tygr ussurijský; Panda červená; Levhart sněžný; Orangutan bornejský; Makak japonský; Gibon lar; Páv korunkatý; Jak domácí; Bourec morušový; Velbloud dvouhrbý; Kobra indická
+Jižní Amerika = +Krokodýl nilský; Jaguár americký; Kondor andský; Pásovec devítipásý; Tapír jihoamerický; Ara arakanga; Činčila; Lama krotká; Alpaka; Pralesnička strašná
+Severní Amerika = +Krokodýl nilský; Mýval severní; Krocan divoký; Vačice virginská; Skunk pruhovaný; Bizon americký; Kojot prérijní; Orel bělohlavý; Aligátor severoamerický; +Jaguár americký; +Medvěd grizzly; +Axolotl mexický
+Austrálie a Oceánie = +Krokodýl nilský; Vombat obecný; Emu hnědý; Ďábel medvědovitý; Klokan rudý; Koala medvídkovitý; Ptakopysk podivný; Kivi; Nestor kea; Ježura australská; Andulka vlnkovaná
 Antarktida = Tučňák císařský; Tučňák kroužkový; Tuleň leopardí
 Arktida = Sovice sněžní; Mrož lední
-Evropa = Zubr evropský; +Ježek západní; +Bobr evropský
+Evropa = Zubr evropský; +Lední medvěd; +Mrož lední; +Sovice sněžní; +Narval; +Ježek západní; +Bobr evropský

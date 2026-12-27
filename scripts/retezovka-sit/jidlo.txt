@@ -180,7 +180,7 @@ Krnov = *Kofola
 ## zaklad
 // Hlavní surovina (rozcestník): u jídla jen jedna, sporné s „+“
 Rýže = *Sushi; *Risotto; *Saké; *Paella; +Dolmades; +Kari; +Bibimbap; +Závitky v rýžovém papíru; +Nasi goreng; +Pho
-Brambory = *Hranolky; *Bramborák; *Gnocchi; *Tortilla de patatas; +Vodka; *Halušky; Raclette; +Fish and chips; +Bryndzové halušky; *Kulajda; +Chipsy
+Brambory = *Hranolky; *Bramborák; *Gnocchi; *Tortilla de patatas; +Vodka; *Halušky; +Fish and chips; +Bryndzové halušky; *Kulajda; +Chipsy
 Kukuřice = *Popcorn; *Polenta; *Cornflakes; Nachos; Tacos; +Tortilla; Bourbon; +Arepa; +Burrito; +Enchilada; +Quesadilla
 Mouka = *Špagety; *Pizza; *Bageta; *Croissant; *Lasagne; *Pretzel; +Ravioli; +Tortellini; +Cannelloni; +Palačinky; +Trdelník; +Knedlík; +Quiche; +Donut; +Strudl; +Pita; +Naan; +Vafle; +Štrúdl; +Croissant; +Ramen; +Jarní závitky; +Pelmeně; +Pirohy; +Empanada; +Churros; +Dim sum; +Halušky; +Gnocchi; +Kuskus; +Bulgur; +Tempura; +Fish and chips; +Perník; +Buchta; +Medovník; +Sachrův dort
 Mléko = *Mozzarella; *Camembert; *Parmezán; *Eidam; *Feta; *Gouda; *Roquefort; *Ementál; *Bryndza; Brie; Halloumi; Oštiepok; Skyr; Kefír; Oscypek; +Olomoucké tvarůžky; +Fondue; +Tiramisu; +Panna cotta; +Crème brûlée; +Béchamel; +Cheesecake; +Lassí; +Paneer; +Tzatziki; +Žinčica; +Korbáčiky; +Raclette; +Dulce de leche; +Baileys

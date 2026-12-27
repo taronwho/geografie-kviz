@@ -131,7 +131,7 @@ type('chutna', { l: 'postava', r: '?jidlo', domain: 'jidlo', fwd: a => `Co k jí
 type('material', { l: '?misto', r: 'material', domain: 'veda', fwd: a => `Z čeho je hlavně ${a.name}?`, rev: b => `Co z toho je hlavně ${b.made}?`, why: (a, b) => `${a.name}: hlavním materiálem je ${b.mid}.` });
 type('telocast', { l: '?postava', r: 'pojem', domain: 'veda', fwd: a => `Která část těla patří k proslulosti jména ${a.name}?`, rev: b => `Které jméno proslavila část těla ${b.mid}?`, why: (a, b) => `Ke jménu ${a.name} patří ${b.mid}.` });
 type('postavamisto', { l: '?postava', r: '?misto', domain: 'mytologie', fwd: a => `Které místo patří ke jménu ${a.name}?`, rev: b => `Které jméno patří k místu ${b.name}?`, why: (a, b) => `Ke jménu ${a.name} patří ${b.name}.` });
-type('tezba', { l: '?mesto', r: 'prvek', domain: 'veda', fwd: a => `Kterou surovinou proslula těžba ${a.in}?`, rev: b => `Které místo proslavila těžba ${b.gen}?`, why: (a, b) => `Těžba ${b.gen} ${a.in} je pojem.` });
+type('tezba', { l: '?mesto', r: 'prvek', domain: 'veda', fwd: a => `Kterou surovinou proslula těžba ${a.in}?`, rev: (b, a) => `${a.kind === 'zeme' ? 'Kterou zemi' : 'Které město'} proslavila těžba ${b.gen}?`, why: (a, b) => `${a.name}: slavná těžba ${b.gen}.` });
 type('logo', { l: '?firma', r: '?zvire', domain: 'technika', fwd: a => `Co má ve znaku nebo v logu značka ${a.name}?`, rev: b => `Která značka má ve znaku nebo v logu motiv: ${b.mid}?`, why: (a, b) => `Znak nebo logo značky ${a.name}: ${b.mid}.` });
 type('klubsport', { l: 'sport', r: '?klub', domain: 'sport', fwd: a => `Který tým hraje ${a.mid}?`, rev: b => `Který sport hraje tým ${b.name}?`, why: (a, b) => `Tým ${b.name} hraje ${a.mid}.` });
 type('rekastavba', { l: 'reka', r: '?misto', domain: 'architektura', fwd: a => `Co z toho stojí u řeky ${a.name}?`, rev: b => `U které řeky stojí ${b.name}?`, why: (a, b) => `${b.name} stojí u řeky ${a.name}.` });
@@ -215,7 +215,7 @@ type('panovnikzeme', land);
 type('prezident', land);
 type('manzele', { l: 'osoba', r: 'osoba', domain: 'historie', fwd: a => pair(a), rev: b => pair(b), why: (a, b) => `${a.name} a ${b.name}: slavný manželský pár.` });
 const pair = (node) => `S kým ${node.v('vstoupil')} do slavného manželství ${node.name}?`;
-type('rodic', { l: '?osoba', r: '?osoba', domain: 'historie', fwd: a => `Koho má nebo měl${a.sex === 'f' ? 'a' : ''} mezi svými dětmi ${a.name}?`, rev: b => `Čí ${b.sex === 'f' ? 'dcera' : 'syn'} je ${b.name}?`, why: (a, b) => `${b.name}: ${b.sex === 'f' ? 'dcera' : 'syn'}, rodič ${a.name}.` });
+type('rodic', { l: '?osoba', r: '?osoba', domain: 'historie', fwd: a => `Koho má nebo měl${a.sex === 'f' ? 'a' : ''} mezi svými dětmi ${a.name}?`, rev: b => `Čí ${b.sex === 'f' ? 'dcera' : 'syn'} je ${b.name}?`, why: (a, b) => `${a.name} (${a.sex === 'f' ? 'matka' : 'otec'}) a ${b.name} (${b.sex === 'f' ? 'dcera' : 'syn'}).` });
 const deed = (domain, extra = {}) => ({ l: 'osoba', r: 'popis', domain, fwd: a => `Co je spojené se jménem ${a.name}?`, rev: b => `Se kterým jménem se pojí ${q(b.name)}?`, why: (a, b) => `${q(b.name)} patří ke jménu ${who(a)}.`, ...extra });
 type('objevitel', deed('historie'));
 type('osobaudalost', deed('historie', { r: 'udalost' }));
@@ -279,7 +279,7 @@ type('doba', { l: 'pojem', r: '?zvire', domain: 'priroda', hard: 0.25, fwd: a =>
 type('vyrobek', { l: 'firma', r: '?vyrobek', domain: 'technika', fwd: a => `Který výrobek nebo služba patří firmě ${a.name}?`, rev: b => `Která firma stojí za jménem ${b.name}?`, why: (a, b) => `Za jménem ${b.name} stojí firma ${a.name}.` });
 type('firmazeme', { l: 'zeme', r: 'firma', domain: 'technika', origin: true, fwd: a => `Která značka pochází ${a.from}?`, rev: b => `Ze které země pochází značka ${b.name}?`, why: (a, b) => `Značka ${b.name} pochází ${a.from}${b.year ? `, vznik ${b.year}` : ''}.` });
 type('zakladatel', { l: 'osoba', r: '?firma', domain: 'technika', fwd: a => `Která značka vděčí za svůj vznik jménu ${a.name}?`, rev: b => `Kdo stojí za vznikem značky ${b.name}?`, why: (a, b) => `Za vznikem značky ${b.name} stojí ${a.name}.` });
-type('firmamesto', { l: 'mesto', r: '?firma', domain: 'technika', fwd: a => `Která firma nebo značka je doma ${a.in}?`, rev: b => `Které město je domovem značky ${b.name}?`, why: (a, b) => `Domovem značky ${b.name} je ${a.name}.` });
+type('firmamesto', { l: 'mesto', r: '?firma', domain: 'technika', fwd: a => `Která firma nebo značka je doma ${a.in}?`, rev: b => `Které město je domovem značky ${b.name}?`, why: (a, b) => `Značka ${b.name} je doma ${a.in}.` });
 type('jidlomesto', { l: 'mesto', r: '?jidlo', domain: 'jidlo', fwd: a => `Která pochoutka nebo nápoj patří k městu ${a.name}?`, rev: b => `Ke kterému městu patří ${b.mid}?`, why: (a, b) => `${b.name} patří k městu ${a.name}.` });
 type('akcemesto', { l: 'mesto', r: 'akce', domain: 'hudba', fwd: a => `Která akce patří k městu ${a.name}?`, rev: b => `Ke kterému městu patří ${b.name}?`, why: (a, b) => `${b.name} patří k městu ${a.name}.` });
 type('mestojine', describe('historie', 'mesto', { fwd: a => `Co patří k místu ${a.name}?`, rev: b => `Ke kterému místu patří ${q(b.name)}?` }));
@@ -394,8 +394,9 @@ export const buildNet = ({ rows, forms } = readNet(), data = loadData()) => {
         const f = (found && found.f) || {};
         const node = { id, key: name, name: shown, kind, icon, cz: Boolean(cz) || Boolean(found && found.cz), sex, phrase: Boolean(info.phrase), geo: Boolean(info.geo), known: found ? (found.k ? 1 : 0) : -1, edges: [], item: found, topic,
             mid: info.common ? midOf(shown, (forms.velka || {})[name]) : shown, v: (word) => verb(sex, word) };
-        const year = Number(((forms.rokvzniku || {})[name]) || f.year || (kind === 'kapela' || kind === 'firma' ? f.from : 0));
-        if (year > 1000 && !f.ya && !(kind === 'kapela' && (forms.bezroku || {})[name])) { node.year = year; node.yearText = String(year); }
+        const own = (forms.rokvzniku || {})[`${name}@${kind}`] || (forms.rokvzniku || {})[name];
+        const year = own === '-' ? 0 : Number(own || f.year || (kind === 'kapela' || kind === 'firma' ? f.from : 0));
+        if (year > 1000 && (own || !f.ya) && !(kind === 'kapela' && (forms.bezroku || {})[name])) { node.year = year; node.yearText = String(year); }
         if (f.born && f.born > 1000) node.born = f.born;
         if (f.died && f.died > 1000) node.died = f.died;
         if (f.elev && kind === 'hora') node.elev = String(f.elev).replace(/(\d)(?=(\d{3})+$)/g, '$1 ');

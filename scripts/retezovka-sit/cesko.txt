@@ -71,6 +71,8 @@ Liberec = Mistrovství světa v lyžování 2009
 Vlčnov = *Jízda králů
 Pelhřimov = *Festival rekordů a kuriozit
 ## mestojine cz
+Vodňany = *Kuřata a rybářská škola
+Kunovice = !Letoun L-410 Turbolet
 Kutná Hora = *Těžba stříbra ve středověku
 Jáchymov = *Radonové lázně
 Jablonec nad Nisou = *Bižuterie
