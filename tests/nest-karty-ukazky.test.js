@@ -49,6 +49,6 @@ test('malá karta: do nakreslení je vidět ukázka, dlaždice výběru zůstane
     const vyber = fs.readFileSync(path.join(ROOT, 'nest-mudrlant-vyber-ui.js'), 'utf8');
     assert.match(vyber, /cardPic\(cardOf\(form, kind, what, s\), 'hn-vyber-card', false, true\)/);
     const dev = fs.readFileSync(path.join(ROOT, 'nest-dev-ui.js'), 'utf8');
-    assert.match(dev, /data-dev-card-thumb="\$\{esc\(style\)\}"[^`]*`?[^`]*Ukazky\.html\(style/);
+    assert.match(dev, /data-dev-card-thumb="\$\{esc\(style\)\}"[^`]*`?[^`]*MudrlantNestKartyUkazky\.html\(style/);
     assert.doesNotMatch(dev, /Card\.render/);
 });
