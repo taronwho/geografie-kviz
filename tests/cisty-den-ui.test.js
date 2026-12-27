@@ -115,6 +115,8 @@ test('host: oslava jednou za den, bez odměny, panel s větou o přihlášení',
         assert.match(panel, /id="cisty-den-panel"/);
         assert.match(panel, /Odměny se ukládají po přihlášení/);
         assert.match(panel, /data-action="cisty-kalendar"/);
+        assert.doesNotMatch(panel, /peříček/, 'odměnu ukázala oslava, v panelu není');
+        assert.match(ui.panelHtml('<b>tlačítka</b>'), /<b>tlačítka<\/b>/, 'tlačítka Přehledu dne jsou uvnitř panelu');
         assert.deepEqual(ui.badgeContext(), { months: 0 });
     } finally { delete global.CistyDenAnim; }
 });
@@ -184,7 +186,7 @@ test('přihlášený: zápis na server, peříčka a balíček do Hnízda, odmě
         const state = JSON.parse(store[C.KEY]);
         assert.deepEqual(state.days[DAY], { srv: 1, f: 30, s: 7, p: 1 });
         assert.equal(state.kind, 'konfety');
-        assert.match(ui.panelHtml(), /\+30 peříček a Blankytný balíček · 7 dní v řadě/);
+        assert.match(ui.panelHtml(), /7 dní v řadě/);
     } finally { delete global.CistyDenAnim; }
     // Bez balíčku jen peříčka
     const plain = fakeCtx({ userId: () => 'u2', serverOn: () => true, claim: async (day) => ({ day, feathers: 20, streak: 2, pack: false, fresh: true }) });
@@ -226,7 +228,7 @@ test('přihlášený, nový den (blok 96): peříčka, předměty a balíček dn
         ]);
         const state = JSON.parse(store[C.KEY]);
         assert.deepEqual(state.days[DAY], { srv: 1, f: 15, s: 60, i: { mech: 2, vitaminy: 1 }, k: 'm60' });
-        assert.match(ui.panelHtml(), /\+21 peříček, Vitamíny a Bronzový balíček · 60 dní v řadě/);
+        assert.match(ui.panelHtml(), /60 dní v řadě/);
     } finally { delete global.CistyDenAnim; }
     // Bez Hnízda (nezačaté): podle serveru, Pískový balíček bez vejce, ozdoba obecně
     const plays2 = [];
@@ -243,7 +245,7 @@ test('přihlášený, nový den (blok 96): peříčka, předměty a balíček dn
         await settle();
         assert.deepEqual(plays2[0].reward.map(r => r.kind === 'item' ? `${r.id}:${r.n}:${r.label}` : r.kind === 'pack' ? `${r.title}:${r.egg}:${r.look}` : r.amount),
             [10, 'vetvicky:3:Na stavbu hnízd', 'ozdoba:1:Do Hnízda', 'Pískový balíček:false:cistyk']);
-        assert.match(ui.panelHtml(), /\+10 peříček, Větvičky 3×, Ozdoba do Hnízda a Pískový balíček · 3 dny v řadě/);
+        assert.match(ui.panelHtml(), /3 dny v řadě/);
     } finally { delete global.CistyDenAnim; }
 });
 

@@ -6,7 +6,9 @@
 //                                     začínající, délka hry, únava. N=60000 jsou asi 3 minuty, rychlá kontrola N=4000
 //   node scripts/duel-sim.js hraci    totéž v balíčcích jako u skutečných hráčů (40 % nováčků s výběrem, 35 % pokročilých napůl,
 //                                     25 % sběratelů)
-//   node scripts/duel-sim.js uroven   body síly pro skrytou úroveň (85.19): vlastní tvorové, hvězdičky, výdrž hrdiny, správnost
+//   node scripts/duel-sim.js uroven   body síly pro skrytou úroveň (85.19): vlastní tvorové, výchova, výdrž hrdiny, správnost
+//   node scripts/duel-sim.js vychova  výchova z Hnízda (oddíl 136): balíček s jedním tělem nebo schopností proti náhodné výchově, proti
+//                                     dřívějším ★★★ a proti půjčeným kartám. N=6000 her na řádek jsou asi 3 minuty
 //   node scripts/duel-sim.js karty    jak silné jsou další karty proti tvorům a kolik vynese dobrý výběr z nabídky
 //   node scripts/duel-sim.js vejce    vejce každé vzácnosti místo jedné náhodné další karty (85.34): výhra, kolik vajec se vylíhne a kolik
 //                                     rozbije, délka hry, únava a začínající. N=8000 her na řádek jsou necelé 2 minuty
@@ -134,28 +136,59 @@ const runMatch = ({ n = 6000, label = 'zapas', make }) => {
     }
     return pct(score, n);
 };
-// Balíček s vlastními tvory: prvních `own` tvorů (náhodných) je vlastních s hvězdičkami st
-const ownDeck = (seed, tag, own = 0, st = 1) => randomDeck(seed, tag).map((card, i) => (i < own ? { ...card, own: true, st, src: 'tvor' } : card));
+// Balíček s vlastními tvory: prvních `own` tvorů (náhodných) je vlastních s výchovou raise(karta, kostka) → { vy, sk }, nebo { st } postaru
+const one = (list, next) => list[Math.floor(next() * list.length)];
+const BODIES = Object.keys(R.BODY);
+const SKILLS = Object.keys(R.SKILLS);
+// Náhodná výchova dospělého, posílení i schopnost jdou napevno určit
+const adult = (vy = '', sk = '') => (card, next) => { const x = [one(BODIES, next), one(SKILLS, next)]; return { vy: vy || x[0], sk: sk || x[1] }; };
+const teen = (card, next) => ({ vy: one(BODIES, next) });
+const bare = () => ({});
+const old = (st) => () => ({ st });
+const ownDeck = (seed, tag, own = 0, raise = bare) => { const next = dice(seed, `${tag}|vychova`); return randomDeck(seed, tag).map((card, i) => (i < own ? { ...card, own: true, src: 'tvor', ...raise(card, next) } : card)); };
 
 const LEVEL_ROWS = [
     ['nic (kontrola)', {}],
-    ...[1, 2, 3, 5].map(own => [`${own} vlastních proti 0`, { a: [own, 1] }]),
-    [`${R.CREATURES} vlastních proti 0`, { a: [R.CREATURES, 1] }],
-    [`${R.CREATURES} vlastních ★★ proti ${R.CREATURES} vlastním ★`, { a: [R.CREATURES, 2], b: [R.CREATURES, 1] }],
-    [`${R.CREATURES} vlastních ★★★ proti ${R.CREATURES} vlastním ★`, { a: [R.CREATURES, 3], b: [R.CREATURES, 1] }],
-    [`${R.CREATURES} vlastních ★★★ proti 0`, { a: [R.CREATURES, 3] }],
+    ...[1, 2, 3, 5].map(own => [`${own} dospělých proti 0`, { a: [own, adult()] }]),
+    [`${R.CREATURES} vlastních bez výchovy proti 0`, { a: [R.CREATURES] }],
+    [`${R.CREATURES} dospívajících proti ${R.CREATURES} vlastním bez výchovy`, { a: [R.CREATURES, teen], b: [R.CREATURES] }],
+    [`${R.CREATURES} dospělých proti ${R.CREATURES} vlastním bez výchovy`, { a: [R.CREATURES, adult()], b: [R.CREATURES] }],
+    [`${R.CREATURES} dospělých proti 0`, { a: [R.CREATURES, adult()] }],
     ['hrdina 22 proti 20', { heroHp: [22, 20] }],
     ['hrdina 24 proti 20', { heroHp: [24, 20] }],
     ['správně 90 % proti 50 %', { acc: [0.9, 0.5] }],
     ['správně 70 % proti 50 %', { acc: [0.7, 0.5] }],
     ['správně 60 % proti 50 %', { acc: [0.6, 0.5] }],
-    ['správně 90 % a 0 vlastních proti 50 % a 2 vlastním', { b: [2, 1], acc: [0.9, 0.5] }],
-    ['správně 90 % a 0 vlastních proti 50 % a 3 vlastním', { b: [3, 1], acc: [0.9, 0.5] }],
-    ['správně 90 % a 0 vlastních proti 50 % a 5 vlastním', { b: [5, 1], acc: [0.9, 0.5] }]
+    ['správně 90 % a 0 vlastních proti 50 % a 2 vlastním', { b: [2], acc: [0.9, 0.5] }],
+    ['správně 90 % a 0 vlastních proti 50 % a 3 vlastním', { b: [3], acc: [0.9, 0.5] }],
+    ['správně 90 % a 0 vlastních proti 50 % a 5 vlastním', { b: [5], acc: [0.9, 0.5] }]
 ];
-const runLevels = (n, label) => LEVEL_ROWS.map(([name, { a = [0, 1], b = [0, 1], heroHp, acc }]) => [name, runMatch({
+const runLevels = (n, label) => LEVEL_ROWS.map(([name, { a = [0], b = [0], heroHp, acc }]) => [name, runMatch({
     n, label: `${label}|uroven`, make: seed => ({ decks: [ownDeck(seed, 'a', ...a), ownDeck(seed, 'b', ...b)], heroHp, acc })
 })]);
+
+// Výchova (oddíl 136): všech 12 tvorů obou stran je vlastních. Každé rozdání se hraje dvakrát, podruhé s prohozenou výchovou, takže o
+// výsledku rozhoduje jen ona a ne lepší karty
+const hinted = (card, next) => ({ ...adult()(card, next), vy: K.bodyHint(card.id) || one(BODIES, next) });
+const RAISE_ROWS = [
+    ['náhodná výchova proti dřívějším ★★★', adult(), old(3)],
+    ...BODIES.map(vy => [`posílen${vy === 'h' ? 'á výdrž' : 'ý útok'} u všech proti náhodné výchově`, adult(vy), adult()]),
+    ['posílení podle rady druhu proti náhodné výchově', hinted, adult()],
+    ...SKILLS.map(sk => [`${{ r: 'Rychlost', l: 'Lov', s: 'Uspávání', p: 'Pomoc' }[sk]} u všech proti náhodné výchově`, adult('', sk), adult()]),
+    ['náhodná výchova proti půjčeným kartám', adult(), null],
+    ['dřívější ★★★ proti půjčeným kartám', old(3), null]
+];
+const runRaise = ({ n = 6000, label = 'vychova', rows = RAISE_ROWS, acc } = {}) => rows.map(([name, a, b]) => {
+    let score = 0;
+    for (let g = 0; g < n; g++) {
+        const seed = `${label}|${g >> 1}`;
+        const mine = g % 2;
+        const decks = ['a', 'b'].map((tag, side) => { const raise = side === mine ? a : b; return raise ? ownDeck(seed, tag, R.CREATURES, raise) : randomDeck(seed, tag); });
+        const w = playOne(seed, decks, (g >> 1) % 2, { acc }).win.side;
+        score += w === -1 ? 0.5 : w === mine ? 1 : 0;
+    }
+    return [name, pct(score, n)];
+});
 
 // Další karty proti tvorům: strana A má místo svých dalších karet (všech, nebo jen druhu kind) náhodné jiné tvory. Karty se vymění
 // v rozdané hře, protože pravidla balíčku tolik tvorů nedovolí
@@ -211,13 +244,13 @@ const runEggs = ({ n = 8000, label = 'vejce', deckFor = randomDeck, acc = null, 
 });
 
 // --- Hráč proti soupeřům z nabídky (85.37) ---
-// Hráč hraje jako střední bot (rozumné tahy bez chyb), jen odpovídá s danou přesností. species = kolik druhů má doma, stars = podíl ★, ★★
-// a ★★★, hp = výdrž hrdiny. Sestavu mu doporučí hra a zbytek si náhodně vybere z nabídky. Bot dostane balíček přesně jako ve hře
+// Hráč hraje jako střední bot (rozumné tahy bez chyb), jen odpovídá s danou přesností. species = kolik druhů má doma, grown = podíl
+// dospělých (ostatní dospívají, výchova je náhodná), hp = výdrž hrdiny. Sestavu mu doporučí hra a zbytek si náhodně vybere z nabídky. Bot dostane balíček přesně jako ve hře
 // (stejné body síly i vzácnosti).
 const PLAYERS = {
-    novacek: { name: 'nováček bez tvorů', species: 0, stars: [1, 0, 0], hp: 20 },
-    prumer: { name: 'průměrný hráč', species: 8, stars: [0.6, 0.3, 0.1], hp: 20 },
-    dobry: { name: 'hráč s dobrými tvory', species: 25, stars: [0.3, 0.4, 0.3], hp: 22 }
+    novacek: { name: 'nováček bez tvorů', species: 0, grown: 0, hp: 20 },
+    prumer: { name: 'průměrný hráč', species: 8, grown: 0.5, hp: 20 },
+    dobry: { name: 'hráč s dobrými tvory', species: 25, grown: 0.8, hp: 22 }
 };
 const playerOf = (kind, seed) => {
     const model = PLAYERS[kind];
@@ -227,8 +260,7 @@ const playerOf = (kind, seed) => {
         const pool = K.SPECIES_IDS.filter(id => !entries.some(e => e.id === id));
         let x = next() * pool.reduce((s, id) => s + OWN_WEIGHT[K.SPECIES[id].t], 0);
         const id = pool.find(sp => (x -= OWN_WEIGHT[K.SPECIES[sp].t]) < 0) || pool[0];
-        const y = next();
-        entries.push({ id, own: true, st: y < model.stars[0] ? 1 : y < model.stars[0] + model.stars[1] ? 2 : 3, src: 'tvor', ref: id });
+        entries.push({ id, own: true, src: 'tvor', ref: id, ...(next() < model.grown ? adult() : teen)({ id }, next) });
     }
     const own = Balicek.suggestOwn(entries);
     const picked = [];
@@ -284,7 +316,7 @@ const runFoe = ({ foe, player = 'prumer', acc = 0.6, n = 1000, label = 'souperi'
     return { win: pct(win, n), turns: +(turns / n).toFixed(1) };
 };
 
-module.exports = { randomDeck, playerDeck, playerOf, playOne, fatigueLost, runSpecies, runMatch, runLevels, runCards, runEggs, runFoe, PLAYERS, PLANS, SIM_BOT };
+module.exports = { randomDeck, playerDeck, playerOf, playOne, fatigueLost, runSpecies, runMatch, runLevels, runRaise, runCards, runEggs, runFoe, PLAYERS, PLANS, SIM_BOT };
 
 if (require.main === module) {
     const mode = process.argv[2] || 'druhy';
@@ -307,6 +339,8 @@ if (require.main === module) {
             console.log(`--- ${name} ---`);
             for (const r of runEggs({ n: +(process.env.N || 8000), label, ...options })) console.log(`${(r.id || 'bez vejce').padEnd(17)} ${r.id ? `výhra ${r.win} %, na pole se dostane v ${r.laid} % her, vylíhne se ${r.hatched} % (po špatné odpovědi ${r.late} %), rozbije ${r.broken} % | ` : ''}${r.turns} tahů, únava ${r.fatigue} %, začínající ${r.first} %`);
         }
+    } else if (mode === 'vychova') {
+        for (const [name, win] of runRaise({ n: +(process.env.N || 6000), label })) console.log(`${String(win).padStart(5)} %  ${name}`);
     } else if (mode === 'uroven' || mode === 'karty') {
         for (const [name, win] of (mode === 'uroven' ? runLevels : runCards)(+(process.env.N || 20000), label)) console.log(`${String(win).padStart(5)} %  ${name}`);
     } else {

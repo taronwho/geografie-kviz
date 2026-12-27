@@ -140,6 +140,8 @@ Body obnovy:
 - `88472683` (26. 12. 2026): nasazená Tajemná otázka bez prozrazeného druhu, stav před novým Řazením (Mudrlantova knihovna, 51 denních řazení ze známých věcí od 27. 12. 2026; schéma 119, PR #515, živě `mudrlant-2707ea1`).
 - `9ab49dd5` (26. 12. 2026): nasazená Mudrlantova knihovna v Řazení, stav před známými věcmi v Tajemné otázce od 28. 12. 2026 a převodem roků před naším letopočtem (schéma 119, PR #516, živě `mudrlant-ff418f5`).
 - `ad5338ca` (26. 12. 2026): nasazená Tajemná otázka ze známých věcí a zvýraznění v Řazení, stav před 108 novými druhy Řazení, tůňkou Lochnesky a zvednutou nohou jednorožce (schéma 119, PR #517, živě `mudrlant-018e2fd`).
+- `ea52b8ce` (27. 12. 2026): nasazený stav před schématem 120 (póza karty v dospělosti u dárku od Mudrlanta) a před balíky skriptů (schéma 119, PR #526).
+- `7be73a5f` (27. 12. 2026): nasazená póza karty v dospělosti a start hry z balíků, stav před výchovou tvorů v Hnízdě i v Karetním duelu (schéma 120, PR #527, živě `mudrlant-4b3f48b`).
 
 ## Testy
 - **Rychlá sada před nasazením** (přání uživatele 20. 12. 2026, platí pro každou změnu): logické testy oblasti, které se změna týká (`node --test tests/<oblast>*.test.js`), testy celku `tests/source-parts.test.js`, `tests/no-ellipsis.test.js` a `tests/docs.test.js`, prohlížečový test obrazovky, na které se pracovalo, a `tests/e2e-ui-audit.test.js` (vzhled, texty, lámání). Při změně okna i `tests/e2e-dialogs-fit.test.js`. Nejvýš dva prohlížečové soubory souběžně, velký `tests/e2e-nest.test.js` samostatně.
@@ -148,6 +150,7 @@ Body obnovy:
 - **Ranní kontrola:** naplánovaná úloha Clauda ve 2:37 pražského času projde noční běh, spadlý test pustí znovu a skutečnou chybu opraví a nasadí podle těchto pravidel. Vše má být hotové do 7:00 (přání uživatele 20. 12. 2026). Délky prohlížečových testů pro rozdělení jsou v `scripts/ci-trvani.json` (aktualizuje se z řádku `CI_TRVANI` v logu, když se části rozjedou o víc než pár minut). Nový prohlížečový test bez záznamu se počítá jako 60 s.
 - Prohlížečové testy nesmí v kontejneru běžet u víc agentů zároveň (4 jádra, souběh dělá falešné pády na časový limit). Pád, který samostatně projde, je nestabilita testu, ne chyba (GitHub spadlý soubor sám pustí ještě jednou samostatně a nestabilitu hlásí jen varováním).
 - Nasazuje se až po úspěšných testech.
+- Živá aplikace běží z balíků (`js/<číslo>-<otisk>.js`), které z jednotlivých skriptů vyrobí až nasazení (`scripts/balicky.js`, `docs/sovicka/140-start-balicky.md`). V repozitáři se dál pracuje se samostatnými soubory.
 - Pozor: `.github/workflows/pages.yml` nasazuje i push do vývojové větve, takže každé běžné nahrání je hned živá aplikace (poslední push z kterékoli větve vyhrává).
 - **Záloha rozdělané práce (povinně):** cloudový kontejner se může kdykoli vyměnit a nenahraná práce zmizí (15. 12. 2026 se tak ztratil celý rozpracovaný Víkendový kvíz). Rozdělanou práci proto commituj po malých krocích a nahrávej do vývojové větve aspoň každou hodinu práce a vždy před dlouhými testy: commit se značkou `[zaloha]` v popisu (např. `[zaloha] Víkendový kvíz: server a testy`) `pages.yml` nenasadí. Nasazení pak dělá až běžný commit bez značky (nebo PR do `main`) po úspěšných testech. Odložené změny (`git stash`) nepřežijí, místo nich zálohovací commit.
 

@@ -11,7 +11,7 @@
 | Dospělí strážci | 4 | po jednom, Muse Image 2, předloha dospělá Lochneska a jednorožec (styl) | 244 |
 | Fáze 1 až 4 | 16 | po jednom, Muse Image 2, předloha vlastní dospělý | 976 |
 | Křídla Rudého ptáka, fáze 2 až 5 | 4 | po jednom, Muse Image 2, předloha vlastní tělo | 244 |
-| Svatyně pod hvězdami: den, soumrak, noc | 3 | Seedream 4, soumrak a noc podle denního obrázku | 453 |
+| Hvězdný kruh: den, soumrak, noc | 3 | Seedream 4, soumrak a noc podle denního obrázku | 453 |
 | Karty Nebeského prostředí | 4 | arch 2 × 2 | 151 |
 | **Celkem** | **43** | | **asi 2 370, tedy 2 % měsíčních kreditů** |
 
@@ -50,9 +50,9 @@ Potom společná věta. Popis vejce ve hře ani jeho název neprozradí, kdo se 
 
 > The same individual as in the reference image, now as [a newborn hatchling, about 46 % of the adult height, big head, tiny body | a toddler, about 60 % | a lively youngster, about 74 % | an adolescent, about 86 %], clearly younger proportions, markings paler and simpler the younger it is, same species, same colours, same drawing style, same direction, same background.
 
-### Svatyně pod hvězdami
+### Hvězdný kruh (`hvezdny-kruh`)
 
-> Painted storybook background in portrait format 9:16, an open circular stone shrine on a mountain top above the clouds, four low pillars at the four sides with softly glowing engravings of spring, summer, autumn and winter, in the middle a wide shallow round stone bowl lined with soft moss, empty, large calm sky above, no animals, no people, no text. The bowl lies in the lower third of the picture.
+> Painted storybook background in portrait format 9:16, an open ancient stone circle on a mountain top above the clouds, no buildings, no gates, four low standing stones at the four sides with softly glowing engravings of spring, summer, autumn and winter, in the middle a wide shallow round stone bowl lined with soft moss, empty, large calm sky above, no animals, no people, no text. The bowl lies in the lower third of the picture.
 
 Denní verze první. Soumrak: `the same scene at dusk, golden and violet sky, first stars`. Noc: `the same scene at night, deep blue sky, the Milky Way, seven bright stars in the form of a constellation`.
 

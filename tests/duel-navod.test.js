@@ -1,4 +1,4 @@
-// Návod Jak se hraje (duel-navod-ui.js, docs/sovicka/85-karetni-duel.md oddíl 85.31): dvanáct stránek, na každé nejvýš tři krátké věty,
+// Návod Jak se hraje (duel-navod-ui.js, docs/sovicka/85-karetni-duel.md oddíl 85.31): třináct stránek, na každé nejvýš tři krátké věty,
 // slova jako na kartách, čísla podle pravidel a katalogu a stejné chování, jaké má engine.
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -7,6 +7,7 @@ const Duel = require('../duel.js');
 const Karta = require('../duel-karta-ui.js');
 const Navod = require('../duel-navod-ui.js');
 const Tahani = require('../duel-tahani-ui.js');
+const Texty = require('../duel-texty.js');
 
 const R = K.RULES;
 const info = { hero: { name: 'Hůhů', sp: 'kalous', st: 5 }, foe: 'lstivka', last: { act: 'start', text: 'Hrát' }, close: true };
@@ -14,8 +15,8 @@ const page = (id) => Navod.PAGES.find(p => p.id === id);
 const plain = (html) => html.replace(/<[^>]+>/g, ' ').replace(/ /g, ' ').replace(/\s+/g, ' ').trim();
 const words = (p) => [p.title, p.alt, plain(p.art(info)), ...p.lines].join(' ');
 
-test('Návod: dvanáct stránek od cíle hry po ikony, na každé nejvýš tři věty', () => {
-    assert.deepEqual(Navod.PAGES.map(p => p.id), ['cil', 'karta', 'tah', 'utok', 'odkryti', 'hlidka', 'karty', 'meze', 'skupiny', 'hrdina', 'symboly', 'ikony']);
+test('Návod: třináct stránek od cíle hry po ikony, na každé nejvýš tři věty', () => {
+    assert.deepEqual(Navod.PAGES.map(p => p.id), ['cil', 'karta', 'tah', 'utok', 'odkryti', 'hlidka', 'karty', 'meze', 'skupiny', 'vychova', 'hrdina', 'symboly', 'ikony']);
     for (const p of Navod.PAGES) {
         assert.ok(p.title && p.lines.length <= 3, p.id);
         for (const line of p.lines) assert.ok(/^\p{Lu}.*\.$/u.test(line) && line.length <= 115, line);
@@ -30,6 +31,16 @@ test('Návod: žádná zakázaná slova, trojtečky, středníky ani styly v HTM
         assert.doesNotMatch(p.art(info), /\sstyle=/, p.id);
     }
     Navod.PAGES.forEach((p, i) => assert.doesNotMatch(Navod.boxHtml(info, i), /\sstyle=/));
+});
+
+test('Návod: stránka o výchově má posílení i schopnosti stejnými slovy a symboly jako karta', () => {
+    const p = page('vychova');
+    const text = plain(p.art(info));
+    for (const vy of Object.keys(R.BODY)) assert.ok(text.includes(`${Texty.bodyName(vy)}. ${Texty.bodyText(vy)}`), vy);
+    for (const sk of Object.keys(R.SKILLS)) assert.ok(text.includes(`${Texty.skillDone(sk, 'kos', false).name}. `), sk);
+    assert.equal((p.art(info).match(/ds-c1/g) || []).length, 4, 'každá schopnost má svůj symbol');
+    assert.match(p.lines[0], /^Jídlo posiluje útok, nebo výdrž\. Hraní učí schopnost\. Posílení má tvor, až dospívá, schopnost až v dospělosti\.$/);
+    assert.doesNotMatch(words(p), /(^|[^\p{L}])těl(o|a|em)([^\p{L}]|$)|hvězdič|Pouto/iu);
 });
 
 // Hra v hlavní části tahu hráče 0, na poli jsou vyjmenovaní tvorové [strana, druh, smí hned útočit]

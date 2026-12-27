@@ -16,7 +16,8 @@
 // úrovních, začátek nejdřív ze skupiny dne, nejvýš dvě životopisné vazby, střídání malých skupin uzlů po dnech a žádná otázka, na kterou odpověď
 // plyne z příbuzenské vazby v řetězu. Dřívější dny staví graf i řetěz beze změny (buildGraph s options.variety === false, tests/chain-v3-snapshot.json).
 // U otázky je fotka a krátký zakrytý úvod z Wikipedie o předchozí odpovědi (app.js chainSubject, bez sítě se hraje bez nich), po odpovědi
-// jednovětné vysvětlení vazby. Čistá logika bez DOMu a sítě (graf, řetěz, body, uložený stav, sdílení) a vykreslení obrazovek jako HTML;
+// jednovětné vysvětlení vazby. Tady je logika bez DOMu a sítě (graf, řetěz, body, uložený stav, sdílení) a ovladač obrazovek, jejich HTML
+// skládají chain-ui.js a chain-vysledek-ui.js (docs/sovicka/142-retezovka-vzhled.md);
 // app.js napojí data témat (loadTopic), server (social.js, blok „21: Řetězovka“ v supabase/schema.sql) a klepnutí.
 // Od CALENDAR_FROM (a v cvičné řetězovce) má graf i doplnění úzkých míst z chain-doplneni.js (stavby ve městech a malých státech, olympijští
 // vítězové, směr výtvarného díla) a řetěz dne bere semínko z kalendáře (data/retezovka-kalendar.json, scripts/build-retezovka-kalendar.mjs):
@@ -26,17 +27,19 @@
 (function (root, factory) {
     const isNode = typeof module === 'object' && module.exports;
     const api = factory(isNode ? require('./quiz-core.js') : root.MudrlantCore, isNode ? require('./chain-pestrost.js') : root.MudrlantChainPestrost,
-        isNode ? require('./chain-doplneni.js') : root.MudrlantChainDoplneni, isNode ? require('./medaile.js') : root.MudrlantMedaile);
+        isNode ? require('./chain-doplneni.js') : root.MudrlantChainDoplneni, isNode ? require('./medaile.js') : root.MudrlantMedaile,
+        isNode ? require('./chain-ui.js') : root.MudrlantChainUi, isNode ? require('./chain-vysledek-ui.js') : root.MudrlantChainVysledekUi,
+        isNode ? require('./chain-nanecisto.js') : root.MudrlantChainNanecisto);
     if (isNode) module.exports = api;
     else root.MudrlantChain = api;
-})(typeof self !== 'undefined' ? self : this, (core, pestrost, doplneni, Medaile) => {
+})(typeof self !== 'undefined' ? self : this, (core, pestrost, doplneni, Medaile, ChainUi, ChainVysledekUi, ChainNanecisto) => {
     'use strict';
     // Obrázky (icons/topics/<název>.webp, docs/OBRAZKY.md č. 212–214); vyměnit stačí tady
     const ART = {
         tile: 'sova-retez', // č. 212 sova se zlatým řetězem (dlaždice na úvodu, úvod Řetězovky, tip); sova-* se přebarví podle obleku (look-robes.js)
         intro: 'sova-retez', // č. 212
         full: 'sova-vitez', // celý řetěz
-        broken: 'sova-smutek', // přetržený řetěz (články řetězu č. 213 a 214 kreslí linkSvg z icons/retez)
+        broken: 'sova-smutek', // přetržený řetěz (článek na kovadlině je z icons/retez, chain-ui.js sceneHtml)
         badge: 'retezovka' // záložní symbol odznaků Řetězovky; skupiny retezovka a retezovka-cela mají vlastní symboly č. 358 a 359 (app.js BADGE_ART)
     };
     // Skupiny odznaků Řetězovky (quiz-core.js): dohrané dny a celé řetězy bez Záchrany
@@ -2087,13 +2090,13 @@
     // Dovětek k počtu článků: se Záchranou, se dvěma Záchranami (Záchrana navíc)
     const rescueNote = (summary) => (summary.rescued ? (summary.extra ? ' · se dvěma Záchranami' : ' · se Záchranou') : '');
     const poseFor = (summary) => (summary.full ? 'vitez' : summary.links >= 5 ? 'oslava' : summary.links >= 3 ? 'radost' : 'premysleni');
-    // Karta obrázku (share-card.js): mřížka = články (správně, přetržený, nedohraný)
+    // Karta obrázku (share-card.js): mřížka = články (správně, přetržený, nedohraný), links = stavy článků pro nakreslený řetěz
     const cardInput = ({ day, attempt, rank = null, robe, url, appName }) => {
         const summary = summaryOf(attempt);
         const grid = Array.from({ length: LINKS }, (_, i) => { const row = attempt.results.find(entry => entry.k === i + 1); return row ? row.correct : null; });
         return {
             kicker: 'Řetězovka dne', headline: pointsWord(summary.score), detail: `${summary.links}/${LINKS} článků${rescueNote(summary)}`,
-            grid, note: rank && rank.rank ? `${rank.rank}. místo z ${rank.players}` : summary.full ? 'Celý řetěz!' : 'Dáš celý řetěz?',
+            grid, links: stripStates(attempt, { phase: 'result' }), note: rank && rank.rank ? `${rank.rank}. místo z ${rank.players}` : summary.full ? 'Celý řetěz!' : 'Dáš celý řetěz?',
             day, robe, pose: poseFor(summary), url, appName
         };
     };
@@ -2187,17 +2190,19 @@
     };
     // Odznaky Řetězovky z historie v zařízení (parseState: posledních HISTORY_DAYS dní): dohrané dny a celé řetězy bez Záchrany.
     // Dny ze serveru (dohrané na jiném zařízení) se do historie nezapíšou, dokud je hráč v tomto zařízení neotevře.
+    // Série: kolik dní v řadě je Řetězovka dohraná (dnešní den se počítá, jakmile je hotový)
+    const streakOf = (days, day) => {
+        let at = days && days[day] ? day : addDays(day, -1);
+        let count = 0;
+        while (days && days[at]) { count += 1; at = addDays(at, -1); }
+        return count;
+    };
     const badgeCounts = (state) => {
         const rows = Object.values((state && state.days) || {});
         return { days: rows.length, clean: rows.filter(row => row.links >= LINKS && !row.rescued).length };
     };
 
-    // --- Vykreslení (HTML; h = pomocné funkce z app.js: uiArt, avatarHtml, xpLine) ---
-    const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
-    const PRIMARY = 'flex w-full items-center justify-center gap-2 rounded-2xl btn-3d bg-brand-700 px-4 py-3 text-base font-black text-white disabled:opacity-50';
-    const SECONDARY = 'flex min-w-0 items-center justify-center gap-1.5 rounded-2xl btn-3d-light bg-white px-2 py-2.5 text-sm font-bold text-slate-800 dark:bg-slate-800 dark:text-slate-100';
-    const LABEL = 'text-[11px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400';
-    const HERO = 'chain-hero relative overflow-hidden rounded-[1.5rem] bg-gradient-to-br from-gold-800 via-gold-900 to-gold-950 text-white shadow-lg ring-1 ring-gold-500/40';
+    // --- Vykreslení: obrazovky „Mudrlantova kovárna“ jsou v chain-ui.js (řetěz, úvod, hra) a chain-vysledek-ui.js (výsledek a okna) ---
     const KIND_ICON = {
         country: 'flag', city: 'building-2', landmark: 'landmark', peak: 'mountain', range: 'mountain-snow', river: 'waves', lake: 'droplets', island: 'palmtree',
         composer: 'piano', musician: 'mic-vocal', writer: 'feather', artist: 'palette', architect: 'ruler', director: 'clapperboard', athlete: 'medal', band: 'guitar',
@@ -2209,51 +2214,12 @@
     };
     for (const [kind, info] of Object.entries(pestrost.KINDS)) KIND_ICON[kind] = info.icon;
     const iconFor = (kind) => KIND_ICON[kind] || 'sparkles';
-
-    // Řetěz z obrázků článků (č. 213 a 214), opravdu provlečený: liché články mají velký otvor (icons/retez/celem), sudé jsou tenké
-    // tyčky z boku (bokem), které otvory sousedů procházejí. Kreslí se tyčky, přes ně velké články a nakonec ještě jednou bližší
-    // (spodní) polovina každé tyčky, takže horní hrana tyčky vede za obručí a spodní před ní. Prasklý článek je icons/retez/prasknuty,
-    // zachráněný CSS přebarví do tyrkysové, příští a budoucí jsou jen světlé obrysy (vybělený a ztlumený obrázek).
-    // states: 'done' | 'rescued' | 'broken' | 'current' | 'todo' po článcích; fresh = index článku, který právě zacvakl.
-    // Obrázky vyrábí scripts/chain-links.py z branding/ikony/clanek*.png.
-    const LINK_PITCH = 25; // vzdálenost středů sousedních článků (velký článek – tyčka)
-    const LINK_ART = {
-        ring: { href: 'icons/retez/celem.webp', w: 40, h: 40 * 102 / 160 },
-        bar: { href: 'icons/retez/bokem.webp', w: 44, h: 44 / 5 },
-        broken: { href: 'icons/retez/prasknuty.webp', w: 38, h: 38 * 84 / 160 },
-        brokenBar: { href: 'icons/retez/prasknuty.webp', w: 30, h: 30 * 84 / 160 }
-    };
-    const linkSvg = (states, { fresh = -1, label = '', className = 'h-auto w-full' } = {}) => {
-        const uid = `cg${Math.abs(hash32(`${states.join('')}|${fresh}|${label}`)) % 100000}`;
-        const width = 12 + (states.length - 1) * LINK_PITCH + LINK_ART.ring.w;
-        const cy = 16;
-        const image = (art, cx, extra = '') => `<image href="${art.href}" x="${(cx - art.w / 2).toFixed(2)}" y="${(cy - art.h / 2).toFixed(2)}" width="${art.w}" height="${art.h.toFixed(2)}" preserveAspectRatio="none"${extra}/>`;
-        const bars = [], rings = [], fronts = [];
-        states.forEach((state, i) => {
-            const cx = 6 + LINK_ART.ring.w / 2 + i * LINK_PITCH;
-            const bar = i % 2 === 1;
-            const click = i === fresh ? ' chain-click' : '';
-            if (state === 'broken') {
-                rings.push(`<g class="chain-link chain-link-broken${click}" data-link="${i + 1}">${image(bar ? LINK_ART.brokenBar : LINK_ART.broken, cx)}</g>`);
-                return;
-            }
-            if (!bar) { rings.push(`<g class="chain-link chain-link-${state} chain-link-ring${click}" data-link="${i + 1}">${image(LINK_ART.ring, cx)}</g>`); return; }
-            bars.push(`<g class="chain-link chain-link-${state} chain-link-bar${click}" data-link="${i + 1}">${image(LINK_ART.bar, cx)}</g>`);
-            fronts.push(`<g class="chain-front chain-front-${state}${click}" data-front="${i + 1}">${image(LINK_ART.bar, cx, ` clip-path="url(#${uid}-near)"`)}</g>`);
-        });
-        return `<svg viewBox="0 0 ${width} 32" class="${className}" role="img" aria-label="${esc(label)}"><defs><clipPath id="${uid}-near"><rect x="0" y="${cy}" width="${width}" height="${32 - cy}"/></clipPath></defs>${bars.join('')}${rings.join('')}${fronts.join('')}</svg>`;
-    };
-    const stripStates = (attempt, { phase = 'ask' } = {}) => Array.from({ length: LINKS }, (_, i) => {
-        const row = attempt.results.find(entry => entry.k === i + 1);
-        if (row) return row.correct ? (row.rescued ? 'rescued' : 'done') : 'broken';
-        if (attempt.pending && attempt.pending.k === i + 1 && phase !== 'ask' && phase !== 'right') return 'broken';
-        return !attempt.done && nextLink(attempt) === i + 1 ? 'current' : 'todo';
-    });
-    const stripLabel = (attempt) => {
-        const summary = summaryOf(attempt);
-        return `Řetěz: ${summary.links} z ${LINKS} článků${attempt.results.some(row => !row.correct) ? ', přetržený' : ''}`;
-    };
-
+    const ui = ChainUi.create({ ART, LINKS, MAX_SCORE, formatDay, pointsWord, summaryOf, nextLink, iconFor });
+    const { stripStates, stripHtml, introHtml, loadingHtml, cardHtml, playHtml } = ui;
+    const { resultHtml, rowsHtml, statsHtml, stepHtml, pathHtml, aboutHtml, rankingHtml } = ChainVysledekUi.create({ ui, ART, LINKS, KIND_LABEL, formatDay, pointsWord, linksWord, playersWord,
+        summaryOf, poseFor, triangle, iconFor, Medaile });
+    // Dohrání nanečisto po přetržení (jen v paměti, platný pokus se jen čte)
+    const nanecisto = ChainNanecisto.create({ LINKS, stripStates });
     // Dlaždice na úvodu (vykreslí app.js specialTile): krátký stav, celý v popisku pro čtečku; extra = hráč má pomůcku Záchrana navíc
     // (u nedohrané hry se připíše „Záchrana navíc ✓“)
     const homeTile = ({ status = 'new', step = 1, summary = null, rank = null, extra = false }) => {
@@ -2266,268 +2232,13 @@
         return { text: `${LINKS} článků${more.text}`, fresh: true, label: `Řetězovka dne: ${LINKS} článků, odpověď je začátkem další otázky${more.label}` };
     };
 
-    // Úvod (poprvé): co Řetězovka je a pravidla
-    const introHtml = ({ day }, h) => {
-        const rule = (icon, text) => `<li class="flex items-start gap-2.5 rounded-2xl bg-white px-3 py-2 shadow-sm ring-1 ring-slate-200/70 short:py-1.5 dark:bg-slate-800/70 dark:ring-slate-700/70"><i data-lucide="${icon}" class="mt-0.5 h-4 w-4 shrink-0 text-gold-700 dark:text-gold-300"></i><span class="text-[13px] font-semibold leading-snug text-slate-700 dark:text-slate-200">${text}</span></li>`;
-        const demo = ['done', 'done', 'done', 'current', 'todo', 'todo', 'todo'];
-        return `
-            <div id="chain-intro" class="fade-in flex min-h-full w-full flex-col gap-2.5 bg-slate-50 p-4 short:gap-2 short:p-3 dark:bg-slate-900">
-                <div class="${HERO} px-4 pb-3 pt-3 text-center short:pt-2">
-                    ${h.uiArt(ART.intro, 'mx-auto h-16 w-16 short:h-12 short:w-12')}
-                    <p class="mt-1 text-[11px] font-black uppercase tracking-widest text-gold-200">Řetězovka dne · ${esc(formatDay(day, true))}</p>
-                    <h1 class="mt-0.5 text-xl font-black leading-tight max-[389px]:text-[17px]">Odpověď je začátkem další otázky</h1>
-                    <div class="mx-auto mt-2 max-w-[16rem]" aria-hidden="true">${linkSvg(demo, { label: '' })}</div>
-                </div>
-                <ul class="flex flex-col gap-1.5">
-                    ${rule('flag', `Řetěz má ${LINKS} článků a je dnes pro všechny stejný. Na každý článek odpovídáš výběrem ze čtyř možností, čas se nepočítá.`)}
-                    ${rule('trophy', `Článek 1 dává 1 bod, článek 2 dva body, … článek ${LINKS} sedm bodů. Celý řetěz má ${MAX_SCORE} bodů.`)}
-                    ${rule('zap', 'Špatná odpověď řetěz přetrhne a hra končí. Hraje se jen jednou za den.')}
-                    ${rule('shield-check', 'Jednou za hru můžeš použít Záchranu: místo špatné odpovědi dostaneš jinou otázku na stejný článek, ale za 0 bodů.')}
-                    ${rule('image', 'U otázky uvidíš fotku a pár vět o předchozí odpovědi, po odpovědi krátké vysvětlení.')}
-                </ul>
-                <div class="mt-auto flex flex-col gap-1.5 pt-1">
-                    <button type="button" data-action="chain-start" class="${PRIMARY}"><i data-lucide="play" class="h-5 w-5"></i> Začít řetěz</button>
-                </div>
-            </div>`;
-    };
-    // Načítání: řetěz se skládá (data témat a výpočet řetězu)
-    const loadingHtml = (h, text = 'Skládám dnešní řetěz') => `
-        <div id="chain-loading" class="flex min-h-full flex-col items-center justify-center gap-3 bg-slate-50 p-6 text-center dark:bg-slate-900">
-            ${h.uiArt(ART.intro, 'h-20 w-20')}
-            <div class="chain-loading w-48" aria-hidden="true">${linkSvg(['done', 'done', 'done', 'done', 'done', 'done', 'done'])}</div>
-            <p role="status" class="text-sm font-bold text-slate-600 dark:text-slate-300">${esc(text)}</p>
-        </div>`;
-
-    // Cesta nad otázkou: „Eiffelova věž → Paříž → Francie“; poslední uzel je začátek otázky
-    const pathHtml = (names, { fresh = false } = {}) => `
-        <ol data-chain-path aria-label="Cesta řetězu" class="mt-1 flex flex-wrap items-center gap-x-1 gap-y-1 text-[12px] font-bold leading-tight">
-            ${names.map((name, i) => {
-        const last = i === names.length - 1;
-        return `${i ? '<li aria-hidden="true" class="text-gold-300/80">→</li>' : ''}<li data-chain-node="${i}" class="${last ? `rounded-lg bg-gold-300 px-1.5 py-0.5 font-black text-gold-950 shadow-sm${fresh ? ' chain-node-in' : ''}` : 'rounded-lg bg-white/10 px-1.5 py-0.5 text-gold-100'}">${esc(name)}</li>`;
-    }).join('')}
-        </ol>`;
-    // Vodoznak v kartě otázky: dva velké zlaté články v rohu (jen ozdoba)
-    const WATERMARK = '<svg aria-hidden="true" viewBox="0 0 120 70" class="chain-watermark pointer-events-none absolute -bottom-3 -right-4 h-24 w-40"><rect x="6" y="14" width="70" height="40" rx="20"/><rect x="48" y="27" width="66" height="14" rx="7"/></svg>';
-    // Štítek Záchrany v záhlaví karty; extra = hráč má Záchranu navíc a jde ji v této hře použít (k připravené Záchraně „+1“, po použité
-    // Záchraně štítek Záchrana navíc)
-    const EXTRA_ICON = 'shield-plus';
-    const rescueChip = (attempt, extra = false) => {
-        if (!attempt.rescueUsed) {
-            return `<span data-chain-rescue="ready"${extra ? ' data-chain-extra="ready"' : ''} class="flex shrink-0 items-center gap-1 rounded-full bg-gold-100 px-2 py-0.5 text-[11px] font-black text-gold-900 ring-1 ring-gold-300 dark:bg-gold-900/60 dark:text-gold-100 dark:ring-gold-700"><i data-lucide="shield-check" class="h-3.5 w-3.5"></i> Záchrana${extra
-                ? '<span class="chain-extra-plus -mr-1 ml-0.5 rounded-full px-1 text-[10px] font-black leading-[1.35]" aria-hidden="true">+1</span><span class="sr-only"> a Záchrana navíc</span>' : ''}</span>`;
-        }
-        if (extra) return `<span data-chain-rescue="extra" class="chain-extra-chip flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-black"><i data-lucide="${EXTRA_ICON}" class="h-3.5 w-3.5"></i> Záchrana navíc</span>`;
-        return '<span data-chain-rescue="used" class="flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold text-slate-500 ring-1 ring-slate-200 dark:text-slate-400 dark:ring-slate-700"><i data-lucide="shield-check" class="h-3.5 w-3.5"></i> Záchrana použita</span>';
-    };
-    // Předchozí odpověď (podmět otázky) na kartě: fotka z Commons, krátký zakrytý úvod z Wikipedie a po odpovědi vysvětlení vazby.
-    // subject = { image, text } z app.js (chainSubject; bez sítě nic nebo jen popis z dat), explain = věta po odpovědi
-    const subjectHtml = (from, subject, explain) => {
-        const image = subject && subject.image ? subject.image : '';
-        const text = subject && subject.text ? subject.text : '';
-        if (!from || (!image && !text && !explain)) return '';
-        const photo = image ? `<div class="chain-photo relative min-h-[3.5rem] w-[40%] max-w-[10rem] shrink-0 overflow-hidden rounded-xl bg-slate-100 ring-1 ring-slate-200/70 dark:bg-slate-700 dark:ring-slate-600"><img data-chain-photo src="${esc(image)}" alt="${esc(from.name)}" class="absolute inset-0 h-full w-full object-cover" decoding="async"></div>` : '';
-        const body = explain
-            ? `<p data-chain-explain class="chain-explain rounded-xl bg-emerald-50 px-2.5 py-1.5 text-[13px] font-bold leading-snug text-emerald-900 ring-1 ring-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-100 dark:ring-emerald-800">${esc(explain)}</p>`
-            : `<p data-chain-intro class="chain-intro text-[12.5px] font-semibold leading-snug text-slate-600 short:text-[12px] dark:text-slate-300">${esc(text)}</p>`;
-        return `<div data-chain-subject class="flex min-h-0 flex-1 gap-2.5">${photo}<div data-chain-column class="flex min-w-0 flex-1 flex-col justify-center gap-1 overflow-hidden">
-            <p data-chain-label class="flex min-w-0 items-start gap-1 text-[10.5px] font-black uppercase leading-tight tracking-widest text-slate-500 dark:text-slate-400"><i data-lucide="${iconFor(from.kind)}" class="mt-px h-3 w-3 shrink-0"></i><span class="min-w-0">${esc(from.name)}</span></p>
-            ${body}</div></div>`;
-    };
-    // Karta otázky (vykreslí se i znovu sama, když dorazí fotka a úvod)
-    const cardHtml = (view) => {
-        const { attempt, ask } = view;
-        const summary = summaryOf(attempt);
-        const k = ask ? ask.k : Math.min(LINKS, summary.links + 1);
-        const rescue = ask && ask.rescue;
-        // Záchranná otázka Záchrany navíc (pomůcka, blok 37)
-        const extra = Boolean(rescue && attempt.pending && attempt.pending.extra);
-        const source = rescue || (ask ? ask.question : null);
-        const subject = source ? subjectHtml(source.from, view.subject, view.explain && source.explain ? source.explain : '') : '';
-        return `
-                <section id="chain-question" class="chain-card relative flex min-h-[6rem] flex-1 flex-col gap-1.5 overflow-hidden rounded-[1.4rem] bg-white p-3 shadow-sm ring-1 ${rescue ? 'ring-2 ring-gold-500 dark:ring-gold-400' : 'ring-slate-200/70 dark:ring-slate-700/70'} dark:bg-slate-800/70">
-                    <div class="flex items-center justify-between gap-2">
-                        <p class="flex min-w-0 items-center gap-1.5 text-[11px] font-black uppercase tracking-widest ${rescue ? 'text-gold-800 dark:text-gold-300' : 'text-slate-500 dark:text-slate-400'}">
-                            <i data-lucide="${extra ? EXTRA_ICON : rescue ? 'shield-check' : iconFor(source ? source.from.kind : '')}" class="h-3.5 w-3.5 shrink-0"></i>
-                            <span>${extra ? 'Záchrana navíc · za 0 bodů' : rescue ? 'Záchrana · za 0 bodů' : view.practice ? `Článek ${k}` : `Článek ${k} · za ${pointsWord(k)}`}</span>
-                        </p>
-                        ${rescue ? '' : rescueChip(attempt, Boolean(view.extraReady))}
-                    </div>
-                    ${subject}
-                    <div class="relative flex ${subject ? 'shrink-0' : 'flex-1'} items-center"><h2 data-chain-text class="${subject ? 'text-[17px] short:text-[15.5px]' : 'text-[18px] short:text-[16.5px]'} font-black leading-snug text-slate-900 dark:text-white">${esc(source ? source.text : '')}</h2></div>
-                    ${WATERMARK}
-                </section>`;
-    };
-    // Obrazovka hry: view = { practice, attempt, ask (otázka na obrazovce), phase ('ask' | 'right' | 'wrong' | 'decide' | 'broken'), fresh (článek, který zacvakl),
-    // subject (fotka a úvod předchozí odpovědi), explain (po správné odpovědi vysvětlení vazby) }
-    const playHtml = (view) => {
-        const { attempt, ask } = view;
-        const summary = summaryOf(attempt);
-        const rescue = ask && ask.rescue;
-        const source = rescue || (ask ? ask.question : null);
-        const names = [attempt.chain.start.name, ...attempt.results.filter(row => row.correct).map(row => attempt.chain.questions[row.k - 1].to.name)];
-        const header = view.practice ? 'Cvičná řetězovka' : attempt.archive ? `Archiv · ${formatDay(attempt.day)}` : `Řetězovka dne · ${formatDay(attempt.day)}`;
-        const status = view.practice ? `${summary.links}/${LINKS} článků` : `${summary.links}/${LINKS} · ${pointsWord(summary.score)}`;
-        const options = source ? source.options.map((option, index) => `
-            <button type="button" data-action="chain-choice" data-id="${esc(option.id)}" data-index="${index}" class="chain-option btn-3d-light flex min-h-[3.25rem] w-full shrink-0 items-center justify-center rounded-2xl bg-white px-3 py-2 text-center text-[16px] font-bold leading-tight text-slate-800 short:min-h-[2.75rem] short:py-1.5 short:text-[15px] dark:bg-slate-800 dark:text-slate-100">${esc(option.name)}</button>`).join('') : '';
-        return `
-            <div id="chain-screen" data-chain-phase="${esc(view.phase)}" class="flex min-h-full w-full flex-col gap-2.5 bg-slate-50 p-3 pb-4 short:gap-2 dark:bg-slate-900">
-                <div class="${HERO} shrink-0 px-3 pb-2.5 pt-2">
-                    <div class="flex items-center justify-between gap-2">
-                        <p class="min-w-0 text-[11px] font-black uppercase tracking-widest text-gold-200">${esc(header)}</p>
-                        <p data-chain-status class="shrink-0 text-right text-[12px] font-black leading-tight text-white">${esc(status)}</p>
-                    </div>
-                    <div data-chain-strip class="mt-1${view.panel ? ' chain-still' : ''}">${linkSvg(stripStates(attempt, view), { fresh: view.fresh ?? -1, label: stripLabel(attempt) })}</div>
-                    ${pathHtml(names, { fresh: view.fresh >= 0 })}
-                </div>
-                ${cardHtml(view)}
-                <div id="chain-options" class="flex shrink-0 flex-col gap-2 short:gap-1.5">${options}</div>
-                <div id="chain-panel" class="hidden shrink-0"></div>
-            </div>`;
-    };
-    // Panel po špatné odpovědi: rozhodnutí o Záchraně, nebo přetržený řetěz se správnou odpovědí
-    // Správná odpověď článku, kterou jde ukázat hned po chybě: jen když se Záchrana ptá na jinou odpověď (bez Záchrany ji ukáže brokenHtml)
-    const revealableAnswer = (question) => (question && question.rescue && !question.rescue.same ? question.options[question.answer].name : '');
-    // correctName = správná odpověď, když ji jde ukázat hned (Záchrana se ptá jinak); u Záchrany se stejnou odpovědí (rescue.same)
-    // by ji prozradila, ukáže se až po Záchraně (v cestě řetězu) nebo po ukončení
-    // extra = nabídka pomůcky Záchrana navíc (Záchrana už je použitá; seal = pečeť pomůcky z app.js, jinak ikona)
-    const decideHtml = ({ chosenName, practice, correctName = '', extra = false, seal = '' }) => `
-        <div data-chain-decide${extra ? ' data-chain-decide-extra' : ''} role="alert" class="chain-panel-in flex flex-col gap-2 rounded-[1.4rem] bg-white p-3 shadow-sm ring-2 ring-rose-300 dark:bg-slate-800 dark:ring-rose-700">
-            <p class="flex items-center gap-2 text-base font-black text-rose-700 dark:text-rose-300"><i data-lucide="zap" class="h-5 w-5"></i> Řetěz praská!</p>
-            <p class="text-[13px] font-semibold leading-snug text-slate-700 dark:text-slate-200">„${esc(chosenName)}“ to není.${correctName ? ` Správně bylo: <b data-chain-correct class="text-slate-900 dark:text-white">${esc(correctName)}</b>.` : ` Správnou odpověď uvidíš po ${extra ? 'Záchraně navíc' : 'Záchraně'}, nebo když řetěz ukončíš.`} ${extra
-        ? 'Záchrana už je použitá, máš ale pomůcku Záchrana navíc: dostaneš jinou otázku na stejný článek. Když ji zodpovíš, řetěz drží dál, článek je ale za 0 bodů.'
-        : `Máš ale jednu Záchranu: dostaneš jinou otázku na stejný článek. Když ji zodpovíš, řetěz drží dál${practice ? '' : ', článek je ale za 0 bodů'}.`}</p>
-            ${extra
-        ? `<button type="button" data-action="chain-rescue" data-chain-extra-use class="chain-extra-use flex w-full items-center justify-center gap-2 rounded-2xl btn-3d px-4 py-2.5 text-base font-black disabled:opacity-60">${seal || `<i data-lucide="${EXTRA_ICON}" class="h-5 w-5"></i>`} Použít Záchranu navíc</button>`
-        : '<button type="button" data-action="chain-rescue" class="flex w-full items-center justify-center gap-2 rounded-2xl btn-3d bg-gold-700 px-4 py-3 text-base font-black text-white"><i data-lucide="shield-check" class="h-5 w-5"></i> Použít Záchranu</button>'}
-            <button type="button" data-action="chain-giveup" class="${SECONDARY} w-full"><i data-lucide="x" class="h-4 w-4 shrink-0"></i> Ukončit řetěz</button>
-        </div>`;
-    // firstName = správná odpověď původní otázky, když Záchrana měla jinou (jinak ji ukazuje correctName)
-    const brokenHtml = ({ correctName, k, practice, explain = '', firstName = '' }) => `
-        <div data-chain-broken role="alert" class="chain-panel-in flex flex-col gap-2 rounded-[1.4rem] bg-white p-3 shadow-sm ring-2 ring-rose-300 dark:bg-slate-800 dark:ring-rose-700">
-            <p class="flex items-center gap-2 text-base font-black text-rose-700 dark:text-rose-300"><i data-lucide="zap" class="h-5 w-5"></i> Řetěz se přetrhl na ${k}. článku</p>
-            <p class="text-[13.5px] font-semibold leading-snug text-slate-700 dark:text-slate-200">Správně bylo: <b class="text-slate-900 dark:text-white">${esc(correctName)}</b></p>
-            ${firstName && firstName !== correctName ? `<p data-chain-first class="text-[12.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300">U původní otázky: <b class="text-slate-900 dark:text-white">${esc(firstName)}</b></p>` : ''}
-            ${explain ? `<p data-chain-explain class="text-[12.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300">${esc(explain)}</p>` : ''}
-            <button type="button" data-action="chain-result" class="${PRIMARY}"><i data-lucide="list-ordered" class="h-5 w-5"></i> ${practice ? 'Celý řetěz' : 'Výsledek'}</button>
-        </div>`;
-
-    // Výsledek: řetěz, body, sdílení, pořadí dne (přihlášený) a cvičná řetězovka
-    const resultRows = (attempt) => {
-        const rows = attempt.chain.questions.map((question, i) => {
-            const row = attempt.results.find(entry => entry.k === i + 1);
-            const state = row ? (row.correct ? (row.rescued ? 'rescued' : 'done') : 'broken') : 'todo';
-            const saved = row && row.extra ? 'Záchrana navíc' : 'Záchrana';
-            const points = !row ? '' : row.correct ? (row.rescued ? saved : `+${row.points}`) : '💥';
-            const tone = state === 'broken' ? 'text-rose-700 dark:text-rose-300' : state === 'todo' ? 'text-slate-500 dark:text-slate-400' : 'text-slate-800 dark:text-slate-100';
-            const label = `${i + 1}. článek: ${question.to.name}${state === 'broken' ? ', tady se řetěz přetrhl' : state === 'todo' ? ', nedohráno' : state === 'rescued' ? `, ${saved}` : `, ${pointsWord(row.points)}`}`;
-            return `<li><button type="button" data-action="chain-step" data-k="${i + 1}" aria-label="${esc(label)}" class="flex min-h-[1.9rem] w-full items-center gap-2 rounded-xl px-1.5 text-left short:min-h-[1.75rem]">
-                <span aria-hidden="true" class="chain-dot chain-dot-${state} flex h-[1.4rem] w-[1.4rem] shrink-0 items-center justify-center rounded-full text-[11px] font-black">${i + 1}</span>
-                <span class="min-w-0 flex-1 text-[13.5px] font-bold leading-tight ${tone}">${esc(question.to.name)}</span>
-                <span aria-hidden="true" class="shrink-0 text-[12px] font-black ${state === 'rescued' ? 'text-gold-800 dark:text-gold-300' : state === 'done' ? 'text-emerald-700 dark:text-emerald-300' : tone}">${state === 'broken' ? '<img src="icons/topics/clanek-prasknuty.webp" alt="" class="h-6 w-6 object-contain">' : esc(points)}</span>
-            </button></li>`;
-        });
-        return `<ol data-chain-rows class="flex flex-col">
-            <li class="flex min-h-[1.75rem] items-center gap-2 px-1.5"><span aria-hidden="true" class="flex h-[1.4rem] w-[1.4rem] shrink-0 items-center justify-center rounded-full bg-gold-200 text-gold-900 dark:bg-gold-800 dark:text-gold-100"><i data-lucide="flag" class="h-3 w-3"></i></span><span class="min-w-0 flex-1 text-[13.5px] font-bold leading-tight text-slate-600 dark:text-slate-300">${esc(attempt.chain.start.name)}</span><span class="shrink-0 text-[11px] font-bold text-slate-500 dark:text-slate-400">začátek</span></li>
-            ${rows.join('')}
-        </ol>`;
-    };
-    // Pořadí dne: stats = null (načítá se), false (nedostupné), { players, full_pct, best, me } – podrobné pořadí v okně (chain-ranking)
-    // archive = minulý den z archivu: jen jak hráli ostatní (výsledek z archivu se do pořadí nepočítá)
-    const statsHtml = ({ stats, guest, canLogin, archive = false }) => {
-        let body;
-        if (guest) {
-            body = `<p class="min-w-0 flex-1 text-[12.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300">${canLogin ? (archive ? 'Po přihlášení uvidíš, jak ten den hráli ostatní.' : 'Po přihlášení uvidíš své pořadí dne a kolik hráčů dalo celý řetěz.') : 'Pořadí dne je jen pro přihlášené hráče.'}</p>${canLogin ? `<button type="button" data-action="chain-login" class="${SECONDARY} shrink-0"><i data-lucide="log-in" class="h-4 w-4"></i> Přihlásit se</button>` : ''}`;
-        } else if (stats === null || stats === undefined) body = '<p class="min-w-0 flex-1 text-[12.5px] font-semibold text-slate-500 dark:text-slate-400">Načítám pořadí dne</p>';
-        else if (stats === false) body = '<p class="min-w-0 flex-1 text-[12.5px] font-semibold text-slate-500 dark:text-slate-400">Pořadí dne teď není k dispozici.</p>';
-        else if (archive && !stats.players) body = '<p data-chain-community class="min-w-0 flex-1 text-[12.5px] font-semibold text-slate-500 dark:text-slate-400">Ten den nikdo z hráčů nehrál.</p>';
-        else {
-            const me = stats.me && stats.me.rank ? `<b class="text-slate-900 dark:text-white">${stats.me.rank}. místo</b> z ${stats.players}` : esc(playersWord(stats.players));
-            body = `<p data-chain-community class="min-w-0 flex-1 text-[12.5px] font-semibold leading-snug text-slate-700 dark:text-slate-200">${me} · celý řetěz dalo ${stats.full_pct} % · nejlepší ${esc(pointsWord(stats.best))}</p>
-                <button type="button" data-action="chain-ranking" class="${SECONDARY} shrink-0"><i data-lucide="list-ordered" class="h-4 w-4"></i> Pořadí</button>`;
-        }
-        return `<section id="chain-stats" class="flex shrink-0 items-center gap-2 rounded-2xl bg-white px-3 py-1.5 shadow-sm ring-1 ring-slate-200/70 dark:bg-slate-800/70 dark:ring-slate-700/70">${body}</section>`;
-    };
-    // view = { attempt, practice, xp, stats, guest, canLogin, pending (výsledek čeká na odeslání) }
-    const resultHtml = (view, h) => {
-        const { attempt } = view;
-        const summary = summaryOf(attempt);
-        const kicker = view.practice ? 'Cvičná řetězovka' : attempt.archive ? `Archiv · ${formatDay(attempt.day)}` : `Řetězovka dne · ${formatDay(attempt.day)}`;
-        const headline = view.practice ? `${summary.links}/${LINKS} článků` : pointsWord(summary.score);
-        const detail = view.practice ? (summary.full ? 'Celý řetěz!' : 'Řetěz se přetrhl') : `${summary.links}/${LINKS} článků${rescueNote(summary)}`;
-        const round = 'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15 text-white ring-1 ring-white/25 transition-transform active:scale-95';
-        return `
-            <div id="chain-result" data-chain-full="${summary.full}" class="fade-in flex min-h-full w-full flex-col gap-2 bg-slate-50 p-3 pb-4 dark:bg-slate-900">
-                <div class="${HERO} shrink-0 px-3 pb-2 pt-2">
-                    <div class="flex items-center gap-2.5">
-                        ${h.uiArt(summary.full ? ART.full : summary.links >= 3 ? `sova-${poseFor(summary)}` : ART.broken, 'h-14 w-14 -my-1 short:h-12 short:w-12')}
-                        <div class="min-w-0 flex-1">
-                            <p class="text-[11px] font-black uppercase tracking-widest text-gold-200">${esc(kicker)}</p>
-                            <p data-chain-score class="text-[26px] font-black leading-tight short:text-[23px]">${esc(headline)}</p>
-                            <p class="text-[12.5px] font-bold leading-tight text-gold-100">${esc(detail)}</p>
-                        </div>
-                        ${view.practice || attempt.archive ? '' : `<div class="flex shrink-0 flex-col gap-1.5">
-                            <button type="button" data-action="chain-share" aria-label="Sdílet výsledek" title="Sdílet výsledek" class="${round}"><i data-lucide="share-2" class="h-4 w-4"></i></button>
-                            <button type="button" data-action="chain-share-image" aria-label="Sdílet obrázek" title="Sdílet obrázek" class="${round}"><i data-lucide="image" class="h-4 w-4"></i></button>
-                        </div>`}
-                    </div>
-                    <div class="mt-1.5">${linkSvg(stripStates(attempt, { phase: 'result' }), { label: stripLabel(attempt) })}</div>
-                    ${view.xp ? h.xpLine(view.xp) : ''}
-                    ${attempt.archive && view.xp && view.xp.note ? `<p data-archiv-note class="mt-0.5 text-[12px] font-semibold text-gold-100">${esc(view.xp.note)}</p>` : ''}
-                    ${view.pending ? '<p class="mt-1 text-[12px] font-semibold text-gold-100">Výsledek čeká na odeslání, zkusím to znovu.</p>' : ''}
-                </div>
-                <section class="shrink-0 rounded-[1.4rem] bg-white p-1 shadow-sm ring-1 ring-slate-200/70 dark:bg-slate-800/70 dark:ring-slate-700/70" aria-label="Celý řetěz">${resultRows(attempt)}</section>
-                ${view.practice ? '' : statsHtml({ ...view, archive: Boolean(attempt.archive) })}
-                <div class="mt-auto grid shrink-0 grid-cols-2 gap-2">
-                    ${attempt.archive ? `<button type="button" data-action="archiv-back" data-archiv-day="${esc(attempt.day)}" class="${SECONDARY} py-3"><i data-lucide="calendar-range" class="h-4 w-4 shrink-0"></i> Archiv</button>`
-                        : `<button type="button" data-action="chain-practice" class="${SECONDARY} py-3"><i data-lucide="repeat" class="h-4 w-4 shrink-0"></i> ${view.practice ? 'Další cvičná' : 'Cvičná řetězovka'}</button>`}
-                    <button type="button" data-action="chain-home" class="flex min-w-0 items-center justify-center gap-1.5 rounded-2xl btn-3d bg-brand-700 px-2 py-3 text-sm font-black text-white"><i data-lucide="house" class="h-4 w-4 shrink-0"></i> Zpět domů</button>
-                </div>
-            </div>`;
-    };
-    // Okno s článkem (klepnutí na řádek výsledku): otázka, možnosti, správná odpověď a co hráč zvolil; zavírá se křížkem v nadpisu okna (bez velkého Zavřít)
-    const stepHtml = (attempt, k) => {
-        const question = attempt.chain.questions[k - 1];
-        const row = attempt.results.find(entry => entry.k === k);
-        if (!question) return '';
-        const correct = question.options[question.answer];
-        const chosen = row && !row.rescued && row.chosen ? row.chosen : attempt.pending && attempt.pending.k === k ? attempt.pending.chosen : '';
-        const wrongPick = row && !row.correct && !row.rescued ? row.chosen : '';
-        const option = (item) => {
-            const right = item.id === correct.id;
-            const wrong = item.id === (wrongPick || (row && row.rescued ? '' : chosen && chosen !== correct.id ? chosen : ''));
-            return `<li class="flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-[14px] font-bold ${right ? 'bg-emerald-50 text-emerald-800 ring-1 ring-emerald-300 dark:bg-emerald-950/50 dark:text-emerald-200 dark:ring-emerald-700' : wrong ? 'bg-rose-50 text-rose-800 ring-1 ring-rose-300 dark:bg-rose-950/50 dark:text-rose-200 dark:ring-rose-700' : 'text-slate-700 dark:text-slate-200'}"><i data-lucide="${right ? 'check' : wrong ? 'x' : 'minus'}" class="h-4 w-4 shrink-0"></i>${esc(item.name)}</li>`;
-        };
-        const saved = row && row.extra ? 'Záchrana navíc' : 'Záchrana';
-        const verdict = !row ? 'Na tenhle článek už nedošlo.' : row.rescued ? (row.correct ? `Zachráněno ${row.extra ? 'Záchranou navíc' : 'Záchranou'}, za 0 bodů.` : `${saved} nevyšla, tady se řetěz přetrhl.`) : row.correct ? `Správně, ${pointsWord(row.points)}.` : 'Tady se řetěz přetrhl.';
-        return `
-            <div data-chain-step="${k}" class="flex flex-col gap-2.5">
-                <p class="${LABEL}">${esc(question.from.name)} → ${esc(question.to.name)}</p>
-                <p class="text-[16px] font-black leading-snug text-slate-900 dark:text-white">${esc(question.text)}</p>
-                <ul class="flex flex-col gap-1">${question.options.map(option).join('')}</ul>
-                ${question.explain && row ? `<p data-chain-explain class="rounded-xl bg-emerald-50 px-2.5 py-1.5 text-[13px] font-bold leading-snug text-emerald-900 ring-1 ring-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-100 dark:ring-emerald-800">${esc(question.explain)}</p>` : ''}
-                <p class="text-[13px] font-semibold text-slate-600 dark:text-slate-300">${esc(verdict)}</p>
-            </div>`;
-    };
-    // Okno s pořadím dne (nejlepší hráči a moje místo, 1. až 3. místo s medailí z medaile.js); stejně jako okno článku se zavírá křížkem
-    // v nadpisu okna
-    const rankingHtml = (stats, h) => {
-        if (!stats || !Array.isArray(stats.top)) return '<p class="text-sm font-semibold text-slate-500 dark:text-slate-400">Pořadí se nepodařilo načíst.</p>';
-        const row = (entry) => { const lost = Math.max(0, triangle(entry.links || 0) - (entry.score || 0)); return `<li data-chain-row="${esc(entry.id)}" class="flex items-center gap-2 rounded-xl px-1.5 py-1 ${entry.me ? 'bg-gold-50 ring-1 ring-gold-300 dark:bg-gold-950/50 dark:ring-gold-700' : ''}"><span class="w-6 shrink-0 text-center text-[12px] font-black text-slate-500 dark:text-slate-400">${Medaile ? Medaile.html(entry.rank, { me: entry.me }) : `${entry.rank}.`}</span>${h.avatarHtml ? h.avatarHtml(entry, 'h-7 w-7 text-sm', !entry.me) : ''}<span class="flex min-w-0 flex-1 flex-col"><span data-player-name class="wrap-anywhere text-[13px] font-bold leading-tight text-slate-800 dark:text-slate-100">${esc(entry.display_name || 'Hráč')}${entry.me ? ' (ty)' : ''}</span><span data-chain-links class="wrap-anywhere text-[11px] font-semibold leading-tight text-slate-500 dark:text-slate-400">${esc(`${linksWord(entry.links)} z ${LINKS}`)}${lost > 0 ? ` · Záchrana −${esc(pointsWord(lost))}` : ''}</span></span><span class="shrink-0 text-right text-[13px] font-black text-slate-700 dark:text-slate-200">${esc(pointsWord(entry.score))}</span></li>`; };
-        const mine = stats.me && stats.me.rank && !stats.top.some(entry => entry.me) ? `<li aria-hidden="true" class="text-center text-sm font-black leading-none text-slate-400">⋯</li>${row({ ...stats.me, ...(h.meRow || {}), me: true })}` : '';
-        return `
-            <div data-chain-ranking class="flex flex-col gap-2">
-                <p class="text-[13px] font-semibold text-slate-600 dark:text-slate-300">${esc(playersWord(stats.players))} · celý řetěz ${stats.full_pct} % · nejlepší ${esc(pointsWord(stats.best))}</p>
-                ${stats.top.length ? `<ol class="flex flex-col gap-1">${stats.top.map(row).join('')}${mine}</ol>` : '<p class="text-sm font-semibold text-slate-500 dark:text-slate-400">Zatím nikdo nedohrál.</p>'}
-            </div>`;
-    };
-
     // --- Ovladač obrazovek (jen v prohlížeči): app.js předá pomocné funkce a napojí akce data-action="chain-…" ---
     // deps = { appContent, setScreen, getScreen, renderHome, renderIcons, updateControlsUI, closePlaceInfo, showToast, showDialog, closeDialog,
     // uiArt, specialTile, avatarHtml, xpLine, meRow, loadTopic, loadCountries, readJson, writeJson, signedUser, social, auth, startLogin,
     // shareCard, shareImageCounted, robeNow, appUrl, appName, awardXp, sound, isLoading, loadExtra (data/retezovka.json), loadScript (chain-legacy.js
     // pro dny před NEW_FROM), chainSubject ({ source, later, photo } → { image, text }: fotka a zakrytý úvod předchozí odpovědi),
     // pomůcka Záchrana navíc (blok 37): rescueStock (zásoba, null = nevíme), loadItems (načte zásobu), useRescueItem (den → použití na serveru,
-    // null = databáze ji nezná), dropRescueItem (zásoba je prázdná), itemSeal (třídy → pečeť), itemGranted (zisk za milník Řetězovky) }
+    // null = databáze ji nezná), dropRescueItem (zásoba je prázdná), itemGranted (zisk za milník Řetězovky) }
     // Měření (scripts/measure-denni.mjs): úsek jako performance.measure „mudrlant:<název>“
     const perfNow = () => (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now());
     const perfSpan = (name, start) => { try { performance.measure(`mudrlant:${name}`, { start, end: perfNow() }); } catch (e) { /* bez Performance API */ } };
@@ -2535,14 +2246,12 @@
         let graphPromise = null;
         let attempt = null; // hraný pokus (dnešní nebo cvičný)
         let practice = null; // cvičný pokus (jen v paměti, bez bodů a statistik)
+        let trial = null; // dohrání nanečisto po přetržení (chain-nanecisto.js): jen v paměti, nikdy se neukládá ani neodesílá
+        const trialNow = () => (trial && trial.attempt === attempt ? trial : null);
         let busy = false;
         let opening = false;
         let stats = null; // { day, value } – pořadí dne ze serveru (null = načítá se, false = nedostupné)
         let checked = ''; // den, kdy se na úvodu ověřilo, jestli přihlášený hráč nedohrál jinde
-        const timers = new Set();
-        const later = (fn, ms) => { const id = setTimeout(() => { timers.delete(id); fn(); }, ms); timers.add(id); };
-        const stopTimers = () => { timers.forEach(id => clearTimeout(id)); timers.clear(); };
-        const calm = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
         const today = () => pragueDay();
         const user = () => deps.signedUser();
         const ranked = () => Boolean(deps.social && deps.social.chainSubmit && deps.auth && deps.auth.isConfigured() && user());
@@ -2552,7 +2261,6 @@
         // Záchrana navíc: hráč ji má (zásoba ze serveru) a jde ji v tomto pokusu použít (přihlášený vlastník dnešní hry, ne cvičná, ještě nepoužitá)
         const extraHeld = () => Boolean(ranked() && deps.rescueStock && (deps.rescueStock() || 0) > 0);
         const extraReady = (entry = attempt) => Boolean(entry && !entry.practice && !entry.archive && !entry.extraUsed && extraHeld() && entry.owner === user().id);
-        const extraSeal = (cls = 'h-7 w-7 -my-1') => (deps.itemSeal ? deps.itemSeal(cls) : '');
         // Dnešní pokus tohoto hráče (host = pokus zařízení; přihlášený si hostovský převezme)
         const todayAttempt = (state = load()) => (state.attempt && state.attempt.day === today() && ownerOk(state.attempt) ? state.attempt : null);
         // Pokus z archivu (minulý den, attempt.archive) se neukládá: dnešní pokus zůstane
@@ -2695,6 +2403,8 @@
             if (entry.done) return { status: 'done', summary, rank: entry.rank ? entry.rank.rank : null };
             return { status: entry.results.length || entry.pending ? 'progress' : 'new', step: nextLink(entry) };
         };
+        // Pro Přehled dne: dnešní stav i s články řetězu (jen z pokusu v tomto zařízení)
+        const dayView = () => { const entry = todayAttempt(); return { ...homeView(), states: entry && entry.done ? stripStates(entry, { phase: 'result' }) : null }; };
         const homeTileHtml = () => {
             const view = homeView();
             const tile = homeTile({ ...view, extra: view.status !== 'done' && extraHeld() });
@@ -2720,11 +2430,11 @@
         const loadExtra = () => {
             if (!ranked() || !deps.loadItems) return;
             deps.loadItems().then(() => {
-                if (!current || !current.full || deps.getScreen() !== 'chain' || current.full.phase !== 'ask') return;
+                if (!current || !current.full || deps.getScreen() !== 'chain' || current.full.phase !== 'ask' || !deps.appContent.querySelector('#chain-screen')) return;
                 const ready = extraReady();
                 if (ready === Boolean(current.full.extraReady)) return;
                 current.full = { ...current.full, extraReady: ready };
-                paintCard();
+                paintPanel();
             }).catch(() => null);
         };
 
@@ -2756,7 +2466,6 @@
         const open = async () => {
             if (opening || deps.isLoading()) return;
             opening = true;
-            stopTimers();
             try {
                 practice = null;
                 const day = today();
@@ -2771,6 +2480,7 @@
                     if (value && value.me) {
                         const chain = await dayChain(day);
                         attempt = fromServer(day, chain, value.me);
+                        Object.defineProperty(attempt, 'closed', { value: true }); // dohrané jinde: tady se jen ukáže, bez XP a zápisu
                         store(attempt);
                         if (deps.getScreen() === 'chain') renderResult();
                         return;
@@ -2784,7 +2494,7 @@
                 }
                 if (deps.getScreen() !== 'chain') return;
                 attempt = entry || newAttempt(day, user() ? user().id : 'host', chain);
-                if (!entry && !load().intro) { show(introHtml({ day }, helpers())); return; }
+                if (!entry && !load().intro) { showIntro(); return; }
                 start();
             } finally {
                 opening = false;
@@ -2794,7 +2504,6 @@
         const openArchive = async (day) => {
             if (opening || deps.isLoading()) return;
             opening = true;
-            stopTimers();
             try {
                 practice = null;
                 show(loadingHtml(helpers(), 'Skládám řetěz toho dne'));
@@ -2810,6 +2519,18 @@
             } finally {
                 opening = false;
             }
+        };
+        // Úvod dnešní Řetězovky: poprvé před hrou, potom z otazníku ve hře (dnešní stav, série, pravidla, cvičná řetězovka, minulé dny)
+        const showIntro = () => {
+            const view = homeView();
+            const played = attempt && (attempt.results.length || attempt.pending || attempt.done) ? attempt : null;
+            show(introHtml({ ...view, day: today(), attempt: played, streak: streakOf(load().days, today()), archive: Boolean(deps.archive && deps.archive.has && deps.archive.has('chain')) }, helpers()));
+        };
+        const openIntro = () => {
+            if (!attempt) return;
+            // Cvičná hra a archiv nemají dnešní stav: pravidla se ukážou v okně nad hrou
+            if (attempt.practice || attempt.archive) { deps.showDialog('Jak se hraje', ui.rulesHtml(attempt.practice ? 'Cvičná řetězovka je jen pro radost: bez bodů a bez zápisu do pořadí.' : 'Řetěz z minulých dnů se do pořadí nepočítá.')); deps.renderIcons(document.getElementById('dialog-overlay')); return; }
+            showIntro();
         };
         // Výsledek dohraný na jiném zařízení: známe jen počet článků, body a Záchranu – články se doplní podle nich. Se Záchranou navíc
         // (me.extra) můžou chybět body dvou článků: rozdělí se na dva zachráněné články (přesné pořadí server nezná)
@@ -2841,20 +2562,11 @@
             if (!state.intro) { state.intro = true; save(state); }
             store(attempt);
             // Rozehraná hra s nerozhodnutou Záchranou (aplikace se zavřela po špatné odpovědi): rozhodnutí čeká dál
-            if (attempt.pending && attempt.pending.phase === 'decide') {
-                const ask = currentAsk(attempt);
-                const chosen = ask.question.options.find(option => option.id === attempt.pending.chosen);
-                renderPlay({ phase: 'decide', ask, marks: { chosen: attempt.pending.chosen, right: false }, panel: decidePanel(ask, chosen ? chosen.name : '') });
-                return;
-            }
+            if (attempt.pending && attempt.pending.phase === 'decide') { renderDecide(currentAsk(attempt)); return; }
             renderPlay({ phase: 'ask' });
         };
-        // Panel rozhodnutí po chybě: Záchrana, nebo (s pending.extra) pomůcka Záchrana navíc s pečetí
-        const decidePanel = (ask, chosenName) => decideHtml({ chosenName, practice: attempt.practice, correctName: revealableAnswer(ask.question),
-            extra: Boolean(attempt.pending && attempt.pending.extra), seal: extraSeal() });
         const startPractice = async () => {
             if (opening || busy) return;
-            stopTimers();
             show(loadingHtml(helpers(), 'Skládám cvičný řetěz'));
             let built;
             try { built = await graph(today()); } catch (error) { deps.showToast('Cvičnou řetězovku se teď nepodařilo načíst.'); deps.renderHome(); return; }
@@ -2868,44 +2580,15 @@
         };
 
         // --- Hra ---
-        // Cesta nad otázkou smí mít nejvýš dva řádky: starší uzly se schovají za „…“
-        const fitPath = () => {
-            const path = deps.appContent.querySelector('[data-chain-path]');
-            if (!path) return;
-            const chips = [...path.querySelectorAll('[data-chain-node]')];
-            // Výška řádku podle prvního uzlu (poslední může právě naskakovat ve zmenšené animaci)
-            const lineHeight = chips.length ? chips[0].offsetHeight : 0;
-            if (!lineHeight) return;
-            const limit = lineHeight * 2 + 6;
-            let hidden = 0;
-            while (path.getBoundingClientRect().height > limit && hidden < chips.length - 1) {
-                chips[hidden].classList.add('hidden');
-                const arrow = chips[hidden].nextElementSibling;
-                if (arrow && arrow.getAttribute('aria-hidden') === 'true') arrow.classList.add('hidden');
-                hidden += 1;
-                if (hidden === 1) path.insertAdjacentHTML('afterbegin', '<li data-chain-more class="text-gold-200">⋯<span class="sr-only"> starší články</span></li><li aria-hidden="true" class="text-gold-300/80">→</li>');
+        // Karta otázky se vejde bez posouvání a uříznutého textu: dlouhá otázka s dlouhou zprávou zmenší písmo po krocích
+        const fitCard = () => {
+            const card = deps.appContent.querySelector('#chain-question');
+            if (!card) return;
+            card.classList.remove('ret-tesno', 'ret-tesno-2');
+            for (const cls of ['ret-tesno', 'ret-tesno-2']) {
+                if (card.scrollHeight <= card.clientHeight + 1) return;
+                card.classList.add(cls);
             }
-        };
-        // Úvod předchozí odpovědi se vejde do karty bez posouvání a bez uříznutého textu: celé věty (dvě, jinak jedna), jinak jen fotka;
-        // vysvětlení po odpovědi zůstane vždy (uvolní se mu místo bez fotky, menším písmem a bez štítku)
-        const fitSubject = () => {
-            const block = deps.appContent.querySelector('[data-chain-subject]');
-            if (!block) return;
-            const column = block.querySelector('[data-chain-column]');
-            const overflows = () => Boolean(column) && column.scrollHeight > column.clientHeight + 1;
-            const intro = block.querySelector('[data-chain-intro]');
-            if (intro && overflows()) {
-                const sentences = intro.textContent.match(/[^.!?…]+[.!?…]+/g) || [];
-                if (sentences.length > 1) intro.textContent = sentences[0].trim();
-                if (overflows()) intro.remove();
-            }
-            const explain = block.querySelector('[data-chain-explain]');
-            const photo = block.querySelector('.chain-photo');
-            if (photo && (block.clientHeight < 52 || (explain && overflows()))) photo.remove();
-            if (explain && overflows()) explain.classList.replace('text-[13px]', 'text-[12px]');
-            const label = block.querySelector('[data-chain-label]');
-            if (label && overflows()) label.remove();
-            if (!block.querySelector('.chain-photo, [data-chain-intro], [data-chain-explain]')) block.remove();
         };
         let current = null; // { ask, full }: otázka na obrazovce (pro doplnění fotky a úvodu)
         // „i“ (zdroj obrázku, photo-source.js) u fotky předchozí odpovědi: malé kolečko vlevo dole, ukáže se s načtenou fotkou. Dokud
@@ -2916,20 +2599,26 @@
             const img = box && box.querySelector('img[data-chain-photo]');
             if (!Source || !Source.attach || !img) return;
             const view = current;
-            const button = Source.attach(box, [{ url: img.getAttribute('src'), label: img.getAttribute('alt') || '' }],
+            const button = Source.attach(box, [{ url: img.getAttribute('src'), label: img.dataset.name || '' }],
                 { secret: () => !(view && view === current && ['right', 'broken'].includes(view.full.phase)), small: true, hidden: true });
             Source.showWith(button, img);
         };
         const paintCard = () => {
             const card = deps.appContent.querySelector('#chain-question');
             if (!card || !current) return;
-            const shake = card.classList.contains('chain-shake');
-            card.outerHTML = cardHtml({ ...current.full, subject: subjects.get(subjectKey(current.ask)) || null });
+            current.full = { ...current.full, subject: subjects.get(subjectKey(current.ask)) || null };
+            card.outerHTML = cardHtml({ ...current.full, shake: false });
             const fresh = deps.appContent.querySelector('#chain-question');
-            if (fresh && shake) fresh.classList.add('chain-shake');
             deps.renderIcons(fresh || deps.appContent);
-            fitSubject();
+            fitCard();
             wirePhoto();
+        };
+        // Zásoba pomůcek dorazila až po vykreslení otázky: přepíše se jen spodní pruh se Záchranou
+        const paintPanel = () => {
+            const panel = deps.appContent.querySelector('#chain-panel');
+            if (!panel || !current) return;
+            panel.innerHTML = ui.panelHtml(current.full);
+            deps.renderIcons(panel);
         };
         const renderPlay = (view) => {
             if (!attempt) return;
@@ -2940,81 +2629,82 @@
             full.subject = ask ? subjects.get(subjectKey(ask)) || null : null;
             deps.setScreen('chain');
             deps.closePlaceInfo();
-            deps.appContent.innerHTML = playHtml(full, helpers());
-            const panel = deps.appContent.querySelector('#chain-panel');
-            const options = deps.appContent.querySelector('#chain-options');
-            const marks = view.marks;
-            if (marks) {
-                options.querySelectorAll('[data-action="chain-choice"]').forEach(button => {
-                    button.disabled = true;
-                    const id = button.dataset.id;
-                    if (id === marks.chosen) button.classList.add(marks.right ? 'chain-right' : 'chain-wrong');
-                    else if (marks.reveal && id === marks.reveal) button.classList.add('chain-reveal');
-                    else button.classList.add('chain-dim');
-                });
-            }
-            if (view.panel) {
-                options.classList.add('hidden');
-                panel.classList.remove('hidden');
-                panel.innerHTML = view.panel;
-            }
-            if (view.shake) {
-                const card = deps.appContent.querySelector('#chain-question');
-                if (card) card.classList.add('chain-shake');
-            }
-            if (view.gain) {
-                const status = deps.appContent.querySelector('[data-chain-status]');
-                if (status) status.insertAdjacentHTML('beforeend', `<span aria-hidden="true" class="chain-plus">+${view.gain}</span>`);
-            }
+            deps.appContent.innerHTML = playHtml(full);
             deps.renderIcons(deps.appContent);
-            fitPath();
-            fitSubject();
+            fitCard();
             wirePhoto();
             deps.appContent.scrollTo(0, 0);
             deps.updateControlsUI();
             if (ask && view.phase === 'ask') requestSubject(ask);
-            if (!marks && !view.panel) {
-                const first = deps.appContent.querySelector('[data-action="chain-choice"]');
-                if (first && view.focus) first.focus({ preventScroll: true });
-            }
+            // Klávesnice: po otázce první možnost, po odpovědi hlavní tlačítko (Dál, Záchrana, Výsledek)
+            const target = view.phase === 'ask' ? (view.focus ? deps.appContent.querySelector('[data-action="chain-choice"]') : null)
+                : ['chain-rescue', 'chain-next', 'chain-result'].map(action => deps.appContent.querySelector(`#chain-panel [data-action="${action}"]`)).find(Boolean);
+            if (target) target.focus({ preventScroll: true });
         };
-        const optionName = (ask, id) => {
-            const list = ask.rescue ? ask.rescue.options : ask.question.options;
-            const option = list.find(entry => entry.id === id);
-            return option ? option.name : '';
-        };
+        // Špatná odpověď a k ruce Záchrana: možnosti zůstanou, správná svítí jen tehdy, když se Záchrana ptá na jinou odpověď
+        const renderDecide = (ask, extra = {}) => renderPlay({ phase: 'decide', ask,
+            marks: { chosen: attempt.pending.chosen, right: false, reveal: ui.revealable(ask.question) ? ask.question.options[ask.question.answer].id : '' }, ...extra });
         const choose = (id) => {
-            if (busy || !attempt || attempt.done || deps.getScreen() !== 'chain') return;
+            if (busy || !attempt || deps.getScreen() !== 'chain') return;
+            if (!current || current.full.phase !== 'ask') return;
+            if (current.full.trial) { chooseTrial(id); return; }
+            if (attempt.done) return;
             const ask = currentAsk(attempt);
             if (!ask || (attempt.pending && attempt.pending.phase === 'decide')) return;
             const { attempt: next, outcome } = answer(attempt, id, { extra: extraReady() });
             if (!outcome) return;
             attempt = next;
             store(attempt);
-            busy = true;
-            const pause = (ms) => (calm() ? Math.min(ms, 350) : ms);
-            const correctId = ask.rescue ? ask.rescue.options[ask.rescue.answer].id : ask.question.options[ask.question.answer].id;
-            // Hráč mezitím odešel (Domů): obrazovka se už nepřekreslí, pokus je uložený a pokračuje se při dalším otevření
-            const here = (fn) => () => { busy = false; if (deps.getScreen() === 'chain') fn(); };
+            const source = ask.rescue || ask.question;
             if (outcome === 'right' || outcome === 'saved') {
                 if (deps.sound) deps.sound.play('correct');
-                // Zachráněný článek: řetěz pokračuje ze správné odpovědi původní otázky (objeví se v cestě)
-                // Po odpovědi vysvětlení vazby na kartě („30 St Mary Axe stojí ve městě Londýn.“); s ním chvíli déle, ať se dá přečíst
-                const source = ask.rescue || ask.question;
-                renderPlay({ phase: 'right', ask, marks: { chosen: id, right: true }, fresh: ask.k - 1, gain: outcome === 'right' && !attempt.practice ? ask.k : 0, explain: Boolean(source.explain) });
-                later(here(() => { if (attempt.done) finish(); else renderPlay({ phase: 'ask', focus: true }); }), pause(source.explain ? 2300 : 1150));
+                // Zachráněný článek: řetěz pokračuje ze správné odpovědi původní otázky (ukáže ji další otázka i cesta řetězu)
+                closeOut(attempt);
+                renderPlay({ phase: 'right', ask, marks: { chosen: id, right: true }, fresh: ask.k - 1 });
                 return;
             }
             if (deps.sound) { deps.sound.play('wrong'); deps.sound.vibrate('wrong'); }
-            if (outcome === 'decide') {
-                renderPlay({ phase: 'wrong', ask, marks: { chosen: id, right: false }, shake: true });
-                later(here(() => renderPlay({ phase: 'decide', ask, panel: decidePanel(ask, optionName(ask, id)) })), pause(900));
+            if (outcome === 'decide') { renderDecide(ask, { shake: true }); return; }
+            // Přetržený řetěz: správná odpověď otázky na obrazovce (u záchrany té záchranné) svítí zeleně
+            renderBroken({ ask, shake: true, marks: { chosen: id, right: false, reveal: source.options[source.answer].id } });
+        };
+        // Přetržený řetěz: výsledek se nejdřív zapíše a odešle (closeOut), teprve pak obrazovka nabídne dohrání nanečisto
+        const renderBroken = (view) => {
+            closeOut(attempt);
+            renderPlay({ phase: 'broken', offer: nanecisto.canTry(attempt), ...view });
+        };
+        // --- Dohrání nanečisto: zbylé články bez bodů a bez Záchrany, chyba nic nepřetrhne. Platného pokusu (attempt) se nedotkne,
+        // nic neukládá a neodesílá, konec (i předčasný) vede na platný výsledek s poznámkou ---
+        const renderTrial = (view = {}) => {
+            const phase = view.phase || 'ask';
+            renderPlay({ focus: true, ask: nanecisto.ask(trial), ...view, phase, extraReady: false, trial: { done: trial.done, states: nanecisto.states(trial, phase) } });
+        };
+        const startTrial = () => {
+            if (busy || trialNow() || !current || current.full.phase !== 'broken' || !nanecisto.canTry(attempt) || deps.getScreen() !== 'chain') return;
+            closeOut(attempt); // pro jistotu, podruhé nic neudělá
+            trial = nanecisto.start(attempt);
+            renderTrial();
+        };
+        const chooseTrial = (id) => {
+            if (!trialNow()) return;
+            const ask = nanecisto.ask(trial);
+            const { trial: after, outcome } = nanecisto.answer(trial, id);
+            if (!outcome) return;
+            trial = after;
+            if (deps.sound) { deps.sound.play(outcome === 'right' ? 'correct' : 'wrong'); if (outcome !== 'right') deps.sound.vibrate('wrong'); }
+            renderTrial({ phase: outcome, ask, fresh: outcome === 'right' ? ask.k - 1 : -1, shake: outcome !== 'right',
+                marks: { chosen: id, right: outcome === 'right', reveal: ask.question.options[ask.question.answer].id } });
+        };
+        // Dál po odpovědi (na poslední článek navazuje výsledek)
+        const next = () => {
+            if (busy || !attempt || !current || deps.getScreen() !== 'chain') return;
+            if (current.full.trial) {
+                if (!trialNow() || !['right', 'miss'].includes(current.full.phase)) return;
+                if (trial.done) finish(); else renderTrial();
                 return;
             }
-            // Přetržený řetěz: správná odpověď (u záchrany ta záchranné otázky a u jiné záchranné otázky i ta původní) se ukáže
-            renderPlay({ phase: 'broken', ask, marks: { chosen: id, right: false, reveal: correctId }, shake: true });
-            const firstName = ask.rescue ? ask.question.options[ask.question.answer].name : '';
-            later(here(() => renderPlay({ phase: 'broken', ask, panel: brokenHtml({ correctName: optionName(ask, correctId), k: ask.k, practice: attempt.practice, explain: (ask.rescue || ask.question).explain || '', firstName }) })), pause(1400));
+            if (current.full.phase !== 'right') return;
+            if (attempt.done) finish(); else renderPlay({ phase: 'ask', focus: true });
         };
         const rescue = () => {
             if (busy || !attempt || !attempt.pending || attempt.pending.phase !== 'decide') return;
@@ -3059,10 +2749,10 @@
         const stop = () => {
             if (busy || !attempt || !attempt.pending || attempt.pending.phase !== 'decide') return;
             const ask = currentAsk(attempt);
-            const question = ask.question;
+            const { chosen } = attempt.pending;
             attempt = giveUp(attempt);
             store(attempt);
-            renderPlay({ phase: 'broken', ask, panel: brokenHtml({ correctName: question.options[question.answer].name, k: ask.k, practice: attempt.practice, explain: question.explain || '' }) });
+            renderBroken({ ask, marks: { chosen, right: false, reveal: ask.question.options[ask.question.answer].id } });
         };
 
         // --- Konec a výsledek ---
@@ -3078,47 +2768,48 @@
             save(state);
             if (deps.awardXp) deps.awardXp(entry.xp, { ...summary, day: entry.day });
         };
-        const finish = () => {
-            if (!attempt) return;
+        // Dohraný řetěz se uzavře (XP, historie, odeslání na server) hned po poslední odpovědi, i když hráč výsledek neotevře, a jen jednou
+        const closeOut = (entry) => {
+            if (!entry || !entry.done || entry.practice || entry.closed) return;
+            Object.defineProperty(entry, 'closed', { value: true }); // jen v paměti, do uloženého pokusu se nezapíše
+            const summary = summaryOf(entry);
             // Archiv: XP a záznam jen do archivu (dnes-archiv.js), pak jen pořadí toho dne ke čtení (nic se neposílá)
-            if (attempt.archive) {
-                const entry = attempt;
-                if (!entry.xp) {
-                    const summary = summaryOf(entry);
-                    entry.xp = deps.archive ? deps.archive.finish('chain', entry.day, { base: xpFor(summary).total, note: `${pointsWord(summary.score)} · ${summary.links}/${LINKS}`, ok: summary.full }) : { total: 0, parts: [] };
-                }
-                renderResult();
-                if (ranked()) loadStats(entry.day).then(() => { if (attempt === entry && deps.getScreen() === 'chain' && deps.appContent.querySelector('#chain-result')) renderResult(); });
+            if (entry.archive) {
+                if (!entry.xp) entry.xp = deps.archive ? deps.archive.finish('chain', entry.day, { base: xpFor(summary).total, note: `${pointsWord(summary.score)} · ${summary.links}/${LINKS}`, ok: summary.full }) : { total: 0, parts: [] };
+                if (ranked()) loadStats(entry.day).then(() => repaintResult(entry));
                 return;
             }
-            if (!attempt.practice) {
-                const state = load();
-                const summary = summaryOf(attempt);
-                if (!state.days[attempt.day]) { state.days[attempt.day] = { links: summary.links, score: summary.score, rescued: summary.rescued, xp: Boolean(attempt.xp) }; save(state); }
-                awardOnce(attempt);
-            }
+            const state = load();
+            if (!state.days[entry.day]) { state.days[entry.day] = { links: summary.links, score: summary.score, rescued: summary.rescued, xp: Boolean(entry.xp) }; save(state); }
+            awardOnce(entry);
+            settle(entry);
+        };
+        const repaintResult = (entry) => { if (attempt === entry && deps.getScreen() === 'chain' && deps.appContent.querySelector('#chain-result')) renderResult(); };
+        const finish = () => {
+            if (!attempt || !attempt.done) return;
+            const entry = attempt;
+            closeOut(entry);
             renderResult();
-            if (!attempt.practice) settle(attempt);
         };
         const settle = async (entry) => {
             if (!ranked() || entry.owner !== user().id) return;
             await submit(entry);
             const value = await loadStats(entry.day);
             if (value && value.me && value.me.rank) { entry.rank = { rank: value.me.rank, players: value.players }; store(entry); }
-            if (attempt === entry && deps.getScreen() === 'chain' && deps.appContent.querySelector('#chain-result')) renderResult();
+            repaintResult(entry);
         };
         const resultView = () => {
             const entry = attempt;
             const guest = !ranked();
             const value = stats && stats.day === entry.day ? stats.value : null;
-            return { attempt: entry, practice: Boolean(entry.practice), xp: entry.xp, stats: value, guest, canLogin: Boolean(deps.auth && deps.auth.isConfigured() && deps.social) && !user(),
+            return { attempt: entry, practice: Boolean(entry.practice), xp: entry.xp, streak: entry.practice || entry.archive ? 0 : streakOf(load().days, entry.day), trial: trialNow(), stats: value, guest, canLogin: Boolean(deps.auth && deps.auth.isConfigured() && deps.social) && !user(),
                 pending: !entry.practice && !entry.archive && ranked() && entry.owner === user().id && !entry.synced && value !== null };
         };
         const renderResult = () => {
             if (!attempt) return;
-            stopTimers();
             busy = false;
             const keep = deps.getScreen() === 'chain' && deps.appContent.querySelector('#chain-result') ? deps.appContent.scrollTop : 0;
+            current = null;
             show(resultHtml(resultView(), helpers()));
             deps.appContent.scrollTo(0, keep);
             if (!attempt.practice && !attempt.archive && deps.shareCard) deps.shareCard.prepare(cardFor(attempt), deps.shareCard.fileName('retezovka', attempt.day));
@@ -3134,9 +2825,22 @@
         };
         const openStep = (k) => {
             if (!attempt) return;
-            const html = stepHtml(attempt, k);
+            const html = stepHtml(attempt, k, trialNow());
             if (!html) return;
             deps.showDialog(`${k}. článek`, html);
+            deps.renderIcons(document.getElementById('dialog-overlay'));
+        };
+        // Klepnutí na řetěz ve hře: cesta od začátku k dnešnímu místu; knížka u jména: krátký úvod z Wikipedie
+        const openPath = () => {
+            if (!attempt) return;
+            deps.showDialog('Cesta řetězu', pathHtml(attempt, trialNow()));
+            deps.renderIcons(document.getElementById('dialog-overlay'));
+        };
+        const openAbout = () => {
+            const source = current && current.ask ? current.ask.rescue || current.ask.question : null;
+            const text = current && current.full.subject ? current.full.subject.text : '';
+            if (!source || !text) return;
+            deps.showDialog(source.from.name, aboutHtml(source.from, text));
             deps.renderIcons(document.getElementById('dialog-overlay'));
         };
         const openRanking = async () => {
@@ -3146,7 +2850,7 @@
             deps.showDialog('Pořadí dne', rankingHtml(value || null, helpers()));
             deps.renderIcons(document.getElementById('dialog-overlay'));
         };
-        const leave = () => { stopTimers(); busy = false; deps.renderHome(); };
+        const leave = () => { busy = false; closeOut(attempt); trial = null; deps.renderHome(); };
         // Šipka zpět: z Řetězovky z archivu do okna archivu, jinak domů
         const back = () => {
             const entry = attempt && attempt.archive && deps.getScreen() === 'chain' ? attempt : null;
@@ -3154,14 +2858,19 @@
             if (entry && deps.archive) deps.archive.back(entry.day);
         };
         // Popis místa v hlavičce aplikace
-        const place = () => ({ icon: 'trophy', art: 'retezovka', text: attempt && attempt.practice ? 'Cvičná řetězovka' : attempt && attempt.archive && deps.archive ? deps.archive.label(attempt.day) : 'Řetězovka' }); // datum ukazuje pruh řetězu pod hlavičkou
+        const place = () => ({ icon: 'trophy', art: 'retezovka', text: attempt && attempt.practice ? 'Cvičná řetězovka' : attempt && attempt.archive && deps.archive ? deps.archive.label(attempt.day) : 'Řetězovka' });
 
         const actions = {
             'chain-open': () => open(),
             'chain-start': () => start(),
             'chain-choice': (button) => choose(button.dataset.id),
+            'chain-next': () => next(),
+            'chain-path': () => openPath(),
+            'chain-about': () => openAbout(),
+            'chain-intro': () => openIntro(),
             'chain-rescue': () => rescue(),
             'chain-giveup': () => stop(),
+            'chain-trial': () => startTrial(),
             'chain-result': () => finish(),
             'chain-home': () => leave(),
             'chain-share': () => share(),
@@ -3171,7 +2880,9 @@
             'chain-ranking': () => openRanking(),
             'chain-login': () => { if (deps.startLogin) deps.startLogin(); }
         };
-        return { actions, homeTile: homeTileHtml, paintTile, refresh, open, openArchive, place, leave, back, isPlaying: () => Boolean(attempt && !attempt.done && deps.getScreen() === 'chain') };
+        return { actions, homeTile: homeTileHtml, dayView, paintTile, refresh, open, openArchive, place, leave, back, 
+            // Hraje se i po poslední odpovědi a při dohrání nanečisto: oslavy (úroveň, odznak) počkají na výsledek
+            isPlaying: () => Boolean(attempt && deps.getScreen() === 'chain' && (!attempt.done || deps.appContent.querySelector('#chain-screen'))) };
     };
 
     return {
@@ -3181,9 +2892,9 @@
         isDay, addDays, pragueDay, formatDay, pointsWord, linksWord, playersWord, hash32, seededRandom, shuffle, seedFor,
         fromCountry, inCountry, ofCountry, nationalitiesIn, buildGraph, buildQuestion, buildRescue, rescueOptions, pickDistractors, generate, dailyChain, practiceChain, edgesFrom, chainIds,
         isLegacyDay, legacy, legacyDailyChain, SOURCES_V2, TOPICS_FROM, sourcesFor, START_GROUPS_V2, frozenSources, LEGACY_FREEZE_FILE, subjectText, maskShare,
-        newAttempt, nextLink, summaryOf, validSummary, currentAsk, answer, useRescue, giveUp, xpFor, shareGrid, shareText, poseFor, cardInput, parseState, cleanAttempt, cleanChain,
+        newAttempt, nextLink, summaryOf, validSummary, currentAsk, answer, useRescue, giveUp, xpFor, shareGrid, shareText, poseFor, cardInput, streakOf, parseState, cleanAttempt, cleanChain,
         BADGE_GROUPS, badgeCounts,
-        iconFor, linkSvg, stripStates, homeTile, introHtml, loadingHtml, pathHtml, playHtml, cardHtml, subjectHtml, decideHtml, brokenHtml, resultHtml, statsHtml, stepHtml, rankingHtml,
+        iconFor, stripStates, stripHtml, homeTile, introHtml, loadingHtml, playHtml, cardHtml, resultHtml, rowsHtml, statsHtml, stepHtml, pathHtml, aboutHtml, rankingHtml, nanecisto,
         createController
     };
 });

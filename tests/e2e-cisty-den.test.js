@@ -156,7 +156,7 @@ test('Čistý den: překvapení bez čipu, oslava jednou za den, panel a kalend�
     await t.test('hry dohrané, ale upozornění a péče čekají: obyčejná radost bez věty, co chybí, a žádná oslava', async () => {
         const { context, tab, problems } = await open({ seed: { ...quiet, 'mudrlant.hnizdo': nestState(), 'mudrlant.rewards': { ready: [weekOf(DAY)], freezes: 1 } } });
         assert.equal((await rowState(tab)).chip, false);
-        assert.equal(await tab.textContent('#dnes-hotovo [data-dnes-hotovo-text]'), 'Výsledky najdeš ve Všech hrách');
+        assert.equal((await tab.textContent('#dnes-hotovo')).replace(/\s+/g, ' ').trim(), 'Dnes máš všechno hotové Přehled dneSdílet obrázek');
         assert.equal(await tab.locator('[data-dnes-zprava]').count(), 0, 'bez čekající zprávy (tipy vypnuté, zajímavost přečtená) se nic neohlásí');
         await tab.waitForTimeout(400);
         assert.deepEqual(await plays(tab), []);
@@ -205,7 +205,7 @@ test('Čistý den: překvapení bez čipu, oslava jednou za den, panel a kalend�
         return el ? { tag: el.tagName, message: el.hasAttribute('data-dnes-zprava'), text: el.textContent.replace(/\s+/g, ' ').trim(), overflow: el.scrollWidth > el.clientWidth + 0.5 || el.scrollHeight > el.clientHeight + 0.5 } : null;
     });
     const MESSAGE = { tag: 'BUTTON', message: true, text: 'Hry máš hotové, sova má pro tebe ještě zprávu.', overflow: false };
-    const DONE = { tag: 'DIV', message: false, text: 'Dnes máš všechno hotovéVýsledky najdeš ve Všech hrách', overflow: false };
+    const DONE = { tag: 'DIV', message: false, text: 'Dnes máš všechno hotové Přehled dneSdílet obrázek', overflow: false };
     // Karta Hraj dál pod panelem má načtený obrázek a doběhlý náběh (snímky)
     const calmCard = async (tab) => {
         await tab.waitForFunction(() => { const card = document.getElementById('dnes-hraj-dal'); const img = card && card.querySelector('img'); return !card || card.classList.contains('hidden') || (img && img.complete && img.naturalWidth > 0 && !card.classList.contains('hraj-dal-in')); });

@@ -27,9 +27,10 @@ const realQuestion = () => ({
 const article = (intro = INTRO) => ({ ...core.processWikiText(intro), fallback: false });
 const wikidata = () => ({ description: 'Oficiální platidlo v Brazílii.', funFacts: [], more: '', fallback: true });
 // Kvíz dne: možnosti jen podle dat (stableChoices), semínko dne; vlajka státu jako poslední nápověda
+// legacyStars: stav před STARS_FROM; po něm má real vlastní zajímavost (tests/popis-citelnost.test.js)
 const describeVisual = (spec) => (spec && spec.type ? { name: spec.type === 'image' ? 'vlajka' : spec.type, icon: 'flag' } : null);
 const compose = ({ ctx = vlajky, item = vlajky.byId.get(REAL), fetched = article(), ...options } = {}) => core.composeRound({ item, ctx, question: realQuestion(), fetched,
-    stableChoices: true, swaps: true, rng: core.createSeededRandom(`mudrlant-quiz-${DAY}`), photoUrl: null, describeVisual, textPhotos: new Set(), photoReady: true, ...options });
+    stableChoices: true, swaps: true, rng: core.createSeededRandom(`mudrlant-quiz-${DAY}`), photoUrl: null, describeVisual, textPhotos: new Set(), photoReady: true, legacyStars: true, ...options });
 const labels = (round) => round.question.choices.map(choice => choice.label);
 const factLabels = (round) => round.plan.leadFacts.map(fact => fact.label);
 

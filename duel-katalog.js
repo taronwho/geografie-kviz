@@ -7,7 +7,7 @@
 // - GROUPS a lov podle skupin (varianta B z 85.18), lov podle druhů (ab.hunt) a pověsti bájných (ab.preyTo).
 // - OTHERS: Pomůcky, Prostředí a Lsti (85.16, ceny se doladí po prvním zkoušení uživatelem). EGGS: karty vajec (85.34).
 // - BOTS: šest lesních soupeřů a tři roboti (85.23).
-// - RULES: všechna čísla pravidel na jednom místě (balíček, lucerny, ruka, pole, výdrž hrdiny, hvězdičky, rady, okruhy, body síly).
+// - RULES: všechna čísla pravidel na jednom místě (balíček, lucerny, ruka, pole, výdrž hrdiny, výchova, rady, okruhy, body síly).
 (function (root, factory) {
     const api = factory();
     if (typeof module === 'object' && module.exports) module.exports = api;
@@ -48,9 +48,19 @@
         FIRST_HP: 1,
         // Pojistka: po 30 tazích každého hráče vyhrává hrdina s vyšší výdrží, stejná výdrž je remíza
         TURN_CAP: 30,
-        // Vlastní dospívající a dospělý tvor: +1 výdrž (85.0 bod 1). Mládě ve fázi 1 až 3, karta ze Sbírky a půjčená karta nic
+        // Výchova z Hnízda (oddíl 136): tělo dospívajícího a dospělého tvora (na kartě vy: 'h' výdrž, 'a' útok) a naučená schopnost
+        // dospělého (na kartě sk: 'r' Rychlost, 'l' Lov, 's' Uspávání, 'p' Pomoc). a, h = vždy, vedeni a celé SKILLS jen při zahrání v tahu
+        // se správnou odpovědí: rush = smí hned zaútočit, hit = zraní tvora soupeře s nejvyšším útokem, freeze = ten jeden tah neútočí,
+        // team = výdrž ostatním tvým tvorům, alone = výdrž jemu, když na poli žádný jiný tvůj tvor není. Mládě ve fázi 1 až 3, karta ze
+        // Sbírky a půjčená karta výchovu nemají
+        BODY: { h: { h: 1, vedeni: { hp: 1 } }, a: { a: 1 } },
+        SKILLS: { r: { rush: true }, l: { hit: 1 }, s: { freeze: true }, p: { team: 1, alone: 1 } },
+        // Druh, který by z naučené schopnosti nic neměl, protože to umí sám (vlastnost kw), dostane po správné odpovědi místo ní tohle
+        SKILL_SWAP: { r: { kw: 'rychly', vedeni: { atk: 1 } } },
+        // Dřívější síla vlastních tvorů, platí jen pro karty bez výchovy (hra rozehraná před oddílem 136, vlastní tvor bota bez těla):
+        // vlastní dospívající a dospělý tvor +1 výdrž (85.0 bod 1) a hvězdičky talentu z Pouta (st 1 až 3)
         OWN_HP: 1,
-        // Hvězdičky talentu z Pouta (Nest.talentStars: Pouto 1–2 ★, 3–4 ★★, 5 ★★★). Rozhodnuto 22. 12. 2026: jednotné pravidlo
+        // Hvězdičky: rozhodnuto 22. 12. 2026: jednotné pravidlo
         // místo 130 vlastních textů schopností: ★★ „Vědění: +1 výdrž“, ★★★ „Vědění: +2 výdrže“ (platí jen při zahrání v tahu se
         // správnou odpovědí, takže hvězdičky zesílí vědění a náskok sběratele zůstane střední: změřeno v 85.19). Stálé +1 útok za ★★ by bylo asi 1,5 bodu. a, h = vždy (stálý bonus), vedeni = jen s Věděním. Druh může
         // mít vlastní hvězdičky (SPECIES[…].stars) se stejným tvarem.
@@ -79,8 +89,9 @@
         // Ekonomie aury (kalous, husa): true = +1 výdrž zůstane, i když tvor s aurou odejde (rozhodnuto 22. 12. 2026)
         AURA_STAYS: true,
         // Body síly pro skrytou úroveň (85.19, 1 bod je asi 3 % výhry, ověřeno enginem): vlastní dospívající či dospělý 1 bod,
-        // ★★ +0,5, ★★★ +1, hrdina 1 bod za každé 2 výdrže nad HERO_HP
-        POINTS: { own: 1, stars: { 1: 0, 2: 0.5, 3: 1 }, hero2: 1 },
+        // tělo +0,5, naučená schopnost +0,5 (dospělý tak má 2 body jako dřív se ★★★, oddíl 136), hrdina 1 bod za každé 2 výdrže nad
+        // HERO_HP. stars platí jen pro karty bez výchovy
+        POINTS: { own: 1, body: 0.5, skill: 0.5, stars: { 1: 0, 2: 0.5, 3: 1 }, hero2: 1 },
         // Výsledky do úrovně: (výhry − prohry z posledních 20 her proti lidem) / 10, nejvýš ±1 bod. Hry proti botům se nepočítají
         RESULTS: { games: 20, div: 10, max: 1 }
     };
@@ -244,6 +255,16 @@
     };
     const SPECIES_IDS = Object.keys(SPECIES);
 
+    // Které tělo z výchovy se k druhu hodí víc (změřeno v oddílu 136): 'a' útok slabému útočníkovi s velkou výdrží, 'h' výdrž silnému
+    // nebo křehkému a každému, komu útok navíc málo pomůže (jed porazí i s malým) nebo kdo žije z toho, že zásah přežije. '' = vyjde nastejno
+    const bodyHint = (id) => {
+        const d = SPECIES[id];
+        if (!d) return '';
+        if (d.kw.includes('jed') || d.kw.includes('jedptaci') || d.ab.enrage || (d.ab.end || {}).healFull) return 'h';
+        const more = d.h - 2 * d.a;
+        return more >= 0 ? 'a' : more <= -2 ? 'h' : '';
+    };
+
     // --- Tvorové bez karty (přivolaní schopností nebo Lstí). Když se vrátí do ruky, jsou to karty za 1 lucernu ---
     const TOKENS = {
         vrabcik: { name: 'Vrabec z hejna', g: 'ptak', t: 'B', c: 1, a: 1, h: 1, kw: [], ab: {}, token: true },
@@ -337,5 +358,5 @@
         return SUPER_GROUPS[id] || '';
     };
 
-    return { VERSION, RULES, GROUP_IDS, GROUPS, TIERS, KEYWORDS, SPECIES, SPECIES_IDS, TOKENS, WATER, OTHERS, OTHER_IDS, OTHER_KINDS, EGGS, EGG_IDS, eggPool, BOTS, BOT_IDS, SUPER_GROUPS, groupRule };
+    return { VERSION, RULES, GROUP_IDS, GROUPS, TIERS, KEYWORDS, SPECIES, SPECIES_IDS, bodyHint, TOKENS, WATER, OTHERS, OTHER_IDS, OTHER_KINDS, EGGS, EGG_IDS, eggPool, BOTS, BOT_IDS, SUPER_GROUPS, groupRule };
 });

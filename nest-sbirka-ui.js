@@ -10,6 +10,7 @@
     else root.MudrlantNestSbirkaUi = api;
 })(typeof self !== 'undefined' ? self : this, (root) => {
     'use strict';
+    const VychovaUi = typeof module === 'object' && module.exports ? require('./nest-vychova-ui.js') : root.MudrlantNestVychovaUi;
     const SkillApi = () => (typeof module === 'object' && module.exports ? require('./nest-schopnost-ui.js') : root.MudrlantNestSchopnostUi);
     const OdhaleniPredem = typeof module === 'object' && module.exports ? require('./nest-odhaleni-predem.js') : root.MudrlantNestOdhaleniPredem;
     const create = (ctl) => {
@@ -318,14 +319,15 @@
             const id = prof.id;
             const c = state.c[id];
             if (!c || (!ro && c.w === 'memory')) { prof = null; deps.closeDialog(); return; }
-            const duelTab = duel.tab(state, id, t);
+            const duelTab = duel.tab(state, id, t, Boolean(ro));
             prof.tab = Profile.tabOf(c, prof.tab, Boolean(duelTab));
             const data = c.hatched && prof.tab === 'k' ? Nest.cardData(state, id, t) : null;
             const name = Profile.titleOf(state, id, t);
+            const raising = Nest.vychovaOf(c, id);
             const html = Profile.profileHtml(state, id, t, {
                 tab: prof.tab, pick: prof.pick, style: prof.style, menu: prof.menu, scene: profileScene(c),
                 portrait: thumb(c, 'absolute inset-0 h-full w-full', 'stastne'), pic: thumb(c, 'absolute inset-0 h-full w-full', 'stastne'),
-                styles: Card ? Card.CARD_STYLES : {}, pose: data ? data.pose : null, fem: data ? data.fem : false, leg: Boolean(data) && Nest.hasLeg(data.sp), trade: !ro && Boolean(tradeApi()), readOnly: Boolean(ro), duel: duelTab, hero: prof.tab === 'd' && duel.isHero(state, id)
+                styles: Card ? Card.CARD_STYLES : {}, pose: data ? data.pose : null, fem: data ? data.fem : false, leg: Boolean(data) && Nest.hasLeg(data.sp), trade: !ro && Boolean(tradeApi()), readOnly: Boolean(ro), duel: duelTab, vychova: VychovaUi.aboutRow(raising, { ro: Boolean(ro), duel: Boolean(duelTab) }), raise: Boolean(!ro && raising && (raising.tWait || raising.sWait)), hero: prof.tab === 'd' && duel.isHero(state, id)
             });
             // Oddíl 37: Rodokmen (původ, rodiče, mláďata, pár) vedle tužky
             const pedigree = ctl.openPedigree ? `<button type="button" data-profile-pedigree aria-label="Rodokmen" title="Rodokmen" class="hn-disc flex h-9 w-9 items-center justify-center rounded-full"><i data-lucide="network" class="h-4 w-4"></i></button>` : '';
@@ -335,7 +337,7 @@
             const snap = { ...prof, menu: false };
             step(`profil:${id}:${prof.tab}:${prof.pick}:${prof.style}`, () => { prof = { ...snap }; drawProfile(); });
             if (prof.tab === 'k') paintProfile(overlay, state, id);
-            if (prof.tab === 'd') duel.paintTab(state, id, t);
+            if (prof.tab === 'd') { duel.paintTab(state, id, t); VychovaUi.paintPins(overlay); if (!ro) ctl.vychova.seen(id); }
         };
         // Karty duelu se načetly až po otevření profilu: doplní se záložka Duel (jen když je profil opravdu vidět a nic nad ním)
         const duelReady = () => { if (prof && !cardZoom && !document.querySelector('[data-profile-tab="d"]') && document.querySelector('[data-profile-tab]')) drawProfile(); };
@@ -434,6 +436,13 @@
             if (!prof) return;
             const id = prof.id;
             const target = event.target;
+            // Výchova (oddíl 135): volba a cesta ze záložky O tvorovi na záložku Duel
+            const raise = prof.ro ? null : target.closest('[data-vychova-choose], [data-profile-vychova]');
+            if (raise) {
+                if (raise.dataset.profileVychova === 'duel') { prof.tab = 'd'; prof.menu = false; keepTab('d'); drawProfile(); }
+                else if (raise.dataset.profileVychova !== '') ctl.vychova.open({ id, back: backToProfile(id, document.querySelector('[data-profile-tab="d"]') ? 'd' : 'o') });
+                return;
+            }
             if (prof.tab === 'd' && duel.onTab(event, prof.ro ? prof.ro.state : load(), id, today(), layZoom)) return;
             // Jen pro čtení (Burza): Zpět, záložky a výběr karty v řadě, nic dalšího
             if (prof.ro) {
@@ -870,6 +879,8 @@
             // Kartu v dospělosti mohl vybrat Mudrlant (roll.u, blok 72): odhalení vypadá jako u losu, šance té vzácnosti, nic navíc
             const chance = lux ? 0 : kind ? ev.chance : Nest.Cards.chancesFor(view.cls, roll.p ? (roll.p === 2 ? 'epicka' : 'vzacna') : '')[Nest.Cards.tierIndex(roll.t)];
             const note = !lux ? '' : luxKey === Nest.Cards.LUX_ALBUM_KEY ? `Odměna za ${Nest.Cards.LUX_ALBUM} objevených stylů karet.` : luxKey.startsWith('lux|od|') ? 'Luxusní karta od předchozího hráče.' : 'Luxusní karta z balíčku karet.';
+            // Výchova (oddíl 135): karta za dospívání a za dospělost řekne i to, jaké tělo a schopnost si tvor nese do duelu (jednou)
+            const grown = !demo && !lux && !opts.intro && (!kind || kind === 'f4') ? ctl.vychova.news(id) : '';
             const see = (st) => (lux ? Nest.seeLux(st, id, luxKey) : kind ? Nest.seeExtra(st, id, kind) : Nest.seeCards(st, id));
             if (ahead) ahead.cancel();
             dropUrls();
@@ -878,13 +889,14 @@
             const flipped = () => {
                 sound(Nest.Cards.tierIndex(roll.t) >= 5 ? 'nestPet' : 'nest');
                 if (demo) return;
+                if (grown) ctl.vychova.seen(id);
                 // Zápis stavu (i odeslání k účtu) až ve volné chvilce, ať otočení neseká
                 const keep = () => { const seen = see(load()); if (seen.ok) save(seen.state); };
                 if (typeof requestIdleCallback === 'function') requestIdleCallback(keep, { timeout: 700 }); else setTimeout(keep, 300);
             };
             const title = opts.title || (kind === 'e' ? 'Karta vejce' : kind ? 'Karta fáze' : 'Nová karta');
             const kindText = kind ? extraTitle(ev) : '';
-            const overlay = dialog(lux ? 'Luxusní karta' : title, CardsUi.revealHtml({ name: data.name, roll, styles: Card.CARD_STYLES, chance, logo: 'icons/logo.webp', intro: opts.intro || '', kindText, note }), (event) => {
+            const overlay = dialog(lux ? 'Luxusní karta' : title, CardsUi.revealHtml({ name: data.name, roll, styles: Card.CARD_STYLES, chance, logo: 'icons/logo.webp', intro: opts.intro || '', kindText, note, grown }), (event) => {
                 const flip = event.target.closest('[data-reveal-flip]');
                 if (flip) { if (fx) fx.tap(); return; }
                 const b = event.target.closest('[data-reveal-do]');

@@ -8,7 +8,7 @@ const Tips = require('../tips.js');
 
 const NOW = Date.parse('2026-12-11T10:00:00Z');
 const DAY = 86400000;
-const NEW_TIPS = ['hnizdo-par', 'hnizdo-jmeno', 'hnizdo-balicky', 'hnizdo-prodej', 'hnizdo-upozorneni', 'hnizdo-kamaradi', 'hnizdo-posilovace'];
+const NEW_TIPS = ['hnizdo-par', 'hnizdo-jmeno', 'hnizdo-balicky', 'hnizdo-prodej', 'hnizdo-upozorneni', 'hnizdo-kamaradi', 'hnizdo-posilovace', 'hnizdo-vychova'];
 const base = (over = {}) => ({ counters: { answered: 50 }, today: '2026-12-11', now: NOW, launches: 5, signedIn: true, multiAvailable: true, reviewOn: true,
     nest: true, nestForest: 0, nestTrade: true, ...over });
 // Stav, kde hráč viděl všechny tipy kromě vybraných

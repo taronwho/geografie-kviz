@@ -120,6 +120,8 @@ const plaquesFit = (tab) => tab.evaluate(() => [...document.querySelectorAll('[d
 const XDAY = '2026-12-05';
 const allNests = ({ sleepy = false } = {}) => {
     const state = seeded({ bd: { 'lipa|1': ago(40), 'lipa|2': ago(30), 'lipa|3': ago(20), 'skala|1': ago(9), 'skala|2': ago(8), 'skala|3': ago(7) } });
+    // Jednorázové věty o výchově už zazněly, ať v bublině neběží místo „Pamatuju si“ (oddíl 135)
+    state.nap = { ...(state.nap || {}), vychova: ago(3), vychovaVolba: ago(3) };
     const fed = (n) => ({ hlad: ago(n), cistota: ago(n), nalada: ago(n), odpocinek: ago(n), voda: ago(n) });
     state.c.tvor = base({ eg: { s: 'ovalne-kropenate', c: 'zlata' }, got: ago(2), done: { teplo: ago(1) }, w: 'nest', at: 1 });
     // Puštík v lípě umí naučenou větu; sleepy = má na dnes hotovo (ve dne spí)

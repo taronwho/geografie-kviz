@@ -16,7 +16,7 @@
         buildHints: CoreBuildHints, planRound
     } = window.MudrlantCore;
     // Sestavení otázky z textu s jednoznačností (quiz-core.js composeRound): rozlišující údaj, výměna nesprávných možností
-    const { composeRound, retextRound, textAnswerAliases, prepareAnswerScope, MASK_RULES_FROM, BARE_TEXT_FROM, AGREEMENT_FROM, NOUN_AGREEMENT_FROM, RICH_TEXT_FROM, SUPPORT_FROM, SCANT_TEXT_FROM, PLACES_FROM, SHORT_FORM_FROM, roundWeakness } = window.MudrlantCore;
+    const { composeRound, retextRound, textAnswerAliases, prepareAnswerScope, MASK_RULES_FROM, BARE_TEXT_FROM, AGREEMENT_FROM, NOUN_AGREEMENT_FROM, RICH_TEXT_FROM, SUPPORT_FROM, SCANT_TEXT_FROM, STARS_FROM, PLACES_FROM, SHORT_FORM_FROM, roundWeakness } = window.MudrlantCore;
     // Psaná odpověď: položka otázky, položky tématu a jejich další názvy zapnou pojistky kratších tvarů a dalších názvů z textu
     // (quiz-core.js checkAnswer: „guláš“ u Gulášové polévky ne, když je v tématu Guláš)
     const typedScope = (ctx, item) => item && ctx ? { item, items: ctx.items, aliases: ctx.topic && ctx.topic.nameAliases ? (other) => ctx.topic.nameAliases(other, ctx) : null } : null;
@@ -243,8 +243,9 @@
     // 115 = Garuda, Aruna a cikavac v katalogu Hnízda, domovy Štít nad oblaky a Kvetoucí včelín.
     // 118 = Lochneska a jednorožec v katalogu Hnízda, domovy Zátoka u jezera a Kouzelná paseka.
     // 119 = Osm vzácných ptáků s pestrými vejci (alkoun, drozd, cetie, emu, tinama, sokol, kulík, vlhovec) v katalogu Hnízda.
-    // 120 = Mořský koník, mlok skvrnitý, 5 jedovatých a rohatých žab a legendární Yatagarasu (Sluneční vejce, Zlatý kintsugi, domov Sluneční svatyně).
-    const REQUIRED_SCHEMA = 120;
+    // 120 = Póza karty v dospělosti u vejce a mladého tvora od Mudrlanta.
+    // 121 = Mořský koník, mlok skvrnitý, 5 jedovatých a rohatých žab a legendární Yatagarasu (Sluneční vejce, Zlatý kintsugi, domov Sluneční svatyně).
+    const REQUIRED_SCHEMA = 121;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)
     const HISTORY_SIZE = 1500;
     const REQUEST_TIMEOUT = 12000;
@@ -863,7 +864,7 @@
         const unanswered = Boolean(round) && !round.answered;
         let texts = null;
         if (item && data.question) {
-            try { texts = retextRound({ item, ctx, question: data.question, fetched, loose: Boolean(data.looseText) }); } catch (e) { console.error(e); }
+            try { texts = retextRound({ item, ctx, question: data.question, fetched, loose: Boolean(data.looseText), calmer: Boolean(data.calmText) }); } catch (e) { console.error(e); }
         }
         // Další názvy odpovědi z úvodu článku načteného později platí jako psaná odpověď (sušenka štěstí u Koláčku štěstí)
         const question = data.question;
@@ -874,7 +875,8 @@
             } catch (e) { console.error(e); }
         }
         const text = texts ? texts.text : fetched;
-        const extra = texts ? texts.extra || [] : [];
+        // Vlastní zajímavost otázky (origin 'zajimavost') patří i do textu výsledku
+        const extra = texts ? texts.extra || [] : data.textOrigin === 'zajimavost' ? [data.questionText] : [];
         data.description = text.description;
         data.funFacts = relevantFacts(text.funFacts, item || { n: data.name, t: data.title });
         data.answerText = answerTextFrom(text, extra, data.funFacts);
@@ -1058,6 +1060,9 @@
             // Zkrácený tvar slova odpovědi („tetrachlór“ u Tetrachlormethanu) se zakryje; otázky dne před SHORT_FORM_FROM (denní módy podle
             // dne otázky, výzvy a turnaj podle dneška) celé jako dřív, trénink hned
             legacyShort: String(options.day || ((options.mode || mode) === 'challenge' ? getDayKey() : SHORT_FORM_FROM)) < SHORT_FORM_FROM,
+            // Popis s mnoha zakrytými místy se poskládá z jiných vět úvodu, u měn z vlastní zajímavosti (popis-citelnost.js); otázky dne před
+            // STARS_FROM (denní módy podle dne otázky, výzvy a turnaj podle dneška) jako dřív, trénink hned
+            legacyStars: String(options.day || ((options.mode || mode) === 'challenge' ? getDayKey() : STARS_FROM)) < STARS_FROM,
             photoReady: Boolean(settled && settled.result),
             // Fotka otázky se nenačetla: kde mezi možnostmi rozhoduje jen ona (topic.photoDecides), ukáže se místo ní údaj z dat
             shownMissing: Boolean(shown && !shownUrl) });
@@ -1096,7 +1101,8 @@
             questionText,
             // Neinformativní popis se neukazuje (quiz-core.js isBareText)
             ...(composed.texts.bare ? { bareText: true } : {}),
-            // Odkud popis je: 'article' (úvod článku z Wikipedie), 'fallback' (krátký popis z Wikidat), 'withheld' (téma ho neukazuje)
+            // Odkud popis je: 'article' (úvod článku z Wikipedie), 'fallback' (krátký popis z Wikidat), 'withheld' (téma ho neukazuje),
+            // 'zajimavost' (vlastní zajímavost měny, meny-zajimavosti.js)
             textOrigin: origin,
             photoUrl,
             // label a icon = záložka obrázku (Obraz, Vlajka…); url null = obrázek se nenačetl
@@ -1125,6 +1131,8 @@
             ...(composed.rescue ? { rescue: composed.rescue } : {}),
             // Text načtený později (refreshWikiText) smí zakrýt přívlastek nesprávné možnosti jen ve spojení (od SCANT_TEXT_FROM)
             ...(composed.looseText ? { looseText: true } : {}),
+            // Text načtený později smí popis s mnoha zakrytými místy poskládat z jiných vět (od STARS_FROM)
+            ...(composed.calmText ? { calmText: true } : {}),
             funFacts
         };
     };
@@ -4219,6 +4227,36 @@
     };
     // Karta Hraj dál (dnes-hraj-dal.js): po dohrání všech her dne velký obrázek ve volném místě na Dnes, vede na Hrát, Soupeři nebo do Karetního duelu (akce hraj-dal)
     const hrajDalCtl = window.MudrlantDnesHrajDal ? window.MudrlantDnesHrajDal.create({ escapeHtml, readJson, writeJson, multi: () => multiOn(), duel: () => Boolean(duelEntry && duelEntry.allowed()), appContent }) : null;
+    // Přehled dne (prehled-dne-ui.js): výsledky všech her dne, místo mezi hráči a obrázek ke sdílení; data z uložených výsledků her
+    const prehledSources = (day) => {
+        const saved = (Game) => (Game ? Game.parse(readJson(Game.KEY)).daily[day] || null : null);
+        const boss = Boss ? bossView() : null;
+        const stats = loadStats();
+        const weekend = weekendCtl ? weekendCtl.dayView() : null;
+        const midnight = Midnight && midnightOpen() ? { best: Midnight.seasonOf(loadMidnight(), midnightWindow().season).best, of: Midnight.QUESTIONS } : null;
+        const vahy = saved(window.MudrlantVahy);
+        const puzzle = Puzzle ? Puzzle.parse(readJson(Puzzle.STORAGE_KEY)).daily[day] : null;
+        const co = saved(window.MudrlantHadejCo);
+        return {
+            quiz: DailyQuiz ? quizHomeView() : null, vikend: weekend, friday: weekend ? weekend.friday : '', mystery: Mystery ? mysteryTodayView() : null,
+            boss: boss ? { used: boss.used, defeated: boss.defeated, percent: Boss.homeTile(boss).percent } : null, week: boss ? boss.week : '', midnight,
+            daily: TOPICS.map(topic => (stats.daily[topic.id] || {})[day] || null), chain: chainCtl ? chainCtl.dayView() : null, sorting: saved(Sorting),
+            vahy: vahy ? { title: (window.MudrlantVahy.GRADES.find(grade => grade.id === vahy.grade) || {}).title || '', dev: vahy.dev } : null,
+            puzzle: puzzle ? { moves: puzzle.moves, par: Puzzle.parOf(Puzzle.dailyFormat(day)) } : null,
+            hadejCo: co ? { ...co, limit: 28 } : null, hadejKde: saved(window.MudrlantHadejKde)
+        };
+    };
+    const prehledCtl = window.MudrlantPrehledDneUi && window.MudrlantPrehledDne && window.MudrlantShareCard ? window.MudrlantPrehledDneUi.create({
+        escapeHtml, uiArt, showDialog: (...args) => showDialog(...args), closeDialog: (...args) => closeDialog(...args), openChild: (...args) => openChild(...args),
+        dialogBackButton: (extra) => dialogBackButton(extra), ShareCard: window.MudrlantShareCard, Social: window.MudrlantSocial, appName: APP_NAME, appUrl: () => appUrl(), robe: () => robeNow(), toast: (text) => showToast(text),
+        shared: (result) => { if (result === 'shared' || result === 'downloaded') bumpCounter('sharedImages'); },
+        today: () => getDayKey(), nestState: () => (Nest ? Nest.parse(readJson(Nest.KEY)) : null),
+        userId: () => { const user = signedUser(); return user ? user.id : ''; }, ranked: () => Boolean(Social && Auth && Auth.isConfigured() && signedUser()),
+        canLogin: () => Boolean(Social && Auth && Auth.isConfigured()) && !signedUser(), login: () => startLogin(), bitsOf: (bitmap, answered) => DailyQuiz.bitsOf(bitmap, answered),
+        sources: (day) => prehledSources(day),
+        arts: () => ({ quiz: 'stopky', vikend: 'vikend', mystery: Mystery ? Mystery.ART : '', boss: Boss ? Boss.homeTile(bossView()).art : '', midnight: Midnight ? Midnight.ART : '', daily: 'dnes',
+            chain: (Chain && Chain.ART && Chain.ART.tile) || 'sova-retez', sorting: SORTING_ART, vahy: VAHY_ART, puzzle: (Puzzle && Puzzle.ART) || '', 'hadej-co': HADEJ_CO_ART, 'hadej-kde': HADEJ_KDE_ART })
+    }) : null;
     const DnesUi = window.MudrlantDnesUi || null;
     const dnesCtl = DnesUi ? DnesUi.create({
         escapeHtml, uiArt, renderIcons, readJson, writeJson, getDayKey: () => getDayKey(), appContent,
@@ -4233,7 +4271,7 @@
         get archive() { return Boolean(archiveCtl); }, openChild: (...args) => openChild(...args),
         // Čistý den (cisty-den-ui.js): panel Čistý den po oslavě; nepřečtená zpráva v žárovce u sovy pro panel Všechno dohrané
         cisty: (input) => (cistyCtl ? cistyCtl.view(input) : null), owl: () => owlWaiting(),
-        hrajDal: hrajDalCtl
+        hrajDal: hrajDalCtl, prehled: prehledCtl
     }) : null;
     const renderDnes = () => (dnesCtl ? dnesCtl.render() : '');
 
@@ -5791,6 +5829,8 @@
     };
     const MINI_CELEBRATION = 'pointer-events-none fixed z-[60] flex items-center gap-1.5 rounded-2xl bg-brand-900/90 px-3 py-1.5 text-xs font-black leading-tight text-gold-200 shadow-lg ring-1 ring-gold-400/60';
     const miniCelebration = (item) => {
+        // Řetězovka zapíše výsledek hned po poslední odpovědi: štítek by zakryl hlavu s řetězem, celá karta přijde na výsledku
+        if (screen === 'chain') return;
         const old = document.getElementById('celebration-mini');
         if (old) old.remove();
         const chip = document.createElement('div');
@@ -9144,6 +9184,7 @@
     };
     // Chyby a procvičování jako v běžné hře: špatně = do Mých chyb a karta opakování, správně = z chyb pryč a do poznaných položek
     const noteModeAnswer = (data, correct) => {
+        statsOther(data.topic, correct);
         // Hnízdo: kapka v tématu (Bleskovka, Přežití a Půlnoční výzva se počítají do Odvahy celou hrou, ne odpověďmi)
         if (correct) nestNote('answer', { topic: data.topic, correct: true, calm: false, fact: nestFact(data) });
         const key = `${data.topic}:${data.id}`;
@@ -12092,6 +12133,12 @@
                 wrong: ref && ref.id ? { id: ref.id, label: (round.typed && refItem && refItem.n) || round.answer } : null
             }, getDayKey()));
         } catch (error) { console.error(error); }
+    };
+    // Odpověď z her mimo Statistiky (Bleskovka, Přežití, Půlnoční výzva, Boss, Karetní duel, Dobývání, Učit se v Hnízdě): jen počet správně
+    // podle témat pro cíle božských vajec (docs/sovicka/139-bozska-vejce-za-cile.md)
+    const statsOther = (topic, correct) => {
+        if (!Stats || !topic || devActive()) return;
+        try { writeJson(Stats.KEY, Stats.recordOther(readJson(Stats.KEY), topic, correct)); } catch (error) { console.error(error); }
     };
     // Stav okna: část, řazení tabulky témat, rozbalené téma a období grafu; po zavření zůstane (při dalším otevření stejné místo)
     const statsUi = { tab: 'prehled', sort: { key: 'answered', dir: 'desc' }, open: null, period: 'weeks' };
@@ -15989,7 +16036,6 @@
                 return res;
             },
             dropRescueItem: () => { if (itemStock) itemStock = { ...itemStock, chain_rescue: 0 }; },
-            itemSeal: (cls) => itemArt('chain_rescue', cls),
             // XP jednou za den a zařízení (chain.js to hlídá) a počítadla dohraných a celých řetězů (i bez Záchrany) pro odznaky Řetězovky
             awardXp: (xp, summary) => {
                 const before = loadProgress();
@@ -16290,6 +16336,7 @@
             appContent, setScreen: (name) => { screen = name; }, renderHome, renderIcons, updateControlsUI, closePlaceInfo, readJson, writeJson, getDayKey: () => nestClock.day(), now: () => nestClock.now(),
             undoFuture: nestMend,
             showDialog, closeDialog, showToast, sound: Sound, playDays: () => loadProgress().counters.days || 0,
+            learned: (topic, correct) => statsOther(topic, correct), // odpověď v Učit se
             seed: () => { const user = signedUser(); return user ? String(user.id).replace(/[^a-z0-9]/gi, '').toLowerCase().slice(0, 24) : ''; },
             // Sloučení s účtem hned, nejdéle 6 s (Burza před hlášením prodeje, nest-burza-ui.js)
             syncAccount: nestHeld(() => Promise.race([saveBonusNow(), new Promise(done => setTimeout(done, 6000))])),
@@ -18389,6 +18436,7 @@
             // Dlaždice Dobývání a řádek „Čeká na tebe“ na záložce Soupeři se překreslí s ní
             paintHome: () => paintChallenges(),
             login: () => { if (Auth) startLogin(); },
+            answered: (topic, correct) => statsOther(topic, correct),
             isActive: () => screen === 'conquest',
             enter: () => { screen = 'conquest'; closePlaceInfo(); closeDialog(); updateControlsUI(); },
             loadMap: (id) => loadConquestMap(id),
@@ -18516,6 +18564,8 @@
         'dnes-all': () => { if (dnesCtl) dnesCtl.openAll(); },
         'dnes-odmeny': () => { if (dnesCtl) dnesCtl.openRewards(); },
         'cisty-kalendar': () => { if (cistyCtl) cistyCtl.openCalendar(); },
+        'prehled-dne': () => { if (prehledCtl) prehledCtl.open(); },
+        'prehled-obrazek': () => { if (prehledCtl) prehledCtl.openCard(); },
         'mystery-dismiss': () => dismissMysteryReveal(),
         'mystery-home': () => renderHome(),
         'mystery-choice': (button) => submitMysteryTip({ choice: Number(button.dataset.index) }),

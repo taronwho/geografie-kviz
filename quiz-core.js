@@ -1,10 +1,11 @@
 // Jádro Mudrlanta: čistá logika kvízu bez práce s DOM a sítí, společná pro všechna témata (topics/*.js).
 // Používá ji aplikace (app.js) i testy (tests/).
 (function (root, factory) {
-    const core = factory();
-    if (typeof module === 'object' && module.exports) module.exports = core;
+    const isNode = typeof module === 'object' && module.exports;
+    const core = factory(isNode ? require('./popis-citelnost.js') : root.MudrlantPopis);
+    if (isNode) module.exports = core;
     else root.MudrlantCore = core;
-})(typeof self !== 'undefined' ? self : this, () => {
+})(typeof self !== 'undefined' ? self : this, (Popis) => {
     'use strict';
 
     const UNKNOWN_COUNTRY = 'Neznámá poloha';
@@ -594,6 +595,8 @@
     const SENTENCE_END = String.raw`(?<=[.!?])(?<!(?<![\p{L}\p{N}])(?:\p{Lu}|[Ss]v|[Ss]t|[Mm]t|[Dd]r|[Ii]ng|[Pp]rof|[Rr]esp|č|čp|ul|např)\.)\s+`;
     const FACT_SENTENCES = new RegExp(`${SENTENCE_END}(?=\\p{Lu}|\\[)`, 'u');
     const SENTENCES = new RegExp(`${SENTENCE_END}(?=\\p{Lu}|\\d)`, 'u');
+    // Totéž v už zakrytém textu (věta může začínat zakrytým názvem)
+    const SEEN_SENTENCES = new RegExp(`${SENTENCE_END}(?=\\p{Lu}|\\d|\\[)`, 'u');
     const stripFactSentences = (text, facts) => {
         const values = (facts || []).map(fact => String(fact.value));
         const hasNumbers = values.some(value => /\d/.test(value));
@@ -2281,7 +2284,7 @@
     // avoid = další věta, která jmenuje nesprávnou možnost, se vynechá (zakryté jméno by jí změnilo smysl: „[***] byl nejvýznamnějším…“)
     const buildQuestionTexts = (item, ctx, question, fetched, { special = false, extend = true, short = null, rich = true, looseChoices = false, avoid = false } = {}) => {
         if (ctx.topic.withholdText && ctx.topic.withholdText(question.type, item, ctx)) {
-            return { text: fetched, questionText: '', moreText: '', origin: 'withheld', extra: [] };
+            return { text: fetched, questionText: '', moreText: '', origin: 'withheld', extra: [], see: () => '' };
         }
         // Úvodní věta článku (popis, který chooseDescription nevyměnil) má za podmět název; další názvy z jejích závorek (leadAliases)
         // a jiné názvy z podmětu úvodu (Pelé, vlastním jménem Edson Arantes do Nascimento) se zakryjí i v dalších větách
@@ -2386,7 +2389,45 @@
         const more = special || !rest ? '' : leakFree(censorText(stripFactSentences(rest, ctx.topic.facts(item, ctx, question.type))));
         // Další věty, ve kterých zakrytá místa tvoří víc než MAX_READABLE_MASK_SHARE slov, nápovědou nejsou (počet míst v delším textu nevadí)
         const moreText = tooManyMasks(more, Infinity) ? '' : more;
-        return { text, questionText, moreText, origin, extra: shownExtra };
+        // see = věta úvodu tak, jak ji uvidí hráč (calmerTexts vybírá i věty, které popis neukázal)
+        return { text, questionText, moreText, origin, extra: shownExtra, see: (value) => leakFree(censorText(value)) };
+    };
+    // Popis s mnoha zakrytými místy (od STARS_FROM; popis-citelnost.js) se poskládá z jiných vět úvodu: s co nejmenším počtem zakrytých míst
+    // a bez vět, které po zakrytí nic neříkají („Její symbol je [***].“). Vlastní zajímavost tématu (topic.zajimavost: měny, kde se zakrývá
+    // stát i měna) nahradí popis vždy. Jen zobrazení, možnosti se nemění: jméno nesprávné možnosti v nových větách se zakryje. finish =
+    // zakrytí navíc, které má popis otázky (composeRound, retextRound). Vrátí texty jako buildQuestionTexts, nebo null (popis zůstane)
+    const calm = Popis ? Popis.create({ contentWords: (text) => contentWords(text), outOfContext: OUT_OF_CONTEXT }) : null;
+    const calmerTexts = ({ item, ctx, question, fetched, texts, finish = (value) => value }) => {
+        if (!calm || !texts.see || texts.origin === 'withheld') return null;
+        const named = question.type === 'name' && !question.showName && !question.match;
+        const wrong = question.match ? [] : (question.choices || []).filter(choice => !choice.correct);
+        const curious = ctx.topic.zajimavost ? ctx.topic.zajimavost(item, question.type) || '' : '';
+        // Zajímavost, která by jmenovala odpověď nebo jinou možnost, se nepoužije
+        const useCurious = Boolean(curious) && leakFreeText(hideAnswer(curious, question, item, ctx), question, item, ctx) === curious
+            && !wrong.some(choice => choiceConflict(choice, { question, ctx, text: curious }));
+        const starry = Popis.isStarry(texts.questionText);
+        if (!useCurious && !starry) return null;
+        const facts = ctx.topic.facts(item, ctx, question.type);
+        const source = fetched.fallback ? [] : Popis.joinOrdinals(splitSentences((fetched.sentences || [fetched.description, fetched.more]).filter(Boolean).join(' '))).slice(0, Popis.POOL);
+        const before = [texts.text.description, ...(texts.extra || [])].filter(Boolean).join(' ');
+        const isShown = (sentence) => texts.origin === 'article' && before.includes(sentence);
+        // Ukázaná věta zůstane přesně tak, jak ji popis zakryl (samotná se může zakrýt jinak)
+        const seen = Popis.joinOrdinals(texts.questionText.split(SEEN_SENTENCES).filter(Boolean));
+        const shownBefore = source.filter(isShown);
+        const pool = source.map((sentence, index) => {
+            const plainFacts = stripFactSentences(sentence, facts) === sentence;
+            const shown = isShown(sentence);
+            return { sentence, text: shown && seen.length === shownBefore.length ? seen[shownBefore.indexOf(sentence)] : finish(texts.see(sentence)), shown,
+                fresh: plainFacts && !wrong.some(choice => namedIn(sentence, choice.label)), more: named && index > 0 && plainFacts };
+        });
+        const chosen = useCurious ? [] : calm.pick(pool, texts.questionText);
+        if (!chosen) return null;
+        const hide = (value) => mergeCensored(wrong.filter(choice => choiceConflict(choice, { question, ctx, text: value })).reduce((result, choice) => censorName(result, choice.label), value));
+        const join = (entries) => hide(entries.map(entry => entry.text).join(' '));
+        const more = calm.rest(pool, chosen);
+        const moreText = more.length ? join(more) : '';
+        if (useCurious) return { ...texts, questionText: curious, moreText, origin: 'zajimavost', extra: [curious] };
+        return { ...texts, questionText: join(chosen), moreText, origin: 'article', extra: chosen.map(entry => entry.sentence).filter(sentence => !texts.text.description.includes(sentence)) };
     };
     // Prozrazuje fakt odpověď (nebo začíná stejným kořenem jako ona)? Takový fakt se jako nápověda nenabídne.
     // Zkratka v odpovědi rozepsaná ve faktu: kometa C/2022 E3 (ZTF) a objevitel Zwicky Transient Facility
@@ -4371,6 +4412,8 @@
     // 'none' (trénink ji vymění). Otázky dne před SCANT_TEXT_FROM (composeRound: legacyScant – denní módy podle dne otázky, výzvy podle
     // dne hraní) zůstanou jako dřív, ať se dnešní sada nezmění; trénink hned
     const SCANT_TEXT_FROM = '2026-12-14';
+    // Popis s mnoha zakrytými místy se poskládá z jiných vět (calmerTexts, popis-citelnost.js), otázky dne před STARS_FROM jako dřív
+    const STARS_FROM = Popis ? Popis.FROM : '9999-12-31';
     const MAX_SCANT_WORDS = 3;
     const MIN_SCANT_LEAD_FACTS = 3;
     const MIN_BARE_WORDS = 2;
@@ -4576,7 +4619,8 @@
         // bare = popis byl neinformativní a neukáže se (composeRound, isBareText): fakta ukázaná hned jsou ta nejvíc rozlišující
         const { questionText = '', moreText = '', origin = 'article', bare = false } = texts;
         // Příliš chudý popis („Zimbabwský politik.“) nestačí k odpovědi: když je popis jediná opora otázky, je „thin“
-        const thin = !shown && !special && (origin !== 'article' || countRealWords(questionText) < MIN_DESCRIPTION_WORDS);
+        // Vlastní zajímavost (origin 'zajimavost', calmerTexts) stačí: co mezi možnostmi neurčí, doplní rozlišující údaj
+        const thin = !shown && !special && origin !== 'zajimavost' && (origin !== 'article' || countRealWords(questionText) < MIN_DESCRIPTION_WORDS);
         const visual = topic.visual ? topic.visual(item, ctx, question.type) : null;
         // Otázka na mapě nápovědy nemá (popis i fakta by místo prozradily)
         const basePlan = question.type === 'map' ? [] : (topic.hints && topic.hints(item, ctx, question.type))
@@ -4675,7 +4719,7 @@
     // a věta se jménem nesprávné možnosti se vynechá (buildQuestionTexts avoid)
     const composeRoundNow = ({ item, ctx, question, special = false, fetched, fallback = null, stableChoices = false, stableSwaps = false, shown = null, rng = Math.random,
         photoUrl = null, describeVisual = () => null, photoMasks = {}, textPhotos = new Set(), swaps = true, fixed = false, plain = false, unique = true, legacyChoices = false,
-        legacyBare = false, legacyAgreement = false, legacyNouns = false, legacyRich = false, legacySupport = false, legacyScant = false, legacyPlaces: legacyPlacePick = false, photoReady = false, shownMissing = false, daily = null }) => {
+        legacyBare = false, legacyAgreement = false, legacyNouns = false, legacyRich = false, legacySupport = false, legacyScant = false, legacyStars = false, legacyPlaces: legacyPlacePick = false, photoReady = false, shownMissing = false, daily = null }) => {
         const { topic } = ctx;
         const category = (topic.categories || []).find(entry => entry.key === item.c) || { one: topic.words.one };
         let isSpecial = Boolean(special);
@@ -4768,33 +4812,49 @@
             }
         }
         // Složeniny s kmenem odpovědi (elektromagnetického u Magnetického pole) se od SCANT_TEXT_FROM zakryjí (hideAnswerCompounds)
-        if (!legacyScant && !fixed) {
-            const compounds = (value) => hideAnswerCompounds(value, question, item, ctx);
-            texts = { ...texts, questionText: compounds(texts.questionText), moreText: compounds(texts.moreText) };
-        }
+        const compounds = (value) => (!legacyScant && !fixed ? hideAnswerCompounds(value, question, item, ctx) : value);
+        texts = { ...texts, questionText: compounds(texts.questionText), moreText: compounds(texts.moreText) };
         // Neinformativní popis („Druh ptáka rodu [***].“; isBareText, od BARE_TEXT_FROM) se neukáže: fakta ukázaná hned budou ta nejvíc
         // rozlišující, a u témat, kde je fotka hlavní vodítko (topic.leadPhoto: zvířata, rostliny), je ověřená fotka (photoReady) součástí
         // otázky zdarma (leadPhoto, jako obrázek otázky; ne v Tajemné otázce ani v Dobývání). Jen zobrazení: možnosti se vybraly výše.
         // Otázky dne před BARE_TEXT_FROM (legacyBare: denní módy podle dne otázky, výzvy a turnaj podle dne hraní) zůstanou jako dřív.
-        let leadPhoto = null;
-        if (!legacyBare && !shown && question.type !== 'map') {
-            const known = [question.title, typeLabelOf(), category.one, category.label, item.ty, topic.words && topic.words.one, question.showName ? item.n : ''].filter(Boolean).join(' ');
-            if (isBareText(texts.questionText, { known, item, ctx, question })) {
-                texts = { ...texts, questionText: '', bare: true };
-                if (!isSpecial && question.type === 'name' && !question.showName && !question.match && !plain && !fixed && photoReady && topic.leadPhoto && topic.leadPhoto(item, ctx, question.type) && isRealPhoto(item.im) && item.ih && !textPhotos.has(item.im)) {
-                    leadPhoto = { file: item.im, hash: item.ih, label: 'Fotka', icon: 'image', lead: true };
+        const present = (source) => {
+            let texts = source;
+            let leadPhoto = null;
+            if (!legacyBare && !shown && question.type !== 'map' && texts.origin !== 'zajimavost') {
+                const known = [question.title, typeLabelOf(), category.one, category.label, item.ty, topic.words && topic.words.one, question.showName ? item.n : ''].filter(Boolean).join(' ');
+                if (isBareText(texts.questionText, { known, item, ctx, question })) {
+                    texts = { ...texts, questionText: '', bare: true };
+                    if (!isSpecial && question.type === 'name' && !question.showName && !question.match && !plain && !fixed && photoReady && topic.leadPhoto && topic.leadPhoto(item, ctx, question.type) && isRealPhoto(item.im) && item.ih && !textPhotos.has(item.im)) {
+                        leadPhoto = { file: item.im, hash: item.ih, label: 'Fotka', icon: 'image', lead: true };
+                    }
                 }
             }
+            // Přísudek za zakrytým názvem v čísle či rodu, který sedí jen na správnou možnost („[***] jsou město…“ mezi jednotnými názvy),
+            // se přepíše na tvar podle většiny možností (neutralizeAgreement, od AGREEMENT_FROM), spona před jmenným přísudkem u názvů
+            // s nejistou třídou podle něj („[***] jsou … seriál“ → „[***] je … seriál“, od NOUN_AGREEMENT_FROM; legacyNouns = den před ním).
+            // Jen zobrazení: možnosti se vybraly výše.
+            if (!legacyAgreement && question.type === 'name' && !question.showName && !question.match) {
+                const neutral = (value) => neutralizeAgreement(value, question.choices, { nouns: !legacyNouns });
+                texts = { ...texts, questionText: neutral(texts.questionText), moreText: neutral(texts.moreText) };
+            }
+            return { texts, leadPhoto, plan: planOf(texts, leadPhoto || shown) };
+        };
+        let { leadPhoto, plan, texts: seenTexts } = present(texts);
+        // Popis s mnoha zakrytými místy se poskládá z jiných vět úvodu, u měn z vlastní zajímavosti (calmerTexts, od STARS_FROM; legacyStars =
+        // otázky dne před ním). Ne v Tajemné otázce (plain: vlastní nápovědy z vět článku) a nikdy, když by tím otázka přestala být jednoznačná
+        // Vlastní zajímavost odpověď určí (platí jen o ní), i když ji data ověřit neumějí
+        const article = (source) => !shown && (source.origin === 'zajimavost'
+            || (source.origin === 'article' && countRealWords(source.questionText) >= MIN_DESCRIPTION_WORDS && isSpecificText(source.questionText)));
+        const isOpen = (view) => view.plan.unresolved.length > 0 && !article(view.texts);
+        const calmText = !legacyStars && (!plain || fixed) && question.type !== 'map';
+        const calmer = calmText ? calmerTexts({ item, ctx, question, fetched, texts, finish: compounds }) : null;
+        if (calmer) {
+            const view = present(calmer);
+            if (unique && isOpen(view) && !isOpen({ plan, texts: seenTexts })) { /* popis zůstane */ }
+            else ({ leadPhoto, plan, texts: seenTexts } = view);
         }
-        // Přísudek za zakrytým názvem v čísle či rodu, který sedí jen na správnou možnost („[***] jsou město…“ mezi jednotnými názvy),
-        // se přepíše na tvar podle většiny možností (neutralizeAgreement, od AGREEMENT_FROM), spona před jmenným přísudkem u názvů
-        // s nejistou třídou podle něj („[***] jsou … seriál“ → „[***] je … seriál“, od NOUN_AGREEMENT_FROM; legacyNouns = den před ním).
-        // Jen zobrazení: možnosti se vybraly výše.
-        if (!legacyAgreement && question.type === 'name' && !question.showName && !question.match) {
-            const neutral = (value) => neutralizeAgreement(value, question.choices, { nouns: !legacyNouns });
-            texts = { ...texts, questionText: neutral(texts.questionText), moreText: neutral(texts.moreText) };
-        }
-        let plan = planOf(texts, leadPhoto || shown);
+        texts = seenTexts;
         // Otázka bez opory (od SUPPORT_FROM): chudý popis bez konkrétního údaje (rok, číslo, jméno, název díla; isSpecificText), který
         // mezi možnostmi odpověď neurčí (unresolved), a nic dalšího ukázaného hned (fakta, rozlišující údaj, obrázek). Doplní se jen
         // zobrazením (možnosti se vybraly výše a nemění se): nejdřív další věty úvodu přímo v popisu, pak ověřená fotka položky jako
@@ -4835,8 +4895,7 @@
         if (unique && plan.unresolved.length) {
             // Plný úvod článku s konkrétním údajem (místo, rok, jméno), který data ověřit neumějí (dinosaurus z Antarktidy, objevený
             // 1991; část těla), odpověď určí popisem: otázka se položí (definitionOnly), jen ji audit počítá zvlášť
-            const article = !shown && texts.origin === 'article' && countRealWords(texts.questionText) >= MIN_DESCRIPTION_WORDS && isSpecificText(texts.questionText);
-            if (article) plan = { ...plan, definitionOnly: true };
+            if (article(texts)) plan = { ...plan, definitionOnly: true };
             else ambiguous = true;
         }
         // Další názvy odpovědi z úvodu článku platí jako psaná odpověď (textAnswerAliases; jen otázka na název, kterou hráč nevidí)
@@ -4846,7 +4905,7 @@
         }
         // looseText = text načtený později (retextRound) smí zakrývat přívlastek nesprávné možnosti jen ve spojení (od SCANT_TEXT_FROM)
         return { question, special: isSpecial, texts, plan, typeLabel: typeLabelOf(), conflict, ambiguous, swapped, swaps: swapList, converted, leadPhoto, rescue,
-            looseText: !legacyScant && !fixed };
+            looseText: !legacyScant && !fixed, calmText };
     };
     // Zkrácený tvar slova odpovědi se zakrývá od SHORT_FORM_FROM (isShortForm); otázky dne před ním (legacyShort: denní módy podle dne
     // otázky, výzvy a turnaj podle dneška) se sestaví celé jako dřív: text, nápovědy i výběr možností
@@ -4864,7 +4923,8 @@
     // (text, questionText, moreText, origin, extra).
     // loose = otázka od SCANT_TEXT_FROM (composeRound looseText): nečitelný úvod se zkusí znovu se zakrytím přívlastku nesprávné možnosti
     // jen ve spojení celé možnosti (hideOtherChoices loose)
-    const retextRound = ({ item, ctx, question, fetched, rich = true, loose = false }) => {
+    // calmer = otázka od STARS_FROM (composeRound calmText): popis s mnoha zakrytými místy se poskládá z jiných vět (calmerTexts)
+    const retextRound = ({ item, ctx, question, fetched, rich = true, loose = false, calmer = false }) => {
         const { topic } = ctx;
         const named = question.type === 'name' && !question.showName && !question.match;
         let texts = buildQuestionTexts(item, ctx, question, fetched, { special: question.type !== 'name', rich });
@@ -4879,7 +4939,8 @@
             const hide = (value) => (value ? mergeCensored(wrong.reduce((result, choice) => censorName(result, choice.label), value)) : value);
             texts = { ...texts, questionText: hide(texts.questionText), moreText: hide(texts.moreText) };
         }
-        if (question.type !== 'map') {
+        if (calmer && question.type !== 'map') texts = calmerTexts({ item, ctx, question, fetched, texts, finish: (value) => (loose ? hideAnswerCompounds(value, question, item, ctx) : value) }) || texts;
+        if (question.type !== 'map' && texts.origin !== 'zajimavost') {
             const category = (topic.categories || []).find(entry => entry.key === item.c) || { one: topic.words.one };
             const known = [question.title, category.one, category.label, item.ty, topic.words && topic.words.one, question.showName ? item.n : ''].filter(Boolean).join(' ');
             if (isBareText(texts.questionText, { known, item, ctx, question })) texts = { ...texts, questionText: '', bare: true };
@@ -4904,7 +4965,7 @@
         censorForItem, censorItemName, isFieldWord, MASK_RULES_FROM, withLegacyMasking, SHORT_FORM_FROM, withLegacyShortForms, isShortForm, tooManyMasks, MAX_DESCRIPTION_MASKS, MAX_READABLE_MASK_SHARE, answerNamesOf, answerNamesFor, hideAnswer, leadSubject, AGREEMENT_FROM, NOUN_AGREEMENT_FROM, agreementClass, agreementTells, nominalClass, nominalCopula, copulaTells, neutralizeAgreement, leadAliases, aliasWords, sealAnswerWords, answerWordsLeft, leakFreeText, hideAnswerCompounds, OUT_OF_CONTEXT, buildQuestionTexts, factRevealsAnswer, GENERIC_NAME_WORDS,
         JOINING_WORDS, distinctiveTokens, structureLeaks, sealStructure, contentWords, newWords, addsInformation, commonChoiceText,
         choicePoints, choicesView, fitMapToChoices, FIT_SHARE, WORLD_MIN_SPAN, buildHints, planRound, MIN_DESCRIPTION_WORDS, MIN_EXCERPT_WORDS,
-        composeRound, retextRound, roundWeakness, RICH_TEXT_FROM, BARE_TEXT_FROM, SUPPORT_FROM, SCANT_TEXT_FROM, PLACES_FROM, isScantText, isBareText, rankLeadFacts, swapSimilar, clueFactsOf, contradicts, identifyAnswer, clueFor, pickClue, clueCandidates, uniqueChoices, uniqueInfo, needsUniqueness, wrongItemsOf, isSpecificText, parseClueFact,
+        composeRound, retextRound, roundWeakness, RICH_TEXT_FROM, BARE_TEXT_FROM, SUPPORT_FROM, SCANT_TEXT_FROM, STARS_FROM, PLACES_FROM, calmerTexts, isScantText, isBareText, rankLeadFacts, swapSimilar, clueFactsOf, contradicts, identifyAnswer, clueFor, pickClue, clueCandidates, uniqueChoices, uniqueInfo, needsUniqueness, wrongItemsOf, isSpecificText, parseClueFact,
         setCountries, landOf, landsOf, landFromDescription, cultureDistance, CULTURE_GROUPS, cultureScore, cultureLandsFor, getWordStems, censorName, mergeCensored, swallowAliases, censorCountry, isKnownCountry, processWikiText, stripFactSentences, takeLeadFacts, normalizeAnswer, levenshtein, isAnswerMatch, isPartialAnswer, isNearMiss, registerNames, isSymbolMatch, isCenturyMatch, isFormulaMatch, formulaCounts, checkAnswer,
         shortAnswerForms, headlessForms, looseAnswerForms, textAnswerAliases, answerWordKey, prepareAnswerScope,
         inCollection, filterItems, levelOf, tierLevel, pickItem, sortItems, getCountryNames, getContinent, continentAt, getCountryAliases,

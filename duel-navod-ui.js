@@ -123,6 +123,15 @@
             lines: ['Když tvor zaútočí na tvora ze skupiny za šipkou, ubere mu o 1 výdrž víc.', 'Platí to jen při útoku. Terč na kartě znamená, že druh má ještě jednu výhodu navíc.']
         },
         {
+            // Výchova z Hnízda (oddíl 136): stejné symboly a stejné věty jako na kartě
+            id: 'vychova', title: 'Tvoji tvorové z Hnízda', alt: '',
+            art: () => `<ul class="nv-steps nv-note">${[
+                ...Object.keys(R.BODY).map(vy => [lamp(vy === 'a' ? 'stat-utok' : 'stat-vydrz'), Texty.bodyName(vy), Texty.bodyText(vy)]),
+                ...Object.keys(R.SKILLS).map(sk => { const x = Texty.skillDone(sk, MINE, false); return [Symboly.one(Symboly.LEARNED[sk]), x.name, `${Karta.cap(x.text)}.`]; })
+            ].map(([art, name, text]) => icon(art, `<b>${esc(name)}.</b> ${esc(text)}`)).join('')}</ul>`,
+            lines: ['Jídlo posiluje útok, nebo výdrž. Hraní učí schopnost. Posílení má tvor, až dospívá, schopnost až v dospělosti.', 'Schopnost se projeví, jen když tvora zahraješ v tahu, kdy správně odpovíš.', 'Lov a Uspávání: když má nejvyšší útok víc tvorů, najdou toho s nižší výdrží.']
+        },
+        {
             id: 'hrdina', title: 'Tvůj hrdina', alt: '',
             art: (info) => `<div class="nv-hrdina-in"><div>${Hrdina.portraitHtml({ hp: R.HERO_HP, ...info.hero })}<b>${esc((info.hero && info.hero.name) || 'Mudrlant')}</b></div>${Hrdina.infoHtml(info.hero || {})}</div>`,
             lines: ['Hrdinou může být každý tvor, který se ti v Hnízdě vylíhl. Vybereš ho před hrou.', 'Parťáka v Hnízdě tím nezměníš.', 'Bez tvora za tebe hraje Mudrlant.']

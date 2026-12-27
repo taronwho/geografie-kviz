@@ -1,5 +1,5 @@
 // Hnízdo ukazuje duel v prohlížeči (docs/sovicka/85-karetni-duel.md, oddíl 85.33): vývojářský účet má v profilu tvora záložku Duel,
-// v albu tlačítko Do duelu, na Burze řádek síly, v oknech Talent a Moudrost řádek V duelu a ve Víc tlačítko Karetní duel, které hru
+// v albu tlačítko Do duelu, na Burze řádek síly, v okně Moudrost řádek V duelu a ve Víc tlačítko Karetní duel, které hru
 // otevře v záložce Soupeři. Ostatní hráči nic z toho nevidí a nic z duelu se jim nestáhne. Telefon 360×640 a 390×780, světle i tmavě,
 // všechno se vejde bez posouvání. SHOTS_DIR = kam uložit snímky (hnizdo-duel-*.png).
 const test = require('node:test');
@@ -54,7 +54,9 @@ const cardsReady = (tab) => tab.waitForFunction(() => Boolean(window.MudrlantDue
 const openProfile = async (tab, id) => { await nav.action(tab, 'nest-profile', { id }); await tab.waitForSelector(`${DLG} [data-nest-profile="${id}"]`); };
 const pickTab = async (tab, key) => { await tab.click(`${DLG} [data-profile-tab="${key}"]`); await tab.waitForSelector(`${DLG} [data-nest-profile][data-tab="${key}"]`); };
 const statsLine = (s) => `${s.c}cena${s.a}útok${s.h}výdrž`;
-const isGame = (url) => /\/duel-(?!nacteni|liga-ui)|\/duel\.js|\/icons\/duel\//.test(url);
+// Štítky výchovy v Hnízdě (oddíl 135.6) mají šest ikon společných s duelem, ty si vezme každý
+const LABELS = /\/icons\/duel\/(stat-utok|stat-vydrz|sym-blesk|sym-terc|sym-zzz|sym-vlajka)\.webp/;
+const isGame = (url) => /\/duel-(?!nacteni|liga-ui)|\/duel\.js|\/icons\/duel\//.test(url) && !LABELS.test(url);
 
 test('Hnízdo oddíl 85.33: duel v profilu, v albu, na Burze a ve Víc', { skip: !chromium && 'Playwright není nainstalovaný' }, async (t) => {
     const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
@@ -64,8 +66,8 @@ test('Hnízdo oddíl 85.33: duel v profilu, v albu, na Burze a ve Víc', { skip:
         const label = `${width}×${height} ${colorScheme}`;
         const sfx = `${width}-${colorScheme}`;
         await t.test(`vývojářský účet (${label})`, async () => {
-            // Ptakopysk má nejdelší vysvětlení, tři hvězdičky talentu přidají další řádek
-            const nest = nestOf(['ptakopysk', 'kalous', 'snek'], (n) => { n.c.t0.sb = { p: 80, m: 50, o: 20, h: 10 }; });
+            // Ptakopysk má nejdelší vysvětlení, vybraná výchova přidá řádky útoku či výdrže a schopnosti. Kalous a šnek na volbu teprve čekají
+            const nest = nestOf(['ptakopysk', 'kalous', 'snek'], (n) => { n.c.t0.sb = { p: 80, m: 50, o: 20, h: 10 }; n.c.t0.vy = { t: 'h', s: 's', o: 'ts' }; });
             const { context, tab, problems, requests } = await P.open(browser, { viewport: { width, height }, colorScheme, nest, known: true, scale: SHOTS ? 2 : 1 });
             await openNest(tab);
             await cardsReady(tab);
@@ -79,7 +81,7 @@ test('Hnízdo oddíl 85.33: duel v profilu, v albu, na Burze a ve Víc', { skip:
             const card = await tab.evaluate(([day]) => { const c = window.MudrlantDuelProfil.ofCreature(window.MudrlantNest.parse(JSON.parse(localStorage.getItem('mudrlant.hnizdo'))), 't0', day); return { id: c.id, own: c.own, st: c.st }; }, [P.DAY]);
             const s = Duel.creatureStats(card);
             assert.equal(await read(tab, `${DLG} [data-duel-tab] .du-detail-stats`), statsLine(s));
-            assert.match(await read(tab, `${DLG} [data-duel-sources]`), /Druh Ptakopysk: útok \d+ a výdrž \d+ ?Dospělý tvor:.*Talent ★★★:/);
+            assert.match(await read(tab, `${DLG} [data-duel-sources]`), /Druh Ptakopysk: útok \d+ a výdrž \d+ ?Posílená výdrž: .* ?Schopnost Uspávání: /);
             await tab.waitForSelector(`${DLG} [data-duel-tab] .dk-alb`, { timeout: 30000 });
             await assertFits(tab, `${label}: záložka Duel`);
             await shot(tab, `profil-${sfx}`);
@@ -115,10 +117,10 @@ test('Hnízdo oddíl 85.33: duel v profilu, v albu, na Burze a ve Víc', { skip:
             await tab.keyboard.press('Escape');
             await tab.waitForFunction(() => !document.querySelector('[data-duel-card-detail]') && document.querySelector('#dialog-overlay [data-nest-profile][data-tab="d"]'));
 
-            // Okna Talent a Moudrost mají řádek V duelu
+            // Okno Moudrost má řádek V duelu, okno Talent ne (hvězdičky v duelu od oddílu 135 nic nedělají)
             await pickTab(tab, 's');
             await assertFits(tab, `${label}: Schopnosti`);
-            for (const [key, re] of [['talent', /V duelu: .*když správně odpovíš\./], ['m', /V duelu: Jako hrdina ti poradí (jednou|dvakrát|třikrát) za hru\./]]) {
+            for (const [key, re] of [['talent', /^(?!.*V duelu)/], ['m', /V duelu: Jako hrdina ti poradí (jednou|dvakrát|třikrát) za hru\./]]) {
                 await tab.click(`${DLG} [data-skill-open="${key}"]`);
                 await tab.waitForSelector(`${DLG} [data-skill-detail]`);
                 assert.match(await read(tab, `${DLG} [data-skill-detail]`), re);
@@ -231,7 +233,8 @@ test('Hnízdo oddíl 85.33: duel v profilu, v albu, na Burze a ve Víc', { skip:
 
     // Účet bez duelu: nikde nic, žádný skript ani obrázek duelu a žádný dotaz na server navíc
     await t.test('ostatní hráči nic z duelu nevidí ani nestahují', async () => {
-        const nest = nestOf(['ptakopysk', 'kalous']);
+        // Oba mají výchovu vybranou: řádek Výchova do duelu ve Víc patří výchově, ne duelu, a ukazuje se i bez něj (hlídá ho e2e-vychova)
+        const nest = nestOf(['ptakopysk', 'kalous'], (n) => { for (const c of Object.values(n.c)) c.vy = { t: 'h', s: 's', o: 'ts' }; });
         const { context, tab, problems, requests, calls } = await P.open(browser, { nest, admin: false });
         await openNest(tab);
         await openProfile(tab, 't0');

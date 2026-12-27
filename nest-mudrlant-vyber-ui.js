@@ -1,6 +1,6 @@
 // Hnízdo: skládačka Od Mudrlanta z obrázků (docs/sovicka/34b-mudrlant.md a 53-karta-v-dospelosti.md), část okna nest-mudrlant-ui.js.
 // Dlaždice s obrázkem jdou podle cesty tvora: nahoře to, co hráč dostane hned (vejce, kdo se z něj vylíhne, fáze, barva, karta, póza,
-// jméno), dole v rámečku Až tvor dospěje jeho barva a karta, které hráč předem nevidí. Klepnutí na dlaždici otevře v témže okně výběr
+// jméno), dole v rámečku Až tvor dospěje jeho barva, karta a póza na ní, které hráč předem nevidí. Klepnutí na dlaždici otevře v témže okně výběr
 // z obrázků (vejce po skupinách s barvou z koleček, druhy s hledáním, barvy na dospělém tvorovi, karty po vzácnostech jako skutečné karty,
 // pózy, fáze, balíčky karet podle obalu), první je vždy Náhodná (u druhu Podle vejce, u karty tvora Bez karty). Mřížky jsou společné s oknem
 // Vývojář (nest-mrizka-ui.js). Obsah skládá Nest.mudrlantBuild; tady je jen formulář (apply a cleanForm jsou čisté funkce, hlídá
@@ -16,6 +16,34 @@
     // Jednorožec nemá křídla, stejná póza u něj zvedne nohu
     const poseText = (Nest, id, text, sp) => (id === 'k' && Nest.hasLeg(sp) ? 'Zvednutá noha' : text);
     const poseOf = (id) => (id === 'm' || id === 'z' ? { e: id } : ['k', 's', 'v'].includes(id) ? { a: id } : {});
+    // Póza karty v dospělosti (form.dp, schéma 120, oddíl 143): null = náhodná jako ve hře, jinak { e, a, f, z, t } jako Cards.cleanPose
+    // ({} = obyčejná). Volí se po částech: oči, křídla (jednorožec noha) a tři přepínače. Šťastné a velké oči jsou ve hře místo křídel
+    // (obojí je a), proto se s nimi vylučují, a tak u nich nevznikne póza, kterou by hráč jinak dostat nemohl.
+    const POSE_EYES = [['', 'Otevřené'], ['m', 'Mrknutí'], ['z', 'Zavřené'], ['s', 'Šťastné'], ['v', 'Velké']];
+    const POSE_MORE = [['f', 'Zrcadlově'], ['z', 'Větší'], ['t', 'Náklon']];
+    const isPose = (dp) => Boolean(dp) && typeof dp === 'object';
+    const poseEyes = (dp) => (dp.a === 's' || dp.a === 'v' ? dp.a : dp.e || '');
+    // id: '' = náhodná, 'o:<oči>', 'k:1' či 'k:0' (křídla), 'f', 'z', 't' (přepne)
+    const poseSet = (dp, id) => {
+        if (!id) return null;
+        const o = isPose(dp) ? { ...dp } : {};
+        const [part, value] = String(id).split(':');
+        if (part === 'o') {
+            delete o.e;
+            if (o.a !== 'k' || value === 's' || value === 'v') delete o.a;
+            if (value === 's' || value === 'v') o.a = value; else if (value) o.e = value;
+        } else if (part === 'k') { if (value === '1') o.a = 'k'; else if (o.a === 'k') delete o.a; } else if (o[part]) delete o[part]; else o[part] = 1;
+        return o;
+    };
+    const poseId = (dp) => (isPose(dp) ? Object.entries(dp).map(pair => pair.join(':')).sort().join(',') || 'obycejna' : '');
+    // Slovy: „Mrknutí, roztažená křídla, zrcadlově“, {} „Obyčejná“, null „Náhodná“
+    const poseWords = (Nest, dp, sp) => {
+        if (!isPose(dp)) return 'Náhodná';
+        const eyes = { m: 'mrknutí', z: 'zavřené oči', s: 'šťastné oči', v: 'velké oči' }[poseEyes(dp)];
+        const parts = [eyes, dp.a === 'k' ? (Nest.hasLeg(sp) ? 'zvednutá noha' : 'roztažená křídla') : '', dp.f ? 'zrcadlově' : '', dp.z ? 'větší' : '', dp.t ? 'náklon' : ''].filter(Boolean);
+        const text = parts.join(', ') || 'obyčejná';
+        return text[0].toUpperCase() + text.slice(1);
+    };
     const CLS_LABEL = { bezne: 'Běžné', vzacne: 'Vzácné', super: 'Super vzácné', season: 'Sváteční', legend: 'Legendární' };
     // Nátěr skutečného vejce druhu (Nest.MUDRLANT_PAINTS): kdo a kdy ho vybere
     const PAINTS = [['hrac', 'Hráč si vybere sám'], ['prirodni', 'Přírodní'], ['nater', 'Náhodný nátěr']];
@@ -23,7 +51,7 @@
     // Záložky výběru vejce, ve stejném pořadí jako v okně Vývojář, nabarvená (starší typ) až poslední
     const EGG_TABS = [['real', 'Skutečná vejce'], ['super', 'Super a legendární'], ['season', 'Sváteční'], ['paint', 'Nabarvená']];
     const TITLES = {
-        egg: 'Vyber vejce', sp: 'Vyber druh', ac: 'Barva v dospělosti', dk: 'Karta v dospělosti', col: 'Barva tvora', card: 'Karta', pose: 'Póza karty', phase: 'Fáze tvora', pt: 'Balíček karet', pom: 'Vyber pomůcku', odds: 'Šance v balíčku'
+        egg: 'Vyber vejce', sp: 'Vyber druh', ac: 'Barva v dospělosti', dk: 'Karta v dospělosti', dp: 'Póza karty v dospělosti', col: 'Barva tvora', card: 'Karta', pose: 'Póza karty', phase: 'Fáze tvora', pt: 'Balíček karet', pom: 'Vyber pomůcku', odds: 'Šance v balíčku'
     };
 
     // Druh ve formuláři: nabarvené vejce má svůj (esp, '' = Podle vejce), ostatní vždy hotový druh (sp)
@@ -38,6 +66,10 @@
     const cleanForm = (Nest, form, kind) => {
         const f = { ...form };
         if ((kind === 'egg' || kind === 'mlady') && f.ac && !adultCols(Nest, adultSp(Nest, f, kind)).includes(f.ac)) f.ac = '';
+        if ((kind === 'egg' || kind === 'mlady') && isPose(f.dp) && f.dp.a === 'k') {
+            const grown = adultSp(Nest, f, kind);
+            if (grown && !Nest.wingArt(grown, 5)) { f.dp = { ...f.dp }; delete f.dp.a; }
+        }
         if (kind !== 'egg') {
             const sp = spFor(Nest, f, kind);
             if (!Nest.colorsFor(sp).includes(f.col)) f.col = 'puvodni';
@@ -59,11 +91,12 @@
             f.nt = id;
             const was = JSON.stringify(natOf(f));
             for (let tries = 0; id === 'nater' && tries < 9 && (!tries || JSON.stringify(f.nat) === was); tries++) f.nat = Nest.mudrlantPaint(f.re, rnd);
-        } else f[what === 'sp' && kind === 'egg' ? 'esp' : what] = what === 'phase' ? Math.max(1, Math.min(4, Number(id) || 1)) : id;
+        } else if (what === 'dp') f.dp = poseSet(f.dp, id);
+        else f[what === 'sp' && kind === 'egg' ? 'esp' : what] = what === 'phase' ? Math.max(1, Math.min(4, Number(id) || 1)) : id;
         return cleanForm(Nest, f, kind);
     };
     // Formulář z obsahu vystavené nabídky (Nest.mudrlantForm): bez re je to nabarvené či super vejce
-    const fromOffer = (form, f) => ({ ...form, re: '', nt: 'hrac', nat: f.re ? { s: f.s, ec: f.ec } : {}, ...f, ...(f.re ? { s: form.s, ec: form.ec } : {}), ...(f.kind === 'egg' ? { sp: form.sp, esp: f.sp || '' } : {}) });
+    const fromOffer = (form, f) => ({ ...form, dp: null, re: '', nt: 'hrac', nat: f.re ? { s: f.s, ec: f.ec } : {}, ...f, ...(f.re ? { s: form.s, ec: form.ec } : {}), ...(f.kind === 'egg' ? { sp: form.sp, esp: f.sp || '' } : {}) });
 
     // ctx = { BalickyUi, Card, eggImg, esc, img, INPUT, KartaUi, Nest, thumb, today }
     const create = (ctx) => {
@@ -87,16 +120,16 @@
         // ----- Karta: skutečná karta (nest-burza-karta-ui.js); open = velký náhled s vodoznakem Náhled, klepnutím se zvětší, jinak jen obrázek
         // v dlaždici (bez vodoznaku, na malé kartě by zakryl to, co se vybírá) -----
         const cardKey = (card) => `nahled|${card.sp}|${card.s}|${card.c || ''}|${card.o ? Object.entries(card.o).join(',') : ''}`;
-        const cardPic = (card, cls, open = false) => (KartaUi
-            ? KartaUi.thumb({ key: `${cardKey(card)}${open ? '|velka' : ''}`, card, mark: open ? 'nahled' : '' }, cls, { open, label: `${short(card.sp)}, ${styleName(card.s)}`, attrs: `data-mudr-card="${esc(card.s)}"` })
+        const cardPic = (card, cls, open = false, still = false) => (KartaUi
+            ? KartaUi.thumb({ key: `${cardKey(card)}${open ? '|velka' : ''}`, card, mark: open ? 'nahled' : '' }, cls, { open, still, label: `${short(card.sp)}, ${styleName(card.s)}`, attrs: `data-mudr-card="${esc(card.s)}"` })
             : `<span data-mudr-card="${esc(card.s)}" class="hn-mcard hn-tier-${esc(Nest.Cards.tierOf(card.s))} ${cls} relative flex shrink-0 items-end justify-center overflow-hidden rounded-md" aria-hidden="true">${img(Nest.owlArt(card.c && card.c !== 'puvodni' ? `${card.sp}~${card.c}` : card.sp, 5), 'h-[84%] w-[94%] object-contain')}</span>`);
-        // Karta, kterou dlaždice či mřížka ukazuje: dk = karta v dospělosti (barva dospělého, bez pózy), card = karta hned. Vejce, které svůj
+        // Karta, kterou dlaždice či mřížka ukazuje: dk = karta v dospělosti (barva dospělého a póza dp, náhodná se neukazuje), card = karta hned. Vejce, které svůj
         // druh teprve vylosuje, nemá koho na kartě ukázat: zastoupí ho první sova
         const cardOf = (form, kind, what, s, pose = form.pose) => {
             const grown = what === 'dk';
             const sp = grown ? adultSp(Nest, form, kind) || Nest.READY_IDS[0] : spFor(Nest, form, kind);
             const col = grown ? form.ac : kind === 'mlady' ? '' : form.col;
-            const o = grown ? {} : poseOf(pose);
+            const o = grown ? (isPose(form.dp) ? form.dp : {}) : poseOf(pose);
             return { sp, s, ...(col && col !== 'puvodni' && Nest.colorsFor(sp).includes(col) ? { c: col } : {}), ...(Object.keys(o).length ? { o } : {}) };
         };
 
@@ -142,6 +175,14 @@
             const s = Nest.Cards.isCardStyle(form.card) ? form.card : Nest.Cards.STYLE_IDS[0];
             return slot('pose', { id: has ? p[0] : '', off: !has, label: 'Póza karty', value: has ? p[1] : 'Bez pózy', sub: has ? '' : 'nejdřív vyber kartu', pic: has ? cardPic(cardOf(form, kind, 'card', s, p[0]), 'hn-slot-card') : icon('x') });
         };
+        // Póza karty v dospělosti: řádek přes celou šířku pod barvou a kartou. Mladý tvor, který má kartu hned i s pózou, si ji nechá i
+        // v dospělosti, když se tu nic nevybere
+        const samePose = (form, kind) => kind === 'mlady' && Nest.Cards.isCardStyle(form.card) && Boolean(form.pose);
+        const adultPoseText = (form, kind) => (!isPose(form.dp) && samePose(form, kind) ? 'Stejná jako na kartě hned' : poseWords(Nest, form.dp, adultSp(Nest, form, kind)));
+        const adultPoseSlot = (form, kind) => {
+            const text = adultPoseText(form, kind);
+            return `<button type="button" data-mudr-slot="dp" data-mudr-value="${esc(poseId(form.dp))}" aria-label="${esc(`Póza karty: ${text}`)}" class="hn-slot hn-panel hn-slot-wide hn-slot-row col-span-2"><span class="min-w-0 flex-1"><span class="hn-slot-label shrink-0">Póza karty</span><span class="hn-slot-value min-w-0 flex-1">${esc(text)}</span><i data-lucide="chevron-right" class="hn-slot-go hn-ink-2"></i></span></button>`;
+        };
         const phaseSlot = (form) => {
             const sp = spFor(Nest, form, 'mlady');
             return slot('phase', { id: form.phase, label: 'Fáze', value: Nest.phaseNames(sp)[form.phase], sub: `${form.phase} z 5`, pic: thumb(creature(form, 'mlady'), FULL) });
@@ -161,7 +202,7 @@
         // Skládačka druhu kind: vejce, tvor (dospělý), mlady, karta. data-mudr-preview = co se posílá (obrázky v dlaždicích jsou náhled)
         const composerHtml = (form, kind) => {
             const rarity = (c) => (c ? CLS_LABEL[Nest.marketClass(c)] || '' : '');
-            const later = () => section('pozdeji', 'Až tvor dospěje', 'hráč to předem neuvidí', `${acSlot(form, kind)}${cardSlot(form, kind, 'dk')}`);
+            const later = () => section('pozdeji', 'Až tvor dospěje', 'hráč to předem neuvidí', `${acSlot(form, kind)}${cardSlot(form, kind, 'dk')}${adultPoseSlot(form, kind)}`);
             let body = '';
             if (kind === 'egg') {
                 const paint = form.re ? `<div class="col-span-2">${mrizka.radio('data-mudr-paint', PAINTS, form.nt || 'hrac', 'Nátěr vejce', 'grid-cols-3')}</div>` : '';
@@ -193,7 +234,7 @@
             // Vybraná karta velká, klepnutím se zvětší a otáčí; mladý má u karty i pózu (dospělý a karta na ni mají vlastní dlaždici)
             const pose = what === 'card' && kind === 'mlady' && current ? `<select id="mudr-pose" data-mudr-field="pose" aria-label="Póza karty" class="${INPUT} hn-mudr-sel mt-1 w-full">${POSES.filter(([id]) => id !== 'k' || Nest.wingArt(spFor(Nest, form, kind), 5)).map(([id, text]) => `<option value="${id}"${id === form.pose ? ' selected' : ''}>${esc(poseText(Nest, id, text, spFor(Nest, form, kind)))}</option>`).join('')}</select>` : '';
             const head = now ? `<div data-mudr-now class="hn-panel flex shrink-0 items-center gap-3 rounded-2xl p-1.5">${cardPic(now, 'hn-vyber-big', true)}<span class="min-w-0 flex-1"><span class="hn-ink block wrap-anywhere text-[13px] font-black leading-tight">Teď: ${esc(styleName(current))}</span><span class="hn-ink-2 block text-[11px] font-semibold leading-snug">${esc(tierName(current))}. Klepnutím kartu zvětšíš.</span>${pose}</span></div>` : '';
-            return `${head}${guess ? `<p data-mudr-guess class="${H.hint}">${esc(guess)}</p>` : ''}${gridOf(what, [...(none ? [lead(random(none), icon(what === 'dk' ? 'dices' : 'x'))] : []), ...groups], (s) => (s ? cardPic(cardOf(form, kind, what, s), 'hn-vyber-card') : ''), current, { cols: 'grid-cols-3', cls: 'hn-vyber-tall', find: 'Hledat styl karty' })}`;
+            return `${head}${guess ? `<p data-mudr-guess class="${H.hint}">${esc(guess)}</p>` : ''}${gridOf(what, [...(none ? [lead(random(none), icon(what === 'dk' ? 'dices' : 'x'))] : []), ...groups], (s) => (s ? cardPic(cardOf(form, kind, what, s), 'hn-vyber-card', false, true) : ''), current, { cols: 'grid-cols-3', cls: 'hn-vyber-tall', find: 'Hledat styl karty' })}`;
         };
         const colorGrid = (form, kind, what) => {
             const sp = what === 'ac' ? adultSp(Nest, form, kind) : spFor(Nest, form, kind);
@@ -222,6 +263,26 @@
             const poses = POSES.filter(([id]) => id !== 'k' || Nest.wingArt(spFor(Nest, form, kind), 5));
             return gridOf('pose', [{ title: '', items: poses.map(([id, text]) => [id, poseText(Nest, id, text, spFor(Nest, form, kind))]).map(([id, name]) => ({ id, name, label: name })) }], (id) => cardPic(cardOf(form, kind, 'card', s, id), 'hn-vyber-card'), form.pose || '', { cols: 'grid-cols-3', cls: 'hn-vyber-tall' });
         };
+        // Póza karty v dospělosti po částech: nahoře velká karta, která se mění s každým klepnutím, první volba Náhodná. Okno zůstává
+        // otevřené (volí se víc věcí), zpátky vede Zpět
+        const adultPoseGrid = (form, kind) => {
+            const sp = adultSp(Nest, form, kind);
+            const on = isPose(form.dp);
+            const s = Nest.Cards.isCardStyle(form.dk) ? form.dk : Nest.Cards.STYLE_IDS[0];
+            const wings = !sp || Boolean(Nest.wingArt(sp, 5));
+            const leg = Nest.hasLeg(sp);
+            const cell = (id, text, checked, role = 'radio') => `<button type="button" role="${role}" data-mudr-poza="${id}" aria-checked="${checked}" class="hn-dev-radio">${esc(text)}</button>`;
+            const row = (label, cols, cells, role = 'radiogroup') => `<div role="${role}" aria-label="${esc(label)}"><p class="${H.title}" aria-hidden="true">${esc(label)}</p><div class="grid gap-1 ${cols}">${cells}</div></div>`;
+            const none = samePose(form, kind) ? 'Stejná jako na kartě hned' : 'Náhodná jako ve hře';
+            const about = [!sp ? 'Druh určí až líhnutí, sova je tu jen na ukázku.' : '', Nest.Cards.isCardStyle(form.dk) ? '' : 'Styl karty padne náhodně, tenhle je jen na ukázku.'].filter(Boolean).join(' ') || 'Klepnutím kartu zvětšíš.';
+            return `<div data-mudr-now class="hn-panel flex shrink-0 items-center gap-3 rounded-2xl p-1.5">${cardPic(cardOf(form, kind, 'dk', s), 'hn-vyber-big', true)}<span class="min-w-0 flex-1"><span data-mudr-poza-now class="hn-ink block wrap-anywhere text-[13px] font-black leading-tight">${esc(adultPoseText(form, kind))}</span><span class="hn-ink-2 block text-[11px] font-semibold leading-snug">${esc(about)}</span></span></div>
+                <div data-burza-scroll class="hn-burza-scroll flex min-h-0 flex-1 flex-col gap-2 px-px pb-px">
+                <div role="radiogroup" aria-label="Póza" class="grid">${cell('', none, !on)}</div>
+                ${row('Oči', 'grid-cols-3', POSE_EYES.map(([id, text]) => cell(`o:${id}`, text, on && poseEyes(form.dp) === id)).join(''))}
+                ${wings ? row(leg ? 'Přední noha' : 'Křídla', 'grid-cols-2', cell('k:0', leg ? 'Na zemi' : 'Složená', on && form.dp.a !== 'k') + cell('k:1', leg ? 'Zvednutá' : 'Roztažená', on && form.dp.a === 'k')) : ''}
+                ${row('Navíc', 'grid-cols-3', POSE_MORE.map(([id, text]) => cell(id, text, on && Boolean(form.dp[id]), 'checkbox')).join(''), 'group')}
+                ${wings ? `<p class="${H.hint}">Šťastné a velké oči jdou jen ${leg ? 's nohou na zemi' : 'se složenými křídly'}.${sp ? '' : ' Křídla roztáhne jen tvor, který je má.'}</p>` : ''}</div>`;
+        };
         // Balíčky karet podle obalu, zvlášť ty, ze kterých si hráč vybere i vejce
         const packGrid = (form) => gridOf('pt', [[true, 'Karty a jedno vejce na výběr'], [false, 'Jen karty, bez vejce']].map(([egg, title]) => ({ title, items: Nest.PACK_TYPES.filter(t => Nest.packTypeEggs(t) === egg).map(t => ({ id: t, name: `${Nest.packTypeName(t)}, ${Nest.packTypeText(t)}`, label: Nest.packTypeName(t) })) })), (t) => (BalickyUi ? BalickyUi.thumbHtml(t, 'hn-vyber-card') : ''), form.pt, { cols: 'grid-cols-3', cls: 'hn-vyber-tall' });
         // Pomůcky podle toho, kde se používají; do balíčku věcí (kind 'balicek') se vybraná rovnou přidá
@@ -230,7 +291,7 @@
         const oddsView = (form) => `<div class="hn-panel flex items-center gap-2.5 rounded-2xl p-1.5">${BalickyUi.thumbHtml(form.pt, 'h-14 w-10')}<span class="hn-ink text-[14px] font-black leading-tight">${esc(Nest.packTypeName(form.pt))}</span></div>
             <div data-burza-scroll data-pack-odds="${esc(form.pt)}" class="hn-burza-scroll hn-panel min-h-0 rounded-2xl px-3 py-2">${BalickyUi.oddsBody(Nest, form.pt)}</div>`;
         const GRIDS = {
-            egg: eggGrid, sp: speciesGrid, ac: (f, k) => colorGrid(f, k, 'ac'), col: (f, k) => colorGrid(f, k, 'col'), dk: (f, k) => cardGrid(f, k, 'dk'), card: (f, k) => cardGrid(f, k, 'card'), pose: poseGrid, phase: phaseGrid, pt: packGrid, pom: pomGrid, odds: oddsView
+            egg: eggGrid, sp: speciesGrid, ac: (f, k) => colorGrid(f, k, 'ac'), col: (f, k) => colorGrid(f, k, 'col'), dk: (f, k) => cardGrid(f, k, 'dk'), dp: adultPoseGrid, card: (f, k) => cardGrid(f, k, 'card'), pose: poseGrid, phase: phaseGrid, pt: packGrid, pom: pomGrid, odds: oddsView
         };
         const title = (kind, what) => (what === 'sp' && kind === 'egg' ? 'Kdo se vylíhne' : what === 'card' && kind === 'karta' ? 'Styl karty' : what === 'card' && kind === 'mlady' ? 'Karta, kterou má hned' : TITLES[what]);
         const pickHtml = (form, kind, what) => `<div data-mudr-pick="${esc(what)}" class="hn-vyber flex min-h-0 flex-1 flex-col gap-1.5">${GRIDS[what](form, kind)}</div>`;
@@ -261,5 +322,5 @@
 
         return { buildAs, cardPic, click, composerHtml, creature, input, opened, pickHtml, styleName, sync, title };
     };
-    return { adultSp, apply, cleanForm, CLS_LABEL, pomOf, create, eggTabOf, EGG_TABS, fromOffer, PAINTS, poseOf, POSES, spFor, TITLES };
+    return { adultSp, apply, cleanForm, CLS_LABEL, pomOf, create, eggTabOf, EGG_TABS, fromOffer, PAINTS, poseId, poseOf, POSES, poseSet, poseWords, spFor, TITLES };
 });
