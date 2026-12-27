@@ -103,7 +103,7 @@
         const boardCard = (st, s, c) => {
             const own = c.card || {};
             const now = s === st.cur && ['topic', 'question'].includes(st.phase); // jen pro odpočet vejce
-            const card = { ...c, now, look: own.look, alb: own.alb, ref: own.ref, phase: own.phase, name: own.name, src: own.src, st: own.st, own: own.own, h: Math.max(0, c.h), atk: Duel.rules.atkOf(st, c) };
+            const card = { ...c, now, look: own.look, alb: own.alb, ref: own.ref, phase: own.phase, name: own.name, src: own.src, st: own.st, own: own.own, vy: own.vy, sk: own.sk, h: Math.max(0, c.h), atk: Duel.rules.atkOf(st, c) };
             const guard = c.kw.includes('hlidka') && !c.kw.includes('skryty');
             return { u: c.u, cls: `du-c${guard ? ' du-guard' : ''}${Duel.rules.isEgg(c) ? ' du-c-vejce' : ''}${c.op ? ' du-odkryty' : ''}`, label: `${s === FOE ? 'Soupeř: ' : ''}${Karta.labelOf(card, { foe: s === FOE })}`, html: Karta.face(card, { cost: false, states: true, foe: s === FOE }) };
         };

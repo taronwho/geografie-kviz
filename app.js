@@ -243,7 +243,7 @@
     // 115 = Garuda, Aruna a cikavac v katalogu Hnízda, domovy Štít nad oblaky a Kvetoucí včelín.
     // 118 = Lochneska a jednorožec v katalogu Hnízda, domovy Zátoka u jezera a Kouzelná paseka.
     // 119 = Osm vzácných ptáků s pestrými vejci (alkoun, drozd, cetie, emu, tinama, sokol, kulík, vlhovec) v katalogu Hnízda.
-    const REQUIRED_SCHEMA = 119;
+    const REQUIRED_SCHEMA = 120;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)
     const HISTORY_SIZE = 1500;
     const REQUEST_TIMEOUT = 12000;
@@ -5797,6 +5797,8 @@
     };
     const MINI_CELEBRATION = 'pointer-events-none fixed z-[60] flex items-center gap-1.5 rounded-2xl bg-brand-900/90 px-3 py-1.5 text-xs font-black leading-tight text-gold-200 shadow-lg ring-1 ring-gold-400/60';
     const miniCelebration = (item) => {
+        // Řetězovka zapíše výsledek hned po poslední odpovědi: štítek by zakryl hlavu s řetězem, celá karta přijde na výsledku
+        if (screen === 'chain') return;
         const old = document.getElementById('celebration-mini');
         if (old) old.remove();
         const chip = document.createElement('div');
@@ -9150,6 +9152,7 @@
     };
     // Chyby a procvičování jako v běžné hře: špatně = do Mých chyb a karta opakování, správně = z chyb pryč a do poznaných položek
     const noteModeAnswer = (data, correct) => {
+        statsOther(data.topic, correct);
         // Hnízdo: kapka v tématu (Bleskovka, Přežití a Půlnoční výzva se počítají do Odvahy celou hrou, ne odpověďmi)
         if (correct) nestNote('answer', { topic: data.topic, correct: true, calm: false, fact: nestFact(data) });
         const key = `${data.topic}:${data.id}`;
@@ -12098,6 +12101,12 @@
                 wrong: ref && ref.id ? { id: ref.id, label: (round.typed && refItem && refItem.n) || round.answer } : null
             }, getDayKey()));
         } catch (error) { console.error(error); }
+    };
+    // Odpověď z her mimo Statistiky (Bleskovka, Přežití, Půlnoční výzva, Boss, Karetní duel, Dobývání, Učit se v Hnízdě): jen počet správně
+    // podle témat pro cíle božských vajec (docs/sovicka/139-bozska-vejce-za-cile.md)
+    const statsOther = (topic, correct) => {
+        if (!Stats || !topic || devActive()) return;
+        try { writeJson(Stats.KEY, Stats.recordOther(readJson(Stats.KEY), topic, correct)); } catch (error) { console.error(error); }
     };
     // Stav okna: část, řazení tabulky témat, rozbalené téma a období grafu; po zavření zůstane (při dalším otevření stejné místo)
     const statsUi = { tab: 'prehled', sort: { key: 'answered', dir: 'desc' }, open: null, period: 'weeks' };
@@ -15997,7 +16006,6 @@
                 return res;
             },
             dropRescueItem: () => { if (itemStock) itemStock = { ...itemStock, chain_rescue: 0 }; },
-            itemSeal: (cls) => itemArt('chain_rescue', cls),
             // XP jednou za den a zařízení (chain.js to hlídá) a počítadla dohraných a celých řetězů (i bez Záchrany) pro odznaky Řetězovky
             awardXp: (xp, summary) => {
                 const before = loadProgress();
@@ -16298,6 +16306,7 @@
             appContent, setScreen: (name) => { screen = name; }, renderHome, renderIcons, updateControlsUI, closePlaceInfo, readJson, writeJson, getDayKey: () => nestClock.day(), now: () => nestClock.now(),
             undoFuture: nestMend,
             showDialog, closeDialog, showToast, sound: Sound, playDays: () => loadProgress().counters.days || 0,
+            learned: (topic, correct) => statsOther(topic, correct), // odpověď v Učit se
             seed: () => { const user = signedUser(); return user ? String(user.id).replace(/[^a-z0-9]/gi, '').toLowerCase().slice(0, 24) : ''; },
             // Sloučení s účtem hned, nejdéle 6 s (Burza před hlášením prodeje, nest-burza-ui.js)
             syncAccount: nestHeld(() => Promise.race([saveBonusNow(), new Promise(done => setTimeout(done, 6000))])),
@@ -18397,6 +18406,7 @@
             // Dlaždice Dobývání a řádek „Čeká na tebe“ na záložce Soupeři se překreslí s ní
             paintHome: () => paintChallenges(),
             login: () => { if (Auth) startLogin(); },
+            answered: (topic, correct) => statsOther(topic, correct),
             isActive: () => screen === 'conquest',
             enter: () => { screen = 'conquest'; closePlaceInfo(); closeDialog(); updateControlsUI(); },
             loadMap: (id) => loadConquestMap(id),

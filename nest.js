@@ -77,6 +77,8 @@
     const Partak = typeof module === 'object' && module.exports ? require('./nest-partak.js') : root.MudrlantNestPartak;
     // Pouto dospělého parťáka: roste za hraní, nejvýš jednou za 7 dní (nest-pouto.js, docs/sovicka/85-karetni-duel.md 85.21)
     const Pouto = typeof module === 'object' && module.exports ? require('./nest-pouto.js') : root.MudrlantNestPouto;
+    // Výchova: jídlo dělá tělo a hraní schopnost do Karetního duelu (nest-vychova.js, docs/sovicka/135-vychova-a-predmety.md)
+    const Vychova = typeof module === 'object' && module.exports ? require('./nest-vychova.js') : root.MudrlantNestVychova;
     // Nátěr realistického vejce: obrys druhu zůstává, mění se barva a vzor (nest-nater.js)
     const Nater = typeof module === 'object' && module.exports ? require('./nest-nater.js') : root.MudrlantNestNater;
     // Vejce, které potřebuje trpělivost: volba před líhnutím (nest-zrani.js, oddíl 120)
@@ -1026,6 +1028,8 @@
     // Album sbírky (state.al): klíč druh|barva → den, kdy ho hráč poprvé měl (barva dospělého tvora; sova má jen původní, počítá se
     // od vylíhnutí), a druh → den, kdy se poprvé vylíhl. Zůstane, i když tvor odejde (výměna mezi hráči bude moci přidat klíče později).
     const ALBUM_KEY = /^[a-z]{2,20}(\|[a-z]{2,20})?$/;
+    // Oddíl 139: dochovaní tvorové (state.dch): druh → první den, kdy v hráčově hnízdě dospěl. Zůstává, i když tvor odejde
+    const cleanRaised = (raw) => Object.fromEntries(Object.entries(isObject(raw) ? raw : {}).filter(([sp, day]) => SPECIES_IDS.includes(sp) && isDay(day)));
     const cleanAlbum = (raw) => {
         const out = {};
         if (isObject(raw)) for (const [key, day] of Object.entries(raw)) {
@@ -1105,6 +1109,8 @@
         if (kr) out.kr = kr;
         // Blok 72 (oddíl 53): dk = styl karty v dospělosti vybraný Mudrlantem, dokud karta dospělosti nepadla
         if (Cards.isCardStyle(raw.dk) && !adultCardRoll(out.kr)) out.dk = raw.dk;
+        // Schéma 120 (oddíl 143): dp = póza karty v dospělosti vybraná Mudrlantem ({} = obyčejná póza), taky jen do té doby
+        if (isObject(raw.dp) && !adultCardRoll(out.kr)) out.dp = Cards.cleanPose(raw.dp);
         fixMarketCard(out);
         fixWorn(out);
         // Oddíl 30: ke = karty navíc (karta vzácného vejce e, karty fází f1–f4; nest-cards.js cleanExtras)
@@ -1143,6 +1149,8 @@
         cleanStrazce(raw, out);
         // Oddíl 85.21: pp = Pouto parťáka, jiskry na rozpracované pírko a pírka navíc (nest-pouto.js cleanPouto)
         cleanPouto(raw, out);
+        // Oddíl 135: vc = dny jídla a hraček, vy = ustálená výchova (nest-vychova.js cleanVychova)
+        cleanVychova(raw, out);
         return out;
     };
     const cleanCounts = (raw, max = 1e6) => {
@@ -1192,6 +1200,9 @@
         if (isObject(v.play) && isDay(v.play.d)) state.play = { d: v.play.d, n: num(v.play.n, 1000) };
         const al = cleanAlbum(v.al);
         if (Object.keys(al).length) state.al = al;
+        // Oddíl 139: dch = kdo u hráče dospěl (druh → první den)
+        const dch = cleanRaised(v.dch);
+        if (Object.keys(dch).length) state.dch = dch;
         // Oddíl 24: ka = album stylů karet (styl → den, kdy ho hráč poprvé měl); zůstane, i když tvor odejde
         const ka = Cards.cleanAlbum(v.ka);
         if (Object.keys(ka).length) state.ka = ka;
@@ -1648,6 +1659,13 @@
     };
     const adultCardRoll = (kr) => Boolean(kr && Array.isArray(kr.r) && kr.r.some(roll => roll && (roll.k === 'd' || roll.k === 'g')));
     const presetCard = (c) => (c && typeof c === 'object' && Cards.isCardStyle(c.dk) && !adultCardRoll(c.kr) ? c.dk : '');
+    // Póza té karty (schéma 120, oddíl 143, c.dp): { e, a, f, z, t } jako u karty, {} = obyčejná póza, null = žádná předem zvolená
+    // (padne ze semínka jako ve hře). Křídla jen u druhu, který je má (vejce mohlo druh dostat až líhnutím).
+    const presetPose = (c) => {
+        const o = c && typeof c === 'object' && isObject(c.dp) && !adultCardRoll(c.kr) ? Cards.cleanPose(c.dp) : null;
+        if (o && o.a === 'k' && c.sp && !hasWings(c.sp)) delete o.a;
+        return o;
+    };
     // Pamlsek, který barvu tvora opravdu postrčí: super tvorovi každý barevný, sově jen ten, který táhne k některé její formě
     const treatWorks = (itemId, sp) => {
         const item = ITEMS[itemId];
@@ -1900,6 +1918,17 @@
         if (!Object.keys(keys).length) return;
         state.al = keys;
     };
+    // Oddíl 139: kdo u hráče dospěl. Tvor, který přišel už dospělý (dárek, výměna, Burza), má den dospění nejpozději v den příchodu
+    // a nepočítá se. Tvorové ze zkoušky (dev-) také ne. Zpětně se doplní ze všech, kdo u hráče jsou nebo na ně má vzpomínku
+    const raised = (state) => {
+        const out = { ...(state.dch || {}) };
+        for (const [id, c] of Object.entries(state.c)) {
+            if (DEV_ID.test(id) || !c.sp || !c.hatched || !isDay(c.adult) || !isDay(c.got) || c.adult <= c.got) continue;
+            if (!out[c.sp] || c.adult < out[c.sp]) out[c.sp] = c.adult;
+        }
+        return out;
+    };
+    const keepRaised = (state) => { const keys = raised(state); if (Object.keys(keys).length) state.dch = keys; };
 
     // Převod tvorů ze starší verze uložení. Volá ho settle a před sloučením i merge na starší stranu, může tedy proběhnout víckrát
     // (účet zůstával od listopadu ve verzi 1, viz merge). Proto se drží dne, kdy změna přišla, a co už tvor má, nechá být:
@@ -2052,6 +2081,7 @@
         // Speciální tvor v hnízdě na stromě se přestěhuje do svého volného domova (nest-domovy.js, docs/sovicka/72-specialni-domovy.md)
         settleDomovy(state, today, events);
         keepAlbum(state);
+        keepRaised(state);
         settleSkills(state, today, events, migrate);
         // Oddíl 37: páry v lese, vejce od páru a adopce (po schopnostech: pohlaví bere sériové číslo, Pouto jiskry)
         settlePairs(state, today, events);
@@ -2129,6 +2159,8 @@
         // Den péče (oddíl 23): první péče dne se počítá do Pouta
         const firstCare = !Object.entries(c.done).some(([n, day]) => has(NEEDS, n) && day === today);
         c.done[need] = today;
+        // Oddíl 135: jídlo a hračka tvora učí (taught = { t } nebo { s }, null = nic)
+        const taught = noteVychova(c, need, itemId, today);
         // Barevný pamlsek: den se počítá do barvy jen super vzácnému tvorovi od mláděte po dospívajícího, nejvýš jeden za den
         const treat = Boolean(itemId && treatWorks(itemId, c.sp) && TREAT_PHASES.includes(phaseOf(c)) && !(c.tr && c.tr[today]));
         if (treat) c.tr = { ...(c.tr || {}), [today]: itemId };
@@ -2145,7 +2177,7 @@
         const list = checklist(state, c, today);
         const mats = list.total && list.done === list.total ? careMats(state, today) : null;
         const after = settle(state, today, now);
-        return { state: after.state, ok: true, grew, events: after.events, treat, fav, found, mats };
+        return { state: after.state, ok: true, grew, events: after.events, treat, fav, found, mats, taught };
     };
     const cure = (input, today, itemId, now = Date.now(), place = 'nest') => {
         const state = clone(input);
@@ -2680,7 +2712,7 @@
         GIFT_KEY, grant, growOf, growth, has, hasColors, hash, homeOf, inHome, isAdult, isBirdSp, isBugSp, isDay, isObject, isOwlSp, isPaintSp, isReptileSp, isSuperEgg,
         isLegendSp, isSuperSp, kindOf, LEGEND_CHANCE, LIVE_SUPER, maxDay, minDay, newCreature, num, OWL_FORMS, parse, phaseNames, phaseOf, pickWeighted, rand, rankOf, READY_IDS,
         SPECIES, SPECIES_IDS, spend, started, SUPER_SHAPES, WARM_ITEM, WARM_START, wasSuper, devDone: (...args) => devDone(...args),
-        freeHome: (...args) => freeHome(...args), placeFor: (...args) => placeFor(...args), hasWings: (...args) => hasWings(...args), oboryOf: (...args) => oboryOf(...args),
+        freeHome: (...args) => freeHome(...args), placeFor: (...args) => placeFor(...args), hasWings: (...args) => hasWings(...args), presetPose: (...args) => presetPose(...args), oboryOf: (...args) => oboryOf(...args),
         sbHidden: (...args) => sbHidden(...args), traitsOf: (...args) => traitsOf(...args), settleForeignLux: (...args) => settleForeignLux(...args),
         get CARD_ID() { return CARD_ID; },
         get TRAIT_MAX() { return TRAIT_MAX; }
@@ -2965,6 +2997,8 @@
         // Karta v dospělosti (blok 72): z kteréhokoli zařízení, dokud karta dospělosti nepadla
         const dk = [x.dk, y.dk].filter(style => Cards.isCardStyle(style)).sort()[0];
         if (dk && !adultCardRoll(out.kr)) out.dk = dk;
+        const dp = [x.dp, y.dp].filter(isObject).sort((a, b) => (JSON.stringify(a) < JSON.stringify(b) ? -1 : 1))[0];
+        if (dp && !adultCardRoll(out.kr)) out.dp = { ...dp };
         fixMarketCard(out);
         fixWorn(out);
         // Karty vejce a fází (oddíl 30): každá jednou, viděná na kterémkoli zařízení = viděná
@@ -3020,6 +3054,8 @@
         mergeStrazce(x, y, out);
         // Oddíl 85.21: Pouto parťáka, sjednocené jiskry po posledním pírku (nest-pouto.js mergePouto)
         mergePouto(x, y, out);
+        // Oddíl 135: výchova, sjednocené dny a ustálené tělo a schopnost (nest-vychova.js mergeVychova)
+        mergeVychova(x, y, out);
         return out;
     };
     const merge = (left, right, today = '', now = Date.now()) => {
@@ -3074,6 +3110,9 @@
         const al = { ...(b.al || {}) };
         for (const [key, day] of Object.entries(a.al || {})) al[key] = minDay(al[key], day);
         if (Object.keys(al).length) out.al = al;
+        const dch = { ...(b.dch || {}) };
+        for (const [sp, day] of Object.entries(a.dch || {})) dch[sp] = minDay(dch[sp], day);
+        if (Object.keys(dch).length) out.dch = dch;
         const ka = { ...(b.ka || {}) };
         for (const [key, day] of Object.entries(a.ka || {})) ka[key] = minDay(ka[key], day);
         if (Object.keys(ka).length) out.ka = ka;
@@ -3223,6 +3262,7 @@
             // Proměna (oddíl 26): směrem nahoru se ukáže z poslední viděné fáze, dolů nic
             c.ps = Math.min(c.ps || p, p);
         }
+        reopenVychova(c);
         c.got = minDay(c.got, c.hatched || c.got);
         return devDone(state, today, now);
     };
@@ -3285,6 +3325,7 @@
             if (c.sk) c.sk = Object.fromEntries(Object.entries(c.sk).map(([day, v]) => [shift(day), v]));
             if (c.skd) c.skd = shift(c.skd);
             shiftPouto(c, shift);
+            shiftVychova(c, shift);
             // Oddíl 41: zvykání na nové jméno běží s posunutým časem
             if (c.nz) c.nz = { ...c.nz, d: shift(c.nz.d) };
         }
@@ -4111,6 +4152,10 @@
         guardianId: (...args) => guardianId(...args), isAdult, isMasc, NEEDS, POUTO_CARE, TALENT_EVERY, TALENTS, talentStars,
         traitProgress, traitsOf
     });
+    // Oddíl 135: výchova z jídla a hraček (nest-vychova.js)
+    const { chooseVychova, cleanVychova, duelVychova, itemTeaches, mergeVychova, noteVychova, reopenVychova, seeVychova, settleVychova, shiftVychova, vychovaNews, vychovaOf, vychovaWaiting, vychovaWaits } = Vychova.create({
+        clone, fail, growOf, growth, isDay, isObject, persOf, phaseOf
+    });
     // Pouto dospělého parťáka (oddíl 85.21, nest-pouto.js): jiskra za hraní nejvýš jednou za 7 dní, pírka i přes strop součtu
     const { PARTNER_FROM, cleanPouto, mergePouto, poutoExtra, poutoNext, poutoProgress, settlePouto, shiftPouto } = Pouto.create({
         addDays, dayNum, has, isAdult, isDay, isObject, maxDay, num, PERS_TRAIT, persOf, ROLE_SPARK_DAYS, SPARK_COST, sparkCounts, TALENTS, talentStars,
@@ -4342,6 +4387,7 @@
         }
         settleRoleSparks(state, today);
         settlePouto(state, today, events);
+        settleVychova(state, today, events);
         for (const [id, c] of Object.entries(state.c)) {
             if (!c.hatched || c.w === 'memory') continue;
             settleObory(state, id, c, events);
@@ -4768,13 +4814,15 @@
         SITES, NESTS, SITE_INFO, MATERIALS, STAGES, STAGE_COUNT, MAT_DAY_CAP, MAT_ODDS, kindOf, stagesDone, siteBuilt, builtNests, buildSite, building, freeHome,
         homeFor, matsOn, matsToday, addMats, careMats, buildInfo, buildStage, devBuild, devUnbuild, stageNeed, stepKey, MAT_SOURCE_CAP,
         COLORS, COLOR_IDS, COLOR_TIERS, COLOR_CHANCE, COMMON_COLORS, EGG_LEAN, TREAT_IDS, TREAT_PHASES, TREAT_CHANCE, TREAT_PULL, TREAT_HALF, EGG_PULL,
-        hasColors, isOwlSp, isPaintSp, PAINT_CHANCE, PAINT_NATURAL, PAINT_REAL, PAINT_TREAT_FACT, PAINT_TREAT_FACTS, OWL_IDS, OWL_FORMS, OWL_MOON, OWL_TONE, OWL_PULL, OWL_TREAT_FACT, FORM_FACTS, formFact, formsOf, treatWorks, treatTargets, treatShares, drawColor, TREAT_SURE, treatsFor, treatNote, treatFact, factKey, artSp, artEgg, colorReady, colorsFor, eggTone, colorWeights, leanOf, colorChances, rollColor, colorOf, lookOf, parseLook, colorInfo, fateOf, noteFates, omenOf, presetCol, presetCard, growStep, markGrown, album, albumKeys, maskArt,
+        hasColors, isOwlSp, isPaintSp, PAINT_CHANCE, PAINT_NATURAL, PAINT_REAL, PAINT_TREAT_FACT, PAINT_TREAT_FACTS, OWL_IDS, OWL_FORMS, OWL_MOON, OWL_TONE, OWL_PULL, OWL_TREAT_FACT, FORM_FACTS, formFact, formsOf, treatWorks, treatTargets, treatShares, drawColor, TREAT_SURE, treatsFor, treatNote, treatFact, factKey, artSp, artEgg, colorReady, colorsFor, eggTone, colorWeights, leanOf, colorChances, rollColor, colorOf, lookOf, parseLook, colorInfo, fateOf, noteFates, omenOf, presetCol, presetCard, presetPose, growStep, markGrown, album, albumKeys, maskArt,
         // Oddíl 22: oblíbené věci, potřeby navíc, učení a výzdoba
         EXTRA_NEEDS, FAV_NEEDS, FAV_BONUS, FAVS, favOf, likesOf, favsKnown, fitsSpecies, onlyText, SPECIES_ITEMS, SPECIES_ITEM_CHANCE, isWinter, winterNeed, winterJoke, WINTER_ITEMS,
         WATER, waterOf, extrasOf, careExtra, learn, LEARN_ACT, learnedFacts, cleanFact, LEARN_KEEP, DECO_SLOTS, DECO_IDS, decorOf, placeDeco,
         // Oddíl 23: schopnosti
         TRAITS, TRAIT_INFO, POUTO_EVERY, POUTO_CARE, sparkLetters, poutoDay, SPARK_COST, TRAIT_MAX, TRAITS_CAP, ROLE_SPARK_DAYS, PERS_TRAIT, ACT_POINTS, ACT_KEEP, sparkTrait, actScores, sparkCounts, traitsOf, traitsFrom, traitProgress, todaySpark,
         PARTNER_FROM, poutoExtra, poutoNext,
+        // Oddíl 135: výchova
+        FOOD_BODY: Vychova.FOOD_BODY, TOY_SKILL: Vychova.TOY_SKILL, BODY_INFO: Vychova.BODY_INFO, SKILL_INFO: Vychova.SKILL_INFO, chooseVychova, duelVychova, itemTeaches, seeVychova, vychovaNews, vychovaOf, vychovaWaiting, vychovaWaits,
         TOPIC_NAMES, TOPIC_IDS, OBOR_LEVELS, SLOT3_DROPS, oboryOf, slotsOf, oborLevel, dropsTotal, nextObor, LEARN_DROP_CHANCE,
         partnerId, guardianId, setHelper, validHelper, HINT_PLACES, HINT_LIMITS, hintAllowed, hintInfo, useHint,
         TALENTS, TALENT_EVERY, talentOf, talentStars, lastTalent, TALENT_FROM, talentNext, talentLine, rhythmText, talentView, careToday, SIGNS, SIGN_IDS, signOf, signFor, isFullMoon, fullMoonAt, fullMoonNear, pragueDayOf, isHolidayDay,
@@ -4841,6 +4889,6 @@
         // Oddíl 82: realistická vejce (nest-realvejce.js)
         REAL_FROM, REAL_EGGS, REAL_IDS, REAL_GROUPS, REAL_SIZE, REAL_TEXTS, REPAINT_PRICE, PATTERN_PRICE, EGG_PULL_LATE,
         realBase, isNatural, eggLook, realSize, realFact, realOffers, realFree, realPending, realSeen, realPick, repaintPrice, repaintShapes, realRepaint, eggLookName, eggPatternName, Nater,
-        realAtlas: (state) => realAtlas(albumKeys(state)), eggAtlas: (state) => eggAtlas(state, albumKeys(state)), realAttach, eggTier, hatchSpecies
+        realAtlas: (state) => realAtlas(albumKeys(state)), eggAtlas: (state) => eggAtlas(state, albumKeys(state)), realAttach, raised, eggTier, hatchSpecies
     };
 });

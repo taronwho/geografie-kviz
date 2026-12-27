@@ -44,7 +44,7 @@ test('„i“ u obrázků z Commons: každé místo s obrázkem má své „i“
         assert.match(readSource(infoFile), info, `${place}: chybí „i“ v ${infoFile}`);
     }
     // Řetězovka doplní „i“ po každém vykreslení otázky (celá obrazovka i jen karta)
-    assert.equal((read('chain.js').match(/fitSubject\(\);\n\s+wirePhoto\(\);/g) || []).length, 2);
+    assert.equal((read('chain.js').match(/fitCard\(\);\n\s+wirePhoto\(\);/g) || []).length, 2);
     // Skládačka: místo pro „i“ v horním řádku hry (jen vlajka) a za názvem v závěru
     assert.match(read('puzzle.js'), /\$\{flagSourceUrl\(g, 500\) && g\.item\.art\.kind === 'image' \? SOURCE_SLOT : ''\}/);
     assert.match(read('puzzle.js'), /<h2 data-pz-name[^\n]*\n\s+\$\{SOURCE_SLOT\}/);

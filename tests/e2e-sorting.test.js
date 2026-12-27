@@ -52,7 +52,7 @@ const opener = (browser, origin) => async ({ viewport = { width: 360, height: 64
     });
     await context.route('**/*', route => {
         const url = new URL(route.request().url());
-        if (url.origin === origin) return block.some(name => url.pathname === `/${name}`) ? route.abort() : route.fallback();
+        if (url.origin === origin) return block.some(name => url.pathname === `/${name}`) ? route.fulfill({ contentType: 'text/javascript', body: '' }) : route.fallback();
         if (url.hostname === 'cs.wikipedia.org') return route.fulfill({ json: { query: { pages: { 7: { pageid: 7, title: 'Zkouška', extract: 'Krátký popis položky pro zkoušku, dost dlouhý na to, aby ho aplikace vzala jako úvod článku z Wikipedie.' } } } } });
         if (/\.(png|jpe?g|webp)$/.test(url.pathname) || url.hostname === 'upload.wikimedia.org') return route.fulfill({ contentType: 'image/png', body: PNG });
         return route.abort();
@@ -160,6 +160,7 @@ test('Seřaď to: úvod, Řazení dne, přesuny, kontrola, výsledek a volná hr
     assert.equal(after[3], before[0]);
     // Přetažení myší z 1. na 4. místo (karty mezi se posunou nahoru)
     before = after;
+    await fits(tab); // až karty z minulého přesunu dojedou, jinak myš na vytíženém počítači chytí místo mezi nimi
     const from = await tab.$('[data-sort-card][data-pos="0"]');
     const to = await tab.$('[data-sort-card][data-pos="3"]');
     const a = await from.boundingBox();

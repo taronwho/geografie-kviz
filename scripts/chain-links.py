@@ -1,7 +1,7 @@
 # Články řetězu pro pás v Řetězovce: branding/ikony/clanek*.png → icons/retez/{celem,bokem,prasknuty}.webp
 # Pozadí se vyřízne jako u ikon (scripts/topic-icons.py), článek se otočí podle hlavní osy na ležato, ořízne a uloží.
 # celem = článek s velkým otvorem (clanek.png), bokem = článek z boku zúžený na tenkou tyčku (poměr stran 5 : 1), která prochází
-# otvory sousedních článků (chain.js linkSvg kreslí její bližší polovinu ještě jednou přes obruč, takže je řetěz provlečený),
+# otvory sousedních článků (dřívější pás v chain.js kreslil její bližší polovinu ještě jednou přes obruč, takže je řetěz provlečený),
 # prasknuty = prasklý článek. Spuštění: python3 scripts/chain-links.py   (Pillow, numpy)
 import os, importlib.util
 import numpy as np

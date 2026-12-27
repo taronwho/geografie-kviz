@@ -879,6 +879,29 @@ test('SQL: dárek a nabídky od Mudrlanta (blok 60)', { skip: !available && 'Pos
         assert.equal(json(as(id(1), `select dev_nest_grant_cancel('${sent.id}')`)).status, 'cancelled');
     });
 
+    await t.test('póza karty v dospělosti u vejce a mladého tvora (schéma 120): platná póza i obyčejná, dospělý ne, neznámá ne', () => {
+        const need = /const REQUIRED_SCHEMA = (\d+);/.exec(require('node:fs').readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8'))[1];
+        assert.ok(Number(need) >= 120, 'póza karty v dospělosti je od schématu 120');
+        for (const dp of [{}, { e: 'm' }, { e: 'z', a: 'k', f: 1 }, { a: 's', z: 1, t: 1 }, { a: 'v' }]) {
+            const e = item('egg', Nest.mudrlantBuild({ kind: 'egg', re: 'kos', nt: 'hrac', dp }, today).payload);
+            assert.deepEqual([e.error, e.payload.c.dp], [undefined, dp], `${JSON.stringify(dp)} vejce`);
+            const y = item('mlady', Nest.mudrlantBuild({ kind: 'mlady', sp: 'kalous', phase: 3, dp }, today).payload);
+            assert.deepEqual([y.error, y.payload.c.dp], [undefined, dp], `${JSON.stringify(dp)} mladý`);
+            assert.deepEqual(Nest.giftCreature(y.payload, true).dp, dp, 'aplikace pózu přijme');
+        }
+        assert.equal('dp' in item('egg', Nest.mudrlantBuild({ kind: 'egg', re: 'kos', nt: 'hrac' }, today).payload).payload.c, false, 'náhodná se neposílá');
+        const adult = Nest.mudrlantBuild({ kind: 'tvor', sp: 'kalous', col: 'puvodni' }, today).payload;
+        assert.match(item('tvor', { ...adult, c: { ...adult.c, dp: { e: 'm' } } }).error, /jen vejci a mladému tvorovi/);
+        const egg = Nest.mudrlantBuild({ kind: 'egg', s: 'ovalne-hladke', ec: 'modra' }, today).payload;
+        for (const dp of [{ e: 'x' }, { a: 'm' }, { f: 2 }, { q: 1 }]) assert.match(item('egg', { ...egg, c: { ...egg.c, dp } }).error, /Póza karty v dospělosti/, JSON.stringify(dp));
+        for (const dp of ['m', null, [1]]) assert.match(item('egg', { ...egg, c: { ...egg.c, dp } }).error, /Špatný typ vlastnosti: dp/);
+        const boxed = Nest.boxBuild({ e: [Nest.mudrlantBuild({ kind: 'egg', s: 'ovalne-hladke', ec: 'modra', dp: { e: 'm' } }, today).payload.c] });
+        assert.deepEqual(JSON.parse(q(`select nest_admin_box(${lit(boxed.payload)})`)).payload.b.e[0].dp, { e: 'm' });
+        const sent = json(grant(id(1), id(2), 'egg', Nest.mudrlantBuild({ kind: 'egg', s: 'supinate', ec: 'kremova', dp: { a: 'k' } }, today).payload));
+        assert.deepEqual(Nest.presetPose(Nest.giftRowView(inbox(id(2)).in.find(g => g.id === sent.id)).c), { a: 'k' });
+        assert.equal(json(as(id(1), `select dev_nest_grant_cancel('${sent.id}')`)).status, 'cancelled');
+    });
+
     await t.test('vzhled dárku (blok 70): seznam obalů jako nest-obaly.js, obal u dárku a ve schránce, neznámý obal server odmítne', () => {
         assert.deepEqual(JSON.parse(q('select to_jsonb(nest_admin_wraps())')), Nest.WRAP_IDS);
         // Starší aplikace (4 parametry): Obyčejný obal
