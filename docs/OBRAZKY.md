@@ -129,3 +129,5 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [120. Hnízdo – jednorožec se zvednutou nohou, bez generování](obrazky/120-jednorozec-noha.md)
 - [121. Hnízdo – Zátoka u jezera: skalní tůňka pro Lochnesku přes Gemini (č. 4997)](obrazky/121-lochneska-tunka.md)
 - [122. Hnízdo – ikonky záložek péče přes Gemini (č. 4998)](obrazky/122-ikonky-zalozek.md)
+- [123. Ceny obrázků v ElevenLabs a jak vydržet s kredity co nejdéle, bez generování](obrazky/123-elevenlabs-ceny.md)
+- [124. Božská vejce: seznam obrázků a hotové prompty, nic negenerováno](obrazky/124-bozska-vejce-prompty.md)

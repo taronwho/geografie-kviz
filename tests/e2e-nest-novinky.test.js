@@ -47,8 +47,8 @@ const seeded = ({ day = AUTUMN, sp = 'tucnak', items = {}, feathers = 200, v = N
     };
 };
 
-const opener = (browser, origin) => async ({ state, day = AUTUMN, viewport = { width: 360, height: 640 }, colorScheme = 'light', art = false, share = '', screen = 'nest' } = {}) => {
-    const context = await browser.newContext({ serviceWorkers: 'block', viewport, colorScheme, reducedMotion: 'reduce', acceptDownloads: true });
+const opener = (browser, origin) => async ({ state, day = AUTUMN, viewport = { width: 360, height: 640 }, colorScheme = 'light', art = false, share = '', screen = 'nest', reducedMotion = 'reduce' } = {}) => {
+    const context = await browser.newContext({ serviceWorkers: 'block', viewport, colorScheme, reducedMotion, acceptDownloads: true });
     await context.addInitScript(({ entries, share }) => {
         window.MUDRLANT_NUMERIC_RATE = 0;
         // Systémové sdílení: 'files' = umí sdílet soubor (zaznamená, co dostalo), jinak ho prohlížeč nemá (stažení)
@@ -491,7 +491,7 @@ test('Hnízdo oddíl 22: Navíc, oblíbené jídlo, učení, úklid, zima, výzd
 
     await t.test('potřeby ubývají: po návratu hladina klesne od naposledy viděné, po péči stoupne, přepnutí záložky nic nepřehraje (oddíl 132)', async () => {
         const { context, tab, problems } = await open({ state: seeded({ items: { brouci: 2, klubicko: 1 } }), reducedMotion: 'no-preference' });
-        const tanks = () => tab.$$eval('[data-nest-inv] [data-need]', els => Object.fromEntries(els.map(el => { const t = el.querySelector('.hn-tank'); return [el.dataset.need, { p: Number(t.dataset.fill), from: Number(t.dataset.fillFrom), down: t.classList.contains('hn-tank-down'), up: t.classList.contains('hn-tank-up') }]; })));
+        const tanks = () => tab.$$eval('[data-nest-inv] .hn-itab[data-need]', els => Object.fromEntries(els.map(el => { const t = el.querySelector('.hn-tank'); return [el.dataset.need, { p: Number(t.dataset.fill), from: Number(t.dataset.fillFrom), down: t.classList.contains('hn-tank-down'), up: t.classList.contains('hn-tank-up') }]; })));
         const first = await tanks();
         assert.ok(Object.values(first).every(x => x.p < 100 || !x.down), JSON.stringify(first));
         const saved = await tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.nestUkazatele')));
