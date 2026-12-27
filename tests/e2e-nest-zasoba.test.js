@@ -124,7 +124,7 @@ test('Hnízdo oddíl 43: k čemu je věc v Zásobě, posilovače v Tržnici', { 
             assert.match(text, /Běžná věc/);
             assert.match(text, /Máš 3×/);
             assert.match(text, /V Tržnici za 6/);
-            assert.match(text, /Čerstvé žížalky, oblíbená ptačí svačina\. Posílí útok\. Splní potřebu Hlad \(Nakrmit\)\./);
+            assert.match(text, /Čerstvé žížalky, oblíbená ptačí svačina\. Splní potřebu Hlad \(Nakrmit\)\. V Karetním duelu posílí útok\./);
             assert.equal(await tab.$('#dialog-overlay [data-zasoba-act]'), null, 'vejce se nekrmí');
             await noDots(tab, `${label}: okno věci`);
             await assertFits(tab, `${label}: okno věci`);
