@@ -281,7 +281,7 @@
         const planKnown = async (friday, topicCtx) => {
             const topic = topicCtx.topic.id;
             const bank = await ctx.loadBank(topic);
-            return Vyber.planFor(friday, topic, bank, ctx.DailyQuiz.around(friday, topic, ctx.quizGroups(), { items: topicCtx.items }, Vyber.APART));
+            return Vyber.planFor(friday, topic, bank, ctx.DailyQuiz.around(friday, topic, ctx.quizGroups(), { items: topicCtx.items }, Vyber.APART, Vyber.APART));
         };
         const roundOf = async (friday, i, topicCtx, seed) => {
             const { okruh, plan } = await planKnown(friday, topicCtx);
@@ -291,8 +291,8 @@
             if (entry.own) return entry.kind === 'rada' ? Otazka.radaRound(entry, topicCtx, okruh, rng) : Otazka.ownRound(entry, topicCtx, okruh, rng);
             const item = topicCtx.byId.get(entry.q);
             if (!item) return null;
-            const special = entry.kind === 'mapa' || entry.kind === 'nazev' ? null : Otazka.specialQuestion(entry.kind, item, topicCtx, seed, friday);
-            return Otazka.mark(await ctx.timed('sestaveni', ctx.createRoundData(item, topicCtx, rng, { mode: 'vikend', stableChoices: true, day: friday, kind: 'name', map: entry.kind === 'mapa', question: special })));
+            const special = entry.kind === 'mapa' || entry.kind === 'nazev' ? null : Otazka.specialQuestion(entry.kind, item, Otazka.knownCtx(topicCtx, item), seed, friday);
+            return Otazka.mark(await ctx.timed('sestaveni', ctx.createRoundData(item, Otazka.knownCtx(topicCtx, item), rng, { mode: 'vikend', stableChoices: true, day: friday, kind: 'name', map: entry.kind === 'mapa', question: special })));
         };
         const buildKnown = async (friday, i, topicCtx, seed) => {
             const data = await roundOf(friday, i, topicCtx, seed);

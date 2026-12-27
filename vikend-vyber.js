@@ -36,10 +36,10 @@
     // Druhy ručně psaných otázek (scripts/vikend): na co se otázka ptá. Podle nich se otázky víkendu střídají
     const KINDS = { co: 'Co to je', kdo: 'Kdo to byl', kde: 'Kde to je', kdy: 'Kdy to bylo', kolik: 'Kolik', proc: 'Proč', jak: 'Jak to funguje', slovo: 'Co znamená', nej: 'Nejvíc', vetrelec: 'Co sem nepatří', pravda: 'Co je pravda', dvojice: 'Co k sobě patří' };
     // Kolik otázek z dat smí víkend mít. Ručně psaných je aspoň 6, když je okruh má, jinak doplní zbytek otázky z dat
-    const MAX = { rada: 1, serad: 1, mapa: 2, nazev: 2, special: 2 };
-    const FILL = { rada: 1, serad: 1, mapa: 3, nazev: 3, special: 3 };
+    const MAX = { rada: 1, mapa: 2, nazev: 2, special: 2 };
+    const FILL = { mapa: 3, nazev: 3, special: 3 };
     const OWN = 6;
-    // Věc z víkendu nemá Kvíz dne nejmíň tolik dní před pátkem a po něm (Dnešní otázky 30 dní, denni-vyber.js)
+    // Věc z víkendu nemají Kvíz dne ani Dnešní otázky tolik dní před pátkem a po něm (celý týden víkendu i ten další)
     const APART = 9;
 
     const applies = (friday) => typeof friday === 'string' && friday >= FROM;
@@ -60,14 +60,13 @@
 
     const hashText = (text) => { let h = 2166136261; for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); } h ^= h >>> 15; h = Math.imul(h, 2246822507); return (h ^ (h >>> 13)) >>> 0; };
 
-    // Okruh se vrátí až za roky: podruhé začne tam, kde minule skončil, a teprve po projití všech jde znovu od začátku. Věc, kterou má
-    // v okolních dnech Kvíz dne nebo Dnešní otázky (banned), dostane přednost až po ostatních
-    const take = (list, count, round, banned) => {
-        if (!list || !list.length || count <= 0) return [];
-        const start = (round * count) % list.length;
-        const turned = [...list.slice(start), ...list.slice(0, start)];
-        const free = turned.filter(row => !banned.has(row.q));
-        return [...free, ...turned.filter(row => banned.has(row.q))].slice(0, Math.min(count, turned.length));
+    // Okruh se vrátí až asi za dva roky: podruhé začne tam, kde minule skončil, a teprve po projití všech jde znovu od začátku.
+    const turned = (list, start) => (list.length ? [...list.slice(start % list.length), ...list.slice(0, start % list.length)] : []);
+    // Střídavě snadná a těžší: do víkendu se tak dostanou obě půlky okruhu, ne jen ty snadné ze začátku souboru
+    const mixed = (rows) => {
+        const easy = rows.filter(row => row.level === 1);
+        const hard = rows.filter(row => row.level !== 1);
+        return Array.from({ length: Math.max(easy.length, hard.length) }, (_, i) => [easy[i], hard[i]]).flat().filter(Boolean);
     };
     // Pořadí: od snadnějších po těžší a stejný druh nikdy dvakrát po sobě (když to jde). Zkouší se první vhodná, při slepé uličce se vrací
     const arrange = (rows, seed) => {
@@ -86,33 +85,42 @@
         };
         return step(sorted, []) || sorted;
     };
-    // Plán víkendu: deset řádků { kind, level, q, ... }. kind = druh ručně psané otázky, 'rada' (ručně psané Seřaď), 'mapa', 'nazev', 'serad'
-    // (Seřaď z dat, ids = položky) nebo zvláštní druh tématu (author, capital …). bank = data/vikend/<téma>.json, banned = Set Q-id
+    // Plán víkendu: deset řádků { slot, kind, level, q, own }. kind = druh ručně psané otázky, 'rada' (ručně psané Seřaď), 'mapa', 'nazev' nebo
+    // zvláštní druh tématu (author, location …). bank = data/vikend/<téma>.json, banned = Set Q-id, které má v okolních dnech Kvíz dne
+    // nebo Dnešní otázky: berou se, jen kdyby jinak deset otázek nevyšlo
     const planFor = (friday, topic, bank, banned = new Set()) => {
         const okruh = okruhOf(friday, topic);
         const source = okruh && bank && bank.okruhy ? bank.okruhy[okruh.key] : null;
         if (!source) return null;
-        const own = source.otazky.filter(row => row.k !== 'rada').map(row => ({ key: row.i, kind: row.k, level: row.l, q: row.q, own: row }));
-        const rada = source.otazky.filter(row => row.k === 'rada').map(row => ({ key: row.i, kind: 'rada', level: row.l, q: row.q, own: row }));
-        const data = Object.entries(source.data).map(([kind, rows]) => ({ kind, rows: rows.map(([q, level]) => ({ key: `${kind}|${q}`, kind, level, q })) }));
+        const round = okruh.round;
+        const isRada = (row) => row.k === 'rada';
+        const own = turned(mixed(source.otazky.filter(row => !isRada(row)).map(row => ({ key: row.i, kind: row.k, level: row.l, q: row.q, own: row }))), round * OWN);
+        const rada = turned(source.otazky.filter(isRada).map(row => ({ key: row.i, kind: 'rada', level: row.l, q: row.q, ids: row.r.map(one => one[2]).filter(Boolean), own: row })), round);
+        const data = Object.entries(source.data).map(([kind, rows]) => ({ kind, rows: turned(rows.map(([q, level]) => ({ key: `${kind}|${q}`, kind, level, q })), round * 2) }));
         const used = new Set();
         const picked = [];
-        // Jedna věc je ve víkendu jen jednou, ať z které skupiny je
-        const add = (rows, count) => { for (const row of rows) if (count > 0 && picked.length < QUESTIONS && !used.has(row.q || row.key)) { used.add(row.q || row.key); picked.push(row); count -= 1; } };
-        const limitOf = (table, kind) => (source.max && source.max[kind]) || (table[kind] === undefined ? table.special : table[kind]);
-        const ownTurned = take(own, own.length, 0, banned);
-        const turned = own.length > OWN ? [...ownTurned.slice((okruh.round * OWN) % own.length), ...ownTurned.slice(0, (okruh.round * OWN) % own.length)] : ownTurned;
-        add(turned, OWN);
-        add(take(rada, rada.length, okruh.round, banned), MAX.rada);
-        // Z dat: mapa, název a zvláštní druhy po jedné, dokud není deset
-        for (const table of [MAX, FILL]) {
-            for (let turn = 1; turn <= 3 && picked.length < QUESTIONS; turn++) for (const { kind, rows } of data) {
-                if (picked.filter(row => row.kind === kind).length < Math.min(turn, limitOf(table, kind))) add(take(rows, rows.length, okruh.round, banned), 1);
+        const isFree = (row) => (row.ids || [row.q]).every(q => !banned.has(q));
+        // Otázka z dat se neptá na věc, kterou má víkend už v ručně psané otázce nebo v Seřaď (dvě ručně psané o jedné věci smí být, ptají se
+        // na něco jiného). free = jen věci, které teď nemá Kvíz dne ani Dnešní otázky
+        const add = (rows, count, free = true) => {
+            for (const row of rows) {
+                if (count <= 0 || picked.length >= QUESTIONS || used.has(row.own ? row.key : row.q) || (free && !isFree(row))) continue;
+                for (const id of [row.key, row.q, ...(row.ids || [])]) if (id) used.add(id);
+                picked.push(row);
+                count -= 1;
             }
-            add(turned, QUESTIONS - picked.length);
-        }
-        return { okruh, plan: arrange(picked.slice(0, QUESTIONS), `mudrlant-vikend-${friday}`).map((row, slot) => ({ slot, topic, ...row })) };
+        };
+        const limitOf = (table, kind) => (source.max && source.max[kind]) || (table[kind] === undefined ? table.special : table[kind]);
+        add(own, OWN);
+        add(rada, MAX.rada);
+        // Z dat: mapa, název a zvláštní druhy po jedné, dokud není deset, a pak zbylé ručně psané
+        const fill = (table, free) => {
+            for (let turn = 1; turn <= 3; turn++) for (const { kind, rows } of data) if (picked.filter(row => row.kind === kind).length < Math.min(turn, limitOf(table, kind))) add(rows, 1, free);
+            add(own, QUESTIONS, free);
+        };
+        for (const [table, free] of [[MAX, true], [FILL, true], [FILL, false]]) if (picked.length < QUESTIONS) fill(table, free);
+        return { okruh, plan: arrange(picked, `mudrlant-vikend-${friday}`).map((row, slot) => ({ slot, topic, ...row })) };
     };
 
-    return { FROM, QUESTIONS, OKRUHY, KINDS, OWN, MAX, APART, applies, turnOf, okruhOf, labelOf, planFor, take, arrange };
+    return { FROM, QUESTIONS, OKRUHY, KINDS, OWN, MAX, APART, applies, turnOf, okruhOf, labelOf, planFor, arrange };
 });

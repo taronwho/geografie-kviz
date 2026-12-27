@@ -11,4 +11,4 @@ co|2|Co leze po Žižkovském vysílači v Praze?|Sochy miminek|Kovoví pavouci|
 co|2|Co kromě vysílače a restaurace najdeš uvnitř stavby na Ještědu?|Hotel|Kostel|Lázně|Školu|Stavbu navrhl architekt Karel Hubáček a v roce 1969 za ni dostal mezinárodní Perretovu cenu.|Ještěd|Dá se tam přespat.
 kde|2|Ve kterém městě stojí mrakodrap přezdívaný Okurka?|V Londýně|V New Yorku|V Dubaji|V Šanghaji|Oblý skleněný dům s adresou 30 St Mary Axe navrhl Norman Foster.|30 St Mary Axe|Město leží na Temži.
 kdo|2|Komu patřila firma, pro kterou v roce 1938 vznikl zlínský mrakodrap s pojízdnou kanceláří?|Baťovi|Škodovi|Křižíkovi|Kolbenovi|Pracovna šéfa jezdila ve výtahu mezi patry a měla i umyvadlo s tekoucí vodou.|Baťův mrakodrap|Vyráběla boty.
-rada|2|Seřaď od nejnižší|Věže a mrakodrapy podle výšky|Petřínská rozhledna=asi 60 m|Žižkovský vysílač=216 m|Eiffelova věž=330 m|Burdž Chalífa=828 m
+rada|2|Seřaď od nejnižší|Věže a mrakodrapy podle výšky|Petřínská rozhledna=asi 60 m|Žižkovský vysílač=216 m|Eiffelova věž=330 m|Empire State Building=443 m

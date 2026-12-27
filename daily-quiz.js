@@ -172,8 +172,8 @@
         return known[slotsFor(day, groups).filter(entry => entry.topic === slot.topic).findIndex(entry => entry.slot === slot.slot)] || null;
     };
     // Co má téma v Kvízu dne do radius dní kolem dne (a v Dnešních otázkách těsně kolem): prázdné před FROM
-    const around = (day, topicId, groups, data, radius) => (Vyber && Vyber.applies(day)
-        ? Vyber.quizAround(topicId, day, data, tiersIn(topicId, groups), JSON.stringify(groups), radius) : new Set());
+    const around = (day, topicId, groups, data, radius, apart) => (Vyber && Vyber.applies(day)
+        ? Vyber.quizAround(topicId, day, data, tiersIn(topicId, groups), JSON.stringify(groups), radius, apart) : new Set());
     // Obtížnost známých položek podle dne: od FROM ruční seznam (0 a 1), dřív třetiny podle známosti
     const levelsOn = (day, topicId, items) => (Vyber && Vyber.applies(day) && Vyber.tiersOf(topicId, items)) || tiersOf(items);
     // Co téma dostalo předchozí den (se stejným pravidlem, depth dní zpět); křížové shody mezi tématy se tu neřeší (stejná položka ve dvou tématech

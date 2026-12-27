@@ -6,7 +6,7 @@ sport: Katarina Wittová; Alberto Tomba; Marit Bjørgenová
 kde|1|Kde vyhráli čeští hokejisté v roce 1998 olympijské zlato?|V Naganu|V Lillehammeru|V Albertville|V Soči|Ve finále porazili Rusko 1 : 0. Jediný gól dal Petr Svoboda a branku ubránil Dominik Hašek.|Dominik Hašek|Hrálo se v Japonsku.
 proc|1|Proč hráči curlingu metou led před klouzajícím kamenem?|Kámen pak dojede dál|Aby kámen zastavil|Aby led nepraskl|Uklízejí sníh pro diváky|Kartáč led lehce zahřeje, kámen pak víc klouže a méně zatáčí. Váží skoro dvacet kilogramů.|Curling|Kartáč led trochu zahřeje.
 kdo|1|Která česká rychlobruslařka vyhrála tři olympijské závody?|Martina Sáblíková|Ester Ledecká|Kateřina Neumannová|Eva Adamczyková|Dvě zlaté získala ve Vancouveru 2010 a jednu v Soči 2014. Nejsilnější byla na dlouhých tratích.|Martina Sáblíková|Pochází z Nového Města na Moravě.
-dvojice|1|Ve kterých dvou sportech vyhrála Ester Ledecká na olympiádě v roce 2018?|Lyžování a snowboarding|Běh na lyžích a biatlon|Rychlobruslení a cyklistika|Skoky na lyžích a sáně|Nikdo před ní nevyhrál na jedněch hrách závody ve dvou různých sportech. V superobřím slalomu jela na půjčených lyžích.|Ester Ledecká|V jednom závodě měla na nohou dvě prkna, ve druhém jedno.
+dvojice|1|Ve kterých dvou sportech vyhrála Ester Ledecká na olympiádě v roce 2018?|Lyžování a snowboarding|Běh na lyžích a biatlon|Rychlobruslení a cyklistika|Skoky na lyžích a sáně|Jako první žena vyhrála na jedněch zimních hrách ve dvou různých sportech. V superobřím slalomu jela na půjčených lyžích.|Ester Ledecká|V jednom závodě měla na nohou dvě prkna, ve druhém jedno.
 kolik|1|Kolik hráčů jednoho hokejového týmu smí být naráz na ledě?|Šest i s brankářem|Pět i s brankářem|Osm i s brankářem|Jedenáct i s brankářem|V poli jede pět hráčů a branku hlídá šestý. V prodloužení jich bývá méně, aby bylo víc místa.|Lední hokej|Dva obránci, tři útočníci a ještě někdo.
 kdo|2|Který Čech vyhrál v roce 1968 olympijský závod ve skocích na lyžích?|Jiří Raška|Pavel Ploc|Jakub Janda|Roman Koudelka|Vyhrál na středním můstku v Grenoblu. Pocházel z Frenštátu pod Radhoštěm.|Jiří Raška|Narodil se ve Frenštátě pod Radhoštěm.
 co|2|Ve kterém sportu jede závodník ledovým korytem po břiše a hlavou napřed?|Skeleton|Saně|Boby|Bandy|Rychlost bývá přes 120 kilometrů za hodinu a brada je jen kousek nad ledem. Na saních se jede vleže na zádech a nohama napřed.|Skeleton|Jméno sportu připomíná kostru.
@@ -18,10 +18,83 @@ rada|2|Seřaď od nejstarších her|Zimní olympijské hry podle roku konání|C
 nazev: Diego Maradona; Zinédine Zidane; Zlatan Ibrahimović; Liga mistrů UEFA; Petr Čech
 kolik|1|Z kolika metrů se ve fotbale kope pokutový kop?|Z 11 metrů|Z 9 metrů|Z 16 metrů|Z 20 metrů|Míč se staví na značku uprostřed před brankou. Ostatní hráči musí být za hranicí pokutového území.|Fotbal|Stejný počet hráčů má jeden tým na hřišti.
 kdo|1|Kdo na mistrovství Evropy 1976 rozhodl finále penaltou kopnutou do středu branky?|Antonín Panenka|Zdeněk Nehoda|Ivo Viktor|Karel Poborský|Brankář Sepp Maier skočil stranou a míč pomalu doplachtil doprostřed branky. Takové penaltě se po něm říká po celém světě.|Antonín Panenka|Jeho příjmení zní jako dětská hračka.
-slovo|1|Co je ve fotbale hattrick?|Tři góly jednoho hráče|Gól přímo z rohu|Vlastní gól|Gól od brankáře|Slovo pochází z kriketu. Kdo tam vyřadil tři pálkaře po sobě, dostával prý jako odměnu klobouk.|Fotbal|Napoví číslo skryté v názvu triku, protože jde o trojici.
+slovo|1|Co je ve fotbale hattrick?|Tři góly jednoho hráče|Gól přímo z rohu|Vlastní gól|Gól od brankáře|Slovo pochází z kriketu. Kdo tam vyřadil tři pálkaře po sobě, dostával prý jako odměnu klobouk.|Fotbal|Podaří se vždycky jedinému střelci a jeden zásah na něj nestačí.
 co|1|Která země jako jediná hrála na všech mistrovstvích světa mužů?|Brazílie|Itálie|Anglie|Francie|Vyhrála je v letech 1958, 1962, 1970, 1994 a 2002. Doma přitom titul nezískala ani jednou.|Mistrovství světa ve fotbale|Hraje ve žlutých dresech.
 kdo|1|Který český fotbalista získal v roce 2003 Zlatý míč?|Pavel Nedvěd|Tomáš Rosický|Petr Čech|Milan Baroš|Hrál tehdy za Juventus Turín. Z českých hráčů ho před ním dostal jen Josef Masopust v roce 1962.|Pavel Nedvěd|Poznal se podle dlouhých světlých vlasů.
 dvojice|2|Které dva kluby spolu hrají zápas zvaný El Clásico?|Real Madrid a Barcelona|AC Milán a Inter|Liverpool a Everton|Benfica a Porto|Souboj dvou největších španělských měst sledují stovky milionů diváků.|Primera División|Jsou z hlavního města a z hlavního města Katalánska.
 kde|2|Která země pořádala v roce 1930 první mistrovství světa?|Uruguay|Brazílie|Itálie|Anglie|Domácí turnaj také vyhráli. Hrálo jen třináct týmů a z Evropy musely připlout lodí.|Mistrovství světa ve fotbale|Je to menší stát v Jižní Americe.
 co|2|Který klub hraje domácí zápasy na stadionu Old Trafford?|Manchester United|Arsenal|Liverpool|Chelsea|Stadionu se přezdívá Divadlo snů. Je to největší klubový stadion v Anglii.|Premier League|Hráčům se říká rudí ďáblové.
 rada|2|Seřaď od nejstaršího klubu|Kluby podle roku založení|Slavia Praha@SK Slavia Praha=1892|Real Madrid@Real Madrid CF=1902|Viktoria Plzeň=1911|Paris Saint-Germain=1970
+
+## olympiada | Olympijské hry
+sport: Dana Zátopková; Ester Ledecká; Michael Phelps
+kolik|1|Kolik kruhů je na olympijské vlajce?|Pět|Tři|Šest|Sedm|Znázorňují pět obydlených světadílů. Navrhl je zakladatel novodobých her Pierre de Coubertin.|-|Je jich stejně jako prstů na ruce.
+kde|1|Kde se konaly první novodobé olympijské hry?|V Athénách|V Paříži|V Londýně|V Římě|Psal se rok 1896 a soutěžilo se jen v devíti sportech. Vítězové dostávali stříbrnou medaili, zlaté přišly až později.|Letní olympijské hry 1896|Vrátily se do země, kde ve starověku vznikly.
+kdo|1|Kdo vyhrál v Helsinkách v roce 1952 tři běžecké závody?|Emil Zátopek|Paavo Nurmi|Jan Železný|Abebe Bikila|Vyhrál pět a deset kilometrů i maraton, který běžel poprvé v životě. Jeho žena Dana tam zvítězila v hodu oštěpem.|Emil Zátopek|Přezdívalo se mu česká lokomotiva.
+kdo|1|Která česká sportovkyně získala v gymnastice sedm zlatých olympijských medailí?|Věra Čáslavská|Dana Zátopková|Jarmila Kratochvílová|Eva Bosáková|Čtyři z nich vybojovala v roce 1968. Na stupních vítězů tam na protest proti okupaci odvrátila hlavu při sovětské hymně.|Věra Čáslavská|Vdávala se přímo na olympiádě v Mexiku.
+co|1|Co dostávali vítězové olympijských her ve starověku na hlavu?|Olivový věnec|Zlatou korunu|Stříbrnou helmu|Rudý šátek|Větve se řezaly z posvátného stromu v Olympii. Medaile se tehdy nedávaly.|-|Je ze stromu, z jehož plodů se lisuje olej.
+nej|2|Který sportovec má ze všech nejvíc zlatých olympijských medailí?|Michael Phelps|Usain Bolt|Carl Lewis|Paavo Nurmi|Má jich 23 a osm z nich vybojoval na jediných hrách v Pekingu 2008.|Michael Phelps|Je to plavec.
+slovo|2|Co znamená olympijské heslo Citius, altius, fortius?|Rychleji, výše, silněji|Čest, sláva, vítězství|Mír, radost, přátelství|Pravda, krása, dobro|V roce 2021 k němu přibylo čtvrté slovo communiter, tedy společně.|-|Hodí se na běh, skok a vzpírání.
+jak|2|Čím se v řecké Olympii zapaluje olympijský oheň?|Slunečním světlem|Křesadlem|Svíčkou z chrámu|Plynovým hořákem|Paprsky soustředí do jednoho bodu duté zrcadlo. Štafetu s pochodní zavedly až hry v roce 1936.|-|Když je zataženo, použije se plamen schovaný ze zkoušky.
+vetrelec|2|Který z těchto sportů nikdy nebyl na programu olympijských her?|Šachy|Přetahování lanem|Golf|Ragby|Lanem se přetahovalo v letech 1900 až 1920. Šachisté mají vlastní šachovou olympiádu.|Šachy|Soupeři u něj sedí.
+kde|2|Které město bylo vybráno pro letní olympijské hry v roce 2028?|Los Angeles|Madrid|Istanbul|Toronto|Pořádalo je už v letech 1932 a 1984. Na rok 2032 bylo vybráno australské Brisbane.|-|Leží v Kalifornii.
+rada|2|Seřaď od nejstarších her|Letní olympijské hry podle roku konání|Berlín@Letní olympijské hry 1936=1936|Mnichov@Letní olympijské hry 1972=1972|Barcelona@Letní olympijské hry 1992=1992|Londýn@Letní olympijské hry 2012=2012
+
+## desky | Šachy a deskové hry
+nazev: Scrabble; Poker; Mariáš
+kolik|1|Kolik polí má šachovnice?|64|32|81|100|Polovina je světlých a polovina tmavých. Na začátku na ní stojí 32 figur.|Šachy|Je to osm krát osm.
+co|1|Která šachová figura je nejsilnější?|Dáma|Král|Věž|Střelec|Chodí rovně i šikmo tak daleko, jak chce. Prohrává ale ten, kdo přijde o krále.|sachy/Král|Vedle ní stojí král.
+jak|1|Jak se pohybuje šachový jezdec?|Do písmene L|Jen šikmo|Jen rovně|O jedno pole kamkoli|Jde dvě pole rovně a jedno stranou. Jako jediná figura smí přeskakovat ostatní.|Jezdec|Jeho dráha vypadá jako písmeno.
+co|1|Co musí v Člověče, nezlob se! padnout, aby figurka vyjela z domečku?|Šestka|Jednička|Trojka|Pětka|Hru vymyslel Němec Josef Schmidt pro své děti. Za první světové války ji rozšířili vojáci v nemocnicích.|Člověče, nezlob se!|Je to nejvyšší číslo na kostce.
+co|1|Ve které hře se kupují ulice, staví domy a hotely?|Monopoly|Scrabble|Mariáš|Dáma|Její předchůdkyně měla varovat před chamtivostí majitelů domů. Vznikla z ní ale hra, ve které všichni chtějí zbohatnout.|Monopoly|Dá se v ní skončit i ve vězení.
+kolik|1|Kolik je dohromady teček na protilehlých stranách hrací kostky?|7|6|8|12|Šestka je proto vždy naproti jedničce. Na celé kostce je 21 teček.|-|Naproti trojce je čtyřka.
+kdy|2|Ve kterém roce porazil počítač Deep Blue šachového mistra světa Garriho Kasparova?|1997|1977|2007|2017|Stroj firmy IBM propočítal kolem 200 milionů pozic za vteřinu. Kasparov chtěl odvetu, ale firma počítač rozebrala.|-|Bylo to jen pár let před začátkem nového tisíciletí.
+slovo|2|Co znamená v perštině šach mat?|Král je poražený|Konec války|Dáma vítězí|Dobrá hra|Hra se do Evropy dostala z Indie přes Persii a arabské země.|-|Týká se figury, kterou se nikdy nepodaří sebrat.
+kde|2|Kde vznikla desková hra go?|V Číně|V Japonsku|V Koreji|V Indii|Hraje se černými a bílými kameny nejméně 2 500 let. V roce 2016 v ní program AlphaGo porazil jednoho z nejlepších hráčů světa.|-|Ve stejné zemi vznikl i papír.
+kolik|2|S kolika kartami se hraje mariáš?|S 32|S 52|S 24|S 48|Nejnižší karta je sedma. Stejný balíček stačí i na prší.|Mariáš|Stejně zubů má dospělý člověk.
+kdo|2|Kdo byl první mistryní světa v šachu?|Věra Menčíková|Judit Polgárová|Marie Curie-Skłodowská|Nona Gaprindašviliová|Titul získala v roce 1927 a hrála za Československo. Až do své smrti v roce 1944 o něj nepřišla.|Mistrovství světa v šachu žen|Měla českého otce.
+rada|2|Seřaď od nejstarší hry|Podle doby vzniku|Go@Šachy=před 2 500 lety|Šachy=kolem 6. století|Monopoly=30. léta 20. století|Osadníci z Katanu=1995
+
+## videohry | Videohry
+nazev: Super Mario Bros.
+co|1|Jaké povolání má Super Mario?|Instalatér|Řezník|Kuchař|Hasič|Knír dostal proto, že na malém obrázku nešla nakreslit pusa. Jeho bratr se jmenuje Luigi.|Super Mario Bros.|Opravuje potrubí.
+co|1|Z čeho je postavený svět hry Minecraft?|Z kostek|Z koulí|Z papíru|Z plastelíny|Vymyslel ho Švéd Markus Persson. Prodalo se přes 300 milionů kusů, nejvíc ze všech her.|Minecraft|Mají šest stejných stran.
+kdo|1|Kdo honí Pac-Mana v bludišti?|Duchové|Pavouci|Policisté|Draci|Jmenují se Blinky, Pinky, Inky a Clyde. Tvar hrdiny prý autor okoukal od pizzy bez jednoho dílku.|Pac-Man|V pohádkách nosí bílé prostěradlo, tihle jsou ale barevní.
+kde|1|Ve které zemi vznikla hra Tetris?|V Sovětském svazu|V Japonsku|Ve Spojených státech|V Německu|Vymyslel ji v roce 1984 v Moskvě programátor Alexej Pažitnov. Zpočátku na ní nic nevydělal, protože patřila státu.|Tetris|Tato země už na mapě není.
+co|1|Jaké zvíře je Sonic?|Ježek|Krtek|Liška|Jezevec|Firma Sega ho vymyslela jako soupeře Maria. Jeho kamarád Tails je liška se dvěma ocasy.|Sonic the Hedgehog|Má bodliny a v parku ho potkáš večer.
+kde|1|Kde se odehrává hra Kingdom Come: Deliverance?|V Čechách|V Anglii|Ve Francii|V Rusku|Jindřich ze Skalice v ní prochází Posázavím na začátku 15. století. Vytvořilo ji pražské studio Warhorse.|Kingdom Come: Deliverance|Hlavní hrdina pochází ze vsi Stříbrná Skalice.
+co|1|Na koho střílejí ptáci ve hře Angry Birds?|Na prasata|Na myši|Na kočky|Na hady|Ukradli jim totiž vejce. Hru vydalo v roce 2009 finské studio Rovio.|-|Jsou zelená a chrochtají.
+dvojice|2|Kterou z těchto českých her vytvořilo studio SCS Software?|Euro Truck Simulator|Mafii|Machinarium|Beat Saber|Mafii udělalo studio Illusion Softworks, Machinarium Amanita Design a Beat Saber Beat Games.|Euro Truck Simulator 2|Sedí se v ní za volantem.
+slovo|2|Jak se jmenuje princezna, kterou zachraňuje Link?|Zelda|Peach|Samus|Aerith|Je po ní pojmenovaná celá herní série od firmy Nintendo. Princeznu Peach zachraňuje Mario.|The Legend of Zelda|Stejně se jmenovala manželka spisovatele Fitzgeralda.
+kdo|2|Jak se jmenuje dobrodružka ze hry Tomb Raider?|Lara Croft|Jill Valentine|Ellie|Samus Aran|Hledá poklady v dávných hrobkách. První díl vyšel v roce 1996.|Tomb Raider|Ve filmu ji hrála Angelina Jolie.
+vetrelec|2|Která z těchto her nevznikla v Česku?|Zaklínač|Mafia|DayZ|Machinarium|Zaklínače udělalo polské studio CD Projekt podle knih Andrzeje Sapkowského.|-|Vznikla u našich severních sousedů.
+rada|2|Seřaď od nejstarší hry|Videohry podle roku vydání|Pong=1972|Pac-Man=1980|The Sims=2000|Minecraft=2011
+
+## mice | Tenis a míčové hry
+nazev: Rafael Nadal; Golf; Plážový volejbal
+kde|1|Na kterém tenisovém turnaji se hraje na trávě a v bílém?|Ve Wimbledonu|V Paříži|V New Yorku|V Melbourne|Diváci si tam dávají jahody se smetanou. Turnaj se hraje od roku 1877.|Wimbledon|Je to čtvrť Londýna.
+kdo|1|Která tenistka vyhrála devětkrát ženskou dvouhru ve Wimbledonu?|Martina Navrátilová|Petra Kvitová|Jana Novotná|Hana Mandlíková|V roce 1975 emigrovala do Spojených států. Poslední grandslam vyhrála ve smíšené čtyřhře těsně před padesátinami.|Martina Navrátilová|Narodila se v Praze a hrála pak za Spojené státy.
+kolik|1|Kolik hráčů jednoho týmu je naráz na hřišti ve volejbalu?|Šest|Pět|Sedm|Osm|Na plážovém hřišti stačí dva. Libero má jinou barvu dresu a smí hrát jen v poli.|Volejbal|Stojí ve dvou řadách po třech.
+slovo|1|Jak se v tenise říká podání, na které soupeř vůbec nedosáhne?|Eso|Lob|Volej|Smeč|Lob je vysoký míč přes soupeře, volej úder ze vzduchu a smeč tvrdý úder nad hlavou.|Tenis|Stejně se jmenuje karta.
+co|1|Ve kterém z těchto sportů se míč smí přihrávat rukama jen dozadu?|V ragby|V házené|V basketbalu|Ve vodním pólu|Míč má tvar šišky. Podle pověsti sport vznikl, když ho školák při fotbale vzal do rukou a běžel.|Ragby|Jmenuje se po anglickém městě.
+nej|1|Který tenista vyhrál čtrnáctkrát turnaj Roland Garros v Paříži?|Rafael Nadal|Roger Federer|Novak Djoković|Ivan Lendl|Na tamní antuce prohrál za celou kariéru jen čtyři zápasy. V areálu stojí jeho socha.|Rafael Nadal|Je to Španěl.
+kolik|2|V jaké výšce je basketbalový koš?|305 cm|250 cm|280 cm|350 cm|První koše byly opravdu koše, od broskví. V roce 1891 je na zeď tělocvičny pověsil učitel James Naismith.|Basketbal|Je to deset stop.
+kde|2|Kde vznikl nohejbal?|V Československu|V Itálii|V Brazílii|V Maďarsku|Hrál se od dvacátých let nejdřív přes provaz natažený na fotbalovém hřišti.|-|Vymysleli ho fotbalisté Slavie.
+vetrelec|2|Která z těchto soutěží nepatří do grandslamu?|Davis Cup|Australian Open|Roland Garros|US Open|Čeští tenisté ji vyhráli v letech 2012 a 2013, Československo v roce 1980.|Davis Cup|Soutěží v ní národní týmy.
+kolik|2|Do kolika bodů se hraje jeden set ve stolním tenise?|Do 11|Do 15|Do 21|Do 25|Do roku 2001 to bylo 21 bodů. Vítěz musí mít náskok aspoň dvou.|Stolní tenis|Stejně hráčů má na hřišti fotbalový tým.
+proc|2|Proč jsou tenisové míče žluté?|Lépe jsou vidět v televizi|Je to barva anglické vlajky|Žlutá barva je nejlevnější|Žluté míče víc skáčou|Zavedly se v roce 1972, když začínala barevná televize. Do té doby se hrálo hlavně s bílými.|-|Změnu přineslo barevné vysílání.
+rada|2|Seřaď od nejmenšího míče|Míče podle průměru|Golf=4,3 cm|Tenis=6,7 cm|Volejbal=21 cm|Basketbal=24 cm
+
+## legendy | Slavní sportovci
+nazev: Pelé; Tiger Woods; Roman Šebrle
+nej|1|Kdo zaběhl v roce 2009 nejrychlejší stovku historie?|Usain Bolt|Carl Lewis|Michael Johnson|Jesse Owens|Stačilo mu 9,58 sekundy. Pochází z Jamajky a po vítězství ukazoval rukama blesk.|Usain Bolt|Jeho příjmení připomíná anglický výraz pro blesk.
+kdo|1|Který český oštěpař vyhrál tři olympiády?|Jan Železný|Jakub Vadlejch|Vítězslav Veselý|Miloslav Říha|V roce 1996 hodil 98,48 metru, což byl světový rekord na dlouhá desetiletí.|Jan Železný|Příjmení má po kovu.
+co|1|Ve kterém sportu vynikal Michael Jordan?|V basketbalu|V golfu|V boxu|V tenise|S týmem Chicago Bulls vyhrál šestkrát soutěž NBA. Má po sobě i slavné boty.|Michael Jordan|Hraje se s velkým oranžovým míčem.
+slovo|1|Jak se původně jmenoval boxer Muhammad Ali?|Cassius Clay|Joe Frazier|Mike Tyson|George Foreman|Jméno si změnil v roce 1964, když přijal islám. Říkal o sobě, že létá jako motýl a bodá jako včela.|Muhammad Ali|Obě jména začínala stejným písmenem.
+kolik|1|Které číslo nosil na dresu hokejista Jaromír Jágr?|68|99|10|88|Číslo 99 patřilo Waynu Gretzkému.|Jaromír Jágr|Připomíná rok okupace Československa.
+kolik|2|Kolikrát vyhrál Pelé mistrovství světa ve fotbale?|Třikrát|Jednou|Dvakrát|Pětkrát|V letech 1958, 1962 a 1970. Poprvé mu bylo teprve sedmnáct.|Pelé|Vícekrát než Maradona i Messi.
+co|2|Ve které disciplíně získal Roman Šebrle jako první na světě přes 9 000 bodů?|V desetiboji|V trojskoku|V plavání|V krasobruslení|Podařilo se mu to v roce 2001 v rakouském Götzisu. O tři roky později přidal olympijské zlato.|Roman Šebrle|Závodník při ní dva dny běhá, skáče i hází.
+co|2|Ve kterém sportu závodil Ayrton Senna?|Ve formuli 1|V cyklistice|V jezdectví|Ve sjezdu na lyžích|Brazilec získal tři tituly mistra světa. Zahynul v roce 1994 při závodě v Imole.|Ayrton Senna|Seděl u toho za volantem.
+vetrelec|2|Kdo z nich není tenista?|Tiger Woods|Björn Borg|Andre Agassi|Pete Sampras|Je to golfista, který vyhrál patnáct největších turnajů.|Tiger Woods|Říká se mu po velké pruhované šelmě.
+proc|2|Proč přišel Lance Armstrong o sedm vítězství na Tour de France?|Kvůli dopingu|Kvůli zkratce na trati|Kvůli sázkám|Kvůli falešnému věku|Přiznal se v roce 2013 v televizním rozhovoru s Oprah Winfreyovou.|Lance Armstrong|Bral zakázané látky.
+rada|2|Seřaď od nejstaršího|Sportovci podle roku narození|Emil Zátopek=1922|Muhammad Ali=1942|Martina Navrátilová=1956|Usain Bolt=1986

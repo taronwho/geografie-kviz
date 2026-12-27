@@ -25,3 +25,70 @@ kdy|2|Ve kterém roce se lidé v Evropě dostali k prvním eurovým bankovkám?|
 kde|2|Která země platila před zavedením eura markou?|Německo|Rakousko|Belgie|Portugalsko|Marka platila do konce roku 2001. Německá centrální banka staré marky vymění za eura dodnes.|Německá marka|Je to náš největší soused.
 jak|2|Jak se říká vědě a sběratelství, které se zabývá mincemi?|Numismatika|Filatelie|Heraldika|Kartografie|Filatelisté sbírají známky a heraldika zkoumá erby. Slovo numismatika pochází z řeckého výrazu pro minci.|Pražský groš|Není to sbírání známek ani nauka o erbech.
 rada|2|Seřaď od nejnižší hodnoty|České bankovky podle toho, kdo na nich je|Karel IV.@Koruna česká=100 Kč|Božena Němcová=500 Kč|František Palacký=1 000 Kč|Ema Destinnová=2 000 Kč
+
+## asie | Vlajky Asie
+nazev 3: vlajka/Turecko; vlajka/Jižní Korea; vlajka/Indie; vlajka/Vietnam; vlajka/Izrael
+co|1|Co znázorňuje červený kruh na vlajce Japonska?|Slunce|Měsíc|Třešeň|Srdce|Japonci své zemi říkají Nihon, což se vykládá jako země, kde slunce vychází.|vlajka/Japonsko|Objevuje se každé ráno na východě.
+nej|1|Která země má jako jediná vlajku, která není čtyřúhelník?|Nepál|Bhútán|Srí Lanka|Mongolsko|Tvoří ji dva trojúhelníky nad sebou, které připomínají vrcholy Himálaje.|vlajka/Nepál|Leží v ní Mount Everest.
+co|1|Který strom je na vlajce Libanonu?|Cedr|Palma|Olivovník|Dub|Dřevo z něj vozili už stavitelé Šalamounova chrámu. Dnes roste v horách jen v několika hájích.|vlajka/Libanon|Je to jehličnan.
+kolik|1|Kolik hvězd je na vlajce Číny?|Pět|Jedna|Sedm|Padesát|Velká hvězda znamená komunistickou stranu a čtyři menší čínský lid.|vlajka/Čína|Jedna je velká a čtyři ji obklopují.
+slovo|1|Jak se jmenuje šesticípá hvězda na vlajce Izraele?|Davidova|Betlémská|Šalamounova|Mojžíšova|Modré pruhy na vlajce připomínají židovský modlitební šál.|vlajka/Izrael|Jmenuje se po králi, který porazil Goliáše.
+co|2|Co je na vlajce Kambodže?|Chrám|Drak|Tygr|Lotosový květ|Je to Angkor Vat, největší náboženská stavba světa. Na vlajce má vidět tři věže z pěti.|vlajka/Kambodža|Je to stavba obrostlá džunglí.
+vetrelec|2|Která z těchto zemí nemá na vlajce půlměsíc?|Indonésie|Turecko|Pákistán|Malajsie|Nejlidnatější muslimská země světa má vlajku jen ze dvou vodorovných pruhů.|vlajka/Indonésie|Její vlajka vypadá jako obrácená polská.
+slovo|2|Co znamená arabský nápis na vlajce Saúdské Arábie?|Vyznání víry|Jméno krále|Název země|Přání míru|Kvůli němu se vlajka nikdy nestahuje na půl žerdi. Pod nápisem je meč.|vlajka/Saúdská Arábie|Souvisí s islámem.
+proc|2|Co vyjadřuje červenomodrý kruh na vlajce Jižní Koreje?|Rovnováhu protikladů|Zeměkouli|Východ slunce|Královskou pečeť|Jsou to jin a jang, dvě síly, které se doplňují. Skupiny čárek kolem znamenají nebe, zemi, vodu a oheň.|vlajka/Jižní Korea|Obě poloviny jsou stejně velké a zapadají do sebe.
+dvojice|2|Které zemi patří zelená vlajka s červeným kruhem?|Bangladéši|Vietnamu|Íránu|Malajsii|Kruh je slunce nad zelenou krajinou. Je posunutý k žerdi, aby při vlání vypadal, že je uprostřed.|vlajka/Bangladéš|Hlavní město je Dháka.
+rada|2|Seřaď od největšího státu|Asijské státy podle rozlohy|Čína@vlajka/Čína=9,6 milionu km²|Indie@vlajka/Indie=3,3 milionu km²|Japonsko@vlajka/Japonsko=378 tisíc km²|Izrael@vlajka/Izrael=22 tisíc km²
+
+## znaky | Znaky a symboly států
+nazev 2: znak/Chorvatsko; znak/Slovinsko; znak/Vatikán; znak/Maďarsko
+co|1|Co je ve velkém státním znaku Česka za Moravu?|Šachovaná orlice|Dvouocasý lev|Černý medvěd|Zlatý kříž|Čechy zastupuje lev a Slezsko černá orlice. Lev je ve znaku dvakrát.|znak/Česko|Má křídla a na peří červené a bílé čtverečky.
+co|1|Které zvíře je ve státním znaku Ruska?|Dvouhlavý orel|Medvěd|Lev|Vlk|Převzal ho car Ivan III. od Byzance. Medvěd je symbolem země jen neoficiálně.|znak/Rusko|Dívá se na obě strany.
+dvojice|1|Která dvě zvířata drží štít ve znaku Austrálie?|Klokan a emu|Koala a ptakopysk|Vombat a papoušek|Krokodýl a pes dingo|Podle oblíbeného výkladu proto, že obě špatně chodí dozadu, a země tak jde jen vpřed.|vlajka/Austrálie|Jedno skáče a druhé je pták, který nelétá.
+co|1|Který pták je ve znaku Spojených států?|Orel bělohlavý|Sokol|Krocan|Sova|V pařátech drží olivovou ratolest a třináct šípů. Zemi zastupuje od roku 1782.|znak/Spojené státy americké|Hlavu má bílou, i když není starý.
+co|1|Co je uprostřed slovenského znaku?|Dvojitý kříž|Dvouocasý lev|Orel|Koruna|Stojí na prostředním ze tří vrchů. Ty znamenají Tatry, Fatru a Matru, která dnes leží v Maďarsku.|znak/Slovensko|Má dvě příčná ramena.
+co|2|Co drží v zobáku orel na znaku Mexika?|Hada|Rybu|Ratolest|Prsten|Podle pověsti měli Aztékové postavit město tam, kde takového orla uvidí sedět na kaktusu.|znak/Mexiko|Plazí se.
+dvojice|2|Která rostlina je symbolem Skotska?|Bodlák|Růže|Trojlístek|Pórek|Podle pověsti na něj šlápl bosý vetřelec a křikem prozradil noční útok. Růže patří Anglii, trojlístek Irsku a pórek Walesu.|regiony/Skotsko|Píchá.
+co|2|Který hudební nástroj má ve znaku Irsko?|Harfu|Dudy|Housle|Flétnu|Je i na irských eurových mincích. V logu ho má pivo Guinness, jen zrcadlově otočený.|vlajka/Irsko|Má spoustu strun a hraje se na něj prsty.
+slovo|2|V jakém jazyce je heslo ve znaku Spojeného království?|Ve francouzštině|V latině|V angličtině|Ve velštině|Dieu et mon droit znamená Bůh a mé právo. Angličtí králové kdysi mluvili jazykem Normanů.|znak/Spojené království|Mluvil jím i Vilém Dobyvatel.
+rada|2|Seřaď od nejstaršího|Podle toho, kdy vznikl samostatný stát|Spojené státy@vlajka/Spojené státy americké=1776|Finsko@vlajka/Finsko=1917|Indie@vlajka/Indie=1947|Slovensko@vlajka/Slovensko=1993
+
+## amerika | Vlajky Ameriky
+nazev 3: vlajka/Argentina; vlajka/Uruguay; vlajka/Mexiko; vlajka/Kuba; vlajka/Panama
+kolik|1|Kolik pruhů má vlajka Spojených států?|13|50|12|7|Připomínají osady, které v roce 1776 vyhlásily nezávislost. Hvězd je padesát, za každý stát jedna.|vlajka/Spojené státy americké|Je to nešťastné číslo.
+co|1|Který list je na vlajce Kanady?|Javorový|Dubový|Lipový|Vinný|Na vlajce je od roku 1965. Do té doby byla v rohu vlajka britská.|vlajka/Kanada|Šťáva z toho stromu se vaří na sirup.
+co|1|Co znázorňuje modrý kruh na vlajce Brazílie?|Hvězdnou oblohu|Zeměkouli|Oceán|Fotbalový míč|Je to nebe nad Riem de Janeirem v den, kdy vznikla republika. Nápis na pásce znamená řád a pokrok.|vlajka/Brazílie|Uvidíš to v noci nad hlavou.
+dvojice|1|Které zemi patří vlajka, na které orel požírá hada?|Mexiku|Chile|Peru|Kolumbii|Podle pověsti právě takového orla uviděli Aztékové na místě, kde pak založili hlavní město.|vlajka/Mexiko|Je to severní soused Guatemaly.
+vetrelec|1|Která z těchto zemí nemá na vlajce žádnou hvězdu?|Peru|Chile|Kuba|Panama|Má jen tři svislé pruhy, dva červené a mezi nimi bílý.|vlajka/Peru|Leží v ní Machu Picchu.
+nej|2|Která země má jako jediná na každé straně vlajky jiný znak?|Paraguay|Uruguay|Argentina|Bolívie|Na líci je státní znak a na rubu pečeť státní pokladny se lvem.|vlajka/Paraguay|Hlavní město je Asunción.
+slovo|2|Jak se jmenuje slunce s obličejem na vlajkách Argentiny a Uruguaye?|Květnové slunce|Vánoční slunce|Polední slunce|Královské slunce|Připomíná revoluci v Buenos Aires roku 1810, kterou začal boj za nezávislost na Španělsku.|vlajka/Argentina|Jmenuje se po měsíci v roce.
+jak|2|Jaký tvar tvoří žluté pruhy na vlajce Jamajky?|Šikmý kříž|Kruh|Čtverec|Srdce|Zelená znamená krajinu, zlatá slunce a černá sílu lidí.|vlajka/Jamajka|Vypadá jako znaménko krát.
+dvojice|2|Které tři země mají skoro stejnou žluto-modro-červenou vlajku?|Kolumbie, Ekvádor, Venezuela|Chile, Peru, Bolívie|Argentina, Uruguay, Paraguay|Brazílie, Guyana, Surinam|V 19. století tvořily jeden stát zvaný Velká Kolumbie.|vlajka/Kolumbie|Leží vedle sebe na severu Jižní Ameriky.
+rada|2|Seřaď od největšího státu|Americké státy podle rozlohy|Kanada@vlajka/Kanada=10 milionů km²|Brazílie@vlajka/Brazílie=8,5 milionu km²|Argentina@vlajka/Argentina=2,8 milionu km²|Kuba@vlajka/Kuba=110 tisíc km²
+
+## afrika | Vlajky Afriky a Oceánie
+nazev 3: vlajka/Nový Zéland; vlajka/Jihoafrická republika; vlajka/Keňa; vlajka/Alžírsko; vlajka/Tunisko
+co|1|Co je v rohu vlajek Austrálie a Nového Zélandu?|Britská vlajka|Klokan|Slunce|Koruna|Obě země byly britskými koloniemi a hlavou státu je v nich dodnes britský král.|vlajka/Austrálie|Připomíná zemi, odkud přišla většina osadníků.
+kde|1|Která africká země má na vlajce orla a červený, bílý a černý pruh?|Egypt|Keňa|Etiopie|Senegal|Je to orel sultána Saladina, který ve 12. století porazil křižáky.|vlajka/Egypt|Stojí tam pyramidy.
+vetrelec|1|Která z těchto zemí neleží v Oceánii?|Jamajka|Fidži|Samoa|Tonga|Je to ostrov v Karibském moři. Ostatní tři leží v Tichém oceánu.|vlajka/Fidži|Pochází odtud Bob Marley.
+kolik|1|Kolik barev má vlajka Jihoafrické republiky?|Šest|Tři|Čtyři|Dvě|Platí od roku 1994, kdy skončila rasová segregace. Zelený tvar písmene Y znamená, že se různí lidé spojují v jeden národ.|vlajka/Jihoafrická republika|Je jich víc než na většině vlajek.
+dvojice|2|Které souhvězdí je na vlajkách Austrálie, Samoy a Papuy Nové Guineje?|Jižní kříž|Velký vůz|Orion|Kasiopeja|Mořeplavcům na jižní polokouli ukazovalo směr, jako nám ho ukazuje Polárka.|vlajka/Samoa|Z Česka ho na obloze nikdy neuvidíš.
+co|2|Která zbraň je na vlajce Mosambiku?|Samopal|Šavle|Luk|Dělo|Připomíná boj za nezávislost. Vedle zbraně je motyka a kniha.|vlajka/Mosambik|Vynalezl ji Michail Kalašnikov.
+co|2|Který pták je na vlajce Ugandy?|Jeřáb|Papoušek|Pštros|Plameňák|Stojí na jedné noze a druhou má zvednutou, protože země kráčí vpřed.|vlajka/Uganda|Na hlavě má zlatou korunku z per.
+jak|2|Jak vypadala vlajka Libye za Muammara Kaddáfího?|Celá zelená|Celá černá|Celá bílá|Celá zlatá|V letech 1977 až 2011 to byla jediná státní vlajka světa bez pruhů a obrázků.|vlajka/Libye|Je to barva islámu a jarní trávy.
+slovo|2|Od které země převzaly africké státy zelenou, žlutou a červenou barvu?|Od Etiopie|Od Francie|Od Egypta|Od Keni|Ubránila se kolonizaci a stala se vzorem pro ostatní. Barvy si oblíbili i příznivci reggae.|vlajka/Etiopie|Pochází odtud káva.
+rada|2|Seřaď od největšího státu|Státy Afriky a Oceánie podle rozlohy|Austrálie@vlajka/Austrálie=7,7 milionu km²|Egypt@vlajka/Egypt=1 milion km²|Nový Zéland@vlajka/Nový Zéland=268 tisíc km²|Fidži@vlajka/Fidži=18 tisíc km²
+
+## cesko | Znaky českých měst a krajů
+nazev 2: Jablonec nad Nisou; Most; Kutná Hora
+co|1|Co je ve znaku Prahy?|Hradby s branou|Dvouocasý lev|Kalich|Karlův most|Z brány vyčnívá ruka v brnění s mečem. Přibyla za to, že se Praha v roce 1648 ubránila Švédům.|cesko/Praha|Chránily město před nepřítelem.
+co|1|Které zvíře má ve znaku Jihlava?|Ježka|Medvěda|Kapra|Vlka|Německy se město jmenuje Iglau a slovo Igel znamená ježek. V druhé části znaku je český lev.|cesko/Jihlava|Má bodliny.
+co|1|Které zvíře má ve znaku Ostrava?|Koně|Medvěda|Orlici|Berana|Je bílý, má zlaté sedlo a v rohu nad ním je zlatá růže.|cesko/Ostrava|Dá se na něm jezdit.
+kolik|1|Kolik krajů má Česko i s Prahou?|14|10|13|7|V dnešní podobě vznikly v roce 2000. Praha je hlavní město a zároveň samostatný kraj.|cesko/Středočeský kraj|Je jich tolik jako dní ve dvou týdnech.
+vetrelec|1|Které z těchto měst není krajským městem?|Opava|Olomouc|Zlín|Jihlava|Do roku 1928 to bylo hlavní město české části Slezska. Dnes patří do kraje, který vede Ostrava.|cesko/Opava|Leží ve Slezsku.
+co|2|Které nezvyklé zvíře má ve znaku Plzeň?|Velblouda|Slona|Opici|Krokodýla|Plzeňané ho ukořistili husitům, kteří je v roce 1434 marně obléhali.|cesko/Plzeň|Má hrb.
+jak|2|Jak vypadá znak Brna?|Červené a bílé pruhy|Drak v řece|Zlatá věž|Kolo na modrém poli|Pruhy jsou čtyři. Drak a kolo patří k brněnským pověstem a visí v průchodu Staré radnice.|cesko/Brno|Žádné zvíře ani stavbu v něm nenajdeš.
+kdo|2|Kterému rodu patřila pětilistá růže ve znacích jihočeských měst?|Rožmberkům|Lobkovicům|Pernštejnům|Valdštejnům|Sídlili v Českém Krumlově a v Třeboni. Pernštejnové měli ve znaku zubří hlavu.|cesko/Český Krumlov|Posledním z nich byl Petr Vok.
+slovo|2|Které písmeno drží lev ve znaku Hradce Králové?|G|H|K|L|Co přesně znamená, není jisté. Snad jde o začátek starého jména města.|cesko/Hradec Králové|Není to první písmeno dnešního jména města.
+co|2|Co mají ve znaku Pardubice?|Přední půlku koně|Celého býka|Zlatý perník|Ryby v rybníku|Podle pověsti rytíř Ježek projížděl bránou Milána a padající mříž mu koně přesekla.|cesko/Pardubice|Zvíře v něm není celé.
+rada|2|Seřaď od nejlidnatějšího města|Krajská města podle počtu obyvatel|Praha@cesko/Praha=1,4 milionu|Brno@cesko/Brno=400 tisíc|Plzeň@cesko/Plzeň=185 tisíc|Zlín@cesko/Zlín=74 tisíc

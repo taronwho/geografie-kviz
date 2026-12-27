@@ -4,12 +4,12 @@
 mapa: mesto/Lisabon; mesto/Oslo; mesto/Athény
 nazev: mesto/Budapešť; mesto/Vídeň; mesto/Řím
 location: mesto/Nairobi; mesto/Tallinn
-co|1|Které město je hlavním městem Austrálie?|Canberra|Sydney|Melbourne|Perth|Sydney a Melbourne se o titul přely tak dlouho, až se postavilo město úplně nové mezi nimi.|mesto/Canberra|Největší město země to není.
-co|2|Které je hlavní město Kanady?|Ottawa|Toronto|Montréal|Vancouver|Vybrala ho královna Viktorie. Leží na hranici anglicky a francouzsky mluvící části země.|mesto/Ottawa|Největší město země to není.
+co|1|Které město je hlavním městem Austrálie?|Canberra|Sydney|Melbourne|Perth|Sydney a Melbourne se o titul přely tak dlouho, až se postavilo město úplně nové mezi nimi.|mesto/Canberra|Postavili ho na zelené louce mezi dvěma soupeřícími městy.
+co|2|Kde sídlí vláda a parlament Kanady?|Ottawa|Toronto|Montréal|Vancouver|Vybrala ho královna Viktorie. Leží na hranici anglicky a francouzsky mluvící části země.|mesto/Ottawa|Stejně se jmenuje i řeka, která městem protéká.
 kde|1|Ve kterém hlavním městě stojí socha Malé mořské víly?|V Kodani|Ve Stockholmu|V Oslu|V Helsinkách|Bronzová víla sedí na kameni u přístavu od roku 1913. Připomíná pohádku Hanse Christiana Andersena.|mesto/Kodaň|Je to město dánských králů.
 nej|2|Které hlavní město leží ze všech států nejseverněji?|Reykjavík|Helsinky|Oslo|Stockholm|I s okolím tam žijí asi dvě třetiny všech Islanďanů. Polární kruh je jen o kousek dál na sever.|mesto/Reykjavík|Domy tam vytápí horká voda ze země.
-kolik|2|Kolik hlavních měst protíná řeka Dunaj?|Čtyři|Jedno|Dvě|Sedm|Leží na něm Vídeň, Bratislava, Budapešť a Bělehrad. Tolik hlavních měst nemá žádná jiná řeka na světě.|mesto/Bratislava|Dvě z nich jsou sousedé Česka.
-dvojice|1|Které hlavní město patří k Turecku?|Ankara|Istanbul|Izmir|Antalya|Istanbul je sice největší, ale vláda sídlí v Ankaře od roku 1923. Rozhodl o tom Mustafa Kemal Atatürk.|mesto/Ankara|Největší město země to není.
+kolik|2|Kolik hlavních měst protíná řeka Dunaj?|Čtyři|Jedno|Dvě|Sedm|Leží na něm Vídeň, Bratislava, Budapešť a Bělehrad. Tolik hlavních měst nemá žádná jiná řeka na světě.|mesto/Bělehrad|Dvě z nich patří sousedům Česka.
+dvojice|1|Která dvě hlavní města leží jen asi 60 kilometrů od sebe?|Vídeň a Bratislava|Praha a Varšava|Madrid a Lisabon|Berlín a Kodaň|Blíž u sebe jsou v Evropě jen Řím a Vatikán. Z jednoho do druhého se dá doplout i lodí po Dunaji.|mesto/Bratislava|Obě patří zemím, se kterými má Česko společnou hranici.
 vetrelec|1|Které z těchto měst není hlavním městem státu?|New York|Washington|Mexiko|Londýn|Hlavním městem Spojených států je Washington, postavený přímo pro vládu. New York jím byl jen krátce v osmnáctém století.|mesto/New York|Stojí v něm socha Svobody.
 proc|2|Proč Brazílie v roce 1960 přestěhovala hlavní město do vnitrozemí?|Aby oživila střed země|Kvůli moři, které stoupalo|Rio zničilo zemětřesení|Zaplatilo to Portugalsko|Brazílii navrhli architekti Lúcio Costa a Oscar Niemeyer na zelené louce. Shora její půdorys připomíná letadlo.|mesto/Brasília|Většina lidí tehdy bydlela jen u pobřeží.
 rada|2|Seřaď od nejsevernějšího|Hlavní města podle zeměpisné polohy|Helsinky@mesto/Helsinky=Finsko, 60° s. š.|Berlín=Německo, 52° s. š.|Řím=Itálie, 42° s. š.|Káhira=Egypt, 30° s. š.
@@ -22,7 +22,7 @@ co|1|Do které řeky se u Mělníka vlévá Vltava?|Do Labe|Do Ohře|Do Dunaje|D
 co|1|Do kterého moře teče Dunaj?|Do Černého|Do Severního|Do Baltského|Do Jaderského|Protéká nebo se dotýká deseti států, víc než kterákoli jiná řeka. Na konci vytváří velkou deltu plnou ptáků.|reka/Dunaj|Leží u něj Rumunsko a Bulharsko.
 nej|1|Které jezero je nejhlubší na světě?|Bajkal|Loch Ness|Ženevské jezero|Balaton|Má přes 1 600 metrů. Je v něm asi pětina sladké vody, která na zemském povrchu není zmrzlá.|jezero/Bajkal|Leží na Sibiři.
 nej|2|Která řeka má ze všech nejvíc vody?|Amazonka|Nil|Kongo|Volha|Do oceánu přivádí víc vody než sedm dalších největších řek dohromady. Skoro nikde přes ni nevede most.|reka/Amazonka|Teče jihoamerickým pralesem.
-vetrelec|2|Kterým z těchto měst neprotéká řeka Rýn?|Hamburk|Kolín nad Rýnem|Basilej|Düsseldorf|Hamburk leží na Labi, i když skoro sto kilometrů od moře. Rýn teče na západě Německa do Nizozemska.|reka/Rýn|Je to obrovský přístav, do kterého se dá doplout i z Česka.
+vetrelec|2|Kterým z těchto měst neprotéká řeka Rýn?|Hamburk|Bonn|Basilej|Düsseldorf|Hamburk leží na Labi, i když skoro sto kilometrů od moře. Rýn teče na západě Německa do Nizozemska.|reka/Rýn|Je to obrovský přístav, do kterého se dá doplout i z Česka.
 proc|2|Proč se v Mrtvém moři nedá potopit?|Je velmi slané|Je velmi mělké|Je velmi studené|Je plné řas|Soli je v něm asi desetkrát víc než v oceánu. Ryby v něm nežijí a hladina každý rok klesá asi o metr.|reka/Jordán|Voda v něm štípe do očí a pluje se na ní s novinami v ruce.
 co|2|Která řeka vytvořila Velký kaňon v Arizoně?|Colorado|Mississippi|Rio Grande|Hudson|Prořezávala se horninou miliony let. Kaňon je místy hluboký přes kilometr a půl.|reka/Colorado|Stejně se jmenuje i jeden americký stát.
 rada|2|Seřaď od nejdelší řeky|Řeky podle délky|Nil@reka/Nil=přes 6 600 km|Volha@reka/Volha=3 530 km|Rýn@reka/Rýn=1 230 km|Vltava@reka/Vltava=430 km

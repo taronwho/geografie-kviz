@@ -12,7 +12,7 @@ kolik|2|Kolik úkolů musel podle bájí splnit Héraklés?|Dvanáct|Tři|Sedm|D
 jak|2|Jak byl po smrti potrestán lstivý Sisyfos?|Valí kámen do kopce|Drží nebeskou klenbu|Stojí ve vodě a má žízeň|Trhá mu játra orel|Balvan se mu pokaždé těsně před vrcholem skutálí dolů. Sisyfovská práce je proto taková, která nemá konec.|Sisyfos|Jeho práce nikdy neskončí.
 vetrelec|2|Který z těchto bohů nepatří k řeckým?|Ódin|Apollón|Hermés|Dionýsos|Ódin je nejvyšší bůh severských národů. Má jen jedno oko a jezdí na osminohém koni.|Ódin|Uctívali ho Vikingové.
 kdo|2|Kdo poslal Eurydiku zpátky do podsvětí tím, že se na ni ohlédl?|Orfeus|Odysseus|Iásón|Paris|Slavný pěvec obměkčil svou hudbou i boha podsvětí. Těsně před východem ale porušil zákaz ohlédnout se.|Orfeus|Uměl krásně hrát na lyru.
-rada|2|Seřaď od začátku příběhu|Příběh trójské války|Soud Paridův=začátek sporu|Helena=únos do Tróje|Trójský kůň=dobytí města|Odysseus=návrat domů
+rada|2|Seřaď od nejmenšího počtu|Bytosti podle počtu očí nebo hlav|Oči Kyklopa@Kyklop=jedno oko|Hlavy Kerbera@Kerberos=tři hlavy|Hlavy lernské Hydry@Hydra=devět hlav|Oči hlídače Arga@Argos=sto očí
 
 ## ceske | České pověsti
 nazev: Praotec Čech; Krakonoš; Golem; Šemík; Bivoj
@@ -25,4 +25,4 @@ jak|2|Jak podle pověsti potrestali konšelé mistra Hanuše za orloj?|Oslepili 
 slovo|2|Jak se jmenovaly dvě Libušiny sestry?|Kazi a Teta|Vlasta a Šárka|Ludmila a Drahomíra|Dobromila a Božena|Jejich otcem byl vojvoda Krok. Jedna znala léčivé byliny, druhá pohanské obřady a Libuše uměla věštit.|Libuše|Jedno z těch jmen znamená i příbuznou.
 kdo|2|Kdo v dívčí válce vylákal Ctirada do léčky?|Šárka|Vlasta|Libuše|Kazi|Nechala se přivázat ke stromu a prosila o pomoc. Údolí na okraji Prahy po ní nese jméno.|-|Jmenuje se po ní divoké údolí v Praze.
 co|2|Co přinesl silák Bivoj na Vyšehrad na vlastních zádech?|Živého kance|Mlýnský kámen|Kmen dubu|Medvěda|Držel ho za uši a skolil ho až před Libuší a jejími sestrami. Za odměnu dostal ozdobný opasek a Kazi za ženu.|Bivoj|Bylo to divoké zvíře s kly.
-rada|2|Seřaď od začátku vyprávění|Staré pověsti české|Praotec Čech=příchod na Říp|Kněžna Libuše@Libuše=věštba o Praze|Dívčí válka=po smrti Libuše|Horymír a Šemík@Horymír=za knížete Křesomysla
+rada|2|Seřaď od začátku vyprávění|Staré pověsti české|Praotec Čech=příchod do nové vlasti|Kněžna Libuše@Libuše=věštba o Praze|Dívčí válka=po smrti Libuše|Horymír a Šemík@Horymír=za knížete Křesomysla

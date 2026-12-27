@@ -3,13 +3,13 @@
 ## rock | Rock a pop
 nazev: Nirvana; Metallica; Bohemian Rhapsody; Michael Jackson; Spice Girls
 author: Imagine; Thriller; Yesterday
-kde|1|Ze kterého města pocházeli The Beatles?|Z Liverpoolu|Z Londýna|Z Manchesteru|Z Dublinu|Často hráli v klubu Cavern. Prorazili pak i v Hamburku a v roce 1964 v Americe.|The Beatles|Je to přístav na severozápadě Anglie.
+kde|1|Ze kterého města pocházeli The Beatles?|Z Liverpoolu|Z Londýna|Z Manchesteru|Z Dublinu|Začínali v tamním klubu Cavern a v německém Hamburku. V roce 1964 si získali i Ameriku.|The Beatles|Je to přístav na severozápadě Anglie.
 kdo|1|Kdo zpíval ve skupině Queen?|Freddie Mercury|Mick Jagger|David Bowie|John Lennon|Narodil se na Zanzibaru jako Farrokh Bulsara. Na kytaru v kapele hraje Brian May.|Freddie Mercury|Nosil knír a na pódiu mával kusem stojanu od mikrofonu.
 co|1|Odkud pochází skupina ABBA?|Ze Švédska|Z Dánska|Z Německa|Z Nizozemska|V roce 1974 vyhrála soutěž Eurovize s písní Waterloo. Název tvoří první písmena křestních jmen.|ABBA|Je to vlast nábytku IKEA.
 co|1|Co mají ve znaku The Rolling Stones?|Ústa s jazykem|Létající vzducholoď|Růže a pistole|Žlutou ponorku|Poprvé se objevil na desce Sticky Fingers. Kapela hraje už od roku 1962.|The Rolling Stones|U lékaře ho ukážeš, když máš angínu.
-slovo|2|Podle čeho má jméno kapela AC/DC?|Podle elektrického proudu|Podle letadla|Podle jmen bratrů|Podle názvu ulice|Zkratku si sourozenci Youngovi všimli na domácím přístroji. Znamená střídavý a stejnosměrný proud.|AC/DC|Mezi písmeny v logu je blesk.
+slovo|2|Podle čeho má jméno kapela AC/DC?|Podle elektrického proudu|Podle letadla|Podle jmen bratrů|Podle názvu ulice|Zkratku našla sestra bratrů Youngových na šicím stroji. Znamená střídavý a stejnosměrný proud.|AC/DC|Mezi písmeny v logu je blesk.
 co|2|Který taneční krok proslavil Michael Jackson?|Moonwalk|Kankán|Twist|Break dance|Vypadá, jako by šel dopředu, a přitom klouže dozadu. Poprvé ho předvedl v televizi v roce 1983.|Michael Jackson|V názvu je Měsíc.
 kdy|2|Ve kterém roce se konal slavný festival Woodstock?|1969|1959|1977|1985|Na farmu ve státě New York přijelo asi 400 tisíc lidí. Hráli tam Jimi Hendrix, Janis Joplin nebo Santana.|-|Ve stejném roce přistáli lidé na Měsíci.
 nej|2|Které album má na světě nejvíc prodaných kusů?|Thriller|Abbey Road|Back in Black|The Wall|Vyšlo v roce 1982 a odhady mluví o 70 milionech desek. V hororovém klipu tančí zombie.|Thriller|K titulní písni patří klip, ve kterém tančí zombie.
-dvojice|2|Která kapela nazpívala Smells Like Teen Spirit?|Nirvana|Green Day|Metallica|U2|Píseň z roku 1991 proslavila styl zvaný grunge. Zpíval ji Kurt Cobain.|Kurt Cobain|Na přebalu desky plave miminko za bankovkou.
-rada|2|Seřaď od nejstarší písně|Slavné písně podle roku vydání|Yesterday=1965|Bohemian Rhapsody=1975|Thriller=1982|My Heart Will Go On=1997
+dvojice|2|Která kapela nazpívala Smells Like Teen Spirit?|Nirvana|Green Day|Metallica|U2|Píseň z roku 1991 proslavila styl zvaný grunge. Zpíval ji Kurt Cobain.|Nirvana|Na přebalu desky plave miminko za bankovkou.
+rada|2|Seřaď od nejstarší písně|Slavné písně podle roku vydání|Yesterday=1965|Bohemian Rhapsody=1975|Like a Virgin=1984|My Heart Will Go On=1997

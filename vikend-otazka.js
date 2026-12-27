@@ -62,6 +62,12 @@
         return null;
     };
 
+    // Nesprávné možnosti otázky na název jen ze známých věcí (ruční seznam denni-zname.js), když jich kategorie má dost
+    const knownCtx = (ctx, item) => {
+        const fits = (other) => other === item || other.c !== item.c || DenniVyber.levelOf(ctx.topic.id, other.q) > 0;
+        return ctx.items.filter(other => other.c === item.c && fits(other)).length < 8 ? ctx : { ...ctx, items: ctx.items.filter(fits) };
+    };
+
     // --- Vykreslení (h = { esc, art, card, cardTitle, style, wikiUrl, report, known(ref) }) ---
     // Panel otázky: obrázek tématu a po odemčení nápověda
     const panelHtml = (data, h, hint) => `
@@ -81,5 +87,5 @@
                     </section>`;
     };
 
-    return { VERSION, mark, marked, isOwn, ownRound, radaRound, specialQuestion, panelHtml, resultHtml };
+    return { VERSION, mark, marked, isOwn, ownRound, radaRound, specialQuestion, knownCtx, panelHtml, resultHtml };
 });

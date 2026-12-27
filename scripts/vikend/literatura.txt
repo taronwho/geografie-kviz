@@ -4,7 +4,7 @@
 nazev: Šípková Růženka; Pinocchio; Rumcajs; Petr Pan; O Smolíčkovi
 creator: Ošklivé káčátko; Fimfárum; Pták Ohnivák a liška Ryška
 co|1|Co ztratila Popelka, když utíkala z plesu?|Střevíček|Prsten|Šátek|Korunku|V pohádce bratří Grimmů je zlatý, skleněný ho má Popelka u francouzského spisovatele Charlese Perraulta.|Popelka|Princ s ním pak obcházel jedno stavení za druhým.
-kdo|1|Kdo napsal Povídání o pejskovi a kočičce?|Josef Čapek|Karel Čapek|Josef Lada|Ondřej Sekora|Knihu si sám nakreslil a věnoval ji své dceři Alence. Slavná je hlavně kapitola o dortu.|Povídání o pejskovi a kočičce|Byl to hlavně malíř a psal i se svým bratrem.
+kdo|1|Kdo napsal Povídání o pejskovi a kočičce?|Josef Čapek|Karel Čapek|Josef Lada|Ondřej Sekora|Napsal ji pro svou dceru Alenku a sám ji i nakreslil. Slavná je hlavně kapitola o dortu.|Povídání o pejskovi a kočičce|Byl to hlavně malíř a psal i se svým bratrem.
 kolik|1|Kolik loupežníků vystupuje v pohádce o Ali Babovi?|Čtyřicet|Sedm|Dvanáct|Sto|Schovávali poklad v jeskyni, která se otevírala na heslo „Sezame, otevři se“.|Ali Baba|To číslo bývá i v názvu pohádky.
 kde|1|Do kterého města šli osel, pes, kočka a kohout ze slavné německé pohádky?|Do Brém|Do Hamburku|Do Berlína|Do Kolína|Chtěli se tam stát muzikanty, ale nikdy tam nedošli. Usadili se v domku, ze kterého vyhnali loupežníky.|Brémští muzikanti|Je to přístav na severu Německa.
 co|1|Čím byl Otesánek, než ožil?|Pařezem|Sněhulákem|Loutkou z hadrů|Kamenem|Otec ho vykopal v lese a otesal tak, že vypadal jako dítě. Pak ale snědl vše, co uviděl.|Otesánek|Napoví ti jeho jméno.
@@ -24,7 +24,82 @@ kdy|1|Ve kterém měsíci se odehrává Máchova slavná báseň?|V květnu|V du
 kde|1|Kde se odehrává Babička Boženy Němcové?|V Ratibořicích|Na Karlštejně|V Praze na Malé Straně|Na Šumavě|Staré bělidlo i zámek tam stojí dodnes. Spisovatelka v údolí Úpy prožila dětství.|Babička|Údolí leží u České Skalice.
 kdo|2|Kdo vymyslel hlavolam jménem Ježek v kleci a chlapecký klub Rychlé šípy?|Jaroslav Foglar|Ondřej Sekora|Eduard Petiška|Jan Drda|Rychlé šípy kreslil podle jeho námětů Jan Fischer. Příběh ježka v kleci vypráví kniha Záhada hlavolamu.|Jaroslav Foglar|Mezi skauty se mu říkalo Jestřáb.
 co|2|Ve kterou bytost se v Proměně Franze Kafky změní Řehoř Samsa?|V obří hmyz|Ve psa|V havrana|V hada|Ráno se probudí v posteli a místo rukou má množství nožiček. Rodina se za něj začne stydět.|Proměna|Leží na zádech a kývá spoustou nožiček.
-slovo|2|Co znamenají písmena v názvu R.U.R.?|Rossumovi univerzální roboti|Říše umělých robotů|Revoluce ukradených rukou|Rychlé ruční roboty|Hra měla premiéru v roce 1921 a slovo robot z ní převzal celý svět.|R.U.R.|První slovo je příjmení vynálezce.
+slovo|2|Jak se vlastním jménem jmenoval básník Petr Bezruč?|Vladimír Vašek|Václav Jebavý|Emil Frída|Karel Kučera|Pod svými Slezskými písněmi se podepsal jménem, které si vymyslel. Václav Jebavý psal jako Otokar Březina a Emil Frída jako Jaroslav Vrchlický.|Petr Bezruč|Obě jména začínají stejným písmenem.
 kde|2|Kde pracuje hlavní postava Příliš hlučné samoty Bohumila Hrabala?|Ve sběrně papíru|Na nádraží|V pivovaru|V hotelu|Hanťa lisuje starý papír a zachraňuje z něj vzácné knihy. Hrabal sám ve sběrně několik let pracoval.|Bohumil Hrabal|Kolem něj se vrší hromady starých knih.
 co|2|S kým bojuje lidstvo ve známém románu Karla Čapka z roku 1936?|S mloky|S roboty|S mravenci|S Marťany|Lidé je nejdřív využívají na práci pod vodou, pak se tvorové vzbouří. Kniha varovala před nacismem.|Válka s Mloky|Nepřítel umí žít ve vodě i na souši.
-rada|2|Seřaď od nejstarší knihy|Česká díla podle roku vydání|Máj=1836|Babička=1855|R.U.R.=1920|Saturnin=1942
+rada|2|Seřaď od nejstarší knihy|Česká díla podle roku vydání|Babička=1855|Osudy dobrého vojáka Švejka@Osudy dobrého vojáka Švejka za světové války=1921|Saturnin=1942|Žert=1967
+
+## detektivky | Detektivky, fantasy a sci-fi
+author: Vražda v Orient expresu; Pes baskervillský; Duna; 1984; Solaris
+nazev: Drákula; Frankenstein; Válka světů
+kde|1|Na které londýnské adrese bydlí Sherlock Holmes?|Baker Street 221B|Downing Street 10|Abbey Road 3|Oxford Street 12|Dům s tímhle číslem tehdy vůbec neexistoval. Dnes je v ulici muzeum a lidé tam slavnému detektivovi dodnes píšou dopisy.|Sherlock Holmes|Název ulice zní v překladu Pekařova.
+co|1|Jaké národnosti je detektiv Hercule Poirot?|Belgičan|Francouz|Angličan|Švýcar|Vymyslela ho Agatha Christie. Rozčiluje ho, když si ho lidé pletou s Francouzem.|Hercule Poirot|Mluví francouzsky, ale z Francie není.
+kdo|1|Kdo vymyslel hobity?|J. R. R. Tolkien|J. K. Rowlingová|C. S. Lewis|George R. R. Martin|Učil v Oxfordu starou angličtinu. První větu o hobitovi prý napsal na prázdný list při opravování zkoušek.|John Ronald Reuel Tolkien|Vymyslel pro své knihy i celé jazyky.
+slovo|1|Do které koleje patří Harry Potter?|Do Nebelvíru|Do Zmijozelu|Do Havraspáru|Do Mrzimoru|Moudrý klobouk ho chtěl nejdřív poslat do Zmijozelu. Chodí tam i jeho kamarádi Ron a Hermiona.|Harry Potter|Ve znaku má kolej lva.
+co|1|Co musí Frodo zničit v Hoře osudu?|Prsten|Meč|Korunu|Knihu|Ukul ho temný pán Sauron, aby ovládl celou Středozem. Zničit jde jen v ohni, ve kterém vznikl.|Pán prstenů|Frodo ho nosí na řetízku kolem krku.
+kolik|2|Které číslo je ve Stopařově průvodci po Galaxii odpovědí na otázku života, vesmíru a vůbec?|42|7|100|13|Počítač ho hledal sedm a půl milionu let. Autor Douglas Adams říkal, že ho vybral náhodou.|Stopařův průvodce po Galaxii|Je to dvakrát jednadvacet.
+kdo|2|Kdo napsal román Dvacet tisíc mil pod mořem?|Jules Verne|H. G. Wells|Alexandre Dumas|Daniel Defoe|Kapitán Nemo v něm pluje ponorkou Nautilus. Kniha vyšla kolem roku 1870, kdy byly ponorky teprve v začátcích.|Dvacet tisíc mil pod mořem|Napsal i Cestu kolem světa za osmdesát dní.
+co|2|Co je zakázané ve světě románu 451 stupňů Fahrenheita?|Číst knihy|Nosit hodinky|Mít děti|Jezdit autem|Hasiči tam knihy pálí. Podle autora Raye Bradburyho je v názvu teplota, při které se vznítí papír.|451 stupňů Fahrenheita|Hasiči tam oheň nehasí, ale zakládají.
+kdo|2|Kdo napsal příběhy zaklínače Geralta z Rivie?|Andrzej Sapkowski|Stanisław Lem|Terry Pratchett|George Orwell|První povídku poslal do soutěže časopisu v roce 1986. Světovou slávu pak přidaly počítačové hry a seriál.|Andrzej Sapkowski|Narodil se v polské Lodži.
+rada|2|Seřaď od nejstarší knihy|Detektivky a fantastika podle roku vydání|Frankenstein=1818|Válka světů=1898|Vražda v Orient expresu=1934|Harry Potter a Kámen mudrců=1997
+
+## svetova | Světoví klasici
+author: Zločin a trest; Na západní frontě klid; Pýcha a předsudek; Oliver Twist; Dekameron
+nazev: Robinson Crusoe; Bílá velryba; Quo vadis; Anna Kareninová; Hrabě Monte Cristo
+kdo|1|Kdo napsal Malého prince?|Antoine de Saint-Exupéry|Jules Verne|Albert Camus|Victor Hugo|Obrázky v knize namaloval sám. V roce 1944 zmizel i s letadlem nad Středozemním mořem.|Malý princ|Povoláním byl pilot.
+co|1|S čím bojoval don Quijote v domnění, že jsou to obři?|S větrnými mlýny|Se stromy|S loděmi|S věžemi|Přečetl tolik rytířských románů, že se začal sám považovat za rytíře. Na cestách ho provázel Sancho Panza.|Důmyslný rytíř Don Quijote de la Mancha|Točí se a melou obilí.
+slovo|1|Které hrdiny proslavilo heslo „Jeden za všechny, všichni za jednoho“?|Tři mušketýry|Loupežníky|Rytíře kulatého stolu|Piráty|Jsou to Athos, Porthos a Aramis. Příběh o nich napsal Alexandre Dumas.|Tři mušketýři|I s d’Artagnanem byli čtyři.
+kolik|1|Za kolik dní objel svět Phileas Fogg v románu Julese Verna?|Za 80|Za 30|Za 100|Za 365|Vsadil se o to v londýnském klubu. Málem prohrál, protože nepočítal s tím, že cestou na východ získá den navíc.|Cesta kolem světa za osmdesát dní|Je to méně než čtvrt roku a víc než dva měsíce.
+kdo|1|Kdo podle tradice složil Íliadu a Odysseu?|Homér|Sofoklés|Platón|Ovidius|Kdy žil a zda to byl opravdu jeden člověk, dodnes nikdo neví. Vypráví se v nich o trójské válce a o cestě domů.|Homér|Prý byl slepý.
+kdo|2|Který ruský spisovatel napsal Vojnu a mír?|Lev Tolstoj|Fjodor Dostojevskij|Anton Čechov|Alexandr Puškin|Román má přes tisíc stran a stovky postav. Sleduje ruské rodiny za války s Napoleonem.|Vojna a mír|Křestním jménem by mohl být pánem savany.
+proc|2|Za co byl Jean Valjean v Bídnících odsouzen na galeje?|Za krádež chleba|Za vraždu|Za zradu krále|Za padělání peněz|Vzal bochník pro hladové děti své sestry. Pokusy o útěk mu trest prodloužily na devatenáct let.|Bídníci|Měl hladovou rodinu.
+co|2|Co ulovil rybář v novele Stařec a moře?|Marlína|Velrybu|Chobotnici|Tuňáka|Ryba byla delší než jeho loďka. Než ji dovezl domů, sežrali ji žraloci.|Stařec a moře|Ryba má místo nosu dlouhý bodec.
+kolik|2|Kolik kruhů má peklo v Dantově Božské komedii?|Devět|Tři|Sedm|Třináct|Čím hlouběji, tím horší hřích. Úplně na dně není oheň, ale led.|Božská komedie|Je jich stejně jako antických múz.
+jak|2|Co se děje s portrétem Doriana Graye, který sám zůstává mladý?|Stárne|Mluví|Mizí|Krvácí|Na obrazu je vidět i každý jeho zlý skutek. Román napsal Oscar Wilde.|Obraz Doriana Graye|Přebírá všechno, co by se jinak projevilo na jeho tváři.
+rada|2|Seřaď od nejstarší knihy|Klasická díla podle roku vydání|Don Quijote@Důmyslný rytíř Don Quijote de la Mancha=1605|Robinson Crusoe=1719|Bídníci=1862|Malý princ=1943
+
+## divadlo | Divadelní hry
+author: Višňový sad; Revizor; Faust; Naši furianti; Matka
+nazev: Lakomec; Cyrano z Bergeracu; Macbeth; Král Lear
+kde|1|Ve kterém městě se odehrává Romeo a Julie?|Ve Veroně|V Římě|V Benátkách|V Neapoli|Turisté tam dodnes chodí k Juliinu balkonu, i když ho dům dostal až ve 20. století.|Romeo a Julie|Leží na severu Itálie a hraje se tam opera ve starověké aréně.
+kdo|1|Kdo řekl „Být, či nebýt“?|Hamlet|Macbeth|Othello|Král Lear|V tu chvíli přemýšlí o smrti. Lebku drží v ruce až v jiné scéně, na hřbitově.|Hamlet|Byl to dánský princ.
+dvojice|1|Kdo tvořil slavnou dvojici Osvobozeného divadla?|Voskovec a Werich|Suchý a Šlitr|Svěrák a Smoljak|Šimek a Grossmann|Hudbu jim skládal Jaroslav Ježek. Zesměšňovali Hitlera a před válkou museli odjet do Ameriky.|-|Říká se jim zkratkou ze dvou stejných písmen.
+kdo|1|Který vymyšlený český génius má v Praze vlastní divadlo?|Jára Cimrman|Josef Švejk|Ferda Mravenec|Cyril Sýkora|Poprvé se o něm mluvilo v rozhlase v roce 1966. V anketě Největší Čech získal spoustu hlasů, ale nesměl soutěžit.|-|Na patentový úřad prý vždycky přišel o chvilku později.
+kdo|1|Který český prezident napsal hry Audience a Zahradní slavnost?|Václav Havel|Tomáš G. Masaryk|Miloš Zeman|Václav Klaus|V Audienci si s disidentem povídá sládek v pivovaru. Autor tam za normalizace opravdu válel sudy.|Václav Havel|Letiště v Praze nese jeho jméno.
+kdo|2|Kým je Othello v Shakespearově hře?|Vojevůdcem|Králem|Kupcem|Básníkem|Slouží Benátkám. Uvěří lžím Jaga a ze žárlivosti zabije svou ženu Desdemonu.|Othello|Bojoval proti Turkům.
+co|2|Co chce Shylock v Kupci benátském, když dlužník nezaplatí?|Libru masa|Jeho loď|Jeho dceru|Jeho vinici|Soud mu ji přizná, ale při vyříznutí nesmí vytéct ani kapka krve.|Kupec benátský|Bylo by to dlužníkovi smrtelně nebezpečné.
+vetrelec|2|Kterou z těchto her nenapsal Molière?|Cyrano z Bergeracu|Lakomec|Tartuffe|Zdravý nemocný|Napsal ji Edmond Rostand až v roce 1897. Molière žil v 17. století.|Cyrano z Bergeracu|Její hrdina má obrovský nos.
+slovo|2|Na koho čekají Vladimír a Estragon ve hře Samuela Becketta?|Na Godota|Na Fausta|Na Dona Juana|Na Peera Gynta|Nikdy nepřijde a diváci se ani nedozvědí, kdo to vlastně je.|Čekání na Godota|Jméno začíná stejně jako anglické slovo pro boha.
+co|2|Do čeho nasype Maryša jed svému muži?|Do kávy|Do piva|Do polévky|Do koláče|Mlynáře Vávru si musela vzít proti své vůli. Hru napsali bratři Mrštíkové podle skutečného příběhu.|Maryša|Pije se ráno z hrnku.
+rada|2|Seřaď od nejstarší hry|Podle doby vzniku|Král Oidipus=5. století př. n. l.|Hamlet=kolem roku 1600|Lakomec=1668|R.U.R.=1920
+
+## deti | Knihy pro děti
+author: Broučci; Ostrov pokladů
+creator: Medvídek Pú; Pipi Dlouhá punčocha
+nazev: Honzíkova cesta; Děti z Bullerbynu; Ferda Mravenec; Mauglí
+kdo|1|Kdo napsal knihy o Pipi Dlouhé punčoše?|Astrid Lindgrenová|Selma Lagerlöfová|J. K. Rowlingová|Enid Blytonová|Vymyslela ji pro svou nemocnou dceru. Napsala i Děti z Bullerbynu a Karkulína ze střechy.|Pipi Dlouhá punčocha|Pocházela ze Švédska.
+kdo|1|Kdo napsal a nakreslil příběhy Ferdy Mravence?|Ondřej Sekora|Josef Lada|Jiří Trnka|Zdeněk Miler|Pracoval jako sportovní redaktor a přivedl k nám ragby.|Ferda Mravenec|Nakreslil také Brouka Pytlíka.
+co|1|Za kým vběhla Alenka do nory, která vedla do říše divů?|Za bílým králíkem|Za kočkou Šklíbou|Za Kloboučníkem|Za ježkem|Měl vestičku, kapesní hodinky a strach, že přijde pozdě. Příběh vymyslel matematik Lewis Carroll.|Alenka v říši divů|Díval se na hodinky a měl naspěch.
+kde|1|Mezi kterými zvířaty vyrostl Mauglí?|Mezi vlky|Mezi opicemi|Mezi medvědy|Mezi slony|Smečku vede Akela. Chlapce učí zákonům džungle medvěd Balú a panter Baghíra.|Mauglí|Žijí ve smečce a vyjí na měsíc.
+co|1|Jaké zvíře je Ijáček, věčně smutný kamarád Medvídka Pú?|Osel|Prase|Klokan|Sova|Občas ztratí ocas. Autor A. A. Milne pojmenoval postavy podle hraček svého syna Kryštofa Robina.|Medvídek Pú|Má dlouhé uši a jeho jméno zní jako zvuk, který vydává.
+jak|2|Kudy se Lucinka poprvé dostane do Narnie?|Skříní|Studnou|Komínem|Zrcadlem|Za kožichy najednou ucítí sníh. Sedm knih o Narnii napsal C. S. Lewis, přítel J. R. R. Tolkiena.|Lev, čarodějnice a skříň|Visely tam kožichy.
+kdo|2|Kdo vymyslel Karlíka a továrnu na čokoládu?|Roald Dahl|Erich Kästner|Lewis Carroll|Mark Twain|Jako školák ochutnával nové druhy čokolády pro firmu Cadbury.|Karlík a továrna na čokoládu|Napsal i Matildu a Obra Dobra.
+co|2|Jakou práci nechal Tom Sawyer udělat za sebe jiné kluky?|Natřít plot|Pokosit louku|Naštípat dříví|Umýt okna|Tvářil se, že ho to baví, a kluci mu za to ještě platili. Knihu napsal Mark Twain.|Dobrodružství Toma Sawyera|Potřebovali k ní štětku a vápno.
+vetrelec|2|Kterou z těchto knih nenapsal Jaroslav Foglar?|Bylo nás pět|Hoši od Bobří řeky|Záhada hlavolamu|Chata v Jezerní kotlině|Veselé příběhy party z malého města napsal Karel Poláček. Kniha vyšla až po jeho smrti.|Karel Poláček|Vypráví ji Petr Bajza.
+slovo|2|Jak se jmenuje ostrov, na kterém žije Petr Pan?|Země Nezemě|Liliput|Narnie|Utopie|Nikdo tam nestárne a děti tam bojují s piráty kapitána Hooka.|Petr Pan|Na mapě ho nenajdeš a napovídá to i jméno.
+rada|2|Seřaď od nejstarší knihy|Knihy pro děti podle roku vydání|Alenka v říši divů=1865|Medvídek Pú=1926|Pipi Dlouhá punčocha=1945|Harry Potter a Kámen mudrců=1997
+
+## jazyky | Jazyky a písma
+nazev: Latina; Hebrejština; Arabština; Slovenština; Finština
+kolik|1|Kolik pádů má čeština?|Sedm|Čtyři|Šest|Deset|Němčina má čtyři a finština patnáct. V angličtině po nich skoro nic nezůstalo.|Čeština|Je jich stejně jako dní v týdnu.
+nej|1|Kterým jazykem mluví od narození nejvíc lidí na světě?|Čínštinou|Angličtinou|Španělštinou|Hindštinou|Je jich skoro miliarda. Angličtina má víc těch, kdo se ji naučili až jako cizí jazyk.|Čínské znaky|Píše se znaky, ne písmeny.
+co|1|Jakým jazykem se mluví v Brazílii?|Portugalštinou|Španělštinou|Brazilštinou|Francouzštinou|Mluví jí tam dvacetkrát víc lidí než v zemi, odkud pochází.|Portugalština|Za moře ji přivezli mořeplavci z Lisabonu.
+kdo|1|Kdo vymyslel písmo pro nevidomé?|Louis Braille|Samuel Morse|Johannes Gutenberg|Alfred Nobel|O zrak přišel jako malý kluk. Písmo tvoří kombinace šesti vystouplých bodů, které se čtou prsty.|Brailleovo písmo|Byl to Francouz a sám neviděl.
+slovo|1|Které z těchto slov dala světu čeština?|Robot|Čokoláda|Algebra|Tsunami|Poprvé zaznělo ve hře Karla Čapka. Čokoláda pochází od Aztéků, algebra z arabštiny a tsunami z japonštiny.|-|Označuje stroj.
+kde|1|Ve které z těchto zemí se píše azbukou?|V Bulharsku|V Rumunsku|V Chorvatsku|V Litvě|Právě tam azbuka vznikla. Píše se jí i rusky, ukrajinsky nebo srbsky.|Cyrilice|Hlavní město se jmenuje Sofie.
+kdo|2|Kdo vytvořil hlaholici, nejstarší slovanské písmo?|Konstantin zvaný Cyril|Svatý Václav|Kronikář Kosmas|Svatý Vojtěch|Připravil ji před cestou na Velkou Moravu v roce 863. Metoděj byl jeho starší bratr.|Hlaholice|Na Moravu přišel z Byzance i s bratrem.
+vetrelec|2|Který z těchto jazyků není slovanský?|Maďarština|Slovinština|Bulharština|Ukrajinština|Přišla do střední Evropy s kočovníky od Uralu. Od slovanských sousedů pak přejala spoustu slov.|Maďarština|Jeho vzdálenou příbuznou je finština.
+co|2|Který umělý jazyk vymyslel polský lékař Zamenhof?|Esperanto|Klingonštinu|Volapük|Latinu|Vydal ho v roce 1887 pod krycím jménem Doktor Doufající. Mluvnice má šestnáct pravidel bez výjimek.|Esperanto|V tom jazyce to slovo znamená doufající.
+kdo|2|Komu se připisuje zavedení háčků a čárek do českého pravopisu?|Janu Husovi|Karlu IV.|Josefu Dobrovskému|Janu Blahoslavovi|Dřív se hlásky zapisovaly spřežkami, třeba cz místo č. Podobně to dodnes dělají Poláci.|-|Upálili ho v Kostnici.
+kde|2|Která země má čtyři úřední jazyky a jedním z nich je rétorománština?|Švýcarsko|Belgie|Lucembursko|Rakousko|Dalšími jsou němčina, francouzština a italština. Rétorománsky mluví jen několik desítek tisíc lidí v horách.|Rétorománština|Je to země sýrů a hodinek.
+rada|2|Seřaď od nejrozšířenějšího|Jazyky podle počtu rodilých mluvčích|Španělština=asi 480 milionů|Ruština=asi 145 milionů|Polština=asi 40 milionů|Čeština=asi 10 milionů
