@@ -25,17 +25,21 @@
         udaj: ['architektura', 'biologie', 'chemie', 'film', 'fyzika', 'historie', 'hudba', 'jidlo', 'literatura', 'mytologie', 'sport', 'technika', 'umeni', 'zemepis'],
         popis: ['biologie', 'chemie', 'film', 'fyzika', 'historie', 'hudba', 'jidlo', 'literatura', 'mytologie', 'sport', 'technika', 'umeni', 'zemepis']
     };
-    // Co slavnostní kvíz vynechává z věcí ručního seznamu: tragédie a dnešní války (na Silvestra se nehodí), věci, které fotka neurčí
+    // Co slavnostní kvíz vynechává z věcí ručního seznamu: tragédie, dnešní války a diktátoři (na Silvestra se nehodí), věci, které fotka neurčí
     // (hora, kopec a pohoří), a zastaralé názvy. Kategorie nemocí se neptá celá
     const VYNECHAT_KATEGORIE = new Set(['biologie:nemoci']);
     const VYNECHAT = new Set(Object.entries({
         historie: ['Q2763', 'Q839710', 'Q10806', 'Q188371', 'Q486', 'Q36756', 'Q134301', 'Q488', 'Q170334',
             'Q165058', 'Q151860', 'Q163891', 'Q99717', 'Q171178', 'Q130754', 'Q43777', 'Q19830062', 'Q191055',
             'Q211386', 'Q16422', 'Q264', 'Q131311', 'Q15989108', 'Q1262739', 'Q122976243', 'Q110999040', 'Q111017791',
-            'Q134900605', 'Q42005', 'Q178275'],
+            'Q134900605', 'Q42005', 'Q178275',
+            // Diktátoři a váleční zločinci
+            'Q352', 'Q7747', 'Q1394', 'Q855', 'Q5816', 'Q23559', 'Q19878', 'Q7318', 'Q56226', 'Q1316', 'Q2866', 'Q41749', 'Q28085', 'Q101886',
+            'Q296054', 'Q154346'],
+        architektura: ['Q4392418'], mytologie: ['Q43963'],
         geologie: ['Q109391', 'Q8502', 'Q54050', 'Q39816', 'Q46831', 'Q75520', 'Q623319', 'Q2042028', 'Q80026',
             'Q7944', 'Q8070', 'Q169358', 'Q204324', 'Q211302', 'Q177380'],
-        zemepis: ['Q7341'], technika: ['Q75', 'Q114295', 'Q862589', 'Q215419'], literatura: ['Q214132']
+        zemepis: ['Q7341', 'Q1706629'], technika: ['Q75', 'Q114295', 'Q862589', 'Q215419'], literatura: ['Q214132']
     }).flatMap(([topic, ids]) => ids.map(q => `${topic}:${q}`)));
     // Věci bez otázky na údaj: údaj je sporný (parní stroj, nástup Petra Velikého), má dvě správné odpovědi (stejný námět malovalo víc
     // malířů) nebo je zastaralý
