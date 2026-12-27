@@ -225,9 +225,17 @@ test('Časové souvislosti v prohlížeči', { skip: !chromium && 'Playwright ne
         for (let i = 0; i < 24; i += 4) sets.push(names.slice(i, i + 4));
         for (let i = 0; i < 8; i += 4) sets.push(details.slice(i, i + 4));
         for (const [width, height, colorScheme] of [[360, 640, 'light'], [320, 568, 'dark'], [390, 780, 'light']]) {
-            const { context, tab, problems } = await open({ width, height, colorScheme, topic: 'literatura', categories: ['spisovatele'], force: 'born' });
+            // Obrázky jsou u všech čtyř možností, nebo u žádné: když vylosovaná otázka obrázky nemá, otevře se jiná
+            let opened = null;
+            for (let i = 0; i < 6; i++) {
+                opened = await open({ width, height, colorScheme, topic: 'literatura', categories: ['spisovatele'], force: 'born' });
+                if (await opened.tab.locator('[data-time-choices] [data-time-photo]').count() === 4) break;
+                await opened.context.close();
+                opened = null;
+            }
+            assert.ok(opened, 'otázka s obrázky');
+            const { context, tab, problems } = opened;
             const { data } = await session(tab);
-            assert.ok(await tab.locator('[data-time-choices] [data-time-photo]').count() === 4, 'otázka s obrázky');
             for (const [number, set] of sets.entries()) {
                 const look = await tab.evaluate((choices) => {
                     const boxes = [...document.querySelectorAll('[data-time-choices] [data-choice-text]')];
