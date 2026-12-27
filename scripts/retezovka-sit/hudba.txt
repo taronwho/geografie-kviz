@@ -425,7 +425,7 @@ Basová kytara = Paul McCartney; Sting; Flea; Gene Simmons
 Akordeon = Jaromír Nohavica
 Klarinet = Benny Goodman
 ## nastrojzeme
-Dudy = *Skotsko
+Dudy = *Skotsko@zeme
 Balalajka = *Rusko
 Didžeridu = *Austrálie
 Sitár = *Indie

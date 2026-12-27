@@ -135,7 +135,7 @@ Knihy džunglí = *Chlapec vychovaný vlky
 Robinson Crusoe = *Trosečník na pustém ostrově
 Důmyslný rytíř Don Quijote = *Boj s větrnými mlýny
 Gulliverovy cesty = *Země malých a obřích lidí
-Karlík a továrna na čokoládu = *Zlatý kupon v obalu
+Karlík a továrna na čokoládu@kniha = *Zlatý kupon v obalu
 Farma zvířat = *Všechna zvířata jsou si rovna, ale některá jsou si rovnější
 1984 = *Velký bratr tě sleduje
 R.U.R. = *Slovo robot
@@ -151,7 +151,7 @@ Osudy dobrého vojáka Švejka = *Tak nám zabili Ferdinanda
 Hrabě Monte Cristo = *Útěk z pevnosti If
 Válka s Mloky = *Obchod s mořskými tvory, který se zvrtne
 Bílá nemoc = *Doktor Galén a lék výměnou za mír
-Havran = Nikdy víc
+Havran@kniha = Nikdy víc
 Oliver Twist = *Sirotek mezi londýnskými zloději
 ## pribeh cz
 Včelí medvídci = *Čmelda a Brumda

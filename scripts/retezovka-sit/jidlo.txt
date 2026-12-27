@@ -140,7 +140,7 @@ Burčák = *Nedokvašený mošt
 ## koktejl
 Mojito = *Máta a limetka
 Piña colada = *Kokos a ananas
-Margarita = *Tequila
+Margarita = *Tequila@jidlo
 Cuba Libre = *Rum a cola
 Bloody Mary = *Vodka a rajčatová šťáva
 Aperol Spritz = *Prosecco a hořký oranžový likér
@@ -177,3 +177,23 @@ Brno = *Starobrno
 Praha = *Staropramen
 Prostějov = *Starorežná
 Krnov = *Kofola
+## zaklad
+// Hlavní surovina (rozcestník): u jídla jen jedna, sporné s „+“
+Rýže = *Sushi; *Risotto; *Saké; *Paella; +Dolmades; +Kari; +Bibimbap; +Závitky v rýžovém papíru; +Nasi goreng; +Pho
+Brambory = *Hranolky; *Bramborák; *Gnocchi; *Tortilla de patatas; +Vodka; *Halušky; Raclette; +Fish and chips; +Bryndzové halušky; *Kulajda; +Chipsy
+Kukuřice = *Popcorn; *Polenta; *Cornflakes; Nachos; Tacos; +Tortilla; Bourbon; +Arepa; +Burrito; +Enchilada; +Quesadilla
+Mouka = *Špagety; *Pizza; *Bageta; *Croissant; *Lasagne; *Pretzel; +Ravioli; +Tortellini; +Cannelloni; +Palačinky; +Trdelník; +Knedlík; +Quiche; +Donut; +Strudl; +Pita; +Naan; +Vafle; +Štrúdl; +Croissant; +Ramen; +Jarní závitky; +Pelmeně; +Pirohy; +Empanada; +Churros; +Dim sum; +Halušky; +Gnocchi; +Kuskus; +Bulgur; +Tempura; +Fish and chips; +Perník; +Buchta; +Medovník; +Sachrův dort
+Mléko = *Mozzarella; *Camembert; *Parmezán; *Eidam; *Feta; *Gouda; *Roquefort; *Ementál; *Bryndza; Brie; Halloumi; Oštiepok; Skyr; Kefír; Oscypek; +Olomoucké tvarůžky; +Fondue; +Tiramisu; +Panna cotta; +Crème brûlée; +Béchamel; +Cheesecake; +Lassí; +Paneer; +Tzatziki; +Žinčica; +Korbáčiky; +Raclette; +Dulce de leche; +Baileys
+Hovězí maso = *Hamburger; *Svíčková na smetaně; *Tatarský biftek; *Boeuf Stroganoff; Carpaccio; Asado; +Guláš; +Chilli con carne; +Pho; +Hot dog; +Ragú; +Lasagne; +Čevapčiči; +Kebab; +Burrito; +Tacos; +Bulgogi; +Musaka
+Vepřové maso = *Pražská šunka; *Prosciutto; *Jamón serrano; *Moravský vrabec; *Knedlo vepřo zelo; Jitrnice; +Chorizo; +Mortadella; +Uherský salám; +Hot dog; +Guláš; +Bavorská bílá klobása; +Čevapčiči; +Schnitzel; +Vídeňský řízek; +Dim sum; +Ramen; +Feijoada
+Ryby = *Kaviár; *Surströmming; *Fish and chips; *Bacalhau; +Sushi; +Halászlé; +Ceviche; +Bujabéza; +Paella; +Miso; +Tempura; +Smørrebrød; +Pad thai; Zavináč
+Rajčata = *Kečup; *Gazpacho; +Lečo; +Pizza; +Ratatouille; +Caprese; +Salsa; +Bloody Mary; +Šopský salát; +Špagety; +Lasagne; +Chilli con carne; +Tabbouleh; +Guláš; +Ajvar
+Luštěniny = *Hummus; *Falafel; *Tofu; *Sójová omáčka; Tempeh; +Miso; +Feijoada; +Chilli con carne; +Burrito; +Edamame; +Dal
+Hrozny = *Víno; *Šampaňské; *Koňak; *Burčák; *Rozinky; Grappa; Brandy; +Sangria; +Metaxa; Prosecco; +Retsina; +Vermut; +Portské víno; +Pálavské víno; +Pisco; +Ouzo; +Vinný střik; +Svařené víno; +Rakija
+Ječmen = *Pivo; *Whisky; *Skotská whisky; +Pilsner Urquell; +Budějovický Budvar; +Guinness; +Radegast; +Kozel; +Vodka; +Gin; +Kvas; +Ovar
+Zelí = *Kimči; *Kysané zelí; *Boršč; +Knedlo vepřo zelo; +Coleslaw; +Jarní závitky; +Kyselo; +Sarma; +Bigos; +Šči
+Vejce = *Majonéza; *Vaječný koňak; *Omeleta; +Crème brûlée; +Špagety carbonara; +Quiche; +Tatarský biftek; +Tortilla de patatas; +Tiramisu; +Makronka; +Šakšuka; +Anglická snídaně; +Pavlova; +Ramen; +Kulajda; +Palačinky; +Béarnská omáčka
+Ovoce = *Marmeláda; *Slivovice; *Džus; Cider; Kirsch; +Víno; +Sangria; +Povidla; +Čatní; +Jablečný závin; +Rakija; +Calvados; +Smoothie
+Kakao = *Čokoláda; *Brownies; *Nutella; *Sachrův dort; +Pralinky; +Toblerone; +Horalky; +Mozartova koule; +Tiramisu; +Makronka; +Profiterolky
+Med = *Medovina; *Perník; *Medovník; +Baklava; +Turecký med; +Marlenka
+Cukrová třtina = *Rum; Cachaça; +Mojito; +Cuba Libre; +Piña colada; +Caipirinha

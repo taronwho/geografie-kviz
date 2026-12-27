@@ -223,7 +223,7 @@ Kolumbie = *Smaragd
 Česko = *Vltavín
 Austrálie = *Opál
 Afghánistán = Lapis lazuli
-Baltské pobřeží = *Jantar
+Baltské pobřeží@misto = *Jantar
 ## kamenpuvod
 Jantar = *Zkamenělá pryskyřice
 Perla = *Mlži a škeble
@@ -338,4 +338,4 @@ Heraldika = *Erby
 Vexilologie = Vlajky
 Hydrologie = Voda v krajině
 Kynologie = *Psi
-Enologie = Víno
+Enologie = Víno@pojem
