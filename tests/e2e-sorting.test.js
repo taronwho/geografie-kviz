@@ -160,6 +160,7 @@ test('Seřaď to: úvod, Řazení dne, přesuny, kontrola, výsledek a volná hr
     assert.equal(after[3], before[0]);
     // Přetažení myší z 1. na 4. místo (karty mezi se posunou nahoru)
     before = after;
+    await fits(tab); // až karty z minulého přesunu dojedou, jinak myš na vytíženém počítači chytí místo mezi nimi
     const from = await tab.$('[data-sort-card][data-pos="0"]');
     const to = await tab.$('[data-sort-card][data-pos="3"]');
     const a = await from.boundingBox();
