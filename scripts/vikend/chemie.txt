@@ -65,7 +65,7 @@ co|1|Ze kterého stromu je korek?|Z dubu|Z borovice|Z břízy|Z buku|Kůra se lo
 co|1|Který kluzký plast pokrývá pánve, na které se nic nepřichytí?|Teflon|Kevlar|Nylon|Polystyren|Objevil ho náhodou americký chemik Roy Plunkett, když zkoumal plyny pro ledničky.|Teflon|Říká se tak i politikům, na kterých nic neulpí.
 co|1|Co je uvnitř železobetonu?|Ocelové pruty|Železné piliny|Rezavé plechy|Kovové kuličky|Beton dobře snáší tlak a ocel zase tah, proto si skvěle pomáhají.|Železobeton|Občas trčí ze zbořených domů.
 vetrelec|1|Který z těchto materiálů se nevyrábí z ropy?|Papír|Polystyren|Nylon|PVC|Vyrábí se ze dřeva. Vynalezli ho v Číně asi před dvěma tisíci let.|Papír|Píše se na něj.
-co|2|Které vlákno je v neprůstřelných vestách?|Kevlar|Silon|Len|Akryl|Vynalezla ho v roce 1965 americká chemička Stephanie Kwoleková. Při stejné hmotnosti je pětkrát pevnější než ocel.|Kevlar|Začíná na písmeno K.
+co|2|Které vlákno je v neprůstřelných vestách?|Kevlar|Silon|Len|Akryl|Vynalezla ho v roce 1965 americká chemička Stephanie Kwoleková. Při stejné hmotnosti je pětkrát pevnější než ocel.|Kevlar|Je žluté a dělají se z něj i rukavice proti pořezání.
 kde|2|Ze kterého českého města pochází trhavina Semtex?|Z Pardubic|Z Plzně|Z Ústí nad Labem|Z Olomouce|Vyrábí se v místní čtvrti Semtín, odtud má i jméno.|Semtex|Peče se tam slavný perník.
 jak|2|Jak se získává přírodní kaučuk?|Nařízne se kůra stromu|Vaří se z rybích kostí|Vykopává se ze země|Lisuje se ze semen|Bílá šťáva kaučukovníku pak kape do misky. Strom pochází z Brazílie, dnes roste hlavně v Asii.|Kaučuk|Šťáva připomíná mléko.
 co|2|Které umělé vlákno vynalezl Otto Wichterle?|Silon|Kevlar|Nylon|Viskózu|S kolegy ho vyvinul za války tajně v Baťových laboratořích ve Zlíně.|-|Dělaly se z něj hlavně punčochy.
@@ -84,14 +84,14 @@ jak|1|Co udělá malý kousek sodíku ve vodě?|Prudce hoří|Zmrzne|Klesne ke d
 slovo|2|Jak se říká přeměně pevné látky rovnou v plyn?|Sublimace|Kondenzace|Destilace|Krystalizace|Díky tomu uschne prádlo na šňůře, i když mrzne.|Sublimace|Dělá to suchý led.
 co|2|Co vznikne, když se voda rozloží elektrickým proudem?|Vodík a kyslík|Dusík a kyslík|Vodík a uhlík|Kyslík a chlor|Prvního plynu je objemem dvakrát víc než druhého. Říká se tomu elektrolýza.|Elektrolýza|Napoví vzorec H₂O.
 co|2|Jakou barvu dá plameni kuchyňská sůl?|Žlutou|Zelenou|Fialovou|Modrou|Způsobuje to sodík. Měď barví plamen zeleně a stroncium červeně, čehož využívají ohňostroje.|Chlorid sodný|Podobně svítily staré pouliční lampy.
-slovo|2|Jak se říká látce, která reakci zrychlí, ale sama se nespotřebuje?|Katalyzátor|Rozpouštědlo|Indikátor|Izotop|V autě pomáhá měnit jedovaté výfukové plyny na méně škodlivé.|-|Je pod každým novějším autem.
+slovo|2|Jak se říká látce, která reakci zrychlí, ale sama se nespotřebuje?|Katalyzátor|Rozpouštědlo|Indikátor|Izotop|V autě pomáhá měnit jedovaté výfukové plyny na méně škodlivé.|-|Je ve výfuku každého novějšího auta na benzin.
 jak|1|Podle čeho odděluje kapaliny destilace?|Podle teploty varu|Podle barvy|Podle chuti|Podle ceny|Ta, která vře dřív, se vypaří a v chladiči znovu zkapalní. Tak se získává líh i benzin.|Destilace|Kapaliny se přitom zahřívají.
 rada|2|Seřaď od nejnižší teploty varu|Látky podle toho, kdy se začnou vařit|Dusík=−196 °C|Ethanol=78 °C|Voda=100 °C|Rtuť=357 °C
 
 ## objevy | Slavní chemici a objevy
 nazev: Michael Faraday; John Dalton
 kdo|1|Kdo dostal jako jediný Nobelovu cenu za fyziku i za chemii?|Marie Curie-Skłodowska|Albert Einstein|Linus Pauling|Louis Pasteur|Její zápisníky jsou dodnes radioaktivní a čtenáři v knihovně musí podepsat, že to vědí.|Marie Curie-Skłodowská|Narodila se ve Varšavě.
-co|1|Co vyrobil Otto Wichterle doma o Vánocích 1961 na stroji ze stavebnice Merkur?|Kontaktní čočky|Umělé srdce|Naslouchadlo|Hodinky|Stroj poháněl motorek z gramofonu. Vynález pak nosily miliony lidí na celém světě.|-|Nosí se přímo na oku.
+co|1|Co vyrobil Otto Wichterle doma o Vánocích 1961 na stroji ze stavebnice Merkur?|Kontaktní čočky|Umělé srdce|Naslouchadlo|Hodinky|Stroj pohánělo dynamo z jízdního kola, později motorek z gramofonu. Vynález pak nosily miliony lidí na celém světě.|-|Nosí se přímo na oku.
 kdo|1|Kdo vytvořil očkování proti vzteklině?|Louis Pasteur|Robert Koch|Alexander Fleming|Alfred Nobel|V roce 1885 jím zachránil devítiletého chlapce, kterého pokousal pes.|Louis Pasteur|Jmenuje se po něm i úprava mléka teplem.
 jak|1|Díky čemu objevil Alexander Fleming penicilin?|Díky plísni v misce|Díky hadímu jedu|Díky pavučině|Díky mořské vodě|Po návratu z dovolené v roce 1928 si všiml, že kolem ní zmizely všechny bakterie.|Penicilin|Zapomněl před odjezdem umýt nádobí v laboratoři.
 co|1|Co chtěli alchymisté získat pomocí kamene mudrců?|Zlato|Diamanty|Víno|Střelný prach|Na dvoře Rudolfa II. v Praze jich pracovaly desítky. Kámen měl také prodlužovat život.|Kámen mudrců|Je to drahý kov.

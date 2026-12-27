@@ -21,14 +21,14 @@ kdy|1|Ve kterém roce se potopil Titanic?|1912|1898|1905|1921|Narazil do ledovce
 kdo|1|Kteří bratři jako první vzlétli s motorovým letadlem?|Wrightové|Montgolfierové|Lumièrové|Grimmové|V roce 1903 trval první let v Severní Karolíně jen 12 sekund. Do té doby opravovali jízdní kola.|-|Byli to Američané Orville a Wilbur.
 kde|1|Do kterého města jezdil z Paříže slavný Orient Express?|Do Istanbulu|Do Moskvy|Do Káhiry|Do Lisabonu|Poprvé vyjel v roce 1883. Agatha Christie do něj umístila vraždu, kterou řeší Hercule Poirot.|Orient Express|Leží na dvou světadílech.
 co|1|Jakou barvu má černá skříňka v letadle?|Oranžovou|Černou|Modrou|Bílou|Díky ní se po nehodě lépe hledá. Nahrává hlasy pilotů i údaje o letu.|-|V troskách musí být dobře vidět.
-proc|1|Proč se ocelová loď nepotopí?|Vytlačí dost vody|Je plná plynu|Nese ji mořský proud|Ocel je lehčí než voda|Trup je dutý, takže celá loď i se vzduchem uvnitř je lehčí než voda, kterou vytlačí. Popsal to už Archimédes.|-|Souvisí to s Archimédovým zákonem.
+proc|1|Proč se ocelová loď nepotopí?|Vytlačí dost vody|Je plná plynu|Nese ji mořský proud|Ocel je lehčí než voda|Trup je dutý, takže celá loď i se vzduchem uvnitř je lehčí než stejný objem vody. Popsal to už Archimédés.|-|Souvisí to s Archimédovým zákonem.
 co|2|Na čem se vznáší vlak maglev v Šanghaji?|Na magnetickém poli|Na páře|Na vodě|Na proudu vzduchu|Kolejí se nedotýká, proto může jet přes 400 kilometrů za hodinu.|Maglev v Šanghaji|Stejná síla drží obrázky na lednici.
 pravda|2|Co znamenají písmena SOS?|Nic, jen se snadno vysílají|Naše loď se potápí|Zavolejte lékaře|Pozor, bouřka|V morseovce jsou to tři tečky, tři čárky a tři tečky. Výklad Zachraňte naše duše si lidé vymysleli až potom.|-|Jde o tři tečky, tři čárky a tři tečky.
 nej|2|Které dopravní letadlo pojme nejvíc cestujících?|Airbus A380|Boeing 747|Concorde|Boeing 737|Vejde se do něj až 850 lidí ve dvou patrech po celé délce. Vyrábělo se do roku 2021.|Airbus A380|Má dvě patra po celé délce trupu.
 kolik|2|Jak dlouho letěl Concorde z Paříže do New Yorku?|Asi 3 a půl hodiny|Asi hodinu|Asi 6 hodin|Asi 8 hodin|Letěl dvakrát rychleji než zvuk. Běžnému letadlu to trvá přes osm hodin.|Concorde|Letěl dvakrát rychleji než zvuk.
 kde|2|Která města spojila koněspřežka dostavěná v roce 1832?|Budějovice a Linec|Prahu a Plzeň|Brno a Vídeň|Ostravu a Krakov|Vozila hlavně sůl z Rakouska. Patřila k prvním veřejným železnicím na evropské pevnině.|-|Jedno z nich leží v Rakousku na Dunaji.
 kdo|2|Kdo jako první sám přeletěl Atlantik bez zastávky?|Charles Lindbergh|Louis Blériot|Jan Kašpar|Neil Armstrong|V květnu 1927 letěl z New Yorku do Paříže přes 33 hodin a celou dobu nespal.|Spirit of St. Louis|Byl to Američan a jeho syna později unesli.
-rada|2|Seřaď od nejstarší|Slavné stroje podle roku slavné cesty|Santa María=1492|Lokomotiva Rocket@Rocket=1829|Kon-Tiki=1947|Boeing 747=1969
+rada|2|Seřaď od nejstarší|Dopravní prostředky podle roku slavné cesty|Santa María=1492|Lokomotiva Rocket@Rocket=1829|Kon-Tiki=1947|Boeing 747=1969
 
 ## vynalezci | Vynálezci
 nazev: Thomas Alva Edison; Bill Gates; Johannes Gutenberg; Gustave Eiffel; Karl Benz; Emil Škoda; Henry Ford; Václav Laurin
@@ -41,8 +41,8 @@ kdy|1|Který z těchto vynálezů vznikl jako poslední?|Internet|Telefon|Parní
 kdo|2|Kdo postavil první elektrickou tramvaj v Praze?|František Křižík|Emil Kolben|Josef Ressel|Emil Škoda|Jezdila od roku 1891 na Letné. Proslavil se i obloukovou lampou a světelnou fontánou.|František Křižík|Má po něm jméno fontána na pražském Výstavišti.
 co|2|Čím byl povoláním Ernő Rubik, autor slavné kostky?|Architektem|Kouzelníkem|Hodinářem|Pilotem|Kostku vymyslel v roce 1974 v Budapešti jako pomůcku pro studenty. Sám ji poprvé skládal měsíc.|Ernő Rubik|Navrhoval domy.
 kolik|2|Kolik patentů získal v USA Thomas Alva Edison?|Přes tisíc|Asi deset|Asi sto|Asi tři sta|Přesně jich bylo 1 093. Pracoval pro něj ale celý tým lidí v první průmyslové laboratoři na světě.|Thomas Alva Edison|Znamenalo by to jeden patent každé dva týdny po čtyřicet let.
-kde|2|Ve kterém městě vytiskl Johannes Gutenberg svou Bibli?|V Mohuči|V Norimberku|V Lipsku|Ve Vídni|Tiskl ji v 50. letech 15. století jednotlivými kovovými písmeny. Dochovalo se jen asi 49 kusů.|Johannes Gutenberg|Leží na Rýně a začíná na M.
-vetrelec|2|Který z nich se nenarodil v českých zemích?|Nikola Tesla|Otto Wichterle|František Křižík|Viktor Kaplan|Narodil se v dnešním Chorvatsku, studoval i v Praze a proslavil se v USA. Kaplan má jméno po turbíně z Brna.|-|Jmenuje se po něm značka elektromobilů.
+kde|2|Ve kterém městě vytiskl Johannes Gutenberg svou Bibli?|V Mohuči|V Norimberku|V Lipsku|Ve Vídni|Tiskl ji v 50. letech 15. století jednotlivými kovovými písmeny. Dochovalo se jen asi 49 kusů.|Johannes Gutenberg|Leží na Rýně nedaleko Frankfurtu.
+vetrelec|2|Který z nich se nenarodil v českých zemích?|Nikola Tesla|Otto Wichterle|František Křižík|Emil Kolben|Narodil se v dnešním Chorvatsku, studoval i v Praze a proslavil se v USA. Wichterle byl z Prostějova, Křižík z Plánice a Kolben ze Strančic.|-|Jmenuje se po něm značka elektromobilů.
 rada|2|Seřaď od nejstaršího|Vynálezci podle roku narození|Johannes Gutenberg=kolem 1400|Alexander Graham Bell=1847|Henry Ford=1863|Bill Gates=1955
 
 ## pocitace | Počítače a internet
@@ -50,7 +50,7 @@ nazev 3: Walkman; Game Boy; Tamagoči; Nokia 3310; iPad; Disketa; Commodore 64
 maker: PlayStation 5; Macintosh; Android; ChatGPT
 co|1|Ze které ryby se dělá zavináč, podle něhož se jmenuje znak @?|Ze sledě|Z kapra|Z lososa|Z tuňáka|Rolka na párátku připomíná tvar znaku. V jiných zemích v něm vidí opici, šneka nebo myš.|-|Je to stříbrná mořská ryba.
 kolik|1|Kolik bitů má jeden bajt?|Osm|Dva|Deset|Šestnáct|Vznikne z nich 256 různých kombinací nul a jedniček, dost na jedno písmeno.|-|Stejně jako má pavouk nohou.
-kdo|1|Kdo založil Facebook?|Mark Zuckerberg|Bill Gates|Elon Musk|Jeff Bezos|Spustil ho v roce 2004 jako devatenáctiletý student Harvardu. Příběh vypráví film Sociální síť.|Facebook|Křestní jméno má Mark.
+kdo|1|Kdo založil Facebook?|Mark Zuckerberg|Bill Gates|Elon Musk|Jeff Bezos|Spustil ho v roce 2004 jako devatenáctiletý student Harvardu. Příběh vypráví film Sociální síť.|Facebook|Jeho firma se dnes jmenuje Meta.
 kde|1|Ze které země pochází antivirus Avast?|Z Česka|Z Ruska|Z Německa|Z Finska|Firma vznikla ještě před listopadem 1989. V Brně zase vznikl konkurenční antivirus AVG.|-|Jeho autoři mluvili česky.
 co|1|Které zvíře je maskotem Linuxu?|Tučňák|Liška|Slon|Had|Jmenuje se Tux. Liška patří prohlížeči Firefox a slon programu PHP.|Linux|Umí plavat, ale neumí létat.
 co|1|Ze kterých číslic se skládá dvojková soustava?|Z nuly a jedničky|Z jedničky a dvojky|Ze dvojky a čtyřky|Z nuly a dvojky|Počítač pozná jen dva stavy, zapnuto a vypnuto. Číslo pět se v ní píše 101.|-|Stačí ti na ni obyčejný vypínač.
@@ -64,11 +64,11 @@ rada|2|Seřaď od nejstarší|Internetové služby podle roku spuštění|Vyhled
 ## firmy | Značky a firmy
 location: Nokia; Samsung; Philips; Lenovo; Nintendo; Bosch
 nazev 2: Zetor; ČKD
-kde|1|Ve kterém městě vybudoval Tomáš Baťa svou obuvnickou říši?|Ve Zlíně|V Jihlavě|V Pardubicích|V Olomouci|Jeho kancelář byla ve výtahu mrakodrapu, tu si ale nechal postavit až bratr Jan Antonín.|Tomáš Baťa|Město se později jmenovalo Gottwaldov.
+kde|1|Ve kterém městě vybudoval Tomáš Baťa svou obuvnickou říši?|Ve Zlíně|V Jihlavě|V Pardubicích|V Olomouci|Firma začínala v roce 1894 a boty prodávala po celém světě. Kancelář ve výtahu mrakodrapu si nechal postavit až jeho nevlastní bratr Jan Antonín.|Tomáš Baťa|Město se později jmenovalo Gottwaldov.
 kdo|1|Kdo jako šéf Applu představil první iPhone?|Steve Jobs|Bill Gates|Elon Musk|Tim Cook|Stalo se to v roce 2007 v San Francisku. Na pódium chodil v černém roláku a džínách.|Steve Jobs|Na pódium chodil v černém roláku.
 co|1|Co vyrábí firma Koh-i-noor z Českých Budějovic?|Tužky|Klavíry|Boty|Porcelán|Jméno má po slavném indickém diamantu. Diamant i tuha jsou totiž ze stejného prvku, uhlíku.|-|Najdeš je v každém penálu.
 dvojice|1|Která dvojice firmy a výrobku k sobě patří?|Zetor a traktory|Petrof a letadla|Tatra a klavíry|Aero a boty|Petrof z Hradce Králové vyrábí klavíry, Tatra nákladní auta a Aero letadla.|Zetor|Potkáš je hlavně na poli.
-nej|1|Který obchodní dům s nábytkem je největší na světě?|IKEA|Jysk|XXXLutz|Asko|První obchod otevřela ve Švédsku v roce 1958. Výrobky mají místo čísel švédská jména.|-|Prodává i masové kuličky.
+nej|1|Který prodejce nábytku je největší na světě?|IKEA|Jysk|XXXLutz|Asko|První obchod otevřela ve Švédsku v roce 1958. Výrobky mají místo čísel švédská jména.|-|Prodává i masové kuličky.
 slovo|1|Co znamená dánské Leg godt, z něhož vznikl název Lego?|Hraj si dobře|Malá kostka|Barevný dům|Pevné spojení|Firma začínala dřevěnými hračkami. Plastové kostky, které drží u sebe, prodává od roku 1958.|-|Právě to se s kostkami dělá.
 co|2|Co říká šipka ve znaku Amazonu?|Mají vše od A do Z|Doručí do rána|Zboží jede doprava|Ceny jdou nahoru|Vede od prvního písmene k písmenu Z a zároveň vypadá jako úsměv.|-|Sleduj, u kterých písmen šipka začíná a končí.
 co|2|Co vyrábělo Nintendo, když v roce 1889 vzniklo?|Hrací karty|Vysavače|Nudle|Hodinky|Hry pro televizi přišly až v 70. letech. Mario se poprvé objevil v roce 1981 a byl to tesař.|Nintendo|Hraje se s nimi třeba prší.
@@ -85,9 +85,9 @@ co|1|Které oceány spojuje Panamský průplav?|Atlantský a Tichý|Indický a T
 kolik|1|Kolik linek mělo pražské metro v roce 2026?|Tři|Dvě|Čtyři|Pět|Mají písmena A, B a C. Čtvrtá linka D se staví na jihu města.|Metro v Praze|Označují je první písmena abecedy.
 proc|1|Proč má věžový jeřáb na krátkém rameni betonové bloky?|Vyvažují břemeno|Zahřívají motor|Tlumí hluk|Chrání před bleskem|Bez protizávaží by se jeřáb převrátil. Funguje to stejně jako houpačka na hřišti.|Jeřáb|Vzpomeň si na houpačku se dvěma sedátky.
 nej|2|Která elektrárna na světě má největší výkon?|Tři soutěsky|Hooverova přehrada|Temelín|Asuánská přehrada|Vodní dílo na čínské řece Jang-c’-ťiang má výkon jako deset Temelínů. Kvůli stavbě se přestěhovalo přes milion lidí.|-|Stojí v Číně.
-co|2|Co dělá v noci přečerpávací elektrárna Dlouhé stráně?|Čerpá vodu nahoru|Vypouští horní jezero|Pálí uhlí|Větrá tunely|Spotřebuje tím levný noční proud. Ve dne vodu pustí zpět a vyrobí elektřinu, když je jí nejvíc třeba.|-|Připravuje si zásobu na den.
+co|2|Co dělá v noci přečerpávací elektrárna Dlouhé stráně?|Čerpá vodu nahoru|Vypouští horní jezero|Pálí uhlí|Větrá tunely|Spotřebuje tím levný přebytečný proud. Ve dne vodu pustí zpět a vyrobí elektřinu, když je jí nejvíc třeba.|-|Připravuje si zásobu na den.
 kde|2|Kde se v 27 kilometrů dlouhém tunelu urychlují částice?|U Ženevy|U Vídně|U Paříže|U Bruselu|Tunel laboratoře CERN leží sto metrů pod zemí na hranici Švýcarska a Francie. V roce 2012 tu objevili Higgsův boson.|-|Je to město u jezera ve Švýcarsku.
 co|2|Který stroj razil v Praze nové tunely metra pro linku A?|Razicí štít|Parní bagr|Buldozer|Beranidlo|Dva stroje dostaly jména Tonda a Adéla. Hlava se otáčí a za ní se hned skládají betonové díly.|-|Má tvar obří válcové frézy.
 slovo|2|Jak se říká zařízení, které přemístí loď mezi dvěma hladinami?|Zdymadlo|Molo|Vodojem|Lávka|Loď vpluje do komory, vrata se zavřou a voda se napustí nebo vypustí. Největší zvedají lodě o desítky metrů.|-|Na Vltavě jich proplouvá výletní parník hned několik.
-vetrelec|2|Která z těchto elektráren není jaderná?|Chvaletice|Dukovany|Fukušima|Záporožská|Stojí u Labe a pálí se v ní hnědé uhlí. Má jeden z nejvyšších komínů v Česku.|Elektrárna Chvaletice|Spaluje hnědé uhlí.
+vetrelec|2|Která z těchto elektráren není jaderná?|Chvaletice|Dukovany|Fukušima|Záporožská|Postavili ji u Labe na spalování hnědého uhlí. Její třistametrový komín patří k nejvyšším v Česku.|Elektrárna Chvaletice|Stavěla se na hnědé uhlí.
 rada|2|Seřaď od nejstaršího|Stavby podle roku otevření|Metro v Londýně=1863|Metro v Moskvě=1935|Metro v Praze=1974|Letiště Istanbul=2018

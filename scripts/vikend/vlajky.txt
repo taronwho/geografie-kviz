@@ -23,7 +23,7 @@ slovo|2|Podle čeho dostal jméno dolar?|Podle tolarů z Jáchymova|Podle města
 co|2|Co je nakresleno na eurových bankovkách?|Okna, brány a mosty|Hlavy států|Zvířata a rostliny|Slavní vynálezci|Každá hodnota ukazuje stavební sloh jiné doby. Stavby jsou vymyšlené, aby se nikdo necítil opomenutý.|Euro|Jsou to stavby, které spojují a otevírají cestu.
 kdy|2|Ve kterém roce se lidé v Evropě dostali k prvním eurovým bankovkám?|2002|1993|1998|2008|Bezhotovostně se eurem platilo už od roku 1999. Mince a bankovky přišly o tři roky později.|Euro|Bylo to krátce po začátku nového tisíciletí.
 kde|2|Která země platila před zavedením eura markou?|Německo|Rakousko|Belgie|Portugalsko|Marka platila do konce roku 2001. Německá centrální banka staré marky vymění za eura dodnes.|Německá marka|Je to náš největší soused.
-jak|2|Jak se říká vědě a sběratelství, které se zabývá mincemi?|Numismatika|Filatelie|Heraldika|Kartografie|Filatelisté sbírají známky a heraldika zkoumá erby. Slovo numismatika pochází z řeckého výrazu pro minci.|Pražský groš|Není to sbírání známek ani nauka o erbech.
+jak|2|Jak se říká vědě o mincích a také jejich sbírání?|Numismatika|Filatelie|Heraldika|Kartografie|Filatelisté sbírají známky a heraldika zkoumá erby. Slovo numismatika pochází z řeckého výrazu pro minci.|Pražský groš|Není to sbírání známek ani nauka o erbech.
 rada|2|Seřaď od nejnižší hodnoty|České bankovky podle toho, kdo na nich je|Karel IV.@Koruna česká=100 Kč|Božena Němcová=500 Kč|František Palacký=1 000 Kč|Ema Destinnová=2 000 Kč
 
 ## asie | Vlajky Asie
@@ -31,9 +31,9 @@ nazev 3: vlajka/Turecko; vlajka/Jižní Korea; vlajka/Indie; vlajka/Vietnam; vla
 co|1|Co znázorňuje červený kruh na vlajce Japonska?|Slunce|Měsíc|Třešeň|Srdce|Japonci své zemi říkají Nihon, což se vykládá jako země, kde slunce vychází.|vlajka/Japonsko|Objevuje se každé ráno na východě.
 nej|1|Která země má jako jediná vlajku, která není obdélník ani čtverec?|Nepál|Bhútán|Srí Lanka|Mongolsko|Tvoří ji dva trojúhelníky nad sebou, které připomínají vrcholy Himálaje.|vlajka/Nepál|Leží v ní Mount Everest.
 co|1|Který strom je na vlajce Libanonu?|Cedr|Palma|Olivovník|Dub|Dřevo z něj vozili už stavitelé Šalamounova chrámu. Dnes roste v horách jen v několika hájích.|vlajka/Libanon|Je to jehličnan.
-kolik|1|Kolik hvězd je na vlajce Číny?|Pět|Jedna|Sedm|Padesát|Velká hvězda znamená komunistickou stranu a čtyři menší čínský lid.|vlajka/Čína|Jedna je velká a čtyři ji obklopují.
+kolik|1|Kolik hvězd je na vlajce Číny?|Pět|Jedna|Sedm|Padesát|Velká hvězda znamená komunistickou stranu a čtyři menší čínský lid.|vlajka/Čína|Stejně cípů má každá z nich.
 slovo|1|Jak se jmenuje šesticípá hvězda na vlajce Izraele?|Davidova|Betlémská|Šalamounova|Mojžíšova|Modré pruhy na vlajce připomínají židovský modlitební šál.|vlajka/Izrael|Jmenuje se po králi, který porazil Goliáše.
-co|2|Co je na vlajce Kambodže?|Chrám|Drak|Tygr|Lotosový květ|Je to Angkor Vat, největší náboženská stavba světa. Na vlajce má vidět tři věže z pěti.|vlajka/Kambodža|Je to stavba obrostlá džunglí.
+co|2|Co je na vlajce Kambodže?|Chrám|Drak|Tygr|Lotosový květ|Je to Angkor Vat, největší náboženská stavba světa. Na vlajce jsou vidět tři z jeho pěti věží.|vlajka/Kambodža|Je to stavba obrostlá džunglí.
 vetrelec|2|Která z těchto zemí nemá na vlajce půlměsíc?|Indonésie|Turecko|Pákistán|Malajsie|Nejlidnatější muslimská země světa má vlajku jen ze dvou vodorovných pruhů.|vlajka/Indonésie|Její vlajka vypadá jako obrácená polská.
 slovo|2|Co znamená arabský nápis na vlajce Saúdské Arábie?|Vyznání víry|Jméno krále|Název země|Přání míru|Kvůli němu se vlajka nikdy nestahuje na půl žerdi. Pod nápisem je meč.|vlajka/Saúdská Arábie|Souvisí s islámem.
 proc|2|Co vyjadřuje červenomodrý kruh na vlajce Jižní Koreje?|Rovnováhu protikladů|Zeměkouli|Východ slunce|Královskou pečeť|Jsou to jin a jang, dvě síly, které se doplňují. Skupiny čárek kolem znamenají nebe, zemi, vodu a oheň.|vlajka/Jižní Korea|Obě poloviny jsou stejně velké a zapadají do sebe.
@@ -43,7 +43,7 @@ rada|2|Seřaď od největšího státu|Asijské státy podle rozlohy|Čína@vlaj
 ## znaky | Znaky a symboly států
 nazev 2: znak/Chorvatsko; znak/Slovinsko; znak/Vatikán; znak/Maďarsko
 co|1|Co je ve velkém státním znaku Česka za Moravu?|Šachovaná orlice|Dvouocasý lev|Černý medvěd|Zlatý kříž|Čechy zastupuje lev a Slezsko černá orlice. Lev je ve znaku dvakrát.|znak/Česko|Má křídla a na peří červené a bílé čtverečky.
-co|1|Které zvíře je ve státním znaku Ruska?|Dvouhlavý orel|Medvěd|Lev|Vlk|Převzal ho car Ivan III. od Byzance. Medvěd je symbolem země jen neoficiálně.|znak/Rusko|Dívá se na obě strany.
+co|1|Které zvíře je ve státním znaku Ruska?|Dvouhlavý orel|Medvěd|Lev|Vlk|Převzal ho velkokníže Ivan III. od Byzance. Medvěd je symbolem země jen neoficiálně.|znak/Rusko|Dívá se na obě strany.
 proc|1|Proč podle oblíbeného výkladu drží znak Austrálie klokan a emu?|Skoro neumějí couvat|Jsou velmi chytří|Běhají nejrychleji|Nikdy nespí|Země s nimi tak jde jen vpřed. Ve volné přírodě obě zvířata jinde než v Austrálii a okolí nežijí.|vlajka/Austrálie|Země se má dívat jen dopředu.
 co|1|Který pták je ve znaku Spojených států?|Orel bělohlavý|Sokol|Krocan|Sova|V pařátech drží olivovou ratolest a třináct šípů. Zemi zastupuje od roku 1782.|znak/Spojené státy americké|Hlavu má bílou, i když není starý.
 co|1|Co je uprostřed slovenského znaku?|Dvojitý kříž|Dvouocasý lev|Orel|Koruna|Stojí na prostředním ze tří vrchů. Ty znamenají Tatry, Fatru a Matru, která dnes leží v Maďarsku.|znak/Slovensko|Má dvě příčná ramena.
@@ -82,8 +82,8 @@ rada|2|Seřaď od největšího státu|Státy Afriky a Oceánie podle rozlohy|Au
 
 ## cesko | Znaky českých měst a krajů
 nazev 2: Jablonec nad Nisou; Most; Kutná Hora
-co|1|Co je ve znaku Prahy?|Hradby s branou|Černá orlice|Kalich|Karlův most|Z brány vyčnívá ruka v brnění s mečem. Přibyla za to, že se Praha v roce 1648 ubránila Švédům.|cesko/Praha|Chránily město před nepřítelem.
-co|1|Které zvíře má ve znaku Jihlava?|Ježka|Medvěda|Kapra|Vlka|Německy se město jmenuje Iglau a slovo Igel znamená ježek. V druhé části znaku je český lev.|cesko/Jihlava|Má bodliny.
+co|1|Co je ve znaku Prahy?|Hradby s branou|Černá orlice|Kalich|Karlův most|Z brány vyčnívá ruka v brnění s mečem. Přibyla za to, že se Staré Město v roce 1648 ubránilo Švédům.|cesko/Praha|Chránily město před nepřítelem.
+co|1|Které zvíře má ve znaku Jihlava?|Ježka|Medvěda|Kapra|Vlka|Německy se město jmenuje Iglau a slovo Igel znamená ježek. Znak má čtyři pole, ve dvou je ježek a ve dvou český lev.|cesko/Jihlava|Má bodliny.
 co|1|Které zvíře má ve znaku Ostrava?|Koně|Medvěda|Orlici|Berana|Je bílý, má zlaté sedlo a v rohu nad ním je zlatá růže.|cesko/Ostrava|Dá se na něm jezdit.
 kolik|1|Kolik ocasů má český lev?|Dva|Jeden|Tři|Čtyři|Má i zlatou korunu a ve skoku stojí na zadních. Dřív měli Přemyslovci ve znaku černou plamennou orlici.|-|Jeden mu nestačil.
 slovo|2|Co znamenají písmena SPQO na znaku Olomouce?|Senát a lid olomoucký|Svatý Petr, patron Olomouce|Sláva, píle, odvaha|Svobodné panství olomoucké|Je to zkratka latinských slov Senatus Populusque Olomucensis. Řím má podobně zkratku SPQR.|cesko/Olomouc|Podobná písmena najdeš i na kanálech v Římě.
@@ -92,4 +92,4 @@ jak|2|Jak vypadá znak Brna?|Červené a bílé pruhy|Drak v řece|Zlatá věž|
 kdo|2|Kterému rodu patřila pětilistá růže ve znacích jihočeských měst?|Rožmberkům|Lobkovicům|Pernštejnům|Valdštejnům|Sídlili v Českém Krumlově a v Třeboni. Pernštejnové měli ve znaku zubří hlavu.|cesko/Český Krumlov|Posledním z nich byl Petr Vok.
 slovo|2|Které písmeno drží lev ve znaku Hradce Králové?|G|H|K|L|Co přesně znamená, není jisté. Snad jde o začátek starého jména města.|cesko/Hradec Králové|Není to první písmeno dnešního jména města.
 co|2|Co mají ve znaku Pardubice?|Přední půlku koně|Celého býka|Zlatý perník|Ryby v rybníku|Podle pověsti rytíř Ježek projížděl bránou Milána a padající mříž mu koně přesekla.|cesko/Pardubice|Zvíře v něm není celé.
-rada|2|Seřaď od nejlidnatějšího města|Krajská města podle počtu obyvatel|Praha@cesko/Praha=1,4 milionu|Brno@cesko/Brno=400 tisíc|Plzeň@cesko/Plzeň=185 tisíc|Zlín@cesko/Zlín=74 tisíc
+rada|2|Seřaď od nejlidnatějšího města|Krajská města podle počtu obyvatel|Praha@cesko/Praha=1,4 milionu|Brno@cesko/Brno=404 tisíc|Plzeň@cesko/Plzeň=188 tisíc|Zlín@cesko/Zlín=75 tisíc

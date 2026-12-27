@@ -10,9 +10,9 @@ proc|1|Proč měli husité na praporech kalich?|Chtěli přijímat víno|Vlastni
 co|1|Která česká vesnice byla vypálena v červnu 1942 po atentátu na Heydricha?|Lidice|Lány|Terezín|Hodslavice|Nacisté zastřelili muže a ženy odvlekli do koncentračního tábora. Po válce vesnice vyrostla kousek vedle znovu.|Vyhlazení Lidic|Leží nedaleko Kladna a je v ní velký památník.
 kolik|2|Kolik lidí bylo v roce 1621 popraveno na Staroměstském náměstí za povstání?|27|7|12|99|Byli to vůdci stavovského povstání proti Habsburkům. Místo dnes připomínají bílé kříže v dlažbě.|Bitva na Bílé hoře|Je to o tři víc než hodin v jednom dni.
 kde|2|Ve které bitvě padl český král Jan Lucemburský?|U Kresčaku|U Lipan|U Domažlic|U Chlumce|Zahynul ve Francii roku 1346, když bojoval proti Angličanům. Byl tehdy už slepý.|Jan Lucemburský|Nebylo to v Čechách, ale ve Francii.
-slovo|2|Jak se říkalo vyhození místodržících z okna Pražského hradu?|Defenestrace|Exkomunikace|Abdikace|Intronizace|Událost z roku 1618 začala třicetiletou válku. Vyhození pád přežili.|Pražská defenestrace (1618)|V tom slově se skrývá latinský výraz pro okno.
+slovo|2|Jak se říkalo vyhození místodržících z okna Pražského hradu?|Defenestrace|Exkomunikace|Abdikace|Intronizace|Událostí z roku 1618 začala třicetiletá válka. Vyhození pád přežili.|Pražská defenestrace (1618)|V tom slově se skrývá latinský výraz pro okno.
 kdo|2|Kdo byl československým prezidentem v době Mnichovské dohody?|Edvard Beneš|Emil Hácha|Klement Gottwald|Ludvík Svoboda|Krátce po dohodě odstoupil a odletěl do Londýna. Tam za války vedl exilovou vládu.|Edvard Beneš|Ve funkci vystřídal Masaryka.
-rada|2|Seřaď od nejstarší bitvy|Bitvy na našem území|Na Moravském poli@Bitva na Moravském poli=1278|U Lipan@Bitva u Lipan=1434|Na Bílé hoře@Bitva na Bílé hoře=1620|U Slavkova@Bitva u Slavkova=1805
+rada|2|Seřaď od nejstarší bitvy|Slavné bitvy českých dějin|Na Moravském poli@Bitva na Moravském poli=1278|U Lipan@Bitva u Lipan=1434|Na Bílé hoře@Bitva na Bílé hoře=1620|U Slavkova@Bitva u Slavkova=1805
 
 ## starovek | Starověk
 nazev: Bitva u Marathónu; Klínové písmo; Spartakus; Ramesse II.; Nefertiti
@@ -32,15 +32,15 @@ mapa: Bitva o Monte Cassino; Bitva o Berlín; Obléhání Leningradu
 nazev: Winston Churchill; Franklin Delano Roosevelt; Erwin Rommel; Protektorát Čechy a Morava
 kdy|1|Kterého dne začala druhá světová válka?|1. září 1939|15. března 1939|28. října 1918|8. května 1945|Německo toho dne přepadlo Polsko. O dva dny později mu vyhlásily válku Británie a Francie.|Invaze do Polska|Stejný den u nás obvykle začíná škola.
 kdo|1|Na koho spáchali v květnu 1942 atentát Jan Kubiš a Jozef Gabčík?|Na Heydricha|Na Hitlera|Na Goebbelse|Na Göringa|V pražské Libni hodili na jeho auto bombu a za osm dní zemřel. Oba výsadkáři přiletěli z Británie.|Operace Anthropoid|Byl to zastupující říšský protektor v Praze.
-kde|1|Na kterou americkou základnu zaútočilo Japonsko v prosinci 1941?|Na Pearl Harbor|Na Guantánamo|Na Midway|Na Alcatraz|Útok potopil nebo poškodil osm bitevních lodí. Spojené státy den nato vstoupily do války.|Útok na Pearl Harbor|Leží na Havaji.
+kde|1|Na kterou americkou základnu zaútočilo Japonsko v prosinci 1941?|Na Pearl Harbor|Na Guantánamo|Na San Diego|Na Alcatraz|Útok potopil nebo poškodil osm bitevních lodí. Spojené státy den nato vstoupily do války.|Útok na Pearl Harbor|Leží na Havaji.
 kdo|1|Kdo zachránil v roce 1939 z Prahy 669 převážně židovských dětí?|Nicholas Winton|Oskar Schindler|Raoul Wallenberg|Milada Horáková|Vypravil je vlaky do Británie a skoro padesát let o tom nemluvil.|-|Byl to Angličan, který pracoval na burze.
 kdo|1|Která dívka si psala deník v úkrytu v Amsterdamu?|Anna Franková|Sophie Schollová|Eva Braunová|Helga Weissová|S rodinou se schovávala dva roky v zadní části domu. Zemřela v táboře Bergen-Belsen na začátku roku 1945.|Holokaust|Svůj deník oslovovala jménem Kitty.
-slovo|2|Jak se jmenoval německý šifrovací stroj, který Britové rozluštili?|Enigma|Titanic|Zeppelin|Blitz|Jako první do něj pronikli polští matematici. V Británii pak pomohl Alan Turing.|-|Řecky to slovo znamená hádanka.
+slovo|2|Jak se jmenoval německý šifrovací stroj, jehož šifry Britové rozluštili?|Enigma|Titanic|Zeppelin|Blitz|Jako první je prolomili polští matematici. V Británii pak pomohl Alan Turing.|-|Řecky to slovo znamená hádanka.
 kde|2|Kde se v únoru 1945 sešli Churchill, Roosevelt a Stalin?|Na Jaltě|V Postupimi|V Mnichově|V Moskvě|Domlouvali se, co bude s Německem a s Evropou po válce.|Jaltská konference|Leží na Krymu.
 co|2|Jaké krycí jméno měl německý útok na Sovětský svaz?|Barbarossa|Overlord|Anthropoid|Valkýra|Začal 22. června 1941. Overlord bylo krycí jméno pro vylodění v Normandii.|Operace Barbarossa|Byla to přezdívka středověkého císaře s rudým vousem.
 vetrelec|2|Která z těchto zemí nebojovala na straně Německa?|Švédsko|Itálie|Maďarsko|Rumunsko|Zůstala celou válku neutrální. Německu ale prodávala železnou rudu.|-|Uděluje se v ní Nobelova cena.
 co|2|Co shodilo letadlo Enola Gay na Hirošimu?|Atomovou bombu|Potraviny|Letáky|Výsadkáře|Stalo se to 6. srpna 1945. Letadlo se jmenovalo po matce pilota.|Atomové bombardování Hirošimy a Nagasaki|Zničilo to celé město.
-rada|2|Seřaď od nejstarší události|Události druhé světové války|Únik z Dunkerque@Bitva u Dunkerque=1940|Konec bitvy u Stalingradu@Bitva u Stalingradu=únor 1943|Vylodění v Normandii=červen 1944|Norimberský proces=od listopadu 1945
+rada|2|Seřaď od nejstarší události|Druhá světová válka a její dohra|Únik z Dunkerque@Bitva u Dunkerque=1940|Konec bitvy u Stalingradu@Bitva u Stalingradu=únor 1943|Vylodění v Normandii=červen 1944|Norimberský proces=od listopadu 1945
 
 ## stredovek | Středověk a rytíři
 mapa: Bitva u Grunwaldu; Bitva u Lipan; Bitva na Moravském poli; Pád Konstantinopole
@@ -94,7 +94,7 @@ kdy|1|Ve kterém roce padla Berlínská zeď?|1989|1961|1979|1999|Lidé ji rozeb
 kdo|1|Kdo byl posledním vůdcem Sovětského svazu?|Michail Gorbačov|Leonid Brežněv|Nikita Chruščov|Vladimir Putin|Zavedl uvolnění, kterému se říkalo perestrojka. V prosinci 1991 odstoupil a stát zanikl.|Michail Sergejevič Gorbačov|Na čele měl velké mateřské znaménko.
 kdo|1|Kdo vedl nenásilný boj Indie za nezávislost?|Mahátma Gándhí|Nelson Mandela|Dalajláma|Martin Luther King|V roce 1930 šel skoro 400 kilometrů k moři pro hrst soli, kterou Britové zdanili.|Mahátma Gándhí|Nosil kulaté brýle a jednoduché bílé plátno.
 co|1|Co se stalo v roce 1986 v Černobylu?|Vybuchl reaktor|Zřítilo se letadlo|Protrhla se přehrada|Potopila se loď|Radioaktivní mrak se dostal i nad Československo, ale úřady o tom mlčely. Město Pripjať je dodnes prázdné.|Černobylská havárie|Stalo se to v elektrárně.
-kde|1|Ve kterém městě byl v roce 1963 zastřelen prezident Kennedy?|V Dallasu|Ve Washingtonu|V New Yorku|V Chicagu|Projížděl ulicemi v otevřeném autě. Údajného vraha Lee Harveyho Oswalda zastřelili o dva dny později.|John Fitzgerald Kennedy|Leží v Texasu.
+kde|1|Ve kterém městě byl v roce 1963 zastřelen prezident Kennedy?|V Dallasu|Ve Washingtonu|V New Yorku|V Chicagu|Projížděl ulicemi v otevřeném autě. Údajného vraha Leeho Harveyho Oswalda zastřelili o dva dny později.|John Fitzgerald Kennedy|Leží v Texasu.
 slovo|1|Jak se říkalo hranici mezi Východem a Západem za studené války?|Železná opona|Zelená linie|Maginotova linie|Velká zeď|Výraz proslavil Winston Churchill v projevu z roku 1946. V Československu ji tvořily ploty a ostnaté dráty.|-|První slovo je kov a druhé patří do divadla.
 proc|2|Kvůli čemu hrozila v říjnu 1962 jaderná válka?|Kvůli raketám na Kubě|Kvůli cestě na Měsíc|Kvůli ropě v Íránu|Kvůli Vietnamu|Sovětský svaz je tam tajně dovezl. Po třinácti dnech ustoupil a odvezl je zpátky.|Karibská krize|Týkalo se to ostrova v Karibském moři.
 co|2|Co začalo v říjnu 1929 pádem akcií na newyorské burze?|Hospodářská krize|Epidemie chřipky|Zákaz alkoholu|Občanská válka|Dnu se říká černý čtvrtek. Bez práce pak byly miliony lidí po celém světě.|Velká hospodářská krize|Přišla kvůli tomu o práci spousta lidí.

@@ -20,7 +20,7 @@ kde|1|Na kterou horu vystoupil podle pověsti praotec Čech?|Na Říp|Na Blaník
 kdo|1|Koho si vzala za muže kněžna Libuše?|Přemysla Oráče|Bivoje|Horymíra|Křesomysla|Poslové ho našli na poli ve Stadicích, jak oře s dvěma voly. Založil rod, který vládl českým zemím přes čtyři sta let.|Přemysl Oráč|Poslové ho našli na poli za pluhem.
 kde|1|Kde podle pověsti spí rytíři, kteří přijdou Čechům na pomoc?|V hoře Blaník|Pod Karlovým mostem|V hoře Říp|Na Karlštejně|Vyjedou prý, až bude nejhůř. V čele pojede svatý Václav na bílém koni.|-|Hora leží nedaleko Vlašimi.
 co|1|Co udělal kůň Šemík, aby zachránil svého pána před popravou?|Přeskočil hradby|Porazil draka|Přivolal vojsko|Otevřel vězení|Horymíra odnesl z Vyšehradu přes Vltavu až k Neumětelům. Tam kůň vysílením zemřel a dodnes tam má pomníček.|Horymír|Byl to obrovský skok z Vyšehradu.
-kdo|1|Kdo podle pověsti stvořil pražského Golema?|Rabín Löw|Doktor Faust|Mistr Hanuš|Tycho Brahe|Obra z hlíny oživoval šém, který mu vkládal do úst. Učenec žil v Praze za císaře Rudolfa II.|Golem|Učenec má hrob na Starém židovském hřbitově.
+kdo|1|Kdo podle pověsti stvořil pražského Golema?|Rabín Löw|Doktor Faust|Mistr Hanuš|Tycho Brahe|Obra z hlíny oživoval šém, který mu rabín vkládal do úst. Löw žil v Praze za císaře Rudolfa II.|Golem|Učenec má hrob na Starém židovském hřbitově.
 jak|2|Jak podle pověsti potrestali konšelé mistra Hanuše za orloj?|Oslepili ho|Uvěznili ho|Vyhnali ho|Utopili ho|Báli se, že postaví krásnější jinde. Ve skutečnosti orloj sestrojil hodinář Mikuláš z Kadaně, Hanuš ho až později opravoval.|-|Udělali to proto, aby už žádný podobný nesestrojil.
 slovo|2|Jak se jmenovaly dvě Libušiny sestry?|Kazi a Teta|Vlasta a Šárka|Ludmila a Drahomíra|Dobromila a Božena|Jejich otcem byl vojvoda Krok. Jedna znala léčivé byliny, druhá pohanské obřady a Libuše uměla věštit.|Libuše|Jedno z těch jmen znamená i příbuznou.
 kdo|2|Kdo v dívčí válce vylákal Ctirada do léčky?|Šárka|Vlasta|Libuše|Kazi|Nechala se přivázat ke stromu a prosila o pomoc. Údolí na okraji Prahy po ní nese jméno.|-|Jmenuje se po ní divoké údolí v Praze.
@@ -31,8 +31,8 @@ rada|2|Seřaď od začátku vyprávění|Staré pověsti české|Praotec Čech=p
 nazev: Sfinx; Baba Jaga; Upír; Permoník; Gryf
 region: Bigfoot; Lochnesská nestvůra
 myth: Leprikón
-co|1|Který pták podle bájí shoří a znovu vstane z popela?|Fénix|Pegas|Gryf|Orel Noha|Pověst znali už staří Egypťané a Řekové. Dnes se jeho jménem říká všemu, co po pádu znovu ožije.|Fénix|V příbězích o Harrym Potterovi patří Brumbálovi.
-jak|1|Co se stane podle pověstí s vlkodlakem za úplňku?|Změní se ve vlka|Zkamení|Zneviditelní se|Usne na sto let|Zabít ho prý dokáže jen stříbrná kulka. Ta se ale do příběhů dostala až ve 20. století z filmu.|Vlkodlak|Naroste mu srst a drápy.
+co|1|Který pták podle bájí shoří a znovu vstane z popela?|Fénix|Pegas|Gryf|Pták Noh|Pověst znali už staří Egypťané a Řekové. Dnes se jeho jménem říká všemu, co po pádu znovu ožije.|Fénix|V příbězích o Harrym Potterovi patří Brumbálovi.
+jak|1|Co se stane podle pověstí s vlkodlakem za úplňku?|Změní se ve vlka|Zkamení|Zneviditelní se|Usne na sto let|Zabít ho prý dokáže jen stříbrná kulka. Mluví o ní už staré německé pověsti, proslavil ji ale až film.|Vlkodlak|Naroste mu srst a drápy.
 kde|1|Kde podle českých pohádek schovává vodník dušičky utopených?|V hrnečcích|V mušlích|V rybí síti|V dutém stromě|Když se poklička zvedne, dušička vyletí jako bublinka. Vodník má zelený kabát a z šosu mu kape voda.|Vodník|Hodila by se do nich i káva.
 co|1|Co strašlivého uměla Medúsa?|Měnit lidi v kámen|Plivat oheň|Létat na koštěti|Ovládat moře|Stačilo se jí podívat do očí. Perseus ji proto porazil tak, že sledoval jen její odraz ve štítu.|Medúsa|Její oběti pak vypadaly jako sochy.
 proc|1|Proč námořníci v bájích ztroskotali kvůli sirénám?|Lákal je jejich zpěv|Stavěly přes moře zeď|Házely po nich balvany|Zhasínaly majáky|Odysseus se nechal přivázat ke stěžni, aby je slyšel. Jeho muži měli v uších vosk.|Siréna|Dnes se tak říká houkačce.
@@ -56,8 +56,8 @@ proc|1|Proč se na Velikonoce slaví Vzkříšení?|Ježíš vstal z mrtvých|Je
 kdo|1|Koho podle legendy zabil svatý Jiří?|Draka|Lva|Obra|Krále|Zachránil tak princeznu, kterou mu měli předhodit. Je patronem Anglie.|Svatý Jiří|Chrlil oheň.
 kde|2|Odkud shodili podle legendy Jana Nepomuckého do Vltavy?|Z Karlova mostu|Z Vyšehradu|Z Mostu Legií|Z Petřína|Nechtěl prý prozradit králi zpovědní tajemství královny. Sáhnout na jeho reliéf dnes nosí štěstí.|Jan Nepomucký|Stojí na něm třicet soch.
 kdo|2|Který světec je patronem zamilovaných?|Svatý Valentin|Svatý Prokop|Svatý Vojtěch|Svatý Štěpán|Podle legendy tajně oddával vojáky, kterým to císař zakázal. Slaví se 14. února.|Svatý Valentin|U nás mu konkuruje první máj.
-co|2|Čím začíná čtyřicetidenní půst před Velikonocemi?|Popeleční středou|Velkým pátkem|Zeleným čtvrtkem|Bílou sobotou|Věřící dostávají na čelo křížek z popela. Den předtím končí masopust.|Popeleční středa|Je to vždy uprostřed týdne.
-vetrelec|2|Kdo z nich nepatří ke třem králům?|Nikodém|Kašpar|Melichar|Baltazar|Písmena K, M a B na dveřích ale neznamenají jejich jména. Je to latinská zkratka přání, ať Kristus požehná tomuto domu.|-|Koledníci nepíšou na dveře písmeno N.
+co|2|Čím začíná čtyřicetidenní půst před Velikonocemi?|Popeleční středou|Velkým pátkem|Zeleným čtvrtkem|Bílou sobotou|Věřící dostávají na čelo křížek z popela. Den předtím končí masopust.|Popeleční středa|Přichází hned po masopustu.
+vetrelec|2|Kdo z nich nepatří ke třem králům?|Nikodém|Kašpar|Melichar|Baltazar|Písmena K, M a B na dveřích ale neznamenají jejich jména. Je to latinská zkratka přání, ať Kristus požehná tomuto domu.|-|Podle Bible pomáhal pohřbít Ježíše.
 kdo|2|Koho podle legendy zapřáhl svatý Prokop do pluhu?|Čerta|Medvěda|Draka|Jelena|Oral prý s ním od Sázavy až k Chotouni. Rýha v krajině se dodnes jmenuje Čertova brázda.|Svatý Prokop|Má rohy a kopyto.
 kdy|2|Kdy se slaví svatý Patrik, patron Irska?|17. března|14. února|1. dubna|31. října|Lidé se oblékají do zelené a v Chicagu barví na zeleno i řeku. Symbolem je trojlístek.|Svatý Patrik|Je to pár dní před prvním jarním dnem.
 rada|2|Seřaď od začátku prosince|Zimní svátky podle kalendáře|Svatá Barbora@Barbora z Nikomédie=4. prosince|Svatá Lucie=13. prosince|Svatý Štěpán=26. prosince|Tři králové=6. ledna
@@ -65,13 +65,13 @@ rada|2|Seřaď od začátku prosince|Zimní svátky podle kalendáře|Svatá Bar
 ## bohove | Bohové Egypta a severu
 nazev: Horus; Freya; Anubis; Ódin; Hel
 co|1|Jakou zbraň měl bůh hromu Thór?|Kladivo|Luk|Trojzubec|Sekeru|Jmenovalo se Mjölnir a po hodu se mu vždycky vrátilo do ruky.|Thór|Zatloukají se jím hřebíky.
-kdo|1|Který bůh byl u starých Egypťanů bohem slunce?|Ra|Osiris|Anubis|Seth|Každý den plul po obloze ve sluneční bárce a v noci bojoval s hadem.|Ra|Jeho jméno má jen dvě písmena.
-co|1|Jakou zvířecí hlavu měl egyptský bůh Anubis?|Šakala|Krokodýla|Kočky|Sokola|Vládl mumiím a pohřebištím. Šakaly tam lidé vídali pobíhat mezi hroby.|Anubis|Je to šelma podobná psu.
+kdo|1|Který bůh byl u starých Egypťanů bohem slunce?|Ra|Osiris|Anubis|Seth|Každý den plul po obloze ve sluneční bárce a v noci bojoval s hadem.|Ra|Zobrazovali ho se sokolí hlavou a slunečním kotoučem.
+co|1|Hlavu kterého zvířete měl egyptský bůh Anubis?|Šakala|Krokodýla|Kočky|Sokola|Vládl mumiím a pohřebištím. Šakaly tam lidé vídali pobíhat mezi hroby.|Anubis|Je to šelma podobná psu.
 co|1|Které zvíře staří Egypťané uctívali díky bohyni Bastet?|Kočku|Psa|Krávu|Velblouda|Když zvíře v domě zemřelo, rodina si na znamení smutku oholila obočí. Někdy ho i mumifikovali.|Bastet|Loví myši a přede.
 co|1|Kam se podle Vikingů dostali po smrti stateční bojovníci?|Do Valhally|Do Avalonu|Do Atlantidy|Na Olymp|Ve dne tam bojovali a večer hodovali u Ódinova stolu. Odnášely je tam valkýry.|Valhalla|Je to síň v sídle bohů.
 proc|2|Proč Ódin přišel o jedno oko?|Vyměnil ho za moudrost|Vyklovl mu ho havran|Přišel o něj v boji s Thórem|Sežral ho vlk|Směl se za něj napít ze studny vědění. Zprávy ze světa mu nosili dva havrani.|Ódin|Dal ho dobrovolně.
 co|2|Co podle Egypťanů vážili zemřelému na posmrtném soudu?|Srdce|Mozek|Zlato|Ruce|Na druhé misce leželo pírko. Kdo měl na svědomí zlé skutky, toho srdce převážilo a sežrala ho příšera.|Osiris|Při mumifikaci ho proto nechávali v těle.
-slovo|2|Jak se jmenuje konec světa v severských bájích?|Ragnarök|Armagedon|Nirvána|Styx|Při velké bitvě zahynou bohové i obři. Svět se pak zelený vynoří znovu z moře.|-|Hraje se podle něj i jeden film o Thórovi.
+slovo|2|Jak se jmenuje konec světa v severských bájích?|Ragnarök|Armagedon|Nirvána|Styx|Při velké bitvě zahynou bohové i obři. Svět se pak zelený vynoří znovu z moře.|-|Jmenuje se po něm i jeden film o Thórovi.
 kdo|2|Který severský bůh byl známý lstí a měnil se ve zvířata?|Loki|Thór|Ódin|Baldr|Jako klisna prý dokonce porodil osminohého koně Sleipnira.|Loki|Ve filmech od Marvelu nosí helmu s dlouhými rohy.
 dvojice|2|Který den v týdnu se v angličtině jmenuje po bohu Thórovi?|Čtvrtek|Pondělí|Neděle|Sobota|Anglicky je to Thursday. Po Ódinovi, kterému se říkalo i Woden, je Wednesday.|Thór|Předchází pátku.
 vetrelec|2|Kdo z nich nepatří mezi egyptské bohy?|Tutanchamon|Osiris|Horus|Thovt|Byl to člověk, faraon. Zemřel mladý a jeho hrob se našel skoro nevykradený.|-|Proslavila ho zlatá posmrtná maska.
@@ -86,10 +86,10 @@ kdo|1|Kdo podle Bible přijal od Boha desky s Desaterem?|Mojžíš|Abrahám|Noe|
 kde|1|Ve kterém městě se podle Bible narodil Ježíš?|V Betlémě|V Nazaretě|V Jeruzalémě|V Jerichu|Dodnes se tak říká i vánočnímu výjevu s jesličkami.|Vánoce|Stavíme si ho doma o Vánocích.
 co|1|Jak se jmenuje svatá kniha muslimů?|Korán|Tóra|Talmud|Védy|Podle víry ji archanděl Gabriel předal proroku Mohamedovi. Je psaná arabsky.|Korán|Má 114 súr.
 kdo|1|Kdo zradil Ježíše za třicet stříbrných?|Jidáš|Petr|Pilát|Barabáš|Označil ho vojákům polibkem. Jeho jménem se dnes říká zrádcům a také velikonočnímu pečivu.|-|Peče se po něm sladké pečivo stočené jako provaz.
-slovo|1|Který dům slouží k modlitbám židům?|Synagoga|Mešita|Pagoda|Kaple|V Praze stojí Staronová, jedna z nejstarších v Evropě. Dodnes se v ní konají bohoslužby.|Judaismus|Muži si v ní zakrývají hlavu.
+slovo|1|Který dům slouží židům k modlitbám?|Synagoga|Mešita|Pagoda|Kaple|V Praze stojí Staronová, jedna z nejstarších v Evropě. Dodnes se v ní konají bohoslužby.|Judaismus|Muži si v ní zakrývají hlavu.
 kde|2|Do kterého města mají muslimové aspoň jednou v životě putovat?|Do Mekky|Do Mediny|Do Káhiry|Do Istanbulu|Obcházejí tam sedmkrát černou stavbu zvanou Kaaba. Jiní než muslimové do města nesmějí.|Islám|Leží v Saúdské Arábii.
 kolik|2|Kolik ran seslal podle Bible Bůh na Egypt?|Deset|Tři|Sedm|Dvanáct|Patřily k nim žáby, kobylky i tma. Teprve pak faraon Židy propustil.|-|Je jich tolik, kolik má člověk prstů na rukou.
-co|2|Co je pro hinduisty posvátná řeka?|Ganga|Nil|Jordán|Tigris|Věří, že koupel v ní smyje hříchy. Na břehu ve městě Váránasí spalují zemřelé.|Hinduismus|Teče Indií a Bangladéšem.
+co|2|Která řeka je pro hinduisty posvátná?|Ganga|Nil|Jordán|Tigris|Věří, že koupel v ní smyje hříchy. Na břehu ve městě Váránasí spalují zemřelé.|Hinduismus|Teče Indií a Bangladéšem.
 kdo|2|Kdo podle Bible zabil obra Goliáše?|David|Samson|Šalomoun|Kain|Byl to pasáček a stačil mu prak s kamenem. Později se stal králem.|-|Jeho sochu vytesal Michelangelo.
 jak|2|Jak vybírají kardinálové nového papeže?|Volí ho v konkláve|Losují z klobouku|Jmenuje ho starý papež|Vybírají ho věřící|Bílý kouř z komína Sixtinské kaple oznámí, že je zvoleno. Černý znamená, že se hlasuje dál.|Papež|Zamknou se kvůli tomu v Sixtinské kapli.
 vetrelec|2|Co nepatří mezi sedm hlavních hříchů?|Lež|Pýcha|Lakomství|Lenost|Patří k nim také smilstvo, závist, obžerství a hněv.|-|Pinocchiovi kvůli ní rostl nos.
