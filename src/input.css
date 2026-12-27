@@ -7424,6 +7424,9 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .dp-box h3 { font-size: 12.5px; font-weight: 900; line-height: 1.25; }
 .dp-box b { font-weight: 900; }
 .dp-zoom { padding: 12px; }
+/* Dokud tvor roste, je pod kartou výchova (oddíl 135.6) a její vysvětlení je důležitější: karta je menší. Skupina je i na kartě */
+.dp-roste .dp-card { --dk-w: 76px; }
+.dp-roste [data-duel-group] { display: none; }
 /* Okno Víc s řádkem Karetní duel: na nízkém displeji nižší dlaždice, ať se vejde bez posouvání */
 @media (max-height: 770px) { [data-nest-menu]:has([data-menu="duel"]) .hn-vic-tile { padding-block: 0.2rem; } }
 .fit-short [data-nest-menu]:has([data-menu="duel"]) .hn-vic-tile { padding-block: 0.2rem; }
@@ -7431,9 +7434,12 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 @media (max-height: 770px) { [data-nest-menu]:has([data-menu="vychova"]) .hn-vic-tile { min-height: 5.2rem; padding-block: 0.1rem; gap: 0; } }
 .fit-short [data-nest-menu]:has([data-menu="vychova"]) .hn-vic-tile { min-height: 5.2rem; padding-block: 0.1rem; gap: 0; }
 @media (max-height: 770px) { .dp-top { gap: 12px; } .dp .dp-card { --dk-w: 92px; padding-block: 4px 5px; } .dp-box { padding: 3px 10px 4px; line-height: 1.25; } .dp-facts { gap: 4px; }
-    /* Dokud tvor roste, je pod kartou výchova (oddíl 135.6): karta o kousek menší. Skupina je i na kartě, řádek s ní ustoupí lovu oběma směry */
-    .dp-roste .dp-card { --dk-w: 86px; padding-block: 3px 4px; }
-    .dp-roste [data-duel-group], .dp-facts:has([data-duel-vs="silny"]):has([data-duel-vs="slaby"]) [data-duel-group] { display: none; } }
+    /* U rostoucího tvora je karta ještě menší, z lovu zůstane jeden řádek (všechno je pod lupou) a texty výchovy jsou těsněji u sebe.
+       Řádek skupiny ustoupí i u dospělého, když má lov oběma směry */
+    .dp-roste .dp-card { --dk-w: 56px; padding-block: 3px 4px; }
+    .dp-facts:has([data-duel-vs="silny"]):has([data-duel-vs="slaby"]) [data-duel-group] { display: none; }
+    .dp-roste [data-duel-vs="silny"] + [data-duel-vs="slaby"] { display: none; }
+    .dp-roste .vy-box { padding-block: 2px 3px; } .dp-roste .vy-text { margin-top: 1px; line-height: 1.2; } .dp-roste .vy-token-ico { width: 18px; height: 18px; } }
 @media (prefers-color-scheme: dark) { .dp .du-detail-stats div { background: rgb(20 12 8 / 0.45); box-shadow: inset 0 0 0 1px rgb(224 191 141 / 0.35); } }
 /* Duelová strana karty: stejně velká jako zvětšená karta (.hn-zoom-card), vždy světlý papír jako karta sama */
 .dp-back { --dp-w: calc(min(58dvh, 30rem, calc((100vw - 2.5rem) * 1.4)) / 1.4); position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: calc(var(--dp-w) * 0.045); font-size: calc(var(--dp-w) * 0.046); font-weight: 600; line-height: 1.25; text-align: left; color: #3c121c; background: #f6e7c4 url(icons/hnizdo/textura-pergamen.webp) 50% 0 / 420px; box-shadow: inset 0 0 0 3px #3c121c, inset 0 0 0 6px #c9a25c; border-radius: inherit; }
@@ -7481,6 +7487,7 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .vy-bar { position: relative; height: 10px; min-width: 0; flex: 1; border-radius: 99px; background: linear-gradient(90deg, #cf3350, #efb4bb 45%, #efe4cd 50%, #f5d49a 55%, #d97a10); box-shadow: inset 0 1px 2px rgb(60 30 0 / 0.35); }
 .vy-bar::before { content: ''; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; border-radius: 2px; background: #6b4423; opacity: 0.45; }
 .vy-pin { position: absolute; left: var(--vy-at, 50%); top: 50%; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 99px; background: #fffaf0; box-shadow: inset 0 0 0 3px #6b4423, 0 2px 4px rgb(60 30 0 / 0.4); }
+.vy-foods { display: flex; justify-content: space-between; gap: 8px; margin-top: 1px; font-size: 11px; font-weight: 700; line-height: 1.15; }
 .vy-tokens { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin-top: 4px; }
 .vy-token { display: flex; min-width: 0; min-height: 44px; flex-direction: column; align-items: center; padding: 4px 1px 4px; border-radius: 11px; line-height: 1.12; background: rgb(255 255 255 / 0.55); box-shadow: inset 0 0 0 1.5px rgb(120 80 40 / 0.22); -webkit-tap-highlight-color: transparent; }
 .vy-token b { margin-top: 2px; font-size: 11px; font-weight: 900; letter-spacing: -0.01em; color: var(--hn-ink); }
@@ -7527,7 +7534,7 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
     .vy-token { min-height: 0; padding: 2px 1px 3px; }
     .vy-token-ico { width: 21px; height: 21px; }
 }
-@media (max-width: 379px) { .vy-fx { font-size: 10px; } }
+@media (max-width: 379px) { .vy-fx, .vy-token i { font-size: 10px; } }
 @media (prefers-color-scheme: dark) {
     .vy-a { --vy: #ffb37d; }
     .vy-h { --vy: #ff9fac; }

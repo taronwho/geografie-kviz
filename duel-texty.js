@@ -277,11 +277,11 @@
     const BODY = {
         a: { name: 'Posílený útok', art: 'stat-utok', s: 'Útok o 1 vyšší.', d: 'Útok o 1 vyšší.', on: 'Útok o 1 vyšší.', off: 'Útok o 1 vyšší.' },
         h: {
-            name: 'Posílená výdrž', art: 'stat-vydrz', s: 'Výdrž o 1 vyšší, a když správně odpovíš, ještě o 1.', d: 'Výdrž o 1 vyšší a při správné odpovědi ještě o 1.',
+            name: 'Posílená výdrž', art: 'stat-vydrz', s: 'Výdrž o 1 vyšší, a když {ho} zahraješ po správné odpovědi, o 2.', d: `Výdrž o 1 vyšší, a ${WHEN}, o 2.`,
             on: `Výdrž o 2 vyšší, protože ${WHY.on}.`, off: `Výdrž o 1 vyšší. O další 1 ne, protože ${WHY.off}.`
         }
     };
-    // Naučená schopnost: does = co udělá po správné odpovědi (pokračování věty „když správně odpovíš,“), more = věta navíc, x = totéž do
+    // Naučená schopnost: does = co udělá po správné odpovědi (pokračování věty „když ho zahraješ po správné odpovědi,“), more = věta navíc, x = totéž do
     // krátkého textu karty, brief = nejkratší znění. Druh, který by z ní nic neměl, protože to umí sám (Duel.swapOf), má náhradu
     const SKILL = {
         r: { name: 'Rychlost', does: 'smí zaútočit hned', x: 'smí hned zaútočit', brief: 'smí hned zaútočit' },
@@ -294,8 +294,9 @@
     const rushOf = (id) => { const kw = (K.SPECIES[id] || { kw: [] }).kw; return kw.includes('noface') ? { ...SKILL.r, more: 'Na hrdinu ani teď.' } : kw.includes('vypad') ? { ...SKILL.r, does: 'smí hned zaútočit i na hrdinu', x: 'smí hned zaútočit i na hrdinu' } : SKILL.r; };
     const skillFor = (sk, id) => (!SKILL[sk] ? null : Duel.swapOf({ id, own: true, sk }) ? { ...SKILL[sk], ...SWAP[sk], swap: true } : sk === 'r' ? rushOf(id) : SKILL[sk]);
     const bodyName = (vy) => (BODY[vy] ? BODY[vy].name : '');
-    const bodyText = (vy) => (BODY[vy] ? BODY[vy].s : '');
-    const skillText = (sk, id) => { const x = skillFor(sk, id); return x ? say(`Když správně odpovíš, ${x.does}.${x.more ? ` ${x.more}` : ''}`, id, false) : ''; };
+    // Bez druhu (návod) je místo zájmena slovo tvor
+    const bodyText = (vy, id = '') => (BODY[vy] ? id ? say(BODY[vy].s, id, false) : BODY[vy].s.replace('{ho}', 'tvora') : '');
+    const skillText = (sk, id) => { const x = skillFor(sk, id); return x ? say(`Když {ho} zahraješ po správné odpovědi, ${x.does}.${x.more ? ` ${x.more}` : ''}`, id, false) : ''; };
     const bodyAdvice = (id) => K.bodyHint(id);
     // Popisek ve chvíli, kdy schopnost zapůsobí: { name, text }. alone = Pomoc bez jiného tvora na poli
     const skillDone = (sk, id, foe, alone = false) => { const x = skillFor(sk, id); return x ? { name: x.name, text: say(alone ? 'na poli jiný tvor není, výdrž o 1 vyšší má {sam}' : x.does, id, foe) } : null; };
