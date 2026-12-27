@@ -55,8 +55,8 @@
     // Bonus druhu za správnou odpověď: zelená fajfka a v rohu, co přinese. Výdrž navíc z výchovy má skoro každý druhý vlastní tvor, proto
     // symbol nemá (řekne ji detail). Naučená schopnost (oddíl 136) ho má: zase fajfka a v rohu, co přinese (LEARNED), u druhu, který ji umí
     // sám, jeho náhrada (SWAP). V detailu karty má řádek schopnosti symbol bez fajfky (SKILLS)
-    const LEARNED = { r: 'spravne blesk', l: 'spravne zasah1', s: 'spravne zzz', p: 'spravne vlajka' };
-    const SKILLS = { r: 'blesk', l: 'zasah 1', s: 'zzz', p: 'vlajka vydrz1' };
+    const LEARNED = { r: 'spravne blesk', l: 'spravne zasah1', s: 'spravne zzz', p: 'spravne vlajka', b: 'spravne stit', c: 'spravne naplast' };
+    const SKILLS = { r: 'blesk', l: 'zasah 1', s: 'zzz', p: 'vlajka vydrz1', b: 'stit', c: 'naplast koruna3' };
     const SWAP = { r: 'utok1' };
     const vedeniOf = (id) => (K.SPECIES[id] && K.SPECIES[id].ab.vedeni) || null;
     const bonusOf = (id) => {
@@ -86,6 +86,8 @@
         if (bonus) out.push({ key: 'bonus', title: '', bonus: true, ...make(bonus) });
         const learned = board || !Duel.skillOf(card) ? '' : Duel.swapOf(card) ? `spravne ${SWAP[card.sk]}` : LEARNED[card.sk];
         if (learned) out.push({ key: 'umi', title: '', bonus: true, ...make(learned) });
+        // Ochrana je vidět i na poli, dokud ji tvor má (sh z enginu): stejný štít jako u ještěrky, znamená totéž
+        if (board && card.sh) out.push({ key: 'umi', title: Texty.shieldLine(card, foe), bonus: false, ...make(SKILLS.b) });
         return out.filter(b => !(again && b.key === 'skryty'));
     };
 

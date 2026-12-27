@@ -48,6 +48,10 @@
         'pohadkova-knizka': hracka({ name: 'Pohádková knížka', likes: 'pohádkovou knížku', note: 'Knížka s obrázky a tichými příběhy.' }),
         bubinek: hracka({ name: 'Bubínek', likes: 'bubínek', note: 'Malý bubínek na ťukání do rytmu.' }),
         loutka: hracka({ name: 'Loutka', likes: 'loutku', note: 'Loutka na malé divadlo.' }),
+        'dreveny-stit': hracka({ name: 'Dřevěný štít', likes: 'dřevěný štít', note: 'Malý štít z lipového dřeva na hru na rytíře.' }),
+        'stan-z-vetvi': hracka({ name: 'Stan z větví', likes: 'stan z větví', note: 'Úkryt z větví a listí, do kterého se nikdo nedostane.' }),
+        'doktorsky-kufrik': hracka({ name: 'Doktorský kufřík', likes: 'doktorský kufřík', note: 'Kufřík s obvazem a náplastmi na hru na lékaře.' }),
+        'plysovy-medvidek': hracka({ name: 'Plyšový medvídek', likes: 'plyšového medvídka', note: 'Měkký medvídek, který se vždycky nechá ošetřit.' }),
         // Koupání a spánek
         'pena-do-koupele': { name: 'Pěna do koupele', need: 'cistota', tier: 'basic', price: 7, note: 'Hromada voňavé pěny do vlažné vody.' },
         kartac: { name: 'Kartáč', need: 'cistota', tier: 'basic', price: 7, note: 'Měkký kartáč na peří, srst i šupiny.' },
@@ -109,7 +113,8 @@
     // --- Věci za hry (nest.js reward, nest-les.js, nest-par.js, nest-duel-odmeny.js) ---
     // [předmět, váha]. Nové věci se dělí o místo se starými: jídlo, koupání, hračky a spaní mají v basic stejný podíl jako dřív
     // (6 : 3 : 3 : 2) a průměrná cena věci zůstává (hlídá tests/nest-predmety.test.js), takže odměny jsou pestřejší, ne větší.
-    const NOVE_HRACKY = [['houpacka', 1], ['tunel', 1], ['papirovy-drak', 1], ['schovany-poklad', 1], ['duhovy-hranol', 1], ['pohadkova-knizka', 1], ['bubinek', 1], ['loutka', 1]];
+    const NOVE_HRACKY = [['houpacka', 1], ['tunel', 1], ['papirovy-drak', 1], ['schovany-poklad', 1], ['duhovy-hranol', 1], ['pohadkova-knizka', 1], ['bubinek', 1], ['loutka', 1],
+        ['dreveny-stit', 1], ['stan-z-vetvi', 1], ['doktorsky-kufrik', 1], ['plysovy-medvidek', 1]];
     const GAME_ITEMS = {
         retezovka: [['klubicko', 4], ['pericko-na-proutku', 4], ['zvonecek', 2], ...NOVE_HRACKY],
         tajemna: [['lampicka', 4], ['polstarek', 4], ['kapradinova-perinka', 2], ['ukolebavka-v-musli', 2]],
@@ -121,7 +126,7 @@
         basic: [
             ['brouci', 14], ['zizalky', 14], ['larvy', 3], ['kobylky', 3], ['houby', 3], ['repa', 3], ['hrozny', 3], ['sardinky', 1], ['susene-maso', 1], ['jahody', 1], ['losos', 1], ['orechovy-kolac', 1],
             ['koupel', 12], ['hrebinek', 6], ['pena-do-koupele', 3], ['kartac', 3],
-            ['klubicko', 6], ['pericko-na-proutku', 5], ['zvonecek', 5], ...NOVE_HRACKY,
+            ['klubicko', 4], ['pericko-na-proutku', 4], ['zvonecek', 4], ...NOVE_HRACKY,
             ['lampicka', 6], ['polstarek', 6], ['kapradinova-perinka', 2], ['ukolebavka-v-musli', 2]
         ],
         food: [

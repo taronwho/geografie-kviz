@@ -16,8 +16,8 @@ const being = (sp, over = {}) => ({
 });
 const player = (c, items = {}, f = 500) => Nest.parse({ v: Nest.VERSION, seed: 'zkouska', start: ago(60), c: { t1: c }, x: {}, g: { 'test|start': { d: ago(5), f, i: items } }, dev: {}, st: {} });
 
-test('seznam: 12 jídel, 8 hraček, 2 na koupání, 2 na spaní, 7 ozdob, Bylinka a Zlatý glóbus; ceny jako dnešní věci', () => {
-    assert.deepEqual([byNeed('hlad').length, byNeed('nalada').length, byNeed('cistota').length, byNeed('odpocinek').length], [12, 8, 2, 2]);
+test('seznam: 12 jídel, 12 hraček, 2 na koupání, 2 na spaní, 7 ozdob, Bylinka a Zlatý glóbus; ceny jako dnešní věci', () => {
+    assert.deepEqual([byNeed('hlad').length, byNeed('nalada').length, byNeed('cistota').length, byNeed('odpocinek').length], [12, 12, 2, 2]);
     for (const id of NEW) {
         const item = Nest.ITEMS[id];
         assert.equal(item, Predmety.ITEMS[id], `${id} je v ITEMS`);
@@ -33,10 +33,12 @@ test('seznam: 12 jídel, 8 hraček, 2 na koupání, 2 na spaní, 7 ozdob, Bylink
     assert.ok(herb.price > Math.max(...others), 'Bylinka je nejdražší věc v Tržnici');
 });
 
-test('každé jídlo a každá hračka něco posílí, šest a šest, dvě a dvě', () => {
+test('každé jídlo a každá hračka něco posílí: jídlo šest a šest, každou schopnost učí aspoň tři hračky', () => {
     const count = (map, ids) => ids.reduce((sum, id) => ({ ...sum, [map[id]]: (sum[map[id]] || 0) + 1 }), {});
     assert.deepEqual(count(Nest.FOOD_BODY, byNeed('hlad')), { a: 6, h: 6 });
-    assert.deepEqual(count(Nest.TOY_SKILL, byNeed('nalada')), { r: 2, l: 2, s: 2, p: 2 });
+    assert.deepEqual(count(Nest.TOY_SKILL, byNeed('nalada')), { r: 1, l: 2, s: 1, p: 2, b: 3, c: 3 });
+    const all = count(Nest.TOY_SKILL, Object.keys(Nest.TOY_SKILL));
+    assert.deepEqual(all, { r: 3, l: 4, s: 3, p: 3, b: 3, c: 3 });
     for (const id of Nest.ITEM_IDS) {
         const { need, tone } = Nest.ITEMS[id];
         assert.equal(Boolean(ZasobaUi.givesOf(Nest, id)), (need === 'hlad' && !tone) || need === 'nalada', id);
@@ -47,7 +49,7 @@ test('každé jídlo a každá hračka něco posílí, šest a šest, dvě a dv�
     }
     // Věta v okně věci má u starých i nových věcí stejný tvar (oddíl 135)
     for (const id of [...Object.keys(Nest.FOOD_BODY), ...Object.keys(Nest.TOY_SKILL)]) {
-        assert.match(ZasobaUi.purpose(Nest, id), /(^|\. )(V Karetním duelu posílí (útok|výdrž)|Učí schopnost (Rychlost|Lov|Uspávání|Pomoc) do Karetního duelu)\.( |$)/, id);
+        assert.match(ZasobaUi.purpose(Nest, id), /(^|\. )(V Karetním duelu posílí (útok|výdrž)|Učí schopnost (Rychlost|Lov|Uspávání|Pomoc|Ochrana|Léčení) do Karetního duelu)\.( |$)/, id);
     }
 });
 

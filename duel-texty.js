@@ -286,9 +286,16 @@
     const SKILL = {
         r: { name: 'Rychlost', does: 'smí zaútočit hned', x: 'smí hned zaútočit', brief: 'smí hned zaútočit' },
         l: { name: 'Lov', does: '[tvor soupeře|tvůj tvor] s nejvyšším útokem ztratí 1 výdrž', more: 'Skrytého tvora nenajde.', brief: 'Lov' },
-        s: { name: 'Uspávání', does: '[tvor soupeře|tvůj tvor] s nejvyšším útokem nesmí v příštím tahu útočit', more: 'Skrytého tvora nenajde.', brief: 'Uspávání' },
-        p: { name: 'Pomoc', does: 'ostatní [tvoji tvorové|tvorové soupeře] na poli mají výdrž o 1 vyšší', more: 'Když tam žádný není, má ji o 1 vyšší {sam}.', x: 'ostatní [tvoji tvorové|tvorové soupeře] mají výdrž o 1 vyšší', brief: 'Pomoc' }
+        s: { name: 'Uspávání', does: '[tvor soupeře|tvůj tvor] s nejvyšším útokem nesmí v příštím tahu útočit', more: 'Když nemá koho uspat, má výdrž o 1 vyšší {sam}. Skrytého tvora nenajde.', brief: 'Uspávání' },
+        p: { name: 'Pomoc', does: 'ostatní [tvoji tvorové|tvorové soupeře] na poli mají výdrž o 1 vyšší', more: 'Když tam žádný není, má ji o 1 vyšší {sam}.', x: 'ostatní [tvoji tvorové|tvorové soupeře] mají výdrž o 1 vyšší', brief: 'Pomoc' },
+        b: { name: 'Ochrana', does: 'štít {ho} [v příštím tahu soupeře|ve tvém příštím tahu] jednou ochrání před ztrátou výdrže', more: 'Pak zmizí.', brief: 'Ochrana' },
+        c: { name: 'Léčení', does: `vrátí [tvému hrdinovi|hrdinovi soupeře] ${vydrze(K.RULES.SKILLS.c.heal)}`, more: 'Když hrdinovi žádná nechybí, má výdrž o 1 vyšší {sam}.', brief: 'Léčení' }
     };
+    // Ochrana na poli: dokud štít má (sh z enginu), a když už ho nemá. short = krátký text karty, titulek symbolu a popis pro čtečku
+    const SHIELD = { short: 'Štít {ho} jednou ochrání před ztrátou výdrže.', on: 'Má štít, který {ho} jednou ochrání před ztrátou výdrže. Zmizí nejpozději na začátku [tvého příštího tahu|příštího tahu soupeře].', off: 'Štít už zmizel.' };
+    const shieldLine = (card, foe) => (onBoard(card) && card.sh ? say(SHIELD.short, card.id, foe) : '');
+    // Schopnost, která neměla co dělat a pomohla tvorovi samotnému: Pomoc bez dalšího tvora na poli, Uspávání bez cíle, Léčení plného hrdiny
+    const INSTEAD = { s: 'nemá koho uspat, výdrž o 1 vyšší má {sam}', p: 'na poli jiný tvor není, výdrž o 1 vyšší má {sam}', c: 'hrdinovi žádná výdrž nechybí, o 1 vyšší ji má {sam}' };
     const SWAP = { r: { does: 'má útok o 1 vyšší', more: 'Zaútočit hned smí vždycky.' } };
     // Rychlost u druhů, které hned útočí jinak než ostatní: výpad smí jen na tvory a šnek na hrdinu neútočí nikdy
     const rushOf = (id) => { const kw = (K.SPECIES[id] || { kw: [] }).kw; return kw.includes('noface') ? { ...SKILL.r, more: 'Na hrdinu ani teď.' } : kw.includes('vypad') ? { ...SKILL.r, does: 'smí hned zaútočit i na hrdinu', x: 'smí hned zaútočit i na hrdinu' } : SKILL.r; };
@@ -298,8 +305,8 @@
     const bodyText = (vy, id = '') => (BODY[vy] ? id ? say(BODY[vy].s, id, false) : BODY[vy].s.replace('{ho}', 'tvora') : '');
     const skillText = (sk, id) => { const x = skillFor(sk, id); return x ? say(`Když {ho} zahraješ po správné odpovědi, ${x.does}.${x.more ? ` ${x.more}` : ''}`, id, false) : ''; };
     const bodyAdvice = (id) => K.bodyHint(id);
-    // Popisek ve chvíli, kdy schopnost zapůsobí: { name, text }. alone = Pomoc bez jiného tvora na poli
-    const skillDone = (sk, id, foe, alone = false) => { const x = skillFor(sk, id); return x ? { name: x.name, text: say(alone ? 'na poli jiný tvor není, výdrž o 1 vyšší má {sam}' : x.does, id, foe) } : null; };
+    // Popisek ve chvíli, kdy schopnost zapůsobí: { name, text }. alone = náhrada (INSTEAD), healed = kolik výdrže Léčení opravdu vrátilo
+    const skillDone = (sk, id, foe, alone = false, healed = 0) => { const x = skillFor(sk, id); return x ? { name: x.name, text: say(alone ? INSTEAD[sk] : healed ? `vrátí [tvému hrdinovi|hrdinovi soupeře] ${vydrze(healed)}` : x.does, id, foe) } : null; };
     // Řádky do detailu karty. Na poli (vd z enginu: 1 = zahraný po správné odpovědi, 0 = po špatné) řeknou, jak to dopadlo
     const raisedRows = (card, foe) => {
         const [body, skill] = [Duel.bodyOf(card) && BODY[card.vy], Duel.skillOf(card) && skillFor(card.sk, card.id)];
@@ -307,9 +314,10 @@
         const rows = [];
         if (body) rows.push({ title: body.name, text: say(body[known || 'd'], card.id, foe), art: body.art, vy: card.vy });
         if (skill) {
-            const text = known === 'off' ? `Tentokrát ne, protože ${WHY.off}.` : known && skill.swap ? `Útok o 1 vyšší, protože ${WHY.on}. ${skill.more}` : `${cap(WHEN)}, ${skill.does}.${skill.more ? ` ${skill.more}` : ''}`;
-            // Schopnost, která už proběhla, je zašedlá. Rychlost platí ještě v tahu, kdy ho hráč zahrál (rt)
-            rows.push({ title: skill.name, text: say(text, card.id, foe), sk: card.sk, off: known === 'off' || Boolean(known && !skill.swap && !(card.sk === 'r' && card.rt)) });
+            const shield = known && card.sk === 'b' ? (card.sh ? 'on' : 'off') : '';
+            const text = known === 'off' ? `Tentokrát ne, protože ${WHY.off}.` : shield ? SHIELD[shield] : known && skill.swap ? `Útok o 1 vyšší, protože ${WHY.on}. ${skill.more}` : `${cap(WHEN)}, ${skill.does}.${skill.more ? ` ${skill.more}` : ''}`;
+            // Schopnost, která už proběhla, je zašedlá. Rychlost platí ještě v tahu, kdy ho hráč zahrál (rt), Ochrana, dokud má štít
+            rows.push({ title: skill.name, text: say(text, card.id, foe), sk: card.sk, off: known === 'off' || Boolean(known && !skill.swap && !(card.sk === 'r' && card.rt) && shield !== 'on') });
         }
         return rows;
     };
@@ -404,7 +412,7 @@
         const board = onBoard(card);
         const all = partsOf(card, { foe }).filter(p => !p.off);
         const parts = all.filter(p => !(board && p.w === 'play'));
-        const join = (key, brief) => [...parts.map(p => p[key]), board ? '' : bonusShort(card, foe, brief)].filter(Boolean).join(' ');
+        const join = (key, brief) => [...parts.map(p => p[key]), board ? shieldLine(card, foe) : bonusShort(card, foe, brief)].filter(Boolean).join(' ');
         const text = join('text');
         if (text) return text.length <= ROOM ? text : join('brief').length <= ROOM_MAX ? join('brief') : join('brief', true);
         if (!board || !(all.length || vedOf(card) || Duel.skillOf(card))) return NONE;
@@ -502,5 +510,5 @@
         });
     };
 
-    return { glue, glueHtml, TRAITS, EFFECTS, CARDS, EGGS, hatchTime, KINDS, GROUP, genderOf, say, groupLabel, preyOf, huntersOf, vydrze, karty, rady, heroRows, listOf, partsOf, vedOf, short, openLine, lossLine, blocks, bodyName, bodyText, skillText, skillDone, bodyAdvice, starBonus, starLine };
+    return { glue, glueHtml, TRAITS, EFFECTS, CARDS, EGGS, hatchTime, KINDS, GROUP, genderOf, say, groupLabel, preyOf, huntersOf, vydrze, karty, rady, heroRows, listOf, partsOf, vedOf, short, openLine, lossLine, blocks, bodyName, bodyText, skillText, skillDone, shieldLine, bodyAdvice, starBonus, starLine };
 });

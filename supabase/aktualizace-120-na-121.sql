@@ -15,7 +15,7 @@ language sql immutable set search_path = public as $$
         'hvezdicky', 'zvonek-zlaty', 'dyne', 'listi', 'kraslice', 'musle', 'hribek', 'lampion', 'vetvicky', 'mech', 'vlna',
         'losos', 'sardinky', 'krabi-klepeto', 'susene-maso', 'larvy', 'kobylky', 'houby', 'repa', 'hrozny', 'jahody',
         'orechovy-kolac', 'plastev-medu', 'houpacka', 'tunel', 'papirovy-drak', 'schovany-poklad', 'duhovy-hranol',
-        'pohadkova-knizka', 'bubinek', 'loutka', 'pena-do-koupele', 'kartac', 'kapradinova-perinka', 'ukolebavka-v-musli',
+        'pohadkova-knizka', 'bubinek', 'loutka', 'dreveny-stit', 'stan-z-vetvi', 'doktorsky-kufrik', 'plysovy-medvidek', 'pena-do-koupele', 'kartac', 'kapradinova-perinka', 'ukolebavka-v-musli',
         'zvonkohra', 'ptaci-budka', 'vetrnik', 'levandule', 'mohylka', 'snehulak', 'kvetinovy-venec', 'bylinka-zapomneni'
     ]::text[]
 $$;

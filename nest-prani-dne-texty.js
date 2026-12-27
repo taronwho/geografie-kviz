@@ -59,7 +59,11 @@
         'duhovy-hranol': { c4: 'duhový hranol', c7: 's duhovým hranolem', hra: ['chytat', '', 'duhu z hranolu'] },
         'pohadkova-knizka': { c4: 'pohádkovou knížku', c7: 's pohádkovou knížkou', hra: ['prohlížet', 'si', 'pohádkovou knížku'] },
         bubinek: { c4: 'bubínek', c7: 's bubínkem', hra: ['bubnovat', '', 'na bubínek'] },
-        loutka: { c4: 'loutku', c7: 's loutkou' }
+        loutka: { c4: 'loutku', c7: 's loutkou' },
+        'dreveny-stit': { c4: 'dřevěný štít', c7: 's dřevěným štítem' },
+        'stan-z-vetvi': { c4: 'stan z větví', c7: 'se stanem z větví', hra: ['schovávat', 'se', 've stanu z větví'] },
+        'doktorsky-kufrik': { c4: 'doktorský kufřík', c7: 's doktorským kufříkem' },
+        'plysovy-medvidek': { c4: 'plyšového medvídka', c7: 's plyšovým medvídkem', hra: ['mazlit', 'se', 's plyšovým medvídkem'] }
     };
 
     // Co tvor řekne v bublině

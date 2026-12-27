@@ -174,7 +174,7 @@ const RAISE_ROWS = [
     ['náhodná výchova proti dřívějším ★★★', adult(), old(3)],
     ...BODIES.map(vy => [`posílen${vy === 'h' ? 'á výdrž' : 'ý útok'} u všech proti náhodné výchově`, adult(vy), adult()]),
     ['posílení podle rady druhu proti náhodné výchově', hinted, adult()],
-    ...SKILLS.map(sk => [`${{ r: 'Rychlost', l: 'Lov', s: 'Uspávání', p: 'Pomoc' }[sk]} u všech proti náhodné výchově`, adult('', sk), adult()]),
+    ...SKILLS.map(sk => [`${{ r: 'Rychlost', l: 'Lov', s: 'Uspávání', p: 'Pomoc', b: 'Ochrana', c: 'Léčení' }[sk]} u všech proti náhodné výchově`, adult('', sk), adult()]),
     ['náhodná výchova proti půjčeným kartám', adult(), null],
     ['dřívější ★★★ proti půjčeným kartám', old(3), null]
 ];
@@ -316,7 +316,7 @@ const runFoe = ({ foe, player = 'prumer', acc = 0.6, n = 1000, label = 'souperi'
     return { win: pct(win, n), turns: +(turns / n).toFixed(1) };
 };
 
-module.exports = { randomDeck, playerDeck, playerOf, playOne, fatigueLost, runSpecies, runMatch, runLevels, runRaise, runCards, runEggs, runFoe, PLAYERS, PLANS, SIM_BOT };
+module.exports = { randomDeck, playerDeck, playerOf, playOne, fatigueLost, runSpecies, runMatch, runLevels, RAISE_ROWS, runRaise, runCards, runEggs, runFoe, PLAYERS, PLANS, SIM_BOT };
 
 if (require.main === module) {
     const mode = process.argv[2] || 'druhy';

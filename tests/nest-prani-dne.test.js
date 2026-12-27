@@ -211,7 +211,7 @@ test('přání nikdy nejde proti výchově, kterou péče vede', () => {
         if (fixed.kind === 'jidlo' && Nest.FOOD_BODY[fixed.item] === 'a') free.add('ustalene');
     }
     assert.ok(food > 20 && toys > 20, `${food} ${toys}`);
-    assert.deepEqual([...free].sort(), ['a', 'h', 'l', 'p', 'r', 's', 'ustalene']);
+    assert.deepEqual([...free].sort(), ['a', 'b', 'c', 'h', 'l', 'p', 'r', 's', 'ustalene']);
 });
 
 test('přeje si jen to, co hráč má, co druh smí a co je dnes ještě potřeba', () => {

@@ -13343,7 +13343,7 @@ language sql immutable set search_path = public as $$
         'hvezdicky', 'zvonek-zlaty', 'dyne', 'listi', 'kraslice', 'musle', 'hribek', 'lampion', 'vetvicky', 'mech', 'vlna',
         'losos', 'sardinky', 'krabi-klepeto', 'susene-maso', 'larvy', 'kobylky', 'houby', 'repa', 'hrozny', 'jahody',
         'orechovy-kolac', 'plastev-medu', 'houpacka', 'tunel', 'papirovy-drak', 'schovany-poklad', 'duhovy-hranol',
-        'pohadkova-knizka', 'bubinek', 'loutka', 'pena-do-koupele', 'kartac', 'kapradinova-perinka', 'ukolebavka-v-musli',
+        'pohadkova-knizka', 'bubinek', 'loutka', 'dreveny-stit', 'stan-z-vetvi', 'doktorsky-kufrik', 'plysovy-medvidek', 'pena-do-koupele', 'kartac', 'kapradinova-perinka', 'ukolebavka-v-musli',
         'zvonkohra', 'ptaci-budka', 'vetrnik', 'levandule', 'mohylka', 'snehulak', 'kvetinovy-venec', 'bylinka-zapomneni'
     ]::text[]
 $$;
@@ -18827,7 +18827,7 @@ grant execute on function public.nest_wishes_mine(), public.nest_wish_add(text),
 -- 119: osm vzácných ptáků s pestrými přírodními vejci (alkoun, drozd, cetie, emu, tinama, sokol, kulík, vlhovec) v katalogu Hnízda
 --     (nest_admin_catalog: species i real), viz docs/obrazky/117-osm-ptaku-pestra-vejce.md.
 -- 120: póza karty v dospělosti u vejce a mladého tvora od Mudrlanta (nest_admin_item: dp), viz docs/sovicka/143-poza-karty-v-dospelosti.md.
--- 121: dvaatřicet nových předmětů do Hnízda (jídlo, hračky, péče, výzdoba, Bylinka zapomnění) v seznamu nest_admin_item_ids, takže jdou
+-- 121: šestatřicet nových předmětů do Hnízda (jídlo, hračky, péče, výzdoba, Bylinka zapomnění) v seznamu nest_admin_item_ids, takže jdou
 --     darovat, prodat i vyměnit. Nálezy do vitríny a Zlatý glóbus v něm schválně nejsou, viz docs/sovicka/138-nove-predmety.md.
 create or replace function public.schema_version() returns integer
 language sql immutable as $$ select 121 $$;
