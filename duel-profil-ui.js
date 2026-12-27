@@ -63,13 +63,13 @@
     // v = výchova tvora (Nest.vychovaOf): mládě a dospívající vidí, co se teprve rozhoduje, dospělý co má. Dokud roste, je místo na
     // výchovu důležitější než Co umí (celé vysvětlení karty je pod lupou). Kdo čeká na volbu, má Co umí jen na vysokém displeji
     const tabHtml = (card, v = null, { ro = false, forget = false } = {}) => {
-        const parts = v ? VychovaUi.panels(v, { texts: vychovaTexts(card.id), ro, forget }) : { settled: '', growing: '' };
+        const parts = v ? VychovaUi.panels(v, { texts: vychovaTexts(card.id), ro, forget }) : { settled: '', growing: '', row: false };
         return Texty.glueHtml(`<div data-profile-panel="d" data-duel-tab="${esc(card.id)}" class="dp ${parts.growing ? 'dp-roste ' : ''}flex flex-col gap-1.5 short:gap-1">
             <div class="dp-top">
                 <button type="button" data-duel-detail-open class="dp-card" aria-label="${esc(`Celé vysvětlení karty: ${Karta.labelOf(card)}`)}">${Karta.face(card)}<span class="dp-lens" aria-hidden="true"><i data-lucide="info"></i></span></button>
                 <div class="dp-facts">${Karta.statsHtml(card)}${groupHtml(card)}${versusHtml(card)}</div>
             </div>
-            ${parts.growing ? '' : `<div class="hn-panel dp-box${v && (v.tWait || v.sWait) ? ' hn-pf-hide-short' : ''}"><h3 class="hn-ink">Co umí</h3><p class="hn-ink-2" data-duel-umi>${esc(Texty.short(card))}</p></div>`}
+            ${parts.growing ? '' : `<div class="hn-panel dp-box${parts.row ? ' hn-pf-hide-short' : ''}"><h3 class="hn-ink">Co umí</h3><p class="hn-ink-2" data-duel-umi>${esc(Texty.short(card))}</p></div>`}
             ${parts.settled ? `<div class="hn-panel dp-box hn-ink-2" data-duel-sources><h3 class="hn-ink">Odkud je síla</h3>${parts.growing ? '' : sourceHtml(sources(card)[0])}${parts.settled}</div>` : ''}
             ${parts.growing}
         </div>`);

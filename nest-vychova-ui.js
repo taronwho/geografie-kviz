@@ -133,11 +133,15 @@
     const herb = (cls = 'vy-herb') => `<img src="${esc(Nest.itemArt(Nest.FORGET_ITEM))}" alt="" class="${cls}" draggable="false">`;
     const forgetHtml = () => `<div data-vychova-herb class="vy-wait">${herb()}<p>S Bylinkou zapomnění to jde vybrat znovu.</p><button type="button" data-vychova-forget class="vy-choose">Změnit</button></div>`;
     // Celá výchova do záložky Duel. settled = řádky do okénka Odkud je síla ('' = ještě nic), growing = co se teprve rozhoduje,
-    // forget = hráč má Bylinku zapomnění pro tohohle tvora
-    const panels = (v, { texts = PLAIN, ro = false, forget = false } = {}) => ({
-        settled: rowsHtml(v, texts) + waitHtml(v, ro) + (forget && !ro && v.tFix && v.sFix ? forgetHtml() : ''),
-        growing: `${!v.tFix && !v.tWait ? bodyPanel(v, texts) : ''}${!v.sFix && !v.sWait ? skillPanel(v, texts) : ''}`
-    });
+    // forget = hráč má Bylinku zapomnění pro tohohle tvora; row = je tu řádek s tlačítkem (volba nebo Bylinka)
+    const panels = (v, { texts = PLAIN, ro = false, forget = false } = {}) => {
+        const row = waitHtml(v, ro) + (forget && !ro && v.tFix && v.sFix ? forgetHtml() : '');
+        return {
+            settled: rowsHtml(v, texts) + row,
+            growing: `${!v.tFix && !v.tWait ? bodyPanel(v, texts) : ''}${!v.sFix && !v.sWait ? skillPanel(v, texts) : ''}`,
+            row: !!row
+        };
+    };
     // Řádek na záložce O tvorovi. to: 'volba' (otevře volbu), 'duel' (záložka Duel), '' = jen text. Na nízkém displeji je první záložka
     // plná, tam výchovu ukáže jen záložka Duel (kdo čeká na volbu, má na ní tečku). Bez duelu zůstane řádek všude
     const aboutRow = (v, { ro = false, duel = false } = {}) => {
