@@ -1028,6 +1028,8 @@
     // Album sbírky (state.al): klíč druh|barva → den, kdy ho hráč poprvé měl (barva dospělého tvora; sova má jen původní, počítá se
     // od vylíhnutí), a druh → den, kdy se poprvé vylíhl. Zůstane, i když tvor odejde (výměna mezi hráči bude moci přidat klíče později).
     const ALBUM_KEY = /^[a-z]{2,20}(\|[a-z]{2,20})?$/;
+    // Oddíl 139: dochovaní tvorové (state.dch): druh → první den, kdy v hráčově hnízdě dospěl. Zůstává, i když tvor odejde
+    const cleanRaised = (raw) => Object.fromEntries(Object.entries(isObject(raw) ? raw : {}).filter(([sp, day]) => SPECIES_IDS.includes(sp) && isDay(day)));
     const cleanAlbum = (raw) => {
         const out = {};
         if (isObject(raw)) for (const [key, day] of Object.entries(raw)) {
@@ -1196,6 +1198,9 @@
         if (isObject(v.play) && isDay(v.play.d)) state.play = { d: v.play.d, n: num(v.play.n, 1000) };
         const al = cleanAlbum(v.al);
         if (Object.keys(al).length) state.al = al;
+        // Oddíl 139: dch = kdo u hráče dospěl (druh → první den)
+        const dch = cleanRaised(v.dch);
+        if (Object.keys(dch).length) state.dch = dch;
         // Oddíl 24: ka = album stylů karet (styl → den, kdy ho hráč poprvé měl); zůstane, i když tvor odejde
         const ka = Cards.cleanAlbum(v.ka);
         if (Object.keys(ka).length) state.ka = ka;
@@ -1904,6 +1909,17 @@
         if (!Object.keys(keys).length) return;
         state.al = keys;
     };
+    // Oddíl 139: kdo u hráče dospěl. Tvor, který přišel už dospělý (dárek, výměna, Burza), má den dospění nejpozději v den příchodu
+    // a nepočítá se. Tvorové ze zkoušky (dev-) také ne. Zpětně se doplní ze všech, kdo u hráče jsou nebo na ně má vzpomínku
+    const raised = (state) => {
+        const out = { ...(state.dch || {}) };
+        for (const [id, c] of Object.entries(state.c)) {
+            if (DEV_ID.test(id) || !c.sp || !c.hatched || !isDay(c.adult) || !isDay(c.got) || c.adult <= c.got) continue;
+            if (!out[c.sp] || c.adult < out[c.sp]) out[c.sp] = c.adult;
+        }
+        return out;
+    };
+    const keepRaised = (state) => { const keys = raised(state); if (Object.keys(keys).length) state.dch = keys; };
 
     // Převod tvorů ze starší verze uložení. Volá ho settle a před sloučením i merge na starší stranu, může tedy proběhnout víckrát
     // (účet zůstával od listopadu ve verzi 1, viz merge). Proto se drží dne, kdy změna přišla, a co už tvor má, nechá být:
@@ -2056,6 +2072,7 @@
         // Speciální tvor v hnízdě na stromě se přestěhuje do svého volného domova (nest-domovy.js, docs/sovicka/72-specialni-domovy.md)
         settleDomovy(state, today, events);
         keepAlbum(state);
+        keepRaised(state);
         settleSkills(state, today, events, migrate);
         // Oddíl 37: páry v lese, vejce od páru a adopce (po schopnostech: pohlaví bere sériové číslo, Pouto jiskry)
         settlePairs(state, today, events);
@@ -3082,6 +3099,9 @@
         const al = { ...(b.al || {}) };
         for (const [key, day] of Object.entries(a.al || {})) al[key] = minDay(al[key], day);
         if (Object.keys(al).length) out.al = al;
+        const dch = { ...(b.dch || {}) };
+        for (const [sp, day] of Object.entries(a.dch || {})) dch[sp] = minDay(dch[sp], day);
+        if (Object.keys(dch).length) out.dch = dch;
         const ka = { ...(b.ka || {}) };
         for (const [key, day] of Object.entries(a.ka || {})) ka[key] = minDay(ka[key], day);
         if (Object.keys(ka).length) out.ka = ka;
@@ -4858,6 +4878,6 @@
         // Oddíl 82: realistická vejce (nest-realvejce.js)
         REAL_FROM, REAL_EGGS, REAL_IDS, REAL_GROUPS, REAL_SIZE, REAL_TEXTS, REPAINT_PRICE, PATTERN_PRICE, EGG_PULL_LATE,
         realBase, isNatural, eggLook, realSize, realFact, realOffers, realFree, realPending, realSeen, realPick, repaintPrice, repaintShapes, realRepaint, eggLookName, eggPatternName, Nater,
-        realAtlas: (state) => realAtlas(albumKeys(state)), eggAtlas: (state) => eggAtlas(state, albumKeys(state)), realAttach, eggTier, hatchSpecies
+        realAtlas: (state) => realAtlas(albumKeys(state)), eggAtlas: (state) => eggAtlas(state, albumKeys(state)), realAttach, raised, eggTier, hatchSpecies
     };
 });

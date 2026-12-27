@@ -73,9 +73,11 @@
     // { v: 1, since: první den záznamu, days: { den: [odpovědi, správně] }, t: { téma: { okruh: [odpovědi, správně] } },
     //   m: { druh hry: [o, s] }, k: { known: [o, s], hard: [o, s] }, h: [[o, s] × 5 podle počtu nápověd 0–4], w: { choices: [o, s], typed: [o, s] },
     //   ms: { sum, n (do 2 min), slow (déle), cs, cn (správné do 2 min), b: [6 košů] },
+    //   g: { téma: [o, s] } = odpovědi v ostatních hrách (Bleskovka, Přežití, Půlnoční výzva, Boss, Karetní duel, Dobývání, Učit se):
+    //   okno Statistiky je neukazuje, jen se počítají do cílů božských vajec (oddíl 139),
     //   x: { 'téma|správně id|odpověď id': [kolikrát, správně text, odpověď text, poslední den] } }
     const empty = () => ({ v: 1, since: '', days: {}, t: {}, m: {}, k: { known: [0, 0], hard: [0, 0] }, h: [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0]],
-        w: { choices: [0, 0], typed: [0, 0] }, ms: { sum: 0, n: 0, slow: 0, cs: 0, cn: 0, b: [0, 0, 0, 0, 0, 0] }, x: {} });
+        w: { choices: [0, 0], typed: [0, 0] }, ms: { sum: 0, n: 0, slow: 0, cs: 0, cn: 0, b: [0, 0, 0, 0, 0, 0] }, x: {}, g: {} });
     const parse = (raw) => {
         const state = empty();
         if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return state;
@@ -91,6 +93,7 @@
                 if (Object.keys(row).length) state.t[topic] = row;
             }
         }
+        if (raw.g && typeof raw.g === 'object') for (const [topic, value] of Object.entries(raw.g)) { const p = pair(value); if (TOPIC.test(topic) && p[0]) state.g[topic] = p; }
         if (raw.m && typeof raw.m === 'object') for (const id of MODES) { const p = pair(raw.m[id]); if (p[0]) state.m[id] = p; }
         if (raw.k && typeof raw.k === 'object') { state.k.known = pair(raw.k.known); state.k.hard = pair(raw.k.hard); }
         if (Array.isArray(raw.h)) state.h = state.h.map((_, i) => pair(raw.h[i]));
@@ -114,6 +117,21 @@
     // Zapíše jednu odpověď. event: { topic, category, correct, gaveUp, typed, hints (0–4), known (true | false | null), ms (null = neznámo),
     //   mode ('daily' | 'practice' | 'challenge' | 'quiz'), right: { id, label } (správná odpověď), wrong: { id, label } (zvolená jiná položka) }.
     // Vrátí nový stav (starý se nemění); bez platného dne nebo tématu ho vrátí beze změny.
+    // Odpověď z hry, která se do Statistik nepočítá (viz g výš). Vrátí nový stav, bez tématu beze změny
+    const recordOther = (stateInput, topic, correct) => {
+        const state = parse(stateInput);
+        if (!TOPIC.test(String(topic || ''))) return state;
+        const cell = state.g[topic] ? state.g[topic].slice() : [0, 0];
+        bump(cell, correct === true);
+        state.g[topic] = cell;
+        return state;
+    };
+    // Kolik správných odpovědí má hráč v tématu ze všech her (od začátku záznamu)
+    const correctIn = (stateInput, topic) => {
+        const state = parse(stateInput);
+        const cells = [...Object.values(state.t[topic] || {}), state.g[topic] || [0, 0]];
+        return cells.reduce((sum, cell) => sum + cell[1], 0);
+    };
     const record = (stateInput, event = {}, day) => {
         const state = parse(stateInput);
         if (!isDay(day) || !TOPIC.test(String(event.topic || ''))) return state;
@@ -658,7 +676,7 @@
 
     return {
         KEY, KEEP_DAYS, MAX_PAIRS, SLOW_MS, TIME_EDGES, HEAT_WEEKS, HEAT_STEPS, TREND_COUNT, MODES, MODE_LABELS, NO_CATEGORY, TABS, SORT_KEYS,
-        parse, record, dayTotals, topicRows, sortRows, nextSort, trend, heatmap, levelOf, breakdown, confusions, records, build,
+        parse, record, recordOther, correctIn, dayTotals, topicRows, sortRows, nextSort, trend, heatmap, levelOf, breakdown, confusions, records, build,
         pageHtml, rateOf, pct, seconds, weekOf, addDays, longDay
     };
 });
