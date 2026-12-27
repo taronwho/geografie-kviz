@@ -12,6 +12,9 @@ const Q = require('../daily-quiz.js');
 const Mystery = require('../mystery-zname.js');
 const core = require('../quiz-core.js');
 
+// Jména s + v ručním seznamu (známé věci, které data za známé nemají)
+const LISTED = new Set([...fs.readFileSync(path.join(ROOT, 'scripts', 'denni-zname.txt'), 'utf8').matchAll(/(?:^\d:|\|)\s*\+([^|\n]+)/gm)].map(match => match[1].trim()));
+
 const GROUPS = [['zemepis', 'vlajky', 'historie', 'mytologie'], ['biologie', 'geologie', 'chemie', 'fyzika', 'technika'], ['umeni', 'architektura', 'hudba', 'literatura', 'film', 'sport', 'jidlo']];
 const TOPICS = GROUPS.flat();
 const DATA = Object.fromEntries(TOPICS.map(id => [id, { items: JSON.parse(fs.readFileSync(path.join(ROOT, 'data', `${id}.json`), 'utf8')).items, categories: require(`../topics/${id}.js`).categories.map(entry => entry.key) }]));
@@ -31,7 +34,9 @@ test('seznam známých věcí: vygenerovaný soubor sedí, každé téma má zá
         assert.ok(easy.size >= 60 && easy.size + rest.size >= 190, `${id}: ${easy.size} + ${rest.size}`);
         for (const q of [...easy, ...rest]) {
             const item = byId.get(q);
-            assert.ok(item && item.k === 1 && !item.nq, `${id} ${q}`);
+            assert.ok(item && !item.nq, `${id} ${q}`);
+            // Věc, kterou data nemají mezi známými (k), je v seznamu jen schválně (+ v denni-zname.txt) nebo jako vlajka státu
+            if (item.k !== 1) assert.ok(id === 'vlajky' ? item.c === 'vlajka' : LISTED.has(item.n), `${id} ${item.n}: není mezi známými`);
             assert.ok(!(easy.has(q) && rest.has(q)), `${id} ${item.n}: ve dvou úrovních`);
             if (id !== 'vlajky') { assert.ok(!seen.has(q), `${id} ${item.n}: ve dvou tématech`); seen.add(q); }
             assert.equal(V.levelOf(id, q), easy.has(q) ? 1 : 2);
@@ -62,7 +67,7 @@ test('Dnešní otázky: jen ze seznamu známých věcí, bez opakování aspoň 
     for (const id of TOPICS) {
         const last = new Map();
         DAILY[id].forEach((item, index) => {
-            assert.ok(item && item.k === 1 && !item.nq, `${id} ${DAYS[index]}`);
+            assert.ok(item && !item.nq, `${id} ${DAYS[index]}`);
             assert.ok(V.levelOf(id, item.q), `${id} ${item.n} není v seznamu`);
             if (last.has(item.q)) assert.ok(index - last.get(item.q) >= 90, `${id} ${item.n} po ${index - last.get(item.q)} dnech`);
             last.set(item.q, index);
@@ -107,19 +112,81 @@ test('dny před FROM a data bez seznamu vybírá dosavadní pravidlo', () => {
     assert.ok(Q.planDay(V.FROM, [['biologie']], () => tiny)[0].q, 'vymyšlená data hrají dál');
 });
 
-test('hádací druhy otázek (desetiletí, studio, vzorec) od FROM nahradí otázka na název', () => {
-    const special = (type) => ({ topic: { specialQuestion: () => ({ type }) } });
-    const before = Q.addDays(V.FROM, -1);
-    for (const type of V.GUESS_KINDS) {
-        assert.equal(V.specialQuestion({}, special(type), Math.random, V.FROM), null, type);
-        assert.deepEqual(V.specialQuestion({}, special(type), Math.random, before), { type }, `${type} dřív`);
-        assert.deepEqual(V.specialQuestion({}, special(type), Math.random), { type }, `${type} v ostatních hrách`);
+test('vlajky všech států světa a známá díla Shakespeara, Verna i Čapka jsou v seznamu', () => {
+    const flags = DATA.vlajky.items.filter(item => item.c === 'vlajka' && !item.nq);
+    assert.ok(flags.length >= 195);
+    assert.deepEqual(flags.filter(item => !V.levelOf('vlajky', item.q)).map(item => item.n), []);
+    const books = DATA.literatura.items;
+    for (const name of ['William Shakespeare', 'Hamlet', 'Romeo a Julie', 'Macbeth', 'Othello', 'Sen noci svatojánské', 'Zkrocení zlé ženy', 'Kupec benátský', 'R.U.R.', 'Babička']) {
+        assert.ok(books.some(item => item.n === name && V.levelOf('literatura', item.q)), name);
     }
-    for (const type of ['location', 'author', 'symbol']) assert.deepEqual(V.specialQuestion({}, special(type), Math.random, V.FROM), { type });
+});
+
+const ctxOf = (id) => {
+    const topic = require(`../topics/${id}.js`);
+    const { items } = DATA[id];
+    return { topic, items, byId: new Map(items.map(item => [item.q, item])) };
+};
+
+test('druhy, kde se dalo jen hádat, zůstávají od FROM jen u věcí z ručního seznamu, autor a poloha vždy', () => {
+    const before = Q.addDays(V.FROM, -1);
+    const special = (type) => ({ topic: { specialQuestion: () => ({ type, choices: [] }) } });
+    for (const type of V.GUESS_KINDS) {
+        assert.equal(V.specialQuestion({ q: 'Q0' }, special(type), Math.random, V.FROM), null, type);
+        const known = [...(Z.KINDS[type] || [])];
+        if (known.length) assert.equal(V.specialQuestion({ q: known[0] }, special(type), Math.random, V.FROM).type, type, `${type} u známé věci`);
+        assert.equal(V.specialQuestion({ q: 'Q0' }, special(type), Math.random, before).type, type, `${type} dřív`);
+        assert.equal(V.specialQuestion({ q: 'Q0' }, special(type), Math.random).type, type, `${type} v ostatních hrách`);
+    }
+    for (const type of ['location', 'author', 'symbol', 'director']) assert.equal(V.specialQuestion({ q: 'Q0' }, special(type), Math.random, V.FROM).type, type);
     assert.equal(V.specialQuestion({}, { topic: {} }, Math.random, V.FROM), null);
-    // Druhy opravdu existují v tématech (přejmenovaný druh by se přestal vynechávat)
+    // Druhy opravdu existují v tématech (přejmenovaný druh by se přestal vynechávat) a každá věc z ručního seznamu je i mezi známými
     const source = TOPICS.map(id => fs.readFileSync(path.join(ROOT, 'topics', `${id}.js`), 'utf8')).join('\n');
-    for (const type of V.GUESS_KINDS) assert.match(source, new RegExp(`type: '${type}'`), type);
+    for (const type of [...V.GUESS_KINDS, 'decade']) assert.match(source, new RegExp(`type: '${type}'`), type);
+    for (const type of Object.keys(Z.KINDS)) {
+        assert.ok(V.GUESS_KINDS.has(type), type);
+        for (const q of Z.KINDS[type]) assert.ok(TOPICS.some(id => V.levelOf(id, q)), `${type} ${q}: není mezi známými`);
+    }
+});
+
+test('řád jen u savců, ptáků, hmyzu a plazů, písmo jazyka odpovídá dnešku', () => {
+    const bio = ctxOf('biologie');
+    const asked = new Set();
+    for (const item of V.knownItems('biologie', bio.items)) {
+        for (let seed = 0; seed < 4; seed++) {
+            const question = V.specialQuestion(item, bio, core.createSeededRandom(`${item.q}|${seed}`), V.FROM);
+            if (question && question.type === 'taxon') asked.add(item.c);
+        }
+    }
+    assert.deepEqual([...asked].sort(), ['hmyz', 'plazi', 'ptaci', 'savci']);
+    const script = (name) => DATA.literatura.items.find(item => item.n === name && item.c === 'jazyky').f.scr[0];
+    assert.deepEqual(['Kazaština', 'Tamilština', 'Romština', 'Kurdština', 'Mongolština'].map(script), ['cyrilice', 'tamilské písmo', 'latinka', 'latinka', 'cyrilice']);
+});
+
+test('desetiletí: možnosti jdou ob jedno, správné je mezi nimi, žádné v budoucnosti a stejně na všech zařízeních', () => {
+    const places = [0, 0, 0, 0];
+    let count = 0;
+    for (const id of ['film', 'technika', 'fyzika']) {
+        const ctx = ctxOf(id);
+        for (const item of V.knownItems(id, ctx.items)) {
+            for (let seed = 0; seed < 3; seed++) {
+                const question = V.specialQuestion(item, ctx, core.createSeededRandom(`${item.q}|${seed}`), DAYS[seed * 50]);
+                if (!question || question.type !== 'decade') continue;
+                const decades = question.choices.map(choice => Number(choice.id.replace('desetileti-', '')));
+                assert.equal(decades.length, 4, item.n);
+                assert.deepEqual(decades.map((decade, index) => decade - decades[0]), [0, 20, 40, 60], `${item.n}: ${decades}`);
+                assert.ok(decades[3] <= Number(DAYS[seed * 50].slice(0, 4)), `${item.n}: ${decades}`);
+                assert.equal(question.choices.filter(choice => choice.correct).length, 1);
+                assert.ok(!Z.NO_DECADE.has(item.q), item.n);
+                assert.deepEqual(V.specialQuestion(item, ctx, core.createSeededRandom(`${item.q}|${seed}`), DAYS[seed * 50]), question);
+                places[question.choices.findIndex(choice => choice.correct)] += 1;
+                count += 1;
+            }
+        }
+    }
+    // Místo správné možnosti nic neprozradí (nové věci končí dnešním desetiletím, proto není rozdělení úplně rovné)
+    assert.ok(count >= 200, `otázek ${count}`);
+    for (const place of places) assert.ok(place >= count * 0.1, `místa ${places}`);
 });
 
 test('Časové souvislosti v Kvízu dne od FROM: jen narození, setkání a pořadí, jen známé věci a zřetelné odstupy', () => {

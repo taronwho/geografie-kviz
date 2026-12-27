@@ -62,7 +62,7 @@
             <section class="${ui.card} shrink-0 p-3 short:py-2" aria-label="Jak se hraje">
                 <ul class="flex flex-col gap-1.5 short:gap-1">${(typeof game.rules === 'function' ? game.rules(ui) : game.rules).map(([icon, text]) => `<li class="flex items-start gap-2 text-[12.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300"><i data-lucide="${icon}" class="mt-px h-4 w-4 shrink-0 ${ui.style.text}"></i><span>${esc(text)}</span></li>`).join('')}</ul>
             </section>
-            <p class="text-center text-[11px] font-semibold leading-snug text-slate-500 dark:text-slate-400">${left > 0 ? `Hádanka dne ${game.xp.daily} XP, za skvělý výsledek +${game.xp.bonus} XP · volná hra dnes ještě až ${left} XP` : `Dnešní strop ${game.xp.cap} XP za volnou hru je vyčerpaný, hádanka dne XP dá.`}</p>
+            <p class="uvod-drobne text-center text-[11px] font-semibold leading-snug text-slate-500 dark:text-slate-400">${left > 0 ? `Hádanka dne ${game.xp.daily} XP, za skvělý výsledek +${game.xp.bonus} XP · volná hra dnes ještě až ${left} XP` : `Dnešní strop ${game.xp.cap} XP za volnou hru je vyčerpaný, hádanka dne XP dá.`}</p>
         </div>`;
     };
     const loadingHtml = (game, ui, text) => `
