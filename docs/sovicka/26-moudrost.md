@@ -5,12 +5,12 @@
 > správných odpovědí `c.mw`); odznak v lese i pečeť na kartě ukazují pírka Moudrosti. Podrobnosti v oddílu 47.
 
 Rozhodnutí hráče: dospělí tvorové v Sovím lese se můžou dál učit. Mládě se učí doma jako potřeba navíc (oddíl 22, `EXTRA_NEEDS.uceni`),
-dospělý v lese stejnou otázkou z kvízu (stejné okno, stejná záložní otázka `learnQuestion` bez sítě) a každá správná odpověď mu
+dospělý v lese stejnou otázkou (stejné okno a stejná sada otázek, oddíl 128) a každá správná odpověď mu
 přidá **bod moudrosti**.
 
 - **Kde**: profil sovy v lese (klepnutí na kartičku vybrané sovy, `openOwlInfo`) má blok **Úroveň moudrosti N** s hvězdičkami 1–10,
   ukazatelem k další úrovni (`<progress>`, žádný inline styl), větou „Ještě X správných odpovědí do úrovně N+1, ta přinese …“
-  a tlačítkem **Učit se: otázka z kvízu**. Kartička sovy v lese má u jména zlatý odznak **★N** (jen když se už učila) a čepičku,
+  a tlačítkem **Učit se**. Kartička sovy v lese má u jména zlatý odznak **★N** (jen když se už učila) a čepičku,
   když se dnes ještě může učit. Sběratelská karta (`nest-card.js render`) nakreslí v pravém horním rohu malou zlatou pečeť
   s hvězdou a číslem úrovně, nad všemi 30 styly stejně (`cardData.wisdom`, 0 = neučil se, karta beze změny; `canvas.dataset.wisdom`).
 - **Jednou denně a tvora** (`wisdomReady`: dospělý, `c.w === 'forest'`, dnes se ještě neučil). Špatná odpověď nic nebere, dá jinou
@@ -27,10 +27,10 @@ přidá **bod moudrosti**.
   bere maximum bodů i pozdější den. Verze uložení se nemění (nic se nepřepočítává).
 - **Texty** podle rodu tvora (`Nest.isMasc`, sovy „ona“, raptor „on“): „Dnes už se učila/učil. Další otázka zítra.“
   Odmítnutí v `Nest.forestLearn` a hláška po klepnutí: „Na dnes už hotovo. Další otázka zítra.“ (od 14. 12. 2026).
-- **Otázky (14. 12. 2026, oddíl 22)**: les bere otázky stejně jako mládě doma (`nest-uceni-ui.js`: až 3 pokusy o otázku z kvízu,
-  pak záložní) a ze **stejné trvalé paměti** `mudrlant.nestLearn` (200 položek a kolo záložních otázek), takže se otázka neopakuje
-  ani mezi tvorem doma a sovami v lese. Pod otázkou je jedna věta o odměně: „Za správnou odpověď: Moudrost a věta, kterou si
-  zapamatuje.“ Aktivita Moudrost za učení v lese zůstává 1 (mládě doma 5, `Nest.LEARN_ACT`).
+- **Otázky (oddíl 128, od 27. 12. 2026)**: les bere otázky stejně jako mládě doma z vlastní sady (`nest-uceni-otazky.js`,
+  výběr `nest-uceni-ui.js`) a ze **stejné trvalé paměti** `mudrlant.nestLearn`, takže se otázka neopakuje ani mezi tvorem doma
+  a sovami v lese. Pod otázkou je jedna věta o odměně: „Za správnou odpověď: Moudrost a věta, kterou si zapamatuje.“ Aktivita
+  Moudrost za učení v lese zůstává 1 (mládě doma 5, `Nest.LEARN_ACT`).
 - **Testy**: `tests/nest-moudrost.test.js` (úrovně, jednou denně, dárky jednou, parse a sloučení, častější dárky, HTML profilu),
   `tests/e2e-nest-moudrost.test.js` (odznak a čepička v lese, profil na 360×640 i 390×780 světle i tmavě bez posouvání, učení
   v prohlížeči, pečeť na kartě).

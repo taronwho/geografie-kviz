@@ -75,7 +75,7 @@ Přání hráče, vybraný návrh 3 „Záložky potřeb“ (`nest-ui.js` `invHt
     nepořádku u úklidu („Víc nepořádku“, „Hrozí paraziti“, „Paraziti“), „Peříčko navíc“ u myší sušenky.
   - Bez popisku: obyčejné jídlo, koupel, hračka a lampička, Pomazlit se, miska s vodou, pohladit a uspat znovu (celá záložka je
     pak jen pro radost), karty v hotové záložce (celá je zašedlá; kromě barevného pamlsku), úklid bez velkého nepořádku, karta „V teple“. V záložce Navíc
-    hotová karta „Hotovo“ (jsou tam vedle sebe hotové i čekající). Otázka z kvízu „Roste Moudrost“ (oddíl 22).
+    hotová karta „Hotovo“ (jsou tam vedle sebe hotové i čekající). Zvědavá otázka „Roste Moudrost“ (oddíly 22 a 128).
   - **Čtečka** (`aria-label`) dostane plnější větu (`cd.say`): např. „Myší sušenka, 1×. Oblíbené, 2 peříčka navíc. Přetáhni na
     Pírko, nebo klepni“, „Kopřivová kulička, 1×. Barevný pamlsek: k mechově zelené. …“, „Pohladit znovu. Znovu
     jen pro radost, zdarma. …“, „Hlídací babička sova, 1×. Hlídání zdarma ještě 2×, hlídá až 14 dní. …“. Prázdný popis se vynechá.
@@ -83,4 +83,4 @@ Přání hráče, vybraný návrh 3 „Záložky potřeb“ (`nest-ui.js` `invHt
     „Na dnes už hotovo. Další otázka za pár dní.“ (dřív „Na dnes je naučeno. Další otázka přijde za pár dní.“), léky „Teď nikdo
     není nemocný.“ (dřív „Teď není potřeba, nikdo není nemocný.“), posilovač „Dnes už jeden posilovač byl. Další zítra.“
   - Testy: `tests/e2e-nest.test.js` (inventář, pohrát a uspat znovu, uspání, dečka, posilovače, babička), `tests/e2e-nest-barvy.test.js`
-    (barevné pamlsky), `tests/e2e-nest-novinky.test.js` (oblíbené, otázka z kvízu).
+    (barevné pamlsky), `tests/e2e-nest-novinky.test.js` (oblíbené, učení).

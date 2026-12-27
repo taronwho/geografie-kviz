@@ -1,5 +1,5 @@
 // Hnízdo, oddíl 22 (docs/SOVICKA.md) v prohlížeči: záložka Navíc (miska s vodou, úklid přetažením karty na hnízdo, učení otázkou
-// z kvízu, v zimě šála, tučňák zimu miluje), oblíbené jídlo se srdíčkem po objevu, výzdoba (koupě, umístění, nezakryje tvora ani
+// ze sady, v zimě šála, tučňák zimu miluje), oblíbené jídlo se srdíčkem po objevu, výzdoba (koupě, umístění, nezakryje tvora ani
 // ovládání), foťák (fotka 1080 × 1350, sdílení souborem přes navigator.share, jinak stažení PNG), migrace staršího uložení a telefon:
 // Hnízdo se záložkou Navíc a okna Učení, Výzdoba a Fotka se vejdou bez posouvání na 360×640 i 390×780 ve světlém i tmavém režimu,
 // bez chyb a porušení CSP. Obrázky Hnízda jsou podvržené (1×1 PNG), jen foťák kreslí skutečné. Čas je pevný (Praha, 10:00 UTC).
@@ -10,6 +10,7 @@ const http = require('node:http');
 const path = require('node:path');
 const nav = require('./nav.js');
 const Nest = require('../nest.js');
+const OTAZKY = require('../nest-uceni-otazky.js').all();
 
 let chromium = null;
 try { ({ chromium } = require('playwright')); } catch (e) {}
@@ -123,6 +124,17 @@ const dragToCreature = async (tab, from) => {
 const rect = (box) => box && { l: box.x, t: box.y, r: box.x + box.width, b: box.y + box.height };
 const overlap = (a, b) => Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) * Math.max(0, Math.min(a.b, b.b) - Math.max(a.t, b.t));
 
+// Odpověď v okně Učení: správná, nebo některá ze špatných (správnou zná sada otázek). Vrátí otázku ze sady
+const learnAnswer = async (tab, right) => {
+    const q = await tab.textContent('#dialog-overlay [data-learn-q]');
+    const item = OTAZKY.find(one => one.q === q);
+    assert.ok(item, `otázka ze sady: ${q}`);
+    const labels = await tab.$$eval('#dialog-overlay [data-learn-choice]', els => els.map(el => el.textContent.trim()));
+    await tab.click(`#dialog-overlay [data-learn-choice="${labels.findIndex(label => (label === item.choices[0]) === right)}"]`);
+    await tab.waitForSelector(right ? '#dialog-overlay [data-learn-done]' : '#dialog-overlay [data-learn-miss]');
+    return item;
+};
+
 test('Hnízdo oddíl 22: Navíc, oblíbené jídlo, učení, úklid, zima, výzdoba, foťák a telefon', { skip: !chromium && 'Playwright není nainstalovaný' }, async (t) => {
     const server = await startServer();
     const origin = `http://127.0.0.1:${server.address().port}`;
@@ -161,7 +173,7 @@ test('Hnízdo oddíl 22: Navíc, oblíbené jídlo, učení, úklid, zima, výzd
         assert.ok(await tab.$('[data-action="nest-photo"] img[src$="/ikona-fotak.webp"]'), 'cedulka Foťáku s obrázkem');
         assert.equal(await tab.$('[data-action="nest-photo"] [data-lucide], [data-action="nest-photo"] svg'), null);
         await assertFits(tab, 'Hnízdo s osmi záložkami');
-        // Karty Navíc bez předmětu: otázka z kvízu, koště (miska s vodou je v záložce Napojit)
+        // Karty Navíc bez předmětu: zvědavá otázka, koště (miska s vodou je v záložce Napojit)
         await tab.click('[data-action="nest-tab"][data-tab="navic"]');
         await tab.waitForSelector('[data-nest-inv][data-tab="navic"]');
         for (const [sel, art] of [['[data-kind="learn"]', 'predmet-otazka'], ['[data-need="uklid"]', 'predmet-kostet']]) {
@@ -193,29 +205,25 @@ test('Hnízdo oddíl 22: Navíc, oblíbené jídlo, učení, úklid, zima, výzd
         // Karta otázky říká, k čemu je (oddíl 22): roste Moudrost
         assert.match(await tab.textContent('[data-nest-cards] [data-kind="learn"] .hn-card-fx'), /^Roste Moudrost$/);
         await tab.click('[data-nest-cards] [data-kind="learn"]');
-        // (otázka z kvízu: až 3 pokusy dohromady nejvýš 8 s, pak záložní; pod zátěží i déle)
-        await tab.waitForSelector('#dialog-overlay [data-learn-choice]', { timeout: 45000 });
+        // Okno se otevře rovnou s otázkou z vlastní sady (nest-uceni-otazky.js, oddíl 128), nic se nenačítá
+        assert.equal(await tab.locator('#dialog-overlay [data-learn-choice]').count(), 4);
         // Pod otázkou jedna věta, co dá správná odpověď (jen než hráč odpoví)
         assert.equal((await tab.textContent('#dialog-overlay [data-learn-reward]')).trim(), 'Za správnou odpověď: 2 peříčka, Moudrost a věta, kterou bude občas říkat.');
         await assertFits(tab, 'okno Učení');
         await shot(tab, 'novinky-uceni');
-        let learned = false;
-        for (let i = 0; i < 30 && !learned; i++) {
-            const n = await tab.$$eval('#dialog-overlay [data-learn-choice]', els => els.length);
-            await tab.click(`#dialog-overlay [data-learn-choice="${i % n}"]`);
-            await tab.waitForSelector('#dialog-overlay [data-learn-done], #dialog-overlay [data-learn-miss]');
-            assert.equal(await tab.$('#dialog-overlay [data-learn-reward]'), null, 'po odpovědi už věta o odměně není');
-            if (await tab.$('#dialog-overlay [data-learn-done]')) learned = true;
-            else {
-                assert.equal(await feathers(tab), before + 3, 'špatná odpověď nic nebere');
-                await tab.click('#dialog-overlay [data-learn-next]');
-                await tab.waitForSelector('#dialog-overlay [data-learn-choice]:not([disabled])', { timeout: 45000 });
-            }
-        }
-        assert.ok(learned, 'správná odpověď');
+        const first = await learnAnswer(tab, false);
+        assert.equal(await tab.$('#dialog-overlay [data-learn-reward]'), null, 'po odpovědi už věta o odměně není');
+        assert.equal(await feathers(tab), before + 3, 'špatná odpověď nic nebere');
+        await tab.click('#dialog-overlay [data-learn-next]');
+        await tab.waitForSelector('#dialog-overlay [data-learn-choice]:not([disabled])');
+        const second = await learnAnswer(tab, true);
+        assert.notEqual(second.id, first.id, 'jiná otázka');
+        assert.match(await tab.textContent('#dialog-overlay [data-learn-done]'), new RegExp(`^Správně! Pírko si zapamatoval: `));
+        assert.deepEqual(await tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.nestLearn'))), { used: [first.id, second.id] }, 'paměť položených otázek');
         await closeDialog(tab);
         const s = Nest.parse(await nestState(tab));
-        assert.equal(Nest.learnedFacts(s.c.tvor).length, 1);
+        assert.deepEqual(Nest.learnedFacts(s.c.tvor), [second.fact]);
+        assert.deepEqual(Object.values(s.c.tvor.lt || {}), [second.topic], 'obor věty pro kartu');
         assert.equal(await feathers(tab), before + 5);
         // Vše navíc hotovo: pečeť, seznam dál 1/5 (navíc se do základní péče nepočítá)
         await tab.waitForSelector('[data-action="nest-tab"][data-tab="navic"][data-done="1"]');
@@ -225,6 +233,33 @@ test('Hnízdo oddíl 22: Navíc, oblíbené jídlo, učení, úklid, zima, výzd
         assert.deepEqual(problems, []);
         await context.close();
     });
+
+    // Nejdelší otázka, nejdelší možnosti a nejdelší fakt z celé sady: paměť má položené všechny ostatní, takže přijde právě tahle
+    const longest = (size) => OTAZKY.reduce((best, item) => (size(item) > size(best) ? item : best));
+    const LONG = { otazka: longest(item => item.q.length), moznosti: longest(item => item.choices.join('').length), fakt: longest(item => item.fact.length) };
+    for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 360, height: 640 }, 'dark'], [{ width: 390, height: 780 }, 'light'], [{ width: 390, height: 780 }, 'dark']]) {
+        await t.test(`okno Učení i s nejdelší otázkou, možnostmi a faktem se vejde (${viewport.width}×${viewport.height} ${colorScheme}), bez sítě a hned`, async () => {
+            const { context, tab, problems } = await open({ state: seeded(), viewport, colorScheme });
+            await tab.click('[data-action="nest-tab"][data-tab="navic"]');
+            await tab.waitForSelector('[data-nest-inv][data-tab="navic"]');
+            await context.setOffline(true);
+            for (const [name, item] of Object.entries(LONG)) {
+                const only = (id) => tab.evaluate(used => localStorage.setItem('mudrlant.nestLearn', JSON.stringify({ used })), OTAZKY.map(one => one.id).filter(one => one !== id));
+                await only(item.id);
+                await tab.click('[data-nest-cards] [data-kind="learn"]');
+                assert.equal(await tab.textContent('#dialog-overlay [data-learn-q]'), item.q, 'otázka je v okně hned');
+                await assertFits(tab, `okno Učení, ${name}`);
+                await shot(tab, `uceni-${name}-${viewport.width}-${colorScheme}`);
+                await learnAnswer(tab, name === 'fakt');
+                await assertFits(tab, `okno Učení po odpovědi, ${name}`);
+                await shot(tab, `uceni-${name}-po-${viewport.width}-${colorScheme}`);
+                await closeDialog(tab);
+            }
+            await context.setOffline(false);
+            assert.deepEqual(problems, []);
+            await context.close();
+        });
+    }
 
     await t.test('oblíbené jídlo: objev s faktem, pak srdíčko na kartě; věc jen pro jiný druh se neukáže', async () => {
         const { context, tab, problems } = await open({ state: seeded({ items: { rybicka: 2, brouci: 1, olejnicka: 1, rasy: 1 } }) });

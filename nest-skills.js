@@ -134,7 +134,7 @@
         return `<div data-owl-wisdom="${w.m}" class="hn-soft flex flex-col gap-1 rounded-xl px-2.5 py-1.5">
             <div class="flex items-center gap-2">
                 <span class="flex min-w-0 flex-1 items-center gap-1.5"><b class="hn-ink min-w-0 text-[13px] font-black leading-tight">Moudrost</b>${pips(w.m, 'h-4 w-4', w.prog, 'Moudrost')}</span>
-                ${ready ? `<button type="button" data-owl-learn aria-label="Učit se: otázka z kvízu" class="hn-learn-choice flex min-h-[2.75rem] shrink-0 items-center justify-center gap-1.5 rounded-xl px-3 text-[13px] font-black"><i data-lucide="graduation-cap" class="h-4 w-4"></i>Učit se</button>` : ''}
+                ${ready ? `<button type="button" data-owl-learn aria-label="Učit se: jedna otázka" class="hn-learn-choice flex min-h-[2.75rem] shrink-0 items-center justify-center gap-1.5 rounded-xl px-3 text-[13px] font-black"><i data-lucide="graduation-cap" class="h-4 w-4"></i>Učit se</button>` : ''}
             </div>
             <p class="${ready ? 'hn-pf-hide-short ' : ''}hn-ink-2 text-[11.5px] font-semibold leading-snug">${esc(wisdomLine(c, w))}</p>
             ${ready ? '' : `<p data-owl-learn-done class="hn-moss-text text-[11.5px] font-bold leading-snug">Dnes už ${esc(learned)}. Další otázka zítra.</p>`}

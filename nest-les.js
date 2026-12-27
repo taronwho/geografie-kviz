@@ -127,7 +127,7 @@
         return { state, ok: true, grant: out };
     };
 
-    // Úroveň moudrosti (docs/SOVICKA.md oddíl 26): dospělý tvor v Sovím lese se dál učí stejnou otázkou z kvízu jako mládě
+    // Úroveň moudrosti (docs/SOVICKA.md oddíl 26): dospělý tvor v Sovím lese se dál učí stejnými otázkami jako mládě (oddíl 128)
     // (správná odpověď = naučená věta v c.ln). Každá správná odpověď = 1 bod moudrosti (c.mw), nejvýš jedna za den a tvora
     // (c.mwd = den posledního učení), takže se nedá farmit. Úrovně 1–10 podle WISDOM_XP (rostoucí rozestupy); úroveň 1 má každý
     // dospělý. Při dosažení úrovně 2–10 dá tvor jednou dárek (WISDOM_REWARDS, klíč moud|tvor|úroveň, takže ani po sloučení dvou
