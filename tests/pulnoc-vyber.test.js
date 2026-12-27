@@ -162,6 +162,9 @@ test('údaje: tragédie, sporné údaje, neznámí autoři a názvy prozrazujíc
     assert.equal(fair('architektura', 'Q48435', 'Sagrada Família', 'Kdo ji navrhl?', 'Antoni Gaudí'), true);
     assert.equal(fair('historie', 'Q1', 'Někdo', 'Ve kterém století nastoupil do úřadu?', '19. století'), false);
     assert.equal(fair('umeni', 'Q1', 'Maroldovo panorama Bitvy u Lipan', 'Kdo to namaloval?', 'Luděk Marold'), false, 'odpověď je v názvu');
+    assert.equal(fair('historie', 'Q8479', 'Petr I. Veliký', 'Ve kterém století začal vládnout?', '18. století'), false, 'carem byl už od 17. století');
+    assert.equal(fair('biologie', 'Q1', 'Ledňáček říční', 'Do kterého řádu patří?', 'srostloprstí'), false, 'řád, který zná málokdo');
+    assert.equal(fair('biologie', 'Q1', 'Kos černý', 'Do kterého řádu patří?', 'pěvci'), true);
     assert.equal(fair('literatura', 'Q1', 'Babička', 'Kdo to napsal?', 'Božena Němcová'), true);
 });
 
@@ -172,5 +175,6 @@ test('časové otázky: potkání jen u osobností od roku 1400, tragédie nikde
     assert.equal(Vyber.fairTime('literatura', { type: 'nomeet', subject: 'Q1', ids: [] }, people), false);
     assert.equal(Vyber.fairTime('literatura', { type: 'born', subject: null, ids: ['Q1', 'Q2'] }, people), true, 'pořadí narození ve starověku jde');
     assert.equal(Vyber.fairTime('historie', { type: 'order', subject: null, ids: ['Q5', 'Q2763'] }, people), false);
+    assert.equal(Vyber.fairTime('umeni', { type: 'born', subject: null, ids: ['Q5', 'Q133600'] }, people), false, 'rok narození se jen odhaduje');
     assert.equal(Vyber.fairTime('historie', null, people), false);
 });

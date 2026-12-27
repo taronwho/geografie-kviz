@@ -35,12 +35,20 @@
             'Q134900605', 'Q42005', 'Q178275'],
         geologie: ['Q109391', 'Q8502', 'Q54050', 'Q39816', 'Q46831', 'Q75520', 'Q623319', 'Q2042028', 'Q80026',
             'Q7944', 'Q8070', 'Q169358', 'Q204324', 'Q211302', 'Q177380'],
-        zemepis: ['Q7341'], technika: ['Q75'], literatura: ['Q214132']
+        zemepis: ['Q7341'], technika: ['Q75', 'Q114295', 'Q862589', 'Q215419'], literatura: ['Q214132']
     }).flatMap(([topic, ids]) => ids.map(q => `${topic}:${q}`)));
-    // Věci bez otázky na údaj: údaj je sporný, má dvě správné odpovědi (stejný námět malovalo víc malířů) nebo je zastaralý
-    const BEZ_UDAJE = new Set(['biologie:Q37716', 'biologie:Q38726', 'biologie:Q38571', 'biologie:Q7955', 'biologie:Q21098', 'biologie:Q38287', 'biologie:Q39322',
-        'film:Q33162', 'historie:Q182865', 'literatura:Q50868', 'hudba:Q2711934', 'jidlo:Q272198', 'jidlo:Q354021', 'technika:Q17501733', 'technika:Q67', 'umeni:Q567861', 'umeni:Q1217213', 'umeni:Q2470123', 'umeni:Q2727560',
-        'umeni:Q699091', 'umeni:Q185255', 'umeni:Q179900', 'umeni:Q2011510', 'zemepis:Q26262', 'zemepis:Q41150']);
+    // Věci bez otázky na údaj: údaj je sporný (parní stroj, nástup Petra Velikého), má dvě správné odpovědi (stejný námět malovalo víc
+    // malířů) nebo je zastaralý
+    const BEZ_UDAJE = new Set(Object.entries({
+        biologie: ['Q37716', 'Q38726', 'Q38571', 'Q7955', 'Q21098', 'Q38287', 'Q39322'],
+        film: ['Q33162'], fyzika: ['Q12760', 'Q46335'], historie: ['Q182865', 'Q8479', 'Q329888', 'Q2363601'], hudba: ['Q2711934'],
+        jidlo: ['Q272198', 'Q354021'], literatura: ['Q50868', 'Q477823'], technika: ['Q17501733', 'Q67'],
+        umeni: ['Q567861', 'Q1217213', 'Q2470123', 'Q2727560', 'Q699091', 'Q185255', 'Q179900', 'Q2011510'],
+        zemepis: ['Q26262', 'Q41150', 'Q6870388']
+    }).flatMap(([topic, ids]) => ids.map(q => `${topic}:${q}`)));
+    // Odpovědi, které zná málokdo (řády jednoho či dvou známých zvířat), a věci bez časové otázky (rok narození se jen odhaduje)
+    const NEZNAME_ODPOVEDI = new Set(['kasuárové', 'zoborožci', 'srostloprstí', 'krátkokřídlí', 'dvojitozubci']);
+    const BEZ_CASU = new Set(['umeni:Q133600']);
     // Druhy údajů, které běžný hráč nezná, ptají se jen u vyjmenovaných věcí (architekti, vynálezci, výrobci) nebo vůbec (nástup do úřadu,
     // autor deskové hry)
     const UDAJ_JEN = [
@@ -192,11 +200,11 @@
         return starts(answer).some(start => own.has(start));
     };
     // Smí se na tenhle údaj ptát? (title = znění otázky, answer = správná odpověď)
-    const fairFact = (topic, item, title, answer) => !VYNECHAT.has(itemKey(topic, item.q)) && !BEZ_UDAJE.has(itemKey(topic, item.q)) && !givesAway(item.n, answer)
+    const fairFact = (topic, item, title, answer) => !VYNECHAT.has(itemKey(topic, item.q)) && !BEZ_UDAJE.has(itemKey(topic, item.q)) && !givesAway(item.n, answer) && !NEZNAME_ODPOVEDI.has(answer)
         && !UDAJ_JEN.some(([id, pattern, only]) => id === topic && pattern.test(title) && !only.includes(item.q));
     // Smí se časová souvislost ptát? people = rejstřík osobností (time-questions.js), aby se neptala na potkání ve starověku
     const fairTime = (topic, plan, people = []) => {
-        if (!plan || (plan.ids || []).concat(plan.subject || []).some(q => VYNECHAT.has(itemKey(topic, q)))) return false;
+        if (!plan || (plan.ids || []).concat(plan.subject || []).some(q => VYNECHAT.has(itemKey(topic, q)) || BEZ_CASU.has(itemKey(topic, q)))) return false;
         if (plan.type !== 'meet' && plan.type !== 'nomeet') return true;
         const subject = people.find(person => person.q === plan.subject);
         return Boolean(subject && subject.b >= MEET_FROM);
