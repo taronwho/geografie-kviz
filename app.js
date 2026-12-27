@@ -16331,10 +16331,6 @@
                     find: (query) => Social.searchPlayers(signedUser().id, query)
                 }
             }) : null,
-            // Učení tvora (docs/SOVICKA.md oddíl 22): jedna výběrová otázka připravená jako Jednohubka (náhodné téma z Mixu). seen jsou
-            // položky, které už při učení byly (trvalá paměť v nest-uceni-ui.js, do ní se přidá i tahle); bez sítě vezme nest-ui.js
-            // záložní otázku z nest.js
-            question: Modes ? (seen) => prepareModeQuestion({ kind: 'nest', pool: { kind: 'mix' }, seen: seen instanceof Set ? seen : new Set(), asked: 0 }) : null,
             // Schopnosti (docs/SOVICKA.md oddíl 23): hráčova témata (správné odpovědi) a dosavadní hraní pro tvory vylíhnuté dřív
             profile: () => {
                 const c = loadProgress().counters;

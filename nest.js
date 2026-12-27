@@ -3650,7 +3650,7 @@
         const care = EXTRA_NEEDS[need].home ? careOf(c) : null;
         return { state: settle(state, today, now).state, ok: true, fact: care ? care.text : '' };
     };
-    // Naučená věta (správná odpověď na otázku z kvízu): uloží se k tvorovi (c.ln, den → věta, posledních LEARN_KEEP) a tvor ji občas řekne
+    // Naučená věta (správná odpověď na otázku v Učení, nest-uceni-otazky.js): uloží se k tvorovi (c.ln, den → věta, posledních LEARN_KEEP) a tvor ji občas řekne
     const LEARN_KEEP = 12;
     const WISDOM_CAP = 9999;
     const LEARN_MAX = 220;
@@ -3686,24 +3686,6 @@
     };
     // Co tvor umí říct (od nejnovějšího)
     const learnedFacts = (c) => Object.keys((c && c.ln) || {}).sort().reverse().map(day => c.ln[day]);
-    // Záložní otázky, když se otázka z kvízu nepřipraví (bez sítě): pravdivé, o přírodě a tvorech z Hnízda. choices[0] je správná.
-    const LEARN_BANK = [
-        { q: 'Který pták má největší rozpětí křídel?', choices: ['Albatros stěhovavý', 'Čáp bílý', 'Orel skalní', 'Labuť velká'], fact: 'Albatros stěhovavý má rozpětí křídel až 3,5 metru.' },
-        { q: 'Který savec klade vejce?', choices: ['Ptakopysk', 'Bobr', 'Vydra', 'Ježek'], fact: 'Ptakopysk je savec, a přesto klade vejce.' },
-        { q: 'Kde hnízdí tučňák císařský?', choices: ['V Antarktidě', 'V Arktidě', 'Na Sahaře', 'V Alpách'], fact: 'Tučňák císařský hnízdí v Antarktidě, a to uprostřed zimy.' },
-        { q: 'Která sova je nejmenší v Evropě?', choices: ['Kulíšek nejmenší', 'Výr velký', 'Puštík obecný', 'Sova pálená'], fact: 'Kulíšek nejmenší je velký asi jako vrabec.' },
-        { q: 'Kdo vymyslel slovo robot?', choices: ['Josef Čapek', 'Jan Neruda', 'Alois Jirásek', 'Bedřich Smetana'], fact: 'Slovo robot vymyslel Josef Čapek pro hru svého bratra Karla R.U.R.' },
-        { q: 'Který pták je největší na světě?', choices: ['Pštros dvouprstý', 'Kondor andský', 'Čáp bílý', 'Labuť velká'], fact: 'Pštros dvouprstý je největší žijící pták a běží až 70 km/h.' },
-        { q: 'Z kterého ptáka pochází slepice domácí?', choices: ['Z kura bankivského', 'Z bažanta obecného', 'Z krocana divokého', 'Z páva korunkatého'], fact: 'Slepice domácí pochází z kura bankivského z lesů jihovýchodní Asie.' },
-        { q: 'Čím dýchá axolotl?', choices: ['Žábrami i plícemi', 'Jen plícemi', 'Jen kůží', 'Průduchy na hřbetě'], fact: 'Axolotl má péřovité žábry, ale umí dýchat i plícemi a kůží.' }
-    ];
-    // Záložní otázka ze semínka a dne (try = kolikátá dnes, ať „Jiná otázka“ dá jinou); možnosti zamíchané stejně na všech zařízeních
-    const learnQuestion = (seed, day, tries = 0) => {
-        const base = LEARN_BANK[hash(`${seed}|${day}|uceni`) % LEARN_BANK.length];
-        const item = LEARN_BANK[(LEARN_BANK.indexOf(base) + tries) % LEARN_BANK.length];
-        const order = item.choices.map((label, i) => [label, i === 0, rand(seed, `${day}|${tries}|${label}`)]).sort((a, b) => a[2] - b[2]);
-        return { title: item.q, choices: order.map(([label, correct]) => ({ label, correct })), fact: item.fact };
-    };
 
     // Výzdoba hnízda (a krmítka): ozdoby z Tržnice (ITEMS[…].deco = pozice, kam se hodí), kupují se jednou a nespotřebují se.
     // state.dz = { 'nest|vlevo': 'venecek', … }: každá pozice nejvýš jedna ozdoba, každá ozdoba v jednom místě nejvýš jednou.
@@ -4789,7 +4771,7 @@
         hasColors, isOwlSp, isPaintSp, PAINT_CHANCE, PAINT_NATURAL, PAINT_REAL, PAINT_TREAT_FACT, PAINT_TREAT_FACTS, OWL_IDS, OWL_FORMS, OWL_MOON, OWL_TONE, OWL_PULL, OWL_TREAT_FACT, FORM_FACTS, formFact, formsOf, treatWorks, treatTargets, treatShares, drawColor, TREAT_SURE, treatsFor, treatNote, treatFact, factKey, artSp, artEgg, colorReady, colorsFor, eggTone, colorWeights, leanOf, colorChances, rollColor, colorOf, lookOf, parseLook, colorInfo, fateOf, noteFates, omenOf, presetCol, presetCard, growStep, markGrown, album, albumKeys, maskArt,
         // Oddíl 22: oblíbené věci, potřeby navíc, učení a výzdoba
         EXTRA_NEEDS, FAV_NEEDS, FAV_BONUS, FAVS, favOf, likesOf, favsKnown, fitsSpecies, onlyText, SPECIES_ITEMS, SPECIES_ITEM_CHANCE, isWinter, winterNeed, winterJoke, WINTER_ITEMS,
-        WATER, waterOf, extrasOf, careExtra, learn, LEARN_ACT, learnedFacts, cleanFact, LEARN_BANK, LEARN_KEEP, learnQuestion, DECO_SLOTS, DECO_IDS, decorOf, placeDeco,
+        WATER, waterOf, extrasOf, careExtra, learn, LEARN_ACT, learnedFacts, cleanFact, LEARN_KEEP, DECO_SLOTS, DECO_IDS, decorOf, placeDeco,
         // Oddíl 23: schopnosti
         TRAITS, TRAIT_INFO, POUTO_EVERY, POUTO_CARE, sparkLetters, poutoDay, SPARK_COST, TRAIT_MAX, TRAITS_CAP, ROLE_SPARK_DAYS, PERS_TRAIT, ACT_POINTS, ACT_KEEP, sparkTrait, actScores, sparkCounts, traitsOf, traitsFrom, traitProgress, todaySpark,
         PARTNER_FROM, poutoExtra, poutoNext,

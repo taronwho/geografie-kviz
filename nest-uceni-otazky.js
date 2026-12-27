@@ -359,7 +359,7 @@ po10|Co měří barometr?|Tlak vzduchu|Teplotu|Rychlost větru|Množství dešt�
 po11|Při kolika stupních mrzne čistá voda?|Při 0 °C|Při 10 °C|Při minus 20 °C|Při 100 °C|Slaná mořská voda mrzne až kolem minus dvou stupňů. Proto se v zimě silnice solí.
 po12|Co se stane s vodou, když zmrzne?|Zvětší objem|Zmenší objem|Ztěžkne|Zmizí|Led je lehčí než voda, a proto na ní plave. Díky tomu ryby pod ledem přežijí zimu.
 po13|Která z těchto pouští je nejsušší?|Atacama|Sahara|Gobi|Kalahari|V poušti Atacama v Chile jsou místa, kde nepršelo i celé desítky let.
-po14|Který světadíl je nejstudenější?|Antarktida|Evropa|Asie|Severní Amerika|V Antarktidě naměřili na stanici Vostok skoro minus devadesát stupňů. Je tam přitom sucho jako na poušti.
+po14|Kde na Zemi naměřili největší mráz?|V Antarktidě|Na Sibiři|V Grónsku|Na Aljašce|V Antarktidě naměřili na stanici Vostok skoro minus devadesát stupňů. Je tam přitom sucho jako na poušti.
 po15|Co je polární záře?|Světlo vysoko ve vzduchu|Odraz velkého města|Záře hořící sopky|Světlo Měsíce v ledu|Polární záři rozsvítí částice ze Slunce, když narazí do vzduchu vysoko nad Zemí. Zelenou barvu dělá kyslík.
 po16|Co je tornádo?|Prudce rotující vítr|Obrovská mořská vlna|Hustá pouštní mlha|Vír v hluboké řece|Tornádo vypadá jako trychtýř spuštěný z mraku. V nejsilnějších fouká vítr přes 300 kilometrů za hodinu.
 po17|Co teče z vulkánu při výbuchu?|Láva|Rtuť|Horké bláto z moře|Ropa|Roztavené hornině pod zemí se říká magma, a teprve když vyteče ven, je to láva. Mívá kolem tisíce stupňů.
