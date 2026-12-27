@@ -27,7 +27,7 @@ co|2|Který klub hraje domácí zápasy na stadionu Old Trafford?|Manchester Uni
 rada|2|Seřaď od nejstaršího klubu|Kluby podle roku založení|Slavia Praha@SK Slavia Praha=1892|Real Madrid@Real Madrid CF=1902|Viktoria Plzeň=1911|Paris Saint-Germain=1970
 
 ## olympiada | Olympijské hry
-sport: Dana Zátopková; Michael Phelps; Barbora Špotáková; Jarmila Kratochvílová
+sport: Štěpánka Hilgertová; Eva Adamczyková; Jesse Owens; Adam Ondra
 kolik|1|Kolik kruhů je na olympijské vlajce?|Pět|Tři|Šest|Sedm|Znázorňují pět obydlených světadílů. Navrhl je zakladatel novodobých her Pierre de Coubertin.|-|Je jich stejně jako prstů na ruce.
 kde|1|Kde se konaly první novodobé olympijské hry?|V Athénách|V Paříži|V Londýně|V Římě|Psal se rok 1896 a soutěžilo se jen v devíti sportech. Vítězové dostávali stříbrnou medaili, zlaté přišly až později.|Letní olympijské hry 1896|Vrátily se do země, kde ve starověku vznikly.
 kdo|1|Kdo vyhrál v Helsinkách v roce 1952 tři běžecké závody?|Emil Zátopek|Paavo Nurmi|Jan Železný|Abebe Bikila|Vyhrál pět a deset kilometrů i maraton, který běžel poprvé v životě. Jeho žena Dana tam zvítězila v hodu oštěpem.|Emil Zátopek|Přezdívalo se mu česká lokomotiva.

@@ -32,13 +32,13 @@ mapa: mesto/Kroměříž; mesto/Domažlice; mesto/Litoměřice; mesto/Třebíč
 nazev: mesto/Terezín; mesto/Jáchymov; mesto/Rožnov pod Radhoštěm
 co|1|Které město proslavily perník a dostihy s Taxisovým příkopem?|Pardubice|Karlovy Vary|Liberec|Olomouc|Velká pardubická se tu jezdí od roku 1874 každý rok v říjnu.|mesto/Pardubice|Leží na Labi pod Kunětickou horou.
 co|1|Které lázeňské město pořádá v červenci mezinárodní filmový festival?|Karlovy Vary|Luhačovice|Poděbrady|Teplice|Festival se tu koná od roku 1946. Hvězdám se předává Křišťálový glóbus.|mesto/Karlovy Vary|Pijí se tam teplé prameny a vyrábí bylinný likér.
-co|1|Který hrad si nechal postavit Karel IV. na korunovační klenoty?|Karlštejn|Křivoklát|Bezděz|Bouzov|Klenoty dnes leží na Pražském hradě za sedmi zámky.|-|Nese jméno svého zakladatele.
+co|1|Který hrad si nechal postavit Karel IV. na korunovační klenoty?|Karlštejn|Křivoklát|Bezděz|Bouzov|České klenoty dnes leží na Pražském hradě za sedmi zámky.|-|Nese jméno svého zakladatele.
 kde|1|Ve kterém městě je kostnice s lustrem z lidských kostí?|V Kutné Hoře|V Kroměříži|V Kladně|V Klatovech|Je ve čtvrti Sedlec a jsou v ní kosti asi čtyřiceti tisíc lidí. Město zbohatlo na stříbře.|mesto/Kutná Hora|Ve městě stojí i chrám svaté Barbory.
 co|1|Ze kterého moravského města pochází firma Baťa?|Ze Zlína|Z Brna|Z Olomouce|Z Vyškova|Ředitel měl kancelář ve výtahu, aby mohl jezdit mezi patry mrakodrapu.|mesto/Zlín|V letech 1949 až 1989 se jmenovalo Gottwaldov.
 nej|2|Který český kraj má nejvíc obyvatel?|Středočeský|Moravskoslezský|Jihomoravský|Ústecký|Žije v něm přes 1,4 milionu lidí, hlavně díky okolí Prahy. Na druhém místě je Praha, která je krajem sama.|-|Nemá vlastní krajské město.
 co|2|Který rybník je v Česku největší?|Rožmberk|Svět|Bezdrev|Máchovo jezero|Postavil ho na konci 16. století Jakub Krčín u Třeboně. Má rozlohu skoro pět kilometrů čtverečních.|mesto/Třeboň|Jmenuje se po šlechtickém rodu s růží ve znaku.
 proc|2|Proč se v Mostě v roce 1975 posouval celý kostel?|Kvůli těžbě uhlí|Kvůli stavbě dálnice|Kvůli povodni|Kvůli metru|Po kolejích ujel 841 metrů. Staré město kolem něj zbourali.|mesto/Most|Pod městem leželo něco, co potřebovaly elektrárny.
-kde|2|U kterého města leží propast Macocha?|U Blanska|U Znojma|U Přerova|U Třebíče|Je hluboká asi 138 metrů. Po jejím dně teče řeka Punkva, po které se jezdí na lodičkách.|mesto/Blansko|Je to město v Moravském krasu severně od Brna.
+kde|2|Ve kterém městě stojí kostel s nejvyšší věží v Česku?|V Plzni|V Praze|V Brně|V Ostravě|Katedrála svatého Bartoloměje má věž vysokou přes 102 metrů. Druhá nejvyšší je v Olomouci.|-|Vaří se tam i slavné pivo.
 vetrelec|2|Které z těchto měst není krajské?|Kladno|Jihlava|Zlín|Liberec|Je přitom největší ve Středočeském kraji. Ten řídí úřad v Praze.|mesto/Kladno|Narodil se tam hokejista Jaromír Jágr.
 kolik|2|Kolik krajů má Česko i s Prahou?|14|8|10|21|Vznikly v roce 2000. Okresů je 76.|-|O jeden víc, než je smolné číslo.
 dvojice|2|Která dvojice měst leží na řece Dyji?|Znojmo a Břeclav|Zlín a Přerov|Písek a Strakonice|Cheb a Karlovy Vary|Písek a Strakonice leží na Otavě, Cheb a Karlovy Vary na Ohři.|mesto/Znojmo|Obě jsou na jihu Moravy.
@@ -49,7 +49,7 @@ mapa: hora/Etna; hora/Pyreneje; hora/Kavkaz; hora/Šumava
 nazev: hora/Matterhorn; hora/Olymp; hora/Beskydy; hora/Mount Rushmore
 nej|1|Která hora je nejvyšší na světě?|Mount Everest|K2|Mont Blanc|Kilimandžáro|Má 8 849 metrů a každý rok o pár milimetrů povyroste. Stojí na hranici Nepálu a Číny.|hora/Mount Everest|Jmenuje se po britském zeměměřiči Indie.
 co|1|Která hora je nejvyšší v Česku?|Sněžka|Praděd|Lysá hora|Klínovec|Má 1 603 metrů a vede přes ni hranice s Polskem.|hora/Sněžka|Její jméno připomíná zimu.
-co|1|Která sopka zasypala v roce 79 Pompeje?|Vesuv|Etna|Stromboli|Santorini|Naposledy soptila v roce 1944. Pod ní dnes žijí statisíce lidí.|hora/Vesuv|Tyčí se nad Neapolí.
+co|1|Na které hoře podle bible přistála Noemova archa?|Na Araratu|Na Olympu|Na Sinaji|Na Etně|Vyhaslá sopka stojí na východě Turecka a měří přes 5 100 metrů. Mají ji ve znaku sousední Arméni.|-|Jméno začíná na A.
 kde|1|Ve kterém pohoří leží nejvyšší vrcholy světa?|V Himálaji|V Alpách|V Andách|Ve Skalnatých horách|Vzniklo, když se Indie srazila s Asií, a dodnes roste. Osmitisícovek je celkem čtrnáct, zbylé stojí v sousedním Karákóramu.|hora/Himálaj|Jeho jméno znamená sídlo sněhu.
 co|1|Která hora je symbolem Japonska?|Fudži|Ararat|Annapurna|Elbrus|Je to sopka vysoká 3 776 metrů. Naposledy soptila v roce 1707.|hora/Fudži|Má skoro dokonalý kužel a bílou čepici.
 dvojice|2|Která dvojice hory a státu k sobě patří?|Grossglockner a Rakousko|Gerlach a Polsko|Mont Blanc a Španělsko|Triglav a Chorvatsko|Gerlach je na Slovensku, Triglav ve Slovinsku a Mont Blanc na hranici Francie s Itálií.|hora/Grossglockner|Je to země Mozarta a valčíků.
@@ -80,7 +80,7 @@ rada|2|Seřaď od největšího ostrova|Ostrovy podle rozlohy|Madagaskar=587 tis
 mapa: stat/Portugalsko; stat/Vietnam; stat/Finsko; stat/Chile
 nazev: stat/Lichtenštejnsko; stat/Nepál; stat/Kuba; stat/Nový Zéland
 nej|1|Který stát má největší rozlohu?|Rusko|Kanada|Čína|Brazílie|Táhne se přes jedenáct časových pásem. Když lidé na východě vstávají, na západě jdou spát.|stat/Rusko|Leží na dvou světadílech.
-nej|1|Který stát je nejmenší na světě?|Vatikán|Monako|San Marino|Malta|Je menší než pražský Vyšehrad s okolím a celý leží uvnitř Říma.|stat/Vatikán|Vládne v něm papež.
+nej|1|Který stát je nejmenší na světě?|Vatikán|Monako|San Marino|Malta|Nemá ani půl kilometru čtverečního a celý leží uvnitř Říma.|stat/Vatikán|Vládne v něm papež.
 co|1|Který stát má tvar holínky?|Itálie|Řecko|Norsko|Portugalsko|Na její špičce leží Kalábrie a hned před ní ostrov Sicílie, jako by do něj kopala.|stat/Itálie|Jsou v něm Benátky i Řím.
 kolik|1|S kolika státy sousedí Česko?|Se čtyřmi|Se třemi|S pěti|Se šesti|Nejdelší hranici má s Německem a Polskem, nejkratší se Slovenskem.|stat/Česko|Je jich tolik jako světových stran.
 co|1|Ve kterém státě žijí divoce klokani?|V Austrálii|V Indii|V Mexiku|V Jihoafrické republice|Je jich tam víc než lidí. Skákají také ve státním znaku.|stat/Austrálie|Leží na jižní polokouli.
@@ -98,13 +98,13 @@ mapa: stavba/Machu Picchu; stavba/Stonehenge; stavba/Petra; stavba/Suezský prů
 nazev: stavba/Hagia Sofia; stavba/Pompeje; stavba/Angkor; stavba/Velká čínská zeď; stavba/Panamský průplav
 kde|1|Ve kterém městě stojí Koloseum?|V Římě|V Athénách|V Neapoli|V Istanbulu|Vešlo se do něj asi padesát tisíc diváků, kteří se dívali na zápasy gladiátorů.|-|Vedou tam všechny cesty.
 pravda|2|Co se říká o Velké čínské zdi, i když to není pravda?|Je vidět z Měsíce|Stavěla se staletí|Je dlouhá tisíce kilometrů|Hlídali ji vojáci|Je sice dlouhá, ale úzká jen několik metrů. Astronauti ji z Měsíce neviděli.|stavba/Velká čínská zeď|Zkoušeli to ověřit i astronauti.
-proc|1|Proč se šikmá věž v Pise naklonila?|Stojí na měkké půdě|Udělal to architekt schválně|Vychýlilo ji zemětřesení|Srazila ji bouře|Klesat začala už při stavbě ve 12. století. Na konci 20. století ji inženýři trochu narovnali.|-|Může za to to, co je pod ní.
+proc|1|Proč se v Benátkách jezdí místo auty loďkami?|Místo ulic mají kanály|Zakázal to papež|Nafta je tam drahá|Silnice zničila válka|Město leží na víc než stovce ostrůvků a spojuje je přes čtyři sta mostů. Po kanálech tam jezdí i sanitky a popeláři.|-|Domy tam stojí na dřevěných kůlech ve vodě.
 co|1|Co je Velký bariérový útes u břehů Austrálie?|Korálový útes|Řada majáků|Kamenná hráz|Ledovec|Měří přes 2 300 kilometrů a je to největší stavba, jakou kdy vytvořili živočichové.|-|Žijí na něm klauni očkatí a želvy.
 kdo|1|Kdo daroval Spojeným státům sochu Svobody?|Francie|Británie|Španělsko|Itálie|Připlula v roce 1886 v dvou stovkách beden. Kovovou kostru navrhl Gustave Eiffel.|-|Byl to dárek od země galského kohouta.
 co|2|Které vodopády se v Africe nazývají Kouř, který hřmí?|Viktoriiny|Niagarské|Iguaçu|Salto Angel|Leží na hranici Zambie a Zimbabwe. Anglické jméno jim dal cestovatel David Livingstone podle své královny.|priroda/Viktoriiny vodopády|Jmenují se po britské královně.
 kolik|2|Kolik z původních sedmi divů starověkého světa dodnes stojí?|Jeden|Žádný|Tři|Všech sedm|Zbyla jen Chufuova pyramida v Gíze, a ta je přitom z nich nejstarší.|-|Najdeš ho v Egyptě.
-nej|2|Která horká poušť je největší na světě?|Sahara|Gobi|Kalahari|Atacama|Je větší než celá Austrálie. Písek pokrývá jen asi čtvrtinu, zbytek je kamení a skály.|priroda/Sahara|Její jméno znamená arabsky poušť.
-kde|2|Kde najdeš gejzír Old Faithful?|V Yellowstonu|V Serengeti|V Tatrách|V Údolí smrti|Vystřikuje zhruba každou hodinu a půl. Celý park leží na obrovské sopce.|priroda/Yellowstonský národní park|Je to nejstarší národní park na světě.
+nej|2|Který vodopád je nejvyšší na světě?|Salto Angel|Niagarský|Viktoriin|Iguaçu|Měří asi 980 metrů a leží ve Venezuele. Jméno má po letci, který tam v roce 1937 přistál.|-|Jméno nese po letci, který se jmenoval jako anděl.
+kde|2|Kde stojí obří kamenné postavy zvané moai?|Na Velikonočním ostrově|Na Havaji|Na Sicílii|Na Madagaskaru|Je jich skoro tisíc a většina se dívá do vnitrozemí. Ostrov patří Chile, od pevniny ho dělí přes 3 500 kilometrů.|-|Ostrov se jmenuje po svátku, o kterém ho objevili Nizozemci.
 vetrelec|2|Která z těchto památek není v Paříži?|Brandenburská brána|Vítězný oblouk|Eiffelova věž|Notre-Dame|Stojí v Berlíně a za studené války byla hned vedle zdi mezi Východem a Západem.|-|Najdeš ji na německých mincích.
 kde|2|Kde jsou v poušti obrovské obrazce zvířat, dobře viditelné jen z letadla?|Na planině Nazca|V Údolí smrti|Na Sinaji|V Údolí králů|Je mezi nimi opice, pavouk i kolibřík. Vznikly odhrnutím tmavých kamenů před víc než tisíci pěti sty lety.|-|Leží v Peru.
 rada|2|Seřaď od nejstarší stavby|Slavné stavby podle stáří|Stonehenge=asi 2500 př. n. l.|Akropolis=5. století př. n. l.|Berlínská zeď=1961|Burdž Chalífa=2010

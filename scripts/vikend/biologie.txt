@@ -74,11 +74,11 @@ vetrelec|2|Který z těchto plodů neroste na stromě?|Borůvka|Žalud|Bukvice|K
 rada|2|Seřaď od nejnižšího|Rostliny podle obvyklé výšky|Sedmikráska chudobka=asi 10 cm|Kopřiva dvoudomá=asi 1 m|Líska obecná=asi 5 m|Smrk ztepilý=asi 40 m
 
 ## hmyz | Hmyz a další drobní živočichové
-nazev: Kudlanka nábožná; Pijavka lékařská; Hlemýžď zahradní; Klíště obecné; Křižák obecný; Žížala obecná; Stínka obecná; Lýkožrout smrkový
+nazev: Kudlanka nábožná; Hlemýžď zahradní; Klíště obecné; Křižák obecný; Žížala obecná; Stínka obecná; Lýkožrout smrkový
 kolik|1|Kolik nohou má pavouk?|Osm|Šest|Čtyři|Deset|Hmyz jich má jen šest, takže pavouk mezi hmyz nepatří. Většina druhů má i osm očí.|-|O dvě víc než moucha.
 co|1|Z čeho se vylíhne motýl?|Z kukly|Z ulity|Z hlízy|Z pavučiny|Housenka se v ní skoro celá rozpustí a tělo se poskládá znovu.|-|Předtím ji tvořila housenka.
 kdo|1|Kdo v úlu klade vajíčka?|Královna|Dělnice|Trubec|Včelař|V létě jich naklade až dva tisíce za den. Dělnice žije šest týdnů, královna i pět let.|Včela medonosná|Je v úlu jen jedna.
-slovo|1|Jak se říká slunéčku sedmitečnému v některých krajích?|Beruška|Verunka|Maruška|Barborka|Jedna beruška sežere za den i sto mšic. Tečky neukazují její věk.|Slunéčko sedmitečné|Zní to jako mazlivé oslovení.
+slovo|1|Jak se lidově říká slunéčku sedmitečnému?|Beruška|Verunka|Maruška|Barborka|Jedna beruška sežere za den i sto mšic. Tečky neukazují její věk.|Slunéčko sedmitečné|Zní to jako mazlivé oslovení.
 nej|1|Který hmyz má na svědomí nejvíc lidských životů?|Komár|Vosa|Sršeň|Moucha|Přenáší malárii a horečku dengue. Ročně tak zemře přes půl milionu lidí.|-|V noci píská u ucha.
 kde|2|Kde má uši cvrček?|Na předních nohou|Na tykadlech|Na křídlech|Vedle očí|Tenká blanka pod kolenem funguje jako náš bubínek. Cvrká jen samec, a to třením křídel o sebe.|Cvrček polní|Hledej je jinde než na hlavě.
 proc|2|Proč svítí světlušky?|Hledají partnera|Svítí si na cestu|Zahřívají se|Plaší ptáky|Samci blikají za letu a samice bez křídel svítí v trávě. Světlo je studené, skoro bez tepla.|Světluška větší|Děje se to hlavně v červnu v době páření.

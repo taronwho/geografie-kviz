@@ -32,7 +32,7 @@ rada|2|Seřaď od nejstarší sochy|Slavné sochy podle stáří|Willendorfská 
 
 ## maliri | Slavní malíři
 nazev: Dívka s perlou; Americká gotika; Polibek; Noční hlídka; Lekníny
-author: Guernica; Zrození Venuše; Svoboda vede lid na barikády; Stvoření Adama
+author: Výkřik; Svoboda vede lid na barikády; Zrození Venuše
 nazev: Frida Kahlo; Andy Warhol
 kdo|1|Kdo posílal Vincentovi van Goghovi peníze na živobytí?|Bratr Theo|Císař Napoleon III.|Malíř Gauguin|Nizozemská královna|Obchodoval s obrazy a psali si stovky dopisů. Zemřel jen půl roku po malíři a leží vedle něj.|Vincent van Gogh|Patřil do rodiny.
 co|1|Čím byl nápadný malíř Salvador Dalí?|Zakrouceným knírem|Skleněným okem|Zrzavým plnovousem|Dřevěnou nohou|Špičky si tužil voskem. Po Paříži chodil na procházku i s mravenečníkem na vodítku.|Salvador Dalí|Měl to pod nosem.
@@ -45,7 +45,7 @@ co|2|Co maloval Andy Warhol na třiceti dvou obrazech ze šedesátých let?|Konz
 slovo|2|Jak se jmenuje styl, ve kterém obraz tvoří drobné tečky?|Pointilismus|Kubismus|Romantismus|Pop-art|Barvy se smíchají až v oku diváka. Proslavil se tím Georges Seurat.|Pointilismus|Francouzsky je point bod.
 proc|2|Proč odjel malíř Paul Gauguin na ostrov Tahiti?|Hledal ráj|Utíkal před válkou|Chtěl lovit perly|Poslal ho tam král|Toužil po životě bez civilizace. Dřív přitom pracoval na burze v Paříži.|Paul Gauguin|Byl unavený z velkoměsta.
 nej|2|Který starý mistr maloval nejčastěji sám sebe?|Rembrandt|Rubens|Tizian|El Greco|Namaloval, nakreslil nebo vyryl kolem osmdesáti vlastních podobizen. Je na nich vidět, jak stárne.|Rembrandt|Narodil se v Leidenu a žil v Amsterdamu.
-rada|2|Seřaď od nejstaršího malíře|Malíři podle doby, kdy žili|Leonardo da Vinci=narozen 1452|Rembrandt=narozen 1606|Francisco Goya=narozen 1746|Pablo Picasso=narozen 1881
+rada|2|Seřaď od nejstaršího malíře|Malíři podle doby, kdy žili|Leonardo da Vinci=narozen 1452|Rembrandt=narozen 1606|Francisco Goya=narozen 1746|Alfons Mucha=narozen 1860
 
 ## moda | Móda a šperky
 nazev: Diadém; Svatováclavská koruna; Fabergého vejce; Christian Dior; Karl Lagerfeld; Yves Saint Laurent
@@ -58,7 +58,7 @@ co|1|Co je briliant?|Vybroušený diamant|Umělé sklo|Růžový safír|Zlatý p
 kdo|2|Která návrhářka osvobodila ženy od korzetů a zavedla malé černé?|Coco Chanel|Donatella Versace|Vivienne Westwoodová|Stella McCartney|Vyrůstala v klášterním sirotčinci, kde se naučila šít.|Coco Chanel|Vlastním jménem byla Gabrielle.
 proc|2|Proč smělo purpurovou barvu ve starém Římě nosit jen pár lidí?|Byla nesmírně drahá|Byla jedovatá|Nosili ji otroci|Rychle bledla|Získávala se z mořských plžů. Na gram barviva jich padlo asi deset tisíc.|-|Nosil ji hlavně císař.
 co|2|Který kámen dostal lidové jméno český granát?|Pyrop|Rubín|Achát|Vltavín|Je tmavě červený a těží se v Českém středohoří. Šperky z něj se vyrábějí hlavně v Turnově.|-|Řecky to znamená podobný ohni.
-kolik|2|Kolik zámků má dveře ke korunovačním klenotům na Pražském hradě?|Sedm|Tři|Pět|Deset|Klíče mají například prezident, předseda vlády a arcibiskup. Otevřít se dají jen, když se sejdou všichni.|České korunovační klenoty|Stejně je divů starověkého světa.
+kolik|2|Kolik zámků mají dveře ke korunovačním klenotům na Pražském hradě?|Sedm|Tři|Pět|Deset|Klíče mají například prezident, předseda vlády a arcibiskup. Otevřít se dají jen, když se sejdou všichni.|České korunovační klenoty|Stejně je divů starověkého světa.
 kdy|2|Ve kterém desetiletí přišla do módy minisukně?|V šedesátých letech|Ve dvacátých letech|Ve čtyřicátých letech|V osmdesátých letech|Proslavila ji londýnská návrhářka Mary Quantová. Pojmenovala ji podle svého oblíbeného auta Mini.|-|Tehdy hráli Beatles.
 vetrelec|2|Která z těchto značek nepochází z Itálie?|Hugo Boss|Gucci|Prada|Versace|Je německá a jmenuje se po krejčím z městečka Metzingen.|Hugo Boss|Pochází ze země piva a klobás.
 rada|2|Seřaď od nejstarší značky|Módní značky podle roku založení|Louis Vuitton=1854|Gucci=1921|Christian Dior=1946|Calvin Klein=1968
@@ -89,11 +89,11 @@ co|1|Který sloh miluje vlnité linie, květiny a dívky s dlouhými vlasy?|Sece
 jak|1|Jak kreslili věci kubisté?|Rozložili je na tvary|Jen černou tužkou|Co nejpřesněji|Pouze v noci|Věc ukazovali z několika stran najednou. Začali s tím Pablo Picasso a Georges Braque.|Kubismus|Název je odvozený od krychle.
 slovo|1|Jak se říká písmu, které je nakloněné doprava?|Kurziva|Verzálky|Fraktura|Paragraf|Vznikla v Itálii kolem roku 1500 podle rukopisu.|Kurziva|V textovém editoru ji zapneš tlačítkem s písmenem I.
 kdo|1|Kdo vynalezl v Evropě knihtisk?|Johannes Gutenberg|Martin Luther|Leonardo da Vinci|Erasmus Rotterdamský|Kolem roku 1455 vytiskl bibli pomocí kovových liter, které se daly skládat znovu.|Knihtisk|Byl to zlatník z německé Mohuče.
-co|1|Podle čeho se jmenuje znak zavináč?|Podle rolované ryby|Podle šneka|Podle opice|Podle ucha|Italové v něm vidí šneka, Nizozemci opičí ocásek a Izraelci štrúdl.|Zavináč|Dá se koupit v octovém nálevu.
+co|1|Které zvíře má ve znaku automobilka Ferrari?|Koně|Býka|Lva|Jaguára|Vzpínající se kůň patřil původně italskému válečnému letci Baraccovi. Zakladatel ho začal používat na přání jeho matky.|-|Hodí se k autu, které má pod kapotou stovky koní.
 co|2|Pro koho vzniklo písmo Times New Roman?|Pro londýnské noviny|Pro Vatikán|Pro dopravní značky|Pro první počítače|Poprvé jím vyšly v říjnu 1932. Do počítačů se dostalo až o šedesát let později.|Times New Roman|Jejich jméno má přímo v názvu.
 kdo|1|Po kom je první písmeno v názvu IKEA?|Po zakladateli|Po jeho matce|Po králi|Po švédské řece|Ingvar Kamprad ji založil v roce 1943 v sedmnácti letech. E a A jsou farma Elmtaryd a vesnice Agunnaryd.|IKEA|Jmenoval se Ingvar.
 slovo|2|Co je to Lorem ipsum?|Text na vyplnění stránky|Latinská modlitba|Písmo z Říma|Druh růžové barvy|Zkomolená latina podle Cicerona ukazuje, jak bude stránka vypadat, než se napíše skutečný text.|Lorem ipsum|Grafici ho vkládají do návrhů.
 vetrelec|2|Co z toho není písmo?|Moka|Arial|Helvetica|Švabach|Je to hranatý kávovar z roku 1933, který vymyslel Ital Alfonso Bialetti.|Moka|Staví se na plotnu a voní.
 kdo|2|Kdo proslavil židle z ohýbaného dřeva?|Michael Thonet|Bořek Šípek|Luigi Colani|Adolf Loos|Do roku 1930 se jich prodalo asi padesát milionů. Vyráběly se hlavně na Moravě.|Michael Thonet|Stály v každé vídeňské kavárně.
 co|2|Co rádi zobrazovali surrealisté?|Sny a podvědomí|Bitvy|Portréty králů|Továrny|Inspiroval je Sigmund Freud. K nejznámějším patří Salvador Dalí a René Magritte.|Surrealismus|Zažíváš to, když spíš.
-rada|2|Seřaď od nejstaršího|Umělecké slohy podle doby vzniku|Gotika=12. století|Renesance=14. století|Baroko=přelom 16. a 17. století|Impresionismus=19. století
+rada|2|Seřaď od nejstaršího|Umělecké slohy podle doby vzniku|Gotika=12. století|Renesance=15. století|Baroko=přelom 16. a 17. století|Impresionismus=19. století

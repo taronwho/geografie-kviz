@@ -60,7 +60,7 @@ co|1|Z jakého kamene je vytesaný Michelangelův David?|Z mramoru|Ze žuly|Z p�
 co|1|Co je hlavní surovina na výrobu skla?|Písek|Hlína|Vápno|Uhlí|Taví se při teplotě kolem 1 500 stupňů a přidává se k němu soda a vápenec.|Písek|Je ho plná pláž.
 kde|1|Ve kterém městě najdeš kouřící haldu Ema?|V Ostravě|V Mostě|V Kladně|V Příbrami|Halda je z kamení, které se vytěžilo spolu s černým uhlím. Uvnitř pořád prohořívá, takže na ní v zimě neleží sníh.|Černé uhlí|Říkalo se mu ocelové srdce republiky.
 co|1|Který kámen používali lidé v pravěku na nože a k rozdělávání ohně?|Pazourek|Opuku|Mastek|Pemzu|Při úderu se štípe na ostré hrany. Na severu Moravy se nachází díky ledovci, který ho sem přinesl ze Skandinávie.|Pazourek|Když se jím křesne, létají jiskry.
-co|1|Ze které suroviny se vyrábí benzin?|Z ropy|Z uhlí|Z rašeliny|Z písku|Vznikla z drobných mořských organismů. Rafinerie z ní oddělí i naftu, petrolej nebo asfalt.|-|Její cena se udává za barel.
+co|1|Ze které suroviny se dnes vyrábí benzin?|Z ropy|Z uhlí|Z rašeliny|Z písku|Vznikla z drobných mořských organismů. Rafinerie z ní oddělí i naftu, petrolej nebo asfalt.|-|Její cena se udává za barel.
 co|2|Z jaké rudy se vyrábí hliník?|Z bauxitu|Z magnetitu|Z galenitu|Z malachitu|Výroba hliníku spotřebuje tolik elektřiny, že se vyplatí staré plechovky recyklovat.|Bauxit|Jméno má podle vesnice Les Baux ve Francii.
 jak|2|Jak vznikla žula?|Pomalým tuhnutím v hloubce|Usazením v moři|Stlačením písku|Rychlým tuhnutím na povrchu|Magma chladlo pod zemí tak pomalu, že v něm narostla viditelná zrna. Jsou z ní třeba hřebeny Jizerských hor.|Žula|Její zrna měla spoustu času vyrůst.
 vetrelec|2|Která z těchto hornin nevznikla usazováním?|Čedič|Pískovec|Vápenec|Jílovec|Je to ztuhlá láva. Usazené horniny se skládají ze zrnek a schránek, které se vrstvily na dně vod.|Čedič|Zrodila se v ohni.
@@ -70,7 +70,7 @@ co|2|Která hornina je základem porcelánu?|Kaolin|Opuka|Bauxit|Mastek|V Česku
 rada|2|Seřaď od začátku|Jak se z rostlin postupně stává uhlí|Rašelina=tisíce let|Hnědé uhlí=miliony let|Černé uhlí=stovky milionů let|Antracit=nejvíc přeměněné uhlí
 
 ## voda | Ledovce, vodopády a gejzíry
-nazev: Termální pramen; Říční delta; Ledovcové jezero; Kar; Meandr
+nazev: Říční delta; Ledovcové jezero; Kar; Meandr
 kde|1|Ve které zemi leží Geysir, podle kterého se jmenují všechny gejzíry?|Na Islandu|V Norsku|V Itálii|V Rusku|Sám už vystříkne jen vzácně. Sousední Strokkur ale chrlí vodu každých pár minut.|Geysir|Je to ostrov u polárního kruhu.
 dvojice|1|Mezi kterými dvěma státy padají Niagarské vodopády?|USA a Kanada|USA a Mexiko|Brazílie a Argentina|Chile a Peru|Nejvíc vody padá přes Podkovu na kanadské straně. Část řeky odvádějí elektrárny.|-|V obou zemích se mluví hlavně anglicky.
 kolik|1|Jak velká část ledové hory v moři je schovaná pod vodou?|Asi devět desetin|Asi polovina|Asi třetina|Skoro nic|Led je jen o málo lehčí než voda, proto z ní vykukuje malý kousek. Na takovou horu narazil v roce 1912 Titanic.|Ledovec|Říká se, že vidíme jen špičku.

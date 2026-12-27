@@ -34,11 +34,11 @@ rada|2|Seřaď od nejstaršího|Skladatelé podle roku narození|Antonio Vivaldi
 nazev: Kabát; Chinaski; Ewa Farna; Karel Kryl; Lucie Bílá; Waldemar Matuška
 author: Vjezd gladiátorů
 kolik|1|Kolikrát vyhrál Karel Gott anketu Slavík?|42krát|7krát|15krát|28krát|Poprvé to bylo v roce 1963, naposledy v roce 2017. V Německu mu říkali zlatý hlas z Prahy.|Karel Gott|Je to skoro neuvěřitelné číslo.
-kdo|1|Kdo složil hudbu k filmu Tři oříšky pro Popelku?|Karel Svoboda|Jaroslav Ježek|Zdeněk Liška|Petr Hapka|Napsal i písničky o včelce Máje a muzikál Dracula.|Karel Svoboda|Jeho příjmení je i státní svátek 17. listopadu.
+kdo|1|Kdo složil hudbu k filmu Tři oříšky pro Popelku?|Karel Svoboda|Jaroslav Ježek|Zdeněk Liška|Petr Hapka|Napsal i písničky o včelce Máje a muzikál Dracula.|Karel Svoboda|Jeho příjmení znamená totéž co volnost.
 kdo|1|Který písničkář zpívá Darmoděje a Kometu?|Jaromír Nohavica|Karel Plíhal|Karel Kryl|Pavel Bobek|Na koncertech si vystačí s kytarou a heligonkou. Zahrál si i ve filmu Rok ďábla.|Jaromír Nohavica|Narodil se v Ostravě.
 co|1|Který tanec českého původu obletěl v 19. století celý svět?|Polka|Tango|Valčík|Čardáš|Tančí se v rychlém dvoudobém rytmu. Jméno má možná po polopůlkroku.|Polka|Zní podobně jako obyvatelka Varšavy.
 kdo|1|Kdo psal texty k písním Jaroslava Ježka?|Voskovec a Werich|Suchý a Šlitr|Svěrák a Uhlíř|Hapka a Horáček|Z Osvobozeného divadla pocházejí třeba písně Nebe na zemi nebo Život je jen náhoda.|Jaroslav Ježek|Jeden z nich hrál později císaře i pekaře.
-co|2|Který nástroj proslavil Felix Slováček?|Saxofon|Housle|Buben|Kytaru|Hrál na něj i ve velkém televizním orchestru. Umí také na klarinet.|Felix Slováček|Vynalezl ho Belgičan Adolphe Sax.
+co|2|Který nástroj proslavil Felix Slováček?|Saxofon|Housle|Buben|Kytaru|Umí také na klarinet a vede vlastní big band.|Felix Slováček|Vynalezl ho Belgičan Adolphe Sax.
 kdy|2|Ve kterém roce zazněla Modlitba pro Martu, symbol srpnové okupace?|1968|1958|1977|1989|Marta Kubišová pak nesměla dvacet let vystupovat. Znovu ji zpívala na Václavském náměstí v listopadu 1989.|Marta Kubišová|Do země tehdy přijely tanky Varšavské smlouvy.
 kdo|2|Která kapela nazpívala hity Jasná zpráva a Dej mi víc své lásky?|Olympic|Kabát|Buty|Elán|Založili ji na začátku šedesátých let a desítky let ji vedl zpěvák a kytarista Petr Janda.|Olympic|Jméno má podobné jako sportovní hry.
 co|2|Kterou českou písničku znají v Anglii a Americe jako Beer Barrel Polka?|Škoda lásky|Jožin z bažin|Holky z naší školky|Ach synku|Polku Jaromíra Vejvody zpívali za války vojáci na obou stranách fronty.|Škoda lásky|V českém textu někdo pláče nad nešťastným citem.
@@ -68,7 +68,7 @@ kde|1|Ze které země pocházel Bob Marley?|Z Jamajky|Z Kuby|Z Brazílie|Z Nigé
 kdo|1|Která zpěvačka natočila hity Umbrella a Diamonds?|Rihanna|Beyoncé|Shakira|Madonna|Pochází z ostrova Barbados a zbohatla hlavně na své značce kosmetiky.|Rihanna|Její jméno začíná na R.
 kde|1|Kde objevil hudební manažer Justina Biebera?|Na YouTube|V televizní soutěži|V kostele|Na ulici|Videa tam dávala jeho máma, aby ho viděli příbuzní. Bylo mu třináct let.|Justin Bieber|Stačilo mu k tomu připojení k internetu.
 kdo|1|Kdo nazpíval ústřední píseň z filmu Titanic?|Céline Dion|Whitney Houston|Mariah Carey|Madonna|Píseň My Heart Will Go On vyhrála Oscara. Zpěvačka pochází z kanadského Québecu.|My Heart Will Go On|Křestní jméno má Céline.
-slovo|2|Jak se říkalo francouzské zpěvačce Édith Piaf?|Vrabčák|Slavík|Labuť|Holubice|Měřila jen 147 centimetrů. Slovo piaf znamená v pařížském slangu právě tohoto ptáka.|Édith Piaf|Je to malý hnědý pták z města.
+slovo|2|Jak se říkalo francouzské zpěvačce Édith Piaf?|Vrabčák|Slavík|Labuť|Holubice|Měřila necelý metr a půl. Slovo piaf znamená v pařížském slangu právě tohoto ptáka.|Édith Piaf|Je to malý hnědý pták z města.
 kdo|2|Který zpěvák dostal Nobelovu cenu za literaturu?|Bob Dylan|Paul McCartney|Leonard Cohen|Bob Marley|Stalo se to v roce 2016. Na předání nepřijel a cenu si vyzvedl až později.|Bob Dylan|Napsal Blowin’ in the Wind.
 co|2|Který nástroj proslavil Louise Armstronga?|Trubka|Saxofon|Klavír|Buben|Přezdívalo se mu Satchmo a zpíval chraplavým hlasem píseň What a Wonderful World.|Louis Armstrong|Je žesťová a hraje se třemi prsty.
 kdo|2|Kteří zpěváci tvořili trojici Tři tenoři?|Pavarotti, Domingo, Carreras|Bocelli, Caruso, Pavarotti|Domingo, Bocelli, Celentano|Carreras, Caruso, Sinatra|Poprvé spolu zpívali v Římě v roce 1990, večer před finále mistrovství světa ve fotbale.|Luciano Pavarotti|Jeden je Ital a dva Španělé.

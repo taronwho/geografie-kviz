@@ -80,13 +80,13 @@ rada|2|Seřaď od nejstaršího|Večerníčky podle začátku vysílání|O loup
 
 ## komiks | Komiksoví hrdinové
 nazev 3: Garfield; Asterix; Lucky Luke; Želvy Ninja; Batman
-creator: Šmoulové; Čtyřlístek; Rychlé šípy; Hulk
+creator: Šmoulové; Čtyřlístek; Rychlé šípy; Mickey Mouse
 kdo|1|Kdo se skrývá za Supermanem, když si nasadí brýle?|Clark Kent|Bruce Wayne|Peter Parker|Tony Stark|Pracuje jako novinář ve městě Metropolis. Bruce Wayne je Batman a Peter Parker Spider-Man.|Superman|Povoláním je novinář.
 kde|1|Ve kterém městě bojuje se zločinem Batman?|V Gothamu|V Metropolisu|V New Yorku|Ve Springfieldu|Když ho policie potřebuje, rozsvítí na nebi znak netopýra.|Batman|Název města začíná na G.
 jak|1|Jak získal své schopnosti Spider-Man?|Kousl ho pavouk|Narodil se tak|Vypil lektvar|Zasáhl ho blesk|Student Peter Parker od té doby leze po zdech a vystřeluje pavučiny.|filmy/Spider-Man|Napoví to jeho jméno.
 proc|1|Proč Obelix nesmí pít kouzelný lektvar?|Spadl do něj jako malý|Je na něj alergický|Nechutná mu|Usnul by po něm|Účinek mu zůstal napořád. Nosí proto na zádech menhiry a poráží Římany i bez doušku.|Obelix|Stalo se mu to, když byl ještě malý kluk.
 kolik|1|Kolik chlapců tvoří klub Rychlé šípy?|Pět|Tři|Čtyři|Sedm|Mirek Dušín, Jarka Metelka, Jindra Hojer, Červenáček a Rychlonožka.|Rychlé šípy|Stejně jako prstů na ruce.
-co|1|Kterou zbraň má v komiksech bůh Thor?|Kladivo|Luk|Trojzubec|Štít|Jmenuje se Mjolnir a zvedne ho jen ten, kdo je toho hoden.|-|V dílně se jím zatloukají hřebíky.
+co|1|Jakou barvu má Hulk, když se rozzlobí?|Zelenou|Modrou|Fialovou|Žlutou|V prvním sešitu z roku 1962 byl ještě šedý. Tiskárně se ale ta barva nedařila, a tak ji kreslíři hned změnili.|-|Má barvu trávy.
 slovo|1|Jak se říká japonskému komiksu?|Manga|Haiku|Origami|Ikebana|Čte se odzadu dopředu a zprava doleva. Kreslenému filmu se říká anime.|-|Slovo má dvě slabiky a začíná na M.
 kdo|2|Kterého hrdinu si vymysleli autoři jako prvního?|Supermana|Spider-Mana|Batmana|Iron Mana|Poprvé vyšel v roce 1938. Zachovalý sešit se prodává za miliony dolarů.|Superman|Pochází z planety Krypton.
 co|2|Čím útočí pokémon Pikachu?|Elektřinou|Ohněm|Vodou|Jedem|Náboj střádá v červených tvářích. Je to maskot celé značky, která vznikla v roce 1996.|Pikachu|Stejná síla je i v blesku.
@@ -97,7 +97,7 @@ rada|2|Seřaď od nejstaršího|Hrdinové podle roku vzniku|Mickey Mouse=1928|Š
 
 ## herci | Herci a herečky
 nazev: Jim Carrey; Jean Belmondo; Audrey Hepburnová; Jiřina Bohdalová; Emma Watsonová; Harrison Ford
-co|1|Kterou postavu proslavil Rowan Atkinson?|Mr. Beana|Doktora House|Sherlocka|Alfa|Vyšším povoláním je elektroinženýr. Jeho popleta v televizi skoro nemluví.|Rowan Atkinson|Jezdí v malém autě a má plyšového medvídka.
+co|1|Kterou postavu proslavil Rowan Atkinson?|Mr. Beana|Doktora House|Sherlocka|Alfa|Vystudoval elektrotechniku. Jeho popleta v televizi skoro nemluví.|Rowan Atkinson|Jezdí v malém autě a má plyšového medvídka.
 co|1|Co patří k tulákovi, kterého hrál Charlie Chaplin?|Buřinka a hůlka|Dýmka a lupa|Klobouk a lano|Meč a štít|Hrál ho v němých filmech od roku 1914. Knírek si lepil.|Charlie Chaplin|Jedno je na hlavu a druhé do ruky.
 kdo|1|Kdo hraje ve filmu Harryho Pottera?|Daniel Radcliffe|Rupert Grint|Tom Felton|Robert Pattinson|Vybrali ho v jedenácti letech. Rupert Grint hraje Rona a Tom Felton Malfoye.|Daniel Radcliffe|Křestní jméno má Daniel.
 kdo|1|Kdo hrál císaře i pekaře ve slavné české dvojroli?|Jan Werich|Oldřich Nový|Vlasta Burian|Rudolf Hrušínský|Rudolf II. a pekař Matěj si v komedii z roku 1951 vymění místa.|-|S Voskovcem tvořil dvojici V a W.

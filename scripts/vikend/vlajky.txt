@@ -29,7 +29,7 @@ rada|2|Seřaď od nejnižší hodnoty|České bankovky podle toho, kdo na nich j
 ## asie | Vlajky Asie
 nazev 3: vlajka/Turecko; vlajka/Jižní Korea; vlajka/Indie; vlajka/Vietnam; vlajka/Izrael
 co|1|Co znázorňuje červený kruh na vlajce Japonska?|Slunce|Měsíc|Třešeň|Srdce|Japonci své zemi říkají Nihon, což se vykládá jako země, kde slunce vychází.|vlajka/Japonsko|Objevuje se každé ráno na východě.
-nej|1|Která země má jako jediná vlajku, která není čtyřúhelník?|Nepál|Bhútán|Srí Lanka|Mongolsko|Tvoří ji dva trojúhelníky nad sebou, které připomínají vrcholy Himálaje.|vlajka/Nepál|Leží v ní Mount Everest.
+nej|1|Která země má jako jediná vlajku, která není obdélník ani čtverec?|Nepál|Bhútán|Srí Lanka|Mongolsko|Tvoří ji dva trojúhelníky nad sebou, které připomínají vrcholy Himálaje.|vlajka/Nepál|Leží v ní Mount Everest.
 co|1|Který strom je na vlajce Libanonu?|Cedr|Palma|Olivovník|Dub|Dřevo z něj vozili už stavitelé Šalamounova chrámu. Dnes roste v horách jen v několika hájích.|vlajka/Libanon|Je to jehličnan.
 kolik|1|Kolik hvězd je na vlajce Číny?|Pět|Jedna|Sedm|Padesát|Velká hvězda znamená komunistickou stranu a čtyři menší čínský lid.|vlajka/Čína|Jedna je velká a čtyři ji obklopují.
 slovo|1|Jak se jmenuje šesticípá hvězda na vlajce Izraele?|Davidova|Betlémská|Šalamounova|Mojžíšova|Modré pruhy na vlajce připomínají židovský modlitební šál.|vlajka/Izrael|Jmenuje se po králi, který porazil Goliáše.
@@ -81,11 +81,11 @@ rada|2|Seřaď od největšího státu|Státy Afriky a Oceánie podle rozlohy|Au
 
 ## cesko | Znaky českých měst a krajů
 nazev 2: Jablonec nad Nisou; Most; Kutná Hora
-co|1|Co je ve znaku Prahy?|Hradby s branou|Dvouocasý lev|Kalich|Karlův most|Z brány vyčnívá ruka v brnění s mečem. Přibyla za to, že se Praha v roce 1648 ubránila Švédům.|cesko/Praha|Chránily město před nepřítelem.
+co|1|Co je ve znaku Prahy?|Hradby s branou|Černá orlice|Kalich|Karlův most|Z brány vyčnívá ruka v brnění s mečem. Přibyla za to, že se Praha v roce 1648 ubránila Švédům.|cesko/Praha|Chránily město před nepřítelem.
 co|1|Které zvíře má ve znaku Jihlava?|Ježka|Medvěda|Kapra|Vlka|Německy se město jmenuje Iglau a slovo Igel znamená ježek. V druhé části znaku je český lev.|cesko/Jihlava|Má bodliny.
 co|1|Které zvíře má ve znaku Ostrava?|Koně|Medvěda|Orlici|Berana|Je bílý, má zlaté sedlo a v rohu nad ním je zlatá růže.|cesko/Ostrava|Dá se na něm jezdit.
-kolik|1|Kolik krajů má Česko i s Prahou?|14|10|13|7|V dnešní podobě vznikly v roce 2000. Praha je hlavní město a zároveň samostatný kraj.|cesko/Středočeský kraj|Je jich tolik jako dní ve dvou týdnech.
-vetrelec|1|Které z těchto měst není krajským městem?|Opava|Olomouc|Zlín|Jihlava|Do roku 1928 to bylo hlavní město české části Slezska. Dnes patří do kraje, který vede Ostrava.|cesko/Opava|Leží ve Slezsku.
+kolik|1|Kolik ocasů má český lev?|Dva|Jeden|Tři|Čtyři|Má i zlatou korunu a ve skoku stojí na zadních. Dřív měli Přemyslovci ve znaku černou plamennou orlici.|-|Jeden mu nestačil.
+slovo|2|Co znamenají písmena SPQO na znaku Olomouce?|Senát a lid olomoucký|Svatý Petr, patron Olomouce|Sláva, píle, odvaha|Svobodné panství olomoucké|Přidala je Marie Terezie za to, že se město ubránilo Prusům. Řím má podobně zkratku SPQR.|cesko/Olomouc|Podobná písmena najdeš i na kanálech v Římě.
 co|2|Které nezvyklé zvíře má ve znaku Plzeň?|Velblouda|Slona|Opici|Krokodýla|Plzeňané ho ukořistili husitům, kteří je v roce 1434 marně obléhali.|cesko/Plzeň|Má hrb.
 jak|2|Jak vypadá znak Brna?|Červené a bílé pruhy|Drak v řece|Zlatá věž|Kolo na modrém poli|Pruhy jsou čtyři. Drak a kolo patří k brněnským pověstem a visí v průchodu Staré radnice.|cesko/Brno|Žádné zvíře ani stavbu v něm nenajdeš.
 kdo|2|Kterému rodu patřila pětilistá růže ve znacích jihočeských měst?|Rožmberkům|Lobkovicům|Pernštejnům|Valdštejnům|Sídlili v Českém Krumlově a v Třeboni. Pernštejnové měli ve znaku zubří hlavu.|cesko/Český Krumlov|Posledním z nich byl Petr Vok.

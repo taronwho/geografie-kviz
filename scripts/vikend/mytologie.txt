@@ -50,7 +50,7 @@ nazev: Svatý Vojtěch; Panna Maria; Svatá Ludmila; Jan Nepomucký; Svatý Prok
 feast 1: Svatý Mikuláš; Svatý Jiří; Svatá Lucie; Svatí Cyril a Metoděj
 co|1|Co nosí děti na Květnou neděli z kostela?|Kočičky|Vajíčka|Svíčky|Koledy|Jsou to větvičky vrby jívy a připomínají palmové listy, kterými lidé vítali Ježíše v Jeruzalémě.|Květná neděle|Rostou na jaře na vrbě.
 kdy|1|Kdy se podle tradice řežou barborky?|4. prosince|11. listopadu|1. května|24. června|Když větvička třešně do Vánoc vykvete, dívka se prý do roka vdá.|Barbora z Nikomédie|Hned druhý den večer chodí Mikuláš.
-kdo|1|Kdo má podle pranostiky přijet na bílém koni?|Svatý Martin|Svatý Václav|Svatý Jiří|Svatý Josef|Bílý kůň znamená první sníh. K jeho svátku 11. listopadu patří husa a mladé víno.|Svatý Martin|Rozdělil se s žebrákem o plášť.
+kdo|1|Kdo má podle pranostiky přijet na bílém koni?|Svatý Martin|Svatý Štěpán|Svatý Josef|Svatý Medard|Bílý kůň znamená první sníh. K jeho svátku 11. listopadu patří husa a mladé víno.|Svatý Martin|Rozdělil se s žebrákem o plášť.
 kolik|1|Kolik svíček mívá adventní věnec?|Čtyři|Dvě|Tři|Dvanáct|Každou neděli před Vánocemi se zapálí další. První věnec z roku 1839 měl svíčku na každý den adventu.|Advent|Je jich tolik, kolik je adventních nedělí.
 proc|1|Proč se na Velikonoce slaví Vzkříšení?|Ježíš vstal z mrtvých|Ježíš se narodil|Skončila zima|Zemřel svatý Petr|Ukřižovali ho na Velký pátek a třetího dne byl hrob prázdný. Je to nejdůležitější křesťanský svátek.|Velikonoce|Souvisí to s prázdným hrobem.
 kdo|1|Koho podle legendy zabil svatý Jiří?|Draka|Lva|Obra|Krále|Zachránil tak princeznu, kterou mu měli předhodit. Je patronem Anglie.|Svatý Jiří|Chrlil oheň.
