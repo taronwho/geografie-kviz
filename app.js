@@ -243,6 +243,9 @@
     // 115 = Garuda, Aruna a cikavac v katalogu Hnízda, domovy Štít nad oblaky a Kvetoucí včelín.
     // 118 = Lochneska a jednorožec v katalogu Hnízda, domovy Zátoka u jezera a Kouzelná paseka.
     // 119 = Osm vzácných ptáků s pestrými vejci (alkoun, drozd, cetie, emu, tinama, sokol, kulík, vlhovec) v katalogu Hnízda.
+    // 120 = Póza karty v dospělosti u vejce a mladého tvora od Mudrlanta.
+    // 121 = Mořský koník, mlok skvrnitý, 5 jedovatých a rohatých žab a legendární Yatagarasu (Sluneční vejce, Zlatý kintsugi, domov Sluneční svatyně).
+    // 122 = Nové předměty do Hnízda (jídlo, hračky, péče, výzdoba, Bylinka zapomnění) jdou darovat, prodat a vyměnit.
     // 123 = Triceratops, stegosaurus, brachiosaurus, archaeopteryx, kapr koi a krevetka v katalogu Hnízda, domov Podvodní zahrada.
     const REQUIRED_SCHEMA = 123;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)

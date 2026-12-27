@@ -21,7 +21,7 @@ test('obrázky kádě: ready je zapnuté právě tehdy, když jsou oba soubory h
 
 test('v kádi stojí jen kdo dýchá pod vodou, ve všech barvách, bez obrázků nikdo', () => {
     withKad(() => {
-        assert.deepEqual(Nest.SPECIES_IDS.filter(kad.needs).sort(), ['axolotl', 'chobotnice', 'koi', 'krevetka']);
+        assert.deepEqual(Nest.SPECIES_IDS.filter(kad.needs).sort(), ['axolotl', 'chobotnice', 'koi', 'konik', 'krevetka']);
         assert.ok(kad.needs('axolotl~modra'));
         assert.ok(!kad.needs('kareta') && !kad.needs('lochneska') && !kad.needs(''), 'kareta a Lochneska dýchají vzduch');
         assert.deepEqual(kad.files(['sycek', 'koi']), Kad.NAMES.map(name => `${Nest.ART}/${name}.webp`));

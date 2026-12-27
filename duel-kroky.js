@@ -66,7 +66,8 @@
         snek: ['Šneka', 'm'], rumenice: ['Ruměnici', 'f'], tesarik: ['Tesaříka', 'm'], golias: ['Goliáše', 'm'], chobotnice: ['Chobotnici', 'f'], dracek: ['Dráčka', 'm'],
         fenix: ['Fénixe', 'm'], robot: ['Robota Šroubka', 'm'], noh: ['Ptáka Noha', 'm'], hipogryf: ['Hipogryfa', 'm'], krtnik: ['Krtníka', 'm'],
         naga: ['Nágu', 'f'], salamandra: ['Salamandru', 'f'], kokatrice: ['Kokatrici', 'f'], wyverna: ['Wyvernu', 'f'],
-        amfisbaena: ['Amfisbaenu', 'f'], garuda: ['Garudu', 'm'], aruna: ['Arunu', 'm'], cikavac: ['Cikavce', 'm'], lochneska: ['Lochnesku', 'f'], jednorozec: ['Jednorožce', 'm'], ptakopysk: ['Ptakopyska', 'm'], jezura: ['Ježuru', 'f'], vrabcik: ['Vrabce z hejna', 'm'], kure: ['Kuřátko', 'n'],
+        amfisbaena: ['Amfisbaenu', 'f'], garuda: ['Garudu', 'm'], aruna: ['Arunu', 'm'], cikavac: ['Cikavce', 'm'], lochneska: ['Lochnesku', 'f'], jednorozec: ['Jednorožce', 'm'], yatagarasu: ['Yatagarasu', 'm'], ptakopysk: ['Ptakopyska', 'm'], jezura: ['Ježuru', 'f'],
+        konik: ['Mořského koníka', 'm'], mlok: ['Mloka', 'm'], strasna: ['Pralesničku strašnou', 'f'], dvoubarva: ['Pralesničku dvoubarevnou', 'f'], barvirska: ['Pralesničku barvířskou', 'f'], trojbarva: ['Pralesničku trojbarvou', 'f'], rohatka: ['Rohatku', 'f'], vrabcik: ['Vrabce z hejna', 'm'], kure: ['Kuřátko', 'n'],
         ...Object.fromEntries(K.EGG_IDS.map(id => [id, [K.EGGS[id].name, 'n']]))
     };
     const FOE_SEX = { oriska: 'f', lstivka: 'f', mudrlatko: 'n' }; // ostatní soupeři jsou mužského rodu
@@ -97,6 +98,7 @@
             const none = past(sex, 'neztratil');
             if (e.why === 'ztrata') return [{ text: `−${Texty.vydrze(e.n)}`, sub: 'za poraženého tvora', tone: 'hit', art, say: `ztratil ${Texty.vydrze(e.n)}` }];
             if (e.ocas) return [{ text: 'Neztrácí nic', sub: 'jen poprvé', tone: 'shield', art: 'efekt-stit', say: `poprvé ${none} nic` }];
+            if (e.ochrana) return [{ text: 'Neztrácí nic', sub: 'štít zmizel', tone: 'shield', art: 'efekt-stit', say: `díky štítu ${none} nic` }];
             if (e.jed && !e.n) return [{ text: 'Výdrž 0', sub: 'boj s beruškou', tone: 'poison', art: 'efekt-dym', say: `${past(sex, 'přišel')} v boji s beruškou o všechnu výdrž` }];
             if (!e.n) return [{ text: 'Neztrácí nic', sub: less ? `místo ${e.base}` : '', tone: 'shield', art: 'efekt-stit', say: `${none} žádnou výdrž` }];
             const instead = less ? `místo ${e.base}` : '';
@@ -111,6 +113,7 @@
         }
         if (e.type === 'heal') return [{ text: `+${Texty.vydrze(e.n)}`, sub: e.over ? 'bonus za odpověď' : '', tone: 'heal', art: 'efekt-leceni', say: e.over ? `má výdrž ${higher(e.n)}` : `${past(sex, 'získal')} zpět ${Texty.vydrze(e.n)}` }];
         const earned = e.why === 'vedeni' || LEARNED.test(e.why || '') ? { sub: 'bonus za odpověď' } : {};
+        if (e.type === 'shield') return [{ text: 'Má štít', ...earned, tone: 'shield', say: 'má štít' }];
         if (e.type === 'rush') return [{ text: 'Smí hned útočit', ...earned, tone: 'buff', say: 'smí hned zaútočit' }];
         if (e.type === 'buff') return [e.a ? { text: `${signed(e.a)} útok`, ...(e.h ? {} : earned), tone: e.a > 0 ? 'buff' : 'down', say: `má útok ${higher(e.a)}` } : null, e.h ? { text: `${e.h > 0 ? '+' : '−'}${Texty.vydrze(Math.abs(e.h))}`, ...earned, tone: e.h > 0 ? 'buff' : 'down', say: `má výdrž ${higher(e.h)}` } : null].filter(Boolean);
         if (e.type === 'freeze') return [{ text: 'Nesmí útočit', sub: 'v příštím tahu', tone: 'sleep', art: 'efekt-dym', say: 'nesmí v příštím tahu útočit' }];
@@ -182,6 +185,7 @@
                 cur.said = bonusText(cur);
                 cur.sk = learned[1];
                 cur.alone = e.type === 'buff' && e.u === e.by;
+                cur.healed = e.type === 'heal' ? e.n : 0;
                 return;
             }
             if (cur && cur.type === 'schopnost' && cur.u === e.by && cur.why === (e.why || '')) return;
@@ -235,7 +239,7 @@
                     return;
                 default:
             }
-            if (!['hit', 'heal', 'buff', 'freeze', 'rush', 'stealth', 'stealth-off', 'feign', 'again', 'miss', 'return', 'mana-bonus', 'mana-next', 'secret-open'].includes(e.type)) return;
+            if (!['hit', 'heal', 'buff', 'freeze', 'rush', 'shield', 'stealth', 'stealth-off', 'feign', 'again', 'miss', 'return', 'mana-bonus', 'mana-next', 'secret-open'].includes(e.type)) return;
             // Zraněný Puštík bělavý vrací úder už s větším útokem a Škrcení platí hned: patří do stejného úderu
             if (cur && cur.type === 'uder' && ['enrage', 'skrceni'].includes(e.why)) { change(e, known()); settle(); return; }
             // Správná odpověď posílí naráz všechny tvory na poli
@@ -283,7 +287,7 @@
         const foe = step.side === 1;
         const name = Karta.nameOf(id);
         if (step.type === 'vedeni') {
-            const learned = step.sk && Texty.skillDone(step.sk, id, foe, step.alone);
+            const learned = step.sk && Texty.skillDone(step.sk, id, foe, step.alone, step.healed);
             const said = learned ? step.said : bonusText(step) || 'platí';
             return { name, text: [said && `Bonus za správnou odpověď: ${said}.`, learned && `${learned.name}${said ? '' : ' za správnou odpověď'}: ${learned.text}.`].filter(Boolean).join(' ') };
         }

@@ -21,8 +21,8 @@ Seznam **60 tvorů**, kteří se líhnou z vajec, v aplikaci ještě nejsou (nad
 - [ ] **Dudek chocholatý** — výrazná pruhovaná křídla a chocholka
 - [ ] **Kvesal** — dlouhá smaragdová ocasní pera
 - [ ] **Vlha pestrá** — pestrý evropský pták
-- [x] **Krkavec** *(nebo straka)* — skvělý kontrast pro vědomostní hru *(přidáno 24. 12. 2026, oddíl 111)*
-- [ ] **Červenka** — malá, kulatá, oranžová náprsenka
+- [x] **Krkavec** *(i straka)* — skvělý kontrast pro vědomostní hru *(straka přidána 23. 12. 2026, oddíl 99; krkavec 24. 12. 2026, oddíl 111)*
+- [x] **Červenka** — malá, kulatá, oranžová náprsenka *(přidáno 23. 12. 2026, schéma 100, oddíl 99)*
 - [x] **Labuť** — krásná proměna z „ošklivého káčátka“ *(přidáno 20. 12. 2026)*
 - [x] **Pelikán** — výrazný vak pod zobákem *(přidáno 20. 12. 2026)*
 
@@ -33,8 +33,8 @@ Seznam **60 tvorů**, kteří se líhnou z vajec, v aplikaci ještě nejsou (nad
 - [ ] **Agama vousatá** — přátelská, drobné ostny kolem hlavy
 - [ ] **Leguán zelený** — hřeben na zádech, živé odstíny
 - [ ] **Krokodýlek / kajman** — krátký čumáček, dobře vypadají velké oči
-- [ ] **Rosnička zelená** *(nebo pralesnička šípová)* — výrazné oči a barvy
-- [ ] **Mlok skvrnitý** — černé tělo se žlutými skvrnami
+- [ ] **Rosnička zelená** — výrazné oči a barvy *(4 pralesničky a rohatka Boieova přidány navíc 27. 12. 2026, oddíl 136)*
+- [x] **Mlok skvrnitý** — černé tělo se žlutými skvrnami *(přidáno 27. 12. 2026, schéma 120, oddíl 136)*
 - [x] **Užovka stromová** — nová beznohá stočená silueta *(přidáno 22. 12. 2026, oddíl 89)*
 - [x] **Varan krajkový** — australský lezec na stromy, první velký ještěr *(mimo původních 60, přidáno 22. 12. 2026, oddíl 89)*
 - [ ] **Krajta královská** — klidný had, který se stočí do klubka
@@ -42,7 +42,7 @@ Seznam **60 tvorů**, kteří se líhnou z vajec, v aplikaci ještě nejsou (nad
 
 ### 3. Mořští tvorové a hmyz (6)
 
-- [ ] **Mořský koník** — vajíčka nosí samec, unikátní tvar
+- [x] **Mořský koník** — vajíčka nosí samec, unikátní tvar *(přidáno 27. 12. 2026, schéma 120, oddíl 136)*
 - [x] **Chobotnička** *(ve hře Chobotnice karibská)* — velké oči, skvěle se jí hodí měnění výrazů *(přidáno 24. 12. 2026, oddíl 111)*
 - [x] **Kapr koi** — elegantní ploutve a kresba *(připraveno 27. 12. 2026, čeká na obrázky, oddíl 148)*
 - [x] **Krevetka sladkovodní** — drobná třešňově červená krevetka *(mimo původních 60, připraveno 27. 12. 2026, čeká na obrázky, oddíl 148)*
@@ -62,11 +62,11 @@ Seznam **60 tvorů**, kteří se líhnou z vajec, v aplikaci ještě nejsou (nad
 - [ ] **Pták Ohnivák** — slovanská pohádka, zlaté duhové peří
 - [ ] **Simurgh** — perský obří pestrobarevný bájný pták
 - [ ] **Bennu** *(Egypt)* — posvátná modrošedá volavka, předobraz fénixe
-- [ ] **Garuda** *(Indie)* — zlatý okřídlený král ptáků
+- [x] **Garuda** *(Indie)* — zlatý okřídlený král ptáků *(ve hře Pták z rodu Garudů, přidáno 25. 12. 2026, schéma 115, oddíl 113)*
 - [ ] **Feng-chuang** *(Čína)* — mírumilovný pestrobarevný „východní fénix“
-- [ ] **Roch / Ruch** *(Tisíc a jedna noc)* — obří bájný pták
+- [x] **Roch / Ruch** *(Tisíc a jedna noc)* — obří bájný pták *(ve hře už je pod českým názvem Pták Noh `noh` od 1. 12. 2026)*
 - [ ] **Thunderbird / Hromový pták** *(Severní Amerika)* — bouřkový pták s blesky
-- [ ] **Yatagarasu** *(Japonsko)* — třínohý sluneční krkavec
+- [x] **Yatagarasu** *(Japonsko)* — třínohý sluneční krkavec *(legendární, Sluneční vejce, Sluneční svatyně; přidáno 27. 12. 2026, schéma 120, oddíl 136)*
 - [ ] **Alkonost** *(slovanská mytologie)* — pestrobarevný pták radosti a zpěvu *(zvířecí verze bez lidské tváře)*
 - [ ] **Anzu** *(Mezopotámie)* — bouřkový pták s výrazným zobákem
 - [ ] **Caladrius** *(středověký bestiář)* — sněhobílý léčivý pták
@@ -90,7 +90,16 @@ Seznam **60 tvorů**, kteří se líhnou z vajec, v aplikaci ještě nejsou (nad
 ### 7. Pohádky, středověké bestiáře, klasika a vlastní nápady (5)
 
 - [x] **Ohnivá salamandra** *(středověký bestiář)* — mlok žijící v plamenech (protiklad vodního `axolotl`) *(přidáno 20. 12. 2026)*
-- [ ] **Zlatá husa** *(bratři Grimmové)* — pohádková klasika se zlatým peřím
+- [ ] **Zlatá husa** *(bratři Grimmové)* — pohádková klasika se zlatým peřím *(pozn.: reálná `husa` už ve hře je)*
 - [ ] **Pták Dodo** *(vyhynulý i z public domain Alenky v říši divů)* — baculatý, komický, bezkřídlý
-- [ ] **Kouzelná labuť / „Ošklivé káčátko“** *(H. Ch. Andersen)* — proměna přes 5 růstových fází
+- [ ] **Kouzelná labuť / „Ošklivé káčátko“** *(H. Ch. Andersen)* — pohádková verze *(pozn.: reálná `labut` s proměnou z ošklivého káčátka už ve hře je od 20. 12. 2026)*
 - [ ] **Origami / křišťálový ptáček** — vlastní autorský motiv (stejně jako `robot`)
+
+---
+
+### Přidáno navíc mimo původních 60 (44 druhů; stav ke 27. 12. 2026 = celkem 105 druhů ve hře, z původních 60 zbývá 36)
+
+- **Sovy ze světa (4):** sýček králičí (`kralici`), výr virginský (`virginsky`), puštík brýlatý (`brylaty`), výreček americký (`americky`).
+- **Další běžní a vzácní ptáci (24):** sýkora koňadra (`sykora`), kos černý (`kos`), vrabec domácí (`vrabec`), čáp bílý (`cap`), vlaštovka obecná (`vlastovka`), kachna divoká (`kachna`), husa velká (`husa`), ara ararauna (`ara`), stehlík obecný (`stehlik`), sojka obecná (`sojka`), straka obecná (`straka`), strakapoud velký (`strakapoud`), holub hřivnáč (`holub`), brhlík lesní (`brhlik`), poštolka obecná (`postolka`), havran polní (`havran`), alkoun úzkozobý (`alkoun`), drozd stěhovavý (`drozd`), cetie jižní (`cetie`), emu hnědý (`emu`), tinama větší (`tinama`), sokol stěhovavý (`sokol`), kulík zlatý (`kulik`), vlhovec červenokřídlý (`vlhovec`).
+- **Plazi, obojživelníci a bezobratlí (12):** kareta obrovská (`kareta`), pralesnička strašná (`strasna`), pralesnička dvoubarevná (`dvoubarva`), pralesnička barvířská (`barvirska`), pralesnička trojbarvá (`trojbarva`), rohatka Boieova (`rohatka`), sklípkan barevný (`tarantule`), roháč obecný (`rohac`), hlemýžď zahradní (`snek`), ruměnice pospolná (`rumenice`), tesařík alpský (`tesarik`), goliáš obrovský (`golias`).
+- **Bájní a legendární (4):** Aruna (`aruna`), Cikavac (`cikavac`), Lochneská příšera (`lochneska`), Jednorožec (`jednorozec`).

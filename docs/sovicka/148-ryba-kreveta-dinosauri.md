@@ -12,7 +12,7 @@ obrázků: `docs/obrazky/126-ryba-kreveta-dinosauri.md`.
 | `koi` Kapr koi | vzácný | ryba (`fish`), žije pod vodou (`water`) | Podvodní zahrada | přírodní | pohádkové barvy | žížalky a 2 peříčka |
 | `krevetka` Krevetka sladkovodní | vzácná | bezobratlý (`bug`), žije pod vodou (`water`) | Podvodní zahrada | přírodní | pohádkové barvy | řasy a 2 peříčka |
 
-Hra má 103 druhů: 72 běžných a vzácných, 31 super vzácných a legendárních.
+Hra má 111 druhů: 79 běžných a vzácných, 32 super vzácných a legendárních.
 
 **Šance se nemění:** celkem padá stejně vzácných, super vzácných i legendárních tvorů jako dřív (`LEGEND_CHANCE`, `SUPER_FROM_RARE`
 a `SUPER_DAILY` zůstávají), noví tvorové se o podíl dělí s ostatními ve skupině.

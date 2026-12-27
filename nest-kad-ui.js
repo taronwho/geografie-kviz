@@ -1,5 +1,5 @@
 // Hnízdo: káď s vodou v Sovím lese (docs/sovicka/148-ryba-kreveta-dinosauri.md). Kdo dýchá pod vodou (Nest.isWaterSp: kapr koi,
-// krevetka, axolotl, chobotnice), nesedí na větvi nasucho, ale stojí v dřevěné kádi: celá káď je za tvorem, přední stěna s vodou
+// krevetka, mořský koník, axolotl, chobotnice), nesedí na větvi nasucho, ale stojí v dřevěné kádi: celá káď je za tvorem, přední stěna s vodou
 // před ním (stejný obrázek, z něj vyříznutá maska, scripts/hnizdo-kad.py). Stejně les, stěhování mezi větvemi, kopie pod prstem
 // i cesta z hnízda do lesa a zpátky. Kareta a Lochneska dýchají vzduch, ty sedí jako ostatní.
 // ready = jsou obrázky ve složce icons/hnizdo? Dokud ne, tvorové sedí na větvi jako dřív. Po uložení obou souborů přepnout na true

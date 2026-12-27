@@ -43,10 +43,10 @@
     // Povaha: oblíbené vlastnosti a schopnosti tvorů (váha při výběru druhů), naučené schopnosti sk, které jeho tvorové umějí častěji
     // (oddíl 136), skladba dalších karet a chuť útočit na hrdinu
     const STYLES = {
-        pomucky: { kw: [], ab: ['end.healOther', 'play.healTeam', 'end.healHero', 'vedeni.draw', 'onKill.draw'], sk: ['p'], others: { pomucka: 3 }, face: 0 },
+        pomucky: { kw: [], ab: ['end.healOther', 'play.healTeam', 'end.healHero', 'vedeni.draw', 'onKill.draw'], sk: ['p', 'c'], others: { pomucka: 3 }, face: 0 },
         rychlost: { kw: ['rychly', 'vypad', 'prelet'], ab: ['play.teamAtk', 'end.pingHero', 'onKill.again'], sk: ['r'], others: { pomucka: 1 }, face: 0.3 },
         lsti: { kw: ['skryty', 'restealth', 'restealthOnce', 'jed', 'feign'], ab: [], sk: ['s'], others: { lest: 3 }, face: 0 },
-        hlidka: { kw: ['hlidka', 'pancir', 'svine'], ab: ['end.grow', 'aura', 'end.healFull'], sk: ['p', 's'], others: { prostredi: 1 }, face: -0.3 },
+        hlidka: { kw: ['hlidka', 'pancir', 'svine'], ab: ['end.grow', 'aura', 'end.healFull'], sk: ['p', 's', 'b'], others: { prostredi: 1 }, face: -0.3 },
         bystrost: { kw: ['first'], ab: ['play.reveal', 'play.dmg', 'onKill.heal', 'onKill.draw', 'play.bounce'], sk: ['l'], others: { pomucka: 1 }, face: 0 },
         bajni: { g: 'baj', kw: [], ab: [], sk: ['l', 's'], others: { prostredi: 2 }, face: 0 }
     };
@@ -77,7 +77,7 @@
 
     // --- Hraní karet ---
     const hpAfterArmor = (t, n) => n - (has(t, 'pancir') ? 1 : 0) - (has(t, 'svine') ? 2 : 0);
-    const killable = (t, n) => !has(t, 'ocas') && !has(t, 'feign') && t.h <= hpAfterArmor(t, n);
+    const killable = (t, n) => !has(t, 'ocas') && !t.sh && !has(t, 'feign') && t.h <= hpAfterArmor(t, n);
     const bestEnemy = (targets, n, dmgVs) => {
         if (!targets.length) return null;
         const kills = targets.filter(t => killable(t, n + (dmgVs && t.g === dmgVs ? 1 : 0)));
@@ -154,7 +154,9 @@
         const foe = 1 - side;
         if (skill.rush) return Duel.creatureStats(card).a * 0.7;
         if (skill.hit) { const t = strongest(view, foe); return !t ? 0 : killable(t, skill.hit) ? value(t) : Math.max(0, Math.min(1, hpAfterArmor(t, skill.hit))); }
-        if (skill.freeze) { const t = strongest(view, foe, true); return t ? atkOf(view, t) * 0.7 : 0; }
+        if (skill.freeze) { const t = strongest(view, foe, true); return t ? atkOf(view, t) * 0.7 : skill.alone; }
+        if (skill.shield) return 2;
+        if (skill.heal) { const lost = view.p[side].max0 - view.p[side].hp; return lost > 0 ? Math.min(skill.heal, lost) * 0.5 : skill.alone; }
         return (view.p[side].board.filter(c => !isEgg(c)).length || skill.alone) * skill.team;
     };
     // Kterou kartu zahrát teď (nebo null). Pořadí jako v simulaci: Pomůcka, která porazí cenného tvora, Vichřice na 2 a víc,
@@ -233,7 +235,7 @@
         if (has(d, 'pancir') && !ignore) out -= 1;
         if (has(d, 'svine') && !ignore) out -= 2;
         const poison = has(a, 'jed') || (has(a, 'jedptaci') && d.g === 'ptak');
-        return { out, kills: !(has(d, 'ocas') && !ignore) && !has(d, 'feign') && out > 0 && (poison || out >= d.h) };
+        return { out, kills: !((has(d, 'ocas') || d.sh) && !ignore) && !has(d, 'feign') && out > 0 && (poison || out >= d.h) };
     };
     // Výhra už tímhle tahem: hrdinovi neubírají jen útoky na něj, ale i jeho poražení tvorové (st.od.loss), a Hlídku jde nejdřív odklidit.
     // Vrací první útok takového pořadí, jinak null. Počítá jen s tím, co je na stole, Lsti soupeře bot nezná
@@ -256,7 +258,7 @@
                         if (isEgg(d)) continue;
                         const { out, kills } = strike(now, a, d);
                         if (kills) rest -= countsLoss(d) && !d.rb ? loss : 0;
-                        if (kills ? d.rb : out <= 0 || has(d, 'ocas') || has(d, 'feign')) continue;
+                        if (kills ? d.rb : out <= 0 || has(d, 'ocas') || d.sh || has(d, 'feign')) continue;
                         const board = kills ? now.p[1 - side].board.filter(c => c !== d) : now.p[1 - side].board.map(c => (c === d ? { ...d, h: d.h - out } : c));
                         next = { ...now, p: now.p.map((x, i) => (i === side ? x : { ...x, board })) };
                     }

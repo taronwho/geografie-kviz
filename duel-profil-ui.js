@@ -65,8 +65,8 @@
     // Karta jde ťuknout: celé vysvětlení jako ve hře po podržení. Tlačítko Hrát karetní duel je dole v akcích profilu (nest-profile.js)
     // v = výchova tvora (Nest.vychovaOf): mládě a dospívající vidí, co se teprve rozhoduje, dospělý co má. Dokud roste, je místo na
     // výchovu důležitější než Co umí (celé vysvětlení karty je pod lupou). Kdo čeká na volbu, má Co umí jen na vysokém displeji
-    const tabHtml = (card, v = null, { ro = false, forget = false } = {}) => {
-        const parts = v ? VychovaUi.panels(v, { texts: vychovaTexts(card.id), ro, forget }) : { settled: '', growing: '', row: false };
+    const tabHtml = (card, v = null, { ro = false, forget = false, masc = true } = {}) => {
+        const parts = v ? VychovaUi.panels(v, { texts: vychovaTexts(card.id), ro, forget, masc }) : { settled: '', growing: '', row: false };
         return Texty.glueHtml(`<div data-profile-panel="d" data-duel-tab="${esc(card.id)}" class="dp ${parts.growing ? 'dp-roste ' : ''}flex flex-col gap-1.5 short:gap-1">
             <div class="dp-top">
                 <button type="button" data-duel-detail-open class="dp-card" aria-label="${esc(`Celé vysvětlení karty: ${Karta.labelOf(card)}`)}">${Karta.face(card)}<span class="dp-lens" aria-hidden="true"><i data-lucide="info"></i></span></button>

@@ -14,7 +14,7 @@ const young = (sp) => ({ sp, name: 'Zkouška', nameAt: 1, eg: { s: 'ovalne-hladk
 
 test('skupiny: sovy, ptáci a opeření tvorové, pod vodou jen kdo tam dýchá, ostatní bez peří', () => {
     const of = (group) => Nest.SPECIES_IDS.filter(sp => Nest.careGroup(sp) === group).sort();
-    assert.deepEqual(of('voda'), ['axolotl', 'chobotnice', 'koi', 'krevetka']);
+    assert.deepEqual(of('voda'), ['axolotl', 'chobotnice', 'koi', 'konik', 'krevetka']);
     for (const sp of Skupiny.PEROVI) assert.ok(Nest.isSuperSp(sp), `${sp}: v PEROVI jen super tvorové, ptáky pozná příznak`);
     for (const sp of ['sycek', 'vyr', 'cap', 'ara', 'raptor', 'archaeopteryx', 'tucnak']) assert.equal(Nest.careGroup(sp), 'pero', sp);
     for (const sp of ['triceratops', 'stegosaurus', 'brachiosaurus', 'pterodaktyl', 'dracek', 'robot', 'snek', 'uzovka', 'kareta', 'lochneska']) assert.equal(Nest.careGroup(sp), 'bez', sp);

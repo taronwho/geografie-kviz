@@ -104,6 +104,9 @@
         paseka: [['ray', [[0.2, 0, 0.5, 0.46]], 'den soumrak'], ['pollen', [[0.26, 0.3], [0.44, 0.38], [0.6, 0.28], [0.74, 0.44], [0.34, 0.48]], 'den soumrak'],
             ['glint', [[0.4, 0.2], [0.55, 0.34], [0.3, 0.42], [0.82, 0.8]]], ['moon', [[0.4, 0, 0.5, 0.45]], 'noc'],
             ['firefly', [[0.12, 0.6], [0.3, 0.44], [0.62, 0.42], [0.9, 0.62], [0.2, 0.78], [0.7, 0.88]], 'soumrak noc']],
+        svatyne: [['ray', [[0.24, 0, 0.48, 0.44]], 'den'], ['pollen', [[0.18, 0.26], [0.38, 0.34], [0.66, 0.24], [0.82, 0.36], [0.5, 0.44]], 'den soumrak'],
+            ['glow', [[0.0, 0.42, 0.14, 0.12]], 'soumrak noc'], ['moon', [[0.35, 0, 0.5, 0.44]], 'noc'],
+            ['firefly', [[0.16, 0.54], [0.34, 0.46], [0.74, 0.48], [0.88, 0.58], [0.26, 0.74]], 'soumrak noc']],
         // Pod hladinou: paprsky shora, bublinky ode dna a zrnka ve světle. Polohy jsou podle zadání obrázku, po převodu doladit
         tun: [['ray', [[0.12, 0, 0.3, 0.5], [0.52, 0, 0.3, 0.44]], 'den soumrak'], ['moon', [[0.2, 0, 0.6, 0.5]], 'noc'],
             ['bubble', [[0.1, 0.62], [0.16, 0.74], [0.85, 0.58], [0.9, 0.7], [0.24, 0.5], [0.78, 0.46]]],
@@ -138,7 +141,7 @@
         kra: [180, 1213, 900, 1260], utes: [290, 1097, 810, 1270], nebesa: [160, 1142, 940, 1330], lotos: [345, 1077, 760, 1260],
         nora: [170, 1125, 910, 1300], ohen: [200, 1120, 905, 1330], stit: [210, 1135, 875, 1330], horska: [150, 1063, 950, 1300],
         savana: [280, 1140, 810, 1290], potok: [330, 1135, 850, 1280], kmen: [183, 1136, 895, 1300],
-        haj: [130, 1183, 945, 1350], usvit: [160, 1103, 945, 1350], vcelin: [285, 1125, 810, 1330], jezero: [190, 1136, 935, 1350], paseka: [225, 1125, 870, 1350],
+        haj: [130, 1183, 945, 1350], usvit: [160, 1103, 945, 1350], vcelin: [285, 1125, 810, 1330], jezero: [190, 1136, 935, 1350], paseka: [225, 1125, 870, 1350], svatyne: [168, 1140, 960, 1350],
         // Podvodní zahrada: dočasný výřez podle zadání obrázku (lůžko v oblázcích uprostřed), po převodu změřit z hotového pozadí
         tun: [190, 1136, 935, 1350], tajne: [160, 1138, 905, 1350]
     };
@@ -148,7 +151,7 @@
     // okrajem (lotos, květinové a ohnivé hnízdo) zůstávají na 0. nest-ui.js fitScene z toho dělá --hn-bed v px scény.
     const BED_PX = {
         pravek: 82, jezirko: 0, prales: 0, zidka: 0, dvorek: 47, louka: 0, dilna: 0, hrad: 12, sopka: 50, sluj: 32, oaza: 98, laguna: 100,
-        kra: 0, utes: 18, nebesa: 78, lotos: 0, nora: 52, ohen: 0, stit: 50, horska: 0, savana: 40, potok: 30, kmen: 0, haj: 100, usvit: 76, vcelin: 54, jezero: 74, paseka: 88, tun: 60, tajne: 45
+        kra: 0, utes: 18, nebesa: 78, lotos: 0, nora: 52, ohen: 0, stit: 50, horska: 0, savana: 40, potok: 30, kmen: 0, haj: 100, usvit: 76, vcelin: 54, jezero: 74, paseka: 88, svatyne: 98, tun: 60, tajne: 45
     };
     const bedPx = (place) => (Domovy.artReady(place) && BED_PX[Domovy.artKey(place)]) || 0;
     // Svisle celá plocha: o kolik px pozadí stojí všichni (dospělý, mládě i vejce stejně) níž (kladné) nebo výš (záporné) než v dubu.
@@ -218,6 +221,7 @@
         vcelin: { vlevo: [0.04, 0.43, 0.15, 0.085], vpravo: [0.78, 0.43, 0.15, 0.085], 'mech-l': [0.13, 0.62, 0.11, 0.05], 'mech-r': [0.755, 0.62, 0.11, 0.05] },
         jezero: { vlevo: [0.03, 0.42, 0.15, 0.085], vpravo: [0.81, 0.4, 0.15, 0.085], 'mech-l': [0.05, 0.655, 0.11, 0.05], 'mech-r': [0.82, 0.6, 0.11, 0.05] },
         paseka: { vlevo: [0.04, 0.42, 0.15, 0.085], vpravo: [0.81, 0.42, 0.15, 0.085], 'mech-l': [0.08, 0.62, 0.11, 0.05], 'mech-r': [0.84, 0.62, 0.11, 0.05] },
+        svatyne: { vlevo: [0.05, 0.42, 0.15, 0.085], vpravo: [0.80, 0.42, 0.15, 0.085], 'mech-l': [0.06, 0.62, 0.11, 0.05], 'mech-r': [0.83, 0.62, 0.11, 0.05] },
         tun: { vlevo: [0.04, 0.42, 0.15, 0.085], vpravo: [0.81, 0.42, 0.15, 0.085], 'mech-l': [0.05, 0.62, 0.11, 0.05], 'mech-r': [0.84, 0.62, 0.11, 0.05] }
     };
     // Tajemné hnízdo ozdoby nemá: vejce v něm jen čeká na vylíhnutí

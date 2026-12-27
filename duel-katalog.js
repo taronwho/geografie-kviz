@@ -1,7 +1,7 @@
 // Karetní duel: katalog karet a pravidla v číslech (docs/sovicka/85-karetni-duel.md, oddíly 85.0, 85.2, 85.16, 85.18, 85.25 a 85.27).
 // Čistá data bez DOMu a sítě, čte je engine (duel.js), stavění balíčku (duel-balicek.js), boti (duel-boti.js) a napojení na Hnízdo
 // (duel-hnizdo.js). Síla se nikde neukládá, vždy se spočítá z druhu a dat tvora, takže čísla jde kdykoli vyladit (85.11).
-// - SPECIES: všech 103 druhů z Hnízda (nest.js SPECIES): skupina g, vzácnost t (B běžný, V vzácný, S super vzácný, L legendární),
+// - SPECIES: všech 111 druhů z Hnízda (nest.js SPECIES): skupina g, vzácnost t (B běžný, V vzácný, S super vzácný, L legendární),
 //   cena c (lucerny), útok a, výdrž h, vlastnosti kw a schopnost ab z talentu (název schopnosti = název talentu, Nest.TALENTS).
 //   Čísla z ladění 22. 12. 2026 (85.25), doladěno skutečným enginem a botem (změny a výsledky v 85.25).
 // - GROUPS a lov podle skupin (varianta B z 85.18), lov podle druhů (ab.hunt) a pověsti bájných (ab.preyTo).
@@ -49,12 +49,14 @@
         // Pojistka: po 30 tazích každého hráče vyhrává hrdina s vyšší výdrží, stejná výdrž je remíza
         TURN_CAP: 30,
         // Výchova z Hnízda (oddíl 136): tělo dospívajícího a dospělého tvora (na kartě vy: 'h' výdrž, 'a' útok) a naučená schopnost
-        // dospělého (na kartě sk: 'r' Rychlost, 'l' Lov, 's' Uspávání, 'p' Pomoc). a, h = vždy, vedeni a celé SKILLS jen při zahrání v tahu
+        // dospělého (na kartě sk: 'r' Rychlost, 'l' Lov, 's' Uspávání, 'p' Pomoc, 'b' Ochrana, 'c' Léčení; písmena podle nest-vychova.js).
+        // a, h = vždy, vedeni a celé SKILLS jen při zahrání v tahu
         // se správnou odpovědí: rush = smí hned zaútočit, hit = zraní tvora soupeře s nejvyšším útokem, freeze = ten jeden tah neútočí,
-        // team = výdrž ostatním tvým tvorům, alone = výdrž jemu, když na poli žádný jiný tvůj tvor není. Mládě ve fázi 1 až 3, karta ze
-        // Sbírky a půjčená karta výchovu nemají
+        // team = výdrž ostatním tvým tvorům, shield = štít do začátku tvého dalšího tahu, v tahu soupeře za něj tvor poprvé výdrž neztratí,
+        // heal = výdrž zpět tvému hrdinovi, nejvýš do plného počtu, alone = výdrž jemu samotnému, když schopnost nemá co dělat (nikdo další
+        // na poli, nikdo k uspání, plný hrdina). Mládě ve fázi 1 až 3, karta ze Sbírky a půjčená karta výchovu nemají
         BODY: { h: { h: 1, vedeni: { hp: 1 } }, a: { a: 1 } },
-        SKILLS: { r: { rush: true }, l: { hit: 1 }, s: { freeze: true }, p: { team: 1, alone: 1 } },
+        SKILLS: { r: { rush: true }, l: { hit: 1 }, s: { freeze: true, alone: 1 }, p: { team: 1, alone: 1 }, b: { shield: 1 }, c: { heal: 2, alone: 1 } },
         // Druh, který by z naučené schopnosti nic neměl, protože to umí sám (vlastnost kw), dostane po správné odpovědi místo ní tohle
         SKILL_SWAP: { r: { kw: 'rychly', vedeni: { atk: 1 } } },
         // Dřívější síla vlastních tvorů, platí jen pro karty bez výchovy (hra rozehraná před oddílem 136, vlastní tvor bota bez těla):
@@ -134,7 +136,7 @@
         svine: { name: 'Svine se' }
     };
 
-    // --- 103 druhů (85.25, užovka, varan a ježura 85.26, čtyři sovy ze světa oddíl 91, osm běžných ptáků oddíl 92, havran, krkavec, kareta a chobotnice 85.25, čtyři dinosauři, kapr koi a krevetka oddíl 148). Texty pro hráče jsou v duel-texty.js, role = co druh v balíčku dělá ---
+    // --- 111 druhů (85.25, užovka, varan a ježura 85.26, čtyři sovy ze světa oddíl 91, osm běžných ptáků oddíl 92, havran, krkavec, kareta a chobotnice 85.25, čtyři dinosauři, kapr koi a krevetka oddíl 148). Texty pro hráče jsou v duel-texty.js, role = co druh v balíčku dělá ---
     // ab: vedeni (Vědění při zahrání v tahu se správnou odpovědí: atk, hp, draw, heroHp), hunt (lov druhu: +1 útok proti skupině),
     // preyTo (kdo má navíc +1 proti němu), play (při příchodu: dmg + dmgVs, dmgAll, teamAtk + teamG, reveal, token, buffOther,
     // healTeam, manaNow, entangle, bounce), aura (ostatní tvorové skupiny +hp), end (na konci tahu: healOther, grow, healFull, pingAll,
@@ -203,7 +205,7 @@
         slepice: { g: 'ptak', t: 'S', c: 3, a: 2, h: 4, kw: [], ab: { end: { chick: 2 } }, role: 'plodí malé tvory' },
         pstros: { g: 'ptak', t: 'S', c: 5, a: 2, h: 5, kw: ['rychly'], ab: { kick: 2 }, role: 'rychlý ničitel tvorů' },
         hyl: { g: 'ptak', t: 'S', c: 3, a: 2, h: 5, kw: [], ab: { vedeni: { heroHp: 3 } }, role: 'léčí hrdinu za vědění' },
-        // Plazi, obojživelníci a ryby (kapr koi je v téhle skupině jediná ryba, oddíl 148)
+        // Plazi, obojživelníci a ryby (ryby jsou kapr koi a mořský koník, oddíl 148)
         chameleon: { g: 'plaz', t: 'V', c: 2, a: 2, h: 4, kw: ['skryty', 'restealth'], ab: { hunt: ['bezob'] }, role: 'opakovaně skrytý' },
         jesterka: { g: 'plaz', t: 'V', c: 2, a: 1, h: 1, kw: ['ocas'], ab: { start: { atkUp: 1, max: 4 }, hunt: ['bezob'] }, role: 'roste do síly' },
         uzovka: { g: 'plaz', t: 'V', c: 3, a: 2, h: 5, kw: ['prelet', 'skrceni'], ab: {}, role: 'zastaví útočníka i za Hlídkou' },
@@ -213,6 +215,13 @@
         raptor: { g: 'plaz', t: 'S', c: 4, a: 3, h: 4, kw: ['rychly'], ab: { onKill: { again: true } }, role: 'série útoků' },
         pterodaktyl: { g: 'plaz', t: 'S', c: 4, a: 3, h: 4, kw: ['prelet'], ab: { play: { dmg: 1 } }, role: 'shora na cokoli' },
         axolotl: { g: 'plaz', t: 'S', c: 3, a: 2, h: 4, kw: [], ab: { end: { healFull: true } }, role: 'nezdolný obránce' },
+        konik: { g: 'plaz', t: 'V', c: 3, a: 2, h: 4, kw: ['pancir'], ab: { vedeni: { draw: 1 } }, role: 'obrněný koník, dobírá za vědění' },
+        mlok: { g: 'plaz', t: 'V', c: 3, a: 2, h: 5, kw: [], ab: { thorns: 1 }, role: 'odolný mlok, trestá útok' },
+        strasna: { g: 'plaz', t: 'V', c: 4, a: 2, h: 3, kw: ['jed', 'vypad'], ab: {}, role: 'bleskový jedovatý úder na tvora' },
+        dvoubarva: { g: 'plaz', t: 'V', c: 3, a: 1, h: 3, kw: ['jed'], ab: { vedeni: { hp: 1 } }, role: 'jedovatá žabka, sílí za vědění' },
+        barvirska: { g: 'plaz', t: 'V', c: 4, a: 2, h: 5, kw: ['hlidka'], ab: { thorns: 1 }, role: 'Hlídka s varovným jedem' },
+        trojbarva: { g: 'plaz', t: 'V', c: 2, a: 2, h: 3, kw: ['rychly'], ab: { hunt: ['bezob'] }, role: 'rychlá žabka, loví hmyz' },
+        rohatka: { g: 'plaz', t: 'V', c: 5, a: 4, h: 5, kw: ['vypad'], ab: { hunt: ['bezob'] }, role: 'velká žába z listí, útočí hned na tvora' },
         koi: { g: 'plaz', t: 'V', c: 3, a: 3, h: 4, kw: [], ab: { aura: { g: 'plaz', hp: 1 } }, role: 'srdce balíčku plazů, obojživelníků a ryb' },
         triceratops: { g: 'plaz', t: 'S', c: 5, a: 3, h: 6, kw: ['hlidka', 'vypad'], ab: {}, role: 'Hlídka, která hned vyrazí rohy napřed' },
         stegosaurus: { g: 'plaz', t: 'S', c: 4, a: 2, h: 6, kw: [], ab: { thorns: 2 }, role: 'ostny na ocase trestají útočníka' },
@@ -247,6 +256,7 @@
         cikavac: { g: 'baj', t: 'L', c: 5, a: 3, h: 5, kw: [], ab: { end: { healHero: 2 }, vedeni: { draw: 1 } }, role: 'léčí medem a rozumí řeči zvířat' },
         lochneska: { g: 'baj', t: 'L', c: 5, a: 4, h: 5, kw: ['skryty', 'restealthOnce'], ab: {}, role: 'vynoří se, udeří a zmizí v hlubině' },
         jednorozec: { g: 'baj', t: 'L', c: 5, a: 4, h: 5, kw: ['nospell'], ab: { play: { healTeam: 2 } }, role: 'léčí celé pole a Pomůcky mu neublíží' },
+        yatagarasu: { g: 'baj', t: 'L', c: 5, a: 4, h: 5, kw: ['prelet'], ab: { play: { teamAtk: 1 } }, role: 'sluneční průvodce, posílí ostatní tvory' },
         // Savci
         ptakopysk: { g: 'savec', t: 'S', c: 3, a: 2, h: 3, kw: ['jed', 'skryty'], ab: {}, role: 'skrytý jedovatý' },
         jezura: { g: 'savec', t: 'S', c: 4, a: 3, h: 5, kw: ['svine'], ab: { thorns: 1 }, role: 'obrana, která bodá' }

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Rozřezání archu 4 × 4 s novými předměty na ikonky (docs/obrazky/125-nove-predmety.md). Bez generování.
+"""Rozřezání archu 4 × 4 nebo 2 × 2 s novými předměty na ikonky (docs/obrazky/127-nove-predmety.md). Bez generování.
 
-Použití: python3 scripts/rozrez-arch.py <číslo archu 1 až 3> <arch.png|jpg|webp> [--jen=losos,houby] [--zkouska=složka] [--nahled=cesta.png]
+Použití: python3 scripts/rozrez-arch.py <číslo archu 1 až 4> <arch.png|jpg|webp> [--jen=losos,houby] [--zkouska=složka] [--nahled=cesta.png]
   --jen=      jen některá políčka (názvy bez „predmet-“)
   --zkouska=  nic se nezapíše do branding ani icons, výsledek jde do dané složky
   --nahled=   kontaktní arch hotových ikonek 2× na světlém a tmavém podkladu (povinná kontrola okem)
@@ -18,7 +18,7 @@ from PIL import Image
 from scipy import ndimage
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-# Pořadí políček po řádcích zleva doprava, stejné jako v promptech (docs/obrazky/125-nove-predmety.md)
+# Pořadí políček po řádcích zleva doprava, stejné jako v promptech (docs/obrazky/127-nove-predmety.md)
 SHEETS = {
     1: ['losos', 'sardinky', 'krabi-klepeto', 'susene-maso',
         'larvy', 'kobylky', 'houby', 'repa',
@@ -31,9 +31,10 @@ SHEETS = {
     3: ['nalez-trilobit', 'nalez-jantar', 'nalez-rimska-mince', 'nalez-perla',
         'nalez-meteorit', 'nalez-praveky-zub', 'nalez-sopecne-sklo', 'nalez-stary-klic',
         'nalez-dopis-v-lahvi', 'nalez-vzacne-pirko', 'nalez-kristal', 'nalez-mapa-pokladu',
-        'zlaty-globus', 'vitrina', 'prochazka', 'pohadka']
+        'zlaty-globus', 'vitrina', 'prochazka', 'pohadka'],
+    4: ['dreveny-stit', 'stan-z-vetvi',
+        'doktorsky-kufrik', 'plysovy-medvidek']
 }
-GRID = 4
 SOURCE = 1024      # strana zdroje v branding/hnizdo
 FILL = 0.84        # největší rozměr předmětu ve zdroji
 DARK = (45, 48, 52)  # pozadí pro arch s průhledností (jako u ostatních zdrojů)
@@ -55,26 +56,26 @@ def load_sheet(path):
     return a, np.median(border, axis=0)
 
 
-def cells(a, bg):
-    """Pro každé políčko maska jeho kresby (i s jiskrami kolem). Kusy se přidělují podle středu."""
+def cells(a, bg, grid):
+    """Pro každé políčko maska jeho kresby (i s jiskrami kolem). Kusy se přidělují podle středu. grid = políček na stranu archu."""
     h, w = a.shape[:2]
+    step_y, step_x = h / grid, w / grid
     solid = ndimage.binary_opening(np.sqrt(((a - bg) ** 2).sum(axis=2)) > NEAR, iterations=1)
-    # Blízké kusy téhož předmětu (jiskra vedle hranolu) k sobě patří: spojit přes mezeru asi 1 % šířky archu
-    joined = ndimage.binary_dilation(solid, iterations=max(2, w // 260))
+    # Blízké kusy téhož předmětu (jiskra vedle hranolu) k sobě patří: spojit přes mezeru asi 3 % šířky políčka
+    joined = ndimage.binary_dilation(solid, iterations=max(2, int(step_x // 65)))
     labels, n = ndimage.label(joined, structure=np.ones((3, 3)))
-    step_y, step_x = h / GRID, w / GRID
     owner = np.full(n + 1, -1)
     area = ndimage.sum(solid, labels, range(1, n + 1))
     problems = []
     for i, box in enumerate(ndimage.find_objects(labels)):
-        if area[i] < h * w * 0.00001: continue
+        if area[i] < step_y * step_x * 0.00016: continue
         cy, cx = ndimage.center_of_mass(solid[box] & (labels[box] == i + 1))
         cy, cx = cy + box[0].start, cx + box[1].start
-        owner[i + 1] = min(GRID - 1, int(cy // step_y)) * GRID + min(GRID - 1, int(cx // step_x))
+        owner[i + 1] = min(grid - 1, int(cy // step_y)) * grid + min(grid - 1, int(cx // step_x))
         if box[0].stop - box[0].start > step_y * 1.25 or box[1].stop - box[1].start > step_x * 1.25:
             problems.append(f'políčko {owner[i + 1] + 1}: kresba je větší než políčko, nejspíš se dva předměty dotýkají')
     owned = owner[labels]
-    return [(owned == k) for k in range(GRID * GRID)], problems
+    return [(owned == k) for k in range(grid * grid)], problems
 
 
 def square(a, bg, mask):
@@ -115,13 +116,13 @@ def contact(paths, target):
 def main(argv):
     args = [x for x in argv if not x.startswith('--')]
     opts = dict(x[2:].split('=', 1) for x in argv if x.startswith('--') and '=' in x)
-    if len(args) != 2 or args[0] not in ('1', '2', '3'): sys.exit(__doc__)
+    if len(args) != 2 or args[0] not in map(str, SHEETS): sys.exit(__doc__)
     names = SHEETS[int(args[0])]
     only = set(opts['jen'].split(',')) if 'jen' in opts else set(names)
     if only - set(names): sys.exit(f'V archu {args[0]} není: {", ".join(sorted(only - set(names)))}')
     a, bg = load_sheet(args[1])
     if bg.min() > 200: print('POZOR: světlé pozadí, krémový okraj samolepky od něj nejde dobře poznat. Prompt chce tmavě šedé.')
-    masks, problems = cells(a, bg)
+    masks, problems = cells(a, bg, round(len(names) ** 0.5))
     problems += [f'políčko {i + 1} ({name}) je prázdné' for i, name in enumerate(names) if name in only and not masks[i].any()]
     if problems: sys.exit('\n'.join(problems))
     art = load_art()

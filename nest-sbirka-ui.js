@@ -327,7 +327,7 @@
             const html = Profile.profileHtml(state, id, t, {
                 tab: prof.tab, pick: prof.pick, style: prof.style, menu: prof.menu, scene: profileScene(c),
                 portrait: thumb(c, 'absolute inset-0 h-full w-full', 'stastne'), pic: thumb(c, 'absolute inset-0 h-full w-full', 'stastne'),
-                styles: Card ? Card.CARD_STYLES : {}, pose: data ? data.pose : null, fem: data ? data.fem : false, leg: Boolean(data) && Nest.hasLeg(data.sp), trade: !ro && Boolean(tradeApi()), readOnly: Boolean(ro), duel: duelTab, vychova: VychovaUi.aboutRow(raising, { ro: Boolean(ro), duel: Boolean(duelTab) }), raise: Boolean(!ro && raising && (raising.tWait || raising.sWait)), hero: prof.tab === 'd' && duel.isHero(state, id)
+                styles: Card ? Card.CARD_STYLES : {}, pose: data ? data.pose : null, fem: data ? data.fem : false, leg: Boolean(data) && Nest.hasLeg(data.sp), trade: !ro && Boolean(tradeApi()), readOnly: Boolean(ro), duel: duelTab, vychova: VychovaUi.aboutRow(raising, { ro: Boolean(ro), duel: Boolean(duelTab), masc: Nest.isMasc(c, state, id) }), raise: Boolean(!ro && raising && (raising.tWait || raising.sWait)), hero: prof.tab === 'd' && duel.isHero(state, id)
             });
             // Oddíl 37: Rodokmen (původ, rodiče, mláďata, pár) vedle tužky
             const pedigree = ctl.openPedigree ? `<button type="button" data-profile-pedigree aria-label="Rodokmen" title="Rodokmen" class="hn-disc flex h-9 w-9 items-center justify-center rounded-full"><i data-lucide="network" class="h-4 w-4"></i></button>` : '';

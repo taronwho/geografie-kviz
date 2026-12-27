@@ -211,7 +211,7 @@ test('přání nikdy nejde proti výchově, kterou péče vede', () => {
         if (fixed.kind === 'jidlo' && Nest.FOOD_BODY[fixed.item] === 'a') free.add('ustalene');
     }
     assert.ok(food > 20 && toys > 20, `${food} ${toys}`);
-    assert.deepEqual([...free].sort(), ['a', 'h', 'l', 'p', 'r', 's', 'ustalene']);
+    assert.deepEqual([...free].sort(), ['a', 'b', 'c', 'h', 'l', 'p', 'r', 's', 'ustalene']);
 });
 
 test('přeje si jen to, co hráč má, co druh smí a co je dnes ještě potřeba', () => {
@@ -358,7 +358,7 @@ test('cizí a poškozené uložení se vyčistí', () => {
 });
 
 test('kdo dýchá pod vodou: místo procházky výlet pod hladinou, žádné zvíře ze souše a žádná hračka, která do vody nepatří', () => {
-    const FISH = ['koi', 'krevetka', 'axolotl', 'chobotnice'];
+    const FISH = ['koi', 'krevetka', 'konik', 'axolotl', 'chobotnice'];
     assert.deepEqual(Nest.SPECIES_IDS.filter(Nest.isWaterSp).sort(), [...FISH].sort());
     const voda = new Set(Texty.zazitky(true).map(one => one.id));
     const sous = new Set(Texty.zazitky(false).map(one => one.id));

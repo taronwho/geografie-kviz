@@ -1,7 +1,9 @@
 // Hnízdo: výchova, část logiky nest.js (docs/sovicka/135-vychova-a-predmety.md, schváleno hráčem 27. 12. 2026).
 // Jídlo posiluje útok nebo výdrž, hraní učí schopnost. Tvor si obojí nese do Karetního duelu:
 // - útok nebo výdrž (vy.t): 'a' = útok (maso, ryby a hmyz), 'h' = výdrž (rostliny, semínka a sušenky). Ustálí se, když tvor začne dospívat (fáze 4).
-// - schopnost (vy.s): 'r' = rychlost, 'l' = lov, 's' = uspávání, 'p' = pomoc, podle hraček. Ustálí se v dospělosti (fáze 5).
+// - schopnost (vy.s): 'r' = rychlost, 'l' = lov, 's' = uspávání, 'p' = pomoc, 'b' = ochrana (bránit), 'c' = léčení (z latinského cura), podle
+//   hraček. Ustálí se v dospělosti (fáze 5). Ochrana a léčení přibyly až po první verzi: zařízení se starší verzí jejich písmena nezná a při
+//   načtení je vynechá. Proto jsou v abecedě před ostatními, při sloučení zařízení tak nová schopnost vždy zůstane (mergeVychova).
 // Zápis u tvora:
 // - c.vc = den → dva znaky „jídlo a hračka“ prvního krmení a hraní dne: a, h, 0 = nic neučí (barevná kulička, hraní bez hračky),
 //   . = ten den ještě nebylo. Po ustálení obou voleb se dny zahodí.
@@ -27,14 +29,17 @@
         houby: 'h', repa: 'h', hrozny: 'h', jahody: 'h', 'orechovy-kolac': 'h', 'plastev-medu': 'h'
     };
     const TOY_SKILL = {
-        klubicko: 'r', 'micek-z-peri': 'r', houpacka: 'r', tunel: 'r',
+        klubicko: 'r', 'micek-z-peri': 'r', houpacka: 'r',
         'pericko-na-proutku': 'l', siska: 'l', 'papirovy-drak': 'l', 'schovany-poklad': 'l',
-        bubliny: 's', zrcatko: 's', 'duhovy-hranol': 's', 'pohadkova-knizka': 's',
-        zvonecek: 'p', bubinek: 'p', loutka: 'p'
+        bubliny: 's', zrcatko: 's', 'duhovy-hranol': 's',
+        zvonecek: 'p', bubinek: 'p', loutka: 'p',
+        tunel: 'b', 'dreveny-stit': 'b', 'stan-z-vetvi': 'b',
+        'pohadkova-knizka': 'c', 'doktorsky-kufrik': 'c', 'plysovy-medvidek': 'c'
     };
     const BODIES = ['h', 'a'];
-    const SKILLS = ['r', 'l', 's', 'p'];
-    // Schopnost, když tvora žádná hračka nic nenaučila: podle povahy (PERSONALITIES)
+    const SKILLS = ['r', 'l', 's', 'p', 'b', 'c'];
+    // Schopnost, když tvora žádná hračka nic nenaučila: podle povahy (PERSONALITIES). Nemění se ani s novou schopností: tvorům, kteří se
+    // řídí povahou, by se sama vyměnila (Ochranu a Léčení proto učí jen hračky)
     const PERS_SKILL = { hrava: 'r', zvidava: 'l', statecna: 'l', klidna: 's', mazliva: 'p', mlsna: 'p' };
     // Popisky pro obrazovky: name = štítek na kartě jídla a hračky i v profilu, gives = co karta dělá, strong a has = „posílená výdrž“ a „má posílenou výdrž“ (slovo tělo hráč nikde neuvidí, přání uživatele 27. 12. 2026), learnt = „umí …“
     const BODY_INFO = {
@@ -42,10 +47,12 @@
         a: { name: 'Útok', gives: 'Posílí útok', use: 'V Karetním duelu posílí útok.', strong: 'posílený útok', has: 'o 1 vyšší útok', from: 'maso, ryby, hmyz' }
     };
     const SKILL_INFO = {
-        r: { name: 'Rychlost', gives: 'Učí rychlosti', use: 'Učí schopnost Rychlost do Karetního duelu.', from: 'Klubíčko, Míček z peří, Houpačka nebo Tunel' },
+        r: { name: 'Rychlost', gives: 'Učí rychlosti', use: 'Učí schopnost Rychlost do Karetního duelu.', from: 'Klubíčko, Míček z peří nebo Houpačka' },
         l: { name: 'Lov', gives: 'Učí lovu', use: 'Učí schopnost Lov do Karetního duelu.', from: 'Peříčko na proutku, Šiška, Papírový drak nebo Schovaný poklad' },
-        s: { name: 'Uspávání', gives: 'Učí uspávání', use: 'Učí schopnost Uspávání do Karetního duelu.', from: 'Bubliny, Zrcátko, Duhový hranol nebo Pohádková knížka' },
-        p: { name: 'Pomoc', gives: 'Učí pomoci', use: 'Učí schopnost Pomoc do Karetního duelu.', from: 'Zvoneček, Bubínek nebo Loutka' }
+        s: { name: 'Uspávání', gives: 'Učí uspávání', use: 'Učí schopnost Uspávání do Karetního duelu.', from: 'Bubliny, Zrcátko nebo Duhový hranol' },
+        p: { name: 'Pomoc', gives: 'Učí pomoci', use: 'Učí schopnost Pomoc do Karetního duelu.', from: 'Zvoneček, Bubínek nebo Loutka' },
+        b: { name: 'Ochrana', gives: 'Učí ochraně', use: 'Učí schopnost Ochrana do Karetního duelu.', from: 'Tunel, Dřevěný štít nebo Stan z větví' },
+        c: { name: 'Léčení', gives: 'Učí léčení', use: 'Učí schopnost Léčení do Karetního duelu.', from: 'Pohádková knížka, Doktorský kufřík nebo Plyšový medvídek' }
     };
     const BODY_PHASE = 4;
     const SKILL_PHASE = 5;
