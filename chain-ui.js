@@ -35,31 +35,32 @@
         // Celý řetěz: malované články opravdu provlečené do sebe (přání uživatele 27. 12. 2026, původní zlatý řetěz se vrátil). Liché články
         // mají velký otvor (icons/retez/celem), sudé jsou tenké články z boku (bokem), které otvory sousedů procházejí. Kreslí se tenké, přes
         // ně velké a nakonec ještě jednou bližší (spodní) polovina každého tenkého, takže horní hrana vede za obručí a spodní před ní.
-        // Prasklý článek je icons/retez/prasknuty, ostatní stavy obarví CSS. Obrázky vyrábí scripts/chain-links.py z branding/ikony/clanek*.png.
+        // Prasklý článek je stejně velký a provlečený jako ostatní (hlášení hráče 27. 12. 2026): velký prasknuty (jiskry a úlomky přesahují
+        // vpravo, proto dx), tenký bokem-prasknuty je přelomený uprostřed. Ostatní stavy obarví CSS. Obrázky vyrábí scripts/chain-links.py z branding/ikony/clanek*.png.
         // fresh = index článku, který právě zacvakl
         const PITCH = 25; // vzdálenost středů sousedních článků
         const PAINTED = {
             ring: { href: 'icons/retez/celem.webp', w: 40, h: 40 * 102 / 160 }, bar: { href: 'icons/retez/bokem.webp', w: 44, h: 44 / 5 },
-            broken: { href: 'icons/retez/prasknuty.webp', w: 38, h: 38 * 84 / 160 }, brokenBar: { href: 'icons/retez/prasknuty.webp', w: 30, h: 30 * 84 / 160 }
+            broken: { href: 'icons/retez/prasknuty.webp', w: 40 * 187 / 160, h: 40 * 98 / 160, dx: 20 * 27 / 160 }, brokenBar: { href: 'icons/retez/bokem-prasknuty.webp', w: 44, h: 44 * 87 / 176 }
         };
         const stripHtml = (states, { fresh = -1, label = '', cls = '' } = {}) => {
             const near = `ret-blize-${fresh + 1}-${states.join('-')}`; // výřez bližší poloviny (stejný řetěz = stejný výřez)
             const width = 12 + (states.length - 1) * PITCH + PAINTED.ring.w;
-            const image = (art, cx, more = '') => `<image href="${art.href}" x="${(cx - art.w / 2).toFixed(2)}" y="${(16 - art.h / 2).toFixed(2)}" width="${art.w}" height="${art.h.toFixed(2)}" preserveAspectRatio="none"${more}/>`;
-            const bars = [], rings = [], fronts = [], snapped = [];
+            const image = (art, cx, more = '') => `<image href="${art.href}" x="${(cx + (art.dx || 0) - art.w / 2).toFixed(2)}" y="${(16 - art.h / 2).toFixed(2)}" width="${art.w}" height="${art.h.toFixed(2)}" preserveAspectRatio="none"${more}/>`;
+            const bars = [], rings = [], fronts = [];
             states.forEach((state, i) => {
                 const cx = 6 + PAINTED.ring.w / 2 + i * PITCH;
                 const bar = i % 2 === 1;
                 const broken = state === 'broken' || state === 'trial-wrong';
                 const group = (art, more = '') => `<g class="ret-oko ret-oko-${state}${i === fresh ? ' ret-novy' : ''}" data-link="${i + 1}" data-state="${state}">${image(art, cx, more)}</g>`;
-                if (broken) snapped.push(group(bar ? PAINTED.brokenBar : PAINTED.broken));
-                else if (!bar) rings.push(group(PAINTED.ring));
+                if (!bar) rings.push(group(broken ? PAINTED.broken : PAINTED.ring));
                 else {
-                    bars.push(group(PAINTED.bar));
-                    fronts.push(`<g class="ret-oko ret-oko-${state}${i === fresh ? ' ret-novy' : ''}" data-front="${i + 1}">${image(PAINTED.bar, cx, ` clip-path="url(#${near})"`)}</g>`);
+                    const art = broken ? PAINTED.brokenBar : PAINTED.bar;
+                    bars.push(group(art));
+                    fronts.push(`<g class="ret-oko ret-oko-${state}${i === fresh ? ' ret-novy' : ''}" data-front="${i + 1}">${image(art, cx, ` clip-path="url(#${near})"`)}</g>`);
                 }
             });
-            return `<svg class="ret-rada${cls ? ` ${cls}` : ''}" viewBox="0 0 ${width} 32"${label ? ` role="img" aria-label="${esc(label)}"` : ' aria-hidden="true"'} focusable="false"><defs><clipPath id="${near}"><rect x="0" y="16" width="${width}" height="16"/></clipPath></defs>${bars.join('')}${rings.join('')}${fronts.join('')}${snapped.join('')}</svg>`;
+            return `<svg class="ret-rada${cls ? ` ${cls}` : ''}" viewBox="0 0 ${width} 32"${label ? ` role="img" aria-label="${esc(label)}"` : ' aria-hidden="true"'} focusable="false"><defs><clipPath id="${near}"><rect x="0" y="16" width="${width}" height="16"/></clipPath></defs>${bars.join('')}${rings.join('')}${fronts.join('')}</svg>`;
         };
         const stripStates = (attempt, { phase = 'ask' } = {}) => Array.from({ length: LINKS }, (_, i) => {
             const row = attempt.results.find(entry => entry.k === i + 1);
