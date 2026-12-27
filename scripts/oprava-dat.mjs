@@ -5,6 +5,8 @@
 import fs from 'node:fs';
 
 const DAY = '2026-12-28';
+// Pozdější opravy mají vlastní den (day u opravy), vždy pár dní po nasazení, ať mají ten den všichni stejná data
+const DAY_2027 = '2027-01-01';
 const NO_QUESTION = { nq: 1 };
 // Hmotnost vejce, mláděte nebo gramy místo kilogramů: bez údaje je to lepší než „Hmotnost: až 7,3 g“ u žluvy
 const WRONG_MASS = `Q35694 Q25311 Q29995 Q44299 Q122069 Q46212 Q26423 Q159857 Q190516 Q185385 Q192029 Q147267 Q599672 Q468500 Q214633 Q131907 Q242419 Q504488
@@ -54,6 +56,9 @@ const FIXES = {
 // Zvířata, která zná skoro každý, a přesto byla mezi méně známými
 for (const q of ['Q245305', 'Q270098', 'Q307157', 'Q752691', 'Q203033', 'Q649549', 'Q262307', 'Q368495', 'Q3699044', 'Q379732', 'Q26913', 'Q220271', 'Q752436', 'Q193182', 'Q180035'])
     FIXES.biologie[q] = { ...(FIXES.biologie[q] || {}), known: true };
+// Brachiosaurus: 22 m a 46,9 t (Natural History Museum, Dino Directory; Wikipedia 18 až 22 m a 28,3 až 46,9 t, ověřeno 27. 12. 2026).
+// Dřívějších 30 m a 58 t je horní odhad, 58 t jen jedna studie s velkou nejistotou
+FIXES.biologie.Q14397 = { f: { len: 22, mass: 46900 }, day: DAY_2027 };
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const patch = (target, changes) => {
@@ -70,15 +75,15 @@ for (const [topic, items] of Object.entries(FIXES)) {
         const fix = items[item.q] === 'KNOWN' ? { known: true } : items[item.q];
         if (!fix) return item;
         found.add(item.q);
-        const { f, known, ...own } = fix;
+        const { f, known, day = DAY, ...own } = fix;
         let next = patch(item, own);
         if (f) next.f = patch(item.f || {}, f);
         const old = {};
         for (const key of Object.keys({ ...own, ...(f ? { f } : {}) })) if (!same(item[key], next[key])) old[key] = item[key] === undefined ? null : item[key];
         // Dřívější oprava téže položky s jiným datem: původní hodnoty dnů před ní by se ztratily
-        if (Object.keys(old).length && item.pu && item.pu.do !== DAY) throw new Error(`${topic} ${item.n}: položka už má opravu od ${item.pu.do}`);
-        if (Object.keys(old).length) next.pu = { ...(item.pu || { do: DAY }), ...Object.fromEntries(Object.entries(old).filter(([key]) => !(item.pu && key in item.pu))) };
-        if (known && item.k !== 1) { next = { ...next, k: 1, ks: DAY }; delete next.x; }
+        if (Object.keys(old).length && item.pu && item.pu.do !== day) throw new Error(`${topic} ${item.n}: položka už má opravu od ${item.pu.do}`);
+        if (Object.keys(old).length) next.pu = { ...(item.pu || { do: day }), ...Object.fromEntries(Object.entries(old).filter(([key]) => !(item.pu && key in item.pu))) };
+        if (known && item.k !== 1) { next = { ...next, k: 1, ks: day }; delete next.x; }
         if (!same(item, next)) changed++;
         return next;
     });
