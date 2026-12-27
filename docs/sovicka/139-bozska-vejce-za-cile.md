@@ -1,4 +1,4 @@
-## 139. Božská vejce za pevné cíle: prověření, prahy a fakta (27. 12. 2026, návrh, vejce nepostavena)
+## 139. Božská vejce za pevné cíle: prověření, prahy a fakta (27. 12. 2026, prahy schválené, vejce zatím nepostavena)
 
 Zadání uživatele 27. 12. 2026: nový stupeň vajec **Božská**, nad legendárními. Nahrazuje návrh se sedmi pečetěmi a čtyřmi strážci (oddíl 134), jeho logika `nest-bozske.js` zůstává nezapojená.
 
@@ -24,9 +24,11 @@ Od tohoto oddílu se počítá i zbytek:
 
 ### 139.3 Prahy podle skutečných dat
 
+**Schváleno uživatelem 27. 12. 2026: platí sloupec Návrh.** Od téhle chvíle se práh smí jen snížit.
+
 Základ: 6 účtů s postupem, 3 hrají pravidelně. Nejvíc správných odpovědí z Mytologie 36 za 30 dní, tedy asi jedna denně, bez dalších her. Boss: 21 pokusů po týdnech, 4 výhry, z posledních čtyř týdnů třetina, nejvíc má jeden hráč 2. Doba u tvorů je střed ze 600 simulací s pravidly losování, včetně 11 týdnů od vejce k dospělosti, bez dárků a nákupů. První číslo je pro jedno vejce týdně, druhé pro jedno a půl.
 
-| Vejce | Zadání | Jak dlouho | Návrh | Jak dlouho |
+| Vejce | Původní zadání | Jak dlouho | Návrh (platí) | Jak dlouho |
 |---|---|---|---|---|
 | Vejce chaosu (Pchan-ku) | 3 legendární | přes 10 let | 2 super vzácní nebo legendární | 9 / 7 měsíců |
 | Sluneční vejce (Velký Kejhal) | 10 ptáků | 5 měsíců i se sovami | beze změny, sovy se počítají | 5 měsíců |
@@ -55,4 +57,4 @@ Zdroje: The Past, Encyclopedia.com a Wu (Pchan-ku), Maravelia 2019 a Renouf (Kej
 
 ### 139.5 Co zatím není
 
-Vejce, tvorové, obrázky ani nic viditelného v aplikaci. Čeká se na schválení prahů a na svolení k obrázkům.
+Vejce, tvorové, obrázky ani nic viditelného v aplikaci. Další krok je návrh, jak se o vejce hráč stará, co přinese v Karetním duelu a kolik budou stát obrázky.
