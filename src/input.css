@@ -1730,7 +1730,8 @@ html.kb-typing .taj-form { position: sticky; top: 0; z-index: 10; margin: 0 -0.7
    Řetěz je sedm stejně velkých článků zepředu (SVG ret-ring: obrys, tělo, stín, lesk) a mezi nimi krátké spojky z boku. Stav článku:
    ret-done zlatý s ikonou druhu věci, ret-rescued tyrkysový se štítem, ret-broken prasklý s křížkem, ret-current rozžhavený s číslem,
    ret-todo tmavé železo s číslem, ret-zbyva (jen výsledek) článek, na který už nedošlo. Pohyb jen transform a opacity. */
-.ret-kovarna { position: relative; isolation: isolate; overflow: hidden; border-radius: 1.25rem; color: #fff4dc; background-color: #2a1712;
+/* clip: záře článku přesahuje panel, ale nesmí ho jít posunout */
+.ret-kovarna { position: relative; isolation: isolate; overflow: hidden; overflow: clip; border-radius: 1.25rem; color: #fff4dc; background-color: #2a1712;
     background-image: radial-gradient(120% 90% at 50% 118%, rgb(255 122 32 / 0.42), rgb(255 122 32 / 0) 62%),
         linear-gradient(180deg, rgb(20 9 7 / 0.55), rgb(20 9 7 / 0) 55%),
         repeating-linear-gradient(0deg, rgb(12 5 4 / 0.5) 0 2px, transparent 2px 18px),

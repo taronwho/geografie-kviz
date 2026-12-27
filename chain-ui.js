@@ -59,7 +59,7 @@
         // note = dovětek pod pravidly (cvičná řetězovka)
         const rulesHtml = (note = '') => `<ul data-chain-rules class="ret-pravidla">
                     ${rule(small('done', icon('check', 'ret-ikona')), `Řetěz má ${LINKS} článků. U každého vybíráš ze čtyř možností a čas neběží.`)}
-                    ${rule(small('current', `<span class="ret-cislo">${LINKS}</span>`), `Článek dá tolik bodů, kolikátý je. Celý řetěz jich má ${MAX_SCORE}.`)}
+                    ${rule(small('current', `<span class="ret-cislo">${LINKS}</span>`), `Článek dá tolik bodů, kolikátý je. Celý řetěz jich má\u00a0${MAX_SCORE}.`)}
                     ${rule(small('rescued', icon('shield-check', 'ret-ikona')), 'Chyba řetěz přetrhne. Jednou tě podrží Záchrana: jiná otázka, ale bez bodů.')}
                 </ul>${note ? `<p class="mt-2.5 text-[13.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300">${esc(note)}</p>` : ''}`;
         const introHtml = ({ day, status = 'new', step = 1, summary = null, rank = null, streak = 0, attempt = null, archive = false }, h) => {
