@@ -2,9 +2,9 @@
 // jsou v chain-vysledek-ui.js, pravidla, generátor a ovladač v chain.js. Jen HTML bez stavu a bez DOMu; vzhled je v src/input.css (oddíl
 // „Řetězovka: Mudrlantova kovárna“, třídy ret-*). Popis: docs/sovicka/142-retezovka-vzhled.md, testy: tests/chain.test.js, tests/e2e-chain.test.js.
 //
-// Řetěz je sedm stejně velkých článků nakreslených zepředu (RING), mezi nimi krátké spojky z boku. Stav článku: 'done' (zlatý s ikonou
-// druhu věci), 'rescued' (tyrkysový se štítem), 'broken' (prasklý s křížkem), 'current' (rozžhavený s číslem), 'todo' (tmavé železo s číslem),
-// při dohrání nanečisto (chain-nanecisto.js) 'trial-right' a 'trial-wrong' (ocelový s ikonou druhu nebo s křížkem).
+// Řetěz (stripHtml) jsou malované články provlečené do sebe, stav řekne barva: 'done' zlatý, 'rescued' tyrkysový, 'broken' prasklý, 'current'
+// rozžhavený, 'todo' tmavé železo, při dohrání nanečisto (chain-nanecisto.js) 'trial-right' ocelový a 'trial-wrong' ocelový prasklý. Kolikátý
+// článek je na řadě, říká text nad řetězem. Jeden článek u řádků cesty a pravidel (linkHtml) je kreslený zepředu (RING) s ikonou uvnitř.
 (function (root, factory) {
     const api = factory();
     if (typeof module === 'object' && module.exports) module.exports = api;
@@ -32,8 +32,36 @@
         };
         // Jeden článek, kind null = bez ikony (řádky výsledku a cesty mají stejný jako pás nahoře)
         const linkHtml = (state, n, kind) => `${state === 'broken' ? RING_BROKEN : RING}<span class="ret-stred">${linkInner(state, n, kind)}</span>${state === 'rescued' ? `<span class="ret-stitek">${icon('shield-check', 'ret-stitek-ikona')}</span>` : ''}`;
-        // Pás sedmi článků; fresh = index článku, který právě zacvakl
-        const stripHtml = (states, { kinds = [], fresh = -1, label = '', cls = '' } = {}) => `<ol class="ret-rada${cls ? ` ${cls}` : ''}"${label ? ` role="img" aria-label="${esc(label)}"` : ' aria-hidden="true"'}>${states.map((state, i) => `<li class="ret-clanek ret-${state}${i === fresh ? ' ret-novy' : ''}" data-link="${i + 1}" data-state="${state}">${linkHtml(state, i + 1, kinds[i])}</li>`).join('')}</ol>`;
+        // Celý řetěz: malované články opravdu provlečené do sebe (přání uživatele 27. 12. 2026, původní zlatý řetěz se vrátil). Liché články
+        // mají velký otvor (icons/retez/celem), sudé jsou tenké články z boku (bokem), které otvory sousedů procházejí. Kreslí se tenké, přes
+        // ně velké a nakonec ještě jednou bližší (spodní) polovina každého tenkého, takže horní hrana vede za obručí a spodní před ní.
+        // Prasklý článek je stejně velký a provlečený jako ostatní (hlášení hráče 27. 12. 2026): velký prasknuty (jiskry a úlomky přesahují
+        // vpravo, proto dx), tenký bokem-prasknuty je přelomený uprostřed. Ostatní stavy obarví CSS. Obrázky vyrábí scripts/chain-links.py z branding/ikony/clanek*.png.
+        // fresh = index článku, který právě zacvakl
+        const PITCH = 25; // vzdálenost středů sousedních článků
+        const PAINTED = {
+            ring: { href: 'icons/retez/celem.webp', w: 40, h: 40 * 102 / 160 }, bar: { href: 'icons/retez/bokem.webp', w: 44, h: 44 / 5 },
+            broken: { href: 'icons/retez/prasknuty.webp', w: 40 * 187 / 160, h: 40 * 98 / 160, dx: 20 * 27 / 160 }, brokenBar: { href: 'icons/retez/bokem-prasknuty.webp', w: 44, h: 44 * 87 / 176 }
+        };
+        const stripHtml = (states, { fresh = -1, label = '', cls = '' } = {}) => {
+            const near = `ret-blize-${fresh + 1}-${states.join('-')}`; // výřez bližší poloviny (stejný řetěz = stejný výřez)
+            const width = 12 + (states.length - 1) * PITCH + PAINTED.ring.w;
+            const image = (art, cx, more = '') => `<image href="${art.href}" x="${(cx + (art.dx || 0) - art.w / 2).toFixed(2)}" y="${(16 - art.h / 2).toFixed(2)}" width="${art.w}" height="${art.h.toFixed(2)}" preserveAspectRatio="none"${more}/>`;
+            const bars = [], rings = [], fronts = [];
+            states.forEach((state, i) => {
+                const cx = 6 + PAINTED.ring.w / 2 + i * PITCH;
+                const bar = i % 2 === 1;
+                const broken = state === 'broken' || state === 'trial-wrong';
+                const group = (art, more = '') => `<g class="ret-oko ret-oko-${state}${i === fresh ? ' ret-novy' : ''}" data-link="${i + 1}" data-state="${state}">${image(art, cx, more)}</g>`;
+                if (!bar) rings.push(group(broken ? PAINTED.broken : PAINTED.ring));
+                else {
+                    const art = broken ? PAINTED.brokenBar : PAINTED.bar;
+                    bars.push(group(art));
+                    fronts.push(`<g class="ret-oko ret-oko-${state}${i === fresh ? ' ret-novy' : ''}" data-front="${i + 1}">${image(art, cx, ` clip-path="url(#${near})"`)}</g>`);
+                }
+            });
+            return `<svg class="ret-rada${cls ? ` ${cls}` : ''}" viewBox="0 0 ${width} 32"${label ? ` role="img" aria-label="${esc(label)}"` : ' aria-hidden="true"'} focusable="false"><defs><clipPath id="${near}"><rect x="0" y="16" width="${width}" height="16"/></clipPath></defs>${bars.join('')}${rings.join('')}${fronts.join('')}</svg>`;
+        };
         const stripStates = (attempt, { phase = 'ask' } = {}) => Array.from({ length: LINKS }, (_, i) => {
             const row = attempt.results.find(entry => entry.k === i + 1);
             if (row) return row.correct ? (row.rescued ? 'rescued' : 'done') : 'broken';
@@ -44,9 +72,7 @@
             const summary = summaryOf(attempt);
             return `Řetěz: ${summary.links} z ${LINKS} článků${attempt.results.some(row => !row.correct) ? ', přetržený' : ''}`;
         };
-        // Druhy věcí do článků (jen hotové, ať ikona nenapoví příští odpověď)
-        const kindsOf = (attempt) => attempt.chain.questions.map(question => question.to.kind);
-        const attemptStrip = (attempt, options = {}) => stripHtml(stripStates(attempt, options), { kinds: kindsOf(attempt), label: stripLabel(attempt), ...options });
+        const attemptStrip = (attempt, options = {}) => stripHtml(stripStates(attempt, options), { label: stripLabel(attempt), ...options });
 
         // --- Scéna kovárny: zeď a výheň (CSS), sova za kovadlinou, na kovadlině článek (obrázek icons/retez) ---
         const KOV = 'M4 9c20 2 34 3 44 3V6h112c5 0 9 3 9 8v7c0 5-3 8-9 8h-22c-13 0-20 7-20 17v3c0 7 5 10 14 11 4 0 6 3 6 6v4H40v-4c0-3 2-5 6-6 9-1 14-4 14-11v-3C60 33 38 30 26 25 15 20 7 15 4 9z';
@@ -78,7 +104,7 @@
                         <p class="ret-podtitul">Odpověď je začátkem další otázky</p>
                         ${streak > 1 ? `<p data-chain-streak class="ret-serie"><img src="icons/topics/serie.webp" alt="" class="h-5 w-5 object-contain"> ${esc(streakText(streak))}</p>` : ''}
                     </div>
-                    ${stripHtml(states, { kinds: attempt ? kindsOf(attempt) : [], label: attempt ? stripLabel(attempt) : `Řetěz: ${LINKS} článků` })}
+                    ${stripHtml(states, { label: attempt ? stripLabel(attempt) : `Řetěz: ${LINKS} článků` })}
                     <p data-chain-today class="ret-dnes-stav">${state}</p>
                 </section>
                 ${rulesHtml()}
@@ -98,7 +124,7 @@
             <div id="chain-loading" class="flex min-h-full w-full flex-col items-center justify-center gap-3 bg-slate-50 p-3 dark:bg-slate-900">
                 <div class="ret-kovarna ret-skladam w-full">
                     ${sceneHtml(h)}
-                    ${stripHtml(Array.from({ length: LINKS }, () => 'done'), { kinds: Array(LINKS).fill(null), cls: 'ret-rada-nacitani' })}
+                    ${stripHtml(Array.from({ length: LINKS }, () => 'done'), { cls: 'ret-rada-nacitani' })}
                 </div>
                 <p role="status" class="text-sm font-bold text-slate-600 dark:text-slate-300">${esc(text)}</p>
             </div>`;
@@ -126,7 +152,7 @@
                         <p data-chain-place class="ret-misto">Článek ${k} <span class="ret-misto-z">ze ${LINKS}</span>${worth ? ` <span data-chain-worth class="ret-za${rescue ? ' ret-za-zachrana' : ''}${phase === 'broken' || phase === 'decide' || phase === 'miss' ? ' ret-za-praska' : ''}">${esc(worth)}</span>` : ''}</p>
                         ${trial ? '<p data-chain-status class="ret-plaketa ret-plaketa-zkus">Nanečisto</p>' : view.practice ? '<p data-chain-status class="ret-plaketa ret-plaketa-cvicna">Cvičná</p>' : `<p data-chain-status class="ret-plaketa${phase === 'right' && !rescue ? ' ret-plaketa-nova' : ''}"><span class="sr-only">Zatím </span>${esc(pointsWord(summary.score))}</p>`}
                     </div>
-                    <button type="button" data-action="chain-path" data-chain-strip class="ret-pas" aria-label="${esc(`${stripLabel(attempt)}${trial ? ', dohráváš nanečisto' : ''}. Zobrazit celou cestu`)}">${trial ? stripHtml(trial.states, { kinds: kindsOf(attempt), fresh: view.fresh ?? -1 }) : attemptStrip(attempt, { phase, fresh: view.fresh ?? -1, label: '' })}</button>
+                    <button type="button" data-action="chain-path" data-chain-strip class="ret-pas" aria-label="${esc(`${stripLabel(attempt)}${trial ? ', dohráváš nanečisto' : ''}. Zobrazit celou cestu`)}">${trial ? stripHtml(trial.states, { fresh: view.fresh ?? -1 }) : attemptStrip(attempt, { phase, fresh: view.fresh ?? -1, label: '' })}</button>
                 </header>`;
         };
 
@@ -254,7 +280,7 @@
                 <div id="chain-panel" class="ret-spodek">${panelHtml(view)}</div>
             </div>`;
 
-        return { esc, icon, PRIMARY, SECONDARY, EXTRA_ICON, RING, linkHtml, stripHtml, stripStates, stripLabel, kindsOf, attemptStrip, sceneHtml, rulesHtml, introHtml, streakText, loadingHtml, revealable, cardHtml, optionsHtml, panelHtml, playHtml };
+        return { esc, icon, PRIMARY, SECONDARY, EXTRA_ICON, RING, linkHtml, stripHtml, stripStates, stripLabel, attemptStrip, sceneHtml, rulesHtml, introHtml, streakText, loadingHtml, revealable, cardHtml, optionsHtml, panelHtml, playHtml };
     };
     return { create };
 });

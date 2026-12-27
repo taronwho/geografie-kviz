@@ -161,7 +161,7 @@ const APP_SHELL = [
     ...['palisada', 'hradba', 'pevnost', 'hrad-domov', 'hrad-domov-1', 'hrad-domov-2', 'hrad-domov-3', 'vez', 'dul', 'tabor', 'pomnik'].flatMap(id => [`icons/stavby/${id}.webp`, `icons/stavby/${id}-barva.webp`]),
     'icons/stavby/zricenina.webp',
     // Článek na kovadlině v Řetězovce (chain-ui.js sceneHtml, scripts/chain-links.py)
-    ...['celem', 'prasknuty'].map(id => `icons/retez/${id}.webp`),
+    ...['celem', 'bokem', 'prasknuty', 'bokem-prasknuty'].map(id => `icons/retez/${id}.webp`),
     // Bezešvé textury (zlatá fólie Zlaté otázky, pergamen a moře map Dobývání; č. 210, 232, 233)
     ...['textura-zlato', 'textura-pergamen', 'textura-pergamen-svetly', 'textura-more', 'textura-akvarel', 'textura-kuze', 'karta-rub'].map(id => `icons/textury/${id}.webp`),
     // Sezóna v náladě měsíce: cesta na kopec s truhlou pro každý měsíc (season-vzhled.js artSrc, docs/OBRAZKY.md oddíl 69, asi 150 kB)

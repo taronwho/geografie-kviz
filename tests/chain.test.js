@@ -631,20 +631,31 @@ test('vykreslení: bez inline stylů a skriptů, ikony z icons.js, obrázky exis
     for (const art of Object.values(Chain.ART)) assert.ok(fs.existsSync(path.join(ROOT, 'icons', 'topics', `${art}.webp`)), art);
 });
 
-test('řetěz: sedm stejných článků, hotové s ikonou druhu, stav nejen barvou, ikona neprozradí příští odpověď', () => {
-    const strip = Chain.stripHtml(['done', 'rescued', 'broken', 'current', 'todo', 'todo', 'todo'], { kinds: ['city', 'river', 'film', 'book', 'peak', 'lake', 'club'], fresh: 1, label: 'Řetěz' });
+test('řetěz: sedm malovaných článků provlečených do sebe, stav každého článku, samotný článek s ikonou neprozradí příští odpověď', () => {
+    const strip = Chain.stripHtml(['done', 'rescued', 'broken', 'current', 'todo', 'todo', 'todo'], { fresh: 1, label: 'Řetěz' });
+    // Původní zlatý řetěz z obrázků (přání uživatele 27. 12. 2026): velké články zepředu, tenké z boku je provlékají, prasklý má svůj obrázek
     assert.equal(count(strip, 'data-link="'), 7);
-    // Všechny články mají stejnou stavbu (li.ret-clanek s SVG článkem ve stejném rámu)
-    assert.equal(count(strip, '<li class="ret-clanek ret-'), 7);
-    assert.equal(count(strip, '<svg class="ret-ring" viewBox="0 0 52 42"'), 7);
-    assert.equal(count(strip, 'ret-novy'), 1);
-    assert.match(strip, /ret-rescued ret-novy" data-link="2" data-state="rescued"/);
-    const link = (n) => strip.split('<li ')[n];
-    assert.ok(link(1).includes(`data-lucide="${Chain.iconFor('city')}"`));
-    assert.ok(link(2).includes('ret-stitek') && link(2).includes('data-lucide="shield-check"'), 'zachráněný má štít');
-    assert.ok(link(3).includes('data-lucide="x"') && !link(3).includes(Chain.iconFor('film')), 'přetržený má křížek');
-    for (const n of [4, 5, 6, 7]) assert.ok(link(n).includes(`<span class="ret-cislo">${n}</span>`) && !link(n).includes('data-lucide'), `${n}. článek jen s číslem`);
+    assert.deepEqual([...strip.matchAll(/data-link="(\d)" data-state="([a-z-]+)"/g)].map(match => `${match[1]} ${match[2]}`).sort(), ['1 done', '2 rescued', '3 broken', '4 current', '5 todo', '6 todo', '7 todo']);
+    assert.deepEqual(['celem', 'bokem', 'prasknuty'].map(name => count(strip, `icons/retez/${name}.webp`)), [3, 6, 1], 'tenké články se kreslí dvakrát, za obručí a před ní');
+    assert.equal(count(strip, 'data-front="'), 3);
+    assert.ok(strip.indexOf('data-link="2"') < strip.indexOf('data-link="1"') && strip.indexOf('data-link="1"') < strip.indexOf('data-front="2"'), 'tenký článek je napůl za obručí');
+    assert.equal(count(strip, 'ret-novy'), 2, 'zacvakne celý tenký článek i s bližší polovinou');
     assert.match(strip, /role="img" aria-label="Řetěz"/);
+    // Dva řetězy na stránce mají každý svůj výřez
+    const ids = [strip, Chain.stripHtml(Array(7).fill('todo'))].map(html => html.match(/clipPath id="([^"]+)"/)[1]);
+    assert.notEqual(ids[0], ids[1]);
+    // Prasklý článek je stejně velký a provlečený jako ostatní (hlášení hráče 27. 12. 2026): velký leží mezi obručemi, tenký se přelomí,
+    // drží v otvorech sousedů a kreslí se taky dvakrát
+    const widthOf = (html, name) => Number(html.match(new RegExp(`retez/${name}\\.webp" x="[-\\d.]+" y="[-\\d.]+" width="([\\d.]+)`))[1]);
+    assert.ok(widthOf(strip, 'prasknuty') * 160 / 187 >= widthOf(strip, 'celem') - 0.01, 'velký prasklý článek je stejně velký');
+    assert.ok(strip.indexOf('data-link="3"') < strip.indexOf('data-front="2"') && strip.indexOf('data-link="4"') < strip.indexOf('data-link="3"'), 'sousední tenké články jím procházejí');
+    const thin = Chain.stripHtml(['done', 'broken', 'todo', 'todo', 'todo', 'todo', 'todo']);
+    assert.equal(count(thin, 'icons/retez/bokem-prasknuty.webp'), 2);
+    assert.equal(count(thin, 'icons/retez/prasknuty.webp'), 0);
+    assert.equal(widthOf(thin, 'bokem-prasknuty'), widthOf(thin, 'bokem'), 'tenký prasklý článek je stejně dlouhý');
+    assert.ok(thin.indexOf('data-link="2"') < thin.indexOf('data-link="1"') && thin.indexOf('data-link="1"') < thin.indexOf('data-front="2"'));
+    for (const name of ['celem', 'bokem', 'prasknuty', 'bokem-prasknuty']) assert.ok(fs.existsSync(path.join(ROOT, 'icons', 'retez', `${name}.webp`)), name);
+    assert.match(read('sw.js'), /\['celem', 'bokem', 'prasknuty', 'bokem-prasknuty'\]\.map\(id => `icons\/retez/, 'řetěz je i bez připojení');
 });
 
 test('hra: jméno jednou mimo otázku, fotka nebo ikona, po odpovědi zůstanou čtyři možnosti s vyznačením a větou o spojení', () => {
@@ -748,7 +759,7 @@ test('soubory aplikace: index.html, service worker, nasazení, Tailwind a app.js
     assert.match(app, /const chainHomeTile = \(\) => \(chainCtl \? chainCtl\.homeTile\(\) : ''\);/);
     assert.match(app, /\.\.\.\(chainCtl \? chainCtl\.actions : \{\}\)/);
     const styles = read('styles.css');
-    for (const cls of ['ret-novy', 'chain-shake', 'ret-ring', 'ret-done', 'ret-rescued', 'ret-broken', 'ret-current', 'ret-todo', 'chain-right', 'chain-wrong', 'chain-dim']) assert.ok(styles.includes(cls), `styles.css: ${cls}`);
+    for (const cls of ['ret-novy', 'chain-shake', 'ret-ring', 'ret-done', 'ret-rescued', 'ret-broken', 'ret-current', 'ret-rada', 'ret-oko', 'ret-oko-rescued', 'ret-oko-current', 'ret-oko-todo', 'ret-oko-trial-right', 'ret-oko-trial-wrong', 'chain-right', 'chain-wrong', 'chain-dim']) assert.ok(styles.includes(cls), `styles.css: ${cls}`);
     const schema = read('supabase/schema.sql');
     assert.ok(schema.indexOf('-- ===== Řetězovka dne (blok 21) — ZAČÁTEK BLOKU =====') > 0 && schema.indexOf('-- ===== Řetězovka dne (blok 21) — ZAČÁTEK BLOKU =====') < schema.indexOf('create or replace function public.schema_version()'), 'blok 21 před verzí schématu');
 });
