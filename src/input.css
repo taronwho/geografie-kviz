@@ -6678,8 +6678,8 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .dk-umi { position: absolute; z-index: 3; left: -0.9em; top: 7.7em; display: flex; flex-direction: column; gap: 0.5em; }
 .dk-umi-pole { top: -0.9em; }
 .dk-umi .ds { width: 5.4em; height: 5.4em; }
-.dk-umi[data-n="3"] { gap: 0.2em; }
-.dk-umi[data-n="3"]:not(.dk-umi-pole) { height: 11.4em; flex-wrap: wrap; gap: 0.5em 0.9em; }
+.dk-umi:is([data-n="3"], [data-n="4"]) { gap: 0.2em; }
+.dk-umi:is([data-n="3"], [data-n="4"]):not(.dk-umi-pole) { height: 11.4em; flex-wrap: wrap; gap: 0.5em 0.9em; }
 .dk-umi-pole .ds { width: 6em; height: 6em; }
 /* Nízká karta (ruka ve dvou řadách, balíček): vedle ceny nahoře, pod ní už je útok */
 :is(.du-hand[data-rows="2"], .dv-low) .dk-umi:not(.dk-umi-pole) { left: 5.7em; top: -0.7em; width: 10em; height: auto; flex-direction: row; flex-wrap: wrap; gap: 0.5em 0.3em; }
@@ -7110,6 +7110,15 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
     .du-detail-max .du-detail-stats div > span { grid-column: 1 / -1; text-align: center; font-size: 11.5px; line-height: 1.1; }
     .du-detail-max .du-detail-blocks { gap: 4px; }
     .du-detail-max .du-block { padding-block: 3px 4px; }
+    /* Vychovaný tvor, který toho sám umí hodně: ještě menší karta, vzácnost a skupina na jednom řádku */
+    .du-detail-full { gap: 6px; }
+    .du-detail-full .du-detail-card { --dk-w: 90px; }
+    .du-detail-full .du-detail-facts { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; column-gap: 10px; }
+    .du-detail-full :is(h2, .du-detail-sub, .du-detail-stats) { width: 100%; }
+    .du-detail-full .du-detail-rank { margin-top: 0; gap: 5px; }
+    .du-detail-full .du-detail-blocks { gap: 3px; }
+    .du-detail-full .du-block { padding-block: 2px 3px; }
+    .du-detail-full .du-exp { margin-top: 2px; line-height: 1.19; }
 }
 @media (min-height: 701px) and (max-height: 800px) {
     .du-detail-max .du-detail-card { --dk-w: 136px; }

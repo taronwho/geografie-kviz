@@ -277,7 +277,7 @@
     const BODY = {
         a: { name: 'Posílený útok', art: 'stat-utok', s: 'Útok o 1 vyšší.', d: 'Útok o 1 vyšší.', on: 'Útok o 1 vyšší.', off: 'Útok o 1 vyšší.' },
         h: {
-            name: 'Posílená výdrž', art: 'stat-vydrz', s: 'Výdrž o 1 vyšší, a když správně odpovíš, ještě o 1.', d: `Výdrž o 1 vyšší, a ${WHEN}, ještě o 1.`,
+            name: 'Posílená výdrž', art: 'stat-vydrz', s: 'Výdrž o 1 vyšší, a když správně odpovíš, ještě o 1.', d: 'Výdrž o 1 vyšší a při správné odpovědi ještě o 1.',
             on: `Výdrž o 2 vyšší, protože ${WHY.on}.`, off: `Výdrž o 1 vyšší. O další 1 ne, protože ${WHY.off}.`
         }
     };
@@ -332,7 +332,9 @@
         if (!v) return '';
         const { stats, more } = bonusParts(v, foe);
         const text = [stats ? `má ${stats} až do konce hry` : '', ...more].filter(Boolean).join(' a ');
-        return say(`{zahraj} v tahu, ve kterém správně [odpovíš|odpoví] na otázku, ${text}.${v.heroHp ? ' Může mít i víc výdrže než na začátku hry.' : ''}`, card.id, foe);
+        // Vychovaný tvor má tutéž podmínku i u naučené schopnosti: stejná kratší slova, ať se detail vejde na nízký displej
+        const cond = Duel.isRaised(card) ? cap(WHEN) : '{zahraj} v tahu, ve kterém správně [odpovíš|odpoví] na otázku';
+        return say(`${cond}, ${text}.${v.heroHp ? ' Může mít i víc výdrže než na začátku hry.' : ''}`, card.id, foe);
     };
     // Co bonus udělal, když už tvor stojí na poli (vd z enginu: 1 nastal, 0 nenastal). Bez vd (starší uložená hra) se neví, platí obecná věta
     const bonusDone = (card, foe, v = vedOf(card)) => {

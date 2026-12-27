@@ -332,7 +332,7 @@ test('rada k druhu: slabému útočníkovi útok, silnému a křehkému výdrž'
 
 test('detail karty vysvětlí posílení i schopnost, na poli řekne, jak to dopadlo', () => {
     assert.deepEqual(rows(raised('kos', { vy: 'h', sk: 'l' })).map(x => `${x.title}: ${x.text}`), [
-        'Posílená výdrž: Výdrž o 1 vyšší, a když ho zahraješ v tahu se správnou odpovědí, ještě o 1.',
+        'Posílená výdrž: Výdrž o 1 vyšší a při správné odpovědi ještě o 1.',
         'Lov: Když ho zahraješ v tahu se správnou odpovědí, tvor soupeře s nejvyšším útokem ztratí 1 výdrž. Skrytého tvora nenajde.'
     ]);
     assert.match(rows(raised('palena', { sk: 's' }), true)[0].text, /^Když ji soupeř zahraje v tahu se správnou odpovědí, tvůj tvor s nejvyšším útokem nesmí v příštím tahu útočit\./);
@@ -346,7 +346,7 @@ test('detail karty vysvětlí posílení i schopnost, na poli řekne, jak to dop
     assert.deepEqual([swap.text, Boolean(swap.off)], ['Útok o 1 vyšší, protože tvoje odpověď byla správná. Zaútočit hned smí vždycky.', false]);
     // Bonus samotného druhu je dál ve svém bloku a výchova se do něj nepočítá
     const bonus = Texty.blocks(raised('sycek', { vy: 'h', sk: 'l' })).find(b => b.key === 'bonus');
-    assert.deepEqual(bonus.rows.map(x => x.text), ['Když ho zahraješ v tahu, ve kterém správně odpovíš na otázku, má útok o 1 vyšší až do konce hry.']);
+    assert.deepEqual(bonus.rows.map(x => x.text), ['Když ho zahraješ v tahu se správnou odpovědí, má útok o 1 vyšší až do konce hry.']);
     assert.equal(Texty.blocks(raised('cap', { vy: 'a', sk: 'l' })).some(b => b.rows.some(x => /Nemá žádnou zvláštní schopnost/.test(x.text))), false);
     const html = Karta.detail(raised('kos', { vy: 'a', sk: 's' })).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
     assert.match(html, /Výchova z Hnízda Posílený útok: Útok o 1 vyšší\. Uspávání: Když ho zahraješ/);

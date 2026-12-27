@@ -195,9 +195,9 @@
             ? `<div class="dk-zoom" data-dk-zoom data-tier="${esc(Alba.tierOf(card))}">${url ? img(url, 'dk-alb') : `<span class="dk-win">${windowHtml(card)}</span>`}</div>${card.src === 'pujcena' && !foe ? '<span class="dk-stamp">půjčená</span>' : ''}`
             : face(card, { plain: true, cracks: Boolean(eggTime(card) && eggTime(card).ripe) });
         const blocks = Texty.blocks(card, { foe });
-        // Délka textu rozhoduje o zhuštění na nízkém displeji: dlouhé (long) a nejdelší (max, hlavně vlastní tvor s výchovou z Hnízda)
+        // Délka textu rozhoduje o zhuštění na nízkém displeji: dlouhé (long), nejdelší (max, hlavně vlastní tvor s výchovou z Hnízda) a ty, které umějí víc věcí najednou (full)
         const size = blocks.flatMap(b => b.rows).reduce((sum, row) => sum + row.text.length + 40, blocks.length * 60);
-        return `<div class="du-detail${size > 620 ? ' du-detail-long' : ''}${size > 800 ? ' du-detail-max' : ''}" data-duel-detail="${esc(card.id)}">
+        return `<div class="du-detail${size > 620 ? ' du-detail-long' : ''}${size > 760 ? ' du-detail-max' : ''}${size > 920 ? ' du-detail-full' : ''}" data-duel-detail="${esc(card.id)}">
             <div class="du-detail-top"><div class="du-detail-card">${picture}</div>
                 <div class="du-detail-facts"><h2>${esc(title)}</h2>${sub ? `<p class="du-detail-sub">${esc(cap(sub))}</p>` : ''}
                 ${statsHtml(card)}
