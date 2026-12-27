@@ -61,7 +61,7 @@ test('profil rostoucího tvora: posuvník, dny, co vede, rada a z čeho se schop
     assert.match(plain(Ui.panels(v, { texts: Ui.textsOf(null, 'sycek', 'a') }).growing), /Zatím vychází útok a ten se hodí nejvíc\./);
     assert.match(plain(Ui.panels(v, { texts: Ui.textsOf(null, 'sycek', '') }).growing), /Zatím vychází útok ?, hodí se obojí\./);
     assert.match(words, /Schopnost podle her ustálí se za 50 dní Rychlost 1 den Lov 2 dny Uspávání 0 dní Pomoc 0 dní/);
-    assert.match(words, /Zatím vychází Lov ?\. Když správně odpovíš, .* Učí: Peříčko na proutku nebo Šiška\./);
+    assert.match(words, /Zatím vychází Lov ?\. Když správně odpovíš, .* Učí: Peříčko na proutku, Šiška, Papírový drak nebo Schovaný poklad\./);
     assert.match(growing, /data-vychova-skill="l" aria-pressed="true"/);
     assert.equal((growing.match(/aria-pressed="true"/g) || []).length, 1);
     // Jezdec: bez dnů uprostřed, jinak podle podílu a vždy v dráze
