@@ -5085,6 +5085,8 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .hn-slot-field .hn-slot-label { padding: 0 0.25rem 0.125rem; }
 .hn-slot-wide { min-height: 0; }
 .hn-slot-wide > span { display: flex; align-items: center; gap: 0.5rem; padding-left: 0.25rem; }
+/* Řádek Póza karty v rámečku Až tvor dospěje: popisek, hodnota a šipka vedle sebe */
+.hn-slot-row { min-height: 2.25rem; }
 /* Výběry: karty po třech ve skutečném poměru, barvy a fáze na větším tvorovi, vybraná karta nahoře velká, první volba (Náhodná)
    řádek přes celou šířku; dlaždice a přepínače v barvách pergamenu */
 .hn-vyber .hn-vyber-tall { height: 7.4rem; contain-intrinsic-size: auto 7.4rem; }
@@ -5104,7 +5106,8 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 /* Dárek na zvolený čas má řádek navíc a po odeslání zprávu na dva řádky: na nízkém telefonu se skládačka o kousek stáhne */
 @media (max-height: 759px) {
     [data-mudrlant][data-mudr-tight] { gap: 0.25rem; }
-    [data-mudr-tight] .hn-slots { --slot-h: 3.2rem; }
+    [data-mudr-tight] .hn-slots { --slot-h: 3rem; --slot-pic: 2.6rem; }
+    [data-mudr-tight] .hn-slot-row { min-height: 2.125rem; }
 }
 @media (min-height: 760px) {
     /* Obrázek roste jen s šířkou telefonu, na 360 px by jinak na jméno zbylo málo místa */

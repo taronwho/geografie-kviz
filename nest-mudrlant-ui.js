@@ -58,8 +58,9 @@
 
         // ----- Skládačka obsahu (pamatuje se mezi otevřeními okna): Nest.mudrlantBuild složí obsah, který projde kontrolou serveru -----
         // re: druh skutečného vejce ('' = nabarvené či super vejce podle s a ec), nt a nat: jeho nátěr, esp: druh z nabarveného vejce,
-        // sp: druh tvora; pt: typ balíčku karet; ac a dk: barva a karta v dospělosti u vejce a mladého tvora ('' = náhodná, schémata 70 a 72)
-        let form = { kind: 'egg', re: Nest.REAL_IDS[0], nt: 'hrac', nat: Nest.mudrlantPaint(Nest.REAL_IDS[0]), s: 'ovalne-kropenate', ec: 'kremova', esp: '', sp: '', col: 'puvodni', ac: '', dk: '', phase: 2, name: '', card: '', pose: '', pt: 'liga', pom: 'serie', pn: 1 };
+        // sp: druh tvora; pt: typ balíčku karet; ac a dk: barva a karta v dospělosti u vejce a mladého tvora ('' = náhodná, schémata 70 a 72),
+        // dp: póza té karty (null = náhodná, schéma 120)
+        let form = { kind: 'egg', re: Nest.REAL_IDS[0], nt: 'hrac', nat: Nest.mudrlantPaint(Nest.REAL_IDS[0]), s: 'ovalne-kropenate', ec: 'kremova', esp: '', sp: '', col: 'puvodni', ac: '', dk: '', dp: null, phase: 2, name: '', card: '', pose: '', pt: 'liga', pom: 'serie', pn: 1 };
         // Balíček věcí: obsah { f, i, e (vejce), k (karty), p (typy balíčků karet), t (tvorové), u (pomůcky) }, záložka tab, vybraný předmět a počet
         // kusů (BalicekUi.addItem)
         const emptyBox = () => ({ f: 0, i: {}, e: [], k: [], p: [], t: [], u: {} });
@@ -88,13 +89,14 @@
         const cardMini = (card, cls, mark, key) => (KartaUi
             ? KartaUi.thumb({ key, card, mark }, cls, { label: `${Nest.SPECIES[card.sp] ? Nest.SPECIES[card.sp].short : ''}, ${styleName(card.s)}`, attrs: `data-mudr-card="${esc(card.s)}"` })
             : vyber.cardPic(card, cls));
-        // Barva dospělého a karta v dospělosti předem zvolené u vejce či mladého tvora (Nest.presetCol, Nest.presetCard, blok 72):
+        // Barva dospělého, karta v dospělosti a její póza předem zvolené u vejce či mladého tvora (Nest.presetCol, presetCard, presetPose):
         // „ · v dospělosti Půlnoční, karta Zlato“. Vidí je jen správce tady v okně Mudrlanta; hráči je okno rozbalení, Burza ani Historie
         // neprozradí (překvapení až v dospělosti)
         const grownText = (c) => {
             const col = Nest.presetCol ? Nest.presetCol(c) : '';
             const dk = Nest.presetCard ? Nest.presetCard(c) : '';
-            const parts = [col ? Nest.COLORS[col].name : '', dk ? `karta ${styleName(dk)}` : ''].filter(Boolean);
+            const dp = Nest.presetPose ? Nest.presetPose(c) : null;
+            const parts = [col ? Nest.COLORS[col].name : '', dk ? `karta ${styleName(dk)}` : '', dp ? `póza ${Vyber.poseWords(Nest, dp, c.sp || (c.re && c.re.f ? c.re.s : '')).toLowerCase()}` : ''].filter(Boolean);
             return parts.length ? ` · v dospělosti ${parts.join(', ')}` : '';
         };
         const opt = (value, label, current) => `<option value="${esc(value)}"${String(value) === String(current) ? ' selected' : ''}>${esc(label)}</option>`;
@@ -608,6 +610,9 @@
                 // Barva vejce jen přebarví mřížku, ostatní volba vrací do skládačky
                 const ec = t.closest('[data-mudr-ec]');
                 if (ec) { setForm('ec', ec.dataset.mudrEc); draw(); return; }
+                // Póza karty v dospělosti se skládá z víc částí, výběr proto zůstává otevřený
+                const poza = t.closest('[data-mudr-poza]');
+                if (poza) { setForm('dp', poza.dataset.mudrPoza); draw(); return; }
                 const option = t.closest('[data-mudr-opt]');
                 if (!option) return;
                 const id = option.dataset.mudrOpt;

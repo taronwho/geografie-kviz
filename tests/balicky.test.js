@@ -52,6 +52,7 @@ test('balíky: service worker ukládá balíky místo skriptů, v repozitáři z
     t.after(() => remove(dir));
     const raw = shellOf(ROOT);
     const shell = shellOf(dir);
+    assert.deepEqual(shell.filter(file => file !== './' && !fs.existsSync(path.join(dir, file))), [], 'chybějící soubor by zastavil instalaci nové verze');
     for (const file of [...out.scripts, 'styles.css']) { assert.ok(raw.includes(file), `${file} chybí v sw.js`); assert.ok(!shell.includes(file), `${file} se ukládá dvakrát`); }
     for (const file of [out.style, ...out.names, './', 'index.html', FIRST, 'data/zemepis.json', 'duel-ui.js']) assert.ok(shell.includes(file), `${file} chybí`);
     assert.equal(shell.length, raw.length - out.scripts.length - 1 + out.names.length + 1);

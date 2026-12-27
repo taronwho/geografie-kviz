@@ -583,6 +583,27 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             await shot(tab, `karta-dospelost-vejce-${sfx}`);
             await sendMore();
             assert.equal(lastCall(db, 'dev_nest_grant').body.p_payload.c.dk, 'zlato');
+            // Póza té karty (schéma 120, oddíl 143): bez výběru náhodná, volí se po částech na skutečné kartě a výběr zůstává otevřený
+            assert.equal('dp' in lastCall(db, 'dev_nest_grant').body.p_payload.c, false);
+            assert.equal(await slotValue(tab, 'dp'), '');
+            assert.match(await slotText(tab, 'dp'), /Póza karty\s*Náhodná/);
+            await openSlot(tab, 'dp');
+            const poses = () => tab.$$eval('#dialog-overlay [data-mudr-poza][aria-checked="true"]', els => els.map(el => el.dataset.mudrPoza));
+            assert.deepEqual(await poses(), ['']);
+            await assertFits(tab, `${label}: výběr pózy v dospělosti`);
+            for (const part of ['o:s', 'k:1', 'o:m', 'f']) await tab.click(`#dialog-overlay [data-mudr-poza="${part}"]`);
+            assert.deepEqual(await poses(), ['o:m', 'k:1', 'f'], 'roztažená křídla zrušila šťastné oči');
+            assert.equal((await tab.textContent('#dialog-overlay [data-mudr-poza-now]')).trim(), 'Mrknutí, roztažená křídla, zrcadlově');
+            await tab.waitForSelector('#dialog-overlay [data-mudr-now] [data-kn-drawn="1"]', { timeout: 20000 });
+            assert.equal(await tab.$eval('#dialog-overlay [data-mudr-pick="dp"] [data-burza-scroll]', el => el.scrollHeight - el.clientHeight <= 1), true, 'všechny volby jsou vidět bez posouvání');
+            await assertFits(tab, `${label}: póza v dospělosti vybraná`);
+            await noDots(tab, `${label}: póza v dospělosti vybraná`);
+            await shot(tab, `vyber-poza-dospelost-${sfx}`);
+            await pickBack(tab);
+            assert.equal(await slotValue(tab, 'dp'), 'a:k,e:m,f:1');
+            await assertFits(tab, `${label}: Dárek, vejce s pózou v dospělosti`);
+            await sendMore();
+            assert.deepEqual([lastCall(db, 'dev_nest_grant').body.p_payload.c.dk, lastCall(db, 'dev_nest_grant').body.p_payload.c.dp], ['zlato', { a: 'k', e: 'm', f: 1 }]);
             // Vybranou kartu jde ve výběru zvětšit a otáčet, Escape zavře jen zvětšení
             await openSlot(tab, 'dk');
             const dkZoom = await cardZoom(tab, '#dialog-overlay [data-mudr-now] [data-kn-open]', 'nahled', `${label}: karta v dospělosti`);
@@ -594,10 +615,12 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             await tab.click('#dialog-overlay [data-mudr-kind="mlady"]');
             assert.equal(await slotValue(tab, 'dk'), 'zlato');
             assert.ok(await tab.$('#dialog-overlay [data-mudr-group="pozdeji"] [data-mudr-slot="dk"]'));
+            assert.equal(await slotValue(tab, 'dp'), 'a:k,e:m,f:1', 'mladý má i pózu v dospělosti');
             await assertFits(tab, `${label}: Dárek, mladý s kartou v dospělosti`);
             await shot(tab, `darek-mlady-${sfx}`);
             await tab.click('#dialog-overlay [data-mudr-kind="tvor"]');
             assert.equal(await tab.$(slot('dk')), null, 'dospělý kartu má');
+            assert.equal(await tab.$(slot('dp')), null, 'dospělý má pózu u své karty');
             await tab.click('#dialog-overlay [data-mudr-kind="egg"]');
             await pickSlot(tab, 'dk', '');
             await tab.click('#dialog-overlay [data-mudr-kind="karta"]');
