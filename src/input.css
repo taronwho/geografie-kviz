@@ -2936,12 +2936,12 @@ html.kb-typing .taj-form { position: sticky; top: 0; z-index: 10; margin: 0 -0.7
 .hn-tile-again { border-color: rgb(98 140 48 / 0.3) rgb(98 140 48 / 0.3) rgb(74 112 34 / 0.55); }
 @media (prefers-color-scheme: dark) { .hn-tile-again { border-color: rgb(160 210 100 / 0.14) rgb(160 210 100 / 0.14) #0c1206; } }
 
-/* Inventář pod scénou (nest-ui.js invHtml, docs/SOVICKA.md oddíl 20): řádek „Co dnes potřebuje“ je přepínač zásoby. Záložky potřeb
-   mají vzhled dřívějších dlaždic (papír, hotovo mechově s pečetí, ukazatel mech/med/jantar/šípek v drážce), Léky a Posilovače počet.
-   Vybraná záložka splyne s policí pod ní (stejný papír, v tmavém režimu dřevo; přesah 2 px zakryje horní linku police) a nahoře má
-   proužek barvy druhu (--hn-tc). Karty věcí mají rámeček podle vzácnosti (běžná, lék, vzácná zlatě) a jdou vodorovně posouvat
-   uvnitř police (touch-action: pan-x: přejetí do strany posouvá, tah nahoru zvedne věc). Nový druh věcí dostane barvu třídou
-   hn-cat-<id>; bez ní je medový. */
+/* Inventář pod scénou (nest-ui.js invHtml, záložky nest-zalozky-ui.js, docs/sovicka/131-zalozky-pece.md): nahoře záložky povinných
+   potřeb (papír, hotovo mechově s pečetí, ukazatel v drážce, při nemoci Léky), uprostřed police s kartami, zespodu na ní visí záložky
+   navíc (.hn-dtab). Vybraná záložka splyne s policí (stejný papír, v tmavém režimu dřevo; přesah 2 px zakryje linku police) a má
+   proužek barvy druhu (--hn-tc), nahoře na horní, dole na spodní hraně. Karty věcí mají rámeček podle vzácnosti (běžná, lék, vzácná
+   zlatě) a jdou vodorovně posouvat uvnitř police (touch-action: pan-x: přejetí do strany posouvá, tah nahoru zvedne věc). Nový druh
+   věcí dostane barvu třídou hn-cat-<id>; bez ní je medový. */
 .hn-cat-hlad { --hn-tc: #c2700f; --hn-tc-ink: #8f4f06; }
 .hn-cat-cistota { --hn-tc: #1f7fb5; --hn-tc-ink: #145b85; }
 .hn-cat-nalada { --hn-tc: #c8436f; --hn-tc-ink: #9c2d55; }
@@ -2949,35 +2949,74 @@ html.kb-typing .taj-form { position: sticky; top: 0; z-index: 10; margin: 0 -0.7
 .hn-cat-teplo { --hn-tc: #c8541c; --hn-tc-ink: #9a3d0f; }
 .hn-cat-leky { --hn-tc: #2b8a57; --hn-tc-ink: #1d6a41; }
 .hn-cat-posily { --hn-tc: #b08408; --hn-tc-ink: #805f02; }
-.hn-itab { color: var(--hn-ink-2); margin-bottom: 6px; -webkit-tap-highlight-color: transparent; }
-.hn-itab-icon { color: var(--hn-tc, var(--hn-accent)); }
-.hn-itab.hn-tile-done .hn-itab-icon { color: var(--hn-moss); }
-.hn-itab-on { color: var(--hn-ink); z-index: 1; margin-bottom: -2px; padding-bottom: 14px !important; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.hn-cat-voda { --hn-tc: #1f7fb5; --hn-tc-ink: #145b85; }
+.hn-cat-uklid { --hn-tc: #a8642a; --hn-tc-ink: #7d4413; }
+.hn-cat-uceni { --hn-tc: #4b8a2c; --hn-tc-ink: #356619; }
+.hn-cat-zima { --hn-tc: #bf3a33; --hn-tc-ink: #97251f; }
+.hn-cat-domov { --hn-tc: #6d7f22; --hn-tc-ink: #525f14; }
+.hn-cat-hlidani { --hn-tc: #8a62b5; --hn-tc-ink: #65428c; }
+.hn-itab { color: var(--hn-ink-2); gap: 2px; margin-bottom: 5px; padding: 4px 5px 0; font-size: 11.5px; -webkit-tap-highlight-color: transparent; }
+.hn-itab .hn-track { height: 5px; }
+.hn-itab-on { color: var(--hn-ink); z-index: 1; margin-bottom: -2px; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.hn-itab-alert { color: #a32636; }
 .hn-itab-alert:not(.hn-itab-on) { box-shadow: inset 0 0 0 1.5px rgb(196 74 84 / 0.55), 0 6px 12px -9px rgb(120 30 30 / 0.5); }
-.hn-itab-n { color: #fff; background-color: var(--hn-tc, var(--hn-accent)); box-shadow: 0 0 0 2px #fbf3e0; }
-.hn-itab-alert .hn-itab-n { background-color: #c03a4a; }
+.hn-itab-pic { filter: drop-shadow(0 1px 1px rgb(60 35 12 / 0.28)); }
+/* Šest záložek (při nemoci) o stupeň menší písmo, jedna či dvě (vejce) nejsou přes celou šířku */
+.hn-itabs-many { gap: 3px; }
+.hn-itabs-many > .hn-itab { padding-left: 3px; padding-right: 3px; font-size: 10.5px; letter-spacing: -0.01em; }
+.hn-itabs-few > .hn-itab { max-width: 8.5rem; }
+@media (max-width: 379px) {
+    .hn-itab { padding-left: 4px; padding-right: 4px; font-size: 11px; }
+    .hn-itabs-many > .hn-itab { padding-left: 1px; padding-right: 1px; font-size: 10px; }
+}
+/* Spodní záložky navíc: visí zespodu z police, nevybraná je v jejím stínu, vybraná splyne s papírem police */
+.hn-dtabs { gap: 5px; padding: 0 9px; }
+.hn-dtab {
+    flex: 1 1 0; max-width: 8rem; gap: 4px; margin-bottom: 4px; padding: 0 4px 1px; border-radius: 0 0 12px 12px;
+    color: var(--hn-ink-2); font-size: 11.5px; -webkit-tap-highlight-color: transparent;
+    background-color: #efdfbb; background-image: linear-gradient(180deg, rgb(226 203 156 / 0.75), rgb(247 235 206 / 0.6) 45%), var(--hn-paper); background-size: auto, 300px 300px;
+    box-shadow: inset 0 0 0 1px rgb(150 110 50 / 0.34), inset 0 7px 6px -5px rgb(80 45 12 / 0.4), 0 5px 7px -5px rgb(80 45 12 / 0.5);
+}
+.hn-dtab-pic { width: 1.35rem; height: 1.35rem; }
+.hn-dtab-done { color: #35601a; background-color: #dbe7bd; background-image: linear-gradient(180deg, rgb(186 208 138 / 0.8), rgb(224 236 196 / 0.7) 45%); background-size: auto; }
+.hn-dtab-alert { color: #a32636; box-shadow: inset 0 0 0 1.5px rgb(196 74 84 / 0.6), inset 0 7px 6px -5px rgb(80 45 12 / 0.4), 0 5px 7px -5px rgb(120 30 30 / 0.5); }
+.hn-dtab-on {
+    z-index: 2; margin-top: -2px; margin-bottom: 1px; color: var(--hn-ink); background-color: #fbf3e0;
+    background-image: linear-gradient(180deg, rgb(250 240 218), rgb(255 250 238 / 0.9)), var(--hn-paper); background-size: auto, 300px 300px;
+    box-shadow: inset 0 -3px 0 var(--hn-tc, var(--hn-accent)), inset 1px 0 0 var(--hn-line), inset -1px 0 0 var(--hn-line), 0 5px 7px -5px rgb(80 45 12 / 0.5);
+}
+/* Pět a šest záložek: ikonka nad popiskem */
+.hn-dtabs-many { gap: 4px; padding: 0 7px; }
+.hn-dtabs-many > .hn-dtab { flex-direction: column; gap: 1px; padding: 0 1px 1px; font-size: 10.5px; letter-spacing: -0.01em; }
+.hn-dtabs-many .hn-dtab-pic { width: 1.4rem; height: 1.4rem; }
+@media (max-width: 379px) {
+    .hn-dtabs { gap: 4px; padding: 0 7px; }
+    .hn-dtab { gap: 3px; padding-left: 2px; padding-right: 2px; font-size: 11px; }
+    .hn-dtab-pic { width: 1.2rem; height: 1.2rem; }
+    .hn-dtabs-many > .hn-dtab { font-size: 10px; }
+}
 .hn-itab-on, .hn-inv-panel {
     background-color: #fbf3e0;
     background-image: linear-gradient(180deg, rgb(255 252 244 / 0.9), rgb(250 240 218 / 0.86)), var(--hn-paper);
     background-size: auto, 300px 300px;
 }
 .hn-itab-on { box-shadow: inset 0 3px 0 var(--hn-tc, var(--hn-accent)), inset 1px 0 0 var(--hn-line), inset -1px 0 0 var(--hn-line), inset 0 1px 0 var(--hn-line); }
-.hn-inv-panel { position: relative; box-shadow: inset 0 0 0 1px var(--hn-line), inset 0 1px 0 rgb(255 255 255 / 0.75), 0 8px 16px -12px rgb(70 40 12 / 0.5); }
+.hn-inv-panel { position: relative; z-index: 1; box-shadow: inset 0 0 0 1px var(--hn-line), inset 0 1px 0 rgb(255 255 255 / 0.75), 0 8px 16px -12px rgb(70 40 12 / 0.5); }
 .hn-inv:has(.hn-itab-on:first-child) .hn-inv-panel { border-top-left-radius: 0; }
-.hn-inv:has(.hn-itab-on:last-child) .hn-inv-panel { border-top-right-radius: 0; }
+.hn-inv:has(.hn-itabs:not(.hn-itabs-few) > .hn-itab-on:last-child) .hn-inv-panel { border-top-right-radius: 0; }
 .hn-inv-row { scroll-snap-type: x proximity; scrollbar-width: none; }
 /* Karty v řádku: prohlížeč řídí jen vodorovné posouvání; tah nahoru dostane skript (zvednutí věci, nest-ui.js dragMove) */
 .hn-inv-row [data-care-drag], .hn-inv-row [data-cure-drag] { touch-action: pan-x; }
 .hn-inv-row::-webkit-scrollbar { display: none; }
 .hn-card {
-    flex: 1 0 calc((100% - 0.75rem) / 3.2); max-width: 8.5rem; scroll-snap-align: start; touch-action: pan-x; cursor: grab;
+    flex: 1 0 calc((100% - 0.75rem) / 2.2); max-width: calc(50% - 0.1875rem); scroll-snap-align: start; touch-action: pan-x; cursor: grab;
     -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
     background: radial-gradient(circle at 50% 28%, rgb(255 253 247), rgb(244 231 202) 82%);
     box-shadow: inset 0 0 0 1.5px rgb(150 108 62 / 0.3), 0 2px 3px rgb(80 46 14 / 0.16);
 }
 .hn-card-art img { filter: drop-shadow(0 2px 1.5px rgb(60 35 12 / 0.3)); }
 .hn-card-fx { color: var(--hn-tc-ink, var(--hn-ink-2)); }
-.hn-card-n { color: var(--hn-ink-2); }
+.hn-card-n { color: var(--hn-ink); background-color: rgb(255 250 238 / 0.94); box-shadow: 0 0 0 1px rgb(150 108 62 / 0.35); }
 .hn-card-lek { box-shadow: inset 0 0 0 1.5px rgb(58 140 92 / 0.5), 0 2px 3px rgb(80 46 14 / 0.16); }
 .hn-card-better { box-shadow: inset 0 0 0 1.5px rgb(214 151 37 / 0.85), 0 0 12px -4px rgb(232 174 56 / 0.7), 0 2px 3px rgb(80 46 14 / 0.16); }
 .hn-card-free { cursor: pointer; }
@@ -2998,8 +3037,13 @@ html.kb-typing .taj-form { position: sticky; top: 0; z-index: 10; margin: 0 -0.7
     .hn-cat-teplo { --hn-tc: #f5925a; --hn-tc-ink: #f7aa7c; }
     .hn-cat-leky { --hn-tc: #5fd39a; --hn-tc-ink: #85dfb2; }
     .hn-cat-posily { --hn-tc: #f5c542; --hn-tc-ink: #f7d36e; }
-    .hn-itab-n { color: #1c130a; box-shadow: 0 0 0 2px #33281d; }
-    .hn-itab-alert .hn-itab-n { color: #fff; background-color: #d9566a; }
+    .hn-cat-voda { --hn-tc: #5cc3f0; --hn-tc-ink: #86d3f4; }
+    .hn-cat-uklid { --hn-tc: #dfa062; --hn-tc-ink: #ecba89; }
+    .hn-cat-uceni { --hn-tc: #9fd06a; --hn-tc-ink: #b7de8d; }
+    .hn-cat-zima { --hn-tc: #f0857c; --hn-tc-ink: #f5a59e; }
+    .hn-cat-domov { --hn-tc: #c3d26a; --hn-tc-ink: #d2de8c; }
+    .hn-cat-hlidani { --hn-tc: #c3a2ea; --hn-tc-ink: #d2b9f0; }
+    .hn-itab-alert, .hn-dtab-alert { color: #f7a5a0; }
     .hn-itab-alert:not(.hn-itab-on) { box-shadow: inset 0 0 0 1.5px rgb(240 130 130 / 0.45), 0 6px 12px -8px rgb(0 0 0 / 0.85); }
     .hn-itab-on, .hn-inv-panel {
         background-color: #3a2817;
@@ -3007,10 +3051,14 @@ html.kb-typing .taj-form { position: sticky; top: 0; z-index: 10; margin: 0 -0.7
         background-size: auto, 220px 220px;
     }
     .hn-itab-on { box-shadow: inset 0 3px 0 var(--hn-tc, var(--hn-accent)), inset 1px 0 0 rgb(255 214 150 / 0.2), inset -1px 0 0 rgb(255 214 150 / 0.2), inset 0 1px 0 rgb(255 214 150 / 0.2); }
+    .hn-dtab { background-color: #2f2113; background-image: linear-gradient(180deg, rgb(24 16 9 / 0.85), rgb(54 39 23 / 0.8) 45%), var(--hn-wood); background-size: auto, 220px 220px; box-shadow: inset 0 0 0 1px rgb(255 214 150 / 0.15), inset 0 7px 6px -5px rgb(0 0 0 / 0.7), 0 6px 9px -6px rgb(0 0 0 / 0.85); }
+    .hn-dtab-done { color: #c2e48e; background-color: #2f3b1b; background-image: linear-gradient(180deg, rgb(26 33 13 / 0.85), rgb(58 73 32 / 0.75) 45%); background-size: auto; }
+    .hn-dtab-alert { box-shadow: inset 0 0 0 1.5px rgb(240 130 130 / 0.5), inset 0 7px 6px -5px rgb(0 0 0 / 0.7), 0 6px 9px -6px rgb(0 0 0 / 0.85); }
+    .hn-dtab-on { color: var(--hn-ink); background-color: #2a1d10; background-image: linear-gradient(180deg, rgb(37 27 16), rgb(56 41 24 / 0.95)), var(--hn-wood); background-size: auto, 220px 220px; box-shadow: inset 0 -3px 0 var(--hn-tc, var(--hn-accent)), inset 1px 0 0 rgb(255 214 150 / 0.2), inset -1px 0 0 rgb(255 214 150 / 0.2), 0 6px 9px -6px rgb(0 0 0 / 0.85); }
     .hn-inv-panel { background-image: linear-gradient(180deg, rgb(50 36 21 / 0.95), rgb(36 26 15 / 0.96)), var(--hn-wood); box-shadow: inset 0 0 0 1px rgb(255 214 150 / 0.2), 0 10px 18px -10px rgb(0 0 0 / 0.9); }
     .hn-card { background: radial-gradient(circle at 50% 30%, rgb(98 68 40 / 0.92), rgb(40 27 15 / 0.96) 80%); box-shadow: inset 0 0 0 1.5px rgb(255 214 150 / 0.2), 0 2px 3px rgb(0 0 0 / 0.45); }
     .hn-card-art img { filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.5)); }
-    .hn-card-n { color: #fff8e8; text-shadow: 0 1px 2px rgb(0 0 0 / 0.8); }
+    .hn-card-n { color: #fff8e8; background-color: rgb(40 27 15 / 0.94); box-shadow: 0 0 0 1px rgb(255 214 150 / 0.3); }
     .hn-card-lek { box-shadow: inset 0 0 0 1.5px rgb(110 210 150 / 0.42), 0 2px 3px rgb(0 0 0 / 0.45); }
     .hn-card-better { box-shadow: inset 0 0 0 1.5px rgb(240 196 92 / 0.75), 0 0 12px -4px rgb(240 190 80 / 0.55), 0 2px 3px rgb(0 0 0 / 0.45); }
     .hn-card-buy { background: rgb(0 0 0 / 0.18); box-shadow: inset 0 0 0 1.5px rgb(255 214 150 / 0.14); }
@@ -3197,7 +3245,6 @@ html.kb-typing .taj-form { position: sticky; top: 0; z-index: 10; margin: 0 -0.7
 /* Hnízdo – oddíl 22 (docs/SOVICKA.md): záložka Navíc, srdíčko oblíbené věci, výzdoba, nepořádek, napití a úklid, bublina s naučenou
    větou, okno učení. Animuje se jen transform (translate, rotate, scale) a opacity; při „omezit pohyb“ se efekty jen prolnou nebo
    neukážou a bublina se jen prolne. */
-.hn-cat-navic { --hn-tc: #2f7f8a; --hn-tc-ink: #1f5f68; }
 .hn-card-fav { color: #fff; background: radial-gradient(circle at 35% 30%, #ff9ab8, #d4245c 75%); box-shadow: 0 0 0 1.5px #fbf3e0, 0 1px 2px rgb(120 20 50 / 0.4); }
 .hn-card-fav svg { fill: currentColor; stroke-width: 2.5; }
 .hn-deco { filter: drop-shadow(0 3px 2px rgb(30 15 5 / 0.45)); }
@@ -3299,7 +3346,6 @@ html.kb-typing .taj-form { position: sticky; top: 0; z-index: 10; margin: 0 -0.7
 .hn-learn-right { color: #fff; background: #3f7d22; box-shadow: 0 2px 3px rgb(30 60 10 / 0.3); }
 .hn-learn-wrong { color: #fff; background: #b83a4a; box-shadow: 0 2px 3px rgb(90 20 30 / 0.3); }
 @media (prefers-color-scheme: dark) {
-    .hn-cat-navic { --hn-tc: #63c7d3; --hn-tc-ink: #8ad6df; }
     .hn-card-fav { box-shadow: 0 0 0 1.5px #33281d, 0 1px 2px rgb(0 0 0 / 0.5); }
     .hn-learn-choice { background: rgb(64 46 28); box-shadow: inset 0 0 0 1.5px rgb(255 214 150 / 0.22), 0 2px 3px rgb(0 0 0 / 0.4); }
     .hn-say { color: #f6e9d0; background: rgb(48 34 20 / 0.95); box-shadow: 0 0 0 1px rgb(255 214 150 / 0.25), 0 6px 14px -6px rgb(0 0 0 / 0.8); }
@@ -3320,14 +3366,6 @@ html.kb-typing .taj-form { position: sticky; top: 0; z-index: 10; margin: 0 -0.7
     0% { opacity: 0; translate: 30% -12%; rotate: 14deg; } 10% { opacity: 1; } 42% { translate: -105% 0; rotate: -16deg; } 54% { translate: -70% -14%; rotate: 0deg; }
     90% { opacity: 1; translate: 110% 0; rotate: 18deg; } 100% { opacity: 0; translate: 125% -8%; rotate: 20deg; }
 }
-/* Sedm záložek (potřeby, Navíc, Léky, Posilovače): užší okraje a o stupeň menší písmo, ať se vejdou do jednoho řádku i na 360 px */
-.hn-itabs-many { gap: 3px; }
-.hn-itabs-many > .hn-itab { padding-left: 1px; padding-right: 1px; }
-.hn-itabs-many > .hn-itab > span.whitespace-nowrap { font-size: 9.5px; letter-spacing: -0.015em; }
-/* Osm záložek (5 potřeb s miskou s vodou, Navíc, Léky, Posilovače): ještě užší, ať se vejdou do jednoho řádku i na 360 px */
-.hn-itabs-full { gap: 2px; }
-.hn-itabs-full > .hn-itab { padding-left: 0; padding-right: 0; }
-.hn-itabs-full > .hn-itab > span.whitespace-nowrap { font-size: 8.75px; letter-spacing: -0.03em; }
 /* Oddíl 23: schopnosti tvorů (nest-skills.js) – vypnutá pírka, ikony vlastností, hvězdičky oborů, zvolený parťák či strážce,
    úplňkový tvor v noci jemně svítí (jen opacity; při „omezit pohyb“ svítí bez pulzu) a tlačítko nápovědy parťáka v tréninku */
 .hn-pip-off { filter: grayscale(1); opacity: 0.25; }

@@ -162,9 +162,9 @@ test('Hnízdo: speciální domovy tvorů', { skip: !chromium && 'Playwright nen�
             // Jemné prostředí: vrstva domova s polohami přes data-at (bez inline stylů v HTML), cedulka zpět do dubu
             assert.ok(await tab.$('[data-nest-screen="pravek"] [data-domov-amb]'), 'vrstva prostředí');
             assert.ok(await tab.$('[data-nest-screen="pravek"] [data-place-switch] [data-action="nest-switch"][data-to="nest"]'), 'cedulka do dubu');
-            // Karta oblíbené péče v záložce Navíc (2 peříčka jednou denně), klepnutí řekne větu o místě
-            await tab.click('[data-nest-screen="pravek"] [data-action="nest-tab"][data-tab="navic"]');
-            await tab.waitForSelector('[data-nest-screen="pravek"] [data-nest-inv][data-tab="navic"]');
+            // Karta oblíbené péče v záložce Užít si (2 peříčka jednou denně), klepnutí řekne větu o místě
+            await tab.click('[data-nest-screen="pravek"] [data-action="nest-tab"][data-tab="domov"]');
+            await tab.waitForSelector('[data-nest-screen="pravek"] [data-nest-inv][data-tab="domov"]');
             const card = '[data-nest-screen="pravek"] [data-nest-cards] [data-kind="extra"][data-need="domov"]';
             await tab.waitForSelector(`${card}[data-ready="1"]`);
             assert.match(await tab.getAttribute(card, 'aria-label'), /Schovat se v kapradí/);
@@ -172,6 +172,7 @@ test('Hnízdo: speciální domovy tvorů', { skip: !chromium && 'Playwright nen�
             await shot(tab, `mytina-${viewport.width}-${colorScheme}`);
             await tab.click(card);
             assert.match(await toast(tab), /Kapradiny/);
+            await tab.click('[data-nest-screen="pravek"] [data-action="nest-tab"][data-tab="domov"][data-done="1"]');
             await tab.waitForSelector(`${card}[data-ready="0"]`);
             // V 11 hodin pražského času je den: pozadí i přední vrstva pravěké mýtiny ve dne
             assert.ok(asked.includes('/icons/hnizdo/domov-pravek-den.webp') && asked.includes('/icons/hnizdo/domov-pravek-den-predek.webp'), asked.join());

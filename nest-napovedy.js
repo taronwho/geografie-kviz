@@ -3,7 +3,7 @@
 // takže co hráč jednou viděl, neuvidí znovu ani na druhém zařízení.
 // - 'pruvodce': krátký průvodce při první návštěvě Hnízda (nest-pruvodce-ui.js). Jen pro nové hráče: v Hnízdě (či krmítku) je
 //   vejce nebo tvor, hráč nemá žádného dospělého tvora a nikdy se s žádným tvorem nemazlil (c.pet), nehlídá babička sova.
-// - 'posilovace': karta K čemu jsou v záložce Posilovače zmizí, jakmile na ni hráč poprvé klepne.
+// - 'posilovace': karta K čemu jsou v záložce Posílit zmizí, jakmile na ni hráč poprvé klepne.
 // - 'novinkaBurza': okno Novinka: Burza (nest-ohlaseni-ui.js) jednou pro každého hráče, kterému se v Hnízdě ukazuje tlačítko Burzy
 //   (i tomu, kdo Burzu už otevřel); ne v tutéž návštěvu Hnízda jako průvodce.
 // - 'praniDo30': dřívější jednorázová pozvánka Přání pro Mudrlanta, od 25. 12. 2026 se ukazuje pokaždé a značka se nepoužívá.
@@ -11,6 +11,7 @@
 //   každému hráči, i bez Hnízda.
 // - 'duelZaklady', 'duelTaktika': hrané lekce Karetního duelu (duel-lekce-ui.js). Základy se spustí samy při úplně prvním otevření
 //   duelu, Taktika se jednou nabídne po první skutečné hře.
+// - 'tazeni': hráč už jednou přetáhl věc na tvora, nápověda „Táhni na mládě“ nad záložkami se mu dál neukazuje (dragHintFor).
 // - 'fakt:<klíč>': dlouhý fakt od Mudrlanta v bublině po použití věci (barevný pamlsek, miska s vodou u zvláštních druhů) jen
 //   poprvé pro každý druh věci (klíč z Nest.factKey, např. 'fakt:rasy', 'fakt:sova', 'fakt:voda-tucnak'); pak je popis věci už jen
 //   v Zásobě po klepnutí na věc (nest-zasoba-ui.js). Přání hráče 13. 12. 2026: „Tohle se nemůže objevovat pokaždé.“
@@ -22,7 +23,7 @@
     'use strict';
     const { activeSit, clone, fail, homeId, isAdult, isDay, isObject, minDay } = ctx;
 
-    const HINT_IDS = ['pruvodce', 'posilovace', 'novinkaBurza', 'duelZaklady', 'duelTaktika', 'novinkaDuel', 'novinkaLide', 'praniDo30'];
+    const HINT_IDS = ['pruvodce', 'posilovace', 'novinkaBurza', 'duelZaklady', 'duelTaktika', 'novinkaDuel', 'novinkaLide', 'praniDo30', 'tazeni'];
     // Viděné fakty od Mudrlanta: klíč 'fakt:<druh věci>' (nejvýš FACT_MAX klíčů, ať stav neroste bez konce)
     const FACT_RE = /^fakt:[a-z0-9-]{1,40}$/;
     const FACT_MAX = 150;
@@ -73,8 +74,12 @@
         return { id, egg: !c.hatched };
     };
 
+    // Nápověda k přetažení jen nováčkovi: ještě nic nepřetáhl a nemá žádného dospělého tvora
+    const dragHintFor = (state) => Boolean(state && !hintSeen(state, 'tazeni')
+        && !Object.values(state.c || {}).some(c => c && c.hatched && (c.adult || isAdult(c))));
+
     // Patří hráči okno Novinka: Burza? (stavová část: ještě ho neviděl a Hnízdo už má; tlačítko Burzy, průvodce a okna hlídá UI)
     const burzaNewsFor = (state) => Boolean(state && !hintSeen(state, 'novinkaBurza') && Object.keys(state.c || {}).length);
 
-    return { HINT_IDS, FACT_RE, cleanNap, mergeNap, hintSeen, seeHint, guideFor, burzaNewsFor };
+    return { HINT_IDS, FACT_RE, cleanNap, mergeNap, hintSeen, seeHint, guideFor, dragHintFor, burzaNewsFor };
 });

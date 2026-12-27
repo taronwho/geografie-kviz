@@ -1,7 +1,7 @@
-// Hnízdo, oddíl 22 (docs/SOVICKA.md) v prohlížeči: záložka Navíc (miska s vodou, úklid přetažením karty na hnízdo, učení otázkou
+// Hnízdo, oddíl 22 (docs/SOVICKA.md) v prohlížeči: spodní záložky (miska s vodou, úklid přetažením karty na hnízdo, učení otázkou
 // ze sady, v zimě šála, tučňák zimu miluje), oblíbené jídlo se srdíčkem po objevu, výzdoba (koupě, umístění, nezakryje tvora ani
 // ovládání), foťák (fotka 1080 × 1350, sdílení souborem přes navigator.share, jinak stažení PNG), migrace staršího uložení a telefon:
-// Hnízdo se záložkou Navíc a okna Učení, Výzdoba a Fotka se vejdou bez posouvání na 360×640 i 390×780 ve světlém i tmavém režimu,
+// Hnízdo se spodními záložkami a okna Učení, Výzdoba a Fotka se vejdou bez posouvání na 360×640 i 390×780 ve světlém i tmavém režimu,
 // bez chyb a porušení CSP. Obrázky Hnízda jsou podvržené (1×1 PNG), jen foťák kreslí skutečné. Čas je pevný (Praha, 10:00 UTC).
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -161,23 +161,24 @@ test('Hnízdo oddíl 22: Navíc, oblíbené jídlo, učení, úklid, zima, výzd
             await context.close();
         });
     }
-    await t.test('miska s vodou je pátá potřeba (záložka Napojit), záložka Navíc: úklid přetažením, učení; navíc se do seznamu nepočítá', async () => {
+    await t.test('miska s vodou je pátá potřeba (záložka Napojit), spodní záložky: úklid přetažením, učení; do seznamu se nepočítají', async () => {
         const { context, tab, problems } = await open({ state: seeded() });
         const tabs = await tab.$$eval('[data-action="nest-tab"]', els => els.map(el => el.dataset.tab));
-        assert.deepEqual(tabs, ['hlad', 'cistota', 'nalada', 'odpocinek', 'voda', 'navic', 'leky', 'posily']);
+        assert.deepEqual(tabs, ['hlad', 'cistota', 'nalada', 'odpocinek', 'voda', 'uklid', 'uceni', 'hlidani']);
         assert.equal(await tab.textContent('[data-nest-count]'), '0/5', 'miska s vodou je pátá potřeba, potřeby navíc se nepočítají');
-        assert.equal(await tab.textContent('[data-action="nest-tab"][data-tab="navic"] [data-tab-count]'), '2');
+        assert.equal(await tab.textContent('[data-action="nest-tab"][data-tab="uklid"]'), 'Uklidit', 'na záložce není žádné číslo');
         assert.ok(await tab.$('[data-nest-stage] [data-nest-mess]'), 'nepořádek na mechu');
         // Nepořádek jsou dva pásy obrázků, podle místa a podle tvora (docs/OBRAZKY.md oddíl 94), cedulka Foťáku má ikonu foťáku, ne ikonu Lucide
         assert.deepEqual(await tab.$$eval('[data-nest-mess] > *', els => els.map(el => `${el.dataset.mess} ${el.getAttribute('src').split('/').pop()}`)), ['misto neporadek-misto-nest.webp', 'tvor neporadek-tvor-rybar.webp'], 'tučňák v dubu: kousky dubu a rybí zbytky');
         assert.ok(await tab.$('[data-action="nest-photo"] img[src$="/ikona-fotak.webp"]'), 'cedulka Foťáku s obrázkem');
         assert.equal(await tab.$('[data-action="nest-photo"] [data-lucide], [data-action="nest-photo"] svg'), null);
         await assertFits(tab, 'Hnízdo s osmi záložkami');
-        // Karty Navíc bez předmětu: zvědavá otázka, koště (miska s vodou je v záložce Napojit)
-        await tab.click('[data-action="nest-tab"][data-tab="navic"]');
-        await tab.waitForSelector('[data-nest-inv][data-tab="navic"]');
-        for (const [sel, art] of [['[data-kind="learn"]', 'predmet-otazka'], ['[data-need="uklid"]', 'predmet-kostet']]) {
+        // Karty bez předmětu: zvědavá otázka, koště (miska s vodou je v záložce Napojit); vedle karty odměna slovy
+        for (const [id, sel, art, note] of [['uceni', '[data-kind="learn"]', 'predmet-otazka', /^Za správnou odpověď dostaneš 2 peříčka\.$/], ['uklid', '[data-need="uklid"]', 'predmet-kostet', /^Dostaneš 2 peříčka\./]]) {
+            await tab.click(`[data-action="nest-tab"][data-tab="${id}"]`);
+            await tab.waitForSelector(`[data-nest-inv][data-tab="${id}"]`);
             assert.ok(await tab.$(`[data-nest-cards] ${sel} .hn-card-art img[src$="/${art}.webp"]`), `karta ${sel}: ${art}`);
+            assert.match((await tab.textContent('[data-nest-tab-note]')).replace(/\u00a0/g, ' '), note);
         }
         // Voda klepnutím v záložce Napojit (zdarma, peříčko, fakt o druhu, vlastní obrázek misky)
         const before = await feathers(tab);
@@ -193,16 +194,19 @@ test('Hnízdo oddíl 22: Navíc, oblíbené jídlo, učení, úklid, zima, výzd
         assert.equal(await feathers(tab), before + 1);
         await tab.waitForSelector('[data-action="nest-tab"][data-tab="voda"][data-done="1"]');
         assert.equal(await tab.textContent('[data-nest-count]'), '1/5');
-        await tab.click('[data-action="nest-tab"][data-tab="navic"]');
-        await tab.waitForSelector('[data-nest-inv][data-tab="navic"]');
-        // Úklid přetažením karty na hnízdo: nepořádek zmizí
+        await tab.click('[data-action="nest-tab"][data-tab="uklid"]');
+        await tab.waitForSelector('[data-nest-inv][data-tab="uklid"]');
+        // Úklid přetažením karty na hnízdo: nepořádek zmizí, záložka má pečeť a police přejde na další potřebu
         await dragToCreature(tab, '[data-nest-cards] [data-kind="extra"][data-need="uklid"]');
         await tab.waitForSelector('[data-nest-stage] [data-nest-mess]', { state: 'detached' });
         assert.equal(await feathers(tab), before + 3);
+        await tab.waitForSelector('[data-action="nest-tab"][data-tab="uklid"][data-done="1"][aria-selected="false"]');
         // (klepnutí hned po přetažení se nepočítá: prohlížeč ho někdy pošle po puštění, nest-ui.js dragEnded)
         await tab.waitForTimeout(500);
         // Učení: okno s otázkou; špatná odpověď = jiná otázka bez trestu, správná splní potřebu a tvor si větu zapamatuje
         // Karta otázky říká, k čemu je (oddíl 22): roste Moudrost
+        await tab.click('[data-action="nest-tab"][data-tab="uceni"]');
+        await tab.waitForSelector('[data-nest-inv][data-tab="uceni"]');
         assert.match(await tab.textContent('[data-nest-cards] [data-kind="learn"] .hn-card-fx'), /^Roste Moudrost$/);
         await tab.click('[data-nest-cards] [data-kind="learn"]');
         // Okno se otevře rovnou s otázkou z vlastní sady (nest-uceni-otazky.js, oddíl 128), nic se nenačítá
@@ -225,8 +229,8 @@ test('Hnízdo oddíl 22: Navíc, oblíbené jídlo, učení, úklid, zima, výzd
         assert.deepEqual(Nest.learnedFacts(s.c.tvor), [second.fact]);
         assert.deepEqual(Object.values(s.c.tvor.lt || {}), [second.topic], 'obor věty pro kartu');
         assert.equal(await feathers(tab), before + 5);
-        // Vše navíc hotovo: pečeť, seznam dál 1/5 (navíc se do základní péče nepočítá)
-        await tab.waitForSelector('[data-action="nest-tab"][data-tab="navic"][data-done="1"]');
+        // Učení hotové: pečeť, seznam dál 1/5 (spodní záložky se do základní péče nepočítají)
+        await tab.waitForSelector('[data-action="nest-tab"][data-tab="uceni"][data-done="1"]');
         assert.equal(await tab.textContent('[data-nest-count]'), '1/5');
         // Bublina s naučenou větou (po naučení)
         await tab.waitForSelector('[data-nest-fx] [data-nest-say]', { timeout: 5000 });
@@ -240,8 +244,8 @@ test('Hnízdo oddíl 22: Navíc, oblíbené jídlo, učení, úklid, zima, výzd
     for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 360, height: 640 }, 'dark'], [{ width: 390, height: 780 }, 'light'], [{ width: 390, height: 780 }, 'dark']]) {
         await t.test(`okno Učení i s nejdelší otázkou, možnostmi a faktem se vejde (${viewport.width}×${viewport.height} ${colorScheme}), bez sítě a hned`, async () => {
             const { context, tab, problems } = await open({ state: seeded(), viewport, colorScheme });
-            await tab.click('[data-action="nest-tab"][data-tab="navic"]');
-            await tab.waitForSelector('[data-nest-inv][data-tab="navic"]');
+            await tab.click('[data-action="nest-tab"][data-tab="uceni"]');
+            await tab.waitForSelector('[data-nest-inv][data-tab="uceni"]');
             await context.setOffline(true);
             for (const [name, item] of Object.entries(LONG)) {
                 const only = (id) => tab.evaluate(used => localStorage.setItem('mudrlant.nestLearn', JSON.stringify({ used })), OTAZKY.map(one => one.id).filter(one => one !== id));
@@ -418,9 +422,9 @@ test('Hnízdo oddíl 22: Navíc, oblíbené jídlo, učení, úklid, zima, výzd
         await context.close();
     });
 
-    await t.test('zima: šála od Mudrlanta v záložce Navíc (nespotřebuje se), tučňák zimu miluje', async () => {
+    await t.test('zima: šála od Mudrlanta v záložce Zahřát (nespotřebuje se), tučňák zimu miluje', async () => {
         const { context, tab, problems } = await open({ state: seeded({ day: WINTER, sp: 'sycek' }), day: WINTER });
-        await tab.click('[data-action="nest-tab"][data-tab="navic"]');
+        await tab.click('[data-action="nest-tab"][data-tab="zima"]');
         await tab.waitForSelector('[data-nest-cards] [data-kind="extra"][data-item="sala"]');
         await tab.click('[data-nest-cards] [data-kind="extra"][data-item="sala"]');
         await toast(tab, /je v teple/);
@@ -430,7 +434,7 @@ test('Hnízdo oddíl 22: Navíc, oblíbené jídlo, učení, úklid, zima, výzd
         assert.equal(await tab.textContent('[data-nest-count]'), '0/5');
         await context.close();
         const penguin = await open({ state: seeded({ day: WINTER, sp: 'tucnak' }), day: WINTER });
-        await penguin.tab.click('[data-action="nest-tab"][data-tab="navic"]');
+        await penguin.tab.click('[data-action="nest-tab"][data-tab="zima"]');
         assert.equal(await penguin.tab.$('[data-nest-cards] [data-need="zima"]'), null);
         await penguin.tab.click('[data-nest-cards] [data-kind="info"]');
         await bublina(penguin.tab, /^Tučňák zimu miluje/);
@@ -485,18 +489,20 @@ test('Hnízdo oddíl 22: Navíc, oblíbené jídlo, učení, úklid, zima, výzd
         }
     });
 
-    await t.test('telefon: Hnízdo s Navíc, Výzdoba a Fotka se vejdou na 360×640 i 390×780, světle i tmavě', async () => {
+    await t.test('telefon: Hnízdo se spodními záložkami, Výzdoba a Fotka se vejdou na 360×640 i 390×780, světle i tmavě', async () => {
         for (const viewport of [{ width: 360, height: 640 }, { width: 390, height: 780 }]) {
             for (const colorScheme of ['light', 'dark']) {
                 const label = `${viewport.width}×${viewport.height} ${colorScheme}`;
                 const { context, tab, problems } = await open({ state: seeded({ day: WINTER, sp: 'robot', items: { venecek: 1, lucernicka: 1, olejnicka: 1 }, extra: { fv: { hlad: Nest.addDays(WINTER, -3), nalada: Nest.addDays(WINTER, -2) } } }), day: WINTER, viewport, colorScheme });
-                await tab.click('[data-action="nest-tab"][data-tab="navic"]');
-                await assertFits(tab, `${label}: Hnízdo, záložka Navíc`);
-                // Sedm záložek v jednom řádku, žádná nepřetéká
-                const row = await tab.$eval('[data-nest-inv] [role="tablist"]', el => ({ scroll: el.scrollWidth - el.clientWidth, tabs: [...el.children].map(c => c.getBoundingClientRect().right <= el.getBoundingClientRect().right + 0.5) }));
-                assert.equal(row.scroll, 0, `${label}: záložky v jednom řádku`);
-                assert.ok(row.tabs.every(Boolean), `${label}: žádná záložka neuteče`);
-                await shot(tab, `novinky-navic-${viewport.width}-${colorScheme}`);
+                await tab.click('[data-action="nest-tab"][data-tab="uklid"]');
+                await assertFits(tab, `${label}: Hnízdo, záložka Uklidit`);
+                // Horní i spodní záložky v jednom řádku, žádná nepřetéká
+                const rows = await tab.$$eval('[data-nest-inv] [role="tablist"]', els => els.map(el => [...el.children].map(c => c.getBoundingClientRect().right <= el.getBoundingClientRect().right + 0.5 && c.getBoundingClientRect().left >= el.getBoundingClientRect().left - 0.5)));
+                assert.equal(rows.length, 2, `${label}: povinné nahoře, nepovinné dole`);
+                assert.ok(rows.flat().every(Boolean), `${label}: žádná záložka neuteče`);
+                // Robot se maže: olejnička místo kapky vody
+                assert.ok(await tab.$('[data-action="nest-tab"][data-tab="voda"] img[src$="/zalozka-olej.webp"]'), `${label}: olejnička`);
+                await shot(tab, `novinky-zalozky-${viewport.width}-${colorScheme}`);
                 await tab.click('[data-action="nest-menu"]');
                 await tab.waitForSelector('#dialog-overlay [data-menu="decor"]');
                 await assertFits(tab, `${label}: Víc`);

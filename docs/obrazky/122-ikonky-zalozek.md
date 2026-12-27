@@ -1,0 +1,15 @@
+## 122. Hnízdo – ikonky záložek péče přes Gemini (č. 4998)
+
+Přání uživatele 27. 12. 2026: „vytvořil bych originální ikonky pro každou záložku“ (podoba v `docs/sovicka/131-zalozky-pece.md`).
+
+| Číslo | Soubory | Nástroj |
+|---|---|---|
+| 4998 | 14 × `icons/hnizdo/zalozka-<id>.webp`, zdroj `branding/hnizdo/zalozky-arch.jpg` | Gemini, Nano Banana 2 Lite, 1K, 1 : 1, jen text, asi 0,034 $ |
+
+- Všech 16 ikonek je na jednom archu 4×4, takže mají stejný obrys i velikost a stály jako jeden obrázek. Ikonky vyřízne bez generování `python3 scripts/hnizdo-zalozky.py branding/hnizdo/zalozky-arch.jpg` (128×128, průhledné pozadí, 5–7 kB).
+- `hlad` miska s bobulemi, `cistota` vanička s pěnou, `nalada` míč s hvězdou, `odpocinek` měsíc v čepičce, `voda` kapka, `olej` olejnička (robot), `teplo` vejce v dece, `leky` srdce s náplastí, `uklid` koště s listem, `uceni` kniha s hvězdou, `zima` rukavice s vločkou, `domov` domeček s mechem, `hlidani` hlava babičky sovy, `posily` lahvička s bleskem.
+- Nevyužité z archu: zlatý žalud a zvonek (poslední dvě políčka).
+
+**4998, arch ikonek**
+
+> A sprite sheet of 16 small game icons arranged in a strict 4 by 4 grid, every icon centered in its own equal square cell with generous empty space around it, nothing touching or overlapping its neighbours. Plain pure white background, no grid lines, no frames, no shadows on the background, no text, no letters, no numbers. Style: hand-painted storybook game icons for a cozy fantasy nest game, very simple chunky rounded silhouettes that stay readable at tiny size, thick continuous dark brown outline around every icon, warm saturated colors, soft painterly shading, one small highlight. All 16 icons have the same outline thickness, the same visual size and fill about 75 percent of their cell. Each icon is one compact closed object with no loose floating parts far from it. Row 1, left to right: (1) a round wooden bowl heaped with big red berries and one green leaf; (2) a small round wooden bathtub overflowing with white and light blue soap foam; (3) a round toy ball with red and yellow stripes and a big golden star on it; (4) a sleepy golden crescent moon with a closed eye wearing a purple nightcap. Row 2, left to right: (5) one big glossy blue water drop with a white highlight; (6) a small copper oil can with a curved spout and one golden oil drop at its tip; (7) a cream colored egg wrapped in a thick red knitted blanket; (8) a big red heart with a crossed beige sticking plaster on it. Row 3, left to right: (9) a short straw hand brush sweeping one orange autumn leaf; (10) an open book with a green cover and a glowing golden star above its pages, touching the pages; (11) a chunky red knitted mitten with one white snowflake on it; (12) a tiny cozy wooden house with a mossy green roof and a glowing heart shaped window. Row 4, left to right: (13) the round head of a kind grey grandmother owl with big round golden glasses and a small lilac headscarf; (14) a round glass bottle with a cork, full of glowing golden liquid, with a bold orange lightning bolt on it; (15) a golden acorn with a green leaf; (16) a small golden bell with a red ribbon.

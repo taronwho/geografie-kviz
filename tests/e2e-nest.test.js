@@ -208,9 +208,9 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Soví les, Tržnice a h
         await assertFits(tab, 'Karta prvního vejce');
         await closeDialog(tab);
         assert.match(await tab.textContent('[data-nest-count]'), /0\/1/);
-        // Vejce: záložky Zahřát, Navíc (babička sova, hlídání zdarma) a Posilovače (krmení, koupel, hra a spánek nedávají smysl; Léky ne,
-        // vejce neonemocní, oddíl 51); výchozí je Zahřát s dečkou
-        assert.deepEqual(await tab.$$eval('[data-action="nest-tab"]', els => els.map(el => el.dataset.tab)), ['teplo', 'navic', 'posily']);
+        // Vejce: nahoře Zahřát, dole Hlídání (babička sova, hlídání zdarma). Krmení, koupel, hra a spánek nedávají smysl, Léky ne
+        // (vejce neonemocní, oddíl 51), Posílit až s posilovačem v zásobě; výchozí je Zahřát s dečkou
+        assert.deepEqual(await tab.$$eval('[data-action="nest-tab"]', els => els.map(el => el.dataset.tab)), ['teplo', 'hlidani']);
         await tab.waitForSelector('[data-nest-inv][data-tab="teplo"]');
         assert.match(await tab.textContent(cardSel('decka')), /2×/, 'startovní zásoba 2 dečky je vidět');
         // Popisek karty jen to, co pomůže se rozhodnout (oddíl 20): dečka v záložce Zahřát bez popisku, čtečka dostane název a počet
@@ -265,7 +265,7 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Soví les, Tržnice a h
         assert.match(await tab.textContent('#dialog-overlay'), /Bolení bříška/);
         await closeDialog(tab);
         await tab.waitForSelector('[data-nest-inv][data-tab="leky"] [data-nest-empty-tab]');
-        assert.match(await tab.textContent('[data-nest-panel]'), /Pomůže bylinkový čaj\. Je v\u00a0denním balíčku za Kvíz dne i\u00a0v\u00a0Tržnici\./);
+        assert.match(await tab.textContent('[data-nest-panel]'), /Pomůže bylinkový čaj\. Je i\u00a0v\u00a0balíčku za Kvíz dne\./);
         assert.ok(await tab.$('[data-action="nest-tab"][data-tab="leky"].hn-itab-alert'), 'záložka Léky upozorní na nemoc');
         await assertFits(tab, 'Hnízdo s nemocnou sovičkou');
         await tab.click('[data-nest-panel] [data-action="nest-buy-item"][data-item="bylinkovy-caj"]');
@@ -493,7 +493,7 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Soví les, Tržnice a h
         const { context, tab, problems } = await open({ entries: withNest(seeded({ growth: 3, egg: true, stored: 0, v: 2 })) });
         await tab.click('#nest-row');
         await tab.waitForSelector('[data-nest-screen="nest"][data-nest-phase="0"] [data-nest-inv][data-tab="teplo"] [data-nest-empty-tab]');
-        assert.match(await tab.textContent('[data-nest-panel]'), /Vejce zahřeje jen pletená dečka\. Je v\u00a0denním balíčku za Kvíz dne/);
+        assert.match(await tab.textContent('[data-nest-panel]'), /Vejce zahřeje jen pletená dečka\. Dává ji Kvíz dne\./);
         assert.equal(await tab.$('[data-nest-panel] [data-action="nest-use"]'), null, 'zdarma ani jiným předmětem to nejde');
         await assertFits(tab, 'Vejce bez dečky');
         await shot(tab, 'hnizdo-vejce-bez-decky');
@@ -1871,7 +1871,9 @@ test('Hnízdo: věci z inventáře přetažením, stránky lesa, hýlek, pohrát
     t.after(async () => { await browser.close(); server.close(); });
     const open = opener(browser, origin);
     const openSick = async (opts = {}) => {
-        const page = await open({ entries: withNest(sickSeed(opts.items)), ...opts });
+        const state = sickSeed(opts.items);
+        if (opts.uklid) state.c['e-prvni'].done.uklid = opts.uklid;
+        const page = await open({ entries: withNest(state), ...opts });
         await page.tab.click('#nest-row');
         await page.tab.waitForSelector('#dialog-overlay');
         await closeDialog(page.tab);
@@ -2015,7 +2017,7 @@ test('Hnízdo: věci z inventáře přetažením, stránky lesa, hýlek, pohrát
 
     // Přetažení každého druhu karty na tvora (hlášení 1. 12. 2026: miska s vodou a Zlatý pamlsek nešly přetáhnout): jídlo, barevný
     // pamlsek, péče, hračka, pomazlení zdarma, pohladit a uspat znovu, spánek, voda (robot: olejíček), posilovač, babička sova,
-    // Navíc (úklid, zima), u vejce dečka a teplý kámen. Myší i prstem (CDP touch): tah nejdřív nahoru (vodorovný tah posouvá řádek).
+    // spodní záložky (úklid, zima), u vejce dečka a teplý kámen. Myší i prstem (CDP touch): tah nejdřív nahoru (vodorovný tah posouvá řádek).
     const dragCard = async (tab, client, sel, label) => {
         await tab.$eval(sel, el => el.scrollIntoView({ block: 'nearest', inline: 'center' }));
         await tab.waitForTimeout(120);
@@ -2065,8 +2067,8 @@ test('Hnízdo: věci z inventáře přetažením, stránky lesa, hýlek, pohrát
                 ['odpocinek', '[data-item="lampicka"]', 'lampička', (s, d) => s.c['e-prvni'].done.odpocinek === d],
                 ['odpocinek', '[data-item=""]', 'uspat znovu', (s, a) => ((s.act || {})[a.d] || {}).p > a.p],
                 ['voda', '[data-item=""]', 'miska s vodou', (s, d) => s.c['e-prvni'].done.voda === d],
-                ['navic', '[data-need="uklid"]', 'úklid (Navíc)', (s, d) => s.c['e-prvni'].done.uklid === d],
-                ['navic', '[data-need="zima"][data-item="sala"]', 'šála (Navíc, zima)', (s, d) => s.c['e-prvni'].done.zima === d],
+                ['uklid', '[data-need="uklid"]', 'úklid', (s, d) => s.c['e-prvni'].done.uklid === d],
+                ['zima', '[data-need="zima"][data-item="sala"]', 'šála (zima)', (s, d) => s.c['e-prvni'].done.zima === d],
                 ['posily', '[data-item="zlaty-pamlsek"]', 'Zlatý pamlsek', (s, d) => s.c['e-prvni'].boost.includes(d)]
             ];
             for (const [tabId, extra, label, check] of steps) {
@@ -2080,9 +2082,9 @@ test('Hnízdo: věci z inventáře přetažením, stránky lesa, hýlek, pohrát
                 await waitNest(tab, check, /\(s, a\)/.test(String(check)) ? { d: today, h: act.h || 0, p: act.p || 0 } : today, label);
                 if (await tab.$('#dialog-overlay')) await closeDialog(tab);
             }
-            // Babička sova (záložka Navíc, přání hráče 11. 12. 2026): přetažení otevře okno hlídání
-            await pickTab(tab, 'navic');
-            await dragCard(tab, client, useSel('navic', '[data-item="pomocnik-babicka-sova"]'), 'babička sova');
+            // Babička sova (záložka Hlídání): přetažení otevře okno hlídání
+            await pickTab(tab, 'hlidani');
+            await dragCard(tab, client, useSel('hlidani', '[data-item="pomocnik-babicka-sova"]'), 'babička sova');
             await tab.waitForSelector('#dialog-overlay', { timeout: 3000 });
             await closeDialog(tab);
             // Materiál na stavbu se na tvora netáhne (v inventáři péče není)
@@ -2165,7 +2167,7 @@ test('Hnízdo: věci z inventáře přetažením, stránky lesa, hýlek, pohrát
         assert.equal(await tab.$('#dialog-overlay'), null, 'žádné okno o nemoci');
         assert.equal(await tab.$('[data-nest-sick]'), null, 'vejce nemá rýmu');
         assert.equal(await tab.$('[data-action="nest-tab"][data-tab="leky"]'), null, 'vejce nemá záložku Léky');
-        assert.ok(await tab.$('[data-action="nest-tab"][data-tab="posily"]'), 'posilovače zůstanou');
+        assert.equal(await tab.$('[data-action="nest-tab"][data-tab="posily"]'), null, 'bez teplého kamene není ani záložka Posílit');
         assert.match(await tab.textContent('[data-nest-warning]'), /Vejce dlouho nikdo nezahřál/);
         await assertFits(tab, 'Vejce bez tepla');
         assert.deepEqual(problems, []);
@@ -2322,7 +2324,7 @@ test('Hnízdo: věci z inventáře přetažením, stránky lesa, hýlek, pohrát
         await tab.click('#nest-row');
         await pickTab(tab, 'odpocinek');
         await tab.waitForSelector('[data-nest-inv][data-tab="odpocinek"] [data-nest-empty-tab]');
-        assert.match(await tab.textContent('[data-nest-empty-tab]'), /První uspání za den potřebuje lampičku nebo polštářek\. Je v denním balíčku za Kvíz dne i v Tržnici\./);
+        assert.match(await tab.textContent('[data-nest-empty-tab]'), /První uspání za den potřebuje lampičku nebo polštářek\. Dává je Kvíz dne\./);
         assert.equal(await tab.$('[data-nest-panel] [data-action="nest-use"]'), null, 'zdarma to poprvé nejde');
         await assertFits(tab, 'Uspat bez lampičky');
         await tab.click('[data-nest-panel] [data-action="nest-buy-item"][data-item="lampicka"]');
@@ -2391,20 +2393,26 @@ test('Hnízdo: věci z inventáře přetažením, stránky lesa, hýlek, pohrát
             await tab.click('#nest-row');
             await tab.waitForSelector('[data-nest-screen="nest"] [data-nest-inv]');
             assert.equal(await tab.$('[data-action="nest-items"]'), null, 'košík Zásoba na scéně už není');
-            const tabs = await tab.$$eval('[data-action="nest-tab"]', els => els.map(el => ({ id: el.dataset.tab, text: el.textContent.trim().replace(/\s+/g, ' '), bar: Boolean(el.querySelector('.hn-track .hn-fill[data-fill]')), count: (el.querySelector('[data-tab-count]') || {}).textContent || '', on: el.getAttribute('aria-selected'), role: el.getAttribute('role') })));
-            // (od verze 6 je miska s vodou pátá potřeba se zeleným ukazatelem; Navíc = učení, úklid, v zimě teplo; počet podle toho, co dnes čeká)
-            assert.deepEqual(tabs.map(x => x.id), ['hlad', 'cistota', 'nalada', 'odpocinek', 'voda', 'navic', 'leky', 'posily']);
-            assert.deepEqual(tabs.map(x => x.text.replace(/\d+$/, '').trim()), ['Nakrmit', 'Vykoupat', 'Pohrát', 'Uspat', 'Napojit', 'Navíc', 'Léky', 'Posilovače']);
-            assert.deepEqual(tabs.map(x => x.bar), [true, true, true, true, true, false, false, false], 'potřeby mají ukazatel, Navíc, Léky a Posilovače počet');
-            assert.match(tabs[5].count, /^[1-3]$/, 'potřeby navíc, které dnes čekají');
-            assert.deepEqual(tabs.map(x => x.count).filter((x, i) => i !== 5), ['', '', '', '', '', '1', '1'], 'lékárnička, vitamíny (teplý kámen je jen pro vejce)');
-            assert.deepEqual(tabs.map(x => x.on), ['true', 'false', 'false', 'false', 'false', 'false', 'false', 'false'], 'výchozí: první nesplněná potřeba');
+            const tabs = await tab.$$eval('[data-action="nest-tab"]', els => els.map(el => ({ id: el.dataset.tab, text: el.textContent.trim().replace(/\s+/g, ' '), bar: Boolean(el.querySelector('.hn-track .hn-fill[data-fill]')), low: el.classList.contains('hn-dtab'), icon: (el.querySelector('img.hn-itab-pic') || { getAttribute: () => '' }).getAttribute('src').split('/').pop(), on: el.getAttribute('aria-selected'), role: el.getAttribute('role') })));
+            // Nahoře pět povinných potřeb se zeleným ukazatelem (Léky jen při nemoci), zespodu to, co má dnes smysl: úklid, učení, v zimě
+            // zahřátí, hlídání a posilovače, které hráč má (vitamíny; teplý kámen je jen pro vejce). Na záložkách nejsou žádná čísla
+            const top = tabs.filter(x => !x.low);
+            const low = tabs.filter(x => x.low);
+            assert.deepEqual(top.map(x => x.id), ['hlad', 'cistota', 'nalada', 'odpocinek', 'voda']);
+            assert.deepEqual(top.map(x => x.text), ['Nakrmit', 'Vykoupat', 'Pohrát', 'Uspat', 'Napojit']);
+            const LOW = { uklid: 'Uklidit', uceni: 'Učit se', zima: 'Zahřát', hlidani: 'Hlídání', posily: 'Posílit' };
+            assert.deepEqual(low.map(x => x.id), Object.keys(LOW).filter(id => low.some(x => x.id === id)), 'spodní záložky ve stálém pořadí');
+            for (const id of ['zima', 'hlidani', 'posily']) assert.ok(low.some(x => x.id === id), `spodní záložka ${id}`);
+            assert.deepEqual(low.map(x => x.text), low.map(x => LOW[x.id]), 'jen názvy, žádná čísla');
+            assert.ok(top.every(x => x.bar) && low.every(x => !x.bar), 'ukazatel mají jen potřeby');
+            assert.deepEqual(tabs.map(x => x.icon), tabs.map(x => `zalozka-${x.id}.webp`), 'každá záložka má vlastní malovanou ikonku');
+            assert.deepEqual(tabs.filter(x => x.on === 'true').map(x => x.id), ['hlad'], 'výchozí: první nesplněná potřeba');
             assert.ok(tabs.every(x => x.role === 'tab'));
             assert.match(await tab.textContent('[data-nest-count]'), /0\/5/);
             // Karty: obrázek, název, počet, účinek, rámeček podle vzácnosti
             assert.deepEqual(await tab.$$eval('[data-nest-cards] > button', els => els.map(el => el.dataset.item)), ['brouci', 'zizalky', 'mysi-susenka']);
             // Popisek jen to, co pomůže se rozhodnout (oddíl 20): obyčejné jídlo bez popisku, myší sušenka „Peříčko navíc“
-            assert.match(await tab.textContent(cardSel('brouci')), /2×\s*Miska s brouky/);
+            assert.match((await tab.textContent(cardSel('brouci'))).replace(/\s+/g, ' ').trim(), /^2× Miska s brouky$/);
             assert.equal(await tab.$(`${cardSel('brouci')} .hn-card-fx`), null);
             assert.match(await tab.textContent(cardSel('mysi-susenka')), /Peříčko navíc/);
             assert.doesNotMatch(await tab.textContent('[data-nest-cards]'), /\+1|=/, 'bez rovnic a „+1“');
@@ -2419,7 +2427,7 @@ test('Hnízdo: věci z inventáře přetažením, stránky lesa, hýlek, pohrát
             await tab.$eval('[data-nest-cards]', el => { el.scrollLeft = el.scrollWidth; });
             await assertFits(tab, `Pohrát s posunutými kartami ${viewport.width} ${colorScheme}`);
             assert.equal(await tab.getAttribute(tabSel('nalada'), 'aria-selected'), 'true');
-            // Posilovače: jen vitamíny (vzácné, zlatý rámeček); teplý kámen u sovičky není, babička sova je v Navíc (přání hráče 11. 12. 2026)
+            // Posílit: jen vitamíny (vzácné, zlatý rámeček); teplý kámen u sovičky není, babička sova má vlastní záložku Hlídání
             await pickTab(tab, 'posily');
             // Za posilovači karta K čemu jsou (přání hráče 10. 12. 2026): klepnutí řekne, co posilovač udělá
             assert.deepEqual(await tab.$$eval('[data-nest-cards] > button', els => els.map(el => [el.dataset.item, el.dataset.kind])), [['vitaminy', 'boost'], ['', 'info']]);
@@ -2435,27 +2443,27 @@ test('Hnízdo: věci z inventáře přetažením, stránky lesa, hýlek, pohrát
             // Karta K čemu jsou jen do prvního klepnutí (přání hráče 11. 12. 2026): pak zmizí natrvalo (stav Hnízda nap.posilovace)
             await tab.waitForSelector('[data-nest-cards] [data-card-how]', { state: 'detached' });
             assert.match((await nestState(tab)).nap.posilovace, /^\d{4}-\d{2}-\d{2}$/);
-            await pickTab(tab, 'leky');
+            await pickTab(tab, 'hlad');
             await pickTab(tab, 'posily');
             assert.deepEqual(await tab.$$eval('[data-nest-cards] > button', els => els.map(el => el.dataset.kind)), ['boost'], 'K čemu jsou se už nevrátí');
-            // Navíc: za potřebami navíc karta babičky sovy (hlídání zdarma 2×), do odznaku Navíc se nepočítá
-            const navicCount = await tab.textContent('[data-action="nest-tab"][data-tab="navic"] [data-tab-count]');
-            await pickTab(tab, 'navic');
-            const navic = await tab.$$eval('[data-nest-cards] > button', els => els.map(el => [el.dataset.item, el.dataset.kind]));
-            assert.deepEqual(navic[navic.length - 1], ['pomocnik-babicka-sova', 'sit'], 'babička sova je poslední karta v Navíc');
-            assert.equal(String(navic.filter(([, kind]) => kind !== 'sit' && kind !== 'info').length), navicCount, 'odznak Navíc počítá jen potřeby navíc');
+            // Hlídání: karta babičky sovy (hlídání zdarma 2×), vedle ní věta, k čemu je
+            await pickTab(tab, 'hlidani');
+            assert.deepEqual(await tab.$$eval('[data-nest-cards] > button', els => els.map(el => [el.dataset.item, el.dataset.kind])), [['pomocnik-babicka-sova', 'sit']]);
+            assert.match((await tab.textContent('[data-nest-tab-note]')).replace(/\u00a0/g, ' '), /^Když nebudeš hrát, postará se o hnízdo\.$/);
             assert.match(await tab.textContent(cardSel('pomocnik-babicka-sova')), /2× zdarma/);
             assert.match(await tab.getAttribute(cardSel('pomocnik-babicka-sova'), 'aria-label'), /Hlídání zdarma ještě 2×, hlídá až 14 dní/);
-            // Léky bez nemoci: lékárnička jde vidět, ale teď ji podat nejde
-            await pickTab(tab, 'leky');
-            assert.equal(await tab.getAttribute(cardSel('lekarnicka'), 'data-ready'), '0');
-            assert.match(await tab.textContent(cardSel('lekarnicka')), /Na každou nemoc/);
-            await shot(tab, `inventar-leky-${viewport.width}-${colorScheme}`);
+            // Zahřát (zima): odměna je napsaná slovy vedle karty, ne číslem na záložce
+            await pickTab(tab, 'zima');
+            assert.match((await tab.textContent('[data-nest-tab-note]')).replace(/\u00a0/g, ' '), /^Dostaneš 1 peříčko\./);
+            await shot(tab, `inventar-zima-${viewport.width}-${colorScheme}`);
+            // Léky bez nemoci záložku nemají, lékárnička je v Zásobě (Víc)
+            assert.equal(await tab.$(tabSel('leky')), null);
             // Vánoční krmítko: stejný inventář pro hýlka
             await tab.click('[data-action="nest-switch"]');
             await tab.waitForSelector('#nest-krmitko [data-nest-inv][data-tab="hlad"]');
             assert.equal(await tab.$('#nest-krmitko [data-action="nest-items"]'), null);
-            assert.equal(await tab.$$eval('#nest-krmitko [data-action="nest-tab"]', els => els.length), 8, 'i s miskou s vodou a Navíc');
+            assert.equal(await tab.$$eval('#nest-krmitko [data-action="nest-tab"][data-need]', els => els.length), 5, 'i s miskou s vodou');
+            assert.ok(await tab.$('#nest-krmitko .hn-dtab[data-tab="hlidani"]'), 'spodní záložky i v krmítku');
             await assertFits(tab, `Krmítko s inventářem ${viewport.width} ${colorScheme}`);
             // Víc: Zásoba zůstala jako přehled (bez Použít), s vysvětlením, kde se věci používají
             await tab.click('#nest-krmitko [data-action="nest-menu"]');
@@ -2471,7 +2479,7 @@ test('Hnízdo: věci z inventáře přetažením, stránky lesa, hýlek, pohrát
     });
 
     // Péče přetažením (přání hráče 30. 11.): karta z inventáře jde přetáhnout na tvora jako lék, posilovače a babička sova taky
-    await t.test('přetažení karty: krmení na tvora, mimo tvora se vrátí, posilovač ze záložky Posilovače, babička sova z Navíc, teplý kámen na vejce', async () => {
+    await t.test('přetažení karty: krmení na tvora, mimo tvora se vrátí, posilovač ze záložky Posílit, babička sova z Hlídání, teplý kámen na vejce', async () => {
         const state = seeded({ items: { brouci: 2, vitaminy: 1, 'pomocnik-babicka-sova': 1 } });
         state.v = Nest.VERSION;
         state.g['mig3|spanek'] = { d: ago(2), i: {} };
@@ -2514,7 +2522,7 @@ test('Hnízdo: věci z inventáře přetažením, stránky lesa, hýlek, pohrát
         assert.equal(s.c['e-prvni'].done.hlad, day, 'nakrmeno');
         assert.equal(Nest.balance(s).items.brouci, 1, 'spotřeboval se jeden kus');
         assert.equal(s.c['e-prvni'].pet, '', 'puštění nad tvorem ho nepohladí');
-        // Posilovač přetažením ze záložky Posilovače
+        // Posilovač přetažením ze záložky Posílit
         await tab.waitForTimeout(600);
         await pickTab(tab, 'posily');
         h = await handleAt(tab, 'vitaminy');
@@ -2527,12 +2535,12 @@ test('Hnízdo: věci z inventáře přetažením, stránky lesa, hýlek, pohrát
         s = await nestState(tab);
         assert.equal(Nest.balance(s).items.vitaminy, undefined, 'vitamíny se spotřebovaly');
         assert.match(await tab.textContent('#toast'), /povyrostla o den|povyrostla o den/);
-        // Babička sova přetažením ze záložky Navíc: otevře hlídání (s potvrzením)
+        assert.equal(await tab.$(tabSel('posily')), null, 'poslední posilovač pryč, záložka Posílit taky');
+        // Nápověda Táhni na sovičku už po prvním přetažení není potřeba, místo ní co dnes poroste
+        assert.equal(await tab.$('[data-nest-drag-hint]'), null, 'nápověda k přetažení jen do prvního přetažení');
+        // Babička sova přetažením ze záložky Hlídání: otevře hlídání (s potvrzením)
         await tab.waitForTimeout(600);
-        await pickTab(tab, 'navic');
-        // Babička je za potřebami navíc, na úzkém telefonu řádek karet posunout (posouvá se uvnitř police)
-        await tab.$eval('[data-nest-cards] [data-care-drag="pomocnik-babicka-sova"]', el => el.scrollIntoView({ block: 'nearest', inline: 'nearest' }));
-        await tab.waitForTimeout(300);
+        await pickTab(tab, 'hlidani');
         h = await handleAt(tab, 'pomocnik-babicka-sova');
         o2 = await creatureAt(tab);
         await tab.mouse.move(h.x, h.y);
@@ -2623,22 +2631,28 @@ test('Hnízdo: věci z inventáře přetažením, stránky lesa, hýlek, pohrát
     // Inventář s léky (nemoc) se vejde bez posouvání, scéna zůstane velká, záložky ani karty nic neuříznou (světlý i tmavý režim)
     for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 360, height: 640 }, 'dark'], [{ width: 390, height: 780 }, 'light'], [{ width: 390, height: 780 }, 'dark']]) {
         await t.test(`inventář se vejde: ${viewport.width}×${viewport.height} ${colorScheme}`, async () => {
-            const { context, tab, problems } = await openSick({ viewport, colorScheme, items: { 'bylinkovy-caj': 1, lekarnicka: 1, 'caj-s-medem': 2, decka: 1, 'pomocnik-babicka-sova': 1 } });
-            for (const id of ['leky', 'hlad', 'navic', 'posily']) {
+            const { context, tab, problems } = await openSick({ viewport, colorScheme, uklid: ago(5), items: { 'bylinkovy-caj': 1, lekarnicka: 1, 'caj-s-medem': 2, decka: 1, 'pomocnik-babicka-sova': 1, vitaminy: 1 } });
+            for (const id of ['leky', 'hlad', 'uklid', 'uceni', 'hlidani', 'posily']) {
                 if (id !== 'leky') await pickTab(tab, id);
                 await assertFits(tab, `Hnízdo, záložka ${id} ${viewport.width} ${colorScheme}`);
                 const box = await tab.evaluate(() => {
                     const stage = document.querySelector('[data-nest-stage]').getBoundingClientRect();
-                    // Karty a výzva nic neořežou; u záložek se měří popisek (odznak s počtem smí přečnívat přes roh)
+                    // Karty a výzva nic neořežou; u záložek se měří popisek (pečeť hotové smí přečnívat přes roh)
                     const out = (a, b) => a.left < b.left - 1 || a.right > b.right + 1 || a.top < b.top - 1 || a.bottom > b.bottom + 1;
-                    const cut = [...[...document.querySelectorAll('[data-nest-cards] > button, [data-nest-empty-tab]')].filter(el => el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1),
+                    const cut = [...[...document.querySelectorAll('[data-nest-cards] > button, [data-nest-empty-tab], [data-nest-tab-note]')].filter(el => el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1),
                         ...[...document.querySelectorAll('[data-action="nest-tab"]')].filter(el => out(el.querySelector('span').getBoundingClientRect(), el.getBoundingClientRect()))].map(el => el.textContent.trim().replace(/\s+/g, ' '));
-                    const tabs = [...document.querySelectorAll('[data-action="nest-tab"]')].map(el => el.getBoundingClientRect());
-                    return { stage: stage.height, cut, tabsRow: Math.max(...tabs.map(r => r.top)) - Math.min(...tabs.map(r => r.top)), inside: tabs.every(r => r.left >= 0 && r.right <= innerWidth) };
+                    // Dvě řady záložek, každá v jednom řádku: horní nad policí, spodní pod ní (vybraná smí být o 2 px blíž k polici)
+                    const row = (sel) => { const all = [...document.querySelectorAll(sel)].map(el => el.getBoundingClientRect()); return { n: all.length, off: Math.max(...all.map(r => r.top)) - Math.min(...all.map(r => r.top)), top: Math.min(...all.map(r => r.top)), bottom: Math.max(...all.map(r => r.bottom)), inside: all.every(r => r.left >= 0 && r.right <= innerWidth) }; };
+                    const top = row('.hn-itab');
+                    const low = row('.hn-dtab');
+                    const panel = document.querySelector('[data-nest-panel]').getBoundingClientRect();
+                    return { stage: stage.height, cut, top, low, around: top.top < panel.top && low.bottom > panel.bottom && low.top >= panel.bottom - 3 };
                 });
                 assert.ok(box.stage >= viewport.height * 0.38, `scéna s tvorem zůstane velká: ${box.stage}`);
                 assert.deepEqual(box.cut, [], 'nic se neuřízne');
-                assert.ok(box.tabsRow <= 1 && box.inside, `záložky v jednom řádku: ${JSON.stringify(box)}`);
+                assert.ok(box.top.off <= 1 && box.low.off <= 2.5 && box.top.inside && box.low.inside, `každá řada záložek v jednom řádku: ${JSON.stringify(box)}`);
+                assert.ok(box.around, `povinné záložky nad policí, nepovinné pod ní: ${JSON.stringify(box)}`);
+                assert.equal(box.top.n, 6, 'Léky a pět potřeb');
             }
             await shot(tab, `hnizdo-inventar-${viewport.width}-${colorScheme}`);
             assert.deepEqual(problems, []);

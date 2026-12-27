@@ -28,10 +28,10 @@
         if (item.deco) parts.push('Ozdobu umístíš v Hnízdě pod tlačítkem Víc, Výzdoba.');
         return parts.join(' ');
     };
-    // Záložka inventáře pod scénou, kde se věc používá: potřeba, potřeba navíc (Navíc), lék (Léky), posilovač (Posilovače)
+    // Záložka pod scénou, kde se věc používá (nest-zalozky-ui.js): potřeba, potřeba navíc, lék (Léky), posilovač (Posílit)
     const tabOf = (Nest, item) => {
         if (item.need && Nest.NEEDS[item.need]) return item.need;
-        if (item.need && Nest.EXTRA_NEEDS[item.need]) return 'navic';
+        if (item.need && Nest.EXTRA_NEEDS[item.need]) return item.need;
         if (item.cure) return 'leky';
         if (item.boost) return 'posily';
         return '';
@@ -59,7 +59,7 @@
         const { BTN, BTN_SOFT, deps, esc, feather, img, load, Nest, plural, today, dialog } = ctx;
         const step = (key, reopen) => { if (ctx.step) ctx.step(key, reopen); };
         // Zásoba ve Víc: přehled všeho, co hráč má (i věcí, jejichž záložka teď není vidět, třeba krmení u vejce). Každá věc je
-        // tlačítko, které ukáže okno věci (openItem); používají se v inventáři pod scénou (záložky potřeb, Léky, Posilovače)
+        // tlačítko, které ukáže okno věci (openItem); používají se v inventáři pod scénou (záložky potřeb, Léky, Posílit)
         const openItems = () => {
             const state = load();
             const bal = Nest.balance(state);

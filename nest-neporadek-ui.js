@@ -120,7 +120,7 @@
         y: BASE_Y + DomovyUi.bedY(place) + Math.round(DomovyUi.bedPx(place) * 0.74), x: DomovyUi.bedX(place), art: 'skala',
         name: 'Uklidit', tool: BROOM, done: 'Všude je zase čisto.'
     };
-    // Karta v záložce Navíc: název a nástroj podle místa
+    // Karta v záložce Uklidit: název a nástroj podle místa
     const messCard = (place) => { const p = messPlace(place); return { name: p.name, art: p.tool }; };
     const messDone = (place) => messPlace(place).done;
 

@@ -139,17 +139,13 @@ test('Hnízdo oddíl 42: průvodce při první návštěvě', { skip: !chromium 
             await tab.click('#nest-pruvodce [data-guide-next]');
             await tab.waitForSelector('#nest-pruvodce', { state: 'detached' });
             if (viewport.width === 360) await shot(tab, `zahlavi-burza-${colorScheme}`);
-            // Babička sova v záložce Navíc (přání hráče 11. 12. 2026): poslední karta, akce hlídání
-            await tab.click('[data-action="nest-tab"][data-tab="navic"]');
-            await tab.waitForSelector('[data-nest-inv][data-tab="navic"] [data-nest-cards] [data-kind="sit"][data-item="pomocnik-babicka-sova"]');
-            assert.equal(await tab.$('[data-nest-inv] [data-action="nest-tab"][data-tab="posily"] [data-tab-count]'), null, 'Posilovače bez babičky nemají počet');
-            await tab.$eval('[data-nest-cards] [data-item="pomocnik-babicka-sova"]', el => el.scrollIntoView({ block: 'nearest', inline: 'nearest' }));
+            // Babička sova v záložce Hlídání zespodu police, akce hlídání
+            await tab.click('[data-action="nest-tab"][data-tab="hlidani"]');
+            await tab.waitForSelector('[data-nest-inv][data-tab="hlidani"] [data-nest-cards] [data-kind="sit"][data-item="pomocnik-babicka-sova"]');
             await tab.waitForTimeout(400);
-            if (viewport.width === 360) await shot(tab, `navic-babicka-${colorScheme}`);
-            // Prázdné Posilovače: vysvětlení textem zůstává, babička tu není
-            await tab.click('[data-action="nest-tab"][data-tab="posily"]');
-            await tab.waitForSelector('[data-nest-inv][data-tab="posily"] [data-nest-empty-tab]');
-            assert.match(await tab.textContent('[data-nest-empty-tab]'), /Posilovač přidá mláděti den růstu/);
+            if (viewport.width === 360) await shot(tab, `hlidani-babicka-${colorScheme}`);
+            // Bez posilovačů záložka Posílit není (dole je jen to, co má smysl)
+            assert.equal(await tab.$('[data-action="nest-tab"][data-tab="posily"]'), null);
             // Podruhé (po novém načtení, jiný den) už ne
             await tab.clock.setSystemTime(new Date(`${Nest.addDays(DAY, 1)}T10:00:00Z`));
             await tab.goto(`${origin}/`);

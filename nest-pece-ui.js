@@ -17,7 +17,7 @@
     const UdalostiUi = typeof module === 'object' && module.exports ? require('./nest-udalosti-ui.js') : root.MudrlantNestUdalostiUi;
     const create = (ctx) => {
         const {
-            adultWord, ART, BTN, BTN_SOFT, calm, cap, CARE_FX, deps, dialog, esc, EXTRA_FX, EXTRA_TAB, feather, fem, here, hereId, img, kindWord,
+            adultWord, ART, BTN, BTN_SOFT, calm, cap, CARE_FX, deps, dialog, esc, EXTRA_FX, feather, fem, here, hereId, img, kindWord,
             load, neporadek, Nest, now, openSit, plural, root, save, say, Skills, sound, TalentUi, thumb, toast, today, useBoost, open, openReveal, render, revealCards
         } = ctx;
         // Barva se ustálila (dospělý super vzácný tvor): věta do okna Dospělost
@@ -37,7 +37,7 @@
             // Nové pravidlo uspání (verze 3): jednou krátká zpráva, s jiným oknem jako věta navíc
             const sleepNews = events.some(e => e.kind === 'sleep-items') ? 'Uspávání teď potřebuje lampičku nebo polštářek, Mudrlant ti dal oboje. Další uspání ten den je zdarma.' : '';
             // Zima (oddíl 22): Mudrlant jednou dal šálu, věta navíc nebo krátká zpráva
-            const scarfNews = events.some(e => e.kind === 'winter-scarf') ? 'Je zima. Mudrlant ti dal pletenou šálu: najdeš ji v záložce Navíc a nespotřebuje se.' : '';
+            const scarfNews = events.some(e => e.kind === 'winter-scarf') ? 'Je zima. Mudrlant ti dal pletenou šálu: najdeš ji dole v záložce Zahřát a nespotřebuje se.' : '';
             // Oddíl 23: dárek strážce hnízda podle talentu a nový obor (krátká zpráva, s jiným oknem jako věta navíc)
             const giftText = (e) => [...Object.entries(e.items).map(([item, n]) => `${Nest.ITEMS[item].name.toLowerCase()}${n > 1 ? ` ×${n}` : ''}`), ...(e.feathers ? [plural(e.feathers, 'peříčko', 'peříčka', 'peříček')] : [])].join(' a ');
             const skillNews = [
@@ -278,7 +278,8 @@
             save(result.state);
             sound('nest');
             const v = Nest.creatureView(result.state, hereId(result.state), today());
-            if (ctx.invTab === EXTRA_TAB.id && v && !v.extras.some(extra => !extra.today)) ctx.invTab = '';
+            // Hotovo: police přejde na další nesplněnou potřebu (výchozí záložka)
+            if (ctx.invTab === need) ctx.invTab = '';
             ctx.justDone = need;
             const swept = need === 'uklid' ? neporadek.take(root()) : [];
             render();
@@ -370,7 +371,7 @@
                 if (!result.ok) { deps.showToast(result.reason); return; }
                 save(result.state);
                 sound('nest');
-                if (ctx.invTab === EXTRA_TAB.id) ctx.invTab = '';
+                if (ctx.invTab === 'uceni') ctx.invTab = '';
                 ctx.justDone = 'uceni';
                 render();
                 ctx.justDone = '';
@@ -1163,6 +1164,9 @@
                 ghost.remove();
                 lookUp(el, false);
                 if (stage) stage.classList.remove('hn-cure-aiming', 'hn-cure-hover');
+                // První přetažení: nápověda Táhni na mládě už není potřeba (Nest.dragHintFor)
+                const seen = Nest.seeHint(load(), 'tazeni', today());
+                if (seen.ok) save(seen.state);
                 if (d.need === 'cure') giveCure(d.item, true);
                 else if (d.need === 'boost') useBoost(d.item);
                 else if (d.need === 'sit') openSit();

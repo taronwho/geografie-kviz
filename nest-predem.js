@@ -24,12 +24,14 @@
     const TODS = ['den', 'soumrak', 'noc'];
 
     // Společné obrázky oken Hnízda (icons/hnizdo/<jméno>.webp). Úplnost malých skupin hlídá tests/nest-predem.test.js: nový soubor
-    // ikona-*, album-*, atlas-*, burza-*, ozdoba-*, textura-*, balicek-*, denni-*, pericko*, pericka-* patří sem.
+    // ikona-*, zalozka-*, album-*, atlas-*, burza-*, ozdoba-*, textura-*, balicek-*, denni-*, pericko*, pericka-* patří sem.
     const COMMON = [
         'pericko', 'pericka-hromadka', 'textura-pergamen', 'textura-drevo', 'textura-mech', 'denni-balicek',
         'ikona-hnizdo', 'ikona-trznice', 'ikona-sklad', 'ikona-album', 'ikona-vyzdoba', 'ikona-fotak', 'ikona-partak-strazce', 'ikona-pouto',
         'ikona-za-partaka', 'ikona-za-strazce', 'ikona-prestehovat', 'ikona-do-lesa', 'ikona-do-hnizda', 'ikona-talent', 'ikona-moudrost',
         'ikona-odvaha', 'ikona-hravost', 'prechod-kmen', 'pomocnik-babicka-sova', 'mudrlant-vejce', 'darek-od-sovy',
+        'zalozka-hlad', 'zalozka-cistota', 'zalozka-nalada', 'zalozka-odpocinek', 'zalozka-voda', 'zalozka-olej', 'zalozka-teplo', 'zalozka-leky',
+        'zalozka-uklid', 'zalozka-uceni', 'zalozka-zima', 'zalozka-domov', 'zalozka-hlidani', 'zalozka-posily',
         'album-list', 'album-roh', 'album-krouzky', 'album-erb', 'ozdoba-list', 'ozdoba-vetvicka',
         'burza-trziste', 'burza-nabidky', 'burza-moje', 'burza-kamaradi', 'burza-historie', 'burza-drazba', 'burza-cena', 'burza-pecet',
         'balicek-obal', 'balicek-obal-maska', 'atlas-mech', 'atlas-samet', 'atlas-trava'

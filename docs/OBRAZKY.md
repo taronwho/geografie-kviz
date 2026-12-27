@@ -128,3 +128,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [119. Hnízdo – malovaná pozadí Neuvěřitelně vzácných karet: vesmírné styly tvorů a dva styly vajec přes Gemini (č. 4990–4996)](obrazky/119-karty-vesmir.md)
 - [120. Hnízdo – jednorožec se zvednutou nohou, bez generování](obrazky/120-jednorozec-noha.md)
 - [121. Hnízdo – Zátoka u jezera: skalní tůňka pro Lochnesku přes Gemini (č. 4997)](obrazky/121-lochneska-tunka.md)
+- [122. Hnízdo – ikonky záložek péče přes Gemini (č. 4998)](obrazky/122-ikonky-zalozek.md)
