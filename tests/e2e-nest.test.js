@@ -2350,7 +2350,7 @@ test('Hnízdo: věci z inventáře přetažením, stránky lesa, hýlek, pohrát
     // vrstva očí z tažení (lookUp) zůstala viditelná. Spící tvor nad věcí jen pootevře jedno oko a po puštění oči zase zavře.
     await t.test('spící tvor: věc přetažením pootevře jedno oko, po puštění zůstanou oči zavřené', async () => {
         const state = seeded({ growth: 20, v: Nest.VERSION });
-        state.c['e-prvni'].done = { hlad: day, cistota: day, nalada: day, odpocinek: day, voda: day };
+        state.c['e-prvni'].done = { hlad: day, cistota: day, nalada: day, odpocinek: day, voda: day, uklid: ago(1) };
         const { context, tab, problems } = await open({ reducedMotion: 'no-preference', time: new Date(`${day}T11:20:00+01:00`), entries: withNest(state) });
         await tab.click('#nest-row');
         const owl = '[data-nest-stage] [data-nest-creature]';

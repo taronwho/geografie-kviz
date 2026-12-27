@@ -138,3 +138,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [127. Kvíz dne a Dnešní otázky jen ze známých věcí, bez opakování (od 28. 12. 2026)](sovicka/127-kviz-dne-zname-veci.md)
 - [128. Učení tvora: vlastní sada otázek, bez čekání (27. 12. 2026)](sovicka/128-uceni-otazky.md)
 - [129. Spodní lišta u Hádej a Na mapě nemizí (27. 12. 2026)](sovicka/129-spodni-lista-hry.md)
+- [130. Návrhy k rozhodnutí: přehlednější péče, výchova a karta v duelu, božská vejce (27. 12. 2026, nepostaveno)](sovicka/130-navrhy-pece-vychova-bozska-vejce.md)
