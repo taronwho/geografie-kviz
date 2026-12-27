@@ -5106,7 +5106,8 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 /* Dárek na zvolený čas má řádek navíc a po odeslání zprávu na dva řádky: na nízkém telefonu se skládačka o kousek stáhne */
 @media (max-height: 759px) {
     [data-mudrlant][data-mudr-tight] { gap: 0.25rem; }
-    [data-mudr-tight] .hn-slots { --slot-h: 3.2rem; }
+    [data-mudr-tight] .hn-slots { --slot-h: 3rem; --slot-pic: 2.6rem; }
+    [data-mudr-tight] .hn-slot-row { min-height: 2.125rem; }
 }
 @media (min-height: 760px) {
     /* Obrázek roste jen s šířkou telefonu, na 360 px by jinak na jméno zbylo málo místa */
