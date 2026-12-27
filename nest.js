@@ -4264,7 +4264,7 @@
     });
     // Oddíl 137: přání dne (nest-prani-dne.js)
     const { PRANI_DNE_F, PRANI_DNE_KINDS, carePraniDne, cleanPraniDne, dropPraniDne, mergePraniDne, petPraniDne, praniDne, settlePraniDne, shiftPraniDne, splnPraniDne } = PraniDne.create({
-        addDays, balance, clone, ensureSeed, fail, fitsSpecies, grant, has, hash, HOMES, ID, inBase, inSit, isAdult, isDay, isMasc, isObject, itemTeaches, ITEMS,
+        addDays, balance, clone, ensureSeed, fail, fitsSpecies, grant, has, hash, HOMES, ID, inBase, inSit, isAdult, isDay, isMasc, isObject, isWaterSp, itemTeaches, ITEMS,
         maxDay, needsOf, phaseOf, rand, sickList, vychovaOf
     });
     // Oddíl 138: vitrína nálezů (nest-nalezy.js)

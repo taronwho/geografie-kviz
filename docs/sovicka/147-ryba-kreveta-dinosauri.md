@@ -86,6 +86,15 @@ vzduch a sedí jako ostatní.
   hra trvá průměrně 7,8 tahu.
 - Verze katalogu zůstala 3, takže rozehrané hry pokračují. Server si pravidla bere ze stránky, funkce se znovu nenasazuje.
 
+### Jídlo a Přání dne
+
+- **Co jedí** (`nest-predmety.js`, oddíl 138): triceratops, stegosaurus a brachiosaurus jsou přísní býložravci, archaeopteryx lovec bez rostlin.
+  Kapr koi a krevetka jedí obojí, i ve skutečnosti.
+- **Druhé oblíbené jídlo** (`FAVS2`) jen tam, kde to potvrzují zdroje: triceratops hrozny (příbuzní vinné révy rostli už za jeho dob),
+  archaeopteryx kobylky (zkameněly ve stejném vápenci), kapr koi larvy (vybírá je z bahna). Stegosaurus, brachiosaurus a krevetka druhé nemají,
+  nic z nových jídel na ně doopravdy nesedí.
+- **Přání dne** (oddíl 137): kdo dýchá pod vodou, si místo procházky přeje výlet pod hladinou.
+
 ### Server
 
 Schéma 122 a `supabase/aktualizace-121-na-122.sql`: katalog Hnízda (`nest_admin_catalog`: druhy, vejce, přírodní vejce) a domov `tun`
@@ -107,6 +116,10 @@ Každá zajímavost je ověřená ve dvou nezávislých zdrojích.
 
 - **Délka brachiosaura:** 22 metrů a 46,9 tuny i v okruhu Biologie (dřív 30 metrů a 58 tun), v denních hrách od 1. 1. 2027 (oddíl 127).
 - **Latinské jméno kapra koi:** zdroje se rozcházejí mezi *Cyprinus rubrofuscus* a *Cyprinus carpio*, hra používá první.
+- **Výlety pod hladinou a druhá jídla:** kapr a bahno (scholarworks.wm.edu, marylandbiodiversity.com), semínka révy (floridamuseum.ufl.edu, nsf.gov),
+  kobylky v solnhofenském vápenci (orthoptera.speciesfile.org, Ponomarenko 1985), škeble (fws.gov), plovatka (Biological Bulletin 2008, MIT), vodouch
+  a potápník (National Geographic, uwm.edu), leknín (J. Exp. Bot. 1986, usgs.gov), úhoř (utmsi.utexas.edu, WWF), šupina a víčka ryb (fisheries.noaa.gov),
+  zvuk a červené světlo (oceanexplorer.noaa.gov, manoa.hawaii.edu), světlý kruh (en.wikipedia.org/wiki/Snell's_window, optics.arizona.edu).
 - **České jméno krevetky** *Neocaridina davidi* se v odborném zdroji nepodařilo ověřit, ve hře je proto obecně Krevetka sladkovodní.
 - **Velikost vajíček krevetky** (asi 1 mm) je z úryvků dvou studií, ne z celých článků.
 

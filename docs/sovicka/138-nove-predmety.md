@@ -18,11 +18,11 @@ Data jsou v `nest-predmety.js` (`ITEMS`, `FAVS2`, `GAME_ITEMS`, `SPECIES_ITEMS`)
 
 ### Kdo co jí
 
-Pole `not` = druhy, které věc nejedí. Schválně jen jasné případy: želva, husa a další přísní býložravci bez masa, ryb a hmyzu, tarantule, užovka, chobotnice a další lovci bez rostlin, robot jí dál jen olej. Ptáci a sovy ochutnají cokoli, stejně jako dnes semínka. Každý druh kromě robota má jídlo na útok i na výdrž, takže výchova jde vždy oběma směry (hlídá test). V potvrzení nákupu hra předem řekne, že tvor v hnízdě tuhle věc nejí.
+Pole `not` = druhy, které věc nejedí. Schválně jen jasné případy: želva, husa, triceratops, stegosaurus, brachiosaurus a další přísní býložravci bez masa, ryb a hmyzu, tarantule, užovka, chobotnice, archaeopteryx a další lovci bez rostlin, robot jí dál jen olej. Ptáci a sovy ochutnají cokoli, stejně jako dnes semínka. Každý druh kromě robota má jídlo na útok i na výdrž, takže výchova jde vždy oběma směry (hlídá test). V potvrzení nákupu hra předem řekne, že tvor v hnízdě tuhle věc nejí.
 
 ### Druhé oblíbené jídlo
 
-Dosavadní oblíbené věci (`FAVS`) se nemění nikomu. U 34 druhů, kde to sedí s přírodou, přibylo druhé jídlo z nových (`FAVS2`) s vlastní zajímavostí, třeba tučňák a sardinky nebo krkavec a sušené maso. Objev se pamatuje zvlášť (`c.fv.hlad2`), bonus za oblíbené je dál nejvýš jednou denně.
+Dosavadní oblíbené věci (`FAVS`) se nemění nikomu. U 37 druhů, kde to sedí s přírodou, přibylo druhé jídlo z nových (`FAVS2`) s vlastní zajímavostí, třeba tučňák a sardinky nebo krkavec a sušené maso. Objev se pamatuje zvlášť (`c.fv.hlad2`), bonus za oblíbené je dál nejvýš jednou denně.
 
 ### Zásoba a odměny
 

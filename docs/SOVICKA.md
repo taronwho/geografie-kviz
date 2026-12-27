@@ -154,4 +154,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [144. Ukázky stylů karet ve výběrech (27. 12. 2026)](sovicka/144-ukazky-karet.md)
 - [145. Přehled dne a obrázek 9 : 16 ke sdílení (27. 12. 2026)](sovicka/145-prehled-dne.md)
 - [146. Hádej, co jsem: jídlo a pití, ohlášení vyloučením (27. 12. 2026)](sovicka/146-hadej-co-jidlo.md)
-- [147. Kapr koi, krevetka a čtyři dinosauři, Podvodní zahrada (připraveno 27. 12. 2026, schéma 121, čeká na obrázky)](sovicka/147-ryba-kreveta-dinosauri.md)
+- [147. Kapr koi, krevetka a čtyři dinosauři, Podvodní zahrada (připraveno 27. 12. 2026, schéma 122, čeká na obrázky)](sovicka/147-ryba-kreveta-dinosauri.md)

@@ -87,6 +87,18 @@ test('poděkování a okno s příběhem: peříčka jen když opravdu přibyla'
     }
 });
 
+test('výlet pod hladinou má svůj název, obrázek a popis pro čtečku, pohádka pod vodou je stejná', () => {
+    const trip = Ui.bubbleHtml(wish({ kind: 'prochazka', item: '', voda: true }), 'Pírko');
+    assert.match(trip, /predmet-musle\.webp/);
+    assert.match(trip, /Klepni a vyražte spolu na výlet/);
+    assert.doesNotMatch(trip, /predmet-prochazka|jděte ven/);
+    const p = { kind: 'prochazka', voda: true, feathers: 2, thanks: 'Děkuju!', story: { id: 'x', title: '', text: 'U dna spala rybka.' } };
+    assert.equal(Ui.titleOf(p), 'Výlet pod hladinou');
+    assert.equal(Ui.titleOf({ ...p, voda: false }), 'Procházka');
+    assert.equal(Ui.titleOf({ ...p, kind: 'pohadka', story: { ...p.story, title: 'Papuč z Měsíce' } }), 'Papuč z Měsíce');
+    assert.match(Ui.bubbleHtml(wish({ kind: 'pohadka', item: '', voda: true }), 'Pírko'), /predmet-pohadka\.webp/);
+});
+
 test('přání nikde netlačí na čas a modul nesahá na inline styly', () => {
     const source = fs.readFileSync(path.join(__dirname, '../nest-prani-dne-ui.js'), 'utf8');
     assert.doesNotMatch(source, /style="|\.style\.(left|top|width|height)/);

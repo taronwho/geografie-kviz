@@ -5,6 +5,8 @@
 // - [v] [r] [o] = co se s hračkou dělá: sloveso, zvratné „si“ nebo „se“ a zbytek (hrát, si, s papírovým drakem).
 // Pravidla (hlídá tests/nest-prani-dne.test.js): hráč nemá v textech rod (ani „šli jsme“), nic nekončí třemi tečkami, texty nejmenují
 // žádného tvora ze hry (hráč ho ještě nemusel objevit), přání se vejde do bubliny (PRANI_MAX).
+// Kdo dýchá pod vodou (nest-skupiny.js isWaterSp), má výlet pod hladinou místo procházky: PRANI_VODA, DIKY_VODA, zážitky s kde: 'voda'
+// a hračky bez pole sucho.
 // Nové jídlo nebo hračka = řádek v TVARY. Id procházek a pohádek se ukládají u hráče (state.pdt), proto se nemění ani nepoužívají znovu.
 (function (root, factory) {
     const api = factory();
@@ -17,7 +19,7 @@
     const POHADKA_MAX = 380;
 
     // Tvary předmětů: c4 (dostat koho co), c6 (zdálo se mi o kom o čem), c7 (s kým s čím); hra = co se s hračkou dělá, když nejde
-    // jen „hrát si s“. Jídlo má všechny tři pády, hračka c4 a c7
+    // jen „hrát si s“. Jídlo má všechny tři pády, hračka c4 a c7. sucho = hračka do vody nepatří, tvor pod vodou si ji nepřeje
     const TVARY = {
         // Jídlo
         brouci: { c4: 'misku s brouky', c6: 'o misce s brouky', c7: 's miskou brouků' },
@@ -52,12 +54,12 @@
         bubliny: { c4: 'bubliny', c7: 's bublinami', hra: ['chytat', '', 'bubliny'] },
         'micek-z-peri': { c4: 'míček z peří', c7: 's míčkem z peří' },
         // Hračky, které teprve přibudou (oddíl 135.3)
-        houpacka: { c4: 'houpačku', c7: 's houpačkou', hra: ['houpat', 'se', 'na houpačce'] },
+        houpacka: { c4: 'houpačku', c7: 's houpačkou', hra: ['houpat', 'se', 'na houpačce'], sucho: true },
         tunel: { c4: 'tunel', c7: 's tunelem', hra: ['prolézat', '', 'tunelem'] },
-        'papirovy-drak': { c4: 'papírového draka', c7: 's papírovým drakem' },
+        'papirovy-drak': { c4: 'papírového draka', c7: 's papírovým drakem', sucho: true },
         'schovany-poklad': { c4: 'schovaný poklad', c7: 'se schovaným pokladem', hra: ['hledat', '', 'schovaný poklad'] },
         'duhovy-hranol': { c4: 'duhový hranol', c7: 's duhovým hranolem', hra: ['chytat', '', 'duhu z hranolu'] },
-        'pohadkova-knizka': { c4: 'pohádkovou knížku', c7: 's pohádkovou knížkou', hra: ['prohlížet', 'si', 'pohádkovou knížku'] },
+        'pohadkova-knizka': { c4: 'pohádkovou knížku', c7: 's pohádkovou knížkou', hra: ['prohlížet', 'si', 'pohádkovou knížku'], sucho: true },
         bubinek: { c4: 'bubínek', c7: 's bubínkem', hra: ['bubnovat', '', 'na bubínek'] },
         loutka: { c4: 'loutku', c7: 's loutkou' }
     };
@@ -121,6 +123,22 @@
             'Dnes mi drží všechno, jak má. Rychle, foť!'
         ]
     };
+    // Kdo dýchá pod vodou: místo procházky výlet pod hladinou, ostatní věty jsou stejné
+    const PRANI_VODA = {
+        prochazka: [
+            'Vezmeš mě dnes na výlet pod hladinou?',
+            '{Ráda|Rád} bych se dnes kousek {proplavala|proplaval}.',
+            'Co asi dnes najdeme u dna?',
+            'Dnes mě to táhne dál než obvykle. Vyrazíme spolu?',
+            'Proplaveme se dnes kousek?',
+            'Pod hladinou se něco děje. Půjdeme to prozkoumat?',
+            'Stačí mi jen jedno malé kolečko ve vodě.',
+            'Kam poplaveme dnes? Nechám to na tobě.'
+        ]
+    };
+    const DIKY_VODA = {
+        prochazka: ['Pod hladinou bylo krásně. Děkuju!', 'Tolik věcí za jeden výlet!', 'Tuhle cestu si budu pamatovat.']
+    };
     // Poděkování za splněné přání: pro všechny druhy a zvlášť podle druhu
     const DIKY = {
         vse: [
@@ -141,7 +159,7 @@
     const CHYBI = 'Tahle věc teď doma není. Nic se neděje, zítra přijde jiné přání.';
 
     // Procházky: t = zážitek s jedním skutečným údajem o přírodě u nás, m = měsíce (chybí = po celý rok), ne = druhy, na které nesedí
-    // (zatím žádný, zážitky sedí na kohokoli)
+    // (zatím žádný). kde: 'voda' = jen pro toho, kdo dýchá pod vodou, 'vse' = pro všechny, chybí = na souši
     const JARO_LETO = [4, 5, 6, 7, 8, 9];
     const ZIMA = [12, 1, 2];
     const PROCHAZKY = [
@@ -162,7 +180,7 @@
         { id: 'babi-leto', m: [9, 10], t: 'Vzduchem pluly stříbrné nitky. To cestují malí pavoučci, každý si upřede vlákno a nese ho vítr.' },
         { id: 'vlocka', m: ZIMA, t: 'Zblízka jsem si {prohlédla|prohlédl} sněhovou vločku. Měla šest cípů, protože tak se voda skládá do ledu.' },
         { id: 'stopy-zajice', m: ZIMA, t: 'Ve sněhu vedly stopy zajíce. Velké zadní nohy se otisknou vpředu a malé přední až za nimi.' },
-        { id: 'zamrzly-rybnik', m: ZIMA, t: 'Rybník zamrzl jen nahoře. Led je lehčí než voda, a tak plave a ryby pod ním zimu v klidu přečkají.' },
+        { id: 'zamrzly-rybnik', kde: 'vse', m: ZIMA, t: 'Rybník zamrzl jen nahoře. Led je lehčí než voda, a tak plave a ryby pod ním zimu v klidu přečkají.' },
         { id: 'ticho-snehu', m: ZIMA, t: 'Napadl sníh a všechno ztichlo. Čerstvý sníh je plný vzduchu a pohlcuje zvuky.' },
         { id: 'snezenka', m: [2, 3], t: 'Kvetla první sněženka. Sílu si na to od loňska šetřila v cibulce pod zemí.' },
         { id: 'liska-kere', m: [2, 3], t: 'Líska kvetla dřív, než měla listy. Včely k tomu nepotřebuje, pyl jí roznese vítr.' },
@@ -185,13 +203,13 @@
         { id: 'srnec', m: [11, 12], t: 'Na kraji pole stál srnec bez parůžků. Na podzim mu spadnou a přes zimu rostou nové.' },
         { id: 'srnce', m: [5, 6], t: 'V trávě tiše leželo srnče. Opuštěné není, srna se k němu vrací, a tak se má nechat v klidu ležet.' },
         { id: 'vydra', t: 'U potoka byly stopy vydry. Mezi prsty má plovací blány a nozdry umí pod vodou zavřít.' },
-        { id: 'bobr', t: 'U řeky ležel strom, který pokácel bobr. Přední zuby má oranžové, protože je v nich železo.' },
+        { id: 'bobr', kde: 'vse', t: 'U řeky ležel strom, který pokácel bobr. Přední zuby má oranžové, protože je v nich železo.' },
         { id: 'liska-snih', m: ZIMA, t: 'Liška stála ve sněhu a nakláněla hlavu. Slyší pod ním i myšku, kterou vůbec nevidí.' },
         { id: 'jezevec', t: 'Cesta vedla kolem jezevčí nory. Jezevci nory dědí a v jedné můžou bydlet celé generace.' },
         { id: 'kapradina', m: [6, 7, 8, 9], t: 'Kapradina měla na rubu listů hnědé tečky. Jsou v nich výtrusy, protože kapradina nikdy nekvete.' },
-        { id: 'kaminky', t: 'V potoce ležely hladké kulaté kamínky. Obrousila je voda, jak je po dně valila jeden o druhý.' },
+        { id: 'kaminky', kde: 'vse', t: 'V potoce ležely hladké kulaté kamínky. Obrousila je voda, jak je po dně valila jeden o druhý.' },
         { id: 'polarka', t: 'Cestou domů byla tma a svítila Polárka. Stojí skoro na místě a ostatní hvězdy se točí kolem ní.' },
-        { id: 'mesic', t: 'Na cestu nám svítil Měsíc. Vlastní světlo nemá, jen odráží sluneční.' },
+        { id: 'mesic', kde: 'vse', t: 'Na cestu nám svítil Měsíc. Vlastní světlo nemá, jen odráží sluneční.' },
         { id: 'padajici-hvezda', t: 'Na nebi se mihla padající hvězda. Byl to jen kousíček z vesmíru, který vysoko ve vzduchu shořel.' },
         { id: 'ctyrlistek', m: [5, 6, 7, 8, 9], t: '{Hledala|Hledal} jsem čtyřlístek. Jetel mívá tři lístky a čtyři má jen jeden z několika tisíc.' },
         { id: 'slunecnice', m: [7, 8], t: 'U cesty kvetlo pole slunečnic. Mladé se otáčejí za sluncem, dospělé už koukají jen na východ.' },
@@ -202,12 +220,34 @@
         { id: 'rorys', m: [5, 6, 7], t: 'Nad střechami pískali rorýsi. Umějí spát i za letu a na zem skoro nikdy nesedají.' },
         { id: 'jinovatka', m: ZIMA, t: 'Větve byly celé bílé, a přitom nesněžilo. Jinovatka vyroste z vlhkého vzduchu, když pořádně mrzne.' },
         { id: 'jezek-spi', m: ZIMA, t: 'Kolem hromady listí radši po špičkách. Může v ní spát ježek a ten chce mít až do jara klid.' },
-        { id: 'pulci', m: [4, 5, 6], t: 'V tůni se hemžili pulci. Zpočátku dýchají žábrami jako ryby, plíce jim narostou později.' },
+        { id: 'pulci', kde: 'vse', m: [4, 5, 6], t: 'V tůni se hemžili pulci. Zpočátku dýchají žábrami jako ryby, plíce jim narostou později.' },
         { id: 'mrak', t: 'Nad námi plul bílý mrak. Vypadá jako pírko, ale voda v něm může vážit stovky tun.' },
         { id: 'ozvena', t: '{Zavolala|Zavolal} jsem na skálu a ona odpověděla. Ozvěna je zvuk, který se odrazil a vrátil.' },
         { id: 'netopyri-spi', m: [11, 12, 1, 2, 3], t: 'Ve staré štole zimovali netopýři. Drápky se jim na stropě samy zaklesnou, takže visí bez námahy.' },
         { id: 'sedmikraska', m: JARO_LETO, t: 'Sedmikráska se k večeru zavřela. Ráno se zase otevře, jako by taky chodila spát.' },
-        { id: 'kapka', m: [4, 5, 6, 7, 8, 9, 10], t: 'Začalo pršet a bylo to prima. Velká dešťová kapka nemá tvar slzy, spíš housky s plochým spodkem.' }
+        { id: 'kapka', kde: 'vse', m: [4, 5, 6, 7, 8, 9, 10], t: 'Začalo pršet a bylo to prima. Velká dešťová kapka nemá tvar slzy, spíš housky s plochým spodkem.' },
+        // Pod hladinou
+        { id: 'skeble', kde: 'voda', t: 'Na dně ležela velká škeble. Za den přefiltruje i desítky litrů vody a pomáhá ji tak čistit.' },
+        { id: 'chrostik', kde: 'voda', t: 'Po dně se šoural domeček z písku. Bydlí v něm larva chrostíka a zrnka slepila vlastním hedvábím.' },
+        { id: 'hejno', kde: 'voda', t: 'Kolem proplulo hejno rybek a žádná nevrazila do druhé. Pohyb vody cítí čárou, kterou mají na bocích.' },
+        { id: 'zvuk-ve-vode', kde: 'voda', t: 'Pod vodou bylo slyšet i to, co je daleko. Zvuk se tu šíří víc než čtyřikrát rychleji než ve vzduchu.' },
+        { id: 'cervena-ve-vode', kde: 'voda', t: 'Čím hlouběji, tím míň bylo vidět červenou. Čistá voda ji pohltí jako první a modrá dosvítí nejdál.' },
+        { id: 'rakosi', kde: 'voda', t: 'V rákosí bylo klidno. Rákos pomáhá čistit vodu, a tak se sází i do kořenových čistíren.' },
+        { id: 'rybka-spi', kde: 'voda', t: 'U dna spala malá rybka s otevřenýma očima. Zavřít je nemůže, protože nemá víčka.' },
+        { id: 'supina', kde: 'voda', t: 'Na dně se leskla rybí šupina. Kroužky na ní prozradí, kolik bylo rybě let, podobně jako u stromu.' },
+        { id: 'svetly-kruh', kde: 'voda', t: 'Při pohledu vzhůru byla celá obloha v jednom světlém kruhu. Okolo něj se hladina leskla jako zrcadlo.' },
+        { id: 'led-shora', kde: 'voda', m: ZIMA, t: 'Nahoře byl led, ale u dna bylo tepleji. Voda je nejtěžší asi při 4 stupních, a tak se ta teplejší drží dole.' },
+        { id: 'skokan', kde: 'voda', m: ZIMA, t: 'U dna odpočíval skokan. Přes zimu mu stačí kyslík, který nasává kůží přímo z vody.' },
+        { id: 'bruslarka', kde: 'voda', m: [4, 5, 6, 7, 8, 9, 10], t: 'Po hladině běhala bruslařka a ani si nenamočila břicho. Povrch vody ji unese jako napnutá blanka.' },
+        { id: 'plovatka', kde: 'voda', m: [4, 5, 6, 7, 8, 9, 10], t: 'Pod hladinou lezla plovatka vzhůru nohama. Drží se zespodu povrchu vody, jako by to byl strop.' },
+        { id: 'uhor', kde: 'voda', m: [4, 5, 6, 7, 8, 9, 10], t: 'Kolem se mihl úhoř. Narodil se v Sargasovém moři a do řeky připlaval přes celý oceán.' },
+        { id: 'potapnik', kde: 'voda', m: [3, 4, 5, 6, 7, 8, 9, 10], t: 'Kolem plaval brouk potápník. Vzduch si nosí s sebou, bublinu má schovanou pod krovkami.' },
+        { id: 'vodouch', kde: 'voda', m: [4, 5, 6, 7, 8, 9, 10], t: 'Mezi rostlinami visel stříbrný zvon. Upředl si ho pavouk vodouch, naplnil ho vzduchem a bydlí v něm.' },
+        { id: 'perloocky', kde: 'voda', m: [4, 5, 6, 7, 8, 9, 10], t: 'Voda byla plná drobných perlooček. Jsou skoro průhledné, takže jim je pod lupou vidět i tlukoucí srdce.' },
+        { id: 'bublinky', kde: 'voda', m: JARO_LETO, t: 'Na rostlinách pod vodou se ve slunci třpytily bublinky. Je v nich kyslík, který rostliny na světle vyrábějí.' },
+        { id: 'leknin', kde: 'voda', m: [5, 6, 7, 8, 9], t: 'Nad hlavou plavaly listy leknínu. Vzduch nabírají shora a dutými stonky ho posílají až do bahna ke kořenům.' },
+        { id: 'jepice', kde: 'voda', m: [5, 6, 7, 8], t: 'Nad vodou tančily jepice. Dospělé žijí jen hodiny nebo pár dnů, jejich larvy pod vodou třeba i celý rok.' },
+        { id: 'rak-krunyr', kde: 'voda', m: [5, 6, 7, 8, 9], t: 'Pod kamenem se schovával rak. Jak roste, svléká starý krunýř a nový mu pak ještě několik dní tvrdne.' }
     ];
 
     // Pohádky před spaním: n = název, t = pohádka (3 až 5 vět). Všechny jsou původní, napsané pro Mudrlanta
@@ -259,13 +299,17 @@
         return text.replace(/\s+/g, ' ').replace(/\s+([.?!,])/g, '$1').trim();
     };
     // Věta číslo v pro druh přání a předmět; '' = do bubliny se nevejde, nebo pro předmět nejde říct
+    const listOf = (kind, voda) => (voda && PRANI_VODA[kind]) || PRANI[kind] || [];
     const veta = (kind, v, ctx) => {
-        const text = PRANI[kind] && PRANI[kind][v] ? prani(PRANI[kind][v], ctx) : '';
+        const list = listOf(kind, ctx.voda);
+        const text = list[v] ? prani(list[v], ctx) : '';
         return text.length <= PRANI_MAX ? text : '';
     };
     // Čísla vět, které pro druh přání a předmět říct jdou
-    const vety = (kind, ctx) => (PRANI[kind] || []).map((x, v) => v).filter(v => veta(kind, v, ctx));
-    const diky = (kind, masc) => [...(DIKY[kind] || []), ...DIKY.vse].map(text => rod(text, masc));
+    const vety = (kind, ctx) => listOf(kind, ctx.voda).map((x, v) => v).filter(v => veta(kind, v, ctx));
+    const diky = (kind, masc, voda = false) => [...((voda && DIKY_VODA[kind]) || DIKY[kind] || []), ...DIKY.vse].map(text => rod(text, masc));
+    // Zážitky z procházky, voda = výlet pod hladinou
+    const zazitky = (voda) => PROCHAZKY.filter(one => one.kde === 'vse' || (one.kde === 'voda') === Boolean(voda));
 
-    return { CHYBI, DIKY, POHADKA_MAX, POHADKY, PRANI, PRANI_MAX, PROCHAZKA_MAX, PROCHAZKY, TVARY, ZITRA, diky, prani, rod, veta, vety };
+    return { CHYBI, DIKY, DIKY_VODA, POHADKA_MAX, POHADKY, PRANI, PRANI_MAX, PRANI_VODA, PROCHAZKA_MAX, PROCHAZKY, TVARY, ZITRA, diky, prani, rod, veta, vety, zazitky };
 });
