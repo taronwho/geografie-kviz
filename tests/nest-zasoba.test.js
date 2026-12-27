@@ -54,6 +54,8 @@ test('každá věc má popis, k čemu je, bez tří teček', () => {
         const text = ZasobaUi.purpose(Nest, id);
         assert.ok(text.startsWith(item.note), id);
         assert.doesNotMatch(text, /…|\.\.\./, id);
+        const lines = text.split(/(?<=\.) /);
+        assert.equal(new Set(lines).size, lines.length, `${id}: žádná věta dvakrát`);
     }
     assert.match(ZasobaUi.purpose(Nest, 'zizalky'), /Splní potřebu Hlad \(Nakrmit\)\./);
     assert.match(ZasobaUi.purpose(Nest, 'mysi-susenka'), /peříčko navíc/);
