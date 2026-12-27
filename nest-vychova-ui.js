@@ -131,7 +131,7 @@
         : `<div data-vychova-wait class="vy-wait"><p><span class="hn-pf-hide-short">Do volby platí tohle. </span>${v.tWait && v.sWait ? 'Obojí' : v.tWait ? 'Útok, nebo výdrž' : 'Schopnost'} si jednou vybereš.</p><button type="button" data-vychova-choose class="vy-choose">Vybrat</button></div>`);
     // Bylinka zapomnění: hráč ji má a tvor má výchovu hotovou, vybrat ji jde znovu
     const herb = (cls = 'vy-herb') => `<img src="${esc(Nest.itemArt(Nest.FORGET_ITEM))}" alt="" class="${cls}" draggable="false">`;
-    const forgetHtml = () => `<div data-vychova-herb class="vy-wait">${herb()}<p>Máš Bylinku zapomnění: útok nebo výdrž i schopnost můžeš vybrat znovu.</p><button type="button" data-vychova-forget class="vy-choose">Změnit</button></div>`;
+    const forgetHtml = () => `<div data-vychova-herb class="vy-wait">${herb()}<p>S Bylinkou zapomnění můžeš posílení i schopnost změnit.</p><button type="button" data-vychova-forget class="vy-choose">Změnit</button></div>`;
     // Celá výchova do záložky Duel. settled = řádky do okénka Odkud je síla ('' = ještě nic), growing = co se teprve rozhoduje,
     // forget = hráč má Bylinku zapomnění pro tohohle tvora; row = je tu řádek s tlačítkem (volba nebo Bylinka)
     const panels = (v, { texts = PLAIN, ro = false, forget = false } = {}) => {

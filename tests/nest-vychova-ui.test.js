@@ -283,7 +283,7 @@ test('Bylinka zapomnění: tlačítko jen u hotové výchovy, když ji hráč m�
     const v = Nest.vychovaOf(stateOf({ t1: grown({ vy: { t: 'h', s: 'p' } }) }).c.t1, 't1');
     const { settled } = Ui.panels(v, { forget: true });
     clean(settled, 'řádek s Bylinkou');
-    assert.match(plain(settled), /Máš Bylinku zapomnění: útok nebo výdrž i schopnost můžeš vybrat znovu\. Změnit$/);
+    assert.match(plain(settled), /S Bylinkou zapomnění můžeš posílení i schopnost změnit\. Změnit$/);
     assert.match(settled, /data-vychova-forget/);
     for (const opts of [{}, { forget: true, ro: true }]) assert.doesNotMatch(Ui.panels(v, opts).settled, /Bylink|data-vychova-forget/);
     // Dospívající má hotovou jen polovinu, kdo čeká na volbu, Bylinku nepotřebuje
