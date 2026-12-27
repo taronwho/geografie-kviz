@@ -120,8 +120,8 @@
         // ----- Karta: skutečná karta (nest-burza-karta-ui.js); open = velký náhled s vodoznakem Náhled, klepnutím se zvětší, jinak jen obrázek
         // v dlaždici (bez vodoznaku, na malé kartě by zakryl to, co se vybírá) -----
         const cardKey = (card) => `nahled|${card.sp}|${card.s}|${card.c || ''}|${card.o ? Object.entries(card.o).join(',') : ''}`;
-        const cardPic = (card, cls, open = false) => (KartaUi
-            ? KartaUi.thumb({ key: `${cardKey(card)}${open ? '|velka' : ''}`, card, mark: open ? 'nahled' : '' }, cls, { open, label: `${short(card.sp)}, ${styleName(card.s)}`, attrs: `data-mudr-card="${esc(card.s)}"` })
+        const cardPic = (card, cls, open = false, still = false) => (KartaUi
+            ? KartaUi.thumb({ key: `${cardKey(card)}${open ? '|velka' : ''}`, card, mark: open ? 'nahled' : '' }, cls, { open, still, label: `${short(card.sp)}, ${styleName(card.s)}`, attrs: `data-mudr-card="${esc(card.s)}"` })
             : `<span data-mudr-card="${esc(card.s)}" class="hn-mcard hn-tier-${esc(Nest.Cards.tierOf(card.s))} ${cls} relative flex shrink-0 items-end justify-center overflow-hidden rounded-md" aria-hidden="true">${img(Nest.owlArt(card.c && card.c !== 'puvodni' ? `${card.sp}~${card.c}` : card.sp, 5), 'h-[84%] w-[94%] object-contain')}</span>`);
         // Karta, kterou dlaždice či mřížka ukazuje: dk = karta v dospělosti (barva dospělého a póza dp, náhodná se neukazuje), card = karta hned. Vejce, které svůj
         // druh teprve vylosuje, nemá koho na kartě ukázat: zastoupí ho první sova
@@ -234,7 +234,7 @@
             // Vybraná karta velká, klepnutím se zvětší a otáčí; mladý má u karty i pózu (dospělý a karta na ni mají vlastní dlaždici)
             const pose = what === 'card' && kind === 'mlady' && current ? `<select id="mudr-pose" data-mudr-field="pose" aria-label="Póza karty" class="${INPUT} hn-mudr-sel mt-1 w-full">${POSES.filter(([id]) => id !== 'k' || Nest.wingArt(spFor(Nest, form, kind), 5)).map(([id, text]) => `<option value="${id}"${id === form.pose ? ' selected' : ''}>${esc(poseText(Nest, id, text, spFor(Nest, form, kind)))}</option>`).join('')}</select>` : '';
             const head = now ? `<div data-mudr-now class="hn-panel flex shrink-0 items-center gap-3 rounded-2xl p-1.5">${cardPic(now, 'hn-vyber-big', true)}<span class="min-w-0 flex-1"><span class="hn-ink block wrap-anywhere text-[13px] font-black leading-tight">Teď: ${esc(styleName(current))}</span><span class="hn-ink-2 block text-[11px] font-semibold leading-snug">${esc(tierName(current))}. Klepnutím kartu zvětšíš.</span>${pose}</span></div>` : '';
-            return `${head}${guess ? `<p data-mudr-guess class="${H.hint}">${esc(guess)}</p>` : ''}${gridOf(what, [...(none ? [lead(random(none), icon(what === 'dk' ? 'dices' : 'x'))] : []), ...groups], (s) => (s ? cardPic(cardOf(form, kind, what, s), 'hn-vyber-card') : ''), current, { cols: 'grid-cols-3', cls: 'hn-vyber-tall', find: 'Hledat styl karty' })}`;
+            return `${head}${guess ? `<p data-mudr-guess class="${H.hint}">${esc(guess)}</p>` : ''}${gridOf(what, [...(none ? [lead(random(none), icon(what === 'dk' ? 'dices' : 'x'))] : []), ...groups], (s) => (s ? cardPic(cardOf(form, kind, what, s), 'hn-vyber-card', false, true) : ''), current, { cols: 'grid-cols-3', cls: 'hn-vyber-tall', find: 'Hledat styl karty' })}`;
         };
         const colorGrid = (form, kind, what) => {
             const sp = what === 'ac' ? adultSp(Nest, form, kind) : spFor(Nest, form, kind);

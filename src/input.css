@@ -5041,6 +5041,13 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .hn-kn-img img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .hn-kn-thumb[data-kn-drawn="1"] { background: transparent; box-shadow: 0 2px 6px -3px rgb(0 0 0 / 0.5); }
 .hn-kn-thumb[data-kn-drawn="1"] .hn-kn-ph { visibility: hidden; }
+/* Ukázka stylu karty (nest-karty-ukazky.js): hotový obrázek stylu a na něm tvor, vyplní celý obal */
+.hn-ukazka { position: absolute; inset: 0; display: block; pointer-events: none; }
+.hn-ukazka > img, .hn-ukazka > svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.hn-ukazka > img { object-fit: contain; }
+.hn-ukazka-noviny { filter: grayscale(1) contrast(1.35); mix-blend-mode: multiply; }
+.hn-ukazka-linoryt { filter: sepia(1) saturate(0.7) brightness(1.12) contrast(1.2); }
+.hn-ukazka-jantar { filter: sepia(0.75) saturate(1.7) brightness(1.02); }
 .hn-kn-mark { position: absolute; inset: 0; z-index: 3; display: flex; align-items: center; justify-content: center; overflow: hidden; pointer-events: none; border-radius: inherit; container-type: inline-size; }
 .hn-kn-mark-band { display: block; width: 150%; flex: none; transform: translateY(-6%) rotate(-28deg); padding: 0.1em 0; text-align: center; font-weight: 900; font-size: 8px; font-size: max(6px, 11cqw); line-height: 1.15; letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap; color: #fff; text-shadow: 0 1px 2px rgb(0 0 0 / 0.55); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.55) inset, 0 2px 6px rgb(0 0 0 / 0.3); }
 .hn-kn-mark-prodej .hn-kn-mark-band { background: rgb(190 18 60 / 0.68); }
