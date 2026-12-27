@@ -26,7 +26,7 @@
     const OWN = names('hnizdo hnizdoUcet hnizdoUcty ochranaUcty bonusUcty duel duelUcty');
     const PHONE = names(`variant sound reviewOn tutorial tips account news schemaSeen errors cas casRekl history dnesHry hrajDal mapGap
         fakt wiki pohyb misto hnizdo-predem duelZarizeni cq.lite mystery-zare nestAlbumBig nestBurzaDruh nestProfileTab nestSpinTip nestPetTip nestUkazatele
-        hadejCo.pravidla quizSkipIntro tourPromo`);
+        hadejCo.pravidla quizSkipIntro tourPromo startZnovu`);
     const WAIT = names('pendingChallenge pendingConquest pendingGroup referral nickPending quizLogin weekendLogin');
     const TEST = names('dev avatarTest framesTest giftPopupTest newsTest');
     const SIGN = names('auth nav accountDeleted');

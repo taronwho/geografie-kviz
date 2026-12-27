@@ -12626,7 +12626,7 @@ $$;
 -- hráč dostane: tvar a barvu vejce, hotový druh (u super vejce jeho druh), dny (got, hatched, grown, boost: nejpozději dnes), růst
 -- (dospělý aspoň práh dospělosti, bez gn se doplní; mladý pod prahem; vejce bez růstu), barvu tvora (col jen barva druhu; u vejce
 -- a mladého tvora barva, kterou dostane v dospělosti, blok 70, vejce jen se známým druhem), jméno, styly karet (card, kr, ke; u vejce
--- a mladého tvora i dk = karta, kterou dostane v dospělosti, blok 72) a pózu. Skutečné vejce druhu (re, schéma 104, nest-realvejce.js): s = druh,
+-- a mladého tvora i dk = karta, kterou dostane v dospělosti, blok 72, a dp = její póza, schéma 120) a pózu. Skutečné vejce druhu (re, schéma 104, nest-realvejce.js): s = druh,
 -- t = jeho vzácnost, n = 1 nabarvené, v = 0 nátěr si vybere hráč, f = 1 vylíhne se přesně tenhle druh (barvu dospělého pak jde zvolit
 -- i bez sp, které by druh prozradilo domovem). Neznámé vlastnosti odmítne; vlastnosti, které podrobně čistí aplikace
 -- (cleanCreature), hlídá jen typem. Odebere údaje o darech, burze, péči a místě (dr, od, gk, kd, tz, mk, st, pet, at, pe, peAt, end…,
@@ -12674,10 +12674,10 @@ begin
     end if;
     select string_agg(x, ', ' order by x) into bad from jsonb_object_keys(c) x where x <> all (array['eg', 'sp', 'got', 'hatched', 'st', 'grown',
         'gn', 'boost', 'done', 'sick', 'cured', 'name', 'nameAt', 'pet', 'w', 'at', 'adult', 'end', 'endDay', 'endCare', 'pe', 'peAt', 'tr', 'col',
-        'ps', 'fv', 'ln', 'sk', 'sb', 'skd', 'pk', 'kp', 'ob', 'lt', 'zn', 'no', 'card', 'kr', 'ke', 'mw', 'mwd', 'bal', 'dr', 'od', 'gk', 'kd', 'tz', 'mk', 'dk', 're']);
+        'ps', 'fv', 'ln', 'sk', 'sb', 'skd', 'pk', 'kp', 'ob', 'lt', 'zn', 'no', 'card', 'kr', 'ke', 'mw', 'mwd', 'bal', 'dr', 'od', 'gk', 'kd', 'tz', 'mk', 'dk', 'dp', 're']);
     if bad is not null then return jsonb_build_object('error', format('Tvor nezná vlastnost: %s.', bad)); end if;
     select string_agg(e.key, ', ' order by e.key) into bad from jsonb_each(c) e where
-        (e.key in ('eg', 'done', 'sick', 'cured', 'tr', 'fv', 'ln', 'sk', 'sb', 'pk', 'kp', 'lt', 'kr', 'ke', 're') and jsonb_typeof(e.value) <> 'object')
+        (e.key in ('eg', 'done', 'sick', 'cured', 'tr', 'fv', 'ln', 'sk', 'sb', 'pk', 'kp', 'lt', 'kr', 'ke', 'dp', 're') and jsonb_typeof(e.value) <> 'object')
         or (e.key in ('grown', 'boost', 'ob') and jsonb_typeof(e.value) <> 'array')
         or (e.key in ('sp', 'got', 'hatched', 'name', 'adult', 'col', 'card', 'zn', 'no', 'skd', 'mwd', 'dk') and jsonb_typeof(e.value) <> 'string')
         or (e.key in ('gn', 'nameAt', 'mw', 'bal') and jsonb_typeof(e.value) <> 'number');
@@ -12780,6 +12780,11 @@ begin
     if c ? 'dk' and p_kind = 'tvor' then return jsonb_build_object('error', 'Kartu v dospělosti (dk) jde dát jen vejci a mladému tvorovi.'); end if;
     if c ? 'dk' and not public.nest_admin_style(cat, c -> 'dk', false) then
         return jsonb_build_object('error', format('Neznámý styl karty v dospělosti (dk): %s.', c ->> 'dk'));
+    end if;
+    -- Schéma 120: a pózu té karty (dp: jako póza karty o, prázdný objekt = obyčejná póza); dospělý ji má u karty (kr.o)
+    if c ? 'dp' and p_kind = 'tvor' then return jsonb_build_object('error', 'Pózu karty v dospělosti (dp) jde dát jen vejci a mladému tvorovi.'); end if;
+    if c ? 'dp' and not public.nest_admin_pose(c -> 'dp') then
+        return jsonb_build_object('error', 'Póza karty v dospělosti (dp): e jen "z" nebo "m", a jen "k", "s" nebo "v", f, z a t jen 1.');
     end if;
     -- Karta tvora (kr) a karty navíc (ke): jen styly z katalogu; burza a výměna (kr.b, kr.g) se nepřenáší
     kr := c -> 'kr';
@@ -18817,7 +18822,8 @@ grant execute on function public.nest_wishes_mine(), public.nest_wish_add(text),
 --     nest_domov_of, nest_domov_ids), viz docs/sovicka/121-lochneska-jednorozec.md.
 -- 119: osm vzácných ptáků s pestrými přírodními vejci (alkoun, drozd, cetie, emu, tinama, sokol, kulík, vlhovec) v katalogu Hnízda
 --     (nest_admin_catalog: species i real), viz docs/obrazky/117-osm-ptaku-pestra-vejce.md.
+-- 120: póza karty v dospělosti u vejce a mladého tvora od Mudrlanta (nest_admin_item: dp), viz docs/sovicka/143-poza-karty-v-dospelosti.md.
 create or replace function public.schema_version() returns integer
-language sql immutable as $$ select 119 $$;
+language sql immutable as $$ select 120 $$;
 revoke all on function public.schema_version() from public, anon;
 grant execute on function public.schema_version() to authenticated;

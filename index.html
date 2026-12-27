@@ -35,6 +35,8 @@
     <link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
     <link rel="stylesheet" href="styles.css">
+    <!-- Hlídá, jestli se načetly všechny skripty (musí být první a bez defer) -->
+    <script src="start-hlidac.js"></script>
     <script src="config.js" defer></script>
     <script src="monitor.js" defer></script>
     <script src="auth.js" defer></script>
@@ -333,7 +335,7 @@
 
         <!-- Obsah -->
         <main id="app-content" class="flex-grow min-h-0 flex flex-col relative w-full overflow-y-auto overscroll-y-contain bg-slate-50 dark:bg-slate-900">
-            <div class="absolute inset-0 z-10 flex flex-col items-center justify-center fade-in bg-slate-50/80 dark:bg-slate-900/80 backdrop-blur-sm">
+            <div id="start-nacitam" class="absolute inset-0 z-10 flex flex-col items-center justify-center fade-in bg-slate-50/80 dark:bg-slate-900/80 backdrop-blur-sm">
                 <!-- Pohupující se sova z loga -->
                 <img src="icons/logo.webp" alt="" class="bob mb-4 h-24 w-auto drop-shadow-lg">
                 <p class="text-slate-600 dark:text-slate-300 font-bold tracking-wider text-sm uppercase">Načítám</p>
