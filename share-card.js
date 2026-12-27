@@ -68,8 +68,14 @@
         const size = Math.min(80, Math.floor((width - gap * (perRow - 1)) / perRow));
         return { rows, perRow, gap, size, width: perRow * size + (perRow - 1) * gap, height: rows * size + (rows - 1) * gap };
     };
+    // Řetězovka: barvy článku podle stavu jako v aplikaci (src/input.css ret-*): obrys, tělo, stín, lesk, střed a znak
+    const LINK_COLORS = {
+        done: ['#4a1420', '#f0b93c', '#b9731a', '#fff3bf', '#fff3d6', '#6b1f2e'], rescued: ['#06302e', '#2fb8a6', '#0f766e', '#d5fff6', '#ecfdf8', '#0f5a54'],
+        broken: ['#4a1420', '#e08a3a', '#a4501f', '#ffe2b0', 'rgba(0, 0, 0, 0)', '#ffb3bd'], todo: ['#150c0a', '#6a6260', '#47403f', '#948b88', '#241815', '#cfc4bd']
+    };
+    const LINK_ROW = 132;
     // Co se na kartu nakreslí: input = { kicker, headline, detail, note, grid (true/false/null po otázkách nebo null), day, robe, pose, url, appName,
-    // scene (jedna ze SCENES, jinak bez scény) }
+    // scene (jedna ze SCENES, jinak bez scény), links (Řetězovka: stavy článků LINK_COLORS, místo čtverců mřížky se nakreslí řetěz) }
     const cardModel = (input) => ({
         appName: String(input.appName || 'Mudrlant'),
         kicker: String(input.kicker || '').toUpperCase(),
@@ -79,6 +85,7 @@
         date: formatDay(input.day),
         grid: Array.isArray(input.grid) && input.grid.length ? input.grid.map(bit => (bit === true ? 'right' : bit === false ? 'wrong' : 'empty')) : null,
         layout: gridLayout(Array.isArray(input.grid) ? input.grid.length : 0),
+        links: Array.isArray(input.links) && input.links.length > 1 && input.links.length <= 10 && input.links.every(state => LINK_COLORS[state]) ? input.links.slice() : null,
         owl: owlSrc(input.pose, input.robe),
         logo: logoSrc(input.robe),
         url: shortUrl(input.url),
@@ -144,6 +151,64 @@
         ctx.drawImage(image, (image.width - sw) / 2, (image.height - sh) * focus, sw, sh, x, y, width, height);
         ctx.restore();
     };
+    // Řetěz sedmi článků v tmavém pásu (Řetězovka): kreslí se zepředu, spojky mezi nimi navrch, prasklý má mezeru a křížek
+    const drawLinks = (ctx, links, top) => {
+        const x0 = PAD - 16;
+        const width = SIZE - 2 * PAD + 32;
+        ctx.fillStyle = 'rgba(28, 10, 6, 0.55)';
+        roundRect(ctx, x0, top, width, LINK_ROW, 40);
+        ctx.fill();
+        const pitch = (width - 28) / links.length;
+        const w = pitch - 26;
+        const h = w * 0.72;
+        const cy = top + LINK_ROW / 2;
+        const center = (i) => x0 + 14 + pitch * (i + 0.5);
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        links.forEach((state, i) => {
+            const [outline, body, shade, shine, middle, mark] = LINK_COLORS[state];
+            const cx = center(i);
+            const r = h / 2;
+            const left = cx - w / 2;
+            const right = cx + w / 2;
+            const ring = () => {
+                if (state !== 'broken') { roundRect(ctx, left, cy - r, w, h, r); return; }
+                ctx.beginPath();
+                ctx.moveTo(cx + w * 0.12, cy - r);
+                ctx.lineTo(left + r, cy - r);
+                ctx.arc(left + r, cy, r, -Math.PI / 2, Math.PI / 2, true);
+                ctx.lineTo(right - r, cy + r);
+                ctx.arc(right - r, cy, r, Math.PI / 2, 0.35, true);
+            };
+            ring();
+            if (state !== 'broken') { ctx.fillStyle = middle; ctx.fill(); }
+            ctx.strokeStyle = outline; ctx.lineWidth = 25; ctx.stroke();
+            ctx.strokeStyle = body; ctx.lineWidth = 15.5; ctx.stroke();
+            ctx.lineWidth = 5; ctx.strokeStyle = shade;
+            ctx.beginPath(); ctx.moveTo(left + r, cy + r + 4); ctx.lineTo(right - r, cy + r + 4); ctx.stroke();
+            ctx.lineWidth = 4; ctx.strokeStyle = shine;
+            ctx.beginPath(); ctx.moveTo(left + r * 0.75, cy - r - 2); ctx.lineTo(cx + 4, cy - r - 3); ctx.stroke();
+            ctx.strokeStyle = mark; ctx.fillStyle = mark; ctx.lineWidth = 9;
+            if (state === 'todo') { ctx.font = `900 36px ${FONT}`; ctx.textAlign = 'center'; ctx.fillText(String(i + 1), cx, cy + 13); }
+            else {
+                ctx.beginPath();
+                if (state === 'broken') { ctx.moveTo(cx - 11, cy - 11); ctx.lineTo(cx + 11, cy + 11); ctx.moveTo(cx + 11, cy - 11); ctx.lineTo(cx - 11, cy + 11); }
+                else { ctx.moveTo(cx - 15, cy + 1); ctx.lineTo(cx - 4, cy + 12); ctx.lineTo(cx + 16, cy - 12); }
+                ctx.stroke();
+            }
+        });
+        links.forEach((state, i) => {
+            if (!i || state === 'broken') return;
+            const [outline, body, , shine] = LINK_COLORS[state];
+            const x = (center(i - 1) + center(i)) / 2;
+            const bar = (color, size, dy = 0) => { ctx.strokeStyle = color; ctx.lineWidth = size; ctx.beginPath(); ctx.moveTo(x - 17, cy + dy); ctx.lineTo(x + 17, cy + dy); ctx.stroke(); };
+            bar(outline, 21);
+            bar(body, 13);
+            bar(shine, 3, -3.5);
+        });
+        ctx.restore();
+    };
     const draw = (canvas, model, images, colors) => {
         const ctx = canvas.getContext('2d');
         const H = canvas.height || SIZE;
@@ -204,7 +269,10 @@
 
         // Mřížka otázek pod tím, uprostřed
         let y = 700;
-        if (model.grid && model.layout) {
+        if (model.links) {
+            drawLinks(ctx, model.links, y - 24);
+            y += LINK_ROW + 42;
+        } else if (model.grid && model.layout) {
             const { perRow, gap, size, width } = model.layout;
             const left = (SIZE - width) / 2;
             model.grid.forEach((tone, index) => {
