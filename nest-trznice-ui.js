@@ -99,7 +99,7 @@
                 </div>`;
         };
 
-        // Posilovač (teplý kámen, vitamíny, zlatý pamlsek): ze záložky Posilovače klepnutím, nebo přetažením na tvora (careDrag)
+        // Posilovač (teplý kámen, vitamíny, zlatý pamlsek): ze záložky Posílit klepnutím, nebo přetažením na tvora (careDrag)
         const useBoost = (itemId) => {
             const result = Nest.boost(load(), today(), itemId, now(), here());
             if (!result.ok) { deps.showToast(result.reason); return false; }

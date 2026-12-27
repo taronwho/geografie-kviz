@@ -145,7 +145,7 @@ test('Posilovače: co dělají a kde jsou; s Hnízdem, kdo už posilovač dal, h
     assert.match(tip.text, /Teplý kámen vylíhne vejce o den dřív/);
     assert.match(tip.text, /Vitamíny a zlatý pamlsek přidají mláděti den růstu, takže dospěje o den dřív/);
     assert.match(tip.text, /jeden posilovač za den/);
-    assert.match(tip.text, /záložce Posilovače/);
+    assert.match(tip.text, /záložce Posílit/);
     const st = only('hnizdo-posilovace');
     assert.equal(idOf(Tips.pick(st, base())), 'hnizdo-posilovace');
     assert.equal(Tips.pick(st, base({ nest: false })), null);

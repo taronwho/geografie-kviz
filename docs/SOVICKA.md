@@ -139,3 +139,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [128. Učení tvora: vlastní sada otázek, bez čekání (27. 12. 2026)](sovicka/128-uceni-otazky.md)
 - [129. Spodní lišta u Hádej a Na mapě nemizí (27. 12. 2026)](sovicka/129-spodni-lista-hry.md)
 - [130. Návrhy k rozhodnutí: přehlednější péče, výchova a karta v duelu, božská vejce (27. 12. 2026, nepostaveno)](sovicka/130-navrhy-pece-vychova-bozska-vejce.md)
+- [131. Hnízdo: záložky péče nahoře i dole, vlastní ikonky (27. 12. 2026)](sovicka/131-zalozky-pece.md)

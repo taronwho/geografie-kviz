@@ -1,5 +1,7 @@
 ## 20. Inventář pod scénou: záložky potřeb (30. 11. 2026)
 
+**Od 27. 12. 2026 platí rozvržení z oddílu 131** (záložky nahoře i dole, bez společné záložky Navíc a bez čísel na záložkách). Pravidla, co je na kartách, zůstala.
+
 Přání hráče, vybraný návrh 3 „Záložky potřeb“ (`nest-ui.js` `invHtml`, `SHELVES`, vzhled `src/input.css` `.hn-itab`, `.hn-card`, testy
 `tests/e2e-nest.test.js`). Zásoby se používají přímo na hlavní obrazovce Hnízda i Vánočního krmítka, bez oken:
 - **Řádek „Co dnes potřebuje 0/4“ je přepínač inventáře.** Pod ním jsou záložky **Nakrmit, Vykoupat, Pohrát, Uspat** (podle

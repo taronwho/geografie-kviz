@@ -212,7 +212,7 @@
         { id: 'hnizdo-lek', icon: 'heart-pulse', after: 5, title: 'Lék přetažením', text: 'Když je sovička nemocná, otevře se pod obrázkem záložka Léky. Chyť lék a přetáhni ho prstem přímo na ni, nebo na něj jen klepni. Lék do ní vletí a hned se jí uleví. Funguje to i s lékárničkou, s vejcem a ve Vánočním krmítku.',
             ready: (u) => Boolean(u.nest), used: () => false },
         // Péče přetažením (nest-ui.js careDrag): krmení, koupel, hračky, lampička, dečka i posilovače jdou z karty přetáhnout na tvora
-        { id: 'hnizdo-pece-tazenim', icon: 'hand', after: 6, title: 'Péče přetažením', text: 'Nejen lék, ale každou věc na péči můžeš přetáhnout přímo na tvora. Vyber pod obrázkem Nakrmit, Vykoupat, Pohrát nebo Uspat, chyť kartu a pusť ji na sovičku. Posilovače a babička sova to umí taky.',
+        { id: 'hnizdo-pece-tazenim', icon: 'hand', after: 6, title: 'Péče přetažením', text: 'Nejen lék, ale každou věc na péči můžeš přetáhnout přímo na tvora. Vyber pod obrázkem Nakrmit, Vykoupat, Pohrát nebo Uspat, chyť kartu a pusť ji na sovičku. Stejně jde i úklid, posilovač nebo babička sova ze záložek dole.',
             ready: (u) => Boolean(u.nest), used: () => false },
         // Stěhování přetažením v Sovím lese (nest-ui.js perchDrag): kdo má v lese aspoň 2 tvory
         { id: 'hnizdo-presun-tazenim', icon: 'trees', after: 9, title: 'Stěhování prstem', text: 'V Sovím lese chyť sovu prstem a přetáhni ji na jinou větev. Volné větve se rozsvítí, na obsazené si místa vymění. Když ji podržíš u kraje obrázku, přepne se další stránka lesa.',
@@ -221,7 +221,7 @@
         { id: 'hnizdo-uspani', icon: 'moon', after: 4, title: 'Uspávání a hraní', text: 'Na první uspání za den potřebuješ lampičku nebo polštářek. Když žádný nemáš, dá ti ho denní balíček za Kvíz dne. Pohrát si a uspat pak můžeš kolikrát chceš, zdarma a jen pro radost.',
             action: { kind: 'quiz', label: 'Zahrát Kvíz dne' }, ready: (u) => Boolean(u.nest), used: () => false },
         // Inventář pod scénou Hnízda (nest-ui.js invHtml, záložky potřeb): kdo Hnízdo má
-        { id: 'hnizdo-zasoba', icon: 'archive', after: 7, title: 'Zásoba pod obrázkem', text: 'Řádek Co dnes potřebuje pod obrázkem Hnízda je zároveň zásoba. Záložky Nakrmit, Vykoupat, Pohrát, Uspat a Napojit ukazují zeleným proužkem, jak na tom sovička je. Léky a Posilovače mají vlastní záložky.',
+        { id: 'hnizdo-zasoba', icon: 'archive', after: 7, title: 'Zásoba pod obrázkem', text: 'Řádek Co dnes potřebuje pod obrázkem Hnízda je zároveň zásoba. Záložky Nakrmit, Vykoupat, Pohrát, Uspat a Napojit ukazují zeleným proužkem, jak na tom sovička je. Dole visí nepovinné věci, třeba Uklidit. Při nemoci přibudou nahoře Léky.',
             ready: (u) => Boolean(u.nest), used: () => false },
         // Barvy tvorů a barevné pamlsky (nest.js COLORS, ITEMS[…].tone): kdo Hnízdo má
         { id: 'hnizdo-barvy', icon: 'palette', after: 8, title: 'Barevné pamlsky', text: 'Plameňáci jsou růžoví díky barvivům z potravy. Dávej tvorovi od mláděte do dospívání každý den stejný barevný pamlsek z Tržnice a skoro jistě se podle něj zbarví. Bez pamlsků je barva překvapení, občas vzácná nebo třpytivá.',
@@ -241,8 +241,8 @@
         // Miska s vodou: od verze 6 pátá povinná potřeba (nest.js NEEDS.voda, docs/SOVICKA.md oddíl 22 a 23): kdo Hnízdo má
         { id: 'hnizdo-voda', icon: 'waves', after: 3, title: 'Miska s vodou', text: 'Mládě v Hnízdě potřebuje každý den i misku s vodou. Je zdarma v záložce Napojit a počítá se do Co dnes potřebuje. Robot nepije, dostává olejíček. Kdo by dlouho neměl vodu, dostane žízeň a pomůže čerstvá voda s minerály.',
             ready: (u) => Boolean(u.nest), used: () => false },
-        // Potřeby navíc: učení, úklid, teplo v zimě (nest.js EXTRA_NEEDS): kdo Hnízdo má
-        { id: 'hnizdo-navic', icon: 'star', after: 8, title: 'Potřeby navíc', text: 'Záložka Navíc pod obrázkem Hnízda: občas zvědavá otázka, úklid po pár dnech a v zimě šála. Dá peříčka a tvor si zapamatuje, co se naučil. Jen úklid dlouho neodkládej, v nepořádku se zabydlí paraziti.',
+        // Potřeby navíc: učení, úklid, teplo v zimě (nest.js EXTRA_NEEDS, spodní záložky nest-zalozky-ui.js): kdo Hnízdo má
+        { id: 'hnizdo-navic', icon: 'star', after: 8, title: 'Potřeby navíc', text: 'Záložky dole v Hnízdě nejsou povinné: Učit se přinese občas zvědavou otázku, Uklidit čeká po pár dnech a Zahřát jen v zimě. Dají peříčka a tvor si zapamatuje, co se naučil. Jen úklid dlouho neodkládej, v nepořádku se zabydlí paraziti.',
             ready: (u) => Boolean(u.nest), used: () => false },
         // Profil tvora (nest-profile.js, docs/SOVICKA.md oddíl 31): kdo Hnízdo má
         { id: 'hnizdo-profil', icon: 'bird', after: 4, title: 'Profil tvora', text: 'V Hnízdě klepni na jméno tvora nad obrázkem a otevře se jeho profil: povaha, oblíbené věci, schopnosti a všechny jeho karty. V Sovím lese stačí klepnout na sovu. Profil si pamatuje poslední záložku.',
@@ -321,7 +321,7 @@
         { id: 'hnizdo-kamaradi', icon: 'send', multi: true, account: true, after: 15, title: 'Dárky a výměny s kamarády', text: 'Na Burze na záložce Kamarádi můžeš kamarádovi darovat vejce ze skladu nebo dospělého tvora ze Sovího lesa a vyměnit s ním tvora nebo kartu. Dar i výměnu najdeš také v profilu tvora pod Další.',
             ready: (u) => u.nest && u.nestTrade && num(u.friends) >= 1, used: () => false },
         // Posilovače (nest.js boost, nest-ui.js SHELVES posily): kdo Hnízdo má; kdo už posilovač dal (c.boost u některého tvora), tip nepotřebuje
-        { id: 'hnizdo-posilovace', icon: 'sparkles', after: 8, title: 'Posilovače', text: 'Teplý kámen vylíhne vejce o den dřív. Vitamíny a zlatý pamlsek přidají mláděti den růstu, takže dospěje o den dřív. Dát jde jeden posilovač za den. Najdeš je v Hnízdě pod obrázkem v záložce Posilovače, koupit je jde v Tržnici v Lékárně.',
+        { id: 'hnizdo-posilovace', icon: 'sparkles', after: 8, title: 'Posilovače', text: 'Teplý kámen vylíhne vejce o den dřív. Vitamíny a zlatý pamlsek přidají mláděti den růstu, takže dospěje o den dřív. Dát jde jeden posilovač za den. Když nějaký máš, čeká v Hnízdě dole v záložce Posílit. Koupit je jde v Tržnici v Lékárně.',
             ready: (u) => Boolean(u.nest), used: (u) => Boolean(u.nestBoosted) },
         // Půlnoční výzva (midnight.js): jen v jejím čase (31. 12. od 18:00 do 1. 1.); tvora z vejce neprozradí
         { id: 'pulnocni-vyzva', icon: 'moon-star', after: 1, title: 'Půlnoční výzva', text: 'Na Silvestra od 18:00 až do konce Nového roku čeká na záložce Dnes Půlnoční výzva: 12 otázek, každá z jiného tématu. Kdo odpoví správně aspoň na 6, dostane do Hnízda Novoroční vejce.',

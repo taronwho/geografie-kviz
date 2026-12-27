@@ -120,13 +120,14 @@ test('Hnízdo: hláška nahoře a zavíratelná, fakt od Mudrlanta v bublině ve
             // Křížek
             await tab.click('#toast [data-toast-close]');
             await toastHidden(tab);
-            // 2) Úklid v záložce Navíc: hláška, zavře ji klepnutí kamkoli na ni
-            await pickTab(tab, 'navic');
+            // 2) Úklid v záložce Uklidit: hláška, zavře ji klepnutí kamkoli na ni
+            await pickTab(tab, 'uklid');
             await tab.click('[data-nest-cards] [data-kind="extra"][data-need="uklid"]');
             await toastShown(tab, /vymetené/);
             await tab.click('#toast [data-toast-text]');
             await toastHidden(tab);
             // 3) Šála v zimě: hláška nad otevřeným oknem (Víc), švihnutím nahoru zmizí
+            await pickTab(tab, 'zima');
             await tab.click('[data-nest-cards] [data-kind="extra"][data-item="sala"]');
             await toastShown(tab, /je v teple/);
             await tab.click('[data-action="nest-menu"]');
@@ -224,9 +225,12 @@ test('Hnízdo: hláška nahoře a zavíratelná, fakt od Mudrlanta v bublině ve
 
     await t.test('hotová karta: bublinka s důvodem u karty, zatřesení, žádná obecná hláška; zmizí po klepnutí jinam', async () => {
         const { context, tab, problems } = await open({ state: seeded(), reducedMotion: 'no-preference' });
-        await pickTab(tab, 'navic');
+        await pickTab(tab, 'uklid');
         const card = '[data-nest-cards] [data-kind="extra"][data-need="uklid"]';
         await tab.click(card);
+        // Po úklidu police přejde na další potřebu, hotová karta je zpátky po klepnutí na záložku
+        await tab.waitForSelector('[data-action="nest-tab"][data-tab="uklid"][data-done="1"][aria-selected="false"]');
+        await pickTab(tab, 'uklid');
         await tab.waitForSelector(`${card}[data-ready="0"]`);
         await tab.evaluate(() => {
             const el = document.getElementById('toast');
@@ -261,7 +265,7 @@ test('Hnízdo: hláška nahoře a zavíratelná, fakt od Mudrlanta v bublině ve
         const state = seeded();
         state.c.tvor.done.uceni = AUTUMN;
         const { context, tab, problems } = await open({ state, colorScheme: 'dark' });
-        await pickTab(tab, 'navic');
+        await pickTab(tab, 'uceni');
         const card = '[data-nest-cards] [data-kind="learn"]';
         assert.equal(await tab.getAttribute(card, 'data-ready'), '0');
         await tab.click(card);

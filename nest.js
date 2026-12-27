@@ -313,7 +313,7 @@
         nalada: { label: 'Nálada', action: 'Pohrát', done: 'Pohráno', icon: 'heart' },
         odpocinek: { label: 'Odpočinek', action: 'Uspat', done: 'Vyspáno', icon: 'moon' },
         teplo: { label: 'Teplo', action: 'Zahřát', done: 'Zahřáto', icon: 'flame' },
-        // Miska s vodou: od verze 6 pátá povinná potřeba (dřív bonus v záložce Navíc); robot místo vody dostává olejíček (needView, waterOf)
+        // Miska s vodou: od verze 6 pátá povinná potřeba (dřív bonus mezi potřebami navíc); robot místo vody dostává olejíček (needView, waterOf)
         voda: { label: 'Žízeň', action: 'Napojit', done: 'Napojeno', icon: 'waves' }
     };
     // Potřeby navíc (docs/SOVICKA.md oddíl 22): jen pro vylíhnutého mladého tvora v hnízdě či krmítku, nikdy nejsou v „Co dnes
@@ -1972,7 +1972,7 @@
         // Jiskry za uplynulé dny péče se rozdělí dřív, než dospělost dny péče uzavře
         for (const [id, c] of Object.entries(state.c)) if (c.hatched) { ensureSkills(state, id, c, today, migrate); settleSparks(state, id, c, today); }
         // V zimě dá Mudrlant jednou šálu (nespotřebuje se), když je komu zima; pevný klíč, dvě zařízení ji nesečtou. Bez okna: šála
-        // čeká v záložce Navíc s popiskem „Dárek od Mudrlanta“
+        // čeká v záložce Zahřát s popiskem „Dárek od Mudrlanta“
         if (isWinter(today) && Object.values(state.c).some(winterNeed)) grant(state, 'zima|sala', today, { i: { sala: 1 } });
         // Oddíl 47 (nest-strazce.js): nové dovednosti, zápis dnů hlídání a hraní strážce s mládětem ještě před nemocemi; guardMap =
         // dny hlídání statečného strážce, guardSeen = co zařídil a kdy (zpráva nejvýš jednou denně)
@@ -2846,7 +2846,7 @@
         addDays, bump, cleanName, clone, dayNum, fail, hash, isAdult, isBirdSp, isDay, isObject, isReptileSp, pragueDayOf: (...args) => pragueDayOf(...args), SPECIES
     });
     // Jednorázové nápovědy: průvodce Hnízdem a karta K čemu jsou (docs/sovicka/42-tipy-hnizdo.md; nest-napovedy.js)
-    const { HINT_IDS, FACT_RE, cleanNap, mergeNap, hintSeen, seeHint, guideFor, burzaNewsFor } = Napovedy.create({
+    const { HINT_IDS, FACT_RE, cleanNap, mergeNap, hintSeen, seeHint, guideFor, dragHintFor, burzaNewsFor } = Napovedy.create({
         activeSit: (...args) => activeSit(...args), clone, fail: (...args) => fail(...args), homeId: (...args) => homeId(...args), isAdult, isDay, isObject, minDay
     });
     // Karty a role po sloučení dvou zařízení (docs/sovicka/109-karty-a-ochrana-serie.md; nest-spojeni.js)
@@ -4747,7 +4747,7 @@
         // Oddíl 41: rodné jméno a zvykání dospělého na nové jméno
         JMENO_DNY, cancelRename, nameInfo, devNameNow, nameFor, namesFor,
         // Oddíl 42: jednorázové nápovědy (průvodce Hnízdem, karta K čemu jsou)
-        HINT_IDS, FACT_RE, hintSeen, seeHint, guideFor, burzaNewsFor,
+        HINT_IDS, FACT_RE, hintSeen, seeHint, guideFor, dragHintFor, burzaNewsFor,
         sitInfo, startSit, endSit, storeLeft, marketEggs, buyItem, BUY_MAX, buyLimit, buyEgg, moveToNest, sellPrice, canSell, sell, giftReady, claimGift,
         merge, creatureView, homeView, owlArt, moodArt, eggArt, lookArt, offerLook, realOf, eggLayers, itemArt, wingArt, hasLeg, mouthArt, sinkOf, dxOf, placeCls, SPARKLER, sparklerOf, cleanName, started, PET_DECAY, PET_GRUMPY, PET_REACTIONS, PET_CALLS, petCall, petCombo, petReaction,
         DEV_NEGLECT, DEV_BACKUP_KEY, devBackup, devRestore, devEgg, speciesFor, devPhase, devSpecies, devSick, devNeed, devNeglect, devDay, devGrow, devColor, devCard, devPolish, devPose, devGive,

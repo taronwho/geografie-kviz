@@ -381,7 +381,7 @@
             return r.fresh ? { place: r.moved, fresh: true, title: `Nový domov: ${info(r.moved).name}`, text: `Mládě se tam z hnízda hned nastěhovalo.${left}` }
                 : { place: r.moved, fresh: false, title: info(r.moved).name, text: `Mládě se z hnízda hned nastěhovalo ${info(r.moved).to}.${left}` };
         };
-        // Karta oblíbené péče v záložce Navíc (Nest.extrasOf: id 'domov', label, icon a text z tabulky domovů)
+        // Karta oblíbené péče v záložce Užít si (Nest.extrasOf: id 'domov', label, icon a text z tabulky domovů)
         const careCard = (x) => ({
             item: '', kind: 'extra', need: 'domov', name: x.label, icon: x.icon, ready: !x.today, free: true, why: 'Na dnes už hotovo.',
             effect: x.today ? 'Hotovo' : 'Oblíbené', say: x.today ? '' : `Oblíbené, ${plural(x.feathers || 0, 'peříčko', 'peříčka', 'peříček')}`

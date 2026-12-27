@@ -12,6 +12,8 @@ Uživatel 26. 12. 2026 chtěl návrhy, o kterých rozhodne sám: „Obecně v hn
 
 ### 130.2 Péče: návrhy
 
+**Postaveno 27. 12. 2026 (oddíl 131):** z návrhu A záložky nahoře i dole a věta, co dnes poroste. Bez tlačítka Postarat se o vše a bez zmenšení scény (přání uživatele). B, C a D čekají.
+
 **A. Zpřehlednění (doporučeno, pravidla hry beze změny)**
 1. Pět větších dlaždic jen s povinnými potřebami.
 2. Navíc jako řada malých tlačítek pod policí s nadpisem „Navíc, jen když chceš“ a odměnou v peříčkách. Posilovač jen, když nějaký hráč má. Lék jen při nemoci, zato výrazně nad dlaždicemi.
