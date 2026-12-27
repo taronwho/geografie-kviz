@@ -96,8 +96,10 @@ test('SQL: dárek a nabídky od Mudrlanta (blok 60)', { skip: !available && 'Pos
         // (nevylíhnuté vejce řekne aplikace jen podle vzhledu, druh by prozradila, docs/sovicka/72-specialni-domovy.md)
         const pairs = [];
         for (const sp of ready) for (const s of Object.keys(Nest.EGG_SHAPES)) if (!Nest.EGG_SHAPES[s].sp || Nest.EGG_SHAPES[s].sp === sp) pairs.push([sp, s]);
-        const got = JSON.parse(q(`select jsonb_object_agg(x.sp || '|' || x.s, public.nest_admin_item('tvor', jsonb_build_object('v', 1, 'c',
-            jsonb_build_object('eg', jsonb_build_object('s', x.s), 'sp', x.sp))) ->> 'cls') from (values ${pairs.map(([sp, s]) => `('${sp}', '${s}')`).join(', ')}) as x (sp, s)`));
+        // Po částech: celý seznam je delší, než kolik smí mít jeden argument příkazu (128 kB)
+        const got = {};
+        for (let i = 0; i < pairs.length; i += 1000) Object.assign(got, JSON.parse(q(`select jsonb_object_agg(x.sp || '|' || x.s, public.nest_admin_item('tvor', jsonb_build_object('v', 1, 'c',
+            jsonb_build_object('eg', jsonb_build_object('s', x.s), 'sp', x.sp))) ->> 'cls') from (values ${pairs.slice(i, i + 1000).map(([sp, s]) => `('${sp}', '${s}')`).join(', ')}) as x (sp, s)`)));
         for (const [sp, s] of pairs) assert.equal(got[`${sp}|${s}`], Nest.marketClass({ eg: { s, c: 'kremova' }, sp, hatched: '2027-01-10' }), `${sp} z vejce ${s}`);
     });
 

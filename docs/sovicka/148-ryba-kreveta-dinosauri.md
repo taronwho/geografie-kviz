@@ -33,7 +33,7 @@ chobotnice nebo kareta.
 ### Texty podle skupiny tvora (`nest-skupiny.js`)
 
 Texty nemocí a péče vznikly pro sovy. Nový modul je opravuje pro celé skupiny, ne po jednom druhu: `pero` (sovy, ptáci a tvorové s peřím, beze
-změny), `bez` (tvorové bez peří) a `voda` (kdo dýchá pod vodou: kapr koi, krevetka, a nově i axolotl a chobotnice).
+změny), `bez` (tvorové bez peří) a `voda` (kdo dýchá pod vodou: kapr koi, krevetka, a nově i axolotl, chobotnice a mořský koník).
 
 | Místo | Dřív u všech | Teď |
 |---|---|---|
@@ -44,11 +44,11 @@ změny), `bez` (tvorové bez peří) a `voda` (kdo dýchá pod vodou: kapr koi, 
 | Zima | potřebuje teplo (šála nebo dečka) | pod vodou Odhrnout sníh z ledu, zdarma |
 | Odchod tvora | odletí | kdo nemá křídla, odejde |
 
-Všechno platí i pro tvory, kteří už ve hře jsou (axolotl, chobotnice, tvorové bez křídel). Lék, cena i počítání péče jsou stejné.
+Všechno platí i pro tvory, kteří už ve hře jsou (axolotl, chobotnice, mořský koník, tvorové bez křídel). Lék, cena i počítání péče jsou stejné.
 
 **Zima pod vodou** (`SKUPINY_NEEDS.voda.zima` v `nest-skupiny.js`): dole je záložka **Odhrnout** s lopatkou na sníh (`predmet-lopatka`), karta
 **Odhrnout sníh z ledu** a věta „Dostaneš 1 peříčko. Pod sněhem je ve vodě tma a ubývá kyslík.“ Jde to jednou za zimní den, zdarma a bez
-předmětu, odměna je stejná jako za zahřátí (klíč `p|tvor|den|zima`), takže axolotl ani chobotnice o peříčko nepřišli. Šálu od Mudrlanta
+předmětu, odměna je stejná jako za zahřátí (klíč `p|tvor|den|zima`), takže axolotl, chobotnice ani mořský koník o peříčko nepřišli. Šálu od Mudrlanta
 dostane hráč, až bude mít mladého tvora, kterému je zima. Tučňák zimu dál miluje a kareta s Lochneskou, které dýchají vzduch, chtějí teplo.
 Proč ne rozbít led: bouchání do ledu rybám škodí a sníh na ledu je jeden z hlavních důvodů, proč pod ním ubývá kyslík.
 Zdroje: extension.illinois.edu (sníh a led brání světlu, rostliny přestanou tvořit kyslík, odklidit sníh asi ze 30 % hladiny),
@@ -56,7 +56,7 @@ extension.psu.edu a senr.osu.edu (totéž).
 
 ### Soví les: káď s vodou
 
-Kdo dýchá pod vodou (kapr koi, krevetka, axolotl, chobotnice), nesedí v Sovím lese na větvi nasucho, ale stojí v **dřevěné kádi s vodou**.
+Kdo dýchá pod vodou (kapr koi, krevetka, mořský koník, axolotl, chobotnice), nesedí v Sovím lese na větvi nasucho, ale stojí v **dřevěné kádi s vodou**.
 Celá káď je za tvorem, přední stěna s vodou před ním, takže nohy zmizí v kádi a hladina jde tvorovi po bocích. Kareta a Lochneska dýchají
 vzduch a sedí jako ostatní.
 
@@ -73,19 +73,19 @@ vzduch a sedí jako ostatní.
 | Karta | Lucerny | Útok a výdrž | Co umí | Výhry (3× 60 000 her) |
 |---|---|---|---|---|
 | Triceratops | 5 | 3/6 | Hlídka, po zahrání smí hned zaútočit na tvora | 50,3 % |
-| Stegosaurus | 4 | 2/6 | kdo na něj zaútočí, ztratí 2 výdrže | 49,9 % |
-| Brachiosaurus | 6 | 4/7 | po zahrání odkryje skryté karty soupeře, nejvyšší výdrž ve hře | 51,0 % |
-| Archaeopteryx | 2 | 2/4 | útočí i přes Hlídku, silnější proti bezobratlým | 49,4 % |
+| Stegosaurus | 4 | 2/6 | kdo na něj zaútočí, ztratí 2 výdrže | 49,6 % |
+| Brachiosaurus | 6 | 4/7 | po zahrání odkryje skryté karty soupeře, nejvyšší výdrž ve hře | 50,7 % |
+| Archaeopteryx | 2 | 2/4 | útočí i přes Hlídku, silnější proti bezobratlým | 49,6 % |
 | Kapr koi | 3 | 3/4 | ostatním plazům, obojživelníkům a rybám přidá 1 výdrž | 50,3 % |
-| Krevetka | 2 | 2/3 | ostatním bezobratlým přidá 1 výdrž | 47,9 % |
+| Krevetka | 2 | 2/3 | ostatním bezobratlým přidá 1 výdrž | 47,8 % |
 
 - Skupina plazů se jmenuje **Plazi, obojživelníci a ryby**, ryba sama by na balíček nestačila. Krevetka patří k bezobratlým.
   V návodu na stránce Kdo je na koho silnější je kratší místo, tam stojí **Plazi, ryby a obojživelníci** (dva řádky místo tří).
 - Na malé kartě v sestavě se **Brachiosaurus** a **Archaeopteryx** dělí spojovníkem na dva řádky (`SPLIT` v `duel-mrizka-ui.js`), jinak by písmo
   bylo menší než 8 px. Jméno ve dvou řádcích stojí na celé kartě o kousek výš a symboly schopností nad ním jsou menší, ať ho nic nezakrývá.
 - Kvůli rovnováze se změnily dvě stávající karty: **sovice sněžná 4/3** (dřív 4/4) a **puštík bělavý 2/5** (dřív 2/4).
-- Průměr tří měření po 60 000 hrách: všech 103 druhů mezi 47,6 a 53,0 % (nejvýš ptakopysk, nejníž salamandra), začínající vyhrává 50,6 %,
-  hra trvá průměrně 7,8 tahu.
+- Průměr tří měření po 60 000 hrách se všemi 111 druhy: 109 druhů je mezi 47,5 a 53,0 % (nejníž axolotl), lehce nad cílem jsou pralesnička
+  dvoubarevná (53,8 %) a ptakopysk (53,6 %). Začínající vyhrává 50,4 %, hra trvá průměrně 7,8 tahu.
 - Verze katalogu zůstala 3, takže rozehrané hry pokračují. Server si pravidla bere ze stránky, funkce se znovu nenasazuje.
 
 ### Jídlo a Přání dne
