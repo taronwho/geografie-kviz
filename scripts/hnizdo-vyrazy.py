@@ -481,7 +481,7 @@ for _n, _make, _base, _eyes in (
     ('rohatka-2', VSE, {**_ZABA_H, 'grow': 8, 'sparks': _S3}, [{'ell': (679.1, 547.3, 31.6, 30.8)}]),
     ('rohatka-3', VSE, {**_ZABA_H, 'grow': 9, 'sparks': _S3}, [{'ell': (642.0, 451.2, 35.6, 34.3)}]),
     ('rohatka-4', VSE, {**_ZABA_H, 'grow': 11, 'sparks': _S3}, [{'ell': (642.8, 391.9, 40.6, 39.1)}]),
-    ('rohatka-5', SKLADEM, {**_ZABA_H, 'grow': 12, 'sparks': _S3}, [{'ell': (661.0, 339.8, 45.6, 43.5)}]),
+    ('rohatka-5', SKLADEM, {**_ZABA_H, 'grow': 10, 'sparks': _S3}, [{'ell': (661.0, 339.8, 45.6, 43.5)}]),
 ):
     EYES[f'hnizdo-{_n}'] = {'make': _make, 'base': _base, 'eyes': _eyes}
 EYES['hnizdo-yatagarasu-5']['vzory'] = {'kintsugi': {'make': VSE, 'base': {**_YATA, 'brow': None, 'line': (18, 10, 18), 'vicko': ((148, 142, 152), 0.32)}}}

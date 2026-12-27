@@ -23,9 +23,13 @@ _NOHY = {
 _RAMENO = [(560, 368), (600, 366), (632, 392), (636, 440), (630, 495), (612, 520), (590, 505), (606, 480), (612, 440), (600, 410), (570, 398)]   # přední okraj složeného křídla
 _KLIN = [(601, 689), (604, 679), (612, 671), (614, 676), (610, 684), (606, 690)]
 
+_SKVIRA = {2: [('barva', [(464, 784), (473, 784), (486, 811), (477, 814)], (249, 242, 224))],
+           3: [('barva', [(475, 760), (484, 760), (504, 806), (495, 809)], (253, 236, 217))]}
+
 OPRAVY = {
     **{f'hnizdo-yatagarasu-{f}': [('vlozit', f'+hnizdo-yatagarasu-{f}-kridla', _NOHY[f], 2), ('tecky', (380, 680, 720, 860))] for f in (2, 3, 4)},
-    **{f'hnizdo-yatagarasu-{f}-kridla': [('tecky', (380, 680, 720, 860))] for f in (2, 3, 4)},
+    # (tmavá škvíra uprostřed krémové mezery mezi nohama fází 2 a 3 zmizí)
+    **{f'hnizdo-yatagarasu-{f}-kridla': [('tecky', (380, 680, 720, 860))] + _SKVIRA.get(f, []) for f in (2, 3, 4)},
     'hnizdo-yatagarasu-5': [('vlozit', '+hnizdo-yatagarasu-5-kridla', _NOHY[5], 2), ('lem', (90, 640, 372, 880)), ('tecky', (330, 690, 440, 745)), ('tecky', (440, 780, 540, 845))],
     'hnizdo-yatagarasu-5-kridla': [
         ('zaklad', 'barvy/hnizdo-yatagarasu-5-kridla-kintsugi'),
