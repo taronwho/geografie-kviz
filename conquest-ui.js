@@ -1578,6 +1578,7 @@
             move.phase = 'sending';
             renderQuestion();
             sound(correct ? 'correct' : 'wrong');
+            if (deps.answered) deps.answered(move.question.topic, correct);
             const before = game.view;
             let result = null;
             let failure = null;
@@ -2043,7 +2044,7 @@
             if (!game || game.move !== move) return;
             move.correctIndex = res.correct_choice;
             move.mine = { correct: res.correct, answerMs: res.answer_ms, late: res.late && index !== null };
-            if (index !== null) sound(res.correct ? 'correct' : 'wrong');
+            if (index !== null) { sound(res.correct ? 'correct' : 'wrong'); if (deps.answered) deps.answered(move.question.topic, res.correct === true); }
             if (res.siege) { noteJoins(move, res.siege.participants); move.siege = res.siege; }
             if (res.status === 'resolved' && res.state) {
                 renderQuestion();

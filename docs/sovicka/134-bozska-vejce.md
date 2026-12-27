@@ -1,5 +1,7 @@
 ## 134. Božská vejce: hotový návrh a připravená logika (27. 12. 2026, čeká na obrázky)
 
+**Nahrazeno oddílem 139** (zadání uživatele 27. 12. 2026: božská vejce za pevné cíle). Tenhle návrh se nestaví.
+
 Přání uživatele 27. 12. 2026: „Božská vejce prichystej ale zatím negeneruje obrázky“. Návrh s možnostmi je v oddíle 130.4, tady je vybraná podoba. **V aplikaci není nic vidět**: `nest-bozske.js` není v `index.html`, `sw.js` ani v nasazení a hlídá to test.
 
 ### Co hráč uvidí

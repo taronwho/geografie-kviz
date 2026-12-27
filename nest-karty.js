@@ -12,7 +12,7 @@
         bump, addCreature, balance, Cards, cleanGiftName, clone, COLORS, colorsFor, EGG_SHAPES, eggSpec, eggTier, ensureDevice, ensureSeed, fail, formsOf,
         GIFT_KEY, grant, growOf, growth, has, hasColors, hash, homeOf, inHome, isAdult, isBirdSp, isBugSp, isDay, isObject, isOwlSp, isPaintSp, isReptileSp, isSuperEgg,
         isLegendSp, isSuperSp, kindOf, LEGEND_CHANCE, LIVE_SUPER, maxDay, minDay, newCreature, num, OWL_FORMS, parse, phaseNames, phaseOf, pickWeighted, rand, rankOf, READY_IDS,
-        SPECIES, SPECIES_IDS, spend, started, SUPER_SHAPES, WARM_ITEM, WARM_START, devDone, freeHome, placeFor, hasWings, oboryOf, sbHidden, traitsOf, wasSuper
+        SPECIES, SPECIES_IDS, spend, started, SUPER_SHAPES, WARM_ITEM, WARM_START, devDone, freeHome, placeFor, hasWings, presetPose, oboryOf, sbHidden, traitsOf, wasSuper
     } = ctl;
     // --- Balíček karet (docs/SOVICKA.md oddíl 32): 5 karet tvorů rubem nahoru, hráč si jednu vybere a dostane vejce toho tvora ---
     // Za ligovou sezónu s Mistrem (liga|RRRR-MM), plné mistrovství tématu (mistr|téma), 365 dní série Kvízu dne (serie|365) a Dnešních
@@ -580,14 +580,17 @@
     // Milník pro druhý los: Pouto 5, nebo obor na stupni Mistr (★★★)
     const cardMilestone = (state, c, id, today) => (traitsOf(state, c, id, today).p >= ctl.TRAIT_MAX) || oboryOf(c).some(o => o.stars >= 3);
     // Karta v dospělosti vybraná Mudrlantem (c.dk, blok 72, oddíl 53): místo losu d či g padne ona (u: 1), nasadí se a dk zmizí.
-    // Odhalí se otočením jako každý los (Cards.unseen); druhý los za milník zůstává náhodný.
+    // Odhalí se otočením jako každý los (Cards.unseen); druhý los za milník zůstává náhodný. Vybraná póza (c.dp, oddíl 143) se
+    // u karty ustálí stejně, i když se styl losuje.
     const rollCard = (state, id, kind, today) => {
         const c = state.c[id];
-        const preset = (kind === 'd' || kind === 'g') && Cards.isCardStyle(c.dk) ? c.dk : '';
-        if (kind === 'd' || kind === 'g') delete c.dk;
+        const first = kind === 'd' || kind === 'g';
+        const preset = first && Cards.isCardStyle(c.dk) ? c.dk : '';
+        const pose = first ? presetPose(c) : null;
+        if (first) { delete c.dk; delete c.dp; }
         const pity = Cards.pityOf(state.c);
         const roll = preset ? { k: kind, d: today, s: preset, t: Cards.tierOf(preset), u: 1 } : Cards.roll(ensureSeed(state), id, kind, cardClass(c), pity.floor, today);
-        const kr = { ...(c.kr || {}) };
+        const kr = { ...(c.kr || {}), ...(pose ? { o: pose } : {}) };
         kr.r = [...(kr.r || []), roll];
         kr.s = { ...(kr.s || {}), [roll.s]: minDay((kr.s || {})[roll.s], today) };
         if (kind === 'g') {
