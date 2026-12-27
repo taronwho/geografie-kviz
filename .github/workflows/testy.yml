@@ -58,7 +58,14 @@ jobs:
       matrix:
         cast: [1, 2, 3]
     steps:
+      # Stažení kódu se na GitHubu občas zasekne (27. 12. 2026 drželo dvě úlohy celý časový limit): po pěti minutách druhý pokus
       - uses: actions/checkout@v5
+        id: kod
+        timeout-minutes: 5
+        continue-on-error: true
+      - uses: actions/checkout@v5
+        if: steps.kod.outcome != 'success'
+        timeout-minutes: 5
       - uses: actions/setup-node@v5
         with:
           node-version: 22
@@ -96,6 +103,12 @@ jobs:
       PGPORT: '5432'
     steps:
       - uses: actions/checkout@v5
+        id: kod
+        timeout-minutes: 5
+        continue-on-error: true
+      - uses: actions/checkout@v5
+        if: steps.kod.outcome != 'success'
+        timeout-minutes: 5
       - uses: actions/setup-node@v5
         with:
           node-version: 22
@@ -119,6 +132,12 @@ jobs:
         cast: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     steps:
       - uses: actions/checkout@v5
+        id: kod
+        timeout-minutes: 5
+        continue-on-error: true
+      - uses: actions/checkout@v5
+        if: steps.kod.outcome != 'success'
+        timeout-minutes: 5
       - uses: actions/setup-node@v5
         with:
           node-version: 22
@@ -136,6 +155,12 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
+        id: kod
+        timeout-minutes: 5
+        continue-on-error: true
+      - uses: actions/checkout@v5
+        if: steps.kod.outcome != 'success'
+        timeout-minutes: 5
       - uses: actions/setup-node@v5
         with:
           node-version: 22
