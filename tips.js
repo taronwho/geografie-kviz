@@ -327,7 +327,7 @@
         { id: 'hnizdo-vychova', icon: 'swords', after: 9, title: 'Výchova do duelu', text: 'Jídlo a hraní rozhodnou, jaký bude tvor v Karetním duelu. Maso, ryby a hmyz mu zvýší útok, rostliny, semínka a sušenky výdrž. Hračky ho učí schopnost. Dostane to, co bude mít nejvíc dní, než vyroste. Jak na tom je, uvidíš v jeho profilu pod Duel.',
             ready: (u) => Boolean(u.nest), used: () => false },
         // Půlnoční výzva (midnight.js): jen v jejím čase (31. 12. od 18:00 do 1. 1.); tvora z vejce neprozradí
-        { id: 'pulnocni-vyzva', icon: 'moon-star', after: 1, title: 'Půlnoční výzva', text: 'Na Silvestra od 18:00 až do konce Nového roku čeká na záložce Dnes Půlnoční výzva: 12 otázek, každá z jiného tématu. Kdo odpoví správně aspoň na 6, dostane do Hnízda Novoroční vejce.',
+        { id: 'pulnocni-vyzva', icon: 'moon-star', after: 1, title: 'Půlnoční výzva', text: 'Do konce 1. ledna čeká na záložce Dnes Půlnoční výzva: silvestrovský kvíz s 12 otázkami. Za 8 správných odpovědí dostaneš Novoroční vejce, které jinde nezískáš. Pokusů máš, kolik chceš.',
             ready: (u) => Boolean(u.midnight), used: () => false },
         // Můj obor a odškrtávací seznam okruhu (obor.js); kdo stránku Můj obor otevřel, tip nepotřebuje
         { id: 'obor', icon: 'target', after: 25, title: 'Můj obor', text: 'V Učení si vyber okruh a klepni na Udělat z toho můj obor. Projdeš ho celý popořadě a příště navážeš, kde hra skončila. Seznam ukáže, co už umíš, a za 100 % dostaneš zlatou pečeť.',
