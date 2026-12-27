@@ -340,7 +340,7 @@ ve27|Která planeta se otáčí jakoby vleže na boku?|Uran|Mars|Země|Venuše|U
 ve28|Které těleso přestalo být v roce 2006 planetou?|Pluto|Neptun|Mars|Uran|O Plutu jako trpasličí planetě rozhodli astronomové v Praze. Na povrchu má světlou skvrnu ve tvaru srdce.
 ve29|Co je černá díra?|Místo s obří přitažlivostí|Tunel do jiné galaxie|Stín velké planety|Planeta bez světla|Z černé díry neunikne ani světlo. Vznikne třeba tehdy, když se zhroutí obří hvězda.
 ve30|Kdy je v noci na obloze vidět celý Měsíc?|Při úplňku|Při novu|V první čtvrti|Při zatmění Slunce|Mezi dvěma úplňky uplyne asi 29 a půl dne. Odtud se vzala i délka měsíce v kalendáři.
-ve31|Co se stane při zatmění Slunce?|Zakryje ho Měsíc|Na chvíli zhasne|Zakryjí ho mraky|Zastíní ho Mars|Při úplném zatmění se ve dne setmí, ochladí a ptáci přestanou zpívat. Trvá jen pár minut.
+ve31|Co se stane při zatmění Slunce?|Zakryje ho Měsíc|Na chvíli zhasne|Zakryjí ho mraky|Zastíní ho Mars|Při úplném zatmění Slunce se ve dne setmí, ochladí a ptáci přestanou zpívat. Trvá jen pár minut.
 ve32|Který dalekohled létá ve vesmíru?|Hubbleův|Galileův|Perkův|Tychonův|Hubbleův dalekohled obíhá Zemi od roku 1990. Nad vzduchem vidí hvězdy ostřeji než ze země.
 ve33|Který vědec tvrdil, že Země obíhá kolem Slunce?|Mikuláš Koperník|Ptolemaios|Aristoteles|Hippokratés|Mikuláš Koperník vydal svou knihu až ke konci života. Do té doby si většina lidí myslela, že je Země uprostřed.
 ve34|Kolik měsíců má Země?|Jeden|Dva|Čtyři|Žádný|Měsíc se od nás každý rok vzdálí skoro o čtyři centimetry, asi tolik, o kolik vyrostou nehty.
@@ -486,7 +486,7 @@ hi9|Který vojevůdce přešel Alpy se slony?|Hannibal|Napoleon|Caesar|Alexandr 
 hi10|Které město zasypal roku 79 Vesuv?|Pompeje|Řím|Neapol|Benátky|V Pompejích se pod popelem dochovaly malby, chléb v peci i nápis: pozor, pes.
 hi11|Kdo jezdil na dlouhých lodích s dračí hlavou?|Vikingové|Římané|Egypťané|Indiáni|Vikingové dopluli do Ameriky asi pět set let před Kolumbem. Rohy na helmách ale nenosili.
 hi12|Kdo doplul roku 1492 do Ameriky?|Kryštof Kolumbus|Marco Polo|James Cook|Vasco da Gama|Kolumbus hledal cestu do Indie a do smrti věřil, že ji našel. Proto se původním obyvatelům říkalo indiáni.
-hi13|Čí výprava jako první obeplula svět?|Magalhãesova|Kolumbova|Cookova|Drakeova|Na cestu kolem světa vyplulo pět lodí a kolem 240 mužů. Domů se vrátila jediná loď a na ní jen osmnáct námořníků.
+hi13|Čí výprava jako první obeplula svět?|Magalhãesova|Kolumbova|Cookova|Drakeova|S Magalhãesem vyplulo kolem světa pět lodí a asi 240 mužů. Domů se vrátila jediná loď a na ní jen osmnáct námořníků.
 hi14|Kdo cestoval z Benátek až do Číny?|Marco Polo|Emil Holub|Kryštof Kolumbus|Leonardo da Vinci|Marco Polo strávil na cestách čtyřiadvacet let. Své příběhy pak nadiktoval spoluvězni.
 hi15|Který český cestovatel zkoumal jih Afriky?|Emil Holub|Jan Žižka|Karel Čapek|František Křižík|Emil Holub vystavil svou africkou sbírku v Praze i ve Vídni a mnoho věcí pak rozdal školám a muzeím.
 hi16|Kteří dva Čechoslováci projeli svět v autě Tatra?|Hanzelka a Zikmund|Voskovec a Werich|Laurin a Klement|Svěrák a Uhlíř|Hanzelka a Zikmund vyjeli v roce 1947 a v Tatře 87 projeli Afriku i Latinskou Ameriku.
@@ -533,7 +533,7 @@ vy14|Kdo zavedl v Evropě knihtisk?|Johannes Gutenberg|Martin Luther|Mikuláš K
 vy15|Kde vznikl papír, porcelán i střelný prach?|V Číně|V Řecku|V Egyptě|Ve Španělsku|Číňané vynalezli i kompas. Střelným prachem nejdřív plnili ohňostroje.
 vy16|Co vynalezl Samuel Morse pro posílání zpráv?|Abecedu teček a čárek|Poštovní známku|Mobilní telefon|Tajný inkoust|Nejkratší znak v Morseově abecedě má písmeno E, jen jednu tečku, protože je v angličtině nejčastější.
 vy17|Který signál v morseovce volá o pomoc?|SOS|OKO|ABC|TAM|SOS jsou tři tečky, tři čárky a tři tečky. Vybrali ho proto, že se snadno pozná.
-vy18|Kdo sestrojil první automobil na benzin?|Karl Benz|Henry Ford|Enzo Ferrari|James Watt|Manželka Bertha vyjela s Benzovým autem na první delší výlet a benzin dokupovala v lékárně.
+vy18|Kdo sestrojil první automobil na benzin?|Karl Benz|Henry Ford|Enzo Ferrari|James Watt|Bertha Benzová vyjela s manželovým autem na první delší výlet na světě a benzin dokupovala v lékárně.
 vy19|Která česká automobilka začínala výrobou kol?|Škoda|Tatra|Avia|Praga|Václav Laurin a Václav Klement začali v Mladé Boleslavi opravovat a vyrábět jízdní kola. Auta přišla až později.
 vy20|Kdo objevil penicilin?|Alexander Fleming|Louis Pasteur|Robert Koch|Marie Curie|Flemingovi se v misce s bakteriemi usadila plíseň a bakterie kolem ní zmizely. Tak začala antibiotika.
 vy21|Co se děje s mlékem při pasterizaci?|Krátce se zahřeje|Zmrazí se na kost|Osladí se cukrem|Stlačí se do kostky|Pasterizace se jmenuje po Louisi Pasteurovi. Přišel na to, že teplo zničí bakterie, a vymyslel i očkování proti vzteklině.
@@ -577,11 +577,11 @@ ci22|Čím se měří síla zvuku?|Decibely|Kilogramy|Metry|Litry|Šepot má kol
 ci23|Kolik centimetrů měří palec na úhlopříčce televize?|Asi 2,5|Asi 1|Asi 5|Asi 10|Palec je přesně 2,54 centimetru. Mezi starými mírami podle těla byla i stopa, loket a sáh.
 ci24|Co je rychlejší než všechno ostatní?|Světlo|Zvuk|Raketa|Vítr|Světlo oběhne za jedinou sekundu Zemi víc než sedmkrát.
 ci25|Kolik kilometrů uletí zvuk za tři sekundy?|Asi jeden|Asi deset|Asi sto|Asi pět|Ve vodě letí zvuk čtyřikrát rychleji než ve vzduchu, proto se velryby slyší na obrovskou dálku.
-ci26|Co ve vzduchoprázdnu dopadne dřív, peříčko, nebo kladivo?|Obojí naráz|Kladivo|Peříčko|Nic, vznášejí se|Astronaut David Scott to zkusil na Měsíci. Kladivo i peříčko dopadly ve stejnou chvíli.
+ci26|Co ve vzduchoprázdnu dopadne dřív, peříčko, nebo kladivo?|Obojí naráz|Kladivo|Peříčko|Nic, vznášejí se|Astronaut David Scott pustil na Měsíci najednou kladivo a peříčko. Dopadly ve stejnou chvíli.
 ci27|Co přitahuje magnet?|Železo|Zlato|Dřevo|Hliník|Když magnet rozlomíš, získáš dva menší magnety a každý bude mít zase severní a jižní pól.
 ci28|Co je tekutý kov ve starých teploměrech?|Rtuť|Olovo|Stříbro|Cín|Rtuť je jediný kov, který je za běžné teploty tekutý. Je jedovatá, a tak se dnes do teploměrů nedává.
 ci29|Který kov na vzduchu zezelená?|Měď|Zlato|Hliník|Olovo|Socha Svobody je z mědi. Původně byla hnědá a zezelenala za několik desítek let.
-ci30|Co je v bublinách perlivé vody?|Oxid uhličitý|Kyslík|Helium|Dusík|Stejný plyn vydechujeme i my. V těstě na buchty ho dělá droždí, a proto těsto kyne.
+ci30|Co je v bublinách perlivé vody?|Oxid uhličitý|Kyslík|Helium|Dusík|Bublinky v perlivé vodě jsou oxid uhličitý. Stejný plyn vydechujeme i my a v těstě na buchty ho dělá droždí.
 ci31|Čím se plní balonky, které odletí?|Heliem|Kyslíkem|Oxidem uhličitým|Vodní párou|Helium je lehčí než vzduch. Hodně ho je ve Slunci a jméno má právě po něm, řecky helios.
 ci32|Kterého plynu je ve vzduchu nejvíc?|Dusíku|Kyslíku|Helia|Vodíku|Dusíku je ve vzduchu 78 procent a kyslíku 21. Z pytlíku brambůrků tě taky ofoukne dusík.
 ci33|Jakou značku má zlato v chemii?|Au|Zl|Ag|Go|Zlato je tak kujné, že z jednoho gramu jde vytepat plátek větší než půl metru čtverečního.
@@ -673,7 +673,7 @@ kn25|Kolik bylo loupežníků v pohádce o Alibabovi?|Čtyřicet|Sedm|Dvanáct|S
 kn26|Kdo vyprávěl králi 1001 nocí?|Šeherezáda|Popelka|Jasmína|Kleopatra|Šeherezáda každou noc přestala vyprávět v nejlepším, aby král chtěl slyšet pokračování.
 kn27|Co ztratila Popelka na schodech?|Střevíček|Korunku|Prsten|Rukavičku|Pohádku o Popelce znají lidé na celém světě ve stovkách podob. V české verzi jí pomáhají tři oříšky.
 kn28|Kdo nechtěl nikdy vyrůst a létal do Země Nezemě?|Petr Pan|Malý princ|Pinocchio|Aladin|Autor Petra Pana věnoval práva na příběh londýnské dětské nemocnici, a tak jí Petr pomáhá dodnes.
-kn29|Co se stalo Pinocchiovi, když lhal?|Vyrostl mu nos|Zčervenal|Zkameněl|Vyrostly mu parohy|Pinocchia napsal Ital Carlo Collodi a vycházel nejdřív na pokračování v dětských novinách.
+kn29|Co se stalo Pinocchiovi, když lhal?|Vyrostl mu nos|Zčervenal|Zkameněl|Vyrostly mu parohy|Příběh o Pinocchiovi napsal Ital Carlo Collodi a vycházel nejdřív na pokračování v dětských novinách.
 kn30|Kam spadla Alenka za bílým králíkem?|Do říše divů|Do Země Oz|Do moře|Do Narnie|Alenku vymyslel matematik Lewis Carroll při projížďce na loďce, když vyprávěl třem sestrám.
 kn31|Které zvíře nepatří k brémským muzikantům?|Medvěd|Osel|Kohout|Kočka|Brémští muzikanti jsou osel, pes, kočka a kohout. Kdo jejich soše v Brémách podrží nohy osla, má prý štěstí.
 kn32|Kde má Baba Jaga chaloupku?|Na kuří nožce|Na stromě|Pod vodou|V oblacích|Baba Jaga z ruských pohádek nelétá na koštěti, ale v hmoždíři.
@@ -706,7 +706,7 @@ fi16|Kdo pořád honí myšáka Jerryho?|Tom|Garfield|Mikeš|Silvestr|Kocour Tom
 fi17|Kdo hrál tuláka s hůlkou a buřinkou v němých filmech?|Charlie Chaplin|Buster Keaton|Vlasta Burian|Oliver Hardy|Chaplin si své filmy sám psal, režíroval i k nim skládal hudbu.
 fi18|Která cena se uděluje v Hollywoodu za nejlepší filmy?|Oscar|Grammy|Zlatý míč|Nobelova cena|Soška Oscara měří 34 centimetrů, váží skoro čtyři kilogramy a je pokrytá zlatem.
 fi19|Kdo jako první promítl film na plátno v Paříži?|Bratři Lumièrové|Bratři Wrightové|Bratři Grimmové|Bratři Marxové|Bratři Lumièrové poprvé veřejně promítali v prosinci 1895. Proslavil je záběr vlaku, který přijíždí do stanice.
-fi20|Kolik obrázků za sekundu obvykle ukazuje film v kině?|24|5|10|100|Obrázky se střídají tak rychle, že je mozek spojí a vidí plynulý pohyb.
+fi20|Kolik obrázků za sekundu obvykle ukazuje film v kině?|24|5|10|100|Filmové obrázky se střídají tak rychle, že je mozek spojí a vidí plynulý pohyb.
 fi21|Jak se jmenuje malý zelený mistr ve Hvězdných válkách?|Yoda|Chewbacca|Han Solo|Darth Vader|Yodovi je ve filmu 900 let. Obličej mu prý vymodelovali i podle Alberta Einsteina.
 fi22|Který film vypráví o parku s oživenými dinosaury?|Jurský park|King Kong|Godzilla|Avatar|Řev tyranosaura v Jurském parku smíchali zvukaři ze slona, tygra a aligátora.
 fi23|Na které lodi se plaví filmový kapitán Jack Sparrow?|Na Černé perle|Na Titaniku|Na Nautilu|Na Bounty|Sparrow znamená anglicky vrabec. Piráti ve skutečnosti pásku přes oko nosili jen málokdy.
@@ -826,7 +826,7 @@ ja24|Jak se řekne dobrý den francouzsky?|Bonjour|Buongiorno|Guten Tag|Buenos d
 ja25|Co znamená italské ciao?|Ahoj|Prosím|Dobrou chuť|Pozor|Ciao se říká při setkání i při loučení. Vzniklo z benátského pozdravu tvůj služebník.
 ja26|Odkud pochází pozdrav ahoj?|Od námořníků|Od horníků|Od rytířů|Od kuchařů|Ahoj se volalo mezi loděmi. V Čechách, kde moře není, ho rozšířili vodáci a trampové.
 ja27|Který jazyk má nejvíc rodilých mluvčích?|Čínština|Angličtina|Španělština|Francouzština|Čínské písmo má desítky tisíc znaků. Na čtení novin jich stačí znát asi tři tisíce.
-ja28|Kterému jazyku je čeština nejpodobnější?|Slovenštině|Němčině|Maďarštině|Rumunštině|Češi a Slováci si rozumějí bez překladatele. Pozor ale na slova jako chudý, slovensky to znamená hubený.
+ja28|Kterému jazyku je čeština nejpodobnější?|Slovenštině|Němčině|Maďarštině|Rumunštině|Češi a Slováci si rozumějí bez překladatele. Pozor ale na slovo chudý, slovensky znamená hubený.
 ja29|Kterou abecedou se píše ruština?|Azbukou|Latinkou|Hieroglyfy|Runami|Azbuka má jméno po prvních písmenech az a buky, stejně jako abeceda po a, b, c a d.
 ja30|Kdo přinesl na Velkou Moravu písmo?|Cyril a Metoděj|Praotec Čech a Lech|Karel IV. a Hus|Kašpar a Melichar|Písmo hlaholice vymyslel Cyril, aby se dal zapsat jazyk Slovanů. Přišli s Metodějem v roce 863.
 ja31|Jakým písmem čtou nevidomí?|Braillovým|Morseovým|Hebrejským|Klínovým|Louis Braille vymyslel písmo z vypouklých bodů, když mu bylo patnáct let. Každé písmeno má nejvýš šest bodů.
