@@ -62,8 +62,8 @@
         const parts = SPLIT[name] ? SPLIT[name].replace(SHY, '- ').split(' ') : name.split(' ');
         if (one >= 9.5 || parts.length < 2) return { size: one, two: false };
         const widest = Math.max(...parts.map(measure));
-        // Nejdelší slovo (dvoubarevná) smí až na bod od kraje proužku, ať písmo neklesne pod 8 bodů
-        const two = Math.min(10, Math.max(room / widest, Math.min(8.2, (w - 2) / widest)));
+        // Nejdelší slovo (dvoubarevná) smí skoro až ke kraji proužku, ať písmo neklesne pod 8 bodů
+        const two = Math.min(10, Math.max(room / widest, Math.min(8, (w - 0.6) / widest), Math.min(8.2, (w - 2) / widest)));
         return two > one ? { size: two, two: true } : { size: one, two: false };
     };
     // Jméno v dlaždici: nejdelší slovo se musí vejít do šířky a všechny řádky do výšky height
