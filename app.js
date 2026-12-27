@@ -4717,6 +4717,8 @@
         // Všechny nápovědy odemčené: stejně vysoký klidný pruh, ať se odpovědi nic neposune
         // Kvíz dne s pomocí parťáka: další nápověda by už bod neubrala, proto nejde (stejně vysoký klidný pruh)
         if (next && nestBlocksHint()) return `<div data-hints-done="partner" class="flex h-12 shrink-0 items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-slate-300 px-3 text-center text-xs font-bold leading-tight text-slate-500 dark:border-slate-600 dark:text-slate-400"><i data-lucide="lightbulb" class="h-4 w-4 shrink-0"></i> S pomocí parťáka už další nápověda nejde</div>`;
+        // Ručně psaná otázka víkendu má jednu nápovědu: místo pruhu dostane text nápovědy (panel se roztáhne, odpovědi se nepohnou)
+        if (!next && vikendOwn(data)) return '';
         if (!next) return `<div data-hints-done class="flex h-12 shrink-0 items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-slate-300 text-xs font-bold text-slate-500 dark:border-slate-600 dark:text-slate-400"><i data-lucide="lightbulb" class="h-4 w-4"></i> Všechny nápovědy jsou odemčené</div>`;
         const nextCost = formatPoints(pointsFor(round.hintLevel + 1 + nestHintPoints(), roundTyped()));
         const note = cost ? cost.note : `pak ${nextCost}`;

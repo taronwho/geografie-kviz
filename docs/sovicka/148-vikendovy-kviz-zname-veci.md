@@ -19,7 +19,7 @@ Přání uživatele 27. 12. 2026: „radši udělej i revizi víkendových kvíz
 - Řádek: `druh|úroveň|otázka|správná|špatná|špatná|špatná|vysvětlení|položka nebo -|nápověda`. Druhy jsou co, kdo, kde, kdy, kolik, proč, jak, slovo (co znamená), nej, vetřelec (co sem nepatří), pravda a další podle `KINDS`. Úroveň 1 zná skoro každý, úroveň 2 většina lidí.
 - Seřaď: `rada|úroveň|Seřaď od nejmenšího|podle čeho|Název=popisek|…` se čtyřmi položkami ve správném pořadí. `Název@Položka=popisek` napojí řádek na věc z dat.
 - Řádky `nazev:`, `mapa:` a zvláštní druhy vyjmenují známé věci, na které se v okruhu smí ptát hra sama.
-- Sestavení odmítne příliš dlouhý text (otázka 95 znaků, možnost 30, vysvětlení 240, nápověda 125), odpověď prozrazenou v otázce nebo nápovědě, dvě stejné možnosti, středník a tři tečky. `--kontrola` jen ověří, že data odpovídají textům.
+- Sestavení odmítne příliš dlouhý text (otázka 95 znaků, možnost 30, vysvětlení 160, nápověda 90), odpověď prozrazenou v otázce nebo nápovědě, dvě stejné možnosti, středník a tři tečky. `--kontrola` jen ověří, že data odpovídají textům.
 - Otázek je 1 193. Každý víkend let 2027 a 2028 byl přečtený celý, i s tím, jestli jedna otázka neprozrazuje jinou. Výpis se do repozitáře nedává.
 - **Otázky víkendu, který právě běží, se nemění.** Aplikace je skládá v zařízení a server drží první uloženou podobu, takže by různí hráči měli různé otázky. Další otázka do okruhu se přidává na konec, okruh na konec tématu.
 

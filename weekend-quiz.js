@@ -302,7 +302,7 @@
     })}</div>
                 <div class="grid grid-cols-2 gap-2">
                     <button type="button" data-action="vikend-share" class="${SECONDARY}${topic ? '' : ' col-span-2'}"><i data-lucide="share-2" class="h-4 w-4 shrink-0"></i> Sdílet výsledek</button>
-                    ${topic ? `<button type="button" data-action="weekend-play" data-topic="${esc(topic)}" class="${SECONDARY}"><i data-lucide="zap" class="h-4 w-4 shrink-0"></i> <span class="min-w-0 wrap-anywhere">${esc(topicTitle || 'Téma')} · 2× XP</span></button>` : ''}
+                    ${topic ? `<button type="button" data-action="weekend-play" data-topic="${esc(topic)}" aria-label="${esc(`Trénink${topicTitle ? `: ${topicTitle}` : ''}, 2× XP`)}" class="${SECONDARY}"><i data-lucide="zap" class="h-4 w-4 shrink-0"></i> <span class="whitespace-nowrap">Trénink · 2× XP</span></button>` : ''}
                 </div>
                 ${guest ? `
                     <div data-weekend-login class="flex flex-col items-center gap-2 rounded-[1.4rem] bg-white p-4 text-center shadow-sm ring-1 ring-slate-200/70 dark:bg-slate-800/70 dark:ring-slate-700/70">

@@ -657,7 +657,7 @@
                         <div class="mb-1 flex items-center justify-between gap-2 short:px-1"><h3 class="${ui.cardTitle}"><i data-lucide="hash" class="h-4 w-4 ${ui.style.text}"></i> Správné pořadí</h3>${PHOTO_SLOT}</div>
                         <p class="mb-2.5 text-sm font-semibold text-slate-600 short:sr-only dark:text-slate-300">${escapeHtml(n.title)} · ${escapeHtml(n.detail)}</p>
                         <ol class="flex flex-col gap-2 short:gap-1">${rows}</ol>
-                        <p class="mt-2.5 text-xs font-semibold text-slate-500 dark:text-slate-400">Klepnutím na položku se o ní dozvíš víc. Body: celé pořadí ${formatPoints(pointsFor(MAX_BASE, ui.variant))}, jedna prohozená sousední dvojice ${formatPoints(pointsFor(2, ui.variant))}.</p>
+                        <p class="mt-2.5 text-xs font-semibold text-slate-500 dark:text-slate-400">${n.items.every(row => row.id) ? 'Klepnutím na položku se o ní dozvíš víc. ' : ''}Body: celé pořadí ${formatPoints(pointsFor(MAX_BASE, ui.variant))}, jedna prohozená sousední dvojice ${formatPoints(pointsFor(2, ui.variant))}.</p>
                     </section>
             ${footerHtml(ui)}`;
         }

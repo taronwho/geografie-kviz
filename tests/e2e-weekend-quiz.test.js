@@ -327,12 +327,16 @@ test('Víkendový kvíz v prohlížeči', { skip: !chromium && 'Playwright není
                 assert.equal(data.question.choices.length, 4);
                 if (own) {
                     assert.ok(await tab.$('[data-vikend-panel]'), 'ručně psaná otázka má vlastní panel');
+                    const panelFits = () => tab.$eval('[data-vikend-panel]', panel => { const box = panel.getBoundingClientRect(); return [...panel.children].every(child => { const one = child.getBoundingClientRect(); return one.top >= box.top - 1 && one.bottom <= box.bottom + 1; }); });
+                    assert.ok(await panelFits(), `otázka ${i + 1}: obrázek se vejde do panelu`);
                     if (!hinted) {
                         assert.equal(await tab.$('[data-vikend-hint]'), null);
                         await tab.click('[data-action="hint"]');
                         await tab.waitForSelector('[data-vikend-hint]');
                         assert.equal(await compact(tab, '[data-vikend-hint]'), data.hints[0].facts[0].value);
                         await fitsScreen(tab, 'ručně psaná otázka s nápovědou (360×640)');
+                        assert.equal(await tab.$('[data-hints-done]'), null, 'po jediné nápovědě pruh zmizí');
+                        assert.ok(await panelFits(), 'nápověda se vejde do panelu');
                         await audit(tab, 'ručně psaná otázka s nápovědou (360×640)');
                     }
                 }

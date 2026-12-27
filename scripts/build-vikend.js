@@ -18,7 +18,7 @@ const Denni = require('../denni-vyber.js');
 const ROOT = path.join(__dirname, '..');
 const SOURCE = path.join(__dirname, 'vikend');
 const TARGET = path.join(ROOT, 'data', 'vikend');
-const LIMITS = { title: 95, choice: 30, text: 240, hint: 125 };
+const LIMITS = { title: 95, choice: 30, text: 160, hint: 90 };
 const SPECIAL = /^[a-z]+$/;
 
 const errors = [];
