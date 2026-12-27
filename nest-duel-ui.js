@@ -28,7 +28,9 @@
         const tab = (state, id, today, ro = false) => {
             const L = lib();
             const card = L ? L.ofCreature(state, id, today) : null;
-            return card ? L.tabHtml(card, Nest.vychovaOf(state.c[id], id), { ro }) : null;
+            // Bylinka zapomnění (oddíl 138): tlačítko u hotové výchovy, jen když ji hráč má
+            const herb = ro ? null : Nest.forgetInfo(state, id);
+            return card ? L.tabHtml(card, Nest.vychovaOf(state.c[id], id), { ro, forget: Boolean(herb && herb.have) }) : null;
         };
         // Věty o výchově pro druh (co tělo a schopnost dělají, které tělo se hodí), null = karty duelu se ještě nenačetly
         const vychovaTexts = (sp) => { const L = lib(); return L ? L.vychovaTexts(sp) : null; };

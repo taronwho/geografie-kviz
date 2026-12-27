@@ -130,6 +130,10 @@ test('dvě zařízení: dny se sjednotí, ustálená výchova se neztratí a vý
     // Znovu zvolená výchova má přednost celá
     const again = stateWith({ gn: 70, vy: { t: 'h', s: 'p', n: 1 } });
     assert.deepEqual(c(Nest.merge(fixed, again, D0)).vy, { t: 'h', s: 'p', n: 1 });
+    // Stejněkrát zvolená znovu na obou: jedna z nich celá, žádná třetí z polovin, a co už hráč viděl, to viděl všude
+    const left = stateWith({ gn: 70, vy: { t: 'h', s: 'l', n: 1, o: 't' } });
+    const right = stateWith({ gn: 70, vy: { t: 'a', s: 's', n: 1, o: 's' } });
+    for (const both of [Nest.merge(left, right, D0), Nest.merge(right, left, D0)]) assert.deepEqual(c(both).vy, { t: 'a', s: 's', n: 1, o: 'ts' });
 });
 
 test('neplatný zápis se zahodí a vejce výchovu nemá', () => {

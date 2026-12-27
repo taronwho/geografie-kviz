@@ -47,7 +47,7 @@
         if (item.only) parts.push(Nest.onlyText(id));
         if (item.deco) parts.push('Ozdobu umístíš v Hnízdě pod tlačítkem Víc, Výzdoba.');
         // Bylinka zapomnění (oddíl 138) se používá v profilu dospělého tvora
-        if (item.forget) parts.push('Použiješ ji v profilu dospělého tvora u jeho výchovy.');
+        if (item.forget) parts.push('Použiješ ji v profilu dospělého tvora na záložce Duel.');
         return parts.join(' ');
     };
     // Záložka pod scénou, kde se věc používá (nest-zalozky-ui.js): potřeba, potřeba navíc, lék (Léky), posilovač (Posílit)

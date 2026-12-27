@@ -165,11 +165,13 @@
             if (result.repeat) {
                 // Znovu ještě ten den (pohrát si, uspat): péče se nemění, obrazovka se nepřekreslí, jen se znovu přehraje animace;
                 // do dne se zapíše hraní (Hravost) či uspání (Pouto) pro radost (oddíl 23)
-                const noted = Nest.note(before, need === 'nalada' ? 'znovu' : 'spanek', { today: today() });
-                if (noted.changed) save(noted.state);
+                // Když si tvor tuhle hračku dnes přál, přání se splní i teď (oddíl 137): zápis navazuje na stav z péče
+                const noted = Nest.note(result.state, need === 'nalada' ? 'znovu' : 'spanek', { today: today() });
+                if (noted.changed || result.prani) save(noted.state);
                 refillNeed(hereId(before), need);
                 sound(CARE_FX[need] === 'play' && !itemId ? 'nestPet' : 'nest');
                 react(CARE_FX[need] === 'play' && !itemId ? 'pet' : CARE_FX[need] || 'pet', itemId);
+                if (result.prani && ctx.praniDne) ctx.praniDne.done(result.prani);
                 return;
             }
             save(result.state);
@@ -182,6 +184,8 @@
             ctx.justDone = '';
             react(CARE_FX[need] === 'play' && !itemId ? 'pet' : CARE_FX[need] || 'pet', itemId);
             flyFeathers(Nest.balance(result.state).feathers - Nest.balance(before).feathers);
+            // Splněné Přání dne (oddíl 137): tvor poděkuje, Mudrlant a štítek výchovy počkají
+            if (result.prani && ctx.praniDne) ctx.praniDne.done(result.prani, { drawn: true });
             const list = Nest.creatureView(result.state, hereId(result.state), today());
             // Oblíbená věc druhu: radost navíc (srdíčka); poprvé objev v okně s faktem od Mudrlanta (oddíl 22, openFound)
             if (result.fav) setTimeout(() => favJoy(), calm() ? 0 : 700);
@@ -199,7 +203,7 @@
             if (result.found && list) openFound(list.id, itemId, need);
             // Výchova (oddíl 135): co jídlo posílilo nebo co hračka naučila, jemně nad hlavou tvora. Objev a fakt mají přednost
             const taught = vychova ? vychova.afterCare(result.taught, Boolean(result.found || treatText || waterText)) : '';
-            if (taught) setTimeout(() => floatChip(taught), calm() ? 0 : result.fav ? TAUGHT_DELAY + 900 : TAUGHT_DELAY);
+            if (taught) setTimeout(() => (ctx.praniDne ? ctx.praniDne.whenClear(() => floatChip(taught)) : floatChip(taught)), calm() ? 0 : result.fav ? TAUGHT_DELAY + 900 : TAUGHT_DELAY);
             // Tvor něco přinesl do vitríny (oddíl 138, nest-nalezy-ui.js)
             if (result.nalez && ctx.nalezNews) ctx.nalezNews(result.nalez);
             if (treatText || waterText) say(treatText || waterText);
@@ -957,6 +961,7 @@
             if (!c || !c.hatched || c.pet === today()) return;
             const result = Nest.pet(state, id, today());
             if (result.ok) save(result.state);
+            if (result.prani && ctx.praniDne) ctx.praniDne.done(result.prani);
             if (result.nalez && ctx.nalezNews) ctx.nalezNews(result.nalez);
         };
         const held = (button) => {
@@ -1244,7 +1249,7 @@
             }, true);
         }
         return {
-            combos, doCare, flap, giveCure, held, many, maybePetTip, maybeSay, nowMs, nextEvent: udalosti.next, openLearn, openOffer, petOwl, petSave, prepWings, react, showEvents, tapMs,
+            combos, doCare, flap, flyFeathers, giveCure, held, many, maybePetTip, maybeSay, nowMs, nextEvent: udalosti.next, openLearn, openOffer, petOwl, petSave, prepWings, react, showEvents, tapMs,
             treatNote, get drag() { return drag; }, set drag(value) { drag = value; },
             get dragEnded() { return dragEnded; }, set dragEnded(value) { dragEnded = value; }
         };

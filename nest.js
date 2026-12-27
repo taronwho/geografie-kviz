@@ -4881,7 +4881,7 @@
         TRAITS, TRAIT_INFO, POUTO_EVERY, POUTO_CARE, sparkLetters, poutoDay, SPARK_COST, TRAIT_MAX, TRAITS_CAP, ROLE_SPARK_DAYS, PERS_TRAIT, ACT_POINTS, ACT_KEEP, sparkTrait, actScores, sparkCounts, traitsOf, traitsFrom, traitProgress, todaySpark,
         PARTNER_FROM, poutoExtra, poutoNext,
         // Oddíl 135: výchova
-        FOOD_BODY: Vychova.FOOD_BODY, TOY_SKILL: Vychova.TOY_SKILL, BODY_INFO: Vychova.BODY_INFO, SKILL_INFO: Vychova.SKILL_INFO, chooseVychova, duelVychova, forgetInfo, forgetVychova, itemTeaches, seeVychova, vychovaNews, vychovaOf, vychovaWaiting, vychovaWaits,
+        FOOD_BODY: Vychova.FOOD_BODY, TOY_SKILL: Vychova.TOY_SKILL, BODY_INFO: Vychova.BODY_INFO, SKILL_INFO: Vychova.SKILL_INFO, FORGET_ITEM: Vychova.FORGET_ITEM, chooseVychova, duelVychova, forgetInfo, forgetVychova, itemTeaches, seeVychova, vychovaNews, vychovaOf, vychovaWaiting, vychovaWaits,
         // Oddíl 137: přání dne
         PRANI_DNE_F, PRANI_DNE_KINDS, praniDne, splnPraniDne,
         // Oddíl 138: vitrína nálezů a nabídka dne v Tržnici (dayOffer)

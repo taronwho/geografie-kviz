@@ -135,6 +135,8 @@
             });
             Photo.prepare(model, Photo.fileName(model.name, today())).then(photo => {
                 photoNow = photo;
+                // Přání dne (oddíl 137): fotka je hotová, tvor poděkuje, až hráč okno zavře
+                if (ctx.photoTaken) ctx.photoTaken(id);
                 const box = overlay && overlay.isConnected && overlay.querySelector('[data-photo-box]');
                 if (!box) return;
                 box.innerHTML = `<img src="${esc(photo.url)}" alt="${esc(`Fotka: ${model.name}`)}" data-photo-preview data-shine="${esc(photo.drawn.shine || '')}" data-stage="${esc(photo.drawn.stage || '')}" data-creature="${esc(photo.drawn.creature || '')}" data-footer="${esc(model.footer)}" class="h-full w-full object-contain">`;

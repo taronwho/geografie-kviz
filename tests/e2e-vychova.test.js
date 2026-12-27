@@ -164,7 +164,7 @@ test('Hnízdo oddíl 135: výchova', { skip: !chromium && 'Playwright není nain
             await tab.waitForSelector(`${DLG} [data-nest-profile="tvor"][data-tab="d"] [data-vychova-body="a"]`);
             const body = await read(tab, `${DLG} [data-vychova-body]`);
             assert.match(body, /Útok, nebo výdrž ustálí se za 29 dní Výdrž 4 dny Útok 9 dní Zatím vychází útok(,| a ten) .*hodí .*\./);
-            assert.match(await read(tab, `${DLG} [data-vychova-line]`), /^(Zatím vychází )?Lov\. Když správně odpovíš, .*Učí: Peříčko na proutku nebo Šiška\.$/);
+            assert.match(await read(tab, `${DLG} [data-vychova-line]`), /^(Zatím vychází )?Lov\. Když správně odpovíš, .*Učí: Peříčko na proutku, Šiška, Papírový drak nebo Schovaný poklad\.$/);
             const pin = await tab.$eval(`${DLG} .vy-pin`, el => { const a = el.getBoundingClientRect(); const b = el.parentElement.getBoundingClientRect(); return { at: (a.left + a.width / 2 - b.left) / b.width, inside: a.left >= b.left - 1 && a.right <= b.right + 1 }; });
             assert.ok(pin.at > 0.6 && pin.inside, `jezdec je u útoku a v dráze (${JSON.stringify(pin)})`);
             await tab.waitForSelector(`${DLG} [data-duel-tab] .dk-alb`, { timeout: 30000 });
