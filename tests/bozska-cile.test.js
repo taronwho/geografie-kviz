@@ -45,7 +45,7 @@ test('záznam zůstane, i když tvor odejde, a při sloučení platí dřívěj�
 
 test('všechny hry mimo Statistiky hlásí odpověď', () => {
     const app = readSource('app.js');
-    assert.match(app, /const noteModeAnswer = \(data, correct\) => \{\s*statsOther\(data\.topic, correct\);/, 'Bleskovka, Přežití, Půlnoční výzva, svačinka, Boss a Karetní duel');
+    assert.match(app, /const noteModeAnswer = \(data, correct\) => \{\s*(?:if \(!data\.topic\) return;\s*)?statsOther\(data\.topic, correct\);/, 'Bleskovka, Přežití, Půlnoční výzva, svačinka, Boss a Karetní duel');
     assert.match(app, /answered: \(topic, correct\) => statsOther\(topic, correct\)/, 'Dobývání');
     assert.match(app, /learned: \(topic, correct\) => statsOther\(topic, correct\)/, 'Učit se v Hnízdě');
     assert.equal((readSource('conquest-ui.js').match(/deps\.answered\(move\.question\.topic/g) || []).length, 2, 'tah i bitva');
