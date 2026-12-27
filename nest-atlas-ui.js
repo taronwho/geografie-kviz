@@ -22,7 +22,7 @@
     // Kdy se sváteční vejce objevuje (EGG_SHAPES season); nové období bez věty dostane obecnou
     const SEASONS = {
         vanoce: 'Objevuje se jen o Vánocích.', velikonoce: 'Objevuje se jen o Velikonocích.', halloween: 'Objevuje se jen kolem Halloweenu.',
-        novyrok: 'Dá se získat jen v Půlnoční výzvě na Silvestra.'
+        novyrok: 'Dává se za 8 správných odpovědí v Půlnoční výzvě, silvestrovském kvízu. Jinde se získat nedá.'
     };
     const seasonText = (season) => (season ? SEASONS[season] || 'Objevuje se jen ve svátečním období.' : '');
     // Okénka na listu: 2 × 3 na výšku, na širokém okně 3 × 2, na hodně nízkém jedna řada. Okraje listu jako v pořadači (PAD).
@@ -99,8 +99,9 @@
         const nameOf = (x) => x.name || Nest.SPECIES[x.who].name;
         // Nápověda neobjeveného vejce: u super vzácného celý popis (hra ho píše i u vejce v hnízdě), u přírodního jen barva a tvar,
         // protože jeho celý popis může prozradit skupinu („protáhlejší než u jiných sov“)
-        const clue = (x) => (x.tier === 'super' ? x.hint : `${shortHint(x.hint)}.`);
-        const say = (x) => (x.got ? `Vejce: ${nameOf(x)}` : `Neobjevené vejce. ${clue(x)}`);
+        // Novoroční vejce uvidí hráč až při předání (Půlnoční výzva), do té doby jen kde se dá získat
+        const clue = (x) => (x.season === 'novyrok' ? '' : x.tier === 'super' ? x.hint : `${shortHint(x.hint)}.`);
+        const say = (x) => (x.got ? `Vejce: ${nameOf(x)}` : `Neobjevené vejce. ${clue(x) || seasonText(x.season)}`);
 
         // ----- Okénko: výstelka, vejce (nebo jeho otisk) a stín. Rozměry doplní place() podle skutečné velikosti okénka. -----
         const eggHtml = (x) => {
