@@ -46,7 +46,7 @@ pt31|Čím krmí holubi čerstvě vylíhlá mláďata?|Kašičkou z volete|Ží�
 pt32|Jakou práci dělali holubi lidem po staletí?|Nosili zprávy|Hlídali domy|Chytali myši|Budili vesnici|Poštovní holub najde domů i ze stovek kilometrů. Pomáhá mu slunce, čich i magnetické pole Země.
 pt33|Co husám přináší let ve tvaru písmene V?|Úsporu sil|Teplejší peří|Lepší sluch|Větší hlad|Husa vpředu rozráží vzduch a ostatní se nesou na proudu od jejích křídel. Ve vedení se proto střídají.
 pt34|Čím se živí sup?|Mršinami|Ovocem|Žábami|Semínky|Sup má v žaludku tak silnou kyselinu, že mu nevadí ani zkažené maso. Uklízí tak přírodu a nemoci se méně šíří.
-pt35|Který nelétavý pták hledá žížaly čichem?|Kivi|Pštros|Tučňák|Emu|Kivi z Nového Zélandu má nosní otvory až na špičce zobáku. Vejce snáší obrovské, váží asi pětinu co samice.
+pt35|Který nelétavý pták hledá žížaly čichem?|Kivi|Pštros|Tučňák|Emu|Kivi z Nového Zélandu má nosní otvory až na špičce zobáku. Snáší obrovské vejce, které váží asi pětinu toho co samice.
 pt36|Kolik vody se vejde do vaku pod zobákem pelikána?|Asi kbelík|Asi lžička|Asi hrnek|Asi celá vana|Pelikán nabere do vaku i s rybou kolem deseti litrů vody. Vodu pak vypustí a rybu spolkne.
 pt37|Z kterého ptáka pochází slepice domácí?|Z kura bankivského|Z bažanta obecného|Z krocana divokého|Z páva korunkatého|Slepice domácí pochází z kura bankivského, pestrého ptáka z lesů jihovýchodní Asie.
 pt38|Za jak dlouho se ze slepičího vejce vylíhne kuře?|Asi za 3 týdny|Asi za 3 dny|Asi za 3 měsíce|Asi za půl roku|Kuře se líhne po 21 dnech. Den předem už ve skořápce pípá a slepice mu odpovídá.
@@ -83,7 +83,7 @@ pl7|Z čeho má želva krunýř?|Z kostí a rohoviny|Ze skořápky vejce|Z vápe
 pl8|Jaký věk může mít obří želva z ostrovů?|I přes 150 let|Nejvýš 30 let|Nejvýš 50 let|I přes 1000 let|Obří želva Jonathan z ostrova Svatá Helena se podle odhadu vylíhla kolem roku 1832, dřív než do Brna přijel první parní vlak.
 pl9|Který plaz umí každým okem koukat jinam?|Chameleon|Krokodýl|Želva|Užovka|Chameleon vidí naráz dopředu i dozadu. Když najde kořist, zamíří na ni obě oči a vystřelí jazyk.
 pl10|Co chameleon barvami nejvíc ukazuje?|Náladu|Věk|Hlad|Roční období|Chameleon nemění barvu hlavně kvůli schovávání. Barvami dává najevo náladu a také se jimi ohřívá nebo chladí.
-pl11|Co se s krokodýlem děje celý život?|Rostou mu nové zuby|Ztrácí ocas|Mění barvu|Roste mu srst|Krokodýl za život vystřídá tisíce zubů. Za každý, který ztratí, mu naroste nový.
+pl11|Co krokodýlovi dorůstá po celý život?|Zuby|Nohy|Oči|Uši|Krokodýl za život vystřídá tisíce zubů. Za každý, který ztratí, mu naroste nový.
 pl12|Jak krokodýlice nosí mláďata do vody?|V tlamě|Na zádech|Na ocase|Ve vaku|Krokodýlice slyší mláďata pípat už ve vejcích, pomůže jim z hnízda a opatrně je v tlamě odnese do vody.
 pl13|Který ještěr je největší na světě?|Varan komodský|Leguán zelený|Gekon obrovský|Agama vousatá|Varan komodský z Indonésie měří až tři metry a mrtvou kořist ucítí na několik kilometrů.
 pl14|Díky čemu gekon leze po skle a stropě?|Díky chloupkům na prstech|Díky lepidlu z tlamy|Díky malým drápkům|Díky vodě na nohou|Gekon má na prstech miliony drobounkých chloupků, které se přichytí ke všemu. Lepidlo k tomu nepotřebuje.
@@ -101,15 +101,15 @@ pl25|Co dělají žáby, aby je bylo slyšet přes celý rybník?|Nafukují vaky
 pl26|Která česká žába umí lézt po stromech?|Rosnička|Ropucha|Skokan|Kuňka|Rosnička má na prstech přísavky. Dřív ji lidé chovali ve sklenici, protože věřili, že předpovídá počasí.
 pl27|Je pravda, že ropucha dělá bradavice?|Ne, je to pověra|Ano, vždycky|Jen v létě|Jen velká ropucha|Bradavice u lidí způsobuje virus, ne ropucha. Hrbolky na její kůži jsou žlázy, které ji chrání před lovci.
 pl28|Jak se plazi zahřívají?|Vyhřívají se na slunci|Třesou se zimou|Pijí teplou vodu|Pěstují si zimní srst|Ještěrka se ráno nejdřív vyhřeje na kameni a teprve pak umí rychle běhat. Protože teplo bere ze slunce, stačí jí málo jídla.
-pl29|Co má axolotl po stranách hlavy?|Žábry|Uši|Rohy|Ploutve|Axolotl si nechá žábry po celý život, protože nikdy úplně nedospěje. Ostatním mlokům v dospělosti zmizí.
+pl29|Co má axolotl po stranách hlavy?|Žábry|Uši|Rohy|Ploutve|Axolotl si nechá žábry po celý život, protože nikdy úplně nedospěje. Většině ostatních mloků v dospělosti zmizí.
 ` },
         { id: 'hm', name: 'Hmyz, pavouci a plži', topic: 'biologie', lines: `
-hm1|Kolik nohou má hmyz?|Šest|Čtyři|Osm|Deset|Hmyz má vždy šest nohou. Pavouk jich má osm, a proto mezi hmyz nepatří.
+hm1|Kolik nohou má hmyz?|Šest|Čtyři|Osm|Deset|Dospělý hmyz má šest nohou. Pavouk jich má osm, a proto mezi hmyz nepatří.
 hm2|Kolik očí má většina pavouků?|Osm|Dvě|Čtyři|Dvanáct|Většina pavouků má osm očí, a přesto vidí špatně. Víc než na oči spoléhají na chvění pavučiny.
 hm3|Co včela řekne ostatním tancem?|Kde jsou květy|Kolik je hodin|Že bude pršet|Kde je matka|Včela tančí v úlu osmičku. Směr a délka tance ukazují ostatním, kterým směrem a jak daleko jsou květy.
 hm4|Kolik medu udělá jedna včela za celý život?|Zlomek lžičky|Celou sklenici|Velký hrnek|Plný kbelík|Jedna včela za život vyrobí jen asi dvanáctinu čajové lžičky medu. Na sklenici je potřeba práce celého úlu.
 hm5|Jaký tvar mají buňky včelí plástve?|Šestiúhelník|Čtverec|Trojúhelník|Kruh|Šestiúhelníky k sobě přesně sedí bez mezer. Včely tak na stavbu spotřebují co nejméně vosku.
-hm6|Kdo ve včelím úlu klade vajíčka?|Matka|Trubec|Dělnice|Strážkyně|Včelí matka naklade v létě i dva tisíce vajíček za den, to je víc, než váží ona sama.
+hm6|Kdo ve včelím úlu klade vajíčka?|Matka|Trubec|Dělnice|Strážkyně|Včelí matka naklade v létě i dva tisíce vajíček za den. Dohromady váží víc než ona sama.
 hm7|Čím motýl ochutnává?|Nohama|Křídly|Očima|Zadečkem|Babočka pozná nohama, jestli přistála na něčem sladkém. Teprve pak rozvine sosák a pije.
 hm8|Co se stane z housenky, než je z ní motýl?|Kukla|Vajíčko|Pavouk|Brouk|Tělo housenky se v kukle z velké části rozpustí a poskládá se z něj úplně jiný tvor s křídly.
 hm9|Který motýl často přečká zimu ve sklepě nebo na půdě?|Babočka paví oko|Bělásek zelný|Otakárek ovocný|Lišaj smrtihlav|Babočka paví oko v nebezpečí rychle roztáhne křídla a velká oka na nich ptáka vylekají.
@@ -121,7 +121,7 @@ hm14|Kolikanásobek své váhy unese mravenec?|I desetinásobek|Nejvýš polovin
 hm15|Co mravenci chovají místo krav?|Mšice|Berušky|Žížaly|Komáry|Mravenci hlídají mšice před beruškami a za odměnu od nich dostávají sladkou medovici.
 hm16|Proč nás štípe komáří samička?|Kvůli vajíčkům|Ze zlosti|Kvůli spánku|Z obrany|Krev pijí jen komáří samičky, protože ji potřebují na vajíčka. Samečci se živí nektarem.
 hm17|Co nám dává housenka bource morušového?|Hedvábí|Vlnu|Bavlnu|Len|Jeden zámotek bource morušového je z jediného vlákna, které může být dlouhé skoro kilometr.
-hm18|Z čeho je pavučina?|Z bílkoviny|Ze skla|Z cukru|Z vosku|Pavoučí vlákno je na svou tloušťku pevnější než ocel, a přitom se umí natáhnout.
+hm18|Z čeho je pavučina?|Z bílkoviny|Ze skla|Z cukru|Z vosku|Pavoučí vlákno je na svou váhu pevnější než ocel, a přitom se umí natáhnout.
 hm19|Proč se pavouk nepřilepí do vlastní sítě?|Chodí po suchých vláknech|Má na nohách ponožky z vosku|Přeletí ji na křídlech|Síť lepí jen v dešti|Pavouk křižák dělá lepivá jen některá vlákna. Po těch ostatních chodí jako po cestičkách.
 hm20|Čím cvrček cvrliká?|Křídly|Ústy|Nohama o zem|Tykadly|Cvrček tře jedno křídlo o druhé. Čím je tepleji, tím cvrliká rychleji.
 hm21|Jak dlouho žije dospělá jepice?|Hodiny až dny|Asi rok|Asi pět let|Asi měsíc|Dospělá jepice nemá ani funkční ústa, protože nestihne jíst. Jako larva přitom žije ve vodě i několik let.
@@ -145,7 +145,7 @@ sa3|Jak se netopýr vyzná ve tmě?|Podle ozvěny|Podle vůně|Podle hvězd|Podl
 sa4|Které zvíře je největší na světě?|Plejtvák obrovský|Slon africký|Žralok bílý|Žirafa|Plejtvák obrovský je větší než kterýkoli známý dinosaurus. Jen jeho jazyk váží přes dvě tuny.
 sa5|Které suchozemské zvíře je nejtěžší?|Slon africký|Nosorožec|Hroch|Žirafa|Slon africký váží až šest tun a chobotem umí zvednout kládu i jediný burák.
 sa6|Kolik krčních obratlů má žirafa?|Sedm|Dvacet|Čtrnáct|Třicet|Žirafa má sedm krčních obratlů, stejně jako člověk nebo myš. Každý z nich ale měří kolem 25 centimetrů.
-sa7|Které zvíře běhá nejrychleji?|Gepard|Lev|Zajíc|Kůň|Gepard se rozběhne na stovku za pár sekund, ale brzy se musí zastavit, protože by se přehřál.
+sa7|Které zvíře běhá nejrychleji?|Gepard|Lev|Zajíc|Kůň|Gepard se rozběhne na stovku za pár sekund, ale tak rychle vydrží běžet jen několik set metrů.
 sa8|Co má velbloud v hrbu?|Tuk|Vodu|Mléko|Vzduch|V hrbu je zásoba tuku, ne vody. Když velbloud dlouho nejí, hrb mu ochabne a převalí se na stranu.
 sa9|Kolik hrbů má dromedár?|Jeden|Dva|Tři|Žádný|Dromedár má jeden hrb a velbloud dvouhrbý dva. Dromedár umí vypít přes sto litrů vody za čtvrt hodiny.
 sa10|Jakou barvu má kůže ledního medvěda?|Černou|Bílou|Růžovou|Hnědou|Lední medvěd má pod bílou srstí černou kůži. Jeho chlupy jsou průhledné a bílé se jen zdají.
@@ -184,27 +184,27 @@ sa42|Kde tráví hroch většinu dne?|Ve vodě|Na stromě|V noře|Na skále|Hroc
 sa43|Co dělá lenochod asi jednou za týden?|Sleze ze stromu|Vykoupe se|Zpívá|Oholí se|Lenochod sleze ze stromu asi jednou za týden, jen aby si došel na záchod. V srsti mu rostou zelené řasy.
 sa44|Kdo ve lví smečce nejčastěji loví?|Lvice|Lvíčata|Nejstarší lev|Nikdo, jedí trávu|Lvice loví společně a umějí kořist obklíčit. Lev svým řevem hlídá území a slyšet je i osm kilometrů daleko.
 sa45|Který lidoop je člověku nejpříbuznější?|Šimpanz|Gorila|Orangutan|Gibon|Šimpanz má s člověkem společnou většinu genů. Umí si vyrobit klacík na lovení termitů.
-sa46|Kde žijí ve volné přírodě lemuři?|Na Madagaskaru|V Austrálii|V Indii|V Brazílii|Všichni lemuři pocházejí z Madagaskaru. Ráno si sednou čelem ke slunci a břicho si nahřívají jako při józe.
+sa46|Kde žijí ve volné přírodě lemuři?|Na Madagaskaru|V Austrálii|V Indii|V Brazílii|Všichni lemuři pocházejí z Madagaskaru. Lemur kata si ráno sedne čelem ke slunci a nahřívá si břicho jako při józe.
 sa47|Jak spí delfín, aby se neutopil?|Jen půlkou mozku|Na břehu|Vůbec nespí|Na zádech|Delfínovi spí vždy jen polovina mozku. Druhá hlídá, aby se včas vynořil a nadechl.
 sa48|Čím volá delfín svého kamaráda?|Zvláštním písknutím|Plesknutím ocasu|Blikáním očí|Bublinou z nosu|Každý delfín má vlastní písknutí, které funguje jako jméno. Ostatní ho podle něj volají.
 sa49|Která velryba má dlouhý kel jako jednorožec?|Narval|Vorvaň|Keporkak|Kosatka|Kel narvala je zub, který roste ven skrz pysk. Dřív se prodával jako roh jednorožce.
-sa50|Který z těchto savců se potápí nejhlouběji?|Vorvaň|Delfín|Vydra|Tuleň|Vorvaň se potápí i přes kilometr hluboko za krakaticemi a vydrží pod vodou asi hodinu.
+sa50|Který z těchto savců se potápí nejhlouběji?|Vorvaň|Delfín|Vydra|Lachtan|Vorvaň se potápí i přes kilometr hluboko za krakaticemi a vydrží pod vodou asi hodinu.
 sa51|Proč velryba vyfukuje gejzír?|Vydechuje|Umývá se|Loví ryby|Zdraví ostatní|Velryba dýchá plícemi jako my. Gejzír není proud vody, ale teplý dech, který se na vzduchu srazí v páru.
 sa52|Co dělají surikaty, když ostatní hledají jídlo?|Jedna drží hlídku|Všechny spí|Zpívají|Staví věž|Hlídač surikat stojí na zadních a tiše popiskuje, že je klid. Při nebezpečí spustí poplach.
-sa53|Které zvíře má čtvercový trus?|Vombat|Klokan|Koala|Ovce|Vombat má trus ve tvaru kostek. Hromádky kladené na kameny se tak neskutálejí a značí jeho území.
-sa54|Jak se brání malý pásovec z Brazílie?|Svine se do koule|Vystříkne barvu|Vyleze na strom|Začne štěkat|Pásovec kulovitý se svine tak pevně, že ho neotevře skoro žádná šelma. Byl i maskotem fotbalového mistrovství světa.
+sa53|Které zvíře má trus ve tvaru kostek?|Vombat|Klokan|Koala|Ovce|Vombat má trus ve tvaru kostek. Hromádky kladené na kameny se tak neskutálejí a značí jeho území.
+sa54|Jak se brání malý pásovec z Brazílie?|Svine se do koule|Vystříkne barvu|Vyleze na strom|Začne štěkat|Pásovec třípásý se svine tak pevně, že ho neotevře skoro žádná šelma. Byl i maskotem fotbalového mistrovství světa.
 ` },
         { id: 'mo', name: 'Život ve vodě', topic: 'biologie', lines: `
 mo1|Kolik srdcí má chobotnice?|Tři|Jedno|Dvě|Osm|Chobotnice má tři srdce a modrou krev. Když plave, hlavní srdce se jí zastaví, a proto radši leze.
 mo2|Kolik ramen má chobotnice?|Osm|Šest|Deset|Dvanáct|Většinu nervových buněk má chobotnice v ramenech, a tak každé z nich umí trochu myslet samo.
 mo3|Co vypustí chobotnice, když se lekne?|Inkoust|Bubliny|Elektřinu|Písek|Oblak inkoustu lovce splete a chobotnice zatím uplave. Navíc mu na chvíli otupí čich.
-mo4|U které ryby nosí mláďata ve vaku tatínek?|Mořský koník|Kapr|Štika|Treska|U mořských koníků se o vajíčka stará samec. Nosí je ve vaku a malé koníky pak sám porodí.
+mo4|U které ryby nosí mláďata ve vaku tatínek?|U mořského koníka|U mořského ďasa|U žraloka bílého|U pstruha potočního|U mořských koníků se o vajíčka stará samec. Nosí je ve vaku a malé koníky pak sám porodí.
 mo5|Kdo z těchto není ryba?|Delfín|Žralok|Úhoř|Tuňák|Delfín je savec, dýchá vzduch a mláďata krmí mlékem. Ocasem mává nahoru a dolů, ryby do stran.
 mo6|Z čeho má žralok kostru?|Z chrupavky|Z kostí|Z rohoviny|Z vápence|Žralok nemá v těle ani jednu pravou kost. Jeho kostra je z chrupavky, jakou máme v uchu.
 mo7|Která ryba je největší na světě?|Žralok obrovský|Žralok bílý|Manta|Sumec velký|Žralok obrovský měří i přes dvanáct metrů, ale živí se drobným planktonem a lidem neublíží.
 mo8|Co dýchají ryby pod vodou?|Kyslík z vody|Bublinky ze dna|Nic, zadrží dech|Vzduch ze zásoby|Ryba žene vodu přes žábry, které z ní vytáhnou rozpuštěný kyslík.
 mo9|Podle čeho se pozná věk kapra?|Podle šupin|Podle očí|Podle zubů|Podle ocasu|Na rybí šupině přibývají kroužky jako letokruhy na stromě, v zimě husté a v létě řídké.
-mo10|Jak se jmenuje oranžová ryba s bílými pruhy z filmu o Nemovi?|Klaun očkatý|Bodlok|Skalára|Neonka|Klaun žije mezi žahavými chapadly sasanky. Chrání ho vrstva slizu a on za to sasanku brání.
+mo10|Která oranžová ryba s bílými pruhy je hrdinou filmu Hledá se Nemo?|Klaun očkatý|Bodlok|Skalára|Neonka|Klaun žije mezi žahavými chapadly sasanky. Chrání ho vrstva slizu a on za to sasanku brání.
 mo11|Co je mořský korál?|Živočich|Rostlina|Kámen|Houba|Korálový útes staví miliony drobných živočichů. Ten největší u Austrálie je vidět i z oběžné dráhy.
 mo12|Co medúze v těle chybí?|Mozek|Chapadla|Ústa|Žaludek|Medúza nemá mozek, srdce ani kosti. Přesto plave v mořích už přes 500 milionů let.
 mo13|Co udělá mořská hvězdice, když přijde o rameno?|Doroste jí nové|Změní se v ježka|Přestane plavat|Uschne|Hvězdice nemá mozek ani krev a po dně chodí na stovkách malých přísavných nožek.
@@ -221,7 +221,7 @@ mo23|Na čem chodí mořský ježek?|Na přísavných nožkách|Na ploutvích po
 mo24|Který mořský tvor má oči velké jako talíř?|Krakatice obrovská|Delfín skákavý|Lachtan hřivnatý|Rejnok ostnatý|Krakatice obrovská má oči velké skoro jako fotbalový míč, aby v hlubině zahlédla vorvaně.
 ` },
         { id: 'pr', name: 'Pravěk', topic: 'biologie', lines: `
-pr1|Co ukončilo dobu dinosaurů?|Dopad planetky|Velká povodeň|Lidští lovci|Hladoví savci|Planetka velká asi deset kilometrů dopadla před 66 miliony let do dnešního Mexika. Přežili jen dinosauři, kterým říkáme ptáci.
+pr1|Co ukončilo dobu dinosaurů?|Dopad planetky|Velká povodeň|Lidští lovci|Hladoví savci|Planetka velká asi deset kilometrů dopadla před 66 miliony let do dnešního Mexika. Z dinosaurů přežili jen předci dnešních ptáků.
 pr2|Který dinosaurus měl na hlavě tři rohy?|Triceratops|Stegosaurus|Diplodocus|Velociraptor|Triceratops měl jednu z největších hlav mezi suchozemskými zvířaty, i s límcem měřila přes dva metry.
 pr3|Jak velký byl ve skutečnosti velociraptor?|Asi jako krocan|Jako dospělý kůň|Jako autobus|Jako myš|Velociraptor byl velký asi jako krocan a měl peří. Ve filmu Jurský park ho udělali mnohem větší.
 pr4|Co znamená slovo dinosaurus?|Strašný ještěr|Velká noha|Starý drak|Ptačí bratr|Slovo dinosaurus vymyslel anglický vědec Richard Owen v 19. století z řeckých slov pro strašného ještěra.
@@ -239,7 +239,7 @@ ro1|Jak poznáš věk poraženého stromu?|Podle letokruhů|Podle počtu listů|
 ro2|Díky čemu jsou listy zelené?|Díky chlorofylu|Díky mechu|Díky dešti|Díky modré obloze|Zelené barvivo chlorofyl chytá sluneční světlo a rostlina si s jeho pomocí vyrábí cukr z vody a vzduchu.
 ro3|Proč listy na podzim zežloutnou?|Zmizí z nich zelená|Zmoknou v dešti|Zapráší se od cest|Obalí je žlutý pyl|Žlutá barviva jsou v listu celé léto. Ukážou se, až když z něj na podzim zmizí zelené.
 ro4|Který český jehličnan na zimu opadá?|Modřín|Smrk|Borovice|Jedle|Modřín na podzim zezlátne a jehličí shodí. Na jaře mu naroste nové, světle zelené a měkoučké.
-ro5|Co vyroste z žaludu?|Dub|Buk|Lípa|Javor|Dub se může dožít i tisíce let. Než mu narostou první žaludy, trvá to několik desítek let.
+ro5|Co vyroste z žaludu?|Dub|Buk|Lípa|Javor|Dub může růst i tisíc let. Než mu narostou první žaludy, trvá to několik desítek let.
 ro6|Kterému stromu patří bukvice?|Buku|Dubu|Borovici|Bříze|Bukvice jsou trojhranné oříšky. V roce, kdy se jich urodí hodně, mají v lese hostinu myši, ptáci i divočáci.
 ro7|Který strom má bílou kůru?|Bříza|Dub|Smrk|Třešeň|Bílá kůra chrání břízu před sluncem, aby v zimě nepopraskala. Na jaře z břízy teče sladká míza.
 ro8|Který strom je českým národním symbolem?|Lípa|Dub|Jabloň|Smrk|Lipové ratolesti jsou i na prezidentské vlajce. Z lipových květů se vaří voňavý čaj.
@@ -255,7 +255,7 @@ ro17|Čím se živí houby v lese?|Spadaným listím a dřevem|Slunečním svět
 ro18|Který kvítek kvete ještě na sněhu?|Sněženka|Kopretina|Vlčí mák|Pampeliška|Sněženka si v cibulce nese zásoby z minulého roku, a proto může vykvést dřív než ostatní.
 ro19|Co vznikne z odkvetlé pampelišky?|Chmýří|Bobule|Šiška|Lusk|Každé chmýříčko pampelišky je padáček s jedním semínkem. Ve větru doletí i na druhý konec louky.
 ro20|Kolik lístků má jetel, který prý nosí štěstí?|Čtyři|Tři|Dva|Osm|Čtyřlístek je vzácná odchylka. Připadá zhruba jeden na několik tisíc obyčejných trojlístků.
-ro21|Která květina se kdysi v Holandsku platila jako dům?|Tulipán|Růže|Karafiát|Kopretina|V 17. století stála v Nizozemsku cibulka vzácného tulipánu tolik co dům. Pak ceny za pár dní spadly.
+ro21|Která květina stála kdysi v Holandsku tolik co dům?|Tulipán|Růže|Karafiát|Kopretina|V 17. století stála v Nizozemsku cibulka vzácného tulipánu tolik co dům. Pak ceny za pár dní spadly.
 ro22|Co je na jahodě skutečným plodem?|Malé nažky na povrchu|Červená dužina|Zelená stopka|Bílý střed|Jahoda je z botaniky vlastně zdužnatělé květní lůžko. Pravé plody jsou ty drobné nažky na povrchu.
 ro23|Co je rajče podle botaniky?|Bobule|Kořen|List|Hlíza|Rajče je botanicky bobule, stejně jako borůvka nebo banán. V kuchyni mu ale říkáme zelenina.
 ro24|Kterou část rostliny jíme, když chroupeme mrkev?|Kořen|Květ|Stonek|Semínko|Mrkev si do kořene ukládá zásoby na zimu. Původně bývala fialová nebo žlutá, oranžovou vyšlechtili lidé.
@@ -267,7 +267,7 @@ ro29|Kde na kakaovníku rostou plody?|Přímo na kmeni|Na kořenech|Ve vodě|Pod
 ro30|Z čeho se vyrábí papír?|Ze dřeva|Z písku|Z vlny|Ze slámy a hlíny|Z jednoho průměrného stromu je zhruba deset tisíc listů papíru, a proto má smysl papír třídit.
 ro31|Kdo v lese dělá z listí novou půdu?|Houby a žížaly|Srny a zajíci|Ptáci a veverky|Motýli a vosy|V hrsti lesní půdy žije víc drobných tvorů, než je lidí na celé Zemi.
 ro32|Která bylina přitahuje kočky?|Šanta|Máta|Kopr|Petržel|Šanta kočičí většinu koček rozdivočí, válejí se v ní a předou. Zhruba třetině koček je ale úplně jedno.
-ro33|Který strom dává kaštany, ze kterých děti dělají zvířátka?|Jírovec|Dub|Buk|Ořešák|Jírovec maďal pochází z hor na Balkáně. S jedlým kaštanem není vůbec příbuzný.
+ro33|Který strom dává kaštany, ze kterých děti dělají zvířátka?|Jírovec|Dub|Buk|Ořešák|Jírovec maďal pochází z hor na Balkáně. S jedlým kaštanem není blízce příbuzný, jen má podobné plody.
 ` },
         { id: 'te', name: 'Lidské tělo', topic: 'biologie', lines: `
 te1|Kolik zubů má dospělý člověk i se zuby moudrosti?|32|20|24|40|Děti mají jen 20 mléčných zubů. Zubní sklovina je nejtvrdší látka v celém lidském těle.
@@ -281,7 +281,7 @@ te8|Které prsty mají nejrychleji rostoucí nehty?|Prostředníky|Palce|Malíč
 te9|Který orgán spotřebuje v klidu asi pětinu energie?|Mozek|Žaludek|Oko|Kůže|Mozek váží jen kolem 1,4 kilogramu, ale spotřebuje zhruba pětinu všeho, co sníme.
 te10|Co v oku určuje jeho barvu?|Duhovka|Čočka|Sítnice|Bělmo|Všechny modré oči mají málo barviva. Modré se jen zdají, podobně jako obloha.
 te11|Kudy vstupuje do oka světlo?|Zornicí|Bělmem|Víčkem|Duhovkou|Zornice se ve tmě roztáhne a na světle stáhne. Zvětší se i při pohledu na někoho, koho má člověk rád.
-te12|Co přenáší krev z plic do celého těla?|Kyslík|Zvuk|Světlo|Vápník z kostí|Kyslík vozí červené krvinky. Jedna oběhne celé tělo zhruba za minutu.
+te12|Co krev nabere v plicích a roznese po celém těle?|Kyslík|Zvuk|Světlo|Vápník z kostí|Červené krvinky vozí kyslík po celém těle. Jedna ho oběhne zhruba za minutu.
 te13|Jakou barvu má krev bez kyslíku?|Tmavě červenou|Modrou|Zelenou|Bílou|Modrá krev v žilách je jen klam. Krev je vždycky červená, modře vypadají žíly přes kůži.
 te14|Který smysl sídlí hlavně v jazyku?|Chuť|Zrak|Sluch|Hmat|Jazyk rozezná sladké, slané, kyselé, hořké a umami. Celou vůni jídla ale poznává nos.
 te15|Proč při rýmě jídlo tolik nechutná?|Nefunguje čich|Bolí zuby|Ztuhne jazyk|Zmenší se žaludek|Většinu chuti jídla ve skutečnosti tvoří vůně. Zkus si při ochutnávání jablka zacpat nos.
@@ -292,7 +292,7 @@ te19|Co se stane, když vidíš někoho zívat?|Často zívneš taky|Začneš k�
 te20|Kterou rukou píše většina lidí?|Pravou|Levou|Oběma|Každý den jinou|Zhruba každý desátý člověk je levák. Levákem byl nejspíš i Leonardo da Vinci.
 te21|Jaká je běžná teplota lidského těla?|Kolem 37 °C|Kolem 30 °C|Kolem 42 °C|Kolem 25 °C|Tělesná teplota se během dne mění, nejnižší bývá nad ránem a nejvyšší večer.
 te22|Co tělu pomáhá, když má člověk horečku?|Bojovat s nemocí|Růst do výšky|Lépe vidět|Déle spát|Horečka není nemoc, ale obrana. Při vyšší teplotě se virům a bakteriím hůř daří.
-te23|Kterou krevní skupinu může dostat skoro každý?|Nulu|AB|A|B|Krev skupiny 0 bez Rh faktoru se dává v nouzi, když není čas zjistit skupinu zraněného.
+te23|Krev které skupiny může při transfuzi dostat skoro každý?|Nula|AB|A|B|Krev skupiny 0 bez Rh faktoru se dává v nouzi, když není čas zjistit skupinu zraněného.
 te24|Který český lékař popsal čtyři krevní skupiny?|Jan Janský|Jan Jesenius|Jan Evangelista Purkyně|Jaroslav Heyrovský|Jan Janský popsal roku 1907 čtyři krevní skupiny. Dárci krve dnes dostávají medaili s jeho jménem.
 te25|Co mají jiné i jednovaječná dvojčata?|Otisky prstů|Barvu očí|Barvu vlasů|Krevní skupinu|Otisky prstů vznikají už před narozením a zůstanou stejné po celý život.
 te26|Kolik vody je asi v těle dospělého člověka?|Přes polovinu váhy|Jen desetina váhy|Asi čtvrtina váhy|Skoro žádná|V dospělém člověku je kolem čtyřiceti litrů vody. Nejvíc jí mají v těle miminka.
@@ -310,14 +310,14 @@ te37|Kde má člověk rovnovážné ústrojí?|V uchu|V patě|V oku|V břiše|V 
 te38|Kolik svalů má člověk?|Přes 600|Asi 50|Asi 100|Asi 5000|Člověk má přes 600 svalů a skoro všechny jsou po dvou, jeden vlevo a druhý vpravo. Jen v obličeji jich je kolem čtyřiceti.
 ` },
         { id: 've', name: 'Vesmír', topic: 'fyzika', lines: `
-ve1|Která planeta je největší ve sluneční soustavě?|Jupiter|Saturn|Země|Neptun|Do Jupiteru by se vešlo přes tisíc Zemí. Jeho rudá skvrna je bouře, která trvá už stovky let.
-ve2|Která planeta je nejblíž Slunci?|Merkur|Venuše|Mars|Země|Na Merkuru je ve dne přes 400 stupňů a v noci mrzne až minus 180, protože ho nehřeje žádný vzduch.
+ve1|Která planeta je největší ve sluneční soustavě?|Jupiter|Saturn|Země|Neptun|Do Jupiteru by se vešlo přes tisíc Zemí. Jeho rudá skvrna je obří bouře, která trvá skoro dvě stě let.
+ve2|Která planeta je nejblíž Slunci?|Merkur|Venuše|Mars|Země|Na Merkuru je ve dne přes 400 stupňů a v noci mrzne až minus 180, protože tam není vzduch, který by teplo udržel.
 ve3|Na které planetě je největší horko?|Na Venuši|Na Merkuru|Na Marsu|Na Jupiteru|Na Venuši je přes 460 stupňů ve dne i v noci. Hustá atmosféra drží teplo jako poklička.
 ve4|Které planetě se říká rudá?|Marsu|Neptunu|Uranu|Merkuru|Mars je červený od rzi. V jeho prachu a kamenech je hodně železa.
 ve5|Která planeta má nejnápadnější prstence?|Saturn|Mars|Venuše|Země|Saturnovy prstence jsou z kusů ledu a kamení. Některé jsou jako zrnko písku, jiné velké jako dům.
 ve6|Co je Slunce?|Hvězda|Planeta|Kometa|Měsíc|Slunce je obyčejná hvězda. Vypadá velké jen proto, že jsou ostatní hvězdy mnohem dál.
 ve7|Jak dlouho k nám letí světlo ze Slunce?|Asi 8 minut|Asi 8 sekund|Asi 8 hodin|Asi 8 dní|Kdyby Slunce najednou zhaslo, zjistili bychom to až za osm minut.
-ve8|Kolikrát větší průměr než Země má Slunce?|Asi 109krát|Asi 10krát|Asi 2krát|Asi 10 000krát|Do Slunce by se vešlo přes milion Zemí a tvoří skoro všechnu hmotu sluneční soustavy.
+ve8|Kolikrát větší průměr než Země má Slunce?|Asi 109krát|Asi 10krát|Asi 2krát|Asi 10 000krát|Do Slunce by se vešlo přes milion Zemí. Samo tvoří skoro všechnu hmotu sluneční soustavy.
 ve9|Co způsobuje na Zemi střídání dne a noci?|Země se otáčí|Slunce zhasíná|Měsíc svítí|Země se kývá|Země se otočí kolem dokola za 24 hodin. Lidé v Česku se přitom řítí rychlostí přes tisíc kilometrů za hodinu.
 ve10|Proč máme léto a zimu?|Zemská osa je nakloněná|Slunce slábne|Země se zastaví|Měsíc nás zastíní|Když se k Slunci naklání naše polokoule, máme léto. V Austrálii je v tu dobu zima.
 ve11|Za jak dlouho oběhne Země kolem Slunce?|Za rok|Za den|Za měsíc|Za sto let|Oběh Země kolem Slunce trvá 365 dní a necelých šest hodin. Proto má skoro každý čtvrtý rok o den navíc.
@@ -401,8 +401,8 @@ ze20|Který stát má jako jediný vlajku, která není čtyřúhelník?|Nepál|
 ze21|Ve kterém státě stojí pyramidy v Gíze?|V Egyptě|V Mexiku|V Řecku|V Iráku|Cheopsova pyramida byla skoro čtyři tisíce let nejvyšší stavbou, jakou lidé postavili.
 ze22|Ve kterém státě najdeš Machu Picchu?|V Peru|V Mexiku|V Chile|V Argentině|Machu Picchu postavili Inkové vysoko v Andách bez kola a bez železných nástrojů.
 ze23|Ve kterém městě stojí Tádž Mahal?|V Ágře|V Dillí|V Bombaji|V Kalkatě|Tádž Mahal dal postavit indický císař jako památník své milované ženě. Bílý mramor se podle světla mění.
-ze24|Ve kterém městě je socha Krista s rozpaženýma rukama?|V Riu de Janeiru|V Buenos Aires|V Mexiku|V Barceloně|Socha Krista nad Riem je vysoká 30 metrů a blesk ji zasáhne několikrát za rok.
-ze25|Kde stojí socha Svobody?|V New Yorku|V Paříži|V Londýně|V Bostonu|Sochu Svobody darovali Američanům Francouzi. Připlula po moři rozebraná ve více než 200 bednách.
+ze24|Ve kterém městě stojí na hoře Corcovado obří socha Krista?|V Riu de Janeiru|V Buenos Aires|V Mexiku|V Barceloně|Socha Krista nad Riem je vysoká 30 metrů a blesk ji zasáhne několikrát za rok.
+ze25|Kde stojí socha Svobody?|V New Yorku|V Chicagu|V Londýně|V Bostonu|Sochu Svobody darovali Američanům Francouzi. Připlula po moři rozebraná ve více než 200 bednách.
 ze26|Ve kterém městě je Eiffelova věž?|V Paříži|V Lyonu|V Bruselu|V Marseille|Eiffelova věž v horku povyroste až o patnáct centimetrů, protože se železo teplem roztáhne.
 ze27|Která země vypadá na mapě jako bota?|Itálie|Španělsko|Norsko|Řecko|Italská bota jako by kopala do ostrova Sicílie. Na něm je Etna, nejvyšší činná sopka Evropy.
 ze28|Kde jsou slavné fjordy?|V Norsku|V Polsku|V Itálii|V Maďarsku|Norské fjordy vyhloubily ledovce a pak je zalilo moře. Nejdelší z nich měří přes 200 kilometrů.
@@ -421,7 +421,7 @@ ze40|Kde jsou Andy?|V Jižní Americe|V Asii|V Africe|V Austrálii|Andy jsou nej
 ze41|Která hora je nejvyšší v Africe?|Kilimandžáro|Etna|Olymp|Elbrus|Kilimandžáro stojí skoro na rovníku, a přesto má na vrcholu sníh a led.
 ze42|Který průplav spojuje Středozemní a Rudé moře?|Suezský|Panamský|Korintský|Kielský|Bez Suezského průplavu by lodě z Asie do Evropy musely obeplout celou Afriku.
 ze43|Ve které vodě se skoro nedá potopit?|V Mrtvém moři|V Baltu|V Balatonu|V Bajkalu|Mrtvé moře je skoro desetkrát slanější než oceán, a tak tě nadnáší jako korek.
-ze44|Které jezero je nejhlubší na světě?|Bajkal|Balaton|Ženevské|Viktoriino|Bajkal je hluboký přes 1 600 metrů a žijí v něm tuleni, i když je moře stovky kilometrů daleko.
+ze44|Které jezero je nejhlubší na světě?|Bajkal|Balaton|Ženevské|Viktoriino|Bajkal je hluboký přes 1 600 metrů a žijí v něm tuleni, i když je moře přes tisíc kilometrů daleko.
 ze45|Která země je známá větrnými mlýny a zčásti leží níž než moře?|Nizozemsko|Švýcarsko|Rakousko|Albánie|Asi čtvrtina Nizozemska leží níž než moře. Před vodou ji chrání hráze a duny.
 ze46|Který stát tvoří tisíce ostrovů včetně Jávy a Bali?|Indonésie|Indie|Austrálie|Thajsko|Indonésie má přes 17 tisíc ostrovů a víc než sto činných sopek.
 ze47|Která řeka vyhloubila Grand Canyon?|Colorado|Mississippi|Amazonka|Missouri|Grand Canyon je místy hluboký přes 1 800 metrů. Řeka ho hloubila miliony let.
@@ -456,12 +456,12 @@ ce23|Kdo napsal slova české hymny?|Josef Kajetán Tyl|Karel Hynek Mácha|Jan N
 ce24|Která památka v Kutné Hoře je zasvěcená patronce horníků?|Chrám svaté Barbory|Chrám svatého Víta|Kostel svaté Ludmily|Kostel svatého Mikuláše|Kutná Hora zbohatla na stříbře. Razily se tam pražské groše, kterými se platilo po celé Evropě.
 ce25|Které české město má zámek s medvědy v příkopu?|Český Krumlov|Telč|Litomyšl|Kroměříž|Medvědi v Krumlově připomínají italský rod Orsini, za jehož příbuzné se Rožmberkové vydávali. Orsa je italsky medvědice.
 ce26|U kterého města se zvedá Ještěd?|U Liberce|U Olomouce|U Tábora|U Chebu|Hotel s vysílačem na Ještědu navázal tvarem na vrchol hory. Architekt Karel Hubáček za něj dostal světovou cenu.
-ce27|Kde pěstují u nás nejvíc vína?|Na jižní Moravě|V Krkonoších|Na Šumavě|Na Ostravsku|Na jižní Moravě je přes devadesát procent českých vinic. Dovezli je tam prý už Římané.
+ce27|Kde pěstují u nás nejvíc vína?|Na jižní Moravě|V Krkonoších|Na Šumavě|Na Ostravsku|Na jižní Moravě je přes devadesát procent českých vinic. Révu tam prý dovezli už staří Římané.
 ce28|Kterou plodinou je známý Žatec?|Chmelem|Mákem|Cibulí|Kukuřicí|Žatecký chmel dává pivu jemnou hořkost. Popínavá rostlina vyroste i přes sedm metrů vysoko.
-ce29|Co se na jaře staví uprostřed vesnice?|Májka|Sněhulák|Strašák|Betlém|Májka je vysoký ozdobený kmen. Chlapci ji hlídají, aby jim ji v noci neporazili ze sousední vesnice.
+ce29|Co se na jaře staví uprostřed vesnice?|Májka|Sněhulák|Strašák|Betlém|Májka je vysoký ozdobený kmen. Chlapci ji hlídají, aby ji v noci neporazili kluci ze sousední vesnice.
 ce30|Který průvod masek chodí vesnicí na konci zimy?|Masopust|Dožínky|Posvícení|Hody|Masopust je veselí před půstem. Masky z Hlinecka jsou na seznamu UNESCO a patří k nim i kobyla, kominík nebo slaměný.
 ce31|Kdo podle pověsti přivedl Čechy na horu Říp?|Praotec Čech|Kníže Krok|Bruncvík|Svatý Václav|Praotec Čech prý z Řípu ukázal na zemi, která oplývá mlékem a strdím. Strdí znamená med.
-ce32|Která kněžna podle pověsti předpověděla slávu Prahy?|Libuše|Drahomíra|Ludmila|Eliška|Libuše si podle pověsti vzala Přemysla Oráče. Našli ho, jak oře s dvěma strakatými voly.
+ce32|Která kněžna podle pověsti předpověděla slávu Prahy?|Libuše|Drahomíra|Ludmila|Eliška|Libuše si podle pověsti vzala Přemysla Oráče. Našli ho, jak oře se dvěma strakatými voly.
 ce33|Kdo spí podle pověsti v hoře Blaník?|Rytíři|Obři|Draci|Trpaslíci|Blaničtí rytíři prý vyjedou, až bude české zemi nejhůř. V čele pojede svatý Václav na bílém koni.
 ce34|Která přehrada u nás zadržuje nejvíc vody?|Orlík|Slapy|Vranov|Nechranice|Orlík na Vltavě zadrží přes 700 milionů metrů krychlových vody. Voda tu sahá skoro až k zámku.
 ce35|Čím se proslavil Jablonec nad Nisou?|Bižuterií|Perníkem|Rybníky|Tvarůžky|Skleněné korálky a šperky z Jablonce se vozí do celého světa. Razí se tam i české mince.
@@ -471,12 +471,12 @@ ce38|Co nejraději sbírají Češi v lesích?|Houby|Mušle|Kaštany|Lanýže|Ho
 ce39|Kdo je patronem české země?|Svatý Václav|Svatý Mikuláš|Svatý Martin|Svatý Valentýn|Svátek svatého Václava je 28. září a slaví se jako Den české státnosti. Jeho socha na koni stojí v Praze.
 ce40|Ve kterém městě stojí vila Tugendhat?|V Brně|V Praze|V Ostravě|V Opavě|Velké okno vily Tugendhat umí celé zajet do podlahy. Jednu stěnu má z vzácného kamene onyxu.
 ce41|Které z těchto měst leží nejvíc na východě?|Ostrava|Plzeň|Praha|Liberec|V Ostravě se dá sfárat do hornického muzea a vylézt na starou vysokou pec v Dolních Vítkovicích.
-ce42|Co ukazuje turistická značka?|Kudy vede cesta|Kde je restaurace|Kolik je hodin|Kde rostou houby|Česko má přes 40 tisíc kilometrů značených cest. Barevný pruh mezi dvěma bílými je vidět i z dálky.
+ce42|Kterou barvu u nás pěší turistické značky nemají?|Fialovou|Červenou|Modrou|Žlutou|Česko má přes 40 tisíc kilometrů značených cest. Pěší trasy se značí červeně, modře, zeleně a žlutě.
 ` },
         { id: 'hi', name: 'Historie', topic: 'historie', lines: `
 hi1|Kdo dal postavit Velkou čínskou zeď?|Čínští císaři|Mongolové|Japonci|Římané|Velkou čínskou zeď stavěli a opravovali přes dva tisíce let. Pouhým okem z Měsíce vidět není, to je pověra.
 hi2|Kdo byl pochovaný v egyptských pyramidách?|Faraoni|Gladiátoři|Kupci|Otroci|Do Cheopsovy pyramidy dali stavitelé přes dva miliony kamenných kvádrů.
-hi3|Které zvíře Egypťané uctívali jako posvátné?|Kočku|Krysu|Husu|Zajíce|Egypťané uctívali bohyni Bastet s kočičí hlavou. Kočky jim taky chránily zásoby obilí před myšmi.
+hi3|Jakou hlavu měla egyptská bohyně Bastet?|Kočičí|Sokolí|Šakalí|Krokodýlí|Egypťané uctívali bohyni Bastet s kočičí hlavou. Kočky jim taky chránily zásoby obilí před myšmi.
 hi4|Jakému písmu se říká hieroglyfy?|Egyptskému|Římskému|Čínskému|Řeckému|Hieroglyfy rozluštil Francouz Champollion díky Rosettské desce, na které byl tentýž text třemi písmy.
 hi5|Čím psali lidé ve starém Egyptě na papyrus?|Perem z rákosu|Tužkou|Bílou křídou|Husím brkem|Papyrus se vyráběl z rostliny, která roste na břehu Nilu. Odtud pochází i slovo papír.
 hi6|Kde vznikly olympijské hry?|V Řecku|V Římě|V Egyptě|Ve Francii|První známé olympijské hry byly v roce 776 před naším letopočtem. Závodilo se v jediném běhu.
@@ -505,7 +505,7 @@ hi28|Čemu se říká sametová revoluce?|Změně v listopadu 1989|Módě ze sam
 hi29|Kdo se stal prezidentem na konci roku 1989?|Václav Havel|Alexander Dubček|Václav Klaus|Ludvík Svoboda|Václav Havel psal divadelní hry. První dny na Hradě prý jezdil po dlouhých chodbách na koloběžce.
 hi30|Co spojovalo starou Čínu s Evropou?|Hedvábná stezka|Jantarová stezka|Suezský průplav|Orient expres|Po Hedvábné stezce putovalo na velbloudech hedvábí, koření i papír. Cesta trvala i víc než rok.
 hi31|Co hledali středověcí alchymisté?|Kámen mudrců|Kořen štěstí|Studnu přání|Černou perlu|Kámen mudrců měl měnit olovo ve zlato. Jeden alchymista při hledání zlata přišel na to, jak v Evropě vyrobit porcelán.
-hi32|Čím se ve středověku psalo na pergamen?|Husím brkem|Perem z rákosu|Tužkou|Křídou|Pergamen je z jemné kůže. Na jednu velkou knihu bylo potřeba celé stádo telat nebo ovcí.
+hi32|Čím se ve středověku psalo na pergamen?|Husím brkem|Plnicím perem|Tužkou|Křídou|Pergamen je z jemné kůže. Na jednu velkou knihu bylo potřeba celé stádo telat nebo ovcí.
 hi33|Kdo nosil brnění a sloužil svému pánovi?|Rytíř|Mnich|Kupec|Písař|Celé plátové brnění vážilo kolem 25 kilogramů. Rytíř v něm uměl běhat i sám nasednout na koně.
 hi34|Kdo byl samuraj?|Japonský válečník|Čínský kuchař|Indický princ|Mongolský pastýř|Samuraj nosil dva meče, dlouhý a krátký. Kromě boje se učil i psát básně.
 hi35|Kdo byli Aztékové?|Obyvatelé Mexika|Obyvatelé Indie|Římští vojáci|Polární lovci|Aztékové pili hořkou čokoládu s chilli a kakaovými boby se u nich dalo platit.
@@ -520,7 +520,7 @@ vy1|Kdo vymyslel slovo robot?|Josef Čapek|Jan Neruda|Alois Jirásek|Jules Verne
 vy2|Kdo vynalezl měkké kontaktní čočky?|Otto Wichterle|Jan Janský|Josef Ressel|Emil Škoda|První čočky odlil Otto Wichterle o Vánocích doma na strojku z dětské stavebnice Merkur.
 vy3|Kdo vynalezl lodní šroub?|Josef Ressel|František Křižík|Prokop Diviš|Emil Kolben|Josef Ressel, rodák z Chrudimi, pracoval jako lesník a lodní šroub zkoušel v přístavu Terst.
 vy4|Který Čech postavil jeden z prvních bleskosvodů?|Prokop Diviš|Josef Ressel|Jan Perner|Karel Klíč|Kněz Prokop Diviš postavil svůj bleskosvod v Příměticích u Znojma roku 1754.
-vy5|Kdo rozsvítil české město obloukovými lampami?|František Křižík|Tomáš Baťa|Václav Klement|Josef Božek|František Křižík postavil i první elektrickou tramvaj v Praze a světelnou fontánu na Výstavišti.
+vy5|Který český vynálezce zdokonalil obloukovou lampu?|František Křižík|Josef Ressel|Prokop Diviš|Otto Wichterle|František Křižík postavil i první elektrickou tramvaj v Praze a světelnou fontánu na Výstavišti.
 vy6|Co poprvé vyrobili v Dačicích?|Kostkový cukr|Zubní kartáček|Kapesník|Žvýkačku|Kostky cukru vymyslel ředitel cukrovaru Jakub Kryštof Rad. Jeho žena se totiž prý zranila při sekání cukrové homole.
 vy7|Kdo vynalezl telefon a nechal si ho patentovat?|Alexander Graham Bell|Thomas Alva Edison|Nikola Tesla|Samuel Morse|První věta do telefonu zněla: pane Watsone, přijďte sem, chci vás vidět.
 vy8|Kdo vynalezl fonograf, první přístroj na záznam zvuku?|Thomas Alva Edison|Guglielmo Marconi|James Watt|Alfred Nobel|Edison do fonografu nejdřív zarecitoval dětskou říkanku o Mary a jehňátku.
@@ -534,18 +534,18 @@ vy15|Kde vznikl papír, porcelán i střelný prach?|V Číně|V Řecku|V Egypt�
 vy16|Co vynalezl Samuel Morse pro posílání zpráv?|Abecedu teček a čárek|Poštovní známku|Mobilní telefon|Tajný inkoust|Nejkratší znak v Morseově abecedě má písmeno E, jen jednu tečku, protože je v angličtině nejčastější.
 vy17|Který signál v morseovce volá o pomoc?|SOS|OKO|ABC|TAM|SOS jsou tři tečky, tři čárky a tři tečky. Vybrali ho proto, že se snadno pozná.
 vy18|Kdo sestrojil první automobil na benzin?|Karl Benz|Henry Ford|Enzo Ferrari|James Watt|Bertha Benzová vyjela s manželovým autem na první delší výlet na světě a benzin dokupovala v lékárně.
-vy19|Která česká automobilka začínala výrobou kol?|Škoda|Tatra|Avia|Praga|Václav Laurin a Václav Klement začali v Mladé Boleslavi opravovat a vyrábět jízdní kola. Auta přišla až později.
+vy19|Která česká automobilka začínala výrobou jízdních kol?|Škoda|Tatra|Avia|Praga|Václav Laurin a Václav Klement začali v Mladé Boleslavi opravovat a vyrábět jízdní kola. Auta přišla až později.
 vy20|Kdo objevil penicilin?|Alexander Fleming|Louis Pasteur|Robert Koch|Marie Curie|Flemingovi se v misce s bakteriemi usadila plíseň a bakterie kolem ní zmizely. Tak začala antibiotika.
 vy21|Co se děje s mlékem při pasterizaci?|Krátce se zahřeje|Zmrazí se na kost|Osladí se cukrem|Stlačí se do kostky|Pasterizace se jmenuje po Louisi Pasteurovi. Přišel na to, že teplo zničí bakterie, a vymyslel i očkování proti vzteklině.
 vy22|Která vědkyně dostala dvě Nobelovy ceny?|Marie Curie-Skłodowská|Ada Lovelace|Florence Nightingale|Jane Goodall|Marie Curie-Skłodowská objevila polonium a radium. Její sešity jsou radioaktivní dodnes.
 vy23|Kdo podle vyprávění přišel na gravitaci díky jablku?|Isaac Newton|Galileo Galilei|Albert Einstein|Archimédes|Potomci jabloně, pod kterou Newton přemýšlel, rostou i v dnešních botanických zahradách.
 vy24|Který vědec prý vyskočil z vany a volal heuréka?|Archimédes|Sokrates|Pythagoras|Aristoteles|Archimédes pochopil, že ponořené těleso vytlačí vodu podle svého objemu. Heuréka znamená: našel jsem.
 vy25|Který vědec je známý vzorcem E = mc²?|Albert Einstein|Isaac Newton|Niels Bohr|Nikola Tesla|Albert Einstein nerad nosil ponožky. Říkal, že se v nich na palci stejně vždycky udělá díra.
-vy26|Co zkoumal Gregor Mendel v Brně na hrachu?|Dědičnost|Chuť polévky|Rychlost růstu|Sílu větru|Mendel vypěstoval tisíce rostlin hrachu a zjistil, jak se vlastnosti předávají z rodičů na děti.
+vy26|Co zkoumal Gregor Mendel v Brně na hrachu?|Dědičnost|Hnojení půdy|Rychlost klíčení|Škůdce rostlin|Mendel vypěstoval tisíce rostlin hrachu a zjistil, jak se vlastnosti předávají z rodičů na děti.
 vy27|Kdo sestavil tabulku chemických prvků?|Dmitrij Mendělejev|Alfred Nobel|Jaroslav Heyrovský|Alessandro Volta|Mendělejev nechal v tabulce prázdná místa pro prvky, které ještě nikdo neznal. Později se opravdu našly.
 vy28|Který Čech získal Nobelovu cenu za chemii?|Jaroslav Heyrovský|Jaroslav Seifert|Otto Wichterle|Karel Čapek|Heyrovský vynalezl polarografii, která ukáže, co všechno je rozpuštěné v kapalině.
-vy29|Čím se inspiroval vynálezce suchého zipu?|Bodlákem v srsti psa|Pavučinou v koutě|Rybí šupinou|Kočičím jazykem|Švýcar George de Mestral se na bodláky podíval mikroskopem a uviděl na nich drobné háčky.
-vy30|Co ukazuje kompas?|Kde je sever|Kde je moře|Kolik je hodin|Kde je domov|Střelka kompasu je malý magnet. Otáčí se podle Země, která se sama chová jako obří magnet.
+vy29|Čím se inspiroval vynálezce suchého zipu?|Lopuchem v srsti psa|Pavučinou v koutě|Rybí šupinou|Kočičím jazykem|Švýcar George de Mestral se na chlupaté kuličky lopuchu podíval mikroskopem a uviděl na nich drobné háčky.
+vy30|Co je střelka v kompasu?|Malý magnet|Zlatý drátek|Kousek mědi|Skleněná jehla|Střelka kompasu je malý magnet. Otáčí se podle Země, která se sama chová jako obří magnet.
 vy31|Co znamená zkratka LED na žárovce?|Svítivá dioda|Lehká elektrická deska|Lampa s energií dne|Ledové světlo|LED žárovka spotřebuje zhruba osmkrát méně elektřiny než stará žárovka s vláknem.
 vy32|Co znamenají písmena www na začátku adresy?|Celosvětová síť|Velký webový server|Web pro všechny|Wi-Fi|Web vymyslel v roce 1989 Angličan Tim Berners-Lee ve švýcarské laboratoři, aby si vědci mohli sdílet texty.
 vy33|Který hlodavec dal jméno věci u počítače?|Myš|Křeček|Potkan|Veverka|První počítačová myš z roku 1964 byla ze dřeva a měla jedno tlačítko.
@@ -561,7 +561,7 @@ ci6|Kolik dní má přestupný rok?|366|365|364|360|Přestupný den je 29. únor
 ci7|Který měsíc má nejméně dní?|Únor|Duben|Listopad|Červen|Únor býval u starých Římanů poslední měsíc roku, a tak na něj zbylo nejméně dní.
 ci8|Kolik stěn má krychle?|Šest|Čtyři|Osm|Dvanáct|Na hrací kostce dávají protilehlé strany dohromady vždycky sedm.
 ci9|Kolik nul má milion?|Šest|Pět|Sedm|Devět|Jeden Američan opravdu napočítal nahlas do milionu. Trvalo mu to 89 dní, skoro celé léto.
-ci10|Kolik stupňů má pravý úhel?|90|45|100|180|Staří Egypťané dělali pravý úhel provazem s uzly, který napnuli do trojúhelníku se stranami 3, 4 a 5.
+ci10|Kolik stupňů má pravý úhel?|90|45|100|180|Když napneš provaz do trojúhelníku se stranami 3, 4 a 5 metrů, vznikne přesný pravý úhel. Hodí se to třeba na stavbě.
 ci11|Kolik stupňů mají dohromady úhly trojúhelníku?|180|90|270|360|Když trojúhelníku utrhneš rohy a přiložíš je k sobě, vznikne rovná čára.
 ci12|Kolik je přibližně číslo pí?|3,14|1,41|2,72|6,28|Číslo pí má za čárkou nekonečně mnoho číslic. Svátek má 14. března, protože se v Americe píše 3/14.
 ci13|Které číslo je jediné sudé prvočíslo?|2|4|6|1|Prvočíslo se dá dělit jen jedničkou a samo sebou. Prvočísla nikdy nekončí, vždycky existuje větší.
@@ -573,10 +573,10 @@ ci18|Kolik gramů je dvacet deka?|200|20|2 000|2|Deka se říká hlavně ve stř
 ci19|Kolik má metrák kilogramů?|100|10|50|1 000|Dospělý kůň váží kolem pěti metráků a slon africký i šedesát.
 ci20|V čem se udává rychlost lodí?|V uzlech|V loktech|V barelech|V karátech|Námořníci kdysi pouštěli do vody provaz s uzly a počítali, kolik jich proběhne rukama.
 ci21|V čem se udává hmotnost diamantů?|V karátech|V uzlech|V palcích|V decibelech|Karát je pětina gramu. Jméno má po semínku rohovníku, kterým se kdysi drahokamy vážily.
-ci22|Čím se měří síla zvuku?|Decibely|Kilogramy|Metry|Litry|Šepot má kolem 30 decibelů a rockový koncert přes sto. Zvuk nad 85 decibelů už sluchu škodí.
+ci22|Čím se měří síla zvuku?|Decibely|Kilogramy|Metry|Litry|Šepot má kolem 30 decibelů a rockový koncert přes sto. Delší hluk nad 85 decibelů už sluchu škodí.
 ci23|Kolik centimetrů měří palec na úhlopříčce televize?|Asi 2,5|Asi 1|Asi 5|Asi 10|Palec je přesně 2,54 centimetru. Mezi starými mírami podle těla byla i stopa, loket a sáh.
 ci24|Co je rychlejší než všechno ostatní?|Světlo|Zvuk|Raketa|Vítr|Světlo oběhne za jedinou sekundu Zemi víc než sedmkrát.
-ci25|Kolik kilometrů uletí zvuk za tři sekundy?|Asi jeden|Asi deset|Asi sto|Asi pět|Ve vodě letí zvuk čtyřikrát rychleji než ve vzduchu, proto se velryby slyší na obrovskou dálku.
+ci25|Kolik kilometrů uletí zvuk za tři sekundy?|Asi jeden|Asi deset|Asi sto|Asi pět|Ve vodě letí zvuk čtyřikrát rychleji než ve vzduchu a slábne pomaleji. Velryby se proto slyší na obrovskou dálku.
 ci26|Co ve vzduchoprázdnu dopadne dřív, peříčko, nebo kladivo?|Obojí naráz|Kladivo|Peříčko|Nic, vznášejí se|Astronaut David Scott pustil na Měsíci najednou kladivo a peříčko. Dopadly ve stejnou chvíli.
 ci27|Co přitahuje magnet?|Železo|Zlato|Dřevo|Hliník|Když magnet rozlomíš, získáš dva menší magnety a každý bude mít zase severní a jižní pól.
 ci28|Co je tekutý kov ve starých teploměrech?|Rtuť|Olovo|Stříbro|Cín|Rtuť je jediný kov, který je za běžné teploty tekutý. Je jedovatá, a tak se dnes do teploměrů nedává.
@@ -604,12 +604,12 @@ um12|Které barvy smícháš, aby vznikla zelená?|Modrou a žlutou|Červenou a 
 um13|Které barvy smícháš, aby vznikla oranžová?|Červenou a žlutou|Modrou a žlutou|Červenou a modrou|Zelenou a bílou|Slovo oranžová je podle pomeranče. Francouzsky se pomeranč řekne orange.
 um14|Kdo vytesal sochu Davida ve Florencii?|Michelangelo|Auguste Rodin|Antonio Canova|Leonardo da Vinci|David je vysoký přes pět metrů a je z jednoho kusu mramoru, který předtím jiní sochaři pokazili.
 um15|Kdo vytvořil sochu svatého Václava v Praze?|Josef Václav Myslbek|František Bílek|Auguste Rodin|Olbram Zoubek|Myslbek pracoval na soše svatého Václava přes třicet let. Koni byl předlohou hřebec Ardo.
-um16|Co je mozaika?|Obraz z malých kousků|Socha z hlíny|Malba na hedvábí|Tištěný plakát|Mozaika z kamínků vydrží tisíce let. Římané si jimi zdobili podlahy i se psem u vchodu.
+um16|Co je mozaika?|Obraz z malých kousků|Socha z hlíny|Malba na hedvábí|Tištěný plakát|Mozaika z kamínků vydrží tisíce let. Římané jimi zdobili podlahy a u vchodu mívali i obrázek psa.
 um17|Co je freska?|Malba do vlhké omítky|Obraz z barevného písku|Socha vytesaná z ledu|Kresba měkkou tužkou|Malíř fresky musí být rychlý. Barva se spojí s omítkou jen dřív, než uschne.
 um18|Jak se jmenuje umění skládání z papíru?|Origami|Ikebana|Karate|Haiku|Kdo podle japonské tradice poskládá tisíc papírových jeřábů, tomu se splní přání.
 um19|Kterému domu v Praze se přezdívá Ginger a Fred?|Tančící dům|Obecní dům|Petschkův palác|Veletržní palác|Tančící dům dostal přezdívku Ginger a Fred podle slavné taneční dvojice z filmů.
 um20|Kdo navrhl barcelonský chrám Sagrada Família?|Antoni Gaudí|Gustave Eiffel|Le Corbusier|Jan Kaplický|Sagradu Famílii začali stavět roku 1882. Sloupy uvnitř se větví jako stromy v lese.
-um21|Kde stojí věž, která je nakloněná?|V Pise|V Římě|V Benátkách|V Miláně|Věž v Pise se začala naklánět už při stavbě, protože stojí na měkké půdě. Nahoru vede skoro 300 schodů.
+um21|Ve kterém městě stojí nejslavnější šikmá věž?|V Pise|V Římě|V Benátkách|V Miláně|Věž v Pise se začala naklánět už při stavbě, protože stojí na měkké půdě. Nahoru vede skoro 300 schodů.
 um22|Který stavební sloh má lomené oblouky a vysoká okna?|Gotika|Baroko|Renesance|Románský sloh|Gotické katedrály mají chrliče v podobě příšer. Z tlam jim teče dešťová voda ze střechy.
 ` },
         { id: 'hu', name: 'Hudba', topic: 'hudba', lines: `
@@ -624,13 +624,13 @@ hu8|Kolik strun má obyčejná kytara?|Šest|Čtyři|Pět|Osm|Kytarové struny b
 hu9|Kolik strun mají housle?|Čtyři|Tři|Pět|Šest|Smyčec houslí má žíně z koňského ocasu. Bez natření kalafunou by na strunách skoro nezněl.
 hu10|Kolik kláves má obvykle klavír?|88|64|100|76|Z klavírních kláves je 52 bílých a 36 černých. Struny uvnitř táhnou silou mnoha tun.
 hu11|Který nástroj má klávesy i píšťaly?|Varhany|Klavír|Harfa|Buben|Největší píšťaly varhan měří i deset metrů a jejich hluboký tón člověk spíš cítí, než slyší.
-hu12|Do které skupiny nástrojů patří trubka?|Mezi žestě|Mezi bicí|Mezi smyčcové|Mezi strunné|Trubka je z mosazného plechu a je chytře stočená. Rozvinutá by měřila skoro jeden a půl metru.
+hu12|Mezi které nástroje patří trubka?|Mezi žestě|Mezi bicí|Mezi smyčcové|Mezi klávesové|Trubka je z mosazného plechu a je chytře stočená. Rozvinutá by měřila skoro jeden a půl metru.
 hu13|Který smyčcový nástroj je největší a hraje nejhlouběji?|Kontrabas|Housle|Viola|Violoncello|Kontrabas je větší než člověk a hraje se na něj ve stoje. V jazzu se na něj hlavně brnká.
 hu14|Na co se hraje paličkami?|Na buben|Na flétnu|Na harfu|Na trubku|Buben je jeden z nejstarších nástrojů. V Africe se jím posílaly zprávy na velkou dálku.
 hu15|Který hudební nástroj proslavil strakonický Švanda?|Dudy|Housle|Cimbál|Kytara|Švanda dudák je hrdina hry od Josefa Kajetána Tyla. Dudy mají měch, takže hrají i při nádechu.
-hu16|Která stupnice se na klavíru hraje jen na bílých klávesách?|C dur|D dur|A dur|E dur|Černé klávesy na klavíru hrají půltóny. Jsou v dvojicích a trojicích, aby se v nich prsty vyznaly.
+hu16|Která stupnice se na klavíru hraje jen na bílých klávesách?|C dur|D dur|A dur|E dur|Černé klávesy na klavíru hrají tóny mezi bílými. Jsou seskupené po dvou a po třech, aby se v nich prsty vyznaly.
 hu17|Co znamená v notách slovo forte?|Silně|Tiše|Pomalu|Rychle|Klavír se původně jmenoval pianoforte, protože uměl hrát tiše i silně podle toho, jak silně se stiskne klávesa.
-hu18|Kolik čar má notová osnova?|Pět|Čtyři|Šest|Sedm|Noty na linkách zavedl v 11. století mnich Guido z Arezza. Do té doby se písně učily jen po sluchu.
+hu18|Kolik čar má notová osnova?|Pět|Čtyři|Šest|Sedm|Noty na linkách zavedl v 11. století mnich Guido z Arezza. Do té doby se písně učily hlavně po sluchu.
 hu19|Kdo řídí orchestr taktovkou?|Dirigent|Skladatel|Klavírista|Ředitel divadla|Dirigent sám nevydá ani hlásku. Rukama ukazuje, kdo má začít, jak rychle a jak nahlas.
 hu20|Která kapela zpívala Yellow Submarine?|The Beatles|Queen|ABBA|The Rolling Stones|Členové Beatles byli čtyři kluci z Liverpoolu. Žádný z nich prý neuměl pořádně číst noty.
 hu21|Který zpěvák byl hlasem skupiny Queen?|Freddie Mercury|Elvis Presley|John Lennon|David Bowie|Freddie Mercury měl čtyři zuby navíc a věřil, že mu dělají větší hlas.
@@ -666,10 +666,10 @@ kn18|Ve kterém městě se odehrává Romeo a Julie?|Ve Veroně|V Římě|V Ben�
 kn19|Kdo napsal příběhy Rychlých šípů?|Jaroslav Foglar|Karel Čapek|Eduard Petiška|Bohumil Hrabal|Ježek v kleci je skutečný hlavolam. Foglar ho proslavil tak, že se prodává dodnes.
 kn20|Který detektiv bydlí na Baker Street 221B?|Sherlock Holmes|Hercule Poirot|Poručík Columbo|Slečna Marplová|Holmese vymyslel lékař Arthur Conan Doyle. Lidé mu na Baker Street posílají dopisy dodnes.
 kn21|Kdo vymyslel detektiva Hercula Poirota?|Agatha Christie|Arthur Conan Doyle|Jules Verne|Karel Čapek|Agatha Christie patří k nejprodávanějším spisovatelům všech dob, prodalo se přes miliardu jejích knih.
-kn22|Který medvídek miluje med a kamarádí s Prasátkem?|Medvídek Pú|Medvídek Paddington|Medvěd Balú|Míša Kulička|Medvídek Pú dostal jméno i po medvědici Winnie z londýnské zoo. Vymyslel ho otec malého Kryštofa Robina.
+kn22|Který medvídek miluje med a kamarádí s Prasátkem?|Medvídek Pú|Medvídek Paddington|Medvěd Balú|Míša Kulička|Medvídek Pú se anglicky jmenuje Winnie-the-Pooh po medvědici Winnie z londýnské zoo. Vymyslel ho otec malého Kryštofa Robina.
 kn23|Jaké zvíře je Balú z Knihy džunglí?|Medvěd|Tygr|Panter|Had|Jméno Balú je z hindštiny a znamená prostě medvěd. Mauglího vychovali vlci.
 kn24|Kolik trpaslíků potkala Sněhurka?|Sedm|Šest|Osm|Dvanáct|V pohádce bratří Grimmů trpaslíci jména nemají. Dřímala a ostatní známe až z filmu Walta Disneye.
-kn25|Kolik bylo loupežníků v pohádce o Alibabovi?|Čtyřicet|Sedm|Dvanáct|Sto|Ali Baba otevřel jeskyni slovy: Sezame, otevři se. Pohádka se vypráví spolu s Tisíci a jednou nocí.
+kn25|Kolik bylo loupežníků v pohádce o Alibabovi?|Čtyřicet|Sedm|Dvanáct|Sto|Alibaba otevřel jeskyni slovy: Sezame, otevři se. Jeho příběh se řadí k pohádkám Tisíce a jedné noci.
 kn26|Kdo vyprávěl králi 1001 nocí?|Šeherezáda|Popelka|Jasmína|Kleopatra|Šeherezáda každou noc přestala vyprávět v nejlepším, aby král chtěl slyšet pokračování.
 kn27|Co ztratila Popelka na schodech?|Střevíček|Korunku|Prsten|Rukavičku|Pohádku o Popelce znají lidé na celém světě ve stovkách podob. V české verzi jí pomáhají tři oříšky.
 kn28|Kdo nechtěl nikdy vyrůst a létal do Země Nezemě?|Petr Pan|Malý princ|Pinocchio|Aladin|Autor Petra Pana věnoval práva na příběh londýnské dětské nemocnici, a tak jí Petr pomáhá dodnes.
@@ -726,7 +726,7 @@ ba11|Kdo podle bájí vstane z vlastního popela?|Pták fénix|Jednorožec|Drak|
 ba12|Jaké zvíře je Pegas?|Okřídlený kůň|Lev s hadím ocasem|Mořský had|Dvouhlavý pes|Pegas byl podle bájí tak divoký, že ho hrdina zkrotil jen zlatou uzdou. Na nebi má svoje souhvězdí.
 ba13|Který severský bůh má kladivo?|Thór|Ódin|Loki|Balder|Podle Thóra se anglicky jmenuje čtvrtek, Thursday. Hromy prý vznikaly, když házel kladivem.
 ba14|Kdo je napůl člověk a napůl kůň?|Kentaur|Mínotauros|Satyr|Gryf|Moudrý kentaur Cheirón vychoval podle bájí i hrdinu Achilla.
-ba15|Jaké zvíře vychovalo Romula a Rema?|Vlčice|Medvědice|Lvice|Kobyla|Romulus podle pověsti založil Řím. Vlčice s dvojčaty je dodnes znakem města.
+ba15|Jaké zvíře vychovalo Romula a Rema?|Vlčice|Medvědice|Lvice|Kobyla|Romulus podle pověsti založil Řím. Vlčice s dvojčaty je dodnes symbolem města.
 ba16|Jakou hlavu má egyptský bůh Hor?|Sokolí|Šakalí|Kočičí|Krokodýlí|Horovo oko si Egypťané malovali na lodě, aby je chránilo a našly cestu domů.
 ba17|Které bájné zvíře je národním zvířetem Skotska?|Jednorožec|Gryf|Drak|Bazilišek|Jednorožec ve skotském znaku má kolem krku zlatou korunu a řetěz. Věřilo se, že ho nikdo neumí zkrotit.
 ba18|Kde prý žije Lochnesská příšera?|Ve Skotsku|V Irsku|V Norsku|Na Islandu|V jezeře Loch Ness je tolik vody, že by se do něj vešla všechna jezera Anglie a Walesu dohromady.
@@ -738,7 +738,7 @@ sp3|Kolik minut trvá fotbalový zápas bez přestávky?|90|60|80|120|Fotbalista
 sp4|Kolik kilometrů měří maraton?|Asi 42|Asi 10|Asi 21|Asi 100|Maraton se běhá na památku posla, který prý běžel z Marathonu do Athén s dobrou zprávou.
 sp5|Kolik kruhů je v olympijském znaku?|Pět|Čtyři|Šest|Sedm|Pět kruhů znamená pět částí světa. Z jejich barev a z bílé se daly složit vlajky všech tehdejších států.
 sp6|Jak často se konají letní olympijské hry?|Jednou za čtyři roky|Každý rok|Jednou za dva roky|Jednou za deset let|Olympijský oheň zapalují v řecké Olympii zrcadlem od slunce a pak ho běžci nesou až na místo her.
-sp7|Kde se konaly první novodobé olympijské hry?|V Athénách|V Paříži|V Londýně|V Římě|První novodobé hry roku 1896 obnovil Pierre de Coubertin. Vítězové tehdy dostávali stříbro, ne zlato.
+sp7|Kde se konaly první novodobé olympijské hry?|V Athénách|V Paříži|V Londýně|V Římě|Olympijské hry obnovil Pierre de Coubertin. Vítězové v Athénách roku 1896 dostávali stříbrné medaile, ne zlaté.
 sp8|Který český běžec vyhrál v Helsinkách tři zlaté medaile?|Emil Zátopek|Roman Šebrle|Jan Železný|Josef Masopust|Emil Zátopek v Helsinkách 1952 vyhrál i maraton, který do té doby nikdy neběžel.
 sp9|Ve kterém sportu vynikl Jan Železný?|V hodu oštěpem|Ve skoku vysokém|V plavání|V cyklistice|Jan Železný vyhrál tři olympiády a hodil oštěpem 98,48 metru, skoro na délku fotbalového hřiště.
 sp10|Která česká gymnastka získala sedm olympijských zlatých?|Věra Čáslavská|Martina Navrátilová|Dana Zátopková|Ester Ledecká|Věra Čáslavská cvičila na olympiádě v Mexiku i na mexickou lidovou píseň a místní si ji zamilovali.
@@ -757,7 +757,7 @@ sp22|Kdo jako první dorazil na jižní pól?|Roald Amundsen|Robert Scott|Ernest
 sp23|Ve kterém sportu se jezdí Tour de France?|V cyklistice|V motorismu|V běhu|V dostizích|Vedoucí závodník na Tour de France má žlutý dres. Nejlepší vrchař nosí bílý s červenými puntíky.
 sp24|Jakou barvu má pás úplného začátečníka v judu?|Bílou|Černou|Zelenou|Hnědou|Judo znamená jemná cesta. Zápasník využívá sílu soupeře proti němu samému.
 sp25|Ze které země pochází sumo?|Z Japonska|Z Číny|Z Koreje|Z Mongolska|Zápasník suma prohraje, když se země dotkne čímkoli jiným než chodidlem, nebo když vyjde z kruhu. Před zápasem hází na ring sůl.
-sp26|Kolik kuželek stojí na bowlingu?|Deset|Devět|Osm|Dvanáct|Na klasických kuželkách se hraje na devět kuželek, v bowlingu na deset. Shodit všechny naráz je strike.
+sp26|Kolik kuželek stojí na bowlingu?|Deset|Devět|Osm|Dvanáct|V klasických kuželkách se hraje na devět kuželek, v bowlingu na deset. Shodit všechny naráz je strike.
 sp27|Jak vysoko visí basketbalový koš?|Přes tři metry|Asi dva metry|Asi čtyři metry|Asi pět metrů|Basketbal vymyslel učitel tělocviku James Naismith a první koše byly od broskví.
 sp28|Který hráč ve fotbale smí chytat míč rukama?|Brankář|Útočník|Obránce|Kapitán|Brankář smí míč chytat rukama jen ve svém pokutovém území, jinde platí stejná pravidla jako pro ostatní.
 sp29|Která hra se hraje s košíčkem z peří?|Badminton|Tenis|Baseball|Golf|Badmintonový košíček letí po smeči i přes 400 kilometrů za hodinu, rychleji než závodní auto.
@@ -787,19 +787,19 @@ ji19|Proč se dřív do lodí nakládaly citrony?|Kvůli vitaminu C|Kvůli barv�
 ji20|Který ořech je ve skutečnosti luštěnina?|Arašíd|Mandle|Lískový ořech|Vlašský ořech|Arašíd je příbuzný hrachu a dozrává pod zemí. Rostlina po odkvětu zatlačí lusk do hlíny.
 ji21|Co je popcorn?|Puklé kukuřičné zrno|Nafouklá rýže|Pražený hrách|Kousek pěny|V zrnu popcornu je kapka vody. Zahřeje se na páru a zrno vybuchne a obrátí se naruby.
 ji22|Co jedí na Štědrý den tradičně Češi?|Kapra se salátem|Krocana s nádivkou|Tresku s hráškem|Husu s nudlemi|Kapří šupina v peněžence má přinést peníze. Kapři se u nás chovají v rybnících už od středověku.
-ji23|Z čeho je knedlík k svíčkové?|Z mouky|Z rýže|Z kukuřice|Z tvarohu|Houskový knedlík se dřív krájel nití, aby zůstal nadýchaný. Do těsta patří kousky housky.
+ji23|Z čeho je knedlík ke svíčkové?|Z mouky|Z rýže|Z kukuřice|Z tvarohu|Houskový knedlík se dřív krájel nití, aby zůstal nadýchaný. Do těsta patří kousky housky.
 ji24|Co se dává do bramboráku, aby voněl?|Majoránka|Skořice|Bazalka|Vanilka|Majoránku znali už staří Řekové a věřili, že nosí štěstí. V Česku patří hlavně do bramboráku a zabijačky.
 ji25|Z čeho se vyrábí tvaroh?|Z mléka|Z mouky|Z vajec|Ze sádla|Tvaroh vznikne, když se mléko srazí a odkape z něj syrovátka. Z té se dělají i nápoje pro sportovce.
 ji26|Co je základem hummusu?|Cizrna|Čočka|Hrách|Fazole|Cizrna je luštěnina, kterou lidé pěstují přes devět tisíc let. Hummus se jí hlavně na Blízkém východě.
 ji27|Z čeho se dělají těstoviny?|Z pšenice|Z brambor|Ze sóji|Z ovsa|V Itálii se tvary těstovin jmenují podle věcí: farfalle jsou motýlci a orecchiette ouška.
-ji28|Z kolika rostlin je zelený a černý čaj?|Z jedné|Ze dvou|Z pěti|Z deseti|Zelený i černý čaj se dělá z listů čajovníku. Černý se jen nechá na vzduchu ztmavnout.
+ji28|Z kolika druhů rostlin je zelený a černý čaj?|Z jednoho|Ze dvou|Z pěti|Z deseti|Zelený i černý čaj se dělá z listů čajovníku. Černý se jen nechá na vzduchu ztmavnout.
 ji29|Které jídlo se samo skoro nikdy nezkazí?|Med|Mléko|Chléb|Máslo|V egyptských hrobkách prý našli med starý tři tisíce let, a pořád se dal jíst.
 ji30|Kterou část rostliny jíme, když jíme květák?|Květ|Kořen|List|Plod|Květák a brokolice jsou vlastně nerozkvetlé kytice. Oba patří ke stejnému druhu jako zelí.
 ji31|Kde roste vanilka?|Na orchideji|Na palmě|Pod zemí|Na kaktusu|Vanilka je lusk popínavé orchideje. Květ se otevře jen na jeden den a mimo Mexiko ho opylují lidé ručně.
 ji32|Který dort má jméno po vídeňském cukráři?|Sachr|Pražský dort|Medovník|Marlenka|Sachrův dort prý vymyslel roku 1832 šestnáctiletý učeň Franz Sacher, protože hlavní cukrář zrovna onemocněl.
 ` },
         { id: 'ja', name: 'Jazyk a přísloví', topic: 'literatura', lines: `
-ja1|Co znamená rčení mít obě ruce levé?|Být nešikovný|Být levák|Být silný|Být lakomý|Leváci bývají šikovní stejně jako praváci. Rčení vzniklo proto, že většině lidí levá ruka moc neposlouchá.
+ja1|Co znamená rčení mít obě ruce levé?|Být nešikovný|Být levák|Být silný|Být lakomý|Leváci bývají šikovní stejně jako praváci. Rčení vzniklo proto, že většinu lidí levá ruka moc neposlouchá.
 ja2|Co znamená rčení dělat z komára velblouda?|Přehánět|Lhát o zvířatech|Být trpělivý|Dobře kreslit|V jiných jazycích dělají místo velblouda slona, třeba v němčině a ruštině.
 ja3|Co znamená rčení kupovat zajíce v pytli?|Brát něco naslepo|Chodit na lov|Být bohatý|Šetřit na zimu|Angličané v pytli nekupují zajíce, ale prase, a Němci kočku.
 ja4|Jak končí přísloví Bez práce nejsou?|Koláče|Peníze|Přátelé|Prázdniny|Koláče z přísloví jsou odměna za práci. Angličané místo toho říkají, že bez bolesti není výsledek.
@@ -819,7 +819,7 @@ ja17|Co znamená Strč prst skrz krk?|Je to jazykolam|Je to nadávka|Je to rada 
 ja18|Kolik pádů má čeština?|Sedm|Čtyři|Pět|Šest|Němčina má pády čtyři, finština patnáct a angličtina skoro žádné.
 ja19|Která slova se čtou zepředu i zezadu stejně?|Palindromy|Synonyma|Zkratky|Přezdívky|Palindrom je třeba slovo krk nebo oko, ale i celá věta: kobyla má malý bok.
 ja20|Co jsou synonyma?|Slova stejného významu|Slova opačného významu|Slova bez samohlásek|Slova z cizí řeči|Čeština má na jednu věc někdy desítky slov. Zkus vymyslet, kolika způsoby jde říct, že někdo jde.
-ja21|Ze kterého jazyka máme slova pyžamo a džungle?|Z jazyků Indie|Z finštiny|Ze španělštiny|Z latiny|Pyžamo znamenalo původně volné kalhoty. Do Evropy ho přivezli Angličané z Indie.
+ja21|Odkud máme slova pyžamo a džungle?|Z Indie|Z Finska|Ze Španělska|Z Číny|Pyžamo znamenalo původně volné kalhoty. Do Evropy ho přivezli Angličané z Indie.
 ja22|Ze kterého jazyka pochází slovo tsunami?|Z japonštiny|Z čínštiny|Z arabštiny|Z italštiny|Japonsky znamená tsunami vlna v přístavu. Rybáři ji totiž na otevřeném moři ani nepostřehli.
 ja23|Jak se řekne děkuji německy?|Danke|Merci|Grazie|Gracias|Němčina umí spojit slova do jednoho obrovského. Jedno z nejdelších mělo přes šedesát písmen.
 ja24|Jak se řekne dobrý den francouzsky?|Bonjour|Buongiorno|Guten Tag|Buenos días|Francouzsky se mluví i v části Kanady, Belgie a Švýcarska a ve velkém kusu Afriky.
@@ -830,7 +830,7 @@ ja28|Kterému jazyku je čeština nejpodobnější?|Slovenštině|Němčině|Ma�
 ja29|Kterou abecedou se píše ruština?|Azbukou|Latinkou|Hieroglyfy|Runami|Azbuka má jméno po prvních písmenech az a buky, stejně jako abeceda po a, b, c a d.
 ja30|Kdo přinesl na Velkou Moravu písmo?|Cyril a Metoděj|Praotec Čech a Lech|Karel IV. a Hus|Kašpar a Melichar|Písmo hlaholice vymyslel Cyril, aby se dal zapsat jazyk Slovanů. Přišli s Metodějem v roce 863.
 ja31|Jakým písmem čtou nevidomí?|Braillovým|Morseovým|Hebrejským|Klínovým|Louis Braille vymyslel písmo z vypouklých bodů, když mu bylo patnáct let. Každé písmeno má nejvýš šest bodů.
-ja32|Jak se dorozumívají neslyšící?|Znakovým jazykem|Morseovkou|Pískáním|Barevnými vlajkami|Každá země má svůj znakový jazyk. Český se liší i od slovenského a má vlastní pravidla.
+ja32|Jak se dorozumívají neslyšící?|Znakovým jazykem|Morseovkou|Pískáním|Barevnými vlajkami|Znakových jazyků je na světě přes tři sta. Český se liší i od slovenského a má vlastní pravidla.
 ja33|Co znamená rčení být pod psa?|Být špatný|Být věrný|Být rychlý|Být hlídaný|Když je počasí pod psa, je hnusně. Anglicky místo toho padají z nebe kočky a psi.
 ja34|Podle čeho se jmenuje měsíc říjen?|Podle jelení říje|Podle starého boha|Podle řeky|Podle ryb|České názvy měsíců jsou z přírody. V říjnu troubí jeleni a v listopadu padá listí.
 ja35|Odkud má jméno středa?|Je uprostřed týdne|Podle středníku|Podle starého krále|Podle střely|Neděle se jmenuje podle toho, že se nedělá. Pátek je pátý a čtvrtek čtvrtý den.

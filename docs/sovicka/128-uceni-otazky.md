@@ -8,7 +8,7 @@ Přání uživatele 26. 12. 2026: „Chce to revizi otázek v hnízdě pro tvory
 - Otázky jsou takové, na které se malý tvor ptá: zná je nebo rozumně odhadne běžný dospělý i větší dítě. Žádné odborné třídění, roky jen u věcí, které zná skoro každý. Ke každé patří **fakt**: celá pravdivá věta navíc (ne jen zopakovaná odpověď), kterou si tvor zapamatuje a říká ji v bublině, takže dává smysl i bez otázky.
 - Jeden řádek = jedna otázka: `id|otázka|správná|špatná|špatná|špatná|fakt`. Otázka jedna věta do 80 znaků, možnosti do 28 znaků, fakt do 200 znaků (projde `Nest.cleanFact`), bez středníků, závorek a tří teček. Obsah hlídá `tests/nest-uceni.test.js`.
 - **Nová otázka**: přidej řádek na konec tématu s dalším číslem. **Id se nemění a po smazání znovu nepoužije** (podle id si hra pamatuje, co už hráč měl). Špatné možnosti mají být uvěřitelné, ale určitě nesprávné, správná se nesmí poznat podle délky ani ze znění otázky. Čím si autor není jistý, to do sady nepatří. Vyhýbat se údajům, které se mění (počty obyvatel, rekordy, žijící lidé, hlavy států).
-- Druhé čtení celé sady (27. 12. 2026) opravilo přes 80 otázek, jména děl, autorů, hlavních měst a chemických značek jsou ověřené proti datům hry (`data/*.json`).
+- Druhé čtení celé sady (27. 12. 2026) opravilo přes 80 otázek a nezávislá kontrola dvěma dalšími čteními ještě 54 (druhá obhajitelná možnost, oblíbené mýty, čeština), jména děl, autorů, hlavních měst a chemických značek jsou ověřené proti datům hry (`data/*.json`).
 
 ### Výběr (`nest-uceni-ui.js`)
 
