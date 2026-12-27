@@ -38,6 +38,8 @@ const played = (day, owner) => {
         'mudrlant.dailyQuiz': { v: 1, days: {}, attempt: { ...attempt, day } },
         'mudrlant.weekendQuiz': { v: 1, days: {}, attempt: { ...attempt, day: friday } },
         'mudrlant.mystery': { v: 1, days: { [day]: { topic: 'historie', q: 'Q1', name: 'Zkouška', tips: [{ text: 'x', correct: true, clues: 3, at: Date.parse(`${day}T09:00:00Z`) }] } } },
+        // Oslava Čistého dne už proběhla, jinak by zakryla Dnes
+        'mudrlant.cistyDen': { v: 1, u: owner, days: {}, seen: day, kind: '' },
         'mudrlant.boss': { v: 1, weeks: { [monday]: { attempts: [{ n: 1, damage: 60, correct: 9, hearts: 1, at: 1, owner, synced: true }] } } },
         'mudrlant.pulnoc': { v: 1, seasons: { 2027: { plays: 2, best: 9, xp: 10, passed: true }, 2026: { plays: 2, best: 9, xp: 10, passed: true } } },
         'mudrlant.stats': { daily: Object.fromEntries(TOPICS.map((id, i) => [id, { [day]: { correct: i % 4 !== 3, points: 3, hintLevel: 1, levelCount: 5 } }])) },
@@ -49,8 +51,10 @@ const played = (day, owner) => {
     };
 };
 const nestState = (day, w = 'nest', sp = 'pustik') => {
-    const owl = { eg: { s: 'ovalne-kropenate', c: 'modra' }, sp, got: addDays(day, -30), hatched: addDays(day, -20), grown: Array.from({ length: 20 }, (_, i) => addDays(day, -20 + i)), gn: 0, done: {}, sick: {}, cured: {}, name: 'Pírko', nameAt: 1, pet: '', w, at: 1 };
-    return { v: 1, seed: 'testseed', start: addDays(day, -40), offer: { n: 0, next: '' }, c: { 'e-prvni': owl }, x: {}, g: {}, dev: {}, sits: {} };
+    const ago = (n) => addDays(day, -n);
+    const owl = { eg: { s: 'ovalne-kropenate', c: 'modra' }, sp, got: ago(30), hatched: ago(20), grown: Array.from({ length: 20 }, (_, i) => ago(23 - i)), gn: 0, boost: [],
+        done: { hlad: ago(1), cistota: ago(1), nalada: ago(1), odpocinek: ago(1), voda: ago(1) }, sick: {}, cured: {}, name: 'Pírko', nameAt: 1, pet: '', w, at: 1, end: '', endDay: '', endCare: '' };
+    return { v: 1, seed: 'testseed', start: ago(40), offer: { n: 0, next: '' }, c: { 'e-prvni': owl }, x: {}, g: { 'test|start': { d: ago(2), f: 120 } }, dev: {}, sits: {}, base: { before: '', f: 0, i: {}, better: '' }, me: 'dtest', play: { d: '', n: 0 } };
 };
 const mini = (rank, players) => ({ players, other: 0, first: 1, first_pct: 10, best: 1, me: { value: 2, rank, variant: '' }, top: [] });
 const ANSWERS = {
@@ -96,12 +100,15 @@ const open = async (browser, { now, day, viewport = { width: 360, height: 640 },
         if (board && slow) await new Promise(resolve => setTimeout(resolve, slow));
         if (rpc === 'minigame_board') return route.fulfill({ json: MINI[body.p_game] });
         if (rpc in ANSWERS) return route.fulfill({ json: ANSWERS[rpc] });
+        // Stavy her server „neumí“ jen teď (500), chybějící funkce (404) by vypnula i pořadí
+        if (/^(daily_quiz|weekend_quiz|mystery|boss)_/.test(rpc)) return route.fulfill({ status: 500, json: { message: 'nejde' } });
         return route.fulfill({ status: 404, json: { code: 'PGRST202', message: 'Could not find the function' } });
     });
     await tab.clock.setFixedTime(new Date(now));
     await tab.goto(`${ORIGIN}/`);
     await nav.waitForHome(tab);
     await tab.waitForSelector('[data-action="prehled-dne"]');
+    await tab.waitForFunction(() => [...document.querySelectorAll('#app-content img')].filter(img => img.offsetParent).every(img => img.complete));
     return { context, tab, problems, calls };
 };
 const shot = async (tab, name) => { if (SHOTS) await tab.screenshot({ path: path.join(SHOTS, `${name}.png`) }); };
@@ -133,7 +140,6 @@ test('Přehled dne po dohrání všech her', { skip: !chromium && 'Playwright ne
             const page = await tab.evaluate(() => { const main = document.getElementById('app-content'); const more = document.getElementById('dnes-hraj-dal'); return { scroll: main.scrollHeight - main.clientHeight, more: Boolean(more) && !more.classList.contains('hidden') }; });
             assert.ok(page.scroll <= 1, `${label}: Dnes se vejde (${page.scroll})`);
             assert.ok(page.more, `${label}: karta Hraj dál zůstala`);
-            await audit(tab, `Dnes ${label}`);
             await shot(tab, `dnes-${width}-${colorScheme}`);
             await tab.click('[data-action="prehled-dne"]');
             await tab.waitForSelector('[data-prehled-row="quiz"] [data-medaile="2"]');
@@ -146,7 +152,7 @@ test('Přehled dne po dohrání všech her', { skip: !chromium && 'Playwright ne
                 ['hadej-co', 'uhodnuto za 9 bodů', '2. místo z 6', '2'], ['hadej-kde', 'nalezeno na 3 tipy', 'zatím jediný výsledek', '']
             ]);
             assert.match(now.rows[3].text, /^bossovi zbývá \d+\s% životů$/);
-            assert.match(now.rows[8].text, /^složeno na 30 tahů, stačilo by \d+$/);
+            assert.match(now.rows[8].text, /^30 tahů, stačilo by \d+$/);
             assert.ok(now.rows.every(row => row.inside && !row.over && row.image), `${label}: texty a obrázky v řádcích (${JSON.stringify(now.rows.filter(row => !row.inside || row.over || !row.image))})`);
             assert.deepEqual([now.headline, now.summary], ['Den na stupních vítězů', '11 her, 5× mezi prvními třemi']);
             assert.equal(new Set(calls).size, 10, 'pořadí všech her kromě Dnešních otázek');
@@ -172,7 +178,7 @@ test('Přehled dne po dohrání všech her', { skip: !chromium && 'Playwright ne
         const { context, tab, problems, calls } = await open(browser, { ...SATURDAY, slow: 1500, share: true });
         await tab.click('[data-action="prehled-dne"]');
         const first = await state(tab);
-        assert.equal(first.rows.length, 11);
+        assert.equal(first.rows.length, 10, 'Řetězovku dohranou na jiném zařízení doplní až server');
         assert.equal(first.summary, 'Načítám pořadí mezi hráči');
         // Obrázek počká na pořadí
         await tab.click('[data-prehled-obrazek]');

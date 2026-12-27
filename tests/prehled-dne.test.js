@@ -18,11 +18,11 @@ test('řádky: výsledek každé hry jednoznačnou větou, v pořadí záložky 
     assert.deepEqual(rows.map(row => row.id), P.ORDER);
     assert.deepEqual(Object.fromEntries(rows.map(row => [row.id, row.text])), {
         quiz: '8 z 10 správně, 29 bodů', vikend: '1 z 10 správně, 1 bod', mystery: 'uhodnuto s 3. nápovědou', boss: `bossovi zbývá 35${NBSP}% životů`, midnight: 'nejlepší hra 9 z 12',
-        daily: '12 z 16 správně', chain: '5 ze 7 článků, 15 bodů', sorting: 'seřazeno na 2 pokusy', vahy: `Trefa, odchylka 0,40${NBSP}%`, puzzle: 'složeno na 18 tahů, stačilo by 16',
+        daily: '12 z 16 správně', chain: '5 ze 7 článků, 15 bodů', sorting: 'seřazeno na 2 pokusy', vahy: `Trefa, odchylka 0,40${NBSP}%`, puzzle: '18 tahů, stačilo by 16',
         'hadej-co': 'uhodnuto za 9 bodů', 'hadej-kde': 'nalezeno napoprvé'
     });
     const other = P.rows({ results: { mystery: { solved: false, clues: 8 }, boss: { defeated: true }, sorting: { attempts: 1 }, puzzle: { moves: 15, par: 16 }, 'hadej-co': { won: false, points: 31 }, 'hadej-kde': { won: false, points: 6 } } });
-    assert.deepEqual(other.map(row => row.text), ['neuhodnuto', 'poraženo', 'seřazeno napoprvé', 'složeno na 15 tahů, bez chyby', 'neuhodnuto', 'nenalezeno']);
+    assert.deepEqual(other.map(row => row.text), ['neuhodnuto', 'poraženo', 'seřazeno napoprvé', '15 tahů, bez chyby', 'neuhodnuto', 'nenalezeno']);
     for (const row of [...rows, ...other]) assert.ok(!/undefined|NaN|\.\.\.|…/.test(JSON.stringify(row)), row.id);
     // Hra bez výsledku se vynechá
     assert.deepEqual(P.rows({ results: { sorting: { attempts: 0 }, puzzle: { moves: 0 } } }), []);

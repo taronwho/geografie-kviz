@@ -8763,7 +8763,8 @@ details.den-xp { display: block; margin-top: 0; }
 /* ===== Přehled dne (prehled-dne-ui.js): okno po dohrání všech her dne a náhled obrázku ke sdílení =====
    Řádek hry: obrázek, název s výsledkem větou a vpravo místo mezi hráči s medailí. Až 12 řádků se vejde i na 360 × 640. */
 .prd-prehled, .prd-karta { display: flex; flex-direction: column; gap: 0.5rem; }
-.prd-hlava { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.prd-hlava { display: flex; flex-direction: column; gap: 0.15rem; }
+.prd-souhrn-radek { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
 .prd-nadpis { display: block; font-size: 1.125rem; font-weight: 900; line-height: 1.15; color: rgb(var(--brand-800)); }
 .prd-souhrn { display: block; font-size: 12.5px; font-weight: 700; line-height: 1.25; color: #585b60; }
 .prd-medaile-rada { display: flex; flex-shrink: 0; gap: 0.45rem; }
@@ -8784,7 +8785,7 @@ details.den-xp { display: block; margin-top: 0; }
 .prd-login { border-radius: 0.8rem; background: rgb(var(--brand-50)); padding: 0.5rem 0.7rem; text-align: left; font-size: 12.5px; font-weight: 600; line-height: 1.3; color: rgb(var(--brand-900)); }
 .prd-tlacitko { display: flex; min-height: 2.75rem; width: 100%; align-items: center; justify-content: center; gap: 0.5rem; border-radius: 1rem; padding: 0.5rem 0.75rem; font-size: 15px; font-weight: 900; }
 .prd-tlacitko:disabled { opacity: 0.5; }
-.prd-nahled { display: flex; height: min(34rem, calc(92dvh - 11.5rem)); flex-direction: column; align-items: center; justify-content: center; gap: 0.5rem; }
+.prd-nahled { display: flex; height: min(34rem, calc(92dvh - 13.25rem)); flex-direction: column; align-items: center; justify-content: center; gap: 0.5rem; }
 .prd-nahled img { height: 100%; width: auto; border-radius: 0.9rem; box-shadow: 0 8px 24px rgb(15 23 42 / 0.28); }
 .prd-nahled-text { text-align: center; font-size: 14px; font-weight: 700; color: #585b60; }
 .prd-ceka-velke { height: 60%; width: auto; aspect-ratio: 9 / 16; border-radius: 0.9rem; }
@@ -8800,6 +8801,10 @@ details.den-xp { display: block; margin-top: 0; }
     .prd-radek { min-height: 2.05rem; padding-top: 0.05rem; padding-bottom: 0.05rem; }
     .prd-obrazek { height: 1.5rem; width: 1.5rem; }
     .prd-hodne .prd-radek { min-height: 1.85rem; }
+    .prd-nejvic { gap: 0.2rem; }
+    .prd-nejvic .prd-radky { gap: 0.1rem; }
+    .prd-nejvic .prd-radek { min-height: 1.75rem; padding-top: 0; padding-bottom: 0; }
+    .prd-nejvic .prd-nadpis { font-size: 1rem; }
 }
 @media (prefers-color-scheme: dark) {
     .prd-nadpis { color: rgb(var(--brand-200)); }

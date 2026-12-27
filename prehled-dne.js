@@ -42,7 +42,7 @@
         sorting: (r) => { const n = count(r.attempts); const how = n === 1 ? 'napoprvé' : `na ${plural(n, 'pokus', 'pokusy', 'pokusů')}`; return n ? { result: 'seřazeno', sub: how, text: `seřazeno ${how}`, vis: { kind: 'cells', cells: tries(n, true) } } : null; },
         vahy: (r) => { const title = String(r.title || '').replace(/!$/, ''); return { result: title, sub: `odchylka ${percent(r.dev)}`, text: `${title}, odchylka ${percent(r.dev)}`, vis: { kind: 'scale', dev: Math.max(0, Number(r.dev) || 0) } }; },
         puzzle: (r) => { const moves = count(r.moves); const par = count(r.par); const how = par && moves <= par ? 'bez chyby' : par ? `stačilo by ${par}` : 'složeno';
-            return moves ? { result: plural(moves, 'tah', 'tahy', 'tahů'), sub: how, text: `složeno na ${plural(moves, 'tah', 'tahy', 'tahů')}, ${par ? how : 'hotovo'}`, vis: { kind: 'bar', part: par ? Math.min(1, par / moves) : 1, tone: 'good' } } : null; },
+            return moves ? { result: plural(moves, 'tah', 'tahy', 'tahů'), sub: how, text: `${plural(moves, 'tah', 'tahy', 'tahů')}, ${how}`, vis: { kind: 'bar', part: par ? Math.min(1, par / moves) : 1, tone: 'good' } } : null; },
         'hadej-co': (r) => (r.won ? { result: 'uhodnuto', sub: `za ${plural(count(r.points), 'bod', 'body', 'bodů')}`, text: `uhodnuto za ${plural(count(r.points), 'bod', 'body', 'bodů')}`,
             vis: { kind: 'bar', part: Math.max(0.08, 1 - count(r.points) / Math.max(1, count(r.limit) || 28)), tone: 'good' } }
             : { result: 'neuhodnuto', sub: '', text: 'neuhodnuto', vis: { kind: 'bar', part: 0, tone: 'good' } }),

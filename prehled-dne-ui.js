@@ -64,8 +64,13 @@
                 boss: () => S.bossWeekStats(made.week), chain: () => S.chainDayStats(made.day), ...Object.fromEntries(MINI.map(id => [id, () => S.minigameBoard(id, made.day)]))
             };
             const wait = (promise) => Promise.race([promise, new Promise(resolve => setTimeout(() => resolve(null), WAIT_MS))]);
-            const rows = await Promise.all(Object.keys(made.results).filter(id => ask[id]).map(async (id) => {
-                try { return [id, (boardOf[id] || boardOf.mini)(await wait(Promise.resolve(ask[id]())))]; } catch (error) { return [id, null]; }
+            // Řetězovka dohraná na jiném zařízení tady výsledek nemá, doplní ho odpověď serveru
+            const rows = await Promise.all([...new Set([...Object.keys(made.results), 'chain'])].filter(id => ask[id]).map(async (id) => {
+                try {
+                    const data = await wait(Promise.resolve(ask[id]()));
+                    if (id === 'chain' && !made.results.chain && data && data.me) made.results.chain = { links: data.me.links, score: data.me.score, states: null };
+                    return [id, (boardOf[id] || boardOf.mini)(data)];
+                } catch (error) { return [id, null]; }
             }));
             return Object.fromEntries(rows.filter(([, cmp]) => cmp));
         };
@@ -77,7 +82,7 @@
             if (!cmp) return '<span class="prd-misto-text">bez pořadí</span>';
             if (cmp.kind === 'solo') return '<span class="prd-misto-text">zatím jediný výsledek</span>';
             if (cmp.kind === 'share') return `<span class="prd-misto-text">${esc(cmp.word)} <b>${cmp.got} z ${cmp.total}</b> hráčů</span>`;
-            return `<span class="prd-medaile" data-medaile="${row.medal}" aria-hidden="true">${cmp.rank}.</span><span class="prd-misto-text"><span class="sr-only">${cmp.rank}. </span>místo z ${cmp.total}</span>`;
+            return `<span class="prd-medaile" data-medaile="${row.medal}" aria-hidden="true">${cmp.rank}.</span><span class="prd-misto-text"><span class="sr-only">${cmp.rank}. </span>místo z\u00a0${cmp.total}</span>`;
         };
         const rowHtml = (row) => `
             <li data-prehled-row="${row.id}" class="prd-radek">
@@ -88,10 +93,15 @@
         const bodyHtml = () => {
             const m = view.model;
             const total = m.medals.reduce((sum, n) => sum + n, 0);
+            // Vedle medailí stačí počet her, celý souhrn si přečte čtečka
+            const count = m.summary.split(',')[0];
             const medals = total ? `<span class="prd-medaile-rada" aria-hidden="true">${m.medals.map((n, i) => (n ? `<span class="prd-medaile-kus"><span class="prd-medaile" data-medaile="${i + 1}">${i + 1}.</span>${n}×</span>` : '')).join('')}</span>` : '';
             return `
-                <div data-prehled-dne="${m.day}" class="prd-prehled${m.rows.length > 10 ? ' prd-hodne' : ''}">
-                    <div class="prd-hlava"><span class="min-w-0"><span data-prehled-nadpis class="prd-nadpis">${esc(m.headline)}</span><span data-prehled-souhrn class="prd-souhrn">${esc(view.loading ? 'Načítám pořadí mezi hráči' : m.summary)}</span></span>${medals}</div>
+                <div data-prehled-dne="${m.day}" class="prd-prehled${m.rows.length > 10 ? ' prd-hodne' : ''}${m.rows.length > 11 ? ' prd-nejvic' : ''}">
+                    <div class="prd-hlava">
+                        <span data-prehled-nadpis class="prd-nadpis">${esc(m.headline)}</span>
+                        <span class="prd-souhrn-radek"><span data-prehled-souhrn class="prd-souhrn">${view.loading ? 'Načítám pořadí mezi hráči' : total ? `${esc(count)}<span class="sr-only">${esc(m.summary.slice(count.length))}</span>` : esc(m.summary)}</span>${medals}</span>
+                    </div>
                     <ul class="prd-radky">${m.rows.map(rowHtml).join('')}</ul>
                     ${!view.compare && ctx.canLogin() ? '<button type="button" data-prehled-login class="prd-login">Po přihlášení tu uvidíš i své místo mezi hráči. <b>Přihlásit se</b></button>' : ''}
                     <button type="button" data-prehled-obrazek class="prd-tlacitko btn-3d bg-brand-700 text-white"><i data-lucide="image" class="h-5 w-5"></i> Obrázek ke sdílení</button>
