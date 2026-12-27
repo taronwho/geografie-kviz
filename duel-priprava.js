@@ -1,6 +1,6 @@
 // Karetní duel proti lidem: ověření balíčku na serveru (docs/sovicka/98-duel-proti-lidem.md, oddíly 98.5 a 98.20).
 // Aplikace pošle jen volbu hráče, server vezme Hnízdo z účtu a balíček složí znovu stejným kódem jako obrazovka přípravy (Vyber.plan a
-// Vyber.deckOf), takže výdrže, hvězdičky, obory, počet rad ani nabídku půjčených karet nejde podvrhnout.
+// Vyber.deckOf), takže výdrže, výchovu tvorů, obory, počet rad ani nabídku půjčených karet nejde podvrhnout.
 // - volba = stejná pole jako příprava proti botům: { pick: [druhy] nebo null (doporučená sestava), picks: [[id] za kolo], others: [id],
 //   looks: { vejce: karta z Hnízda }, hero: id tvora zvoleného jen pro duel ('' = parťák) }. Semínko nabídky dává server.
 // - Vrací { error } nebo { side: { hero, deck, topics, advice, pamet }, level }. level je skrytá úroveň a nikdy nesmí odejít do telefonu.

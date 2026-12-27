@@ -38,11 +38,12 @@
         isNode ? require('./duel-odmeny.js') : root.MudrlantDuelOdmeny,
         isNode ? require('./duel-odmeny-ui.js') : root.MudrlantDuelOdmenyUi,
         isNode ? require('./duel-hnizdo-ui.js') : root.MudrlantDuelHnizdoUi,
-        isNode ? require('./duel-hrdina-ui.js') : root.MudrlantDuelHrdina
+        isNode ? require('./duel-hrdina-ui.js') : root.MudrlantDuelHrdina,
+        isNode ? require('./duel-hnizdo.js') : root.MudrlantDuelHnizdo
     );
     if (isNode) module.exports = api;
     else root.MudrlantDuelUI = api;
-})(typeof self !== 'undefined' ? self : this, (K, Duel, Boti, Balicek, Alba, Karta, Deska, Otazka, Kroky, Zaznam, Pohyb, Tahani, Nahled, Vyber, Texty, Navod, LekceUi, Odmeny, OdmenyUi, HnizdoUi, Hrdina) => {
+})(typeof self !== 'undefined' ? self : this, (K, Duel, Boti, Balicek, Alba, Karta, Deska, Otazka, Kroky, Zaznam, Pohyb, Tahani, Nahled, Vyber, Texty, Navod, LekceUi, Odmeny, OdmenyUi, HnizdoUi, Hrdina, Hnizdo) => {
     'use strict';
     const R = K.RULES;
     const { ART, esc, img } = Karta;
@@ -68,10 +69,13 @@
         const prep = kept && kept.foe && !K.BOTS[kept.foe] ? { ...kept, foe: '', friend: null, step: '' } : kept;
         return { ...empty, prep, game, last: raw.last || null, tips: raw.tips || {}, hero: typeof raw.hero === 'string' ? raw.hero : '', ...(raw.due ? { due: Odmeny.dueOf(raw.due) } : {}), ...(raw.nest ? { nest: Odmeny.waitOf(raw.nest) } : {}), ...(raw.lide ? { lide: raw.lide } : {}), ...(raw.owed ? { owed: Odmeny.owedOf(raw.owed) } : {}) };
     };
-    // Hráč z minulé hry pro odvetu: základ výdrže hrdiny se mezi verzemi může změnit, polovina Pouta navíc zůstává
-    const rematchOf = (mine) => {
+    // Hráč z minulé hry pro odvetu: základ výdrže hrdiny se mezi verzemi může změnit, polovina Pouta navíc zůstává. Balíček ze hry, která
+    // začala před výchovou, dostane dnešní sílu tvorů z Hnízda a podle ní se počítá i síla soupeře (oddíl 136)
+    const rematchOf = (mine, nestState = null) => {
         const more = mine.hero.hp - (mine.base || 20); // hra uložená před 85.44 základ nenesla, byl 20
-        return { ...mine, base: R.HERO_HP, hero: { ...mine.hero, hp: R.HERO_HP + Math.max(0, more) } };
+        const next = { ...mine, base: R.HERO_HP, hero: { ...mine.hero, hp: R.HERO_HP + Math.max(0, more) } };
+        const deck = Hnizdo.renewDeck(nestState, mine.deck);
+        return deck.every((card, i) => card === mine.deck[i]) ? next : { ...next, deck, points: Balicek.deckPoints(deck, next.hero.hp) };
     };
     // Proč teď karta nebo tvor nejde použít ('' = jde)
     const whyNoPlay = (st, card) => {
@@ -915,7 +919,7 @@
         const rematch = () => {
             const { foe, mine } = G;
             endGame();
-            if (mine) { begin(foe, `${newSeed()}|${foe}`, rematchOf(mine)); return; }
+            if (mine) { begin(foe, `${newSeed()}|${foe}`, rematchOf(mine, deps.nestState())); return; }
             newPrep({ foe, step: 'prehled' });
             vyber.render();
         };

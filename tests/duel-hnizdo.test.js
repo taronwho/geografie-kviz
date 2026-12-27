@@ -18,7 +18,7 @@ const youngAt = (sp, extra = {}) => ({ eg: { s: 'ovalne-hladke', c: 'kremova' },
 const adultAt = (sp, extra = {}) => ({ eg: { s: 'ovalne-hladke', c: 'kremova' }, sp, got: ago(120), hatched: ago(113), grown: [], gn: 70, boost: [], done: {}, sick: {}, cured: {}, name: 'Dospělák', nameAt: 1, pet: '', w: 'forest', at: 2, adult: ago(40), ...extra });
 const nestOf = (c) => Nest.parse({ v: Nest.VERSION, seed: 'testseed', start: ago(150), offer: { n: 0, next: '' }, c, x: {}, g: {}, dev: {}, sits: {}, base: { before: '', f: 0, i: {}, better: '' }, me: 'dtest', play: { d: '', n: 0 } });
 
-test('vlastní karty: dospělý s hvězdičkami z Pouta a +1 výdrží, mládě v základní síle, vzpomínka a vejce ne, Sbírka v základní síle', () => {
+test('vlastní karty: dospělý s výchovou z Hnízda, Pouto kartu nemění, mládě v základní síle, vzpomínka a vejce ne, Sbírka v základní síle', () => {
     const s = nestOf({
         mlade: youngAt('sycek'),
         mistr: adultAt('vyr', { name: 'Mistr', pk: { p: 5 }, ob: ['historie'], kp: { historie: 600 } }),
@@ -31,15 +31,21 @@ test('vlastní karty: dospělý s hvězdičkami z Pouta a +1 výdrží, mládě 
     const by = Object.fromEntries(entries.map(e => [e.ref, e]));
     assert.equal(Nest.phaseOf(s.c.mlade) <= 3, true);
     assert.deepEqual({ own: by.mlade.own, st: by.mlade.st, young: by.mlade.young, id: by.mlade.id }, { own: false, st: 1, young: true, id: 'sycek' });
-    assert.deepEqual({ own: by.mistr.own, st: by.mistr.st, ob: by.mistr.ob, name: by.mistr.name }, { own: true, st: Nest.talentStars(5), ob: ['historie'], name: 'Mistr' });
-    assert.equal(by.druhy.st, Nest.talentStars(Nest.traitsOf(s, s.c.druhy, 'druhy', DAY).p));
+    assert.deepEqual({ own: by.mistr.own, st: by.mistr.st, ob: by.mistr.ob, name: by.mistr.name }, { own: true, st: 1, ob: ['historie'], name: 'Mistr' });
+    for (const id of ['mistr', 'druhy']) {
+        const { t, s: skill } = Nest.duelVychova(s.c[id], id);
+        assert.ok(K.RULES.BODY[t] && K.RULES.SKILLS[skill], `${id}: dospělý má posílení i schopnost`);
+        assert.deepEqual([by[id].st, by[id].vy, by[id].sk], [1, t, skill]);
+    }
+    assert.deepEqual([by.mlade.vy, by.mlade.sk], [undefined, undefined], 'mládě ještě nic neumí');
     assert.equal(by.pryc, undefined, 'darovaný tvor (vzpomínka) do duelu nejde');
     assert.equal(by.vejce, undefined, 'vejce se nehraje');
     assert.equal(Nest.collectionList(s).length, 1);
-    assert.deepEqual({ id: by.k1.id, own: by.k1.own, st: by.k1.st, src: by.k1.src }, { id: 'tukan', own: false, st: 1, src: 'sbirka' });
+    assert.deepEqual({ id: by.k1.id, own: by.k1.own, st: by.k1.st, src: by.k1.src, vy: by.k1.vy, sk: by.k1.sk }, { id: 'tukan', own: false, st: 1, src: 'sbirka', vy: undefined, sk: undefined });
     const card = H.deckFromNest(s, DAY).own.find(c => c.id === 'vyr');
-    assert.deepEqual(D.creatureStats(card), { c: K.SPECIES.vyr.c, a: K.SPECIES.vyr.a + (K.RULES.STARS[3].a || 0), h: K.SPECIES.vyr.h + 1 + (K.RULES.STARS[3].h || 0) });
-    assert.equal(card.st, 3);
+    const more = K.RULES.BODY[by.mistr.vy];
+    assert.deepEqual([card.vy, card.sk, card.st], [by.mistr.vy, by.mistr.sk, 1]);
+    assert.deepEqual(D.creatureStats(card), { c: K.SPECIES.vyr.c, a: K.SPECIES.vyr.a + (more.a || 0), h: K.SPECIES.vyr.h + (more.h || 0) });
 });
 
 test('dospívající (fáze 4) hraje s plnou silou vlastního tvora', () => {
@@ -48,6 +54,23 @@ test('dospívající (fáze 4) hraje s plnou silou vlastního tvora', () => {
     const entry = H.entriesFromNest(s, DAY)[0];
     assert.equal(entry.own, true);
     assert.equal(entry.young, undefined);
+    assert.ok(K.RULES.BODY[entry.vy], 'dospívající už má posílený útok nebo výdrž');
+    assert.equal(entry.sk, undefined, 'schopnost až v dospělosti');
+});
+
+test('odveta po hře z doby před výchovou: vlastní karty dostanou dnešní sílu z Hnízda, kdo odešel, zůstane po staru', () => {
+    const s = nestOf({ mistr: adultAt('vyr'), dosp: youngAt('sycek', { gn: 0, grown: Array.from({ length: 55 }, (_, i) => ago(55 - i)) }), pryc: adultAt('pav', { w: 'memory', end: 'gift', endDay: ago(3) }) });
+    const old = [
+        { id: 'vyr', own: true, st: 3, src: 'tvor', ref: 'mistr', name: 'Mistr' }, { id: 'sycek', own: true, st: 2, src: 'tvor', ref: 'dosp' }, { id: 'pav', own: true, st: 3, src: 'tvor', ref: 'pryc' },
+        { id: 'kos', own: true, st: 2, src: 'tvor', ref: 'neznamy' }, { id: 'cap', own: false, st: 1, src: 'pujcena' }, { id: 'mapa' }
+    ];
+    const deck = H.renewDeck(s, old);
+    const today = Object.fromEntries(H.entriesFromNest(s, DAY).map(e => [e.ref, e]));
+    assert.deepEqual([deck[0].st, deck[0].vy, deck[0].sk, deck[0].name], [1, today.mistr.vy, today.mistr.sk, 'Mistr']);
+    assert.deepEqual([deck[1].st, deck[1].vy, deck[1].sk], [1, today.dosp.vy, undefined]);
+    old.slice(2).forEach((card, i) => assert.equal(deck[i + 2], card, card.id));
+    assert.deepEqual(H.renewDeck(s, deck), deck, 'karta s výchovou se podruhé nemění');
+    assert.deepEqual(H.renewDeck(null, old), old, 'bez Hnízda zůstane, jak byl');
 });
 
 test('hrdina: parťák z lesa (výdrž 24 + polovina Pouta, Moudrost, obory), jinak tvor doma, bez tvora Mudrlant', () => {
@@ -71,11 +94,11 @@ test('hrdina: parťák z lesa (výdrž 24 + polovina Pouta, Moudrost, obory), ji
 });
 
 test('balíček z Hnízda: návrh vlastních, plán výběru, síla sbírky a hra se dá založit', () => {
-    let s = nestOf({ mistr: adultAt('vyr', { pk: { p: 5 } }), druhy: adultAt('vyr', { pk: { p: 1 } }), treti: adultAt('kos') });
+    let s = nestOf({ mistr: adultAt('vyr', { pk: { p: 5 } }), druhy: youngAt('vyr', { gn: 0, grown: Array.from({ length: 55 }, (_, i) => ago(55 - i)) }), treti: adultAt('kos') });
     s = Nest.setHelper(s, 'pt', 'mistr', DAY, NOW).state;
     const d = H.deckFromNest(s, DAY);
     assert.equal(d.own.length, 2, 'stejný druh jen jednou');
-    assert.equal(d.own.find(c => c.id === 'vyr').ref, 'mistr', 'navrhne se nejsilnější');
+    assert.equal(d.own.find(c => c.id === 'vyr').ref, 'mistr', 'navrhne se nejsilnější: dospělý umí víc než dospívající');
     assert.deepEqual(d.plan, [{ pick: 4, show: 6 }, { pick: 3, show: 5 }, { pick: 3, show: 5 }]);
     assert.ok(d.points >= 3);
     const borrowed = K.SPECIES_IDS.filter(id => ['B', 'V'].includes(K.SPECIES[id].t) && !d.own.some(c => c.id === id)).slice(0, K.RULES.CREATURES - d.own.length);

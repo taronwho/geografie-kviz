@@ -109,7 +109,7 @@
 
     // ctx.one(events, more) = okno jediné události (nest-pece-ui.js), ctx.newsOf(state, events) = věty o drobnostech
     const create = (ctx) => {
-        const { adultWord, BTN, deps, dialog, esc, feather, fem, load, Nest, newsOf, one, plural, revealCards, screen, thumb, toast } = ctx;
+        const { adultWord, BTN, deps, dialog, esc, feather, fem, load, Nest, newsOf, one, plural, revealCards, screen, thumb, toast, vychova } = ctx;
         const doc = typeof document !== 'undefined' ? document : null;
         let queue = [];
         let later = [];
@@ -138,6 +138,8 @@
                     ${button(more ? 'Dál' : 'Rozumím')}
                 </div>`, onNext(false));
         };
+        // Výchova (oddíl 135): tělo a schopnost do duelu hned v řádku tvora, ukázané se odškrtne (kdo se nevešel, dozví se to jinde)
+        const raised = (id) => (vychova ? vychova.short(id) : '');
         const openAdults = (state, events, more) => {
             const ids = events.filter(e => e.kind === 'adult').map(e => e.id);
             const news = fitNews(newsOf(state, events), 4);
@@ -146,10 +148,11 @@
             const over = ids.length - ADULT_ROWS;
             dialog('Noví dospělí tvorové', `
                 <div data-events-adults class="flex flex-col gap-3">
-                    <div class="flex flex-col gap-1.5">${ids.slice(0, ADULT_ROWS).map(id => rowHtml('adult', thumb(state.c[id], 'h-8 w-8 shrink-0', 'stastne'), state.c[id].name || adultWord(state.c[id]), state.c[id].name ? adultWord(state.c[id]) : '')).join('')}</div>
+                    <div class="flex flex-col gap-1.5">${ids.slice(0, ADULT_ROWS).map(id => rowHtml('adult', thumb(state.c[id], 'h-8 w-8 shrink-0', 'stastne'), state.c[id].name || adultWord(state.c[id]), [state.c[id].name ? adultWord(state.c[id]) : '', raised(id)].filter(Boolean).join(' · '))).join('')}</div>
                     <p data-events-news class="text-[13px] font-semibold leading-snug text-slate-700 dark:text-slate-200">${esc([over > 0 ? `A ještě ${over} ${over < 5 ? 'další' : 'dalších'}.` : '', 'Nic nepotřebují a nikdy neodletí. Můžou zůstat doma, nebo je pošli do Sovího lesa, kde nosí dárky.', ...news.inside].filter(Boolean).join(' '))}</p>
                     ${button(more ? 'Dál' : cards ? 'Ukázat karty' : 'Rozumím')}
                 </div>`, onNext(true));
+            if (vychova) ids.slice(0, ADULT_ROWS).forEach(id => vychova.seen(id));
         };
         // Další okno z fronty; false = žádné není. Co mezitím přestalo platit, se přeskočí.
         const next = () => {

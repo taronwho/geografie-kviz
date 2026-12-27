@@ -1,5 +1,5 @@
-// Karetní duel v Hnízdě (docs/sovicka/85-karetni-duel.md, oddíl 85.33): jak je tvor silný v duelu. Záložka Duel v profilu tvora,
-// duelová strana karty v albu, řádek síly na Burze a řádky do oken Talent a Moudrost. Jen skládá HTML z karty, čísel enginu a vět
+// Karetní duel v Hnízdě (docs/sovicka/85-karetni-duel.md, oddíl 85.33): jak je tvor silný v duelu. Záložka Duel v profilu tvora
+// (i s výchovou, oddíl 135, kreslí ji nest-vychova-ui.js), duelová strana karty v albu, řádek síly na Burze a řádek do okna Moudrost. Jen skládá HTML z karty, čísel enginu a vět
 // z duel-texty.js, nic nepočítá po svém. Kde se co ukáže a klepnutí má nest-duel-ui.js, které je v aplikaci pro všechny. Tenhle
 // soubor se načte jen tomu, kdo duel smí hrát (duel-nacteni.js loadCards).
 (function (root, factory) {
@@ -12,11 +12,12 @@
         isNode ? require('./duel-hnizdo.js') : root.MudrlantDuelHnizdo,
         isNode ? require('./duel-karta-alba-ui.js') : root.MudrlantDuelAlba,
         isNode ? require('./duel-texty.js') : root.MudrlantDuelTexty,
-        isNode ? require('./duel-karta-ui.js') : root.MudrlantDuelKarta
+        isNode ? require('./duel-karta-ui.js') : root.MudrlantDuelKarta,
+        isNode ? require('./nest-vychova-ui.js') : root.MudrlantNestVychovaUi
     );
     if (isNode) module.exports = api;
     else root.MudrlantDuelProfil = api;
-})(typeof self !== 'undefined' ? self : this, (Nest, K, Duel, Balicek, Hnizdo, Alba, Texty, Karta) => {
+})(typeof self !== 'undefined' ? self : this, (Nest, K, Duel, Balicek, Hnizdo, Alba, Texty, Karta, VychovaUi) => {
     'use strict';
     const { esc, cap } = Karta;
 
@@ -28,28 +29,25 @@
     // Karta ze Sbírky karet: základní síla druhu
     const ofCollection = (state, key, today) => { const e = state && state.sb ? state.sb[key] : null; return e && K.SPECIES[e.sp] ? withData(state, { id: e.sp, own: false, st: 1, src: 'sbirka', ref: key }, today) : null; };
 
-    // --- Odkud je síla: rozdíly mezi kartou druhu, dospělým tvorem a tvorem s hvězdičkami, spočítané enginem ---
-    const more = (from, to) => [to.a > from.a ? `útok o ${to.a - from.a} vyšší` : '', to.h > from.h ? `výdrž o ${to.h - from.h} vyšší` : ''].filter(Boolean).join(' a ');
-    const starsText = (n) => '★'.repeat(n);
-    const sources = (card) => {
+    // --- Odkud je síla: druh a k němu výchova (oddíl 135), tělo dospívajícího a dospělého a schopnost dospělého tvora ---
+    // Věty o výchově jsou z duel-texty.js. Rada, které tělo se k druhu hodí: útok tomu, kdo ho má slabý, výdrž drahým (měřeno, 135.2)
+    const adviceOf = (sp) => { if (Texty.bodyAdvice) return Texty.bodyAdvice(sp); const d = K.SPECIES[sp]; return !d ? '' : d.a <= 2 ? 'a' : d.c >= 4 ? 'h' : ''; };
+    const vychovaTexts = (sp) => VychovaUi.textsOf(Texty, sp, adviceOf(sp));
+    const lower = (text) => text.charAt(0).toLocaleLowerCase('cs') + text.slice(1).replace(/\.$/, '');
+    const sources = (card, raised = null) => {
         const kind = Duel.creatureStats({ id: card.id, own: false, st: 1 });
-        const grown = Duel.creatureStats({ id: card.id, own: true, st: 1 });
-        const full = Duel.creatureStats({ id: card.id, own: card.own, st: card.st });
         const rows = [{ key: 'druh', label: `Druh ${Karta.nameOf(card.id)}`, text: `útok ${kind.a} a výdrž ${kind.h}` }];
-        if (card.src === 'sbirka') return rows;
-        const age = more(kind, grown);
-        if (!card.own) return age ? [...rows, { key: 'vek', label: 'Mládě', text: `až bude dospívat, bude mít ${age}` }] : rows;
-        if (age) rows.push({ key: 'vek', label: card.phase >= 5 ? 'Dospělý tvor' : 'Dospívající tvor', text: age });
-        rows.push({ key: 'talent', stars: card.st, label: `Talent ${starsText(card.st)}`, text: talentText(card, more(grown, full)) });
+        if (card.src === 'sbirka' || !raised) return rows;
+        const texts = vychovaTexts(card.id);
+        if (raised.t) rows.push({ key: 'telo', label: cap(Nest.BODY_INFO[raised.t].strong), text: VychovaUi.afterLabel(raised.t, texts.body(raised.t)).replace(/\.$/, '') });
+        if (raised.s) rows.push({ key: 'schopnost', label: `Schopnost ${Nest.SKILL_INFO[raised.s].name}`, text: lower(texts.skill(raised.s)) });
         return rows;
     };
-    // Co dělají hvězdičky talentu teď, u jedné hvězdičky co přibude s druhou
-    const talentText = (card, stats = '') => {
-        const bonus = Texty.starBonus(card);
-        if (stats || bonus) return [stats, bonus ? `${bonus}, když správně odpovíš` : ''].filter(Boolean).join(' a ');
-        const next = Texty.starBonus({ ...card, own: true, st: 2 });
-        return next ? `s druhou hvězdičkou ${next}, když správně odpovíš` : '';
-    };
+    // Výchova tvora ze stavu Hnízda, jaká v duelu platí teď ({ t, s }, prázdné = ještě nic). Karta ze Sbírky a vejce ji nemají
+    const raisedOf = (state, id) => { const c = state && state.c ? state.c[id] : null; return c && c.hatched ? Nest.duelVychova(c, id) : null; };
+
+    // Rub zvětšené karty má místo jen na jména, co výchova dělá, říká záložka Duel a vysvětlení pod lupou
+    const raisedLine = (raised) => { const has = raised ? [raised.t && Nest.BODY_INFO[raised.t].strong, raised.s && `schopnost ${Nest.SKILL_INFO[raised.s].name}`].filter(Boolean) : []; return has.length ? `Výchova: ${has.join(' a ')}.` : ''; };
 
     // --- Kousky ---
     // Lov podle skupin krátce: na koho útočí silněji a proti komu se hůř brání. Bezobratlí a ptáci se loví navzájem, proto je v řádku
@@ -62,33 +60,38 @@
 
     // --- Záložka Duel v profilu tvora ---
     // Karta jde ťuknout: celé vysvětlení jako ve hře po podržení. Tlačítko Hrát karetní duel je dole v akcích profilu (nest-profile.js)
-    const tabHtml = (card) => Texty.glueHtml(`<div data-profile-panel="d" data-duel-tab="${esc(card.id)}" class="dp flex flex-col gap-1.5 short:gap-1">
+    // v = výchova tvora (Nest.vychovaOf): mládě a dospívající vidí, co se teprve rozhoduje, dospělý co má. Dokud roste, je místo na
+    // výchovu důležitější než Co umí (celé vysvětlení karty je pod lupou). Kdo čeká na volbu, má Co umí jen na vysokém displeji
+    const tabHtml = (card, v = null, { ro = false } = {}) => {
+        const parts = v ? VychovaUi.panels(v, { texts: vychovaTexts(card.id), ro }) : { settled: '', growing: '' };
+        return Texty.glueHtml(`<div data-profile-panel="d" data-duel-tab="${esc(card.id)}" class="dp ${parts.growing ? 'dp-roste ' : ''}flex flex-col gap-1.5 short:gap-1">
             <div class="dp-top">
                 <button type="button" data-duel-detail-open class="dp-card" aria-label="${esc(`Celé vysvětlení karty: ${Karta.labelOf(card)}`)}">${Karta.face(card)}<span class="dp-lens" aria-hidden="true"><i data-lucide="info"></i></span></button>
                 <div class="dp-facts">${Karta.statsHtml(card)}${groupHtml(card)}${versusHtml(card)}</div>
             </div>
-            <div class="hn-panel dp-box"><h3 class="hn-ink">Co umí</h3><p class="hn-ink-2" data-duel-umi>${esc(Texty.short(card))}</p></div>
-            <div class="hn-panel dp-box hn-ink-2" data-duel-sources><h3 class="hn-ink">Odkud je síla</h3>${sources(card).map(sourceHtml).join('')}</div>
+            ${parts.growing ? '' : `<div class="hn-panel dp-box${v && (v.tWait || v.sWait) ? ' hn-pf-hide-short' : ''}"><h3 class="hn-ink">Co umí</h3><p class="hn-ink-2" data-duel-umi>${esc(Texty.short(card))}</p></div>`}
+            ${parts.settled ? `<div class="hn-panel dp-box hn-ink-2" data-duel-sources><h3 class="hn-ink">Odkud je síla</h3>${parts.growing ? '' : sourceHtml(sources(card)[0])}${parts.settled}</div>` : ''}
+            ${parts.growing}
         </div>`);
+    };
     // Celé vysvětlení karty stejné jako ve hře po podržení karty, ve vrstvě přes okno profilu (.hn-zoom)
     const detailHtml = (card) => Texty.glueHtml(`<div class="hn-zoom dp-zoom" role="group" aria-label="${esc(`Karta v duelu: ${Karta.nameOf(card.id)}`)}" data-duel-card-detail="${esc(card.id)}"><div class="hn-zoom-dim" data-zoom-close></div>
             <div class="du-box">${Karta.detail(card)}<div class="dv-actions"><button type="button" class="dv-go dv-go-light" data-zoom-close data-x-back>Zavřít</button></div></div></div>`);
     const mountDetail = (root, card, options) => Karta.mountDetail(root, card, options);
 
     // --- Duelová strana karty v albu: leží na rubu zvětšené karty místo loga ---
-    const backHtml = (card) => Texty.glueHtml(`<span class="dp-back" data-duel-back="${esc(card.id)}">
+    const backHtml = (card, raised = null) => Texty.glueHtml(`<span class="dp-back" data-duel-back="${esc(card.id)}">
             <b class="dp-back-name">${esc(card.name && card.name !== Karta.nameOf(card.id) ? `${card.name}, ${Karta.nameOf(card.id)}` : Karta.fullNameOf(card.id))}</b>
             <span class="dp-top"><span class="dp-card">${Karta.face(card)}</span><span class="dp-facts">${Karta.statsHtml(card)}${groupHtml(card)}</span></span>
             <span class="dp-back-text">${esc(Texty.short(card))}</span>
             <span class="dp-back-vs">${versusHtml(card)}</span>
-            <span class="dp-back-src">${esc(card.src === 'sbirka' ? 'Karta ze Sbírky má v duelu základní sílu svého druhu.' : cap(sources(card).slice(1).map(row => `${row.label}: ${row.text}.`).join(' ')))}</span>
+            <span class="dp-back-src">${esc(card.src === 'sbirka' ? 'Karta ze Sbírky má v duelu základní sílu svého druhu.' : raisedLine(raised) || 'Výchova se v duelu projeví, až tvor vyroste.')}</span>
         </span>`).replace(/<(\/?)p\b/g, '<$1span').replace(/<(\/?)div\b/g, '<$1span');
 
     // --- Řádky jinde v Hnízdě ---
     // Zvětšená karta na Burze: síla, jakou karta má v duelu
     const lineHtml = (id) => { const s = K.SPECIES[id] ? Duel.creatureStats({ id, own: false, st: 1 }) : null; return s ? `<p class="dp-line" data-duel-line>${Texty.glueHtml(`V duelu: cena ${s.c}, útok ${s.a}, výdrž ${s.h}`)}</p>` : ''; };
-    // Okno Talent a okno Moudrost (nest-schopnost-ui.js): řádek V duelu. m = pírka Moudrosti
-    const talentRow = (state, id, today) => { const card = ofCreature(state, id, today); if (!card || !card.own) return ''; const text = talentText(card); return text ? Texty.glue(`${cap(text)}.`) : ''; };
+    // Okno Moudrost (nest-schopnost-ui.js): řádek V duelu. m = pírka Moudrosti. Hvězdičky talentu v duelu nic nedělají (oddíl 135)
     const times = (n) => (n === 1 ? 'jednou' : n === 2 ? 'dvakrát' : n === 3 ? 'třikrát' : `${n}krát`);
     const adviceRow = (state, id, today) => { const t = state.c[id] && state.c[id].hatched ? Nest.traitsOf(state, state.c[id], id, today) : null; return t ? Texty.glue(`Jako hrdina ti poradí ${times(Duel.adviceOf(t.m))} za hru.`) : ''; };
 
@@ -106,5 +109,5 @@
         return { pick: '', text: Hnizdo.pickOf(state, pick) ? `V duelu je zase tvůj hrdina ${back}.` : `Hrdinou je tvůj parťák ${name}. Změníš ho u jiného tvora.` };
     };
 
-    return { ofCreature, ofCollection, sources, talentText, tabHtml, detailHtml, mountDetail, backHtml, lineHtml, talentRow, adviceRow, courageRow, heroOn, heroTap, prepare: Alba.prepare };
+    return { ofCreature, ofCollection, sources, raisedOf, vychovaTexts, tabHtml, detailHtml, mountDetail, backHtml, lineHtml, adviceRow, courageRow, heroOn, heroTap, prepare: Alba.prepare };
 });
