@@ -19,7 +19,12 @@ export const SUM = [9.8, 12.8];
 export const base = (edge) => edge.level + (TYPES[edge.type].hard || 0) + (TYPES[edge.type].expert ? 0.75 : 0);
 // Rozcestníky (země, město, obor, století, desetiletí, surovina) se vracejí dřív, ale vždy s jinou dvojicí
 export const HUB_KINDS = new Set(['obor', 'stoleti', 'leta', 'surovina', 'zanr', 'mesicroku', 'cislo', 'jazyk', 'sport', 'cena']);
-export const restOf = (node) => (node.geo ? PLACE_REST : HUB_KINDS.has(node.kind) ? HUB_REST : NODE_REST);
+// Skupiny (řecká mytologie, savci, dechové nástroje) jsou také rozcestníky, jen o něco vzácnější
+export const GROUP_TYPES = new Set(['pantheon', 'skupina', 'nastrojdruh', 'hornina', 'kamenbarva', 'doba']);
+export const GROUP_REST = 10;
+const isGroup = (node) => { if (node.group === undefined) node.group = node.edges.some(edge => edge.a === node && GROUP_TYPES.has(edge.type)); return node.group; };
+export const isHub = (node) => HUB_KINDS.has(node.kind) || isGroup(node);
+export const restOf = (node) => (node.geo ? PLACE_REST : HUB_KINDS.has(node.kind) ? HUB_REST : isGroup(node) ? GROUP_REST : NODE_REST);
 
 const GENERAL = new Set(['osobazeme', 'obor', 'stoleti', 'psaljazyk']);
 const personDomain = (node) => { for (const edge of node.edges) if (!GENERAL.has(edge.type)) return TYPES[edge.type].domain; return 'historie'; };
@@ -146,7 +151,7 @@ export const createPlanner = (builder, { seed = 'hotove' } = {}) => {
             // Věc spojená s uzlem o dva dál by se dala uhodnout z cesty, stejně tak odpověď, jejíž jméno už v cestě je. U země, města a jiných
             // rozcestníků to nevadí: nesprávné možnosti se k nim berou také spojené (viz „also“ v question)
             const two = first ? seen[1] : seen[seen.length - 2];
-            if (two && !two.geo && !HUB_KINDS.has(two.kind) && !(first && (other.geo || HUB_KINDS.has(other.kind))) && builder.linked(other, two)) return false;
+            if (two && !two.geo && !isHub(two) && !(first && (other.geo || isHub(other))) && builder.linked(other, two)) return false;
             for (const node of seen) if (leak(node, other)) return false;
             return true;
         };

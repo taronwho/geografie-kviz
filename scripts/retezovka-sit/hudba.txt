@@ -215,7 +215,7 @@ Jimi Hendrix = Purple Haze; Hey Joe
 Bobby McFerrin = *Don’t Worry, Be Happy
 Desireless = Voyage, voyage
 Kaoma = *Lambada
-Berlin@kapela = *Take My Breath Away
+Berlin@kapela = Take My Breath Away
 Baha Men = *Who Let the Dogs Out
 ## pisen cz
 Karel Gott = *Včelka Mája@pisen; *Lady Carneval; Trezor; Být stále mlád; Když muž se ženou snídá

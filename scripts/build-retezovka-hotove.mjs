@@ -92,7 +92,7 @@ export const createBuilder = (net) => {
         }
         if (edge.type === 'obor') { const person = x.kind === 'osoba' ? x : from; const field = x.kind === 'obor' ? x : from; if ([...(person.fields || ['?'])].some(own => near(own, field.key)) || !(person.fields || new Set()).size) return false; if (x.kind === 'obor' && near(to.key, x.key)) return false; }
         if (edge.type === 'stoleti' && x.kind === 'osoba') { const c = parseInt(from.name, 10); if (!x.born || !x.died || !(x.died <= (c - 1) * 100 || x.born > c * 100)) return false; }
-        if (edge.type === 'leta' || edge.type === 'kapelaleta') { if (x.kind !== 'leta' && (!x.year || Math.floor(x.year / 10) * 10 === from.decade)) return false; }
+        if (edge.type === 'leta' || edge.type === 'kapelaleta') { if (x.kind !== 'leta' && (!x.year || net.forms.bezroku[x.key] || Math.floor(x.year / 10) * 10 === from.decade)) return false; }
         if (NESTED.some(group => group.includes(x.key) && group.includes(to.key))) return false;
         return true;
     };
@@ -145,6 +145,8 @@ export const createBuilder = (net) => {
         const years = [to.born || to.year, x.born || x.year];
         if (years[0] && years[1]) score += Math.max(0, 1.5 - Math.abs(years[0] - years[1]) / 60);
         if (to.phrase || x.phrase) score += Math.max(0, 1 - Math.abs(to.name.length - x.name.length) / 20);
+        // Století co nejblíž sobě, ať správná odpověď nečouhá
+        if (to.kind === 'stoleti') score += Math.max(0, 4 - Math.abs(parseInt(to.name, 10) - parseInt(x.name, 10)));
         if (to.kind === 'zeme' && continentOf(to) && continentOf(to) === continentOf(x)) score += 1;
         return score;
     };

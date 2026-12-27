@@ -12,7 +12,6 @@ Mongolsko = Kůň Převalského; Velbloud dvouhrbý
 Mauricius = *Dronte mauricijský
 Mexiko = Axolotl mexický
 Peru = *Lama krotká; Alpaka
-Libanon = Cedr libanonský
 ## zvirekontinent
 Afrika = *Lev pustinný; *Žirafa; *Slon africký; *Hroch obojživelný; *Zebra; *Gorila; *Šimpanz učenlivý; *Nosorožec dvourohý; Surikata; Pštros dvouprstý; Fenek; Okapi; Hyena skvrnitá; Pakůň žíhaný; Hadilov písař; Medojed kapský; Mamba černá; Krokodýl nilský
 Asie = *Tygr ussurijský; +Lev pustinný; +Lední medvěd; +Sovice sněžní; +Mrož lední; +Hyena skvrnitá; *Orangutan bornejský; Panda červená; Levhart sněžný; Slon indický; Gibon lar; Makak japonský; Jak domácí; Velbloud dvouhrbý
@@ -110,7 +109,7 @@ Mravenec lesní = *Ferda Mravenec
 Včela medonosná = *Včelka Mája@postava; *Vilík
 Kachna divoká = *Kačer Donald; *Strýček Skrblík
 Myš domácí = *Mickey Mouse; *Myšák Jerry
-Liška obecná = *Bystrouška
+Liška obecná@zvire = *Bystrouška
 Kolie = *Lassie
 Bernardýn = *Beethoven@pes
 Německý ovčák = *Komisař Rex@postava
@@ -217,7 +216,7 @@ Nizozemsko = *Tulipán
 Kanada = *Javor cukrový
 Japonsko = *Sakura
 Libanon = *Cedr libanonský
-Spojené státy americké = Sekvoje vždyzelená
+Spojené státy americké = Sekvoje vždyzelená; +Javor cukrový
 ## hnizdo
 Mravenec lesní = *Mraveniště
 Včela medonosná = *Úl
