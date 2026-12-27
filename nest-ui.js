@@ -1212,7 +1212,7 @@
                 <section data-nest-inv data-tab="${sel}" aria-label="Co dnes potřebuje" class="hn-inv hn-cat-${sel} flex h-[11.45rem] shrink-0 flex-col short:h-[10.5rem]">
                     <h2 class="hn-heading flex h-5 shrink-0 items-start gap-1 whitespace-nowrap px-1 text-[11px] font-black uppercase tracking-[0.08em] short:h-[1.1rem]"><span class="hn-sprig" aria-hidden="true"></span>${list.total ? `Co dnes potřebuje <span data-nest-count class="hn-count${list.done === list.total ? ' hn-count-done' : ''} ml-0.5 tabular-nums">${list.done}/${list.total}</span>` : 'Zásoba'}${invSide(state, v, allDone, whom)}</h2>
                     ${zalozky.topHtml(tabs, sel, v.c.sp)}
-                    <div role="tabpanel" data-nest-panel class="hn-inv-panel min-h-0 flex-1 rounded-2xl p-1.5 short:p-1">${body}</div>
+                    <div role="tabpanel" data-nest-panel class="hn-inv-panel min-h-0 flex-1 rounded-2xl p-1">${body}</div>
                     ${zalozky.bottomHtml(tabs, sel, v.c.sp)}
                 </section>`;
         };
