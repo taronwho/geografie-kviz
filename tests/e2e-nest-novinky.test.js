@@ -352,7 +352,9 @@ test('Hnízdo oddíl 22: Navíc, oblíbené jídlo, učení, úklid, zima, výzd
     });
 
     await t.test('výzdoba: koupě a umístění, za tvorem, mimo tvora i tlačítka; foťák se sdílením a stažením', async () => {
-        const { context, tab, problems } = await open({ state: seeded({ items: { venecek: 1, kaminky: 1 }, feathers: 100 }), share: 'files' });
+        // Dnešní přání už je splněné: bublina tvora (oddíl 137) je dočasná a u tvorů bez místa pod nohama smí horní ozdobu na chvíli zakrýt,
+        // tady jde o pevné cedulky a tlačítka. Bublinu samotnou hlídá e2e-nest-prani-dne.test.js
+        const { context, tab, problems } = await open({ state: { ...seeded({ items: { venecek: 1, kaminky: 1 }, feathers: 100 }), pd: { [AUTUMN]: { id: 'tvor', k: 'mazleni', s: 1 } } }, share: 'files' });
         await tab.click('[data-action="nest-menu"]');
         await tab.click('#dialog-overlay [data-menu="decor"]');
         await tab.waitForSelector('#dialog-overlay [data-nest-decor-list]');

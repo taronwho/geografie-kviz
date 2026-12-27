@@ -53,7 +53,7 @@ Není to totéž co „tři přání“ z oddílu 119. Tam si hráč vybírá tv
 ### Na obrazovce (`nest-prani-dne-ui.js`)
 
 - **Bublina tvora ve scéně**, jen tam, kde tvor bydlí. Na jiných místech o přání nic neupozorňuje. U věci, která mezitím došla, stojí pod přáním i vysvětlení (když se obojí nevejde, jen vysvětlení s obrázkem věci), u propadlého přání jen vysvětlení. Splněné přání bublinu nemá.
-- **Kam si sedne:** pod tvora nad tlačítka scény, a když tam sahají jeho nohy nebo ocas, nad hlavu. Místo se počítá z obrázku tvora ve zmenšené masce (průhledné okraje se nepočítají, co schová přední okraj pelíšku, taky ne), z cedulek míst, štítků a rodiče na návštěvě. Tvora tedy nezakryje a scéna je stejně vysoká jako bez přání. Bublina je nejužší, jaká má pořád stejně řádků. Když se nevejde nikam (hodně nízké okno), zbude kulatá ikona a přání řekne hláška po klepnutí.
+- **Kam si sedne:** pod tvora nad tlačítka scény, a když tam sahají jeho nohy nebo ocas, nad hlavu. Místo se počítá z obrázku tvora ve zmenšené masce (průhledné okraje se nepočítají, co schová přední okraj pelíšku, taky ne), z cedulek míst, štítků a rodiče na návštěvě. Tvora tedy nezakryje a scéna je stejně vysoká jako bez přání. Bublina je nejužší, jaká má pořád stejně řádků. Ozdobu nahoře ve scéně smí na chvíli zakrýt (jako bublina Mudrlanta), tvora a tlačítka nikdy. Když se nevejde nikam (hodně nízké okno), zbude kulatá ikona a přání řekne hláška po klepnutí.
 - **Klepnutí:**
 
 | Přání | Co se stane |
