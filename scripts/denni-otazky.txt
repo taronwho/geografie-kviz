@@ -1,0 +1,32 @@
+// Otázky, které se v Kvízu dne a Dnešních otázkách (od 28. 12. 2026) ptají na něco jiného než na název, i když je takový druh jinak jen tip
+// (denni-vyber.js GUESS_KINDS). Přání uživatele 26. 12. 2026: „autor díla často může být známý“. Jsou tu jen dvojice, které zná hodně lidí.
+// „# téma“, řádky „druh: Název|Název“ přesně jako v data/<téma>.json (dvě věci stejného názvu: „Název [Q-id]“). Věc musí být v denni-zname.txt.
+// „bez desetiletí:“ = na desetiletí se u věci neptá, i když se u ostatních ptá: rok v datech je sporný nebo si ho lidé spojují s jinou událostí
+// (Land Rover jako značka 1948, jako firma 1978). Sestaví: node scripts/build-denni-zname.js
+# literatura
+creator: Maryša|Locika|O perníkové chaloupce|Brémští muzikanti|Ošklivé káčátko|Rampelník|Děti z Bullerbynu|Povídání o pejskovi a kočičce|Statečný krejčík|Naši furianti|Dobytí severního pólu|Záskok|Ze života hmyzu|Posel z Liptákova|Vyšetřování ztráty třídní knihy|Dlouhý, Široký a Krátkozraký|Švestka|Vražda v salonním coupé|Těžká Barbora|Sůl nad zlato|Hospoda Na mýtince|Dlouhý, Široký a Bystrozraký|Blaník|Čert a Káča|Princ Bajaja|Ivánku, kamaráde, můžeš mluvit?|Hrdý Budžes|České nebe|Akt|Osel a stín|Odcházení|Loupežník|Kat a blázen|Cimrman v říši hudby|Němý Bobeš|Afrika|Lijavec|Fimfárum|Pták Ohnivák a liška Ryška
+origin: Brémští muzikanti|Děti z Bullerbynu|O perníkové chaloupce|Ošklivé káčátko|Pohádky bratří Grimmů|O Koblížkovi|Statečný krejčík|Rampelník|Locika
+# film
+creator: Simpsonovi|Griffinovi|Mr. Bean|O krtkovi|Návštěvníci|Nemocnice na kraji města|Žena za pultem|Muž na radnici|Okres na severu|Inženýrská odysea|O loupežníku Rumcajsovi|Lucie, postrach ulice|Křeček v noční košili|Taková normální rodinka|Mickey Mouse|Hulk|X-Men|Asterix|Šmoulové|Tintinova dobrodružství|Říkání o víle Amálce|Čtyřlístek|Rychlé šípy|Mirek Dušín|O hajném Robátkovi a jelenu Větrníkovi|Mach a Šebestová|Kubula a Kuba Kubikula
+host: Chcete být milionářem?|Kufr|Riskuj!|Uvolněte se, prosím|Toulavá kamera|Tvoje tvář má známý hlas|Peče celá země|VyVolení
+studio: Sněhurka a sedm trpaslíků|Bambi|Lví král|Popelka|101 dalmatinů|Kráska a zvíře|Lady a Tramp|Malá mořská víla|Aladin|Šípková Růženka|Pocahontas|Toy Story: Příběh hraček
+# sport
+host: Letní olympijské hry 1896|Letní olympijské hry 1936|Letní olympijské hry 1952|Letní olympijské hry 1964|Letní olympijské hry 1968|Letní olympijské hry 1972|Letní olympijské hry 1980|Letní olympijské hry 1984|Letní olympijské hry 1988|Letní olympijské hry 1992|Letní olympijské hry 1996|Letní olympijské hry 2000|Letní olympijské hry 2004|Letní olympijské hry 2008|Letní olympijské hry 2016|Letní olympijské hry 2020|Zimní olympijské hry 1924|Zimní olympijské hry 1984|Zimní olympijské hry 1994|Zimní olympijské hry 1998|Zimní olympijské hry 2002|Zimní olympijské hry 2006|Zimní olympijské hry 2010|Zimní olympijské hry 2014|Zimní olympijské hry 2018|Zimní olympijské hry 2022|Zimní olympijské hry 2026
+# mytologie
+myth: Zeus|Athéna|Afrodíté|Poseidón|Hádés|Héra|Héraklés|Medúsa|Pegas|Kentaur|Kerberos|Kyklop|Mínótauros|Venuše|Mars|Merkur|Romulus a Remus|Noemova archa|Valkýra|Valhalla|Ásgard|Mjölnir|Anch|Leprikón|Vodník|Polednice
+founder: Jezuité|Scientologie
+feast: Barbora z Nikomédie|Svatá Lucie|Svatí Cyril a Metoděj|Svatý Jiří|Svatý Josef|Svatý Mikuláš|Svatý Patrik|Svatý Štěpán|Jan Křtitel
+# umeni
+style: Mona Lisa|Poslední večeře|David|Stvoření Adama|Pieta|Athénská škola|Primavera|Dívka s perlou|Noční hlídka|Svoboda vede lid na barikády|Lekníny|Dáma se slunečníkem|Bar ve Folies Bergère
+# architektura
+style: Koloseum|Tádž Mahal|Alhambra|Katedrála Notre-Dame (Paříž)|Šikmá věž v Pise|Versailles|Schönbrunn|Empire State Building|Karlův most|Karlštejn|Katedrála svatého Víta v Praze|Chrám svaté Barbory|Prašná brána|Staronová synagoga|Bazilika svatého Jiří|Rotunda svaté Kateřiny|Letohrádek královny Anny|Hvězda|Zámek Litomyšl|Kostel svatého Mikuláše na Malé Straně|Kostel svatého Jana Nepomuckého (Žďár nad Sázavou)|Pražská Loreta|Zámek Troja|Zámek Valtice|Zámek Lednice|Obecní dům|Dům U Černé Matky Boží|Vila Tugendhat|Veletržní palác|Baťův mrakodrap|Tančící dům
+# chemie
+formula: Voda|Oxid uhličitý|Oxid uhelnatý|Ozon|Kyselina sírová|Kyselina dusičná|Chlorid sodný|Peroxid vodíku|Hydroxid sodný|Methan|Amoniak|Oxid siřičitý|Oxid křemičitý|Glukóza
+# geologie
+formula: Zlato|Stříbro|Měď|Síra|Rtuť|Křemen|Halit
+group: Žula|Čedič|Pískovec|Vápenec|Mramor|Rula
+# fyzika
+unit: Délka|Hmotnost|Objem|Obsah|Teplota|Rychlost|Síla|Energie|Práce|Teplo|Výkon|Tlak|Frekvence|Elektrický proud|Elektrické napětí|Elektrický odpor|Elektrický výkon|Elektrický náboj|Hustota|Atmosférický tlak|Kinetická energie|Potenciální energie|Vlnová délka|Průměr
+bez desetiletí: Lego|Čárový kód|Kontaktní čočka|V-2
+# technika
+bez desetiletí: Audi|Land Rover|Jaguar Cars|Mitsubishi Motors|Rolls-Royce Motor Cars|Velorex|Kia|AvtoVAZ|Suzuki|Airbus|Air Force One|Lockheed Martin|BlackBerry|Netflix|Microsoft Office|Oracle|SAP|ČKD|Motorola|Samsung|HyperText Markup Language|Unix

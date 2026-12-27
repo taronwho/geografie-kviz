@@ -827,6 +827,33 @@ test('Hádej, co jsem a Hádej, kde jsem: hádanky dne, otázky, tipy, kompas, v
         }
     });
 
+    await t.test('spodní lišta (oddíl 129): v úvodu vždy, na výsledku na displeji nad 770 px, v Hádej, kde jsem na displeji nad 770 px i při hře, vše se vejde', async () => {
+        for (const id of ['hadej-kde', 'hadej-co']) {
+            const { context, tab, problems } = await open({ viewport: { width: 390, height: 780 }, reducedMotion: 'reduce' });
+            const check = async (screen, shown) => {
+                for (const [width, height] of [[360, 640], [360, 740], [390, 664], [390, 780], [412, 860]]) {
+                    await tab.setViewportSize({ width, height });
+                    await tab.waitForTimeout(120);
+                    const wanted = shown(height); // null = podle toho, jestli zbude dost místa na nápovědy
+                    if (wanted !== null) assert.equal(await tab.$eval('#app-nav', nav => !nav.classList.contains('hidden')), wanted, `${id} ${screen} ${width}×${height}`);
+                    await assertFits(tab, `${id} ${screen} ${width}×${height}`);
+                }
+                await tab.setViewportSize({ width: 390, height: 780 });
+            };
+            await nav.go(tab, 'hrat');
+            await tab.click(`#mode-tiles [data-action="${id}-open"]`);
+            await tab.waitForSelector('[data-hadej="intro"]');
+            await check('úvod', () => true);
+            await tab.click(`[data-action="${id}-start"]`);
+            await tab.waitForSelector('[data-hadej="play"]');
+            await check('hra', (height) => id === 'hadej-kde' && height > 770);
+            await giveUp(tab, id);
+            await check('výsledek', (height) => (height > 770 ? true : null));
+            assert.deepEqual(problems, []);
+            await context.close();
+        }
+    });
+
     await t.test('tmavý režim 360×640 s omezeným pohybem, 390×780 světlý a tmavý: úvod, hra a výsledek obou her se vejdou', async () => {
         for (const [viewport, label, colorScheme, reducedMotion] of [[{ width: 360, height: 640 }, 'tmavy-360', 'dark', 'reduce'], [{ width: 390, height: 780 }, 'svetly-390', 'light', 'no-preference'], [{ width: 390, height: 780 }, 'tmavy-390', 'dark', 'no-preference']]) {
             const run = await open({ viewport, colorScheme, reducedMotion });

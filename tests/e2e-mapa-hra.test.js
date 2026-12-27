@@ -72,6 +72,8 @@ test('Na mapě: výprava v prohlížeči', { skip: !chromium && 'Playwright nen�
     const session = (tab) => stored(tab, 'mudrlant.session');
     const overflow = (tab) => tab.evaluate(() => { const content = document.getElementById('app-content'); return [content.scrollHeight - content.clientHeight, content.scrollWidth - content.clientWidth]; });
     const shot = async (tab, name) => { if (SHOTS) { await tab.evaluate(() => document.querySelectorAll('#celebration, #toast').forEach(node => node.remove())); await tab.waitForTimeout(250); await tab.screenshot({ path: path.join(SHOTS, `mapa-hra-${name}.png`) }); } };
+    // Spodní lišta (docs/sovicka/129): v úvodu a na závěru vždy, při hře a na výsledku místa na displeji nad 770 px
+    const bar = async (tab, shown, label) => { await tab.waitForTimeout(80); assert.equal(await tab.$eval('#app-nav', nav => !nav.classList.contains('hidden')), shown, `${label}: spodní lišta ${shown ? 'je' : 'není'} vidět`); };
     const on = (tab) => tab.$$eval(`${intro} .mapa-okruhy [aria-pressed="true"]`, nodes => nodes.map(node => node.dataset.group || 'vse'));
     // Tip na obrazovce: přesně na místo, nebo do rohu mapy
     const guess = async (tab, exact = true) => {
@@ -270,6 +272,7 @@ test('Na mapě: výprava v prohlížeči', { skip: !chromium && 'Playwright nen�
                 await tab.click('[data-action="mapa-start"]');
                 for (let i = 0; i < 10; i++) {
                     await waitQuestion(tab);
+                    if (i < 2) await bar(tab, height > 770, `otázka ${name}`);
                     const [down, side] = await overflow(tab);
                     assert.ok(down <= 0 && side <= 0, `otázka se vejde (${down}, ${side})`);
                     const box = await tab.locator('[data-map-question]').boundingBox();
@@ -277,6 +280,7 @@ test('Na mapě: výprava v prohlížeči', { skip: !chromium && 'Playwright nen�
                     if (i === 3) { await guess(tab, true); await shot(tab, `otazka-${name}`); }
                     await answer(tab, i === 2 ? 'nevim' : i === 5 ? 'vedle' : 'trefa');
                     assert.equal((await overflow(tab))[1], 0);
+                    if (i < 2) await bar(tab, height > 770, `výsledek místa ${name}`);
                     const frame = await tab.evaluate(() => [document.querySelector('.mapa-ram').getBoundingClientRect().bottom, document.querySelector('[data-action="next"]').parentElement.getBoundingClientRect().top]);
                     assert.ok(frame[0] <= frame[1] + 12 || await tab.$('[data-gold-result]'), `mapa výsledku je nad tlačítkem (${frame.map(Math.round)})`);
                     if (i === 3) await shot(tab, `vysledek-${name}`);
@@ -285,6 +289,7 @@ test('Na mapě: výprava v prohlížeči', { skip: !chromium && 'Playwright nen�
                 }
                 await tab.waitForSelector('[data-mapa-hra="done"]');
                 assert.equal((await overflow(tab))[1], 0);
+                await bar(tab, true, `závěr ${name}`);
                 await shot(tab, `zaver-${name}`);
                 await tab.click('#btn-home');
                 await tab.waitForSelector(intro);
@@ -293,6 +298,7 @@ test('Na mapě: výprava v prohlížeči', { skip: !chromium && 'Playwright nen�
                 await tab.click('#btn-home');
                 await tab.waitForSelector('[data-action="mapa-pokracovat"]');
                 assert.deepEqual(await overflow(tab), [0, 0], 'úvod s rozehranou výpravou se vejde');
+                await bar(tab, true, `úvod s rozehranou výpravou ${name}`);
                 await shot(tab, `rozehrana-${name}`);
                 assert.deepEqual(problems, []);
                 await context.close();

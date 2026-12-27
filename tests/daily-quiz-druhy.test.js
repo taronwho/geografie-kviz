@@ -142,7 +142,7 @@ test('skutečná data, 400 dní: otázka vyjde vždy, ze stejného tématu a obt
             assert.ok(found, `${day}: ${kind} z tématu ${base.topic} vyjde`);
             const item = ctx.byId.get(found.q);
             const tiers = Q.tiersOf(ctx.items);
-            assert.ok(item && item.k === 1 && !item.nq, `${day}: známá položka`);
+            assert.ok(item && !item.nq && (item.k === 1 || Vyber.levelOf(base.topic, found.q)), `${day}: známá položka`);
             // Od denni-vyber.js FROM jen ze seznamu známých věcí (obtížnost pozice má přednost, u malých zásob ne vždy)
             if (Vyber.applies(day)) assert.ok(Vyber.levelOf(base.topic, found.q), `${day}: ${found.q} ze seznamu známých`);
             else assert.equal(tiers.get(found.q), base.tier, `${day}: obtížnost pozice`);
@@ -160,7 +160,7 @@ test('skutečná data, 400 dní: otázka vyjde vždy, ze stejného tématu a obt
                 assert.equal(round.numeric.kind, 'order', 'nikdy Odhadni číslo');
                 assert.equal(new Set(found.ids).size, 4);
                 assert.ok(found.ids.includes(found.q));
-                assert.ok(found.ids.every(id => tiers.has(id)), `${day}: všechny čtyři známé`);
+                assert.ok(found.ids.every(id => tiers.has(id) || Vyber.levelOf(base.topic, id)), `${day}: všechny čtyři známé`);
                 assert.deepEqual(round.hints, [], 'bez nápověd');
             }
             shown[index] = { topic: base.topic, ids: found.ids };

@@ -12,6 +12,7 @@ const WRONG_MASS = `Q35694 Q25311 Q29995 Q44299 Q122069 Q46212 Q26423 Q159857 Q1
     Q160488 Q26114 Q26017 Q26205 Q26444 Q26742 Q143284 Q161829 Q244813 Q200339 Q26431 Q27075785 Q170466 Q171655 Q26657 Q26552 Q191096 Q220328 Q26671 Q603875
     Q170251 Q215250 Q368495 Q755719 Q203033 Q219565 Q270098 Q1052814 Q752691 Q431981 Q215332`.split(/\s+/);
 const year = (value) => ({ f: { year: value, y: value } });
+const script = (...names) => ({ f: { scr: names } });
 const FIXES = {
     biologie: Object.fromEntries(WRONG_MASS.map(q => [q, { f: { mass: null } }])),
     chemie: {
@@ -27,7 +28,15 @@ const FIXES = {
         Q237572: year(1599), Q606830: year(1607), Q463126: year(1608), Q665446: year(1604), Q284641: year(1606), Q506865: year(1605), Q730212: year(1610),
         Q672059: year(1613), Q643236: year(1591), Q26833: year(1604), Q181598: year(1606), Q83186: year(1595),
         // Článek o románu z roku 1930, popsaný jako divadelní hra (hra je z roku 1890)
-        Q22121483: NO_QUESTION
+        Q22121483: NO_QUESTION,
+        // Písmo, kterým se jazyk píše dnes (Wikidata mají u kazaštiny, tamilštiny nebo romštiny na prvním místě jiné)
+        Q9292: script('latinka', 'cyrilice', 'arabské písmo'), Q5885: script('tamilské písmo'), Q9252: script('cyrilice', 'latinka', 'arabské písmo'),
+        Q36368: script('latinka', 'arabské písmo', 'cyrilice'), Q9264: script('latinka', 'cyrilice', 'arabské písmo'),
+        Q9246: script('cyrilice', 'mongolské písmo'), Q58635: script('gurmukhí', 'arabské písmo'), Q9255: script('cyrilice', 'arabské písmo'),
+        Q13201: script('latinka', 'cyrilice'), Q9260: script('cyrilice', 'arabské písmo'), Q13389: script('cyrilice'), Q33350: script('cyrilice'),
+        Q9267: script('latinka', 'cyrilice', 'arabské písmo'), Q56475: script('latinka', 'arabské písmo'), Q27776: script('cyrilice'),
+        Q33457: script('latinka', 'cyrilice'), Q34239: script('dévanágarí', 'latinka'), Q33638: script('mandžuské písmo'),
+        Q35499: script('hlaholice', 'cyrilice')
     },
     umeni: { Q321303: { f: { y: 1500 } }, Q1572966: NO_QUESTION, Q298920: { n: 'Charles Schulz' }, Q128910: { f: { cm: [460, 880], m2: 40.5 } } },
     film: {

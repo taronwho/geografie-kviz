@@ -178,7 +178,7 @@
         const banned = new Set([...used, base, basePick(Q.addDays(day, 1), topic, groups, ctx), ...Q.previousPicks(day, topic, groups, dataOf(ctx), Q.CHAIN_DEPTH),
             ...shownIds(Q.addDays(day, -1), topic, groups, ctx, mapData), ...Q.around(day, topic, groups, dataOf(ctx), NEAR_DAYS)].filter(Boolean));
         const suits = kind === 'map' ? (item) => Boolean(MapQuestion.candidate(item, ctx, mapData)) : (item) => canOrder(topic, item);
-        const kept = [saved, base].map(q => (q ? ctx.byId.get(q) : null)).filter(item => item && item.k === 1 && !item.nq && suits(item));
+        const kept = [saved, base].map(q => (q ? ctx.byId.get(q) : null)).filter(item => item && (item.k === 1 || (Vyber && Vyber.applies(day) && Vyber.levelOf(topic, item.q))) && !item.nq && suits(item));
         const others = Vyber && Vyber.applies(day) && Vyber.tiersOf(topic, ctx.items)
             ? rotated(day, kind, topic, slot.tier, groups, ctx, suits).filter(item => !banned.has(item.q)) : ranked(day, kind, topic, slot.tier, ctx, entry => !banned.has(entry.q) && suits(entry));
         for (const item of [...kept, ...others]) {

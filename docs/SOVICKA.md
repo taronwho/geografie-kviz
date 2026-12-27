@@ -137,3 +137,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [126. Seřaď to: dalších 108 druhů, denní řazení se opakuje až po 153 dnech (26. 12. 2026)](sovicka/126-razeni-vic-druhu.md)
 - [127. Kvíz dne a Dnešní otázky jen ze známých věcí, bez opakování (od 28. 12. 2026)](sovicka/127-kviz-dne-zname-veci.md)
 - [128. Učení tvora: vlastní sada otázek, bez čekání (27. 12. 2026)](sovicka/128-uceni-otazky.md)
+- [129. Spodní lišta u Hádej a Na mapě nemizí (27. 12. 2026)](sovicka/129-spodni-lista-hry.md)

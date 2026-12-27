@@ -126,7 +126,7 @@ const seeded = ({ growth = 20, items = {}, feathers = 120, forest = 0, egg = fal
     const grown = Array.from({ length: growth }, (_, i) => ago(growth + 3 - i));
     const owl = {
         eg: { s: 'ovalne-kropenate', c: 'modra' }, sp: 'pustik', got: ago(growth + 10), hatched: egg ? '' : ago(growth), grown, gn: 0, boost: [],
-        done: egg ? { teplo: ago(1) } : { hlad: ago(1 + sickDays), cistota: ago(1), nalada: ago(1), odpocinek: ago(1), voda: ago(1) }, sick: {}, cured: {},
+        done: egg ? { teplo: ago(1) } : { hlad: ago(1 + sickDays), cistota: ago(1), nalada: ago(1), odpocinek: ago(1), voda: ago(1), uklid: ago(1) }, sick: {}, cured: {},
         name: egg ? '' : 'Pírko', nameAt: 1, pet: '', w: place, at: 1, end: '', endDay: '', endCare: ''
     };
     // Vzácné vejce v hnízdě má kartu vejce (docs/SOVICKA.md oddíl 30) už odhalenou, ať okno odhalení nezakryje líhnutí a péči
@@ -2050,7 +2050,7 @@ test('Hnízdo: věci z inventáře přetažením, stránky lesa, hýlek, pohrát
             const state = seeded({ growth: 20, items, v: Nest.VERSION });
             const c = state.c['e-prvni'];
             c.sp = 'dracek'; c.eg = { s: SUPER_SHAPE('dracek'), c: 'kremova' };
-            c.done = { hlad: ago(1), cistota: ago(1), nalada: ago(1), odpocinek: ago(1), voda: ago(1) };
+            c.done = { hlad: ago(1), cistota: ago(1), nalada: ago(1), odpocinek: ago(1), voda: ago(1), uklid: ago(5) };
             const { context, tab, problems } = await open({ reducedMotion: 'no-preference', touch: how === 'touch', entries: withNest(state) });
             const client = how === 'touch' ? await context.newCDPSession(tab) : null;
             await tab.click('#nest-row');
@@ -2265,7 +2265,7 @@ test('Hnízdo: věci z inventáře přetažením, stránky lesa, hýlek, pohrát
 
     await t.test('pohrát si a uspat znovu: zdarma, jen pro radost, bez odměn; krmení dál jednou', async () => {
         const state = seeded({ growth: 20, items: { klubicko: 1, brouci: 1 }, v: Nest.VERSION });
-        state.c['e-prvni'].done = { hlad: day, cistota: ago(1), nalada: day, odpocinek: day, voda: day };
+        state.c['e-prvni'].done = { hlad: day, cistota: ago(1), nalada: day, odpocinek: day, voda: day, uklid: ago(1) };
         const { context, tab, problems } = await open({ reducedMotion: 'no-preference', entries: withNest(state) });
         await tab.click('#nest-row');
         // Výchozí záložka je první nesplněná potřeba (Vykoupat); hotové záložky jsou mechové s pečetí a ukazatelem
