@@ -12,6 +12,8 @@ const PARTS = {
     // Dobývání: odměny a jejich vyplacení (logika i obrazovky), paměť otázek a okna lobby
     'conquest.js': ['conquest.js', 'conquest-odmena.js'],
     'conquest-ui.js': ['conquest-ui.js', 'conquest-odmena.js', 'conquest-pamet.js', 'conquest-lobby-ui.js'],
+    // Popis s mnoha [***]: výběr vět úvodu, které se dobře čtou
+    'quiz-core.js': ['quiz-core.js', 'popis-citelnost.js'],
     'chain.js': ['chain.js', 'chain-pestrost.js', 'chain-doplneni.js'],
     // Ochrana série: sloučení počtu ochran a kdy se smí použít
     'rewards.js': ['rewards.js', 'ochrana-serie.js'],

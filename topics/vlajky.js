@@ -1,10 +1,10 @@
 // Téma Vlajky a znaky: vlajky a státní znaky států, znaky českých krajů, měst a zemí, vlajky území a organizací, měny a mince (data/vlajky.json)
 (function (root, factory) {
     const isNode = typeof module === 'object' && module.exports;
-    const topic = factory(isNode ? require('../quiz-core.js') : root.MudrlantCore);
+    const topic = factory(isNode ? require('../quiz-core.js') : root.MudrlantCore, isNode ? require('../meny-zajimavosti.js') : root.MudrlantMenyZajimavosti);
     if (isNode) module.exports = topic;
     else (root.MudrlantTopics = root.MudrlantTopics || []).push(topic);
-})(typeof self !== 'undefined' ? self : this, (core) => {
+})(typeof self !== 'undefined' ? self : this, (core, Zajimavosti) => {
     'use strict';
 
     const { CONTINENT_NAMES, getCountryAliases, censorCountry, censorName, normalizeAnswer, formatFacts, formatNumber, formatPopulation, formatYear, getMapSpan, distanceKm, nearness, STATE_STEPS,
@@ -503,6 +503,9 @@
         subtitle: (item, ctx) => isCurrency(item) ? currencySubtitle(item, ctx) : subtitle(item, ctx),
         // Měny: občas „Ve kterém státě se platí touto měnou?“ nebo „Jaký symbol má tato měna?“ (název je vidět)
         specialQuestion: (item, ctx, rng) => isCurrency(item) ? currencyQuestion(item, ctx, rng) : null,
+        // Vlastní zajímavost měny místo úvodu článku (quiz-core.js calmerTexts): u otázky na název a na stát; u otázky na symbol nechává
+        // úvod, ve kterém se zakrývá jen symbol
+        zajimavost: (item, type) => isCurrency(item) && (type === 'name' || type === 'location') && Zajimavosti ? Zajimavosti.of(item.q) : '',
         findAnswer: (type, answer, item, ctx) => {
             if (!isCurrency(item) || type !== 'location') return null;
             const id = findAnswerCountry(answer, [soleState(item, ctx.countries)].filter(Boolean), ctx.countries || {});
