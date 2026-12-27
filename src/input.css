@@ -6215,6 +6215,8 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 }
 .hadej-note[data-hadej-last].hadej-tone-no::after, .hadej-note[data-hadej-last].hadej-tone-miss::after { background-image: url(icons/hadej/pecet-cervena.webp); }
 .hadej-note[data-hadej-last].hadej-tone-word::after { background-image: url(icons/hadej/pecet-zlata.webp); }
+/* Co vyplynulo vyloučením (Takže jsem jídlo nebo pití.): zvýrazněná věta pod odpovědí, papír je světlý i v tmavém režimu */
+.hadej-news { margin-top: 0.15rem; padding-right: 2rem; font-size: 15px; font-weight: 900; line-height: 1.2; color: #065f46; text-wrap: balance; }
 [data-hadej-game="hadej-kde"] .hadej-note[data-hadej-last].hadej-tone-miss::after { content: none; }
 
 /* --- Korková nástěnka se stopami (co) --- */
