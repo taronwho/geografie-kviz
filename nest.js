@@ -79,6 +79,8 @@
     const Pouto = typeof module === 'object' && module.exports ? require('./nest-pouto.js') : root.MudrlantNestPouto;
     // Výchova: jídlo dělá tělo a hraní schopnost do Karetního duelu (nest-vychova.js, docs/sovicka/135-vychova-a-predmety.md)
     const Vychova = typeof module === 'object' && module.exports ? require('./nest-vychova.js') : root.MudrlantNestVychova;
+    // Přání dne: každý den si jeden tvor doma přeje drobnost k běžné péči (nest-prani-dne.js, docs/sovicka/137-prani-dne.md)
+    const PraniDne = typeof module === 'object' && module.exports ? require('./nest-prani-dne.js') : root.MudrlantNestPraniDne;
     // Nátěr realistického vejce: obrys druhu zůstává, mění se barva a vzor (nest-nater.js)
     const Nater = typeof module === 'object' && module.exports ? require('./nest-nater.js') : root.MudrlantNestNater;
     // Vejce, které potřebuje trpělivost: volba před líhnutím (nest-zrani.js, oddíl 120)
@@ -1268,6 +1270,8 @@
         // Oddíl 114: výhry v duelu pro milníky (den → čísla her, nest-duel-odmeny.js)
         const dv = cleanWins(v.dv);
         if (Object.keys(dv).length) state.dv = dv;
+        // Oddíl 137: přání dne a viděné zážitky a pohádky (nest-prani-dne.js)
+        cleanPraniDne(v, state);
         // Obnova Hnízda v účtu (rs = čas obnovy v ms): stav s novější obnovou při sloučení vyhraje celý (merge), takže opravené Hnízdo
         // z účtu nahradí starší stav v zařízení a nic z něj se zpátky nepřimíchá
         const rs = Math.floor(Number(v.rs));
@@ -1289,6 +1293,7 @@
         }
         if (state.bd) { for (const key of built) delete state.bd[key]; if (!Object.keys(state.bd).length) delete state.bd; }
         for (const role of ['pt', 'gd']) if (typeof state[role] === 'string' && DEV_ID.test(state[role])) { delete state[role]; delete state[`${role}At`]; delete state[`${role}d`]; }
+        dropPraniDne(state, id => DEV_ID.test(id));
         return state;
     };
     // Do účtu bez místních polí (id zařízení, dnešní počítadlo tréninku) a bez stop zkoušky
@@ -2063,6 +2068,8 @@
         // Oddíl 26: kam barva rostoucího super tvora míří (nádech, nápověda); semínko se založí hned, ať se osud nemění
         if (Object.values(state.c).some(c => c.hatched && hasColors(c.sp) && !c.col)) ensureSeed(state);
         noteFates(state);
+        // Oddíl 137: přání dne, až když je jasné, kdo je doma a zdravý
+        settlePraniDne(state, today);
         return { state, events };
     };
     // Nejvýš jedna sovička v hnízdě a jeden tvor ve Vánočním krmítku či domově (po sloučení dvou zařízení): zůstane ten, kdo potřebuje péči a je
@@ -2121,8 +2128,10 @@
             // Znovu ještě ten den (pohrát si, uspat): jen pro radost, předmět se nespotřebuje a nic se nepřičte (stav beze změny)
             if (itemId && (!ITEMS[itemId] || ITEMS[itemId].need !== need)) return fail(input, 'Tenhle předmět se sem nehodí.');
             if (itemId && !(balance(state).items[itemId] > 0)) return fail(input, 'Tenhle předmět nemáš.');
-            // (do dne se hraní a uspání pro radost zapíše zvlášť: nest-ui.js zavolá note 'znovu' / 'spanek', stav péče se tu nemění)
-            return { state: input, ok: true, repeat: true, grew: false, events: [] };
+            // (do dne se hraní a uspání pro radost zapíše zvlášť: nest-ui.js zavolá note 'znovu' / 'spanek', stav péče se tu nemění.
+            // Jen přání dne se splní i teď, když si hráč s tvorem předtím hrál s něčím jiným: oddíl 137)
+            const prani = carePraniDne(state, today, id, itemId);
+            return { state: prani ? state : input, ok: true, repeat: true, grew: false, events: [], prani };
         }
         if (itemId) {
             if (!ITEMS[itemId] || ITEMS[itemId].need !== need) return fail(input, 'Tenhle předmět se sem nehodí.');
@@ -2130,6 +2139,8 @@
             if (!(balance(state).items[itemId] > 0)) return fail(input, 'Tenhle předmět nemáš.');
             useItem(state, itemId);
         } else if (!FREE_NEEDS.includes(need)) return fail(input, need === 'teplo' ? 'Vejce zahřeje pletená dečka.' : need === 'odpocinek' ? 'Na uspání potřebuješ lampičku nebo polštářek.' : 'Potřebuješ předmět.');
+        // Oddíl 137: přání dne se určí ještě před první péčí dne
+        settlePraniDne(state, today);
         // Den péče (oddíl 23): první péče dne se počítá do Pouta
         const firstCare = !Object.entries(c.done).some(([n, day]) => has(NEEDS, n) && day === today);
         c.done[need] = today;
@@ -2150,8 +2161,9 @@
         // Celý dnešní seznam hotový: jednou denně kus materiálu na stavbu (oddíl 25)
         const list = checklist(state, c, today);
         const mats = list.total && list.done === list.total ? careMats(state, today) : null;
+        const prani = carePraniDne(state, today, id, itemId);
         const after = settle(state, today, now);
-        return { state: after.state, ok: true, grew, events: after.events, treat, fav, found, mats, taught };
+        return { state: after.state, ok: true, grew, events: after.events, treat, fav, found, mats, taught, prani };
     };
     const cure = (input, today, itemId, now = Date.now(), place = 'nest') => {
         const state = clone(input);
@@ -2218,8 +2230,9 @@
         if (!c || !c.hatched) return fail(input, '');
         // První pomazlení dne se počítá do Pouta (oddíl 23)
         if (c.pet !== today) addAct(state, today, 'p', ACT_POINTS.mazleni[1]);
+        const prani = petPraniDne(state, today, id);
         c.pet = today;
-        return { state, ok: true };
+        return { state, ok: true, prani };
     };
 
     // --- Reakce na pohlazení (nest-ui.js, v hnízdě i v Sovím lese) ---
@@ -3146,6 +3159,8 @@
         // Oddíl 42: jednorázové nápovědy z obou zařízení (co hráč viděl kdekoli, už neuvidí)
         const nap = mergeNap(a.nap, b.nap);
         if (Object.keys(nap).length) out.nap = nap;
+        // Oddíl 137: přání dne, splněné má přednost
+        mergePraniDne(a, b, out, today);
         settleStock(out);
         foldGrants(out, today);
         resolveNest(out, today || maxDay(...Object.values(out.c).map(c => c.got)) || '2000-01-01');
@@ -3302,6 +3317,7 @@
         for (const key of ['ptd', 'gdd', 'tl']) if (state[key]) state[key] = shift(state[key]);
         state.sits = Object.fromEntries(Object.entries(state.sits).map(([from, sit]) => [shift(from), { ...sit, to: shift(sit.to) }]));
         state.offer.next = shift(state.offer.next);
+        shiftPraniDne(state, shift);
     };
     // (s péčí v hnízdě i ve Vánočním krmítku: den, kdy hráč udělal všechno)
     const devDay = (input, today, care = true, now = Date.now()) => {
@@ -4125,6 +4141,11 @@
     const { chooseVychova, cleanVychova, duelVychova, itemTeaches, mergeVychova, noteVychova, reopenVychova, settleVychova, shiftVychova, vychovaOf, vychovaWaiting, vychovaWaits } = Vychova.create({
         clone, fail, growOf, growth, isDay, isObject, persOf, phaseOf
     });
+    // Oddíl 137: přání dne (nest-prani-dne.js)
+    const { PRANI_DNE_F, PRANI_DNE_KINDS, carePraniDne, cleanPraniDne, dropPraniDne, mergePraniDne, petPraniDne, praniDne, settlePraniDne, shiftPraniDne, splnPraniDne } = PraniDne.create({
+        addDays, balance, clone, ensureSeed, fail, fitsSpecies, grant, has, hash, HOMES, ID, inBase, inSit, isAdult, isDay, isMasc, isObject, itemTeaches, ITEMS,
+        maxDay, needsOf, phaseOf, rand, sickList, vychovaOf
+    });
     // Pouto dospělého parťáka (oddíl 85.21, nest-pouto.js): jiskra za hraní nejvýš jednou za 7 dní, pírka i přes strop součtu
     const { PARTNER_FROM, cleanPouto, mergePouto, poutoExtra, poutoNext, poutoProgress, settlePouto, shiftPouto } = Pouto.create({
         addDays, dayNum, has, isAdult, isDay, isObject, maxDay, num, PERS_TRAIT, persOf, ROLE_SPARK_DAYS, SPARK_COST, sparkCounts, TALENTS, talentStars,
@@ -4792,6 +4813,8 @@
         PARTNER_FROM, poutoExtra, poutoNext,
         // Oddíl 135: výchova
         FOOD_BODY: Vychova.FOOD_BODY, TOY_SKILL: Vychova.TOY_SKILL, BODY_INFO: Vychova.BODY_INFO, SKILL_INFO: Vychova.SKILL_INFO, chooseVychova, duelVychova, itemTeaches, vychovaOf, vychovaWaiting, vychovaWaits,
+        // Oddíl 137: přání dne
+        PRANI_DNE_F, PRANI_DNE_KINDS, praniDne, splnPraniDne,
         TOPIC_NAMES, TOPIC_IDS, OBOR_LEVELS, SLOT3_DROPS, oboryOf, slotsOf, oborLevel, dropsTotal, nextObor, LEARN_DROP_CHANCE,
         partnerId, guardianId, setHelper, validHelper, HINT_PLACES, HINT_LIMITS, hintAllowed, hintInfo, useHint,
         TALENTS, TALENT_EVERY, talentOf, talentStars, lastTalent, TALENT_FROM, talentNext, talentLine, rhythmText, talentView, careToday, SIGNS, SIGN_IDS, signOf, signFor, isFullMoon, fullMoonAt, fullMoonNear, pragueDayOf, isHolidayDay,
