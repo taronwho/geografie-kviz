@@ -438,9 +438,9 @@ ce5|Který rybník je v Česku největší?|Rožmberk|Svět|Bezdrev|Máchovo jez
 ce6|Které město je v Česku druhé největší?|Brno|Ostrava|Plzeň|Olomouc|V Brně bijí poledne už v jedenáct hodin, na památku toho, jak město odolalo Švédům.
 ce7|Čím je známá Plzeň?|Pivem|Vínem|Porcelánem|Perníkem|Světlý ležák uvařili poprvé v Plzni roku 1842. Dnes se podle něj vaří většina piv na světě.
 ce8|Které město proslavil perník?|Pardubice|Ostrava|Liberec|Zlín|Pardubice jsou známé perníkem i Velkou pardubickou, jedním z nejtěžších dostihů v Evropě.
-ce9|Ve kterém městě začala sláva Baťových bot?|Ve Zlíně|V Brně|V Ostravě|V Jihlavě|Baťův mrakodrap ve Zlíně má šestnáct pater a kancelář šéfa v něm jezdila nahoru a dolů jako výtah.
+ce9|Ve kterém městě začala sláva Baťových bot?|Ve Zlíně|V Brně|V Ostravě|V Jihlavě|Baťův mrakodrap ve Zlíně měří přes sedmdesát metrů a kancelář šéfa v něm jezdila nahoru a dolů jako výtah.
 ce10|Kde se koná filmový festival s cenou Křišťálový glóbus?|V Karlových Varech|V Praze|Ve Zlíně|V Mariánských Lázních|Karlovarským pramenům se říká zřídla. Nejslavnější z nich, Vřídlo, tryská až dvanáct metrů vysoko.
-ce11|Jak se jmenuje most se sochami v Praze?|Karlův|Čechův|Palackého|Mánesův|Karlův most prý drží i díky vejcím v maltě. Vědci v ní opravdu našli stopy bílkovin.
+ce11|Jak se jmenuje nejstarší most v Praze?|Karlův|Čechův|Palackého|Mánesův|Na Karlově mostě stojí třicet soch a sousoší. Dlouho se mu říkalo jen Kamenný nebo Pražský most.
 ce12|Kdo se na pražském orloji objeví každou celou hodinu?|Apoštolové|Čerti|Čeští králové|Trpaslíci|Pražský orloj ukazuje čas už od roku 1410 a patří k nejstarším orlojům, které na světě ještě jdou.
 ce13|Kde jsou uložené české korunovační klenoty?|Na Pražském hradě|Na Karlštejně|Na Vyšehradě|V Národním muzeu|Dveře ke korunovačním klenotům mají sedm zámků a klíče k nim drží sedm různých lidí.
 ce14|Který hrad nechal Karel IV. postavit pro klenoty?|Karlštejn|Křivoklát|Pernštejn|Bezděz|Stěny kaple svatého Kříže na Karlštejně jsou vykládané broušenými drahokamy a zlatem.
@@ -476,7 +476,7 @@ ce42|Co ukazuje turistická značka?|Kudy vede cesta|Kde je restaurace|Kolik je 
         { id: 'hi', name: 'Historie', topic: 'historie', lines: `
 hi1|Kdo dal postavit Velkou čínskou zeď?|Čínští císaři|Mongolové|Japonci|Římané|Velkou čínskou zeď stavěli a opravovali přes dva tisíce let. Pouhým okem z Měsíce vidět není, to je pověra.
 hi2|Kdo byl pochovaný v egyptských pyramidách?|Faraoni|Gladiátoři|Kupci|Otroci|Do Cheopsovy pyramidy dali stavitelé přes dva miliony kamenných kvádrů.
-hi3|Které zvíře Egypťané uctívali jako posvátné?|Kočku|Krysu|Husu|Zajíce|Když ve starém Egyptě zemřela domácí kočka, celá rodina si prý na znamení smutku oholila obočí.
+hi3|Které zvíře Egypťané uctívali jako posvátné?|Kočku|Krysu|Husu|Zajíce|Egypťané uctívali bohyni Bastet s kočičí hlavou. Kočky jim taky chránily zásoby obilí před myšmi.
 hi4|Jakému písmu se říká hieroglyfy?|Egyptskému|Římskému|Čínskému|Řeckému|Hieroglyfy rozluštil Francouz Champollion díky Rosettské desce, na které byl tentýž text třemi písmy.
 hi5|Čím psali lidé ve starém Egyptě na papyrus?|Perem z rákosu|Tužkou|Bílou křídou|Husím brkem|Papyrus se vyráběl z rostliny, která roste na břehu Nilu. Odtud pochází i slovo papír.
 hi6|Kde vznikly olympijské hry?|V Řecku|V Římě|V Egyptě|Ve Francii|První známé olympijské hry byly v roce 776 před naším letopočtem. Závodilo se v jediném běhu.
@@ -486,7 +486,7 @@ hi9|Který vojevůdce přešel Alpy se slony?|Hannibal|Napoleon|Caesar|Alexandr 
 hi10|Které město zasypal roku 79 Vesuv?|Pompeje|Řím|Neapol|Benátky|V Pompejích se pod popelem dochovaly malby, chléb v peci i nápis: pozor, pes.
 hi11|Kdo jezdil na dlouhých lodích s dračí hlavou?|Vikingové|Římané|Egypťané|Indiáni|Vikingové dopluli do Ameriky asi pět set let před Kolumbem. Rohy na helmách ale nenosili.
 hi12|Kdo doplul roku 1492 do Ameriky?|Kryštof Kolumbus|Marco Polo|James Cook|Vasco da Gama|Kolumbus hledal cestu do Indie a do smrti věřil, že ji našel. Proto se původním obyvatelům říkalo indiáni.
-hi13|Čí výprava jako první obeplula svět?|Magalhãesova|Kolumbova|Cookova|Drakeova|S Magalhãesem vyplulo kolem světa pět lodí a asi 240 mužů. Domů se vrátila jediná loď a na ní jen osmnáct námořníků.
+hi13|Čí výprava jako první obeplula svět?|Magalhãesova|Kolumbova|Cookova|Drakeova|S Magalhãesem vyplulo pět lodí. Kolem celého světa doplula jen jedna, Victoria, a cesta jí trvala skoro tři roky.
 hi14|Kdo cestoval z Benátek až do Číny?|Marco Polo|Emil Holub|Kryštof Kolumbus|Leonardo da Vinci|Marco Polo strávil na cestách čtyřiadvacet let. Své příběhy pak nadiktoval spoluvězni.
 hi15|Který český cestovatel zkoumal jih Afriky?|Emil Holub|Jan Žižka|Karel Čapek|František Křižík|Emil Holub vystavil svou africkou sbírku v Praze i ve Vídni a mnoho věcí pak rozdal školám a muzeím.
 hi16|Kteří dva Čechoslováci projeli svět v autě Tatra?|Hanzelka a Zikmund|Voskovec a Werich|Laurin a Klement|Svěrák a Uhlíř|Hanzelka a Zikmund vyjeli v roce 1947 a v Tatře 87 projeli Afriku i Latinskou Ameriku.
@@ -595,7 +595,7 @@ um3|Kdo vyzdobil strop Sixtinské kaple?|Michelangelo|Leonardo da Vinci|Donatell
 um4|Který malíř je známý kubismem a obrazem Guernica?|Pablo Picasso|Salvador Dalí|Henri Matisse|Edvard Munch|Picasso uměl kreslit dřív, než pořádně mluvil. Jeho první slovo prý bylo tužka.
 um5|Který český malíř maloval plakáty se secesními dívkami?|Alfons Mucha|Josef Lada|Mikoláš Aleš|Max Švabinský|Mucha se proslavil přes noc plakátem pro herečku Sarah Bernhardt. Namaloval i první československé známky.
 um6|Kdo nakreslil kocoura Mikeše a obrázky ke Švejkovi?|Josef Lada|Alfons Mucha|Ondřej Sekora|Zdeněk Miler|Josef Lada od dětství viděl jen na jedno oko, a přesto se stal jedním z nejmilejších českých malířů.
-um7|Kdo nakreslil Krtečka?|Zdeněk Miler|Adolf Born|Josef Lada|Jiří Trnka|Zdeněk Miler prý na krtka přišel, když v lese zakopl o krtinu. Krteček žvatlá, aby mu rozuměly děti všude.
+um7|Kdo nakreslil Krtečka?|Zdeněk Miler|Adolf Born|Josef Lada|Jiří Trnka|Zdeněk Miler prý na krtka přišel, když v lese zakopl o krtinu. Krtečkovi půjčily hlas jeho dcery.
 um8|Kdo namaloval vodní lekníny ve své zahradě?|Claude Monet|Vincent van Gogh|Paul Gauguin|Andy Warhol|Monet maloval lekníny skoro třicet let ve své zahradě v Giverny, i když už špatně viděl.
 um9|Kdo namaloval obraz Výkřik?|Edvard Munch|Gustav Klimt|Pablo Picasso|Claude Monet|Munch namaloval Výkřik ve více verzích. Napadl ho při západu slunce u fjordu v Oslu.
 um10|Kdo namaloval Polibek plný zlata?|Gustav Klimt|Alfons Mucha|Salvador Dalí|Rembrandt|Gustav Klimt používal na obrazy opravdové plátky zlata. Jeho táta byl rytec zlata.
