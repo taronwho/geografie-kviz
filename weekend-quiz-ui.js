@@ -161,6 +161,8 @@
             const status = done ? 'done' : (summary && summary.answered) || (a && a.open) ? 'progress' : 'new';
             return { status, answered: summary ? summary.answered : 0, summary, rank: a && a.rank ? a.rank.rank : null };
         };
+        // Pro Přehled dne: dnešní stav i s pátkem víkendu, null = kvíz teď neběží
+        const dayView = () => { const now = weekendNow(); return now ? { friday: now.friday, ...homeView(now.friday) } : null; };
         const homeTile = () => {
             const now = weekendNow();
             if (!now) return '';
@@ -488,7 +490,7 @@
 
         // Běží Víkendový kvíz (jeho řádek je na záložce Dnes): app.js pak nevykreslí pruh tematického víkendu
         const live = () => Boolean(weekendNow());
-        return { homeTile, live, refresh, flush, afterLogin, open, start, roundReady, lateReset, keepOpen, record, answered, nextLabel, next, retry, runningScore, place, setTab, share, login, isScreen, home };
+        return { homeTile, dayView, live, refresh, flush, afterLogin, open, start, roundReady, lateReset, keepOpen, record, answered, nextLabel, next, retry, runningScore, place, setTab, share, login, isScreen, home };
     };
     return { create };
 });

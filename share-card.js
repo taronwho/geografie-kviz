@@ -174,16 +174,9 @@
     };
     // Řetěz sedmi článků v tmavém pásu (Řetězovka), provlečený jako v aplikaci: tenké články, přes ně velké, navrch bližší polovina tenkých
     // (i prasklých, stejně velkých a provlečených). art = { ring, bar, broken, brokenBar }, null = nenačetly se, zůstane jen text
-    const drawLinks = (ctx, links, top, art) => {
-        if (!art) return;
-        const x0 = PAD - 16;
-        const width = SIZE - 2 * PAD + 32;
-        ctx.fillStyle = 'rgba(28, 10, 6, 0.55)';
-        roundRect(ctx, x0, top, width, LINK_ROW, 40);
-        ctx.fill();
-        const unit = (width - 24) / ((links.length - 1) * 25 + 40);
-        const cy = top + LINK_ROW / 2;
-        const center = (i) => x0 + 12 + unit * (20 + 25 * i);
+    const paintLinks = (ctx, links, art, x0, width, cy) => {
+        const unit = width / ((links.length - 1) * 25 + 40);
+        const center = (i) => x0 + unit * (20 + 25 * i);
         const put = (image, i, w, h, dx = 0) => ctx.drawImage(image, center(i) + unit * (dx - w / 2), cy - unit * h / 2, unit * w, unit * h);
         const painted = links.map((state, i) => (state === 'broken' ? (i % 2 ? art.brokenBar : art.broken) : tintLink(i % 2 ? art.bar : art.ring, state)));
         const bars = () => links.forEach((state, i) => { if (i % 2) put(painted[i], i, 44, state === 'broken' ? 44 * 87 / 176 : 44 / 5); });
@@ -195,10 +188,24 @@
         });
         ctx.save();
         ctx.beginPath();
-        ctx.rect(x0, cy, width, LINK_ROW / 2);
+        ctx.rect(x0 - 12, cy, width + 24, unit * 20);
         ctx.clip();
         bars();
         ctx.restore();
+    };
+    const drawLinks = (ctx, links, top, art) => {
+        if (!art) return;
+        const x0 = PAD - 16;
+        const width = SIZE - 2 * PAD + 32;
+        ctx.fillStyle = 'rgba(28, 10, 6, 0.55)';
+        roundRect(ctx, x0, top, width, LINK_ROW, 40);
+        ctx.fill();
+        paintLinks(ctx, links, art, x0 + 12, width - 24, top + LINK_ROW / 2);
+    };
+    // Všechny čtyři obrázky článků, null = některý se nenačetl (řetěz se pak nekreslí)
+    const loadLinkArt = async () => {
+        const parts = await Promise.all(Object.values(LINK_ART).map(loadImage));
+        return parts.every(Boolean) ? Object.fromEntries(Object.keys(LINK_ART).map((name, i) => [name, parts[i]])) : null;
     };
     const draw = (canvas, model, images, colors) => {
         const ctx = canvas.getContext('2d');
@@ -564,7 +571,7 @@
     const bossCard = BossPart ? BossPart.create({ root, PAD, FONT, COLORS, roundRect, fitFont, drawContained, loadImage, logoSrc, shortUrl, formatDay }) : null;
     // Přehled dne (kind: 'den', 1080 × 1920): část share-card-den.js (v index.html se načte před tímto souborem)
     const DenPart = root.MudrlantShareCardDen || (typeof module === 'object' && module.exports && typeof require === 'function' ? require('./share-card-den.js') : null);
-    const denCard = DenPart ? DenPart.create({ root, roundRect, drawContained, loadImage, owlSrc, logoSrc, shortUrl, brandColors }) : null;
+    const denCard = DenPart ? DenPart.create({ root, roundRect, drawContained, loadImage, owlSrc, logoSrc, shortUrl, brandColors, linkArt: loadLinkArt, paintLinks }) : null;
     // Nakreslí kartu a vrátí plátno (1080 × 1080; diplom, umístění v turnaji a Boss týdne 1080 × 1350)
     const render = async (input) => {
         if (input && input.kind === 'boss' && bossCard) return bossCard.render(input);
@@ -592,10 +599,8 @@
             return canvas;
         }
         const model = cardModel(input);
-        const [owl, logo, scene, ...parts] = await Promise.all([loadImage(model.owl), loadImage(model.logo), model.scene ? loadImage(model.scene) : Promise.resolve(null),
-            ...(model.links ? Object.values(LINK_ART).map(loadImage) : [])]);
-        // Články řetězu podle LINK_ART, jen když se načetly všechny
-        const linkArt = parts.length && parts.every(Boolean) ? Object.fromEntries(Object.keys(LINK_ART).map((name, i) => [name, parts[i]])) : null;
+        const [owl, logo, scene, linkArt] = await Promise.all([loadImage(model.owl), loadImage(model.logo), model.scene ? loadImage(model.scene) : Promise.resolve(null),
+            model.links ? loadLinkArt() : Promise.resolve(null)]);
         const canvas = root.document.createElement('canvas');
         canvas.width = SIZE;
         canvas.height = scene ? SIZE + SCENE_SHIFT : SIZE;

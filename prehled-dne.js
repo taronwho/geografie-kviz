@@ -24,25 +24,35 @@
 
     const bits = (list) => (Array.isArray(list) ? list.slice(0, 20).map(bit => (bit === true ? 'ok' : bit === false ? 'ko' : 'no')) : []);
     const tries = (n, won) => { const shown = Math.min(TRIES, Math.max(1, count(n))); return Array.from({ length: shown }, (_, i) => (i === shown - 1 && won ? 'ok' : 'ko')); };
+    // Články řetězu jako v Řetězovce (chain-ui.js stripStates): done zlatý, rescued stříbrný ze Záchrany, broken prasklý, todo nehraný.
+    // Bez stavů (výsledek jen ze serveru) tolik zlatých, kolik článků hráč má
+    const LINK_STATES = new Set(['done', 'rescued', 'broken', 'todo']);
+    const chainCells = (states, links) => (Array.isArray(states) && states.length === 7 ? states.map(state => (LINK_STATES.has(state) ? state : 'todo')) : Array.from({ length: 7 }, (_, i) => (i < links ? 'done' : 'todo')));
     // Vlastní výsledek hry → { result (hlavní text), sub (menší text pod ním), vis (kresba) }; null = hra bez výsledku se vynechá.
     // vis: { kind: 'cells', cells: ['ok' | 'ko' | 'no'] } čtverečky, { kind: 'links', … } články řetězu, { kind: 'clues', n, at } nápovědy,
     // { kind: 'bar', part, tone } lišta (podíl 0–1; tone 'good' čím plnější, tím lépe, 'boss' životy bosse, 'won' poražený boss), { kind: 'scale', dev } váha
+    // text = výsledek celou větou pro okno (na obrázku je result a sub pod sebou)
     const OWN = {
-        quiz: (r) => ({ result: `${count(r.correct, 10)} z 10`, sub: plural(count(r.score, 40), 'bod', 'body', 'bodů'), vis: { kind: 'cells', cells: bits(r.bits) } }),
+        quiz: (r) => ({ result: `${count(r.correct, 10)} z 10`, sub: plural(count(r.score, 40), 'bod', 'body', 'bodů'), text: `${count(r.correct, 10)} z 10 správně, ${plural(count(r.score, 40), 'bod', 'body', 'bodů')}`,
+            vis: { kind: 'cells', cells: bits(r.bits) } }),
         vikend: (r) => OWN.quiz(r),
-        daily: (r) => { const list = Array.isArray(r.bits) ? r.bits : []; return list.length ? { result: `${list.filter(Boolean).length} z ${list.length}`, sub: 'správně', vis: { kind: 'cells', cells: bits(list) } } : null; },
-        chain: (r) => ({ result: `${count(r.links, 7)} ze 7`, sub: plural(count(r.score, 28), 'bod', 'body', 'bodů'), vis: { kind: 'links', cells: Array.isArray(r.states) && r.states.length ? r.states.slice(0, 7).map(s => (s === 'ko' ? 'ko' : s === 'no' ? 'no' : 'ok')) : Array.from({ length: 7 }, (_, i) => (i < count(r.links, 7) ? 'ok' : 'ko')) } }),
-        sorting: (r) => (count(r.attempts) ? { result: r.attempts === 1 ? 'napoprvé' : plural(count(r.attempts), 'pokus', 'pokusy', 'pokusů'), sub: 'seřazeno', vis: { kind: 'cells', cells: tries(r.attempts, true) } } : null),
-        vahy: (r) => ({ result: String(r.title || '').replace(/!$/, ''), sub: `odchylka ${percent(r.dev)}`, vis: { kind: 'scale', dev: Math.max(0, Number(r.dev) || 0) } }),
-        puzzle: (r) => { const moves = count(r.moves); const par = count(r.par); return moves ? { result: plural(moves, 'tah', 'tahy', 'tahů'), sub: par && moves <= par ? 'bez chyby' : par ? `nejlépe ${par}` : 'složeno', vis: { kind: 'bar', part: par ? Math.min(1, par / moves) : 1, tone: 'good' } } : null; },
-        'hadej-co': (r) => (r.won ? { result: plural(count(r.points), 'bod', 'body', 'bodů'), sub: 'uhodnuto', vis: { kind: 'bar', part: Math.max(0.08, 1 - count(r.points) / Math.max(1, count(r.limit) || 28)), tone: 'good' } }
-            : { result: 'neuhodnuto', sub: '', vis: { kind: 'bar', part: 0, tone: 'good' } }),
-        'hadej-kde': (r) => (r.won ? { result: plural(Math.max(1, count(r.points)), 'tip', 'tipy', 'tipů'), sub: 'nalezeno', vis: { kind: 'cells', cells: tries(r.points, true) } }
-            : { result: 'nenalezeno', sub: '', vis: { kind: 'cells', cells: tries(r.points, false) } }),
-        mystery: (r) => { const at = Math.max(1, Math.min(CLUES, count(r.clues) || CLUES)); return { result: r.solved ? 'uhodnuto' : 'neuhodnuto', sub: r.solved ? `s ${at}. nápovědou` : '', vis: { kind: 'clues', n: CLUES, at, won: Boolean(r.solved) } }; },
-        boss: (r) => (r.defeated ? { result: 'poraženo', sub: 'tento týden', vis: { kind: 'bar', part: 1, tone: 'won' } }
-            : { result: `${count(r.percent, 100)}${NBSP}%`, sub: 'životů zbývá', vis: { kind: 'bar', part: count(r.percent, 100) / 100, tone: 'boss' } }),
-        midnight: (r) => (count(r.best) ? { result: String(count(r.best)), sub: 'rekord výzvy', vis: null } : null)
+        daily: (r) => { const list = Array.isArray(r.bits) ? r.bits : []; const ok = list.filter(Boolean).length; return list.length ? { result: `${ok} z ${list.length}`, sub: 'správně', text: `${ok} z ${list.length} správně`, vis: { kind: 'cells', cells: bits(list) } } : null; },
+        chain: (r) => { const links = count(r.links, 7); const points = plural(count(r.score, 28), 'bod', 'body', 'bodů');
+            return { result: `${links} ze 7`, sub: points, text: `${links} ze 7 článků, ${points}`, vis: { kind: 'links', cells: chainCells(r.states, links) } }; },
+        sorting: (r) => { const n = count(r.attempts); const how = n === 1 ? 'napoprvé' : `na ${plural(n, 'pokus', 'pokusy', 'pokusů')}`; return n ? { result: 'seřazeno', sub: how, text: `seřazeno ${how}`, vis: { kind: 'cells', cells: tries(n, true) } } : null; },
+        vahy: (r) => { const title = String(r.title || '').replace(/!$/, ''); return { result: title, sub: `odchylka ${percent(r.dev)}`, text: `${title}, odchylka ${percent(r.dev)}`, vis: { kind: 'scale', dev: Math.max(0, Number(r.dev) || 0) } }; },
+        puzzle: (r) => { const moves = count(r.moves); const par = count(r.par); const how = par && moves <= par ? 'bez chyby' : par ? `stačilo by ${par}` : 'složeno';
+            return moves ? { result: plural(moves, 'tah', 'tahy', 'tahů'), sub: how, text: `složeno na ${plural(moves, 'tah', 'tahy', 'tahů')}, ${par ? how : 'hotovo'}`, vis: { kind: 'bar', part: par ? Math.min(1, par / moves) : 1, tone: 'good' } } : null; },
+        'hadej-co': (r) => (r.won ? { result: 'uhodnuto', sub: `za ${plural(count(r.points), 'bod', 'body', 'bodů')}`, text: `uhodnuto za ${plural(count(r.points), 'bod', 'body', 'bodů')}`,
+            vis: { kind: 'bar', part: Math.max(0.08, 1 - count(r.points) / Math.max(1, count(r.limit) || 28)), tone: 'good' } }
+            : { result: 'neuhodnuto', sub: '', text: 'neuhodnuto', vis: { kind: 'bar', part: 0, tone: 'good' } }),
+        'hadej-kde': (r) => { const n = Math.max(1, count(r.points)); const how = n === 1 ? 'napoprvé' : `na ${plural(n, 'tip', 'tipy', 'tipů')}`;
+            return r.won ? { result: 'nalezeno', sub: how, text: `nalezeno ${how}`, vis: { kind: 'cells', cells: tries(n, true) } } : { result: 'nenalezeno', sub: '', text: 'nenalezeno', vis: { kind: 'cells', cells: tries(r.points, false) } }; },
+        mystery: (r) => { const at = Math.max(1, Math.min(CLUES, count(r.clues) || CLUES)); const word = r.solved ? 'uhodnuto' : 'neuhodnuto'; const sub = r.solved ? `s ${at}. nápovědou` : '';
+            return { result: word, sub, text: sub ? `${word} ${sub}` : word, vis: { kind: 'clues', n: CLUES, at, won: Boolean(r.solved) } }; },
+        boss: (r) => (r.defeated ? { result: 'poraženo', sub: 'tento týden', text: 'poraženo', vis: { kind: 'bar', part: 1, tone: 'won' } }
+            : { result: `zbývá ${count(r.percent, 100)}${NBSP}%`, sub: 'životů bosse', text: `bossovi zbývá ${count(r.percent, 100)}${NBSP}% životů`, vis: { kind: 'bar', part: count(r.percent, 100) / 100, tone: 'boss' } }),
+        midnight: (r) => (count(r.best) ? { result: `${count(r.best)} z ${count(r.of) || 12}`, sub: 'nejlepší hra', text: `nejlepší hra ${count(r.best)} z ${count(r.of) || 12}`, vis: null } : null)
     };
     // Srovnání: { rank, total } = moje místo ze všech, { got, total, word } = kolik hráčů to zvládlo. Jediný výsledek dne se nesrovnává
     // (solo). null = hra pořadí nemá, nebo ho teď neznáme (nepřihlášený hráč, bez internetu)
@@ -56,7 +66,7 @@
     };
     // Kde v poli hráčů stojím: 1 = první, 0 = poslední (kreslí se jako jezdec na liště)
     const place = (cmp) => (cmp && cmp.kind === 'rank' ? (cmp.total - cmp.rank) / Math.max(1, cmp.total - 1) : cmp && cmp.kind === 'share' ? cmp.got / cmp.total : null);
-    const compareText = (cmp) => (!cmp ? '' : cmp.kind === 'rank' ? `${cmp.rank}. místo z ${cmp.total}` : cmp.kind === 'solo' ? 'zatím jediný výsledek' : `${cmp.word} ${cmp.got} z ${cmp.total}`);
+    const compareText = (cmp) => (!cmp ? '' : cmp.kind === 'rank' ? `${cmp.rank}. místo z ${cmp.total}` : cmp.kind === 'solo' ? 'zatím jediný výsledek' : `${cmp.word} ${cmp.got} z ${cmp.total} hráčů`);
 
     // Medaile je za první tři místa, ale nikdy za poslední (druhé místo ze dvou není úspěch)
     const medalOf = (cmp) => (cmp && cmp.kind === 'rank' && cmp.rank <= 3 && cmp.rank < cmp.total ? cmp.rank : 0);

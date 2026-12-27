@@ -1,0 +1,34 @@
+## 145. Přehled dne a obrázek 9 : 16 ke sdílení (27. 12. 2026)
+
+Přání uživatele 27. 12. 2026: „Šlo by udělat nějaký kompletní přehled po dohrání všech her, po vyčištění, že by tam šlo sdílet obrázek asi ve
+formátu 9:16, kde by bylo hezky vidět jak kterou hru hráč ten den zahrál a jak si vedl ve srovnání s ostatními?“
+
+### Kde je
+
+Na záložce Dnes, až když jsou dohrané všechny počítané hry dne: tlačítko Přehled dne v panelu Dnes máš všechno hotové, pod panelem Čistý den a pod
+zprávou od sovy vlastní zlatý řádek. Dřív se neukazuje a podmínky Čistého dne nikde neprozradí.
+
+### Okno Přehled dne
+
+- Nadpis: Zlatý den (aspoň tři první místa), Den na stupních vítězů (aspoň jedno místo mezi prvními třemi), jinak Všechno dohráno. Pod ním souhrn
+  a počty medailí.
+- Řádek pro každou dohranou hru v pořadí záložky Dnes: obrázek, název, výsledek větou („uhodnuto s 3. nápovědou“, „složeno na 18 tahů, stačilo by
+  16“) a místo mezi hráči.
+- Srovnání: místo a počet hráčů (Kvíz dne, Víkendový kvíz, Řetězovka, Řazení, Skládačka, Váhy, obě hádanky), u Tajemné otázky a Bosse týdne kolik
+  hráčů to zvládlo. Dnešní otázky a Půlnoční výzva pořadí nemají („bez pořadí“). Medaile je za první tři místa, nikdy za poslední.
+- Bez přihlášení jen vlastní výsledky a řádek Přihlásit se. Pořadí jedné hry se čeká nejvýš 7 s, spadlé zůstane „bez pořadí“, do minuty se server
+  znovu neptá. Žádná změna schématu, volají se stejné funkce jako ve výsledcích her.
+- V okně ani na obrázku nejsou odpovědi ani jména jiných hráčů.
+
+### Obrázek ke sdílení
+
+1080 × 1920 (příběhy). Nahoře scéna hráčova Hnízda podle denní doby s jeho tvorem a Mudrlantem v nasazeném obleku, pod ní list s medailemi a řádky:
+kresba výsledku (čtverečky odpovědí, špatná dutá, malované články řetězu, nápovědy, váha, lišta), výsledek slovy, místo a lišta, kde v poli hráčů
+stojím. Bez Hnízda jen Mudrlant, bez pořadí se výsledky zarovnají ke kraji. Náhled má tlačítka Uložit a Sdílet (systémové sdílení, jinak stažení).
+Kreslí se jen z hotových obrázků, nic se negeneruje.
+
+### Soubory a testy
+
+`prehled-dne.js` (řádky, medaile, texty), `prehled-dne-ui.js` (okno, pořadí ze serveru, náhled, vstup na Dnes), `share-card-den.js` (kresba, část
+`share-card.js`, druh `den`), data z her dává `prehledSources` v `app.js`, `chain.js` a `weekend-quiz-ui.js` mají kvůli tomu `dayView`. Testy:
+`tests/prehled-dne.test.js`, `tests/e2e-prehled-dne.test.js`.

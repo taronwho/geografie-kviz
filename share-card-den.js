@@ -36,7 +36,7 @@
     const MEDALS = [null, ['#f7cf5e', '#c98a1a', '#5a3700'], ['#e3e9f0', '#94a3b8', '#334155'], ['#f0b184', '#b8703a', '#5a2d0c']];
 
     const create = (h) => {
-        const { root, roundRect, drawContained, loadImage, owlSrc, logoSrc, shortUrl, brandColors } = h;
+        const { root, roundRect, drawContained, loadImage, owlSrc, logoSrc, shortUrl, brandColors, linkArt, paintLinks } = h;
         // Písmo karet Baloo 2 (nest-card.js loadFonts), bez něj systémové
         const FAMILY = '"Baloo 2", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
         const font = (ctx, size, weight = 800) => { ctx.font = `${weight} ${size}px ${FAMILY}`; };
@@ -62,26 +62,25 @@
             ctx.textBaseline = 'alphabetic';
         };
         // Kresba výsledku do pruhu [x, y (střed), šířka, výška]
-        const drawVis = (ctx, vis, x, cy, w, hh, colors) => {
+        const drawVis = (ctx, vis, x, cy, w, hh, colors, links) => {
             if (!vis) return;
             const tone = (cell) => (cell === 'ok' ? OK : cell === 'ko' ? KO : NO);
             if (vis.kind === 'cells') {
                 const n = vis.cells.length;
                 const gap = n > 10 ? 4 : 6;
                 const size = Math.min(hh, (w - gap * (n - 1)) / Math.max(n, 1));
-                vis.cells.forEach((cell, i) => fillRound(ctx, x + i * (size + gap), cy - size / 2, size, size, size * 0.28, tone(cell)));
-            } else if (vis.kind === 'links') {
-                const n = vis.cells.length;
-                const step = Math.min(w / n, hh * 1.7);
-                ctx.save();
-                ctx.lineWidth = Math.max(5, hh * 0.24);
+                // Špatná odpověď je dutý čtvereček, ať se od správné liší i bez barvy
                 vis.cells.forEach((cell, i) => {
-                    ctx.strokeStyle = cell === 'ok' ? '#d99a1f' : tone(cell);
-                    ctx.beginPath();
-                    ctx.ellipse(x + step * (i + 0.5) + 2, cy, step * 0.56, hh * 0.36, 0, 0, 2 * Math.PI);
-                    ctx.stroke();
+                    const cx = x + i * (size + gap);
+                    if (cell !== 'ko') { fillRound(ctx, cx, cy - size / 2, size, size, size * 0.28, tone(cell)); return; }
+                    const line = Math.max(3, size * 0.16);
+                    ctx.strokeStyle = KO; ctx.lineWidth = line;
+                    roundRect(ctx, cx + line / 2, cy - size / 2 + line / 2, size - line, size - line, size * 0.24); ctx.stroke();
                 });
-                ctx.restore();
+            } else if (vis.kind === 'links') {
+                // Malované články jako v Řetězovce (share-card.js paintLinks); bez obrázků kroužky
+                if (links) paintLinks(ctx, vis.cells, links, x - 2, Math.min(w, hh * 11), cy + 1);
+                else vis.cells.forEach((cell, i) => fillRound(ctx, x + i * (hh + 6), cy - hh / 2, hh, hh, hh / 2, cell === 'done' ? '#d99a1f' : cell === 'rescued' ? '#94a3b8' : cell === 'broken' ? KO : NO));
             } else if (vis.kind === 'clues') {
                 const gap = 6;
                 const size = Math.min(hh, (w - gap * (vis.n - 1)) / vis.n);
@@ -110,7 +109,7 @@
                 ctx.restore();
             }
         };
-        const drawRow = (ctx, row, y, rowH, icon, colors) => {
+        const drawRow = (ctx, row, y, rowH, icon, colors, { compared = true, links = null } = {}) => {
             const x = MARGIN;
             const w = W - 2 * MARGIN;
             const cy = y + rowH / 2;
@@ -128,9 +127,9 @@
             const size = fit(ctx, row.title, rowH > 88 ? 37 : 33, 330);
             const visH = rowH > 88 ? 27 : 22;
             ctx.fillText(row.title, left, row.vis ? cy - 5 : cy + size * 0.33);
-            drawVis(ctx, row.vis, left, cy + visH / 2 + 11, 318, visH, colors);
+            drawVis(ctx, row.vis, left, cy + visH / 2 + 11, 318, visH, colors, links);
             // Výsledek slovy
-            const right = x + 700;
+            const right = compared ? x + 700 : x + w - 32; // bez srovnání výsledek až u kraje
             ctx.textAlign = 'right';
             ctx.fillStyle = INK;
             fit(ctx, row.result, rowH > 88 ? 38 : 34, 225);
@@ -140,9 +139,16 @@
             const cx = x + 730;
             const cw = w - 730 - 22;
             const cmp = row.cmp;
-            if (!cmp) return;
+            if (!cmp && !compared) return;
             ctx.fillStyle = '#eadfce';
             ctx.fillRect(cx - 8, y + 16, 2, rowH - 32);
+            // Hra bez pořadí (Dnešní otázky) nebo pořadí, které se nepodařilo načíst
+            if (!cmp) {
+                ctx.fillStyle = SOFT; ctx.textAlign = 'center';
+                font(ctx, 25, 600);
+                ctx.fillText('bez pořadí', cx + cw / 2 + 6, cy + 9);
+                return;
+            }
             if (cmp.kind === 'solo') {
                 ctx.fillStyle = SOFT; ctx.textAlign = 'center';
                 font(ctx, 25, 600);
@@ -156,9 +162,9 @@
                 const r = Math.min(31, rowH * 0.3);
                 drawMedal(ctx, tx + r, cy - rowH * 0.13, r, row.medal, `${cmp.rank}.`);
                 ctx.textAlign = 'left'; ctx.fillStyle = INK;
-                const label = `z ${cmp.total}`;
-                fit(ctx, label, 33, tw - 2 * r - 14, 700);
-                ctx.fillText(label, tx + 2 * r + 14, cy - rowH * 0.13 + 11);
+                const label = `místo z ${cmp.total}`;
+                fit(ctx, label, 29, tw - 2 * r - 12, 700);
+                ctx.fillText(label, tx + 2 * r + 12, cy - rowH * 0.13 + 10);
             } else {
                 ctx.textAlign = 'left'; ctx.fillStyle = INK;
                 fit(ctx, `${cmp.got} z ${cmp.total}`, 33, tw, 800);
@@ -245,9 +251,10 @@
         const render = async (input) => {
             const m = model(input);
             const Card = root.MudrlantNestCard;
-            const [scene, creature, eyes, owl, logo, icons] = await Promise.all([
+            const [scene, creature, eyes, owl, logo, icons, links] = await Promise.all([
                 m.scene ? loadImage(m.scene) : null, m.creature ? loadImage(m.creature.art) : null, m.creature && m.creature.eyes ? loadImage(m.creature.eyes) : null,
                 loadImage(m.owl), loadImage(m.logo), Promise.all(m.view.rows.map(row => (row.art ? loadImage(row.art) : null))),
+                linkArt && m.view.rows.some(row => row.vis && row.vis.kind === 'links') ? linkArt() : null,
                 Card && Card.loadFonts ? Card.loadFonts(['fredoka']).catch(() => false) : null
             ]);
             const canvas = root.document.createElement('canvas');
@@ -265,7 +272,7 @@
             fillRound(ctx, 0, SHEET, W, H - SHEET + 60, 52, '#fdf4e3');
             ctx.restore();
             if (medals) drawMedals(ctx, m.view);
-            m.view.rows.forEach((row, i) => drawRow(ctx, row, box.rows[i], box.h, icons[i], colors));
+            m.view.rows.forEach((row, i) => drawRow(ctx, row, box.rows[i], box.h, icons[i], colors, { compared: medals, links }));
             const foot = ctx.createLinearGradient(0, H - FOOT, 0, H);
             foot.addColorStop(0, colors.top); foot.addColorStop(1, colors.bottom);
             ctx.fillStyle = foot; ctx.fillRect(0, H - FOOT, W, FOOT);
@@ -274,6 +281,8 @@
             ctx.fillText(m.footer, W / 2, H - FOOT / 2 + 14);
             canvas.dataset.scene = scene ? m.scene : '';
             canvas.dataset.creature = creature ? m.creature.art : '';
+            canvas.dataset.icons = String(icons.filter(Boolean).length);
+            canvas.dataset.links = links ? '1' : '';
             return canvas;
         };
         return { render, model, W, H };
