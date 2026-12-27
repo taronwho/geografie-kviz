@@ -149,6 +149,65 @@ const fitsScreen = async (tab, what) => {
     assert.ok(size.scroll <= size.client + 1, `${what}: posouvá se (${size.scroll} > ${size.client})`);
     assert.ok(size.wide <= 1, `${what}: do strany`);
 };
+// Výsledek je delší než displej (celý řetěz pod sebou): body a hlavní tlačítka musí být vidět hned, tlačítka i po doposunutí
+// a poslední článek pod nimi nezůstane schovaný
+const fitsResult = async (tab, what) => {
+    const measure = () => tab.evaluate(() => {
+        const main = document.getElementById('app-content');
+        const area = main.getBoundingClientRect();
+        const seen = (el) => { const box = el.getBoundingClientRect(); const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2); return box.top >= area.top - 1 && box.bottom <= area.bottom + 1 && Boolean(hit && el.contains(hit)); };
+        const bar = document.querySelector('#chain-result .ret-dole');
+        const rows = [...document.querySelectorAll('#chain-result [data-action="chain-step"]')];
+        return { score: seen(document.querySelector('[data-chain-score]')), buttons: [...bar.querySelectorAll('button')].map(seen), hidden: Math.round(rows[rows.length - 1].getBoundingClientRect().bottom - bar.getBoundingClientRect().top), wide: Math.max(document.documentElement.scrollWidth - innerWidth, main.scrollWidth - main.clientWidth) };
+    });
+    const top = await measure();
+    assert.ok(top.score, `${what}: body jsou vidět hned`);
+    assert.deepEqual(top.buttons, [true, true], `${what}: hlavní tlačítka jsou vidět hned`);
+    assert.ok(top.wide <= 1, `${what}: do strany`);
+    await tab.evaluate(() => { const main = document.getElementById('app-content'); main.scrollTop = main.scrollHeight; });
+    await tab.waitForTimeout(60);
+    const end = await measure();
+    assert.deepEqual(end.buttons, [true, true], `${what}: tlačítka po doposunutí`);
+    assert.ok(end.hidden <= 1, `${what}: poslední článek je pod tlačítky (${end.hidden})`);
+    await tab.evaluate(() => { document.getElementById('app-content').scrollTop = 0; });
+    await tab.waitForTimeout(60);
+};
+// Řetěz ve hře: sedm stejně velkých článků, celý na šířku displeje, vrátí stavy
+const strip = async (tab, what) => {
+    const links = await tab.$$eval('#chain-screen [data-chain-strip] .ret-clanek', items => items.map(item => { const ring = item.querySelector('.ret-ring').getBoundingClientRect(); return { state: item.dataset.state, size: `${Math.round(ring.width)}×${Math.round(ring.height)}`, inside: ring.left >= 0 && ring.right <= innerWidth }; }));
+    assert.equal(links.length, 7, `${what}: sedm článků`);
+    assert.equal(new Set(links.map(link => link.size)).size, 1, `${what}: stejně velké články (${links.map(link => link.size)})`);
+    assert.ok(links.every(link => link.inside), `${what}: celý řetěz na displeji`);
+    return links.map(link => link.state).join(' ');
+};
+// Možnosti po odpovědi: čtyři, neaktivní, vyznačení podle id
+const marksOf = async (tab) => {
+    const list = await tab.$$eval('#chain-options [data-action="chain-choice"]', buttons => buttons.map(button => ({ id: button.dataset.id, mark: button.dataset.chainMark || '', off: button.disabled, icon: Boolean(button.querySelector('.ret-moznost-znak svg, .ret-moznost-znak i')) })));
+    assert.equal(list.length, 4, 'čtyři možnosti zůstanou');
+    for (const item of list) assert.equal(item.icon, item.mark === 'right' || item.mark === 'wrong', 'stav i ikonou, nejen barvou');
+    return list;
+};
+const markIds = (list, mark) => list.filter(item => item.mark === mark).map(item => item.id);
+const pathNames = async (tab) => {
+    await tab.click('[data-action="chain-path"]');
+    await tab.waitForSelector('#dialog-overlay [data-chain-path]');
+    const names = await tab.$$eval('[data-chain-path] .ret-krok-jmeno', items => items.map(item => item.textContent.trim()));
+    await tab.keyboard.press('Escape');
+    await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
+    return names;
+};
+// Úvod z Wikipedie k věci, odkud jdeme (knížka u jména), prázdné = žádný není
+const aboutText = async (tab) => {
+    if (!(await tab.$('[data-action="chain-about"]'))) return '';
+    await tab.click('[data-action="chain-about"]');
+    await tab.waitForSelector('#dialog-overlay [data-chain-intro]');
+    const text = await compact(tab, '[data-chain-intro]');
+    await fitsDialog(tab, 'okno Víc o tom, odkud jdeme');
+    await tab.keyboard.press('Escape');
+    await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
+    return text;
+};
+const escRe = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const fitsDialog = async (tab, what) => {
     const size = await tab.evaluate(() => { const box = document.getElementById('dialog-overlay').firstElementChild; return { scroll: box.scrollHeight, client: box.clientHeight }; });
     assert.ok(size.scroll <= size.client + 1, `${what}: okno se posouvá (${size.scroll} > ${size.client})`);
@@ -166,10 +225,17 @@ const answers = (tab) => tab.evaluate(() => {
 const choose = async (tab, id) => {
     await tab.click(`[data-action="chain-choice"][data-id="${id}"]`);
 };
-const nextQuestion = async (tab, k) => tab.waitForFunction((n) => {
-    const screen = document.querySelector('#chain-screen[data-chain-phase="ask"]');
-    return screen && /Článek (\d)/.exec(screen.querySelector('#chain-question').textContent)[1] === String(n);
-}, k, { timeout: 15000 });
+// K otázce na k. článek: po správné odpovědi se nic nepřepíná samo, dál vede tlačítko „Dál na N. článek“
+const nextQuestion = async (tab, k) => {
+    const asked = `#chain-screen[data-chain-phase="ask"][data-chain-k="${k}"]`;
+    await tab.waitForSelector(`#chain-screen[data-chain-phase="right"] [data-action="chain-next"], ${asked}`, { timeout: 15000 });
+    if (await tab.$('[data-action="chain-next"]')) {
+        assert.equal(await compact(tab, '[data-action="chain-next"]'), `Dál na ${k}. článek`);
+        await tab.click('[data-action="chain-next"]');
+    }
+    await tab.waitForSelector(asked, { timeout: 15000 });
+    assert.match(await compact(tab, '[data-chain-place]'), new RegExp(`^Článek ${k} ze 7`));
+};
 // Řetězovka ze záložky Dnes: dlaždice mezi Hrami dne, dohraná z okna Všechny hry (nav.dnesGame)
 const openChain = async (tab) => {
     await nav.dnesGame(tab, 'chain');
@@ -199,9 +265,12 @@ test('Řetězovka dne v prohlížeči', { skip: !chromium && 'Playwright není n
         // Poprvé úvod s pravidly
         await openChain(tab);
         assert.ok(await tab.$('#chain-intro'), 'úvod s pravidly');
-        assert.match(await compact(tab, '#chain-intro'), /Řetěz má 7 článků.*Celý řetěz má 28 bodů.*Záchranu/);
+        assert.match(await compact(tab, '#chain-intro'), /Řetěz má 7 článků.*Celý řetěz jich má 28.*Jednou tě podrží Záchrana/);
+        assert.equal(await tab.$$eval('#chain-intro [data-chain-rules] li', rows => rows.length), 3, 'tři krátké řádky pravidel');
+        assert.equal(await compact(tab, '[data-chain-today]'), 'Dnes ještě nehráno · stejný řetěz pro všechny');
+        assert.deepEqual(await tab.$$eval('#chain-intro button', buttons => buttons.map(button => button.textContent.replace(/\s+/g, ' ').trim())), ['Začít řetěz', 'Cvičná řetězovka', 'Minulé dny']);
         assert.match(await compact(tab, '#app-header'), /Řetězovka/i);
-        assert.match(await compact(tab, '#app-content'), /Řetězovka dne · 16\. 11\./i, 'datum dne pod hlavičkou');
+        assert.match(await compact(tab, '#app-content'), /16\. 11\. 2026 Řetězovka dne/i, 'datum dne pod hlavičkou');
         assert.equal(await store(tab).then(state => state.attempt), null, 'pokus začne až klepnutím na Začít řetěz');
         await fitsScreen(tab, 'úvod Řetězovky');
         await audit(tab, 'úvod Řetězovky');
@@ -215,12 +284,15 @@ test('Řetězovka dne v prohlížeči', { skip: !chromium && 'Playwright není n
         const extra = JSON.parse(fs.readFileSync(path.join(ROOT, Chain.EXTRA_FILE), 'utf8'));
         const expected = Chain.dailyChain(Chain.buildGraph(sources, JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'countries.json'), 'utf8')).countries, extra), TODAY);
         assert.deepEqual(chain.questions.map(question => question.to.id), expected.questions.map(question => question.to.id));
-        assert.equal(await compact(tab, '[data-chain-path]'), chain.start.name);
-        assert.match(await compact(tab, '#chain-question'), new RegExp(`Článek 1 · za 1 bod Záchrana .*${chain.questions[0].text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'i'));
-        // Karta: fotka a zakrytý úvod předchozí odpovědi (začátku řetězu), který neprozradí odpověď
+        assert.deepEqual(await pathNames(tab), [chain.start.name], 'cesta: jen začátek řetězu');
+        assert.equal(await compact(tab, '[data-chain-place]'), 'Článek 1 ze 7 za 1 bod');
+        assert.equal(await strip(tab, 'první otázka'), 'current todo todo todo todo todo todo');
+        assert.equal(await compact(tab, '[data-chain-text]'), chain.questions[0].text);
+        assert.equal(await compact(tab, '#chain-panel [data-chain-rescue="ready"]'), 'Po chybě tě jednou podrží Záchrana');
+        // Karta: odkud jdeme (malá fotka nebo ikona druhu a jméno), zakrytý úvod v okně neprozradí odpověď
         await tab.waitForSelector('#chain-question [data-chain-subject]', { timeout: 15000 });
-        assert.match(await compact(tab, '[data-chain-subject]'), new RegExp(chain.start.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
-        const intro = await tab.$('[data-chain-intro]') ? await compact(tab, '[data-chain-intro]') : '';
+        assert.equal(await compact(tab, '[data-chain-from]'), chain.start.name);
+        const intro = await aboutText(tab);
         assert.ok(!intro.includes(chain.questions[0].to.name), `úvod neprozradí odpověď: ${intro}`);
         await tab.waitForTimeout(300);
         assert.equal(await tab.$$eval('[data-action="chain-choice"]', buttons => buttons.length), 4);
@@ -232,29 +304,54 @@ test('Řetězovka dne v prohlížeči', { skip: !chromium && 'Playwright není n
         let ask = await answers(tab);
         await choose(tab, ask.right);
         await tab.waitForSelector('#chain-screen[data-chain-phase="right"] .chain-right');
+        assert.equal(await compact(tab, '[data-chain-right]'), `Správně, máš 1 bod ${chain.questions[0].explain}`);
         assert.equal(await compact(tab, '[data-chain-explain]'), chain.questions[0].explain);
-        assert.ok(await tab.$('[data-chain-strip] .chain-click[data-link="1"]'), 'článek zacvakne');
+        assert.ok(await tab.$('[data-chain-strip] .ret-novy[data-link="1"][data-state="done"]'), 'článek zacvakne');
+        assert.equal(await strip(tab, 'správná odpověď'), 'done todo todo todo todo todo todo');
+        let marks = await marksOf(tab);
+        assert.ok(marks.every(item => item.off), 'po odpovědi už nejde volit');
+        assert.deepEqual([markIds(marks, 'right'), markIds(marks, 'wrong')], [[ask.right], []]);
+        assert.equal(await tab.evaluate(() => document.activeElement && document.activeElement.dataset.action), 'chain-next', 'tlačítko dál má zaměření');
+        await fitsScreen(tab, 'správná odpověď');
+        await audit(tab, 'správná odpověď');
+        await shot(tab, 'retezovka-spravne-360x640-light');
         await nextQuestion(tab, 2);
-        assert.equal(await compact(tab, '[data-chain-path]'), `${chain.start.name} → ${chain.questions[0].to.name}`);
+        assert.equal(await compact(tab, '[data-chain-from]'), chain.questions[0].to.name, 'odpověď je začátkem další otázky');
+        assert.deepEqual(await pathNames(tab), [chain.start.name, chain.questions[0].to.name]);
+        // „?“ vede na úvod s pravidly a rozehraným stavem, Hrát dál zpět k téže otázce
+        await tab.click('#chain-panel [data-action="chain-intro"]');
+        await tab.waitForSelector('#chain-intro[data-chain-status="progress"]');
+        assert.equal(await compact(tab, '[data-chain-today]'), 'Rozehráno · na řadě je článek 2 ze 7');
+        assert.equal(await compact(tab, '[data-action="chain-start"]'), 'Hrát dál');
+        await fitsScreen(tab, 'úvod rozehrané Řetězovky');
+        await audit(tab, 'úvod rozehrané Řetězovky');
+        await tab.click('[data-action="chain-start"]');
+        await nextQuestion(tab, 2);
         ask = await answers(tab);
         await choose(tab, ask.right);
         await nextQuestion(tab, 3);
-        assert.match(await compact(tab, '[data-chain-status]'), /^2\/7 · 3 body$/);
-        assert.equal(await tab.$$eval('[data-chain-strip] .chain-link-done', links => links.length), 2);
+        assert.equal(await compact(tab, '[data-chain-status]'), 'Zatím 3 body');
+        assert.equal(await strip(tab, 'třetí otázka'), 'done done current todo todo todo todo');
 
         // Špatně na 3. článku: rozhodnutí o Záchraně (správnou odpověď ukáže hned, jen když se Záchrana ptá na jinou odpověď)
         ask = await answers(tab);
         await choose(tab, ask.wrong);
         await tab.waitForSelector('[data-chain-decide]');
         const wrongName = chain.questions[2].options.find(option => option.id === ask.wrong).name;
-        assert.match(await compact(tab, '[data-chain-decide]'), new RegExp(`Řetěz praská! „${wrongName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}“ to není`));
+        // Jasně řečeno, co se stalo a co klepnutí udělá, bez rovnic a „+1“
+        assert.match(await compact(tab, '[data-chain-decide]'), /^Vedle, článek praská Můžeš použít Záchranu: dostaneš jinou otázku na stejný článek\. Když ji dáš, řetěz drží, jen bez bodů\./);
+        assert.equal(await compact(tab, '[data-action="chain-giveup"]'), 'Ukončit zůstane ti 3 body');
+        assert.equal(await compact(tab, '[data-action="chain-rescue"]'), 'Použít Záchranu nová otázka');
+        assert.doesNotMatch(await compact(tab, '#chain-screen'), /\+\s?\d|=/);
+        marks = await marksOf(tab);
+        assert.deepEqual(markIds(marks, 'wrong'), [ask.wrong], 'zvolená špatná odpověď zůstane vyznačená');
         const third = chain.questions[2];
-        if (third.rescue && !third.rescue.same) assert.ok((await compact(tab, '[data-chain-decide]')).includes(`Správně bylo: ${third.options[third.answer].name}.`), 'správná odpověď hned');
+        if (third.rescue && !third.rescue.same) assert.deepEqual(markIds(marks, 'right'), [ask.right], 'správná odpověď hned');
         else {
-            assert.ok(!(await compact(tab, '#chain-screen')).includes(`Správně bylo`), 'Záchrana se stejnou odpovědí ji neprozradí');
-            assert.ok((await compact(tab, '[data-chain-decide]')).includes('Správnou odpověď uvidíš po Záchraně'));
+            assert.deepEqual(markIds(marks, 'right'), [], 'Záchrana se stejnou odpovědí ji neprozradí');
+            assert.ok((await compact(tab, '[data-chain-decide]')).includes('Správnou odpověď uvidíš až potom.'));
         }
-        assert.ok(await tab.$('[data-chain-strip] .chain-link-broken'), 'článek praská');
+        assert.equal(await strip(tab, 'rozhodnutí'), 'done done broken todo todo todo todo', 'článek praská');
         assert.deepEqual((await store(tab)).attempt.pending, { k: 3, chosen: ask.wrong, phase: 'decide' });
         await fitsScreen(tab, 'rozhodnutí o Záchraně');
         await audit(tab, 'rozhodnutí o Záchraně');
@@ -273,34 +370,45 @@ test('Řetězovka dne v prohlížeči', { skip: !chromium && 'Playwright není n
         ask = await answers(tab);
         assert.ok(ask.rescue);
         assert.notEqual(ask.text, chain.questions[2].text);
-        assert.match(await compact(tab, '#chain-question'), /Záchrana · za 0 bodů/i);
+        assert.equal(await compact(tab, '[data-chain-place]'), 'Článek 3 ze 7 Záchrana, bez bodů');
+        assert.equal(await compact(tab, '#chain-panel [data-chain-rescue="now"]'), 'Uspěješ a řetěz drží dál. Další chyba ho přetrhne.');
         assert.ok(!(await tab.$$eval('[data-action="chain-choice"]', buttons => buttons.map(button => button.dataset.id))).includes(chain.questions[2].options.find(option => option.name === wrongName).id), 'zvolená špatná odpověď v záchraně není');
         await fitsScreen(tab, 'otázka Záchrany');
         await audit(tab, 'otázka Záchrany');
         await shot(tab, 'retezovka-zachrana-360x640-light');
         await choose(tab, ask.right);
         await nextQuestion(tab, 4);
-        assert.match(await compact(tab, '[data-chain-status]'), /^3\/7 · 3 body$/);
-        assert.match(await compact(tab, '#chain-question'), /Záchrana použita/);
-        assert.equal(await tab.$$eval('[data-chain-strip] .chain-link-rescued', links => links.length), 1);
+        assert.equal(await compact(tab, '[data-chain-status]'), 'Zatím 3 body', 'zachráněný článek je bez bodů');
+        assert.equal(await compact(tab, '#chain-panel [data-chain-rescue="used"]'), 'Záchrana je použitá, další chyba řetěz přetrhne');
+        assert.equal(await strip(tab, 'po Záchraně'), 'done done rescued current todo todo todo');
 
         // Druhá chyba: Záchrana už není, řetěz se přetrhne a ukáže se správná odpověď
         ask = await answers(tab);
         await choose(tab, ask.wrong);
         await tab.waitForSelector('[data-chain-broken]');
-        assert.match(await compact(tab, '[data-chain-broken]'), new RegExp(`Řetěz se přetrhl na 4\\. článku Správně bylo: ${chain.questions[3].to.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
+        assert.equal(await compact(tab, '[data-chain-broken]'), `Řetěz se přetrhl na 4. článku ${chain.questions[3].explain}`);
+        marks = await marksOf(tab);
+        assert.deepEqual([markIds(marks, 'right'), markIds(marks, 'wrong')], [[ask.right], [ask.wrong]], 'zvolená odpověď proti správné');
+        assert.equal(await strip(tab, 'přetržený řetěz'), 'done done rescued broken todo todo todo');
         await fitsScreen(tab, 'přetržený řetěz');
         await audit(tab, 'přetržený řetěz');
         await shot(tab, 'retezovka-pretrzeno-360x640-light');
         await tab.click('[data-action="chain-result"]');
         await tab.waitForSelector('#chain-result');
         await tab.waitForTimeout(300);
-        assert.match(await compact(tab, '#chain-result'), /Řetězovka dne · 16\. 11\. 3 body 3\/7 článků · se Záchranou \+6 XP/i);
+        assert.match(await compact(tab, '#chain-result'), /Řetězovka dne · 16\. 11\. 3 body 3 ze 7 článků, jedna Záchrana .*\+6 XP/i);
         assert.equal(await tab.$$eval('[data-action="chain-step"]', rows => rows.length), 7, 'celý řetěz včetně nedohraných článků');
-        assert.match(await compact(tab, '[data-chain-rows]'), new RegExp(`${chain.questions[0].to.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} \\+1`));
-        assert.match(await compact(tab, '[data-action="chain-step"][data-k="3"]'), /Záchrana/);
+        // Celý řetěz pod sebou: u každé věci věta, čím je spojená s předchozí, a jak článek dopadl
+        for (const [i, question] of chain.questions.entries()) {
+            const line = await compact(tab, `[data-action="chain-step"][data-k="${i + 1}"]`);
+            assert.ok(line.startsWith(`${question.explain} ${question.to.name}`), `${i + 1}. článek: ${line}`);
+        }
+        assert.match(await compact(tab, '[data-action="chain-step"][data-k="1"]'), /1 bod$/);
+        assert.match(await compact(tab, '[data-action="chain-step"][data-k="2"]'), /2 body$/);
+        assert.match(await compact(tab, '[data-action="chain-step"][data-k="3"]'), /Záchrana$/);
+        assert.match(await compact(tab, '[data-action="chain-step"][data-k="4"]'), /přetrženo$/);
         assert.match(await compact(tab, '#chain-stats'), /Po přihlášení uvidíš své pořadí dne/);
-        await fitsScreen(tab, 'výsledek Řetězovky (360×640)');
+        await fitsResult(tab, 'výsledek Řetězovky (360×640)');
         await audit(tab, 'výsledek Řetězovky');
         await shot(tab, 'retezovka-vysledek-360x640-light');
         // XP jednou za den: 2 XP za bod
@@ -310,7 +418,8 @@ test('Řetězovka dne v prohlížeči', { skip: !chromium && 'Playwright není n
         // Okno článku: otázka, možnosti a co hráč zvolil
         await tab.click('[data-action="chain-step"][data-k="4"]');
         await tab.waitForSelector('[data-chain-step="4"]');
-        assert.match(await compact(tab, '[data-chain-step="4"]'), /Tady se řetěz přetrhl/);
+        assert.match(await compact(tab, '[data-chain-step="4"]'), new RegExp(`^Od: ${escRe(chain.questions[3].from.name)} ${escRe(chain.questions[3].text)}.*${escRe(chain.questions[3].explain)} Tady se řetěz přetrhl\\.$`));
+        assert.equal(await tab.$$eval('[data-chain-step="4"] .chain-right, [data-chain-step="4"] .chain-wrong', rows => rows.length), 2, 'správná a zvolená odpověď');
         await fitsDialog(tab, 'okno článku (360×640)');
         await audit(tab, 'okno článku');
         await shot(tab, 'retezovka-clanek-360x640-light');
@@ -339,23 +448,26 @@ test('Řetězovka dne v prohlížeči', { skip: !chromium && 'Playwright není n
         // Cvičná řetězovka: bez úvodu a bodů; odpovídá se první možností, dokud řetěz nepraskne nebo není celý
         await tab.click('[data-action="chain-practice"]');
         await tab.waitForSelector('#chain-screen', { timeout: 60000 });
-        assert.match(await compact(tab, '#chain-screen'), /Cvičná řetězovka/i);
-        assert.doesNotMatch(await compact(tab, '#chain-question'), /bod/);
+        assert.match(await compact(tab, '#app-header'), /Cvičná řetězovka/i);
+        assert.equal(await compact(tab, '[data-chain-status]'), 'Cvičná');
+        assert.doesNotMatch(await compact(tab, '#chain-screen'), /\bbod/);
+        await fitsScreen(tab, 'otázka cvičné řetězovky');
         await audit(tab, 'otázka cvičné řetězovky');
         for (let step = 0; step < 20 && !(await tab.$('#chain-result')); step++) {
             if (await tab.$('[data-chain-decide]')) { await tab.click('[data-action="chain-giveup"]'); continue; }
             if (await tab.$('[data-chain-broken]')) { await tab.click('[data-action="chain-result"]'); continue; }
+            if (await tab.$('[data-chain-right]')) { await tab.click('#chain-panel [data-action="chain-next"], #chain-panel [data-action="chain-result"]'); continue; }
             const first = await tab.$('#chain-screen[data-chain-phase="ask"] [data-action="chain-choice"]');
             if (first) await first.click();
-            await tab.waitForSelector('#chain-screen[data-chain-phase="ask"], [data-chain-decide], [data-chain-broken], #chain-result', { timeout: 15000 });
+            await tab.waitForSelector('#chain-screen[data-chain-phase="right"], [data-chain-decide], [data-chain-broken], #chain-result', { timeout: 15000 });
             await tab.waitForTimeout(100);
         }
         await tab.waitForSelector('#chain-result', { timeout: 15000 });
-        assert.match(await compact(tab, '#chain-result'), /Cvičná řetězovka \d\/7 článků (Celý řetěz!|Řetěz se přetrhl)/i);
+        assert.match(await compact(tab, '#chain-result'), /Cvičná řetězovka \d ze 7 článků (Celý řetěz drží!|Řetěz se přetrhl)/i);
         assert.equal(await tab.$('[data-action="chain-share"]'), null, 'cvičná se nesdílí');
         assert.equal((await store(tab)).days[TODAY].score, 3, 'cvičná nic nezmění');
         assert.equal((await tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.progress')))).xp, 6, 'cvičná bez XP');
-        await fitsScreen(tab, 'výsledek cvičné řetězovky');
+        await fitsResult(tab, 'výsledek cvičné řetězovky');
         await audit(tab, 'výsledek cvičné řetězovky');
         assert.deepEqual(log.errors, []);
         assert.deepEqual(log.csp, []);
@@ -375,12 +487,15 @@ test('Řetězovka dne v prohlížeči', { skip: !chromium && 'Playwright není n
             // Úvod předchozí odpovědi (začátek řetězu má jen kresbu, ne fotku: karta bez fotky) se vejde do karty bez posouvání
             const fitsCard = async (what) => {
                 const card = await tab.evaluate(() => {
-                    const box = document.getElementById('chain-question').getBoundingClientRect();
+                    const question = document.getElementById('chain-question');
+                    const box = question.getBoundingClientRect();
                     const text = document.querySelector('[data-chain-text]').getBoundingClientRect();
-                    const column = document.querySelector('[data-chain-column]');
-                    return { inside: text.bottom <= box.bottom + 1, column: column ? column.scrollHeight - column.clientHeight : 0 };
+                    const above = document.querySelector('[data-chain-subject], .ret-zprava').getBoundingClientRect();
+                    const photo = document.querySelector('.ret-foto');
+                    return { inside: text.bottom <= box.bottom + 1 && above.top >= box.top - 1, over: question.scrollHeight - question.clientHeight, gap: Math.round(text.top - above.bottom), photo: photo ? Math.round(photo.getBoundingClientRect().bottom - text.top) : 0 };
                 });
-                assert.ok(card.inside && card.column <= 1, `karta ${what}: obsah se nevejde (${JSON.stringify(card)})`);
+                assert.ok(card.inside && card.over <= 1, `karta ${what}: obsah se nevejde (${JSON.stringify(card)})`);
+                assert.ok(card.gap >= 0 && card.photo <= 0, `karta ${what}: fotka nebo zpráva leží přes otázku (${JSON.stringify(card)})`);
             };
             await tab.waitForSelector('#chain-question [data-chain-subject]', { timeout: 15000 });
             await tab.waitForTimeout(300);
@@ -393,6 +508,8 @@ test('Řetězovka dne v prohlížeči', { skip: !chromium && 'Playwright není n
             // Po odpovědi vysvětlení vazby na kartě (s omezeným pohybem jen krátce)
             await tab.waitForSelector('#chain-screen[data-chain-phase="right"] [data-chain-explain]');
             await fitsScreen(tab, `vysvětlení ${tag}`);
+            await audit(tab, `vysvětlení ${tag}`);
+            await strip(tab, `vysvětlení ${tag}`);
             await fitsCard(`vysvětlení ${tag}`);
             await shot(tab, `retezovka-vysvetleni-${tag}`);
             await nextQuestion(tab, 2);
@@ -408,16 +525,32 @@ test('Řetězovka dne v prohlížeči', { skip: !chromium && 'Playwright není n
             await tab.waitForSelector('[data-chain-decide]');
             await fitsScreen(tab, `rozhodnutí ${tag}`);
             await audit(tab, `rozhodnutí ${tag}`);
+            await fitsCard(`rozhodnutí ${tag}`);
             await shot(tab, `retezovka-praska-${tag}`);
             await tab.click('[data-action="chain-giveup"]');
             await tab.waitForSelector('[data-chain-broken]');
+            const marks = await marksOf(tab);
+            assert.deepEqual([markIds(marks, 'right'), markIds(marks, 'wrong')], [[ask.right], [ask.wrong]], 'zvolená odpověď proti správné');
+            await fitsScreen(tab, `přetržení ${tag}`);
+            await audit(tab, `přetržení ${tag}`);
+            await fitsCard(`přetržení ${tag}`);
+            await shot(tab, `retezovka-pretrzeno-${tag}`);
             await tab.click('[data-action="chain-result"]');
             await tab.waitForSelector('#chain-result');
             await tab.waitForTimeout(300);
-            assert.match(await compact(tab, '#chain-result'), /1 bod 1\/7 článků \+2 XP/);
-            await fitsScreen(tab, `výsledek ${tag}`);
+            assert.match(await compact(tab, '#chain-result'), /1 bod 1 ze 7 článků .*\+2 XP/);
+            await fitsResult(tab, `výsledek ${tag}`);
             await audit(tab, `výsledek ${tag}`);
             await shot(tab, `retezovka-vysledek-${tag}`);
+            await tab.evaluate(() => { const main = document.getElementById('app-content'); main.scrollTop = main.scrollHeight; });
+            await tab.waitForTimeout(100);
+            await audit(tab, `konec výsledku ${tag}`);
+            await shot(tab, `retezovka-vysledek-konec-${tag}`);
+            await tab.click('[data-action="chain-step"][data-k="7"]');
+            await tab.waitForSelector('[data-chain-step="7"]');
+            assert.match(await compact(tab, '[data-chain-step="7"]'), /Na tenhle článek už nedošlo\.$/);
+            await fitsDialog(tab, `okno nedohraného článku ${tag}`);
+            await audit(tab, `okno nedohraného článku ${tag}`);
             assert.deepEqual(log.errors, []);
             assert.deepEqual(log.csp, []);
             await context.close();
@@ -433,7 +566,8 @@ test('Řetězovka dne v prohlížeči', { skip: !chromium && 'Playwright není n
         assert.equal(await tab.$('[data-chain-photo]'), null, 'bez fotky');
         assert.equal(await tab.$$eval('[data-action="chain-choice"]', buttons => buttons.length), 4);
         const chain = (await store(tab)).attempt.chain;
-        const intro = await tab.$('[data-chain-intro]') ? await compact(tab, '[data-chain-intro]') : '';
+        assert.ok(await tab.$('#chain-question [data-chain-kind] svg, #chain-question [data-chain-kind] i'), 'místo fotky ikona druhu');
+        const intro = await aboutText(tab);
         assert.ok(!intro.includes(chain.questions[0].to.name), intro);
         const ask = await answers(tab);
         await choose(tab, ask.right);
@@ -474,7 +608,7 @@ test('Řetězovka dne v prohlížeči', { skip: !chromium && 'Playwright není n
         // (začátek je z dat Jídla, další články i z Techniky: témata se načetla)
         assert.equal(chain.start.topic, 'jidlo', 'řetěz začíná jídlem');
         assert.match(chain.questions[0].text, /^Ze které země pochází|^Odkud pochází/);
-        assert.ok((await compact(tab, '[data-chain-path]')).includes(expected.start.name), expected.start.name);
+        assert.equal(await compact(tab, '[data-chain-from]'), expected.start.name);
         // (graf s pestrostí: chain-pestrost.js se načetl a řetěz má i novou vazbu)
         assert.ok(Chain.varietyDay(FOOD_DAY) && await tab.evaluate(() => Boolean(window.MudrlantChainPestrost)));
         assert.ok(expected.questions.some(question => Chain.RELATION_BY_ID.get(question.rel).since === true), 'nová vazba z chain-pestrost.js');
@@ -512,7 +646,7 @@ test('Řetězovka dne v prohlížeči', { skip: !chromium && 'Playwright není n
         assert.deepEqual(db.calls.filter(call => call.name === 'chain_submit').map(call => call.body), [{ for_day: TODAY, links: 2, score: 3, rescued: false }]);
         assert.equal(await compact(tab, '[data-chain-community]'), '2. místo z 41 · celý řetěz dalo 27 % · nejlepší 28 bodů');
         assert.equal((await store(tab)).attempt.synced, true);
-        await fitsScreen(tab, 'výsledek přihlášeného');
+        await fitsResult(tab, 'výsledek přihlášeného');
         await audit(tab, 'výsledek přihlášeného');
         await shot(tab, 'retezovka-vysledek-prihlaseny-360x640-light');
         await tab.click('[data-action="chain-ranking"]');
@@ -540,7 +674,7 @@ test('Řetězovka dne v prohlížeči', { skip: !chromium && 'Playwright není n
         await other.tab.waitForSelector('#dialog-overlay', { state: 'detached' });
         await openChain(other.tab);
         await other.tab.waitForSelector('#chain-result');
-        assert.match(await compact(other.tab, '#chain-result'), /3 body 2\/7 článků/);
+        assert.match(await compact(other.tab, '#chain-result'), /3 body 2 ze 7 článků/);
         assert.equal(db.calls.filter(call => call.name === 'chain_submit').length, 1, 'podruhé se neodesílá');
         await other.context.close();
 
@@ -582,8 +716,9 @@ test('Řetězovka dne v prohlížeči', { skip: !chromium && 'Playwright není n
                 await nextQuestion(tab, n + 1);
             }
         };
-        // Štítek Záchrany s „+1“; běžná Záchrana má přednost
-        await tab.waitForSelector('#chain-question [data-chain-extra="ready"]');
+        // Pod možnostmi je vidět i Záchrana navíc, běžná Záchrana má přednost
+        await tab.waitForSelector('#chain-panel [data-chain-extra="ready"]');
+        assert.equal(await compact(tab, '#chain-panel [data-chain-rescue]'), 'Podrží tě Záchrana a pak i Záchrana navíc');
         await playTo(first);
         let ask = await answers(tab);
         await choose(tab, ask.wrong);
@@ -594,14 +729,16 @@ test('Řetězovka dne v prohlížeči', { skip: !chromium && 'Playwright není n
         ask = await answers(tab);
         await choose(tab, ask.right);
         await nextQuestion(tab, first + 1);
-        assert.match(await compact(tab, '#chain-question [data-chain-rescue="extra"]'), /^Záchrana navíc$/);
+        assert.equal(await compact(tab, '#chain-panel [data-chain-rescue="extra"]'), 'Záchrana je použitá, máš ještě Záchranu navíc');
         await playTo(second);
-        // Druhá chyba: nabídka Záchrany navíc s pečetí
+        // Druhá chyba: nabídka Záchrany navíc s obrázkem pomůcky
         ask = await answers(tab);
         await choose(tab, ask.wrong);
         await tab.waitForSelector('[data-chain-decide-extra]');
-        assert.match(await compact(tab, '[data-chain-decide]'), /Záchrana už je použitá, máš ale pomůcku Záchrana navíc: dostaneš jinou otázku na stejný článek\. Když ji zodpovíš, řetěz drží dál, článek je ale za 0 bodů\. (\+1 )?Použít Záchranu navíc Ukončit řetěz$/);
-        assert.ok(await tab.$('[data-chain-extra-use] .cq-item-seal.cq-item-chain_rescue'), 'pečeť pomůcky');
+        assert.match(await compact(tab, '[data-chain-decide]'), /^Vedle, článek praská Záchrana už je použitá, ale máš Záchranu navíc: dostaneš jinou otázku na stejný článek\. Když ji dáš, řetěz drží, jen bez bodů\./);
+        assert.equal(await compact(tab, '[data-chain-extra-use]'), 'Záchrana navíc dá novou otázku');
+        assert.ok(await tab.$('[data-chain-extra-use] img[src="icons/topics/zachrana-navic.webp"]'), 'obrázek pomůcky');
+        assert.doesNotMatch(await compact(tab, '#chain-screen'), /\+\s?\d|=/, 'žádná rovnice ani +1');
         assert.deepEqual((await store(tab)).attempt.pending, { k: second, chosen: ask.wrong, phase: 'decide', extra: true });
         await fitsScreen(tab, 'nabídka Záchrany navíc (360×640)');
         await audit(tab, 'nabídka Záchrany navíc');
@@ -611,7 +748,7 @@ test('Řetězovka dne v prohlížeči', { skip: !chromium && 'Playwright není n
         await tab.click('[data-action="chain-rescue"]');
         await tab.waitForSelector('#chain-screen[data-chain-phase="ask"]');
         assert.deepEqual(db.calls.filter(call => call.name === 'chain_use_rescue').map(call => call.body), [{ for_day: TODAY }]);
-        assert.match(await compact(tab, '#chain-question'), /Záchrana navíc · za 0 bodů/i);
+        assert.equal(await compact(tab, '[data-chain-place]'), `Článek ${second} ze 7 Záchrana navíc`);
         await fitsScreen(tab, 'otázka Záchrany navíc');
         await audit(tab, 'otázka Záchrany navíc');
         await shot(tab, 'zachrana-navic-otazka-360x640-light');
@@ -620,22 +757,22 @@ test('Řetězovka dne v prohlížeči', { skip: !chromium && 'Playwright není n
         // Další chyba přetrhne (nebo celý řetěz)
         if (second < 7) {
             await nextQuestion(tab, second + 1);
-            assert.match(await compact(tab, '#chain-question [data-chain-rescue]'), /^Záchrana použita$/);
+            assert.equal(await compact(tab, '#chain-panel [data-chain-rescue="used"]'), 'Záchrana je použitá, další chyba řetěz přetrhne');
             ask = await answers(tab);
             await choose(tab, ask.wrong);
             await tab.waitForSelector('[data-chain-broken]');
             await tab.click('[data-action="chain-result"]');
-        }
+        } else await tab.click('#chain-panel [data-action="chain-result"]');
         await tab.waitForSelector('#chain-result');
         const links = second;
         for (let i = 0; i < 100 && !db.calls.some(call => call.name === 'chain_submit'); i++) await tab.waitForTimeout(100);
         assert.deepEqual(db.calls.filter(call => call.name === 'chain_submit').map(call => call.body), [{ for_day: TODAY, links, score: links * (links + 1) / 2 - first - second, rescued: true }]);
-        assert.match(await compact(tab, '#chain-result'), new RegExp(`${links}/7 článků · se dvěma Záchranami`));
+        assert.match(await compact(tab, '#chain-result'), new RegExp(links === 7 ? 'Celý řetěz, dvě Záchrany' : `${links} ze 7 článků, dvě Záchrany`));
         assert.match(await compact(tab, `[data-action="chain-step"][data-k="${second}"]`), /Záchrana navíc$/);
         // Milník Řetězovky: nová Záchrana navíc (oslava)
         await tab.waitForFunction(() => /Nová pomůcka: Záchrana navíc.*Za 10 dohraných Řetězovek dne/.test((document.getElementById('celebration') || {}).textContent || ''), null, { timeout: 15000 });
         await tab.evaluate(() => { const card = document.getElementById('celebration'); if (card) card.remove(); });
-        await fitsScreen(tab, 'výsledek se Záchranou navíc');
+        await fitsResult(tab, 'výsledek se Záchranou navíc');
         await shot(tab, 'zachrana-navic-vysledek-360x640-light');
         assert.deepEqual(log.errors, []);
         assert.deepEqual(log.csp, []);
@@ -674,7 +811,8 @@ test('Řetězovka dne v prohlížeči', { skip: !chromium && 'Playwright není n
         assert.equal(await compact(legacy.tab, '#chain-card'), 'Řetězovka 7 článků');
         await openChain(legacy.tab);
         await nextQuestion(legacy.tab, 1);
-        assert.equal(await legacy.tab.$('#chain-question [data-chain-extra]'), null);
+        assert.equal(await legacy.tab.$('#chain-panel [data-chain-extra]'), null);
+        assert.equal(await compact(legacy.tab, '#chain-panel [data-chain-rescue]'), 'Po chybě tě jednou podrží Záchrana');
         assert.deepEqual(legacy.log.errors, []);
         await legacy.context.close();
     });

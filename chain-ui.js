@@ -10,7 +10,7 @@
     else root.MudrlantChainUi = api;
 })(typeof self !== 'undefined' ? self : this, () => {
     'use strict';
-    // ctx = { ART, LINKS, MAX_SCORE, formatDay, pointsWord, summaryOf, nextLink, currentAsk, iconFor }
+    // ctx = { ART, LINKS, MAX_SCORE, formatDay, pointsWord, summaryOf, nextLink, iconFor }
     const create = (ctx) => {
         const { ART, LINKS, MAX_SCORE, formatDay, pointsWord, summaryOf, nextLink, iconFor } = ctx;
         const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));

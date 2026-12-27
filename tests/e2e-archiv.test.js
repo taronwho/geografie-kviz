@@ -390,6 +390,7 @@ test('Archiv denních her: kalendář, minulé dny všech her, XP se stropem a n
         assert.match(await tab.textContent('#app-content'), /Archiv · 22\. 12\./);
         for (let i = 0; i < 40 && !(await tab.$('#chain-result')); i++) {
             if (await tab.$('[data-action="chain-result"]')) await tab.click('[data-action="chain-result"]');
+            else if (await tab.$('[data-action="chain-next"]')) await tab.click('[data-action="chain-next"]');
             else if (await tab.$('[data-action="chain-giveup"]')) await tab.click('[data-action="chain-giveup"]');
             else if (await tab.$('#chain-options:not(.hidden) [data-action="chain-choice"]:not([disabled])')) await tab.click('#chain-options [data-action="chain-choice"]:not([disabled])');
             await tab.waitForTimeout(400);
@@ -405,7 +406,12 @@ test('Archiv denních her: kalendář, minulé dny všech her, XP se stropem a n
         const archiv = await storage(tab, 'mudrlant.archiv');
         assert.equal(archiv.days['2026-12-22'].chain.xp, gained, 'XP Řetězovky z archivu zapsané v archivu');
         await shot(tab, 'archiv-retezovka-390-tmavy');
-        await assertScreenFits(tab, 'výsledek Řetězovky z archivu 390×780');
+        // Výsledek má celý řetěz pod sebou a posouvá se, tlačítka Archiv a Zpět domů drží dole a jsou vidět hned
+        const bar = await tab.evaluate(() => {
+            const area = document.getElementById('app-content').getBoundingClientRect();
+            return { wide: document.documentElement.scrollWidth - document.documentElement.clientWidth, seen: [...document.querySelectorAll('#chain-result .ret-dole button')].map(button => { const box = button.getBoundingClientRect(); const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2); return box.bottom <= area.bottom + 1 && Boolean(hit && button.contains(hit)); }) };
+        });
+        assert.deepEqual(bar, { wide: 0, seen: [true, true] }, 'výsledek Řetězovky z archivu 390×780: hlavní tlačítka jsou vidět');
         await tab.click('[data-action="archiv-back"]');
         await tab.waitForSelector('[data-archiv-pick="2026-12-22"]');
         assert.match(await tab.getAttribute('[data-archiv-play="chain"]', 'aria-label'), /V archivu/);

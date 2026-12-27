@@ -7,7 +7,7 @@
     else root.MudrlantChainVysledekUi = api;
 })(typeof self !== 'undefined' ? self : this, () => {
     'use strict';
-    // ctx = { ui (chain-ui.js), ART, LINKS, KIND_LABEL, formatDay, pointsWord, linksWord, playersWord, summaryOf, poseFor, triangle, Medaile }
+    // ctx = { ui (chain-ui.js), ART, LINKS, KIND_LABEL, formatDay, pointsWord, linksWord, playersWord, summaryOf, poseFor, triangle, iconFor, Medaile }
     const create = (ctx) => {
         const { ui, ART, LINKS, KIND_LABEL, formatDay, pointsWord, linksWord, playersWord, summaryOf, poseFor, triangle, Medaile } = ctx;
         const { esc, icon, PRIMARY, SECONDARY, linkHtml, stripStates, attemptStrip, sceneHtml } = ui;

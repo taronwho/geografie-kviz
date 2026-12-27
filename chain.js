@@ -16,7 +16,8 @@
 // úrovních, začátek nejdřív ze skupiny dne, nejvýš dvě životopisné vazby, střídání malých skupin uzlů po dnech a žádná otázka, na kterou odpověď
 // plyne z příbuzenské vazby v řetězu. Dřívější dny staví graf i řetěz beze změny (buildGraph s options.variety === false, tests/chain-v3-snapshot.json).
 // U otázky je fotka a krátký zakrytý úvod z Wikipedie o předchozí odpovědi (app.js chainSubject, bez sítě se hraje bez nich), po odpovědi
-// jednovětné vysvětlení vazby. Čistá logika bez DOMu a sítě (graf, řetěz, body, uložený stav, sdílení) a vykreslení obrazovek jako HTML;
+// jednovětné vysvětlení vazby. Tady je logika bez DOMu a sítě (graf, řetěz, body, uložený stav, sdílení) a ovladač obrazovek, jejich HTML
+// skládají chain-ui.js a chain-vysledek-ui.js (docs/sovicka/142-retezovka-vzhled.md);
 // app.js napojí data témat (loadTopic), server (social.js, blok „21: Řetězovka“ v supabase/schema.sql) a klepnutí.
 // Od CALENDAR_FROM (a v cvičné řetězovce) má graf i doplnění úzkých míst z chain-doplneni.js (stavby ve městech a malých státech, olympijští
 // vítězové, směr výtvarného díla) a řetěz dne bere semínko z kalendáře (data/retezovka-kalendar.json, scripts/build-retezovka-kalendar.mjs):
