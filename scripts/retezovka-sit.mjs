@@ -131,7 +131,7 @@ type('chutna', { l: 'postava', r: '?jidlo', domain: 'jidlo', fwd: a => `Co k jí
 type('material', { l: '?misto', r: 'material', domain: 'veda', fwd: a => `Z čeho je hlavně ${a.name}?`, rev: b => `Co z toho je hlavně ${b.made}?`, why: (a, b) => `${a.name}: hlavním materiálem je ${b.mid}.` });
 type('telocast', { l: '?postava', r: 'pojem', domain: 'veda', fwd: a => `Která část těla patří k proslulosti jména ${a.name}?`, rev: b => `Které jméno proslavila část těla ${b.mid}?`, why: (a, b) => `Ke jménu ${a.name} patří ${b.mid}.` });
 type('postavamisto', { l: '?postava', r: '?misto', domain: 'mytologie', fwd: a => `Které místo patří ke jménu ${a.name}?`, rev: b => `Které jméno patří k místu ${b.name}?`, why: (a, b) => `Ke jménu ${a.name} patří ${b.name}.` });
-type('tezba', { l: '?mesto', r: 'prvek', domain: 'veda', fwd: a => `Kterou surovinou proslula těžba ${a.in}?`, rev: b => `Které místo proslavila těžba, při které se dobývá ${b.mid}?`, why: (a, b) => `Těžba ${a.in} proslula surovinou jménem ${b.mid}.` });
+type('tezba', { l: '?mesto', r: 'prvek', domain: 'veda', fwd: a => `Kterou surovinou proslula těžba ${a.in}?`, rev: b => `Které místo proslavila těžba ${b.gen}?`, why: (a, b) => `Těžba ${b.gen} ${a.in} je pojem.` });
 type('logo', { l: '?firma', r: '?zvire', domain: 'technika', fwd: a => `Co má ve znaku nebo v logu značka ${a.name}?`, rev: b => `Která značka má ve znaku nebo v logu motiv: ${b.mid}?`, why: (a, b) => `Znak nebo logo značky ${a.name}: ${b.mid}.` });
 type('klubsport', { l: 'sport', r: '?klub', domain: 'sport', fwd: a => `Který tým hraje ${a.mid}?`, rev: b => `Který sport hraje tým ${b.name}?`, why: (a, b) => `Tým ${b.name} hraje ${a.mid}.` });
 type('rekastavba', { l: 'reka', r: '?misto', domain: 'architektura', fwd: a => `Co z toho stojí u řeky ${a.name}?`, rev: b => `U které řeky stojí ${b.name}?`, why: (a, b) => `${b.name} stojí u řeky ${a.name}.` });
@@ -235,6 +235,10 @@ const describe = (domain, l, extra = {}) => ({ l, r: 'popis', domain, fwd: a => 
 const PROPER = /^(?:Jupiter|Kolumb|Magalh|Drák|Ginger|Oválná|Baker|Agent|Anglie|Atlantik|Asie|Slunc|Marie|Bohem|Nil |Nobel|Měsíc|Ježíš|Otcové poutníci|K \+|„|\d|[A-Z][a-z]+ova |[A-ZŠČŘŽÁÉÍÓÚ]{2})/u;
 const lowerPhrase = (text) => (PROPER.test(text) || /^\p{Lu}\p{Ll}+ (?:a )?\p{Lu}/u.test(text) || /^(?:Ken|Peter|Manka|Jiřík|Maruška|Holena|Bača|Plaváček|Jeskyňky|Nessie|Kryptonit|Gotham|Robin|Bobík|Myšpulín|Pinďa|Fifinka|Asgard|Menhir|Vicodin|Big Mac|Whopper|Frappuccino|Vodník|Polednice|Krakonoš|Petr|Čmelda|Ája)/u.test(text) ? text : lower(text));
 type('mytus', describe('mytologie', '?postava'));
+// Krátká nápověda ke známé věci (okruh má otázka podle té věci, retezovka-plan.mjs)
+const TO_WHICH = { osoba: 'Ke kterému jménu', postava: 'Ke které postavě', film: 'Ke kterému filmu', serial: 'Ke kterému seriálu', kniha: 'Ke kterému literárnímu dílu', skladba: 'Ke které skladbě', kapela: 'Ke které kapele', misto: 'Ke kterému místu', hora: 'Ke kterému místu',
+    pohori: 'Ke kterému pohoří', ostrov: 'Ke kterému ostrovu', udalost: 'Ke které události', jidlo: 'Ke kterému jídlu nebo pití', dilo: 'Ke kterému uměleckému dílu', zvire: 'Ke kterému zvířeti', klub: 'Ke kterému klubu', firma: 'Ke které značce' };
+type('napoveda', describe('historie', '?osoba', { fwd: a => `Co z toho patří ${a.kind === 'osoba' ? `ke jménu ${a.name}` : a.kind === 'postava' ? `k postavě jménem ${a.name}` : `k heslu ${q(a.name)}`}?`, rev: (b, a) => `${TO_WHICH[a.kind] || 'K čemu'} patří ${q(b.name)}?` }));
 type('svatek', describe('mytologie', '?pojem'));
 type('popis', describe('veda', '?misto'));
 type('vesmir', describe('veda', 'teleso', { fwd: a => `Co platí o tělese ${a.name}?`, rev: b => `O kterém vesmírném tělese platí ${q(b.name)}?` }));
@@ -300,10 +304,12 @@ const ALIAS_TYPES = { animak: 'filmpostava', bond: 'role' };
 
 // --- Čtení souborů ---
 const strip = (text) => text.replace(/\{[^}]*\}/g, '').trim();
-export const readNet = (dir = DIR) => {
+export // Tyto soubory se čtou až po ostatních: jen přidávají vazby k věcem, které už jinde jsou
+const LAST = ['mosty.txt', 'napovedy.txt'];
+const readNet = (dir = DIR) => {
     const forms = {};
     const rows = [];
-    for (const file of fs.readdirSync(dir).filter(name => name.endsWith('.txt')).sort()) {
+    for (const file of fs.readdirSync(dir).filter(name => name.endsWith('.txt')).sort((a, b) => LAST.indexOf(a) - LAST.indexOf(b) || (a < b ? -1 : 1))) {
         let section = null;
         fs.readFileSync(path.join(dir, file), 'utf8').split('\n').forEach((line, index) => {
             const at = `${file}:${index + 1}`;
@@ -395,7 +401,7 @@ export const buildNet = ({ rows, forms } = readNet(), data = loadData()) => {
         const place = (forms.mista || {})[`${name}@${kind}`] || (forms.mista || {})[name];
         if (place && !node.in) node.in = place;
         if (kind === 'jazyk') node.adv = { Řečtina: 'řecky', Čeština: 'česky', Němčina: 'německy', Francouzština: 'francouzsky', Latina: 'latinsky', Hebrejština: 'hebrejsky' }[name] || lower(name).replace(/ština$/, 'sky').replace(/čtina$/, 'cky').replace(/ctina$/, 'cky');
-        if (kind === 'surovina') node.gen = (forms.zceho || {})[name];
+        if (['surovina', 'prvek', 'material'].includes(kind)) node.gen = (forms.zceho || {})[name];
         if ((forms.vyrobeno || {})[name]) node.made = forms.vyrobeno[name];
         if (kind === 'leta') { const decade = Number((/^\d{4}/.exec(name) || [])[0]); node.name = decade >= 2000 ? `Léta ${decade} až ${decade + 9}` : `${decade % 100}. léta 20. století`; node.mid = lower(node.name); node.when = decade >= 2000 ? `v letech ${decade} až ${decade + 9}` : `${[20, 30, 40].includes(decade % 100) ? 've' : 'v'} ${decade % 100}. letech 20. století`; node.decade = decade; }
         if (kind === 'stoleti') { const number = parseInt(name, 10); node.when = `${[2, 3, 4, 12, 13, 14].includes(number) || number >= 20 ? 've' : 'v'} ${name}`; node.from = `${[2, 3, 4, 6, 7, 12, 13, 14, 16, 17, 20, 21].includes(number) ? 'ze' : 'z'} ${name}`; }

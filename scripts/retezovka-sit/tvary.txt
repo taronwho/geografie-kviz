@@ -1,5 +1,17 @@
 // Tvary jmen, zobrazované názvy a rody. Nejsou to vazby.
 ## mista
+Jáchymov = v Jáchymově
+Příbram = v Příbrami
+Humpolec = v Humpolci
+Nošovice = v Nošovicích
+Vizovice = ve Vizovicích
+Krnov = v Krnově
+Velké Popovice = ve Velkých Popovicích
+Kolín = v Kolíně
+Kunovice = v Kunovicích
+Vodňany = ve Vodňanech
+Strakonice = ve Strakonicích
+Atlantský oceán = v Atlantském oceánu
 Most = v Mostě
 Sierra Leone = v Sieře Leone
 Transylvánie = v Transylvánii
@@ -583,6 +595,13 @@ Sam Worthington = narození v Anglii
 Russell Crowe = narození na Novém Zélandu
 Fritz Lang = narození ve Vídni, filmy v Německu a USA
 ## zceho
+Stříbro = stříbra
+Zlato = zlata
+Uran = uranu
+Měď = mědi
+Diamant = diamantů
+Ropa = ropy
+Uhlí = uhlí
 Rýže = rýže
 Brambory = brambor
 Kukuřice = kukuřice

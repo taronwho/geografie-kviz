@@ -26,7 +26,9 @@ const isGroup = (node) => { if (node.group === undefined) node.group = node.edge
 export const isHub = (node) => HUB_KINDS.has(node.kind) || isGroup(node);
 export const restOf = (node) => (node.geo ? PLACE_REST : HUB_KINDS.has(node.kind) ? HUB_REST : isGroup(node) ? GROUP_REST : NODE_REST);
 
-const GENERAL = new Set(['osobazeme', 'obor', 'stoleti', 'psaljazyk']);
+const GENERAL = new Set(['osobazeme', 'obor', 'stoleti', 'psaljazyk', 'napoveda', 'osobamesto', 'telocast', 'chutna']);
+// Země, obor, století a rodné město osoby otázku z okruhu odvádějí jinam: nepočítají se do řady otázek ze stejného okruhu
+const BRIDGE = new Set(['osobazeme', 'obor', 'stoleti', 'osobamesto']);
 const personDomain = (node) => { for (const edge of node.edges) if (!GENERAL.has(edge.type)) return TYPES[edge.type].domain; return 'historie'; };
 
 export const createPlanner = (builder, { seed = 'hotove' } = {}) => {
@@ -39,8 +41,8 @@ export const createPlanner = (builder, { seed = 'hotove' } = {}) => {
         const ba = builder.canAsk(edge, false);
         if (!ab && !ba) continue;
         const info = TYPES[edge.type];
-        const shared = { edge, type: edge.type, level: base(edge), pair: pairId(edge.a, edge.b), hub: Boolean(info.hub), expert: Boolean(info.expert), origin: Boolean(info.origin),
-            domain: ['osobazeme', 'obor'].includes(edge.type) ? personDomain(edge.b) : info.domain };
+        const shared = { edge, type: edge.type, level: base(edge), pair: pairId(edge.a, edge.b), hub: Boolean(info.hub), expert: Boolean(info.expert), origin: Boolean(info.origin), bridge: BRIDGE.has(edge.type),
+            domain: ['osobazeme', 'obor'].includes(edge.type) ? personDomain(edge.b) : edge.type === 'napoveda' ? personDomain(edge.a) : info.domain };
         for (const [node, other, out, into] of [[edge.a, edge.b, ab, ba], [edge.b, edge.a, ba, ab]]) {
             if (!around.has(node)) around.set(node, []);
             around.get(node).push({ ...shared, from: node, other, out, into });
@@ -135,10 +137,10 @@ export const createPlanner = (builder, { seed = 'hotove' } = {}) => {
                 if (link.hub) hubs += 1;
                 if (link.origin) origins += 1;
                 if (link.expert) experts += 1;
-                if (link.domain === entry.domain) domain += 1;
+                if (link.domain === entry.domain && !link.bridge) domain += 1;
                 if (i && links[i - 1].type === link.type) runs += 1;
             }
-            if (sameType >= 2 || domain >= 3 || (entry.domain === 'zemepis' && domain)) return false;
+            if (sameType >= 2 || (domain >= 3 && !entry.bridge) || (entry.domain === 'zemepis' && domain)) return false;
             if (entry.hub && hubs >= 2) return false;
             if (entry.origin && origins >= 2) return false;
             if (entry.expert && (k < 6 || experts)) return false;
@@ -147,7 +149,7 @@ export const createPlanner = (builder, { seed = 'hotove' } = {}) => {
             const next = first ? links[1] : links[links.length - 2];
             // Stejný druh otázky hned za sebou nejvýš jednou v řetězu, tři články ze stejného okruhu za sebou nikdy
             if (near && near.type === entry.type && (entry.expert || runs)) return false;
-            if (near && next && near.domain === entry.domain && next.domain === entry.domain) return false;
+            if (near && next && !entry.bridge && !near.bridge && !next.bridge && near.domain === entry.domain && next.domain === entry.domain) return false;
             // Věc spojená s uzlem o dva dál by se dala uhodnout z cesty, stejně tak odpověď, jejíž jméno už v cestě je. U země, města a jiných
             // rozcestníků to nevadí: nesprávné možnosti se k nim berou také spojené (viz „also“ v question)
             const two = first ? seen[1] : seen[seen.length - 2];
