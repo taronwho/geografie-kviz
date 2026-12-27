@@ -192,6 +192,9 @@ Všechno popsané v oddílu 1 je nasazené a otestované. Poslední týden přib
   Zároveň opravené odesílání výsledku Vah do pořadí dne v `social.js` (dřív se poslalo jako Řazení s oříznutou hodnotou).
 - **Jména tvorů podle druhu** (20. 12. 2026, `nest-jmeno.js`): sovy sový seznam, ptáci a plazi podle rodu, super tvorové vlastní, kostka Jiné jméno.
 - **Oči 9 vzácných ptáků** (20. 12. 2026): mrkání skokem místo prolnutí (nic neprosvítá), pootevřené oko z profilu celé (`WINK_MAIN_EYE` v `scripts/hnizdo-art.py`).
+- **Přehled dne** (27. 12. 2026, `docs/sovicka/145-prehled-dne.md`). Po dohrání všech her dne je na Dnes tlačítko: okno s výsledkem a místem
+  v každé hře a obrázek 1080 × 1920 ke sdílení. Řádky a medaile `prehled-dne.js`, okno `prehled-dne-ui.js`, kresba `share-card-den.js`, data
+  z her dává `prehledSources` v `app.js`. Nová hra dne = řádek v `OWN` a v `ORDER`, u pořadí i v `boardOf`.
 - **Hra Váhy** (schéma 87, 20. 12. 2026, `docs/sovicka/64-vahy.md`, obrázky `docs/obrazky/81-vahy.md`). Na levé misce královské závaží
   s jednou věcí (cíl, třeba Německo a jeho počet obyvatel, číslo skryté), hráč přetahuje na pravou misku závaží s nápisy (jiné státy)
   a snaží se o co nejpřesnější součet. Tři zkušební zvážení ukážou jen náklon (podle rozdílu, skoro stejně = zachvění), hodnotí se jen

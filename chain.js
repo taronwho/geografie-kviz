@@ -2403,6 +2403,8 @@
             if (entry.done) return { status: 'done', summary, rank: entry.rank ? entry.rank.rank : null };
             return { status: entry.results.length || entry.pending ? 'progress' : 'new', step: nextLink(entry) };
         };
+        // Pro Přehled dne: dnešní stav i s články řetězu (jen z pokusu v tomto zařízení)
+        const dayView = () => { const entry = todayAttempt(); return { ...homeView(), states: entry && entry.done ? stripStates(entry, { phase: 'result' }) : null }; };
         const homeTileHtml = () => {
             const view = homeView();
             const tile = homeTile({ ...view, extra: view.status !== 'done' && extraHeld() });
@@ -2878,7 +2880,7 @@
             'chain-ranking': () => openRanking(),
             'chain-login': () => { if (deps.startLogin) deps.startLogin(); }
         };
-        return { actions, homeTile: homeTileHtml, paintTile, refresh, open, openArchive, place, leave, back, 
+        return { actions, homeTile: homeTileHtml, dayView, paintTile, refresh, open, openArchive, place, leave, back, 
             // Hraje se i po poslední odpovědi a při dohrání nanečisto: oslavy (úroveň, odznak) počkají na výsledek
             isPlaying: () => Boolean(attempt && deps.getScreen() === 'chain' && (!attempt.done || deps.appContent.querySelector('#chain-screen'))) };
     };
