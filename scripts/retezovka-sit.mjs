@@ -105,7 +105,7 @@ type('tvurce', { l: 'osoba', r: 'postava', domain: 'literatura', fwd: a => `Kter
 type('rezie', { l: 'osoba', r: 'film', domain: 'film', fwd: a => `Který film ${a.v('natočil')} ${a.name}?`, rev: b => `Kdo natočil film ${b.name}?`, why: (a, b) => `Film ${b.name}${b.year ? ` z roku ${b.year}` : ''} ${a.v('natočil')} ${a.name}.` });
 type('filmherec', { l: 'film', r: 'osoba', domain: 'film', fwd: (a, b, e) => (e.main ? `Kdo hrál hlavní roli ve filmu ${a.name}?` : `Kdo hrál jednu z hlavních rolí ve filmu ${a.name}?`), rev: (b, a, e) => `Ve kterém filmu ${b.v('hrál')} ${e.main ? 'hlavní roli' : 'jednu z hlavních rolí'} ${b.name}?`, why: (a, b, e) => `Ve filmu ${a.name}${a.year ? ` (${a.year})` : ''} ${b.v('hrál')} ${b.name}${e.role ? `, role: ${e.role}` : ''}.` });
 type('filmpostava', { l: 'film', r: 'postava', domain: 'film', fwd: a => `Která postava vystupuje ve filmu ${a.name}?`, rev: b => `Do kterého filmu patří ${b.name}?`, why: (a, b, e) => `${b.name} patří do filmu ${a.name}${a.year ? ` z roku ${a.year}` : ''}${e.actor ? `, v této roli: ${e.actor}` : ''}.` });
-type('role', { l: 'postava', r: 'osoba', domain: 'film', fwd: (a, b, e) => (e.film ? `Kdo hrál ve filmu ${e.film} postavu jménem ${a.name}?` : `Kdo hrál postavu jménem ${a.name}?`), rev: b => `Kterou postavu ${b.v('hrál')} ${b.name}?`, why: (a, b, e) => (e.film ? `Ve filmu ${e.film} ${b.v('hrál')} postavu jménem ${a.name} ${b.name}.` : `Postavu jménem ${a.name} ${b.v('hrál')} ${b.name}.`) });
+type('role', { l: 'postava', r: 'osoba', domain: 'film', fwd: (a, b, e) => (e.film === a.name ? `Kdo hrál hlavní roli ve filmu ${e.film}?` : e.film ? `Kdo hrál ve filmu ${e.film} postavu jménem ${a.name}?` : `Kdo hrál postavu jménem ${a.name}?`), rev: b => `Kterou postavu ${b.v('hrál')} ${b.name}?`, why: (a, b, e) => (e.film === a.name ? `Ve filmu ${e.film} ${b.v('hrál')} hlavní roli ${b.name}.` : e.film ? `Ve filmu ${e.film} ${b.v('hrál')} ${b.name} postavu jménem ${a.name}.` : `Postavu jménem ${a.name} ${b.v('hrál')} ${b.name}.`) });
 type('serialpostava', { l: 'serial', r: 'postava', domain: 'film', fwd: a => `Která postava patří do seriálu ${a.name}?`, rev: b => `Do kterého seriálu patří ${b.name}?`, why: (a, b) => `${b.name} patří do seriálu ${a.name}${a.year ? `, který se začal vysílat roku ${a.year}` : ''}.` });
 type('predloha', { l: 'osoba', r: 'film', domain: 'literatura', hard: 0.25, fwd: a => `Který film vznikl podle ${a.sex === 'f' ? 'knihy, kterou napsala' : 'knihy, kterou napsal'} ${a.name}?`, rev: b => `Kdo napsal předlohu filmu ${b.name}?`, why: (a, b) => `Film ${b.name}${b.year ? ` z roku ${b.year}` : ''} vznikl podle předlohy, kterou ${a.v('napsal')} ${a.name}.` });
 type('dej', { l: '?mesto', r: '?kniha', domain: 'literatura', fwd: a => `Který příběh se odehrává ${a.in}?`, rev: b => `Kde se odehrává ${b.kind === 'film' ? 'film' : b.kind === 'skladba' ? 'opera' : b.kind === 'serial' ? 'seriál' : 'příběh'} ${b.name}?`, why: (a, b) => `${b.kind === 'film' ? 'Film' : b.kind === 'skladba' ? 'Opera' : b.kind === 'serial' ? 'Seriál' : 'Příběh'} ${b.name} se odehrává ${a.in}.` });
@@ -142,7 +142,7 @@ type('protivnik', mate('literatura', a => `Kdo stojí proti postavě jménem ${a
 type('kamarad', mate('literatura', a => `Kdo tvoří nerozlučnou dvojici s postavou jménem ${a.name}?`, (a, b) => `${a.name} a ${b.name} k sobě patří.`));
 type('mytpar', mate('mytologie', a => `Kdo tvoří v mytologii pár s postavou jménem ${a.name}?`, (a, b) => `${a.name} a ${b.name}: pár z mytologie.`));
 type('vynalezzeme', { l: 'zeme', r: '?popis', domain: 'technika', fwd: a => `Který vynález nebo výrobek pochází ${a.from}?`, rev: b => `Ze které země pochází ${work(b)}?`, why: (a, b) => `${upWork(b)} pochází ${a.from}.` });
-type('zaklad', { l: 'surovina', r: 'jidlo', domain: 'jidlo', fwd: a => `Co z toho se dělá hlavně z ${a.gen}?`, rev: b => `Která surovina je hlavní v receptu ${q(b.mid)}?`, why: (a, b) => `Recept ${q(b.name)} se dělá hlavně z ${a.gen}.` });
+type('zaklad', { l: 'surovina', r: 'jidlo', domain: 'jidlo', fwd: a => `Co z toho se dělá hlavně z ${a.gen}?`, rev: b => `Která surovina je hlavní v receptu ${q(b.mid)}?`, why: (a, b) => `${b.name}: základ je z ${a.gen}.` });
 // Jméno s letopočty: Karel Čapek (1890 až 1938), Ivan Lendl (* 1960)
 const who = (node) => `${node.name}${node.born && node.died ? ` (${node.born} až ${node.died})` : node.born ? ` (* ${node.born})` : ''}`;
 const show = (node) => (node.kind === 'serial' ? 'seriál' : 'film');
@@ -394,7 +394,7 @@ export const buildNet = ({ rows, forms } = readNet(), data = loadData()) => {
         const f = (found && found.f) || {};
         const node = { id, key: name, name: shown, kind, icon, cz: Boolean(cz) || Boolean(found && found.cz), sex, phrase: Boolean(info.phrase), geo: Boolean(info.geo), known: found ? (found.k ? 1 : 0) : -1, edges: [], item: found, topic,
             mid: info.common ? midOf(shown, (forms.velka || {})[name]) : shown, v: (word) => verb(sex, word) };
-        const year = Number(f.year || (kind === 'kapela' || kind === 'firma' ? f.from : 0));
+        const year = Number(((forms.rokvzniku || {})[name]) || f.year || (kind === 'kapela' || kind === 'firma' ? f.from : 0));
         if (year > 1000 && !f.ya && !(kind === 'kapela' && (forms.bezroku || {})[name])) { node.year = year; node.yearText = String(year); }
         if (f.born && f.born > 1000) node.born = f.born;
         if (f.died && f.died > 1000) node.died = f.died;
@@ -499,6 +499,7 @@ export const buildNet = ({ rows, forms } = readNet(), data = loadData()) => {
         const own = by[node.key];
         if (own ? own === '-' : fields.size !== 1) continue;
         const field = own || [...fields][0];
+        for (const extra of String((forms.obortaky || {})[node.key] || '').split(', ')) if (extra) fields.add(extra);
         if (!OBORY.has(field)) continue;
         addEdge('obor', makeNode(field, 'obor', false), node, { cz: node.cz, mark: edges.some(edge => (edge.a === node || edge.b === node) && edge.level === 1 && !edge.truth) ? '*' : '', note: '', at: 'data' }, { derived: true });
     }

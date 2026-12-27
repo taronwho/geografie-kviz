@@ -1,0 +1,56 @@
+## 141. Řetězovka: řetězy ze známých věcí, předem sestavené (platí od 30. 12. 2026)
+
+Revize výběru řetězů: dřívější generátor skládal řetěz z celých dat témat, a tak se ptal na města úmrtí, učitele a žáky, účast v bitvách nebo na
+osobnosti, které zná málokdo. Obtížnost se den ode dne hodně lišila a otázka Záchrany bývala těžší než ta původní. Od 30. 12. 2026 (`FROM`)
+jsou řetězy dne sestavené předem z ruční sítě známých věcí. **Dny před tím se nemění**, archiv je dál skládá stejným kódem jako dřív.
+Body, milníky, série, Záchrana, ukládání i databáze zůstaly, vzhled popisuje oddíl 142.
+
+### Co kde je
+
+| Soubor | K čemu je |
+|---|---|
+| `scripts/retezovka-sit/*.txt` | ruční síť: věci a vazby mezi nimi po okruzích, `tvary.txt` skloňování a výjimky |
+| `scripts/retezovka-sit.mjs` | čtení sítě a typy vazeb (`TYPES`): otázka v obou směrech a věta, čím spolu věci souvisejí |
+| `scripts/retezovka-plan.mjs` | plánovač: cesty na všechny dny, rozestupy, pestrost, obtížnost cesty |
+| `scripts/build-retezovka-hotove.mjs` | nesprávné možnosti, Záchrana, kontrola správnosti, zápis souborů |
+| `data/retezovka/<rok>-<měsíc>.json`, `cvicna.json` | hotové řetězy dne po měsících a cvičné řetězy |
+| `chain-hotove.js` | zápis a čtení souborů (`MudrlantChainHotove`), společné pro telefon i skript |
+| `tests/chain-hotove.test.js` | hlídá všechno níž na všech uložených řetězech |
+
+`chain.js` v den od `FROM` jen přečte řetěz ze souboru (`readyChain`), tvar článku pro obrazovku je stejný jako dřív. Řetěz uložený na serveru má
+dál přednost. Cvičná řetězovka bere řetězy ze stejné sítě (`cvicna.json`), dvojice z nich se v nejbližších dnech neobjeví jako řetěz dne.
+Bez internetu a bez uloženého měsíce se ukáže stejná hláška jako dosud.
+
+Service worker ukládá předem jen tento a příští měsíc (`CHAIN_MONTHS` v `sw.js`), od 22. dne v měsíci si hra další měsíc stáhne sama.
+Texty v souborech jsou zapsané záměnou písmen (každý soubor jinou), ať pohled do souboru neprozradí odpovědi dalších dnů. Není to šifra,
+stejně jako u ostatních denních her, které odpovědi počítají přímo v telefonu.
+
+### Pravidla pro řetězy
+
+- Každá věc i každá možnost je ze seznamu známých věcí. Vazba má úroveň: `*` zná skoro každý, bez značky střední, `!` těžší.
+- Začátek a první dva články jsou vždy lehké, články 3 až 5 střední, 6 a 7 těžší, ale fér (`LIMITS`). Odborná vazba (sloh, olympiáda)
+  je nejvýš jedna na řetěz a jen v článcích 6 a 7.
+- Zrušené vazby: učitel a žák, účast v bitvě, město úmrtí, město narození u méně známých, sloh tam a zpět.
+- Obor nebo sport osoby se neptá hned po otázce, která ho prozradila (kdo režíroval, kdo hrál), kromě prvních dvou článků.
+- Řetěz má věci aspoň ze čtyř okruhů. Dvojice se vrací nejdřív za rok, věc za 40 dní, skupina (žánr, nástroj) za 12, obor a století za 7,
+  země a velké město za 6 dní, vždycky s jinou dvojicí (`PAIR_REST`, `NODE_REST`, `GROUP_REST`, `HUB_REST`, `PLACE_REST`).
+- Čísla obtížnosti článku: úroveň vazby, její typ a jak blízké jsou nesprávné možnosti. Součet za den má být kolem `TARGET`,
+  test hlídá rozptyl.
+- Na začátku řetězu jsou nesprávné možnosti zjevně jiné, na konci co nejpodobnější (`NEARNESS`, `HOME`: česká věc mezi českými).
+
+### Správnost
+
+- Nesprávná možnost nesmí být s ničím z otázky spojená v ruční síti (včetně pravd se značkou `+`, které se samy neptají) ani v datech témat
+  (text údajů o osobě, filmu, místu). Sporná možnost se vynechá, a když nezbudou aspoň čtyři jisté, vazba se neptá.
+- Název nebo vysvětlení nesmí prozradit odpověď ani věci dalších článků, rok v závorce se vynechá před otázkou na století nebo desetiletí.
+- **Záchrana** je uložená předem u každého článku: jiný typ otázky, ne těžší než původní. Buď se ptá na stejnou odpověď (dvě až tři původní
+  možnosti a nové), nebo na jinou věc.
+
+### Jak se síť upravuje
+
+1. Oprava nebo nová vazba se zapíše do `scripts/retezovka-sit/`. Řádek je `Levá věc = *položka; položka; !položka; +pravda jen na hlídání {poznámka}`
+   pod nadpisem s typem vazby. Věc s víc významy má druh za zavináčem (`Bídníci@film`).
+2. `node scripts/build-retezovka-hotove.mjs` soubory přegeneruje. Odehrané dny se nezmění nikdy, budoucí den zůstane, dokud v síti platí,
+   a změní se jen dotčené dny. `MOZNOSTI=1` vybere u budoucích dnů znovu nesprávné možnosti, `ZNOVU=1` naplánuje budoucí dny celé znovu.
+3. `--vypis složka` přidá čitelný výpis na kontrolu očima. Patří mimo repozitář (repozitář je veřejný a výpis prozrazuje budoucí dny).
+4. Řetězy končí 29. 12. 2028 (`LAST`). Prodloužení: posunout `LAST` v `chain-hotove.js` a `DAYS` ve skriptu, spustit skript.

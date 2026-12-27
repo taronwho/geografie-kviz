@@ -503,6 +503,7 @@ Burákové máslo = *Pomazánka z arašídů
 Donut = *Americká kobliha s dírou
 Vafle = *Těsto s mřížkou
 Eidam = *Sýr na smažák
+Camembert = +Sýr na smažák
 Kofola@jidlo = *Československá odpověď na kolu
 Surströmming = *Zapáchající sleď z plechovky
 Vaječný koňak = *Žlutý vánoční likér

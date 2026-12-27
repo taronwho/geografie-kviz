@@ -47,7 +47,7 @@ Uherský Brod = *Jan Amos Komenský
 Jeseník = *Vincenz Priessnitz
 Teplice = +Ludwig van Beethoven
 ## akcemesto cz
-Karlovy Vary = *Mezinárodní filmový festival
+Karlovy Vary = *Filmový festival s Křišťálovým glóbem
 Zlín = *Festival filmů pro děti
 Ostrava = *Colours of Ostrava
 Uherské Hradiště = *Letní filmová škola; *Slavnosti vína

@@ -85,7 +85,7 @@ Lobkovický palác na Pražském hradě = Senoseč
 Treťjakovská galerie = Černý čtverec na bílém pozadí
 ## sochar
 Michelangelo Buonarroti = *David; *Pieta; Mojžíš@socha
-Auguste Rodin = *Myslitel; *Polibek@socha; Občané z Calais
+Auguste Rodin = *Myslitel; +Polibek@socha; Občané z Calais
 Frédéric Auguste Bartholdi = *Socha Svobody
 Alberto Giacometti = Kráčející muž
 Gian Lorenzo Bernini = Apollón a Dafné; *Kolonáda na Svatopetrském náměstí

@@ -2,6 +2,7 @@
 // data/retezovka/<rok>-<měsíc>.json, cvičné řetězy do data/retezovka/cvicna.json (zápis chain-hotove.js). Telefon řetěz jen přečte.
 //   node scripts/build-retezovka-hotove.mjs                  postaví a uloží, trvá asi dvě minuty
 //   node scripts/build-retezovka-hotove.mjs --vypis složka   navíc zapíše čitelný výpis dny.md a cvicna.md do složky (jen ke čtení, mimo repozitář)
+//   MOZNOSTI=1 node scripts/build-retezovka-hotove.mjs       nechá uložené cesty a vybere k nim znovu nesprávné možnosti
 //   ZNOVU=1 node scripts/build-retezovka-hotove.mjs          nepřevezme uložené budoucí dny a naplánuje je znovu
 // Dny do dneška včetně zůstanou přesně tak, jak jsou uložené (někdo je už hrál). Budoucí uložený den se zachová, dokud jeho vazby v síti platí:
 // texty se jen obnoví podle šablon a nesprávné možnosti se vymění, když přestaly být jistě špatně. Oprava sítě tak změní jen dotčené dny.
@@ -22,7 +23,10 @@ export const DAYS = Math.round((Date.parse(LAST) - Date.parse(FROM)) / 86400000)
 export const PRACTICE = 120;
 // Obtížnost dne: součet za sedm otázek (úroveň vazby, přirážka typu a podobnost možností) má být co nejblíž této hodnotě
 export const TARGET = 13.4;
-const BIAS = [1, 0.5, 0, 1.6];
+const BIAS = [1, 0.6, 0.3, 1.6];
+// Podobnost nesprávných možností podle článku: na začátku ať jsou zjevně jiné, na konci co nejbližší (a česká věc mezi českými)
+const NEARNESS = [0.4, 0.7, 1, 1.1, 1.3, 1.5, 1.6];
+const HOME = [0, 0, 1.5, 2, 3, 3, 3];
 // --- Země: příbuzné státy a vzdálenosti ---
 const KIN = [['Spojené království', 'Anglie', 'Skotsko', 'Wales', 'Irsko'], ['Rusko', 'Sovětský svaz', 'Ukrajina', 'Bělorusko', 'Kazachstán'], ['Česko', 'Slovensko'], ['Rakousko', 'Uhersko', 'Maďarsko', 'Česko'],
     ['Německo', 'Prusko', 'Rakousko'], ['Persie', 'Írán'], ['Jugoslávie', 'Srbsko', 'Chorvatsko', 'Slovinsko', 'Severní Makedonie', 'Bosna a Hercegovina', 'Černá Hora'], ['Itálie', 'Starověký Řím', 'Vatikán', 'San Marino'],
@@ -164,7 +168,7 @@ export const createBuilder = (net) => {
         return score;
     };
     const similar = (x, y) => { const a = norm(x.name); const b = norm(y.name); return a === b || a.includes(b) || b.includes(a); };
-    const question = (edge, forward, rng, { avoid = new Set(), hidden = [], recent = new Map(), also = null, fixed = null, bias = 1, later = [], times = false } = {}) => {
+    const question = (edge, forward, rng, { avoid = new Set(), hidden = [], recent = new Map(), also = null, fixed = null, bias = 1, home = 0, later = [], times = false } = {}) => {
         const from = forward ? edge.a : edge.b;
         const to = forward ? edge.b : edge.a;
         const said = speak(edge, forward, { later, times });
@@ -180,7 +184,7 @@ export const createBuilder = (net) => {
         // Odpověď spojená i s věcí o dva dřív (Itálie, Šikmá věž, Pisa): nesprávné možnosti ať jsou s ní spojené také, jinak se dá uhodnout
         const same = also && linked(also, to);
         const ranked = wrongPool(edge, forward).filter(x => !avoid.has(x.id) && !hidden.some(node => leakNames(node, x) || similar(node, x)))
-            .map(x => ({ x, score: kindness(to, x) * bias + (same && linked(also, x) ? 4 : 0) + rng() * 2.2 - Math.min(3, recent.get(x.id) || 0) })).sort((p, q) => q.score - p.score);
+            .map(x => ({ x, score: kindness(to, x) * bias + (to.cz === x.cz ? home : 0) + (same && linked(also, x) ? 4 : 0) + rng() * 2.2 - Math.min(3, recent.get(x.id) || 0) })).sort((p, q) => q.score - p.score);
         for (const { x } of ranked) {
             if (picked.length === 3) break;
             if (similar(x, to) || picked.some(y => similar(x, y) || (x.kind === 'zeme' && kin(x.key, y.key)))) continue;
@@ -319,7 +323,7 @@ export const buildDay = (builder, path, rng, { recent = new Map(), stored = null
     const avoid = new Set(nodes.map(node => node.id));
     const questions = [];
     for (const [index, link] of path.entries()) {
-        const rules = { avoid, hidden: nodes.filter(node => node !== link.from && node !== link.to), recent, bias, also: index ? path[index - 1].from : null, ...ahead(path, index) };
+        const rules = { avoid, hidden: nodes.filter(node => node !== link.from && node !== link.to), recent, bias: bias * NEARNESS[index], home: HOME[index], also: index ? path[index - 1].from : null, ...ahead(path, index) };
         const old = stored && builder.question(link.edge, link.forward, rng, { ...rules, fixed: stored.questions[index].options.map(x => x.name) });
         const q = old || builder.question(link.edge, link.forward, rng, rules);
         if (!q) return null;
@@ -385,7 +389,7 @@ export const buildAll = (builder, { days = DAYS, tries = 6, repairs = 3000, seed
         const same = old[day] && old[day].questions.every((q, i) => q.rel === path[i].edge.type && q.from.name === path[i].from.name && q.to.name === path[i].to.name) ? old[day] : null;
         // Uložené možnosti zůstanou, jinak se z několika výběrů (podobné až rozdílné možnosti) vezme ten, se kterým má den nejblíž k TARGET
         const pick = (links) => {
-            if (same) { const found = buildDay(builder, links, Chain.seededRandom(`${seed}:otazky:${date}`), { recent, stored: same }); if (found) return found; }
+            if (same && !process.env.MOZNOSTI) { const found = buildDay(builder, links, Chain.seededRandom(`${seed}:otazky:${date}`), { recent, stored: same }); if (found) return found; }
             const all = BIAS.map((bias, i) => buildDay(builder, links, Chain.seededRandom(`${seed}:otazky:${date}:${i}`), { recent, bias })).filter(Boolean);
             return all.sort((a, b) => Math.abs(sum(a) - TARGET) - Math.abs(sum(b) - TARGET))[0] || null;
         };

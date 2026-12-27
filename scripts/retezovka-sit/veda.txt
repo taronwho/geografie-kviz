@@ -54,7 +54,7 @@ James Watt = *Vylepšení parního stroje
 George Stephenson = *Parní lokomotiva
 Alfred Nobel = *Dynamit
 Johannes Gutenberg = *Knihtisk
-Bratři Wrightové = *První let motorového letadla
+Bratři Wrightové = *Motorové letadlo
 Bratři Lumièrové = *Kinematograf
 Bratři Montgolfierové = *Horkovzdušný balon
 Karl Benz = *Automobil
@@ -256,7 +256,7 @@ Korund = Rubín a safír jako odrůdy
 ## telo
 Oko = *Sítnice; *Rohovka; *Duhovka; Čočka
 Ucho = *Kladívko; *Třmínek; *Bubínek; Hlemýžď
-Ústa = *Stolička@telo; *Jazyk; Mandle
+Ústa = *Stolička@telo; *Jazyk; Krční mandle
 Srdce = *Chlopně; *Levá komora; Aorta
 Kůže = *Melanin; *Potní žlázy
 Slinivka břišní = *Inzulin

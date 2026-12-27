@@ -29,12 +29,12 @@ export const restOf = (node) => (node.geo ? PLACE_REST : HUB_KINDS.has(node.kind
 const GENERAL = new Set(['osobazeme', 'obor', 'stoleti', 'psaljazyk', 'napoveda', 'osobamesto', 'telocast', 'chutna']);
 // Země, obor, století a rodné město osoby otázku z okruhu odvádějí jinam: nepočítají se do řady otázek ze stejného okruhu
 const BRIDGE = new Set(['osobazeme', 'obor', 'stoleti', 'osobamesto']);
-// Obor nebo sport osoby by po otázce z téhož oboru (kdo složil, kdo hrál) byl jasný: bez srážky (OBVIOUS) smí následovat jen po otázce, která obor neprozradí
-const NEUTRAL = new Set(['osobazeme', 'osobamesto', 'stoleti', 'manzele', 'rodic', 'sourozenci', 'cena', 'telocast', 'chutna', 'letiste', 'hrob', 'vyrok', 'slavnyhrad', 'zivotopis', 'postavamisto']);
+// Obor nebo sport osoby by po otázce z téhož oboru (kdo složil, kdo hrál) byl jasný: po takové otázce smí být jen v prvních dvou článcích
+const NEUTRAL = new Set(['osobazeme', 'osobamesto', 'stoleti', 'manzele', 'rodic', 'sourozenci', 'cena', 'telocast', 'chutna', 'letiste', 'hrob', 'vyrok', 'slavnyhrad', 'zivotopis', 'postavamisto', 'bankovka', 'civil']);
+const obvious = (before, type, to) => (type === 'obor' && to.kind === 'obor' && !NEUTRAL.has(before)) || (type === 'sportovec' && to.kind === 'sport' && !NEUTRAL.has(before) && before !== 'sportzeme');
 const OBVIOUS = 4;
-const obvious = (before, after) => (after.type === 'obor' && after.other.kind === 'obor' || after.type === 'sportovec' && after.other.kind === 'sport') && !NEUTRAL.has(before.type);
 // Méně zajímavé vazby přes století a obory: plánovač po nich sahá, až když není nic lepšího
-const DULL = { obor: 1.4, stoleti: 1.4, stoletiveci: 0.7, leta: 0.7, kapelaleta: 0.7, osobazeme: 0.4 };
+const DULL = { obor: 2.2, stoleti: 2.2, stoletiveci: 1.4, stoletiudalosti: 0.7, leta: 1, kapelaleta: 1.2, osobazeme: 0.7 };
 const personDomain = (node) => { for (const edge of node.edges) if (!GENERAL.has(edge.type)) return TYPES[edge.type].domain; return 'historie'; };
 
 export const pairKey = (edge) => (edge.a.id < edge.b.id ? `${edge.a.id}#${edge.b.id}` : `${edge.b.id}#${edge.a.id}`);
@@ -67,7 +67,9 @@ export const createPlanner = (builder, { seed = 'hotove', banned = new Set() } =
     };
     const inner = (node) => degree.get(node) > 1;
     // Začátek řetězu je věc, nebo krátká nápověda („Mládě v kapse“)
-    const canStart = (node) => !node.phrase || node.name.length <= START_MAX;
+    // Začátek je věc, kterou zná skoro každý: ne obor a ne nic ze seznamu „nezacina“ (tvary.txt)
+    const barred = new Set(Object.keys((builder.net.forms || {}).nezacina || {}));
+    const canStart = (node) => node.kind !== 'obor' && !barred.has(node.name) && (!node.phrase || node.name.length <= START_MAX);
     const leafStart = new Map();
     const easyLeaf = (node) => { let known = leafStart.get(node); if (known === undefined) leafStart.set(node, known = around.get(node).filter(entry => entry.into && entry.level <= LIMITS[0][1] && !inner(entry.other) && canStart(entry.other))); return known; };
     // --- Kalendář ---
@@ -178,7 +180,7 @@ export const createPlanner = (builder, { seed = 'hotove', banned = new Set() } =
             let first = null;
             for (const entry of open(second)) {
                 if (!entry.into || !canStart(entry.other) || (evict && !widen(entry)) || !fits(entry, 1, true)) continue;
-                const score = worth(entry) + (inner(entry.other) ? 0 : 1.2) + rng() * 1.2 - (obvious(entry, links[0]) ? OBVIOUS : 0);
+                const score = worth(entry) + (inner(entry.other) ? 0 : 1.2) + rng() * 1.2 - (obvious(entry.type, links[0].type, links[0].other) ? OBVIOUS : 0);
                 if (!first || score > first.score) first = { entry, score };
             }
             if (!first) return false;
@@ -201,9 +203,10 @@ export const createPlanner = (builder, { seed = 'hotove', banned = new Set() } =
             const list = [];
             for (const entry of open(node)) {
                 if (!entry.out || (k < LINKS && !inner(entry.other)) || (evict && !widen(entry)) || !fits(entry, k)) continue;
+                if (k > 2 && obvious(links[links.length - 1].type, entry.type, entry.other)) continue;
                 const leaf = k === LINKS && !inner(entry.other) ? 1.2 : 0;
                 const spare = k > 2 && entry.level <= LIMITS[1][1] ? (k === 6 ? -2 : -1.5) : 0;
-                const gain = worth(entry) + leaf + spare - (evict ? clashes(entry).length * 4 : 0) - (k > 2 && obvious(links[links.length - 1], entry) ? OBVIOUS : 0);
+                const gain = worth(entry) + leaf + spare - (evict ? clashes(entry).length * 4 : 0);
                 list.push({ entry, gain, score: gain + rng() * 1.6 });
             }
             list.sort((p, q) => q.score - p.score);
@@ -266,8 +269,9 @@ export const createPlanner = (builder, { seed = 'hotove', banned = new Set() } =
             const from = forward ? edge.a : edge.b;
             const to = forward ? edge.b : edge.a;
             const entry = (around.get(from) || []).find(item => item.edge === edge && item.other === to);
-            if (!entry) return false;
+            if (!entry || (!lock && !index && !canStart(from))) return false;
             if (!lock && (!entry.out || entry.level < LIMITS[index][0] || entry.level > LIMITS[index][1] || !far(pairDays[entry.pair], day, PAIR_REST))) return false;
+            if (!lock && index > 1 && obvious(steps[index - 1].edge.type, edge.type, to)) return false;
             path.push({ entry, from, to });
         }
         const sum = path.reduce((total, link) => total + link.entry.level, 0);
