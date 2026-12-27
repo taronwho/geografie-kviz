@@ -65,7 +65,7 @@ const ANSWERS = {
 };
 const MINI = { sorting: mini(3, 11), puzzle: mini(4, 8), vahy: mini(1, 7), 'hadej-co': mini(2, 6), 'hadej-kde': mini(1, 1) };
 
-const open = async (browser, { now, day, viewport = { width: 360, height: 640 }, colorScheme = 'light', user = true, down = false, slow = 0, share = false }) => {
+const open = async (browser, { now, day, viewport = { width: 360, height: 640 }, colorScheme = 'light', user = true, down = false, slow = 0, share = false, clean = false }) => {
     const context = await browser.newContext({ serviceWorkers: 'block', colorScheme, viewport, deviceScaleFactor: 1, reducedMotion: 'reduce', acceptDownloads: true });
     const calls = [];
     await context.addInitScript(({ entries, share }) => {
@@ -81,7 +81,9 @@ const open = async (browser, { now, day, viewport = { width: 360, height: 640 },
         sessionStorage.setItem('nasazeno', '1');
         for (const [key, value] of Object.entries(entries)) localStorage.setItem(key, typeof value === 'string' ? value : JSON.stringify(value));
     }, { share, entries: { 'mudrlant.tutorial': { how: 'done' }, 'mudrlant.tips': { off: true }, 'mudrlant.variant': 'choices', 'mudrlant.account': JSON.stringify(user ? 'u-1' : 'host'),
-        ...(user ? { 'mudrlant.auth': LOGIN } : {}), ...played(day, user ? 'u-1' : 'host'), 'mudrlant.hnizdo': nestState(day) } });
+        ...(user ? { 'mudrlant.auth': LOGIN } : {}), ...played(day, user ? 'u-1' : 'host'), 'mudrlant.hnizdo': nestState(day),
+        // Čistý den po oslavě: šestý v řadě, na serveru
+        ...(clean ? { 'mudrlant.cistyDen': { v: 1, u: user ? 'u-1' : 'host', days: Object.fromEntries([0, 1, 2, 3, 4, 5].map(n => [addDays(day, -n), { srv: 1, f: 15, s: 6 - n }])), seen: day, kind: '' } } : {}) } });
     const tab = await context.newPage();
     const problems = [];
     tab.on('pageerror', error => problems.push(error.message));
@@ -203,6 +205,29 @@ test('Přehled dne po dohrání všech her', { skip: !chromium && 'Playwright ne
         assert.equal(calls.length, before);
         assert.deepEqual(problems, []);
         await context.close();
+    });
+
+    await t.test('Sdílet obrázek přímo ze záložky Dnes: v panelu Dnes máš všechno hotové i v panelu Čistý den otevře rovnou náhled', async () => {
+        for (const clean of [false, true]) for (const [width, height] of SIZES) for (const colorScheme of ['light', 'dark']) {
+            const label = `${clean ? 'Čistý den' : 'hotovo'} ${width}×${height} ${colorScheme}`;
+            const { context, tab, problems } = await open(browser, { ...SATURDAY, viewport: { width, height }, colorScheme, clean });
+            assert.equal(await tab.locator('#cisty-den-panel').count(), clean ? 1 : 0, label);
+            if (clean) assert.equal((await tab.textContent('#cisty-den-panel')).replace(/\s+/g, ' ').trim(), 'Čistý den6 dní v řadě Přehled dneSdílet obrázek', `${label}: bez odměny, tu ukázala oslava`);
+            const look = await tab.evaluate(() => { const main = document.getElementById('app-content'); const more = document.getElementById('dnes-hraj-dal');
+                return { scroll: main.scrollHeight - main.clientHeight, more: Boolean(more) && !more.classList.contains('hidden'), tight: [...main.querySelectorAll('[data-action^="prehled-"]')].map(b => [b.innerText.replace(/\s+/g, ' ').trim(), b.scrollWidth > b.clientWidth + 0.5, b.getBoundingClientRect().height]) }; });
+            assert.ok(look.scroll <= 1 && look.more, `${label}: vejde se i s kartou Hraj dál (${look.scroll})`);
+            assert.deepEqual(look.tight.map(([text, wide, h]) => [text, wide, h >= 40]), [['Přehled dne', false, true], ['Sdílet obrázek', false, true]], label);
+            await shot(tab, `vstup-${clean ? 'cisty' : 'hotovo'}-${width}-${colorScheme}`);
+            await tab.click('[data-action="prehled-obrazek"]');
+            await tab.waitForSelector('.prd-nahled[data-stav="hotovo"] img');
+            const card = await tab.evaluate(() => { const panel = document.querySelector('#dialog-overlay > div'); return { scroll: panel.scrollHeight - panel.clientHeight, back: Boolean(panel.querySelector('[data-dialog-back]')), alt: panel.querySelector('.prd-nahled img').alt }; });
+            assert.ok(card.scroll <= 1 && !card.back, `${label}: náhled bez okna pod ním (${card.scroll})`);
+            assert.match(card.alt, /: Den na stupních vítězů, 11 her, 5× mezi prvními třemi$/, `${label}: na obrázku je i pořadí`);
+            await tab.click('#dialog-overlay [data-close]');
+            assert.equal(await tab.locator('#dialog-overlay').count(), 0, `${label}: zavření vrátí Dnes`);
+            assert.deepEqual(problems, []);
+            await context.close();
+        }
     });
 
     await t.test('Nový rok v pátek večer: 12 her s Půlnoční výzvou i Víkendovým kvízem se vejde na 360×640', async () => {

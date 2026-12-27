@@ -65,7 +65,8 @@ test('záložka Duel: čísla z enginu, věta z duelu, lov oběma směry a bez v
         const s = Duel.creatureStats(card);
         const words = plain(html);
         assert.match(words, new RegExp(`${s.c} cena ${s.a} útok ${s.h} výdrž`), id);
-        assert.ok(words.includes(`Co umí ${plain(Texty.short(card))}`), id);
+        // Dospělý tu má jen to, co umí celý druh, posílení a schopnost z výchovy jsou popsané pod tím
+        assert.ok(words.includes(`Co umí celý druh ${plain(Texty.short({ ...card, vy: undefined, sk: undefined }))}`), id);
         assert.doesNotMatch(html, / style=|…|\.\.\./, id);
         assert.doesNotMatch(words, /undefined|null|NaN/, id);
     }
@@ -78,13 +79,13 @@ test('záložka Duel: čísla z enginu, věta z duelu, lov oběma směry a bez v
 test('záložka Duel s výchovou: mládě vidí, co se rozhoduje, dospělý co má, čekající volbu, cizí tvor jen stav', () => {
     const tab = (state, id, opts) => Profil.tabHtml(Profil.ofCreature(state, id, DAY), Nest.vychovaOf(state.c[id], id), opts);
     const young = plain(tab(S, 'mlade'));
-    assert.match(young, /Útok, nebo výdrž ustálí se za \d+ dní/);
-    assert.match(young, /Schopnost podle her ustálí se za \d+ dní/);
-    assert.match(young, /(víc se hodí (útok|výdrž)|hodí se obojí) ?\./);
+    assert.match(young, /Útok, nebo výdrž rozhodne se za \d+ dní/);
+    assert.match(young, /Schopnost do duelu rozhodne se za \d+ dní/);
+    assert.match(young, /kartě se (víc hodí (útok|výdrž)|hodí obojí) ?\./);
     assert.doesNotMatch(young, /Talent|★|Pouto/);
     // Dospělý z doby před výchovou: síla druhu, co platí teď, a tlačítko volby. Na Burze bez tlačítka
     const waits = tab(S, 'sova');
-    assert.match(plain(waits), /Co umí .*Odkud je síla Druh Kalous: útok \d+ a výdrž \d+ Posílená výdrž: o 1 vyšší.* Schopnost \S+: .*Vybrat/);
+    assert.match(plain(waits), /Co umí celý druh .*Co má z druhu a z výchovy Druh Kalous: útok \d+ a výdrž \d+ Posílená výdrž: o 1 vyšší.* Schopnost \S+: .*Obojí můžeš jednou změnit, pak už to zůstane\. Vybrat/);
     assert.match(waits, /data-vychova-choose/);
     assert.doesNotMatch(tab(S, 'sova', { ro: true }), /data-vychova-choose/);
     const done = Nest.chooseVychova(S, 'sova', { t: 'a', s: 'r' }).state;
@@ -98,8 +99,8 @@ test('duelová strana karty v albu: jen prvky, které smí být v kartě, karta 
     assert.doesNotMatch(own, /<(p|div)\b| style=/, 'karta je v prvku span');
     assert.equal((own.match(/<span/g) || []).length, (own.match(/<\/span>/g) || []).length, 'prvky jsou uzavřené');
     assert.match(plain(own), /^Pírko, Holub/);
-    assert.match(plain(Profil.backHtml(Profil.ofCreature(S, 'ptak', DAY), Profil.raisedOf(S, 'ptak'))), / Výchova: posílená výdrž a schopnost \S+\.$/);
-    assert.match(plain(Profil.backHtml(Profil.ofCreature(S, 'mlade', DAY), Profil.raisedOf(S, 'mlade'))), /až tvor vyroste\.$/, 'mládě do duelu ještě výchovu nemá');
+    assert.match(plain(Profil.backHtml(Profil.ofCreature(S, 'ptak', DAY), Profil.raisedOf(S, 'ptak'))), / Z výchovy má v duelu o 1 vyšší výdrž a schopnost \S+\.$/);
+    assert.match(plain(Profil.backHtml(Profil.ofCreature(S, 'mlade', DAY), Profil.raisedOf(S, 'mlade'))), /Podle jídla bude mít vyšší útok, nebo výdrž, až začne dospívat\. Podle hraní získá v dospělosti schopnost\.$/, 'mládě do duelu ještě výchovu nemá');
     const state = { ...S, sb: { 'kr:abc:list': { sp: 'kalous', s: 'list', d: ago(3) } } };
     const card = Profil.ofCollection(state, 'kr:abc:list', DAY);
     assert.deepEqual(Duel.creatureStats(card), Duel.creatureStats({ id: 'kalous', own: false, st: 1 }));
