@@ -25,12 +25,21 @@
         udaj: ['architektura', 'biologie', 'chemie', 'film', 'fyzika', 'historie', 'hudba', 'jidlo', 'literatura', 'mytologie', 'sport', 'technika', 'umeni', 'zemepis'],
         popis: ['biologie', 'chemie', 'film', 'fyzika', 'historie', 'hudba', 'jidlo', 'literatura', 'mytologie', 'sport', 'technika', 'umeni', 'zemepis']
     };
-    // Co slavnostní kvíz vynechává z věcí ručního seznamu: tragédie (na Silvestra se nehodí), věci, které fotka neurčí, a zastaralé názvy
-    const VYNECHAT = new Set(['historie:Q2763', 'historie:Q839710', 'historie:Q10806', 'historie:Q188371', 'historie:Q486', 'zemepis:Q7341', 'geologie:Q109391', 'technika:Q75',
-        'literatura:Q214132']);
+    // Co slavnostní kvíz vynechává z věcí ručního seznamu: tragédie a dnešní války (na Silvestra se nehodí), věci, které fotka neurčí
+    // (hora, kopec a pohoří), a zastaralé názvy. Kategorie nemocí se neptá celá
+    const VYNECHAT_KATEGORIE = new Set(['biologie:nemoci']);
+    const VYNECHAT = new Set(Object.entries({
+        historie: ['Q2763', 'Q839710', 'Q10806', 'Q188371', 'Q486', 'Q36756', 'Q134301', 'Q488', 'Q170334',
+            'Q165058', 'Q151860', 'Q163891', 'Q99717', 'Q171178', 'Q130754', 'Q43777', 'Q19830062', 'Q191055',
+            'Q211386', 'Q16422', 'Q264', 'Q131311', 'Q15989108', 'Q1262739', 'Q122976243', 'Q110999040', 'Q111017791',
+            'Q134900605', 'Q42005', 'Q178275'],
+        geologie: ['Q109391', 'Q8502', 'Q54050', 'Q39816', 'Q46831', 'Q75520', 'Q623319', 'Q2042028', 'Q80026',
+            'Q7944', 'Q8070', 'Q169358', 'Q204324', 'Q211302', 'Q177380'],
+        zemepis: ['Q7341'], technika: ['Q75'], literatura: ['Q214132']
+    }).flatMap(([topic, ids]) => ids.map(q => `${topic}:${q}`)));
     // Věci bez otázky na údaj: údaj je sporný, má dvě správné odpovědi (stejný námět malovalo víc malířů) nebo je zastaralý
     const BEZ_UDAJE = new Set(['biologie:Q37716', 'biologie:Q38726', 'biologie:Q38571', 'biologie:Q7955', 'biologie:Q21098', 'biologie:Q38287', 'biologie:Q39322',
-        'film:Q33162', 'hudba:Q2711934', 'jidlo:Q272198', 'jidlo:Q354021', 'technika:Q17501733', 'technika:Q67', 'umeni:Q567861', 'umeni:Q1217213', 'umeni:Q2470123', 'umeni:Q2727560',
+        'film:Q33162', 'historie:Q182865', 'literatura:Q50868', 'hudba:Q2711934', 'jidlo:Q272198', 'jidlo:Q354021', 'technika:Q17501733', 'technika:Q67', 'umeni:Q567861', 'umeni:Q1217213', 'umeni:Q2470123', 'umeni:Q2727560',
         'umeni:Q699091', 'umeni:Q185255', 'umeni:Q179900', 'umeni:Q2011510', 'zemepis:Q26262', 'zemepis:Q41150']);
     // Druhy údajů, které běžný hráč nezná, ptají se jen u vyjmenovaných věcí (architekti, vynálezci, výrobci) nebo vůbec (nástup do úřadu,
     // autor deskové hry)
@@ -233,7 +242,7 @@
     // nebo null, zneni = znění dosavadních otázek hry (fitsWording)
     const candidates = (ctx, { druh, uroven }, { day, season, videne = [], jubilees = 0, zneni = [], rng = Math.random, makeTime = null, count = 4 }) => {
         const topic = ctx.topic.id;
-        const known = DenniVyber.knownItems(topic, ctx.items).filter(item => !VYNECHAT.has(itemKey(topic, item.q)));
+        const known = DenniVyber.knownItems(topic, ctx.items).filter(item => !VYNECHAT.has(itemKey(topic, item.q)) && !VYNECHAT_KATEGORIE.has(itemKey(topic, item.c)));
         const wanted = JEN_ZNAME.has(topic) ? 1 : uroven;
         const keyOf = (item) => itemKey(topic, item.q);
         const make = (item) => {

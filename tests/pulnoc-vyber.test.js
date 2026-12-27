@@ -152,3 +152,25 @@ test('napojení: moduly a data v index.html, service workeru a nasazení, načte
     // Seznam známých věcí ani výběr jiných her se kvůli výzvě nemění, stejná pravidla otázek jako Kvíz dne
     assert.match(read('app.js'), /\['daily', 'quiz', 'midnight'\]\.includes\(options\.mode \|\| mode\)/);
 });
+
+test('údaje: tragédie, sporné údaje, neznámí autoři a názvy prozrazující odpověď se neptají', () => {
+    const fair = (topic, q, n, title, answer) => Vyber.fairFact(topic, { q, n }, title, answer);
+    assert.equal(fair('historie', 'Q2763', 'Holokaust', 'Ve kterém století se to stalo?', '20. století'), false);
+    assert.equal(fair('zemepis', 'Q41150', 'Svatojakubská cesta', 'Ve kterém státě to je?', 'Španělsko'), false);
+    assert.equal(fair('architektura', 'Q942102', 'Jeruzalémská synagoga', 'Kdo ji navrhl?', 'Wilhelm Stiassny'), false);
+    assert.equal(fair('architektura', 'Q942102', 'Jeruzalémská synagoga', 'Jaký je to sloh?', 'Secese'), true, 'jiný údaj téže věci ano');
+    assert.equal(fair('architektura', 'Q48435', 'Sagrada Família', 'Kdo ji navrhl?', 'Antoni Gaudí'), true);
+    assert.equal(fair('historie', 'Q1', 'Někdo', 'Ve kterém století nastoupil do úřadu?', '19. století'), false);
+    assert.equal(fair('umeni', 'Q1', 'Maroldovo panorama Bitvy u Lipan', 'Kdo to namaloval?', 'Luděk Marold'), false, 'odpověď je v názvu');
+    assert.equal(fair('literatura', 'Q1', 'Babička', 'Kdo to napsal?', 'Božena Němcová'), true);
+});
+
+test('časové otázky: potkání jen u osobností od roku 1400, tragédie nikde', () => {
+    const people = [{ q: 'Q1', b: -624 }, { q: 'Q2', b: 1756 }];
+    assert.equal(Vyber.fairTime('literatura', { type: 'meet', subject: 'Q1', ids: ['Q3'] }, people), false);
+    assert.equal(Vyber.fairTime('hudba', { type: 'meet', subject: 'Q2', ids: ['Q3'] }, people), true);
+    assert.equal(Vyber.fairTime('literatura', { type: 'nomeet', subject: 'Q1', ids: [] }, people), false);
+    assert.equal(Vyber.fairTime('literatura', { type: 'born', subject: null, ids: ['Q1', 'Q2'] }, people), true, 'pořadí narození ve starověku jde');
+    assert.equal(Vyber.fairTime('historie', { type: 'order', subject: null, ids: ['Q5', 'Q2763'] }, people), false);
+    assert.equal(Vyber.fairTime('historie', null, people), false);
+});

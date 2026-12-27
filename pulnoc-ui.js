@@ -110,7 +110,7 @@
         return { druh: 'popis', topic: game.plan.map(entry => entry.topic).find(Boolean) || topicIds()[0], uroven: Vyber.levelAt(slot) };
     };
     const day = (game) => `${game.season}-12-31`;
-    const fromTopic = async (game, slot, entry) => {
+    const fromTopic = async (game, slot, entry, lenient = false) => {
         const topicCtx = await loadTopic(entry.topic);
         const id = topicCtx.topic.id;
         if (entry.druh === 'cas' && !(await loadTimeIndex())) return null;
@@ -133,7 +133,9 @@
             // Nejlepší je jednoznačná otázka s oporou, chtěného druhu a s obrázkem, který se načetl
             const { question } = data;
             const unfair = question.type !== 'name' && !candidate.cas && !Vyber.fairFact(id, candidate.item, question.title, question.answerLabel);
-            const cost = (data.ambiguous || data.choiceConflict || unfair ? 8 : 0) + weak + (entry.druh !== 'udaj' && !candidate.cas && question.type !== 'name' ? 2 : 0)
+            // Otázka podle popisu, ke které se popis nenašel, by se ptala na pojem z fotky (strach, slitina): radši jiné téma
+            const vague = entry.druh === 'popis' && Boolean(data.questionImage) && !lenient;
+            const cost = (data.ambiguous || data.choiceConflict || unfair || vague ? 8 : 0) + weak + (entry.druh !== 'udaj' && !candidate.cas && question.type !== 'name' ? 2 : 0)
                 + (data.questionImage && !data.questionImage.url ? 3 : 0) + (Vyber.fitsWording(Vyber.wording(data), zneni) ? 0 : 2);
             if (!best || cost < best.cost) best = { cost, data, item: candidate.item };
             if (!cost || (cost < 3 && wikiPaused())) break;
@@ -162,7 +164,7 @@
             const entry = game.plan[slot];
             let made = null;
             try {
-                made = entry.druh === 'svatecni' ? await festive(game, slot) : await fromTopic(game, slot, entry);
+                made = entry.druh === 'svatecni' ? await festive(game, slot) : await fromTopic(game, slot, entry, attempt === 3);
             } catch (error) { if (failure) throw error; failure = error; }
             if (made) {
                 game.klice[slot] = made.key;

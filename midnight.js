@@ -148,13 +148,14 @@
                 <p class="rounded-2xl px-3 py-2 text-[13px] font-bold leading-snug ${GOLD_BOX}">${esc(EGG_LINE)}</p>
                 ${rulesHtml()}
             </div>`;
-    // Horní řádek hry: kolikátá otázka, tečky (hotové zlatě, právě hraná s prstencem) a počet správných
-    const dotsHtml = (asked) => `<span class="flex min-w-0 flex-1 flex-wrap items-center justify-center gap-1" aria-hidden="true">${Array.from({ length: QUESTIONS }, (_, i) => `<span class="h-2 w-2 shrink-0 rounded-full ${i < asked - 1 ? 'bg-gold-400' : i === asked - 1 ? 'bg-brand-700 ring-2 ring-gold-300 dark:bg-cream' : 'bg-slate-300 dark:bg-slate-600'}"></span>`).join('')}</span>`;
+    // Horní řádek hry jako proužek nočního nebe: kolikátá otázka, tečky (hotové zlatě, právě hraná větší a světlá) a počet správných
+    const dotsHtml = (asked) => `<span class="relative flex min-w-0 flex-1 flex-wrap items-center justify-center gap-1" aria-hidden="true">${Array.from({ length: QUESTIONS }, (_, i) => `<span class="h-2 w-2 shrink-0 rounded-full ${i < asked - 1 ? 'bg-gold-400' : i === asked - 1 ? 'bg-white ring-2 ring-gold-400' : 'bg-white/30'}"></span>`).join('')}</span>`;
     const statusHtml = (asked, score) => `
-            <div data-midnight-status="${asked}" class="flex items-center gap-2">
-                <span class="shrink-0 rounded-xl bg-indigo-950 px-2.5 py-1.5 text-[13px] font-black tabular-nums leading-none text-gold-200 shadow-sm ring-1 ring-gold-400/50" aria-label="Otázka ${Math.max(1, asked)} z ${QUESTIONS}">${Math.max(1, asked)} z ${QUESTIONS}</span>
+            <div data-midnight-status="${asked}" class="midnight-sky relative flex items-center gap-2 overflow-hidden rounded-2xl p-1.5 shadow-sm ring-1 ring-gold-400/60">
+                <span aria-hidden="true" class="midnight-stars absolute inset-0"></span>
+                <span class="relative shrink-0 px-1.5 py-1.5 text-[14px] font-black tabular-nums leading-none text-gold-200" aria-label="Otázka ${Math.max(1, asked)} z ${QUESTIONS}">${Math.max(1, asked)} z ${QUESTIONS}</span>
                 ${dotsHtml(asked)}
-                <span class="flex shrink-0 items-center gap-1 rounded-xl bg-emerald-50 px-2.5 py-1.5 text-lg font-black tabular-nums leading-none text-emerald-800 ring-1 ring-emerald-200 dark:bg-emerald-900/40 dark:text-emerald-200 dark:ring-emerald-800" aria-label="Správně: ${score}"><i data-lucide="check" class="h-4 w-4"></i>${score}</span>
+                <span class="relative flex shrink-0 items-center gap-1 rounded-xl bg-emerald-50 px-2.5 py-1 text-lg font-black tabular-nums leading-none text-emerald-800" aria-label="Správně: ${score}"><i data-lucide="check" class="h-4 w-4"></i>${score}</span>
             </div>`;
     const noteHtml = (text) => (text ? `<p data-midnight-note class="flex items-center justify-center gap-1.5 rounded-xl bg-gold-100 px-3 py-1.5 text-center text-[12px] font-bold leading-snug text-gold-900 dark:bg-gold-900/40 dark:text-gold-100"><i data-lucide="calendar" class="h-4 w-4 shrink-0"></i><span>${esc(text)}</span></p>` : '');
     // Silvestrovská otázka: místo popisu noční nebe se samotnou otázkou, po odpovědi vysvětlení a zajímavost
