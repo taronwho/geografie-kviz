@@ -48,7 +48,7 @@ vetrelec|2|Který vynález nepochází z českých zemí?|Zápalky|Lodní šroub
 rada|2|Seřaď od nejstaršího vynálezu|Vynálezy podle stáří|Parní lokomotiva=1804|Telefon=1876|Letoun=1903|World Wide Web=1989
 
 ## soustava | Sluneční soustava
-nazev: Slunce; Měsíc; Meteor; Kometa; Orion; Velká medvědice
+nazev: Měsíc; Meteor; Kometa; Orion; Velká medvědice
 nej|1|Která planeta je největší?|Jupiter|Saturn|Neptun|Země|Všechny ostatní planety by se do něj pohodlně vešly.|Jupiter|Jmenuje se po nejvyšším římském bohu.
 co|1|Která planeta má prstence viditelné i malým dalekohledem?|Saturn|Mars|Venuše|Merkur|Tvoří je kusy ledu a kamení, od zrnek prachu až po balvany velké jako dům.|Saturn|Podle planety se jmenuje i anglická sobota.
 proc|1|Proč je Mars červený?|Je na něm rez|Je rozpálený|Rostou na něm řasy|Svítí na něj Jupiter|Povrch pokrývá prach s oxidem železa. Ve skutečnosti je tam mráz, průměrně minus 60 stupňů.|Mars|Stejně zčervená i hřebík na dešti.

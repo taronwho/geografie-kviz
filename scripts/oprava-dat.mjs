@@ -2,6 +2,7 @@
 // Po novém sestavení dat témat pustit znovu: node scripts/oprava-dat.mjs (opakované spuštění nic nezmění), pak kalendář řetězů
 // (scripts/build-retezovka-kalendar.mjs). Do dne DAY mají denní hry původní hodnoty (pole pu a ks, quiz-core.js itemsAsOf), ať se
 // odehrané dny nezmění. null = pole smazat, KNOWN = od toho dne mezi známými (k: 1).
+// od = oprava platí až od jiného dne než DAY (ať se nezmění den, který už někdo hraje).
 import fs from 'node:fs';
 
 const DAY = '2026-12-28';
@@ -21,7 +22,7 @@ const FIXES = {
         Q180623: { f: { formula: 'C₇H₁₆NO₂⁺', plain: 'C7H16NO2⁺' } }
     },
     fyzika: { Q211569: { f: { unit: 'farad na metr' } }, Q186300: { f: { unit: 'radián za sekundu na druhou' } } },
-    zemepis: { Q216875: { f: { len: 1100 }, g: ['asie'] } },
+    zemepis: { Q216875: { f: { len: 1100 }, g: ['asie'] }, Q49650: { od: '2027-01-02', f: { len: 37, depth: 230 } } },
     // Vznik díla, ne rok prvního tisku (Shakespearovy hry vyšly v souboru až 1623)
     literatura: {
         Q464928: year(1913), Q246732: year(60), Q1044767: year(170), Q130283: year(1606), Q86440: year(1611), Q743194: year(1611), Q221211: year(1601),
@@ -41,10 +42,10 @@ const FIXES = {
     umeni: { Q321303: { f: { y: 1500 } }, Q1572966: NO_QUESTION, Q298920: { n: 'Charles Schulz' }, Q128910: { f: { cm: [460, 880], m2: 40.5 } } },
     film: {
         Q984022: { f: { born: 1899 } }, Q102438: { f: { len: 152 } }, Q131074: { f: { len: 201 } }, Q39071378: { n: 'Bluey' }, Q3013: { n: 'iCarly' },
-        Q213326: { d: 'americký animovaný film z roku 2004' }
+        Q213326: { d: 'americký animovaný film z roku 2004' }, Q11934: { od: '2027-01-02', ...year(1928) }
     },
     historie: { Q6050: NO_QUESTION, Q156502: 'KNOWN', Q456174: 'KNOWN' },
-    architektura: { Q170123: { d: 'kostel v Berlíně, Německo' }, Q736587: { d: 'katedrála v Petrohradě' } },
+    architektura: { Q9188: { od: '2027-01-02', f: { h: 443 } }, Q170123: { d: 'kostel v Berlíně, Německo' }, Q736587: { d: 'katedrála v Petrohradě' } },
     jidlo: {
         Q275508: { g: null, f: { land: 'Mexiko', co: 'Q96', cuisine: null } }, Q503129: { f: { land: 'Spojené státy americké', co: 'Q30' } },
         Q178143: { f: { land: null } }, Q158382: { g: ['ceska-kuchyne'], f: { land: 'Česko, Rakousko, Německo' } }, Q371879: { f: { land: 'Česko' } },
@@ -71,15 +72,16 @@ for (const [topic, items] of Object.entries(FIXES)) {
         const fix = items[item.q] === 'KNOWN' ? { known: true } : items[item.q];
         if (!fix) return item;
         found.add(item.q);
-        const { f, known, ...own } = fix;
+        const { f, known, od, ...own } = fix;
+        const day = od || DAY;
         let next = patch(item, own);
         if (f) next.f = patch(item.f || {}, f);
         const old = {};
         for (const key of Object.keys({ ...own, ...(f ? { f } : {}) })) if (!same(item[key], next[key])) old[key] = item[key] === undefined ? null : item[key];
         // Dřívější oprava téže položky s jiným datem: původní hodnoty dnů před ní by se ztratily
-        if (Object.keys(old).length && item.pu && item.pu.do !== DAY) throw new Error(`${topic} ${item.n}: položka už má opravu od ${item.pu.do}`);
-        if (Object.keys(old).length) next.pu = { ...(item.pu || { do: DAY }), ...Object.fromEntries(Object.entries(old).filter(([key]) => !(item.pu && key in item.pu))) };
-        if (known && item.k !== 1) { next = { ...next, k: 1, ks: DAY }; delete next.x; }
+        if (Object.keys(old).length && item.pu && item.pu.do !== day) throw new Error(`${topic} ${item.n}: položka už má opravu od ${item.pu.do}`);
+        if (Object.keys(old).length) next.pu = { ...(item.pu || { do: day }), ...Object.fromEntries(Object.entries(old).filter(([key]) => !(item.pu && key in item.pu))) };
+        if (known && item.k !== 1) { next = { ...next, k: 1, ks: day }; delete next.x; }
         if (!same(item, next)) changed++;
         return next;
     });
