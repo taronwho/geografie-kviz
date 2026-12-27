@@ -116,21 +116,21 @@ test('dlaždice skládačky: co je hned a co až v dospělosti, vypnuté dlaždi
     const vyber = make();
     const slots = (html) => Object.fromEntries([...html.matchAll(/data-mudr-slot="(\w+)" data-mudr-value="([^"]*)" (disabled )?/g)].map(m => [m[1], m[3] ? null : m[2]]));
     const real = vyber.composerHtml(form(), 'egg');
-    assert.deepEqual(slots(real), { egg: `real:${REAL}`, sp: null, ac: '', dk: '' });
+    assert.deepEqual(slots(real), { egg: `real:${REAL}`, sp: null, ac: '', dk: '', dp: '' });
     assert.match(real, /data-mudr-group="hned"[^]*data-mudr-group="pozdeji"[^]*Až tvor dospěje/);
     assert.match(real, /data-mudr-paint="hrac"[^]*data-mudr-paint="prirodni"[^]*data-mudr-paint="nater"/);
     const plain = vyber.composerHtml(form({ re: '' }), 'egg');
-    assert.deepEqual(slots(plain), { egg: 'ovalne-kropenate', sp: '', ac: null, dk: '' }, 'bez druhu barva vybrat nejde, karta ano');
+    assert.deepEqual(slots(plain), { egg: 'ovalne-kropenate', sp: '', ac: null, dk: '', dp: '' }, 'bez druhu barva vybrat nejde, karta a póza ano');
     assert.match(plain, /nejdřív vyber druh/);
     assert.doesNotMatch(plain, /data-mudr-paint/);
-    assert.deepEqual(slots(vyber.composerHtml(form({ re: '', s: 'perite' }), 'egg')), { egg: 'perite', sp: null, ac: '', dk: '' });
-    assert.deepEqual(slots(vyber.composerHtml(form({ sp: 'fenix' }), 'mlady')), { sp: 'fenix', phase: '2', card: '', ac: '', dk: '' });
+    assert.deepEqual(slots(vyber.composerHtml(form({ re: '', s: 'perite' }), 'egg')), { egg: 'perite', sp: null, ac: '', dk: '', dp: '' });
+    assert.deepEqual(slots(vyber.composerHtml(form({ sp: 'fenix' }), 'mlady')), { sp: 'fenix', phase: '2', card: '', ac: '', dk: '', dp: '' });
     const adult = vyber.composerHtml(form({ sp: 'fenix' }), 'tvor');
     assert.deepEqual(slots(adult), { sp: 'fenix', col: 'puvodni', card: '', pose: null });
     assert.doesNotMatch(adult, /pozdeji/, 'dospělý už barvu a kartu má');
     assert.deepEqual(slots(vyber.composerHtml(form({ sp: 'fenix', card: 'zlato', pose: 'm' }), 'karta')), { sp: 'fenix', col: 'puvodni', card: 'zlato', pose: 'm' });
     const all = ['egg', 'tvor', 'mlady', 'karta'].flatMap(kind => [form(), form({ re: '', esp: 'kalous', sp: 'fenix', ac: 'mesicni', dk: 'zlato', card: 'zlato', pose: 'm' })].map(f => vyber.composerHtml(f, kind)));
-    const picks = [['egg', 'egg'], ['egg', 'sp'], ['egg', 'ac'], ['egg', 'dk'], ['mlady', 'card'], ['mlady', 'phase'], ['karta', 'pose'], ['pack', 'pt'], ['pack', 'odds']].map(([kind, what]) => vyber.pickHtml(form(), kind, what));
+    const picks = [['egg', 'egg'], ['egg', 'sp'], ['egg', 'ac'], ['egg', 'dk'], ['egg', 'dp'], ['mlady', 'dp'], ['mlady', 'card'], ['mlady', 'phase'], ['karta', 'pose'], ['pack', 'pt'], ['pack', 'odds']].map(([kind, what]) => vyber.pickHtml(form(), kind, what));
     for (const html of [...all, ...picks]) {
         assert.doesNotMatch(html, /\sstyle="/, 'bez inline stylů (CSP)');
         assert.doesNotMatch(html, /…|\.\.\./, 'bez tří teček');
@@ -139,11 +139,51 @@ test('dlaždice skládačky: co je hned a co až v dospělosti, vypnuté dlaždi
     for (const what of Object.keys(Vyber.TITLES)) for (const kind of ['egg', 'tvor', 'mlady', 'karta', 'pack']) assert.ok(vyber.title(kind, what));
 });
 
+// Póza karty v dospělosti (schéma 120, oddíl 143): skládá se z očí, křídel (jednorožec noha) a tří přepínačů, nebo je náhodná
+test('póza karty v dospělosti: části, náhled na kartě, druhy bez křídel a text', () => {
+    const vyber = make();
+    const set = (dp, ...ids) => ids.reduce((o, id) => Vyber.poseSet(o, id), dp);
+    assert.deepEqual(set(null, 'o:'), {}, 'otevřené oči z náhodné udělají obyčejnou pózu');
+    assert.deepEqual(set(null, 'k:1', 'o:m', 'f'), { a: 'k', e: 'm', f: 1 });
+    assert.deepEqual(set({ a: 'k', e: 'm', f: 1 }, 'o:s'), { a: 's', f: 1 }, 'šťastné oči křídla složí');
+    assert.deepEqual(set({ a: 's', f: 1 }, 'k:1'), { a: 'k', f: 1 }, 'a roztažená křídla šťastné oči zruší');
+    assert.deepEqual(set({ a: 'v' }, 'k:0'), { a: 'v' }, 'složená křídla oči nechají');
+    assert.deepEqual(set({ a: 'v' }, 'o:z'), { e: 'z' });
+    assert.deepEqual(set({ e: 'z', t: 1 }, 'z', 't', 'o:'), { z: 1 });
+    assert.equal(set({ e: 'z' }, ''), null);
+    // Všechno, co jde naklikat, je platná póza karty (server i aplikace ji vezmou beze změny)
+    const steps = ['o:', 'o:m', 'o:z', 'o:s', 'o:v', 'k:0', 'k:1', 'f', 'z', 't'];
+    for (const a of steps) for (const b of steps) for (const c of steps) { const dp = set(null, a, b, c); assert.deepEqual(Nest.Cards.cleanPose(dp), dp, `${a} ${b} ${c}`); }
+    const words = (dp, sp = 'kalous') => Vyber.poseWords(Nest, dp, sp);
+    assert.deepEqual([words(null), words({}), words({ e: 'm', a: 'k', f: 1 }), words({ a: 'v', z: 1, t: 1 }), words({ a: 'k' }, 'jednorozec')],
+        ['Náhodná', 'Obyčejná', 'Mrknutí, roztažená křídla, zrcadlově', 'Velké oči, větší, náklon', 'Zvednutá noha']);
+    // Výběr: nic není zaškrtnuté, dokud je náhodná; pak jsou vidět zvolené části a karta v pravé podobě
+    const checked = (html) => [...html.matchAll(/data-mudr-poza="([^"]*)" aria-checked="true"/g)].map(m => m[1]);
+    assert.deepEqual(checked(vyber.pickHtml(form(), 'egg', 'dp')), ['']);
+    const f = apply(apply(form({ re: '', esp: 'kalous', dk: 'zlato' }), 'egg', 'dp', 'k:1'), 'egg', 'dp', 'o:m');
+    const html = vyber.pickHtml(f, 'egg', 'dp');
+    assert.deepEqual(checked(html), ['o:m', 'k:1']);
+    assert.match(html, /data-mudr-poza-now[^>]*>Mrknutí, roztažená křídla</);
+    assert.match(vyber.composerHtml(f, 'egg'), /data-mudr-slot="dp" data-mudr-value="a:k,e:m"/);
+    // Druh bez křídel je nenabízí a po změně druhu z formuláře zmizí jen ona; jednorožec má místo nich nohu
+    assert.equal(Nest.wingArt('krtnik', 5), '');
+    const mole = apply({ ...f }, 'egg', 'sp', 'krtnik');
+    assert.deepEqual(mole.dp, { e: 'm' });
+    assert.doesNotMatch(vyber.pickHtml(mole, 'egg', 'dp'), /data-mudr-poza="k:|křídl/i);
+    const uni = vyber.pickHtml(form({ sp: 'jednorozec' }), 'mlady', 'dp');
+    assert.match(uni, /Přední noha/);
+    assert.doesNotMatch(uni, /křídl/i);
+    // Neznámý druh: křídla jdou, věta řekne, že je roztáhne jen tvor, který je má
+    assert.match(vyber.pickHtml(form({ re: '' }), 'egg', 'dp'), /Druh určí až líhnutí[^]*jen tvor, který je má/);
+    // Mladý s kartou hned i s pózou si ji bez výběru nechá
+    assert.match(vyber.composerHtml(form({ sp: 'kalous', card: 'les', pose: 'm' }), 'mlady'), /aria-label="Póza karty: Stejná jako na kartě hned"/);
+});
+
 test('úprava vystavené nabídky: obsah se do dlaždic vrátí stejný', () => {
     const vyber = make();
-    for (const f of [form({ nt: 'nater', dk: 'zlato' }), form({ nt: 'prirodni' }), form(), form({ re: '', esp: 'kalous', ac: 'mesicni', dk: 'list' }), form({ re: '', s: 'perite' })]) {
+    for (const f of [form({ nt: 'nater', dk: 'zlato', dp: { e: 'z', t: 1 } }), form({ nt: 'prirodni', dp: {} }), form(), form({ re: '', esp: 'kalous', ac: 'mesicni', dk: 'list' }), form({ re: '', s: 'perite' })]) {
         const built = vyber.buildAs(f, 'egg');
-        const back = Vyber.fromOffer(form({ re: 'kos', nt: 'prirodni', ac: 'mesicni', dk: 'mapa' }), Nest.mudrlantForm('egg', built.payload).form);
+        const back = Vyber.fromOffer(form({ re: 'kos', nt: 'prirodni', ac: 'mesicni', dk: 'mapa', dp: { a: 'v' } }), Nest.mudrlantForm('egg', built.payload).form);
         assert.deepEqual(vyber.buildAs(back, 'egg'), built);
     }
     const adult = vyber.buildAs(form({ sp: 'fenix', name: 'Plamínek', card: 'zlato', pose: 'm' }), 'tvor');

@@ -10,6 +10,7 @@ tvor dostane, až dospěje.
   je nahoře velká a klepnutím se zvětší a otáčí. Styl karty na druhu nezávisí, takže jde vybrat i u vejce bez druhu (na kartách je
   zástupná sova a věta to řekne). Dospělý tvor výběr nemá, kartu už má. Mladý tvor má zvlášť i **Kartu hned** (styl, který má už teď),
   to je jiná věc než karta v dospělosti.
+- **Póza** té karty jde vybrat zvlášť, viz oddíl [143](143-poza-karty-v-dospelosti.md).
 - **Obsah** (`nest-mudrlant.js`): styl leží v `c.dk` (`mudrlantBuild` pole formuláře `dk`, `mudrlantForm` ho při Upravit
   předvyplní, `mudrlantItem` ze zkušebního Hnízda ho u vejce a mladého nechá, u dospělého zahodí). Projde i na Burze od Mudrlanta
   a u vejce i mladého tvora v Balíčku věcí. Výměny a Burza hráčů tvora berou z účtu, karta v dospělosti jde s vejcem dál.

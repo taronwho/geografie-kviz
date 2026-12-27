@@ -243,7 +243,7 @@
     // 115 = Garuda, Aruna a cikavac v katalogu Hnízda, domovy Štít nad oblaky a Kvetoucí včelín.
     // 118 = Lochneska a jednorožec v katalogu Hnízda, domovy Zátoka u jezera a Kouzelná paseka.
     // 119 = Osm vzácných ptáků s pestrými vejci (alkoun, drozd, cetie, emu, tinama, sokol, kulík, vlhovec) v katalogu Hnízda.
-    const REQUIRED_SCHEMA = 119;
+    const REQUIRED_SCHEMA = 120;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)
     const HISTORY_SIZE = 1500;
     const REQUEST_TIMEOUT = 12000;

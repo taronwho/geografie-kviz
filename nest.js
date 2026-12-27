@@ -1107,6 +1107,8 @@
         if (kr) out.kr = kr;
         // Blok 72 (oddíl 53): dk = styl karty v dospělosti vybraný Mudrlantem, dokud karta dospělosti nepadla
         if (Cards.isCardStyle(raw.dk) && !adultCardRoll(out.kr)) out.dk = raw.dk;
+        // Schéma 120 (oddíl 143): dp = póza karty v dospělosti vybraná Mudrlantem ({} = obyčejná póza), taky jen do té doby
+        if (isObject(raw.dp) && !adultCardRoll(out.kr)) out.dp = Cards.cleanPose(raw.dp);
         fixMarketCard(out);
         fixWorn(out);
         // Oddíl 30: ke = karty navíc (karta vzácného vejce e, karty fází f1–f4; nest-cards.js cleanExtras)
@@ -1653,6 +1655,13 @@
     };
     const adultCardRoll = (kr) => Boolean(kr && Array.isArray(kr.r) && kr.r.some(roll => roll && (roll.k === 'd' || roll.k === 'g')));
     const presetCard = (c) => (c && typeof c === 'object' && Cards.isCardStyle(c.dk) && !adultCardRoll(c.kr) ? c.dk : '');
+    // Póza té karty (schéma 120, oddíl 143, c.dp): { e, a, f, z, t } jako u karty, {} = obyčejná póza, null = žádná předem zvolená
+    // (padne ze semínka jako ve hře). Křídla jen u druhu, který je má (vejce mohlo druh dostat až líhnutím).
+    const presetPose = (c) => {
+        const o = c && typeof c === 'object' && isObject(c.dp) && !adultCardRoll(c.kr) ? Cards.cleanPose(c.dp) : null;
+        if (o && o.a === 'k' && c.sp && !hasWings(c.sp)) delete o.a;
+        return o;
+    };
     // Pamlsek, který barvu tvora opravdu postrčí: super tvorovi každý barevný, sově jen ten, který táhne k některé její formě
     const treatWorks = (itemId, sp) => {
         const item = ITEMS[itemId];
@@ -2697,7 +2706,7 @@
         GIFT_KEY, grant, growOf, growth, has, hasColors, hash, homeOf, inHome, isAdult, isBirdSp, isBugSp, isDay, isObject, isOwlSp, isPaintSp, isReptileSp, isSuperEgg,
         isLegendSp, isSuperSp, kindOf, LEGEND_CHANCE, LIVE_SUPER, maxDay, minDay, newCreature, num, OWL_FORMS, parse, phaseNames, phaseOf, pickWeighted, rand, rankOf, READY_IDS,
         SPECIES, SPECIES_IDS, spend, started, SUPER_SHAPES, WARM_ITEM, WARM_START, wasSuper, devDone: (...args) => devDone(...args),
-        freeHome: (...args) => freeHome(...args), placeFor: (...args) => placeFor(...args), hasWings: (...args) => hasWings(...args), oboryOf: (...args) => oboryOf(...args),
+        freeHome: (...args) => freeHome(...args), placeFor: (...args) => placeFor(...args), hasWings: (...args) => hasWings(...args), presetPose: (...args) => presetPose(...args), oboryOf: (...args) => oboryOf(...args),
         sbHidden: (...args) => sbHidden(...args), traitsOf: (...args) => traitsOf(...args), settleForeignLux: (...args) => settleForeignLux(...args),
         get CARD_ID() { return CARD_ID; },
         get TRAIT_MAX() { return TRAIT_MAX; }
@@ -2982,6 +2991,8 @@
         // Karta v dospělosti (blok 72): z kteréhokoli zařízení, dokud karta dospělosti nepadla
         const dk = [x.dk, y.dk].filter(style => Cards.isCardStyle(style)).sort()[0];
         if (dk && !adultCardRoll(out.kr)) out.dk = dk;
+        const dp = [x.dp, y.dp].filter(isObject).sort((a, b) => (JSON.stringify(a) < JSON.stringify(b) ? -1 : 1))[0];
+        if (dp && !adultCardRoll(out.kr)) out.dp = { ...dp };
         fixMarketCard(out);
         fixWorn(out);
         // Karty vejce a fází (oddíl 30): každá jednou, viděná na kterémkoli zařízení = viděná
@@ -4788,7 +4799,7 @@
         SITES, NESTS, SITE_INFO, MATERIALS, STAGES, STAGE_COUNT, MAT_DAY_CAP, MAT_ODDS, kindOf, stagesDone, siteBuilt, builtNests, buildSite, building, freeHome,
         homeFor, matsOn, matsToday, addMats, careMats, buildInfo, buildStage, devBuild, devUnbuild, stageNeed, stepKey, MAT_SOURCE_CAP,
         COLORS, COLOR_IDS, COLOR_TIERS, COLOR_CHANCE, COMMON_COLORS, EGG_LEAN, TREAT_IDS, TREAT_PHASES, TREAT_CHANCE, TREAT_PULL, TREAT_HALF, EGG_PULL,
-        hasColors, isOwlSp, isPaintSp, PAINT_CHANCE, PAINT_NATURAL, PAINT_REAL, PAINT_TREAT_FACT, PAINT_TREAT_FACTS, OWL_IDS, OWL_FORMS, OWL_MOON, OWL_TONE, OWL_PULL, OWL_TREAT_FACT, FORM_FACTS, formFact, formsOf, treatWorks, treatTargets, treatShares, drawColor, TREAT_SURE, treatsFor, treatNote, treatFact, factKey, artSp, artEgg, colorReady, colorsFor, eggTone, colorWeights, leanOf, colorChances, rollColor, colorOf, lookOf, parseLook, colorInfo, fateOf, noteFates, omenOf, presetCol, presetCard, growStep, markGrown, album, albumKeys, maskArt,
+        hasColors, isOwlSp, isPaintSp, PAINT_CHANCE, PAINT_NATURAL, PAINT_REAL, PAINT_TREAT_FACT, PAINT_TREAT_FACTS, OWL_IDS, OWL_FORMS, OWL_MOON, OWL_TONE, OWL_PULL, OWL_TREAT_FACT, FORM_FACTS, formFact, formsOf, treatWorks, treatTargets, treatShares, drawColor, TREAT_SURE, treatsFor, treatNote, treatFact, factKey, artSp, artEgg, colorReady, colorsFor, eggTone, colorWeights, leanOf, colorChances, rollColor, colorOf, lookOf, parseLook, colorInfo, fateOf, noteFates, omenOf, presetCol, presetCard, presetPose, growStep, markGrown, album, albumKeys, maskArt,
         // Oddíl 22: oblíbené věci, potřeby navíc, učení a výzdoba
         EXTRA_NEEDS, FAV_NEEDS, FAV_BONUS, FAVS, favOf, likesOf, favsKnown, fitsSpecies, onlyText, SPECIES_ITEMS, SPECIES_ITEM_CHANCE, isWinter, winterNeed, winterJoke, WINTER_ITEMS,
         WATER, waterOf, extrasOf, careExtra, learn, LEARN_ACT, learnedFacts, cleanFact, LEARN_KEEP, DECO_SLOTS, DECO_IDS, decorOf, placeDeco,

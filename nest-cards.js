@@ -563,7 +563,9 @@
             if (e.p) have.p = maxDay(have.p || '', e.p);
         }
         // Styly karty se sjednotí z obou zařízení i se styly, které jedno zařízení schovalo (clean je podle b a g schová znovu)
-        return clean({ o: x.o || y.o, s, r, l: [...(x.l || []), ...(y.l || [])], q: [...(x.q || []), ...(y.q || [])], x: lx, v: Math.max(x.v || 0, y.v || 0), wa: Math.max(x.wa || 0, y.wa || 0), b: Object.values(bm), g: mergeGone(x.g, y.g) });
+        // Póza: u karty, která dostala pózu v dospělosti od Mudrlanta (c.dp, oddíl 143), platí ta z zařízení, kde už tvor dospěl
+        const grown = (kr) => (kr.r || []).some(item => item.k === 'd' || item.k === 'g');
+        return clean({ o: x.o && y.o && grown(y) && !grown(x) ? y.o : x.o || y.o, s, r, l: [...(x.l || []), ...(y.l || [])], q: [...(x.q || []), ...(y.q || [])], x: lx, v: Math.max(x.v || 0, y.v || 0), wa: Math.max(x.wa || 0, y.wa || 0), b: Object.values(bm), g: mergeGone(x.g, y.g) });
     };
 
     // ----- Karty navíc (c.ke, oddíl 30): { e | f1–f4: { d den, s styl, t vzácnost, p pojistka, v 1 = hráč viděl odhalení, o póza,
