@@ -88,7 +88,7 @@ rada|2|Seřaď od nejmenšího míče|Míče podle průměru|Golf=4,3 cm|Tenis=6
 ## legendy | Slavní sportovci
 nazev: Pelé; Tiger Woods; Peter Sagan
 nej|1|Kdo zaběhl v roce 2009 nejrychlejší stovku historie?|Usain Bolt|Carl Lewis|Michael Johnson|Jesse Owens|Stačilo mu 9,58 sekundy. Pochází z Jamajky a po vítězství ukazoval rukama blesk.|Usain Bolt|Jeho příjmení připomíná anglický výraz pro blesk.
-kdo|1|Který český oštěpař vyhrál tři olympiády?|Jan Železný|Jakub Vadlejch|Vítězslav Veselý|Miloslav Říha|V roce 1996 hodil 98,48 metru, což byl světový rekord na dlouhá desetiletí.|Jan Železný|Příjmení má po kovu.
+kdo|1|Který český oštěpař vyhrál tři olympiády?|Jan Železný|Jakub Vadlejch|Vítězslav Veselý|Petr Frydrych|V roce 1996 hodil 98,48 metru, což byl světový rekord na dlouhá desetiletí.|Jan Železný|Příjmení má po kovu.
 co|1|Ve kterém sportu vynikal Michael Jordan?|V basketbalu|V golfu|V boxu|V tenise|S týmem Chicago Bulls vyhrál šestkrát soutěž NBA. Má po sobě i slavné boty.|Michael Jordan|Hraje se s velkým oranžovým míčem.
 slovo|1|Jak se původně jmenoval boxer Muhammad Ali?|Cassius Clay|Joe Frazier|Mike Tyson|George Foreman|Jméno si změnil v roce 1964, když přijal islám. Říkal o sobě, že létá jako motýl a bodá jako včela.|Muhammad Ali|Obě jména začínala stejným písmenem.
 kolik|1|Které číslo nosil na dresu hokejista Jaromír Jágr?|68|99|10|88|Číslo 99 patřilo Waynu Gretzkému.|Jaromír Jágr|Připomíná rok okupace Československa.
