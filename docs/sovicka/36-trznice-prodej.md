@@ -9,7 +9,7 @@ Věci ze zásoby jde prodat zpátky za peříčka. Tržnice má pátou záložku
   cenou z Tržnice: lékárnička 25 (prodej 18), zlatý pamlsek, vitamíny a teplý kámen 20 (prodej 14), babička sova 40 (prodej 28).
   Lékárnička a posilovače se od 11. 12. 2026 v Tržnici kupují za 80 peříček (oddíl 43), prodávají se dál za 18 a 14.
   Materiál na stavbu (větvičky, mech, vlna) `MAT_SELL` = 2 peříčka za kus.
-- **Záložka Prodat**: mřížka 3 × 5 (`SELL_PAGE = 15`, víc na dalších stránkách) s obrázkem, počtem v zásobě a cenou za kus, pořadí
+- **Záložka Prodat**: mřížka po třech, která se posouvá jako zboží (`.hn-list`, oddíl 138), s obrázkem, počtem v zásobě a cenou za kus, pořadí
   jídlo a péče, léky, lepší věci, výbava, výzdoba, materiál. Pod mřížkou věta o cenách. Prázdná zásoba: „Zásoba je prázdná.“
 - **Okno prodeje**: kolik mám a cena za kus, krokovač − / + a **Vše (N)** (nejvýš 99 naráz), tlačítko **Prodat za X**. Prodej za
   20 a víc peříček, vzácná věc nebo věc, která se v Tržnici nekoupí, se potvrzuje zaškrtnutím **Opravdu chci prodat**.

@@ -120,6 +120,8 @@ const plaquesFit = (tab) => tab.evaluate(() => [...document.querySelectorAll('[d
 const XDAY = '2026-12-05';
 const allNests = ({ sleepy = false } = {}) => {
     const state = seeded({ bd: { 'lipa|1': ago(40), 'lipa|2': ago(30), 'lipa|3': ago(20), 'skala|1': ago(9), 'skala|2': ago(8), 'skala|3': ago(7) } });
+    // Jednorázové věty o výchově už zazněly, ať v bublině neběží místo „Pamatuju si“ (oddíl 135)
+    state.nap = { ...(state.nap || {}), vychova: ago(3), vychovaVolba: ago(3) };
     const fed = (n) => ({ hlad: ago(n), cistota: ago(n), nalada: ago(n), odpocinek: ago(n), voda: ago(n) });
     state.c.tvor = base({ eg: { s: 'ovalne-kropenate', c: 'zlata' }, got: ago(2), done: { teplo: ago(1) }, w: 'nest', at: 1 });
     // Puštík v lípě umí naučenou větu; sleepy = má na dnes hotovo (ve dne spí)
@@ -127,8 +129,6 @@ const allNests = ({ sleepy = false } = {}) => {
     state.c.lipaegg = base({ sp: 'pustik', got: ago(30), hatched: ago(23), grown: Array.from({ length: 12 }, (_, i) => ago(12 - i)), gn: 8, done: fed(sleepy ? 0 : 1), name: 'Lístek', nameAt: 1, w: 'lipa', at: 2, ln: { [ago(2)]: 'Premier League je nejvyšší anglická fotbalová ligová soutěž.' }, lt: { [ago(2)]: 'sport' } });
     state.c.drak = base({ eg: { s: 'kulate-hladke', c: 'kremova' }, sp: 'vyr', got: ago(40), hatched: ago(33), grown: Array.from({ length: 20 }, (_, i) => ago(20 - i)), gn: 10, done: fed(1), name: 'Uhlík', nameAt: 1, w: 'skala', at: 5 });
     state.c.hyl = base({ eg: { s: 'vanocni', c: 'kremova' }, sp: 'hyl', got: ago(25), hatched: ago(20), gn: 13, done: fed(1), name: 'Červánek', nameAt: 1, w: 'krmitko', at: 6 });
-    // Mudrlant už jednou připomněl, že dospělý kalous čeká na volbu výchovy (oddíl 135): jinak by mluvil místo naučené věty
-    state.nap = { vychovaVolba: ago(5) };
     return JSON.parse(JSON.stringify(state).replace(/\d{4}-\d{2}-\d{2}/g, d => Nest.addDays(d, 15)));
 };
 const screenOf = (place) => `#nest-${place === 'nest' ? 'screen' : place}`;

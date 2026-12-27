@@ -13,7 +13,7 @@ Přání správce hry: „Limit dej prosím na 60. A když to bude plné, vysko�
 - **Okno Zásoba je plná** (`openFull` v `nest-trznice-ui.js`): klepnutí na běžnou věc v Tržnici (záložky Zboží i Pamlsky) při plné
   zásobě otevře místo potvrzení nákupu okno s košíkem zásoby, větou „Běžných věcí máš 90 z 90. Než koupíš další, něco spotřebuj na tvora
   nebo prodej v Tržnici.“, poznámkou „Léky, výbavu a výzdobu koupíš i tak.“ a tlačítky **Zpět** a **Prodat věci**.
-  Prodat věci přepne Tržnici na záložku Prodat (oddíl 36) na první stránku. Stejné okno vyskočí i u rychlého nákupu z karty pod
+  Prodat věci přepne Tržnici na záložku Prodat (oddíl 36) na začátek seznamu. Stejné okno vyskočí i u rychlého nákupu z karty pod
   scénou v Hnízdě (Koupit za X); tam Prodat věci otevře Tržnici rovnou na záložce Prodat. Okno se vejde bez posouvání na 360 × 640
   i 390 × 780 ve světlém i tmavém režimu.
 - **Testy**: `tests/nest.test.js` („strop běžných věcí: nad 90…“), `tests/nest-burza.test.js`, `tests/nest-mudrlant.test.js`,
