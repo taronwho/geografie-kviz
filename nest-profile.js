@@ -245,6 +245,7 @@
                 ${wisdom}
                 ${infoRow('sparkles', 'Povaha', v.personality ? val(`${esc(v.personality.name)} <span class="hn-ink-2 font-bold">· ${esc(v.personality.text.toLowerCase().replace(/\.$/, ''))}</span>`, 'data-nest-personality') : note(esc(`Ukáže se, až ${later}.`), 'data-nest-personality'))}
                 ${favRow}
+                ${opts.vychova || ''}
                 ${nameRow}
                 ${infoRow('egg', fem(c, 'Vylíhla se', 'Vylíhl se'), val(`${esc(fullDate(c.hatched))} <span class="hn-ink-2 font-bold">· ${egg}</span>`) + note(`${c.adult ? `${fem(c, 'Dospělá', 'Dospělý')} od ${esc(fullDate(c.adult))}. ` : ''}${ro && !c.no ? '' : `Číslo tvora <b data-serial class="hn-ink tabular-nums tracking-wider">${esc(sk.serial)}</b>.`}${sign}`))}
             </div>

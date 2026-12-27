@@ -38,7 +38,7 @@
     const RAYS = ['vzacna', 'epicka', 'legendarni', 'extremni', 'neuveritelna', 'mega'];
     const RAIN = { extremni: 'gold', neuveritelna: 'rainbow', mega: 'rainbow' };
     // note = věta místo šance (luxusní karta za milník alba nebo z balíčku karet, oddíl 24)
-    const revealHtml = ({ name, roll, styles, chance, logo, intro = '', kindText = '', note = '' }) => {
+    const revealHtml = ({ name, roll, styles, chance, logo, intro = '', kindText = '', note = '', grown = '' }) => {
         const tier = roll.t;
         const high = HIGH.includes(tier);
         const lux = tier === 'luxus';
@@ -75,6 +75,7 @@
                 ${top ? `<p class="hn-reveal-title${mega ? ' hn-reveal-title-mega' : ''}${lux ? ' hn-reveal-title-luxus' : ''} text-[15px] font-black uppercase tracking-[.2em]">${esc(Cards.tierName(tier))}</p>` : ''}
                 <p class="hn-ink flex flex-wrap items-center justify-center gap-1.5 text-[14px] font-black">${chip(tier)}<span>${esc(styleName(styles, roll.s))}</span></p>
                 <p class="hn-ink-2 text-[11.5px] font-semibold leading-snug">${note ? esc(note) : `Šance na tuto vzácnost byla ${pct(chance)} %${odds(chance) ? ` (${odds(chance)})` : ''}.`}</p>
+                ${grown ? `<p data-reveal-vychova class="hn-ink text-[12.5px] font-black leading-snug">${esc(grown)}</p>` : ''}
             </div>
             <div class="grid w-full grid-cols-2 gap-2">
                 ${roll.k === 'm'
