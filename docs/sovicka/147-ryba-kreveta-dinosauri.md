@@ -41,11 +41,18 @@ změny), `bez` (tvorové bez peří) a `voda` (kdo dýchá pod vodou: kapr koi, 
 | Sucho v krku | žízeň | pod vodou Kalná voda, „Voda je dlouho nevyměněná a špatně se v ní dýchá.“ |
 | Napojit | miska vody | pod vodou Nová voda |
 | Koupání | koupel | pod vodou Vyčistit |
-| Zima | potřebuje teplo | pod vodou zima nevadí, s vysvětlením proč (dřív jen tučňák) |
+| Zima | potřebuje teplo (šála nebo dečka) | pod vodou Odhrnout sníh z ledu, zdarma |
 | Odchod tvora | odletí | kdo nemá křídla, odejde |
 
-Poslední dva řádky platí i pro tvory, kteří už ve hře jsou: axolotl a chobotnice v zimě neprosí o teplo (a nedostanou za ně denní peříčko)
-a tvorové bez křídel při dlouhém nezájmu odejdou, dřív odlétali. Lék, cena i počítání péče jsou stejné.
+Všechno platí i pro tvory, kteří už ve hře jsou (axolotl, chobotnice, tvorové bez křídel). Lék, cena i počítání péče jsou stejné.
+
+**Zima pod vodou** (`SKUPINY_NEEDS.voda.zima` v `nest-skupiny.js`): dole je záložka **Odhrnout** s lopatkou na sníh (`predmet-lopatka`), karta
+**Odhrnout sníh z ledu** a věta „Dostaneš 1 peříčko. Pod sněhem je ve vodě tma a ubývá kyslík.“ Jde to jednou za zimní den, zdarma a bez
+předmětu, odměna je stejná jako za zahřátí (klíč `p|tvor|den|zima`), takže axolotl ani chobotnice o peříčko nepřišli. Šálu od Mudrlanta
+dostane hráč, až bude mít mladého tvora, kterému je zima. Tučňák zimu dál miluje a kareta s Lochneskou, které dýchají vzduch, chtějí teplo.
+Proč ne rozbít led: bouchání do ledu rybám škodí a sníh na ledu je jeden z hlavních důvodů, proč pod ním ubývá kyslík.
+Zdroje: extension.illinois.edu (sníh a led brání světlu, rostliny přestanou tvořit kyslík, odklidit sníh asi ze 30 % hladiny),
+extension.psu.edu a senr.osu.edu (totéž).
 
 ### Karetní duel
 
@@ -67,7 +74,8 @@ a tvorové bez křídel při dlouhém nezájmu odejdou, dřív odlétali. Lék, 
 ### Server
 
 Schéma 121 a `supabase/aktualizace-120-na-121.sql`: katalog Hnízda (`nest_admin_catalog`: druhy, vejce, přírodní vejce) a domov `tun`
-(`nest_domov_of`, `nest_domov_ids`). Data hráčů se nemění.
+(`nest_domov_of`, `nest_domov_ids`). Upozornění do telefonu říká „Pírko brzy odejde“ místo „brzy odletí“ (`nest_push_items`, blok 62), ať platí
+i pro tvory bez křídel. Stejně tak popis upozornění na záložce Já a tip. Data hráčů se nemění.
 
 **Souběh s novými předměty (oddíl 138):** větev s předměty má také schéma 121. Která se sloučí později, dostane 122. Mění se jen čísla:
 komentář `-- 121:` a `select 121` na konci `supabase/schema.sql`, název a hlavička aktualizace (`121-na-122`) a její `select`, `REQUIRED_SCHEMA`
@@ -87,7 +95,7 @@ Každá zajímavost je ověřená ve dvou nezávislých zdrojích.
 | Kapr koi | en.wikipedia.org/wiki/Koi, nationalzoo.si.edu, denik.cz (chovatelství), SRAC 7201, studie o spirulině a zbarvení |
 | Krevetka | en.wikipedia.org (Neocaridina davidi), UF/IFAS IN1301, Aquarium Co-Op |
 
-- **Délka brachiosaura:** data okruhu Biologie uvádějí 30 metrů, většina zdrojů 18 až 23. Zajímavost v Hnízdě říká asi 22 metrů.
+- **Délka brachiosaura:** 22 metrů a 46,9 tuny i v okruhu Biologie (dřív 30 metrů a 58 tun), v denních hrách od 1. 1. 2027 (oddíl 127).
 - **Latinské jméno kapra koi:** zdroje se rozcházejí mezi *Cyprinus rubrofuscus* a *Cyprinus carpio*, hra používá první.
 - **České jméno krevetky** *Neocaridina davidi* se v odborném zdroji nepodařilo ověřit, ve hře je proto obecně Krevetka sladkovodní.
 - **Velikost vajíček krevetky** (asi 1 mm) je z úryvků dvou studií, ne z celých článků.

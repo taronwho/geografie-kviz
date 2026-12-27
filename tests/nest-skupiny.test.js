@@ -1,5 +1,5 @@
 // Péče a nemoci podle skupiny tvora (nest-skupiny.js, docs/sovicka/147-ryba-kreveta-dinosauri.md): kdo nemá peří, nemá ho ani v textech,
-// kdo žije pod vodou, nemá žízeň a zima mu nevadí. Spuštění: node --test tests/nest-skupiny.test.js
+// kdo žije pod vodou, nemá žízeň a v zimě chce místo tepla odhrnout sníh z ledu. Spuštění: node --test tests/nest-skupiny.test.js
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const Nest = require('../nest.js');
@@ -51,20 +51,44 @@ test('stav hnízda: nemoc i potřeby kapra koi pod jeho jmény, sova beze změny
     for (const group of Object.values(Skupiny.SKUPINY_NEEDS)) for (const need of Object.values(group)) assert.ok(need.action.length <= 9, need.action);
 });
 
-test('zima: tučňák a tvorové pod vodou potřebu nemají a vědí proč, ostatní ano', () => {
+test('zima: tučňák potřebu nemá a ví proč, ostatní ano', () => {
     for (const sp of Nest.SPECIES_IDS) {
-        const why = Nest.winterJoke(young(sp), DAY);
-        const free = sp === 'tucnak' || Nest.isWaterSp(sp);
-        assert.equal(Boolean(why), free, sp);
-        assert.equal(Nest.winterNeed(young(sp)), !free, sp);
+        assert.equal(Boolean(Nest.winterJoke(young(sp), DAY)), sp === 'tucnak', sp);
+        assert.equal(Nest.winterNeed(young(sp)), sp !== 'tucnak', sp);
     }
-    assert.match(Nest.winterJoke(young('koi'), DAY), /^Pod vodou/);
-    assert.equal(Nest.winterJoke(young('koi'), '2027-07-01'), '');
+    assert.equal(Nest.winterJoke(young('tucnak'), '2027-07-01'), '');
+});
+
+test('zima pod vodou: místo tepla sníh z ledu, zdarma, bez předmětu a se stejným peříčkem jako teplo', () => {
+    const day = DAY;
+    const zima = (s, d) => Nest.creatureView(s, 'a', d).extras.find(x => x.id === 'zima');
+    const feathers = (s) => Nest.balance(s).feathers;
+    for (const sp of ['koi', 'krevetka', 'axolotl', 'chobotnice']) {
+        const s = Nest.settle(make({ a: young(sp) }), day, 1).state;
+        assert.equal(Nest.balance(s).items.sala, undefined, `${sp}: šálu nepotřebuje`);
+        const x = zima(s, day);
+        assert.deepEqual([x.action, x.card, x.free, x.feathers, x.today], ['Odhrnout', 'Odhrnout sníh z ledu', true, Nest.EXTRA_NEEDS.zima.feathers, false], sp);
+        const care = (state, item) => Nest.careExtra(state, day, 'zima', item, 1, state.c.a.w);
+        assert.equal(care(s, 'sala').reason, 'Tohle jde bez předmětu.');
+        const done = care(s, null);
+        assert.ok(done.ok, sp);
+        assert.match(done.fact, /^Led je bez sněhu\./);
+        assert.equal(feathers(done.state), feathers(s) + 1, `${sp}: peříčko`);
+        assert.equal(zima(done.state, day).today, true);
+        assert.equal(care(done.state, null).reason, 'Na dnes už hotovo.');
+        assert.equal(zima(done.state, '2027-01-13').today, false, 'každý zimní den');
+        assert.equal(zima(done.state, '2027-03-01'), undefined, 'na jaře ne');
+    }
+    // Kareta dýchá vzduch: teplo jako dřív (šála od Mudrlanta), odměna stejná
+    const kareta = Nest.settle(make({ a: young('kareta') }), day, 1).state;
+    assert.equal(zima(kareta, day).action, 'Zahřát');
+    assert.equal(feathers(Nest.careExtra(kareta, day, 'zima', 'sala', 1, kareta.c.a.w).state), feathers(kareta) + 1);
 });
 
 test('odchod: kdo má křídla, odletí, kapr koi a triceratops odejdou', () => {
-    assert.deepEqual(['ted', 'ona', 'on'].map(f => Nest.partWord('sycek', f)), ['odletí', 'odletěla', 'odletěl']);
-    for (const sp of ['koi', 'triceratops', 'robot']) assert.deepEqual(['ted', 'ona', 'on'].map(f => Nest.partWord(sp, f)), ['odejde', 'odešla', 'odešel'], sp);
+    const FORMS = ['ted', 'ona', 'on', 'ony', 'oni'];
+    assert.deepEqual(FORMS.map(f => Nest.partWord('sycek', f)), ['odletí', 'odletěla', 'odletěl', 'odletěly', 'odletěli']);
+    for (const sp of ['koi', 'triceratops', 'robot']) assert.deepEqual(FORMS.map(f => Nest.partWord(sp, f)), ['odejde', 'odešla', 'odešel', 'odešly', 'odešli'], sp);
     assert.match(Nest.creatureView(make({ a: young('koi') }), 'a', '2027-01-14').warning.text, /ať neodejde\.$/);
     assert.match(Nest.creatureView(make({ a: young('sycek') }), 'a', '2027-01-14').warning.text, /ať neodletí\.$/);
 });

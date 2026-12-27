@@ -1,7 +1,8 @@
 -- Aktualizace databáze ze schématu 120 na 121 (super vzácní triceratops, stegosaurus, brachiosaurus a archaeopteryx, vzácný kapr koi
 -- a krevetka sladkovodní, nový domov Podvodní zahrada; docs/sovicka/147-ryba-kreveta-dinosauri.md).
 -- Celý supabase/schema.sql je přes 1 MB a SQL Editor v Supabase ho odmítne („Query is too large“). Tenhle soubor obsahuje jen změny
--- oproti schématu 120: katalog Hnízda (nest_admin_catalog), domovy (nest_domov_of, nest_domov_ids) a verze schématu (121).
+-- oproti schématu 120: katalog Hnízda (nest_admin_catalog), domovy (nest_domov_of, nest_domov_ids), upozornění „brzy odejde“ místo
+-- „brzy odletí“ (nest_push_items, platí i pro tvory bez křídel) a verze schématu (121).
 -- Stávající data se nemění. Po spuštění: select schema_version(); musí vrátit 121.
 
 create or replace function public.nest_admin_catalog() returns jsonb
@@ -160,6 +161,32 @@ create or replace function public.nest_domov_ids() returns text[]
 language sql immutable set search_path = public as $$
     select array['pravek', 'jezirko', 'prales', 'zidka', 'dvorek', 'louka', 'dilna', 'hrad', 'ohen', 'sopka', 'sluj', 'stit', 'horska', 'oaza',
         'savana', 'potok', 'laguna', 'kra', 'utes', 'nebesa', 'lotos', 'nora', 'kmen', 'haj', 'usvit', 'vcelin', 'jezero', 'paseka', 'tun']::text[]
+$$;
+
+create or replace function public.nest_push_items() returns table (user_id uuid, kind text, title text, body text, url text, dedupe_key text, sort_at text)
+language sql stable set search_path = public as $$
+    select distinct on (b.user_id) b.user_id, 'nest'::text,
+        case when a.g = 'e' then case when a.k = 'away' then 'Vejce v Hnízdě brzy vychladne' else 'Vejce v Hnízdě má rýmu' end
+            when a.n is null then case when a.k = 'away' then 'Mládě v Hnízdě brzy odejde' else 'Mládě v Hnízdě je nemocné' end
+            when a.k = 'away' then a.n || ' brzy odejde'
+            else a.n || ' je ' || case when a.g = 'm' then 'nemocný' else 'nemocná' end end,
+        case when a.g = 'e' then case when a.k = 'away' then 'Zahřej ho dnes dečkou, jinak vychladne.' else 'Pomůže čaj s medem a teplá dečka.' end
+            when a.k = 'away' then 'Postarej se o ' || case when a.g = 'f' and a.n is not null then 'ni' else 'něj' end || ' dnes, ať v Hnízdě zůstane.'
+            else 'V Hnízdě uvidíš, který lék pomůže.' end,
+        './?hnizdo=1'::text,
+        'nest:' || a.k || ':' || b.user_id || ':' || a.d,
+        a.d
+    from public.bonus_progress b
+    join public.profiles me on me.id = b.user_id and me.push_hnizdo
+    cross join lateral (
+        select e ->> 'd' as d, e ->> 'k' as k, e ->> 'g' as g, public.nest_push_name(e ->> 'n') as n
+        from jsonb_array_elements(case when jsonb_typeof(b.data -> 'hnizdo' -> 'up') = 'array' then b.data -> 'hnizdo' -> 'up' else '[]'::jsonb end) e
+        where jsonb_typeof(e) = 'object'
+    ) a
+    where (b.data -> 'hnizdo' -> 'up') @> jsonb_build_array(jsonb_build_object('d', to_char(public.tournament_today(), 'YYYY-MM-DD')))
+        and a.d = to_char(public.tournament_today(), 'YYYY-MM-DD') and a.k in ('sick', 'away') and a.g in ('f', 'm', 'e')
+        and not public.dev_is_bot(b.user_id)
+    order by b.user_id, a.k = 'away' desc
 $$;
 
 create or replace function public.schema_version() returns integer

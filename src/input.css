@@ -2786,6 +2786,7 @@ button.ret-krok-tlacitko:active { background: rgb(185 119 27 / 0.12); }
 .hn-heal.hn-c0 { left: 24%; top: 62%; } .hn-heal.hn-c1 { left: 70%; top: 56%; } .hn-heal.hn-c2 { left: 40%; top: 74%; font-size: 11px; } .hn-heal.hn-c3 { left: 60%; top: 72%; }
 .hn-heal.hn-c4 { left: 32%; top: 48%; font-size: 10px; } .hn-heal.hn-c5 { left: 66%; top: 42%; font-size: 11px; } .hn-heal.hn-c6 { left: 50%; top: 80%; } .hn-heal.hn-c7 { left: 18%; top: 78%; font-size: 10px; } .hn-heal.hn-c8 { left: 78%; top: 74%; font-size: 10px; }
 .hn-glint { color: #ffe27a; font-size: 13px; line-height: 1; text-shadow: 0 0 6px rgb(255 200 80 / 0.9); left: 47%; top: 52%; }
+.hn-glint.hn-flake { color: #ffffff; text-shadow: 0 0 5px rgb(90 150 210 / 0.95), 0 0 2px rgb(40 90 150 / 0.9); }
 .hn-flash { background: radial-gradient(circle at 50% 46%, rgb(255 253 240 / 0.95), rgb(255 238 190 / 0.55) 26%, transparent 62%); opacity: 0; animation: hnFlash 1s ease-out both; }
 .hn-frag { left: calc(var(--hn-hx, 50.5%) - 4.5%); top: calc(var(--hn-hy, 54%) - 4%); width: 9%; height: 8%; background: var(--hn-color, #f3e3c2); border: 2px solid #4a1820; clip-path: polygon(0 30%, 30% 0, 55% 25%, 100% 10%, 85% 60%, 100% 100%, 40% 80%, 10% 100%); }
 /* Jiskry líhnutí (jiný název než jiskřičky třpytu .hn-spark v albu, nest-album.js) a úlomky vylétnou z vršku vejce (--hn-hx, --hn-hy,

@@ -2037,7 +2037,7 @@
         for (const [id, c] of Object.entries(state.c)) if (c.hatched) { ensureSkills(state, id, c, today, migrate); settleSparks(state, id, c, today); }
         // V zimě dá Mudrlant jednou šálu (nespotřebuje se), když je komu zima; pevný klíč, dvě zařízení ji nesečtou. Bez okna: šála
         // čeká v záložce Zahřát s popiskem „Dárek od Mudrlanta“
-        if (isWinter(today) && Object.values(state.c).some(winterNeed)) grant(state, 'zima|sala', today, { i: { sala: 1 } });
+        if (isWinter(today) && Object.values(state.c).some(winterCold)) grant(state, 'zima|sala', today, { i: { sala: 1 } });
         // Oddíl 47 (nest-strazce.js): nové dovednosti, zápis dnů hlídání a hraní strážce s mládětem ještě před nemocemi; guardMap =
         // dny hlídání statečného strážce, guardSeen = co zařídil a kdy (zpráva nejvýš jednou denně)
         settleStrazce(state, today, events);
@@ -3227,7 +3227,7 @@
 
     // --- Vývojářský režim (nest-ui.js panel Vývojář, jen se zkušebním postupem v app.js: stav se před zkouškou zazálohuje
     // a do účtu se nesynchronizuje). Každá funkce vrací { state, ok } jako ostatní a na konci stav usadí k dnešku. ---
-    const DEV_NEGLECT = [[0, 'V pořádku'], [3, 'Smutná'], [5, 'Nemocná'], [8, 'Poslední varování'], [13, 'Hrozí odlet'], [14, 'Odletí']];
+    const DEV_NEGLECT = [[0, 'V pořádku'], [3, 'Smutná'], [5, 'Nemocná'], [8, 'Poslední varování'], [13, 'Brzy odejde'], [14, 'Odejde']];
     const devDone = (state, today, now) => { const after = settle(state, today, now); return { state: after.state, ok: true, events: after.events }; };
     // place: s kým nástroj pracuje – hnízdo ('nest'), nebo Vánoční krmítko ('krmitko'); panel ho bere z obrazovky, ze které se otevřel
     // (prázdný domov: vejce, které se z něj zahřívá v Tajemném hnízdě, ať jde nástrojem dorůst i tvor v domově)
@@ -3676,8 +3676,10 @@
     // Jen mladý vylíhnutý tvor doma (ne vejce, ne dospělý, ne při hlídání). Nikdy se nepočítají do péče, růstu ani nemocí.
     const isWinter = (day) => isDay(day) && ['12', '01', '02'].includes(day.slice(5, 7));
     const youngAtHome = (c) => Boolean(c) && inHome(c) && Boolean(c.hatched) && !isAdult(c);
-    // Ostatním mladým tvorům doma je v zimě zima, tučňákovi a tvorům pod vodou ne (nest-skupiny.js, vysvětlí to hláška)
+    // V zimě potřebuje něco každý mladý tvor doma kromě tučňáka (nest-skupiny.js, vysvětlí to hláška): teplo (winterCold), nebo pod
+    // vodou odhrnout sníh z ledu (needOf 'zima' free: zdarma, stejné peříčko)
     const winterNeed = (c) => youngAtHome(c) && !winterWhy(c.sp);
+    const winterCold = (c) => winterNeed(c) && !needOf('zima', c.sp).free;
     const WINTER_ITEMS = ['sala', 'decka'];
     // Miska s vodou podle druhu: jméno karty a fakt; null = nepije (robot by rezavěl)
     const WATER = {
@@ -3705,7 +3707,7 @@
         if (!youngAtHome(c) || inSit(state, today)) return [];
         const care = careOf(c);
         return Object.keys(EXTRA_NEEDS).filter(id => (c.done[id] === today && (!EXTRA_NEEDS[id].home || care)) || extraDue(state, c, id, today)).map(id => ({
-            id, ...EXTRA_NEEDS[id], today: c.done[id] === today, ...(id === 'uklid' ? messInfo(state, c, today) : {}),
+            id, ...EXTRA_NEEDS[id], today: c.done[id] === today, ...(id === 'uklid' ? messInfo(state, c, today) : id === 'zima' ? needOf('zima', c.sp) : {}),
             ...(EXTRA_NEEDS[id].home ? { label: care.label, icon: care.icon, text: care.text, place: c.w } : {})
         }));
     };
@@ -3721,13 +3723,14 @@
         if (x.today) return { error: 'Na dnes už hotovo.' };
         return { state, id, c };
     };
-    // Voda, úklid (zdarma) a zima (pletená šála se nespotřebuje, dečka ano); učení jde přes learn (správná odpověď)
+    // Voda, úklid (zdarma) a zima (pletená šála se nespotřebuje, dečka ano, pod vodou zdarma); učení jde přes learn (správná odpověď)
     const careExtra = (input, today, need, itemId = null, now = Date.now(), place = 'nest') => {
         if (!has(EXTRA_NEEDS, need) || need === 'uceni') return fail(input, 'Tohle teď nepotřebuje.');
         const start = extraStart(input, today, need, place);
         if (start.error) return fail(input, start.error);
         const { state, id, c } = start;
-        if (need === 'zima') {
+        const own = need === 'zima' ? needOf('zima', c.sp) : {};
+        if (need === 'zima' && !own.free) {
             if (!itemId) return fail(input, 'Zahřeje pletená šála nebo dečka.');
             if (!WINTER_ITEMS.includes(itemId)) return fail(input, 'Tenhle předmět se sem nehodí.');
             if (!(balance(state).items[itemId] > 0)) return fail(input, 'Tenhle předmět nemáš.');
@@ -3737,7 +3740,7 @@
         grant(state, `p|${id}|${today}|${need}`, today, { f: EXTRA_NEEDS[need].feathers });
         // Oblíbená péče v domově vrací větu o místě (nest-domovy.js careOf)
         const care = EXTRA_NEEDS[need].home ? careOf(c) : null;
-        return { state: settle(state, today, now).state, ok: true, fact: care ? care.text : '' };
+        return { state: settle(state, today, now).state, ok: true, fact: care ? care.text : own.text || '' };
     };
     // Naučená věta (správná odpověď na otázku v Učení, nest-uceni-otazky.js): uloží se k tvorovi (c.ln, den → věta, posledních LEARN_KEEP) a tvor ji občas řekne
     const LEARN_KEEP = 12;
@@ -4854,7 +4857,7 @@
         sitInfo, startSit, endSit, storeLeft, marketEggs, buyItem, BUY_MAX, buyLimit, buyEgg, moveToNest, sellPrice, canSell, sell, giftReady, claimGift,
         merge, creatureView, homeView, owlArt, moodArt, eggArt, lookArt, offerLook, realOf, eggLayers, itemArt, wingArt, hasLeg, mouthArt, sinkOf, dxOf, placeCls, SPARKLER, sparklerOf, cleanName, started, PET_DECAY, PET_GRUMPY, PET_REACTIONS, PET_CALLS, petCall, petCombo, petReaction,
         DEV_NEGLECT, DEV_BACKUP_KEY, devBackup, devRestore, devEgg, speciesFor, devPhase, devSpecies, devSick, devNeed, devNeglect, devDay, devGrow, devColor, devCard, devPolish, devPose, devGive,
-        CREATURE_PHASES, BIRD_PHASES, phaseNames, phaseNamesOf, isSuperSp, isLegendSp, isLegendEgg, rankMark, isBirdSp, isReptileSp, isBugSp, isFishSp, isWaterSp, isFeathered, careGroup, illOf, partWord, isMoodColSp, isCreatureSp, isReadySp, READY_IDS, SUPER_EGGS, SUPER_SHAPES, LIVE_SUPER, BUG_FROM, wasSuper, rankOf, isSuperEgg, superPick, LEGEND_CHANCE, eggName, shellArt, SUPER_FROM_RARE, SUPER_DAILY, TOURNAMENT_SUPER,
+        CREATURE_PHASES, BIRD_PHASES, phaseNames, phaseNamesOf, isSuperSp, isLegendSp, isLegendEgg, rankMark, isBirdSp, isReptileSp, isBugSp, isFishSp, isWaterSp, isFeathered, careGroup, illOf, needOf, partWord, isMoodColSp, isCreatureSp, isReadySp, READY_IDS, SUPER_EGGS, SUPER_SHAPES, LIVE_SUPER, BUG_FROM, wasSuper, rankOf, isSuperEgg, superPick, LEGEND_CHANCE, eggName, shellArt, SUPER_FROM_RARE, SUPER_DAILY, TOURNAMENT_SUPER,
         STREAK_AGAIN_FROM, STREAK_EGGS, STREAK_RARE, STREAK_RARE_SUPER, streakEggs, streakEggText, streakFuture, streakWaits, streakWaitText, SEASON_CHANCE, SEASON_PITY, SEASONS, seasonOf, easter,
         MIDNIGHT_EGG, midnightKey, midnightDone, midnightReward,
         // Oddíl 114: odměny za Karetní duel

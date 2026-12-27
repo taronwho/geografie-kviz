@@ -304,13 +304,14 @@
             const swept = need === 'uklid' ? neporadek.take(root()) : [];
             render();
             ctx.justDone = '';
-            react(EXTRA_FX[need] || 'pet', itemId);
+            react((v && Nest.needOf(need, v.c.sp).fx) || EXTRA_FX[need] || 'pet', itemId);
             if (swept.length && root()) neporadek.play(root().querySelector('[data-nest-fx]'), swept, here());
             flyFeathers(Nest.balance(result.state).feathers - Nest.balance(before).feathers);
             const name = v ? v.name : '';
             // Oblíbená péče v domově (oddíl 72): věta o místě z tabulky domovů (Nest.careExtra: fact)
-            const text = need === 'domov' ? result.fact || 'Hotovo.' : need === 'uklid' ? neporadek.done(here())
-                : `${name} je v teple. ${itemId === 'sala' ? 'Šála zůstává na další mrazivé dny.' : 'Dečka hřeje.'}`;
+            // Zima pod vodou má vlastní větu (sníh z ledu), ostatní jsou v teple
+            const text = need === 'domov' ? result.fact || 'Hotovo.' : need === 'uklid' ? neporadek.done(here()) : result.fact
+                || `${name} je v teple. ${itemId === 'sala' ? 'Šála zůstává na další mrazivé dny.' : 'Dečka hřeje.'}`;
             deps.showToast(text);
         };
         // Učení (oddíly 22 a 128): vlastní otázka ze sady nest-uceni-otazky.js, okno se otevře rovnou s ní (bez sítě, bez čekání).
@@ -470,7 +471,7 @@
         // drobky), koupel (bublinky, otřepání, odletí kapky), hra (klubíčko se kutálí, peříčko či zvoneček se houpe, sova pokukuje a
         // poskočí), uspání (lampička zhasne, sova přivře oči, stoupají z, scéna ztmavne), teplo (záře a vlnky tepla), lék (zelené jiskry
         // a úleva), pohlazení (srdíčka a šťastné oči). Při „omezit pohyb“ se efekty jen prolnou (bez letu a skákání).
-        const FX_TIME = { feed: 2300, bath: 2500, play: 2600, sleep: 3600, warm: 2300, cure: 2300, boost: 1900, pet: 1600, drink: 2200, sweep: 2200 };
+        const FX_TIME = { feed: 2300, bath: 2500, play: 2600, sleep: 3600, warm: 2300, cure: 2300, boost: 1900, pet: 1600, drink: 2200, sweep: 2200, snow: 2200 };
         const many = (count, fn) => Array.from({ length: count }, (_, i) => fn(i)).join('');
         const fxHtml = (kind, itemId) => {
             const art = (id, cls) => img(Nest.itemArt(id), `${cls} object-contain`);
@@ -483,6 +484,8 @@
             else if (kind === 'cure') box = `${itemId ? `<span class="hn-fx-item hn-pop-item absolute">${art(itemId, 'h-full w-full')}</span>` : ''}${many(9, i => `<span class="hn-heal hn-c${i} absolute">✚</span>`)}`;
             // Oddíl 22: napití (kapky vody stoupají k zobáku); úklid kreslí nest-neporadek-ui.js play
             else if (kind === 'drink') box = many(8, i => `<span class="hn-drop hn-sip hn-c${i} absolute"></span>`);
+            // Odhrnutý sníh z ledu (zima pod vodou, nest-skupiny.js): lopatka nad tvorem a odlétající vločky
+            else if (kind === 'snow') box = `<span class="hn-fx-item hn-pop-item absolute">${img(`${ART}/predmet-lopatka.webp`, 'h-full w-full object-contain')}</span>${many(7, i => `<span class="hn-glint hn-flake hn-c${i} absolute">❄</span>`)}`;
             else if (kind === 'boost') box = `${itemId ? `<span class="hn-fx-item hn-pop-item absolute">${art(itemId, 'h-full w-full')}</span>` : ''}${many(7, i => `<span class="hn-glint hn-c${i} absolute">✦</span>`)}`;
             return box;
         };

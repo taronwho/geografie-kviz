@@ -13232,7 +13232,7 @@ revoke all on function public.daily_quiz_saved_days(uuid, date), public.daily_qu
 -- takže upozornění přijde nejdřív ráno. Vypíná ho profiles.push_hnizdo (Nastavení, dlaždice Hnízdo). Data zapisuje hráč sám
 -- (bonus_progress_save), proto se berou jako cizí vstup: jen dnešní den, známý druh a rod; jméno jen bez řídicích znaků a značek,
 -- do 16 znaků, jinak obecný text „Mládě“. Upozornění jde jen na zařízení téhož hráče. Export (export_my_data) už bonus_progress
--- i celý profil obsahuje, nic nového nepotřebuje.
+-- i celý profil obsahuje, nic nového nepotřebuje. Od schématu 121 „brzy odejde“ místo „brzy odletí“: věta platí i pro tvory bez křídel.
 alter table public.profiles add column if not exists push_hnizdo boolean not null default true;
 grant update (push_hnizdo) on public.profiles to authenticated;
 -- push_kick volá push_pending každou minutu: index najde účty s upozorněním na dnešek bez čtení všech dokumentů
@@ -13250,8 +13250,8 @@ create or replace function public.nest_push_items() returns table (user_id uuid,
 language sql stable set search_path = public as $$
     select distinct on (b.user_id) b.user_id, 'nest'::text,
         case when a.g = 'e' then case when a.k = 'away' then 'Vejce v Hnízdě brzy vychladne' else 'Vejce v Hnízdě má rýmu' end
-            when a.n is null then case when a.k = 'away' then 'Mládě v Hnízdě brzy odletí' else 'Mládě v Hnízdě je nemocné' end
-            when a.k = 'away' then a.n || ' brzy odletí'
+            when a.n is null then case when a.k = 'away' then 'Mládě v Hnízdě brzy odejde' else 'Mládě v Hnízdě je nemocné' end
+            when a.k = 'away' then a.n || ' brzy odejde'
             else a.n || ' je ' || case when a.g = 'm' then 'nemocný' else 'nemocná' end end,
         case when a.g = 'e' then case when a.k = 'away' then 'Zahřej ho dnes dečkou, jinak vychladne.' else 'Pomůže čaj s medem a teplá dečka.' end
             when a.k = 'away' then 'Postarej se o ' || case when a.g = 'f' and a.n is not null then 'ni' else 'něj' end || ' dnes, ať v Hnízdě zůstane.'
@@ -18831,7 +18831,7 @@ grant execute on function public.nest_wishes_mine(), public.nest_wish_add(text),
 -- 120: póza karty v dospělosti u vejce a mladého tvora od Mudrlanta (nest_admin_item: dp), viz docs/sovicka/143-poza-karty-v-dospelosti.md.
 -- 121: super vzácní triceratops, stegosaurus, brachiosaurus a archaeopteryx (Achátové, Malachitové, Ametystové a Lazuritové vejce, každý
 --     s jedním vzorem), vzácný kapr koi a krevetka sladkovodní, nový domov tun (nest_admin_catalog: species, shapes i real, nest_domov_of,
---     nest_domov_ids), viz docs/sovicka/147-ryba-kreveta-dinosauri.md.
+--     nest_domov_ids), upozornění „brzy odejde“ místo „brzy odletí“ (nest_push_items), viz docs/sovicka/147-ryba-kreveta-dinosauri.md.
 create or replace function public.schema_version() returns integer
 language sql immutable as $$ select 121 $$;
 revoke all on function public.schema_version() from public, anon;

@@ -1098,6 +1098,11 @@
         const extraCards = (tab, items, v) => {
             const cards = [];
             for (const x of tab.extras) {
+                // Pod vodou je v zimě místo tepla sníh na ledu: zdarma a bez předmětu (nest-skupiny.js SKUPINY_NEEDS.voda.zima)
+                if (x.id === 'zima' && x.free) {
+                    cards.push({ item: '', kind: 'extra', need: 'zima', name: x.card, art: x.art, ready: !x.today, why: 'Na dnes už hotovo.', free: true, effect: x.today ? 'Hotovo' : '', say: x.today ? '' : 'Zdarma' });
+                    continue;
+                }
                 if (x.id === 'zima') {
                     if (x.today) { cards.push({ item: '', kind: 'extra', need: 'zima', name: 'V teple', art: 'zalozka-zima', ready: false, why: 'Na dnes už hotovo.', effect: '' }); continue; }
                     const own = Nest.WINTER_ITEMS.filter(id => items[id] > 0);

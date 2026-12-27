@@ -72,9 +72,12 @@
         const c = state.c[ids[0]];
         const name = (id) => state.c[id].name || Nest.SPECIES[state.c[id].sp].short;
         const they = (f, m) => (ids.every(id => fem(state.c[id], true, false)) ? f : m);
+        // Víc tvorů naráz: „odletěly“, jen když mají křídla všichni, jinak „odešly“ (nest-skupiny.js partWord)
+        const spOf = (id) => (state.c[id] || {}).sp;
+        const goneSp = spOf(ids.find(id => Nest.partWord(spOf(id), 'ted') === 'odejde') || ids[0]);
         const row = {
             flown: () => (n === 1 ? [`${name(ids[0])} ${fem(c, Nest.partWord(c && c.sp, 'ona'), Nest.partWord(c && c.sp, 'on'))} do lesa`, `Bylo ${fem(c, 'jí', 'mu')} smutno. Vzpomínka zůstává v Sovím lese.`]
-                : [`Do lesa ${they('odletěly', 'odletěli')}: ${names(ids.map(name))}`, 'Bylo jim smutno. Vzpomínky zůstávají v Sovím lese.']),
+                : [`Do lesa ${they(Nest.partWord(goneSp, 'ony'), Nest.partWord(goneSp, 'oni'))}: ${names(ids.map(name))}`, 'Bylo jim smutno. Vzpomínky zůstávají v Sovím lese.']),
             cooled: () => (n === 1 ? ['Vejce zchladlo', 'Dlouho ho nikdo nezahřál. Vzpomínka zůstává v Sovím lese.']
                 : [`${n < 5 ? 'Zchladla' : 'Zchladlo'} ${eggs(n)}`, 'Dlouho je nikdo nezahřál. Vzpomínky zůstávají v Sovím lese.']),
             'egg-back': () => (n === 1 ? ['Vejce je zpátky', 'Zchladlo chybou aplikace. Mudrlant ho vrátil do skladu.']

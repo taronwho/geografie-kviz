@@ -2188,7 +2188,7 @@
             pref('tournament', 'trophy', 'Turnaje', 'Upozornění: kola a zprávy turnaje'),
             pref('challenge', 'swords', 'Výzvy', 'Upozornění: výzvy od hráčů'),
             typeof pushPrefs.conquest === 'boolean' ? pref('conquest', 'castle', 'Dobývání', 'Upozornění: začátek hry, útoky, pozvánky a konec kola v Dobývání') : '',
-            typeof pushPrefs.hnizdo === 'boolean' ? pref('hnizdo', 'bird', 'Hnízdo', 'Upozornění: nemoc, hrozící odlet a dárky v Hnízdě') : ''
+            typeof pushPrefs.hnizdo === 'boolean' ? pref('hnizdo', 'bird', 'Hnízdo', 'Upozornění: nemoc, brzký odchod a dárky v Hnízdě') : ''
         ].filter(Boolean) : [];
         const stack = tiles.length > 3;
         const busyText = pushBusy === 'on' ? 'Zapínám (potvrď dotaz prohlížeče)' : pushBusy === 'off' ? 'Vypínám' : '';
