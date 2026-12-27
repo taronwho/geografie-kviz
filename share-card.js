@@ -68,9 +68,9 @@
         const size = Math.min(80, Math.floor((width - gap * (perRow - 1)) / perRow));
         return { rows, perRow, gap, size, width: perRow * size + (perRow - 1) * gap, height: rows * size + (rows - 1) * gap };
     };
-    // Řetězovka: malované články jako v aplikaci (chain-ui.js stripHtml): velký zepředu, tenký z boku a prasklý. Přebarvení podle stavu je
+    // Řetězovka: malované články jako v aplikaci (chain-ui.js stripHtml): velký zepředu, tenký z boku a oba prasklé. Přebarvení podle stavu je
     // matice 3 × 3 pro barvy obrázku (jako filtry ret-oko-* v src/input.css, filtr plátna neumí každý prohlížeč), null = beze změny
-    const LINK_ART = { ring: 'icons/retez/celem.webp', bar: 'icons/retez/bokem.webp', broken: 'icons/retez/prasknuty.webp' };
+    const LINK_ART = { ring: 'icons/retez/celem.webp', bar: 'icons/retez/bokem.webp', broken: 'icons/retez/prasknuty.webp', brokenBar: 'icons/retez/bokem-prasknuty.webp' };
     const LINK_TINT = {
         done: null, broken: null,
         rescued: [-0.27, 0.49, 0.84, 0.43, 0.74, -0.12, -0.31, 1.61, -0.26],
@@ -173,29 +173,39 @@
         return canvas;
     };
     // Řetěz sedmi článků v tmavém pásu (Řetězovka), provlečený jako v aplikaci: tenké články, přes ně velké, navrch bližší polovina tenkých
-    // a prasklý článek. art = { ring, bar, broken }, bez obrázků zůstane jen text
+    // (i prasklých, stejně velkých a provlečených). art = { ring, bar, broken, brokenBar }, null = nenačetly se, zůstane jen text
+    const paintLinks = (ctx, links, art, x0, width, cy) => {
+        const unit = width / ((links.length - 1) * 25 + 40);
+        const center = (i) => x0 + unit * (20 + 25 * i);
+        const put = (image, i, w, h, dx = 0) => ctx.drawImage(image, center(i) + unit * (dx - w / 2), cy - unit * h / 2, unit * w, unit * h);
+        const painted = links.map((state, i) => (state === 'broken' ? (i % 2 ? art.brokenBar : art.broken) : tintLink(i % 2 ? art.bar : art.ring, state)));
+        const bars = () => links.forEach((state, i) => { if (i % 2) put(painted[i], i, 44, state === 'broken' ? 44 * 87 / 176 : 44 / 5); });
+        bars();
+        links.forEach((state, i) => {
+            if (i % 2) return;
+            if (state === 'broken') put(painted[i], i, 40 * 187 / 160, 40 * 98 / 160, 20 * 27 / 160);
+            else put(painted[i], i, 40, 40 * 102 / 160);
+        });
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(x0 - 12, cy, width + 24, unit * 20);
+        ctx.clip();
+        bars();
+        ctx.restore();
+    };
     const drawLinks = (ctx, links, top, art) => {
-        if (!art || !art.ring || !art.bar || !art.broken) return;
+        if (!art) return;
         const x0 = PAD - 16;
         const width = SIZE - 2 * PAD + 32;
         ctx.fillStyle = 'rgba(28, 10, 6, 0.55)';
         roundRect(ctx, x0, top, width, LINK_ROW, 40);
         ctx.fill();
-        const unit = (width - 24) / ((links.length - 1) * 25 + 40);
-        const cy = top + LINK_ROW / 2;
-        const center = (i) => x0 + 12 + unit * (20 + 25 * i);
-        const put = (image, i, w, h) => ctx.drawImage(image, center(i) - unit * w / 2, cy - unit * h / 2, unit * w, unit * h);
-        const painted = links.map((state, i) => (state === 'broken' ? art.broken : tintLink(i % 2 ? art.bar : art.ring, state)));
-        const bars = () => links.forEach((state, i) => { if (i % 2 && state !== 'broken') put(painted[i], i, 44, 44 / 5); });
-        bars();
-        links.forEach((state, i) => { if (!(i % 2) && state !== 'broken') put(painted[i], i, 40, 40 * 102 / 160); });
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(x0, cy, width, LINK_ROW / 2);
-        ctx.clip();
-        bars();
-        ctx.restore();
-        links.forEach((state, i) => { if (state === 'broken') { const w = i % 2 ? 30 : 38; put(painted[i], i, w, w * 84 / 160); } });
+        paintLinks(ctx, links, art, x0 + 12, width - 24, top + LINK_ROW / 2);
+    };
+    // Všechny čtyři obrázky článků, null = některý se nenačetl (řetěz se pak nekreslí)
+    const loadLinkArt = async () => {
+        const parts = await Promise.all(Object.values(LINK_ART).map(loadImage));
+        return parts.every(Boolean) ? Object.fromEntries(Object.keys(LINK_ART).map((name, i) => [name, parts[i]])) : null;
     };
     const draw = (canvas, model, images, colors) => {
         const ctx = canvas.getContext('2d');
@@ -559,9 +569,13 @@
     // Výsledek souboje s Bossem týdne (kind: 'boss', 1080 × 1350): část share-card-boss.js (v index.html se načte před tímto souborem)
     const BossPart = root.MudrlantShareCardBoss || (typeof module === 'object' && module.exports && typeof require === 'function' ? require('./share-card-boss.js') : null);
     const bossCard = BossPart ? BossPart.create({ root, PAD, FONT, COLORS, roundRect, fitFont, drawContained, loadImage, logoSrc, shortUrl, formatDay }) : null;
+    // Přehled dne (kind: 'den', 1080 × 1920): část share-card-den.js (v index.html se načte před tímto souborem)
+    const DenPart = root.MudrlantShareCardDen || (typeof module === 'object' && module.exports && typeof require === 'function' ? require('./share-card-den.js') : null);
+    const denCard = DenPart ? DenPart.create({ root, roundRect, drawContained, loadImage, owlSrc, logoSrc, shortUrl, brandColors, linkArt: loadLinkArt, paintLinks }) : null;
     // Nakreslí kartu a vrátí plátno (1080 × 1080; diplom, umístění v turnaji a Boss týdne 1080 × 1350)
     const render = async (input) => {
         if (input && input.kind === 'boss' && bossCard) return bossCard.render(input);
+        if (input && input.kind === 'den' && denCard) return denCard.render(input);
         if (input && input.kind === 'tournament') {
             const model = tournamentModel(input);
             const [owl, logo, art, wreath] = await Promise.all([loadImage(model.owl), loadImage(model.logo), loadImage(model.art), model.laurel ? loadImage(model.wreath) : Promise.resolve(null)]);
@@ -585,16 +599,17 @@
             return canvas;
         }
         const model = cardModel(input);
-        const [owl, logo, scene, ring, bar, broken] = await Promise.all([loadImage(model.owl), loadImage(model.logo), model.scene ? loadImage(model.scene) : Promise.resolve(null),
-            ...(model.links ? [LINK_ART.ring, LINK_ART.bar, LINK_ART.broken].map(loadImage) : [])]);
+        const [owl, logo, scene, linkArt] = await Promise.all([loadImage(model.owl), loadImage(model.logo), model.scene ? loadImage(model.scene) : Promise.resolve(null),
+            model.links ? loadLinkArt() : Promise.resolve(null)]);
         const canvas = root.document.createElement('canvas');
         canvas.width = SIZE;
         canvas.height = scene ? SIZE + SCENE_SHIFT : SIZE;
-        draw(canvas, model, { owl, logo, scene, links: model.links ? { ring, bar, broken } : null }, brandColors());
+        draw(canvas, model, { owl, logo, scene, links: linkArt }, brandColors());
         // Které obrázky se opravdu nakreslily (kontrola v testech; obrázek, který se nenačetl, na kartě prostě chybí)
         canvas.dataset.owl = owl ? model.owl : '';
         canvas.dataset.logo = logo ? model.logo : '';
         canvas.dataset.scene = scene ? model.scene : '';
+        canvas.dataset.links = linkArt ? model.links.join(' ') : '';
         return canvas;
     };
     const toBlob = (canvas) => new Promise((resolve, reject) => canvas.toBlob(blob => (blob ? resolve(blob) : reject(new Error('PNG se nepodařilo vytvořit'))), 'image/png'));
@@ -671,5 +686,5 @@
     };
 
     return { SIZE, SCENES, SCENE_SHIFT, SCENE_BOX, DIPLOMA, TOURNAMENT, TIER_COLORS, TOPIC_COLORS, diplomaModel, tournamentModel, saveImage, ROBES, POSES, COLORS, shareText, robeOf, owlSrc, logoSrc, formatDay, shortUrl, gridLayout, cardModel, fileName, render, prepare, shareImage,
-        boss: bossCard };
+        boss: bossCard, den: denCard };
 });

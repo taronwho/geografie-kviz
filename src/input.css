@@ -6215,6 +6215,10 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 }
 .hadej-note[data-hadej-last].hadej-tone-no::after, .hadej-note[data-hadej-last].hadej-tone-miss::after { background-image: url(icons/hadej/pecet-cervena.webp); }
 .hadej-note[data-hadej-last].hadej-tone-word::after { background-image: url(icons/hadej/pecet-zlata.webp); }
+/* Odpověď se nepřekrývá s pečetí vpravo dole */
+[data-hadej-game="hadej-co"] > .hadej-note[data-hadej-last]:not(.hadej-tone-start) p + p { padding-right: 2.2rem; }
+/* Co vyplynulo vyloučením (Takže jsem jídlo nebo pití.): zelená věta i pod červeným Ne, papír je světlý i v tmavém režimu */
+[data-hadej-game="hadej-co"] .hadej-note[data-hadej-last] p + p.hadej-news { margin-top: 0.15rem; font-size: 15px; font-weight: 900; line-height: 1.2; color: #065f46; }
 [data-hadej-game="hadej-kde"] .hadej-note[data-hadej-last].hadej-tone-miss::after { content: none; }
 
 /* --- Korková nástěnka se stopami (co) --- */
@@ -8759,3 +8763,66 @@ details.den-xp { display: block; margin-top: 0; }
 @media (prefers-reduced-motion: no-preference) {
     .den-dilek-novy { animation: vahyPop 0.45s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
 }
+
+/* ===== Přehled dne (prehled-dne-ui.js): okno po dohrání všech her dne a náhled obrázku ke sdílení =====
+   Řádek hry: obrázek, název s výsledkem větou a vpravo místo mezi hráči s medailí. Až 12 řádků se vejde i na 360 × 640. */
+.prd-prehled, .prd-karta { display: flex; flex-direction: column; gap: 0.5rem; }
+.prd-hlava { display: flex; flex-direction: column; gap: 0.15rem; }
+.prd-souhrn-radek { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.prd-nadpis { display: block; font-size: 1.125rem; font-weight: 900; line-height: 1.15; color: rgb(var(--brand-800)); }
+.prd-souhrn { display: block; font-size: 12.5px; font-weight: 700; line-height: 1.25; color: #585b60; }
+.prd-medaile-rada { display: flex; flex-shrink: 0; gap: 0.45rem; }
+.prd-medaile-kus { display: flex; align-items: center; gap: 0.2rem; font-size: 14px; font-weight: 900; color: #1e293b; }
+.prd-medaile { display: inline-flex; height: 1.4rem; min-width: 1.4rem; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 999px; padding: 0 0.25rem; background: #fffaf0; box-shadow: inset 0 0 0 2px #cbb9a4; font-size: 11px; font-weight: 900; line-height: 1; color: #4a1626; }
+.prd-medaile[data-medaile="1"] { background: linear-gradient(135deg, #fff6d0, #f7cf5e 45%); box-shadow: inset 0 0 0 2px #c98a1a; color: #5a3700; }
+.prd-medaile[data-medaile="2"] { background: linear-gradient(135deg, #fff, #e3e9f0 45%); box-shadow: inset 0 0 0 2px #94a3b8; color: #334155; }
+.prd-medaile[data-medaile="3"] { background: linear-gradient(135deg, #ffe9d8, #f0b184 45%); box-shadow: inset 0 0 0 2px #b8703a; color: #5a2d0c; }
+.prd-radky { display: flex; flex-direction: column; gap: 0.25rem; }
+.prd-radek { display: flex; min-height: 2.3rem; align-items: center; gap: 0.45rem; border-radius: 0.8rem; background: #fff; padding: 0.15rem 0.5rem; box-shadow: 0 1px 2px rgb(15 23 42 / 0.06), inset 0 0 0 1px rgb(226 232 240 / 0.9); }
+.prd-obrazek { height: 1.75rem; width: 1.75rem; flex-shrink: 0; object-fit: contain; }
+.prd-hra { min-width: 0; flex: 1 1 0%; }
+.prd-nazev { display: block; font-size: 13px; font-weight: 900; line-height: 1.15; color: #1e293b; }
+.prd-vysledek { display: block; font-size: 11px; font-weight: 700; line-height: 1.2; color: #585b60; }
+.prd-misto { display: flex; width: 6.1rem; flex-shrink: 0; align-items: center; gap: 0.3rem; border-left: 1px solid rgb(226 232 240); padding-left: 0.45rem; }
+.prd-misto-text { min-width: 0; font-size: 11.5px; font-weight: 700; line-height: 1.15; color: #334155; }
+.prd-ceka { height: 0.7rem; width: 100%; border-radius: 999px; background: rgb(226 232 240); }
+.prd-login { border-radius: 0.8rem; background: rgb(var(--brand-50)); padding: 0.5rem 0.7rem; text-align: left; font-size: 12.5px; font-weight: 600; line-height: 1.3; color: rgb(var(--brand-900)); }
+.prd-tlacitko { display: flex; min-height: 2.75rem; width: 100%; align-items: center; justify-content: center; gap: 0.5rem; border-radius: 1rem; padding: 0.5rem 0.75rem; font-size: 15px; font-weight: 900; }
+.prd-tlacitko:disabled { opacity: 0.5; }
+.prd-nahled { display: flex; height: min(34rem, calc(92dvh - 13.25rem)); flex-direction: column; align-items: center; justify-content: center; gap: 0.5rem; }
+.prd-nahled img { height: 100%; width: auto; border-radius: 0.9rem; box-shadow: 0 8px 24px rgb(15 23 42 / 0.28); }
+.prd-nahled-text { text-align: center; font-size: 14px; font-weight: 700; color: #585b60; }
+.prd-ceka-velke { height: 60%; width: auto; aspect-ratio: 9 / 16; border-radius: 0.9rem; }
+.prd-nahled[data-stav="chyba"] .prd-ceka { display: none; }
+/* Vstup na záložce Dnes: tlačítko v panelu, nebo řádek pod ním */
+.prd-vstup { display: flex; min-height: 2.75rem; flex-shrink: 0; align-items: center; border-radius: 0.8rem; background: #fff; padding: 0 0.75rem; font-size: 13px; font-weight: 900; color: #065f46; box-shadow: 0 1px 2px rgb(15 23 42 / 0.08), inset 0 0 0 1px #a7f3d0; }
+.prd-vstup-radek { display: flex; min-height: 2.75rem; width: 100%; flex-shrink: 0; align-items: center; gap: 0.6rem; border-radius: 1rem; background: linear-gradient(90deg, #fff4cf, #fffdf6); padding: 0.25rem 0.65rem; text-align: left; box-shadow: inset 0 0 0 1px #f0cf7a; color: #5a3700; }
+.prd-vstup-nazev { display: block; font-size: 14px; font-weight: 900; line-height: 1.15; }
+.prd-vstup-text { display: block; font-size: 11.5px; font-weight: 600; line-height: 1.2; }
+@media (max-height: 700px) {
+    .prd-prehled { gap: 0.35rem; }
+    .prd-radky { gap: 0.15rem; }
+    .prd-radek { min-height: 2.05rem; padding-top: 0.05rem; padding-bottom: 0.05rem; }
+    .prd-obrazek { height: 1.5rem; width: 1.5rem; }
+    .prd-hodne .prd-radek { min-height: 1.85rem; }
+    .prd-nejvic { gap: 0.2rem; }
+    .prd-nejvic .prd-radky { gap: 0.1rem; }
+    .prd-nejvic .prd-radek { min-height: 1.75rem; padding-top: 0; padding-bottom: 0; }
+    .prd-nejvic .prd-nadpis { font-size: 1rem; }
+}
+@media (prefers-color-scheme: dark) {
+    .prd-nadpis { color: rgb(var(--brand-200)); }
+    .prd-souhrn, .prd-vysledek, .prd-nahled-text { color: #c9c6c0; }
+    .prd-medaile-kus, .prd-nazev { color: #f1f5f9; }
+    .prd-radek { background: rgb(30 41 59 / 0.8); box-shadow: inset 0 0 0 1px rgb(51 65 85 / 0.8); }
+    .prd-misto { border-left-color: rgb(71 85 105); }
+    .prd-misto-text { color: #e2e8f0; }
+    .prd-ceka { background: rgb(71 85 105 / 0.7); }
+    .prd-login { background: rgb(var(--brand-900) / 0.4); color: rgb(var(--brand-100)); }
+    .prd-vstup { background: rgb(6 78 59 / 0.6); color: #d1fae5; box-shadow: inset 0 0 0 1px rgb(16 185 129 / 0.5); }
+    .prd-vstup-radek { background: linear-gradient(90deg, rgb(90 55 0 / 0.55), rgb(90 55 0 / 0.25)); box-shadow: inset 0 0 0 1px rgb(240 207 122 / 0.45); color: #fdeec0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .prd-ceka { animation: prdCeka 1.2s ease-in-out infinite alternate; }
+}
+@keyframes prdCeka { from { opacity: 0.55; } to { opacity: 1; } }

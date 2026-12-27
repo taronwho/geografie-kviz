@@ -644,8 +644,18 @@ test('řetěz: sedm malovaných článků provlečených do sebe, stav každého
     // Dva řetězy na stránce mají každý svůj výřez
     const ids = [strip, Chain.stripHtml(Array(7).fill('todo'))].map(html => html.match(/clipPath id="([^"]+)"/)[1]);
     assert.notEqual(ids[0], ids[1]);
-    for (const name of ['celem', 'bokem', 'prasknuty']) assert.ok(fs.existsSync(path.join(ROOT, 'icons', 'retez', `${name}.webp`)), name);
-    assert.match(read('sw.js'), /\['celem', 'bokem', 'prasknuty'\]\.map\(id => `icons\/retez/, 'řetěz je i bez připojení');
+    // Prasklý článek je stejně velký a provlečený jako ostatní (hlášení hráče 27. 12. 2026): velký leží mezi obručemi, tenký se přelomí,
+    // drží v otvorech sousedů a kreslí se taky dvakrát
+    const widthOf = (html, name) => Number(html.match(new RegExp(`retez/${name}\\.webp" x="[-\\d.]+" y="[-\\d.]+" width="([\\d.]+)`))[1]);
+    assert.ok(widthOf(strip, 'prasknuty') * 160 / 187 >= widthOf(strip, 'celem') - 0.01, 'velký prasklý článek je stejně velký');
+    assert.ok(strip.indexOf('data-link="3"') < strip.indexOf('data-front="2"') && strip.indexOf('data-link="4"') < strip.indexOf('data-link="3"'), 'sousední tenké články jím procházejí');
+    const thin = Chain.stripHtml(['done', 'broken', 'todo', 'todo', 'todo', 'todo', 'todo']);
+    assert.equal(count(thin, 'icons/retez/bokem-prasknuty.webp'), 2);
+    assert.equal(count(thin, 'icons/retez/prasknuty.webp'), 0);
+    assert.equal(widthOf(thin, 'bokem-prasknuty'), widthOf(thin, 'bokem'), 'tenký prasklý článek je stejně dlouhý');
+    assert.ok(thin.indexOf('data-link="2"') < thin.indexOf('data-link="1"') && thin.indexOf('data-link="1"') < thin.indexOf('data-front="2"'));
+    for (const name of ['celem', 'bokem', 'prasknuty', 'bokem-prasknuty']) assert.ok(fs.existsSync(path.join(ROOT, 'icons', 'retez', `${name}.webp`)), name);
+    assert.match(read('sw.js'), /\['celem', 'bokem', 'prasknuty', 'bokem-prasknuty'\]\.map\(id => `icons\/retez/, 'řetěz je i bez připojení');
 });
 
 test('hra: jméno jednou mimo otázku, fotka nebo ikona, po odpovědi zůstanou čtyři možnosti s vyznačením a větou o spojení', () => {

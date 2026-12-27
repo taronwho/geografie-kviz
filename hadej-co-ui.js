@@ -45,7 +45,7 @@
         vychodPraha: 'Východněji než Praha?', vyska500: 'Výš než 500 m?', vyska2: 'Přes 2 000 m?', rozloha1000: 'Přes 1 000 km²?', eu: 'V Evropské unii?',
         soused: 'Soused Česka?', typStavby: 'Druh stavby', sloh: 'Sloh', kapacita40: 'Přes 40 000 diváků?', sportStadionu: 'Sport', zanr: 'Žánr',
         rezie: 'Režie', studio: 'Studio', stanice: 'Stanice', rady5: 'Přes 5 řad?', autor: 'Kdo tě napsal?', druhKnihy: 'Literární druh', malir: 'Kdo tě namaloval?',
-        druhJidla: 'Druh', skupinaPrvku: 'Skupina prvků', z50: 'Protonové číslo nad 50?', stoletiObjevu: 'Století objevu',
+        druhJidla: 'Druh jídla, pití', skupinaPrvku: 'Skupina prvků', z50: 'Protonové číslo nad 50?', stoletiObjevu: 'Století objevu',
         // Další otázky od 22. 12. 2026 (scripts/lib/hadej-co-dalsi.mjs)
         jih: 'Jižní polokoule?', tropy: 'V tropech?', praha: 'V Praze?', pred1500: 'Před rokem 1500?', vekUmrti: 'Věk při úmrtí',
         zimni: 'Zimní sport?', zenaAutor: 'Napsala žena?', autorZije: 'Žije, kdo tě napsal?', rezieZije: 'Žije, kdo tě režíroval?',
@@ -59,7 +59,9 @@
         jeObojzivelnik: 'Obojživelník?', jePravek: 'Pravěký plaz?', jeMesto: 'Město?', jeStat: 'Stát?', jeHora: 'Hora?', jeOstrov: 'Ostrov?', jeJezero: 'Jezero?',
         jeChram: 'Náboženská stavba?', jeStadion: 'Stadion, aréna?', jeHrad: 'Hrad, zámek?', jeVez: 'Věž, mrakodrap?', jeMost: 'Most?', jePalac: 'Palác?',
         jeFilm: 'Film?', jeKniha: 'Kniha?', jeSerial: 'Seriál?', jeObraz: 'Obraz?', jeAnimak: 'Animovaný film?', jeSladkost: 'Sladkost, pečivo?', jeSyr: 'Sýr?',
-        jeAlkohol: 'Alkohol?'
+        jeAlkohol: 'Alkohol?',
+        // Otázky o jídle a pití od 28. 12. 2026 (hadej-co-jidlo.js)
+        ...Co.FOOD_SHORT
     };
     const shortOf = (id) => SHORT[id] || Co.QUESTIONS[id].text;
     // Druh odpovědi podle věty: ano, ne, slovo (barva značky v zápisu)
@@ -67,11 +69,27 @@
     const TONE_ICON = { yes: 'check', no: 'x', word: 'quote', miss: 'x' };
     // Popisek špatného tipu v zápisu stop podle vyhodnocení (hadej-co-tip.js closeness)
     const CLOSE_LABEL = { part: 'Tip, část názvu sedí', kin: 'Tip, blízko, jiný druh' };
+    // Okruh, který hráč zná z odpovědí (Ano na Jsi stavba?), i když druh ještě ne (dřív hlavička dál tvrdila, že je tajný)
+    const CIRCLE_TEXT = {
+        clovek: 'osobnost', zvire: 'zvíře', misto: 'místo na mapě', stavba: 'stavba', dilo: 'film, kniha nebo obraz', jidlo: 'jídlo nebo pití', 'misto|stavba': 'místo nebo stavba'
+    };
+    // Co vyplynulo vyloučením (Co.newsOf): věta na svitku a vlastní papírek na nástěnce, ať hráč hned vidí, co už ví (hlášení 27. 12. 2026)
+    const NEWS_TEXT = { ...CIRCLE_TEXT, misto: 'stát, město, hora, jezero nebo ostrov', dilo: 'film, seriál, kniha nebo obraz' };
+    // Druhy, u kterých by samotný název jen zopakoval, co hráč už slyšel (Jsi stavba? Ano., Jsi film? Ano., Jsi plaz? Ano.)
+    const NEWS_KIND = {
+        budova: 'jiný druh stavby', film: 'film, ale ne animovaný', plaz: 'plaz, ale ne pravěký', hudebnik: 'osobnost z hudby, hlavně zpěv nebo hra na nástroj',
+        dejiny: 'osobnost z dějin, ale ne vládce ani státník'
+    };
+    const newsText = ({ kind, circle }) => {
+        const known = kind ? NEWS_KIND[kind] || Co.KINDS[kind].label.replace(/^zvíře, /, '') : NEWS_TEXT[circle];
+        return known ? `Takže jsem ${known}.` : '';
+    };
     // Zápis pro obrazovku: u kola po stupních (od 22. 12. 2026 a v archivu) se špatný tip vyhodnotí (částečný, blízký druh)
     const historyOf = (round, data) => {
         const list = Co.history(round, data);
         if (!Co.usesTiers(round)) return list;
-        return list.map(entry => (entry.type === 'g' && !entry.right ? { ...entry, close: Tip.closeness(data, round.item, entry) } : entry));
+        const news = Co.newsOf(round);
+        return list.map((entry, index) => (news.has(index) ? { ...entry, news: newsText(news.get(index)) } : entry.type === 'g' && !entry.right ? { ...entry, close: Tip.closeness(data, round.item, entry) } : entry));
     };
 
     const RULES_OLD = [
@@ -126,10 +144,6 @@
 
     // --- HTML ---
     const counterHtml = (round) => `<i data-lucide="search" class="h-4 w-4"></i><b data-hadej-points>${round.points}</b>`;
-    // Okruh, který hráč zná z odpovědí (Ano na Jsi stavba?), i když druh ještě ne (dřív hlavička dál tvrdila, že je tajný)
-    const CIRCLE_TEXT = {
-        clovek: 'osobnost', zvire: 'zvíře', misto: 'místo na mapě', stavba: 'stavba', dilo: 'film, kniha nebo obraz', jidlo: 'jídlo nebo pití', 'misto|stavba': 'místo nebo stavba'
-    };
     const kindLine = (round) => {
         const known = round.revealed ? Co.KINDS[round.item.kind].label : Co.usesTiers(round) ? CIRCLE_TEXT[Co.circlesFor(round).join('|')] : '';
         return known ? `<span ${round.revealed ? 'data-hadej-kind' : 'data-hadej-circle'} class="hadej-kind font-bold text-gold-800 dark:text-gold-200">Jsem ${esc(known)}</span>` : 'okruh je tajný';
@@ -150,7 +164,7 @@
             body = `<p class="text-[12.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300">Tip: ${esc(genus ? Tip.genusLabel(round.item) || last.name : last.name)}${last.free ? ' · bez bodu' : ''}</p><p data-hadej-verdict="${genus ? 'genus' : last.right ? 'right' : last.close || 'miss'}" class="text-[17px] font-black leading-tight ${color}">${esc(verdict)}</p>`;
         } else if (last.type === 'q') {
             tone = toneOf(last.answer);
-            body = `<p class="text-[12.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300">${esc(last.question)}</p><p class="wrap-anywhere text-[17px] font-black leading-tight text-slate-800 dark:text-slate-50">${esc(last.answer)}</p>`;
+            body = `<p class="text-[12.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300">${esc(last.question)}</p><p class="wrap-anywhere text-[17px] font-black leading-tight text-slate-800 dark:text-slate-50">${esc(last.answer)}</p>${last.news ? `<p data-hadej-news class="hadej-news">${esc(last.news)}</p>` : ''}`;
         } else body = '<p class="text-[17px] font-black leading-tight text-slate-800 dark:text-slate-50">Spis je uzavřený.</p>';
         return `<div data-hadej-last aria-live="polite" class="hadej-note hadej-tone-${tone}${fresh ? ' hadej-flip' : ''} relative flex shrink-0 items-center gap-2.5 overflow-hidden rounded-2xl px-3 py-2">
             <img src="${U.ICONS}lupa.webp" alt="" class="hadej-lupa${fresh ? ' hadej-sweep' : ''} h-11 w-auto shrink-0" draggable="false">
@@ -169,7 +183,9 @@
         }
         if (entry.type === 'q') {
             const tone = toneOf(entry.answer);
-            return `<li class="hadej-clue hadej-tone-${tone}${fresh ? ' hadej-clue-in' : ''}"><i data-lucide="${TONE_ICON[tone]}" class="hadej-clue-icon"></i><span class="min-w-0 flex-1"><small>${esc(entry.question)}</small><b>${esc(entry.answer)}</b></span></li>`;
+            const clue = `<li class="hadej-clue hadej-tone-${tone}${fresh ? ' hadej-clue-in' : ''}"><i data-lucide="${TONE_ICON[tone]}" class="hadej-clue-icon"></i><span class="min-w-0 flex-1"><small>${esc(entry.question)}</small><b>${esc(entry.answer)}</b></span></li>`;
+            // Zápis se obrací (nejnovější nahoře), proto je závěr v HTML před odpovědí, ze které vyplynul
+            return entry.news ? `<li data-hadej-news class="hadej-clue hadej-tone-yes${fresh ? ' hadej-clue-in' : ''}"><i data-lucide="lightbulb" class="hadej-clue-icon"></i><span class="min-w-0 flex-1"><small>Z odpovědí je jasné</small><b>${esc(entry.news)}</b></span></li>${clue}` : clue;
         }
         return '';
     };

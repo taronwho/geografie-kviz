@@ -178,7 +178,7 @@ const strip = async (tab, what) => {
     const links = (await tab.$$eval('#chain-screen [data-chain-strip] [data-link]', items => items.map(item => { const box = item.querySelector('image').getBoundingClientRect(); return { n: Number(item.dataset.link), state: item.dataset.state, left: box.left, right: box.right, inside: box.left >= 0 && box.right <= innerWidth }; }))).sort((a, b) => a.n - b.n);
     assert.equal(links.length, 7, `${what}: sedm článků`);
     assert.ok(links.every(link => link.inside), `${what}: celý řetěz na displeji`);
-    assert.ok(links.every((link, i) => !i || link.state === 'broken' || links[i - 1].state === 'broken' || link.left < links[i - 1].right), `${what}: články jsou provlečené`);
+    assert.ok(links.every((link, i) => !i || link.left < links[i - 1].right - 5), `${what}: články (i prasklý) jsou provlečené`);
     return links.map(link => link.state).join(' ');
 };
 // Možnosti po odpovědi: čtyři, neaktivní, vyznačení podle id

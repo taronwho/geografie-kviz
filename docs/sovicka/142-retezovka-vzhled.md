@@ -59,7 +59,9 @@ Rozhodnutí uživatele 27. 12. 2026: po přetržení se hra zeptá „Chceš doh
 - `chain-ui.js` (úvod, skládání, hra) a `chain-vysledek-ui.js` (výsledek, okna, pořadí), vzor `create(ctx)`, jen HTML. V `chain.js` zůstala
   logika a ovladač. Načítají se před `chain.js`.
 - Vzhled: `src/input.css`, oddíl „Řetězovka: Mudrlantova kovárna“, třídy `ret-*`, barvy v proměnných `--ret-*`. Řetěz skládá `stripHtml` v `chain-ui.js`
-  z obrázků `icons/retez/celem.webp`, `bokem.webp` a `prasknuty.webp`, odstíny stavů dělají filtry `.ret-oko-*`. Kreslené články (`linkHtml`)
+  z obrázků `icons/retez/celem.webp`, `bokem.webp`, `prasknuty.webp` a `bokem-prasknuty.webp` (vyrábí je `scripts/chain-links.py`), odstíny stavů
+  dělají filtry `.ret-oko-*`. Prasklý článek je stejně velký a provlečený jako ostatní (hlášení hráče 27. 12. 2026, dřív byl menší a jen položený
+  přes řetěz): velký má lom vpravo, tenký z boku je přelomený uprostřed. Kreslené články (`linkHtml`)
   zůstaly jen v řádcích cesty, výsledku a pravidel, kovadlina je SVG v kódu.
 - `fitCard` v `chain.js`: když se dlouhá zpráva s dlouhou otázkou nevejde, karta zmenší písmo (`ret-tesno`, `ret-tesno-2`). Nic se neořezává.
 - Pohyb: zacvaknutí článku, spojka, záře a prasknutí jen přes `transform` a `opacity`. S omezeným pohybem se stav jen ukáže.

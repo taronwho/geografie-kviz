@@ -489,6 +489,50 @@ test('Hádej, co jsem a Hádej, kde jsem: hádanky dne, otázky, tipy, kompas, v
 
     // Hlášení hráče 23. 12. 2026: po otevření klávesnice zůstal spodek nabídky vybledlý i po zavření (záře bronzového žetonu v posledním
     // řádku přesahuje štítek) a hra dohraná na jeden zátah měla v pořadí 0 s
+    await t.test('Hádej, co jsem u jídla (hlášení 27. 12. 2026): co vyplynulo z odpovědí, je na svitku i na nástěnce, levné otázky nedojdou, po Česku bez Země původu, vše se vejde', async () => {
+        const item = coData.items.find(entry => entry.n === 'Svíčková na smetaně');
+        const play = ['clovek', 'zvire', 'mapa', 'dilo'].reduce((round, id) => Co.ask(round, id), { ...Co.practiceRound(coData, 'medium', 'jidlo1', [], '2026-12-28'), item, log: [], revealed: false });
+        for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 390, height: 780 }, 'dark']]) {
+            const { context, tab, problems } = await open({ colorScheme, viewport, time: '2026-12-28T10:00:00+01:00' });
+            await tab.evaluate(state => localStorage.setItem('mudrlant.hadej-co', JSON.stringify(state)), Co.savePlay(Co.parse(null), play));
+            await tab.reload();
+            await nav.waitForHome(tab);
+            await nav.go(tab, 'hrat');
+            await tab.click('#mode-tiles [data-action="hadej-co-open"]');
+            await tab.waitForSelector('[data-hadej="intro"]');
+            await tab.click('[data-action="hadej-co-resume"]');
+            await tab.waitForSelector('[data-hadej="play"]');
+            const label = `${viewport.width} ${colorScheme}`;
+            const ask = async (id) => { await tab.click(`[data-hadej-offer] [data-q="${id}"]`); await tab.waitForFunction(text => document.querySelector('[data-hadej-last]').textContent.includes(text), Co.QUESTIONS[id].text); };
+            // Jídlo nebo pití zbylo vyloučením
+            await ask('jePrvek');
+            assert.equal((await tab.textContent('[data-hadej-last] [data-hadej-news]')).trim(), 'Takže jsem jídlo nebo pití.', label);
+            assert.match(await tab.textContent('.hadej-clues > .hadej-clue'), /Z odpovědí je jasné\s*Takže jsem jídlo nebo pití\./, `${label}: nejnovější papírek`);
+            await assertFits(tab, `okruh vyloučením ${label}`);
+            await shot(tab, `co-jidlo-okruh-${label.replace(' ', '-')}`);
+            for (const id of ['piti', 'jeSladkost', 'jeSyr']) await ask(id);
+            assert.equal((await tab.textContent('[data-hadej-last] [data-hadej-news]')).trim(), 'Takže jsem slané jídlo.', label);
+            await assertFits(tab, `druh vyloučením ${label}`);
+            await shot(tab, `co-jidlo-druh-${label.replace(' ', '-')}`);
+            // Dalších osm otázek za bod: vždy je z čeho vybírat a po Z Česka? Ano se Země původu nenabízí
+            let czech = false;
+            for (let n = 0; n < 8; n++) {
+                const offer = await tab.$$eval('[data-hadej-offer] [data-q]', list => list.map(button => ({ id: button.dataset.q, cost: Number(button.querySelector('.hadej-cena').textContent) })));
+                if (czech) assert.ok(!offer.some(q => q.id === 'zeme'), `${label}: Země původu po Česku`);
+                const cheap = offer.filter(q => q.cost === 1);
+                assert.ok(cheap.length, `${label}: otázka za bod (${offer.map(q => q.id)})`);
+                const next = cheap.find(q => ['evropa', 'cesko'].includes(q.id)) || cheap[0];
+                await ask(next.id);
+                if (next.id === 'cesko') czech = true;
+                await assertFits(tab, `${next.id} ${label}`);
+            }
+            assert.ok(czech, `${label}: došlo i na Česko`);
+            await shot(tab, `co-jidlo-otazky-${label.replace(' ', '-')}`);
+            assert.deepEqual(problems, []);
+            await context.close();
+        }
+    });
+
     await t.test('Hádej, co jsem: nabídka po zavření klávesnice nevybledne, čas hry na jeden zátah se počítá celý (obě hry)', async () => {
         const { context, tab, problems } = await open({ viewport: { width: 412, height: 846 }, colorScheme: 'dark', time: '2026-12-23T10:00:00+01:00', ticking: true });
         const day = '2026-12-23';
