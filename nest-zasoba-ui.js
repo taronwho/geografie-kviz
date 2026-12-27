@@ -13,6 +13,20 @@
     'use strict';
     // Druh věci (štítek v okně věci) podle ITEMS[id].tier
     const TIER_LABEL = { basic: 'Běžná věc', lek: 'Lék', better: 'Vzácná věc', vybava: 'Výbava', deco: 'Výzdoba', mat: 'Materiál na stavbu' };
+    // Co jídlo nebo hračka posílí: { name: 'Útok', gives: 'Posílí útok' } nebo null (Nest.BODY_INFO, SKILL_INFO)
+    const givesOf = (Nest, id) => Nest.BODY_INFO[Nest.FOOD_BODY[id]] || Nest.SKILL_INFO[Nest.TOY_SKILL[id]] || null;
+    // Pořadí v zásobě: jídlo, péče, hračky, spaní, léky, vzácné věci, výbava, výzdoba, materiál (v každé skupině jako v ITEMS)
+    const GROUPS = [
+        (i) => i.need === 'hlad', (i) => i.need === 'cistota', (i) => i.need === 'nalada', (i) => i.need === 'odpocinek', (i) => i.tier === 'lek',
+        (i) => i.tier === 'better', (i) => i.tier === 'vybava', (i) => i.tier === 'deco', () => true
+    ];
+    const sortIds = (Nest, ids) => {
+        const all = Object.keys(Nest.ITEMS);
+        const rank = (id) => GROUPS.findIndex(test => test(Nest.ITEMS[id])) * 1000 + all.indexOf(id);
+        return [...ids].sort((a, b) => rank(a) - rank(b));
+    };
+    // Kolik věcí je v Zásobě na jedné stránce (4 sloupce × 5 řad, vejde se bez posouvání)
+    const PAGE = 20;
     // K čemu věc je (okno věci v zásobě i potvrzení nákupu v Tržnici): popis z ITEMS.note, u léku podle čeho se nemoc pozná,
     // potřeba, kterou splní (s peříčkem navíc), věc jen pro některé druhy a kam jde ozdoba
     const purpose = (Nest, id) => {
@@ -22,10 +36,15 @@
         if (item.note) parts.push(item.note);
         const ill = item.cure && item.cure !== '*' ? Nest.ILLS[item.cure] : null;
         if (ill) parts.push(`${ill.name} poznáš takhle: ${ill.sign}`);
+        // Oddíl 138: co jídlo a hračka posílí (výchova, oddíl 135)
+        const gives = givesOf(Nest, id);
+        if (gives) parts.push(`${gives.gives}.`);
         if (item.need && Nest.NEEDS[item.need]) parts.push(`Splní potřebu ${Nest.NEEDS[item.need].label} (${Nest.NEEDS[item.need].action}).${item.bonus ? ' Za použití dostaneš peříčko navíc.' : ''}`);
         // Oddíl 22: věc jen pro některé druhy, výzdoba
         if (item.only) parts.push(Nest.onlyText(id));
         if (item.deco) parts.push('Ozdobu umístíš v Hnízdě pod tlačítkem Víc, Výzdoba.');
+        // Bylinka zapomnění (oddíl 138) se používá v profilu dospělého tvora
+        if (item.forget) parts.push('Použiješ ji v profilu dospělého tvora u jeho výchovy.');
         return parts.join(' ');
     };
     // Záložka pod scénou, kde se věc používá (nest-zalozky-ui.js): potřeba, potřeba navíc, lék (Léky), posilovač (Posílit)
@@ -60,10 +79,18 @@
         const step = (key, reopen) => { if (ctx.step) ctx.step(key, reopen); };
         // Zásoba ve Víc: přehled všeho, co hráč má (i věcí, jejichž záložka teď není vidět, třeba krmení u vejce). Každá věc je
         // tlačítko, které ukáže okno věci (openItem); používají se v inventáři pod scénou (záložky potřeb, Léky, Posílit)
+        let page = 0;
         const openItems = () => {
             const state = load();
             const bal = Nest.balance(state);
-            const ids = Object.keys(bal.items).filter(id => bal.items[id] > 0 && Nest.ITEMS[id]).sort((a, b) => Nest.ITEM_IDS.indexOf(a) - Nest.ITEM_IDS.indexOf(b));
+            const ids = sortIds(Nest, Object.keys(bal.items).filter(id => bal.items[id] > 0 && Nest.ITEMS[id]));
+            const pages = Math.max(1, Math.ceil(ids.length / PAGE));
+            page = Math.min(page, pages - 1);
+            const arrow = (to, icon, label) => `<button type="button" data-zasoba-page="${to}" ${to >= 0 && to < pages ? '' : 'disabled'} aria-label="${label}" class="hn-disc flex h-9 w-9 items-center justify-center rounded-full disabled:opacity-40"><i data-lucide="${icon}" class="h-5 w-5"></i></button>`;
+            const pager = pages > 1 ? `<div data-zasoba-pager class="flex items-center justify-center gap-2">${arrow(page - 1, 'chevron-left', 'Předchozí stránka')}<span class="hn-ink-2 min-w-[3.5rem] text-center text-[12px] font-black tabular-nums">${page + 1} / ${pages}</span>${arrow(page + 1, 'chevron-right', 'Další stránka')}</div>` : '';
+            // Vitrína nálezů (oddíl 138, nest-nalezy-ui.js)
+            const finds = ctx.openVitrina ? Nest.nalezyView(state).have : 0;
+            const vitrina = ctx.openVitrina ? `<button type="button" data-zasoba-vitrina class="hn-panel flex min-h-[2.75rem] w-full items-center gap-2.5 rounded-2xl px-2.5 py-1 text-left">${img(ctx.VITRINA_ART, 'h-9 w-9 shrink-0 object-contain')}<span class="min-w-0 flex-1"><span class="hn-ink block text-[13.5px] font-black leading-tight">Vitrína nálezů</span><span class="hn-ink-2 block text-[11px] font-semibold leading-snug">${finds ? `Máš v ní ${plural(finds, 'nález', 'nálezy', 'nálezů')}` : 'Co ti tvorové sami přinesou'}</span></span><i data-lucide="chevron-right" class="hn-ink-2 h-4 w-4 shrink-0"></i></button>` : '';
             const tile = (id) => {
                 const item = Nest.ITEMS[id];
                 return `<button type="button" data-zasoba-item="${id}" aria-label="${esc(`${item.name}, ${bal.items[id]}×. K čemu to je`)}" class="hn-panel${item.tier === 'better' ? ' hn-rare' : ''} relative flex min-w-0 flex-col items-center gap-0.5 rounded-xl px-1 py-1.5 text-center">
@@ -74,11 +101,15 @@
             };
             dialog('Zásoba', `
                 <div data-zasoba class="flex flex-col gap-2">
-                    ${ids.length ? `<div class="grid grid-cols-4 gap-1.5">${ids.map(tile).join('')}</div>` : '<p class="px-1 text-[13px] font-semibold text-slate-600 dark:text-slate-300">Zásoba je prázdná. Věci dostaneš za Kvíz dne, Dnešní otázky, Řetězovku, Tajemnou otázku, Minihry dne a trénink.</p>'}
+                    ${vitrina}
+                    ${ids.length ? `<div class="grid grid-cols-4 gap-1.5">${ids.slice(page * PAGE, (page + 1) * PAGE).map(tile).join('')}</div>${pager}` : '<p class="px-1 text-[13px] font-semibold text-slate-600 dark:text-slate-300">Zásoba je prázdná. Věci dostaneš za Kvíz dne, Dnešní otázky, Řetězovku, Tajemnou otázku, Minihry dne a trénink.</p>'}
                     <p data-items-how class="px-1 text-[11.5px] font-semibold leading-snug text-slate-500 dark:text-slate-400">Klepni na věc a uvidíš, k čemu je. Věci se používají v záložkách pod obrázkem: vyber záložku a věc přetáhni na tvora, nebo na ni klepni. Běžných věcí uschováš nejvýš ${Nest.COMMON_CAP}, co je navíc, promění se v peříčka. Vzácné věci (zlatý rámeček) přicházejí zhruba jednou za týden, některé koupíš i v Tržnici.</p>
                 </div>`, (event) => {
                 const button = event.target.closest('[data-zasoba-item]');
+                const turn = event.target.closest('[data-zasoba-page]');
                 if (button) openItem(button.dataset.zasobaItem);
+                else if (turn && !turn.disabled) { page = Number(turn.dataset.zasobaPage) || 0; openItems(); }
+                else if (event.target.closest('[data-zasoba-vitrina]')) ctx.openVitrina();
             });
             step('zasoba', openItems);
         };
@@ -118,5 +149,5 @@
         };
         return { openItem, openItems };
     };
-    return { TIER_LABEL, create, detail, purpose, tabOf };
+    return { PAGE, TIER_LABEL, create, detail, givesOf, purpose, sortIds, tabOf };
 });

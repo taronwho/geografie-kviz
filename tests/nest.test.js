@@ -1484,7 +1484,7 @@ test('pohrát si a uspat znovu: zdarma a bez odměn, předmět se nespotřebuje;
 test('uspání: poprvé za den jen s lampičkou či polštářkem, potom zdarma; Mudrlant a Kvíz dne hlídají zásobu', () => {
     const s = hatched();
     assert.deepEqual([Nest.balance(s).items.lampicka, Nest.balance(s).items.polstarek], [1, 1], 'k vylíhnutí lampička a polštářek');
-    assert.equal(Nest.care(s, at(8), 'odpocinek', null).reason, 'Na uspání potřebuješ lampičku nebo polštářek.');
+    assert.equal(Nest.care(s, at(8), 'odpocinek', null).reason, 'Na uspání potřebuješ věc na spaní, třeba lampičku.');
     assert.equal(Nest.care(s, at(8), 'odpocinek', 'klubicko').ok, false, 'hračka neuspí');
     const first = Nest.care(s, at(8), 'odpocinek', 'polstarek', 10);
     assert.ok(first.ok && !first.repeat);

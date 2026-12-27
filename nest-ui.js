@@ -61,6 +61,7 @@
     const TrzniceUi = typeof module === 'object' && module.exports ? require('./nest-trznice-ui.js') : root.MudrlantNestTrzniceUi;
     // Okno Zásoba ve Víc: klepnutí na věc ukáže, k čemu je (oddíl 43)
     const ZasobaUi = typeof module === 'object' && module.exports ? require('./nest-zasoba-ui.js') : root.MudrlantNestZasobaUi;
+    const NalezyUi = typeof module === 'object' && module.exports ? require('./nest-nalezy-ui.js') : root.MudrlantNestNalezyUi;
     // Péče (okna událostí, péče a potřeby navíc, reakce, pohlazení, lék a věc přetažením na tvora; nest-pece-ui.js)
     const PeceUi = typeof module === 'object' && module.exports ? require('./nest-pece-ui.js') : root.MudrlantNestPeceUi;
     // Stavba a zdobení (výzdoba, foťák a stavba hnízda; nest-stavba-ui.js)
@@ -464,7 +465,7 @@
         hlad: 'Nic k jídlu. Krmení dává Kvíz dne a Dnešní otázky.',
         cistota: 'Nic na koupání. Dává ho Řazení dne, Skládačka a trénink.',
         nalada: 'Hračky dávají hry za odměnu.',
-        odpocinek: 'První uspání za den potřebuje lampičku nebo polštářek. Dává je Kvíz dne.',
+        odpocinek: 'První uspání za den potřebuje věc na spaní, třeba lampičku. Dává ji Kvíz dne.',
         teplo: 'Vejce zahřeje jen pletená dečka. Dává ji Kvíz dne.'
     };
     // Jednopísmenné předložky a spojky nezůstanou na konci řádku („v Tržnici“, „i v balíčku“): nezlomitelná mezera za nimi
@@ -509,7 +510,7 @@
         { id: 'hracky', label: 'Hračky', has: (item) => item.need === 'nalada' },
         { id: 'spanek', label: 'Spánek', has: (item) => item.need === 'odpocinek' || item.need === 'zima' },
         // Léky s lékárničkou a od 11. 12. 2026 i posilovače (za 80 peříček, přání hráče): jedna karta, ať se kategorie vejdou do řádku
-        { id: 'leky', label: 'Lékárna', has: (item) => Boolean(item.cure || item.boost) },
+        { id: 'leky', label: 'Lékárna', has: (item) => Boolean(item.cure || item.boost || item.forget) },
         { id: 'vyzdoba', label: 'Výzdoba', has: (item) => Boolean(item.deco) }
     ];
 
@@ -521,6 +522,7 @@
         let devXmas = false; // vývojářský náhled vánočních ozdob mimo Vánoce (jen na obrazovce)
         let marketTab = 'zbozi';
         let marketCat = 'jidlo'; // kategorie na kartě Zboží (MARKET_CATS)
+        let marketPage = 0; // stránka kategorie na kartě Zboží (oddíl 138)
         let sellPage = 0; // stránka na kartě Prodat (oddíl 36)
         let sellPick = null; // okno prodeje: { id, n (kolik kusů), sure }
         let forestPage = 0;
@@ -1056,10 +1058,11 @@
                 const open = !need.today || Boolean(need.guard);
                 const again = !open && Nest.REPEAT_NEEDS.includes(need.id);
                 // Věci jen pro jiný druh (olejnička, písková koupel…) se neukážou; oblíbená věc, kterou hráč už objevil, má srdíčko
-                const fav = (v.favs || {})[need.id];
+                // (u jídla jich může být víc: Nest.favKeyOf, oddíl 138)
+                const isFav = (id) => Boolean((v.favs || {})[Nest.favKeyOf(v.c.sp, need.id, id)]);
                 const cards = NEED_ITEMS(need.id).filter(id => items[id] > 0 && Nest.fitsSpecies(id, v.c.sp)).map(id => ({
-                    item: id, kind: 'care', need: need.id, n: items[id], ready: open || again, why: 'Na dnes už hotovo.', fav: fav === id,
-                    ...careEffect(state, id, { fav: fav === id, open, again })
+                    item: id, kind: 'care', need: need.id, n: items[id], ready: open || again, why: 'Na dnes už hotovo.', fav: isFav(id),
+                    ...careEffect(state, id, { fav: isFav(id), open, again })
                 })).sort((a, b) => Number(b.fav) - Number(a.fav));
                 // Pomazlit se a miska s vodou jsou vždy zdarma, pohladit a uspat znovu taky (celá záložka je pak jen pro radost): bez popisku
                 const free = again ? AGAIN_CARD[need.id] : open && FREE_CARD[need.id];
@@ -1417,6 +1420,7 @@
             get dropIn() { return dropIn; }, set dropIn(value) { dropIn = value; },
             get lastHome() { return lastHome; }, set lastHome(value) { lastHome = value; },
             get marketCat() { return marketCat; }, set marketCat(value) { marketCat = value; },
+            get marketPage() { return marketPage; }, set marketPage(value) { marketPage = value; },
             get marketTab() { return marketTab; }, set marketTab(value) { marketTab = value; },
             get pendingEvents() { return pendingEvents; }, set pendingEvents(value) { pendingEvents = value; }, get sbirka() { return sbirka; },
             get sellPage() { return sellPage; }, set sellPage(value) { sellPage = value; },
@@ -1443,7 +1447,7 @@
         });
         // Péče: okna událostí, péče a potřeby navíc, reakce, pohlazení, lék a věc přetažením na tvora (nest-pece-ui.js)
         const pece = PeceUi.create({
-            adultWord, ART, BTN, BTN_SOFT, calm, cap, CARE_FX, deps, dialog, domovNews: (...args) => domovy.news(...args), duelNews: (...args) => duelOdmeny.news(...args), esc, EXTRA_FX, feather, fem, here, hereId, img, kindWord,
+            adultWord, ART, BTN, BTN_SOFT, calm, cap, CARE_FX, deps, dialog, domovNews: (...args) => domovy.news(...args), nalezNews: (...args) => nalezy.announce(...args), duelNews: (...args) => duelOdmeny.news(...args), esc, EXTRA_FX, feather, fem, here, hereId, img, kindWord,
             load, neporadek, Nest, now, openSit, plural, root, save, Skills, sound, TalentUi, thumb, toast, today, useBoost, say: bublina.say,
             open: (...args) => open(...args), openReveal: (...args) => openReveal(...args), refillNeed, render: (...args) => render(...args), revealCards: (...args) => revealCards(...args),
             get busy() { return busy; }, set busy(value) { busy = value; }, get dropIn() { return dropIn; }, set dropIn(value) { dropIn = value; },
@@ -1469,6 +1473,7 @@
         const { openItems } = ZasobaUi.create({
             BTN, BTN_SOFT, deps, dialog, step, esc, feather, img, load, Nest, plural, today, openSit, useBoost,
             openDecor: (...args) => openDecor(...args), showTab: (...args) => showTab(...args),
+            VITRINA_ART: NalezyUi.ART, openVitrina: () => nalezy.openVitrina(),
             homeInfo: () => {
                 const state = load();
                 const id = hereId(state);
@@ -1476,6 +1481,11 @@
                 const v = Nest.creatureView(state, id, today());
                 return v ? { hatched: Boolean(v.c.hatched), tabs: invTabs(v, state).map(tab => tab.id) } : null;
             }
+        });
+        // Vitrína nálezů (nest-nalezy-ui.js, oddíl 138): okno pod Zásobou a oznámení, že tvor něco přinesl
+        const nalezy = NalezyUi.create({
+            BTN, BTN_SOFT, calm, deps, dialog, step, esc, fem, img, load, Nest, plural, root, shortDate, sound, thumb,
+            openDecor: (...args) => openDecor(...args), openItems: (...args) => openItems(...args)
         });
         // Víc (oddíl 31): jen věci hnízda v mřížce 2 × 3 stejně velkých dlaždic s obrázky (zásoba, sklad vajec, album, výzdoba, parťák
         // a strážce, hlídání), se zapnutými výměnami pod nimi jeden řádek Burza (oddíl 34: nabídky, dražby, výměny a dárky v jednom
@@ -1961,7 +1971,8 @@
             'nest-forest': () => { forestPick = ''; if (view === 'nest' && root()) travel('forest'); else if (isHome(view) && root()) switchTo('forest', 1); else open('forest'); },
             'nest-market': (button) => { if (button && button.dataset.tab) marketTab = button.dataset.tab; open('market'); },
             'nest-market-tab': (button) => { marketTab = button.dataset.tab; render(); },
-            'nest-market-cat': (button) => { marketCat = button.dataset.cat; render(); },
+            'nest-market-cat': (button) => { marketCat = button.dataset.cat; marketPage = 0; render(); },
+            'nest-market-page': (button) => { if (button.disabled) return; marketPage = Math.max(0, Number(button.dataset.page) || 0); render(); },
             'nest-buy': (button) => confirmBuy(button.dataset.item),
             'nest-sell-item': (button) => { sellPick = null; confirmSellItem(button.dataset.item); },
             'nest-sell-page': (button) => { if (button.disabled) return; sellPage = Math.max(0, Number(button.dataset.page) || 0); render(); },
