@@ -95,4 +95,6 @@ Každá zajímavost je ověřená ve dvou nezávislých zdrojích.
 ### Testy
 
 `tests/nest-skupiny.test.js` (texty podle skupiny), počty druhů v testech Hnízda a duelu, pozice karet v `tests/duel-texty.test.js`. Dokud nejsou
-obrázky, padají testy, které kontrolují soubory obrázků (atlas, barvy, domovy, líhnutí, nátěr, portréty duelu). S obrázky mají projít beze změny.
+obrázky, padají testy, které kontrolují soubory obrázků (atlas, barvy, domovy, líhnutí, nátěr, portréty duelu). V dočasné kopii s náhradními
+obrázky (kopie raptora, pterodaktyla, karety, šneka, Hlubinného vejce a jezera) prošly všechny, takže se skutečnými mají projít beze změny.
+Stropy velikosti složek obrázků jsou zvednuté předem podle téhle kopie: `icons/hnizdo` 70 MiB, `icons/hnizdo/barvy` 245 MiB.
