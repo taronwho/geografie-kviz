@@ -3123,3 +3123,8 @@ si server bere ze stránky (98.20).
 
 **Záložky ve změně tvorů:** 41 ptáků v jedné záložce by na 360 × 640 mělo karty nižší než 40 px. Skupina, které by to hrozilo, se proto
 rozdělí na dvě záložky podle abecedy (`splitGroup` v `duel-sestava-ui.js`, třeba A–K a L–Ž). Na větším displeji a s méně tvory zůstává jedna.
+
+### 85.49 Kapr koi, krevetka a čtyři dinosauři (připraveno 27. 12. 2026)
+
+Šest nových karet posiluje skupiny, které měly nejméně tvorů: pět jich patří mezi plazy, obojživelníky a nově i ryby, krevetka mezi bezobratlé.
+Hra má 103 druhů. Karty, výhry a změna dvou stávajících karet (sovice sněžná 4/3, puštík bělavý 2/5) jsou v oddílu 147.

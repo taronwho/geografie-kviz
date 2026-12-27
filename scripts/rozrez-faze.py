@@ -6,6 +6,7 @@ Použití:
   python3 scripts/rozrez-faze.py <druh> <arch.png|jpg|webp> [--faze=1,2,3,4,5] [--mrizka=3x2] [--meritko=1:0.72,2:0.8]
   python3 scripts/rozrez-faze.py <druh> <arch křídel> --vrstva=kridla --jako=<arch těl> [--faze=2,3,4,5] [--faze-tel=1,2,3,4,5]
   python3 scripts/rozrez-faze.py --nazvy=vejce-a,vejce-b,vejce-c,vejce-d <arch vajec> --mrizka=2x2 [--vyska=0.7]
+  python3 scripts/rozrez-faze.py <druh> <oprava jedné fáze> --mrizka=1x1 --faze=3 --prepis   (velikost podle hotového dospělého)
   python3 scripts/rozrez-faze.py <druh> --vyrazy [--faze=1,2,3,4,5]
 Další volby: --zkouska=složka  nic se nezapíše do branding/hnizdo, zdroje jdou do dané složky
              --nahled=cesta    kontaktní arch zdrojů na světlém a tmavém podkladu (povinná kontrola okem)
@@ -107,15 +108,16 @@ def place(a, bg, mask, k, cx, floor):
     return big.resize((SOURCE, SOURCE), Image.LANCZOS, box=box)
 
 
-def layout(a, bg, masks, solid, phases, scale):
-    """Pro každou fázi zvětšení, střed a čára nohou v archu. Velikost podle odmocniny z plochy siluety, dospělý vyplní FILL."""
+def layout(a, bg, masks, solid, phases, scale, adult=0):
+    """Pro každou fázi zvětšení, střed a čára nohou v archu. Velikost podle odmocniny z plochy siluety, dospělý vyplní FILL.
+    adult = velikost hotového dospělého ve zdroji (oprava jedné fáze, když dospělý v archu není)."""
     shapes = {}
     for p, m in zip(phases, masks):
         sil, box = silhouette(m, solid)
         shapes[p] = (np.sqrt(sil.sum()), box)
     top = max(phases)
     size, (y0, y1, x0, x1) = shapes[top]
-    unit = SOURCE * FILL / max(y1 - y0, x1 - x0) * size / scale[top]   # velikost (odmocnina plochy) dospělého ve zdroji
+    unit = adult or SOURCE * FILL / max(y1 - y0, x1 - x0) * size / scale[top]   # velikost (odmocnina plochy) dospělého ve zdroji
     out = {}
     for p in phases:
         size, (y0, y1, x0, x1) = shapes[p]
@@ -213,7 +215,13 @@ def main(argv):
         spots = [(plan[p][0] / rx, plan[p][1] * rx, plan[p][2] * ry) for p in phases]
         masks = [masks[order.index(p)] for p in phases]
     else:
-        plan = layout(a, bg, masks, solid, phases, scale)
+        adult = 0
+        if 5 not in phases:
+            grown = next((q for q in (os.path.join(d, f'hnizdo-{args[0]}-5.png') for d in (out, SRC)) if os.path.exists(q)), '')
+            if not grown: sys.exit(f'V archu není dospělý a hotový zdroj hnizdo-{args[0]}-5.png také ne, nejde určit velikost fáze.')
+            b, bbg = load_sheet(grown)
+            adult = np.sqrt(silhouette(np.ones(b.shape[:2], bool), np.sqrt(((b - bbg) ** 2).sum(axis=2)) > NEAR)[0].sum())
+        plan = layout(a, bg, masks, solid, phases, scale, adult)
         spots = [plan[p] for p in phases]
 
     done = []

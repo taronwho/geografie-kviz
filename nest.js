@@ -3660,7 +3660,7 @@
     };
     const favOf = (sp, need) => (FAVS[sp] && FAVS[sp][need]) || '';
     // Jak věc zní v „má nejradši …“ (nové věci mají ITEMS[…].likes, starší tady)
-    const LIKES = { brouci: 'brouky', zizalky: 'žížalky', 'mysi-susenka': 'myší sušenky', krevetky: 'krevetkové kuličky', klubicko: 'klubíčko', 'pericko-na-proutku': 'peříčko na proutku', zvonecek: 'zvoneček' };
+    const LIKES = { brouci: 'brouky', zizalky: 'žížalky', 'mysi-susenka': 'myší sušenky', krevetky: 'krevetkové kuličky', rasy: 'řasové kuličky', orisky: 'oříškové kuličky', boruvky: 'borůvkové kuličky', maliny: 'malinové kuličky', mrkev: 'mrkvové kuličky', koprivy: 'kopřivové kuličky', klubicko: 'klubíčko', 'pericko-na-proutku': 'peříčko na proutku', zvonecek: 'zvoneček' };
     const likesOf = (id) => (ITEMS[id] && (ITEMS[id].likes || LIKES[id])) || (ITEMS[id] ? ITEMS[id].name.toLowerCase() : '');
     // Co o oblíbených věcech hráč už ví: { hlad: 'rybicka', … } jen pro objevené (karta pak ukáže srdíčko „oblíbené“)
     const favsKnown = (c) => Object.fromEntries(FAV_NEEDS.filter(need => c && c.fv && c.fv[need] && favOf(c.sp, need)).map(need => [need, favOf(c.sp, need)]));

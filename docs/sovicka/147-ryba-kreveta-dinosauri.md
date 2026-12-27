@@ -1,0 +1,98 @@
+## 147. Kapr koi, krevetka a čtyři dinosauři, Podvodní zahrada (připraveno 27. 12. 2026, schéma 121)
+
+**Stav: kód, server, texty, karetní duel a prompty jsou hotové, čeká se na obrázky.** Do živé aplikace půjde až s nimi. Prompty, cena a postup
+obrázků: `docs/obrazky/126-ryba-kreveta-dinosauri.md`.
+
+| Tvor | Vzácnost | Skupina | Domov | Vejce | Vlastní vzor | Schopnost dospělého |
+|---|---|---|---|---|---|---|
+| `triceratops` Triceratops | super vzácný | pravěk | Pravěká mýtina | Achátové (`achatove`) | Mozaiková | maliny a 3 peříčka |
+| `stegosaurus` Stegosaurus | super vzácný | pravěk | Pravěká mýtina | Malachitové (`malachitove`) | Podzimní | pampelišku a 3 peříčka |
+| `brachiosaurus` Brachiosaurus | super vzácný | pravěk | Pravěká mýtina | Ametystové (`ametystove`) | Pralesní | šišku a 3 peříčka |
+| `archaeopteryx` Archaeopteryx (křídla) | super vzácný | pravěk | Pravěká mýtina | Lazuritové (`lazuritove`) | Drahokamová | brouky a 3 peříčka |
+| `koi` Kapr koi | vzácný | ryba (`fish`), žije pod vodou (`water`) | Podvodní zahrada | přírodní | pohádkové barvy | žížalky a 2 peříčka |
+| `krevetka` Krevetka sladkovodní | vzácná | bezobratlý (`bug`), žije pod vodou (`water`) | Podvodní zahrada | přírodní | pohádkové barvy | řasy a 2 peříčka |
+
+Hra má 103 druhů: 72 běžných a vzácných, 31 super vzácných a legendárních.
+
+**Šance se nemění:** celkem padá stejně vzácných, super vzácných i legendárních tvorů jako dřív (`LEGEND_CHANCE`, `SUPER_FROM_RARE`
+a `SUPER_DAILY` zůstávají), noví tvorové se o podíl dělí s ostatními ve skupině.
+
+**Vejce nic neprozradí:** čtyři super vzácná vejce jsou z leštěných kamenů (achát, malachit, ametyst, lazurit), oblá a s ozdobou celou uvnitř
+obrysu. Název, popis ani obrázek nemluví o pravěku. Přírodní vejce kapra a krevetky jsou průsvitná a kulatá či oválná, před vylíhnutím má
+každé vejce stejný text.
+
+### Podvodní zahrada (domov `tun`)
+
+Dno čisté tůně s oblázky, vodními rostlinami a pískovým lůžkem uprostřed, shora mezi leknínem padá světlo. Bydlí v ní kapr koi a krevetka,
+oblíbená péče je Prohledat oblázky. Domov má den, soumrak, noc a přední vrstvu jako Zátoka u jezera, k tomu bubliny (`bubble`
+v `nest-domovy-ui.js`). Poloha lůžka a přední vrstvy je prozatím podle jezera, změří se z hotového obrázku. Pravěká mýtina má teď šest
+druhů, v jednu chvíli v ní ale jako v každém domově bydlí jeden tvor. Když je obsazená, další mládě čeká v Tajemném hnízdě nebo u babičky sovy
+jako dřív (oddíl 72). Dospělí tvorové z obou domovů odcházejí do Sovího lesa jako ostatní, takže dospělý kapr koi je na větvi stejně jako dnes
+chobotnice nebo kareta.
+
+### Texty podle skupiny tvora (`nest-skupiny.js`)
+
+Texty nemocí a péče vznikly pro sovy. Nový modul je opravuje pro celé skupiny, ne po jednom druhu: `pero` (sovy, ptáci a tvorové s peřím, beze
+změny), `bez` (tvorové bez peří) a `voda` (kdo dýchá pod vodou: kapr koi, krevetka, a nově i axolotl a chobotnice).
+
+| Místo | Dřív u všech | Teď |
+|---|---|---|
+| Svědění peří | svědění peří | bez peří jen Svědění, „Pořád se o něco otírá.“ |
+| Sucho v krku | žízeň | pod vodou Kalná voda, „Voda je dlouho nevyměněná a špatně se v ní dýchá.“ |
+| Napojit | miska vody | pod vodou Nová voda |
+| Koupání | koupel | pod vodou Vyčistit |
+| Zima | potřebuje teplo | pod vodou zima nevadí, s vysvětlením proč (dřív jen tučňák) |
+| Odchod tvora | odletí | kdo nemá křídla, odejde |
+
+Poslední dva řádky platí i pro tvory, kteří už ve hře jsou: axolotl a chobotnice v zimě neprosí o teplo (a nedostanou za ně denní peříčko)
+a tvorové bez křídel při dlouhém nezájmu odejdou, dřív odlétali. Lék, cena i počítání péče jsou stejné.
+
+### Karetní duel
+
+| Karta | Lucerny | Útok a výdrž | Co umí | Výhry (3× 60 000 her) |
+|---|---|---|---|---|
+| Triceratops | 5 | 3/6 | Hlídka, po zahrání smí hned zaútočit na tvora | 50,3 % |
+| Stegosaurus | 4 | 2/6 | kdo na něj zaútočí, ztratí 2 výdrže | 49,9 % |
+| Brachiosaurus | 6 | 4/7 | po zahrání odkryje skryté karty soupeře, nejvyšší výdrž ve hře | 51,0 % |
+| Archaeopteryx | 2 | 2/4 | útočí i přes Hlídku, silnější proti bezobratlým | 49,4 % |
+| Kapr koi | 3 | 3/4 | ostatním plazům, obojživelníkům a rybám přidá 1 výdrž | 50,3 % |
+| Krevetka | 2 | 2/3 | ostatním bezobratlým přidá 1 výdrž | 47,9 % |
+
+- Skupina plazů se jmenuje **Plazi, obojživelníci a ryby**, ryba sama by na balíček nestačila. Krevetka patří k bezobratlým.
+- Kvůli rovnováze se změnily dvě stávající karty: **sovice sněžná 4/3** (dřív 4/4) a **puštík bělavý 2/5** (dřív 2/4).
+- Průměr tří měření po 60 000 hrách: všech 103 druhů mezi 47,6 a 53,0 % (nejvýš ptakopysk, nejníž salamandra), začínající vyhrává 50,6 %,
+  hra trvá průměrně 7,8 tahu.
+- Verze katalogu zůstala 3, takže rozehrané hry pokračují. Server si pravidla bere ze stránky, funkce se znovu nenasazuje.
+
+### Server
+
+Schéma 121 a `supabase/aktualizace-120-na-121.sql`: katalog Hnízda (`nest_admin_catalog`: druhy, vejce, přírodní vejce) a domov `tun`
+(`nest_domov_of`, `nest_domov_ids`). Data hráčů se nemění.
+
+**Souběh s novými předměty (oddíl 138):** větev s předměty má také schéma 121. Která se sloučí později, dostane 122. Mění se jen čísla:
+komentář `-- 121:` a `select 121` na konci `supabase/schema.sql`, název a hlavička aktualizace (`121-na-122`) a její `select`, `REQUIRED_SCHEMA`
+a komentář v `app.js` a čísla v tomto oddílu. Triceratops, stegosaurus a brachiosaurus patří do seznamu `BYLOZRAVCI` a archaeopteryx do
+`MASOZRAVCI` v `nest-predmety.js`, jinak by býložravci dostávali maso.
+
+### Ověřená fakta
+
+Každá zajímavost je ověřená ve dvou nezávislých zdrojích.
+
+| Tvor | Zdroje |
+|---|---|
+| Triceratops | nhm.ac.uk (Dino Directory), en.wikipedia.org/wiki/Triceratops, phys.org 6/2015 (zuby) |
+| Stegosaurus | nhm.ac.uk (Dino Directory), amnh.org (11 otázek o stegosaurovi), livescience.com |
+| Brachiosaurus | nhm.ac.uk (Dino Directory), en.wikipedia.org/wiki/Brachiosaurus, arXiv 1302.5142 (krk sauropodů) |
+| Archaeopteryx | nhm.ac.uk (Dino Directory), ucmp.berkeley.edu, Nature Communications 2012 (ncomms1642, barva pera) |
+| Kapr koi | en.wikipedia.org/wiki/Koi, nationalzoo.si.edu, denik.cz (chovatelství), SRAC 7201, studie o spirulině a zbarvení |
+| Krevetka | en.wikipedia.org (Neocaridina davidi), UF/IFAS IN1301, Aquarium Co-Op |
+
+- **Délka brachiosaura:** data okruhu Biologie uvádějí 30 metrů, většina zdrojů 18 až 23. Zajímavost v Hnízdě říká asi 22 metrů.
+- **Latinské jméno kapra koi:** zdroje se rozcházejí mezi *Cyprinus rubrofuscus* a *Cyprinus carpio*, hra používá první.
+- **České jméno krevetky** *Neocaridina davidi* se v odborném zdroji nepodařilo ověřit, ve hře je proto obecně Krevetka sladkovodní.
+- **Velikost vajíček krevetky** (asi 1 mm) je z úryvků dvou studií, ne z celých článků.
+
+### Testy
+
+`tests/nest-skupiny.test.js` (texty podle skupiny), počty druhů v testech Hnízda a duelu, pozice karet v `tests/duel-texty.test.js`. Dokud nejsou
+obrázky, padají testy, které kontrolují soubory obrázků (atlas, barvy, domovy, líhnutí, nátěr, portréty duelu). S obrázky mají projít beze změny.
