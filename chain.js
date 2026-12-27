@@ -2088,13 +2088,13 @@
     // Dovětek k počtu článků: se Záchranou, se dvěma Záchranami (Záchrana navíc)
     const rescueNote = (summary) => (summary.rescued ? (summary.extra ? ' · se dvěma Záchranami' : ' · se Záchranou') : '');
     const poseFor = (summary) => (summary.full ? 'vitez' : summary.links >= 5 ? 'oslava' : summary.links >= 3 ? 'radost' : 'premysleni');
-    // Karta obrázku (share-card.js): mřížka = články (správně, přetržený, nedohraný)
+    // Karta obrázku (share-card.js): mřížka = články (správně, přetržený, nedohraný), links = stavy článků pro nakreslený řetěz
     const cardInput = ({ day, attempt, rank = null, robe, url, appName }) => {
         const summary = summaryOf(attempt);
         const grid = Array.from({ length: LINKS }, (_, i) => { const row = attempt.results.find(entry => entry.k === i + 1); return row ? row.correct : null; });
         return {
             kicker: 'Řetězovka dne', headline: pointsWord(summary.score), detail: `${summary.links}/${LINKS} článků${rescueNote(summary)}`,
-            grid, note: rank && rank.rank ? `${rank.rank}. místo z ${rank.players}` : summary.full ? 'Celý řetěz!' : 'Dáš celý řetěz?',
+            grid, links: stripStates(attempt, { phase: 'result' }), note: rank && rank.rank ? `${rank.rank}. místo z ${rank.players}` : summary.full ? 'Celý řetěz!' : 'Dáš celý řetěz?',
             day, robe, pose: poseFor(summary), url, appName
         };
     };
@@ -2234,7 +2234,7 @@
     // shareCard, shareImageCounted, robeNow, appUrl, appName, awardXp, sound, isLoading, loadExtra (data/retezovka.json), loadScript (chain-legacy.js
     // pro dny před NEW_FROM), chainSubject ({ source, later, photo } → { image, text }: fotka a zakrytý úvod předchozí odpovědi),
     // pomůcka Záchrana navíc (blok 37): rescueStock (zásoba, null = nevíme), loadItems (načte zásobu), useRescueItem (den → použití na serveru,
-    // null = databáze ji nezná), dropRescueItem (zásoba je prázdná), itemSeal (třídy → pečeť), itemGranted (zisk za milník Řetězovky) }
+    // null = databáze ji nezná), dropRescueItem (zásoba je prázdná), itemGranted (zisk za milník Řetězovky) }
     // Měření (scripts/measure-denni.mjs): úsek jako performance.measure „mudrlant:<název>“
     const perfNow = () => (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now());
     const perfSpan = (name, start) => { try { performance.measure(`mudrlant:${name}`, { start, end: perfNow() }); } catch (e) { /* bez Performance API */ } };
@@ -2258,7 +2258,6 @@
         // Záchrana navíc: hráč ji má (zásoba ze serveru) a jde ji v tomto pokusu použít (přihlášený vlastník dnešní hry, ne cvičná, ještě nepoužitá)
         const extraHeld = () => Boolean(ranked() && deps.rescueStock && (deps.rescueStock() || 0) > 0);
         const extraReady = (entry = attempt) => Boolean(entry && !entry.practice && !entry.archive && !entry.extraUsed && extraHeld() && entry.owner === user().id);
-        const extraSeal = (cls = 'h-8 w-8 -my-1') => (deps.itemSeal ? deps.itemSeal(cls) : '');
         // Dnešní pokus tohoto hráče (host = pokus zařízení; přihlášený si hostovský převezme)
         const todayAttempt = (state = load()) => (state.attempt && state.attempt.day === today() && ownerOk(state.attempt) ? state.attempt : null);
         // Pokus z archivu (minulý den, attempt.archive) se neukládá: dnešní pokus zůstane
@@ -2527,7 +2526,7 @@
         const openIntro = () => {
             if (!attempt) return;
             // Cvičná hra a archiv nemají dnešní stav: pravidla se ukážou v okně nad hrou
-            if (attempt.practice || attempt.archive) { deps.showDialog('Jak se hraje', ui.rulesHtml()); deps.renderIcons(document.getElementById('dialog-overlay')); return; }
+            if (attempt.practice || attempt.archive) { deps.showDialog('Jak se hraje', ui.rulesHtml(attempt.practice ? 'Cvičná řetězovka je jen pro radost: bez bodů a bez zápisu do pořadí.' : 'Řetěz z minulých dnů se do pořadí nepočítá.')); deps.renderIcons(document.getElementById('dialog-overlay')); return; }
             showIntro();
         };
         // Výsledek dohraný na jiném zařízení: známe jen počet článků, body a Záchranu – články se doplní podle nich. Se Záchranou navíc
@@ -2641,7 +2640,7 @@
             if (target) target.focus({ preventScroll: true });
         };
         // Špatná odpověď a k ruce Záchrana: možnosti zůstanou, správná svítí jen tehdy, když se Záchrana ptá na jinou odpověď
-        const renderDecide = (ask, extra = {}) => renderPlay({ phase: 'decide', ask, seal: extraSeal(),
+        const renderDecide = (ask, extra = {}) => renderPlay({ phase: 'decide', ask,
             marks: { chosen: attempt.pending.chosen, right: false, reveal: ui.revealable(ask.question) ? ask.question.options[ask.question.answer].id : '' }, ...extra });
         const choose = (id) => {
             if (busy || !attempt || attempt.done || deps.getScreen() !== 'chain') return;

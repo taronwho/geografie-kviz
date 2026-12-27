@@ -15995,7 +15995,6 @@
                 return res;
             },
             dropRescueItem: () => { if (itemStock) itemStock = { ...itemStock, chain_rescue: 0 }; },
-            itemSeal: (cls) => itemArt('chain_rescue', cls),
             // XP jednou za den a zařízení (chain.js to hlídá) a počítadla dohraných a celých řetězů (i bez Záchrany) pro odznaky Řetězovky
             awardXp: (xp, summary) => {
                 const before = loadProgress();

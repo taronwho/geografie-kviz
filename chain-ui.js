@@ -56,11 +56,12 @@
         // view = { day, status ('new' | 'progress' | 'done'), step, summary, rank, streak, attempt (rozehraný nebo dohraný), archive (jde otevřít) }
         const rule = (glyph, text) => `<li class="ret-pravidlo"><span class="ret-pravidlo-znak" aria-hidden="true">${glyph}</span><span>${text}</span></li>`;
         const small = (state, inner) => `<span class="ret-clanek ret-${state} ret-maly">${RING}<span class="ret-stred">${inner}</span></span>`;
-        const rulesHtml = () => `<ul data-chain-rules class="ret-pravidla">
+        // note = dovětek pod pravidly (cvičná řetězovka)
+        const rulesHtml = (note = '') => `<ul data-chain-rules class="ret-pravidla">
                     ${rule(small('done', icon('check', 'ret-ikona')), `Řetěz má ${LINKS} článků. U každého vybíráš ze čtyř možností a čas neběží.`)}
                     ${rule(small('current', `<span class="ret-cislo">${LINKS}</span>`), `Článek dá tolik bodů, kolikátý je. Celý řetěz jich má ${MAX_SCORE}.`)}
                     ${rule(small('rescued', icon('shield-check', 'ret-ikona')), 'Chyba řetěz přetrhne. Jednou tě podrží Záchrana: jiná otázka, ale bez bodů.')}
-                </ul>`;
+                </ul>${note ? `<p class="mt-2.5 text-[13.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300">${esc(note)}</p>` : ''}`;
         const introHtml = ({ day, status = 'new', step = 1, summary = null, rank = null, streak = 0, attempt = null, archive = false }, h) => {
             const states = attempt ? stripStates(attempt, { phase: status === 'done' ? 'result' : 'ask' }) : Array.from({ length: LINKS }, (_, i) => (status !== 'done' || !summary ? (i ? 'todo' : 'current') : i < summary.links ? 'done' : i === summary.links ? 'broken' : 'todo'));
             const state = status === 'done' && summary ? `<b>${esc(pointsWord(summary.score))}</b> · ${summary.links} ze ${LINKS} článků${rank ? ` · ${rank}. místo` : ''}`
@@ -104,7 +105,7 @@
         // --- Hra ---
         // view = { practice, attempt, ask (otázka na obrazovce: { k, question, rescue }), phase ('ask' | 'right' | 'decide' | 'broken'),
         // marks { chosen, right, reveal } (po odpovědi: zvolená možnost, jestli byla správná, a správná možnost, když ji jde ukázat),
-        // fresh (index článku, který zacvakl), subject { image, text } (fotka a úvod předchozí odpovědi), extraReady, seal (pečeť pomůcky) }
+        // fresh (index článku, který zacvakl), subject { image, text } (fotka a úvod předchozí odpovědi), extraReady (hráč má pomůcku Záchrana navíc a jde ji použít) }
         const sourceOf = (view) => (view.ask ? view.ask.rescue || view.ask.question : null);
         const isExtra = (view) => Boolean(view.attempt.pending && view.attempt.pending.extra);
 
@@ -115,7 +116,7 @@
             const k = ask ? ask.k : Math.min(LINKS, summary.links + 1);
             const rescue = Boolean(ask && ask.rescue);
             const worth = phase === 'right' ? (rescue ? 'zachráněný' : 'drží') : phase === 'broken' ? 'přetržený' : phase === 'decide' ? 'praská'
-                : rescue ? (isExtra(view) ? 'Záchrana navíc, bez bodů' : 'Záchrana, bez bodů') : view.practice ? '' : `za ${pointsWord(k)}`;
+                : rescue ? (isExtra(view) ? 'Záchrana navíc' : view.practice ? 'Záchrana' : 'Záchrana, bez bodů') : view.practice ? '' : `za ${pointsWord(k)}`;
             return `
                 <header class="ret-kovarna ret-hlava">
                     <div class="ret-hlava-radek">
@@ -195,11 +196,11 @@
         };
         // Spodní pruh: při otázce jak je na tom Záchrana, po odpovědi jedno tlačítko dál, u praskajícího článku Ukončit a Záchrana
         const rescueNote = (view) => {
-            const { attempt, ask, practice } = view;
+            const { attempt, ask } = view;
             if (ask && ask.rescue) return { kind: 'now', icon: isExtra(view) ? EXTRA_ICON : 'shield-check', text: 'Uspěješ a řetěz drží dál. Další chyba ho přetrhne.' };
             if (!attempt.rescueUsed) return view.extraReady ? { kind: 'ready', extra: true, icon: 'shield-check', text: 'Podrží tě Záchrana a pak i Záchrana navíc' } : { kind: 'ready', icon: 'shield-check', text: 'Po chybě tě jednou podrží Záchrana' };
-            if (view.extraReady) return { kind: 'extra', icon: EXTRA_ICON, text: 'Záchrana je pryč, máš ještě Záchranu navíc' };
-            return { kind: 'used', icon: 'zap', text: practice ? 'Záchrana je pryč, chyba řetěz přetrhne' : 'Záchrana je pryč, další chyba řetěz přetrhne' };
+            if (view.extraReady) return { kind: 'extra', icon: EXTRA_ICON, text: 'Záchrana je použitá, máš ještě Záchranu navíc' };
+            return { kind: 'used', icon: 'zap', text: 'Záchrana je použitá, další chyba řetěz přetrhne' };
         };
         const panelHtml = (view) => {
             const { attempt, ask, phase, practice } = view;
@@ -213,7 +214,7 @@
                 const summary = summaryOf(attempt);
                 return `<div class="ret-volba">
                     <button type="button" data-action="chain-giveup" class="ret-volba-konec btn-3d-light bg-white dark:bg-slate-800"><b>Ukončit</b><span>${practice ? 'ukáže celý řetěz' : `zůstane ti ${esc(pointsWord(summary.score))}`}</span></button>
-                    <button type="button" data-action="chain-rescue"${extra ? ' data-chain-extra-use' : ''} class="ret-volba-zachrana btn-3d">${extra && view.seal ? view.seal : icon(extra ? EXTRA_ICON : 'shield-check', 'h-6 w-6')}<span class="ret-volba-text"><b>${extra ? 'Použít Záchranu navíc' : 'Použít Záchranu'}</b><span>nová otázka</span></span></button>
+                    <button type="button" data-action="chain-rescue"${extra ? ' data-chain-extra-use' : ''} class="ret-volba-zachrana btn-3d">${extra ? '<img src="icons/topics/zachrana-navic.webp" alt="" class="-my-1 h-10 w-10 shrink-0 object-contain">' : icon('shield-check', 'h-6 w-6')}<span class="ret-volba-text"><b>${extra ? 'Záchrana navíc' : 'Použít Záchranu'}</b><span>${extra ? 'dá novou otázku' : 'nová otázka'}</span></span></button>
                 </div>`;
             }
             const note = rescueNote(view);
