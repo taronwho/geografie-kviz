@@ -582,8 +582,8 @@
             [el, ...el.querySelectorAll('.fade-in')].forEach(node => node.classList.remove('fade-in'));
             el.querySelectorAll('[data-progress]').forEach(bar => { bar.style.width = `${bar.dataset.progress}%`; });
             el.querySelectorAll('[data-scale]').forEach(node => { node.style.setProperty('--hn-scale', node.dataset.scale); });
-            // Ukazatele potřeb rovnou na hodnotě (kopie se neplní)
-            el.querySelectorAll('[data-fill]').forEach(node => { const value = Number(node.dataset.fill) / 100; node.style.setProperty('--p', value); node.style.setProperty('--p0', value); });
+            // Ukazatele potřeb rovnou na hladině (v kopii neklesají ani se neplní)
+            el.querySelectorAll('[data-fill]').forEach(node => { const value = Number(node.dataset.fill) / 100; node.style.setProperty('--p', value); node.style.setProperty('--p0', value); node.classList.remove('hn-tank-down', 'hn-tank-up'); });
             deps.renderIcons(el);
             tint(el);
             placeScene(el);

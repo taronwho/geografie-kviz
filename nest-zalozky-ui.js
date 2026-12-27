@@ -45,7 +45,7 @@
         return names.length > 1 ? `Poroste ${names.join(' a ')}` : names.length ? `Dnes poroste ${names[0]}` : '';
     };
 
-    // ctx: Nest, ART, esc, glue, plural, needBar(need), justDone(), REPEAT_DONE
+    // ctx: Nest, ART, esc, glue, plural, needBar(need) (nádoba s hladinou, nest-ukazatele-ui.js), justDone(), REPEAT_DONE
     const create = (ctx) => {
         const { Nest, ART, esc, glue, plural, needBar, REPEAT_DONE } = ctx;
         const seal = (id, at) => `<span class="${ctx.justDone() === id ? 'hn-tick ' : ''}hn-seal absolute ${at}" aria-hidden="true"><i data-lucide="check" class="h-2.5 w-2.5"></i></span>`;
@@ -55,11 +55,11 @@
             const label = (text) => `<span class="whitespace-nowrap font-black leading-none">${esc(text)}</span>`;
             if (tab.row === 'top') {
                 const look = `hn-itab hn-cat-${tab.id}${on ? ' hn-itab-on' : ''} relative flex min-w-0 flex-1 flex-col items-center justify-start rounded-xl short:gap-px short:pt-[3px]`;
-                const icon = pic(iconOf(tab, sp), 'h-[1.45rem] w-[1.45rem] short:h-[1.3rem] short:w-[1.3rem]');
-                if (!tab.need) return `<button ${base} aria-label="Léky, teď potřeba" class="${look}${on ? '' : ' hn-tile'} hn-itab-alert">${icon}${label(tab.shelf.label)}<span class="block h-[5px]" aria-hidden="true"></span></button>`;
+                const icon = pic(iconOf(tab, sp), 'h-[1.75rem] w-[1.75rem] short:h-[1.55rem] short:w-[1.55rem]');
+                if (!tab.need) return `<button ${base} aria-label="Léky, teď potřeba" class="${look}${on ? '' : ' hn-tile'} hn-itab-alert">${icon}${label(tab.shelf.label)}</button>`;
                 const need = tab.need;
                 const again = need.today && Nest.REPEAT_NEEDS.includes(need.id);
-                return `<button ${base} data-need="${need.id}" data-done="${need.today ? 1 : 0}"${again ? ' data-again' : ''} aria-label="${esc(`${need.action}: ${need.label} ${need.level} %${need.today ? `, na dnes ${again ? REPEAT_DONE[need.id] : 'hotovo'}` : ''}`)}" class="${look}${on ? '' : need.today ? ' hn-tile-done' : ' hn-tile'}">${icon}${label(need.action)}${needBar(need)}${need.today ? seal(need.id, '-right-1 -top-1') : ''}</button>`;
+                return `<button ${base} data-need="${need.id}" data-done="${need.today ? 1 : 0}"${again ? ' data-again' : ''} aria-label="${esc(`${need.action}: zbývá ${need.show} %${need.today ? `, na dnes ${again ? REPEAT_DONE[need.id] : 'hotovo'}` : ''}`)}" class="${look}${on ? '' : need.today ? ' hn-tile-done' : ' hn-tile'}">${needBar(need)}${icon}${label(need.action)}${need.today ? seal(need.id, '-right-1 -top-1') : ''}</button>`;
             }
             const extra = (tab.extras || [])[0];
             const done = Boolean(extra && extra.today);
