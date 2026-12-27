@@ -388,15 +388,19 @@ test('Archiv denních her: kalendář, minulé dny všech her, XP se stropem a n
         await tab.click('[data-archiv-play="chain"]');
         await tab.waitForSelector('#chain-options [data-action="chain-choice"], #chain-result', { timeout: 90000 });
         assert.match(await tab.textContent('#app-content'), /Archiv · 22\. 12\./);
+        let tried = false;
         for (let i = 0; i < 40 && !(await tab.$('#chain-result')); i++) {
-            if (await tab.$('[data-action="chain-result"]')) await tab.click('[data-action="chain-result"]');
+            // I přetržený řetěz z archivu jde dohrát nanečisto (chyba už nic nepřetrhne), teprve potom výsledek
+            if (await tab.$('[data-action="chain-trial"]')) { tried = true; await tab.click('[data-action="chain-trial"]'); }
             else if (await tab.$('[data-action="chain-next"]')) await tab.click('[data-action="chain-next"]');
             else if (await tab.$('[data-action="chain-giveup"]')) await tab.click('[data-action="chain-giveup"]');
-            else if (await tab.$('#chain-options:not(.hidden) [data-action="chain-choice"]:not([disabled])')) await tab.click('#chain-options [data-action="chain-choice"]:not([disabled])');
+            else if (await tab.$('#chain-options [data-action="chain-choice"]:not([disabled])')) await tab.click('#chain-options [data-action="chain-choice"]:not([disabled])');
+            else if (await tab.$('[data-action="chain-result"]')) await tab.click('[data-action="chain-result"]');
             await tab.waitForTimeout(400);
         }
         await tab.waitForSelector('#chain-result', { timeout: 10000 });
         assert.match(await tab.textContent('#chain-result'), /Archiv · 22\. 12\./);
+        assert.equal(Boolean(await tab.$('#chain-result [data-chain-trial-note]')), tried, 'dohrání nanečisto je jen poznámka');
         assert.equal(await tab.$('#chain-result [data-action="chain-share"]'), null, 'archiv se nesdílí');
         assert.ok(await tab.$('#chain-result [data-action="archiv-back"]'));
         const chain = await storage(tab, 'mudrlant.chain');

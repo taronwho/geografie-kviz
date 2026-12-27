@@ -3,7 +3,8 @@
 // „Řetězovka: Mudrlantova kovárna“, třídy ret-*). Popis: docs/sovicka/142-retezovka-vzhled.md, testy: tests/chain.test.js, tests/e2e-chain.test.js.
 //
 // Řetěz je sedm stejně velkých článků nakreslených zepředu (RING), mezi nimi krátké spojky z boku. Stav článku: 'done' (zlatý s ikonou
-// druhu věci), 'rescued' (tyrkysový se štítem), 'broken' (prasklý s křížkem), 'current' (rozžhavený s číslem), 'todo' (tmavé železo s číslem).
+// druhu věci), 'rescued' (tyrkysový se štítem), 'broken' (prasklý s křížkem), 'current' (rozžhavený s číslem), 'todo' (tmavé železo s číslem),
+// při dohrání nanečisto (chain-nanecisto.js) 'trial-right' a 'trial-wrong' (ocelový s ikonou druhu nebo s křížkem).
 (function (root, factory) {
     const api = factory();
     if (typeof module === 'object' && module.exports) module.exports = api;
@@ -25,8 +26,8 @@
         const RING_BROKEN = '<svg class="ret-ring" viewBox="0 0 52 42" aria-hidden="true" focusable="false"><path class="ret-ring-obrys" d="M30 7.5h-9.5a13.5 13.5 0 0 0 0 28h11a14 14 0 0 0 12.4-8.2"/><path class="ret-ring-telo" d="M30 7.5h-9.5a13.5 13.5 0 0 0 0 28h11a14 14 0 0 0 12.4-8.2"/><path class="ret-ring-lesk" d="M9.4 15.4a12.6 12.6 0 0 1 11.1-6.7h7"/><path class="ret-ring-jiskra" d="M36.5 11.5l3.2-7.5M41.5 15.5l7-5M44 20.5l6.5-.6"/></svg>';
         const linkInner = (state, n, kind) => {
             if (kind === null) return '';
-            if (state === 'done' || state === 'rescued') return icon(iconFor(kind), 'ret-ikona');
-            if (state === 'broken') return icon('x', 'ret-ikona');
+            if (state === 'done' || state === 'rescued' || state === 'trial-right') return icon(iconFor(kind), 'ret-ikona');
+            if (state === 'broken' || state === 'trial-wrong') return icon('x', 'ret-ikona');
             return `<span class="ret-cislo">${n}</span>`;
         };
         // Jeden článek, kind null = bez ikony (řádky výsledku a cesty mají stejný jako pás nahoře)
@@ -105,7 +106,8 @@
         // --- Hra ---
         // view = { practice, attempt, ask (otázka na obrazovce: { k, question, rescue }), phase ('ask' | 'right' | 'decide' | 'broken'),
         // marks { chosen, right, reveal } (po odpovědi: zvolená možnost, jestli byla správná, a správná možnost, když ji jde ukázat),
-        // fresh (index článku, který zacvakl), subject { image, text } (fotka a úvod předchozí odpovědi), extraReady (hráč má pomůcku Záchrana navíc a jde ji použít) }
+        // fresh (index článku, který zacvakl), subject { image, text } (fotka a úvod předchozí odpovědi), extraReady (hráč má pomůcku Záchrana navíc a jde ji použít),
+        // offer (po přetržení se nabídne dohrání nanečisto), trial (dohrává se nanečisto: { states, done }, fáze 'ask' | 'right' | 'miss') }
         const sourceOf = (view) => (view.ask ? view.ask.rescue || view.ask.question : null);
         const isExtra = (view) => Boolean(view.attempt.pending && view.attempt.pending.extra);
 
@@ -115,15 +117,16 @@
             const summary = summaryOf(attempt);
             const k = ask ? ask.k : Math.min(LINKS, summary.links + 1);
             const rescue = Boolean(ask && ask.rescue);
-            const worth = phase === 'right' ? (rescue ? 'zachráněný' : 'drží') : phase === 'broken' ? 'přetržený' : phase === 'decide' ? 'praská'
+            const { trial } = view;
+            const worth = trial ? (phase === 'right' ? 'správně' : phase === 'miss' ? 'vedle' : '') : phase === 'right' ? (rescue ? 'zachráněný' : 'drží') : phase === 'broken' ? 'přetržený' : phase === 'decide' ? 'praská'
                 : rescue ? (isExtra(view) ? 'Záchrana navíc' : view.practice ? 'Záchrana' : 'Záchrana, bez bodů') : view.practice ? '' : `za ${pointsWord(k)}`;
             return `
                 <header class="ret-kovarna ret-hlava">
                     <div class="ret-hlava-radek">
-                        <p data-chain-place class="ret-misto">Článek ${k} <span class="ret-misto-z">ze ${LINKS}</span>${worth ? ` <span data-chain-worth class="ret-za${rescue ? ' ret-za-zachrana' : ''}${phase === 'broken' || phase === 'decide' ? ' ret-za-praska' : ''}">${esc(worth)}</span>` : ''}</p>
-                        ${view.practice ? '<p data-chain-status class="ret-plaketa ret-plaketa-cvicna">Cvičná</p>' : `<p data-chain-status class="ret-plaketa${phase === 'right' && !rescue ? ' ret-plaketa-nova' : ''}"><span class="sr-only">Zatím </span>${esc(pointsWord(summary.score))}</p>`}
+                        <p data-chain-place class="ret-misto">Článek ${k} <span class="ret-misto-z">ze ${LINKS}</span>${worth ? ` <span data-chain-worth class="ret-za${rescue ? ' ret-za-zachrana' : ''}${phase === 'broken' || phase === 'decide' || phase === 'miss' ? ' ret-za-praska' : ''}">${esc(worth)}</span>` : ''}</p>
+                        ${trial ? '<p data-chain-status class="ret-plaketa ret-plaketa-zkus">Nanečisto</p>' : view.practice ? '<p data-chain-status class="ret-plaketa ret-plaketa-cvicna">Cvičná</p>' : `<p data-chain-status class="ret-plaketa${phase === 'right' && !rescue ? ' ret-plaketa-nova' : ''}"><span class="sr-only">Zatím </span>${esc(pointsWord(summary.score))}</p>`}
                     </div>
-                    <button type="button" data-action="chain-path" data-chain-strip class="ret-pas" aria-label="${esc(`${stripLabel(attempt)}. Zobrazit celou cestu`)}">${attemptStrip(attempt, { phase, fresh: view.fresh ?? -1, label: '' })}</button>
+                    <button type="button" data-action="chain-path" data-chain-strip class="ret-pas" aria-label="${esc(`${stripLabel(attempt)}${trial ? ', dohráváš nanečisto' : ''}. Zobrazit celou cestu`)}">${trial ? stripHtml(trial.states, { kinds: kindsOf(attempt), fresh: view.fresh ?? -1 }) : attemptStrip(attempt, { phase, fresh: view.fresh ?? -1, label: '' })}</button>
                 </header>`;
         };
 
@@ -132,6 +135,11 @@
             const { attempt, ask, phase, practice } = view;
             const source = sourceOf(view);
             const explain = source && source.explain ? source.explain : '';
+            if (view.trial) {
+                if (phase === 'right') return { tone: 'dobre', mark: 'check', title: 'Správně', explain, text: explain ? '' : 'Správná odpověď svítí zeleně.' };
+                if (phase === 'miss') return { tone: 'spatne', mark: 'x', title: view.trial.done ? 'Vedle' : 'Vedle, ale jde se dál', explain, text: explain ? '' : 'Správná odpověď svítí zeleně.' };
+                return null;
+            }
             if (phase === 'right') {
                 const title = attempt.done ? 'Celý řetěz drží' : ask.rescue ? 'Zachráněno, řetěz drží' : practice ? 'Správně, článek drží' : `Správně, máš ${pointsWord(ask.k)}`;
                 return { tone: 'dobre', mark: ask.rescue ? 'shield-check' : 'check', title, explain, text: explain ? '' : 'Tahle odpověď je začátkem další otázky.' };
@@ -150,7 +158,7 @@
         const messageHtml = (view) => {
             const message = messageOf(view);
             if (!message) return '';
-            const attrs = message.decide ? ` data-chain-decide${message.extra ? ' data-chain-decide-extra' : ''}` : view.phase === 'broken' ? ' data-chain-broken' : ' data-chain-right';
+            const attrs = message.decide ? ` data-chain-decide${message.extra ? ' data-chain-decide-extra' : ''}` : view.phase === 'broken' ? ' data-chain-broken' : view.phase === 'miss' ? ' data-chain-miss' : ' data-chain-right';
             return `<div${attrs} role="${view.phase === 'right' ? 'status' : 'alert'}" class="ret-zprava ret-zprava-${message.tone}">
                         <span class="ret-zprava-znak" aria-hidden="true">${icon(message.mark, 'h-5 w-5')}</span>
                         <div class="min-w-0 flex-1">
@@ -177,7 +185,7 @@
             const source = sourceOf(view);
             const message = messageHtml(view);
             const long = source && source.text.length > 60;
-            return `<section id="chain-question" class="ret-karta${view.ask && view.ask.rescue ? ' ret-karta-zachrana' : ''}${view.shake ? ' chain-shake' : ''}">
+            return `<section id="chain-question" class="ret-karta${view.ask && view.ask.rescue ? ' ret-karta-zachrana' : view.trial ? ' ret-karta-zkus' : ''}${view.shake ? ' chain-shake' : ''}">
                     ${source ? message || fromHtml(view) : ''}
                     <div class="ret-otazka"><h2 data-chain-text class="ret-otazka-text${long ? ' ret-otazka-dlouha' : ''}">${esc(source ? source.text : '')}</h2></div>
                 </section>`;
@@ -204,11 +212,27 @@
         };
         const panelHtml = (view) => {
             const { attempt, ask, phase, practice } = view;
-            if (phase === 'right') {
-                return attempt.done ? `<button type="button" data-action="chain-result" class="${PRIMARY}">${icon('trophy', 'h-5 w-5')} ${practice ? 'Prohlédnout celý řetěz' : 'Ukázat výsledek'}</button>`
-                    : `<button type="button" data-action="chain-next" class="${PRIMARY}">Dál na ${ask.k + 1}. článek ${icon('arrow-right', 'h-5 w-5')}</button>`;
+            const toResult = practice ? 'Prohlédnout celý řetěz' : 'Ukázat výsledek';
+            const onward = () => `<button type="button" data-action="chain-next" class="${PRIMARY}">Dál na ${ask.k + 1}. článek ${icon('arrow-right', 'h-5 w-5')}</button>`;
+            if (view.trial) {
+                if (phase !== 'ask') return view.trial.done ? `<button type="button" data-action="chain-result" class="${PRIMARY}">${icon('list-ordered', 'h-5 w-5')} ${toResult}</button>` : onward();
+                return `<p data-chain-trial-now class="ret-pojistka ret-pojistka-zkus">${icon('flag', 'h-4 w-4')}<span>Hraješ nanečisto, výsledek se nemění a chyba nevadí</span></p>
+                    <button type="button" data-action="chain-result" class="${SECONDARY} ret-ven shrink-0 !px-3">${practice ? 'Celý řetěz' : 'Výsledek'}</button>`;
             }
-            if (phase === 'broken') return `<button type="button" data-action="chain-result" class="${PRIMARY}">${icon('list-ordered', 'h-5 w-5')} ${practice ? 'Prohlédnout celý řetěz' : 'Ukázat výsledek'}</button>`;
+            if (phase === 'right') {
+                return attempt.done ? `<button type="button" data-action="chain-result" class="${PRIMARY}">${icon('trophy', 'h-5 w-5')} ${toResult}</button>` : onward();
+            }
+            // Výsledek už je zapsaný: dotaz na dohrání nanečisto je jen nabídka, hlavní tlačítko vede na výsledek
+            if (phase === 'broken' && view.offer) {
+                return `<div data-chain-offer class="ret-nabidka">
+                    <p class="ret-dotaz"><b>Chceš dohrát nanečisto?</b> Výsledek se nezmění.</p>
+                    <div class="ret-nabidka-volba">
+                        <button type="button" data-action="chain-trial" class="${SECONDARY}">${icon('play')} Dohrát nanečisto</button>
+                        <button type="button" data-action="chain-result" class="${PRIMARY.replace('px-4 py-3 text-base', 'px-2 py-2 text-sm')}">${icon('list-ordered')} ${practice ? 'Celý řetěz' : 'Ukázat výsledek'}</button>
+                    </div>
+                </div>`;
+            }
+            if (phase === 'broken') return `<button type="button" data-action="chain-result" class="${PRIMARY}">${icon('list-ordered', 'h-5 w-5')} ${toResult}</button>`;
             if (phase === 'decide') {
                 const extra = isExtra(view);
                 const summary = summaryOf(attempt);
@@ -222,8 +246,8 @@
                 <button type="button" data-action="chain-intro" class="ret-otaznik" aria-label="Jak se hraje" title="Jak se hraje">${icon('circle-help', 'h-5 w-5')}</button>`;
         };
         const playHtml = (view) => `
-            <div id="chain-screen" data-chain-phase="${esc(view.phase)}" data-chain-k="${view.ask ? view.ask.k : ''}" class="ret-hra bg-slate-50 dark:bg-slate-900">
-                <h1 class="sr-only">${view.practice ? 'Cvičná řetězovka' : 'Řetězovka'}</h1>
+            <div id="chain-screen" data-chain-phase="${esc(view.phase)}" data-chain-k="${view.ask ? view.ask.k : ''}" ${view.trial ? ' data-chain-trial' : ''} class="ret-hra${view.trial ? ' ret-hra-zkus' : ''} bg-slate-50 dark:bg-slate-900">
+                <h1 class="sr-only">${view.practice ? 'Cvičná řetězovka' : 'Řetězovka'}${view.trial ? ', dohrání nanečisto' : ''}</h1>
                 ${headHtml(view)}
                 ${cardHtml(view)}
                 <div id="chain-options" class="ret-moznosti">${optionsHtml(view)}</div>

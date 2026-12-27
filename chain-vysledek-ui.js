@@ -14,20 +14,25 @@
         const kindLabel = (kind) => KIND_LABEL[kind] || '';
         const saved = (row) => (row && row.extra ? 'Záchrana navíc' : 'Záchrana');
 
+        const triedRow = (trial, k) => (trial ? trial.results.find(row => row.k === k) || null : null);
+        const ofWord = (n) => ([2, 3, 4, 6, 7].includes(n) ? 'ze' : 'z');
+
         // Celý řetěz pod sebou: začátek, pak ke každému článku věta, čím je spojený s předchozím (starší řetězy bez vět mají otázku), jméno,
-        // druh a body. count = kolik článků ukázat (cesta ve hře jen dosavadní), tap = řádky otevírají okno článku.
-        const rowsHtml = (attempt, { count = LINKS, tap = true } = {}) => {
+        // druh a body. count = kolik článků ukázat (cesta ve hře jen dosavadní), tap = řádky otevírají okno článku,
+        // trial = dohrání nanečisto (chain-nanecisto.js): u článků za přetržením jen drobná poznámka, stav článku se nemění
+        const rowsHtml = (attempt, { count = LINKS, tap = true, trial = null } = {}) => {
             const states = stripStates(attempt, { phase: 'result' });
             const rows = attempt.chain.questions.slice(0, count).map((question, i) => {
                 const k = i + 1;
                 const row = attempt.results.find(entry => entry.k === k);
                 const state = row ? states[i] : 'todo';
+                const tried = row ? null : triedRow(trial, k);
                 const mark = state === 'done' ? (attempt.practice ? '' : pointsWord(row.points)) : state === 'rescued' ? saved(row) : state === 'broken' ? 'přetrženo' : '';
-                const label = `${k}. článek: ${question.to.name}${state === 'broken' ? ', tady se řetěz přetrhl' : state === 'todo' ? ', nedohráno' : state === 'rescued' ? `, ${saved(row)}` : attempt.practice ? '' : `, ${pointsWord(row.points)}`}`;
+                const label = `${k}. článek: ${question.to.name}${state === 'broken' ? ', tady se řetěz přetrhl' : state === 'todo' ? `, nedohráno${tried ? `, nanečisto ${tried.correct ? 'správně' : 'vedle'}` : ''}` : state === 'rescued' ? `, ${saved(row)}` : attempt.practice ? '' : `, ${pointsWord(row.points)}`}`;
                 const inner = `<span class="ret-krok-spoj">${esc(question.explain || question.text)}</span>
                     <span class="ret-krok-vec"><span class="ret-clanek ret-${state === 'todo' ? 'zbyva' : state}" aria-hidden="true">${linkHtml(state === 'todo' ? 'done' : state, k, question.to.kind)}</span>
                         <span class="min-w-0 flex-1"><b class="ret-krok-jmeno">${esc(question.to.name)}</b><span class="ret-krok-druh">${esc(kindLabel(question.to.kind))}</span></span>
-                        ${mark ? `<span class="ret-krok-body ret-krok-body-${state}">${esc(mark)}</span>` : ''}</span>`;
+                        ${mark ? `<span class="ret-krok-body ret-krok-body-${state}">${esc(mark)}</span>` : tried ? `<span data-chain-tried="${tried.correct ? 'right' : 'wrong'}" class="ret-krok-body ret-krok-body-zkus">${icon(tried.correct ? 'check' : 'x', 'h-3.5 w-3.5')} nanečisto</span>` : ''}</span>`;
                 return `<li class="ret-krok ret-krok-${state}" data-k="${k}">${tap ? `<button type="button" data-action="chain-step" data-k="${k}" aria-label="${esc(label)}" class="ret-krok-tlacitko">${inner}</button>` : `<div class="ret-krok-tlacitko">${inner}</div>`}</li>`;
             });
             const { start } = attempt.chain;
@@ -55,7 +60,13 @@
             return `<section id="chain-stats" class="ret-poradi" aria-label="Pořadí dne">${icon('trophy', 'ret-poradi-znak h-5 w-5')}${body}</section>`;
         };
 
-        // Výsledek: view = { attempt, practice, xp, stats, guest, canLogin, pending (výsledek čeká na odeslání), streak }
+        // Dohrání nanečisto je jen poznámka u řetězu, nahoře zůstává platný výsledek
+        const trialNote = (trial) => {
+            const total = trial ? trial.results.length : 0;
+            return total ? `<p data-chain-trial-note class="ret-cely-pozn"><b>Nanečisto správně ${trial.results.filter(row => row.correct).length} ${ofWord(total)} ${total}</b>, do výsledku se to nepočítá.</p>` : '';
+        };
+        // Výsledek: view = { attempt, practice, xp, stats, guest, canLogin, pending (výsledek čeká na odeslání), streak,
+        // trial (dohrání nanečisto, jen poznámka) }
         const resultHtml = (view, h) => {
             const { attempt } = view;
             const summary = summaryOf(attempt);
@@ -84,7 +95,8 @@
                 ${view.practice ? '' : statsHtml({ ...view, archive: Boolean(attempt.archive) })}
                 <section class="ret-karta ret-cely" aria-label="Celý řetěz">
                     <h2 class="ret-cely-nadpis">Jak na sebe články navazují</h2>
-                    ${rowsHtml(attempt)}
+                    ${trialNote(view.trial)}
+                    ${rowsHtml(attempt, { trial: view.trial })}
                 </section>
                 <div class="ret-dole">
                     ${attempt.archive ? `<button type="button" data-action="archiv-back" data-archiv-day="${esc(attempt.day)}" class="${SECONDARY} min-h-[3rem]">${icon('calendar-range')} Archiv</button>`
@@ -96,18 +108,19 @@
 
         // Okno článku (klepnutí na řádek výsledku): otázka, možnosti s vyznačenou odpovědí, věta o spojení a jak článek dopadl.
         // Zavírá se křížkem v nadpisu okna
-        const stepHtml = (attempt, k) => {
+        const stepHtml = (attempt, k, trial = null) => {
             const question = attempt.chain.questions[k - 1];
             const row = attempt.results.find(entry => entry.k === k);
             if (!question) return '';
             const correct = question.options[question.answer];
             const pending = attempt.pending && attempt.pending.k === k ? attempt.pending.chosen : '';
-            const chosen = row && !row.rescued ? row.chosen : pending;
+            const tried = row ? null : triedRow(trial, k);
+            const chosen = row && !row.rescued ? row.chosen : tried ? tried.chosen : pending;
             const option = (item) => {
                 const state = item.id === correct.id ? 'right' : chosen && item.id === chosen ? 'wrong' : 'dim';
                 return `<li class="ret-radek-moznost chain-${state}">${state === 'dim' ? '' : `<span class="ret-moznost-znak" aria-hidden="true">${icon(state === 'right' ? 'check' : 'x', 'h-4 w-4')}</span>`}<span class="ret-moznost-text">${esc(item.name)}</span>${state === 'dim' ? '' : `<span class="sr-only">, ${state === 'right' ? 'správná odpověď' : 'tvoje odpověď, špatně'}</span>`}</li>`;
             };
-            const verdict = !row ? 'Na tenhle článek už nedošlo.' : row.rescued ? (row.correct ? `Zachránila ho ${saved(row)}, takže je bez bodů.` : `${saved(row)} nevyšla, tady se řetěz přetrhl.`)
+            const verdict = tried ? `Nanečisto ${tried.correct ? 'správně' : 'vedle'}, do výsledku se to nepočítá.` : !row ? 'Na tenhle článek už nedošlo.' : row.rescued ? (row.correct ? `Zachránila ho ${saved(row)}, takže je bez bodů.` : `${saved(row)} nevyšla, tady se řetěz přetrhl.`)
                 : row.correct ? (attempt.practice ? 'Správně, článek drží.' : `Správně, ${pointsWord(row.points)}.`) : 'Tady se řetěz přetrhl.';
             const tone = !row ? 'zbyva' : row.correct ? (row.rescued ? 'rescued' : 'done') : 'broken';
             return `
@@ -120,9 +133,9 @@
             </div>`;
         };
         // Okno s cestou (klepnutí na řetěz ve hře): od začátku k místu, odkud se jde dál
-        const pathHtml = (attempt) => {
-            const { links } = summaryOf(attempt);
-            return `<div data-chain-path class="ret-okno">${links ? '' : '<p class="ret-okno-od">Tady řetěz začíná. Každá správná odpověď přidá další článek.</p>'}${rowsHtml(attempt, { count: links, tap: false })}</div>`;
+        const pathHtml = (attempt, trial = null) => {
+            const links = trial ? trial.from - 1 + trial.results.length : summaryOf(attempt).links;
+            return `<div data-chain-path class="ret-okno">${links ? '' : '<p class="ret-okno-od">Tady řetěz začíná. Každá správná odpověď přidá další článek.</p>'}${rowsHtml(attempt, { count: links, tap: false, trial })}</div>`;
         };
         // Okno s krátkým úvodem o tom, odkud jdeme (Wikipedie, zakryté odpovědi)
         const aboutHtml = (from, text) => `<div data-chain-about class="ret-okno"><p class="ret-okno-od">${icon(ctx.iconFor(from.kind))} ${esc(kindLabel(from.kind))}</p><p data-chain-intro class="ret-okno-text">${esc(text)}</p><p class="ret-okno-zdroj">Úvod z Wikipedie. Co by napovědělo odpověď, je zakryté.</p></div>`;

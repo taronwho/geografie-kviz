@@ -5797,6 +5797,8 @@
     };
     const MINI_CELEBRATION = 'pointer-events-none fixed z-[60] flex items-center gap-1.5 rounded-2xl bg-brand-900/90 px-3 py-1.5 text-xs font-black leading-tight text-gold-200 shadow-lg ring-1 ring-gold-400/60';
     const miniCelebration = (item) => {
+        // Řetězovka zapíše výsledek hned po poslední odpovědi: štítek by zakryl hlavu s řetězem, celá karta přijde na výsledku
+        if (screen === 'chain') return;
         const old = document.getElementById('celebration-mini');
         if (old) old.remove();
         const chip = document.createElement('div');

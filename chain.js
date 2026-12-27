@@ -28,10 +28,11 @@
     const isNode = typeof module === 'object' && module.exports;
     const api = factory(isNode ? require('./quiz-core.js') : root.MudrlantCore, isNode ? require('./chain-pestrost.js') : root.MudrlantChainPestrost,
         isNode ? require('./chain-doplneni.js') : root.MudrlantChainDoplneni, isNode ? require('./medaile.js') : root.MudrlantMedaile,
-        isNode ? require('./chain-ui.js') : root.MudrlantChainUi, isNode ? require('./chain-vysledek-ui.js') : root.MudrlantChainVysledekUi);
+        isNode ? require('./chain-ui.js') : root.MudrlantChainUi, isNode ? require('./chain-vysledek-ui.js') : root.MudrlantChainVysledekUi,
+        isNode ? require('./chain-nanecisto.js') : root.MudrlantChainNanecisto);
     if (isNode) module.exports = api;
     else root.MudrlantChain = api;
-})(typeof self !== 'undefined' ? self : this, (core, pestrost, doplneni, Medaile, ChainUi, ChainVysledekUi) => {
+})(typeof self !== 'undefined' ? self : this, (core, pestrost, doplneni, Medaile, ChainUi, ChainVysledekUi, ChainNanecisto) => {
     'use strict';
     // Obrázky (icons/topics/<název>.webp, docs/OBRAZKY.md č. 212–214); vyměnit stačí tady
     const ART = {
@@ -2217,6 +2218,8 @@
     const { stripStates, stripHtml, introHtml, loadingHtml, cardHtml, playHtml } = ui;
     const { resultHtml, rowsHtml, statsHtml, stepHtml, pathHtml, aboutHtml, rankingHtml } = ChainVysledekUi.create({ ui, ART, LINKS, KIND_LABEL, formatDay, pointsWord, linksWord, playersWord,
         summaryOf, poseFor, triangle, iconFor, Medaile });
+    // Dohrání nanečisto po přetržení (jen v paměti, platný pokus se jen čte)
+    const nanecisto = ChainNanecisto.create({ LINKS, stripStates });
     // Dlaždice na úvodu (vykreslí app.js specialTile): krátký stav, celý v popisku pro čtečku; extra = hráč má pomůcku Záchrana navíc
     // (u nedohrané hry se připíše „Záchrana navíc ✓“)
     const homeTile = ({ status = 'new', step = 1, summary = null, rank = null, extra = false }) => {
@@ -2243,13 +2246,12 @@
         let graphPromise = null;
         let attempt = null; // hraný pokus (dnešní nebo cvičný)
         let practice = null; // cvičný pokus (jen v paměti, bez bodů a statistik)
+        let trial = null; // dohrání nanečisto po přetržení (chain-nanecisto.js): jen v paměti, nikdy se neukládá ani neodesílá
+        const trialNow = () => (trial && trial.attempt === attempt ? trial : null);
         let busy = false;
         let opening = false;
         let stats = null; // { day, value } – pořadí dne ze serveru (null = načítá se, false = nedostupné)
         let checked = ''; // den, kdy se na úvodu ověřilo, jestli přihlášený hráč nedohrál jinde
-        const timers = new Set();
-        const later = (fn, ms) => { const id = setTimeout(() => { timers.delete(id); fn(); }, ms); timers.add(id); };
-        const stopTimers = () => { timers.forEach(id => clearTimeout(id)); timers.clear(); };
         const today = () => pragueDay();
         const user = () => deps.signedUser();
         const ranked = () => Boolean(deps.social && deps.social.chainSubmit && deps.auth && deps.auth.isConfigured() && user());
@@ -2462,7 +2464,6 @@
         const open = async () => {
             if (opening || deps.isLoading()) return;
             opening = true;
-            stopTimers();
             try {
                 practice = null;
                 const day = today();
@@ -2501,7 +2502,6 @@
         const openArchive = async (day) => {
             if (opening || deps.isLoading()) return;
             opening = true;
-            stopTimers();
             try {
                 practice = null;
                 show(loadingHtml(helpers(), 'Skládám řetěz toho dne'));
@@ -2565,7 +2565,6 @@
         };
         const startPractice = async () => {
             if (opening || busy) return;
-            stopTimers();
             show(loadingHtml(helpers(), 'Skládám cvičný řetěz'));
             let built;
             try { built = await graph(today()); } catch (error) { deps.showToast('Cvičnou řetězovku se teď nepodařilo načíst.'); deps.renderHome(); return; }
@@ -2637,15 +2636,17 @@
             if (ask && view.phase === 'ask') requestSubject(ask);
             // Klávesnice: po otázce první možnost, po odpovědi hlavní tlačítko (Dál, Záchrana, Výsledek)
             const target = view.phase === 'ask' ? (view.focus ? deps.appContent.querySelector('[data-action="chain-choice"]') : null)
-                : deps.appContent.querySelector('#chain-panel [data-action="chain-rescue"], #chain-panel button');
+                : ['chain-rescue', 'chain-next', 'chain-result'].map(action => deps.appContent.querySelector(`#chain-panel [data-action="${action}"]`)).find(Boolean);
             if (target) target.focus({ preventScroll: true });
         };
         // Špatná odpověď a k ruce Záchrana: možnosti zůstanou, správná svítí jen tehdy, když se Záchrana ptá na jinou odpověď
         const renderDecide = (ask, extra = {}) => renderPlay({ phase: 'decide', ask,
             marks: { chosen: attempt.pending.chosen, right: false, reveal: ui.revealable(ask.question) ? ask.question.options[ask.question.answer].id : '' }, ...extra });
         const choose = (id) => {
-            if (busy || !attempt || attempt.done || deps.getScreen() !== 'chain') return;
+            if (busy || !attempt || deps.getScreen() !== 'chain') return;
             if (!current || current.full.phase !== 'ask') return;
+            if (current.full.trial) { chooseTrial(id); return; }
+            if (attempt.done) return;
             const ask = currentAsk(attempt);
             if (!ask || (attempt.pending && attempt.pending.phase === 'decide')) return;
             const { attempt: next, outcome } = answer(attempt, id, { extra: extraReady() });
@@ -2656,19 +2657,51 @@
             if (outcome === 'right' || outcome === 'saved') {
                 if (deps.sound) deps.sound.play('correct');
                 // Zachráněný článek: řetěz pokračuje ze správné odpovědi původní otázky (ukáže ji další otázka i cesta řetězu)
+                closeOut(attempt);
                 renderPlay({ phase: 'right', ask, marks: { chosen: id, right: true }, fresh: ask.k - 1 });
-                if (attempt.done) closeLater(attempt);
                 return;
             }
             if (deps.sound) { deps.sound.play('wrong'); deps.sound.vibrate('wrong'); }
             if (outcome === 'decide') { renderDecide(ask, { shake: true }); return; }
             // Přetržený řetěz: správná odpověď otázky na obrazovce (u záchrany té záchranné) svítí zeleně
-            renderPlay({ phase: 'broken', ask, shake: true, marks: { chosen: id, right: false, reveal: source.options[source.answer].id } });
-            closeLater(attempt);
+            renderBroken({ ask, shake: true, marks: { chosen: id, right: false, reveal: source.options[source.answer].id } });
         };
-        // Dál po správné odpovědi (na poslední článek navazuje výsledek)
+        // Přetržený řetěz: výsledek se nejdřív zapíše a odešle (closeOut), teprve pak obrazovka nabídne dohrání nanečisto
+        const renderBroken = (view) => {
+            closeOut(attempt);
+            renderPlay({ phase: 'broken', offer: nanecisto.canTry(attempt), ...view });
+        };
+        // --- Dohrání nanečisto: zbylé články bez bodů a bez Záchrany, chyba nic nepřetrhne. Platného pokusu (attempt) se nedotkne,
+        // nic neukládá a neodesílá, konec (i předčasný) vede na platný výsledek s poznámkou ---
+        const renderTrial = (view = {}) => {
+            const phase = view.phase || 'ask';
+            renderPlay({ focus: true, ask: nanecisto.ask(trial), ...view, phase, extraReady: false, trial: { done: trial.done, states: nanecisto.states(trial, phase) } });
+        };
+        const startTrial = () => {
+            if (busy || trialNow() || !current || current.full.phase !== 'broken' || !nanecisto.canTry(attempt) || deps.getScreen() !== 'chain') return;
+            closeOut(attempt); // pro jistotu, podruhé nic neudělá
+            trial = nanecisto.start(attempt);
+            renderTrial();
+        };
+        const chooseTrial = (id) => {
+            if (!trialNow()) return;
+            const ask = nanecisto.ask(trial);
+            const { trial: after, outcome } = nanecisto.answer(trial, id);
+            if (!outcome) return;
+            trial = after;
+            if (deps.sound) { deps.sound.play(outcome === 'right' ? 'correct' : 'wrong'); if (outcome !== 'right') deps.sound.vibrate('wrong'); }
+            renderTrial({ phase: outcome, ask, fresh: outcome === 'right' ? ask.k - 1 : -1, shake: outcome !== 'right',
+                marks: { chosen: id, right: outcome === 'right', reveal: ask.question.options[ask.question.answer].id } });
+        };
+        // Dál po odpovědi (na poslední článek navazuje výsledek)
         const next = () => {
-            if (busy || !attempt || !current || current.full.phase !== 'right' || deps.getScreen() !== 'chain') return;
+            if (busy || !attempt || !current || deps.getScreen() !== 'chain') return;
+            if (current.full.trial) {
+                if (!trialNow() || !['right', 'miss'].includes(current.full.phase)) return;
+                if (trial.done) finish(); else renderTrial();
+                return;
+            }
+            if (current.full.phase !== 'right') return;
             if (attempt.done) finish(); else renderPlay({ phase: 'ask', focus: true });
         };
         const rescue = () => {
@@ -2717,8 +2750,7 @@
             const { chosen } = attempt.pending;
             attempt = giveUp(attempt);
             store(attempt);
-            renderPlay({ phase: 'broken', ask, marks: { chosen, right: false, reveal: ask.question.options[ask.question.answer].id } });
-            closeLater(attempt);
+            renderBroken({ ask, marks: { chosen, right: false, reveal: ask.question.options[ask.question.answer].id } });
         };
 
         // --- Konec a výsledek ---
@@ -2734,9 +2766,7 @@
             save(state);
             if (deps.awardXp) deps.awardXp(entry.xp, { ...summary, day: entry.day });
         };
-        // Dohraný řetěz se uzavře (XP, historie, odeslání na server) nejpozději za chvíli po poslední odpovědi, i když hráč výsledek neotevře
-        const CLOSE_DELAY = 2300;
-        const closeLater = (entry) => { if (!entry.practice) later(() => closeOut(entry), CLOSE_DELAY); };
+        // Dohraný řetěz se uzavře (XP, historie, odeslání na server) hned po poslední odpovědi, i když hráč výsledek neotevře, a jen jednou
         const closeOut = (entry) => {
             if (!entry || !entry.done || entry.practice || entry.closed) return;
             Object.defineProperty(entry, 'closed', { value: true }); // jen v paměti, do uloženého pokusu se nezapíše
@@ -2770,14 +2800,14 @@
             const entry = attempt;
             const guest = !ranked();
             const value = stats && stats.day === entry.day ? stats.value : null;
-            return { attempt: entry, practice: Boolean(entry.practice), xp: entry.xp, streak: entry.practice || entry.archive ? 0 : streakOf(load().days, entry.day), stats: value, guest, canLogin: Boolean(deps.auth && deps.auth.isConfigured() && deps.social) && !user(),
+            return { attempt: entry, practice: Boolean(entry.practice), xp: entry.xp, streak: entry.practice || entry.archive ? 0 : streakOf(load().days, entry.day), trial: trialNow(), stats: value, guest, canLogin: Boolean(deps.auth && deps.auth.isConfigured() && deps.social) && !user(),
                 pending: !entry.practice && !entry.archive && ranked() && entry.owner === user().id && !entry.synced && value !== null };
         };
         const renderResult = () => {
             if (!attempt) return;
-            stopTimers();
             busy = false;
             const keep = deps.getScreen() === 'chain' && deps.appContent.querySelector('#chain-result') ? deps.appContent.scrollTop : 0;
+            current = null;
             show(resultHtml(resultView(), helpers()));
             deps.appContent.scrollTo(0, keep);
             if (!attempt.practice && !attempt.archive && deps.shareCard) deps.shareCard.prepare(cardFor(attempt), deps.shareCard.fileName('retezovka', attempt.day));
@@ -2793,7 +2823,7 @@
         };
         const openStep = (k) => {
             if (!attempt) return;
-            const html = stepHtml(attempt, k);
+            const html = stepHtml(attempt, k, trialNow());
             if (!html) return;
             deps.showDialog(`${k}. článek`, html);
             deps.renderIcons(document.getElementById('dialog-overlay'));
@@ -2801,7 +2831,7 @@
         // Klepnutí na řetěz ve hře: cesta od začátku k dnešnímu místu; knížka u jména: krátký úvod z Wikipedie
         const openPath = () => {
             if (!attempt) return;
-            deps.showDialog('Cesta řetězu', pathHtml(attempt));
+            deps.showDialog('Cesta řetězu', pathHtml(attempt, trialNow()));
             deps.renderIcons(document.getElementById('dialog-overlay'));
         };
         const openAbout = () => {
@@ -2818,7 +2848,7 @@
             deps.showDialog('Pořadí dne', rankingHtml(value || null, helpers()));
             deps.renderIcons(document.getElementById('dialog-overlay'));
         };
-        const leave = () => { stopTimers(); busy = false; closeOut(attempt); deps.renderHome(); };
+        const leave = () => { busy = false; closeOut(attempt); trial = null; deps.renderHome(); };
         // Šipka zpět: z Řetězovky z archivu do okna archivu, jinak domů
         const back = () => {
             const entry = attempt && attempt.archive && deps.getScreen() === 'chain' ? attempt : null;
@@ -2838,6 +2868,7 @@
             'chain-intro': () => openIntro(),
             'chain-rescue': () => rescue(),
             'chain-giveup': () => stop(),
+            'chain-trial': () => startTrial(),
             'chain-result': () => finish(),
             'chain-home': () => leave(),
             'chain-share': () => share(),
@@ -2847,7 +2878,9 @@
             'chain-ranking': () => openRanking(),
             'chain-login': () => { if (deps.startLogin) deps.startLogin(); }
         };
-        return { actions, homeTile: homeTileHtml, paintTile, refresh, open, openArchive, place, leave, back, isPlaying: () => Boolean(attempt && !attempt.done && deps.getScreen() === 'chain') };
+        return { actions, homeTile: homeTileHtml, paintTile, refresh, open, openArchive, place, leave, back, 
+            // Hraje se i po poslední odpovědi a při dohrání nanečisto: oslavy (úroveň, odznak) počkají na výsledek
+            isPlaying: () => Boolean(attempt && deps.getScreen() === 'chain' && (!attempt.done || deps.appContent.querySelector('#chain-screen'))) };
     };
 
     return {
@@ -2859,7 +2892,7 @@
         isLegacyDay, legacy, legacyDailyChain, SOURCES_V2, TOPICS_FROM, sourcesFor, START_GROUPS_V2, frozenSources, LEGACY_FREEZE_FILE, subjectText, maskShare,
         newAttempt, nextLink, summaryOf, validSummary, currentAsk, answer, useRescue, giveUp, xpFor, shareGrid, shareText, poseFor, cardInput, streakOf, parseState, cleanAttempt, cleanChain,
         BADGE_GROUPS, badgeCounts,
-        iconFor, stripStates, stripHtml, homeTile, introHtml, loadingHtml, playHtml, cardHtml, resultHtml, rowsHtml, statsHtml, stepHtml, pathHtml, aboutHtml, rankingHtml,
+        iconFor, stripStates, stripHtml, homeTile, introHtml, loadingHtml, playHtml, cardHtml, resultHtml, rowsHtml, statsHtml, stepHtml, pathHtml, aboutHtml, rankingHtml, nanecisto,
         createController
     };
 });

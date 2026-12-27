@@ -733,8 +733,8 @@ test('soubory aplikace: index.html, service worker, nasazení, Tailwind a app.js
     const app = read('app.js');
     assert.match(index, /<script src="chain\.js" defer><\/script>/);
     // Obrazovky (chain-ui.js, chain-vysledek-ui.js) se načtou před hlavním souborem a jsou v nasazení i v mezipaměti
-    assert.match(index, /<script src="chain-ui\.js" defer><\/script>\s+<script src="chain-vysledek-ui\.js" defer><\/script>\s+<script src="chain\.js" defer>/);
-    for (const file of ['sw.js', '.github/workflows/pages.yml', 'tailwind.config.js']) for (const part of ['chain-ui.js', 'chain-vysledek-ui.js']) assert.ok(read(file).includes(part), `${file}: ${part}`);
+    assert.match(index, /<script src="chain-nanecisto\.js" defer><\/script>\s+<script src="chain-ui\.js" defer><\/script>\s+<script src="chain-vysledek-ui\.js" defer><\/script>\s+<script src="chain\.js" defer>/);
+    for (const file of ['sw.js', '.github/workflows/pages.yml', 'tailwind.config.js']) for (const part of ['chain-nanecisto.js', 'chain-ui.js', 'chain-vysledek-ui.js']) assert.ok(read(file).includes(part), `${file}: ${part}`);
     assert.ok(index.indexOf('quiz-core.js') < index.indexOf('chain.js') && index.indexOf('chain.js') < index.indexOf('app.js'));
     assert.match(read('sw.js'), /'chain\.js', 'chain-legacy\.js', 'data\/retezovka\.json'/);
     assert.match(read('.github/workflows/pages.yml'), /\bchain\.js chain-legacy\.js\b/);
