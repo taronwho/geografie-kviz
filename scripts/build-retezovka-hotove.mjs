@@ -142,10 +142,10 @@ export const createBuilder = (net) => {
         if (leaks(to.name, from.name) || leaks(from.name, to.name)) return false;
         const text = ask(edge, forward);
         if (/undefined|null|NaN/.test(text)) { problems.add(`${text} (${edge.at})`); return false; }
-        if (leaks(to.name, text)) return false;
+        if (!info.loose && leaks(to.name, text)) return false;
         if (info.place && forward && CITY_HINT.test(to.name)) return false;
         if (CITY_TYPES.has(edge.type) && forward && HUB_CITIES.has(from.key)) return false;
-        return wrongPool(edge, forward).length >= 5;
+        return wrongPool(edge, forward).length >= 4;
     };
     const problems = new Set();
     // Tři nesprávné možnosti: co nejpodobnější správné odpovědi (česká k české, žena k ženě, doba), ale vždy jistě špatně
@@ -190,7 +190,7 @@ const COUNTRY_NAMES = Object.fromEntries(Object.entries(JSON.parse(fs.readFileSy
 const isPlace = (node) => node.geo;
 const GEO_MAX = 2;
 // Rozcestníky (země, město, obor, století, desetiletí, surovina) se vracejí dřív, ale vždy s jinou dvojicí
-export const HUB_KINDS = new Set(['obor', 'stoleti', 'leta', 'surovina']);
+export const HUB_KINDS = new Set(['obor', 'stoleti', 'leta', 'surovina', 'zanr', 'mesic', 'cislo', 'jazyk', 'sport', 'cena']);
 export const restOf = (node) => (isPlace(node) ? PLACE_REST : HUB_KINDS.has(node.kind) ? HUB_REST : NODE_REST);
 export const planDays = (builder, { days, seed = 'hotove', from = FROM, log = () => {}, tries = 700 }) => {
     const { net, canAsk } = builder;
@@ -218,7 +218,7 @@ export const planDays = (builder, { days, seed = 'hotove', from = FROM, log = ()
     const free = (node, day) => { const last = nodeDay.get(node); return last == null || day - last >= restOf(node); };
     const pairFree = (a, b, day) => { const last = pairDay.get(pairKey(a, b)); return last == null || day - last >= PAIR_REST; };
     const domainOf = (entry) => (['osobazeme', 'obor'].includes(entry.edge.type) ? personDomain(entry.edge.b) : TYPES[entry.edge.type].domain);
-    const personDomain = (node) => { for (const edge of node.edges) if (!['osobazeme', 'obor', 'stoleti'].includes(edge.type)) return TYPES[edge.type].domain; return 'historie'; };
+    const personDomain = (node) => { for (const edge of node.edges) if (!['osobazeme', 'obor', 'stoleti', 'psaljazyk'].includes(edge.type)) return TYPES[edge.type].domain; return 'historie'; };
     for (let day = 0; day < days; day += 1) {
         const rng = Chain.seededRandom(`${seed}:${day}`);
         const ready = [...around.keys()].filter(node => free(node, day));
@@ -272,8 +272,10 @@ export const planDays = (builder, { days, seed = 'hotove', from = FROM, log = ()
                 if (k === 1 ? !entry.into || entry.other.phrase : !entry.out) continue;
                 if (k > 1 && k < LINKS && !inner(entry.other)) continue;
                 if (!okEdge(entry, node, k)) continue;
-                const leaf = (k === 1 || k === LINKS) && !inner(entry.other) ? 1.2 : 0;
-                const value = worth(entry, node) + leaf;
+                const leaf = (k === 1 || k === LINKS) && !inner(entry.other) ? 1.5 : 0;
+                // Lehké vazby mezi známými uzly šetří pro první dva články
+                const spare = k > 2 && base(entry.edge) <= LIMITS[1][1] ? -1.5 : 0;
+                const value = worth(entry, node) + leaf + spare;
                 list.push({ entry, value, score: value + rng() * 1.6 });
             }
             return list.sort((p, q) => q.score - p.score);
