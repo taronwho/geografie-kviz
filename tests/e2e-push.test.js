@@ -84,7 +84,12 @@ const pushStub = ({ permission, answer, realNotification, delay, subscribeError,
 
 // Otevřený turnaj (přihlášky do příštího pondělí), do kterého se hráč může přihlásit
 const TID = '11111111-2222-3333-4444-555555555555';
-const nextMonday = () => { const day = new Date(); day.setUTCDate(day.getUTCDate() + (((8 - day.getUTCDay()) % 7) || 7)); return day.toISOString().slice(0, 10); };
+// Příští pondělí podle Prahy (v neděli před půlnocí UTC už je v Praze pondělí a turnaj toho dne by nebyl k přihlášení)
+const nextMonday = () => {
+    const day = new Date(`${new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Prague', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())}T12:00:00Z`);
+    day.setUTCDate(day.getUTCDate() + (((8 - day.getUTCDay()) % 7) || 7));
+    return day.toISOString().slice(0, 10);
+};
 const newDb = () => ({ subscribed: [], deleted: [], patches: [], devTests: 0, statusCalls: 0, pushStatus: undefined, subscribeStatus: 0, devAdmin: true, devices: 1, entries: [], joins: 0, profile: { id: 'u-1', display_name: 'Jana Nováková', avatar: '🦊', color: 'emerald', xp: 0, badges: [], push_tournament: true, push_challenge: true, push_conquest: true, push_hnizdo: true },
     tournament: { id: TID, topic: 'mix', week_start: nextMonday(), started_on: null, capacity: 32, status: 'open', size: null, rounds: null, seed: 's1' } });
 const backend = async (context, db, key) => {
