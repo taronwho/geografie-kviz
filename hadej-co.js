@@ -541,7 +541,7 @@
                 id, text: QUESTIONS[id].text, asked: asked.has(id), kind: !GENERAL_ALL.includes(id) && !Druhy.GENERAL3.includes(id) && id !== 'zaco',
                 settled: answered(id), tier: tierOf(id), cost: costOf(round, id)
             };
-            return guided && !question.asked && !question.settled ? { ...question, ...guide(id), sorted: usesV6(round) } : question;
+            return guided && !question.asked && !question.settled ? { ...question, ...guide(id), sorted: usesV6(round) && round.revealed } : question;
         });
     };
     // Téměř jistá odpověď: aspoň 95 % věcí, které odpovědím ještě odpovídají, ji má stejnou
@@ -555,7 +555,8 @@
     const alternate = (a, b) => Array.from({ length: Math.max(a.length, b.length) }, (_, i) => [a[i], b[i]]).flat().filter(Boolean);
     const queueOf = (open, tier) => {
         const mine = open.filter(q => q.tier === tier);
-        // Od 28. 12. 2026 otázky druhu za bod podle toho, kolik toho rozliší (dřív pořadí ze seznamu, hráč slyšel jedno Ne za druhým)
+        // Od 28. 12. 2026 otázky odhaleného druhu za bod podle toho, kolik toho rozliší (dřív pořadí ze seznamu, hráč slyšel jedno Ne za
+        // druhým). Dokud druh odhalený není, drží otázky na druh svoje místo.
         const own = mine.filter(q => q.kind);
         const kind = lateLast(tier === 1 && own.some(q => q.sorted) ? [...own].sort((a, b) => (b.bits || 0) - (a.bits || 0)) : own);
         const general = lateLast(mine.filter(q => !q.kind));

@@ -54,8 +54,8 @@ const LISTS = {
         Caffè latte; Masala chai; Máslový čaj; Bílý čaj; Earl Grey; Černý čaj; Mačča`,
         obojí: 'Sendvič; Tortilla de patatas; Bruschetta; Nachos; Sojové mléko; Boba čaj' },
     smazene: { u: ['pokrm', 'sladkost'], ano: `Kuřecí nugeta; Hranolky; Fish and chips; Langoš; Smažený sýr; Řízek; Vídeňský řízek; Rösti; Jarní závitky; Smažená rýže; Phad thai; Omeleta;
-            Tortilla de patatas; Okonomijaki; Kobliha; Churro; Lívanec; Císařský trhanec; Cannolo`,
-        obojí: 'Currywurst; Taco; Quesadilla; Kofta; Halušky; Lečo; Šašlik; Nachos; Musaka' },
+            Tortilla de patatas; Okonomijaki; Kobliha; Churro; Lívanec; Císařský trhanec; Cannolo; Quesadilla`,
+        obojí: 'Currywurst; Taco; Kofta; Halušky; Lečo; Šašlik; Nachos; Musaka' },
     palive: { u: ['pokrm'], ano: 'Kari; Kimčchi; Chilli con carne; Salsa; Enchilada',
         obojí: `Taco; Guláš; Gulášová polévka; Hořčice; Burrito; Nachos; Phad thai; Pibimbap; Guacamole; Quesadilla; Rámen; Saté; Utopenec; Kofta; Tamales; Ceviche;
             Currywurst; Segedínský guláš; Lečo; Phở; Tažín; Šavarma; Šakšúka` },
@@ -107,8 +107,8 @@ const LISTS = {
     silne: { u: ['alkohol'], ano: 'Tequila; Pastis; Absint; Akvavit; Tsipouro; Borovička; Koňak; Calvados; Ouzo; Slivovice; Skotská whisky; Pisco; Armaňak; Bourbon; Paj-ťiou; Grappa; Sambuca; Mezcal; Becherovka; Cachaça; Rum; Rakije', obojí: 'Curaçao; Šóčú; Martini' },
     byliny: { u: ['alkohol'], ano: 'Negroni; Pastis; Absint; Akvavit; Vermut; Martini; Ouzo; Borovička; Sambuca; Becherovka; Mojito', obojí: 'Tsipouro; Bloody Mary; Long Island Iced Tea' },
     ovoceZ: { u: ['alkohol'], ano: `Curaçao; Prosecco; Šampaňské; Portské víno; Vermut; Madeira; Koňak; Calvados; Slivovice; Pisco; Armaňak; Grappa; Limoncello; Chianti; Bellini; Rakije;
-            Crème de cassis; Tsipouro`,
-        obojí: `Ouzo; Amaretto; Pisco sour; Lambik; Screwdriver; Cosmopolitan; Šóčú; Mai Tai; Margarita; Daiquiri; Caipirinha; Borovička` },
+            Crème de cassis; Tsipouro; Pisco sour`,
+        obojí: `Ouzo; Amaretto; Negroni; Martini; Lambik; Screwdriver; Cosmopolitan; Šóčú; Mai Tai; Margarita; Daiquiri; Caipirinha; Borovička` },
     rumVe: { u: ['alkohol'], ano: 'Long Island Iced Tea; Mai Tai; Cuba Libre; Mojito; Daiquiri; Rum' },
     ciry: { u: ['alkohol'], ano: 'Akvavit; Borovička; Slivovice; Grappa; Šóčú; Sodžu; Paj-ťiou; Sambuca; Tsipouro; Ouzo; Pisco; Martini', obojí: 'Tequila; Mezcal; Rum; Cachaça; Rakije; Sake; Absint; Vermut; Curaçao' },
     sladkeA: { u: ['alkohol'], ano: 'Curaçao; Portské víno; Amaretto; Limoncello; Sambuca; Crème de cassis; Becherovka; Bellini; Mai Tai; Cuba Libre', obojí: 'Vermut; Madeira; Long Island Iced Tea; Cosmopolitan; Mojito; Caipirinha; Margarita; Screwdriver; Daiquiri; Pisco sour; Prosecco; Šampaňské; Pastis; Sake; Sodžu; Rum' }
@@ -144,11 +144,11 @@ const VALUES = {
     },
     // Jak tě lidé připravují? (hlavní příprava)
     priprava: {
-        'Smaží mě.': `Kuřecí nugeta; Smažená rýže; Hranolky; Fish and chips; Omeleta; Tortilla de patatas; Langoš; Smažený sýr; Řízek; Rösti; Vídeňský řízek; Okonomijaki; Jarní závitky; Phad thai; Quesadilla; Kobliha; Churro; Lívanec; Císařský trhanec; Šakšúka; Cannolo`,
+        'Smaží mě.': `Kuřecí nugeta; Smažená rýže; Hranolky; Fish and chips; Omeleta; Tortilla de patatas; Langoš; Smažený sýr; Řízek; Rösti; Vídeňský řízek; Okonomijaki; Jarní závitky; Phad thai; Quesadilla; Kobliha; Churro; Lívanec; Císařský trhanec; Cannolo`,
         'Pečou mě v troubě.': `Pizza; Calzone; Lasagne; Musaka; Pekingská kachna; Quiche; Enchilada; Bruschetta; Koláč; Makronky; Sacherův dort; Pastel de nata; Buchta; Schwarzwaldský dort; Pavézky; Vánočka; Muffin; Croissant; Bageta; Maces; Kanafeh; Kremrole;
             Ciabatta; Skořicový šnek; Punčový řez; Žemlovka; Éclair; Dobošův dort; Vanilkové rohlíčky; Crème brûlée; Brownie; Štóla; Focaccia; Panettone; Rohlík; Brioška; Cupcake; Koláček štěstí; Nán; Vepřo knedlo zelo`,
         'Vaří mě.': `Polenta; Halušky; Špagety; Tortellini; Rizoto; Haggis; Rámen; Gulášová polévka; Hrachová polévka; Phở; Boršč; Bouillabaisse; Kulajda; Brynzové halušky; Bešamelová omáčka; Rajská omáčka; Paella; Pibimbap; Tamales; Horká čokoláda; Süütej caj; Masala chai; Máslový čaj; Arabská káva; Panna cotta`,
-        'Dusí mě.': 'Segedínský guláš; Kari; Guláš; Svíčková na smetaně; Lečo; Bigos; Kuře na paprice; Chilli con carne; Tažín; Španělský ptáček; Boloňská omáčka', 'Grilují mě.': 'Šašlik; Currywurst; Saté; Šavarma; Gyros; Kofta; Trdelník',
+        'Dusí mě.': 'Šakšúka; Segedínský guláš; Kari; Guláš; Svíčková na smetaně; Lečo; Bigos; Kuře na paprice; Chilli con carne; Tažín; Španělský ptáček; Boloňská omáčka', 'Grilují mě.': 'Šašlik; Currywurst; Saté; Šavarma; Gyros; Kofta; Trdelník',
         'Pečou mě na plotně nebo v kleštích.': 'Karamelová vafle; Vafle; Karlovarské oplatky; Čapátí; Tortilla; Indžera', 'Roztaví mě.': 'Fondue; Raclette',
         'Nepečou mě ani nevaří, stačí mě smíchat nebo složit.': `Ceviche; Hořčice; Majonéza; Sašimi; Gazpacho; Guacamole; Řecký salát; Salsa; Salát Caesar; Sendvič; Tatarská omáčka; Suši; Onigiri; Kimbap; Caprese; Tzatziki; Carpaccio; Pesto; Tiramisu; Mousse; Hummus; Taco; Burrito; Nachos;
             Mléčný koktejl; Lasí; Frappé; Long Island Iced Tea; Negroni; Bloody Mary; Cosmopolitan; Martini; Mai Tai; Cuba Libre; Mojito; Caipirinha; Margarita; Screwdriver; Pisco sour; Bellini; Daiquiri`,

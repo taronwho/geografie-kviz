@@ -75,7 +75,15 @@
     };
     // Co vyplynulo vyloučením (Co.newsOf): věta na svitku a vlastní papírek na nástěnce, ať hráč hned vidí, co už ví (hlášení 27. 12. 2026)
     const NEWS_TEXT = { ...CIRCLE_TEXT, misto: 'stát, město, hora, jezero nebo ostrov', dilo: 'film, seriál, kniha nebo obraz' };
-    const newsText = ({ kind, circle }) => { const known = kind ? Co.KINDS[kind].label : NEWS_TEXT[circle]; return known ? `Takže jsem ${known}.` : ''; };
+    // Druhy, u kterých by samotný název jen zopakoval, co hráč už slyšel (Jsi stavba? Ano., Jsi film? Ano., Jsi plaz? Ano.)
+    const NEWS_KIND = {
+        budova: 'jiný druh stavby', film: 'film, ale ne animovaný', plaz: 'plaz, ale ne pravěký', hudebnik: 'osobnost z hudby, hlavně zpěv nebo hra na nástroj',
+        dejiny: 'osobnost z dějin, ale ne vládce ani státník'
+    };
+    const newsText = ({ kind, circle }) => {
+        const known = kind ? NEWS_KIND[kind] || Co.KINDS[kind].label.replace(/^zvíře, /, '') : NEWS_TEXT[circle];
+        return known ? `Takže jsem ${known}.` : '';
+    };
     // Zápis pro obrazovku: u kola po stupních (od 22. 12. 2026 a v archivu) se špatný tip vyhodnotí (částečný, blízký druh)
     const historyOf = (round, data) => {
         const list = Co.history(round, data);

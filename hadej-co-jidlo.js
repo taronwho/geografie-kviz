@@ -21,7 +21,7 @@
         // Slaná jídla
         maso: ['Patří do tebe maso?', 'Maso?', RECIPE],
         rybaVe: ['Patří do tebe ryby nebo mořské plody?', 'Ryby?', RECIPE],
-        testo: ['Patří do tebe těsto, chléb, těstoviny nebo nudle?', 'Těsto, těstoviny?', RECIPE],
+        testo: ['Patří do tebe těsto, chléb, těstoviny nebo nudle?', 'Těsto, těstoviny?', 'Někdy ano, třeba jako příloha.'],
         ryzeVe: ['Patří do tebe rýže?', 'Rýže?', RECIPE],
         bramboryVe: ['Patří do tebe brambory?', 'Brambory?', RECIPE],
         syrVe: ['Patří do tebe sýr?', 'Sýr uvnitř?', RECIPE],
