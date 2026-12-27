@@ -31,7 +31,7 @@
         jezirko: {
             name: 'Lesní jezírko', short: 'Jezírko', where: 'v lesním jezírku', to: 'do lesního jezírka',
             text: 'Klidné lesní jezírko s lekníny, orobincem a vrbou nad vodou.',
-            sp: ['axolotl', 'vazka'], hosts: ['kachna', 'labut', 'lednacek', 'cetie', 'vlhovec'], plan: ['rosnička', 'mlok skvrnitý', 'kapr koi'],
+            sp: ['axolotl', 'vazka', 'mlok'], hosts: ['kachna', 'labut', 'lednacek', 'cetie', 'vlhovec'], plan: ['rosnička', 'kapr koi'],
             care: { label: 'Zaplavat si', icon: 'waves', text: 'Voda v jezírku je čistá a chladivá. Mezi lekníny se plave nejlíp.',
                 guest: {
                     kachna: { text: 'Hlava pod vodou, ocásek nahoře. Kachna divoká tak sbírá potravu z mělkého dna.' },
@@ -44,7 +44,7 @@
         prales: {
             name: 'Deštný prales', short: 'Prales', where: 'v deštném pralese', to: 'do deštného pralesa',
             text: 'Mechem obrostlá větev v pralese plném lian, orchidejí a listů velkých jako deštník.',
-            sp: ['chameleon', 'tarantule', 'golias'], hosts: ['tukan', 'ara', 'kakadu', 'kolibrik', 'brylaty', 'tinama'], plan: ['leguán', 'bazilišek zelený'],
+            sp: ['chameleon', 'tarantule', 'golias', 'strasna', 'dvoubarva', 'barvirska', 'trojbarva', 'rohatka'], hosts: ['tukan', 'ara', 'kakadu', 'kolibrik', 'brylaty', 'tinama'], plan: ['leguán', 'bazilišek zelený'],
             care: { label: 'Osvěžit se v dešti', icon: 'droplets', text: 'Teplé kapky z listů osvěží. V deštném pralese prší skoro každý den.',
                 guest: {
                     tukan: { label: 'Utrhnout si plod', icon: 'leaf', text: 'Dlouhým zobákem tukan dosáhne i na plody na tenkých větvičkách, které by ho neunesly.' },
@@ -144,7 +144,7 @@
         laguna: {
             name: 'Písečná pláž', short: 'Pláž', where: 'na písečné pláži', to: 'na písečnou pláž',
             text: 'Teplá písečná pláž s mušlemi, hvězdicemi a palmou.',
-            sp: ['zelvicka', 'kareta', 'chobotnice'], hosts: ['pelikan', 'plamenak'], plan: [],
+            sp: ['zelvicka', 'kareta', 'chobotnice', 'konik'], hosts: ['pelikan', 'plamenak'], plan: [],
             care: { label: 'Zabrouzdat si v mělčině', icon: 'shell', text: 'Teplá mělká voda a jemný písek. Mezi mušlemi je vždycky co objevovat.',
                 guest: {
                     pelikan: { label: 'Nabrat ryby do vaku', icon: 'fish', text: 'Pelikán nabere ryby do vaku pod zobákem jako do síťky. Vodu nechá vytéct a rybu spolkne.' },
@@ -231,6 +231,13 @@
             text: 'Mýtina ve starém lese, kde mezi stromy padá světlo na mech a zvonky.',
             sp: ['jednorozec'], hosts: [], plan: [],
             care: { label: 'Poslouchat les', icon: 'leaf', text: 'Potůček zurčí, zvonky se kývou a mezi stromy se něco zatřpytí.' }
+        },
+        // Legendární Yatagarasu (27. 12. 2026, oddíl 136): japonská horská svatyně s bránou torii, javory a kamenným oltářem
+        svatyne: {
+            name: 'Sluneční svatyně', short: 'Svatyně', where: 've sluneční svatyni', to: 'do sluneční svatyně',
+            text: 'Tichá horská svatyně s rumělkovou bránou torii, podzimními javory a kamenným oltářem v ranním slunci.',
+            sp: ['yatagarasu'], hosts: [], plan: [],
+            care: { label: 'Pozdravit ranní slunce', icon: 'sun', text: 'První paprsky rozzáří kamenný oltář a červené javorové listí. Podle japonských bájí tudy prolétá posel bohyně slunce.' }
         }
     };
     const DOMOV_IDS = Object.keys(DOMOVY);

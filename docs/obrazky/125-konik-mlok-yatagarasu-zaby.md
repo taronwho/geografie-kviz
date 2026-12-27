@@ -1,0 +1,47 @@
+## 125. Hnízdo – mořský koník, mlok skvrnitý, pět žab a legendární Yatagarasu + Sluneční svatyně přes Gemini (č. 4999–5100)
+
+**Stav: vygenerováno, převedeno, zkontrolováno a zapojeno (27. 12. 2026, schéma 121).** Osm nových tvorů s přírodními vejci a legendární Yatagarasu se Slunečním vejcem, vzorem Kintsugi a novým speciálním domovem Sluneční svatyně (`domov-svatyne-{den,soumrak,noc}`):
+
+- **Mořský koník** (`konik`, *Hippocampus guttulatus*, `vzacne`, `g: 'm'`, `wings: false`, host v `laguna`) — drobné průsvitné oranžové jikry ve shluku (`vejce-prirodni-konik`).
+- **Mlok skvrnitý** (`mlok`, *Salamandra salamandra*, `vzacne`, `g: 'm'`, `wings: false`, host v `jezirko`) — rosolovité vajíčko s tmavým zárodkem (`vejce-prirodni-mlok`), F1–F2 vodní larva s keříčkovými žábrami.
+- **Pralesnička strašná** (`strasna`, *Phyllobates terribilis*, `vzacne`, `g: 'f'`, `wings: false`, host v `prales`) — průsvitné vajíčko na listu (`vejce-prirodni-strasna`), F1–F3 vývoj přes pulce.
+- **Pralesnička dvoubarevná** (`dvoubarva`, *Phyllobates bicolor*, `vzacne`, `g: 'f'`, `wings: false`, host v `prales`) — průsvitné vajíčko (`vejce-prirodni-dvoubarva`), F1–F3 pulec.
+- **Pralesnička barvířská** (`barvirska`, *Dendrobates tinctorius*, `vzacne`, `g: 'f'`, `wings: false`, host v `prales`) — průsvitné vajíčko (`vejce-prirodni-barvirska`), F1–F3 pulec.
+- **Pralesnička trojbarvá** (`trojbarva`, *Epipedobates tricolor*, `vzacne`, `g: 'f'`, `wings: false`, host v `prales`) — průsvitné vajíčko (`vejce-prirodni-trojbarva`), F1–F3 pulec.
+- **Rohatka Boieova** (`rohatka`, *Proceratophrys boiei*, `vzacne`, `g: 'f'`, `wings: false`, host v `prales`) — tmavé vajíčko v rosolu (`vejce-prirodni-rohatka`), F1–F3 pulec.
+- **Yatagarasu** (`yatagarasu`, legendární `super`, `g: 'm'`, `wings: true`, domov `svatyne`) — třínohý japonský sluneční krkavec, **Sluneční vejce** (`vejce-slunecni`), vzor **Kintsugi** (`hnizdo-yatagarasu-5-kintsugi`), roztažená křídla F2–F5 i pro Kintsugi, pozadí **Sluneční svatyně** (den, soumrak, noc).
+
+### Model, dávky a cena
+
+Všechny obrázky vznikly modelem **`gemini-3.1-flash-lite-image`** (Nano Banana 2 Lite, 1:1 / 3:4 pro domovy, 1K; Batch API ≈ 0,39 Kč / 0,017 $ za obrázek, jednotlivé volání ≈ 0,80 Kč / 0,034 $ za obrázek při kurzu 23 Kč/$):
+
+- **Batch #1 (`batches/ryumi26ad6e9bh0flsrgahxu79h1cane89jy`, č. 4999–5004, 6 obr., ≈ 2,34 Kč):** první dospělí a vejce pro `konik`, `mlok` a `yatagarasu`.
+- **Batch #1b (`batches/thny5vebvp36ie1vkf6jaojf2dp42umb2rr7`, č. 5005–5008, 4 obr., ≈ 1,56 Kč):** doladění dospělého mloka, vajec koníka a mloka a Yatagarasu.
+- **Jednotlivé úpravy `yatagarasu-5` (č. 5009–5017, 9 obr., ≈ 7,20 Kč):** zajištění přesně tří zřetelně oddělených ptačích nohou v čisté siluetě (schváleno uživatelem).
+- **Batch 5 žab (`batches/xisx33227vdvlkmb8u1aiegxiwmypgslkbrp`, č. 5018–5027, 10 obr., ≈ 3,90 Kč):** 5 dospělých žab a 5 jejich přírodních vajíček (schváleno uživatelem).
+- **Batch #2 (`batches/voqa2heiqv1kfmye93mfb37x4fk4lkcrltuk`, č. 5028–5071, 44 obr., ≈ 17,16 Kč):** fáze 1–4 všech 8 druhů (pulci žab, larvy mloka, mláďata koníka a Yatagarasu), vzor Kintsugi, Sluneční svatyně (den, soumrak, noc) a první verze křídel Yatagarasu.
+- **Batch #2b (`batches/w0en3smxn5h9sule6jq7q0yakwu406uch5ro`, č. 5072–5087, 16 obr., ≈ 6,24 Kč):** výraznější rozdíly mezi fázemi růstu F1–F4 (pulci se zadními nožičkami, mladé žabky s ocásky, jasné schody mezi F2 a F4).
+- **Jednotlivé úpravy 3 nohou Yatagarasu F1–F4 (č. 5088–5091, 4 obr., ≈ 3,20 Kč):** přesně tři nohy u všech vývojových fází Yatagarasu.
+- **Batch #3 (`batches/5w204gtcaabzk60ahxqeraig7zj1woak1xeh`, č. 5092–5097, 6 obr., ≈ 2,34 Kč):** roztažená křídla Yatagarasu F2–F5 + Kintsugi a oprava `barvirska-2`.
+- **Batch #3b (`batches/pfuwg22l8qhslzva25e6a30ndjzdnbg648oa`, č. 5098–5100, 3 obr., ≈ 1,17 Kč):** čistá roztažená křídla `yatagarasu-3-kridla`, `yatagarasu-5-kridla` a `yatagarasu-5-kridla-kintsugi` bez prosvítání složeného křídla.
+- **Procedurální výrazy očí (164 obr., 0 Kč):** `zavrene`, `stastne`, `smutne` a `velke` pro všech 40 těl + Kintsugi složeny z vlastního těla přes `scripts/hnizdo-vyrazy.py` (0 změněných bodů mimo oko).
+- **Celková cena generování:** **102 obrázků**, přibližně **45,11 Kč** (~1,96 USD při kurzu 23 Kč/USD).
+
+### Prompty
+
+- **Společný styl tvorů (F5 a F1–F4):** kreslená samolepka ve stylu Mudrlantova Hnízda (silný tmavě vínový obrys `#3a1b20`, hladké cel-shading stínování, tenký krémový okraj `#fbf4e2`, jednolité pozadí `#2d3034`, bez stínu, rekvizit a textu), tříčtvrteční postoj z profilu doprava, sjednocené růstové schody F1 až F5 na společné linii nohou.
+- **Pět žab (pulci a dospělí):** věrná proměna přes pulce (F1 oválný pulec s ocáskem, F2 větší pulec se zadními nožičkami, F3 mladá žabka s krátkým ocáskem, F4 dospívající žabka s rodovým zbarvením, F5 dospělá se sytými barvami druhu — zlatě žlutá strašná, dvoubarevná s tmavě modrýma nohama, černo-žluto-modrá barvířská, červeno-bílo-černá trojbarvá, listově hnědá rohatka s růžky nad očima).
+- **Mlok a mořský koník:** mlok od vodní larvy s keříčkovými žábrami po lesklého černého mloka se zářivě žlutými skvrnami; mořský koník s kroužkovaným tělem, hřbetní ploutvičkou a stočeným chápavým ocáskem.
+- **Yatagarasu, Sluneční vejce, Kintsugi a Sluneční svatyně:** uhlově černý třínohý krkavec s teplým zlatým leskem a slunečním znakem na hrudi; oblé zlatě-rudé Sluneční vejce bez přesahů; vzor Kintsugi se zlatými spoji na černém peří; pozadí japonské horské svatyně s červenou bránou torii, kamennými schody, javory a travnatým hnízdem ve dne, za soumraku a v noci.
+
+### Zpracování, kontrola a opravy (27. 12. 2026)
+
+- **`scripts/hnizdo-vyrazy.py`:** přidáno všech 41 těl (`8 × 5` + `kintsugi`) do `EYES` (`SKLADEM`), s plastickými víčky (u černého Yatagarasu a Kintsugi tmavé víčko `vicko`). Výsledek `hnizdo-vyrazy.py --barvy`: 0 nálezů.
+- **`scripts/hnizdo-art.py`:** přidán nový domov `svatyne` do `DOMOV_CROPS`, `DOMOV_EDGE` a `DOMOV_BOTTOM` (hrana hnízda uprostřed `1238 <= 1247`, spodní lem `1350`, `FRONT_PX.svatyne = [168, 1140, 960, 1350]`, `BED_PX.svatyne = 98`), `yatagarasu` do `WING_FOLDS`/`WING_FINE`, obrysy a nátěry 7 přírodních vajec + skořápky Slunečního vejce.
+- **`scripts/hnizdo-barvy.py` a `scripts/hnizdo-ochrana.json`:** pravidla přebarvení všech 8 druhů (černé tělo mloka a Yatagarasu přes `dark` + `sheen`, žáby a koník s ochranou očí a obrysů), ověřeno na 2× kontaktních arších na světlém i tmavém pozadí.
+- **`scripts/duel-portrety.py`:** doplněny portréty všech 8 nových druhů do `duel-portrety.js`.
+- **Vizuální kontrola v aplikaci (`390 × 780`, den i noc):** přes headless Chromium ověřeno 11 scén (`yatagarasu` v `svatyne` den/noc a Kintsugi den/noc, `konik` v `laguna`, `mlok` v `jezirko` v noci, žáby v `prales` a `nest` ve dne i v noci) — čisté ořezy bez halo, přesné usazení v pelíšku i za předním lemem Sluneční svatyně.
+
+### Co se nezkontrolovalo lokálně
+
+- V pracovním VM není nainstalovaný lokální PostgreSQL ani Playwright: shoda `nest_admin_catalog()` v `supabase/schema.sql` i `supabase/aktualizace-120-na-121.sql` byla ověřena 1:1 proti `Nest.SPECIES_IDS` (105), `Nest.REAL_IDS` (77) a `Nest.DOMOV_IDS` (29) skriptem v Node a spuštěním migrace přímo v Supabase; plné SQL a E2E Playwright testy ověřuje CI na GitHub Actions.

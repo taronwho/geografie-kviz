@@ -1,8 +1,8 @@
 // Půlnoční výzva (midnight.js) a Novoroční vejce s želvičkou (nest.js midnightReward, SPECIES.zelvicka, SUPER_EGGS.novorocni):
-// časové okno v pražském čase (31. 12. od 18:00 do 1. 1. 23:59, před tím upoutávka), výběr témat a obtížnosti úderů, kulatá výročí,
-// laťka (dohrát 12 a aspoň 6 správně), XP se stropem za Silvestr, vejce jednou za Silvestr (do prázdného hnízda s dečkami, jinak do
-// skladu i nad limit, i po sloučení dvou zařízení), tvor (rod, bez křídel, vlastní hlášky, nápověda vejce bez prozrazení tvora,
-// vlastní obrázky) a HTML bez inline stylů a zkracování.
+// časové okno v pražském čase (31. 12. od 18:00 do 1. 1. 23:59, od 30. 12. upoutávka), vejce za 8 z 12, XP se stropem za Silvestr,
+// paměť položených otázek a rozehraná hra, texty (nic neprozradí, jak vejce vypadá a co se vylíhne), vejce jednou za Silvestr (do prázdného
+// hnízda s dečkami, jinak do skladu i nad limit, i po sloučení dvou zařízení), tvor (rod, bez křídel, vlastní hlášky, vlastní obrázky)
+// a HTML bez inline stylů a zkracování. Výběr otázek hlídá tests/pulnoc-vyber.test.js.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const Midnight = require('../midnight.js');
@@ -10,14 +10,16 @@ const Nest = require('../nest.js');
 
 const at = (text) => Date.parse(text);
 
-test('časové okno: 31. 12. od 18:00 do 1. 1. 23:59 pražského času, před tím upoutávka, jindy nic', () => {
+test('časové okno: 31. 12. od 18:00 do 1. 1. 23:59 pražského času, od 30. 12. upoutávka, jindy nic', () => {
     const phase = (text) => Midnight.windowOf(at(text));
     assert.deepEqual(phase('2026-12-31T17:59:00+01:00'), { phase: 'soon', season: 2026, day: '2026-12-31' });
     assert.equal(phase('2026-12-31T00:05:00+01:00').phase, 'soon');
     assert.deepEqual(phase('2026-12-31T18:00:00+01:00'), { phase: 'open', season: 2026, day: '2026-12-31' });
     assert.deepEqual(phase('2027-01-01T23:59:00+01:00'), { phase: 'open', season: 2026, day: '2027-01-01' });
     assert.equal(phase('2027-01-02T00:00:00+01:00').phase, '');
-    assert.equal(phase('2026-12-30T23:59:00+01:00').phase, '');
+    assert.deepEqual(phase('2026-12-30T23:59:00+01:00'), { phase: 'zitra', season: 2026, day: '2026-12-30' });
+    assert.equal(phase('2026-12-30T00:00:00+01:00').phase, 'zitra');
+    assert.equal(phase('2026-12-29T23:59:00+01:00').phase, '');
     assert.equal(phase('2026-11-30T12:00:00+01:00').phase, '');
     // Pražský čas, ne UTC: 31. 12. 17:30 UTC je v Praze 18:30
     assert.equal(phase('2026-12-31T17:30:00Z').phase, 'open');
@@ -29,52 +31,11 @@ test('časové okno: 31. 12. od 18:00 do 1. 1. 23:59 pražského času, před t�
     assert.equal(Midnight.windowOf(at('2026-12-31T10:00:00+01:00'), { force: true }).phase, 'open');
 });
 
-test('údery: 12 různých témat, prvních 8 známé položky, poslední 4 i méně známé; výročí jen jasných událostí, od 50 let', () => {
-    const ids = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p'];
-    for (let seed = 1; seed < 30; seed++) {
-        let k = seed;
-        const list = Midnight.topicsFor(ids, () => ((k = (k * 9301 + 49297) % 233280) / 233280));
-        assert.equal(list.length, 12);
-        assert.equal(new Set(list).size, 12, 'každé téma jednou');
-    }
-    // Méně témat než úderů: další kolo
-    assert.equal(Midnight.topicsFor(['a', 'b', 'c']).length, 12);
-    assert.deepEqual(Array.from({ length: 12 }, (_, i) => Midnight.tierOf(i)), [...Array(8).fill('known'), ...Array(4).fill('all')]);
-    assert.deepEqual(Midnight.VYROCI.filter(Midnight.isAnniversarySlot), [3, 7, 10]);
-    // Jen jasné události (EVENTS podle tématu a kategorie), u osobností narození a úmrtí; nejmenší výročí 50 let, po 50
-    assert.deepEqual(Midnight.anniversary({ c: 'filmy', f: { y: 1926 } }, 2026, 'film'), { years: 100, what: 'premiéra' });
-    assert.deepEqual(Midnight.anniversary({ c: 'stavby', f: { y: 1876 } }, 2026, 'architektura'), { years: 150, what: 'vznik stavby' });
-    assert.deepEqual(Midnight.anniversary({ c: 'bitva', f: { y: 1526 } }, 2026, 'historie'), { years: 500, what: 'bitva' });
-    assert.equal(Midnight.anniversary({ c: 'filmy', f: { y: 2001 } }, 2026, 'film'), null, '25 let se nebere');
-    assert.equal(Midnight.anniversary({ c: 'filmy', f: { y: 1951 } }, 2026, 'film'), null, '75 let se nebere');
-    assert.equal(Midnight.anniversary({ c: 'filmy', f: { y: 2026 } }, 2026, 'film'), null);
-    // Rok, který nic jasného neznamená (kuchař, sloh, postava): bez výročí; osobnost jen narozením či úmrtím
-    assert.equal(Midnight.anniversary({ c: 'kuchari', f: { y: 1976, born: 1958 } }, 2026, 'jidlo'), null, 'kuchař s rokem kariéry');
-    assert.equal(Midnight.anniversary({ c: 'slohy', f: { y: 1926 } }, 2026, 'architektura'), null);
-    assert.equal(Midnight.anniversary({ c: 'statnik', f: { y: 1926 } }, 2026, 'historie'), null, 'rok nástupu se nebere');
-    assert.deepEqual(Midnight.anniversary({ c: 'statnik', f: { y: 1952, born: 1926 } }, 2026, 'historie'), { years: 100, what: 'narození' });
-    assert.deepEqual(Midnight.anniversary({ c: 'spisovatele', f: { born: 1890, died: 1976 } }, 2026, 'literatura'), { years: 50, what: 'úmrtí' });
-    assert.equal(Midnight.anniversary({ c: 'herci', f: { y: 1976 } }, 2026, 'film'), null, 'bez roku narození nic');
-    assert.equal(Midnight.anniversary({ f: {} }, 2026, 'film'), null);
-    assert.equal(Midnight.anniversary(null, 2026, 'film'), null);
-    assert.equal(Midnight.anniversaryText({ c: 'filmy', f: { y: 1926 } }, 2026, 'film'), 'Před 100 lety: premiéra');
-    assert.equal(Midnight.anniversaryText({ c: 'sochy', f: { y: -474 } }, 2026, 'umeni'), 'Před 2500 lety: vznik díla');
-    assert.equal(Midnight.anniversaryText({ c: 'skladatele', f: { born: 1876 } }, 2026, 'hudba'), 'Před 150 lety: narození');
-    assert.equal(Midnight.anniversaryText({ c: 'kuchari', f: { y: 2001, born: 1958 } }, 2026, 'jidlo'), '');
-    // Témata a kategorie v EVENTS opravdu existují (topics/*.js)
-    const fs = require('node:fs');
-    const path = require('node:path');
-    for (const [topic, cats] of Object.entries(Midnight.EVENTS)) {
-        const source = fs.readFileSync(path.join(__dirname, '..', 'topics', `${topic}.js`), 'utf8');
-        for (const cat of Object.keys(cats)) assert.match(source, new RegExp(`key: '${cat}'`), `${topic}: ${cat}`);
-    }
-});
-
-test('laťka: dohrát všech 12 úderů a aspoň 6 správně', () => {
+test('vejce: dohrát všech 12 otázek a aspoň 8 správně', () => {
     assert.equal(Midnight.QUESTIONS, 12);
-    assert.equal(Midnight.PASS, 6);
-    assert.ok(Midnight.passed({ score: 6, asked: 12 }));
-    assert.ok(!Midnight.passed({ score: 5, asked: 12 }));
+    assert.equal(Midnight.PASS, 8);
+    assert.ok(Midnight.passed({ score: 8, asked: 12 }));
+    assert.ok(!Midnight.passed({ score: 7, asked: 12 }));
     assert.ok(!Midnight.passed({ score: 8, asked: 9 }), 'nedohraná výzva vejce nedá');
 });
 
@@ -105,30 +66,89 @@ test('stav a XP: pokusy, rekord, strop XP za Silvestr, bonus jen za první spln�
     assert.deepEqual(Midnight.parse({ seasons: { x: {}, 2026: 'ne', 2025: { plays: -3, best: 99, passed: 'ano' } } }).seasons, { 2025: { plays: 0, best: 12, xp: 0, passed: false } });
 });
 
-test('karta na Dnes a texty: upoutávka, nová, rozehraná, hotová; HTML bez inline stylů a zkracování', () => {
-    assert.equal(Midnight.homeTile({ phase: '' }), null);
-    assert.deepEqual(Midnight.homeTile({ phase: 'soon' }).status, 'soon');
-    assert.match(Midnight.homeTile({ phase: 'soon' }).text, /od 18:00/);
-    assert.equal(Midnight.homeTile({ phase: 'open' }).cta, 'Hrát');
-    assert.equal(Midnight.homeTile({ phase: 'open', plays: 2, best: 5 }).status, 'played');
-    assert.deepEqual([Midnight.homeTile({ phase: 'open', egg: true, best: 9 }).status, Midnight.homeTile({ phase: 'open', egg: true }).done], ['done', true]);
-    const texts = [
-        Midnight.introHtml({ art: () => '<img alt="">', season: 2026 }), Midnight.introHtml({ egg: true, best: 7, plays: 2, season: 2026 }),
-        Midnight.statusHtml(5, 3), Midnight.noteHtml('Kulaté výročí'),
-        Midnight.verdictText({ score: 3, asked: 12 }), Midnight.verdictText({ score: 7, asked: 12, reward: { place: 'nest' } }),
-        Midnight.verdictText({ score: 7, asked: 12, reward: { place: 'sklad' } }), Midnight.verdictText({ score: 7, asked: 12, had: true }), Midnight.verdictText({ score: 7, asked: 5 }),
-        ...Midnight.rules().map(rule => rule.text), ...['soon', 'open'].map(phase => Midnight.homeTile({ phase }).text)
-    ];
+const plan = () => Array.from({ length: 12 }, (_, i) => ({ druh: i % 2 ? 'popis' : 'obraz', topic: `t${i}`, uroven: 1 }));
+const otazka = { topic: 'film', id: 'Q1', question: { title: 'Který film to je?', choices: [{ label: 'A', correct: true }, { label: 'B' }] } };
+
+test('paměť otázek a rozehraná hra: uloží se, poškozená se zahodí, konec hry ji smaže a další Silvestr ji nenabídne', () => {
+    let state = Midnight.see(Midnight.see(Midnight.see(Midnight.parse(null), 'film:Q1'), 'sport:Q2'), 'film:Q1');
+    assert.deepEqual(state.videne, ['sport:Q2', 'film:Q1'], 'položená znovu jde na konec');
+    const bezi = { season: 2026, plan: plan(), klice: ['film:Q1'], zneni: ['kdo'], asked: 1, score: 0, missed: [], data: otazka, answered: false };
+    state = Midnight.parse(JSON.parse(JSON.stringify(Midnight.run(state, bezi))));
+    assert.deepEqual(Midnight.running(state, 2026), bezi);
+    assert.equal(Midnight.running(state, 2027), null, 'jiný Silvestr');
+    // Zodpovězená otázka se znovu neukáže
+    assert.equal(Midnight.parse({ bezi: { ...bezi, answered: true } }).bezi.data, null);
+    for (const bad of [null, 5, {}, { ...bezi, plan: [] }, { ...bezi, asked: 0 }, { ...bezi, data: null }, { ...bezi, plan: plan().map(() => null) }]) assert.equal(Midnight.parse({ bezi: bad }).bezi, undefined);
+    const done = Midnight.finish(state, 2026, { score: 7, asked: 12 });
+    assert.equal(done.state.bezi, undefined);
+    assert.deepEqual(done.state.videne, ['sport:Q2', 'film:Q1']);
+    assert.equal(Midnight.parse({ videne: Array.from({ length: Midnight.SEEN_MAX + 50 }, (_, i) => `film:Q${i}`) }).videne.length, Midnight.SEEN_MAX);
+    // Dva účty nebo zařízení (postup-klice.js): rozehraná hra se nemíchá, paměť otázek se spojí
+    const Klice = require('../postup-klice.js');
+    const k = (value) => ({ 'mudrlant.pulnoc': value });
+    const joined = Klice.join(k({ v: 1, seasons: {}, videne: ['a:1'], bezi }), k({ v: 1, seasons: {}, videne: ['a:1', 'b:2'], bezi: { ...bezi, asked: 5 } }), { add: true })['mudrlant.pulnoc'];
+    assert.deepEqual([joined.videne, joined.bezi], [['a:1', 'b:2'], bezi]);
+});
+
+test('karta na Dnes: upoutávka den předem i 31. 12., nová, rozehraná, zahraná, hotová; do hotových her se počítá až vejce', () => {
+    const tile = (view) => Midnight.homeTile(view);
+    assert.equal(tile({ phase: '' }), null);
+    assert.deepEqual([tile({ phase: 'zitra' }).status, tile({ phase: 'zitra' }).cta], ['zitra', 'Pravidla']);
+    assert.match(tile({ phase: 'zitra' }).text, /^Silvestr · zítra od 18:00$/);
+    assert.match(tile({ phase: 'soon' }).text, /^Silvestr · dnes od 18:00$/);
+    assert.deepEqual([tile({ phase: 'open' }).cta, tile({ phase: 'open' }).text], ['Hrát', '8 z 12 = Novoroční vejce']);
+    assert.match(tile({ phase: 'open', plays: 2, best: 5 }).text, /Nejlépe 5 z 12 · stačí 8/);
+    assert.match(tile({ phase: 'open', plays: 1, best: 5, beh: { asked: 4, score: 3, answered: true } }).text, /otázka 5 z 12/);
+    assert.match(tile({ phase: 'open', beh: { asked: 4, score: 3, answered: false } }).text, /otázka 4 z 12/);
+    assert.deepEqual([tile({ phase: 'open', egg: true, best: 9 }).status, tile({ phase: 'open', egg: true }).done], ['done', true]);
+    // Na 360 px se vejde jeden řádek asi 28 znaků
+    for (const view of [{ phase: 'zitra' }, { phase: 'soon' }, { phase: 'open' }, { phase: 'open', plays: 1, best: 11 }, { phase: 'open', beh: { asked: 11, score: 0 } }, { phase: 'open', egg: true, best: 12 }]) assert.ok(tile(view).text.length <= 27, tile(view).text);
+    // Výzva ani upoutávka nebrání mít všechny hry dne hotové (Čistý den, Přehled dne)
+    for (const view of [{ phase: 'zitra' }, { phase: 'soon' }, { phase: 'open' }, { phase: 'open', plays: 1 }, { phase: 'open', beh: { asked: 1, score: 0 } }]) assert.equal(tile(view).count, false);
+    assert.equal(tile({ phase: 'open', egg: true }).count, true);
+});
+
+test('texty: co, kdy, kolik otázek, za co vejce a kolik pokusů; nic neprozradí, jak vejce vypadá a co se vylíhne', () => {
+    const Tips = require('../tips.js');
+    const Atlas = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'nest-atlas-ui.js'), 'utf8');
+    const intro = Midnight.introHtml({ art: () => '<img alt="">', season: 2026 });
+    const teaser = Midnight.teaserHtml({ phase: 'zitra', season: 2026 });
+    const tip = Tips.BY_ID.get('pulnocni-vyzva').text;
+    for (const text of [intro, teaser]) {
+        assert.match(text, /Silvestrovský kvíz 2026/i);
+        assert.match(text, /31\.\s12\. od 18:00 do konce 1\.\sledna/);
+        assert.match(text, /12 otázek/);
+        assert.match(text, /Za 8 správných odpovědí dostaneš Novoroční vejce\. Jinde ho nezískáš\./);
+        assert.match(text, /Pokusů máš, kolik chceš/);
+        assert.match(text, /jen jednou/);
+    }
+    assert.match(teaser, /Zítra od 18:00/);
+    assert.match(Midnight.teaserHtml({ phase: 'soon' }), /Dnes od 18:00/);
+    for (const part of [/do konce 1\. ledna/i, /silvestrovský kvíz s 12 otázkami/, /Za 8 správných odpovědí/, /Pokusů máš, kolik chceš/]) assert.match(tip, part);
+    const resumed = Midnight.introHtml({ season: 2026, beh: { asked: 5, score: 3, answered: false } });
+    assert.match(resumed, /Rozehráno: otázka 5 z 12, správně 3/);
+    assert.match(resumed, /data-action="midnight-resume"[\s\S]*Pokračovat[\s\S]*data-action="mode-start"[\s\S]*Začít znovu/);
+    const verdict = (over) => Midnight.verdictText({ score: 9, ...over });
+    const texts = [intro, teaser, tip, resumed, Midnight.introHtml({ egg: true, best: 9, plays: 2, season: 2026 }), Midnight.statusHtml(5, 3), Midnight.noteHtml('Kulaté výročí'),
+        verdict({ score: 3 }), verdict({ score: 7, had: true }), verdict({ score: 7, open: false }), verdict({ reward: { place: 'nest' } }), verdict({ reward: { place: 'sklad' } }), verdict({ had: true }),
+        Midnight.festiveHtml({ question: { title: 'Otázka?' } }), Midnight.festiveAnswerHtml({ name: 'Odpověď', vysvetleni: 'Protože.', zajimavost: 'A navíc.' }),
+        ...['zitra', 'soon', 'open'].map(phase => Midnight.homeTile({ phase }).text), Atlas.match(/novyrok: '([^']+)'/)[1]];
     for (const text of texts) {
         assert.doesNotMatch(text, /style=|truncate|line-clamp|…|\.\.\./, text.slice(0, 80));
+        assert.doesNotMatch(text, /želv|čtyřlíst|prskav|jetel|štěstí|krun|kožovit|zelen|laťk/i, text.slice(0, 80));
     }
-    assert.match(Midnight.verdictText({ score: 3, asked: 12 }), /chybí 3 správné odpovědi/);
-    assert.match(Midnight.verdictText({ score: 5, asked: 12 }), /chybí 1 správná odpověď/);
+    assert.match(Atlas, /x\.season === 'novyrok' \? '' :/, 'neobjevené vejce se v atlasu nepopisuje');
+    // Nesplněný pokus povzbudí a řekne, kolik chybí
+    assert.match(verdict({ score: 7 }), /^Tak blízko! Na Novoroční vejce chybí 1 správná odpověď\. Zkus to hned znovu, přijdou jiné otázky\.$/);
+    assert.match(verdict({ score: 6 }), /chybí 2 správné odpovědi/);
+    assert.match(verdict({ score: 3 }), /chybí 5 správných odpovědí/);
+    assert.doesNotMatch(verdict({ score: 7, open: false }), /Zkus/);
+    assert.doesNotMatch(verdict({ score: 7, had: true }), /chybí/);
     // Místo vejce: hnízdo, Tajemné hnízdo (kde bude tvor bydlet, ukáže až líhnutí) a sklad
-    assert.match(Midnight.verdictText({ score: 7, asked: 12, reward: { place: 'nest', where: 'v hnízdě' } }), /Novoroční vejce je v hnízdě a Mudrlant k němu přidal 2 dečky/);
-    assert.match(Midnight.verdictText({ score: 7, asked: 12, reward: { place: 'tajne1', where: 'v Tajemném hnízdě' } }), /Novoroční vejce je v Tajemném hnízdě a Mudrlant/);
-    assert.match(Midnight.verdictText({ score: 7, asked: 12, reward: { place: 'sklad', where: '' } }), /čeká ve skladu v Hnízdě/);
-    assert.match(Midnight.statusHtml(5, 3), /Úder 5\/12/);
+    assert.match(verdict({ reward: { place: 'nest', where: 'v hnízdě' } }), /Novoroční vejce je v hnízdě a Mudrlant k němu přidal 2 dečky/);
+    assert.match(verdict({ reward: { place: 'tajne1', where: 'v Tajemném hnízdě' } }), /Novoroční vejce je v Tajemném hnízdě a Mudrlant/);
+    assert.match(verdict({ reward: { place: 'sklad', where: '' } }), /čeká ve skladu v Hnízdě/);
+    assert.match(Midnight.statusHtml(5, 3), /Otázka 5 z 12/);
     assert.equal((Midnight.statusHtml(5, 3).match(/rounded-full/g) || []).length, 12);
 });
 
