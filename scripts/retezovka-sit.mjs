@@ -157,7 +157,7 @@ type('bankovka', { l: 'pojem', r: 'osoba', domain: 'historie', fwd: a => `Čí p
 const both = (domain, ask, why) => ({ l: 'osoba', r: 'osoba', domain, fwd: ask, rev: ask, why });
 type('dvojice', both('historie', a => `Kdo tvoří slavnou dvojici se jménem ${a.name}?`, (a, b) => `${a.name} a ${b.name} jsou slavná dvojice.`));
 type('sourozenci', both('historie', a => `Čí sourozenec je ${a.name}?`, (a, b) => `${a.name} a ${b.name} jsou sourozenci.`));
-type('souperi', both('historie', a => `S kým ${a.v('vedl')} slavný souboj ${a.name}?`, (a, b) => `${a.name} a ${b.name}: slavní soupeři.`));
+type('souperi', both('historie', a => `S kým ${a.v('vedl')} slavný souboj ${a.name}?`, (a, b) => `${a.name} a ${b.name}: ${a.sex === 'f' && b.sex === 'f' ? 'slavné soupeřky' : 'slavní soupeři'}.`));
 type('osobazeme', { l: 'zeme', r: 'osoba', domain: 'zeme', origin: true, fwd: a => `Kdo pochází ${a.from}?`, rev: b => `Ze které země pochází ${b.name}?`, why: (a, b) => `${who(b)} pochází ${a.from}.` });
 type('zpev', { l: 'osoba', r: 'kapela', domain: 'hudba', fwd: a => `Ve které skupině se ${a.v('proslavil')} ${a.name}?`, rev: b => `Kdo se proslavil ve skupině ${b.name}?`, why: (a, b) => `${a.name} se ${a.v('proslavil')} ve skupině ${b.name}${b.year ? `, která vznikla roku ${b.year}` : ''}.` });
 type('pisen', { l: 'umelec', r: 'pisen', domain: 'hudba', fwd: a => `Která píseň proslavila ${a.kind === 'kapela' ? 'skupinu' : 'jméno'} ${a.name}?`, rev: b => `Kdo proslavil píseň ${b.name}?`, why: (a, b) => `Píseň ${b.name} proslavila ${a.kind === 'kapela' ? 'skupinu' : 'jméno'} ${a.name}.` });
@@ -233,7 +233,10 @@ type('pantheon', { l: 'pojem', r: 'postava', domain: 'mytologie', hub: true, fwd
 const describe = (domain, l, extra = {}) => ({ l, r: 'popis', domain, fwd: a => `Co patří ${about(a)}?`, rev: (b, a) => `${a.kind === 'postava' ? 'Ke které postavě' : a.kind === 'osoba' ? 'Ke kterému jménu' : 'K čemu z nabídky'} patří ${q(b.name)}?`, why: (a, b) => `${a.name}: ${lowerPhrase(b.name)}.`, ...extra });
 // Popis za dvojtečkou malým písmenem, když nezačíná vlastním jménem
 const PROPER = /^(?:Jupiter|Kolumb|Magalh|Drák|Ginger|Oválná|Baker|Agent|Anglie|Atlantik|Asie|Slunc|Marie|Bohem|Nil |Nobel|Měsíc|Ježíš|Otcové poutníci|K \+|„|\d|[A-Z][a-z]+ova |[A-ZŠČŘŽÁÉÍÓÚ]{2})/u;
-const lowerPhrase = (text) => (PROPER.test(text) || /^\p{Lu}\p{Ll}+ (?:a )?\p{Lu}/u.test(text) || /^(?:Ken|Peter|Manka|Jiřík|Maruška|Holena|Bača|Plaváček|Jeskyňky|Nessie|Kryptonit|Gotham|Robin|Bobík|Myšpulín|Pinďa|Fifinka|Asgard|Menhir|Vicodin|Big Mac|Whopper|Frappuccino|Vodník|Polednice|Krakonoš|Petr|Čmelda|Ája)/u.test(text) ? text : lower(text));
+// Obyvatelé a národy, jména postav, míst a lidí, přivlastňovací jména (Hitlerův, Žižkova, Hadriánovo)
+const NAMES = /^(?:Američan|Athény|Australan|Belgičan|Castro|Cosetta|Gaskoněc|Gándhí|Harpagon|Chaplin|Japonec|Kecal|Lauda|Maďar(?! ?sk)|Marianne|Maryška|Napoleon|Nessun|Nizozemec|Normané|Novozélanďan|Papageno|Rumburak|Rusko|Sherlock|Skot(?!sk)|Španěl(?!sk)|Švéd(?!sk)|Tolkien|Tootsie|Triglav|Washington|You|DeLorean|Bazinga|Sever proti|Šípkov|Kitty|Smrt na|Platón|Péťa|Jack|Bond|Diana|Gándhí|Hitler|Stalin|Mozart|Žižk|Hadrián|Lenin|Noem|Seifert|Šemík)|^\p{Lu}\p{Ll}+(?:ův|ova|ovo|ovy) \p{L}/u;
+const NOT_NAMES = /^(?:Slova|Nova|Nová|Krásnova)/u;
+const lowerPhrase = (text) => (PROPER.test(text) || (NAMES.test(text) && !NOT_NAMES.test(text)) || /^\p{Lu}\p{Ll}+ (?:a )?\p{Lu}/u.test(text) || /^(?:Ken|Peter|Manka|Jiřík|Maruška|Holena|Bača|Plaváček|Jeskyňky|Nessie|Kryptonit|Gotham|Robin|Bobík|Myšpulín|Pinďa|Fifinka|Asgard|Menhir|Vicodin|Big Mac|Whopper|Frappuccino|Vodník|Polednice|Krakonoš|Petr|Čmelda|Ája)/u.test(text) ? text : lower(text));
 type('mytus', describe('mytologie', '?postava'));
 // Krátká nápověda ke známé věci (okruh má otázka podle té věci, retezovka-plan.mjs)
 const TO_WHICH = { osoba: 'Ke kterému jménu', postava: 'Ke které postavě', film: 'Ke kterému filmu', serial: 'Ke kterému seriálu', kniha: 'Ke kterému literárnímu dílu', skladba: 'Ke které skladbě', kapela: 'Ke které kapele', misto: 'Ke kterému místu', hora: 'Ke kterému místu',
@@ -283,7 +286,7 @@ type('mestojine', describe('historie', 'mesto', { fwd: a => `Co patří k místu
 type('doprava', describe('technika', '?vyrobek', { fwd: a => `Co patří ke jménu ${a.name}?`, rev: b => `Ke kterému dopravnímu prostředku nebo stavbě patří ${q(b.name)}?` }));
 type('zkratky', describe('technika', 'pojem', { fwd: a => `Co znamená ${a.name}?`, rev: b => `Jak se jmenuje ${q(lower(b.name))}?` }));
 type('jidlozeme', { l: 'zeme', r: 'jidlo', domain: 'jidlo', fwd: a => `Které jídlo nebo pití patří ${a.to}?`, rev: b => `Ke které zemi patří ${b.mid}?`, why: (a, b) => `${b.name} patří ${a.to}.` });
-type('surovina', { l: 'jidlo', r: 'pojem', domain: 'jidlo', fwd: a => `Co je základem receptu ${q(a.mid)}?`, rev: b => `Který recept má základ ${q(b.mid)}?`, why: (a, b) => `Základem receptu ${q(a.mid)} je ${b.mid}.` });
+type('surovina', { l: 'jidlo', r: 'pojem', domain: 'jidlo', fwd: a => `Co je základem receptu ${q(a.mid)}?`, rev: b => `Ke kterému jídlu nebo pití patří ${q(b.mid)}?`, why: (a, b) => `${b.name}: základ receptu ${q(a.mid)}.` });
 type('koktejl', { l: 'jidlo', r: 'pojem', domain: 'jidlo', fwd: a => `Co nesmí chybět v nápoji ${a.name}?`, rev: b => `Ve kterém nápoji nesmí chybět ${b.mid}?`, why: (a, b) => `${a.name}: ${b.mid}.` });
 type('podnik', { l: 'firma', r: '?jidlo', domain: 'jidlo', fwd: a => `Co patří ke značce ${a.name}?`, rev: b => `Ke které značce patří ${b.mid}?`, why: (a, b) => `${b.name} patří ke značce ${a.name}.` });
 type('malir', { l: 'osoba', r: 'dilo', domain: 'umeni', fwd: a => `Které dílo ${a.v('vytvořil')} ${a.name}?`, rev: b => `Kdo vytvořil dílo ${b.name}?`, why: (a, b) => `Dílo ${b.name} ${a.v('vytvořil')} ${a.name}${b.year ? ` (${b.year})` : ''}.` });

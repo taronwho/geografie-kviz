@@ -203,8 +203,8 @@ export const createBuilder = (net) => {
     const explain = (edge, { short = false, times = false } = {}) => {
         let text = TYPES[edge.type].why(edge.a, edge.b, edge);
         if (short) text = text.replace(/, (?:autor|role|v této roli): .*$/, '.');
-        if (times) text = text.replace(/ \([^()]*\d[^()]*\)/g, '').replace(/ z roku \d+/g, '').replace(/, (?:vznik|která vznikla roku|který se začal vysílat roku) \d+/g, '');
-        return (edge.note && !short && !(times && /\d{3}|stolet/.test(edge.note)) ? `${text} ${edge.note.charAt(0).toLocaleUpperCase('cs')}${edge.note.slice(1)}.` : text).replace(/\.\.+$/, '.');
+        if (times && !TIMES.has(edge.type)) text = text.replace(/ \([^()]*\d[^()]*\)/g, '').replace(/ z roku \d+/g, '').replace(/, (?:vznik|která vznikla roku|který se začal vysílat roku) \d+/g, '');
+        return (edge.note && !short && !(times && !TIMES.has(edge.type) && /\d{3}|stolet/.test(edge.note)) ? `${text} ${edge.note.charAt(0).toLocaleUpperCase('cs')}${edge.note.slice(1)}.` : text).replace(/\.\.+$/, '.');
     };
     const shape = (edge, forward, from, to, options, said) => {
         const close = options.filter(x => x !== to).reduce((sum, x) => sum + Math.min(1, kindness(to, x) / 6), 0) / 3;
@@ -239,7 +239,8 @@ export const createRescuer = (builder, { gap = 45 } = {}) => {
             const from = edge.a === main.to ? edge.b : edge.a;
             const forward = edge.b === main.to;
             if (chain.has(from.id) || main.options.includes(from) || !fits(edge, forward) || names.some(node => leakNames(node, from) || leakNames(from, node))) continue;
-            const keep = main.options.filter(x => x !== main.to && builder.wrong(edge, from, main.to, x));
+            const sure = new Set(builder.wrongPool(edge, forward));
+            const keep = main.options.filter(x => x !== main.to && sure.has(x));
             if (keep.length < 2) continue;
             const q = builder.question(edge, forward, rng, { avoid: new Set([...chain, ...main.options.map(x => x.id)]), hidden: names, ...ahead(questions, index) });
             if (!q) continue;
@@ -284,7 +285,7 @@ export const createRescuer = (builder, { gap = 45 } = {}) => {
         if (!said) return null;
         const { text, explain } = said;
         if (stored.same) {
-            const keep = main.options.filter(x => x !== main.to && stored.keepNames.includes(x.name) && builder.wrong(edge, from, main.to, x));
+            const keep = main.options.filter(x => x !== main.to && stored.keepNames.includes(x.name) && pool.get(x.name) === x);
             const extra = stored.extra.map(x => pool.get(x.name));
             if (keep.length !== stored.keepNames.length || extra.some(x => !x || main.options.includes(x))) return null;
             note(edge, day);
