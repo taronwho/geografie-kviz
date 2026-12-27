@@ -15,7 +15,7 @@ kolik|2|Jaké protonové číslo má vodík?|1|2|8|0|Má jediný proton a je nej
 rada|2|Seřaď od nejlehčího|Prvky podle hmotnosti atomu|Vodík=1|Kyslík=16|Železo=56|Zlato=197
 
 ## kuchyne | Chemie v kuchyni a domácnosti
-nazev: Glukóza; Porcelán; Mýdlo; Kyselina citronová; Alobal; Vazelína
+nazev: Porcelán; Mýdlo; Kyselina citronová; Alobal; Vazelína
 co|1|Jaký je chemický název kuchyňské soli?|Chlorid sodný|Uhličitan sodný|Hydroxid sodný|Dusičnan draselný|Chlor je jedovatý plyn a sodík ve vodě prudce hoří. Dohromady z nich je sůl do polévky.|Chlorid sodný|Skládá se ze dvou prvků a jeden z nich čistí vodu v bazénech.
 co|1|Čím se rozkládá vodní kámen v rychlovarné konvici?|Octem|Olejem|Cukrem|Solí|Kyselina octová rozpustí uhličitan vápenatý a uvolňují se přitom bublinky. Stejně dobře poslouží kyselina citronová.|Kyselina octová|Dává se i do okurek.
 proc|1|Proč těsto s kypřicím práškem nakyne?|Uvolňuje se z něj plyn|Mouka se roztaví|Vejce ztuhnou|Vypaří se cukr|Jedlá soda s kyselinou uvolní oxid uhličitý. Jeho bublinky těsto nadzvednou.|Hydrogenuhličitan sodný|V těstě vznikají bublinky.
@@ -84,7 +84,7 @@ slovo|2|Jak se říká přeměně pevné látky rovnou v plyn?|Sublimace|Kondenz
 co|2|Co vznikne, když se voda rozloží elektrickým proudem?|Vodík a kyslík|Dusík a kyslík|Vodík a uhlík|Kyslík a chlor|Prvního plynu je objemem dvakrát víc než druhého. Říká se tomu elektrolýza.|Elektrolýza|Napoví vzorec H₂O.
 co|2|Jakou barvu dá plameni kuchyňská sůl?|Žlutou|Zelenou|Fialovou|Modrou|Způsobuje to sodík. Měď barví plamen zeleně a stroncium červeně, čehož využívají ohňostroje.|Chlorid sodný|Podobně svítily staré pouliční lampy.
 slovo|2|Jak se říká látce, která reakci zrychlí, ale sama se nespotřebuje?|Katalyzátor|Rozpouštědlo|Indikátor|Izotop|V autě pomáhá měnit jedovaté výfukové plyny na méně škodlivé.|-|Je pod každým novějším autem.
-jak|2|Podle čeho odděluje kapaliny destilace?|Podle teploty varu|Podle barvy|Podle chuti|Podle ceny|Ta, která vře dřív, se vypaří a v chladiči znovu zkapalní. Tak se získává líh i benzin.|Destilace|Kapaliny se přitom zahřívají.
+jak|1|Podle čeho odděluje kapaliny destilace?|Podle teploty varu|Podle barvy|Podle chuti|Podle ceny|Ta, která vře dřív, se vypaří a v chladiči znovu zkapalní. Tak se získává líh i benzin.|Destilace|Kapaliny se přitom zahřívají.
 rada|2|Seřaď od nejnižší teploty varu|Látky podle toho, kdy se začnou vařit|Dusík=−196 °C|Ethanol=78 °C|Voda=100 °C|Rtuť=357 °C
 
 ## objevy | Slavní chemici a objevy

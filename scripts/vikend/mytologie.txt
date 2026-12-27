@@ -63,8 +63,7 @@ kdy|2|Kdy se slaví svatý Patrik, patron Irska?|17. března|14. února|1. dubna
 rada|2|Seřaď od začátku prosince|Zimní svátky podle kalendáře|Svatá Barbora@Barbora z Nikomédie=4. prosince|Svatá Lucie=13. prosince|Svatý Štěpán=26. prosince|Tři králové=6. ledna
 
 ## bohove | Bohové Egypta a severu
-nazev: Horus; Loki; Freya
-myth: Valkýra
+nazev: Horus; Freya; Anubis; Ódin; Hel
 co|1|Jakou zbraň měl bůh hromu Thór?|Kladivo|Luk|Trojzubec|Sekeru|Jmenovalo se Mjölnir a po hodu se mu vždycky vrátilo do ruky.|Thór|Zatloukají se jím hřebíky.
 kdo|1|Který bůh byl u starých Egypťanů bohem slunce?|Ra|Osiris|Anubis|Seth|Každý den plul po obloze ve sluneční bárce a v noci bojoval s hadem.|Ra|Jeho jméno má jen dvě písmena.
 co|1|Jakou zvířecí hlavu měl egyptský bůh Anubis?|Šakala|Krokodýla|Kočky|Sokola|Vládl mumiím a pohřebištím. Šakaly tam lidé vídali pobíhat mezi hroby.|Anubis|Je to šelma podobná psu.

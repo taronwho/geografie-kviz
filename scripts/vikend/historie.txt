@@ -15,7 +15,7 @@ kdo|2|Kdo byl československým prezidentem v době Mnichovské dohody?|Edvard B
 rada|2|Seřaď od nejstarší bitvy|Bitvy na našem území|Na Moravském poli@Bitva na Moravském poli=1278|U Lipan@Bitva u Lipan=1434|Na Bílé hoře@Bitva na Bílé hoře=1620|U Slavkova@Bitva u Slavkova=1805
 
 ## starovek | Starověk
-nazev: Marcus Aurelius; Keltové; Bitva u Marathónu; Attila; Konstantin I. Veliký
+nazev: Bitva u Marathónu; Klínové písmo; Spartakus; Ramesse II.; Nefertiti
 kdo|1|Která egyptská královna zemřela podle legendy po uštknutí hadem?|Kleopatra|Nefertiti|Hatšepsut|Nefertari|Byla poslední vládkyní starověkého Egypta. Po její smrti roku 30 př. n. l. se z něj stala římská provincie.|Kleopatra VII.|Ve filmu ji hrála Elizabeth Taylorová.
 co|1|K čemu sloužily velké egyptské pyramidy?|Jako hrobky faraonů|Jako sýpky na obilí|Jako hvězdárny|Jako pevnosti|Panovník měl uvnitř odpočívat a připravit se na posmrtný život. Největší stojí v Gíze.|Starověký Egypt|Souvisely s posmrtným životem.
 kdo|1|Který vojevůdce táhl se slony přes Alpy na Řím?|Hannibal|Spartakus|Alexandr Veliký|Xerxés|Vedl vojsko severoafrického Kartága. Většina slonů cestu nebo následující zimu nepřežila.|Hannibal|Pocházel z Kartága.
@@ -44,7 +44,7 @@ rada|2|Seřaď od nejstarší události|Události druhé světové války|Únik 
 
 ## stredovek | Středověk a rytíři
 mapa: Bitva u Grunwaldu; Bitva u Lipan; Bitva na Moravském poli; Pád Konstantinopole
-nazev: Čingischán; Richard I. Lví srdce; Karel I. Veliký; William Wallace; Bitva u Lipan
+nazev: Čingischán; William Wallace; Bitva u Lipan; Jana z Arku; Stoletá válka; Vikingové
 kdo|1|Která dívka vedla francouzské vojsko a skončila na hranici?|Jana z Arku|Marie Stuartovna|Eleonora Akvitánská|Blanka z Valois|Osvobodila Orléans od Angličanů. Když ji v roce 1431 upálili, bylo jí asi devatenáct.|Jana z Arku|Říká se jí Panna orleánská.
 kdo|1|Který husitský vojevůdce neprohrál žádnou bitvu?|Jan Žižka|Prokop Holý|Jan Želivský|Jan Roháč z Dubé|Proti rytířům stavěl hradbu z vozů. Na konci života byl úplně slepý.|Jan Žižka|Kreslí se s páskou přes oko.
 co|1|Která nemoc zabila ve 14. století asi třetinu Evropanů?|Mor|Cholera|Tyfus|Malomocenství|Přenášely ji blechy z krys. Do Evropy připlula na obchodních lodích z Krymu.|Černá smrt|Říkalo se jí černá smrt.
@@ -73,7 +73,7 @@ co|2|Čím si pirát Černovous podle vyprávění naháněl hrůzu?|Zapáleným
 rada|2|Seřaď od nejstarší výpravy|Slavné cesty přes oceán|Leif Eriksson v Americe@Leif Eriksson=kolem roku 1000|Kryštof Kolumbus v Americe@Kryštof Kolumbus=1492|James Cook v Austrálii@James Cook=1770|Thor Heyerdahl na voru Kon-Tiki@Thor Heyerdahl=1947
 
 ## panovnici | Králové, královny a císaři
-nazev: Kateřina II. Veliká; Marie Stuartovna; Alžběta Bavorská; Hirohito; Mikuláš II. Ruský; Karel III. Britský
+nazev: Alžběta Bavorská; Karel III. Britský; František Ferdinand d'Este; Viktorie Britská; Napoleon Bonaparte; Mikuláš II. Ruský
 kolik|1|Kolik manželek měl anglický král Jindřich VIII.?|Šest|Dvě|Tři|Deset|Dvě nechal popravit. Kvůli prvnímu rozvodu odtrhl anglickou církev od papeže.|Jindřich VIII. Tudor|Je to půl tuctu.
 nej|1|Kdo vládl ze všech britských panovníků nejdéle?|Alžběta II.|Viktorie|Jiří III.|Karel III.|Na trůnu byla přes sedmdesát let, od roku 1952 do roku 2022.|Alžběta II.|Měla ráda koně a psy plemene corgi.
 slovo|1|Jak se přezdívalo francouzskému králi Ludvíkovi XIV.?|Král Slunce|Král Lev|Dobrý král|Železný král|Vládl 72 let a nechal si postavit zámek ve Versailles.|Ludvík XIV.|Přirovnával se k tomu, kolem čeho obíhají planety.

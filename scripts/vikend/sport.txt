@@ -1,7 +1,7 @@
 // Víkendový kvíz: sport (formát řádků je v scripts/build-vikend.js)
 
 ## zimni | Zimní sporty
-nazev: Ole Einar Bjørndalen; Lindsey Vonnová; Biatlon; Krasobruslení
+nazev: Curling; Skeleton; Lindsey Vonnová; Biatlon; Krasobruslení
 sport: Katarina Wittová; Alberto Tomba; Marit Bjørgenová
 kde|1|Kde vyhráli čeští hokejisté v roce 1998 olympijské zlato?|V Naganu|V Lillehammeru|V Albertville|V Soči|Ve finále porazili Rusko 1 : 0. Jediný gól dal Petr Svoboda a branku ubránil Dominik Hašek.|Dominik Hašek|Hrálo se v Japonsku.
 proc|1|Proč hráči curlingu metou led před klouzajícím kamenem?|Kámen pak dojede dál|Aby kámen zastavil|Aby led nepraskl|Uklízejí sníh pro diváky|Kartáč led lehce zahřeje, kámen pak víc klouže a méně zatáčí. Váží skoro dvacet kilogramů.|Curling|Kartáč led trochu zahřeje.
@@ -71,7 +71,7 @@ vetrelec|2|Která z těchto her nevznikla v Česku?|Zaklínač|Mafia|DayZ|Machin
 rada|2|Seřaď od nejstarší hry|Videohry podle roku vydání|Pong=1972|Pac-Man=1980|The Sims=2000|Minecraft=2011
 
 ## mice | Tenis a míčové hry
-nazev: Rafael Nadal; Golf; Plážový volejbal
+nazev: Novak Djoković; Golf; Vodní pólo; Lakros
 kde|1|Na kterém tenisovém turnaji se hraje na trávě a v bílém?|Ve Wimbledonu|V Paříži|V New Yorku|V Melbourne|Diváci si tam dávají jahody se smetanou. Turnaj se hraje od roku 1877.|Wimbledon|Je to čtvrť Londýna.
 kdo|1|Která tenistka vyhrála devětkrát ženskou dvouhru ve Wimbledonu?|Martina Navrátilová|Petra Kvitová|Jana Novotná|Hana Mandlíková|V roce 1975 emigrovala do Spojených států. Poslední grandslam vyhrála ve smíšené čtyřhře těsně před padesátinami.|Martina Navrátilová|Narodila se v Praze a hrála pak za Spojené státy.
 kolik|1|Kolik hráčů jednoho týmu je naráz na hřišti ve volejbalu?|Šest|Pět|Sedm|Osm|Na plážovém hřišti stačí dva. Libero má jinou barvu dresu a smí hrát jen v poli.|Volejbal|Stojí ve dvou řadách po třech.

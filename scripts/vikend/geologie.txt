@@ -19,6 +19,8 @@ co|1|Která sopka zničila antické Pompeje?|Vesuv|Etna|Stromboli|Olymp|Roku 79 
 slovo|1|Jak se říká roztavené hornině, která už vytekla ze sopky?|Láva|Magma|Pemza|Tuf|Dokud je hluboko pod povrchem, jmenuje se magma. Teprve venku z ní je láva, která bývá horká i přes tisíc stupňů.|Sopečný kráter|Teče po svahu a svítí do tmy.
 co|1|Který přístroj zapisuje otřesy země?|Seismograf|Barometr|Tachometr|Mikroskop|Zachytí i zemětřesení na druhé straně zeměkoule. Otřesy kreslí jako klikatou čáru.|Zemětřesení|Jeho jméno začíná řeckým slovem pro otřes.
 kde|1|Která země roku 2010 popelem ze sopky zastavila letadla nad Evropou?|Island|Itálie|Řecko|Portugalsko|Sopka Eyjafjallajökull chrlila jemný popel, který by poškodil motory. Zrušilo se kolem sto tisíc letů.|Eyjafjallajökull|Je to ostrovní stát plný gejzírů.
+kdy|2|Ve kterém roce zastavil popel z islandské sopky letadla nad Evropou?|2010|2000|2005|2018|Po výbuchu sopky Eyjafjallajökull se týden skoro nelétalo a doma zůstaly miliony cestujících.|Eyjafjallajökull|Čeští hokejisté byli ten rok mistry světa.
+nej|2|Která činná sopka je v Evropě nejvyšší?|Etna|Vesuv|Stromboli|Hekla|Měří přes 3 300 metrů a chrlí lávu skoro každý rok. Na jejích svazích se přesto pěstuje víno.|-|Stojí na Sicílii.
 kde|2|Které americké město roku 1906 zničilo zemětřesení?|San Francisco|Chicago|New York|New Orleans|Ještě víc domů než otřesy zničily několikadenní požáry. Město leží u zlomu San Andreas.|Zlom|Leží v Kalifornii.
 proc|2|Proč je kolem Tichého oceánu tolik sopek?|Stýkají se tam zemské desky|Voda je tam nejteplejší|Dopadlo tam nejvíc meteoritů|Je tam nejtenčí vzduch|Pásu sopek kolem Tichého oceánu se říká Ohnivý kruh. Jedna deska se tam podsouvá pod druhou, hornina se taví a stoupá vzhůru.|Podmořská sopka|Hledej příčinu hluboko pod mořským dnem.
 kde|2|U pobřeží které země vznikla ničivá vlna tsunami na druhý svátek vánoční 2004?|U Indonésie|U Japonska|U Chile|U Mexika|Zemětřesení u Sumatry zvedlo vlny, které zasáhly pobřeží čtrnácti zemí a zabily přes 200 tisíc lidí.|Tsunami|Leží na tisících ostrovů kolem rovníku.
@@ -36,7 +38,7 @@ slovo|2|Jak se jmenují tři ledoví muži?|Pankrác, Servác a Bonifác|Kašpar
 co|2|Která stupnice udává sílu větru?|Beaufortova|Richterova|Mohsova|Celsiova|Má stupně od 0 do 12. Richterova stupnice patří zemětřesením a Mohsova tvrdosti nerostů.|Beaufortova stupnice|Sestavil ji britský námořní důstojník.
 co|2|Co je El Niño?|Oteplení Tichého oceánu|Tropická nemoc|Pouštní vítr|Mexická sopka|Vrací se po několika letech a mění počasí na velké části světa. Jméno znamená Ježíšek, protože přicházel kolem Vánoc.|El Niño|Všimli si ho rybáři v Peru, když jim zmizely ryby.
 kde|2|Odkud teče teplý Golfský proud, který ohřívá západní Evropu?|Z Mexického zálivu|Ze Středozemního moře|Z Baltského moře|Z Rudého moře|Teče přes celý Atlantik na severovýchod. Díky němu v zimě nezamrzají norské přístavy.|Golfský proud|Začíná u Ameriky.
-rada|2|Seřaď od nejslabšího větru|Podle Beaufortovy stupnice|Vánek@Beaufortova stupnice=stupeň 1|Čerstvý vítr=stupeň 5|Silný vichr=stupeň 9|Orkán=stupeň 12
+rada|2|Seřaď od nejslabšího větru|Vítr podle síly|Vánek@Beaufortova stupnice=stupeň 1|Čerstvý vítr=stupeň 5|Silný vichr=stupeň 9|Orkán=stupeň 12
 
 ## krajina | Skály, jeskyně a kaňony
 nazev: Obrův chodník; Kaňon; Laguna; Devils Tower; Vrása; Údolí
@@ -49,7 +51,7 @@ nej|2|Která česká propast je nejhlubší zatopená na světě?|Hranická|Maco
 jak|2|Jak vznikly sloupy Panské skály, které vypadají jako varhany?|Láva popraskala chladem|Vytesali je kameníci|Tvar jim dal ledovec|Narostly z krápníků|Láva při tuhnutí praská na pravidelné sloupy, nejčastěji šestiboké. Skála stojí u Kamenického Šenova.|Panská skála|Hornina byla kdysi tekutá a žhavá.
 co|2|Jak se jmenuje obří rudá skála uprostřed Austrálie?|Uluru|Kakadu|Tasman|Bumerang|Pro původní obyvatele je posvátná a od roku 2019 se na ni nesmí vystupovat. Evropané jí říkali Ayers Rock.|-|Jméno má tři slabiky a ve všech stejnou samohlásku.
 vetrelec|2|Které z těchto jeskyní nejsou v Česku?|Demänovské|Koněpruské|Punkevní|Bozkovské|Demänovské jeskyně jsou v Nízkých Tatrách. V Česku je pro návštěvníky otevřeno čtrnáct jeskyní.|-|Jezdí se za nimi na Slovensko.
-rada|2|Seřaď od nejmenší hloubky|Propasti a kaňony|Macocha@Punkevní jeskyně=138 m|Hranická propast=přes 400 m|Velký kaňon@Kaňon=asi 1 600 m|Mariánský příkop@Hlubokomořský příkop=asi 10 900 m
+rada|2|Seřaď od nejmenší hloubky|Propasti a kaňony|Macocha@Punkevní jeskyně=138 m|Velký kaňon@Kaňon=asi 1 600 m|Kaňon Colca=asi 3 300 m|Mariánský příkop@Hlubokomořský příkop=asi 10 900 m
 
 ## horniny | Horniny a suroviny
 nazev: Obsidián; Travertin; Opuka; Znělec; Rašelina; Slepenec

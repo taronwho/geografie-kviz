@@ -15,7 +15,7 @@ rada|2|Seřaď od nejnižší|Věže a mrakodrapy podle výšky|Petřínská roz
 
 ## mosty | Mosty a tunely
 nazev: Karlův most; Golden Gate Bridge; Nuselský most; Most vzdechů; Pont du Gard; Kamenný most v Písku
-location: Ponte Vecchio; Brooklynský most
+nazev: Ponte Vecchio; Brooklynský most
 co|1|Co se prý přidávalo do malty, aby byl Karlův most pevnější?|Vajíčka|Med|Víno|Mouka|Podle pověsti je posílala města z celých Čech. Z Velvar prý dorazila uvařená natvrdo, aby se nerozbila.|Karlův most|Dělá se z nich omeleta.
 kde|1|Přes kterou řeku vede londýnský Tower Bridge?|Přes Temži|Přes Seinu|Přes Dunaj|Přes Labe|Prostřední část se zvedá, když proplouvá vysoká loď. V roce 1952 přes ni zrovna otevíranou přeskočil autobus.|Tower Bridge|Protéká celým Londýnem.
 co|1|Které dvě země spojuje tunel pod kanálem La Manche?|Francii a Británii|Dánsko a Švédsko|Španělsko a Maroko|Itálii a Řecko|Měří asi 50 kilometrů a vlak jím projede za půl hodiny.|Eurotunel|V jedné se jezdí vpravo a ve druhé vlevo.
@@ -63,7 +63,7 @@ rada|2|Seřaď od nejstarší památky|Slavné památky podle stáří|Chufuova 
 
 ## architekti | Architekti a slohy
 style: Tančící dům; Katedrála Notre-Dame (Paříž); Versailles; Vila Tugendhat
-architect: Sagrada Família; Dům U Černé Matky Boží
+architect: Kostel svatého Mikuláše na Malé Straně; Dům U Černé Matky Boží; Katedrála svatého Pavla
 nazev: Gotika; Renesance; Baroko; Rokoko
 co|1|Podle čeho poznáš gotické okno?|Má lomený oblouk|Je čtvercové|Je malé a kulaté|Nemá sklo|Okna se nahoře setkávají do špičky. Lidé tak chtěli stavět co nejvýš k nebi.|Gotika|Nahoře je špičaté.
 co|1|Co je typické pro baroko?|Křivky, zlato a andílci|Rovná střecha a sklo|Lomené oblouky|Hladké bílé zdi|Mělo lidi ohromit a přitáhnout je zpátky do katolických kostelů.|Baroko|Architekti měli rádi pohyb a nádheru.

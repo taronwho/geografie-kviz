@@ -27,7 +27,7 @@ kdo|2|Kterému houslistovi připisovali spolek s ďáblem?|Paganinimu|Vivaldimu|
 slovo|2|Co znamená v notách italské slovo forte?|Silně|Pomalu|Vesele|Tiše|Opakem je piano, tiše. Klavír se původně jmenoval pianoforte, protože uměl hrát tiše i hlasitě.|-|Hudebník podle něj přidá na hlasitosti.
 nej|2|Který smyčcový nástroj má nejhlubší tón?|Kontrabas|Violoncello|Viola|Housle|Bývá vysoký kolem 180 centimetrů. V jazzu se na něj obvykle drnká prsty.|-|Hudebník u něj obvykle stojí.
 vetrelec|2|Kdo z nich nebyl český skladatel?|Franz Liszt|Zdeněk Fibich|Bohuslav Martinů|Leoš Janáček|Narodil se v Uhersku a po celé Evropě ho obdivovali jako klavíristu.|Ferenc Liszt|Proslavil se Uherskými rapsodiemi.
-dvojice|2|Která dvojice skladatele a díla k sobě patří?|Smetana a Má vlast|Dvořák a Její pastorkyňa|Janáček a Rusalka|Suk a Prodaná nevěsta|Rusalku složil Dvořák, Její pastorkyňu Janáček a Prodanou nevěstu Smetana.|Bedřich Smetana|Skladatel má na nábřeží v Praze muzeum.
+dvojice|2|Která dvojice skladatele a díla k sobě patří?|Čajkovskij a Louskáček|Dvořák a Její pastorkyňa|Janáček a Rusalka|Suk a Prodaná nevěsta|Rusalku složil Dvořák, Její pastorkyňu Janáček a Prodanou nevěstu Smetana.|-|Dílo se tančí hlavně o Vánocích.
 rada|2|Seřaď od nejstaršího|Skladatelé podle roku narození|Antonio Vivaldi=1678|Wolfgang Amadeus Mozart=1756|Bedřich Smetana=1824|Leoš Janáček=1854
 
 ## ceska | Česká hudba

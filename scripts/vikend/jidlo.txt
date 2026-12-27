@@ -21,7 +21,7 @@ kde|1|Ve kterém městě se poprvé podával Sacherův dort?|Ve Vídni|V Praze|V
 co|1|Čím se odlišuje mazanec od vánočky?|Je kulatý|Je slaný|Smaží se|Je z brambor|Těsto je skoro stejné. Kulatý bochánek se peče na Velikonoce, spletená vánočka na Vánoce.|Mazanec|Peče se na Velikonoce a na povrchu má křížek.
 slovo|1|Co znamená italské slovo tiramisu?|Vynes mě nahoru|Sladký sen|Bílý sníh|Moje láska|Myslí se tím povzbuzení po kávě a cukru. Dezert vznikl v 60. letech 20. století v Benátsku.|-|Italové tak vyjádřili, že dodá energii.
 co|1|Co dodává barvu a chuť lékořicovým pendrekům?|Kořen rostliny|Dřevěné uhlí|Spálený cukr|Inkoust sépie|Šťáva z kořene lékořice je mnohem sladší než cukr. Ve velkém množství zvyšuje krevní tlak.|-|Vykopává se ze země.
-kdy|2|Kdy se začala prodávat první tabulka čokolády?|V 19. století|V 16. století|Ve 20. století|Ve starověkém Římě|Do té doby se čokoláda hlavně pila. První tabulku prodala anglická firma Fry v roce 1847.|Čokoláda|Bylo to v době prvních železnic.
+kde|2|Ve které zemi vymysleli mléčnou čokoládu?|Ve Švýcarsku|V Belgii|Ve Francii|V Rakousku|Daniel Peter přidal do čokolády v roce 1875 sušené mléko. Radil se se sousedem Henri Nestlém.|Čokoláda|Je to země hodinek a vysokých hor.
 proc|2|Proč se do marshmallow a gumových medvídků dává želatina?|Aby pružily|Aby voněly|Aby byly sladší|Aby svítily|Vyrábí se z kůží a kostí zvířat, proto je vegetariáni nejedí.|Marshmallow|Bez ní by nedržely tvar.
 co|2|Který ořech je základem marcipánu?|Mandle|Lískový ořech|Vlašský ořech|Kešu|Umele se s cukrem na pastu. Proslavilo se jím německé město Lübeck.|Marcipán|Má podlouhlý tvar a hnědou slupku.
 co|2|Z jakého těsta jsou větrníky a věnečky?|Z odpalovaného|Z listového|Z kynutého|Z křehkého|Mouka se nejdřív spaří vroucí vodou s máslem. V troubě pak těsto nafoukne pára.|-|Těsto se míchá na plotně, ještě než jde do trouby.
@@ -30,7 +30,7 @@ vetrelec|2|Který z těchto dezertů nepochází z Itálie?|Crème brûlée|Tira
 rada|2|Seřaď od nejstarší|Sladkosti podle doby vzniku|Sacherův dort=1832|Mléčná čokoláda@Čokoláda=1875|Cukrová vata=1897|Tiramisu=60. léta 20. století
 
 ## svet | Jídla z celého světa
-nazev: Paella; Brynzové halušky; Hummus; Falafel; Šašlik; Rámen; Kebab
+nazev: Brynzové halušky; Hummus; Falafel; Šašlik; Rámen; Kebab
 location: Guacamole; Gazpacho; Fondue; Bigos
 kde|1|Ve kterém městě vznikla pizza Margherita?|V Neapoli|V Římě|V Milánu|V Benátkách|Barvy surovin prý připomínají italskou vlajku a jméno má po královně Markétě.|-|Leží pod Vesuvem.
 co|1|Která surovina se ovíjí kolem suši?|Mořská řasa|Salátový list|Rýžový papír|Banánový list|Říká se jí nori a suší se v tenkých plátech podobných papíru.|Suši|Roste v moři.
@@ -77,7 +77,7 @@ vetrelec|2|Co z toho není káva?|Rooibos|Ristretto|Cappuccino|Frappé|Je to ča
 rada|2|Seřaď od nejslabšího|Nápoje podle obsahu alkoholu|Pivo=asi 5 %|Víno=asi 12 %|Portské víno=asi 20 %|Vodka=asi 40 %
 
 ## syry | Sýry a koření
-nazev 3: Halloumi; Muškátový oříšek; Hřebíček; Badyán; Kurkuma; Bobkový list; Sýr s modrou plísní; Brynza
+nazev 3: Muškátový oříšek; Hřebíček; Badyán; Kurkuma; Bobkový list; Sýr s modrou plísní; Brynza
 location: Mozzarella; Čedar; Roquefort; Camembert
 co|1|Který český sýr má v Lošticích vlastní muzeum?|Tvarůžky|Niva|Hermelín|Eidam|Vyrábějí se z netučného tvarohu, takže skoro nemají tuk. Kupují se i z automatu.|Olomoucké tvarůžky|Cítíš ho dřív, než ho uvidíš.
 proc|1|Proč má ementál díry?|Tvoří je plyn z bakterií|Vrtají se strojem|Ohlodaly je myši|Vznikají mrazem|Když sýr zraje, bakterie uvolňují oxid uhličitý. Díry bývají velké jako třešeň.|Ementál|Něco v něm vytváří bublinky.

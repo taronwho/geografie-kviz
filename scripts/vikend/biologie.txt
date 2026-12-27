@@ -16,7 +16,7 @@ rada|2|Seřaď od nejtěžšího|Dospělá zvířata podle hmotnosti|Slon africk
 
 ## telo | Lidské tělo
 nazev: Páteř; Štítná žláza; Sítnice; Žlučník; Hltan
-kolik|1|Kolik litrů krve má v těle dospělý člověk?|Asi 5 litrů|Asi 1 litr|Asi 10 litrů|Asi 20 litrů|Srdce ji celou přečerpá zhruba za minutu. Dárce krve dává najednou necelý půllitr.|Krev|Vešla by se do většího kbelíku na mytí.
+kolik|1|Kolik litrů krve má v těle dospělý člověk?|Asi 5 litrů|Asi 1 litr|Asi 10 litrů|Asi 20 litrů|Srdce ji celou přečerpá zhruba za minutu. Dárce krve dává najednou necelý půllitr.|Krev|Vešla by se do kbelíku.
 nej|1|Který orgán lidského těla je největší?|Kůže|Játra|Plíce|Mozek|U dospělého má plochu téměř dva metry čtvereční. Největším vnitřním orgánem jsou játra.|Kůže|Máš ho na očích celý den.
 nej|1|Která kost je v lidském těle nejdelší?|Stehenní|Holenní|Pažní|Klíční|Měří asi čtvrtinu výšky člověka a unese několik set kilogramů.|Stehenní kost|Je v noze nad kolenem.
 co|1|Který orgán vyrábí inzulin?|Slinivka|Ledviny|Slezina|Žaludek|Inzulin pouští cukr z krve do buněk. Když ho tělo nemá dost, vzniká cukrovka.|Slinivka břišní|Leží za žaludkem a pomáhá i s trávením.
