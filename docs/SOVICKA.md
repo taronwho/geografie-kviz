@@ -152,3 +152,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [143. Póza karty v dospělosti u dárku od Mudrlanta (27. 12. 2026, schéma 120)](sovicka/143-poza-karty-v-dospelosti.md)
 - [144. Ukázky stylů karet ve výběrech (27. 12. 2026)](sovicka/144-ukazky-karet.md)
 - [145. Přehled dne a obrázek 9 : 16 ke sdílení (27. 12. 2026)](sovicka/145-prehled-dne.md)
+- [146. Hádej, co jsem: jídlo a pití, ohlášení vyloučením (27. 12. 2026)](sovicka/146-hadej-co-jidlo.md)

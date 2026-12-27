@@ -6215,6 +6215,10 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 }
 .hadej-note[data-hadej-last].hadej-tone-no::after, .hadej-note[data-hadej-last].hadej-tone-miss::after { background-image: url(icons/hadej/pecet-cervena.webp); }
 .hadej-note[data-hadej-last].hadej-tone-word::after { background-image: url(icons/hadej/pecet-zlata.webp); }
+/* Odpověď se nepřekrývá s pečetí vpravo dole */
+[data-hadej-game="hadej-co"] > .hadej-note[data-hadej-last]:not(.hadej-tone-start) p + p { padding-right: 2.2rem; }
+/* Co vyplynulo vyloučením (Takže jsem jídlo nebo pití.): zelená věta i pod červeným Ne, papír je světlý i v tmavém režimu */
+[data-hadej-game="hadej-co"] .hadej-note[data-hadej-last] p + p.hadej-news { margin-top: 0.15rem; font-size: 15px; font-weight: 900; line-height: 1.2; color: #065f46; }
 [data-hadej-game="hadej-kde"] .hadej-note[data-hadej-last].hadej-tone-miss::after { content: none; }
 
 /* --- Korková nástěnka se stopami (co) --- */
