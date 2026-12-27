@@ -11,6 +11,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const Chain = require('../chain.js');
+const Hotove = require('../chain-hotove.js');
 const nav = require('./nav.js');
 
 let chromium = null;
@@ -103,7 +104,7 @@ const wikiReply = (url) => {
     const extract = `${title} je známý pojem, o kterém se často píše v knihách i v novinách. Patří k tomu nejzajímavějšímu ve svém oboru a lidé o něm rádi vyprávějí. Další věta úvodu.`;
     return { query: { pages: { 1: { title, extract } } } };
 };
-const open = async (browser, storage, { viewport = { width: 360, height: 640 }, colorScheme = 'light', db = null, now = NOON, wiki = true } = {}) => {
+const open = async (browser, storage, { viewport = { width: 360, height: 640 }, colorScheme = 'light', db = null, now = NOON, wiki = true, files = {} } = {}) => {
     const context = await browser.newContext({ serviceWorkers: 'block', colorScheme, viewport, deviceScaleFactor: 1, reducedMotion: 'reduce' });
     await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: ORIGIN });
     await context.addInitScript(entries => {
@@ -112,12 +113,14 @@ const open = async (browser, storage, { viewport = { width: 360, height: 640 }, 
         Object.entries(entries).forEach(([k, v]) => localStorage.setItem(k, v));
     }, { 'mudrlant.tutorial': JSON.stringify({ how: 'done' }), 'mudrlant.tips': JSON.stringify({ off: true }), 'mudrlant.variant': 'choices', 'mudrlant.account': JSON.stringify('host'), ...storage });
     const tab = await context.newPage();
-    const log = { errors: [], csp: [] };
+    const log = { errors: [], csp: [], files: [] };
     tab.on('pageerror', error => log.errors.push(error.message));
     tab.on('console', message => { if (/Content Security Policy/i.test(message.text())) log.csp.push(message.text()); });
     await context.route('**/*', route => {
         const url = new URL(route.request().url());
-        if (url.origin === ORIGIN) return route.fulfill(serveFile(url.pathname));
+        // files: vlastní obsah souboru místo skutečného, null = soubor se nestáhne
+        if (url.origin === ORIGIN && url.pathname in files) return files[url.pathname] ? route.fulfill({ json: files[url.pathname] }) : route.abort();
+        if (url.origin === ORIGIN) { log.files.push(url.pathname); return route.fulfill(serveFile(url.pathname)); }
         if (url.hostname === 'proj.supabase.co') return db ? route.fallback() : route.fulfill({ json: url.pathname.startsWith('/auth/') ? {} : [] });
         if (/\.(png|jpe?g|webp)$/.test(url.pathname) || url.hostname === 'upload.wikimedia.org') return route.fulfill({ contentType: 'image/webp', body: PHOTO });
         if (url.hostname === 'cs.wikipedia.org' && wiki) return route.fulfill({ json: wikiReply(route.request().url()) });
@@ -634,6 +637,78 @@ test('Řetězovka dne v prohlížeči', { skip: !chromium && 'Playwright není n
         await nextQuestion(tab, 2);
         assert.deepEqual(log.errors, []);
         assert.deepEqual(log.csp, []);
+        await context.close();
+    });
+
+    // Od chain-hotove.js FROM je řetěz dne předem sestavený v souboru měsíce (docs/sovicka/141-retezovka-zname-veci.md)
+    const READY_DAY = Hotove.FROM;
+    const readyFile = (part) => JSON.parse(fs.readFileSync(path.join(ROOT, Hotove.fileOf(part)), 'utf8'));
+    const readyNow = { now: new Date(`${READY_DAY}T12:00:00+01:00`) };
+    const seenIntro = { 'mudrlant.chain': JSON.stringify({ intro: true }) };
+    await t.test(`předem sestavený den (${READY_DAY}): řetěz ze souboru měsíce, celý se dohraje, nic se neskládá`, async () => {
+        const { context, tab, log } = await open(browser, seenIntro, readyNow);
+        await openChain(tab);
+        const expected = Hotove.read(readyFile(Hotove.partOf(READY_DAY)), READY_DAY);
+        for (let k = 1; k <= 7; k += 1) {
+            await nextQuestion(tab, k);
+            const question = expected.questions[k - 1];
+            const ask = await answers(tab);
+            assert.deepEqual([ask.text, ask.right], [question.text, question.options[question.answer].id], `${k}. článek`);
+            await fitsScreen(tab, `${READY_DAY}, ${k}. otázka`);
+            await choose(tab, ask.right);
+        }
+        await tab.waitForSelector('#chain-panel [data-action="chain-result"]', { timeout: 15000 });
+        await tab.click('#chain-panel [data-action="chain-result"]');
+        await tab.waitForSelector('#chain-result');
+        assert.equal((await store(tab)).days[READY_DAY].score, 28, 'celý řetěz');
+        const wanted = [Hotove.fileOf(Hotove.partOf(READY_DAY)), Hotove.fileOf(Hotove.nextPart(READY_DAY))];
+        assert.deepEqual(log.files.filter(file => file.includes('/data/retezovka')).sort(), wanted.map(file => `/${file}`).sort(), 'jen soubor měsíce a koncem měsíce i příští');
+        assert.deepEqual([log.errors, log.csp], [[], []]);
+        await context.close();
+    });
+
+    await t.test('předem sestavený den: nejdelší otázky, možnosti a vysvětlení se vejdou na 360×640 i 390×780', async () => {
+        // Řetěz složený z nejdelších otázek všech dnů (i ze Záchran, které se ptají na jinou věc)
+        const pool = [];
+        for (const name of fs.readdirSync(path.join(ROOT, 'data/retezovka'))) {
+            const file = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/retezovka', name), 'utf8'));
+            const chains = file.days ? Object.keys(file.days).map(day => Hotove.read(file, day)) : file.chains.map((text, i) => Hotove.readPractice(file, i));
+            for (const chain of chains) for (const question of chain.questions) pool.push(question, ...(question.rescue && question.rescue.options ? [{ ...question.rescue, k: question.k, domain: question.domain }] : []));
+        }
+        const choice = (question) => question.options.reduce((sum, option) => sum + option.name.length, 0);
+        const top = (size, n) => [...pool].sort((a, b) => size(b) - size(a)).slice(0, n);
+        const longest = [...new Set([...top(q => q.text.length + choice(q), 3), ...top(q => Math.max(...q.options.map(option => option.name.length)), 2), ...top(q => q.explain.length + q.text.length, 3)])].slice(0, 7);
+        assert.equal(longest.length, 7);
+        const chain = { start: longest[0].from, questions: longest.map((question, i) => ({ ...question, k: i + 1, from: { ...question.from, q: question.from.q || 'Q1' }, photo: undefined, rescue: null })) };
+        const part = Hotove.partOf(READY_DAY);
+        const files = { [`/${Hotove.fileOf(part)}`]: { ...readyFile(part), days: { [READY_DAY]: Hotove.encode(Hotove.pack(chain), part) } } };
+        for (const viewport of [{ width: 360, height: 640 }, { width: 390, height: 780 }]) {
+            const { context, tab, log } = await open(browser, seenIntro, { ...readyNow, viewport, files });
+            await openChain(tab);
+            for (let k = 1; k <= 7; k += 1) {
+                const what = `${viewport.width}×${viewport.height}, ${longest[k - 1].text}`;
+                await nextQuestion(tab, k);
+                await fitsScreen(tab, what);
+                await audit(tab, what);
+                await shot(tab, `retezovka-dlouha-${viewport.width}-${k}`);
+                await choose(tab, (await answers(tab)).right);
+                await tab.waitForSelector('#chain-panel [data-action="chain-next"], #chain-panel [data-action="chain-result"]', { timeout: 15000 });
+                await fitsScreen(tab, `${what}: vysvětlení`);
+                await shot(tab, `retezovka-dlouha-${viewport.width}-${k}-odpoved`);
+            }
+            assert.deepEqual([log.errors, log.csp], [[], []]);
+            await context.close();
+        }
+    });
+
+    await t.test('předem sestavený den bez staženého souboru: hláška a návrat, žádný jiný řetěz', async () => {
+        const part = Hotove.partOf(READY_DAY);
+        const { context, tab, log } = await open(browser, seenIntro, { ...readyNow, files: { [`/${Hotove.fileOf(part)}`]: null } });
+        await nav.dnesGame(tab, 'chain');
+        await tab.waitForFunction(() => { const toast = document.getElementById('toast'); return toast && /Řetězovku se teď nepodařilo načíst\. Zkus to za chvíli\./.test(toast.textContent); }, null, { timeout: 20000 });
+        assert.equal(await tab.$('#chain-screen'), null);
+        assert.equal(((await store(tab)) || {}).attempt || null, null, 'nic se nezačalo');
+        assert.deepEqual(log.errors, []);
         await context.close();
     });
 
