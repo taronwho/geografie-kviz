@@ -78,8 +78,9 @@ const opener = (browser, origin) => async ({ viewport = { width: 360, height: 64
         await tab.reload();
         await nav.waitForHome(tab);
         await nav.action(tab, 'nest-open');
-        if (place !== 'nest') await nav.action(tab, 'nest-switch', { to: place });
-        await tab.waitForSelector(`[data-nest-screen="${place}"] [data-nest-creature]`);
+        await tab.waitForSelector('[data-nest-screen]');
+        if (!(await tab.$(`[data-nest-screen="${place}"]`))) await nav.action(tab, 'nest-switch', { to: place });
+        await tab.waitForSelector(`[data-nest-screen="${place}"]`);
     };
     return { context, tab, problems, show };
 };
@@ -108,8 +109,15 @@ const look = (tab, sel) => tab.evaluate(async (query) => {
         const r = one.getBoundingClientRect();
         return r.width && getComputedStyle(one).visibility !== 'hidden' && r.left < b.right && r.right > b.left && r.top < b.bottom && r.bottom > b.top;
     }).map(one => one.dataset.action || one.className);
+    // Bublina je tak úzká, jak jde: o kousek užší by měla o řádek víc (jinak by u krátké druhé řádky zbylo prázdné místo)
+    const words = el.querySelector('.hn-prani-text');
+    const lines = () => { const range = document.createRange(); range.selectNodeContents(words); return new Set([...range.getClientRects()].map(r => Math.round(r.top / 6))).size; };
+    const [had, was] = [lines(), el.style.getPropertyValue('--hn-prani-w')];
+    el.style.setProperty('--hn-prani-w', `${parseFloat(getComputedStyle(el).width) - 12}px`);
+    const snug = lines() > had;
+    el.style.setProperty('--hn-prani-w', was);
     return {
-        covers, meets, stage: Math.round(s.height), visible: getComputedStyle(el).visibility === 'visible', cut: el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1,
+        covers, meets, snug, lines: had, stage: Math.round(s.height), visible: getComputedStyle(el).visibility === 'visible', cut: [...el.children].some(one => { const r = one.getBoundingClientRect(); return r.left < b.left || r.right > b.right || r.top < b.top || r.bottom > b.bottom || one.scrollWidth > one.clientWidth + 1; }),
         inside: b.left >= s.left && b.right <= s.right && b.top >= s.top && b.bottom <= s.bottom, side: /nahore/.test(el.className) ? 'nahore' : 'dole', mini: /mini/.test(el.className), tall: Math.round(b.height)
     };
 }, sel);
@@ -118,6 +126,7 @@ const assertFree = async (tab, label, sel = WISH) => {
     assert.ok(out.covers <= 30, `${label}: bublina nezakrývá tvora (${JSON.stringify(out)})`);
     assert.deepEqual(out.meets, [], `${label}: nic jí nestojí v cestě`);
     assert.ok(out.visible && out.inside && !out.cut && !out.mini, `${label}: celá ve scéně (${JSON.stringify(out)})`);
+    assert.ok(out.snug, `${label}: bublina není širší, než musí (${JSON.stringify(out)})`);
     return out;
 };
 const assertFits = async (tab, label) => {
@@ -276,7 +285,7 @@ test('Hnízdo oddíl 137: Přání dne', { skip: !chromium && 'Playwright není 
         assert.equal(Nest.balance(after).items.siska, Nest.balance(before).items.siska);
         assert.equal(Nest.balance(after).feathers, Nest.balance(before).feathers + 2);
         assert.equal(await chip(tab), purse + 2, 'počítadlo bez překreslení obrazovky');
-        assert.notDeepEqual(after.c.tvor, before.c.tvor, 'zapsalo se i hraní pro radost');
+        assert.equal(after.act[DAY].h, ((before.act || {})[DAY] || { h: 0 }).h + 1, 'zapsalo se i hraní pro radost');
         // Znovu: už bez přání
         await tab.waitForSelector(THANKS, { state: 'detached', timeout: 12000 });
         await tab.click('.hn-card[data-item="siska"]');

@@ -1,7 +1,8 @@
 // Výchova v prohlížeči (docs/sovicka/135-vychova-a-predmety.md, oddíl 135.6): štítky na kartách jídla a hraček a štítek nad tvorem po
 // krmení, věta Mudrlanta při prvním krmení, výchova v profilu (záložky O tvorovi a Duel), volba u tvorů, kteří vyrostli dřív (z profilu
-// a z okna Víc, postupně, na později, nechat všem), oznámení, že se výchova ustálila, jen jednou i po novém otevření. Všechno se vejde
-// bez posouvání na 360×640 a 390×780 světle i tmavě a slovo „tělo“ hráč nikde neuvidí. SHOTS_DIR = kam uložit snímky (vychova-*.png).
+// a z okna Víc, postupně, na později, nechat všem), Bylinka zapomnění (nový výběr u dospělého, oddíl 138), oznámení, že se výchova
+// ustálila, jen jednou i po novém otevření. Všechno se vejde bez posouvání na 360×640 a 390×780 světle i tmavě a slovo „tělo“ hráč
+// nikde neuvidí. SHOTS_DIR = kam uložit snímky (vychova-*.png).
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -235,6 +236,46 @@ test('Hnízdo oddíl 135: výchova', { skip: !chromium && 'Playwright není nain
             await tab.click('[data-action="nest-menu"]');
             await tab.waitForSelector(`${DLG} [data-nest-menu]`);
             assert.equal(await tab.$(`${DLG} [data-menu="vychova"]`), null, 'nikdo nečeká, řádek zmizí');
+            assert.deepEqual(problems, []);
+            await context.close();
+        });
+
+        await t.test(`Bylinka zapomnění: výchova dospělého znovu (${label})`, async () => {
+            const VY = { t: 'h', s: 'p', o: 'ts' };
+            const state = seeded({ tvor: baby(), stary: adult('ptakopysk', LONG, { vy: VY }), druhy: adult('dracek', 'Bob', { at: 3, vy: VY }) }, { items: { ...ITEMS, [Nest.FORGET_ITEM]: 1 } });
+            const { context, tab, problems } = await open({ state, ...size });
+            await openProfile(tab, 'stary', 'd');
+            assert.match(await read(tab, `${DLG} [data-vychova-herb]`), /^S Bylinkou zapomnění to jde vybrat znovu\. ?Změnit$/);
+            await tab.waitForSelector(`${DLG} [data-duel-tab] .dk-alb`, { timeout: 30000 });
+            await assertGood(tab, `${label}: profil s Bylinkou`);
+            await shot(tab, `bylinka-profil-${sfx}`);
+            await tab.click(`${DLG} [data-vychova-forget]`);
+            await tab.waitForSelector(`${DLG} [data-vychova-choice="stary"]`);
+            assert.deepEqual(await pressed(tab, '[data-vychova-pick]'), ['t:h', 's:p']);
+            assert.equal(await read(tab, `${DLG} [data-vychova-herb-text]`), 'Bylinka se spotřebuje, až volbu potvrdíš.');
+            assert.equal(await tab.$(`${DLG} [data-vychova-forever]`), null);
+            await assertGood(tab, `${label}: okno Bylinky`);
+            await shot(tab, `bylinka-${sfx}`);
+            // Zpět i Nechat, jak to je: nic se nespotřebuje
+            await tab.goBack();
+            await tab.waitForSelector(`${DLG} [data-nest-profile="stary"][data-tab="d"]`);
+            await tab.click(`${DLG} [data-vychova-forget]`);
+            await tab.click(`${DLG} [data-vychova-later]`);
+            await tab.waitForSelector(`${DLG} [data-nest-profile="stary"][data-tab="d"]`);
+            await tab.click(`${DLG} [data-vychova-forget]`);
+            // Totéž, co už umí: okno zůstane a řekne proč
+            await tab.click(`${DLG} [data-vychova-yes]`);
+            assert.match(await read(tab, `${DLG} [data-vychova-herb-text]`), /^Tohle už umí\. Vyber něco jiného, nebo si Bylinku nech\.$/);
+            await assertGood(tab, `${label}: stejná volba`);
+            const have = async () => { const s = Nest.parse(await nestOf(tab)); return [Nest.balance(s).items[Nest.FORGET_ITEM] || 0, s.c.stary.vy]; };
+            assert.deepEqual(await have(), [1, VY]);
+            await tab.click(`${DLG} [data-vychova-pick="t:a"]`);
+            await tab.click(`${DLG} [data-vychova-pick="s:l"]`);
+            await tab.click(`${DLG} [data-vychova-yes]`);
+            await tab.waitForSelector(`${DLG} [data-nest-profile="stary"][data-tab="d"]`);
+            assert.deepEqual(await have(), [0, { t: 'a', s: 'l', n: 1, o: 'ts' }]);
+            assert.match(await read(tab, `${DLG} [data-duel-sources]`), /Posílený útok: .*Schopnost Lov: /);
+            assert.equal(await tab.$(`${DLG} [data-vychova-forget]`), null, 'bez Bylinky tlačítko není');
             assert.deepEqual(problems, []);
             await context.close();
         });

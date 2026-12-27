@@ -169,12 +169,14 @@
         // Nejužší bublina, která má pořád stejně řádků: řádky jsou vyrovnané a bublina nezabírá víc scény, než musí
         const measure = (box) => (limit) => {
             const set = (w) => box.style.setProperty('--hn-prani-w', `${Math.floor(w)}px`);
+            // Šířka v desetinách nahoru: zaokrouhlená dolů by jednořádkovou větu zalomila
+            const wide = () => Math.ceil(parseFloat(root.getComputedStyle(box).width));
             set(limit);
             const h = box.offsetHeight;
-            let w = box.offsetWidth;
+            let w = wide();
             for (let next = w - 8; next >= 110; next -= 8) { set(next); if (box.offsetHeight > h) break; w = next; }
             set(w);
-            return { w: box.offsetWidth, h: box.offsetHeight };
+            return { w: wide(), h: box.offsetHeight };
         };
         // Rozvrhne bublinu do scény. builds = funkce, které ji postaví (první, která se vejde, vyhrává)
         const settle = (stage, builds, key) => {

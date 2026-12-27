@@ -62,6 +62,8 @@ Dvanáct nálezů, které nejdou koupit: trilobit, jantar s muškou, římská m
 
 Dospělý tvor s hotovou výchovou si ji vybere znovu, útok nebo výdrž i schopnost. **Spotřebuje se až s hotovou volbou.** Kdo okno zavře, o nic nepřijde: Bylinka zůstane v zásobě a tvor umí, co uměl. Stejnou volbu, jakou už má, hra nevezme, aby ji nikdo neutratil omylem.
 
+**Na obrazovce** (`nest-vychova-ui.js`): na záložce Duel v profilu dospělého přibude pod výchovou řádek „S Bylinkou zapomnění to jde vybrat znovu.“ a tlačítko **Změnit**, jen když ji hráč má. Na Burze a bez Bylinky tam není. Otevře se stejné okno jako u volby v oddílu 135.6, jen pro toho jednoho tvora. Předvybrané je, co umí teď, a má to značku „teď“. Místo „Volba je napořád.“ tam stojí „Bylinka se spotřebuje, až volbu potvrdíš.“ Když hráč potvrdí totéž, okno zůstane otevřené, řekne proč a Bylinka zůstane.
+
 - `Nest.forgetInfo(state, id)` → `null` (nedospělý, vzpomínka, výchova ještě není hotová), jinak `{ t, s, n, have }`: co umí teď, kolikrát se už vybíralo znovu a kolik Bylinek hráč má.
 - `Nest.forgetVychova(state, id, { t, s })` → `{ ok, state, id }` nebo `{ ok: false, reason }`. Zapíše `c.vy.n + 1`.
 - Dvě zařízení: vyšší `n` vyhraje. Při stejném `n` a různé volbě platí na obou jedna z nich celá, nikdy směs.
@@ -73,4 +75,4 @@ Dospělý tvor s hotovou výchovou si ji vybere znovu, útok nebo výdrž i scho
 
 ### Testy
 
-`tests/nest-predmety.test.js`, `tests/nest-nalezy.test.js`, `tests/e2e-nest-predmety.test.js`. Dokud nejsou obrázky, hlásí chybějící soubory `tests/nest.test.js`, `tests/nest-novinky.test.js` a `tests/nest-predem.test.js`.
+`tests/nest-predmety.test.js`, `tests/nest-nalezy.test.js`, `tests/e2e-nest-predmety.test.js`, tlačítko a okno Bylinky `tests/nest-vychova-ui.test.js` a `tests/e2e-vychova.test.js`. Dokud nejsou obrázky, hlásí chybějící soubory `tests/nest.test.js`, `tests/nest-novinky.test.js` a `tests/nest-predem.test.js`.

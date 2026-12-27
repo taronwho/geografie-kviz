@@ -1,4 +1,4 @@
-## 137. Přání dne: logika a texty (27. 12. 2026, obrazovka se zapojí zvlášť)
+## 137. Přání dne (27. 12. 2026, čeká na dva obrázky)
 
 Uživatel schválil Přání dne z oddílu 135.4 podle tohoto příkladu: „Pírko má dnes v bublině: Dnes bych si chtěla hrát s papírovým drakem. Pohrát si s ní potřebuješ tak jako tak. Když k tomu použiješ draka, přání je splněné, Pírko se zaraduje a ty dostaneš 2 peříčka.“
 
@@ -50,4 +50,22 @@ Není to totéž co „tři přání“ z oddílu 119. Tam si hráč vybírá tv
 - **Pozor u opakovaného hraní:** `Nest.care` s `repeat: true` dosud vracel nezměněný stav a obrazovka ho neukládala. Když vrátí `prani`, musí se `result.state` uložit a další zápis (`Nest.note`) navázat na něj.
 - Přání vybírá `Nest.settle`, obrazovka nic nezakládá.
 
-Testy: `tests/nest-prani-dne.test.js`.
+### Na obrazovce (`nest-prani-dne-ui.js`)
+
+- **Bublina tvora ve scéně**, jen tam, kde tvor bydlí. Na jiných místech o přání nic neupozorňuje. U věci, která mezitím došla, stojí pod přáním i vysvětlení (když se obojí nevejde, jen vysvětlení s obrázkem věci), u propadlého přání jen vysvětlení. Splněné přání bublinu nemá.
+- **Kam si sedne:** pod tvora nad tlačítka scény, a když tam sahají jeho nohy nebo ocas, nad hlavu. Místo se počítá z obrázku tvora ve zmenšené masce (průhledné okraje se nepočítají, co schová přední okraj pelíšku, taky ne), z cedulek míst, štítků a rodiče na návštěvě. Tvora tedy nezakryje a scéna je stejně vysoká jako bez přání. Bublina je nejužší, jaká má pořád stejně řádků. Když se nevejde nikam (hodně nízké okno), zbude kulatá ikona a přání řekne hláška po klepnutí.
+- **Klepnutí:**
+
+| Přání | Co se stane |
+|---|---|
+| jídlo, hračka | Otevře se záložka Nakrmit nebo Pohrát. Vytoužená věc je v ní první a má růžový okraj, i když hráč na bublinu neklepl. Koupi nic nenabízí. |
+| procházka, pohádka | Okno s příběhem, poděkováním a peříčky. Přání je tím splněné. |
+| mazlení | Totéž jako klepnutí na tvora. Splní ho i pohlazení bez bubliny. |
+| fotka | Otevře se Foťák. Přání splní hotová fotka toho, kdo si ji přál, i když hráč fotil tlačítkem ve scéně. |
+| propadlé | Bublina se do konce návštěvy schová. |
+
+- **Poděkování** s „+2“ je ve stejné bublině, přijde po animaci péče, zmizí samo a nejde na něj klepnout. Doba čtení běží, jen když je vidět (ne pod oknem Nález nebo Fotka).
+- **Kdo mluví první:** Mudrlant a věta „Pamatuju si“ jsou nahoře ve scéně. Bublina nad hlavou se pod nimi na chvíli schová a pak se vrátí. Poděkování naopak dokončí tvor a Mudrlant (třeba „Na dnes je vše hotovo“) i štítek výchovy počkají.
+- Obrázky procházky a pohádky jsou `icons/hnizdo/predmet-prochazka.webp` a `predmet-pohadka.webp`. Dokud nejsou, ukáže se místo nich ikona (stopy, kniha).
+
+Testy: `tests/nest-prani-dne.test.js`, `tests/nest-prani-dne-ui.test.js`, `tests/e2e-nest-prani-dne.test.js`.
