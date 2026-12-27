@@ -181,7 +181,7 @@
     };
     // Potvrzení, že si všichni zbylí nechají, co mají teď
     const allHtml = (n, counts, h) => `<div data-vychova-all-ask class="flex flex-col gap-3">
-            <p class="hn-ink text-[14.5px] font-bold leading-snug">${esc(glue(`Kdo zbývá, nechá si, co má teď: výdrž a schopnost podle povahy. Týká se to ${plural(n, 'tvora', 'tvorů', 'tvorů')}.`))}</p>
+            <p class="hn-ink text-[14.5px] font-bold leading-snug">${esc(glue(`${n === 1 ? 'Poslední tvor si nechá' : n < 5 ? `Zbylí ${n} tvorové si nechají` : `Zbylých ${n} tvorů si nechá`}, co ${n > 1 && n < 5 ? 'mají' : 'má'} teď: výdrž a schopnost podle povahy.`))}</p>
             <div class="flex flex-wrap gap-1.5">${[...BODIES, ...SKILLS].filter(k => counts[k]).map(k => `<span class="hn-panel vy-${k} flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[13px] font-black">${icon(k)}${esc(infoOf(k).name)} <span class="tabular-nums">${counts[k]}×</span></span>`).join('')}</div>
             <p class="hn-ink flex items-center gap-1.5 text-[13px] font-black leading-snug"><i data-lucide="lock" class="hn-accent h-4 w-4 shrink-0" aria-hidden="true"></i>Je to napořád, později už to nezměníš.</p>
             <button type="button" data-vychova-all-yes class="${h.BTN} w-full">Ano, nechat všem</button>

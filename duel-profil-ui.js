@@ -46,6 +46,9 @@
     // Výchova tvora ze stavu Hnízda, jaká v duelu platí teď ({ t, s }, prázdné = ještě nic). Karta ze Sbírky a vejce ji nemají
     const raisedOf = (state, id) => { const c = state && state.c ? state.c[id] : null; return c && c.hatched ? Nest.duelVychova(c, id) : null; };
 
+    // Rub zvětšené karty má místo jen na jména, co výchova dělá, říká záložka Duel a vysvětlení pod lupou
+    const raisedLine = (raised) => { const has = raised ? [raised.t && Nest.BODY_INFO[raised.t].strong, raised.s && `schopnost ${Nest.SKILL_INFO[raised.s].name}`].filter(Boolean) : []; return has.length ? `Výchova: ${has.join(' a ')}.` : ''; };
+
     // --- Kousky ---
     // Lov podle skupin krátce: na koho útočí silněji a proti komu se hůř brání. Bezobratlí a ptáci se loví navzájem, proto je v řádku
     // vždy i směr (útok na, obrana proti), jinak by byl tvor „silnější i slabší proti ptákům“
@@ -82,7 +85,7 @@
             <span class="dp-top"><span class="dp-card">${Karta.face(card)}</span><span class="dp-facts">${Karta.statsHtml(card)}${groupHtml(card)}</span></span>
             <span class="dp-back-text">${esc(Texty.short(card))}</span>
             <span class="dp-back-vs">${versusHtml(card)}</span>
-            <span class="dp-back-src">${esc(card.src === 'sbirka' ? 'Karta ze Sbírky má v duelu základní sílu svého druhu.' : sources(card, raised).slice(1).map(row => `${row.label}: ${row.text}.`).join(' ') || 'Výchova se v duelu projeví, až tvor vyroste.')}</span>
+            <span class="dp-back-src">${esc(card.src === 'sbirka' ? 'Karta ze Sbírky má v duelu základní sílu svého druhu.' : raisedLine(raised) || 'Výchova se v duelu projeví, až tvor vyroste.')}</span>
         </span>`).replace(/<(\/?)p\b/g, '<$1span').replace(/<(\/?)div\b/g, '<$1span');
 
     // --- Řádky jinde v Hnízdě ---

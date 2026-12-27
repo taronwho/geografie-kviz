@@ -1523,7 +1523,7 @@
                     ${duelRow && prani.menuHtml() ? `<div class="flex gap-1.5"><div class="min-w-0 flex-1">${duelRow}</div>${prani.menuHtml()}</div>` : duelRow || prani.menuHtml(true)}
                     ${move ? row(`data-menu="move" data-to="${move.to}"`, '<span class="hn-disc flex h-10 w-10 shrink-0 items-center justify-center rounded-full"><i data-lucide="house" class="h-5 w-5"></i></span>', esc(move.title), esc(move.text)) : ''}
                     ${vychovaRow}
-                    <p data-menu-profile class="hn-ink-2 flex items-start gap-1.5 px-1 text-[11.5px] font-semibold leading-snug"><i data-lucide="info" class="hn-accent mt-0.5 h-3.5 w-3.5 shrink-0"></i><span>Jméno, schopnosti a karty tvora najdeš v jeho profilu. Klepni na jméno nad obrázkem.</span></p>
+                    <p data-menu-profile class="${vychovaRow ? 'hn-pf-hide-short ' : ''}hn-ink-2 flex items-start gap-1.5 px-1 text-[11.5px] font-semibold leading-snug"><i data-lucide="info" class="hn-accent mt-0.5 h-3.5 w-3.5 shrink-0"></i><span>Jméno, schopnosti a karty tvora najdeš v jeho profilu. Klepni na jméno nad obrázkem.</span></p>
                     ${devMode ? `<div data-nest-dev-row class="rounded-2xl border-2 border-dashed border-amber-400/70 p-1">${row('data-menu="dev"', '<span class="flex h-10 w-10 items-center justify-center rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200"><i data-lucide="settings-2" class="h-5 w-5"></i></span>', 'Vývojář', 'Vejce, fáze, barvy, karty, čas a předměty na zkoušku')}</div>` : ''}
                 </div>`, (event) => {
                 const button = event.target.closest('[data-menu]');

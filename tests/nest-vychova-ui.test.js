@@ -196,7 +196,7 @@ test('volba: nechat na později nic nezapíše, nechat všem zapíše, co mají 
     const before = Object.fromEntries(Object.keys(h.state.c).map(id => [id, Nest.vychovaOf(h.state.c[id], id)]));
     h.tap('[data-vychova-all]');
     const ask = plain(h.last().html);
-    assert.match(ask, /výdrž a schopnost podle povahy\. Týká se to 30 tvorů\./);
+    assert.match(ask, /Zbylých 30 tvorů si nechá, co má teď: výdrž a schopnost podle povahy\./);
     assert.match(ask, /Výdrž 30×/);
     assert.match(ask, /napořád/);
     assert.equal(h.log.saves, 0, 'samotné klepnutí nic nezapíše');

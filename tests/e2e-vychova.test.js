@@ -53,7 +53,7 @@ const seeded = (c, { nap = {}, items = ITEMS, raw = false } = {}) => {
     return s;
 };
 
-const opener = (browser, origin) => async ({ state, viewport = { width: 360, height: 640 }, colorScheme = 'light', reducedMotion = 'reduce' }) => {
+const opener = (browser, origin) => async ({ state, viewport = { width: 360, height: 640 }, colorScheme = 'light', reducedMotion = 'reduce', ready = '[data-nest-inv]' }) => {
     const context = await browser.newContext({ serviceWorkers: 'block', viewport, colorScheme, reducedMotion, deviceScaleFactor: SHOTS ? 2 : 1 });
     await context.addInitScript(([nest, now]) => {
         window.MUDRLANT_NUMERIC_RATE = 0;
@@ -77,7 +77,7 @@ const opener = (browser, origin) => async ({ state, viewport = { width: 360, hei
     await tab.goto(`${origin}/`);
     await nav.waitForHome(tab);
     await nav.action(tab, 'nest-open');
-    await tab.waitForSelector('[data-nest-screen="nest"] [data-nest-inv]');
+    await tab.waitForSelector(`[data-nest-screen="nest"] ${ready}`);
     return { context, tab, problems };
 };
 
@@ -220,7 +220,7 @@ test('Hnízdo oddíl 135: výchova', { skip: !chromium && 'Playwright není nain
             await tab.click(`${DLG} [data-menu="vychova"]`);
             await tab.click(`${DLG} [data-vychova-all]`);
             await tab.waitForSelector(`${DLG} [data-vychova-all-ask]`);
-            assert.match(await read(tab, `${DLG} [data-vychova-all-ask]`), /Týká se to 29 tvorů\..*Výdrž 29×.*Je to napořád/);
+            assert.match(await read(tab, `${DLG} [data-vychova-all-ask]`), /^Zbylých 29 tvorů si nechá, co má teď: .*Výdrž 29×.*Je to napořád/);
             await assertGood(tab, `${label}: nechat všem`);
             await shot(tab, `vsem-${sfx}`);
             assert.equal(Object.values((await nestOf(tab)).c).filter(c => c.vy).length, 1, 'bez potvrzení se nic nezapíše');
@@ -302,7 +302,8 @@ test('Hnízdo oddíl 135: výchova', { skip: !chromium && 'Playwright není nain
 
     await t.test('oznámení v okně dospělosti: útok nebo výdrž i schopnost najednou, jen jednou', async () => {
         const grown = baby({ gn: 70, got: ago(80), hatched: ago(73), vc: { [ago(3)]: 'ar', [ago(2)]: 'as', [ago(1)]: 'as' } });
-        const { context, tab, problems } = await open({ state: seeded({ tvor: grown }, { raw: true }) });
+        // Dospělý v hnízdě nemá pole s věcmi, proto se čeká na obraz hnízda
+        const { context, tab, problems } = await open({ state: seeded({ tvor: grown }, { raw: true }), ready: '[data-nest-stage]' });
         await tab.waitForSelector(DLG, { timeout: 15000 });
         let said = '';
         // Karty se odhalují klepnutím, oznámení je v textu okna nebo pod otočenou kartou

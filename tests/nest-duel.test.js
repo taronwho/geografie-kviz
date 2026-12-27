@@ -98,7 +98,7 @@ test('duelová strana karty v albu: jen prvky, které smí být v kartě, karta 
     assert.doesNotMatch(own, /<(p|div)\b| style=/, 'karta je v prvku span');
     assert.equal((own.match(/<span/g) || []).length, (own.match(/<\/span>/g) || []).length, 'prvky jsou uzavřené');
     assert.match(plain(own), /^Pírko, Holub/);
-    assert.match(plain(Profil.backHtml(Profil.ofCreature(S, 'ptak', DAY), Profil.raisedOf(S, 'ptak'))), /Posílená výdrž: o 1 vyšší.*\. Schopnost \S+: .*\.$/);
+    assert.match(plain(Profil.backHtml(Profil.ofCreature(S, 'ptak', DAY), Profil.raisedOf(S, 'ptak'))), / Výchova: posílená výdrž a schopnost \S+\.$/);
     assert.match(plain(Profil.backHtml(Profil.ofCreature(S, 'mlade', DAY), Profil.raisedOf(S, 'mlade'))), /až tvor vyroste\.$/, 'mládě do duelu ještě výchovu nemá');
     const state = { ...S, sb: { 'kr:abc:list': { sp: 'kalous', s: 'list', d: ago(3) } } };
     const card = Profil.ofCollection(state, 'kr:abc:list', DAY);
