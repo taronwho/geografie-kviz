@@ -1,5 +1,8 @@
 ## 54. Víkendový kvíz: užší okruh tématu víkendu, jeden pokus a pořadí (15. 12. 2026, blok 73, schéma 73)
 
+Od pátku 1. 1. 2027 platí nové okruhy, výběr, druhy otázek a vzhled z oddílu 148 (`148-vikendovy-kviz-zname-veci.md`). Okruh, Otázky a Druhy
+otázek níž popisují víkendy 18. 12. a 25. 12. 2026.
+
 Přání hráče: o tematickém víkendu (dvojnásobek XP za otázky z tématu víkendu, `weekend.js`) ještě kvíz, který se drží užšího
 okruhu toho tématu. U zeměpisu třeba jen města nebo jen státy, u architektury hrady a zámky. Z dotazníku: jen o tematickém víkendu,
 jeden pokus s pořadím hráčů, 10 otázek, XP za dohrání a bez chyby, něco do Hnízda a odznaky.
