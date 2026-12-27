@@ -81,6 +81,9 @@
     const lanternsText = (n) => count(n, 'lucernu', 'lucerny', 'luceren');
     const higher = (n) => `o ${Math.abs(n)} ${n > 0 ? 'vyšší' : 'nižší'}`;
 
+    // Naučená schopnost z Hnízda (oddíl 136): události nesou why = 'umi-' a písmeno schopnosti
+    const LEARNED = /^umi-(\w)$/;
+
     // --- Popisky změn u cíle: text je číslo se slovem nad cílem, say celá část věty do záznamu, stejnými slovy jako na kartách (85.31) ---
     const drawn = (side, n) => `${side ? 'soupeř si bere' : 'bereš si'} ${Texty.karty(n)} z balíčku`;
     const linesFor = (e, id) => {
@@ -106,7 +109,8 @@
             }];
         }
         if (e.type === 'heal') return [{ text: `+${Texty.vydrze(e.n)}`, sub: e.over ? 'bonus za odpověď' : '', tone: 'heal', art: 'efekt-leceni', say: e.over ? `má výdrž ${higher(e.n)}` : `${past(sex, 'získal')} zpět ${Texty.vydrze(e.n)}` }];
-        const earned = e.why === 'vedeni' ? { sub: 'bonus za odpověď' } : {};
+        const earned = e.why === 'vedeni' || LEARNED.test(e.why || '') ? { sub: 'bonus za odpověď' } : {};
+        if (e.type === 'rush') return [{ text: 'Smí hned útočit', ...earned, tone: 'buff', say: 'smí hned zaútočit' }];
         if (e.type === 'buff') return [e.a ? { text: `${signed(e.a)} útok`, ...(e.h ? {} : earned), tone: e.a > 0 ? 'buff' : 'down', say: `má útok ${higher(e.a)}` } : null, e.h ? { text: `${e.h > 0 ? '+' : '−'}${Texty.vydrze(Math.abs(e.h))}`, ...earned, tone: e.h > 0 ? 'buff' : 'down', say: `má výdrž ${higher(e.h)}` } : null].filter(Boolean);
         if (e.type === 'freeze') return [{ text: 'Nesmí útočit', sub: 'v příštím tahu', tone: 'sleep', art: 'efekt-dym', say: 'nesmí v příštím tahu útočit' }];
         if (e.type === 'stealth') return [{ text: adj('Skryt'), tone: 'shield', say: `je znovu ${adj('skryt')}` }];
@@ -138,6 +142,9 @@
     // Na konci tahu končí jen posila za správnou odpověď: žádná karta tvory neposílila, stačí krátce ukázat čísla
     const onlyAnswer = (st, side) => Boolean(st.od && st.p[side].correct && st.p[side].board.every(c => !c.tmp || c.tmp === st.od.atk));
 
+    // Číselný bonus za správnou odpověď slovy: „výdrž o 1 vyšší“
+    const bonusText = (step) => step.changes.map(x => (x.hero ? `${heroName(x.side)} ${sayAll(x.lines)}` : sayAll(x.lines).replace(/^má /, ''))).join(', ');
+
     // --- Události → kroky ---
     // before = stav před akcí, events a frames z Duel.apply(…, { trace: true }) (events smí být zkrácené přes eventsFor), after = nový stav
     const plan = ({ before, events, frames, after }) => {
@@ -166,6 +173,16 @@
         };
         const idAt = (st, u) => { const x = onBoard(st, u); return x ? x.c.id : ''; };
         const ability = (e, frame) => {
+            // Naučená schopnost patří ke stejné odpovědi jako číselný bonus téhož tvora: jeden krok s jedním popiskem. said = číselný bonus
+            const learned = LEARNED.exec(e.why || '');
+            if (learned) {
+                if (cur && cur.type === 'vedeni' && cur.u === e.by && cur.sk === learned[1]) return;
+                if (!(cur && cur.type === 'vedeni' && cur.u === e.by)) open('vedeni', { u: e.by, side: (onBoard(frame, e.by) || { side: e.side }).side, card: (onBoard(frame, e.by) || onBoard(last, e.by) || {}).c || null });
+                cur.said = bonusText(cur);
+                cur.sk = learned[1];
+                cur.alone = e.type === 'buff' && e.u === e.by;
+                return;
+            }
             if (cur && cur.type === 'schopnost' && cur.u === e.by && cur.why === (e.why || '')) return;
             const owner = onBoard(frame, e.by) || onBoard(cur ? cur.to : last, e.by);
             open('schopnost', { u: e.by, why: e.why || '', side: owner ? owner.side : e.side, card: owner ? { ...owner.c } : null });
@@ -217,7 +234,7 @@
                     return;
                 default:
             }
-            if (!['hit', 'heal', 'buff', 'freeze', 'stealth', 'stealth-off', 'feign', 'again', 'miss', 'return', 'mana-bonus', 'mana-next', 'secret-open'].includes(e.type)) return;
+            if (!['hit', 'heal', 'buff', 'freeze', 'rush', 'stealth', 'stealth-off', 'feign', 'again', 'miss', 'return', 'mana-bonus', 'mana-next', 'secret-open'].includes(e.type)) return;
             // Zraněný Puštík bělavý vrací úder už s větším útokem a Škrcení platí hned: patří do stejného úderu
             if (cur && cur.type === 'uder' && ['enrage', 'skrceni'].includes(e.why)) { change(e, known()); settle(); return; }
             // Správná odpověď posílí naráz všechny tvory na poli
@@ -264,7 +281,11 @@
         if (!id) return { name: '', text: '' };
         const foe = step.side === 1;
         const name = Karta.nameOf(id);
-        if (step.type === 'vedeni') return { name, text: `Bonus za správnou odpověď: ${step.changes.map(x => `${x.hero ? `${heroName(x.side)} ` : ''}${x.hero ? sayAll(x.lines) : sayAll(x.lines).replace(/^má /, '')}`).join(', ') || 'platí'}.` };
+        if (step.type === 'vedeni') {
+            const learned = step.sk && Texty.skillDone(step.sk, id, foe, step.alone);
+            const said = learned ? step.said : bonusText(step) || 'platí';
+            return { name, text: [said && `Bonus za správnou odpověď: ${said}.`, learned && `${learned.name}${said ? '' : ' za správnou odpověď'}: ${learned.text}.`].filter(Boolean).join(' ') };
+        }
         if (step.type === 'lihnuti') return { name, text: `${past(sexOf(id), 'Vylíhl')} se z ${foe ? 'vejce soupeře' : 'tvého vejce'}.` };
         if (step.type === 'schopnost' && Texty.TRAITS[step.why]) return { name, text: Texty.say(Texty.TRAITS[step.why].s, id, foe) };
         return { name, text: Karta.lineOf({ id, kw: [] }, { foe }) };
@@ -325,7 +346,7 @@
         if (step.type === 'mireni') { const x = creatureIn(step, step.u); return x ? `${Karta.cap(subject(step.side, x.c.id))} ${past(sexOf(x.c.id), 'zaútočil')} na ${targetText(step, step.side, step.target)}${step.target === 'hero' && step.to.od && !x.c.op ? ` a ${past(sexOf(x.c.id), 'odkryl')} se` : ''}` : ''; }
         if (step.type === 'uder') return `${step.moved ? `Útok místo hrdiny zasáhl ${targetText(step, step.side, step.target)}` : 'Útok pokračuje'}. ${changes ? Karta.cap(changes) : 'Nikdo neztratil výdrž'}. ${defeatText(step, attack)}`.trim();
         if (step.type === 'schopnost') return id ? `${Karta.cap(subject(step.side, id))} ${past(sexOf(id), 'použil')} svou schopnost${tail}` : '';
-        if (step.type === 'vedeni') return `${foe ? `${who.name} má` : 'Máš'} bonus za správnou odpověď${tail}`;
+        if (step.type === 'vedeni') return `${foe ? `${who.name} má` : 'Máš'} bonus za správnou odpověď${step.sk && id ? `, ${Karta.nameOf(id)} ${past(sexOf(id), 'použil')} schopnost ${Texty.skillDone(step.sk, id, foe).name}` : ''}${tail}`;
         if (step.type === 'lest') return `Spustila se ${foe ? 'soupeřova' : 'tvoje'} Lest ${Karta.nameOf(id)}${step.stops ? `. Karta ${Karta.nameOf(step.stops)} nemá žádný účinek.` : tail}`;
         if (step.type === 'prostredi') return `Působí Prostředí ${Karta.nameOf(id)}${tail}`;
         // „Hrdina soupeře za ni ztratil 2 výdrže.“ Když padli oba, přijdou o výdrž oba hrdinové
@@ -379,7 +400,7 @@
             // Líhnutí v pásu: vejce → tvor, který z něj vyšel
             const actor = main === 'lihnuti' ? { id: step.egg } : step.type === 'karta' && step.kind === 'lest' && step.side === 1 ? { lest: 1 } : step.card && step.card.id ? face(step.card) : null;
             const first = step.changes.find(x => x.key[0] === 't' && x.u !== step.u) || step.changes.find(x => x.hero);
-            const target = main === 'lihnuti' ? face(step.card) : step.type === 'karta' ? faceOf(step, step.target) : ['schopnost', 'lest', 'prostredi'].includes(step.type) && first ? (first.hero ? { hero: first.side } : faceOf(step, first.u)) : null;
+            const target = main === 'lihnuti' ? face(step.card) : step.type === 'karta' ? faceOf(step, step.target) : ['schopnost', 'vedeni', 'lest', 'prostredi'].includes(step.type) && first ? (first.hero ? { hero: first.side } : faceOf(step, first.u)) : null;
             add(main, main === 'text' ? null : actor, target, `${text}${dead}`);
         }
         if (hit && !/\.$/.test(hit.s)) hit.s += '.';

@@ -102,7 +102,7 @@
 
     // Čísla karty: tvor na poli má skutečný útok (atk = Duel.rules.atkOf) a výdrž, karta v balíčku čísla z enginu. Vejce má jen výdrž
     const numbersOf = (card) => {
-        const base = isCreature(card.id) || isEgg(card) ? Duel.creatureStats(card.card || { id: card.id, own: card.own, st: card.st }) : null;
+        const base = isCreature(card.id) || isEgg(card) ? Duel.creatureStats(card.card || { id: card.id, own: card.own, st: card.st, vy: card.vy, sk: card.sk }) : null;
         if (!base) return null;
         const onBoard = Number.isFinite(card.a) && Number.isFinite(card.h);
         const a = Number.isFinite(card.atk) ? card.atk : onBoard ? card.a : base.a;
@@ -174,7 +174,7 @@
     const titleOf = (id) => { const [short, full] = [nameOf(id), fullNameOf(id)]; return full === short ? { title: short, latin: '' } : full.startsWith(`${short} `) || id === 'salamandra' ? { title: full, latin: '' } : { title: short, latin: full }; };
     // Velká karta: tvor = celá karta z alba bez symbolů (otáčí ji Alba.zoom, viz mountDetail), vedle ní cena, útok, výdrž, vzácnost
     // a skupina, pod ní bloky s vysvětlením. Ostatní karty stejně, jen ve svém rámečku
-    const merge = (card) => { const own = card.card || card; return { ...own, ...card, name: own.name, look: own.look, alb: own.alb, ref: own.ref, src: own.src, st: own.st, own: own.own, phase: own.phase }; };
+    const merge = (card) => { const own = card.card || card; return { ...own, ...card, name: own.name, look: own.look, alb: own.alb, ref: own.ref, src: own.src, st: own.st, own: own.own, vy: own.vy, sk: own.sk, phase: own.phase }; };
     const statHtml = (icon, value, label, cls, tone = '') => `<div class="${cls}${tone ? ` dk-${tone}` : ''}">${img(`${ART}/${icon}.webp`)}<b>${value}</b><span>${label}</span></div>`;
     const statsHtml = (card) => {
         const n = numbersOf(card);
@@ -195,7 +195,7 @@
             ? `<div class="dk-zoom" data-dk-zoom data-tier="${esc(Alba.tierOf(card))}">${url ? img(url, 'dk-alb') : `<span class="dk-win">${windowHtml(card)}</span>`}</div>${card.src === 'pujcena' && !foe ? '<span class="dk-stamp">půjčená</span>' : ''}`
             : face(card, { plain: true, cracks: Boolean(eggTime(card) && eggTime(card).ripe) });
         const blocks = Texty.blocks(card, { foe });
-        // Délka textu rozhoduje o zhuštění na nízkém displeji: dlouhé (long) a nejdelší (max, hlavně vlastní tvor se třemi hvězdičkami)
+        // Délka textu rozhoduje o zhuštění na nízkém displeji: dlouhé (long) a nejdelší (max, hlavně vlastní tvor s výchovou z Hnízda)
         const size = blocks.flatMap(b => b.rows).reduce((sum, row) => sum + row.text.length + 40, blocks.length * 60);
         return `<div class="du-detail${size > 620 ? ' du-detail-long' : ''}${size > 800 ? ' du-detail-max' : ''}" data-duel-detail="${esc(card.id)}">
             <div class="du-detail-top"><div class="du-detail-card">${picture}</div>

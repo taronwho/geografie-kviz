@@ -70,6 +70,9 @@
         if (error) return '';
         const lost = events.filter(e => e.type === 'fatigue' && e.side === ME).reduce((n, e) => n + e.n, 0);
         if (lost) return `V balíčku nemáš dost karet, tvůj hrdina ztratí ${Texty.vydrze(lost)}.`;
+        // Naučená schopnost (oddíl 136), která po správné odpovědi nemá cíl: na poli soupeře není žádný tvor, nebo jen skrytí a spící
+        const learned = kind === 'tvor' && state.p[ME].correct && Duel.skillOf(card) && !Duel.swapOf(card) && !events.some(e => e.why === `umi-${card.sk}`) ? Texty.skillDone(card.sk, card.id, false) : null;
+        if (learned) return `${learned.name} teď nemá na koho zapůsobit.`;
         if (events.some(e => !IDLE.includes(e.type)) || events.filter(e => e.type === 'summon').length > 1) return '';
         if (kind === 'pomucka') return 'Karta by teď nic nezměnila.';
         return kind === 'tvor' && Duel.rules.abOf({ id: card.id }).play ? 'Účinek po zahrání teď nemá na koho zapůsobit.' : '';
