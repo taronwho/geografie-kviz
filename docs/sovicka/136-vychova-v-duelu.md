@@ -9,7 +9,7 @@ Uživatel schválil výchovu z oddílu 135: jídlo posiluje útok nebo výdrž, 
 | Z Hnízda | V duelu | Pole karty |
 |---|---|---|
 | Posílený útok | útok o 1 vyšší | `vy: 'a'` |
-| Posílená výdrž | výdrž o 1 vyšší a při správné odpovědi ještě o 1 | `vy: 'h'` |
+| Posílená výdrž | výdrž o 1 vyšší, a při správné odpovědi o 2 | `vy: 'h'` |
 | Rychlost | při správné odpovědi smí zaútočit hned, i na hrdinu | `sk: 'r'` |
 | Lov | při správné odpovědi ztratí tvor soupeře s nejvyšším útokem 1 výdrž | `sk: 'l'` |
 | Uspávání | při správné odpovědi nesmí tvor soupeře s nejvyšším útokem v příštím tahu útočit | `sk: 's'` |
@@ -91,7 +91,7 @@ Skutečný motor, `node scripts/duel-sim.js vychova 12000`, přesnost asi ±1 %.
 
 ### 136.7 Pro profil v Hnízdě
 
-`duel-texty.js` nabízí `bodyName(vy)`, `bodyText(vy)`, `skillText(sk, idDruhu)` a `bodyAdvice(idDruhu)` (`'a'`, `'h'` nebo `''`, když je to jedno). Věty jsou bez jména, `skillText` začíná „Když správně odpovíš, “.
+`duel-texty.js` nabízí `bodyName(vy)`, `bodyText(vy)`, `skillText(sk, idDruhu)` a `bodyAdvice(idDruhu)` (`'a'`, `'h'` nebo `''`, když je to jedno). Věty jsou bez jména, `skillText` začíná „Když ho zahraješ po správné odpovědi, “ (nebo ji, podle druhu) a `bodyText(vy, idDruhu)` má stejné zájmeno, bez druhu slovo tvora. Profil má „po správné odpovědi“, detail karty ve hře „v tahu se správnou odpovědí“, obojí znamená totéž (136.1).
 
 ### 136.8 Testy
 
