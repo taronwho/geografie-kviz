@@ -35,8 +35,11 @@
     };
 
     // --- Karta na Dnes a upoutávka s pravidly ---
+    let shown = null; // fáze, se kterou je karta vykreslená (čas se při startu ještě číst nesmí, účet není připravený)
     const homeTile = () => {
-        const tile = Midnight.homeTile(view());
+        const state = view();
+        shown = state.phase;
+        const tile = Midnight.homeTile(state);
         return !tile ? '' : specialTile({ id: 'midnight-card', action: 'midnight-open', art: Midnight.ART, title: tile.title, text: tile.text, cta: tile.cta, done: tile.done, count: tile.count,
             label: `${tile.title}: ${tile.text}`, attrs: `data-midnight-status="${tile.status}"`, doneIcon: 'circle-check' });
     };
@@ -55,10 +58,10 @@
     };
     const renderIntro = () => { appContent.innerHTML = Midnight.introHtml({ ...view(), art }); };
     // Aplikace nechaná otevřená: karta na Dnes se změní sama o půlnoci na 31. 12., v 18:00 i na konci výzvy
-    let shown = windowNow().phase;
     const watch = () => {
+        if (shown === null || document.visibilityState !== 'visible') return;
         const { phase } = windowNow();
-        if (document.visibilityState !== 'visible' || phase === shown) return;
+        if (phase === shown) return;
         shown = phase;
         if (ctx.screen === 'home') renderHome();
     };
