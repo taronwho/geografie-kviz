@@ -413,7 +413,7 @@ Birmingham = Black Sabbath
 Berlín = Rammstein
 ## nastroj
 Kytara = *Jimi Hendrix; *Eric Clapton; Angus Young; Carlos Santana; Slash; Brian May; Mark Knopfler; Keith Richards; Štěpán Rak; Lubomír Brabec; +Paul McCartney; +Sting; +Ivan Mládek; +Jaromír Nohavica; +Lars Ulrich; +Flea
-Klavír = *Frédéric Chopin; Franz Liszt; *Elton John; Ray Charles; *Ivan Moravec; Rudolf Firkušný; Lang Lang; +Freddie Mercury; Lukáš Vondráček; +Paul McCartney; +Phil Collins; +Johann Sebastian Bach; +Jaroslav Tůma; +Felix Slováček; +Sting; +Stevie Wonder
+Klavír = *Frédéric Chopin; Franz Liszt; *Elton John; Ray Charles; Ivan Moravec; Rudolf Firkušný; Lang Lang; +Freddie Mercury; Lukáš Vondráček; +Paul McCartney; +Phil Collins; +Johann Sebastian Bach; +Jaroslav Tůma; +Felix Slováček; +Sting; +Stevie Wonder
 Bicí = *Ringo Starr; Lars Ulrich; *Phil Collins; +Paul McCartney
 Housle = *Niccolò Paganini; *Pavel Šporcl; *Josef Suk mladší; *Jan Kubelík; Václav Hudeček; Jaroslav Svěcený; David Garrett; André Rieu
 Trubka = *Louis Armstrong; Miles Davis; Dizzy Gillespie; Laco Déczi

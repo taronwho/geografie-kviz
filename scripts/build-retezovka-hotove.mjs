@@ -210,7 +210,7 @@ export const createBuilder = (net) => {
         let text = TYPES[edge.type].why(edge.a, edge.b, edge);
         if (short) text = text.replace(/, (?:autor|role|v této roli): .*$/, '.');
         if (times && !TIMES.has(edge.type)) text = text.replace(/ \([^()]*\d[^()]*\)/g, '').replace(/ z roku \d+/g, '').replace(/, (?:vznik|která vznikla roku|který se začal vysílat roku) \d+/g, '');
-        return (edge.note && !short && !(times && !TIMES.has(edge.type) && /\d{3}|stolet/.test(edge.note)) ? `${text} ${edge.note.charAt(0).toLocaleUpperCase('cs')}${edge.note.slice(1)}.` : text).replace(/\.\.+$/, '.');
+        return (edge.note && !short && !(times && !TIMES.has(edge.type) && /\d{3}|stolet/.test(edge.note)) ? `${text} ${edge.note.charAt(0).toLocaleUpperCase('cs')}${edge.note.slice(1)}.` : text).replace(/([!?])\.(?= |$)/g, '$1').replace(/\.\.+$/, '.');
     };
     const shape = (edge, forward, from, to, options, said) => {
         const close = options.filter(x => x !== to).reduce((sum, x) => sum + Math.min(1, kindness(to, x) / 6), 0) / 3;

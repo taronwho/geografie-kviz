@@ -90,6 +90,9 @@ const LOWER_FIRST = /^(?:Svat[ýáé]|Pivo|Boeuf|Palačinky|Rallye|Věnec|Strý�
 const midOf = (text, proper) => (proper || text.length <= 2 || /^[^\s]+\p{Lu}/u.test(text) || /^\p{Lu}[\p{Ll}]+(?:ova|ův|ovo) /u.test(text) || (/^\p{Lu}[\p{L}-]+ \p{Lu}/u.test(text) && !LOWER_FIRST.test(text)) ? text : lower(text));
 const upper = (text) => text.charAt(0).toLocaleUpperCase('cs') + text.slice(1);
 const q = (text) => `„${text}“`;
+const outOf = (word) => `${/^[szšž]/i.test(word) ? 'ze' : 'z'} ${word}`;
+const outOfTongue = (node) => (/ina$/.test(node.mid) ? outOf(node.mid.replace(/ina$/, 'iny')) : `z jazyka ${node.mid}`);
+const lake = (node) => (/jezero|pleso|oko$|^loch|^lago|see$/i.test(node.name) ? node.name : `jezero ${node.name}`);
 const spot = (node) => node.in || `na místě ${node.name}`;
 
 // --- Typy vazeb ---
@@ -133,7 +136,7 @@ type('material', { l: '?misto', r: 'material', domain: 'veda', fwd: a => `Z čeh
 type('telocast', { l: '?postava', r: 'pojem', domain: 'veda', fwd: a => `Která část těla patří k proslulosti jména ${a.name}?`, rev: b => `Které jméno proslavila část těla ${b.mid}?`, why: (a, b) => `Ke jménu ${a.name} patří ${b.mid}.` });
 type('postavamisto', { l: '?postava', r: '?misto', domain: 'mytologie', fwd: a => `Které místo patří ke jménu ${a.name}?`, rev: b => `Které jméno patří k místu ${b.name}?`, why: (a, b) => `Ke jménu ${a.name} patří ${b.name}.` });
 type('tezba', { l: '?mesto', r: 'prvek', domain: 'veda', fwd: a => `Kterou surovinou proslula těžba ${a.in}?`, rev: (b, a) => `${a.kind === 'zeme' ? 'Kterou zemi' : 'Které město'} proslavila těžba ${b.gen}?`, why: (a, b) => `${a.name}: slavná těžba ${b.gen}.` });
-type('logo', { l: '?firma', r: '?zvire', domain: 'technika', fwd: a => `Co má ve znaku nebo v logu značka ${a.name}?`, rev: b => `Která značka má ve znaku nebo v logu motiv: ${b.mid}?`, why: (a, b) => `Znak nebo logo značky ${a.name}: ${b.mid}.` });
+type('logo', { l: '?firma', r: '?zvire', domain: 'technika', fwd: a => `Co má ve znaku nebo v logu značka ${a.name}?`, rev: b => `Která značka má ve znaku nebo v logu motiv ${q(b.mid)}?`, why: (a, b) => `Znak nebo logo značky ${a.name}: ${b.mid}.` });
 type('klubsport', { l: 'sport', r: '?klub', domain: 'sport', fwd: a => `Který tým hraje ${a.mid}?`, rev: b => `Který sport hraje tým ${b.name}?`, why: (a, b) => `Tým ${b.name} hraje ${a.mid}.` });
 type('rekastavba', { l: 'reka', r: '?misto', domain: 'architektura', fwd: a => `Co z toho stojí u řeky ${a.name}?`, rev: b => `U které řeky stojí ${b.name}?`, why: (a, b) => `${b.name} stojí u řeky ${a.name}.` });
 type('nataceni', { l: '?misto', r: 'film', domain: 'film', fwd: a => `Který film nebo seriál se natáčel ${spot(a)}?`, rev: b => `Kde se natáčel ${show(b)} ${b.name}?`, why: (a, b) => `${b.kind === 'serial' ? 'Seriál' : 'Film'} ${b.name} se natáčel ${spot(a)}.` });
@@ -143,7 +146,7 @@ type('protivnik', mate('literatura', a => `Kdo stojí proti postavě jménem ${a
 type('kamarad', mate('literatura', a => `Kdo tvoří nerozlučnou dvojici s postavou jménem ${a.name}?`, (a, b) => `${a.name} a ${b.name} k sobě patří.`));
 type('mytpar', mate('mytologie', a => `Kdo tvoří v mytologii pár s postavou jménem ${a.name}?`, (a, b) => `${a.name} a ${b.name}: pár z mytologie.`));
 type('vynalezzeme', { l: 'zeme', r: '?popis', domain: 'technika', fwd: a => `Který vynález nebo výrobek pochází ${a.from}?`, rev: b => `Ze které země pochází ${work(b)}?`, why: (a, b) => `${upWork(b)} pochází ${a.from}.` });
-type('zaklad', { l: 'surovina', r: 'jidlo', domain: 'jidlo', fwd: a => `Co z toho se dělá hlavně z ${a.gen}?`, rev: b => `Která surovina je hlavní v receptu ${q(b.mid)}?`, why: (a, b) => `${b.name}: základ je z ${a.gen}.` });
+type('zaklad', { l: 'surovina', r: 'jidlo', domain: 'jidlo', fwd: a => `Co z toho se dělá hlavně ${outOf(a.gen)}?`, rev: b => `Která surovina je hlavní v receptu ${q(b.mid)}?`, why: (a, b) => `${b.name}: základ je ${outOf(a.gen)}.` });
 // Jméno s letopočty: Karel Čapek (1890 až 1938), Ivan Lendl (* 1960)
 const who = (node) => `${node.name}${node.born && node.died ? ` (${node.born} až ${node.died})` : node.born ? ` (* ${node.born})` : ''}`;
 const show = (node) => (node.kind === 'serial' ? 'seriál' : 'film');
@@ -195,7 +198,7 @@ type('statkontinent', { l: 'kontinent', r: 'zeme', domain: 'zemepis', fwd: a => 
 type('rekamesto', { l: 'reka', r: 'mesto', domain: 'zemepis', fwd: a => `Které město leží na řece ${a.name}?`, rev: b => `Která řeka protéká městem ${b.name}?`, why: (a, b) => `Městem ${b.name} protéká řeka ${a.name}.` });
 type('rekamore', { l: 'reka', r: 'more', domain: 'zemepis', hard: 0.25, fwd: a => `Kam se vlévá řeka ${a.name}?`, rev: b => `Která řeka se vlévá do ${b.gen}?`, why: (a, b) => `Řeka ${a.name} se vlévá do ${b.gen}.` });
 type('rekazeme', { l: 'zeme', r: 'reka', domain: 'zemepis', fwd: a => `Která řeka teče ${a.in}?`, rev: b => `Ve které zemi teče řeka ${b.name}?`, why: (a, b) => `Řeka ${b.name} teče ${a.in}.` });
-type('jezerozeme', { l: 'zeme', r: 'jezero', domain: 'zemepis', fwd: a => `Které jezero leží ${a.in}?`, rev: b => `Ve které zemi leží ${b.name}?`, why: (a, b) => `${b.name} leží ${a.in}.` });
+type('jezerozeme', { l: 'zeme', r: 'jezero', domain: 'zemepis', fwd: a => `Které jezero leží ${a.in}?`, rev: b => `Ve které zemi leží ${lake(b)}?`, why: (a, b) => `${upper(lake(b))} leží ${a.in}.` });
 type('horazeme', { l: 'zeme', r: 'hora', domain: 'zemepis', fwd: a => `Která hora nebo sopka leží ${a.in}?`, rev: b => `Ve které zemi leží ${b.name}?`, why: (a, b) => `${b.name} leží ${a.in}${b.elev ? ` a měří ${b.elev} metrů` : ''}.` });
 type('horapohori', { l: 'pohori', r: 'hora', domain: 'zemepis', fwd: a => `Která hora patří do pohoří ${a.name}?`, rev: b => `Do kterého pohoří patří ${b.name}?`, why: (a, b) => `${b.name} patří do pohoří ${a.name}${b.elev ? ` a měří ${b.elev} metrů` : ''}.` });
 type('ostrovzeme', { l: 'zeme', r: 'ostrov', domain: 'zemepis', fwd: a => `Který ostrov nebo souostroví patří ${a.to}?`, rev: b => `Ke které zemi patří ${b.name}?`, why: (a, b) => `${b.name} patří ${a.to}.` });
@@ -299,7 +302,7 @@ type('pribeh', describe('literatura', '?serial', { fwd: a => `Co patří do př�
 type('civil', { l: '?postava', r: 'pojem', domain: 'film', fwd: a => `Které občanské jméno patří ke jménu ${a.name}?`, rev: b => `Pod jakým jménem je slavný člověk nebo hrdina ${b.name}?`, why: (a, b) => `${a.name}: vlastním jménem ${b.name}.` });
 type('hrdinaatribut', describe('film', '?postava'));
 type('partner', describe('film', '?postava'));
-type('slovopuvod', { l: 'pojem', r: 'jazyk', domain: 'literatura', fwd: a => `Ze kterého jazyka pochází slovo ${q(a.mid)}?`, rev: b => `Které slovo má původ v jazyce ${b.mid}?`, why: (a, b) => `Slovo ${q(a.mid)} pochází z ${b.mid.replace(/ina$/, 'iny')}.` });
+type('slovopuvod', { l: 'pojem', r: 'jazyk', domain: 'literatura', fwd: a => `Ze kterého jazyka pochází slovo ${q(a.mid)}?`, rev: b => `Které slovo pochází ${outOfTongue(b)}?`, why: (a, b) => `Slovo ${q(a.mid)} pochází ${outOfTongue(b)}.` });
 type('pismopozdrav', { l: 'jazyk', r: 'popis', domain: 'literatura', fwd: a => `Které slovo nebo slovní spojení patří do jazyka ${a.mid}?`, rev: b => `Do kterého jazyka patří ${q(b.name)}?`, why: (a, b) => `${q(b.name)}: ${a.mid}.` });
 type('barvavlajky', { l: 'popis', r: 'zeme', domain: 'zemepis', fwd: a => `Ke kterému státu patří vlajka: ${lower(a.name)}?`, rev: b => `Co je na vlajce ${b.of}?`, why: (a, b) => `Vlajka ${b.of}: ${lower(a.name)}.` });
 type('rekordy', describe('zemepis', '?misto', { fwd: a => `Co platí o místě ${a.name}?`, rev: b => `O kterém místě platí ${q(b.name)}?` }));
@@ -474,6 +477,10 @@ export const buildNet = ({ rows, forms } = readNet(), data = loadData()) => {
     };
     for (const row of rows.filter(entry => !isLoose(entry))) work(row);
     for (const row of rows.filter(entry => isLoose(entry))) work(row);
+    // „Hlavní roli“ má jen jediná hvězda filmu, u víc hvězd je to „jedna z hlavních rolí“
+    const stars = new Map();
+    for (const edge of edges) if (edge.type === 'filmherec' && edge.main) stars.set(edge.a, (stars.get(edge.a) || 0) + 1);
+    for (const edge of edges) if (edge.type === 'filmherec' && edge.main) edge.main = stars.get(edge.a) === 1;
     // Země původu cizích osobností z dat témat (jednoznačná národnost v popisu), kterým ji ruční síť nedává. Jména v „nezeme“ (tvary.txt)
     // ji nedostanou, protože se narodila jinde nebo patří k víc zemím
     const skip = new Set(Object.keys(forms.nezeme || {}));

@@ -230,3 +230,12 @@ Spojené království = +Erling Haaland
 Egypt@zeme = +Demis Roussos
 Keňa = +Chris Froome
 Somálsko = +Mo Farah
+## telocast
+Tycho Brahe = +Knír
+Albert Einstein = +Knír
+Josif Vissarionovič Stalin = +Knír
+## jidlozeme
+Německo = +Kebab
+## klubsport
+Basketbal = +Real Madrid; +FC Barcelona; +FC Bayern Mnichov; +Partizan; +Galatasaray; +Fenerbahçe; +Beşiktaş; +Crvena zvezda; +Benfica; +Zbrojovka@tym; +Slovan@tym; +FC Schalke 04; +SK Slavia; +HC Sparta; +Bayer 04 Leverkusen
+Lední hokej = +SK Slavia; +Slovan@tym; +Partizan; +Crvena zvezda; +FC Barcelona
