@@ -1,0 +1,15 @@
+// Víkendový kvíz: umění (formát řádků je v scripts/build-vikend.js)
+
+## obrazy | Slavné obrazy
+nazev: Hvězdná noc; Stvoření Adama; Zrození Venuše; Dívka s perlou; Slunečnice
+author: Slovanská epopej; Noční hlídka; Guernica
+kde|1|Ve kterém muzeu visí Mona Lisa?|V Louvru|V Pradu|V Britském muzeu|V Ermitáži|Obraz je menší, než lidé čekají, měří 77 na 53 centimetrů. V roce 1911 ho ukradl jeden z dělníků muzea.|Mona Lisa|Před muzeem stojí skleněná pyramida.
+co|1|Co teče nebo visí přes větev na slavném Dalího obraze Persistence paměti?|Měkké hodiny|Bílý ručník|Zelený had|Kožené rukavice|Maloval je v roce 1931 a říkal, že ho napadly při pohledu na tající sýr.|Salvador Dalí|Obvykle na nich zjistíš, jestli už je čas jít.
+kolik|1|Kolik lidí sedí u stolu na Leonardově Poslední večeři?|Třináct|Sedm|Deset|Dvacet|Je to Ježíš a dvanáct učedníků. Malba není na plátně, ale přímo na zdi klášterní jídelny v Miláně.|Poslední večeře|Je to dvanáct učedníků a ještě někdo.
+kdo|1|Kdo namaloval obraz Výkřik?|Edvard Munch|Vincent van Gogh|Gustav Klimt|Pablo Picasso|Norský malíř ho vytvořil ve více verzích. Postava na mostě si zakrývá uši před křikem, který slyší v přírodě.|Výkřik|Pocházel z Norska.
+co|1|Co je námětem Picassova obrazu Guernica?|Bombardování města|Býčí zápasy|Cirkusová rodina|Námořní bitva|Německá letadla v roce 1937 zničila baskické město. Obrovské plátno je celé jen v šedé, černé a bílé.|Guernica|Vznikl za španělské občanské války.
+kde|2|Kde je namalované Stvoření Adama?|Na stropě kaple|Na dně bazénu|Na oltářní desce|Na oponě divadla|Michelangelo maloval Sixtinskou kapli čtyři roky vstoje s hlavou zakloněnou. Obraz je jen jedním z mnoha výjevů.|Stvoření Adama|Návštěvníky po prohlídce bolí za krkem.
+kolik|2|Kolik obrazů prodal Vincent van Gogh prokazatelně za svého života?|Jeden|Žádný|Padesát|Přes tisíc|Jmenoval se Červená vinice. Dnes se jeho obrazy prodávají za miliardy korun.|Vincent van Gogh|Bylo to hodně málo.
+co|2|Co drží dáma na Leonardově obraze, který visí v polském Krakově?|Hranostaje|Kočku|Vějíř|Jablko|Mladá Cecilia Galleraniová byla milenkou milánského vévody. Bílé zvíře bylo znamením čistoty.|Dáma s hranostajem|Je to malá šelma s cenným bílým kožíškem.
+slovo|2|Podle čeho dostal jméno impresionismus?|Podle Monetova obrazu|Podle pařížské ulice|Podle ruského cara|Podle druhu barvy|Obraz se jmenoval Imprese, východ slunce. Kritik si z názvu dělal legraci a jméno zůstalo.|Claude Monet|Obraz ukazoval přístav při východu slunce.
+rada|2|Seřaď od nejstaršího obrazu|Slavné obrazy podle roku vzniku|Mona Lisa=kolem 1503|Noční hlídka=1642|Hvězdná noc=1889|Guernica=1937

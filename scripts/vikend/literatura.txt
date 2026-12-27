@@ -1,0 +1,30 @@
+// Víkendový kvíz: literatura (formát řádků je v scripts/build-vikend.js)
+
+## pohadky | Pohádky a jejich postavy
+nazev: Šípková Růženka; Pinocchio; Rumcajs; Petr Pan; O Smolíčkovi
+creator: Ošklivé káčátko; Fimfárum; Pták Ohnivák a liška Ryška
+co|1|Co ztratila Popelka, když utíkala z plesu?|Střevíček|Prsten|Šátek|Korunku|V pohádce bratří Grimmů je zlatý, skleněný ho má Popelka u francouzského spisovatele Charlese Perraulta.|Popelka|Princ s ním pak obcházel jedno stavení za druhým.
+kdo|1|Kdo napsal Povídání o pejskovi a kočičce?|Josef Čapek|Karel Čapek|Josef Lada|Ondřej Sekora|Knihu si sám nakreslil a věnoval ji své dceři Alence. Slavná je hlavně kapitola o dortu.|Povídání o pejskovi a kočičce|Byl to hlavně malíř a psal i se svým bratrem.
+kolik|1|Kolik loupežníků vystupuje v pohádce o Ali Babovi?|Čtyřicet|Sedm|Dvanáct|Sto|Schovávali poklad v jeskyni, která se otevírala na heslo „Sezame, otevři se“.|Ali Baba|To číslo bývá i v názvu pohádky.
+kde|1|Do kterého města šli osel, pes, kočka a kohout ze slavné německé pohádky?|Do Brém|Do Hamburku|Do Berlína|Do Kolína|Chtěli se tam stát muzikanty, ale nikdy tam nedošli. Usadili se v domku, ze kterého vyhnali loupežníky.|Brémští muzikanti|Je to přístav na severu Německa.
+co|1|Čím byl Otesánek, než ožil?|Pařezem|Sněhulákem|Loutkou z hadrů|Kamenem|Otec ho vykopal v lese a otesal tak, že vypadal jako dítě. Pak ale snědl vše, co uviděl.|Otesánek|Napoví ti jeho jméno.
+kdo|2|Kdo vypráví králi příběhy ve sbírce Tisíc a jedna noc?|Šeherezáda|Fatima|Kleopatra|Sindibád|Každou noc přestala v nejnapínavějším místě, aby ji král ráno nedal popravit. Chtěl totiž slyšet, jak to dopadne.|Tisíc a jedna noc|Byla to chytrá žena, které šlo o život.
+vetrelec|2|Kterou z těchto pohádek nenapsal Hans Christian Andersen?|O perníkové chaloupce|Císařovy nové šaty|Malá mořská víla|Děvčátko se sirkami|Pohádku o perníkové chaloupce zapsali bratři Grimmové. Ti lidové pohádky sbírali, Andersen si většinu svých vymyslel.|O perníkové chaloupce|Zapsali ji dva němečtí bratři.
+jak|2|Jak se Široký dostal k prstenu na dně moře?|Moře vypil|Moře přeskočil|Moře zmrazil|Poslal pro něj rybu|Dlouhý natahoval nohy, Široký se uměl nafouknout a Bystrozraký dohlédl kamkoli. Princi tak pomohli získat princeznu.|Dlouhý, Široký a Bystrozraký|Uměl se nafouknout, takže se do něj vešlo opravdu hodně.
+co|2|Co musela královna uhodnout, aby jí Rampelník nechal dítě?|Jeho jméno|Jeho věk|Kolik má zlata|Kde bydlí|Prozradil se sám, když v noci tancoval u ohně a zpíval si. Královně to pověděl posel.|Rampelník|Sám si to prozpěvoval u ohně.
+rada|2|Seřaď od nejstarší knihy|Knihy pro děti podle roku vydání|Pohádky bratří Grimmů=1812|Pinocchiova dobrodružství@Pinocchio=1883|Povídání o pejskovi a kočičce=1929|Děti z Bullerbynu=1947
+
+## ceska | Česká literatura
+nazev: R.U.R.; Kytice; Saturnin; Bílá nemoc
+author: Obsluhoval jsem anglického krále; Nesnesitelná lehkost bytí; Spalovač mrtvol; Rozmarné léto
+co|1|Které slovo poprvé zaznělo ve hře R.U.R. Karla Čapka?|Robot|Počítač|Astronaut|Televize|Slovo vymyslel Karlův bratr Josef podle roboty, tedy nucené práce. Dnes ho znají lidé na celém světě.|Karel Čapek|Dnes tak říkáme i strojům v továrnách.
+kdo|1|Který český spisovatel dostal Nobelovu cenu za literaturu?|Jaroslav Seifert|Karel Čapek|Bohumil Hrabal|Milan Kundera|Básník ji dostal v roce 1984 jako jediný český autor. Pro cenu za něj jela do Stockholmu jeho dcera.|Jaroslav Seifert|Psal hlavně básně, třeba sbírku Na vlnách TSF.
+co|1|Čím se živil dobrý voják Švejk, než šel na vojnu?|Prodával psy|Učil děti|Vařil pivo|Opravoval hodiny|Byli to nečistokrevní voříšci, kterým Švejk padělal rodokmeny.|Osudy dobrého vojáka Švejka za světové války|Hodně jeho zboží štěkalo.
+kdy|1|Ve kterém měsíci se odehrává Máchova slavná báseň?|V květnu|V dubnu|V červnu|V září|Začíná verši o večeru, který byl lásky čas. Na Petřín k Máchově soše dodnes chodí zamilovaní.|Karel Hynek Mácha|Podle básně se tehdy líbají páry pod rozkvetlým stromem.
+kde|1|Kde se odehrává Babička Boženy Němcové?|V Ratibořicích|Na Karlštejně|V Praze na Malé Straně|Na Šumavě|Staré bělidlo i zámek tam stojí dodnes. Spisovatelka v údolí Úpy prožila dětství.|Babička|Údolí leží u České Skalice.
+kdo|2|Kdo vymyslel hlavolam jménem Ježek v kleci a chlapecký klub Rychlé šípy?|Jaroslav Foglar|Ondřej Sekora|Eduard Petiška|Jan Drda|Rychlé šípy kreslil podle jeho námětů Jan Fischer. Příběh ježka v kleci vypráví kniha Záhada hlavolamu.|Jaroslav Foglar|Mezi skauty se mu říkalo Jestřáb.
+co|2|Ve kterou bytost se v Proměně Franze Kafky změní Řehoř Samsa?|V obří hmyz|Ve psa|V havrana|V hada|Ráno se probudí v posteli a místo rukou má množství nožiček. Rodina se za něj začne stydět.|Proměna|Leží na zádech a kývá spoustou nožiček.
+slovo|2|Co znamenají písmena v názvu R.U.R.?|Rossumovi univerzální roboti|Říše umělých robotů|Revoluce ukradených rukou|Rychlé ruční roboty|Hra měla premiéru v roce 1921 a slovo robot z ní převzal celý svět.|R.U.R.|První slovo je příjmení vynálezce.
+kde|2|Kde pracuje hlavní postava Příliš hlučné samoty Bohumila Hrabala?|Ve sběrně papíru|Na nádraží|V pivovaru|V hotelu|Hanťa lisuje starý papír a zachraňuje z něj vzácné knihy. Hrabal sám ve sběrně několik let pracoval.|Bohumil Hrabal|Kolem něj se vrší hromady starých knih.
+co|2|S kým bojuje lidstvo ve známém románu Karla Čapka z roku 1936?|S mloky|S roboty|S mravenci|S Marťany|Lidé je nejdřív využívají na práci pod vodou, pak se tvorové vzbouří. Kniha varovala před nacismem.|Válka s Mloky|Nepřítel umí žít ve vodě i na souši.
+rada|2|Seřaď od nejstarší knihy|Česká díla podle roku vydání|Máj=1836|Babička=1855|R.U.R.=1920|Saturnin=1942

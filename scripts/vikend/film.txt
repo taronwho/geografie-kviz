@@ -1,0 +1,29 @@
+// Víkendový kvíz: film (formát řádků je v scripts/build-vikend.js)
+
+## ceske | České filmy
+nazev: Pelíšky; Marketa Lazarová; Vratné lahve; Adéla ještě nevečeřela; Obecná škola
+director: Spalovač mrtvol; Ostře sledované vlaky; Hoří, má panenko; Tmavomodrý svět
+kdo|1|Kdo hraje hlavní roli ve filmu Tři oříšky pro Popelku?|Libuše Šafránková|Helena Vondráčková|Jana Brejchová|Magda Vášáryová|Točilo se v zimě u zámku Moritzburg v Sasku. O Vánocích se film pravidelně vysílá i v Německu a v Norsku.|Tři oříšky pro Popelku|Její sestra Miroslava hrála Malou mořskou vílu.
+co|1|Který český film dostal Oscara v roce 1997?|Kolja|Tmavomodrý svět|Želary|Musíme si pomáhat|Jan Svěrák ho natočil podle scénáře svého otce Zdeňka, který hraje i hlavní roli.|Kolja|Stárnoucí muzikant se v něm stará o ruského chlapce.
+co|1|Jaký nápoj propaguje hlavní hrdina filmu Limonádový Joe?|Kolalokovu limonádu|Čaj s rumem|Zázvorové pivo|Malinovou šťávu|Sladká limonáda má přemoci whisky v městečku Stetson City. Karel Fiala na písničky jen otvíral ústa, zpíval Karel Gott.|Limonádový Joe aneb Koňská opera|Jeho název připomíná jednu slavnou americkou značku.
+slovo|1|Jak se jmenuje čarodějnice ve filmu Dívka na koštěti?|Saxana|Arabela|Xenie|Jezinka|Hrála ji Petra Černocká, která nazpívala i stejnojmennou písničku.|Dívka na koštěti|Zpívá se o ní v písničce Petry Černocké.
+co|1|O které zvíře se přou dvě party myslivců ve Slavnostech sněženek?|O kance|O jelena|O zajíce|O medvěda|Ulovili ho až ve škole. Nakonec se dohodnou, že polovina bude se zelím a polovina se šípkovou omáčkou.|Slavnosti sněženek|Dobrý je se zelím i se šípkovou omáčkou.
+dvojice|1|K čemu přirovná princezna Maruška lásku k otci ve filmu Byl jednou jeden král?|K soli|K zlatu|K medu|Ke slunci|Král Já první, kterého hraje Jan Werich, ji za to vyžene. Pak pozná, že se bez ní nedá jíst.|Byl jednou jeden král…|Bez toho by nechutnala ani polévka.
+jak|2|Jak se kluci ve filmu Cesta do pravěku dostanou k trilobitům?|Lodičkou po řece|Vlakem|V balonu|Ponorkou|Čím dál plují proti proudu, tím starší dobu vidí. Trikové zvířecí modely vymyslel režisér Karel Zeman.|Cesta do pravěku|Celou cestu mají pod sebou vodu.
+kde|2|Ve které vesnici se natáčela filmová série Slunce, seno?|V Hošticích|V Křečovicích|V Ratibořicích|V Dolním Taliánu|Režisér Zdeněk Troška tam vyrostl a hráli i místní lidé. Dodnes tam jezdí turisté.|Slunce, seno, jahody|Leží v jižních Čechách u Volyně.
+kdo|2|Kdo hraje řidiče Pávka ve filmu Vesničko má středisková?|Marián Labuda|Rudolf Hrušínský|Petr Čepek|Josef Abrhám|Slovenský herec vozil v náklaďáku popleteného závozníka Otíka. Toho hrál Maďar János Bán.|Vesničko má středisková|Byl to slovenský herec.
+rada|2|Seřaď od nejstaršího filmu|České filmy podle roku premiéry|Pyšná princezna=1952|Limonádový Joe@Limonádový Joe aneb Koňská opera=1964|Postřižiny=1980|Pelíšky=1999
+
+## animovane | Animované filmy
+nazev: Aladin; Úžasňákovi; Na vlásku; VALL-I; Příšerky s.r.o.
+studio: Lví král; Shrek; Hledá se Nemo
+co|1|Čím je Shrek?|Zlobr|Skřet|Troll|Kouzelník|Bydlí sám v bažině, dokud mu ji nezaplní pohádkové postavy. Jeho nejlepším kamarádem je upovídaný osel.|Shrek|Je zelený, velký a bydlí v bažině.
+co|1|Jaká ryba je Nemo z filmu Hledá se Nemo?|Klaun|Piraňa|Kapr|Mečoun|Klauni žijí mezi žahavými rameny mořských sasanek. Po uvedení filmu je chtěly mít v akváriu tisíce dětí.|Hledá se Nemo|Jmenuje se jako zábavný člověk z cirkusu.
+kdo|1|Jak se jmenuje otec Simby ve Lvím králi?|Mufasa|Scar|Rafiki|Timon|Scar je Simbův strýc, který krále zradí. Rafiki je moudrý opičák.|Lví král|Mluví hlubokým hlasem a zemře v soutěsce při útěku stáda.
+kdo|1|Jak se jmenuje sněhulák z Ledového království?|Olaf|Sven|Kristoff|Hans|Oživila ho kouzlem princezna Elsa a sní o tom, že zažije léto. Sven je sob a Kristoff jeho pán.|Ledové království|Sní o tom, že zažije léto.
+kde|1|Ve kterém městě vaří krysák Remy z filmu Ratatouille?|V Paříži|V Římě|V Bruselu|V Lyonu|Schovává se kuchtíkovi pod čepicí a tahá ho za vlasy. Ratatouille je zeleninový pokrm z jihu Francie.|Ratatouille|Z kuchyně je vidět Eiffelova věž.
+co|1|Jaké zvíře je Sid z Doby ledové?|Lenochod|Mamut|Šavlozubý tygr|Veverka|Mamut se jmenuje Manny a šavlozubý tygr Diego. Věčnou smůlu se žaludem má krysoveverka Scrat.|Doba ledová|Dnes takové zvíře visí na stromech v Jižní Americe a skoro se nehýbe.
+nej|2|Který byl první celovečerní animovaný film Walta Disneyho?|Sněhurka a sedm trpaslíků|Pinocchio|Bambi|Popelka|Premiéru měl v roce 1937 a dostal zvláštního Oscara: jednu sošku velkou a sedm malých.|Sněhurka a sedm trpaslíků|K velkému Oscarovi patřilo ještě sedm malinkých.
+kdo|2|Kdo natočil filmy Cesta do fantazie a Můj soused Totoro?|Hajao Mijazaki|Akira Kurosawa|Walt Disney|Tim Burton|Zakladatel japonského Studia Ghibli dal kreslit skoro všechno ručně. Cesta do fantazie dostala Oscara.|Cesta do fantazie|Pochází z Japonska.
+nej|2|Který film byl první celovečerní, celý vytvořený v počítači?|Toy Story: Příběh hraček|Lví král|Shrek|Madagaskar|Studio Pixar ho dokončilo v roce 1995. Hračky si vybralo i proto, že plast se tehdy počítači kreslil nejsnáz.|Toy Story: Příběh hraček|Hrají v něm kovboj a vesmírný strážce.
+rada|2|Seřaď od nejstaršího filmu|Animované filmy podle roku premiéry|Bambi=1942|Lví král=1994|Shrek=2001|Ledové království=2013

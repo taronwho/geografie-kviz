@@ -1,0 +1,27 @@
+// Víkendový kvíz: sport (formát řádků je v scripts/build-vikend.js)
+
+## zimni | Zimní sporty
+nazev: Ole Einar Bjørndalen; Lindsey Vonnová; Biatlon; Wayne Gretzky; Krasobruslení
+sport: Katarina Wittová; Alberto Tomba; Marit Bjørgenová
+kde|1|Kde vyhráli čeští hokejisté v roce 1998 olympijské zlato?|V Naganu|V Lillehammeru|V Albertville|V Soči|Ve finále porazili Rusko 1 : 0. Jediný gól dal Petr Svoboda a branku ubránil Dominik Hašek.|Dominik Hašek|Hrálo se v Japonsku.
+proc|1|Proč hráči curlingu metou led před klouzajícím kamenem?|Kámen pak dojede dál|Aby kámen zastavil|Aby led nepraskl|Uklízejí sníh pro diváky|Kartáč led lehce zahřeje, kámen pak víc klouže a méně zatáčí. Váží skoro dvacet kilogramů.|Curling|Kartáč led trochu zahřeje.
+kdo|1|Která česká rychlobruslařka vyhrála tři olympijské závody?|Martina Sáblíková|Ester Ledecká|Kateřina Neumannová|Eva Adamczyková|Dvě zlaté získala ve Vancouveru 2010 a jednu v Soči 2014. Nejsilnější byla na dlouhých tratích.|Martina Sáblíková|Pochází z Nového Města na Moravě.
+dvojice|1|Ve kterých dvou sportech vyhrála Ester Ledecká na olympiádě v roce 2018?|Lyžování a snowboarding|Běh na lyžích a biatlon|Rychlobruslení a cyklistika|Skoky na lyžích a sáně|Nikdo před ní nevyhrál na jedněch hrách závody ve dvou různých sportech. V superobřím slalomu jela na půjčených lyžích.|Ester Ledecká|V jednom závodě měla na nohou dvě prkna, ve druhém jedno.
+kolik|1|Kolik hráčů jednoho hokejového týmu smí být naráz na ledě?|Šest i s brankářem|Pět i s brankářem|Osm i s brankářem|Jedenáct i s brankářem|V poli jede pět hráčů a branku hlídá šestý. V prodloužení jich bývá méně, aby bylo víc místa.|Lední hokej|Dva obránci, tři útočníci a ještě někdo.
+kdo|2|Který Čech vyhrál v roce 1968 olympijský závod ve skocích na lyžích?|Jiří Raška|Pavel Ploc|Jakub Janda|Roman Koudelka|Vyhrál na středním můstku v Grenoblu. Pocházel z Frenštátu pod Radhoštěm.|Jiří Raška|Narodil se ve Frenštátě pod Radhoštěm.
+co|2|Ve kterém sportu jede závodník ledovým korytem po břiše a hlavou napřed?|Skeleton|Saně|Boby|Bandy|Rychlost bývá přes 120 kilometrů za hodinu a brada je jen kousek nad ledem. Na saních se jede vleže na zádech a nohama napřed.|Skeleton|Jméno sportu připomíná kostru.
+nej|2|Která země má ze zimních olympijských her nejvíc medailí?|Norsko|Kanada|Rakousko|Švýcarsko|Nejvíc jich přidali běžci na lyžích. V zemi přitom žije jen asi pět a půl milionu lidí.|Běh na lyžích|Je to severská země.
+jak|2|Co musí udělat biatlonista ve sprintu za každý netrefený terč?|Objet trestné kolo|Začít znovu od startu|Vzdát se jedné hůlky|Počkat pět minut|Trestné kolo měří 150 metrů a stojí závodníka zhruba půl minuty. Ve vytrvalostním závodě se místo něj přičítá čas.|Biatlon|Kvůli chybám běží o kus víc než ostatní.
+rada|2|Seřaď od nejstarších her|Zimní olympijské hry podle roku konání|Chamonix@Zimní olympijské hry 1924=1924|Sarajevo@Zimní olympijské hry 1984=1984|Salt Lake City@Zimní olympijské hry 2002=2002|Peking@Zimní olympijské hry 2022=2022
+
+## fotbal | Fotbal
+nazev: Diego Maradona; Zinédine Zidane; Zlatan Ibrahimović; Liga mistrů UEFA; Petr Čech
+kolik|1|Z kolika metrů se ve fotbale kope pokutový kop?|Z 11 metrů|Z 9 metrů|Z 16 metrů|Z 20 metrů|Míč se staví na značku uprostřed před brankou. Ostatní hráči musí být za hranicí pokutového území.|Fotbal|Stejný počet hráčů má jeden tým na hřišti.
+kdo|1|Kdo na mistrovství Evropy 1976 rozhodl finále penaltou kopnutou do středu branky?|Antonín Panenka|Zdeněk Nehoda|Ivo Viktor|Karel Poborský|Brankář Sepp Maier skočil stranou a míč pomalu doplachtil doprostřed branky. Takové penaltě se po něm říká po celém světě.|Antonín Panenka|Jeho příjmení zní jako dětská hračka.
+slovo|1|Co je ve fotbale hattrick?|Tři góly jednoho hráče|Gól přímo z rohu|Vlastní gól|Gól od brankáře|Slovo pochází z kriketu. Kdo tam vyřadil tři pálkaře po sobě, dostával prý jako odměnu klobouk.|Fotbal|Napoví číslo skryté v názvu triku, protože jde o trojici.
+co|1|Která země jako jediná hrála na všech mistrovstvích světa mužů?|Brazílie|Itálie|Anglie|Francie|Vyhrála je v letech 1958, 1962, 1970, 1994 a 2002. Doma přitom titul nezískala ani jednou.|Mistrovství světa ve fotbale|Hraje ve žlutých dresech.
+kdo|1|Který český fotbalista získal v roce 2003 Zlatý míč?|Pavel Nedvěd|Tomáš Rosický|Petr Čech|Milan Baroš|Hrál tehdy za Juventus Turín. Z českých hráčů ho před ním dostal jen Josef Masopust v roce 1962.|Pavel Nedvěd|Poznal se podle dlouhých světlých vlasů.
+dvojice|2|Které dva kluby spolu hrají zápas zvaný El Clásico?|Real Madrid a Barcelona|AC Milán a Inter|Liverpool a Everton|Benfica a Porto|Souboj dvou největších španělských měst sledují stovky milionů diváků.|Primera División|Jsou z hlavního města a z hlavního města Katalánska.
+kde|2|Která země pořádala v roce 1930 první mistrovství světa?|Uruguay|Brazílie|Itálie|Anglie|Domácí turnaj také vyhráli. Hrálo jen třináct týmů a z Evropy musely připlout lodí.|Mistrovství světa ve fotbale|Je to menší stát v Jižní Americe.
+co|2|Který klub hraje domácí zápasy na stadionu Old Trafford?|Manchester United|Arsenal|Liverpool|Chelsea|Stadionu se přezdívá Divadlo snů. Je to největší klubový stadion v Anglii.|Premier League|Hráčům se říká rudí ďáblové.
+rada|2|Seřaď od nejstaršího klubu|Kluby podle roku založení|Slavia Praha@SK Slavia Praha=1892|Real Madrid@Real Madrid CF=1902|Viktoria Plzeň=1911|Paris Saint-Germain=1970

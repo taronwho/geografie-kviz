@@ -1,0 +1,28 @@
+// Víkendový kvíz: historie (formát řádků je v scripts/build-vikend.js)
+
+## cesi | České dějiny
+nazev: Rudolf II.; Albrecht z Valdštejna; Emil Holub; Sametová revoluce; Jiří z Poděbrad
+mapa: Bitva u Slavkova; Bitva u Hradce Králové; Bitva u Kolína
+kdo|1|Který panovník založil pražskou univerzitu?|Karel IV.|Václav IV.|Rudolf II.|Přemysl Otakar II.|Stalo se to 7. dubna 1348. Byla to první univerzita na sever od Alp a na východ od Rýna.|Karel IV.|Je po něm pojmenovaný i nejslavnější pražský most.
+kdy|1|Ve kterém roce vzniklo samostatné Československo?|1918|1914|1938|1945|Vyhlášené bylo 28. října na konci první světové války. Prvním prezidentem se stal Tomáš Garrigue Masaryk.|Československo|Právě tehdy skončila první světová válka.
+kdo|1|Kdo zavedl v českých zemích povinnou školní docházku?|Marie Terezie|Karel IV.|Jan Amos Komenský|František Josef I.|Školní řád z roku 1774 nařídil, že se mají učit děti od šesti do dvanácti let.|Marie Terezie Habsburská|Měla šestnáct vlastních dětí.
+proc|1|Proč měli husité na praporech kalich?|Chtěli přijímat víno|Vlastnili vinice|Byl to králův znak|Dal jim ho papež|Při mši směl z kalichu pít jen kněz. Husité žádali, aby víno i chléb dostávali všichni.|Jan Hus|Souvisí to s mší v kostele.
+co|1|Která česká vesnice byla vypálena v červnu 1942 po atentátu na Heydricha?|Lidice|Lány|Terezín|Hodslavice|Nacisté zastřelili muže a ženy odvlekli do koncentračního tábora. Po válce vesnice vyrostla kousek vedle znovu.|Vyhlazení Lidic|Leží nedaleko Kladna a je v ní velký památník.
+kolik|2|Kolik lidí bylo v roce 1621 popraveno na Staroměstském náměstí za povstání?|27|7|12|99|Byli to vůdci stavovského povstání proti Habsburkům. Místo dnes připomínají bílé kříže v dlažbě.|Bitva na Bílé hoře|Je to o tři víc než hodin v jednom dni.
+kde|2|Ve které bitvě padl český král Jan Lucemburský?|U Kresčaku|U Lipan|U Domažlic|U Chlumce|Zahynul ve Francii roku 1346, když bojoval proti Angličanům. Byl tehdy už slepý.|Jan Lucemburský|Nebylo to v Čechách, ale ve Francii.
+slovo|2|Jak se říkalo vyhození místodržících z okna Pražského hradu?|Defenestrace|Exkomunikace|Abdikace|Intronizace|Událost z roku 1618 začala třicetiletou válku. Vyhození pád přežili.|Pražská defenestrace (1618)|V tom slově se skrývá latinský výraz pro okno.
+kdo|2|Kdo byl československým prezidentem v době Mnichovské dohody?|Edvard Beneš|Emil Hácha|Klement Gottwald|Ludvík Svoboda|Krátce po dohodě odstoupil a odletěl do Londýna. Tam za války vedl exilovou vládu.|Edvard Beneš|Ve funkci vystřídal Masaryka.
+rada|2|Seřaď od nejstarší bitvy|Bitvy na našem území|Na Moravském poli@Bitva na Moravském poli=1278|U Lipan@Bitva u Lipan=1434|Na Bílé hoře@Bitva na Bílé hoře=1620|U Slavkova@Bitva u Slavkova=1805
+
+## starovek | Starověk
+nazev: Nero; Marcus Aurelius; Keltové; Bitva u Marathónu; Ramesse II.
+kdo|1|Která egyptská královna zemřela podle legendy po uštknutí hadem?|Kleopatra|Nefertiti|Hatšepsut|Izabela|Byla poslední vládkyní starověkého Egypta. Po její smrti roku 30 př. n. l. se z něj stala římská provincie.|Kleopatra VII.|Ve filmu ji hrála Elizabeth Taylorová.
+co|1|K čemu sloužily velké egyptské pyramidy?|Jako hrobky faraonů|Jako sýpky na obilí|Jako hvězdárny|Jako pevnosti|Panovník měl uvnitř odpočívat a připravit se na posmrtný život. Největší stojí v Gíze.|Starověký Egypt|Souvisely s posmrtným životem.
+kdo|1|Který vojevůdce táhl se slony přes Alpy na Řím?|Hannibal|Spartakus|Alexandr Veliký|Xerxés|Vedl vojsko severoafrického Kartága. Většina slonů cestu nebo následující zimu nepřežila.|Hannibal|Pocházel z Kartága.
+kolik|1|Kolik Sparťanů bránilo podle tradice s králem Leónidem Thermopyly?|300|100|1 000|10 000|V soutěsce zastavili na několik dní obrovské perské vojsko. Bojovaly s nimi i stovky dalších Řeků.|Bitva u Thermopyl|Číslo má v názvu i známý film z roku 2006.
+co|2|Který nález pomohl rozluštit egyptské hieroglyfy?|Rosettská deska|Svitky od Mrtvého moře|Věstonická venuše|Disk z Nebry|Stejný text je na ní vytesaný třemi písmy včetně řečtiny. Hieroglyfy podle ní přečetl v roce 1822 Francouz Champollion.|Egyptské hieroglyfy|Našli ji Napoleonovi vojáci a dnes je v Londýně.
+slovo|1|Od jména kterého Římana pochází slovo císař?|Od Caesara|Od Cicerona|Od Augusta|Od Pompeia|Ze stejného jména vzniklo i ruské car a německé Kaiser. On sám přitom císařem nikdy nebyl.|Julius Caesar|Zavraždili ho o březnových idách.
+kde|2|Kde byl objeven hrob faraona Tutanchamona?|V Údolí králů|V Cheopsově pyramidě|V Alexandrii|V Káhiře|Našel ho v roce 1922 Angličan Howard Carter. Hrob byl skoro nevykradený a zlatou masku obdivuje celý svět.|Tutanchamon|Místo leží naproti dnešnímu Luxoru.
+kdy|2|Ve kterém roce zanikla Západořímská říše?|476|44 př. n. l.|800|1453|Posledního císaře sesadil germánský velitel Odoaker. Tímto rokem se obvykle končí starověk.|Západořímská říše|Tím rokem prý začíná středověk.
+vetrelec|2|Který z těchto národů nežil ve starověku ve Středomoří?|Aztékové|Féničané|Etruskové|Řekové|Aztékové žili v Mexiku a své hlavní město založili až ve 14. století našeho letopočtu.|Aztékové|Potkali se s nimi až Španělé za mořem.
+rada|2|Seřaď od nejstaršího panovníka|Podle doby vlády|Cheops=26. století př. n. l.|Tutanchamon=14. století př. n. l.|Alexandr Veliký=4. století př. n. l.|Nero=1. století n. l.

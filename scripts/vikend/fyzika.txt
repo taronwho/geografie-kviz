@@ -1,0 +1,15 @@
+// Víkendový kvíz: fyzika (formát řádků je v scripts/build-vikend.js)
+
+## jevy | Fyzika každého dne
+nazev: Ozvěna; Tření; Duha; Absolutní nula; Setrvačnost
+unit: Frekvence; Elektrické napětí
+proc|1|Proč led plave na vodě?|Má menší hustotu|Je studenější|Je průhledný|Má hladký povrch|Voda se při mrznutí roztáhne asi o devět procent. Proto také v mrazáku praskne plná skleněná láhev.|Hustota|Stejný objem ledu váží méně než voda.
+proc|1|Proč při bouřce nejdřív vidíme blesk a až potom slyšíme hrom?|Světlo je rychlejší|Hrom vzniká později|Zvuk letí oklikou|Uši reagují pomaleji|Zvuk urazí kilometr asi za tři sekundy. Podle počtu sekund se dá odhadnout, jak je bouřka daleko.|Blesk|Obojí vzniká naráz, ale na cestě se závodí.
+co|1|Z kolika a jakých barev se skládá bílé světlo?|Ze všech barev duhy|Jen z bílé|Z černé a bílé|Z modré a žluté|Rozložit ho umí skleněný hranol i kapky deště. První to důkladně popsal Isaac Newton.|Duha|Po dešti je uvidíš na obloze vedle sebe.
+jak|1|Jak funguje termoska?|Brání úniku tepla|Sama vyrábí teplo|Stlačuje nápoj|Odpařuje vodu|Mezi dvěma stěnami je vzduchoprázdno, kterým teplo skoro neprojde. Stejně dobře tak uchová i studený nápoj.|Teplo|Studenou limonádu udrží studenou úplně stejně.
+kolik|1|Při jaké teplotě vře voda na úrovni moře?|Při 100 °C|Při 80 °C|Při 90 °C|Při 120 °C|Na vrcholu Mount Everestu začne vřít už asi při 70 stupních, protože je tam nižší tlak.|Vypařování|Podle bodu varu vznikla Celsiova stupnice.
+kdo|2|Komu podle legendy pomohlo s objevem jablko?|Isaacu Newtonovi|Galileu Galileimu|Albertu Einsteinovi|Archimédovi|Přemýšlel, proč padá vždycky dolů, a dospěl ke gravitačnímu zákonu. Že by ho trefilo do hlavy, je výmysl.|Newtonův gravitační zákon|Angličan po sobě nechal tři pohybové zákony.
+co|2|Co dělá pračka při ždímání, aby voda z prádla odešla?|Rychle se točí|Zahřívá prádlo|Vysává vzduch|Mačká ho mezi válci|Prádlo zůstává v bubnu, ale voda jím proletí dírkami ven. Buben se otočí i víc než tisíckrát za minutu.|Setrvačnost|Podobně drží lidi u stěny některé pouťové atrakce.
+vetrelec|2|Který z těchto kovů magnet nepřitáhne?|Měď|Železo|Nikl|Kobalt|Magnet přitahuje jen několik málo kovů. Podle toho se dá poznat, jestli je mince uvnitř z oceli.|Magnet|Dělají se z ní elektrické dráty.
+kolik|2|Jak dlouho letí světlo ze Slunce na Zemi?|Asi 8 minut|Asi 1 sekundu|Asi 2 hodiny|Asi 1 den|Urazí přitom 150 milionů kilometrů. Kdyby Slunce zhaslo, chvíli bychom to nevěděli.|Rychlost světla|Je to déle než od Měsíce, ale kávu bys mezitím stihl vypít.
+rada|2|Seřaď od nejpomalejšího|Rychlosti|Chodec@Rychlost=5 km/h|Zvuk ve vzduchu@Rychlost zvuku=1 230 km/h|Mezinárodní vesmírná stanice=28 000 km/h|Světlo@Rychlost světla=1,1 miliardy km/h

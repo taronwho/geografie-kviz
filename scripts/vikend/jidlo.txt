@@ -1,0 +1,14 @@
+// Víkendový kvíz: jídlo (formát řádků je v scripts/build-vikend.js)
+
+## ceska | Česká kuchyně
+nazev: Kulajda; Bramborák; Žemlovka; Olomoucké tvarůžky; Španělský ptáček
+co|1|Z čeho se tradičně peče štědrovečerní kuba?|Z krup a hub|Z brambor a masa|Z rýže a rozinek|Z ryby a mrkve|Staročeské jídlo se dochucuje česnekem a majoránkou. Houby bývaly nasušené z léta.|-|Hlavní přísada se před Vánoci bere ze zásob nasušených z lesa.
+co|1|Která omáčka se podává s brusinkami, šlehačkou a plátkem citronu?|Svíčková|Koprová|Rajská|Křenová|Základem je rozmixovaná kořenová zelenina se smetanou. Přílohou jsou houskové knedlíky.|Svíčková na smetaně|Na talíř k ní patří hovězí a houskové knedlíky.
+slovo|1|Jak se říká knedlíku, vepřovému a zelí na jednom talíři?|Vepřo knedlo zelo|Moravský vrabec|Selská bašta|Katův šleh|Název je složený ze začátků slov. K jídlu patří pivo.|Vepřo knedlo zelo|Ze tří slov zbyly jen jejich začátky.
+kde|1|Ze kterého města pocházejí tradiční české lázeňské oplatky?|Z Karlových Varů|Z Olomouce|Z Kroměříže|Z Pardubic|Velké kulaté oplatky se kupovaly k procházce s horkou vodou z pramenů.|Karlovarské oplatky|Lázeňští hosté tam chodí s porcelánovým pohárkem.
+kdo|1|Kdo napsal nejslavnější starou českou kuchařku?|M. D. Rettigová|Božena Němcová|Marie Terezie|Karolina Světlá|Domácí kuchařka vyšla v roce 1826. Autorka žila v Litomyšli a psala i povídky pro dívky.|Magdalena Dobromila Rettigová|Žila v Litomyšli a proslavila ji i divadelní hra Aloise Jiráska.
+vetrelec|2|Co do klasické bramboračky nepatří?|Rajčata|Houby|Majoránka|Česnek|Hustou polévku voní hlavně sušené houby a majoránka. Rajčata mají vlastní polévku.|Bramboračka|Je červené a šťavnaté.
+co|2|Z čeho se vaří dršťková polévka?|Z kravského žaludku|Z vepřových jater|Z husího krku|Z kuřecích srdcí|Dršťky se dlouho vaří a krájejí na nudličky. Polévka se dochucuje paprikou a majoránkou.|Dršťková polévka|Je to část trávicího ústrojí.
+slovo|2|Odkud má jméno segedínský guláš?|Z maďarštiny|Z němčiny|Z polštiny|Z italštiny|Lidé ho spojují s městem Segedín, ale v Maďarsku se jmenuje po Székelym, písaři. Dělá se s kysaným zelím a smetanou.|Segedínský guláš|Ze stejné země pochází i samotný guláš.
+jak|2|Jak vznikne utopenec?|Buřt se naloží do octa|Ryba se vyudí|Sýr se naloží do oleje|Maso se uvaří v pivě|Přidává se cibule, koření a často i feferonka. Potřebuje aspoň týden, aby se rozležel.|Utopenec|Nakládá se do sklenice s cibulí.
+rada|2|Seřaď od prvního kroku|Jak vznikají houskové knedlíky|Těsto@Knedlík=smíchat a zadělat|Kynutí=nechat v teple|Vaření=asi 20 minut|Krájení=nití nebo nožem

@@ -1,0 +1,14 @@
+// Víkendový kvíz: architektura (formát řádků je v scripts/build-vikend.js)
+
+## vyskove | Mrakodrapy a věže
+nazev: Empire State Building; Žižkovský vysílač; Ještěd; Petřínská rozhledna; Burdž al-Arab
+location: Burdž Chalífa; Tchaj-pej 101
+nej|1|Která stavba je nejvyšší na světě?|Burdž Chalífa|Eiffelova věž|Empire State Building|CN Tower|Měří 828 metrů. Výtah dojede do 124. patra zhruba za minutu.|Burdž Chalífa|Stojí v Dubaji.
+co|1|Co se původně jmenovalo Big Ben?|Zvon ve věži|Architekt věže|Celá věž|Hodinový stroj|Věž se od roku 2012 jmenuje Elizabeth Tower podle královny. Zvon váží přes třináct tun.|Big Ben|Ozve se každou hodinu.
+proc|1|Proč se šikmá věž v Pise naklonila?|Má měkké podloží|Postavili ji tak schválně|Poškodila ji bouře|Nabourala do ní loď|Nakláněla se už při stavbě, když měla teprve tři patra. Inženýři ji kolem roku 2000 zčásti narovnali.|Šikmá věž v Pise|Příčina je v zemi pod věží.
+kdy|1|K jaké události byla postavena Eiffelova věž?|Ke světové výstavě|K olympijským hrám|Ke korunovaci císaře|Ke konci války|Vyrostla v roce 1889, sto let po francouzské revoluci. Po dvaceti letech se měla rozebrat, zachránila ji anténa.|Eiffelova věž|Přijeli na ni vystavovatelé z celého světa.
+co|2|Co leze po Žižkovském vysílači v Praze?|Sochy miminek|Kovoví pavouci|Bronzové opice|Skleněné kočky|Deset batolat vytvořil sochař David Černý. Vysílač měří 216 metrů.|Žižkovský vysílač|Obličej nemají a dospělí to nejsou.
+co|2|Co kromě vysílače a restaurace najdeš uvnitř stavby na Ještědu?|Hotel|Kostel|Lázně|Školu|Stavbu navrhl architekt Karel Hubáček a v roce 1969 za ni dostal mezinárodní Perretovu cenu.|Ještěd|Dá se tam přespat.
+kde|2|Ve kterém městě stojí mrakodrap přezdívaný Okurka?|V Londýně|V New Yorku|V Dubaji|V Šanghaji|Oblý skleněný dům s adresou 30 St Mary Axe navrhl Norman Foster.|30 St Mary Axe|Město leží na Temži.
+kdo|2|Komu patřila firma, pro kterou v roce 1938 vznikl zlínský mrakodrap s pojízdnou kanceláří?|Baťovi|Škodovi|Křižíkovi|Kolbenovi|Pracovna šéfa jezdila ve výtahu mezi patry a měla i umyvadlo s tekoucí vodou.|Baťův mrakodrap|Vyráběla boty.
+rada|2|Seřaď od nejnižší|Věže a mrakodrapy podle výšky|Petřínská rozhledna=asi 60 m|Žižkovský vysílač=216 m|Eiffelova věž=330 m|Burdž Chalífa=828 m

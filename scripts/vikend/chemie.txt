@@ -1,0 +1,28 @@
+// Víkendový kvíz: chemie (formát řádků je v scripts/build-vikend.js)
+
+## prvky | Chemické prvky
+nazev: Neon; Arsen; Jod; Křemík; Fluor
+symbol: Draslík; Cín; Sodík; Wolfram
+co|1|Kterého plynu je ve vzduchu nejvíc?|Dusíku|Kyslíku|Oxidu uhličitého|Vodíku|Tvoří asi 78 procent vzduchu. Kyslíku je zhruba 21 procent.|Dusík|Není to ten, který potřebujeme k dýchání.
+co|1|Který kov je za pokojové teploty kapalný?|Rtuť|Olovo|Zinek|Cín|Tuhne až při teplotě minus 39 stupňů. Dřív se dávala do teploměrů, dnes už ne, protože je jedovatá.|Rtuť|Dřív býval v teploměrech.
+proc|1|Proč se balonky pro děti plní heliem, a ne vodíkem?|Helium nehoří|Helium je levnější|Vodík je těžší než vzduch|Vodík zapáchá|Vodík je ještě lehčí, ale prudce hoří. Kvůli tomu shořela v roce 1937 vzducholoď Hindenburg.|Helium|Rozhoduje bezpečnost.
+kdo|1|Kdo sestavil periodickou tabulku prvků?|Dmitrij Mendělejev|Albert Einstein|Alfred Nobel|Isaac Newton|Uspořádal prvky v roce 1869 a nechal v tabulce prázdná místa. Chybějící prvky se pak opravdu našly.|Vodík|Byl to ruský chemik s dlouhým plnovousem.
+co|1|Ze kterého prvku se skládá diamant i grafit?|Z uhlíku|Z křemíku|Ze síry|Z olova|Rozhoduje jen uspořádání atomů. V diamantu drží pevně ve všech směrech, v grafitu po sobě vrstvy kloužou, proto se jím dá psát.|Uhlík|Je základem všech živých organismů.
+kde|2|Ze kterého českého města pocházela ruda, ve které Marie Curie-Skłodowska objevila radium?|Z Jáchymova|Z Příbrami|Z Kutné Hory|Z Kladna|Manželé Curieovi zpracovali několik tun zbytků po těžbě uranu. Radium dali světu v roce 1898.|Radium|Město leží v Krušných horách a má radonové lázně.
+slovo|2|Podle čeho dostalo helium své jméno?|Podle Slunce|Podle Měsíce|Podle vzduchu|Podle Řecka|Vědci ho objevili ve slunečním světle dřív než na Zemi. Slunce se řecky řekne hélios.|Helium|Vědci ho poprvé spatřili při pozorování oblohy.
+nej|2|Který z těchto kovů má nejvyšší teplotu tání?|Wolfram|Železo|Zlato|Hliník|Taje až při teplotě kolem 3 400 stupňů. Proto z něj bývalo vlákno žárovky.|Wolfram|Bývalo z něj vlákno v žárovce.
+kolik|2|Jaké protonové číslo má vodík?|1|2|8|0|Má jediný proton a je nejlehčím prvkem. Ve vesmíru je ho ze všech prvků nejvíc.|Vodík|Stojí v tabulce na úplném začátku.
+rada|2|Seřaď od nejlehčího|Prvky podle hmotnosti atomu|Vodík=1|Kyslík=16|Železo=56|Zlato=197
+
+## kuchyne | Chemie v kuchyni a domácnosti
+nazev: Glukóza; Aceton; Kofein; Porcelán; Peroxid vodíku
+co|1|Jaký je chemický název kuchyňské soli?|Chlorid sodný|Uhličitan sodný|Hydroxid sodný|Dusičnan draselný|Skládá se z jedovatého chloru a prudce reagujícího sodíku. Dohromady z nich je sůl do polévky.|Chlorid sodný|Je v ní jedovatý žlutozelený plyn, který už ale neškodí.
+co|1|Čím se rozkládá vodní kámen v rychlovarné konvici?|Octem|Olejem|Cukrem|Solí|Kyselina octová rozpustí uhličitan vápenatý a uvolňují se přitom bublinky. Stejně dobře poslouží kyselina citronová.|Kyselina octová|Dává se i do okurek.
+proc|1|Proč těsto s kypřicím práškem nakyne?|Uvolňuje se z něj plyn|Mouka se roztaví|Vejce ztuhnou|Vypaří se cukr|Jedlá soda s kyselinou uvolní oxid uhličitý. Jeho bublinky těsto nadzvednou.|Hydrogenuhličitan sodný|V těstě vznikají bublinky.
+jak|1|Díky čemu se z mléka stane jogurt?|Díky bakteriím|Díky soli|Díky mrazu|Díky plísni|Bakterie mléčného kvašení přemění mléčný cukr na kyselinu mléčnou. Bílkoviny se pak srazí a jogurt zhoustne.|Laktóza|Bývá jich v kelímku víc než lidí na Zemi.
+co|1|Který vitamín ochrání rozkrojené jablko před zhnědnutím, když ho pokapeš citronem?|Vitamín C|Vitamín A|Vitamín D|Vitamín K|Jmenuje se také kyselina askorbová. Kyslík zreaguje s ní dřív než s látkami v jablku.|Vitamín C|Námořníkům jeho nedostatek způsoboval kurděje.
+vetrelec|2|Která z těchto látek není cukr?|Aspartam|Fruktóza|Laktóza|Sacharóza|Je to umělé sladidlo, asi dvěstěkrát sladší než cukr z cukřenky. Názvy cukrů obvykle končí na óza.|Aspartam|Názvy cukrů mívají stejnou koncovku.
+co|2|Která látka způsobuje, že chilli papričky pálí?|Kapsaicin|Kofein|Menthol|Vanilin|Dráždí stejná čidla jako teplo, proto se zdá, že pusa hoří. Lépe než voda pomůže mléko.|Kapsaicin|Podle ní se jmenují i hřejivé náplasti.
+co|2|Který plyn se nesmí hromadit v koupelně s karmou, protože člověka otráví bez varování?|Oxid uhelnatý|Oxid uhličitý|Dusík|Helium|Nemá barvu ani zápach a váže se na krevní barvivo místo kyslíku. Pomůže větrání, revize a hlásič.|Oxid uhelnatý|Vzniká, když se plyn nebo dřevo spaluje bez dostatku vzduchu.
+slovo|2|Co znamená zkratka pH na obalu mýdla nebo krému?|Míru kyselosti|Obsah parfému|Rok výroby|Tvrdost vody|Hodnota 7 je neutrální, nižší znamená kyselou a vyšší zásaditou látku. Lidská kůže má asi 5,5.|Mýdlo|Měří se třeba lakmusovým papírkem.
+rada|2|Seřaď od nejkyselejšího|Podle hodnoty pH|Žaludeční šťávy@Kyselina chlorovodíková=pH asi 1,5|Káva@Kofein=pH asi 5|Čistá voda@Voda=pH 7|Mýdlová voda@Mýdlo=pH asi 10

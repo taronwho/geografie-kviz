@@ -1,0 +1,28 @@
+// Víkendový kvíz: biologie (formát řádků je v scripts/build-vikend.js)
+
+## savci | Savci
+nazev: Surikata; Rys ostrovid; Lenochod dvouprstý; Kosatka dravá; Dikobraz obecný
+taxon: Šimpanz učenlivý; Vydra říční
+nej|1|Který savec je největší na světě?|Plejtvák obrovský|Slon africký|Vorvaň|Nosorožec|Měří přes 25 metrů a váží víc než dvacet slonů. Živí se přitom drobnými korýši.|Plejtvák obrovský|Hledej ho v oceánu.
+co|1|Co má velbloud v hrbu?|Tuk|Vodu|Svaly|Kosti|Tuk je zásoba energie na dlouhou cestu. Když velbloud hladoví, hrb se zmenší a ochabne.|Velbloud dvouhrbý|Je to zásoba na dobu, kdy není co jíst.
+co|1|Který savec snáší vejce?|Ptakopysk|Klokan|Lenochod|Tuleň|Mláďata se líhnou z vajec, ale pak pijí mateřské mléko. Samec má navíc na nohou jedovaté ostruhy.|Ptakopysk podivný|Žije v Austrálii a má zobák.
+jak|1|Jak najde netopýr ve tmě mouchu?|Podle ozvěny|Podle čichu|Podle tepla|Zahlédne ji|Vysílá zvuky, které člověk neslyší, a poslouchá, jak se odrážejí. Stejně se pod vodou orientují delfíni.|Netopýr velký|Pomáhá mu sluch.
+slovo|1|Jak se říká samici jelena?|Laň|Srna|Bachyně|Kamzice|Srna je samice srnce, tedy úplně jiného zvířete. Bachyně patří k divokým prasatům.|Jelen lesní|Srna to není, i když si je lidé pletou.
+kde|1|Na kterém ostrově žijí ve volné přírodě lemuři?|Na Madagaskaru|Na Srí Lance|Na Borneu|Na Tasmánii|Ostrov se od Afriky oddělil dávno a vyvíjela se na něm zvířata, která jinde nejsou.|Lemur kata|Leží u východního pobřeží Afriky.
+kolik|2|Kolik krčních obratlů má žirafa?|Sedm|Čtrnáct|Dvacet jedna|Tři|Stejný počet má člověk i myš. Žirafí obratle jsou jen mnohem delší, každý měří až 25 centimetrů.|Žirafa severní|Máš jich úplně stejně.
+kolik|2|Jak dlouho nosí slonice mládě v břiše?|Asi 22 měsíců|Asi 9 měsíců|Asi 5 měsíců|Asi 36 měsíců|Je to nejdéle ze všech savců. Slůně pak při narození váží kolem sto kilogramů.|Slon africký|Je to víc než rok a půl.
+vetrelec|2|Které z těchto zvířat není hlodavec?|Zajíc|Bobr|Veverka|Morče|Zajíci a králíci mají vlastní řád zajícovců. Poznají se podle druhého páru malých řezáků za těmi velkými.|Zajíc polní|Má dlouhé uši a rychle běhá.
+rada|2|Seřaď od nejtěžšího|Dospělá zvířata podle hmotnosti|Slon africký=asi 5 000 kg|Medvěd lední=asi 450 kg|Vlk obecný=asi 40 kg|Veverka obecná=asi 0,3 kg
+
+## telo | Lidské tělo
+nazev: Slezina; Páteř; Štítná žláza; Bránice; Sítnice
+kolik|1|Kolik litrů krve má v těle dospělý člověk?|Asi 5 litrů|Asi 1 litr|Asi 10 litrů|Asi 20 litrů|Srdce ji celou přečerpá zhruba za minutu. Dárce krve dává najednou necelý půllitr.|Krev|Vešla by se do většího kbelíku na mytí.
+nej|1|Který orgán lidského těla je největší?|Kůže|Játra|Plíce|Mozek|U dospělého má plochu téměř dva metry čtvereční. Největším vnitřním orgánem jsou játra.|Kůže|Máš ho na očích celý den.
+nej|1|Která kost je v lidském těle nejdelší?|Stehenní|Holenní|Pažní|Klíční|Měří asi čtvrtinu výšky člověka a unese několik set kilogramů.|Stehenní kost|Je v noze nad kolenem.
+co|1|Který orgán vyrábí inzulin?|Slinivka|Ledviny|Slezina|Žaludek|Inzulin pouští cukr z krve do buněk. Když ho tělo nemá dost, vzniká cukrovka.|Slinivka břišní|Leží za žaludkem a pomáhá i s trávením.
+kde|1|Kde v lidském těle najdeš kladívko a kovadlinku?|V uchu|V koleni|V zápěstí|V nose|Jsou to drobné kůstky, které přenášejí chvění bubínku dál. Třetí se jmenuje třmínek a je ze všech nejmenší.|Ucho|Pomáhají jednomu ze smyslů.
+kolik|2|Kolik zubů má úplný mléčný chrup dítěte?|20|28|32|16|Dospělý jich má i se zuby moudrosti 32. První mléčný zub se obvykle prořeže kolem půl roku.|Zub|Je to přesně tolik, kolik má dítě dohromady prstů.
+proc|2|Proč je krev červená?|Obsahuje železo|Obsahuje měď|Obsahuje cukr|Kvůli teplotě|Železo je součást hemoglobinu, který roznáší kyslík. Chobotnice mají v krvi měď, a proto ji mají modrou.|Krev|Je to stejný kov, který na vlhku rezaví.
+co|2|Která část oka mění velikost zornice podle světla?|Duhovka|Sítnice|Rohovka|Čočka|Na světle zornici zúží a ve tmě rozšíří. Podle ní má každý člověk oči modré, hnědé nebo zelené.|Oko|Dává očím barvu.
+co|2|Která krevní skupina se dá v nouzi podat skoro každému?|0 negativní|AB pozitivní|A pozitivní|B negativní|Chybí jí znaky, na které by cizí tělo útočilo. V Česku ji má jen několik lidí ze sta.|Krevní skupina|Nemá v názvu písmeno abecedy, ale číslo.
+rada|2|Seřaď od nejtěžšího|Orgány dospělého člověka podle hmotnosti|Játra=asi 1 500 g|Srdce=asi 300 g|Ledvina=asi 150 g|Oko=asi 7 g

@@ -1,0 +1,28 @@
+// Víkendový kvíz: mytologie (formát řádků je v scripts/build-vikend.js)
+
+## recke | Řecké báje
+nazev: Medúsa; Kentaur; Prométheus; Pegas; Hermés
+counterpart: Afrodíté; Poseidón; Zeus
+co|1|Do čeho se schovali Řekové, aby se dostali do Tróje?|Do dřevěného koně|Do sudů od vína|Do pytlů s obilím|Do rakví|Trójané dar sami vtáhli za hradby. V noci z něj vojáci vylezli a otevřeli městské brány.|Trójský kůň|Dnes se tak říká i škodlivému programu v počítači.
+proc|1|Proč se Íkaros zřítil do moře?|Rozpustil se mu vosk|Trefil ho blesk|Srazil ho orel|Usnul za letu|Křídla z ptačích per držela pohromadě voskem. Otec Daidalos ho varoval, aby neletěl moc blízko ke slunci.|Íkaros|Letěl příliš blízko ke slunci.
+slovo|1|Které slabé místo měl nezranitelný hrdina Achilles?|Patu|Srdce|Rameno|Krk|Matka ho jako dítě ponořila do kouzelné řeky Styx a držela ho přitom za nohu. Tam ho pak zasáhl šíp.|Achilles|Odtud pochází známé rčení o slabém místě.
+kdo|1|Který bůh vládl podsvětí?|Hádés|Áres|Apollón|Dionýsos|Podsvětí mu připadlo, když si s bratry Diem a Poseidónem losem dělili svět. Vchod hlídal pes Kerberos.|Hádés|Zeus byl jeho bratr.
+co|1|Kdo žil v labyrintu na Krétě?|Napůl člověk, napůl býk|Pes se třemi hlavami|Jednooký obr|Had s devíti hlavami|Mínótaurovi museli Athéňané posílat mladé lidi. Zabil ho až Théseus a cestu ven našel podle nitě od Ariadny.|Mínótauros|Jeho jméno začíná jménem krétského krále.
+kolik|2|Kolik úkolů musel podle bájí splnit Héraklés?|Dvanáct|Tři|Sedm|Dvacet|Patřil k nim boj s nemejským lvem, vyčištění Augiášova chléva i přivedení psa Kerbera z podsvětí.|Héraklés|Stejný počet měsíců má rok.
+jak|2|Jak byl po smrti potrestán lstivý Sisyfos?|Valí kámen do kopce|Drží nebeskou klenbu|Stojí ve vodě a má žízeň|Trhá mu játra orel|Balvan se mu pokaždé těsně před vrcholem skutálí dolů. Sisyfovská práce je proto taková, která nemá konec.|Sisyfos|Jeho práce nikdy neskončí.
+vetrelec|2|Který z těchto bohů nepatří k řeckým?|Ódin|Apollón|Hermés|Dionýsos|Ódin je nejvyšší bůh severských národů. Má jen jedno oko a jezdí na osminohém koni.|Ódin|Uctívali ho Vikingové.
+kdo|2|Kdo poslal Eurydiku zpátky do podsvětí tím, že se na ni ohlédl?|Orfeus|Odysseus|Iásón|Paris|Slavný pěvec obměkčil svou hudbou i boha podsvětí. Těsně před východem ale porušil zákaz ohlédnout se.|Orfeus|Uměl krásně hrát na lyru.
+rada|2|Seřaď od začátku příběhu|Příběh trójské války|Soud Paridův=začátek sporu|Helena=únos do Tróje|Trójský kůň=dobytí města|Odysseus=návrat domů
+
+## ceske | České pověsti
+nazev: Praotec Čech; Krakonoš; Golem; Šemík; Bivoj
+kde|1|Na kterou horu vystoupil podle pověsti praotec Čech?|Na Říp|Na Blaník|Na Ještěd|Na Radhošť|Rozhlédl se do kraje a svým lidem řekl, že zde zůstanou. Na vrcholu dnes stojí rotunda svatého Jiří.|Praotec Čech|Osamělý kopec stojí nedaleko Roudnice nad Labem.
+kdo|1|Koho si vzala za muže kněžna Libuše?|Přemysla Oráče|Bivoje|Horymíra|Křesomysla|Poslové ho našli na poli ve Stadicích, jak oře s dvěma voly. Založil rod, který vládl českým zemím přes čtyři sta let.|Přemysl Oráč|Poslové ho našli na poli za pluhem.
+kde|1|Kde podle pověsti spí rytíři, kteří přijdou Čechům na pomoc?|V hoře Blaník|Pod Karlovým mostem|V hoře Říp|Na Karlštejně|Vyjedou prý, až bude nejhůř. V čele pojede svatý Václav na bílém koni.|-|Hora leží nedaleko Vlašimi.
+co|1|Co udělal kůň Šemík, aby zachránil svého pána před popravou?|Přeskočil hradby|Porazil draka|Přivolal vojsko|Otevřel vězení|Horymíra odnesl z Vyšehradu přes Vltavu až k Neumětelům. Tam kůň vysílením zemřel a dodnes tam má pomníček.|Horymír|Byl to obrovský skok z Vyšehradu.
+kdo|1|Kdo podle pověsti stvořil pražského Golema?|Rabín Löw|Doktor Faust|Mistr Hanuš|Tycho Brahe|Obra z hlíny oživoval šém, který mu vkládal do úst. Učenec žil v Praze za císaře Rudolfa II.|Golem|Učenec má hrob na Starém židovském hřbitově.
+jak|2|Jak podle pověsti potrestali konšelé mistra Hanuše za orloj?|Oslepili ho|Uvěznili ho|Vyhnali ho|Utopili ho|Báli se, že postaví krásnější jinde. Ve skutečnosti orloj sestrojil hodinář Mikuláš z Kadaně, Hanuš ho až později opravoval.|-|Udělali to proto, aby už žádný podobný nesestrojil.
+slovo|2|Jak se jmenovaly dvě Libušiny sestry?|Kazi a Teta|Vlasta a Šárka|Ludmila a Drahomíra|Dobromila a Božena|Jejich otcem byl vojvoda Krok. Jedna znala léčivé byliny, druhá pohanské obřady a Libuše uměla věštit.|Libuše|Jedno z těch jmen znamená i příbuznou.
+kdo|2|Kdo v dívčí válce vylákal Ctirada do léčky?|Šárka|Vlasta|Libuše|Kazi|Nechala se přivázat ke stromu a prosila o pomoc. Údolí na okraji Prahy po ní nese jméno.|-|Jmenuje se po ní divoké údolí v Praze.
+co|2|Co přinesl silák Bivoj na Vyšehrad na vlastních zádech?|Živého kance|Mlýnský kámen|Kmen dubu|Medvěda|Držel ho za uši a skolil ho až před Libuší a jejími sestrami. Za odměnu dostal ozdobný opasek a Kazi za ženu.|Bivoj|Bylo to divoké zvíře s kly.
+rada|2|Seřaď od začátku vyprávění|Staré pověsti české|Praotec Čech=příchod na Říp|Kněžna Libuše@Libuše=věštba o Praze|Dívčí válka=po smrti Libuše|Horymír a Šemík@Horymír=za knížete Křesomysla

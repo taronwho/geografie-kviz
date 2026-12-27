@@ -1,0 +1,26 @@
+// Víkendový kvíz: geologie (formát řádků je v scripts/build-vikend.js)
+
+## drahokamy | Nerosty a drahé kameny
+nazev: Pyrit; Tyrkys; Malachit; Tygří oko; Opál
+nej|1|Který nerost je ze všech nejtvrdší?|Diamant|Křemen|Topaz|Korund|Diamant má na Mohsově stupnici tvrdosti nejvyšší stupeň, desítku. Poškrábe ho jen jiný diamant.|Diamant|Po vybroušení se mu říká briliant.
+co|1|Z čeho je tuha v obyčejné tužce?|Z grafitu a jílu|Z olova|Z dřevěného uhlí|Z čediče|Tuha je směs grafitu a jílu. Čím víc je v ní jílu, tím je tužka tvrdší.|Grafit|Jedna ze surovin je měkký šedý nerost, druhá se používá i na cihly.
+kde|1|Kde vznikají pravé perly?|V tělech mlžů|V korálových útesech|V mořských řasách|V podmořských sopkách|Když se perlorodce dostane do těla cizí tělísko, obaluje ho vrstvami perleti. Tak vznikne perla.|Perla|Mají lastury a žijí ve vodě.
+kde|1|Na pobřeží kterého moře se nejčastěji sbírá jantar?|Baltského|Černého|Jaderského|Rudého|Jantar je zkamenělá pryskyřice dávných stromů. Vlny ho vyplavují hlavně na pláže Polska, Litvy a Ruska.|Jantar|Z Česka je to k němu na sever.
+jak|2|Jak vznikly vltavíny?|Dopadem meteoritu|Výbuchem sopky|Usazením na dně moře|Tlakem ledovce|Asi před 15 miliony let dopadl v dnešním Bavorsku obří meteorit. Roztavené kapky horniny doletěly až do jižních Čech.|Vltavín|Začalo to ohromnou ranou v dnešním Německu.
+slovo|2|Který drahý kámen měl podle starých Řeků chránit před opilostí?|Ametyst|Rubín|Smaragd|Topaz|Jeho řecké jméno znamená „neopilý“. Je to fialová odrůda křemene.|Ametyst|Poznáš ho podle fialové barvy.
+co|2|Rubín a safír jsou jeden a týž nerost v různých barvách. Který?|Korund|Beryl|Křemen|Granát|Čistý korund je bezbarvý. Příměs chromu z něj udělá rubín, příměs železa a titanu modrý safír.|Korund|Kromě šperků se z něj dělá i brusivo.
+kolik|2|Kolik váží drahokam, který má jeden karát?|0,2 gramu|1 gram|2 gramy|5 gramů|Pět karátů je jeden gram. U zlata znamenají karáty něco jiného, jeho ryzost.|Cullinan|Je to asi jako pár zrnek rýže.
+kde|2|Která země je proslulá těžbou smaragdů?|Kolumbie|Norsko|Španělsko|Japonsko|Smaragdy tam lidé těžili dávno před příjezdem Španělů. Dodnes odtud pochází velká část světové těžby.|Smaragd|Leží v Jižní Americe.
+rada|2|Seřaď od nejměkčího|Nerosty podle tvrdosti|Mastek=tvrdost 1|Kalcit=tvrdost 3|Křemen=tvrdost 7|Topaz=tvrdost 8
+
+## sopky | Sopky a zemětřesení
+nazev: Krakatoa; Yellowstonská kaldera; Chicxulubský kráter; Tornádo na Břeclavsku a Hodonínsku
+co|1|Která sopka zničila antické Pompeje?|Vesuv|Etna|Stromboli|Olymp|Roku 79 zasypala popelem Pompeje i Herculaneum. Díky tomu se domy i nástěnné malby zachovaly dodnes.|Sopečný popel|Tyčí se nad Neapolí.
+slovo|1|Jak se říká roztavené hornině, která už vytekla ze sopky?|Láva|Magma|Pemza|Tuf|Dokud je hluboko pod povrchem, jmenuje se magma. Teprve venku z ní je láva, která bývá horká i přes tisíc stupňů.|Sopečný kráter|Teče po svahu a svítí do tmy.
+co|1|Který přístroj zapisuje otřesy země?|Seismograf|Barometr|Tachometr|Mikroskop|Zachytí i zemětřesení na druhé straně zeměkoule. Otřesy kreslí jako klikatou čáru.|Zemětřesení|Jeho jméno začíná řeckým slovem pro otřes.
+kde|1|Která země roku 2010 popelem ze sopky zastavila letadla nad Evropou?|Island|Itálie|Řecko|Portugalsko|Sopka Eyjafjallajökull chrlila jemný popel, který by poškodil motory. Zrušilo se kolem sto tisíc letů.|Eyjafjallajökull|Je to ostrovní stát plný gejzírů.
+kde|2|Které americké město roku 1906 zničilo zemětřesení?|San Francisco|Chicago|New York|New Orleans|Ještě víc domů než otřesy zničily několikadenní požáry. Město leží u zlomu San Andreas.|Zlom|Leží v Kalifornii.
+proc|2|Proč je kolem Tichého oceánu tolik sopek?|Stýkají se tam zemské desky|Voda je tam nejteplejší|Dopadlo tam nejvíc meteoritů|Je tam nejtenčí vzduch|Pásu sopek kolem Tichého oceánu se říká Ohnivý kruh. Jedna deska se tam podsouvá pod druhou, hornina se taví a stoupá vzhůru.|Podmořská sopka|Hledej příčinu hluboko pod mořským dnem.
+kde|2|U pobřeží které země vznikla ničivá vlna tsunami na druhý svátek vánoční 2004?|U Indonésie|U Japonska|U Chile|U Mexika|Zemětřesení u Sumatry zvedlo vlny, které zasáhly pobřeží čtrnácti zemí a zabily přes 200 tisíc lidí.|Tsunami|Leží na tisících ostrovů kolem rovníku.
+kde|2|Která česká hora je zbytkem dávné sopky?|Říp|Sněžka|Praděd|Lysá hora|Okolní měkčí horniny odnesla voda a vítr, tvrdý čedič zůstal. Podle pověsti na ni vystoupil praotec Čech.|Kopec|Stojí osamoceně v rovině a má na vrcholu rotundu.
+rada|2|Seřaď od nejstarší události|Výbuchy sopek a zemětřesení|Vesuv ničí Pompeje=rok 79|Zemětřesení v Lisabonu=rok 1755|Krakatoa=rok 1883|Eyjafjallajökull=rok 2010
