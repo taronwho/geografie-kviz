@@ -579,3 +579,20 @@ test('Host u telefonu, kde má účet postup odložený (join): sbírky se sjedn
     assert.deepEqual(Sync.countersOf(other.states), Sync.countersOf(phone.states));
     assert.deepEqual(Sync.countersOf(other.states), Sync.add(Sync.countersOf((() => { const one = device(); learn(one, 'zemepis', 'cz'); answer(one, 'zemepis', true); answer(one, 'zemepis', true); snack(one, true); return one.states; })()), Sync.countersOf(guest.states)));
 });
+
+test('odpovědi z ostatních her (g, božská vejce) se ze dvou zařízení sečtou a opakovaná synchronizace je nezdvojí', () => {
+    const srv = server();
+    const other = (dev, correct) => { dev.states.stats = Stats.parse(Stats.recordOther(dev.states.stats, 'mytologie', correct)); };
+    const a = device();
+    const b = device();
+    other(a, true); other(a, true); other(a, false); other(b, true);
+    answer(b, 'mytologie', true);
+    for (let i = 0; i < 3; i++) { run(a, srv); run(b, srv); }
+    for (const dev of [a, b]) {
+        assert.deepEqual(dev.states.stats.g, { mytologie: [4, 3] });
+        assert.equal(Stats.correctIn(dev.states.stats, 'mytologie'), 4);
+    }
+    const c = device();
+    run(c, srv);
+    assert.equal(Stats.correctIn(c.states.stats, 'mytologie'), 4, 'nový telefon dostane celý počet');
+});
