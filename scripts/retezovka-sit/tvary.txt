@@ -1,5 +1,19 @@
 // Tvary jmen, zobrazované názvy a rody. Nejsou to vazby.
 ## mista
+Pařížská Invalidovna = v pařížské Invalidovně
+Katedrála svatého Víta v Praze = v katedrále svatého Víta v Praze
+Hřbitov na Vyšehradě = na vyšehradském hřbitově
+Hřbitov Père-Lachaise = na hřbitově Père-Lachaise
+Westminsterské opatství = ve Westminsterském opatství
+Pařížský Pantheon = v pařížském Pantheonu
+Údolí králů = v Údolí králů
+Zámek Artstetten = na zámku Artstetten
+Rudé náměstí = na Rudém náměstí
+Hřbitov v Lánech = na hřbitově v Lánech
+Císařská hrobka ve Vídni = v císařské hrobce ve Vídni
+Graceland = v sídle Graceland
+Naarden = v Naardenu
+Bazilika svatého Petra = v bazilice svatého Petra
 Sarajevo = v Sarajevu
 Slavkov u Brna = ve Slavkově u Brna
 Kostnice = v Kostnici

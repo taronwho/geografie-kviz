@@ -153,7 +153,7 @@ type('filmsport', { l: 'film', r: 'sport', domain: 'sport', fwd: a => `Který sp
 type('filmzvire', { l: 'film', r: '?zvire', domain: 'priroda', fwd: a => `Které zvíře hraje hlavní roli ve filmu ${a.name}?`, rev: b => `Ve kterém filmu hraje hlavní roli ${b.mid}?`, why: (a, b) => `Ve filmu ${a.name}${a.year ? ` (${a.year})` : ''} hraje hlavní roli ${b.mid}.` });
 type('filmudalost', { l: 'film', r: 'udalost', domain: 'historie', fwd: a => `Která událost patří k ději filmu ${a.name}?`, rev: b => `Který film se vrací k události ${q(b.name)}?`, why: (a, b) => `Film ${a.name}${a.year ? ` (${a.year})` : ''} se vrací k události ${q(b.name)}.` });
 type('postavazeme', { l: 'postava', r: 'zeme', domain: 'literatura', origin: true, fwd: a => `Ke které zemi patří postava jménem ${a.name}?`, rev: b => `Která postava patří ${b.to}?`, why: (a, b) => `${a.name} patří ${b.to}.` });
-type('hrob', { l: '?misto', r: 'osoba', domain: 'historie', fwd: a => `Kdo má hrob na místě jménem ${a.name}?`, rev: b => `Kde má hrob ${b.name}?`, why: (a, b) => `${b.name} má hrob na místě jménem ${a.name}.` });
+type('hrob', { l: '?misto', r: 'osoba', domain: 'historie', fwd: a => `Kdo má hrob ${spot(a)}?`, rev: b => `Kde má hrob ${b.name}?`, why: (a, b) => `${b.name} má hrob ${spot(a)}.` });
 type('bankovka', { l: 'pojem', r: 'osoba', domain: 'historie', fwd: a => `Čí portrét nese ${a.mid}?`, rev: b => `Na které bankovce je ${b.name}?`, why: (a, b) => `Portrét na bankovce: ${b.name}, ${a.mid}.` });
 const both = (domain, ask, why) => ({ l: 'osoba', r: 'osoba', domain, fwd: ask, rev: ask, why });
 type('dvojice', both('historie', a => `Kdo tvoří slavnou dvojici se jménem ${a.name}?`, (a, b) => `${a.name} a ${b.name} jsou slavná dvojice.`));

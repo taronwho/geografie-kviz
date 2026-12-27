@@ -220,5 +220,13 @@ Pád = +Středozemní moře
 Neretva = +Středozemní moře
 Dunaj = +Středozemní moře
 ## osobazeme
-Spojené státy americké = +Vladimir Nabokov; +Enrico Fermi; +Igor Stravinskij; +Albert Einstein; +Alfred Hitchcock; +Charlie Chaplin
-Francie = +Milan Kundera; +Igor Stravinskij; +Pablo Picasso
+Spojené státy americké = +Vladimir Nabokov; +Enrico Fermi; +Igor Stravinskij; +Albert Einstein; +Alfred Hitchcock; +Charlie Chaplin; +Armand Duplantis; +Ricky Martin; +Luis Fonsi
+Francie = +Milan Kundera; +Igor Stravinskij; +Pablo Picasso; +Rudolf Diesel
+Belgie = +Max Verstappen
+Nizozemsko = +Jan van Eyck
+Ukrajina = +Ilja Repin; +Stanisław Lem
+Rusko = +Anastasia Kuzminová
+Spojené království = +Erling Haaland
+Egypt@zeme = +Demis Roussos
+Keňa = +Chris Froome
+Somálsko = +Mo Farah

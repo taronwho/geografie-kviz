@@ -32,8 +32,11 @@ stejně jako u ostatních denních her, které odpovědi počítají přímo v t
   je nejvýš jedna na řetěz a jen v článcích 6 a 7.
 - Zrušené vazby: učitel a žák, účast v bitvě, město úmrtí, město narození u méně známých, sloh tam a zpět.
 - Obor nebo sport osoby se neptá hned po otázce, která ho prozradila (kdo režíroval, kdo hrál), kromě prvních tří článků.
-- Řetěz má věci skoro vždy aspoň ze čtyř okruhů, nikdy méně než ze tří. Dvojice se vrací nejdřív za rok, věc nejdřív za 30 dní (obvykle za 40, `NODE_WISH`), skupina (žánr, nástroj) za 12, obor a století za 7,
-  země a velké město za 6 dní, vždycky s jinou dvojicí (`PAIR_REST`, `NODE_REST`, `GROUP_REST`, `HUB_REST`, `PLACE_REST`).
+- Řetěz má věci většinou aspoň ze čtyř okruhů, nikdy méně než ze tří. Dvojice se vrací nejdřív za rok, věc nejdřív za 30 dní (obvykle za 40,
+  `NODE_WISH`), skupina (žánr, nástroj) za 12, obor a století za 7, země a velké město za 6 dní, vždycky s jinou dvojicí (`PAIR_REST`,
+  `NODE_REST`, `GROUP_REST`, `HUB_REST`, `PLACE_REST`). Plánovač zkouší den postavit s delším odstupem a čtyřmi okruhy, potom s kratším
+  odstupem a teprve nakonec se třemi okruhy.
+- Obor osoby (literatura, výtvarné umění) je obvykle jen v posledním článku, uprostřed řetězu by po něm šla druhá obecná otázka.
 - Čísla obtížnosti článku: úroveň vazby, její typ a jak blízké jsou nesprávné možnosti. Součet za den má být kolem `TARGET`,
   test hlídá rozptyl.
 - Na začátku řetězu jsou nesprávné možnosti zjevně jiné, na konci co nejpodobnější (`NEARNESS`, `HOME`: česká věc mezi českými).

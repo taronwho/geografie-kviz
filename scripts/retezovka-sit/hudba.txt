@@ -390,7 +390,7 @@ Slovensko = *Elán; *Miroslav Žbirka; Peter Nagy; *Pavol Habera; Richard Mülle
 Dánsko = Aqua
 Rusko = Alla Pugačovová
 Portoriko = Ricky Martin; Luis Fonsi
-Řecko = Demis Roussos; Nana Mouskouriová
+Řecko = +Demis Roussos; Nana Mouskouriová
 ## hudebnikmesto
 Liverpool = *The Beatles
 Seattle = *Nirvana; Pearl Jam
