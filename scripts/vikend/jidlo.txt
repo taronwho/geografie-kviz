@@ -1,7 +1,7 @@
 // Víkendový kvíz: jídlo (formát řádků je v scripts/build-vikend.js)
 
 ## ceska | Česká kuchyně
-nazev: Kulajda; Bramborák; Žemlovka; Olomoucké tvarůžky; Španělský ptáček
+nazev: Kulajda; Bramborák; Žemlovka; Španělský ptáček
 co|1|Z čeho se tradičně peče štědrovečerní kuba?|Z krup a hub|Z brambor a masa|Z rýže a rozinek|Z ryby a mrkve|Staročeské jídlo se dochucuje česnekem a majoránkou. Houby bývaly nasušené z léta.|-|Hlavní přísada se před Vánoci bere ze zásob nasušených z lesa.
 co|1|Která omáčka se podává s brusinkami, šlehačkou a plátkem citronu?|Svíčková|Koprová|Rajská|Křenová|Základem je rozmixovaná kořenová zelenina se smetanou. Přílohou jsou houskové knedlíky.|Svíčková na smetaně|Na talíř k ní patří hovězí a houskové knedlíky.
 slovo|1|Jak se říká knedlíku, vepřovému a zelí na jednom talíři?|Vepřo knedlo zelo|Pražská trojka|Selská bašta|Katův šleh|Název je složený ze začátků slov. K jídlu patří pivo.|Vepřo knedlo zelo|Ze tří slov zbyly jen jejich začátky.

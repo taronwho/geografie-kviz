@@ -2,7 +2,7 @@
 
 ## prvky | Chemické prvky
 nazev: Neon; Arsen; Jod; Křemík; Fluor
-symbol: Draslík; Cín; Sodík; Wolfram
+symbol: Draslík; Cín; Sodík; Rtuť
 co|1|Kterého plynu je ve vzduchu nejvíc?|Dusíku|Kyslíku|Oxidu uhličitého|Vodíku|Tvoří asi 78 procent vzduchu. Kyslíku je zhruba 21 procent.|Dusík|Není to ten, který potřebujeme k dýchání.
 co|1|Který kov je za pokojové teploty kapalný?|Rtuť|Olovo|Zinek|Cín|Tuhne až při teplotě minus 39 stupňů. Dřív se dávala do teploměrů, dnes už ne, protože je jedovatá.|Rtuť|Dřív býval v teploměrech.
 proc|1|Proč se balonky pro děti plní heliem, a ne vodíkem?|Helium nehoří|Helium je levnější|Vodík je těžší než vzduch|Vodík zapáchá|Vodík je ještě lehčí, ale prudce hoří. Kvůli tomu shořela v roce 1937 vzducholoď Hindenburg.|Helium|Rozhoduje bezpečnost.
@@ -15,7 +15,7 @@ kolik|2|Jaké protonové číslo má vodík?|1|2|8|0|Má jediný proton a je nej
 rada|2|Seřaď od nejlehčího|Prvky podle hmotnosti atomu|Vodík=1|Kyslík=16|Železo=56|Zlato=197
 
 ## kuchyne | Chemie v kuchyni a domácnosti
-nazev: Glukóza; Aceton; Kofein; Porcelán; Peroxid vodíku
+nazev: Glukóza; Porcelán; Mýdlo; Kyselina citronová; Alobal; Vazelína
 co|1|Jaký je chemický název kuchyňské soli?|Chlorid sodný|Uhličitan sodný|Hydroxid sodný|Dusičnan draselný|Chlor je jedovatý plyn a sodík ve vodě prudce hoří. Dohromady z nich je sůl do polévky.|Chlorid sodný|Skládá se ze dvou prvků a jeden z nich čistí vodu v bazénech.
 co|1|Čím se rozkládá vodní kámen v rychlovarné konvici?|Octem|Olejem|Cukrem|Solí|Kyselina octová rozpustí uhličitan vápenatý a uvolňují se přitom bublinky. Stejně dobře poslouží kyselina citronová.|Kyselina octová|Dává se i do okurek.
 proc|1|Proč těsto s kypřicím práškem nakyne?|Uvolňuje se z něj plyn|Mouka se roztaví|Vejce ztuhnou|Vypaří se cukr|Jedlá soda s kyselinou uvolní oxid uhličitý. Jeho bublinky těsto nadzvednou.|Hydrogenuhličitan sodný|V těstě vznikají bublinky.
@@ -43,8 +43,9 @@ proc|2|Proč se lithium používá v bateriích telefonů?|Je velmi lehké|Je ve
 rada|2|Seřaď od nejnižší teploty tání|Kovy podle toho, kdy se roztaví|Rtuť=−39 °C|Cín=232 °C|Zlato=1 064 °C|Wolfram=3 422 °C
 
 ## plyny | Plyny a vzduch
-formula: Methan; Amoniak; Ozon
-nazev: Zemní plyn; Propan; Argon; Krypton
+formula: Methan; Amoniak; Oxid uhelnatý
+symbol: Dusík; Vodík
+nazev: Zemní plyn; LPG
 co|1|Který plyn vydechujeme a rostliny ho spotřebují?|Oxid uhličitý|Kyslík|Dusík|Vodík|Rostliny z něj a z vody na světle vyrábějí cukr.|Oxid uhličitý|Dělá bublinky v limonádě.
 kolik|1|Kolik procent vzduchu tvoří kyslík?|Asi 21|Asi 50|Asi 78|Asi 95|Nejvíc je ve vzduchu dusíku. Na vrcholu Mount Everestu je podíl kyslíku stejný, jen je tam vzduch mnohem řidší.|Kyslík|Je to zhruba pětina.
 co|1|Který plyn nás vysoko v ovzduší chrání před ultrafialovým zářením?|Ozon|Helium|Methan|Neon|Jeho vrstvu ztenčily freony ze sprejů a ledniček. Po jejich zákazu se pomalu obnovuje.|Ozon|Jeho vůně je cítit po bouřce.
@@ -87,7 +88,7 @@ jak|2|Podle čeho odděluje kapaliny destilace?|Podle teploty varu|Podle barvy|P
 rada|2|Seřaď od nejnižší teploty varu|Látky podle toho, kdy se začnou vařit|Dusík=−196 °C|Ethanol=78 °C|Voda=100 °C|Rtuť=357 °C
 
 ## objevy | Slavní chemici a objevy
-nazev: Michael Faraday; Ernest Rutherford; Joseph Louis Gay-Lussac; Frédéric Joliot-Curie
+nazev: Michael Faraday; John Dalton
 kdo|1|Kdo dostal jako jediný Nobelovu cenu za fyziku i za chemii?|Marie Curie-Skłodowska|Albert Einstein|Linus Pauling|Louis Pasteur|Její zápisníky jsou dodnes radioaktivní a čtenáři v knihovně musí podepsat, že to vědí.|Marie Curie-Skłodowská|Narodila se ve Varšavě.
 co|1|Co vyrobil Otto Wichterle doma o Vánocích 1961 na stroji ze stavebnice Merkur?|Kontaktní čočky|Umělé srdce|Naslouchadlo|Hodinky|Stroj poháněl motorek z gramofonu. Vynález pak nosily miliony lidí na celém světě.|-|Nosí se přímo na oku.
 kdo|1|Kdo vytvořil očkování proti vzteklině?|Louis Pasteur|Robert Koch|Alexander Fleming|Alfred Nobel|V roce 1885 jím zachránil devítiletého chlapce, kterého pokousal pes.|Louis Pasteur|Jmenuje se po něm i úprava mléka teplem.

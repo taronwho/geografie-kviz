@@ -2,7 +2,7 @@
 
 ## auta | Auta a automobilky
 nazev: Volkswagen Brouk; Tatra 603; Ferrari; Ford Mustang; Velorex
-maker: Volkswagen Golf; Škoda Octavia
+nazev: Volkswagen Golf; Škoda Octavia
 location: Hyundai Motor Company; Volvo Cars; SEAT
 kdo|1|Kdo sestrojil první auto na benzin?|Karl Benz|Henry Ford|Rudolf Diesel|Enzo Ferrari|Patent získal v roce 1886. Vůz měl tři kola a na první delší cestu s ním vyrazila jeho žena Bertha.|Karl Benz|Jeho příjmení dodnes najdeš v názvu německé značky.
 co|1|Co má ve znaku Škoda?|Okřídlený šíp|Skákajícího koně|Čtyři kruhy|Stříbrnou hvězdu|Poprvé se objevil ve dvacátých letech v Plzni. Auta se vyrábějí v Mladé Boleslavi.|Škoda Auto|Létá a má křídlo.

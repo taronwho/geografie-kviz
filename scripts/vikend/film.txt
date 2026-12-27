@@ -2,7 +2,7 @@
 
 ## ceske | České filmy
 nazev: Pelíšky; Marketa Lazarová; Vratné lahve; Adéla ještě nevečeřela; Obecná škola
-director: Spalovač mrtvol; Ostře sledované vlaky; Hoří, má panenko; Tmavomodrý svět
+director: Ostře sledované vlaky; Hoří, má panenko; Tmavomodrý svět
 kdo|1|Kdo hraje hlavní roli ve filmu Tři oříšky pro Popelku?|Libuše Šafránková|Helena Vondráčková|Jana Brejchová|Magda Vášáryová|Točilo se v zimě u zámku Moritzburg v Sasku. O Vánocích se film pravidelně vysílá i v Německu a v Norsku.|Tři oříšky pro Popelku|Její sestra Miroslava hrála Malou mořskou vílu.
 co|1|Který český film dostal Oscara v roce 1997?|Kolja|Tmavomodrý svět|Želary|Musíme si pomáhat|Jan Svěrák ho natočil podle scénáře svého otce Zdeňka, který hraje i hlavní roli.|Kolja|Stárnoucí muzikant se v něm stará o ruského chlapce.
 co|1|Jaký nápoj propaguje hlavní hrdina filmu Limonádový Joe?|Kolalokovu limonádu|Čaj s rumem|Zázvorové pivo|Malinovou šťávu|Sladká limonáda má přemoci whisky v městečku Stetson City. Karel Fiala na písničky jen otvíral ústa, zpíval Karel Gott.|Limonádový Joe aneb Koňská opera|Jeho název připomíná jednu slavnou americkou značku.
@@ -16,7 +16,7 @@ rada|2|Seřaď od nejstaršího filmu|České filmy podle roku premiéry|Pyšná
 
 ## animovane | Animované filmy
 nazev: Aladin; Úžasňákovi; Na vlásku; VALL-I; Příšerky s.r.o.
-studio: Lví král; Shrek; Hledá se Nemo
+studio: Lví král
 co|1|Čím je Shrek?|Zlobr|Skřet|Troll|Kouzelník|Bydlí sám v bažině, dokud mu ji nezaplní pohádkové postavy. Jeho nejlepším kamarádem je upovídaný osel.|Shrek|Je zelený, velký a bydlí v bažině.
 co|1|Jaká ryba je Nemo z filmu Hledá se Nemo?|Klaun|Piraňa|Kapr|Mečoun|Klauni žijí mezi žahavými rameny mořských sasanek. Po uvedení filmu je chtěly mít v akváriu tisíce dětí.|Hledá se Nemo|Jmenuje se jako zábavný člověk z cirkusu.
 kdo|1|Jak se jmenuje otec Simby ve Lvím králi?|Mufasa|Scar|Rafiki|Timon|Scar je Simbův strýc, který krále zradí. Rafiki je moudrý opičák.|Lví král|Mluví hlubokým hlasem a zemře v soutěsce při útěku stáda.

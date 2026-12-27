@@ -1,7 +1,7 @@
 // Víkendový kvíz: literatura (formát řádků je v scripts/build-vikend.js)
 
 ## pohadky | Pohádky a jejich postavy
-nazev: Šípková Růženka; Pinocchio; Rumcajs; Petr Pan; O Smolíčkovi
+nazev: Šípková Růženka; Pinocchio; Rumcajs; Petr Pan
 creator: Ošklivé káčátko; Fimfárum; Pták Ohnivák a liška Ryška
 co|1|Co ztratila Popelka, když utíkala z plesu?|Střevíček|Prsten|Šátek|Korunku|V pohádce bratří Grimmů je zlatý, skleněný ho má Popelka u francouzského spisovatele Charlese Perraulta.|Popelka|Princ s ním pak obcházel jedno stavení za druhým.
 kdo|1|Kdo napsal Povídání o pejskovi a kočičce?|Josef Čapek|Karel Čapek|Josef Lada|Ondřej Sekora|Napsal ji pro svou dceru Alenku a sám ji i nakreslil. Slavná je hlavně kapitola o dortu.|Povídání o pejskovi a kočičce|Byl to hlavně malíř a psal i se svým bratrem.
@@ -15,7 +15,7 @@ co|2|Co musela královna uhodnout, aby jí Rampelník nechal dítě?|Jeho jméno
 rada|2|Seřaď od nejstarší knihy|Knihy pro děti podle roku vydání|Pohádky bratří Grimmů=1812|Pinocchiova dobrodružství@Pinocchio=1883|Povídání o pejskovi a kočičce=1929|Děti z Bullerbynu=1947
 
 ## ceska | Česká literatura
-nazev: R.U.R.; Kytice; Saturnin; Bílá nemoc
+nazev: R.U.R.; Kytice; Saturnin
 author: Obsluhoval jsem anglického krále; Nesnesitelná lehkost bytí; Spalovač mrtvol; Rozmarné léto
 co|1|Které slovo poprvé zaznělo ve hře R.U.R. Karla Čapka?|Robot|Počítač|Astronaut|Televize|Slovo vymyslel Karlův bratr Josef podle roboty, tedy nucené práce. Dnes ho znají lidé na celém světě.|Karel Čapek|Dnes tak říkáme i strojům v továrnách.
 kdo|1|Který český spisovatel dostal Nobelovu cenu za literaturu?|Jaroslav Seifert|Karel Čapek|Bohumil Hrabal|Milan Kundera|Básník ji dostal v roce 1984 jako jediný český autor. Pro cenu za něj jela do Stockholmu jeho dcera.|Jaroslav Seifert|Psal hlavně básně, třeba sbírku Na vlnách TSF.
@@ -31,7 +31,7 @@ rada|2|Seřaď od nejstarší knihy|Česká díla podle roku vydání|Babička=1
 
 ## detektivky | Detektivky, fantasy a sci-fi
 author: Vražda v Orient expresu; Pes baskervillský; Duna; 1984; Solaris
-nazev: Drákula; Frankenstein; Válka světů
+nazev: Drákula; Frankenstein
 kde|1|Na které londýnské adrese bydlí Sherlock Holmes?|Baker Street 221B|Downing Street 10|Abbey Road 3|Oxford Street 12|Dům s tímhle číslem tehdy vůbec neexistoval. Dnes je v ulici muzeum a lidé tam slavnému detektivovi dodnes píšou dopisy.|Sherlock Holmes|Název ulice zní v překladu Pekařova.
 co|1|Jaké národnosti je detektiv Hercule Poirot?|Belgičan|Francouz|Angličan|Švýcar|Vymyslela ho Agatha Christie. Rozčiluje ho, když si ho lidé pletou s Francouzem.|Hercule Poirot|Mluví francouzsky, ale z Francie není.
 kdo|1|Kdo vymyslel hobity?|J. R. R. Tolkien|J. K. Rowlingová|C. S. Lewis|George R. R. Martin|Učil v Oxfordu starou angličtinu. První větu o hobitovi prý napsal na prázdný list při opravování zkoušek.|John Ronald Reuel Tolkien|Vymyslel pro své knihy i celé jazyky.
@@ -59,8 +59,8 @@ jak|2|Co se děje s portrétem Doriana Graye, který sám zůstává mladý?|St�
 rada|2|Seřaď od nejstarší knihy|Klasická díla podle roku vydání|Don Quijote@Důmyslný rytíř Don Quijote de la Mancha=1605|Robinson Crusoe=1719|Bídníci=1862|Malý princ=1943
 
 ## divadlo | Divadelní hry
-author: Višňový sad; Revizor; Faust; Naši furianti; Matka
-nazev: Lakomec; Cyrano z Bergeracu; Macbeth; Král Lear
+author: Višňový sad; Revizor; Faust; Matka
+nazev: Cyrano z Bergeracu; Naši furianti
 kde|1|Ve kterém městě se odehrává Romeo a Julie?|Ve Veroně|V Římě|V Benátkách|V Neapoli|Turisté tam dodnes chodí k Juliinu balkonu, i když ho dům dostal až ve 20. století.|Romeo a Julie|Leží na severu Itálie a hraje se tam opera ve starověké aréně.
 kdo|1|Kdo řekl „Být, či nebýt“?|Hamlet|Macbeth|Othello|Král Lear|V tu chvíli přemýšlí o smrti. Lebku drží v ruce až v jiné scéně, na hřbitově.|Hamlet|Byl to dánský princ.
 dvojice|1|Kdo tvořil slavnou dvojici Osvobozeného divadla?|Voskovec a Werich|Suchý a Šlitr|Svěrák a Smoljak|Šimek a Grossmann|Hudbu jim skládal Jaroslav Ježek. Zesměšňovali Hitlera a před válkou museli odjet do Ameriky.|-|Říká se jim zkratkou ze dvou stejných písmen.
@@ -75,7 +75,7 @@ rada|2|Seřaď od nejstarší hry|Podle doby vzniku|Král Oidipus=5. století p�
 
 ## deti | Knihy pro děti
 author: Broučci; Ostrov pokladů
-creator: Medvídek Pú; Pipi Dlouhá punčocha
+nazev: Medvídek Pú; Pipi Dlouhá punčocha
 nazev: Honzíkova cesta; Děti z Bullerbynu; Ferda Mravenec; Mauglí
 kdo|1|Kdo napsal knihy o Pipi Dlouhé punčoše?|Astrid Lindgrenová|Selma Lagerlöfová|J. K. Rowlingová|Enid Blytonová|Vymyslela ji pro svou nemocnou dceru. Napsala i Děti z Bullerbynu a Karkulína ze střechy.|Pipi Dlouhá punčocha|Pocházela ze Švédska.
 kdo|1|Kdo napsal a nakreslil příběhy Ferdy Mravence?|Ondřej Sekora|Josef Lada|Jiří Trnka|Zdeněk Miler|Pracoval jako sportovní redaktor a přivedl k nám ragby.|Ferda Mravenec|Nakreslil také Brouka Pytlíka.
@@ -90,7 +90,7 @@ slovo|2|Jak se jmenuje ostrov, na kterém žije Petr Pan?|Země Nezemě|Liliput|
 rada|2|Seřaď od nejstarší knihy|Knihy pro děti podle roku vydání|Alenka v říši divů=1865|Medvídek Pú=1926|Pipi Dlouhá punčocha=1945|Harry Potter a Kámen mudrců=1997
 
 ## jazyky | Jazyky a písma
-nazev: Latina; Hebrejština; Arabština; Slovenština; Finština
+nazev: Finština
 kolik|1|Kolik pádů má čeština?|Sedm|Čtyři|Šest|Deset|Němčina má čtyři a finština patnáct. V angličtině po nich skoro nic nezůstalo.|Čeština|Je jich stejně jako dní v týdnu.
 nej|1|Kterým jazykem mluví od narození nejvíc lidí na světě?|Čínštinou|Angličtinou|Španělštinou|Hindštinou|Je jich skoro miliarda. Angličtina má víc těch, kdo se ji naučili až jako cizí jazyk.|Čínské znaky|Píše se znaky, ne písmeny.
 co|1|Jakým jazykem se mluví v Brazílii?|Portugalštinou|Španělštinou|Brazilštinou|Francouzštinou|Mluví jí tam dvacetkrát víc lidí než v zemi, odkud pochází.|Portugalština|Za moře ji přivezli mořeplavci z Lisabonu.

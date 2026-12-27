@@ -1,7 +1,7 @@
 // Víkendový kvíz: biologie (formát řádků je v scripts/build-vikend.js)
 
 ## savci | Savci
-nazev: Surikata; Rys ostrovid; Lenochod dvouprstý; Kosatka dravá; Dikobraz obecný
+nazev: Surikata; Lenochod dvouprstý; Mýval severní; Panda velká; Ptakopysk podivný; Mravenečník velký
 taxon: Šimpanz učenlivý; Vydra říční
 nej|1|Který savec je největší na světě?|Plejtvák obrovský|Slon africký|Vorvaň|Nosorožec|Měří přes 25 metrů a váží víc než dvacet slonů. Živí se přitom drobnými korýši.|Plejtvák obrovský|Hledej ho v oceánu.
 co|1|Co má velbloud v hrbu?|Tuk|Vodu|Svaly|Kosti|Tuk je zásoba energie na dlouhou cestu. Když velbloud hladoví, hrb se zmenší a ochabne.|Velbloud dvouhrbý|Je to zásoba na dobu, kdy není co jíst.
@@ -15,7 +15,7 @@ vetrelec|2|Které z těchto zvířat není hlodavec?|Zajíc|Bobr|Veverka|Morče|
 rada|2|Seřaď od nejtěžšího|Dospělá zvířata podle hmotnosti|Slon africký=asi 5 000 kg|Medvěd lední=asi 450 kg|Vlk obecný=asi 40 kg|Veverka obecná=asi 0,3 kg
 
 ## telo | Lidské tělo
-nazev: Slezina; Páteř; Štítná žláza; Bránice; Sítnice
+nazev: Páteř; Štítná žláza; Sítnice; Žlučník; Hltan
 kolik|1|Kolik litrů krve má v těle dospělý člověk?|Asi 5 litrů|Asi 1 litr|Asi 10 litrů|Asi 20 litrů|Srdce ji celou přečerpá zhruba za minutu. Dárce krve dává najednou necelý půllitr.|Krev|Vešla by se do většího kbelíku na mytí.
 nej|1|Který orgán lidského těla je největší?|Kůže|Játra|Plíce|Mozek|U dospělého má plochu téměř dva metry čtvereční. Největším vnitřním orgánem jsou játra.|Kůže|Máš ho na očích celý den.
 nej|1|Která kost je v lidském těle nejdelší?|Stehenní|Holenní|Pažní|Klíční|Měří asi čtvrtinu výšky člověka a unese několik set kilogramů.|Stehenní kost|Je v noze nad kolenem.
