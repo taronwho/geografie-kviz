@@ -95,3 +95,13 @@ test('obrázek 9 : 16: jeden až dvanáct řádků se vejde mezi stupně vítěz
         for (let i = 1; i < n; i++) assert.ok(box.rows[i] >= box.rows[i - 1] + box.h, `${n}: řádky se nepřekrývají`);
     }
 });
+
+test('Váhy: lišta čím blíž rovnováze, tím plnější, a na obrázku má každá hra jen kresbu, kterou obrázek umí', () => {
+    const part = (dev) => P.overview({ day: '2026-12-27', results: { vahy: { title: 'Blízko', dev } }, boards: {}, arts: {} }).rows[0].vis.part;
+    const parts = [0, 0.004, 0.02, 0.049, 0.05, 0.15, 0.6, 3].map(part);
+    assert.equal(parts[0], 1);
+    for (let i = 1; i < parts.length; i++) assert.ok(parts[i] < parts[i - 1] && parts[i] > 0, `${i}: ${parts[i]}`);
+    const source = require('node:fs').readFileSync(require('node:path').join(__dirname, '../share-card-den.js'), 'utf8');
+    const kinds = new Set([...source.matchAll(/vis\.kind === '(\w+)'/g)].map(match => match[1]));
+    for (const row of P.overview({ day: '2026-12-27', results: all, boards: {}, arts: {} }).rows) if (row.vis) assert.ok(kinds.has(row.vis.kind), `${row.id}: ${row.vis.kind}`);
+});
