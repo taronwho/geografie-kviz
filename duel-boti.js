@@ -25,7 +25,7 @@
     'use strict';
     const R = K.RULES;
     const { rndKey, rules } = Duel;
-    const { def, kindOf, isEgg, has, atkOf, lovOf, attackTargets, heroAttackable, guardsOf, playTargets, playTargetKind, abOf, costOf, visible, onlyOpen, isOpen, countsLoss } = rules;
+    const { def, kindOf, isEgg, has, atkOf, lovOf, attackTargets, heroAttackable, guardsOf, playTargets, playTargetKind, abOf, costOf, visible, onlyOpen, isOpen, countsLoss, strongest } = rules;
 
     // Chytrost podle obtížnosti: lethal = počítá smrtelný útok na hrdinu, finish = vidí i výhru přes poražené tvory a Hlídku (85.46),
     // smart = lepší míření Pomůcek, Prostředí a Lstí, race = počítá závod o výdrž (85.43), rule = zná odkrytí (85.44). Chyby (měření
@@ -40,14 +40,15 @@
     // Hladový bot pro simulaci rovnováhy (85.25): Mudrlant bez závodu a bez chyb. Není v katalogu soupeřů, takže ho ve hře nejde vybrat
     const SIM_BOT = 'simulace';
     const botOf = (id) => (id === SIM_BOT ? { ...K.BOTS.mudrlant, level: 'sim' } : K.BOTS[id] || K.BOTS.mudrlant);
-    // Povaha: oblíbené vlastnosti a schopnosti tvorů (váha při výběru druhů), skladba dalších karet a chuť útočit na hrdinu
+    // Povaha: oblíbené vlastnosti a schopnosti tvorů (váha při výběru druhů), naučené schopnosti sk, které jeho tvorové umějí častěji
+    // (oddíl 136), skladba dalších karet a chuť útočit na hrdinu
     const STYLES = {
-        pomucky: { kw: [], ab: ['end.healOther', 'play.healTeam', 'end.healHero', 'vedeni.draw', 'onKill.draw'], others: { pomucka: 3 }, face: 0 },
-        rychlost: { kw: ['rychly', 'vypad', 'prelet'], ab: ['play.teamAtk', 'end.pingHero', 'onKill.again'], others: { pomucka: 1 }, face: 0.3 },
-        lsti: { kw: ['skryty', 'restealth', 'restealthOnce', 'jed', 'feign'], ab: [], others: { lest: 3 }, face: 0 },
-        hlidka: { kw: ['hlidka', 'pancir', 'svine'], ab: ['end.grow', 'aura', 'end.healFull'], others: { prostredi: 1 }, face: -0.3 },
-        bystrost: { kw: ['first'], ab: ['play.reveal', 'play.dmg', 'onKill.heal', 'onKill.draw', 'play.bounce'], others: { pomucka: 1 }, face: 0 },
-        bajni: { g: 'baj', kw: [], ab: [], others: { prostredi: 2 }, face: 0 }
+        pomucky: { kw: [], ab: ['end.healOther', 'play.healTeam', 'end.healHero', 'vedeni.draw', 'onKill.draw'], sk: ['p'], others: { pomucka: 3 }, face: 0 },
+        rychlost: { kw: ['rychly', 'vypad', 'prelet'], ab: ['play.teamAtk', 'end.pingHero', 'onKill.again'], sk: ['r'], others: { pomucka: 1 }, face: 0.3 },
+        lsti: { kw: ['skryty', 'restealth', 'restealthOnce', 'jed', 'feign'], ab: [], sk: ['s'], others: { lest: 3 }, face: 0 },
+        hlidka: { kw: ['hlidka', 'pancir', 'svine'], ab: ['end.grow', 'aura', 'end.healFull'], sk: ['p', 's'], others: { prostredi: 1 }, face: -0.3 },
+        bystrost: { kw: ['first'], ab: ['play.reveal', 'play.dmg', 'onKill.heal', 'onKill.draw', 'play.bounce'], sk: ['l'], others: { pomucka: 1 }, face: 0 },
+        bajni: { g: 'baj', kw: [], ab: [], sk: ['l', 's'], others: { prostredi: 2 }, face: 0 }
     };
 
     // --- Odhad hodnoty tvora (stejný jako v simulaci, ze které jsou čísla katalogu) ---
@@ -102,7 +103,7 @@
             return [...targets].sort((x, y) => atkOf(view, y) - atkOf(view, x) || value(y) - value(x) || x.u - y.u)[0].u;
         }
         // Posila: tvor, který může útočit, s nejvyšší hodnotou
-        const ready = targets.filter(c => !c.fr || has(c, 'rychly'));
+        const ready = targets.filter(c => !c.fr || has(c, 'rychly') || c.rt);
         const pool = (e.rush ? targets.filter(c => c.fr && !has(c, 'rychly')) : ready).length ? (e.rush ? targets.filter(c => c.fr && !has(c, 'rychly')) : ready) : targets;
         return [...pool].sort((x, y) => value(y) - value(x) || x.u - y.u)[0].u;
     };
@@ -144,6 +145,18 @@
         return race.his > 0 && race.lead < -0.5;
     };
 
+    // Naučená schopnost z Hnízda (oddíl 136): co přinese, když bot tvora zahraje teď, ve stejných jednotkách jako value. Platí jen po
+    // správné odpovědi, po špatné je lepší nechat si takového tvora na příště (a ze dvou stejně drahých zahrát ten druhý)
+    const skillGain = (view, side, card) => {
+        const skill = Duel.swapOf(card) ? null : Duel.skillOf(card);
+        if (!skill) return 0;
+        if (!view.p[side].correct) return -1;
+        const foe = 1 - side;
+        if (skill.rush) return Duel.creatureStats(card).a * 0.7;
+        if (skill.hit) { const t = strongest(view, foe); return !t ? 0 : killable(t, skill.hit) ? value(t) : Math.max(0, Math.min(1, hpAfterArmor(t, skill.hit))); }
+        if (skill.freeze) { const t = strongest(view, foe, true); return t ? atkOf(view, t) * 0.7 : 0; }
+        return (view.p[side].board.filter(c => !isEgg(c)).length || skill.alone) * skill.team;
+    };
     // Kterou kartu zahrát teď (nebo null). Pořadí jako v simulaci: Pomůcka, která porazí cenného tvora, Vichřice na 2 a víc,
     // tvor (nejdražší, v prohrávaném závodě má Hlídka přednost před tvorem o lucernu dražším), Lest, dobírání při malé ruce, zbytek Pomůcek a Prostředí.
     const chooseCard = (view, side, params, style) => {
@@ -170,7 +183,8 @@
         if (me.board.length < R.BOARD_MAX) {
             const guardFirst = losing(view, side, params);
             const rank = (card) => costOf(card) + (guardFirst && (def(card.id).kw || []).includes('hlidka') ? 1.5 : 0);
-            const cr = can.filter(card => ['tvor', 'vejce'].includes(kindOf(card.id))).sort((x, y) => rank(y) - rank(x) || (def(y.id).a + def(y.id).h) - (def(x.id).a + def(x.id).h) || x.u - y.u);
+            const worth = (card) => def(card.id).a + def(card.id).h + (params.rule ? skillGain(view, side, card) : 0);
+            const cr = can.filter(card => ['tvor', 'vejce'].includes(kindOf(card.id))).sort((x, y) => rank(y) - rank(x) || worth(y) - worth(x) || x.u - y.u);
             if (cr.length) return pick(cr[0]);
         }
         // 4. Lest, která ještě není nastražená
@@ -191,7 +205,7 @@
         for (const card of pom(() => true)) {
             const d = K.OTHERS[card.id];
             const e = d.eff;
-            if (e.buff || e.temp) { if (me.board.some(c => !isEgg(c) && (!c.fr || has(c, 'rychly') || e.rush))) return pick(card); continue; }
+            if (e.buff || e.temp) { if (me.board.some(c => !isEgg(c) && (!c.fr || has(c, 'rychly') || c.rt || e.rush))) return pick(card); continue; }
             if (e.healHero) { if (me.max0 - me.hp >= 4) return pick(card); continue; }
             if (e.freeze) { if (foeT.some(t => atkOf(view, t) >= 3)) return pick(card); continue; }
             if (e.manaNext !== undefined) return pick(card);
@@ -298,7 +312,7 @@
                 const { out, kills } = strike(view, a, d);
                 const dPoison = has(d, 'jed') || (has(d, 'jedptaci') && a.g === 'ptak');
                 const back = params.rule && isOpen(d) ? 0 : atkOf(view, d) + (abOf(d).thorns || 0);
-                const dies = !(has(a, 'first') && kills) && !has(a, 'ocas') && back > 0 && (dPoison || back >= a.h);
+                const dies = !(has(a, 'first') && kills) && !(has(a, 'ocas') && !abOf(d).ignoreArmor) && back > 0 && (dPoison || back >= a.h);
                 let v = (kills ? price(d) + (d.rb ? -3 : 0) : Math.max(0, out) * 0.3) - (dies ? price(a) : 0);
                 if (kills) v += (atkOf(view, d) >= 4 ? 2 : 0) + threat * atkOf(view, d);
                 if (v > 0) sane.push({ u, v });
@@ -379,16 +393,17 @@
             for (const id of pool) { x -= speciesWeight(id, style); if (x < 0) { pickId = id; break; } }
             chosen.push(pickId);
         }
-        // Body síly: hrdina stejný jako hráčův, zbytek na vlastní tvory (+1 výdrž) a pak na hvězdičky
+        // Body síly: hrdina stejný jako hráčův, zbytek na vlastní tvory (+1 výdrž), pak na jejich tělo (to, které se k druhu hodí) a nakonec
+        // na naučené schopnosti (podle povahy bota)
         const heroHp = opts.heroHp || R.HERO_HP;
         let points = Math.max(0, (opts.points || 0) - Balicek.heroPoints(heroHp));
         const cards = chosen.map(id => ({ id, own: false, st: 1, src: 'bot' }));
         const order = Duel.shuffleBy(cards.map((c, i) => i), next);
         for (const i of order) if (points >= R.POINTS.own) { cards[i].own = true; points -= R.POINTS.own; }
-        for (const star of [2, 3]) {
-            const step = R.POINTS.stars[star] - R.POINTS.stars[star - 1];
-            for (const i of order) if (cards[i].own && cards[i].st === star - 1 && points >= step - 1e-9) { cards[i].st = star; points -= step; }
-        }
+        const one = (list) => list[Math.floor(next() * list.length)];
+        const raise = (key, step, choose) => { for (const i of order) if (cards[i].own && points >= step - 1e-9) { cards[i][key] = choose(cards[i].id); points -= step; } };
+        raise('vy', R.POINTS.body, id => K.bodyHint(id) || one(Object.keys(R.BODY)));
+        raise('sk', R.POINTS.skill, () => one([...Object.keys(R.SKILLS), ...(style.sk || []), ...(style.sk || [])]));
         // Ostatní karty ze všech jako u hráče (85.45), jen druh podle povahy přichází častěji
         const others = Losovani.othersOf(`${seed}|${botId}`, R.OTHERS - (K.EGGS[opts.egg] ? 1 : 0), style.others);
         if (K.EGGS[opts.egg]) others.push(opts.egg);

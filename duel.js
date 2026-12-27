@@ -6,7 +6,7 @@
 //   beze změny. Simulace a boti používají applyMut (mění stav na místě, bez kopie, kvůli rychlosti).
 // - Správnost odpovědi engine nepočítá, věří tomu, kdo apply volá (proti lidem ji musí ověřit server, 85.6).
 // - Přehrání pro UI (duel-kroky.js): apply(stav, akce, { trace: true }) vrátí i frames, stav hry hned po každé události (stejné
-//   pořadí jako events). Události nesou příčinu: by = tvor, jehož schopnost to udělala, why = čím (vlastnost, aura, vedeni, end …).
+//   pořadí jako events). Události nesou příčinu: by = tvor, jehož schopnost to udělala, why = čím (vlastnost, aura, vedeni, end, umi-l …).
 // - Vejce (85.34) leží na poli mezi tvory, ale tvor to není: útočit se na něj smí, žádná karta ani schopnost na něj nepůsobí. Kdo se
 //   vylíhne, se losuje až ve chvíli líhnutí, takže to ve stavu předem není. Vylíhlý tvor má na poli příznak ht.
 // - Odkrytí (85.44): tvor, který zaútočí na hrdinu, má do začátku dalšího tahu svého hráče příznak op (nebrání se a smí na něj i čerstvý
@@ -48,30 +48,51 @@
     const isEgg = (c) => Boolean(c && K.EGGS[c.id]);
     const kindOf = (id) => (isCreatureId(id) ? 'tvor' : (K.OTHERS[id] || K.EGGS[id] || { k: '' }).k);
     const EGG_POOL = Object.fromEntries(K.EGG_IDS.map(id => [id, K.eggPool(id)]));
-    const starsOf = (card) => ([1, 2, 3].includes(card && card.st) ? card.st : 1);
-    // Útok, výdrž a cena karty tvora v balíčku: základ druhu, hvězdičky talentu (RULES.STARS nebo vlastní tabulka druhu) a +1 výdrž
-    // vlastního dospívajícího či dospělého tvora (card.own). Půjčená karta, karta ze Sbírky a mládě mají ★ a own false.
+    // --- Výchova z Hnízda (oddíl 136): tělo (vy) a naučená schopnost (sk) vlastního tvora. Karta, která nese aspoň jedno, hvězdičky
+    // talentu nepoužívá. Karta bez výchovy platí postaru (OWN_HP a STARS), takže hra rozehraná před výchovou se dohraje beze změny ---
+    const BODY_IDS = Object.keys(R.BODY);
+    const SKILL_IDS = Object.keys(R.SKILLS);
+    const raisable = (card) => Boolean(card && card.own && K.SPECIES[card.id]);
+    const bodyOf = (card) => (raisable(card) && BODY_IDS.includes(card.vy) ? R.BODY[card.vy] : null);
+    const skillOf = (card) => (raisable(card) && SKILL_IDS.includes(card.sk) ? R.SKILLS[card.sk] : null);
+    // Náhrada za schopnost, kterou druh umí sám ({ kw, vedeni } z RULES.SKILL_SWAP), jinak null
+    const swapOf = (card) => {
+        const swap = skillOf(card) && R.SKILL_SWAP[card.sk];
+        return swap && K.SPECIES[card.id].kw.includes(swap.kw) ? swap : null;
+    };
+    const isRaised = (card) => Boolean(bodyOf(card) || skillOf(card));
+    const starsOf = (card) => ([1, 2, 3].includes(card && card.st) && !isRaised(card) ? card.st : 1);
+    // Útok, výdrž a cena karty tvora v balíčku: základ druhu a tělo vlastního dospívajícího či dospělého tvora (card.own). Půjčená karta,
+    // karta ze Sbírky a mládě mají own false a základní sílu.
     const creatureStats = (card) => {
         const d = K.SPECIES[card.id] || K.TOKENS[card.id];
         if (isEgg(card)) return { c: K.EGGS[card.id].c, a: K.EGGS[card.id].a, h: K.EGGS[card.id].h };
         if (!d) return null;
-        const st = starsOf(card);
-        const bonus = starBonus(card);
-        return { c: d.c, a: d.a + (bonus.a || 0), h: d.h + (bonus.h || 0) + (card.own ? R.OWN_HP : 0) };
+        const bonus = bodyOf(card) || starBonus(card);
+        return { c: d.c, a: d.a + (bonus.a || 0), h: d.h + (bonus.h || 0) + (card.own && !bodyOf(card) ? R.OWN_HP : 0) };
     };
-    // Bonus hvězdiček karty: { a, h, vedeni } z RULES.STARS nebo z vlastní tabulky druhu
+    // Bonus hvězdiček karty bez výchovy: { a, h, vedeni } z RULES.STARS nebo z vlastní tabulky druhu
     const starBonus = (card) => {
         const d = K.SPECIES[card.id];
         const st = starsOf(card);
         return (d && d.stars && d.stars[st]) || R.STARS[st] || {};
     };
-    // Vědění karty tvora: schopnost druhu a k ní Vědění z hvězdiček (sečte se útok, výdrž, dobrání a výdrž hrdiny)
+    // Vědění karty tvora: schopnost druhu a k ní číselné bonusy těla, náhrady za naučenou schopnost, nebo hvězdiček staré karty (sečte se
+    // útok, výdrž, dobrání a výdrž hrdiny). Naučená schopnost, která není číslo, tu není (skillOf)
     const vedeniOf = (card) => {
         const own = (K.SPECIES[card.id] && K.SPECIES[card.id].ab.vedeni) || null;
-        const star = starBonus(card).vedeni || null;
-        if (!own && !star) return null;
+        const more = [own, (bodyOf(card) || starBonus(card)).vedeni, (swapOf(card) || {}).vedeni].filter(Boolean);
+        if (!more.length) return null;
         const out = {};
-        for (const v of [own, star]) if (v) for (const [k, n] of Object.entries(v)) out[k] = (out[k] || 0) + n;
+        for (const v of more) for (const [k, n] of Object.entries(v)) out[k] = (out[k] || 0) + n;
+        return out;
+    };
+    // Karta do hry: jen platné údaje o síle (výchovu má jen vlastní tvor)
+    const cardIn = (card, u) => {
+        const own = raisable(card);
+        const out = { ...card, u, st: starsOf(card), own };
+        if (!bodyOf(card)) delete out.vy;
+        if (!skillOf(card)) delete out.sk;
         return out;
     };
     const costOf = (card) => (def(card.id) ? def(card.id).c : 99);
@@ -105,7 +126,7 @@
     const makeSide = (input, st) => {
         const hero = { name: '', hp: R.HERO_HP, m: 0, ob: [], ...(input.hero || {}) };
         hero.hp = Math.max(1, Math.round(hero.hp));
-        const deck = input.deck.map(card => ({ ...card, u: ++st.uid, st: starsOf(card), own: Boolean(card.own && K.SPECIES[card.id]) }));
+        const deck = input.deck.map(card => cardIn(card, ++st.uid));
         return {
             name: input.name || hero.name || '', hero, hp: hero.hp, max0: hero.hp,
             deck, hand: [], board: [], secrets: [], mana: 0, cap: 0, manaNext: 0, clover: false, fat: 0, mul: false,
@@ -245,14 +266,16 @@
     // Karta tvora bez stavu na poli (pro návrat do ruky): jen údaje z balíčku
     const stripCard = (card) => { const out = { ...card }; delete out.u; return out; };
 
-    // Zranění tvora. kind: 'boj' (útok tvora), 'schopnost' (schopnost tvora), 'pomucka', 'prostredi', 'lest'. Vrací udělené zranění.
-    const hurt = (st, s, t, n, src, kind, ev) => {
+    // Zranění tvora. kind: 'boj' (útok tvora), 'schopnost' (schopnost tvora), 'pomucka', 'prostredi', 'lest'. why = kterou naučenou
+    // schopností (jen Lov). Vrací udělené zranění.
+    const hurt = (st, s, t, n, src, kind, ev, why = '') => {
         if (n <= 0 || t.h <= 0) return 0;
         // Vejce není tvor: rozbít ho jde jen útokem
         if (isEgg(t) && kind !== 'boj') return 0;
         if (has(t, 'nospell') && (kind === 'pomucka' || kind === 'prostredi')) return 0;
         const ignore = kind === 'boj' && src && abOf(src).ignoreArmor;
         const info = { type: 'hit', side: s, u: t.u, n: 0, base: n, kind, by: src ? src.u : undefined };
+        if (why) info.why = why;
         if (has(t, 'ocas') && !ignore) { dropKw(t, 'ocas'); ev.push({ ...info, ocas: true }); return 0; }
         let dmg = n;
         if (has(t, 'pancir') && !ignore) { dmg -= 1; info.pancir = 1; }
@@ -579,7 +602,8 @@
         if (p.bounce && target) bounce(st, foe, target, ev, c.u);
         // Vědění: karta zahraná v tahu se správnou odpovědí
         const v = vedeniOf(c.card || { id: c.id });
-        if (v) c.vd = side.correct ? 1 : 0; // bonus nastal / nenastal, řekne to detail karty na poli (duel-texty.js)
+        const skill = skillOf(c.card);
+        if (v || skill) c.vd = side.correct ? 1 : 0; // bonus nastal / nenastal, řekne to detail karty na poli (duel-texty.js)
         if (v && side.correct) {
             ev.push({ type: 'knowledge', side: s, u: c.u, id: c.id });
             if (v.atk) c.a += v.atk;
@@ -588,6 +612,7 @@
             for (let k = 0; k < (v.draw || 0); k++) draw(st, s, ev);
             if (v.heroHp) { side.hp += v.heroHp; ev.push({ type: 'heal', side: s, hero: true, n: v.heroHp, over: true }); }
         }
+        if (skill && side.correct && !swapOf(c.card)) useSkill(st, s, c, skill, ev);
         cleanup(st, ev);
         if (st.win || !side.board.includes(c)) return;
         // Lsti soupeře, které čekají na zahrání tvora
@@ -599,6 +624,22 @@
         }
         if (takeSecret(st, foe, 'mlha', ev, { u: c.u })) { c.frz = 1; ev.push({ type: 'freeze', side: s, u: c.u }); }
     };
+    // Naučená schopnost z Hnízda (oddíl 136), jen při zahrání v tahu se správnou odpovědí. Události nesou by = kdo a why = 'umi-' a schopnost
+    const useSkill = (st, s, c, skill, ev) => {
+        const foe = 1 - s;
+        if (skill.rush) { c.rt = true; ev.push({ type: 'rush', side: s, u: c.u, by: c.u, why: 'umi-r' }); }
+        if (skill.hit) { const t = strongest(st, foe); if (t) hurt(st, foe, t, skill.hit, c, 'schopnost', ev, 'umi-l'); }
+        if (skill.freeze) { const t = strongest(st, foe, true); if (t) { t.frz = 1; ev.push({ type: 'freeze', side: foe, u: t.u, by: c.u, why: 'umi-s' }); } }
+        if (skill.team) {
+            const others = st.p[s].board.filter(o => o !== c && !isEgg(o));
+            const n = others.length ? skill.team : skill.alone;
+            for (const o of others.length ? others : [c]) { o.h += n; o.m += n; ev.push({ type: 'buff', side: s, u: o.u, h: n, by: c.u, why: 'umi-p' }); }
+        }
+    };
+    // Koho najde Lov a Uspávání mezi tvory strany s: nejvyšší útok, jak ho ukazuje karta, při shodě nižší výdrž, pak ten, kdo je na poli
+    // nejdéle. Skrytého tvora ani vejce nenajdou. awake = jen ti, kdo ještě nespí (Uspávání neuspí dvakrát téhož)
+    const strongest = (st, s, awake = false) => st.p[s].board.filter(c => visible(c) && !isEgg(c) && c.h > 0 && !(awake && c.frz))
+        .reduce((best, c) => { const more = best ? atkOf(st, c) - atkOf(st, best) : 1; return more > 0 || (more === 0 && c.h < best.h) ? c : best; }, null);
     // Odhalení (puštík bradatý: Lsti i skryté tvory, Lupa: jen Lsti). Odhalená Lest zůstává a dál čeká na svou podmínku (rozhodnuto v 85.0)
     const reveal = (st, s, ev, creatures = true, by = undefined) => {
         const side = st.p[s];
@@ -876,7 +917,7 @@
     // útočit; giveCard dá kartu do ruky. Obojí vrací { state, u } a původní stav nemění.
     const place = (state, side, card, { ready = true } = {}) => {
         const st = clone(state);
-        const c = summon(st, side, { ...card, u: ++st.uid, st: starsOf(card), own: Boolean(card.own && K.SPECIES[card.id]) }, []);
+        const c = summon(st, side, cardIn(card, ++st.uid), []);
         if (!c) return { state, u: 0 };
         if (ready) c.fr = false;
         return { state: st, u: c.u };
@@ -884,7 +925,7 @@
     const giveCard = (state, side, card) => {
         const st = clone(state);
         const u = ++st.uid;
-        st.p[side].hand.push({ ...card, u, st: starsOf(card), own: Boolean(card.own && K.SPECIES[card.id]) });
+        st.p[side].hand.push(cardIn(card, u));
         return { state: st, u };
     };
 
@@ -892,10 +933,10 @@
     const resultFor = (st, side) => (!st.win ? '' : st.win.side === -1 ? 'draw' : st.win.side === side ? 'win' : 'loss');
 
     // Pomocné výpočty pro boty a UI (nic nemění)
-    const rules = { def, kindOf, isCreatureId, isEgg, creatureStats, costOf, abOf, has, visible, atkOf, envAtk, lovOf, guardsOf, canAttack, attackTargets, heroAttackable, playTargets, playTargetKind, enemyTargets, maxAttacks, hasSecret, isOpen, onlyOpen, countsLoss };
+    const rules = { def, kindOf, isCreatureId, isEgg, creatureStats, costOf, abOf, has, visible, atkOf, envAtk, lovOf, guardsOf, canAttack, attackTargets, heroAttackable, playTargets, playTargetKind, enemyTargets, maxAttacks, hasSecret, isOpen, onlyOpen, countsLoss, strongest };
 
     return {
-        VERSION, OKRUHY, OKRUH_TOPICS, rndKey, shuffleBy, clone, validateDeck, heroHpOf, adviceOf, creatureStats, vedeniOf, newGame, apply, applyMut, legalActions,
+        VERSION, OKRUHY, OKRUH_TOPICS, rndKey, shuffleBy, clone, validateDeck, heroHpOf, adviceOf, creatureStats, vedeniOf, bodyOf, skillOf, swapOf, isRaised, newGame, apply, applyMut, legalActions,
         questionChoices, questionTopic, view, eventsFor, resultFor, mulligan, chooseTopic, advice, answer, place, giveCard, rules
     };
 });

@@ -12,6 +12,8 @@
 // - 'duelZaklady', 'duelTaktika': hrané lekce Karetního duelu (duel-lekce-ui.js). Základy se spustí samy při úplně prvním otevření
 //   duelu, Taktika se jednou nabídne po první skutečné hře.
 // - 'tazeni': hráč už jednou přetáhl věc na tvora, nápověda „Táhni na mládě“ nad záložkami se mu dál neukazuje (dragHintFor).
+// - 'vychova': věta Mudrlanta při prvním krmení nebo hraní, které mládě něco učí: jídlo posiluje útok, nebo výdrž, hraní učí schopnost (oddíl 135).
+// - 'vychovaVolba': jednou řečeno, že dospělí tvorové čekají na volbu výchovy (nest-vychova-ui.js). Řádek ve Víc zůstává, dokud čekají.
 // - 'fakt:<klíč>': dlouhý fakt od Mudrlanta v bublině po použití věci (barevný pamlsek, miska s vodou u zvláštních druhů) jen
 //   poprvé pro každý druh věci (klíč z Nest.factKey, např. 'fakt:rasy', 'fakt:sova', 'fakt:voda-tucnak'); pak je popis věci už jen
 //   v Zásobě po klepnutí na věc (nest-zasoba-ui.js). Přání hráče 13. 12. 2026: „Tohle se nemůže objevovat pokaždé.“
@@ -23,7 +25,7 @@
     'use strict';
     const { activeSit, clone, fail, homeId, isAdult, isDay, isObject, minDay } = ctx;
 
-    const HINT_IDS = ['pruvodce', 'posilovace', 'novinkaBurza', 'duelZaklady', 'duelTaktika', 'novinkaDuel', 'novinkaLide', 'praniDo30', 'tazeni'];
+    const HINT_IDS = ['pruvodce', 'posilovace', 'novinkaBurza', 'duelZaklady', 'duelTaktika', 'novinkaDuel', 'novinkaLide', 'praniDo30', 'tazeni', 'vychova', 'vychovaVolba'];
     // Viděné fakty od Mudrlanta: klíč 'fakt:<druh věci>' (nejvýš FACT_MAX klíčů, ať stav neroste bez konce)
     const FACT_RE = /^fakt:[a-z0-9-]{1,40}$/;
     const FACT_MAX = 150;

@@ -2412,7 +2412,7 @@ test('Hnízdo: věci z inventáře přetažením, stránky lesa, hýlek, pohrát
             // Karty: obrázek, název, počet, účinek, rámeček podle vzácnosti
             assert.deepEqual(await tab.$$eval('[data-nest-cards] > button', els => els.map(el => el.dataset.item)), ['brouci', 'zizalky', 'mysi-susenka']);
             // Popisek jen to, co pomůže se rozhodnout (oddíl 20): obyčejné jídlo bez popisku, myší sušenka „Peříčko navíc“
-            assert.match((await tab.textContent(cardSel('brouci'))).replace(/\s+/g, ' ').trim(), /^2× Miska s brouky$/);
+            assert.match((await tab.textContent(cardSel('brouci'))).replace(/\s+/g, ' ').trim(), /^2× Miska s brouky Posílí útok$/, 'štítek výchovy (oddíl 135)');
             assert.equal(await tab.$(`${cardSel('brouci')} .hn-card-fx`), null);
             assert.match(await tab.textContent(cardSel('mysi-susenka')), /Peříčko navíc/);
             assert.doesNotMatch(await tab.textContent('[data-nest-cards]'), /\+1|=/, 'bez rovnic a „+1“');

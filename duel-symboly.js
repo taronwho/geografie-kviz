@@ -9,11 +9,12 @@
     const isNode = typeof module === 'object' && module.exports;
     const api = factory(
         isNode ? require('./duel-katalog.js') : root.MudrlantDuelKatalog,
+        isNode ? require('./duel.js') : root.MudrlantDuel,
         isNode ? require('./duel-texty.js') : root.MudrlantDuelTexty
     );
     if (isNode) module.exports = api;
     else root.MudrlantDuelSymboly = api;
-})(typeof self !== 'undefined' ? self : this, (K, Texty) => {
+})(typeof self !== 'undefined' ? self : this, (K, Duel, Texty) => {
     'use strict';
     // Symbol → obrázek icons/duel/<soubor>.webp
     const FILES = {
@@ -51,8 +52,12 @@
         ostruzini: ['ostny 3'], 'mrtvy-brouk': ['zivot'], ukryt: ['stit'], 'varovne-barvy': ['ostny 2'], 'kukacci-vejce': ['kuratko'], hejno: ['kuratko 2'], ozvena: ['!kniha'], mlha: ['zzz']
     };
 
-    // Bonus druhu za správnou odpověď: zelená fajfka a v rohu, co přinese. Hvězdičky talentu přidávají bonus skoro každému vlastnímu
-    // tvorovi, proto symbol nemají (řekne je detail)
+    // Bonus druhu za správnou odpověď: zelená fajfka a v rohu, co přinese. Výdrž navíc z výchovy má skoro každý druhý vlastní tvor, proto
+    // symbol nemá (řekne ji detail). Naučená schopnost (oddíl 136) ho má: zase fajfka a v rohu, co přinese (LEARNED), u druhu, který ji umí
+    // sám, jeho náhrada (SWAP). V detailu karty má řádek schopnosti symbol bez fajfky (SKILLS)
+    const LEARNED = { r: 'spravne blesk', l: 'spravne zasah1', s: 'spravne zzz', p: 'spravne vlajka' };
+    const SKILLS = { r: 'blesk', l: 'zasah 1', s: 'zzz', p: 'vlajka vydrz1' };
+    const SWAP = { r: 'utok1' };
     const vedeniOf = (id) => (K.SPECIES[id] && K.SPECIES[id].ab.vedeni) || null;
     const bonusOf = (id) => {
         const v = vedeniOf(id);
@@ -79,6 +84,8 @@
         if (hunt) out.push({ key: 'hunt', title: '', bonus: false, ...make(`terc ${hunt.join(' ')}`) });
         const bonus = board ? '' : bonusOf(card.id);
         if (bonus) out.push({ key: 'bonus', title: '', bonus: true, ...make(bonus) });
+        const learned = board || !Duel.skillOf(card) ? '' : Duel.swapOf(card) ? `spravne ${SWAP[card.sk]}` : LEARNED[card.sk];
+        if (learned) out.push({ key: 'umi', title: '', bonus: true, ...make(learned) });
         return out.filter(b => !(again && b.key === 'skryty'));
     };
 
@@ -100,6 +107,7 @@
     // Symbol k větě v detailu: řádek z Texty.blocks má trait (vlastnost) nebo i (pořadí účinku), bloky bonus a silny jsou jen jednou
     const forRow = (card, row, block) => {
         if (block === 'silny') return '';
+        if (block === 'vychova') return row.sk ? one(SKILLS[row.sk], 'du-exp-art') : '';
         // Karta se dvěma účinky v jedné větě (Paprika, Lupa) má u ní oba symboly
         if (row.main && CARDS[card.id]) return CARDS[card.id].filter(x => x[0] !== '+').map(x => one(x, 'du-exp-art')).join('');
         const text = block === 'bonus' ? (CARDS[card.id] ? (CARDS[card.id].find(x => x[0] === '+') || '').slice(1) : bonusOf(card.id))
@@ -144,5 +152,5 @@
         ['spravne karta1', 'Zelená fajfka', 'Bonus, když v tom tahu odpovíš správně. Malý znak říká jaký, tady 1 karta z balíčku.']
     ].map(([mark, name, text]) => ({ mark, name, text }));
 
-    return { FILES, TRAITS, EFFECTS, CARDS, SYMBOLS, list, one, html, forRow, bonusOf };
+    return { FILES, TRAITS, EFFECTS, CARDS, LEARNED, SKILLS, SYMBOLS, list, one, html, forRow, bonusOf };
 });

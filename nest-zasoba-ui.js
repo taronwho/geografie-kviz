@@ -23,6 +23,9 @@
         const ill = item.cure && item.cure !== '*' ? Nest.ILLS[item.cure] : null;
         if (ill) parts.push(`${ill.name} poznáš takhle: ${ill.sign}`);
         if (item.need && Nest.NEEDS[item.need]) parts.push(`Splní potřebu ${Nest.NEEDS[item.need].label} (${Nest.NEEDS[item.need].action}).${item.bonus ? ' Za použití dostaneš peříčko navíc.' : ''}`);
+        // Oddíl 135: co jídlo posílí a co hračka učí, ať je doma kdokoli
+        const teaches = Nest.FOOD_BODY[id] || Nest.TOY_SKILL[id];
+        if (teaches) parts.push(`${(Nest.BODY_INFO[teaches] || Nest.SKILL_INFO[teaches]).gives}.`);
         // Oddíl 22: věc jen pro některé druhy, výzdoba
         if (item.only) parts.push(Nest.onlyText(id));
         if (item.deco) parts.push('Ozdobu umístíš v Hnízdě pod tlačítkem Víc, Výzdoba.');
