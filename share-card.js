@@ -571,9 +571,13 @@
     // Výsledek souboje s Bossem týdne (kind: 'boss', 1080 × 1350): část share-card-boss.js (v index.html se načte před tímto souborem)
     const BossPart = root.MudrlantShareCardBoss || (typeof module === 'object' && module.exports && typeof require === 'function' ? require('./share-card-boss.js') : null);
     const bossCard = BossPart ? BossPart.create({ root, PAD, FONT, COLORS, roundRect, fitFont, drawContained, loadImage, logoSrc, shortUrl, formatDay }) : null;
+    // Přehled dne (kind: 'den', 1080 × 1920): část share-card-den.js (v index.html se načte před tímto souborem)
+    const DenPart = root.MudrlantShareCardDen || (typeof module === 'object' && module.exports && typeof require === 'function' ? require('./share-card-den.js') : null);
+    const denCard = DenPart ? DenPart.create({ root, roundRect, drawContained, loadImage, owlSrc, logoSrc, shortUrl, brandColors }) : null;
     // Nakreslí kartu a vrátí plátno (1080 × 1080; diplom, umístění v turnaji a Boss týdne 1080 × 1350)
     const render = async (input) => {
         if (input && input.kind === 'boss' && bossCard) return bossCard.render(input);
+        if (input && input.kind === 'den' && denCard) return denCard.render(input);
         if (input && input.kind === 'tournament') {
             const model = tournamentModel(input);
             const [owl, logo, art, wreath] = await Promise.all([loadImage(model.owl), loadImage(model.logo), loadImage(model.art), model.laurel ? loadImage(model.wreath) : Promise.resolve(null)]);
@@ -682,5 +686,5 @@
     };
 
     return { SIZE, SCENES, SCENE_SHIFT, SCENE_BOX, DIPLOMA, TOURNAMENT, TIER_COLORS, TOPIC_COLORS, diplomaModel, tournamentModel, saveImage, ROBES, POSES, COLORS, shareText, robeOf, owlSrc, logoSrc, formatDay, shortUrl, gridLayout, cardModel, fileName, render, prepare, shareImage,
-        boss: bossCard };
+        boss: bossCard, den: denCard };
 });
