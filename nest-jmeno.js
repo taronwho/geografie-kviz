@@ -76,10 +76,10 @@
         vlhovec: ['Šarlat', 'Plamínek', 'Rákosník', 'Křídlák', 'Uhlík', 'Mokřadník', 'Červík', 'Zpěvák'],
         konik: ['Korálek', 'Vlník', 'Mořáček', 'Kudrnáč', 'Bublík', 'Chalužník', 'Ocásek', 'Perloň'],
         mlok: ['Skvrník', 'Potůček', 'Zlatoň', 'Mecháček', 'Deštík', 'Lesáček', 'Kapálek', 'Onyx'],
-        strasna: ['Zlatěnka', 'Slunečka', 'Jantarinka', 'Praleska', 'Kapička', 'Zářivka', 'Žlutěnka', 'Citronka'],
+        strasna: ['Zlatěnka', 'Slunečka', 'Jantarinka', 'Praleska', 'Kapička', 'Zlatuška', 'Žlutěnka', 'Citronka'],
         dvoubarva: ['Oranžovka', 'Pomeranka', 'Dvojbarva', 'Jiskřička', 'Hřejivka', 'Plamínka', 'Tůňka', 'Skokanka'],
         barvirska: ['Kobaltka', 'Safírka', 'Modřenka', 'Malířka', 'Paletka', 'Indigovka', 'Azůrka', 'Barvička'],
-        trojbarva: ['Rubínka', 'Proužka', 'Malinka', 'Višňovka', 'Karmínka', 'Jahůdka', 'Kvítka', 'Praleska'],
+        trojbarva: ['Rubínka', 'Korálka', 'Malinka', 'Višňovka', 'Karmínka', 'Jahůdka', 'Kvítka', 'Praleska'],
         rohatka: ['Růžkatka', 'Lístka', 'Podzimka', 'Mechulka', 'Kapradka', 'Žabinka', 'Kůrka', 'Hnědka'],
         yatagarasu: ['Kuro', 'Slunečník', 'Třínožek', 'Úsvit', 'Zlatokřídl', 'Paprsek', 'Kintsugi', 'Javorek']
     };
