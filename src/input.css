@@ -7156,6 +7156,9 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 /* Okno Víc s řádkem Karetní duel: na nízkém displeji nižší dlaždice, ať se vejde bez posouvání */
 @media (max-height: 770px) { [data-nest-menu]:has([data-menu="duel"]) .hn-vic-tile { padding-block: 0.2rem; } }
 .fit-short [data-nest-menu]:has([data-menu="duel"]) .hn-vic-tile { padding-block: 0.2rem; }
+/* Výchova (oddíl 135.6) přidá na čas řádek, dlaždice kvůli němu na nízkém displeji ještě o kousek ustoupí */
+@media (max-height: 770px) { [data-nest-menu]:has([data-menu="vychova"]) .hn-vic-tile { min-height: 5.2rem; padding-block: 0.1rem; gap: 0; } }
+.fit-short [data-nest-menu]:has([data-menu="vychova"]) .hn-vic-tile { min-height: 5.2rem; padding-block: 0.1rem; gap: 0; }
 @media (max-height: 770px) { .dp-top { gap: 12px; } .dp .dp-card { --dk-w: 92px; padding-block: 4px 5px; } .dp-box { padding: 3px 10px 4px; line-height: 1.25; } .dp-facts { gap: 4px; }
     /* Dokud tvor roste, je pod kartou výchova (oddíl 135.6): karta o kousek menší. Skupina je i na kartě, řádek s ní ustoupí lovu oběma směry */
     .dp-roste .dp-card { --dk-w: 86px; padding-block: 3px 4px; }
