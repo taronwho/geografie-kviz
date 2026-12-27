@@ -22,7 +22,7 @@ const cvicna = load(Hotove.PRACTICE);
 const PRACTICE = Array.from({ length: Hotove.practiceCount(cvicna) }, (_, i) => ({ day: `cvičný ${i}`, chain: Hotove.readPractice(cvicna, i) }));
 const ALL = [...CHAINS, ...PRACTICE];
 const gapOf = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
-const sit = Promise.all([import('../scripts/retezovka-sit.mjs'), import('../scripts/retezovka-plan.mjs')]).then(([{ buildNet, TYPES, sameRoot }, plan]) => {
+const sit = Promise.all([import('../scripts/retezovka-sit.mjs'), import('../scripts/retezovka-plan.mjs')]).then(([{ buildNet, TYPES, sameRoot, twinNames }, plan]) => {
     const net = buildNet();
     const nodes = new Map();
     const truths = new Set();
@@ -32,7 +32,7 @@ const sit = Promise.all([import('../scripts/retezovka-sit.mjs'), import('../scri
         truths.add(`${edge.a.name}#${edge.b.name}`).add(`${edge.b.name}#${edge.a.name}`);
         if (!edge.truth) for (const key of [`${edge.type}|${edge.a.name}|${edge.b.name}`, `${edge.type}|${edge.b.name}|${edge.a.name}`]) if (!edges.has(key)) edges.set(key, edge);
     }
-    return { net, nodes, truths, edges, TYPES, plan, sameRoot };
+    return { net, nodes, truths, edges, TYPES, plan, sameRoot, twinNames };
 });
 
 test('každý den od 30. 12. 2026 má dva roky dopředu svůj řetěz a cvičných je aspoň sto', () => {
@@ -115,7 +115,20 @@ test('otázka a správná odpověď nemají stejný kořen slova (box a boxersk�
     const { net, sameRoot } = await sit;
     assert.ok(sameRoot('Box', 'Boxerské rukavice') && sameRoot('Rýn', 'Kolín nad Rýnem') && sameRoot('Buk', 'Bukvice'));
     assert.ok(!sameRoot('Box', 'Ring') && !sameRoot('Praha', 'Brno'));
-    for (const { from, to, text, at } of ASKED) assert.equal(sameRoot(from, to, text, net.forms.nekoren), '', `${at}: ${text} ${to}`);
+    // Hlásky se střídají a některé kořeny jsou vypsané (tvary.txt, oddíl pribuzne)
+    for (const [one, other] of [['Praha', 'Pražské jaro'], ['Praha', 'Pražský hrad'], ['Volha', 'Volgograd'], ['Pavouk', 'Pavučina'], ['Budapešť', 'Budínský hrad'], ['Krakonoš', 'Krkonošské pohádky'],
+        ['Karel IV.', 'Karlštejn'], ['Karel IV.', 'Karlův most'], ['Václav Havel', 'Olga Havlová'], ['Irsko', 'Irština'], ['Turecko', 'Dobytí Konstantinopole Turky'], ['Růže šípková', 'Šípek'], ['Srnec', 'Srnče'],
+        ['Růžová', 'Růženín'], ['Radon', 'Radioaktivní plyn ze sklepů'], ['Polsko', 'Polonéza'], ['Brazílie', 'Brasília'], ['Salzach', 'Salcburk']]) {
+        assert.ok(sameRoot(one, other, '', net.forms) && sameRoot(other, one, '', net.forms), `${one} a ${other}`);
+    }
+    for (const { from, to, text, at } of ASKED) assert.equal(sameRoot(from, to, text, net.forms), '', `${at}: ${text} ${to}`);
+});
+
+test('jedna věc nemá v síti dva názvy (Obraz a Portrét Doriana Graye)', async () => {
+    const { net, twinNames } = await sit;
+    assert.deepEqual(twinNames(net), [], 'sjednoť název, nebo zapiš dvojici různých věcí do tvary.txt do oddílu ruzne');
+    const twins = twinNames({ forms: {}, nodes: new Map(['Obraz Doriana Graye', 'Portrét Doriana Graye', 'Házmburk', 'Hazmburk', 'Pretorie', 'Pretoria', 'Hamlet', 'Hobit'].map(key => [key, { key, kind: 'kniha' }])) });
+    assert.equal(twins.length, 3, twins.join(', '));
 });
 
 test('tragédie není nesprávnou možností u zábavných otázek, jen u dějin', async () => {
@@ -178,14 +191,14 @@ test('odbornější vazba nejvýš jedna, jen v článcích 6 a 7, a nikdy učit
 
 test('dvojice se vrací nejdřív za rok a věc nejdřív za měsíc (země, města a obory dřív, vždy s jinou dvojicí)', async () => {
     const { nodes, plan } = await sit;
-    assert.ok(plan.NODE_REST >= 30 && plan.PAIR_REST === 365);
+    assert.ok(plan.NODE_REST >= 30 && plan.PAIR_REST >= 365);
     const restOf = (name) => Math.min(...[...nodes.get(name)].map(node => plan.restNeeded(node)));
     const pairs = new Map();
     const seen = new Map();
     for (const { day, chain } of CHAINS) {
         for (const question of chain.questions) {
             const pair = [question.from.name, question.to.name].sort().join('#');
-            if (pairs.has(pair)) assert.ok(gapOf(pairs.get(pair), day) >= 365, `${pair}: ${pairs.get(pair)} a ${day}`);
+            if (pairs.has(pair)) assert.ok(gapOf(pairs.get(pair), day) >= plan.PAIR_REST, `${pair}: ${pairs.get(pair)} a ${day}`);
             pairs.set(pair, day);
         }
         for (const { name } of [chain.start, ...chain.questions.map(question => question.to)]) {
@@ -196,6 +209,36 @@ test('dvojice se vrací nejdřív za rok a věc nejdřív za měsíc (země, mě
     // Cvičná řetězovka neprozradí nic z nejbližších řetězů dne
     const near = new Set(CHAINS.slice(0, 200).flatMap(({ chain }) => chain.questions.map(question => [question.from.name, question.to.name].sort().join('#'))));
     for (const { day, chain } of PRACTICE) for (const question of chain.questions) assert.ok(!near.has([question.from.name, question.to.name].sort().join('#')), `${day}: ${question.from.name} – ${question.to.name}`);
+});
+
+test('žádné dva řetězy nemají stejnou cestu ani víc než tři společné věci za sebou, ani cvičné', async () => {
+    const { plan } = await sit;
+    assert.equal(plan.SHARED, 3);
+    assert.deepEqual(plan.pieces(['a', 'b', 'c', 'd', 'e']), ['a>b>c>d', 'b>c>d>e']);
+    assert.deepEqual(plan.pieces(['d', 'c', 'b', 'a']), ['a>b>c>d'], 'úsek čtený pozpátku je stejný');
+    const paths = new Map();
+    const pieces = new Map();
+    for (const { day, chain } of ALL) {
+        const names = [chain.start, ...chain.questions.map(question => question.to)].map(({ name }) => name.toLocaleLowerCase('cs'));
+        const path = names.join('>');
+        assert.ok(!paths.has(path), `${day} má stejnou cestu jako ${paths.get(path)}`);
+        paths.set(path, day);
+        for (const piece of plan.pieces(names)) {
+            assert.ok(!pieces.has(piece), `${day} a ${pieces.get(piece)}: společné ${piece}`);
+            pieces.set(piece, day);
+        }
+    }
+    assert.equal(paths.size, CHAINS.length + PRACTICE.length);
+});
+
+test('stejná otázka se stejnou odpovědí se v řetězu dne vrátí nejdřív za rok', async () => {
+    const { plan } = await sit;
+    const last = new Map();
+    for (const { day, chain } of CHAINS) for (const { text, to } of chain.questions) {
+        const key = `${text} ${to.name}`;
+        if (last.has(key)) assert.ok(gapOf(last.get(key), day) >= plan.PAIR_REST, `${key}: ${last.get(key)} a ${day}`);
+        last.set(key, day);
+    }
 });
 
 test('řetěz střídá okruhy: skoro vždy aspoň čtyři, nikdy méně než tři', () => {

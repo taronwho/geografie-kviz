@@ -397,7 +397,6 @@ Josif Vissarionovič Stalin = +Říjnová revoluce; +Mnichovská dohoda
 Adolf Hitler = +Mnichovská dohoda
 Napoleon Bonaparte = +Bitva u Trafalgaru; +Bitva u Lipska; +Bitva u Borodina
 Josef II. Habsbursko-Lotrinský = +Povinná školní docházka v habsburské monarchii
-Karel IV. = +Založení Univerzity Karlovy
 Vladimir Iljič Lenin = +Velká čistka
 ## napoveda
 Borussia Dortmund = +You'll Never Walk Alone
@@ -422,3 +421,170 @@ Polsko = +Napoleon Bonaparte
 Persie = +Alexandr Veliký
 Babylonie = +Alexandr Veliký; +Xerxés I.
 Starověký Egypt = +Alexandr Veliký; +Julius Caesar; +Augustus; +Hadrianus
+## stavbamesto
+Praha = +Slavín; +Zlatá brána; +Palác kultury
+Londýn = +Olympijský park
+Barcelona = +Olympijský park
+Peking = +Olympijský park
+Sydney = +Olympijský park
+Mnichov = +Frauenkirche v Drážďanech
+Norimberk = +Frauenkirche v Drážďanech
+Bratislava = +Starý most
+Jeruzalém = +Zlatá brána
+## stavbazeme
+Francie = +CERN
+## sochamesto
+Kyjev = +Matka vlast volá
+Volgograd = +Matka vlast
+## architekt
+Frank O. Gehry = +Guggenheimovo muzeum
+Frank Lloyd Wright = +Guggenheimovo muzeum v Bilbau
+## malir
+Edvard Munch = +Hvězdná noc
+Gustav Klimt = +Slunečnice
+## vynalezzeme
+Německo = +Dynamit
+## kamenpuvod
+Mramor = +Schránky mořských živočichů
+## mestojine
+Jáchymov = +Uranové doly; +Těžba stříbra ve středověku
+Ostrava = +Ocel
+Most = +Těžba uhlí a hutě
+## osobamesto
+Karlovy Vary = +Karel IV.; +Karl Marx; +Johann Sebastian Bach; +Ludwig van Beethoven; +Antonín Dvořák; +Sigmund Freud
+Litomyšl = +Alois Jirásek; +Božena Němcová
+Zlín = +Emil Zátopek
+Jihlava = +Bedřich Smetana
+Havlíčkův Brod = +Bedřich Smetana
+Plzeň = +Bedřich Smetana
+Bonn = +Karl Marx
+Čáslav = +Jan Žižka
+Tábor = +Jan Hus
+## slavnyhrad
+Petr Vok z Rožmberka = +Třeboň@mesto; +Kratochvíle; +Český Krumlov
+Rožmberkové = +Třeboň@mesto; +Bechyně@mesto; +Rožmberk
+Edward Kelley = +Třeboň@mesto
+Schwarzenbergové = +Český Krumlov
+## vyrobek
+Mondelēz = +Fidorka; +BeBe; +Tatranky; +Kávenky
+Nestlé = +Margotka
+Volkswagen = +Octavia; +Fabia; +Karoq; +911
+Renault = +Sandero
+## stoletiveci
+21. století = +Harry Potter a Kámen mudrců
+16. století = +Sixtinská kaple
+## hradregion
+Krkonoše = +Lysá hora
+## deskovky
+Mariáš = +Licitace a závazek
+Bridž = +Hlášky a trumfy
+Osadníci z Katanu = +Dílky s cestami a městy
+## svatek
+Svatá Lucie = +Věnec se čtyřmi svíčkami
+Den díkůvzdání = +Konec sklizně obilí
+## barvavlajky
+Bílá a červená = +Švýcarsko; +Turecko; +Kanada; +Japonsko
+Zelená, bílá a červená = +Libanon
+## telocast
+Achilles = +Noha
+## hnizdo
+Kráva = +Stáj; +Chlév
+Vlaštovka obecná = +Stáj; +Chlév; +Kravín
+## zvirezajimavost
+Tchoř tmavý = +Zapáchající sprška
+Skunk pruhovaný = +Zapáchá, když se brání
+Dudek chocholatý = +Zapáchá, když se brání
+Chobotnice pobřežní = +Mění barvu kůže; +Inkoust jako kouřová clona
+Sépie obecná = +Mění barvu kůže
+## zvirepotrava
+Veverka obecná = +Semena ze smrkových šišek
+Křivka obecná = +Oříšky a šišky
+## rostlinauziti
+Pšenice setá = +Pivo
+Len setý = +Provazy
+Konopí seté = +Plátno
+Heřmánek pravý = +Čaj na nachlazení
+Borovice lesní = +Vánoční stromek
+## prvekuziti
+Chlor = +Kuchyňská sůl
+Fosfor = +Kosti a zuby
+Fluor = +Kosti a zuby
+Hořčík = +Kosti a zuby
+Olovo = +Vojáčci a pájka
+Plutonium = +Palivo jaderných elektráren
+Wolfram = +Rybářská závaží
+Cín = +Rybářská závaží
+Kobalt = +Kloubní náhrady
+Chrom = +Kloubní náhrady
+Vodík = +Zápach zkažených vajec
+Kyslík = +Listová zeleň
+## telo
+Hlava = +Stolička; +Jazyk; +Bubínek; +Kladívko; +Třmínek; +Hlemýžď; +Sítnice; +Rohovka; +Duhovka; +Čočka; +Šedá kůra; +Hypofýza; +Hipokampus; +Krční mandle
+Hrudník = +Aorta; +Levá komora; +Chlopně; +Průdušky; +Plicní sklípky; +Obratle
+Páteř = +Kost křížová
+Ústa = +Čelist
+## naradi
+Gymnastika = +Můstek
+Curling = +Kruhy
+Lední hokej = +Kruhy
+Horolezectví = +Kladivo@sport
+Ragby = +Penalta
+Krasobruslení = +Trojka
+## zaklad
+Ovoce = +Šampaňské; +Koňak; +Burčák; +Rozinky; +Grappa; +Brandy; +Prosecco
+Kukuřice = +Whisky
+Ječmen = +Bourbon
+Mléko = +Kulajda; +Vaječný koňak
+Mouka = +Knedlo vepřo zelo
+## surovina
+Pivo = +Ječný slad
+Whisky = +Kukuřice; +Obilí nebo brambory
+Gin = +Obilí nebo brambory
+Hummus = +Sezam
+Bryndza = +Ovčí mléko
+Feta = +Ovčí sýr
+Roquefort = +Ovčí sýr
+Saké = +Kulatozrnná rýže
+## buhobor
+Dionýsos = +Divadlo
+Anubis = +Podsvětí
+Hypnos = +Podsvětí
+Apollón = +Lékařství
+Athéna = +Vítězství
+## postavamisto
+Zeus = +Kréta
+Apollón = +Olymp
+Artemis = +Olymp
+Athéna = +Olymp
+## mistoudalosti
+Německo = +Upálení mistra Jana Husa
+## symbolzeme
+Spojené státy americké = +Gejzíry
+Nový Zéland = +Gejzíry
+Rusko = +Dvouhlavý černý orel; +Sauna
+Island = +Sauna
+Izrael = +Olivová ratolest
+Mexiko = +Toreador
+Řecko = +Větrné mlýny
+Srí Lanka = +Sárí; +Henna; +Jóga
+## jidlozeme
+Japonsko = +Kari
+Indonésie = +Kari; +Jarní závitky
+## nastroj
+Klarinet = +Felix Slováček
+Saxofon = +Benny Goodman
+## klubmesto
+Praha = +FC Viktoria
+## prirodazeme
+Itálie = +Tyrolsko
+## naboz
+Judaismus = +Bible
+## hrdinaatribut
+Kapitán Amerika = +Modrá maska
+## vzniksportu
+Anglie = +Baseball
+## tvurce
+Josef Lada = +Josef Švejk
+## videohra
+Microsoft = +World of Warcraft; +Diablo; +StarCraft; +Overwatch; +Candy Crush Saga; +Doom
+Electronic Arts = +SimCity

@@ -19,7 +19,7 @@ Body, milníky, série, Záchrana, ukládání i databáze zůstaly, vzhled popi
 | `tests/chain-hotove.test.js` | hlídá všechno níž na všech uložených řetězech |
 
 `chain.js` v den od `FROM` jen přečte řetěz ze souboru (`readyChain`), tvar článku pro obrazovku je stejný jako dřív. Řetěz uložený na serveru má
-dál přednost. Cvičná řetězovka bere řetězy ze stejné sítě (`cvicna.json`), dvojice z nich se v nejbližších dnech neobjeví jako řetěz dne.
+dál přednost. Cvičná řetězovka bere řetězy ze stejné sítě (`cvicna.json`), dvojice z nich se neobjeví v žádném řetězu dne.
 Bez internetu a bez uloženého měsíce se ukáže stejná hláška jako dosud.
 
 Service worker ukládá předem jen tento a příští měsíc (`CHAIN_MONTHS` v `sw.js`), od 22. dne v měsíci si hra další měsíc stáhne sama.
@@ -33,10 +33,14 @@ stejně jako u ostatních denních her, které odpovědi počítají přímo v t
   je nejvýš jedna na řetěz a jen v článcích 6 a 7.
 - Zrušené vazby: učitel a žák, účast v bitvě, město úmrtí, město narození u méně známých, sloh tam a zpět.
 - Obor nebo sport osoby se neptá hned po otázce, která ho prozradila (kdo režíroval, kdo hrál), kromě prvních tří článků.
-- Řetěz má věci většinou aspoň ze čtyř okruhů, nikdy méně než ze tří. Dvojice se vrací nejdřív za rok, věc nejdřív za 30 dní (obvykle za 40,
+- Řetěz má věci většinou aspoň ze čtyř okruhů, nikdy méně než ze tří. Dvojice se vrací nejdřív za rok (níž), věc nejdřív za 30 dní (obvykle za 40,
   `NODE_WISH`), skupina (žánr, nástroj) za 12, obor a století za 7, země a velké město za 6 dní, vždycky s jinou dvojicí (`PAIR_REST`,
   `NODE_REST`, `GROUP_REST`, `HUB_REST`, `PLACE_REST`). Plánovač zkouší den postavit s delším odstupem a čtyřmi okruhy, potom s kratším
   odstupem a teprve nakonec se třemi okruhy.
+- **Bez opakování:** všechny řetězy dne i cvičné mají různou cestu a žádné dva nemají za sebou víc než tři společné věci, ani pozpátku
+  (`SHARED`, `pieces`). Stejná otázka se stejnou odpovědí se v řetězu dne vrátí nejdřív za 365 dní (`PAIR_REST`), plánovač se napřed snaží
+  o 450 dní (`PAIR_WISH`). S nejkratším odstupem 400 dní už v síti na všechny dny nezbývaly cesty. Cvičné řetězy nemají s řetězy
+  dne společnou žádnou dvojici.
 - Obor osoby (literatura, výtvarné umění) je obvykle jen v posledním článku, uprostřed řetězu by po něm šla druhá obecná otázka.
 - Čísla obtížnosti článku: úroveň vazby, její typ a jak blízké jsou nesprávné možnosti. Součet za den má být kolem `TARGET`,
   test hlídá rozptyl.
@@ -47,8 +51,12 @@ stejně jako u ostatních denních her, které odpovědi počítají přímo v t
 - Nesprávná možnost nesmí být s ničím z otázky spojená v ruční síti (včetně pravd se značkou `+`, které se samy neptají) ani v datech témat
   (text údajů o osobě, filmu, místu). Sporná možnost se vynechá, a když nezbudou aspoň čtyři jisté, vazba se neptá.
 - Nápověda ke jménu a otázka na občanské jméno mají mezi nesprávnými možnostmi jen osoby stejného rodu („Francouzská královna z Vídně“ by jinak odpověď prozradila).
-- **Stejný kořen:** otázka a správná odpověď nesmí mít společný začátek slova („boxerské rukavice“ a „box“). Hlídá to `sameRoot`
-  v `scripts/retezovka-sit.mjs` a test, dvojice slov, která spolu nesouvisí (Mark a Markéta), jsou v `tvary.txt` pod `## nekoren`.
+- **Stejný kořen:** otázka a správná odpověď nesmí mít společný začátek slova („boxerské rukavice“ a „box“, „Pražské jaro“ a „Praha“).
+  Hlídá to `sameRoot` v `scripts/retezovka-sit.mjs` a test, zná střídání hlásek (h, g, ž a z, k, č a c, ch a š, ou a u). Kořeny, které se
+  mění jinak (Karel a Karlštejn), jsou v `tvary.txt` pod `## pribuzne`, slova, která spolu nesouvisí (Mark a Markéta), pod `## nekoren`.
+- **Jedna věc, jeden název:** dva názvy téže věci (Obraz a Portrét Doriana Graye) by si nepředaly pravdy a mohly by stát proti sobě
+  v možnostech. Skript i test hlásí názvy, které se liší jen háčky nebo jediným slovem (`twinNames`). Různé věci s podobným názvem se
+  zapíšou do `tvary.txt` pod `## ruzne`, druhý název téže věci pod `## stejne`.
 - **Tragédie** (`tvary.txt`, `## tragedie`, skutečná nebo z příběhu) se jako nesprávná možnost objeví jen u otázek na dějiny,
   příběhová i u filmů s historickou událostí. U sportu, jídla, her a jiné zábavy nikdy.
 - **Názvy s víc významy** se ve všech textech rozlišují (`tvary.txt`, `## nazvy`: Michelangelův David, Alžběta I. Anglická)
