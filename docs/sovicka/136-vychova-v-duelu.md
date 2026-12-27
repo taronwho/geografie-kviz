@@ -130,7 +130,7 @@ Následující tři body jsou z prvního měření se čtyřmi schopnostmi a 97 
 
 - **Karta v ruce:** naučená schopnost je zelená fajfka se znakem (blesk, zásah, zzz, vlajka, štít, náplast), protože platí při správné odpovědi. Na poli symbol zmizí, schopnost už proběhla. Zůstane jen modrý štít Ochrany, dokud chrání.
 - **Panel karty:** „Bonus za správnou odpověď“ sečte bonus druhu, výdrž i schopnost do jedné věty. Když se celá nevejde, řekne schopnost jménem. Když by schopnost teď neudělala to hlavní, řekne to předem: „Lov teď nemá na koho zapůsobit.“, „Uspávání: nemá koho uspat, výdrž o 1 vyšší má sám.“, u Pomoci a Léčení stejně.
-- **Detail (podržení):** blok **Výchova z Hnízda** s posílením a schopností. Na poli řekne, jestli schopnost proběhla. Všech 2 520 kombinací druhu, posílení, schopnosti a strany se vejde na 360 × 640 i 390 × 780. Nejdelší texty mají na nízkém displeji menší kartu (`du-detail-full`).
+- **Detail (podržení):** blok **Výchova z Hnízda** s posílením a schopností. Na poli řekne, jestli schopnost proběhla. Všech 2 520 kombinací druhu, posílení, schopnosti a strany se vejde na 360 × 640 i 390 × 780. Nejdelší texty mají menší kartu (`du-detail-full`, do výšky 800 px).
 - **Průběh:** bonus i schopnost jsou jeden krok s popiskem u zahraného tvora, jiskry letí k zasaženému a nad ním stojí číslo. Záznam říká „Máš bonus za správnou odpověď, Labuť použila schopnost Lov. Labuť má výdrž o 1 vyšší, Čáp ztratil 1 výdrž.“ a v pásu je, kdo a koho.
 - **Návod** má třináctou stránku **Tvoji tvorové z Hnízda** se stejnými symboly a slovy jako na kartě.
 
