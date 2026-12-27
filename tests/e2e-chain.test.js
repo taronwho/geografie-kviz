@@ -173,12 +173,12 @@ const fitsResult = async (tab, what) => {
     await tab.evaluate(() => { document.getElementById('app-content').scrollTop = 0; });
     await tab.waitForTimeout(60);
 };
-// Řetěz ve hře: sedm stejně velkých článků, celý na šířku displeje, vrátí stavy
+// Řetěz ve hře: sedm malovaných článků provlečených do sebe, celý na šířku displeje, vrátí stavy
 const strip = async (tab, what) => {
-    const links = await tab.$$eval('#chain-screen [data-chain-strip] .ret-clanek', items => items.map(item => { const ring = item.querySelector('.ret-ring').getBoundingClientRect(); return { state: item.dataset.state, size: `${Math.round(ring.width)}×${Math.round(ring.height)}`, inside: ring.left >= 0 && ring.right <= innerWidth }; }));
+    const links = (await tab.$$eval('#chain-screen [data-chain-strip] [data-link]', items => items.map(item => { const box = item.querySelector('image').getBoundingClientRect(); return { n: Number(item.dataset.link), state: item.dataset.state, left: box.left, right: box.right, inside: box.left >= 0 && box.right <= innerWidth }; }))).sort((a, b) => a.n - b.n);
     assert.equal(links.length, 7, `${what}: sedm článků`);
-    assert.equal(new Set(links.map(link => link.size)).size, 1, `${what}: stejně velké články (${links.map(link => link.size)})`);
     assert.ok(links.every(link => link.inside), `${what}: celý řetěz na displeji`);
+    assert.ok(links.every((link, i) => !i || link.state === 'broken' || links[i - 1].state === 'broken' || link.left < links[i - 1].right), `${what}: články jsou provlečené`);
     return links.map(link => link.state).join(' ');
 };
 // Možnosti po odpovědi: čtyři, neaktivní, vyznačení podle id
