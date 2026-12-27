@@ -1930,7 +1930,7 @@ enginu (`Duel.creatureStats`, `Duel.adviceOf`) a vět z `duel-texty.js`, nic se 
 
 **Kde se duel ukáže:**
 - **Profil tvora, čtvrtá záložka Duel** (`o`, `s`, `k`, `d`): karta s čísly, cena, útok, výdrž, skupina, **Silnější útok na** a **Slabší
-  obrana proti**, okna **Co umí** a **Odkud je síla** (druh a výchova, oddíl 135.6). Klepnutí na kartu ukáže celé vysvětlení jako ve hře po
+  obrana proti**, okna **Co umí celý druh** a **Co má z druhu a z výchovy** (oddíl 135.6). Klepnutí na kartu ukáže celé vysvětlení jako ve hře po
   podržení. Dole jsou jen **Za hrdinu** (85.38) a **Hrát karetní duel**, ostatní akce i Za parťáka jsou na zbylých záložkách. Vejce záložku nemá.
 - **Album:** zvětšená karta tvora i karta ze Sbírky má tlačítko **Do duelu**. Karta se otočí na duelovou stranu (místo loga) a tlačítkem
   **Otočit zpět** se vrátí. Při „omezit pohyb“ se strana vymění hned. Karta vejce tlačítko nemá.

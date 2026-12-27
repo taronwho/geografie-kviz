@@ -45,7 +45,10 @@ test('každé jídlo a každá hračka něco posílí, šest a šest, dvě a dv�
     for (const [skill, info] of Object.entries(Nest.SKILL_INFO)) for (const [toy, s] of Object.entries(Nest.TOY_SKILL)) {
         if (s === skill) assert.ok(info.from.includes(Nest.ITEMS[toy].name), `${skill}: ${toy}`);
     }
-    assert.equal(ZasobaUi.purpose(Nest, 'losos').includes(`${Nest.BODY_INFO.a.gives}.`), true);
+    // Věta v okně věci má u starých i nových věcí stejný tvar (oddíl 135)
+    for (const id of [...Object.keys(Nest.FOOD_BODY), ...Object.keys(Nest.TOY_SKILL)]) {
+        assert.match(ZasobaUi.purpose(Nest, id), /(^|\. )(V Karetním duelu posílí (útok|výdrž)|Učí schopnost (Rychlost|Lov|Uspávání|Pomoc) do Karetního duelu)\.( |$)/, id);
+    }
 });
 
 test('kdo co nejí: přísní býložravci bez masa, dravci bez rostlin, robot bez všeho, ostatní ochutnají', () => {

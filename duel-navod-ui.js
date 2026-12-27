@@ -129,7 +129,7 @@
                 ...Object.keys(R.BODY).map(vy => [lamp(vy === 'a' ? 'stat-utok' : 'stat-vydrz'), Texty.bodyName(vy), Texty.bodyText(vy)]),
                 ...Object.keys(R.SKILLS).map(sk => { const x = Texty.skillDone(sk, MINE, false); return [Symboly.one(Symboly.LEARNED[sk]), x.name, `${Karta.cap(x.text)}.`]; })
             ].map(([art, name, text]) => icon(art, `<b>${esc(name)}.</b> ${esc(text)}`)).join('')}</ul>`,
-            lines: ['Jídlo posiluje útok, nebo výdrž. Hraní učí schopnost. Dospívající tvor má zatím jen posílení.', 'Schopnost zabere, když tvora zahraješ v tahu se správnou odpovědí.', 'Lov a Uspávání: když má nejvyšší útok víc tvorů, najdou toho s nižší výdrží.']
+            lines: ['Jídlo posiluje útok, nebo výdrž. Hraní učí schopnost. Posílení má tvor, až dospívá, schopnost až v dospělosti.', 'Schopnost se projeví, jen když tvora zahraješ v tahu, kdy správně odpovíš.', 'Lov a Uspávání: když má nejvyšší útok víc tvorů, najdou toho s nižší výdrží.']
         },
         {
             id: 'hrdina', title: 'Tvůj hrdina', alt: '',

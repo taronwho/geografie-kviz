@@ -38,14 +38,14 @@
     const PERS_SKILL = { hrava: 'r', zvidava: 'l', statecna: 'l', klidna: 's', mazliva: 'p', mlsna: 'p' };
     // Popisky pro obrazovky: name = štítek na kartě jídla a hračky i v profilu, gives = co karta dělá, strong a has = „posílená výdrž“ a „má posílenou výdrž“ (slovo tělo hráč nikde neuvidí, přání uživatele 27. 12. 2026), learnt = „umí …“
     const BODY_INFO = {
-        h: { name: 'Výdrž', gives: 'Posílí výdrž', strong: 'posílená výdrž', has: 'posílenou výdrž' },
-        a: { name: 'Útok', gives: 'Posílí útok', strong: 'posílený útok', has: 'posílený útok' }
+        h: { name: 'Výdrž', gives: 'Posílí výdrž', use: 'V Karetním duelu posílí výdrž.', strong: 'posílená výdrž', has: 'o 1 vyšší výdrž', from: 'rostliny, semínka, sušenky' },
+        a: { name: 'Útok', gives: 'Posílí útok', use: 'V Karetním duelu posílí útok.', strong: 'posílený útok', has: 'o 1 vyšší útok', from: 'maso, ryby, hmyz' }
     };
     const SKILL_INFO = {
-        r: { name: 'Rychlost', gives: 'Učí rychlosti', from: 'Klubíčko, Míček z peří, Houpačka nebo Tunel' },
-        l: { name: 'Lov', gives: 'Učí lovu', from: 'Peříčko na proutku, Šiška, Papírový drak nebo Schovaný poklad' },
-        s: { name: 'Uspávání', gives: 'Učí uspávání', from: 'Bubliny, Zrcátko, Duhový hranol nebo Pohádková knížka' },
-        p: { name: 'Pomoc', gives: 'Učí pomoci', from: 'Zvoneček, Bubínek nebo Loutka' }
+        r: { name: 'Rychlost', gives: 'Učí rychlosti', use: 'Učí schopnost Rychlost do Karetního duelu.', from: 'Klubíčko, Míček z peří, Houpačka nebo Tunel' },
+        l: { name: 'Lov', gives: 'Učí lovu', use: 'Učí schopnost Lov do Karetního duelu.', from: 'Peříčko na proutku, Šiška, Papírový drak nebo Schovaný poklad' },
+        s: { name: 'Uspávání', gives: 'Učí uspávání', use: 'Učí schopnost Uspávání do Karetního duelu.', from: 'Bubliny, Zrcátko, Duhový hranol nebo Pohádková knížka' },
+        p: { name: 'Pomoc', gives: 'Učí pomoci', use: 'Učí schopnost Pomoc do Karetního duelu.', from: 'Zvoneček, Bubínek nebo Loutka' }
     };
     const BODY_PHASE = 4;
     const SKILL_PHASE = 5;

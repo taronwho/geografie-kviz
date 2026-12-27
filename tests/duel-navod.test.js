@@ -39,7 +39,7 @@ test('Návod: stránka o výchově má posílení i schopnosti stejnými slovy a
     for (const vy of Object.keys(R.BODY)) assert.ok(text.includes(`${Texty.bodyName(vy)}. ${Texty.bodyText(vy)}`), vy);
     for (const sk of Object.keys(R.SKILLS)) assert.ok(text.includes(`${Texty.skillDone(sk, 'kos', false).name}. `), sk);
     assert.equal((p.art(info).match(/ds-c1/g) || []).length, 4, 'každá schopnost má svůj symbol');
-    assert.match(p.lines[0], /^Jídlo posiluje útok, nebo výdrž\. Hraní učí schopnost\./);
+    assert.match(p.lines[0], /^Jídlo posiluje útok, nebo výdrž\. Hraní učí schopnost\. Posílení má tvor, až dospívá, schopnost až v dospělosti\.$/);
     assert.doesNotMatch(words(p), /(^|[^\p{L}])těl(o|a|em)([^\p{L}]|$)|hvězdič|Pouto/iu);
 });
 

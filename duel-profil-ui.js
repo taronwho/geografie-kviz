@@ -47,7 +47,7 @@
     const raisedOf = (state, id) => { const c = state && state.c ? state.c[id] : null; return c && c.hatched ? Nest.duelVychova(c, id) : null; };
 
     // Rub zvětšené karty má místo jen na jména, co výchova dělá, říká záložka Duel a vysvětlení pod lupou
-    const raisedLine = (raised) => { const has = raised ? [raised.t && Nest.BODY_INFO[raised.t].strong, raised.s && `schopnost ${Nest.SKILL_INFO[raised.s].name}`].filter(Boolean) : []; return has.length ? `Výchova: ${has.join(' a ')}.` : ''; };
+    const raisedLine = (raised) => { const has = raised ? [raised.t && Nest.BODY_INFO[raised.t].has, raised.s && `schopnost ${Nest.SKILL_INFO[raised.s].name}`].filter(Boolean) : []; return has.length ? `Z výchovy má v duelu ${has.join(' a ')}.` : ''; };
 
     // --- Kousky ---
     // Lov podle skupin krátce: na koho útočí silněji a proti komu se hůř brání. Bezobratlí a ptáci se loví navzájem, proto je v řádku
@@ -57,6 +57,9 @@
     const versusHtml = (card) => versus('silny', 'Silnější útok na', Texty.preyOf(card.id), 'koho') + versus('slaby', 'Slabší obrana proti', Texty.huntersOf(card.id), 'proti');
     const groupHtml = (card) => `<p class="dp-vs" data-duel-group><span class="dp-medals">${Karta.medal(Karta.groupOf(card.id), 'dp-medal')}</span><b>${esc(Texty.groupLabel(card.id))}</b></p>`;
     const sourceHtml = (row) => `<p data-duel-source="${row.key}"><b>${esc(row.label)}:</b> ${esc(row.text)}</p>`;
+
+    // Co umí druh sám. Posílení a schopnost z výchovy má tvor popsané hned pod tím, podruhé by se jen pletly
+    const kindText = (card) => Texty.short({ ...card, vy: undefined, sk: undefined });
 
     // --- Záložka Duel v profilu tvora ---
     // Karta jde ťuknout: celé vysvětlení jako ve hře po podržení. Tlačítko Hrát karetní duel je dole v akcích profilu (nest-profile.js)
@@ -69,8 +72,8 @@
                 <button type="button" data-duel-detail-open class="dp-card" aria-label="${esc(`Celé vysvětlení karty: ${Karta.labelOf(card)}`)}">${Karta.face(card)}<span class="dp-lens" aria-hidden="true"><i data-lucide="info"></i></span></button>
                 <div class="dp-facts">${Karta.statsHtml(card)}${groupHtml(card)}${versusHtml(card)}</div>
             </div>
-            ${parts.growing ? '' : `<div class="hn-panel dp-box${parts.row ? ' hn-pf-hide-short' : ''}"><h3 class="hn-ink">Co umí</h3><p class="hn-ink-2" data-duel-umi>${esc(Texty.short(card))}</p></div>`}
-            ${parts.settled ? `<div class="hn-panel dp-box hn-ink-2" data-duel-sources><h3 class="hn-ink">Odkud je síla</h3>${parts.growing ? '' : sourceHtml(sources(card)[0])}${parts.settled}</div>` : ''}
+            ${parts.growing ? '' : `<div class="hn-panel dp-box${parts.row ? ' hn-pf-hide-short' : ''}"><h3 class="hn-ink">Co umí celý druh</h3><p class="hn-ink-2" data-duel-umi>${esc(kindText(card))}</p></div>`}
+            ${parts.settled ? `<div class="hn-panel dp-box hn-ink-2" data-duel-sources><h3 class="hn-ink">${parts.growing ? 'Co už má z výchovy' : 'Co má z druhu a z výchovy'}</h3>${parts.growing ? '' : sourceHtml(sources(card)[0])}${parts.settled}</div>` : ''}
             ${parts.growing}
         </div>`);
     };
@@ -85,7 +88,7 @@
             <span class="dp-top"><span class="dp-card">${Karta.face(card)}</span><span class="dp-facts">${Karta.statsHtml(card)}${groupHtml(card)}</span></span>
             <span class="dp-back-text">${esc(Texty.short(card))}</span>
             <span class="dp-back-vs">${versusHtml(card)}</span>
-            <span class="dp-back-src">${esc(card.src === 'sbirka' ? 'Karta ze Sbírky má v duelu základní sílu svého druhu.' : raisedLine(raised) || 'Výchova se v duelu projeví, až tvor vyroste.')}</span>
+            <span class="dp-back-src">${esc(card.src === 'sbirka' ? 'Karta ze Sbírky má v duelu základní sílu svého druhu.' : raisedLine(raised) || 'Podle jídla bude mít vyšší útok, nebo výdrž, až začne dospívat. Podle hraní získá v dospělosti schopnost.')}</span>
         </span>`).replace(/<(\/?)p\b/g, '<$1span').replace(/<(\/?)div\b/g, '<$1span');
 
     // --- Řádky jinde v Hnízdě ---

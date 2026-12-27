@@ -189,7 +189,7 @@ test('Rychlost u druhu, který hned útočí sám, dá místo toho útok o 1 vy�
         assert.ok(D.swapOf({ id, own: true, sk: 'r' }), id);
         for (const sk of ['l', 's', 'p']) assert.equal(D.swapOf({ id, own: true, sk }), null);
         assert.equal(D.vedeniOf({ id, own: true, sk: 'r' }).atk, ((S(id).ab.vedeni || {}).atk || 0) + 1, id);
-        assert.match(Texty.skillText('r', id), /^Když správně odpovíš, má útok o 1 vyšší\. Zaútočit hned smí vždycky\.$/);
+        assert.match(Texty.skillText('r', id), /^Když (ho|ji) zahraješ po správné odpovědi, má útok o 1 vyšší\. Zaútočit hned smí vždycky\.$/);
         assert.doesNotMatch(Texty.short({ id, own: true, sk: 'r' }), /smí hned zaútočit\.$/);
     }
     const g = scene();
@@ -308,9 +308,10 @@ test('věty výchovy: útok a výdrž rovnou, slovo tělo ani nedokončená vět
         assert.doesNotMatch(text, /…|\.\.\.|;|[{}[\]|]|undefined|NaN|zranění|vědění/i, text);
     }
     assert.equal(Texty.bodyText('a'), 'Útok o 1 vyšší.');
-    assert.equal(Texty.bodyText('h'), 'Výdrž o 1 vyšší, a když správně odpovíš, ještě o 1.');
+    assert.equal(Texty.bodyText('h'), 'Výdrž o 1 vyšší, a když tvora zahraješ po správné odpovědi, o 2.');
+    assert.equal(Texty.bodyText('h', 'palena'), 'Výdrž o 1 vyšší, a když ji zahraješ po správné odpovědi, o 2.');
     assert.deepEqual([Texty.bodyText('x'), Texty.skillText('x', 'kos'), Texty.bodyName('')], ['', '', '']);
-    for (const id of K.SPECIES_IDS) for (const sk of SKILLS) assert.match(Texty.skillText(sk, id), /^Když správně odpovíš, .+\.$/);
+    for (const id of K.SPECIES_IDS) for (const sk of SKILLS) assert.match(Texty.skillText(sk, id), /^Když (ho|ji) zahraješ po správné odpovědi, .+\.$/);
 });
 
 test('čísla ve větách výchovy jsou čísla z pravidel', () => {
@@ -332,7 +333,7 @@ test('rada k druhu: slabému útočníkovi útok, silnému a křehkému výdrž'
 
 test('detail karty vysvětlí posílení i schopnost, na poli řekne, jak to dopadlo', () => {
     assert.deepEqual(rows(raised('kos', { vy: 'h', sk: 'l' })).map(x => `${x.title}: ${x.text}`), [
-        'Posílená výdrž: Výdrž o 1 vyšší a při správné odpovědi ještě o 1.',
+        'Posílená výdrž: Výdrž o 1 vyšší, a když ho zahraješ v tahu se správnou odpovědí, o 2.',
         'Lov: Když ho zahraješ v tahu se správnou odpovědí, tvor soupeře s nejvyšším útokem ztratí 1 výdrž. Skrytého tvora nenajde.'
     ]);
     assert.match(rows(raised('palena', { sk: 's' }), true)[0].text, /^Když ji soupeř zahraje v tahu se správnou odpovědí, tvůj tvor s nejvyšším útokem nesmí v příštím tahu útočit\./);
