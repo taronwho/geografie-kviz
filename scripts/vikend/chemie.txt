@@ -1,0 +1,104 @@
+// Víkendový kvíz: chemie (formát řádků je v scripts/build-vikend.js)
+
+## prvky | Chemické prvky
+nazev: Neon; Vápník; Jod; Křemík; Fluor
+symbol: Draslík; Cín; Sodík; Rtuť
+co|1|Kterého plynu je ve vzduchu nejvíc?|Dusíku|Kyslíku|Oxidu uhličitého|Vodíku|Tvoří asi 78 procent vzduchu. Kyslíku je zhruba 21 procent.|Dusík|Není to ten, který potřebujeme k dýchání.
+co|1|Který kov je za pokojové teploty kapalný?|Rtuť|Olovo|Zinek|Cín|Tuhne až při teplotě minus 39 stupňů. Dřív se dávala do teploměrů, dnes už ne, protože je jedovatá.|Rtuť|Dřív býval v teploměrech.
+proc|1|Proč se balonky pro děti plní heliem, a ne vodíkem?|Helium nehoří|Helium je levnější|Vodík je těžší než vzduch|Vodík zapáchá|Vodík je ještě lehčí, ale prudce hoří. Kvůli tomu shořela v roce 1937 vzducholoď Hindenburg.|Helium|Rozhoduje bezpečnost.
+kdo|1|Kdo sestavil periodickou tabulku prvků?|Dmitrij Mendělejev|Albert Einstein|Alfred Nobel|Isaac Newton|Uspořádal prvky v roce 1869 a nechal v tabulce prázdná místa. Chybějící prvky se pak opravdu našly.|Vodík|Byl to ruský chemik s dlouhým plnovousem.
+co|1|Ze kterého prvku se skládá diamant i grafit?|Z uhlíku|Z křemíku|Ze síry|Z olova|Rozhoduje jen uspořádání atomů. V diamantu drží pevně ve všech směrech, v grafitu po sobě vrstvy kloužou, proto se jím dá psát.|Uhlík|Je základem všech živých organismů.
+kde|2|Ze kterého českého města pocházela ruda, ve které Marie Curie-Skłodowska objevila radium?|Z Jáchymova|Z Příbrami|Z Kutné Hory|Z Kladna|Manželé Curieovi zpracovali několik tun zbytků po těžbě uranu. Objev oznámili v roce 1898.|Radium|Město leží v Krušných horách a má radonové lázně.
+slovo|2|Podle čeho dostalo helium své jméno?|Podle Slunce|Podle Měsíce|Podle vzduchu|Podle Řecka|Vědci ho objevili ve slunečním světle dřív než na Zemi. Slunce se řecky řekne hélios.|Helium|Vědci ho poprvé spatřili při pozorování oblohy.
+nej|2|Který z těchto kovů má nejvyšší teplotu tání?|Wolfram|Železo|Zlato|Hliník|Taje až při teplotě kolem 3 400 stupňů. Proto z něj bývalo vlákno žárovky.|Wolfram|Bývalo z něj vlákno v žárovce.
+kolik|2|Jaké protonové číslo má vodík?|1|2|8|0|Má jediný proton a je nejlehčím prvkem. Ve vesmíru je ho ze všech prvků nejvíc.|Vodík|Stojí v tabulce na úplném začátku.
+rada|2|Seřaď od nejlehčího|Prvky podle hmotnosti atomu|Vodík=1|Kyslík=16|Železo=56|Zlato=197
+
+## kuchyne | Chemie v kuchyni a domácnosti
+nazev: Porcelán; Mýdlo; Alobal; Vazelína
+co|1|Jaký je chemický název kuchyňské soli?|Chlorid sodný|Uhličitan sodný|Hydroxid sodný|Dusičnan draselný|Chlor je jedovatý plyn a sodík ve vodě prudce hoří. Dohromady z nich je sůl do polévky.|Chlorid sodný|Skládá se ze dvou prvků a jeden z nich čistí vodu v bazénech.
+co|1|Čím odstraníš z rychlovarné konvice vodní kámen?|Octem|Olejem|Cukrem|Solí|Kyselina octová rozpustí uhličitan vápenatý a uvolňují se přitom bublinky. Stejně dobře poslouží kyselina citronová.|Kyselina octová|Dává se i do okurek.
+proc|1|Proč těsto s kypřicím práškem nakyne?|Uvolňuje se z něj plyn|Mouka se roztaví|Vejce ztuhnou|Vypaří se cukr|Jedlá soda s kyselinou uvolní oxid uhličitý. Jeho bublinky těsto nadzvednou.|Hydrogenuhličitan sodný|V těstě vznikají bublinky.
+jak|1|Díky čemu se z mléka stane jogurt?|Díky bakteriím|Díky soli|Díky mrazu|Díky plísni|Bakterie mléčného kvašení přemění mléčný cukr na kyselinu mléčnou. Bílkoviny se pak srazí a jogurt zhoustne.|Laktóza|Jsou živé a vidět jsou jen pod mikroskopem.
+co|1|Který vitamín ochrání rozkrojené jablko před zhnědnutím, když ho pokapeš citronem?|Vitamín C|Vitamín A|Vitamín D|Vitamín K|Jmenuje se také kyselina askorbová. Kyslík zreaguje s ní dřív než s látkami v jablku.|Vitamín C|Námořníkům jeho nedostatek způsoboval kurděje.
+vetrelec|2|Která z těchto látek není cukr?|Aspartam|Fruktóza|Laktóza|Sacharóza|Je to umělé sladidlo, asi dvěstěkrát sladší než cukr z cukřenky. Názvy cukrů obvykle končí na óza.|Aspartam|Názvy cukrů mívají stejnou koncovku.
+co|2|Která látka způsobuje, že chilli papričky pálí?|Kapsaicin|Kofein|Menthol|Vanilin|Dráždí stejná čidla jako teplo, proto se zdá, že pusa hoří. Lépe než voda pomůže mléko.|Kapsaicin|Podle ní se jmenují i hřejivé náplasti.
+co|2|Který plyn se nesmí hromadit v koupelně s karmou, protože člověka otráví bez varování?|Oxid uhelnatý|Oxid uhličitý|Dusík|Helium|Nemá barvu ani zápach a váže se na krevní barvivo místo kyslíku. Pomůže větrání, revize a hlásič.|Oxid uhelnatý|Vzniká, když se plyn nebo dřevo spaluje bez dostatku vzduchu.
+slovo|2|Co znamená zkratka pH na obalu mýdla nebo krému?|Míru kyselosti|Obsah parfému|Rok výroby|Tvrdost vody|Hodnota 7 je neutrální, nižší znamená kyselou a vyšší zásaditou látku. Lidská kůže má asi 5,5.|Mýdlo|Měří se třeba lakmusovým papírkem.
+rada|2|Seřaď od nejkyselejšího|Podle hodnoty pH|Žaludeční šťávy@Kyselina chlorovodíková=pH asi 1,5|Káva@Kofein=pH asi 5|Čistá voda@Voda=pH 7|Mýdlová voda@Mýdlo=pH asi 10
+
+## kovy | Kovy a slitiny
+symbol: Měď; Olovo; Železo; Stříbro
+nazev: Mosaz; Titan; Litina; Nikl; Platina
+co|1|Co potřebuje železo, aby začalo rezavět?|Vodu a kyslík|Světlo a teplo|Mráz|Magnet|V suchém pouštním vzduchu proto vydrží vraky aut desítky let. Sůl na silnicích rezavění ještě zrychluje.|Koroze|Stačí nechat kolo přes noc na dešti.
+co|1|Z jakého kovu je alobal?|Z hliníku|Ze stříbra|Z cínu|Ze zinku|Dřív se opravdu vyráběla cínová fólie, které se říkalo staniol.|Alobal|Dělají se z něj i plechovky na limonádu.
+kdo|1|Kdo podle báje proměnil ve zlato vše, čeho se dotkl?|Král Midas|Král Kroisos|Král Mínós|Král Artuš|Když mu zezlátlo i jídlo, prosil boha Dionýsa, aby mu dar zase vzal.|Zlato|Úspěšní obchodníci prý mají jeho dotek.
+dvojice|1|Ze kterých dvou kovů je bronz?|Z mědi a cínu|Z mědi a zinku|Ze železa a niklu|Ze zlata a stříbra|Slitině mědi se zinkem se říká mosaz.|Bronz|Jedním z nich se pokovují plechovky na konzervy.
+nej|2|Který kov vede ze všech nejlépe elektřinu?|Stříbro|Měď|Zlato|Hliník|Do drátů se přesto dává měď, protože je mnohem levnější.|Stříbro|Medaile z něj se dává za druhé místo.
+kolik|2|Kolik karátů má ryzí zlato?|24|18|14|100|Čtrnáctikarátový šperk obsahuje asi 58 procent zlata. Zbytek tvoří jiné kovy, aby nebyl tak měkký.|-|Stejně hodin má den.
+co|2|Co se přidává do oceli, aby nerezavěla?|Chrom|Olovo|Rtuť|Síra|Na povrchu vytvoří tenounkou vrstvu, která kov chrání.|Korozivzdorná ocel|Lesknou se jím i nárazníky starých aut.
+vetrelec|2|Co z toho není slitina?|Zinek|Mosaz|Ocel|Bronz|Je to čistý prvek. Ocel je slitina železa s uhlíkem.|Zinek|Najdeš ho v periodické tabulce.
+co|2|Který kov hoří oslnivě bílým plamenem?|Hořčík|Měď|Olovo|Zlato|Fotografové ho kdysi pálili místo blesku. Dnes je v ohňostrojích a prskavkách.|Hořčík|Lidé ho polykají v tabletách proti křečím.
+proc|2|Proč se lithium používá v bateriích telefonů?|Je velmi lehké|Je velmi tvrdé|Je průhledné|Nedá se zapálit|Je to vůbec nejlehčí kov a ochotně odevzdává elektrony. Velké ložisko má i Česko v Krušných horách.|Lithium|Telefon se s ním dobře nosí v kapse.
+rada|2|Seřaď od nejnižší teploty tání|Kovy podle toho, kdy se roztaví|Rtuť=−39 °C|Cín=232 °C|Zlato=1 064 °C|Wolfram=3 422 °C
+
+## plyny | Plyny a vzduch
+formula: Methan; Amoniak; Oxid uhelnatý
+symbol: Dusík; Vodík
+nazev: Zemní plyn; LPG
+co|1|Který plyn vydechujeme a rostliny ho spotřebují?|Oxid uhličitý|Kyslík|Dusík|Vodík|Rostliny z něj a z vody na světle vyrábějí cukr.|Oxid uhličitý|Dělá bublinky v limonádě.
+kolik|1|Kolik procent vzduchu tvoří kyslík?|Asi 21|Asi 50|Asi 78|Asi 95|Nejvíc je ve vzduchu dusíku. Na vrcholu Mount Everestu je podíl kyslíku stejný, jen je tam vzduch mnohem řidší.|Kyslík|Je to zhruba pětina.
+co|1|Který plyn nás vysoko v ovzduší chrání před ultrafialovým zářením?|Ozon|Helium|Methan|Neon|Jeho vrstvu ztenčily freony ze sprejů a ledniček. Po jejich zákazu se pomalu obnovuje.|Ozon|Jeho vůně je cítit po bouřce.
+jak|1|Jaký hlas má člověk, který vdechl trochu helia?|Pisklavý|Hluboký|Chraptivý|Šeptavý|Zvuk se v lehkém plynu šíří rychleji. Vdechovat ho přímo z lahve je ale životu nebezpečné.|Helium|Zní jako kreslená myška.
+slovo|1|Podle kterého plynu se jmenují svítící reklamní trubice?|Podle neonu|Podle argonu|Podle helia|Podle ozonu|Sám svítí oranžově červeně. Jiné barvy vznikají z jiných plynů.|Neon|Řecky to slovo znamená nový.
+proc|2|Proč se do zemního plynu přidává páchnoucí látka?|Aby byl cítit únik|Aby lépe hořel|Aby nezmrzl|Aby byl těžší|Sám je bez barvy a bez zápachu. Nos pozná už nepatrné množství přidané látky.|Zemní plyn|Jde o bezpečnost v domácnosti.
+co|2|Který radioaktivní plyn proniká ze země do sklepů?|Radon|Ozon|Argon|Amoniak|V Česku je ho hodně kvůli žulovému podloží. Pomáhá větrání a dobrá izolace podlahy.|Radon|Vzniká rozpadem prvku, který objevila Marie Curie-Skłodowska.
+slovo|2|Jak se lidově říká oxidu dusnému?|Rajský plyn|Svítiplyn|Bahenní plyn|Suchý led|Tiší bolest u zubaře nebo při porodu. Dřív jím bavili návštěvníky na poutích.|Oxid dusný|Lidé se po něm smějí.
+vetrelec|2|Který z těchto plynů nepatří mezi vzácné plyny?|Chlor|Argon|Krypton|Neon|Vzácné plyny skoro s ničím nereagují. Tenhle se naopak slučuje velmi ochotně a je jedovatý.|Chlor|Bývá cítit u bazénu.
+co|2|Z čeho je suchý led?|Z oxidu uhličitého|Z dusíku|Z destilované vody|Ze slané vody|Má asi minus 78 stupňů a při ohřátí se mění rovnou v plyn. Na divadle dělá mlhu u podlahy.|-|Stejná látka je v některých hasicích přístrojích.
+rada|2|Seřaď od nejlehčího|Plyny podle hustoty|Vodík=0,09 kg/m³|Helium=0,18 kg/m³|Dusík=1,25 kg/m³|Oxid uhličitý=1,98 kg/m³
+
+## materialy | Materiály kolem nás
+nazev: Sklo; Bronz; Vosk; Papyrus; Plexisklo; Mosaz
+co|1|Které zvíře dává vlnu zvanou kašmír?|Koza|Ovce|Lama|Králík|Jemná podsada se zvířatům vyčesává jednou za rok. Na jeden svetr je potřeba srst asi čtyř z nich.|-|Mečí a má rohy.
+co|1|Ze kterého stromu je korek?|Z dubu|Z borovice|Z břízy|Z buku|Kůra se loupe zhruba jednou za devět let a strom přitom přežije. Nejvíc ho dodává Portugalsko.|Korek|Plody toho stromu jsou žaludy.
+co|1|Který kluzký plast pokrývá pánve, na které se nic nepřichytí?|Teflon|Kevlar|Nylon|Polystyren|Objevil ho náhodou americký chemik Roy Plunkett, když zkoumal plyny pro ledničky.|Teflon|Říká se tak i politikům, na kterých nic neulpí.
+co|1|Co je uvnitř železobetonu?|Ocelové pruty|Železné piliny|Rezavé plechy|Kovové kuličky|Beton dobře snáší tlak a ocel zase tah, proto si skvěle pomáhají.|Železobeton|Občas trčí ze zbořených domů.
+vetrelec|1|Který z těchto materiálů se nevyrábí z ropy?|Papír|Polystyren|Nylon|PVC|Vyrábí se ze dřeva. Vynalezli ho v Číně asi před dvěma tisíci let.|Papír|Píše se na něj.
+co|2|Které vlákno je v neprůstřelných vestách?|Kevlar|Silon|Len|Akryl|Vynalezla ho v roce 1965 americká chemička Stephanie Kwoleková. Při stejné hmotnosti je pětkrát pevnější než ocel.|Kevlar|Začíná na písmeno K.
+kde|2|Ze kterého českého města pochází trhavina Semtex?|Z Pardubic|Z Plzně|Z Ústí nad Labem|Z Olomouce|Vyrábí se v místní čtvrti Semtín, odtud má i jméno.|Semtex|Peče se tam slavný perník.
+jak|2|Jak se získává přírodní kaučuk?|Nařízne se kůra stromu|Vaří se z rybích kostí|Vykopává se ze země|Lisuje se ze semen|Bílá šťáva kaučukovníku pak kape do misky. Strom pochází z Brazílie, dnes roste hlavně v Asii.|Kaučuk|Šťáva připomíná mléko.
+co|2|Které umělé vlákno vynalezl Otto Wichterle?|Silon|Kevlar|Nylon|Viskózu|S kolegy ho vyvinul za války tajně v Baťových laboratořích ve Zlíně.|-|Dělaly se z něj hlavně punčochy.
+slovo|2|Z čeho je pergamen, na který psali středověcí mniši?|Ze zvířecí kůže|Z rákosu|Z bavlny|Z březové kůry|Na jednu velkou bibli padly kůže stovek telat nebo ovcí. Z rákosu se dělal egyptský papyrus.|Pergamen|Dřív se to páslo na louce.
+rada|2|Seřaď od nejstaršího materiálu|Podle doby, kdy ho lidé začali vyrábět|Keramika=pravěk|Papír=starověká Čína|Dynamit=1867|Teflon=1938
+
+## pokusy | Reakce a pokusy
+formula: Peroxid vodíku; Hydroxid sodný; Kyselina sírová
+nazev: Střelný prach; Kyselina citronová; Ethanol
+co|1|Co uvidíš, když smícháš jedlou sodu s octem?|Pěnu s bublinkami|Modrý plamen|Led|Černý kouř|Uvolňuje se oxid uhličitý. Děti tak dělají papírovou sopku, která soptí.|Hydrogenuhličitan sodný|Bude to syčet.
+co|1|Co kromě paliva a tepla potřebuje oheň?|Kyslík|Dusík|Vodní páru|Světlo|Svíčka přikrytá sklenicí proto za chvíli zhasne.|Hoření|Bez něj bychom nemohli dýchat.
+co|1|Na co mění kvasinky cukr, když z hroznů vzniká víno?|Na alkohol|Na ocet|Na sůl|Na tuk|Uniká přitom oxid uhličitý, který se hromadí u podlahy. Vinaři proto chodí do sklepa se svíčkou.|Alkoholové kvašení|Kdo ho pil, nesmí řídit.
+vetrelec|1|Která změna není chemická reakce?|Tání ledu|Hoření svíčky|Rezavění hřebíku|Kysání zelí|Voda zůstává vodou, jen změní skupenství. V ostatních případech vznikají nové látky.|Chemická sloučenina|Nic nového při ní nevznikne.
+proc|1|Proč se hořící olej na pánvi nesmí hasit vodou?|Plameny vyšlehnou ven|Pánev zrezaví|Olej by zmrzl|Voda začne vonět|Voda klesne pod olej, okamžitě se změní v páru a vymrští ho z pánve. Pomůže přiklopit ji pokličkou.|-|Voda se v tom horku hned změní v páru.
+jak|1|Co udělá malý kousek sodíku ve vodě?|Prudce hoří|Zmrzne|Klesne ke dnu|Obarví vodu na modro|Vzniká vodík, který se hned vznítí. Sodík se proto uchovává v petroleji.|Sodík|Zkoušet to doma by byl velmi špatný nápad.
+slovo|2|Jak se říká přeměně pevné látky rovnou v plyn?|Sublimace|Kondenzace|Destilace|Krystalizace|Díky tomu uschne prádlo na šňůře, i když mrzne.|Sublimace|Dělá to suchý led.
+co|2|Co vznikne, když se voda rozloží elektrickým proudem?|Vodík a kyslík|Dusík a kyslík|Vodík a uhlík|Kyslík a chlor|Prvního plynu je objemem dvakrát víc než druhého. Říká se tomu elektrolýza.|Elektrolýza|Napoví vzorec H₂O.
+co|2|Jakou barvu dá plameni kuchyňská sůl?|Žlutou|Zelenou|Fialovou|Modrou|Způsobuje to sodík. Měď barví plamen zeleně a stroncium červeně, čehož využívají ohňostroje.|Chlorid sodný|Podobně svítily staré pouliční lampy.
+slovo|2|Jak se říká látce, která reakci zrychlí, ale sama se nespotřebuje?|Katalyzátor|Rozpouštědlo|Indikátor|Izotop|V autě pomáhá měnit jedovaté výfukové plyny na méně škodlivé.|-|Je pod každým novějším autem.
+jak|1|Podle čeho odděluje kapaliny destilace?|Podle teploty varu|Podle barvy|Podle chuti|Podle ceny|Ta, která vře dřív, se vypaří a v chladiči znovu zkapalní. Tak se získává líh i benzin.|Destilace|Kapaliny se přitom zahřívají.
+rada|2|Seřaď od nejnižší teploty varu|Látky podle toho, kdy se začnou vařit|Dusík=−196 °C|Ethanol=78 °C|Voda=100 °C|Rtuť=357 °C
+
+## objevy | Slavní chemici a objevy
+nazev: Michael Faraday; John Dalton
+kdo|1|Kdo dostal jako jediný Nobelovu cenu za fyziku i za chemii?|Marie Curie-Skłodowska|Albert Einstein|Linus Pauling|Louis Pasteur|Její zápisníky jsou dodnes radioaktivní a čtenáři v knihovně musí podepsat, že to vědí.|Marie Curie-Skłodowská|Narodila se ve Varšavě.
+co|1|Co vyrobil Otto Wichterle doma o Vánocích 1961 na stroji ze stavebnice Merkur?|Kontaktní čočky|Umělé srdce|Naslouchadlo|Hodinky|Stroj poháněl motorek z gramofonu. Vynález pak nosily miliony lidí na celém světě.|-|Nosí se přímo na oku.
+kdo|1|Kdo vytvořil očkování proti vzteklině?|Louis Pasteur|Robert Koch|Alexander Fleming|Alfred Nobel|V roce 1885 jím zachránil devítiletého chlapce, kterého pokousal pes.|Louis Pasteur|Jmenuje se po něm i úprava mléka teplem.
+jak|1|Díky čemu objevil Alexander Fleming penicilin?|Díky plísni v misce|Díky hadímu jedu|Díky pavučině|Díky mořské vodě|Po návratu z dovolené v roce 1928 si všiml, že kolem ní zmizely všechny bakterie.|Penicilin|Zapomněl před odjezdem umýt nádobí v laboratoři.
+co|1|Co chtěli alchymisté získat pomocí kamene mudrců?|Zlato|Diamanty|Víno|Střelný prach|Na dvoře Rudolfa II. v Praze jich pracovaly desítky. Kámen měl také prodlužovat život.|Kámen mudrců|Je to drahý kov.
+slovo|2|Po kom se jmenuje plynový kahan v laboratoři?|Po Bunsenovi|Po Daltonovi|Po Nobelovi|Po Pasteurovi|Jeho plamen je horký, protože se do plynu předem přimíchává vzduch.|Robert Wilhelm Bunsen|Byl to německý chemik.
+jak|2|Jak skončil slavný chemik Antoine Lavoisier?|Na gilotině|Otrávil se rtutí|Vyletěl do povětří|Utopil se|Vysvětlil, proč věci hoří. Popravili ho, protože také vybíral daně pro krále.|Antoine Lavoisier|Žil za Velké francouzské revoluce.
+co|2|Čeho stavbu popsali v roce 1953 James Watson a Francis Crick?|DNA|Atomu|Krve|Slunce|Vypadá jako stočený žebřík. Pomohl jim snímek Rosalind Franklinové.|James D. Watson|Nosí dědičné informace.
+co|2|Za co dostal Jaroslav Heyrovský Nobelovu cenu?|Za polarografii|Za penicilin|Za polovodiče|Za umělé vlákno|Metoda pozná složení roztoku podle elektrického proudu. Cenu za ni převzal v roce 1959.|Jaroslav Heyrovský|Pracoval při ní s kapkami rtuti.
+vetrelec|2|Který z těchto prvků se nejmenuje po vědci?|Polonium|Curium|Einsteinium|Nobelium|Marie Curie-Skłodowska ho pojmenovala po své vlasti, která tehdy na mapě nebyla.|Radium|Jmenuje se po jedné evropské zemi.
+kdo|2|Který profesor chemie složil operu Kníže Igor?|Alexandr Borodin|Dmitrij Mendělejev|John Dalton|Michael Faraday|Skládal jen ve volném čase a operu za něj po smrti dokončili přátelé.|Alexandr Porfirjevič Borodin|Byl to Rus.
+rada|2|Seřaď od nejstaršího objevu|Objevy podle roku|Dynamit=1867|Radium=1898|Penicilin=1928|Teflon=1938

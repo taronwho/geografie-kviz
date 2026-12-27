@@ -1,0 +1,110 @@
+// Víkendový kvíz: zeměpis (formát řádků je v scripts/build-vikend.js)
+
+## mesta | Hlavní města
+mapa: mesto/Lisabon; mesto/Oslo; mesto/Athény
+nazev: mesto/Budapešť; mesto/Vídeň; mesto/Řím
+location: mesto/Nairobi; mesto/Tallinn
+co|1|Které město je hlavním městem Austrálie?|Canberra|Sydney|Melbourne|Perth|Sydney a Melbourne se o titul přely tak dlouho, až se postavilo město úplně nové mezi nimi.|mesto/Canberra|Postavili ho na zelené louce mezi dvěma soupeřícími městy.
+co|2|Kde sídlí vláda a parlament Kanady?|Ottawa|Toronto|Montréal|Vancouver|Vybrala ho královna Viktorie. Leží na hranici anglicky a francouzsky mluvící části země.|mesto/Ottawa|Stejně se jmenuje i řeka, která městem protéká.
+kde|1|Ve kterém hlavním městě stojí socha Malé mořské víly?|V Kodani|Ve Stockholmu|V Oslu|V Helsinkách|Bronzová víla sedí na kameni u přístavu od roku 1913. Připomíná pohádku Hanse Christiana Andersena.|mesto/Kodaň|Je to město dánských králů.
+nej|2|Které hlavní město leží ze všech států nejseverněji?|Reykjavík|Helsinky|Oslo|Stockholm|I s okolím tam žijí asi dvě třetiny všech Islanďanů. Polární kruh je jen o kousek dál na sever.|mesto/Reykjavík|Domy tam vytápí horká voda ze země.
+kolik|2|Kolik hlavních měst protíná řeka Dunaj?|Čtyři|Jedno|Dvě|Sedm|Leží na něm Vídeň, Bratislava, Budapešť a Bělehrad. Tolik hlavních měst nemá žádná jiná řeka na světě.|mesto/Bělehrad|Dvě z nich patří sousedům Česka.
+dvojice|1|Která dvě hlavní města leží jen asi 60 kilometrů od sebe?|Vídeň a Bratislava|Praha a Varšava|Madrid a Lisabon|Berlín a Kodaň|Blíž u sebe jsou v Evropě jen Řím a Vatikán. Z jednoho do druhého se dá doplout i lodí po Dunaji.|mesto/Bratislava|Obě patří zemím, se kterými má Česko společnou hranici.
+vetrelec|1|Které z těchto měst není hlavním městem státu?|New York|Washington|Mexiko|Londýn|Hlavním městem Spojených států je Washington, postavený přímo pro vládu. New York jím byl jen krátce v osmnáctém století.|mesto/New York|Stojí v něm socha Svobody.
+proc|2|Proč Brazílie v roce 1960 přestěhovala hlavní město do vnitrozemí?|Aby oživila střed země|Kvůli moři, které stoupalo|Rio zničilo zemětřesení|Zaplatilo to Portugalsko|Brazílii navrhli architekti Lúcio Costa a Oscar Niemeyer na zelené louce. Shora její půdorys připomíná letadlo.|mesto/Brasília|Většina lidí tehdy bydlela jen u pobřeží.
+rada|2|Seřaď od nejsevernějšího|Hlavní města podle zeměpisné polohy|Helsinky@mesto/Helsinky=Finsko, 60° s. š.|Berlín=Německo, 52° s. š.|Řím=Itálie, 42° s. š.|Káhira=Egypt, 30° s. š.
+
+## reky | Řeky a jezera
+mapa: reka/Nil; jezero/Bajkal; reka/Volha; jezero/Balaton
+nazev: reka/Temže; jezero/Loch Ness; reka/Sázava; jezero/Titicaca
+kde|1|Kde pramení Labe?|V Krkonoších|Na Šumavě|V Jeseníkách|V Krušných horách|Pramen je ve výšce asi 1 386 metrů kousek od polských hranic. Řeka pak teče do Severního moře.|reka/Labe|Je to naše nejvyšší pohoří.
+co|1|Do které řeky se u Mělníka vlévá Vltava?|Do Labe|Do Ohře|Do Dunaje|Do Moravy|Vltava je na soutoku delší i vodnatější, a přesto dál teče řeka s jiným jménem. Rozhodl o tom dávný zvyk.|reka/Vltava|Dál teče přes Děčín do Německa.
+co|1|Do kterého moře teče Dunaj?|Do Černého|Do Severního|Do Baltského|Do Jaderského|Protéká nebo se dotýká deseti států, víc než kterákoli jiná řeka. Na konci vytváří velkou deltu plnou ptáků.|reka/Dunaj|Leží u něj Rumunsko a Bulharsko.
+nej|1|Které jezero je nejhlubší na světě?|Bajkal|Loch Ness|Ženevské jezero|Balaton|Má přes 1 600 metrů. Je v něm asi pětina sladké vody, která na zemském povrchu není zmrzlá.|jezero/Bajkal|Leží na Sibiři.
+nej|2|Která řeka má ze všech nejvíc vody?|Amazonka|Nil|Kongo|Volha|Do oceánu přivádí víc vody než sedm dalších největších řek dohromady. Skoro nikde přes ni nevede most.|reka/Amazonka|Teče jihoamerickým pralesem.
+vetrelec|2|Kterým z těchto měst neprotéká řeka Rýn?|Hamburk|Bonn|Basilej|Düsseldorf|Hamburk leží na Labi, i když skoro sto kilometrů od moře. Rýn teče na západě Německa do Nizozemska.|reka/Rýn|Je to obrovský přístav, do kterého se dá doplout i z Česka.
+proc|2|Proč se v Mrtvém moři nedá potopit?|Je velmi slané|Je velmi mělké|Je velmi studené|Je plné řas|Soli je v něm asi desetkrát víc než v oceánu. Ryby v něm nežijí a hladina každý rok klesá asi o metr.|reka/Jordán|Voda v něm štípe do očí a pluje se na ní s novinami v ruce.
+co|2|Která řeka vytvořila Velký kaňon v Arizoně?|Colorado|Mississippi|Rio Grande|Hudson|Prořezávala se horninou miliony let. Kaňon je místy hluboký přes kilometr a půl.|reka/Colorado|Stejně se jmenuje i jeden americký stát.
+rada|2|Seřaď od nejdelší řeky|Řeky podle délky|Nil@reka/Nil=přes 6 600 km|Volha@reka/Volha=3 530 km|Rýn@reka/Rýn=1 230 km|Vltava@reka/Vltava=430 km
+
+## cesko | Místa v Česku
+mapa: mesto/Kroměříž; mesto/Domažlice; mesto/Litoměřice; mesto/Třebíč
+nazev: mesto/Terezín; mesto/Jáchymov; mesto/Rožnov pod Radhoštěm
+co|1|Které město proslavily perník a dostihy s Taxisovým příkopem?|Pardubice|Karlovy Vary|Liberec|Olomouc|Velká pardubická se tu jezdí od roku 1874 každý rok v říjnu.|mesto/Pardubice|Leží na Labi pod Kunětickou horou.
+co|1|Které lázeňské město pořádá v červenci mezinárodní filmový festival?|Karlovy Vary|Luhačovice|Poděbrady|Teplice|Festival se tu koná od roku 1946. Hvězdám se předává Křišťálový glóbus.|mesto/Karlovy Vary|Pijí se tam teplé prameny a vyrábí bylinný likér.
+co|1|Který hrad si nechal postavit Karel IV. na korunovační klenoty?|Karlštejn|Křivoklát|Bezděz|Bouzov|České klenoty dnes leží na Pražském hradě za sedmi zámky.|-|Nese jméno svého zakladatele.
+kde|1|Ve kterém městě je kostnice s lustrem z lidských kostí?|V Kutné Hoře|V Kroměříži|V Kladně|V Klatovech|Je ve čtvrti Sedlec a jsou v ní kosti asi čtyřiceti tisíc lidí. Město zbohatlo na stříbře.|mesto/Kutná Hora|Ve městě stojí i chrám svaté Barbory.
+co|1|Ze kterého moravského města pochází firma Baťa?|Ze Zlína|Z Brna|Z Olomouce|Z Vyškova|Ředitel měl kancelář ve výtahu, aby mohl jezdit mezi patry mrakodrapu.|mesto/Zlín|V letech 1949 až 1989 se jmenovalo Gottwaldov.
+nej|2|Který český kraj má nejvíc obyvatel?|Středočeský|Moravskoslezský|Jihomoravský|Ústecký|Žije v něm přes 1,4 milionu lidí, hlavně díky okolí Prahy. Na druhém místě je Praha, která je krajem sama.|-|Nemá vlastní krajské město.
+co|2|Který rybník je v Česku největší?|Rožmberk|Svět|Bezdrev|Máchovo jezero|Postavil ho na konci 16. století Jakub Krčín u Třeboně. Má rozlohu skoro pět kilometrů čtverečních.|mesto/Třeboň|Jmenuje se po šlechtickém rodu s růží ve znaku.
+proc|2|Proč se v Mostě v roce 1975 posouval celý kostel?|Kvůli těžbě uhlí|Kvůli stavbě dálnice|Kvůli povodni|Kvůli metru|Po kolejích ujel 841 metrů. Staré město kolem něj zbourali.|mesto/Most|Pod městem leželo něco, co potřebovaly elektrárny.
+kde|2|Ve kterém městě stojí kostel s nejvyšší věží v Česku?|V Plzni|V Praze|V Brně|V Ostravě|Katedrála svatého Bartoloměje má věž vysokou přes 102 metrů. Druhá nejvyšší je v Olomouci.|-|Vaří se tam i slavné pivo.
+vetrelec|2|Které z těchto měst není krajské?|Kladno|Jihlava|Zlín|Liberec|Je přitom největší ve Středočeském kraji. Ten řídí úřad v Praze.|mesto/Kladno|Narodil se tam hokejista Jaromír Jágr.
+kolik|2|Kolik krajů má Česko i s Prahou?|14|8|10|21|Vznikly v roce 2000. Okresů je 76.|-|O jeden víc, než je smolné číslo.
+dvojice|2|Která dvojice měst leží na řece Dyji?|Znojmo a Břeclav|Zlín a Přerov|Písek a Strakonice|Cheb a Karlovy Vary|Písek a Strakonice leží na Otavě, Cheb a Karlovy Vary na Ohři.|mesto/Znojmo|Obě jsou na jihu Moravy.
+rada|2|Seřaď od města s nejvíc obyvateli|Česká města podle velikosti|Brno@mesto/Brno=asi 400 tisíc|Ostrava@mesto/Ostrava=asi 285 tisíc|Olomouc@mesto/Olomouc=asi 100 tisíc|Telč@mesto/Telč=asi 5 tisíc
+
+## hory | Hory
+mapa: hora/Etna; hora/Pyreneje; hora/Kavkaz; hora/Šumava
+nazev: hora/Matterhorn; hora/Olymp; hora/Beskydy; hora/Mount Rushmore
+nej|1|Která hora je nejvyšší na světě?|Mount Everest|K2|Mont Blanc|Kilimandžáro|Má 8 849 metrů a každý rok o pár milimetrů povyroste. Stojí na hranici Nepálu a Číny.|hora/Mount Everest|Jmenuje se po britském zeměměřiči Indie.
+co|1|Která hora je nejvyšší v Česku?|Sněžka|Praděd|Lysá hora|Klínovec|Má 1 603 metrů a vede přes ni hranice s Polskem.|hora/Sněžka|Její jméno připomíná zimu.
+co|1|Na které hoře podle bible přistála Noemova archa?|Na Araratu|Na Olympu|Na Sinaji|Na Etně|Vyhaslá sopka stojí na východě Turecka a měří přes 5 100 metrů. Mají ji ve znaku sousední Arméni.|-|Jméno začíná na A.
+kde|1|Ve kterém pohoří leží nejvyšší vrcholy světa?|V Himálaji|V Alpách|V Andách|Ve Skalnatých horách|Vzniklo, když se Indie srazila s Asií, a dodnes roste. Osmitisícovek je celkem čtrnáct, zbylé stojí v sousedním Karákóramu.|hora/Himálaj|Jeho jméno znamená sídlo sněhu.
+co|1|Která hora je symbolem Japonska?|Fudži|Ararat|Annapurna|Elbrus|Je to sopka vysoká 3 776 metrů. Naposledy soptila v roce 1707.|hora/Fudži|Má skoro dokonalý kužel a bílou čepici.
+dvojice|2|Která dvojice hory a státu k sobě patří?|Grossglockner a Rakousko|Gerlach a Polsko|Mont Blanc a Španělsko|Triglav a Chorvatsko|Gerlach je na Slovensku, Triglav ve Slovinsku a Mont Blanc na hranici Francie s Itálií.|hora/Grossglockner|Je to země Mozarta a valčíků.
+nej|2|Které pohoří je nejdelší na souši?|Andy|Himálaj|Ural|Skalnaté hory|Táhne se asi 7 000 kilometrů podél celé Jižní Ameriky. Podmořské hřbety jsou ještě mnohem delší.|hora/Andy|Žijí v něm lamy a kondoři.
+kolik|2|O kolik stupňů se průměrně ochladí na každých tisíc metrů výšky?|Asi o 6|Asi o 1|Asi o 15|Asi o 25|Proto leží na vysokých horách sníh i u rovníku, například na Kilimandžáru.|-|Na Sněžce bývá o hodně chladněji než v Hradci Králové.
+slovo|2|Proč se místu nad 8 000 metrů říká zóna smrti?|Je tam málo kyslíku|Žijí tam draví ptáci|Střílí se tam|Vybuchují tam sopky|Tělo se tam nedokáže zotavit ani odpočinkem. Horolezci proto spěchají, aby byli co nejdřív zase níž.|hora/K2|Horolezci si tam berou masku.
+vetrelec|2|Která hora neleží v Evropě?|Aconcagua|Mont Blanc|Zugspitze|Etna|Je to nejvyšší hora Ameriky a stojí v Argentině.|hora/Aconcagua|Má skoro sedm tisíc metrů.
+proc|2|Proč se voda na vysoké hoře vaří dřív než u moře?|Je tam nižší tlak|Je tam čistší voda|Je tam silnější slunce|Je tam větší zima|Na Everestu vře asi při 70 stupních, takže se tam pořádně neuvaří ani brambory.|-|Souvisí to s řidším vzduchem.
+rada|2|Seřaď od nejvyšší hory|Hory podle výšky|Kilimandžáro=5 895 m|Mont Blanc=4 806 m|Gerlachovský štít=2 655 m|Lysá hora=1 323 m
+
+## ostrovy | Ostrovy a moře
+mapa: ostrov/Kréta; jezero/Karibské moře; ostrov/Mallorca; ostrov/Borneo
+nazev: ostrov/Alcatraz; ostrov/Santorini; jezero/Lamanšský průliv; ostrov/Galapágy
+nej|1|Který ostrov je největší na světě?|Grónsko|Madagaskar|Island|Borneo|Je to samosprávná část Dánska a většinu kryje led. Austrálie je větší, ale ta se počítá jako světadíl.|-|Jeho jméno znamená zelená země.
+nej|1|Který oceán je největší?|Tichý|Atlantský|Indický|Severní ledový|Je větší než všechna souš dohromady. Pojmenoval ho Magalhães, protože měl zrovna klidné počasí.|jezero/Tichý oceán|Jeho jméno slibuje klid.
+kde|1|U kterého moře leží Chorvatsko?|U Jaderského|U Černého|U Baltského|U Egejského|Má přes tisíc ostrovů, ostrůvků a skal. Na druhém břehu leží Itálie.|jezero/Jaderské moře|Češi tam jezdí na dovolenou nejčastěji ze všech moří.
+co|1|Kterému státu patří Havajské ostrovy?|Spojeným státům|Japonsku|Austrálii|Filipínám|Jsou jejich padesátým státem od roku 1959. Od pevniny je dělí skoro čtyři tisíce kilometrů.|ostrov/Havajské ostrovy|Narodil se tam prezident Barack Obama.
+proc|1|Proč je mořská voda slaná?|Řeky do ní nosí minerály|Solí ji ryby|Přší do ní slaný déšť|Rozpouští se v ní písek|Voda se vypařuje, ale sůl v moři zůstává. V litru je jí průměrně 35 gramů.|-|Děje se to už miliardy let a začíná to u skal na souši.
+nej|2|Které místo je v oceánech nejhlubší?|Mariánský příkop|Bermudský trojúhelník|Gibraltarský průliv|Perský záliv|Je hluboký skoro 11 kilometrů, takže by se do něj Mount Everest celý schoval.|-|Leží v Tichém oceánu a má ženské jméno.
+kde|2|Na kterých ostrovech pozoroval Charles Darwin obří želvy a zvláštní pěnkavy?|Na Galapágách|Na Havaji|Na Azorách|Na Seychelách|Všiml si, že pěnkavy mají na každém ostrově jiný zobák. Pomohlo mu to vymyslet teorii evoluce.|ostrov/Galapágy|Patří Ekvádoru.
+kolik|2|Kolik procent povrchu Země pokrývá moře a oceány?|Asi 71|Asi 50|Asi 30|Asi 90|Přesto máme lépe zmapovaný povrch Marsu než mořské dno.|-|Je to víc než dvě třetiny.
+vetrelec|2|Který z těchto ostrovů nepatří Řecku?|Mallorca|Kréta|Rhodos|Korfu|Patří Španělsku, stejně jako Ibiza a Menorca.|ostrov/Mallorca|Domluvíš se tam španělsky.
+slovo|2|Podle čeho se jmenují Kanárské ostrovy?|Podle psů|Podle kanárků|Podle cukrové třtiny|Podle kanálů|Latinsky je pes canis. Kanárci dostali jméno až podle ostrovů.|-|Není to žlutý zpěvný pták.
+co|2|Čím se liší atol od jiných ostrovů?|Je z korálů|Je z ledu|Je uprostřed řeky|Je umělý|Má tvar prstence s mělkou lagunou uprostřed. Vzniká kolem sopky, která se pomalu potopila.|-|Postavila ho drobná mořská zvířata.
+rada|2|Seřaď od největšího ostrova|Ostrovy podle rozlohy|Madagaskar=587 tis. km²|Island=103 tis. km²|Kypr=9 tis. km²|Malta=246 km²
+
+## staty | Státy světa
+mapa: stat/Portugalsko; stat/Vietnam; stat/Finsko; stat/Chile
+nazev: stat/Lichtenštejnsko; stat/Nepál; stat/Kuba; stat/Nový Zéland
+nej|1|Který stát má největší rozlohu?|Rusko|Kanada|Čína|Brazílie|Táhne se přes jedenáct časových pásem. Když lidé na východě vstávají, na západě jdou spát.|stat/Rusko|Leží na dvou světadílech.
+nej|1|Který stát je nejmenší na světě?|Vatikán|Monako|San Marino|Malta|Nemá ani půl kilometru čtverečního a celý leží uvnitř Říma.|stat/Vatikán|Vládne v něm papež.
+co|1|Který stát má tvar holínky?|Itálie|Řecko|Norsko|Portugalsko|Na její špičce leží Kalábrie a hned před ní ostrov Sicílie, jako by do něj kopala.|stat/Itálie|Jsou v něm Benátky i Řím.
+kolik|1|S kolika státy sousedí Česko?|Se čtyřmi|Se třemi|S pěti|Se šesti|Nejdelší hranici má s Německem a Polskem, nejkratší se Slovenskem.|stat/Česko|Je jich tolik jako světových stran.
+co|1|Ve kterém státě žijí divoce klokani?|V Austrálii|V Indii|V Mexiku|V Jihoafrické republice|Je jich tam víc než lidí. Skákají také ve státním znaku.|stat/Austrálie|Leží na jižní polokouli.
+slovo|1|Které zemi říkají její obyvatelé Suomi?|Finsku|Švédsku|Maďarsku|Estonsku|Mluví se tam jazykem, který je příbuzný s estonštinou a trochu i s maďarštinou.|stat/Finsko|Je plná jezer a saun.
+nej|2|Která země má od roku 2023 nejvíc obyvatel?|Indie|Čína|Spojené státy|Indonésie|Má jich přes 1,4 miliardy. Předtím vedla dlouhá staletí Čína.|stat/Indie|Platí se v ní rupiemi.
+co|2|Který stát leží zároveň v Evropě a v Asii?|Turecko|Řecko|Bulharsko|Írán|Obě části dělí průliv Bospor přímo uprostřed Istanbulu.|stat/Turecko|Pije se tam káva se sedlinou.
+kde|2|Uvnitř kterého státu celý leží stát Lesotho?|Jihoafrické republiky|Itálie|Indie|Keni|Je to horské království v Africe. Podobně obklopuje Itálie San Marino a Vatikán.|stat/Jihoafrická republika|Narodil se tam Nelson Mandela.
+vetrelec|2|Který z těchto států nemá moře?|Švýcarsko|Belgie|Slovinsko|Polsko|Slovinci mají pobřeží dlouhé jen asi 47 kilometrů. Švýcaři mají alespoň velká jezera.|stat/Švýcarsko|Vyrábí hodinky a čokoládu.
+dvojice|2|Která dvojice státu a jazyka k sobě patří?|Brazílie a portugalština|Rakousko a maďarština|Mexiko a francouzština|Egypt a turečtina|Brazílie byla kolonií až do roku 1822. V Mexiku se mluví španělsky a v Egyptě arabsky.|stat/Brazílie|V té zemi se tančí samba.
+kdy|2|Ve kterém roce se Československo rozdělilo na dva státy?|1993|1989|1990|2004|Stalo se to 1. ledna o půlnoci a bez násilí. V roce 2004 vstoupily obě země do Evropské unie.|stat/Slovensko|Bylo to pár let po sametové revoluci.
+rada|2|Seřaď od státu s největší rozlohou|Státy podle rozlohy|Kanada@stat/Kanada=10 mil. km²|Austrálie@stat/Austrálie=7,7 mil. km²|Francie@stat/Francie=640 tis. km²|Lucembursko@stat/Lucembursko=2,6 tis. km²
+
+## divy | Slavná místa světa
+mapa: stavba/Machu Picchu; stavba/Stonehenge; stavba/Petra; stavba/Suezský průplav
+nazev: stavba/Hagia Sofia; stavba/Pompeje; stavba/Angkor; stavba/Velká čínská zeď; stavba/Panamský průplav
+kde|1|Ve kterém městě stojí Koloseum?|V Římě|V Athénách|V Neapoli|V Istanbulu|Vešlo se do něj asi padesát tisíc diváků, kteří se dívali na zápasy gladiátorů.|-|Vedou tam všechny cesty.
+pravda|2|Co se říká o Velké čínské zdi, i když to není pravda?|Je vidět z Měsíce|Stavěla se staletí|Je dlouhá tisíce kilometrů|Hlídali ji vojáci|Je sice dlouhá, ale úzká jen několik metrů. Astronauti ji z Měsíce neviděli.|stavba/Velká čínská zeď|Zkoušeli to ověřit i astronauti.
+proc|1|Proč se v Benátkách jezdí místo auty loďkami?|Místo ulic mají kanály|Zakázal to papež|Nafta je tam drahá|Silnice zničila válka|Město leží na víc než stovce ostrůvků a spojuje je přes čtyři sta mostů. Po kanálech tam jezdí i sanitky a popeláři.|-|Domy tam stojí na dřevěných kůlech ve vodě.
+co|1|Co je Velký bariérový útes u břehů Austrálie?|Korálový útes|Řada majáků|Kamenná hráz|Ledovec|Měří přes 2 300 kilometrů a je to největší stavba, jakou kdy vytvořili živočichové.|-|Žijí na něm klauni očkatí a želvy.
+kdo|1|Kdo daroval Spojeným státům sochu Svobody?|Francie|Británie|Španělsko|Itálie|Připlula v roce 1886 v dvou stovkách beden. Kovovou kostru navrhl Gustave Eiffel.|-|Byl to dárek od země galského kohouta.
+co|2|Které vodopády se v Africe nazývají Kouř, který hřmí?|Viktoriiny|Niagarské|Iguaçu|Salto Angel|Leží na hranici Zambie a Zimbabwe. Anglické jméno jim dal cestovatel David Livingstone podle své královny.|priroda/Viktoriiny vodopády|Jmenují se po britské královně.
+kolik|2|Kolik z původních sedmi divů starověkého světa dodnes stojí?|Jeden|Žádný|Tři|Všech sedm|Zbyla jen Chufuova pyramida v Gíze, a ta je přitom z nich nejstarší.|-|Najdeš ho v Egyptě.
+nej|2|Který vodopád je nejvyšší na světě?|Salto Angel|Niagarský|Viktoriin|Iguaçu|Měří asi 980 metrů a leží ve Venezuele. Jméno má po letci, který tam v roce 1937 přistál.|-|Jméno nese po letci, který se jmenoval jako anděl.
+kde|2|Kde stojí obří kamenné postavy zvané moai?|Na Velikonočním ostrově|Na Havaji|Na Sicílii|Na Madagaskaru|Je jich skoro tisíc a většina se dívá do vnitrozemí. Ostrov patří Chile, od pevniny ho dělí přes 3 500 kilometrů.|-|Ostrov se jmenuje po svátku, o kterém ho objevili Nizozemci.
+vetrelec|2|Která z těchto památek není v Paříži?|Brandenburská brána|Vítězný oblouk|Eiffelova věž|Notre-Dame|Stojí v Berlíně a za studené války byla hned vedle zdi mezi Východem a Západem.|-|Najdeš ji na německých mincích.
+kde|2|Kde jsou v poušti obrovské obrazce zvířat, dobře viditelné jen z letadla?|Na planině Nazca|V Údolí smrti|Na Sinaji|V Údolí králů|Je mezi nimi opice, pavouk i kolibřík. Vznikly odhrnutím tmavých kamenů před víc než tisíci pěti sty lety.|-|Leží v Peru.
+rada|2|Seřaď od nejstarší stavby|Slavné stavby podle stáří|Stonehenge=asi 2500 př. n. l.|Akropolis=5. století př. n. l.|Berlínská zeď=1961|Burdž Chalífa=2010

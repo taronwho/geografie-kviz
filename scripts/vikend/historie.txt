@@ -1,0 +1,103 @@
+// Víkendový kvíz: historie (formát řádků je v scripts/build-vikend.js)
+
+## cesi | České dějiny
+nazev: Emil Holub; Sametová revoluce; Jiří z Poděbrad; Václav IV.; Klement Gottwald; Edvard Beneš
+mapa: Bitva u Slavkova; Bitva u Hradce Králové; Bitva u Kolína
+kdo|1|Který panovník založil pražskou univerzitu?|Karel IV.|Václav IV.|Rudolf II.|Přemysl Otakar II.|Stalo se to 7. dubna 1348. Byla to první univerzita ve střední Evropě.|Karel IV.|Je po něm pojmenovaný i nejslavnější pražský most.
+kdy|1|Ve kterém roce vzniklo samostatné Československo?|1918|1914|1938|1945|Vyhlášené bylo 28. října na konci první světové války. Prvním prezidentem se stal Tomáš Garrigue Masaryk.|Československo|Právě tehdy skončila první světová válka.
+kdo|1|Kdo zavedl v českých zemích povinnou školní docházku?|Marie Terezie|Karel IV.|Jan Amos Komenský|František Josef I.|Školní řád z roku 1774 nařídil, že se mají učit děti od šesti do dvanácti let.|Marie Terezie Habsburská|Měla šestnáct vlastních dětí.
+proc|1|Proč měli husité na praporech kalich?|Chtěli přijímat víno|Vlastnili vinice|Byl to králův znak|Dal jim ho papež|Při mši směl z kalichu pít jen kněz. Husité žádali, aby víno i chléb dostávali všichni.|Jan Hus|Souvisí to s mší v kostele.
+co|1|Která česká vesnice byla vypálena v červnu 1942 po atentátu na Heydricha?|Lidice|Lány|Terezín|Hodslavice|Nacisté zastřelili muže a ženy odvlekli do koncentračního tábora. Po válce vesnice vyrostla kousek vedle znovu.|Vyhlazení Lidic|Leží nedaleko Kladna a je v ní velký památník.
+kolik|2|Kolik lidí bylo v roce 1621 popraveno na Staroměstském náměstí za povstání?|27|7|12|99|Byli to vůdci stavovského povstání proti Habsburkům. Místo dnes připomínají bílé kříže v dlažbě.|Bitva na Bílé hoře|Je to o tři víc než hodin v jednom dni.
+kde|2|Ve které bitvě padl český král Jan Lucemburský?|U Kresčaku|U Lipan|U Domažlic|U Chlumce|Zahynul ve Francii roku 1346, když bojoval proti Angličanům. Byl tehdy už slepý.|Jan Lucemburský|Nebylo to v Čechách, ale ve Francii.
+slovo|2|Jak se říkalo vyhození místodržících z okna Pražského hradu?|Defenestrace|Exkomunikace|Abdikace|Intronizace|Událost z roku 1618 začala třicetiletou válku. Vyhození pád přežili.|Pražská defenestrace (1618)|V tom slově se skrývá latinský výraz pro okno.
+kdo|2|Kdo byl československým prezidentem v době Mnichovské dohody?|Edvard Beneš|Emil Hácha|Klement Gottwald|Ludvík Svoboda|Krátce po dohodě odstoupil a odletěl do Londýna. Tam za války vedl exilovou vládu.|Edvard Beneš|Ve funkci vystřídal Masaryka.
+rada|2|Seřaď od nejstarší bitvy|Bitvy na našem území|Na Moravském poli@Bitva na Moravském poli=1278|U Lipan@Bitva u Lipan=1434|Na Bílé hoře@Bitva na Bílé hoře=1620|U Slavkova@Bitva u Slavkova=1805
+
+## starovek | Starověk
+nazev: Bitva u Marathónu; Klínové písmo; Spartakus; Ramesse II.; Nefertiti
+kdo|1|Která egyptská královna zemřela podle legendy po uštknutí hadem?|Kleopatra|Nefertiti|Hatšepsut|Nefertari|Byla poslední vládkyní starověkého Egypta. Po její smrti roku 30 př. n. l. se z něj stala římská provincie.|Kleopatra VII.|Ve filmu ji hrála Elizabeth Taylorová.
+co|1|K čemu sloužily velké egyptské pyramidy?|Jako hrobky faraonů|Jako sýpky na obilí|Jako hvězdárny|Jako pevnosti|Panovník měl uvnitř odpočívat a připravit se na posmrtný život. Největší stojí v Gíze.|Starověký Egypt|Souvisely s posmrtným životem.
+kdo|1|Který vojevůdce táhl se slony přes Alpy na Řím?|Hannibal|Spartakus|Alexandr Veliký|Xerxés|Vedl vojsko severoafrického Kartága. Většina slonů cestu nebo následující zimu nepřežila.|Hannibal|Pocházel z Kartága.
+kolik|1|Kolik Sparťanů bránilo podle tradice s králem Leónidem Thermopyly?|300|100|1 000|10 000|V soutěsce zastavili na několik dní obrovské perské vojsko. Zpočátku s nimi bojovaly i tisíce dalších Řeků.|Bitva u Thermopyl|Číslo má v názvu i známý film z roku 2006.
+co|2|Který nález pomohl rozluštit egyptské hieroglyfy?|Rosettská deska|Svitky od Mrtvého moře|Věstonická venuše|Disk z Nebry|Stejný text je na ní vytesaný třemi písmy, jedno z nich je řecké. Hieroglyfy podle ní přečetl v roce 1822 Francouz Champollion.|Egyptské hieroglyfy|Našli ji Napoleonovi vojáci a dnes je v Londýně.
+slovo|1|Od jména kterého Římana pochází slovo císař?|Od Caesara|Od Cicerona|Od Augusta|Od Pompeia|Ze stejného jména vzniklo i ruské car a německé Kaiser. On sám přitom císařem nikdy nebyl.|Julius Caesar|Zavraždili ho o březnových idách.
+kde|2|Kde byl objeven hrob faraona Tutanchamona?|V Údolí králů|V Cheopsově pyramidě|V Alexandrii|V Káhiře|Našel ho v roce 1922 Angličan Howard Carter. Hrob byl skoro nevykradený a zlatou masku obdivuje celý svět.|Tutanchamon|Místo leží naproti dnešnímu Luxoru.
+kdy|2|Ve kterém roce zanikla Západořímská říše?|476|44 př. n. l.|800|1453|Posledního císaře sesadil germánský velitel Odoaker. Tímto rokem se obvykle končí starověk.|Západořímská říše|Tím rokem prý začíná středověk.
+vetrelec|2|Který z těchto národů nežil ve starověku ve Středomoří?|Aztékové|Féničané|Etruskové|Řekové|Aztékové žili v Mexiku a své hlavní město založili až ve 14. století našeho letopočtu.|Aztékové|Potkali se s nimi až Španělé za mořem.
+rada|2|Seřaď od nejstaršího panovníka|Podle doby vlády|Cheops=26. století př. n. l.|Tutanchamon=14. století př. n. l.|Alexandr Veliký=4. století př. n. l.|Nero=1. století n. l.
+
+## valka | Druhá světová válka
+mapa: Bitva o Monte Cassino; Bitva o Berlín; Obléhání Leningradu
+nazev: Winston Churchill; Franklin Delano Roosevelt; Erwin Rommel; Protektorát Čechy a Morava
+kdy|1|Kterého dne začala druhá světová válka?|1. září 1939|15. března 1939|28. října 1918|8. května 1945|Německo toho dne přepadlo Polsko. O dva dny později mu vyhlásily válku Británie a Francie.|Invaze do Polska|Stejný den u nás obvykle začíná škola.
+kdo|1|Na koho spáchali v květnu 1942 atentát Jan Kubiš a Jozef Gabčík?|Na Heydricha|Na Hitlera|Na Goebbelse|Na Göringa|V pražské Libni hodili na jeho auto bombu a za osm dní zemřel. Oba výsadkáři přiletěli z Británie.|Operace Anthropoid|Byl to zastupující říšský protektor v Praze.
+kde|1|Na kterou americkou základnu zaútočilo Japonsko v prosinci 1941?|Na Pearl Harbor|Na Guantánamo|Na Midway|Na Alcatraz|Útok potopil nebo poškodil osm bitevních lodí. Spojené státy den nato vstoupily do války.|Útok na Pearl Harbor|Leží na Havaji.
+kdo|1|Kdo zachránil v roce 1939 z Prahy 669 převážně židovských dětí?|Nicholas Winton|Oskar Schindler|Raoul Wallenberg|Milada Horáková|Vypravil je vlaky do Británie a skoro padesát let o tom nemluvil.|-|Byl to Angličan, který pracoval na burze.
+kdo|1|Která dívka si psala deník v úkrytu v Amsterdamu?|Anna Franková|Sophie Schollová|Eva Braunová|Helga Weissová|S rodinou se schovávala dva roky v zadní části domu. Zemřela v táboře Bergen-Belsen na začátku roku 1945.|Holokaust|Svůj deník oslovovala jménem Kitty.
+slovo|2|Jak se jmenoval německý šifrovací stroj, který Britové rozluštili?|Enigma|Titanic|Zeppelin|Blitz|Jako první do něj pronikli polští matematici. V Británii pak pomohl Alan Turing.|-|Řecky to slovo znamená hádanka.
+kde|2|Kde se v únoru 1945 sešli Churchill, Roosevelt a Stalin?|Na Jaltě|V Postupimi|V Mnichově|V Moskvě|Domlouvali se, co bude s Německem a s Evropou po válce.|Jaltská konference|Leží na Krymu.
+co|2|Jaké krycí jméno měl německý útok na Sovětský svaz?|Barbarossa|Overlord|Anthropoid|Valkýra|Začal 22. června 1941. Overlord bylo krycí jméno pro vylodění v Normandii.|Operace Barbarossa|Byla to přezdívka středověkého císaře s rudým vousem.
+vetrelec|2|Která z těchto zemí nebojovala na straně Německa?|Švédsko|Itálie|Maďarsko|Rumunsko|Zůstala celou válku neutrální. Německu ale prodávala železnou rudu.|-|Uděluje se v ní Nobelova cena.
+co|2|Co shodilo letadlo Enola Gay na Hirošimu?|Atomovou bombu|Potraviny|Letáky|Výsadkáře|Stalo se to 6. srpna 1945. Letadlo se jmenovalo po matce pilota.|Atomové bombardování Hirošimy a Nagasaki|Zničilo to celé město.
+rada|2|Seřaď od nejstarší události|Události druhé světové války|Únik z Dunkerque@Bitva u Dunkerque=1940|Konec bitvy u Stalingradu@Bitva u Stalingradu=únor 1943|Vylodění v Normandii=červen 1944|Norimberský proces=od listopadu 1945
+
+## stredovek | Středověk a rytíři
+mapa: Bitva u Grunwaldu; Bitva u Lipan; Bitva na Moravském poli; Pád Konstantinopole
+nazev: Čingischán; William Wallace; Bitva u Lipan; Jana z Arku; Stoletá válka; Vikingové
+kdo|1|Která dívka vedla francouzské vojsko a skončila na hranici?|Jana z Arku|Marie Stuartovna|Eleonora Akvitánská|Blanka z Valois|Osvobodila Orléans od Angličanů. Když ji v roce 1431 upálili, bylo jí asi devatenáct.|Jana z Arku|Říká se jí Panna orleánská.
+kdo|1|Který husitský vojevůdce neprohrál žádnou bitvu?|Jan Žižka|Prokop Holý|Jan Želivský|Jan Roháč z Dubé|Proti rytířům stavěl hradbu z vozů. Na konci života byl úplně slepý.|Jan Žižka|Kreslí se s páskou přes oko.
+co|1|Která nemoc zabila ve 14. století asi třetinu Evropanů?|Mor|Cholera|Tyfus|Malomocenství|Přenášely ji blechy z krys. Do Evropy připlula na obchodních lodích z Krymu.|Černá smrt|Říkalo se jí černá smrt.
+slovo|1|Jak se jmenoval obřad, při kterém se ze šlechtice stal rytíř?|Pasování|Korunovace|Křest|Promoce|Král se přitom jeho ramene dotkl mečem.|-|Používá se k němu meč.
+kde|1|Které město chtěli křižáci dobýt především?|Jeruzalém|Řím|Káhiru|Vídeň|Obsadili ho v roce 1099 a sultán Saladin jim ho o necelých sto let později vzal.|Jeruzalémské království|Svaté je pro křesťany, židy i muslimy.
+pravda|2|Co z toho je o Vikinzích jen výmysl?|Rohy na přilbách|Plavba do Ameriky|Runové písmo|Dračí hlavy na lodích|Rohy jim přidaly až kostýmy v opeře v 19. století. Ozdoba na lodi jim ale opravdu patří.|Vikingové|V kreslených filmech to nesmí chybět.
+kdo|2|Kdo vyhrál v roce 1066 bitvu u Hastingsu?|Vilém Dobyvatel|Richard Lví srdce|Karel Veliký|Jan Bezzemek|Normanský vévoda tím získal Anglii. Příběh vypráví sedmdesát metrů dlouhá výšivka z města Bayeux.|Vilém I. Dobyvatel|Přezdívku má podle toho, že získal cizí zemi.
+kolik|2|Kolik let uplynulo od začátku do konce stoleté války?|116|100|99|300|Anglie a Francie v ní bojovaly s dlouhými přestávkami od roku 1337 do roku 1453.|Stoletá válka|Bylo to o něco víc, než říká její jméno.
+kdy|2|Ve kterém roce přišli Cyril a Metoděj na Velkou Moravu?|863|1212|935|1348|Pozval je kníže Rastislav. Přinesli písmo a bohoslužby v srozumitelném jazyce.|Velkomoravská říše|Bylo to v 9. století.
+kdo|2|Kdo nechal podle tradice zavraždit svatého Václava?|Bratr Boleslav|Babička Ludmila|Kníže Bořivoj|Biskup Vojtěch|Pozval ho na hostinu a vrahové si na něj počkali ráno u kostela. Stalo se to v dnešní Staré Boleslavi.|Svatý Václav|Pak sám vládl skoro čtyřicet let.
+rada|2|Seřaď od nejstarší události|Středověk|Příchod Slovanů@Slované=6. století|Smrt svatého Václava@Svatý Václav=935|Zlatá bula sicilská=1212|Bitva u Kresčaku=1346
+
+## objevitele | Mořeplavci, objevitelé a piráti
+nazev: Marco Polo; Vasco da Gama; Francis Drake; Jacques-Yves Cousteau; Jan Eskymo Welzl
+kde|1|Kam si Kryštof Kolumbus myslel, že v roce 1492 doplul?|Do Indie|Do Afriky|Do Austrálie|Do Grónska|Místním lidem proto začal říkat Indiáni. Ve skutečnosti přistál na ostrovech v Karibském moři.|Kryštof Kolumbus|Podle toho omylu dostali jméno i tamní obyvatelé.
+kdo|1|Kdo vystoupil s Tenzingem Norgayem jako první na Mount Everest?|Edmund Hillary|Reinhold Messner|George Mallory|Robert Scott|Stáli tam 29. května 1953. Do Londýna zpráva dorazila v den korunovace Alžběty II.|Edmund Hillary|Byl to včelař z Nového Zélandu.
+kdo|1|Kdo jako první došel na jižní pól?|Roald Amundsen|Robert Scott|Ernest Shackleton|Fridtjof Nansen|Podařilo se mu to v prosinci 1911. Soupeřící britská výprava dorazila o pět týdnů později a cestou zpátky zahynula.|Roald Amundsen|Jel tam se psím spřežením.
+kdo|1|Který český lékař zkoumal jih Afriky?|Emil Holub|Alberto Vojtěch Frič|Vojta Náprstek|Jan Evangelista Purkyně|Byl tam dvakrát. Domů přivezl tisíce předmětů, které vystavoval v Praze a ve Vídni.|Emil Holub|Příjmení má po ptákovi.
+slovo|1|Jak se říká pirátské vlajce s lebkou?|Jolly Roger|Union Jack|Captain Hook|Black Pearl|Posádka ji vytáhla, aby se napadená loď raději vzdala bez boje. Union Jack je vlajka Spojeného království.|Jolly Roger|Jméno zní jako veselý chlapík.
+vetrelec|1|Která plodina nepřišla do Evropy z Ameriky?|Pšenice|Brambory|Rajčata|Kukuřice|U nás se pěstovala už v pravěku. Z Ameriky přišla i paprika, kakao nebo tabák.|-|Peče se z ní chleba.
+kdo|2|Čí výprava jako první obeplula svět?|Magalhãesova|Kolumbova|Cookova|Drakeova|Sám se návratu nedožil, zabili ho na Filipínách. Z pěti lodí se v roce 1522 vrátila jediná.|Fernão de Magalhães|Jmenuje se po něm průliv na jihu Ameriky.
+slovo|2|Čím se lišil korzár od piráta?|Měl povolení od krále|Neměl vlastní loď|Nikdy neloupil|Plavil se jen po řekách|Směl přepadat jen nepřátelské lodě a o kořist se dělil. Kdo povolení neměl, toho čekala šibenice.|Korzár|Byl na to papír s pečetí.
+proc|2|Proč námořníky na dlouhých plavbách trápily kurděje?|Chyběl jim vitamín C|Pili slanou vodu|Kousaly je krysy|Bylo jim horko|Krvácely jim dásně a vypadávaly zuby. James Cook jim proto dával jíst kysané zelí.|James Cook|Pomohlo by jim čerstvé ovoce.
+kdo|2|Kdo našel ztraceného cestovatele a řekl „Doktor Livingstone, předpokládám“?|Henry Stanley|Emil Holub|James Cook|Vasco da Gama|Hledal ho v Africe víc než půl roku a v roce 1871 ho objevil u jezera Tanganika.|Henry Morton Stanley|Byl to novinář z New Yorku.
+co|2|Čím si pirát Černovous podle vyprávění naháněl hrůzu?|Zapáleným doutnákem|Hadem kolem krku|Skleněným okem|Zvonečky ve vlasech|Doutnáky si dával pod klobouk, takže se mu z hlavy kouřilo. Zabili ho v boji v roce 1718.|Černovous|Kouřilo se z toho.
+rada|2|Seřaď od nejstarší výpravy|Slavné cesty přes oceán|Leif Eriksson v Americe@Leif Eriksson=kolem roku 1000|Kryštof Kolumbus v Americe@Kryštof Kolumbus=1492|James Cook v Austrálii@James Cook=1770|Thor Heyerdahl na voru Kon-Tiki@Thor Heyerdahl=1947
+
+## panovnici | Králové, královny a císaři
+nazev: Alžběta Bavorská; Karel III. Britský; František Ferdinand d'Este; Viktorie Britská; Napoleon Bonaparte; Mikuláš II. Ruský
+kolik|1|Kolik manželek měl anglický král Jindřich VIII.?|Šest|Dvě|Tři|Deset|Dvě nechal popravit. Kvůli prvnímu rozvodu odtrhl anglickou církev od papeže.|Jindřich VIII. Tudor|Je to půl tuctu.
+nej|1|Kdo vládl ze všech britských panovníků nejdéle?|Alžběta II.|Viktorie|Jiří III.|Karel III.|Na trůnu byla přes sedmdesát let, od roku 1952 do roku 2022.|Alžběta II.|Měla ráda koně a psy plemene corgi.
+slovo|1|Jak se přezdívalo francouzskému králi Ludvíkovi XIV.?|Král Slunce|Král Lev|Dobrý král|Železný král|Vládl 72 let a nechal si postavit zámek ve Versailles.|Ludvík XIV.|Přirovnával se k tomu, kolem čeho obíhají planety.
+kde|1|Na kterém ostrově zemřel Napoleon?|Na Svaté Heleně|Na Elbě|Na Korsice|Na Kypru|Poslali ho tam Britové po bitvě u Waterloo. Z ostrova Elba předtím utekl.|Napoleon Bonaparte|Leží uprostřed Atlantiku.
+kdo|1|Který císař vládl v českých zemích 68 let?|František Josef I.|Karel I.|Josef II.|Rudolf II.|Na trůn nastoupil v roce 1848 v osmnácti letech. Zemřel v roce 1916 uprostřed první světové války.|František Josef I.|Jeho manželkou byla Sissi.
+co|2|Které město založil car Petr Veliký na bažinách u Baltského moře?|Petrohrad|Moskvu|Kyjev|Helsinky|Udělal z něj hlavní město, aby byl blíž Evropě. Stavba stála životy tisíců dělníků.|Petr I. Veliký|Za sovětské éry se jmenovalo Leningrad.
+kdo|2|Která královna přišla o hlavu za Velké francouzské revoluce?|Marie Antoinetta|Marie Stuartovna|Anna Boleynová|Anna Rakouská|Větu, že lidé bez chleba mají jíst koláče, nejspíš nikdy neřekla.|Marie Antoinetta Habsbursko-Lotrinská|Byla to dcera Marie Terezie.
+kde|2|Ve kterém městě byl v roce 1914 zavražděn František Ferdinand d’Este?|V Sarajevu|Ve Vídni|V Bělehradě|V Budapešti|Atentát vedl k první světové válce. Následník trůnu žil s rodinou na zámku Konopiště.|František Ferdinand d'Este|Je to hlavní město Bosny a Hercegoviny.
+kolik|2|V kolika letech se stal faraonem Tutanchamon?|Asi v 9|Asi ve 20|Asi ve 35|Asi v 50|Zemřel, když mu bylo kolem osmnácti. Proslavil ho až skoro nevykradený hrob.|Tutanchamon|Dnes by chodil na první stupeň základní školy.
+kdo|2|Kterému českému králi se říká zimní král?|Fridrichu Falckému|Matyáši Habsburskému|Jiřímu z Poděbrad|Janu Lucemburskému|V roce 1620 po bitvě na Bílé hoře utekl ze země.|Fridrich Falcký|Vládl jen něco přes rok.
+vetrelec|2|Kdo z nich nebyl českým králem?|Svatý Václav|Karel IV.|Přemysl Otakar II.|Rudolf II.|Byl to kníže. Dědičný královský titul potvrdila českým panovníkům až Zlatá bula sicilská v roce 1212.|Svatý Václav|Žil v desátém století.
+rada|2|Seřaď od nejdávnějšího panovníka|Podle doby vlády|Karel Veliký@Karel I. Veliký=kolem roku 800|Karel IV.=14. století|Marie Terezie@Marie Terezie Habsburská=18. století|Královna Viktorie@Viktorie Britská=19. století
+
+## dvacate | Dvacáté století
+mapa: Bitva u Verdunu; Mnichovská dohoda; Masakr na náměstí Nebeského klidu
+nazev: Margaret Thatcherová; Fidel Castro; Charles de Gaulle; Mao Ce-tung; Angela Merkelová; Václav Klaus
+kdy|1|Ve kterém roce padla Berlínská zeď?|1989|1961|1979|1999|Lidé ji rozebírali kladívky a dláty a kousky si brali na památku.|Znovusjednocení Německa|O pár dní později začala u nás sametová revoluce.
+kdo|1|Kdo byl posledním vůdcem Sovětského svazu?|Michail Gorbačov|Leonid Brežněv|Nikita Chruščov|Vladimir Putin|Zavedl uvolnění, kterému se říkalo perestrojka. V prosinci 1991 odstoupil a stát zanikl.|Michail Sergejevič Gorbačov|Na čele měl velké mateřské znaménko.
+kdo|1|Kdo vedl nenásilný boj Indie za nezávislost?|Mahátma Gándhí|Nelson Mandela|Dalajláma|Martin Luther King|V roce 1930 šel skoro 400 kilometrů k moři pro hrst soli, kterou Britové zdanili.|Mahátma Gándhí|Nosil kulaté brýle a jednoduché bílé plátno.
+co|1|Co se stalo v roce 1986 v Černobylu?|Vybuchl reaktor|Zřítilo se letadlo|Protrhla se přehrada|Potopila se loď|Radioaktivní mrak se dostal i nad Československo, ale úřady o tom mlčely. Město Pripjať je dodnes prázdné.|Černobylská havárie|Stalo se to v elektrárně.
+kde|1|Ve kterém městě byl v roce 1963 zastřelen prezident Kennedy?|V Dallasu|Ve Washingtonu|V New Yorku|V Chicagu|Projížděl ulicemi v otevřeném autě. Údajného vraha Lee Harveyho Oswalda zastřelili o dva dny později.|John Fitzgerald Kennedy|Leží v Texasu.
+slovo|1|Jak se říkalo hranici mezi Východem a Západem za studené války?|Železná opona|Zelená linie|Maginotova linie|Velká zeď|Výraz proslavil Winston Churchill v projevu z roku 1946. V Československu ji tvořily ploty a ostnaté dráty.|-|První slovo je kov a druhé patří do divadla.
+proc|2|Kvůli čemu hrozila v říjnu 1962 jaderná válka?|Kvůli raketám na Kubě|Kvůli cestě na Měsíc|Kvůli ropě v Íránu|Kvůli Vietnamu|Sovětský svaz je tam tajně dovezl. Po třinácti dnech ustoupil a odvezl je zpátky.|Karibská krize|Týkalo se to ostrova v Karibském moři.
+co|2|Co začalo v říjnu 1929 pádem akcií na newyorské burze?|Hospodářská krize|Epidemie chřipky|Zákaz alkoholu|Občanská válka|Dnu se říká černý čtvrtek. Bez práce pak byly miliony lidí po celém světě.|Velká hospodářská krize|Přišla kvůli tomu o práci spousta lidí.
+kdo|2|Kdo strávil 27 let ve vězení a pak se stal prezidentem?|Nelson Mandela|Lech Wałęsa|Fidel Castro|Václav Havel|Bojoval proti rasové segregaci. Prezidentem byl v letech 1994 až 1999.|-|Stalo se to v Jižní Africe.
+vetrelec|2|Která z těchto událostí se nestala v roce 1968?|Přistání lidí na Měsíci|Okupace Československa|Olympiáda v Mexiku|Vražda M. L. Kinga|Neil Armstrong vystoupil na Měsíc až v červenci 1969.|Invaze vojsk Varšavské smlouvy do Československa|Byl u toho Neil Armstrong.
+rada|2|Seřaď od nejstarší události|Dějiny dvacátého století|Říjnová revoluce=1917|Korejská válka=od roku 1950|Pražské jaro=1968|Rozpad Sovětského svazu=1991

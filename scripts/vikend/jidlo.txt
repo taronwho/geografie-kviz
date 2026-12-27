@@ -1,0 +1,94 @@
+// Víkendový kvíz: jídlo (formát řádků je v scripts/build-vikend.js)
+
+## ceska | Česká kuchyně
+nazev: Kulajda; Bramborák; Žemlovka; Španělský ptáček
+co|1|Z čeho se tradičně peče štědrovečerní kuba?|Z krup a hub|Z brambor a masa|Z rýže a rozinek|Z ryby a mrkve|Staročeské jídlo se dochucuje česnekem a majoránkou. Houby bývaly nasušené z léta.|-|Hlavní přísada se před Vánoci bere ze zásob nasušených z lesa.
+co|1|Která omáčka se podává s brusinkami, šlehačkou a plátkem citronu?|Svíčková|Koprová|Rajská|Křenová|Základem je rozmixovaná kořenová zelenina se smetanou. Přílohou jsou houskové knedlíky.|Svíčková na smetaně|Na talíř k ní patří hovězí a houskové knedlíky.
+slovo|1|Jak se říká knedlíku, vepřovému a zelí na jednom talíři?|Vepřo knedlo zelo|Pražská trojka|Selská bašta|Katův šleh|Název je složený ze začátků slov. K jídlu patří pivo.|Vepřo knedlo zelo|Ze tří slov zbyly jen jejich začátky.
+kde|1|Ze kterého města pocházejí tradiční české lázeňské oplatky?|Z Karlových Varů|Z Olomouce|Z Kroměříže|Z Pardubic|Velké kulaté oplatky se kupovaly k procházce s horkou vodou z pramenů.|Karlovarské oplatky|Lázeňští hosté tam chodí s porcelánovým pohárkem.
+kdo|1|Kdo napsal nejslavnější starou českou kuchařku?|M. D. Rettigová|Božena Němcová|Marie Terezie|Karolina Světlá|Domácí kuchařka vyšla v roce 1826. Autorka žila v Litomyšli a psala i povídky pro dívky.|Magdalena Dobromila Rettigová|Žila v Litomyšli a proslavila ji i divadelní hra Aloise Jiráska.
+vetrelec|2|Co do klasické bramboračky nepatří?|Rajčata|Houby|Majoránka|Česnek|Hustá polévka voní hlavně po sušených houbách a majoránce. Rajčata mají vlastní polévku.|Bramboračka|Je červené a šťavnaté.
+co|2|Z čeho se vaří dršťková polévka?|Z kravského žaludku|Z vepřových jater|Z husího krku|Z kuřecích srdcí|Dršťky se dlouho vaří a krájejí na nudličky. Polévka se dochucuje paprikou a majoránkou.|Dršťková polévka|Je to část trávicího ústrojí.
+slovo|2|Co dostaneš, když si objednáš moravského vrabce?|Pečené vepřové maso|Smaženou rybu|Plněnou papriku|Sladký knedlík|Kousky masa se pečou s česnekem, cibulí a kmínem. S vrabcem mají společné jen jméno.|-|Žádný pták v něm není.
+jak|2|Jak vznikne utopenec?|Buřt se naloží do octa|Ryba se vyudí|Sýr se naloží do oleje|Maso se uvaří v pivě|Přidává se cibule, koření a často i feferonka. Potřebuje aspoň týden, aby se rozležel.|Utopenec|Nakládá se do sklenice s cibulí.
+rada|2|Seřaď od prvního kroku|Jak vznikají houskové knedlíky|Těsto@Knedlík=smíchat a zadělat|Kynutí=nechat v teple|Vaření=asi 20 minut|Krájení=nití nebo nožem
+
+## sladke | Dorty, dezerty a sladkosti
+nazev: Tiramisu; Jablečný závin; Baklava; Panna cotta; Preclík; Kremrole
+location: Brownie; Schwarzwaldský dort; Croissant
+co|1|Z čeho se vyrábí čokoláda?|Z kakaových bobů|Z kávových zrn|Z karobu|Z lískových oříšků|Boby rostou v plodech velkých jako ragbyový míč, přímo na kmeni stromu.|Čokoláda|Aztékové z toho pili hořký nápoj.
+kde|1|Ve kterém městě se poprvé podával Sacherův dort?|Ve Vídni|V Praze|V Budapešti|V Salcburku|Upekl ho šestnáctiletý učeň Franz Sacher pro hosty knížete Metternicha.|Sacherův dort|Pije se k němu káva se šlehačkou a z okna vidíš operu.
+co|1|Čím se odlišuje mazanec od vánočky?|Je kulatý|Je slaný|Smaží se|Je z brambor|Těsto je skoro stejné. Kulatý bochánek se peče na Velikonoce, spletená vánočka na Vánoce.|Mazanec|Peče se na Velikonoce a na povrchu má křížek.
+slovo|1|Co znamená italské slovo tiramisu?|Vynes mě nahoru|Sladký sen|Bílý sníh|Moje láska|Myslí se tím povzbuzení po kávě a cukru. Dezert vznikl v 60. letech 20. století v Benátsku.|-|Italové tak vyjádřili, že dodá energii.
+co|1|Co dodává barvu a chuť lékořicovým pendrekům?|Kořen rostliny|Dřevěné uhlí|Spálený cukr|Inkoust sépie|Šťáva z kořene lékořice je mnohem sladší než cukr. Ve velkém množství zvyšuje krevní tlak.|-|Vykopává se ze země.
+kde|2|Ve které zemi vymysleli mléčnou čokoládu?|Ve Švýcarsku|V Belgii|Ve Francii|V Rakousku|Daniel Peter přidal do čokolády zahuštěné mléko. Radil se se sousedem Henri Nestlém.|Čokoláda|Je to země hodinek a vysokých hor.
+proc|2|Proč se do marshmallow a gumových medvídků dává želatina?|Aby pružily|Aby voněly|Aby byly sladší|Aby svítily|Vyrábí se z kůží a kostí zvířat, proto je vegetariáni nejedí.|Marshmallow|Bez ní by nedržely tvar.
+co|2|Který ořech je základem marcipánu?|Mandle|Lískový ořech|Vlašský ořech|Kešu|Umele se s cukrem na pastu. Proslavilo se jím německé město Lübeck.|Marcipán|Má podlouhlý tvar a hnědou slupku.
+co|2|Z jakého těsta jsou větrníky a věnečky?|Z odpalovaného|Z listového|Z kynutého|Z křehkého|Mouka se nejdřív spaří vroucí vodou s máslem. V troubě pak těsto nafoukne pára.|-|Těsto se míchá na plotně, ještě než jde do trouby.
+kde|2|Odkud přišel do Česka název a podoba trdelníku?|Ze Sedmihradska|Ze Španělska|Z Japonska|Z Norska|Tradiční je ve slovenské Skalici, kam ho přinesl kuchař z dnešního Rumunska. Staročeská pochoutka to tedy není.|Trdelník|Je to kraj hraběte Drákuly.
+vetrelec|2|Který z těchto dezertů nepochází z Itálie?|Crème brûlée|Tiramisu|Panna cotta|Panettone|Francouzský krém má na povrchu karamelovou krustu, která se rozbíjí lžičkou.|Crème brûlée|Jeho jméno znamená francouzsky spálený krém.
+rada|2|Seřaď od nejstarší|Sladkosti podle doby vzniku|Sacherův dort=1832|Mléčná čokoláda@Čokoláda=1875|Cukrová vata=1897|Tiramisu=60. léta 20. století
+
+## svet | Jídla z celého světa
+nazev: Brynzové halušky; Hummus; Falafel; Šašlik; Rámen; Kebab
+location: Guacamole; Gazpacho; Fondue; Bigos
+kde|1|Ve kterém městě vznikla pizza Margherita?|V Neapoli|V Římě|V Milánu|V Benátkách|Barvy surovin prý připomínají italskou vlajku a jméno má po královně Markétě.|-|Leží pod Vesuvem.
+co|1|Která surovina se ovíjí kolem suši?|Mořská řasa|Salátový list|Rýžový papír|Banánový list|Říká se jí nori a suší se v tenkých plátech podobných papíru.|Suši|Roste v moři.
+co|1|Které zeleniny je plný ruský a ukrajinský boršč?|Červené řepy|Rajčat|Špenátu|Dýně|Dává polévce tmavě červenou barvu. Podává se se zakysanou smetanou.|Boršč|Stejná barví prsty na fialovo.
+slovo|1|Podle čeho se jmenuje hamburger?|Podle města|Podle šunky|Podle vynálezce|Podle tvaru|Němečtí přistěhovalci přivezli do Ameriky mleté maso z Hamburku. Se šunkou, anglicky ham, nemá nic společného.|Hamburger|Leží v Německu a má velký přístav.
+kdo|1|Podle koho má jméno sendvič?|Podle hraběte|Podle námořníka|Podle kuchaře|Podle zámku|Hrabě ze Sandwiche prý nechtěl vstávat od karet, a tak si nechal dát maso mezi dva krajíce.|Sendvič|Byl to anglický šlechtic, který rád hrál karty.
+co|1|Co dostaneš v Maďarsku, když si objednáš gulyás?|Polévku|Řízek|Dort|Salát|Našemu guláši se tam říká spíš pörkölt a jí se s nočky.|Guláš|Jí se lžící.
+proc|2|Proč se k suši podává nakládaný zázvor?|Očistí chuť v ústech|Zahřívá žaludek|Odhání mouchy|Změkčuje rýži|Jí se mezi jednotlivými sousty, aby se nemíchaly chutě ryb.|-|Jí se vždycky samostatně mezi sousty.
+jak|2|Jak se správně jí švýcarské fondue?|Chleba se namáčí v sýru|Sýr se strouhá na maso|Zapíjí se ledem|Loupe se rukama|Kdo ztratí v hrnci kousek chleba, má podle zvyku zaplatit láhev vína.|-|Uprostřed stolu stojí horký hrnec.
+co|2|Co je v japonské kuchyni wasabi?|Pálivá zelená pasta|Sladká omáčka|Rýžové víno|Sušená ryba|Mimo Japonsko ho často nahrazuje obarvený křen, protože pravý je drahý.|-|Štípe v nose podobně jako křen.
+vetrelec|2|Který z těchto pokrmů nepochází z Mexika?|Musaka|Taco|Burrito|Quesadilla|Zapékaný lilek s mletým masem je hlavně z Řecka a Balkánu.|Musaka|Dává se do ní lilek.
+dvojice|2|Která dvojice jídla a země k sobě patří?|Paella a Španělsko|Kimčchi a Itálie|Kuskus a Japonsko|Phở a Francie|Kimčchi je z Koreje, kuskus ze severní Afriky a polévka phở z Vietnamu.|Paella|V té zemi se tančí flamenco.
+rada|2|Seřaď od jídla, které má domov nejblíž k Praze|Jídla podle země původu|Vídeňský řízek=Rakousko|Pizza=Itálie|Řecký salát=Řecko|Suši=Japonsko
+
+## ovoce | Ovoce a zelenina
+nazev 3: Avokádo; Granátové jablko; Kdoule; Liči; Karambola; Artyčok; Topinambur; Pastinák; Kedluben
+co|1|Která část rostliny je rajče?|Plod|Kořen|List|Stonek|Americký soud v roce 1893 přesto rozhodl, že je to zelenina, protože se jí k hlavnímu jídlu a ne jako zákusek.|Rajče|Má uvnitř semínka.
+co|1|Které ovoce má semínka na povrchu?|Jahoda|Malina|Borůvka|Angrešt|Drobné tečky jsou vlastně nažky, pravé plody. Červená dužina je zbytnělé květní lůžko.|Jahoda|Jí se se šlehačkou.
+kolik|1|Kolik procent vody má okurka?|Asi 95|Asi 70|Asi 50|Asi 30|V zelenině je to skoro rekord. Meloun má asi 92 procent.|Okurka|Ve skutečnosti skoro nic jiného neobsahuje.
+proc|1|Proč při krájení cibule slzíme?|Uvolňuje se z ní plyn|Stříká z ní slaná voda|Je plná pylu|Lepí se na prsty|Plyn se v oku změní na slabou kyselinu a slzy ji vyplaví. Pomáhá ostrý nůž a studená cibule.|Cibule|Stačí stát vedle a cítíš to také.
+kde|1|Odkud pocházejí brambory?|Z And v Jižní Americe|Z Číny|Z Egypta|Z Irska|V Čechách se začaly ve velkém pěstovat až v 18. století, kdy pomohly proti hladu.|Brambor|Pěstovali je Inkové.
+co|1|Které ovoce roste na obří bylině v trsech?|Banán|Kokosový ořech|Mango|Datle|Banánovník není strom, kmen tvoří jen stočené listy. Divoké plody jsou plné tvrdých pecek.|Banán|Má žlutou slupku, po které se klouže.
+pravda|2|Co se dlouho říkalo o špenátu, i když to není pravda?|Má nejvíc železa ze zeleniny|Dá se jíst syrový|Obsahuje vitamín K|Pochází z Asie|Železa má podobně jako jiná listová zelenina. K jeho slávě přispěl i Pepek námořník.|Špenát|Souvisí to se silou Pepka námořníka.
+nej|2|Který z těchto plodů má nejvíc vitamínu C?|Šípky|Citron|Jablko|Pomeranč|Mají ho i desetkrát víc než citrony. Sušením a vařením se ho ale hodně ztratí.|Šípky|Rostou na planých růžích.
+slovo|2|Kterému ovoci říkají Angličané pineapple?|Ananas|Granátové jablko|Kokosový ořech|Hruška|První cestovatelé v něm viděli borovou šišku. Ve většině jazyků se jmenuje podobně jako u nás.|Ananas|Má korunu ze špičatých listů.
+jak|2|Jak rostou arašídy?|Pod zemí|Na stromě|Na liáně|Ve vodě|Po odkvětu se stonek ohne a zavrtá se do půdy. Není to ořech, ale luštěnina.|Arašídy|Při sklizni se musí vykopat.
+vetrelec|2|Co z toho není odrůda jablek?|Williams|Golden Delicious|Idared|Granny Smith|Je to hruška, ze které se pálí známá pálenka.|-|Pálí se z ní hruškovice.
+rada|2|Seřaď od nejlehčího|Ovoce podle obvyklé hmotnosti|Borůvka=asi 1 g|Švestka=asi 35 g|Jablko=asi 180 g|Ananas=asi 1,5 kg
+
+## napoje | Nápoje
+nazev: Absint; Martini; Burčák; Turecká káva; Latte macchiato; Mojito
+location: Koňak; Kola; Frappé
+kde|1|Ze které země pochází čaj?|Z Číny|Z Anglie|Z Turecka|Z Maroka|Podle legendy spadly listy císaři Šen-nungovi do hrnku s horkou vodou. Do Evropy čaj dorazil až v 17. století.|Čaj|Stejná země dala světu papír i porcelán.
+co|1|Z čeho se pálí slivovice?|Ze švestek|Z hrušek|Z brambor|Z jalovce|Nejznámější je ta z Vizovic na Valašsku.|Slivovice|Z téhož ovoce jsou i povidla.
+slovo|1|Který nápoj má přezdívku třináctý karlovarský pramen?|Becherovka|Slivovice|Burčák|Medovina|Bylinný likér se prodává od roku 1807 a jeho přesný recept prý znají jen dva lidé.|Becherovka|S tonikem se mu říká beton.
+co|1|Který nápoj vznikl v Opavě kolem roku 1960 místo západní koly?|Kofola|Vinea|Semtex|Tonik|Má v sobě výtažek z bylin a lékořice. Skoro zanikla a po roce 2000 se zase stala hitem.|-|Čepuje se ve většině českých hospod.
+jak|1|Čím se liší zelený čaj od černého?|Lístky nezoxidovaly|Je z jiné rostliny|Barví se trávou|Sbírá se v noci|Lístky se hned po sběru zahřejí, a proto zůstanou zelené. Oba čaje jsou z čajovníku.|Zelený čaj|Podobně zhnědne i nakrojené jablko.
+nej|1|Kdo vypije na osobu nejvíc piva na světě?|Češi|Němci|Irové|Belgičané|Vedou už od devadesátých let. Za rok vypijí průměrně přes 120 litrů na člověka.|Pivo|Patří jim Plzeň i České Budějovice.
+co|2|Která rostlina dává ginu hlavní chuť?|Jalovec|Anýz|Zázvor|Chmel|Do ginu se přidávají i další byliny a citrusová kůra. Rozšířil se z Nizozemska do Anglie.|Gin|Jeho kuličky se dávají i ke zvěřině.
+proc|2|Proč pili Angličané v Indii tonik?|Chinin chránil před malárií|Bělil zuby|Zaháněl hlad|Nahrazoval mýdlo|Byl hořký, a tak si do něj přilévali gin. V ultrafialovém světle tonik modře svítí.|Tonik|V té zemi bylo hodně komárů.
+co|2|Z čeho se vyrábí tequila?|Z agáve|Z kaktusu|Z kukuřice|Z cukrové třtiny|Rostlina vypadá jako kaktus, ale je příbuzná chřestu. Nápoj má jméno po městě v Mexiku.|Tequila|Má dlouhé dužnaté listy s trnem na konci.
+slovo|2|Co znamená v gaelštině slovo whisky?|Voda života|Zlatý déšť|Dech draka|Ohnivé pero|Ve Skotsku se píše whisky, v Irsku a v USA většinou whiskey.|Whisky|První slovo je to, co teče z kohoutku.
+vetrelec|2|Co z toho není káva?|Rooibos|Ristretto|Cappuccino|Frappé|Je to čaj z jihoafrického keře a nemá kofein.|Rooibos|Je červený a pije se i na spaní.
+rada|2|Seřaď od nejslabšího|Nápoje podle obsahu alkoholu|Pivo=asi 5 %|Víno=asi 12 %|Portské víno=asi 20 %|Vodka=asi 40 %
+
+## syry | Sýry a koření
+nazev 3: Muškátový oříšek; Hřebíček; Badyán; Kurkuma; Bobkový list; Sýr s modrou plísní; Brynza
+location: Mozzarella; Čedar; Roquefort; Camembert
+co|1|Který český sýr má v Lošticích vlastní muzeum?|Tvarůžky|Niva|Hermelín|Eidam|Vyrábějí se z netučného tvarohu, takže skoro nemají tuk.|Olomoucké tvarůžky|Cítíš ho dřív, než ho uvidíš.
+proc|1|Proč má ementál díry?|Tvoří je plyn z bakterií|Vrtají se strojem|Ohlodaly je myši|Vznikají mrazem|Když sýr zraje, bakterie uvolňují oxid uhličitý. Díry bývají velké jako třešeň.|Ementál|Něco v něm vytváří bublinky.
+co|1|Z jakého mléka se dělá tradiční řecká feta?|Z ovčího|Z kravského|Z velbloudího|Z oslího|Smí se do ní přidat i trochu kozího. Název je v Evropské unii chráněný a patří jen Řecku.|Feta|Totéž zvíře dává vlnu.
+nej|1|Které koření je nejdražší na světě?|Šafrán|Vanilka|Skořice|Pepř|Jsou to blizny fialového krokusu. Na kilogram je potřeba přes sto tisíc květů a sbírají se ručně.|Šafrán|Barví rýži do žluta.
+co|1|Z které části stromu je skořice?|Z kůry|Z kořene|Z listů|Ze semen|Při sušení se sama svine do ruličky. Nejlepší je ze Srí Lanky.|Skořice|Je to to, co strom chrání zvenku.
+kde|1|Na jaké rostlině roste vanilka?|Na orchideji|Na palmě|Na borůvčí|Na růži|Pochází z Mexika. Květy se dnes opylují ručně a nejvíc se pěstuje na Madagaskaru.|Vanilka|Příbuzné s velkými květy máme i v květináči na okně.
+kdo|2|Kdo našel námořní cestu do Indie, země koření?|Vasco da Gama|Kryštof Kolumbus|James Cook|Marco Polo|V roce 1499 přivezl pepř a skořici, které mnohonásobně zaplatily celou výpravu.|Pepř|Byl to Portugalec.
+slovo|2|Od čeho pochází anglické slovo salary, tedy plat?|Od soli|Od salátu|Od salámu|Od stříbra|Latinské salarium bylo podle výkladu příspěvkem na sůl pro římské vojáky a úředníky.|Sůl|Je bílá a stojí na každém stole.
+co|2|Čím se sráží mléko při výrobě sýra?|Syřidlem|Kvasnicemi|Cukrem|Ledem|Obsahuje enzym chymosin, který dnes většinou vyrábějí kvasinky a plísně.|-|Tradičně se získávalo z žaludku telat.
+vetrelec|2|Který z těchto sýrů nemá plíseň?|Eidam|Niva|Hermelín|Gorgonzola|Pochází z nizozemského města Edam a tradičně má kůru z červeného vosku.|Eidam|U nás se nejčastěji smaží.
+kolik|2|Kolik litrů mléka je zhruba potřeba na kilo tvrdého sýra?|Asi 10|Asi 1|Asi 3|Asi 50|Na parmezán je to dokonce ještě víc, kolem patnácti litrů.|-|Vejde se do jednoho kbelíku.
+dvojice|2|Která dvojice sýru a země k sobě patří?|Gouda a Nizozemsko|Brie a Itálie|Pecorino a Francie|Gruyère a Rakousko|Brie je z Francie, pecorino z Itálie a gruyère ze Švýcarska.|Gouda|Je to země tulipánů a větrných mlýnů.
+rada|2|Seřaď od nejměkčího|Sýry podle tvrdosti|Cottage=zrníčka ve smetaně|Hermelín=měkký|Gouda=polotvrdý|Parmezán=velmi tvrdý

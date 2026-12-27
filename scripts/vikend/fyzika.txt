@@ -1,0 +1,95 @@
+// Víkendový kvíz: fyzika (formát řádků je v scripts/build-vikend.js)
+
+## jevy | Fyzika každého dne
+nazev: Ozvěna; Duha; Volný pád; Magnet; Polární záře; Tuhnutí
+unit: Frekvence; Elektrické napětí
+proc|1|Proč led plave na vodě?|Má menší hustotu|Je studenější|Je průhledný|Má hladký povrch|Voda se při mrznutí roztáhne asi o devět procent. Proto také v mrazáku praskne plná skleněná láhev.|Hustota|Stejný objem ledu váží méně než voda.
+proc|1|Proč při bouřce nejdřív vidíme blesk a až potom slyšíme hrom?|Světlo je rychlejší|Hrom vzniká později|Zvuk letí oklikou|Uši reagují pomaleji|Zvuk urazí kilometr asi za tři sekundy. Podle počtu sekund se dá odhadnout, jak je bouřka daleko.|Blesk|Obojí vzniká naráz, ale na cestě se závodí.
+co|1|Z kolika a jakých barev se skládá bílé světlo?|Ze všech barev duhy|Jen z bílé|Z černé a bílé|Z modré a žluté|Rozložit ho umí skleněný hranol i kapky deště. První to důkladně popsal Isaac Newton.|Duha|Po dešti je uvidíš na obloze vedle sebe.
+jak|1|Jak funguje termoska?|Brání úniku tepla|Sama vyrábí teplo|Stlačuje nápoj|Odpařuje vodu|Mezi dvěma stěnami je vzduchoprázdno, kterým teplo skoro neprojde. Stejně dobře tak uchová i studený nápoj.|Teplo|Studenou limonádu udrží studenou úplně stejně.
+kolik|1|Při jaké teplotě vře voda na úrovni moře?|Při 100 °C|Při 80 °C|Při 90 °C|Při 120 °C|Na vrcholu Mount Everestu začne vřít už asi při 70 stupních, protože je tam nižší tlak.|Vypařování|Podle bodu varu vznikla Celsiova stupnice.
+kdo|2|Komu podle legendy pomohlo s objevem jablko?|Isaacu Newtonovi|Galileu Galileimu|Albertu Einsteinovi|Archimédovi|Přemýšlel, proč padá vždycky dolů, a dospěl ke gravitačnímu zákonu. Že by ho trefilo do hlavy, je výmysl.|Newtonův gravitační zákon|Angličan po sobě nechal tři pohybové zákony.
+co|2|Co dělá pračka při ždímání, aby voda z prádla odešla?|Rychle se točí|Zahřívá prádlo|Vysává vzduch|Mačká ho mezi válci|Prádlo zůstává v bubnu, ale voda jím proletí dírkami ven. Buben se otočí i víc než tisíckrát za minutu.|Setrvačnost|Podobně drží lidi u stěny některé pouťové atrakce.
+vetrelec|2|Který z těchto kovů magnet nepřitáhne?|Měď|Železo|Nikl|Kobalt|Magnet přitahuje jen několik málo kovů. Podle toho se dá poznat, jestli je mince uvnitř z oceli.|Magnet|Dělají se z ní elektrické dráty.
+kolik|2|Jak dlouho letí světlo ze Slunce na Zemi?|Asi 8 minut|Asi 1 sekundu|Asi 2 hodiny|Asi 1 den|Urazí přitom 150 milionů kilometrů. Kdyby Slunce zhaslo, chvíli bychom to nevěděli.|Rychlost světla|Je to déle než od Měsíce, ale hrnek kávy by mezitím nevystydl.
+rada|2|Seřaď od nejpomalejšího|Rychlosti|Chodec@Rychlost=5 km/h|Zvuk ve vzduchu@Rychlost zvuku=1 230 km/h|Mezinárodní vesmírná stanice=28 000 km/h|Světlo@Rychlost světla=1,1 miliardy km/h
+
+## lety | Lety do vesmíru
+nazev: Mezinárodní vesmírná stanice; Hubbleův vesmírný dalekohled; Apollo 11; Voyager 1
+land: Sojuz; Challenger; Starship
+kdo|1|Kdo byl prvním člověkem ve vesmíru?|Jurij Gagarin|Neil Armstrong|Vladimír Remek|John Glenn|Letěl 12. dubna 1961 a za 108 minut jednou obletěl Zemi. Přistál na poli na padáku.|Jurij Alexejevič Gagarin|Byl to Rus.
+kdo|1|Kdo jako první stanul na Měsíci?|Neil Armstrong|Buzz Aldrin|Michael Collins|Alan Shepard|Stalo se to v červenci 1969. Řekl větu o malém kroku pro člověka a velkém skoku pro lidstvo.|Neil Armstrong|Jmenuje se podobně jako trumpetista Louis.
+co|1|Které zvíře obletělo Zemi v roce 1957 jako první?|Fenka Lajka|Opice Albert|Kočka Félicette|Myš Hektor|Do družice Sputnik 2 se dostala z moskevské ulice. Z letu se bohužel nevrátila.|-|Uměla štěkat.
+kdo|1|Který Čech letěl do vesmíru?|Vladimír Remek|Jiří Grygar|Oldřich Pelčák|Luboš Kohoutek|V březnu 1978 strávil ve vesmíru skoro osm dní. Byl prvním kosmonautem z jiné země než ze Sovětského svazu a USA.|Vladimír Remek|Letěl v roce 1978.
+proc|1|Proč se astronauti na oběžné dráze vznášejí?|Padají spolu s lodí|Není tam gravitace|Drží je vzduch|Mají lehké skafandry|Zemská přitažlivost je tam jen o málo slabší než dole. Loď ale pořád padá kolem Země a oni s ní.|Oběžná dráha|Je to jako v utrženém výtahu.
+kolik|1|Kolik lidí se zatím prošlo po Měsíci?|Dvanáct|Dva|Šest|Třicet|Všichni byli Američané a letěli v letech 1969 až 1972. Na povrchu nechali i tři auta.|Program Apollo|Je to rovný tucet.
+kdo|2|Která žena letěla do vesmíru jako první?|Valentina Těreškovová|Sally Rideová|Světlana Savická|Christa McAuliffeová|Stalo se to v roce 1963. Bylo jí 26 let a předtím pracovala v textilce.|Valentina Těreškovová|Pocházela ze Sovětského svazu.
+co|2|Co řekli z lodi Apollo 13 po výbuchu nádrže?|Houstone, měli jsme problém|Orel přistál|Jsme ztraceni|Země je modrá|Posádka se zachránila v přistávacím modulu, který byl určený pro Měsíc. Ve filmu má věta trochu jiné znění.|Apollo 13|Oslovili tím řídicí středisko v Texasu.
+kolik|2|Kolikrát za den obletí Zemi Mezinárodní vesmírná stanice?|Asi šestnáctkrát|Jednou|Třikrát|Padesátkrát|Jeden oblet trvá asi 90 minut. Posádka tak vidí spoustu východů a západů slunce.|Mezinárodní vesmírná stanice|Jeden oblet trvá asi hodinu a půl.
+slovo|2|Jak se říká kosmonautovi z Číny?|Tchajkonaut|Astronaut|Samuraj|Mandarín|Čína vyslala prvního člověka do vesmíru vlastní lodí v roce 2003. Ruským cestovatelům se říká kosmonauti a americkým astronauti.|-|Slovo vychází z čínského výrazu pro vesmír.
+vetrelec|2|Která z těchto věcí nikdy nebyla na Měsíci?|Raketoplán|Golfový míček|Americká vlajka|Elektrické auto|Létal jen kolem Země. Golf si na Měsíci zahrál Alan Shepard v roce 1971.|Space Shuttle|Přistával jako letadlo na dráze.
+kde|2|Odkud startovaly rakety Apollo na Měsíc?|Z Floridy|Z Texasu|Z Kalifornie|Z Havaje|Kosmodrom leží na mysu Canaveral. V Texasu je řídicí středisko.|Program Apollo|Rostou tam pomeranče a žijí aligátoři.
+rada|2|Seřaď od nejstarší události|Dobývání vesmíru|Sputnik na oběžné dráze@Sputnik 1=1957|První let člověka=1961|První lidé na Měsíci@Apollo 11=1969|Hubbleův vesmírný dalekohled=1990
+
+## vynalezy | Vynálezy a přístroje
+inventor: Telefon; Hromosvod; World Wide Web; Automobil; Parní stroj
+nazev: Vzducholoď; Kulomet; Psací stroj; Saxofon
+co|1|Co vynalezl v Dačicích ředitel cukrovaru Rad?|Kostkový cukr|Želé bonbony|Kávovar|Lízátko|Jeho žena se zranila při sekání cukrové homole. V roce 1843 jí proto nechal vyrobit krabičku s 350 kostkami.|Kostkový cukr|Háže se do kávy.
+kdo|1|Kteří bratři poprvé vypustili horkovzdušný balon?|Montgolfierové|Wrightové|Lumièrové|Grimmové|Prvními cestujícími byli v roce 1783 ovce, kachna a kohout. Letěli z Versailles asi osm minut.|-|Byli to Francouzi, kteří vyráběli papír.
+kde|1|Ze které země pochází stavebnice Lego?|Z Dánska|Ze Švédska|Z Německa|Z Nizozemska|Jméno vzniklo ze slov leg godt, hraj si dobře. Legoland najdeš v městečku Billund.|Lego|Je to i země Malé mořské víly.
+proc|1|Proč inženýr Percy Spencer vymyslel mikrovlnnou troubu?|Roztála mu čokoláda|Spálil si oběd|Zmrzl mu nos|Došel mu plyn|Stál u zapnutého radaru a v kapse našel rozteklou tyčinku. Pak zkusil popcorn.|Mikrovlnná trouba|Měl v kapse sladkost.
+slovo|1|Podle čeho se jmenuje Bluetooth?|Podle dánského krále|Podle modré barvy|Podle zubaře|Podle žraloka|Harald Modrozub sjednotil Dánsko s Norskem. Technologie podobně spojuje různé přístroje.|Bluetooth|Vládl v 10. století.
+co|1|K čemu sloužila Morseova abeceda?|K posílání telegramů|K psaní pro nevidomé|K tajným modlitbám|K zápisu hudby|Skládá se z teček a čárek. První zpráva letěla v roce 1844 z Washingtonu do Baltimoru.|Morseova abeceda|Zprávy se jí posílaly po drátech.
+kdy|2|Kdy se začaly prodávat první žárovky Thomase Edisona?|Kolem roku 1880|Kolem roku 1780|Kolem roku 1820|Kolem roku 1930|Žárovku před ním zkoušela řada vynálezců, jeho ale jako první vydržela svítit dost dlouho.|Žárovka|Bylo to v době, kdy se otevíralo pražské Národní divadlo.
+co|2|Který vynález pomáhal Britům najít za války nepřátelská letadla?|Radar|Laser|Sonar|Dalekohled|Vysílal rádiové vlny a chytal jejich ozvěnu. Sonar dělá totéž se zvukem pod vodou.|Radar|Dnes ho policie používá k měření rychlosti.
+kdo|2|Kdo vynalezl pluh zvaný ruchadlo?|Bratranci Veverkové|Bratři Wrightové|Prokop Diviš|František Křižík|Václav byl kovář a František sedlák. Půdu jejich pluh nejen odřízl, ale i obrátil a nakypřil.|Ruchadlo|Jmenovali se jako zvíře s huňatým ocasem.
+jak|2|Čím se liší naftový motor od benzinového?|Nemá zapalovací svíčky|Nemá písty|Nepotřebuje vzduch|Nevydává teplo|Palivo se vznítí samo tím, jak se stlačený vzduch zahřeje. Vynalezl ho Rudolf Diesel.|Vznětový motor|Palivo se v něm zapálí jinak než jiskrou.
+vetrelec|2|Který vynález nepochází z českých zemí?|Zápalky|Lodní šroub|Měkké kontaktní čočky|Kostkový cukr|První třecí zápalky prodával v Anglii lékárník John Walker v roce 1827.|Zápalky|Škrtne se a hoří.
+rada|2|Seřaď od nejstaršího vynálezu|Vynálezy podle stáří|Parní lokomotiva=1804|Telefon=1876|Letoun=1903|World Wide Web=1989
+
+## soustava | Sluneční soustava
+nazev: Měsíc; Meteor; Kometa; Orion; Velká medvědice
+nej|1|Která planeta je největší?|Jupiter|Saturn|Neptun|Země|Všechny ostatní planety by se do něj pohodlně vešly.|Jupiter|Jmenuje se po nejvyšším římském bohu.
+co|1|Která planeta má prstence viditelné i malým dalekohledem?|Saturn|Mars|Venuše|Merkur|Tvoří je kusy ledu a kamení, od zrnek prachu až po balvany velké jako dům.|Saturn|Podle planety se jmenuje i anglická sobota.
+proc|1|Proč je Mars červený?|Je na něm rez|Je rozpálený|Rostou na něm řasy|Svítí na něj Jupiter|Povrch pokrývá prach s oxidem železa. Ve skutečnosti je tam mráz, průměrně minus 60 stupňů.|Mars|Stejně zčervená i hřebík na dešti.
+kolik|1|Kolik planet obíhá kolem Slunce?|Osm|Sedm|Devět|Dvanáct|Devět jich bylo do roku 2006. Tehdy astronomové přeřadili Pluto mezi trpasličí planety.|Sluneční soustava|O jednu míň, než učily staré učebnice.
+co|1|Která planeta je nejblíž Slunci?|Merkur|Venuše|Mars|Neptun|Rok tam trvá jen 88 dní. V noci teplota klesá pod minus 170 stupňů.|Merkur|Jmenuje se po římském poslu bohů.
+jak|1|Co způsobuje na Zemi příliv a odliv?|Přitažlivost Měsíce|Vítr na moři|Podmořské sopky|Proudy z pólů|Pomáhá mu i Slunce. Nejsilnější příliv bývá za úplňku a novu.|Měsíc|Vidíš to na noční obloze.
+nej|2|Která planeta je nejteplejší?|Venuše|Merkur|Mars|Jupiter|Přes 460 stupňů tam drží hustá atmosféra plná oxidu uhličitého. Roztavilo by se tam i olovo.|Venuše|Jmenuje se po bohyni lásky.
+co|2|Co je Velká rudá skvrna?|Obří bouře|Vyhaslá sopka|Jezero lávy|Kráter|Zuří na Jupiteru nejméně 190 let a vešla by se do ní celá Země.|-|Pořád se točí.
+vetrelec|2|Co z toho není planeta?|Titan|Uran|Neptun|Merkur|Je to měsíc Saturnu a jako jediný má hustou atmosféru.|Titan|Jmenuje se stejně jako pevný a lehký kov.
+co|2|Kterou stranou je k nám otočený Měsíc?|Pořád stejnou|Každou noc jinou|Tmavou|Vždy osvětlenou|Otočí se kolem osy za stejnou dobu, za jakou oběhne Zemi. Odvrácenou stranu lidé poprvé viděli až na snímku z roku 1959.|Odvrácená strana Měsíce|Obličej na něm je na stejném místě.
+pravda|2|Z čeho je ohon komety?|Z plynu a prachu|Z ohně|Z roztavené lávy|Ze světla hvězd|Kometa je špinavá ledová koule. Blízko Slunce začne tát a ohon vždy míří směrem od Slunce.|Kometa|Uvolňuje se to z ledu.
+rada|2|Seřaď od planety nejblíž ke Slunci|Pořadí planet|Venuše=druhá|Mars=čtvrtá|Saturn=šestá|Neptun=osmá
+
+## vedci | Slavní vědci
+nazev: Albert Einstein; Stephen Hawking; Anders Celsius; Wilhelm Conrad Röntgen; Niels Bohr; Edwin Hubble
+kdo|1|Kdo vykřikl v lázni „Heuréka“?|Archimédés|Isaac Newton|Aristotelés|Pythagoras|Pochopil, proč těleso ve vodě nadlehčuje. Prý pak běžel nahý ulicemi Syrakus.|Archimédés|Byl to starý Řek a jeho zákon se učí ve škole.
+co|1|Co tvrdil Mikuláš Koperník?|Země obíhá kolem Slunce|Země je placatá|Měsíc je ze sýra|Vesmír nemá konec|Knihu o tom vydal až v roce 1543, kdy zemřel.|Mikuláš Koperník|Do té doby si lidé mysleli, že je to naopak.
+kdo|1|Který vědec měl jméno, jaké dnes nosí elektromobily?|Nikola Tesla|Albert Einstein|James Watt|Alessandro Volta|Proslavil střídavý proud, který máme v zásuvkách. Krátce studoval i v Praze.|Nikola Tesla|Narodil se v dnešním Chorvatsku.
+kde|1|Ve kterém městě je pohřbený hvězdář Tycho Brahe?|V Praze|V Kodani|Ve Vídni|V Krakově|Leží v Týnském chrámu. Do služeb si ho pozval císař Rudolf II.|Tycho Brahe|Stojí tam slavný orloj.
+co|1|Co objevil náhodou v roce 1895 Wilhelm Conrad Röntgen?|Paprsky, které prosvítí tělo|Žárovku|Mikroskop|Umělé hnojivo|První snímek ukázal ruku jeho ženy i s prstenem. Dostal za objev vůbec první Nobelovu cenu za fyziku.|Wilhelm Conrad Röntgen|Používá to lékař, když si zlomíš nohu.
+proc|2|Proč Galileo Galilei skončil v domácím vězení?|Učil, že se Země hýbe|Zfalšoval peníze|Urazil krále|Ukradl dalekohled|Odsoudila ho církev v roce 1633. Omluvila se až po více než třech stech letech.|Galileo Galilei|Církvi vadilo, co říkal o Slunci.
+kdo|2|Kdo řídil vývoj první atomové bomby?|Robert Oppenheimer|Albert Einstein|Niels Bohr|Marie Curie-Skłodowska|Zkouška proběhla v červenci 1945 v poušti v Novém Mexiku. Film o něm získal sedm Oscarů.|Robert Oppenheimer|Hrál ho Cillian Murphy.
+kolik|2|V kolika letech onemocněl Stephen Hawking nemocí svalů?|V jednadvaceti|V šesti|Ve čtyřiceti|V šedesáti|Lékaři mu dávali dva roky života. Dožil se šestasedmdesáti a mluvil pomocí počítače.|Stephen Hawking|Studoval tehdy na univerzitě v Cambridgi.
+co|2|Co je na slavném Schrödingerově pokusu zavřené v krabici?|Kočka|Myš|Pes|Papoušek|Byl to jen myšlený pokus. Dokud se nikdo nepodívá, je zvíře podle něj živé i mrtvé zároveň.|Schrödingerova kočka|Přede a loví myši.
+vetrelec|2|Podle koho z nich se nejmenuje žádná jednotka?|Edmund Halley|James Watt|Blaise Pascal|Georg Simon Ohm|Watt měří výkon, pascal tlak a ohm elektrický odpor.|-|Jmenuje se po něm slavná kometa.
+slovo|2|Čím je Johannes Kepler slavný mezi hvězdáři?|Zákony o pohybu planet|Mapou Měsíce|Výrobou čoček|Objevem Pluta|Dva ze tří zákonů vydal v Praze v roce 1609. Zjistil, že dráhy nejsou kružnice, ale elipsy.|Johannes Kepler|Využíval přesná měření Tychona Brahe.
+rada|2|Seřaď od nejstaršího vědce|Vědci podle doby, kdy žili|Archimédés=3. století př. n. l.|Mikuláš Koperník=narozen 1473|Isaac Newton=narozen 1643|Albert Einstein=narozen 1879
+
+## jednotky | Jednotky a měření
+nazev: Barometr; Teploměr; Voltmetr
+measures: Hertz; Pascal; Uzel; Ampér; Akr; Joule
+unit: Práce; Elektrický odpor; Tlak; Výkon
+kolik|1|Kolik metrů čtverečních má hektar?|10 000|100|1 000|100 000|Je to čtverec o straně sto metrů. Fotbalové hřiště má asi 70 procent hektaru.|Hektar|Je to čtverec 100 na 100 metrů.
+co|1|Co se měří ve světelných rocích?|Vzdálenost|Čas|Jas hvězd|Rychlost|Je to dráha, kterou světlo uletí za rok, asi 9,5 bilionu kilometrů.|Světelný rok|Není to to, co říká slovo rok.
+kolik|1|Kolik stupňů Celsia je absolutní nula?|−273,15|0|−100|−1 000|Chladněji už být nemůže, protože se částice skoro přestanou hýbat.|Absolutní nula|Je to zároveň nula kelvinů.
+slovo|1|Co znamená předpona mega?|Milion|Tisíc|Miliarda|Sto|Megawatt je milion wattů. Miliarda má předponu giga.|-|Je mezi kilem a gigou.
+kde|1|Ve kterém státě se teplota měří ve stupních Fahrenheita?|Ve Spojených státech|V Německu|V Japonsku|V Brazílii|Voda podle nich mrzne při 32 stupních a vře při 212 stupních.|Stupeň Fahrenheita|Používají se tam i míle a galony.
+co|1|Co měří v autě tachometr?|Rychlost|Otáčky motoru|Spotřebu|Teplotu motoru|Otáčky motoru ukazuje otáčkoměr. Tachometr smí ukazovat o něco víc, než je skutečnost, ale nikdy míň.|-|Podle něj řidič pozná, jestli nedostane pokutu od radaru.
+kolik|2|Kolik měří jedna anglická míle?|Asi 1,6 km|Asi 1 km|Asi 0,5 km|Asi 5 km|Vznikla z římské míle, což bylo tisíc dvojkroků. Námořní míle je delší, má 1 852 metrů.|Míle|Kilometr je kratší.
+co|2|S čím porovnal James Watt výkon svého parního stroje?|S koněm|S člověkem|S větrným mlýnem|S volem|Chtěl ho prodat majitelům dolů, kde čerpadla poháněla zvířata. Jedna koňská síla je zhruba 735 wattů.|Koňská síla|Nosí podkovy.
+jak|2|Podle čeho byl na začátku určený metr?|Podle velikosti Země|Podle královy ruky|Podle délky meče|Podle kroku vojáka|Byla to desetimiliontina vzdálenosti od pólu k rovníku. Dnes se počítá podle rychlosti světla.|Metr|Francouzi kvůli tomu měřili vzdálenost z Dunkerque do Barcelony.
+dvojice|2|Která veličina a jednotka k sobě patří?|Síla a newton|Tlak a watt|Výkon a volt|Napětí a pascal|Tlak se měří v pascalech, výkon ve wattech a napětí ve voltech.|Newton|Pomůže vědec, kterému spadlo jablko.
+proc|2|Proč se přestal používat kovový prototyp kilogramu z Paříže?|Pomalu měnil hmotnost|Někdo ho ukradl|Zrezivěl|Rozbil se|Lišil se od svých kopií o miliontiny gramu. Od roku 2019 se kilogram určuje podle fyzikální konstanty.|Kilogram|Šlo o rozdíl menší než zrnko prachu.
+rada|2|Seřaď od nejkratší|Jednotky délky|Palec=2,5 cm|Stopa=30 cm|Metr=100 cm|Míle=1 609 m

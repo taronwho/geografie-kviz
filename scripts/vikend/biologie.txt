@@ -1,0 +1,106 @@
+// Víkendový kvíz: biologie (formát řádků je v scripts/build-vikend.js)
+
+## savci | Savci
+nazev: Surikata; Lenochod dvouprstý; Mýval severní; Panda velká; Ptakopysk podivný; Mravenečník velký
+taxon: Šimpanz učenlivý; Vydra říční
+nej|1|Který savec je největší na světě?|Plejtvák obrovský|Slon africký|Vorvaň|Nosorožec|Měří přes 25 metrů a váží víc než dvacet slonů. Živí se přitom drobnými korýši.|Plejtvák obrovský|Hledej ho v oceánu.
+co|1|Co má velbloud v hrbu?|Tuk|Vodu|Svaly|Kosti|Tuk je zásoba energie na dlouhou cestu. Když velbloud hladoví, hrb se zmenší a ochabne.|Velbloud dvouhrbý|Je to zásoba na dobu, kdy není co jíst.
+co|1|Který savec snáší vejce?|Ptakopysk|Klokan|Lenochod|Tuleň|Mláďata se líhnou z vajec, ale pak pijí mateřské mléko. Samec má navíc na nohou jedovaté ostruhy.|Ptakopysk podivný|Žije v Austrálii a má zobák.
+jak|1|Jak najde netopýr ve tmě mouchu?|Podle ozvěny|Podle čichu|Podle tepla|Zahlédne ji|Vysílá zvuky, které člověk neslyší, a poslouchá, jak se odrážejí. Stejně se pod vodou orientují delfíni.|Netopýr velký|Pomáhá mu sluch.
+slovo|1|Jak se říká samici jelena?|Laň|Srna|Bachyně|Kamzice|Srna je samice srnce, tedy úplně jiného zvířete. Bachyně patří k divokým prasatům.|Jelen lesní|Srna to není, i když si je lidé pletou.
+kde|1|Na kterém ostrově žijí ve volné přírodě lemuři?|Na Madagaskaru|Na Srí Lance|Na Borneu|Na Tasmánii|Ostrov se od Afriky oddělil dávno a vyvíjela se na něm zvířata, která jinde nejsou.|Lemur kata|Leží u východního pobřeží Afriky.
+kolik|2|Kolik krčních obratlů má žirafa?|Sedm|Čtrnáct|Dvacet jedna|Tři|Stejný počet má člověk i myš. Žirafí obratle jsou jen mnohem delší, každý měří až 25 centimetrů.|Žirafa severní|Máš jich úplně stejně.
+kolik|2|Jak dlouho nosí slonice mládě v břiše?|Asi 22 měsíců|Asi 9 měsíců|Asi 5 měsíců|Asi 36 měsíců|Je to nejdéle ze všech savců. Slůně pak při narození váží kolem sto kilogramů.|Slon africký|Je to víc než rok a půl.
+vetrelec|2|Které z těchto zvířat není hlodavec?|Zajíc|Bobr|Veverka|Morče|Zajíci a králíci mají vlastní řád zajícovců. Poznají se podle druhého páru malých řezáků za těmi velkými.|Zajíc polní|Má dlouhé uši a rychle běhá.
+rada|2|Seřaď od nejtěžšího|Dospělá zvířata podle hmotnosti|Slon africký=asi 5 000 kg|Medvěd lední=asi 450 kg|Vlk obecný=asi 40 kg|Veverka obecná=asi 0,3 kg
+
+## telo | Lidské tělo
+nazev: Páteř; Štítná žláza; Sítnice; Žlučník; Hltan
+kolik|1|Kolik litrů krve má v těle dospělý člověk?|Asi 5 litrů|Asi 1 litr|Asi 10 litrů|Asi 20 litrů|Srdce ji celou přečerpá zhruba za minutu. Dárce krve dává najednou necelý půllitr.|Krev|Vešla by se do kbelíku.
+nej|1|Který orgán lidského těla je největší?|Kůže|Játra|Plíce|Mozek|U dospělého má plochu téměř dva metry čtvereční. Největším vnitřním orgánem jsou játra.|Kůže|Máš ho na očích celý den.
+nej|1|Která kost je v lidském těle nejdelší?|Stehenní|Holenní|Pažní|Klíční|Měří asi čtvrtinu výšky člověka a unese několik set kilogramů.|Stehenní kost|Je v noze nad kolenem.
+co|1|Který orgán vyrábí inzulin?|Slinivka|Ledviny|Slezina|Žaludek|Inzulin pouští cukr z krve do buněk. Když ho tělo nemá dost, vzniká cukrovka.|Slinivka břišní|Leží za žaludkem a pomáhá i s trávením.
+kde|1|Kde v lidském těle najdeš kladívko a kovadlinku?|V uchu|V koleni|V zápěstí|V nose|Jsou to drobné kůstky, které přenášejí chvění bubínku dál. Třetí se jmenuje třmínek a je ze všech nejmenší.|Ucho|Pomáhají jednomu ze smyslů.
+kolik|2|Kolik zubů má úplný mléčný chrup dítěte?|20|28|32|16|Dospělý jich má i se zuby moudrosti 32. První mléčný zub se obvykle prořeže kolem půl roku.|Zub|Je to přesně tolik, kolik má dítě dohromady prstů.
+proc|2|Proč je krev červená?|Obsahuje železo|Obsahuje měď|Obsahuje cukr|Kvůli teplotě|Železo je součást hemoglobinu, který roznáší kyslík. Chobotnice mají v krvi měď, a proto ji mají modrou.|Krev|Je to stejný kov, který na vlhku rezaví.
+co|2|Která část oka mění velikost zornice podle světla?|Duhovka|Sítnice|Rohovka|Čočka|Na světle zornici zúží a ve tmě rozšíří. Podle ní má každý člověk oči modré, hnědé nebo zelené.|Oko|Dává očím barvu.
+co|2|Která krevní skupina se dá v nouzi podat skoro každému?|0 negativní|AB pozitivní|A pozitivní|B negativní|Chybí jí znaky, na které by cizí tělo útočilo. V Česku ji má jen několik lidí ze sta.|Krevní skupina|Nemá v názvu písmeno abecedy, ale číslo.
+rada|2|Seřaď od nejtěžšího|Orgány dospělého člověka podle hmotnosti|Játra=asi 1 500 g|Srdce=asi 300 g|Ledvina=asi 150 g|Oko=asi 7 g
+
+## more | Moře a jeho obyvatelé
+nazev 3: Velekrab japonský; Manta obrovská; Mečoun obecný; Měsíčník svítivý; Ďas mořský; Humr evropský
+taxon: Mrož lední; Delfín skákavý; Kapustňák širokonosý
+kolik|1|Kolik chapadel má chobotnice?|Osm|Pět|Šest|Deset|Má také tři srdce a modrou krev. Oliheň a sépie mají ramen deset.|Chobotnice pobřežní|Stejně jako má pavouk nohou.
+nej|1|Který z těchto savců se potápí nejhlouběji?|Vorvaň|Delfín|Tuleň|Lachtan|Loví krakatice v hloubce přes kilometr a vydrží bez nadechnutí i hodinu.|-|Ke stejnému druhu patřil i Moby Dick.
+kdo|1|Kdo u mořských koníků nosí mláďata v břišním vaku?|Samec|Samice|Oba rodiče|Starší sourozenci|Samice mu do vaku naklade jikry a on po několika týdnech vypustí i stovky malých koníků.|-|U většiny zvířat to bývá naopak.
+co|1|Čím dýchá delfín?|Plícemi|Žábrami|Kůží|Ploutví|Musí se pravidelně nadechnout u hladiny otvorem na temeni hlavy. Spí proto jen půlkou mozku.|-|Je to savec a ne ryba.
+co|1|Jakou barvu má inkoust, kterým se brání sépie?|Hnědočernou|Bílou|Zelenou|Červenou|Dřív se z něj vyrábělo barvivo na psaní a malování. Podle něj se hnědým fotkám říká sépiové.|Sépie obecná|Dřív se jím i psalo.
+jak|2|Jak se brání mořská okurka zvaná sumýš?|Vyvrhne vnitřnosti|Zasvítí|Zakřičí|Nafoukne se|Útočník se zabaví a sumýšovi pak nové orgány během několika týdnů dorostou.|-|Přijde přitom o část svého těla.
+kolik|2|Kolik procent těla medúzy tvoří voda?|Asi 95|Asi 40|Asi 60|Asi 75|Medúza nemá mozek, srdce ani kosti, a přesto žije v mořích přes 500 milionů let.|-|Vyplavená na pláži skoro celá vyschne.
+co|2|Kam patří koráli?|Mezi živočichy|Mezi rostliny|Mezi nerosty|Mezi houby|Tisíce drobných polypů si staví vápencové schránky a chapadélky loví potravu.|-|Loví drobnými chapadélky potravu z vody.
+proc|2|Proč plavou klauni mezi žahavými sasankami?|Chrání je před dravci|Živí se jimi|Jsou slepí|Rodí se z nich|Klaun má na těle sliz, díky kterému ho sasanka nepopálí. Na oplátku ji čistí a brání.|-|Jiné ryby se tam neodváží.
+vetrelec|2|Které zvíře nepatří mezi ryby?|Velryba|Žralok|Mořský koník|Úhoř|Je to savec, dýchá plícemi a mláďata kojí mlékem.|-|Musí se nadechovat nad hladinou.
+kde|2|Kam plavou úhoři z českých řek, aby se rozmnožili?|Do Sargasového moře|Do Středozemního moře|Do Baltského moře|Do Severního ledového moře|Leží v Atlantiku mezi Bermudami a Karibikem. Cesta měří asi 6 000 kilometrů a zpátky se vracejí jen mláďata.|Úhoř říční|Moře má jméno po plovoucích řasách.
+rada|2|Seřaď od nejkratšího|Mořští živočichové podle největší délky|Sleď obecný=asi 45 cm|Tuňák obecný=asi 3 m|Kosatka dravá=asi 9 m|Žralok obrovský=asi 18 m
+
+## ptaci | Ptáci
+nazev: Dudek chocholatý; Plameňák růžový; Čejka chocholatá; Pelikán bílý; Orel mořský; Vlha pestrá; Bažant obecný; Tetřev hlušec; Sova pálená
+nej|1|Který pták je největší na světě?|Pštros|Emu|Kondor|Tučňák císařský|Měří až 2,7 metru a běhá rychlostí kolem 70 kilometrů za hodinu. Létat neumí.|Pštros dvouprstý|Žije v Africe a snáší obří vejce.
+co|1|Který pták klade vejce do cizích hnízd?|Kukačka|Straka|Vrabec|Čáp|Mláďě pak vyhodí ostatní vejce z hnízda a pěstouni krmí už jen je.|Kukačka obecná|Bývá i v hodinách.
+kolik|1|O kolik stupňů umí sova otočit hlavu?|O 270|O 90|O 180|O 360|Oči má v lebce pevné, takže musí hýbat celou hlavou. Má čtrnáct krčních obratlů, dvakrát víc než člověk.|-|Je to skoro celý kruh.
+proc|1|Proč v zimě v Česku skoro neuvidíš čápy?|Odlétají do Afriky|Spí v norách|Ukryjí se v lese|Přezimují pod ledem|Táhnou přes Turecko a Izrael až na jih Afriky. Cesta je dlouhá asi 10 tisíc kilometrů.|Čáp bílý|Za potravou cestují tisíce kilometrů.
+kde|1|Kde žijí tučňáci císařští?|V Antarktidě|V Grónsku|Na Aljašce|Na Sibiři|S ledním medvědem by se nikdy nepotkali, ten žije na opačném konci světa.|Tučňák císařský|Kolem jižního pólu.
+nej|2|Který pták je nejrychlejší na světě?|Sokol stěhovavý|Orel skalní|Rorýs|Jestřáb|Při střemhlavém útoku překoná 300 kilometrů za hodinu. Hnízdí i na výškových budovách.|Sokol stěhovavý|Lidé ho cvičili k lovu.
+nej|2|Která sova je u nás největší?|Výr velký|Puštík obecný|Sýček obecný|Kalous ušatý|Rozpětí křídel má až 180 centimetrů a loví i ježky a zajíce.|Výr velký|Její houkání zní podobně jako její jméno.
+kdo|2|Kdo z těchto ptáků umí létat pozpátku?|Kolibřík|Papoušek|Vlaštovka|Albatros|Mává křídly až osmdesátkrát za vteřinu a pije nektar z květů.|-|Je to nejmenší pták na světě.
+proc|2|Proč jsou plameňáci růžoví?|Kvůli potravě|Kvůli slunci|Aby zastrašili dravce|Barví se bahnem|Barvivo získávají z korýšů a řas. V zoo by bez správného krmení zbělali.|Plameňák růžový|Mláďata jsou šedá a zbarví se až později.
+vetrelec|2|Který z těchto ptáků jako jediný létá?|Labuť|Kivi|Emu|Tučňák|Patří k nejtěžším létajícím ptákům, váží i přes deset kilogramů.|-|Vidíš ji na rybnících a na řekách.
+kdy|2|V kterém století vyhynul pták dodo z ostrova Mauricius?|V 17. století|V 11. století|V 19. století|Ve 20. století|Neuměl létat a nebál se lidí. Námořníci ho lovili a krysy a prasata mu žraly vejce.|Dronte mauricijský|Bylo to necelých sto let po příjezdu Holanďanů.
+rada|2|Seřaď od nejmenšího|Ptáci podle rozpětí křídel|Střízlík obecný=asi 15 cm|Vlaštovka obecná=asi 33 cm|Káně lesní=asi 125 cm|Orel mořský=asi 230 cm
+
+## les | Stromy, květiny a houby
+nazev: Muchomůrka červená; Smrž obecný; Smrk ztepilý; Konvalinka vonná; Slunečnice roční; Pampeliška lékařská; Vrba bílá; Jalovec obecný; Hřib satan; Kopřiva dvoudomá
+nej|1|Který strom roste v českých lesích nejčastěji?|Smrk|Buk|Dub|Borovice|Tvoří skoro polovinu lesů. Kvůli suchu a kůrovci ho ale ubývá.|Smrk ztepilý|Šišky mu visí dolů a jehlice píchají.
+co|1|Který z těchto stromů shazuje na zimu jehličí?|Modřín|Smrk|Jedle|Borovice|Na podzim zezlátne a opadá. V Evropě je mezi jehličnany výjimkou.|-|Na podzim zezlátne jako bříza.
+proc|1|Proč houbaři sledují, jestli má houba rourky, nebo lupeny?|Pomáhá to poznat jedovaté|Houby s rourkami víc voní|Houby s lupeny se nesuší|Poznají tak stáří houby|Smrtelně jedovaté muchomůrky mají lupeny. Mezi hřiby s rourkami tak nebezpečný druh u nás neroste.|-|Jde o bezpečnost.
+jak|1|Jak zjistíš stáří pokáceného stromu?|Spočítáš letokruhy|Změříš větve|Zvážíš ho|Ochutnáš mízu|Každý rok přiroste jeden světlý a jeden tmavý proužek. Úzké letokruhy ukazují na suché roky.|-|Dívej se na pařez.
+co|1|Která část rostliny vyrábí na slunci cukr?|List|Kořen|Květ|Semeno|Děj se jmenuje fotosyntéza a zelené barvivo chlorofyl. Rostlina při něm vypouští kyslík.|-|Bývá zelená a na podzim opadá.
+kde|2|Ve které zemi roste nejstarší živý strom s ověřeným věkem?|V USA|V Česku|V Norsku|V Egyptě|Borovice osinatá v horách Kalifornie má přes 4 800 let. Klíčila dřív, než vyrostly pyramidy v Gíze.|-|Ve stejném státě stojí i Hollywood.
+nej|2|Který strom je nejvyšší na světě?|Sekvoj|Baobab|Eukalyptus|Dub|Rekordman v Kalifornii měří 116 metrů a jmenuje se Hyperion.|Sekvoje vždyzelená|Roste v Kalifornii.
+co|2|Kam řadí houby dnešní biologové?|Do samostatné říše|Mezi rostliny|Mezi živočichy|Mezi mechy|Neumějí fotosyntézu a stěny buněk mají z chitinu jako krunýř hmyzu.|-|Nejsou to rostliny ani zvířata.
+kdo|2|Která houba způsobuje u nás nejvíc smrtelných otrav?|Muchomůrka zelená|Muchomůrka červená|Hřib satan|Václavka|Ničí játra a první potíže přijdou až po mnoha hodinách. Lidé si ji pletou s žampiony nebo holubinkami.|Muchomůrka zelená|Její jméno říká i barvu klobouku.
+co|1|Který strom je národním symbolem Čechů?|Lípa|Dub|Smrk|Bříza|Vybrali ji slovanští vlastenci v roce 1848 jako protějšek německého dubu. Její listy zdobí i české mince a pečeti.|-|Kvete v červnu a z květů se vaří čaj.
+vetrelec|2|Který z těchto plodů neroste na stromě?|Borůvka|Žalud|Bukvice|Kaštan|Roste na nízkém keříku v jehličnatých lesích a barví jazyk domodra.|Brusnice borůvka|Sbírá se i hřebenem.
+rada|2|Seřaď od nejnižšího|Rostliny podle obvyklé výšky|Sedmikráska chudobka=asi 10 cm|Kopřiva dvoudomá=asi 1 m|Líska obecná=asi 5 m|Smrk ztepilý=asi 40 m
+
+## hmyz | Hmyz a další drobní živočichové
+nazev: Kudlanka nábožná; Hlemýžď zahradní; Klíště obecné; Křižák obecný; Žížala obecná; Stínka obecná; Lýkožrout smrkový
+kolik|1|Kolik nohou má pavouk?|Osm|Šest|Čtyři|Deset|Hmyz jich má jen šest, takže pavouk mezi hmyz nepatří. Většina druhů má i osm očí.|-|O dvě víc než moucha.
+co|1|Z čeho se vylíhne motýl?|Z kukly|Z ulity|Z hlízy|Z pavučiny|Housenka se v ní skoro celá rozpustí a tělo se poskládá znovu.|-|Předtím ji tvořila housenka.
+kdo|1|Kdo v úlu klade vajíčka?|Královna|Dělnice|Trubec|Včelař|V létě jich naklade až dva tisíce za den. Dělnice žije šest týdnů, královna i pět let.|Včela medonosná|Je v úlu jen jedna.
+slovo|1|Jak se lidově říká slunéčku sedmitečnému?|Beruška|Verunka|Maruška|Barborka|Jedna beruška sežere za den i sto mšic. Tečky neukazují její věk.|Slunéčko sedmitečné|Zní to jako mazlivé oslovení.
+nej|1|Který hmyz má na svědomí nejvíc lidských životů?|Komár|Vosa|Sršeň|Moucha|Přenáší malárii a horečku dengue. Ročně tak zemře přes půl milionu lidí.|-|V noci píská u ucha.
+kde|2|Kde má uši cvrček?|Na předních nohou|Na tykadlech|Na křídlech|Vedle očí|Tenká blanka pod kolenem funguje jako náš bubínek. Cvrká jen samec, a to třením křídel o sebe.|Cvrček polní|Hledej je jinde než na hlavě.
+proc|2|Proč svítí světlušky?|Hledají partnera|Svítí si na cestu|Zahřívají se|Plaší ptáky|Samci blikají za letu a samice bez křídel svítí v trávě. Světlo je studené, skoro bez tepla.|Světluška větší|Děje se to hlavně v červnu v době páření.
+kolik|2|Kolik květů musí včely navštívit na kilogram medu?|Miliony|Asi sto|Asi tisíc|Asi deset tisíc|Uvádí se kolem čtyř milionů květů. Nalétají přitom vzdálenost několikrát kolem Země.|Včela medonosná|Nalétají u toho i několikrát kolem Země.
+co|2|Z čeho se vyrábí pravé hedvábí?|Z kokonu housenky|Z pavučiny|Z rostlinné dužiny|Z vlny jehňat|Bourec morušový zapřede kuklu jedním vláknem dlouhým až půldruhého kilometru.|Bourec morušový|Zvíře se krmí listy moruše.
+jak|2|Jak dýchá brouk nebo moucha?|Otvory v zadečku|Plícemi|Ústy|Tykadly|Vzduch rozvádějí po těle trubičky zvané vzdušnice, takže nepotřebují k rozvádění kyslíku krev.|-|Nemá plíce a pusa k tomu neslouží.
+vetrelec|2|Který z těchto živočichů není hmyz?|Klíště|Moucha|Mravenec|Vosa|Má osm nohou a patří k pavoukovcům. Přenáší boreliózu a zánět mozku.|Klíště obecné|Spočítej jim nohy.
+rada|2|Seřaď od nejkratšího|Drobní živočichové podle délky|Octomilka obecná=asi 3 mm|Včela medonosná=asi 12 mm|Kudlanka nábožná=asi 7 cm|Žížala obecná=asi 20 cm
+
+## mazlicci | Psi, kočky a hospodářská zvířata
+nazev: Dalmatin; Siamská kočka; Sibiřský husky; Čau-čau; Perská kočka; Anglický buldok; Český fousek; Pudl
+taxon: Morče domácí; Osel domácí
+co|1|Od kterého zvířete pochází pes?|Od vlka|Od šakala|Od lišky|Od kojota|Lidé ho ochočili nejméně před 15 tisíci lety, dřív než krávu nebo kočku.|Pes domácí|Vyje na měsíc a žije ve smečce.
+proc|1|Proč pes v horku vyplazuje jazyk?|Ochlazuje se|Má hlad|Zdraví ostatní psy|Čistí si zuby|Skoro se nepotí, potní žlázy má jen na tlapkách. Teplo odvádí rychlým dýcháním.|Pes domácí|Člověk se v horku místo toho potí.
+co|1|K čemu slouží kočce vousy?|Měří jimi úzká místa|Chytá jimi myši|Slyší jimi|Zahřívají ji|Jsou asi tak dlouhé, jak je kočka široká. Cítí jimi i pohyb vzduchu, a proto se vyzná ve tmě.|Kočka domácí|Hodí se jí hlavně potmě.
+kde|1|Ze které země pochází nejmenší pes čivava?|Z Mexika|Z Číny|Z Indie|Z Francie|Jméno má po státu Chihuahua. Dospělá váží jen dva až tři kilogramy.|Čivava|Pochází odtud i tequila.
+kdo|1|Který pes zachraňoval lidi ze závějí v Alpách?|Bernardýn|Dobrman|Jezevčík|Mops|Chovali ho mniši v horském průsmyku. Soudek s rumem na krku si vymysleli malíři.|Bernardýn|Jméno má po průsmyku a klášteře svatého Bernarda.
+kolik|1|Kolik mléka dá dnes průměrná dojnice za den?|Asi 25 litrů|Asi 2 litry|Asi 8 litrů|Asi 80 litrů|Aby kráva dávala mléko, musí mít nejdřív tele. Nejlepší dojnice zvládnou i dvojnásobek.|Tur domácí|Naplnila by dva až tři kbelíky.
+slovo|2|Jak se říká potomkovi klisny a osla?|Mula|Lama|Poník|Hřebec|Je silná a vytrvalá, ale sama mláďata skoro nikdy nemá. Potomek oslice a hřebce je mezek.|Osel domácí|Říká se jí tvrdohlavá.
+kolik|2|Kolik částí má kravský žaludek?|Čtyři|Dvě|Tři|Šest|Bachor, čepec, kniha a slez. Trávu kráva nejdřív spolkne a pak ji vleže znovu přežvykuje.|Tur domácí|Stejně jako má kráva nohou.
+co|2|Co rozzuří býka při koridě?|Pohyb pláště|Červená barva|Křik lidí|Vůně sena|Červenou barvu býk skoro nerozezná. Zaútočí i na modrou nebo bílou látku, když se s ní mává.|-|Barva to není.
+nej|2|Které je nejmenší české plemeno psa?|Pražský krysařík|Český teriér|Český fousek|Chodský pes|Váží kolem dvou a půl kilogramu. Podle pověstí běhal už na dvoře Karla IV. a lovil krysy.|Pražský krysařík|Jméno má podle toho, co lovil.
+kdo|2|Se kterým psem křížili vlka, když vznikl československý vlčák?|S německým ovčákem|S rotvajlerem|S kolií|S dobrmanem|Pokus začal v 50. letech pro pohraniční stráž. Prvním vlkem byla karpatská vlčice Brita.|Československý vlčák|Slouží u policie po celém světě.
+vetrelec|2|Která z těchto koček se rodí skoro bez srsti?|Sphynx|Perská kočka|Mainská mývalí kočka|Ragdoll|Plemeno vzniklo v Kanadě v 60. letech. Na dotek je teplá a musí se pravidelně koupat.|Sphynx|Má jméno po egyptské soše.
+rada|2|Seřaď od nejlehčího|Psi podle obvyklé hmotnosti|Čivava=asi 2 kg|Jezevčík=asi 8 kg|Labradorský retrívr=asi 30 kg|Německá doga=asi 65 kg

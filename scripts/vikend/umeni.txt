@@ -1,0 +1,99 @@
+// Víkendový kvíz: umění (formát řádků je v scripts/build-vikend.js)
+
+## obrazy | Slavné obrazy
+nazev: Hvězdná noc; Stvoření Adama; Zrození Venuše; Dívka s perlou; Slunečnice
+author: Slovanská epopej; Noční hlídka; Guernica
+kde|1|Ve kterém muzeu visí Mona Lisa?|V Louvru|V Pradu|V Britském muzeu|V Ermitáži|Obraz je menší, než lidé čekají, měří 77 na 53 centimetrů. V roce 1911 ho ukradl jeden z bývalých pracovníků muzea.|Mona Lisa|Před muzeem stojí skleněná pyramida.
+co|1|Co se na slavném Dalího obraze Persistence paměti roztéká?|Hodiny|Svíčka|Zmrzlina|Hroudy ledu|Jedny visí přes větev, druhé přes hranu stolu. Dalí je namaloval v roce 1931 a říkal, že ho napadly při pohledu na měkký sýr.|Salvador Dalí|Obvykle na nich zjistíš, jestli už je čas jít.
+kolik|1|Kolik lidí sedí u stolu na Leonardově Poslední večeři?|Třináct|Sedm|Deset|Dvacet|Je to Ježíš a dvanáct učedníků. Malba není na plátně, ale přímo na zdi klášterní jídelny v Miláně.|Poslední večeře|Je to dvanáct učedníků a ještě někdo.
+kdo|1|Kdo namaloval obraz Výkřik?|Edvard Munch|Vincent van Gogh|Gustav Klimt|Pablo Picasso|Norský malíř ho vytvořil ve více verzích. Postava na mostě si zakrývá uši před křikem, který slyší v přírodě.|Výkřik|Pocházel z Norska.
+co|1|Co je námětem Picassova obrazu Guernica?|Bombardování města|Býčí zápasy|Cirkusová rodina|Námořní bitva|Německá letadla v roce 1937 zničila baskické město. Obrovské plátno je celé jen v šedé, černé a bílé.|Guernica|Vznikl za španělské občanské války.
+kde|2|Kde je namalované Stvoření Adama?|Na stropě kaple|Na stěně jídelny|Na oltářní desce|Na oponě divadla|Michelangelo maloval Sixtinskou kapli čtyři roky vstoje s hlavou zakloněnou. Obraz je jen jedním z mnoha výjevů.|Stvoření Adama|Návštěvníky po prohlídce bolí za krkem.
+proc|2|Proč má Vincent van Gogh na svém autoportrétu obvázané ucho?|Kus si ho uřízl|Popálil se|Kousl ho pes|Bolely ho zuby|Stalo se to v Arles v prosinci 1888 po hádce s malířem Paulem Gauguinem. Van Gogh pak strávil dlouhý čas v léčebně.|Vincent van Gogh|Udělal si to sám po hádce s přítelem.
+co|2|Co drží dáma na Leonardově obraze, který visí v polském Krakově?|Hranostaje|Kočku|Vějíř|Jablko|Mladá Cecilia Galleraniová byla milenkou milánského vévody. Bílé zvíře bylo znamením čistoty.|Dáma s hranostajem|Je to malá šelma s cenným bílým kožíškem.
+slovo|2|Podle čeho dostal jméno impresionismus?|Podle Monetova obrazu|Podle pařížské ulice|Podle ruského cara|Podle druhu barvy|Obraz se jmenoval Imprese, východ slunce. Kritik si z názvu dělal legraci a jméno zůstalo.|Claude Monet|Obraz ukazoval přístav při východu slunce.
+rada|2|Seřaď od nejstaršího obrazu|Slavné obrazy podle roku vzniku|Mona Lisa=kolem 1503|Noční hlídka=1642|Hvězdná noc=1889|Guernica=1937
+
+## sochy | Sochy a sochaři
+nazev: Myslitel; Diskobolos; Venuše Mélská; Kapitolská vlčice; Níké Samothrácká; Pražské Jezulátko
+author: Pomník svatého Václava; Pomník Mistra Jana Husa
+kdo|1|Kdo vytesal sochu Davida, která stojí ve Florencii?|Michelangelo|Leonardo da Vinci|Rafael|Donatello|Kámen předtím zkazili dva jiní sochaři. Socha měří i s podstavcem přes pět metrů.|David|Namaloval také strop Sixtinské kaple.
+co|1|Která pravěká soška se našla roku 1925 na jižní Moravě?|Věstonická venuše|Willendorfská venuše|Venuše Mélská|Petřkovická venuše|Je z pálené hlíny a má asi 29 tisíc let. Na zádech je vidět otisk dětského prstu.|Věstonická venuše|Jmenuje se po obci pod Pálavou.
+co|1|Co drží v ruce socha Svobody v New Yorku?|Pochodeň|Meč|Vlajku|Váhy|Ve druhé ruce má desku s datem 4. července 1776, dnem nezávislosti.|Socha Svobody|Svítí to.
+kde|1|Kde stojí obrovská socha Krista s rozpaženýma rukama?|V Rio de Janeiru|V Mexiku|V Římě|V Madridu|Stojí na hoře Corcovado od roku 1931 a každý rok do ní několikrát udeří blesk.|Socha Krista Spasitele|Je to město karnevalu a pláže Copacabana.
+proc|1|Proč chybí Venuši Mélské ruce?|Ulomily se dávno|Sochař ji nedokončil|Uřízli je zloději|Zničila je bomba|Našel ji řecký rolník v roce 1820 na ostrově Mélos. Jak ruce původně držela, nikdo neví.|Venuše Mélská|Je jí přes dva tisíce let.
+kdo|1|Kdo vytvořil otočnou hlavu Franze Kafky v centru Prahy?|David Černý|Olbram Zoubek|Jaroslav Róna|Josef Václav Myslbek|Skládá se ze 42 pohyblivých pater. Stejný autor pověsil do Lucerny koně vzhůru nohama.|Hlava Franze Kafky|Jeho miminka lezou po Žižkovském vysílači.
+kdo|2|Kdo vytvořil sochu Myslitele?|Auguste Rodin|Gian Lorenzo Bernini|Alberto Giacometti|Henry Moore|Původně měl sedět nad bránou do pekla a představovat básníka Danta.|Myslitel|Byl to Francouz a jeho muzeum je v Paříži.
+co|2|Co drží na klíně Panna Maria v soše zvané Pieta?|Mrtvého Ježíše|Malého Ježíše|Knihu|Beránka|Je to jediné dílo, které Michelangelo podepsal. V roce 1972 ho poničil muž s kladivem.|Pieta|Sochu vidíš často i na hřbitovech.
+slovo|2|Jak se říká dívčím sochám, které v architektuře nahrazují sloup?|Karyatidy|Sfingy|Nymfy|Múzy|Nejslavnější stojí na Akropoli v Athénách. Mužská podoba se jmenuje atlant.|-|Nesou na hlavě střechu.
+co|2|Co stálo na pražské Letné před metronomem?|Stalinův pomník|Socha svatého Václava|Rozhledna|Ruské kolo|Byl to největší Stalinův pomník na světě. Lidé mu říkali fronta na maso a v roce 1962 ho odstřelili.|Pražský metronom|Zobrazoval sovětského vůdce.
+vetrelec|2|Kterou z těchto soch v Praze nenajdeš?|Malou mořskou vílu|Jana Žižku na koni|Mistra Jana Husa|Hlavu Franze Kafky|Sedí na kameni v Kodani a turisté jsou často překvapení, jak je malá.|Malá mořská víla|Patří k pohádce od Andersena.
+rada|2|Seřaď od nejstarší sochy|Slavné sochy podle stáří|Willendorfská venuše=asi 30 tisíc let|Busta královny Nefertiti=14. století př. n. l.|David=1504|Socha Svobody=1886
+
+## maliri | Slavní malíři
+nazev: Dívka s perlou; Americká gotika; Polibek; Noční hlídka; Lekníny
+author: Výkřik; Svoboda vede lid na barikády; Zrození Venuše
+nazev: Frida Kahlo; Andy Warhol
+kdo|1|Kdo posílal Vincentovi van Goghovi peníze na živobytí?|Bratr Theo|Císař Napoleon III.|Malíř Gauguin|Nizozemská královna|Obchodoval s obrazy a psali si stovky dopisů. Zemřel jen půl roku po malíři a leží vedle něj.|Vincent van Gogh|Patřil do rodiny.
+co|1|Čím byl nápadný malíř Salvador Dalí?|Zakrouceným knírem|Skleněným okem|Zrzavým plnovousem|Dřevěnou nohou|Špičky si tužil voskem. Po Paříži chodil na procházku i s mravenečníkem na vodítku.|Salvador Dalí|Měl to pod nosem.
+kde|1|Odkud pocházel Pablo Picasso?|Ze Španělska|Z Itálie|Z Francie|Z Mexika|Narodil se v roce 1881 v Malaze. Většinu života ale prožil ve Francii.|Pablo Picasso|Narodil se v zemi flamenka.
+co|1|Čím se proslavil Alfons Mucha?|Plakáty s dívkami|Krajinami Šumavy|Karikaturami|Zátišími s ovocem|Slavný byl přes noc, když v roce 1895 nakreslil v Paříži plakát pro herečku Sarah Bernhardtovou.|Alfons Mucha|Visely po celé Paříži.
+jak|1|Jak si psal poznámky Leonardo da Vinci?|Zrcadlově|Jen číslicemi|Neviditelným inkoustem|Vzhůru nohama|Byl levák a psal zprava doleva. V zápisnících měl i návrhy padáku a létajících strojů.|Leonardo da Vinci|Přečteš je pomocí předmětu z koupelny.
+jak|1|Co maloval Claude Monet stále dokola ve své zahradě?|Lekníny|Slunečnice|Motýly|Kočky|Vytvořil asi 250 obrazů s nimi. Ke konci života už skoro neviděl kvůli šedému zákalu.|Claude Monet|Rostou v jezírku.
+kdo|2|Která malířka malovala hlavně autoportréty s výrazným obočím?|Frida Kahlo|Toyen|Camille Claudelová|Yoko Ono|Jako osmnáctiletá přežila nehodu autobusu a malovat začala na lůžku.|Frida Kahlo|Pocházela z Mexika.
+co|2|Co maloval Andy Warhol na třiceti dvou obrazech ze šedesátých let?|Konzervy polévky|Lahve vína|Mrakodrapy|Boty|Rodiče se do Ameriky přistěhovali z obce Miková na dnešním Slovensku.|Andy Warhol|Vyrábí je firma Campbell.
+slovo|2|Jak se jmenuje styl, ve kterém obraz tvoří drobné tečky?|Pointilismus|Kubismus|Romantismus|Pop-art|Barvy se smíchají až v oku diváka. Proslavil se tím Georges Seurat.|Pointilismus|Francouzsky je point bod.
+proc|2|Proč odjel malíř Paul Gauguin na ostrov Tahiti?|Hledal ráj|Utíkal před válkou|Chtěl lovit perly|Poslal ho tam král|Toužil po životě bez civilizace. Dřív přitom pracoval na burze v Paříži.|Paul Gauguin|Byl unavený z velkoměsta.
+nej|2|Který starý mistr maloval nejčastěji sám sebe?|Rembrandt|Rubens|Tizian|El Greco|Namaloval, nakreslil nebo vyryl kolem osmdesáti vlastních podobizen. Je na nich vidět, jak stárne.|Rembrandt|Narodil se v Leidenu a žil v Amsterdamu.
+rada|2|Seřaď od nejstaršího malíře|Malíři podle doby, kdy žili|Leonardo da Vinci=narozen 1452|Rembrandt=narozen 1606|Francisco Goya=narozen 1746|Alfons Mucha=narozen 1860
+
+## moda | Móda a šperky
+nazev: Diadém; Svatováclavská koruna; Fabergého vejce; Christian Dior; Karl Lagerfeld; Yves Saint Laurent
+co|1|Co proslavilo jméno Levi Strauss?|Džíny|Plavky|Klobouky|Svetry|Kalhoty z pevné látky se zpevňovaly kovovými nýty, aby se kapsy zlatokopům neutrhly.|Levi Strauss|Bývají modré.
+kolik|1|Jaké číslo má slavný parfém Chanel?|5|1|7|12|Jmenuje se podle pořadí vzorku, který si Coco Chanel v roce 1921 vybrala.|Coco Chanel|Tolik prstů má ruka.
+co|1|Která značka má ve znaku krokodýla?|Lacoste|Nike|Puma|Hugo Boss|Založil ji francouzský tenista, kterému se tak přezdívalo. Vymyslel i tričko s límečkem na tenis.|-|Pochází z Francie.
+kde|1|Které město je hlavním městem haute couture?|Paříž|Londýn|Berlín|Madrid|Značku haute couture smí používat jen domy, které splní přísná pravidla. Šaty se šijí ručně na míru.|-|Stojí v něm Eiffelova věž.
+co|1|Jak se jmenuje skotská pánská sukně?|Kilt|Kimono|Sárí|Tóga|Vzor kostky prozrazuje, ke kterému klanu muž patří. Nosí se k ní váček zvaný sporran.|-|Slavní muži si pod ni prý nic neberou.
+co|1|Co je briliant?|Vybroušený diamant|Umělé sklo|Růžový safír|Zlatý prsten|Klasický brus má 57 nebo 58 plošek, aby se kámen co nejvíc třpytil.|Briliant|Nejtvrdší kámen v nejkrásnější podobě.
+kdo|2|Která návrhářka osvobodila ženy od korzetů a zavedla malé černé?|Coco Chanel|Donatella Versace|Vivienne Westwoodová|Stella McCartney|Vyrůstala v klášterním sirotčinci, kde se naučila šít.|Coco Chanel|Vlastním jménem byla Gabrielle.
+proc|2|Proč smělo purpurovou barvu ve starém Římě nosit jen pár lidí?|Byla nesmírně drahá|Byla jedovatá|Nosili ji otroci|Rychle bledla|Získávala se z mořských plžů. Na gram barviva jich padlo asi deset tisíc.|-|Nosil ji hlavně císař.
+co|2|Který kámen dostal lidové jméno český granát?|Pyrop|Rubín|Achát|Vltavín|Je tmavě červený a těží se v Českém středohoří. Šperky z něj se vyrábějí hlavně v Turnově.|-|Řecky to znamená podobný ohni.
+kolik|2|Kolik zámků mají dveře ke korunovačním klenotům na Pražském hradě?|Sedm|Tři|Pět|Deset|Klíče mají například prezident, předseda vlády a arcibiskup. Otevřít se dají jen, když se sejdou všichni.|České korunovační klenoty|Stejně je divů starověkého světa.
+kdy|2|Ve kterém desetiletí přišla do módy minisukně?|V šedesátých letech|Ve dvacátých letech|Ve čtyřicátých letech|V osmdesátých letech|Proslavila ji londýnská návrhářka Mary Quantová. Pojmenovala ji podle svého oblíbeného auta Mini.|-|Tehdy hráli Beatles.
+vetrelec|2|Která z těchto značek nepochází z Itálie?|Hugo Boss|Gucci|Prada|Versace|Je německá a jmenuje se po krejčím z městečka Metzingen.|Hugo Boss|Pochází ze země piva a klobás.
+rada|2|Seřaď od nejstarší značky|Módní značky podle roku založení|Louis Vuitton=1854|Gucci=1921|Christian Dior=1946|Calvin Klein=1968
+
+## ceske | České umění
+nazev: Radegast; Žižkova socha na Vítkově; Miminka; Entropa
+author: Slovanská epopej; Růžencová slavnost; Pomník svatého Václava
+kdo|1|Kdo nakreslil dobrého vojáka Švejka i kocoura Mikeše?|Josef Lada|Mikoláš Aleš|Adolf Born|Zdeněk Burian|Narodil se v Hrusicích v rodině ševce. V dětství přišel o jedno oko.|Josef Lada|Jeho zimní obrázky jsou na vánočních pohlednicích.
+kolik|2|Kolik obrazů má Slovanská epopej?|Dvacet|Pět|Dvanáct|Padesát|Největší měří asi šest krát osm metrů. Alfons Mucha na nich pracoval osmnáct let.|Slovanská epopej|Je to víc než tucet.
+kdo|1|Kdo namaloval pravěká zvířata pro knihy o lovcích mamutů?|Zdeněk Burian|Josef Lada|Adolf Born|Jiří Trnka|Podle jeho obrazů si dinosaury a mamuty představovaly celé generace dětí po celém světě.|Zdeněk Burian|Ilustroval i knihy Eduarda Štorcha.
+co|1|Co namaloval Josef Mánes pro pražský orloj?|Měsíce v roce|Apoštoly|Kohouta|Smrtku|Na kruhové desce je dvanáct obrázků z venkova, od zabijačky po žně. Kopie visí na orloji dodnes.|Josef Mánes|Je jich dvanáct.
+co|1|Které slovo pro stroj podobný člověku vymyslel malíř Josef Čapek?|Robot|Kyborg|Android|Automat|Poradil ho bratru Karlovi pro divadelní hru R.U.R. Vzniklo ze slova robota.|Josef Čapek|Dnes ho používá celý svět.
+kde|2|Kde stojí barokní sochy Ctností a Neřestí od Matyáše Brauna?|V Kuksu|V Telči|V Třeboni|V Lednici|Nechal je postavit hrabě Špork před svým špitálem. Sochař pocházel z Tyrolska.|Matyáš Bernard Braun|Leží na Labi u Dvora Králové.
+kdo|1|Kdo vymyslel a nakreslil Krtečka?|Zdeněk Miler|Jiří Trnka|Adolf Born|Ondřej Sekora|Prý ho napadl, když zakopl o krtinu. První film vznikl v roce 1957 a je o tom, jak krtek přišel ke kalhotkám.|-|Jeho křestní jméno je Zdeněk.
+kdo|1|Kdo vytvořil sochu svatého Václava na koni v Praze?|Josef Václav Myslbek|Ladislav Šaloun|Matyáš Braun|Olbram Zoubek|Pracoval na ní přes třicet let. Koně mu stál modelem vojenský hřebec Ardo.|Josef Václav Myslbek|Lidé se u ní scházejí pod ocasem.
+co|2|V čem byl český kubismus světovou výjimkou?|Stavěly se i domy|Maloval se na sklo|Vymysleli ho sochaři|Používal jen modrou|Nejznámější je dům U Černé Matky Boží v Praze. Hranaté jsou i dózy, lampy a židle z té doby.|-|V Praze má kubistický tvar i jedna lucerna.
+kdo|2|Který výtvarník dostal Oscara za kostýmy k filmu Amadeus?|Theodor Pištěk|Adolf Born|Jan Švankmajer|Jiří Trnka|Byl také automobilovým závodníkem. Navrhl i uniformy pro Hradní stráž.|Theodor Pištěk|Film natočil Miloš Forman.
+slovo|2|Pod jakým jménem tvořila malířka Marie Čermínová?|Toyen|Manka|Štyrská|Nana|Mluvila o sobě v mužském rodě. Jméno prý vzniklo z francouzského slova citoyen, občan.|Toyen|Patřila k surrealistům a žila v Paříži.
+co|2|Čím se proslavil František Kupka?|Abstraktními obrazy|Kreslenými vtipy|Dřevěnými sochami|Plakáty k filmům|Patřil k prvním na světě, kdo maloval jen tvary a barvy. Jeho obrazy se prodávají za stovky milionů korun.|František Kupka|Na jeho obrazech často nepoznáš žádnou věc.
+vetrelec|2|Kdo z nich nebyl malíř?|Josef Gočár|Jan Zrzavý|Antonín Slavíček|Joža Uprka|Byl to architekt. Navrhl i hlavní náměstí a školy v Hradci Králové.|-|Kreslil hlavně plány domů.
+rada|2|Seřaď od nejstaršího umělce|Čeští umělci podle roku narození|Petr Brandl=1668|Josef Mánes=1820|Alfons Mucha=1860|Adolf Born=1930
+
+## slohy | Umělecké směry, design a písmo
+nazev: Times New Roman; Gotické písmo; Secese
+style: Lekníny; Dívka s perlou; Svoboda vede lid na barikády; Mona Lisa
+co|2|Co byl německý Bauhaus ve dvacátých letech?|Umělecká škola|Barokní zámek|Automobilka|Politická strana|Založil ho Walter Gropius ve Výmaru v roce 1919. Nacisté ho v roce 1933 donutili skončit.|Bauhaus|Učili tam malíři i architekti.
+co|1|Který sloh miluje vlnité linie, květiny a dívky s dlouhými vlasy?|Secese|Gotika|Kubismus|Renesance|Vznikl kolem roku 1900. V Praze je tak vyzdobený Obecní dům.|Secese|Patří k němu plakáty Alfonse Muchy.
+jak|1|Jak kreslili věci kubisté?|Rozložili je na tvary|Jen černou tužkou|Co nejpřesněji|Pouze v noci|Věc ukazovali z několika stran najednou. Začali s tím Pablo Picasso a Georges Braque.|Kubismus|Název je odvozený od krychle.
+slovo|1|Jak se říká písmu, které je nakloněné doprava?|Kurziva|Verzálky|Fraktura|Paragraf|Vznikla v Itálii kolem roku 1500 podle rukopisu.|Kurziva|V textovém editoru ji zapneš tlačítkem s písmenem I.
+kdo|1|Kdo vynalezl v Evropě knihtisk?|Johannes Gutenberg|Martin Luther|Leonardo da Vinci|Erasmus Rotterdamský|Kolem roku 1455 vytiskl bibli pomocí kovových liter, které se daly skládat znovu.|Knihtisk|Byl to zlatník z německé Mohuče.
+co|1|Které zvíře má ve znaku automobilka Ferrari?|Koně|Býka|Lva|Jaguára|Vzpínající se kůň patřil původně italskému válečnému letci Baraccovi. Zakladatel ho začal používat na přání jeho matky.|-|Hodí se k autu, které má pod kapotou stovky koní.
+co|2|Pro koho vzniklo písmo Times New Roman?|Pro londýnské noviny|Pro Vatikán|Pro dopravní značky|Pro první počítače|Poprvé jím vyšly v říjnu 1932. Do počítačů se dostalo až o šedesát let později.|Times New Roman|Jejich jméno má přímo v názvu.
+kdo|1|Po kom je první písmeno v názvu IKEA?|Po zakladateli|Po jeho matce|Po králi|Po švédské řece|Ingvar Kamprad ji založil v roce 1943 v sedmnácti letech. E a A jsou farma Elmtaryd a vesnice Agunnaryd.|IKEA|Jmenoval se Ingvar.
+slovo|2|Co je to Lorem ipsum?|Text na vyplnění stránky|Latinská modlitba|Písmo z Říma|Druh růžové barvy|Zkomolená latina podle Cicerona ukazuje, jak bude stránka vypadat, než se napíše skutečný text.|Lorem ipsum|Grafici ho vkládají do návrhů.
+vetrelec|2|Co z toho není písmo?|Moka|Arial|Helvetica|Švabach|Je to hranatý kávovar z roku 1933, který vymyslel Ital Alfonso Bialetti.|Moka|Staví se na plotnu a voní.
+kdo|2|Kdo proslavil židle z ohýbaného dřeva?|Michael Thonet|Bořek Šípek|Luigi Colani|Adolf Loos|Do roku 1930 se jich prodalo asi padesát milionů. Vyráběly se hlavně na Moravě.|Michael Thonet|Stály v každé vídeňské kavárně.
+co|2|Co rádi zobrazovali surrealisté?|Sny a podvědomí|Bitvy|Portréty králů|Továrny|Inspiroval je Sigmund Freud. K nejznámějším patří Salvador Dalí a René Magritte.|Surrealismus|Zažíváš to, když spíš.
+rada|2|Seřaď od nejstaršího|Umělecké slohy podle doby vzniku|Gotika=12. století|Renesance=15. století|Baroko=přelom 16. a 17. století|Impresionismus=19. století

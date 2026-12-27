@@ -1,0 +1,94 @@
+// Víkendový kvíz: architektura (formát řádků je v scripts/build-vikend.js)
+
+## vyskove | Mrakodrapy a věže
+nazev: Empire State Building; Žižkovský vysílač; Ještěd; Petřínská rozhledna; Burdž al-Arab
+location: Burdž Chalífa; Petronas Twin Towers; The Shard
+nej|1|Která stavba je nejvyšší na světě?|Burdž Chalífa|Eiffelova věž|Empire State Building|CN Tower|Měří 828 metrů. Výtah dojede do 124. patra zhruba za minutu.|Burdž Chalífa|Stojí v Dubaji.
+co|1|Co se původně jmenovalo Big Ben?|Zvon ve věži|Architekt věže|Celá věž|Hodinový stroj|Věž se od roku 2012 jmenuje Elizabeth Tower podle královny. Zvon váží přes třináct tun.|Big Ben|Ozve se každou hodinu.
+proc|1|Proč se šikmá věž v Pise naklonila?|Má měkké podloží|Postavili ji tak schválně|Poškodila ji bouře|Nabourala do ní loď|Nakláněla se už při stavbě, když měla teprve tři patra. Inženýři ji kolem roku 2000 zčásti narovnali.|Šikmá věž v Pise|Příčina je v zemi pod věží.
+kdy|1|K jaké události byla postavena Eiffelova věž?|Ke světové výstavě|K olympijským hrám|Ke korunovaci císaře|Ke konci války|Vyrostla v roce 1889, sto let po francouzské revoluci. Po dvaceti letech se měla rozebrat, zachránila ji anténa.|Eiffelova věž|Přijeli na ni vystavovatelé z celého světa.
+co|2|Co leze po Žižkovském vysílači v Praze?|Sochy miminek|Kovoví pavouci|Bronzové opice|Skleněné kočky|Deset batolat vytvořil sochař David Černý. Vysílač měří 216 metrů.|Žižkovský vysílač|Obličej nemají a dospělí to nejsou.
+co|2|Co kromě vysílače a restaurace najdeš uvnitř stavby na Ještědu?|Hotel|Kostel|Lázně|Školu|Stavbu navrhl architekt Karel Hubáček a v roce 1969 za ni dostal mezinárodní Perretovu cenu.|Ještěd|Dá se tam přespat.
+kde|2|Ve kterém městě stojí mrakodrap přezdívaný Okurka?|V Londýně|V New Yorku|V Dubaji|V Šanghaji|Oblý skleněný dům s adresou 30 St Mary Axe navrhl Norman Foster.|30 St Mary Axe|Město leží na Temži.
+kdo|2|Komu patřila firma, pro kterou v roce 1938 vznikl zlínský mrakodrap s pojízdnou kanceláří?|Baťovi|Škodovi|Křižíkovi|Kolbenovi|Pracovna šéfa jezdila ve výtahu mezi patry a měla i umyvadlo s tekoucí vodou.|Baťův mrakodrap|Vyráběla boty.
+rada|2|Seřaď od nejnižší|Věže a mrakodrapy podle výšky|Petřínská rozhledna=asi 60 m|Žižkovský vysílač=216 m|Eiffelova věž=330 m|Empire State Building=443 m
+
+## mosty | Mosty a tunely
+nazev: Karlův most; Golden Gate Bridge; Nuselský most; Most vzdechů; Pont du Gard; Kamenný most v Písku
+nazev: Ponte Vecchio; Brooklynský most
+co|1|Co se prý přidávalo do malty, aby byl Karlův most pevnější?|Vajíčka|Med|Víno|Mouka|Podle pověsti je posílala města z celých Čech. Z Velvar prý dorazila uvařená natvrdo, aby se nerozbila.|Karlův most|Dělá se z nich omeleta.
+kde|1|Přes kterou řeku vede londýnský Tower Bridge?|Přes Temži|Přes Seinu|Přes Dunaj|Přes Labe|Prostřední část se zvedá, když proplouvá vysoká loď. V roce 1952 přes ni zrovna otevíranou přeskočil autobus.|Tower Bridge|Protéká celým Londýnem.
+co|1|Které dvě země spojuje tunel pod kanálem La Manche?|Francii a Británii|Dánsko a Švédsko|Španělsko a Maroko|Itálii a Řecko|Měří asi 50 kilometrů a vlak jím projede za půl hodiny.|Eurotunel|V jedné se jezdí vpravo a ve druhé vlevo.
+co|1|Jakou barvu má most Golden Gate v San Francisku?|Červenooranžovou|Zlatou|Bílou|Modrou|Zvolili ji, aby byl vidět v husté mlze. Jméno má podle průlivu, přes který vede.|Golden Gate Bridge|Není stejná jako barva v jeho jménu.
+slovo|1|Jak se říká mostu, po kterém teče voda?|Akvadukt|Viadukt|Lávka|Tubus|Stavěli je už Římané, aby přivedli do měst pramenitou vodu.|-|Voda je latinsky aqua.
+kdo|1|Který král položil v roce 1357 základní kámen Karlova mostu?|Karel IV.|Rudolf II.|Václav II.|Jiří z Poděbrad|Hvězdáři mu prý určili přesný čas, 9. července v 5 hodin a 31 minut. Vychází z toho řada lichých čísel nahoru a zase dolů.|Karlův most|Založil i pražskou univerzitu.
+proc|2|Proč mají dlouhé ocelové mosty na koncích mezery?|V létě se roztahují|Aby odtékala voda|Kvůli chodcům|Aby se daly rozebrat|Kilometrový most se mezi zimou a létem prodlouží klidně o půl metru.|-|Souvisí to s teplotou.
+nej|2|Jak se jmenuje dlouhý visutý most pro pěší v Dolní Moravě?|Sky Bridge 721|Golden Gate|Rialto|Trojská lávka|Číslo je délka v metrech. Jde se po něm 95 metrů nad údolím.|Sky Bridge 721|Jeho jméno znamená nebeský most.
+co|2|Který most odstřelili v roce 1993 za války v Mostaru?|Starý most|Most vzdechů|Rialto|Řetězový most|Stál přes 400 let. Po válce ho postavili znovu a mladíci z něj zase skáčou do řeky Neretvy.|Starý most|Jeho jméno mluví o stáří.
+kolik|2|Kolik kilometrů má tunel Blanka v Praze?|Asi 5,5|Asi 1|Asi 15|Asi 30|Je to nejdelší silniční tunel v Česku. Vede pod Letnou a Stromovkou.|Tunelový komplex Blanka|Autem ho projedeš asi za pět minut.
+vetrelec|2|Který z těchto mostů nevede přes Vltavu?|Most v Písku|Karlův most|Most Legií|Mánesův most|Kamenný most v Písku stojí na řece Otavě. Je nejstarší v Česku, ze 13. století.|Kamenný most v Písku|Není v Praze.
+rada|2|Seřaď od nejstaršího|Slavné mosty podle stáří|Karlův most=1357|Most Rialto=1591|Brooklynský most=1883|Golden Gate Bridge=1937
+
+## chramy | Chrámy a katedrály
+nazev: Chrám Vasila Blaženého; Katedrála svatého Víta v Praze; Chrám svaté Barbory; Bazilika svatého Petra; Kostel Panny Marie před Týnem; Staronová synagoga
+location: Bazilika svatého Marka; Katedrála svatého Štěpána ve Vídni; Katedrála svatého Petra v Kolíně nad Rýnem
+kde|1|Ve kterém městě shořela v roce 2019 střecha katedrály Notre-Dame?|V Paříži|V Remeši|V Bruselu|V Lyonu|Zřítila se i štíhlá věž. Oprava trvala pět let a chrám se znovu otevřel v prosinci 2024.|Katedrála Notre-Dame (Paříž)|Stojí na ostrově uprostřed Seiny.
+co|1|Který barcelonský chrám se staví už od roku 1882?|Sagrada Família|Sacré-Cœur|Notre-Dame|La Scala|Architekt Antoni Gaudí v něm má i hrob. Peníze na stavbu dávají návštěvníci.|Sagrada Família|Jeho jméno znamená Svatá rodina.
+kdo|1|Kterého architekta pozval Karel IV., aby pokračoval ve stavbě katedrály svatého Víta?|Petra Parléře|Josefa Hlávku|Jana Santiniho|Kiliána Dientzenhofera|Bylo mu tehdy asi třiadvacet let. Celou katedrálu ale dokončili až v roce 1929.|Petr Parléř|Pracoval i na Karlově mostě.
+slovo|1|Jak se říká vysoké věži, ze které muezzin svolává k modlitbě?|Minaret|Zvonice|Pagoda|Obelisk|Jeden stojí i v Česku, v zámeckém parku v Lednici. Je to ale jen rozhledna.|-|Patří k mešitě.
+co|1|Co představují kamenné příšery na střechách gotických katedrál?|Konce okapů|Sochy králů|Komíny|Zvony|Říká se jim chrliče. Voda jim teče z tlamy daleko od zdi, aby nenasákla.|Chrlič|Hodí se hlavně za deště.
+proc|2|Proč mají gotické katedrály venku opěrné oblouky?|Podpírají vysoké zdi|Chrání před nepřáteli|Vedou po nich schody|Zavěšují se na ně zvony|Díky nim mohly být stěny tenké a plné barevných oken.|Gotika|Bez nich by se stavba rozjela do stran.
+co|2|Čím byl chrám Hagia Sofia, než se stal mešitou?|Křesťanským kostelem|Královským palácem|Tržnicí|Vězením|Postavili ho v 6. století a skoro tisíc let měl největší kopuli na světě. Mešitou je znovu od roku 2020.|-|Tehdy se město jmenovalo Konstantinopol.
+kdo|2|Kdo navrhl kostel ve tvaru hvězdy na Zelené hoře ve Žďáru nad Sázavou?|Jan Blažej Santini-Aichel|Petr Parléř|Josef Gočár|Benedikt Rejt|Všude se opakuje číslo pět, protože svatý Jan Nepomucký měl podle legendy nad hlavou pět hvězd.|Jan Blažej Santini-Aichel|Vymyslel sloh zvaný barokní gotika.
+kolik|2|Jak dlouho se asi stavěla katedrála v Kolíně nad Rýnem?|Přes 600 let|Asi 50 let|Asi 10 let|Asi 200 let|Základní kámen položili v roce 1248 a hotovo bylo až v roce 1880. Práce ale skoro tři století stály.|-|Začalo se ve 13. století a skončilo v 19. století.
+nej|2|Který kostel je největší na světě?|Svatý Petr ve Vatikánu|Svatý Vít v Praze|Notre-Dame v Paříži|Svatý Štěpán ve Vídni|Kopuli navrhl Michelangelo, když mu bylo přes sedmdesát let.|Bazilika svatého Petra|Papež před ním žehná věřícím.
+vetrelec|2|Která z těchto staveb není křesťanský chrám?|Tádž Mahal|Notre-Dame|Svatá Barbora|Svatý Vít|Je to hrobka, kterou dal postavit indický panovník své zemřelé manželce.|Tádž Mahal|Stojí v Indii.
+rada|2|Seřaď od nejstarší stavby|Chrámy podle začátku stavby|Hagia Sofia=6. století|Katedrála Notre-Dame@Katedrála Notre-Dame (Paříž)=12. století|Chrám svaté Barbory=14. století|Sagrada Família=1882
+
+## divy | Divy světa a slavné památky
+nazev: Koloseum; Bílý dům; Braniborská brána; Buckinghamský palác; Tádž Mahal; Louvre
+mapa 1: Parthenón; Zakázané město; Moskevský Kreml
+proc|1|Proč dal vládce Šáhdžahán postavit Tádž Mahal?|Jako hrobku manželky|Jako mešitu|Jako letní palác|Jako pevnost|Milovaná Mumtáz Mahal zemřela při porodu čtrnáctého dítěte. Na stavbě pracovalo asi dvacet tisíc lidí.|Tádž Mahal|Byl to důkaz lásky.
+kolik|1|Kolik stran má budova Pentagonu u Washingtonu?|Pět|Čtyři|Šest|Osm|Řecky je penta pět. Sídlí v ní americké ministerstvo obrany a chodby měří dohromady přes 28 kilometrů.|-|Je jich tolik jako prstů na ruce.
+kde|1|Kde stojí Chufuova pyramida?|V Gíze|V Luxoru|V Alexandrii|V Asuánu|Skoro čtyři tisíce let to byla nejvyšší stavba na světě. Leží na okraji Káhiry.|Chufuova pyramida|Stojí na okraji pouště nedaleko Nilu.
+co|1|K čemu sloužilo římské Koloseum?|K zápasům gladiátorů|K trhům s otroky|K závodům vozů|K bohoslužbám|Vešlo se do něj asi padesát tisíc diváků. Závody vozů se jezdily v nedalekém Circu Maximu.|Koloseum|Bojovalo se tam i s divokou zvěří.
+kdo|1|Komu slouží Buckinghamský palác jako oficiální sídlo?|Britskému králi|Britskému premiérovi|Londýnskému biskupovi|Americkému velvyslanci|Když je uvnitř, vlaje nad palácem královská standarta. Premiér sídlí v Downing Street.|Buckinghamský palác|Před palácem stojí vojáci s vysokými čepicemi.
+co|2|Který z divů starověku byl vysokou věží s ohněm pro lodě?|Maják na Faru|Rhodský kolos|Mauzoleum|Visuté zahrady|Stál v egyptské Alexandrii a měřil přes sto metrů. Zničila ho zemětřesení ve středověku.|-|Pomáhal námořníkům najít přístav.
+co|2|Co podle pověsti čeká toho, kdo hodí minci do římské fontány di Trevi?|Vrátí se do Říma|Zbohatne|Vyhraje válku|Vyléčí se|Mince se hází přes rameno. Každý rok se jich vyloví za víc než milion eur a dávají se na charitu.|-|Všechny cesty tam přece vedou.
+kde|2|Kde stojí socha obrovského lva s lidskou hlavou?|V Egyptě|V Řecku|V Íránu|V Mexiku|Je vytesaná z jednoho kusu skály a měří přes sedmdesát metrů. Nos jí chybí už celá staletí.|-|Leží vedle pyramid.
+kdo|2|Kterého boha představovala obří socha v Olympii, jeden ze sedmi divů?|Dia|Apollóna|Poseidóna|Háda|Sochař Feidiás ji vytvořil ze zlata a slonoviny. Seděla na trůnu a byla vysoká asi dvanáct metrů.|-|Byl to nejvyšší řecký bůh.
+co|2|Co najdeš ukryté v nitru sochy Svobody?|Točité schodiště|Kapli|Vězení|Vodní nádrž|Vede až do koruny s 25 okny. Do pochodně se nesmí od výbuchu v roce 1916.|-|Vede vzhůru.
+vetrelec|2|Která z těchto staveb nestojí v Londýně?|Empire State Building|Big Ben|Westminsterské opatství|Tower|Mrakodrap stojí v New Yorku a ve filmu na něj vyleze King Kong.|Empire State Building|Má 102 pater.
+rada|2|Seřaď od nejstarší památky|Slavné památky podle stáří|Chufuova pyramida=asi 2600 př. n. l.|Koloseum=1. století|Tádž Mahal=17. století|Vítězný oblouk@Vítězný oblouk (Paříž)=1836
+
+## architekti | Architekti a slohy
+style: Tančící dům; Katedrála Notre-Dame (Paříž); Versailles; Vila Tugendhat
+architect: Kostel svatého Mikuláše na Malé Straně; Dům U Černé Matky Boží; Katedrála svatého Pavla
+nazev: Gotika; Renesance; Baroko; Rokoko
+co|1|Podle čeho poznáš gotické okno?|Má lomený oblouk|Je čtvercové|Je malé a kulaté|Nemá sklo|Okna se nahoře setkávají do špičky. Lidé tak chtěli stavět co nejvýš k nebi.|Gotika|Nahoře je špičaté.
+co|1|Co je typické pro baroko?|Křivky, zlato a andílci|Rovná střecha a sklo|Lomené oblouky|Hladké bílé zdi|Mělo lidi ohromit a přitáhnout je zpátky do katolických kostelů.|Baroko|Architekti měli rádi pohyb a nádheru.
+kde|1|Ve kterém městě najdeš nejvíc staveb od Antoniho Gaudího?|V Barceloně|V Madridu|V Římě|V Lisabonu|Patří k nim dům Casa Batlló nebo park Güell s mozaikovým mlokem. Gaudího porazila v roce 1926 tramvaj.|Antoni Gaudí|Hraje tam fotbal slavný klub v modročervených dresech.
+slovo|1|Jak se říká vyškrabovaným ozdobám na fasádách renesančních domů?|Sgrafita|Freska|Mozaika|Vitráž|Ve svrchní světlé omítce se odkryje tmavá vrstva. Hodně jich je na zámku v Litomyšli.|Sgrafito|Slovo vypadá jako název pro nápisy sprejem.
+co|1|Komu se přezdívá Ginger a Fred?|Tančícímu domu|Dvěma věžím Týna|Sochám na Hradě|Karlovu mostu|Jméno má podle slavné taneční dvojice z hollywoodských filmů.|Tančící dům|Stojí v Praze na nábřeží a jedna jeho věž se vlní.
+kdo|2|Kdo navrhl vilu Tugendhat v Brně?|Ludwig Mies van der Rohe|Adolf Loos|Le Corbusier|Otto Wagner|V obývacím pokoji je stěna z onyxu a velká okna se dají elektricky spustit do podlahy.|Vila Tugendhat|Byl to Němec a poslední ředitel Bauhausu.
+pravda|2|Jak měla vypadat budova Národní knihovny od Jana Kaplického?|Jako chobotnice|Jako kniha|Jako pyramida|Jako loď|Měla stát na Letné, ale nikdy se nepostavila. Lidé jí podle tvaru říkali Blob.|Jan Kaplický|Je to mořský živočich s chapadly.
+proc|2|Proč Adolf Loos odmítal ozdoby na domech?|Považoval je za zbytečné|Byly zakázané|Bál se ptáků|Neuměl kreslit|Napsal o tom slavný článek Ornament a zločin. Narodil se v Brně a proslavil se vilou Müller v Praze.|Adolf Loos|Šetřily by se čas i peníze.
+co|2|Čím se proslavil Le Corbusier?|Domy na sloupech|Hrady z písku|Skleněnými mosty|Zahradami pro krále|Nechával pod domy volný prostor a na střechách dělal terasy. Domu říkal stroj na bydlení.|Le Corbusier|Dům pak nestojí přímo na zemi.
+vetrelec|2|Která z těchto staveb není barokní?|Rudolfinum|Pražská Loreta|Kostel na Zelené hoře|Chrám svatého Mikuláše|Pochází z 19. století, je novorenesanční a hraje v něm Česká filharmonie.|Rudolfinum|Jmenuje se po korunním princi Rudolfovi.
+jak|2|Podle čeho poznáš románskou stavbu?|Má silné zdi a malá okna|Má obrovská okna|Je celá ze skla|Má zlatou střechu|Stavěly se tak hlavně kulaté kostelíky zvané rotundy. Okna mají oblouk rovný, tvar půlkruhu.|Románský sloh|Uvnitř je dost tma.
+rada|2|Seřaď od nejstaršího slohu|Stavební slohy podle doby vzniku|Románský sloh=11. století|Gotika=12. století|Renesance=15. století|Funkcionalismus=20. století
+
+## hrady | Hrady a zámky Česka
+nazev: Trosky; Zámek Hluboká nad Vltavou; Bouzov; Červená Lhota; Pernštejn; Špilberk
+mapa 1: Kokořín; Bezděz; Zámek Telč
+kdo|1|Kdo žil na zámku Konopiště a sbíral tam lovecké trofeje?|František Ferdinand d’Este|Rudolf II.|Albrecht z Valdštejna|Karel Schwarzenberg|Za život zastřelil asi 270 tisíc zvířat. V roce 1914 ho i s manželkou zavraždili v Sarajevu.|Zámek Konopiště|Byl to následník rakousko-uherského trůnu.
+co|1|Který hrad stojí podle pověsti nad bránou do pekla?|Houska|Karlštejn|Loket|Kost|Kaple prý zakrývá bezednou díru ve skále. Hrad přitom stál daleko od cest a bez studny.|Houska|Stejně se jmenuje bílé pečivo.
+kdo|2|Který malíř vyzdobil kapli svatého Kříže na Karlštejně?|Mistr Theodorik|Mikoláš Aleš|Petr Brandl|Josef Mánes|Je v ní 129 obrazů světců a stěny zdobí drahé kameny. Ležely tu korunovační klenoty.|Karlštejn|Žil ve 14. století na dvoře Karla IV.
+slovo|1|Jak se říká vězení, kam se vězni spouštěli po laně?|Hladomorna|Palác|Podhradí|Hradní příkop|Známá je v pražské věži Daliborka. Jmenuje se po vězni, který tam podle pověsti hrál na housle.|-|Dostávalo se tam málo jídla.
+kdo|1|Která bílá paní straší podle pověsti na zámku Jindřichův Hradec?|Perchta z Rožmberka|Kateřina z Redernu|Alžběta Báthoryová|Eliška Rejčka|Trápil ji zlý manžel. Černé rukavice při zjevení věstí smrt, bílé štěstí.|Jindřichův Hradec|Pocházela z rodu s růží ve znaku.
+nej|2|Který český hrad je největší?|Pražský hrad|Karlštejn|Zvíkov|Špilberk|Podle Guinnessovy knihy je to největší souvislý hradní areál na světě. Má asi 70 tisíc metrů čtverečních.|Pražský hrad|Sídlí v něm prezident.
+kde|1|Na kterém českém hradě se natáčely Tři oříšky pro Popelku?|Na Švihově|Na Karlštejně|Na Bouzově|Na Kosti|Hrál statek, kde Popelka bydlela s macechou. Královský zámek je německý Moritzburg.|Vodní hrad Švihov|Je to vodní hrad nedaleko Klatov.
+proc|2|Proč se zámku v Litomyšli říká psaníčkový?|Podle zdobení fasády|Bydlela tam pošta|Podle tvaru střechy|Psala tam Němcová|Na zdi je asi osm tisíc obrázků vypadajících jako obálky a žádné dva nejsou stejné.|Zámek Litomyšl|Říká se tomu sgrafito.
+kolik|2|Kolik věží má typicky zřícenina Trosky?|Dvě|Jednu|Tři|Pět|Říká se jim Panna a Baba. Stojí na dvou sopečných skalách v Českém ráji.|Trosky|Jedna je štíhlá a druhá tlustá.
+vetrelec|2|Který z těchto hradů a zámků neleží v Česku?|Bojnický zámek|Kost|Křivoklát|Loket|Stojí na Slovensku a každý rok na jaře se v něm scházejí strašidla.|Bojnický zámek|Domluvíš se tam slovensky.
+rada|2|Seřaď od nejsevernějšího|Hrady a zámky podle polohy|Frýdlant=na severu u Polska|Karlštejn=u Prahy|Zámek Hluboká nad Vltavou=u Českých Budějovic|Český Krumlov=u rakouských hranic

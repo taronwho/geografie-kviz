@@ -1,0 +1,113 @@
+// Víkendový kvíz: film (formát řádků je v scripts/build-vikend.js)
+
+## ceske | České filmy
+nazev: Pelíšky; Marketa Lazarová; Vratné lahve; Adéla ještě nevečeřela; Obecná škola
+director: Ostře sledované vlaky; Hoří, má panenko; Tmavomodrý svět
+kdo|1|Kdo hraje hlavní roli ve filmu Tři oříšky pro Popelku?|Libuše Šafránková|Helena Vondráčková|Jana Brejchová|Magda Vášáryová|Točilo se v zimě u zámku Moritzburg v Sasku. O Vánocích se film pravidelně vysílá i v Německu a v Norsku.|Tři oříšky pro Popelku|Její sestra Miroslava hrála Malou mořskou vílu.
+co|1|Který český film dostal Oscara v roce 1997?|Kolja|Tmavomodrý svět|Želary|Musíme si pomáhat|Jan Svěrák ho natočil podle scénáře svého otce Zdeňka, který hraje i hlavní roli.|Kolja|Stárnoucí muzikant se v něm stará o ruského chlapce.
+co|1|Jaký nápoj propaguje hlavní hrdina filmu Limonádový Joe?|Kolalokovu limonádu|Čaj s rumem|Zázvorové pivo|Malinovou šťávu|Sladká limonáda má přemoci whisky v městečku Stetson City. Karel Fiala na písničky jen otvíral ústa, zpíval Karel Gott.|Limonádový Joe aneb Koňská opera|Jeho název připomíná jednu slavnou americkou značku.
+slovo|1|Jak se jmenuje čarodějnice ve filmu Dívka na koštěti?|Saxana|Arabela|Xenie|Jezinka|Hrála ji Petra Černocká, která nazpívala i stejnojmennou písničku.|Dívka na koštěti|Zpívá se o ní v písničce Petry Černocké.
+co|1|O které zvíře se přou dvě party myslivců ve Slavnostech sněženek?|O kance|O jelena|O zajíce|O medvěda|Ulovili ho až ve škole. Nakonec se dohodnou, že polovina bude se zelím a polovina se šípkovou omáčkou.|Slavnosti sněženek|Dobrý je se zelím i se šípkovou omáčkou.
+dvojice|1|K čemu přirovná princezna Maruška lásku k otci ve filmu Byl jednou jeden král?|K soli|K zlatu|K medu|Ke slunci|Král Já první, kterého hraje Jan Werich, ji za to vyžene. Pak pozná, že se bez ní nedá jíst.|Byl jednou jeden král…|Bez toho by nechutnala ani polévka.
+jak|2|Jak se kluci ve filmu Cesta do pravěku dostanou k trilobitům?|Lodičkou po řece|Vlakem|V balonu|Ponorkou|Čím dál plují proti proudu, tím starší dobu vidí. Trikové zvířecí modely vymyslel režisér Karel Zeman.|Cesta do pravěku|Celou cestu mají pod sebou vodu.
+kde|2|Ve které vesnici se natáčela filmová série Slunce, seno?|V Hošticích|V Křečovicích|V Ratibořicích|V Dolním Taliánu|Režisér Zdeněk Troška tam vyrostl a hráli i místní lidé. Dodnes tam jezdí turisté.|Slunce, seno, jahody|Leží v jižních Čechách u Volyně.
+kdo|2|Kdo hraje řidiče Pávka ve filmu Vesničko má středisková?|Marián Labuda|Rudolf Hrušínský|Petr Čepek|Josef Abrhám|Slovenský herec vozil v náklaďáku popleteného závozníka Otíka. Toho hrál Maďar János Bán.|Vesničko má středisková|Byl to slovenský herec.
+rada|2|Seřaď od nejstaršího filmu|České filmy podle roku premiéry|Pyšná princezna=1952|Limonádový Joe@Limonádový Joe aneb Koňská opera=1964|Postřižiny=1980|Pelíšky=1999
+
+## animovane | Animované filmy
+nazev: Aladin; Úžasňákovi; Na vlásku; VALL-I; Příšerky s.r.o.
+studio: Lví král
+co|1|Čím je Shrek?|Zlobr|Skřet|Troll|Kouzelník|Bydlí sám v bažině, dokud mu ji nezaplní pohádkové postavy. Jeho nejlepším kamarádem je upovídaný osel.|Shrek|Je zelený, velký a bydlí v bažině.
+co|1|Jaká ryba je Nemo z filmu Hledá se Nemo?|Klaun|Piraňa|Kapr|Mečoun|Klauni žijí mezi žahavými rameny mořských sasanek. Po uvedení filmu je chtěly mít v akváriu tisíce dětí.|Hledá se Nemo|Jmenuje se jako zábavný člověk z cirkusu.
+kdo|1|Jak se jmenuje otec Simby ve Lvím králi?|Mufasa|Scar|Rafiki|Timon|Scar je Simbův strýc, který krále zradí. Rafiki je moudrý opičák.|Lví král|Mluví hlubokým hlasem a zemře v soutěsce při útěku stáda.
+kdo|1|Jak se jmenuje sněhulák z Ledového království?|Olaf|Sven|Kristoff|Hans|Kouzlem ho stvořila Elsa a sní o tom, že zažije léto. Sven je sob a Kristoff jeho pán.|Ledové království|Místo nosu má mrkev a rád se objímá.
+slovo|1|Co znamená heslo Hakuna matata, které si zpívá Timon s Pumbou?|Žádné starosti|Dobrou chuť|Velký hlad|Rychle pryč|Je to svahilština, řeč východní Afriky. Surikata a prase bradavičnaté tak učí malého Simbu brát život s klidem.|-|Pomáhá to nemyslet na problémy.
+kde|1|Ve kterém městě vaří krysák Remy z filmu Ratatouille?|V Paříži|V Římě|V Bruselu|V Lyonu|Schovává se kuchtíkovi pod čepicí a tahá ho za vlasy. Ratatouille je zeleninový pokrm z jihu Francie.|Ratatouille|Z kuchyně je vidět Eiffelova věž.
+co|1|Jaké zvíře je Sid z Doby ledové?|Lenochod|Mamut|Šavlozubý tygr|Veverka|Mamut se jmenuje Manny a šavlozubý tygr Diego. Věčnou smůlu se žaludem má krysoveverka Scrat.|Doba ledová|Dnes takové zvíře visí na stromech v Jižní Americe a skoro se nehýbe.
+nej|2|Který byl první celovečerní animovaný film Walta Disneyho?|Sněhurka a sedm trpaslíků|Pinocchio|Bambi|Popelka|Premiéru měl v roce 1937 a dostal zvláštního Oscara: jednu sošku velkou a sedm malých.|Sněhurka a sedm trpaslíků|K velkému Oscarovi patřilo ještě sedm malinkých.
+kdo|2|Kdo natočil filmy Cesta do fantazie a Můj soused Totoro?|Hajao Mijazaki|Akira Kurosawa|Walt Disney|Tim Burton|Zakladatel japonského Studia Ghibli dal kreslit skoro všechno ručně. Cesta do fantazie dostala Oscara.|Cesta do fantazie|Pochází z Japonska.
+nej|2|Který film byl první celovečerní, celý vytvořený v počítači?|Toy Story: Příběh hraček|Lví král|Shrek|Madagaskar|Studio Pixar ho dokončilo v roce 1995. Hračky si vybralo i proto, že plast se tehdy počítači kreslil nejsnáz.|Toy Story: Příběh hraček|Hrají v něm kovboj a vesmírný strážce.
+rada|2|Seřaď od nejstaršího filmu|Animované filmy podle roku premiéry|Bambi=1942|Lví král=1994|Shrek=2001|Ledové království=2013
+
+## serialy | Seriály
+nazev 3: Alf; Akta X; Arabela; Kriminálka Las Vegas; Stranger Things
+creator: Nemocnice na kraji města
+co|1|Kde pracují hlavní postavy seriálu Žena za pultem?|V samoobsluze|V lékárně|Na poště|V bance|Hlavní roli hrála Jana Hlaváčová. Seriál z roku 1977 ukazoval plné regály, jaké lidé z obchodů moc neznali.|Žena za pultem|Kupuje se tam rohlík, mléko i salám.
+kde|1|Ve kterém městě žijí Simpsonovi?|Ve Springfieldu|V New Yorku|V Gothamu|V South Parku|Žlutou rodinu vysílá televize od roku 1989. Ve kterém státě USA město leží, seriál schválně neprozrazuje.|Simpsonovi|Homer tu pracuje v jaderné elektrárně.
+kdo|1|Kdo hrál primáře Sovu v Nemocnici na kraji města?|Ladislav Chudík|Miloš Kopecký|Josef Vinklář|Josef Abrhám|Primářova syna, také lékaře, hrál Ladislav Frej. Seriál měl velký úspěch i v Německu.|Nemocnice na kraji města|Byl to slovenský herec.
+kolik|1|Kolik členů má parta v seriálu Přátelé?|Šest|Čtyři|Pět|Osm|Jsou to Rachel, Monika, Phoebe, Ross, Chandler a Joey. Scházejí se v kavárně Central Perk.|Přátelé|Je mezi nimi stejně žen jako mužů.
+co|1|Která zázračná věc patří Panu Tau?|Buřinka|Prsten|Hůlka|Plášť|Když na ni poklepe, zmenší se a vejde se do kapsy. Hrál ho Otto Šimánek a skoro nemluvil.|Pan Tau|Nosí se na hlavě.
+co|1|Který kus oblečení nosí poručík Columbo v každém počasí?|Světlý baloňák|Vlněnou čepici|Kožené rukavice|Pruhovanou šálu|Herec Peter Falk si ho přinesl z vlastní skříně. Jeho detektiv má vždycky ještě jednu otázku.|-|Hodí se hlavně do deště.
+proc|2|Proč kulhá doktor House?|Odumřel mu sval v noze|Spadl z koně|Narodil se tak|Pokousal ho pes|Lékaři pozdě poznali ucpanou tepnu ve stehně. Chodí proto o holi a bere silné léky proti bolesti.|Dr. House|Lékaři u něj pozdě poznali ucpanou tepnu.
+kdy|2|Do kterého roku přicestují Návštěvníci z daleké budoucnosti?|1984|1884|1968|2084|Expedice z 25. století hledá sešit malého Adama Bernaua, který má zachránit Zemi.|Návštěvníci|Seriál se tehdy právě vysílal.
+co|2|Čím se živil hlavní hrdina seriálu Perníkový táta?|Učil chemii|Prodával pojištění|Řídil autobus|Vedl hotel|Walter White začne po zprávě o rakovině vařit drogy, aby zajistil rodinu.|Perníkový táta|Stával před tabulí.
+kdo|2|Kdo hraje Sherlocka Holmese v britském seriálu ze současného Londýna?|Benedict Cumberbatch|Martin Freeman|Robert Downey Jr.|Hugh Laurie|Doktora Watsona v něm hraje Martin Freeman, který byl i hobitem Bilbem.|Sherlock|V Marvelu hraje Doktora Strange.
+slovo|2|Který rod má v seriálu Hra o trůny ve znaku vlka?|Starkové|Lannisterové|Targaryenové|Baratheonové|Sídlí na Zimohradu a jejich heslo zní Zima se blíží. Lannisterové mají ve znaku lva.|Hra o trůny|Patří k němu Jon Sníh a Arya.
+kde|2|Ve kterém městě sídlí pátrači ze seriálu Četnické humoresky?|V Brně|V Plzni|V Ostravě|V Liberci|Seriál z první republiky režíroval Antonín Moskalyk a hlavní roli hrál Tomáš Töpfer.|Četnické humoresky|Stojí tam hrad Špilberk.
+rada|2|Seřaď od nejstaršího seriálu|Seriály podle začátku vysílání|Chalupáři=1975|Simpsonovi=1989|Přátelé=1994|Hra o trůny=2011
+
+## svetove | Slavné světové filmy
+nazev 3: Gladiátor; Sám doma; Statečné srdce; Rocky; Vetřelec
+director: Titanic; Jurský park; Psycho; Pulp Fiction: Historky z podsvětí; Interstellar
+co|1|K čemu přirovnává Forrest Gump život?|K bonboniéře|K závodu|K řece|K šachům|Nikdy nevíš, co ochutnáš. Hrál ho Tom Hanks a dostal za to Oscara.|Forrest Gump|Kupuje se jako dárek a otvírá se po kouskách.
+kdo|1|Kdo hraje Jacka ve filmu Titanic?|Leonardo DiCaprio|Brad Pitt|Johnny Depp|Tom Cruise|Jeho Rose hrála Kate Winsletová. Točilo se v obrovské nádrži v Mexiku.|Titanic|Oscara dostal až za film Zmrtvýchvstání.
+slovo|1|Kterou větu proslavil Terminátor?|Já se vrátím|Jmenuju se Bond|Houstone, máme problém|Nechť tě provází Síla|V angličtině zní I’ll be back. Robota z budoucnosti hrál Arnold Schwarzenegger.|Terminátor|Je to slib i hrozba.
+co|1|Jakou pilulku si vezme Neo v Matrixu, aby poznal pravdu?|Červenou|Modrou|Zelenou|Bílou|Po modré by se probudil v posteli a na všechno zapomněl. Nea hraje Keanu Reeves.|Matrix|Má barvu krve.
+kde|1|Ve které zemi se natáčel Pán prstenů?|Na Novém Zélandu|Ve Skotsku|V Norsku|V Kanadě|Režisér Peter Jackson odtud pochází. Vesnici hobitů dodnes navštěvují turisté.|-|Žije tam pták kivi.
+co|1|Které auto je strojem času ve filmu Návrat do budoucnosti?|DeLorean|Ford Mustang|Porsche 911|Cadillac|Musí jet 88 mil za hodinu, tedy asi 142 kilometrů. Dveře se mu otvírají nahoru.|Návrat do budoucnosti|Je stříbrný a dveře se mu otvírají nahoru.
+kolik|2|Kolik Oscarů je rekord pro jeden film?|11|7|9|15|Získaly je Ben Hur, Titanic a poslední díl Pána prstenů.|Ben Hur|Stejně hráčů má na hřišti fotbalový tým.
+kdo|2|Kdo hraje lidožravého doktora v Mlčení jehňátek?|Anthony Hopkins|Jack Nicholson|Al Pacino|Gary Oldman|Hannibal Lecter je na plátně jen asi čtvrt hodiny, a přesto přinesl herci Oscara.|Mlčení jehňátek|Je to Velšan a hrál i starého Zorra.
+jak|2|Jak filmaři vytvořili žraloka v Čelistech?|Postavili stroj|Vycvičili živého|Nakreslili ho|Oblékli potápěče|Ve slané vodě se pořád kazil, takže ho Spielberg ukazuje jen málo. Film je díky tomu napínavější.|Čelisti|Ve slané vodě se pořád kazil.
+kdy|2|Ve kterém roce se poprvé udělovaly Oscary?|1929|1909|1945|1955|První večer trval asi čtvrt hodiny. Nejlepším filmem se stal němý snímek Křídla.|-|Zvukový film byl tehdy novinka.
+vetrelec|2|Který film nenatočil Steven Spielberg?|Avatar|E.T.|Zachraňte vojína Ryana|Schindlerův seznam|Svět Pandory vymyslel James Cameron, autor Terminátora a Titaniku.|Avatar|Hrají v něm modré bytosti.
+rada|2|Seřaď od nejstaršího filmu|Slavné filmy podle roku premiéry|Casablanca=1942|Kmotr=1972|Pretty Woman=1990|Avatar=2009
+
+## vecernicky | Večerníčky a televizní pořady
+nazev 3: Rákosníček; Příběhy včelích medvídků; Klíče od pevnosti Boyard; Kouzelná školka; Takešiho hrad; Pojďte pane, budeme si hrát
+creator: O krtkovi; Říkání o víle Amálce; O loupežníku Rumcajsovi; Kubula a Kuba Kubikula
+kde|1|Ve kterém lese bydlí loupežník Rumcajs?|V Řáholci|V Boubíně|V Šárce|V Bezdězu|Hlídá ho s Mankou a synkem Cipískem nedaleko Jičína. Kreslil ho Radek Pilař.|O loupežníku Rumcajsovi|Název lesa začíná na písmeno Ř.
+co|1|Z čeho má chlapeček ve znělce Večerníčku čepici?|Z papíru|Z vlny|Ze slámy|Z kožešiny|Nakreslil ho Radek Pilař. Dětem přeje dobrý večer a nakonec dobrou noc.|Večerníček|Ze stejného materiálu jsou noviny.
+jak|1|Jak se spolu domlouvají Pat a Mat?|Jen posunky|Anglicky|Zpěvem|Slovensky|Právě proto je mohou beze změny pouštět po celém světě, třeba v Nizozemsku nebo v Japonsku.|Pat a Mat|Slovo od nich neuslyšíš.
+co|1|Co kouzelného mají Mach a Šebestová?|Utržené sluchátko|Zvoneček|Prsten|Hůlku|Dostali ho od pána, kterému pomohli najít brýle. Kreslil je Adolf Born.|Mach a Šebestová|Pochází ze starého telefonu.
+kdo|1|Kdo slouží u Trautenberka v Krkonošských pohádkách?|Anče, Kuba a hajný|Jája a Pája|Mach a Šebestová|Bob a Bobek|Panovačného Trautenberka hrál Ilja Prachař a Krakonoše František Peterka.|Krkonošské pohádky|Děvečka, čeledín a ještě jeden muž z lesa.
+kdo|1|Kdo provází soutěží StarDance s Terezou Kostkovou?|Marek Eben|Leoš Mareš|Libor Bouček|Aleš Háma|Pořad běží od roku 2006 podle britské předlohy. Známé osobnosti v něm tančí s profesionály.|-|Moderuje i filmový festival v Karlových Varech.
+co|1|Jaký tvar má hrací plocha v soutěži AZ-kvíz?|Trojúhelník|Čtverec|Kruh|Hvězda|Vyhrává ten, kdo spojí svými políčky všechny tři strany. Pořad se vysílá od roku 1997.|AZ-kvíz|Má tři strany, které je potřeba spojit.
+kdy|2|Kdy se vysílal první Večerníček?|1965|1955|1975|1985|Stalo se to 2. ledna, zpočátku jen jednou týdně. Je to jeden z nejstarších pořadů pro děti v Evropě.|Večerníček|Bylo to v době, kdy začínali Beatles.
+kolik|2|Na kolik otázek musí hráč odpovědět, aby vyhrál v pořadu Chcete být milionářem?|15|10|12|20|Pořad vznikl v Británii v roce 1998. Pomoct může přítel na telefonu, publikum nebo padesát na padesát.|Chcete být milionářem?|Jsou to tři pětice.
+kde|2|Kde stojí pevnost ze soutěže Klíče od pevnosti Boyard?|V moři u Francie|V horách ve Skotsku|Na poušti v Egyptě|Na skále v Řecku|Stavěla se přes padesát let. Než byla v roce 1857 hotová, děla už měla dost dlouhý dostřel a pevnost nebyla potřeba.|Klíče od pevnosti Boyard|Dostaneš se tam jen lodí.
+kdo|2|Kdo propůjčil hlas Maxipsu Fíkovi?|Josef Dvořák|Vlastimil Brodský|Petr Haničinec|František Filipovský|Mluvícího psa z Kynšperka vymyslel Rudolf Čechura a nakreslil Jiří Šalamoun.|Maxipes Fík|Herec hrál i vodníka ve filmu Jak utopit dr. Mráčka.
+slovo|2|Čím láká Bob Bobka z postele, když se mu nechce vstávat?|Ranní rozcvičkou|Mrkví|Vůní kávy|Studenou sprchou|Tahle dvojice bydlí v klobouku. Bob cvičí rád, Bobek by radši spal.|Bob a Bobek – králíci z klobouku|Je to raz, dva, tři, čtyři.
+rada|2|Seřaď od nejstaršího|Večerníčky podle začátku vysílání|O loupežníku Rumcajsovi=1967|Krkonošské pohádky=1974|Příběhy včelích medvídků=1984|Krysáci=2008
+
+## komiks | Komiksoví hrdinové
+nazev 3: Garfield; Asterix; Lucky Luke; Želvy Ninja; Batman
+creator: Šmoulové; Čtyřlístek; Rychlé šípy; Mickey Mouse
+kdo|1|Kdo se skrývá za Supermanem, když si nasadí brýle?|Clark Kent|Bruce Wayne|Peter Parker|Tony Stark|Pracuje jako novinář ve městě Metropolis. Bruce Wayne je Batman a Peter Parker Spider-Man.|Superman|Povoláním je novinář.
+kde|1|Ve kterém městě bojuje se zločinem Batman?|V Gothamu|V Metropolisu|V New Yorku|Ve Springfieldu|Když ho policie potřebuje, rozsvítí na nebi znak netopýra.|Batman|Název města začíná na G.
+jak|1|Jak získal své schopnosti Spider-Man?|Kousl ho pavouk|Narodil se tak|Vypil lektvar|Zasáhl ho blesk|Student Peter Parker od té doby leze po zdech a vystřeluje pavučiny.|filmy/Spider-Man|Napoví to jeho jméno.
+proc|1|Proč Obelix nesmí pít kouzelný lektvar?|Spadl do něj jako malý|Je na něj alergický|Nechutná mu|Usnul by po něm|Účinek mu zůstal napořád. Nosí proto na zádech menhiry a poráží Římany i bez doušku.|Obelix|Stalo se mu to, když byl ještě malý kluk.
+kolik|1|Kolik chlapců tvoří klub Rychlé šípy?|Pět|Tři|Čtyři|Sedm|Mirek Dušín, Jarka Metelka, Jindra Hojer, Červenáček a Rychlonožka.|Rychlé šípy|Stejně jako prstů na ruce.
+co|1|Jakou barvu má Hulk, když se rozzlobí?|Zelenou|Modrou|Fialovou|Žlutou|V prvním sešitu z roku 1962 byl ještě šedý. Tiskárně se ale ta barva nedařila, a tak ji kreslíři hned změnili.|-|Má barvu trávy.
+slovo|1|Jak se říká japonskému komiksu?|Manga|Haiku|Origami|Ikebana|Čte se odzadu dopředu a zprava doleva. Kreslenému filmu se říká anime.|-|Slovo má dvě slabiky a začíná na M.
+kdo|2|Kterého hrdinu si vymysleli autoři jako prvního?|Supermana|Spider-Mana|Batmana|Iron Mana|Poprvé vyšel v roce 1938. Zachovalý sešit se prodává za miliony dolarů.|Superman|Pochází z planety Krypton.
+co|2|Čím útočí pokémon Pikachu?|Elektřinou|Ohněm|Vodou|Jedem|Náboj střádá v červených tvářích. Je to maskot celé značky, která vznikla v roce 1996.|Pikachu|Stejná síla je i v blesku.
+kde|2|Kde bydlí parta z časopisu Čtyřlístek?|V Třeskoprskách|Ve Stínadlech|V Řáholci|V Kocourkově|Vesnice leží v kraji pod Bezdězem. Příběhy vycházejí od roku 1969.|Čtyřlístek|Název obce zní, jako když něco vybuchne.
+dvojice|2|Která dvojice hrdiny a nepřítele k sobě patří?|Batman a Joker|Superman a Gargamel|Asterix a Thanos|Garfield a Lex Luthor|Gargamel loví Šmouly, Lex Luthor je nepřítel Supermana a Thanos bojuje s Avengers.|-|Nepřítel má zelené vlasy a šílený úsměv.
+kdo|2|Který komiksový kocour miluje lasagne a nesnáší pondělí?|Garfield|Azrael|Silvestr|Tom|Zrzavého lenocha kreslil Jim Davis od roku 1978. Azrael patří Gargamelovi ze Šmoulů.|Garfield|Je zrzavý a tlustý.
+rada|2|Seřaď od nejstaršího|Hrdinové podle roku vzniku|Mickey Mouse=1928|Šmoulové=1958|Želvy Ninja=1984|Pokémon=1996
+
+## herci | Herci a herečky
+nazev: Jim Carrey; Jean Belmondo; Audrey Hepburnová; Jiřina Bohdalová; Emma Watsonová; Harrison Ford
+co|1|Kterou postavu proslavil Rowan Atkinson?|Mr. Beana|Doktora House|Sherlocka|Alfa|Vystudoval elektrotechniku. Jeho popleta v televizi skoro nemluví.|Rowan Atkinson|Jezdí v malém autě a má plyšového medvídka.
+co|1|Co patří k tulákovi, kterého hrál Charlie Chaplin?|Buřinka a hůlka|Dýmka a lupa|Klobouk a lano|Meč a štít|Hrál ho v němých filmech od roku 1914. Knírek si lepil.|Charlie Chaplin|Jedno je na hlavu a druhé do ruky.
+kdo|1|Kdo hraje ve filmu Harryho Pottera?|Daniel Radcliffe|Rupert Grint|Tom Felton|Robert Pattinson|Vybrali ho v jedenácti letech. Rupert Grint hraje Rona a Tom Felton Malfoye.|Daniel Radcliffe|Křestní jméno má Daniel.
+kdo|1|Kdo hrál císaře i pekaře ve slavné české dvojroli?|Jan Werich|Oldřich Nový|Vlasta Burian|Rudolf Hrušínský|Rudolf II. a pekař Matěj si v komedii z roku 1951 vymění místa.|-|S Voskovcem tvořil dvojici V a W.
+slovo|1|Komu se říkalo král komiků?|Vlastovi Burianovi|Janu Werichovi|Oldřichu Novému|Vladimíru Menšíkovi|Měl vlastní divadlo a zahrál si i v komedii U pokladny stál.|-|Hrál ve filmech Anton Špelec, ostrostřelec a Lelíček ve službách Sherlocka Holmese.
+kde|1|Kterému americkému státu velel jako guvernér Arnold Schwarzenegger?|Kalifornii|Texasu|Floridě|Nevadě|V úřadu byl v letech 2003 až 2011. Předtím byl sedmkrát nejlepším kulturistou světa Mr. Olympia.|Arnold Schwarzenegger|Leží tam Hollywood.
+kdo|2|Kdo hrál Jamese Bonda v prvním filmu Dr. No?|Sean Connery|Roger Moore|Pierce Brosnan|Daniel Craig|Skotský herec si agenta 007 zahrál celkem sedmkrát. Roger Moore nastoupil až v roce 1973.|Sean Connery|Byl to Skot.
+nej|2|Která herečka dostala nejvíc Oscarů za herecký výkon?|Katharine Hepburnová|Meryl Streepová|Marilyn Monroe|Audrey Hepburnová|Má čtyři a na předávání si pro ně nikdy nepřišla. Meryl Streepová má tři.|Katharine Hepburnová|Má stejné příjmení jako jiná slavná herečka.
+slovo|2|Jak se vlastním jménem jmenovala Marilyn Monroe?|Norma Jeane|Mary Ann|Betty Lou|Rose Marie|Umělecké jméno Monroe si vzala po matce za svobodna. Zemřela v 36 letech.|Marilyn Monroe|Píseň Eltona Johna začíná sbohem právě tomuto jménu.
+dvojice|2|Která dvojice herce a role k sobě patří?|Harrison Ford a Indiana Jones|Tom Hanks a Rambo|Bruce Willis a Rocky|Johnny Depp a Terminátor|Ramba i Rockyho hrál Sylvester Stallone, Terminátora Arnold Schwarzenegger.|Harrison Ford|Role patří archeologovi s bičem.
+jak|2|Jak natáčí nebezpečné scény Jackie Chan?|Většinou je hraje sám|Vždy je hraje jeho bratr|Kreslí je počítač|Natáčí je s loutkou|Zlomil si při nich nos, kotník i lebku. Nepovedené pokusy pouští během závěrečných titulků.|-|Zlomil si při tom už hodně kostí.
+co|2|Který večerníček namluvila Jiřina Bohdalová?|Rákosníček|Pat a Mat|O krtkovi|Maxipes Fík|Malý vodní skřítek opravuje hvězdy v rybníku Brčálníku.|Jiřina Bohdalová|Hlavní postava žije v rybníku.
+rada|2|Seřaď od nejstaršího|Herci podle roku narození|Charlie Chaplin=1889|Marilyn Monroe=1926|Johnny Depp=1963|Emma Watsonová=1990
