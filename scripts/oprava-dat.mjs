@@ -40,7 +40,8 @@ const FIXES = {
     },
     umeni: { Q321303: { f: { y: 1500 } }, Q1572966: NO_QUESTION, Q298920: { n: 'Charles Schulz' }, Q128910: { f: { cm: [460, 880], m2: 40.5 } } },
     film: {
-        Q984022: { f: { born: 1899 } }, Q102438: { f: { len: 152 } }, Q131074: { f: { len: 201 } }, Q39071378: { n: 'Bluey' }, Q3013: { n: 'iCarly' }
+        Q984022: { f: { born: 1899 } }, Q102438: { f: { len: 152 } }, Q131074: { f: { len: 201 } }, Q39071378: { n: 'Bluey' }, Q3013: { n: 'iCarly' },
+        Q213326: { d: 'americký animovaný film z roku 2004' }
     },
     historie: { Q6050: NO_QUESTION, Q156502: 'KNOWN', Q456174: 'KNOWN' },
     architektura: { Q170123: { d: 'kostel v Berlíně, Německo' }, Q736587: { d: 'katedrála v Petrohradě' } },

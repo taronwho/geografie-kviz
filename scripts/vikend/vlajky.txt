@@ -44,12 +44,13 @@ rada|2|Seřaď od největšího státu|Asijské státy podle rozlohy|Čína@vlaj
 nazev 2: znak/Chorvatsko; znak/Slovinsko; znak/Vatikán; znak/Maďarsko
 co|1|Co je ve velkém státním znaku Česka za Moravu?|Šachovaná orlice|Dvouocasý lev|Černý medvěd|Zlatý kříž|Čechy zastupuje lev a Slezsko černá orlice. Lev je ve znaku dvakrát.|znak/Česko|Má křídla a na peří červené a bílé čtverečky.
 co|1|Které zvíře je ve státním znaku Ruska?|Dvouhlavý orel|Medvěd|Lev|Vlk|Převzal ho car Ivan III. od Byzance. Medvěd je symbolem země jen neoficiálně.|znak/Rusko|Dívá se na obě strany.
-dvojice|1|Která dvě zvířata drží štít ve znaku Austrálie?|Klokan a emu|Koala a ptakopysk|Vombat a papoušek|Krokodýl a pes dingo|Podle oblíbeného výkladu proto, že obě špatně chodí dozadu, a země tak jde jen vpřed.|vlajka/Austrálie|Jedno skáče a druhé je pták, který nelétá.
+proc|1|Proč podle oblíbeného výkladu drží znak Austrálie klokan a emu?|Skoro neumějí couvat|Jsou velmi chytří|Běhají nejrychleji|Nikdy nespí|Země s nimi tak jde jen vpřed. Ve volné přírodě obě zvířata jinde než v Austrálii a okolí nežijí.|vlajka/Austrálie|Země se má dívat jen dopředu.
 co|1|Který pták je ve znaku Spojených států?|Orel bělohlavý|Sokol|Krocan|Sova|V pařátech drží olivovou ratolest a třináct šípů. Zemi zastupuje od roku 1782.|znak/Spojené státy americké|Hlavu má bílou, i když není starý.
 co|1|Co je uprostřed slovenského znaku?|Dvojitý kříž|Dvouocasý lev|Orel|Koruna|Stojí na prostředním ze tří vrchů. Ty znamenají Tatry, Fatru a Matru, která dnes leží v Maďarsku.|znak/Slovensko|Má dvě příčná ramena.
 co|2|Co drží v zobáku orel na znaku Mexika?|Hada|Rybu|Ratolest|Prsten|Podle pověsti měli Aztékové postavit město tam, kde takového orla uvidí sedět na kaktusu.|znak/Mexiko|Plazí se.
 dvojice|2|Která rostlina je symbolem Skotska?|Bodlák|Růže|Trojlístek|Pórek|Podle pověsti na něj šlápl bosý vetřelec a křikem prozradil noční útok. Růže patří Anglii, trojlístek Irsku a pórek Walesu.|regiony/Skotsko|Píchá.
 co|2|Který hudební nástroj má ve znaku Irsko?|Harfu|Dudy|Housle|Flétnu|Je i na irských eurových mincích. V logu ho má pivo Guinness, jen zrcadlově otočený.|vlajka/Irsko|Má spoustu strun a hraje se na něj prsty.
+vetrelec|2|Která z těchto zemí nemá ve státním znaku lva?|Polsko|Česko|Finsko|Bulharsko|Polsko má ve znaku bílou orlici se zlatou korunou. Finský i bulharský lev je zlatý, český stříbrný.|znak/Polsko|Má v něm bílého dravce.
 slovo|2|V jakém jazyce je heslo ve znaku Spojeného království?|Ve francouzštině|V latině|V angličtině|Ve velštině|Dieu et mon droit znamená Bůh a mé právo. Angličtí králové kdysi mluvili jazykem Normanů.|znak/Spojené království|Mluvil jím i Vilém Dobyvatel.
 rada|2|Seřaď od nejstaršího|Podle toho, kdy vznikl samostatný stát|Spojené státy@vlajka/Spojené státy americké=1776|Finsko@vlajka/Finsko=1917|Indie@vlajka/Indie=1947|Slovensko@vlajka/Slovensko=1993
 

@@ -475,7 +475,7 @@
             const canLogin = Boolean(ctx.Auth && ctx.Auth.isConfigured() && ctx.Social) && !user;
             ctx.appContent.innerHTML = W.resultHtml({
                 friday: attempt.day, title: w.title, okruh: w.okruh.label, topic: running && running.topic === w.topic ? w.topic : '', topicTitle: w.topicTitle, summary, xp: attempt.xp,
-                guest: !ranking, canLogin, closed: summary.answered < W.QUESTIONS, pending,
+                guest: !ranking, canLogin, closed: summary.answered < W.QUESTIONS, pending, over: !running || running.friday !== attempt.day,
                 ranking: ranking ? { tab: view.tab, board: view.board, friends: view.friends } : null, rank: attempt.rank || null,
                 answers: hasAnswers(attempt), next: (cls) => ctx.nextGameButton('weekend-quiz', cls)
             }, ctx.helpers());

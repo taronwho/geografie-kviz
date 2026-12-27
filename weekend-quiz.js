@@ -286,8 +286,9 @@
 
     // Výsledek: stejná karta jako u Kvízu dne (daily-quiz.js cardHtml: místo, mřížka s Mými odpověďmi, XP), navíc okruh zlatě a obrázek
     // víkendu v rohu, pod ní sdílení, trénink tématu, pořadí (přihlášený) nebo pozvánka k přihlášení (host) a dole Domů a další hra dne.
-    // answers = zařízení má odpovědi po otázkách, next(cls) = tlačítko další hry dne, rank = poslední známé místo
-    const resultHtml = ({ friday, title, okruh, topic = '', topicTitle = '', summary, xp = null, guest = false, canLogin = false, ranking = null, rank = null, closed = false, pending = false, answers = false, next = null }, h) => {
+    // answers = zařízení má odpovědi po otázkách, next(cls) = tlačítko další hry dne, rank = poslední známé místo, over = víkend už
+    // skončil (neodeslané odpovědi server nevezme)
+    const resultHtml = ({ friday, title, okruh, topic = '', topicTitle = '', summary, xp = null, guest = false, canLogin = false, ranking = null, rank = null, closed = false, pending = false, over = false, answers = false, next = null }, h) => {
         const board = ranking ? ranking.board : false;
         const place = !ranking ? null : board && board.me ? { rank: board.me.rank, total: board.total, gap: DailyQuiz.gapText(board, 'Vedeš pořadí víkendu') } : board === null || board === undefined ? (rank && rank.rank ? rank : {}) : null;
         const login = guest && canLogin;
@@ -297,7 +298,7 @@
                 <div class="relative shrink-0">${DailyQuiz.cardHtml({
         kind: 'weekend', title: `Víkendový kvíz · ${rangeOf(friday)}`, summary, place, answers: answers ? 'vikend-answers' : '', badge: art('vikend', 'absolute right-3 top-3 h-11 w-11 short:h-9 short:w-9'),
         sub: `<p data-weekend-okruh class="mt-0.5 text-base font-black leading-tight text-gold-300 short:text-sm">${esc(okruh)}</p><span class="sr-only">${esc(title)}</span>`,
-        note: closed ? 'Kvíz nebyl dohraný, počítá se, jak stál.' : pending ? 'Výsledek čeká na odeslání, zkusím to znovu.' : '', xp: xp && h.xpLine ? h.xpLine(xp) : ''
+        note: closed ? 'Kvíz nebyl dohraný, počítá se, jak stál.' : pending && over ? 'Víkend už skončil. Do pořadí se počítají jen odpovědi odeslané do neděle 24:00.' : pending ? 'Výsledek čeká na odeslání, zkusím to znovu.' : '', xp: xp && h.xpLine ? h.xpLine(xp) : ''
     })}</div>
                 <div class="grid grid-cols-2 gap-2">
                     <button type="button" data-action="vikend-share" class="${SECONDARY}${topic ? '' : ' col-span-2'}"><i data-lucide="share-2" class="h-4 w-4 shrink-0"></i> Sdílet výsledek</button>
