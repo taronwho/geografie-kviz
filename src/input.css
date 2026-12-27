@@ -1727,10 +1727,9 @@ html.kb-typing .taj-form { position: sticky; top: 0; z-index: 10; margin: 0 -0.7
 }
 
 /* ===== Řetězovka: Mudrlantova kovárna (chain-ui.js, chain-vysledek-ui.js, docs/sovicka/142-retezovka-vzhled.md) =====
-   Řetěz je sedm stejně velkých článků zepředu (SVG ret-ring: obrys, tělo, stín, lesk) a mezi nimi krátké spojky z boku. Stav článku:
-   ret-done zlatý s ikonou druhu věci, ret-rescued tyrkysový se štítem, ret-broken prasklý s křížkem, ret-current rozžhavený s číslem,
-   ret-todo tmavé železo s číslem, ret-zbyva (jen výsledek) článek, na který už nedošlo, ret-trial-right a ret-trial-wrong ocelový článek
-   dohraný nanečisto. Pohyb jen transform a opacity. */
+   Řetěz sedmi článků (ret-rada) je z malovaných obrázků icons/retez provlečených do sebe, stav obarví filtr (ret-oko-<stav>). Jeden
+   článek u řádků cesty a pravidel (ret-clanek) je SVG ret-ring zepředu s ikonou uvnitř: ret-done zlatý, ret-rescued tyrkysový se štítem,
+   ret-broken prasklý s křížkem, ret-current rozžhavený, ret-zbyva článek, na který už nedošlo. Pohyb jen transform a opacity. */
 /* clip: záře článku přesahuje panel, ale nesmí ho jít posunout */
 .ret-kovarna { position: relative; isolation: isolate; overflow: hidden; overflow: clip; border-radius: 1.25rem; color: #fff4dc; background-color: #2a1712;
     background-image: radial-gradient(120% 90% at 50% 118%, rgb(255 122 32 / 0.42), rgb(255 122 32 / 0) 62%),
@@ -1739,8 +1738,16 @@ html.kb-typing .taj-form { position: sticky; top: 0; z-index: 10; margin: 0 -0.7
         repeating-linear-gradient(90deg, rgb(12 5 4 / 0.28) 0 2px, transparent 2px 42px),
         linear-gradient(180deg, #4a2a20, #33190f);
     box-shadow: 0 0 0 1.5px #c48f3c, 0 6px 14px -8px rgb(50 24 8 / 0.8); }
-/* Pás článků */
-.ret-rada { position: relative; display: flex; width: 100%; max-width: 26rem; margin: 0 auto; padding: 0; list-style: none; }
+/* Celý řetěz */
+.ret-rada { position: relative; display: block; width: 100%; max-width: 26rem; height: auto; margin: 0 auto; overflow: visible; }
+.ret-oko { transform-box: fill-box; transform-origin: center; }
+.ret-oko image { filter: drop-shadow(0 1px 1px rgb(20 8 4 / 0.6)); }
+.ret-oko-rescued image { filter: hue-rotate(118deg) saturate(0.85) brightness(1.05) drop-shadow(0 1px 1px rgb(20 8 4 / 0.6)); }
+.ret-oko-current image { filter: hue-rotate(-18deg) saturate(1.9) brightness(1.12) drop-shadow(0 0 2.5px rgb(255 150 50 / 0.95)); }
+.ret-oko-todo image { filter: grayscale(1) brightness(0.62) contrast(1.05) drop-shadow(0 1px 1px rgb(20 8 4 / 0.6)); }
+.ret-oko-trial-right image { filter: grayscale(1) sepia(0.35) hue-rotate(170deg) saturate(1.3) brightness(1.15) drop-shadow(0 1px 1px rgb(20 8 4 / 0.6)); }
+.ret-oko-trial-wrong image { filter: grayscale(1) sepia(0.35) hue-rotate(170deg) brightness(0.85) drop-shadow(0 1px 1px rgb(20 8 4 / 0.6)); }
+/* Jeden článek s ikonou uvnitř */
 .ret-clanek { position: relative; display: block; min-width: 0; flex: 1 1 0%; aspect-ratio: 52 / 42; -webkit-tap-highlight-color: transparent; }
 .ret-ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .ret-ring path { stroke-linecap: round; stroke-linejoin: round; fill: none; }
@@ -1756,14 +1763,6 @@ html.kb-typing .taj-form { position: sticky; top: 0; z-index: 10; margin: 0 -0.7
 .ret-rescued { --ret-obrys: #06302e; --ret-telo: #2fb8a6; --ret-stin: #0f766e; --ret-lesk: #d5fff6; --ret-stred: #ecfdf8; --ret-znak: #0f5a54; }
 .ret-broken { --ret-obrys: #4a1420; --ret-telo: #e08a3a; --ret-stin: #a4501f; --ret-lesk: #ffe2b0; --ret-stred: transparent; --ret-znak: #ffb3bd; }
 .ret-current { --ret-obrys: #5c1408; --ret-telo: #ff8a2a; --ret-stin: #d9441a; --ret-lesk: #fff6c4; --ret-stred: #7a2410; --ret-znak: #fff6d6; }
-.ret-trial-right { --ret-obrys: #14202c; --ret-telo: #9db3c8; --ret-stin: #5d748d; --ret-lesk: #f4f9ff; --ret-stred: #eaf2fa; --ret-znak: #2a4058; }
-.ret-trial-wrong { --ret-obrys: #14202c; --ret-telo: #7c91a7; --ret-stin: #4c6077; --ret-lesk: #d6e2ee; --ret-stred: #2a1418; --ret-znak: #ffb3bd; }
-.ret-todo { --ret-obrys: #150c0a; --ret-telo: #6a6260; --ret-stin: #47403f; --ret-lesk: #948b88; --ret-stred: #241815; --ret-znak: #cfc4bd; }
-/* Spojka z boku mezi článkem a předchozím (první visí na skobě u kraje), barva podle článku, který k ní patří */
-.ret-rada > .ret-clanek::before { content: ''; position: absolute; z-index: 1; left: 0; top: 50%; width: 38%; height: 17%; transform: translate(-50%, -50%); border-radius: 999px;
-    background: linear-gradient(180deg, var(--ret-lesk) 0 18%, var(--ret-telo) 34% 66%, var(--ret-stin)); box-shadow: 0 0 0 1.4px var(--ret-obrys); }
-.ret-rada > .ret-clanek:first-child::before { display: none; }
-.ret-rada > .ret-broken::before { opacity: 0; }
 /* Rozžhavený článek na řadě: záře za ním (bez pohybu svítí stále) */
 .ret-current::after { content: ''; position: absolute; z-index: -1; inset: -45% -35%; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 170 60 / 0.75), rgb(255 110 30 / 0.28) 55%, rgb(255 110 30 / 0)); }
 .ret-stitek { position: absolute; z-index: 2; right: -1%; bottom: -8%; display: flex; width: 34%; aspect-ratio: 1; align-items: center; justify-content: center; border-radius: 999px; background: #0f766e; color: #fff; box-shadow: 0 0 0 1.5px #e6fffa; }
@@ -2033,23 +2032,19 @@ button.ret-krok-tlacitko:active { background: rgb(185 119 27 / 0.12); }
     .ret-mini > .ret-mini-ma { box-shadow: inset 0 0 0 2px #e3b04a; background: #4d3a14; }
 }
 @media (prefers-reduced-motion: no-preference) {
-    /* Správný článek se zacvakne: přiletí shora, dosedne a zahoří, spojka se zasune hned po něm */
-    .ret-novy .ret-ring, .ret-novy .ret-stred { animation: retZacvak 0.5s cubic-bezier(0.25, 1.4, 0.4, 1) both; }
-    .ret-rada > .ret-novy::before { animation: retSpojka 0.3s ease-out 0.24s both; }
-    .ret-novy::after { content: ''; position: absolute; z-index: 2; inset: -40% -30%; border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, rgb(255 246 196 / 0.95), rgb(255 196 84 / 0.5) 45%, rgb(255 196 84 / 0)); animation: retZaher 0.7s ease-out 0.2s both; }
-    .ret-current::after { animation: retZhnout 1.8s ease-in-out infinite; }
-    .ret-hra:not(.ret-hra-zkus) .ret-pas .ret-broken .ret-ring { animation: retPraskni 0.5s ease-out both; }
+    /* Správný článek se zacvakne: přiletí shora, dosedne a zaleskne se */
+    .ret-oko.ret-novy { animation: retZacvak 0.5s cubic-bezier(0.25, 1.4, 0.4, 1) both; }
+    .ret-oko-current, .ret-current::after { animation: retZhnout 1.8s ease-in-out infinite; }
+    .ret-hra:not(.ret-hra-zkus) .ret-pas .ret-oko-broken { animation: retPraskni 0.5s ease-out both; }
     .ret-plaketa-nova { animation: retPlaketa 0.4s cubic-bezier(0.2, 1.4, 0.4, 1) 0.25s both; }
     .ret-zprava { animation: retZprava 0.25s ease-out both; }
     .chain-shake { animation: chainShake 0.45s ease-in-out; }
-    .ret-rada-nacitani .ret-clanek { animation: retSklad 1.6s ease-in-out infinite; }
-    .ret-rada-nacitani [data-link="2"] { animation-delay: 0.12s; } .ret-rada-nacitani [data-link="3"] { animation-delay: 0.24s; } .ret-rada-nacitani [data-link="4"] { animation-delay: 0.36s; }
-    .ret-rada-nacitani [data-link="5"] { animation-delay: 0.48s; } .ret-rada-nacitani [data-link="6"] { animation-delay: 0.6s; } .ret-rada-nacitani [data-link="7"] { animation-delay: 0.72s; }
+    .ret-rada-nacitani .ret-oko { animation: retSklad 1.6s ease-in-out infinite; }
+    .ret-rada-nacitani :is([data-link="2"], [data-front="2"]) { animation-delay: 0.12s; } .ret-rada-nacitani :is([data-link="3"], [data-front="3"]) { animation-delay: 0.24s; } .ret-rada-nacitani :is([data-link="4"], [data-front="4"]) { animation-delay: 0.36s; }
+    .ret-rada-nacitani :is([data-link="5"], [data-front="5"]) { animation-delay: 0.48s; } .ret-rada-nacitani :is([data-link="6"], [data-front="6"]) { animation-delay: 0.6s; } .ret-rada-nacitani :is([data-link="7"], [data-front="7"]) { animation-delay: 0.72s; }
     .ret-vyhen { animation: retZhnout 3.2s ease-in-out infinite; }
 }
-@keyframes retZacvak { 0% { opacity: 0; transform: translateY(-1.1rem) scale(1.35) rotate(-14deg); } 60% { opacity: 1; transform: translateY(1px) scale(0.94) rotate(3deg); } 100% { opacity: 1; transform: none; } }
-@keyframes retSpojka { from { opacity: 0; transform: translate(-90%, -50%) scaleX(0.4); } to { opacity: 1; transform: translate(-50%, -50%); } }
-@keyframes retZaher { 0% { opacity: 0; transform: scale(0.4); } 35% { opacity: 1; } 100% { opacity: 0; transform: scale(1.25); } }
+@keyframes retZacvak { 0% { opacity: 0; transform: translateY(-9px) scale(1.4) rotate(-20deg); } 60% { opacity: 1; transform: translateY(1px) scale(0.94) rotate(3deg); } 100% { opacity: 1; transform: none; } }
 @keyframes retZhnout { 0%, 100% { opacity: 1; } 50% { opacity: 0.62; } }
 @keyframes retPraskni { 0% { transform: scale(0.9); } 25% { transform: translateX(-2px) rotate(-7deg) scale(1.12); } 50% { transform: translateX(2px) rotate(5deg); } 100% { transform: none; } }
 @keyframes retPlaketa { 0% { transform: scale(1); } 45% { transform: scale(1.16); } 100% { transform: none; } }
@@ -6220,6 +6215,10 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 }
 .hadej-note[data-hadej-last].hadej-tone-no::after, .hadej-note[data-hadej-last].hadej-tone-miss::after { background-image: url(icons/hadej/pecet-cervena.webp); }
 .hadej-note[data-hadej-last].hadej-tone-word::after { background-image: url(icons/hadej/pecet-zlata.webp); }
+/* Odpověď se nepřekrývá s pečetí vpravo dole */
+[data-hadej-game="hadej-co"] > .hadej-note[data-hadej-last]:not(.hadej-tone-start) p + p { padding-right: 2.2rem; }
+/* Co vyplynulo vyloučením (Takže jsem jídlo nebo pití.): zelená věta i pod červeným Ne, papír je světlý i v tmavém režimu */
+[data-hadej-game="hadej-co"] .hadej-note[data-hadej-last] p + p.hadej-news { margin-top: 0.15rem; font-size: 15px; font-weight: 900; line-height: 1.2; color: #065f46; }
 [data-hadej-game="hadej-kde"] .hadej-note[data-hadej-last].hadej-tone-miss::after { content: none; }
 
 /* --- Korková nástěnka se stopami (co) --- */

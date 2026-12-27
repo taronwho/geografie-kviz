@@ -6,7 +6,7 @@ Navíc jde po přetržení řetěz dohrát nanečisto.
 
 ### Co vadilo dřív
 
-- Ze sedmi článků byly vidět čtyři, sudé byly jen tenké spojky, a začátek cesty se schoval za tři tečky.
+- U řetězu nebylo napsané, na kolikátém článku hráč je, a začátek cesty se schoval za tři tečky.
 - Jméno předmětu bylo na obrazovce třikrát, otázka až pod fotkou a přes fotku šel vodoznak.
 - Po chybě možnosti zmizely, takže nebylo vidět, co hráč zvolil a co bylo správně.
 - Výsledek ukázal jen názvy, ne čím spolu věci souvisejí. Úvod měl pět odstavců pravidel.
@@ -16,9 +16,12 @@ Navíc jde po přetržení řetěz dohrát nanečisto.
 - **Úvod:** tmavá zeď kovárny, sova za kovadlinou, žhavý článek, datum, série a řetěz sedmi článků s dnešním stavem. Pod tím tři krátké řádky
   pravidel, jedno hlavní tlačítko (Začít řetěz, Hrát dál, Ukázat výsledek), Cvičná řetězovka a Minulé dny. Ukáže se před první hrou,
   potom vede na něj otazník vpravo dole ve hře. V cvičné hře a v archivu otevře otazník jen okno Jak se hraje.
-- **Hra:** nahoře „Článek 3 ze 7 · za 3 body“, body celkem a řetěz sedmi stejně velkých článků, celý na šířku displeje i na 360 px. Hotový článek
-  je zlatý s ikonou druhu věci, zachráněný tyrkysový se štítem, aktuální rozžhavený, zbylé jsou tmavé železo s číslem. Ikona se ukáže až
-  u hotového článku, ať nenapoví. Klepnutí na řetěz otevře okno Cesta řetězu od začátku.
+- **Hra:** nahoře „Článek 3 ze 7 · za 3 body“, body celkem a řetěz, celý na šířku displeje i na 360 px. Hotový článek je zlatý, zachráněný tyrkysový,
+  aktuální rozžhavený, zbylé jsou z tmavého železa. Klepnutí na řetěz otevře okno Cesta řetězu od začátku.
+- **Řetěz je malovaný a provlečený.** V první verzi tohoto oddílu ho nahradilo sedm kreslených článků s ikonou nebo číslem. Uživatel to ještě
+  týž den odmítl („Ty jsi dal pryč ten hezky řetěz to nechci“), proto se vrátil dřívější zlatý řetěz: čtyři články čelem a tři bokem
+  (`celem.webp`, `bokem.webp`), bližší polovina čelního článku leží přes boční. Při dalších úpravách vzhledu zůstává. Číslo článku je
+  v nadpisu nad řetězem.
 - Karta otázky: „Jdeme od“, jméno a malá fotka (bez fotky zlatá destička s ikonou druhu), hned pod tím otázka. Jméno je mimo otázku jen jednou.
   Přes fotku ani otázku nic neleží, zdroj fotky je malé „i“ v rohu. Krátký úvod z Wikipedie je pod tlačítkem s knížkou v okně.
 - Pod čtyřmi možnostmi je jedna řádka, jak je na tom Záchrana.
@@ -32,7 +35,7 @@ Navíc jde po přetržení řetěz dohrát nanečisto.
   s předchozí (starší řetězy bez vět mají otázku), a jak článek dopadl. Věci za místem přetržení jsou vidět jako dřív, jen šedé a čárkovaně.
   Stránka se posouvá, tlačítka Cvičná řetězovka (v archivu Archiv) a Zpět domů drží dole.
 - **Okno článku:** odkud, otázka, čtyři možnosti vyznačené stejně jako ve hře, věta o spojení a jak to dopadlo. **Pořadí dne** má u hráčů malý
-  řetěz s počtem článků. **Obrázek ke sdílení** má místo čtverců nakreslený řetěz (`share-card.js`, pole `links`).
+  řetěz s počtem článků. **Obrázek ke sdílení** má místo čtverců stejný malovaný řetěz (`share-card.js`, pole `links`, odstíny v `LINK_TINT`).
 
 ### Dohrání nanečisto
 
@@ -55,8 +58,11 @@ Rozhodnutí uživatele 27. 12. 2026: po přetržení se hra zeptá „Chceš doh
 
 - `chain-ui.js` (úvod, skládání, hra) a `chain-vysledek-ui.js` (výsledek, okna, pořadí), vzor `create(ctx)`, jen HTML. V `chain.js` zůstala
   logika a ovladač. Načítají se před `chain.js`.
-- Vzhled: `src/input.css`, oddíl „Řetězovka: Mudrlantova kovárna“, třídy `ret-*`, barvy v proměnných `--ret-*`. Články a kovadlina jsou SVG
-  v kódu, obrázky jsou jen hotové `icons/retez/celem.webp`, `prasknuty.webp` a sovy.
+- Vzhled: `src/input.css`, oddíl „Řetězovka: Mudrlantova kovárna“, třídy `ret-*`, barvy v proměnných `--ret-*`. Řetěz skládá `stripHtml` v `chain-ui.js`
+  z obrázků `icons/retez/celem.webp`, `bokem.webp`, `prasknuty.webp` a `bokem-prasknuty.webp` (vyrábí je `scripts/chain-links.py`), odstíny stavů
+  dělají filtry `.ret-oko-*`. Prasklý článek je stejně velký a provlečený jako ostatní (hlášení hráče 27. 12. 2026, dřív byl menší a jen položený
+  přes řetěz): velký má lom vpravo, tenký z boku je přelomený uprostřed. Kreslené články (`linkHtml`)
+  zůstaly jen v řádcích cesty, výsledku a pravidel, kovadlina je SVG v kódu.
 - `fitCard` v `chain.js`: když se dlouhá zpráva s dlouhou otázkou nevejde, karta zmenší písmo (`ret-tesno`, `ret-tesno-2`). Nic se neořezává.
 - Pohyb: zacvaknutí článku, spojka, záře a prasknutí jen přes `transform` a `opacity`. S omezeným pohybem se stav jen ukáže.
 - Dohraný řetěz se zapíše a odešle hned po poslední odpovědi, i když hráč výsledek neotevře (`closeOut`, jen jednou za pokus).
@@ -65,5 +71,5 @@ Rozhodnutí uživatele 27. 12. 2026: po přetržení se hra zeptá „Chceš doh
 
 `tests/chain.test.js` (stavba obrazovek, texty, vyznačení možností, výsledek), `tests/chain-nanecisto.test.js` (platný pokus se jen čte, do
 uloženého stavu se zkouška nedostane, obrazovky), `tests/e2e-chain.test.js` (celá hra na 360×640 a 390×780, světle
-i tmavě: sedm stejných článků na displeji, čtyři možnosti po odpovědi, nic přes otázku, hlavní tlačítka výsledku vidět hned i po
+i tmavě: sedm malovaných provlečených článků na displeji, čtyři možnosti po odpovědi, nic přes otázku, hlavní tlačítka výsledku vidět hned i po
 doposunutí, dohrání nanečisto nezmění nic v zařízení a na server nejde druhý zápis), `tests/e2e-archiv.test.js` (řetěz minulého dne).
