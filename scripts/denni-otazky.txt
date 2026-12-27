@@ -5,6 +5,7 @@
 // (Land Rover jako značka 1948, jako firma 1978). Sestaví: node scripts/build-denni-zname.js
 # literatura
 creator: Maryša|Locika|O perníkové chaloupce|Brémští muzikanti|Ošklivé káčátko|Rampelník|Děti z Bullerbynu|Povídání o pejskovi a kočičce|Statečný krejčík|Naši furianti|Dobytí severního pólu|Záskok|Ze života hmyzu|Posel z Liptákova|Vyšetřování ztráty třídní knihy|Dlouhý, Široký a Krátkozraký|Švestka|Vražda v salonním coupé|Těžká Barbora|Sůl nad zlato|Hospoda Na mýtince|Dlouhý, Široký a Bystrozraký|Blaník|Čert a Káča|Princ Bajaja|Ivánku, kamaráde, můžeš mluvit?|Hrdý Budžes|České nebe|Akt|Osel a stín|Odcházení|Loupežník|Kat a blázen|Cimrman v říši hudby|Němý Bobeš|Afrika|Lijavec|Fimfárum|Pták Ohnivák a liška Ryška
+origin: Brémští muzikanti|Děti z Bullerbynu|O perníkové chaloupce|Ošklivé káčátko|Pohádky bratří Grimmů|O Koblížkovi|Statečný krejčík|Rampelník|Locika
 # film
 creator: Simpsonovi|Griffinovi|Mr. Bean|O krtkovi|Návštěvníci|Nemocnice na kraji města|Žena za pultem|Muž na radnici|Okres na severu|Inženýrská odysea|O loupežníku Rumcajsovi|Lucie, postrach ulice|Křeček v noční košili|Taková normální rodinka|Mickey Mouse|Hulk|X-Men|Asterix|Šmoulové|Tintinova dobrodružství|Říkání o víle Amálce|Čtyřlístek|Rychlé šípy|Mirek Dušín|O hajném Robátkovi a jelenu Větrníkovi|Mach a Šebestová|Kubula a Kuba Kubikula
 host: Chcete být milionářem?|Kufr|Riskuj!|Uvolněte se, prosím|Toulavá kamera|Tvoje tvář má známý hlas|Peče celá země|VyVolení
@@ -14,6 +15,7 @@ host: Letní olympijské hry 1896|Letní olympijské hry 1936|Letní olympijské
 # mytologie
 myth: Zeus|Athéna|Afrodíté|Poseidón|Hádés|Héra|Héraklés|Medúsa|Pegas|Kentaur|Kerberos|Kyklop|Mínótauros|Venuše|Mars|Merkur|Romulus a Remus|Noemova archa|Valkýra|Valhalla|Ásgard|Mjölnir|Anch|Leprikón|Vodník|Polednice
 founder: Jezuité|Scientologie
+feast: Barbora z Nikomédie|Svatá Lucie|Svatí Cyril a Metoděj|Svatý Jiří|Svatý Josef|Svatý Mikuláš|Svatý Patrik|Svatý Štěpán|Jan Křtitel
 # umeni
 style: Mona Lisa|Poslední večeře|David|Stvoření Adama|Pieta|Athénská škola|Primavera|Dívka s perlou|Noční hlídka|Svoboda vede lid na barikády|Lekníny|Dáma se slunečníkem|Bar ve Folies Bergère
 # architektura
@@ -24,6 +26,7 @@ formula: Voda|Oxid uhličitý|Oxid uhelnatý|Ozon|Kyselina sírová|Kyselina dus
 formula: Zlato|Stříbro|Měď|Síra|Rtuť|Křemen|Halit
 group: Žula|Čedič|Pískovec|Vápenec|Mramor|Rula
 # fyzika
+unit: Délka|Hmotnost|Objem|Obsah|Teplota|Rychlost|Síla|Energie|Práce|Teplo|Výkon|Tlak|Frekvence|Elektrický proud|Elektrické napětí|Elektrický odpor|Elektrický výkon|Elektrický náboj|Hustota|Atmosférický tlak|Kinetická energie|Potenciální energie|Vlnová délka|Průměr
 bez desetiletí: Lego|Čárový kód|Kontaktní čočka|V-2
 # technika
 bez desetiletí: Audi|Land Rover|Jaguar Cars|Mitsubishi Motors|Rolls-Royce Motor Cars|Velorex|Kia|AvtoVAZ|Suzuki|Airbus|Air Force One|Lockheed Martin|BlackBerry|Netflix|Microsoft Office|Oracle|SAP|ČKD|Motorola|Samsung|HyperText Markup Language|Unix

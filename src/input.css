@@ -5531,6 +5531,7 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .hadej-hero { display: block; width: calc(100% + 1.5rem); max-width: none; height: 7rem; margin: -0.75rem -0.75rem 0.625rem; object-fit: cover; object-position: 50% 38%; }
 .hadej-hero-kde { object-position: 50% 46%; }
 @media (max-height: 770px) { .hadej-hero { display: none; } }
+.nav-on [data-hadej="done"] .hadej-clues, .nav-on [data-hadej="done"] .hadej-hints { min-height: 5.5rem; }
 /* Úvod nebo závěr se s lištou nevejde (app.js placeBar): ustoupí obrázek, mezery a drobná poznámka, lišta zůstává (oddíl 129) */
 .s-listou-tesno .hadej-hero { height: 5.25rem; }
 .s-listou-tesno .uvod-drobne { display: none; }

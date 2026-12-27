@@ -3720,7 +3720,7 @@
     // Ukáže nebo schová lištu podle obrazovky (barShown). Mimo hlavní obrazovky navíc platí, že lišta nesmí způsobit posouvání:
     // když se obrazovka (výsledek, úvod režimu) bez lišty vejde a s lištou by se o výšku lišty nevešla, lišta se neukáže
     // (na nízkém displeji; zpět vede šipka v hlavičce). Obrazovky, které se posouvají tak jako tak (dlouhé seznamy), lištu mají.
-    const KEEP_BAR = '[data-hadej="intro"], [data-hadej="done"], [data-mapa-hra="intro"], [data-mapa-hra="done"]';
+    const KEEP_BAR = '[data-hadej="intro"], [data-mapa-hra="intro"], [data-mapa-hra="done"]';
     const isMapTrip = () => screen === 'round' && mode === 'practice' && pool.kind === 'map' && Boolean(pool.trip);
     const placeBar = () => {
         const nav = document.getElementById('app-nav');
@@ -3742,8 +3742,9 @@
             root.classList.remove('s-listou-tesno');
             if (over() > 1) root.classList.add('s-listou-tesno');
         } else if (show && screen !== 'home') {
+            // Výsledek hádanky (Hádej): seznam nápověd nebo stop má s lištou nejmenší výšku (nav-on v src/input.css), jinak lišta ustoupí jemu
             const extra = over();
-            if (extra > 1 && extra <= nav.offsetHeight + 1) { show = false; set(false); }
+            if (extra > 1 && (extra <= nav.offsetHeight + 1 || (root && root.matches('[data-hadej="done"]')))) { show = false; set(false); }
         }
         return show;
     };

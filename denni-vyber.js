@@ -21,7 +21,9 @@
     // Druhy otázek, které jsou i u známých věcí většinou jen tip (podíl správných odpovědí hráčů 22–47 % ze čtyř možností): zůstanou jen
     // u věcí, kde odpověď zná hodně lidí (ruční seznam scripts/denni-otazky.txt, KINDS: autor Krtečka, studio Lvího krále, město olympiády),
     // jinak místo nich otázka na název. Autor obrazu, knihy a písně, režisér, architekt a vynálezce (author, director …) zůstávají vždy.
-    const GUESS_KINDS = new Set(['creator', 'studio', 'formula', 'style', 'host', 'founder', 'myth', 'group']);
+    const GUESS_KINDS = new Set(['creator', 'studio', 'formula', 'style', 'host', 'founder', 'myth', 'group', 'feast', 'unit', 'origin']);
+    // Do kterého řádu patří: jen kde řády zná běžný hráč (šelmy, pěvci, brouci, želvy). Čeledi rostlin a hub a řády ryb jsou jen tip
+    const TAXON_CATEGORIES = new Set(['savci', 'ptaci', 'hmyz', 'plazi']);
     // Století jen od 18. (po roce 1700 správně 69 %, dřív 32 %)
     const MIN_CENTURY = 18;
     // Desetiletí (přání hráče 26. 12. 2026): možnosti nejdou po sobě, ale ob jedno (30., 50., 70. a 90. léta), takže stačí znát dobu zhruba.
@@ -47,6 +49,7 @@
         if (!question) return null;
         if (question.type === 'decade') return spacedDecades(question, item, day);
         if (GUESS_KINDS.has(question.type)) return Zname && Zname.KINDS[question.type] && Zname.KINDS[question.type].has(item.q) ? question : null;
+        if (question.type === 'taxon') return TAXON_CATEGORIES.has(item.c) ? question : null;
         const correct = question.type === 'century' ? (question.choices || []).find(choice => choice.correct) : null;
         return correct && !(Number(String(correct.id).replace('stoleti-', '')) >= MIN_CENTURY) ? null : question;
     };

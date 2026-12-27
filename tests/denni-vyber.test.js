@@ -149,6 +149,20 @@ test('druhy, kde se dalo jen hádat, zůstávají od FROM jen u věcí z ruční
     }
 });
 
+test('řád jen u savců, ptáků, hmyzu a plazů, písmo jazyka odpovídá dnešku', () => {
+    const bio = ctxOf('biologie');
+    const asked = new Set();
+    for (const item of V.knownItems('biologie', bio.items)) {
+        for (let seed = 0; seed < 4; seed++) {
+            const question = V.specialQuestion(item, bio, core.createSeededRandom(`${item.q}|${seed}`), V.FROM);
+            if (question && question.type === 'taxon') asked.add(item.c);
+        }
+    }
+    assert.deepEqual([...asked].sort(), ['hmyz', 'plazi', 'ptaci', 'savci']);
+    const script = (name) => DATA.literatura.items.find(item => item.n === name && item.c === 'jazyky').f.scr[0];
+    assert.deepEqual(['Kazaština', 'Tamilština', 'Romština', 'Kurdština', 'Mongolština'].map(script), ['cyrilice', 'tamilské písmo', 'latinka', 'latinka', 'cyrilice']);
+});
+
 test('desetiletí: možnosti jdou ob jedno, správné je mezi nimi, žádné v budoucnosti a stejně na všech zařízeních', () => {
     const places = [0, 0, 0, 0];
     let count = 0;

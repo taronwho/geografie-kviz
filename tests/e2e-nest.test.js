@@ -2050,7 +2050,7 @@ test('Hnízdo: věci z inventáře přetažením, stránky lesa, hýlek, pohrát
             const state = seeded({ growth: 20, items, v: Nest.VERSION });
             const c = state.c['e-prvni'];
             c.sp = 'dracek'; c.eg = { s: SUPER_SHAPE('dracek'), c: 'kremova' };
-            c.done = { hlad: ago(1), cistota: ago(1), nalada: ago(1), odpocinek: ago(1), voda: ago(1), uklid: ago(1) };
+            c.done = { hlad: ago(1), cistota: ago(1), nalada: ago(1), odpocinek: ago(1), voda: ago(1), uklid: ago(5) };
             const { context, tab, problems } = await open({ reducedMotion: 'no-preference', touch: how === 'touch', entries: withNest(state) });
             const client = how === 'touch' ? await context.newCDPSession(tab) : null;
             await tab.click('#nest-row');
