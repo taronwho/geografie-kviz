@@ -22,7 +22,7 @@ Pole `not` = druhy, které věc nejedí. Schválně jen jasné případy: želva
 
 ### Druhé oblíbené jídlo
 
-Dosavadní oblíbené věci (`FAVS`) se nemění nikomu. U 34 druhů, kde to sedí s přírodou, přibylo druhé jídlo z nových (`FAVS2`) s vlastní zajímavostí, třeba tučňák a sardinky nebo krkavec a sušené maso. Objev se pamatuje zvlášť (`c.fv.hlad2`), bonus za oblíbené je dál nejvýš jednou denně.
+Dosavadní oblíbené věci (`FAVS`) se nemění nikomu. U 42 druhů, kde to sedí s přírodou, přibylo druhé jídlo z nových (`FAVS2`) s vlastní zajímavostí, třeba tučňák a sardinky nebo krkavec a sušené maso. Objev se pamatuje zvlášť (`c.fv.hlad2`), bonus za oblíbené je dál nejvýš jednou denně.
 
 ### Zásoba a odměny
 

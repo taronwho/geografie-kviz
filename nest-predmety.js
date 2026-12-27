@@ -107,7 +107,15 @@
         tucnak: { id: 'sardinky', fact: 'Sardinky loví třeba tučňák brýlový, který žije v Africe. V ledové Antarktidě sardinky nejsou, tučňák císařský tam chytá jiné malé ryby.' },
         blakiston: { id: 'losos', fact: 'Výr Blakistonův žije na Hokkaidu a na ruském Dálném východě u řek, kterými táhnou lososi.' },
         lochneska: { id: 'losos', fact: 'Jezerem Loch Ness proplouvají skuteční lososi: táhnou z moře do řek, kde se sami vylíhli.' },
-        cikavac: { id: 'plastev-medu', fact: 'Podle srbských pověstí čikavac v noci vysává med z cizích úlů a nosí ho svému pánovi.' }
+        cikavac: { id: 'plastev-medu', fact: 'Podle srbských pověstí čikavac v noci vysává med z cizích úlů a nosí ho svému pánovi.' },
+        konik: { id: 'larvy', fact: 'Mořský koník nasává z planktonu i drobné larvy krabů a dalších korýšů.' },
+        mlok: { id: 'larvy', fact: 'Mlok skvrnitý je pomalý lovec. Larvy brouků v tlejícím listí a dřevě mu ale neutečou.' },
+        barvirska: { id: 'larvy', fact: 'Pulci pralesničky barvířské rostou v tůňkách v dutinách stromů a loví v nich i larvy komárů.' },
+        dvoubarva: { id: 'larvy', fact: 'Pralesnička dvoubarevná loví drobný hmyz a jeho larvy. Sameček nosí pulce na zádech do vody.' },
+        trojbarva: { id: 'larvy', fact: 'Pralesnička trojbarvá měří jen asi dva a půl centimetru, a tak loví samou drobnou kořist, třeba malé larvy.' },
+        strasna: { id: 'kobylky', fact: 'Pralesnička strašná si na tak malou žábu troufne na velkou kořist. V teráriích jí i cvrčky, příbuzné kobylek.' },
+        rohatka: { id: 'kobylky', fact: 'Rohatka Boieova má obrovskou tlamu. Sedí bez hnutí a počká si, až kobylka doskočí až k ní.' },
+        yatagarasu: { id: 'hrozny', fact: 'Vrány v Japonsku si rády přilepší ovocem. Pěstitelé před nimi hrozny chrání sítěmi.' }
     };
 
     // --- Věci za hry (nest.js reward, nest-les.js, nest-par.js, nest-duel-odmeny.js) ---
