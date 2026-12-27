@@ -1,5 +1,17 @@
 // Tvary jmen, zobrazované názvy a rody. Nejsou to vazby.
 ## mista
+Sarajevo = v Sarajevu
+Slavkov u Brna = ve Slavkově u Brna
+Kostnice = v Kostnici
+Versailles = ve Versailles
+Moritzburg = na zámku Moritzburg
+Telč = v Telči
+Petra = v Petře
+Plitvická jezera = na Plitvických jezerech
+Vádí Rum = ve Vádí Rum
+Křečovice = v Křečovicích
+Dalešice = v Dalešicích
+Loděnice = na nádraží Loděnice
 Jáchymov = v Jáchymově
 Příbram = v Příbrami
 Humpolec = v Humpolci

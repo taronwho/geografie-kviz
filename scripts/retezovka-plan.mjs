@@ -36,7 +36,7 @@ const NEUTRAL = new Set(['osobazeme', 'osobamesto', 'stoleti', 'manzele', 'rodic
 const obvious = (before, type, to) => (type === 'obor' && to.kind === 'obor' && !NEUTRAL.has(before)) || (type === 'sportovec' && to.kind === 'sport' && !NEUTRAL.has(before) && before !== 'sportzeme');
 const OBVIOUS = 4;
 // Méně zajímavé vazby přes století a obory: plánovač po nich sahá, až když není nic lepšího
-const DULL = { obor: 1.8, stoleti: 1.6, stoletiveci: 0.8, stoletiudalosti: 0.3, leta: 0.8, kapelaleta: 0.9, osobazeme: 0.4 };
+const DULL = { obor: 1.8, stoleti: 1.8, stoletiveci: 0.8, stoletiudalosti: 0.3, leta: 0.8, kapelaleta: 0.9, osobazeme: 0.4 };
 const personDomain = (node) => { for (const edge of node.edges) if (!GENERAL.has(edge.type)) return TYPES[edge.type].domain; return 'historie'; };
 
 // Dvojice podle jmen: kniha a film Karlík a továrna na čokoládu jsou pro ni jedno
@@ -164,6 +164,8 @@ export const createPlanner = (builder, { seed = 'hotove', banned = new Set() } =
             if (entry.hub && hubs >= 2) return false;
             if (entry.origin && origins >= 2) return false;
             if (entry.expert && (k < 6 || experts)) return false;
+            // Přes obor vede jen nouzová cesta: stojí dvě obecné otázky za sebou, na konci řetězu ale obor nevadí
+            if (wish && k < LINKS && entry.type === 'obor') return false;
             if (other.geo ? geo >= 2 || sameKind : sameKind >= (other.kind === 'osoba' ? 4 : 2)) return false;
             const near = first ? links[0] : links[links.length - 1];
             const next = first ? links[1] : links[links.length - 2];
@@ -183,9 +185,10 @@ export const createPlanner = (builder, { seed = 'hotove', banned = new Set() } =
         const finish = (second, value, hard) => {
             // První článek: nejradši věc, která nikde jinde použít nejde (list)
             let first = null;
+            const plainFirst = (entry) => obvious(entry.type, links[0].type, links[0].other);
             for (const entry of open(second)) {
-                if (!entry.into || !canStart(entry.other) || (evict && !widen(entry)) || !fits(entry, 1, true)) continue;
-                const score = worth(entry) + (inner(entry.other) ? 0 : 1.2) + rng() * 1.2 - (obvious(entry.type, links[0].type, links[0].other) ? OBVIOUS : 0);
+                if (!entry.into || !canStart(entry.other) || (evict && !widen(entry)) || !fits(entry, 1, true) || (wish && plainFirst(entry))) continue;
+                const score = worth(entry) + (inner(entry.other) ? 0 : 1.2) + rng() * 1.2 - (plainFirst(entry) ? OBVIOUS : 0);
                 if (!first || score > first.score) first = { entry, score };
             }
             if (!first) return false;
@@ -209,7 +212,7 @@ export const createPlanner = (builder, { seed = 'hotove', banned = new Set() } =
             for (const entry of open(node)) {
                 if (!entry.out || (k < LINKS && !inner(entry.other)) || (evict && !widen(entry)) || !fits(entry, k)) continue;
                 const clear = k > 2 && obvious(links[links.length - 1].type, entry.type, entry.other);
-                if (clear && k > 3) continue;
+                if (clear && (wish || k > 3)) continue;
                 const leaf = k === LINKS && !inner(entry.other) ? 1.2 : 0;
                 const spare = k > 2 && entry.level <= LIMITS[1][1] ? (k === 6 ? -2 : -1.5) : 0;
                 const gain = worth(entry) + leaf + spare - (evict ? clashes(entry).length * 4 : 0) - (clear ? OBVIOUS : 0);
@@ -248,11 +251,13 @@ export const createPlanner = (builder, { seed = 'hotove', banned = new Set() } =
     const rngFor = (label) => Chain.seededRandom(`${seed}:${label}`);
     // Dny popořadě, pak dostavění prázdných
     const run = ({ days, tries = 6, repairs = 4000, check = null, log = () => {} }) => {
+        let spare = 0;
         for (let day = 0; day < days; day += 1) {
             if (plan[day] || locked.has(day)) continue;
-            const found = search(day, rngFor(day), { tries, check, wish: true }) || search(day, rngFor(`${day}:dřív`), { tries, check });
+            let found = search(day, rngFor(day), { tries, check, wish: true });
+            if (!found) { found = search(day, rngFor(`${day}:dřív`), { tries, check }); spare += 1; }
             if (found) put(day, found.path); else plan[day] = null;
-            if (day % 50 === 49) log(`den ${day + 1}, prázdných ${plan.filter(path => !path).length}`);
+            if (day % 50 === 49) log(`den ${day + 1}, prázdných ${plan.filter(path => !path).length}, nouzových ${spare}`);
         }
         const queue = [];
         for (let day = 0; day < days; day += 1) if (!plan[day] && !locked.has(day)) queue.push(day);

@@ -47,8 +47,10 @@ const FIELDS = [['Fyzika', 'Chemie', 'Astronomie', 'Matematika', 'Vynálezy', 'F
 const near = (a, b) => a === b || FIELDS.some(group => group.includes(a) && group.includes(b));
 export const createBuilder = (net) => {
     const linkedSet = new Set();
-    for (const edge of net.edges) { linkedSet.add(`${edge.a.id}>${edge.b.id}`); linkedSet.add(`${edge.b.id}>${edge.a.id}`); }
-    const linked = (a, b) => linkedSet.has(`${a.id}>${b.id}`);
+    // Podle jmen: rajčata jako surovina a rajčata v receptu jsou jedna věc
+    const lowName = (node) => (node.low ||= node.name.toLocaleLowerCase('cs'));
+    for (const edge of net.edges) { linkedSet.add(`${lowName(edge.a)}>${lowName(edge.b)}`); linkedSet.add(`${lowName(edge.b)}>${lowName(edge.a)}`); }
+    const linked = (a, b) => linkedSet.has(`${lowName(a)}>${lowName(b)}`);
     // Data témat o věci jako jeden text: jména v nich (herci filmu, autor, kluby, města) jsou pravda, i když v ruční síti nejsou
     const hayOf = new Map();
     const flat = (value) => (value == null ? [] : Array.isArray(value) ? value.flatMap(flat) : typeof value === 'object' ? Object.values(value).flatMap(flat) : typeof value === 'string' ? [value] : []);
