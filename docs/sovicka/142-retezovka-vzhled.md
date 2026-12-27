@@ -2,6 +2,7 @@
 
 Přání uživatele: revize Řetězovky podobně jako u Seřaď to, Vah a Tajemné otázky, hezký a promyšlený vzhled a žádný zmatek. Tenhle oddíl
 je o obrazovkách. Pravidla, body, Záchrana, odměny, ukládání a databáze se nezměnily, výběr řetězů a otázek popisuje vlastní oddíl.
+Navíc jde po přetržení řetěz dohrát nanečisto.
 
 ### Co vadilo dřív
 
@@ -33,6 +34,23 @@ je o obrazovkách. Pravidla, body, Záchrana, odměny, ukládání a databáze s
 - **Okno článku:** odkud, otázka, čtyři možnosti vyznačené stejně jako ve hře, věta o spojení a jak to dopadlo. **Pořadí dne** má u hráčů malý
   řetěz s počtem článků. **Obrázek ke sdílení** má místo čtverců nakreslený řetěz (`share-card.js`, pole `links`).
 
+### Dohrání nanečisto
+
+Rozhodnutí uživatele 27. 12. 2026: po přetržení se hra zeptá „Chceš dohrát nanečisto?“.
+
+- Dotaz přijde, až když nepomůže ani Záchrana (nebo ji hráč nepoužije), a až po zápisu: `closeOut` v tu chvíli zapíše den, XP a odznaky
+  a odešle výsledek přesně jako dřív, jen hned místo až na výsledku. Oslavy (úroveň, odznak) počkají na obrazovku výsledku.
+- Je to řádek pod možnostmi se dvěma tlačítky, žádné okno. Hlavní je Ukázat výsledek (má i zaměření klávesnice), vedle něj Dohrát nanečisto.
+  Odchod ze hry znamená platný výsledek.
+- Hrají se zbylé články od správné odpovědi přetrženého článku. Bez bodů, bez Záchrany, chyba nic nepřetrhne, článek se jen označí a jde se dál.
+  Celou dobu svítí nahoře štítek Nanečisto, články jsou ocelové a karta má modrý rám. Tlačítko Výsledek skončí kdykoli.
+- Výsledek je beze změny (body, články, řetěz, série, pořadí, sdílení). U řetězu pod sebou přibude poznámka „Nanečisto správně 2 ze 3, do
+  výsledku se to nepočítá“ a u dohraných článků značka nanečisto, stejně i v okně článku.
+- Logika je v `chain-nanecisto.js` a platný pokus jen čte. Zkouška žije v paměti ovladače, nikdy se neukládá ani neodesílá. Po obnovení
+  stránky nebo novém otevření je vidět platný výsledek bez nabídky.
+- Stejně v archivu a v cvičné řetězovce. Bez dotazu zůstává přetržení na sedmém článku (není co dohrát), dokončený řetěz a výsledek otevřený
+  znovu nebo dohraný na jiném zařízení.
+
 ### Kde co je
 
 - `chain-ui.js` (úvod, skládání, hra) a `chain-vysledek-ui.js` (výsledek, okna, pořadí), vzor `create(ctx)`, jen HTML. V `chain.js` zůstala
@@ -41,10 +59,11 @@ je o obrazovkách. Pravidla, body, Záchrana, odměny, ukládání a databáze s
   v kódu, obrázky jsou jen hotové `icons/retez/celem.webp`, `prasknuty.webp` a sovy.
 - `fitCard` v `chain.js`: když se dlouhá zpráva s dlouhou otázkou nevejde, karta zmenší písmo (`ret-tesno`, `ret-tesno-2`). Nic se neořezává.
 - Pohyb: zacvaknutí článku, spojka, záře a prasknutí jen přes `transform` a `opacity`. S omezeným pohybem se stav jen ukáže.
-- Dohraný řetěz se zapíše a odešle nejpozději 2,3 s po poslední odpovědi, i když hráč výsledek neotevře (`closeOut`), nebo hned při odchodu.
+- Dohraný řetěz se zapíše a odešle hned po poslední odpovědi, i když hráč výsledek neotevře (`closeOut`, jen jednou za pokus).
 
 ### Testy
 
-`tests/chain.test.js` (stavba obrazovek, texty, vyznačení možností, výsledek), `tests/e2e-chain.test.js` (celá hra na 360×640 a 390×780, světle
+`tests/chain.test.js` (stavba obrazovek, texty, vyznačení možností, výsledek), `tests/chain-nanecisto.test.js` (platný pokus se jen čte, do
+uloženého stavu se zkouška nedostane, obrazovky), `tests/e2e-chain.test.js` (celá hra na 360×640 a 390×780, světle
 i tmavě: sedm stejných článků na displeji, čtyři možnosti po odpovědi, nic přes otázku, hlavní tlačítka výsledku vidět hned i po
-doposunutí), `tests/e2e-archiv.test.js` (řetěz minulého dne).
+doposunutí, dohrání nanečisto nezmění nic v zařízení a na server nejde druhý zápis), `tests/e2e-archiv.test.js` (řetěz minulého dne).

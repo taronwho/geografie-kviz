@@ -1897,7 +1897,7 @@ html.kb-typing .taj-form { position: sticky; top: 0; z-index: 10; margin: 0 -0.7
 .ret-poradi-text b { font-weight: 900; color: #2b1d10; }
 .ret-cely { padding: 0.65rem 0.4rem 0.5rem 0.55rem; }
 .ret-cely-nadpis { display: flex; align-items: center; gap: 0.4rem; padding: 0 0.15rem 0.35rem; font-size: 14px; font-weight: 900; line-height: 1.2; color: #6b1f2e; }
-.ret-cely-pozn { margin: -0.1rem 0.15rem 0.45rem; border-radius: 0.6rem; background: #e6eef6; padding: 0.3rem 0.55rem; font-size: 13px; font-weight: 600; line-height: 1.3; color: #33485e; }
+.ret-cely-pozn { margin: -0.1rem 0.15rem 0.45rem; border-radius: 0.6rem; background: #e6eef6; padding: 0.3rem 0.55rem; font-size: 13px; font-weight: 600; line-height: 1.3; color: #33485e; text-wrap: balance; }
 .ret-kroky { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
 .ret-krok-tlacitko { position: relative; display: block; width: 100%; border-radius: 0.8rem; padding: 0 0.3rem 0.05rem 0; text-align: left; -webkit-tap-highlight-color: transparent; }
 button.ret-krok-tlacitko:active { background: rgb(185 119 27 / 0.12); }
