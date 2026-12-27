@@ -11,29 +11,26 @@ Rozhodnutí hráče: novoroční super vzácné vejce a tvor, které se nedají 
   Pravidlo přebarvení je ve `scripts/hnizdo-barvy.py` (zelená kůže a krunýř); spustí se, až budou obrázky.
 - **Vejce**: **Novoroční vejce** (`SUPER_EGGS.novorocni`): kožovité, zelenozlaté, posázené malými čtyřlístky. Popis mluví jen
   o vejci (žádné „Že by…“). Sváteční (`season: 'novyrok'`), takže ho `superPick` nikdy nevybere a Kvíz dne ho nedává.
-- **Jak se získá: Půlnoční výzva** (`midnight.js`, napojení v `app.js` v oddílu Bleskovka a Přežití, druh režimu `midnight`):
-  - Hraje se **31. 12. od 18:00 do 1. 1. 23:59** pražského času. 31. 12. do 18:00 ukáže záložka Dnes upoutávku („Dnes od 18:00“),
-    jindy karta není. Karta je nahoře v Dnešních výzvách jako noční nebe se zlatým okrajem (na 360×640 se záložka vejde bez posouvání).
-  - **12 úderů půlnoci**: 12 otázek, každá z jiného tématu (ze všech témat, pořadí náhodné v každém pokusu), vždy výběr ze 4 možností,
-    bez nápověd a bez spěchu; po odpovědi karta s popisem z Wikipedie a dál tlačítkem (jako Přežití). Prvních 8 úderů ze známých
-    položek, poslední 4 i z méně známých (střední obtížnost). Údery 4, 8 a 11 dají přednost položce s **kulatým výročím** v roce
-    Silvestra (50, 100, 150… let; 25 a 75 ne) a karta odpovědi to ukáže štítkem, co se tehdy stalo („Před 100 lety: premiéra“,
-    „Před 150 lety: narození“). Výročí jen tam, kde rok jasně znamená událost (`midnight.js` `EVENTS` podle tématu a kategorie: vznik
-    stavby, premiéra, vydání díla, bitva a historická událost, vynález, založení, první ročník soutěže); u osobností jen narození
-    nebo úmrtí (`f.born`, `f.died`), rodově neutrálně, a bez roku narození žádné výročí. Rok kariéry či nástupu (třeba u kuchaře
-    nebo státníka) se nebere. Události uplynulého roku v datech nejsou, proto výročí a pestrý mix.
-  - **Laťka**: dohrát všech 12 a odpovědět správně aspoň na **6**. Pak Mudrlant dá **Novoroční vejce** (`Nest.midnightReward`):
-    do prázdného hnízda (s 2 dečkami na zahřátí), jinak do skladu i nad limit (nikdy nevychladne). Kdo Hnízdo ještě nemá, s vejcem
-    ho začne. Jednou za Silvestr: klíč odměny `pulnoc|<rok>` hlídá i dvě zařízení (sloučení). Hrát jde znovu, kolikrát hráč chce:
-    o rekord a XP (+4 XP za správnou odpověď, za Silvestr nejvýš 150 XP, +50 XP za první splnění).
-  - Stav výzvy (pokusy, rekord, XP) je jen v zařízení (`mudrlant.pulnoc`); vejce v Hnízdě se synchronizuje s účtem jako dosud.
-    **Server ani schéma databáze se nemění.**
+- **Jak se získá: Půlnoční výzva** (`midnight.js` pravidla a texty, `pulnoc-vyber.js` výběr otázek, `pulnoc-ui.js` karta, okna a hra,
+  druh režimu `midnight`). Výběr otázek, silvestrovské otázky, upoutávka a rozehraná hra od 27. 12. 2026: oddíl
+  [149](149-pulnocni-vyzva-revize.md).
+  - Hraje se **31. 12. od 18:00 do 1. 1. 23:59** pražského času. 30. 12. a 31. 12. do 18:00 ukáže záložka Dnes upoutávku s okénkem
+    pravidel, jindy karta není. Karta je v Soutěži dne jako noční nebe se zlatým okrajem (na 360×640 se záložka vejde bez posouvání).
+  - **12 otázek jako 12 úderů půlnoci**, z toho 2 až 3 silvestrovské, vždy výběr ze 4 možností, bez nápověd a bez spěchu. Po odpovědi
+    karta s vysvětlením a dál tlačítkem (jako Přežití). Některé věci mají v roce Silvestra **kulaté výročí** a karta odpovědi to řekne.
+  - **Kolik stačí**: dohrát všech 12 a odpovědět správně aspoň na **8** (rozhodnutí uživatele 27. 12. 2026, dřív 6). Pak Mudrlant dá
+    **Novoroční vejce** (`Nest.midnightReward`): do prázdného hnízda (s 2 dečkami na zahřátí), jinak do skladu i nad limit (nikdy
+    nevychladne). Kdo Hnízdo ještě nemá, s vejcem ho začne. Jednou za Silvestr: klíč odměny `pulnoc|<rok>` hlídá i dvě zařízení
+    (sloučení). Hrát jde znovu, kolikrát hráč chce: o rekord a XP (+4 XP za správnou odpověď, za Silvestr nejvýš 150 XP, +50 XP za
+    první splnění).
+  - Stav výzvy (pokusy, rekord, XP, položené otázky, rozehraná hra) je jen v zařízení (`mudrlant.pulnoc`), vejce v Hnízdě se
+    synchronizuje s účtem jako dosud. **Server ani schéma databáze se nemění.**
 - **Vývojářský režim**: v Nastavení řádek Půlnoční výzva (Hrát kdykoli, Hrát teď, Novoroční vejce) a v okně Vývojář v Hnízdě
   Vejce › Sváteční vejce (oddíl [95](95-okno-vyvojar.md)). Vejce z vývojářských nástrojů jde se zkušebním postupem (Vrátit můj postup ho vezme zpět).
 - **Obrázky** (`docs/OBRAZKY.md` oddíl 51, vygenerované 30. 11. 2026): Novoroční vejce, želvička v 5 fázích se 4 výrazy (dospělá
   s prskavkou), barvy přebarvením (`scripts/hnizdo-barvy.py zelvicka`) a ikona karty výzvy `icons/topics/pulnocni-vyzva.webp`
   (budík na půlnoc s ohňostrojem). Do dodání hra kreslila zástupně přebarveného ptakopyska a Říční vejce (`stand` v `nest.js`).
-- **Tip Mudrlanta**: Půlnoční výzva (jen v jejím čase, tvora neprozradí).
+- **Tip Mudrlanta**: Půlnoční výzva (jen v jejím čase, tvora neprozradí). O vejci se mluví otevřeně, co se z něj vylíhne, neprozradí žádný text.
 - **Animovaná prskavka** (přání hráče 30. 11. 2026: „nechat na konci trošku té záře a zbytek dodělat myriádou praskajících
   animovaných jiskřiček“): z obrázků dospělé želvičky jsou statické jiskry pryč (zůstala tyčinka a malá záře, `docs/OBRAZKY.md`
   oddíl 51), jiskry dělá hra. Hrot je v `nest.js` `SPARKLER` (`zelvicka: [0.82, 0.466]`, podíl obrázku; `Nest.sparklerOf(look, fáze)`

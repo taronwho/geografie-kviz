@@ -3521,7 +3521,7 @@ button.ret-krok-tlacitko:active { background: rgb(185 119 27 / 0.12); }
     47% { opacity: 1; transform: scale(1.12); } 63% { opacity: 0.82; transform: scale(0.94); } 80% { opacity: 0.97; transform: scale(1.05); }
 }
 
-/* Půlnoční výzva (midnight.js): karta na záložce Dnes, úvod a výsledek jako noční nebe s hvězdičkami a zlatým okrajem, světle i tmavě
+/* Půlnoční výzva (midnight.js, pulnoc-ui.js): karta na záložce Dnes, úvod, silvestrovská otázka a výsledek jako noční nebe s hvězdičkami a zlatým okrajem, světle i tmavě
    stejně (texty světlé na tmavém nebi). Hvězdičky jen pomalu blikají (opacity) a při „omezit pohyb“ stojí. */
 .midnight-sky, #midnight-card {
     background-color: #1e1b4b;
@@ -3540,6 +3540,8 @@ button.ret-krok-tlacitko:active { background: rgb(185 119 27 / 0.12); }
     pointer-events: none;
 }
 #midnight-card::before { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+/* Štítek silvestrovské otázky (okruh místo tématu) */
+.pulnoc-stitek { background-color: #1e1b4b; border-color: #e8ae38; color: #f5dc93; }
 @media (prefers-reduced-motion: no-preference) {
     .midnight-stars, #midnight-card::before { animation: midnight-twinkle 2.8s ease-in-out infinite alternate; }
 }
