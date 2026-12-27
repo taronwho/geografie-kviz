@@ -77,6 +77,7 @@
         const itemText = (item) => `${item.name}${C.itemCount(item.n)}`;
 
         // --- Panel Čistý den (po oslavě, místo panelu „Dnes máš všechno hotové“ v dnes-ui.js doneHtml) ---
+        // Věta s odměnou do náhradní oslavy bez animace
         const rewardLine = (state, day) => {
             const e = state.days[day] || {};
             if (!ctx.userId()) return 'Odměny se ukládají po přihlášení';
@@ -90,22 +91,30 @@
             const list = parts.length > 1 ? `${parts.slice(0, -1).join(', ')} a ${parts[parts.length - 1]}` : parts.join('');
             return `${list}${streak > 1 ? ` · ${C.plural(streak, 'den', 'dny', 'dní')} v řadě` : ''}`;
         };
-        const panelHtml = () => {
+        // Panel nemá odměnu (hráč ji právě viděl v oslavě, přání hráče 27. 12. 2026), jen co se s ní děje, když se zatím nepřipsala.
+        // Série dnů je tlačítko do kalendáře, pod názvem jsou tlačítka Přehledu dne (buttons, prehled-dne-ui.js pill)
+        const panelHtml = (buttons = '') => {
             const day = today();
             const state = load();
             if (state.seen !== day || !C.isClean(state, day)) return '';
+            const e = state.days[day] || {};
+            const note = !ctx.userId() ? 'Odměny se ukládají po přihlášení' : e.srv ? '' : 'Odměna se uloží, až bude spojení';
+            const streak = e.s || C.streakAt(state, day);
+            const chip = streak > 1 ? `${C.plural(streak, 'den', 'dny', 'dní')} v řadě` : 'Kalendář';
             return `
-                <div id="cisty-den-panel" class="flex shrink-0 items-center gap-2.5 rounded-2xl bg-sky-50 py-2 pl-2.5 pr-2 ring-1 ring-sky-200 dark:bg-sky-900/30 dark:ring-sky-800/60">
-                    ${ctx.uiArt('sova-oslava', 'h-11 w-11')}
-                    <span class="min-w-0 flex-1"><span class="block text-[15px] font-black leading-tight text-sky-900 dark:text-sky-100">Čistý den</span><span data-cisty-reward class="block wrap-anywhere text-[12px] font-semibold leading-tight text-sky-800 dark:text-sky-200">${esc(rewardLine(state, day))}</span></span>
-                    <button type="button" data-action="cisty-kalendar" aria-haspopup="dialog" class="flex min-h-[2.5rem] shrink-0 items-center gap-1 rounded-xl bg-white px-2.5 text-[12.5px] font-black text-sky-800 shadow-sm ring-1 ring-sky-200 active:scale-95 dark:bg-slate-800 dark:text-sky-200 dark:ring-sky-800/60"><i data-lucide="calendar-check" class="h-4 w-4"></i>Kalendář</button>
+                <div id="cisty-den-panel" class="prd-panel">
+                    ${ctx.uiArt('sova-oslava', 'h-14 w-14')}
+                    <span class="min-w-0 flex-1">
+                        <span class="prd-panel-hlava"><span class="prd-panel-nazev">Čistý den</span><button type="button" data-action="cisty-kalendar" aria-haspopup="dialog"${streak > 1 ? ` aria-label="${esc(`${chip}, otevřít kalendář čistých dnů`)}"` : ''} class="prd-panel-cip"><i data-lucide="calendar-check" class="h-4 w-4 shrink-0"></i>${esc(chip)}</button></span>
+                        ${note ? `<span data-cisty-note class="prd-panel-text">${esc(note)}</span>` : ''}${buttons}
+                    </span>
                 </div>`;
         };
         // Pro dnes-ui.js render: { status, panel }. Čistý den je překvapení (přání uživatele 22. 12. 2026): na Dnes není čip
         // s podmínkami ani věta, co do čistého dne chybí, panel s odměnou přijde až po oslavě
         const view = (input) => {
             const st = status(input);
-            return { status: st, panel: panelHtml() };
+            return { status: st, panel: panelHtml(input && input.buttons) };
         };
 
         // --- Zápis na server, peříčka, předměty a balíček do Hnízda ---
