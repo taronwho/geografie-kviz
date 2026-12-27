@@ -416,5 +416,6 @@ test('obrázky: vzhled druh~barva vede na přebarvené obrázky ve stejném rám
     // a oči i celá zvednutá křídla soubory zvětší, po všech křídlech celkem asi 176 MiB. Hráč dál stahuje jen svého tvora.
     // 225 MiB: od 25. 12. 2026 Lochneska a jednorožec (oddíl 115) a osm vzácných ptáků s pestrými vejci (alkoun, drozd, cetie, emu, tinama, sokol, kulík, vlhovec; oddíl 117,
     // ~26 MiB pro všech 8 druhů ve všech barvách a vrstvách), celkem asi 215,4 MiB. Hráč dál stahuje jen barvu svého tvora.
-    assert.ok(total < 225 * 1024 * 1024, `icons/hnizdo/barvy celkem ${total} B`);
+    // 245 MiB: pro čtyři dinosaury, kapra koi a krevetku (docs/obrazky/126, 28. 12. 2026), odhad podle podobných druhů +17 MiB, celkem asi 233 MiB.
+    assert.ok(total < 245 * 1024 * 1024, `icons/hnizdo/barvy celkem ${total} B`);
 });

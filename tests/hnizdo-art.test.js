@@ -369,7 +369,8 @@ test('icons/hnizdo je celkem menší než 23 MB a nasadí se na GitHub Pages', (
     // 62 MiB: od 25. 12. 2026 Garuda, Aruna a cikavac, dvě vejce, dva domovy a dva pásy nepořádku (docs/obrazky/113, +2,3 MiB), celkem asi 59,8 MiB.
     // 67 MiB: od 25. 12. 2026 Lochneska a jednorožec (oddíl 115) a osm vzácných ptáků s pestrými vejci (alkoun, drozd, cetie, emu, tinama, sokol, kulík, vlhovec; oddíl 117:
     // těla, výrazy, křídla, masky scény, přírodní vejce, skořápky a podklady nátěru), celkem asi 64,4 MiB.
-    assert.ok(total < 67 * 1024 * 1024, `celkem ${total} B`);
+    // 70 MiB: pro čtyři dinosaury, kapra koi, krevetku, šest vajec a Podvodní zahradu (docs/obrazky/126, 28. 12. 2026), odhad +2,9 MiB, celkem asi 67,3 MiB.
+    assert.ok(total < 70 * 1024 * 1024, `celkem ${total} B`);
     // GitHub Pages kopírují celou složku icons
     assert.match(fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'pages.yml'), 'utf8'), /cp -r [^\n]* icons [^\n]*_site\/app\//);
 });

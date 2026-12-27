@@ -78,7 +78,7 @@ test('tabulka domovů: každý speciální tvor má domov, sovy a běžní ptác
     assert.deepEqual(Nest.DOMOVY.horska.hosts, ['kulik']);
     assert.deepEqual(Nest.DOMOVY.haj.hosts, ['emu']);
     assert.deepEqual(Nest.SPECIES_IDS.filter(sp => Nest.SPECIES[sp].tier === 'bezne' && !Nest.isBirdSp(sp) && Nest.hostDomovy(sp).length).sort(), ['brylaty', 'kralici']);
-    assert.deepEqual(Nest.DOMOVY.pravek.sp, ['raptor', 'pterodaktyl']);
+    assert.deepEqual(Nest.DOMOVY.pravek.sp, ['raptor', 'pterodaktyl', 'triceratops', 'stegosaurus', 'brachiosaurus', 'archaeopteryx']);
     // Starý kmen (přání hráče 22. 12. 2026): tesařík z horské louky a roháč z rozkvetlé louky, larvy žijí v tlejícím dřevě
     assert.deepEqual(Nest.DOMOVY.kmen.sp, ['tesarik', 'rohac']);
     assert.deepEqual(Nest.DOMOVY.horska.sp, ['hipogryf']);
