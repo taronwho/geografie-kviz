@@ -10,6 +10,7 @@ Body, milníky, série, Záchrana, ukládání i databáze zůstaly, vzhled popi
 | Soubor | K čemu je |
 |---|---|
 | `scripts/retezovka-sit/*.txt` | ruční síť: věci a vazby mezi nimi po okruzích, `tvary.txt` skloňování a výjimky |
+| `scripts/retezovka-sit/pravdy.txt` | vazby, které platí, ale neptají se: hlídají, aby pravdivá věc nebyla mezi nesprávnými možnostmi |
 | `scripts/retezovka-sit.mjs` | čtení sítě a typy vazeb (`TYPES`): otázka v obou směrech a věta, čím spolu věci souvisejí |
 | `scripts/retezovka-plan.mjs` | plánovač: cesty na všechny dny, rozestupy, pestrost, obtížnost cesty |
 | `scripts/build-retezovka-hotove.mjs` | nesprávné možnosti, Záchrana, kontrola správnosti, zápis souborů |
@@ -45,6 +46,7 @@ stejně jako u ostatních denních her, které odpovědi počítají přímo v t
 
 - Nesprávná možnost nesmí být s ničím z otázky spojená v ruční síti (včetně pravd se značkou `+`, které se samy neptají) ani v datech témat
   (text údajů o osobě, filmu, místu). Sporná možnost se vynechá, a když nezbudou aspoň čtyři jisté, vazba se neptá.
+- Nápověda ke jménu má mezi nesprávnými možnostmi jen osoby stejného rodu („Francouzská královna z Vídně“ by jinak odpověď prozradila).
 - Název nebo vysvětlení nesmí prozradit odpověď ani věci dalších článků, rok v závorce se vynechá před otázkou na století nebo desetiletí.
 - **Záchrana** je uložená předem u každého článku: jiný typ otázky, ne těžší než původní. Buď se ptá na stejnou odpověď (dvě až tři původní
   možnosti a nové), nebo na jinou věc.
@@ -53,6 +55,8 @@ stejně jako u ostatních denních her, které odpovědi počítají přímo v t
 
 1. Oprava nebo nová vazba se zapíše do `scripts/retezovka-sit/`. Řádek je `Levá věc = *položka; položka; !položka; +pravda jen na hlídání {poznámka}`
    pod nadpisem s typem vazby. Věc s víc významy má druh za zavináčem (`Bídníci@film`).
+   Když je nesprávná možnost ve skutečnosti taky správná, patří se značkou `+` do `pravdy.txt`. Pozor u zemí: jakmile má osoba v síti jakoukoli
+   zemi (i se značkou `+`), země z dat témat se k ní už nedoplní a musí se napsat výslovně.
 2. `node scripts/build-retezovka-hotove.mjs` soubory přegeneruje. Odehrané dny se nezmění nikdy, budoucí den zůstane, dokud v síti platí,
    a změní se jen dotčené dny. `MOZNOSTI=1` vybere u budoucích dnů znovu nesprávné možnosti, `ZNOVU=1` naplánuje budoucí dny celé znovu.
 3. `--vypis složka` přidá čitelný výpis na kontrolu očima. Patří mimo repozitář (repozitář je veřejný a výpis prozrazuje budoucí dny).
