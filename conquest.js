@@ -2139,7 +2139,7 @@
         const text = raw && core && core.sealAnswerWords ? core.sealAnswerWords(raw, question.choices, { isGeneric, keep }) : raw;
         const leaks = text && core && core.answerWordsLeft ? core.answerWordsLeft(text, question.choices, { isGeneric, keep }) : [];
         const readable = Boolean(text) && !leaks.length && maskShare(text) <= MAX_MASK_SHARE;
-        const article = readable && data.origin === 'article' && realWords(text) >= MIN_TEXT_WORDS;
+        const article = readable && (data.origin === 'article' || data.origin === 'zajimavost') && realWords(text) >= MIN_TEXT_WORDS;
         let content = null;
         if (question.form === 'text') {
             if (article) content = { text };

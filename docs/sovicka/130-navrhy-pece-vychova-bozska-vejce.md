@@ -70,7 +70,7 @@ Bonusy ★★ proti stejnému soupeři: +1 výdrž 35,4 %, +1 útok do konce př
 
 ### 130.4 Božská vejce
 
-**Vybraná podoba je v oddíle 134.**
+**Vybraná podoba je v oddíle 134** (místo Svatyně pod hvězdami Hvězdný kruh).
 
 **Zásady:** nepadají náhodou, takže se nemění žádná šance (`LEGEND_CHANCE` a ostatní) a nikoho nemine smůlou. Žádný termín, žádná ztráta za vynechaný den. Nejsou na Burze. Oblý tvar a nic přes obrys jako u všech vajec.
 

@@ -4,7 +4,7 @@ Přání uživatele 27. 12. 2026: „Božská vejce prichystej ale zatím negene
 
 ### Co hráč uvidí
 
-1. **Svatyně pod hvězdami** v Sovím lese. Uprostřed leží v kamenné míse spící vejce se sedmi prázdnými důlky.
+1. **Hvězdný kruh**, prastarý kamenný kruh na hoře nad Sovím lesem. Uprostřed leží v kamenné míse spící vejce se sedmi prázdnými důlky.
 2. **Sedm pečetí** se plní samy při běžném hraní, bez pořadí a bez termínu. Nic neubývá.
 
 | Pečeť | Co stačí | Proč |
@@ -28,11 +28,13 @@ Kdo hraje každý den, má pečeti asi za šest týdnů a strážce asi za dva m
 - **Pečeť péče nechce dospělého tvora.** Dospívání trvá 70 dní, kdo by zrovna neměl mládě, čekal by nejdéle na tohle.
 - **Žádná šance se nemění** (`LEGEND_CHANCE`, `SUPER_FROM_RARE`, `SUPER_DAILY`): strážci nepadají, nejsou v žádném losování ani v balíčcích.
 - **Burza, výměny a dary:** božské vejce ani strážce tam nejdou, jinak by si cestu šlo koupit. Mudrlant darovat umí skoro cokoliv, u božského vejce by to ale přeskočilo celou cestu. Doporučeno nechat jen v okně vývojáře.
-- **Místo:** strážce bydlí ve Svatyni, nezabírá hnízdo. Vejce ve Svatyni nevadí jiným vejcím.
+- **Místo:** strážce bydlí v Hvězdném kruhu, nezabírá hnízdo. Vejce v Hvězdném kruhu nevadí jiným vejcím.
 - **Album a Sbírka** o něm mlčí, dokud ho hráč nemá, jako u ostatních neobjevených tvorů.
 - **Karta vejce** má vlastní stálý styl Nebeské. Neposílá se do losování stylů, šance stupňů zůstávají.
 - **Kdo začne později,** nic nezmeškal. Zpětně se nepočítá nic, ani veteránům: každý začíná stejně.
 - **Dvě zařízení:** všechno se počítá podle jedinečných klíčů, spojení je sjednocení. Id tvora `bozske-0` až `bozske-3` je stálé, takže nevzniknou dva.
+
+Místo se v prvním návrhu jmenovalo Svatyně. Domov `svatyne` ale dostává Yatagarasu, proto Hvězdný kruh (`hvezdny-kruh`).
 
 ### Kdo jsou strážci (ověřeno 27. 12. 2026)
 
@@ -73,7 +75,7 @@ Pro oba hráče platí nejdřív u toho, kdo ji zahrál, a jen když v tom tahu 
 ### Zbývá, až budou obrázky
 
 1. Údaje druhů v `nest.js` (`tier: 'bozsky'`, zajímavosti, oblíbené věci, hlas) a pole `boz` ve stavu Hnízda (`parse`, `merge`).
-2. Obrazovka Svatyně a okna Pečeť hotová, Vejce se probudilo, Vylíhnutí.
+2. Obrazovka Hvězdného kruhu a okna Pečeť hotová, Vejce se probudilo, Vylíhnutí.
 3. Události z her do `Nest.bozske.event` (správné odpovědi dne, denní hry, duel, Dobývání, Učení).
 4. Karty v `duel-katalog.js`, `duel-texty.js` a v motoru na serveru, tedy nové schéma.
 5. Kontroly podle `docs/NOVY-TVOR.md`.
