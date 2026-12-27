@@ -34,6 +34,21 @@ Kdo hraje každý den, má pečeti asi za šest týdnů a strážce asi za dva m
 - **Kdo začne později,** nic nezmeškal. Zpětně se nepočítá nic, ani veteránům: každý začíná stejně.
 - **Dvě zařízení:** všechno se počítá podle jedinečných klíčů, spojení je sjednocení. Id tvora `bozske-0` až `bozske-3` je stálé, takže nevzniknou dva.
 
+### Kdo jsou strážci (ověřeno 27. 12. 2026)
+
+Čtyři strážci nebe ze staré čínské astronomie. Každému patří sedm lunárních domů, dohromady 28. Proto je pečetí sedm a hvězd třikrát sedm.
+
+| Strážce | Strana, období, prvek | Hvězdy | Zajímavost do hry |
+|---|---|---|---|
+| Azurový drak | východ, jaro, dřevo | Spika, Antares | Azurový drak má na nebi Srdce i Roh. V domě Srdce září Antares, v domě Roh jasná Spika. |
+| Rudý pták | jih, léto, oheň | Hydra, Pohár, Havran | V japonské hrobce Kitora hlídá Rudý pták jižní stěnu. Dochovali se tam všichni čtyři strážci pohromadě. |
+| Bílý tygr | západ, podzim, kov | Plejády, Orionův pás | Tygr s drakem zdobí víko truhly z hrobky markýze I z Cengu, asi 433 př. n. l. Nese i jména všech 28 lunárních domů. |
+| Černá želva | sever, zima, voda | Kozoroh, Vodnář, Pegas | Severní brána Zakázaného města se jmenovala po Černé želvě. Změnili to, protože název připomínal jméno císaře. |
+
+- Zdroje: CSIRO (Co-learnium), japonská Agentura pro kulturní záležitosti a Nippon.com (Kitora), muzejní popis truhly a China Daily, National Geographic (brána), práce FF UK 2025 (česká jména).
+- **Opatrně u Černé želvy:** v taoismu z ní vzniklo dodnes uctívané božstvo. Ve hře zůstane jen souhvězdím: bez jména božstva, bez chrámů a obětin a bez posměchu. Ze stejného důvodu se strážcům neříká bohové a slovo „božské“ je jen u vejce.
+- Neověřeno: souvislosti s jinými stavbami a přesný rok přejmenování brány, proto v textech nejsou.
+
 ### V Karetním duelu: Nebeské prostředí
 
 Strážce nemá kartu tvora. Dává kartu Prostředí: v balíčku nejvýš jedna, místo jedné ze šesti dalších karet. Platí pro oba hráče a pomáhá tomu, kdo zná odpověď. Všechny stojí 1 lucernu a mají stejné pravidlo při zahrání: **Když správně odpovíš, dober si 1 kartu.**
