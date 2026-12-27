@@ -87,7 +87,9 @@ const SAME = { umelec: ['kapela', 'osoba'] };
 const lower = (text) => text.charAt(0).toLocaleLowerCase('cs') + text.slice(1);
 // Jméno uprostřed věty: obecné malým písmenem, vlastní jména, značky a zkratky zůstávají (GPS, Wi-Fi, Morseova abeceda, Clark Kent)
 const LOWER_FIRST = /^(?:Svat[ýáé]|Pivo|Boeuf|Palačinky|Rallye|Věnec|Strýček|Karneval|Bankovka|Koník|Kachna|Kyblík|Baobab) /u;
-const midOf = (text, proper) => (proper || text.length <= 2 || /^[^\s]+\p{Lu}/u.test(text) || /^\p{Lu}[\p{Ll}]+(?:ova|ův|ovo) /u.test(text) || (/^\p{Lu}[\p{L}-]+ \p{Lu}/u.test(text) && !LOWER_FIRST.test(text)) ? text : lower(text));
+// Obecné slovo před vlastním jménem nebo zkratkou je uprostřed věty malým písmenem (raketa V2, kůň Převalského, zakladatel ODS)
+const COMMON_FIRST = /^(?:Auto|Domov|Dům|Dvoušroubovice|Galaxie|Hádanka|Hlas|Hněv|Hrob|Chorvatský|Kladivo|Klub|Komorník|Kůň|Kytarista|Lebka|Letci|Letoun|Lokomotiva|Loď|Malíř|Malý|Manžel|Manželka|Maskot|Meč|Město|Modrá|Náčelník|Nápis|Objev|Objevení|Odděluje|Otec|Palác|Panenka|Paprsky|Pastýř|Pistole|Poručík|Primář|Princezna|Program|Pronásledovatel|Přezdívka|Pád|Raketa|Režisér|Rod|Sbor|Sonda|Sopka|Spojuje|Stavebnice|Stavitel|Stíhačka|Test|Tramvaj|Tužka|Tvář|Únos|Varoval|Věže|Vítěz|Vládce|Vykopávky|Vznik|Vysloužilec|Zabil|Zakladatel|Založení|Žena|Život|Čtyřhranka|Česk[áý]|Stěna|Smrt|Konec|Filmový|Dar|Televizní) \p{Lu}/u;
+const midOf = (text, proper) => (proper || text.length <= 2 || /^[^\s]+\p{Lu}/u.test(text) || /^\p{Lu}[\p{Ll}]+(?:ova|ův|ovo) /u.test(text) || (/^\p{Lu}[\p{L}-]+,? \p{Lu}/u.test(text) && !LOWER_FIRST.test(text) && !COMMON_FIRST.test(text)) ? text : lower(text));
 const upper = (text) => text.charAt(0).toLocaleUpperCase('cs') + text.slice(1);
 const q = (text) => `„${text}“`;
 const outOf = (word) => `${/^[szšž]/i.test(word) ? 'ze' : 'z'} ${word}`;
@@ -240,7 +242,7 @@ const PROPER = /^(?:Jupiter|Kolumb|Magalh|Drák|Ginger|Oválná|Baker|Agent|Angl
 // Obyvatelé a národy, jména postav, míst a lidí, přivlastňovací jména (Hitlerův, Žižkova, Hadriánovo)
 const NAMES = /^(?:Američan|Athény|Australan|Belgičan|Castro|Cosetta|Gaskoněc|Gándhí|Harpagon|Chaplin|Japonec|Kecal|Lauda|Maďar(?! ?sk)|Marianne|Maryška|Napoleon|Nessun|Nizozemec|Normané|Novozélanďan|Papageno|Rumburak|Rusko|Sherlock|Skot(?!sk)|Španěl(?!sk)|Švéd(?!sk)|Tolkien|Tootsie|Triglav|Washington|You|DeLorean|Bazinga|Sever proti|Šípkov|Kitty|Smrt na|Platón|Péťa|Jack|Bond|Diana|Gándhí|Hitler|Stalin|Mozart|Žižk|Hadrián|Lenin|Noem|Seifert|Šemík)|^\p{Lu}\p{Ll}+(?:ův|ova|ovo|ovy) \p{L}/u;
 const NOT_NAMES = /^(?:Slova|Nova|Nová|Krásnova)/u;
-const lowerPhrase = (text) => (PROPER.test(text) || (NAMES.test(text) && !NOT_NAMES.test(text)) || /^\p{Lu}\p{Ll}+ (?:a )?\p{Lu}/u.test(text) || /^(?:Ken|Peter|Manka|Jiřík|Maruška|Holena|Bača|Plaváček|Jeskyňky|Nessie|Kryptonit|Gotham|Robin|Bobík|Myšpulín|Pinďa|Fifinka|Asgard|Menhir|Vicodin|Big Mac|Whopper|Frappuccino|Vodník|Polednice|Krakonoš|Petr|Čmelda|Ája)/u.test(text) ? text : lower(text));
+const lowerPhrase = (text) => (!COMMON_FIRST.test(text) && (PROPER.test(text) || (NAMES.test(text) && !NOT_NAMES.test(text)) || /^\p{Lu}\p{Ll}+ (?:a )?\p{Lu}/u.test(text) || /^(?:Ken|Peter|Manka|Jiřík|Maruška|Holena|Bača|Plaváček|Jeskyňky|Nessie|Kryptonit|Gotham|Robin|Bobík|Myšpulín|Pinďa|Fifinka|Asgard|Menhir|Vicodin|Big Mac|Whopper|Frappuccino|Vodník|Polednice|Krakonoš|Petr|Čmelda|Ája)/u.test(text)) ? text : lower(text));
 type('mytus', describe('mytologie', '?postava'));
 // Krátká nápověda ke známé věci (okruh má otázka podle té věci, retezovka-plan.mjs)
 const TO_WHICH = { osoba: 'Ke kterému jménu', postava: 'Ke které postavě', film: 'Ke kterému filmu', serial: 'Ke kterému seriálu', kniha: 'Ke kterému literárnímu dílu', skladba: 'Ke které skladbě', kapela: 'Ke které kapele', misto: 'Ke kterému místu', hora: 'Ke kterému místu',
@@ -342,12 +344,12 @@ const readNet = (dir = DIR) => {
 };
 
 // --- Osoby: rod podle jména ---
-const FEMALE = new Set(('Adele Adina Agatha Agnetha Aja Alena Alexandra Alla Amelia Amy Angela Angelina Anna Anne Annie Antonia Astrid Audrey Ava Barbora Beyoncé Billie Björk Božena Bára Britney Carrie Carrie-Anne Cate Catherine Céline Charlize Charlotta Cher '
+const FEMALE = new Set(('Desireless Adele Adina Agatha Agnetha Aja Alena Alexandra Alla Amelia Amy Angela Angelina Anna Anne Annie Antonia Astrid Audrey Ava Barbora Beyoncé Billie Björk Božena Bára Britney Carrie Carrie-Anne Cate Catherine Céline Charlize Charlotta Cher '
     + 'Christina Coco Courtney Dagmar Dana Debbie Demi Diana Dolly Dominika Edith Eleanor Eliška Emily Emma Enya Ester Eva Evita Ewa Florence Frances Frida Gabriela Gal Giorgia Gloria Golda Grace Greta Gwyneth Hana Harper Harriet Hatšepsut Helena Hermiona Hillary Hedy Indira Ingrid Iva Ivana Iveta Isabela Iga '
     + 'Jacqueline Jana Jane Janica Jarmila Jelena Jennifer Jennie Jiřina Joanne Jodie Josefína Joy Judit Julia Karolína Kate Kateřina Katarina Katie Katniss Katy Keira Kim Kleopatra Kristen Kristýna Kylie Květa Lady Lena Libuše Linda Lindsey Liv Liz Louise Lucie Lucy Madeleine Madonna Magdalena Margaret Margot Mariah Maria Marie Marilyn Markéta Marta '
     + 'Martha Martina Mary Matka Meghan Melania Melitta Meryl Michèle Michelle Mikaela Mila Miley Milla Milada Mireille Miroslava Monica Montserrat Naďa Nadia Nana Natalie Nefertiti Nena Nikola Olga Olivia Olympia Oprah Pamela Perchta Petra Princezna Rebecca Renée Rihanna Rosa Rosalind Rosamunde Ruth Sandra Scarlett Selma Serena Shakira Sharon Sigourney Simone Sinéad '
     + 'Steffi Stephenie Stevie-Nicks Stella Suzanne Svatá Sylvie Šárka Štěpánka Taylor Tina Tove Toyen-ne Uma Valentina Vendula Venus Věra Veronika Viktorie Victoria Vivien Whitney Whoopi Yoko Yvetta Zaha Zdena Zdenka Zdislava Zendaya Zoe Zuzana Žofie Královna Císařovna Andie Andrea Anastasia Cameron Adriana Louisa Emmanuelle Barunka Viktorka Princezna Nataša').split(/\s+/));
-const NOT_FEMALE = new Set(['Kim Čong-un', 'Kim Ir-sen', 'Leif Eriksson', 'Lucas']);
+const NOT_FEMALE = new Set(['Kim Čong-un', 'Kim Ir-sen', 'Leif Eriksson', 'Lucas', 'Billie Joe Armstrong', 'Nikola Tesla', 'Andrea Bocelli']);
 const sexOf = (name, item) => {
     if (item && item.sx) return item.sx;
     if (/ová(?: |$)/.test(name) && !/ a /.test(name)) return 'f';

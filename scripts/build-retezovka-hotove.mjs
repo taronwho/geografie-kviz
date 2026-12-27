@@ -106,6 +106,8 @@ export const createBuilder = (net) => {
         if (edge.type === 'obor') { const person = x.kind === 'osoba' ? x : from; const field = x.kind === 'obor' ? x : from; if ([...(person.fields || ['?'])].some(own => near(own, field.key)) || !(person.fields || new Set()).size) return false; if (x.kind === 'obor' && near(to.key, x.key)) return false; }
         if (edge.type === 'stoleti' && x.kind === 'osoba') { const c = parseInt(from.name, 10); if (!x.born || !x.died || !(x.died <= (c - 1) * 100 || x.born > c * 100)) return false; }
         if (edge.type === 'leta' || edge.type === 'kapelaleta') { if (x.kind !== 'leta' && (!x.year || net.forms.bezroku[x.key] || Math.floor(x.year / 10) * 10 === from.decade)) return false; }
+        // Nápověda jako „Francouzská královna z Vídně“ prozrazuje rod, proto k ženě patří jen ženy a k muži jen muži
+        if (edge.type === 'napoveda' && to.kind === 'osoba' && to.sex !== 'p' && x.sex !== 'p' && x.sex !== to.sex) return false;
         if (NESTED.some(group => group.includes(x.key) && group.includes(to.key))) return false;
         return true;
     };
@@ -134,7 +136,11 @@ export const createBuilder = (net) => {
         const place = TYPES[edge.type].place;
         return [...pool].filter(([x, level]) => level <= Math.max(2, edge.level) && !(place && forward && CITY_HINT.test(x.name)) && norm(x.name) !== norm(to.name) && wrong(edge, from, to, x)).map(([x]) => x);
     };
-    const ask = (edge, forward) => { const info = TYPES[edge.type]; return forward ? info.fwd(edge.a, edge.b, edge) : info.rev(edge.b, edge.a, edge); };
+    // Titul před jménem je uprostřed věty malým písmenem (bratři Wrightové, svatý Václav, princezna Diana), na začátku věty a v možnostech velkým
+    const TITLED = /^(?:Bratři|Svat[ýáí]|Král(?:ovna)?|Princ(?:ezna)?|Císař(?:ovna)?|Maršál|Papež|Vévoda(?: z)?) \p{Lu}/u;
+    const titles = (edge, text) => [edge.a, edge.b].filter(node => ['osoba', 'postava'].includes(node.kind) && TITLED.test(node.name))
+        .reduce((now, node) => now.replaceAll(node.name, (name, at) => (at === 0 || /[.!?] $/.test(now.slice(0, at)) ? name : name.charAt(0).toLocaleLowerCase('cs') + name.slice(1))), text);
+    const ask = (edge, forward) => { const info = TYPES[edge.type]; return titles(edge, forward ? info.fwd(edge.a, edge.b, edge) : info.rev(edge.b, edge.a, edge)); };
     const usable = new Map();
     const canAsk = (edge, forward) => {
         const key = `${edge.key}|${forward}`;
@@ -207,7 +213,7 @@ export const createBuilder = (net) => {
     };
     // short = bez zajímavosti a bez doplňku za čárkou, times = bez letopočtů
     const explain = (edge, { short = false, times = false } = {}) => {
-        let text = TYPES[edge.type].why(edge.a, edge.b, edge);
+        let text = titles(edge, TYPES[edge.type].why(edge.a, edge.b, edge));
         if (short) text = text.replace(/, (?:autor|role|v této roli): .*$/, '.');
         if (times && !TIMES.has(edge.type)) text = text.replace(/ \([^()]*\d[^()]*\)/g, '').replace(/ z roku \d+/g, '').replace(/, (?:vznik|která vznikla roku|který se začal vysílat roku) \d+/g, '');
         return (edge.note && !short && !(times && !TIMES.has(edge.type) && /\d{3}|stolet/.test(edge.note)) ? `${text} ${edge.note.charAt(0).toLocaleUpperCase('cs')}${edge.note.slice(1)}.` : text).replace(/([!?])\.(?= |$)/g, '$1').replace(/\.\.+$/, '.');
