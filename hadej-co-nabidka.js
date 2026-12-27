@@ -66,7 +66,7 @@
         return czech === list.length ? 1 : czech ? 'cast' : 0;
     };
 
-    const create = ({ KINDS, Druhy = null, usesV3 = () => false, usesV4 = () => false, usesV5 = () => false }) => {
+    const create = ({ KINDS, Druhy = null, Jidlo = null, usesV3 = () => false, usesV4 = () => false, usesV5 = () => false }) => {
         const KIND_IDS = Object.keys(KINDS);
         const DRUHY_IDS = Druhy ? Druhy.IDS : [];
         const classOf = (kind) => CLASS_OF_GROUP[KINDS[kind].group] || (PLACES.has(kind) ? 'misto' : 'jine');
@@ -252,6 +252,8 @@
                 const people = val('obyvatele');
                 if (people in POP_MILLION) put('milion', POP_MILLION[people]);
             },
+            // Jídlo a pití (od 28. 12. 2026, hadej-co-jidlo.js): polévka → druh jídla, z hovězího masa → maso
+            (val, put) => { if (Jidlo) Jidlo.rule(val, put); },
             // Dvojice uvnitř druhu (titul → žena, skupina prvků → kov), jen když hráč zná druh
             (val, put, ctx) => {
                 if (!ctx.tables || ctx.kinds.length !== 1) return;
@@ -332,7 +334,10 @@
 
         // Zbytečná otázka: odpověď hráč zná z toho, co ví o světě, i když ji pravidla nahoře neumí přesně odvodit (od 25. 12. 2026,
         // usesV4). Známé město = všechny otázky na polohu.
-        const needless = (round, id) => usesV4(round) && AFTER_CITY.has(id) && knownOf(round).has('mesto');
+        // Po Pocházíš z Česka? Ano (nebo Jsem z Československa.) nabídka nechce Zemi původu, i když ji data u některých jídel vedou jako Čechy
+        // nebo Moravu (hlášení hráče 27. 12. 2026: stála 3 body a řekla totéž).
+        const needless = (round, id) => usesV4(round) && ((AFTER_CITY.has(id) && knownOf(round).has('mesto'))
+            || (id === 'zeme' && [1, 'cs'].includes(knownOf(round).get('cesko'))));
 
         // Co plyne z tipu (od 26. 12. 2026, usesV5): Blízko, ale jiný druh (jiné zvíře stejného rodového jména a čeledi) prozradí druh,
         // řád i čeleď, Ano, ale buď přesnější (rodové jméno zvířete) navíc první písmeno
