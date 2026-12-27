@@ -3073,6 +3073,8 @@ button.ret-krok-tlacitko:active { background: rgb(185 119 27 / 0.12); }
 .hn-dm-drop { width: 2px; height: 10px; margin-left: -1px; border-radius: 9999px; background: linear-gradient(rgb(220 240 255 / 0), rgb(220 240 255 / 0.85)); opacity: 0; }
 .hn-dm-ripple { border-radius: 9999px; border: 1.5px solid rgb(255 255 255 / 0.6); opacity: 0; }
 .hn-dm-mist { border-radius: 9999px; background: radial-gradient(closest-side, rgb(255 255 255 / 0.3), transparent); opacity: 0.4; }
+/* Podvodní zahrada: bublinky stoupají ode dna a po cestě se zvětší */
+.hn-dm-bubble { width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 9999px; border: 1px solid rgb(255 255 255 / 0.75); background: radial-gradient(circle at 32% 30%, rgb(255 255 255 / 0.85), rgb(200 240 255 / 0.18) 45%, transparent 70%); opacity: 0; }
 /* Krystaly v dračí sluji a krystalové noře: studená záře pomalu pulzuje (při „omezit pohyb“ svítí klidně) */
 .hn-dm-crystal { border-radius: 9999px; background: radial-gradient(closest-side, rgb(170 225 255 / 0.55), rgb(190 150 255 / 0.2) 55%, transparent); opacity: 0.55; }
 @media (prefers-reduced-motion: no-preference) {
@@ -3081,6 +3083,7 @@ button.ret-krok-tlacitko:active { background: rgb(185 119 27 / 0.12); }
     .hn-dm-snow { animation: hnDmSnow 9s linear infinite; }
     .hn-dm-drop { animation: hnDmDrop 1.9s linear infinite; }
     .hn-dm-ripple { animation: hnDmRipple 4.2s ease-out infinite; }
+    .hn-dm-bubble { animation: hnDmBubble 7.5s ease-in infinite; }
     .hn-dm-mist { animation: hnDmMist 18s ease-in-out infinite; }
     .hn-dm-crystal { animation: hnDmCrystal 5.5s ease-in-out infinite; }
 }
@@ -3089,6 +3092,7 @@ button.ret-krok-tlacitko:active { background: rgb(185 119 27 / 0.12); }
 @keyframes hnDmSnow { 0% { opacity: 0; translate: 0 0; } 10% { opacity: 0.95; } 90% { opacity: 0.8; } 100% { opacity: 0; translate: 1.2rem 9rem; } }
 @keyframes hnDmDrop { 0% { opacity: 0; translate: 0 0; } 10% { opacity: 0.9; } 100% { opacity: 0; translate: 0 6rem; } }
 @keyframes hnDmRipple { 0% { opacity: 0.7; scale: 0.3; } 100% { opacity: 0; scale: 1.4; } }
+@keyframes hnDmBubble { 0% { opacity: 0; translate: 0 0; scale: 0.6; } 12% { opacity: 0.9; } 50% { translate: 0.35rem -4.5rem; } 85% { opacity: 0.7; } 100% { opacity: 0; translate: -0.2rem -10rem; scale: 1.25; } }
 @keyframes hnDmMist { 0%, 100% { opacity: 0.3; translate: -1.5rem 0; } 50% { opacity: 0.55; translate: 1.5rem 0; } }
 @keyframes hnDmCrystal { 0%, 100% { opacity: 0.35; } 50% { opacity: 0.8; } }
 /* Okno Všechna místa (nest-domovy-ui.js openPlaces): místo, kde hráč je, má zlatý rámeček */

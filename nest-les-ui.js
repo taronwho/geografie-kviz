@@ -571,7 +571,7 @@
             const overlay = dialog(`Vypustit: ${name}?`, `
                 <div data-release-ask class="flex flex-col gap-3">
                     <div class="flex items-center gap-3">${thumb(c, 'h-16 w-16 shrink-0', 'stastne')}
-                    <p class="text-[13.5px] font-semibold leading-snug text-slate-700 dark:text-slate-200">${esc(name)} odletí do divočiny natrvalo a už se nevrátí. Vzpomínka na ${fem(c, 'ni', 'něj')} zůstane${feathers ? ` a na rozloučenou ti nechá ${plural(feathers, 'peříčko', 'peříčka', 'peříček')}` : ''}.</p></div>
+                    <p class="text-[13.5px] font-semibold leading-snug text-slate-700 dark:text-slate-200">${esc(name)} ${Nest.partWord(c.sp, 'ted')} do divočiny natrvalo a už se nevrátí. Vzpomínka na ${fem(c, 'ni', 'něj')} zůstane${feathers ? ` a na rozloučenou ti nechá ${plural(feathers, 'peříčko', 'peříčka', 'peříček')}` : ''}.</p></div>
                     ${lost ? `<p data-release-roles class="hn-panel rounded-2xl px-3 py-2 text-[13px] font-bold leading-snug text-slate-700 dark:text-slate-200">${esc(lost)}</p>` : ''}
                     <div class="grid grid-cols-2 gap-2"><button type="button" data-release-no data-autofocus class="${BTN_SOFT}">Nechat v lese</button><button type="button" data-release-yes class="${BTN_DANGER}">Vypustit</button></div>
                 </div>`, (event) => {
@@ -584,7 +584,7 @@
                 save(result.state);
                 sound('nest');
                 ctx.forestPick = '';
-                deps.showToast(`${name} ${fem(c, 'odletěla', 'odletěl')} do divočiny.${result.feathers ? ` ${fem(c, 'Nechala', 'Nechal')} ti ${plural(result.feathers, 'peříčko', 'peříčka', 'peříček')}.` : ''}`);
+                deps.showToast(`${name} ${fem(c, Nest.partWord(c.sp, 'ona'), Nest.partWord(c.sp, 'on'))} do divočiny.${result.feathers ? ` ${fem(c, 'Nechala', 'Nechal')} ti ${plural(result.feathers, 'peříčko', 'peříčka', 'peříček')}.` : ''}`);
                 // Sova vzlétne a zmizí, potom se les překreslí
                 const el = deps.appContent.querySelector(`[data-action="nest-owl"][data-id="${id}"]`);
                 const done = () => { if (ctx.view === 'forest') render(); };

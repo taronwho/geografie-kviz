@@ -10,7 +10,7 @@
     'use strict';
     const {
         bump, addCreature, balance, Cards, cleanGiftName, clone, COLORS, colorsFor, EGG_SHAPES, eggSpec, eggTier, ensureDevice, ensureSeed, fail, formsOf,
-        GIFT_KEY, grant, growOf, growth, has, hasColors, hash, homeOf, inHome, isAdult, isBirdSp, isBugSp, isDay, isObject, isOwlSp, isPaintSp, isReptileSp, isSuperEgg,
+        GIFT_KEY, grant, growOf, growth, has, hasColors, hash, homeOf, inHome, isAdult, isBirdSp, isBugSp, isDay, isFishSp, isObject, isOwlSp, isPaintSp, isReptileSp, isSuperEgg,
         isLegendSp, isSuperSp, kindOf, LEGEND_CHANCE, LIVE_SUPER, maxDay, minDay, newCreature, num, OWL_FORMS, parse, phaseNames, phaseOf, pickWeighted, rand, rankOf, READY_IDS,
         SPECIES, SPECIES_IDS, spend, started, SUPER_SHAPES, WARM_ITEM, WARM_START, devDone, freeHome, placeFor, hasWings, presetPose, oboryOf, sbHidden, traitsOf, wasSuper
     } = ctl;
@@ -576,7 +576,7 @@
     const grownTier = (c) => (isAdult(c) && c.col && COLORS[c.col] ? COLORS[c.col].tier : '');
     const cardClass = (c) => Cards.classOf(rankOf(c), grownTier(c));
     // Třída karty slovy: pták a jiný tvor ze vzácného vejce není sova
-    const className = (c, cls) => (cls !== 'sovaVzacna' ? Cards.CLASSES[cls].name : isBirdSp(c.sp) ? 'Vzácný pták' : isReptileSp(c.sp) || isBugSp(c.sp) ? 'Vzácný tvor' : Cards.CLASSES[cls].name);
+    const className = (c, cls) => (cls !== 'sovaVzacna' ? Cards.CLASSES[cls].name : isBirdSp(c.sp) ? 'Vzácný pták' : isReptileSp(c.sp) || isBugSp(c.sp) || isFishSp(c.sp) ? 'Vzácný tvor' : Cards.CLASSES[cls].name);
     // Milník pro druhý los: Pouto 5, nebo obor na stupni Mistr (★★★)
     const cardMilestone = (state, c, id, today) => (traitsOf(state, c, id, today).p >= ctl.TRAIT_MAX) || oboryOf(c).some(o => o.stars >= 3);
     // Karta v dospělosti vybraná Mudrlantem (c.dk, blok 72, oddíl 53): místo losu d či g padne ona (u: 1), nasadí se a dk zmizí.

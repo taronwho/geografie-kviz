@@ -158,7 +158,7 @@
             });
         };
         // K čemu předmět je (potvrzení nákupu v Tržnici): stejný text jako okno věci v Zásobě (nest-zasoba-ui.js purpose)
-        const itemPurpose = (id) => ZasobaUi.purpose(Nest, id);
+        const itemPurpose = (id) => { const state = load(); const home = state.c[hereId(state)]; return ZasobaUi.purpose(Nest, id, home && home.hatched ? home.sp : ''); };
         // Plná zásoba běžných věcí (oddíl 40, strop Nest.COMMON_CAP): místo hlášky okno s cestou do Tržnice › Prodat. Léky, výbava
         // a výzdoba se kupují dál bez omezení. Z Tržnice se jen přepne záložka, z Hnízda (rychlý nákup) se Tržnice otevře.
         const commonNow = () => Nest.commonCount(Nest.balance(load()).items);

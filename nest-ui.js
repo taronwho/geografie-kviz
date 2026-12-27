@@ -151,7 +151,7 @@
     const kindWord = (c) => (c && Nest.isCreatureSp(c.sp) ? Nest.SPECIES[c.sp].say || Nest.SPECIES[c.sp].short.toLowerCase() : 'sova');
     const cap = (text) => text.charAt(0).toUpperCase() + text.slice(1);
     // Na koho přetáhnout lék (4. pád): vejce, sovičku, nebo super vzácného tvora
-    const ACC = { dracek: 'dráčka', fenix: 'fénixe', lochneska: 'Lochnesku', jednorozec: 'jednorožce', axolotl: 'axolotla', tucnak: 'tučňáka', robot: 'robota Šroubka', raptor: 'raptora', pterodaktyl: 'pterodaktyla', albatros: 'albatrosa', slepice: 'slepici', pstros: 'pštrosa', ptakopysk: 'ptakopyska', hyl: 'hýlka', zelvicka: 'želvičku', lednacek: 'ledňáčka', tukan: 'tukana', plamenak: 'plameňáka', sykora: 'sýkoru', kos: 'kosa', vrabec: 'vrabce', cap: 'čápa', vlastovka: 'vlaštovku', kachna: 'kachnu', cervenka: 'červenku', stehlik: 'stehlíka', sojka: 'sojku', straka: 'straku', strakapoud: 'strakapouda', holub: 'holuba', brhlik: 'brhlíka', postolka: 'poštolku', chameleon: 'chameleona', jesterka: 'ještěrku', uzovka: 'užovku', varan: 'varana', noh: 'ptáka Noha', hipogryf: 'hipogryfa', krtnik: 'krtníka', beruska: 'berušku', naga: 'nágu', salamandra: 'salamandru', kokatrice: 'kokatrici', wyverna: 'wyvernu', amfisbaena: 'amfisbaenu', garuda: 'Garudu', aruna: 'Arunu', cikavac: 'cikavace', vazka: 'vážku', svetluska: 'světlušku', tarantule: 'tarantuli', rohac: 'roháče', snek: 'šneka', rumenice: 'ruměnici', tesarik: 'tesaříka', golias: 'goliáše', jezura: 'ježuru', havran: 'havrana', krkavec: 'krkavce', kareta: 'karetu', chobotnice: 'chobotnici', alkoun: 'alkouna', drozd: 'drozda', cetie: 'cetii', emu: 'emu', tinama: 'tinamu', sokol: 'sokola', kulik: 'kulíka', vlhovec: 'vlhovce' };
+    const ACC = { dracek: 'dráčka', fenix: 'fénixe', lochneska: 'Lochnesku', jednorozec: 'jednorožce', axolotl: 'axolotla', tucnak: 'tučňáka', robot: 'robota Šroubka', raptor: 'raptora', pterodaktyl: 'pterodaktyla', albatros: 'albatrosa', slepice: 'slepici', pstros: 'pštrosa', ptakopysk: 'ptakopyska', hyl: 'hýlka', zelvicka: 'želvičku', lednacek: 'ledňáčka', tukan: 'tukana', plamenak: 'plameňáka', sykora: 'sýkoru', kos: 'kosa', vrabec: 'vrabce', cap: 'čápa', vlastovka: 'vlaštovku', kachna: 'kachnu', cervenka: 'červenku', stehlik: 'stehlíka', sojka: 'sojku', straka: 'straku', strakapoud: 'strakapouda', holub: 'holuba', brhlik: 'brhlíka', postolka: 'poštolku', chameleon: 'chameleona', jesterka: 'ještěrku', uzovka: 'užovku', varan: 'varana', noh: 'ptáka Noha', hipogryf: 'hipogryfa', krtnik: 'krtníka', beruska: 'berušku', naga: 'nágu', salamandra: 'salamandru', kokatrice: 'kokatrici', wyverna: 'wyvernu', amfisbaena: 'amfisbaenu', garuda: 'Garudu', aruna: 'Arunu', cikavac: 'cikavace', vazka: 'vážku', svetluska: 'světlušku', tarantule: 'tarantuli', rohac: 'roháče', snek: 'šneka', rumenice: 'ruměnici', tesarik: 'tesaříka', golias: 'goliáše', jezura: 'ježuru', havran: 'havrana', krkavec: 'krkavce', kareta: 'karetu', chobotnice: 'chobotnici', alkoun: 'alkouna', drozd: 'drozda', cetie: 'cetii', emu: 'emu', tinama: 'tinamu', sokol: 'sokola', kulik: 'kulíka', vlhovec: 'vlhovce', triceratops: 'triceratopse', stegosaurus: 'stegosaura', brachiosaurus: 'brachiosaura', archaeopteryx: 'archaeopteryxe', koi: 'kapra koi', krevetka: 'krevetku' };
     const cureTarget = (c) => (!c || !c.hatched ? 'vejce' : ACC[c.sp] || 'sovičku');
     // Přídavné jméno se shoduje s názvem druhu (dospělá sova, dospělý dráček), ne s pohlavím
     const adultWord = (c) => `${Nest.nounMasc(c) ? 'Dospělý' : 'Dospělá'} ${kindWord(c)}`;
@@ -442,15 +442,14 @@
     const FREE_CARD = { nalada: { name: 'Pomazlit se', icon: 'hand' }, voda: { name: '', icon: 'droplets' } };
     const AGAIN_CARD = { nalada: { name: 'Pohladit znovu', icon: 'hand' }, odpocinek: { name: 'Uspat znovu', icon: 'moon' } };
     const REPEAT_DONE = { nalada: 'pohráno', odpocinek: 'vyspáno' };
-    // Nemoc ve 4. pádě pro účinek léku („Na rýmu“)
-    const ILL_ACC = { bricho: 'bolení bříška', peri: 'svědění peří', stesk: 'stesk', vycerpani: 'vyčerpání', ryma: 'rýmu', zizen: 'žízeň', paraziti: 'parazity' };
     // Popisek karty (řádek pod názvem, docs/sovicka/20-inventar.md): jen to, co pomůže se rozhodnout, nejvýš dva krátké údaje na jeden
     // až dva řádky karty. Co platí pro celou záložku (peříčka, „+1“, název potřeby), se neopakuje; prázdný popisek je v pořádku (karta
     // pak má jen obrázek a název). Plnější věta pro čtečku je v aria-label (cd.say, jinak popisek). Lék: na jakou nemoc; posilovač:
     // co udělá; babička sova: na jak dlouho (hlídání zdarma ukáže sitCards)
-    const effectOf = (id) => {
+    // sp = druh tvora v hnízdě: nemoc se u tvorů bez peří a pod vodou jmenuje jinak (Nest.illOf, nest-skupiny.js)
+    const effectOf = (id, sp = '') => {
         const item = Nest.ITEMS[id];
-        if (item.cure) return item.cure === '*' ? 'Na každou nemoc' : `Na ${ILL_ACC[item.cure] || 'nemoc'}`;
+        if (item.cure) return item.cure === '*' ? 'Na každou nemoc' : `Na ${Nest.illOf(item.cure, sp).acc}`;
         if (item.boost) return item.boost === 'egg' ? 'Vylíhne se o den dřív' : 'Dospěje o den dřív';
         if (item.sit) return `Až ${Nest.SIT_DAYS} dní`;
         return '';
@@ -1077,10 +1076,10 @@
             if (shelf.id === 'leky') {
                 // Lék, který teď pomůže, je první a svítí; chybí-li, je první karta jeho koupě
                 const helps = (id) => v.sick.some(ill => Nest.ITEMS[id].cure === '*' || Nest.ITEMS[id].cure === ill.id);
-                const cards = ids.filter(id => items[id] > 0).map(id => ({ item: id, kind: 'cure', n: items[id], hot: helps(id), ready: helps(id), why: v.sick.length ? 'Tenhle lék teď nepomůže.' : 'Teď nikdo není nemocný.', effect: effectOf(id) }))
+                const cards = ids.filter(id => items[id] > 0).map(id => ({ item: id, kind: 'cure', n: items[id], hot: helps(id), ready: helps(id), why: v.sick.length ? 'Tenhle lék teď nepomůže.' : 'Teď nikdo není nemocný.', effect: effectOf(id, v.c.sp) }))
                     .sort((a, b) => Number(b.hot) - Number(a.hot));
                 const ill = v.sick[0];
-                if (ill && cards.length && !cards.some(cd => cd.hot)) cards.unshift({ item: ill.cure, kind: 'buy', ready: true, effect: effectOf(ill.cure) });
+                if (ill && cards.length && !cards.some(cd => cd.hot)) cards.unshift({ item: ill.cure, kind: 'buy', ready: true, effect: effectOf(ill.cure, v.c.sp) });
                 return cards;
             }
             const t = today();
@@ -1363,7 +1362,7 @@
             // Dospělá v hnízdě nic nepotřebuje; do Sovího lesa ji pošle jen hráč (s potvrzením)
             const adultPanel = v.adult && !sit ? `
                 <section data-nest-adult aria-label="${esc(adultWord(v.c))}" class="hn-panel flex shrink-0 flex-col gap-1.5 rounded-2xl px-3 py-2">
-                    <p class="hn-ink-2 text-[12.5px] font-semibold leading-snug">${esc(adultWord(v.c))} nic nepotřebuje a nikdy neodletí. Může zůstat tady, nebo se přestěhovat do Sovího lesa. ${krm ? 'Pak bude krmítko volné pro další Vánoční vejce.' : domov ? 'Pak se tu uvolní místo pro dalšího tvora.' : 'Pak bude hnízdo volné pro nové vejce.'}</p>
+                    <p class="hn-ink-2 text-[12.5px] font-semibold leading-snug">${esc(adultWord(v.c))} nic nepotřebuje a nikdy ne${Nest.partWord(v.c.sp, 'ted')}. Může zůstat tady, nebo se přestěhovat do Sovího lesa. ${krm ? 'Pak bude krmítko volné pro další Vánoční vejce.' : domov ? 'Pak se tu uvolní místo pro dalšího tvora.' : 'Pak bude hnízdo volné pro nové vejce.'}</p>
                     <button type="button" data-action="nest-send" data-id="${esc(id)}" class="${BTN} w-full"><i data-lucide="trees" class="h-4 w-4"></i>Poslat do Sovího lesa</button>
                 </section>` : '';
             // Babička sova hlídá: místo zásoby jen zpráva; jinak inventář se záložkami potřeb (invHtml)
@@ -1479,7 +1478,7 @@
                 const id = hereId(state);
                 if (!id) return null;
                 const v = Nest.creatureView(state, id, today());
-                return v ? { hatched: Boolean(v.c.hatched), tabs: invTabs(v, state).map(tab => tab.id) } : null;
+                return v ? { hatched: Boolean(v.c.hatched), sp: v.c.hatched ? v.c.sp : '', tabs: invTabs(v, state).map(tab => tab.id) } : null;
             }
         });
         // Víc (oddíl 31): jen věci hnízda v mřížce 2 × 3 stejně velkých dlaždic s obrázky (zásoba, sklad vajec, album, výzdoba, parťák

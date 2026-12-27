@@ -73,7 +73,7 @@
         const name = (id) => state.c[id].name || Nest.SPECIES[state.c[id].sp].short;
         const they = (f, m) => (ids.every(id => fem(state.c[id], true, false)) ? f : m);
         const row = {
-            flown: () => (n === 1 ? [`${name(ids[0])} ${fem(c, 'odletěla', 'odletěl')} do lesa`, `Bylo ${fem(c, 'jí', 'mu')} smutno. Vzpomínka zůstává v Sovím lese.`]
+            flown: () => (n === 1 ? [`${name(ids[0])} ${fem(c, Nest.partWord(c && c.sp, 'ona'), Nest.partWord(c && c.sp, 'on'))} do lesa`, `Bylo ${fem(c, 'jí', 'mu')} smutno. Vzpomínka zůstává v Sovím lese.`]
                 : [`Do lesa ${they('odletěly', 'odletěli')}: ${names(ids.map(name))}`, 'Bylo jim smutno. Vzpomínky zůstávají v Sovím lese.']),
             cooled: () => (n === 1 ? ['Vejce zchladlo', 'Dlouho ho nikdo nezahřál. Vzpomínka zůstává v Sovím lese.']
                 : [`${n < 5 ? 'Zchladla' : 'Zchladlo'} ${eggs(n)}`, 'Dlouho je nikdo nezahřál. Vzpomínky zůstávají v Sovím lese.']),
@@ -85,7 +85,8 @@
                 `${n === 1 ? 'Bylo' : 'Byla'} tam moc dlouho. Máš za ${n === 1 ? 'něj' : 'ně'} ${plural(list.reduce((sum, e) => sum + (e.feathers || 0), 0), 'peříčko', 'peříčka', 'peříček')}.`],
             // Jedna či dvě nemoci s lékem, víc jich jen počtem (co komu pomůže, je vidět v hnízdě)
             sick: () => {
-                const ills = (id) => join(list.filter(e => e.id === id).map(e => lower(Nest.ILLS[e.ill].name)));
+                const spOf = (id) => (state.c[id] ? state.c[id].sp : '');
+                const ills = (id) => join(list.filter(e => e.id === id).map(e => lower(Nest.illOf(e.ill, spOf(e.id)).name)));
                 const cures = [...new Set(list.map(e => Nest.ITEMS[Nest.ILLS[e.ill].cure].name.toLowerCase()))];
                 const few = list.length <= 2;
                 const who = n === 1 ? `${name(ids[0])} ${fem(c, 'onemocněla', 'onemocněl')}` : `${they('Onemocněly', 'Onemocněli')}: ${names(ids.map(id => `${name(id)}${few ? ` (${ills(id)})` : ''}`))}`;
@@ -149,7 +150,7 @@
             dialog('Noví dospělí tvorové', `
                 <div data-events-adults class="flex flex-col gap-3">
                     <div class="flex flex-col gap-1.5">${ids.slice(0, ADULT_ROWS).map(id => rowHtml('adult', thumb(state.c[id], 'h-8 w-8 shrink-0', 'stastne'), state.c[id].name || adultWord(state.c[id]), [state.c[id].name ? adultWord(state.c[id]) : '', raised(id)].filter(Boolean).join(' · '))).join('')}</div>
-                    <p data-events-news class="text-[13px] font-semibold leading-snug text-slate-700 dark:text-slate-200">${esc([over > 0 ? `A ještě ${over} ${over < 5 ? 'další' : 'dalších'}.` : '', 'Nic nepotřebují a nikdy neodletí. Můžou zůstat doma, nebo je pošli do Sovího lesa, kde nosí dárky.', ...news.inside].filter(Boolean).join(' '))}</p>
+                    <p data-events-news class="text-[13px] font-semibold leading-snug text-slate-700 dark:text-slate-200">${esc([over > 0 ? `A ještě ${over} ${over < 5 ? 'další' : 'dalších'}.` : '', 'Nic nepotřebují a nikdy neodejdou. Můžou zůstat doma, nebo je pošli do Sovího lesa, kde nosí dárky.', ...news.inside].filter(Boolean).join(' '))}</p>
                     ${button(more ? 'Dál' : cards ? 'Ukázat karty' : 'Rozumím')}
                 </div>`, onNext(true));
             if (vychova) ids.slice(0, ADULT_ROWS).forEach(id => vychova.seen(id));

@@ -25,13 +25,13 @@
         pravek: {
             name: 'Pravěká mýtina', short: 'Mýtina', where: 'na pravěké mýtině', to: 'na pravěkou mýtinu',
             text: 'Mýtina s obřími kapradinami, přesličkami a vodopádem, jako v době dinosaurů.',
-            sp: ['raptor', 'pterodaktyl'], hosts: [], plan: ['triceratops', 'stegosaurus', 'brachiosaurus', 'archaeopteryx'],
+            sp: ['raptor', 'pterodaktyl', 'triceratops', 'stegosaurus', 'brachiosaurus', 'archaeopteryx'], hosts: [], plan: [],
             care: { label: 'Schovat se v kapradí', icon: 'leaf', text: 'Kapradiny jsou vyšší než mládě samo. Schovávaná v nich je nejlepší hra.' }
         },
         jezirko: {
             name: 'Lesní jezírko', short: 'Jezírko', where: 'v lesním jezírku', to: 'do lesního jezírka',
             text: 'Klidné lesní jezírko s lekníny, orobincem a vrbou nad vodou.',
-            sp: ['axolotl', 'vazka'], hosts: ['kachna', 'labut', 'lednacek', 'cetie', 'vlhovec'], plan: ['rosnička', 'mlok skvrnitý', 'kapr koi'],
+            sp: ['axolotl', 'vazka'], hosts: ['kachna', 'labut', 'lednacek', 'cetie', 'vlhovec'], plan: ['rosnička', 'mlok skvrnitý'],
             care: { label: 'Zaplavat si', icon: 'waves', text: 'Voda v jezírku je čistá a chladivá. Mezi lekníny se plave nejlíp.',
                 guest: {
                     kachna: { text: 'Hlava pod vodou, ocásek nahoře. Kachna divoká tak sbírá potravu z mělkého dna.' },
@@ -231,6 +231,13 @@
             text: 'Mýtina ve starém lese, kde mezi stromy padá světlo na mech a zvonky.',
             sp: ['jednorozec'], hosts: [], plan: [],
             care: { label: 'Poslouchat les', icon: 'leaf', text: 'Potůček zurčí, zvonky se kývou a mezi stromy se něco zatřpytí.' }
+        },
+        // Kapr koi a krevetka (28. 12. 2026, oddíl 147): pohled pod hladinu, aby ryba neležela na suchu
+        tun: {
+            name: 'Podvodní zahrada', short: 'Pod vodou', where: 'v podvodní zahradě', to: 'do podvodní zahrady',
+            text: 'Dno čisté tůně s oblázky a vodními rostlinami. Shora sem mezi listy leknínů padá světlo.',
+            sp: ['koi', 'krevetka'], hosts: [], plan: [],
+            care: { label: 'Prohledat oblázky', icon: 'fish', text: 'Mezi oblázky se vždycky něco najde. Kapr koi tam hledá potravu vousky, krevetka spásá řasy z kamenů.' }
         }
     };
     const DOMOV_IDS = Object.keys(DOMOVY);
@@ -277,7 +284,7 @@
         return c;
     };
     // Obrázky domovů (icons/hnizdo/domov-<id>-<den|soumrak|noc>.webp a -predek.webp, docs/obrazky/87-specialni-domovy.md) jsou
-    // od 21. 12. 2026 hotové pro všech 22 tehdejších domovů, starý kmen (23.) a blahovičníkový háj (24.) od 22. 12. 2026. Nový domov bez obrázků se sem nezapíše a do té doby má skalní výklenek
+    // od 21. 12. 2026 hotové pro všech 22 tehdejších domovů, starý kmen (23.) a blahovičníkový háj (24.) od 22. 12. 2026, podvodní zahrada (29.) od 28. 12. 2026. Nový domov bez obrázků se sem nezapíše a do té doby má skalní výklenek
     // (skala-<doba>.webp) a jeho přední okraj.
     const ART_READY = [...DOMOV_IDS];
     const ART_DIR = 'icons/hnizdo';
