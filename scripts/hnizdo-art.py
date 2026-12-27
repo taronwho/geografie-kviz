@@ -914,9 +914,12 @@ def patterns(wanted):
             ename = f'barvy/{orig}-{e}-{vzor}'
             e_rgb = move(raw(ename))
             mask = no_backdrop(eye_mask(pat_rgb, e_rgb, alpha), pat_rgb, e_rgb, alpha)
-            if e == 'zavrene':
-                paths.append(save(np.dstack([pat_rgb, one_eye(mask, wink_main(sp, 5), f'{sp}-5' in WINK_ONE_PART) * alpha]), f'barvy/{orig}-{WINK}-{vzor}', dy, quality=84))
+            shut = mask
             rgb, mask = vyrazy.layer(orig, e, pat_rgb, e_rgb, mask, vzor)
+            if e == 'zavrene':
+                # Pootevřené oko podle masky zavřeného oka, které se opravdu uloží: zdroj vzoru složený z těla mívá starší tvar víčka
+                if e in (vyrazy.spec_of(orig, vzor) or {}).get('make', ()): shut = mask
+                paths.append(save(np.dstack([pat_rgb, one_eye(shut, wink_main(sp, 5), f'{sp}-5' in WINK_ONE_PART) * alpha]), f'barvy/{orig}-{WINK}-{vzor}', dy, quality=84))
             paths.append(save(np.dstack([rgb, mask * alpha]), ename, dy, quality=84))
         if not exprs:
             # Vzor jen se zdrojem těla: výrazy, pootevřené oko a křídla z původních vrstev převedené do barev vzoru

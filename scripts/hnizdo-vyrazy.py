@@ -424,54 +424,64 @@ for _n, _base, _eyes in (
 EYES['hnizdo-lochneska-5']['vzory'] = {_v: {'base': {**_LOCHNESKA, 'w': 5.5, 'brow': None, 'line': (8, 10, 16), 'vicko': (_c, 0.4)}}
                                        for _v, _c in (('severska', (128, 142, 164)), ('tartanova', (112, 156, 132)), ('keltska', (120, 160, 226)))}
 EYES['hnizdo-jednorozec-5']['vzory'] = {'hvezdnata': {'base': {**_JEDNOROZEC, 'w': 5.5, 'brow': None, 'line': (12, 8, 26), 'bulge': 0.34}}}
-# Mořský koník, mlok skvrnitý, Yatagarasu a 5 jedovatých žab (docs/obrazky/123-konik-mlok-yatagarasu-zaby.md):
+# Mořský koník, mlok skvrnitý, Yatagarasu a 5 žab (docs/obrazky/125-konik-mlok-yatagarasu-zaby.md):
 # fáze 1–4 všechny výrazy z vlastního těla (se slzičkou), fáze 5 zavrene/stastne/velke z těla (smutne z generátoru),
 # tmavé hlavy (mlok 2–5, yatagarasu 1–5 + kintsugi, barvirska 3–5) mají skutečné víčko (vicko) jako havran a krkavec.
-_ZABA = {**_BAJNY, 'w': 6, 'line': (62, 24, 34), 'tear': (-0.34, 0.94, 0.32), 'sparks': [(0.38, -0.22, 0.25, 'star'), (-0.42, 0.28, 0.13, 'dot')]}
-_ZABA_T = {**_CERNY_S, 'w': 6.5, 'grow': 3, 'tear': (-0.34, 0.94, 0.32), 'vicko': ((126, 132, 150), 0.3)}
-_MLOK_T = {**_CERNY_S, 'w': 6, 'grow': 3.5, 'tear': (-0.34, 0.94, 0.32), 'vicko': ((134, 138, 150), 0.28)}
-_YATA = {**_CERNY_S, 'w': 5.5, 'tear': (-0.34, 0.94, 0.32), 'vicko': ((148, 150, 168), 0.3)}
+# Elipsy proložené vnějším krajem obrysu oka ve zdroji (28. 12. 2026, dřív byly posunuté o 5 až 30 bodů a kolem víčka zůstával srpek
+# otevřeného oka). grow sahá přes světlý lem a koutky kolem oka, brow: None = tělo má nad okem vlastní záhyb nebo obočí. Hvězda ve
+# velkém oku stojí mimo vlastní odlesky: _S1 druhý odlesk vpravo nahoře, _S2 hlavní odlesk vpravo, _S3 dva odlesky nahoře (rohatka)
+_S1, _S2 = [(0.42, 0.14, 0.24, 'star'), (-0.42, 0.28, 0.13, 'dot')], [(-0.3, -0.16, 0.25, 'star'), (0.42, 0.34, 0.12, 'dot')]
+_S3, _S4 = [(0.02, 0.2, 0.25, 'star'), (-0.46, 0.4, 0.12, 'dot')], [(0.38, -0.22, 0.25, 'star'), (-0.42, 0.28, 0.13, 'dot')]
+_ZABA = {**_BAJNY, 'w': 6, 'line': (62, 24, 34), 'tear': (-0.34, 0.94, 0.32), 'sparks': _S1, 'brow': None, 'grow': 8, 'bulge': 0.1, 'crease': 0.55}
+_ZABA_H = {**_ZABA, 'bulge': 0.06}   # hnědá a modrá hlava: vypouklost víčka jen slabá, jinak vypadá zamlžená
+_ZABA_T = {**_CERNY_S, 'w': 6.5, 'grow': 5, 'tear': (-0.34, 0.94, 0.32), 'sparks': _S1, 'brow': None, 'vicko': ((126, 132, 150), 0.3)}
+_MLOK_T = {**_CERNY_S, 'w': 6, 'grow': 5, 'skin_tol': 26, 'tear': (-0.34, 0.94, 0.32), 'sparks': _S1, 'brow': None, 'vicko': ((134, 138, 150), 0.28)}
+_YATA = {**_CERNY_S, 'w': 5, 'tear': (-0.34, 0.94, 0.32), 'vicko': ((148, 150, 168), 0.3)}
+_KONIK = {**_ZABA, 'sparks': _S4}
 for _n, _make, _base, _eyes in (
-    ('konik-1', VSE, _ZABA, [{'ell': (553.5, 577.5, 34.5, 35.5)}]),
-    ('konik-2', VSE, _ZABA, [{'ell': (564.5, 497.5, 29.5, 31.5)}]),
-    ('konik-3', VSE, _ZABA, [{'ell': (568.5, 427.5, 29.5, 30.5)}]),
-    ('konik-4', VSE, _ZABA, [{'ell': (580.5, 358.5, 28.5, 29.5)}]),
-    ('konik-5', SKLADEM, _ZABA, [{'ell': (593.5, 291.0, 29.5, 30.0)}]),
-    ('mlok-1', VSE, {**_ZABA, 'w': 5.5}, [{'ell': (661.5, 601.5, 26.5, 26.5), 'kuze': (650, 565)}]),
-    ('mlok-2', VSE, {**_MLOK_T, 'w': 5.5, 'vicko': ((122, 130, 115), 0.3)}, [{'ell': (698.0, 558.5, 25.0, 25.5), 'kuze': (698, 524)}]),
-    ('mlok-3', VSE, _MLOK_T, [{'ell': (706.5, 443.0, 29.5, 29.0), 'kuze': (744, 466)}]),
-    ('mlok-4', VSE, _MLOK_T, [{'ell': (722.5, 405.5, 33.5, 33.5), 'kuze': (766, 428)}]),
-    ('mlok-5', SKLADEM, _MLOK_T, [{'ell': (736.5, 381.0, 35.5, 35.0), 'kuze': (768, 412)}]),
-    ('yatagarasu-1', VSE, _YATA, [{'ell': (557.5, 551.0, 23.5, 23.0)}]),
-    ('yatagarasu-2', VSE, _YATA, [{'ell': (574.0, 471.0, 24.0, 24.0)}]),
-    ('yatagarasu-3', VSE, _YATA, [{'ell': (631.5, 376.5, 22.5, 22.5)}]),
-    ('yatagarasu-4', VSE, {**_YATA, 'brow': None}, [{'ell': (646.5, 297.5, 22.5, 22.5)}]),
-    ('yatagarasu-5', SKLADEM, {**_YATA, 'brow': None}, [{'ell': (659.0, 235.5, 24.0, 24.5)}]),
-    ('strasna-1', VSE, _ZABA, [{'ell': (615.5, 650.5, 37.5, 37.5)}]),
-    ('strasna-2', VSE, _ZABA, [{'ell': (614.0, 495.5, 33.0, 34.5)}]),
-    ('strasna-3', VSE, {**_ZABA, 'brow': None}, [{'ell': (645.5, 459.0, 34.5, 34.0)}]),
-    ('strasna-4', VSE, {**_ZABA, 'brow': None}, [{'ell': (651.0, 371.0, 41.0, 41.0)}]),
-    ('strasna-5', SKLADEM, {**_ZABA, 'brow': None}, [{'ell': (674.0, 307.5, 43.0, 42.5)}]),
-    ('dvoubarva-1', VSE, {**_ZABA, 'grow': 2.5, 'brow': None}, [{'ell': (661.5, 597.5, 31.5, 31.5)}]),
-    ('dvoubarva-2', VSE, _ZABA, [{'ell': (638.5, 540.5, 30.5, 30.5)}]),
-    ('dvoubarva-3', VSE, {**_ZABA, 'brow': None}, [{'ell': (649.5, 444.5, 34.5, 34.5)}]),
-    ('dvoubarva-4', VSE, {**_ZABA, 'brow': None}, [{'ell': (646.5, 379.5, 38.5, 38.5)}]),
-    ('dvoubarva-5', SKLADEM, {**_ZABA, 'brow': None}, [{'ell': (672.5, 319.5, 44.5, 43.5)}]),
-    ('barvirska-1', VSE, _ZABA, [{'ell': (648.0, 650.5, 33.0, 33.5)}]),
-    ('barvirska-2', VSE, _ZABA, [{'ell': (641.0, 533.0, 34.0, 34.0)}]),
-    ('barvirska-3', VSE, {**_ZABA_T, 'brow': None}, [{'ell': (651.5, 444.0, 36.5, 35.0), 'kuze': (646, 488)}]),
-    ('barvirska-4', VSE, {**_ZABA_T, 'brow': None}, [{'ell': (659.5, 382.5, 39.5, 38.5), 'kuze': (655, 430)}]),
-    ('barvirska-5', SKLADEM, {**_ZABA_T, 'brow': None}, [{'ell': (686.5, 317.5, 43.5, 42.5), 'kuze': (680, 370)}]),
-    ('trojbarva-1', VSE, _ZABA, [{'ell': (655.0, 667.0, 31.0, 31.0)}]),
-    ('trojbarva-2', VSE, _ZABA, [{'ell': (674.0, 563.5, 29.0, 29.5)}]),
-    ('trojbarva-3', VSE, {**_ZABA, 'grow': 5.5, 'brow': None}, [{'ell': (665.5, 473.5, 38.5, 37.5)}]),
-    ('trojbarva-4', VSE, {**_ZABA, 'brow': None}, [{'ell': (657.0, 388.0, 37.0, 37.0)}]),
-    ('trojbarva-5', SKLADEM, {**_ZABA, 'grow': 3.5, 'brow': None}, [{'ell': (677.5, 318.0, 42.5, 42.0), 'kuze': (728, 288)}]),
-    ('rohatka-1', VSE, {**_ZABA, 'grow': 4}, [{'ell': (615.5, 606.5, 36.5, 36.5)}]),
-    ('rohatka-2', VSE, {**_ZABA, 'grow': 4, 'brow': None}, [{'ell': (667.5, 550.5, 33.5, 33.5)}]),
-    ('rohatka-3', VSE, {**_ZABA, 'grow': 4, 'brow': None}, [{'ell': (638.5, 456.5, 33.5, 33.5)}]),
-    ('rohatka-4', VSE, {**_ZABA, 'grow': 4, 'brow': None}, [{'ell': (638.0, 396.5, 36.0, 36.5)}]),
-    ('rohatka-5', SKLADEM, {**_ZABA, 'grow': 4, 'brow': None}, [{'ell': (659.5, 347.5, 38.5, 38.5)}]),
+    ('konik-1', VSE, {**_KONIK, 'sparks': [(0.16, 0.06, 0.25, 'star'), (-0.42, 0.28, 0.13, 'dot')]}, [{'ell': (555.5, 578.9, 31.4, 32.2)}]),
+    ('konik-2', VSE, {**_KONIK, 'brow': DEFAULT['brow'], 'w': 5.5}, [{'ell': (559.6, 495.0, 27.9, 27.6)}]),
+    ('konik-3', VSE, {**_KONIK, 'w': 5.5}, [{'ell': (570.5, 420.1, 25.3, 24.5)}]),
+    ('konik-4', VSE, {**_KONIK, 'w': 5.5}, [{'ell': (583.4, 346.3, 24.7, 25.0)}]),
+    ('konik-5', SKLADEM, {**_KONIK, 'grow': 11, 'w': 5.5}, [{'ell': (599.0, 278.3, 27.5, 27.9)}]),
+    ('mlok-1', VSE, {**_ZABA_H, 'w': 5, 'grow': 6, 'sparks': _S2, 'brow': DEFAULT['brow']}, [{'ell': (663.3, 613.0, 24.2, 23.4)}]),
+    ('mlok-2', VSE, {**_MLOK_T, 'w': 5, 'grow': 4, 'sparks': [(0.36, 0.26, 0.2, 'star'), (-0.42, 0.28, 0.13, 'dot')], 'vicko': ((122, 130, 115), 0.3)}, [{'poly': [  # s tmavým koutkem vpravo
+        (688, 551.5), (691, 542.9), (697.1, 535.8), (704.5, 531.1), (713.3, 529.4), (722.1, 531.1), (729.5, 535.8), (734.5, 542.9), (736.6, 551),
+        (739, 557), (744, 561), (738, 562.5), (731, 565), (722.1, 571.3), (713.3, 573.5), (703, 574), (694, 569.5), (688, 561.5)],
+        'c': (713.3, 551.2), 'r': (22.9, 21.8)}]),
+    ('mlok-3', VSE, _MLOK_T, [{'ell': (710.9, 441.7, 28.6, 26.5)}]),
+    ('mlok-4', VSE, _MLOK_T, [{'ell': (732.0, 406.9, 32.0, 29.9)}]),
+    ('mlok-5', SKLADEM, _MLOK_T, [{'ell': (758.4, 372.1, 35.3, 33.2)}]),
+    ('yatagarasu-1', VSE, {**_YATA, 'sparks': _S2}, [{'ell': (564.5, 539.7, 22.1, 22.1)}]),
+    ('yatagarasu-2', VSE, _YATA, [{'ell': (582.9, 471.6, 22.3, 21.8)}]),
+    ('yatagarasu-3', VSE, _YATA, [{'ell': (639.5, 372.5, 20.3, 20.3)}]),
+    ('yatagarasu-4', VSE, {**_YATA, 'brow': None}, [{'ell': (650.4, 297.8, 18.8, 19.1)}]),
+    ('yatagarasu-5', SKLADEM, {**_YATA, 'brow': None}, [{'ell': (664.8, 234.8, 20.2, 20.2)}]),
+    ('strasna-1', VSE, _ZABA_H, [{'ell': (619.0, 647.9, 35.9, 34.7)}]),
+    ('strasna-2', VSE, _ZABA, [{'ell': (616.3, 492.3, 31.1, 30.9)}]),
+    ('strasna-3', VSE, _ZABA, [{'ell': (654.3, 461.1, 38.6, 37.0)}]),
+    ('strasna-4', VSE, _ZABA, [{'ell': (658.1, 351.9, 41.0, 37.9)}]),
+    ('strasna-5', SKLADEM, {**_ZABA, 'grow': 9.5}, [{'ell': (677.3, 289.2, 46.0, 42.7)}]),
+    ('dvoubarva-1', VSE, {**_ZABA_H, 'grow': 5, 'skin_tol': 255}, [{'ell': (657.9, 626.1, 29.5, 27.9)}]),
+    ('dvoubarva-2', VSE, _ZABA, [{'ell': (638.1, 527.0, 31.5, 31.3)}]),
+    ('dvoubarva-3', VSE, _ZABA, [{'ell': (656.8, 447.6, 35.0, 33.2)}]),
+    ('dvoubarva-4', VSE, _ZABA, [{'ell': (650.5, 367.3, 41.0, 39.0)}]),
+    ('dvoubarva-5', SKLADEM, _ZABA, [{'ell': (681.4, 328.7, 46.2, 43.8)}]),
+    ('barvirska-1', VSE, {**_ZABA_H, 'sparks': _S2, 'brow': DEFAULT['brow']}, [{'ell': (649.4, 651.5, 31.4, 31.5)}]),
+    ('barvirska-2', VSE, {**_ZABA_H, 'sparks': _S2}, [{'ell': (640.7, 533.8, 33.1, 32.8)}]),
+    ('barvirska-3', VSE, _ZABA_T, [{'ell': (662.0, 444.4, 39.4, 37.7)}]),
+    ('barvirska-4', VSE, _ZABA_T, [{'ell': (673.3, 371.8, 41.0, 39.8)}]),
+    ('barvirska-5', SKLADEM, {**_ZABA_T, 'grow': 1.8}, [{'ell': (698.5, 316.9, 47.6, 42.7), 'kuze': (758, 330)}]),
+    ('trojbarva-1', VSE, _ZABA_H, [{'ell': (656.4, 671.4, 32.5, 32.0)}]),
+    ('trojbarva-2', VSE, _ZABA_H, [{'ell': (675.3, 560.5, 31.8, 31.3)}]),
+    ('trojbarva-3', VSE, {**_ZABA_H, 'grow': 6}, [{'ell': (672.4, 478.3, 40.0, 38.7)}]),
+    ('trojbarva-4', VSE, _ZABA, [{'ell': (670.6, 382.7, 42.6, 41.4)}]),
+    ('trojbarva-5', SKLADEM, {**_ZABA_H, 'grow': 6}, [{'ell': (691.1, 326.9, 48.0, 46.8)}]),
+    ('rohatka-1', VSE, {**_ZABA_H, 'grow': 9, 'sparks': [(0.3, 0.12, 0.24, 'star'), (-0.46, 0.4, 0.12, 'dot')]}, [{'ell': (620.3, 599.3, 33.9, 33.4)}]),
+    ('rohatka-2', VSE, {**_ZABA_H, 'grow': 8, 'sparks': _S3}, [{'ell': (679.1, 547.3, 31.6, 30.8)}]),
+    ('rohatka-3', VSE, {**_ZABA_H, 'grow': 9, 'sparks': _S3}, [{'ell': (642.0, 451.2, 35.6, 34.3)}]),
+    ('rohatka-4', VSE, {**_ZABA_H, 'grow': 11, 'sparks': _S3}, [{'ell': (642.8, 391.9, 40.6, 39.1)}]),
+    ('rohatka-5', SKLADEM, {**_ZABA_H, 'grow': 12, 'sparks': _S3}, [{'ell': (661.0, 339.8, 45.6, 43.5)}]),
 ):
     EYES[f'hnizdo-{_n}'] = {'make': _make, 'base': _base, 'eyes': _eyes}
 EYES['hnizdo-yatagarasu-5']['vzory'] = {'kintsugi': {'make': VSE, 'base': {**_YATA, 'brow': None, 'line': (18, 10, 18), 'vicko': ((148, 142, 152), 0.32)}}}
