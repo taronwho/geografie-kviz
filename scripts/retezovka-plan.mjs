@@ -38,7 +38,7 @@ const obvious = (before, type, to) => (type === 'obor' && to.kind === 'obor' && 
 const OBVIOUS = 4;
 // Méně zajímavé vazby přes století a obory: plánovač po nich sahá, až když není nic lepšího
 const DULL = { obor: 1.8, stoleti: 1.8, stoletiveci: 0.8, stoletiudalosti: 0.3, leta: 0.8, kapelaleta: 0.9, osobazeme: 0.4 };
-const personDomain = (node) => { for (const edge of node.edges) if (!GENERAL.has(edge.type)) return TYPES[edge.type].domain; return 'historie'; };
+export const personDomain = (node) => { for (const edge of node.edges) if (!GENERAL.has(edge.type)) return TYPES[edge.type].domain; return 'historie'; };
 
 // Dvojice podle jmen: kniha a film Karlík a továrna na čokoládu jsou pro ni jedno
 const keyOf = (a, b) => [a, b].map(node => node.name.toLocaleLowerCase('cs')).sort().join('#');

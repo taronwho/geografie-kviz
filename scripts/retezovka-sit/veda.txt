@@ -227,7 +227,7 @@ Afghánistán = Lapis lazuli
 Baltské pobřeží@misto = *Jantar
 ## kamenpuvod
 Jantar = *Zkamenělá pryskyřice
-Perla = *Mlži a škeble
+Perla = *Vápenaté vrstvy kolem zrnka v lastuře
 Vltavín = *Dopad meteoritu
 Diamant = *Čistý uhlík pod obrovským tlakem
 Pemza = *Láva plná bublinek
@@ -236,7 +236,7 @@ Křída = *Schránky mořských živočichů
 Uhlí = *Pravěké přesličky a plavuně
 Krápník = *Kapající voda v jeskyni
 Travertin = Usazeniny minerálních pramenů
-Pískovec = *Stmelený písek
+Pískovec = *Zpevněná zrnka křemene
 ## hornina
 Vyvřelé horniny = *Žula; *Čedič; Andezit
 Usazené horniny = *Pískovec; *Vápenec; Břidlice; Slepenec

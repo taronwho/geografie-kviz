@@ -46,7 +46,13 @@ stejně jako u ostatních denních her, které odpovědi počítají přímo v t
 
 - Nesprávná možnost nesmí být s ničím z otázky spojená v ruční síti (včetně pravd se značkou `+`, které se samy neptají) ani v datech témat
   (text údajů o osobě, filmu, místu). Sporná možnost se vynechá, a když nezbudou aspoň čtyři jisté, vazba se neptá.
-- Nápověda ke jménu má mezi nesprávnými možnostmi jen osoby stejného rodu („Francouzská královna z Vídně“ by jinak odpověď prozradila).
+- Nápověda ke jménu a otázka na občanské jméno mají mezi nesprávnými možnostmi jen osoby stejného rodu („Francouzská královna z Vídně“ by jinak odpověď prozradila).
+- **Stejný kořen:** otázka a správná odpověď nesmí mít společný začátek slova („boxerské rukavice“ a „box“). Hlídá to `sameRoot`
+  v `scripts/retezovka-sit.mjs` a test, dvojice slov, která spolu nesouvisí (Mark a Markéta), jsou v `tvary.txt` pod `## nekoren`.
+- **Tragédie** (`tvary.txt`, `## tragedie`, skutečná nebo z příběhu) se jako nesprávná možnost objeví jen u otázek na dějiny,
+  příběhová i u filmů s historickou událostí. U sportu, jídla, her a jiné zábavy nikdy.
+- **Názvy s víc významy** se ve všech textech rozlišují (`tvary.txt`, `## nazvy`: Michelangelův David, Alžběta I. Anglická)
+  a druhý význam (film téhož názvu, klub s jiným sídlem, další socha) je v `pravdy.txt` se značkou `+`.
 - Název nebo vysvětlení nesmí prozradit odpověď ani věci dalších článků, rok v závorce se vynechá před otázkou na století nebo desetiletí.
 - **Záchrana** je uložená předem u každého článku: jiný typ otázky, ne těžší než původní. Buď se ptá na stejnou odpověď (dvě až tři původní
   možnosti a nové), nebo na jinou věc.

@@ -19,7 +19,7 @@ Austrálie = +Velbloud jednohrbý
 ## rostlinazeme
 Mexiko = +Saguaro
 ## plemenozeme
-Spojené království = +Labradorský retrívr; +Francouzský buldoček
+Spojené království = +Francouzský buldoček
 Spojené státy americké = +Sibiřský husky; +Akita Inu
 ## jidlozeme
 Spojené království = +Krocan s nádivkou
@@ -349,3 +349,76 @@ Spojené království = +Jonathan Swift; +Frances Hodgson Burnettová
 Spojené státy americké = Michael Collins; +Frances Hodgson Burnettová
 Brazílie = Ronaldo
 Portugalsko = +Ronaldo
+## mesto
+Spojené státy americké = +Smyrna; +Dublin; +Oxford; +Melbourne; +Berlín; +Vídeň; +Milán; +Řím
+## dilozeme
+Spojené státy americké = +Život je krásný
+Německo = +Titanic@film
+## leta
+1940 = +Život je krásný; +Titanic@film; +Baron Prášil@film
+1950 = +Titanic@film
+1960 = +Štěstí@film
+1980 = +Maska; +Venom
+1990 = +Psycho; +Okno do dvora; +Gladiátor
+2000 = +Wolverine; +Venom
+2010 = +Diktátor
+## panovnikzeme
+Španělsko = +Karel IV.; +Karel III. Britský
+Polsko = +Václav II.; +Václav III.
+Belgie = +Albert II.
+Uhersko = +Rudolf II.; +Marie Terezie Habsburská; +František Josef I.
+## mesic
+Červen = +Pražské povstání
+## malir
+Sandro Botticelli = +Judita; +Madona
+Francisco Goya = +Judita
+Raffael Santi = +Madona
+Leonardo da Vinci = +Madona
+Michelangelo Buonarroti = +Madona; +Kleopatra@obraz
+Jan van Eyck = +Madona; +Poslední soud
+Albrecht Dürer = +Madona; +Loď bláznů
+Salvador Dalí = +Madona
+Hieronymus Bosch = +Poslední soud
+Édouard Manet = +Absint
+Pablo Picasso = +Absint; +Polibek
+Vincent van Gogh = +Absint; +Zahrada
+Claude Monet = +Zahrada
+Gustav Klimt = +Zahrada
+Edvard Munch = +Úzkost; +Polibek
+Giuseppe Arcimboldo = +Čtvero ročních období; +Oheň
+Pierre-Auguste Renoir = +Spící
+## sochar
+Jan Štursa = +Pieta
+Gian Lorenzo Bernini = +Pieta
+František Bílek = +Mojžíš
+## osobaudalost
+Jan Amos Komenský = +Třicetiletá válka; +Bitva na Bílé hoře
+Josif Vissarionovič Stalin = +Říjnová revoluce; +Mnichovská dohoda
+Adolf Hitler = +Mnichovská dohoda
+Napoleon Bonaparte = +Bitva u Trafalgaru; +Bitva u Lipska; +Bitva u Borodina
+Josef II. Habsbursko-Lotrinský = +Povinná školní docházka v habsburské monarchii
+Karel IV. = +Založení Univerzity Karlovy
+Vladimir Iljič Lenin = +Velká čistka
+## napoveda
+Borussia Dortmund = +You'll Never Walk Alone
+Celtic FC = +You'll Never Walk Alone
+## obor
+Medicína = +Anton Pavlovič Čechov; +Arthur Conan Doyle; +Michail Bulgakov; +Mikuláš Koperník; +Friedrich Schiller; +Sigmund Freud; +Jan Evangelista Purkyně; +Johann Wolfgang von Goethe
+## stavbazeme
+Francie = +Socha Svobody
+## klubmesto
+New York = +Rangers FC
+Glasgow = +Rangers; +Celtics
+Boston = +Celtic FC
+## stavbamesto
+Budapešť = +Velká synagoga v Plzni
+Jeruzalém = +Velká synagoga v Plzni
+## panovnikzeme
+Francie = +Richard I. Lví srdce; +Vilém I. Dobyvatel; +Marie Stuartovna; +Jindřich VIII. Tudor
+Itálie = +Napoleon Bonaparte
+Rusko = +Napoleon Bonaparte; +Čingischán
+Španělsko = +Napoleon Bonaparte
+Polsko = +Napoleon Bonaparte
+Persie = +Alexandr Veliký
+Babylonie = +Alexandr Veliký; +Xerxés I.
+Starověký Egypt = +Alexandr Veliký; +Julius Caesar; +Augustus; +Hadrianus

@@ -227,4 +227,6 @@ Miloš Macourek = Saxana; Mach a Šebestová
 Jaroslav Němeček = Fifinka
 Rudolf Čechura = Maxipes Fík
 Jaroslav Hašek = *Josef Švejk
-Ladislav Smoljak = *Jára Cimrman {spolu se Zdeňkem Svěrákem a Jiřím Šebánkem}
+Zdeněk Svěrák = *Jára Cimrman {spolu s Ladislavem Smoljakem a Jiřím Šebánkem}
+Ladislav Smoljak = +Jára Cimrman
+Jiří Šebánek = +Jára Cimrman

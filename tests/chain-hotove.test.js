@@ -22,7 +22,7 @@ const cvicna = load(Hotove.PRACTICE);
 const PRACTICE = Array.from({ length: Hotove.practiceCount(cvicna) }, (_, i) => ({ day: `cvičný ${i}`, chain: Hotove.readPractice(cvicna, i) }));
 const ALL = [...CHAINS, ...PRACTICE];
 const gapOf = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
-const sit = Promise.all([import('../scripts/retezovka-sit.mjs'), import('../scripts/retezovka-plan.mjs')]).then(([{ buildNet, TYPES }, plan]) => {
+const sit = Promise.all([import('../scripts/retezovka-sit.mjs'), import('../scripts/retezovka-plan.mjs')]).then(([{ buildNet, TYPES, sameRoot }, plan]) => {
     const net = buildNet();
     const nodes = new Map();
     const truths = new Set();
@@ -32,7 +32,7 @@ const sit = Promise.all([import('../scripts/retezovka-sit.mjs'), import('../scri
         truths.add(`${edge.a.name}#${edge.b.name}`).add(`${edge.b.name}#${edge.a.name}`);
         if (!edge.truth) for (const key of [`${edge.type}|${edge.a.name}|${edge.b.name}`, `${edge.type}|${edge.b.name}|${edge.a.name}`]) if (!edges.has(key)) edges.set(key, edge);
     }
-    return { net, nodes, truths, edges, TYPES, plan };
+    return { net, nodes, truths, edges, TYPES, plan, sameRoot };
 });
 
 test('každý den od 30. 12. 2026 má dva roky dopředu svůj řetěz a cvičných je aspoň sto', () => {
@@ -99,6 +99,56 @@ test('každá vazba je v síti a žádná nesprávná možnost v ní s otázkou 
         if (r.same) check(r.rel, r.from.name, question.to.name, [...question.options.filter(x => r.keep.includes(x.id)), ...r.extra].map(x => x.name), `${at} Záchrana`);
         else check(r.rel, r.from.name, r.to.name, r.options.map(x => x.name), `${at} Záchrana`);
     }
+});
+
+// Všechny otázky i Záchrany jako { rel, from, to, options, text, at }
+const ASKED = ALL.flatMap(({ day, chain }) => chain.questions.flatMap(question => {
+    const r = question.rescue;
+    const at = `${day} č. ${question.k}`;
+    const names = (list) => list.map(x => x.name);
+    return [{ rel: question.rel, from: question.from.name, to: question.to.name, options: names(question.options), text: question.text, explain: question.explain, at },
+        { rel: r.rel, from: r.from.name, to: r.same ? question.to.name : r.to.name, text: r.text, explain: r.explain, at: `${at} Záchrana`,
+            options: r.same ? names([...question.options.filter(x => r.keep.includes(x.id)), ...r.extra, question.to]) : names(r.options) }];
+}));
+
+test('otázka a správná odpověď nemají stejný kořen slova (box a boxerské rukavice)', async () => {
+    const { net, sameRoot } = await sit;
+    assert.ok(sameRoot('Box', 'Boxerské rukavice') && sameRoot('Rýn', 'Kolín nad Rýnem') && sameRoot('Buk', 'Bukvice'));
+    assert.ok(!sameRoot('Box', 'Ring') && !sameRoot('Praha', 'Brno'));
+    for (const { from, to, text, at } of ASKED) assert.equal(sameRoot(from, to, text, net.forms.nekoren), '', `${at}: ${text} ${to}`);
+});
+
+test('tragédie není nesprávnou možností u zábavných otázek, jen u dějin', async () => {
+    const { net, edges } = await sit;
+    const sad = new Set([...net.nodes.values()].filter(node => net.forms.tragedie[node.key]).map(node => node.name));
+    for (const name of ['Koncentrační tábor Osvětim', 'Útoky na Světové obchodní centrum', 'Nápis Arbeit macht frei', 'Vražda ve sprše']) assert.ok(sad.has(name), name);
+    const fun = new Set(['sport', 'film', 'jidlo', 'hudba', 'architektura', 'zemepis', 'umeni', 'technika', 'veda', 'priroda', 'mytologie']);
+    const fiction = new Set([...net.nodes.values()].filter(node => net.forms.tragedie[node.key] === 'příběh').map(node => node.name));
+    const { TYPES } = await sit;
+    for (const { rel, from, to, options, at } of ASKED) {
+        if (sad.has(from) || sad.has(to)) continue;
+        const edge = edges.get(`${rel}|${from}|${to}`);
+        const domain = TYPES[rel].domain;
+        for (const name of options) if (sad.has(name) && !(fiction.has(name) && (['film', 'literatura'].includes(domain) || rel === 'napoveda'))) {
+            assert.ok(!fun.has(domain), `${at}: ${name} u otázky ${from} – ${to}`);
+            if (rel === 'mesic' || rel === 'napoveda') assert.ok([edge.a, edge.b].some(node => ['udalost', 'osoba'].includes(node.kind)), `${at}: ${name} u otázky ${from} – ${to}`);
+        }
+    }
+});
+
+test('názvy, které mají víc významů, jsou v řetězech rozlišené', async () => {
+    const { net } = await sit;
+    const vague = ['Alžběta I.', 'Povodně v Praze', 'Povodně na Moravě', 'Colombo', 'Zrušení nevolnictví', 'Stmelený písek', 'Mlži a škeble', 'Karel III. Britský'];
+    for (const { from, to, options, text, at } of ASKED) for (const name of vague) assert.ok(![from, to, ...options].includes(name), `${at}: ${name} (${text})`);
+    // Biblický David smí zůstat, socha je vždycky Michelangelův David
+    for (const { rel, from, to, options, at } of ASKED) if (['sochar', 'sochamesto', 'malir', 'material'].includes(rel)) assert.ok(![from, to, ...options].some(name => name === 'David' || name === 'Pieta'), at);
+    for (const { text, at } of ASKED) assert.doesNotMatch(text, /slavný člověk nebo hrdina|Mluvíš na mě/, at);
+    // Stejnojmenný film z jiné doby nebo země: Život je krásný (1946 a 1997), Titanic (1943, 1953 a 1997), Wolverine (2009 a 2013)
+    for (const [title, wrong] of [['Život je krásný', ['40. léta 20. století', 'Spojené státy americké']], ['Titanic', ['40. léta 20. století', '50. léta 20. století']], ['Wolverine', ['Léta 2000 až 2009']]]) {
+        for (const { from, to, options, at } of ASKED) if (from === title || options.includes(title)) for (const name of wrong) assert.ok(from === title ? to === name || !options.includes(name) : from !== name, `${at}: ${title} a ${name}`);
+    }
+    // Zdeněk Svěrák je u Járy Cimrmana odpověď, Ladislav Smoljak a Jiří Šebánek nikdy špatná možnost
+    assert.ok(net.edges.some(edge => edge.truth && edge.a.name === 'Ladislav Smoljak' && edge.b.name === 'Jára Cimrman'));
 });
 
 test('obtížnost: první dva články zná skoro každý, dny se liší jen málo a Záchrana není těžší než otázka', async () => {

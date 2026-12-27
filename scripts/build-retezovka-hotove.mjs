@@ -10,8 +10,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
-import { buildNet, TYPES, norm, leaks, leakNames } from './retezovka-sit.mjs';
-import { createPlanner, base, LIMITS, pairKey } from './retezovka-plan.mjs';
+import { buildNet, TYPES, norm, leaks, leakNames, sameRoot } from './retezovka-sit.mjs';
+import { createPlanner, personDomain, base, LIMITS, pairKey } from './retezovka-plan.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
@@ -40,6 +40,8 @@ const HUB_CITIES = new Set(['Praha', 'Brno', 'Paříž', 'Londýn', 'New York', 
 const CITY_TYPES = new Set(['osobamesto', 'hudebnikmesto', 'mistoudalosti', 'slavnyhrad']);
 // Suroviny, které jsou skoro ve všem, a skupiny zvířat, které se překrývají
 const NESTED = [['Savci', 'Šelmy', 'Hlodavci']];
+// Otázky z dějin, u kterých smí být mezi nesprávnými možnostmi i tragédie
+const SERIOUS = new Set(['rok', 'stoletiudalosti', 'mistoudalosti', 'osobaudalost', 'filmudalost', 'prezident', 'panovnikzeme', 'stoleti']);
 
 // Příbuzné obory: nesprávná možnost nesmí být blízko správné
 const FIELDS = [['Fyzika', 'Chemie', 'Astronomie', 'Matematika', 'Vynálezy', 'Filozofie', 'věda', 'vesmír'], ['Medicína', 'Biologie', 'Chemie', 'Psychologie', 'věda'], ['Výtvarné umění', 'Architektura', 'Móda', 'Fotografie'], ['Herectví', 'Filmová režie', 'Hudba'],
@@ -84,6 +86,16 @@ export const createBuilder = (net) => {
         return 12742 * Math.asin(Math.sqrt(h));
     };
     const lands = (node) => node.edges.flatMap(edge => [edge.a, edge.b]).filter(other => other !== node && other.kind === 'zeme');
+    const civilSex = (node) => { const edge = node.edges.find(one => one.type === 'civil'); return edge.a.kind === 'osoba' ? edge.a.sex : edge.b.sex; };
+    // Skutečná tragédie (koncentrační tábor, atentát, výbuch jaderné elektrárny) smí mezi nesprávné možnosti jen u otázky z dějin nebo když je tragédie
+    // sama odpověď, vymyšlený zločin z knihy nebo filmu jen k jiné knize a filmu (tvary.txt, oddíl „tragedie“)
+    const sad = (node) => (net.forms.tragedie || {})[node.key] || '';
+    const fitsSad = (edge, from, to, x) => {
+        if (sad(to) || sad(from)) return true;
+        const domain = edge.type === 'napoveda' ? personDomain(edge.a) : TYPES[edge.type].domain;
+        if (sad(x) === 'příběh') return domain === 'film' || domain === 'literatura';
+        return SERIOUS.has(edge.type) || (edge.type === 'mesic' && to.kind === 'udalost') || (edge.type === 'napoveda' && (edge.a.kind === 'udalost' || (edge.a.kind === 'osoba' && domain === 'historie')));
+    };
     // Je X u otázky z „from“ na „to“ určitě špatně?
     const wrong = (edge, from, to, x) => {
         if (x === from || x === to || x.kind !== to.kind || linked(from, x) || inData(from, x) || inData(x, from)) return false;
@@ -108,6 +120,8 @@ export const createBuilder = (net) => {
         if (edge.type === 'leta' || edge.type === 'kapelaleta') { if (x.kind !== 'leta' && (!x.year || net.forms.bezroku[x.key] || Math.floor(x.year / 10) * 10 === from.decade)) return false; }
         // Nápověda jako „Francouzská královna z Vídně“ prozrazuje rod, proto k ženě patří jen ženy a k muži jen muži
         if (edge.type === 'napoveda' && to.kind === 'osoba' && to.sex !== 'p' && x.sex !== 'p' && x.sex !== to.sex) return false;
+        if (edge.type === 'civil' && civilSex(x) !== civilSex(to)) return false;
+        if (sad(x) && !fitsSad(edge, from, to, x)) return false;
         if (NESTED.some(group => group.includes(x.key) && group.includes(to.key))) return false;
         return true;
     };
@@ -156,6 +170,7 @@ export const createBuilder = (net) => {
         const text = ask(edge, forward);
         if (/undefined|null|NaN/.test(text)) { problems.add(`${text} (${edge.at})`); return false; }
         if (!info.loose && leaks(to.name, text)) return false;
+        if (sameRoot(from.name, to.name, text, net.forms.nekoren)) return false;
         if (info.place && forward && CITY_HINT.test(to.name)) return false;
         if (CITY_TYPES.has(edge.type) && forward && HUB_CITIES.has(from.key)) return false;
         return wrongPool(edge, forward).length >= 4;
