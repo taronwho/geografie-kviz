@@ -25,7 +25,7 @@
         const rank = (id) => GROUPS.findIndex(test => test(Nest.ITEMS[id])) * 1000 + all.indexOf(id);
         return [...ids].sort((a, b) => rank(a) - rank(b));
     };
-    // Posouvaný seznam věcí (.hn-list v src/input.css, Tržnice › Zboží a Zásoba): po překreslení se vrátí tam, kde byl, a dokud je pod
+    // Posouvaný seznam věcí (.hn-list v src/input.css, Tržnice › Zboží a Prodat, Zásoba): po překreslení se vrátí tam, kde byl, a dokud je pod
     // okrajem další obsah, dolní okraj se prolíná do pozadí (--hn-fade, nejvýš FADE bodů, na konci 0). memo = { key, top } si drží ten,
     // kdo seznam kreslí; jiný key (jiná kategorie) začíná nahoře
     const FADE = 28;
@@ -34,6 +34,8 @@
         const fade = () => el.style.setProperty('--hn-fade', `${Math.max(0, Math.min(FADE, el.scrollHeight - el.clientHeight - el.scrollTop))}px`);
         if (memo.key !== key) { memo.key = key; memo.top = 0; }
         el.scrollTop = memo.top || 0;
+        // Seznam se mohl zkrátit (prodaná věc zmizí): platí, kam opravdu dojel
+        memo.top = el.scrollTop;
         fade();
         el.addEventListener('scroll', () => {
             // Dobíhající posun seznamu, který už překreslení vyměnilo, místo nepřepíše

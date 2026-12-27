@@ -38,12 +38,12 @@ Dosavadní oblíbené věci (`FAVS`) se nemění nikomu. U 34 druhů, kde to sed
 
 ### Posouvané seznamy (`.hn-list`, `watchList` v `nest-zasoba-ui.js`)
 
-Tržnice (záložka Zboží) a Zásoba měly nejdřív stránky se šipkami. Uživatel si 27. 12. 2026 přál seznam posouvat, je to výjimka z pravidla, že se okna vejdou bez posouvání. Na 360×640 jsou v Tržnici vidět čtyři celé řady a kus další.
+Tržnice (záložky Zboží a Prodat) a Zásoba měly nejdřív stránky se šipkami. Uživatel si 27. 12. 2026 přál seznam posouvat, je to výjimka z pravidla, že se okna vejdou bez posouvání. Na 360×640 jsou v Tržnici vidět čtyři celé řady a kus další.
 
 - Posouvá se jen seznam, prstem, kolečkem i tabulátorem. Stránka ani okno pod ním se nehnou (`overscroll-behavior: contain`).
 - Dokud pod okrajem něco je, dolní okraj se prolíná do pozadí. Na konci a u krátkých seznamů prolnutí není (`--hn-fade`).
-- Po koupi, po okně věci a po návratu z vitríny zůstane seznam, kde byl. Jiná kategorie a Zásoba otevřená z Víc začínají nahoře.
-- Vitrína se vejde celá a neposouvá se. Záložka Prodat má stránky jako dřív.
+- Po koupi, po prodeji, po okně věci a po návratu z vitríny zůstane seznam, kde byl. Jiná kategorie, Zásoba otevřená z Víc a Prodat z okna Zásoba je plná začínají nahoře.
+- Vitrína se vejde celá a neposouvá se.
 
 ### Vitrína nálezů (`nest-nalezy.js`, `nest-nalezy-ui.js`)
 

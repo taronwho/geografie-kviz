@@ -13,7 +13,7 @@
     const create = (ctx) => {
         const {
             Album, ART, BTN, BTN_SOFT, burzaChip, cap, CHIP, current, daysText, deps, eggImg, esc, feather, fem, H1, here, hereId, HINT, homeChip, img,
-            kindWord, load, MARKET_CATS, Nest, now, plural, ROOT, save, SELL_PAGE, shortDate, sound, SUB, thumb, today, dialog, react, render
+            kindWord, load, MARKET_CATS, Nest, now, plural, ROOT, save, shortDate, sound, SUB, thumb, today, dialog, react, render
         } = ctx;
         const ZasobaUi = typeof module === 'object' && module.exports ? require('./nest-zasoba-ui.js') : root.MudrlantNestZasobaUi;
         // ----- Tržnice -----
@@ -40,23 +40,16 @@
             const tabs = [['zbozi', 'Zboží'], ['pamlsky', 'Pamlsky'], ['vejce', 'Vejce'], ['sklad', `Sklad ${Nest.stored(state).length}/${Nest.STORE_MAX}`], ['prodat', 'Prodat']];
             let body = '';
             if (ctx.marketTab === 'prodat') {
-                // Oddíl 36: prodej věcí ze zásoby za 70 % ceny, po SELL_PAGE na stránce (bez posouvání)
+                // Oddíl 36: prodej věcí ze zásoby za 70 % ceny, seznam se posouvá jako zboží (oddíl 138)
                 const list = Nest.sellList(state);
-                const pages = Math.max(1, Math.ceil(list.length / SELL_PAGE));
-                ctx.sellPage = Math.min(ctx.sellPage, pages - 1);
-                const tiles = list.slice(ctx.sellPage * SELL_PAGE, (ctx.sellPage + 1) * SELL_PAGE).map(({ id, n, price, placed }) => {
+                const tiles = list.map(({ id, n, price, placed }) => {
                     const item = Nest.ITEMS[id];
                     return `<button type="button" data-action="nest-sell-item" data-item="${id}" aria-label="${esc(`${item.name}: máš ${n}, za kus ${plural(price, 'peříčko', 'peříčka', 'peříček')}${placed ? ', zdobí hnízdo' : ''}`)}" class="hn-panel relative flex min-h-[3.3rem] min-w-0 items-center gap-1.5 rounded-xl px-1.5 py-1 text-left short:min-h-[2.9rem]${placed ? ' opacity-70' : ''}">
                         <span class="relative shrink-0">${img(Nest.itemArt(id), 'h-8 w-8 object-contain short:h-7 short:w-7')}<span data-item-count class="hn-badge absolute -bottom-1 -right-0.5 min-w-[1.15rem] rounded-full px-1 text-center text-[9px] font-black leading-[1.15rem] tabular-nums">${n > 99 ? '99+' : n}</span></span>
                         <span class="min-w-0 flex-1"><span class="hn-ink block hyphens-auto wrap-anywhere text-[10.5px] font-black leading-[1.1]" lang="cs">${esc(item.name)}</span><span class="flex items-center gap-0.5 text-[11px] font-black tabular-nums text-gold-700 dark:text-gold-300">+${feather('h-3.5 w-3.5')}${price}${placed ? '<i data-lucide="map-pin" class="hn-ink-2 ml-auto h-3 w-3"></i>' : ''}</span></span>
                     </button>`;
                 }).join('');
-                const pager = pages > 1 ? `<div data-sell-pager class="flex shrink-0 items-center justify-center gap-2">
-                    <button type="button" data-action="nest-sell-page" data-page="${ctx.sellPage - 1}" ${ctx.sellPage ? '' : 'disabled'} aria-label="Předchozí stránka" class="hn-disc flex h-9 w-9 items-center justify-center rounded-full disabled:opacity-40"><i data-lucide="chevron-left" class="h-5 w-5"></i></button>
-                    <span class="hn-ink-2 min-w-[3.5rem] text-center text-[12px] font-black tabular-nums">${ctx.sellPage + 1} / ${pages}</span>
-                    <button type="button" data-action="nest-sell-page" data-page="${ctx.sellPage + 1}" ${ctx.sellPage < pages - 1 ? '' : 'disabled'} aria-label="Další stránka" class="hn-disc flex h-9 w-9 items-center justify-center rounded-full disabled:opacity-40"><i data-lucide="chevron-right" class="h-5 w-5"></i></button>
-                </div>` : '';
-                body = list.length ? `<div data-sell-list class="grid min-h-0 flex-1 grid-cols-3 content-start gap-1.5 short:gap-1">${tiles}</div>${pager}
+                body = list.length ? `<div data-sell-list class="hn-list grid flex-1 grid-cols-3 content-start gap-1.5 short:gap-1">${tiles}</div>
                     <p class="${HINT}">Prodáš za ${Math.round(Nest.SELL_RATE * 100)} % ceny z Tržnice, materiál za ${plural(Nest.MAT_SELL, 'peříčko', 'peříčka', 'peříček')} za kus.</p>`
                     : '<p data-sell-empty class="hn-ink-2 px-1 py-6 text-center text-[13px] font-semibold">Zásoba je prázdná. Věci dávají hry, péče a Kvíz dne.</p>';
             } else if (ctx.marketTab === 'pamlsky') {
@@ -115,11 +108,14 @@
                 </div>`;
         };
 
-        // Po každém vykreslení Tržnice (nest-ui.js render): seznam zboží zůstane po nákupu posunutý, jiná kategorie začíná nahoře
+        // Po každém vykreslení Tržnice (nest-ui.js render): zboží i věci k prodeji zůstanou po nákupu a prodeji posunuté, jiná kategorie
+        // a Prodat z okna Zásoba je plná začínají nahoře
         const shopPlace = { key: '', top: 0 };
+        const sellPlace = { key: '', top: 0 };
         const watchShop = (wrap) => {
             const list = wrap && wrap.querySelector('[data-market-cat]');
             if (list) ZasobaUi.watchList(list, shopPlace, list.dataset.marketCat);
+            else ZasobaUi.watchList(wrap && wrap.querySelector('[data-sell-list]'), sellPlace);
         };
 
         // Posilovač (teplý kámen, vitamíny, zlatý pamlsek): ze záložky Posílit klepnutím, nebo přetažením na tvora (careDrag)
@@ -196,7 +192,7 @@
                 if (!event.target.closest('[data-full-sell]')) return;
                 deps.closeDialog();
                 ctx.marketTab = 'prodat';
-                ctx.sellPage = 0;
+                sellPlace.top = 0;
                 ctx.sellPick = null;
                 if (ctx.view === 'market') render();
                 else ctx.open('market');

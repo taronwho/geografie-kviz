@@ -120,6 +120,12 @@ test('oddíl 138: posouvaný seznam se vrátí na místo, jiná kategorie začí
     food.isConnected = false;
     food.to(0);
     assert.deepEqual([again.scrollTop, memo.top], [300, 300]);
+    // Kratší seznam (prodaná věc zmizela) dojede jen na svůj konec a dál platí ten
+    const shorter = fake(40);
+    let y = 0;
+    Object.defineProperty(shorter, 'scrollTop', { get: () => y, set: (value) => { y = Math.min(40, value); } });
+    ZasobaUi.watchList(shorter, memo, 'jidlo');
+    assert.deepEqual([shorter.scrollTop, memo.top], [40, 40]);
     const toys = fake(0);
     ZasobaUi.watchList(toys, memo, 'hracky');
     assert.deepEqual([toys.scrollTop, memo.top, toys.vars['--hn-fade']], [0, 0, '0px'], 'jiná kategorie nahoře, krátký seznam bez prolnutí');

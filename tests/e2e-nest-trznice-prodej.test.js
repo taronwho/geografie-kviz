@@ -1,5 +1,5 @@
-// Hnízdo, oddíl 36 (docs/SOVICKA.md) v prohlížeči: Tržnice › Prodat. Mřížka věcí ze zásoby (obrázek, kolik mám, cena za kus) po 15
-// na stránce, okno prodeje s výběrem počtu (po kusech nebo vše), dražší prodej nebo věc, která se koupit nedá, se potvrzuje
+// Hnízdo, oddíl 36 (docs/SOVICKA.md) v prohlížeči: Tržnice › Prodat. Mřížka věcí ze zásoby (obrázek, kolik mám, cena za kus)
+// v posouvaném seznamu, okno prodeje s výběrem počtu (po kusech nebo vše), dražší prodej nebo věc, která se koupit nedá, se potvrzuje
 // zaškrtnutím, ozdoba, která visí, se prodejem sundá. Oddíl 40: plná zásoba běžných věcí otevře okno Zásoba je plná, Prodat věci
 // přepne na záložku Prodat. Oddíl 49: v okně Koupit krokovač počtu − / + jako u prodeje, cena celkem na tlačítku, nejvýš podle
 // peříček a stropu zásoby, výzdoba bez krokovače. Telefon 360×640 a 390×780, světle i tmavě, bez posouvání, bez chyb a porušení CSP.
@@ -93,6 +93,8 @@ const noDots = async (tab, label) => {
     assert.doesNotMatch(text, /…|\.\.\./, `${label}: bez tří teček`);
 };
 const shot = async (tab, name) => { if (SHOTS) await tab.screenshot({ path: path.join(SHOTS, `trznice-prodej-${name}.jpg`), type: 'jpeg', quality: 80 }); };
+// Seznam k prodeji: kde je, kolik zbývá a prolnutí dolního okraje
+const sellList = (tab) => tab.$eval('[data-sell-list]', el => ({ top: el.scrollTop, room: el.scrollHeight - el.clientHeight, fade: parseFloat(el.style.getPropertyValue('--hn-fade')) || 0 }));
 const have = (s, id) => Nest.balance(s).items[id] || 0;
 const openSell = async (tab) => {
     await nav.go(tab, 'dnes');
@@ -112,19 +114,23 @@ test('Hnízdo oddíl 36: prodej v Tržnici', { skip: !chromium && 'Playwright ne
     for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 360, height: 640 }, 'dark'], [{ width: 390, height: 780 }, 'light'], [{ width: 390, height: 780 }, 'dark']]) {
         const label = `${viewport.width}×${viewport.height} ${colorScheme}`;
         const sfx = `${viewport.width}-${colorScheme}`;
-        await t.test(`Prodat: mřížka po stránkách, počet, vše, potvrzení, sundání ozdoby (${label})`, async () => {
+        await t.test(`Prodat: posouvaná mřížka, počet, vše, potvrzení, sundání ozdoby (${label})`, async () => {
             const { context, tab, problems } = await open({ viewport, colorScheme });
             await openSell(tab);
             assert.equal(await tab.getAttribute('[data-action="nest-market-tab"][data-tab="prodat"]', 'aria-selected'), 'true');
-            assert.equal(await tab.$$eval('[data-sell-list] [data-action="nest-sell-item"]', els => els.length), 15, 'po 15 na stránce');
-            assert.match(await tab.textContent('[data-sell-pager]'), /1 \/ 2/);
+            assert.equal(await tab.$$eval('[data-sell-list] [data-action="nest-sell-item"]', els => els.length), Object.keys(ITEMS).length, 'celá zásoba v jednom seznamu');
+            const first = await sellList(tab);
+            assert.equal(first.top, 0, 'začíná nahoře');
+            assert.equal(first.fade > 0, first.room > 1, `${label}: prolnutí, jen když je pod okrajem další věc (${JSON.stringify(first)})`);
+            if (viewport.height === 640) assert.ok(first.room > 1, 'na nízkém displeji se seznam posouvá');
             await noDots(tab, `${label}: Prodat`);
             await assertFits(tab, `${label}: Prodat`);
             await shot(tab, `seznam-${sfx}`);
-            await tab.click('[data-action="nest-sell-page"][data-page="1"]');
-            await tab.waitForSelector('[data-sell-pager] [data-page="0"]:not([disabled])');
-            assert.equal(await tab.$$eval('[data-sell-list] [data-action="nest-sell-item"]', els => els.length), 2);
-            await assertFits(tab, `${label}: Prodat, 2. stránka`);
+            await tab.evaluate(() => { const el = document.querySelector('[data-sell-list]'); el.scrollTop = el.scrollHeight; });
+            await tab.waitForFunction(() => parseFloat(document.querySelector('[data-sell-list]').style.getPropertyValue('--hn-fade')) <= 1);
+            const end = await sellList(tab);
+            assert.ok(end.top >= end.room - 1, 'konec seznamu bez prolnutí');
+            await assertFits(tab, `${label}: Prodat, konec seznamu`);
             // Větvičky (materiál, 2 za kus): po kusech, pak vše
             const s0 = await nestState(tab);
             await tab.click('[data-action="nest-sell-item"][data-item="vetvicky"]');
@@ -145,8 +151,10 @@ test('Hnízdo oddíl 36: prodej v Tržnici', { skip: !chromium && 'Playwright ne
             assert.equal(have(s, 'vetvicky'), 0);
             assert.equal(Nest.balance(s).feathers, Nest.balance(s0).feathers + 14);
             assert.equal(Object.keys(s.g).filter(k => k.startsWith('trhp|dtest|')).length, 1, 'odměna pod jedinečným klíčem');
-            // Lékárnička se v Tržnici nekoupí: potvrzuje se zaškrtnutím (je na první stránce)
-            await tab.click('[data-action="nest-sell-page"][data-page="0"]');
+            // Po prodeji zůstane seznam na místě (o řadu kratší nejvýš na svém konci)
+            const after = await sellList(tab);
+            assert.ok(Math.abs(after.top - Math.min(end.top, after.room)) <= 1, `${label}: po prodeji na místě (${JSON.stringify([end, after])})`);
+            // Lékárnička se v Tržnici nekoupí: potvrzuje se zaškrtnutím
             await tab.click('[data-action="nest-sell-item"][data-item="lekarnicka"]');
             await tab.waitForSelector('#dialog-overlay [data-sell-confirm="lekarnicka"] [data-sell-sure]');
             assert.ok(await tab.$('#dialog-overlay [data-sell-yes][disabled]'));
@@ -221,7 +229,7 @@ test('Hnízdo oddíl 36: prodej v Tržnici', { skip: !chromium && 'Playwright ne
             await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
             await tab.waitForSelector('[data-nest-screen="market"][data-market-tab="prodat"] [data-sell-list]');
             assert.equal(await tab.getAttribute('[data-action="nest-market-tab"][data-tab="prodat"]', 'aria-selected'), 'true');
-            assert.match(await tab.textContent('[data-sell-pager]'), /1 \/ 2/, 'první stránka');
+            assert.equal((await sellList(tab)).top, 0, 'od začátku seznamu');
             await assertFits(tab, `${label}: Prodat po okně`);
             // Prodej jednoho brouka uvolní místo: žížalky jdou zase koupit
             await tab.click('[data-action="nest-sell-item"][data-item="brouci"]');
