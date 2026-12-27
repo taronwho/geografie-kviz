@@ -283,7 +283,7 @@
                 </button>` : `
                 <div id="dnes-hotovo" class="flex shrink-0 items-center gap-3 rounded-2xl bg-emerald-50 px-3 py-2.5 ring-1 ring-emerald-200 dark:bg-emerald-900/30 dark:ring-emerald-800/60">
                     ${ctx.uiArt('sova-oslava', 'h-12 w-12')}
-                    <span class="min-w-0"><span class="block text-[15px] font-black leading-tight text-emerald-800 dark:text-emerald-200">Dnes máš všechno hotové</span><span data-dnes-hotovo-text class="block text-[12px] font-semibold leading-tight text-emerald-700 dark:text-emerald-300">Výsledky najdeš ve Všech hrách</span></span>
+                    <span class="min-w-0"><span class="block text-[15px] font-black leading-tight text-emerald-800 dark:text-emerald-200">Dnes máš všechno hotové</span><span data-dnes-hotovo-text class="block text-[12px] font-semibold leading-tight text-emerald-700 dark:text-emerald-300">${ctx.prehled ? 'Podívej se, jak ti to šlo' : 'Výsledky najdeš ve Všech hrách'}</span></span>${ctx.prehled ? ctx.prehled.pill() : ''}
                 </div>`);
         // Panel nesouhlasí se žárovkou (pozvánka došla po vykreslení, vypnuté tipy): app.js updateFactHint pak záložku překreslí
         const owlStale = () => { const box = ctx.appContent && ctx.appContent.querySelector('#dnes-hotovo'); return Boolean(box) && box.hasAttribute('data-dnes-zprava') !== owlWaiting(); };
@@ -312,11 +312,15 @@
             try { clean = ctx.cisty && state.total ? ctx.cisty({ games: { done: state.done.length, total: state.total }, nest: lastNest }) : null; } catch (error) { clean = null; }
             // Všechno dohrané: místo prázdné stránky radost Mudrlanta (po oslavě panel Čistý den). Rozhodují jen počítané hry, řádek
             // tematického víkendu v pátek před 18:00 (count: false) zůstane nad panelem
-            const allDone = clean && clean.panel ? clean.panel : state.total && state.done.length === state.total ? doneHtml() : '';
+            const finished = Boolean(state.total) && state.done.length === state.total;
+            const allDone = clean && clean.panel ? clean.panel : finished ? doneHtml() : '';
+            // Přehled dne (prehled-dne-ui.js): v panelu Dnes máš všechno hotové je jeho tlačítko, pod panelem Čistý den a pod zprávou od
+            // sovy má vlastní řádek
+            const overview = finished && ctx.prehled && !allDone.includes('data-action="prehled-dne"') ? ctx.prehled.row() : '';
             // Karta Hraj dál (dnes-hraj-dal.js) přijde až po dohrání všech počítaných her dne (přání hráče 23. 12. 2026), do té doby
             // zůstane místo nad bannerem prázdné a banner stejně velký. Vykreslí se skrytá, ukáže ji až squeeze, když se vejde
-            const more = state.total && state.done.length === state.total && ctx.hrajDal ? ctx.hrajDal.html() : '';
-            return `${soutez}${games}${allDone}${state.total ? allRowHtml(state) : ''}${more}${bannerHtml(lastNest, lastRewards)}`;
+            const more = finished && ctx.hrajDal ? ctx.hrajDal.html() : '';
+            return `${soutez}${games}${allDone}${overview}${state.total ? allRowHtml(state) : ''}${more}${bannerHtml(lastNest, lastRewards)}`;
         };
 
         // --- Aby se záložka vešla bez posouvání (app.js fitHome: relax ukáže vše, squeeze ubírá, over = přetéká) ---
