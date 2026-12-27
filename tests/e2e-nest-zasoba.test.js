@@ -79,7 +79,7 @@ const fits = (tab) => tab.evaluate(async () => {
     await Promise.all(document.getAnimations().filter(a => a.playState !== 'paused' && a.effect && a.effect.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => {})));
     const main = document.getElementById('app-content');
     const overlay = document.getElementById('dialog-overlay');
-    const panel = overlay ? [...overlay.querySelectorAll('*')].find(el => el.scrollHeight > el.clientHeight + 1 && ['auto', 'scroll'].includes(getComputedStyle(el).overflowY)) : null;
+    const panel = overlay ? [...overlay.querySelectorAll('*')].find(el => !el.matches('.hn-list') && el.scrollHeight > el.clientHeight + 1 && ['auto', 'scroll'].includes(getComputedStyle(el).overflowY)) : null;
     return { scroll: main.scrollHeight - main.clientHeight, wide: document.documentElement.scrollWidth - document.documentElement.clientWidth, dialog: panel ? panel.scrollHeight - panel.clientHeight : 0 };
 });
 const assertFits = async (tab, label) => {
@@ -171,7 +171,7 @@ test('Hnízdo oddíl 43: k čemu je věc v Zásobě, posilovače v Tržnici', { 
                 assert.match(cls, /hn-rare/, `${id}: zlatý rámeček`);
                 assert.match(await tab.textContent(`[data-market-cat="leky"] [data-item="${id}"]`), /80/);
             }
-            await assertFits(tab, `${label}: Lékárna, poslední stránka`);
+            await assertFits(tab, `${label}: Lékárna, konec seznamu`);
             assert.match(await tab.getAttribute(await nav.marketItem(tab, 'leky', 'bylinkovy-caj'), 'class'), /hn-cure-ring/);
             await noDots(tab, `${label}: Lékárna`);
             await assertFits(tab, `${label}: Lékárna`);

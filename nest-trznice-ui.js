@@ -27,9 +27,6 @@
                 <span class="min-w-0 flex-1"><span class="hn-ink block hyphens-auto wrap-anywhere text-[10.5px] font-black leading-[1.1]" lang="cs">${esc(item.name)}</span><span class="flex flex-wrap items-center gap-x-1 text-[11px] font-black tabular-nums leading-tight text-gold-700 dark:text-gold-300"><span class="flex items-center gap-0.5">${feather('h-3.5 w-3.5')}${item.price}</span>${gives ? `<span data-item-gives class="hn-ink-2 text-[9.5px] font-bold">${esc(gives.name)}</span>` : ''}</span></span>
             </button>`;
         };
-        // Kolik řádků zboží se vejde pod nabídku dne (3 sloupce): nízký displej 3, běžný 4, vysoký 5
-        const shopPage = () => { const h = (root && root.innerHeight) || 0; return 3 * (h && h < 700 ? 3 : h && h < 800 ? 4 : 5); };
-        const pageArrow = (to, pages, icon, label) => `<button type="button" data-action="nest-market-page" data-page="${to}" ${to >= 0 && to < pages ? '' : 'disabled'} aria-label="${label}" class="hn-disc flex h-9 w-9 items-center justify-center rounded-full disabled:opacity-40"><i data-lucide="${icon}" class="h-5 w-5"></i></button>`;
         const HINTS = {
             leky: 'Léky jsou v červeném rámečku, vzácné věci ve zlatém. Posilovač jde dát jeden za den.',
             jidlo: 'Jídlo posílí útok nebo výdrž tvora v Karetním duelu.',
@@ -65,23 +62,18 @@
             } else if (ctx.marketTab === 'pamlsky') {
                 body = Album.treatsTab(bal, { hint: HINT, feather: feather('h-4 w-4') });
             } else if (ctx.marketTab === 'zbozi') {
-                // Barevné pamlsky mají vlastní kartu (Pamlsky), ať je hned vidět, co dělají; zboží je rozdělené do kategorií (MARKET_CATS),
-                // ať se vejde bez posouvání i s jídlem, hračkami a výzdobou podle druhu (oddíl 22)
+                // Barevné pamlsky mají vlastní kartu (Pamlsky), ať je hned vidět, co dělají; zboží je rozdělené do kategorií (MARKET_CATS,
+                // oddíl 22). Nadpis, záložky, nabídka dne a kategorie stojí, posouvá se jen seznam zboží (.hn-list, watchShop níž; přání
+                // uživatele 27. 12. 2026)
                 const cat = MARKET_CATS.find(item => item.id === ctx.marketCat) || MARKET_CATS[0];
                 const chips = `<div role="tablist" aria-label="Druh zboží" class="flex shrink-0 gap-1">${MARKET_CATS.map(item => `<button type="button" role="tab" data-action="nest-market-cat" data-cat="${item.id}" aria-selected="${item.id === cat.id}" class="${item.id === cat.id ? 'hn-tab-on' : 'hn-tab'} min-h-[2.25rem] min-w-0 flex-1 rounded-xl px-0.5 text-[11px] font-black leading-tight">${esc(item.label)}</button>`).join('')}</div>`;
-                // Kategorie po stránkách (oddíl 138): kolik věcí se vejde bez posouvání, podle výšky displeje
                 const all = Nest.marketItems(t).filter(id => !Nest.ITEMS[id].tone && cat.has(Nest.ITEMS[id]));
-                const size = shopPage();
-                const pages = Math.max(1, Math.ceil(all.length / size));
-                ctx.marketPage = Math.min(ctx.marketPage, pages - 1);
-                const page = ctx.marketPage;
                 // Nabídka dne: tři věci, pro všechny stejné, jen střídání (Nest.dayOffer). Cena je běžná a koupit jdou kdykoli
                 const offer = Nest.dayOffer(t);
                 body = `${offer.length ? `<section data-market-offer aria-label="Nabídka dne" class="hn-offer flex shrink-0 flex-col gap-1 rounded-2xl p-1.5">
                     <p class="flex items-baseline gap-1.5 px-1"><span class="hn-ink text-[12px] font-black leading-tight">Nabídka dne</span><span class="hn-ink-2 min-w-0 flex-1 text-right text-[10.5px] font-semibold leading-tight">Koupíš je i kdykoli jindy</span></p>
                     <div class="grid grid-cols-3 gap-1.5 short:gap-1">${offer.map(id => itemTile(bal, id)).join('')}</div></section>` : ''}
-                ${chips}<div data-market-cat="${cat.id}" class="grid min-h-0 flex-1 grid-cols-3 content-start gap-1.5 short:gap-1">${all.slice(page * size, (page + 1) * size).map(id => itemTile(bal, id)).join('')}</div>
-                ${pages > 1 ? `<div data-market-pager class="flex shrink-0 items-center justify-center gap-2">${pageArrow(page - 1, pages, 'chevron-left', 'Předchozí stránka')}<span class="hn-ink-2 min-w-[3.5rem] text-center text-[12px] font-black tabular-nums">${page + 1} / ${pages}</span>${pageArrow(page + 1, pages, 'chevron-right', 'Další stránka')}</div>` : ''}
+                ${chips}<div data-market-cat="${cat.id}" class="hn-list grid flex-1 grid-cols-3 content-start gap-1.5 short:gap-1">${all.map(id => itemTile(bal, id)).join('')}</div>
                 <p class="${HINT}">${HINTS[cat.id] || HINTS.vse}</p>`;
             } else if (ctx.marketTab === 'vejce') {
                 body = `<div class="flex min-h-0 flex-1 flex-col gap-1.5">${Nest.marketEggs(state, t).map(offer => `
@@ -121,6 +113,13 @@
                     <div role="tablist" class="hn-tabs grid shrink-0 grid-cols-5 gap-1 rounded-2xl p-1">${tabs.map(([id, label]) => `<button type="button" role="tab" data-action="nest-market-tab" data-tab="${id}" aria-selected="${ctx.marketTab === id}" class="min-h-[2.5rem] min-w-0 rounded-xl px-0.5 text-[11.5px] font-black leading-tight ${ctx.marketTab === id ? 'hn-tab-on' : 'hn-tab'}">${esc(label)}</button>`).join('')}</div>
                     ${body}
                 </div>`;
+        };
+
+        // Po každém vykreslení Tržnice (nest-ui.js render): seznam zboží zůstane po nákupu posunutý, jiná kategorie začíná nahoře
+        const shopPlace = { key: '', top: 0 };
+        const watchShop = (wrap) => {
+            const list = wrap && wrap.querySelector('[data-market-cat]');
+            if (list) ZasobaUi.watchList(list, shopPlace, list.dataset.marketCat);
         };
 
         // Posilovač (teplý kámen, vitamíny, zlatý pamlsek): ze záložky Posílit klepnutím, nebo přetažením na tvora (careDrag)
@@ -323,7 +322,7 @@
             deps.showToast(`Koupeno: ${Nest.ITEMS[itemId].name}`);
             return true;
         };
-        return { buyNow, confirmBuy, confirmBuyEgg, confirmSell, confirmSellItem, marketHtml, openSit, useBoost };
+        return { buyNow, confirmBuy, confirmBuyEgg, confirmSell, confirmSellItem, marketHtml, openSit, useBoost, watchShop };
     };
     return { create };
 });

@@ -2273,13 +2273,24 @@ html.kb-typing .taj-form { position: sticky; top: 0; z-index: 10; margin: 0 -0.7
 .hn-super-row { box-shadow: inset 0 0 0 1.5px rgb(150 96 210 / 0.65), inset 0 1px 0 rgb(255 255 255 / 0.75), 0 0 14px -5px rgb(186 120 240 / 0.7), 0 8px 16px -12px rgb(70 40 12 / 0.5); }
 .hn-super-text { color: #6b3aa8; }
 .hn-super-tag { color: #fff; background: linear-gradient(100deg, rgb(126 70 190 / 0.92), rgb(196 92 150 / 0.92) 55%, rgb(214 140 40 / 0.92)); box-shadow: 0 0 10px -2px rgb(220 170 255 / 0.7); }
-/* Kolečko s ikonou v řádku okna (sklad, přejmenovat, péče zdarma) */
 /* Tržnice: nabídka dne nad zbožím (oddíl 138) */
 .hn-offer { background: linear-gradient(170deg, rgb(255 244 214 / 0.9), rgb(245 224 180 / 0.75)); box-shadow: inset 0 0 0 1px var(--hn-line), inset 0 1px 0 rgb(255 255 255 / 0.7); }
+/* Posouvaný seznam věcí (Tržnice › Zboží, Zásoba; nest-zasoba-ui.js watchList, oddíl 138): stránka ani okno pod ním se nehnou. Dolní
+   okraj se prolíná do pozadí, dokud pod ním něco je (--hn-fade nastavuje skript, na konci 0). Odsazení se záporným okrajem nechává místo
+   stínům dlaždic a obrysu zaměření, scroll-padding drží věc zaměřenou z klávesnice nad prolnutím. */
+.hn-list {
+    min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin; scrollbar-color: var(--hn-line) transparent;
+    margin: -0.375rem -0.375rem 0; padding: 0.375rem; scroll-padding-block: 0.375rem 2rem;
+    -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - var(--hn-fade, 0px)), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - var(--hn-fade, 0px)), transparent);
+}
+#dialog-overlay > .hn-zasoba-panel { display: flex; flex-direction: column; overflow: hidden; }
+#dialog-overlay > .hn-zasoba-panel > [data-dialog-head] { flex: none; }
 /* Vitrína nálezů: dřevěný rám s polštářky (nest-nalezy-ui.js) */
 .hn-vitrina { background: linear-gradient(175deg, rgb(150 104 62), rgb(112 74 42)); box-shadow: inset 0 0 0 1px rgb(80 50 24 / 0.7), inset 0 2px 0 rgb(255 226 180 / 0.35), 0 10px 18px -12px rgb(70 40 12 / 0.7); }
 .hn-vitrina-cell { background: linear-gradient(180deg, rgb(255 250 238), rgb(241 228 202)); box-shadow: inset 0 0 0 1px rgb(90 58 28 / 0.35), inset 0 3px 6px -3px rgb(90 58 28 / 0.45); }
 .hn-vitrina-pad { background: linear-gradient(180deg, rgb(205 178 138 / 0.55), rgb(176 146 104 / 0.55)); }
+/* Kolečko s ikonou v řádku okna (sklad, přejmenovat, péče zdarma) */
 .hn-disc { color: var(--hn-accent); background: radial-gradient(circle at 35% 30%, rgb(255 251 240), rgb(236 220 186)); box-shadow: inset 0 0 0 1px var(--hn-line), inset 0 -2px 0 rgb(133 92 50 / 0.16); }
 /* Počet kusů na rohu obrázku zboží: hnědý štítek s okrajem barvy papíru */
 .hn-badge { color: #fff6e4; background-color: #6a4527; box-shadow: 0 0 0 2px #fbf3e0; }

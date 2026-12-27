@@ -9,7 +9,7 @@
     const api = factory(root);
     if (typeof module === 'object' && module.exports) module.exports = api;
     else root.MudrlantNestZasobaUi = api;
-})(typeof self !== 'undefined' ? self : this, (root) => {
+})(typeof self !== 'undefined' ? self : this, () => {
     'use strict';
     // Druh věci (štítek v okně věci) podle ITEMS[id].tier
     const TIER_LABEL = { basic: 'Běžná věc', lek: 'Lék', better: 'Vzácná věc', vybava: 'Výbava', deco: 'Výzdoba', mat: 'Materiál na stavbu' };
@@ -25,8 +25,24 @@
         const rank = (id) => GROUPS.findIndex(test => test(Nest.ITEMS[id])) * 1000 + all.indexOf(id);
         return [...ids].sort((a, b) => rank(a) - rank(b));
     };
-    // Kolik věcí je v Zásobě na jedné stránce: 4 sloupce, na nízkém displeji 4 řady, jinak 5 (vejde se bez posouvání)
-    const pageSize = (height) => 4 * (height && height < 700 ? 4 : 5);
+    // Posouvaný seznam věcí (.hn-list v src/input.css, Tržnice › Zboží a Zásoba): po překreslení se vrátí tam, kde byl, a dokud je pod
+    // okrajem další obsah, dolní okraj se prolíná do pozadí (--hn-fade, nejvýš FADE bodů, na konci 0). memo = { key, top } si drží ten,
+    // kdo seznam kreslí; jiný key (jiná kategorie) začíná nahoře
+    const FADE = 28;
+    const watchList = (el, memo, key = '') => {
+        if (!el) return;
+        const fade = () => el.style.setProperty('--hn-fade', `${Math.max(0, Math.min(FADE, el.scrollHeight - el.clientHeight - el.scrollTop))}px`);
+        if (memo.key !== key) { memo.key = key; memo.top = 0; }
+        el.scrollTop = memo.top || 0;
+        fade();
+        el.addEventListener('scroll', () => {
+            // Dobíhající posun seznamu, který už překreslení vyměnilo, místo nepřepíše
+            if (!el.isConnected) return;
+            memo.top = el.scrollTop;
+            fade();
+        }, { passive: true });
+        if (typeof ResizeObserver === 'function') new ResizeObserver(fade).observe(el);
+    };
     // K čemu věc je (okno věci v zásobě i potvrzení nákupu v Tržnici): popis z ITEMS.note, u léku podle čeho se nemoc pozná,
     // potřeba, kterou splní (s peříčkem navíc), věc jen pro některé druhy a kam jde ozdoba
     const purpose = (Nest, id) => {
@@ -79,19 +95,16 @@
         const step = (key, reopen) => { if (ctx.step) ctx.step(key, reopen); };
         // Zásoba ve Víc: přehled všeho, co hráč má (i věcí, jejichž záložka teď není vidět, třeba krmení u vejce). Každá věc je
         // tlačítko, které ukáže okno věci (openItem); používají se v inventáři pod scénou (záložky potřeb, Léky, Posílit)
-        let page = 0;
-        const openItems = () => {
+        // (fromTop = otevřená z Víc, začíná nahoře; návrat z okna věci a z vitríny nechá seznam, kde byl)
+        const place = { key: '', top: 0 };
+        const openItems = (fromTop = false) => {
+            if (fromTop) place.top = 0;
             const state = load();
             const bal = Nest.balance(state);
             const ids = sortIds(Nest, Object.keys(bal.items).filter(id => bal.items[id] > 0 && Nest.ITEMS[id]));
-            const size = pageSize((root && root.innerHeight) || 0);
-            const pages = Math.max(1, Math.ceil(ids.length / size));
-            page = Math.min(page, pages - 1);
-            const arrow = (to, icon, label) => `<button type="button" data-zasoba-page="${to}" ${to >= 0 && to < pages ? '' : 'disabled'} aria-label="${label}" class="hn-disc flex h-9 w-9 items-center justify-center rounded-full disabled:opacity-40"><i data-lucide="${icon}" class="h-5 w-5"></i></button>`;
-            const pager = pages > 1 ? `<div data-zasoba-pager class="flex items-center justify-center gap-2">${arrow(page - 1, 'chevron-left', 'Předchozí stránka')}<span class="hn-ink-2 min-w-[3.5rem] text-center text-[12px] font-black tabular-nums">${page + 1} / ${pages}</span>${arrow(page + 1, 'chevron-right', 'Další stránka')}</div>` : '';
             // Vitrína nálezů (oddíl 138, nest-nalezy-ui.js)
             const finds = ctx.openVitrina ? Nest.nalezyView(state).have : 0;
-            const vitrina = ctx.openVitrina ? `<button type="button" data-zasoba-vitrina class="hn-panel flex min-h-[2.75rem] w-full items-center gap-2.5 rounded-2xl px-2.5 py-1 text-left">${img(ctx.VITRINA_ART, 'h-9 w-9 shrink-0 object-contain')}<span class="min-w-0 flex-1"><span class="hn-ink block text-[13.5px] font-black leading-tight">Vitrína nálezů</span><span class="hn-ink-2 block text-[11px] font-semibold leading-snug">${finds ? `Máš v ní ${plural(finds, 'nález', 'nálezy', 'nálezů')}` : 'Co ti tvorové sami přinesou'}</span></span><i data-lucide="chevron-right" class="hn-ink-2 h-4 w-4 shrink-0"></i></button>` : '';
+            const vitrina = ctx.openVitrina ? `<button type="button" data-zasoba-vitrina class="hn-panel flex min-h-[2.75rem] w-full shrink-0 items-center gap-2.5 rounded-2xl px-2.5 py-1 text-left">${img(ctx.VITRINA_ART, 'h-9 w-9 shrink-0 object-contain')}<span class="min-w-0 flex-1"><span class="hn-ink block text-[13.5px] font-black leading-tight">Vitrína nálezů</span><span class="hn-ink-2 block text-[11px] font-semibold leading-snug">${finds ? `Máš v ní ${plural(finds, 'nález', 'nálezy', 'nálezů')}` : 'Co ti tvorové sami přinesou'}</span></span><i data-lucide="chevron-right" class="hn-ink-2 h-4 w-4 shrink-0"></i></button>` : '';
             const tile = (id) => {
                 const item = Nest.ITEMS[id];
                 return `<button type="button" data-zasoba-item="${id}" aria-label="${esc(`${item.name}, ${bal.items[id]}×. K čemu to je`)}" class="hn-panel${item.tier === 'better' ? ' hn-rare' : ''} relative flex min-w-0 flex-col items-center gap-1 rounded-xl px-1 py-1 text-center">
@@ -99,19 +112,22 @@
                     <span class="hn-ink block w-full hyphens-auto wrap-anywhere text-[10.5px] font-black leading-tight" lang="cs">${esc(item.name)}</span>
                 </button>`;
             };
-            dialog('Zásoba', `
-                <div data-zasoba class="flex flex-col gap-2">
+            const overlay = dialog('Zásoba', `
+                <div data-zasoba class="flex min-h-0 flex-col gap-2">
                     ${vitrina}
-                    ${ids.length ? `<div class="grid grid-cols-4 gap-1.5">${ids.slice(page * size, (page + 1) * size).map(tile).join('')}</div>${pager}` : '<p class="px-1 text-[13px] font-semibold text-slate-600 dark:text-slate-300">Zásoba je prázdná. Věci dostaneš za Kvíz dne, Dnešní otázky, Řetězovku, Tajemnou otázku, Minihry dne a trénink.</p>'}
-                    <p data-items-how class="px-1 text-[11.5px] font-semibold leading-snug text-slate-500 dark:text-slate-400">Klepni na věc a uvidíš, k čemu je. Věci se používají v záložkách pod obrázkem. Běžných uschováš nejvýš ${Nest.COMMON_CAP}, další se promění v peříčka.</p>
+                    ${ids.length ? `<div data-zasoba-list class="hn-list grid grid-cols-4 content-start gap-1.5">${ids.map(tile).join('')}</div>` : '<p class="px-1 text-[13px] font-semibold text-slate-600 dark:text-slate-300">Zásoba je prázdná. Věci dostaneš za Kvíz dne, Dnešní otázky, Řetězovku, Tajemnou otázku, Minihry dne a trénink.</p>'}
+                    <p data-items-how class="shrink-0 px-1 text-[11.5px] font-semibold leading-snug text-slate-500 dark:text-slate-400">Klepni na věc a uvidíš, k čemu je. Věci se používají v záložkách pod obrázkem. Běžných uschováš nejvýš ${Nest.COMMON_CAP}, další se promění v peříčka.</p>
                 </div>`, (event) => {
                 const button = event.target.closest('[data-zasoba-item]');
-                const turn = event.target.closest('[data-zasoba-page]');
                 if (button) openItem(button.dataset.zasobaItem);
-                else if (turn && !turn.disabled) { page = Number(turn.dataset.zasobaPage) || 0; openItems(); }
                 else if (event.target.closest('[data-zasoba-vitrina]')) ctx.openVitrina();
             });
-            step('zasoba', openItems);
+            // Okno je sloupec: hlavička, vitrína a vysvětlení stojí, posouvá se jen seznam
+            if (overlay && overlay.firstElementChild) {
+                overlay.firstElementChild.classList.add('hn-zasoba-panel');
+                watchList(overlay.querySelector('[data-zasoba-list]'), place);
+            }
+            step('zasoba', () => openItems());
         };
         // Okno věci: obrázek, druh, k čemu je, kolik jich je, cena v Tržnici; Zpět vrátí do Zásoby, akce (je-li) věc použije
         const openItem = (id) => {
@@ -149,5 +165,5 @@
         };
         return { openItem, openItems };
     };
-    return { TIER_LABEL, create, detail, givesOf, pageSize, purpose, sortIds, tabOf };
+    return { TIER_LABEL, create, detail, givesOf, purpose, sortIds, tabOf, watchList };
 });

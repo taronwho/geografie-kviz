@@ -522,7 +522,6 @@
         let devXmas = false; // vývojářský náhled vánočních ozdob mimo Vánoce (jen na obrazovce)
         let marketTab = 'zbozi';
         let marketCat = 'jidlo'; // kategorie na kartě Zboží (MARKET_CATS)
-        let marketPage = 0; // stránka kategorie na kartě Zboží (oddíl 138)
         let sellPage = 0; // stránka na kartě Prodat (oddíl 36)
         let sellPick = null; // okno prodeje: { id, n (kolik kusů), sure }
         let forestPage = 0;
@@ -1412,7 +1411,7 @@
         };
 
         // Tržnice a zásoba: obrazovka Tržnice, zásoba, posilovače, hlídání, nákup a prodej (nest-trznice-ui.js)
-        const { buyNow, confirmBuy, confirmBuyEgg, confirmSell, confirmSellItem, marketHtml, openSit, useBoost } = TrzniceUi.create({
+        const { buyNow, confirmBuy, confirmBuyEgg, confirmSell, confirmSellItem, marketHtml, openSit, useBoost, watchShop } = TrzniceUi.create({
             Album, ART, BTN, BTN_SOFT, burzaChip, cap, CHIP, current, daysText, deps, eggImg, esc, feather, fem, H1, here, hereId, HINT, homeChip, img,
             kindWord, load, MARKET_CATS, Nest, now, plural, ROOT, save, SELL_PAGE, shortDate, sound, SUB, thumb, today,
             takeOver: (...args) => realvejce.openTake(...args),
@@ -1420,7 +1419,6 @@
             get dropIn() { return dropIn; }, set dropIn(value) { dropIn = value; },
             get lastHome() { return lastHome; }, set lastHome(value) { lastHome = value; },
             get marketCat() { return marketCat; }, set marketCat(value) { marketCat = value; },
-            get marketPage() { return marketPage; }, set marketPage(value) { marketPage = value; },
             get marketTab() { return marketTab; }, set marketTab(value) { marketTab = value; },
             get pendingEvents() { return pendingEvents; }, set pendingEvents(value) { pendingEvents = value; }, get sbirka() { return sbirka; },
             get sellPage() { return sellPage; }, set sellPage(value) { sellPage = value; },
@@ -1532,7 +1530,7 @@
                 const button = event.target.closest('[data-menu]');
                 if (!button) return;
                 const which = button.dataset.menu;
-                if (which === 'items') openItems();
+                if (which === 'items') openItems(true);
                 else if (which === 'sklad') { deps.closeDialog(); marketTab = 'sklad'; open('market'); }
                 else if (which === 'sit') openSit();
                 else if (which === 'album') openAlbum();
@@ -1743,7 +1741,7 @@
             // Domov, který hráč nemá (oddíl 72), se taky nenabízí
             if ((Nest.isDomov(view) || Nest.isTajne(view)) && !Nest.domovShown(load(), view)) { view = 'nest'; lastHome = 'nest'; }
             if (view === 'forest') paint(forestHtml(), 'forest');
-            else if (view === 'market') paint(marketHtml(), 'market');
+            else if (view === 'market') { paint(marketHtml(), 'market'); watchShop(root()); }
             else if (isHome(view) && view !== 'nest') paint(nestHtml(view), view);
             else paint(nestHtml(), 'nest');
         };
@@ -1971,8 +1969,7 @@
             'nest-forest': () => { forestPick = ''; if (view === 'nest' && root()) travel('forest'); else if (isHome(view) && root()) switchTo('forest', 1); else open('forest'); },
             'nest-market': (button) => { if (button && button.dataset.tab) marketTab = button.dataset.tab; open('market'); },
             'nest-market-tab': (button) => { marketTab = button.dataset.tab; render(); },
-            'nest-market-cat': (button) => { marketCat = button.dataset.cat; marketPage = 0; render(); },
-            'nest-market-page': (button) => { if (button.disabled) return; marketPage = Math.max(0, Number(button.dataset.page) || 0); render(); },
+            'nest-market-cat': (button) => { marketCat = button.dataset.cat; render(); },
             'nest-buy': (button) => confirmBuy(button.dataset.item),
             'nest-sell-item': (button) => { sellPick = null; confirmSellItem(button.dataset.item); },
             'nest-sell-page': (button) => { if (button.disabled) return; sellPage = Math.max(0, Number(button.dataset.page) || 0); render(); },
