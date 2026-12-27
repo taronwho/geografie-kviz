@@ -164,15 +164,17 @@ export const createBuilder = (net) => {
         return score;
     };
     const similar = (x, y) => { const a = norm(x.name); const b = norm(y.name); return a === b || a.includes(b) || b.includes(a); };
-    const question = (edge, forward, rng, { avoid = new Set(), hidden = [], recent = new Map(), also = null, fixed = null, bias = 1 } = {}) => {
+    const question = (edge, forward, rng, { avoid = new Set(), hidden = [], recent = new Map(), also = null, fixed = null, bias = 1, later = [], times = false } = {}) => {
         const from = forward ? edge.a : edge.b;
         const to = forward ? edge.b : edge.a;
+        const said = speak(edge, forward, { later, times });
+        if (!said) return null;
         const picked = [];
         // Uložené možnosti z minula (jména podle pořadí): platí, dokud jsou všechny tři jistě špatně
         if (fixed) {
             const allowed = wrongPool(edge, forward).filter(x => !avoid.has(x.id) && !hidden.some(node => leakNames(node, x) || similar(node, x)));
             const found = fixed.map(name => (name === to.name ? to : allowed.find(x => x.name === name)));
-            if (found.length === 4 && found.every(Boolean) && found.includes(to)) return shape(edge, forward, from, to, found);
+            if (found.length === 4 && found.every(Boolean) && found.includes(to) && !given(also, to, found)) return shape(edge, forward, from, to, found, said);
             return null;
         }
         // Odpověď spojená i s věcí o dva dřív (Itálie, Šikmá věž, Pisa): nesprávné možnosti ať jsou s ní spojené také, jinak se dá uhodnout
@@ -185,17 +187,30 @@ export const createBuilder = (net) => {
             picked.push(x);
         }
         if (picked.length < 3) return null;
-        return shape(edge, forward, from, to, Chain.shuffle([to, ...picked], rng));
+        return given(also, to, picked) ? null : shape(edge, forward, from, to, Chain.shuffle([to, ...picked], rng), said);
     };
-    const explain = (edge) => {
-        const text = TYPES[edge.type].why(edge.a, edge.b, edge);
-        return (edge.note ? `${text} ${edge.note.charAt(0).toLocaleUpperCase('cs')}${edge.note.slice(1)}.` : text).replace(/\.\.+$/, '.');
+    // Odpověď spojená s věcí o dva dřív (Irsko, James Joyce, Dublin) a žádná jiná možnost: otázka by byla zadarmo
+    const given = (also, to, options) => Boolean(also) && linked(also, to) && !options.some(x => x !== to && linked(also, x));
+    // Otázka a vysvětlení, které neprozradí další články: later = jejich věci, times = hned další otázka se ptá na dobu
+    const speak = (edge, forward, { later = [], times = false } = {}) => {
+        const text = ask(edge, forward);
+        const told = (words) => later.some(node => leaks(node.name, words));
+        if (told(text)) return null;
+        for (const short of [false, true]) { const words = explain(edge, { short, times }); if (!told(words)) return { text, explain: words }; }
+        return null;
     };
-    const shape = (edge, forward, from, to, options) => {
+    // short = bez zajímavosti a bez doplňku za čárkou, times = bez letopočtů
+    const explain = (edge, { short = false, times = false } = {}) => {
+        let text = TYPES[edge.type].why(edge.a, edge.b, edge);
+        if (short) text = text.replace(/, (?:autor|role|v této roli): .*$/, '.');
+        if (times) text = text.replace(/ \([^()]*\d[^()]*\)/g, '').replace(/ z roku \d+/g, '').replace(/, (?:vznik|která vznikla roku|který se začal vysílat roku) \d+/g, '');
+        return (edge.note && !short && !(times && /\d{3}|stolet/.test(edge.note)) ? `${text} ${edge.note.charAt(0).toLocaleUpperCase('cs')}${edge.note.slice(1)}.` : text).replace(/\.\.+$/, '.');
+    };
+    const shape = (edge, forward, from, to, options, said) => {
         const close = options.filter(x => x !== to).reduce((sum, x) => sum + Math.min(1, kindness(to, x) / 6), 0) / 3;
-        return { edge, forward, from, to, options, answer: options.indexOf(to), text: ask(edge, forward), explain: explain(edge), hard: Math.round((base(edge) + close * 0.5) * 100) / 100 };
+        return { edge, forward, from, to, options, answer: options.indexOf(to), text: said.text, explain: said.explain, hard: Math.round((base(edge) + close * 0.5) * 100) / 100 };
     };
-    return { net, linked, inData, wrong, canAsk, question, ask, explain, problems, wrongPool };
+    return { net, linked, inData, wrong, canAsk, question, speak, problems, wrongPool };
 };
 const COUNTRY_NAMES = Object.fromEntries(Object.entries(JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'countries.json'), 'utf8')).countries).map(([q, info]) => [q, info.name]));
 
@@ -226,7 +241,7 @@ export const createRescuer = (builder, { gap = 45 } = {}) => {
             if (chain.has(from.id) || main.options.includes(from) || !fits(edge, forward) || names.some(node => leakNames(node, from) || leakNames(from, node))) continue;
             const keep = main.options.filter(x => x !== main.to && builder.wrong(edge, from, main.to, x));
             if (keep.length < 2) continue;
-            const q = builder.question(edge, forward, rng, { avoid: new Set([...chain, ...main.options.map(x => x.id)]), hidden: names });
+            const q = builder.question(edge, forward, rng, { avoid: new Set([...chain, ...main.options.map(x => x.id)]), hidden: names, ...ahead(questions, index) });
             if (!q) continue;
             note(edge, day);
             return { same: true, edge, from, to: main.to, text: q.text, keep, extra: q.options.filter(x => x !== main.to), explain: q.explain, hard: base(edge) };
@@ -235,7 +250,7 @@ export const createRescuer = (builder, { gap = 45 } = {}) => {
             const from = forward ? edge.a : edge.b;
             const to = forward ? edge.b : edge.a;
             if (chain.has(to.id) || !fits(edge, forward) || names.some(node => leakNames(node, to)) || leakNames(main.to, to)) return null;
-            const q = builder.question(edge, forward, rng, { avoid: chain, hidden: [...names, main.to].filter(node => node !== from) });
+            const q = builder.question(edge, forward, rng, { avoid: chain, hidden: [...names, main.to].filter(node => node !== from), ...ahead(questions, index) });
             if (!q || q.text === main.text) return null;
             note(edge, day);
             return { same: false, edge, from, to, text: q.text, options: q.options, answer: q.answer, explain: q.explain, hard: base(edge) };
@@ -265,8 +280,9 @@ export const createRescuer = (builder, { gap = 45 } = {}) => {
         const to = forward ? edge.b : edge.a;
         if (edge.type === main.edge.type || base(edge) > Math.max(1, base(main.edge)) || !builder.canAsk(edge, forward)) return null;
         const pool = new Map(builder.wrongPool(edge, forward).map(x => [x.name, x]));
-        const text = builder.ask(edge, forward);
-        const explain = builder.explain(edge);
+        const said = builder.speak(edge, forward, ahead(questions, index));
+        if (!said) return null;
+        const { text, explain } = said;
         if (stored.same) {
             const keep = main.options.filter(x => x !== main.to && stored.keepNames.includes(x.name) && builder.wrong(edge, from, main.to, x));
             const extra = stored.extra.map(x => pool.get(x.name));
@@ -294,12 +310,15 @@ const findEdge = (net, type, from, to) => {
 };
 // Otázky jednoho dne z naplánované cesty: nesprávné možnosti nejsou nic, co je v řetězu, a nevracejí se pořád dokola. stored = uložený řetěz
 // téhož dne, ze kterého se berou možnosti, dokud platí
+const TIMES = new Set(['stoleti', 'leta', 'kapelaleta', 'stoletiveci', 'stoletiudalosti', 'rok', 'mesic']);
+// Co přijde po článku index: věci dalších článků a jestli se hned další otázka ptá na dobu
+const ahead = (path, index) => ({ later: path.slice(index + 1).map(link => link.to), times: index + 1 < path.length && TIMES.has(path[index + 1].edge.type) });
 export const buildDay = (builder, path, rng, { recent = new Map(), stored = null, bias = 1 } = {}) => {
     const nodes = [path[0].from, ...path.map(link => link.to)];
     const avoid = new Set(nodes.map(node => node.id));
     const questions = [];
     for (const [index, link] of path.entries()) {
-        const rules = { avoid, hidden: nodes.filter(node => node !== link.from && node !== link.to), recent, bias, also: index ? path[index - 1].from : null };
+        const rules = { avoid, hidden: nodes.filter(node => node !== link.from && node !== link.to), recent, bias, also: index ? path[index - 1].from : null, ...ahead(path, index) };
         const old = stored && builder.question(link.edge, link.forward, rng, { ...rules, fixed: stored.questions[index].options.map(x => x.name) });
         const q = old || builder.question(link.edge, link.forward, rng, rules);
         if (!q) return null;

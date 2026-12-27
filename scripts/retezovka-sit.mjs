@@ -142,7 +142,7 @@ type('protivnik', mate('literatura', a => `Kdo stojí proti postavě jménem ${a
 type('kamarad', mate('literatura', a => `Kdo tvoří nerozlučnou dvojici s postavou jménem ${a.name}?`, (a, b) => `${a.name} a ${b.name} k sobě patří.`));
 type('mytpar', mate('mytologie', a => `Kdo tvoří v mytologii pár s postavou jménem ${a.name}?`, (a, b) => `${a.name} a ${b.name}: pár z mytologie.`));
 type('vynalezzeme', { l: 'zeme', r: '?popis', domain: 'technika', fwd: a => `Který vynález nebo výrobek pochází ${a.from}?`, rev: b => `Ze které země pochází ${work(b)}?`, why: (a, b) => `${upWork(b)} pochází ${a.from}.` });
-type('zaklad', { l: 'surovina', r: 'jidlo', domain: 'jidlo', fwd: a => `Co z toho se dělá hlavně z ${a.gen}?`, rev: b => `Která surovina je hlavní v receptu ${q(b.mid)}?`, why: (a, b) => `${b.name}: hlavní surovinou je ${a.mid}.` });
+type('zaklad', { l: 'surovina', r: 'jidlo', domain: 'jidlo', fwd: a => `Co z toho se dělá hlavně z ${a.gen}?`, rev: b => `Která surovina je hlavní v receptu ${q(b.mid)}?`, why: (a, b) => `Recept ${q(b.name)} se dělá hlavně z ${a.gen}.` });
 // Jméno s letopočty: Karel Čapek (1890 až 1938), Ivan Lendl (* 1960)
 const who = (node) => `${node.name}${node.born && node.died ? ` (${node.born} až ${node.died})` : node.born ? ` (* ${node.born})` : ''}`;
 const show = (node) => (node.kind === 'serial' ? 'seriál' : 'film');

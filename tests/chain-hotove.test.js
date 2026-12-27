@@ -1,0 +1,260 @@
+// Hotové řetězy Řetězovky od 30. 12. 2026 (chain-hotove.js, data/retezovka/, docs/sovicka/141-retezovka-zname-veci.md): každý den má řetěz,
+// každá otázka právě jednu správnou možnost, obtížnost drží v mezích, dvojice se vrací nejdřív za rok a věc nejdřív za měsíc.
+// Řetězy staví scripts/build-retezovka-hotove.mjs z ruční sítě scripts/retezovka-sit/. Po změně sítě se musí spustit znovu.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const ROOT = path.join(__dirname, '..');
+const Chain = require('../chain.js');
+const Hotove = require('../chain-hotove.js');
+const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
+const load = (part) => JSON.parse(read(Hotove.fileOf(part)));
+
+const DAYS = [];
+for (let day = Hotove.FROM; day <= Hotove.LAST; day = Chain.addDays(day, 1)) DAYS.push(day);
+const files = new Map();
+const month = (part) => { if (!files.has(part)) files.set(part, load(part)); return files.get(part); };
+const CHAINS = DAYS.map(day => ({ day, chain: Hotove.read(month(Hotove.partOf(day)), day) }));
+const cvicna = load(Hotove.PRACTICE);
+const PRACTICE = Array.from({ length: Hotove.practiceCount(cvicna) }, (_, i) => ({ day: `cvičný ${i}`, chain: Hotove.readPractice(cvicna, i) }));
+const ALL = [...CHAINS, ...PRACTICE];
+const gapOf = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
+const sit = Promise.all([import('../scripts/retezovka-sit.mjs'), import('../scripts/retezovka-plan.mjs')]).then(([{ buildNet, TYPES }, plan]) => {
+    const net = buildNet();
+    const nodes = new Map();
+    const truths = new Set();
+    const edges = new Map();
+    for (const edge of net.edges) {
+        for (const node of [edge.a, edge.b]) { if (!nodes.has(node.name)) nodes.set(node.name, new Set()); nodes.get(node.name).add(node); }
+        truths.add(`${edge.a.name}#${edge.b.name}`).add(`${edge.b.name}#${edge.a.name}`);
+        if (!edge.truth) for (const key of [`${edge.type}|${edge.a.name}|${edge.b.name}`, `${edge.type}|${edge.b.name}|${edge.a.name}`]) if (!edges.has(key)) edges.set(key, edge);
+    }
+    return { net, nodes, truths, edges, TYPES, plan };
+});
+
+test('každý den od 30. 12. 2026 má dva roky dopředu svůj řetěz a cvičných je aspoň sto', () => {
+    assert.equal(Hotove.FROM, '2026-12-30');
+    assert.equal(Chain.READY_FROM, Hotove.FROM);
+    assert.ok(DAYS.length >= 730, `${DAYS.length} dnů`);
+    for (const { day, chain } of CHAINS) assert.ok(chain, `${day} nemá řetěz`);
+    assert.ok(PRACTICE.length >= 100 && PRACTICE.every(({ chain }) => chain));
+    // V souboru měsíce jsou jen jeho dny
+    for (const [part, file] of files) for (const day of Object.keys(file.days)) assert.equal(day.slice(0, 7), part);
+    const listed = fs.readdirSync(path.join(ROOT, Hotove.FOLDER)).sort();
+    assert.deepEqual(listed, [...files.keys()].map(part => `${part}.json`).concat(`${Hotove.PRACTICE}.json`).sort());
+});
+
+test('řetěz má stejný tvar jako dřív: projde kontrolou uloženého řetězu beze ztráty', () => {
+    for (const { day, chain } of ALL) {
+        const clean = Chain.cleanChain(JSON.parse(JSON.stringify(chain)));
+        assert.ok(clean, day);
+        assert.deepEqual(clean, chain, day);
+        assert.ok(chain.questions.every(question => question.domain), day);
+        chain.questions.forEach((question, i) => {
+            assert.equal(question.k, i + 1);
+            assert.equal(question.from.id, i ? chain.questions[i - 1].to.id : chain.start.id, 'odpověď je začátkem další otázky');
+        });
+    }
+});
+
+test('čtyři různé možnosti a mezi nimi jedna správná, Záchrana je jiný druh otázky', () => {
+    for (const { day, chain } of ALL) {
+        const path = new Set([chain.start.id, ...chain.questions.map(question => question.to.id)]);
+        assert.equal(path.size, 8, `${day}: osm různých věcí`);
+        for (const question of chain.questions) {
+            const at = `${day} č. ${question.k}`;
+            assert.equal(new Set(question.options.map(x => x.id)).size, 4, at);
+            assert.equal(question.options[question.answer].id, question.to.id, at);
+            for (const x of question.options) if (x.id !== question.to.id) assert.ok(!path.has(x.id), `${at}: ${x.name} je v řetězu`);
+            const r = question.rescue;
+            assert.ok(r, `${at}: chybí Záchrana`);
+            assert.notEqual(r.rel, question.rel, at);
+            assert.notEqual(r.text, question.text, at);
+            if (r.same) {
+                assert.ok(r.keep.length >= 2 && r.extra.length === 3, at);
+                assert.ok(!r.keep.includes(question.to.id), at);
+                assert.equal(new Set([question.to.id, ...r.keep, ...r.extra.map(x => x.id)]).size, 1 + r.keep.length + 3, at);
+            } else {
+                assert.equal(new Set(r.options.map(x => x.id)).size, 4, at);
+                assert.equal(r.options[r.answer].id, r.to.id, at);
+                assert.ok(!path.has(r.to.id), `${at}: Záchrana neprozradí další článek`);
+            }
+        }
+    }
+});
+
+test('každá vazba je v síti a žádná nesprávná možnost v ní s otázkou spojená není', async () => {
+    const { edges, truths } = await sit;
+    const check = (rel, from, to, options, at) => {
+        assert.ok(edges.has(`${rel}|${from}|${to}`), `${at}: v síti není ${rel} ${from} – ${to} (po změně sítě spusť scripts/build-retezovka-hotove.mjs)`);
+        for (const name of options) if (name !== to) assert.ok(!truths.has(`${from}#${name}`), `${at}: ${from} – ${name} je také pravda`);
+    };
+    for (const { day, chain } of ALL) for (const question of chain.questions) {
+        const at = `${day} č. ${question.k}`;
+        check(question.rel, question.from.name, question.to.name, question.options.map(x => x.name), at);
+        const r = question.rescue;
+        if (r.same) check(r.rel, r.from.name, question.to.name, [...question.options.filter(x => r.keep.includes(x.id)), ...r.extra].map(x => x.name), `${at} Záchrana`);
+        else check(r.rel, r.from.name, r.to.name, r.options.map(x => x.name), `${at} Záchrana`);
+    }
+});
+
+test('obtížnost: první dva články zná skoro každý, dny se liší jen málo a Záchrana není těžší než otázka', async () => {
+    const { edges, plan } = await sit;
+    const level = (rel, from, to) => plan.base(edges.get(`${rel}|${from}|${to}`));
+    for (const { day, chain } of ALL) {
+        const levels = chain.questions.map(question => level(question.rel, question.from.name, question.to.name));
+        levels.forEach((value, i) => assert.ok(value >= plan.LIMITS[i][0] && value <= plan.LIMITS[i][1], `${day} č. ${i + 1}: ${value}`));
+        assert.ok(levels[0] <= 1.5 && levels[1] <= 1.5, day);
+        const sum = levels.reduce((total, value) => total + value, 0);
+        assert.ok(sum >= plan.SUM[0] - 1e-9 && sum <= plan.SUM[1] + 1e-9, `${day}: ${sum}`);
+        chain.questions.forEach((question, i) => {
+            const r = question.rescue;
+            assert.ok(level(r.rel, r.from.name, r.same ? question.to.name : r.to.name) <= Math.max(1, levels[i]), `${day} č. ${i + 1}: těžší Záchrana`);
+        });
+    }
+});
+
+test('odbornější vazba nejvýš jedna, jen v článcích 6 a 7, a nikdy učitelé, bitvy ani slohy tam a zpět', async () => {
+    const { TYPES } = await sit;
+    for (const { day, chain } of ALL) {
+        const expert = chain.questions.filter(question => TYPES[question.rel].expert);
+        assert.ok(expert.length <= 1 && expert.every(question => question.k >= 6), day);
+    }
+    for (const type of ['ucitel', 'zak', 'bitva', 'umrti']) assert.ok(!TYPES[type], type);
+});
+
+test('dvojice se vrací nejdřív za rok a věc nejdřív za měsíc (země, města a obory dřív, vždy s jinou dvojicí)', async () => {
+    const { nodes, plan } = await sit;
+    assert.ok(plan.NODE_REST >= 30 && plan.PAIR_REST === 365);
+    const restOf = (name) => Math.min(...[...nodes.get(name)].map(node => plan.restOf(node)));
+    const pairs = new Map();
+    const seen = new Map();
+    for (const { day, chain } of CHAINS) {
+        for (const question of chain.questions) {
+            const pair = [question.from.name, question.to.name].sort().join('#');
+            if (pairs.has(pair)) assert.ok(gapOf(pairs.get(pair), day) >= 365, `${pair}: ${pairs.get(pair)} a ${day}`);
+            pairs.set(pair, day);
+        }
+        for (const { name } of [chain.start, ...chain.questions.map(question => question.to)]) {
+            if (seen.has(name)) assert.ok(gapOf(seen.get(name), day) >= restOf(name), `${name}: ${seen.get(name)} a ${day}`);
+            seen.set(name, day);
+        }
+    }
+    // Cvičná řetězovka neprozradí nic z nejbližších řetězů dne
+    const near = new Set(CHAINS.slice(0, 200).flatMap(({ chain }) => chain.questions.map(question => [question.from.name, question.to.name].sort().join('#'))));
+    for (const { day, chain } of PRACTICE) for (const question of chain.questions) assert.ok(!near.has([question.from.name, question.to.name].sort().join('#')), `${day}: ${question.from.name} – ${question.to.name}`);
+});
+
+test('řetěz střídá okruhy: aspoň čtyři v každém', () => {
+    for (const { day, chain } of ALL) assert.ok(new Set(chain.questions.map(question => question.domain)).size >= 4, day);
+});
+
+test('texty: bez chyb v šabloně, bez „osobnosti X“, bez středníků a tří teček, správná odpověď není v otázce', () => {
+    for (const { day, chain } of ALL) for (const question of chain.questions) for (const part of [question, question.rescue]) {
+        const at = `${day} č. ${question.k}`;
+        assert.match(part.text, /^\p{Lu}.*\?$/u, at);
+        assert.match(part.explain, /^[\p{L}\p{N}„].*[.!?“]$/u, `${at}: ${part.explain}`);
+        for (const text of [part.text, part.explain]) assert.doesNotMatch(text, /undefined|null|NaN|\.\.|…|;|osobnost[ií] \p{Lu}| {2}|\p{L}\.\.|\( /u, `${at}: ${text}`);
+        assert.ok(part.text.length <= 130 && part.explain.length <= 220, `${at}: ${part.text} ${part.explain}`);
+        for (const { name } of question.options) assert.ok(name.length <= 60 && !/[;…]/.test(name), `${at}: ${name}`);
+    }
+    for (const { day, chain } of ALL) assert.ok(chain.questions.every(question => question.from.kind && Chain.iconFor(question.to.kind)), day);
+});
+
+test('soubory neprozrazují odpovědi na první pohled a zápis tam a zpět nic neztratí', () => {
+    const plain = CHAINS.slice(0, 40).flatMap(({ day, chain }) => chain.questions.map(question => ({ day, name: question.to.name })).filter(({ name }) => name.length > 5));
+    for (const { day, name } of plain) assert.ok(!month(Hotove.partOf(day)).days[day].includes(name), `${day}: ${name}`);
+    assert.notEqual(Hotove.encode('Karlův most', '2027-01'), Hotove.encode('Karlův most', '2027-02'));
+    for (const text of ['Příliš žluťoučký kůň úpěl ďábelské ódy 123', 'QWX „Čapek“']) assert.equal(Hotove.decode(Hotove.encode(text, '2027-01'), '2027-01'), text);
+    for (const { chain } of [CHAINS[0], CHAINS[100], PRACTICE[0]]) assert.deepEqual(Hotove.unpack(Hotove.pack(chain), chain.seed), chain);
+    assert.equal(Hotove.read(null, '2027-01-01'), null);
+    assert.equal(Hotove.read({ days: {} }, '2027-01-01'), null);
+    assert.equal(Hotove.read({ days: { '2027-01-01': 'nesmysl' } }, '2027-01-01'), null);
+});
+
+test('soubor měsíce je malý a další měsíc se stahuje předem až koncem měsíce', () => {
+    for (const part of files.keys()) assert.ok(fs.statSync(path.join(ROOT, Hotove.fileOf(part))).size < 150000, part);
+    assert.equal(Hotove.nextPart('2027-01-10'), '');
+    assert.equal(Hotove.nextPart('2027-01-22'), '2027-02');
+    assert.equal(Hotove.nextPart('2027-12-31'), '2028-01');
+    assert.equal(Hotove.nextPart(Hotove.LAST), '');
+    assert.ok(!Hotove.covers('2026-12-29') && Hotove.covers('2026-12-30') && Hotove.covers(Hotove.LAST) && !Hotove.covers(Chain.addDays(Hotove.LAST, 1)));
+});
+
+test('service worker má předem jen soubor tohoto a příštího měsíce a oba existují', () => {
+    const shellAt = (now) => {
+        class Clock extends Date { constructor(...args) { super(...(args.length ? args : [now])); } }
+        const sandbox = { self: { addEventListener() {}, location: { href: 'https://app.test/sw.js', origin: 'https://app.test' } }, caches: {}, URL, Date: Clock, fetch() {}, Request: class {}, Response: class {} };
+        vm.createContext(sandbox);
+        vm.runInContext(`${read('sw.js')}\n;globalThis.__shell = APP_SHELL;`, sandbox);
+        return [...sandbox.__shell].filter(entry => entry.startsWith(Hotove.FOLDER));
+    };
+    assert.deepEqual(shellAt('2026-12-28T10:00:00Z'), ['data/retezovka/2026-12.json', 'data/retezovka/2027-01.json']);
+    assert.deepEqual(shellAt('2027-12-31T10:00:00Z'), ['data/retezovka/2027-12.json', 'data/retezovka/2028-01.json']);
+    assert.deepEqual(shellAt('2028-12-05T10:00:00Z'), ['data/retezovka/2028-12.json']);
+    assert.deepEqual(shellAt('2029-06-05T10:00:00Z'), []);
+    for (const file of [...shellAt('2026-12-28T10:00:00Z'), ...shellAt('2028-12-05T10:00:00Z')]) assert.ok(fs.existsSync(path.join(ROOT, file)), file);
+});
+
+test('cvičná řetězovka: napřed řetězy, které na zařízení ještě nebyly, dvakrát za sebou nikdy stejný', () => {
+    let seen;
+    const played = [];
+    for (let i = 0; i < 12; i += 1) { const next = Hotove.nextPractice(5, seen, () => 0.99); played.push(next.index); seen = next.seen; }
+    assert.deepEqual([...played.slice(0, 5)].sort(), [0, 1, 2, 3, 4]);
+    for (let i = 1; i < played.length; i += 1) assert.notEqual(played[i], played[i - 1]);
+    assert.deepEqual(Chain.parseState({ practice: [3, 'x', -1, 2] }).practice, [3, 2]);
+    assert.equal('practice' in Chain.parseState({}), false);
+});
+
+// Ovladač s náhradním okolím: řetěz dne, archiv a cvičná se čtou ze souborů, uložený řetěz ze serveru má přednost a bez dat je hláška
+const controller = (over = {}) => {
+    const log = { toasts: [], loaded: [], claimed: [], html: '' };
+    let screen = '';
+    const store = {};
+    const element = { set innerHTML(html) { log.html = html; }, get innerHTML() { return log.html; }, scrollTo() {}, querySelector: () => null, querySelectorAll: () => [] };
+    const nothing = () => {};
+    const ctl = Chain.createController({
+        appContent: element, setScreen: (name) => { screen = name; }, getScreen: () => screen, renderHome: () => { screen = 'home'; }, renderIcons: nothing, updateControlsUI: nothing, closePlaceInfo: nothing,
+        showToast: (text) => log.toasts.push(text), showDialog: nothing, closeDialog: nothing, uiArt: () => '', avatarHtml: () => '', xpLine: () => '', isLoading: () => false,
+        readJson: (key) => (store[key] ? JSON.parse(store[key]) : null), writeJson: (key, value) => { store[key] = JSON.stringify(value); }, signedUser: () => null, social: null,
+        loadTopic: () => { throw new Error('téma se načítat nemá'); }, loadCountries: () => { throw new Error('data se načítat nemají'); },
+        loadReady: async (part) => { log.loaded.push(part); return load(part); }, frozenChain: async () => null, claimChain: async (day, chain) => { log.claimed.push(day); return chain; },
+        paintHome: nothing, archive: null, ...over
+    });
+    return { ctl, log, store };
+};
+const plain = (html) => html.replace(/<[^>]+>/g, ' ');
+
+test('archiv čte den z předem sestaveného souboru a bez něj nic neskládá, jen to srozumitelně řekne', async () => {
+    const { ctl, log } = controller();
+    await ctl.openArchive('2027-06-05');
+    assert.equal(log.loaded[0], '2027-06');
+    const chain = CHAINS.find(({ day }) => day === '2027-06-05').chain;
+    for (const { name } of chain.questions[0].options) assert.ok(log.html.includes(name.replace(/&/g, '&amp;')) || plain(log.html).includes(name), name);
+    assert.deepEqual(log.claimed, [], 'archiv nic neukládá na server');
+    const offline = controller({ loadReady: async () => { throw new Error('bez internetu'); } });
+    const quiet = console.error;
+    console.error = () => {};
+    try { await offline.ctl.openArchive('2027-01-05'); } finally { console.error = quiet; }
+    assert.deepEqual(offline.log.toasts, ['Řetězovku toho dne se teď nepodařilo načíst. Zkus to za chvíli.']);
+});
+
+test('řetěz uložený na serveru má přednost před souborem', async () => {
+    const other = CHAINS[3].chain;
+    const { ctl, log } = controller({ frozenChain: async () => other });
+    await ctl.openArchive('2027-01-05');
+    assert.deepEqual(log.loaded, []);
+    assert.ok(plain(log.html).includes(other.questions[0].options[0].name));
+});
+
+test('cvičná řetězovka se bere ze souboru a pamatuje si, co už bylo', async () => {
+    const { ctl, log, store } = controller();
+    await ctl.actions['chain-practice']();
+    assert.deepEqual(log.loaded, [Hotove.PRACTICE]);
+    assert.equal(JSON.parse(store[Chain.KEY]).practice.length, 1);
+    await ctl.actions['chain-practice']();
+    assert.equal(new Set(JSON.parse(store[Chain.KEY]).practice).size, 2);
+});
