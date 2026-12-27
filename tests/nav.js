@@ -115,5 +115,16 @@ const learn = async (tab) => {
     await go(tab, 'hrat');
     await tab.click('[data-action="open-learn"]');
 };
+// Tržnice › Zboží: otevře kategorii a listuje, dokud není vidět věc id (kategorie mají stránky, oddíl 138)
+const marketItem = async (tab, cat, id) => {
+    await tab.click(`[data-action="nest-market-cat"][data-cat="${cat}"]`);
+    await tab.waitForSelector(`[data-market-cat="${cat}"]`);
+    const sel = `[data-market-cat="${cat}"] [data-item="${id}"]`;
+    for (let page = 1; !(await tab.$(sel)); page++) {
+        await tab.click(`[data-market-pager] [data-page="${page}"]:not([disabled])`, { timeout: 5000 });
+        await tab.waitForFunction(n => document.querySelector('[data-market-pager]').textContent.trim().startsWith(`${n} /`), page + 1);
+    }
+    return sel;
+};
 
-module.exports = { waitForHome, currentTab, go, challenges, tournaments, action, settings, settingsFromJa, dnesGame, dnesSheetTile, daily, dailySheet, topic, mix, learn };
+module.exports = { waitForHome, currentTab, go, challenges, tournaments, action, settings, settingsFromJa, dnesGame, dnesSheetTile, daily, dailySheet, topic, mix, learn, marketItem };

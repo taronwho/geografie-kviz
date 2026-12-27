@@ -172,7 +172,7 @@ test('Hnízdo oddíl 36: prodej v Tržnici', { skip: !chromium && 'Playwright ne
             assert.deepEqual(problems, [], label);
             await context.close();
         });
-        // Oddíl 40: plná zásoba běžných věcí (60 z 60). Klepnutí na běžnou věc (Zboží i Pamlsky) otevře okno Zásoba je plná, lék se
+        // Oddíl 40: plná zásoba běžných věcí (90 z 90). Klepnutí na běžnou věc (Zboží i Pamlsky) otevře okno Zásoba je plná, lék se
         // kupuje dál, Prodat věci přepne na záložku Prodat a po prodeji jde běžná věc zase koupit
         await t.test(`Plná zásoba: okno Zásoba je plná, Prodat věci přepne na Prodat (${label})`, async () => {
             const state = raw();
@@ -184,13 +184,13 @@ test('Hnízdo oddíl 36: prodej v Tržnici', { skip: !chromium && 'Playwright ne
             await tab.click('[data-action="nest-market"]');
             await tab.waitForSelector('[data-nest-screen="market"][data-market-tab="zbozi"] [data-market-cat="jidlo"]');
             const s0 = await nestState(tab);
-            assert.equal(Nest.commonCount(Nest.balance(s0).items), 60, 'zásoba je plná');
+            assert.equal(Nest.commonCount(Nest.balance(s0).items), Nest.COMMON_CAP, 'zásoba je plná');
             // Zboží › Jídlo: žížalky
             await tab.click('[data-action="nest-buy"][data-item="zizalky"]');
             await tab.waitForSelector('#dialog-overlay [data-stock-full]');
             assert.equal(await tab.textContent('#dialog-title'), 'Zásoba je plná');
             const text = (await tab.textContent('#dialog-overlay [data-stock-full]')).replace(/\s+/g, ' ');
-            assert.match(text, /Běžných věcí máš 60 z 60\. Než koupíš další, něco spotřebuj na tvora nebo prodej v Tržnici\./);
+            assert.match(text, /Běžných věcí máš 90 z 90\. Než koupíš další, něco spotřebuj na tvora nebo prodej v Tržnici\./);
             assert.match(text, /Léky, výbavu a výzdobu koupíš i tak\./);
             assert.match(await tab.textContent('#dialog-overlay [data-full-sell]'), /Prodat věci/);
             assert.equal(await tab.$('#dialog-overlay [data-buy-yes]'), null, 'bez potvrzení nákupu');
@@ -235,7 +235,7 @@ test('Hnízdo oddíl 36: prodej v Tržnici', { skip: !chromium && 'Playwright ne
             await tab.click('#dialog-overlay [data-buy-yes]');
             await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
             s = await nestState(tab);
-            assert.deepEqual([have(s, 'zizalky'), Nest.commonCount(Nest.balance(s).items)], [have(s0, 'zizalky') + 1, 60]);
+            assert.deepEqual([have(s, 'zizalky'), Nest.commonCount(Nest.balance(s).items)], [have(s0, 'zizalky') + 1, Nest.COMMON_CAP]);
             assert.deepEqual(problems, [], label);
             await context.close();
         });
@@ -243,8 +243,8 @@ test('Hnízdo oddíl 36: prodej v Tržnici', { skip: !chromium && 'Playwright ne
         // nejvýš na kolik jsou peříčka a kolik se vejde do zásoby; věc, která stačí jednou, okno bez krokovače jako dřív
         await t.test(`Koupit víc kusů: − / +, cena na tlačítku, 3 kusy, strop a peříčka (${label})`, async () => {
             const state = raw();
-            // Běžných věcí 54 z 60, peříček 50
-            state.g['test|start'].i = { ...ITEMS, zizalky: 54 - Nest.commonCount(ITEMS) };
+            // Běžných věcí 84 z 90, peříček 50
+            state.g['test|start'].i = { ...ITEMS, zizalky: Nest.COMMON_CAP - 6 - Nest.commonCount(ITEMS) };
             const { context, tab, problems } = await open({ state, viewport, colorScheme });
             await nav.go(tab, 'dnes');
             await tab.click('[data-action="nest-open"]');
@@ -252,7 +252,7 @@ test('Hnízdo oddíl 36: prodej v Tržnici', { skip: !chromium && 'Playwright ne
             await tab.click('[data-action="nest-market"]');
             await tab.waitForSelector('[data-nest-screen="market"][data-market-tab="zbozi"] [data-market-cat="jidlo"]');
             const s0 = await nestState(tab);
-            assert.deepEqual([Nest.commonCount(Nest.balance(s0).items), Nest.balance(s0).feathers], [54, 50]);
+            assert.deepEqual([Nest.commonCount(Nest.balance(s0).items), Nest.balance(s0).feathers], [Nest.COMMON_CAP - 6, 50]);
             const buyN = async (n) => tab.waitForSelector(`#dialog-overlay [data-buy-confirm][data-buy-n="${n}"]`);
             const yesText = async () => (await tab.textContent('#dialog-overlay [data-buy-yes]')).replace(/\s+/g, ' ').trim();
             // Text tlačítka Koupit se nezalomí (text v jednom řádku)
@@ -302,7 +302,7 @@ test('Hnízdo oddíl 36: prodej v Tržnici', { skip: !chromium && 'Playwright ne
             let s = await nestState(tab);
             assert.deepEqual([have(s, 'zizalky'), Nest.balance(s).feathers], [have(s0, 'zizalky') + 3, 50 - 18]);
             assert.equal(s.dev.dtest.b.zizalky, 3, 'jeden zápis s počtem');
-            // Strop: 57 z 60, peříček 32 (na 5): nejvýš 3, pak věta o zásobě a + vypnuté
+            // Strop: 87 z 90, peříček 32 (na 5): nejvýš 3, pak věta o zásobě a + vypnuté
             await tab.click('[data-action="nest-buy"][data-item="zizalky"]');
             await buyN(1);
             await tab.click('#dialog-overlay [data-buy-step="1"]');

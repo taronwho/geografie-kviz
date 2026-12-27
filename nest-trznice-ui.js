@@ -17,6 +17,25 @@
         } = ctx;
         const ZasobaUi = typeof module === 'object' && module.exports ? require('./nest-zasoba-ui.js') : root.MudrlantNestZasobaUi;
         // ----- Tržnice -----
+        // Dlaždice věci na kartě Zboží: obrázek s počtem v zásobě, název, cena a u jídla a hraček, co posílí (oddíly 135 a 138)
+        const itemTile = (bal, id) => {
+            const item = Nest.ITEMS[id];
+            const afford = bal.feathers >= item.price;
+            const gives = ZasobaUi.givesOf(Nest, id);
+            return `<button type="button" data-action="nest-buy" data-item="${id}" ${afford ? '' : 'aria-disabled="true"'} aria-label="${esc(`${item.name}, ${item.price} peříček${item.cure === '*' ? ', lék na každou nemoc' : item.cure ? `, lék: ${Nest.ILLS[item.cure].name}` : ''}${item.boost ? ', posilovač' : ''}${gives ? `. ${gives.gives}` : ''}. Máš ${bal.items[id] || 0}`)}" class="hn-panel${item.tier === 'better' ? ' hn-rare' : item.cure ? ' hn-cure-ring' : ''} relative flex min-h-[3.3rem] min-w-0 items-center gap-1.5 rounded-xl px-1.5 py-1 text-left ${afford ? '' : 'opacity-60'} short:min-h-[2.9rem]">
+                <span class="relative shrink-0">${img(Nest.itemArt(id), 'h-8 w-8 object-contain short:h-7 short:w-7')}${bal.items[id] ? `<span data-item-count class="hn-badge absolute -bottom-1 -right-0.5 min-w-[1.15rem] rounded-full px-1 text-center text-[9px] font-black leading-[1.15rem] tabular-nums">${bal.items[id] > 99 ? '99+' : bal.items[id]}</span>` : ''}</span>
+                <span class="min-w-0 flex-1"><span class="hn-ink block hyphens-auto wrap-anywhere text-[10.5px] font-black leading-[1.1]" lang="cs">${esc(item.name)}</span><span class="flex flex-wrap items-center gap-x-1 text-[11px] font-black tabular-nums leading-tight text-gold-700 dark:text-gold-300"><span class="flex items-center gap-0.5">${feather('h-3.5 w-3.5')}${item.price}</span>${gives ? `<span data-item-gives class="hn-ink-2 text-[9.5px] font-bold">${esc(gives.name)}</span>` : ''}</span></span>
+            </button>`;
+        };
+        // Kolik řádků zboží se vejde pod nabídku dne (3 sloupce): nízký displej 3, běžný 4, vysoký 5
+        const shopPage = () => { const h = (root && root.innerHeight) || 0; return 3 * (h && h < 700 ? 3 : h && h < 800 ? 4 : 5); };
+        const pageArrow = (to, pages, icon, label) => `<button type="button" data-action="nest-market-page" data-page="${to}" ${to >= 0 && to < pages ? '' : 'disabled'} aria-label="${label}" class="hn-disc flex h-9 w-9 items-center justify-center rounded-full disabled:opacity-40"><i data-lucide="${icon}" class="h-5 w-5"></i></button>`;
+        const HINTS = {
+            leky: 'Léky jsou v červeném rámečku, vzácné věci ve zlatém. Posilovač jde dát jeden za den.',
+            jidlo: 'Jídlo posílí útok nebo výdrž tvora v Karetním duelu.',
+            hracky: 'Hračka učí tvora schopnost do Karetního duelu.',
+            vse: 'Peříčka dostáváš za péči a od dospělých sov. Léky jsou v červeném rámečku.'
+        };
         const marketHtml = () => {
             const state = current();
             const t = today();
@@ -31,7 +50,7 @@
                 const tiles = list.slice(ctx.sellPage * SELL_PAGE, (ctx.sellPage + 1) * SELL_PAGE).map(({ id, n, price, placed }) => {
                     const item = Nest.ITEMS[id];
                     return `<button type="button" data-action="nest-sell-item" data-item="${id}" aria-label="${esc(`${item.name}: máš ${n}, za kus ${plural(price, 'peříčko', 'peříčka', 'peříček')}${placed ? ', zdobí hnízdo' : ''}`)}" class="hn-panel relative flex min-h-[3.3rem] min-w-0 items-center gap-1.5 rounded-xl px-1.5 py-1 text-left short:min-h-[2.9rem]${placed ? ' opacity-70' : ''}">
-                        <span class="relative shrink-0">${img(Nest.itemArt(id), 'h-8 w-8 object-contain short:h-7 short:w-7')}<span data-item-count class="hn-badge absolute -bottom-1 -right-1.5 min-w-[1.15rem] rounded-full px-1 text-center text-[9px] font-black leading-[1.15rem] tabular-nums">${n > 99 ? '99+' : n}</span></span>
+                        <span class="relative shrink-0">${img(Nest.itemArt(id), 'h-8 w-8 object-contain short:h-7 short:w-7')}<span data-item-count class="hn-badge absolute -bottom-1 -right-0.5 min-w-[1.15rem] rounded-full px-1 text-center text-[9px] font-black leading-[1.15rem] tabular-nums">${n > 99 ? '99+' : n}</span></span>
                         <span class="min-w-0 flex-1"><span class="hn-ink block hyphens-auto wrap-anywhere text-[10.5px] font-black leading-[1.1]" lang="cs">${esc(item.name)}</span><span class="flex items-center gap-0.5 text-[11px] font-black tabular-nums text-gold-700 dark:text-gold-300">+${feather('h-3.5 w-3.5')}${price}${placed ? '<i data-lucide="map-pin" class="hn-ink-2 ml-auto h-3 w-3"></i>' : ''}</span></span>
                     </button>`;
                 }).join('');
@@ -50,15 +69,20 @@
                 // ať se vejde bez posouvání i s jídlem, hračkami a výzdobou podle druhu (oddíl 22)
                 const cat = MARKET_CATS.find(item => item.id === ctx.marketCat) || MARKET_CATS[0];
                 const chips = `<div role="tablist" aria-label="Druh zboží" class="flex shrink-0 gap-1">${MARKET_CATS.map(item => `<button type="button" role="tab" data-action="nest-market-cat" data-cat="${item.id}" aria-selected="${item.id === cat.id}" class="${item.id === cat.id ? 'hn-tab-on' : 'hn-tab'} min-h-[2.25rem] min-w-0 flex-1 rounded-xl px-0.5 text-[11px] font-black leading-tight">${esc(item.label)}</button>`).join('')}</div>`;
-                body = `${chips}<div data-market-cat="${cat.id}" class="grid min-h-0 flex-1 grid-cols-3 content-start gap-1.5 short:gap-1">${Nest.marketItems(today()).filter(id => !Nest.ITEMS[id].tone && cat.has(Nest.ITEMS[id])).map(id => {
-                    const item = Nest.ITEMS[id];
-                    const afford = bal.feathers >= item.price;
-                    return `<button type="button" data-action="nest-buy" data-item="${id}" ${afford ? '' : 'aria-disabled="true"'} aria-label="${esc(`${item.name}, ${item.price} peříček${item.cure === '*' ? ', lék na každou nemoc' : item.cure ? `, lék: ${Nest.ILLS[item.cure].name}` : ''}${item.boost ? ', posilovač' : ''}. Máš ${bal.items[id] || 0}`)}" class="hn-panel${item.tier === 'better' ? ' hn-rare' : item.cure ? ' hn-cure-ring' : ''} relative flex min-h-[3.3rem] min-w-0 items-center gap-1.5 rounded-xl px-1.5 py-1 text-left ${afford ? '' : 'opacity-60'} short:min-h-[2.9rem]">
-                        <span class="relative shrink-0">${img(Nest.itemArt(id), 'h-8 w-8 object-contain short:h-7 short:w-7')}${bal.items[id] ? `<span data-item-count class="hn-badge absolute -bottom-1 -right-1.5 min-w-[1.15rem] rounded-full px-1 text-center text-[9px] font-black leading-[1.15rem] tabular-nums">${bal.items[id] > 99 ? '99+' : bal.items[id]}</span>` : ''}</span>
-                        <span class="min-w-0 flex-1"><span class="hn-ink block hyphens-auto wrap-anywhere text-[10.5px] font-black leading-[1.1]" lang="cs">${esc(item.name)}</span><span class="flex items-center gap-0.5 text-[11px] font-black tabular-nums text-gold-700 dark:text-gold-300">${feather('h-3.5 w-3.5')}${item.price}</span></span>
-                    </button>`;
-                }).join('')}</div>
-                <p class="${HINT}">${cat.id === 'leky' ? 'Léky jsou v červeném rámečku, lékárnička a posilovače ve zlatém. Posilovač jde dát jeden za den.' : 'Peříčka dostáváš za péči a od dospělých sov. Léky jsou v červeném rámečku.'}</p>`;
+                // Kategorie po stránkách (oddíl 138): kolik věcí se vejde bez posouvání, podle výšky displeje
+                const all = Nest.marketItems(t).filter(id => !Nest.ITEMS[id].tone && cat.has(Nest.ITEMS[id]));
+                const size = shopPage();
+                const pages = Math.max(1, Math.ceil(all.length / size));
+                ctx.marketPage = Math.min(ctx.marketPage, pages - 1);
+                const page = ctx.marketPage;
+                // Nabídka dne: tři věci, pro všechny stejné, jen střídání (Nest.dayOffer). Cena je běžná a koupit jdou kdykoli
+                const offer = Nest.dayOffer(t);
+                body = `${offer.length ? `<section data-market-offer aria-label="Nabídka dne" class="hn-offer flex shrink-0 flex-col gap-1 rounded-2xl p-1.5">
+                    <p class="flex items-baseline gap-1.5 px-1"><span class="hn-ink text-[12px] font-black leading-tight">Nabídka dne</span><span class="hn-ink-2 min-w-0 flex-1 text-right text-[10.5px] font-semibold leading-tight">Koupíš je i kdykoli jindy</span></p>
+                    <div class="grid grid-cols-3 gap-1.5 short:gap-1">${offer.map(id => itemTile(bal, id)).join('')}</div></section>` : ''}
+                ${chips}<div data-market-cat="${cat.id}" class="grid min-h-0 flex-1 grid-cols-3 content-start gap-1.5 short:gap-1">${all.slice(page * size, (page + 1) * size).map(id => itemTile(bal, id)).join('')}</div>
+                ${pages > 1 ? `<div data-market-pager class="flex shrink-0 items-center justify-center gap-2">${pageArrow(page - 1, pages, 'chevron-left', 'Předchozí stránka')}<span class="hn-ink-2 min-w-[3.5rem] text-center text-[12px] font-black tabular-nums">${page + 1} / ${pages}</span>${pageArrow(page + 1, pages, 'chevron-right', 'Další stránka')}</div>` : ''}
+                <p class="${HINT}">${HINTS[cat.id] || HINTS.vse}</p>`;
             } else if (ctx.marketTab === 'vejce') {
                 body = `<div class="flex min-h-0 flex-1 flex-col gap-1.5">${Nest.marketEggs(state, t).map(offer => `
                     <div data-egg-offer="${offer.id}" class="hn-panel${offer.tier === 'vzacne' ? ' hn-rare' : ''} flex min-h-0 flex-1 items-center gap-3 rounded-2xl px-3 py-1.5">
@@ -197,9 +221,13 @@
             const { max, by } = Nest.buyLimit(state, id, today());
             const many = max > 1;
             const n = many ? Math.max(1, Math.min(max, Math.floor(want) || 1)) : 1;
+            // Tvor v hnízdě tuhle věc nejí nebo mu nesedí (oddíl 138): ať to hráč ví dřív, než ji koupí
+            const guest = state.c[hereId(state)];
+            const refuse = guest && guest.hatched && !item.only && !Nest.fitsSpecies(id, guest.sp) ? Nest.onlyText(id, guest.sp) : '';
             dialog(`Koupit: ${item.name}?`, `
                 <div data-buy-confirm="${id}" data-buy-n="${n}" class="flex flex-col gap-3">
                     <div class="flex items-center gap-3">${img(Nest.itemArt(id), 'h-16 w-16 shrink-0 object-contain')}<div class="min-w-0 flex-1"><p class="text-[13.5px] font-semibold leading-snug text-slate-700 dark:text-slate-200">${esc(itemPurpose(id))}</p><p class="mt-1 text-[12.5px] font-bold text-slate-500 dark:text-slate-400">Máš ${bal.items[id] || 0}× · cena ${item.price} peříček <span class="whitespace-nowrap">(máš ${bal.feathers})</span></p></div></div>
+                    ${refuse ? `<p data-buy-refuse class="hn-panel-warn rounded-xl px-3 py-2 text-[12.5px] font-bold leading-snug">${esc(refuse)}</p>` : ''}
                     ${many ? `<div data-buy-count class="flex items-center justify-center gap-2">${stepBtn('data-buy-step="-1"', 'minus', 'O kus méně', n <= 1)}<span data-buy-n-label class="hn-ink min-w-[3rem] text-center text-[20px] font-black tabular-nums">${n}×</span>${stepBtn('data-buy-step="1"', 'plus', 'O kus víc', n >= max)}</div>` : ''}
                     ${many && n >= max && BUY_WHY[by] ? `<p data-buy-limit class="-mt-1 text-center text-[12px] font-bold leading-snug text-slate-500 dark:text-slate-400">${esc(BUY_WHY[by])}</p>` : ''}
                     <div class="grid ${many ? 'grid-cols-[auto_minmax(0,1fr)]' : 'grid-cols-2'} gap-2"><button type="button" data-close class="${BTN_SOFT}${many ? ' !px-4' : ''}"><i data-lucide="chevron-left" class="h-4 w-4"></i>Zpět</button><button type="button" data-buy-yes ${afford ? 'data-autofocus' : 'aria-disabled="true"'} class="${BTN} tabular-nums${afford ? '' : ' opacity-60'}">${feather('h-5 w-5')}${many ? `Koupit ${n} za ${item.price * n}` : `Koupit za ${item.price}`}</button></div>

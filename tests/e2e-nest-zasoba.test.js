@@ -124,7 +124,7 @@ test('Hnízdo oddíl 43: k čemu je věc v Zásobě, posilovače v Tržnici', { 
             assert.match(text, /Běžná věc/);
             assert.match(text, /Máš 3×/);
             assert.match(text, /V Tržnici za 6/);
-            assert.match(text, /Čerstvé žížalky, oblíbená ptačí svačina\. Splní potřebu Hlad \(Nakrmit\)\./);
+            assert.match(text, /Čerstvé žížalky, oblíbená ptačí svačina\. Posílí útok\. Splní potřebu Hlad \(Nakrmit\)\./);
             assert.equal(await tab.$('#dialog-overlay [data-zasoba-act]'), null, 'vejce se nekrmí');
             await noDots(tab, `${label}: okno věci`);
             await assertFits(tab, `${label}: okno věci`);
@@ -167,15 +167,16 @@ test('Hnízdo oddíl 43: k čemu je věc v Zásobě, posilovače v Tržnici', { 
             await tab.waitForSelector('[data-market-cat="leky"]');
             assert.equal((await tab.textContent('[data-action="nest-market-cat"][data-cat="leky"]')).trim(), 'Lékárna');
             for (const id of ['lekarnicka', 'zlaty-pamlsek', 'vitaminy', 'teply-kamen']) {
-                const cls = await tab.getAttribute(`[data-market-cat="leky"] [data-action="nest-buy"][data-item="${id}"]`, 'class');
+                const cls = await tab.getAttribute(await nav.marketItem(tab, 'leky', id), 'class');
                 assert.match(cls, /hn-rare/, `${id}: zlatý rámeček`);
                 assert.match(await tab.textContent(`[data-market-cat="leky"] [data-item="${id}"]`), /80/);
             }
-            assert.match(await tab.getAttribute('[data-market-cat="leky"] [data-item="bylinkovy-caj"]', 'class'), /hn-cure-ring/);
+            await assertFits(tab, `${label}: Lékárna, poslední stránka`);
+            assert.match(await tab.getAttribute(await nav.marketItem(tab, 'leky', 'bylinkovy-caj'), 'class'), /hn-cure-ring/);
             await noDots(tab, `${label}: Lékárna`);
             await assertFits(tab, `${label}: Lékárna`);
             await shot(tab, `lekarna-${sfx}`);
-            await tab.click('[data-market-cat="leky"] [data-action="nest-buy"][data-item="vitaminy"]');
+            await tab.click(await nav.marketItem(tab, 'leky', 'vitaminy'));
             await tab.waitForSelector('#dialog-overlay [data-buy-yes]');
             assert.equal(await tab.textContent('#dialog-title'), 'Koupit: Vitamíny?');
             // Na víc kusů jsou peříčka: krokovač (oddíl 49) a tlačítko Koupit 1 za 80, jinak Koupit za 80

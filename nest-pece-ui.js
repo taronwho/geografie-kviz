@@ -200,6 +200,8 @@
             // Výchova (oddíl 135): co jídlo posílilo nebo co hračka naučila, jemně nad hlavou tvora. Objev a fakt mají přednost
             const taught = vychova ? vychova.afterCare(result.taught, Boolean(result.found || treatText || waterText)) : '';
             if (taught) setTimeout(() => floatChip(taught), calm() ? 0 : result.fav ? TAUGHT_DELAY + 900 : TAUGHT_DELAY);
+            // Tvor něco přinesl do vitríny (oddíl 138, nest-nalezy-ui.js)
+            if (result.nalez && ctx.nalezNews) ctx.nalezNews(result.nalez);
             if (treatText || waterText) say(treatText || waterText);
             if (doneNote) say(doneNote, { art: 'radost', life: true });
         };
@@ -222,7 +224,7 @@
             const fav = Nest.FAVS[v.c.sp];
             if (!fav) return '';
             const known = Object.values(v.favs || {}).map(id => Nest.likesOf(id));
-            const total = Nest.FAV_NEEDS.filter(need => fav[need]).length;
+            const total = Nest.favTotal(v.c.sp);
             // (pokračuje řádek Povaha, ať je okno Víc nízké)
             return ` <span data-nest-favs>· ${known.length ? `Má nejradši: ${esc(known.join(', '))}` : 'Co má nejradši? Zkoušej jídlo a hračky.'}${known.length && known.length < total ? ' · ještě něco objevíš' : ''}</span>`;
         };
@@ -238,7 +240,7 @@
         // když je jiné okno otevřené (dospělost, karta), počká na jeho zavření. Samo nezmizí: zavře ho až hráč (Super, křížek).
         const FOUND_DELAY = 1600;
         const foundBody = (v, itemId, need) => {
-            const fact = need === 'hlad' && Nest.FAVS[v.c.sp] ? Nest.FAVS[v.c.sp].fact : '';
+            const fact = Nest.favFact(v.c.sp, itemId);
             const what = need === 'hlad' ? 'Oblíbené jídlo' : need === 'nalada' ? 'Oblíbenou hračku' : 'Oblíbenou péči';
             return `
                 <div data-nest-found="${esc(need)}" class="flex flex-col items-center gap-3 text-center">
@@ -955,6 +957,7 @@
             if (!c || !c.hatched || c.pet === today()) return;
             const result = Nest.pet(state, id, today());
             if (result.ok) save(result.state);
+            if (result.nalez && ctx.nalezNews) ctx.nalezNews(result.nalez);
         };
         const held = (button) => {
             if (!button.hnHeld || nowMs() - button.hnHeld > 1500) return false;

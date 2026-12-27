@@ -90,7 +90,11 @@ const opener = (browser, origin) => async ({ state, day = AUTUMN, viewport = { w
 
 const shot = async (tab, name) => { if (SHOTS) await tab.screenshot({ path: path.join(SHOTS, `${name}.png`) }); };
 const nestState = (tab) => tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.hnizdo') || 'null'));
-const feathers = async (tab) => Nest.balance(Nest.parse(await nestState(tab))).feathers;
+// (bez peříček za Přání dne: tvor si tu zrovna přeje rybičku, tests/nest-prani-dne.test.js)
+const feathers = async (tab) => {
+    const state = Nest.parse(await nestState(tab));
+    return Nest.balance(state).feathers - Object.entries(state.g).filter(([key]) => key.startsWith('prani-dne|')).reduce((sum, [, g]) => sum + g.f, 0);
+};
 const toast = (tab, re) => tab.waitForFunction((source) => new RegExp(source).test((document.getElementById('toast') || {}).textContent || ''), re.source);
 // Bublina Mudrlanta nahoře ve scéně (fakt, tučňák v zimě; nest-bublina-ui.js, oddíl 48): první část textu, obecná hláška bez faktu
 const bublina = (tab, re) => tab.waitForFunction((source) => {
