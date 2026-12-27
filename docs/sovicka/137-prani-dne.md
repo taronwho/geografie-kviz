@@ -6,7 +6,7 @@ Není to totéž co „tři přání“ z oddílu 119. Tam si hráč vybírá tv
 
 ### Pravidla
 
-- **Jedno přání za den na hráče.** Vysloví ho jeden vylíhnutý tvor doma (hnízdo, lípa, skála, krmítko, speciální domovy, Tajemné hnízdo). Mladí mají přednost před dospělými, zdraví mladí před nemocnými, a mezi sebou se střídají podle toho, kdo si přál nejdéle. Vejce, tvor v lese, u babičky nebo ve skladu si nepřeje nic. Když hlídá babička sova, přání není.
+- **Jedno přání za den na hráče.** Vysloví ho jeden vylíhnutý tvor doma (hnízdo, lípa, skála, krmítko, speciální domovy, Tajemné hnízdo). Mladí mají přednost před dospělými, zdraví mladí před nemocnými, a mezi sebou se střídají podle toho, kdo si přál nejdéle. Po dvou přáních od mladých promluví jednou i dospělý, takže i ten, kdo má doma pořád mládě, uslyší všechny. Vejce, tvor v lese, u babičky nebo ve skladu si nepřeje nic. Když hlídá babička sova, přání není.
 - **Šest druhů přání:** určité jídlo, určitá hračka, procházka, pohádka před spaním, pomazlení a fotka. Jídlo a hračka se splní běžnou péčí, ostatní vlastní akcí a jsou zdarma.
 - **Jen co jde splnit.** Jídlo a hračka jen ze zásoby, jen co druh smí, nikdy barevná kulička (řídí barvu) a jen když ta potřeba dnes ještě čeká. Holátko ještě nechodí ven. Nemocný si přeje jen pohádku nebo pomazlení. Dospělý už péči nepotřebuje, takže jen věci zdarma.
 - **Nikdy proti výchově** (oddíl 135). Když péče už vede k útoku nebo k výdrži (jídlo) nebo k některé schopnosti (hraní), tvor si nepřeje jídlo ani hračku, která by posílila něco jiného. Když ještě nic nevede, smí cokoli.

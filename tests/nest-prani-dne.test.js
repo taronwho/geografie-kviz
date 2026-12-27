@@ -251,6 +251,11 @@ test('přeje si vylíhnutý tvor doma: mladí před dospělými, zdraví před n
     const order = [];
     for (let n = 0; n < 12; n++) { state = day(state, addDays(D0, n)); order.push(wish(state, addDays(D0, n)).id); }
     for (let i = 0; i + 3 <= order.length; i++) assert.equal(new Set(order.slice(i, i + 3)).size, 3, order.join(' '));
+    // Mládě a dospělý: po dvou přáních mláděte promluví jednou dospělý
+    state = stateWith({ t1: being(), t2: being({ gn: 200, w: 'lipa' }) }, FULL, built);
+    const mixed = [];
+    for (let n = 0; n < 9; n++) { state.c.t1.done.uklid = addDays(D0, n); state = day(state, addDays(D0, n)); mixed.push(wish(state, addDays(D0, n)).id); }
+    assert.equal(mixed.join(' '), 't1 t1 t2 t1 t1 t2 t1 t1 t2');
 });
 
 test('když tvor odejde, dospěje nebo hlídá babička, přání tiše zmizí nebo počká', () => {

@@ -1,6 +1,6 @@
 // Hnízdo: Přání dne (docs/sovicka/137-prani-dne.md). Čistá logika bez DOMu, vyčleněná z nest.js, testy v tests/nest-prani-dne.test.js,
 // texty v nest-prani-dne-texty.js. Neplést s nest-prani.js: tam si hráč přeje tři tvory od Mudrlanta, tady si tvor přeje drobnost na dnešek.
-// - Jedno přání za den na hráče. Vysloví ho jeden vylíhnutý tvor doma, mladí mají přednost před dospělými a střídají se.
+// - Jedno přání za den na hráče. Vysloví ho jeden vylíhnutý tvor doma, mladí mají přednost, po dvou přáních od mladých promluví i dospělý.
 // - Přání jen říká, co k běžné péči vybrat (jídlo nebo hračka, kterou hráč má), nebo co udělat zdarma (procházka, pohádka, mazlení, fotka).
 //   Nikdy nejde proti výchově a nesplněné nic nebere.
 // - state.pd = { den: { id tvora, k druh přání, i předmět, v číslo věty, s 1 = splněno, x id zážitku nebo pohádky } }, posledních KEEP dnů
@@ -129,7 +129,9 @@
         const seed = ensureSeed(state);
         const dice = (what) => rand(seed, `prani-dne|${today}|${what}`);
         const past = before(state, today);
-        const level = (id) => (isAdult(state.c[id]) ? 2 : sickList(state.c[id]).length ? 1 : 0);
+        // Po dvou přáních od mladých promluví jednou i dospělý, ať je kdo má doma pořád mládě, taky slyší
+        const adultsTurn = past.length >= 2 && past.slice(0, 2).every(w => state.c[w.id] && !isAdult(state.c[w.id]));
+        const level = (id) => (isAdult(state.c[id]) ? (adultsTurn ? -1 : 2) : sickList(state.c[id]).length ? 1 : 0);
         const first = Math.min(...home.map(level));
         const id = longest(home.filter(one => level(one) === first), one => lastDay(past, w => w.id === one), dice);
         const c = state.c[id];
