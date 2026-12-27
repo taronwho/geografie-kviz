@@ -141,6 +141,7 @@ Body obnovy:
 - `9ab49dd5` (26. 12. 2026): nasazená Mudrlantova knihovna v Řazení, stav před známými věcmi v Tajemné otázce od 28. 12. 2026 a převodem roků před naším letopočtem (schéma 119, PR #516, živě `mudrlant-ff418f5`).
 - `ad5338ca` (26. 12. 2026): nasazená Tajemná otázka ze známých věcí a zvýraznění v Řazení, stav před 108 novými druhy Řazení, tůňkou Lochnesky a zvednutou nohou jednorožce (schéma 119, PR #517, živě `mudrlant-018e2fd`).
 - `ea52b8ce` (27. 12. 2026): nasazený stav před schématem 120 (póza karty v dospělosti u dárku od Mudrlanta) a před balíky skriptů (schéma 119, PR #526).
+- `7be73a5f` (27. 12. 2026): nasazená póza karty v dospělosti a start hry z balíků, stav před výchovou tvorů v Hnízdě i v Karetním duelu (schéma 120, PR #527, živě `mudrlant-4b3f48b`).
 
 ## Testy
 - **Rychlá sada před nasazením** (přání uživatele 20. 12. 2026, platí pro každou změnu): logické testy oblasti, které se změna týká (`node --test tests/<oblast>*.test.js`), testy celku `tests/source-parts.test.js`, `tests/no-ellipsis.test.js` a `tests/docs.test.js`, prohlížečový test obrazovky, na které se pracovalo, a `tests/e2e-ui-audit.test.js` (vzhled, texty, lámání). Při změně okna i `tests/e2e-dialogs-fit.test.js`. Nejvýš dva prohlížečové soubory souběžně, velký `tests/e2e-nest.test.js` samostatně.

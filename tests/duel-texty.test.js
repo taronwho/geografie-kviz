@@ -115,7 +115,7 @@ test('tvor na poli: bonus za správnou odpověď řekne, jestli nastal a co udě
 });
 const longOfCard = (card, options) => Texty.blocks(card, options).flatMap(b => b.rows.map(row => row.text)).join(' ');
 
-test('bonus za správnou odpověď počítá hvězdičky talentu stejně jako engine', () => {
+test('karta ze hry rozehrané před výchovou: bonus za správnou odpověď počítá hvězdičky talentu stejně jako engine', () => {
     assert.match(Texty.short({ id: 'sycek' }), /Bonus za správnou odpověď: útok o 1 vyšší\.$/);
     assert.match(Texty.short({ id: 'sycek', own: true, st: 2 }), /Bonus za správnou odpověď: útok i výdrž o 1 vyšší\.$/);
     assert.match(Texty.short({ id: 'kalous', own: true, st: 3 }), /Bonus za správnou odpověď: výdrž o 2 vyšší\.$/);
