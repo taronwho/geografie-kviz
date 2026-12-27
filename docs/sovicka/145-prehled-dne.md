@@ -5,8 +5,10 @@ formátu 9:16, kde by bylo hezky vidět jak kterou hru hráč ten den zahrál a 
 
 ### Kde je
 
-Na záložce Dnes, až když jsou dohrané všechny počítané hry dne: tlačítko Přehled dne v panelu Dnes máš všechno hotové, pod panelem Čistý den a pod
-zprávou od sovy vlastní zlatý řádek. Dřív se neukazuje a podmínky Čistého dne nikde neprozradí.
+Na záložce Dnes, až když jsou dohrané všechny počítané hry dne: tlačítka Přehled dne a Sdílet obrázek v jednom zlatém panelu
+(Dnes máš všechno hotové, po oslavě Čistý den), pod zprávou od sovy samostatná dvojice. Sdílet obrázek otevře rovnou náhled
+s tlačítky Uložit a Sdílet, bez okna Přehled dne pod ním (přání hráče 27. 12. 2026). Dřív se neukazuje a podmínky Čistého dne nikde
+neprozradí.
 
 ### Okno Přehled dne
 

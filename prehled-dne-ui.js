@@ -115,7 +115,8 @@
             }
         });
         const build = (made, boards) => P.overview({ day: made.day, results: made.results, boards, arts: made.arts });
-        const open = () => {
+        // Dnešní výsledky a (přihlášenému) dotaz na pořadí; okno nad nimi otevře open nebo openCard
+        const begin = (show) => {
             const made = collect();
             const key = `${ctx.userId()}|${made.day}`;
             const compare = ranked();
@@ -123,8 +124,11 @@
             const fresh = known && Date.now() - known.at < FRESH_MS;
             const now = { key, day: made.day, made, compare, loading: compare && !known, model: build(made, known ? known.boards : {}), wait: null };
             view = now;
-            showOverview();
-            if (!compare || fresh) return;
+            if (compare && !fresh) ask(now, known);
+            show();
+        };
+        const ask = (now, known) => {
+            const { made, key } = now;
             now.wait = fetchBoards(made).then(boards => {
                 // Výpadek nesmaže pořadí, které už známe
                 const merged = { ...(known ? known.boards : {}), ...boards };
@@ -134,6 +138,9 @@
                 if (view === now && openNow(TITLE, '[data-prehled-dne]')) showOverview();
             });
         };
+        const open = () => begin(() => showOverview());
+        // Sdílet obrázek přímo ze záložky Dnes (přání hráče 27. 12. 2026): rovnou náhled s tlačítky Uložit a Sdílet
+        const openCard = () => begin(() => showCard());
 
         // --- Obrázek ke sdílení: náhled, Sdílet a Uložit ---
         const cardInput = (model) => {
@@ -203,15 +210,14 @@
             el.querySelectorAll('button[disabled]').forEach(button => { button.disabled = false; });
         };
 
-        // --- Vstup na záložce Dnes: tlačítko v panelu Dnes máš všechno hotové, nebo řádek pod panelem Čistý den a pod zprávou od sovy ---
-        const pill = () => '<button type="button" data-action="prehled-dne" aria-haspopup="dialog" class="prd-vstup">Přehled dne</button>';
+        // --- Vstup na záložce Dnes: dvojice tlačítek v panelu Dnes máš všechno hotové a v panelu Čistý den, nebo sama pod zprávou od
+        // sovy. Sdílet obrázek je hned vedle Přehledu dne (přání hráče 27. 12. 2026) ---
+        const pill = () => `
+                    <span class="prd-dvojice"><button type="button" data-action="prehled-dne" aria-haspopup="dialog" class="prd-vstup">Přehled dne</button><button type="button" data-action="prehled-obrazek" aria-haspopup="dialog" class="prd-vstup"><i data-lucide="share-2" class="h-4 w-4 shrink-0"></i>Sdílet obrázek</button></span>`;
         const row = () => `
-                <button type="button" id="dnes-prehled" data-action="prehled-dne" aria-haspopup="dialog" class="prd-vstup-radek">
-                    ${ctx.uiArt('medaile-zlato', 'h-8 w-8')}
-                    <span class="min-w-0 flex-1"><span class="prd-vstup-nazev">Přehled dne</span><span class="prd-vstup-text">Tvoje výsledky a místo mezi hráči</span></span>
-                    <i data-lucide="chevron-right" class="h-5 w-5 shrink-0"></i>
-                </button>`;
-        return { open, pill, row, actions: { 'prehled-dne': () => open() }, get view() { return view; } };
+                <div id="dnes-prehled" class="shrink-0">${pill()}
+                </div>`;
+        return { open, openCard, pill, row, actions: { 'prehled-dne': () => open(), 'prehled-obrazek': () => openCard() }, get view() { return view; } };
     };
     return { create, resultsOf, boardOf, TITLE, CARD_TITLE };
 });
