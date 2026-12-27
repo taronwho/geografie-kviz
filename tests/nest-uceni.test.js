@@ -1,152 +1,125 @@
-// Učení v Hnízdě (docs/sovicka/22-oblibene-veci-vyzdoba-fotak.md, nest-uceni-ui.js): výběr věty z otázky z kvízu (první ze dvou
-// vět se zakrytou odpovědí, zkrácení na celou hlavní větu, pravdivá věta k zapamatování z nezakrytého textu, nikdy věta se zakrytou
-// jinou možností), pokusy v časovém limitu, trvalá paměť položených položek a střídání záložních otázek. Váha učení v záznamu dne.
+// Učení v Hnízdě (docs/sovicka/128-uceni-otazky.md): vlastní sada otázek (nest-uceni-otazky.js: tvar, délky, jedna správná odpověď,
+// žádné dvojí otázky, fakt projde Nest.cleanFact, správná odpověď se nepozná podle délky) a výběr s pamětí (nest-uceni-ui.js: celé
+// kolo bez opakování, převod staré paměti, otázky blízké druhu tvora). Váha učení v záznamu dne.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const Nest = require('../nest.js');
+const Otazky = require('../nest-uceni-otazky.js');
 const Uceni = require('../nest-uceni-ui.js');
 const { readSource } = require('./source-read.js');
 
 const DAY = '2026-11-20';
 const NOW = 1764000000000;
-const MARK = Uceni.MARK;
-// Připravená otázka z kvízu (app.js createRoundData): správná je první možnost
-const quiz = ({ text, answer, name = 'Praha', choices = ['Praha', 'Brno', 'Ostrava', 'Plzeň'], topic = 'zemepis', id = 'Q1085', funFacts = [] }) => ({
-    topic, id, title: 'Které město to je?', name, questionText: text, answerText: answer, description: answer, funFacts, textOrigin: 'article',
-    question: { title: 'Které město to je?', choices: choices.map((label, i) => ({ label, correct: i === 0 })) }
-});
+const ALL = Otazky.all();
+const fold = (text) => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+// Náhoda se semínkem, ať test vyjde pokaždé stejně
+const seeded = (n) => () => { n = (n * 1664525 + 1013904223) % 4294967296; return n / 4294967296; };
 
-test('věta z kvízu: první ze dvou vět se zakrytou odpovědí, fakt z nezakrytého textu i se skloňováním', () => {
-    // Zakrytá odpověď až ve 2. větě (dřív se brala jen 1. věta)
-    const second = Uceni.pick(quiz({ text: 'Leží ve střední Evropě na řece Vltavě. [***] je hlavní město České republiky.', answer: 'Leží ve střední Evropě na řece Vltavě. Praha je hlavní město České republiky.' }));
-    assert.equal(second.q.text, '___ je hlavní město České republiky.');
-    assert.equal(second.q.fact, 'Praha je hlavní město České republiky.');
-    assert.equal(second.q.id, 'zemepis:Q1085');
-    assert.equal(second.q.choices.filter(ch => ch.correct).length, 1);
-    // Skloňovaný tvar: věta k zapamatování je z textu („v Praze“), ne dosazený název („v Praha“)
-    const declined = Uceni.pick(quiz({ text: 'Karlův most v [***] je nejstarší dochovaný most přes Vltavu.', answer: 'Karlův most v Praze je nejstarší dochovaný most přes Vltavu.' }));
-    assert.equal(declined.q.fact, 'Karlův most v Praze je nejstarší dochovaný most přes Vltavu.');
-    // Až třetí věta se zakrytím: ne (vybírá se z prvních Uceni.SENTENCES vět)
-    assert.equal(Uceni.pick(quiz({ text: 'Je to velké město. Leží na řece. [***] je hlavní město.', answer: 'Je to velké město. Leží na řece. Praha je hlavní město.' })).why, 'bez zakrytí');
-    assert.equal(Uceni.pick(quiz({ text: '', answer: 'Praha je hlavní město.' })).why, 'bez textu');
-    assert.equal(Uceni.pick({ ...quiz({ text: `${MARK} je hlavní město.`, answer: 'Praha je hlavní město.' }), question: { title: 'X', choices: [{ label: 'A', correct: true }] } }).why, 'tvar');
-    // Věta vytržená z kontextu („Jeho…“) bez předchozí věty nedává smysl
-    assert.equal(Uceni.pick(quiz({ text: 'Jeho centrum je na seznamu UNESCO od roku 1992. Další věta.', answer: 'Jeho centrum je na seznamu UNESCO od roku 1992. Další věta.' })).why, 'bez zakrytí');
-    assert.equal(Uceni.pick(quiz({ text: `Jeho centrum v ${MARK} je na seznamu UNESCO.`, answer: 'Jeho centrum v Praze je na seznamu UNESCO.' })).why, 'vytržená věta');
-    // learnFromQuiz (nest-ui.js) je jen q, nebo null
-    assert.equal(Uceni.learnFromQuiz(quiz({ text: '', answer: '' })), null);
-});
-
-test('věta z kvízu: nikdy věta, která by lhala nebo ukazovala na jinou možnost', () => {
-    // Zakrytá jiná možnost (quiz-core.js hideOtherChoices): dosazení názvu by dalo „Praha je větší než Praha“
-    const other = Uceni.pick(quiz({ text: `${MARK} je větší než ${MARK} a má víc obyvatel.`, answer: 'Praha je větší než Brno a má víc obyvatel.' }));
-    assert.equal(other.q, undefined);
-    assert.equal(other.why, 'zakrytá jiná možnost');
-    // Zakrytá místa musí skrývat aspoň jednou odpověď (ne jen přívlastek)
-    assert.equal(Uceni.pick(quiz({ text: `Město je ${MARK} centrem země a sídlem vlády.`, answer: 'Město je politickým centrem země a sídlem vlády.' })).why, 'zakrytá jiná možnost');
-    // Text odpovědi s větou nesedí: bez dosazení (jen úvodní věta se zakrytým podmětem, jako dřív)
-    assert.equal(Uceni.pick(quiz({ text: `Dnes je ${MARK} velké město s historickým centrem.`, answer: 'Úplně jiný text.' })).why, 'nesedí s textem');
-    const plain = Uceni.pick(quiz({ text: `${MARK} je hlavní město České republiky.`, answer: undefined }));
-    assert.equal(plain.q.fact, 'Praha je hlavní město České republiky.', 'bez textu odpovědi (krátký popis z Wikidat) jako dřív');
-    // Dvě zakrytí bez textu odpovědi: dosadit nejde
-    assert.equal(Uceni.pick(quiz({ text: `${MARK} leží blízko ${MARK} na řece Vltavě.`, answer: undefined })).why, 'nesedí s textem');
-});
-
-test('věta z kvízu: dlouhou větu zkrátí na celou hlavní větu, vztažnou větu, která říká o čem je řeč, nechá', () => {
-    const tail = 'která pramení na Šumavě pod Černou horou, protéká Českými Budějovicemi i Prahou a u Mělníka se vlévá do Labe, takže je nejdelší řekou, která celá leží na území Česka a napájí velké přehrady';
-    const long = quiz({ name: 'Vltava', choices: ['Vltava', 'Labe', 'Morava', 'Odra'], text: `${MARK} je řeka v Čechách, ${tail}.`, answer: `Vltava je řeka v Čechách, ${tail}.` });
-    assert.ok(long.questionText.length > Uceni.SHOWN_MAX);
-    // Nejdelší zkrácení, které se vejde (odříznuté „, takže…“), věta k zapamatování je stejná celá hlavní věta z textu
-    const cut = Uceni.pick(long);
-    assert.equal(cut.q.text, '___ je řeka v Čechách, která pramení na Šumavě pod Černou horou, protéká Českými Budějovicemi i Prahou a u Mělníka se vlévá do Labe.');
-    assert.equal(cut.q.fact, 'Vltava je řeka v Čechách, která pramení na Šumavě pod Černou horou, protéká Českými Budějovicemi i Prahou a u Mělníka se vlévá do Labe.');
-    assert.ok(Uceni.variants(long.questionText).some(v => v.text === `${MARK} je řeka v Čechách.` && v.cut), 'i nejkratší celá hlavní věta');
-    // Před vztažnou větou za „nejdelší řeka“ se neodřezává (zbylá věta by říkala něco jiného)
-    assert.deepEqual(Uceni.variants(`${MARK} je nejdelší řeka, která teče jen v Česku.`).map(v => v.text), [`${MARK} je nejdelší řeka, která teče jen v Česku.`]);
-    assert.ok(Uceni.variants(`${MARK} je řeka v Čechách; teče na sever.`).some(v => v.text === `${MARK} je řeka v Čechách.` && v.cut));
-    // Čísla s pomlčkou (1990 – 2000) nejsou hranice vět; zkratky (sv. Víta) větu neukončí
-    assert.ok(!Uceni.variants(`${MARK} byl prezident v letech 1990 – 2000 a pak senátor.`).some(v => v.cut));
-    assert.deepEqual(Uceni.sentences('Katedrála sv. Víta stojí na Hradě. Je gotická.'), ['Katedrála sv. Víta stojí na Hradě.', 'Je gotická.']);
-    // Všechny možnosti nejvýš SHOWN_MAX znaků, se zakrytím a aspoň 4 slovy
-    for (const v of Uceni.variants(long.questionText)) assert.ok(v.text.length <= Uceni.SHOWN_MAX && v.text.includes(MARK));
-});
-
-test('otázka z kvízu: až TRIES pokusů v časovém limitu, chyba sítě se zkusí znovu, po limitu záložní', async () => {
-    const good = quiz({ text: `${MARK} je hlavní město České republiky.`, answer: 'Praha je hlavní město České republiky.' });
-    const bad = quiz({ text: 'Bez zakrytí.', answer: 'Bez zakrytí.' });
-    let calls = [];
-    const seen = new Set(['zemepis:Q1']);
-    const two = await Uceni.fromQuiz(async (s) => { calls.push(s); return calls.length < 3 ? bad : good; }, seen);
-    assert.equal(two.q.fact, 'Praha je hlavní město České republiky.');
-    assert.deepEqual(two.log.map(x => x.why), ['bez zakrytí', 'bez zakrytí', '']);
-    assert.ok(calls.every(s => s === seen), 'každý pokus dostane paměť položek (app.js do ní přidá i tenhle)');
-    calls = [];
-    const none = await Uceni.fromQuiz(async () => { calls.push(1); return bad; }, new Set());
-    assert.equal(none.q, null);
-    assert.equal(calls.length, Uceni.TRIES);
-    // Chyba (síť) se zkusí znovu
-    let n = 0;
-    const retry = await Uceni.fromQuiz(async () => { n += 1; if (n === 1) throw new Error('síť'); return good; }, new Set());
-    assert.deepEqual(retry.log.map(x => x.why), ['chyba', '']);
-    assert.ok(retry.q);
-    // Časový limit: otázka, která nepřijde, se nečeká déle než wait a další pokus už není
-    const start = Date.now();
-    const late = await Uceni.fromQuiz(() => new Promise(() => {}), new Set(), { wait: 40 });
-    assert.equal(late.q, null);
-    assert.deepEqual(late.log.map(x => x.why), ['časový limit']);
-    assert.ok(Date.now() - start < 1000);
-    // Čas se počítá dohromady: po vyčerpání limitu další pokus nezačne
-    let clock = 0;
-    calls = [];
-    const spent = await Uceni.fromQuiz(async () => { calls.push(1); clock += 5000; return bad; }, new Set(), { now: () => clock });
-    assert.equal(spent.q, null);
-    assert.equal(calls.length, 2, `${Uceni.QUESTION_WAIT} ms vystačí na 2 pokusy po 5 s`);
-});
-
-test('paměť učení: posledních MEMORY_IDS položek, čištění a zápis po otázce z kvízu', () => {
-    assert.deepEqual(Uceni.cleanMemory(null), { ids: [], bank: [] });
-    assert.deepEqual(Uceni.cleanMemory({ ids: ['zemepis:Q1', 'zemepis:Q1', 7, '<b>', 'x'.repeat(200), 'hudba:Q2'], bank: [1, 1, -1, 99, 'a', 2] }), { ids: ['zemepis:Q1', 'hudba:Q2'], bank: [1, 2] });
-    const many = Array.from({ length: Uceni.MEMORY_IDS + 50 }, (_, i) => `zemepis:Q${i}`);
-    const kept = Uceni.cleanMemory({ ids: many });
-    assert.equal(kept.ids.length, Uceni.MEMORY_IDS);
-    assert.equal(kept.ids[kept.ids.length - 1], many[many.length - 1], 'nejnovější zůstanou');
-    const seen = new Set(['zemepis:Q1', 'hudba:Q2', 'film:Q3']);
-    assert.deepEqual(Uceni.remember({ ids: ['zemepis:Q1'], bank: [3] }, seen), { ids: ['zemepis:Q1', 'hudba:Q2', 'film:Q3'], bank: [3] });
-    // Úložiště nedostupné nebo poškozené: prázdná paměť, nic nespadne
-    assert.deepEqual(Uceni.readMemory(() => { throw new Error('úložiště'); }), { ids: [], bank: [] });
-    assert.deepEqual(Uceni.readMemory(() => 'nesmysl'), { ids: [], bank: [] });
-    assert.equal(Uceni.MEMORY_KEY, 'mudrlant.nestLearn');
-});
-
-test('záložní otázky: nejdřív se vystřídají všechny, nikdy dvakrát po sobě, i po restartu (tries od nuly)', () => {
-    const size = Nest.LEARN_BANK.length;
-    for (const tries of [() => 0, (i) => i]) {
-        let memory = Uceni.cleanMemory(null);
-        const titles = [];
-        for (let i = 0; i < size * 3; i++) {
-            const next = Uceni.fallback(memory, 'testseed', i < size ? DAY : Nest.addDays(DAY, i), tries(i));
-            memory = next.memory;
-            assert.equal(next.q.choices.filter(ch => ch.correct).length, 1);
-            titles.push(next.q.title);
-        }
-        for (let round = 0; round < 3; round++) assert.equal(new Set(titles.slice(round * size, round * size + size)).size, size, `kolo ${round + 1}: všech ${size} otázek`);
-        for (let i = 1; i < titles.length; i++) assert.notEqual(titles[i], titles[i - 1], 'nikdy dvakrát po sobě');
+test('sada: aspoň 600 otázek, stálá id, délky a jedna správná možnost', () => {
+    assert.ok(ALL.length >= 600, `otázek je ${ALL.length}`);
+    assert.equal(new Set(ALL.map(item => item.id)).size, ALL.length, 'každé id jen jednou');
+    for (const { id, theme, q, choices, fact } of ALL) {
+        assert.match(id, /^[a-z]{2}[1-9]\d*$/);
+        assert.ok(id.startsWith(theme), id);
+        assert.ok(q.length >= 10 && q.length <= 80 && q.endsWith('?') && q.indexOf('?') === q.length - 1, `${id}: ${q}`);
+        assert.equal(choices.length, 4, id);
+        assert.equal(new Set(choices.map(fold)).size, 4, `${id}: možnosti se liší`);
+        for (const choice of choices) assert.ok(choice.length >= 1 && choice.length <= 28, `${id}: ${choice}`);
+        assert.ok(fact.length >= 30 && fact.length <= 200 && /[.!]$/.test(fact), `${id}: ${fact}`);
+        assert.equal(Nest.cleanFact(fact), fact, `${id}: fakt projde beze změny`);
     }
-    // Paměť je jedna pro tvora doma i sovy v lese: kolo pokračuje, ať se otázka položí kdekoli
-    const half = Uceni.fallback({ ids: ['zemepis:Q1'], bank: [0, 1, 2] }, 'testseed', DAY, 0);
-    assert.deepEqual(half.memory.ids, ['zemepis:Q1'], 'položky z kvízu zůstanou');
-    assert.ok(![0, 1, 2].includes(half.memory.bank[3]));
 });
 
-test('napojení: tvor doma i v lese berou otázku přes nest-uceni-ui.js, app.js předá trvalou paměť položek', () => {
+test('sada: žádná otázka ani fakt dvakrát, texty bez středníků, tří teček a závorek', () => {
+    for (const key of ['q', 'fact']) {
+        const seen = new Map();
+        for (const item of ALL) { const text = fold(item[key]); assert.equal(seen.get(text), undefined, `${item.id} a ${seen.get(text)}: ${item[key]}`); seen.set(text, item.id); }
+    }
+    for (const item of ALL) for (const text of [item.q, ...item.choices, item.fact]) {
+        assert.doesNotMatch(text, /…|\.\.\.|;|\(|\)|<|>|"| {2}/, `${item.id}: ${text}`);
+        assert.equal(text, text.trim(), item.id);
+    }
+});
+
+test('sada: správná odpověď se nepozná podle délky', () => {
+    const others = (item) => item.choices.slice(1).map(choice => choice.length);
+    const longest = ALL.filter(item => item.choices[0].length > Math.max(...others(item)));
+    const shortest = ALL.filter(item => item.choices[0].length < Math.min(...others(item)));
+    assert.ok(longest.length / ALL.length < 0.36, `nejdelší je správná u ${longest.length}`);
+    assert.ok(shortest.length / ALL.length < 0.36, `nejkratší je správná u ${shortest.length}`);
+    for (const item of longest) assert.ok(item.choices[0].length - Math.max(...others(item)) < 8, `${item.id}: ${item.choices.join(' / ')}`);
+});
+
+test('sada: témata pestře, příroda zhruba třetina, obor karty platí', () => {
+    const themes = Otazky.themes();
+    assert.ok(themes.length >= 20);
+    for (const theme of themes) {
+        assert.ok(Nest.TOPIC_IDS.includes(theme.topic), `${theme.id}: ${theme.topic}`);
+        assert.ok(ALL.filter(item => item.theme === theme.id).length >= 10, `${theme.name}: aspoň deset otázek`);
+    }
+    const nature = ALL.filter(item => ['pt', 'pl', 'hm', 'sa', 'mo', 'pr', 'ro'].includes(item.theme)).length / ALL.length;
+    assert.ok(nature > 0.25 && nature < 0.4, `příroda ${nature}`);
+});
+
+test('výběr: celé kolo bez opakování, i pro různé tvory, a nikdy stejná otázka dvakrát po sobě', () => {
+    const random = seeded(7);
+    const species = ['sycek', 'chameleon', 'rohac', 'dracek', 'robot', ''];
+    let memory = Uceni.cleanMemory(null);
+    const round = [];
+    for (let i = 0; i < ALL.length; i++) { const next = Uceni.next(memory, species[i % species.length], random); round.push(next.q.id); memory = JSON.parse(JSON.stringify(next.memory)); }
+    assert.equal(new Set(round).size, ALL.length, 'všechny otázky právě jednou');
+    // Nové kolo: posledních TAIL otázek ještě počká, takže se nic neopakuje brzy po sobě
+    const second = [];
+    for (let i = 0; i < ALL.length - Uceni.TAIL; i++) { const next = Uceni.next(memory, '', random); second.push(next.q.id); memory = next.memory; }
+    assert.equal(new Set(second).size, second.length);
+    assert.ok(!second.slice(0, 50).some(id => round.slice(-Uceni.TAIL).includes(id)));
+    assert.notEqual(second[0], round[round.length - 1]);
+});
+
+test('výběr: možnosti jsou zamíchané rovnoměrně, správná je jen jedna a fakt i obor sedí', () => {
+    const random = seeded(3);
+    const at = [0, 0, 0, 0];
+    let memory = null;
+    for (let i = 0; i < 2000; i++) {
+        const next = Uceni.next(memory, '', random);
+        memory = next.memory;
+        const item = ALL.find(one => one.id === next.q.id);
+        assert.deepEqual([next.q.title, next.q.fact, next.q.topic], [item.q, item.fact, item.topic]);
+        assert.deepEqual(next.q.choices.filter(ch => ch.correct).map(ch => ch.label), [item.choices[0]]);
+        assert.deepEqual(next.q.choices.map(ch => ch.label).sort(), [...item.choices].sort());
+        at[next.q.choices.findIndex(ch => ch.correct)]++;
+    }
+    for (const count of at) assert.ok(count > 430 && count < 570, `pozice správné odpovědi ${at}`);
+});
+
+test('výběr: asi čtvrtina otázek navíc z tématu blízkého druhu, každý druh má téma, neznámý jen náhodně', () => {
+    const themes = Otazky.themes().map(theme => theme.id);
+    for (const sp of Object.keys(Nest.SPECIES)) assert.ok(themes.includes(Uceni.nearTheme(sp)), sp);
+    assert.deepEqual(['sycek', 'kos', 'chameleon', 'rohac', 'raptor', 'jezura', 'dracek', 'robot', 'neznamy', ''].map(Uceni.nearTheme), ['pt', 'pt', 'pl', 'hm', 'pr', 'sa', 'ba', 'vy', '', '']);
+    const random = seeded(11);
+    let near = 0;
+    for (let i = 0; i < 4000; i++) if (Uceni.next(null, 'dracek', random).q.id.startsWith('ba')) near++;
+    assert.ok(near > 850 && near < 1250, `báje pro dráčka ${near} ze 4000`);
+});
+
+test('paměť: stará (položky z kvízu a pořadí záložních otázek) se převede, cizí a dvojí id se zahodí', () => {
+    assert.equal(Uceni.MEMORY_KEY, 'mudrlant.nestLearn');
+    assert.deepEqual(Uceni.cleanMemory(null), { used: [] });
+    assert.deepEqual(Uceni.cleanMemory('nesmysl'), { used: [] });
+    assert.deepEqual(Uceni.cleanMemory({ ids: ['zemepis:Q1', 'film:Q2'], bank: [4, 0, 99, 'x'] }), { used: ['vy1', 'pt1'] });
+    assert.equal(ALL.find(item => item.id === 'vy1').q, 'Kdo vymyslel slovo robot?');
+    for (const id of Uceni.OLD_BANK) assert.ok(ALL.some(item => item.id === id), id);
+    assert.deepEqual(Uceni.cleanMemory({ ids: [], bank: [1], used: ['pt3', 'zz9', 'pt4', 'pt3', 7] }), { used: ['pt4', 'pt3'] }, 'nová paměť má přednost, poslední zůstane poslední');
+    assert.deepEqual(Uceni.readMemory(() => { throw new Error('rozbité úložiště'); }), { used: [] });
+});
+
+test('napojení: okno Učení se otevře rovnou s otázkou, kvíz ze sítě se nepoužívá', () => {
     const pece = readSource('nest-ui.js');
-    assert.match(pece, /UceniUi\.fromQuiz\(deps\.question, seen\)/);
-    assert.match(pece, /UceniUi\.fallback\(/);
-    assert.match(pece, /deps\.writeJson\(UceniUi\.MEMORY_KEY/);
-    assert.match(pece, /const learnFromQuiz = UceniUi\.learnFromQuiz;/);
-    const app = readSource('app.js');
-    assert.match(app, /question: Modes \? \(seen\) => prepareModeQuestion\(\{ kind: 'nest', pool: \{ kind: 'mix' \}, seen: seen instanceof Set \? seen : new Set\(\), asked: 0 \}\)/);
-    assert.doesNotMatch(app, /nestSeen/, 'paměť jen v jedné návštěvě aplikace už není');
+    assert.match(pece, /UceniUi\.next\(UceniUi\.readMemory\(deps\.readJson\), sp\)/);
+    assert.match(pece, /deps\.writeJson\(UceniUi\.MEMORY_KEY, memory\)/);
+    assert.doesNotMatch(pece, /Mudrlant chystá otázku|learnFromQuiz|fromQuiz/);
+    assert.doesNotMatch(readSource('app.js'), /kind: 'nest', pool/, 'Hnízdo si o otázku z kvízu neříká');
+    assert.doesNotMatch(readSource('nest.js'), /LEARN_BANK|learnQuestion/);
 });
 
 test('učení mláděte váží v záznamu dne jako LEARN_ACT správných odpovědí: přebije hračku, minihru ne, jisker nepřidá', () => {

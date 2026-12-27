@@ -215,13 +215,10 @@ test('učení: věta se zapamatuje, jednou za 2 dny, záložní otázka má prá
     const st = Nest.parse({ ...done.state, c: { tvor: { ...done.state.c.tvor, ln: many } } });
     assert.equal(Nest.learnedFacts(st.c.tvor).length, Nest.LEARN_KEEP);
     assert.equal(Nest.learnedFacts(st.c.tvor)[0], 'Věta b 19 /b .');
-    for (let tries = 0; tries < Nest.LEARN_BANK.length; tries++) {
-        const q = Nest.learnQuestion('testseed', DAY, tries);
-        assert.equal(q.choices.filter(ch => ch.correct).length, 1);
-        assert.equal(q.choices.length, 4);
-        assert.deepEqual(q, Nest.learnQuestion('testseed', DAY, tries), 'stejně na všech zařízeních');
-    }
-    assert.notEqual(Nest.learnQuestion('testseed', DAY, 0).title, Nest.learnQuestion('testseed', DAY, 1).title, 'Jiná otázka dá jinou');
+    // Obor otázky se uloží k větě (karta pak ukáže větu z oboru), neznámý obor ne
+    const topic = Nest.learn(s, DAY, 'Gepard je nejrychlejší běžec.', NOW, 'nest', 'biologie');
+    assert.deepEqual(topic.state.c.tvor.lt, { [DAY]: 'biologie' });
+    assert.equal(Nest.learn(s, DAY, 'Gepard je nejrychlejší běžec.', NOW, 'nest', 'nesmysl').state.c.tvor.lt, undefined);
 });
 
 test('výzdoba: koupit jednou, umístit na své pozice, přesunout, sundat; parse a sloučení', () => {
@@ -313,7 +310,7 @@ test('foťák: rozvržení fotky (scéna jako na obrazovce, nohy v 60 %, výzdob
 });
 
 // Obrázky oddílu 22 (docs/OBRAZKY.md oddíl 52, č. 1530–1553): každá nová věc má vlastní obrázek (dřív zástupně ITEMS[…].ph = ikona
-// jiného předmětu), karty Navíc bez předmětu misku s vodou, otázku z kvízu a koště místo ikon Lucide, cedulka Foťáku vlastní ikonu
+// jiného předmětu), karty Navíc bez předmětu misku s vodou, zvědavou otázku a koště místo ikon Lucide, cedulka Foťáku vlastní ikonu
 // a nepořádek jsou obrázky místo stébel z CSS a pírka (pásy podle místa a tvora hlídá tests/nest-neporadek.test.js)
 test('vlastní obrázky nových věcí: žádný zástupný, zdroj i WebP existují a hra je kreslí', () => {
     const fs = require('node:fs');

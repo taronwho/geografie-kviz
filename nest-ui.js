@@ -477,7 +477,7 @@
     // Karty potřeb navíc bez předmětu: vlastní obrázek (icons/hnizdo/<art>.webp, docs/OBRAZKY.md oddíl 52), ve skladu nejsou
     // (miska s vodou je od verze 6 základní potřeba se záložkou Napojit, obrázek WATER_ART)
     const EXTRA_CARD = {
-        uceni: { name: 'Otázka z kvízu', art: 'predmet-otazka', effect: 'Roste Moudrost', say: 'Za správnou odpověď peříčka, Moudrost a věta, kterou bude občas říkat' },
+        uceni: { name: 'Zvědavá otázka', art: 'predmet-otazka', effect: 'Roste Moudrost', say: 'Za správnou odpověď peříčka, Moudrost a věta, kterou bude občas říkat' },
         uklid: { effect: '', say: 'Zdarma' } // název a nástroj podle místa (neporadek.card)
     };
     const EXTRA_SOURCE = {
@@ -1094,7 +1094,7 @@
             if (lastBoost >= 0 && !Nest.hintSeen(state, 'posilovace')) cards.splice(lastBoost + 1, 0, { item: '', kind: 'info', name: 'K čemu jsou', icon: 'info', ready: false, tip: true, why: BOOST_HOW[v.c.hatched ? 'owl' : 'egg'], effect: 'Klepni' });
             return cards;
         };
-        // Karty záložky Navíc (oddíl 22): úklid zdarma (jde i přetáhnout na tvora), otázka z kvízu (okno), v zimě šála a dečka;
+        // Karty záložky Navíc (oddíl 22): úklid zdarma (jde i přetáhnout na tvora), otázka v Učení (okno), v zimě šála a dečka;
         // tučňák v zimě jen hláška. Hotové jsou zašedlé s „Hotovo“ (v Navíc jsou vedle sebe hotové i čekající). Úklid ukáže jen
         // nepořádek, který už škodí (Nest.messInfo: 2 víc nepořádku, 3 hrozí paraziti, 4 paraziti)
         const extraCards = (tab, items, v) => {
