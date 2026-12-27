@@ -24,13 +24,17 @@
 
     const bits = (list) => (Array.isArray(list) ? list.slice(0, 20).map(bit => (bit === true ? 'ok' : bit === false ? 'ko' : 'no')) : []);
     const tries = (n, won) => { const shown = Math.min(TRIES, Math.max(1, count(n))); return Array.from({ length: shown }, (_, i) => (i === shown - 1 && won ? 'ok' : 'ko')); };
+    // Váhy: lišta čím plnější, tím blíž rovnováze. Zlomy jsou hranice hodnocení z vahy.js (Skoro trefa 2 %, Blízko 5 %, Slušný odhad 15 %)
+    const CLOSE = [[0, 1], [0.02, 0.85], [0.05, 0.65], [0.15, 0.35], [1, 0.08]];
+    const closeness = (dev) => { const d = Math.min(1, Math.max(0, Number(dev) || 0)); const i = CLOSE.findIndex(([edge]) => d <= edge); if (i <= 0) return 1;
+        const [[a, pa], [b, pb]] = [CLOSE[i - 1], CLOSE[i]]; return pa + (pb - pa) * (d - a) / (b - a); };
     // Články řetězu jako v Řetězovce (chain-ui.js stripStates): done zlatý, rescued stříbrný ze Záchrany, broken prasklý, todo nehraný.
     // Bez stavů (výsledek jen ze serveru) tolik zlatých, kolik článků hráč má
     const LINK_STATES = new Set(['done', 'rescued', 'broken', 'todo']);
     const chainCells = (states, links) => (Array.isArray(states) && states.length === 7 ? states.map(state => (LINK_STATES.has(state) ? state : 'todo')) : Array.from({ length: 7 }, (_, i) => (i < links ? 'done' : 'todo')));
     // Vlastní výsledek hry → { result (hlavní text), sub (menší text pod ním), vis (kresba) }; null = hra bez výsledku se vynechá.
     // vis: { kind: 'cells', cells: ['ok' | 'ko' | 'no'] } čtverečky, { kind: 'links', … } články řetězu, { kind: 'clues', n, at } nápovědy,
-    // { kind: 'bar', part, tone } lišta (podíl 0–1; tone 'good' čím plnější, tím lépe, 'boss' životy bosse, 'won' poražený boss), { kind: 'scale', dev } váha
+    // { kind: 'bar', part, tone } lišta (podíl 0–1; tone 'good' čím plnější, tím lépe, 'boss' životy bosse, 'won' poražený boss)
     // text = výsledek celou větou pro okno (na obrázku je result a sub pod sebou)
     const OWN = {
         quiz: (r) => ({ result: `${count(r.correct, 10)} z 10`, sub: plural(count(r.score, 40), 'bod', 'body', 'bodů'), text: `${count(r.correct, 10)} z 10 správně, ${plural(count(r.score, 40), 'bod', 'body', 'bodů')}`,
@@ -40,7 +44,7 @@
         chain: (r) => { const links = count(r.links, 7); const points = plural(count(r.score, 28), 'bod', 'body', 'bodů');
             return { result: `${links} ze 7`, sub: points, text: `${links} ze 7 článků, ${points}`, vis: { kind: 'links', cells: chainCells(r.states, links) } }; },
         sorting: (r) => { const n = count(r.attempts); const how = n === 1 ? 'napoprvé' : `na ${plural(n, 'pokus', 'pokusy', 'pokusů')}`; return n ? { result: 'seřazeno', sub: how, text: `seřazeno ${how}`, vis: { kind: 'cells', cells: tries(n, true) } } : null; },
-        vahy: (r) => { const title = String(r.title || '').replace(/!$/, ''); return { result: title, sub: `odchylka ${percent(r.dev)}`, text: `${title}, odchylka ${percent(r.dev)}`, vis: { kind: 'scale', dev: Math.max(0, Number(r.dev) || 0) } }; },
+        vahy: (r) => { const title = String(r.title || '').replace(/!$/, ''); return { result: title, sub: `odchylka ${percent(r.dev)}`, text: `${title}, odchylka ${percent(r.dev)}`, vis: { kind: 'bar', part: closeness(r.dev), tone: 'good' } }; },
         puzzle: (r) => { const moves = count(r.moves); const par = count(r.par); const how = par && moves <= par ? 'bez chyby' : par ? `stačilo by ${par}` : 'složeno';
             return moves ? { result: plural(moves, 'tah', 'tahy', 'tahů'), sub: how, text: `${plural(moves, 'tah', 'tahy', 'tahů')}, ${how}`, vis: { kind: 'bar', part: par ? Math.min(1, par / moves) : 1, tone: 'good' } } : null; },
         'hadej-co': (r) => (r.won ? { result: 'uhodnuto', sub: `za ${plural(count(r.points), 'bod', 'body', 'bodů')}`, text: `uhodnuto za ${plural(count(r.points), 'bod', 'body', 'bodů')}`,
