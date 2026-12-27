@@ -93,20 +93,6 @@
                 fillRound(ctx, x, cy - bar / 2, w, bar, bar / 2, NO);
                 const fill = Math.max(vis.part > 0 ? bar : 0, w * Math.min(1, vis.part));
                 if (fill) fillRound(ctx, x, cy - bar / 2, fill, bar, bar / 2, vis.tone === 'boss' ? KO : vis.tone === 'won' ? '#e0a32a' : OK);
-            } else if (vis.kind === 'scale') {
-                // Váha: vahadlo nakloněné podle odchylky (5 % a víc = nejvíc), uprostřed opěra
-                const mid = x + w * 0.36;
-                const tilt = Math.min(1, vis.dev / 0.05) * 0.2 * (vis.dev > 0.002 ? 1 : 0);
-                const arm = w * 0.34;
-                ctx.save();
-                ctx.fillStyle = colors.bottom;
-                ctx.beginPath(); ctx.moveTo(mid, cy - 1); ctx.lineTo(mid - 13, cy + hh * 0.52); ctx.lineTo(mid + 13, cy + hh * 0.52); ctx.closePath(); ctx.fill();
-                ctx.translate(mid, cy - 2);
-                ctx.rotate(tilt);
-                fillRound(ctx, -arm, -4, 2 * arm, 8, 4, vis.dev <= 0.02 ? OK : '#d99a1f');
-                fillRound(ctx, -arm, -hh * 0.52, 30, hh * 0.42, 6, '#d99a1f');
-                fillRound(ctx, arm - 30, -hh * 0.52, 30, hh * 0.42, 6, '#d99a1f');
-                ctx.restore();
             }
         };
         const drawRow = (ctx, row, y, rowH, icon, colors, { compared = true, links = null } = {}) => {

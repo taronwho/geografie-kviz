@@ -24,7 +24,7 @@ neprozradí.
 ### Obrázek ke sdílení
 
 1080 × 1920 (příběhy). Nahoře scéna hráčova Hnízda podle denní doby s jeho tvorem a Mudrlantem v nasazeném obleku, pod ní list s medailemi a řádky:
-kresba výsledku (čtverečky odpovědí, špatná dutá, malované články řetězu, nápovědy, váha, lišta), výsledek slovy, místo a lišta, kde v poli hráčů
+kresba výsledku (čtverečky odpovědí, špatná dutá, malované články řetězu, nápovědy, lišta, u Vah čím plnější, tím blíž rovnováze), výsledek slovy, místo a lišta, kde v poli hráčů
 stojím. Bez Hnízda jen Mudrlant, bez pořadí se výsledky zarovnají ke kraji. Náhled má tlačítka Uložit a Sdílet (systémové sdílení, jinak stažení).
 Kreslí se jen z hotových obrázků, nic se negeneruje.
 
