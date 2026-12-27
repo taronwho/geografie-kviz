@@ -2405,7 +2405,7 @@
         jezura: ['Fuň-fuň!', 'Hrab-hrab!', 'Mlask!', 'Kulička!'],
         // Mořský koník, mlok, 5 žab a Yatagarasu (27. 12. 2026)
         konik: ['Blub!', 'Cvak-cvak!', 'Do chaluh!', 'Šplouch!'],
-        mlok: ['Šust-šust!', 'Do mechu!', 'Kap-kap!', 'K potůčku!'],
+        mlok: ['Šust-šust!', 'Po dešti!', 'Kap-kap!', 'K potůčku!'],
         strasna: ['Píp-trrr!', 'Hop-hop!', 'Na lístek!', 'Zářím!'],
         dvoubarva: ['Cvrk-cvrk!', 'Hop!', 'Pod list!', 'V pralese!'],
         barvirska: ['Krr-krr!', 'Hop-hop!', 'K tůňce!', 'Modrý skok!'],
