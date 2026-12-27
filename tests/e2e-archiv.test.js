@@ -388,6 +388,7 @@ test('Archiv denních her: kalendář, minulé dny všech her, XP se stropem a n
         await tab.click('[data-archiv-play="chain"]');
         await tab.waitForSelector('#chain-options [data-action="chain-choice"], #chain-result', { timeout: 90000 });
         assert.match(await tab.textContent('#app-content'), /Archiv · 22\. 12\./);
+        assert.match(await tab.innerText('#app-header'), /Archiv · 22\. 12\./i, 'den z archivu je vidět v hlavičce po celou hru');
         let tried = false;
         for (let i = 0; i < 40 && !(await tab.$('#chain-result')); i++) {
             // I přetržený řetěz z archivu jde dohrát nanečisto (chyba už nic nepřetrhne), teprve potom výsledek

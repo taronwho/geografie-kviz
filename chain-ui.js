@@ -247,7 +247,7 @@
         };
         const playHtml = (view) => `
             <div id="chain-screen" data-chain-phase="${esc(view.phase)}" data-chain-k="${view.ask ? view.ask.k : ''}" ${view.trial ? ' data-chain-trial' : ''} class="ret-hra${view.trial ? ' ret-hra-zkus' : ''} bg-slate-50 dark:bg-slate-900">
-                <h1 class="sr-only">${view.practice ? 'Cvičná řetězovka' : 'Řetězovka'}${view.trial ? ', dohrání nanečisto' : ''}</h1>
+                <h1 class="sr-only">${view.practice ? 'Cvičná řetězovka' : view.attempt.archive ? `Řetězovka, Archiv · ${esc(formatDay(view.attempt.day))}` : 'Řetězovka'}${view.trial ? ', dohrání nanečisto' : ''}</h1>
                 ${headHtml(view)}
                 ${cardHtml(view)}
                 <div id="chain-options" class="ret-moznosti">${optionsHtml(view)}</div>
