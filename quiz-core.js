@@ -4671,7 +4671,7 @@
     // shownMissing = fotka v otázce se nenačetla: když mezi možnostmi rozhoduje jen ona (topic.photoDecides: záměrně zaměnitelné útvary
     // v Geologii), ukáže se místo ní hned údaj, který téma vrátí; možnosti se nemění
     // daily = pravidla Kvízu dne a Dnešních otázek (denni-vyber.js rules, od jeho FROM; null = ostatní hry a dřívější dny): na otázku, u které
-    // daily.skip vrátí true, se položka nepřevede (hádací druhy), možnost se stejným krátkým popisem zůstane (choiceConflict sameText)
+    // daily.adjust vrátí null, se položka nepřevede (hádací druhy; desetiletí dostane možnosti ob jedno), možnost se stejným krátkým popisem zůstane (choiceConflict sameText)
     // a věta se jménem nesprávné možnosti se vynechá (buildQuestionTexts avoid)
     const composeRoundNow = ({ item, ctx, question, special = false, fetched, fallback = null, stableChoices = false, stableSwaps = false, shown = null, rng = Math.random,
         photoUrl = null, describeVisual = () => null, photoMasks = {}, textPhotos = new Set(), swaps = true, fixed = false, plain = false, unique = true, legacyChoices = false,
@@ -4732,9 +4732,10 @@
                 for (const roll of CONVERT_ROLLS) {
                     const seeded = createSeededRandom(`jednoznacne|${item.q}|${roll}`);
                     let first = true;
-                    const alt = topic.specialQuestion(item, ctx, () => { if (first) { first = false; return roll; } return seeded(); });
+                    const drawn = topic.specialQuestion(item, ctx, () => { if (first) { first = false; return roll; } return seeded(); });
+                    const alt = daily ? daily.adjust(drawn, item) : drawn;
                     const altShown = alt && topic.questionImage ? topic.questionImage(item, ctx, alt.type) : null;
-                    if (!alt || !alt.showName || (daily && daily.skip(alt)) || (altShown && altShown.file) !== (shown && shown.file)) continue;
+                    if (!alt || !alt.showName || (altShown && altShown.file) !== (shown && shown.file)) continue;
                     question = alt;
                     isSpecial = true;
                     converted = true;

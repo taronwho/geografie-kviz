@@ -18,14 +18,37 @@
     const APART = 30;
     // Když má téma v datech míň věcí ze seznamu (testy s vymyšlenými daty), platí dosavadní výběr
     const MIN_ITEMS = 20;
-    // Druhy otázek, které jsou i u známých věcí jen tip (podíl správných odpovědí hráčů 22–47 % ze čtyř možností): místo nich otázka na název.
+    // Druhy otázek, které jsou i u známých věcí většinou jen tip (podíl správných odpovědí hráčů 22–47 % ze čtyř možností): zůstanou jen
+    // u věcí, kde odpověď zná hodně lidí (ruční seznam scripts/denni-otazky.txt, KINDS: autor Krtečka, studio Lvího krále, město olympiády),
+    // jinak místo nich otázka na název. Autor obrazu, knihy a písně, režisér, architekt a vynálezce (author, director …) zůstávají vždy.
+    const GUESS_KINDS = new Set(['creator', 'studio', 'formula', 'style', 'host', 'founder', 'myth', 'group']);
     // Století jen od 18. (po roce 1700 správně 69 %, dřív 32 %)
-    const GUESS_KINDS = new Set(['decade', 'creator', 'studio', 'formula', 'style', 'host', 'founder', 'myth', 'group']);
     const MIN_CENTURY = 18;
-    const isGuess = (question) => {
-        if (GUESS_KINDS.has(question.type)) return true;
+    // Desetiletí (přání hráče 26. 12. 2026): možnosti nejdou po sobě, ale ob jedno (30., 50., 70. a 90. léta), takže stačí znát dobu zhruba.
+    // Nejstarší nabízené desetiletí podle kategorie, ať u televizního pořadu není 10. léta. Jiné kategorie (hurikány) se na desetiletí neptají.
+    const DECADE_STEP = 20;
+    const DECADE_SINCE = { filmy: 1920, animovane: 1920, komiksy: 1920, serialy: 1950, porady: 1950, vecernicky: 1950, elektronika: 1950, software: 1950, rakety: 1940,
+        letadla: 1900, auta: 1900, firmy: 1900, vynalezy: 1900 };
+    const decadeLabel = (decade) => (decade >= 1910 && decade < 2000 ? `${decade % 100}. léta` : `${decade}. léta`);
+    const spacedDecades = (question, item, day) => {
+        const correct = (question.choices || []).find(choice => choice.correct);
+        const decade = correct ? Number(String(correct.id).replace('desetileti-', '')) : NaN;
+        const since = DECADE_SINCE[item.c];
+        if (!since || !(decade >= since) || (Zname && Zname.NO_DECADE.has(item.q))) return null;
+        const last = Math.floor(Number(day.slice(0, 4)) / 10) * 10;
+        const starts = [3, 2, 1, 0].map(back => decade - back * DECADE_STEP).filter(start => start >= since && start + 3 * DECADE_STEP <= last);
+        if (!starts.length) return null;
+        // Vlastní semínko: losování otázky (rng) zůstane stejné jako u ostatních druhů
+        const start = starts[Math.floor(core.createSeededRandom(`desetileti|${item.q}|${day}`)() * starts.length)];
+        return { ...question, choices: [0, 1, 2, 3].map(index => start + index * DECADE_STEP).map(other => (other === decade ? correct : { id: `desetileti-${other}`, label: decadeLabel(other), correct: false })) };
+    };
+    // Otázka tak, jak ji od FROM smí dostat hráč, nebo null (= zeptat se na název)
+    const adjust = (question, item, day) => {
+        if (!question) return null;
+        if (question.type === 'decade') return spacedDecades(question, item, day);
+        if (GUESS_KINDS.has(question.type)) return Zname && Zname.KINDS[question.type] && Zname.KINDS[question.type].has(item.q) ? question : null;
         const correct = question.type === 'century' ? (question.choices || []).find(choice => choice.correct) : null;
-        return Boolean(correct) && !(Number(String(correct.id).replace('stoleti-', '')) >= MIN_CENTURY);
+        return correct && !(Number(String(correct.id).replace('stoleti-', '')) >= MIN_CENTURY) ? null : question;
     };
     // Časové souvislosti jen se vztahy, které jde odhadnout z doby, kdy lidé žili (time-questions.js plan, types)
     const TIME_TYPES = ['meet', 'nomeet', 'born', 'order'];
@@ -39,13 +62,12 @@
     // Známé položky tématu, na které se dá ptát
     const knownItems = (topic, items) => (items || []).filter(item => item && item.q && !item.nq && levelOf(topic, item.q) > 0);
 
-    // Pravidla sestavení otázky dne (quiz-core.js composeRound daily): od FROM bez hádacích druhů, dřív a v jiných hrách nic
-    const RULES = { skip: isGuess };
-    const rules = (day) => (applies(day) ? RULES : null);
-    // Zvláštní druh otázky tématu, jak ho losuje samo téma (ve kterém státě, kdo je autor); od FROM bez hádacích druhů (null = otázka na název)
+    // Pravidla sestavení otázky dne (quiz-core.js composeRound daily): od FROM druhy otázek podle adjust, dřív a v jiných hrách nic
+    const rules = (day) => (applies(day) ? { adjust: (question, item) => adjust(question, item, day) } : null);
+    // Zvláštní druh otázky tématu, jak ho losuje samo téma (ve kterém státě, kdo je autor); od FROM podle adjust (null = otázka na název)
     const specialQuestion = (item, ctx, rng, day = '') => {
         const special = ctx.topic.specialQuestion ? ctx.topic.specialQuestion(item, ctx, rng) : null;
-        return special && applies(day) && isGuess(special) ? null : special;
+        return applies(day) ? adjust(special, item, day) : special;
     };
 
     // --- Střídání bez opakování ---
@@ -154,5 +176,5 @@
     // Obtížnost známých položek pro náhradní výběr (daily-quiz-druhy.js): Map Q-id → 0 (zná skoro každý) nebo 1; null = dosavadní třetiny
     const tiersOf = (topic, items) => (poolsOf(topic, items) ? memo(items, `tiers|${topic}`, () => new Map(knownItems(topic, items).map(item => [item.q, levelOf(topic, item.q) - 1]))) : null);
 
-    return { FROM, QUIZ_TIERS, APART, MIN_ITEMS, GUESS_KINDS, TIME_TYPES, applies, levelOf, knownItems, rules, isGuess, specialQuestion, dailyPick, quizSchedule, quizAround, nthOrder, tiersOf };
+    return { FROM, QUIZ_TIERS, APART, MIN_ITEMS, GUESS_KINDS, DECADE_STEP, TIME_TYPES, applies, levelOf, knownItems, rules, adjust, specialQuestion, dailyPick, quizSchedule, quizAround, nthOrder, tiersOf };
 });
