@@ -237,7 +237,7 @@ test('Vědění: účinek jen při zahrání v tahu se správnou odpovědí', ()
     }
 });
 
-test('vlastní dospívající a dospělý +1 výdrž, hvězdičky talentu, mládě a půjčená karta v základní síle', () => {
+test('karta z doby před výchovou: vlastní dospívající a dospělý +1 výdrž, hvězdičky talentu, mládě a půjčená karta v základní síle', () => {
     const S = K.SPECIES.sycek;
     assert.deepEqual(D.creatureStats({ id: 'sycek' }), { c: S.c, a: S.a, h: S.h });
     assert.deepEqual(D.creatureStats({ id: 'sycek', own: true, st: 1 }), { c: S.c, a: S.a, h: S.h + 1 });

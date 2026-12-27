@@ -77,6 +77,8 @@
     const Partak = typeof module === 'object' && module.exports ? require('./nest-partak.js') : root.MudrlantNestPartak;
     // Pouto dospělého parťáka: roste za hraní, nejvýš jednou za 7 dní (nest-pouto.js, docs/sovicka/85-karetni-duel.md 85.21)
     const Pouto = typeof module === 'object' && module.exports ? require('./nest-pouto.js') : root.MudrlantNestPouto;
+    // Výchova: jídlo dělá tělo a hraní schopnost do Karetního duelu (nest-vychova.js, docs/sovicka/135-vychova-a-predmety.md)
+    const Vychova = typeof module === 'object' && module.exports ? require('./nest-vychova.js') : root.MudrlantNestVychova;
     // Nátěr realistického vejce: obrys druhu zůstává, mění se barva a vzor (nest-nater.js)
     const Nater = typeof module === 'object' && module.exports ? require('./nest-nater.js') : root.MudrlantNestNater;
     // Vejce, které potřebuje trpělivost: volba před líhnutím (nest-zrani.js, oddíl 120)
@@ -1147,6 +1149,8 @@
         cleanStrazce(raw, out);
         // Oddíl 85.21: pp = Pouto parťáka, jiskry na rozpracované pírko a pírka navíc (nest-pouto.js cleanPouto)
         cleanPouto(raw, out);
+        // Oddíl 135: vc = dny jídla a hraček, vy = ustálená výchova (nest-vychova.js cleanVychova)
+        cleanVychova(raw, out);
         return out;
     };
     const cleanCounts = (raw, max = 1e6) => {
@@ -2155,6 +2159,8 @@
         // Den péče (oddíl 23): první péče dne se počítá do Pouta
         const firstCare = !Object.entries(c.done).some(([n, day]) => has(NEEDS, n) && day === today);
         c.done[need] = today;
+        // Oddíl 135: jídlo a hračka tvora učí (taught = { t } nebo { s }, null = nic)
+        const taught = noteVychova(c, need, itemId, today);
         // Barevný pamlsek: den se počítá do barvy jen super vzácnému tvorovi od mláděte po dospívajícího, nejvýš jeden za den
         const treat = Boolean(itemId && treatWorks(itemId, c.sp) && TREAT_PHASES.includes(phaseOf(c)) && !(c.tr && c.tr[today]));
         if (treat) c.tr = { ...(c.tr || {}), [today]: itemId };
@@ -2171,7 +2177,7 @@
         const list = checklist(state, c, today);
         const mats = list.total && list.done === list.total ? careMats(state, today) : null;
         const after = settle(state, today, now);
-        return { state: after.state, ok: true, grew, events: after.events, treat, fav, found, mats };
+        return { state: after.state, ok: true, grew, events: after.events, treat, fav, found, mats, taught };
     };
     const cure = (input, today, itemId, now = Date.now(), place = 'nest') => {
         const state = clone(input);
@@ -3048,6 +3054,8 @@
         mergeStrazce(x, y, out);
         // Oddíl 85.21: Pouto parťáka, sjednocené jiskry po posledním pírku (nest-pouto.js mergePouto)
         mergePouto(x, y, out);
+        // Oddíl 135: výchova, sjednocené dny a ustálené tělo a schopnost (nest-vychova.js mergeVychova)
+        mergeVychova(x, y, out);
         return out;
     };
     const merge = (left, right, today = '', now = Date.now()) => {
@@ -3254,6 +3262,7 @@
             // Proměna (oddíl 26): směrem nahoru se ukáže z poslední viděné fáze, dolů nic
             c.ps = Math.min(c.ps || p, p);
         }
+        reopenVychova(c);
         c.got = minDay(c.got, c.hatched || c.got);
         return devDone(state, today, now);
     };
@@ -3316,6 +3325,7 @@
             if (c.sk) c.sk = Object.fromEntries(Object.entries(c.sk).map(([day, v]) => [shift(day), v]));
             if (c.skd) c.skd = shift(c.skd);
             shiftPouto(c, shift);
+            shiftVychova(c, shift);
             // Oddíl 41: zvykání na nové jméno běží s posunutým časem
             if (c.nz) c.nz = { ...c.nz, d: shift(c.nz.d) };
         }
@@ -4142,6 +4152,10 @@
         guardianId: (...args) => guardianId(...args), isAdult, isMasc, NEEDS, POUTO_CARE, TALENT_EVERY, TALENTS, talentStars,
         traitProgress, traitsOf
     });
+    // Oddíl 135: výchova z jídla a hraček (nest-vychova.js)
+    const { chooseVychova, cleanVychova, duelVychova, itemTeaches, mergeVychova, noteVychova, reopenVychova, settleVychova, shiftVychova, vychovaOf, vychovaWaiting, vychovaWaits } = Vychova.create({
+        clone, fail, growOf, growth, isDay, isObject, persOf, phaseOf
+    });
     // Pouto dospělého parťáka (oddíl 85.21, nest-pouto.js): jiskra za hraní nejvýš jednou za 7 dní, pírka i přes strop součtu
     const { PARTNER_FROM, cleanPouto, mergePouto, poutoExtra, poutoNext, poutoProgress, settlePouto, shiftPouto } = Pouto.create({
         addDays, dayNum, has, isAdult, isDay, isObject, maxDay, num, PERS_TRAIT, persOf, ROLE_SPARK_DAYS, SPARK_COST, sparkCounts, TALENTS, talentStars,
@@ -4373,6 +4387,7 @@
         }
         settleRoleSparks(state, today);
         settlePouto(state, today, events);
+        settleVychova(state, today, events);
         for (const [id, c] of Object.entries(state.c)) {
             if (!c.hatched || c.w === 'memory') continue;
             settleObory(state, id, c, events);
@@ -4806,6 +4821,8 @@
         // Oddíl 23: schopnosti
         TRAITS, TRAIT_INFO, POUTO_EVERY, POUTO_CARE, sparkLetters, poutoDay, SPARK_COST, TRAIT_MAX, TRAITS_CAP, ROLE_SPARK_DAYS, PERS_TRAIT, ACT_POINTS, ACT_KEEP, sparkTrait, actScores, sparkCounts, traitsOf, traitsFrom, traitProgress, todaySpark,
         PARTNER_FROM, poutoExtra, poutoNext,
+        // Oddíl 135: výchova
+        FOOD_BODY: Vychova.FOOD_BODY, TOY_SKILL: Vychova.TOY_SKILL, BODY_INFO: Vychova.BODY_INFO, SKILL_INFO: Vychova.SKILL_INFO, chooseVychova, duelVychova, itemTeaches, vychovaOf, vychovaWaiting, vychovaWaits,
         TOPIC_NAMES, TOPIC_IDS, OBOR_LEVELS, SLOT3_DROPS, oboryOf, slotsOf, oborLevel, dropsTotal, nextObor, LEARN_DROP_CHANCE,
         partnerId, guardianId, setHelper, validHelper, HINT_PLACES, HINT_LIMITS, hintAllowed, hintInfo, useHint,
         TALENTS, TALENT_EVERY, talentOf, talentStars, lastTalent, TALENT_FROM, talentNext, talentLine, rhythmText, talentView, careToday, SIGNS, SIGN_IDS, signOf, signFor, isFullMoon, fullMoonAt, fullMoonNear, pragueDayOf, isHolidayDay,

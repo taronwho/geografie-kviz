@@ -219,6 +219,7 @@ ale ukázala, že každý bod navíc je v kartách hodně znát, když jsou hrá
 Rozhodnuto (85.0 bod 1): střední náskok, férovost drží párování podle skryté úrovně (85.19). Síla vlastního tvora vychází jen z věcí,
 které hráč už má a vidí:
 
+- **Od 27. 12. 2026 dává sílu výchova, ne hvězdičky z Pouta** (oddíl 136). Následující bod platí jen pro hry rozehrané předtím.
 - **Talent podle Pouta:** vlastní tvor má hvězdičky talentu jako v Hnízdě (`talentStars`: Pouto 1–2 ★, 3–4 ★★, 5 ★★★), schopnost
   v duelu je s víc hvězdičkami silnější (třeba ★ „Vědění: dober kartu“, ★★ „Vědění: dober kartu, je-li to tvor, stojí o 1 méně“,
   ★★★ „Vědění: dober 2 karty“). Půjčená karta, karta ze Sbírky a mladý tvor mají ★.
@@ -1432,7 +1433,7 @@ Události pro animace podle 85.12 (`death` = tvor se vrací domů, `return` = zp
 
 **Jak engine čte nejasná místa návrhu** (každé jde změnit konstantou v `RULES` nebo daty karty, rozhodnutí uživatele níž):
 
-- Hvězdičky talentu: ★★ „Vědění: +1 výdrž“, ★★★ „Vědění: +2 výdrže“ ke schopnosti druhu (`RULES.STARS`). Změřeno: ★★ asi
+- Hvězdičky talentu (od oddílu 136 jen u karet ze starších her): ★★ „Vědění: +1 výdrž“, ★★★ „Vědění: +2 výdrže“ ke schopnosti druhu (`RULES.STARS`). Změřeno: ★★ asi
   0,6 bodu, ★★★ asi 1,1 bodu síly (1 bod = +1 výdrž vlastního tvora, asi 3 % výhry), takže váhy 85.19 sedí. Stálé +1 útok za ★★
   by bylo asi 1,5 bodu a +1 útok a +1 výdrž za ★★★ asi 2,2 bodu.
 - Ceny dalších karet (85.16 je neměla): Pomůcky Rybička 1, Dečka 2, Lékárnička 2, Lampička 1, Vitamíny 1, Paprička 1, Šišky 1,
@@ -1587,7 +1588,7 @@ zahodí, příprava balíčku zůstane.
 | `duel-odmeny.js` | `MudrlantDuelOdmeny` | odměny za hru: kolik XP, denní strop, každá hra jen jednou, bez DOMu (85.35) |
 | `duel-odmeny-ui.js` | `MudrlantDuelOdmenyUi` | pás s odměnou v okně výsledku, čísla před hrou, náhled (85.35) |
 | `duel-texty.js` | `MudrlantDuelTexty` | všechny věty na kartách podle čísel z katalogu: krátký text, detail v blocích, slova a jejich tvary (85.31) |
-| `duel-navod-ui.js` | `MudrlantDuelNavod` | návod Jak se hraje, dvanáct stránek po obrázcích (85.31) |
+| `duel-navod-ui.js` | `MudrlantDuelNavod` | návod Jak se hraje, třináct stránek po obrázcích (85.31) |
 | `duel-hrdina-ui.js` | `MudrlantDuelHrdina` | okno Tvůj hrdina a tři řádky Co hrdina ovlivňuje pro okno, hru i návod (85.38) |
 | `duel-lekce.js` | `MudrlantDuelLekce` | hrané lekce Základy a Taktika: připravené hry, kroky, tahy soupeře a otázky, bez DOMu (85.24) |
 | `duel-lekce-ui.js` | `MudrlantDuelLekceUi` | vrstva lekce: ztlumení, zlatý rámeček, bublina, konec lekce a nabídka Taktiky (85.24) |
@@ -1848,7 +1849,7 @@ Nad tvorem stojí „−2 výdrže“ a pod tím „jed vzal i zbylých 5“, z�
 Ptakopysk porazil Ježuru.“ Když by tvor padl i bez jedu, o jedu se nemluví. Karty Ptakopyska, Tarantule, Nágy a Wyverny říkají „Je
 jedovatý: tvor, kterému v boji ubere výdrž, je hned poražený.“
 
-**Návod Jak se hraje** (`duel-navod-ui.js`): dvanáct stránek, na každé velký obrázek ze hry a nejvýš tři krátké věty.
+**Návod Jak se hraje** (`duel-navod-ui.js`): třináct stránek, na každé velký obrázek ze hry a nejvýš tři krátké věty.
 
 | Stránka | Co se hráč dozví |
 |---|---|
@@ -1861,6 +1862,7 @@ jedovatý: tvor, kterému v boji ubere výdrž, je hned poražený.“
 | Další karty | Pomůcka, Prostředí a Lest, každá s jednou kartou jako příkladem, a Vejce: kdy se vylíhne a že ho jde rozbít |
 | Na co si dát pozor | co hráče překvapí: plná ruka, prázdný balíček, rozbité vejce a podobně (85.46) |
 | Kdo je na koho silnější | šest skupin podle `GROUPS[].prey` |
+| Tvoji tvorové z Hnízda | posílený útok a výdrž a čtyři naučené schopnosti (oddíl 136) |
 | Tvůj hrdina | portrét hráčova hrdiny, co hrdina ovlivňuje (stejné tři řádky jako v 85.38), kdo jím smí být |
 | Co znamenají ikony | rada hrdiny a všechny ikony ze hry, jediná stránka, která se posouvá |
 
