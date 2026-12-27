@@ -79,7 +79,7 @@ slovo|2|Čím láká Bob Bobka z postele, když se mu nechce vstávat?|Ranní ro
 rada|2|Seřaď od nejstaršího|Večerníčky podle začátku vysílání|O loupežníku Rumcajsovi=1967|Krkonošské pohádky=1974|Příběhy včelích medvídků=1984|Krysáci=2008
 
 ## komiks | Komiksoví hrdinové
-nazev 3: Garfield; Asterix; Lucky Luke; Želvy Ninja; Batman; X-Men
+nazev 3: Garfield; Asterix; Lucky Luke; Želvy Ninja; Batman
 creator: Šmoulové; Čtyřlístek; Rychlé šípy; Hulk
 kdo|1|Kdo se skrývá za Supermanem, když si nasadí brýle?|Clark Kent|Bruce Wayne|Peter Parker|Tony Stark|Pracuje jako novinář ve městě Metropolis. Bruce Wayne je Batman a Peter Parker Spider-Man.|Superman|Povoláním je novinář.
 kde|1|Ve kterém městě bojuje se zločinem Batman?|V Gothamu|V Metropolisu|V New Yorku|Ve Springfieldu|Když ho policie potřebuje, rozsvítí na nebi znak netopýra.|Batman|Název města začíná na G.
