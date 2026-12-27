@@ -10,6 +10,7 @@ const http = require('node:http');
 const path = require('node:path');
 const nav = require('./nav.js');
 const Nest = require('../nest.js');
+const OTAZKY = require('../nest-uceni-otazky.js').all();
 
 let chromium = null;
 try { ({ chromium } = require('playwright')); } catch (e) {}
@@ -145,19 +146,21 @@ test('Hnízdo oddíly 26 a 47: učení v Sovím lese jako Moudrost', { skip: !ch
         // Klepnutí na sovu rovnou otevře její profil s Moudrostí
         await tab.waitForSelector('#dialog-overlay [data-owl-wisdom="4"]');
         await tab.click('#dialog-overlay [data-owl-learn]');
-        await tab.waitForSelector('#dialog-overlay [data-learn-choice]', { timeout: 45000 });
-        let learned = false;
-        for (let i = 0; i < 30 && !learned; i++) {
-            const n = await tab.$$eval('#dialog-overlay [data-learn-choice]', els => els.length);
-            await tab.click(`#dialog-overlay [data-learn-choice="${i % n}"]`);
-            await tab.waitForSelector('#dialog-overlay [data-learn-done], #dialog-overlay [data-learn-miss]');
-            if (await tab.$('#dialog-overlay [data-learn-done]')) learned = true;
-            else {
-                await tab.click('#dialog-overlay [data-learn-next]');
-                await tab.waitForSelector('#dialog-overlay [data-learn-choice]:not([disabled])', { timeout: 45000 });
-            }
-        }
-        assert.ok(learned, 'správná odpověď');
+        // Otázka je v okně hned (vlastní sada nest-uceni-otazky.js, oddíl 128): špatná odpověď = jiná otázka, správná = kousek pírka
+        const asked = () => tab.textContent('#dialog-overlay [data-learn-q]');
+        const answer = async (right) => {
+            const item = OTAZKY.find(one => one.q === asking);
+            const labels = await tab.$$eval('#dialog-overlay [data-learn-choice]', els => els.map(el => el.textContent.trim()));
+            await tab.click(`#dialog-overlay [data-learn-choice="${labels.findIndex(label => (label === item.choices[0]) === right)}"]`);
+            await tab.waitForSelector(right ? '#dialog-overlay [data-learn-done]' : '#dialog-overlay [data-learn-miss]');
+        };
+        let asking = await asked();
+        await answer(false);
+        await tab.click('#dialog-overlay [data-learn-next]');
+        await tab.waitForSelector('#dialog-overlay [data-learn-choice]:not([disabled])');
+        assert.notEqual(await asked(), asking, 'jiná otázka');
+        asking = await asked();
+        await answer(true);
         await tab.waitForSelector('#dialog-overlay [data-learn-wisdom="4"]');
         assert.match(await tab.textContent('#dialog-overlay [data-learn-wisdom]'), /Moudrost roste\. Ještě 1 správná odpověď do dalšího pírka\./);
         await assertFits(tab, 'učení v lese po odpovědi');

@@ -220,7 +220,7 @@
                 ${ready || ro ? '' : `<p data-owl-learn-done class="hn-ink-2 text-[11.5px] font-semibold leading-snug">Dnes už ${esc(fem(c, 'se učila', 'se učil'))}. Další otázka zítra.</p>`}
             </div>${ready ? '<span class="hn-learn-choice flex shrink-0 items-center gap-1 rounded-xl px-2.5 py-1.5 text-[12.5px] font-black"><i data-lucide="graduation-cap" class="h-3.5 w-3.5"></i>Učit se</span>' : ''}</div>`;
         const wisdom = !w ? '' : ready
-            ? `<button type="button" data-owl-wisdom="${w.m}" data-owl-learn aria-label="${esc(`Moudrost ${w.m} z 5. Učit se: otázka z kvízu`)}" class="block w-full border-b border-black/5 text-left active:scale-[0.99] dark:border-white/10">${wisRow}</button>`
+            ? `<button type="button" data-owl-wisdom="${w.m}" data-owl-learn aria-label="${esc(`Moudrost ${w.m} z 5. Učit se: jedna otázka`)}" class="block w-full border-b border-black/5 text-left active:scale-[0.99] dark:border-white/10">${wisRow}</button>`
             : `<div data-owl-wisdom="${w.m}" class="border-b border-black/5 dark:border-white/10">${wisRow}</div>`;
         // Barva: dospělý pravdivou větu o své formě (nebo pohádkové barvě), mladší nápovědu, kam barva míří
         const color = !info ? '' : info.col ? (info.fact ? ` <span data-nest-form-fact>${esc(info.fact)}</span>` : '') : ` <span data-nest-color-hint="${esc(info.lean || '')}">${esc(info.text)}</span>`;

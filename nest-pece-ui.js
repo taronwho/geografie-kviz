@@ -11,14 +11,14 @@
     'use strict';
     // Oddíl 47: zprávy o strážci (zahnal parazity, pohrál si s mládětem, nová dovednost; nest-strazce-ui.js)
     const StrazceUi = typeof module === 'object' && module.exports ? require('./nest-strazce-ui.js') : root.MudrlantNestStrazceUi;
-    // Učení: pokusy o otázku z kvízu, paměť položených otázek a záložní otázky (nest-uceni-ui.js)
+    // Učení: výběr otázky z vlastní sady a paměť položených otázek (nest-uceni-ui.js, nest-uceni-otazky.js, oddíl 128)
     const UceniUi = typeof module === 'object' && module.exports ? require('./nest-uceni-ui.js') : root.MudrlantNestUceniUi;
     // Okna událostí po návratu: co se stalo, po sobě a v jednom přehledu (nest-udalosti-ui.js)
     const UdalostiUi = typeof module === 'object' && module.exports ? require('./nest-udalosti-ui.js') : root.MudrlantNestUdalostiUi;
     const create = (ctx) => {
         const {
             adultWord, ART, BTN, BTN_SOFT, calm, cap, CARE_FX, deps, dialog, esc, EXTRA_FX, EXTRA_TAB, feather, fem, here, hereId, img, kindWord,
-            learnFromQuiz, load, neporadek, Nest, now, openSit, plural, root, save, say, Skills, sound, TalentUi, thumb, toast, today, useBoost, open, openReveal, render, revealCards
+            load, neporadek, Nest, now, openSit, plural, root, save, say, Skills, sound, TalentUi, thumb, toast, today, useBoost, open, openReveal, render, revealCards
         } = ctx;
         // Barva se ustálila (dospělý super vzácný tvor): věta do okna Dospělost
         const colorNews = (c) => {
@@ -292,26 +292,13 @@
                 : `${name} je v teple. ${itemId === 'sala' ? 'Šála zůstává na další mrazivé dny.' : 'Dečka hřeje.'}`;
             deps.showToast(text);
         };
-        // Učení (oddíl 22): otázka z kvízu (deps.question, stejná příprava jako Jednohubka), bez sítě záložní otázka z nest.js.
+        // Učení (oddíly 22 a 128): vlastní otázka ze sady nest-uceni-otazky.js, okno se otevře rovnou s ní (bez sítě, bez čekání).
         // Správně = potřeba splněná, tvor si větu zapamatuje (Nest.learn) a občas ji řekne v bublině; špatně = bez trestu, jiná otázka.
-        let learnTries = 0;
-        let learnSeq = 0;
-        // Otázka z kvízu: až UceniUi.TRIES pokusů, dohromady nejvýš UceniUi.QUESTION_WAIT (jinak, bez sítě či bez vhodné věty záložní
-        // otázka, ať tvor nečeká). Položky z kvízu i záložní otázky si pamatuje úložiště (UceniUi.MEMORY_KEY), tvor doma i sovy v lese
-        // berou z jedné paměti, takže se nic brzy neopakuje ani po restartu
-        const nextQuestion = async () => {
-            const online = typeof navigator === 'undefined' || navigator.onLine !== false;
-            const memory = UceniUi.readMemory(deps.readJson);
-            if (deps.question && online) {
-                const seen = new Set(memory.ids);
-                const { q } = await UceniUi.fromQuiz(deps.question, seen);
-                deps.writeJson(UceniUi.MEMORY_KEY, UceniUi.remember(memory, seen));
-                if (q) return q;
-            }
-            const state = load();
-            const next = UceniUi.fallback(UceniUi.readMemory(deps.readJson), state.seed || 'uceni', today(), learnTries++);
-            deps.writeJson(UceniUi.MEMORY_KEY, next.memory);
-            return { ...next.q, text: '' };
+        // Položené otázky si pamatuje úložiště (UceniUi.MEMORY_KEY), tvor doma i sovy v lese berou z jedné paměti
+        const nextQuestion = (sp) => {
+            const { q, memory } = UceniUi.next(UceniUi.readMemory(deps.readJson), sp);
+            deps.writeJson(UceniUi.MEMORY_KEY, memory);
+            return q;
         };
         // K čemu otázka je (oddíl 22): jedna krátká věta pod otázkou, jen než hráč odpoví. Mládě doma dostane peříčka (Nest.EXTRA_NEEDS),
         // dospělý v lese jen Moudrost a větu
@@ -328,7 +315,6 @@
             return `
                 <p class="hn-ink-2 text-[12.5px] font-bold leading-snug">${esc(`${who} se chce něco naučit. Pomůžeš ${fem(v && v.c, 'jí', 'mu')}?`)}</p>
                 <p data-learn-q class="text-[15px] font-black leading-snug text-slate-800 dark:text-slate-100">${esc(q.title)}</p>
-                ${q.text ? `<p class="hyphens-auto text-[12.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300" lang="cs">${esc(q.text)}</p>` : ''}
                 ${answered ? '' : `<p data-learn-reward class="hn-ink-2 flex items-center gap-1.5 text-[11.5px] font-bold leading-tight"><i data-lucide="sparkles" class="h-3.5 w-3.5 shrink-0"></i><span class="min-w-0 flex-1">${esc(rewardLine(forest))}</span></p>`}
                 <div class="flex flex-col gap-1.5">${q.choices.map(choice).join('')}</div>
                 ${!answered ? '' : right
@@ -344,22 +330,21 @@
             if (forestId) {
                 if (!v || !Nest.wisdomReady(state, forestId, today())) { deps.showToast('Na dnes už hotovo. Další otázka zítra.'); return; }
             } else if (!v || !v.extras.some(extra => extra.id === 'uceni' && !extra.today)) { deps.showToast('Na dnes už hotovo. Další otázka za pár dní.'); return; }
-            const seq = ++learnSeq;
-            let q = null;
-            const overlay = dialog('Učení', `<div data-nest-learn class="flex flex-col gap-2.5"><p class="hn-ink-2 flex items-center gap-2 py-6 text-[13px] font-bold"><i data-lucide="loader" class="h-5 w-5 motion-safe:animate-spin"></i>Mudrlant chystá otázku</p></div>`, (event) => {
+            const body = (picked = -1) => learnBody(q, Nest.creatureView(load(), who(), today()), picked, Boolean(forestId));
+            let q = nextQuestion(v.c.sp);
+            const overlay = dialog('Učení', `<div data-nest-learn class="flex flex-col gap-2.5">${body()}</div>`, (event) => {
                 const box = overlay && overlay.querySelector('[data-nest-learn]');
-                if (!box || !q) return;
+                if (!box) return;
+                if (event.target.closest('[data-learn-next]')) { q = nextQuestion(v.c.sp); box.innerHTML = body(); deps.renderIcons(box); return; }
                 const pick = event.target.closest('[data-learn-choice]');
-                if (event.target.closest('[data-learn-next]')) { load_(); return; }
                 if (!pick) return;
                 const index = Number(pick.dataset.learnChoice);
-                const fresh = Nest.creatureView(load(), who(), today());
-                box.innerHTML = learnBody(q, fresh, index, Boolean(forestId));
+                box.innerHTML = body(index);
                 deps.renderIcons(box);
                 if (!q.choices[index].correct) { sound('nestPet'); return; }
                 const before = load();
                 if (forestId) {
-                    const result = Nest.learnWisdom(before, forestId, today(), q.fact, now(), q.topic || '');
+                    const result = Nest.learnWisdom(before, forestId, today(), q.fact, now(), q.topic);
                     if (!result.ok) { deps.showToast(result.reason); return; }
                     save(result.state);
                     sound('nest');
@@ -381,7 +366,7 @@
                     if (ctx.view === 'forest') render();
                     return;
                 }
-                const result = Nest.learn(before, today(), q.fact, now(), here());
+                const result = Nest.learn(before, today(), q.fact, now(), here(), q.topic);
                 if (!result.ok) { deps.showToast(result.reason); return; }
                 save(result.state);
                 sound('nest');
@@ -393,19 +378,6 @@
                 flyFeathers(Nest.balance(result.state).feathers - Nest.balance(before).feathers);
                 sayLater(q.fact, 1600);
             });
-            // Otázka se načte do už otevřeného okna (Jednohubka čeká na Wikipedii); zavřené okno se nepřepisuje
-            const load_ = async () => {
-                const box = overlay && overlay.querySelector('[data-nest-learn]');
-                if (box) { box.innerHTML = '<p class="hn-ink-2 flex items-center gap-2 py-6 text-[13px] font-bold"><i data-lucide="loader" class="h-5 w-5 motion-safe:animate-spin"></i>Mudrlant chystá otázku</p>'; deps.renderIcons(box); }
-                q = null;
-                const next = await nextQuestion();
-                const target = overlay && overlay.isConnected && overlay.querySelector('[data-nest-learn]');
-                if (!target || seq !== learnSeq) return;
-                q = next;
-                target.innerHTML = learnBody(q, Nest.creatureView(load(), who(), today()), -1, Boolean(forestId));
-                deps.renderIcons(target);
-            };
-            load_();
         };
         // Bublina s naučenou větou nad tvorem (6,5 s, delší věta déle, jen prolnutí); při otevření Hnízda občas (SAY_CHANCE) a hned po naučení
         const SAY_CHANCE = 0.35;
