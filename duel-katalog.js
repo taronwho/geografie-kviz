@@ -136,7 +136,7 @@
         svine: { name: 'Svine se' }
     };
 
-    // --- 111 druhů (85.25, užovka, varan a ježura 85.26, čtyři sovy ze světa oddíl 91, osm běžných ptáků oddíl 92, havran, krkavec, kareta a chobotnice 85.25, čtyři dinosauři, kapr koi a krevetka oddíl 148). Texty pro hráče jsou v duel-texty.js, role = co druh v balíčku dělá ---
+    // --- 111 druhů (85.25, užovka, varan a ježura 85.26, čtyři sovy ze světa oddíl 91, osm běžných ptáků oddíl 92, havran, krkavec, kareta a chobotnice 85.25, čtyři dinosauři, kapr koi a krevetka oddíl 150). Texty pro hráče jsou v duel-texty.js, role = co druh v balíčku dělá ---
     // ab: vedeni (Vědění při zahrání v tahu se správnou odpovědí: atk, hp, draw, heroHp), hunt (lov druhu: +1 útok proti skupině),
     // preyTo (kdo má navíc +1 proti němu), play (při příchodu: dmg + dmgVs, dmgAll, teamAtk + teamG, reveal, token, buffOther,
     // healTeam, manaNow, entangle, bounce), aura (ostatní tvorové skupiny +hp), end (na konci tahu: healOther, grow, healFull, pingAll,
@@ -205,7 +205,7 @@
         slepice: { g: 'ptak', t: 'S', c: 3, a: 2, h: 4, kw: [], ab: { end: { chick: 2 } }, role: 'plodí malé tvory' },
         pstros: { g: 'ptak', t: 'S', c: 5, a: 2, h: 5, kw: ['rychly'], ab: { kick: 2 }, role: 'rychlý ničitel tvorů' },
         hyl: { g: 'ptak', t: 'S', c: 3, a: 2, h: 5, kw: [], ab: { vedeni: { heroHp: 3 } }, role: 'léčí hrdinu za vědění' },
-        // Plazi, obojživelníci a ryby (ryby jsou kapr koi a mořský koník, oddíl 148)
+        // Plazi, obojživelníci a ryby (ryby jsou kapr koi a mořský koník, oddíl 150)
         chameleon: { g: 'plaz', t: 'V', c: 2, a: 2, h: 4, kw: ['skryty', 'restealth'], ab: { hunt: ['bezob'] }, role: 'opakovaně skrytý' },
         jesterka: { g: 'plaz', t: 'V', c: 2, a: 1, h: 1, kw: ['ocas'], ab: { start: { atkUp: 1, max: 4 }, hunt: ['bezob'] }, role: 'roste do síly' },
         uzovka: { g: 'plaz', t: 'V', c: 3, a: 2, h: 5, kw: ['prelet', 'skrceni'], ab: {}, role: 'zastaví útočníka i za Hlídkou' },

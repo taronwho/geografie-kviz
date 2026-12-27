@@ -102,7 +102,7 @@
         barvirska: { z: 'XS', g: 'G', d: 'asi 3 mm', n: '4 až 10 vajec', i: 'asi 14 až 18 dní', t: 'Křišťálová rosolovitá kapka s tmavým modročerným zárodkem. Leží schovaná na vlhkém listu.' },
         trojbarva: { z: 'XS', g: 'G', d: 'asi 2 až 2,5 mm', n: '15 až 30 vajec', i: 'asi 12 až 14 dní', t: 'Průsvitný rosolovitý obal s tmavě vínovým zárodkem. Sameček pak čerstvé pulce odnese do tůňky.' },
         rohatka: { z: 'XS', g: 'G', d: 'asi 2 až 3 mm', n: '300 až 800 vajec', i: 'asi 3 až 5 dní', t: 'Čirá rosolovitá kulička s hnědozeleným jádrem. Leží v klidné lesní tůňce mezi listím.' },
-        // Pod vodou (zdroje v docs/sovicka/148-ryba-kreveta-dinosauri.md)
+        // Pod vodou (zdroje v docs/sovicka/150-ryba-kreveta-dinosauri.md)
         koi: { z: 'XS', g: 'G', d: 'asi 1,5 mm', n: 'až stovky tisíc jiker', i: 'asi 3 až 5 dní', t: 'Průsvitná kulatá jikra. Je lepkavá a drží přilepená na vodních rostlinách.' },
         krevetka: { z: 'XS', g: 'G', d: 'asi 1 mm', n: '20 až 60 vajec', i: 'asi 2 až 4 týdny', t: 'Samička je nosí pod zadečkem a ovívá je nožkami, aby měla čerstvou vodu.' }
     };

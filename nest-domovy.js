@@ -239,7 +239,7 @@
             sp: ['yatagarasu'], hosts: [], plan: [],
             care: { label: 'Pozdravit ranní slunce', icon: 'sun', text: 'První paprsky rozzáří kamenný oltář a červené javorové listí. Podle japonských bájí tudy prolétá posel bohyně slunce.' },
         },
-        // Kapr koi a krevetka (28. 12. 2026, oddíl 148): pohled pod hladinu, aby ryba neležela na suchu
+        // Kapr koi a krevetka (28. 12. 2026, oddíl 150): pohled pod hladinu, aby ryba neležela na suchu
         tun: {
             name: 'Podvodní zahrada', short: 'Pod vodou', where: 'v podvodní zahradě', to: 'do podvodní zahrady',
             text: 'Dno čisté tůně s oblázky a vodními rostlinami. Shora sem mezi listy leknínů padá světlo.',

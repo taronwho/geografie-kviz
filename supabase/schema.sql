@@ -18847,7 +18847,7 @@ grant execute on function public.nest_wishes_mine(), public.nest_wish_add(text),
 --     darovat, prodat i vyměnit. Nálezy do vitríny a Zlatý glóbus v něm schválně nejsou, viz docs/sovicka/138-nove-predmety.md.
 -- 123: super vzácní triceratops, stegosaurus, brachiosaurus a archaeopteryx (Achátové, Malachitové, Ametystové a Lazuritové vejce, každý
 --     s jedním vzorem), vzácný kapr koi a krevetka sladkovodní, nový domov tun (nest_admin_catalog: species, shapes i real, nest_domov_of,
---     nest_domov_ids), upozornění „brzy odejde“ místo „brzy odletí“ (nest_push_items), viz docs/sovicka/148-ryba-kreveta-dinosauri.md.
+--     nest_domov_ids), upozornění „brzy odejde“ místo „brzy odletí“ (nest_push_items), viz docs/sovicka/150-ryba-kreveta-dinosauri.md.
 create or replace function public.schema_version() returns integer
 language sql immutable as $$ select 123 $$;
 revoke all on function public.schema_version() from public, anon;

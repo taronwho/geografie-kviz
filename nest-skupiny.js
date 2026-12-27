@@ -1,4 +1,4 @@
-// Hnízdo: péče a nemoci podle skupiny tvora (docs/sovicka/148-ryba-kreveta-dinosauri.md). Texty nemocí a péče vznikly pro sovy: svědění
+// Hnízdo: péče a nemoci podle skupiny tvora (docs/sovicka/150-ryba-kreveta-dinosauri.md). Texty nemocí a péče vznikly pro sovy: svědění
 // peří, sucho v krku, napojení z misky, odlet do lesa. Tady je oprava pro celé skupiny, ne pro jednotlivé druhy:
 //   'pero' = sova, pták a tvor s peřím (texty beze změny), 'voda' = tvor, který dýchá pod vodou (SPECIES[…].water), 'bez' = všichni ostatní
 //   bez peří. Nový druh: ptáka, plaza, rybu i bezobratlého pozná sám podle příznaku druhu, super tvor s peřím potřebuje řádek v PEROVI.

@@ -1,4 +1,4 @@
-// Káď s vodou v Sovím lese (nest-kad-ui.js, docs/sovicka/148-ryba-kreveta-dinosauri.md): stojí v ní jen tvorové, kteří dýchají pod vodou,
+// Káď s vodou v Sovím lese (nest-kad-ui.js, docs/sovicka/150-ryba-kreveta-dinosauri.md): stojí v ní jen tvorové, kteří dýchají pod vodou,
 // a dokud obrázky chybí, sedí na větvi jako dřív. Spuštění: node --test tests/nest-kad.test.js
 const { test } = require('node:test');
 const assert = require('node:assert/strict');

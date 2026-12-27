@@ -1,4 +1,4 @@
-// Hnízdo: káď s vodou v Sovím lese (docs/sovicka/148-ryba-kreveta-dinosauri.md). Kdo dýchá pod vodou (Nest.isWaterSp: kapr koi,
+// Hnízdo: káď s vodou v Sovím lese (docs/sovicka/150-ryba-kreveta-dinosauri.md). Kdo dýchá pod vodou (Nest.isWaterSp: kapr koi,
 // krevetka, mořský koník, axolotl, chobotnice), nesedí na větvi nasucho, ale stojí v dřevěné kádi: celá káď je za tvorem, přední stěna s vodou
 // před ním (stejný obrázek, z něj vyříznutá maska, scripts/hnizdo-kad.py). Stejně les, stěhování mezi větvemi, kopie pod prstem
 // i cesta z hnízda do lesa a zpátky. Kareta a Lochneska dýchají vzduch, ty sedí jako ostatní.

@@ -1,4 +1,4 @@
-## 148. Kapr koi, krevetka a čtyři dinosauři, Podvodní zahrada (připraveno 27. 12. 2026, schéma 123)
+## 150. Kapr koi, krevetka a čtyři dinosauři, Podvodní zahrada (připraveno 27. 12. 2026, schéma 123)
 
 **Stav: kód, server, texty, karetní duel a prompty jsou hotové, čeká se na obrázky.** Do živé aplikace půjde až s nimi. Prompty, cena a postup
 obrázků: `docs/obrazky/126-ryba-kreveta-dinosauri.md`.
@@ -68,6 +68,11 @@ vzduch a sedí jako ostatní.
 - Rozměry (rám 480 × 224, hladina, dno) mají skript, `src/input.css` i kód stejné, hlídá `tests/nest-kad.test.js`.
 - Pohled do lesa kamaráda ve hře není, jinde než v lese se dospělý na větvi neukazuje.
 
+### Mořský koník z oddílu 147
+
+Přibyl dřív než tahle várka a dýchá pod vodou, proto má od ní `water: true`: péči, nemoci, zimu, výlet pod hladinou i káď jako chobotnice.
+Bydlí dál na Písečné pláži, takže se nikomu, kdo ho už má, nepřestěhuje. Jména, barvy ani karta se nemění.
+
 ### Karetní duel
 
 | Karta | Lucerny | Útok a výdrž | Co umí | Výhry (3× 60 000 her) |
@@ -86,6 +91,9 @@ vzduch a sedí jako ostatní.
 - Kvůli rovnováze se změnily dvě stávající karty: **sovice sněžná 4/3** (dřív 4/4) a **puštík bělavý 2/5** (dřív 2/4).
 - Průměr tří měření po 60 000 hrách se všemi 111 druhy: 109 druhů je mezi 47,5 a 53,0 % (nejníž axolotl), lehce nad cílem jsou pralesnička
   dvoubarevná (53,8 %) a ptakopysk (53,6 %). Začínající vyhrává 50,4 %, hra trvá průměrně 7,8 tahu.
+- Podle skupin (průměr výher a rozsah): sovy 49,6 (47,8 až 51,5), ptáci 50,1 (47,9 až 53,0), plazi, obojživelníci a ryby 50,0 (47,5 až 53,8),
+  bezobratlí 49,4 (47,5 až 51,1), báje 50,3 (47,8 až 52,6), savci 52,7 (51,7 a 53,6). Osm tvorů z oddílu 147: koník 51,7, mlok 49,5,
+  pralesnička strašná 51,5, dvoubarevná 53,8, barvířská 49,0, trojbarvá 48,6, rohatka 51,3, Yatagarasu 52,6.
 - Verze katalogu zůstala 3, takže rozehrané hry pokračují. Server si pravidla bere ze stránky, funkce se znovu nenasazuje.
 
 ### Jídlo a Přání dne

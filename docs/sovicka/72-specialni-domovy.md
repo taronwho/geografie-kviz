@@ -21,7 +21,7 @@ Domov sdílí jen tvorové, u kterých je to jasné (dinosauři na pravěké mý
 
 | Domov | Kdo tu bydlí | Hosté (běžní a vzácní) | Plánovaní tvorové | Oblíbená péče |
 |---|---|---|---|---|
-| Pravěká mýtina (`pravek`) | raptor, pterodaktyl, triceratops, stegosaurus, brachiosaurus, archaeopteryx (oddíl 148) | | | Schovat se v kapradí |
+| Pravěká mýtina (`pravek`) | raptor, pterodaktyl, triceratops, stegosaurus, brachiosaurus, archaeopteryx (oddíl 150) | | | Schovat se v kapradí |
 | Lesní jezírko (`jezirko`) | axolotl, vážka | kachna, labuť, ledňáček | rosnička, mlok skvrnitý | Zaplavat si |
 | Deštný prales (`prales`) | chameleon, tarantule, goliáš | tukan, ara, kakadu, kolibřík, puštík brýlatý | leguán, bazilišek zelený | Osvěžit se v dešti |
 | Kamenná zídka (`zidka`) | ještěrka, užovka stromová | červenka | | Vyhřát se na kameni |
@@ -45,7 +45,7 @@ Domov sdílí jen tvorové, u kterých je to jasné (dinosauři na pravěké mý
 | Krystalová nora (`nora`) | krtník | | | Zahrabat se do hlíny |
 | Starý kmen (`kmen`) | tesařík, roháč | strakapoud, brhlík | | Zavrtat se do trouchu |
 | Blahovičníkový háj (`haj`) | varan krajkový, ježura | | | Prozkoumat termitiště |
-| Podvodní zahrada (`tun`, připraveno, oddíl 148) | kapr koi, krevetka | | | Prohledat oblázky |
+| Podvodní zahrada (`tun`, připraveno, oddíl 150) | kapr koi, krevetka | | | Prohledat oblázky |
 
 Hýl zůstává ve Vánočním krmítku a má tam vlastní oblíbenou péči (Pochutnat si na semínkách).
 Nový tvor se do domova přidá řádkem v `DOMOVY` (`sp`, případně `hosts`), plánovaný tvor se při vzniku přesune z `plan` do `sp`.

@@ -13,7 +13,7 @@ v repozitáři jsou v `CLAUDE.md`, příklad celého postupu i s chybami, které
 - Celková šance na vzácné, super vzácné a legendární tvory se novým tvorem nemění.
 - **Co jí** (oddíl 138): přísný býložravec do `BYLOZRAVCI`, lovec bez rostlin do `MASOZRAVCI` v `nest-predmety.js`, ať mu hra nenabízí jídlo proti
   přírodě. Druhé oblíbené jídlo (`FAVS2`) jen když sedí se skutečností.
-- **Kdo dýchá pod vodou** (`water` ve `SPECIES`), dostane sám: texty péče (oddíl 148), káď v Sovím lese a výlet pod hladinou místo procházky (oddíl 137).
+- **Kdo dýchá pod vodou** (`water` ve `SPECIES`), dostane sám: texty péče (oddíl 150), káď v Sovím lese a výlet pod hladinou místo procházky (oddíl 137).
 
 ## 2. Oči ve všech pěti fázích
 

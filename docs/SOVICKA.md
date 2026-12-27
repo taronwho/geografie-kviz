@@ -155,4 +155,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [145. Přehled dne a obrázek 9 : 16 ke sdílení (27. 12. 2026)](sovicka/145-prehled-dne.md)
 - [146. Hádej, co jsem: jídlo a pití, ohlášení vyloučením (27. 12. 2026)](sovicka/146-hadej-co-jidlo.md)
 - [147. Mořský koník, mlok skvrnitý, pět žab a legendární Yatagarasu: nový domov Sluneční svatyně, Sluneční vejce a vzor Kintsugi (27. 12. 2026, schéma 121)](sovicka/147-konik-mlok-yatagarasu-zaby.md)
-- [148. Kapr koi, krevetka a čtyři dinosauři, Podvodní zahrada (připraveno 27. 12. 2026, schéma 123, čeká na obrázky)](sovicka/148-ryba-kreveta-dinosauri.md)
+- [150. Kapr koi, krevetka a čtyři dinosauři, Podvodní zahrada (připraveno 27. 12. 2026, schéma 123, čeká na obrázky)](sovicka/150-ryba-kreveta-dinosauri.md)

@@ -5,7 +5,7 @@ Uživatel si z návrhů (oddíl 130.2, rozvržení A) vybral: „Co kdyby to byl
 ### Jak to vypadá
 
 - **Nahoře pět povinných potřeb**: Nakrmit, Vykoupat, Pohrát, Uspat, Napojit (robot Namazat, vejce jen Zahřát). Ikonka, název a zelený ukazatel, hotová má pečeť. **Léky** jsou jen při nemoci, první zleva a červeně.
-- **Zespodu na stejné polici visí nepovinné záložky**, vždy jen ty, které mají dnes smysl: Uklidit (nejdřív 4 dny po úklidu, `extrasOf`), Učit se (nejdřív za 2 dny), Zahřát (jen v zimě, tučňák má hlášku, tvorové pod vodou místo toho Odhrnout, oddíl 148), Užít si (speciální domovy), Hlídání (babička sova) a Posílit (jen když hráč má posilovač pro tohoto tvora). Pořadí drží `ORDER`. Spěchající úklid (`mess` 3 a víc) má červený lem, hotová záložka je mechová s pečetí.
+- **Zespodu na stejné polici visí nepovinné záložky**, vždy jen ty, které mají dnes smysl: Uklidit (nejdřív 4 dny po úklidu, `extrasOf`), Učit se (nejdřív za 2 dny), Zahřát (jen v zimě, tučňák má hlášku, tvorové pod vodou místo toho Odhrnout, oddíl 150), Užít si (speciální domovy), Hlídání (babička sova) a Posílit (jen když hráč má posilovač pro tohoto tvora). Pořadí drží `ORDER`. Spěchající úklid (`mess` 3 a víc) má červený lem, hotová záložka je mechová s pečetí.
 - Dřívější společná záložka Navíc zanikla. Dolů patří každá potřeba navíc zvlášť, ať je z názvu hned vidět, co se tam dělá.
 - **Žádná čísla na záložkách.** Uživatel se u návrhu ptal, co znamená „+2 +1“. Odměna je proto napsaná slovy vedle karty: „Dostaneš 2 peříčka.“ (`noteText`).
 - **Karty jsou nižší**: obrázek vlevo s počtem v rohu, název a popisek vedle něj. Vejdou se dvě a kousek třetí, řada se posouvá uvnitř.
