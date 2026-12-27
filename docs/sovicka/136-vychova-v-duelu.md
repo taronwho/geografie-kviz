@@ -132,7 +132,7 @@ Následující tři body jsou z prvního měření se čtyřmi schopnostmi a 97 
 - **Panel karty:** „Bonus za správnou odpověď“ sečte bonus druhu, výdrž i schopnost do jedné věty. Když se celá nevejde, řekne schopnost jménem. Když by schopnost teď neudělala to hlavní, řekne to předem: „Lov teď nemá na koho zapůsobit.“, „Uspávání: nemá koho uspat, výdrž o 1 vyšší má sám.“, u Pomoci a Léčení stejně.
 - **Detail (podržení):** blok **Výchova z Hnízda** s posílením a schopností. Na poli řekne, jestli schopnost proběhla. Všech 2 520 kombinací druhu, posílení, schopnosti a strany se vejde na 360 × 640 i 390 × 780. Nejdelší texty mají menší kartu (`du-detail-full`, do výšky 800 px).
 - **Průběh:** bonus i schopnost jsou jeden krok s popiskem u zahraného tvora, jiskry letí k zasaženému a nad ním stojí číslo. Záznam říká „Máš bonus za správnou odpověď, Labuť použila schopnost Lov. Labuť má výdrž o 1 vyšší, Čáp ztratil 1 výdrž.“ a v pásu je, kdo a koho.
-- **Návod** má třináctou stránku **Tvoji tvorové z Hnízda** se stejnými symboly a slovy jako na kartě.
+- **Návod** má stránky **Tvoji tvorové z Hnízda** (posílený útok a výdrž, co schopnost je, čím se učí) a **Schopnosti z hraní** (všech šest) se stejnými symboly a slovy jako na kartě. Na jednu stránku se osm řádků na 360 × 640 nevešlo.
 
 ### 136.7 Pro profil v Hnízdě
 
