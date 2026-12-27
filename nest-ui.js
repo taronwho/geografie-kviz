@@ -56,6 +56,8 @@
     // sbírka (album, parťák a strážce, profil tvora, karty, Balíček karet; nest-sbirka-ui.js)
     const SbirkaUi = typeof module === 'object' && module.exports ? require('./nest-sbirka-ui.js') : root.MudrlantNestSbirkaUi;
     // Soví les (voliéra, živé chování sov, poslání do lesa, stěhování a vypuštění; nest-les-ui.js)
+    // Káď s vodou v Sovím lese pro tvory, kteří dýchají pod vodou (oddíl 147)
+    const KadUi = typeof module === 'object' && module.exports ? require('./nest-kad-ui.js') : root.MudrlantNestKadUi;
     const LesUi = typeof module === 'object' && module.exports ? require('./nest-les-ui.js') : root.MudrlantNestLesUi;
     // Tržnice a zásoba (obrazovka Tržnice, zásoba, posilovače, hlídání, nákup a prodej; nest-trznice-ui.js)
     const TrzniceUi = typeof module === 'object' && module.exports ? require('./nest-trznice-ui.js') : root.MudrlantNestTrzniceUi;
@@ -190,6 +192,7 @@
     const eggCut = (eg, cls = 'absolute inset-0 h-full w-full') => cut(sceneMask(Nest.lookArt(eg)), eggImg(eg, cls));
     // Praskliny na vejci a skořápky po líhnutí natažené na obrys vejce (nest-lihnuti-ui.js)
     const lihnuti = LihnutiUi.create({ ART, Nest, cut, eggCoat, img, esc, sceneMask, tinted, tint, feather, EGG_TINTS });
+    const kad = KadUi.create({ Nest, ART, img, cut });
     const shadow = (scale) => `<span class="hn-shadow pointer-events-none absolute" aria-hidden="true"${scale ? ` data-scale="${scale}"` : ''}></span>`;
     // Výraz je vrstva jen s očima (scripts/hnizdo-art.py), vždy leží přes tělo: obrázek sovy s výrazem = tělo + vrstva očí
     const owlPic = (sp, phase, expr, cls) => (expr && expr !== 'base'
@@ -563,7 +566,7 @@
                 front: (place, tod) => (place === 'krmitko' ? [krmitkoFront(tod)] : Nest.domovArtReady(place) ? [DomovyUi.frontSrc(place, tod)] : []),
                 mess: (place, sp) => NeporadekUi.messArt(Nest, ART, place, sp),
                 trip: (tod) => [`${ART}/hnizdo-strom-${tod}.webp`, panoBg(tod), Nest.sceneArt('nest', tod)],
-                forest: (tod) => [lesBg(tod), lesExt(tod)],
+                forest: (tod) => { const state = load(); return [lesBg(tod), lesExt(tod), ...kad.files(Nest.forest(state).map(id => Nest.lookOf(state.c[id])))]; },
                 // Podklady a písma jen těch stylů karet, které hráč v albu má
                 cards: (state) => (Card ? [...new Set(['tvorove', 'sbirka'].flatMap(tab => Album.orderedCards(state, tab)).map(x => x.style))].flatMap(Card.styleFiles) : []),
                 owl: owlIcons,
@@ -1560,7 +1563,7 @@
             confirmRelease, confirmSend, finishPage, fitForest, forestHtml, forestLife, movePerch, nestLife, stopLife, turnPage, warmForestExt
         } = LesUi.create({
             ART, BTN, BTN_DANGER, BTN_SOFT, calm, CHIP, christmas, current, decorHtml, deps, dialog, esc, featherChip, fem, flap, forestSceneHtml, H1,
-            homeSceneBtn, img, isHome, LES_EXT, lesBg, lesExt, lesLight, liveOwlCut, load, Nest, now, nowMs, plural, pragueHour, prepWings, root,
+            homeSceneBtn, img, isHome, kad, LES_EXT, lesBg, lesExt, lesLight, liveOwlCut, load, Nest, now, nowMs, plural, pragueHour, prepWings, root,
             ROOT, save, shadow, Skills, sound, SUB, thumb, timeOfDay, today, traitAttr, openProfile: (...args) => openProfile(...args),
             render: (...args) => render(...args), switchTo: (...args) => switchTo(...args), travel: (...args) => travel(...args),
             get busy() { return busy; }, set busy(value) { busy = value; }, get drag() { return pece.drag; }, set drag(value) { pece.drag = value; },
@@ -1732,7 +1735,7 @@
 
         // Přechody: Hnízdo ↔ Soví les, krmítko ↔ Soví les, posun a přejetí mezi hnízdy (nest-prechody-ui.js)
         const prechody = PrechodyUi.create({
-            ART, calm, current, deps, entryMarketSync, fitScene, here, img, isHome, lesBg, lesLight, levels, load, Nest, nestHtml, nowMs, owlCut,
+            ART, calm, current, deps, entryMarketSync, fitScene, here, img, isHome, kad, lesBg, lesLight, levels, load, Nest, nestHtml, nowMs, owlCut,
             panoBg, placeScene, pragueHour, root, showEvents, shownPlaces, timeOfDay, tint, today, render: (...args) => render(...args),
             get busy() { return busy; }, set busy(value) { busy = value; }, get dropIn() { return dropIn; }, set dropIn(value) { dropIn = value; },
             get forestPage() { return forestPage; }, set forestPage(value) { forestPage = value; },

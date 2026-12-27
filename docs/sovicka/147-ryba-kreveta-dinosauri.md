@@ -54,6 +54,20 @@ Proč ne rozbít led: bouchání do ledu rybám škodí a sníh na ledu je jeden
 Zdroje: extension.illinois.edu (sníh a led brání světlu, rostliny přestanou tvořit kyslík, odklidit sníh asi ze 30 % hladiny),
 extension.psu.edu a senr.osu.edu (totéž).
 
+### Soví les: káď s vodou
+
+Kdo dýchá pod vodou (kapr koi, krevetka, axolotl, chobotnice), nesedí v Sovím lese na větvi nasucho, ale stojí v **dřevěné kádi s vodou**.
+Celá káď je za tvorem, přední stěna s vodou před ním, takže nohy zmizí v kádi a hladina jde tvorovi po bocích. Kareta a Lochneska dýchají
+vzduch a sedí jako ostatní.
+
+- `nest-kad-ui.js`: `wrap` pro les a cestu z hnízda do lesa a zpátky, `sticker` pro kopii pod prstem při stěhování, `files` pro stažení
+  předem. Při stěhování mezi větvemi jde káď s tvorem. Při pohlazení a v klidu poskočí jen tvor, káď i její stín stojí. Při cestě z hnízda
+  se káď na začátku objeví a při cestě domů na konci zmizí. Vypuštěný tvor se i s kádí rozplyne, tvor bez křídel odejde stranou.
+- **Obrázek zatím chybí** (prompt, cena a postup v `docs/obrazky/126-ryba-kreveta-dinosauri.md`). Dokud je `ready` v `nest-kad-ui.js`
+  `false`, vypadá les jako dřív. Z jednoho obrázku udělá `scripts/hnizdo-kad.py` celou káď i přední stěnu.
+- Rozměry (rám 480 × 224, hladina, dno) mají skript, `src/input.css` i kód stejné, hlídá `tests/nest-kad.test.js`.
+- Pohled do lesa kamaráda ve hře není, jinde než v lese se dospělý na větvi neukazuje.
+
 ### Karetní duel
 
 | Karta | Lucerny | Útok a výdrž | Co umí | Výhry (3× 60 000 her) |
@@ -66,6 +80,7 @@ extension.psu.edu a senr.osu.edu (totéž).
 | Krevetka | 2 | 2/3 | ostatním bezobratlým přidá 1 výdrž | 47,9 % |
 
 - Skupina plazů se jmenuje **Plazi, obojživelníci a ryby**, ryba sama by na balíček nestačila. Krevetka patří k bezobratlým.
+  V návodu na stránce Kdo je na koho silnější je kratší místo, tam stojí **Plazi, ryby a obojživelníci** (dva řádky místo tří).
 - Kvůli rovnováze se změnily dvě stávající karty: **sovice sněžná 4/3** (dřív 4/4) a **puštík bělavý 2/5** (dřív 2/4).
 - Průměr tří měření po 60 000 hrách: všech 103 druhů mezi 47,6 a 53,0 % (nejvýš ptakopysk, nejníž salamandra), začínající vyhrává 50,6 %,
   hra trvá průměrně 7,8 tahu.
@@ -102,7 +117,7 @@ Každá zajímavost je ověřená ve dvou nezávislých zdrojích.
 
 ### Testy
 
-`tests/nest-skupiny.test.js` (texty podle skupiny), počty druhů v testech Hnízda a duelu, pozice karet v `tests/duel-texty.test.js`. Dokud nejsou
+`tests/nest-skupiny.test.js` (texty podle skupiny, zima pod vodou), `tests/nest-kad.test.js` (káď v lese), počty druhů v testech Hnízda a duelu, pozice karet v `tests/duel-texty.test.js`. Dokud nejsou
 obrázky, padají testy, které kontrolují soubory obrázků (atlas, barvy, domovy, líhnutí, nátěr, portréty duelu). V dočasné kopii s náhradními
 obrázky (kopie raptora, pterodaktyla, karety, šneka, Hlubinného vejce a jezera) prošly všechny, takže se skutečnými mají projít beze změny.
 Stropy velikosti složek obrázků jsou zvednuté předem podle téhle kopie: `icons/hnizdo` 70 MiB, `icons/hnizdo/barvy` 245 MiB.

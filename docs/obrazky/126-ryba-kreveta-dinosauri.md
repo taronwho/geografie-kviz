@@ -1,4 +1,4 @@
-## 126. Hnízdo – kapr koi, krevetka a čtyři dinosauři, šest vajec a Podvodní zahrada: hotové prompty, nic negenerováno
+## 126. Hnízdo – kapr koi, krevetka a čtyři dinosauři, šest vajec, Podvodní zahrada a káď do Sovího lesa: hotové prompty, nic negenerováno
 
 **Stav: připraveno 27. 12. 2026, nic se negenerovalo.** Kód, server, texty a karty jsou v oddílu [147 Sovičky](../sovicka/147-ryba-kreveta-dinosauri.md). Obrázky přijdou po obnově kreditů v ElevenLabs (28. 12. 2026 v 18:09). Ceny jsou z oddílu 123, před první dávkou se zůstatek ověří znovu (`account_get_usage`).
 
@@ -13,8 +13,9 @@
 | Přírodní vejce (`vejce-prirodni-koi`, `vejce-prirodni-krevetka`) | 2 |
 | Domov `tun` (den, soumrak, noc) | 3 |
 | Nepořádek `neporadek-misto-tun` | 1 |
+| Káď s vodou do Sovího lesa pro tvory, kteří dýchají pod vodou (`kad-les`) | 1 |
 
-**Zdarma ze skriptů:** výrazy zavřené, šťastné, smutné a velké oči a mrknutí (z vlastního těla podle `EYES`), masky scény, skořápky, nátěry přírodních vajec, barvy kapra a krevetky, křídla ve vzoru Drahokamová (`pattern_layers`), přední vrstva domova, portréty v duelu.
+**Zdarma ze skriptů:** výrazy zavřené, šťastné, smutné a velké oči a mrknutí (z vlastního těla podle `EYES`), masky scény, skořápky, nátěry přírodních vajec, barvy kapra a krevetky, křídla ve vzoru Drahokamová (`pattern_layers`), přední vrstva domova, portréty v duelu, přední stěna kádě (`scripts/hnizdo-kad.py`). Zima u tvorů pod vodou (Odhrnout sníh z ledu) používá stávající lopatku `predmet-lopatka`.
 
 ### Postup s nejmenším počtem obrázků
 
@@ -39,16 +40,18 @@ Skript je vyzkoušený na archu složeném ze stávajících obrázků pterodakt
 | Dvě přírodní vejce (jeden arch) | 1 | Seedream 4 | 151 |
 | Domov den, soumrak, noc | 3 | Seedream 4 | 453 |
 | Nepořádek | 1 | Muse Image 2 | 61 |
-| **Základ** | **17** | | **2 477** |
+| Káď s vodou do Sovího lesa | 1 | Muse Image 2 | 61 |
+| **Základ** | **18** | | **2 538** |
 | Rezerva: jedna oprava fáze na tvora | 6 | Seedream 4 | 906 |
 | Rezerva: super vejce po jednom, kdyby arch nebyl dost krásný | 4 | Seedream 4 | 604 |
 | Rezerva: dvě opravy křídel | 2 | Seedream 4 | 302 |
 | Rezerva: jedna oprava domova | 1 | Seedream 4 | 151 |
-| **Nejvýš i s rezervou** | **30** | | **4 440** |
+| Rezerva: jedna oprava kádě | 1 | Muse Image 2 | 61 |
+| **Nejvýš i s rezervou** | **32** | | **4 562** |
 
 - Základ jsou asi 2 % měsíčních kreditů (asi 121 000), s celou rezervou necelá 4 %.
-- Úvodní sleva 50 % (oddíl 123) by základ snížila asi na 1 240. Platí na omezený počet obrázků a mezitím ji mohly vyčerpat jiné dávky, proto s ní tabulka nepočítá.
-- Pro srovnání: všech 48 obrázků po jednom přes Muse Image 2 by stálo 2 928 kreditů a fáze by se mohly lišit vzhledem. Přes Nano Banana 2 Lite 9 888.
+- Úvodní sleva 50 % (oddíl 123) by základ snížila asi na 1 270. Platí na omezený počet obrázků a mezitím ji mohly vyčerpat jiné dávky, proto s ní tabulka nepočítá.
+- Pro srovnání: všech 49 obrázků po jednom přes Muse Image 2 by stálo 2 989 kreditů a fáze by se mohly lišit vzhledem. Přes Nano Banana 2 Lite 10 094.
 - Kvalita Seedreamu a Muse v našem stylu **není vyzkoušená**. První arch (triceratops, 151 kreditů) je proto zároveň zkouška: pokračuje se, jen když projde kontrolou. Když neprojde, jsou dvě cesty: Muse Image 2 s předlohou po jedné fázi (61), nebo Nano Banana 2 Lite (206), která styl hry už umí.
 
 ### Jak posílat předlohy
@@ -61,7 +64,7 @@ Předloha stylu je hotový dospělý stejného druhu kresby ze zdrojů `branding
 2. Arch 1 (triceratops). Uložit do `branding/hnizdo/archy/126-triceratops.png`, rozřezat na zkoušku a prohlédnout ve 2×:
    `python3 scripts/rozrez-faze.py triceratops branding/hnizdo/archy/126-triceratops.png --zkouska=<složka> --nahled=<složka>/n.png`
    Kontrola: pět fází téhož tvora, jedno oko s čistou kůží kolem, celý obrys, žádný stín, rohy mláděte dozadu a dospělého dopředu.
-3. Když je v pořádku, archy 2, 3, 4, 6 a 7. Pak arch 5 (křídla, předloha arch 4), archy 8 a 9, domov den, z něj soumrak a noc, nepořádek. Po každém archu kontrola okem, chybná fáze se opraví promptem „Oprava jedné fáze“.
+3. Když je v pořádku, archy 2, 3, 4, 6 a 7. Pak arch 5 (křídla, předloha arch 4), archy 8 a 9, domov den, z něj soumrak a noc, nepořádek a káď. Po každém archu kontrola okem, chybná fáze se opraví promptem „Oprava jedné fáze“.
 4. Zapsat zdroje (stejný příkaz bez `--zkouska`), křídla a vejce:
    - `python3 scripts/rozrez-faze.py archaeopteryx <arch 5> --vrstva=kridla --jako=<arch 4>`
    - `python3 scripts/rozrez-faze.py --nazvy=vejce-achatove,vejce-malachitove,vejce-ametystove,vejce-lazuritove <arch 8> --mrizka=2x2`
@@ -75,10 +78,15 @@ Předloha stylu je hotový dospělý stejného druhu kresby ze zdrojů `branding
 
    Pak `python3 scripts/hnizdo-mezery.py --kontrola triceratops stegosaurus brachiosaurus archaeopteryx koi krevetka` a schválené mezery zapsat do `MEZERY`.
 8. `python3 scripts/vejce-obrys.py`, `python3 scripts/vejce-nater.py koi krevetka`, `python3 scripts/duel-portrety.py`.
-9. **Barvy** kapra a krevetky: pravidla do `SPECIES` v `scripts/hnizdo-barvy.py` (návrh níž), `python3 scripts/hnizdo-barvy.py koi krevetka`, místa očí do `scripts/hnizdo-ochrana.json`, `python3 scripts/hnizdo-ochrana.py koi krevetka --vypis`. Dinosauři: podle `docs/obrazky/93-vzory-super-tvoru.md` všechny barvy a jeden vzor.
+9. **Barvy všech šesti druhů:** pravidla do `SPECIES` v `scripts/hnizdo-barvy.py` (návrh níž), místa očí ve všech fázích do `scripts/hnizdo-ochrana.json`, pak
+   - `python3 scripts/hnizdo-barvy.py triceratops stegosaurus brachiosaurus archaeopteryx koi krevetka`
+   - `python3 scripts/hnizdo-ochrana.py triceratops stegosaurus brachiosaurus archaeopteryx koi krevetka --layers=vse --vypis` (bez nálezů)
+
+   Barvy má každý druh ve všech fázích a vrstvách (tělo, výrazy, mrknutí, u archaeopteryxe křídla). Dinosauři mají navíc každý jeden vzor z kroku 7, ten se nepřebarvuje (`docs/obrazky/93-vzory-super-tvoru.md`). Potom kontrola podle `docs/obrazky/83-prebarveni.md`: archy 2×, oko beze změny ve všech barvách, žádné fleky ani nepřebarvené ostrůvky.
 10. **Domov:** z hotového dne odečíst přední okraj pískového lůžka a upravit `DOMOV_EDGE['tun']` v `scripts/hnizdo-art.py`, `FRONT_PX.tun`, `BED_PX.tun` a pásma `SCENE.tun` v `nest-domovy-ui.js`. Teď jsou tam prozatím hodnoty podle jezera.
-11. Kontaktní archy 2× na světlém i tmavém pozadí (těla, výrazy, mrknutí, křídla, barvy, vejce, skořápky) a `python3 scripts/hnizdo-vyrazy.py triceratops stegosaurus brachiosaurus archaeopteryx koi krevetka --barvy` bez nálezů.
-12. Testy a nasazení podle oddílu 147 Sovičky.
+11. **Káď:** uložit v 1 024 × 1 024 jako `branding/hnizdo/kad-les.png` a spustit `python3 scripts/hnizdo-kad.py --nahled=<složka>/kad.png`. Skript najde hladinu podle modré barvy, srovná káď na rozměry ve hře a uloží `kad-les.webp` (celá káď za tvorem) a `kad-les-predek.webp` (přední stěna a voda před tvorem). Na náhledu stojí v kádi axolotl a chobotnice. Když hladinu nenajde, zadá se ručně `--voda=x0,y0,x1,y1`. Nakonec v `nest-kad-ui.js` přepnout `ready` na `true` (hlídá `tests/nest-kad.test.js`). Do té doby sedí tito tvorové na větvi jako dřív.
+12. Kontaktní archy 2× na světlém i tmavém pozadí (těla, výrazy, mrknutí, křídla, barvy, vejce, skořápky) a `python3 scripts/hnizdo-vyrazy.py triceratops stegosaurus brachiosaurus archaeopteryx koi krevetka --barvy` bez nálezů.
+13. Testy a nasazení podle oddílu 147 Sovičky.
 
 ### Co už je ve skriptech
 
@@ -218,6 +226,13 @@ Odstíny jsou ve stupních OKLCh a jsou to jen výchozí hodnoty. Bílý kapr s 
 
 > Cartoon sticker illustration: thick dark maroon outline, flat bold colors with simple cel shading. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Subject: four small separate pieces of litter lying loosely in one horizontal row across the middle of the image, the row spanning about 80 % of the image width with even gaps: one torn piece of ribbon-like green water plant, one small empty spiral snail shell, one fallen pink water lily petal and one small brown sunken leaf. No faces, no eyes and no smiles on any piece, no insects, no snail. Some pieces are slightly tilted. Each piece is its own tiny separate sticker with its own thin cream-colored border. All four pieces are about the same small size, each fits in a box about 13 % of the image width and 22 % of the image height. The pieces do not touch or overlap each other, there are wide gaps of the plain dark grey background between all of them. No shared base, no cream patch, no plate, no pile, no ground and no nest under the pieces, nothing else in the image. Wide image, aspect ratio 16:9.
 
+**Káď s vodou do Sovího lesa**
+
+- Zdroje: `kad-les`
+- Muse Image 2, 1 : 1
+
+> Cartoon mobile game sticker illustration: thick dark maroon outline (#3a1b20), soft cel shading with two or three tones, thin cream-colored sticker border (#fbf4e2) around the whole object, on one plain solid flat dark grey background, color #2d3034. One single object: a low and wide round wooden washtub made of warm honey-brown upright staves with two dull grey metal hoops, filled to the very brim with clean clear light blue water, color #8fd3ee. Seen from the front and slightly from above, so the water surface is one big complete unbroken light blue ellipse, and the whole outer front wall with both hoops is visible below it. The thin wooden rim runs all the way around the water. The tub is perfectly symmetrical and level, the bottom is slightly narrower than the top. The whole tub is about 2.3 times as wide as it is tall. The water ellipse is about 5 times as wide as it is high and takes up almost the whole width of the tub. Two small soft white highlights and one gentle ripple line lie on the water, clearly inside the ellipse. The tub is completely empty apart from the water: no animal, no person, no plants, no leaves, no handles, no ladle, no soap, no foam, no bubbles, no drops, no spilled water. The tub is centered and fills about 84 % of the width of the image. No text, no letters, no numbers, no labels, no frame, no shadow, no ground, no glow and no particles outside the outline. Square image.
+
 **Oprava jedné fáze (jen když některá v archu neprojde)**
 
 - Muse Image 2 (61) nebo Seedream 4 (151), 1 : 1, předloha celý arch
@@ -230,4 +245,5 @@ Odstíny jsou ve stupních OKLCh a jsou to jen výchozí hodnoty. Bílý kapr s 
 
 - Seedream 4 a Muse Image 2 se v našem stylu ještě nepoužily, není jisté, že arch udrží pět oddělených postav a jednolité pozadí.
 - Prompty jsou napsané, ale žádný nebyl vyzkoušený.
+- Skript na káď je vyzkoušený jen na zkušební kádi nakreslené programem (les, tažení prstem, cesta z hnízda do lesa).
 - Předpisy očí, obrysy vajec, nátěry, portréty v duelu, přední vrstva domova a barvy se dají změřit až z hotových obrázků.
