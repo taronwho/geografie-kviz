@@ -35,7 +35,7 @@
         // XP z tohoto modulu); hraje se obrazovkami režimů v app.js jako Přežití (karta odpovědi, dál klepnutím), 12 otázek
         midnight: {
             id: 'midnight', title: 'Půlnoční výzva', titleAcc: 'Půlnoční výzvu', icon: 'moon-star', questions: 12, xpPer: 4,
-            tagline: '12 úderů půlnoci za Novoroční vejce',
+            tagline: 'Silvestrovský kvíz o Novoroční vejce',
             unit: ['správná odpověď', 'správné odpovědi', 'správných odpovědí'],
             xpUnit: ['správnou odpověď', 'správné odpovědi', 'správných odpovědí'],
             feedback: { correct: 500, wrong: 1700 }

@@ -273,6 +273,9 @@
         pulnoc: (mine, other, add) => {
             const all = join2(mine, other, add);
             for (const [year, row] of Object.entries(obj(all.seasons))) if (isObject(row)) row.xp = Math.max(num(obj(obj(mine.seasons)[year]).xp), num(obj(obj(other.seasons)[year]).xp));
+            // Rozehraná hra jde vcelku, dvě se nemíchají
+            const bezi = obj(mine).bezi || obj(other).bezi;
+            if (isObject(all)) { if (bezi) all.bezi = bezi; else delete all.bezi; }
             return all;
         },
         // Paměť otázek jedné hry v Dobývání: platí novější, co už bylo zodpovězené, se neztratí
