@@ -1,8 +1,7 @@
 // Víkendový kvíz v prohlížeči (weekend-quiz.js, weekend-quiz-ui.js) s falešným Supabase v paměti: řádek mezi Dnešními výzvami jen
 // o tematickém víkendu, úvod s okruhem (Víkend architektury → Hrady a zámky), deset otázek z okruhu jen s výběrem z možností, výsledek
 // s mřížkou, XP a sdílením, jeden pokus; pokračování po zavření (stejná otázka, nápovědy i čas zůstanou); přihlášený s odpověďmi
-// na serveru, pořadím víkendu a přátel a víkendovým balíčkem do Hnízda; od 1. 1. 2027
-// ručně psané otázky, Seřaď a mapa v podobě Kvízu dne; mimo víkend nic. CSP bez chyb, 360×640 i 390×780, světlý
+// na serveru, pořadím víkendu a přátel a víkendovým balíčkem do Hnízda; mimo víkend nic. CSP bez chyb, 360×640 i 390×780, světlý
 // i tmavý režim. Potřebuje Playwright (viz tests/e2e.test.js), jinak se přeskočí.
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -47,7 +46,7 @@ const newDb = () => ({
         'u-3': { user_id: 'u-3', answered: 10, correct: 10, score: 40, time_ms: 55000, bitmap: 1023, finished: true }
     }
 });
-const stateJson = (row, friday = FRIDAY) => ({ friday, started: Boolean(row), answered: row ? row.answered : 0, correct: row ? row.correct : 0, score: row ? row.score : 0, time_ms: row ? row.time_ms : 0, bitmap: row ? row.bitmap : 0, finished: Boolean(row && row.finished) });
+const stateJson = (row) => ({ friday: FRIDAY, started: Boolean(row), answered: row ? row.answered : 0, correct: row ? row.correct : 0, score: row ? row.score : 0, time_ms: row ? row.time_ms : 0, bitmap: row ? row.bitmap : 0, finished: Boolean(row && row.finished) });
 const ranked = (db, filter) => Object.values(db.weekend).filter(r => r.finished && filter(r))
     .sort((a, b) => b.score - a.score || a.time_ms - b.time_ms)
     .map((r, i, all) => ({ ...r, rank: 1 + all.filter(o => o.score > r.score || (o.score === r.score && o.time_ms < r.time_ms)).length, pos: i + 1 }));
@@ -79,33 +78,31 @@ const backend = async (context, db) => {
             if (name === 'question_snapshots_get') return json((body.seeds || []).filter(seed => db.snapshots[seed]).map(seed => ({ seed, data: db.snapshots[seed] })));
             if (/^weekend_quiz_/.test(name)) {
                 const row = db.weekend[me.id];
-                const weekend = db.friday || FRIDAY;
-                const stateOf = (one) => stateJson(one, weekend);
-                if (name === 'weekend_quiz_state') return json(stateOf(row));
+                if (name === 'weekend_quiz_state') return json(stateJson(row));
                 if (name === 'weekend_quiz_start') {
                     if (!row) db.weekend[me.id] = { user_id: me.id, answered: 0, correct: 0, score: 0, time_ms: 0, bitmap: 0, finished: false };
-                    return json(stateOf(db.weekend[me.id]));
+                    return json(stateJson(db.weekend[me.id]));
                 }
                 if (name === 'weekend_quiz_answer') {
                     db.answers.push({ user: me.id, ...body });
-                    if (body.for_friday !== weekend) return json({ code: '22023', message: 'Tenhle Víkendový kvíz už skončil.' }, 400);
+                    if (body.for_friday !== FRIDAY) return json({ code: '22023', message: 'Tenhle Víkendový kvíz už skončil.' }, 400);
                     if (!row) return json({ code: '22023', message: 'Víkendový kvíz nejdřív začni.' }, 400);
                     if ((body.is_correct && (body.points < 1 || body.points > 4)) || (!body.is_correct && body.points !== 0)) return json({ code: '22023', message: 'Neplatné body.' }, 400);
-                    if (body.idx < row.answered) return ((row.bitmap >> body.idx) & 1) === (body.is_correct ? 1 : 0) ? json(stateOf(row)) : json({ code: '22023', message: 'Na tuhle otázku už odpověď máš.' }, 400);
+                    if (body.idx < row.answered) return ((row.bitmap >> body.idx) & 1) === (body.is_correct ? 1 : 0) ? json(stateJson(row)) : json({ code: '22023', message: 'Na tuhle otázku už odpověď máš.' }, 400);
                     if (body.idx > row.answered) return json({ code: '22023', message: 'Nejdřív se musí uložit předchozí otázka.' }, 400);
                     Object.assign(row, { answered: row.answered + 1, correct: row.correct + (body.is_correct ? 1 : 0), score: row.score + body.points, time_ms: row.time_ms + Math.max(body.ms, 1000), bitmap: row.bitmap | (body.is_correct ? 1 << body.idx : 0) });
                     row.finished = row.answered === 10;
-                    return json(stateOf(row));
+                    return json(stateJson(row));
                 }
                 const shape = (r) => ({ rank: r.rank, ...profile(r.user_id), score: r.score, correct: r.correct, time_ms: r.time_ms, me: r.user_id === me.id });
                 if (name === 'weekend_quiz_board') {
                     const all = ranked(db, () => true);
                     const mine = all.find(r => r.user_id === me.id);
-                    return json({ friday: weekend, total: all.length, top: all.filter(r => r.pos <= (body.top_n || 50)).map(shape), me: mine ? { rank: mine.rank, score: mine.score, correct: mine.correct, time_ms: mine.time_ms, bitmap: mine.bitmap, answered: mine.answered } : null });
+                    return json({ friday: FRIDAY, total: all.length, top: all.filter(r => r.pos <= (body.top_n || 50)).map(shape), me: mine ? { rank: mine.rank, score: mine.score, correct: mine.correct, time_ms: mine.time_ms, bitmap: mine.bitmap, answered: mine.answered } : null });
                 }
                 if (name === 'weekend_quiz_friends') {
                     const circle = db.friendships.filter(f => f.status === 'accepted' && (f.user_id === me.id || f.friend_id === me.id)).map(f => (f.user_id === me.id ? f.friend_id : f.user_id));
-                    return json({ friday: weekend, friends: circle.length, rows: ranked(db, r => r.user_id === me.id || circle.includes(r.user_id)).map(shape) });
+                    return json({ friday: FRIDAY, friends: circle.length, rows: ranked(db, r => r.user_id === me.id || circle.includes(r.user_id)).map(shape) });
                 }
             }
             if (name === 'weekly_leaderboard') return json([]);
@@ -285,117 +282,63 @@ test('Víkendový kvíz v prohlížeči', { skip: !chromium && 'Playwright není
         await context.close();
     });
 
-    // Přání hráče 27. 12. 2026: známé věci a pestré otázky. Od 1. 1. 2027 má okruh ručně psané otázky (vikend-vyber.js, vikend-otazka.js),
-    // k nim Seřaď, název, mapu a druhy tématu. Víkend architektury 19.–21. 3. 2027 = Mrakodrapy a věže. Otázku uloženou starší verzí
-    // aplikace (bez značky vk) nová verze nehraje
-    await t.test('od 1. 1. 2027 ručně psané a pestré otázky, stará uložená otázka se nehraje, Moje odpovědi (19. 3. 2027)', async () => {
-        const friday = '2027-03-19';
-        const db = newDb();
-        db.friday = friday;
-        db.weekend = {};
-        const old = { topic: 'architektura', id: 'Q243', title: 'Eiffelova věž', name: 'Eiffelova věž', category: 'mrakodrapy', question: { type: 'name', title: 'Stará otázka', choices: [{ id: 'Q243', label: 'Eiffelova věž', correct: true }, { id: '', label: 'A', correct: false }, { id: '', label: 'B', correct: false }, { id: '', label: 'C', correct: false }], accepted: [], answerLabel: 'Eiffelova věž' }, hints: [], questionText: 'Stará podoba otázky z dřívější verze aplikace.' };
-        db.snapshots[`mudrlant-vikend-${friday}:otazka:0`] = old;
-        const { context, tab, log } = await setup(browser, login('tok-u1'), { db, viewport: { width: 360, height: 640 }, now: '2027-03-20T09:00:00Z', real: ['/data/countries.json', '/data/architektura.json'] });
-        assert.match(await weekendText(tab), /Víkendový kvíz Mrakodrapy a věže/);
+    // Hlášení hráče 19. 12. 2026: Hrady a zámky byly skoro jen „Který hrad to je?“ a sloh. Od 25. 12. dostane každá otázka druh
+    // (weekend-quiz.js kindsFor): Víkend architektury 19.–21. 3. 2027 (Mrakodrapy) má otázky na mapě, Seřaď, sloh, stát i název
+    await t.test('od 25. 12. pestré druhy otázek: na mapě, Seřaď, sloh, stát i název (Mrakodrapy 19. 3. 2027)', async () => {
+        const { context, tab, log } = await setup(browser, {}, { viewport: { width: 360, height: 640 }, now: '2027-03-20T09:00:00Z', real: ['/data/countries.json'] });
+        assert.match(await weekendText(tab), /Víkendový kvíz Mrakodrapy/);
         await openWeekend(tab);
         await tab.waitForSelector('#weekend-intro');
-        await fitsScreen(tab, 'úvod nového Víkendového kvízu (360×640)');
         await tab.click('[data-action="vikend-start"]');
-        const kinds = [];
-        const titles = [];
-        let hinted = 0;
+        const types = [];
+        const seen = [];
         for (let i = 0; i < 10; i++) {
             await tab.waitForSelector('[data-action="choice"], [data-action="map-confirm"], [data-action="order-confirm"]', { timeout: 60000 });
             assert.match(await compact(tab, '#status-text'), new RegExp(`Víkendový kvíz · ${i + 1}/10`));
-            assert.ok(await tab.$('[data-tour-timer]'), 'u otázky běží čas');
             const data = await session(tab);
             assert.equal(data.topic, 'architektura');
-            assert.equal(data.vk && data.vk.v, 2, 'otázka nové podoby');
-            const own = data.vk.own;
-            const type = data.numeric ? data.numeric.kind : own ? 'vlastni' : data.question.type;
-            kinds.push(type);
-            titles.push(data.question.title);
-            await fitsScreen(tab, `otázka ${i + 1}/10 (${type})`);
+            assert.equal(data.category, 'mrakodrapy', 'jen okruh víkendu');
+            seen.push(data.id);
+            const type = data.numeric ? data.numeric.kind : data.question.type;
+            types.push(type);
             if (type === 'map') {
+                // Jako v Kvízu dne: jen klepnutí na mapu, bez možností
+                assert.deepEqual(data.question.choices, []);
+                assert.match(data.question.title, /^Kde (leží|je|stojí)/);
+                await fitsScreen(tab, `otázka na mapě (${i + 1}/10)`);
                 const box = await tab.locator('[data-map-question]').boundingBox();
                 await tab.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
                 await tab.click('[data-action="map-confirm"]');
             } else if (type === 'order') {
                 assert.equal(data.numeric.items.length, 4);
+                assert.ok(data.numeric.items.some(row => row.id === data.id), 'položka otázky je mezi čtyřmi');
+                await fitsScreen(tab, `Seřaď (${i + 1}/10)`);
                 for (const index of data.numeric.order) await tab.click(`[data-action="order-pick"][data-index="${index}"]`);
                 await tab.click('[data-action="order-confirm"]');
             } else {
-                assert.equal(data.question.choices.length, 4);
-                if (own) {
-                    assert.ok(await tab.$('[data-vikend-panel]'), 'ručně psaná otázka má vlastní panel');
-                    const panelFits = () => tab.$eval('[data-vikend-panel]', panel => { const box = panel.getBoundingClientRect(); return [...panel.children].every(child => { const one = child.getBoundingClientRect(); return one.top >= box.top - 1 && one.bottom <= box.bottom + 1; }); });
-                    assert.ok(await panelFits(), `otázka ${i + 1}: obrázek se vejde do panelu`);
-                    if (!hinted) {
-                        assert.equal(await tab.$('[data-vikend-hint]'), null);
-                        await tab.click('[data-action="hint"]');
-                        await tab.waitForSelector('[data-vikend-hint]');
-                        assert.equal(await compact(tab, '[data-vikend-hint]'), data.hints[0].facts[0].value);
-                        await fitsScreen(tab, 'ručně psaná otázka s nápovědou (360×640)');
-                        assert.equal(await tab.$('[data-hints-done]'), null, 'po jediné nápovědě pruh zmizí');
-                        assert.ok(await panelFits(), 'nápověda se vejde do panelu');
-                        await audit(tab, 'ručně psaná otázka s nápovědou (360×640)');
-                    }
+                if (type === 'location') {
+                    assert.equal(data.question.title, 'Ve kterém státě stojí?');
+                    assert.ok(!String(data.questionText || '').includes(data.question.answerLabel), 'stát v popisu není');
                 }
                 const index = data.question.choices.findIndex(choice => choice.correct);
                 await tab.click(`[data-action="choice"][data-index="${index}"]`);
             }
             await tab.waitForSelector('[data-action="next"]', { timeout: 30000 });
-            if (own && type === 'vlastni') {
-                assert.equal(await compact(tab, '[data-vikend-answer] [data-result-question]'), data.question.title);
-                assert.equal(await compact(tab, '[data-vikend-answer] h1'), data.question.answerLabel);
-                assert.ok((await compact(tab, '[data-vikend-answer] [data-answer-text]')).length > 20, 'vysvětlení');
-                if (!hinted) await audit(tab, 'odpověď na ručně psanou otázku (360×640)');
-                hinted += 1;
-            }
             await tab.click('[data-action="next"]');
         }
-        assert.ok(!titles.includes('Stará otázka'), 'otázka starší verze se nehraje');
-        assert.equal(db.snapshots[`mudrlant-vikend-${friday}:otazka:0`].question.title, 'Stará otázka', 'server drží první uloženou');
-        assert.ok(db.snapshots[`mudrlant-vikend-${friday}:otazka:5`].vk, 'ostatní otázky se uložily se značkou');
-        assert.ok(hinted >= 6, `ručně psaných aspoň šest: ${kinds}`);
-        assert.ok(kinds.filter(kind => kind === 'map').length <= 3 && kinds.filter(kind => kind === 'order').length <= 1, `${kinds}`);
-        for (const title of titles) assert.ok(titles.filter(one => one === title).length <= 3, `${title} víc než třikrát`);
+        const count = (type) => types.filter(one => one === type).length;
+        assert.ok(count('map') >= 1 && count('map') <= 3, `na mapě 1 až 3: ${types}`);
+        assert.equal(count('order'), 1, `jedno Seřaď: ${types}`);
+        assert.ok(count('style') >= 1 && count('location') >= 1, `sloh i stát: ${types}`);
+        assert.ok(new Set(types).size >= 4, `aspoň čtyři druhy otázek: ${types}`);
+        assert.ok(types.every(type => count(type) <= 5), `žádný druh víc než polovina: ${types}`);
+        assert.equal(new Set(seen).size, 10, 'žádná otázka se neopakuje');
         await tab.waitForSelector('#weekend-result');
-        await tab.waitForSelector('#weekend-ranking [data-weekend-row]', { timeout: 20000 });
-        assert.deepEqual(db.answers.map(a => a.idx), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
         const store = await weekendStore(tab);
-        assert.equal(store.days[friday].done, true);
+        assert.equal(store.days['2027-03-19'].done, true);
+        assert.equal(store.attempt.results.length, 10);
         assert.ok(store.attempt.results.every(row => row.points >= 0 && row.points <= 4 && row.correct === row.points > 0));
-        assert.ok(store.attempt.results.some(row => row.hints > 0 && row.points < 4), 'nápověda bod ubere');
-        await audit(tab, 'výsledek nového Víkendového kvízu (360×640)');
-        await closeCelebration(tab);
-        await tab.click('[data-action="vikend-answers"]');
-        await tab.waitForSelector('[role="dialog"]');
-        await tab.waitForFunction(title => (document.querySelector('[role="dialog"]') || {}).textContent.includes(title), titles[titles.length - 1], { timeout: 20000 });
-        const dialog = await compact(tab, '[role="dialog"]');
-        assert.doesNotMatch(dialog, /Stará otázka/);
-        assert.deepEqual(log.errors, []);
-        assert.deepEqual(log.csp, []);
-        await context.close();
-    });
-
-    await t.test('otázka na mapě: běží čas, po odpovědi kompaktní verdikt s mapou (29. 1. 2027, tmavý režim)', async () => {
-        const { context, tab, log } = await setup(browser, {}, { viewport: { width: 360, height: 640 }, colorScheme: 'dark', now: '2027-01-30T09:00:00Z', real: ['/data/countries.json', '/data/historie.json'] });
-        await openWeekend(tab);
-        await tab.waitForSelector('#weekend-intro');
-        await tab.click('[data-action="vikend-start"]');
-        await tab.waitForSelector('[data-action="map-confirm"]', { timeout: 60000 });
-        assert.ok(await tab.$('[data-tour-timer]'), 'u otázky na mapě běží čas');
-        await fitsScreen(tab, 'otázka na mapě (360×640)');
-        const box = await tab.locator('[data-map-question]').boundingBox();
-        await tab.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-        await tab.click('[data-action="map-confirm"]');
-        await tab.waitForSelector('[data-action="next"]', { timeout: 30000 });
-        assert.match(await compact(tab, '[data-action="next"]'), /Další otázka \(2\/10\)/);
-        await audit(tab, 'odpověď na mapě (360×640, tmavý)');
-        await tab.click('[data-action="next"]');
-        await tab.waitForSelector('[data-action="choice"]', { timeout: 60000 });
-        assert.equal((await weekendStore(tab)).attempt.results.length, 1);
+        assert.ok(store.attempt.plan.every(entry => entry && entry.topic === 'architektura'));
         assert.deepEqual(log.errors, []);
         assert.deepEqual(log.csp, []);
         await context.close();

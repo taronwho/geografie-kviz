@@ -246,13 +246,7 @@ test('vykreslení: dlaždice, úvod, pořadí a výsledek bez inline stylů a be
     const guest = W.resultHtml({ friday: '2026-12-18', title: 'T', okruh: 'O', summary, guest: true, canLogin: true }, h);
     assert.match(guest, /data-weekend-login/);
     assert.match(guest, /data-action="vikend-login"/);
-    // Neodeslaný výsledek: o víkendu se dopošle, po konci víkendu už ho server nevezme a hráč se to dozví
-    const waiting = { friday: '2026-12-18', title: 'T', okruh: 'O', summary, pending: true, ranking: { tab: 'all', board: null, friends: null } };
-    assert.match(W.resultHtml(waiting, h), /Výsledek čeká na odeslání/);
-    const over = W.resultHtml({ ...waiting, over: true }, h);
-    assert.match(over, /Víkend už skončil/);
-    assert.doesNotMatch(over, /čeká na odeslání/);
-    for (const html of [intro, ranking, result, guest, over]) {
+    for (const html of [intro, ranking, result, guest]) {
         assert.doesNotMatch(html, /style=|<script/);
         assert.doesNotMatch(html.replace(/placeholder="[^"]*"/g, ''), /…|\.\.\./);
     }

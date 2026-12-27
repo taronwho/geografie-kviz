@@ -227,8 +227,7 @@
         author: 'autor', period: 'období', director: 'režisér', decade: 'desetiletí', counterpart: 'protějšek', myth: 'mytologie', sport: 'sport', host: 'pořadatel', maker: 'výrobce',
         map: 'na mapě', estimate: 'odhad čísla', order: 'seřazení'
     };
-    // Ručně psaná otázka Víkendového kvízu má vlastní druh (vikend-otazka.js), ať jsou odpovědi u každé zvlášť
-    const kindLabel = (kind) => (/^vk-/.test(String(kind)) ? 'víkendová otázka' : Object.prototype.hasOwnProperty.call(KIND_LABELS, kind) ? KIND_LABELS[kind] : String(kind || ''));
+    const kindLabel = (kind) => (Object.prototype.hasOwnProperty.call(KIND_LABELS, kind) ? KIND_LABELS[kind] : String(kind || ''));
     const cleanSuspicious = (rows) => (Array.isArray(rows) ? rows : [])
         .filter(row => row && TOPIC.test(String(row.topic)) && ITEM.test(String(row.item_id)) && KIND.test(String(row.kind)))
         .map(row => ({

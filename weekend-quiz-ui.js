@@ -13,9 +13,6 @@
     const create = (ctx) => {
         const W = window.MudrlantWeekendQuiz;
         const Weekend = window.MudrlantWeekend;
-        const Vyber = window.MudrlantVikendVyber; // okruhy a výběr od 1. 1. 2027
-        const Otazka = window.MudrlantVikendOtazka;
-        const known = (friday) => Boolean(Vyber && Otazka && Vyber.applies(friday));
         const LOGIN_KEY = 'mudrlant.weekendLogin';
         let attempt = null; // hraný pokus (attempt jako u Kvízu dne, day = pátek víkendu)
         let index = 0; // otázka, která se právě hraje
@@ -36,9 +33,8 @@
         const fromServer = (state) => ({ answered: state.answered, correct: state.correct, score: state.score, time_ms: state.time_ms, bitmap: state.bitmap });
         // Okruh víkendu: klíč kategorie, její název (Hrady a zámky) a název tématu
         const okruhOf = (friday, topic) => {
-            const def = ctx.TOPIC_BY_ID[topic];
-            if (known(friday)) return { ...Vyber.okruhOf(friday, topic), topicTitle: def ? def.title : '' };
             const key = W.okruhOf(friday, topic);
+            const def = ctx.TOPIC_BY_ID[topic];
             const category = def && Array.isArray(def.categories) ? def.categories.find(entry => entry.key === key) : null;
             return { key, label: category ? category.label : '', topicTitle: def ? def.title : '' };
         };
@@ -253,14 +249,13 @@
         const build = async (a, i) => {
             const seed = W.questionSeed(a.day, i);
             const frozen = (await ctx.timed('zamrzle', ctx.frozenQuestions([seed])))[seed];
-            if (frozen && (!known(a.day) || Otazka.marked(frozen))) {
+            if (frozen) {
                 await ctx.loadTopic(frozen.topic).catch(() => null);
                 return { data: ctx.playableSnapshot(frozen) ? ctx.upgradeRoundData(frozen) : null, late: null };
             }
             const topic = Weekend.topicOf(a.day);
             if (!ctx.TOPIC_BY_ID[topic]) return { data: null, late: null };
             const topicCtx = ctx.ctxAsOf(await ctx.timed('temata', ctx.loadTopic(topic)), a.day);
-            if (known(a.day)) return buildKnown(a.day, i, topicCtx, seed);
             const full = W.planFor(a.day, topic, topicCtx.items);
             const saved = a.plan[i];
             let item = saved && saved.topic === topic ? topicCtx.byId.get(saved.q) : null;
@@ -275,31 +270,6 @@
             const built = ordered || await ctx.timed('sestaveni', ctx.createRoundData(item, topicCtx, ctx.createSeededRandom(seed),
                 { mode: 'vikend', stableChoices: true, day: a.day, ...(kind === 'map' ? { map: true } : kind && kind !== 'order' ? { kind } : {}) }));
             return ctx.timed('ulozeni-otazky', ctx.settleSnapshot(seed, built));
-        };
-        // Víkendy od 1. 1. 2027: plán z vlastních otázek okruhu a z dat (vikend-vyber.js), bez věcí, které má v okolních dnech Kvíz dne nebo
-        // Dnešní otázky. Otázku bez značky (vikend-otazka.js mark) uložila starší verze aplikace s jiným výběrem: nehraje se
-        const planKnown = async (friday, topicCtx) => {
-            const topic = topicCtx.topic.id;
-            const bank = await ctx.loadBank(topic);
-            return Vyber.planFor(friday, topic, bank, ctx.DailyQuiz.around(friday, topic, ctx.quizGroups(), { items: topicCtx.items }, Vyber.APART, Vyber.APART));
-        };
-        const roundOf = async (friday, i, topicCtx, seed) => {
-            const { okruh, plan } = await planKnown(friday, topicCtx);
-            const entry = plan[i];
-            if (!entry) return null;
-            const rng = ctx.createSeededRandom(seed);
-            if (entry.own) return entry.kind === 'rada' ? Otazka.radaRound(entry, topicCtx, okruh, rng) : Otazka.ownRound(entry, topicCtx, okruh, rng);
-            const item = topicCtx.byId.get(entry.q);
-            if (!item) return null;
-            const special = entry.kind === 'mapa' || entry.kind === 'nazev' ? null : Otazka.specialQuestion(entry.kind, item, Otazka.knownCtx(topicCtx, item), seed, friday);
-            return Otazka.mark(await ctx.timed('sestaveni', ctx.createRoundData(item, Otazka.knownCtx(topicCtx, item), rng, { mode: 'vikend', stableChoices: true, day: friday, kind: 'name', map: entry.kind === 'mapa', question: special })));
-        };
-        const buildKnown = async (friday, i, topicCtx, seed) => {
-            const data = await roundOf(friday, i, topicCtx, seed);
-            if (!data) return { data: null, late: null };
-            const out = await ctx.timed('ulozeni-otazky', ctx.settleSnapshot(seed, data));
-            const ours = (outcome) => (outcome && !outcome.error && !Otazka.marked(outcome.stored) ? { stored: null } : outcome);
-            return { data: Otazka.marked(out.data) ? out.data : data, late: out.late ? out.late.then(ours) : null };
         };
         // Druh otázky slotu i (weekend-quiz.js kindsFor): z toho, na co se jde zeptat u položek celého plánu víkendu (mapa, Seřaď, druhy
         // tématu); u víkendů před W.VARIETY_FROM '' (jako dřív)
@@ -388,12 +358,6 @@
             store(attempt);
         };
         const answered = () => { if (attempt) syncNow(attempt); };
-        // Dílky postupu v hlavičce (denni-vzhled.js) jako v Kvízu dne
-        const postup = () => {
-            if (!attempt) return null;
-            const summary = W.attemptSummary(attempt);
-            return { key: `vikend:${attempt.day}`, total: W.QUESTIONS, bits: W.bitsOf(summary.bitmap, summary.answered), now: index };
-        };
         const nextLabel = () => (attempt && attempt.results.length < W.QUESTIONS ? `Další otázka (${attempt.results.length + 1}/${W.QUESTIONS})` : 'Dokončit Víkendový kvíz');
         const next = () => { if (attempt) play(W.nextIndex(attempt)); else ctx.renderHome(); };
         const retry = () => { if (attempt) play(index); else ctx.renderHome(); };
@@ -475,9 +439,8 @@
             const canLogin = Boolean(ctx.Auth && ctx.Auth.isConfigured() && ctx.Social) && !user;
             ctx.appContent.innerHTML = W.resultHtml({
                 friday: attempt.day, title: w.title, okruh: w.okruh.label, topic: running && running.topic === w.topic ? w.topic : '', topicTitle: w.topicTitle, summary, xp: attempt.xp,
-                guest: !ranking, canLogin, closed: summary.answered < W.QUESTIONS, pending, over: !running || running.friday !== attempt.day,
-                ranking: ranking ? { tab: view.tab, board: view.board, friends: view.friends } : null, rank: attempt.rank || null,
-                answers: hasAnswers(attempt), next: (cls) => ctx.nextGameButton('weekend-quiz', cls)
+                guest: !ranking, canLogin, closed: summary.answered < W.QUESTIONS, pending,
+                ranking: ranking ? { tab: view.tab, board: view.board, friends: view.friends } : null
             }, ctx.helpers());
             ctx.renderIcons(ctx.appContent);
             ctx.appContent.scrollTo(0, keep);
@@ -508,26 +471,6 @@
             if (board && board.me) { a.rank = { rank: board.me.rank, total: board.total }; store(a); }
             if (ctx.screen === 'vikend-done') renderResult();
         };
-        // Moje odpovědi z karty výsledku: otázku po otázce má jen zařízení, na kterém se hrálo
-        const hasAnswers = (a) => a.results.length > 0 && a.results.every(ctx.hasDetails);
-        const questionList = async (a) => {
-            const seeds = Array.from({ length: W.QUESTIONS }, (_, i) => W.questionSeed(a.day, i));
-            const frozen = await ctx.frozenQuestions(seeds);
-            return Promise.all(seeds.map(async (seed, i) => {
-                try { const data = frozen[seed] && (!known(a.day) || Otazka.marked(frozen[seed])) ? frozen[seed] : (await build(a, i)).data; return data ? ctx.describeSnapshot(data) : null; }
-                catch (error) { console.error(error); return null; }
-            }));
-        };
-        const answers = () => {
-            if (!attempt || !hasAnswers(attempt)) return;
-            const summary = W.attemptSummary(attempt);
-            const user = ctx.signedUser();
-            const id = user ? user.id : 'host';
-            ctx.openBreakdown({
-                def: { count: W.QUESTIONS }, alone: true, players: [{ user_id: id, player: { ...ctx.helpers().meRow, id }, correct: summary.correct, points: summary.score, time_ms: summary.time_ms }],
-                questions: questionList(attempt), local: attempt.results, load: () => ({})
-            });
-        };
         const setTab = (tab) => { if (view) { view.tab = tab === 'friends' ? 'friends' : 'all'; paintRanking(); } };
         const share = () => {
             if (!attempt || !ctx.ShareCard) return;
@@ -547,7 +490,7 @@
 
         // Běží Víkendový kvíz (jeho řádek je na záložce Dnes): app.js pak nevykreslí pruh tematického víkendu
         const live = () => Boolean(weekendNow());
-        return { homeTile, dayView, live, refresh, flush, afterLogin, open, start, roundReady, lateReset, keepOpen, record, answered, nextLabel, next, retry, runningScore, place, postup, answers, setTab, share, login, isScreen, home };
+        return { homeTile, dayView, live, refresh, flush, afterLogin, open, start, roundReady, lateReset, keepOpen, record, answered, nextLabel, next, retry, runningScore, place, setTab, share, login, isScreen, home };
     };
     return { create };
 });

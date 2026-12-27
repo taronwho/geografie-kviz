@@ -172,8 +172,8 @@
         return known[slotsFor(day, groups).filter(entry => entry.topic === slot.topic).findIndex(entry => entry.slot === slot.slot)] || null;
     };
     // Co má téma v Kvízu dne do radius dní kolem dne (a v Dnešních otázkách těsně kolem): prázdné před FROM
-    const around = (day, topicId, groups, data, radius, apart) => (Vyber && Vyber.applies(day)
-        ? Vyber.quizAround(topicId, day, data, tiersIn(topicId, groups), JSON.stringify(groups), radius, apart) : new Set());
+    const around = (day, topicId, groups, data, radius) => (Vyber && Vyber.applies(day)
+        ? Vyber.quizAround(topicId, day, data, tiersIn(topicId, groups), JSON.stringify(groups), radius) : new Set());
     // Obtížnost známých položek podle dne: od FROM ruční seznam (0 a 1), dřív třetiny podle známosti
     const levelsOn = (day, topicId, items) => (Vyber && Vyber.applies(day) && Vyber.tiersOf(topicId, items)) || tiersOf(items);
     // Co téma dostalo předchozí den (se stejným pravidlem, depth dní zpět); křížové shody mezi tématy se tu neřeší (stejná položka ve dvou tématech
@@ -456,10 +456,10 @@
     };
 
     // Kolik chybí na místo před hráčem (jen když je hráč nad ním v načteném seznamu): body, při shodě čas; první místo vede
-    const gapText = (board, lead = 'Vedeš pořadí dne') => {
+    const gapText = (board) => {
         const me = board && board.me;
         if (!me || !Number.isInteger(me.rank)) return '';
-        if (me.rank === 1) return board.total > 1 ? lead : '';
+        if (me.rank === 1) return board.total > 1 ? 'Vedeš pořadí dne' : '';
         const above = (board.top || []).filter(row => row.rank < me.rank).pop();
         if (!above || above.rank < me.rank - 1) return '';
         const points = above.score - me.score;
@@ -470,29 +470,27 @@
     // Karta výsledku (i z archivu, daily-quiz-archiv.js): sova vedle bodů (na nízkém displeji) nebo nad nimi, místo v pořadí (place = { rank,
     // total, gap }, 'load' = načítá se, null = bez pořadí) a políčka otázek jako tlačítko Moje odpovědi. Správně a špatně se pozná
     // i podle značky, nejen podle barvy
-    // kind = předpona atributů (Víkendový kvíz má 'weekend'), sub = řádek pod nadpisem, badge = obrázek v rohu, answers = akce mřížky ('' = jen mřížka)
-    const cardHtml = ({ title, summary, place = null, note = '', xp = '', kind = 'quiz', sub = '', badge = '', answers = 'quiz-my-answers' }) => {
+    const cardHtml = ({ title, summary, place = null, note = '', xp = '' }) => {
         const bits = bitsOf(summary.bitmap, summary.answered);
         const cell = (bit, index) => `<span class="flex aspect-square min-w-0 max-w-[1.6rem] flex-1 items-center justify-center rounded-md ${bit === true ? 'bg-emerald-400 text-emerald-950' : bit === false ? 'bg-rose-400 text-rose-950' : 'bg-white/25'}" title="${index + 1}. otázka: ${bit === true ? 'správně' : bit === false ? 'špatně' : 'bez odpovědi'}">${bit === true ? '<i data-lucide="check" class="h-4 w-4"></i>' : bit === false ? '<i data-lucide="x" class="h-4 w-4"></i>' : ''}</span>`;
         const right = bits.map((bit, index) => (bit ? index + 1 : null)).filter(Boolean);
         const gridLabel = `Správně: ${right.length ? `${right.join(', ')}. otázka` : 'žádná otázka'}`;
         const medal = place && place.rank && Medaile ? (place.rank <= 3 ? Medaile.html(place.rank, { cls: 'h-6 w-6', me: true }) : '<i data-lucide="trophy" class="h-4 w-4 shrink-0 text-gold-300"></i>') : '';
-        const grid = `<span data-${kind}-grid role="img" aria-label="${esc(gridLabel)}" class="flex justify-center gap-1">${bits.map(cell).join('')}</span>`;
         return `
-                <div data-${kind}-card class="shrink-0 rounded-[1.5rem] bg-gradient-to-br from-brand-600 to-brand-900 p-4 text-center text-white shadow-lg short:p-3">
+                <div data-quiz-card class="shrink-0 rounded-[1.5rem] bg-gradient-to-br from-brand-600 to-brand-900 p-4 text-center text-white shadow-lg short:p-3">
                     <div class="short:flex short:items-center short:gap-3 short:text-left">
-                        ${badge}${art(`sova-${poseFor(summary.correct)}`, 'mx-auto -mt-1 h-20 w-20 short:mx-0 short:mt-0')}
+                        ${art(`sova-${poseFor(summary.correct)}`, 'mx-auto -mt-1 h-20 w-20 short:mx-0 short:mt-0')}
                         <div class="min-w-0 flex-1">
-                            <p class="mt-1 text-xs font-black uppercase tracking-widest text-white/80 short:mt-0 short:text-[11px] short:tracking-wider">${esc(title)}</p>${sub}
-                            <p data-${kind}-score class="mt-0.5 text-4xl font-black tabular-nums short:text-3xl">${esc(pointsWord(summary.score))}</p>
-                            <p data-${kind}-correct class="mt-0.5 text-sm font-bold text-white/90">${summary.correct}/${QUESTIONS} správně · čas ${esc(formatTime(summary.time_ms))}</p>
+                            <p class="mt-1 text-xs font-black uppercase tracking-widest text-white/80 short:mt-0 short:text-[11px] short:tracking-wider">${esc(title)}</p>
+                            <p data-quiz-score class="mt-0.5 text-4xl font-black tabular-nums short:text-3xl">${esc(pointsWord(summary.score))}</p>
+                            <p data-quiz-correct class="mt-0.5 text-sm font-bold text-white/90">${summary.correct}/${QUESTIONS} správně · čas ${esc(formatTime(summary.time_ms))}</p>
                         </div>
                     </div>
-                    ${place ? `<p data-${kind}-my-place class="mt-2 flex min-h-[2rem] flex-wrap items-center justify-center gap-x-2 rounded-xl bg-white/10 px-2 py-1 text-[13px] font-bold leading-tight text-white/90">${place.rank ? `<span class="inline-flex items-center gap-1.5">${medal}<b class="font-black text-white">${place.rank}. místo z ${esc(place.total === 1 ? '1 hráče' : `${place.total} hráčů`)}</b></span>${place.gap ? ` <span class="text-white/85">${esc(place.gap)}</span>` : ''}` : 'Načítám pořadí'}</p>` : ''}
-                    ${answers ? `<button type="button" data-action="${answers}" class="mt-2 block w-full rounded-xl bg-white/10 px-2 pb-1.5 pt-2 ring-1 ring-white/20 active:scale-[0.99]">
-                        ${grid}
+                    ${place ? `<p data-quiz-my-place class="mt-2 flex min-h-[2rem] flex-wrap items-center justify-center gap-x-2 rounded-xl bg-white/10 px-2 py-1 text-[13px] font-bold leading-tight text-white/90">${place.rank ? `<span class="inline-flex items-center gap-1.5">${medal}<b class="font-black text-white">${place.rank}. místo z ${esc(place.total === 1 ? '1 hráče' : `${place.total} hráčů`)}</b></span>${place.gap ? ` <span class="text-white/85">${esc(place.gap)}</span>` : ''}` : 'Načítám pořadí'}</p>` : ''}
+                    <button type="button" data-action="quiz-my-answers" class="mt-2 block w-full rounded-xl bg-white/10 px-2 pb-1.5 pt-2 ring-1 ring-white/20 active:scale-[0.99]">
+                        <span data-quiz-grid role="img" aria-label="${esc(gridLabel)}" class="flex justify-center gap-1">${bits.map(cell).join('')}</span>
                         <span class="mt-1 flex items-center justify-center gap-1 text-[13px] font-black">Moje odpovědi<i data-lucide="chevron-right" class="h-4 w-4"></i></span>
-                    </button>` : `<div class="mt-2 rounded-xl bg-white/10 p-2 ring-1 ring-white/20">${grid}</div>`}
+                    </button>
                     ${note ? `<p class="mt-2 text-[12px] font-semibold text-white/85">${esc(note)}</p>` : ''}
                     ${xp ? `<div class="mt-2">${xp}</div>` : ''}
                 </div>`;

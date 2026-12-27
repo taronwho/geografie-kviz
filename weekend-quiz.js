@@ -284,25 +284,28 @@
             </section>`;
     };
 
-    // Výsledek: stejná karta jako u Kvízu dne (daily-quiz.js cardHtml: místo, mřížka s Mými odpověďmi, XP), navíc okruh zlatě a obrázek
-    // víkendu v rohu, pod ní sdílení, trénink tématu, pořadí (přihlášený) nebo pozvánka k přihlášení (host) a dole Domů a další hra dne.
-    // answers = zařízení má odpovědi po otázkách, next(cls) = tlačítko další hry dne, rank = poslední známé místo, over = víkend už
-    // skončil (neodeslané odpovědi server nevezme)
-    const resultHtml = ({ friday, title, okruh, topic = '', topicTitle = '', summary, xp = null, guest = false, canLogin = false, ranking = null, rank = null, closed = false, pending = false, over = false, answers = false, next = null }, h) => {
-        const board = ranking ? ranking.board : false;
-        const place = !ranking ? null : board && board.me ? { rank: board.me.rank, total: board.total, gap: DailyQuiz.gapText(board, 'Vedeš pořadí víkendu') } : board === null || board === undefined ? (rank && rank.rank ? rank : {}) : null;
-        const login = guest && canLogin;
-        const onward = next ? next(`${login ? SECONDARY : PRIMARY.replace('w-full ', '')} min-w-0 flex-1`) : '';
+    // Výsledek: sova, skóre, mřížka otázek, XP, sdílení, pořadí (přihlášený) nebo pozvánka k přihlášení (host); Zpět domů lepkavě dole
+    const resultHtml = ({ friday, title, okruh, topic = '', topicTitle = '', summary, xp = null, guest = false, canLogin = false, ranking = null, closed = false, pending = false }, h) => {
+        const bits = DailyQuiz.bitsOf(summary.bitmap, summary.answered);
+        const grid = bits.map((bit, index) => `<span class="h-5 w-5 rounded-md ${bit === true ? 'bg-emerald-400' : bit === false ? 'bg-rose-400' : 'bg-white/25'}" title="${index + 1}. otázka: ${bit === true ? 'správně' : bit === false ? 'špatně' : 'bez odpovědi'}"></span>`).join('');
+        const right = bits.map((bit, index) => (bit ? index + 1 : null)).filter(Boolean);
+        const gridLabel = `Správně: ${right.length ? `${right.join(', ')}. otázka` : 'žádná otázka'}`;
         return `
-            <div id="weekend-result" class="fade-in flex min-h-full w-full flex-col gap-3 bg-slate-50 p-4 pb-6 short:gap-2 dark:bg-slate-900">
-                <div class="relative shrink-0">${DailyQuiz.cardHtml({
-        kind: 'weekend', title: `Víkendový kvíz · ${rangeOf(friday)}`, summary, place, answers: answers ? 'vikend-answers' : '', badge: art('vikend', 'absolute right-3 top-3 h-11 w-11 short:h-9 short:w-9'),
-        sub: `<p data-weekend-okruh class="mt-0.5 text-base font-black leading-tight text-gold-300 short:text-sm">${esc(okruh)}</p><span class="sr-only">${esc(title)}</span>`,
-        note: closed ? 'Kvíz nebyl dohraný, počítá se, jak stál.' : pending && over ? 'Víkend už skončil. Do pořadí se počítají jen odpovědi odeslané do neděle 24:00.' : pending ? 'Výsledek čeká na odeslání, zkusím to znovu.' : '', xp: xp && h.xpLine ? h.xpLine(xp) : ''
-    })}</div>
+            <div id="weekend-result" class="fade-in flex min-h-full w-full flex-col gap-3 bg-slate-50 p-4 pb-6 dark:bg-slate-900">
+                <div data-weekend-card class="rounded-[1.5rem] bg-gradient-to-br from-brand-600 to-brand-900 p-4 text-center text-white shadow-lg">
+                    ${art(`sova-${DailyQuiz.poseFor(summary.correct)}`, 'mx-auto -mt-1 h-20 w-20')}
+                    <p class="mt-1 text-xs font-black uppercase tracking-widest text-white/80">Víkendový kvíz · ${esc(title)} · ${esc(rangeOf(friday))}</p>
+                    <p data-weekend-okruh class="mt-0.5 text-base font-black text-gold-300">${esc(okruh)}</p>
+                    <p data-weekend-score class="mt-0.5 text-4xl font-black tabular-nums">${esc(pointsWord(summary.score))}</p>
+                    <p data-weekend-correct class="mt-0.5 text-sm font-bold text-white/90">${summary.correct}/${QUESTIONS} správně · čas ${esc(formatTime(summary.time_ms))}</p>
+                    <div data-weekend-grid role="img" aria-label="${esc(gridLabel)}" class="mt-2.5 flex justify-center gap-1">${grid}</div>
+                    ${closed ? '<p class="mt-2 text-[12px] font-semibold text-white/85">Kvíz nebyl dohraný, počítá se, jak stál.</p>' : ''}
+                    ${pending ? '<p class="mt-2 text-[12px] font-semibold text-white/85">Výsledek čeká na odeslání, zkusím to znovu.</p>' : ''}
+                    ${xp && h.xpLine ? h.xpLine(xp) : ''}
+                </div>
                 <div class="grid grid-cols-2 gap-2">
                     <button type="button" data-action="vikend-share" class="${SECONDARY}${topic ? '' : ' col-span-2'}"><i data-lucide="share-2" class="h-4 w-4 shrink-0"></i> Sdílet výsledek</button>
-                    ${topic ? `<button type="button" data-action="weekend-play" data-topic="${esc(topic)}" aria-label="${esc(`Trénink${topicTitle ? `: ${topicTitle}` : ''}, 2× XP`)}" class="${SECONDARY}"><i data-lucide="zap" class="h-4 w-4 shrink-0"></i> <span class="whitespace-nowrap">Trénink · 2× XP</span></button>` : ''}
+                    ${topic ? `<button type="button" data-action="weekend-play" data-topic="${esc(topic)}" class="${SECONDARY}"><i data-lucide="zap" class="h-4 w-4 shrink-0"></i> <span class="min-w-0 wrap-anywhere">${esc(topicTitle || 'Téma')} · 2× XP</span></button>` : ''}
                 </div>
                 ${guest ? `
                     <div data-weekend-login class="flex flex-col items-center gap-2 rounded-[1.4rem] bg-white p-4 text-center shadow-sm ring-1 ring-slate-200/70 dark:bg-slate-800/70 dark:ring-slate-700/70">
@@ -311,7 +314,7 @@
                         <p class="text-sm leading-snug text-slate-600 dark:text-slate-300">${canLogin ? 'Po přihlášení se výsledek zapíše do pořadí víkendu (když ho účet ještě nemá) a porovnáš se s přáteli.' : 'Pořadí je jen pro přihlášené hráče.'}</p>
                         ${canLogin ? `<button type="button" data-action="vikend-login" class="${PRIMARY}"><i data-lucide="log-in" class="h-5 w-5"></i> Přihlásit se přes Google</button>` : ''}
                     </div>` : ranking ? rankingHtml(ranking, h) : ''}
-                <div class="sticky bottom-0 z-10 -mx-4 -mb-6 mt-auto flex gap-2 bg-slate-50/95 px-4 pb-6 pt-2 backdrop-blur short:pb-3 dark:bg-slate-900/95"><button type="button" data-action="vikend-home" class="${onward ? `${SECONDARY} shrink-0 px-3` : login ? SECONDARY.replace('px-2 py-2.5 text-sm', 'w-full px-4 py-3 text-base') : PRIMARY}"><i data-lucide="house" class="h-5 w-5 shrink-0"></i> ${onward ? '<span class="sr-only">Zpět </span>Domů' : 'Zpět domů'}</button>${onward}</div>
+                <div class="sticky bottom-0 z-10 -mx-4 -mb-6 bg-slate-50/95 px-4 pb-6 pt-2 backdrop-blur dark:bg-slate-900/95"><button type="button" data-action="vikend-home" class="${guest && canLogin ? SECONDARY.replace('px-2 py-2.5 text-sm', 'w-full px-4 py-3 text-base') : PRIMARY}"><i data-lucide="house" class="h-5 w-5"></i> Zpět domů</button></div>
             </div>`;
     };
 

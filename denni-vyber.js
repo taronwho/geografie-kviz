@@ -157,14 +157,14 @@
         }
         return chain.days;
     };
-    // Položky tématu v Kvízu dne kolem dne (radius dní před a po, Dnešní otázky apart dní): zaručená mapa, Seřaď a Víkendový kvíz je nevezmou
-    const quizAround = (topic, day, data, tierOf, key, radius, apart = APART) => {
+    // Položky tématu v Kvízu dne kolem dne (radius dní před a po): zaručená mapa a Seřaď je nevezmou
+    const quizAround = (topic, day, data, tierOf, key, radius) => {
         const out = new Set();
         const days = applies(day) ? quizSchedule(topic, data, tierOf, key, addDay(day, radius)) : null;
-        const daily = days ? dailySchedule(topic, data.items, addDay(day, apart)) : null;
+        const daily = days ? dailySchedule(topic, data.items, addDay(day, APART)) : null;
         if (!days) return out;
         for (let shift = -radius; shift <= radius; shift++) (days.get(addDay(day, shift)) || []).forEach(item => out.add(item.q));
-        for (let shift = -apart; shift <= apart; shift++) { const item = daily.get(addDay(day, shift)); if (item) out.add(item.q); }
+        for (let shift = -APART; shift <= APART; shift++) { const item = daily.get(addDay(day, shift)); if (item) out.add(item.q); }
         return out;
     };
     // Pořadí položek pro n-tou zaručenou mapu nebo Seřaď tématu (daily-quiz-druhy.js): začíná se vždy o STEP položek dál (když se první

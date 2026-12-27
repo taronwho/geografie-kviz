@@ -51,9 +51,9 @@ test('další hra dne: první nehraná kromě té, která právě skončila', ()
     assert.equal(Denni.nextHtml(null, 'btn'), '');
 });
 
-test('zapojení: políčka jen v Kvízu dne, Dnešních otázkách a Víkendovém kvízu, barvy ve vstupním CSS, bez zápisu stylů do HTML', () => {
+test('zapojení: políčka jen v Kvízu dne a Dnešních otázkách, barvy ve vstupním CSS, bez zápisu stylů do HTML', () => {
     const app = readSource('app.js');
-    assert.match(app, /const denniVerdict = \(data, fresh = false\) => \(Denni && \(mode === 'quiz' \|\| mode === 'daily' \|\| mode === 'vikend'\)/);
+    assert.match(app, /const denniVerdict = \(data, fresh = false\) => \(Denni && \(mode === 'quiz' \|\| mode === 'daily'\)/);
     assert.match(app, /Denni\.paintPostup\(/);
     assert.match(app, /nextGameButton\('daily', PRIMARY_BUTTON\)/, 'hotové Dnešní otázky vedou na další hru');
     assert.match(app, /next: \(cls\) => nextGameButton\('quiz', cls\)/, 'výsledek Kvízu dne vede na další hru');
