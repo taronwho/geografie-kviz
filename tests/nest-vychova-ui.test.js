@@ -57,8 +57,9 @@ test('profil rostoucího tvora: posuvník, dny, co vede, rada a z čeho se schop
     clean(growing, 'mládě');
     const words = plain(growing);
     assert.match(words, /Útok, nebo výdrž ustálí se za 29 dní Výdrž 1 den Útok 2 dny/);
-    assert.match(words, /Zatím vychází útok ?\./);
-    assert.match(words, /K tomuhle druhu se hodí spíš výdrž\./);
+    assert.match(words, /Zatím vychází útok ?, víc se hodí výdrž ?\. Útok posílí maso, ryby a hmyz, výdrž rostliny, semínka a sušenky\./);
+    assert.match(plain(Ui.panels(v, { texts: Ui.textsOf(null, 'sycek', 'a') }).growing), /Zatím vychází útok a ten se hodí nejvíc\./);
+    assert.match(plain(Ui.panels(v, { texts: Ui.textsOf(null, 'sycek', '') }).growing), /Zatím vychází útok ?, hodí se obojí\./);
     assert.match(words, /Schopnost podle her ustálí se za 50 dní Rychlost 1 den Lov 2 dny Uspávání 0 dní Pomoc 0 dní/);
     assert.match(words, /Zatím vychází Lov ?\. Když správně odpovíš, .* Učí: Peříčko na proutku nebo Šiška\./);
     assert.match(growing, /data-vychova-skill="l" aria-pressed="true"/);
@@ -68,13 +69,13 @@ test('profil rostoucího tvora: posuvník, dny, co vede, rada a z čeho se schop
     assert.equal(Ui.bodyAt({ h: 3, a: 3 }), 50);
     assert.ok(Ui.bodyAt({ h: 9, a: 0 }) >= 5 && Ui.bodyAt({ h: 0, a: 9 }) <= 95);
     // Vyrovnané dny: rozhodlo poslední jídlo a hráč to vidí
-    assert.match(plain(Ui.panels(viewOf({ vc: { [ago(3)]: 'a.', [ago(2)]: 'h.' } })).growing), /vyrovnané, podle posledního jídla vychází výdrž/);
+    assert.match(plain(Ui.panels(viewOf({ vc: { [ago(3)]: 'a.', [ago(2)]: 'h.' } })).growing), /O vlásek vede výdrž/);
 });
 
 test('holátko bez povahy a skloňování dnů', () => {
     const v = viewOf({ gn: 2 });
     const words = plain(Ui.panels(v).growing);
-    assert.match(words, /Zatím nerozhodnuto/);
+    assert.match(words, /Zatím nerozhodnuto, hodí se obojí\. Když nic nepřevládne, posílí se výdrž\./);
     assert.match(words, /Schopnost se ukáže s povahou, nebo ji naučí hračka/);
     assert.doesNotMatch(Ui.panels(v).growing, /aria-pressed="true"/);
     assert.equal(Ui.summary(v), 'Zatím výdrž');
@@ -103,6 +104,11 @@ test('věty z duelu mají přednost před záložními, bez duelu platí tabulka
     assert.equal(texts.advice, 'a');
     for (const k of ['a', 'h']) assert.equal(Ui.PLAIN.body(k), Ui.BODY_FX[k]);
     for (const k of ['r', 'l', 's', 'p']) assert.equal(Ui.PLAIN.skill(k), Ui.SKILL_FX[k]);
+    // V prohlížeči se skripty spouštějí v pořadí index.html: kdo modul potřebuje hned při načtení, je až za ním
+    const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+    const at = (name) => html.indexOf(`src="${name}"`);
+    assert.ok(at('nest.js') > 0 && at('nest.js') < at('nest-vychova-ui.js'));
+    for (const name of ['nest-sbirka-ui.js', 'nest-duel-ui.js', 'nest-ui.js']) assert.ok(at('nest-vychova-ui.js') < at(name), name);
     // Nic z Hnízda nesmí čekat na skripty duelu
     const source = fs.readFileSync(path.join(__dirname, '../nest-vychova-ui.js'), 'utf8');
     assert.doesNotMatch(source, /require\('\.\/duel|root\.MudrlantDuel/);
@@ -112,9 +118,13 @@ test('řádek O tvorovi: volba, cesta na záložku Duel, jen text bez duelu a na
     const v = viewOf({ vc: { [ago(1)]: 'ar' } });
     assert.match(Ui.aboutRow(v, { duel: true }), /^<button[^>]*data-profile-vychova="duel"/);
     assert.match(plain(Ui.aboutRow(v, { duel: true })), /^Výchova Zatím útok a Rychlost$/);
+    // Na nízkém displeji řádek ustoupí jen tam, kde je záložka Duel
+    assert.match(Ui.aboutRow(v, { duel: true }), /hn-pf-hide-short/);
+    assert.doesNotMatch(Ui.aboutRow(v), /hn-pf-hide-short/);
     assert.match(Ui.aboutRow(v), /^<div data-profile-vychova=""/);
     const wait = Nest.vychovaOf(stateOf({ t1: grown() }).c.t1, 't1');
-    assert.match(Ui.aboutRow(wait), /^<button[^>]*data-profile-vychova="volba"[^]*Vybrat/);
+    assert.match(plain(Ui.aboutRow(wait)), /^Výchova Čeká na volbu Vybrat$/);
+    assert.match(Ui.aboutRow(wait), /^<button[^>]*data-profile-vychova="volba"/);
     assert.doesNotMatch(Ui.aboutRow(wait, { ro: true, duel: true }), /<button|Vybrat/);
     assert.equal(Ui.aboutRow(null), '');
 });
@@ -246,7 +256,7 @@ test('řádek ve Víc jen dokud někdo čeká, se správným tvarem', () => {
 
 test('slovo „tělo“ se v žádném textu výchovy hráči neukáže', () => {
     const h = setup(stateOf({ t1: grown({ name: 'Ája' }), t2: grown({ name: 'Bob' }), t3: one({ gn: 55, name: 'Cilka' }), t4: one({ vc: { [ago(1)]: 'ar' }, name: 'Dora' }) }));
-    const texts = [Ui.HINT, Ui.TITLE, h.ui.menuHtml(), ...KEYS.map(k => Ui.chipHtml(k)), ...['a', 'h', ''].map(Ui.adviceText), ...Object.values(Ui.BODY_FX), ...Object.values(Ui.SKILL_FX)];
+    const texts = [Ui.HINT, Ui.TITLE, h.ui.menuHtml(), ...KEYS.map(k => Ui.chipHtml(k)), ...Object.values(Ui.BODY_FX), ...Object.values(Ui.SKILL_FX)];
     for (const id of Nest.ITEM_IDS) texts.push(Ui.purpose(id));
     for (const [id, c] of Object.entries(h.state.c)) {
         const v = Nest.vychovaOf(c, id);
@@ -261,5 +271,5 @@ test('slovo „tělo“ se v žádném textu výchovy hráči neukáže', () => 
     assert.ok(!bad.ok && bad.reason, 'neúplná volba má vysvětlení');
     texts.push(bad.reason, require('../tips.js').BY_ID.get('hnizdo-vychova').text);
     for (const text of texts) assert.doesNotMatch(String(text), BODY_WORD, String(text).slice(0, 80));
-    assert.match(Ui.HINT, /^Jídlo posiluje útok, nebo výdrž\. Hraní učí schopnost\./);
+    assert.match(Ui.HINT, /^Jídlo posiluje útok, nebo výdrž\. Hraní učí schopnost do duelu\.$/);
 });

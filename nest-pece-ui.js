@@ -212,7 +212,7 @@
             if (!a || document.getElementById('dialog-overlay')) return;
             const life = 2400;
             const box = fxGroup(a, 'vychova', life + 200);
-            part(box, 'vy-float-box', html, [0, a.size * 0.4], [[0, 0, 10, 0, 'scale(0.7)'], [0.12, 0, 0, 1, 'scale(1.04)'], [0.2, 0, 0, 1, 'scale(1)'], [0.8, 0, -4, 1, 'scale(1)'], [1, 0, -14, 0, 'scale(0.96)']], life, { fit: a.fx.closest('[data-nest-stage]') || a.fx });
+            part(box, 'vy-float-box', html, [0, -a.size * 0.9], [[0, 0, 10, 0, 'scale(0.7)'], [0.12, 0, 0, 1, 'scale(1.04)'], [0.2, 0, 0, 1, 'scale(1)'], [0.8, 0, -4, 1, 'scale(1)'], [1, 0, -14, 0, 'scale(0.96)']], life, { fit: a.fx.closest('[data-nest-stage]') || a.fx });
         };
         // Materiál na stavbu za hotovou péči (oddíl 25), jednou denně
         const matsNote = (mats) => (mats && Object.keys(mats).length ? ` Na stavbu hnízda: ${Object.entries(mats).map(([id, n]) => `${Nest.ITEMS[id].name}${n > 1 ? ` ×${n}` : ''}`).join(', ')}.` : '');

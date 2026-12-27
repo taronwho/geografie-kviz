@@ -165,7 +165,8 @@
         </div>`;
     };
 
-    // ----- Záložky (stejně velké; u vejce Schopnosti zamčené, na Kartách počet a tečka, když jde uložit kartu fáze) -----
+    // ----- Záložky (stejně velké; u vejce Schopnosti zamčené, na Kartách počet a tečka, když jde uložit kartu fáze, na Duelu tečka,
+    // když tvor čeká na volbu výchovy: opts.raise) -----
     const tabsHtml = (state, id, today, on, opts = {}) => {
         const c = state.c[id];
         const list = series(state, id, today, opts.readOnly);
@@ -174,7 +175,7 @@
         const tabs = [['o', c.hatched ? 'O tvorovi' : 'O vejci'], ['s', 'Schopnosti'], ['k', 'Karty'], ...(opts.duel ? [['d', 'Duel']] : [])];
         return `<div role="tablist" aria-label="Profil" class="hn-tabs grid shrink-0 ${opts.duel ? 'hn-pf-tabs-4' : 'grid-cols-3'} gap-1 rounded-2xl p-1">${tabs.map(([key, label]) => {
             const off = key === 's' && !c.hatched;
-            return `<button type="button" role="tab" data-profile-tab="${key}" aria-selected="${on === key}" ${off ? 'aria-disabled="true" title="Schopnosti má až vylíhnutý tvor"' : ''} class="hn-pf-tab relative flex min-w-0 items-center justify-center gap-1 rounded-xl px-1 text-[13px] font-black leading-tight ${on === key ? 'hn-tab-on' : 'hn-tab'}${off ? ' opacity-50' : ''}">${off ? '<i data-lucide="lock" class="h-3.5 w-3.5 shrink-0"></i>' : ''}${label}${key === 'k' && count ? ` <span class="hn-count text-[10.5px] tabular-nums">${count}</span>` : ''}${key === 'k' && fresh ? '<span data-profile-dot class="hn-pf-dot absolute right-1.5 top-1.5" role="img" aria-label="Kartu jde uložit"></span>' : ''}</button>`;
+            return `<button type="button" role="tab" data-profile-tab="${key}" aria-selected="${on === key}" ${off ? 'aria-disabled="true" title="Schopnosti má až vylíhnutý tvor"' : ''} class="hn-pf-tab relative flex min-w-0 items-center justify-center gap-1 rounded-xl px-1 text-[13px] font-black leading-tight ${on === key ? 'hn-tab-on' : 'hn-tab'}${off ? ' opacity-50' : ''}">${off ? '<i data-lucide="lock" class="h-3.5 w-3.5 shrink-0"></i>' : ''}${label}${key === 'k' && count ? ` <span class="hn-count text-[10.5px] tabular-nums">${count}</span>` : ''}${key === 'k' && fresh ? '<span data-profile-dot class="hn-pf-dot absolute right-1.5 top-1.5" role="img" aria-label="Kartu jde uložit"></span>' : ''}${key === 'd' && opts.raise ? '<span data-duel-dot class="hn-pf-dot absolute -right-0.5 -top-0.5" role="img" aria-label="Výchova čeká na volbu"></span>' : ''}</button>`;
         }).join('')}</div>`;
     };
 
