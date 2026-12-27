@@ -751,7 +751,7 @@ test('soubory aplikace: index.html, service worker, nasazení, Tailwind a app.js
     assert.match(read('.github/workflows/pages.yml'), /\bchain\.js chain-legacy\.js\b/);
     // Původní generátor se v prohlížeči načte jen podle potřeby (dny před NEW_FROM), vazby z Wikidat s grafem
     assert.doesNotMatch(index, /chain-legacy\.js/);
-    assert.match(app, /loadExtra: \(\) => loadChainExtra\(\), loadCalendar: \(\) => loadChainCalendar\(\), loadLegacyFreeze: \(\) => loadChainLegacyFreeze\(\), loadScript: \(src\) => loadScript\(src\), chainSubject,/);
+    assert.match(app, /loadExtra: \(\) => loadChainExtra\(\), loadCalendar: \(\) => loadChainCalendar\(\), loadReady: \(part\) => loadChainReady\(part\), loadLegacyFreeze: \(\) => loadChainLegacyFreeze\(\), loadScript: \(src\) => loadScript\(src\), chainSubject,/);
     assert.match(app, /Chain\.subjectText\(raw, source, later\)/);
     const extraData = JSON.parse(read(Chain.EXTRA_FILE));
     for (const rel of ['born', 'died', 'spouse', 'parent', 'teacher', 'successor', 'range', 'endemic', 'depicts']) assert.ok(extraData.edges[rel].length > 0, `data/retezovka.json: ${rel}`);
