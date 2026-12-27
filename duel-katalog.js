@@ -215,6 +215,13 @@
         raptor: { g: 'plaz', t: 'S', c: 4, a: 3, h: 4, kw: ['rychly'], ab: { onKill: { again: true } }, role: 'série útoků' },
         pterodaktyl: { g: 'plaz', t: 'S', c: 4, a: 3, h: 4, kw: ['prelet'], ab: { play: { dmg: 1 } }, role: 'shora na cokoli' },
         axolotl: { g: 'plaz', t: 'S', c: 3, a: 2, h: 4, kw: [], ab: { end: { healFull: true } }, role: 'nezdolný obránce' },
+        konik: { g: 'plaz', t: 'V', c: 3, a: 2, h: 4, kw: ['pancir'], ab: { vedeni: { draw: 1 } }, role: 'obrněný koník, dobírá za vědění' },
+        mlok: { g: 'plaz', t: 'V', c: 3, a: 2, h: 5, kw: [], ab: { thorns: 1 }, role: 'odolný mlok, trestá útok' },
+        strasna: { g: 'plaz', t: 'V', c: 4, a: 2, h: 3, kw: ['jed', 'vypad'], ab: {}, role: 'bleskový jedovatý úder na tvora' },
+        dvoubarva: { g: 'plaz', t: 'V', c: 3, a: 1, h: 3, kw: ['jed'], ab: { vedeni: { hp: 1 } }, role: 'jedovatá žabka, sílí za vědění' },
+        barvirska: { g: 'plaz', t: 'V', c: 4, a: 2, h: 5, kw: ['hlidka'], ab: { thorns: 1 }, role: 'Hlídka s varovným jedem' },
+        trojbarva: { g: 'plaz', t: 'V', c: 2, a: 2, h: 3, kw: ['rychly'], ab: { hunt: ['bezob'] }, role: 'rychlá žabka, loví hmyz' },
+        rohatka: { g: 'plaz', t: 'V', c: 5, a: 4, h: 5, kw: ['vypad'], ab: { hunt: ['bezob'] }, role: 'velká žába z listí, útočí hned na tvora' },
         // Bezobratlí
         beruska: { g: 'bezob', t: 'V', c: 3, a: 3, h: 4, kw: ['jedptaci'], ab: {}, role: 'past na ptáky' },
         vazka: { g: 'bezob', t: 'V', c: 3, a: 3, h: 3, kw: ['rychly'], ab: { hunt: ['bezob'] }, role: 'rychlá lovkyně hmyzu' },
@@ -243,6 +250,7 @@
         cikavac: { g: 'baj', t: 'L', c: 5, a: 3, h: 5, kw: [], ab: { end: { healHero: 2 }, vedeni: { draw: 1 } }, role: 'léčí medem a rozumí řeči zvířat' },
         lochneska: { g: 'baj', t: 'L', c: 5, a: 4, h: 5, kw: ['skryty', 'restealthOnce'], ab: {}, role: 'vynoří se, udeří a zmizí v hlubině' },
         jednorozec: { g: 'baj', t: 'L', c: 5, a: 4, h: 5, kw: ['nospell'], ab: { play: { healTeam: 2 } }, role: 'léčí celé pole a Pomůcky mu neublíží' },
+        yatagarasu: { g: 'baj', t: 'L', c: 5, a: 4, h: 5, kw: ['prelet'], ab: { play: { teamAtk: 1 } }, role: 'sluneční průvodce, posílí ostatní tvory' },
         // Savci
         ptakopysk: { g: 'savec', t: 'S', c: 3, a: 2, h: 3, kw: ['jed', 'skryty'], ab: {}, role: 'skrytý jedovatý' },
         jezura: { g: 'savec', t: 'S', c: 4, a: 3, h: 5, kw: ['svine'], ab: { thorns: 1 }, role: 'obrana, která bodá' }

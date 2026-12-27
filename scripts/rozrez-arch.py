@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rozřezání archu 4 × 4 nebo 2 × 2 s novými předměty na ikonky (docs/obrazky/125-nove-predmety.md). Bez generování.
+"""Rozřezání archu 4 × 4 nebo 2 × 2 s novými předměty na ikonky (docs/obrazky/127-nove-predmety.md). Bez generování.
 
 Použití: python3 scripts/rozrez-arch.py <číslo archu 1 až 4> <arch.png|jpg|webp> [--jen=losos,houby] [--zkouska=složka] [--nahled=cesta.png]
   --jen=      jen některá políčka (názvy bez „predmet-“)
@@ -18,7 +18,7 @@ from PIL import Image
 from scipy import ndimage
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-# Pořadí políček po řádcích zleva doprava, stejné jako v promptech (docs/obrazky/125-nove-predmety.md)
+# Pořadí políček po řádcích zleva doprava, stejné jako v promptech (docs/obrazky/127-nove-predmety.md)
 SHEETS = {
     1: ['losos', 'sardinky', 'krabi-klepeto', 'susene-maso',
         'larvy', 'kobylky', 'houby', 'repa',

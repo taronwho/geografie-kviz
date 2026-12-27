@@ -1,6 +1,6 @@
 ## 138. Nové předměty, nabídka dne, vitrína nálezů a Bylinka zapomnění (27. 12. 2026, čeká na obrázky)
 
-Uživatel schválil 27. 12. 2026 seznam z oddílu 135.3 v širší podobě. Obrázky budou ze čtyř archů (`docs/obrazky/125-nove-predmety.md`), do té doby je místo ikon prázdno, takže **nasadit až s nimi**. Po rozřezání archů se v kódu nic nemění.
+Uživatel schválil 27. 12. 2026 seznam z oddílu 135.3 v širší podobě. Obrázky budou ze čtyř archů (`docs/obrazky/127-nove-predmety.md`), do té doby je místo ikon prázdno, takže **nasadit až s nimi**. Po rozřezání archů se v kódu nic nemění.
 
 ### Co přibylo
 
@@ -77,9 +77,9 @@ Dospělý tvor s hotovou výchovou si ji vybere znovu, útok nebo výdrž i scho
 - `Nest.forgetVychova(state, id, { t, s })` → `{ ok, state, id }` nebo `{ ok: false, reason }`. Zapíše `c.vy.n + 1`.
 - Dvě zařízení: vyšší `n` vyhraje. Při stejném `n` a různé volbě platí na obou jedna z nich celá, nikdy směs.
 
-### Obchodování a server (schéma 121)
+### Obchodování a server (schéma 122)
 
-- Všech 36 nových předmětů z tabulky nahoře jde darovat, prodat i vyměnit, i Bylinka. Server je zná z `nest_admin_item_ids` (`supabase/aktualizace-120-na-121.sql`). Prodej Bylinky zpět do Tržnice dá 28 peříček, jako u ostatních vzácných věcí je to málo.
+- Všech 36 nových předmětů z tabulky nahoře jde darovat, prodat i vyměnit, i Bylinka. Server je zná z `nest_admin_item_ids` (`supabase/aktualizace-121-na-122.sql`). Prodej Bylinky zpět do Tržnice dá 28 peříček, jako u ostatních vzácných věcí je to málo.
 - Zlatý glóbus v seznamu není. Kdyby ho někdo do nabídky podstrčil, hra i server ho odmítnou.
 
 ### Testy

@@ -5,7 +5,7 @@
 // - stands = ozdoba na mechu stojí (jinak leží), forget = Bylinka zapomnění (nest-vychova.js forgetVychova),
 // - bound = patří jen hráči: nekoupí se, neprodá, nedá do dárku ani do výměny a server o ní neví (není v ITEM_IDS).
 // Co jídlo a hračka posílí, je v nest-vychova.js (FOOD_BODY, TOY_SKILL), tvary slov pro přání dne v nest-prani-dne-texty.js (TVARY).
-// Obrázky icons/hnizdo/predmet-<id>.webp (docs/obrazky/125-nove-predmety.md). Čistá data bez DOMu a bez sítě.
+// Obrázky icons/hnizdo/predmet-<id>.webp (docs/obrazky/127-nove-predmety.md). Čistá data bez DOMu a bez sítě.
 (function (root, factory) {
     const api = factory();
     if (typeof module === 'object' && module.exports) module.exports = api;
