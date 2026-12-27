@@ -31,7 +31,7 @@ Přání správce: tip o Burze (v Tipech od Mudrlanta žádný nebyl), současn�
   11. 12. 2026, oddíl 43) S Hnízdem (`nest`); kdo už posilovač dal
   (`nestBoosted` v `tipNest`: některý tvor má `c.boost`, v dospělosti se seznam maže), tip nedostane.
 - **Výchova do duelu (27. 12. 2026)**: tip *Výchova do duelu* (`hnizdo-vychova`, bez `news`, za ostatními tipy o Hnízdě, po
-  9 odpovědích): „Jídlo posiluje tvorovi útok, nebo výdrž. Hraní učí schopnost. Útok posílí maso, ryby a hmyz, výdrž rostliny a sušenky, každá hračka něco naučí. Obojí si tvor nese do Karetního duelu. Jak na tom je, ukáže v jeho profilu záložka Duel.“ S Hnízdem (`nest`). Výchovu popisuje oddíl 135.
+  9 odpovědích): „Jídlo a hraní rozhodnou, jaký bude tvor v Karetním duelu. Maso, ryby a hmyz mu zvýší útok, rostliny, semínka a sušenky výdrž. Hračky ho učí schopnost. Dostane to, co bude mít nejvíc dní, než vyroste. Jak na tom je, uvidíš v jeho profilu pod Duel.“ S Hnízdem (`nest`). Výchovu popisuje oddíl 135.
 - **Tutoriál**: prohlídka má za Dnešními otázkami krok **Hnízdo** (`tutorial.js` `nest`, cíl `#nest-row`, na nízké obrazovce čip
   `[data-nest-chip]`): „Tady se staráš o sovičku z vejce. Stačí jedna krátká návštěva denně.“ Nový hráč řádek Hnízda ještě nemá
   (nabídka vejce přijde po pár dnech hraní), krok se pak vynechá a do počítadla „Krok N z M“ se nepočítá (`hidden`); jakmile ho
