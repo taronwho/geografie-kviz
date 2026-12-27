@@ -30,6 +30,8 @@ Cena: scéna s tvorem je nižší asi o třetinu, tvor proto o něco menší. Sc
 
 ### 130.3 Výchova určí, co karta v duelu umí
 
+**Nahrazeno oddílem 135** (27. 12. 2026: uživatel chtěl ovlivňování jídlem a hraním během růstu).
+
 **Zásada:** výchova nesmí dávat víc síly, jen jiný způsob hry. Už +1 výdrž všem tvorům znamená 84 % výher (85.5), takže odměna za pečlivější starání by duel rozbila. Nesmí ani trestat vynechaný den (oddíl 1).
 
 **Jak:** dnes má každý tvor s ★★ a ★★★ stejný bonus za správnou odpověď (+1 a +2 výdrže). Místo toho by měl **styl** podle vlastností, které z výchovy získal. Schopnost druhu, útok, výdrž i cena zůstávají.
@@ -67,6 +69,8 @@ Bonusy ★★ proti stejnému soupeři: +1 výdrž 35,4 %, +1 útok do konce př
 **Co by to znamenalo:** nové pole u tvora, nový motor duelu na serveru (tedy nové schéma), řádek na kartě, volba v profilu, boti se styly, nové měření s boty všech úrovní.
 
 ### 130.4 Božská vejce
+
+**Vybraná podoba je v oddíle 134.**
 
 **Zásady:** nepadají náhodou, takže se nemění žádná šance (`LEGEND_CHANCE` a ostatní) a nikoho nemine smůlou. Žádný termín, žádná ztráta za vynechaný den. Nejsou na Burze. Oblý tvar a nic přes obrys jako u všech vajec.
 

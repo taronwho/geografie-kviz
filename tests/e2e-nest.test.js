@@ -2270,9 +2270,9 @@ test('Hnízdo: věci z inventáře přetažením, stránky lesa, hýlek, pohrát
         state.c['e-prvni'].done = { hlad: day, cistota: ago(1), nalada: day, odpocinek: day, voda: day, uklid: ago(1) };
         const { context, tab, problems } = await open({ reducedMotion: 'no-preference', entries: withNest(state) });
         await tab.click('#nest-row');
-        // Výchozí záložka je první nesplněná potřeba (Vykoupat); hotové záložky jsou mechové s pečetí a ukazatelem
+        // Výchozí záložka je první nesplněná potřeba (Vykoupat); hotové záložky mají pečeť a hladinu
         await tab.waitForSelector('[data-nest-screen="nest"] [data-nest-inv][data-tab="cistota"]');
-        const info = await tab.$eval(tabSel('nalada'), el => ({ cls: el.className, done: el.dataset.done, again: el.hasAttribute('data-again'), seal: Boolean(el.querySelector('.hn-seal')), bar: Boolean(el.querySelector('.hn-track .hn-fill[data-fill]')), text: el.textContent.trim() }));
+        const info = await tab.$eval(tabSel('nalada'), el => ({ cls: el.className, done: el.dataset.done, again: el.hasAttribute('data-again'), seal: Boolean(el.querySelector('.hn-seal')), bar: Boolean(el.querySelector('.hn-tank[data-fill] .hn-tank-fill')), text: el.textContent.trim() }));
         assert.ok(info.done === '1' && info.again && info.seal && info.bar && /hn-tile-done/.test(info.cls) && info.text === 'Pohrát', JSON.stringify(info));
         assert.equal(await tab.$(`${tabSel('hlad')}[data-again]`), null, 'krmení se neopakuje');
         const before = await tab.evaluate(() => localStorage.getItem('mudrlant.hnizdo'));
@@ -2393,8 +2393,8 @@ test('Hnízdo: věci z inventáře přetažením, stránky lesa, hýlek, pohrát
             await tab.click('#nest-row');
             await tab.waitForSelector('[data-nest-screen="nest"] [data-nest-inv]');
             assert.equal(await tab.$('[data-action="nest-items"]'), null, 'košík Zásoba na scéně už není');
-            const tabs = await tab.$$eval('[data-action="nest-tab"]', els => els.map(el => ({ id: el.dataset.tab, text: el.textContent.trim().replace(/\s+/g, ' '), bar: Boolean(el.querySelector('.hn-track .hn-fill[data-fill]')), low: el.classList.contains('hn-dtab'), icon: (el.querySelector('img.hn-itab-pic') || { getAttribute: () => '' }).getAttribute('src').split('/').pop(), on: el.getAttribute('aria-selected'), role: el.getAttribute('role') })));
-            // Nahoře pět povinných potřeb se zeleným ukazatelem (Léky jen při nemoci), zespodu to, co má dnes smysl: úklid, učení, v zimě
+            const tabs = await tab.$$eval('[data-action="nest-tab"]', els => els.map(el => ({ id: el.dataset.tab, text: el.textContent.trim().replace(/\s+/g, ' '), bar: Boolean(el.querySelector('.hn-tank[data-fill] .hn-tank-fill')), low: el.classList.contains('hn-dtab'), icon: (el.querySelector('img.hn-itab-pic') || { getAttribute: () => '' }).getAttribute('src').split('/').pop(), on: el.getAttribute('aria-selected'), role: el.getAttribute('role') })));
+            // Nahoře pět povinných potřeb s hladinou v políčku (Léky jen při nemoci), zespodu to, co má dnes smysl: úklid, učení, v zimě
             // zahřátí, hlídání a posilovače, které hráč má (vitamíny; teplý kámen je jen pro vejce). Na záložkách nejsou žádná čísla
             const top = tabs.filter(x => !x.low);
             const low = tabs.filter(x => x.low);
