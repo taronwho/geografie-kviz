@@ -44,18 +44,18 @@ Seznam **60 tvorů**, kteří se líhnou z vajec, v aplikaci ještě nejsou (nad
 
 - [ ] **Mořský koník** — vajíčka nosí samec, unikátní tvar
 - [x] **Chobotnička** *(ve hře Chobotnice karibská)* — velké oči, skvěle se jí hodí měnění výrazů *(přidáno 24. 12. 2026, oddíl 111)*
-- [x] **Kapr koi** — elegantní ploutve a kresba *(připraveno 27. 12. 2026, čeká na obrázky, oddíl 147)*
-- [x] **Krevetka sladkovodní** — drobná třešňově červená krevetka *(mimo původních 60, připraveno 27. 12. 2026, čeká na obrázky, oddíl 147)*
+- [x] **Kapr koi** — elegantní ploutve a kresba *(připraveno 27. 12. 2026, čeká na obrázky, oddíl 148)*
+- [x] **Krevetka sladkovodní** — drobná třešňově červená krevetka *(mimo původních 60, připraveno 27. 12. 2026, čeká na obrázky, oddíl 148)*
 - [x] **Beruška** — výrazný kontrast a známý tvar *(přidáno 19. 12. 2026, oddíl 59)*
 - [x] **Vážka** — velká očka a duhová průsvitná křídla *(přidáno 21. 12. 2026)*
 - [x] **Světluška** — hezky by vynikla s nočním svítícím efektem *(přidáno 21. 12. 2026)*
 
 ### 4. Pravěk a dinosauři (4)
 
-- [x] **Triceratops** — tři rohy a límec, jasná silueta *(připraveno 27. 12. 2026, čeká na obrázky, oddíl 147)*
-- [x] **Stegosaurus** — hřbetní desky a ostnitý ocas *(připraveno 27. 12. 2026, čeká na obrázky, oddíl 147)*
-- [x] **Brachiosaurus** — dlouhý krk s krásným růstem *(připraveno 27. 12. 2026, čeká na obrázky, oddíl 147)*
-- [x] **Archaeopteryx** — opeřený pradinosaurus *(připraveno 27. 12. 2026, čeká na obrázky, oddíl 147)*
+- [x] **Triceratops** — tři rohy a límec, jasná silueta *(připraveno 27. 12. 2026, čeká na obrázky, oddíl 148)*
+- [x] **Stegosaurus** — hřbetní desky a ostnitý ocas *(připraveno 27. 12. 2026, čeká na obrázky, oddíl 148)*
+- [x] **Brachiosaurus** — dlouhý krk s krásným růstem *(připraveno 27. 12. 2026, čeká na obrázky, oddíl 148)*
+- [x] **Archaeopteryx** — opeřený pradinosaurus *(připraveno 27. 12. 2026, čeká na obrázky, oddíl 148)*
 
 ### 5. Klasická mytologie — bájní ptáci (15)
 

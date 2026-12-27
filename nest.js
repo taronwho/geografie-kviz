@@ -89,7 +89,7 @@
     const Nater = typeof module === 'object' && module.exports ? require('./nest-nater.js') : root.MudrlantNestNater;
     // Vejce, které potřebuje trpělivost: volba před líhnutím (nest-zrani.js, oddíl 120)
     const Zrani = typeof module === 'object' && module.exports ? require('./nest-zrani.js') : root.MudrlantNestZrani;
-    // Péče a nemoci podle skupiny tvora: s peřím, bez peří a pod vodou (nest-skupiny.js, oddíl 147)
+    // Péče a nemoci podle skupiny tvora: s peřím, bez peří a pod vodou (nest-skupiny.js, oddíl 148)
     const Skupiny = typeof module === 'object' && module.exports ? require('./nest-skupiny.js') : root.MudrlantNestSkupiny;
     // Realistická vejce: skutečné vejce druhu, nátěr při převzetí, přemalování, kukaččí vejce a atlas vajec (nest-realvejce.js, oddíl 82)
     const RealVejce = typeof module === 'object' && module.exports ? require('./nest-realvejce.js') : root.MudrlantNestRealVejce;
@@ -273,12 +273,12 @@
         chobotnice: { paint: true, name: 'Chobotnice karibská', short: 'Chobotnice', say: 'chobotnice', tier: 'vzacne', bug: true, water: true, g: 'f', wings: false, fact: 'Chytrý hlavonožec z korálových útesů Karibiku se třemi srdci a modrou krví. Během zlomku vteřiny dokáže změnit barvu i povrch kůže, aby splynula s okolím. Samička pečlivě hlídá a ovívá hrozny svých průsvitných vajíček až do vylíhnutí.' },
         // Druhý vejcorodý savec (22. 12. 2026, schéma 97, docs/obrazky/97-uzovka-varan-jezura.md): po ptakopyskovi, z Bodlinkového vejce
         jezura: { name: 'Ježura australská', short: 'Ježura', say: 'ježura', tier: 'super', g: 'f', wings: false, fact: 'Spolu s ptakopyskem patří k posledním savcům, kteří kladou vejce. Samička si jediné vejce nosí ve vaku na břiše a mládě se vylíhne asi za deset dní. V nebezpečí se svine do klubíčka z bodlin, nebo se bleskově zahrabe.' },
-        // Čtyři pravěcí tvorové do pravěké mýtiny (28. 12. 2026, oddíl 147, docs/obrazky/126-ryba-kreveta-dinosauri.md)
+        // Čtyři pravěcí tvorové do pravěké mýtiny (28. 12. 2026, oddíl 148, docs/obrazky/126-ryba-kreveta-dinosauri.md)
         triceratops: { name: 'Triceratops', short: 'Triceratops', tier: 'super', kind: 'pravek', g: 'm', wings: false, fact: 'Dinosaurus, jehož jméno znamená „tvář se třemi rohy“. Dva rohy nad očima měřily asi metr. Byl dlouhý asi 9 metrů, jedl rostliny a žil na samém konci doby dinosaurů, před 68 až 66 miliony let.' },
         stegosaurus: { name: 'Stegosaurus', short: 'Stegosaurus', tier: 'super', kind: 'pravek', g: 'm', wings: false, fact: 'Dinosaurus se dvěma řadami kostěných desek na zádech a čtyřmi ostny na ocase. Vážil několik tun, ale mozek měl velký asi jako švestka. Spásal nízké rostliny, třeba kapradiny.' },
         brachiosaurus: { name: 'Brachiosaurus', short: 'Brachiosaurus', tier: 'super', kind: 'pravek', g: 'm', wings: false, fact: 'Obří dinosaurus, jehož jméno znamená „pažní ještěr“: přední nohy měl delší než zadní. Byl dlouhý asi 22 metrů a listí okusoval i v korunách vysokých stromů. Žil před víc než 145 miliony let.' },
         archaeopteryx: { name: 'Archaeopteryx', short: 'Archaeopteryx', tier: 'super', kind: 'pravek', g: 'm', wings: true, fact: 'Pravěký opeřenec velký asi jako havran. Křídla a peří měl jako pták, ale k tomu zuby, na křídlech drápy a dlouhý kostěný ocas. Jeho jméno znamená „starobylé křídlo“ a zkameněliny se našly v Německu.' },
-        // Dva tvorové pod vodu (28. 12. 2026, oddíl 147): první ryba (fish, skupina jako plaz či bezobratlý) a sladkovodní krevetka.
+        // Dva tvorové pod vodu (28. 12. 2026, oddíl 148): první ryba (fish, skupina jako plaz či bezobratlý) a sladkovodní krevetka.
         // water = dýchá pod vodou, texty péče a nemocí podle toho (nest-skupiny.js). Bydlí spolu v podvodní zahradě.
         koi: { paint: true, name: 'Kapr koi', short: 'Kapr koi', tier: 'vzacne', fish: true, water: true, g: 'm', wings: false, fact: 'Pestrobarevný kapr, kterého vyšlechtili v Japonsku. Říká se mu tam nišikigoi, brokátový kapr. Dožívá se desítek let, pozná, kdo ho krmí, a naučí se brát jídlo z ruky.' },
         krevetka: { paint: true, name: 'Krevetka sladkovodní', short: 'Krevetka', say: 'krevetka', tier: 'vzacne', bug: true, water: true, g: 'f', wings: false, fact: 'Drobná krevetka z potoků a jezírek východní Asie, měří 3 až 4 centimetry. Samička nosí vajíčka pod zadečkem a ovívá je nožkami. Vylíhnou se z nich rovnou hotové malé krevetky.' }
@@ -299,7 +299,7 @@
     const isMoodColSp = (sp) => Boolean(SPECIES[sp] && SPECIES[sp].moodCol);
     // Bezobratlý (docs/sovicka/97-bezobratli-vzacni.md): brouci, vážka, sklípkan a hlemýžď. Texty, fáze a hlášky jako tvor (CREATURE_PHASES)
     const isBugSp = (sp) => Boolean(SPECIES[sp] && SPECIES[sp].bug);
-    // Ryba (oddíl 147): kapr koi. Texty, fáze a hlášky jako tvor (CREATURE_PHASES), pohádkové barvy
+    // Ryba (oddíl 148): kapr koi. Texty, fáze a hlášky jako tvor (CREATURE_PHASES), pohádkové barvy
     const isFishSp = (sp) => Boolean(SPECIES[sp] && SPECIES[sp].fish);
     const isCreatureSp = (sp) => isSuperSp(sp) || isBirdSp(sp) || isReptileSp(sp) || isBugSp(sp) || isFishSp(sp);
     // Bezobratlí byli do dne BUG_FROM super vzácní. Tvor, který se vylíhl dřív nebo je ze super vejce, a karta z té doby mají jeho výhody
@@ -557,7 +557,7 @@
         goliasovo: { sp: 'golias', tone: 'zlata', name: 'Goliášovo vejce', hint: 'Pevné, baculaté a krémově žlutavé s jemným voskovým leskem.', fx: '#7d2c36' },
         // Bodlinkové vejce (ježura, 22. 12. 2026): skutečné vejce je kožovité, krémové a velké jen jako lískový oříšek
         bodlinkove: { sp: 'jezura', tone: 'kremova', name: 'Bodlinkové vejce', hint: 'Tmavé leštěné dřevo s řadami bodlinek a jantarovou cestou.', fx: '#f0a030' },
-        // Čtyři vejce z leštěných kamenů (28. 12. 2026, oddíl 147): hladký ovál, zlatá výzdoba uvnitř obrysu, nic nenapoví pravěk
+        // Čtyři vejce z leštěných kamenů (28. 12. 2026, oddíl 148): hladký ovál, zlatá výzdoba uvnitř obrysu, nic nenapoví pravěk
         achatove: { sp: 'triceratops', tone: 'ruzova', name: 'Achátové vejce', hint: 'Leštěný achát s proužky v barvách západu slunce.', fx: '#e8835a' },
         malachitove: { sp: 'stegosaurus', tone: 'zelena', name: 'Malachitové vejce', hint: 'Zelené kruhy malachitu protkané zlatem.', fx: '#2f9e6b' },
         ametystove: { sp: 'brachiosaurus', tone: 'fialova', name: 'Ametystové vejce', hint: 'Fialový ametyst, ve kterém svítí mlhovina plná hvězd.', fx: '#8d5fd3' },
@@ -671,7 +671,7 @@
         paprscita: { name: 'Paprsčitá', loc: 'paprsčité', tier: 'vzor', only: ['zelvicka'], hex: '#e0a92a' },
         // Ježura s bodlinami jako pastelky, každá jiná (rozhodnutí hráče 22. 12. 2026, docs/obrazky/100-blahovicnikovy-haj.md)
         pastelkova: { name: 'Pastelková', loc: 'pastelkové', tier: 'vzor', only: ['jezura'], hex: '#e8743b' },
-        // Pravěcí tvorové (28. 12. 2026, oddíl 147): triceratops jako mozaika z barevných kamínků, stegosaurus s deskami z podzimního
+        // Pravěcí tvorové (28. 12. 2026, oddíl 148): triceratops jako mozaika z barevných kamínků, stegosaurus s deskami z podzimního
         // listí, brachiosaurus porostlý mechem a kapradím jako kus pralesa, archaeopteryx s peřím z broušených drahokamů
         mozaikova: { name: 'Mozaiková', loc: 'mozaikové', tier: 'vzor', only: ['triceratops'], hex: '#2f8fae' },
         podzimni: { name: 'Podzimní', loc: 'podzimní', tier: 'vzor', only: ['stegosaurus'], hex: '#d2691e' },
@@ -2433,7 +2433,7 @@
         chobotnice: ['Šplouch!', 'Osm ramen!', 'Kuk z útesu!', 'Měním barvu!'],
         // Super vzácná ježura (22. 12. 2026): funí, hrabe a svine se
         jezura: ['Fuň-fuň!', 'Hrab-hrab!', 'Mlask!', 'Kulička!'],
-        // Pravěcí tvorové a tvorové pod vodou (oddíl 147)
+        // Pravěcí tvorové a tvorové pod vodou (oddíl 148)
         triceratops: ['Dup-dup!', 'Frrk!', 'Mám tři rohy!', 'Jé, kapradí!'],
         stegosaurus: ['Dup!', 'Švih ocasem!', 'Chroup-chroup!', 'Na sluníčko!'],
         brachiosaurus: ['Dun-dun!', 'Vidím až za les!', 'Mňam, listí!', 'Hlavu vzhůru!'],

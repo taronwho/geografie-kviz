@@ -56,7 +56,7 @@
     // sbírka (album, parťák a strážce, profil tvora, karty, Balíček karet; nest-sbirka-ui.js)
     const SbirkaUi = typeof module === 'object' && module.exports ? require('./nest-sbirka-ui.js') : root.MudrlantNestSbirkaUi;
     // Soví les (voliéra, živé chování sov, poslání do lesa, stěhování a vypuštění; nest-les-ui.js)
-    // Káď s vodou v Sovím lese pro tvory, kteří dýchají pod vodou (oddíl 147)
+    // Káď s vodou v Sovím lese pro tvory, kteří dýchají pod vodou (oddíl 148)
     const KadUi = typeof module === 'object' && module.exports ? require('./nest-kad-ui.js') : root.MudrlantNestKadUi;
     const LesUi = typeof module === 'object' && module.exports ? require('./nest-les-ui.js') : root.MudrlantNestLesUi;
     // Tržnice a zásoba (obrazovka Tržnice, zásoba, posilovače, hlídání, nákup a prodej; nest-trznice-ui.js)

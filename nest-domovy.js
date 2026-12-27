@@ -232,7 +232,7 @@
             sp: ['jednorozec'], hosts: [], plan: [],
             care: { label: 'Poslouchat les', icon: 'leaf', text: 'Potůček zurčí, zvonky se kývou a mezi stromy se něco zatřpytí.' }
         },
-        // Kapr koi a krevetka (28. 12. 2026, oddíl 147): pohled pod hladinu, aby ryba neležela na suchu
+        // Kapr koi a krevetka (28. 12. 2026, oddíl 148): pohled pod hladinu, aby ryba neležela na suchu
         tun: {
             name: 'Podvodní zahrada', short: 'Pod vodou', where: 'v podvodní zahradě', to: 'do podvodní zahrady',
             text: 'Dno čisté tůně s oblázky a vodními rostlinami. Shora sem mezi listy leknínů padá světlo.',

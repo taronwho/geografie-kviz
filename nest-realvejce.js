@@ -95,7 +95,7 @@
         tesarik: { z: 'XS', g: 'H', d: 'asi 3,6 mm', n: 'ukrytá ve skulinách dřeva', t: 'Protáhlé a bělavé. Samička je klade do skulin bukového dřeva.' },
         golias: { z: 'XS', g: 'H', d: 'asi 4 × 2 mm', n: '40 až 60 vajec', i: 'asi 10 až 14 dní', t: 'Krémové a pevné. Za pár dní naroste a zakulatí se.' },
         chobotnice: { z: 'S', g: 'G', d: 'asi 1,2 cm', n: '200 až 500 vajec', i: 'asi 2 měsíce', t: 'Štíhlá průsvitná mléčná kapsle. Samička hlídá celé hrozny vajíček v úkrytu na útesu.' },
-        // Pod vodou (zdroje v docs/sovicka/147-ryba-kreveta-dinosauri.md)
+        // Pod vodou (zdroje v docs/sovicka/148-ryba-kreveta-dinosauri.md)
         koi: { z: 'XS', g: 'G', d: 'asi 1,5 mm', n: 'až stovky tisíc jiker', i: 'asi 3 až 5 dní', t: 'Průsvitná kulatá jikra. Je lepkavá a drží přilepená na vodních rostlinách.' },
         krevetka: { z: 'XS', g: 'G', d: 'asi 1 mm', n: '20 až 60 vajec', i: 'asi 2 až 4 týdny', t: 'Samička je nosí pod zadečkem a ovívá je nožkami, aby měla čerstvou vodu.' }
     };

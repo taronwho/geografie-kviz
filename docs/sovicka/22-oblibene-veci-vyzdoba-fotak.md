@@ -58,7 +58,7 @@ smutek, varování a odlet. Všechno nové je **bonus**: dá peříčka a radost
     obrázku, karta „Víc nepořádku“), 14 dní hodně (tři kopie, karta „Hrozí paraziti“, do 14. 12. 2026 „Hodně nepořádku · hrozí
     paraziti“), 20 dní zanesené hnízdo (karta „Paraziti“; pět kopií, tmavší
     `hn-mess-grime`, nemoc Paraziti). Úroveň je v `data-nest-mess` (1–4).
-  - **Teplo v zimě** (tvorové pod vodou místo toho odhrnou sníh z ledu, oddíl 147): prosinec až únor (pražský den), každý den, 1 peříčko. Zahřeje **pletená šála** (nespotřebuje se; první dá
+  - **Teplo v zimě** (tvorové pod vodou místo toho odhrnou sníh z ledu, oddíl 148): prosinec až únor (pražský den), každý den, 1 peříčko. Zahřeje **pletená šála** (nespotřebuje se; první dá
     Mudrlant v zimě jednou pod pevným klíčem, kdo ji nemá, koupí ji v Tržnici za 15) nebo dečka (spotřebuje se). „Mírně“ = jen bonus, žádná rýma ani
     smutek. **Tučňák zimu miluje**: potřebu nemá a v záložce Navíc má hlášku o hloučku tučňáků v antarktické zimě.
 - **Výzdoba hnízda** (Víc › Výzdoba, v Tržnici na kartě Zboží › Výzdoba): věneček, kamínky, lucernička, vlaječky za 20–30 peříček,

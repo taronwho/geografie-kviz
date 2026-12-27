@@ -756,7 +756,7 @@ test('druhy: 19 sov (11 běžných), 36 dalších ptáků (15 běžných), 5 vz�
     // Schéma 115: legendární Garuda, Aruna a cikavac (oddíl 113)
     // Schéma 118: legendární Lochneska a jednorožec (oddíl 115)
     // Schéma 119: osm vzácných ptáků s pestrými vejci (alkoun, drozd, cetie, emu, tinama, sokol, kulík, vlhovec, oddíl 117)
-    // 28. 12. 2026: super vzácní triceratops, stegosaurus, brachiosaurus a archaeopteryx, vzácný kapr koi (první ryba) a krevetka (oddíl 147)
+    // 28. 12. 2026: super vzácní triceratops, stegosaurus, brachiosaurus a archaeopteryx, vzácný kapr koi (první ryba) a krevetka (oddíl 148)
     assert.equal(Nest.SPECIES_IDS.length, 103);
     assert.equal(Nest.SPECIES_IDS.filter(sp => !Nest.isSuperSp(sp)).length, 72);
     assert.deepEqual(Nest.SPECIES_IDS.filter(Nest.isFishSp), ['koi']);

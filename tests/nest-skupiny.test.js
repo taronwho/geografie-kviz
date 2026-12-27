@@ -1,4 +1,4 @@
-// Péče a nemoci podle skupiny tvora (nest-skupiny.js, docs/sovicka/147-ryba-kreveta-dinosauri.md): kdo nemá peří, nemá ho ani v textech,
+// Péče a nemoci podle skupiny tvora (nest-skupiny.js, docs/sovicka/148-ryba-kreveta-dinosauri.md): kdo nemá peří, nemá ho ani v textech,
 // kdo žije pod vodou, nemá žízeň a v zimě chce místo tepla odhrnout sníh z ledu. Spuštění: node --test tests/nest-skupiny.test.js
 const { test } = require('node:test');
 const assert = require('node:assert/strict');

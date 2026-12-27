@@ -13232,7 +13232,7 @@ revoke all on function public.daily_quiz_saved_days(uuid, date), public.daily_qu
 -- takže upozornění přijde nejdřív ráno. Vypíná ho profiles.push_hnizdo (Nastavení, dlaždice Hnízdo). Data zapisuje hráč sám
 -- (bonus_progress_save), proto se berou jako cizí vstup: jen dnešní den, známý druh a rod; jméno jen bez řídicích znaků a značek,
 -- do 16 znaků, jinak obecný text „Mládě“. Upozornění jde jen na zařízení téhož hráče. Export (export_my_data) už bonus_progress
--- i celý profil obsahuje, nic nového nepotřebuje. Od schématu 122 „brzy odejde“ místo „brzy odletí“: věta platí i pro tvory bez křídel.
+-- i celý profil obsahuje, nic nového nepotřebuje. Od schématu 123 „brzy odejde“ místo „brzy odletí“: věta platí i pro tvory bez křídel.
 alter table public.profiles add column if not exists push_hnizdo boolean not null default true;
 grant update (push_hnizdo) on public.profiles to authenticated;
 -- push_kick volá push_pending každou minutu: index najde účty s upozorněním na dnešek bez čtení všech dokumentů
@@ -18835,10 +18835,10 @@ grant execute on function public.nest_wishes_mine(), public.nest_wish_add(text),
 -- 120: póza karty v dospělosti u vejce a mladého tvora od Mudrlanta (nest_admin_item: dp), viz docs/sovicka/143-poza-karty-v-dospelosti.md.
 -- 121: dvaatřicet nových předmětů do Hnízda (jídlo, hračky, péče, výzdoba, Bylinka zapomnění) v seznamu nest_admin_item_ids, takže jdou
 --     darovat, prodat i vyměnit. Nálezy do vitríny a Zlatý glóbus v něm schválně nejsou, viz docs/sovicka/138-nove-predmety.md.
--- 122: super vzácní triceratops, stegosaurus, brachiosaurus a archaeopteryx (Achátové, Malachitové, Ametystové a Lazuritové vejce, každý
+-- 123: super vzácní triceratops, stegosaurus, brachiosaurus a archaeopteryx (Achátové, Malachitové, Ametystové a Lazuritové vejce, každý
 --     s jedním vzorem), vzácný kapr koi a krevetka sladkovodní, nový domov tun (nest_admin_catalog: species, shapes i real, nest_domov_of,
---     nest_domov_ids), upozornění „brzy odejde“ místo „brzy odletí“ (nest_push_items), viz docs/sovicka/147-ryba-kreveta-dinosauri.md.
+--     nest_domov_ids), upozornění „brzy odejde“ místo „brzy odletí“ (nest_push_items), viz docs/sovicka/148-ryba-kreveta-dinosauri.md.
 create or replace function public.schema_version() returns integer
-language sql immutable as $$ select 122 $$;
+language sql immutable as $$ select 123 $$;
 revoke all on function public.schema_version() from public, anon;
 grant execute on function public.schema_version() to authenticated;

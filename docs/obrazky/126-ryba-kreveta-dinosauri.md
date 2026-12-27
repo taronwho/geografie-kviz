@@ -1,6 +1,6 @@
 ## 126. Hnízdo – kapr koi, krevetka a čtyři dinosauři, šest vajec, Podvodní zahrada a káď do Sovího lesa: hotové prompty, nic negenerováno
 
-**Stav: připraveno 27. 12. 2026, nic se negenerovalo.** Kód, server, texty a karty jsou v oddílu [147 Sovičky](../sovicka/147-ryba-kreveta-dinosauri.md). Obrázky přijdou po obnově kreditů v ElevenLabs (28. 12. 2026 v 18:09). Ceny jsou z oddílu 123, před první dávkou se zůstatek ověří znovu (`account_get_usage`).
+**Stav: připraveno 27. 12. 2026, nic se negenerovalo.** Kód, server, texty a karty jsou v oddílu [148 Sovičky](../sovicka/148-ryba-kreveta-dinosauri.md). Obrázky přijdou po obnově kreditů v ElevenLabs (28. 12. 2026 v 18:09). Ceny jsou z oddílu 123, před první dávkou se zůstatek ověří znovu (`account_get_usage`).
 
 ### Co je potřeba
 
@@ -86,7 +86,7 @@ Předloha stylu je hotový dospělý stejného druhu kresby ze zdrojů `branding
 10. **Domov:** z hotového dne odečíst přední okraj pískového lůžka a upravit `DOMOV_EDGE['tun']` v `scripts/hnizdo-art.py`, `FRONT_PX.tun`, `BED_PX.tun` a pásma `SCENE.tun` v `nest-domovy-ui.js`. Teď jsou tam prozatím hodnoty podle jezera.
 11. **Káď:** uložit v 1 024 × 1 024 jako `branding/hnizdo/kad-les.png` a spustit `python3 scripts/hnizdo-kad.py --nahled=<složka>/kad.png`. Skript najde hladinu podle modré barvy, srovná káď na rozměry ve hře a uloží `kad-les.webp` (celá káď za tvorem) a `kad-les-predek.webp` (přední stěna a voda před tvorem). Na náhledu stojí v kádi axolotl a chobotnice. Když hladinu nenajde, zadá se ručně `--voda=x0,y0,x1,y1`. Nakonec v `nest-kad-ui.js` přepnout `ready` na `true` (hlídá `tests/nest-kad.test.js`). Do té doby sedí tito tvorové na větvi jako dřív.
 12. Kontaktní archy 2× na světlém i tmavém pozadí (těla, výrazy, mrknutí, křídla, barvy, vejce, skořápky) a `python3 scripts/hnizdo-vyrazy.py triceratops stegosaurus brachiosaurus archaeopteryx koi krevetka --barvy` bez nálezů.
-13. Testy a nasazení podle oddílu 147 Sovičky.
+13. Testy a nasazení podle oddílu 148 Sovičky.
 
 ### Co už je ve skriptech
 

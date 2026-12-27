@@ -1,9 +1,9 @@
--- Aktualizace databáze ze schématu 121 na 122 (super vzácní triceratops, stegosaurus, brachiosaurus a archaeopteryx, vzácný kapr koi
--- a krevetka sladkovodní, nový domov Podvodní zahrada; docs/sovicka/147-ryba-kreveta-dinosauri.md).
+-- Aktualizace databáze ze schématu 122 na 123 (super vzácní triceratops, stegosaurus, brachiosaurus a archaeopteryx, vzácný kapr koi
+-- a krevetka sladkovodní, nový domov Podvodní zahrada; docs/sovicka/148-ryba-kreveta-dinosauri.md).
 -- Celý supabase/schema.sql je přes 1 MB a SQL Editor v Supabase ho odmítne („Query is too large“). Tenhle soubor obsahuje jen změny
--- oproti schématu 121: katalog Hnízda (nest_admin_catalog), domovy (nest_domov_of, nest_domov_ids), upozornění „brzy odejde“ místo
--- „brzy odletí“ (nest_push_items, platí i pro tvory bez křídel) a verze schématu (122).
--- Stávající data se nemění. Po spuštění: select schema_version(); musí vrátit 122.
+-- oproti schématu 122: katalog Hnízda (nest_admin_catalog), domovy (nest_domov_of, nest_domov_ids), upozornění „brzy odejde“ místo
+-- „brzy odletí“ (nest_push_items, platí i pro tvory bez křídel) a verze schématu (123).
+-- Stávající data se nemění. Po spuštění: select schema_version(); musí vrátit 123.
 
 create or replace function public.nest_admin_catalog() returns jsonb
 language sql immutable set search_path = public as $$
@@ -190,4 +190,4 @@ language sql stable set search_path = public as $$
 $$;
 
 create or replace function public.schema_version() returns integer
-language sql immutable as $$ select 122 $$;
+language sql immutable as $$ select 123 $$;
