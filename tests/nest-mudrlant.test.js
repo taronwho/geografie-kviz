@@ -293,8 +293,8 @@ test('balíček: Překvapení je pestré a vždy projde kontrolou', () => {
 });
 
 test('balíček: náhled jen od Mudrlanta, přijetí do zásoby, podruhé nic, srovnání se seznamem got', () => {
-    const payload = { v: 1, b: { f: 40, i: { vitaminy: 3, brouci: 70, lekarnicka: 1 } } };
-    assert.deepEqual(Nest.giftRowView(system('balicek', payload)), { kind: 'balicek', box: { f: 40, i: { vitaminy: 3, brouci: 70, lekarnicka: 1 }, e: [], k: [], p: [], t: [] }, title: 'Balíček od Mudrlanta', text: '74 věcí a 40 peříček' });
+    const payload = { v: 1, b: { f: 40, i: { vitaminy: 3, brouci: 99, lekarnicka: 1 } } };
+    assert.deepEqual(Nest.giftRowView(system('balicek', payload)), { kind: 'balicek', box: { f: 40, i: { vitaminy: 3, brouci: 99, lekarnicka: 1 }, e: [], k: [], p: [], t: [] }, title: 'Balíček od Mudrlanta', text: '103 věcí a 40 peříček' });
     assert.equal(Nest.giftRowView(system('balicek', payload, { system: false })), null, 'od přítele balíček není');
     assert.equal(Nest.giftRowView(system('balicek', { v: 1, b: {} })), null);
     const before = Nest.stockOf(player());

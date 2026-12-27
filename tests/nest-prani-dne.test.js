@@ -358,18 +358,14 @@ test('cizí a poškozené uložení se vyčistí', () => {
 });
 
 // --- Texty ---
-// Předměty, které teprve přibudou: tvary už mají. Až přibudou, řádek odsud zmizí
-const PLANNED = ['losos', 'sardinky', 'krabi-klepeto', 'susene-maso', 'larvy', 'kobylky', 'houby', 'repa', 'hrozny', 'jahody', 'orechovy-kolac', 'plastev-medu',
-    'houpacka', 'tunel', 'papirovy-drak', 'schovany-poklad', 'duhovy-hranol', 'pohadkova-knizka', 'bubinek', 'loutka'];
-const PLANNED_FOOD = 12;
 const FOOD = Object.keys(ITEMS).filter(id => ITEMS[id].need === 'hlad' && !ITEMS[id].tone);
 const TOYS = Object.keys(ITEMS).filter(id => ITEMS[id].need === 'nalada');
 
 test('každé jídlo bez barvy a každá hračka má tvary do přání', () => {
     for (const id of [...FOOD, ...TOYS]) assert.ok(Texty.TVARY[id], `„${ITEMS[id].name}“ (${id}) nemá tvary v TVARY (nest-prani-dne-texty.js)`);
-    const food = new Set([...FOOD, ...PLANNED.slice(0, PLANNED_FOOD)]);
+    const food = new Set(FOOD);
     for (const [id, t] of Object.entries(Texty.TVARY)) {
-        assert.ok(ITEMS[id] || PLANNED.includes(id), `TVARY znají předmět ${id}, který ve hře není`);
+        assert.ok(ITEMS[id], `TVARY znají předmět ${id}, který ve hře není`);
         assert.ok(t.c4 && /^se? /.test(t.c7), id);
         if (food.has(id)) assert.match(t.c6 || '', /^o /, `${id} nemá 6. pád`);
         if (t.hra) assert.ok(t.hra.length === 3 && ['', 'si', 'se'].includes(t.hra[1]) && /[tc]$/.test(t.hra[0]), id);
@@ -390,7 +386,7 @@ const allTexts = () => {
     const out = [];
     for (const masc of [false, true]) {
         for (const [kind, list] of Object.entries(Texty.PRANI)) {
-            const items = kind === 'jidlo' ? [...FOOD, ...PLANNED.slice(0, PLANNED_FOOD)] : kind === 'hracka' ? [...TOYS, ...PLANNED.slice(PLANNED_FOOD)] : [''];
+            const items = kind === 'jidlo' ? FOOD : kind === 'hracka' ? TOYS : [''];
             for (const item of items) for (const v of Texty.vety(kind, { item, masc })) out.push([`prani ${kind} ${item}`, Texty.veta(kind, v, { item, masc }), list[v]]);
         }
         for (const [kind, list] of Object.entries(Texty.DIKY)) for (const text of list) out.push([`diky ${kind}`, Texty.rod(text, masc), text]);
