@@ -13,7 +13,17 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
 const Chain = require('../chain.js');
 const DIR = path.join(ROOT, 'scripts', 'retezovka-sit');
-export const norm = (text) => String(text || '').toLocaleLowerCase('cs').normalize('NFD').replace(/\p{M}/gu, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+const normed = new Map();
+export const norm = (text) => {
+    const from = String(text || '');
+    let done = normed.get(from);
+    if (done === undefined) {
+        done = from.toLocaleLowerCase('cs').normalize('NFD').replace(/\p{M}/gu, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+        if (normed.size > 300000) normed.clear();
+        normed.set(from, done);
+    }
+    return done;
+};
 
 // --- Druhy věcí ---
 // data = kde hledat fotku a úvod (téma a kategorie), icon = druh pro obrazovku (KIND_ICON v chain.js), common = obecné jméno (uprostřed věty
@@ -251,9 +261,9 @@ type('napoveda', describe('historie', '?osoba', { fwd: a => `Co z toho patří $
 type('svatek', describe('mytologie', '?pojem'));
 type('popis', describe('veda', '?misto'));
 type('vesmir', describe('veda', 'teleso', { fwd: a => `Co platí o tělese ${a.name}?`, rev: b => `O kterém vesmírném tělese platí ${q(b.name)}?` }));
-type('mesicplaneta', { l: 'teleso', r: 'teleso', domain: 'veda', fwd: a => `Který měsíc patří k planetě ${a.name}?`, rev: b => `Ke které planetě patří měsíc ${b.name}?`, why: (a, b) => `Kolem planety ${a.name} obíhá ${b.name}.` });
+type('mesicplaneta', { l: 'teleso', r: 'teleso', domain: 'veda', fwd: a => `Který měsíc obíhá kolem tělesa ${a.name}?`, rev: b => `Kolem kterého tělesa obíhá měsíc ${b.name}?`, why: (a, b) => `Kolem tělesa ${a.name} obíhá měsíc ${b.name}.` });
 type('kosmonaut', { l: 'mise', r: '?osoba', domain: 'veda', fwd: a => `Kdo letěl v lodi ${a.name}?`, rev: b => `Ve které lodi ${b.v('letěl')} ${b.name}?`, why: (a, b) => `${b.name} ${b.v('letěl')} do vesmíru v lodi ${a.name}.` });
-type('mise', { l: 'teleso', r: 'mise', domain: 'veda', hard: 0.25, fwd: a => `Která mise nebo sonda patří k tělesu ${a.name}?`, rev: b => `Ke kterému vesmírnému tělesu mířila ${b.name}?`, why: (a, b) => `${b.name}: cíl ${a.name}.` });
+type('mise', { l: 'teleso', r: 'mise', domain: 'veda', hard: 0.25, fwd: a => `Která mise nebo sonda patří k tělesu ${a.name}?`, rev: b => `Ke kterému vesmírnému tělesu mířila mise nebo sonda ${b.name}?`, why: (a, b) => `${b.name}: cíl ${a.name}.` });
 type('prvekuziti', { l: 'prvek', r: '?popis', domain: 'veda', fwd: a => `Co souvisí s prvkem ${a.mid}?`, rev: b => `Se kterým chemickým prvkem souvisí ${b.phrase ? q(b.name) : b.mid}?`, why: (a, b) => `${b.phrase ? q(b.name) : b.name} souvisí s prvkem ${a.mid}.` });
 type('znacka', { l: 'prvek', r: 'pojem', domain: 'veda', fwd: a => `Jakou značku má prvek ${a.mid}?`, rev: b => `Který prvek má značku ${b.name}?`, why: (a, b) => `Prvek ${a.mid} má značku ${b.name}.` });
 type('slitina', { l: 'material', r: 'popis', domain: 'veda', fwd: a => `Co tvoří slitinu ${a.mid}?`, rev: b => `Kterou slitinu tvoří ${b.name.charAt(0).toLocaleLowerCase('cs') + b.name.slice(1)}?`, why: (a, b) => `${a.name}: ${lower(b.name)}.` });
@@ -557,18 +567,49 @@ export const leaks = (first, second) => {
 };
 // Totéž pro dva uzly: u dvou osobností rozhodují příjmení, stejné křestní jméno (Karel Čapek a Karel Gott) nic neprozradí
 const surnameOf = (node) => { const words = node.name.split(' '); return node.kind !== 'osoba' || words.length < 2 || /[IVX]\.$/.test(node.name) ? node.name : words.slice(1).join(' '); };
-// Stejný kořen slova v otázce a v odpovědi (box a boxerské rukavice, buk a bukvice, Rýn a Kolín nad Rýnem) odpověď prozradí. Porovnává se jméno
-// věci z otázky i jeho skloněné tvary. Dvojice, které spolu nesouvisí (Svěrák a Svět), jsou v tvary.txt v oddílu „nekoren“
+// Stejný kořen slova v otázce a v odpovědi (box a boxerské rukavice, Praha a Pražské jaro, Rýn a Kolín nad Rýnem) odpověď prozradí. Porovnává se
+// jméno věci z otázky i jeho skloněné tvary, hlásky se střídají (h, g, ž a z, k, č a c, ch a š, ou a u). Kořen, který se mění jinak (Karel a Karlštejn),
+// je v tvary.txt v oddílu „pribuzne“, dvojice, které spolu nesouvisí (Svěrák a Svět), v oddílu „nekoren“
+const sound = (word) => word.replace(/ch/g, 's').replace(/ou/g, 'u').replace(/[gh]/g, 'z').replace(/k/g, 'c').replace(/y/g, 'i');
 const sameStart = (x, y) => { let at = 0; while (at < x.length && at < y.length && x[at] === y[at]) at += 1; return at; };
-export const sameRoot = (asked, answer, text = '', allowed = {}) => {
+const listed = (list, fits) => Object.entries(list).some(([one, others]) => others.split(';').some(other => fits(one, other.trim())));
+export const sameRoot = (asked, answer, text = '', { nekoren = {}, pribuzne = {} } = {}) => {
     const words = (value) => norm(value).split(' ').filter(Boolean);
     const own = words(asked);
-    const all = new Set([...own, ...words(text).filter(word => own.some(name => sameStart(word, name) >= Math.max(3, name.length - 4)))]);
-    const free = (x, y) => (allowed[x] || '').split(';').some(word => word.trim() === y);
+    const all = new Set([...own, ...words(text).filter(word => own.some(name => sameStart(sound(word), sound(name)) >= Math.max(3, name.length - 4)))]);
     for (const x of words(answer)) for (const y of all) {
-        const start = sameStart(x, y);
-        if ((start >= 4 || (start === 3 && Math.min(x.length, y.length) <= 4)) && !free(x, y) && !free(y, x)) return `${y} a ${x}`;
+        const [first, second] = [sound(x), sound(y)];
+        const start = sameStart(first, second);
+        const close = start >= 4 || (start === 3 && Math.min(first.length, second.length) <= 4);
+        if ((close && !listed(nekoren, (one, other) => (one === x && other === y) || (one === y && other === x)))
+            || listed(pribuzne, (one, other) => (x.startsWith(one) && y.startsWith(other)) || (y.startsWith(one) && x.startsWith(other)))) return `${y} a ${x}`;
     }
     return '';
+};
+// Jedna věc zapsaná pod dvěma názvy (Obraz a Portrét Doriana Graye): každý název by měl své pravdy a druhý by mohl být nesprávná možnost. Hlídá stejné
+// názvy bez háčků a názvy, které se liší jediným slovem. Různé věci s podobným názvem jsou v tvary.txt v oddílu „ruzne“
+export const twinNames = (net) => {
+    const twins = [];
+    const groups = new Map();
+    for (const node of net.nodes.values()) {
+        if (['popis', 'cena', 'cislo', 'leta', 'stoleti', 'olympiada', 'jazyk'].includes(node.kind)) continue;
+        const words = norm(node.key).split(' ').filter(Boolean);
+        for (const key of new Set([words.join(' '), ...words.map((word, i) => words.map((x, k) => (k === i ? '*' : x)).join(' '))])) {
+            const id = `${node.kind}|${key}`;
+            if (!groups.has(id)) groups.set(id, []);
+            groups.get(id).push([node, key, words]);
+        }
+    }
+    const allowed = net.forms.ruzne || {};
+    const other = (x, y) => (allowed[x] || '').split(';').some(name => name.trim() === y);
+    for (const list of groups.values()) for (let i = 0; i < list.length; i += 1) for (let k = i + 1; k < list.length; k += 1) {
+        const [[a, key, first], [b, , second]] = [list[i], list[k]];
+        const at = key.split(' ').indexOf('*');
+        const rest = key.split(' ').filter(word => word.length >= 4).length;
+        const [x, y] = [first[at] || '', second[at] || ''];
+        if (at >= 0 && (x === y || /\d/.test(x + y) || (rest < 2 && sameStart(x, y) < (first.length > 1 ? 4 : 6)))) continue;
+        if (!other(a.key, b.key) && !other(b.key, a.key)) twins.push(`${a.key} a ${b.key} (${a.kind})`);
+    }
+    return twins;
 };
 export const leakNames = (first, second) => (first.kind === 'osoba' && second.kind === 'osoba' ? leaks(surnameOf(first), surnameOf(second)) : leaks(first.name, second.name));

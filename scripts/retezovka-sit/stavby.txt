@@ -214,7 +214,7 @@ Dalibor z Kozojed = *Daliborka
 Tomáš Garrigue Masaryk = *Zámek Lány
 Jan Hus = *Kozí Hrádek; Krakovec
 Edward Kelley = Hněvín
-Václav IV. = Točník
+Václav IV. = Točník; +Karlštejn
 Petr Vok z Rožmberka = Zámek Bechyně
 Karel Čapek = Strž
 ## hradreka cz
@@ -232,6 +232,6 @@ Beskydy = *Pustevny; *Radegast@postava; Lysá hora
 Jeseníky = *Praděd; *Karlova Studánka; Přečerpávací elektrárna Dlouhé stráně
 Moravský kras = *Macocha; *Punkevní jeskyně; Býčí skála; Jeskyně Balcarka
 České Švýcarsko = *Pravčická brána; Edmundova soutěska
-České středohoří = *Říp; Hazmburk; Milešovka
+České středohoří = +Říp; Hazmburk; *Milešovka
 Slavkovský les = Kladská; Mariánské Lázně; Bečov nad Teplou
 Chřiby = *Buchlov

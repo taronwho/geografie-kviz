@@ -10,8 +10,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
-import { buildNet, TYPES, norm, leaks, leakNames, sameRoot } from './retezovka-sit.mjs';
-import { createPlanner, personDomain, base, LIMITS, pairKey } from './retezovka-plan.mjs';
+import { buildNet, TYPES, norm, leaks, leakNames, sameRoot, twinNames } from './retezovka-sit.mjs';
+import { createPlanner, personDomain, base, LIMITS, pairKey, TURN_REST } from './retezovka-plan.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
@@ -48,11 +48,12 @@ const FIELDS = [['Fyzika', 'Chemie', 'Astronomie', 'Matematika', 'Vynálezy', 'F
     ['Literatura', 'Filozofie', 'Politika'], ['Literatura', 'Filmová režie'], ['Vynálezy', 'firma'], ['Politika', 'cesty', 'Objevné cesty'], ['Psychologie', 'Filozofie']];
 const near = (a, b) => a === b || FIELDS.some(group => group.includes(a) && group.includes(b));
 export const createBuilder = (net) => {
-    const linkedSet = new Set();
+    const linkedTo = new Map();
+    const join = (one, other) => { if (!linkedTo.has(one)) linkedTo.set(one, new Set()); linkedTo.get(one).add(other); };
     // Podle jmen: rajčata jako surovina a rajčata v receptu jsou jedna věc
     const lowName = (node) => (node.low ||= node.name.toLocaleLowerCase('cs'));
-    for (const edge of net.edges) { linkedSet.add(`${lowName(edge.a)}>${lowName(edge.b)}`); linkedSet.add(`${lowName(edge.b)}>${lowName(edge.a)}`); }
-    const linked = (a, b) => linkedSet.has(`${lowName(a)}>${lowName(b)}`);
+    for (const edge of net.edges) { join(lowName(edge.a), lowName(edge.b)); join(lowName(edge.b), lowName(edge.a)); }
+    const linked = (a, b) => { const others = linkedTo.get(lowName(a)); return Boolean(others) && others.has(lowName(b)); };
     // Data témat o věci jako jeden text: jména v nich (herci filmu, autor, kluby, města) jsou pravda, i když v ruční síti nejsou
     const hayOf = new Map();
     const flat = (value) => (value == null ? [] : Array.isArray(value) ? value.flatMap(flat) : typeof value === 'object' ? Object.values(value).flatMap(flat) : typeof value === 'string' ? [value] : []);
@@ -170,7 +171,7 @@ export const createBuilder = (net) => {
         const text = ask(edge, forward);
         if (/undefined|null|NaN/.test(text)) { problems.add(`${text} (${edge.at})`); return false; }
         if (!info.loose && leaks(to.name, text)) return false;
-        if (sameRoot(from.name, to.name, text, net.forms.nekoren)) return false;
+        if (sameRoot(from.name, to.name, text, net.forms)) return false;
         if (info.place && forward && CITY_HINT.test(to.name)) return false;
         if (CITY_TYPES.has(edge.type) && forward && HUB_CITIES.has(from.key)) return false;
         return wrongPool(edge, forward).length >= 4;
@@ -306,7 +307,7 @@ export const createRescuer = (builder, { gap = 45 } = {}) => {
         const { edge, forward } = found;
         const from = forward ? edge.a : edge.b;
         const to = forward ? edge.b : edge.a;
-        if (edge.type === main.edge.type || base(edge) > Math.max(1, base(main.edge)) || !builder.canAsk(edge, forward)) return null;
+        if (edge.type === main.edge.type || base(edge) > Math.max(1, base(main.edge)) || !calm(edge, day) || !builder.canAsk(edge, forward)) return null;
         const pool = new Map(builder.wrongPool(edge, forward).map(x => [x.name, x]));
         const said = builder.speak(edge, forward, ahead(questions, index));
         if (!said) return null;
@@ -385,19 +386,21 @@ const sum = (questions) => round(questions.reduce((total, q) => total + q.hard, 
 const withNames = (chain) => ({ ...chain, questions: chain.questions.map(q => ({ ...q, rescue: q.rescue && q.rescue.same ? { ...q.rescue, keepNames: q.rescue.keep.map(id => q.options.find(x => x.id === id).name) } : q.rescue })) });
 const stepsOf = (net, chain) => { const steps = chain.questions.map(q => findEdge(net, q.rel, q.from.name, q.to.name)); return steps.every(Boolean) ? steps : null; };
 // Řetězy count dnů; stored(i) = uložený řetěz (nebo null), locked(i) = už odehraný den, který se nesmí změnit
-export const buildAll = (builder, { days = DAYS, tries = 6, repairs = 3000, seed = 'hotove', label = (i) => dayPlus(FROM, i), stored = () => null, locked = () => false, banned, log = () => {} } = {}) => {
-    const planner = createPlanner(builder, { seed, banned });
+export const buildAll = (builder, { days = DAYS, tries = 6, repairs = 3000, seed = 'hotove', label = (i) => dayPlus(FROM, i), stored = () => null, locked = () => false, banned, taken, log = () => {} } = {}) => {
+    const planner = createPlanner(builder, { seed, banned, taken });
     const old = Array.from({ length: days }, (_, i) => { const chain = stored(i); return chain && withNames(chain); });
+    const check = (path) => Boolean(buildDay(builder, path, Chain.seededRandom('zkouska')));
     let kept = 0;
-    // Nejdřív odehrané dny, potom ostatní uložené
+    // Nejdřív odehrané dny, potom ostatní uložené. Den, ke kterému už nezbyly jistě špatné možnosti, se postaví znovu
     for (const lock of [true, false]) for (let i = 0; i < days; i += 1) {
         if (Boolean(locked(i)) !== lock) continue;
         const steps = old[i] && stepsOf(builder.net, old[i]);
         if (lock) planner.locked.add(i);
-        if (steps && planner.keep(i, steps, { lock })) kept += 1;
+        if (!steps || !planner.keep(i, steps, { lock })) continue;
+        if (lock || check(planner.links(planner.plan[i]))) kept += 1; else planner.take(i);
     }
     if (kept) log(`zachované cesty: ${kept}`);
-    planner.run({ days, tries, repairs, log, check: (path) => Boolean(buildDay(builder, path, Chain.seededRandom('zkouska'))) });
+    planner.run({ days, tries, repairs, log, check });
     const plan = planner.plan.map(path => planner.links(path));
     const rescuer = createRescuer(builder);
     plan.forEach((path, day) => { if (path) for (const link of path) rescuer.note(link.edge, day); });
@@ -468,18 +471,23 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     const empty = list.map((day, i) => (day ? '' : dayPlus(FROM, i))).filter(Boolean);
     log(`dnů ${list.length}, prázdných ${empty.length} ${empty.slice(0, 5).join(' ')}, ${stats(list)}`);
     log([...planner.domainUse].map(([key, value]) => `${key} ${value}`).join(', '));
-    // Cvičné řetězy: ze stejné sítě, ale z dvojic, které v řetězech dne nejsou aspoň prvních osm měsíců
-    const banned = new Set(planner.plan.slice(0, 240).filter(Boolean).flatMap(path => path.map(link => pairKey(link.entry.edge))));
-    const old = again ? null : load(Hotove.PRACTICE);
-    const practice = buildAll(builder, { days: PRACTICE, seed: 'cvicna', label: (i) => `cvicna ${i + 1}`, banned, stored: (i) => Hotove.readPractice(old, i), log });
-    log(`cvičných ${practice.list.filter(Boolean).length}, ${stats(practice.list)}`);
-    if (builder.problems.size) { console.log('Rozbité texty:', [...builder.problems].join('\n')); process.exitCode = 1; }
-    if (empty.length || practice.list.some(day => !day)) { console.log('Neuloženo: některé dny nemají řetěz'); process.exitCode = 1; }
-    else {
+    // Hotové dny se uloží hned, ať se při potížích s cvičnými řetězy neplánují znovu
+    const parts = new Map();
+    if (!empty.length) {
         fs.mkdirSync(DIR, { recursive: true });
-        const parts = new Map();
         for (const { date, chain } of list) { const part = Hotove.partOf(date); if (!parts.has(part)) parts.set(part, {}); parts.get(part)[date] = packed(chain, part); }
         for (const [part, days] of parts) save(part, { v: 1, days });
+    }
+    // Cvičné řetězy: ze stejné sítě, ale z dvojic, které v řetězech dne nejsou aspoň prvního půl roku, a nikdy z cesty některého dne
+    const banned = new Set(planner.plan.slice(0, TURN_REST).filter(Boolean).flatMap(path => path.map(link => pairKey(link.entry.edge))));
+    const old = again ? null : load(Hotove.PRACTICE);
+    const practice = buildAll(builder, { days: PRACTICE, seed: 'cvicna', label: (i) => `cvicna ${i + 1}`, banned, taken: planner.used(), stored: (i) => Hotove.readPractice(old, i), log });
+    log(`cvičných ${practice.list.filter(Boolean).length}, ${stats(practice.list)}`);
+    const twins = twinNames(builder.net);
+    if (twins.length) { console.log('Jedna věc pod dvěma názvy (oprav, nebo zapiš do tvary.txt do „ruzne“):', twins.join('\n')); process.exitCode = 1; }
+    if (builder.problems.size) { console.log('Rozbité texty:', [...builder.problems].join('\n')); process.exitCode = 1; }
+    if (empty.length || practice.list.some(day => !day)) { console.log('Neuloženo: některé dny nebo cvičné řetězy chybí'); process.exitCode = 1; }
+    else {
         save(Hotove.PRACTICE, { v: 1, chains: practice.list.map(({ chain }) => packed(chain, Hotove.PRACTICE)) });
         const size = [...parts.keys()].map(part => fs.statSync(path.join(ROOT, Hotove.fileOf(part))).size);
         log(`uloženo ${parts.size} měsíců, největší ${Math.round(Math.max(...size) / 1024)} kB, cvičné ${Math.round(fs.statSync(path.join(ROOT, Hotove.fileOf(Hotove.PRACTICE))).size / 1024)} kB`);

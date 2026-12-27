@@ -397,7 +397,6 @@ Josif Vissarionovič Stalin = +Říjnová revoluce; +Mnichovská dohoda
 Adolf Hitler = +Mnichovská dohoda
 Napoleon Bonaparte = +Bitva u Trafalgaru; +Bitva u Lipska; +Bitva u Borodina
 Josef II. Habsbursko-Lotrinský = +Povinná školní docházka v habsburské monarchii
-Karel IV. = +Založení Univerzity Karlovy
 Vladimir Iljič Lenin = +Velká čistka
 ## napoveda
 Borussia Dortmund = +You'll Never Walk Alone
@@ -422,3 +421,369 @@ Polsko = +Napoleon Bonaparte
 Persie = +Alexandr Veliký
 Babylonie = +Alexandr Veliký; +Xerxés I.
 Starověký Egypt = +Alexandr Veliký; +Julius Caesar; +Augustus; +Hadrianus
+## stavbamesto
+Praha = +Slavín; +Zlatá brána; +Palác kultury
+Londýn = +Olympijský park
+Barcelona = +Olympijský park
+Peking = +Olympijský park
+Sydney = +Olympijský park
+Mnichov = +Frauenkirche v Drážďanech
+Norimberk = +Frauenkirche v Drážďanech
+Bratislava = +Starý most
+Jeruzalém = +Zlatá brána
+## stavbazeme
+Francie = +CERN
+## sochamesto
+Kyjev = +Matka vlast volá
+Volgograd = +Matka vlast
+## architekt
+Frank O. Gehry = +Guggenheimovo muzeum
+Frank Lloyd Wright = +Guggenheimovo muzeum v Bilbau
+## malir
+Edvard Munch = +Hvězdná noc
+Gustav Klimt = +Slunečnice
+## vynalezzeme
+Německo = +Dynamit
+## kamenpuvod
+Mramor = +Schránky mořských živočichů
+## mestojine
+Jáchymov = +Uranové doly; +Těžba stříbra ve středověku
+Ostrava = +Ocel
+Most = +Těžba uhlí a hutě
+## osobamesto
+Karlovy Vary = +Karel IV.; +Karl Marx; +Johann Sebastian Bach; +Ludwig van Beethoven; +Antonín Dvořák; +Sigmund Freud
+Litomyšl = +Alois Jirásek; +Božena Němcová
+Zlín = +Emil Zátopek
+Jihlava = +Bedřich Smetana
+Havlíčkův Brod = +Bedřich Smetana
+Plzeň = +Bedřich Smetana
+Bonn = +Karl Marx
+Čáslav = +Jan Žižka
+Tábor = +Jan Hus
+## slavnyhrad
+Petr Vok z Rožmberka = +Třeboň@mesto; +Kratochvíle; +Český Krumlov
+Rožmberkové = +Třeboň@mesto; +Bechyně@mesto; +Rožmberk
+Edward Kelley = +Třeboň@mesto
+Schwarzenbergové = +Český Krumlov
+## vyrobek
+Mondelēz = +Fidorka; +BeBe; +Tatranky; +Kávenky
+Nestlé = +Margotka
+Volkswagen = +Octavia; +Fabia; +Karoq; +911
+Renault = +Sandero
+## stoletiveci
+21. století = +Harry Potter a Kámen mudrců
+16. století = +Sixtinská kaple
+## hradregion
+Krkonoše = +Lysá hora
+## deskovky
+Mariáš = +Licitace a závazek
+Bridž = +Hlášky a trumfy
+Osadníci z Katanu = +Dílky s cestami a městy
+## svatek
+Svatá Lucie = +Věnec se čtyřmi svíčkami
+Den díkůvzdání = +Konec sklizně obilí
+## barvavlajky
+Bílá a červená = +Švýcarsko; +Turecko; +Kanada; +Japonsko
+Zelená, bílá a červená = +Libanon
+## telocast
+Achilles = +Noha
+## hnizdo
+Kráva = +Stáj; +Chlév
+Vlaštovka obecná = +Stáj; +Chlév; +Kravín
+## zvirezajimavost
+Tchoř tmavý = +Zapáchající sprška
+Skunk pruhovaný = +Zapáchá, když se brání
+Dudek chocholatý = +Zapáchá, když se brání
+Chobotnice pobřežní = +Mění barvu kůže; +Inkoust jako kouřová clona
+Sépie obecná = +Mění barvu kůže
+## zvirepotrava
+Veverka obecná = +Semena ze smrkových šišek
+Křivka obecná = +Oříšky a šišky
+## rostlinauziti
+Pšenice setá = +Pivo
+Len setý = +Provazy
+Konopí seté = +Plátno
+Heřmánek pravý = +Čaj na nachlazení
+Borovice lesní = +Vánoční stromek
+## prvekuziti
+Chlor = +Kuchyňská sůl
+Fosfor = +Kosti a zuby
+Fluor = +Kosti a zuby
+Hořčík = +Kosti a zuby
+Olovo = +Vojáčci a pájka
+Plutonium = +Palivo jaderných elektráren
+Wolfram = +Rybářská závaží
+Cín = +Rybářská závaží
+Kobalt = +Kloubní náhrady
+Chrom = +Kloubní náhrady
+Vodík = +Zápach zkažených vajec
+Kyslík = +Listová zeleň
+## telo
+Hlava = +Stolička; +Jazyk; +Bubínek; +Kladívko; +Třmínek; +Hlemýžď; +Sítnice; +Rohovka; +Duhovka; +Čočka; +Šedá kůra; +Hypofýza; +Hipokampus; +Krční mandle
+Hrudník = +Aorta; +Levá komora; +Chlopně; +Průdušky; +Plicní sklípky; +Obratle
+Páteř = +Kost křížová
+Ústa = +Čelist
+## naradi
+Gymnastika = +Můstek
+Curling = +Kruhy
+Lední hokej = +Kruhy
+Horolezectví = +Kladivo@sport
+Ragby = +Penalta
+Krasobruslení = +Trojka
+## zaklad
+Ovoce = +Šampaňské; +Koňak; +Burčák; +Rozinky; +Grappa; +Brandy; +Prosecco
+Kukuřice = +Whisky
+Ječmen = +Bourbon
+Mléko = +Kulajda; +Vaječný koňak
+Mouka = +Knedlo vepřo zelo
+## surovina
+Pivo = +Ječný slad
+Whisky = +Kukuřice; +Obilí nebo brambory
+Gin = +Obilí nebo brambory
+Hummus = +Sezam
+Bryndza = +Ovčí mléko
+Feta = +Ovčí sýr
+Roquefort = +Ovčí sýr
+Saké = +Kulatozrnná rýže
+## buhobor
+Dionýsos = +Divadlo
+Anubis = +Podsvětí
+Hypnos = +Podsvětí
+Apollón = +Lékařství
+Athéna = +Vítězství
+## postavamisto
+Zeus = +Kréta
+Apollón = +Olymp
+Artemis = +Olymp
+Athéna = +Olymp
+## mistoudalosti
+Německo = +Upálení mistra Jana Husa
+## symbolzeme
+Spojené státy americké = +Gejzíry
+Nový Zéland = +Gejzíry
+Rusko = +Dvouhlavý černý orel; +Sauna
+Island = +Sauna
+Izrael = +Olivová ratolest
+Mexiko = +Toreador
+Řecko = +Větrné mlýny
+Srí Lanka = +Sárí; +Henna; +Jóga
+## jidlozeme
+Japonsko = +Kari
+Indonésie = +Kari; +Jarní závitky
+## nastroj
+Klarinet = +Felix Slováček
+Saxofon = +Benny Goodman
+## klubmesto
+Praha = +FC Viktoria
+## prirodazeme
+Itálie = +Tyrolsko
+## naboz
+Judaismus = +Bible
+## hrdinaatribut
+Kapitán Amerika = +Modrá maska
+## vzniksportu
+Anglie = +Baseball
+## tvurce
+Josef Lada = +Josef Švejk
+## videohra
+Microsoft = +World of Warcraft; +Diablo; +StarCraft; +Overwatch; +Candy Crush Saga; +Doom
+Electronic Arts = +SimCity
+## slavnyhrad
+Albrecht z Valdštejna = +Bezděz
+## obrazmuzeum
+Ermitáž = +Černý čtverec na bílém pozadí
+Muzeum Orsay = +Hvězdná noc; +Zrození Venuše
+Museo del Prado = +Mona Lisa
+## osobamesto
+Mladá Boleslav = +Jan Kašpar
+Nymburk = +Božena Němcová
+Praha = +Božena Němcová
+## dej
+Edinburgh = +Statečné srdce
+Londýn = +Statečné srdce
+Chicago = +Dannyho parťáci
+Paříž = +Ďábel nosí Pradu
+## firmazeme
+Česko = +Tesla@firma
+## vynalezzeme
+Itálie = +Lodní šroub; +Džíny
+Francie = +Džíny
+## mistoudalosti
+Rakousko = +Sarajevský atentát
+## mesto
+Egypt = +Memphis
+## stavbamesto
+Řím = +Bazilika svatého Petra; +Sixtinská kaple; +Belveder (palác); +Amfiteátr Verona; +Aréna v Pule; +Pinakotéka
+Paříž = +Socha Svobody
+Budapešť = +Socha Svobody; +Katedrála svatého Štěpána ve Vídni
+Tokio = +Socha Svobody
+Las Vegas = +Socha Svobody; +Eiffelova věž; +Canal Grande; +Most Rialto; +Brooklynský most
+Berlín = +Egyptské muzeum v Káhiře; +Vítězný oblouk (Paříž)
+Praha = +Belveder (palác)
+Florencie = +Belveder (palác)
+Varšava = +Belveder (palác)
+Vídeň = +Zimní palác; +Vítězný oblouk (Paříž)
+Sofie = +Palác kultury
+Drážďany = +Palác kultury
+Ostrava = +Palác kultury
+Lisabon = +Pantheon; +Vítězný oblouk (Paříž)
+Verona = +Vítězný oblouk (Paříž)
+Moskva = +Vítězný oblouk (Paříž)
+Bukurešť = +Vítězný oblouk (Paříž)
+Opava = +Obecní dům
+Brno = +Obecní dům
+Olomouc = +Müllerova vila
+Milán = +Pinakotéka
+Athény = +Olympijský park
+## stavbazeme
+Francie = +Katedrála svatého Štěpána ve Vídni; +Aréna v Pule
+Maďarsko = +Socha Svobody; +Katedrála svatého Štěpána ve Vídni
+Itálie = +Egyptské muzeum v Káhiře; +Belveder (palác); +Aréna v Pule
+Německo = +Egyptské muzeum v Káhiře; +Belveder (palác); +Palác kultury; +Katedrála svatého Štěpána ve Vídni
+Španělsko = +Aréna v Pule
+Rakousko = +Zimní palác; +Vítězný oblouk (Paříž)
+Česko = +Palác kultury; +Katedrála svatého Štěpána ve Vídni
+Slovensko = +Palác kultury
+Bulharsko = +Palác kultury
+Portugalsko = +Pantheon; +Vítězný oblouk (Paříž)
+Austrálie = +Katedrála svatého Štěpána ve Vídni; +Katedrála svatého Pavla
+Spojené státy americké = +Katedrála svatého Štěpána ve Vídni; +Katedrála svatého Pavla
+Malta = +Katedrála svatého Pavla
+Rusko = +Vítězný oblouk (Paříž)
+Spojené království = +Vítězný oblouk (Paříž)
+Řecko = +Vítězný oblouk (Paříž)
+Belgie = +Vítězný oblouk (Paříž)
+Indie = +Vítězný oblouk (Paříž)
+Sýrie = +Vítězný oblouk (Paříž)
+## rekamesto
+Berounka = +Praha
+## obor
+Herectví = +Eduard Bass
+Hudba = +Eduard Bass
+Výtvarné umění = +Jaroslav Ježek
+## hudebnikzeme
+Spojené království = +AC/DC; +Miroslav Žbirka
+Spojené státy americké = +Enrique Iglesias
+## osobazeme
+Rakousko = +Jože Plečnik; +Milan Rastislav Štefánik; +Johannes Kepler
+Francie = +Milan Rastislav Štefánik
+Maďarsko = +Milan Rastislav Štefánik
+Slovensko = Milan Rastislav Štefánik
+Slovinsko = Jože Plečnik
+Německo = Johannes Kepler
+## filmherec
+Kouř = +Petr Čepek
+Kulový blesk = +Lubomír Lipský; +Vlastimil Brodský
+## zvirezajimavost
+Mořský koník = +Mládě v kapse
+## panovnikzeme
+Polsko = +Fridrich II. Veliký; +Petr I. Veliký; +Kateřina II. Veliká; +Gustav II. Adolf; +Marie Terezie Habsburská
+Rusko = +Gustav II. Adolf
+Uhersko = +Sulejman I.
+Skotsko = +Alžběta II.; +Jiří VI.; +Karel III. Britský
+## hudebnikzeme
+Norsko = +Aqua
+## filmherec
+Mumie = +Tom Cruise; +Russell Crowe
+Byl jednou jeden král = +Vladimír Menšík; +Rudolf Hrušínský; +František Smolík
+Kulový blesk = +Vladimír Menšík; +Jaromír Hanzlík; +Radoslav Brzobohatý
+## sportovec
+Lední hokej = +Petr Čech
+## mestojine
+Kladno = +Těžba uhlí a hutě
+## symbolzeme
+Španělsko = +Větrné mlýny
+Čína = +Dvoupatrový autobus
+## postavazeme
+Golem = +Polsko
+## mesto
+Kanada = +Sydney; +Springfield
+Spojené státy americké = +Hamburk
+Austrálie = +Springfield
+Spojené království = +Springfield
+## stavbazeme
+Slovensko = +Šikmá věž v Pise
+Polsko = +Šikmá věž v Pise
+Německo = +Šikmá věž v Pise; +Amfiteátr Verona
+Nizozemsko = +Šikmá věž v Pise
+Švýcarsko = +Šikmá věž v Pise; +Amfiteátr Verona
+Spojené království = +Šikmá věž v Pise; +Most vzdechů
+Francie = +Amfiteátr Verona
+Chorvatsko = +Amfiteátr Verona
+Španělsko = +Amfiteátr Verona
+Libanon = +Vítězný oblouk (Paříž)
+Jordánsko = +Vítězný oblouk (Paříž)
+Turecko = +Vítězný oblouk (Paříž)
+Mexiko = +Vítězný oblouk (Paříž)
+Indonésie = +Vítězný oblouk (Paříž)
+Itálie = +Papežský palác v Avignonu; +Hofburg
+## stavbamesto
+Madrid = +Vítězný oblouk (Paříž); +Pantheon
+Ciudad de México = +Vítězný oblouk (Paříž)
+Las Vegas = +Vítězný oblouk (Paříž)
+Krakov = +Pantheon
+Řím = +Egyptské muzeum v Káhiře
+Berlín = +Prater
+## osobamesto
+Česká Skalice = +Bedřich Smetana
+## dej
+Itálie = +Anna Kareninová
+## firmazeme
+Německo = +Rolls-Royce
+## rekamesto
+Morava = +Bratislava
+## panovnikzeme
+Polsko = +Mikuláš II. Ruský
+Uhersko = +Karel III. Britský
+Francie = +Karel III. Britský
+Prusko = +Kateřina II. Veliká; +Jan III. Sobieski
+## prezident
+Německo = +Michail Sergejevič Gorbačov; +John Fitzgerald Kennedy; +Josif Vissarionovič Stalin; +Winston Churchill
+Polsko = +Josif Vissarionovič Stalin; +Adolf Hitler
+Kuba = +John Fitzgerald Kennedy
+Vietnam = +Lyndon B. Johnson; +Richard Nixon
+Francie = +Ho Či Min
+Spojené státy americké = +Ho Či Min; +Winston Churchill
+## filmsport
+Space Jam = +Baseball
+## mytus
+Paris = +Zranitelná pata
+Siréna = +Desetiletá cesta domů na Ithaku
+## naradi
+Fotbal = +Tyčka; +K. o.
+Lední hokej = +Tyčka
+Házená = +Tyčka
+Judo = +K. o.
+## nastrojdruh
+Dechové nástroje = +Akordeon; +Varhany
+## objevvedy
+Carl Linné = +Teplotní stupnice se sto dílky
+## protivnik
+Lex Luthor = +Batman
+## prvekuziti
+Křemík = +Zubní pasta
+## sloh
+Novorenesance = +Obecní dům
+## veda
+Geologie = +Zemětřesení; +Zkameněliny a dinosauři
+## zaklad
+Mouka = +Kulajda
+## material
+Měď = +Malá mořská víla (socha)
+## leta
+2000 = +Mission: Impossible; +Jurský park
+2010 = +Mission: Impossible
+## stoletiveci
+19. století = +Prašná brána
+## sklada
+Giuseppe Verdi = +Ave Maria
+Gioacchino Rossini = +Ave Maria
+Camille Saint-Saëns = +Ave Maria
+Antonín Dvořák = +Ave Maria
+Johannes Brahms = +Ave Maria
+Igor Stravinskij = +Ave Maria
+Felix Mendelssohn-Bartholdy = +Ave Maria
+Leoš Janáček = +Ave Maria
+Georges Bizet = +Ave Maria
+Giacomo Puccini = +Ave Maria
+Franz Liszt = +Ave Maria

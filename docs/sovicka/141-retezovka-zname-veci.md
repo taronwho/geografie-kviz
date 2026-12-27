@@ -19,7 +19,7 @@ Body, milníky, série, Záchrana, ukládání i databáze zůstaly, vzhled popi
 | `tests/chain-hotove.test.js` | hlídá všechno níž na všech uložených řetězech |
 
 `chain.js` v den od `FROM` jen přečte řetěz ze souboru (`readyChain`), tvar článku pro obrazovku je stejný jako dřív. Řetěz uložený na serveru má
-dál přednost. Cvičná řetězovka bere řetězy ze stejné sítě (`cvicna.json`), dvojice z nich se v nejbližších dnech neobjeví jako řetěz dne.
+dál přednost. Cvičná řetězovka bere řetězy ze stejné sítě (`cvicna.json`), dvojice z nich se prvního půl roku v řetězu dne neobjeví.
 Bez internetu a bez uloženého měsíce se ukáže stejná hláška jako dosud.
 
 Service worker ukládá předem jen tento a příští měsíc (`CHAIN_MONTHS` v `sw.js`), od 22. dne v měsíci si hra další měsíc stáhne sama.
@@ -33,10 +33,18 @@ stejně jako u ostatních denních her, které odpovědi počítají přímo v t
   je nejvýš jedna na řetěz a jen v článcích 6 a 7.
 - Zrušené vazby: učitel a žák, účast v bitvě, město úmrtí, město narození u méně známých, sloh tam a zpět.
 - Obor nebo sport osoby se neptá hned po otázce, která ho prozradila (kdo režíroval, kdo hrál), kromě prvních tří článků.
-- Řetěz má věci většinou aspoň ze čtyř okruhů, nikdy méně než ze tří. Dvojice se vrací nejdřív za rok, věc nejdřív za 30 dní (obvykle za 40,
-  `NODE_WISH`), skupina (žánr, nástroj) za 12, obor a století za 7, země a velké město za 6 dní, vždycky s jinou dvojicí (`PAIR_REST`,
-  `NODE_REST`, `GROUP_REST`, `HUB_REST`, `PLACE_REST`). Plánovač zkouší den postavit s delším odstupem a čtyřmi okruhy, potom s kratším
+- Řetěz má věci většinou aspoň ze čtyř okruhů, nikdy méně než ze tří. Odstup otázek je níž, věc se vrací nejdřív za 30 dní (obvykle za 40,
+  `NODE_WISH`), skupina (žánr, nástroj) za 12, obor a století za 7, země a velké město za 6 dní, vždycky s jinou dvojicí (`NODE_REST`,
+  `GROUP_REST`, `HUB_REST`, `PLACE_REST`). Plánovač zkouší den postavit s delším odstupem a čtyřmi okruhy, potom s kratším
   odstupem a teprve nakonec se třemi okruhy.
+- **Bez opakování:** všechny řetězy dne i cvičné mají různou cestu a žádné dva nemají za sebou víc než tři společné věci, ani pozpátku
+  (`SHARED`, `pieces`). Nejkratší odstup stejné otázky se stejnou odpovědí v řetězech dne je **400 dní** (`PAIR_REST`, plánovač se napřed
+  snaží o 450, `PAIR_WISH`). Obrácená otázka na tutéž dvojici (kdo napsal knihu a co napsal autor) je jiná otázka, přijde nejdřív za
+  180 dní (`TURN_REST`). S odstupem celého roku i pro obrácenou otázku síť na všechny dny nestačila a přibývalo dnů jen se třemi okruhy.
+  Stejná otázka Záchrany se vrátí nejdřív za 45 dní. Cvičné řetězy neberou dvojice z prvních 180 dnů, dál se s řetězy dne mohou
+  potkat jednotlivé otázky, celá cesta nikdy.
+- **Dostavění dnů:** když na den cesta nezbyde, vezme si věci jiného dne, který hned najde jinou cestu (`settle`). Dnů jen se třemi
+  okruhy smí zbýt nejvýš 8 % (`THIN`), ostatním plánovač hledá pestřejší cestu.
 - Obor osoby (literatura, výtvarné umění) je obvykle jen v posledním článku, uprostřed řetězu by po něm šla druhá obecná otázka.
 - Čísla obtížnosti článku: úroveň vazby, její typ a jak blízké jsou nesprávné možnosti. Součet za den má být kolem `TARGET`,
   test hlídá rozptyl.
@@ -47,8 +55,12 @@ stejně jako u ostatních denních her, které odpovědi počítají přímo v t
 - Nesprávná možnost nesmí být s ničím z otázky spojená v ruční síti (včetně pravd se značkou `+`, které se samy neptají) ani v datech témat
   (text údajů o osobě, filmu, místu). Sporná možnost se vynechá, a když nezbudou aspoň čtyři jisté, vazba se neptá.
 - Nápověda ke jménu a otázka na občanské jméno mají mezi nesprávnými možnostmi jen osoby stejného rodu („Francouzská královna z Vídně“ by jinak odpověď prozradila).
-- **Stejný kořen:** otázka a správná odpověď nesmí mít společný začátek slova („boxerské rukavice“ a „box“). Hlídá to `sameRoot`
-  v `scripts/retezovka-sit.mjs` a test, dvojice slov, která spolu nesouvisí (Mark a Markéta), jsou v `tvary.txt` pod `## nekoren`.
+- **Stejný kořen:** otázka a správná odpověď nesmí mít společný začátek slova („boxerské rukavice“ a „box“, „Pražské jaro“ a „Praha“).
+  Hlídá to `sameRoot` v `scripts/retezovka-sit.mjs` a test, zná střídání hlásek (h, g, ž a z, k, č a c, ch a š, ou a u). Kořeny, které se
+  mění jinak (Karel a Karlštejn), jsou v `tvary.txt` pod `## pribuzne`, slova, která spolu nesouvisí (Mark a Markéta), pod `## nekoren`.
+- **Jedna věc, jeden název:** dva názvy téže věci (Obraz a Portrét Doriana Graye) by si nepředaly pravdy a mohly by stát proti sobě
+  v možnostech. Skript i test hlásí názvy, které se liší jen háčky nebo jediným slovem (`twinNames`). Různé věci s podobným názvem se
+  zapíšou do `tvary.txt` pod `## ruzne`, druhý název téže věci pod `## stejne`.
 - **Tragédie** (`tvary.txt`, `## tragedie`, skutečná nebo z příběhu) se jako nesprávná možnost objeví jen u otázek na dějiny,
   příběhová i u filmů s historickou událostí. U sportu, jídla, her a jiné zábavy nikdy.
 - **Názvy s víc významy** se ve všech textech rozlišují (`tvary.txt`, `## nazvy`: Michelangelův David, Alžběta I. Anglická)
@@ -65,5 +77,6 @@ stejně jako u ostatních denních her, které odpovědi počítají přímo v t
    zemi (i se značkou `+`), země z dat témat se k ní už nedoplní a musí se napsat výslovně.
 2. `node scripts/build-retezovka-hotove.mjs` soubory přegeneruje. Odehrané dny se nezmění nikdy, budoucí den zůstane, dokud v síti platí,
    a změní se jen dotčené dny. `MOZNOSTI=1` vybere u budoucích dnů znovu nesprávné možnosti, `ZNOVU=1` naplánuje budoucí dny celé znovu.
+   Den, kterému po nové pravdě nezbudou jistě nesprávné možnosti, se sám postaví znovu.
 3. `--vypis složka` přidá čitelný výpis na kontrolu očima. Patří mimo repozitář (repozitář je veřejný a výpis prozrazuje budoucí dny).
 4. Řetězy končí 29. 12. 2028 (`LAST`). Prodloužení: posunout `LAST` v `chain-hotove.js` a `DAYS` ve skriptu, spustit skript.

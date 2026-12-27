@@ -309,7 +309,7 @@ Keňa = Mount Kenya
 Austrálie = Mount Kosciuszko; *Uluru
 Nový Zéland = Mount Cook
 Peru = Huascarán
-Izrael = Olivetská hora
+Izrael = Olivová hora
 Egypt = Sinaj@hora
 ## horapohori
 Krkonoše = *Sněžka; Luční hora; Studniční hora; *Kotel; Medvědín; Černá hora@hora
@@ -317,7 +317,7 @@ Hrubý Jeseník = *Praděd; Keprník; Červená hora
 Moravskoslezské Beskydy = *Lysá hora; *Radhošť; Smrk@hora; Kněhyně; Javorový
 Krušné hory = *Klínovec; Plešivec
 Šumava = *Boubín; *Plechý; Velký Roklan; Churáňov; Poledník@hora; Libín
-České středohoří = *Milešovka; Lovoš; Házmburk; Kletečná
+České středohoří = *Milešovka; Lovoš; Hazmburk; Kletečná
 Vysoké Tatry = *Gerlachovský štít; *Kriváň; *Lomnický štít; *Rysy
 Nízké Tatry = *Chopok; Ďumbier
 Himálaj = *Mount Everest; Lhoce; Annapurna; Kančendženga; Makalu; Manáslu; Nanga Parbat
