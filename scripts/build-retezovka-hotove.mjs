@@ -3,7 +3,7 @@
 //   node scripts/build-retezovka-hotove.mjs                  postaví a uloží, trvá asi dvě minuty
 //   node scripts/build-retezovka-hotove.mjs --vypis složka   navíc zapíše čitelný výpis dny.md a cvicna.md do složky (jen ke čtení, mimo repozitář)
 //   MOZNOSTI=1 node scripts/build-retezovka-hotove.mjs       nechá uložené cesty a vybere k nim znovu nesprávné možnosti
-//   ZNOVU=1 node scripts/build-retezovka-hotove.mjs          nepřevezme uložené budoucí dny a naplánuje je znovu
+//   ZNOVU=1 node scripts/build-retezovka-hotove.mjs          nepřevezme uložené budoucí dny a naplánuje je znovu (asi patnáct minut)
 // Dny do dneška včetně zůstanou přesně tak, jak jsou uložené (někdo je už hrál). Budoucí uložený den se zachová, dokud jeho vazby v síti platí:
 // texty se jen obnoví podle šablon a nesprávné možnosti se vymění, když přestaly být jistě špatně. Oprava sítě tak změní jen dotčené dny.
 import fs from 'node:fs';

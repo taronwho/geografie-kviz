@@ -39,12 +39,14 @@ const OBVIOUS = 4;
 const DULL = { obor: 1.8, stoleti: 1.6, stoletiveci: 0.8, stoletiudalosti: 0.3, leta: 0.8, kapelaleta: 0.9, osobazeme: 0.4 };
 const personDomain = (node) => { for (const edge of node.edges) if (!GENERAL.has(edge.type)) return TYPES[edge.type].domain; return 'historie'; };
 
-export const pairKey = (edge) => (edge.a.id < edge.b.id ? `${edge.a.id}#${edge.b.id}` : `${edge.b.id}#${edge.a.id}`);
+// Dvojice podle jmen: kniha a film Karlík a továrna na čokoládu jsou pro ni jedno
+const keyOf = (a, b) => [a, b].map(node => node.name.toLocaleLowerCase('cs')).sort().join('#');
+export const pairKey = (edge) => keyOf(edge.a, edge.b);
 // banned: dvojice (pairKey), které se použít nesmí (cvičné řetězy neopakují řetězy dne)
 export const createPlanner = (builder, { seed = 'hotove', banned = new Set() } = {}) => {
     const around = new Map();
     const pairIds = new Map();
-    const pairId = (a, b) => { const key = a.id < b.id ? `${a.id}#${b.id}` : `${b.id}#${a.id}`; if (!pairIds.has(key)) pairIds.set(key, pairIds.size); return pairIds.get(key); };
+    const pairId = (a, b) => { const key = keyOf(a, b); if (!pairIds.has(key)) pairIds.set(key, pairIds.size); return pairIds.get(key); };
     for (const edge of builder.net.edges) {
         if (edge.truth || banned.has(pairKey(edge))) continue;
         const ab = builder.canAsk(edge, true);
@@ -128,7 +130,7 @@ export const createPlanner = (builder, { seed = 'hotove', banned = new Set() } =
             let known = worthOf.get(entry);
             if (known === undefined) {
                 const low = Math.min(degree.get(entry.other), degree.get(entry.from));
-                known = 1.6 / low + restDays(typeDays.get(entry.type), day) / 20 + (0.1 - (domainUse.get(entry.domain) || 0) / total) * 9 - (entry.other.kind === 'zeme' ? 0.35 : 0)
+                known = 1.6 / low + restDays(typeDays.get(entry.type), day) / 20 + (0.1 - (domainUse.get(entry.domain) || 0) / total) * 16 - (entry.other.kind === 'zeme' ? 0.35 : 0)
                     - (DULL[entry.type] || 0);
                 worthOf.set(entry, known);
             }
