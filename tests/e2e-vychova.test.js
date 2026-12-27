@@ -245,7 +245,7 @@ test('Hnízdo oddíl 135: výchova', { skip: !chromium && 'Playwright není nain
             const state = seeded({ tvor: baby(), stary: adult('ptakopysk', LONG, { vy: VY }), druhy: adult('dracek', 'Bob', { at: 3, vy: VY }) }, { items: { ...ITEMS, [Nest.FORGET_ITEM]: 1 } });
             const { context, tab, problems } = await open({ state, ...size });
             await openProfile(tab, 'stary', 'd');
-            assert.match(await read(tab, `${DLG} [data-vychova-herb]`), /^S Bylinkou zapomnění to jde vybrat znovu\. ?Změnit$/);
+            assert.match(await read(tab, `${DLG} [data-vychova-herb]`), /^Máš Bylinku zapomnění: útok nebo výdrž i schopnost můžeš vybrat znovu\. ?Změnit$/);
             await tab.waitForSelector(`${DLG} [data-duel-tab] .dk-alb`, { timeout: 30000 });
             await assertGood(tab, `${label}: profil s Bylinkou`);
             await shot(tab, `bylinka-profil-${sfx}`);

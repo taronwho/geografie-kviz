@@ -283,7 +283,7 @@ test('Bylinka zapomnění: tlačítko jen u hotové výchovy, když ji hráč m�
     const v = Nest.vychovaOf(stateOf({ t1: grown({ vy: { t: 'h', s: 'p' } }) }).c.t1, 't1');
     const { settled } = Ui.panels(v, { forget: true });
     clean(settled, 'řádek s Bylinkou');
-    assert.match(plain(settled), /S Bylinkou zapomnění to jde vybrat znovu\. Změnit$/);
+    assert.match(plain(settled), /Máš Bylinku zapomnění: útok nebo výdrž i schopnost můžeš vybrat znovu\. Změnit$/);
     assert.match(settled, /data-vychova-forget/);
     for (const opts of [{}, { forget: true, ro: true }]) assert.doesNotMatch(Ui.panels(v, opts).settled, /Bylink|data-vychova-forget/);
     // Dospívající má hotovou jen polovinu, kdo čeká na volbu, Bylinku nepotřebuje
@@ -325,7 +325,8 @@ test('Bylinka zapomnění: spotřebuje se až potvrzením, stejnou volbu nevezme
     assert.deepEqual(h.state.c.t2.vy, { t: 'h', s: 'p', o: 'ts' });
     assert.equal(have(), 0);
     assert.equal(back, 2);
-    assert.match(h.log.toasts[0], /^Hotovo, Ája má výchovu vybranou znovu\.$/);
+    assert.equal(h.log.toasts[0], `Hotovo. ${Ui.newsText('Ája', { t: 'h', s: 'l' })}`);
+    assert.match(h.log.toasts[0], /výdrž a schopnost Lov\.$/);
     // Bez Bylinky se okno neotevře
     const n = h.log.dialogs.length;
     go();
