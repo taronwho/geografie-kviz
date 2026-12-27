@@ -1,7 +1,8 @@
 // Víkendový kvíz v prohlížeči (weekend-quiz.js, weekend-quiz-ui.js) s falešným Supabase v paměti: řádek mezi Dnešními výzvami jen
 // o tematickém víkendu, úvod s okruhem (Víkend architektury → Hrady a zámky), deset otázek z okruhu jen s výběrem z možností, výsledek
 // s mřížkou, XP a sdílením, jeden pokus; pokračování po zavření (stejná otázka, nápovědy i čas zůstanou); přihlášený s odpověďmi
-// na serveru, pořadím víkendu a přátel a víkendovým balíčkem do Hnízda; mimo víkend nic. CSP bez chyb, 360×640 i 390×780, světlý
+// na serveru, pořadím víkendu a přátel a víkendovým balíčkem do Hnízda; od 1. 1. 2027
+// ručně psané otázky, Seřaď a mapa v podobě Kvízu dne; mimo víkend nic. CSP bez chyb, 360×640 i 390×780, světlý
 // i tmavý režim. Potřebuje Playwright (viz tests/e2e.test.js), jinak se přeskočí.
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -373,6 +374,28 @@ test('Víkendový kvíz v prohlížeči', { skip: !chromium && 'Playwright není
         await tab.waitForFunction(title => (document.querySelector('[role="dialog"]') || {}).textContent.includes(title), titles[titles.length - 1], { timeout: 20000 });
         const dialog = await compact(tab, '[role="dialog"]');
         assert.doesNotMatch(dialog, /Stará otázka/);
+        assert.deepEqual(log.errors, []);
+        assert.deepEqual(log.csp, []);
+        await context.close();
+    });
+
+    await t.test('otázka na mapě: běží čas, po odpovědi kompaktní verdikt s mapou (29. 1. 2027, tmavý režim)', async () => {
+        const { context, tab, log } = await setup(browser, {}, { viewport: { width: 360, height: 640 }, colorScheme: 'dark', now: '2027-01-30T09:00:00Z', real: ['/data/countries.json', '/data/historie.json'] });
+        await openWeekend(tab);
+        await tab.waitForSelector('#weekend-intro');
+        await tab.click('[data-action="vikend-start"]');
+        await tab.waitForSelector('[data-action="map-confirm"]', { timeout: 60000 });
+        assert.ok(await tab.$('[data-tour-timer]'), 'u otázky na mapě běží čas');
+        await fitsScreen(tab, 'otázka na mapě (360×640)');
+        const box = await tab.locator('[data-map-question]').boundingBox();
+        await tab.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+        await tab.click('[data-action="map-confirm"]');
+        await tab.waitForSelector('[data-action="next"]', { timeout: 30000 });
+        assert.match(await compact(tab, '[data-action="next"]'), /Další otázka \(2\/10\)/);
+        await audit(tab, 'odpověď na mapě (360×640, tmavý)');
+        await tab.click('[data-action="next"]');
+        await tab.waitForSelector('[data-action="choice"]', { timeout: 60000 });
+        assert.equal((await weekendStore(tab)).attempt.results.length, 1);
         assert.deepEqual(log.errors, []);
         assert.deepEqual(log.csp, []);
         await context.close();
