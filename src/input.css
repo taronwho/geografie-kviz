@@ -8230,6 +8230,11 @@ button.dv-side > b { margin-top: 4px; }
 .dv-low .dk-name { bottom: 0; }
 .dv-grid .dk-name b { font-size: var(--fs, 2.6em); }
 .dv-grid .dk-name.dv-two { height: 21px; line-height: 0.95; white-space: normal; }
+/* Jméno ve dvou řádcích na celé kartě stojí o kousek výš, ať ho nezakryjí drápky ani srdíčko */
+.dv-grid:not(.dv-low) .dk-name.dv-two { bottom: 5.45em; }
+/* a symboly schopností nad ním jsou menší, ať nezakryjí první písmeno */
+.dv-grid:not(.dv-low) .dv-two ~ .dk-umi { height: 8.8em; gap: 0.2em 0.6em; }
+.dv-grid:not(.dv-low) .dv-two ~ .dk-umi .ds { width: 4.3em; height: 4.3em; }
 /* Drápky a srdíčko stojí celé nad proužkem se jménem (dvě třídy, ať přebijí výšku pro ruku o dvou řadách) */
 .dv-grid.dv-low .dk-atk, .dv-grid.dv-low .dk-hp { bottom: max(3.7em, 14px); }
 .dv-low.dv-small .dk-atk, .dv-low.dv-small .dk-hp { font-size: 0.78em; }

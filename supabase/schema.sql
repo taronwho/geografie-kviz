@@ -13232,7 +13232,7 @@ revoke all on function public.daily_quiz_saved_days(uuid, date), public.daily_qu
 -- takže upozornění přijde nejdřív ráno. Vypíná ho profiles.push_hnizdo (Nastavení, dlaždice Hnízdo). Data zapisuje hráč sám
 -- (bonus_progress_save), proto se berou jako cizí vstup: jen dnešní den, známý druh a rod; jméno jen bez řídicích znaků a značek,
 -- do 16 znaků, jinak obecný text „Mládě“. Upozornění jde jen na zařízení téhož hráče. Export (export_my_data) už bonus_progress
--- i celý profil obsahuje, nic nového nepotřebuje. Od schématu 121 „brzy odejde“ místo „brzy odletí“: věta platí i pro tvory bez křídel.
+-- i celý profil obsahuje, nic nového nepotřebuje. Od schématu 122 „brzy odejde“ místo „brzy odletí“: věta platí i pro tvory bez křídel.
 alter table public.profiles add column if not exists push_hnizdo boolean not null default true;
 grant update (push_hnizdo) on public.profiles to authenticated;
 -- push_kick volá push_pending každou minutu: index najde účty s upozorněním na dnešek bez čtení všech dokumentů

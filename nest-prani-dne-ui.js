@@ -226,7 +226,8 @@
             const box = pic.parentElement;
             const holder = pic.closest('[data-prani-dne], [data-prani-dne-story]');
             if (!box || !holder) return;
-            box.innerHTML = `<i data-lucide="${'voda' in holder.dataset ? VODA.icon : ICON[holder.dataset.praniDne || holder.dataset.praniDneStory] || 'heart'}"></i>`;
+            const icon = 'voda' in holder.dataset ? VODA.icon : ICON[holder.dataset.praniDne || holder.dataset.praniDneStory] || 'heart';
+            box.innerHTML = `<i data-lucide="${icon}"></i>`;
             deps.renderIcons(box);
         };
         // Vykreslí poděkování, nebo přání; fresh = s náběhem
