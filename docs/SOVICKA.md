@@ -148,5 +148,6 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [136. Výchova v Karetním duelu: posílení, schopnosti, měření (27. 12. 2026)](sovicka/136-vychova-v-duelu.md)
 - [139. Božská vejce za pevné cíle: prověření, prahy a fakta (27. 12. 2026, prahy schválené, vejce zatím nepostavena)](sovicka/139-bozska-vejce-za-cile.md)
 - [140. Start hry: skripty v balících a hlídač startu (27. 12. 2026)](sovicka/140-start-balicky.md)
+- [142. Řetězovka: Mudrlantova kovárna, přehlednější obrazovky (27. 12. 2026)](sovicka/142-retezovka-vzhled.md)
 - [143. Póza karty v dospělosti u dárku od Mudrlanta (27. 12. 2026, schéma 120)](sovicka/143-poza-karty-v-dospelosti.md)
 - [144. Ukázky stylů karet ve výběrech (27. 12. 2026)](sovicka/144-ukazky-karet.md)
