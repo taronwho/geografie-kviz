@@ -281,9 +281,9 @@
                     <span data-dnes-hotovo-text class="min-w-0 flex-1 text-[15px] font-black leading-tight text-gold-900 dark:text-gold-100">Hry máš hotové, sova má pro tebe ještě zprávu.</span>
                     <span aria-hidden="true" class="flex shrink-0 text-gold-800 dark:text-gold-200"><i data-lucide="chevron-right" class="h-5 w-5"></i></span>
                 </button>` : `
-                <div id="dnes-hotovo" class="flex shrink-0 items-center gap-3 rounded-2xl bg-emerald-50 px-3 py-2.5 ring-1 ring-emerald-200 dark:bg-emerald-900/30 dark:ring-emerald-800/60">
-                    ${ctx.uiArt('sova-oslava', 'h-12 w-12')}
-                    <span class="min-w-0"><span class="block text-[15px] font-black leading-tight text-emerald-800 dark:text-emerald-200">Dnes máš všechno hotové</span><span data-dnes-hotovo-text class="block text-[12px] font-semibold leading-tight text-emerald-700 dark:text-emerald-300">${ctx.prehled ? 'Podívej se, jak ti to šlo' : 'Výsledky najdeš ve Všech hrách'}</span></span>${ctx.prehled ? ctx.prehled.pill() : ''}
+                <div id="dnes-hotovo" class="prd-panel">
+                    ${ctx.uiArt('sova-oslava', 'h-14 w-14')}
+                    <span class="min-w-0 flex-1"><span class="prd-panel-hlava"><span class="prd-panel-nazev">Dnes máš všechno hotové</span></span>${ctx.prehled ? ctx.prehled.pill() : '<span class="prd-panel-text">Výsledky najdeš ve Všech hrách</span>'}</span>
                 </div>`);
         // Panel nesouhlasí se žárovkou (pozvánka došla po vykreslení, vypnuté tipy): app.js updateFactHint pak záložku překreslí
         const owlStale = () => { const box = ctx.appContent && ctx.appContent.querySelector('#dnes-hotovo'); return Boolean(box) && box.hasAttribute('data-dnes-zprava') !== owlWaiting(); };
@@ -307,15 +307,15 @@
                     <div class="flex items-center justify-between gap-2"><h2 class="${ctx.SEC_LABEL}">Hry dne</h2><span class="pr-1 text-[11.5px] font-bold text-slate-500 dark:text-slate-400">podle oblíbenosti</span></div>
                     <div id="dnes-hry-grid" class="grid grid-cols-2 gap-1.5">${hry.map(item => tileHtml(item)).join('')}</div>
                 </section>` : '';
+            const finished = Boolean(state.total) && state.done.length === state.total;
             // Čistý den (cisty-den-ui.js, ctx.cisty): po oslavě panel Čistý den (jinak nic, čistý den je překvapení)
             let clean = null;
-            try { clean = ctx.cisty && state.total ? ctx.cisty({ games: { done: state.done.length, total: state.total }, nest: lastNest }) : null; } catch (error) { clean = null; }
+            try { clean = ctx.cisty && state.total ? ctx.cisty({ games: { done: state.done.length, total: state.total }, nest: lastNest, buttons: finished && ctx.prehled ? ctx.prehled.pill() : '' }) : null; } catch (error) { clean = null; }
             // Všechno dohrané: místo prázdné stránky radost Mudrlanta (po oslavě panel Čistý den). Rozhodují jen počítané hry, řádek
             // tematického víkendu v pátek před 18:00 (count: false) zůstane nad panelem
-            const finished = Boolean(state.total) && state.done.length === state.total;
             const allDone = clean && clean.panel ? clean.panel : finished ? doneHtml() : '';
-            // Přehled dne (prehled-dne-ui.js): v panelu Dnes máš všechno hotové je jeho tlačítko, pod panelem Čistý den a pod zprávou od
-            // sovy má vlastní řádek
+            // Přehled dne (prehled-dne-ui.js): tlačítka Přehled dne a Sdílet obrázek jsou v panelu Dnes máš všechno hotové i v panelu
+            // Čistý den, pod zprávou od sovy mají vlastní řádek
             const overview = finished && ctx.prehled && !allDone.includes('data-action="prehled-dne"') ? ctx.prehled.row() : '';
             // Karta Hraj dál (dnes-hraj-dal.js) přijde až po dohrání všech počítaných her dne (přání hráče 23. 12. 2026), do té doby
             // zůstane místo nad bannerem prázdné a banner stejně velký. Vykreslí se skrytá, ukáže ji až squeeze, když se vejde

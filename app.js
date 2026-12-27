@@ -18563,6 +18563,7 @@
         'dnes-odmeny': () => { if (dnesCtl) dnesCtl.openRewards(); },
         'cisty-kalendar': () => { if (cistyCtl) cistyCtl.openCalendar(); },
         'prehled-dne': () => { if (prehledCtl) prehledCtl.open(); },
+        'prehled-obrazek': () => { if (prehledCtl) prehledCtl.openCard(); },
         'mystery-dismiss': () => dismissMysteryReveal(),
         'mystery-home': () => renderHome(),
         'mystery-choice': (button) => submitMysteryTip({ choice: Number(button.dataset.index) }),
