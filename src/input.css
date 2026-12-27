@@ -8862,29 +8862,67 @@ details.den-xp { display: block; margin-top: 0; }
 }
 
 /* ===== Přehled dne (prehled-dne-ui.js): okno po dohrání všech her dne a náhled obrázku ke sdílení =====
-   Řádek hry: obrázek, název s výsledkem větou a vpravo místo mezi hráči s medailí. Až 12 řádků se vejde i na 360 × 640. */
-.prd-prehled, .prd-karta { display: flex; flex-direction: column; gap: 0.5rem; }
-.prd-hlava { display: flex; flex-direction: column; gap: 0.15rem; }
-.prd-souhrn-radek { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
-.prd-nadpis { display: block; font-size: 1.125rem; font-weight: 900; line-height: 1.15; color: rgb(var(--brand-800)); }
-.prd-souhrn { display: block; font-size: 12.5px; font-weight: 700; line-height: 1.25; color: #585b60; }
-.prd-medaile-rada { display: flex; flex-shrink: 0; gap: 0.45rem; }
-.prd-medaile-kus { display: flex; align-items: center; gap: 0.2rem; font-size: 14px; font-weight: 900; color: #1e293b; }
-.prd-medaile { display: inline-flex; height: 1.4rem; min-width: 1.4rem; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 999px; padding: 0 0.25rem; background: #fffaf0; box-shadow: inset 0 0 0 2px #cbb9a4; font-size: 11px; font-weight: 900; line-height: 1; color: #4a1626; }
-.prd-medaile[data-medaile="1"] { background: linear-gradient(135deg, #fff6d0, #f7cf5e 45%); box-shadow: inset 0 0 0 2px #c98a1a; color: #5a3700; }
-.prd-medaile[data-medaile="2"] { background: linear-gradient(135deg, #fff, #e3e9f0 45%); box-shadow: inset 0 0 0 2px #94a3b8; color: #334155; }
-.prd-medaile[data-medaile="3"] { background: linear-gradient(135deg, #ffe9d8, #f0b184 45%); box-shadow: inset 0 0 0 2px #b8703a; color: #5a2d0c; }
-.prd-radky { display: flex; flex-direction: column; gap: 0.25rem; }
-.prd-radek { display: flex; min-height: 2.3rem; align-items: center; gap: 0.45rem; border-radius: 0.8rem; background: #fff; padding: 0.15rem 0.5rem; box-shadow: 0 1px 2px rgb(15 23 42 / 0.06), inset 0 0 0 1px rgb(226 232 240 / 0.9); }
-.prd-obrazek { height: 1.75rem; width: 1.75rem; flex-shrink: 0; object-fit: contain; }
-.prd-hra { min-width: 0; flex: 1 1 0%; }
-.prd-nazev { display: block; font-size: 13px; font-weight: 900; line-height: 1.15; color: #1e293b; }
-.prd-vysledek { display: block; font-size: 11px; font-weight: 700; line-height: 1.2; color: #585b60; }
-.prd-misto { display: flex; width: 6.1rem; flex-shrink: 0; align-items: center; gap: 0.3rem; border-left: 1px solid rgb(226 232 240); padding-left: 0.45rem; }
-.prd-misto-text { min-width: 0; font-size: 11.5px; font-weight: 700; line-height: 1.15; color: #334155; }
-.prd-ceka { height: 0.7rem; width: 100%; border-radius: 999px; background: rgb(226 232 240); }
-.prd-login { border-radius: 0.8rem; background: rgb(var(--brand-50)); padding: 0.5rem 0.7rem; text-align: left; font-size: 12.5px; font-weight: 600; line-height: 1.3; color: rgb(var(--brand-900)); }
-.prd-tlacitko { display: flex; min-height: 2.75rem; width: 100%; align-items: center; justify-content: center; gap: 0.5rem; border-radius: 1rem; padding: 0.5rem 0.75rem; font-size: 15px; font-weight: 900; }
+   Nahoře scéna z hráčova Hnízda s tvorem a Mudrlantem, řádek hry: obrázek, název s kresbou výsledku, výsledek slovy a místo mezi hráči s medailí. Až 12 řádků se vejde i na 360 × 640. */
+.prd-karta { display: flex; flex-direction: column; gap: 0.5rem; }
+/* Hlavička okna leží na scéně: nadpis a křížek bílé, bez vlastního pozadí */
+#dialog-overlay > div:has(> .prd-prehled) { background: #fdf4e3; padding-bottom: 0.9rem; }
+#dialog-overlay > div:has(> .prd-prehled) [data-dialog-head] { justify-content: flex-end; background: none; margin-bottom: 0; padding-top: 0.85rem; padding-bottom: 0; }
+#dialog-overlay > div:has(> .prd-prehled) #dialog-title { position: absolute; height: 1px; width: 1px; overflow: hidden; clip-path: inset(50%); }
+#dialog-overlay > div:has(> .prd-prehled) [data-close] { background: rgb(28 10 18 / 0.55); color: #fff; padding: 0.7rem; border-radius: 999px; }
+/* Výška scény a řádků podle displeje a počtu her (--her z prehled-dne-ui.js), ať se okno vždy vejde bez posouvání */
+.prd-prehled { --her: 11; --pata: 3.9rem; --scena: clamp(7.9rem, 20dvh, 11rem); --mezera: clamp(0.12rem, calc(4.2dvh - 1.55rem), 0.35rem); --radek: clamp(1.88rem, calc((92dvh - var(--scena) - var(--pata)) / var(--her) - var(--mezera)), 2.9rem); }
+/* Řádek Přihlásit se u hráče bez účtu */
+.prd-prehled:has(.prd-login) { --pata: 7.6rem; }
+.prd-scena { --zem: 1.6rem; --tvor: 1; --usazeni: 0; --nohy: 0.6; position: relative; height: var(--scena); margin: -2.9rem -1.25rem 0; overflow: hidden; border-radius: 1.75rem 1.75rem 0 0; background: linear-gradient(#5b2138, #2b0f1c); }
+.prd-pozadi { position: absolute; bottom: var(--zem); left: 0; width: 100%; max-width: none; transform: translateY(calc((1 - var(--nohy)) * 100%)); }
+.prd-zavoj { position: absolute; inset: 0; background: linear-gradient(90deg, rgb(28 8 18 / 0.8), rgb(28 8 18 / 0.5) 45%, rgb(28 8 18 / 0) 75%); }
+.prd-mudrlant, .prd-tvor { position: absolute; }
+.prd-mudrlant { --k: calc(var(--scena) * 0.7); right: 0.35rem; bottom: calc(var(--zem) - var(--k) * 0.06); height: var(--k); width: var(--k); max-width: none; }
+.prd-tvor { --plna: calc(var(--scena) * 0.62); --k: calc(var(--plna) * var(--tvor)); right: calc(var(--scena) * 0.72 + var(--plna) / 2 - var(--k) / 2 - 0.35rem); bottom: calc(var(--zem) - var(--k) * (0.12 + var(--usazeni))); height: var(--k); width: var(--k); }
+.prd-tvor img { position: absolute; inset: 0; height: 100%; width: 100%; }
+.prd-hlava { position: absolute; bottom: 1.75rem; left: 1.1rem; display: flex; width: 10.2rem; flex-direction: column; align-items: flex-start; gap: 0.25rem; color: #fff; text-shadow: 0 1px 4px rgb(20 6 12 / 0.85); }
+.prd-nadpis { display: block; font-size: 1.2rem; font-weight: 900; line-height: 1.04; }
+.prd-nadpis[data-kratky] { font-size: 1.6rem; }
+.prd-souhrn { display: block; font-size: 12px; font-weight: 700; line-height: 1.15; color: #fee2b0; }
+.prd-medaile-rada { display: flex; gap: 0.4rem; }
+.prd-medaile-kus { display: flex; align-items: center; gap: 0.15rem; font-size: 13px; font-weight: 900; }
+.prd-medaile-kus .prd-medaile { height: 1.35rem; min-width: 1.35rem; padding: 0; font-size: 11px; }
+.prd-medaile { display: inline-flex; height: 1.6rem; min-width: 1.6rem; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 999px; padding: 0 0.28rem; background: #fffaf0; box-shadow: inset 0 0 0 2px #cbb9a4; font-size: 12px; font-weight: 900; line-height: 1; text-shadow: none; color: #4a1626; }
+.prd-medaile[data-medaile="1"] { background: linear-gradient(135deg, #fff6d0, #f7cf5e 45%, #e9ae2e); box-shadow: inset 0 0 0 2px #c98a1a, 0 1px 3px rgb(90 55 0 / 0.35); color: #5a3700; }
+.prd-medaile[data-medaile="2"] { background: linear-gradient(135deg, #fff, #e3e9f0 45%, #c3cedb); box-shadow: inset 0 0 0 2px #94a3b8, 0 1px 3px rgb(30 41 59 / 0.3); color: #334155; }
+.prd-medaile[data-medaile="3"] { background: linear-gradient(135deg, #ffe9d8, #f0b184 45%, #d98f5c); box-shadow: inset 0 0 0 2px #b8703a, 0 1px 3px rgb(90 45 12 / 0.3); color: #5a2d0c; }
+/* List papíru přes spodní okraj scény, řádek hry = obrázek, název s kresbou, výsledek a místo; stupně vítězů mají barvu medaile */
+.prd-list { position: relative; display: flex; flex-direction: column; gap: 0.5rem; margin: -1.15rem -0.75rem 0; }
+.prd-list::before { content: ''; position: absolute; top: 0; bottom: 0; left: -0.5rem; right: -0.5rem; border-radius: 1.25rem 1.25rem 0 0; background: #fdf4e3; box-shadow: 0 -4px 12px rgb(28 8 18 / 0.35); clip-path: inset(-1.5rem 0 0); }
+.prd-radky { position: relative; display: flex; flex-direction: column; gap: var(--mezera); padding-top: 0.55rem; }
+.prd-radek { display: flex; min-height: var(--radek); align-items: center; gap: 0.4rem; border-radius: 0.85rem; background: #fff; padding: 0 0.4rem; box-shadow: 0 1px 3px rgb(74 22 38 / 0.12); }
+.prd-radek[data-misto="1"] { background: linear-gradient(90deg, #fff 45%, #ffe9a8); box-shadow: inset 0 0 0 1.5px #edc35c, 0 1px 3px rgb(90 55 0 / 0.16); }
+.prd-radek[data-misto="2"] { background: linear-gradient(90deg, #fff 45%, #e2e9f1); box-shadow: inset 0 0 0 1.5px #bccad9, 0 1px 3px rgb(30 41 59 / 0.12); }
+.prd-radek[data-misto="3"] { background: linear-gradient(90deg, #fff 45%, #fbdcc3); box-shadow: inset 0 0 0 1.5px #e3ae85, 0 1px 3px rgb(90 45 12 / 0.12); }
+.prd-obrazek { height: min(2.2rem, calc(var(--radek) - 0.25rem)); width: min(2.2rem, calc(var(--radek) - 0.25rem)); flex-shrink: 0; object-fit: contain; }
+.prd-hra { display: flex; min-width: 0; flex: 1 1 0%; flex-direction: column; gap: 0.18rem; }
+.prd-nazev { display: block; font-size: 13px; font-weight: 900; line-height: 1.1; white-space: nowrap; color: #4a1626; }
+.prd-kresba { display: flex; height: 0.5rem; width: 6.4rem; max-width: 100%; }
+.prd-body { gap: 2px; align-items: center; }
+.prd-body i { flex: 0 1 0.5rem; aspect-ratio: 1; border-radius: 28%; background: #ddcfbf; }
+.prd-body i[data-bod="ok"] { background: #23a26d; }
+.prd-body i[data-bod="ko"] { background: none; box-shadow: inset 0 0 0 1.5px #e0627b; }
+.prd-body i[data-bod="byla"] { background: #b9a3d8; }
+.prd-napovedy i { border-radius: 999px; }
+.prd-napovedy i[data-bod="ko"] { background: #e0627b; box-shadow: none; }
+.prd-lista { height: 0.4rem; margin: 0.05rem 0; overflow: hidden; border-radius: 999px; background: #ddcfbf; }
+.prd-lista i { width: var(--dil, 0%); border-radius: 999px; background: #23a26d; }
+.prd-lista[data-ton="boss"] i { background: #e0627b; }
+.prd-lista[data-ton="won"] i { background: #e0a32a; }
+.prd-retez { height: 0.85rem; width: 5.4rem; margin: -0.1rem 0 -0.15rem -0.1rem; }
+.prd-vysledek { display: flex; flex-shrink: 0; flex-direction: column; align-items: flex-end; text-align: right; font-size: 11px; font-weight: 700; line-height: 1.15; white-space: nowrap; color: #6f5148; }
+.prd-vysledek b { font-size: 13px; font-weight: 900; color: #4a1626; }
+.prd-misto { display: flex; min-width: 4.7rem; flex-shrink: 0; align-items: center; gap: 0.3rem; border-left: 1px solid rgb(74 22 38 / 0.14); padding-left: 0.4rem; }
+.prd-misto-text { display: flex; min-width: 0; flex-direction: column; font-size: 11px; font-weight: 700; line-height: 1.12; white-space: nowrap; color: #6f5148; }
+.prd-misto-text b, .prd-silne { font-weight: 900; color: #4a1626; }
+.prd-ceka { height: 0.7rem; width: 100%; border-radius: 999px; background: #eadfce; }
+.prd-login { position: relative; border-radius: 0.8rem; background: rgb(var(--brand-50)); padding: 0.5rem 0.7rem; text-align: left; font-size: 12.5px; font-weight: 600; line-height: 1.3; color: rgb(var(--brand-900)); }
+.prd-tlacitko { position: relative; display: flex; min-height: 2.75rem; width: 100%; align-items: center; justify-content: center; gap: 0.5rem; border-radius: 1rem; padding: 0.5rem 0.75rem; font-size: 15px; font-weight: 900; }
 .prd-tlacitko:disabled { opacity: 0.5; }
 .prd-nahled { display: flex; height: min(34rem, calc(92dvh - 13.25rem)); flex-direction: column; align-items: center; justify-content: center; gap: 0.5rem; }
 .prd-nahled img { height: 100%; width: auto; border-radius: 0.9rem; box-shadow: 0 8px 24px rgb(15 23 42 / 0.28); }
@@ -8902,25 +8940,26 @@ details.den-xp { display: block; margin-top: 0; }
 .prd-dvojice { display: grid; grid-template-columns: 1fr 1.25fr; gap: 0.4rem; margin-top: 0.35rem; }
 .prd-vstup { display: flex; min-height: 2.5rem; min-width: 0; align-items: center; justify-content: center; gap: 0.35rem; border-radius: 0.85rem; background: #fff; padding: 0 0.3rem; font-size: 13px; font-weight: 900; line-height: 1.1; white-space: nowrap; color: #5a3700; box-shadow: 0 2px 0 #e6c46b, inset 0 0 0 1px #f0cf7a; }
 #dnes-prehled .prd-dvojice { margin-top: 0; }
-@media (max-height: 700px) {
-    .prd-prehled { gap: 0.35rem; }
-    .prd-radky { gap: 0.15rem; }
-    .prd-radek { min-height: 2.05rem; padding-top: 0.05rem; padding-bottom: 0.05rem; }
-    .prd-obrazek { height: 1.5rem; width: 1.5rem; }
-    .prd-hodne .prd-radek { min-height: 1.85rem; }
-    .prd-nejvic { gap: 0.2rem; }
-    .prd-nejvic .prd-radky { gap: 0.1rem; }
-    .prd-nejvic .prd-radek { min-height: 1.75rem; padding-top: 0; padding-bottom: 0; }
-    .prd-nejvic .prd-nadpis { font-size: 1rem; }
+@media (max-width: 374px) {
+    .prd-nazev { font-size: 12.5px; }
+    .prd-radek { gap: 0.3rem; }
+    .prd-obrazek { max-height: 1.7rem; max-width: 1.7rem; }
+    .prd-misto { min-width: 4.6rem; }
 }
 @media (prefers-color-scheme: dark) {
-    .prd-nadpis { color: rgb(var(--brand-200)); }
-    .prd-souhrn, .prd-vysledek, .prd-nahled-text { color: #c9c6c0; }
-    .prd-medaile-kus, .prd-nazev { color: #f1f5f9; }
-    .prd-radek { background: rgb(30 41 59 / 0.8); box-shadow: inset 0 0 0 1px rgb(51 65 85 / 0.8); }
-    .prd-misto { border-left-color: rgb(71 85 105); }
-    .prd-misto-text { color: #e2e8f0; }
-    .prd-ceka { background: rgb(71 85 105 / 0.7); }
+    #dialog-overlay > div:has(> .prd-prehled), .prd-list::before { background: #241a1b; }
+    .prd-nahled-text { color: #c9c6c0; }
+    .prd-radek { background: #35282a; box-shadow: inset 0 0 0 1px rgb(255 235 215 / 0.07); }
+    .prd-radek[data-misto="1"] { background: linear-gradient(90deg, #35282a 40%, #6b4a17); box-shadow: inset 0 0 0 1.5px rgb(240 190 80 / 0.55); }
+    .prd-radek[data-misto="2"] { background: linear-gradient(90deg, #35282a 40%, #48505c); box-shadow: inset 0 0 0 1.5px rgb(190 205 222 / 0.4); }
+    .prd-radek[data-misto="3"] { background: linear-gradient(90deg, #35282a 40%, #5f3a22); box-shadow: inset 0 0 0 1.5px rgb(226 160 112 / 0.45); }
+    .prd-nazev, .prd-vysledek b, .prd-misto-text b, .prd-silne { color: #fdf1e2; }
+    .prd-vysledek, .prd-misto-text { color: #dccbbd; }
+    .prd-misto { border-left-color: rgb(255 235 215 / 0.18); }
+    .prd-body i, .prd-lista { background: #5d4c4b; }
+    .prd-body i[data-bod="ok"], .prd-lista i { background: #35c088; }
+    .prd-body i[data-bod="ko"] { box-shadow: inset 0 0 0 1.5px #f0839a; }
+    .prd-ceka { background: rgb(255 235 215 / 0.16); }
     .prd-login { background: rgb(var(--brand-900) / 0.4); color: rgb(var(--brand-100)); }
     .prd-panel { background: linear-gradient(100deg, #46310f, #2a2217 75%); box-shadow: inset 0 0 0 1px rgb(240 207 122 / 0.4); color: #fdeec0; }
     .prd-panel-cip { background: rgb(240 207 122 / 0.18); }

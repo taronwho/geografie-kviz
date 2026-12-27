@@ -81,6 +81,8 @@ vzduch a sedí jako ostatní.
 
 - Skupina plazů se jmenuje **Plazi, obojživelníci a ryby**, ryba sama by na balíček nestačila. Krevetka patří k bezobratlým.
   V návodu na stránce Kdo je na koho silnější je kratší místo, tam stojí **Plazi, ryby a obojživelníci** (dva řádky místo tří).
+- Na malé kartě v sestavě se **Brachiosaurus** a **Archaeopteryx** dělí spojovníkem na dva řádky (`SPLIT` v `duel-mrizka-ui.js`), jinak by písmo
+  bylo menší než 8 px. Jméno ve dvou řádcích stojí na celé kartě o kousek výš a symboly schopností nad ním jsou menší, ať ho nic nezakrývá.
 - Kvůli rovnováze se změnily dvě stávající karty: **sovice sněžná 4/3** (dřív 4/4) a **puštík bělavý 2/5** (dřív 2/4).
 - Průměr tří měření po 60 000 hrách: všech 103 druhů mezi 47,6 a 53,0 % (nejvýš ptakopysk, nejníž salamandra), začínající vyhrává 50,6 %,
   hra trvá průměrně 7,8 tahu.

@@ -207,6 +207,11 @@
         const parts = await Promise.all(Object.values(LINK_ART).map(loadImage));
         return parts.every(Boolean) ? Object.fromEntries(Object.keys(LINK_ART).map((name, i) => [name, parts[i]])) : null;
     };
+    // Malovaný řetěz do plátna v okně (Přehled dne); bez obrázků zůstane plátno prázdné
+    const paintChain = async (canvas, cells) => {
+        const art = await loadLinkArt();
+        if (art) paintLinks(canvas.getContext('2d'), cells, art, 2, canvas.width - 4, canvas.height / 2);
+    };
     const draw = (canvas, model, images, colors) => {
         const ctx = canvas.getContext('2d');
         const H = canvas.height || SIZE;
@@ -685,6 +690,6 @@
         }
     };
 
-    return { SIZE, SCENES, SCENE_SHIFT, SCENE_BOX, DIPLOMA, TOURNAMENT, TIER_COLORS, TOPIC_COLORS, diplomaModel, tournamentModel, saveImage, ROBES, POSES, COLORS, shareText, robeOf, owlSrc, logoSrc, formatDay, shortUrl, gridLayout, cardModel, fileName, render, prepare, shareImage,
+    return { paintChain, SIZE, SCENES, SCENE_SHIFT, SCENE_BOX, DIPLOMA, TOURNAMENT, TIER_COLORS, TOPIC_COLORS, diplomaModel, tournamentModel, saveImage, ROBES, POSES, COLORS, shareText, robeOf, owlSrc, logoSrc, formatDay, shortUrl, gridLayout, cardModel, fileName, render, prepare, shareImage,
         boss: bossCard, den: denCard };
 });
