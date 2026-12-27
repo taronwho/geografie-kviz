@@ -106,7 +106,7 @@
     // --- Texty a HTML (escape v modulu; app.js dodá obrázky přes helpers) ---
     const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
     const EGG_LINE = `Za ${PASS} správných odpovědí dostaneš Novoroční vejce. Jinde ho nezískáš.`;
-    const TIME_LINE = '31. 12. od 18:00 do konce 1. ledna';
+    const TIME_LINE = '31.\u00a012. od 18:00 do konce 1.\u00a0ledna';
     const rules = () => [
         { icon: 'calendar', text: `Hraje se ${TIME_LINE}.` },
         { icon: 'layers', text: `${QUESTIONS} otázek z různých témat, některé o Silvestru a Novém roce. Na začátku jsou lehké, ke konci těžší.` },
@@ -128,23 +128,23 @@
                 </div>`;
     const GOLD_BOX = 'bg-gold-100 text-gold-900 dark:bg-gold-900/40 dark:text-gold-100';
     const GREEN_BOX = 'bg-emerald-50 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-200';
-    // Karta na záložce Dnes: { title, text, cta, done, status, count } podle okna a stavu (egg = Novoroční vejce letos už je, beh = rozehraná
+    // Karta na záložce Dnes (text se musí vejít na jeden řádek i na 360 px): { title, text, cta, done, status, count } podle okna a stavu (egg = Novoroční vejce letos už je, beh = rozehraná
     // hra). Do hotových her dne (count) se počítá až získané vejce, takže výzva ani upoutávka nikomu nebrání mít den hotový
     const homeTile = ({ phase, best = 0, plays = 0, egg = false, beh = null } = {}) => {
         const tile = (status, text, cta, done = false) => ({ status, title: 'Půlnoční výzva', text, cta, done, count: done });
-        if (phase === 'zitra') return tile('zitra', `Zítra od ${OPEN_HOUR}:00 · silvestrovský kvíz`, 'Pravidla');
-        if (phase === 'soon') return tile('soon', `Dnes od ${OPEN_HOUR}:00 · silvestrovský kvíz`, 'Pravidla');
+        if (phase === 'zitra') return tile('zitra', `Silvestr · zítra od ${OPEN_HOUR}:00`, 'Pravidla');
+        if (phase === 'soon') return tile('soon', `Silvestr · dnes od ${OPEN_HOUR}:00`, 'Pravidla');
         if (phase !== 'open') return null;
         if (beh) return tile('bezi', `Rozehráno · otázka ${Math.min(QUESTIONS, beh.asked + (beh.answered ? 1 : 0))} z ${QUESTIONS}`, 'Hrát dál', egg);
-        if (egg) return tile('done', `Novoroční vejce máš · nejlépe ${best} z ${QUESTIONS}`, 'Znovu', true);
-        if (plays) return tile('played', `Nejlépe ${best} z ${QUESTIONS} · na vejce stačí ${PASS}`, 'Znovu');
-        return tile('new', `${PASS} z ${QUESTIONS} správně = Novoroční vejce`, 'Hrát');
+        if (egg) return tile('done', `Vejce máš · nejlépe ${best} z ${QUESTIONS}`, 'Znovu', true);
+        if (plays) return tile('played', `Nejlépe ${best} z ${QUESTIONS} · stačí ${PASS}`, 'Znovu');
+        return tile('new', `${PASS} z ${QUESTIONS} = Novoroční vejce`, 'Hrát');
     };
     // Okno s pravidly z upoutávky (30. 12. a 31. 12. do 18:00)
-    const teaserTitle = (phase) => (phase === 'zitra' ? 'Začíná zítra v 18:00' : 'Začíná dnes v 18:00');
+    const teaserTitle = (phase) => (phase === 'zitra' ? 'Zítra od 18:00' : 'Dnes od 18:00');
     const teaserHtml = ({ phase = 'soon', art = () => '', season = 0 } = {}) => `
             <div data-midnight-teaser="${phase}" class="flex flex-col gap-3 short:gap-2">
-                ${skyHtml({ art, title: teaserTitle(phase), sub: `Silvestrovský kvíz ${season} · ${QUESTIONS} otázek`, tag: 'p' })}
+                ${skyHtml({ art, title: teaserTitle(phase), sub: `Silvestrovský kvíz ${season}`, tag: 'p' })}
                 <p class="rounded-2xl px-3 py-2 text-[13px] font-bold leading-snug ${GOLD_BOX}">${esc(EGG_LINE)}</p>
                 ${rulesHtml()}
             </div>`;

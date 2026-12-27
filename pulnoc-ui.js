@@ -118,7 +118,7 @@
         const known = (topic, q) => Denni.levelOf(topic, q) > 0;
         const makeTime = (item) => {
             const planned = TimeQ.plan({ ctx: topicCtx, item, pool, rng: Math.random, force: true, known, types: Denni.TIME_TYPES });
-            return planned && (planned.subject === item.q || (planned.ids || []).includes(item.q)) ? planned : null;
+            return planned && (planned.subject === item.q || (planned.ids || []).includes(item.q)) && Vyber.fairTime(id, planned, TimeQ.index.people) ? planned : null;
         };
         const klice = game.klice.slice(0, slot);
         const zneni = game.zneni.slice(0, slot);
@@ -131,7 +131,9 @@
             if (!Modes.playable(data)) continue;
             const weak = roundWeakness(data);
             // Nejlepší je jednoznačná otázka s oporou, chtěného druhu a s obrázkem, který se načetl
-            const cost = (data.ambiguous || data.choiceConflict ? 8 : 0) + weak + (entry.druh !== 'udaj' && !candidate.cas && data.question.type !== 'name' ? 2 : 0)
+            const { question } = data;
+            const unfair = question.type !== 'name' && !candidate.cas && !Vyber.fairFact(id, candidate.item, question.title, question.answerLabel);
+            const cost = (data.ambiguous || data.choiceConflict || unfair ? 8 : 0) + weak + (entry.druh !== 'udaj' && !candidate.cas && question.type !== 'name' ? 2 : 0)
                 + (data.questionImage && !data.questionImage.url ? 3 : 0) + (Vyber.fitsWording(Vyber.wording(data), zneni) ? 0 : 2);
             if (!best || cost < best.cost) best = { cost, data, item: candidate.item };
             if (!cost || (cost < 3 && wikiPaused())) break;

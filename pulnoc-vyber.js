@@ -25,6 +25,27 @@
         udaj: ['architektura', 'biologie', 'chemie', 'film', 'fyzika', 'historie', 'hudba', 'jidlo', 'literatura', 'mytologie', 'sport', 'technika', 'umeni', 'zemepis'],
         popis: ['biologie', 'chemie', 'film', 'fyzika', 'historie', 'hudba', 'jidlo', 'literatura', 'mytologie', 'sport', 'technika', 'umeni', 'zemepis']
     };
+    // Co slavnostní kvíz vynechává z věcí ručního seznamu: tragédie (na Silvestra se nehodí), věci, které fotka neurčí, a zastaralé názvy
+    const VYNECHAT = new Set(['historie:Q2763', 'historie:Q839710', 'historie:Q10806', 'historie:Q188371', 'historie:Q486', 'zemepis:Q7341', 'geologie:Q109391', 'technika:Q75',
+        'literatura:Q214132']);
+    // Věci bez otázky na údaj: údaj je sporný, má dvě správné odpovědi (stejný námět malovalo víc malířů) nebo je zastaralý
+    const BEZ_UDAJE = new Set(['biologie:Q37716', 'biologie:Q38726', 'biologie:Q38571', 'biologie:Q7955', 'biologie:Q21098', 'biologie:Q38287', 'biologie:Q39322',
+        'film:Q33162', 'hudba:Q2711934', 'jidlo:Q272198', 'jidlo:Q354021', 'technika:Q17501733', 'technika:Q67', 'umeni:Q567861', 'umeni:Q1217213', 'umeni:Q2470123', 'umeni:Q2727560',
+        'umeni:Q699091', 'umeni:Q185255', 'umeni:Q179900', 'umeni:Q2011510', 'zemepis:Q26262', 'zemepis:Q41150']);
+    // Druhy údajů, které běžný hráč nezná, ptají se jen u vyjmenovaných věcí (architekti, vynálezci, výrobci) nebo vůbec (nástup do úřadu,
+    // autor deskové hry)
+    const UDAJ_JEN = [
+        ['architektura', /navrhl/, ['Q48435', 'Q204871', 'Q207870', 'Q2717859', 'Q173882']],
+        ['fyzika', /vynalezl\?/, ['Q7973', 'Q11633', 'Q15046596', 'Q22811379', 'Q1042920', 'Q11035', 'Q47616', 'Q1420', 'Q174174', 'Q197', 'Q466', 'Q23797', 'Q133036']],
+        ['technika', /vyvinul|vyrobil/, ['Q2796', 'Q8079', 'Q63184502', 'Q75687', 'Q10680', 'Q23882', 'Q186437', 'Q207786', 'Q622493', 'Q94', 'Q9334', 'Q48493', 'Q14116', 'Q35773', 'Q115564437']],
+        ['film', /večerníček vytvořil/, ['Q724491']],
+        ['historie', /do úřadu|začala vznikat/, []],
+        ['sport', /vymyslel/, []]
+    ];
+    // Témata, kde méně snadné věci zná málokdo (vlajky malých ostrovních států): i ke konci hry jen ty nejznámější
+    const JEN_ZNAME = new Set(['vlajky']);
+    // Kdo koho mohl potkat: u osobností narozených dřív je to pro běžného hráče hádání
+    const MEET_FROM = 1400;
     const MAX_SAME_TITLE = 2;
     const MAX_JUBILEES = 2;
 
@@ -154,11 +175,28 @@
         const shown = topic.questionImage ? topic.questionImage(item, ctx, 'name') : null;
         return Boolean(shown || (topic.leadPhoto && topic.leadPhoto(item, ctx, 'name') && realPhoto(item)));
     };
+    const plain = (text) => String(text || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    // Prozrazuje název věci odpověď? (Maroldovo panorama, aramejština: stejný začátek slova)
+    const givesAway = (name, answer) => {
+        const starts = (text) => plain(text).split(/[^a-z0-9]+/).filter(word => word.length >= 5).map(word => word.slice(0, 5));
+        const own = new Set(starts(name));
+        return starts(answer).some(start => own.has(start));
+    };
+    // Smí se na tenhle údaj ptát? (title = znění otázky, answer = správná odpověď)
+    const fairFact = (topic, item, title, answer) => !VYNECHAT.has(itemKey(topic, item.q)) && !BEZ_UDAJE.has(itemKey(topic, item.q)) && !givesAway(item.n, answer)
+        && !UDAJ_JEN.some(([id, pattern, only]) => id === topic && pattern.test(title) && !only.includes(item.q));
+    // Smí se časová souvislost ptát? people = rejstřík osobností (time-questions.js), aby se neptala na potkání ve starověku
+    const fairTime = (topic, plan, people = []) => {
+        if (!plan || (plan.ids || []).concat(plan.subject || []).some(q => VYNECHAT.has(itemKey(topic, q)))) return false;
+        if (plan.type !== 'meet' && plan.type !== 'nomeet') return true;
+        const subject = people.find(person => person.q === plan.subject);
+        return Boolean(subject && subject.b >= MEET_FROM);
+    };
     // Otázka na údaj (kdo režíroval, ve kterém státě, ve kterém století) podle pravidel Kvízu dne, nebo null; téma druh losuje, proto víc pokusů
     const factQuestion = (item, ctx, rng, day) => {
         for (let attempt = 0; attempt < 5; attempt++) {
             const question = DenniVyber.specialQuestion(item, ctx, rng, day);
-            if (question && question.type !== 'map') return question;
+            if (question && question.type !== 'map' && fairFact(ctx.topic.id, item, question.title, (question.choices.find(choice => choice.correct) || {}).label)) return question;
         }
         return null;
     };
@@ -195,7 +233,8 @@
     // nebo null, zneni = znění dosavadních otázek hry (fitsWording)
     const candidates = (ctx, { druh, uroven }, { day, season, videne = [], jubilees = 0, zneni = [], rng = Math.random, makeTime = null, count = 4 }) => {
         const topic = ctx.topic.id;
-        const known = DenniVyber.knownItems(topic, ctx.items);
+        const known = DenniVyber.knownItems(topic, ctx.items).filter(item => !VYNECHAT.has(itemKey(topic, item.q)));
+        const wanted = JEN_ZNAME.has(topic) ? 1 : uroven;
         const keyOf = (item) => itemKey(topic, item.q);
         const make = (item) => {
             if (druh === 'udaj') {
@@ -206,7 +245,7 @@
             return pictured(item, ctx) === (druh === 'obraz') ? { item, druh, zneni: wordingOf({ type: 'name', title: nameTitle(item, ctx) }) } : null;
         };
         const seen = new Set(videne);
-        const level = known.filter(item => DenniVyber.levelOf(topic, item.q) === uroven);
+        const level = known.filter(item => DenniVyber.levelOf(topic, item.q) === wanted);
         const fresh = level.filter(item => !seen.has(keyOf(item)));
         // Přednost má věc s kulatým výročím (nejvýš dvě ve hře), pak nové věci své úrovně, pak nové druhé úrovně a nakonec nejdávnější
         const anniversary = jubilees < MAX_JUBILEES && rng() < 0.5 ? fresh.filter(item => jubilee(topic, item.q, season)) : [];
@@ -231,6 +270,6 @@
 
     return {
         QUESTIONS, EASY_TO, HARD_FROM, DRUHY, EASY_DRUHY, TOPICS_OF, MAX_SAME_TITLE, MAX_JUBILEES, VYROCI,
-        jubilee, jubileeText, levelAt, planKinds, plan, itemKey, festiveKey, festive, festiveRound, pictured, factQuestion, nameTitle, wordingOf, wording, fitsWording, candidates
+        jubilee, jubileeText, levelAt, planKinds, plan, itemKey, festiveKey, festive, festiveRound, pictured, givesAway, fairFact, fairTime, factQuestion, nameTitle, wordingOf, wording, fitsWording, candidates
     };
 });

@@ -45,7 +45,7 @@ test('silvestrovské otázky: úplné, bez dvojí správné možnosti, krátké,
         assert.ok(!ids.has(question.id), question.id); ids.add(question.id);
         const okruh = pack.okruhy[question.okruh];
         assert.ok(okruh && okruh.nazev, question.okruh);
-        assert.ok(icons.includes(`'${okruh.ikona}'`) || icons.includes(`${okruh.ikona}:`), `ikona ${okruh.ikona}`);
+        assert.match(icons, new RegExp(`['"]${okruh.ikona}['"]`), `ikona ${okruh.ikona}`);
         assert.ok([1, 2].includes(question.uroven));
         const choices = [question.spravne, ...question.spatne];
         assert.equal(new Set(choices.map(text => text.toLowerCase())).size, 4, question.id);

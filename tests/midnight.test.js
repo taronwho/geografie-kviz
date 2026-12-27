@@ -94,13 +94,15 @@ test('karta na Dnes: upoutávka den předem i 31. 12., nová, rozehraná, zahran
     const tile = (view) => Midnight.homeTile(view);
     assert.equal(tile({ phase: '' }), null);
     assert.deepEqual([tile({ phase: 'zitra' }).status, tile({ phase: 'zitra' }).cta], ['zitra', 'Pravidla']);
-    assert.match(tile({ phase: 'zitra' }).text, /^Zítra od 18:00 · silvestrovský kvíz$/);
-    assert.match(tile({ phase: 'soon' }).text, /^Dnes od 18:00 · silvestrovský kvíz$/);
-    assert.deepEqual([tile({ phase: 'open' }).cta, tile({ phase: 'open' }).text], ['Hrát', '8 z 12 správně = Novoroční vejce']);
-    assert.match(tile({ phase: 'open', plays: 2, best: 5 }).text, /Nejlépe 5 z 12 · na vejce stačí 8/);
+    assert.match(tile({ phase: 'zitra' }).text, /^Silvestr · zítra od 18:00$/);
+    assert.match(tile({ phase: 'soon' }).text, /^Silvestr · dnes od 18:00$/);
+    assert.deepEqual([tile({ phase: 'open' }).cta, tile({ phase: 'open' }).text], ['Hrát', '8 z 12 = Novoroční vejce']);
+    assert.match(tile({ phase: 'open', plays: 2, best: 5 }).text, /Nejlépe 5 z 12 · stačí 8/);
     assert.match(tile({ phase: 'open', plays: 1, best: 5, beh: { asked: 4, score: 3, answered: true } }).text, /otázka 5 z 12/);
     assert.match(tile({ phase: 'open', beh: { asked: 4, score: 3, answered: false } }).text, /otázka 4 z 12/);
     assert.deepEqual([tile({ phase: 'open', egg: true, best: 9 }).status, tile({ phase: 'open', egg: true }).done], ['done', true]);
+    // Na 360 px se vejde jeden řádek asi 28 znaků
+    for (const view of [{ phase: 'zitra' }, { phase: 'soon' }, { phase: 'open' }, { phase: 'open', plays: 1, best: 11 }, { phase: 'open', beh: { asked: 11, score: 0 } }, { phase: 'open', egg: true, best: 12 }]) assert.ok(tile(view).text.length <= 27, tile(view).text);
     // Výzva ani upoutávka nebrání mít všechny hry dne hotové (Čistý den, Přehled dne)
     for (const view of [{ phase: 'zitra' }, { phase: 'soon' }, { phase: 'open' }, { phase: 'open', plays: 1 }, { phase: 'open', beh: { asked: 1, score: 0 } }]) assert.equal(tile(view).count, false);
     assert.equal(tile({ phase: 'open', egg: true }).count, true);
@@ -114,14 +116,14 @@ test('texty: co, kdy, kolik otázek, za co vejce a kolik pokusů; nic neprozrad�
     const tip = Tips.BY_ID.get('pulnocni-vyzva').text;
     for (const text of [intro, teaser]) {
         assert.match(text, /Silvestrovský kvíz 2026/i);
-        assert.match(text, /31\. 12\. od 18:00 do konce 1\. ledna/);
+        assert.match(text, /31\.\s12\. od 18:00 do konce 1\.\sledna/);
         assert.match(text, /12 otázek/);
         assert.match(text, /Za 8 správných odpovědí dostaneš Novoroční vejce\. Jinde ho nezískáš\./);
         assert.match(text, /Pokusů máš, kolik chceš/);
         assert.match(text, /jen jednou/);
     }
-    assert.match(teaser, /Začíná zítra v 18:00/);
-    assert.match(Midnight.teaserHtml({ phase: 'soon' }), /Začíná dnes v 18:00/);
+    assert.match(teaser, /Zítra od 18:00/);
+    assert.match(Midnight.teaserHtml({ phase: 'soon' }), /Dnes od 18:00/);
     for (const part of [/do konce 1\. ledna/i, /silvestrovský kvíz s 12 otázkami/, /Za 8 správných odpovědí/, /Pokusů máš, kolik chceš/]) assert.match(tip, part);
     const resumed = Midnight.introHtml({ season: 2026, beh: { asked: 5, score: 3, answered: false } });
     assert.match(resumed, /Rozehráno: otázka 5 z 12, správně 3/);
