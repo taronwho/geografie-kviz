@@ -93,7 +93,7 @@
         'prirodni-kareta': [124, 177, 388, 452],
         'prirodni-kivi': [136, 137, 376, 452],
         'prirodni-kolibrik': [163, 181, 349, 452],
-        'prirodni-konik': [166, 176, 346, 451],
+        'prirodni-konik': [159, 176, 353, 451],
         'prirodni-kos': [132, 107, 380, 452],
         'prirodni-krahujova': [144, 148, 368, 452],
         'prirodni-kralici': [155, 181, 357, 452],

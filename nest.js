@@ -261,8 +261,17 @@
         golias: { paint: true, name: 'Goliáš obrovský', short: 'Goliáš', say: 'goliáš', tier: 'vzacne', bug: true, g: 'm', wings: false, fact: 'Jeden z nejtěžších a největších brouků světa, který žije v afrických pralesích. Poznáš ho podle černobíle pruhovaného štítu a vínových krovek lemovaných bílou barvou.' },
         // Chobotnice karibská (24. 12. 2026, schéma 108): vzácný mořský bezobratlý (Písečná pláž)
         chobotnice: { paint: true, name: 'Chobotnice karibská', short: 'Chobotnice', say: 'chobotnice', tier: 'vzacne', bug: true, g: 'f', wings: false, fact: 'Chytrý hlavonožec z korálových útesů Karibiku se třemi srdci a modrou krví. Během zlomku vteřiny dokáže změnit barvu i povrch kůže, aby splynula s okolím. Samička pečlivě hlídá a ovívá hrozny svých průsvitných vajíček až do vylíhnutí.' },
-        // Druhý vejcorodý savec (22. 12. 2026, schéma 97, docs/obrazky/97-uzovka-varan-jezura.md): po ptakopyskovi, z Bodlinkového vejce
-        jezura: { name: 'Ježura australská', short: 'Ježura', say: 'ježura', tier: 'super', g: 'f', wings: false, fact: 'Spolu s ptakopyskem patří k posledním savcům, kteří kladou vejce. Samička si jediné vejce nosí ve vaku na břiše a mládě se vylíhne asi za deset dní. V nebezpečí se svine do klubíčka z bodlin, nebo se bleskově zahrabe.' }
+        // Super vzácná ježura (22. 12. 2026, schéma 97, docs/obrazky/97-uzovka-varan-jezura.md): po ptakopyskovi, z Bodlinkového vejce
+        jezura: { name: 'Ježura australská', short: 'Ježura', say: 'ježura', tier: 'super', g: 'f', wings: false, fact: 'Spolu s ptakopyskem patří k posledním savcům, kteří kladou vejce. Samička si jediné vejce nosí ve vaku na břiše a mládě se vylíhne asi za deset dní. V nebezpečí se svine do klubíčka z bodlin, nebo se bleskově zahrabe.' },
+        // Mořský koník, mlok skvrnitý, 5 jedovatých/rohatých žab a legendární Yatagarasu (27. 12. 2026, schéma 120, docs/sovicka/136-konik-mlok-yatagarasu-zaby.md)
+        konik: { paint: true, name: 'Mořský koník', short: 'Mořský koník', say: 'mořský koník', tier: 'vzacne', reptile: true, g: 'm', wings: false, fact: 'Drobná mořská ryba s tělem krytým kostěnými destičkami, která plave vzpřímeně a chápavým ocasem se přidržuje chaluh. Samička klade oranžové jikry do břišního vaku samečka, který je hlídá až do vylíhnutí mláďat.' },
+        mlok: { paint: true, name: 'Mlok skvrnitý', short: 'Mlok', say: 'mlok', tier: 'vzacne', reptile: true, g: 'm', wings: false, fact: 'Ocasatý obojživelník z vlhkých listnatých lesů a lesních potůčků. Z rosolovitých vajíček se líhnou vodní larvy se žábrami, které se později promění v suchozemského mloka. Jasně žluté skvrny na černé kůži varují dravce před jedovatým sekretem.' },
+        strasna: { paint: true, name: 'Pralesnička strašná', short: 'Pralesnička strašná', say: 'pralesnička strašná', tier: 'vzacne', reptile: true, g: 'f', wings: false, fact: 'Zlatě žlutá žabka z deštných pralesů Kolumbie, jedna z nejjedovatějších žab na světě. Z rosolovitých vajíček se líhnou pulci, které rodiče přenášejí na zádech do vody. Jed v přírodě získává z drobných mravenců a broučků.' },
+        dvoubarva: { paint: true, name: 'Pralesnička dvoubarevná', short: 'Pralesnička dvoubarevná', say: 'pralesnička dvoubarevná', tier: 'vzacne', reptile: true, g: 'f', wings: false, fact: 'Pestrá jedovatá žabka z kolumbijských pralesů se žlutooranžovým tělem a tmavýma zadníma nohama. Vajíčka klade na vlhké listí v podrostu a po vylíhnutí nosí pulce na zádech do tůněk s vodou.' },
+        barvirska: { paint: true, name: 'Pralesnička barvířská', short: 'Pralesnička barvířská', say: 'pralesnička barvířská', tier: 'vzacne', reptile: true, g: 'f', wings: false, fact: 'Jedna z největších pralesniček Jižní Ameriky, proslulá zářivou kombinací černé, žluté a kobaltově modré. Z vajíček na vlhkých listech se líhnou pulci, o které pečují rodiče. Její pestré barvy varují dravce.' },
+        trojbarva: { paint: true, name: 'Pralesnička trojbarvá', short: 'Pralesnička trojbarvá', say: 'pralesnička trojbarvá', tier: 'vzacne', reptile: true, g: 'f', wings: false, fact: 'Drobná ekvádorská pralesnička s vínově červenou kůží a jasnými žlutozelenými pruhy. Samička klade vajíčka do vlhkého spadaného listí a sameček po vylíhnutí nosí pulce na zádech do vody.' },
+        rohatka: { paint: true, name: 'Rohatka Boieova', short: 'Rohatka', say: 'rohatka', tier: 'vzacne', reptile: true, g: 'f', wings: false, fact: 'Žába z brazilského pobřežního pralesa s výraznými kožními růžky nad očima, která se umí dokonale schovat mezi spadané listí. Vajíčka klade do lesních tůněk a líhnou se z nich malí pulci. Jméno připomíná přírodovědce Heinricha Boieho.' },
+        yatagarasu: { name: 'Yatagarasu', short: 'Yatagarasu', say: 'Yatagarasu', tier: 'super', kind: 'pohadka', g: 'm', wings: true, fact: 'Posvátný třínohý krkavec z japonských mýtů, posel bohyně slunce Amaterasu a nebeský průvodce. Tři nohy podle tradice symbolizují nebe, zemi a člověka. Ve skutečnosti nikdy nežil.' }
     };
     const SPECIES_IDS = Object.keys(SPECIES);
     // Sovy = druhy bez super vzácnosti (bezne, vzacne); od 1. 12. 2026 mají barevné formy (docs/SOVICKA.md oddíl 27, OWL_FORMS)
@@ -528,7 +537,9 @@
         bukove: { sp: 'tesarik', tone: 'kremova', name: 'Bukové vajíčko', hint: 'Štíhlé, vřetenovité a matně máslově krémové.', fx: '#6c9db8' },
         goliasovo: { sp: 'golias', tone: 'zlata', name: 'Goliášovo vejce', hint: 'Pevné, baculaté a krémově žlutavé s jemným voskovým leskem.', fx: '#7d2c36' },
         // Bodlinkové vejce (ježura, 22. 12. 2026): skutečné vejce je kožovité, krémové a velké jen jako lískový oříšek
-        bodlinkove: { sp: 'jezura', tone: 'kremova', name: 'Bodlinkové vejce', hint: 'Tmavé leštěné dřevo s řadami bodlinek a jantarovou cestou.', fx: '#f0a030' }
+        bodlinkove: { sp: 'jezura', tone: 'kremova', name: 'Bodlinkové vejce', hint: 'Tmavé leštěné dřevo s řadami bodlinek a jantarovou cestou.', fx: '#f0a030' },
+        // Sluneční vejce (legendární Yatagarasu, 27. 12. 2026): tmavý obsidián se zlatým slunečním znamením
+        slunecni: { sp: 'yatagarasu', tone: 'zlata', name: 'Sluneční vejce', hint: 'Tmavý obsidián se zlatými švy a zářícím slunečním znakem.', fx: '#e6b234', legend: true }
     };
     // old: starší vejce, jehož tvor už super vzácný není (bezobratlí, wasSuper). Nikde nepadá, ale kdo ho má, má ho dál super vzácné:
     // stejný obrázek, jméno, cena i líhnutí. LIVE_SUPER = vejce, která opravdu padají
@@ -638,6 +649,8 @@
         paprscita: { name: 'Paprsčitá', loc: 'paprsčité', tier: 'vzor', only: ['zelvicka'], hex: '#e0a92a' },
         // Ježura s bodlinami jako pastelky, každá jiná (rozhodnutí hráče 22. 12. 2026, docs/obrazky/100-blahovicnikovy-haj.md)
         pastelkova: { name: 'Pastelková', loc: 'pastelkové', tier: 'vzor', only: ['jezura'], hex: '#e8743b' },
+        // Yatagarasu se zlatými švy japonského kintsugi a zářícím sluncem na hrudi (27. 12. 2026, docs/obrazky/125-konik-mlok-yatagarasu-zaby.md)
+        kintsugi: { name: 'Zlatý kintsugi', loc: 'zlatého kintsugi', tier: 'vzor', only: ['yatagarasu'], hex: '#c89b2d', noun: true },
         // Sovy (docs/SOVICKA.md oddíl 27, výzkum se zdroji): skutečné barevné formy (tier 'forma') jen u druhů, které je v přírodě
         // mají (only, váhy OWL_FORMS), a vymyšlená Měsíční (stříbřitě bílá, třpytivá, 1,5 %) pro všechny sovy. owl: super tvorům se
         // nenabízí. Původní = jak sova vypadala dosud (puštík a výreček v přechodné šedohnědé formě, sova pálená světlá, bělavý světlý, výreček americký rezavý).
@@ -707,7 +720,14 @@
         kulik: 'Skutečný kulík zlatý má ve svatebním šatu zlatě černě kropenatá záda, černé břicho a výrazný bílý pruh po stranách.',
         vlhovec: 'Skutečný samec vlhovce červenokřídlého je leskle černý se zářivě červenou a žlutě lemovanou skvrnou na křídle.',
         kareta: 'Skutečná kareta obrovská má olivově hnědý až jantarově žíhaný krunýř a světlé břicho.',
-        chobotnice: 'Skutečná chobotnice karibská bývá nejčastěji modrozelená s hnědavým mramorováním, umí ale měnit barvu podle okolí.'
+        chobotnice: 'Skutečná chobotnice karibská bývá nejčastěji modrozelená s hnědavým mramorováním, umí ale měnit barvu podle okolí.',
+        konik: 'Skutečný mořský koník bývá hnědavý, žlutooranžový až červenohnědý a umí odstín přizpůsobit chaluhám kolem sebe.',
+        mlok: 'Skutečný mlok skvrnitý je leskle černý s jasně žlutými až oranžovými skvrnami.',
+        strasna: 'Skutečná pralesnička strašná má zářivě žlutou až zlatavou kůži, někdy se světle nazelenalým nebo oranžovým odstínem.',
+        dvoubarva: 'Skutečná pralesnička dvoubarevná má zářivě žlutooranžová záda a tmavě modročerné zadní nohy.',
+        barvirska: 'Skutečná pralesnička barvířská má černé tělo se zářivě žlutými pruhy a kobaltově modrýma nohama s tmavými tečkami.',
+        trojbarva: 'Skutečná pralesnička trojbarvá má tmavě vínově červenou kůži se světle žlutozelenými podélnými pruhy.',
+        rohatka: 'Skutečná rohatka Boieova je hnědá, okrová a olivová, takže dokonale splývá se spadaným pralesním listím.'
     };
     // Mudrlant k pamlsku, který ptákovi postrčí pohádkovou barvu (poctivě, jak je to ve skutečnosti)
     const PAINT_TREAT_FACT = 'Ve skutečnosti barvu peří tomuhle ptákovi určují geny a stavba pírek a jídlem se nezmění. Pohádkové barvy jsou jen ve hře.';
@@ -737,7 +757,14 @@
         kulik: 'Skutečný kulík mění peří podle ročního období, jídlem se nepřebarví. Pohádkové barvy jsou jen ve hře.',
         vlhovec: 'Červené skvrny na křídlech samce vlhovce tvoří karotenoidy z potravy, ostatní barvy tady jsou jen kouzlo hry.',
         kareta: 'Skutečné karetě barvu krunýře určují geny a věk, jídlem se nezmění. Pohádkové barvy jsou jen ve hře.',
-        chobotnice: 'Skutečná chobotnice umí měnit barvu kůže podle okolí a nálady, ne jídlem. Pohádkové barvy jsou jen ve hře.'
+        chobotnice: 'Skutečná chobotnice umí měnit barvu kůže podle okolí a nálady, ne jídlem. Pohádkové barvy jsou jen ve hře.',
+        konik: 'Skutečný mořský koník přizpůsobuje odstín chaluhám kolem sebe, ne podle jídla. Pohádkové barvy jsou jen ve hře.',
+        mlok: 'Skutečnému mlokovi skvrnitému tvar i barvu skvrn určují geny a zůstávají mu celý život. Pohádkové barvy jsou jen ve hře.',
+        strasna: 'Pralesnička strašná sice získává jed z jedovatých mravenců, ale její varovnou barvu určují geny. Pohádkové barvy jsou jen ve hře.',
+        dvoubarva: 'Pralesničce dvoubarevné barvu kůže určují geny, jídlem se nezmění. Pohádkové barvy jsou jen ve hře.',
+        barvirska: 'Pralesnička barvířská má v přírodě desítky různých oblastních forem, ale každé žabce ji určují geny. Pohádkové barvy jsou jen ve hře.',
+        trojbarva: 'Pralesničce trojbarvé dávají její červenou barvu a pruhy geny, ne jídlo. Pohádkové barvy jsou jen ve hře.',
+        rohatka: 'Rohatce Boieově určují maskovací barvy geny, aby splynula se spadaným listím. Pohádkové barvy jsou jen ve hře.'
     };
     const COLOR_IDS = Object.keys(COLORS);
     const COLOR_TIERS = { bezne: 'běžná', vzacne: 'vzácná', trpytiva: 'třpytivá', vzor: 'výjimečný vzor', forma: 'přirozená forma' };
@@ -880,6 +907,20 @@
         'kareta|mesicni': 'Měsíční kareta je vymyšlená, jen ve hře. Skutečná kareta obrovská má olivově hnědý krunýř.',
         'chobotnice|puvodni': 'Chobotnice karibská nemá pevné barevné formy, protože barvu kůže dokáže měnit během vteřiny.',
         'chobotnice|mesicni': 'Měsíční chobotnice je vymyšlená, jen ve hře. Skutečná chobotnice karibská je nejčastěji modrozelená.',
+        'konik|puvodni': 'Mořští koníci mění odstín kůže podle okolních chaluh a korálů, aby je dravci přehlédli.',
+        'konik|mesicni': 'Měsíční mořský koník je vymyšlený, jen ve hře. Skutečný mořský koník bývá žlutohnědý až oranžový.',
+        'mlok|puvodni': 'Každý mlok skvrnitý má jedinečný vzor žlutých skvrn, podle kterého ho vědci poznají celý život.',
+        'mlok|mesicni': 'Měsíční mlok je vymyšlený, jen ve hře. Skutečný mlok skvrnitý je leskle černý se žlutými skvrnami.',
+        'strasna|puvodni': 'Pralesnička strašná se v přírodě vyskytuje nejčastěji zlatožlutá, ale v některých oblastech i mátově zelená či oranžová.',
+        'strasna|mesicni': 'Měsíční pralesnička strašná je vymyšlená, jen ve hře. Skutečná pralesnička strašná je zářivě žlutá.',
+        'dvoubarva|puvodni': 'Pralesnička dvoubarevná má nápadné varovné zbarvení: oranžovožlutý hřbet a tmavé zadní nohy.',
+        'dvoubarva|mesicni': 'Měsíční pralesnička dvoubarevná je vymyšlená, jen ve hře. Skutečná je žlutooranžová s tmavýma nohama.',
+        'barvirska|puvodni': 'Pralesnička barvířská má v pralesích Jižní Ameriky desítky oblastních forem lišících se kresbou žluté, černé a modré.',
+        'barvirska|mesicni': 'Měsíční pralesnička barvířská je vymyšlená, jen ve hře. Skutečná kombinuje černou, žlutou a kobaltově modrou.',
+        'trojbarva|puvodni': 'Pralesnička trojbarvá má vínově červené tělo a kontrastní žlutozelené pruhy, které varují dravce.',
+        'trojbarva|mesicni': 'Měsíční pralesnička trojbarvá je vymyšlená, jen ve hře. Skutečná je vínově červená se světlými pruhy.',
+        'rohatka|puvodni': 'Rohatky Boieovy mívají různě hnědé, okrové až olivové vzory, díky nimž dokonale splynou s pralesním listím.',
+        'rohatka|mesicni': 'Měsíční rohatka je vymyšlená, jen ve hře. Skutečná rohatka Boieova je maskovaně hnědá jako suchý list.',
         mesicni: 'Měsíční sova je vymyšlená, jen ve hře. Skutečné sovy jsou zbarvené tak, aby splynuly s kůrou, listím nebo sněhem.'
     };
     // Pohádková barva ptáka ze vzácného vejce (oddíl 29): že je jen ve hře, a skutečné zbarvení
@@ -2329,7 +2370,16 @@
         golias: ['Brum!', 'Velká síla!', 'Šup na strom!', 'Pevný krok!'],
         chobotnice: ['Šplouch!', 'Osm ramen!', 'Kuk z útesu!', 'Měním barvu!'],
         // Super vzácná ježura (22. 12. 2026): funí, hrabe a svine se
-        jezura: ['Fuň-fuň!', 'Hrab-hrab!', 'Mlask!', 'Kulička!']
+        jezura: ['Fuň-fuň!', 'Hrab-hrab!', 'Mlask!', 'Kulička!'],
+        // Mořský koník, mlok, 5 žab a Yatagarasu (27. 12. 2026)
+        konik: ['Blub!', 'Cvak-cvak!', 'Do chaluh!', 'Šplouch!'],
+        mlok: ['Šust-šust!', 'Do mechu!', 'Kap-kap!', 'K potůčku!'],
+        strasna: ['Píp-trrr!', 'Hop-hop!', 'Na lístek!', 'Zářím!'],
+        dvoubarva: ['Cvrk-cvrk!', 'Hop!', 'Pod list!', 'V pralese!'],
+        barvirska: ['Krr-krr!', 'Hop-hop!', 'K tůňce!', 'Modrý skok!'],
+        trojbarva: ['Tví-tví!', 'Píp-píp!', 'Hop!', 'Do rosy!'],
+        rohatka: ['Kvák-brum!', 'V listí!', 'Hops!', 'Pst!'],
+        yatagarasu: ['Krók-kó!', 'Ke slunci!', 'Tři kroky!', 'Zlatý let!']
     };
     const petCall = (sp, rnd = Math.random) => {
         const list = PET_CALLS[isCreatureSp(sp) ? sp : 'sova'] || PET_CALLS.sova;
@@ -3567,7 +3617,15 @@
         tesarik: { hlad: 'maliny', nalada: 'siska', fact: 'Sametově modrá barva tesaříka alpského pomáhá tomuto vzácnému broukovi splynout s kůrou starých horských buků.' },
         golias: { hlad: 'maliny', nalada: 'zvonecek', fact: 'Goliáš obrovský může vážit až jako dvě vajíčka nebo malý křeček, a přesto dokáže létat.' },
         chobotnice: { hlad: 'rybicka', nalada: 'klubicko', fact: 'Chobotnice karibská loví v noci kraby, krevety a malé rybky. Má výbornou paměť a umí otevřít i šroubovací sklenici.' },
-        jezura: { hlad: 'brouci', nalada: 'klubicko', fact: 'Ježura jí mravence a termity. Nemá zuby, chytá je lepkavým jazykem, který vystrčí až 18 centimetrů daleko.' }
+        jezura: { hlad: 'brouci', nalada: 'klubicko', fact: 'Ježura jí mravence a termity. Nemá zuby, chytá je lepkavým jazykem, který vystrčí až 18 centimetrů daleko.' },
+        konik: { hlad: 'krevetky', nalada: 'bubliny', fact: 'Mořský koník nemá žaludek, proto musí celý den nasávat trubkovitým rypáčkem drobné korýše a larvy garnátů.' },
+        mlok: { hlad: 'zizalky', nalada: 'bubliny', fact: 'Mlok skvrnitý vyráží na lov hlavně v noci a po dešti, kdy v listí snadno najde žížaly, slimáky a drobné broučky.' },
+        strasna: { hlad: 'brouci', nalada: 'bubliny', fact: 'Pralesnička strašná si v přírodě nevyrábí jed sama: látku batrachotoxin získává z drobných broučků a mravenců, které loví.' },
+        dvoubarva: { hlad: 'brouci', nalada: 'pericko-na-proutku', fact: 'Pralesnička dvoubarevná je aktivní přes den a na vlhké pralesní půdě loví drobné mravence, termity a mušky.' },
+        barvirska: { hlad: 'brouci', nalada: 'zrcatko', fact: 'Pralesnička barvířská patří k největším šípovým žábám: měří až pět centimetrů a loví mravence, broučky i drobné pavouky.' },
+        trojbarva: { hlad: 'brouci', nalada: 'zvonecek', fact: 'Pralesnička trojbarvá žije v blízkosti horských potoků v Ekvádoru a kůže jí obsahuje látku epibatidin, kterou zkoumají lékaři.' },
+        rohatka: { hlad: 'zizalky', nalada: 'siska', fact: 'Rohatka Boieova nehybně číhá zahrabaná ve spadaném listí a prudkým výpadem chytá velké brouky, pavouky i žížaly.' },
+        yatagarasu: { hlad: 'datle', nalada: 'zrcatko', fact: 'V japonských pověstech provedl třínohý krkavec Yatagarasu prvního císaře Džimmu horskými průsmyky jako nebeský posel slunce.' }
     };
     const favOf = (sp, need) => (FAVS[sp] && FAVS[sp][need]) || '';
     // Jak věc zní v „má nejradši …“ (nové věci mají ITEMS[…].likes, starší tady)
@@ -4095,7 +4153,15 @@
         tesarik: { name: 'Modrý klenot', text: 'Z horského buku donese šišku a 2 peříčka.', brings: 'šišku a 2 peříčka', gift: { f: 2, i: { siska: 1 } } },
         golias: { name: 'Silák pralesa', text: 'Donese sladké maliny a 3 peříčka.', brings: 'maliny a 3 peříčka', gift: { f: 3, i: { maliny: 1 } } },
         chobotnice: { name: 'Mistr převleků', text: 'Z korálového útesu přinese rybičku a 2 peříčka.', brings: 'rybičku a 2 peříčka', gift: { f: 2, i: { rybicka: 1 } } },
-        jezura: { name: 'Lepkavý jazyk', text: 'Vyčmuchá mraveniště a přinese misku s brouky a 2 peříčka.', brings: 'misku s brouky a 2 peříčka', gift: { f: 2, i: { brouci: 1 } } }
+        jezura: { name: 'Lepkavý jazyk', text: 'Vyčmuchá mraveniště a přinese misku s brouky a 2 peříčka.', brings: 'misku s brouky a 2 peříčka', gift: { f: 2, i: { brouci: 1 } } },
+        konik: { name: 'Strážce chaluh', text: 'Mezi mořskými řasami uloví krevetkovou kuličku a 2 peříčka.', brings: 'krevetkovou kuličku a 2 peříčka', gift: { f: 2, i: { krevetky: 1 } } },
+        mlok: { name: 'Lesní potůček', text: 'Po jarním dešti přinese od potoka žížalky a 2 peříčka.', brings: 'žížalky a 2 peříčka', gift: { f: 2, i: { zizalky: 1 } } },
+        strasna: { name: 'Zlatá kapka', text: 'V pralesním podrostu najde misku s brouky a 2 peříčka.', brings: 'misku s brouky a 2 peříčka', gift: { f: 2, i: { brouci: 1 } } },
+        dvoubarva: { name: 'Pralesní skok', text: 'Z vlhkých listů přinese misku s brouky a 2 peříčka.', brings: 'misku s brouky a 2 peříčka', gift: { f: 2, i: { brouci: 1 } } },
+        barvirska: { name: 'Kobaltová stráž', text: 'U pralesní tůňky najde misku s brouky a zrcátko.', brings: 'misku s brouky a zrcátko', gift: { i: { brouci: 1, zrcatko: 1 } } },
+        trojbarva: { name: 'Hbitý skokan', text: 'Od horského potoka přinese misku s brouky a 2 peříčka.', brings: 'misku s brouky a 2 peříčka', gift: { f: 2, i: { brouci: 1 } } },
+        rohatka: { name: 'Královna listí', text: 'Pod spadanými listy najde žížalky a 2 peříčka.', brings: 'žížalky a 2 peříčka', gift: { f: 2, i: { zizalky: 1 } } },
+        yatagarasu: { name: 'Posel slunce', text: 'Ze sluneční svatyně přinese sladké datle a 3 peříčka.', brings: 'datle a 3 peříčka', gift: { f: 3, i: { datle: 1 } } }
     };
     const talentStars = (pouto) => (pouto >= 5 ? 3 : pouto >= 3 ? 2 : 1);
     // Talent tvora: { name, text, stars, every } (every = po kolika dnech dárek, když je strážcem)
@@ -4245,7 +4311,8 @@
         salamandra: 'SAL', kokatrice: 'KOK', wyverna: 'WYV', amfisbaena: 'AMF', garuda: 'GAR', aruna: 'ARU', cikavac: 'CIK', lochneska: 'LOC', jednorozec: 'JED',
         vazka: 'VAZ', svetluska: 'SVE', tarantule: 'TAR', rohac: 'ROH', snek: 'HLE', rumenice: 'RUM', tesarik: 'TES', golias: 'GOL', jezura: 'JEZ',
         havran: 'HAV', krkavec: 'KRK', kareta: 'KAR', chobotnice: 'CHO',
-        alkoun: 'ALK', drozd: 'DRZ', cetie: 'CET', emu: 'EMU', tinama: 'TIN', sokol: 'SOK', kulik: 'KLK', vlhovec: 'VLH'
+        alkoun: 'ALK', drozd: 'DRZ', cetie: 'CET', emu: 'EMU', tinama: 'TIN', sokol: 'SOK', kulik: 'KLK', vlhovec: 'VLH',
+        konik: 'KON', mlok: 'MLK', strasna: 'PRS', dvoubarva: 'DVO', barvirska: 'BAR', trojbarva: 'TRO', rohatka: 'RHT', yatagarasu: 'YAT'
     };
     const serialOf = (seed, id, c) => {
         let h = hash(`${seed}|${id}|cislo`);
@@ -4440,7 +4507,9 @@
         snek: 'Helix pomatia', rumenice: 'Pyrrhocoris apterus', tesarik: 'Rosalia alpina', golias: 'Goliathus goliatus', jezura: 'Tachyglossus aculeatus',
         havran: 'Corvus frugilegus', krkavec: 'Corvus corax', kareta: 'Chelonia mydas', chobotnice: 'Octopus briareus',
         alkoun: 'Uria aalge', drozd: 'Turdus migratorius', cetie: 'Cettia cetti', emu: 'Dromaius novaehollandiae',
-        tinama: 'Tinamus major', sokol: 'Falco peregrinus', kulik: 'Pluvialis apricaria', vlhovec: 'Agelaius phoeniceus'
+        tinama: 'Tinamus major', sokol: 'Falco peregrinus', kulik: 'Pluvialis apricaria', vlhovec: 'Agelaius phoeniceus',
+        konik: 'Hippocampus guttulatus', mlok: 'Salamandra salamandra', strasna: 'Phyllobates terribilis',
+        dvoubarva: 'Phyllobates bicolor', barvirska: 'Dendrobates tinctorius', trojbarva: 'Epipedobates tricolor', rohatka: 'Proceratophrys boiei'
     };
     // Data sběratelské karty (nest-card.js kreslí): vše skutečné z tvora, nic vymyšleného
     // Póza karty: uložená u karty (c.kr.o), jinak spočítaná ze semínka (mládě s náhledem karty)

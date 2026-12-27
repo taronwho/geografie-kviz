@@ -185,7 +185,7 @@ DOMOV_CROPS = {'utes': (13.8, 0.3, 710.5, 1257.8), 'oaza': (12.0, 136.3, 700.1, 
                'jezirko': (38.0, 71.5, 730.0, 1292.4), 'prales': (19.7, 86.0, 728.7, 1290.0), 'savana': (9.4, 49.1, 749.3, 1326.5),
                'kmen': (66.6, 0, 628.9, 1113.3), 'haj': (38.7, 150.0, 692.5, 1226.0), 'tajne': (49.0, 172.0, 680.0, 1203.9),
                'usvit': (70, 0, 647, 1145.4), 'vcelin': (34, 0, 710, 1257),
-               'jezero': (71.5, 0, 668, 1182.6), 'paseka': (48, 90, 669, 1184.4), 'svatyne': (68.0, 136.0, 700.0, 1239.3)}
+               'jezero': (71.5, 0, 668, 1182.6), 'paseka': (48, 90, 669, 1184.4), 'svatyne': (84.0, 190.0, 668.0, 1182.6)}
 # Pelíšek, který Gemini nakreslil moc široký a nízko (háj, věnec z listí): domov_bed() ho i se dnem zmenší a posune ještě ve zdroji
 # (768 × 1376), uvolněnou zem doplní stejnou zemí. outline = obrys pelíšku i s konci listů, ground = kousek čisté země na doplnění
 # (x0, y0, x1, y1), scale = zmenšení, at = střed pelíšku ve zdroji a kam přijde.
@@ -259,8 +259,8 @@ DOMOV_EDGE = {
     'paseka': (3, [(225, 1350), (240, 1200), (262, 1160), (300, 1195), (340, 1225), (370, 1200), (400, 1185), (430, 1205), (455, 1235), (480, 1232),
                (500, 1218), (525, 1232), (550, 1246), (575, 1232), (600, 1216), (630, 1228), (660, 1232), (690, 1222), (730, 1205), (760, 1180),
                (800, 1150), (835, 1130), (860, 1180), (870, 1350)]),
-    'svatyne': (10, [(185, 1395), (200, 1265), (245, 1185), (305, 1200), (360, 1228), (425, 1250), (490, 1262), (555, 1265), (620, 1258), (685, 1244),
-                (750, 1222), (815, 1195), (875, 1185), (925, 1255), (945, 1395)]),
+    'svatyne': (10, [(168, 1350), (184, 1238), (231, 1155), (294, 1170), (351, 1200), (419, 1223), (488, 1235), (556, 1238), (624, 1231), (692, 1216),
+                (760, 1193), (828, 1165), (891, 1155), (943, 1228), (960, 1350)]),
     'tajne': (8, [(160, 1350), (172, 1205), (205, 1153), (250, 1152), (290, 1168), (308, 1184), (350, 1188), (385, 1200), (415, 1213), (450, 1221),
                (490, 1215), (540, 1212), (600, 1216), (650, 1219), (680, 1206), (720, 1194), (748, 1189), (766, 1169), (800, 1159), (850, 1151), (890, 1190), (905, 1350)]),
 }
@@ -269,7 +269,7 @@ DOMOV_EDGE = {
 DOMOV_WOBBLE = {'pravek': 3, 'prales': 3, 'dvorek': 3, 'hrad': 2, 'sopka': 2, 'sluj': 3, 'oaza': 2, 'laguna': 2, 'kra': 2, 'utes': 3, 'nora': 3,
                 'ohen': 3, 'stit': 3, 'savana': 3, 'potok': 3, 'haj': 3, 'tajne': 3, 'usvit': 3, 'vcelin': 3, 'jezero': 3, 'svatyne': 3}
 DOMOV_BOTTOM = {'pravek': 1330, 'dvorek': 1295, 'sopka': 1300, 'sluj': 1280, 'oaza': 1350, 'laguna': 1350, 'utes': 1270, 'ohen': 1330, 'savana': 1290,
-                'potok': 1280, 'haj': 1350, 'tajne': 1350, 'usvit': 1350, 'vcelin': 1330, 'jezero': 1350, 'paseka': 1350, 'svatyne': 1395}   # spodní kraj vrstvy (px pozadí), jinak 1260 nebo nejnižší bod hrany
+                'potok': 1280, 'haj': 1350, 'tajne': 1350, 'usvit': 1350, 'vcelin': 1330, 'jezero': 1350, 'paseka': 1350, 'svatyne': 1350}   # spodní kraj vrstvy (px pozadí), jinak 1260 nebo nejnižší bod hrany
 PANORAMAS = ['cesta-do-lesa', 'cesta-do-lesa-den', 'cesta-do-lesa-noc']
 # Okolí voliéry Sovího lesa (dokreslené do stran, nahoru i dolů): původní obrázek na EXT_AT, zakrytý prostředek EXT_HOLE (x0, y0, x1, y1)
 EXTENDED = ['sovi-les-siroky', 'sovi-les-siroky-den', 'sovi-les-siroky-noc']

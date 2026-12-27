@@ -73,7 +73,15 @@
         tinama: ['Porcelánka', 'Praleska', 'Olivka', 'Lesněnka', 'Mechulka', 'Hnědka', 'Tyrkyska', 'Šepotka'],
         sokol: ['Blesk', 'Střela', 'Vichr', 'Šíp', 'Skalák', 'Ostrý', 'Mrak', 'Dravec'],
         kulik: ['Zlaťák', 'Tundrák', 'Bahňáček', 'Kropenáč', 'Pískáček', 'Sluníčko', 'Rychlík', 'Hvízdík'],
-        vlhovec: ['Šarlat', 'Plamínek', 'Rákosník', 'Křídlák', 'Uhlík', 'Mokřadník', 'Červík', 'Zpěvák']
+        vlhovec: ['Šarlat', 'Plamínek', 'Rákosník', 'Křídlák', 'Uhlík', 'Mokřadník', 'Červík', 'Zpěvák'],
+        konik: ['Korálek', 'Vlník', 'Mořáček', 'Kudrnáč', 'Bublík', 'Chalužník', 'Ocásek', 'Perloň'],
+        mlok: ['Skvrník', 'Potůček', 'Zlatoň', 'Mecháček', 'Deštík', 'Lesáček', 'Kapálek', 'Onyx'],
+        strasna: ['Zlatěnka', 'Slunečka', 'Jantarinka', 'Praleska', 'Kapička', 'Zářivka', 'Kuřátka', 'Citrónka'],
+        dvoubarva: ['Oranžovka', 'Pomeranka', 'Dvojbarva', 'Jiskřička', 'Hřejivka', 'Plamínka', 'Tůňka', 'Skokanka'],
+        barvirska: ['Kobaltka', 'Safírka', 'Modřenka', 'Malířka', 'Paletka', 'Indigovka', 'Azůrka', 'Barvička'],
+        trojbarva: ['Rubínka', 'Proužek', 'Malinka', 'Višňovka', 'Karmínka', 'Jahůdka', 'Kvítka', 'Praleska'],
+        rohatka: ['Růžkatka', 'Lístka', 'Podzimka', 'Mechulka', 'Kapradka', 'Žabinka', 'Kůrka', 'Hnědka'],
+        yatagarasu: ['Kuro', 'Slunečník', 'Třínožek', 'Amater', 'Zlatokřídl', 'Svatýnek', 'Kintsugi', 'Javorík']
     };
     // Neznámý druh, který není sova (nový tvor bez vlastního seznamu): jména bez sovího nádechu
     const NEUTRAL_NAMES = ['Puntík', 'Kulička', 'Hvězdička', 'Bambulka', 'Lískáček', 'Šiška', 'Knoflík', 'Jiskřička'];
