@@ -105,12 +105,12 @@ test('Výchova v duelu: zahraný tvor ukáže bonus i schopnost a záznam řekne
     t.after(() => browser.close());
     for (const [width, height, colorScheme] of [[360, 640, 'dark'], [390, 780, 'light']]) {
         const label = `${width}×${height}`;
-        const save = P.gameSave(P.nestOf(), { foe: 'usacek', change: withHand([own('labut', 'h', 'l'), own('husa', 'a', 'r')], ['pustik'], ['cap', 'vrabec']) });
+        const save = P.gameSave(P.nestOf(), { foe: 'usacek', change: withHand([own('labut', 'h', 'l'), own('husa', 'a', 'r'), own('sycek', 'a', 'b')], ['pustik'], ['cap', 'vrabec']) });
         const { context, tab, problems } = await P.open(browser, { viewport: { width, height }, colorScheme, save, scale: SHOTS ? 2 : 1, tempo: 0.6 });
         await P.openDuel(tab);
         await ready(tab);
         const cap = save.game.st.p[1].board[0];
-        const [labut, husa] = save.game.st.p[0].hand;
+        const [labut, husa, sycek] = save.game.st.p[0].hand;
         // Popisky, čísla nad kartami a to, jestli popisek nezakrývá zasaženého tvora
         await tab.evaluate(() => {
             window.__seen = [];
@@ -133,10 +133,15 @@ test('Výchova v duelu: zahraný tvor ukáže bonus i schopnost a záznam řekne
         const mine = (await P.saved(tab)).game.st;
         assert.equal(mine.p[1].board.find(c => c.u === cap.u).h, cap.h - 1);
         await play(husa.u, 'rychlost');
+        await play(sycek.u, 'ochrana');
         const seen = await tab.evaluate(() => window.__seen);
         assert.ok(seen.some(x => /Bonus za správnou odpověď: výdrž o 1 vyšší\. Lov: tvor soupeře s nejvyšším útokem ztratí 1 výdrž\./.test(x)), seen.join(' | '));
         assert.ok(seen.some(x => /Rychlost.*: smí zaútočit hned\./.test(x)), seen.join(' | '));
         assert.ok(seen.some(x => /Smí hned útočit/.test(x)), seen.join(' | '));
+        // Ochrana: na kartě na poli je modrý štít celý vidět, dokud chrání. Nikdo jiný ho nemá
+        assert.ok(seen.some(x => /Ochrana.*: .*štít/.test(x)), seen.join(' | '));
+        const shields = await tab.$$eval('.du-row-me .du-c', els => els.map(el => { const one = el.querySelector('.dk-umi [data-ds="stit"]'); const b = one && one.getBoundingClientRect(); return { u: Number(el.dataset.u), ok: Boolean(b && b.width > 6 && b.left >= 0 && b.right <= innerWidth) }; }));
+        assert.deepEqual(shields.filter(x => x.ok).map(x => x.u), [sycek.u], `${label}: štít má jen Sýček (${JSON.stringify(shields)})`);
         // Rychlost platí: Husa svítí jako připravený a jde s ním zaútočit
         assert.ok(await tab.$(`.du-row-me .du-c.du-ready[data-u="${husa.u}"], .du-row-me .du-c.du-can[data-u="${husa.u}"]`), `${label}: Husa smí útočit`);
         await P.assertFits(tab, `${label} pole`);

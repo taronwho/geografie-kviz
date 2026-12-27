@@ -1638,7 +1638,7 @@
         // Výchova (oddíl 135): štítek po péči, oznámení, okno volby a řádek ve Víc (nest-vychova-ui.js)
         const vychova = VychovaUi.create({
             blockers: OhlaseniUi.BLOCKERS, BTN, BTN_SOFT, bublina, busy: () => busy || Boolean(morph), deps, dialog, here, isHome, load, Nest, pruvodce, ROW, save, step, thumb, today,
-            duelTexts: (sp) => duel.vychovaTexts(sp)
+            duelTexts: (sp, masc) => duel.vychovaTexts(sp, masc)
         });
         // Přání dne (oddíl 137): bublina tvora ve scéně, okno s příběhem a poděkování (nest-prani-dne-ui.js)
         const praniDne = PraniDneUi.create({

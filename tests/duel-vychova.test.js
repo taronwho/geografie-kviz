@@ -171,19 +171,21 @@ test('Pomoc: ostatní tvoji tvorové mají výdrž o 1 vyšší, vejce ne, a kdy
     assert.deepEqual(one.events.filter(e => e.why === 'umi-p').map(e => [e.u, e.h]), [[one.u, 1]]);
 });
 
-test('Ochrana: v příštím tahu soupeře tvor poprvé neztratí výdrž, pak štít zmizí', () => {
+test('Ochrana: v příštím tahu soupeře ztratí tvor jednou o 3 výdrže méně, pak štít zmizí', () => {
     for (const by of ['utok', 'odveta', 'pomucka', 'lov']) {
         const g = scene();
-        const foe = g.put(1, 'cap', { a: 3, h: 9, m: 9 });
+        const foe = g.put(1, 'cap', { a: 2, h: 9, m: 9 });
         const { u, events } = g.play('kos', { vy: 'h', sk: 'b' });
         assert.deepEqual(events.filter(e => e.why === 'umi-b'), [{ type: 'shield', side: 0, u, by: u, why: 'umi-b' }], by);
-        assert.equal(g.unit(u).sh, 1);
+        assert.equal(g.unit(u).sh, 3);
         const h = g.unit(u).h;
         g.end(true);
-        assert.equal(g.unit(u).sh, 1, 'štít v tahu soupeře drží');
+        assert.equal(g.unit(u).sh, 3, 'štít v tahu soupeře drží');
+        // Útok 2 a 1 za správnou odpověď, Šišky 2, Lov 1: všechno štít zachytí celé
+        const e0 = (x) => ({ utok: 3, odveta: 3, pomucka: 2, lov: 1 }[x]);
         const hit = () => (by === 'pomucka' ? g.foe('sisky', u) : by === 'lov' ? g.foe('sykora', undefined, { sk: 'l' }) : g.attack(foe, u));
         const first = hit();
-        assert.deepEqual(first.events.filter(e => e.type === 'hit' && e.u === u).map(e => [e.n, e.ochrana]), [[0, true]], by);
+        assert.deepEqual(first.events.filter(e => e.type === 'hit' && e.u === u).map(e => [e.n, e.ochrana]), [[0, e0(by)]], by);
         assert.deepEqual([g.unit(u).h, g.unit(u).sh], [h, undefined], 'nic neztratil a štít zmizel');
         if (by === 'lov') g.foe('sykora', undefined, { sk: 'l' }); else if (by === 'pomucka') g.foe('sisky', u); else { const w = g.put(1, 'kos', { a: 1, h: 5, m: 5, at: 0, fr: false }); g.attack(w, u); }
         assert.ok(!g.unit(u) || g.unit(u).h < h, `${by}: podruhé už ztrácí`);
@@ -201,10 +203,18 @@ test('Ochrana platí jen do začátku dalšího tahu svého hráče a ve vlastn�
     const quick = own.play('sokol', { vy: 'h', sk: 'b' }).u;
     const h = own.unit(quick).h;
     own.attack(quick, foe);
-    assert.deepEqual([own.unit(quick).h, own.unit(quick).sh], [h - 1, 1]);
+    assert.deepEqual([own.unit(quick).h, own.unit(quick).sh], [h - 1, 3]);
+    // Silnější útok: štít zachytí 3 a zbytek tvor ztratí. Událost nese obojí, aby šlo říct „místo 5“
+    const big = scene();
+    const bear = big.put(1, 'cap', { a: 4, h: 9, m: 9 });
+    const w = big.play('labut', { vy: 'h', sk: 'b' }).u;
+    const full = big.unit(w).h;
+    big.end(true);
+    const hit = big.attack(bear, w).events.find(e => e.type === 'hit' && e.u === w);
+    assert.deepEqual([hit.base, hit.n, hit.ochrana, full - big.unit(w).h, big.unit(w).sh], [5, 2, 3, 2, undefined]);
 });
 
-test('Ochrana a ostatní pravidla: Pancíř ji neplýtvá, jed ji neobejde, Ocas zůstane na příště, kdo štíty proráží, prorazí i ji', () => {
+test('Ochrana a ostatní pravidla: Pancíř ji neplýtvá, jed zastaví jen celou ztrátu, Ocas a štít se navzájem neplýtvají, kdo štíty proráží, prorazí i ji', () => {
     const hitBy = (id, stats, own, extra = {}) => {
         const g = scene();
         const foe = g.put(1, id, stats);
@@ -218,14 +228,17 @@ test('Ochrana a ostatní pravidla: Pancíř ji neplýtvá, jed ji neobejde, Ocas
     };
     // Útok, který celý zastavil Pancíř, štít nespotřebuje, silnější ano
     assert.ok(S('tucnak').kw.includes('pancir'));
-    assert.deepEqual([hitBy('cap', { a: 1, h: 9 }, 'tucnak')].map(r => [r.lost, r.sh, r.hit.pancir]), [[0, 1, 1]]);
-    assert.deepEqual([hitBy('cap', { a: 3, h: 9 }, 'tucnak')].map(r => [r.lost, r.sh]), [[0, undefined]]);
+    assert.deepEqual([hitBy('cap', { a: 1, h: 9 }, 'tucnak')].map(r => [r.lost, r.sh, r.hit.pancir]), [[0, 3, 1]]);
+    assert.deepEqual([hitBy('cap', { a: 4, h: 9 }, 'tucnak')].map(r => [r.lost, r.sh, r.hit.pancir, r.hit.ochrana]), [[0, undefined, 1, 3]]);
     const jed = K.SPECIES_IDS.find(id => S(id).kw.includes('jed') && !S(id).kw.includes('skryty'));
-    assert.deepEqual([hitBy(jed, { h: 9 }, 'kos')].map(r => [r.lost, r.sh, r.hit.jed]), [[0, undefined, undefined]], 'jed');
-    assert.deepEqual([hitBy('cap', { a: 3, h: 9 }, 'jesterka')].map(r => [r.lost, r.sh, r.kw.includes('ocas')]), [[0, undefined, true]], 'nejdřív štít, Ocas zůstane');
+    assert.deepEqual([hitBy(jed, { a: 3, h: 9 }, 'kos')].map(r => [r.lost, r.sh, r.hit.jed]), [[0, undefined, undefined]], 'jed štít zastaví, když zachytí celou ztrátu');
+    assert.deepEqual([hitBy(jed, { a: 4, h: 9 }, 'kos')].map(r => [r.lost, r.hit.n, r.hit.jed]), [['dead', 1, true]], 'jinak jed platí');
+    // Čáp loví plazy, útočí tedy o 1 silněji
+    assert.deepEqual([hitBy('cap', { a: 2, h: 9 }, 'jesterka')].map(r => [r.lost, r.sh, r.kw.includes('ocas')]), [[0, undefined, true]], 'stačí štít, Ocas zůstane');
+    assert.deepEqual([hitBy('cap', { a: 3, h: 9 }, 'jesterka')].map(r => [r.lost, r.sh, r.kw.includes('ocas')]), [[0, 3, false]], 'na štít moc: zastaví to Ocas a štít zůstane');
     const breaker = K.SPECIES_IDS.find(id => (S(id).ab || {}).ignoreArmor);
     const broken = hitBy(breaker, { a: 1, h: 9 }, 'kos');
-    assert.deepEqual([broken.lost, broken.sh], [1, 1], breaker);
+    assert.deepEqual([broken.lost, broken.sh], [1, 3], breaker);
 });
 
 test('Ochrana: skrytého tvora chrání i před plošným účinkem, po návratu do ruky štít zmizí, mládě z vejce ho nemá', () => {
@@ -449,11 +462,11 @@ test('věty výchovy: útok a výdrž rovnou, slovo tělo ani nedokončená vět
 
 test('čísla ve větách výchovy jsou čísla z pravidel', () => {
     assert.deepEqual(R.BODY, { h: { h: 1, vedeni: { hp: 1 } }, a: { a: 1 } });
-    assert.deepEqual(R.SKILLS, { r: { rush: true }, l: { hit: 1 }, s: { freeze: true, alone: 1 }, p: { team: 1, alone: 1 }, b: { shield: 1 }, c: { heal: 2, alone: 1 } });
+    assert.deepEqual(R.SKILLS, { r: { rush: true }, l: { hit: 1 }, s: { freeze: true, alone: 1 }, p: { team: 1, alone: 1 }, b: { shield: 3 }, c: { heal: 2, alone: 1 } });
     assert.deepEqual(R.SKILL_SWAP, { r: { kw: 'rychly', vedeni: { atk: 1 } } });
     assert.match(Texty.skillText('l', 'kos'), /tvor soupeře s nejvyšším útokem ztratí 1 výdrž\. Skrytého tvora nenajde\.$/);
     assert.match(Texty.skillText('s', 'kos'), /tvor soupeře s nejvyšším útokem nesmí v příštím tahu útočit\. Když nemá koho uspat, má výdrž o 1 vyšší sám\. Skrytého tvora nenajde\.$/);
-    assert.equal(Texty.skillText('b', 'palena'), 'Když ji zahraješ po správné odpovědi, štít ji v příštím tahu soupeře jednou ochrání před ztrátou výdrže. Pak zmizí.');
+    assert.equal(Texty.skillText('b', 'palena'), 'Když ji zahraješ po správné odpovědi, štít jí v příštím tahu soupeře jednou zachrání až 3 výdrže. Místo 5 ztratí 2, místo 3 neztratí nic.');
     assert.equal(Texty.skillText('c', 'palena'), 'Když ji zahraješ po správné odpovědi, vrátí tvému hrdinovi 2 výdrže. Když hrdinovi žádná nechybí, má výdrž o 1 vyšší sama.');
     assert.match(Texty.skillText('p', 'palena'), /ostatní tvoji tvorové na poli mají výdrž o 1 vyšší\. Když tam žádný není, má ji o 1 vyšší sama\.$/);
 });

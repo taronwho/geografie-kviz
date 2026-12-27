@@ -14,7 +14,7 @@ Uživatel schválil výchovu z oddílu 135: jídlo posiluje útok nebo výdrž, 
 | Lov | při správné odpovědi ztratí tvor soupeře s nejvyšším útokem 1 výdrž | `sk: 'l'` |
 | Uspávání | při správné odpovědi nesmí tvor soupeře s nejvyšším útokem v příštím tahu útočit | `sk: 's'` |
 | Pomoc | při správné odpovědi mají ostatní tvoji tvorové na poli výdrž o 1 vyšší | `sk: 'p'` |
-| Ochrana | při správné odpovědi dostane štít: v příštím tahu soupeře poprvé neztratí výdrž | `sk: 'b'` |
+| Ochrana | při správné odpovědi dostane štít: v příštím tahu soupeře mu jednou zachrání až 3 výdrže (místo 5 ztratí 2, místo 3 nic) | `sk: 'b'` |
 | Léčení | při správné odpovědi vrátí tvému hrdinovi 2 výdrže, nejvýš do plného počtu | `sk: 'c'` |
 
 Ochranu a Léčení si uživatel přál 27. 12. 2026. Učí je jen hračky (oddíl 138). Schopnost podle povahy zůstala u původních čtyř, protože by se jinak dospělým tvorům bez hraní sama vyměnila.
@@ -37,7 +37,7 @@ Ochranu a Léčení si uživatel přál 27. 12. 2026. Učí je jen hračky (odd�
 | Lov a prázdné pole soupeře | nic se nestane a panel karty to řekne předem | hráč ví, že s tvorem může počkat |
 | Uspávání, když nemá koho uspat | výdrž o 1 vyšší má zahraný tvor sám | se šesti schopnostmi kleslo Uspávání na 46 %. Lov je i bez náhrady v rozmezí |
 | Pomoc bez dalšího tvora na poli | výdrž o 1 vyšší má zahraný tvor sám | bez toho byla Pomoc zřetelně nejslabší (46,3 %) |
-| Rychlost u devíti druhů, které hned útočí samy | místo ní útok o 1 vyšší při správné odpovědi | jinak by z naučené schopnosti neměly nic. Karta říká „Zaútočit hned smí vždycky“ |
+| Rychlost u deseti druhů, které hned útočí samy | místo ní útok o 1 vyšší při správné odpovědi | jinak by z naučené schopnosti neměly nic. Karta říká „Zaútočit hned smí vždycky“ |
 | Rychlost u výpadu | smí hned zaútočit i na hrdinu | výpad sám smí hned jen na tvora |
 | Rychlost u šneka | hned smí jen na tvora | na hrdinu šnek neútočí nikdy |
 | Dvojí stejná schopnost (labuť, cikavac, stehlík, drozd a hýl hrdinovi sami přidávají výdrž, tučňák, kareta a další mají Pancíř) | účinky se sčítají, náhrada není potřeba | na rozdíl od Rychlosti nic nepřijde nazmar (hlídá test) |
@@ -47,18 +47,19 @@ Ochranu a Léčení si uživatel přál 27. 12. 2026. Učí je jen hračky (odd�
 | Otázka | Rozhodnutí | Proč |
 |---|---|---|
 | Kdy platí | jen v příštím tahu soupeře, na začátku dalšího tahu svého hráče štít zmizí, i nepoužitý | štít bez konce vyhrával 61 až 68 % her |
+| Kolik zachytí | nejvýš 3 výdrže, zbytek tvor ztratí a štít zmizí | návrh „poprvé neztratí nic“ vyhrával po přidání osmi nových druhů 53,4 a 54,3 % her. Štít s číslem zná hráč z Pancíře, tam ubírá 1 z každého zranění |
 | Odveta ve vlastním tahu | nechrání | kdyby chránila i ve vlastním tahu, vyšlo 55 %. Odveta tvora soupeře, na kterého hráč zaútočí, je jeho vlastní volba |
-| Co všechno zastaví | první ztrátu výdrže v tahu soupeře, ať je z útoku, schopnosti, Pomůcky, Prostředí nebo Lovu | jedno pravidlo bez výjimek. Slabý útok nebo Lov štít sundá stejně jako silný |
-| Jed | štít ho zastaví, tvor neztratí nic | jed působí jen přes útok, který tvora zranil. Odveta v podobě Hořké kapky (beruška) platí dál, ta tvora posílá domů, i když sám nic neztratí |
+| Co všechno zachytí | první ztrátu výdrže v tahu soupeře, ať je z útoku, schopnosti, Pomůcky, Prostředí nebo Lovu | jedno pravidlo bez výjimek. Slabý útok nebo Lov štít sundá stejně jako silný |
+| Jed | když štít zachytí celou ztrátu, jed nepůsobí. Když z ní něco zbude, jed tvora porazí | jed působí jen přes útok, který tvora zranil, stejně jako u Pancíře. Odveta v podobě Hořké kapky (beruška) platí dál, ta tvora posílá domů, i když sám nic neztratí |
 | Pancíř | počítá se dřív. Útok, který celý zastavil Pancíř, štít nespotřebuje | jinak by štít Pancíři škodil |
-| Ocas | štít jde před ním, Ocas zůstane na příště | štít brzy zmizí, Ocas ne |
-| Hraje mrtvého, Fénix a Lest Dělá mrtvého | přijdou na řadu, až když tvor výdrž opravdu ztratí | štít přijde první |
+| Ocas (ještěrka) | ztrátu do 3 zachytí štít a Ocas zůstane, větší zastaví Ocas a zůstane štít | nic se neplýtvá |
+| Hraje mrtvého, Fénix a Lest Dělá mrtvého | přijdou na řadu, až když tvora porazí to, co štít nezachytil | štít přijde první |
 | Kdo proráží Pancíř (strakapoud, ara a další) | prorazí i štít a nespotřebuje ho | „Modrý štít proti němu nepomůže“ platí i tady |
-| Skrytý tvor | štít má a zastaví i účinek na celé pole | nikdo jiný ho zasáhnout nemůže |
+| Skrytý tvor | štít má a zachytí i účinek na celé pole | nikdo jiný ho zasáhnout nemůže |
 | Útok 0 | tvor s útokem 0 nezaútočí, nulová ztráta štít nespotřebuje | nic se nestalo |
 | Uspaný tvor, tvor po útoku na hrdinu | štít chrání dál | štít na útoku tvora nezávisí |
 | Návrat do ruky, Fénix | štít zmizí. Po novém zahrání z ruky schopnost platí znovu | na kartě zůstává jen schopnost |
-| Jak je vidět | modrý štít na kartě na poli, při použití praskne a u tvora stojí „Neztrácí nic, štít zmizel“ | stejný symbol jako u vlastností druhů |
+| Jak je vidět | modrý štít s trojkou na kartě na poli. Když zachytí všechno, praskne a u tvora stojí „Neztrácí nic, štít zmizel“, jinak „−2 výdrže, místo 5“ | stejný symbol a stejná slova jako u Pancíře |
 
 **Léčení:**
 
@@ -71,35 +72,44 @@ Ochranu a Léčení si uživatel přál 27. 12. 2026. Učí je jen hračky (odd�
 
 Kdo je tímto Lovem poražený, ubere svému hrdinovi výdrž jako při každé jiné porážce.
 
-@@M@@
+### 136.3 Měření
+
+Skutečný motor se 105 druhy a šesti schopnostmi, `N=30000 node scripts/duel-sim.js vychova`, přesnost asi ±0,6 %. Druhé číslo u schopností je nezávislé opakování s jinými hrami. Každá schopnost musí být mezi 47 a 53 %.
+
 | Dvanáct dospělých | Výhra |
 |---|---|
-| náhodná výchova proti dřívějším ★★★ | 51,0 % |
-| posílená výdrž u všech proti náhodné výchově | 53,0 % |
-| posílený útok u všech proti náhodné výchově | 47,4 % |
-| posílení podle rady k druhu proti náhodné výchově | 55,5 % |
-| Rychlost u všech proti náhodné výchově | 50,8 % |
-| Lov u všech proti náhodné výchově | 49,5 % |
-| Uspávání u všech proti náhodné výchově | 46,8 % (v delším měření 30 000 her 47,8 %) |
-| Pomoc u všech proti náhodné výchově | 51,2 % |
-| náhodná výchova proti půjčeným kartám | 92,3 % (dřív ★★★ 92,0 %) |
+| náhodná výchova proti dřívějším ★★★ | 52,5 % |
+| posílená výdrž u všech proti náhodné výchově | 51,9 % |
+| posílený útok u všech proti náhodné výchově | 48,0 % |
+| posílení podle rady k druhu proti náhodné výchově | 55,6 % |
+| Rychlost u všech proti náhodné výchově | 48,2 % (47,9 %) |
+| Lov u všech proti náhodné výchově | 48,8 % (49,1 %) |
+| Uspávání u všech proti náhodné výchově | 50,3 % (50,5 %) |
+| Pomoc u všech proti náhodné výchově | 49,9 % (49,7 %) |
+| Ochrana u všech proti náhodné výchově | 49,5 % (49,4 %) |
+| Léčení u všech proti náhodné výchově | 49,5 % (49,5 %) |
+| náhodná výchova proti půjčeným kartám | 92,4 % (dřív ★★★ 91,3 %) |
+
+Skoro všechny schopnosti jsou lehce pod 50 %, protože balíček s různými schopnostmi je o něco lepší než balíček s jedinou. Žádná se tedy nevyplatí všem tvorům.
 
 - **Začínající hráč** vyhraje 50,4 % her (280 000 her, náhodná výchova proti náhodné), průměrná hra má 7,3 tahu.
 - **Útok proti výdrži podle druhu:** u tvora s útokem 1 je posílený útok lepší o 0,8 bodu, u útoku 2 vyjdou stejně, u útoku 3 je horší o 0,9, u útoku 4 o 1,1 a u útoku 5 o 2,1 bodu. Jedovatým druhům útok nepomůže (−3,3), porazí i s malým.
 - **Rada k druhu** (`bodyAdvice`) vychází z tohoto měření. Rada ke schopnosti není, protože rozdíl mezi schopnostmi nebyl u žádné skupiny druhů spolehlivě vidět.
 - **Zkoušené a zamítnuté:** Pomoc sobě vždy 57,0 %, Pomoc ostatním o 2 výdrže 56,4 %, Pomoc jen ostatním 46,3 %.
-- **Ochrana, zkoušené a zamítnuté** (3 000 až 9 000 her): štít, dokud se nepoužije 68 %, totéž se ztrátou jen o 2 menší 59 %, o 1 menší 49,5 % (slabé a nesrozumitelné), štít bez konce, ale jen v tahu soupeře 61 %, štít do začátku dalšího tahu i proti odvetě 55 %, štít v příštím tahu soupeře nejvýš na 3 výdrže 49 % (hráč by musel počítat).
+- **Ochrana, zkoušené a zamítnuté** (3 000 až 9 000 her): štít, dokud se nepoužije 68 %, totéž se ztrátou jen o 2 menší 59 %, o 1 menší 49,5 % (slabé a nesrozumitelné), štít bez konce, ale jen v tahu soupeře 61 %, štít do začátku dalšího tahu i proti odvetě 55 %, štít v příštím tahu soupeře na celou první ztrátu 52,6 %, po přidání koníka, mloka, žab a Yatagarasu 53,4 a 54,3 %, totéž jen proti útokům 54 %, ztráta nejvýš 1 výdrže 47,4 %, zachytí 4 výdrže 50,7 a 50,2 % (v rozmezí, ale blíž horní mezi).
 - **Léčení, zkoušené a zamítnuté** (3 000 až 9 000 her): 3 výdrže 51 % (stlačilo Rychlost na 46,8 %), 4 výdrže 53 %, 3 výdrže a náhrada o 2 výdrže 56 %.
 - **Uspávání bez náhrady** vyšlo se šesti schopnostmi 46,0 a 45,4 %, proto má nově náhradu. Lovu náhrada nechybí.
 
-**Proti robotům** se obtížnost nezměnila. Průměr přes devět soupeřů, 1 500 her na každé políčko:
+**Proti robotům** se obtížnost téměř nezměnila. Průměr přes devět soupeřů, 1 500 her na každé políčko, poslední řádek každého hráče 700 her:
 
 | Hráč | Správně 50 % | 60 % | 75 % |
 |---|---|---|---|
 | průměrný, dřív s hvězdičkami | 62,3 % | 69,2 % | 78,8 % |
 | průměrný, s výchovou | 62,6 % | 69,7 % | 79,4 % |
+| průměrný, se šesti schopnostmi | 63,4 % | 70,9 % | 80,4 % |
 | s dobrými tvory, dřív s hvězdičkami | 56,3 % | 64,9 % | 76,2 % |
 | s dobrými tvory, s výchovou | 56,7 % | 64,6 % | 75,1 % |
+| s dobrými tvory, se šesti schopnostmi | 57,8 % | 65,1 % | 75,7 % |
 
 ### 136.4 Body síly, balíček a roboti
 
@@ -118,13 +128,13 @@ Kdo je tímto Lovem poražený, ubere svému hrdinovi výdrž jako při každé 
 
 - **Karta v ruce:** naučená schopnost je zelená fajfka se znakem (blesk, zásah, zzz, vlajka, štít, náplast), protože platí při správné odpovědi. Na poli symbol zmizí, schopnost už proběhla. Zůstane jen modrý štít Ochrany, dokud chrání.
 - **Panel karty:** „Bonus za správnou odpověď“ sečte bonus druhu, výdrž i schopnost do jedné věty. Když se celá nevejde, řekne schopnost jménem. Když by schopnost teď neudělala to hlavní, řekne to předem: „Lov teď nemá na koho zapůsobit.“, „Uspávání: nemá koho uspat, výdrž o 1 vyšší má sám.“, u Pomoci a Léčení stejně.
-- **Detail (podržení):** blok **Výchova z Hnízda** s posílením a schopností. Na poli řekne, jestli schopnost proběhla. Všech 2 328 kombinací druhu, posílení, schopnosti a strany se vejde na 360 × 640 i 390 × 780. Nejdelší texty mají na nízkém displeji menší kartu (`du-detail-full`).
+- **Detail (podržení):** blok **Výchova z Hnízda** s posílením a schopností. Na poli řekne, jestli schopnost proběhla. Všech 2 520 kombinací druhu, posílení, schopnosti a strany se vejde na 360 × 640 i 390 × 780. Nejdelší texty mají na nízkém displeji menší kartu (`du-detail-full`).
 - **Průběh:** bonus i schopnost jsou jeden krok s popiskem u zahraného tvora, jiskry letí k zasaženému a nad ním stojí číslo. Záznam říká „Máš bonus za správnou odpověď, Labuť použila schopnost Lov. Labuť má výdrž o 1 vyšší, Čáp ztratil 1 výdrž.“ a v pásu je, kdo a koho.
 - **Návod** má třináctou stránku **Tvoji tvorové z Hnízda** se stejnými symboly a slovy jako na kartě.
 
 ### 136.7 Pro profil v Hnízdě
 
-`duel-texty.js` nabízí `bodyName(vy)`, `bodyText(vy)`, `skillText(sk, idDruhu)` a `bodyAdvice(idDruhu)` (`'a'`, `'h'` nebo `''`, když je to jedno). Věty jsou bez jména, `skillText` začíná „Když ho zahraješ po správné odpovědi, “ (nebo ji, podle druhu) a `bodyText(vy, idDruhu)` má stejné zájmeno, bez druhu slovo tvora. Profil má „po správné odpovědi“, detail karty ve hře „v tahu se správnou odpovědí“, obojí znamená totéž (136.1).
+`duel-texty.js` nabízí `bodyName(vy)`, `bodyText(vy)`, `skillText(sk, idDruhu, rod)` a `bodyAdvice(idDruhu)` (`'a'`, `'h'` nebo `''`, když je to jedno). Věty jsou bez jména, `skillText` začíná „Když ho zahraješ po správné odpovědi, “ (nebo ji, podle druhu) a `bodyText(vy, idDruhu)` má stejné zájmeno, bez druhu slovo tvora. `rod` ('m' nebo 'f') je pohlaví konkrétního tvora z Hnízda, bez něj platí rod druhu. Profil má „po správné odpovědi“, detail karty ve hře „v tahu se správnou odpovědí“, obojí znamená totéž (136.1).
 
 ### 136.8 Testy
 

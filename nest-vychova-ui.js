@@ -28,7 +28,7 @@
     const SKILL_FX = {
         r: `${WHEN} smí zaútočit hned.`, l: `${WHEN} tvor soupeře s nejvyšším útokem ztratí 1 výdrž.`,
         s: `${WHEN} tvor soupeře s nejvyšším útokem nesmí v příštím tahu útočit.`, p: `${WHEN} ostatní tvoji tvorové na poli mají výdrž o 1 vyšší.`,
-        b: `${WHEN} štít ho v příštím tahu soupeře jednou ochrání před ztrátou výdrže.`, c: `${WHEN} vrátí tvému hrdinovi 2 výdrže.`
+        b: `${WHEN} štít mu v příštím tahu soupeře jednou zachrání až 3 výdrže.`, c: `${WHEN} vrátí tvému hrdinovi 2 výdrže.`
     };
     // Totéž do dlaždice volby, kde je na větu málo místa
     const BODY_SHORT = { a: 'Vždy o 1 vyšší.', h: 'O 1 vyšší, po správné odpovědi o 2.' };
@@ -54,11 +54,13 @@
 
     // ----- Věty o účinku: { body(k), skill(k), advice }. T = duel-texty.js, nebo null -----
     const sentence = (text) => { const t = String(text || '').trim(); return t ? cap(/[.!?]$/.test(t) ? t : `${t}.`) : ''; };
-    const textsOf = (T, sp = '', advice = '') => ({
-        body: (k) => sentence(T && T.bodyText && T.bodyText(k, sp)) || BODY_FX[k] || '',
-        skill: (k) => sentence(T && T.skillText && T.skillText(k, sp)) || SKILL_FX[k] || '',
+    // masc = rod tvora (Nest.isMasc), ať okno nemluví o jedné sově jednou jako o něm a jednou jako o ní. Bez něj rod druhu jako na kartě
+    const textsOf = (T, sp = '', advice = '', masc = null) => ({
+        body: (k) => sentence(T && T.bodyText && T.bodyText(k, sp, SEX(masc))) || BODY_FX[k] || '',
+        skill: (k) => sentence(T && T.skillText && T.skillText(k, sp, SEX(masc))) || SKILL_FX[k] || '',
         advice: T && T.bodyAdvice ? T.bodyAdvice(sp) || '' : advice
     });
+    const SEX = (masc) => (masc === null ? '' : masc ? 'm' : 'f');
     const PLAIN = textsOf(null);
     // Za nadpisem „Posílený útok:“ se slovo útok neopakuje („o 1 vyšší“)
     const afterLabel = (k, text) => { const word = `${BODY_INFO[k].name} `; return text.startsWith(word) ? text.slice(word.length) : lower(text); };
@@ -189,20 +191,23 @@
     // w = { id, v, masc (rod textů), name, species, pic, at, total, left, pick: { t, s }, texts, back (otevřeno z profilu),
     //   forget: { t, s } = co umí teď, když jde o nový výběr s Bylinkou, why = proč to teď nejde potvrdit }, h = { BTN, BTN_SOFT }
     const HERB_TEXT = 'Bylinka se spotřebuje, až volbu potvrdíš.';
+    // Na nízkém displeji jsou schopnosti jen ikona a jméno ve dvou řadách a co dělá ta vybraná, řekne věta pod nimi (jinak je věta v dlaždici)
+    const saidHtml = (k, texts) => (SKILL_INFO[k] ? `<b class="vy-${k}">${esc(SKILL_INFO[k].name)}:</b> ${esc(glue(lower(tail(texts.skill(k)))))}` : '');
     const choiceHtml = (w, h) => {
         const { texts, pick, forget } = w;
         const v = forget ? { tWait: true, sWait: true } : w.v;
         const isNow = (half, k) => Boolean(forget) && forget[half] === k;
         const body = !v.tWait ? '' : `<div class="vy-group"><div class="vy-ask"><h3 class="hn-ink">Vyšší útok, nebo výdrž?</h3>${texts.advice ? `<span class="vy-tip" data-vychova-tip="${texts.advice}">Víc se hodí ${lower(BODY_INFO[texts.advice].name)}</span>` : ''}</div><div class="vy-opts">${BODIES.map(k => option('t', k, pick.t === k, BODY_SHORT[k], isNow('t', k))).join('')}</div></div>`;
         const skill = !v.sWait ? (v.sFix || !v.tWait ? '' : '<p class="hn-ink-2 vy-text px-0.5">Schopnost teď nevybíráš, do dospělosti ji naučí hračky.</p>')
-            : `<div class="vy-group"><h3 class="hn-ink">Schopnost po správné odpovědi</h3><div class="vy-opts">${SKILLS.map(k => option('s', k, pick.s === k, tail(texts.skill(k)), isNow('s', k))).join('')}</div></div>`;
+            : `<div class="vy-group"><h3 class="hn-ink">Schopnost po správné odpovědi</h3><div class="vy-opts vy-opts-s">${SKILLS.map(k => option('s', k, pick.s === k, tail(texts.skill(k)), isNow('s', k))).join('')}</div><p data-vychova-said role="status" class="hn-ink vy-said">${saidHtml(pick.s, texts)}</p></div>`;
+        const yes = `<button type="button" data-vychova-yes class="${h.BTN} w-full">${w.left > 1 ? 'Potvrdit a další' : 'Potvrdit'}</button>`;
         return `<div data-vychova-choice="${esc(w.id)}" class="flex flex-col gap-2 short:gap-1.5">
             <div class="flex items-center gap-3">${w.pic}<div class="min-w-0 flex-1"><p class="hn-ink wrap-anywhere text-[16px] font-black leading-tight">${esc(w.name)}</p><p class="hn-ink-2 text-[12px] font-semibold leading-snug">${esc(w.species)}</p></div>${w.total > 1 ? `<span data-vychova-count class="hn-soft hn-ink-2 shrink-0 rounded-full px-2.5 py-1 text-[12px] font-black tabular-nums">${w.at} z ${w.total}</span>` : ''}</div>
             ${forget ? '' : `<p data-vychova-why class="hn-ink-2 vy-text vy-why">${esc(glue(whyText(v, w.masc !== false)))}</p>`}${body}${skill}
             ${forget ? `<p data-vychova-herb-text role="status" class="hn-ink flex items-center justify-center gap-1.5 text-[12.5px] font-black leading-snug">${herb('h-6 w-6 shrink-0 object-contain')}<span>${esc(glue(HERB_TEXT))}</span></p>`
         : '<p data-vychova-forever class="hn-ink flex items-center justify-center gap-1.5 text-[12.5px] font-black leading-snug"><i data-lucide="lock" class="hn-accent h-3.5 w-3.5 shrink-0" aria-hidden="true"></i>Volba je napořád.</p>'}
-            <button type="button" data-vychova-yes class="${h.BTN} w-full">${w.left > 1 ? 'Potvrdit a další' : 'Potvrdit'}</button>
-            <div class="grid ${w.left > 1 ? 'grid-cols-2 ' : ''}gap-2"><button type="button" data-vychova-later${w.back ? ' data-x-back' : ''} class="${h.BTN_SOFT} !px-1.5">${forget ? 'Nechat, jak to je' : 'Nechat na později'}</button>${w.left > 1 ? `<button type="button" data-vychova-all class="${h.BTN_SOFT} !px-1.5">Nechat, co mají</button>` : ''}</div>
+            ${w.left > 1 ? yes : ''}
+            <div class="grid grid-cols-2 gap-2"><button type="button" data-vychova-later${w.back ? ' data-x-back' : ''} class="${h.BTN_SOFT} !px-1.5">${forget ? 'Nechat, jak to je' : 'Nechat na později'}</button>${w.left > 1 ? `<button type="button" data-vychova-all class="${h.BTN_SOFT} !px-1.5">Nechat, co mají</button>` : yes}</div>
         </div>`;
     };
     // Potvrzení, že si všichni zbylí nechají, co mají teď
@@ -221,7 +226,8 @@
     const create = (ctx) => {
         const { BTN, BTN_SOFT, busy, deps, dialog, here, isHome, load, Nest: N = Nest, pruvodce, ROW, save, step, thumb, today, bublina, blockers = [] } = ctx;
         const doc = root.document;
-        const texts = (sp) => (ctx.duelTexts ? ctx.duelTexts(sp) : null) || PLAIN;
+        const texts = (sp, masc) => (ctx.duelTexts ? ctx.duelTexts(sp, masc) : null) || PLAIN;
+        const textsFor = (state, id) => texts(state.c[id].sp, N.isMasc(state.c[id], state, id));
         const nameOf = (state, id) => state.c[id].name || N.SPECIES[state.c[id].sp].short;
         const seen = (id) => { const r = N.seeVychova(load(), id); if (r.ok) save(r.state); return r.ok; };
 
@@ -311,7 +317,7 @@
             const v = N.vychovaOf(c, id);
             const total = Math.max(win.total, win.done + win.ids.length);
             const species = N.SPECIES[c.sp].name || N.SPECIES[c.sp].short;
-            const overlay = dialog(TITLE, choiceHtml({ id, v, masc: N.isMasc(c, state, id), name: nameOf(state, id), species, pic: thumb(c, 'h-14 w-14 shrink-0 short:h-11 short:w-11', 'stastne'), at: total - win.ids.length + 1, total, left: win.ids.length, pick: win.pick, texts: texts(c.sp), back: Boolean(win.back) }, { BTN, BTN_SOFT }), onClick);
+            const overlay = dialog(TITLE, choiceHtml({ id, v, masc: N.isMasc(c, state, id), name: nameOf(state, id), species, pic: thumb(c, 'h-14 w-14 shrink-0 short:h-11 short:w-11', 'stastne'), at: total - win.ids.length + 1, total, left: win.ids.length, pick: win.pick, texts: textsFor(state, id), back: Boolean(win.back) }, { BTN, BTN_SOFT }), onClick);
             const only = win.only;
             const back = win.back;
             step('vychova', () => open({ id: only, back }));
@@ -341,7 +347,7 @@
             if (!info || !info.have) { close(); return; }
             const c = state.c[win.id];
             if (!win.pick.t) win.pick = { t: info.t, s: info.s };
-            const overlay = dialog(N.ITEMS[N.FORGET_ITEM].name, choiceHtml({ id: win.id, name: nameOf(state, win.id), species: N.SPECIES[c.sp].name || N.SPECIES[c.sp].short, pic: thumb(c, 'h-14 w-14 shrink-0 short:h-11 short:w-11', 'stastne'), total: 1, left: 1, pick: win.pick, texts: texts(c.sp), back: Boolean(win.back), forget: { t: info.t, s: info.s } }, { BTN, BTN_SOFT }), onClick);
+            const overlay = dialog(N.ITEMS[N.FORGET_ITEM].name, choiceHtml({ id: win.id, name: nameOf(state, win.id), species: N.SPECIES[c.sp].name || N.SPECIES[c.sp].short, pic: thumb(c, 'h-14 w-14 shrink-0 short:h-11 short:w-11', 'stastne'), total: 1, left: 1, pick: win.pick, texts: textsFor(state, win.id), back: Boolean(win.back), forget: { t: info.t, s: info.s } }, { BTN, BTN_SOFT }), onClick);
             const { id, back } = win;
             step('bylinka', () => forget({ id, back }));
             deps.renderIcons(overlay);
@@ -363,6 +369,8 @@
                 const [half, k] = pick.dataset.vychovaPick.split(':');
                 win.pick = { ...win.pick, [half]: k };
                 pick.closest('.vy-opts').querySelectorAll('[data-vychova-pick]').forEach(el => { el.setAttribute('aria-pressed', String(el === pick)); el.classList.toggle('vy-opt-on', el === pick); });
+                const said = half === 's' ? pick.closest('.vy-group').querySelector('[data-vychova-said]') : null;
+                if (said) said.innerHTML = saidHtml(k, textsFor(load(), win.id));
                 return;
             }
             if (win.forget && on('[data-vychova-yes]')) { useHerb(on('[data-vychova-yes]')); return; }

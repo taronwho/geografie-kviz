@@ -33,8 +33,9 @@
         zahraj: 'Když {ho} [zahraješ|soupeř zahraje]', konec: 'Na konci [tvého tahu|tahu soupeře]', zacatek: 'Na začátku [tvého tahu|tahu soupeře]',
         pristi: '[ve tvém příštím tahu|v příštím tahu soupeře]', jeho: '[v příštím tahu soupeře|ve tvém příštím tahu]'
     };
-    const say = (text, id, foe) => {
-        const g = { m: 0, f: 1, n: 2 }[genderOf(id)];
+    // sex = rod konkrétního tvora z Hnízda ('m', 'f'), jinak rod druhu
+    const say = (text, id, foe, sex = '') => {
+        const g = { m: 0, f: 1, n: 2 }[sex || genderOf(id)];
         return text.replace(/\{(\w+)\}/g, (all, key) => PHRASES[key] || all)
             .replace(/\[([^|\]]*)\|([^\]]*)\]/g, (all, mine, his) => (foe ? his : mine))
             .replace(/\{(\w+)\}/g, (all, key) => FORMS[key][g]);
@@ -297,16 +298,17 @@
     };
     // Naučená schopnost: does = co udělá po správné odpovědi (pokračování věty „když ho zahraješ po správné odpovědi,“), more = věta navíc, x = totéž do
     // krátkého textu karty, brief = nejkratší znění. Druh, který by z ní nic neměl, protože to umí sám (Duel.swapOf), má náhradu
+    const SHIELDED = vydrze(K.RULES.SKILLS.b.shield);
     const SKILL = {
         r: { name: 'Rychlost', does: 'smí zaútočit hned', x: 'smí hned zaútočit', brief: 'smí hned zaútočit' },
         l: { name: 'Lov', does: '[tvor soupeře|tvůj tvor] s nejvyšším útokem ztratí 1 výdrž', more: 'Skrytého tvora nenajde.', brief: 'Lov' },
         s: { name: 'Uspávání', does: '[tvor soupeře|tvůj tvor] s nejvyšším útokem nesmí v příštím tahu útočit', more: 'Když nemá koho uspat, má výdrž o 1 vyšší {sam}. Skrytého tvora nenajde.', brief: 'Uspávání' },
         p: { name: 'Pomoc', does: 'ostatní [tvoji tvorové|tvorové soupeře] na poli mají výdrž o 1 vyšší', more: 'Když tam žádný není, má ji o 1 vyšší {sam}.', x: 'ostatní [tvoji tvorové|tvorové soupeře] mají výdrž o 1 vyšší', brief: 'Pomoc' },
-        b: { name: 'Ochrana', does: 'štít {ho} [v příštím tahu soupeře|ve tvém příštím tahu] jednou ochrání před ztrátou výdrže', more: 'Pak zmizí.', brief: 'Ochrana' },
+        b: { name: 'Ochrana', does: `štít {mu} [v příštím tahu soupeře|ve tvém příštím tahu] jednou zachrání až ${SHIELDED}`, more: `Místo ${K.RULES.SKILLS.b.shield + 2} ztratí 2, místo ${K.RULES.SKILLS.b.shield} neztratí nic.`, brief: 'Ochrana' },
         c: { name: 'Léčení', does: `vrátí [tvému hrdinovi|hrdinovi soupeře] ${vydrze(K.RULES.SKILLS.c.heal)}`, more: 'Když hrdinovi žádná nechybí, má výdrž o 1 vyšší {sam}.', brief: 'Léčení' }
     };
     // Ochrana na poli: dokud štít má (sh z enginu), a když už ho nemá. short = krátký text karty, titulek symbolu a popis pro čtečku
-    const SHIELD = { short: 'Štít {ho} jednou ochrání před ztrátou výdrže.', on: 'Má štít, který {ho} jednou ochrání před ztrátou výdrže. Zmizí nejpozději na začátku [tvého příštího tahu|příštího tahu soupeře].', off: 'Štít už zmizel.' };
+    const SHIELD = { short: `Štít {mu} jednou zachrání až ${SHIELDED}.`, on: `Má štít, který {mu} jednou zachrání až ${SHIELDED}. Zmizí nejpozději na začátku [tvého příštího tahu|příštího tahu soupeře].`, off: 'Štít už zmizel.' };
     const shieldLine = (card, foe) => (onBoard(card) && card.sh ? say(SHIELD.short, card.id, foe) : '');
     // Schopnost, která neměla co dělat a pomohla tvorovi samotnému: Pomoc bez dalšího tvora na poli, Uspávání bez cíle, Léčení plného hrdiny
     const INSTEAD = { s: 'nemá koho uspat, výdrž o 1 vyšší má {sam}', p: 'na poli jiný tvor není, výdrž o 1 vyšší má {sam}', c: 'hrdinovi žádná výdrž nechybí, o 1 vyšší ji má {sam}' };
@@ -316,8 +318,8 @@
     const skillFor = (sk, id) => (!SKILL[sk] ? null : Duel.swapOf({ id, own: true, sk }) ? { ...SKILL[sk], ...SWAP[sk], swap: true } : sk === 'r' ? rushOf(id) : SKILL[sk]);
     const bodyName = (vy) => (BODY[vy] ? BODY[vy].name : '');
     // Bez druhu (návod) je místo zájmena slovo tvor
-    const bodyText = (vy, id = '') => (BODY[vy] ? id ? say(BODY[vy].s, id, false) : BODY[vy].s.replace('{ho}', 'tvora') : '');
-    const skillText = (sk, id) => { const x = skillFor(sk, id); return x ? say(`Když {ho} zahraješ po správné odpovědi, ${x.does}.${x.more ? ` ${x.more}` : ''}`, id, false) : ''; };
+    const bodyText = (vy, id = '', sex = '') => (BODY[vy] ? id ? say(BODY[vy].s, id, false, sex) : BODY[vy].s.replace('{ho}', 'tvora') : '');
+    const skillText = (sk, id, sex = '') => { const x = skillFor(sk, id); return x ? say(`Když {ho} zahraješ po správné odpovědi, ${x.does}.${x.more ? ` ${x.more}` : ''}`, id, false, sex) : ''; };
     const bodyAdvice = (id) => K.bodyHint(id);
     // Popisek ve chvíli, kdy schopnost zapůsobí: { name, text }. alone = náhrada (INSTEAD), healed = kolik výdrže Léčení opravdu vrátilo
     const skillDone = (sk, id, foe, alone = false, healed = 0) => { const x = skillFor(sk, id); return x ? { name: x.name, text: say(alone ? INSTEAD[sk] : healed ? `vrátí [tvému hrdinovi|hrdinovi soupeře] ${vydrze(healed)}` : x.does, id, foe) } : null; };

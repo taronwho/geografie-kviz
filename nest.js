@@ -484,7 +484,7 @@
     // Předměty s novým id (staré id → nové): uložení ze starších verzí a z jiných zařízení se při načtení převedou (parse)
     const RENAMED_ITEMS = { kakao: 'kastany' };
     const itemArt = (id) => (id === 'pomocnik-babicka-sova' ? `${ART}/${id}.webp` : `${ART}/predmet-${id}.webp`);
-    // Strop běžných předmětů (součet); co je nad ním, promění se v peříčka. Od 27. 12. 2026 90 (běžných věcí je 58 místo 34, oddíl 138;
+    // Strop běžných předmětů (součet); co je nad ním, promění se v peříčka. Od 27. 12. 2026 90 (běžných věcí je 62 místo 34, oddíl 138;
     // předtím 60 a 30, oddíl 40); uložené odměny se nepřepočítávají, platí pro nové odměny a nákupy
     const COMMON_CAP = 90;
     // Povaha: name a text v ženském rodě, nameM a textM v mužském; personality() vrátí tvar podle pohlaví tvora (isMasc)

@@ -92,13 +92,13 @@
         const sex = sexOf(id);
         const adj = (stem) => by3(sex, `${stem}ý`, `${stem}á`, `${stem}é`);
         if (e.type === 'hit') {
-            const less = (e.pancir || 0) + (e.svine || 0) + (e.skala || 0); // o kolik méně kvůli vlastnosti nebo Pískovcové skále
+            const less = (e.pancir || 0) + (e.svine || 0) + (e.skala || 0) + (e.ochrana || 0); // o kolik méně kvůli vlastnosti, Pískovcové skále nebo Ochraně
             const lost = past(sex, 'ztratil');
             const art = e.hero || e.kind !== 'boj' ? 'efekt-zasah' : 'efekt-drap';
             const none = past(sex, 'neztratil');
             if (e.why === 'ztrata') return [{ text: `−${Texty.vydrze(e.n)}`, sub: 'za poraženého tvora', tone: 'hit', art, say: `ztratil ${Texty.vydrze(e.n)}` }];
             if (e.ocas) return [{ text: 'Neztrácí nic', sub: 'jen poprvé', tone: 'shield', art: 'efekt-stit', say: `poprvé ${none} nic` }];
-            if (e.ochrana) return [{ text: 'Neztrácí nic', sub: 'štít zmizel', tone: 'shield', art: 'efekt-stit', say: `díky štítu ${none} nic` }];
+            if (e.ochrana && !e.n) return [{ text: 'Neztrácí nic', sub: 'štít zmizel', tone: 'shield', art: 'efekt-stit', say: `díky štítu ${none} nic` }];
             if (e.jed && !e.n) return [{ text: 'Výdrž 0', sub: 'boj s beruškou', tone: 'poison', art: 'efekt-dym', say: `${past(sex, 'přišel')} v boji s beruškou o všechnu výdrž` }];
             if (!e.n) return [{ text: 'Neztrácí nic', sub: less ? `místo ${e.base}` : '', tone: 'shield', art: 'efekt-stit', say: `${none} žádnou výdrž` }];
             const instead = less ? `místo ${e.base}` : '';

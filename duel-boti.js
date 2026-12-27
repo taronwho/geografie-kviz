@@ -76,8 +76,9 @@
     const mulliganOf = (view, side) => view.p[side].hand.filter(card => costOf(card) >= 4).map(card => card.u);
 
     // --- Hraní karet ---
-    const hpAfterArmor = (t, n) => n - (has(t, 'pancir') ? 1 : 0) - (has(t, 'svine') ? 2 : 0);
-    const killable = (t, n) => !has(t, 'ocas') && !t.sh && !has(t, 'feign') && t.h <= hpAfterArmor(t, n);
+    // Kolik výdrže opravdu ztratí tvor soupeře (sh = štít Ochrany, chrání jen v cizím tahu)
+    const hpAfterArmor = (t, n) => n - (has(t, 'pancir') ? 1 : 0) - (has(t, 'svine') ? 2 : 0) - (t.sh || 0);
+    const killable = (t, n) => !has(t, 'ocas') && !has(t, 'feign') && t.h <= hpAfterArmor(t, n);
     const bestEnemy = (targets, n, dmgVs) => {
         if (!targets.length) return null;
         const kills = targets.filter(t => killable(t, n + (dmgVs && t.g === dmgVs ? 1 : 0)));
@@ -234,8 +235,10 @@
         if (has(d, 'vejir')) out -= 2;
         if (has(d, 'pancir') && !ignore) out -= 1;
         if (has(d, 'svine') && !ignore) out -= 2;
+        // Štít Ochrany jen v tahu soupeře, svého hráče teď nechrání
+        if (d.sh && !ignore && !view.p[view.cur].board.includes(d)) out -= d.sh;
         const poison = has(a, 'jed') || (has(a, 'jedptaci') && d.g === 'ptak');
-        return { out, kills: !((has(d, 'ocas') || d.sh) && !ignore) && !has(d, 'feign') && out > 0 && (poison || out >= d.h) };
+        return { out, kills: !(has(d, 'ocas') && !ignore) && !has(d, 'feign') && out > 0 && (poison || out >= d.h) };
     };
     // Výhra už tímhle tahem: hrdinovi neubírají jen útoky na něj, ale i jeho poražení tvorové (st.od.loss), a Hlídku jde nejdřív odklidit.
     // Vrací první útok takového pořadí, jinak null. Počítá jen s tím, co je na stole, Lsti soupeře bot nezná
@@ -258,8 +261,8 @@
                         if (isEgg(d)) continue;
                         const { out, kills } = strike(now, a, d);
                         if (kills) rest -= countsLoss(d) && !d.rb ? loss : 0;
-                        if (kills ? d.rb : out <= 0 || has(d, 'ocas') || d.sh || has(d, 'feign')) continue;
-                        const board = kills ? now.p[1 - side].board.filter(c => c !== d) : now.p[1 - side].board.map(c => (c === d ? { ...d, h: d.h - out } : c));
+                        if (kills ? d.rb : (out <= 0 && !d.sh) || has(d, 'ocas') || has(d, 'feign')) continue;
+                        const board = kills ? now.p[1 - side].board.filter(c => c !== d) : now.p[1 - side].board.map(c => (c === d ? { ...d, h: d.h - Math.max(0, out), sh: 0 } : c));
                         next = { ...now, p: now.p.map((x, i) => (i === side ? x : { ...x, board })) };
                     }
                     const first = { type: 'attack', u: a.u, target: u };
