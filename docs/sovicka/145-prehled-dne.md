@@ -12,9 +12,14 @@ neprozradí.
 
 ### Okno Přehled dne
 
-- Nadpis: Zlatý den (aspoň tři první místa), Den na stupních vítězů (aspoň jedno místo mezi prvními třemi), jinak Všechno dohráno. Pod ním souhrn
-  a počty medailí.
-- Řádek pro každou dohranou hru v pořadí záložky Dnes: obrázek, název, výsledek větou („uhodnuto s 3. nápovědou“, „18 tahů, stačilo by 16“) a místo mezi hráči.
+- Vzhled jako obrázek ke sdílení (hráč 27. 12. 2026: „A ten přehled je škaredý celkem“): nahoře scéna hráčova Hnízda podle denní doby s jeho
+  tvorem a Mudrlantem v nasazeném obleku, na ní nadpis a medaile, pod ní list s řádky. Výška scény a řádků se počítá z výšky displeje a počtu her,
+  takže se okno vždy vejde bez posouvání.
+- Nadpis: Zlatý den (aspoň tři první místa), Den na stupních vítězů (aspoň jedno místo mezi prvními třemi), jinak Všechno dohráno. Nad ním počet her,
+  pod ním počty medailí.
+- Řádek pro každou dohranou hru v pořadí záložky Dnes: obrázek, název, pod ním kresba výsledku (čtverečky odpovědí, nápovědy,
+  lišta, články řetězu), výsledek („uhodnuto“ a „s 3. nápovědou“) a místo mezi hráči. Řádek na stupních vítězů má barvu medaile. Čtečka dostane
+  výsledek celou větou.
 - Srovnání: místo a počet hráčů (Kvíz dne, Víkendový kvíz, Řetězovka, Řazení, Skládačka, Váhy, obě hádanky), u Tajemné otázky a Bosse týdne kolik
   hráčů to zvládlo. Dnešní otázky a Půlnoční výzva pořadí nemají („bez pořadí“). Medaile je za první tři místa, nikdy za poslední.
 - Bez přihlášení jen vlastní výsledky a řádek Přihlásit se. Pořadí jedné hry se čeká nejvýš 7 s, spadlé zůstane „bez pořadí“, do minuty se server
