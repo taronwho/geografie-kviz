@@ -7,7 +7,7 @@
 //   rada|úroveň|Seřaď od …|podle čeho|první=popisek|druhá=popisek|třetí=popisek|čtvrtá=popisek   (Jméno@Položka=popisek)
 //   druh|úroveň|otázka|správná|špatná|špatná|špatná|vysvětlení|položka|nápověda      ručně psaná otázka, druhy viz KINDS
 // Úroveň 1 = ví skoro každý, 2 = těžší. U položek z dat platí úroveň ze seznamu denni-zname.js, jinou určí „1:“ nebo „2:“ před názvem.
-// Položka ručně psané otázky = čeho se týká (článek, statistiky, odkaz), „+“ za názvem = její fotka je u otázky hned vidět, „-“ = žádná taková položka v datech není.
+// Položka ručně psané otázky = čeho se týká (článek, statistiky, odkaz), „-“ = žádná taková položka v datech není.
 // Stejný název ve více kategoriích: kategorie/Název. Spuštění: node scripts/build-vikend.js [--kontrola]
 'use strict';
 const fs = require('node:fs');
@@ -96,14 +96,13 @@ const build = (topic) => {
         if (!/[?.]$/.test(title)) fail(line, 'otázka nekončí otazníkem ani tečkou');
         const labels = cells.slice(3, 7).map(cell => clean(cell, line, 'možnost', LIMITS.choice));
         if (new Set(labels.map(fold)).size !== 4) fail(line, 'možnosti nejsou čtyři různé');
-        const photo = cells[8].endsWith('+');
-        const item = cells[8] === '-' ? null : find(photo ? cells[8].slice(0, -1).trim() : cells[8], line);
+        const item = cells[8] === '-' ? null : find(cells[8], line);
         const ids = labels.map(label => { const other = find(label, line, true); return other ? other.q : ''; });
         const why = clean(cells[7], line, 'vysvětlení', LIMITS.text);
         const hint = clean(cells[9], line, 'nápověda', LIMITS.hint);
         if (!/[.!?“]$/.test(why) || !/[.!?“]$/.test(hint)) fail(line, 'vysvětlení i nápověda končí tečkou');
         if (fold(labels[0]).length > 3 && ` ${fold(title)} ${fold(hint)} `.includes(` ${fold(labels[0])} `)) fail(line, `odpověď „${labels[0]}“ je v otázce nebo v nápovědě`);
-        current.otazky.push({ i: hash(title), k: kind, l: Number(level), t: title, o: labels, ...(ids.some(Boolean) ? { c: ids } : {}), v: why, q: item ? item.q : '', ...(photo ? { f: 1 } : {}), n: hint });
+        current.otazky.push({ i: hash(title), k: kind, l: Number(level), t: title, o: labels, ...(ids.some(Boolean) ? { c: ids } : {}), v: why, q: item ? item.q : '', n: hint });
     });
     for (const { key } of Vyber.OKRUHY[topic]) if (!okruhy[key]) missing.push(`${topic}/${key}`);
     const ids = Object.values(okruhy).flatMap(okruh => okruh.otazky.map(row => row.i));
