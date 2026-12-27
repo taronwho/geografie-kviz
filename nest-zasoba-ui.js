@@ -9,7 +9,7 @@
     const api = factory(root);
     if (typeof module === 'object' && module.exports) module.exports = api;
     else root.MudrlantNestZasobaUi = api;
-})(typeof self !== 'undefined' ? self : this, () => {
+})(typeof self !== 'undefined' ? self : this, (root) => {
     'use strict';
     // Druh věci (štítek v okně věci) podle ITEMS[id].tier
     const TIER_LABEL = { basic: 'Běžná věc', lek: 'Lék', better: 'Vzácná věc', vybava: 'Výbava', deco: 'Výzdoba', mat: 'Materiál na stavbu' };
@@ -25,8 +25,8 @@
         const rank = (id) => GROUPS.findIndex(test => test(Nest.ITEMS[id])) * 1000 + all.indexOf(id);
         return [...ids].sort((a, b) => rank(a) - rank(b));
     };
-    // Kolik věcí je v Zásobě na jedné stránce (4 sloupce × 5 řad, vejde se bez posouvání)
-    const PAGE = 20;
+    // Kolik věcí je v Zásobě na jedné stránce: 4 sloupce, na nízkém displeji 4 řady, jinak 5 (vejde se bez posouvání)
+    const pageSize = (height) => 4 * (height && height < 700 ? 4 : 5);
     // K čemu věc je (okno věci v zásobě i potvrzení nákupu v Tržnici): popis z ITEMS.note, u léku podle čeho se nemoc pozná,
     // potřeba, kterou splní (s peříčkem navíc), věc jen pro některé druhy a kam jde ozdoba
     const purpose = (Nest, id) => {
@@ -84,7 +84,8 @@
             const state = load();
             const bal = Nest.balance(state);
             const ids = sortIds(Nest, Object.keys(bal.items).filter(id => bal.items[id] > 0 && Nest.ITEMS[id]));
-            const pages = Math.max(1, Math.ceil(ids.length / PAGE));
+            const size = pageSize((root && root.innerHeight) || 0);
+            const pages = Math.max(1, Math.ceil(ids.length / size));
             page = Math.min(page, pages - 1);
             const arrow = (to, icon, label) => `<button type="button" data-zasoba-page="${to}" ${to >= 0 && to < pages ? '' : 'disabled'} aria-label="${label}" class="hn-disc flex h-9 w-9 items-center justify-center rounded-full disabled:opacity-40"><i data-lucide="${icon}" class="h-5 w-5"></i></button>`;
             const pager = pages > 1 ? `<div data-zasoba-pager class="flex items-center justify-center gap-2">${arrow(page - 1, 'chevron-left', 'Předchozí stránka')}<span class="hn-ink-2 min-w-[3.5rem] text-center text-[12px] font-black tabular-nums">${page + 1} / ${pages}</span>${arrow(page + 1, 'chevron-right', 'Další stránka')}</div>` : '';
@@ -93,17 +94,16 @@
             const vitrina = ctx.openVitrina ? `<button type="button" data-zasoba-vitrina class="hn-panel flex min-h-[2.75rem] w-full items-center gap-2.5 rounded-2xl px-2.5 py-1 text-left">${img(ctx.VITRINA_ART, 'h-9 w-9 shrink-0 object-contain')}<span class="min-w-0 flex-1"><span class="hn-ink block text-[13.5px] font-black leading-tight">Vitrína nálezů</span><span class="hn-ink-2 block text-[11px] font-semibold leading-snug">${finds ? `Máš v ní ${plural(finds, 'nález', 'nálezy', 'nálezů')}` : 'Co ti tvorové sami přinesou'}</span></span><i data-lucide="chevron-right" class="hn-ink-2 h-4 w-4 shrink-0"></i></button>` : '';
             const tile = (id) => {
                 const item = Nest.ITEMS[id];
-                return `<button type="button" data-zasoba-item="${id}" aria-label="${esc(`${item.name}, ${bal.items[id]}×. K čemu to je`)}" class="hn-panel${item.tier === 'better' ? ' hn-rare' : ''} relative flex min-w-0 flex-col items-center gap-0.5 rounded-xl px-1 py-1.5 text-center">
-                    ${img(Nest.itemArt(id), 'h-9 w-9 object-contain')}
+                return `<button type="button" data-zasoba-item="${id}" aria-label="${esc(`${item.name}, ${bal.items[id]}×. K čemu to je`)}" class="hn-panel${item.tier === 'better' ? ' hn-rare' : ''} relative flex min-w-0 flex-col items-center gap-0.5 rounded-xl px-1 py-1 text-center">
+                    <span class="relative shrink-0">${img(Nest.itemArt(id), 'h-8 w-8 object-contain')}<span class="hn-badge absolute -bottom-1 -right-1.5 min-w-[1.15rem] rounded-full px-1 text-center text-[9px] font-black leading-[1.15rem] tabular-nums">${bal.items[id] > 99 ? '99+' : bal.items[id]}</span></span>
                     <span class="hn-ink block w-full hyphens-auto wrap-anywhere text-[10.5px] font-black leading-tight" lang="cs">${esc(item.name)}</span>
-                    <span class="hn-ink-2 text-[10.5px] font-bold tabular-nums">${bal.items[id]}×</span>
                 </button>`;
             };
             dialog('Zásoba', `
                 <div data-zasoba class="flex flex-col gap-2">
                     ${vitrina}
-                    ${ids.length ? `<div class="grid grid-cols-4 gap-1.5">${ids.slice(page * PAGE, (page + 1) * PAGE).map(tile).join('')}</div>${pager}` : '<p class="px-1 text-[13px] font-semibold text-slate-600 dark:text-slate-300">Zásoba je prázdná. Věci dostaneš za Kvíz dne, Dnešní otázky, Řetězovku, Tajemnou otázku, Minihry dne a trénink.</p>'}
-                    <p data-items-how class="px-1 text-[11.5px] font-semibold leading-snug text-slate-500 dark:text-slate-400">Klepni na věc a uvidíš, k čemu je. Věci se používají v záložkách pod obrázkem: vyber záložku a věc přetáhni na tvora, nebo na ni klepni. Běžných věcí uschováš nejvýš ${Nest.COMMON_CAP}, co je navíc, promění se v peříčka. Vzácné věci (zlatý rámeček) přicházejí zhruba jednou za týden, některé koupíš i v Tržnici.</p>
+                    ${ids.length ? `<div class="grid grid-cols-4 gap-1.5">${ids.slice(page * size, (page + 1) * size).map(tile).join('')}</div>${pager}` : '<p class="px-1 text-[13px] font-semibold text-slate-600 dark:text-slate-300">Zásoba je prázdná. Věci dostaneš za Kvíz dne, Dnešní otázky, Řetězovku, Tajemnou otázku, Minihry dne a trénink.</p>'}
+                    <p data-items-how class="px-1 text-[11.5px] font-semibold leading-snug text-slate-500 dark:text-slate-400">Klepni na věc a uvidíš, k čemu je. Věci se používají v záložkách pod obrázkem. Běžných uschováš nejvýš ${Nest.COMMON_CAP}, další se promění v peříčka.</p>
                 </div>`, (event) => {
                 const button = event.target.closest('[data-zasoba-item]');
                 const turn = event.target.closest('[data-zasoba-page]');
@@ -149,5 +149,5 @@
         };
         return { openItem, openItems };
     };
-    return { PAGE, TIER_LABEL, create, detail, givesOf, purpose, sortIds, tabOf };
+    return { TIER_LABEL, create, detail, givesOf, pageSize, purpose, sortIds, tabOf };
 });

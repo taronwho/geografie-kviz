@@ -26,7 +26,7 @@ Dosavadní oblíbené věci (`FAVS`) se nemění nikomu. U 34 druhů, kde to sed
 
 ### Zásoba a odměny
 
-- **Strop běžných věcí je 90** (dřív 60), protože běžných druhů je 58 místo 34. Zásoba ve Víc je seřazená podle skupin a po 20 věcech na stránce.
+- **Strop běžných věcí je 90** (dřív 60), protože běžných druhů je 58 místo 34. Zásoba ve Víc je seřazená podle skupin a má stránky: na nízkém displeji 16 věcí, jinak 20, ať se okno vejde bez posouvání.
 - **Odměny za hry jsou pestřejší, ne větší.** Zásobníky mají stejný poměr skupin (jídlo 6 : koupání 3 : hračky 3 : spaní 2) a průměrná cena věci zůstala do 8 % (hlídá test). Šance na vzácné věci se nezměnila a Bylinka v odměnách není. Dá se jen koupit, dostat od Mudrlanta nebo vyměnit.
 - První uspání za den vezme kteroukoli věc na spaní, ne jen lampičku a polštářek.
 
