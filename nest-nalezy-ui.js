@@ -12,7 +12,7 @@
     const DELAY = 2200;     // až po animaci péče a přeletu peříček
     const TRIES = 600;      // jiné okno: počkat, až ho hráč zavře (asi 3 minuty)
 
-    const ART = 'icons/hnizdo/vitrina.webp';
+    const ART = 'icons/hnizdo/predmet-vitrina.webp';
     // „3 nálezy“, prázdná vitrína ''
     const countText = (n, plural) => (n ? plural(n, 'nález', 'nálezy', 'nálezů') : '');
     // Věta pod vitrínou

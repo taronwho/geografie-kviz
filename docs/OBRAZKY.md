@@ -131,3 +131,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [122. Hnízdo – ikonky záložek péče přes Gemini (č. 4998)](obrazky/122-ikonky-zalozek.md)
 - [123. Ceny obrázků v ElevenLabs a jak vydržet s kredity co nejdéle, bez generování](obrazky/123-elevenlabs-ceny.md)
 - [124. Božská vejce: seznam obrázků a hotové prompty, nic negenerováno](obrazky/124-bozska-vejce-prompty.md)
+- [125. Hnízdo – nové předměty, nálezy do vitríny a výzdoba: tři archy a hotové prompty, nic negenerováno](obrazky/125-nove-predmety.md)

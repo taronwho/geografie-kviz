@@ -36,7 +36,7 @@
     const NALEZ_FIRST = 3;
 
     const create = ({ addDays, ART, ensureSeed, has, hash, HOMES, ID, isDay, isObject, rand, SPECIES }) => {
-        const nalezArt = (id) => `${ART}/nalez-${id}.webp`;
+        const nalezArt = (id) => `${ART}/predmet-nalez-${id}.webp`;
         const read = (state) => (state && state.nl) || { f: {}, d: [] };
         const lastOf = (f) => Object.values(f).reduce((last, one) => (one.d > last ? one.d : last), '');
         // Uložit v pevném pořadí (dvě zařízení mají po sloučení stejný zápis); dny péče jen po posledním nálezu
