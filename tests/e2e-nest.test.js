@@ -1871,7 +1871,9 @@ test('Hnízdo: věci z inventáře přetažením, stránky lesa, hýlek, pohrát
     t.after(async () => { await browser.close(); server.close(); });
     const open = opener(browser, origin);
     const openSick = async (opts = {}) => {
-        const page = await open({ entries: withNest(sickSeed(opts.items)), ...opts });
+        const state = sickSeed(opts.items);
+        if (opts.uklid) state.c['e-prvni'].done.uklid = opts.uklid;
+        const page = await open({ entries: withNest(state), ...opts });
         await page.tab.click('#nest-row');
         await page.tab.waitForSelector('#dialog-overlay');
         await closeDialog(page.tab);
@@ -2165,7 +2167,7 @@ test('Hnízdo: věci z inventáře přetažením, stránky lesa, hýlek, pohrát
         assert.equal(await tab.$('#dialog-overlay'), null, 'žádné okno o nemoci');
         assert.equal(await tab.$('[data-nest-sick]'), null, 'vejce nemá rýmu');
         assert.equal(await tab.$('[data-action="nest-tab"][data-tab="leky"]'), null, 'vejce nemá záložku Léky');
-        assert.ok(await tab.$('[data-action="nest-tab"][data-tab="posily"]'), 'posilovače zůstanou');
+        assert.equal(await tab.$('[data-action="nest-tab"][data-tab="posily"]'), null, 'bez teplého kamene není ani záložka Posílit');
         assert.match(await tab.textContent('[data-nest-warning]'), /Vejce dlouho nikdo nezahřál/);
         await assertFits(tab, 'Vejce bez tepla');
         assert.deepEqual(problems, []);
@@ -2629,7 +2631,7 @@ test('Hnízdo: věci z inventáře přetažením, stránky lesa, hýlek, pohrát
     // Inventář s léky (nemoc) se vejde bez posouvání, scéna zůstane velká, záložky ani karty nic neuříznou (světlý i tmavý režim)
     for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 360, height: 640 }, 'dark'], [{ width: 390, height: 780 }, 'light'], [{ width: 390, height: 780 }, 'dark']]) {
         await t.test(`inventář se vejde: ${viewport.width}×${viewport.height} ${colorScheme}`, async () => {
-            const { context, tab, problems } = await openSick({ viewport, colorScheme, items: { 'bylinkovy-caj': 1, lekarnicka: 1, 'caj-s-medem': 2, decka: 1, 'pomocnik-babicka-sova': 1, vitaminy: 1 } });
+            const { context, tab, problems } = await openSick({ viewport, colorScheme, uklid: ago(5), items: { 'bylinkovy-caj': 1, lekarnicka: 1, 'caj-s-medem': 2, decka: 1, 'pomocnik-babicka-sova': 1, vitaminy: 1 } });
             for (const id of ['leky', 'hlad', 'uklid', 'uceni', 'hlidani', 'posily']) {
                 if (id !== 'leky') await pickTab(tab, id);
                 await assertFits(tab, `Hnízdo, záložka ${id} ${viewport.width} ${colorScheme}`);
