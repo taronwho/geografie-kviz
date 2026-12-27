@@ -52,7 +52,7 @@ const opener = (browser, origin) => async ({ viewport = { width: 360, height: 64
     });
     await context.route('**/*', route => {
         const url = new URL(route.request().url());
-        if (url.origin === origin) return block.some(name => url.pathname === `/${name}`) ? route.abort() : route.fallback();
+        if (url.origin === origin) return block.some(name => url.pathname === `/${name}`) ? route.fulfill({ contentType: 'text/javascript', body: '' }) : route.fallback();
         if (url.hostname === 'cs.wikipedia.org') return route.fulfill({ json: { query: { pages: { 7: { pageid: 7, title: 'Zkouška', extract: 'Krátký popis položky pro zkoušku, dost dlouhý na to, aby ho aplikace vzala jako úvod článku z Wikipedie.' } } } } });
         if (/\.(png|jpe?g|webp)$/.test(url.pathname) || url.hostname === 'upload.wikimedia.org') return route.fulfill({ contentType: 'image/png', body: PNG });
         return route.abort();

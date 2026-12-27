@@ -573,7 +573,15 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             assert.equal(await slotValue(tab, 'dk'), '');
             await openSlot(tab, 'dk');
             assert.deepEqual(await optionsOf(tab), ['', ...Nest.Cards.TIERS.flatMap(tier => Nest.Cards.stylesIn(tier.id))]);
-            await tab.waitForSelector('#dialog-overlay [data-mudr-opt="les"] [data-kn-drawn="1"], #dialog-overlay [data-mudr-opt] [data-kn-drawn="1"]', { timeout: 20000 });
+            // Dlaždice jsou hotové ukázky (oddíl 144): všechny hned, nic se nekreslí, obrázky stylů na dohled se načtou do chvíle
+            const samples = () => tab.$$eval('#dialog-overlay [data-mudr-opt] [data-ukazka]', els => els.length);
+            assert.equal(await samples(), Nest.Cards.STYLE_IDS.length);
+            assert.equal(await tab.$$eval('#dialog-overlay [data-mudr-opt] [data-kn-thumb]', els => els.length), 0, 'v mřížce se žádná karta nekreslí');
+            await tab.waitForFunction(() => {
+                const box = document.querySelector('#dialog-overlay [data-mudr-pick] [data-burza-scroll]').getBoundingClientRect();
+                const seen = [...document.querySelectorAll('#dialog-overlay [data-ukazka] img')].filter(el => { const r = el.getBoundingClientRect(); return r.width && r.bottom > box.top && r.top < box.bottom; });
+                return seen.length >= 3 && seen.every(el => el.complete && el.naturalWidth === 200);
+            }, null, { timeout: 5000 });
             await assertFits(tab, `${label}: výběr karty v dospělosti`);
             await shot(tab, `vyber-karta-dospelost-${sfx}`);
             await tab.click('#dialog-overlay [data-mudr-opt="zlato"]');
