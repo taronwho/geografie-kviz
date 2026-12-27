@@ -71,6 +71,8 @@
     const NeporadekUi = typeof module === 'object' && module.exports ? require('./nest-neporadek-ui.js') : root.MudrlantNestNeporadekUi;
     // Záložky péče nahoře a dole pod scénou (nest-zalozky-ui.js, docs/sovicka/131-zalozky-pece.md)
     const ZalozkyUi = typeof module === 'object' && module.exports ? require('./nest-zalozky-ui.js') : root.MudrlantNestZalozkyUi;
+    // Ukazatele potřeb, které ubývají podle hodin (nest-ukazatele-ui.js, docs/sovicka/132-ukazatele-potreb.md)
+    const UkazateleUi = typeof module === 'object' && module.exports ? require('./nest-ukazatele-ui.js') : root.MudrlantNestUkazateleUi;
     // Vývojář (nástroje na zkoušku; nest-dev-ui.js)
     const DevUi = typeof module === 'object' && module.exports ? require('./nest-dev-ui.js') : root.MudrlantNestDevUi;
     // Od Mudrlanta (dárky a nabídky na burze od správce, jen dev_admins; nest-mudrlant-ui.js)
@@ -535,7 +537,7 @@
         let invTab = '';
         let invOf = '';
         let dropIn = false; // vejce právě přišlo do hnízda (spadne do mechu)
-        const levels = {}; // poslední ukázané hodnoty ukazatelů potřeb (plní se plynule od nich)
+        const levels = {}; // naposledy ukázané hladiny ukazatelů potřeb, tvor|potřeba (klesají a stoupají od nich, nest-ukazatele-ui.js)
         const now = () => (deps.now ? deps.now() : Date.now());
         // Proměna do další fáze, která právě běží (oddíl 26): { skip }; nové vykreslení ji dokončí
         let morph = null;
@@ -726,7 +728,11 @@
         const burzaChip = () => (tradeApi() ? `<button type="button" data-action="nest-burza" data-nest-burza-chip aria-label="Burza: nabídky, dražby, výměny a dárky" title="Burza" class="${CHIP} !px-1.5">${img(BurzaUi.IMG.buy, 'h-8 w-8 object-contain')}</button>` : '');
         const featherChip = (state, action = 'nest-market') => `<button type="button" data-action="${action}" data-nest-feathers aria-label="Peříčka: ${Nest.balance(state).feathers}. Otevřít Tržnici" class="${CHIP}">${feather('h-6 w-6 -my-1')}<span class="tabular-nums">${Nest.balance(state).feathers}</span></button>`;
         const progressBar = (pct, cls = 'hn-fill-honey') => `<span class="hn-track block h-1.5 min-w-0 flex-1 overflow-hidden rounded-full" aria-hidden="true"><span class="block h-full w-0 rounded-full ${cls}" data-progress="${Math.max(0, Math.min(100, pct))}"></span></span>`;
-        const fills = (scope) => scope.querySelectorAll('[data-fill]').forEach(el => { el.style.setProperty('--p', Number(el.dataset.fill) / 100); el.style.setProperty('--p0', Number(el.dataset.fillFrom) / 100); });
+        const fills = (scope) => {
+            const list = scope.querySelectorAll('[data-fill]');
+            list.forEach(el => { el.style.setProperty('--p', Number(el.dataset.fill) / 100); el.style.setProperty('--p0', Number(el.dataset.fillFrom) / 100); });
+            if (list.length) ukazatele.keep();
+        };
         // Proměna do další fáze (oddíl 26): stará podoba ve scéně, pak světlo a jiskry, pak nová podoba s hláškou. Hned se zapíše, že
         // ji hráč viděl (Nest.markGrown), ať se nezopakuje; okno dospělosti a odhalení karty počkají, až proměna skončí (nebo ji hráč
         // přeskočí klepnutím).
@@ -796,7 +802,7 @@
             drawn = { day: today(), state: JSON.stringify(load()) };
             wrap.querySelectorAll('[data-progress]').forEach(bar => { bar.style.width = `${bar.dataset.progress}%`; });
             wrap.querySelectorAll('[data-scale]').forEach(el => { el.style.setProperty('--hn-scale', el.dataset.scale); });
-            // Ukazatele potřeb se plynule naplní od poslední ukázané hodnoty (transform: scaleX, src/input.css .hn-fill)
+            // Ukazatele potřeb klesnou nebo se doplní od naposledy ukázané hladiny (nest-ukazatele-ui.js, src/input.css .hn-tank)
             fills(wrap);
             deps.renderIcons(deps.appContent);
             tint(deps.appContent);
@@ -1015,13 +1021,6 @@
         };
         // ----- Inventář pod scénou (SHELVES): řádek „Co dnes potřebuje“ se záložkami a pod ním velké karty věcí vybrané záložky.
         // Kartu jde přetáhnout na tvora (careDrag níže: stejné zvednutí, let do tvora, minutí → návrat), klepnutí funguje jako záloha.
-        // Ukazatel potřeby: mech (dost), med, jantar, šípek (málo); plní se plynule od poslední ukázané hodnoty (levels)
-        const needBar = (need) => {
-            const tone = need.level >= 75 ? 'hn-fill-moss' : need.level >= 50 ? 'hn-fill-honey' : need.level >= 25 ? 'hn-fill-amber' : 'hn-fill-berry';
-            const from = levels[need.id];
-            levels[need.id] = need.level;
-            return `<span class="hn-track block h-1.5 w-full overflow-hidden rounded-full" aria-hidden="true"><span class="hn-fill block h-full w-full origin-left rounded-full ${tone}" data-fill="${need.level}" data-fill-from="${from === undefined ? 0 : from}"></span></span>`;
-        };
         // Záložky pro tvora (nest-zalozky-ui.js): nahoře potřeby z dnešního seznamu (vejce jen Zahřát) a při nemoci Léky, dole potřeby
         // navíc, hlídání a posilovače, které hráč má
         const invTabs = (v, state) => {
@@ -1189,7 +1188,27 @@
                 <button type="button" data-action="nest-market" data-tab="zbozi" aria-label="Tržnice" class="${BTN_SOFT} !min-h-[2.75rem] w-11 shrink-0 !px-0">${img(`${ART}/ikona-trznice.webp`, 'h-7 w-7 object-contain')}</button>
             </div>`;
         };
-        const zalozky = ZalozkyUi.create({ Nest, ART, esc, glue, plural, needBar, REPEAT_DONE, justDone: () => justDone });
+        // Ukazatele potřeb (nest-ukazatele-ui.js): hladina podle hodin od péče, po návratu klesá od naposledy ukázané
+        const ukazatele = UkazateleUi.create({
+            today, nowMs: now, levels, hour: () => pragueHour(new Date(now())),
+            store: { get: () => localStorage.getItem(UkazateleUi.KEY), set: (text) => localStorage.setItem(UkazateleUi.KEY, text) }
+        });
+        const needFills = (v, tabs) => {
+            const shown = ukazatele.fill(v.id, v.list.needs, v.c.done);
+            return tabs.map(tab => (tab.need ? { ...tab, need: shown.find(need => need.id === tab.need.id) } : tab));
+        };
+        // Znovu pohráno nebo uspáno (obrazovka se nepřekresluje): nádoba se jen doplní
+        const refillNeed = (id, need) => {
+            const old = deps.appContent.querySelector(`[data-nest-inv] [data-need="${need}"] .hn-tank`);
+            const v = Nest.creatureView(load(), id, today());
+            const own = v && v.list.needs.find(one => one.id === need);
+            if (!old || !own) return;
+            ukazatele.refill(id, need);
+            const tile = old.parentElement;
+            old.outerHTML = ukazatele.tank(ukazatele.fill(id, [own], v.c.done)[0]);
+            fills(tile);
+        };
+        const zalozky = ZalozkyUi.create({ Nest, ART, esc, glue, plural, needBar: ukazatele.tank, REPEAT_DONE, justDone: () => justDone });
         // Vpravo v nadpisu: vše hotovo, nováčkovi Táhni na mládě (do prvního přetažení, Nest.dragHintFor), jinak co dnes poroste
         const invSide = (state, v, allDone, whom) => {
             if (allDone) return '<span class="hn-moss-text ml-auto normal-case tracking-normal">Na dnes je vše hotovo</span>';
@@ -1199,7 +1218,7 @@
             return grows ? `<span data-nest-grows class="${cls}">${esc(grows)}</span>` : '';
         };
         const invHtml = (state, v) => {
-            const tabs = invTabs(v, state);
+            const tabs = needFills(v, invTabs(v, state));
             const sel = pickTab(v, tabs);
             const whom = cureTarget(v.c);
             const list = v.list;
@@ -1426,7 +1445,7 @@
         const pece = PeceUi.create({
             adultWord, ART, BTN, BTN_SOFT, calm, cap, CARE_FX, deps, dialog, domovNews: (...args) => domovy.news(...args), duelNews: (...args) => duelOdmeny.news(...args), esc, EXTRA_FX, feather, fem, here, hereId, img, kindWord,
             load, neporadek, Nest, now, openSit, plural, root, save, Skills, sound, TalentUi, thumb, toast, today, useBoost, say: bublina.say,
-            open: (...args) => open(...args), openReveal: (...args) => openReveal(...args), render: (...args) => render(...args), revealCards: (...args) => revealCards(...args),
+            open: (...args) => open(...args), openReveal: (...args) => openReveal(...args), refillNeed, render: (...args) => render(...args), revealCards: (...args) => revealCards(...args),
             get busy() { return busy; }, set busy(value) { busy = value; }, get dropIn() { return dropIn; }, set dropIn(value) { dropIn = value; },
             get foundWait() { return foundWait; }, set foundWait(value) { foundWait = value; },
             get invTab() { return invTab; }, set invTab(value) { invTab = value; },

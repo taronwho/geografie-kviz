@@ -18,7 +18,7 @@
     const create = (ctx) => {
         const {
             adultWord, ART, BTN, BTN_SOFT, calm, cap, CARE_FX, deps, dialog, esc, EXTRA_FX, feather, fem, here, hereId, img, kindWord,
-            load, neporadek, Nest, now, openSit, plural, root, save, say, Skills, sound, TalentUi, thumb, toast, today, useBoost, open, openReveal, render, revealCards
+            load, neporadek, Nest, now, openSit, plural, root, save, say, Skills, sound, TalentUi, thumb, toast, today, useBoost, open, openReveal, refillNeed, render, revealCards
         } = ctx;
         // Barva se ustálila (dospělý super vzácný tvor): věta do okna Dospělost
         const colorNews = (c) => {
@@ -164,6 +164,7 @@
                 // do dne se zapíše hraní (Hravost) či uspání (Pouto) pro radost (oddíl 23)
                 const noted = Nest.note(before, need === 'nalada' ? 'znovu' : 'spanek', { today: today() });
                 if (noted.changed) save(noted.state);
+                refillNeed(hereId(before), need);
                 sound(CARE_FX[need] === 'play' && !itemId ? 'nestPet' : 'nest');
                 react(CARE_FX[need] === 'play' && !itemId ? 'pet' : CARE_FX[need] || 'pet', itemId);
                 return;

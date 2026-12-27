@@ -108,6 +108,9 @@ const BURZA = {
     'burza-cena': { w: 96, alpha: true, max: 8 }, 'burza-pecet': { w: 160, alpha: true, max: 12 }
 };
 
+// Malované ikonky záložek péče (docs/obrazky/122-ikonky-zalozek.md): vystřižené z archu branding/hnizdo/zalozky-arch.jpg skriptem
+// scripts/hnizdo-zalozky.py, 128 × 128, průhledné; bere je nest-zalozky-ui.js
+const ZALOZKY = ['hlad', 'cistota', 'nalada', 'odpocinek', 'voda', 'olej', 'leky', 'uklid', 'uceni', 'teplo', 'zima', 'domov', 'hlidani', 'posily'].map(id => `zalozka-${id}`);
 // Obaly dárků od Mudrlanta podle příležitosti (docs/OBRAZKY.md oddíl 70, bez zdroje v branding/hnizdo): stejná krabička, 384 × 384,
 // průhledné; jen u dárku, ne v předběžné mezipaměti
 const OBALY = ['mudrlant', 'vanoce', 'novy-rok', 'velikonoce', 'valentyn', 'narozeniny', 'leto', 'slavnostni'].map(id => `darek-${id}`);
@@ -139,9 +142,17 @@ test('každý obrázek z branding/hnizdo má WebP v icons/hnizdo', () => {
     for (const id of Object.keys(Nest.SUPER_EGGS).filter(egg => Nest.SUPER_EGGS[egg].stand)) assert.ok(OWN_EGGS.includes(Nest.SUPER_EGGS[id].stand), `${id}: zástupné vejce má obrázky`);
     assert.deepEqual(WINGLESS, ['axolotl', 'beruska', 'chameleon', 'chobotnice', 'emu', 'golias', 'jednorozec', 'jesterka', 'jezura', 'kareta', 'kivi', 'krtnik', 'lochneska', 'naga', 'ptakopysk', 'raptor', 'robot', 'rohac', 'rumenice', 'salamandra', 'snek', 'svetluska', 'tarantule', 'tesarik', 'uzovka', 'varan', 'zelvicka']);
     // Nic navíc (staré názvy po přejmenování)
-    const known = new Set([...expected, ...THEMED_SHELLS, ...MASKS, ...COATS, ...LAYERS, ...SCENES, ...WING_SCENES, ...LEGS, ...WINKS, ...MOUTHS, ...FRONTS, ...DOMOV_BGS, ...DOMOV_FRONTS, ...PLAYER, ...Object.keys(BOOK), ...Object.keys(ATLAS), ...Object.keys(BURZA), ...OBALY]);
+    const known = new Set([...expected, ...THEMED_SHELLS, ...MASKS, ...COATS, ...LAYERS, ...SCENES, ...WING_SCENES, ...LEGS, ...WINKS, ...MOUTHS, ...FRONTS, ...DOMOV_BGS, ...DOMOV_FRONTS, ...PLAYER, ...Object.keys(BOOK), ...Object.keys(ATLAS), ...Object.keys(BURZA), ...ZALOZKY, ...OBALY]);
     // Nic navíc (staré názvy po přejmenování); barevné varianty tvorů jsou ve složce barvy (scripts/hnizdo-barvy.py, tests/nest-barvy.test.js)
     for (const file of fs.readdirSync(OUT)) if (file !== 'barvy') assert.ok(known.has(file.replace(/\.webp$/, '')), `nečekaný soubor icons/hnizdo/${file}`);
+});
+
+test('ikonky záložek péče jsou 128 × 128, průhledné a malé', () => {
+    for (const name of ZALOZKY) {
+        const info = webp(name);
+        assert.deepEqual(info.size, [128, 128], `${name}: ${info.size}`);
+        assert.ok(info.alpha && info.bytes < 12000, `${name}: ${info.bytes} B`);
+    }
 });
 
 test('sovy, vejce, praskliny a skořápky mají stejný rám 512 × 512 a průhlednost', () => {

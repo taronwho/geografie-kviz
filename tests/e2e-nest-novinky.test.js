@@ -47,8 +47,8 @@ const seeded = ({ day = AUTUMN, sp = 'tucnak', items = {}, feathers = 200, v = N
     };
 };
 
-const opener = (browser, origin) => async ({ state, day = AUTUMN, viewport = { width: 360, height: 640 }, colorScheme = 'light', art = false, share = '', screen = 'nest' } = {}) => {
-    const context = await browser.newContext({ serviceWorkers: 'block', viewport, colorScheme, reducedMotion: 'reduce', acceptDownloads: true });
+const opener = (browser, origin) => async ({ state, day = AUTUMN, viewport = { width: 360, height: 640 }, colorScheme = 'light', art = false, share = '', screen = 'nest', reducedMotion = 'reduce' } = {}) => {
+    const context = await browser.newContext({ serviceWorkers: 'block', viewport, colorScheme, reducedMotion, acceptDownloads: true });
     await context.addInitScript(({ entries, share }) => {
         window.MUDRLANT_NUMERIC_RATE = 0;
         // Systémové sdílení: 'files' = umí sdílet soubor (zaznamená, co dostalo), jinak ho prohlížeč nemá (stažení)
@@ -487,6 +487,35 @@ test('Hnízdo oddíl 22: Navíc, oblíbené jídlo, učení, úklid, zima, výzd
                 await run.context.close();
             }
         }
+    });
+
+    await t.test('potřeby ubývají: po návratu hladina klesne od naposledy viděné, po péči stoupne, přepnutí záložky nic nepřehraje (oddíl 132)', async () => {
+        const { context, tab, problems } = await open({ state: seeded({ items: { brouci: 2, klubicko: 1 } }), reducedMotion: 'no-preference' });
+        const tanks = () => tab.$$eval('[data-nest-inv] .hn-itab[data-need]', els => Object.fromEntries(els.map(el => { const t = el.querySelector('.hn-tank'); return [el.dataset.need, { p: Number(t.dataset.fill), from: Number(t.dataset.fillFrom), down: t.classList.contains('hn-tank-down'), up: t.classList.contains('hn-tank-up') }]; })));
+        const first = await tanks();
+        assert.ok(Object.values(first).every(x => x.p < 100 || !x.down), JSON.stringify(first));
+        const saved = await tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.nestUkazatele')));
+        assert.ok(Object.values(saved)[0].hlad.l === first.hlad.p, JSON.stringify(saved));
+        // Přepnutí záložky: hladiny stojí
+        await tab.click('[data-action="nest-tab"][data-tab="cistota"]');
+        assert.ok(Object.values(await tanks()).every(x => x.p === x.from && !x.down && !x.up), 'přepnutí záložky');
+        // Nakrmit: hladina stoupne z předchozí na plnou
+        await tab.click('[data-action="nest-tab"][data-tab="hlad"]');
+        await tab.click('[data-nest-cards] [data-item="brouci"]');
+        await tab.waitForSelector('[data-need="hlad"][data-done="1"] .hn-tank-up');
+        const fed = await tanks();
+        assert.deepEqual([fed.hlad.p, fed.hlad.from], [100, first.hlad.p]);
+        // Poslední viděná hladina byla vyšší: po návratu klesne
+        await tab.evaluate(() => { const key = 'mudrlant.nestUkazatele'; const data = JSON.parse(localStorage.getItem(key)); for (const one of Object.values(data)) one.voda.l = 97; localStorage.setItem(key, JSON.stringify(data)); });
+        await tab.reload();
+        await tab.waitForSelector('#nest-row');
+        await tab.click('#nest-row');
+        await tab.waitForSelector('[data-need="voda"] .hn-tank-down');
+        assert.equal((await tanks()).voda.from, 97);
+        const anim = await tab.$eval('[data-need="voda"] .hn-tank-fill', el => getComputedStyle(el).animationName);
+        assert.equal(anim, 'hnTankDown');
+        assert.deepEqual(problems, []);
+        await context.close();
     });
 
     await t.test('telefon: Hnízdo se spodními záložkami, Výzdoba a Fotka se vejdou na 360×640 i 390×780, světle i tmavě', async () => {
