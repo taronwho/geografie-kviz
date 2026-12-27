@@ -140,7 +140,7 @@ test('Hnízdo oddíl 135: výchova', { skip: !chromium && 'Playwright není nain
             await shot(tab, `jidlo-${sfx}`);
             // Poprvé věta Mudrlanta místo štítku, zapíše se jednou
             await tab.click('.hn-card[data-item="maso"]');
-            await waitBubble(tab, /Jídlo posiluje útok, nebo výdrž\./);
+            await waitBubble(tab, /Jídlo posiluje útok, nebo výdrž do Karetního duelu\./);
             const fed = await nestOf(tab);
             assert.match(fed.c.tvor.vc[DAY], /^a/);
             assert.equal(fed.nap.vychova, DAY);
@@ -154,7 +154,7 @@ test('Hnízdo oddíl 135: výchova', { skip: !chromium && 'Playwright není nain
             await assertGood(tab, `${label}: O tvorovi`);
             await shot(tab, `profil-o-${sfx}`);
             if (height > 770) {
-                assert.equal(await read(tab, `${DLG} [data-profile-vychova]`), 'Výchova Zatím útok a Lov');
+                assert.equal(await read(tab, `${DLG} [data-profile-vychova]`), 'Výchova do duelu Zatím vede útok a Lov');
                 await tab.click(`${DLG} [data-profile-vychova="duel"]`);
             } else {
                 assert.equal(await tab.isVisible(`${DLG} [data-profile-vychova]`), false);
@@ -163,8 +163,9 @@ test('Hnízdo oddíl 135: výchova', { skip: !chromium && 'Playwright není nain
             assert.equal(await tab.$(`${DLG} [data-duel-dot]`), null, 'mládě na volbu nečeká');
             await tab.waitForSelector(`${DLG} [data-nest-profile="tvor"][data-tab="d"] [data-vychova-body="a"]`);
             const body = await read(tab, `${DLG} [data-vychova-body]`);
-            assert.match(body, /Útok, nebo výdrž ustálí se za 29 dní Výdrž 4 dny Útok 9 dní Zatím vychází útok(,| a ten) .*hodí .*\./);
-            assert.match(await read(tab, `${DLG} [data-vychova-line]`), /^(Zatím vychází )?Lov\. Když správně odpovíš, .*Učí: Peříčko na proutku nebo Šiška\.$/);
+            assert.match(body, /Útok, nebo výdrž rozhodne se za 29 dní Výdrž 4 dny Útok 9 dní rostliny, semínka, sušenky maso, ryby, hmyz Podle toho, co bude jíst víc dní, bude v Karetním duelu o 1 vyšší útok, nebo výdrž\. Zatím vede útok(,| a) kartě se .*hodí .*\./);
+            assert.match(await read(tab, `${DLG} [data-vychova-rule]`), /^Naučí se tu s nejvíc dny hraní(\.|, zatím vede Lov\.)/);
+            assert.match(await read(tab, `${DLG} [data-vychova-line]`), /^Lov učí Peříčko na proutku nebo Šiška\. Když ho zahraješ po správné odpovědi, .*\.$/);
             const pin = await tab.$eval(`${DLG} .vy-pin`, el => { const a = el.getBoundingClientRect(); const b = el.parentElement.getBoundingClientRect(); return { at: (a.left + a.width / 2 - b.left) / b.width, inside: a.left >= b.left - 1 && a.right <= b.right + 1 }; });
             assert.ok(pin.at > 0.6 && pin.inside, `jezdec je u útoku a v dráze (${JSON.stringify(pin)})`);
             await tab.waitForSelector(`${DLG} [data-duel-tab] .dk-alb`, { timeout: 30000 });
@@ -172,7 +173,7 @@ test('Hnízdo oddíl 135: výchova', { skip: !chromium && 'Playwright není nain
             await shot(tab, `profil-d-${sfx}`);
             for (const k of ['r', 's', 'p']) {
                 await tab.click(`${DLG} [data-vychova-skill="${k}"]`);
-                assert.match(await read(tab, `${DLG} [data-vychova-line]`), new RegExp(`^${Nest.SKILL_INFO[k].name}: .*Učí: ${Nest.SKILL_INFO[k].from}\\.$`));
+                assert.match(await read(tab, `${DLG} [data-vychova-line]`), new RegExp(`^${Nest.SKILL_INFO[k].name} učí ${Nest.SKILL_INFO[k].from}\\. Když ho zahraješ po správné odpovědi, .*\\.$`));
                 assert.deepEqual(await pressed(tab, '[data-vychova-skill]'), [k]);
                 await assertGood(tab, `${label}: žeton ${k}`);
             }
@@ -191,7 +192,7 @@ test('Hnízdo oddíl 135: výchova', { skip: !chromium && 'Playwright není nain
             assert.equal((await nestOf(tab)).nap.vychovaVolba, DAY);
             await tab.click('[data-action="nest-menu"]');
             await tab.waitForSelector(`${DLG} [data-menu="vychova"]`);
-            assert.equal(await read(tab, `${DLG} [data-menu="vychova"]`), 'Výchova Na volbu čeká 30 tvorů');
+            assert.equal(await read(tab, `${DLG} [data-menu="vychova"]`), 'Výchova do duelu Vyber posílení a schopnost pro 30 tvorů');
             await assertGood(tab, `${label}: Víc`);
             await shot(tab, `vic-${sfx}`);
             await tab.click(`${DLG} [data-menu="vychova"]`);
@@ -216,11 +217,11 @@ test('Hnízdo oddíl 135: výchova', { skip: !chromium && 'Playwright není nain
             await tab.click(`${DLG} [data-vychova-later]`);
             await tab.waitForSelector(DLG, { state: 'detached' });
             await tab.click('[data-action="nest-menu"]');
-            assert.equal(await read(tab, `${DLG} [data-menu="vychova"]`), 'Výchova Na volbu čeká 29 tvorů');
+            assert.equal(await read(tab, `${DLG} [data-menu="vychova"]`), 'Výchova do duelu Vyber posílení a schopnost pro 29 tvorů');
             await tab.click(`${DLG} [data-menu="vychova"]`);
             await tab.click(`${DLG} [data-vychova-all]`);
             await tab.waitForSelector(`${DLG} [data-vychova-all-ask]`);
-            assert.match(await read(tab, `${DLG} [data-vychova-all-ask]`), /^Zbylých 29 tvorů si nechá, co má teď: .*Výdrž 29×.*Je to napořád/);
+            assert.match(await read(tab, `${DLG} [data-vychova-all-ask]`), /^Zbylých 29 tvorů si nechá, co má v Karetním duelu teď: .*Výdrž 29×.*Je to napořád/);
             await assertGood(tab, `${label}: nechat všem`);
             await shot(tab, `vsem-${sfx}`);
             assert.equal(Object.values((await nestOf(tab)).c).filter(c => c.vy).length, 1, 'bez potvrzení se nic nezapíše');
@@ -245,7 +246,7 @@ test('Hnízdo oddíl 135: výchova', { skip: !chromium && 'Playwright není nain
         const { context, tab, problems } = await open({ state });
         await openProfile(tab, 'stary', 'd');
         assert.equal(await tab.getAttribute(`${DLG} [data-duel-dot]`, 'aria-label'), 'Výchova čeká na volbu');
-        assert.match(await read(tab, `${DLG} [data-duel-sources]`), /Druh Ptakopysk: .*Posílená výdrž: .*Schopnost \S+: .*Obojí si jednou vybereš\. ?Vybrat/);
+        assert.match(await read(tab, `${DLG} [data-duel-sources]`), /Druh Ptakopysk: .*Posílená výdrž: .*Schopnost \S+: .*Obojí můžeš jednou změnit, pak už to zůstane\. ?Vybrat/);
         await assertGood(tab, 'profil čekajícího');
         await shot(tab, 'profil-ceka-360');
         await tab.click(`${DLG} [data-vychova-choose]`);
@@ -287,7 +288,7 @@ test('Hnízdo oddíl 135: výchova', { skip: !chromium && 'Playwright není nain
         // Karty jsou viděné, okno proměny tedy nic neřeklo: zbývá bublina
         const state = seeded({ tvor: baby({ gn: 55, vy: { t: 'a' } }) });
         const { context, tab, problems } = await open({ state });
-        await waitBubble(tab, /Pírko má v duelu posílený útok\./);
+        await waitBubble(tab, /Pírko má v Karetním duelu o 1 vyšší útok\./);
         await tab.waitForFunction(() => JSON.parse(localStorage.getItem('mudrlant.hnizdo')).c.tvor.vy.o === 't');
         await assertGood(tab, 'bublina s oznámením');
         await tab.reload();
@@ -295,7 +296,7 @@ test('Hnízdo oddíl 135: výchova', { skip: !chromium && 'Playwright není nain
         await nav.action(tab, 'nest-open');
         await tab.waitForSelector('[data-nest-screen="nest"] [data-nest-inv]');
         await tab.waitForTimeout(2500);
-        assert.doesNotMatch(await tab.innerText('#app-content'), /posílený útok/, 'podruhé už ne');
+        assert.doesNotMatch(await tab.innerText('#app-content'), /o 1 vyšší útok/, 'podruhé už ne');
         assert.deepEqual(problems, []);
         await context.close();
     });
@@ -309,13 +310,13 @@ test('Hnízdo oddíl 135: výchova', { skip: !chromium && 'Playwright není nain
         // Karty se odhalují klepnutím, oznámení je v textu okna nebo pod otočenou kartou
         for (let i = 0; i < 12 && !said; i++) {
             const text = await tab.$(DLG) ? await read(tab, DLG) : '';
-            const hit = text.match(/Pírko má v duelu [^.]+\./);
+            const hit = text.match(/Pírko má v Karetním duelu [^.]+\./);
             if (hit) { said = hit[0]; break; }
             const next = await tab.$(`${DLG} [data-reveal], ${DLG} [data-reveal-card], ${DLG} [data-nest-card], ${DLG} [data-reveal-next], ${DLG} [data-close]`);
             if (next) await next.click().catch(() => {});
             await tab.waitForTimeout(700);
         }
-        assert.match(said, /^Pírko má v duelu posílený útok a schopnost Uspávání\.$/);
+        assert.match(said, /^Pírko má v Karetním duelu o 1 vyšší útok a schopnost Uspávání\.$/);
         const nest = await nestOf(tab);
         assert.deepEqual([nest.c.tvor.vy.t, nest.c.tvor.vy.s, nest.c.tvor.vy.o], ['a', 's', 'ts']);
         assert.deepEqual(problems, []);
