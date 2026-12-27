@@ -140,7 +140,7 @@ const runMatch = ({ n = 6000, label = 'zapas', make }) => {
 const one = (list, next) => list[Math.floor(next() * list.length)];
 const BODIES = Object.keys(R.BODY);
 const SKILLS = Object.keys(R.SKILLS);
-// Náhodná výchova dospělého, tělo i schopnost jdou napevno určit
+// Náhodná výchova dospělého, posílení i schopnost jdou napevno určit
 const adult = (vy = '', sk = '') => (card, next) => { const x = [one(BODIES, next), one(SKILLS, next)]; return { vy: vy || x[0], sk: sk || x[1] }; };
 const teen = (card, next) => ({ vy: one(BODIES, next) });
 const bare = () => ({});
@@ -172,8 +172,8 @@ const runLevels = (n, label) => LEVEL_ROWS.map(([name, { a = [0], b = [0], heroH
 const hinted = (card, next) => ({ ...adult()(card, next), vy: K.bodyHint(card.id) || one(BODIES, next) });
 const RAISE_ROWS = [
     ['náhodná výchova proti dřívějším ★★★', adult(), old(3)],
-    ...BODIES.map(vy => [`tělo ${vy === 'h' ? 'výdrž' : 'útok'} u všech proti náhodné výchově`, adult(vy), adult()]),
-    ['tělo podle rady druhu proti náhodné výchově', hinted, adult()],
+    ...BODIES.map(vy => [`posílen${vy === 'h' ? 'á výdrž' : 'ý útok'} u všech proti náhodné výchově`, adult(vy), adult()]),
+    ['posílení podle rady druhu proti náhodné výchově', hinted, adult()],
     ...SKILLS.map(sk => [`${{ r: 'Rychlost', l: 'Lov', s: 'Uspávání', p: 'Pomoc' }[sk]} u všech proti náhodné výchově`, adult('', sk), adult()]),
     ['náhodná výchova proti půjčeným kartám', adult(), null],
     ['dřívější ★★★ proti půjčeným kartám', old(3), null]
