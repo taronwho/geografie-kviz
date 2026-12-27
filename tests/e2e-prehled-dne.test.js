@@ -119,7 +119,7 @@ const state = (tab) => tab.evaluate(() => {
     const panel = overlay.querySelector(':scope > div');
     const inside = (el) => { const r = el.getBoundingClientRect(); const p = panel.getBoundingClientRect(); return r.left >= p.left && r.right <= p.right; };
     return { scroll: panel.scrollHeight - panel.clientHeight, wide: panel.scrollWidth - panel.clientWidth, headline: overlay.querySelector('[data-prehled-nadpis]').textContent, summary: overlay.querySelector('[data-prehled-souhrn]').textContent,
-        rows: [...overlay.querySelectorAll('[data-prehled-row]')].map(row => ({ id: row.dataset.prehledRow, text: row.querySelector('.prd-vysledek').textContent, place: (row.querySelector('[data-prehled-misto]') || { innerText: null }).innerText,
+        rows: [...overlay.querySelectorAll('[data-prehled-row]')].map(row => ({ id: row.dataset.prehledRow, text: row.querySelector('[data-prehled-text]').textContent, place: (row.querySelector('[data-prehled-misto]') || { innerText: null }).innerText,
             medal: (row.querySelector('[data-medaile]') || { dataset: {} }).dataset.medaile || '', inside: [...row.querySelectorAll('*')].every(inside), over: [...row.querySelectorAll('.prd-nazev, .prd-vysledek, .prd-misto-text')].some(el => el.scrollWidth > el.clientWidth + 1),
             image: [...row.querySelectorAll('img')].every(img => !img.complete || img.naturalWidth > 0) })) };
 });
@@ -261,7 +261,7 @@ test('Přehled dne po dohrání všech her', { skip: !chromium && 'Playwright ne
         await down.tab.click('[data-action="prehled-dne"]');
         await down.tab.waitForFunction(() => !/Načítám/.test(document.querySelector('[data-prehled-souhrn]').textContent));
         const now = await state(down.tab);
-        assert.ok(now.rows.length >= 10 && now.rows.every(row => row.place === 'bez pořadí'));
+        assert.ok(now.rows.length >= 10 && now.rows.every(row => placeOf(row) === 'bez pořadí'));
         assert.deepEqual(down.problems, []);
         await down.context.close();
     });
