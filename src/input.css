@@ -7414,7 +7414,7 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .nv-clock { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 5px 8px; border-radius: 10px; background: #7a2417; color: #fff; font-size: 12.5px; font-weight: 800; line-height: 1.2; }
 .nv-clock svg { width: 16px; height: 16px; flex: none; }
 .nv-stage { --dk-w: 76px; position: relative; min-height: 0; flex: 1; overflow: hidden; border-radius: 18px; background: #5f8a4a url(icons/duel/plocha-den.webp) 50% 47% / 190% auto; box-shadow: 0 0 0 2px #3c121c, inset 0 0 0 2px rgb(255 240 192 / 0.55); color: #fdf2d8; }
-.nv-tah, .nv-karty, .nv-meze, .nv-skupiny, .nv-hrdina, .nv-symboly, .nv-ikony { background: rgb(255 252 242 / 0.85); box-shadow: inset 0 0 0 1.5px rgb(107 58 34 / 0.35); color: #3c121c; }
+.nv-tah, .nv-karty, .nv-meze, .nv-skupiny, .nv-vychova, .nv-hrdina, .nv-symboly, .nv-ikony { background: rgb(255 252 242 / 0.85); box-shadow: inset 0 0 0 1.5px rgb(107 58 34 / 0.35); color: #3c121c; }
 .nv-lines { display: flex; flex-direction: column; gap: 5px; }
 .nv-lines p { position: relative; padding-left: 17px; font-size: 14px; font-weight: 650; line-height: 1.28; text-wrap: pretty; }
 .nv-lines p::before { content: ''; position: absolute; left: 3px; top: 0.42em; width: 7px; height: 7px; border-radius: 50%; background: #c9791a; }
@@ -7524,7 +7524,7 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .nv-icon { display: flex; width: 44px; flex: none; align-items: center; justify-content: center; }
 .nv-icon > img { width: 36px; height: 36px; object-fit: contain; }
 .nv-icon > .ds { width: 40px; height: 40px; }
-.nv-symboly .nv-icon { width: 56px; }
+:is(.nv-symboly, .nv-vychova) .nv-icon { width: 56px; }
 .nv-nove { width: 100%; height: auto; padding: 0; overflow: visible; text-align: left; }
 .nv-icon .ds-c2 { right: auto; left: -14cqw; }
 .nv-icon > svg { width: 28px; height: 28px; color: #b8620c; }
@@ -7540,7 +7540,7 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
     .nv-x { background: rgb(255 240 200 / 0.12); box-shadow: inset 0 0 0 1.5px rgb(224 191 141 / 0.5); }
     .nv-dots button::before { background: rgb(255 240 200 / 0.34); }
     .nv-dots button[aria-current]::before { background: #f0a04e; }
-    .nv-tah, .nv-karty, .nv-meze, .nv-skupiny, .nv-hrdina, .nv-symboly, .nv-ikony { background: rgb(20 12 8 / 0.45); box-shadow: inset 0 0 0 1.5px rgb(224 191 141 / 0.35); color: #fbeed2; }
+    .nv-tah, .nv-karty, .nv-meze, .nv-skupiny, .nv-vychova, .nv-hrdina, .nv-symboly, .nv-ikony { background: rgb(20 12 8 / 0.45); box-shadow: inset 0 0 0 1.5px rgb(224 191 141 / 0.35); color: #fbeed2; }
     .nv-steps li + li, .nv-groups li + li, .nv-kinds li + li, .nv-icons li + li { border-top-color: rgb(224 191 141 / 0.35); }
     .nv-groups li > svg, .nv-icon > svg { color: #ffb566; }
 }
