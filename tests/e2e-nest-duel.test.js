@@ -233,7 +233,8 @@ test('Hnízdo oddíl 85.33: duel v profilu, v albu, na Burze a ve Víc', { skip:
 
     // Účet bez duelu: nikde nic, žádný skript ani obrázek duelu a žádný dotaz na server navíc
     await t.test('ostatní hráči nic z duelu nevidí ani nestahují', async () => {
-        const nest = nestOf(['ptakopysk', 'kalous']);
+        // Oba mají výchovu vybranou: řádek Výchova do duelu ve Víc patří výchově, ne duelu, a ukazuje se i bez něj (hlídá ho e2e-vychova)
+        const nest = nestOf(['ptakopysk', 'kalous'], (n) => { for (const c of Object.values(n.c)) c.vy = { t: 'h', s: 's', o: 'ts' }; });
         const { context, tab, problems, requests, calls } = await P.open(browser, { nest, admin: false });
         await openNest(tab);
         await openProfile(tab, 't0');

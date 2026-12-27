@@ -4226,6 +4226,36 @@
     };
     // Karta Hraj dál (dnes-hraj-dal.js): po dohrání všech her dne velký obrázek ve volném místě na Dnes, vede na Hrát, Soupeři nebo do Karetního duelu (akce hraj-dal)
     const hrajDalCtl = window.MudrlantDnesHrajDal ? window.MudrlantDnesHrajDal.create({ escapeHtml, readJson, writeJson, multi: () => multiOn(), duel: () => Boolean(duelEntry && duelEntry.allowed()), appContent }) : null;
+    // Přehled dne (prehled-dne-ui.js): výsledky všech her dne, místo mezi hráči a obrázek ke sdílení; data z uložených výsledků her
+    const prehledSources = (day) => {
+        const saved = (Game) => (Game ? Game.parse(readJson(Game.KEY)).daily[day] || null : null);
+        const boss = Boss ? bossView() : null;
+        const stats = loadStats();
+        const weekend = weekendCtl ? weekendCtl.dayView() : null;
+        const midnight = Midnight && midnightOpen() ? { best: Midnight.seasonOf(loadMidnight(), midnightWindow().season).best, of: Midnight.QUESTIONS } : null;
+        const vahy = saved(window.MudrlantVahy);
+        const puzzle = Puzzle ? Puzzle.parse(readJson(Puzzle.STORAGE_KEY)).daily[day] : null;
+        const co = saved(window.MudrlantHadejCo);
+        return {
+            quiz: DailyQuiz ? quizHomeView() : null, vikend: weekend, friday: weekend ? weekend.friday : '', mystery: Mystery ? mysteryTodayView() : null,
+            boss: boss ? { used: boss.used, defeated: boss.defeated, percent: Boss.homeTile(boss).percent } : null, week: boss ? boss.week : '', midnight,
+            daily: TOPICS.map(topic => (stats.daily[topic.id] || {})[day] || null), chain: chainCtl ? chainCtl.dayView() : null, sorting: saved(Sorting),
+            vahy: vahy ? { title: (window.MudrlantVahy.GRADES.find(grade => grade.id === vahy.grade) || {}).title || '', dev: vahy.dev } : null,
+            puzzle: puzzle ? { moves: puzzle.moves, par: Puzzle.parOf(Puzzle.dailyFormat(day)) } : null,
+            hadejCo: co ? { ...co, limit: 28 } : null, hadejKde: saved(window.MudrlantHadejKde)
+        };
+    };
+    const prehledCtl = window.MudrlantPrehledDneUi && window.MudrlantPrehledDne && window.MudrlantShareCard ? window.MudrlantPrehledDneUi.create({
+        escapeHtml, uiArt, showDialog: (...args) => showDialog(...args), closeDialog: (...args) => closeDialog(...args), openChild: (...args) => openChild(...args),
+        dialogBackButton: (extra) => dialogBackButton(extra), ShareCard: window.MudrlantShareCard, Social: window.MudrlantSocial, appName: APP_NAME, appUrl: () => appUrl(), robe: () => robeNow(), toast: (text) => showToast(text),
+        shared: (result) => { if (result === 'shared' || result === 'downloaded') bumpCounter('sharedImages'); },
+        today: () => getDayKey(), nestState: () => (Nest ? Nest.parse(readJson(Nest.KEY)) : null),
+        userId: () => { const user = signedUser(); return user ? user.id : ''; }, ranked: () => Boolean(Social && Auth && Auth.isConfigured() && signedUser()),
+        canLogin: () => Boolean(Social && Auth && Auth.isConfigured()) && !signedUser(), login: () => startLogin(), bitsOf: (bitmap, answered) => DailyQuiz.bitsOf(bitmap, answered),
+        sources: (day) => prehledSources(day),
+        arts: () => ({ quiz: 'stopky', vikend: 'vikend', mystery: Mystery ? Mystery.ART : '', boss: Boss ? Boss.homeTile(bossView()).art : '', midnight: Midnight ? Midnight.ART : '', daily: 'dnes',
+            chain: (Chain && Chain.ART && Chain.ART.tile) || 'sova-retez', sorting: SORTING_ART, vahy: VAHY_ART, puzzle: (Puzzle && Puzzle.ART) || '', 'hadej-co': HADEJ_CO_ART, 'hadej-kde': HADEJ_KDE_ART })
+    }) : null;
     const DnesUi = window.MudrlantDnesUi || null;
     const dnesCtl = DnesUi ? DnesUi.create({
         escapeHtml, uiArt, renderIcons, readJson, writeJson, getDayKey: () => getDayKey(), appContent,
@@ -4240,7 +4270,7 @@
         get archive() { return Boolean(archiveCtl); }, openChild: (...args) => openChild(...args),
         // Čistý den (cisty-den-ui.js): panel Čistý den po oslavě; nepřečtená zpráva v žárovce u sovy pro panel Všechno dohrané
         cisty: (input) => (cistyCtl ? cistyCtl.view(input) : null), owl: () => owlWaiting(),
-        hrajDal: hrajDalCtl
+        hrajDal: hrajDalCtl, prehled: prehledCtl
     }) : null;
     const renderDnes = () => (dnesCtl ? dnesCtl.render() : '');
 
@@ -18533,6 +18563,7 @@
         'dnes-all': () => { if (dnesCtl) dnesCtl.openAll(); },
         'dnes-odmeny': () => { if (dnesCtl) dnesCtl.openRewards(); },
         'cisty-kalendar': () => { if (cistyCtl) cistyCtl.openCalendar(); },
+        'prehled-dne': () => { if (prehledCtl) prehledCtl.open(); },
         'mystery-dismiss': () => dismissMysteryReveal(),
         'mystery-home': () => renderHome(),
         'mystery-choice': (button) => submitMysteryTip({ choice: Number(button.dataset.index) }),
