@@ -19,6 +19,7 @@ export const HUB_REST = 7;
 const START_MAX = 34;
 // Kolikrát se u prázdného dne zkusí výměna s jiným dnem (podle toho, kolik výměn za sebou smí být), než se jiný den uvolní naslepo
 const SWAPS = [0, 80, 12];
+const THIN = 0.08;
 // --- Obtížnost ---
 // Základ otázky = úroveň vazby (1 zná skoro každý, 2 většina, 3 těžší) + přirážka typu. Meze podle článku a součet za celý řetěz:
 export const LIMITS = [[1, 1.5], [1, 1.5], [1, 2.5], [1, 2.75], [1, 2.75], [1, 3.5], [1.75, 3.75]];
@@ -290,19 +291,19 @@ export const createPlanner = (builder, { seed = 'hotove', banned = new Set(), ta
         for (let day = 0; day < days; day += 1) if (!plan[day] && !locked.has(day)) queue.push(day);
         // Den dostane volnou cestu, nebo cestu na úkor jediného dne, který hned najde jinou (depth = kolik takových výměn smí jít za sebou).
         // Když to nejde, zůstane všechno, jak bylo. Den, který jinou cestu nenašel, se podruhé nezkouší
-        const settle = (day, label, depth) => {
+        const settle = (day, label, depth, { swaps = SWAPS[depth], varied = false } = {}) => {
             const rng = rngFor(label);
-            const free = search(day, rng, { tries: 2, check, spread: 4 }) || search(day, rng, { tries: 2, check });
+            const look = (random, options) => search(day, random, { ...options, check, spread: 4 }) || (varied ? null : search(day, random, { ...options, check }));
+            const free = look(rng, { tries: 2 });
             if (free) { put(day, free.path); return true; }
             const avoid = new Set();
-            for (let i = 0; depth && i < SWAPS[depth]; i += 1) {
-                const swap = rngFor(`${label}:${i}`);
-                const found = search(day, swap, { tries: 1, evict: 1, avoid, check, spread: 4 }) || search(day, swap, { tries: 1, evict: 1, avoid, check });
+            for (let i = 0; depth && i < swaps; i += 1) {
+                const found = look(rngFor(`${label}:${i}`), { tries: 1, evict: 1, avoid });
                 if (!found) return false;
                 const [other] = found.held;
                 const path = other === undefined ? null : take(other);
                 put(day, found.path);
-                if (!path || settle(other, `${label}:${i}:${other}`, depth - 1)) return true;
+                if (!path || settle(other, `${label}:${i}:${other}`, depth - 1, { varied })) return true;
                 take(day);
                 put(other, path);
                 avoid.add(other);
@@ -319,6 +320,16 @@ export const createPlanner = (builder, { seed = 'hotove', banned = new Set(), ta
             for (const other of found.held) { take(other); moved.set(other, (moved.get(other) || 0) + 1); queue.push(other); }
             put(day, found.path);
             log(`oprava ${round + 1}, prázdných ${queue.length}`);
+        }
+        // Dnů jen se třemi okruhy smí zbýt nejvýš THIN, ostatní dostanou pestřejší cestu
+        const thin = () => plan.flatMap((path, day) => (path && !locked.has(day) && new Set(path.map(link => link.entry.domain)).size < 4 ? [day] : []));
+        let left = thin();
+        for (const day of left.length > days * THIN ? Chain.shuffle(left, rngFor('pestrost')) : []) {
+            const path = take(day);
+            if (!settle(day, `pestrost:${day}`, 1, { swaps: 12, varied: true })) put(day, path);
+            left = thin();
+            log(`pestrost, se třemi okruhy ${left.length}`);
+            if (left.length <= days * THIN) break;
         }
         return plan;
     };

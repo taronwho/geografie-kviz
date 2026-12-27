@@ -19,7 +19,7 @@ Body, milníky, série, Záchrana, ukládání i databáze zůstaly, vzhled popi
 | `tests/chain-hotove.test.js` | hlídá všechno níž na všech uložených řetězech |
 
 `chain.js` v den od `FROM` jen přečte řetěz ze souboru (`readyChain`), tvar článku pro obrazovku je stejný jako dřív. Řetěz uložený na serveru má
-dál přednost. Cvičná řetězovka bere řetězy ze stejné sítě (`cvicna.json`), dvojice z nich se neobjeví v žádném řetězu dne.
+dál přednost. Cvičná řetězovka bere řetězy ze stejné sítě (`cvicna.json`), dvojice z nich se v prvních osmi měsících neobjeví jako řetěz dne.
 Bez internetu a bez uloženého měsíce se ukáže stejná hláška jako dosud.
 
 Service worker ukládá předem jen tento a příští měsíc (`CHAIN_MONTHS` v `sw.js`), od 22. dne v měsíci si hra další měsíc stáhne sama.
@@ -39,8 +39,8 @@ stejně jako u ostatních denních her, které odpovědi počítají přímo v t
   odstupem a teprve nakonec se třemi okruhy.
 - **Bez opakování:** všechny řetězy dne i cvičné mají různou cestu a žádné dva nemají za sebou víc než tři společné věci, ani pozpátku
   (`SHARED`, `pieces`). Stejná otázka se stejnou odpovědí se v řetězu dne vrátí nejdřív za 365 dní (`PAIR_REST`), plánovač se napřed snaží
-  o 450 dní (`PAIR_WISH`). S nejkratším odstupem 400 dní už v síti na všechny dny nezbývaly cesty. Cvičné řetězy nemají s řetězy
-  dne společnou žádnou dvojici.
+  o 450 dní (`PAIR_WISH`). S nejkratším odstupem 400 dní už v síti na všechny dny nezbývaly cesty. Cvičné řetězy
+  neberou dvojice z prvních 240 dnů, dál jim síť na jiné nestačí.
 - Obor osoby (literatura, výtvarné umění) je obvykle jen v posledním článku, uprostřed řetězu by po něm šla druhá obecná otázka.
 - Čísla obtížnosti článku: úroveň vazby, její typ a jak blízké jsou nesprávné možnosti. Součet za den má být kolem `TARGET`,
   test hlídá rozptyl.
