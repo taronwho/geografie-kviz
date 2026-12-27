@@ -84,7 +84,7 @@ const openNest = async (tab) => { await tab.click('#nest-row'); await toSluj(tab
 const day = pragueToday();
 const ago = (n) => Nest.addDays(day, -n);
 const creature = (over) => ({ eg: { s: 'supinate', c: 'kremova' }, sp: 'dracek', got: ago(90), hatched: ago(80), st: '', grown: [], gn: 70, boost: [],
-    done: { hlad: ago(1), cistota: ago(1), nalada: ago(1), odpocinek: ago(1), voda: ago(1) }, sick: {}, cured: {}, name: 'Ohníček', nameAt: 1, pet: '', w: 'sluj', at: 1, adult: '', end: '', endDay: '', endCare: '', pe: -1, peAt: 0, ...over });
+    done: { hlad: ago(1), cistota: ago(1), nalada: ago(1), odpocinek: ago(1), voda: ago(1), uklid: ago(1) }, sick: {}, cured: {}, name: 'Ohníček', nameAt: 1, pet: '', w: 'sluj', at: 1, adult: '', end: '', endDay: '', endCare: '', pe: -1, peAt: 0, ...over });
 const seeded = (nest) => ({
     v: Nest.VERSION, seed: 'testseed', start: ago(100), offer: { n: 0, next: '' }, c: { t1: nest },
     x: {}, g: { 'test|start': { d: ago(2), f: 200, i: { krevetky: 2, boruvky: 1, brouci: 2 } } }, dev: {}, sits: {}, base: { before: '', f: 0, i: {}, better: '' }, me: 'dtest', play: { d: '', n: 0 }

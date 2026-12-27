@@ -3720,6 +3720,8 @@
     // Ukáže nebo schová lištu podle obrazovky (barShown). Mimo hlavní obrazovky navíc platí, že lišta nesmí způsobit posouvání:
     // když se obrazovka (výsledek, úvod režimu) bez lišty vejde a s lištou by se o výšku lišty nevešla, lišta se neukáže
     // (na nízkém displeji; zpět vede šipka v hlavičce). Obrazovky, které se posouvají tak jako tak (dlouhé seznamy), lištu mají.
+    const KEEP_BAR = '[data-hadej="intro"], [data-hadej="done"], [data-mapa-hra="intro"], [data-mapa-hra="done"]';
+    const isMapTrip = () => screen === 'round' && mode === 'practice' && pool.kind === 'map' && Boolean(pool.trip);
     const placeBar = () => {
         const nav = document.getElementById('app-nav');
         const shell = document.getElementById('app-shell');
@@ -3731,10 +3733,17 @@
         };
         let show = barShown();
         set(show);
-        if (show && screen !== 'home') {
-            const root = appContent.firstElementChild;
-            const over = (appContent.childElementCount === 1 ? root.scrollHeight : appContent.scrollHeight) - appContent.clientHeight;
-            if (over > 1 && over <= nav.offsetHeight + 1) { show = false; set(false); }
+        const root = appContent.firstElementChild;
+        const over = () => (appContent.childElementCount === 1 ? root.scrollHeight : appContent.scrollHeight) - appContent.clientHeight;
+        // Hádej a Na mapě: lišta v úvodu a na závěru nezmizí nikdy (oddíl 129). Když se obsah nevejde, ustoupí nejdřív obrázek
+        // a drobné řádky (třída s-listou-tesno, src/input.css), teprve na opravdu malém displeji se obsah posouvá
+        const keep = show && root && root.matches(KEEP_BAR);
+        if (keep) {
+            root.classList.remove('s-listou-tesno');
+            if (over() > 1) root.classList.add('s-listou-tesno');
+        } else if (show && screen !== 'home') {
+            const extra = over();
+            if (extra > 1 && extra <= nav.offsetHeight + 1) { show = false; set(false); }
         }
         return show;
     };
@@ -3801,16 +3810,21 @@
     // otázky (výsledek otázky, výsledek výzvy). Skrytá je, dokud hráč odpovídá: u jedné otázky od zadání po odpověď, v režimech
     // na čas a v sérii (Kvíz dne, Řetězovka, souboj s bossem, Bleskovka, Přežití) od první otázky po výsledek, a v běžící hře
     // Dobývání (mapa přes celou plochu a tahy na čas). Výsledek jedné otázky ji má jen na vyšším displeji (viz níž).
-    const CALM_SCREENS = '[data-tab-root], #quiz-intro, #quiz-result, #chain-intro, #chain-result, #boss-intro, #boss-result, [data-mode-intro], [data-mode-result], #conquest-hub, #mystery-screen, [data-sorting="intro"], [data-vahy="intro"], [data-vahy="error"], [data-hadej="intro"], [data-hadej="error"], [data-mapa-hra="intro"], [data-mapa-hra="done"], #puzzle-intro, #puzzle-done, #puzzle-error, [data-nest-screen]';
+    const CALM_SCREENS = '[data-tab-root], #quiz-intro, #quiz-result, #chain-intro, #chain-result, #boss-intro, #boss-result, [data-mode-intro], [data-mode-result], #conquest-hub, #mystery-screen, [data-sorting="intro"], [data-vahy="intro"], [data-vahy="error"], [data-hadej="intro"], [data-hadej="done"], [data-hadej="error"], [data-mapa-hra="intro"], [data-mapa-hra="done"], #puzzle-intro, #puzzle-done, #puzzle-error, [data-nest-screen]';
+    // Hry s mapou (přání uživatele 26. 12. 2026): na vyšším displeji (nad 770 px) je lišta vidět i při hře, rozehraná hra se ukládá
+    // a po návratu pokračuje, takže klepnutí na lištu nic nezahodí. Na nízkém displeji má přednost mapa
+    const MAP_PLAY = '[data-hadej="play"][data-hadej-game="hadej-kde"], [data-mapa-hra="play"]';
     const barShown = () => {
         if (screen === 'welcome' || !appContent.firstElementChild) return false;
         if (screen === 'home') return mainShown();
-        if (isLoading) return false;
+        const low = window.matchMedia('(max-height: 770px)').matches;
+        if (!low && appContent.querySelector(MAP_PLAY)) return true;
+        if (isLoading) return !low && isMapTrip();
         // Výsledek otázky je na nízkém displeji (do 770 px) rozvržený na celou výšku (verdikt, pořadí, lepkavé Další): lišta jen na vyšším
         // Během tutoriálu se výsledek zkušební otázky nemění pod zvýrazněním (lišta by obsah posunula), lišta je tam skrytá
         // Během okamžiku odpovědi je na obrazovce pořád otázka: lišta až s výsledkem
         // V Kvízu dne lišta až na výsledku celého kvízu: mezi otázkami by skákala a klepnutí na ni by z rozehraného kvízu odešlo
-        if (screen === 'round') return Boolean(round && round.answered) && mode !== 'quiz' && !answerReveal && !window.matchMedia('(max-height: 770px)').matches && !(Tutorial && Tutorial.isActive());
+        if (screen === 'round') return Boolean(round && round.answered) && mode !== 'quiz' && !answerReveal && !low && !(Tutorial && Tutorial.isActive());
         if (screen === 'learn' || screen === 'challenge-done') return true;
         return Boolean(appContent.querySelector(CALM_SCREENS));
     };
