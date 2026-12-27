@@ -102,6 +102,11 @@ test('věty z duelu mají přednost před záložními, bez duelu platí tabulka
     assert.equal(texts.body('h'), 'Síla h.');
     assert.equal(texts.skill('r'), 'Schopnost r druhu kalous.');
     assert.equal(texts.advice, 'a');
+    // Rada ve volbě stojí vedle otázky, bez rady (hodí se obojí) tam není
+    const wait = Nest.vychovaOf(stateOf({ t1: grown() }).c.t1, 't1');
+    const ask = (t) => plain(Ui.choiceHtml({ id: 't1', v: wait, name: 'Ája', species: 'Kalous', pic: '', at: 1, total: 1, left: 1, pick: { t: 'a', s: 'p' }, texts: t }, { BTN: 'b', BTN_SOFT: 's' }));
+    assert.match(ask(texts), /Útok, nebo výdrž\? Víc se hodí útok /);
+    assert.doesNotMatch(ask(Ui.PLAIN), /hodí/);
     for (const k of ['a', 'h']) assert.equal(Ui.PLAIN.body(k), Ui.BODY_FX[k]);
     for (const k of ['r', 'l', 's', 'p']) assert.equal(Ui.PLAIN.skill(k), Ui.SKILL_FX[k]);
     // V prohlížeči se skripty spouštějí v pořadí index.html: kdo modul potřebuje hned při načtení, je až za ním

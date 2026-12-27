@@ -102,7 +102,7 @@ const assertGood = async (tab, label) => {
             const cs = getComputedStyle(el);
             if (el.scrollHeight > el.clientHeight + 1 && ['auto', 'scroll'].includes(cs.overflowY)) bad.push(`posouvá se: ${el.className} ${el.scrollHeight} > ${el.clientHeight}`);
             if (el.matches('button, p, h2, h3') && el.closest('#dialog-overlay')) { const b = el.getBoundingClientRect(); if (b.width && (b.left < -1 || b.right > innerWidth + 1 || b.top < -1 || b.bottom > innerHeight + 1)) bad.push(`mimo obrazovku: ${el.textContent.trim().slice(0, 40)}`); }
-            if (el.matches('[data-vychova-skill], [data-vychova-pick], .vy-choose, .vy-end, .vy-fx') && el.scrollWidth > el.clientWidth + 1) bad.push(`text se nevejde: ${el.textContent.trim().slice(0, 40)}`);
+            if (el.matches('[data-vychova-skill], [data-vychova-pick], .vy-ask, .vy-choose, .vy-end, .vy-fx') && el.scrollWidth > el.clientWidth + 1) bad.push(`text se nevejde: ${el.textContent.trim().slice(0, 40)}`);
         }
         return { bad, text: root.innerText, wide: document.documentElement.scrollWidth - document.documentElement.clientWidth };
     });

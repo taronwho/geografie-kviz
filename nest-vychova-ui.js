@@ -164,11 +164,11 @@
         }
         return out;
     };
-    const option = (half, k, on, text, tag = '') => `<button type="button" data-vychova-pick="${half}:${k}" aria-pressed="${on}" class="vy-opt vy-${k}${on ? ' vy-opt-on' : ''}"><span class="vy-opt-head">${icon(k, 'vy-opt-ico')}<b>${esc(infoOf(k).name)}</b></span><i>${esc(glue(text))}</i>${tag}</button>`;
+    const option = (half, k, on, text) => `<button type="button" data-vychova-pick="${half}:${k}" aria-pressed="${on}" class="vy-opt vy-${k}${on ? ' vy-opt-on' : ''}"><span class="vy-opt-head">${icon(k, 'vy-opt-ico')}<b>${esc(infoOf(k).name)}</b></span><i>${esc(glue(text))}</i></button>`;
     // w = { id, v, name, species, pic, at, total, left, pick: { t, s }, texts, back (otevřeno z profilu) }, h = { BTN, BTN_SOFT }
     const choiceHtml = (w, h) => {
         const { v, texts, pick } = w;
-        const body = !v.tWait ? '' : `<div class="vy-group"><h3 class="hn-ink">Útok, nebo výdrž?</h3><div class="vy-opts">${BODIES.map(k => option('t', k, pick.t === k, cap(afterLabel(k, texts.body(k))), texts.advice === k ? '<span class="vy-tip">Hodí se</span>' : '')).join('')}</div></div>`;
+        const body = !v.tWait ? '' : `<div class="vy-group"><div class="vy-ask"><h3 class="hn-ink">Útok, nebo výdrž?</h3>${texts.advice ? `<span class="vy-tip" data-vychova-tip="${texts.advice}">Víc se hodí ${lower(BODY_INFO[texts.advice].name)}</span>` : ''}</div><div class="vy-opts">${BODIES.map(k => option('t', k, pick.t === k, cap(afterLabel(k, texts.body(k))))).join('')}</div></div>`;
         const skill = !v.sWait ? (v.sFix || !v.tWait ? '' : '<p class="hn-ink-2 vy-text px-0.5">Schopnost se dál učí hraním, tu teď vybírat nemusíš.</p>')
             : `<div class="vy-group"><h3 class="hn-ink">Schopnost, když správně odpovíš</h3><div class="vy-opts">${SKILLS.map(k => option('s', k, pick.s === k, tail(texts.skill(k)))).join('')}</div></div>`;
         return `<div data-vychova-choice="${esc(w.id)}" class="flex flex-col gap-2 short:gap-1.5">
