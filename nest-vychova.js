@@ -215,7 +215,8 @@
             if (t === info.t && s === info.s) return fail(input, 'Tohle už umí. Vyber něco jiného, nebo si Bylinku nech.');
             const state = clone(input);
             useItem(state, FORGET_ITEM);
-            put(state.c[id], { t, s, n: Math.min(MAX_N, info.n + 1) }, null);
+            // o = volbu hráč zná, obrazovka ji nemá oznamovat jako novinku (nest-vychova-ui.js)
+            put(state.c[id], cleanFixed({ t, s, n: Math.min(MAX_N, info.n + 1), o: 'ts' }), null);
             return { state, ok: true, id };
         };
         // Vývojářský režim: návrat do mladší fáze výchovu zase otevře

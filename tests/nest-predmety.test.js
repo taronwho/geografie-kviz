@@ -160,12 +160,13 @@ test('Bylinka zapomnění: jen dospělému s hotovou výchovou, spotřebuje se a
     for (const bad of [null, {}, { t: 'h' }, { t: 'x', s: 'l' }]) assert.equal(Nest.forgetVychova(s, 't1', bad).state, s);
     const done = Nest.forgetVychova(s, 't1', { t: 'h', s: 'l' });
     assert.ok(done.ok, done.reason);
-    assert.deepEqual(done.state.c.t1.vy, { t: 'h', s: 'l', n: 1 });
+    const vy = (state) => { const { t, s, n } = state.c.t1.vy; return { t, s, n }; };
+    assert.deepEqual(vy(done.state), { t: 'h', s: 'l', n: 1 });
     assert.equal(Nest.balance(done.state).items['bylinka-zapomneni'], 1);
     assert.deepEqual(Nest.duelVychova(done.state.c.t1, 't1'), { t: 'h', s: 'l' });
-    assert.deepEqual(Nest.parse(JSON.parse(JSON.stringify(done.state))).c.t1.vy, { t: 'h', s: 'l', n: 1 }, 'přežije uložení');
+    assert.deepEqual(vy(Nest.parse(JSON.parse(JSON.stringify(done.state)))), { t: 'h', s: 'l', n: 1 }, 'přežije uložení');
     const again = Nest.forgetVychova(done.state, 't1', { t: 'h', s: 's' });
-    assert.deepEqual(again.state.c.t1.vy, { t: 'h', s: 's', n: 2 });
+    assert.deepEqual(vy(again.state), { t: 'h', s: 's', n: 2 });
     const out = Nest.forgetVychova(again.state, 't1', { t: 'a', s: 's' });
     assert.deepEqual([out.ok, out.state], [false, again.state], 'bez Bylinky nic');
     assert.match(out.reason, /Bylinku zapomnění nemáš/);
@@ -178,7 +179,7 @@ test('Bylinka zapomnění: jen dospělému s hotovou výchovou, spotřebuje se a
 
 test('Bylinka na dvou zařízeních: novější volba vyhraje, dvě různé volby dají na obou stejný výsledek a nesmíchají se', () => {
     const base = player(being('sycek', { gn: 80, adult: ago(4), vy: { t: 'a', s: 'r' } }), { 'bylinka-zapomneni': 2 });
-    const merge = (a, b) => [Nest.merge(a, b, DAY), Nest.merge(b, a, DAY)].map(state => state.c.t1.vy);
+    const merge = (a, b) => [Nest.merge(a, b, DAY), Nest.merge(b, a, DAY)].map(state => { const { t, s, n } = state.c.t1.vy; return { t, s, n }; });
     const pick = (t, s) => Nest.forgetVychova(base, 't1', { t, s }).state;
     const [p, q] = merge(pick('h', 'l'), base);
     assert.deepEqual([p, q], [{ t: 'h', s: 'l', n: 1 }, { t: 'h', s: 'l', n: 1 }]);

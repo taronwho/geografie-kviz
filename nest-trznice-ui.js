@@ -27,7 +27,7 @@
                 <span class="min-w-0 flex-1"><span class="hn-ink block hyphens-auto wrap-anywhere text-[10.5px] font-black leading-[1.1]" lang="cs">${esc(item.name)}</span><span class="flex flex-wrap items-center gap-x-1 text-[11px] font-black tabular-nums leading-tight text-gold-700 dark:text-gold-300"><span class="flex items-center gap-0.5">${feather('h-3.5 w-3.5')}${item.price}</span>${gives ? `<span data-item-gives class="hn-ink-2 text-[9.5px] font-bold">${esc(gives.name)}</span>` : ''}</span></span>
             </button>`;
         };
-        // Kolik řádků zboží se vejde pod nabídku dne (3 sloupce): nízký displej 3, běžný 5, vysoký 6
+        // Kolik řádků zboží se vejde pod nabídku dne (3 sloupce): nízký displej 3, běžný 4, vysoký 5
         const shopPage = () => { const h = (root && root.innerHeight) || 0; return 3 * (h && h < 700 ? 3 : h && h < 800 ? 4 : 5); };
         const pageArrow = (to, pages, icon, label) => `<button type="button" data-action="nest-market-page" data-page="${to}" ${to >= 0 && to < pages ? '' : 'disabled'} aria-label="${label}" class="hn-disc flex h-9 w-9 items-center justify-center rounded-full disabled:opacity-40"><i data-lucide="${icon}" class="h-5 w-5"></i></button>`;
         const HINTS = {
