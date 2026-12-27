@@ -37,66 +37,9 @@
         let tab = 'vejce';
         const scrolls = {};
         const scrollKey = () => (tab === 'vejce' ? `vejce:${vejce.form.kind}` : tab);
-        // Náhledy karty tvora ve 30 stylech a tvora v barvách (jen vývojář; pamatují se, ať se panel po každém nástroji nekreslí znovu)
-        const devThumbs = new Map();
-        // Trvalá mezipaměť náhledů (Cache Storage, předpona mudrlant-album-, kterou service worker při nové verzi nechává): po dalším otevření
-        // aplikace se už nakreslené náhledy jen načtou. V klíči je verze aplikace a otisk dat karty, náhledy jiné verze se smažou.
-        const devStore = (() => {
-            let open = null;
-            return () => (open = open || (async () => {
-                if (!window.caches) return null;
-                const version = (await caches.keys()).filter(name => /^mudrlant-[0-9a-f]{7}$/.test(name)).sort().join('+');
-                if (!version) return null;
-                const store = await caches.open('mudrlant-album-dev-v1');
-                const base = `${location.origin}/__dev-karty/${version}/`;
-                await Promise.all((await store.keys()).filter(req => !req.url.startsWith(base)).map(req => store.delete(req)));
-                return { get: async (key) => { const hit = await store.match(base + key); return hit ? hit.blob() : null; },
-                    put: (key, blob) => store.put(base + key, new Response(blob, { headers: { 'Content-Type': 'image/webp' } })) };
-            })().catch(() => null));
-        })();
-        const hash = (text) => { let h1 = 7, h2 = 11; for (let i = 0; i < text.length; i++) { h1 = Math.imul(h1 ^ text.charCodeAt(i), 2654435761); h2 = Math.imul(h2 ^ text.charCodeAt(i), 1597334677); } return `${(h1 >>> 0).toString(36)}${(h2 >>> 0).toString(36)}`; };
-        const devCardThumbs = (overlay, data) => (async () => {
-            const print = hash(JSON.stringify({ ...data, card: '' }));
-            const store = await devStore();
-            const show = (slot, url) => { if (url && slot.isConnected) slot.innerHTML = `<img src="${esc(url)}" alt="" class="h-full w-full object-contain" draggable="false">`; };
-            const keep = (key, blob) => { const url = blob ? URL.createObjectURL(blob) : ''; if (url) devThumbs.set(key, url); return url; };
-            // Nejdřív najednou všechny, které už jsou nakreslené (paměť, trvalá mezipaměť)
-            const left = new Set();
-            await Promise.all([...overlay.querySelectorAll('[data-dev-card-thumb]')].map(async (slot) => {
-                const key = `${print}-${slot.dataset.devCardThumb}`;
-                const url = devThumbs.get(key) || (store ? keep(key, await store.get(key).catch(() => null)) : '');
-                if (url) show(slot, url); else left.add(slot);
-            }));
-            // Zbytek se kreslí postupně, vždy nejdřív to, co je právě vidět, potom to, co je k obrazovce nejblíž (celá karta je těžká);
-            // sloty, které okno mezitím nahradilo jiným obsahem, se už nekreslí
-            const far = (slot) => { const r = slot.getBoundingClientRect(); return r.bottom < 0 ? -r.bottom : Math.max(0, r.top - window.innerHeight); };
-            while (left.size && overlay.isConnected) {
-                await new Promise(resolve => setTimeout(resolve, 16));
-                let slot = null;
-                let best = Infinity;
-                for (const el of [...left]) {
-                    if (!el.isConnected) { left.delete(el); continue; }
-                    const d = far(el);
-                    if (d < best) { best = d; slot = el; }
-                }
-                if (!slot) return;
-                left.delete(slot);
-                const style = slot.dataset.devCardThumb;
-                const key = `${print}-${style}`;
-                try {
-                    const big = await Card.render({ ...data, card: style }, { style });
-                    const small = document.createElement('canvas');
-                    small.width = 162; small.height = 227;
-                    const g = small.getContext('2d');
-                    g.imageSmoothingQuality = 'high';
-                    g.drawImage(big, 0, 0, 162, 227);
-                    big.width = big.height = 0; // paměť plátna hned zpátky
-                    const blob = await new Promise(resolve => small.toBlob(resolve, 'image/webp', 0.85));
-                    show(slot, keep(key, blob));
-                    if (blob && store) store.put(key, blob).catch(() => {});
-                } catch (e) { /* jeden styl se nenakreslil, ostatní pokračují */ }
-            }
-        })().catch(() => {});
+        // Dlaždice stylů karty: hotové ukázky s tvorem (nest-karty-ukazky.js, oddíl 144). Dřív se v telefonu kreslily skutečné karty a
+        // ukládaly do vlastní mezipaměti, která už není potřeba
+        if (typeof window !== 'undefined' && window.caches) window.caches.delete('mudrlant-album-dev-v1').catch(() => {});
         const colorThumb = (sp, col, cls) => {
             const look = col === 'puvodni' ? sp : `${sp}~${col}`;
             const shine = Album.sparkle(look, 5);
@@ -161,7 +104,7 @@
                         <select data-dev-pose-a aria-label="Moment" class="${DEV_SEL}">${[['', 'Bez momentu'], ['k', cardC && Nest.hasLeg(cardC.sp) ? 'Zvednutá noha' : 'Křídla'], ['s', 'Šťastné oči'], ['v', 'Velké oči']].map(([v2, label]) => opt(v2, label, (cardPose.a || ''))).join('')}</select></div>
                         <div class="flex justify-between">${[['f', 'zrcadlově'], ['z', 'větší'], ['t', 'náklon']].map(([k, label]) => `<label class="flex min-h-[2.5rem] items-center gap-1.5 px-1 text-[12.5px] font-bold text-slate-700 dark:text-slate-200"><input type="checkbox" data-dev-pose-${k} ${cardPose[k] ? 'checked' : ''} class="h-5 w-5">${label}</label>`).join('')}</div>
                         ${b('data-nest-dev="card-pose"', 'Nastavit pózu', 'w-full')}</div>`)}
-                ${section('Styl karty', `<div data-dev-cards class="flex flex-col gap-1.5">${tiers.map(([tier, list]) => `<div><p class="${DEV_HINT}">${esc(tier.name)}</p><div class="grid grid-cols-4 gap-1.5">${list.map(style => `<button type="button" data-nest-dev="card-style" data-value="${esc(style)}" aria-pressed="${cardC.card === style}" aria-label="${esc(styleName(style))}" class="flex min-w-0 flex-col items-center rounded-md p-0.5 ring-1 ring-slate-200 aria-pressed:ring-2 aria-pressed:ring-amber-600 dark:ring-slate-600"><span data-dev-card-thumb="${esc(style)}" class="flex aspect-[5/7] w-full items-center justify-center overflow-hidden rounded"><i data-lucide="loader" class="h-3 w-3 motion-safe:animate-spin"></i></span><span class="wrap-anywhere mt-0.5 block w-full text-center text-[10px] font-bold leading-tight text-slate-700 dark:text-slate-200">${esc(styleName(style))}</span></button>`).join('')}</div></div>`).join('')}</div>`)}
+                ${section('Styl karty', `<div data-dev-cards class="flex flex-col gap-1.5">${tiers.map(([tier, list]) => `<div><p class="${DEV_HINT}">${esc(tier.name)}</p><div class="grid grid-cols-4 gap-1.5">${list.map(style => `<button type="button" data-nest-dev="card-style" data-value="${esc(style)}" aria-pressed="${cardC.card === style}" aria-label="${esc(styleName(style))}" class="flex min-w-0 flex-col items-center rounded-md p-0.5 ring-1 ring-slate-200 aria-pressed:ring-2 aria-pressed:ring-amber-600 dark:ring-slate-600"><span data-dev-card-thumb="${esc(style)}" class="relative block aspect-[5/7] w-full overflow-hidden rounded">${window.MudrlantNestKartyUkazky.html(style, Nest.owlArt(cardC.col && cardC.col !== 'puvodni' ? `${cardC.sp}~${cardC.col}` : cardC.sp, 5))}</span><span class="wrap-anywhere mt-0.5 block w-full text-center text-[10px] font-bold leading-tight text-slate-700 dark:text-slate-200">${esc(styleName(style))}</span></button>`).join('')}</div></div>`).join('')}</div>`)}
                 ${section('Ruby karet podle vzácnosti', `<div data-dev-backs class="grid grid-cols-10 gap-0.5">${Nest.Cards.TIERS.map(tier => `<span data-dev-back="${esc(tier.id)}" title="${esc(tier.name)}" class="relative block aspect-[5/7] overflow-hidden rounded-sm"><span class="${esc(Nest.Cards.backOf(tier.id).cls)}"></span></span>`).join('')}</div>`)}`;
         };
         const placeTab = ({ state, t, v }) => {
@@ -251,8 +194,6 @@
                 // Jiný tvor pro karty: náhledy se nakreslí znovu
                 if (field.hasAttribute('data-dev-rerender')) openDev();
             }));
-            const cardData = tab === 'karty' && Card && devForm.cardId ? Nest.cardData(state, devForm.cardId, t) : null;
-            if (cardData) devCardThumbs(overlay, { ...cardData, id: devForm.cardId });
             // Ověření správce doběhne později: bez práv záložka Mudrlant zmizí
             if (mudrlant && !mudrlant.adminKnown()) {
                 mudrlant.devFill(overlay, mudrlantH);

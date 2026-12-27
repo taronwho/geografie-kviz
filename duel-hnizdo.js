@@ -1,5 +1,5 @@
 // Karetní duel: napojení na Hnízdo (docs/sovicka/85-karetni-duel.md, oddíly 85.0 body 1 až 3 a 11, 85.2, 85.4, 85.9, 85.19, 85.22).
-// Jen čte uložená data Hnízda a používá jeho funkce (fáze, vlastnosti, hvězdičky talentu, parťák, obory, Sbírka karet), nic
+// Jen čte uložená data Hnízda a používá jeho funkce (fáze, vlastnosti, výchova, parťák, obory, Sbírka karet), nic
 // nepočítá po svém a nic neukládá: síla v duelu se vždy spočítá znovu (85.11).
 // - entriesFromNest: vlastní karty (živí tvorové doma, v domovech, v lese i čekající na domov; karty ze Sbírky v základní síle).
 // - eggCardsFromNest: vlastní karty vajec (oddíl 30, c.ke.e), v duelu mění jen vzhled karty vejce (85.34).
@@ -24,26 +24,39 @@
 
     // Živý tvor hráče: vylíhnutý a ne vzpomínka (darovaný, prodaný a odletěný má w 'memory'), druh, který duel zná
     const isLiving = (c) => Boolean(c && c.hatched && c.w !== 'memory' && K.SPECIES[c.sp]);
-    // Vlastní karty z Hnízda. Tvor: fáze 4 (dospívající) a 5 (dospělý) = vlastní síla (own, hvězdičky z Pouta), fáze 1 až 3 = mládě
-    // v základní síle (jen na přání hráče, 85.0 bod 3). Karta ze Sbírky = základní síla.
-    const entryOf = (nestState, id, today = '') => {
+    // Vlastní karty z Hnízda. Tvor: fáze 4 (dospívající) a 5 (dospělý) = vlastní síla (own) a výchova (oddíl 136): dospívající má tělo vy
+    // podle jídla, dospělý k němu schopnost sk podle hraní. Fáze 1 až 3 = mládě v základní síle (jen na přání hráče, 85.0 bod 3). Karta ze
+    // Sbírky = základní síla. Pouto tvora v balíčku sílu karty nemění, určuje jen výdrž hrdiny.
+    const entryOf = (nestState, id) => {
         const c = nestState && nestState.c ? nestState.c[id] : null;
         if (!isLiving(c)) return null;
         const phase = Nest.phaseOf(c);
-        const traits = Nest.traitsOf(nestState, c, id, today) || { p: 1 };
         const own = phase > YOUNG_MAX_PHASE;
-        const entry = { id: c.sp, own, st: own ? Nest.talentStars(traits.p) : 1, src: 'tvor', ref: id, name: c.name || '', phase, ob: [...(c.ob || [])] };
-        if (!own) entry.young = true;
+        const entry = { id: c.sp, own, st: 1, src: 'tvor', ref: id, name: c.name || '', phase, ob: [...(c.ob || [])] };
+        if (own) {
+            const { t, s } = Nest.duelVychova(c, id);
+            if (t) entry.vy = t;
+            if (s) entry.sk = s;
+        } else entry.young = true;
         return entry;
     };
     const entriesFromNest = (nestState, today = '') => {
-        const out = Object.keys((nestState && nestState.c) || {}).map(id => entryOf(nestState, id, today)).filter(Boolean);
+        const out = Object.keys((nestState && nestState.c) || {}).map(id => entryOf(nestState, id)).filter(Boolean);
         for (const card of Nest.collectionList(nestState || {})) {
             if (!K.SPECIES[card.sp]) continue;
             out.push({ id: card.sp, own: false, st: 1, src: 'sbirka', ref: card.key });
         }
         return out;
     };
+
+    // Balíček z hry, která začala před výchovou (vlastní karty mají hvězdičky st a ani vy, ani sk), pro odvetu: dnešní síla podle Hnízda.
+    // Kdo mezitím odešel, tomu zůstane, co měl
+    const renewDeck = (nestState, deck) => deck.map(card => {
+        if (!card.own || Duel.isRaised(card)) return card;
+        const entry = entryOf(nestState, card.ref);
+        if (!entry || !entry.own || entry.id !== card.id) return card;
+        return { ...card, st: 1, ...(entry.vy ? { vy: entry.vy } : {}), ...(entry.sk ? { sk: entry.sk } : {}) };
+    });
 
     // Vlastní karty vajec: jen ty, které má hráč v albu (vejce nebo tvor není předaný ani ve vzpomínkách a kartu už odhalil).
     // Vzácnost podle karty (Nest.eggCardClass), nejvzácnější styl první. Druh tu schválně není: z karty nejde poznat, kdo se z vejce
@@ -118,5 +131,5 @@
         };
     };
 
-    return { isLiving, entryOf, entriesFromNest, eggCardsFromNest, heroFromNest, heroes, pickOf, heroStats, adviceAccuracy, playerTopics, deckFromNest };
+    return { isLiving, entryOf, entriesFromNest, renewDeck, eggCardsFromNest, heroFromNest, heroes, pickOf, heroStats, adviceAccuracy, playerTopics, deckFromNest };
 });

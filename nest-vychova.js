@@ -5,8 +5,9 @@
 // Zápis u tvora:
 // - c.vc = den → dva znaky „jídlo a hračka“ prvního krmení a hraní dne: a, h, 0 = nic neučí (barevná kulička, hraní bez hračky),
 //   . = ten den ještě nebylo. Po ustálení obou voleb se dny zahodí.
-// - c.vy = { t, s, n } = ustálená výchova; n = kolikrát se dospělému tvorovi vybrala znovu s Bylinkou zapomnění (forgetVychova, oddíl 138;
-//   vyšší n má při sloučení zařízení přednost).
+// - c.vy = { t, s, n, o } = ustálená výchova; n = kolikrát se dospělému tvorovi vybrala znovu s Bylinkou zapomnění (forgetVychova, oddíl 138;
+//   vyšší n má při sloučení zařízení přednost), o = které poloviny už hráč viděl oznámené ('t', 's', 'ts'), ať se oznámení ukáže právě
+//   jednou i na dvou zařízeních (seeVychova).
 // Rozhoduje, čeho bylo víc dnů, při shodě to, co dostal naposled. Kdo dostával jen věci, které nic neučí, má výdrž a schopnost podle
 // povahy. Vynechaný den nic nebere. Tvor, který vyrostl ještě před tímhle pravidlem (žádný zápis), čeká na volbu hráče (jednou) a do té
 // doby má totéž co ten, koho nikdo neučil.
@@ -35,10 +36,10 @@
     const SKILLS = ['r', 'l', 's', 'p'];
     // Schopnost, když tvora žádná hračka nic nenaučila: podle povahy (PERSONALITIES)
     const PERS_SKILL = { hrava: 'r', zvidava: 'l', statecna: 'l', klidna: 's', mazliva: 'p', mlsna: 'p' };
-    // Popisky pro obrazovky: name = štítek na kartě jídla a hračky i v profilu, gives = co karta dělá, body = „výchova na …“, learnt = „umí …“
+    // Popisky pro obrazovky: name = štítek na kartě jídla a hračky i v profilu, gives = co karta dělá, strong a has = „posílená výdrž“ a „má posílenou výdrž“ (slovo tělo hráč nikde neuvidí, přání uživatele 27. 12. 2026), learnt = „umí …“
     const BODY_INFO = {
-        h: { name: 'Výdrž', gives: 'Posílí výdrž', body: 'na výdrž' },
-        a: { name: 'Útok', gives: 'Posílí útok', body: 'na útok' }
+        h: { name: 'Výdrž', gives: 'Posílí výdrž', strong: 'posílená výdrž', has: 'posílenou výdrž' },
+        a: { name: 'Útok', gives: 'Posílí útok', strong: 'posílený útok', has: 'posílený útok' }
     };
     const SKILL_INFO = {
         r: { name: 'Rychlost', gives: 'Učí rychlosti', from: 'Klubíčko, Míček z peří, Houpačka nebo Tunel' },
@@ -48,11 +49,12 @@
     };
     const BODY_PHASE = 4;
     const SKILL_PHASE = 5;
+    const HALVES = ['t', 's'];
     const NONE = '0';
     const BLANK = '.';
     const MAX_DAYS = 120;
     const MAX_N = 99;
-    const PICK_BOTH = 'Vyber útok nebo výdrž a k tomu schopnost.';
+    const PICK_BOTH = 'Vyber útok, nebo výdrž, a k tomu schopnost.';
 
     const FORGET_ITEM = 'bylinka-zapomneni';
 
@@ -74,6 +76,8 @@
             if (BODIES.includes(raw.t)) out.t = raw.t;
             if (SKILLS.includes(raw.s)) out.s = raw.s;
             if (Number.isInteger(raw.n) && raw.n > 0) out.n = Math.min(MAX_N, raw.n);
+            const seen = HALVES.filter(half => out[half] && String(raw.o || '').includes(half)).join('');
+            if (seen) out.o = seen;
             return out.t || out.s ? out : null;
         };
         const put = (c, vy, vc) => {
@@ -93,7 +97,7 @@
             const [a, b] = [x.vy || {}, y.vy || {}];
             const whole = (v) => `${v.t || '~'}${v.s || '~'}`;
             const top = (a.n || 0) !== (b.n || 0) ? ((a.n || 0) > (b.n || 0) ? a : b)
-                : a.n ? (whole(a) <= whole(b) ? a : b) : { t: one(a.t, b.t), s: one(a.s, b.s) };
+                : { ...(a.n ? (whole(a) <= whole(b) ? a : b) : { t: one(a.t, b.t), s: one(a.s, b.s) }), o: `${a.o || ''}${b.o || ''}` };
             const log = { ...(x.vc || {}) };
             for (const [day, v] of Object.entries(y.vc || {})) log[day] = log[day] ? first(log[day][0], v[0]) + first(log[day][1], v[1]) : v;
             put(out, cleanFixed(top), cleanLog(log));
@@ -196,6 +200,20 @@
             put(c, { ...(c.vy || {}), ...(wait.t ? { t } : {}), ...(wait.s ? { s } : {}) }, c.vc);
             return { state, ok: true, id };
         };
+        // Oznámení, že se výchova ustálila: { t, s } = co hráč ještě neviděl ('' = nic nového). Obrazovka, která ho ukáže, zavolá
+        // seeVychova (volba hráče se oznamovat nemusí, zavolá ho hned po ní nest-vychova-ui.js)
+        const vychovaNews = (c) => {
+            const vy = c && c.hatched && c.w !== 'memory' && c.vy ? c.vy : {};
+            const fresh = (half) => (vy[half] && !String(vy.o || '').includes(half) ? vy[half] : '');
+            return { t: fresh('t'), s: fresh('s') };
+        };
+        const seeVychova = (input, id) => {
+            const news = vychovaNews(input.c[id]);
+            if (!news.t && !news.s) return { state: input, ok: false };
+            const state = clone(input);
+            state.c[id].vy = cleanFixed({ ...state.c[id].vy, o: HALVES.join('') });
+            return { state, ok: true };
+        };
 
         // Bylinka zapomnění (oddíl 138): dospělému s ustálenou výchovou se výchova vybere znovu, kolikrát hráč chce, pokaždé za jednu Bylinku.
         // forgetInfo = co obrazovka potřebuje vědět: null (nedospělý, vzpomínka, výchova ještě není hotová), jinak { t, s, n, have } (co umí
@@ -225,9 +243,9 @@
             const vy = { ...(c.vy || {}) };
             if (phase < BODY_PHASE) delete vy.t;
             if (phase < SKILL_PHASE) delete vy.s;
-            put(c, vy.t || vy.s ? vy : null, phase ? c.vc : null);
+            put(c, cleanFixed(vy), phase ? c.vc : null);
         };
-        return { chooseVychova, cleanVychova, duelVychova, forgetInfo, forgetVychova, itemTeaches, mergeVychova, noteVychova, reopenVychova, settleVychova, shiftVychova, vychovaOf, vychovaWaiting, vychovaWaits };
+        return { chooseVychova, cleanVychova, duelVychova, forgetInfo, forgetVychova, itemTeaches, mergeVychova, noteVychova, reopenVychova, seeVychova, settleVychova, shiftVychova, vychovaNews, vychovaOf, vychovaWaiting, vychovaWaits };
     };
     return { create, FORGET_ITEM, BODIES, BODY_INFO, BODY_PHASE, FOOD_BODY, PERS_SKILL, SKILL_INFO, SKILL_PHASE, SKILLS, TOY_SKILL };
 });

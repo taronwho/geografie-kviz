@@ -103,6 +103,7 @@
     // Jednorázové okno Novinka: Burza (nest-ohlaseni-ui.js, docs/sovicka/42-tipy-hnizdo.md)
     const OhlaseniUi = typeof module === 'object' && module.exports ? require('./nest-ohlaseni-ui.js') : root.MudrlantNestOhlaseniUi;
     // Přání nových tvorů pro Mudrlanta (nest-prani-ui.js, docs/sovicka/119-prani-tvoru.md)
+    const VychovaUi = typeof module === 'object' && module.exports ? require('./nest-vychova-ui.js') : root.MudrlantNestVychovaUi;
     const PraniUi = typeof module === 'object' && module.exports ? require('./nest-prani-ui.js') : root.MudrlantNestPraniUi;
     // Realistická vejce: okno převzetí a přemalování (nest-realvejce-ui.js, oddíl 82)
     const RealVejceUi = typeof module === 'object' && module.exports ? require('./nest-realvejce-ui.js') : root.MudrlantNestRealVejceUi;
@@ -842,6 +843,7 @@
             startMorph(wrap);
             showEvents();
             if (isHome(name)) bublina.redraw();
+            vychova.afterPaint(name);
             // Oddíl 37: host v hnízdě (sám odletí), nový pár v lese, novinka o vejci od páru či adopci
             par.afterPaint(name);
             // Oddíl 24: nová karta (dospělost, milník, vejce) se odhalí, když není otevřené jiné okno. Při první návštěvě má přednost
@@ -1136,10 +1138,12 @@
             if (!open) return note ? { effect: treatEffect(note), say: [fav ? 'Oblíbené' : '', note.replace(/\.$/, '')].filter(Boolean).join('. ') } : { effect: '', say: fav ? 'Oblíbené' : '' };
             // Peříčka navíc: věc s bonusem (myší sušenka) a oblíbená věc (Nest.FAV_BONUS); na kartě stačí „Oblíbené“
             const more = (item.bonus || 0) + (fav ? Nest.FAV_BONUS : 0);
-            const effect = note ? treatEffect(note) : fav ? 'Oblíbené' : more ? 'Peříčko navíc' : '';
+            // Výchova (oddíl 135): co jídlo posílí a co hračka učí, má přednost před „Oblíbené“ (to řekne srdíčko v rohu karty)
+            const vy = VychovaUi.keyOf(Nest.itemTeaches(state.c[hereId(state)], id));
+            const effect = note ? treatEffect(note) : fav && !vy ? 'Oblíbené' : more && !(fav && vy) ? 'Peříčko navíc' : '';
             const gain = [fav ? 'Oblíbené' : '', more > 1 ? `${more} peříčka navíc` : more ? 'peříčko navíc' : ''].filter(Boolean).join(', ');
-            const say = [gain.charAt(0).toLocaleUpperCase('cs') + gain.slice(1), note.replace(/\.$/, '')].filter(Boolean).join('. ');
-            return { effect, say };
+            const say = [gain.charAt(0).toLocaleUpperCase('cs') + gain.slice(1), note.replace(/\.$/, ''), vy ? VychovaUi.purpose(id).replace(/\.$/, '') : ''].filter(Boolean).join('. ');
+            return { effect, say, vy };
         };
         const cardHtml = (cd, whom) => {
             const item = cd.item ? Nest.ITEMS[cd.item] : null;
@@ -1159,6 +1163,7 @@
                 </span>
                 <span class="min-w-0 flex-1" lang="cs">
                     <span class="hn-ink block hyphens-auto wrap-anywhere text-[12px] font-black leading-[1.12] short:text-[11.5px]">${esc(glue(name))}</span>
+                    ${cd.vy ? VychovaUi.chipHtml(cd.vy) : ''}
                     ${buy || cd.effect ? `<span class="hn-card-fx mt-0.5 flex flex-wrap items-center gap-x-0.5 text-[10.5px] font-extrabold leading-[1.12] short:text-[10px]">${buy ? `${feather('h-3.5 w-3.5')}<span class="tabular-nums">Koupit za ${item.price}</span>` : esc(glue(cd.effect))}</span>` : ''}
                 </span>
             </button>`;
@@ -1442,7 +1447,7 @@
         // Péče: okna událostí, péče a potřeby navíc, reakce, pohlazení, lék a věc přetažením na tvora (nest-pece-ui.js)
         const pece = PeceUi.create({
             adultWord, ART, BTN, BTN_SOFT, calm, cap, CARE_FX, deps, dialog, domovNews: (...args) => domovy.news(...args), nalezNews: (...args) => nalezy.announce(...args), duelNews: (...args) => duelOdmeny.news(...args), esc, EXTRA_FX, feather, fem, here, hereId, img, kindWord,
-            load, neporadek, Nest, now, openSit, plural, root, save, Skills, sound, TalentUi, thumb, toast, today, useBoost, say: bublina.say,
+            load, neporadek, Nest, now, openSit, plural, root, save, Skills, sound, TalentUi, thumb, toast, today, useBoost, say: bublina.say, vychova: { afterCare: (...args) => vychova.afterCare(...args), news: (id) => vychova.news(id), seen: (id) => vychova.seen(id), short: (id) => vychova.short(id) },
             open: (...args) => open(...args), openReveal: (...args) => openReveal(...args), refillNeed, render: (...args) => render(...args), revealCards: (...args) => revealCards(...args),
             get busy() { return busy; }, set busy(value) { busy = value; }, get dropIn() { return dropIn; }, set dropIn(value) { dropIn = value; },
             get foundWait() { return foundWait; }, set foundWait(value) { foundWait = value; },
@@ -1507,6 +1512,7 @@
             const move = domovy.moveOption(state, hereId(state));
             const row = (attrs, icon, title, text) => `<button type="button" ${attrs} class="${ROW}">${icon}<span class="min-w-0 flex-1"><span class="hn-ink block wrap-anywhere text-[14px] font-black leading-tight">${title}</span><span class="hn-ink-2 block wrap-anywhere text-[11.5px] font-semibold leading-snug">${text}</span></span><i data-lucide="chevron-right" class="hn-ink-2 h-4 w-4 shrink-0"></i></button>`;
             const duelRow = duel.menuHtml();
+            const vychovaRow = vychova.menuHtml();
             dialog('Hnízdo', `
                 <div data-nest-menu class="flex flex-col gap-1.5">
                     <div class="grid auto-rows-fr grid-cols-2 gap-1.5">
@@ -1520,7 +1526,8 @@
                     ${tradeApi() ? `<div class="flex gap-1.5"><button type="button" data-menu="burza" class="${ROW} hn-burza-menu min-w-0 flex-1 !min-h-[2.75rem] !gap-2.5 !py-1 !pl-2">${img(BurzaUi.IMG.buy, 'h-9 w-9 shrink-0 object-contain')}<span class="min-w-0 flex-1"><span class="hn-ink block text-[14px] font-black leading-tight">Burza</span><span class="hn-ink-2 block wrap-anywhere text-[11px] font-semibold leading-snug">Nabídky, dražby, výměny a dárky</span></span><i data-lucide="chevron-right" class="hn-ink-2 h-4 w-4 shrink-0"></i></button>${mudrlantBtn}</div>` : ''}
                     ${duelRow && prani.menuHtml() ? `<div class="flex gap-1.5"><div class="min-w-0 flex-1">${duelRow}</div>${prani.menuHtml()}</div>` : duelRow || prani.menuHtml(true)}
                     ${move ? row(`data-menu="move" data-to="${move.to}"`, '<span class="hn-disc flex h-10 w-10 shrink-0 items-center justify-center rounded-full"><i data-lucide="house" class="h-5 w-5"></i></span>', esc(move.title), esc(move.text)) : ''}
-                    <p data-menu-profile class="hn-ink-2 flex items-start gap-1.5 px-1 text-[11.5px] font-semibold leading-snug"><i data-lucide="info" class="hn-accent mt-0.5 h-3.5 w-3.5 shrink-0"></i><span>Jméno, schopnosti a karty tvora najdeš v jeho profilu. Klepni na jméno nad obrázkem.</span></p>
+                    ${vychovaRow}
+                    <p data-menu-profile class="${vychovaRow ? 'hn-pf-hide-short ' : ''}hn-ink-2 flex items-start gap-1.5 px-1 text-[11.5px] font-semibold leading-snug"><i data-lucide="info" class="hn-accent mt-0.5 h-3.5 w-3.5 shrink-0"></i><span>Jméno, schopnosti a karty tvora najdeš v jeho profilu. Klepni na jméno nad obrázkem.</span></p>
                     ${devMode ? `<div data-nest-dev-row class="rounded-2xl border-2 border-dashed border-amber-400/70 p-1">${row('data-menu="dev"', '<span class="flex h-10 w-10 items-center justify-center rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200"><i data-lucide="settings-2" class="h-5 w-5"></i></span>', 'Vývojář', 'Vejce, fáze, barvy, karty, čas a předměty na zkoušku')}</div>` : ''}
                 </div>`, (event) => {
                 const button = event.target.closest('[data-menu]');
@@ -1537,6 +1544,7 @@
                 else if (which === 'burza') openBurza();
                 else if (which === 'prani') prani.open();
                 else if (which === 'duel') duel.play();
+                else if (which === 'vychova') vychova.open();
                 else if (which === 'move') domovy.moveHome(hereId(load()), button.dataset.to);
             });
             step('menu', openMenu);
@@ -1615,6 +1623,11 @@
         });
         // Přání nových tvorů (oddíl 119): okno z Víc a jednou pozvánka
         const prani = PraniUi.create({ blockers: OhlaseniUi.BLOCKERS, BTN, busy: () => busy || Boolean(morph), deps, dialog, esc, here, img, isHome, Nest, pruvodce, ROW });
+        // Výchova (oddíl 135): štítek po péči, oznámení, okno volby a řádek ve Víc (nest-vychova-ui.js)
+        const vychova = VychovaUi.create({
+            blockers: OhlaseniUi.BLOCKERS, BTN, BTN_SOFT, bublina, busy: () => busy || Boolean(morph), deps, dialog, here, isHome, load, Nest, pruvodce, ROW, save, step, thumb, today,
+            duelTexts: (sp) => duel.vychovaTexts(sp)
+        });
         // Realistická vejce (oddíl 82): okno převzetí nového vejce a přemalování (nest-realvejce-ui.js)
         const realvejce = RealVejceUi.create({
             BTN, BTN_SOFT, busy: () => busy || Boolean(morph), deps, dialog, eggImg, esc, feather, here, img, isHome, load, Nest, plural, pruvodce, save,
@@ -1634,7 +1647,7 @@
             openCardTrade: (...args) => openCardTrade(...args), openDev: (...args) => openDev(...args), openGift: (...args) => openGift(...args),
             openSell: (...args) => openSell(...args), openTrade: (...args) => openTrade(...args), placeBlock: misto.block, putEgg: (...args) => putEgg(...args),
             openRepaint: (...args) => realvejce.openRepaint(...args), openTake: (...args) => realvejce.openTake(...args), openAtlas: (...args) => atlas.openAtlas(...args),
-            render: (...args) => render(...args), tradeApi: (...args) => tradeApi(...args), openPedigree: (...args) => par.openPedigree(...args),
+            render: (...args) => render(...args), tradeApi: (...args) => tradeApi(...args), openPedigree: (...args) => par.openPedigree(...args), vychova,
             get busy() { return busy; }, set busy(value) { busy = value; },
             get forestMove() { return forestMove; }, set forestMove(value) { forestMove = value; },
             get forestPage() { return forestPage; }, set forestPage(value) { forestPage = value; },
@@ -1756,7 +1769,7 @@
             render();
             entryMarketSync();
         };
-        const leave = () => { bublina.clear(); pruvodce.finish(); ohlaseni.finish(); prani.finish(); realvejce.finish(); finishTrip(); finishSlide(); preDrop(); prechody.preBack = null; finishPage(); stopLife(); view = null; stopMorph(); busy = false; forestMove = ''; deps.renderHome(); };
+        const leave = () => { bublina.clear(); pruvodce.finish(); ohlaseni.finish(); prani.finish(); vychova.finish(); realvejce.finish(); finishTrip(); finishSlide(); preDrop(); prechody.preBack = null; finishPage(); stopLife(); view = null; stopMorph(); busy = false; forestMove = ''; deps.renderHome(); };
         // Zpět (šipka v hlavičce, Zpět v telefonu): o jeden krok; v lese nejdřív zruší stěhování, pak výběr tvora (kartička dole)
         const back = () => { if (morph) { stopMorph(); return; } if (busy) return; if (view === 'forest' && forestMove) { forestMove = ''; render(); return; } if (view === 'forest' && forestPick && deps.appContent.querySelector('[data-forest-card]')) { forestPick = ''; render(); return; } if (view === 'forest') { finishPage(); travel('nest'); } else if (view === 'market') { view = lastHome; render(); } else if (isHome(view) && view !== 'nest') switchTo('nest', -1); else leave(); };
         const place = () => ({ icon: 'bird', art: null, text: view === 'forest' ? 'Soví les' : view === 'market' ? 'Tržnice' : view === 'krmitko' ? 'Vánoční krmítko' : isHome(view) && view !== 'nest' ? Nest.SITE_INFO[view].name : 'Hnízdo' });

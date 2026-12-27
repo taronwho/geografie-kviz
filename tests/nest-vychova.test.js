@@ -130,6 +130,10 @@ test('dvě zařízení: dny se sjednotí, ustálená výchova se neztratí a vý
     // Znovu zvolená výchova má přednost celá
     const again = stateWith({ gn: 70, vy: { t: 'h', s: 'p', n: 1 } });
     assert.deepEqual(c(Nest.merge(fixed, again, D0)).vy, { t: 'h', s: 'p', n: 1 });
+    // Stejněkrát zvolená znovu na obou: jedna z nich celá, žádná třetí z polovin, a co už hráč viděl, to viděl všude
+    const left = stateWith({ gn: 70, vy: { t: 'h', s: 'l', n: 1, o: 't' } });
+    const right = stateWith({ gn: 70, vy: { t: 'a', s: 's', n: 1, o: 's' } });
+    for (const both of [Nest.merge(left, right, D0), Nest.merge(right, left, D0)]) assert.deepEqual(c(both).vy, { t: 'a', s: 's', n: 1, o: 'ts' });
 });
 
 test('neplatný zápis se zahodí a vejce výchovu nemá', () => {
@@ -139,4 +143,26 @@ test('neplatný zápis se zahodí a vejce výchovu nemá', () => {
     const egg = Nest.parse({ v: 11, c: { e: { eg: { s: 'ovalne-hladke', c: 'kremova' }, sp: '', got: '2026-12-01', w: 'sklad', vc: { '2026-12-10': 'ar' }, vy: { t: 'a' } } } }).c.e;
     assert.equal(egg.vc, undefined);
     assert.equal(egg.vy, undefined);
+});
+
+test('oznámení ustálené výchovy: každá polovina jednou, i na dvou zařízeních, a smaže se s ní', () => {
+    const none = { t: '', s: '' };
+    const teen = stateWith({ gn: 55, vy: { t: 'a' } });
+    assert.deepEqual(Nest.vychovaNews(c(teen)), { t: 'a', s: '' });
+    assert.equal(Nest.seeVychova(stateWith({ gn: 20 }), ID).ok, false, 'není co oznámit');
+    const seen = Nest.seeVychova(teen, ID);
+    assert.equal(seen.ok, true);
+    assert.deepEqual(Nest.vychovaNews(c(seen.state)), none);
+    assert.deepEqual(Nest.parse(JSON.parse(JSON.stringify(seen.state))).c[ID].vy, { t: 'a', o: 't' }, 'přežije uložení');
+    assert.equal(Nest.seeVychova(seen.state, ID).ok, false);
+    // V dospělosti přibude schopnost: oznámí se jen ta
+    const grown = stateWith({ gn: 70, adult: D0, w: 'forest', vy: { t: 'a', s: 'l', o: 't' } });
+    assert.deepEqual(Nest.vychovaNews(c(grown)), { t: '', s: 'l' });
+    // Jedno zařízení ukázalo tělo, druhé schopnost: po sloučení už nic
+    const other = stateWith({ gn: 70, adult: D0, w: 'forest', vy: { t: 'a', s: 'l', o: 's' } });
+    assert.deepEqual(Nest.vychovaNews(c(Nest.merge(grown, other))), none);
+    // Neplatná značka se zahodí, značka bez výchovy taky
+    assert.deepEqual(c(stateWith({ gn: 55, vy: { t: 'a', o: 'sx' } })).vy, { t: 'a' });
+    // Vzpomínka nic neoznamuje
+    assert.deepEqual(Nest.vychovaNews({ hatched: D0, w: 'memory', vy: { t: 'a' } }), none);
 });

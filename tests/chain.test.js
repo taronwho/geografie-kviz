@@ -502,21 +502,36 @@ test('Záchrana navíc (pomůcka, blok 37): až po použité Záchraně, jednou 
     const forged = Chain.parseState({ attempt: { ...attempt, results: [...attempt.results, { k: 5, correct: true, rescued: true }] } }).attempt;
     assert.equal(forged.results.length, 4, 'třetí zachráněný článek ne');
 
-    // Vykreslení: štítek Záchrany (+1, po použité Záchraně Záchrana navíc), panel s nabídkou, výsledek a okno článku
+    // Vykreslení: řádek o Záchraně pod možnostmi (připravená, navíc, použitá), rozhodnutí s nabídkou, výsledek a okno článku.
+    // Nikde žádné „+1“ ani jiná rovnice
+    const page = (attempt, more = {}) => Chain.playHtml({ attempt, ask: Chain.currentAsk(attempt), phase: 'ask', ...more });
     const fresh = Chain.newAttempt('2026-11-12', 'u-1', tiny());
-    assert.match(Chain.playHtml({ attempt: fresh, ask: Chain.currentAsk(fresh), phase: 'ask', extraReady: true }), /data-chain-rescue="ready" data-chain-extra="ready"[\s\S]*?\+1<\/span><span class="sr-only"> a Záchrana navíc/);
-    assert.doesNotMatch(Chain.playHtml({ attempt: fresh, ask: Chain.currentAsk(fresh), phase: 'ask' }), /data-chain-extra/);
-    assert.match(Chain.playHtml({ attempt: before, ask: Chain.currentAsk(before), phase: 'ask', extraReady: true }), /data-chain-rescue="extra"[^>]*><i data-lucide="shield-plus"[^>]*><\/i> Záchrana navíc/);
-    assert.match(Chain.playHtml({ attempt: before, ask: Chain.currentAsk(before), phase: 'ask' }), /data-chain-rescue="used"/);
+    assert.match(page(fresh, { extraReady: true }), /data-chain-rescue="ready" data-chain-extra="ready"[\s\S]*?Podrží tě Záchrana a pak i Záchrana navíc</);
+    assert.match(page(fresh), /data-chain-rescue="ready"[^>]*>[\s\S]*?Po chybě tě jednou podrží Záchrana</);
+    assert.doesNotMatch(page(fresh), /data-chain-extra/);
+    assert.match(page(before, { extraReady: true }), /data-chain-rescue="extra"[^>]*><i data-lucide="shield-plus"[^>]*><\/i><span>Záchrana je použitá, máš ještě Záchranu navíc</);
+    assert.match(page(before), /data-chain-rescue="used"[\s\S]*?Záchrana je použitá, další chyba řetěz přetrhne</);
     const extraAsk = Chain.useRescue(pendingExtra);
-    assert.match(Chain.playHtml({ attempt: extraAsk, ask: Chain.currentAsk(extraAsk), phase: 'ask' }), /Záchrana navíc · za 0 bodů/);
-    const panel = Chain.decideHtml({ chosenName: 'A', extra: true, seal: '<span class="cq-item-seal"></span>' });
-    assert.match(panel, /data-chain-decide data-chain-decide-extra[\s\S]*Záchrana už je použitá, máš ale pomůcku Záchrana navíc[\s\S]*data-chain-extra-use[^>]*><span class="cq-item-seal"><\/span> Použít Záchranu navíc[\s\S]*Ukončit řetěz/);
-    assert.match(Chain.decideHtml({ chosenName: 'A', extra: true }), /Správnou odpověď uvidíš po Záchraně navíc, nebo když řetěz ukončíš\./);
-    assert.match(Chain.decideHtml({ chosenName: 'A', extra: true, correctName: 'B' }), /Správně bylo: <b data-chain-correct[^>]*>B<\/b>\./);
-    assert.match(Chain.resultHtml({ attempt: step.attempt, guest: true }, { uiArt: () => '', xpLine: () => '' }), /4\/7 článků · se dvěma Záchranami[\s\S]*4\. článek: Uzel 4, Záchrana navíc/);
-    assert.match(Chain.stepHtml(step.attempt, 4), /Zachráněno Záchranou navíc, za 0 bodů\./);
-    assert.match(Chain.stepHtml(step.attempt, 2), /Zachráněno Záchranou, za 0 bodů\./);
+    assert.match(page(extraAsk), /data-chain-worth[^>]*>Záchrana navíc<[\s\S]*ret-karta-zachrana/);
+    const decide = (attempt, question) => page(attempt, { phase: 'decide', marks: { chosen: attempt.pending.chosen, right: false, reveal: question && !question.rescue.same ? question.options[question.answer].id : '' } });
+    const panel = decide(pendingExtra);
+    assert.match(panel, /data-chain-decide data-chain-decide-extra role="alert"[\s\S]*Vedle, článek praská[\s\S]*Záchrana už je použitá, ale máš Záchranu navíc: dostaneš jinou otázku na stejný článek\. Když ji dáš, řetěz drží, jen bez bodů\./);
+    assert.match(panel, /data-action="chain-giveup"[\s\S]*Ukončit[\s\S]*zůstane ti 0 bodů[\s\S]*data-chain-extra-use[^>]*><img src="icons\/topics\/zachrana-navic\.webp"[\s\S]*Záchrana navíc[\s\S]*dá novou otázku/);
+    // Běžná Záchrana: stejná správná odpověď se ještě neprozradí (řekne se to), jiná svítí zeleně hned
+    const plain = Chain.answer(fresh, 'x0a').attempt;
+    const same = { ...plain.chain.questions[0], rescue: { ...plain.chain.questions[0].rescue, same: true } };
+    const withRescue = (question) => ({ ...plain, chain: { ...plain.chain, questions: [question, ...plain.chain.questions.slice(1)] } });
+    const hidden = decide(withRescue(same), same);
+    assert.match(hidden, /Můžeš použít Záchranu: dostaneš jinou otázku na stejný článek\. Když ji dáš, řetěz drží, jen bez bodů\. Správnou odpověď uvidíš až potom\./);
+    assert.equal((hidden.match(/data-chain-mark="right"/g) || []).length, 0, 'správná odpověď se před Záchranou neprozradí');
+    const other = { ...same, rescue: { ...same.rescue, same: false } };
+    const shown = decide(withRescue(other), other);
+    assert.doesNotMatch(shown, /uvidíš až potom/);
+    assert.match(shown, new RegExp(`data-id="${other.options[other.answer].id}"[^>]*data-chain-mark="right"`));
+    for (const html of [panel, hidden, shown, page(fresh, { extraReady: true })]) assert.doesNotMatch(html.replace(/<svg[\s\S]*?<\/svg>/g, ''), /\+\d|=\s*\d+\s*bod/, 'žádná rovnice ani +1');
+    assert.match(Chain.resultHtml({ attempt: step.attempt, guest: true }, { uiArt: () => '', xpLine: () => '' }), /4 ze 7 článků, dvě Záchrany[\s\S]*4\. článek: Uzel 4, Záchrana navíc/);
+    assert.match(Chain.stepHtml(step.attempt, 4), /Zachránila ho Záchrana navíc, takže je bez bodů\./);
+    assert.match(Chain.stepHtml(step.attempt, 2), /Zachránila ho Záchrana, takže je bez bodů\./);
     assert.match(Chain.stepHtml(lost.attempt, 2), /Záchrana navíc nevyšla, tady se řetěz přetrhl\./);
     // Dlaždice: má-li hráč pomůcku, u nedohrané hry „Záchrana navíc ✓“
     assert.equal(Chain.homeTile({ status: 'new', extra: true }).text, '7 článků · Záchrana navíc ✓');
@@ -565,6 +580,9 @@ test('sdílení textem a obrázkem, dlaždice na úvodu', () => {
     const card = Chain.cardInput({ day: '2026-11-12', attempt, rank: { rank: 3, players: 41 }, robe: 'zelena', url: 'u', appName: 'Mudrlant' });
     assert.deepEqual([card.kicker, card.headline, card.detail, card.note, card.pose], ['Řetězovka dne', '10 bodů', '4/7 článků', '3. místo z 41', 'radost']);
     assert.deepEqual(card.grid, [true, true, true, true, false, null, null]);
+    // Na obrázku je místo čtverců nakreslený řetěz
+    assert.deepEqual(card.links, ['done', 'done', 'done', 'done', 'broken', 'todo', 'todo']);
+    assert.deepEqual(require('../share-card.js').cardModel(card).links, card.links);
     assert.deepEqual(Chain.homeTile({ status: 'new' }), { text: '7 článků', fresh: true, label: 'Řetězovka dne: 7 článků, odpověď je začátkem další otázky' });
     assert.equal(Chain.homeTile({ status: 'progress', step: 4 }).text, 'Článek 4/7');
     assert.equal(Chain.homeTile({ status: 'done', summary: { links: 5, score: 18 }, rank: 3 }).text, '18 bodů · 3.');
@@ -572,54 +590,162 @@ test('sdílení textem a obrázkem, dlaždice na úvodu', () => {
     for (const tile of [Chain.homeTile({ status: 'new' }), Chain.homeTile({ status: 'done', summary: { links: 7, score: 28 }, rank: 12 })]) assert.ok(tile.text.length <= 14, tile.text);
 });
 
+const HTML = { uiArt: (name, cls) => `<img src="icons/topics/${name}.webp" alt="" class="${cls}">`, xpLine: () => '<div>XP</div>', avatarHtml: () => '<span>🦊</span>' };
+const escapeHtml = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+const count = (html, needle) => html.split(needle).length - 1;
+
 test('vykreslení: bez inline stylů a skriptů, ikony z icons.js, obrázky existují, texty bez rodu hráče', () => {
-    const h = { uiArt: (name, cls) => `<img src="icons/topics/${name}.webp" alt="" class="${cls}">`, xpLine: () => '<div>XP</div>', avatarHtml: () => '<span>🦊</span>' };
+    const h = HTML;
     let attempt = Chain.newAttempt(DAYS[0], 'host', chainFor(DAYS[0]));
-    const play = Chain.playHtml({ attempt, ask: Chain.currentAsk(attempt), phase: 'ask' }, h);
-    const pages = [];
-    // Karta s fotkou a úvodem předchozí odpovědi a po odpovědi s vysvětlením vazby (místo úvodu)
     const ask = Chain.currentAsk(attempt);
-    const withSubject = Chain.playHtml({ attempt, ask, phase: 'ask', subject: { image: 'https://upload.wikimedia.org/x.jpg', text: 'Úvod o [***] stavbě.' } }, h);
-    assert.match(withSubject, /data-chain-subject[\s\S]*<img data-chain-photo src="https:\/\/upload\.wikimedia\.org\/x\.jpg" alt="[^"]+"[\s\S]*data-chain-intro[^>]*>Úvod o \[\*\*\*\] stavbě\./);
-    const explained = Chain.playHtml({ attempt, ask, phase: 'right', explain: true, subject: { image: '', text: 'Úvod.' } }, h);
-    const escaped = ask.question.explain.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-    assert.ok(explained.includes(escaped) && /data-chain-explain/.test(explained) && !/data-chain-intro/.test(explained));
-    assert.doesNotMatch(Chain.playHtml({ attempt, ask, phase: 'ask' }, h), /data-chain-subject/, 'bez sítě bez prázdného rámečku');
-    assert.match(Chain.brokenHtml({ correctName: 'Y', k: 2, explain: 'Vysvětlení.' }), /data-chain-explain[^>]*>Vysvětlení\./);
-    pages.push(withSubject, explained);
+    const start = attempt;
+    const pages = [Chain.playHtml({ attempt, ask, phase: 'ask' }), Chain.playHtml({ attempt, ask, phase: 'ask', subject: { image: 'https://upload.wikimedia.org/x.jpg', text: 'Úvod o [***] stavbě.' } }),
+        Chain.aboutHtml(ask.question.from, 'Úvod o [***] stavbě.'), Chain.pathHtml(attempt)];
     attempt = Chain.answer(attempt, right(attempt)).attempt;
-    attempt = Chain.giveUp(Chain.answer(attempt, Chain.currentAsk(attempt).question.options.find(option => option.id !== right(attempt)).id).attempt);
-    pages.push(play, Chain.introHtml({ day: '2026-11-12' }, h), Chain.loadingHtml(h), Chain.resultHtml({ attempt, xp: { total: 2, parts: [] }, guest: true, canLogin: true }, h),
-        Chain.resultHtml({ attempt, stats: { players: 3, full_pct: 33, best: 28, me: { rank: 2 } } }, h), Chain.stepHtml(attempt, 2), Chain.decideHtml({ chosenName: 'X' }), Chain.brokenHtml({ correctName: 'Y', k: 2 }),
+    pages.push(Chain.playHtml({ attempt, ask, phase: 'right', marks: { chosen: right(start), right: true }, fresh: 0 }), Chain.pathHtml(attempt));
+    const second = Chain.currentAsk(attempt);
+    const wrongId = second.question.options.find(option => option.id !== right(attempt)).id;
+    attempt = Chain.answer(attempt, wrongId).attempt;
+    pages.push(Chain.playHtml({ attempt, ask: second, phase: 'decide', marks: { chosen: wrongId, right: false } }));
+    attempt = Chain.giveUp(attempt);
+    pages.push(Chain.playHtml({ attempt, ask: second, phase: 'broken', marks: { chosen: wrongId, right: false, reveal: second.question.options[second.question.answer].id } }),
+        Chain.introHtml({ day: '2026-11-12' }, h), Chain.introHtml({ day: '2026-11-12', status: 'progress', step: 3, attempt: start, streak: 4, archive: true }, h),
+        Chain.introHtml({ day: '2026-11-12', status: 'done', summary: { links: 2, score: 3 }, rank: 5 }, h), Chain.loadingHtml(h), Chain.resultHtml({ attempt, xp: { total: 2, parts: [] }, guest: true, canLogin: true }, h),
+        Chain.resultHtml({ attempt, streak: 3, stats: { players: 3, full_pct: 33, best: 28, me: { rank: 2 } } }, h), Chain.stepHtml(attempt, 2), Chain.stepHtml(attempt, 5),
         Chain.rankingHtml({ players: 2, full_pct: 50, best: 28, top: [{ rank: 1, id: 'a', display_name: 'Ana', score: 28, links: 7 }], me: null }, h));
     // Okna N. článek a Pořadí dne se zavírají křížkem v nadpisu okna, bez velkého Zavřít (audit oken, krok 17)
-    for (const html of [Chain.stepHtml(attempt, 2), Chain.rankingHtml({ players: 2, full_pct: 50, best: 28, top: [], me: null }, h)]) assert.doesNotMatch(html, /data-close|Zavřít/);
+    for (const html of [Chain.stepHtml(attempt, 2), Chain.pathHtml(attempt), Chain.rankingHtml({ players: 2, full_pct: 50, best: 28, top: [], me: null }, h)]) assert.doesNotMatch(html, /data-close|Zavřít/);
     // Ikony všech druhů uzlů jsou v icons.js
     for (const kind of Object.keys(Chain.KIND_LABEL)) pages.push(`<i data-lucide="${Chain.iconFor(kind)}"></i>`);
     const icons = read('icons.js');
     for (const html of pages) {
         assert.doesNotMatch(html, /\sstyle=|\son[a-z]+=|<script/i);
         for (const match of html.matchAll(/data-lucide="([a-z0-9-]+)"/g)) assert.ok(icons.includes(`"${match[1]}":`), `ikona ${match[1]}`);
-        for (const match of html.matchAll(/icons\/topics\/([a-z0-9-]+)\.webp/g)) assert.ok(fs.existsSync(path.join(ROOT, 'icons', 'topics', `${match[1]}.webp`)), match[1]);
+        for (const match of html.matchAll(/(icons\/[a-z0-9\/-]+\.webp)/g)) assert.ok(fs.existsSync(path.join(ROOT, match[1])), match[1]);
         assert.doesNotMatch(html, /\b(získal jsi|zkusil jsi|hrál jsi|odpověděl jsi|dohrál jsi)\b/i);
+        // Středník a tři tečky do textů nepatří (entity z escapování ano)
+        const text = html.replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/g, '');
+        assert.doesNotMatch(text, /;|…|\.\.\./, text.slice(0, 200));
+        assert.doesNotMatch(html, /\b(truncate|line-clamp)/, 'text se neořezává');
     }
     for (const art of Object.values(Chain.ART)) assert.ok(fs.existsSync(path.join(ROOT, 'icons', 'topics', `${art}.webp`)), art);
-    // Řetěz v SVG: sedm článků, zacvaknutí a prasklý článek
-    const svg = Chain.linkSvg(['done', 'rescued', 'broken', 'current', 'todo', 'todo', 'todo'], { fresh: 1, label: 'Řetěz' });
-    assert.equal((svg.match(/data-link="/g) || []).length, 7);
-    assert.match(svg, /chain-click/);
-    assert.match(svg, /chain-link-broken"[^>]*><image href="icons\/retez\/prasknuty\.webp"/);
-    // Články jsou obrázky: střídavě zepředu a z boku, všechny soubory existují
-    for (const match of svg.matchAll(/href="(icons\/retez\/[a-z]+\.webp)"/g)) assert.ok(fs.existsSync(path.join(ROOT, match[1])), match[1]);
-    // Provlečení: tyčky (sudé články) pod velkými články a jejich bližší polovina ještě jednou navrch
-    assert.match(svg, /data-link="2"[\s\S]*data-link="1"[\s\S]*data-front="2"/);
-    assert.match(svg, /data-front="2"><image href="icons\/retez\/bokem\.webp"[^>]*clip-path="url\(#cg\d+-near\)"/);
+});
+
+test('řetěz: sedm malovaných článků provlečených do sebe, stav každého článku, samotný článek s ikonou neprozradí příští odpověď', () => {
+    const strip = Chain.stripHtml(['done', 'rescued', 'broken', 'current', 'todo', 'todo', 'todo'], { fresh: 1, label: 'Řetěz' });
+    // Původní zlatý řetěz z obrázků (přání uživatele 27. 12. 2026): velké články zepředu, tenké z boku je provlékají, prasklý má svůj obrázek
+    assert.equal(count(strip, 'data-link="'), 7);
+    assert.deepEqual([...strip.matchAll(/data-link="(\d)" data-state="([a-z-]+)"/g)].map(match => `${match[1]} ${match[2]}`).sort(), ['1 done', '2 rescued', '3 broken', '4 current', '5 todo', '6 todo', '7 todo']);
+    assert.deepEqual(['celem', 'bokem', 'prasknuty'].map(name => count(strip, `icons/retez/${name}.webp`)), [3, 6, 1], 'tenké články se kreslí dvakrát, za obručí a před ní');
+    assert.equal(count(strip, 'data-front="'), 3);
+    assert.ok(strip.indexOf('data-link="2"') < strip.indexOf('data-link="1"') && strip.indexOf('data-link="1"') < strip.indexOf('data-front="2"'), 'tenký článek je napůl za obručí');
+    assert.equal(count(strip, 'ret-novy'), 2, 'zacvakne celý tenký článek i s bližší polovinou');
+    assert.match(strip, /role="img" aria-label="Řetěz"/);
+    // Dva řetězy na stránce mají každý svůj výřez
+    const ids = [strip, Chain.stripHtml(Array(7).fill('todo'))].map(html => html.match(/clipPath id="([^"]+)"/)[1]);
+    assert.notEqual(ids[0], ids[1]);
+    // Prasklý článek je stejně velký a provlečený jako ostatní (hlášení hráče 27. 12. 2026): velký leží mezi obručemi, tenký se přelomí,
+    // drží v otvorech sousedů a kreslí se taky dvakrát
+    const widthOf = (html, name) => Number(html.match(new RegExp(`retez/${name}\\.webp" x="[-\\d.]+" y="[-\\d.]+" width="([\\d.]+)`))[1]);
+    assert.ok(widthOf(strip, 'prasknuty') * 160 / 187 >= widthOf(strip, 'celem') - 0.01, 'velký prasklý článek je stejně velký');
+    assert.ok(strip.indexOf('data-link="3"') < strip.indexOf('data-front="2"') && strip.indexOf('data-link="4"') < strip.indexOf('data-link="3"'), 'sousední tenké články jím procházejí');
+    const thin = Chain.stripHtml(['done', 'broken', 'todo', 'todo', 'todo', 'todo', 'todo']);
+    assert.equal(count(thin, 'icons/retez/bokem-prasknuty.webp'), 2);
+    assert.equal(count(thin, 'icons/retez/prasknuty.webp'), 0);
+    assert.equal(widthOf(thin, 'bokem-prasknuty'), widthOf(thin, 'bokem'), 'tenký prasklý článek je stejně dlouhý');
+    assert.ok(thin.indexOf('data-link="2"') < thin.indexOf('data-link="1"') && thin.indexOf('data-link="1"') < thin.indexOf('data-front="2"'));
+    for (const name of ['celem', 'bokem', 'prasknuty', 'bokem-prasknuty']) assert.ok(fs.existsSync(path.join(ROOT, 'icons', 'retez', `${name}.webp`)), name);
+    assert.match(read('sw.js'), /\['celem', 'bokem', 'prasknuty', 'bokem-prasknuty'\]\.map\(id => `icons\/retez/, 'řetěz je i bez připojení');
+});
+
+test('hra: jméno jednou mimo otázku, fotka nebo ikona, po odpovědi zůstanou čtyři možnosti s vyznačením a větou o spojení', () => {
+    const attempt = Chain.newAttempt(DAYS[0], 'host', chainFor(DAYS[0]));
+    const ask = Chain.currentAsk(attempt);
+    const { question } = ask;
+    const name = escapeHtml(question.from.name);
+    const outside = (html) => html.replace(/<h2 data-chain-text[\s\S]*?<\/h2>/, '').replace(/<[^>]+>/g, ' ');
+    const plain = Chain.playHtml({ attempt, ask, phase: 'ask' });
+    assert.equal(count(outside(plain), name), 1, 'jméno předmětu mimo otázku jen jednou');
+    assert.ok(plain.indexOf('data-chain-from') < plain.indexOf('data-chain-text') && plain.indexOf('data-chain-text') < plain.indexOf('id="chain-options"'), 'odkud, otázka, možnosti');
+    assert.doesNotMatch(plain, /watermark|data-chain-photo|chain-about/, 'bez vodoznaku, bez sítě bez prázdné fotky');
+    assert.match(plain, /data-chain-kind/, 'bez fotky ikona druhu');
+    assert.match(plain, /Článek 1 <span class="ret-misto-z">ze 7<\/span> <span data-chain-worth[^>]*>za 1 bod</);
+    const photo = Chain.playHtml({ attempt, ask, phase: 'ask', subject: { image: 'https://upload.wikimedia.org/x.jpg', text: 'Úvod o [***] stavbě.' } });
+    assert.match(photo, /<img data-chain-photo src="https:\/\/upload\.wikimedia\.org\/x\.jpg" data-name="[^"]+" alt=""/);
+    assert.match(photo, /data-action="chain-about"/);
+    assert.doesNotMatch(photo, /Úvod o/, 'úvod z Wikipedie je jen v okně');
+    assert.match(Chain.aboutHtml(question.from, 'Úvod o [***] stavbě.'), /data-chain-intro[^>]*>Úvod o \[\*\*\*\] stavbě\./);
+
+    const correct = question.options[question.answer].id;
+    const wrong = question.options.find(option => option.id !== correct).id;
+    const buttons = (html) => [...html.matchAll(/<button type="button" data-action="chain-choice" data-id="([^"]+)"([^>]*)>([\s\S]*?)<\/button>/g)].map(match => ({ id: match[1], attrs: match[2], html: match[3] }));
+    const done = Chain.answer(attempt, correct).attempt;
+    const rightPage = Chain.playHtml({ attempt: done, ask, phase: 'right', marks: { chosen: correct, right: true }, fresh: 0 });
+    assert.match(rightPage, /data-chain-right role="status"[\s\S]*Správně, máš 1 bod</);
+    assert.ok(rightPage.includes(`data-chain-explain class="ret-zprava-text">${escapeHtml(question.explain)}<`), 'věta, čím spolu věci souvisejí');
+    assert.match(rightPage, /data-action="chain-next"[^>]*>Dál na 2\. článek/);
+    const broken = Chain.giveUp(Chain.answer(attempt, wrong).attempt);
+    const brokenPage = Chain.playHtml({ attempt: broken, ask, phase: 'broken', marks: { chosen: wrong, right: false, reveal: correct } });
+    assert.match(brokenPage, /data-chain-broken role="alert"[\s\S]*Řetěz se přetrhl na 1\. článku/);
+    assert.ok(brokenPage.includes(escapeHtml(question.explain)));
+    assert.match(brokenPage, /data-action="chain-result"/);
+    for (const [html, expected] of [[rightPage, { [correct]: 'right' }], [brokenPage, { [correct]: 'right', [wrong]: 'wrong' }]]) {
+        const list = buttons(html);
+        assert.deepEqual(list.map(button => button.id), question.options.map(option => option.id), 'čtyři možnosti zůstanou ve stejném pořadí');
+        for (const button of list) {
+            assert.match(button.attrs, / disabled/);
+            const state = expected[button.id] || 'dim';
+            assert.match(button.attrs, new RegExp(`data-chain-mark="${state}"[^>]*chain-${state}`));
+            if (state === 'right') assert.match(button.html, /data-lucide="check"[\s\S]*sr-only">, správn/);
+            if (state === 'wrong') assert.match(button.html, /data-lucide="x"[\s\S]*sr-only">, tvoje odpověď, špatně/);
+        }
+    }
+});
+
+test('výsledek: všech sedm věcí s větou o spojení i za místem přetržení, body bez rovnic, pořadí a tlačítka, cesta a úvod', () => {
+    const chain = chainFor(DAYS[0]);
+    let attempt = Chain.newAttempt(DAYS[0], 'host', chain);
+    for (let k = 1; k <= 3; k++) attempt = Chain.answer(attempt, right(attempt)).attempt;
+    // Cesta ve hře: začátek a jen dosavadní články
+    const way = Chain.pathHtml(attempt);
+    assert.equal(count(way, 'class="ret-krok ret-krok-'), 4);
+    for (const question of chain.questions.slice(0, 3)) assert.ok(way.includes(escapeHtml(question.to.name)) && way.includes(escapeHtml(question.explain)));
+    assert.ok(!way.includes(`>${escapeHtml(chain.questions[3].to.name)}<`), 'cesta neprozradí další odpověď');
+    attempt = Chain.giveUp(Chain.answer(attempt, Chain.currentAsk(attempt).question.options.find(option => option.id !== right(attempt)).id).attempt);
+    const html = Chain.resultHtml({ attempt, streak: 4, guest: false, stats: { players: 3, full_pct: 33, best: 28, me: { rank: 2 } } }, HTML);
+    assert.equal(count(html, 'data-action="chain-step"'), 7);
+    for (const question of chain.questions) assert.ok(html.includes(`>${escapeHtml(question.to.name)}<`) && html.includes(escapeHtml(question.explain)), question.to.name);
+    assert.match(html, /data-chain-score[^>]*>6 bodů<[\s\S]*data-chain-detail[^>]*>3 ze 7 článků<[\s\S]*4 dny v řadě/);
+    assert.deepEqual([...html.matchAll(/class="ret-krok-body [^"]*">([^<]+)</g)].map(match => match[1]), ['1 bod', '2 body', '3 body', 'přetrženo']);
+    assert.match(html, /<b>2\. místo<\/b> z 3[\s\S]*data-action="chain-ranking"[\s\S]*data-action="chain-practice"[\s\S]*data-action="chain-home"/);
+    assert.match(html, /data-action="chain-share"[\s\S]*data-action="chain-share-image"/);
+    assert.match(html, /5\. článek: [^"]+, nedohráno"/);
+    // Starší řetězy bez vět mají místo ní otázku
+    const old = { ...attempt, chain: { ...chain, questions: chain.questions.map(({ explain, ...rest }) => rest) } };
+    assert.ok(Chain.resultHtml({ attempt: old, guest: true }, HTML).includes(escapeHtml(chain.questions[6].text)));
+
+    // Úvod: tři řádky pravidel, jedno hlavní tlačítko, stav dne, série, cvičná řetězovka a minulé dny
+    const intro = Chain.introHtml({ day: '2026-11-12', streak: 5, archive: true }, HTML);
+    assert.equal(count(intro, 'class="ret-pravidlo"'), 3);
+    assert.equal(count(intro, 'btn-3d bg-brand-700'), 1);
+    assert.match(intro, /5 dní v řadě[\s\S]*Dnes ještě nehráno[\s\S]*data-action="chain-start"[\s\S]*Začít řetěz[\s\S]*data-action="chain-practice"[\s\S]*data-action="archiv-open" data-archiv-game="chain"/);
+    assert.match(Chain.introHtml({ day: '2026-11-12', status: 'progress', step: 4 }, HTML), /Rozehráno<\/b> · na řadě je článek 4 ze 7[\s\S]*Hrát dál/);
+    assert.doesNotMatch(Chain.introHtml({ day: '2026-11-12', streak: 1 }, HTML), /v řadě|archiv-open/);
+    // Série: dny v řadě do dneška, nebo do včerejška, dokud dnešek není dohraný
+    const day = { links: 7, score: 28 };
+    assert.equal(Chain.streakOf({ '2026-11-10': day, '2026-11-11': day, '2026-11-12': day }, '2026-11-12'), 3);
+    assert.equal(Chain.streakOf({ '2026-11-10': day, '2026-11-11': day }, '2026-11-12'), 2);
+    assert.equal(Chain.streakOf({ '2026-11-09': day, '2026-11-10': day }, '2026-11-12'), 0);
+    assert.equal(Chain.streakOf({}, '2026-11-12'), 0);
 });
 
 test('soubory aplikace: index.html, service worker, nasazení, Tailwind a app.js', () => {
     const index = read('index.html');
     const app = read('app.js');
     assert.match(index, /<script src="chain\.js" defer><\/script>/);
+    // Obrazovky (chain-ui.js, chain-vysledek-ui.js) se načtou před hlavním souborem a jsou v nasazení i v mezipaměti
+    assert.match(index, /<script src="chain-nanecisto\.js" defer><\/script>\s+<script src="chain-ui\.js" defer><\/script>\s+<script src="chain-vysledek-ui\.js" defer><\/script>\s+<script src="chain\.js" defer>/);
+    for (const file of ['sw.js', '.github/workflows/pages.yml', 'tailwind.config.js']) for (const part of ['chain-nanecisto.js', 'chain-ui.js', 'chain-vysledek-ui.js']) assert.ok(read(file).includes(part), `${file}: ${part}`);
     assert.ok(index.indexOf('quiz-core.js') < index.indexOf('chain.js') && index.indexOf('chain.js') < index.indexOf('app.js'));
     assert.match(read('sw.js'), /'chain\.js', 'chain-legacy\.js', 'data\/retezovka\.json'/);
     assert.match(read('.github/workflows/pages.yml'), /\bchain\.js chain-legacy\.js\b/);
@@ -633,7 +759,7 @@ test('soubory aplikace: index.html, service worker, nasazení, Tailwind a app.js
     assert.match(app, /const chainHomeTile = \(\) => \(chainCtl \? chainCtl\.homeTile\(\) : ''\);/);
     assert.match(app, /\.\.\.\(chainCtl \? chainCtl\.actions : \{\}\)/);
     const styles = read('styles.css');
-    for (const cls of ['chain-click', 'chain-shake', 'chain-link-broken', 'chain-dot-done', 'chain-right']) assert.ok(styles.includes(cls), `styles.css: ${cls}`);
+    for (const cls of ['ret-novy', 'chain-shake', 'ret-ring', 'ret-done', 'ret-rescued', 'ret-broken', 'ret-current', 'ret-rada', 'ret-oko', 'ret-oko-rescued', 'ret-oko-current', 'ret-oko-todo', 'ret-oko-trial-right', 'ret-oko-trial-wrong', 'chain-right', 'chain-wrong', 'chain-dim']) assert.ok(styles.includes(cls), `styles.css: ${cls}`);
     const schema = read('supabase/schema.sql');
     assert.ok(schema.indexOf('-- ===== Řetězovka dne (blok 21) — ZAČÁTEK BLOKU =====') > 0 && schema.indexOf('-- ===== Řetězovka dne (blok 21) — ZAČÁTEK BLOKU =====') < schema.indexOf('create or replace function public.schema_version()'), 'blok 21 před verzí schématu');
 });

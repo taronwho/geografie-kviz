@@ -18,7 +18,7 @@
     const create = (ctx) => {
         const {
             adultWord, ART, BTN, BTN_SOFT, calm, cap, CARE_FX, deps, dialog, esc, EXTRA_FX, feather, fem, here, hereId, img, kindWord,
-            load, neporadek, Nest, now, openSit, plural, root, save, say, Skills, sound, TalentUi, thumb, toast, today, useBoost, open, openReveal, refillNeed, render, revealCards
+            load, neporadek, Nest, now, openSit, plural, root, save, say, Skills, sound, TalentUi, thumb, toast, today, useBoost, vychova, open, openReveal, refillNeed, render, revealCards
         } = ctx;
         // Barva se ustálila (dospělý super vzácný tvor): věta do okna Dospělost
         const colorNews = (c) => {
@@ -89,7 +89,10 @@
                 'stored-cooled': () => ['Vejce ve skladu vychladlo', `Jedno vejce bylo ve skladu moc dlouho a proměnilo se v ${main.feathers} peříček.`, 'feather']
             }[main.kind]();
             // Dospělost s novou kartou: karta se odhalí přímo v okně Dospělost (rub, klepnutím se otočí)
-            const intro = [texts[1], newEgg, ...news].filter(Boolean).join(' ');
+            // Výchova (oddíl 135): u dospělosti věta, jaké má tělo a schopnost do duelu, jen jednou (vychova.seen)
+            const grown = main.kind === 'adult' && vychova ? vychova.news(main.id) : '';
+            const intro = [texts[1], grown, newEgg, ...news].filter(Boolean).join(' ');
+            if (grown) vychova.seen(main.id);
             if (main.kind === 'adult' && who && who.kr && Nest.Cards.unseen(who.kr).some(r => r.k === 'd') && openReveal(main.id, { title: texts[0], intro })) return;
             dialog(texts[0], `
                 <div class="flex flex-col gap-3">
@@ -98,7 +101,7 @@
                 </div>`, more ? (event) => { if (event.target.closest('[data-event-next]') && !udalosti.next()) deps.closeDialog(); } : null);
         };
         const udalosti = UdalostiUi.create({
-            adultWord, BTN, deps, dialog, esc, feather, fem, load, Nest, newsOf, one: showOne, plural, revealCards, thumb, toast,
+            adultWord, BTN, deps, dialog, esc, feather, fem, load, Nest, newsOf, one: showOne, plural, revealCards, thumb, toast, vychova,
             screen: () => Boolean(root() && root().dataset && root().dataset.nestScreen),
             get busy() { return ctx.busy; }, get pendingEvents() { return ctx.pendingEvents; }, set pendingEvents(value) { ctx.pendingEvents = value; }
         });
@@ -194,10 +197,24 @@
             // Miska s vodou (od verze 6 základní potřeba): u druhů se zvláštní vodou fakt od Mudrlanta
             const waterText = need === 'voda' && list && !(list.list.done === list.list.total) ? factOnce('voda', sp, Nest.waterOf(sp).fact) : '';
             if (result.found && list) openFound(list.id, itemId, need);
+            // Výchova (oddíl 135): co jídlo posílilo nebo co hračka naučila, jemně nad hlavou tvora. Objev a fakt mají přednost
+            const taught = vychova ? vychova.afterCare(result.taught, Boolean(result.found || treatText || waterText)) : '';
+            if (taught) setTimeout(() => floatChip(taught), calm() ? 0 : result.fav ? TAUGHT_DELAY + 900 : TAUGHT_DELAY);
             // Tvor něco přinesl do vitríny (oddíl 138, nest-nalezy-ui.js)
             if (result.nalez && ctx.nalezNews) ctx.nalezNews(result.nalez);
             if (treatText || waterText) say(treatText || waterText);
             if (doneNote) say(doneNote, { art: 'radost', life: true });
+        };
+        // Štítek výchovy nad hlavou tvora po animaci péče: vyjede a zmizí, nic nezakryje a nejde na něj klepnout
+        const TAUGHT_DELAY = 1500;
+        const floatChip = (html) => {
+            const wrap = root();
+            const target = wrap && wrap.querySelector('[data-nest-creature="owl"]');
+            const a = target ? where(target) : null;
+            if (!a || document.getElementById('dialog-overlay')) return;
+            const life = 2400;
+            const box = fxGroup(a, 'vychova', life + 200);
+            part(box, 'vy-float-box', html, [0, -a.size * 0.9], [[0, 0, 10, 0, 'scale(0.7)'], [0.12, 0, 0, 1, 'scale(1.04)'], [0.2, 0, 0, 1, 'scale(1)'], [0.8, 0, -4, 1, 'scale(1)'], [1, 0, -14, 0, 'scale(0.96)']], life, { fit: a.fx.closest('[data-nest-stage]') || a.fx });
         };
         // Materiál na stavbu za hotovou péči (oddíl 25), jednou denně
         const matsNote = (mats) => (mats && Object.keys(mats).length ? ` Na stavbu hnízda: ${Object.entries(mats).map(([id, n]) => `${Nest.ITEMS[id].name}${n > 1 ? ` ×${n}` : ''}`).join(', ')}.` : '');

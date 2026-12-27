@@ -68,8 +68,17 @@
         const size = Math.min(80, Math.floor((width - gap * (perRow - 1)) / perRow));
         return { rows, perRow, gap, size, width: perRow * size + (perRow - 1) * gap, height: rows * size + (rows - 1) * gap };
     };
+    // Řetězovka: malované články jako v aplikaci (chain-ui.js stripHtml): velký zepředu, tenký z boku a oba prasklé. Přebarvení podle stavu je
+    // matice 3 × 3 pro barvy obrázku (jako filtry ret-oko-* v src/input.css, filtr plátna neumí každý prohlížeč), null = beze změny
+    const LINK_ART = { ring: 'icons/retez/celem.webp', bar: 'icons/retez/bokem.webp', broken: 'icons/retez/prasknuty.webp', brokenBar: 'icons/retez/bokem-prasknuty.webp' };
+    const LINK_TINT = {
+        done: null, broken: null,
+        rescued: [-0.27, 0.49, 0.84, 0.43, 0.74, -0.12, -0.31, 1.61, -0.26],
+        todo: [0.13, 0.44, 0.045, 0.13, 0.44, 0.045, 0.13, 0.44, 0.045]
+    };
+    const LINK_ROW = 132;
     // Co se na kartu nakreslí: input = { kicker, headline, detail, note, grid (true/false/null po otázkách nebo null), day, robe, pose, url, appName,
-    // scene (jedna ze SCENES, jinak bez scény) }
+    // scene (jedna ze SCENES, jinak bez scény), links (Řetězovka: stavy článků LINK_TINT, místo čtverců mřížky se nakreslí řetěz) }
     const cardModel = (input) => ({
         appName: String(input.appName || 'Mudrlant'),
         kicker: String(input.kicker || '').toUpperCase(),
@@ -79,6 +88,7 @@
         date: formatDay(input.day),
         grid: Array.isArray(input.grid) && input.grid.length ? input.grid.map(bit => (bit === true ? 'right' : bit === false ? 'wrong' : 'empty')) : null,
         layout: gridLayout(Array.isArray(input.grid) ? input.grid.length : 0),
+        links: Array.isArray(input.links) && input.links.length > 1 && input.links.length <= 10 && input.links.every(state => state in LINK_TINT) ? input.links.slice() : null,
         owl: owlSrc(input.pose, input.robe),
         logo: logoSrc(input.robe),
         url: shortUrl(input.url),
@@ -144,6 +154,52 @@
         ctx.drawImage(image, (image.width - sw) / 2, (image.height - sh) * focus, sw, sh, x, y, width, height);
         ctx.restore();
     };
+    // Obrázek článku přebarvený podle stavu (plátno, nebo původní obrázek)
+    const tintLink = (image, state) => {
+        const m = LINK_TINT[state];
+        if (!m) return image;
+        const canvas = root.document.createElement('canvas');
+        canvas.width = image.naturalWidth || image.width;
+        canvas.height = image.naturalHeight || image.height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(image, 0, 0);
+        const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const d = pixels.data;
+        for (let i = 0; i < d.length; i += 4) {
+            const [r, g, b] = [d[i], d[i + 1], d[i + 2]];
+            for (let c = 0; c < 3; c++) d[i + c] = m[c * 3] * r + m[c * 3 + 1] * g + m[c * 3 + 2] * b;
+        }
+        ctx.putImageData(pixels, 0, 0);
+        return canvas;
+    };
+    // Řetěz sedmi článků v tmavém pásu (Řetězovka), provlečený jako v aplikaci: tenké články, přes ně velké, navrch bližší polovina tenkých
+    // (i prasklých, stejně velkých a provlečených). art = { ring, bar, broken, brokenBar }, null = nenačetly se, zůstane jen text
+    const drawLinks = (ctx, links, top, art) => {
+        if (!art) return;
+        const x0 = PAD - 16;
+        const width = SIZE - 2 * PAD + 32;
+        ctx.fillStyle = 'rgba(28, 10, 6, 0.55)';
+        roundRect(ctx, x0, top, width, LINK_ROW, 40);
+        ctx.fill();
+        const unit = (width - 24) / ((links.length - 1) * 25 + 40);
+        const cy = top + LINK_ROW / 2;
+        const center = (i) => x0 + 12 + unit * (20 + 25 * i);
+        const put = (image, i, w, h, dx = 0) => ctx.drawImage(image, center(i) + unit * (dx - w / 2), cy - unit * h / 2, unit * w, unit * h);
+        const painted = links.map((state, i) => (state === 'broken' ? (i % 2 ? art.brokenBar : art.broken) : tintLink(i % 2 ? art.bar : art.ring, state)));
+        const bars = () => links.forEach((state, i) => { if (i % 2) put(painted[i], i, 44, state === 'broken' ? 44 * 87 / 176 : 44 / 5); });
+        bars();
+        links.forEach((state, i) => {
+            if (i % 2) return;
+            if (state === 'broken') put(painted[i], i, 40 * 187 / 160, 40 * 98 / 160, 20 * 27 / 160);
+            else put(painted[i], i, 40, 40 * 102 / 160);
+        });
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(x0, cy, width, LINK_ROW / 2);
+        ctx.clip();
+        bars();
+        ctx.restore();
+    };
     const draw = (canvas, model, images, colors) => {
         const ctx = canvas.getContext('2d');
         const H = canvas.height || SIZE;
@@ -204,7 +260,10 @@
 
         // Mřížka otázek pod tím, uprostřed
         let y = 700;
-        if (model.grid && model.layout) {
+        if (model.links) {
+            drawLinks(ctx, model.links, y - 24, images.links);
+            y += LINK_ROW + 42;
+        } else if (model.grid && model.layout) {
             const { perRow, gap, size, width } = model.layout;
             const left = (SIZE - width) / 2;
             model.grid.forEach((tone, index) => {
@@ -529,15 +588,19 @@
             return canvas;
         }
         const model = cardModel(input);
-        const [owl, logo, scene] = await Promise.all([loadImage(model.owl), loadImage(model.logo), model.scene ? loadImage(model.scene) : Promise.resolve(null)]);
+        const [owl, logo, scene, ...parts] = await Promise.all([loadImage(model.owl), loadImage(model.logo), model.scene ? loadImage(model.scene) : Promise.resolve(null),
+            ...(model.links ? Object.values(LINK_ART).map(loadImage) : [])]);
+        // Články řetězu podle LINK_ART, jen když se načetly všechny
+        const linkArt = parts.length && parts.every(Boolean) ? Object.fromEntries(Object.keys(LINK_ART).map((name, i) => [name, parts[i]])) : null;
         const canvas = root.document.createElement('canvas');
         canvas.width = SIZE;
         canvas.height = scene ? SIZE + SCENE_SHIFT : SIZE;
-        draw(canvas, model, { owl, logo, scene }, brandColors());
+        draw(canvas, model, { owl, logo, scene, links: linkArt }, brandColors());
         // Které obrázky se opravdu nakreslily (kontrola v testech; obrázek, který se nenačetl, na kartě prostě chybí)
         canvas.dataset.owl = owl ? model.owl : '';
         canvas.dataset.logo = logo ? model.logo : '';
         canvas.dataset.scene = scene ? model.scene : '';
+        canvas.dataset.links = linkArt ? model.links.join(' ') : '';
         return canvas;
     };
     const toBlob = (canvas) => new Promise((resolve, reject) => canvas.toBlob(blob => (blob ? resolve(blob) : reject(new Error('PNG se nepodařilo vytvořit'))), 'image/png'));

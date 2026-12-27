@@ -3,9 +3,10 @@
 // z půjčených karet (draft ze semínka, nedá se přelosovat), nabídne Pomůcky, Prostředí a Lsti na výběr, k nim vejce (nejvýš jedno,
 // 85.34) a spočítá body síly.
 // Všechny počty (tvorové, další karty, velikost nabídky a kola) čte z RULES v duel-katalog.js.
-// Vlastní karta (vstup): { id: druh, own: vlastní dospívající či dospělý tvor, st: hvězdičky talentu 1 až 3, young: mládě ve fázi 1
-// až 3, src: 'tvor' | 'sbirka', ref: id tvora nebo klíč karty ve Sbírce, name, ob: [témata oborů] }. Mládě a karta ze Sbírky mají
-// own false a st 1 (základní síla). Karta do balíčku má stejný tvar, půjčená { id, src: 'pujcena', own: false, st: 1 }.
+// Vlastní karta (vstup): { id: druh, own: vlastní dospívající či dospělý tvor, vy: tělo z výchovy 'h' | 'a' a sk: naučená schopnost
+// 'r' | 'l' | 's' | 'p' (oddíl 136, chybí = nemá), young: mládě ve fázi 1 až 3, src: 'tvor' | 'sbirka', ref: id tvora nebo klíč karty
+// ve Sbírce, name, ob: [témata oborů] }. Mládě a karta ze Sbírky mají own false (základní síla). st = 1, hvězdičky talentu 2 a 3 mají
+// jen karty z doby před výchovou. Karta do balíčku má stejný tvar, půjčená { id, src: 'pujcena', own: false, st: 1 }.
 // Karta vejce: { id: 'vejce-…', src: 'album' (vlastní, vzhled podle ref, style a tier) | 'pujcena' }. Síla je pro všechny stejná.
 (function (root, factory) {
     const isNode = typeof module === 'object' && module.exports;
@@ -23,8 +24,12 @@
     // Přepínač nabídky vajec před hrou (85.34): false = příprava balíčku se chová, jako by vejce nebyla, pravidla hry je znají dál
     const EGGS_OPEN = true;
 
-    // --- Body síly (85.19): vlastní dospívající či dospělý 1, ★★ +0,5, ★★★ +1; mládě, Sbírka a půjčená 0 ---
-    const pointsOf = (entry) => (entry && entry.own ? R.POINTS.own + (R.POINTS.stars[entry.st] || 0) : 0);
+    // --- Body síly (85.19, oddíl 136): vlastní dospívající či dospělý 1, tělo +0,5, naučená schopnost +0,5; mládě, Sbírka a půjčená 0 ---
+    const pointsOf = (entry) => {
+        if (!entry || !entry.own) return 0;
+        if (!Duel.isRaised(entry)) return R.POINTS.own + (R.POINTS.stars[entry.st] || 0);
+        return R.POINTS.own + (Duel.bodyOf(entry) ? R.POINTS.body : 0) + (Duel.skillOf(entry) ? R.POINTS.skill : 0);
+    };
     const heroPoints = (heroHp) => Math.max(0, Math.floor((heroHp - R.HERO_HP) / 2)) * R.POINTS.hero2;
     // Síla sbírky: nejsilnější různé druhy (tolik, kolik je tvorů v balíčku), které hráč má (ne balíček, který si zvolí), plus hrdina
     const collectionPoints = (entries, heroHp = R.HERO_HP) => {
@@ -42,9 +47,11 @@
     const hiddenLevel = (entries, heroHp, results) => collectionPoints(entries, heroHp) + resultPoints(results);
 
     // --- Vlastní karty: na druh jedna (nejsilnější), mláďata jen na přání hráče ---
-    // Pořadí síly: body, pak vlastní tvor před Sbírkou a mládětem, pak vyšší vzácnost a cena druhu, pak id (stabilní)
+    // Pořadí síly: body, pak vlastní tvor před Sbírkou a mládětem, pak tělo, které se k druhu hodí (K.bodyHint, kdo má to horší, jde až
+    // za ostatní, změřeno v oddílu 136), pak vyšší vzácnost a cena druhu a nakonec id (stabilní)
+    const misfit = (e) => { const hint = K.bodyHint(e.id); return Duel.bodyOf(e) && hint && e.vy !== hint ? 1 : 0; };
     const entryScore = (e) => pointsOf(e) * 100 + (e.own ? 10 : e.src === 'sbirka' ? 2 : 1);
-    const byStrength = (a, b) => entryScore(b) - entryScore(a) || TIER_ORDER[K.SPECIES[b.id].t] - TIER_ORDER[K.SPECIES[a.id].t]
+    const byStrength = (a, b) => entryScore(b) - entryScore(a) || misfit(a) - misfit(b) || TIER_ORDER[K.SPECIES[b.id].t] - TIER_ORDER[K.SPECIES[a.id].t]
         || K.SPECIES[b.id].c - K.SPECIES[a.id].c || (a.id < b.id ? -1 : a.id > b.id ? 1 : String(a.ref) < String(b.ref) ? -1 : 1);
     // opts.young: true (všechna mláďata) nebo seznam ref mláďat, která hráč chce; opts.prefer: { druh: ref } (hráč zvolil jiného tvora)
     const ownBySpecies = (entries, opts = {}) => {
@@ -67,6 +74,8 @@
     };
     const cardOf = (e) => {
         const card = { id: e.id, own: Boolean(e.own), st: e.own ? (e.st || 1) : 1, src: e.src || 'tvor' };
+        if (Duel.bodyOf(e)) card.vy = e.vy;
+        if (Duel.skillOf(e)) card.sk = e.sk;
         if (e.young) card.young = true;
         if (e.ref !== undefined) card.ref = e.ref;
         if (e.name) card.name = e.name;
