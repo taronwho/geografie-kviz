@@ -24,11 +24,11 @@
             'pstros', 'hyl', 'cervenka', 'stehlik', 'sojka', 'straka', 'strakapoud', 'holub', 'brhlik', 'postolka', 'havran', 'krkavec', 'cikavac',
             'drozd', 'cetie', 'emu', 'tinama', 'sokol', 'kulik', 'vlhovec'],
         // pírko, rybí kostra, krunýř krevety a rybí šupina
-        rybar: ['cap', 'lednacek', 'papuchalk', 'pelikan', 'plamenak', 'albatros', 'tucnak', 'chobotnice', 'alkoun'],
+        rybar: ['cap', 'lednacek', 'papuchalk', 'pelikan', 'plamenak', 'albatros', 'tucnak', 'chobotnice', 'alkoun', 'konik'],
         // svlečená kůže a šupiny
         plaz: ['chameleon', 'jesterka', 'zelvicka', 'naga', 'amfisbaena', 'uzovka', 'varan', 'kareta', 'lochneska'],
         // průsvitné kousky svlečené kůže
-        mlok: ['axolotl', 'salamandra'],
+        mlok: ['axolotl', 'salamandra', 'mlok', 'strasna', 'dvoubarva', 'barvirska', 'trojbarva', 'rohatka'],
         // šupiny a prachová pírka
         pravek: ['raptor', 'pterodaktyl'],
         // ohryzané lístky a drobečky
@@ -44,7 +44,7 @@
         // šroubek, matka a kapky oleje
         robot: ['robot'],
         // zlatá duhová pírka a zlaté chmýří
-        bajny: ['noh', 'hipogryf', 'kokatrice', 'garuda', 'aruna'],
+        bajny: ['noh', 'hipogryf', 'kokatrice', 'garuda', 'aruna', 'yatagarasu'],
         // zelené ostny s kuličkou
         krtnik: ['krtnik'],
         // chomáčky srsti a krunýře malých raků
@@ -110,7 +110,8 @@
         usvit: { y: 1223, name: 'Vymést hnízdo', tool: BROOM, done: 'Hnízdo nad oblaky je vymetené a nastlané květy.' },
         vcelin: { y: 1201, s: 0.9, name: 'Omést pařez', tool: BROOM, done: 'Pařez je ometený a hnízdo voní levandulí.' },
         jezero: { y: 1190, x: 14, name: 'Vyčistit tůňku', tool: NET, done: 'Voda v tůňce je zase čistá a průzračná.' },
-        paseka: { y: 1246, name: 'Uklidit paseku', tool: BROOM, done: 'Mechový pelíšek na pasece je čistý a voní květinami.' }
+        paseka: { y: 1246, name: 'Uklidit paseku', tool: BROOM, done: 'Mechový pelíšek na pasece je čistý a voní květinami.' },
+        svatyne: { y: 1238, name: 'Omést svatyni', tool: BROOM, done: 'Kamenný oltář je ometený a hnízdo voní podzimním listím.' }
     };
     // Místo bez řádku (nový domov): čára podle usazení tvora (nest-domovy-ui.js BED_*), nepořádek ze skalního výklenku a obecné texty
     const BASE_Y = 1147;
