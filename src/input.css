@@ -7461,7 +7461,9 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
     .dp-roste .dp-card { --dk-w: 56px; padding-block: 3px 4px; }
     .dp-facts:has([data-duel-vs="silny"]):has([data-duel-vs="slaby"]) [data-duel-group] { display: none; }
     .dp-roste [data-duel-vs="silny"] + [data-duel-vs="slaby"] { display: none; }
-    .dp-roste .vy-box { padding-block: 2px 3px; } .dp-roste .vy-text { margin-top: 1px; line-height: 1.2; } .dp-roste .vy-token-ico { width: 18px; height: 18px; } }
+    .dp-roste .vy-box { padding-block: 2px 3px; } .dp-roste .vy-text { margin-top: 1px; line-height: 1.18; } .dp-roste .vy-token-ico { width: 16px; height: 16px; }
+    /* Schopnost učí až čtyři hračky a jejich jména potřebují řádek navíc (oddíl 138): portrét v hlavičce je jen tak vysoký jako jméno vedle něj */
+    [data-nest-profile][data-tab="d"]:has(.dp-roste) .hn-pf-portrait { width: 2.05rem; height: 2.05rem; border-radius: 0.7rem; } }
 @media (prefers-color-scheme: dark) { .dp .du-detail-stats div { background: rgb(20 12 8 / 0.45); box-shadow: inset 0 0 0 1px rgb(224 191 141 / 0.35); } }
 /* Duelová strana karty: stejně velká jako zvětšená karta (.hn-zoom-card), vždy světlý papír jako karta sama */
 .dp-back { --dp-w: calc(min(58dvh, 30rem, calc((100vw - 2.5rem) * 1.4)) / 1.4); position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: calc(var(--dp-w) * 0.045); font-size: calc(var(--dp-w) * 0.046); font-weight: 600; line-height: 1.25; text-align: left; color: #3c121c; background: #f6e7c4 url(icons/hnizdo/textura-pergamen.webp) 50% 0 / 420px; box-shadow: inset 0 0 0 3px #3c121c, inset 0 0 0 6px #c9a25c; border-radius: inherit; }
