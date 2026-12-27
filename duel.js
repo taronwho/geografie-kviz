@@ -351,7 +351,7 @@
             const gone = [];
             for (const c of [...side.board]) {
                 if (c.h > 0) continue;
-                if (c.rb) { c.rb = false; c.h = c.m; c.fr = true; c.frz = 0; c.na = false; delete c.op; ev.push({ type: 'rebirth', side: s, u: c.u }); continue; }
+                if (c.rb) { c.rb = false; c.h = c.m; c.fr = true; c.frz = 0; c.na = false; delete c.op; delete c.sh; ev.push({ type: 'rebirth', side: s, u: c.u }); continue; }
                 side.board = side.board.filter(x => x !== c);
                 gone.push(c.u);
                 ev.push({ type: 'death', side: s, u: c.u, id: c.id });
@@ -647,7 +647,8 @@
             if (!others.length) helpSelf('umi-p');
         }
         if (skill.shield) { c.sh = skill.shield; ev.push({ type: 'shield', side: s, u: c.u, by: c.u, why: 'umi-b' }); }
-        if (skill.heal) {
+        // Hrdina, kterého právě porazila únava, už zachránit nejde
+        if (skill.heal && st.p[s].hp > 0) {
             if (st.p[s].hp < st.p[s].max0) healHero(st, s, skill.heal, ev, c.u, 'umi-c');
             else helpSelf('umi-c');
         }

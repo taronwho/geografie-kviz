@@ -1,6 +1,6 @@
 ## 138. Nové předměty, nabídka dne, vitrína nálezů a Bylinka zapomnění (27. 12. 2026, čeká na obrázky)
 
-Uživatel schválil 27. 12. 2026 seznam z oddílu 135.3 v širší podobě. Obrázky budou ze tří archů (`docs/obrazky/125-nove-predmety.md`), do té doby je místo ikon prázdno, takže **nasadit až s nimi**. Po rozřezání archů se v kódu nic nemění.
+Uživatel schválil 27. 12. 2026 seznam z oddílu 135.3 v širší podobě. Obrázky budou ze čtyř archů (`docs/obrazky/125-nove-predmety.md`), do té doby je místo ikon prázdno, takže **nasadit až s nimi**. Po rozřezání archů se v kódu nic nemění.
 
 ### Co přibylo
 
@@ -8,7 +8,7 @@ Uživatel schválil 27. 12. 2026 seznam z oddílu 135.3 v širší podobě. Obr�
 |---|---|---|
 | Jídlo na útok | losos 8, sardinky 7, krabí klepeto 8, sušené maso 7, larvy 6, kobylky 6 | `FOOD_BODY` 'a' |
 | Jídlo na výdrž | houby 6, řepa 6, hrozny 6, jahody 7, ořechový koláč 8, plástev medu 8 | `FOOD_BODY` 'h' |
-| Hračky, každá za 6 | houpačka a tunel (rychlost), papírový drak a schovaný poklad (lov), duhový hranol a pohádková knížka (uspávání), bubínek a loutka (pomoc) | `TOY_SKILL` |
+| Hračky, každá za 6 | houpačka (rychlost), papírový drak a schovaný poklad (lov), duhový hranol (uspávání), bubínek a loutka (pomoc), tunel, dřevěný štít a stan z větví (ochrana), pohádková knížka, doktorský kufřík a plyšový medvídek (léčení) | `TOY_SKILL`, každou schopnost učí aspoň tři hračky |
 | Koupání | pěna do koupele 7, kartáč 7 | jako hřebínek a koupel |
 | Spánek | kapradinová peřinka 6, ukolébavka v mušli 6 | jako lampička a polštářek |
 | Výzdoba | zvonkohra z mušlí 30, ptačí budka 30, větrník 25, květináč s levandulí 25, kamenná mohylka 20, sněhulák 25 (prosinec až únor), květinový věnec 25 | věci na mechu se `stands` stojí, ostatní visí po stranách |
@@ -79,7 +79,7 @@ Dospělý tvor s hotovou výchovou si ji vybere znovu, útok nebo výdrž i scho
 
 ### Obchodování a server (schéma 121)
 
-- Všech 32 nových předmětů z tabulky nahoře jde darovat, prodat i vyměnit, i Bylinka. Server je zná z `nest_admin_item_ids` (`supabase/aktualizace-120-na-121.sql`). Prodej Bylinky zpět do Tržnice dá 28 peříček, jako u ostatních vzácných věcí je to málo.
+- Všech 36 nových předmětů z tabulky nahoře jde darovat, prodat i vyměnit, i Bylinka. Server je zná z `nest_admin_item_ids` (`supabase/aktualizace-120-na-121.sql`). Prodej Bylinky zpět do Tržnice dá 28 peříček, jako u ostatních vzácných věcí je to málo.
 - Zlatý glóbus v seznamu není. Kdyby ho někdo do nabídky podstrčil, hra i server ho odmítnou.
 
 ### Testy

@@ -1,4 +1,4 @@
-## 125. Nové předměty, nálezy do vitríny a výzdoba: tři archy a hotové prompty (27. 12. 2026)
+## 125. Nové předměty, nálezy do vitríny a výzdoba: čtyři archy a hotové prompty (27. 12. 2026)
 
 **Stav: připraveno, nic se negenerovalo.** Čeká na zkoušku modelů a souhlas uživatele (oddíl 123). Hra a pravidla jsou v `docs/sovicka/138-nove-predmety.md`. Kód s obrázky počítá: až soubory přibudou, hra je ukáže sama, bez zásahu do kódu.
 
@@ -9,19 +9,20 @@
 | 1 | jídlo, koupání a spánek | 16 | 151 |
 | 2 | hračky, výzdoba, Bylinka zapomnění | 16 | 151 |
 | 3 | nálezy do vitríny, Zlatý glóbus, prázdná vitrína, dvě ikonky pro Přání dne | 16 | 151 |
-| **Celkem** | | **48** | **453, asi 9,5 za obrázek** |
+| 4 | hračky k Ochraně a Léčení (2 × 2) | 4 | 151 |
+| **Celkem** | | **52** | **604, asi 11,6 za obrázek** |
 
-Nastavení každého archu: Seedream 4, 1 : 1, 4K (4096 × 4096), jedna varianta. Jako vzor stylu přiložit `icons/hnizdo/predmet-brouci.webp` a `icons/hnizdo/predmet-hribek.webp`, když předloha cenu nezvýší (podle oddílu 123 je cena stejná). Každý arch se generuje jen jednou. Když se nepovede jedno políčko, udělá se jen ono znovu, ne celý arch.
+Nastavení každého archu: Seedream 4, 1 : 1, 4K (4096 × 4096), jedna varianta. Jako vzor stylu přiložit `icons/hnizdo/predmet-brouci.webp` a `icons/hnizdo/predmet-hribek.webp`, když předloha cenu nezvýší (podle oddílu 123 je cena stejná). Seedream 4 stojí stejně v každém rozlišení, proto i arch 4 ve 4K. Každý arch se generuje jen jednou. Když se nepovede jedno políčko, udělá se jen ono znovu, ne celý arch.
 
 ### Po vygenerování (pár minut)
 
 1. `python3 scripts/rozrez-arch.py 1 <arch.png> --zkouska=<složka> --nahled=<nahled.png>` a zkontrolovat náhled (2×, na světlém i tmavém podkladu): cizí kousky, useknuté části, halo, čitelnost v malé velikosti.
-2. Bez `--zkouska` skript zapíše zdroje `branding/hnizdo/predmet-….png` a ikonky `icons/hnizdo/predmet-….webp` (256 × 256, průhledné, stejná cesta jako u dnešních předmětů). Totéž pro archy 2 a 3. Jedno políčko znovu: `--jen=losos`.
+2. Bez `--zkouska` skript zapíše zdroje `branding/hnizdo/predmet-….png` a ikonky `icons/hnizdo/predmet-….webp` (256 × 256, průhledné, stejná cesta jako u dnešních předmětů). Totéž pro archy 2, 3 a 4. Jedno políčko znovu: `--jen=losos`.
 3. Testy: `node --test tests/hnizdo-art*.test.js tests/nest.test.js tests/nest-novinky.test.js tests/nest-predem.test.js`. Teprve teď projdou všechny, předtím hlásí chybějící obrázky.
 
-Skript je vyzkoušený na umělém archu z dnešních ikon (posunuté předměty, šum JPG, i průhledný arch): pozadí pozná sám, kusy kresby přidělí políčkům podle středu a prázdné nebo slepené políčko nahlásí.
+Skript je vyzkoušený na umělých arších 4 × 4 i 2 × 2 z dnešních ikon (posunuté předměty, šum JPG, i průhledný arch): pozadí pozná sám, kusy kresby přidělí políčkům podle středu a prázdné nebo slepené políčko nahlásí.
 
-### Společný začátek všech tří promptů
+### Společný začátek promptů k archům 1 až 3
 
 > Sheet of sixteen separate cartoon sticker game icons arranged in a strict 4 × 4 grid, exactly one icon centered in each cell, all sixteen the same visual size, each filling about 65 % of its cell, with wide even empty space between them so they never touch or overlap. All sixteen in exactly the same art style: thick dark maroon outline (#3a1b20) of the same weight on every icon, flat bold colors with simple cel shading, the same soft warm light from the upper left with a small glossy highlight, a thin cream-colored sticker border (#fbf4e2) around each whole object. Each object seen from the front, tilted slightly at most, made of simple bold shapes that stay readable as a tiny 24 px icon, no fine details. Friendly storybook look for all ages. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame, no grid lines, no dividers, no sparkles or loose particles floating outside the sticker border. No text, no letters, no numbers, no logo, no watermark, no signature.
 
@@ -67,3 +68,18 @@ Společný začátek a za něj:
 | **řádek 4** | Zlatý glóbus `predmet-zlaty-globus` | prázdná vitrína `predmet-vitrina` | Přání dne: procházka `predmet-prochazka` | Přání dne: pohádka `predmet-pohadka` |
 
 Kontrola podle skutečnosti: moucha v jantaru má jeden pár křídel, trilobit tři podélné laloky a na glóbu jsou poznat Afrika a Evropa. Pírko je modré, protože o modré barvě peří je zajímavost ve vitríně.
+
+### Arch 4: hračky k Ochraně a Léčení (2 × 2)
+
+Schopnosti Ochrana a Léčení přibyly až po prvních třech arších (`docs/sovicka/136-vychova-v-duelu.md`), proto mají jejich čtyři nové hračky vlastní malý arch. Celý prompt, bez společného začátku:
+
+> Sheet of four separate cartoon sticker game icons arranged in a strict 2 × 2 grid, exactly one icon centered in each cell, all four the same visual size, each filling about 65 % of its cell, with wide even empty space between them so they never touch or overlap. All four in exactly the same art style: thick dark maroon outline (#3a1b20) of the same weight on every icon, flat bold colors with simple cel shading, the same soft warm light from the upper left with a small glossy highlight, a thin cream-colored sticker border (#fbf4e2) around each whole object. Each object seen from the front, tilted slightly at most, made of simple bold shapes that stay readable as a tiny 24 px icon, no fine details. Friendly storybook look for all ages. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame, no grid lines, no dividers, no sparkles or loose particles floating outside the sticker border. No text, no letters, no numbers, no logo, no watermark, no signature.
+>
+> Row 1, left to right: 1) a small round toy shield made of three warm brown wooden planks with a painted teal rim, one big simple golden sun in the middle and four round wooden pegs; 2) a small cozy teepee-shaped hideout built from thick brown branches tied together at the top with twine and covered with large overlapping green leaves, a dark triangular entrance facing the viewer. Row 2: 3) a small closed toy doctor's bag in warm red leather with a rounded top, a golden clasp, a short handle and one large cream-colored sticking plaster in the shape of an X on its front; 4) a sitting plush teddy bear with soft honey-brown fur, round ears, a simple friendly stitched face, a teal ribbon around its neck and one white bandage wrapped around its left paw. Square image, 4096 × 4096 px.
+
+| | 1 | 2 |
+|---|---|---|
+| **řádek 1** | Dřevěný štít `predmet-dreveny-stit` | Stan z větví `predmet-stan-z-vetvi` |
+| **řádek 2** | Doktorský kufřík `predmet-doktorsky-kufrik` | Plyšový medvídek `predmet-plysovy-medvidek` |
+
+Na kufříku je náplast do kříže, ne kříž: červený kříž je chráněný znak. Stejná náplast je v duelu symbol Léčení.

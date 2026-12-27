@@ -242,6 +242,11 @@ test('Ochrana: skrytého tvora chrání i před plošným účinkem, po návratu
     back.foe('noh', w);
     assert.equal(back.unit(w), undefined);
     assert.ok(back.st.p[0].hand.some(c => c.id === 'kos' && c.sh === undefined && c.sk === 'b'), 'schopnost na kartě zůstala, štít ne');
+    const again = scene();
+    const fenix = again.play('fenix', { vy: 'a', sk: 'b' }).u;
+    Object.assign(again.unit(fenix), { h: 1, fr: false });
+    again.attack(fenix, again.put(1, 'cap', { a: 3, h: 9, m: 9 }));
+    assert.deepEqual([again.unit(fenix).h, again.unit(fenix).rb, again.unit(fenix).sh], [again.unit(fenix).m, false, undefined], 'Fénix se vrátil bez štítu');
 });
 
 test('Léčení: hrdina dostane zpět 2 výdrže, nejvýš do plného počtu, plnému hrdinovi nic a výdrž o 1 vyšší má tvor sám', () => {
@@ -264,6 +269,11 @@ test('Léčení: hrdina dostane zpět 2 výdrže, nejvýš do plného počtu, pl
     over.set(st => { st.p[0].hp = st.p[0].max0 + 3; });
     over.play('kos', { vy: 'a', sk: 'c' });
     assert.equal(over.st.p[0].hp, over.st.p[0].max0 + 3);
+    // Sýkora si po správné odpovědi bere kartu: z prázdného balíčku hrdinu porazí únava a Léčení ho už nezachrání
+    const empty = scene();
+    empty.set(st => { st.p[0].deck = []; st.p[0].hp = 1; });
+    empty.play('sykora', { vy: 'a', sk: 'c' });
+    assert.deepEqual([empty.st.phase, empty.st.win.side], ['over', 1]);
 });
 
 test('druh, který už léčí hrdinu nebo má Pancíř, z Léčení i Ochrany něco má: účinky se sčítají, náhradu nepotřebuje', () => {
