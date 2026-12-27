@@ -16,7 +16,7 @@
         buildHints: CoreBuildHints, planRound
     } = window.MudrlantCore;
     // Sestavení otázky z textu s jednoznačností (quiz-core.js composeRound): rozlišující údaj, výměna nesprávných možností
-    const { composeRound, retextRound, textAnswerAliases, prepareAnswerScope, MASK_RULES_FROM, BARE_TEXT_FROM, AGREEMENT_FROM, NOUN_AGREEMENT_FROM, RICH_TEXT_FROM, SUPPORT_FROM, SCANT_TEXT_FROM, PLACES_FROM, SHORT_FORM_FROM, roundWeakness } = window.MudrlantCore;
+    const { composeRound, retextRound, textAnswerAliases, prepareAnswerScope, MASK_RULES_FROM, BARE_TEXT_FROM, AGREEMENT_FROM, NOUN_AGREEMENT_FROM, RICH_TEXT_FROM, SUPPORT_FROM, SCANT_TEXT_FROM, STARS_FROM, PLACES_FROM, SHORT_FORM_FROM, roundWeakness } = window.MudrlantCore;
     // Psaná odpověď: položka otázky, položky tématu a jejich další názvy zapnou pojistky kratších tvarů a dalších názvů z textu
     // (quiz-core.js checkAnswer: „guláš“ u Gulášové polévky ne, když je v tématu Guláš)
     const typedScope = (ctx, item) => item && ctx ? { item, items: ctx.items, aliases: ctx.topic && ctx.topic.nameAliases ? (other) => ctx.topic.nameAliases(other, ctx) : null } : null;
@@ -862,7 +862,7 @@
         const unanswered = Boolean(round) && !round.answered;
         let texts = null;
         if (item && data.question) {
-            try { texts = retextRound({ item, ctx, question: data.question, fetched, loose: Boolean(data.looseText) }); } catch (e) { console.error(e); }
+            try { texts = retextRound({ item, ctx, question: data.question, fetched, loose: Boolean(data.looseText), calmer: Boolean(data.calmText) }); } catch (e) { console.error(e); }
         }
         // Další názvy odpovědi z úvodu článku načteného později platí jako psaná odpověď (sušenka štěstí u Koláčku štěstí)
         const question = data.question;
@@ -873,7 +873,8 @@
             } catch (e) { console.error(e); }
         }
         const text = texts ? texts.text : fetched;
-        const extra = texts ? texts.extra || [] : [];
+        // Vlastní zajímavost otázky (origin 'zajimavost') patří i do textu výsledku
+        const extra = texts ? texts.extra || [] : data.textOrigin === 'zajimavost' ? [data.questionText] : [];
         data.description = text.description;
         data.funFacts = relevantFacts(text.funFacts, item || { n: data.name, t: data.title });
         data.answerText = answerTextFrom(text, extra, data.funFacts);
@@ -1057,6 +1058,9 @@
             // Zkrácený tvar slova odpovědi („tetrachlór“ u Tetrachlormethanu) se zakryje; otázky dne před SHORT_FORM_FROM (denní módy podle
             // dne otázky, výzvy a turnaj podle dneška) celé jako dřív, trénink hned
             legacyShort: String(options.day || ((options.mode || mode) === 'challenge' ? getDayKey() : SHORT_FORM_FROM)) < SHORT_FORM_FROM,
+            // Popis s mnoha zakrytými místy se poskládá z jiných vět úvodu, u měn z vlastní zajímavosti (popis-citelnost.js); otázky dne před
+            // STARS_FROM (denní módy podle dne otázky, výzvy a turnaj podle dneška) jako dřív, trénink hned
+            legacyStars: String(options.day || ((options.mode || mode) === 'challenge' ? getDayKey() : STARS_FROM)) < STARS_FROM,
             photoReady: Boolean(settled && settled.result),
             // Fotka otázky se nenačetla: kde mezi možnostmi rozhoduje jen ona (topic.photoDecides), ukáže se místo ní údaj z dat
             shownMissing: Boolean(shown && !shownUrl) });
@@ -1095,7 +1099,8 @@
             questionText,
             // Neinformativní popis se neukazuje (quiz-core.js isBareText)
             ...(composed.texts.bare ? { bareText: true } : {}),
-            // Odkud popis je: 'article' (úvod článku z Wikipedie), 'fallback' (krátký popis z Wikidat), 'withheld' (téma ho neukazuje)
+            // Odkud popis je: 'article' (úvod článku z Wikipedie), 'fallback' (krátký popis z Wikidat), 'withheld' (téma ho neukazuje),
+            // 'zajimavost' (vlastní zajímavost měny, meny-zajimavosti.js)
             textOrigin: origin,
             photoUrl,
             // label a icon = záložka obrázku (Obraz, Vlajka…); url null = obrázek se nenačetl
@@ -1124,6 +1129,8 @@
             ...(composed.rescue ? { rescue: composed.rescue } : {}),
             // Text načtený později (refreshWikiText) smí zakrýt přívlastek nesprávné možnosti jen ve spojení (od SCANT_TEXT_FROM)
             ...(composed.looseText ? { looseText: true } : {}),
+            // Text načtený později smí popis s mnoha zakrytými místy poskládat z jiných vět (od STARS_FROM)
+            ...(composed.calmText ? { calmText: true } : {}),
             funFacts
         };
     };

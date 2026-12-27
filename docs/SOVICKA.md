@@ -141,5 +141,6 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [130. Návrhy k rozhodnutí: přehlednější péče, výchova a karta v duelu, božská vejce (27. 12. 2026, nepostaveno)](sovicka/130-navrhy-pece-vychova-bozska-vejce.md)
 - [131. Hnízdo: záložky péče nahoře i dole, vlastní ikonky (27. 12. 2026)](sovicka/131-zalozky-pece.md)
 - [132. Hnízdo: potřeby opravdu ubývají (27. 12. 2026)](sovicka/132-ukazatele-potreb.md)
+- [133. Otázky bez záplavy hvězdiček, vlastní zajímavosti měn (27. 12. 2026, otázky dne od 29. 12.)](sovicka/133-otazky-bez-hvezdicek.md)
 - [134. Božská vejce: hotový návrh a připravená logika (27. 12. 2026, čeká na obrázky)](sovicka/134-bozska-vejce.md)
 - [135. Výchova podle jídla a her, víc předmětů a Přání dne (27. 12. 2026, návrh, nepostaveno)](sovicka/135-vychova-a-predmety.md)
