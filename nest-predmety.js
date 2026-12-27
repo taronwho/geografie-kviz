@@ -16,7 +16,7 @@
     // plodů a robot bez všeho (jí jen olej). Ptáci ochutnají skoro cokoli, stejně jako dnes semínka a datle.
     const ROBOT = ['robot'];
     const BYLOZRAVCI = ['zelvicka', 'husa', 'snek', 'rohac', 'tesarik', 'golias', 'jednorozec'];
-    const MASOZRAVCI = ['tarantule', 'vazka', 'uzovka', 'axolotl', 'chobotnice', 'jezura', 'ptakopysk'];
+    const MASOZRAVCI = ['tarantule', 'vazka', 'uzovka', 'axolotl', 'konik', 'mlok', 'strasna', 'dvoubarva', 'barvirska', 'trojbarva', 'rohatka', 'chobotnice', 'jezura', 'ptakopysk'];
     const maso = (item) => ({ need: 'hlad', tier: 'basic', not: [...BYLOZRAVCI, ...ROBOT], ...item });
     const rostliny = (item) => ({ need: 'hlad', tier: 'basic', not: [...MASOZRAVCI, ...ROBOT], ...item });
     const hracka = (item) => ({ need: 'nalada', tier: 'basic', price: 6, ...item });

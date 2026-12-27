@@ -18,7 +18,7 @@ Data jsou v `nest-predmety.js` (`ITEMS`, `FAVS2`, `GAME_ITEMS`, `SPECIES_ITEMS`)
 
 ### Kdo co jí
 
-Pole `not` = druhy, které věc nejedí. Schválně jen jasné případy: želva, husa a další přísní býložravci bez masa, ryb a hmyzu, tarantule, užovka, chobotnice a další lovci bez rostlin, robot jí dál jen olej. Ptáci a sovy ochutnají cokoli, stejně jako dnes semínka. Každý druh kromě robota má jídlo na útok i na výdrž, takže výchova jde vždy oběma směry (hlídá test). V potvrzení nákupu hra předem řekne, že tvor v hnízdě tuhle věc nejí.
+Pole `not` = druhy, které věc nejedí. Schválně jen jasné případy: želva, husa a další přísní býložravci bez masa, ryb a hmyzu, tarantule, užovka, chobotnice, žáby, mlok, mořský koník a další lovci bez rostlin, robot jí dál jen olej. Ptáci a sovy ochutnají cokoli, stejně jako dnes semínka. Každý druh kromě robota má jídlo na útok i na výdrž, takže výchova jde vždy oběma směry (hlídá test). V potvrzení nákupu hra předem řekne, že tvor v hnízdě tuhle věc nejí.
 
 ### Druhé oblíbené jídlo
 
@@ -26,7 +26,7 @@ Dosavadní oblíbené věci (`FAVS`) se nemění nikomu. U 34 druhů, kde to sed
 
 ### Zásoba a odměny
 
-- **Strop běžných věcí je 90** (dřív 60), protože běžných druhů je 58 místo 34. Zásoba ve Víc je seřazená podle skupin a její seznam se posouvá (viz Posouvané seznamy).
+- **Strop běžných věcí je 90** (dřív 60), protože běžných druhů je 62 místo 34. Zásoba ve Víc je seřazená podle skupin a její seznam se posouvá (viz Posouvané seznamy).
 - **Odměny za hry jsou pestřejší, ne větší.** Zásobníky mají stejný poměr skupin (jídlo 6 : koupání 3 : hračky 3 : spaní 2) a průměrná cena věci zůstala do 8 % (hlídá test). Šance na vzácné věci se nezměnila a Bylinka v odměnách není. Dá se jen koupit, dostat od Mudrlanta nebo vyměnit.
 - První uspání za den vezme kteroukoli věc na spaní, ne jen lampičku a polštářek.
 
