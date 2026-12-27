@@ -28,8 +28,8 @@ peříček a balíček karet je jinak: viz Pestré dárky a milníky série ní�
 
 - Čistý den je překvapení (přání uživatele 22. 12. 2026): záložka Dnes neukazuje, co je k čistému dni potřeba ani jaké odměny
   dává. Čip se třemi ikonkami u řádku Všechny hry ani věta „Do čistého dne zbývá péče v Hnízdě“ už nejsou, řádek Všechny hry je zase přes
-  celou šířku a panel „Dnes máš všechno hotové“ říká jen „Výsledky najdeš ve Všech hrách“. Kalendář se otevře až z panelu Čistý den
-  po první oslavě.
+  celou šířku a panel „Dnes máš všechno hotové“ má jen tlačítka Přehled dne a Sdílet obrázek (oddíl 145). Kalendář se otevře až
+  z panelu Čistý den po první oslavě.
 - **Hry hotové, zpráva od sovy čeká** (rozhodnutí uživatele 23. 12. 2026, `dnes-ui.js` `doneHtml`): dokud svítí žárovka, není hotové
   všechno, panel proto místo „Dnes máš všechno hotové“ řekne „Hry máš hotové, sova má pro tebe ještě zprávu.“ Je to zlaté tlačítko
   se sovou a šipkou (akce `sova-zprava`), otevře totéž co žárovka: nejdřív zajímavost dne, pak pozvánku do turnaje, pak tip. O dárku ani
@@ -56,8 +56,10 @@ peříček a balíček karet je jinak: viz Pestré dárky a milníky série ní�
   klepnutí a po klepnutí se rozbalí. Peříčka se rozdělí do dárků (30 = 15 + 10 + 5), balíček je v prostředním dárku, u hosta je
   v dárcích přání, zajímavost a věta o přihlášení (nebo `note`). Karta Čistý den přijde až po rozbalení všech dárků nebo po
   Rozbalit vše. Podrobně v `docs/obrazky/89-cisty-den.md`.
-- Pak místo „Dnes máš všechno hotové“ panel Čistý den s odměnou („+30 peříček · 4 dny v řadě“, u hosta „Odměny se ukládají
-  po přihlášení“, bez spojení „Odměna se uloží, až bude spojení“) a tlačítkem Kalendář.
+- Pak místo „Dnes máš všechno hotové“ stejný zlatý panel (`.prd-panel`) s názvem Čistý den, sérií („4 dny v řadě“, první den
+  „Kalendář“), která klepnutím otevře kalendář, a tlačítky Přehled dne a Sdílet obrázek. Odměnu ukazuje jen oslava, v panelu od
+  27. 12. 2026 není (přání hráče). Zůstala jen věta, když se odměna zatím nepřipsala: u hosta „Odměny se ukládají po přihlášení“,
+  bez spojení „Odměna se uloží, až bude spojení“.
 - Místní záznam: `localStorage` `mudrlant.cistyDen` = `{ v: 1, u: majitel ('host' nebo id účtu), days: { den: { srv, f, s, p } },
   seen: den oslavy, kind: poslední animace }`. Jiný účet začíná s prázdným záznamem.
 
@@ -162,7 +164,7 @@ dny se nepřepočítávají. `claim_clean_day` vrací navíc `items` a `pk`, `cl
   odměny). Materiál, když už se nic nestaví, je za 3 peříčka za kus (`CLEAN_MAT_F`). Ozdoba: ze sezónních ozdob mimo sezónu v den
   odměny ta, kterou hráč ještě nemá, ze semínka Hnízda a dne (stejná na všech zařízeních). Má-li všechny, 10 peříček
   (`CLEAN_DECO_F`). `got` vrací, co opravdu přibylo.
-- `cisty-den-ui.js` dá balíček dne do Hnízda (`C.packId(den, pk)`), oslava i panel ukazují, co opravdu přibylo („+15 peříček, Mech 2×,
+- `cisty-den-ui.js` dá balíček dne do Hnízda (`C.packId(den, pk)`), oslava ukazuje, co opravdu přibylo („+15 peříček, Mech 2×,
   Vitamíny a Pískový balíček · 4 dny v řadě“). Dárky (`cisty-den-darky.js`): peříčka v jednom dárku, každý předmět a balíček ve svém,
   do tří dárků doplní další díl peříček, nejvýš 5 dárků (čtyři a pět menší, ať se vejdou). Po rozbalení vyskočí z dárku obrázek
   předmětu s počtem (obrázky z `icons/hnizdo/`, nic nového se negenerovalo), v panelu popisek („Na stavbu hnízd“, „Do Hnízda“)

@@ -8874,11 +8874,17 @@ details.den-xp { display: block; margin-top: 0; }
 .prd-nahled-text { text-align: center; font-size: 14px; font-weight: 700; color: #585b60; }
 .prd-ceka-velke { height: 60%; width: auto; aspect-ratio: 9 / 16; border-radius: 0.9rem; }
 .prd-nahled[data-stav="chyba"] .prd-ceka { display: none; }
-/* Vstup na záložce Dnes: tlačítko v panelu, nebo řádek pod ním */
-.prd-vstup { display: flex; min-height: 2.75rem; flex-shrink: 0; align-items: center; border-radius: 0.8rem; background: #fff; padding: 0 0.75rem; font-size: 13px; font-weight: 900; color: #065f46; box-shadow: 0 1px 2px rgb(15 23 42 / 0.08), inset 0 0 0 1px #a7f3d0; }
-.prd-vstup-radek { display: flex; min-height: 2.75rem; width: 100%; flex-shrink: 0; align-items: center; gap: 0.6rem; border-radius: 1rem; background: linear-gradient(90deg, #fff4cf, #fffdf6); padding: 0.25rem 0.65rem; text-align: left; box-shadow: inset 0 0 0 1px #f0cf7a; color: #5a3700; }
-.prd-vstup-nazev { display: block; font-size: 14px; font-weight: 900; line-height: 1.15; }
-.prd-vstup-text { display: block; font-size: 11.5px; font-weight: 600; line-height: 1.2; }
+/* Záložka Dnes po dohrání her: zlatý panel (Dnes máš všechno hotové, Čistý den) s tlačítky Přehled dne a Sdílet obrázek */
+.prd-panel { display: flex; flex-shrink: 0; align-items: center; gap: 0.6rem; border-radius: 1.25rem; background: linear-gradient(100deg, #ffefbd, #fffaf0 70%); padding: 0.5rem 0.6rem 0.55rem 0.55rem; box-shadow: inset 0 0 0 1px #f0cf7a, 0 1px 3px rgb(90 55 0 / 0.1); color: #5a3700; }
+.prd-panel-hlava { display: flex; min-height: 1.75rem; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.prd-panel-nazev { min-width: 0; font-size: 16px; font-weight: 900; line-height: 1.15; }
+.prd-panel-text { display: block; font-size: 12px; font-weight: 600; line-height: 1.25; }
+.prd-panel-cip { position: relative; display: flex; min-height: 1.75rem; flex-shrink: 0; align-items: center; gap: 0.3rem; border-radius: 999px; background: rgb(240 207 122 / 0.38); padding: 0 0.6rem; font-size: 12px; font-weight: 800; white-space: nowrap; }
+.prd-panel-cip::after { content: ''; position: absolute; inset: -0.45rem -0.4rem -0.3rem; }
+.prd-panel-cip:active, .prd-vstup:active { transform: scale(0.97); }
+.prd-dvojice { display: grid; grid-template-columns: 1fr 1.25fr; gap: 0.4rem; margin-top: 0.35rem; }
+.prd-vstup { display: flex; min-height: 2.5rem; min-width: 0; align-items: center; justify-content: center; gap: 0.35rem; border-radius: 0.85rem; background: #fff; padding: 0 0.3rem; font-size: 13px; font-weight: 900; line-height: 1.1; white-space: nowrap; color: #5a3700; box-shadow: 0 2px 0 #e6c46b, inset 0 0 0 1px #f0cf7a; }
+#dnes-prehled .prd-dvojice { margin-top: 0; }
 @media (max-height: 700px) {
     .prd-prehled { gap: 0.35rem; }
     .prd-radky { gap: 0.15rem; }
@@ -8899,8 +8905,9 @@ details.den-xp { display: block; margin-top: 0; }
     .prd-misto-text { color: #e2e8f0; }
     .prd-ceka { background: rgb(71 85 105 / 0.7); }
     .prd-login { background: rgb(var(--brand-900) / 0.4); color: rgb(var(--brand-100)); }
-    .prd-vstup { background: rgb(6 78 59 / 0.6); color: #d1fae5; box-shadow: inset 0 0 0 1px rgb(16 185 129 / 0.5); }
-    .prd-vstup-radek { background: linear-gradient(90deg, rgb(90 55 0 / 0.55), rgb(90 55 0 / 0.25)); box-shadow: inset 0 0 0 1px rgb(240 207 122 / 0.45); color: #fdeec0; }
+    .prd-panel { background: linear-gradient(100deg, #46310f, #2a2217 75%); box-shadow: inset 0 0 0 1px rgb(240 207 122 / 0.4); color: #fdeec0; }
+    .prd-panel-cip { background: rgb(240 207 122 / 0.18); }
+    .prd-vstup { background: #fdeec0; color: #4a2d00; box-shadow: 0 2px 0 #a97f2c; }
 }
 @media (prefers-reduced-motion: no-preference) {
     .prd-ceka { animation: prdCeka 1.2s ease-in-out infinite alternate; }
