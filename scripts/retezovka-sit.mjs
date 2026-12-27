@@ -34,7 +34,7 @@ export const KINDS = {
     leta: { data: [], icon: 'period' },
     surovina: { data: [], icon: 'food', common: true },
     zanr: { data: [], icon: 'style', common: true },
-    mesic: { data: [], icon: 'period', common: true },
+    mesicroku: { data: [], icon: 'period', common: true },
     cislo: { data: [], icon: 'games' },
     cena: { data: [], icon: 'prize', common: false },
     osoba: { data: PEOPLE, icon: 'figure' },
@@ -85,6 +85,9 @@ const SAME = { umelec: ['kapela', 'osoba'] };
 
 // --- Slova ---
 const lower = (text) => text.charAt(0).toLocaleLowerCase('cs') + text.slice(1);
+// Jméno uprostřed věty: obecné malým písmenem, vlastní jména, značky a zkratky zůstávají (GPS, Wi-Fi, Morseova abeceda, Clark Kent)
+const LOWER_FIRST = /^(?:Svat[ýáé]|Pivo|Boeuf|Palačinky|Rallye|Věnec|Strýček|Karneval|Bankovka|Koník|Kachna|Kyblík|Baobab) /u;
+const midOf = (text, proper) => (proper || text.length <= 2 || /^[^\s]+\p{Lu}/u.test(text) || /^\p{Lu}[\p{Ll}]+(?:ova|ův|ovo) /u.test(text) || (/^\p{Lu}[\p{L}-]+ \p{Lu}/u.test(text) && !LOWER_FIRST.test(text)) ? text : lower(text));
 const upper = (text) => text.charAt(0).toLocaleUpperCase('cs') + text.slice(1);
 const q = (text) => `„${text}“`;
 
@@ -108,23 +111,23 @@ type('predloha', { l: 'osoba', r: 'film', domain: 'literatura', hard: 0.25, fwd:
 type('dej', { l: '?mesto', r: '?kniha', domain: 'literatura', fwd: a => `Který příběh se odehrává ${a.in}?`, rev: b => `Kde se odehrává ${b.kind === 'film' ? 'film' : b.kind === 'skladba' ? 'opera' : 'příběh'} ${b.name}?`, why: (a, b) => `${b.name} se odehrává ${a.in}.` });
 type('cena', { l: 'cena', r: 'osoba', domain: 'historie', fwd: a => `Kdo získal ${a.accusative}?`, rev: b => `Které ocenění ${b.v('získal')} ${b.name}?`, why: (a, b) => `${b.name} ${b.v('získal')} ${a.accusative}.` });
 // Rozcestníky odvozené z dat témat (obor, století, desetiletí): jen u jmen, která už v ruční síti jsou
-type('obor', { l: 'obor', r: 'osoba', domain: 'obor', hub: true, fwd: a => `Kdo se proslavil v oboru ${a.mid}?`, rev: b => `Ve kterém oboru se ${b.v('proslavil')} ${b.name}?`, why: (a, b) => `${b.name} se ${b.v('proslavil')} v oboru ${a.mid}${lived(b)}.` });
-type('stoleti', { l: 'stoleti', loose: true, r: 'osoba', domain: 'historie', hub: true, hard: 0.25, fwd: a => `Kdo žil v ${a.name.replace('století', '')}století?`, rev: b => `Ve kterém století ${b.v('žil')} ${b.name}?`, why: (a, b) => `${b.name} ${b.v('žil')} v letech ${b.born} až ${b.died}.` });
-type('leta', { l: 'leta', r: 'film', domain: 'film', hub: true, fwd: a => `Který film vznikl v ${a.when}?`, rev: b => `Kdy vznikl film ${b.name}?`, why: (a, b) => `Film ${b.name} je z roku ${b.year}.` });
-type('kapelaleta', { l: 'leta', r: 'kapela', domain: 'hudba', hub: true, hard: 0.25, fwd: a => `Která skupina vznikla v ${a.when}?`, rev: b => `Kdy vznikla skupina ${b.name}?`, why: (a, b) => `Skupina ${b.name} vznikla roku ${b.year}.` });
+type('obor', { l: 'obor', r: 'osoba', domain: 'obor', hub: true, fwd: a => `Kdo se proslavil v oboru ${a.mid}?`, rev: b => `Ve kterém oboru se ${b.v('proslavil')} ${b.name}?`, why: (a, b) => `${who(b)} se ${b.v('proslavil')} v oboru ${a.mid}.` });
+type('stoleti', { l: 'stoleti', loose: true, r: 'osoba', domain: 'historie', hub: true, hard: 0.25, fwd: a => `Kdo žil ${a.when}?`, rev: b => `Ve kterém století ${b.v('žil')} ${b.name}?`, why: (a, b) => `${b.name} ${b.v('žil')} v letech ${b.born} až ${b.died}.` });
+type('leta', { l: 'leta', r: 'film', domain: 'film', hub: true, fwd: a => `Který film vznikl ${a.when}?`, rev: b => `Kdy vznikl film ${b.name}?`, why: (a, b) => `Film ${b.name} je z roku ${b.year}.` });
+type('kapelaleta', { l: 'leta', r: 'kapela', domain: 'hudba', hub: true, hard: 0.25, fwd: a => `Která skupina vznikla ${a.when}?`, rev: b => `Kdy vznikla skupina ${b.name}?`, why: (a, b) => `Skupina ${b.name} vznikla roku ${b.year}.` });
 // Vazby mezi okruhy (zahusteni.txt)
 const WORK = { kniha: 'dílo', dilo: 'dílo', skladba: 'dílo', film: 'film', serial: 'seriál' };
 const work = (node) => (WORK[node.kind] ? `${WORK[node.kind]} ${node.name}` : node.phrase || ['pojem', 'popis'].includes(node.kind) ? lowerPhrase(node.name) : node.mid);
-type('psaljazyk', { l: 'jazyk', r: 'osoba', domain: 'literatura', fwd: a => `Kdo psal ${a.adv}?`, rev: b => `Ve kterém jazyce ${b.v('psal')} ${b.name}?`, why: (a, b) => `${b.name} ${b.v('psal')} ${a.adv}${lived(b)}.` });
+type('psaljazyk', { l: 'jazyk', r: 'osoba', domain: 'literatura', fwd: a => `Kdo psal ${a.adv}?`, rev: b => `Ve kterém jazyce ${b.v('psal')} ${b.name}?`, why: (a, b) => `${who(b)} ${b.v('psal')} ${a.adv}.` });
 type('zanrfilmu', { l: 'zanr', r: 'film', domain: 'film', fwd: a => `Co z toho je ${a.mid}?`, rev: b => `Jaký žánr má film ${b.name}?`, why: (a, b) => `Film ${b.name}${b.year ? ` z roku ${b.year}` : ''} je ${a.mid}.` });
 type('zanrhudby', { l: 'zanr', r: 'umelec', domain: 'hudba', fwd: a => `Kdo z nich patří k žánru ${a.mid}?`, rev: b => `Ke kterému hudebnímu žánru patří ${b.name}?`, why: (a, b) => `${b.kind === 'kapela' ? `Skupina ${b.name}` : b.name} patří k žánru ${a.mid}.` });
-type('stoletiveci', { l: 'stoleti', loose: true, r: '?misto', domain: 'historie', hub: true, fwd: a => `Co z toho vzniklo v ${a.name.replace('století', '')}století?`, rev: b => `Ze kterého století pochází ${work(b)}?`, why: (a, b) => `${work(b).replace(/^./u, letter => letter.toLocaleUpperCase('cs'))}: ${a.name}${b.year && Math.ceil(b.year / 100) === parseInt(a.name, 10) ? `, rok ${b.year}` : ''}.` });
+type('stoletiveci', { l: 'stoleti', loose: true, r: '?misto', domain: 'historie', hub: true, fwd: a => `Co z toho vzniklo ${a.when}?`, rev: b => `Ze kterého století pochází ${work(b)}?`, why: (a, b) => `${work(b).replace(/^./u, letter => letter.toLocaleUpperCase('cs'))}: ${a.name}${b.year && Math.ceil(b.year / 100) === parseInt(a.name, 10) ? `, rok ${b.year}` : ''}.` });
 type('stoletiudalosti', { l: 'stoleti', loose: true, r: 'udalost', domain: 'historie', hub: true, fwd: a => `Která událost patří do ${a.name}?`, rev: b => `Do kterého století patří událost ${q(b.name)}?`, why: (a, b) => `${b.name}: ${a.name}.` });
-type('mesic', { l: 'mesic', r: '?udalost', domain: 'historie', hub: true, fwd: a => `Co z toho patří k měsíci ${a.mid}?`, rev: b => `Ke kterému měsíci patří ${q(b.name)}?`, why: (a, b) => `${b.name}: měsíc ${a.mid}.` });
-type('dres', { l: 'cislo', r: 'osoba', domain: 'sport', hub: true, fwd: a => `Kdo proslavil číslo ${a.name}?`, rev: b => `Které číslo ${b.v('proslavil')} ${b.name}?`, why: (a, b) => `${b.name} a číslo ${a.name} patří k sobě.` });
-type('pocethracu', { l: 'cislo', r: 'sport', domain: 'sport', hub: true, fwd: a => `Ve kterém sportu má tým ve hře ${a.name} ${Number(a.name) < 5 ? 'hráče' : 'hráčů'}?`, rev: b => `Kolik hráčů má ve hře jeden tým ve sportu ${b.mid}?`, why: (a, b) => `Ve sportu ${b.mid} má tým ve hře ${a.name} ${Number(a.name) < 5 ? 'hráče' : 'hráčů'}.` });
+type('mesic', { l: 'mesicroku', r: '?udalost', domain: 'historie', fwd: a => `Co z toho patří k měsíci ${a.mid}?`, rev: b => `Ke kterému měsíci patří ${q(b.name)}?`, why: (a, b) => `${b.name}: měsíc ${a.mid}.` });
+type('dres', { l: 'cislo', r: 'osoba', domain: 'sport', fwd: a => `Kdo proslavil číslo ${a.name}?`, rev: b => `Které číslo ${b.v('proslavil')} ${b.name}?`, why: (a, b) => `${b.name} a číslo ${a.name} patří k sobě.` });
+type('pocethracu', { l: 'cislo', r: 'sport', domain: 'sport', fwd: a => `Ve kterém sportu má tým ve hře ${a.name} ${Number(a.name) < 5 ? 'hráče' : 'hráčů'}?`, rev: b => `Kolik hráčů má ve hře jeden tým ve sportu ${b.mid}?`, why: (a, b) => `Ve sportu ${b.mid} má tým ve hře ${a.name} ${Number(a.name) < 5 ? 'hráče' : 'hráčů'}.` });
 type('chutna', { l: 'postava', r: '?jidlo', domain: 'jidlo', fwd: a => `Co k jídlu nebo pití patří k postavě jménem ${a.name}?`, rev: b => `Ke které postavě patří ${b.mid}?`, why: (a, b) => `K postavě jménem ${a.name} patří ${b.mid}.` });
-type('logo', { l: '?firma', r: '?zvire', domain: 'technika', fwd: a => `Co má ve znaku nebo v logu značka ${a.name}?`, rev: b => `Která značka má ve znaku nebo v reklamě motiv: ${b.mid}?`, why: (a, b) => `Ke značce ${a.name} patří motiv: ${b.mid}.` });
+type('logo', { l: '?firma', r: '?zvire', domain: 'technika', fwd: a => `Co má ve znaku nebo v logu značka ${a.name}?`, rev: b => `Která značka má ve znaku nebo v logu motiv: ${b.mid}?`, why: (a, b) => `Znak nebo logo značky ${a.name}: ${b.mid}.` });
 type('klubsport', { l: 'sport', r: '?klub', domain: 'sport', fwd: a => `Který tým hraje ${a.mid}?`, rev: b => `Který sport hraje tým ${b.name}?`, why: (a, b) => `Tým ${b.name} hraje ${a.mid}.` });
 type('rekastavba', { l: 'reka', r: '?misto', domain: 'architektura', fwd: a => `Co z toho stojí u řeky ${a.name}?`, rev: b => `U které řeky stojí ${b.name}?`, why: (a, b) => `${b.name} stojí u řeky ${a.name}.` });
 type('nataceni', { l: '?misto', r: 'film', domain: 'film', fwd: a => `Který film nebo seriál se natáčel na místě ${a.name}?`, rev: b => `Kde se natáčel ${show(b)} ${b.name}?`, why: (a, b) => `${b.kind === 'serial' ? 'Seriál' : 'Film'} ${b.name} se natáčel na místě ${a.name}.` });
@@ -132,14 +135,15 @@ type('dilozeme', { l: 'zeme', r: '?film', domain: 'film', origin: true, fwd: (a,
 const mate = (domain, ask, why) => ({ l: 'postava', r: 'postava', domain, fwd: ask, rev: ask, why });
 type('protivnik', mate('literatura', a => `Kdo stojí proti postavě jménem ${a.name}?`, (a, b) => `${a.name} a ${b.name}: slavní protivníci.`));
 type('kamarad', mate('literatura', a => `Kdo tvoří nerozlučnou dvojici s postavou jménem ${a.name}?`, (a, b) => `${a.name} a ${b.name} k sobě patří.`));
-type('mytpar', mate('mytologie', a => `Kdo tvoří v mytologii pár se jménem ${a.name}?`, (a, b) => `${a.name} a ${b.name}: pár z mytologie.`));
+type('mytpar', mate('mytologie', a => `Kdo tvoří v mytologii pár s postavou jménem ${a.name}?`, (a, b) => `${a.name} a ${b.name}: pár z mytologie.`));
 type('vynalezzeme', { l: 'zeme', r: '?popis', domain: 'technika', fwd: a => `Který vynález nebo výrobek pochází ${a.from}?`, rev: b => `Ze které země pochází ${work(b)}?`, why: (a, b) => `${b.name}: původ ${a.from}.` });
-type('zaklad', { l: 'surovina', r: 'jidlo', domain: 'jidlo', hub: true, fwd: a => `Co z toho se dělá hlavně z ${a.gen}?`, rev: b => `Která surovina je hlavní v receptu ${q(b.mid)}?`, why: (a, b) => `${b.name}: hlavní surovinou je ${a.mid}.` });
-const lived = (node) => (node.born && node.died ? ` (${node.born} až ${node.died})` : node.born ? `, narození ${node.born}` : '');
+type('zaklad', { l: 'surovina', r: 'jidlo', domain: 'jidlo', fwd: a => `Co z toho se dělá hlavně z ${a.gen}?`, rev: b => `Která surovina je hlavní v receptu ${q(b.mid)}?`, why: (a, b) => `${b.name}: hlavní surovinou je ${a.mid}.` });
+// Jméno s letopočty: Karel Čapek (1890 až 1938), Ivan Lendl (* 1960)
+const who = (node) => `${node.name}${node.born && node.died ? ` (${node.born} až ${node.died})` : node.born ? ` (* ${node.born})` : ''}`;
 const show = (node) => (node.kind === 'serial' ? 'seriál' : 'film');
 type('letiste', { l: 'mesto', r: 'osoba', domain: 'technika', fwd: a => `Čí jméno nese letiště ${a.in}?`, rev: b => `Které město má letiště, které nese jméno ${b.name}?`, why: (a, b) => `Letiště ${a.in} nese jméno ${b.name}.` });
 type('zivotopis', { l: 'film', r: '?osoba', domain: 'film', fwd: a => `O kom vypráví film ${a.name}?`, rev: b => `Který film vypráví ${b.kind === 'postava' ? 'o postavě' : 'o člověku'} jménem ${b.name}?`, why: (a, b) => `Film ${a.name}${a.year ? ` z roku ${a.year}` : ''} vypráví ${b.kind === 'postava' ? 'o postavě' : 'o člověku'} jménem ${b.name}.` });
-type('filmsport', { l: 'film', r: 'sport', domain: 'sport', fwd: a => `Který sport hraje hlavní roli v ději: ${show(a)} ${a.name}?`, rev: (b, a) => `Ve kterém ${show(a)}u hraje hlavní roli ${b.mid}?`, why: (a, b) => `V ději je hlavní ${b.mid}: ${show(a)} ${a.name}${a.year ? ` (${a.year})` : ''}.` });
+type('filmsport', { l: 'film', r: 'sport', domain: 'sport', fwd: a => `Který sport je hlavní ${show(a) === 'film' ? 've filmu' : 'v seriálu'} ${a.name}?`, rev: (b, a) => `Ve kterém ${show(a)}u je hlavním sportem ${b.mid}?`, why: (a, b) => `${show(a) === 'film' ? 'Ve filmu' : 'V seriálu'} ${a.name}${a.year ? ` (${a.year})` : ''} je hlavním sportem ${b.mid}.` });
 type('filmzvire', { l: 'film', r: '?zvire', domain: 'priroda', fwd: a => `Které zvíře hraje hlavní roli ve filmu ${a.name}?`, rev: b => `Ve kterém filmu hraje hlavní roli ${b.mid}?`, why: (a, b) => `Ve filmu ${a.name}${a.year ? ` (${a.year})` : ''} hraje hlavní roli ${b.mid}.` });
 type('filmudalost', { l: 'film', r: 'udalost', domain: 'historie', fwd: a => `Která událost patří k ději filmu ${a.name}?`, rev: b => `Který film se vrací k události ${q(b.name)}?`, why: (a, b) => `Film ${a.name}${a.year ? ` (${a.year})` : ''} se vrací k události ${q(b.name)}.` });
 type('postavazeme', { l: 'postava', r: 'zeme', domain: 'literatura', origin: true, fwd: a => `Ke které zemi patří postava jménem ${a.name}?`, rev: b => `Která postava patří ${b.to}?`, why: (a, b) => `${a.name} patří ${b.to}.` });
@@ -149,14 +153,14 @@ const both = (domain, ask, why) => ({ l: 'osoba', r: 'osoba', domain, fwd: ask, 
 type('dvojice', both('historie', a => `Kdo tvoří slavnou dvojici se jménem ${a.name}?`, (a, b) => `${a.name} a ${b.name} jsou slavná dvojice.`));
 type('sourozenci', both('historie', a => `Čí sourozenec je ${a.name}?`, (a, b) => `${a.name} a ${b.name} jsou sourozenci.`));
 type('souperi', both('historie', a => `S kým ${a.v('vedl')} slavný souboj ${a.name}?`, (a, b) => `${a.name} a ${b.name}: slavní soupeři.`));
-type('osobazeme', { l: 'zeme', r: 'osoba', domain: 'zeme', origin: true, fwd: a => `Kdo pochází ${a.from}?`, rev: b => `Ze které země pochází ${b.name}?`, why: (a, b) => `${b.name} pochází ${a.from}${b.born ? `, narození ${b.born}` : ''}.` });
+type('osobazeme', { l: 'zeme', r: 'osoba', domain: 'zeme', origin: true, fwd: a => `Kdo pochází ${a.from}?`, rev: b => `Ze které země pochází ${b.name}?`, why: (a, b) => `${who(b)} pochází ${a.from}.` });
 type('zpev', { l: 'osoba', r: 'kapela', domain: 'hudba', fwd: a => `Ve které skupině se ${a.v('proslavil')} ${a.name}?`, rev: b => `Kdo se proslavil ve skupině ${b.name}?`, why: (a, b) => `${a.name} se ${a.v('proslavil')} ve skupině ${b.name}${b.year ? `, která vznikla roku ${b.year}` : ''}.` });
 type('pisen', { l: 'umelec', r: 'pisen', domain: 'hudba', fwd: a => `Která píseň proslavila jméno ${a.name}?`, rev: b => `Kdo proslavil píseň ${b.name}?`, why: (a, b) => `Píseň ${b.name} proslavila jméno ${a.name}.` });
 type('sklada', { l: 'osoba', r: 'skladba', domain: 'hudba', fwd: a => `Které dílo ${a.v('složil')} ${a.name}?`, rev: b => `Kdo složil dílo ${b.name}?`, why: (a, b) => `Dílo ${b.name} ${a.v('složil')} ${a.name}${b.year ? ` (${b.year})` : ''}.` });
 type('filmhudba', { l: 'osoba', r: 'film', domain: 'hudba', hard: 0.5, fwd: a => `Ke kterému filmu ${a.v('složil')} hudbu ${a.name}?`, rev: b => `Kdo složil hudbu k filmu ${b.name}?`, why: (a, b) => `Hudbu k filmu ${b.name}${b.year ? ` z roku ${b.year}` : ''} ${a.v('složil')} ${a.name}.` });
 type('filmpisen', { l: 'film', r: 'pisen', domain: 'film', fwd: a => `Která píseň zní ve filmu ${a.name}?`, rev: b => `Ve kterém filmu zní píseň ${b.name}?`, why: (a, b) => `Píseň ${b.name} zní ve filmu ${a.name}${a.year ? ` z roku ${a.year}` : ''}.` });
 const origin = (domain, r, extra = {}) => ({ l: 'zeme', r, domain, origin: true, fwd: a => `Kdo pochází ${a.from}?`, rev: b => (b.kind === 'kapela' ? `Ze které země pochází skupina ${b.name}?` : `Ze které země pochází ${b.name}?`),
-    why: (a, b) => `${b.kind === 'kapela' ? `Skupina ${b.name}` : b.name} pochází ${a.from}${b.born ? `, narození ${b.born}` : b.kind === 'kapela' && b.year ? `, vznik ${b.year}` : ''}.`, ...extra });
+    why: (a, b) => `${b.kind === 'kapela' ? `Skupina ${b.name}` : who(b)} pochází ${a.from}${b.kind === 'kapela' && b.year ? ` a vznikla roku ${b.year}` : ''}.`, ...extra });
 type('hudebnikzeme', origin('hudba', 'umelec'));
 type('sportzeme', origin('sport', 'osoba'));
 type('malirzeme', origin('umeni', 'osoba'));
@@ -168,7 +172,7 @@ type('nastroj', { l: 'nastroj', r: 'osoba', domain: 'hudba', fwd: a => `Které j
 type('nastrojzeme', { l: 'nastroj', r: 'zeme', domain: 'hudba', fwd: a => `Ke které zemi patří hudební nástroj ${a.mid}?`, rev: b => `Který hudební nástroj patří ${b.to}?`, why: (a, b) => `Hudební nástroj ${a.mid} patří ${b.to}.` });
 type('nastrojdruh', { l: 'pojem', r: 'nastroj', domain: 'hudba', fwd: a => `Co patří mezi ${a.mid}?`, rev: b => `Mezi které nástroje patří ${b.mid}?`, why: (a, b) => `${b.name} patří mezi ${a.mid}.` });
 type('tanec', { l: 'zeme', r: 'tanec', domain: 'hudba', fwd: a => `Který tanec nebo hudební styl patří ${a.to}?`, rev: b => `Ke které zemi patří ${b.mid}?`, why: (a, b) => `${b.name} patří ${a.to}.` });
-type('sportovec', { l: 'sport', r: 'osoba', domain: 'sport', fwd: a => `Které jméno je spojené se sportem ${a.mid}?`, rev: b => `Se kterým sportem je spojené jméno ${b.name}?`, why: (a, b) => `Ke jménu ${b.name} patří ${a.mid}${b.born ? `, narození ${b.born}` : ''}.` });
+type('sportovec', { l: 'sport', r: 'osoba', domain: 'sport', fwd: a => `Které jméno je spojené se sportem ${a.mid}?`, rev: b => `Se kterým sportem je spojené jméno ${b.name}?`, why: (a, b) => `Jméno ${who(b)} patří ke sportu ${a.mid}.` });
 type('naradi', { l: 'sport', r: 'pojem', domain: 'sport', fwd: a => `Co patří ke sportu ${a.mid}?`, rev: b => `Ke kterému sportu patří ${b.mid}?`, why: (a, b) => `${b.name} patří ke sportu ${a.mid}.` });
 type('vzniksportu', { l: 'zeme', r: 'sport', domain: 'sport', fwd: a => `Který sport vznikl ${a.in}?`, rev: b => `Ve které zemi vznikl sport ${b.mid}?`, why: (a, b) => `Sport ${b.mid} vznikl ${a.in}.` });
 type('klubmesto', { l: 'mesto', r: 'klub', domain: 'sport', fwd: a => `Který klub sídlí ${a.in}?`, rev: b => `Ve kterém městě sídlí klub ${b.name}?`, why: (a, b) => `Klub ${b.name} sídlí ${a.in}.` });
@@ -200,11 +204,11 @@ type('architekt', { l: 'osoba', r: 'misto', domain: 'architektura', hard: 0.25, 
 type('slavnyhrad', { l: 'osoba', r: '?misto', domain: 'historie', fwd: a => `Které místo je spojené se jménem ${a.name}?`, rev: b => `Které jméno je spojené s místem ${b.name}?`, why: (a, b) => `${b.name}: místo spojené se jménem ${a.name}.` });
 type('hradreka', { l: 'reka', r: 'misto', domain: 'architektura', fwd: a => `Který hrad nebo zámek stojí nad řekou ${a.name}?`, rev: b => `Nad kterou řekou stojí ${b.name}?`, why: (a, b) => `${b.name} stojí nad řekou ${a.name}.` });
 type('hradregion', { l: 'misto', r: '?misto', domain: 'zemepis', fwd: a => `Co leží v oblasti ${a.name}?`, rev: b => `Ve které oblasti leží ${b.name}?`, why: (a, b) => `${b.name} leží v oblasti ${a.name}.` });
-const land = { l: 'zeme', r: 'osoba', domain: 'historie', fwd: a => `Které jméno patří k dějinám ${a.of}?`, rev: b => `Ke kterému národu nebo zemi patří ${b.name}?`, why: (a, b) => `${b.name} patří k dějinám ${a.of}${b.born && b.born > 0 ? `, narození ${b.born}` : ''}.` };
+const land = { l: 'zeme', r: 'osoba', domain: 'historie', fwd: a => `Které jméno patří k dějinám ${a.of}?`, rev: b => `Ke kterému národu nebo zemi patří ${b.name}?`, why: (a, b) => `${who(b)} patří k dějinám ${a.of}.` };
 type('panovnikzeme', land);
 type('prezident', land);
-type('manzele', { l: 'osoba', r: 'osoba', domain: 'historie', fwd: a => pair(a), rev: b => pair(b), why: (a, b) => `${a.name} a ${b.name} jsou známý manželský pár.` });
-const pair = (node) => `Kdo tvoří nebo tvořil známý manželský pár se jménem ${node.name}?`;
+type('manzele', { l: 'osoba', r: 'osoba', domain: 'historie', fwd: a => pair(a), rev: b => pair(b), why: (a, b) => `${a.name} a ${b.name}: slavný manželský pár.` });
+const pair = (node) => `S kým ${node.v('vstoupil')} do slavného manželství ${node.name}?`;
 type('rodic', { l: '?osoba', r: '?osoba', domain: 'historie', fwd: a => `Koho má nebo měl${a.sex === 'f' ? 'a' : ''} mezi svými dětmi ${a.name}?`, rev: b => `Čí ${b.sex === 'f' ? 'dcera' : 'syn'} je ${b.name}?`, why: (a, b) => `${b.name}: ${b.sex === 'f' ? 'dcera' : 'syn'}, rodič ${a.name}.` });
 const deed = (domain, extra = {}) => ({ l: 'osoba', r: 'popis', domain, fwd: a => `Co je spojené se jménem ${a.name}?`, rev: b => `Se kterým jménem se pojí ${q(b.name)}?`, why: (a, b) => `${b.name}: ${a.name}.`, ...extra });
 type('objevitel', deed('historie'));
@@ -311,6 +315,10 @@ export const readNet = (dir = DIR) => {
             }
         });
     }
+    // Dvě jména jedné věci („stejne“ v tvary.txt) se čtou jako jedno
+    const same = forms.stejne || {};
+    const one = (text) => { const at = text.lastIndexOf('@'); const name = at > 0 ? text.slice(0, at) : text; return same[name] ? same[name] + (at > 0 ? text.slice(at) : '') : text; };
+    for (const row of rows) { row.left = one(row.left); row.right = one(row.right); }
     return { rows, forms };
 };
 
@@ -365,12 +373,12 @@ export const buildNet = ({ rows, forms } = readNet(), data = loadData()) => {
         let found = null;
         let topic = '';
         let icon = info.icon;
-        for (const [t, c, ic] of info.data) { const item = data.get(`${t}|${c}|${name}`); if (item) { if (!found || (item.k && !found.k)) { found = item; topic = t; icon = ic; } if (item.k) break; } }
+        if (!(forms.bezfotky || {})[`${name}@${kind}`]) for (const [t, c, ic] of info.data) { const item = data.get(`${t}|${c}|${name}`); if (item) { if (!found || (item.k && !found.k)) { found = item; topic = t; icon = ic; } if (item.k) break; } }
         const shown = (forms.nazvy || {})[`${name}@${kind}`] || (forms.nazvy || {})[name] || name;
         const sex = kind === 'osoba' ? (/ a |^Bratři /.test(name) ? 'p' : sexOf(name, found)) : / a /.test(name) ? 'p' : sexOf(name, null);
         const f = (found && found.f) || {};
         const node = { id, key: name, name: shown, kind, icon, cz: Boolean(cz) || Boolean(found && found.cz), sex, phrase: Boolean(info.phrase), geo: Boolean(info.geo), known: found ? (found.k ? 1 : 0) : -1, edges: [], item: found, topic,
-            mid: info.common ? lower(shown) : shown, v: (word) => verb(sex, word) };
+            mid: info.common ? midOf(shown, (forms.velka || {})[name]) : shown, v: (word) => verb(sex, word) };
         const year = Number(f.year || (kind === 'kapela' || kind === 'firma' ? f.from : 0));
         if (year > 1000 && !f.ya) { node.year = year; node.yearText = String(year); }
         if (f.born && f.born > 1000) node.born = f.born;
@@ -382,7 +390,8 @@ export const buildNet = ({ rows, forms } = readNet(), data = loadData()) => {
         if (place && !node.in) node.in = place;
         if (kind === 'jazyk') node.adv = { Řečtina: 'řecky', Čeština: 'česky', Němčina: 'německy', Francouzština: 'francouzsky', Latina: 'latinsky', Hebrejština: 'hebrejsky' }[name] || lower(name).replace(/ština$/, 'sky').replace(/čtina$/, 'cky').replace(/ctina$/, 'cky');
         if (kind === 'surovina') node.gen = (forms.zceho || {})[name];
-        if (kind === 'leta') { const decade = Number((/^\d{4}/.exec(name) || [])[0]); node.name = decade >= 2000 ? `Léta ${decade} až ${decade + 9}` : `${decade % 100}. léta 20. století`; node.mid = lower(node.name); node.when = decade >= 2000 ? `letech ${decade} až ${decade + 9}` : `${decade % 100}. letech 20. století`; node.decade = decade; }
+        if (kind === 'leta') { const decade = Number((/^\d{4}/.exec(name) || [])[0]); node.name = decade >= 2000 ? `Léta ${decade} až ${decade + 9}` : `${decade % 100}. léta 20. století`; node.mid = lower(node.name); node.when = decade >= 2000 ? `v letech ${decade} až ${decade + 9}` : `${[20, 30, 40].includes(decade % 100) ? 've' : 'v'} ${decade % 100}. letech 20. století`; node.decade = decade; }
+        if (kind === 'stoleti') { const number = parseInt(name, 10); node.when = `${[2, 3, 4, 12, 13, 14].includes(number) || number >= 20 ? 've' : 'v'} ${name}`; }
         if (kind === 'more') node.gen = (forms.more || {})[name];
         if (kind === 'cena') node.accusative = (forms.ceny || {})[name] || lower(name);
         if ((forms.barvy || {})[name]) node.adj = forms.barvy[name];
@@ -518,3 +527,6 @@ export const leaks = (first, second) => {
     const words = norm(second).split(' ');
     return stems(first).some(stem => words.some(word => word.startsWith(stem)));
 };
+// Totéž pro dva uzly: u dvou osobností rozhodují příjmení, stejné křestní jméno (Karel Čapek a Karel Gott) nic neprozradí
+const surnameOf = (node) => { const words = node.name.split(' '); return node.kind !== 'osoba' || words.length < 2 || /[IVX]\.$/.test(node.name) ? node.name : words.slice(1).join(' '); };
+export const leakNames = (first, second) => (first.kind === 'osoba' && second.kind === 'osoba' ? leaks(surnameOf(first), surnameOf(second)) : leaks(first.name, second.name));

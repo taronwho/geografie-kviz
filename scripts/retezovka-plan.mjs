@@ -1,0 +1,242 @@
+// Plánovač hotových řetězů Řetězovky (volá ho build-retezovka-hotove.mjs): z ruční sítě vybere na každý den cestu o sedmi vazbách tak, aby
+// první dvě byly lehké, okruhy se střídaly, dvojice se vrátila nejdřív za rok a věc nejdřív za měsíc. Dny staví popořadě a dny, na které
+// cesta nezbyla, dostaví tak, že uvolní pár jiných dnů a postaví je znovu.
+import { createRequire } from 'node:module';
+import { TYPES, leakNames } from './retezovka-sit.mjs';
+
+const Chain = createRequire(import.meta.url)('../chain.js');
+
+export const LINKS = 7;
+export const PAIR_REST = 365;
+export const NODE_REST = 30;
+export const PLACE_REST = 5;
+export const HUB_REST = 6;
+const START_MAX = 34;
+// --- Obtížnost ---
+// Základ otázky = úroveň vazby (1 zná skoro každý, 2 většina, 3 těžší) + přirážka typu. Meze podle článku a součet za celý řetěz:
+export const LIMITS = [[1, 1.5], [1, 1.5], [1, 2.5], [1, 2.75], [1, 2.75], [1, 3.5], [1.75, 3.75]];
+export const SUM = [9.8, 12.8];
+export const base = (edge) => edge.level + (TYPES[edge.type].hard || 0) + (TYPES[edge.type].expert ? 0.75 : 0);
+// Rozcestníky (země, město, obor, století, desetiletí, surovina) se vracejí dřív, ale vždy s jinou dvojicí
+export const HUB_KINDS = new Set(['obor', 'stoleti', 'leta', 'surovina', 'zanr', 'mesicroku', 'cislo', 'jazyk', 'sport', 'cena']);
+export const restOf = (node) => (node.geo ? PLACE_REST : HUB_KINDS.has(node.kind) ? HUB_REST : NODE_REST);
+
+const GENERAL = new Set(['osobazeme', 'obor', 'stoleti', 'psaljazyk']);
+const personDomain = (node) => { for (const edge of node.edges) if (!GENERAL.has(edge.type)) return TYPES[edge.type].domain; return 'historie'; };
+
+export const createPlanner = (builder, { seed = 'hotove' } = {}) => {
+    const around = new Map();
+    const pairIds = new Map();
+    const pairId = (a, b) => { const key = a.id < b.id ? `${a.id}#${b.id}` : `${b.id}#${a.id}`; if (!pairIds.has(key)) pairIds.set(key, pairIds.size); return pairIds.get(key); };
+    for (const edge of builder.net.edges) {
+        if (edge.truth) continue;
+        const ab = builder.canAsk(edge, true);
+        const ba = builder.canAsk(edge, false);
+        if (!ab && !ba) continue;
+        const info = TYPES[edge.type];
+        const shared = { edge, type: edge.type, level: base(edge), pair: pairId(edge.a, edge.b), hub: Boolean(info.hub), expert: Boolean(info.expert), origin: Boolean(info.origin),
+            domain: ['osobazeme', 'obor'].includes(edge.type) ? personDomain(edge.b) : info.domain };
+        for (const [node, other, out, into] of [[edge.a, edge.b, ab, ba], [edge.b, edge.a, ba, ab]]) {
+            if (!around.has(node)) around.set(node, []);
+            around.get(node).push({ ...shared, from: node, other, out, into });
+        }
+    }
+    const degree = new Map([...around].map(([node, list]) => [node, new Set(list.map(entry => entry.other)).size]));
+    const leakCache = new Map();
+    const leak = (a, b) => {
+        let row = leakCache.get(a);
+        if (!row) leakCache.set(a, row = new Map());
+        let known = row.get(b);
+        if (known === undefined) row.set(b, known = leakNames(a, b) || leakNames(b, a));
+        return known;
+    };
+    const inner = (node) => degree.get(node) > 1;
+    // Začátek řetězu je věc, nebo krátká nápověda („Mládě v kapse“)
+    const canStart = (node) => !node.phrase || node.name.length <= START_MAX;
+    const leafStart = new Map();
+    const easyLeaf = (node) => { let known = leafStart.get(node); if (known === undefined) leafStart.set(node, known = around.get(node).filter(entry => entry.into && entry.level <= LIMITS[0][1] && !inner(entry.other) && canStart(entry.other))); return known; };
+    // --- Kalendář ---
+    const nodeDays = new Map();
+    const pairDays = [];
+    const typeDays = new Map();
+    const domainUse = new Map();
+    const plan = [];
+    const far = (list, day, rest) => { if (list) for (const used of list) if (Math.abs(used - day) < rest) return false; return true; };
+    const push = (map, key, day) => { const list = map.get(key); if (list) list.push(day); else map.set(key, [day]); };
+    const pull = (list, day) => list.splice(list.indexOf(day), 1);
+    const nodesOf = (path) => [path[0].from, ...path.map(link => link.to)];
+    const put = (day, path) => {
+        plan[day] = path;
+        for (const node of nodesOf(path)) push(nodeDays, node, day);
+        for (const link of path) {
+            (pairDays[link.entry.pair] ||= []).push(day);
+            push(typeDays, link.entry.type, day);
+            domainUse.set(link.entry.domain, (domainUse.get(link.entry.domain) || 0) + 1);
+        }
+    };
+    const take = (day) => {
+        const path = plan[day];
+        plan[day] = null;
+        if (!path) return null;
+        for (const node of nodesOf(path)) pull(nodeDays.get(node), day);
+        for (const link of path) { pull(pairDays[link.entry.pair], day); pull(typeDays.get(link.entry.type), day); domainUse.set(link.entry.domain, domainUse.get(link.entry.domain) - 1); }
+        return path;
+    };
+    const restDays = (list, day) => { let best = 40; if (list) for (const used of list) best = Math.min(best, Math.abs(used - day)); return best; };
+
+    // --- Cesta jednoho dne ---
+    // Pravidla mezi sousedy a v celém řetězu; links je cesta od začátku (bez prvního článku, dokud se nevybere)
+    const search = (day, rng, { tries = 6, budget: limit = 260, evict = 0 } = {}) => {
+        // evict > 0: cesta smí použít i věc nebo dvojici, kterou drží nejvýš tolik jiných dnů (ty se pak postaví znovu)
+        const nodeFree = (node) => evict > 0 || far(nodeDays.get(node), day, restOf(node));
+        const pairFree = (pair) => evict > 0 || far(pairDays[pair], day, PAIR_REST);
+        const clashOf = new Map();
+        const clash = (list, rest) => (list ? list.filter(used => Math.abs(used - day) < rest) : []);
+        const clashes = (entry) => { let known = clashOf.get(entry); if (!known) clashOf.set(entry, known = [...new Set([...clash(pairDays[entry.pair], PAIR_REST), ...clash(nodeDays.get(entry.other), restOf(entry.other))])]); return known; };
+        let held = [];
+        const widen = (entry) => { const more = clashes(entry).filter(used => !held.includes(used)); return held.length + more.length > evict ? null : more; };
+        const freeCache = new Map();
+        const free = (node) => { let known = freeCache.get(node); if (known === undefined) freeCache.set(node, known = nodeFree(node)); return known; };
+        const total = [...domainUse.values()].reduce((sum, value) => sum + value, 0) || 1;
+        const worthOf = new Map();
+        const worth = (entry) => {
+            let known = worthOf.get(entry);
+            if (known === undefined) {
+                const low = Math.min(degree.get(entry.other), degree.get(entry.from));
+                known = 1.6 / low + restDays(typeDays.get(entry.type), day) / 20 + (0.1 - (domainUse.get(entry.domain) || 0) / total) * 9 - (entry.other.kind === 'zeme' ? 0.35 : 0)
+                    - (entry.type === 'obor' ? 0.5 : 0);
+                worthOf.set(entry, known);
+            }
+            return known;
+        };
+        // Vazby uzlu, které dnes jdou použít (nezávisle na cestě)
+        const lists = new Map();
+        const open = (node) => {
+            let list = lists.get(node);
+            if (!list) lists.set(node, list = around.get(node).filter(entry => (entry.out || entry.into) && free(entry.other) && pairFree(entry.pair)));
+            return list;
+        };
+        const links = [];
+        const seen = [];
+        const fits = (entry, k, first = false) => {
+            const other = entry.other;
+            if (entry.level < LIMITS[k - 1][0] || entry.level > LIMITS[k - 1][1]) return false;
+            if (seen.includes(other)) return false;
+            let sameType = 0; let hubs = 0; let origins = 0; let experts = 0; let domain = 0; let geo = 0; let sameKind = 0; let runs = 0;
+            for (const node of seen) { if (node.geo) geo += 1; if (node.kind === other.kind) sameKind += 1; }
+            for (let i = 0; i < links.length; i += 1) {
+                const link = links[i];
+                if (link.type === entry.type) sameType += 1;
+                if (link.hub) hubs += 1;
+                if (link.origin) origins += 1;
+                if (link.expert) experts += 1;
+                if (link.domain === entry.domain) domain += 1;
+                if (i && links[i - 1].type === link.type) runs += 1;
+            }
+            if (sameType >= 2 || domain >= 3 || (entry.domain === 'zemepis' && domain)) return false;
+            if (entry.hub && hubs >= 2) return false;
+            if (entry.origin && origins >= 2) return false;
+            if (entry.expert && (k < 6 || experts)) return false;
+            if (other.geo ? geo >= 2 || sameKind : sameKind >= (other.kind === 'osoba' ? 4 : 2)) return false;
+            const near = first ? links[0] : links[links.length - 1];
+            const next = first ? links[1] : links[links.length - 2];
+            // Stejný druh otázky hned za sebou nejvýš jednou v řetězu, tři články ze stejného okruhu za sebou nikdy
+            if (near && near.type === entry.type && (entry.expert || runs)) return false;
+            if (near && next && near.domain === entry.domain && next.domain === entry.domain) return false;
+            // Věc spojená s uzlem o dva dál by se dala uhodnout z cesty, stejně tak odpověď, jejíž jméno už v cestě je. U země, města a jiných
+            // rozcestníků to nevadí: nesprávné možnosti se k nim berou také spojené (viz „also“ v question)
+            const two = first ? seen[1] : seen[seen.length - 2];
+            if (two && !two.geo && !HUB_KINDS.has(two.kind) && !(first && (other.geo || HUB_KINDS.has(other.kind))) && builder.linked(other, two)) return false;
+            for (const node of seen) if (leak(node, other)) return false;
+            return true;
+        };
+        let best = null;
+        let found = 0;
+        let budget = 0;
+        const finish = (second, value, hard) => {
+            // První článek: nejradši věc, která nikde jinde použít nejde (list)
+            let first = null;
+            for (const entry of open(second)) {
+                if (!entry.into || !canStart(entry.other) || (evict && !widen(entry)) || !fits(entry, 1, true)) continue;
+                const score = worth(entry) + (inner(entry.other) ? 0 : 1.2) + rng() * 1.2;
+                if (!first || score > first.score) first = { entry, score };
+            }
+            if (!first) return false;
+            const sum = hard + first.entry.level;
+            const spread = new Set([first.entry.domain, ...links.map(link => link.domain)]).size;
+            if (sum < SUM[0] || sum > SUM[1] || spread < 4) return false;
+            found += 1;
+            const score = value + first.score + (spread - 4) * 0.8;
+            if (!best || score > best.score) {
+                const path = [{ entry: first.entry, from: first.entry.other, to: second }, ...links.map(entry => ({ entry, from: entry.from, to: entry.other }))];
+                best = { score, path, held: evict ? [...held, ...widen(first.entry)] : [] };
+            }
+            return true;
+        };
+        const hasFirst = (second) => open(second).some(entry => entry.into && canStart(entry.other) && (!evict || widen(entry)) && fits(entry, 1, true));
+        const extend = (node, k, value, hard, second) => {
+            if (k > 2 && k < LINKS && !hasFirst(second)) return false;
+            if (k > LINKS) return finish(second, value, hard);
+            const list = [];
+            for (const entry of open(node)) {
+                if (!entry.out || (k < LINKS && !inner(entry.other)) || (evict && !widen(entry)) || !fits(entry, k)) continue;
+                const leaf = k === LINKS && !inner(entry.other) ? 1.2 : 0;
+                const spare = k > 2 && entry.level <= LIMITS[1][1] ? (k === 6 ? -2 : -1.5) : 0;
+                const gain = worth(entry) + leaf + spare - (evict ? clashes(entry).length * 4 : 0);
+                list.push({ entry, gain, score: gain + rng() * 1.6 });
+            }
+            list.sort((p, q) => q.score - p.score);
+            for (const { entry, gain } of list.slice(0, 12)) {
+                if ((budget -= 1) < 0) return false;
+                const before = held;
+                if (evict) held = [...held, ...widen(entry)];
+                links.push(entry); seen.push(entry.other);
+                const done = extend(entry.other, k + 1, value + gain, hard + entry.level, second);
+                links.pop(); seen.pop(); held = before;
+                if (done) return true;
+            }
+            return false;
+        };
+        // Napřed druhé věci, do kterých vede lehká vazba od věci, která se jinde použít nedá: vazby mezi věcmi uprostřed sítě se tak šetří
+        const seconds = Chain.shuffle([...around.keys()].filter(node => inner(node) && free(node)), rng)
+            .map(node => ({ node, order: easyLeaf(node).some(entry => pairFree(entry.pair) && free(entry.other)) ? 0 : 1 })).sort((p, q) => p.order - q.order).map(({ node }) => node);
+        for (const second of seconds) {
+            // Bez lehké vazby dovnitř a lehké vazby ven tu řetěz začít nejde
+            let into = 0; let out = 0; let both = 0;
+            for (const entry of open(second)) if (entry.level <= LIMITS[1][1]) { const i = entry.into && canStart(entry.other); const o = entry.out && inner(entry.other); if (i) into += 1; if (o) out += 1; if (i && o) both += 1; }
+            if (!into || !out || (into === 1 && out === 1 && both === 1)) continue;
+            budget = limit;
+            held = evict ? clash(nodeDays.get(second), restOf(second)) : [];
+            if (held.length > evict) continue;
+            seen.push(second);
+            extend(second, 2, 0, 0, second);
+            seen.pop();
+            if (found >= tries) break;
+        }
+        return best;
+    };
+    const rngFor = (label) => Chain.seededRandom(`${seed}:${label}`);
+    // Dny popořadě, pak dostavění prázdných
+    const run = ({ days, tries = 6, repairs = 4000, log = () => {} }) => {
+        for (let day = 0; day < days; day += 1) {
+            const found = search(day, rngFor(day), { tries });
+            if (found) put(day, found.path); else plan[day] = null;
+            if (day % 50 === 49) log(`den ${day + 1}, prázdných ${plan.filter(path => !path).length}`);
+        }
+        const queue = [];
+        for (let day = 0; day < days; day += 1) if (!plan[day]) queue.push(day);
+        for (let round = 0; queue.length && round < repairs; round += 1) {
+            const day = queue.shift();
+            const rng = rngFor(`oprava:${round}`);
+            let found = search(day, rng, { tries: 2 });
+            for (let evict = 1; !found && evict <= 3; evict += 1) found = search(day, rng, { tries: 3, evict });
+            if (!found) { queue.push(day); continue; }
+            for (const other of found.held) { take(other); queue.push(other); }
+            put(day, found.path);
+            if (round % 100 === 99) log(`oprava ${round + 1}, prázdných ${queue.length}`);
+        }
+        return plan;
+    };
+    const links = (path) => path && path.map(({ entry, from, to }) => ({ edge: entry.edge, forward: entry.edge.a === from, from, to, domain: entry.domain }));
+    return { run, search, put, take, plan, links, degree, domainUse, nodeDays, pairDays, around, rngFor, inner };
+};

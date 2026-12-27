@@ -152,7 +152,7 @@ McDonald’s = *Big Mac; *Happy Meal
 KFC = *Kyblík smažených kuřat
 Burger King = *Whopper
 Starbucks = *Frappuccino
-IKEA = *Masové kuličky z IKEA; Regál Billy
+IKEA = *Masové kuličky z IKEA
 Subway = Sendvič podle vlastního výběru
 ## jidlomesto cz
 Pardubice = *Perník

@@ -478,7 +478,6 @@ Banshee = Irsko
 Bigfoot = Spojené státy americké; +Kanada
 Amaterasu = *Japonsko
 Paddington = *Peru
-Muminek = +Finsko
 Troll = +Norsko; +Švédsko; +Island
 Medvídek Pú = *Spojené království; +Anglie; +Spojené státy americké; +Kanada
 ## dej

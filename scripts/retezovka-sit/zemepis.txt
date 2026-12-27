@@ -436,7 +436,7 @@ Island = Islandská koruna
 ## jazykzeme
 Brazílie = *Portugalština
 Rakousko = *Němčina
-Mexiko = *Španělština; Nahuatl
+Mexiko = *Španělština; +Nahuatl
 Írán = Perština
 Kypr = +Řečtina; Turečtina
 Izrael = *Hebrejština

@@ -2,12 +2,12 @@
 ## zvirezeme
 Austrálie = *Klokan rudý; *Koala medvídkovitý; *Ptakopysk podivný; Vombat obecný; Emu hnědý; Ježura australská; Andulka vlnkovaná; Pes dingo; Labuť černá; Čtyřhranka Fleckerova; Taipan menší
 Nový Zéland = *Kivi; Kakapo soví; Nestor kea; Hatérie
-Madagaskar@stat = *Lemur kata; Baobab Grandidierův
+Madagaskar@stat = *Lemur kata; Baobab Grandidierův@rostlina
 Čína = *Panda velká; Bourec morušový
 Indonésie = *Varan komodský; Orangutan sumaterský
 Ekvádor = *Želva sloní; Leguán mořský
 Indie = *Tygr indický; Kobra indická; Páv korunkatý
-Spojené státy americké = *Orel bělohlavý; *Skunk pruhovaný; Aligátor severoamerický; Bizon americký; Kojot prérijní; Sekvojovec obrovský; Saguaro; Medvěd grizzly
+Spojené státy americké = *Orel bělohlavý; *Skunk pruhovaný; Aligátor severoamerický; Bizon americký; Kojot prérijní; Sekvojovec obrovský@rostlina; Saguaro@rostlina; Medvěd grizzly
 Mongolsko = Kůň Převalského; Velbloud dvouhrbý
 Mauricius = *Dronte mauricijský
 Mexiko = Axolotl mexický
