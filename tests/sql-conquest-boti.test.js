@@ -427,8 +427,9 @@ test('SQL: boti v Dobývání (blok 42)', { skip: !available && 'PostgreSQL nen�
         const s2 = json(addBots(N3, dark.id, 1, 'hard'));
         const darkSlots = slotsOf(dark.id, bots(s2)[0].id, 0, 5);
         assert.ok(darkSlots.every(at => at > Date.parse(clock) && at < Date.parse(clock) + 6 * 3600e3), 'v kole');
-        // Časy jsou náhodné podle semínka hry: jeden bot může mít všech pět tahů krátce po začátku kola, proto rozvrhy dvaceti botů
-        const nightTurns = Number(q(`select count(*) from conquest_games g, generate_series(1, 20), unnest(conquest_bot_slots(g, gen_random_uuid(), 0, 5)) x
+        // Časy jsou náhodné podle semínka hry: jeden bot může mít všech pět tahů krátce po začátku kola, proto rozvrhy dvaceti botů (každý
+        // s vlastním id podle n: bez něj databáze spočítala jen jednoho a použila ho dvacetkrát)
+        const nightTurns = Number(q(`select count(*) from conquest_games g, generate_series(1, 20) n, lateral unnest(conquest_bot_slots(g, md5('noc' || n)::uuid, 0, 5)) x
             where g.id = '${dark.id}' and (x at time zone 'Europe/Prague')::time between '01:00' and '05:00'`));
         assert.ok(nightTurns >= 20, `rozvrh i v noci: ${nightTurns} ze 100 tahů mezi 1:00 a 5:00`);
         assert.equal(q(`select conquest_bot_asleep(g, '${new Date(darkSlots[0]).toISOString()}') from conquest_games g where id = '${dark.id}'`), 'f');

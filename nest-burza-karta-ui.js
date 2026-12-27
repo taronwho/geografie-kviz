@@ -16,6 +16,7 @@
     'use strict';
     const node = typeof module === 'object' && module.exports;
     const Cards = node ? require('./nest-cards.js') : root.MudrlantNestCards;
+    const Ukazky = node ? require('./nest-karty-ukazky.js') : root.MudrlantNestKartyUkazky;
     const esc = (value) => String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
     // Vodoznaky: prodej (karta na burze), nahled (skládačka Od Mudrlanta)
     const MARKS = { prodej: 'Na prodej', nahled: 'Náhled' };
@@ -58,16 +59,19 @@
             return Nest.sbCardData({ seed: (state && state.seed) || '', sb: { [key]: { ...card, d: had || Nest.cardDay(card.sp, spec.day, today) } } }, key);
         } catch (e) { return null; }
     };
-    // Malá karta: tlačítko (zvětšení) nebo jen obrázek (open: false, např. uvnitř tlačítka výběru). Do nakreslení zástupce: rámeček
-    // v barvě vzácnosti stylu a dospělý tvor. attrs = další atributy (např. data-mcard pro testy), label = co to je (čtečky).
+    // Malá karta: tlačítko (zvětšení) nebo jen obrázek (open: false, např. uvnitř tlačítka výběru). Do nakreslení je
+    // hned vidět hotová ukázka stylu s tvorem (nest-karty-ukazky.js, oddíl 144). still = zůstane jen ukázka, skutečná karta se nekreslí
+    // (dlaždice výběru stylu, kterých je přes dvě stě). attrs = další atributy (např. data-mcard pro testy), label = co to je (čtečky).
     const thumbHtml = (Nest, spec, cls = 'h-14 w-10', opts = {}) => {
         const card = cleanCard(spec.card);
         const s = (card && card.s) || spec.s || '';
         const tier = Cards.tierOf(s);
         const mark = markOf(spec.mark);
-        const art = card && Nest ? `<img src="${esc(Nest.owlArt(look(card), 5))}" alt="" class="hn-kn-ph h-[84%] w-[94%] object-contain" draggable="false" decoding="async">` : '';
+        const pic = card && Nest ? Nest.owlArt(look(card), 5) : '';
+        const sample = Ukazky ? Ukazky.html(s, pic, 'hn-kn-ph') : '';
+        const art = sample || (pic ? `<img src="${esc(pic)}" alt="" class="hn-kn-ph h-[84%] w-[94%] object-contain" draggable="false" decoding="async">` : '');
         const inner = `${art}<span data-kn-img class="hn-kn-img" aria-hidden="true"></span>${markHtml(mark)}`;
-        const base = `data-kn-thumb="${esc(spec.key)}" data-kn-s="${esc(s)}"${mark ? ` data-kn-marked="${mark}"` : ''}${opts.attrs ? ` ${opts.attrs}` : ''} class="hn-mcard hn-kn-thumb hn-tier-${esc(tier)} ${cls} relative flex shrink-0 items-end justify-center overflow-hidden rounded-md"`;
+        const base = `${opts.still && sample ? 'data-kn-still' : 'data-kn-thumb'}="${esc(spec.key)}" data-kn-s="${esc(s)}"${mark ? ` data-kn-marked="${mark}"` : ''}${opts.attrs ? ` ${opts.attrs}` : ''} class="hn-mcard hn-kn-thumb hn-tier-${esc(tier)} ${cls} relative flex shrink-0 items-end justify-center overflow-hidden rounded-md"`;
         if (opts.open === false) return `<span ${base} aria-hidden="true">${inner}</span>`;
         const label = `Zvětšit kartu${opts.label ? `: ${opts.label}` : ''}${mark === 'prodej' ? ', na prodej' : ''}`;
         return `<button type="button" data-kn-open="${esc(spec.key)}" ${base} aria-label="${esc(label)}">${inner}</button>`;
@@ -93,7 +97,7 @@
         const data = (spec) => dataOf(Nest, spec, load(), today());
         // ----- Mezipaměť zmenšených karet (klíč = otisk dat karty, jako u karet v albu); nejstarší se uvolní -----
         const urls = new Map();
-        const URLS_MAX = 160; // výběr karty Od Mudrlanta jich ukáže přes 80 naráz
+        const URLS_MAX = 160;
         const remember = (key, url) => {
             urls.set(key, url);
             while (urls.size > URLS_MAX) {
