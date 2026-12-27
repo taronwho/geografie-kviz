@@ -7396,7 +7396,7 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
     .du-detail-max .du-block { padding-block: 3px 4px; }
     /* Vychovaný tvor, který toho sám umí hodně: ještě menší karta, vzácnost a skupina na jednom řádku */
     .du-detail-full { gap: 6px; }
-    .du-detail-full .du-detail-card { --dk-w: 90px; }
+    .du-detail-full .du-detail-card { --dk-w: 85px; }
     .du-detail-full .du-detail-facts { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; column-gap: 10px; }
     .du-detail-full :is(h2, .du-detail-sub, .du-detail-stats) { width: 100%; }
     .du-detail-full .du-detail-rank { margin-top: 0; gap: 5px; }

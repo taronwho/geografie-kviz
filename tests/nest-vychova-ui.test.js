@@ -323,6 +323,16 @@ test('po krmení: poprvé jednou věta Mudrlanta, pak jen štítek, objev a fakt
     assert.doesNotMatch(Ui.HINT, /\+|…|;/);
 });
 
+test('připomínka volby v bublině: krátké věty, které se na úzkém displeji vejdou celé', () => {
+    const text = (n, c = grown) => { const h = setup(stateOf(Object.fromEntries(Array.from({ length: n }, (_, i) => [`t${i}`, c()])))); return h.ui.waitText(h.state); };
+    assert.equal(text(30), '30 tvorů vyrostlo před výchovou. Vyber jim posílení a schopnost. Najdeš to pod Víc.');
+    assert.equal(text(3), '3 tvorové vyrostli před výchovou. Vyber jim posílení a schopnost. Najdeš to pod Víc.');
+    assert.equal(text(2, () => one({ gn: 55 })), '2 tvorové dospívali před výchovou. Vyber jim vyšší útok, nebo výdrž. Najdeš to pod Víc.');
+    assert.equal(text(4, () => grown({ vy: { t: 'h' } })), '4 tvorové schopnost nezískali. Vyber jim schopnost. Najdeš to pod Víc.');
+    assert.match(text(1), /^\S+ (vyrostl před výchovou\. Vyber mu|vyrostla před výchovou\. Vyber jí) posílení a schopnost\./);
+    for (const n of [2, 5, 30, 99]) for (const line of text(n).match(/[^.]+\./g)) assert.ok(line.trim().length <= 34, line);
+});
+
 test('řádek ve Víc jen dokud někdo čeká, se správným tvarem', () => {
     const say = (n) => plain(setup(stateOf(Object.fromEntries(Array.from({ length: n }, (_, i) => [`t${i}`, grown()])))).ui.menuHtml());
     assert.equal(say(0), '');

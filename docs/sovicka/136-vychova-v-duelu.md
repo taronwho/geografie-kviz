@@ -90,7 +90,9 @@ Skutečný motor se 105 druhy a šesti schopnostmi, `N=30000 node scripts/duel-s
 | Léčení u všech proti náhodné výchově | 49,5 % (49,5 %) |
 | náhodná výchova proti půjčeným kartám | 92,4 % (dřív ★★★ 91,3 %) |
 
-Skoro všechny schopnosti jsou lehce pod 50 %, protože balíček s různými schopnostmi je o něco lepší než balíček s jedinou. Žádná se tedy nevyplatí všem tvorům.
+Žádná schopnost se nevyplatí všem tvorům, pět ze šesti vychází lehce pod 50 %. Nejspíš proto, že různé schopnosti se v balíčku doplňují (zvlášť se to neměřilo).
+
+Následující tři body jsou z prvního měření se čtyřmi schopnostmi a 97 druhy, znovu se neměřily:
 
 - **Začínající hráč** vyhraje 50,4 % her (280 000 her, náhodná výchova proti náhodné), průměrná hra má 7,3 tahu.
 - **Útok proti výdrži podle druhu:** u tvora s útokem 1 je posílený útok lepší o 0,8 bodu, u útoku 2 vyjdou stejně, u útoku 3 je horší o 0,9, u útoku 4 o 1,1 a u útoku 5 o 2,1 bodu. Jedovatým druhům útok nepomůže (−3,3), porazí i s malým.

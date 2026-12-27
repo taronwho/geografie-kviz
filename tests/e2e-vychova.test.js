@@ -189,8 +189,8 @@ test('Hnízdo oddíl 135: výchova', { skip: !chromium && 'Playwright není nain
             const state = seeded({ tvor: baby(), ...many });
             const { context, tab, problems } = await open({ state, ...size });
             // Jedna připomínka v bublině, žádné okno. Na úzkém displeji jdou věty v bublině po sobě, první je kdo a proč
-            await waitBubble(tab, /30 tvorů vyrostlo dřív, než výchova začala\./);
-            await waitBubble(tab, /Jednou jim do duelu vybereš posílení a schopnost\./);
+            await waitBubble(tab, /30 tvorů vyrostlo před výchovou\./);
+            await waitBubble(tab, /Vyber jim posílení a schopnost\./);
             assert.equal(await tab.$(DLG), null, 'volba se sama neotevře');
             assert.equal((await nestOf(tab)).nap.vychovaVolba, DAY);
             await tab.click('[data-action="nest-menu"]');
