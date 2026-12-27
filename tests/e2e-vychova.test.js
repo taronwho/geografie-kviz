@@ -164,7 +164,7 @@ test('Hnízdo oddíl 135: výchova', { skip: !chromium && 'Playwright není nain
             await tab.waitForSelector(`${DLG} [data-nest-profile="tvor"][data-tab="d"] [data-vychova-body="a"]`);
             const body = await read(tab, `${DLG} [data-vychova-body]`);
             assert.match(body, /Útok, nebo výdrž rozhodne se za 29 dní Výdrž 4 dny Útok 9 dní rostliny, semínka, sušenky maso, ryby, hmyz Podle toho, co bude jíst víc dní, bude v Karetním duelu o 1 vyšší útok, nebo výdrž\. Zatím vede útok(,| a) kartě se .*hodí .*\./);
-            assert.match(await read(tab, `${DLG} [data-vychova-rule]`), /^Získá schopnost, kterou se bude učit nejvíc dní(\.|, zatím vede Lov\.)/);
+            assert.match(await read(tab, `${DLG} [data-vychova-rule]`), /^Získá tu, kterou se učí nejvíc dní(\.|, zatím vede Lov\.)/);
             assert.match(await read(tab, `${DLG} [data-vychova-line]`), /^Lov učí Peříčko na proutku nebo Šiška\. Když ho zahraješ po správné odpovědi, .*\.$/);
             const pin = await tab.$eval(`${DLG} .vy-pin`, el => { const a = el.getBoundingClientRect(); const b = el.parentElement.getBoundingClientRect(); return { at: (a.left + a.width / 2 - b.left) / b.width, inside: a.left >= b.left - 1 && a.right <= b.right + 1 }; });
             assert.ok(pin.at > 0.6 && pin.inside, `jezdec je u útoku a v dráze (${JSON.stringify(pin)})`);

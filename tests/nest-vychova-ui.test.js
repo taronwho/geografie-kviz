@@ -61,7 +61,7 @@ test('profil rostoucího tvora: posuvník, dny, co vede, rada a z čeho se schop
     assert.match(plain(Ui.panels(v, { texts: Ui.textsOf(null, 'sycek', 'a') }).growing), /Zatím vede útok a kartě se hodí víc\./);
     assert.match(plain(Ui.panels(v, { texts: Ui.textsOf(null, 'sycek', '') }).growing), /Zatím vede útok ?, kartě se hodí obojí\./);
     assert.match(words, /Schopnost do duelu rozhodne se za 50 dní Rychlost hráno 1 den Lov hráno 2 dny Uspávání hráno 0 dní Pomoc hráno 0 dní/);
-    assert.match(words, /Získá schopnost, kterou se bude učit nejvíc dní ?, zatím vede Lov ?\. .*Lov učí Peříčko na proutku nebo Šiška\. Když tvora zahraješ po správné odpovědi, tvor soupeře s nejvyšším útokem ztratí 1 výdrž\./);
+    assert.match(words, /Získá tu, kterou se učí nejvíc dní ?, zatím vede Lov ?\. .*Lov učí Peříčko na proutku nebo Šiška\. Když tvora zahraješ po správné odpovědi, tvor soupeře s nejvyšším útokem ztratí 1 výdrž\./);
     assert.match(growing, /data-vychova-skill="l" aria-pressed="true"/);
     assert.equal((growing.match(/aria-pressed="true"/g) || []).length, 1);
     // Jezdec: bez dnů uprostřed, jinak podle podílu a vždy v dráze
@@ -85,7 +85,7 @@ test('hráč bez znalosti pravidel: základ je vidět i na nízkém displeji, po
             for (const k of ['a', 'h']) assert.ok(words.includes(Nest.BODY_INFO[k].from), 'jídlo, které útok nebo výdrž zvýší');
             assert.match(words, /Podle toho, co bude jíst víc dní, bude v Karetním duelu o 1 vyšší útok, nebo výdrž\./);
         }
-        assert.match(words, /Schopnost do duelu rozhodne se za \d+ (den|dny|dní).*Získá schopnost, kterou se bude učit nejvíc dní\./);
+        assert.match(words, /Schopnost do duelu rozhodne se za \d+ (den|dny|dní).*Získá tu, kterou se učí nejvíc dní\./);
         if (v.nature) assert.match(words, v.s ? new RegExp(`Bez hraní bude mít podle povahy ${Nest.SKILL_INFO[v.s].name} ?\\.`) : /Bez hraní ji určí povaha\./);
         if (v.s) assert.match(words, new RegExp(`${Nest.SKILL_INFO[v.s].name} učí ${Nest.SKILL_INFO[v.s].from}\\. Když tvora zahraješ po správné odpovědi, .+\\.$`));
         else assert.match(words, /Klepni na schopnost a uvidíš, která hračka ji učí a co v duelu udělá\.$/);

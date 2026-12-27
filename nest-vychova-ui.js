@@ -106,7 +106,7 @@
     // ----- Profil: žetony schopností -----
     // Pravidlo a co zatím vede. Klepnutí na žeton ukáže, z čeho se schopnost učí a co dělá (tapSkill), bez klepnutí ta, která teď vede.
     // Výjimky (další věty) má až dospělý tvor a vysvětlení karty pod lupou
-    const skillRule = (v) => `Získá schopnost, kterou se bude učit nejvíc dní${v.s && !v.nature ? `<span class="hn-pf-hide-short">, zatím vede <b>${esc(SKILL_INFO[v.s].name)}</b></span>` : ''}.<span class="hn-pf-hide-short"> Počítá se první hraní každý den.</span>${!v.nature ? '' : v.s ? ` Bez hraní bude mít podle povahy <b>${esc(SKILL_INFO[v.s].name)}</b>.` : ' Bez hraní ji určí povaha.'}`;
+    const skillRule = (v) => `Získá tu, kterou se učí nejvíc dní${v.s && !v.nature ? `<span class="hn-pf-hide-short">, zatím vede <b>${esc(SKILL_INFO[v.s].name)}</b></span>` : ''}.<span class="hn-pf-hide-short"> Počítá se první hraní každý den.</span>${!v.nature ? '' : v.s ? ` Bez hraní bude mít podle povahy <b>${esc(SKILL_INFO[v.s].name)}</b>.` : ' Bez hraní ji určí povaha.'}`;
     const skillLine = (k, texts) => (!k ? 'Klepni na schopnost a uvidíš, která hračka ji učí a co v duelu udělá.' : `<b>${esc(SKILL_INFO[k].name)}</b> učí ${esc(SKILL_INFO[k].from)}. ${esc(firstOf(texts.skill(k)))}`);
     const chipOf = (v, k) => `<button type="button" data-vychova-skill="${k}" aria-pressed="${v.s === k}" aria-label="${esc(`${SKILL_INFO[k].name}, hráno ${days(v.skill[k])}${v.s === k ? ', zatím vede' : ''}`)}" class="vy-token${v.s === k ? ' vy-lead' : ''}">${icon(k, 'vy-token-ico')}<b>${esc(SKILL_INFO[k].name)}</b><i>hráno ${days(v.skill[k])}</i></button>`;
     const skillPanel = (v, texts) => `<section data-vychova-skills="${v.s}" class="hn-panel vy-box">
