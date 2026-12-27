@@ -255,6 +255,68 @@ test('karta v dospělosti: skládačka, úprava, dárek, karta místo losu a poj
     assert.deepEqual(Nest.Cards.pityOf(rolls({ k: 'd', d: ago(1), s: lux, t: 'luxus' })).since, [0, 0], 'skutečný los pojistku vynuluje');
 });
 
+// Póza karty v dospělosti (schéma 120, oddíl 143): Mudrlant ji vybere vejci či mladému tvorovi, i když styl karty nechá na losu
+test('póza karty v dospělosti: skládačka, úprava, dárek, ustálení u karty, sloučení a náhodná beze změny', () => {
+    const pose = { e: 'm', a: 'k', f: 1 };
+    const egg = Nest.mudrlantBuild({ kind: 'egg', s: 'supinate', ec: 'kremova', dp: { ...pose, x: 5, z: 2 } }, DAY);
+    assert.deepEqual(egg.payload.c, { eg: { s: 'supinate', c: 'kremova' }, sp: 'dracek', dp: pose, got: DAY }, 'jen platné vlastnosti');
+    // Tři různé věci: náhodná (klíč chybí), obyčejná ({}) a vybraná
+    assert.equal('dp' in Nest.mudrlantBuild({ kind: 'egg', s: 'supinate', dp: null }, DAY).payload.c, false);
+    assert.equal('dp' in Nest.mudrlantBuild({ kind: 'egg', s: 'supinate' }, DAY).payload.c, false);
+    assert.deepEqual(Nest.mudrlantBuild({ kind: 'egg', s: 'supinate', dp: {} }, DAY).payload.c.dp, {});
+    assert.deepEqual(Nest.mudrlantBuild({ kind: 'egg', re: 'kos', nt: 'hrac', dp: pose }, DAY).payload.c.dp, pose, 'skutečné vejce');
+    assert.equal(Nest.mudrlantBuild({ kind: 'tvor', sp: 'kalous', col: 'puvodni', dp: pose }, DAY).payload.c.dp, undefined, 'dospělý má pózu u karty');
+    const young = Nest.mudrlantBuild({ kind: 'mlady', sp: 'kalous', phase: 3, card: 'les', pose: { a: 's' }, dp: { a: 'k' } }, DAY);
+    assert.deepEqual([young.payload.c.kr.o, young.payload.c.dp], [{ a: 's' }, { a: 'k' }], 'póza karty hned a v dospělosti jsou dvě věci');
+    // Úprava nabídky a dárku složí totéž
+    // (pózu karty hned drží formulář jako jedno slovo, na objekt ji převádí až skládačka nest-mudrlant-vyber-ui.js)
+    for (const b of [egg, young, Nest.mudrlantBuild({ kind: 'egg', re: 'kos', nt: 'hrac', dp: {} }, DAY)]) {
+        const { form } = Nest.mudrlantForm(b.kind, b.payload);
+        assert.deepEqual(Nest.mudrlantBuild({ ...form, pose: form.pose ? { a: form.pose } : {} }, DAY), b);
+    }
+    assert.equal('dp' in Nest.mudrlantForm('egg', Nest.mudrlantBuild({ kind: 'egg', s: 'supinate' }, DAY).payload).form, false);
+    // Balíček věcí ji u vejce i mladého nese dál
+    assert.deepEqual(Nest.boxOf(Nest.boxBuild({ e: [egg.payload.c], t: [young.payload.c] }).payload).e[0].dp, pose);
+    // Dárek: vejce ji nese, náhled vidí jen správce (presetPose), mladý v Hnízdě má na kartě dál svou pózu ze semínka
+    const got = Nest.giftRowIn(player(), system('egg', egg.payload), DAY, NOW);
+    assert.ok(got.ok, got.reason);
+    assert.deepEqual([got.state.c[got.id].dp, got.state.c[got.id].kr], [pose, undefined]);
+    const at = (gn, extra = {}) => { const s = JSON.parse(JSON.stringify(got.state)); Object.assign(s.c[got.id], { w: 'nest', at: 1, st: '', hatched: ago(10), name: 'Jiskra', nameAt: 1, gn, ...extra }); return Nest.parse(s); };
+    const without = (state) => { const s = JSON.parse(JSON.stringify(state)); delete s.c[got.id].dp; return Nest.parse(s); };
+    assert.deepEqual(Nest.presetPose(at(49).c[got.id]), pose);
+    assert.deepEqual(Nest.cardData(at(49), got.id, DAY).pose, Nest.cardData(without(at(49)), got.id, DAY).pose, 'před dospělostí se neprozradí');
+    assert.deepEqual(Nest.mudrlantItem(at(49), `c:${got.id}`).payload.c.dp, pose);
+    // Dospělost: los stylu je stejný jako bez pózy, u karty se ustálí vybraná póza a dp zmizí
+    const grown = Nest.settle(at(70), DAY, NOW).state;
+    const c5 = grown.c[got.id];
+    const plain = Nest.settle(without(at(70)), DAY, NOW).state.c[got.id];
+    assert.deepEqual([c5.kr.o, c5.dp, Nest.presetPose(c5)], [pose, undefined, null]);
+    assert.deepEqual([c5.kr.r, c5.card], [plain.kr.r, plain.card], 'styl a pojistka beze změny');
+    assert.notDeepEqual(plain.kr.o, pose, 'ze semínka by padla jiná (test má smysl)');
+    assert.deepEqual(Nest.cardData(grown, got.id, DAY).pose, pose);
+    assert.equal(Nest.mudrlantItem(grown, `c:${got.id}`).payload.c.dp, undefined);
+    assert.deepEqual(Nest.settle(Nest.parse(JSON.parse(JSON.stringify(grown))), Nest.addDays(DAY, 1), NOW).state.c[got.id].kr.o, pose, 'a už se nezmění');
+    // I dodatečný los (dospěl dřív na jiném zařízení) a obyčejná póza
+    assert.deepEqual(Nest.settle(at(70, { adult: ago(3) }), DAY, NOW).state.c[got.id].kr.o, pose);
+    assert.deepEqual(Nest.settle(at(70, { dp: {} }), DAY, NOW).state.c[got.id].kr.o, {});
+    // Křídla u druhu, který je nemá (druh určilo až líhnutí): zbytek pózy platí
+    assert.equal(Nest.wingArt('krtnik', 5), '');
+    assert.deepEqual(Nest.presetPose({ sp: 'krtnik', dp: pose }), { e: 'm', f: 1 });
+    assert.deepEqual(Nest.presetPose({ sp: 'jednorozec', dp: { a: 'k' } }), { a: 'k' }, 'jednorožec zvedne nohu');
+    assert.deepEqual([Nest.presetPose({ sp: 'kalous' }), Nest.presetPose(null), Nest.presetPose({ dp: 'k' })], [null, null, null]);
+    // Sloučení: z kteréhokoli zařízení, dokud karta dospělosti nepadla; pak platí póza zařízení, kde tvor dospěl, i proti kartě hned
+    assert.deepEqual(Nest.merge(at(49), without(at(49))).c[got.id].dp, pose);
+    assert.deepEqual(Nest.merge(without(at(49)), at(49)).c[got.id].dp, pose);
+    assert.equal(Nest.merge(at(49), grown).c[got.id].dp, undefined);
+    const y = Nest.giftRowIn(player(), system('mlady', young.payload, { young: true, id: GID2 }), DAY, NOW);
+    assert.ok(y.ok, y.reason);
+    const ys = JSON.parse(JSON.stringify(y.state));
+    Object.assign(ys.c[y.id], { gn: Nest.growOf('kalous')[5], grown: [], boost: [] });
+    const ya = Nest.settle(Nest.parse(ys), DAY, NOW).state;
+    assert.deepEqual([y.state.c[y.id].kr.o, ya.c[y.id].kr.o], [{ a: 's' }, { a: 'k' }]);
+    assert.deepEqual([Nest.merge(y.state, ya).c[y.id].kr.o, Nest.merge(ya, y.state).c[y.id].kr.o], [{ a: 'k' }, { a: 'k' }]);
+});
+
 // Balíček od Mudrlanta (blok 64): obsah, náhled, přijetí do zásoby (základní věci nad zásobu na peříčka), podruhé nic, Překvapení
 test('balíček: čištění obsahu, boxBuild a texty', () => {
     assert.equal(Nest.cleanBox(null), null);

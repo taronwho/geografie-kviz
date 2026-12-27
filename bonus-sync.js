@@ -125,7 +125,7 @@
     // Značky v gone: nejvýš MAX_MARKS, id začíná časem vzniku, takže vypadnou nejstarší zařízení
     const trimMarks = (tree) => (isObject(tree[MARK]) && Object.keys(tree[MARK]).length > MAX_MARKS
         ? { ...tree, [MARK]: Object.fromEntries(Object.entries(tree[MARK]).sort((a, b) => (a[0] < b[0] ? -1 : 1)).slice(-MAX_MARKS)) } : tree);
-    const STATS_COUNTERS = ['days', 't', 'm', 'k', 'h', 'w', 'ms'];
+    const STATS_COUNTERS = ['days', 't', 'm', 'k', 'h', 'w', 'ms', 'g'];
     const pick = (state, keys) => { const out = {}; for (const key of keys) if (state[key] !== undefined) out[key] = state[key]; return out; };
     // Počítadla ze stavů v zařízení (chybějící modul = prázdná část)
     const countersOf = (local) => treeClean({

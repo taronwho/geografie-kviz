@@ -317,20 +317,10 @@ test('SQL: kontrola výměn mezi hráči (blok 107)', { skip: !available && 'Pos
         const shape = () => q(`select md5(string_agg(pg_get_functiondef(p.oid), '' order by p.oid::regprocedure::text)) || count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.prokind = 'f'`);
         const before = [inbox(a, 'trade').out, shape()];
         assert.equal(before[0].length, 1);
-        // Aktualizace 107 vrátí i funkce, které pak změnilo schéma 109 (společný zámek výměn), proto se po ní pustí i další
+        // Aktualizace 107 vrátí i funkce, které pak změnilo schéma 109 (společný zámek výměn), proto se po ní pustí i všechny další
+        const LATEST = Math.max(...require('node:fs').readdirSync(supabase('')).map(name => Number((/^aktualizace-\d+-na-(\d+)\.sql$/.exec(name) || [])[1] || 0)));
         ok(psql(dbName, '', supabase('aktualizace-106-na-107.sql')));
-        ok(psql(dbName, '', supabase('aktualizace-108-na-109.sql')));
-        ok(psql(dbName, '', supabase('aktualizace-109-na-110.sql')));
-        ok(psql(dbName, '', supabase('aktualizace-110-na-111.sql')));
-        ok(psql(dbName, '', supabase('aktualizace-111-na-112.sql')));
-        ok(psql(dbName, '', supabase('aktualizace-112-na-113.sql')));
-        ok(psql(dbName, '', supabase('aktualizace-113-na-114.sql')));
-        ok(psql(dbName, '', supabase('aktualizace-114-na-115.sql')));
-        ok(psql(dbName, '', supabase('aktualizace-115-na-116.sql')));
-        ok(psql(dbName, '', supabase('aktualizace-116-na-117.sql')));
-        ok(psql(dbName, '', supabase('aktualizace-117-na-118.sql')));
-        ok(psql(dbName, '', supabase('aktualizace-118-na-119.sql')));
-        ok(psql(dbName, '', supabase('aktualizace-120-na-121.sql')));
+        for (let version = 108; version < LATEST; version++) ok(psql(dbName, '', supabase(`aktualizace-${version}-na-${version + 1}.sql`)));
         assert.deepEqual([inbox(a, 'trade').out, shape()], before);
         assert.ok(Number(q('select schema_version()')) >= 107);
     });

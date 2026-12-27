@@ -345,6 +345,7 @@
                 const index = Number(pick.dataset.learnChoice);
                 box.innerHTML = body(index);
                 deps.renderIcons(box);
+                if (deps.learned) deps.learned(q.topic, Boolean(q.choices[index].correct));
                 if (!q.choices[index].correct) { sound('nestPet'); return; }
                 const before = load();
                 if (forestId) {

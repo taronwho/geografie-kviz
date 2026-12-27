@@ -146,3 +146,6 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [135. Výchova podle jídla a her, víc předmětů a Přání dne (27. 12. 2026, návrh, nepostaveno)](sovicka/135-vychova-a-predmety.md)
 - [137. Přání dne: logika a texty (27. 12. 2026, obrazovka se zapojí zvlášť)](sovicka/137-prani-dne.md)
 - [138. Nové předměty, nabídka dne, vitrína nálezů a Bylinka zapomnění (27. 12. 2026, čeká na obrázky)](sovicka/138-nove-predmety.md)
+- [139. Božská vejce za pevné cíle: prověření, prahy a fakta (27. 12. 2026, prahy schválené, vejce zatím nepostavena)](sovicka/139-bozska-vejce-za-cile.md)
+- [140. Start hry: skripty v balících a hlídač startu (27. 12. 2026)](sovicka/140-start-balicky.md)
+- [143. Póza karty v dospělosti u dárku od Mudrlanta (27. 12. 2026, schéma 120)](sovicka/143-poza-karty-v-dospelosti.md)
