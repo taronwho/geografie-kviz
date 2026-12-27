@@ -244,7 +244,7 @@
     // 118 = Lochneska a jednorožec v katalogu Hnízda, domovy Zátoka u jezera a Kouzelná paseka.
     // 119 = Osm vzácných ptáků s pestrými vejci (alkoun, drozd, cetie, emu, tinama, sokol, kulík, vlhovec) v katalogu Hnízda.
     // 121 = Triceratops, stegosaurus, brachiosaurus, archaeopteryx, kapr koi a krevetka v katalogu Hnízda, domov Podvodní zahrada.
-    const REQUIRED_SCHEMA = 121;
+    const REQUIRED_SCHEMA = 122;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)
     const HISTORY_SIZE = 1500;
     const REQUEST_TIMEOUT = 12000;

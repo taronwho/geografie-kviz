@@ -213,8 +213,7 @@ test('Zpět v telefonu v oknech Hnízda o jeden krok', { skip: !chromium && 'Pla
         const { context, tab, problems } = await open();
         await tab.click('[data-action="nest-market"]');
         await tab.waitForSelector('[data-nest-screen="market"]');
-        await tab.click('[data-action="nest-market-cat"][data-cat="leky"]');
-        await tab.click('[data-market-cat="leky"] [data-action="nest-buy"][data-item="vitaminy"]');
+        await tab.click(await nav.marketItem(tab, 'leky', 'vitaminy'));
         await tab.waitForSelector('#dialog-overlay');
         await back(tab);
         await tab.waitForSelector('#dialog-overlay', { state: 'detached' });

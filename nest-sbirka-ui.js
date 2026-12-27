@@ -437,6 +437,7 @@
             const id = prof.id;
             const target = event.target;
             // Výchova (oddíl 135): volba a cesta ze záložky O tvorovi na záložku Duel
+            if (!prof.ro && target.closest('[data-vychova-forget]')) { ctl.vychova.forget({ id, back: backToProfile(id, 'd') }); return; }
             const raise = prof.ro ? null : target.closest('[data-vychova-choose], [data-profile-vychova]');
             if (raise) {
                 if (raise.dataset.profileVychova === 'duel') { prof.tab = 'd'; prof.menu = false; keepTab('d'); drawProfile(); }

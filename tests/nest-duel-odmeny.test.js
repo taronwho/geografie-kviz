@@ -75,7 +75,7 @@ test('když už není co stavět, je místo materiálu běžná věc', () => {
 });
 
 test('plná zásoba: běžná věc se promění v peříčko, i po sloučení', () => {
-    const full = player({ ...built(), g: { 'test|vse': { d: at(-2), i: { zizalky: 60 } } } });
+    const full = player({ ...built(), g: { 'test|vse': { d: at(-2), i: { zizalky: Nest.COMMON_CAP } } } });
     const { got, state } = series(full, 0, wins(2));
     assert.deepEqual(got.map(g => [g.f, itemsOf(g)]), [[24 + 4, 0], [19 + 1, 0]]);
     assert.equal(feathers(merged(state, tablet(state), 0)), feathers(state));

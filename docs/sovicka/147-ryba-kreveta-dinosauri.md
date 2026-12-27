@@ -1,4 +1,4 @@
-## 147. Kapr koi, krevetka a čtyři dinosauři, Podvodní zahrada (připraveno 27. 12. 2026, schéma 121)
+## 147. Kapr koi, krevetka a čtyři dinosauři, Podvodní zahrada (připraveno 27. 12. 2026, schéma 122)
 
 **Stav: kód, server, texty, karetní duel a prompty jsou hotové, čeká se na obrázky.** Do živé aplikace půjde až s nimi. Prompty, cena a postup
 obrázků: `docs/obrazky/126-ryba-kreveta-dinosauri.md`.
@@ -88,14 +88,9 @@ vzduch a sedí jako ostatní.
 
 ### Server
 
-Schéma 121 a `supabase/aktualizace-120-na-121.sql`: katalog Hnízda (`nest_admin_catalog`: druhy, vejce, přírodní vejce) a domov `tun`
+Schéma 122 a `supabase/aktualizace-121-na-122.sql`: katalog Hnízda (`nest_admin_catalog`: druhy, vejce, přírodní vejce) a domov `tun`
 (`nest_domov_of`, `nest_domov_ids`). Upozornění do telefonu říká „Pírko brzy odejde“ místo „brzy odletí“ (`nest_push_items`, blok 62), ať platí
 i pro tvory bez křídel. Stejně tak popis upozornění na záložce Já a tip. Data hráčů se nemění.
-
-**Souběh s novými předměty (oddíl 138):** větev s předměty má také schéma 121. Která se sloučí později, dostane 122. Mění se jen čísla:
-komentář `-- 121:` a `select 121` na konci `supabase/schema.sql`, název a hlavička aktualizace (`121-na-122`) a její `select`, `REQUIRED_SCHEMA`
-a komentář v `app.js` a čísla v tomto oddílu. Triceratops, stegosaurus a brachiosaurus patří do seznamu `BYLOZRAVCI` a archaeopteryx do
-`MASOZRAVCI` v `nest-predmety.js`, jinak by býložravci dostávali maso.
 
 ### Ověřená fakta
 

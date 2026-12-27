@@ -1,12 +1,13 @@
 // Hnízdo: výchova, část logiky nest.js (docs/sovicka/135-vychova-a-predmety.md, schváleno hráčem 27. 12. 2026).
-// Jídlo dělá tělo, hraní dělá schopnost. Tvor si obojí nese do Karetního duelu:
-// - tělo (vy.t): 'a' = útok (maso, ryby a hmyz), 'h' = výdrž (rostliny, semínka a sušenky). Ustálí se, když tvor začne dospívat (fáze 4).
+// Jídlo posiluje útok nebo výdrž, hraní učí schopnost. Tvor si obojí nese do Karetního duelu:
+// - útok nebo výdrž (vy.t): 'a' = útok (maso, ryby a hmyz), 'h' = výdrž (rostliny, semínka a sušenky). Ustálí se, když tvor začne dospívat (fáze 4).
 // - schopnost (vy.s): 'r' = rychlost, 'l' = lov, 's' = uspávání, 'p' = pomoc, podle hraček. Ustálí se v dospělosti (fáze 5).
 // Zápis u tvora:
 // - c.vc = den → dva znaky „jídlo a hračka“ prvního krmení a hraní dne: a, h, 0 = nic neučí (barevná kulička, hraní bez hračky),
 //   . = ten den ještě nebylo. Po ustálení obou voleb se dny zahodí.
-// - c.vy = { t, s, n, o } = ustálená výchova; n = kolikrát si ji dospělý tvor vybral znovu (vyšší n má při sloučení zařízení přednost),
-//   o = které poloviny už hráč viděl oznámené ('t', 's', 'ts'), ať se oznámení ukáže právě jednou i na dvou zařízeních (seeVychova).
+// - c.vy = { t, s, n, o } = ustálená výchova; n = kolikrát se dospělému tvorovi vybrala znovu s Bylinkou zapomnění (forgetVychova, oddíl 138;
+//   vyšší n má při sloučení zařízení přednost), o = které poloviny už hráč viděl oznámené ('t', 's', 'ts'), ať se oznámení ukáže právě
+//   jednou i na dvou zařízeních (seeVychova).
 // Rozhoduje, čeho bylo víc dnů, při shodě to, co dostal naposled. Kdo dostával jen věci, které nic neučí, má výdrž a schopnost podle
 // povahy. Vynechaný den nic nebere. Tvor, který vyrostl ještě před tímhle pravidlem (žádný zápis), čeká na volbu hráče (jednou) a do té
 // doby má totéž co ten, koho nikdo neučil.
@@ -20,9 +21,17 @@
     // Co dělá které jídlo a hračka (barevné kuličky tu schválně nejsou, dělají jen barvu)
     const FOOD_BODY = {
         brouci: 'a', zizalky: 'a', rybicka: 'a', maso: 'a',
-        'mysi-susenka': 'h', seminka: 'h', olejnicka: 'h', papricka: 'h', datle: 'h', pampeliska: 'h'
+        'mysi-susenka': 'h', seminka: 'h', olejnicka: 'h', papricka: 'h', datle: 'h', pampeliska: 'h',
+        // Druhá várka (oddíl 138, nest-predmety.js)
+        losos: 'a', sardinky: 'a', 'krabi-klepeto': 'a', 'susene-maso': 'a', larvy: 'a', kobylky: 'a',
+        houby: 'h', repa: 'h', hrozny: 'h', jahody: 'h', 'orechovy-kolac': 'h', 'plastev-medu': 'h'
     };
-    const TOY_SKILL = { klubicko: 'r', 'micek-z-peri': 'r', 'pericko-na-proutku': 'l', siska: 'l', bubliny: 's', zrcatko: 's', zvonecek: 'p' };
+    const TOY_SKILL = {
+        klubicko: 'r', 'micek-z-peri': 'r', houpacka: 'r', tunel: 'r',
+        'pericko-na-proutku': 'l', siska: 'l', 'papirovy-drak': 'l', 'schovany-poklad': 'l',
+        bubliny: 's', zrcatko: 's', 'duhovy-hranol': 's', 'pohadkova-knizka': 's',
+        zvonecek: 'p', bubinek: 'p', loutka: 'p'
+    };
     const BODIES = ['h', 'a'];
     const SKILLS = ['r', 'l', 's', 'p'];
     // Schopnost, když tvora žádná hračka nic nenaučila: podle povahy (PERSONALITIES)
@@ -33,10 +42,10 @@
         a: { name: 'Útok', gives: 'Posílí útok', use: 'V Karetním duelu posílí útok.', strong: 'posílený útok', has: 'o 1 vyšší útok', from: 'maso, ryby, hmyz' }
     };
     const SKILL_INFO = {
-        r: { name: 'Rychlost', gives: 'Učí rychlosti', use: 'Učí schopnost Rychlost do Karetního duelu.', from: 'Klubíčko nebo Míček z peří' },
-        l: { name: 'Lov', gives: 'Učí lovu', use: 'Učí schopnost Lov do Karetního duelu.', from: 'Peříčko na proutku nebo Šiška' },
-        s: { name: 'Uspávání', gives: 'Učí uspávání', use: 'Učí schopnost Uspávání do Karetního duelu.', from: 'Bubliny nebo Zrcátko' },
-        p: { name: 'Pomoc', gives: 'Učí pomoci', use: 'Učí schopnost Pomoc do Karetního duelu.', from: 'Zvoneček' }
+        r: { name: 'Rychlost', gives: 'Učí rychlosti', use: 'Učí schopnost Rychlost do Karetního duelu.', from: 'Klubíčko, Míček z peří, Houpačka nebo Tunel' },
+        l: { name: 'Lov', gives: 'Učí lovu', use: 'Učí schopnost Lov do Karetního duelu.', from: 'Peříčko na proutku, Šiška, Papírový drak nebo Schovaný poklad' },
+        s: { name: 'Uspávání', gives: 'Učí uspávání', use: 'Učí schopnost Uspávání do Karetního duelu.', from: 'Bubliny, Zrcátko, Duhový hranol nebo Pohádková knížka' },
+        p: { name: 'Pomoc', gives: 'Učí pomoci', use: 'Učí schopnost Pomoc do Karetního duelu.', from: 'Zvoneček, Bubínek nebo Loutka' }
     };
     const BODY_PHASE = 4;
     const SKILL_PHASE = 5;
@@ -45,8 +54,11 @@
     const BLANK = '.';
     const MAX_DAYS = 120;
     const MAX_N = 99;
+    const PICK_BOTH = 'Vyber útok, nebo výdrž, a k tomu schopnost.';
 
-    const create = ({ clone, fail, growOf, growth, isDay, isObject, persOf, phaseOf }) => {
+    const FORGET_ITEM = 'bylinka-zapomneni';
+
+    const create = ({ balance, clone, fail, growOf, growth, isDay, isObject, persOf, phaseOf, useItem }) => {
         const pickOf = (v, pos) => (v ? v[pos] : BLANK);
         const okFood = (ch) => BODIES.includes(ch) || ch === NONE || ch === BLANK;
         const okToy = (ch) => SKILLS.includes(ch) || ch === NONE || ch === BLANK;
@@ -75,14 +87,17 @@
         const cleanVychova = (raw, out) => { if (out.hatched) put(out, cleanFixed(raw.vy), cleanLog(raw.vc)); };
 
         // Dvě zařízení: dny sjednocené (co se tvor naučil, má přednost před ničím, dvě různé věci ten samý den = ta dřív v abecedě, ať je
-        // výsledek všude stejný). Ustálená výchova: víckrát zvolená znovu vyhraje celá, jinak každá polovina, která už je.
+        // výsledek všude stejný). Ustálená výchova: víckrát zvolená znovu vyhraje celá. Stejněkrát zvolená znovu na obou: jedna z nich celá, ať
+        // z nich nevznikne třetí, kterou nikdo nevybral. Jinak každá polovina, která už je.
         const better = (a, b) => { const rank = (ch) => (ch === BLANK ? 2 : ch === NONE ? 1 : 0); return rank(a) - rank(b) || (a < b ? -1 : 1); };
         const first = (a, b) => (better(a, b) <= 0 ? a : b);
         const one = (a, b) => (a && b ? (a < b ? a : b) : a || b);
         const mergeVychova = (x, y, out) => {
             if (!out.hatched) return;
             const [a, b] = [x.vy || {}, y.vy || {}];
-            const top = (a.n || 0) === (b.n || 0) ? { t: one(a.t, b.t), s: one(a.s, b.s), n: a.n, o: `${a.o || ''}${b.o || ''}` } : (a.n || 0) > (b.n || 0) ? a : b;
+            const whole = (v) => `${v.t || '~'}${v.s || '~'}`;
+            const top = (a.n || 0) !== (b.n || 0) ? ((a.n || 0) > (b.n || 0) ? a : b)
+                : { ...(a.n ? (whole(a) <= whole(b) ? a : b) : { t: one(a.t, b.t), s: one(a.s, b.s) }), o: `${a.o || ''}${b.o || ''}` };
             const log = { ...(x.vc || {}) };
             for (const [day, v] of Object.entries(y.vc || {})) log[day] = log[day] ? first(log[day][0], v[0]) + first(log[day][1], v[1]) : v;
             put(out, cleanFixed(top), cleanLog(log));
@@ -168,7 +183,7 @@
                 leftBody: Math.max(0, grow[BODY_PHASE] - growth(c)), leftSkill: Math.max(0, grow[SKILL_PHASE] - growth(c)), n: vy.n || 0
             };
         };
-        // Do duelu: tělo od dospívání, schopnost v dospělosti ('' = ještě nemá)
+        // Do duelu: útok nebo výdrž od dospívání, schopnost v dospělosti ('' = ještě nemá)
         const duelVychova = (c, id) => {
             const v = vychovaOf(c, id);
             return { t: v && v.phase >= BODY_PHASE ? v.t : '', s: v && v.phase >= SKILL_PHASE ? v.s : '' };
@@ -181,7 +196,7 @@
             const wait = vychovaWaits(c);
             if (!wait.t && !wait.s) return fail(input, 'Výchova už je hotová.');
             const { t, s } = choice || {};
-            if ((wait.t && !BODIES.includes(t)) || (wait.s && !SKILLS.includes(s))) return fail(input, 'Vyber útok, nebo výdrž, a k tomu schopnost.');
+            if ((wait.t && !BODIES.includes(t)) || (wait.s && !SKILLS.includes(s))) return fail(input, PICK_BOTH);
             put(c, { ...(c.vy || {}), ...(wait.t ? { t } : {}), ...(wait.s ? { s } : {}) }, c.vc);
             return { state, ok: true, id };
         };
@@ -199,6 +214,29 @@
             state.c[id].vy = cleanFixed({ ...state.c[id].vy, o: HALVES.join('') });
             return { state, ok: true };
         };
+
+        // Bylinka zapomnění (oddíl 138): dospělému s ustálenou výchovou se výchova vybere znovu, kolikrát hráč chce, pokaždé za jednu Bylinku.
+        // forgetInfo = co obrazovka potřebuje vědět: null (nedospělý, vzpomínka, výchova ještě není hotová), jinak { t, s, n, have } (co umí
+        // teď, kolikrát už se vybíralo znovu a kolik Bylinek hráč má).
+        // forgetVychova se volá až s hotovou volbou { t, s }: teprve tím se Bylinka spotřebuje. Kdo okno zavře dřív, o nic nepřijde
+        const forgetInfo = (state, id) => {
+            const c = state && state.c[id];
+            if (!c || !c.hatched || c.w === 'memory' || phaseOf(c) < SKILL_PHASE || !(c.vy && c.vy.t && c.vy.s)) return null;
+            return { t: c.vy.t, s: c.vy.s, n: c.vy.n || 0, have: balance(state).items[FORGET_ITEM] || 0 };
+        };
+        const forgetVychova = (input, id, choice) => {
+            const info = forgetInfo(input, id);
+            if (!info) return fail(input, 'Bylinka zapomnění je jen pro dospělého tvora s hotovou výchovou.');
+            if (!info.have) return fail(input, 'Bylinku zapomnění nemáš. Koupíš ji v Tržnici v Lékárně.');
+            const { t, s } = choice || {};
+            if (!BODIES.includes(t) || !SKILLS.includes(s)) return fail(input, PICK_BOTH);
+            if (t === info.t && s === info.s) return fail(input, 'Tohle už umí. Vyber něco jiného, nebo si Bylinku nech.');
+            const state = clone(input);
+            useItem(state, FORGET_ITEM);
+            // o = volbu hráč zná, obrazovka ji nemá oznamovat jako novinku (nest-vychova-ui.js)
+            put(state.c[id], cleanFixed({ t, s, n: Math.min(MAX_N, info.n + 1), o: 'ts' }), null);
+            return { state, ok: true, id };
+        };
         // Vývojářský režim: návrat do mladší fáze výchovu zase otevře
         const reopenVychova = (c) => {
             const phase = c.hatched ? phaseOf(c) : 0;
@@ -207,7 +245,7 @@
             if (phase < SKILL_PHASE) delete vy.s;
             put(c, cleanFixed(vy), phase ? c.vc : null);
         };
-        return { chooseVychova, cleanVychova, duelVychova, itemTeaches, mergeVychova, noteVychova, reopenVychova, seeVychova, settleVychova, shiftVychova, vychovaNews, vychovaOf, vychovaWaiting, vychovaWaits };
+        return { chooseVychova, cleanVychova, duelVychova, forgetInfo, forgetVychova, itemTeaches, mergeVychova, noteVychova, reopenVychova, seeVychova, settleVychova, shiftVychova, vychovaNews, vychovaOf, vychovaWaiting, vychovaWaits };
     };
-    return { create, BODIES, BODY_INFO, BODY_PHASE, FOOD_BODY, PERS_SKILL, SKILL_INFO, SKILL_PHASE, SKILLS, TOY_SKILL };
+    return { create, FORGET_ITEM, BODIES, BODY_INFO, BODY_PHASE, FOOD_BODY, PERS_SKILL, SKILL_INFO, SKILL_PHASE, SKILLS, TOY_SKILL };
 });

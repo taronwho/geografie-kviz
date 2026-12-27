@@ -13333,7 +13333,7 @@ revoke all on function public.nest_gift_push_items() from public, anon, authenti
 -- požadovat za nabídnutého tvora.“): nest_market_price (přepisuje blok 58) bere kterýkoli předmět z nest_admin_item_ids (dřív jen
 -- 8 věcí), nejvýš 6 druhů (dřív 3), meze jinak stejné (peříčka 0 až 1 000 000, kus 0 až 9999). Platí pro nabídky hráčů
 -- (nest_market_offer) i od Mudrlanta (dev_market_system_offer). Zůstatek (nest_market_wallet), koupě a příhozy počítají věci podle id
--- obecně, takže fungují pro všechny předměty beze změny; prodávajícímu cenu připíše aplikace jako odměnu (běžné věci nad zásobu 30
+-- obecně, takže fungují pro všechny předměty beze změny; prodávajícímu cenu připíše aplikace jako odměnu (běžné věci nad zásobu
 -- se promění v peříčka). Jde spustit opakovaně.
 create or replace function public.nest_admin_item_ids() returns text[]
 language sql immutable set search_path = public as $$
@@ -13344,7 +13344,11 @@ language sql immutable set search_path = public as $$
         'lekarnicka', 'zlaty-pamlsek', 'vitaminy', 'teply-kamen', 'pomocnik-babicka-sova', 'rybicka', 'seminka', 'olejnicka',
         'papricka', 'datle', 'maso', 'pampeliska', 'siska', 'zrcatko', 'bubliny', 'micek-z-peri', 'piskova-koupel',
         'snehova-koupel', 'lestidlo', 'sala', 'venecek', 'kaminky', 'lucernicka', 'vlajecka', 'pernikove-srdce', 'sisky',
-        'hvezdicky', 'zvonek-zlaty', 'dyne', 'listi', 'kraslice', 'musle', 'hribek', 'lampion', 'vetvicky', 'mech', 'vlna'
+        'hvezdicky', 'zvonek-zlaty', 'dyne', 'listi', 'kraslice', 'musle', 'hribek', 'lampion', 'vetvicky', 'mech', 'vlna',
+        'losos', 'sardinky', 'krabi-klepeto', 'susene-maso', 'larvy', 'kobylky', 'houby', 'repa', 'hrozny', 'jahody',
+        'orechovy-kolac', 'plastev-medu', 'houpacka', 'tunel', 'papirovy-drak', 'schovany-poklad', 'duhovy-hranol',
+        'pohadkova-knizka', 'bubinek', 'loutka', 'pena-do-koupele', 'kartac', 'kapradinova-perinka', 'ukolebavka-v-musli',
+        'zvonkohra', 'ptaci-budka', 'vetrnik', 'levandule', 'mohylka', 'snehulak', 'kvetinovy-venec', 'bylinka-zapomneni'
     ]::text[]
 $$;
 revoke all on function public.nest_admin_item_ids() from public, anon, authenticated;
@@ -18829,10 +18833,12 @@ grant execute on function public.nest_wishes_mine(), public.nest_wish_add(text),
 -- 119: osm vzácných ptáků s pestrými přírodními vejci (alkoun, drozd, cetie, emu, tinama, sokol, kulík, vlhovec) v katalogu Hnízda
 --     (nest_admin_catalog: species i real), viz docs/obrazky/117-osm-ptaku-pestra-vejce.md.
 -- 120: póza karty v dospělosti u vejce a mladého tvora od Mudrlanta (nest_admin_item: dp), viz docs/sovicka/143-poza-karty-v-dospelosti.md.
--- 121: super vzácní triceratops, stegosaurus, brachiosaurus a archaeopteryx (Achátové, Malachitové, Ametystové a Lazuritové vejce, každý
+-- 121: dvaatřicet nových předmětů do Hnízda (jídlo, hračky, péče, výzdoba, Bylinka zapomnění) v seznamu nest_admin_item_ids, takže jdou
+--     darovat, prodat i vyměnit. Nálezy do vitríny a Zlatý glóbus v něm schválně nejsou, viz docs/sovicka/138-nove-predmety.md.
+-- 122: super vzácní triceratops, stegosaurus, brachiosaurus a archaeopteryx (Achátové, Malachitové, Ametystové a Lazuritové vejce, každý
 --     s jedním vzorem), vzácný kapr koi a krevetka sladkovodní, nový domov tun (nest_admin_catalog: species, shapes i real, nest_domov_of,
 --     nest_domov_ids), upozornění „brzy odejde“ místo „brzy odletí“ (nest_push_items), viz docs/sovicka/147-ryba-kreveta-dinosauri.md.
 create or replace function public.schema_version() returns integer
-language sql immutable as $$ select 121 $$;
+language sql immutable as $$ select 122 $$;
 revoke all on function public.schema_version() from public, anon;
 grant execute on function public.schema_version() to authenticated;

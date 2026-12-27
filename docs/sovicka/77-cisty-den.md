@@ -73,7 +73,7 @@ peříček a balíček karet je jinak: viz Pestré dárky a milníky série ní�
 - Peříčka podle hráče a dne (`clean_day_feathers`, md5): 20 (40 %), 30 (35 %), 40 (25 %). Aplikace je připíše do Hnízda jako odměnu
   `cisty|RRRR-MM-DD` (`nest-cisty.js`, `Nest.reconcileCleanDays`, `nestCtl.cleanDays`), stejně jako výhru sázky o peříčka: jednou,
   z druhého zařízení nic navíc, zůstatek na serveru (`nest_market_wallet`) je přičte, až se Hnízdo uloží do účtu. Peříčka strop
-  zásoby nemají (strop 60 platí pro běžné předměty a `grant` ho hlídá). S Hnízdem, které ještě nezačalo, odměna počká.
+  zásoby nemají (strop 90 platí pro běžné předměty a `grant` ho hlídá). S Hnízdem, které ještě nezačalo, odměna počká.
 - Série = čisté dny po sobě (`streak` podle včerejšího řádku). Každý 7. den v řadě (7, 14, 21 …) `pack = true`: aplikace přidá
   Blankytný balíček `liga|cisty-RRRR-MM-DD` (`nest-karty.js` `LEAGUE_PACKS.cisty`, šance jako Stříbrný za Platinu, druh `liga`,
   takže ho Burza, výměny i server berou jako dosud; barva obalu `hn-pack-tint-cisty`).
@@ -115,7 +115,7 @@ a pak za 120 a 360, stupňující se.“
   s váhou 1 z 12, `BETTER_POOL`) a **sezónní ozdoby mimo svou sezónu** (perníkové srdce, šišky, hvězdičky a zlatý zvonek
   25. 11. až 6. 1., dýně a girlanda z listí 15. 9. až 15. 11., kraslice 1. 3. až 30. 4., mušle 1. 6. až 31. 8., `inSeason`).
   Vitamíny, zlatý pamlsek, teplý kámen a lékárnička se od 11. 12. 2026 kupují za 80 peříček, jinak padají jako lepší odměna ze hry
-  (3,5 % za hru, nejvýš jednou denně, pojistka po 20 dnech). Strop zásoby 60 (`COMMON_CAP`) hlídá `grant` jen u běžných předmětů
+  (3,5 % za hru, nejvýš jednou denně, pojistka po 20 dnech). Strop zásoby 90 (`COMMON_CAP`) hlídá `grant` jen u běžných předmětů
   (tier `basic`), nad strop je z kusu peříčko. Nic z dárků Čistého dne pod strop nespadá.
 - Balíček karet → vejce: otevření balíčku (`Nest.openPack`) dá všech 5 karet do Sbírky karet a z jedné vybrané karty vejce
   toho tvora (`packEgg`, do volného hnízda nebo do skladu). Karty ve Sbírce samy vejcem být nemůžou (jen prodej na Burze a výměny).

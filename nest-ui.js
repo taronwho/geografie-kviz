@@ -63,6 +63,7 @@
     const TrzniceUi = typeof module === 'object' && module.exports ? require('./nest-trznice-ui.js') : root.MudrlantNestTrzniceUi;
     // Okno Zásoba ve Víc: klepnutí na věc ukáže, k čemu je (oddíl 43)
     const ZasobaUi = typeof module === 'object' && module.exports ? require('./nest-zasoba-ui.js') : root.MudrlantNestZasobaUi;
+    const NalezyUi = typeof module === 'object' && module.exports ? require('./nest-nalezy-ui.js') : root.MudrlantNestNalezyUi;
     // Péče (okna událostí, péče a potřeby navíc, reakce, pohlazení, lék a věc přetažením na tvora; nest-pece-ui.js)
     const PeceUi = typeof module === 'object' && module.exports ? require('./nest-pece-ui.js') : root.MudrlantNestPeceUi;
     // Stavba a zdobení (výzdoba, foťák a stavba hnízda; nest-stavba-ui.js)
@@ -105,6 +106,7 @@
     const OhlaseniUi = typeof module === 'object' && module.exports ? require('./nest-ohlaseni-ui.js') : root.MudrlantNestOhlaseniUi;
     // Přání nových tvorů pro Mudrlanta (nest-prani-ui.js, docs/sovicka/119-prani-tvoru.md)
     const VychovaUi = typeof module === 'object' && module.exports ? require('./nest-vychova-ui.js') : root.MudrlantNestVychovaUi;
+    const PraniDneUi = typeof module === 'object' && module.exports ? require('./nest-prani-dne-ui.js') : root.MudrlantNestPraniDneUi;
     const PraniUi = typeof module === 'object' && module.exports ? require('./nest-prani-ui.js') : root.MudrlantNestPraniUi;
     // Realistická vejce: okno převzetí a přemalování (nest-realvejce-ui.js, oddíl 82)
     const RealVejceUi = typeof module === 'object' && module.exports ? require('./nest-realvejce-ui.js') : root.MudrlantNestRealVejceUi;
@@ -467,7 +469,7 @@
         hlad: 'Nic k jídlu. Krmení dává Kvíz dne a Dnešní otázky.',
         cistota: 'Nic na koupání. Dává ho Řazení dne, Skládačka a trénink.',
         nalada: 'Hračky dávají hry za odměnu.',
-        odpocinek: 'První uspání za den potřebuje lampičku nebo polštářek. Dává je Kvíz dne.',
+        odpocinek: 'První uspání za den potřebuje věc na spaní, třeba lampičku. Dává ji Kvíz dne.',
         teplo: 'Vejce zahřeje jen pletená dečka. Dává ji Kvíz dne.'
     };
     // Jednopísmenné předložky a spojky nezůstanou na konci řádku („v Tržnici“, „i v balíčku“): nezlomitelná mezera za nimi
@@ -503,8 +505,6 @@
     // Nepořádek podle tvora a místa (úklid čeká): dva pásy před tvorem i předním okrajem pelíšku, od 2. stupně další za tvorem;
     // název karty, nástroj a hláška podle místa (nest-neporadek-ui.js, docs/sovicka/90-neporadek.md)
     const neporadek = NeporadekUi.create({ Nest, ART, at });
-    // Karta Prodat v Tržnici (oddíl 36): kolik věcí na stránce (3 sloupce × 5 řad, vejde se bez posouvání)
-    const SELL_PAGE = 15;
     // Kategorie Tržnice (karta Zboží): ať se seznam vejde bez posouvání, je zboží rozdělené jako inventář
     const MARKET_CATS = [
         { id: 'jidlo', label: 'Jídlo', has: (item) => item.need === 'hlad' && !item.tone },
@@ -512,7 +512,7 @@
         { id: 'hracky', label: 'Hračky', has: (item) => item.need === 'nalada' },
         { id: 'spanek', label: 'Spánek', has: (item) => item.need === 'odpocinek' || item.need === 'zima' },
         // Léky s lékárničkou a od 11. 12. 2026 i posilovače (za 80 peříček, přání hráče): jedna karta, ať se kategorie vejdou do řádku
-        { id: 'leky', label: 'Lékárna', has: (item) => Boolean(item.cure || item.boost) },
+        { id: 'leky', label: 'Lékárna', has: (item) => Boolean(item.cure || item.boost || item.forget) },
         { id: 'vyzdoba', label: 'Výzdoba', has: (item) => Boolean(item.deco) }
     ];
 
@@ -524,7 +524,6 @@
         let devXmas = false; // vývojářský náhled vánočních ozdob mimo Vánoce (jen na obrazovce)
         let marketTab = 'zbozi';
         let marketCat = 'jidlo'; // kategorie na kartě Zboží (MARKET_CATS)
-        let sellPage = 0; // stránka na kartě Prodat (oddíl 36)
         let sellPick = null; // okno prodeje: { id, n (kolik kusů), sure }
         let forestPage = 0;
         let forestPick = '';
@@ -556,7 +555,7 @@
         let foundWait = null; // { queue: [hlášky] }
         const toast = (text) => { if (foundWait) foundWait.queue.push(text); else deps.showToast(text); };
         // Bublina Mudrlanta ve scéně (fakt, vše hotovo, tip) počká na zavřené okno a proměnu tvora; bublinka u karty (nest-bublina-ui.js)
-        const bublina = BublinaUi.create({ calm, here, root: () => root(), hold: () => busy || Boolean(foundWait) || Boolean(typeof document !== 'undefined' && document.getElementById('dialog-overlay')) });
+        const bublina = BublinaUi.create({ calm, here, root: () => root(), hold: () => busy || Boolean(foundWait) || praniDne.holds() || Boolean(typeof document !== 'undefined' && document.getElementById('dialog-overlay')) });
         const load = () => Nest.parse(deps.readJson(Nest.KEY));
         // Obrázky oken Hnízda se chvíli po spuštění stáhnou předem (nest-predem.js, oddíl 52)
         if (Predem) Predem.start({
@@ -846,6 +845,8 @@
             // Proměna tvora běží dřív než okno dospělosti a odhalení karty (busy je odloží, startMorph je pak ukáže)
             startMorph(wrap);
             showEvents();
+            // Přání dne: bublina tvora ve scéně (nest-prani-dne-ui.js), první, ať Mudrlant případně počká na poděkování
+            if (isHome(name)) praniDne.afterPaint(!(same && wrap.dataset.nestScreen === same));
             if (isHome(name)) bublina.redraw();
             vychova.afterPaint(name);
             // Oddíl 37: host v hnízdě (sám odletí), nový pár v lese, novinka o vejci od páru či adopci
@@ -1060,11 +1061,14 @@
                 const open = !need.today || Boolean(need.guard);
                 const again = !open && Nest.REPEAT_NEEDS.includes(need.id);
                 // Věci jen pro jiný druh (olejnička, písková koupel…) se neukážou; oblíbená věc, kterou hráč už objevil, má srdíčko
-                const fav = (v.favs || {})[need.id];
+                // (u jídla jich může být víc: Nest.favKeyOf, oddíl 138)
+                const isFav = (id) => Boolean((v.favs || {})[Nest.favKeyOf(v.c.sp, need.id, id)]);
+                // Co si tvor dnes přeje (Přání dne, oddíl 137), je první a má zlatý okraj
+                const wish = praniDne.itemFor(v.id, need.id);
                 const cards = NEED_ITEMS(need.id).filter(id => items[id] > 0 && Nest.fitsSpecies(id, v.c.sp)).map(id => ({
-                    item: id, kind: 'care', need: need.id, n: items[id], ready: open || again, why: 'Na dnes už hotovo.', fav: fav === id,
-                    ...careEffect(state, id, { fav: fav === id, open, again })
-                })).sort((a, b) => Number(b.fav) - Number(a.fav));
+                    item: id, kind: 'care', need: need.id, n: items[id], ready: open || again, why: 'Na dnes už hotovo.', fav: isFav(id), wish: id === wish,
+                    ...careEffect(state, id, { fav: isFav(id), open, again })
+                })).sort((a, b) => Number(b.wish) - Number(a.wish) || Number(b.fav) - Number(a.fav));
                 // Pomazlit se a miska s vodou jsou vždy zdarma, pohladit a uspat znovu taky (celá záložka je pak jen pro radost): bez popisku
                 const free = again ? AGAIN_CARD[need.id] : open && FREE_CARD[need.id];
                 if (free) cards[again ? 'unshift' : 'push']({ item: '', kind: 'care', need: need.id, name: need.id === 'voda' ? Nest.waterOf(v.c.sp).name : free.name, icon: need.id === 'voda' ? need.icon : free.icon, art: need.id === 'voda' ? (v.c.sp === 'robot' ? 'zalozka-olej' : 'predmet-miska-vody') : '', ready: true, effect: '', say: again ? 'Znovu jen pro radost, zdarma' : 'Zdarma', free: true });
@@ -1160,10 +1164,10 @@
             const drag = cd.ready && !buy && (cd.item || cd.free) ? ` data-care-drag="${cd.item}" data-care-need="${cd.kind === 'care' || cd.kind === 'extra' ? cd.need : cd.kind}"` : '';
             // Čtečka: název, počet, plnější popis (cd.say, jinak popisek; prázdný se vynechá) a co s kartou jde udělat
             const say = String(cd.say !== undefined ? cd.say : cd.effect || '').replace(/\.$/, '');
-            const label = buy ? `${name}: ${say}. Koupit za ${item.price} peříček` : `${name}${cd.n ? `, ${cd.n}×` : ''}. ${say ? `${say}. ` : ''}${cd.ready ? (drag ? `Přetáhni na ${whom}, nebo klepni` : 'Klepni') : cd.why}`;
+            const label = buy ? `${name}: ${say}. Koupit za ${item.price} peříček` : `${name}${cd.n ? `, ${cd.n}×` : ''}. ${cd.wish ? 'Dnešní přání. ' : ''}${say ? `${say}. ` : ''}${cd.ready ? (drag ? `Přetáhni na ${whom}, nebo klepni` : 'Klepni') : cd.why}`;
             const art = cd.item ? img(Nest.itemArt(cd.item), 'h-full w-full object-contain') : cd.art ? img(`${ART}/${cd.art}.webp`, 'h-full w-full object-contain') : `<span class="hn-disc flex h-full w-full items-center justify-center rounded-full"><i data-lucide="${cd.icon}" class="h-5 w-5"></i></span>`;
             // Obrázek vlevo s počtem v rohu, název a popisek vedle něj: karta je nízká a oba texty zůstanou celé
-            return `<button type="button" data-action="${buy ? 'nest-buy-item' : 'nest-use'}" data-kind="${cd.kind}" data-item="${cd.item}"${cd.need ? ` data-need="${cd.need}"` : ''} data-ready="${cd.ready ? 1 : 0}"${cd.ready ? '' : ` data-why="${esc(cd.why)}"`}${drag}${cd.tip ? ' data-card-how' : ''} aria-label="${esc(cd.tip ? `${name}: ${cd.why}` : label)}" class="hn-card hn-card-${buy ? 'buy' : item ? item.tier : 'free'}${cd.hot ? ' hn-card-hot' : ''}${cd.ready || cd.tip ? '' : ' hn-card-off'} relative flex items-center gap-1.5 rounded-xl px-1.5 text-left">
+            return `<button type="button" data-action="${buy ? 'nest-buy-item' : 'nest-use'}" data-kind="${cd.kind}" data-item="${cd.item}"${cd.need ? ` data-need="${cd.need}"` : ''} data-ready="${cd.ready ? 1 : 0}"${cd.ready ? '' : ` data-why="${esc(cd.why)}"`}${drag}${cd.tip ? ' data-card-how' : ''}${cd.wish ? ' data-card-wish' : ''} aria-label="${esc(cd.tip ? `${name}: ${cd.why}` : label)}" class="hn-card hn-card-${buy ? 'buy' : item ? item.tier : 'free'}${cd.hot ? ' hn-card-hot' : ''}${cd.wish ? ' hn-card-wish' : ''}${cd.ready || cd.tip ? '' : ' hn-card-off'} relative flex items-center gap-1.5 rounded-xl px-1.5 text-left">
                 <span class="relative block h-11 w-11 shrink-0 short:h-10 short:w-10">
                     <span class="hn-card-art flex h-full w-full items-center justify-center">${art}</span>
                     ${cd.fav ? '<span data-card-fav class="hn-card-fav absolute -left-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full" aria-hidden="true"><i data-lucide="heart" class="h-2.5 w-2.5"></i></span>' : ''}
@@ -1421,9 +1425,9 @@
         };
 
         // Tržnice a zásoba: obrazovka Tržnice, zásoba, posilovače, hlídání, nákup a prodej (nest-trznice-ui.js)
-        const { buyNow, confirmBuy, confirmBuyEgg, confirmSell, confirmSellItem, marketHtml, openSit, useBoost } = TrzniceUi.create({
+        const { buyNow, confirmBuy, confirmBuyEgg, confirmSell, confirmSellItem, marketHtml, openSit, useBoost, watchShop } = TrzniceUi.create({
             Album, ART, BTN, BTN_SOFT, burzaChip, cap, CHIP, current, daysText, deps, eggImg, esc, feather, fem, H1, here, hereId, HINT, homeChip, img,
-            kindWord, load, MARKET_CATS, Nest, now, plural, ROOT, save, SELL_PAGE, shortDate, sound, SUB, thumb, today,
+            kindWord, load, MARKET_CATS, Nest, now, plural, ROOT, save, shortDate, sound, SUB, thumb, today,
             takeOver: (...args) => realvejce.openTake(...args),
             dialog: (...args) => dialog(...args), step: (...args) => step(...args), open: (...args) => open(...args), react: (...args) => react(...args), render: (...args) => render(...args),
             get dropIn() { return dropIn; }, set dropIn(value) { dropIn = value; },
@@ -1431,7 +1435,6 @@
             get marketCat() { return marketCat; }, set marketCat(value) { marketCat = value; },
             get marketTab() { return marketTab; }, set marketTab(value) { marketTab = value; },
             get pendingEvents() { return pendingEvents; }, set pendingEvents(value) { pendingEvents = value; }, get sbirka() { return sbirka; },
-            get sellPage() { return sellPage; }, set sellPage(value) { sellPage = value; },
             get sellPick() { return sellPick; }, set sellPick(value) { sellPick = value; },
             get view() { return view; }, set view(value) { view = value; }
         });
@@ -1455,7 +1458,7 @@
         });
         // Péče: okna událostí, péče a potřeby navíc, reakce, pohlazení, lék a věc přetažením na tvora (nest-pece-ui.js)
         const pece = PeceUi.create({
-            adultWord, ART, BTN, BTN_SOFT, calm, cap, CARE_FX, deps, dialog, domovNews: (...args) => domovy.news(...args), duelNews: (...args) => duelOdmeny.news(...args), esc, EXTRA_FX, feather, fem, here, hereId, img, kindWord,
+            adultWord, ART, BTN, BTN_SOFT, calm, cap, CARE_FX, deps, dialog, domovNews: (...args) => domovy.news(...args), nalezNews: (...args) => nalezy.announce(...args), praniDne: { done: (...args) => praniDne.done(...args), whenClear: (fn) => praniDne.whenClear(fn) }, duelNews: (...args) => duelOdmeny.news(...args), esc, EXTRA_FX, feather, fem, here, hereId, img, kindWord,
             load, neporadek, Nest, now, openSit, plural, root, save, Skills, sound, TalentUi, thumb, toast, today, useBoost, say: bublina.say, vychova: { afterCare: (...args) => vychova.afterCare(...args), news: (id) => vychova.news(id), seen: (id) => vychova.seen(id), short: (id) => vychova.short(id) },
             open: (...args) => open(...args), openReveal: (...args) => openReveal(...args), refillNeed, render: (...args) => render(...args), revealCards: (...args) => revealCards(...args),
             get busy() { return busy; }, set busy(value) { busy = value; }, get dropIn() { return dropIn; }, set dropIn(value) { dropIn = value; },
@@ -1471,7 +1474,7 @@
             Album, ART, BTN, BTN_SOFT, Card, daysText, DECO_PLACE, deps, dialog, DomovyUi, step, esc, feather, FRONT_AT, here, hereId, img, isHome, load, Nest, now,
             Photo, pragueHour, progressBar, root, save, shortDate, sound, timeOfDay, today, open: (...args) => open(...args),
             openPickEgg: (...args) => openPickEgg(...args), openProfile: (...args) => openProfile(...args), render: (...args) => render(...args),
-            shotTabs: (...args) => shotTabs(...args), switchTo: (...args) => switchTo(...args),
+            photoTaken: (id) => praniDne.photoTaken(id), shotTabs: (...args) => shotTabs(...args), switchTo: (...args) => switchTo(...args),
             get lastHome() { return lastHome; }, set lastHome(value) { lastHome = value; },
             get marketTab() { return marketTab; }, set marketTab(value) { marketTab = value; },
             get view() { return view; }, set view(value) { view = value; }
@@ -1481,6 +1484,7 @@
         const { openItems } = ZasobaUi.create({
             BTN, BTN_SOFT, deps, dialog, step, esc, feather, img, load, Nest, plural, today, openSit, useBoost,
             openDecor: (...args) => openDecor(...args), showTab: (...args) => showTab(...args),
+            VITRINA_ART: NalezyUi.ART, openVitrina: () => nalezy.openVitrina(),
             homeInfo: () => {
                 const state = load();
                 const id = hereId(state);
@@ -1488,6 +1492,11 @@
                 const v = Nest.creatureView(state, id, today());
                 return v ? { hatched: Boolean(v.c.hatched), sp: v.c.hatched ? v.c.sp : '', tabs: invTabs(v, state).map(tab => tab.id) } : null;
             }
+        });
+        // Vitrína nálezů (nest-nalezy-ui.js, oddíl 138): okno pod Zásobou a oznámení, že tvor něco přinesl
+        const nalezy = NalezyUi.create({
+            BTN, BTN_SOFT, calm, deps, dialog, step, esc, fem, img, load, Nest, plural, root, shortDate, sound, thumb,
+            openDecor: (...args) => openDecor(...args), openItems: (...args) => openItems(...args)
         });
         // Víc (oddíl 31): jen věci hnízda v mřížce 2 × 3 stejně velkých dlaždic s obrázky (zásoba, sklad vajec, album, výzdoba, parťák
         // a strážce, hlídání), se zapnutými výměnami pod nimi jeden řádek Burza (oddíl 34: nabídky, dražby, výměny a dárky v jednom
@@ -1536,7 +1545,7 @@
                 const button = event.target.closest('[data-menu]');
                 if (!button) return;
                 const which = button.dataset.menu;
-                if (which === 'items') openItems();
+                if (which === 'items') openItems(true);
                 else if (which === 'sklad') { deps.closeDialog(); marketTab = 'sklad'; open('market'); }
                 else if (which === 'sit') openSit();
                 else if (which === 'album') openAlbum();
@@ -1630,6 +1639,11 @@
         const vychova = VychovaUi.create({
             blockers: OhlaseniUi.BLOCKERS, BTN, BTN_SOFT, bublina, busy: () => busy || Boolean(morph), deps, dialog, here, isHome, load, Nest, pruvodce, ROW, save, step, thumb, today,
             duelTexts: (sp) => duel.vychovaTexts(sp)
+        });
+        // Přání dne (oddíl 137): bublina tvora ve scéně, okno s příběhem a poděkování (nest-prani-dne-ui.js)
+        const praniDne = PraniDneUi.create({
+            BTN, busy: () => busy || Boolean(morph), calm, deps, dialog, feather, flyFeathers: pece.flyFeathers, here, hereId, load, Nest, openPhoto, root: () => root(), save, showTab, sound, thumb, today,
+            pet: () => { const owl = root() && root().querySelector('[data-nest-creature="owl"]'); if (owl) petTap(owl); }
         });
         // Realistická vejce (oddíl 82): okno převzetí nového vejce a přemalování (nest-realvejce-ui.js)
         const realvejce = RealVejceUi.create({
@@ -1746,6 +1760,15 @@
             get view() { return view; }, set view(value) { view = value; }
         });
         const { finishSlide, finishTrip, preDrop, preSchedule, preloadSwitch, preloadTrip, switchTo, travel } = prechody;
+        // Pohlazení klepnutím na tvora nebo na jeho přání (nest-prani-dne-ui.js)
+        const petTap = (button) => {
+            const state = load();
+            const id = hereId(state);
+            if (!id || held(button)) return;
+            if (!state.c[id].hatched) { sound('nestPet'); react('pet'); return; }
+            petSave(id);
+            if (!petOwl(button)) { sound('nestPet'); react('pet'); }
+        };
         // ----- Navigace -----
         const render = () => {
             // Prázdné Vánoční krmítko se nenabízí (Nest.krmitkoShown): kdo by do něj zamířil (zpět z Tržnice), skončí v hnízdě v dubu
@@ -1753,7 +1776,7 @@
             // Domov, který hráč nemá (oddíl 72), se taky nenabízí
             if ((Nest.isDomov(view) || Nest.isTajne(view)) && !Nest.domovShown(load(), view)) { view = 'nest'; lastHome = 'nest'; }
             if (view === 'forest') paint(forestHtml(), 'forest');
-            else if (view === 'market') paint(marketHtml(), 'market');
+            else if (view === 'market') { paint(marketHtml(), 'market'); watchShop(root()); }
             else if (isHome(view) && view !== 'nest') paint(nestHtml(view), view);
             else paint(nestHtml(), 'nest');
         };
@@ -1772,7 +1795,7 @@
             render();
             entryMarketSync();
         };
-        const leave = () => { bublina.clear(); pruvodce.finish(); ohlaseni.finish(); prani.finish(); vychova.finish(); realvejce.finish(); finishTrip(); finishSlide(); preDrop(); prechody.preBack = null; finishPage(); stopLife(); view = null; stopMorph(); busy = false; forestMove = ''; deps.renderHome(); };
+        const leave = () => { bublina.clear(); praniDne.finish(); pruvodce.finish(); ohlaseni.finish(); prani.finish(); vychova.finish(); realvejce.finish(); finishTrip(); finishSlide(); preDrop(); prechody.preBack = null; finishPage(); stopLife(); view = null; stopMorph(); busy = false; forestMove = ''; deps.renderHome(); };
         // Zpět (šipka v hlavičce, Zpět v telefonu): o jeden krok; v lese nejdřív zruší stěhování, pak výběr tvora (kartička dole)
         const back = () => { if (morph) { stopMorph(); return; } if (busy) return; if (view === 'forest' && forestMove) { forestMove = ''; render(); return; } if (view === 'forest' && forestPick && deps.appContent.querySelector('[data-forest-card]')) { forestPick = ''; render(); return; } if (view === 'forest') { finishPage(); travel('nest'); } else if (view === 'market') { view = lastHome; render(); } else if (isHome(view) && view !== 'nest') switchTo('nest', -1); else leave(); };
         const place = () => ({ icon: 'bird', art: null, text: view === 'forest' ? 'Soví les' : view === 'market' ? 'Tržnice' : view === 'krmitko' ? 'Vánoční krmítko' : isHome(view) && view !== 'nest' ? Nest.SITE_INFO[view].name : 'Hnízdo' });
@@ -1967,14 +1990,9 @@
             'nest-tab': (button) => showTab(button.dataset.tab),
             'nest-use': (button) => useCard(button),
             'nest-buy-item': (button) => { if (buyNow(button.dataset.item)) render(); },
-            'nest-pet': (button) => {
-                const state = load();
-                const id = hereId(state);
-                if (!id || held(button)) return;
-                if (!state.c[id].hatched) { sound('nestPet'); react('pet'); return; }
-                petSave(id);
-                if (!petOwl(button)) { sound('nestPet'); react('pet'); }
-            },
+            'nest-pet': (button) => petTap(button),
+            // Přání dne (oddíl 137): klepnutí na bublinu tvora
+            'nest-prani-dne': () => praniDne.tap(),
             'nest-hatch': () => hatchNow(),
             'nest-menu': () => openMenu(),
             'nest-photo': () => openPhoto(),
@@ -1984,7 +2002,6 @@
             'nest-market-cat': (button) => { marketCat = button.dataset.cat; render(); },
             'nest-buy': (button) => confirmBuy(button.dataset.item),
             'nest-sell-item': (button) => { sellPick = null; confirmSellItem(button.dataset.item); },
-            'nest-sell-page': (button) => { if (button.disabled) return; sellPage = Math.max(0, Number(button.dataset.page) || 0); render(); },
             'nest-buy-egg': (button) => confirmBuyEgg(button.dataset.offer),
             // Ze skladu do hnízda: kam a jestli vyměnit, řeší nest-misto-ui.js
             'nest-to-nest': (button) => misto.choose(button.dataset.id, 'sklad', (target) => putEgg(button.dataset.id, target)),

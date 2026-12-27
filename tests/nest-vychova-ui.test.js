@@ -61,7 +61,7 @@ test('profil rostoucího tvora: posuvník, dny, co vede, rada a z čeho se schop
     assert.match(plain(Ui.panels(v, { texts: Ui.textsOf(null, 'sycek', 'a') }).growing), /Zatím vede útok a kartě se hodí víc\./);
     assert.match(plain(Ui.panels(v, { texts: Ui.textsOf(null, 'sycek', '') }).growing), /Zatím vede útok ?, kartě se hodí obojí\./);
     assert.match(words, /Schopnost do duelu rozhodne se za 50 dní Rychlost hráno 1 den Lov hráno 2 dny Uspávání hráno 0 dní Pomoc hráno 0 dní/);
-    assert.match(words, /Získá tu, kterou se učí nejvíc dní ?, zatím vede Lov ?\. .*Lov učí Peříčko na proutku nebo Šiška\. Když tvora zahraješ po správné odpovědi, tvor soupeře s nejvyšším útokem ztratí 1 výdrž\./);
+    assert.match(words, /Získá tu, kterou se učí nejvíc dní ?, zatím vede Lov ?\. .*Lov učí Peříčko na proutku, Šiška, Papírový drak nebo Schovaný poklad\. Když tvora zahraješ po správné odpovědi, tvor soupeře s nejvyšším útokem ztratí 1 výdrž\./);
     assert.match(growing, /data-vychova-skill="l" aria-pressed="true"/);
     assert.equal((growing.match(/aria-pressed="true"/g) || []).length, 1);
     // Jezdec: bez dnů uprostřed, jinak podle podílu a vždy v dráze
@@ -300,4 +300,58 @@ test('slovo „tělo“ se v žádném textu výchovy hráči neukáže', () => 
     texts.push(bad.reason, require('../tips.js').BY_ID.get('hnizdo-vychova').text);
     for (const text of texts) assert.doesNotMatch(String(text), BODY_WORD, String(text).slice(0, 80));
     assert.match(Ui.HINT, /^Jídlo posiluje útok, nebo výdrž do Karetního duelu\. Hraní učí schopnost\. Jak na tom tvor je, uvidíš v jeho profilu pod Duel\.$/);
+});
+
+test('Bylinka zapomnění: tlačítko jen u hotové výchovy, když ji hráč má, na Burze nikdy', () => {
+    const v = Nest.vychovaOf(stateOf({ t1: grown({ vy: { t: 'h', s: 'p' } }) }).c.t1, 't1');
+    const { settled } = Ui.panels(v, { forget: true });
+    clean(settled, 'řádek s Bylinkou');
+    assert.match(plain(settled), /S Bylinkou zapomnění můžeš posílení i schopnost změnit\. Změnit$/);
+    assert.match(settled, /data-vychova-forget/);
+    for (const opts of [{}, { forget: true, ro: true }]) assert.doesNotMatch(Ui.panels(v, opts).settled, /Bylink|data-vychova-forget/);
+    // Dospívající má hotovou jen polovinu, kdo čeká na volbu, Bylinku nepotřebuje
+    assert.doesNotMatch(Ui.panels(viewOf({ gn: 55, vy: { t: 'a' }, vc: { [ago(1)]: '.r' } }), { forget: true }).settled, /Bylink/);
+    assert.doesNotMatch(Ui.panels(Nest.vychovaOf(stateOf({ t1: grown() }).c.t1, 't1'), { forget: true }).settled, /Bylink/);
+});
+
+test('Bylinka zapomnění: spotřebuje se až potvrzením, stejnou volbu nevezme a řekne proč', () => {
+    const state = stateOf({ t1: grown({ name: 'Ája', vy: { t: 'h', s: 'p', o: 'ts' } }), t2: grown({ name: 'Bob', vy: { t: 'h', s: 'p', o: 'ts' } }) });
+    state.g['test|bylinka'] = { d: ago(1), f: 0, i: { [Nest.FORGET_ITEM]: 1 } };
+    const h = setup(Nest.parse(JSON.parse(JSON.stringify(state))));
+    const have = () => Nest.balance(h.state).items[Nest.FORGET_ITEM] || 0;
+    assert.equal(have(), 1);
+    let back = 0;
+    const go = () => h.ui.forget({ id: 't1', back: () => { back += 1; } });
+    go();
+    const { html, title } = h.last();
+    clean(html, 'okno Bylinky');
+    assert.equal(title, 'Bylinka zapomnění');
+    assert.match(plain(html), /Bylinka se spotřebuje, až volbu potvrdíš\. Potvrdit Nechat, jak to je$/);
+    assert.doesNotMatch(html, /napořád|data-vychova-all|data-vychova-count/);
+    // Předvolené a označené je to, co umí teď
+    assert.deepEqual([...html.matchAll(/data-vychova-pick="(\w:\w)" aria-pressed="true"/g)].map(m => m[1]), ['t:h', 's:p']);
+    assert.equal((html.match(/data-vychova-now/g) || []).length, 2);
+    // Kdo okno zavře, o nic nepřijde
+    h.tap('[data-vychova-later]');
+    assert.equal(back, 1);
+    assert.equal(h.log.saves, 0);
+    // Stejná volba: nic se nespotřebuje a okno zůstane s vysvětlením
+    go();
+    const line = { textContent: '' };
+    h.last().onClick({ target: { closest: (q) => (q === '[data-vychova-yes]' ? { closest: () => ({ querySelector: () => line }) } : null) } });
+    assert.match(line.textContent, /^Tohle už umí\./);
+    assert.equal(h.log.saves, 0);
+    assert.equal(back, 1);
+    h.tap('[data-vychova-pick]', { vychovaPick: 's:l' });
+    h.tap('[data-vychova-yes]');
+    assert.deepEqual(h.state.c.t1.vy, { t: 'h', s: 'l', n: 1, o: 'ts' });
+    assert.deepEqual(h.state.c.t2.vy, { t: 'h', s: 'p', o: 'ts' });
+    assert.equal(have(), 0);
+    assert.equal(back, 2);
+    assert.equal(h.log.toasts[0], `Hotovo. ${Ui.newsText('Ája', { t: 'h', s: 'l' })}`);
+    assert.match(h.log.toasts[0], /výdrž a schopnost Lov\.$/);
+    // Bez Bylinky se okno neotevře
+    const n = h.log.dialogs.length;
+    go();
+    assert.equal(h.log.dialogs.length, n);
 });

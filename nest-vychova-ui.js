@@ -3,7 +3,8 @@
 // - štítek na kartě jídla a hračky („Posílí útok“, „Učí lovu“), věta v Zásobě a v Tržnici, malý štítek nad tvorem po krmení a hraní,
 // - výchova v profilu: posuvník těla, žetony schopností a kolik dní zbývá (záložka Duel, duel-profil-ui.js), řádek na záložce O tvorovi,
 // - oznámení, že se tělo nebo schopnost ustálily (do okna dospělosti a do odhalení karty, jinak bublina Mudrlanta), každé jednou,
-// - okno volby pro tvory, kteří vyrostli dřív, řádek ve Víc a jednou připomínka v bublině.
+// - okno volby pro tvory, kteří vyrostli dřív, řádek ve Víc a jednou připomínka v bublině,
+// - Bylinka zapomnění (oddíl 138): tlačítko na záložce Duel dospělého tvora, jen když ji hráč má, a stejné okno pro nový výběr.
 // Karetní duel se načítá až na požádání (duel-nacteni.js), proto nic z tohohle souboru na duel-*.js nezávisí: co přesně tělo a schopnost
 // v duelu dělají, řekne duel-texty.js (bodyText, skillText, bodyAdvice), když je po ruce, jinak krátké věty BODY_FX a SKILL_FX.
 // Texty musí pochopit i hráč, který pravidla nezná (přání uživatele 27. 12. 2026). Každý proto říká, co se rozhoduje, čím to hráč ovlivní,
@@ -131,11 +132,19 @@
     ].join('');
     const waitHtml = (v, ro) => (!v.tWait && !v.sWait ? '' : ro ? '<p data-vychova-wait class="vy-text">Zatím platí tohle, jednou to ještě půjde změnit.</p>'
         : `<div data-vychova-wait class="vy-wait"><p>${v.tWait && v.sWait ? 'Obojí' : v.tWait ? 'Vyšší útok, nebo výdrž' : 'Schopnost'} můžeš jednou změnit, pak už to zůstane.</p><button type="button" data-vychova-choose class="vy-choose">Vybrat</button></div>`);
-    // Celá výchova do záložky Duel. settled = řádky do okénka Co má z druhu a z výchovy ('' = ještě nic), growing = co se teprve rozhoduje
-    const panels = (v, { texts = PLAIN, ro = false } = {}) => ({
-        settled: rowsHtml(v, texts) + waitHtml(v, ro),
-        growing: `${!v.tFix && !v.tWait ? bodyPanel(v, texts) : ''}${!v.sFix && !v.sWait ? skillPanel(v, texts) : ''}`
-    });
+    // Bylinka zapomnění: hráč ji má a tvor má výchovu hotovou, vybrat ji jde znovu
+    const herb = (cls = 'vy-herb') => `<img src="${esc(Nest.itemArt(Nest.FORGET_ITEM))}" alt="" class="${cls}" draggable="false">`;
+    const forgetHtml = () => `<div data-vychova-herb class="vy-wait">${herb()}<p>S Bylinkou zapomnění můžeš posílení i schopnost změnit.</p><button type="button" data-vychova-forget class="vy-choose">Změnit</button></div>`;
+    // Celá výchova do záložky Duel. settled = řádky do okénka Co má z druhu a z výchovy ('' = ještě nic), growing = co se teprve rozhoduje,
+    // forget = hráč má Bylinku zapomnění pro tohohle tvora; row = je tu řádek s tlačítkem (volba nebo Bylinka)
+    const panels = (v, { texts = PLAIN, ro = false, forget = false } = {}) => {
+        const row = waitHtml(v, ro) + (forget && !ro && v.tFix && v.sFix ? forgetHtml() : '');
+        return {
+            settled: rowsHtml(v, texts) + row,
+            growing: `${!v.tFix && !v.tWait ? bodyPanel(v, texts) : ''}${!v.sFix && !v.sWait ? skillPanel(v, texts) : ''}`,
+            row: !!row
+        };
+    };
     // Řádek na záložce O tvorovi. to: 'volba' (otevře volbu), 'duel' (záložka Duel), '' = jen text. Na nízkém displeji je první záložka
     // plná, tam výchovu ukáže jen záložka Duel (kdo čeká na volbu, má na ní tečku). Bez duelu zůstane řádek všude
     const aboutRow = (v, { ro = false, duel = false } = {}) => {
@@ -167,19 +176,24 @@
         }
         return out;
     };
-    const option = (half, k, on, text) => `<button type="button" data-vychova-pick="${half}:${k}" aria-pressed="${on}" class="vy-opt vy-${k}${on ? ' vy-opt-on' : ''}"><span class="vy-opt-head">${icon(k, 'vy-opt-ico')}<b>${esc(infoOf(k).name)}</b></span><i>${esc(glue(text))}</i></button>`;
-    // w = { id, v, name, species, pic, at, total, left, pick: { t, s }, texts, back (otevřeno z profilu) }, h = { BTN, BTN_SOFT }
+    const option = (half, k, on, text, now = false) => `<button type="button" data-vychova-pick="${half}:${k}" aria-pressed="${on}" class="vy-opt vy-${k}${on ? ' vy-opt-on' : ''}"><span class="vy-opt-head">${icon(k, 'vy-opt-ico')}<b>${esc(infoOf(k).name)}</b>${now ? '<span data-vychova-now class="vy-now">teď</span>' : ''}</span><i>${esc(glue(text))}</i></button>`;
+    // w = { id, v, name, species, pic, at, total, left, pick: { t, s }, texts, back (otevřeno z profilu),
+    //   forget: { t, s } = co umí teď, když jde o nový výběr s Bylinkou, why = proč to teď nejde potvrdit }, h = { BTN, BTN_SOFT }
+    const HERB_TEXT = 'Bylinka se spotřebuje, až volbu potvrdíš.';
     const choiceHtml = (w, h) => {
-        const { v, texts, pick } = w;
-        const body = !v.tWait ? '' : `<div class="vy-group"><div class="vy-ask"><h3 class="hn-ink">Vyšší útok, nebo výdrž?</h3>${texts.advice ? `<span class="vy-tip" data-vychova-tip="${texts.advice}">Víc se hodí ${lower(BODY_INFO[texts.advice].name)}</span>` : ''}</div><div class="vy-opts">${BODIES.map(k => option('t', k, pick.t === k, BODY_SHORT[k])).join('')}</div></div>`;
+        const { texts, pick, forget } = w;
+        const v = forget ? { tWait: true, sWait: true } : w.v;
+        const isNow = (half, k) => Boolean(forget) && forget[half] === k;
+        const body = !v.tWait ? '' : `<div class="vy-group"><div class="vy-ask"><h3 class="hn-ink">Vyšší útok, nebo výdrž?</h3>${texts.advice ? `<span class="vy-tip" data-vychova-tip="${texts.advice}">Víc se hodí ${lower(BODY_INFO[texts.advice].name)}</span>` : ''}</div><div class="vy-opts">${BODIES.map(k => option('t', k, pick.t === k, BODY_SHORT[k], isNow('t', k))).join('')}</div></div>`;
         const skill = !v.sWait ? (v.sFix || !v.tWait ? '' : '<p class="hn-ink-2 vy-text px-0.5">Schopnost teď nevybíráš, do dospělosti ji naučí hračky.</p>')
-            : `<div class="vy-group"><h3 class="hn-ink">Schopnost po správné odpovědi</h3><div class="vy-opts">${SKILLS.map(k => option('s', k, pick.s === k, tail(texts.skill(k)))).join('')}</div></div>`;
+            : `<div class="vy-group"><h3 class="hn-ink">Schopnost po správné odpovědi</h3><div class="vy-opts">${SKILLS.map(k => option('s', k, pick.s === k, tail(texts.skill(k)), isNow('s', k))).join('')}</div></div>`;
         return `<div data-vychova-choice="${esc(w.id)}" class="flex flex-col gap-2 short:gap-1.5">
             <div class="flex items-center gap-3">${w.pic}<div class="min-w-0 flex-1"><p class="hn-ink wrap-anywhere text-[16px] font-black leading-tight">${esc(w.name)}</p><p class="hn-ink-2 text-[12px] font-semibold leading-snug">${esc(w.species)}</p></div>${w.total > 1 ? `<span data-vychova-count class="hn-soft hn-ink-2 shrink-0 rounded-full px-2.5 py-1 text-[12px] font-black tabular-nums">${w.at} z ${w.total}</span>` : ''}</div>
             ${body}${skill}
-            <p data-vychova-forever class="hn-ink flex items-center justify-center gap-1.5 text-[12.5px] font-black leading-snug"><i data-lucide="lock" class="hn-accent h-3.5 w-3.5 shrink-0" aria-hidden="true"></i>Volba je napořád.</p>
+            ${forget ? `<p data-vychova-herb-text role="status" class="hn-ink flex items-center justify-center gap-1.5 text-[12.5px] font-black leading-snug">${herb('h-6 w-6 shrink-0 object-contain')}<span>${esc(glue(HERB_TEXT))}</span></p>`
+        : '<p data-vychova-forever class="hn-ink flex items-center justify-center gap-1.5 text-[12.5px] font-black leading-snug"><i data-lucide="lock" class="hn-accent h-3.5 w-3.5 shrink-0" aria-hidden="true"></i>Volba je napořád.</p>'}
             <button type="button" data-vychova-yes class="${h.BTN} w-full">${w.left > 1 ? 'Potvrdit a další' : 'Potvrdit'}</button>
-            <div class="grid ${w.left > 1 ? 'grid-cols-2 ' : ''}gap-2"><button type="button" data-vychova-later${w.back ? ' data-x-back' : ''} class="${h.BTN_SOFT} !px-1.5">Nechat na později</button>${w.left > 1 ? `<button type="button" data-vychova-all class="${h.BTN_SOFT} !px-1.5">Nechat, co mají</button>` : ''}</div>
+            <div class="grid ${w.left > 1 ? 'grid-cols-2 ' : ''}gap-2"><button type="button" data-vychova-later${w.back ? ' data-x-back' : ''} class="${h.BTN_SOFT} !px-1.5">${forget ? 'Nechat, jak to je' : 'Nechat na později'}</button>${w.left > 1 ? `<button type="button" data-vychova-all class="${h.BTN_SOFT} !px-1.5">Nechat, co mají</button>` : ''}</div>
         </div>`;
     };
     // Potvrzení, že si všichni zbylí nechají, co mají teď
@@ -299,6 +313,27 @@
             const s = N.seeVychova(r.state, id);
             return s.ok ? s.state : r.state;
         };
+        // --- Bylinka zapomnění (oddíl 138): stejné okno pro jednoho dospělého tvora, předvolené je to, co umí teď ---
+        const drawForget = () => {
+            const state = load();
+            const info = N.forgetInfo(state, win.id);
+            if (!info || !info.have) { close(); return; }
+            const c = state.c[win.id];
+            if (!win.pick.t) win.pick = { t: info.t, s: info.s };
+            const overlay = dialog(N.ITEMS[N.FORGET_ITEM].name, choiceHtml({ id: win.id, name: nameOf(state, win.id), species: N.SPECIES[c.sp].name || N.SPECIES[c.sp].short, pic: thumb(c, 'h-14 w-14 shrink-0 short:h-11 short:w-11', 'stastne'), total: 1, left: 1, pick: win.pick, texts: texts(c.sp), back: Boolean(win.back), forget: { t: info.t, s: info.s } }, { BTN, BTN_SOFT }), onClick);
+            const { id, back } = win;
+            step('bylinka', () => forget({ id, back }));
+            deps.renderIcons(overlay);
+        };
+        // Potvrzeno: teprve teď se Bylinka spotřebuje. Stejnou volbu hra nevezme a řekne to na místě
+        const useHerb = (yes) => {
+            const r = N.forgetVychova(load(), win.id, win.pick);
+            if (!r.ok) { yes.closest('[data-vychova-choice]').querySelector('[data-vychova-herb-text] span').textContent = r.reason; return; }
+            save(r.state);
+            const [name, pick] = [nameOf(r.state, win.id), win.pick];
+            close();
+            deps.showToast(`Hotovo. ${newsText(name, pick)}`);
+        };
         const onClick = (event) => {
             if (!win) return;
             const on = (sel) => event.target.closest(sel);
@@ -309,6 +344,7 @@
                 pick.closest('.vy-opts').querySelectorAll('[data-vychova-pick]').forEach(el => { el.setAttribute('aria-pressed', String(el === pick)); el.classList.toggle('vy-opt-on', el === pick); });
                 return;
             }
+            if (win.forget && on('[data-vychova-yes]')) { useHerb(on('[data-vychova-yes]')); return; }
             if (on('[data-vychova-yes]')) {
                 const before = load();
                 const after = choose(before, win.id, win.pick);
@@ -335,9 +371,11 @@
             draw();
         };
 
-        return { afterCare, afterPaint, finish, menuHtml, news, open, seen, short };
+        const forget = ({ id, back = null }) => { win = { ids: [id], only: id, back, id, pick: {}, total: 1, done: 0, forget: true }; drawForget(); };
+
+        return { afterCare, afterPaint, finish, forget, menuHtml, news, open, seen, short };
     };
     return {
-        aboutRow, afterLabel, allHtml, BODY_FX, BODY_SHORT, bodyAt, chipHtml, choiceHtml, create, HINT, icon, keyOf, newsText, orderOf, paintPins, panels, PLAIN, purpose, SKILL_FX, summary, tally, tapSkill, textsOf, TITLE
+        aboutRow, afterLabel, allHtml, BODY_FX, BODY_SHORT, bodyAt, chipHtml, choiceHtml, create, HERB_TEXT, HINT, icon, keyOf, newsText, orderOf, paintPins, panels, PLAIN, purpose, SKILL_FX, summary, tally, tapSkill, textsOf, TITLE
     };
 });
