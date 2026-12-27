@@ -1,6 +1,8 @@
-// Složka webu jako při nasazení (pages.yml): soubory z „cp -r … _site/app/“, složky s daty a obrázky jen odkazem, pak scripts/balicky.js.
+// Složka webu jako při nasazení (pages.yml): soubory z „cp -r … _site/app/“, složky s daty a obrázky jen odkazem, pak scripts/duel-motor.js
+// (duel-verze.js, bez něj by se service worker nenainstaloval) a scripts/balicky.js.
 // Pro tests/balicky.test.js a tests/e2e-balicky.test.js.
 const fs = require('node:fs');
+const { execFileSync } = require('node:child_process');
 const os = require('node:os');
 const path = require('node:path');
 const { build, loadEsbuild } = require('../scripts/balicky.js');
@@ -14,6 +16,7 @@ const rawSite = () => {
         if (fs.statSync(from).isDirectory()) fs.symlinkSync(from, path.join(dir, name));
         else fs.copyFileSync(from, path.join(dir, name));
     }
+    execFileSync(process.execPath, [path.join(ROOT, 'scripts', 'duel-motor.js'), dir], { stdio: 'ignore' });
     return dir;
 };
 const esbuild = () => loadEsbuild(process.env.ESBUILD_DIR || '');
