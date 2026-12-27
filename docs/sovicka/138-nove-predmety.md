@@ -26,15 +26,24 @@ Dosavadní oblíbené věci (`FAVS`) se nemění nikomu. U 34 druhů, kde to sed
 
 ### Zásoba a odměny
 
-- **Strop běžných věcí je 90** (dřív 60), protože běžných druhů je 58 místo 34. Zásoba ve Víc je seřazená podle skupin a má stránky: na nízkém displeji 16 věcí, jinak 20, ať se okno vejde bez posouvání.
+- **Strop běžných věcí je 90** (dřív 60), protože běžných druhů je 58 místo 34. Zásoba ve Víc je seřazená podle skupin a její seznam se posouvá (viz Posouvané seznamy).
 - **Odměny za hry jsou pestřejší, ne větší.** Zásobníky mají stejný poměr skupin (jídlo 6 : koupání 3 : hračky 3 : spaní 2) a průměrná cena věci zůstala do 8 % (hlídá test). Šance na vzácné věci se nezměnila a Bylinka v odměnách není. Dá se jen koupit, dostat od Mudrlanta nebo vyměnit.
 - První uspání za den vezme kteroukoli věc na spaní, ne jen lampičku a polštářek.
 
 ### Tržnice
 
 - Nahoře **nabídka dne**: jedno jídlo, jedna hračka a jedna věc do hnízda (koupání, spánek, výzdoba). `Nest.dayOffer(den)` je pro všechny hráče stejná, projde celou skupinu, než se začne opakovat, a nikdy nedá totéž dva dny po sobě. **Žádná sleva, žádný odpočet, cena je běžná** a hra to říká: „Koupíš je i kdykoli jindy.“ Sezónní věci, věci jen pro některé druhy a barevné kuličky v ní nejsou.
-- Každá kategorie má stránky, když se věci nevejdou (`marketPage`). Počet řad se řídí výškou displeje.
+- Zboží v kategorii se posouvá (viz Posouvané seznamy), na místě zůstává nadpis, záložky, nabídka dne, kategorie i věta pod seznamem.
 - U jídla je vidět „Útok“ nebo „Výdrž“, u hračky schopnost. Bez čísel a bez znaménka plus.
+
+### Posouvané seznamy (`.hn-list`, `watchList` v `nest-zasoba-ui.js`)
+
+Tržnice (záložka Zboží) a Zásoba měly nejdřív stránky se šipkami. Uživatel si 27. 12. 2026 přál seznam posouvat, je to výjimka z pravidla, že se okna vejdou bez posouvání. Na 360×640 jsou v Tržnici vidět čtyři celé řady a kus další.
+
+- Posouvá se jen seznam, prstem, kolečkem i tabulátorem. Stránka ani okno pod ním se nehnou (`overscroll-behavior: contain`).
+- Dokud pod okrajem něco je, dolní okraj se prolíná do pozadí. Na konci a u krátkých seznamů prolnutí není (`--hn-fade`).
+- Po koupi, po okně věci a po návratu z vitríny zůstane seznam, kde byl. Jiná kategorie a Zásoba otevřená z Víc začínají nahoře.
+- Vitrína se vejde celá a neposouvá se. Záložka Prodat má stránky jako dřív.
 
 ### Vitrína nálezů (`nest-nalezy.js`, `nest-nalezy-ui.js`)
 

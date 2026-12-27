@@ -126,11 +126,21 @@ const wheelToEnd = async (tab, sel) => {
     await tab.mouse.wheel(0, 600);
     await tab.waitForTimeout(150);
 };
-const swipe = async (context, tab, sel, distance) => {
+// Tah prstem dolů přes seznam, dokud není nahoře, a ještě jednou navíc
+const dragToTop = async (context, tab, sel) => {
     const box = await tab.locator(sel).boundingBox();
     const cdp = await context.newCDPSession(tab);
-    await cdp.send('Input.synthesizeScrollGesture', { x: Math.round(box.x + box.width / 2), y: Math.round(box.y + box.height / 2), yDistance: distance, gestureSourceType: 'touch', speed: 2000 });
-    await tab.waitForTimeout(150);
+    const x = Math.round(box.x + box.width / 2);
+    const [from, to] = [box.y + 24, box.y + box.height - 24];
+    const touch = (type, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: y === undefined ? [] : [{ x, y: Math.round(y) }] });
+    for (let i = 0, extra = 1; i < 12 && extra >= 0; i++) {
+        if ((await listInfo(tab, sel)).top <= 0) extra--;
+        await touch('touchStart', from);
+        for (let k = 1; k <= 8; k++) { await touch('touchMove', from + (to - from) * k / 8); await tab.waitForTimeout(16); }
+        await touch('touchEnd');
+        await tab.waitForTimeout(250);
+    }
+    await cdp.detach();
 };
 // Seznam se posouvá jen sám: okolí stojí, prolnutí je vidět do konce a na konci zmizí
 const checkList = async (context, tab, sel, label) => {
@@ -144,7 +154,7 @@ const checkList = async (context, tab, sel, label) => {
     const end = await listInfo(tab, sel);
     assert.ok(end.top >= end.room - 1 && end.fade <= 1, `${label}: na konci bez prolnutí (${JSON.stringify(end)})`);
     assert.deepEqual([end.page, end.from, end.to], [0, start.from, start.to], `${label}: okolí seznamu stojí`);
-    await swipe(context, tab, sel, 4000);
+    await dragToTop(context, tab, sel);
     const back = await listInfo(tab, sel);
     assert.deepEqual([back.top, back.page], [0, 0], `${label}: prstem zpátky nahoru`);
     return start;
