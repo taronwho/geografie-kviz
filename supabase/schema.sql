@@ -18821,9 +18821,9 @@ grant execute on function public.nest_wishes_mine(), public.nest_wish_add(text),
 --     nest_domov_of, nest_domov_ids), viz docs/sovicka/121-lochneska-jednorozec.md.
 -- 119: osm vzácných ptáků s pestrými přírodními vejci (alkoun, drozd, cetie, emu, tinama, sokol, kulík, vlhovec) v katalogu Hnízda
 --     (nest_admin_catalog: species i real), viz docs/obrazky/117-osm-ptaku-pestra-vejce.md.
--- 120: dvaatřicet nových předmětů do Hnízda (jídlo, hračky, péče, výzdoba, Bylinka zapomnění) v seznamu nest_admin_item_ids, takže jdou
+-- 121: dvaatřicet nových předmětů do Hnízda (jídlo, hračky, péče, výzdoba, Bylinka zapomnění) v seznamu nest_admin_item_ids, takže jdou
 --     darovat, prodat i vyměnit. Nálezy do vitríny a Zlatý glóbus v něm schválně nejsou, viz docs/sovicka/138-nove-predmety.md.
 create or replace function public.schema_version() returns integer
-language sql immutable as $$ select 120 $$;
+language sql immutable as $$ select 121 $$;
 revoke all on function public.schema_version() from public, anon;
 grant execute on function public.schema_version() to authenticated;

@@ -1,7 +1,7 @@
--- Aktualizace databáze ze schématu 119 na 120 (nové předměty do Hnízda: jídlo, hračky, péče, výzdoba a Bylinka zapomnění; docs/sovicka/138-nove-predmety.md).
+-- Aktualizace databáze ze schématu 120 na 121 (nové předměty do Hnízda: jídlo, hračky, péče, výzdoba a Bylinka zapomnění; docs/sovicka/138-nove-predmety.md).
 -- Celý supabase/schema.sql je přes 1 MB a SQL Editor v Supabase ho odmítne („Query is too large“). Tenhle soubor obsahuje jen změny
--- oproti schématu 119: seznam předmětů, které jdou darovat, prodat a vyměnit (nest_admin_item_ids), a verze schématu (120).
--- Stávající data se nemění. Po spuštění: select schema_version(); musí vrátit 120.
+-- oproti schématu 120: seznam předmětů, které jdou darovat, prodat a vyměnit (nest_admin_item_ids), a verze schématu (121).
+-- Stávající data se nemění. Po spuštění: select schema_version(); musí vrátit 121.
 
 create or replace function public.nest_admin_item_ids() returns text[]
 language sql immutable set search_path = public as $$
@@ -21,4 +21,4 @@ language sql immutable set search_path = public as $$
 $$;
 
 create or replace function public.schema_version() returns integer
-language sql immutable as $$ select 120 $$;
+language sql immutable as $$ select 121 $$;

@@ -66,9 +66,9 @@ Dospělý tvor s hotovou výchovou si ji vybere znovu, útok nebo výdrž i scho
 - `Nest.forgetVychova(state, id, { t, s })` → `{ ok, state, id }` nebo `{ ok: false, reason }`. Zapíše `c.vy.n + 1`.
 - Dvě zařízení: vyšší `n` vyhraje. Při stejném `n` a různé volbě platí na obou jedna z nich celá, nikdy směs.
 
-### Obchodování a server (schéma 120)
+### Obchodování a server (schéma 121)
 
-- Všech 32 nových předmětů z tabulky nahoře jde darovat, prodat i vyměnit, i Bylinka. Server je zná z `nest_admin_item_ids` (`supabase/aktualizace-119-na-120.sql`). Prodej Bylinky zpět do Tržnice dá 28 peříček, jako u ostatních vzácných věcí je to málo.
+- Všech 32 nových předmětů z tabulky nahoře jde darovat, prodat i vyměnit, i Bylinka. Server je zná z `nest_admin_item_ids` (`supabase/aktualizace-120-na-121.sql`). Prodej Bylinky zpět do Tržnice dá 28 peříček, jako u ostatních vzácných věcí je to málo.
 - Zlatý glóbus v seznamu není. Kdyby ho někdo do nabídky podstrčil, hra i server ho odmítnou.
 
 ### Testy

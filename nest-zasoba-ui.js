@@ -94,8 +94,8 @@
             const vitrina = ctx.openVitrina ? `<button type="button" data-zasoba-vitrina class="hn-panel flex min-h-[2.75rem] w-full items-center gap-2.5 rounded-2xl px-2.5 py-1 text-left">${img(ctx.VITRINA_ART, 'h-9 w-9 shrink-0 object-contain')}<span class="min-w-0 flex-1"><span class="hn-ink block text-[13.5px] font-black leading-tight">Vitrína nálezů</span><span class="hn-ink-2 block text-[11px] font-semibold leading-snug">${finds ? `Máš v ní ${plural(finds, 'nález', 'nálezy', 'nálezů')}` : 'Co ti tvorové sami přinesou'}</span></span><i data-lucide="chevron-right" class="hn-ink-2 h-4 w-4 shrink-0"></i></button>` : '';
             const tile = (id) => {
                 const item = Nest.ITEMS[id];
-                return `<button type="button" data-zasoba-item="${id}" aria-label="${esc(`${item.name}, ${bal.items[id]}×. K čemu to je`)}" class="hn-panel${item.tier === 'better' ? ' hn-rare' : ''} relative flex min-w-0 flex-col items-center gap-0.5 rounded-xl px-1 py-1 text-center">
-                    <span class="relative shrink-0">${img(Nest.itemArt(id), 'h-8 w-8 object-contain')}<span class="hn-badge absolute -bottom-1 -right-1.5 min-w-[1.15rem] rounded-full px-1 text-center text-[9px] font-black leading-[1.15rem] tabular-nums">${bal.items[id] > 99 ? '99+' : bal.items[id]}</span></span>
+                return `<button type="button" data-zasoba-item="${id}" aria-label="${esc(`${item.name}, ${bal.items[id]}×. K čemu to je`)}" class="hn-panel${item.tier === 'better' ? ' hn-rare' : ''} relative flex min-w-0 flex-col items-center gap-1 rounded-xl px-1 py-1 text-center">
+                    <span class="relative shrink-0">${img(Nest.itemArt(id), 'h-8 w-8 object-contain')}<span class="hn-badge absolute bottom-0 -right-2.5 min-w-[1.15rem] rounded-full px-1 text-center text-[9px] font-black leading-[1.15rem] tabular-nums">${bal.items[id] > 99 ? '99+' : bal.items[id]}</span></span>
                     <span class="hn-ink block w-full hyphens-auto wrap-anywhere text-[10.5px] font-black leading-tight" lang="cs">${esc(item.name)}</span>
                 </button>`;
             };
