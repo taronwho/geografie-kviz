@@ -49,6 +49,9 @@
     const Hlavicka = window.MudrlantHlavicka || null;
     // Společný vzhled Kvízu dne a Dnešních otázek (denni-vzhled.js): postup v hlavičce, kompaktní verdikt, další hra dne
     const Denni = window.MudrlantDenniVzhled || null;
+    // Víkendový kvíz od 1. 1. 2027 (vikend-vyber.js, vikend-otazka.js): okruhy, výběr a ručně psané otázky
+    const VikendVyber = window.MudrlantVikendVyber || null;
+    const VikendOtazka = window.MudrlantVikendOtazka || null;
     const placeMark = (place, cls, me = false) => (Medaile ? Medaile.html(place, { cls, me }) : `${place}.`);
     // Scéna v úvodu (třída hra-hero) je jen navíc: když by se úvod s ní nevešel bez posouvání, nebo kvůli ní zmizela spodní lišta
     // (placeBar ji schová, když by se obsah s ní nevešel), pruh se odebere a lišta se vrátí (stejně jako sorting.js a puzzle.js).
@@ -673,6 +676,8 @@
     const loadMapData = memoizeBy(() => Promise.all([fetchJson('data/mapa.json'), fetchJson('data/mapa-tvary.json').catch(() => ({ shapes: {} })), fetchJson('data/mapa-opravy.json').catch(() => ({}))])
         .then(([map, shapes, fixes]) => ({ ...map, shapes: shapes.shapes || {}, skip: fixes.skip || {}, points: fixes.points || {} })));
     // Slepé mapy regionů (kraje, spolkové země, státy USA… – data/regiony.json), načtou se s první mapou regionu nebo města
+    // Ručně psané otázky Víkendového kvízu jednoho tématu (scripts/build-vikend.js): stáhnou se, až když se víkend hraje
+    const loadVikendBank = memoizeBy((topic) => fetchJson(`data/vikend/${topic}.json`));
     const loadRegions = memoizeBy(() => fetchJson('data/regiony.json'));
     // Fotky, na kterých je napsaná odpověď (jméno na dresu, název na plakátu) – najde je OCR při sestavení dat
     // (npm run audit:photo-text); bez souboru se hraje dál se všemi fotkami
@@ -990,9 +995,10 @@
         // options.plain = vždy základní otázka „Co je to?“ bez mapy a zvláštních druhů (Tajemná otázka dne, mystery.js)
         // options.kind = druh otázky, který určil Víkendový kvíz (weekend-quiz.js kindsFor): 'name' = otázka na název, jiný druh sestaví
         // téma (topic.kindQuestion); když to u položky nejde, otázka na název. Bez options.kind losuje druh téma samo (specialQuestion)
-        // Kvíz dne a Dnešní otázky: den otázky, podle kterého se vynechají hádací druhy (denni-vyber.js)
-        const dailyDay = ['daily', 'quiz'].includes(options.mode || mode) ? String(options.day || getDayKey()) : '';
-        const special = options.plain ? null : (await mapQuestionFor(item, ctx, options))
+        // options.question = hotový zvláštní druh otázky (Víkendový kvíz, vikend-otazka.js)
+        // Kvíz dne, Dnešní otázky a Víkendový kvíz od 1. 1. 2027: den otázky, podle kterého se vynechají hádací druhy (denni-vyber.js)
+        const dailyDay = ['daily', 'quiz'].includes(options.mode || mode) || (options.mode === 'vikend' && VikendVyber && VikendVyber.applies(options.day)) ? String(options.day || getDayKey()) : '';
+        const special = options.plain ? null : options.question || (await mapQuestionFor(item, ctx, options))
             || (options.kind ? (options.kind !== 'name' && topic.kindQuestion ? topic.kindQuestion(options.kind, item, ctx, rng) : null)
                 : specialQuestionFor(item, ctx, rng, dailyDay));
         const category = categoryOf(topic, item.c);
@@ -3461,6 +3467,7 @@
     // Postup v hlavičce (dílek za otázku): Kvíz dne 10, Dnešní otázky 16 v pořadí témat jako v jejich okně; jinde (a u dnešní otázky z archivu) nic
     const denniPostup = () => {
         if (screen !== 'round') return null;
+        if (mode === 'vikend' && weekendCtl) return weekendCtl.postup();
         if (mode === 'quiz' && quiz && DailyQuiz) {
             const summary = DailyQuiz.attemptSummary(quiz);
             return { key: `kviz:${quiz.day}`, total: DailyQuiz.QUESTIONS, bits: DailyQuiz.bitsOf(summary.bitmap, summary.answered), now: quizIndex };
@@ -4670,7 +4677,10 @@
 
     // Panel otázky: popis a odemčené nápovědy, za záložkami tlačítko na další nápovědu
     // U otázky s obrázkem je popis (i s názvem díla) nápovědou (krok 'text'): vidět je jen obrázek
+    const vikendUi = (data) => ({ esc: escapeHtml, art: (id, cls) => uiArt(id, cls), card: CARD, cardTitle: CARD_TITLE, style: styleOf(TOPIC_BY_ID[data.topic]), known: isKnownRef });
+    const vikendOwn = (data) => Boolean(VikendOtazka && VikendOtazka.isOwn(data));
     const questionPanel = (data) => {
+        if (vikendOwn(data)) return VikendOtazka.panelHtml(data, vikendUi(data), round.hintLevel > 1);
         const style = styleOf(TOPIC_BY_ID[data.topic]);
         const unlocked = data.hints.slice(0, round.hintLevel - 1);
         const image = data.questionImage ? [{ key: 'image', label: data.questionImage.label, icon: data.questionImage.icon, html: photoPane('question-image') }] : [];
@@ -4960,8 +4970,8 @@
         }
         return `<span data-opponent-chip="open" class="${OPPONENT_CHIP}" title="Výzvu zatím nikdo nepřijal: hraje ji, kdo dostane odkaz"><span aria-hidden="true" class="${OPPONENT_BUBBLE}"><i data-lucide="share-2" class="h-3 w-3"></i></span><span data-opponent-name class="wrap-anywhere">Otevřená výzva</span></span>`;
     };
-    // Čas otázky v záhlaví Ukaž na mapě a číselné otázky: rozhoduje v pořadí zápasu turnaje i Kvízu dne
-    const timedRound = () => Boolean((mode === 'challenge' && challenge && challenge.tournament) || mode === 'quiz');
+    // Čas otázky v záhlaví: rozhoduje v pořadí zápasu turnaje, Kvízu dne i Víkendového kvízu
+    const timedRound = () => Boolean((mode === 'challenge' && challenge && challenge.tournament) || mode === 'quiz' || mode === 'vikend');
     // Záhlaví otázky: ve hře proti hráči řádek „body (a čas) vlevo – soupeř vpravo“ nad štítkem druhu otázky, který pak má celou šířku
     // (vedle čipů by na telefonu zbylo na štítek jen pár písmen); jinak body vlevo a čas vpravo vedle štítku jako dřív.
     // Vrací { top: HTML nad štítkem, label: třída šířky štítku }
@@ -5002,7 +5012,7 @@
                 ${renderAnswerInput(data)}
             </section>`;
 
-        const timed = Boolean((mode === 'challenge' && challenge && challenge.tournament) || mode === 'quiz' || mode === 'vikend');
+        const timed = timedRound();
         const header = questionHeaderTop({ timed });
         // Při psaní je pole nahoře: otevřená klávesnice by ho jinak zakryla. Nová otázka přijede krátce zprava (q-in), překreslení stojí
         appContent.innerHTML = `
@@ -5176,9 +5186,9 @@
     // jednou zazáří (src/input.css „Odpověď a oslava“); při překreslení výsledku se nic nepřehrává
     // Kolik nápověd hráč použil z kolika, které otázka měla („Bez nápovědy“, „Nápovědy 1 z 2“)
     const hintsUsedText = (data) => (!data.hints.length ? '' : round.hintLevel > 1 ? `Nápovědy ${round.hintLevel - 1} z ${data.hints.length}` : 'Bez nápovědy');
-    // Kompaktní verdikt (denni-vzhled.js, vzhled jako v Řazení) jen v Kvízu dne a Dnešních otázkách; jinde null = dosavadní velký rámeček.
+    // Kompaktní verdikt (denni-vzhled.js, vzhled jako v Řazení) jen v Kvízu dne, Dnešních otázkách a Víkendovém kvízu; jinde null = dosavadní velký rámeček.
     // Vrací funkci { ok, title, note, correct, wrong } → HTML, kterou dostanou i otázky na mapě a číselné otázky (ui.verdict)
-    const denniVerdict = (data, fresh = false) => (Denni && (mode === 'quiz' || mode === 'daily') ? (parts) => {
+    const denniVerdict = (data, fresh = false) => (Denni && (mode === 'quiz' || mode === 'daily' || mode === 'vikend') ? (parts) => {
         const tone = 'text-slate-600 dark:text-slate-300';
         return Denni.verdictHtml({ ...parts, fresh, owl: uiArt(parts.ok ? 'sova-radost' : 'sova-smutek', `h-12 w-12 -my-1${fresh ? ' verdict-owl' : ''}`),
             total: scoreTotalLine(parts.ok ? 'text-emerald-800 dark:text-emerald-200' : 'text-rose-800 dark:text-rose-200'), stats: answerStatsLine(data, tone),
@@ -5423,6 +5433,7 @@
         // Verdikt se pohne jen poprvé po odpovědi; výsledek se jen krátce prolne (bez posunu), ať vynikne verdikt
         const fresh = freshVerdicts.delete(round);
         const trip = tripRound(); // výprava Na mapě: mapa v rámu hned pod verdiktem
+        const own = vikendOwn(data); // ručně psaná otázka Víkendového kvízu: místo karty položky vysvětlení
         const mapFirst = !trip && data.question && data.question.type === 'map'; // otázka na mapě: hned pod verdiktem mapa s tipem a správným místem
         appContent.innerHTML = `
             <div class="${keepScroll ? '' : 'res-in '}flex min-h-full w-full flex-col bg-slate-50 dark:bg-slate-900">
@@ -5431,7 +5442,7 @@
                     ${trip ? mapaCtl.frameHtml(resultPanel(data)) : mapFirst ? resultPanel(data) : ''}
                     ${mode === 'daily' && data.archive ? renderStatsCard(data) : ''}
 
-                    <div>
+                    ${own ? VikendOtazka.resultHtml(data, vikendUi(data)) : `<div>
                         ${isTime(data) ? '' : `<div class="mb-1.5 flex flex-wrap items-center gap-1.5">
                             <span class="inline-flex items-center gap-1.5 rounded-lg border px-2 py-1 text-[10px] font-black uppercase tracking-widest text-white ${style.solid}">
                                 <i data-lucide="${category.icon}" class="h-3.5 w-3.5"></i> ${escapeHtml(data.typeLabel)}
@@ -5444,12 +5455,12 @@
                         <p class="mt-1 flex items-center gap-1.5 text-sm font-semibold text-slate-500 dark:text-slate-400">
                             <i data-lucide="${topic.subtitleIcon || 'navigation'}" class="h-4 w-4 shrink-0 ${style.text}"></i> ${escapeHtml(data.subtitle)}
                         </p>`}
-                    </div>
+                    </div>`}
 
-                    ${trip || mapFirst ? '' : resultPanel(data)}
+                    ${trip || mapFirst || own ? '' : resultPanel(data)}
                     ${renderOtherChoices(data)}
 
-                    ${isTime(data) ? '' : `<p data-answer-text class="${answerText ? '' : 'hidden '}text-[15px] font-medium leading-relaxed text-slate-700 dark:text-slate-200">${escapeHtml(answerText)}</p>`}
+                    ${isTime(data) || own ? '' : `<p data-answer-text class="${answerText ? '' : 'hidden '}text-[15px] font-medium leading-relaxed text-slate-700 dark:text-slate-200">${escapeHtml(answerText)}</p>`}
 
                     ${resultFacts.length && !isTime(data) ? `
                         <section class="${CARD} p-4">
@@ -5468,9 +5479,9 @@
                     ${(mode === 'daily' && data.archive) || mode === 'challenge' || mode === 'quiz' || mode === 'vikend' ? '' : renderStatsCard(data)}
 
                     <div class="flex gap-2">
-                        <a href="${wikipediaUrl(data.title)}" target="_blank" rel="noopener noreferrer" class="flex min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-slate-100 py-3 text-sm font-bold text-slate-700 transition-colors hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700">
+                        ${data.title ? `<a href="${wikipediaUrl(data.title)}" target="_blank" rel="noopener noreferrer" class="flex min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-slate-100 py-3 text-sm font-bold text-slate-700 transition-colors hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700">
                         <i data-lucide="book-open" class="h-4 w-4"></i> Číst na Wikipedii
-                    </a>
+                    </a>` : ''}
                         ${canReport() ? REPORT_TEXT_BUTTON : ''}
                     </div>
                 </div>
@@ -7517,7 +7528,8 @@
         if (mode === 'daily' && current.dailyDate && round.dailyFirst) nestGame('dnes', { count: TOPICS.filter(topic => (stats.daily[topic.id] || {})[current.dailyDate]).length, streak: longestStreak(), run: longestRun(), day: current.dailyDate });
         else if (mode === 'practice') nestGame('trenink');
         // Číselná otázka se ptá na čísla, ne na položku, Časové souvislosti na vztah v čase: do chyb, opakování ani poznaných položek nejdou
-        if (isNumeric(current) || isTime(current)) { awardXp(stats); return; }
+        // (ručně psaná otázka Víkendového kvízu na jednu okolnost také ne)
+        if (isNumeric(current) || isTime(current) || vikendOwn(current)) { awardXp(stats); return; }
         // Neuhodnutá položka jde do seznamu chyb v učení, správně uhodnutá z něj zmizí a počítá se do postupu v okruzích
         round.wasMistake = loadMistakes().includes(`${current.topic}:${current.id}`);
         writeJson(KEYS.mistakes, updateMistakes(loadMistakes(), `${current.topic}:${current.id}`, round.correct));
@@ -14323,6 +14335,7 @@
         ctxAsOf, loadTopic, createSeededRandom, timed, getLevelCount, answerDetails, flushPendingSnapshots, within, appUrl, helpers: quizHelpers,
         loadProgress, saveProgress, grantBadges, announce, levelProgress, settleGoals, applyLook, syncProgress, specialTile, mainShown, fitHero, resultMotion, Pohyb,
         chronicleLog, nestGame: (...args) => nestGame(...args), startLogin: (...args) => startLogin(...args), paintHome: () => paintTab('dnes'),
+        DailyQuiz, quizGroups, loadBank: loadVikendBank, nextGameButton, hasDetails, describeSnapshot, openBreakdown,
         get isLoading() { return isLoading; }, get round() { return round; }, get current() { return current; },
         get mode() { return mode; }, set mode(value) { mode = value; }, get screen() { return screen; }, set screen(value) { screen = value; }
     });
@@ -18552,6 +18565,7 @@
         'vikend-start': () => { if (weekendCtl) weekendCtl.start(); },
         'vikend-tab': (button) => { if (weekendCtl) weekendCtl.setTab(button.dataset.tab); },
         'vikend-share': () => { if (weekendCtl) weekendCtl.share(); },
+        'vikend-answers': () => { if (weekendCtl) weekendCtl.answers(); },
         'vikend-home': () => renderHome(),
         'vikend-login': () => { if (weekendCtl) weekendCtl.login(); },
         'share-image': () => shareDailyImage(),

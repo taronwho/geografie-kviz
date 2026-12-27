@@ -39,6 +39,8 @@
     const MAX = { rada: 1, serad: 1, mapa: 2, nazev: 2, special: 2 };
     const FILL = { rada: 1, serad: 1, mapa: 3, nazev: 3, special: 3 };
     const OWN = 6;
+    // Věc z víkendu nemá Kvíz dne nejmíň tolik dní před pátkem a po něm (Dnešní otázky 30 dní, denni-vyber.js)
+    const APART = 9;
 
     const applies = (friday) => typeof friday === 'string' && friday >= FROM;
     const addDays = (day, count) => new Date(Date.parse(`${day}T00:00:00Z`) + count * 86400000).toISOString().slice(0, 10);
@@ -112,5 +114,5 @@
         return { okruh, plan: arrange(picked.slice(0, QUESTIONS), `mudrlant-vikend-${friday}`).map((row, slot) => ({ slot, topic, ...row })) };
     };
 
-    return { FROM, QUESTIONS, OKRUHY, KINDS, OWN, MAX, applies, turnOf, okruhOf, labelOf, planFor, take, arrange };
+    return { FROM, QUESTIONS, OKRUHY, KINDS, OWN, MAX, APART, applies, turnOf, okruhOf, labelOf, planFor, take, arrange };
 });
