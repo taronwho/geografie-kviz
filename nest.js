@@ -4153,7 +4153,7 @@
         traitProgress, traitsOf
     });
     // Oddíl 135: výchova z jídla a hraček (nest-vychova.js)
-    const { chooseVychova, cleanVychova, duelVychova, itemTeaches, mergeVychova, noteVychova, reopenVychova, settleVychova, shiftVychova, vychovaOf, vychovaWaiting, vychovaWaits } = Vychova.create({
+    const { chooseVychova, cleanVychova, duelVychova, itemTeaches, mergeVychova, noteVychova, reopenVychova, seeVychova, settleVychova, shiftVychova, vychovaNews, vychovaOf, vychovaWaiting, vychovaWaits } = Vychova.create({
         clone, fail, growOf, growth, isDay, isObject, persOf, phaseOf
     });
     // Pouto dospělého parťáka (oddíl 85.21, nest-pouto.js): jiskra za hraní nejvýš jednou za 7 dní, pírka i přes strop součtu
@@ -4822,7 +4822,7 @@
         TRAITS, TRAIT_INFO, POUTO_EVERY, POUTO_CARE, sparkLetters, poutoDay, SPARK_COST, TRAIT_MAX, TRAITS_CAP, ROLE_SPARK_DAYS, PERS_TRAIT, ACT_POINTS, ACT_KEEP, sparkTrait, actScores, sparkCounts, traitsOf, traitsFrom, traitProgress, todaySpark,
         PARTNER_FROM, poutoExtra, poutoNext,
         // Oddíl 135: výchova
-        FOOD_BODY: Vychova.FOOD_BODY, TOY_SKILL: Vychova.TOY_SKILL, BODY_INFO: Vychova.BODY_INFO, SKILL_INFO: Vychova.SKILL_INFO, chooseVychova, duelVychova, itemTeaches, vychovaOf, vychovaWaiting, vychovaWaits,
+        FOOD_BODY: Vychova.FOOD_BODY, TOY_SKILL: Vychova.TOY_SKILL, BODY_INFO: Vychova.BODY_INFO, SKILL_INFO: Vychova.SKILL_INFO, chooseVychova, duelVychova, itemTeaches, seeVychova, vychovaNews, vychovaOf, vychovaWaiting, vychovaWaits,
         TOPIC_NAMES, TOPIC_IDS, OBOR_LEVELS, SLOT3_DROPS, oboryOf, slotsOf, oborLevel, dropsTotal, nextObor, LEARN_DROP_CHANCE,
         partnerId, guardianId, setHelper, validHelper, HINT_PLACES, HINT_LIMITS, hintAllowed, hintInfo, useHint,
         TALENTS, TALENT_EVERY, talentOf, talentStars, lastTalent, TALENT_FROM, talentNext, talentLine, rhythmText, talentView, careToday, SIGNS, SIGN_IDS, signOf, signFor, isFullMoon, fullMoonAt, fullMoonNear, pragueDayOf, isHolidayDay,

@@ -1930,15 +1930,15 @@ enginu (`Duel.creatureStats`, `Duel.adviceOf`) a vět z `duel-texty.js`, nic se 
 
 **Kde se duel ukáže:**
 - **Profil tvora, čtvrtá záložka Duel** (`o`, `s`, `k`, `d`): karta s čísly, cena, útok, výdrž, skupina, **Silnější útok na** a **Slabší
-  obrana proti**, okna **Co umí** a **Odkud je síla** (druh, dospělost, talent). Klepnutí na kartu ukáže celé vysvětlení jako ve hře po
+  obrana proti**, okna **Co umí** a **Odkud je síla** (druh a výchova, oddíl 135.6). Klepnutí na kartu ukáže celé vysvětlení jako ve hře po
   podržení. Dole jsou jen **Za hrdinu** (85.38) a **Hrát karetní duel**, ostatní akce i Za parťáka jsou na zbylých záložkách. Vejce záložku nemá.
 - **Album:** zvětšená karta tvora i karta ze Sbírky má tlačítko **Do duelu**. Karta se otočí na duelovou stranu (místo loga) a tlačítkem
   **Otočit zpět** se vrátí. Při „omezit pohyb“ se strana vymění hned. Karta vejce tlačítko nemá.
 - **Burza:** zvětšená karta má dole řádek „V duelu: cena 3, útok 3, výdrž 4“, profil nabízeného tvora záložku Duel jen ke čtení.
-- **Okna Talent a Moudrost** (klepnutí na záložce Schopnosti): řádek **V duelu**, co dělají hvězdičky a kolikrát za hru tvor jako hrdina poradí.
+- **Okno Moudrost** (klepnutí na záložce Schopnosti): řádek **V duelu**, kolikrát za hru tvor jako hrdina poradí. Okno Talent ho od 27. 12. 2026 nemá, hvězdičky v duelu nahradila výchova (oddíl 135).
 - **Víc:** řádek **Karetní duel** otevře hru v záložce Soupeři.
 
-**Odchylky od návrhu 85.10:** řádky V duelu jsou v oknech Talent a Moudrost, protože záložka Schopnosti je na 360 × 640 plná. V okně
+**Odchylky od návrhu 85.10:** řádek V duelu je v okně Moudrost, protože záložka Schopnosti je na 360 × 640 plná. V okně
 Odvaha je řádek V duelu, až bude duel otevřený všem a začne dávat odměny (85.35). Důvod lovu skupin zůstává v návodu hry.
 
 **Proč „Silnější útok na“ a „Slabší obrana proti“:** ptáci a bezobratlí se loví navzájem. Krátké „Silnější proti ptákům“ a hned pod tím „Slabší
