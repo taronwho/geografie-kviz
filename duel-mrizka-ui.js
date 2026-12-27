@@ -50,14 +50,20 @@
         }
         return widths.get(text);
     };
-    // Jeden řádek, a když by byl moc drobný, dvě slova pod sebou
+    // Nejdelší jména z jednoho slova: kde se smí rozdělit na dva řádky (měkký spojovník, na jednom řádku není vidět)
+    const SHY = '\u00ad';
+    const SPLIT = { Brachiosaurus: `Brachio${SHY}saurus`, Archaeopteryx: `Archaeo${SHY}pteryx` };
+    // Jeden řádek, a když by byl moc drobný, dvě slova (nebo rozdělené slovo) pod sebou
     const nameFit = (name, w, widthOf = emWidth) => {
         const measure = (text) => widthOf(text) - (w < MINI ? TIGHT * text.length : 0);
         const room = w - (w < MINI ? 2 : 4);
         const cap = Math.max(11.5, w * 0.14);
         const one = Math.min(cap, room / measure(name));
-        if (one >= 9.5 || !name.includes(' ')) return { size: one, two: false };
-        const two = Math.min(10, room / Math.max(...name.split(' ').map(measure)));
+        const parts = SPLIT[name] ? SPLIT[name].replace(SHY, '- ').split(' ') : name.split(' ');
+        if (one >= 9.5 || parts.length < 2) return { size: one, two: false };
+        const widest = Math.max(...parts.map(measure));
+        // Nejdelší slovo (dvoubarevná) smí až na bod od kraje proužku, ať písmo neklesne pod 8 bodů
+        const two = Math.min(10, Math.max(room / widest, Math.min(8.2, (w - 2) / widest)));
         return two > one ? { size: two, two: true } : { size: one, two: false };
     };
     // Jméno v dlaždici: nejdelší slovo se musí vejít do šířky a všechny řádky do výšky height
@@ -66,11 +72,15 @@
         const set = () => el.style.setProperty('--fs', `${size.toFixed(2)}px`);
         for (set(); el.offsetHeight > height && size > 8; set()) size -= 0.5;
     };
-    const fitNames = (el, w) => el.querySelectorAll('.dk-name').forEach(strip => {
-        const { size, two } = nameFit(strip.textContent.trim(), w);
-        strip.style.setProperty('--fs', `${size.toFixed(2)}px`);
-        strip.classList.toggle('dv-two', two);
-    });
+    // Napíše jméno do box (písmo --fs, třída cls = dva řádky); label = prvek s textem jména
+    const setName = (box, label, w, cls) => {
+        const name = label.textContent.trim().replaceAll(SHY, '');
+        const { size, two } = nameFit(name, w);
+        if (SPLIT[name]) label.textContent = two ? SPLIT[name] : name;
+        box.style.setProperty('--fs', `${size.toFixed(2)}px`);
+        box.classList.toggle(cls, two);
+    };
+    const fitNames = (el, w) => el.querySelectorAll('.dk-name').forEach(strip => setName(strip, strip.firstElementChild, w, 'dv-two'));
     const apply = (el, grid) => {
         el.classList.toggle('dv-low', grid.low);
         el.classList.toggle('dv-mini', grid.w < MINI);
@@ -124,5 +134,5 @@
         return { run, deal, fly, vanish, pop, nudge };
     };
 
-    return { MIN, layout, heightOf, nameFit, fitText, apply, create };
+    return { MIN, SPLIT, layout, heightOf, nameFit, setName, fitText, apply, create };
 });
