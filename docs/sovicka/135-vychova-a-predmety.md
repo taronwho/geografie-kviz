@@ -16,7 +16,7 @@ Slovo „tělo“ z návrhu bylo pro hráče matoucí (uživatel 27. 12. 2026), 
 | Peříčko na proutku, Šiška, Papírový drak, Schovaný poklad | **Lov**: když tvora zahraješ po správné odpovědi, tvor soupeře s nejvyšším útokem ztratí 1 výdrž |
 | Bubliny, Zrcátko, Duhový hranol | **Uspávání**: když tvora zahraješ po správné odpovědi, tvor soupeře s nejvyšším útokem nesmí v příštím tahu útočit |
 | Zvoneček, Bubínek, Loutka | **Pomoc**: když tvora zahraješ po správné odpovědi, ostatní tvoji tvorové na poli mají výdrž o 1 vyšší |
-| Tunel, Dřevěný štít, Stan z větví | **Ochrana**: když tvora zahraješ po správné odpovědi, štít ho v příštím tahu soupeře jednou ochrání před ztrátou výdrže |
+| Tunel, Dřevěný štít, Stan z větví | **Ochrana**: když tvora zahraješ po správné odpovědi, štít mu v příštím tahu soupeře jednou zachrání až 3 výdrže |
 | Pohádková knížka, Doktorský kufřík, Plyšový medvídek | **Léčení**: když tvora zahraješ po správné odpovědi, vrátí tvému hrdinovi 2 výdrže |
 
 Ochrana a Léčení přibyly na přání uživatele 27. 12. 2026. Co když schopnost nemá co dělat a další nejasná místa jsou v oddílu 136.2.

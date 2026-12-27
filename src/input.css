@@ -7463,7 +7463,10 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
     .dp-roste [data-duel-vs="silny"] + [data-duel-vs="slaby"] { display: none; }
     .dp-roste .vy-box { padding-block: 2px 3px; } .dp-roste .vy-text { margin-top: 1px; line-height: 1.18; } .dp-roste .vy-token-ico { width: 16px; height: 16px; }
     /* Schopnost učí až čtyři hračky a jejich jména potřebují řádek navíc (oddíl 138): portrét v hlavičce je jen tak vysoký jako jméno vedle něj */
-    [data-nest-profile][data-tab="d"]:has(.dp-roste) .hn-pf-portrait { width: 2.05rem; height: 2.05rem; border-radius: 0.7rem; } }
+    [data-nest-profile][data-tab="d"]:has(.dp-roste) .hn-pf-portrait { width: 2.05rem; height: 2.05rem; border-radius: 0.7rem; }
+    /* Šest schopností jsou dvě řady žetonů: okno smí využít celou výšku kromě okrajů 1rem a mezera pod jeho nadpisem je menší */
+    #dialog-overlay > div:has(.dp-roste) { max-height: calc(100dvh - 2rem); }
+    #dialog-overlay > div:has(.dp-roste) > [data-dialog-head] { margin-bottom: 0.2rem; } }
 @media (prefers-color-scheme: dark) { .dp .du-detail-stats div { background: rgb(20 12 8 / 0.45); box-shadow: inset 0 0 0 1px rgb(224 191 141 / 0.35); } }
 /* Duelová strana karty: stejně velká jako zvětšená karta (.hn-zoom-card), vždy světlý papír jako karta sama */
 .dp-back { --dp-w: calc(min(58dvh, 30rem, calc((100vw - 2.5rem) * 1.4)) / 1.4); position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: calc(var(--dp-w) * 0.045); font-size: calc(var(--dp-w) * 0.046); font-weight: 600; line-height: 1.25; text-align: left; color: #3c121c; background: #f6e7c4 url(icons/hnizdo/textura-pergamen.webp) 50% 0 / 420px; box-shadow: inset 0 0 0 3px #3c121c, inset 0 0 0 6px #c9a25c; border-radius: inherit; }
@@ -7515,12 +7518,12 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .vy-pin { position: absolute; left: var(--vy-at, 50%); top: 50%; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 99px; background: #fffaf0; box-shadow: inset 0 0 0 3px #6b4423, 0 2px 4px rgb(60 30 0 / 0.4); }
 .vy-foods { display: flex; justify-content: space-between; gap: 8px; margin-top: 1px; font-size: 11px; font-weight: 700; line-height: 1.15; }
 .vy-tokens { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin-top: 4px; }
-.vy-token { display: flex; min-width: 0; min-height: 40px; align-items: center; gap: 5px; padding: 4px 4px 4px 6px; border-radius: 11px; text-align: left; line-height: 1.12; background: rgb(255 255 255 / 0.55); box-shadow: inset 0 0 0 1.5px rgb(120 80 40 / 0.22); -webkit-tap-highlight-color: transparent; }
+.vy-token { display: flex; min-width: 0; min-height: 40px; align-items: center; gap: 4px; padding: 4px 3px 4px 5px; border-radius: 11px; text-align: left; line-height: 1.12; background: rgb(255 255 255 / 0.55); box-shadow: inset 0 0 0 1.5px rgb(120 80 40 / 0.22); -webkit-tap-highlight-color: transparent; }
 .vy-token > span { min-width: 0; }
 .vy-token b, .vy-token i { display: block; white-space: nowrap; }
 .vy-token b { font-size: 11.5px; font-weight: 900; letter-spacing: -0.01em; color: var(--hn-ink); }
 .vy-token i { font-size: 10.5px; font-weight: 700; font-style: normal; color: var(--hn-ink-2); }
-.vy-token-ico { width: 25px; height: 25px; flex: none; object-fit: contain; }
+.vy-token-ico { width: 20px; height: 20px; flex: none; object-fit: contain; }
 .vy-token[aria-pressed="true"] { box-shadow: inset 0 0 0 2px #6b4423; }
 .vy-lead { background: linear-gradient(#fff6d8, #ffe6a4); box-shadow: inset 0 0 0 1.5px #c98a1a, 0 2px 0 #c98a1a; }
 .vy-lead[aria-pressed="true"] { box-shadow: inset 0 0 0 2px #b87708, 0 2px 0 #c98a1a; }
@@ -7529,7 +7532,10 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .vy-wait { display: flex; align-items: center; gap: 8px; margin-top: 3px; }
 .vy-wait p { min-width: 0; flex: 1; }
 .vy-choose { display: inline-flex; min-height: 36px; flex: none; align-items: center; justify-content: center; padding: 0 14px; border-radius: 12px; font-size: 13px; font-weight: 900; color: #fff; background: #8a1f3d; box-shadow: 0 3px 0 #5c1229; }
-/* Okno volby: útok a výdrž dvě dlaždice vedle sebe, schopnosti 2 × 3 */
+/* Okno volby: útok a výdrž dvě dlaždice vedle sebe, schopnosti 2 × 3. Na nízkém displeji (nebo když se okno nevejde) jsou schopnosti
+   3 × 2 jen s ikonou a jménem a větu o té vybrané má řádek pod nimi (.vy-said) */
+.vy-said { display: none; min-height: 2.5em; margin-top: 5px; font-size: 12.5px; font-weight: 600; line-height: 1.25; text-wrap: pretty; }
+.vy-said b { font-weight: 900; color: var(--vy); }
 .vy-group h3 { margin-bottom: 4px; font-size: 13px; font-weight: 900; line-height: 1.2; }
 .vy-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 .vy-opt { position: relative; display: flex; min-width: 0; min-height: 58px; flex-direction: column; justify-content: flex-start; padding: 6px 8px 8px; border-radius: 14px; text-align: left; background: rgb(255 253 246 / 0.85); box-shadow: inset 0 0 0 1.5px rgb(120 80 40 / 0.24); -webkit-tap-highlight-color: transparent; }
@@ -7550,7 +7556,23 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .vy-pair .vy-ico { width: 22px; height: 22px; }
 .vy-pair .vy-ico + .vy-ico { margin-left: -5px; margin-top: 7px; }
 [data-vychova-yes]:disabled { opacity: 1; }
+.fit-short .vy-said { display: block; }
+.fit-short .vy-opts-s { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.fit-short .vy-opts-s .vy-opt { min-height: 38px; justify-content: center; padding: 4px 4px 5px 6px; border-radius: 12px; }
+.fit-short .vy-opts-s .vy-opt i { display: none; }
+.fit-short .vy-opts-s .vy-opt b { font-size: 12.5px; letter-spacing: -0.01em; }
+.fit-short .vy-opts-s .vy-opt-head { gap: 4px; }
+.fit-short .vy-opts-s .vy-opt-ico { width: 20px; height: 20px; }
+.fit-short .vy-opts-s .vy-now { position: absolute; top: -7px; right: 4px; }
 @media (max-height: 770px) {
+    .vy-said { display: block; }
+    .vy-opts-s { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .vy-opts-s .vy-opt { min-height: 38px; justify-content: center; padding: 4px 4px 5px 6px; border-radius: 12px; }
+    .vy-opts-s .vy-opt i { display: none; }
+    .vy-opts-s .vy-opt b { font-size: 12.5px; letter-spacing: -0.01em; }
+    .vy-opts-s .vy-opt-head { gap: 4px; }
+    .vy-opts-s .vy-opt-ico { width: 20px; height: 20px; }
+    .vy-opts-s .vy-now { position: absolute; top: -7px; right: 4px; }
     .vy-box { padding: 3px 9px 4px; }
     .vy-tokens { margin-top: 2px; }
     .vy-scale { margin-top: 1px; }
@@ -7564,7 +7586,7 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
     .vy-text { margin-top: 2px; line-height: 1.24; }
     .vy-tokens { gap: 4px; }
     .vy-token { min-height: 0; padding: 2px 3px 2px 5px; }
-    .vy-token-ico { width: 21px; height: 21px; }
+    .vy-token-ico { width: 18px; height: 18px; }
 }
 @media (max-width: 379px) { .vy-fx, .vy-token i { font-size: 10px; } }
 @media (prefers-color-scheme: dark) {

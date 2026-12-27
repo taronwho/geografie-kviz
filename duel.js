@@ -276,17 +276,22 @@
         const ignore = kind === 'boj' && src && abOf(src).ignoreArmor;
         const info = { type: 'hit', side: s, u: t.u, n: 0, base: n, kind, by: src ? src.u : undefined };
         if (why) info.why = why;
-        // Ochrana (136.2): jen v tahu soupeře. Jde před Ocasem, ten tak zůstane na příště
-        const shield = Boolean(t.sh) && s !== st.cur && !ignore;
-        if (has(t, 'ocas') && !ignore && !shield) { dropKw(t, 'ocas'); ev.push({ ...info, ocas: true }); return 0; }
+        // Ochrana (136.2): jen v tahu soupeře. Co zachytí celé, k tomu Ocas nemusí, větší ztrátu zastaví on a štít zůstane
+        const shield = t.sh && s !== st.cur && !ignore ? t.sh : 0;
+        if (has(t, 'ocas') && !ignore && n > shield) { dropKw(t, 'ocas'); ev.push({ ...info, ocas: true }); return 0; }
         let dmg = n;
         if (has(t, 'pancir') && !ignore) { dmg -= 1; info.pancir = 1; }
         if (has(t, 'svine') && !ignore) { dmg -= 2; info.svine = 2; }
         const e = envDef(st);
         if (e && e.guardShield && has(t, 'hlidka') && !ignore) { dmg -= e.guardShield; info.skala = e.guardShield; }
         if (dmg <= 0) { ev.push(info); return 0; }
-        // Až po Pancíři: útok, který zastavil celý on, štít nespotřebuje
-        if (shield) { delete t.sh; ev.push({ ...info, ochrana: true }); return 0; }
+        // Až po Pancíři: útok, který zastavil celý on, štít nespotřebuje. Štít zachytí až svůj počet výdrží a zmizí, zbytek (i s jedem) platí
+        if (shield) {
+            delete t.sh;
+            info.ochrana = Math.min(shield, dmg);
+            dmg -= info.ochrana;
+            if (!dmg) { ev.push(info); return 0; }
+        }
         const poison = kind === 'boj' && src && !isEgg(t) && (has(src, 'jed') || (has(src, 'jedptaci') && t.g === 'ptak'));
         // Jed rozhodl, jen když by tvorovi po ztrátě v boji ještě něco zbylo: left = kolik výdrže vzal navíc, ptaci = beruška a pták
         if (poison && t.h > dmg) { info.left = t.h - dmg; if (!has(src, 'jed')) info.ptaci = true; }
