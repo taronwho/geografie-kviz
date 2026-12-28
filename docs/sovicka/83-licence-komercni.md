@@ -131,24 +131,19 @@ není autorským dílem, takže zákaz dalšího užití nemá oporu. Pravdivé 
 
 Ochranu názvu a loga dá až ochranná známka. Po registraci lze doplnit „Název a logo Mudrlant jsou ochranná známka provozovatele.“
 
-### Denní zajímavost (Gemini)
+### Denní zajímavost
 
-- Skript `scripts/daily-fact.mjs`, workflow `.github/workflows/fakt.yml` (cron 22:17, 23:17, 4:17 a 7:17 UTC), výsledek jde do větve
-  `gh-pages` (`app/data/fakt.json`). Klíč je tajemství GitHub Actions `GEMINI_API_KEY`, volá se `generativelanguage.googleapis.com`
-  (v1beta, model flash-lite, pak flash).
-- Podmínky Gemini API dovolují aplikacím pro uživatele v EHP, Švýcarsku a Spojeném království jen placené služby a bezplatná úroveň
-  používá data k trénování. V kódu se nic neměnilo (nový klíč ani platbu nepotřebuje), jen komentář ve skriptu.
-- **Co udělat:** v [Google AI Studio](https://aistudio.google.com) otevřít Get API key, u projektu klíče `GEMINI_API_KEY` zapnout
-  fakturaci (Set up billing, propojení s Cloud Billing účtem, úroveň Paid tier 1). Když klíč patří k projektu bez fakturace, vytvořit
-  klíč v projektu s fakturací a v GitHubu ho uložit znovu: repozitář, Settings, Secrets and variables, Actions, `GEMINI_API_KEY`,
-  Update. Pak ručně spustit akci Denní zajímavost (Run workflow) a ověřit, že doběhla. Náklady jsou v řádu haléřů denně.
-- **Ověření z repozitáře nejde:** tajemství není čitelné a odpověď API úroveň neuvádí. Nepřímo: v logu akce se při vyčerpání limitu
-  objeví chyba 429 se slovem `free_tier` jen u bezplatné úrovně. Spolehlivě to ukáže jen AI Studio (u klíče „Paid“ a fakturační účet).
-- Podmínky Gemini API také zakazují služby v aplikaci určené osobám mladším 18 let nebo jimi pravděpodobně používané, `soukromi.html`
-  uvádí, že hra je pro všechny věkové kategorie. To je bod pro právníka (případně jiný poskytovatel nebo text s lidskou kontrolou).
+Do 28. 12. 2026 ji každou noc psal jazykový model Gemini přes GitHub Actions a kvůli podmínkám Gemini API (placená úroveň v EHP, zákaz
+služeb pro osoby mladší 18 let) čekala na právníka. Oba body odpadly: texty jsou připravené předem, ověřené a uložené ve hře (oddíl 159).
+Hra při hraní ani při nasazení žádný jazykový model nevolá. Tajemství `GEMINI_API_KEY` v GitHub Actions už nic nepoužívá, majitel ho může
+v GitHubu smazat (Settings, Secrets and variables, Actions) a klíč zrušit v Google AI Studiu, pokud ho nepotřebuje jinde.
 
 ### Co zbývá před placenou verzí
 
 Osobnostní práva u fotek žijících lidí, díla volná jen v USA, svoboda panoramatu, loga a postavy, obecní a státní znaky,
-původ a tarif AI obrázků, dlaždice OpenStreetMap a vlastní kopie náhledů z Commons (přehled ze 22. 12. 2026, body „před placenou
-verzí“). Tyto věci nejsou součástí tohoto oddílu.
+původ a tarif AI obrázků a vlastní kopie náhledů z Commons (přehled ze 22. 12. 2026, body „před placenou verzí“). Tyto věci nejsou
+součástí tohoto oddílu. Dlaždice OpenStreetMap nahradila 28. 12. 2026 vlastní mapa (oddíl 154).
+
+**Doplnění 28. 12. 2026:** postavy, grafická loga, díla volná jen podle práva USA a umělecká díla mimo veřejná místa jsou vyměněné nebo
+odebrané (248 souborů, stejný postup), viz oddíl 155 (`155-rizikove-obrazky.md`). Je tam i seznam staveb a soch pro případ vydání
+v dalších zemích a co zbývá pro právníka.

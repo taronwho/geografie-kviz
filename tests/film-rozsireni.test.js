@@ -66,7 +66,10 @@ test('rozšíření: jedna položka na jméno v kategorii, fotky jen u postav', 
     // Plakát, obálka nebo logo pořadu či komiksu by prozradily název: fotku mají jen postavy a týmy
     for (const item of [...inCategory('porady'), ...inCategory('vecernicky')]) assert.ok(!item.im, `${item.n}: obrázek`);
     for (const item of inCategory('komiksy').filter(other => other.im)) assert.match(item.ty, /postav|tým|klub/u, item.n);
-    assert.ok(inCategory('komiksy').filter(item => item.k === 1 && item.im).length >= 20, 'známé postavy s fotkou');
+    // Chráněné postavy jsou bez obrázku (kostým, socha i figurka ukazují jejich podobu, docs/sovicka/155-rizikove-obrazky.md). Zůstaly jen
+    // podoby z let 1928–1931, které jsou volným dílem, a položek ubýt nesmí
+    assert.deepEqual(inCategory('komiksy').filter(item => item.im).map(item => item.n).sort(), ['Minnie Mouse', 'Pepek námořník', 'Pluto']);
+    assert.ok(inCategory('komiksy').filter(item => item.k === 1).length >= 20, 'známé postavy');
     // Ruční vyřazení fotek, na kterých postava není (výloha s hračkami, hlavolam)
     assert.ok(!find('Kačer Donald').im && !find('Rychlé šípy').im);
 });

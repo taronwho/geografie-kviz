@@ -59,7 +59,7 @@ const setup = async (browser, options = {}) => {
     }, { 'mudrlant.tutorial': JSON.stringify({ how: 'done' }), 'mudrlant.tips': JSON.stringify({ off: true }), ...storage });
     if (options.fixedRandom) await context.addInitScript(value => { Math.random = () => value; }, options.fixedRandom === true ? 0.1 : options.fixedRandom);
     const tab = await context.newPage();
-    const log = { wiki: [], data: 0, photos: [], tiles: 0, satellite: [], errors: [], csp: [] };
+    const log = { wiki: [], data: 0, photos: [], satellite: [], errors: [], csp: [] };
     tab.on('pageerror', error => log.errors.push(error.message));
     tab.on('console', message => { if (/Content Security Policy/i.test(message.text())) log.csp.push(message.text()); });
 
@@ -94,7 +94,6 @@ const setup = async (browser, options = {}) => {
             return url.pathname.includes('Chybejici') ? route.fulfill({ status: 404, headers: cors, body: '' }) : route.fulfill({ contentType: 'image/png', headers: cors, body: PNG });
         }
         if (url.hostname === 'gibs.earthdata.nasa.gov') { log.satellite.push(url.pathname); return route.fulfill({ contentType: 'image/jpeg', body: PNG }); }
-        if (url.hostname === 'tile.openstreetmap.org') { log.tiles++; return route.fulfill({ contentType: 'image/png', body: PNG }); }
         return route.abort();
     });
 
@@ -268,8 +267,8 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
         const nextBox = await tab.locator('[data-action="next"]').boundingBox();
         assert.ok(nextBox.y + nextBox.height <= tab.viewportSize().height, 'Další je na obrazovce');
         await openResultTab(tab, 'map');
-        await tab.waitForFunction(() => document.querySelectorAll('#map-tiles img').length > 0);
-        assert.ok(log.tiles > 0, 'mapa načetla dlaždice');
+        // Vlastní mapa (mapa-vysledku.js): podrobnosti v tests/e2e-mapa-vysledku.test.js
+        await tab.waitForFunction(() => document.getElementById('result-map').dataset.labels);
         await tab.click('[data-action="zoom-in"]');
         assert.match(await tab.getAttribute('#map-open-link', 'href'), /#map=10\//);
 

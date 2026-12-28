@@ -232,6 +232,29 @@ test('obrázek podle toho, kolik prozradí: ukázky napříč okruhy', () => {
     assert.equal(M.imageRevealOf({ topic: 'fyzika', category: 'fyzici', id: 'Q1', riddle: { fame: 0.3 } }, day), 1);
 });
 
+test('známé tváře (herci, zpěváci, sportovci, politici) mají od FACE_LAST_FROM fotku až na konci, dřív a u vědců se nic nemění', () => {
+    const before = M.addDays(M.FACE_LAST_FROM, -1), day = M.FACE_LAST_FROM;
+    for (const key of M.FACE_LAST) {
+        const [topic, category] = key.split(':'), data = { topic, category, id: 'Q1', riddle: { fame: 0.5 } };
+        assert.equal(M.imageRevealOf(data, before), 1, `${key} dřív uprostřed`);
+        assert.equal(M.imageRevealOf(data, day), 'konec', key);
+    }
+    assert.equal(M.imageRevealOf({ topic: 'fyzika', category: 'fyzici', id: 'Q1', riddle: { fame: 0.5 } }, day), 1);
+    // Skutečné hádanky: každá fotka známé tváře je mezi posledními třemi nápovědami (za ní smí být už jen Čím je to známé) a před ní rozmazaná
+    let checked = 0;
+    for (const key of M.FACE_LAST) {
+        const [topicId, category] = key.split(':'), ctx = asOf(contextOf(topicId), day);
+        for (const item of M.topicCandidates(day, topicId, ctx.items).filter(entry => entry.c === category).slice(0, 12)) {
+            const photos = photoAt(M.buildClues(roundFor(item, ctx, day), { topicTitle: ctx.topic.title, day }));
+            if (!photos.length) continue;
+            checked++;
+            assert.equal(photos.length, 2, `${key} ${item.n}`);
+            assert.ok(photos[0].blur && !photos[1].blur && photos[0].n >= M.CLUES - 2, `${key} ${item.n}: ${JSON.stringify(photos)}`);
+        }
+    }
+    assert.ok(checked > 40, `${checked} tváří`);
+});
+
 test('každý den od PLAN_FROM do 31. 1. 2027: osm nápověd bez prázdného místa, obrázek tam, kam patří', () => {
     for (let day = M.PLAN_FROM; day <= '2027-01-31'; day = M.addDays(day, 1)) {
         const topicId = M.topicForDay(day, TOPICS);

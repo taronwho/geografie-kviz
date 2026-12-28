@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <!-- Stejná CSP jako index.html (GitHub Pages hlavičky neposílá) -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: https://upload.wikimedia.org https://gibs.earthdata.nasa.gov https://tile.openstreetmap.org; connect-src 'self' https://cs.wikipedia.org https://commons.wikimedia.org https://upload.wikimedia.org https://*.supabase.co; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: https://upload.wikimedia.org https://gibs.earthdata.nasa.gov; connect-src 'self' https://cs.wikipedia.org https://commons.wikimedia.org https://upload.wikimedia.org https://*.supabase.co; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
     <meta name="description" content="Mudrlant – ochrana osobních údajů a podmínky použití.">
     <meta name="theme-color" content="#f7f6f3" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#212326" media="(prefers-color-scheme: dark)">
@@ -79,19 +79,19 @@
             <p>Když v aplikaci nastane technická chyba, pošle se nám její popis, místo v programu, adresa stránky bez parametrů, typ prohlížeče, verze aplikace a čas, i bez účtu. Kdo ji potkal, se neukládá. Slouží jen k opravě chyb.</p>
 
             <h3>Kde data leží</h3>
-            <p>Databáze běží u společnosti Supabase Inc. v datovém centru, které určuje nastavení našeho projektu: <span class="doplnit">[DOPLNIT region – podle návodu byl projekt zakládán v regionu Central EU (Frankfurt), ověř v Supabase → Project Settings → General]</span>. Supabase používá k provozu infrastrukturu Amazon Web Services. Statické soubory aplikace (stránka, data kvízu) jsou na <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">GitHub Pages</a> (GitHub, Inc., USA); při každém načtení aplikace GitHub vidí tvou IP adresu, jak je u každého webu.</p>
+            <p>Databáze běží u společnosti Supabase Inc. v datovém centru, které určuje nastavení našeho projektu: <span class="doplnit">[DOPLNIT region – podle návodu byl projekt zakládán v regionu Central EU (Frankfurt), ověř v Supabase → Project Settings → General]</span>. Supabase používá k provozu infrastrukturu Amazon Web Services. Statické soubory aplikace (stránka, data kvízu) jsou na <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">GitHub Pages</a> (GitHub, Inc., USA); při každém načtení aplikace GitHub vidí tvou IP adresu, jak je u každého webu. Na adrese mudrlant.eu tytéž soubory posílá <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">Cloudflare</a> (Cloudflare, Inc., USA). Zpracuje při tom tvou IP adresu a technické údaje spojení (čas, požadovaný soubor, typ prohlížeče), aby web doručil a chránil před útoky.</p>
 
             <h3>Co odchází třetím stranám během hry</h3>
             <p>Aplikace si při hře stahuje obsah z těchto služeb. Při každém takovém stažení dostane daná služba tvou <strong>IP adresu</strong> a běžné technické údaje prohlížeče (jako každý web, který otevřeš); žádné další údaje o tobě jim neposíláme:</p>
             <ul>
                 <li><a href="https://foundation.wikimedia.org/wiki/Policy:Privacy_policy" target="_blank" rel="noopener noreferrer">Wikimedia Foundation</a> – popisy položek z české Wikipedie (cs.wikipedia.org) a obrázky z Wikimedia Commons (upload.wikimedia.org; autor a licence obrázku z commons.wikimedia.org, až když hráč klepne na „i“ u obrázku),</li>
                 <li><a href="https://www.earthdata.nasa.gov/engage/open-data-services-software-policies/data-user-privacy" target="_blank" rel="noopener noreferrer">NASA</a> – snímky Země pro nápovědu z družice (gibs.earthdata.nasa.gov),</li>
-                <li><a href="https://wiki.osmfoundation.org/wiki/Privacy_Policy" target="_blank" rel="noopener noreferrer">OpenStreetMap Foundation</a> – mapové dlaždice (tile.openstreetmap.org),</li>
                 <li>Supabase a Google – jen při přihlášení a při používání účtu (viz výše).</li>
             </ul>
+            <p>Mapa ve výsledku otázky je součást aplikace a od nikoho dalšího se nestahuje. Web openstreetmap.org (<a href="https://wiki.osmfoundation.org/wiki/Privacy_Policy" target="_blank" rel="noopener noreferrer">OpenStreetMap Foundation</a>) se otevře, až když klepneš na odkaz „Otevřít mapu“.</p>
 
             <h3>Denní zajímavost a umělá inteligence</h3>
-            <p>Zajímavost „Tento den v dějinách“ připravujeme jednou denně na našem serveru (GitHub Actions): z článku Wikipedie ji přepíše jazykový model Google Gemini a hotový text se uloží do souboru, který si aplikace stáhne. <strong>Do modelu neposíláme žádné údaje o hráčích</strong> – jen text z Wikipedie. Z tvého zařízení ke Google Gemini nic neodchází.</p>
+            <p>Zajímavosti „Tento den v dějinách“ jsou připravené předem a jsou součástí hry: krátké texty na všechny dny roku napsala umělá inteligence a údaje v nich jsou ověřené ve dvou zdrojích. Při hraní žádný text nevzniká a <strong>kvůli zajímavosti z tvého zařízení nic nikam neposíláme</strong>. Až když klepneš na „Číst víc na Wikipedii“, otevře se web Wikipedie.</p>
 
             <h3>Reklamy, sledování a cookies</h3>
             <p>Aplikace <strong>nemá reklamy, analytiku ani sledovací nástroje</strong> a nepoužívá sledovací cookies. Přihlášení se pamatuje v úložišti prohlížeče (localStorage), ne v cookies. Google si při přihlášení na svých stránkách může nastavit vlastní cookies podle svých zásad.</p>

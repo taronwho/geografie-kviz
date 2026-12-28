@@ -8,6 +8,7 @@ const http = require('node:http');
 const path = require('node:path');
 const fixtures = require('./fixtures.js');
 const nav = require('./nav.js');
+const faktDne = require('./fakt-dne.js');
 
 let chromium = null;
 try { ({ chromium } = require('playwright')); } catch (e) {}
@@ -124,12 +125,11 @@ test('rozhraní na úzkém telefonu', { skip: !chromium && 'Playwright není nai
     const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
     t.after(async () => { await browser.close(); server.close(); });
 
-    // fact = zajímavost dne (data/fakt.json), jinak ji server nemá
+    // fact = zajímavost dne (tests/fakt-dne.js), jinak ji hra v testech nenačítá
     // signedIn = přihlášený hráč (falešné Supabase: jeho profil, jinak prázdné odpovědi) – v Nastavení má tři záložky
     // now = čas v prohlížeči, storage = další uložená data
     const open = async (scheme, { viewport = VIEWPORT, fact = null, signedIn = false, now = '2026-10-16T10:00:00', storage = {} } = {}) => {
         const context = await browser.newContext({ serviceWorkers: 'block', viewport, colorScheme: scheme, reducedMotion: 'reduce', hasTouch: true });
-        if (fact) await context.route('**/data/fakt.json', route => route.fulfill({ json: fact }));
         const auth = signedIn ? JSON.stringify({ access_token: 'tok', refresh_token: 'r', expires_at: 4102444800, user: { id: 'u-1', email: 'jana@example.com', name: 'Jana Nováková' } }) : null;
         await context.addInitScript(() => { window.MUDRLANT_NUMERIC_RATE = 0; }); // jen obyčejné otázky (Seřaď a Odhadni číslo: e2e-numeric)
         await context.addInitScript(([auth, storage]) => {
@@ -140,7 +140,7 @@ test('rozhraní na úzkém telefonu', { skip: !chromium && 'Playwright není nai
             localStorage.setItem('mudrlant.tips', JSON.stringify({ off: true }));
             if (auth) localStorage.setItem('mudrlant.auth', auth);
             for (const [key, value] of Object.entries(storage)) localStorage.setItem(key, JSON.stringify(value));
-        }, [auth, storage]);
+        }, [auth, fact ? { [faktDne.KEY]: 1, ...storage } : storage]);
         const tab = await context.newPage();
         const problems = [];
         tab.on('pageerror', error => problems.push(error.message));
@@ -153,9 +153,10 @@ test('rozhraní na úzkém telefonu', { skip: !chromium && 'Playwright není nai
                 return route.fulfill({ json: url.pathname.startsWith('/auth/') ? {} : [] });
             }
             if (url.hostname === 'cs.wikipedia.org') return route.fulfill({ json: { query: { pages: { 7: { pageid: 7, title: 'Zkouška', extract: fixtures.extractFor(url.searchParams.get('titles')) } } } } });
-            if (/\.(png|jpe?g|webp)$/.test(url.pathname) || url.hostname === 'upload.wikimedia.org' || url.hostname === 'tile.openstreetmap.org') return route.fulfill({ contentType: 'image/png', body: PNG });
+            if (/\.(png|jpe?g|webp)$/.test(url.pathname) || url.hostname === 'upload.wikimedia.org') return route.fulfill({ contentType: 'image/png', body: PNG });
             return route.abort();
         });
+        if (fact) await context.route(faktDne.PATH, route => route.fulfill({ json: faktDne.monthOf(now.slice(0, 10), fact) }));
         await tab.clock.setFixedTime(new Date(now));
         await tab.goto(`${origin}/`);
         await nav.waitForHome(tab);
@@ -264,7 +265,7 @@ test('rozhraní na úzkém telefonu', { skip: !chromium && 'Playwright není nai
     // (název Mudrlant i „Úr. 1“ s pruhem jsou vidět celé); plocha úrovně aspoň 40 px
     for (const [viewport, scheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 360, height: 640 }, 'dark'], [{ width: 390, height: 780 }, 'light'], [{ width: 390, height: 780 }, 'dark']]) {
         await t.test(`hlavička: zajímavost i záložka Postup (${viewport.width}×${viewport.height}, ${scheme})`, async () => {
-            const fact = { date: '2026-10-16', year: 1922, title: 'Objev hrobky Tutanchamona', text: 'V roce 1922 objevil Howard Carter vchod do hrobky faraona Tutanchamona.', url: 'https://cs.wikipedia.org/wiki/Tutanchamon', page: 'Tutanchamon', source: 'Wikipedie' };
+            const fact = faktDne.LONGEST;
             const { context, tab, problems } = await open(scheme, { viewport, fact });
             await tab.waitForSelector('#fact-hint:not(.hidden)');
             const scene = `hlavička ${viewport.width} ${scheme}`;

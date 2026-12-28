@@ -1631,6 +1631,10 @@
     ]);
     // Tvář, kterou zná skoro každý (Einstein, Marie Curie, Mozart): nejznámější desetina kategorie (riddle.fame), portrét na konec
     const FAMOUS_FACE = 0.1;
+    // Tváře, které lidé znají z plátna, pódia, hřiště, televize nebo z politiky (přání hráče 28. 12. 2026: u známých herců má být fotka
+    // až na konci). Od FACE_LAST_FROM mají portrét vždy na konci, vědce, malíře nebo panovníka pozná podle tváře málokdo, tam se nic nemění
+    const FACE_LAST_FROM = '2026-12-29';
+    const FACE_LAST = new Set(['film:herci', 'film:reziseri', 'hudba:hudebnici', 'hudba:kapely', 'sport:sportovci', 'historie:statnik', 'jidlo:kuchari']);
     // Před PLAN_FROM jako dřív: obecná fotka brzy (od GENERIC_PHOTO_FROM), jinak na konec
     const imageRevealOf = (data, day, riddle = null) => {
         if (!data) return 'konec';
@@ -1641,7 +1645,8 @@
         const whole = IMAGE_REVEAL[`${data.topic}:*`];
         const level = value !== undefined ? value : whole !== undefined ? whole : 'konec';
         const fame = riddle && typeof riddle.fame === 'number' ? riddle.fame : data.riddle && typeof data.riddle.fame === 'number' ? data.riddle.fame : null;
-        return level === PORTRAIT && fame !== null && fame < FAMOUS_FACE ? 'konec' : level;
+        const knownFace = String(day) >= FACE_LAST_FROM && FACE_LAST.has(`${data.topic}:${data.category}`);
+        return level === PORTRAIT && (knownFace || (fame !== null && fame < FAMOUS_FACE)) ? 'konec' : level;
     };
     // --- Revize nápověd od ZNAME_FROM (docs/sovicka/124-tajemna-otazka-zname-veci.md; dřívější dny beze změny) ---
     // Druh v první nápovědě: podle seznamu známých věcí, když ho data říkají zavádějícím nebo prozrazujícím slovem (večerníček, ne
@@ -2233,8 +2238,9 @@
     // rounds: { den: data otázky } = otázka dne pro nápovědy (stejná po celý den, i když se změní data nebo Wikipedie); jen poslední dva dny
     const whole = (value, max) => (Number.isFinite(Number(value)) ? Math.max(0, Math.min(max, Math.floor(Number(value)))) : 0);
     const cleanTip = (tip) => (tip && typeof tip === 'object' ? { text: String(tip.text || '').slice(0, 80), correct: Boolean(tip.correct), clues: Math.max(1, whole(tip.clues, CLUES)), at: whole(tip.at, 1e14) } : null);
-    // Skoro správný tip („Sfinga“ u Sfinx) se nepočítá a hra upozorní na chybu, nejvýš dvakrát za den
-    const NEAR_MISSES = 2;
+    // Tip, který je blízko (překlep, část názvu, jinak složený název), se nepočítá, ať ho hráč zkusí kolikrát chce (28. 12. 2026,
+    // docs/sovicka/156-psany-tip.md; dřív nejvýš dvakrát za den). V záznamu dne se jen počítá, kolikrát to bylo
+    const NEAR_MISSES = 99;
     const cleanEntry = (raw) => {
         if (!raw || typeof raw !== 'object') return null;
         const tips = [];
@@ -2252,7 +2258,7 @@
             points: solvedTip ? pointsFor(solvedTip.clues, tips.indexOf(solvedTip)) : 0, at: solvedTip ? solvedTip.at : 0,
             xp: whole(raw.xp, 1000), synced: Number.isInteger(raw.synced) ? Math.max(0, Math.min(raw.synced, tips.length)) : 0,
             dismissed: Boolean(raw.dismissed), seen: whole(raw.seen, CLUES),
-            // Kolikrát dnes zaznělo „Jsi velmi blízko“ (tip se nepočítal); nejvýš NEAR_MISSES za den
+            // Kolikrát dnes zaznělo, že je hráč blízko (tip se nepočítal)
             near: whole(raw.near, NEAR_MISSES)
         };
     };
@@ -2576,7 +2582,7 @@
                     ${view.xp ? h.xpLine(view.xp) : ''}
                     ${view.xpNote ? `<p data-archiv-note class="mt-0.5 text-[12px] font-semibold text-violet-100">${esc(view.xpNote)}</p>` : ''}
                 </div>
-                ${view.notice ? `<p data-mystery-notice role="status" class="${motion.miss ? 'mys-shake ' : ''}rounded-2xl bg-rose-50 px-3 py-2 text-center text-[13px] font-bold text-rose-800 ring-1 ring-rose-200 dark:bg-rose-950/50 dark:text-rose-100 dark:ring-rose-800">${esc(view.notice)}</p>` : ''}
+                ${view.notice ? `<p data-mystery-notice role="status" class="${motion.miss ? 'mys-shake ' : ''}rounded-2xl px-3 py-2 text-center text-[13px] font-bold ring-1 ${view.noticeClose ? 'bg-amber-50 text-amber-900 ring-amber-300 dark:bg-amber-950/50 dark:text-amber-100 dark:ring-amber-700' : 'bg-rose-50 text-rose-800 ring-rose-200 dark:bg-rose-950/50 dark:text-rose-100 dark:ring-rose-800'}">${esc(view.notice)}</p>` : ''}
                 ${form}
                 ${more}
                 ${results && !archive ? `
@@ -2586,8 +2592,8 @@
                     </div>` : ''}
                 ${results ? statsHtml({ ...view, past: view.past || Boolean(archive) }, h) : ''}
                 <ol class="flex flex-col gap-2" aria-label="Nápovědy">${clues.map(clue => clueHtml(clue, moving, h)).join('')}${locked.map(clue => clueHtml(clue, moving, h)).join('')}</ol>
-                ${playing && !over ? `<p class="px-1 text-[12px] font-semibold leading-snug text-slate-500 dark:text-slate-400">Tajemná otázka z ${esc(formatDay(view.day))}, stejná jako ten den. Nápovědy odkrývá tlačítko Další nápověda. Čím dřív uhodneš, tím víc bodů: s 1. nápovědou ${MAX_POINTS}, s každou další o bod méně a každý špatný tip bod ubere. Archiv dá polovinu XP.</p>` : ''}
-                ${!view.past && !view.finished && !archive ? `<p class="px-1 text-[12px] font-semibold leading-snug text-slate-500 dark:text-slate-400">Stejná tajemná otázka pro všechny. Nápovědy přibývají během dne (${CLUE_HOURS.map(hour => `${hour}:00`).join(', ')}). Čím dřív uhodneš, tím víc bodů: s 1. nápovědou ${MAX_POINTS}, s každou další o bod méně a každý špatný tip bod ubere. V pořadí dne je výš ten, kdo má víc bodů, při shodě ten, kdo uhodl dřív.</p>` : ''}
+                ${playing && !over ? `<p class="px-1 text-[12px] font-semibold leading-snug text-slate-500 dark:text-slate-400">Tajemná otázka z ${esc(formatDay(view.day))}, stejná jako ten den. Nápovědy odkrývá tlačítko Další nápověda. Čím dřív uhodneš, tím víc bodů: s 1. nápovědou ${MAX_POINTS}, s každou další o bod méně a každý špatný tip bod ubere. Když je tip blízko, hra to řekne a nepočítá ho. Archiv dá polovinu XP.</p>` : ''}
+                ${!view.past && !view.finished && !archive ? `<p class="px-1 text-[12px] font-semibold leading-snug text-slate-500 dark:text-slate-400">Stejná tajemná otázka pro všechny. Nápovědy přibývají během dne (${CLUE_HOURS.map(hour => `${hour}:00`).join(', ')}). Čím dřív uhodneš, tím víc bodů: s 1. nápovědou ${MAX_POINTS}, s každou další o bod méně a každý špatný tip bod ubere. Když je tip blízko, hra to řekne a nepočítá ho. V pořadí dne je výš ten, kdo má víc bodů, při shodě ten, kdo uhodl dřív.</p>` : ''}
                 <div class="taj-bar sticky bottom-0 z-10 -mx-4 -mb-6 mt-auto flex flex-col gap-2 bg-slate-50/95 px-4 pb-6 pt-2 backdrop-blur short:-mx-3 short:px-3 dark:bg-slate-900/95">
                     ${bar}
                 </div>
@@ -2595,7 +2601,7 @@
     };
 
     return {
-        CLUES, CLUE_HOURS, MAP_LATE_FROM, MAX_TIPS, NEAR_MISSES, MAX_POINTS, XP_BASE, XP_PER_POINT, KEY, ART,
+        CLUES, CLUE_HOURS, FACE_LAST_FROM, FACE_LAST, MAP_LATE_FROM, MAX_TIPS, NEAR_MISSES, MAX_POINTS, XP_BASE, XP_PER_POINT, KEY, ART,
         isDay, addDays, pragueClock, pragueDay, pragueTime, cluesAt, clueTime, hourLabel, nextClue, formatClock, formatDay, pointsWord, tipsWord, withClues, cluesWord,
         hash32, seededRandom, seedFor, topicForDay, topicDays, hasPhoto, candidatesOf, pickItem, NO_REPEAT_FROM, HISTORY_FROM, PLAN_FROM, ZNAME_FROM, ZNAME_MIN, znameCandidates, TOPIC_PLANS, MAX_GAP, CATEGORY_SHARE, planCandidates, topicCandidates, leftWord,
         sentencesOf, answerPattern, letterCount, strongMask, openMask, openText, answerStemsOf, OPEN_TEXT_FROM, NAMES_FROM, SHOWN_NAMES_FROM, PLACE_ORDER_FROM, LAND_TEXT_FROM, WORDS_FROM, usualWordsOf, landShown, shownNamesOf, relatedNames, roundTexts, cleanRiddle, textScore, revealScore, buildClues, pointsFor, xpFor,

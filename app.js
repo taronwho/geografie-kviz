@@ -4,10 +4,10 @@
     'use strict';
 
     const {
-        SATELLITE_TILES, OSM_TILES,
+        SATELLITE_TILES,
         escapeHtml, plural, isRealPhoto, commonsPhotoUrl, commonsFileUrl, displayName, formatPoints, getDayKey, formatDayKey, createSeededRandom, pickRandom, itemsAsOf, dailyPick: pickDailyItem,
         censorName, hideAnswer, buildQuestionTexts, OUT_OF_CONTEXT,
-        processWikiText, checkAnswer, isNearMiss, isPartialAnswer, normalizeAnswer, filterItems, levelOf, pickItem, sortItems,
+        processWikiText, checkAnswer, normalizeAnswer, filterItems, levelOf, pickItem, sortItems,
         buildItemChoices, replaceConflicts, choiceConflict, cultureLandsFor, findAnswerItem, setCountries, updateMistakes, nameAnswers, pointsFor,
         computeStreak, buildShareText, getTileLayout, shuffle,
         LEVEL_XP, xpForLevel, MAX_LEVEL, LEVEL_TITLES, titleOwlTier,
@@ -264,10 +264,9 @@
     const perfNow = () => (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now());
     const perfSpan = (name, start) => { try { performance.measure(`mudrlant:${name}`, { start, end: perfNow() }); } catch (e) { /* starší prohlížeč */ } };
     const timed = (name, promise) => { const start = perfNow(); return Promise.resolve(promise).finally(() => perfSpan(name, start)); };
-    const DEFAULT_MAP_ZOOM = 5;
+    // Mapa ve výsledku (mapa-vysledku.js): výchozí a krajní přiblížení
+    const { DEFAULT_ZOOM: DEFAULT_MAP_ZOOM, MIN_ZOOM: MIN_MAP_ZOOM, MAX_ZOOM: MAX_MAP_ZOOM } = window.MudrlantMapaVysledku;
     const RESULT_SATELLITE_ZOOM = 5;
-    const MIN_MAP_ZOOM = 2;
-    const MAX_MAP_ZOOM = 12;
     const WIKI_API = 'https://cs.wikipedia.org/w/api.php?format=json&origin=*';
     const WIKI_REST = 'https://cs.wikipedia.org/api/rest_v1/page/summary/';
 
@@ -666,6 +665,11 @@
     // a opravy z kontroly mapy (data/mapa-opravy.json: místa, která se na mapě neptají, a opravené polohy)
     const loadMapData = memoizeBy(() => Promise.all([fetchJson('data/mapa.json'), fetchJson('data/mapa-tvary.json').catch(() => ({ shapes: {} })), fetchJson('data/mapa-opravy.json').catch(() => ({}))])
         .then(([map, shapes, fixes]) => ({ ...map, shapes: shapes.shapes || {}, skip: fixes.skip || {}, points: fixes.points || {} })));
+    // Mapa ve výsledku (data/mapa-vysledku.json, docs/sovicka/154-vlastni-mapa-ve-vysledku.md); dílky podrobností se stahují až při přiblížení
+    const resultMap = window.MudrlantMapaVysledkuUi.create({
+        loadOverview: memoizeBy(() => fetchJson('data/mapa-vysledku.json')),
+        loadTile: (name) => fetchJson(`data/mapa-vysledku/${name}.json`)
+    });
     // Slepé mapy regionů (kraje, spolkové země, státy USA… – data/regiony.json), načtou se s první mapou regionu nebo města
     // Ručně psané otázky Víkendového kvízu jednoho tématu (scripts/build-vikend.js): stáhnou se, až když se víkend hraje
     const loadVikendBank = memoizeBy((topic) => fetchJson(`data/vikend/${topic}.json`));
@@ -3047,7 +3051,7 @@
                 // Vrátí žárovku u sovy: zapomene, že dnešní událost už hráč přečetl
                 try { localStorage.removeItem(FACT_KEY); } catch (e) { /* bez úložiště se nic nevrací */ }
                 updateControlsUI();
-                openSettings(dailyFact ? 'Hotovo: žárovka je zpátky' : 'Dnes žádná událost není (žárovka se neukáže)', '[data-dev="bulb"]');
+                openSettings(dailyFact() ? 'Hotovo: žárovka je zpátky' : 'Dnes žádná událost není (žárovka se neukáže)', '[data-dev="bulb"]');
                 return;
             }
             if (devButton && devButton.dataset.dev === 'chest') { devApply('chest'); closeSettings(); updateControlsUI(); openChestOverlay(); return; }
@@ -3426,7 +3430,7 @@
         badge.className = place.logo ? BADGE_LOGO
             : `${BADGE_BASE} ${style ? `${style.soft} border-transparent` : 'bg-white text-slate-700 border-slate-200/60 dark:bg-slate-800 dark:border-slate-700'}`;
         badge.disabled = !place.switch && !place.logo;
-        badge.title = place.switch ? 'Změnit téma nebo co hrát' : place.logo ? (dailyFact ? 'Mudrlant: tento den v dějinách · text: záložka Postup' : 'Postup: úroveň, odznaky a mistrovství témat') : '';
+        badge.title = place.switch ? 'Změnit téma nebo co hrát' : place.logo ? (dailyFact() ? 'Mudrlant: tento den v dějinách · text: záložka Postup' : 'Postup: úroveň, odznaky a mistrovství témat') : '';
         badge.setAttribute('aria-label', place.switch ? `${place.text} – změnit téma` : place.logo ? `${place.text} – můj postup` : place.text);
         document.getElementById('status-switch').classList.toggle('hidden', !place.switch);
         const iconSlot = document.getElementById('status-icon-slot');
@@ -3466,7 +3470,7 @@
     const switchFromBadge = (event) => {
         const place = describePlace();
         // Klepnutí na sovu otevře dnešní zajímavost (před přečtením i po něm), klepnutí na text vedle ní můj postup
-        if (place.logo && dailyFact && event && event.target.closest('#status-icon-slot')) { openFact(); return; }
+        if (place.logo && dailyFact() && event && event.target.closest('#status-icon-slot')) { openFact(); return; }
         if (place.logo) { openProgress(); return; }
         if (!place.switch) return;
         openChooser(pool.kind === 'mix' ? { kind: 'mix' } : { kind: 'topic', topic: pool.topic });
@@ -3531,27 +3535,35 @@
         return groups.filter(group => group.topics.length);
     };
 
-    // --- Denní zajímavost: text a odkaz vzniká denně mimo aplikaci (data/fakt.json), pro všechny hráče stejný ---
+    // --- Zajímavost dne (zajimavost.js, docs/sovicka/159-zajimavosti.md): předem připravené a ověřené texty, pro všechny hráče stejné.
+    // V paměti je celý měsíc a text se vybírá vždy podle dnešního dne, takže po půlnoci nikdy nezůstane včerejší ---
+    const Zajimavost = window.MudrlantZajimavost || null;
     const FACT_KEY = 'mudrlant.fakt';
-    let dailyFact = null;
+    const factMonth = { file: '', data: null, loading: '' };
+    const dailyFact = () => (Zajimavost && factMonth.file && factMonth.file === Zajimavost.fileFor(getDayKey()) ? Zajimavost.pick(factMonth.data, getDayKey()) : null);
     const factRead = () => readJson(FACT_KEY) === getDayKey();
-    const validFact = (fact) => Boolean(fact) && fact.date === getDayKey() && typeof fact.title === 'string' && fact.title.length <= 200 && typeof fact.text === 'string' && fact.text.length <= 2000
-        && typeof fact.url === 'string' && fact.url.length <= 300 && /^https:\/\/[a-z]+\.wikipedia\.org\/[^\s"'<>]*$/.test(fact.url);
+    const factWaiting = () => Boolean(dailyFact()) && !factRead();
+    // Automatické testy (navigator.webdriver) zajímavost vidí jen s mudrlant.faktTest: žárovka by jim každý den měnila úvod jiným textem
+    const factAllowed = () => { try { return !navigator.webdriver || Boolean(localStorage.getItem('mudrlant.faktTest')); } catch (error) { return false; } };
+    // Načte soubor dnešního měsíce, když ještě není (start, nový měsíc). Nepovedené stažení se zkusí znovu při dalším vykreslení úvodu
     const loadDailyFact = async () => {
+        const file = Zajimavost && factAllowed() ? Zajimavost.fileFor(getDayKey()) : '';
+        if (!file || factMonth.file === file || factMonth.loading === file) return;
+        factMonth.loading = file;
         try {
-            const response = await fetch('data/fakt.json', { cache: 'no-cache' });
+            const response = await fetch(file, { cache: 'no-cache' });
             if (!response.ok) return;
-            const fact = await response.json();
-            if (!validFact(fact)) return;
-            dailyFact = fact;
-            if (screen === 'home') renderHome();
-        } catch (error) { /* bez zajímavosti se úvod prostě ukáže bez bubliny */ }
+            const data = await response.json();
+            Object.assign(factMonth, { file, data });
+            if (dailyFact() && screen === 'home') renderHome();
+        } catch (error) { /* bez zajímavosti se úvod prostě ukáže bez bubliny */ } finally { if (factMonth.loading === file) factMonth.loading = ''; }
     };
     // Bublinka u sovy v hlavičce: ukáže se na úvodu, dokud je co říct; tečka zmizí po přečtení
     const updateFactHint = () => {
         const hint = document.getElementById('fact-hint');
         if (!hint) return;
-        const factDue = Boolean(dailyFact) && !factRead();
+        if (screen === 'home') loadDailyFact();
+        const factDue = factWaiting();
         const offerDue = tournamentBulbDue();
         const tipDue = !factDue && !offerDue && Boolean(nextTip());
         const show = screen === 'home' && (factDue || offerDue || tipDue);
@@ -3567,10 +3579,10 @@
     };
     // Čeká v žárovce nepřečtená zpráva? Zajímavost dne, pozvánka do turnaje (jen když se v tomhle spuštění už ukázala), nebo tip.
     // Bez vedlejších účinků (tournamentBulbDue ukázání počítá); podmínka Čistého dne (cleanAlerts) i panel na Dnes (dnes-ui.js owl)
-    const owlWaiting = () => (Boolean(dailyFact) && !factRead()) || Boolean(tournamentOffer && !promoBulbDone && promoBulbSession) || Boolean(nextTip());
+    const owlWaiting = () => factWaiting() || Boolean(tournamentOffer && !promoBulbDone && promoBulbSession) || Boolean(nextTip());
     // Otevře zprávu, která čeká: nejdřív zajímavost dne, pak pozvánka do turnaje, pak tip (žárovka i panel na Dnes)
     const openOwlMessage = () => {
-        if (dailyFact && !factRead()) openFact();
+        if (factWaiting()) openFact();
         else if (tournamentBulbDue()) openTournamentOffer('bulb');
         else if (nextTip()) openTip(nextTip());
         else return false;
@@ -3582,7 +3594,8 @@
     // Zajímavost „vyskočí“ ze sovy v hlavičce: karta s ocáskem k sově, rozevře se z jejího rohu
     const closeFact = () => { const overlay = document.getElementById('fact-overlay'); if (!overlay) return; overlay.remove(); if (cistyCtl) cistyCtl.check(); };
     const openFact = () => {
-        if (!dailyFact) return;
+        const fact = dailyFact();
+        if (!fact) return;
         closeFact();
         writeJson(FACT_KEY, getDayKey());
         const overlay = document.createElement('div');
@@ -3596,11 +3609,12 @@
                 <span aria-hidden="true" class="absolute -top-2 left-9 h-4 w-4 rotate-45 rounded-sm bg-white dark:bg-slate-800"></span>
                 <div class="relative max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-3xl bg-white p-4 shadow-2xl ring-2 ring-gold-400 dark:bg-slate-800">
                     <button type="button" data-fact-close aria-label="Zavřít" class="absolute right-1 top-1 rounded-full p-2.5 text-slate-500 dark:text-slate-400 active:scale-95"><i data-lucide="x" class="h-5 w-5"></i></button>
-                    <p class="flex items-center gap-1.5 pr-8 text-[10px] font-black uppercase tracking-wide text-gold-700 min-[400px]:text-[11px] dark:text-gold-400"><img src="icons/topics/napoveda.webp" alt="" class="-my-1 h-7 w-7 shrink-0 -rotate-12 object-contain drop-shadow-[0_0_4px_rgba(239,197,92,0.8)]"><span class="min-w-0 wrap-anywhere">Tento den v dějinách · ${escapeHtml(shortDay(getDayKey()))}${Number.isInteger(dailyFact.year) ? ` ${dailyFact.year}` : ''}</span></p>
-                    <h2 id="fact-title" class="mt-1.5 text-xl font-black leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(dailyFact.title)}</h2>
-                    <p class="mt-2 text-[15px] leading-relaxed text-slate-700 dark:text-slate-200">${escapeHtml(dailyFact.text)}</p>
-                    <a data-fact-link href="${escapeHtml(dailyFact.url)}" target="_blank" rel="noopener noreferrer" class="mt-3 flex items-center justify-center gap-2 rounded-2xl btn-3d bg-brand-700 px-4 py-3 text-[15px] font-black text-white"><i data-lucide="external-link" class="h-5 w-5"></i> Číst víc na Wikipedii</a>
-                    <p class="mt-2 text-center text-[11px] text-slate-500 dark:text-slate-400">Zdroj: ${escapeHtml(dailyFact.source || 'Wikipedie')}${dailyFact.page ? ` – ${escapeHtml(dailyFact.page)}` : ''}. Text shrnula umělá inteligence.${dailyFact.category ? ` Dnešní téma: ${escapeHtml(dailyFact.category)}.` : ''}</p>
+                    <p class="flex items-center gap-1.5 pr-8 text-[10px] font-black uppercase tracking-wide text-gold-700 min-[400px]:text-[11px] dark:text-gold-400"><img src="icons/topics/napoveda.webp" alt="" class="-my-1 h-7 w-7 shrink-0 -rotate-12 object-contain drop-shadow-[0_0_4px_rgba(239,197,92,0.8)]"><span class="min-w-0 wrap-anywhere">Tento den v dějinách</span></p>
+                    <h2 id="fact-title" class="mt-1.5 text-xl font-black leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(fact.title)}</h2>
+                    <p data-fact-when class="mt-0.5 text-[13px] font-bold text-gold-700 dark:text-gold-400">${escapeHtml(Zajimavost.whenLine(fact, getDayKey()))}</p>
+                    <p data-fact-text class="mt-2 text-[15px] leading-relaxed short:leading-normal tiny:leading-snug text-slate-700 dark:text-slate-200">${escapeHtml(fact.text)}</p>
+                    <a data-fact-link href="${escapeHtml(fact.url)}" target="_blank" rel="noopener noreferrer" class="mt-3 flex items-center justify-center gap-2 rounded-2xl btn-3d bg-brand-700 px-4 py-3 short:py-2.5 text-[15px] font-black text-white"><i data-lucide="external-link" class="h-5 w-5"></i> Číst víc na Wikipedii</a>
+                    <p data-fact-source class="mt-2 text-center text-[11px] leading-snug text-slate-500 dark:text-slate-400">${escapeHtml(Zajimavost.sourceLine(fact))}</p>
                 </div>
             </div>`;
         overlay.addEventListener('click', (event) => { if (event.target === overlay || event.target.closest('[data-fact-close]') || event.target.closest('.fact-pop') === null) closeFact(); });
@@ -4743,7 +4757,7 @@
         const guessMap = document.getElementById('map-guess');
         if (guessMap && MapQuestion) MapQuestion.mountResult(guessMap, current, round && round.map, { loadMap: loadMapData });
         const satellite = document.getElementById('result-satellite');
-        if (satellite && current.coords) renderTiles(satellite, current.coords.lat, current.coords.lon, RESULT_SATELLITE_ZOOM, SATELLITE_TILES);
+        if (satellite && current.coords) renderTiles(satellite, current.coords.lat, current.coords.lon, RESULT_SATELLITE_ZOOM);
         renderMap();
         const resultVisual = document.getElementById('result-visual');
         // Rozehraná otázka uložená starší verzí výsledkovou nápovědu nemá
@@ -5048,10 +5062,11 @@
 
     // --- Výsledek ---
 
-    const renderTiles = (container, lat, lon, zoom, template) => {
+    // Snímek z družice složený z dlaždic NASA GIBS
+    const renderTiles = (container, lat, lon, zoom) => {
         if (!container) return;
         container.textContent = '';
-        for (const tile of getTileLayout(lat, lon, zoom, container.clientWidth, container.clientHeight, template)) {
+        for (const tile of getTileLayout(lat, lon, zoom, container.clientWidth, container.clientHeight, SATELLITE_TILES)) {
             const image = document.createElement('img');
             image.src = tile.url;
             image.alt = '';
@@ -5213,28 +5228,12 @@
             </div>
             <p class="absolute inset-x-0 bottom-0 bg-black/65 px-2.5 py-1 text-[10px] text-white/90">Snímek: NASA Worldview (GIBS)</p>
         </div>`;
-    const mapPane = () => `
-        <div class="absolute inset-0 bg-slate-200 dark:bg-slate-700">
-            <div id="map-tiles" class="absolute inset-0 overflow-hidden" aria-label="Mapa s polohou" role="img"></div>
-            <div class="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-full drop-shadow-md">
-                <i data-lucide="map-pin" class="h-10 w-10 fill-rose-500 stroke-white"></i>
-            </div>
-            <div class="absolute right-2 top-2 flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white/95 shadow-md dark:border-slate-600 dark:bg-slate-800/95">
-                <button type="button" data-action="zoom-in" aria-label="Přiblížit mapu" class="p-3 text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-700"><i data-lucide="plus" class="h-4 w-4"></i></button>
-                <button type="button" data-action="zoom-out" aria-label="Oddálit mapu" class="border-t border-slate-200 p-3 text-slate-700 hover:bg-slate-100 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700"><i data-lucide="minus" class="h-4 w-4"></i></button>
-            </div>
-            <div class="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 bg-white/85 px-2.5 py-1 text-[10px] text-slate-600 backdrop-blur-sm dark:bg-slate-900/80 dark:text-slate-300">
-                <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" class="hover:underline">© přispěvatelé OpenStreetMap</a>
-                <a id="map-open-link" href="#" target="_blank" rel="noopener noreferrer" class="flex items-center gap-1 font-bold text-brand-700 hover:underline dark:text-brand-300">Otevřít mapu <i data-lucide="external-link" class="h-3 w-3"></i></a>
-            </div>
-        </div>`;
-
     const renderMap = () => {
-        const container = document.getElementById('map-tiles');
+        const container = document.getElementById('result-map');
         if (!container || !current || !current.coords) return;
         const { lat, lon } = current.coords;
-        renderTiles(container, lat, lon, mapZoom, OSM_TILES);
-        document.getElementById('map-open-link').href = `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=${Math.min(mapZoom + 4, 18)}/${lat}/${lon}`;
+        resultMap.render(container, { lat, lon, zoom: mapZoom, prefer: current.isCzech ? 'Česko' : '' });
+        document.getElementById('map-open-link').href = `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=${mapZoom + 4}/${lat}/${lon}`;
     };
 
     // Záložky výsledku: fotka, mapa s polohou, bez fotky snímek z družice, obrazová nápověda (časová osa, tabulka…)
@@ -5248,7 +5247,7 @@
         }
         if (data.photoUrl) panes.push({ key: 'photo', label: 'Fotka', icon: 'image', html: photoPane('result-photo') });
         if (data.coords) {
-            panes.push({ key: 'map', label: 'Mapa', icon: 'map-pin', html: mapPane() });
+            panes.push({ key: 'map', label: 'Mapa', icon: 'map-pin', html: window.MudrlantMapaVysledkuUi.pane() });
             if (!data.photoUrl) panes.push({ key: 'satellite', label: 'Z družice', icon: 'satellite', html: satellitePane() });
         }
         const spec = data.resultVisual || data.visual;
@@ -14342,6 +14341,8 @@
     });
     // Pořadí dne v Tajemné otázce (mystery-poradi.js): okno Všichni / Přátelé z výsledku
     const MysteryPoradi = window.MudrlantMysteryPoradi;
+    // Posouzení napsaného tipu nad rámec názvu: klub podle města, příbuzné slovo, „jsi blízko“ (docs/sovicka/156-psany-tip.md)
+    const PsanyTip = window.MudrlantPsanyTip || null;
     const mysteryRankCtl = Mystery && MysteryPoradi && Social ? MysteryPoradi.createController({
         social: Social, getView: () => mysteryView, showDialog: (...args) => showDialog(...args), renderIcons, avatarHtml, meRow: () => quizHelpers().meRow
     }) : null;
@@ -14425,7 +14426,7 @@
             clues, entry, name: entry.name || data.name, info: same ? { topic: data.topic, id: data.id } : { topic: entry.topic, id: entry.q },
             canGuess: playing ? !done : !view.past && (status === 'new' || status === 'open'), finished: view.past || status === 'solved' || done,
             guest: !mysteryRanked(), canLogin: Boolean(Auth && Auth.isConfigured() && Social) && !signedUser(),
-            stats: view.stats, friends: view.friends, notice: view.notice, statsOld: !Mystery.statsOpen(view.day, mysteryToday()),
+            stats: view.stats, friends: view.friends, notice: view.notice, noticeClose: view.noticeClose, statsOld: !Mystery.statsOpen(view.day, mysteryToday()),
             xp: playing ? archive.xp : entry.xp && !view.past ? { total: entry.xp, parts: [{ label: 'za Tajemnou otázku dne', xp: entry.xp }] } : null,
             xpNote: playing ? archive.note : '',
             archive: archive ? { play: playing } : null, settled: Boolean(archive && archive.painted),
@@ -14528,11 +14529,11 @@
     };
     // Posouzení tipu: psaný (stejné porovnání jako psaná odpověď: diakritika, překlepy, přijímané názvy) nebo výběr z možností v poslední
     // nápovědě (jen když je vidět, shown = počet odkrytých nápověd). Vrátí { label, correct, near } (near = skoro správně, tip se nepočítá),
-    // nebo null (není co posoudit). nearUsed = kolikrát už dnes (v archivu v tomto kole) zaznělo „velmi blízko“
-    const judgeMysteryTip = (data, { text = '', choice = null, shown, nearUsed = 0 }) => {
+    // nebo null (není co posoudit). near = '' | 'preklep' | 'cast' | 'blizko' (psany-tip.js isClose)
+    const judgeMysteryTip = (data, { text = '', choice = null, shown }) => {
         if (choice !== null) {
             const option = shown >= Mystery.CLUES ? data.question.choices[choice] : null;
-            return option ? { label: option.label, correct: Boolean(option.correct), near: false } : null;
+            return option ? { label: option.label, correct: Boolean(option.correct), near: '' } : null;
         }
         if (!text) return null;
         // Přesně název jiné položky tématu (Slovinsko u Slovenska) není překlep, ale jiná odpověď
@@ -14545,16 +14546,15 @@
             const exactlyOwn = data.question.accepted.some(accepted => normalizeAnswer(accepted) === normalizeAnswer(text));
             if (other && !exactlyOwn && normalizeAnswer(other.n) === normalizeAnswer(text)) correct = false;
         }
-        // Skoro správně („Sfinga“ u Sfinx): tip se nepočítá a hra upozorní na chybu (nejvýš Mystery.NEAR_MISSES× za den).
-        // Přesně název jiné položky (Slovinsko u Slovenska) je jiná odpověď a upozornění nedostane.
+        // Přesně název jiné položky (Slovinsko u Slovenska) je jiná odpověď a upozornění „blízko“ nedostane
         const otherExact = !correct && item && (() => { const otherId = findAnswerItem(text, item, ctx.items); const other = otherId && ctx.byId.get(otherId); return Boolean(other && normalizeAnswer(other.n) === normalizeAnswer(text)); })();
-        const mayNear = !correct && !otherExact && nearUsed < Mystery.NEAR_MISSES;
-        const near = mayNear && isNearMiss(text, data.question);
-        // Jen část názvu („Hubbleův“): také blízko, hra řekne, že název není celý
-        const partial = mayNear && !near && isPartialAnswer(text, data.question);
-        return { label: text, correct, near: near || partial, partial };
+        // Klub stačí poznat podle města nebo přezdívky (psany-tip.js)
+        if (!correct && !otherExact && PsanyTip && data.question.type === 'name' && item) correct = PsanyTip.clubMatch(text, item, ctx.items);
+        // Blízko (překlep navíc, část názvu, jinak složený název): tip nestojí pokus, kolikrát to hráč zkusí, je jedno
+        const near = !correct && !otherExact && PsanyTip ? PsanyTip.isClose(text, data.question, item) : '';
+        return { label: text, correct, near };
     };
-    const mysteryNearNotice = (text, partial = false) => (partial ? `„${text}“ je blízko, ale není to celý název. Tenhle tip se nepočítá.` : `„${text}“ je velmi blízko, ale něco tam nesedí. Zkontroluj pravopis – tenhle tip se nepočítá.`);
+    const mysteryNotice = (view, text, close = false) => { view.notice = text; view.noticeClose = close; };
     const mysteryRepeatNotice = (label) => `„${label}“ už jsi zkoušel(a). Zkus něco jiného.`;
     const mysteryWrongNotice = (label, left, over) => `„${label}“ to není. ${left ? (left === 1 ? 'Zbývá poslední tip.' : `${Mystery.leftWord(left).replace(/^z/, 'Z')}.`) : over}`;
     // Dnešní tip, který hra dřív odmítla a teď ho uzná (nová verze zná víc názvů): platí jako správný od té chvíle, kdy ho hráč napsal.
@@ -14564,7 +14564,7 @@
         const data = state.rounds[day];
         const entry = state.days[day];
         if (!data || !entry || entry.solved || day !== mysteryToday()) return false;
-        const idx = entry.tips.findIndex(tip => tip.text && !tip.correct && (judgeMysteryTip(data, { text: tip.text, shown: tip.clues, nearUsed: Mystery.NEAR_MISSES }) || {}).correct);
+        const idx = entry.tips.findIndex(tip => tip.text && !tip.correct && (judgeMysteryTip(data, { text: tip.text, shown: tip.clues }) || {}).correct);
         if (idx < 0) return false;
         const tips = entry.tips.slice(0, idx + 1);
         tips[idx] = { ...tips[idx], correct: true };
@@ -14598,19 +14598,19 @@
         if (view.day !== mysteryToday()) { showToast('Tahle tajemná otázka už skončila. Dnes je nová.'); openMystery(); return; }
         const now = Date.now();
         const shown = Mystery.cluesAt(now);
-        const judged = judgeMysteryTip(data, { text, choice, shown, nearUsed: entry.near || 0 });
+        const judged = judgeMysteryTip(data, { text, choice, shown });
         if (!judged) return;
         const { label, correct } = judged;
         if (judged.near) {
             state.days[view.day] = { ...entry, near: (entry.near || 0) + 1 };
             saveMystery(state);
-            view.notice = mysteryNearNotice(text, judged.partial);
+            mysteryNotice(view, PsanyTip.closeNotice(text, judged.near), true);
             renderMystery();
             return;
         }
         // Stejný špatný tip podruhé se nepočítá
         if (!correct && entry.tips.some(tip => normalizeAnswer(tip.text) === normalizeAnswer(label))) {
-            view.notice = mysteryRepeatNotice(label);
+            mysteryNotice(view, mysteryRepeatNotice(label));
             renderMystery();
             return;
         }
@@ -14618,7 +14618,7 @@
         saveMystery(state);
         const after = state.days[view.day];
         const left = Mystery.tipsLeft(after);
-        view.notice = correct ? '' : mysteryWrongNotice(label, left, 'Tipy na dnešek došly, odpověď se dozvíš zítra.');
+        mysteryNotice(view, correct ? '' : mysteryWrongNotice(label, left, 'Tipy na dnešek došly, odpověď se dozvíš zítra.'));
         if (Sound) Sound.play(correct ? 'correct' : 'wrong');
         if (!correct && Sound) Sound.vibrate('wrong');
         if (correct) awardMysteryXp(view.day);
@@ -14682,14 +14682,14 @@
         const view = mysteryView;
         const play = view.archive;
         if (!play.play || !play.data || Mystery.archiveDone(play)) return;
-        const judged = judgeMysteryTip(play.data, { text, choice, shown: play.shown, nearUsed: play.near });
+        const judged = judgeMysteryTip(play.data, { text, choice, shown: play.shown });
         if (!judged) return;
         const { label, correct } = judged;
-        if (judged.near) { play.near += 1; view.notice = mysteryNearNotice(text, judged.partial); renderMystery(); return; }
-        if (!correct && play.entry.tips.some(tip => normalizeAnswer(tip.text) === normalizeAnswer(label))) { view.notice = mysteryRepeatNotice(label); renderMystery(); return; }
+        if (judged.near) { play.near += 1; mysteryNotice(view, PsanyTip.closeNotice(text, judged.near), true); renderMystery(); return; }
+        if (!correct && play.entry.tips.some(tip => normalizeAnswer(tip.text) === normalizeAnswer(label))) { mysteryNotice(view, mysteryRepeatNotice(label)); renderMystery(); return; }
         Object.assign(play, Mystery.archiveTip(play, { text: label, correct, at: Date.now() }));
         const left = Mystery.tipsLeft(play.entry);
-        view.notice = correct ? '' : mysteryWrongNotice(label, left, 'Tipy došly, odpověď je nahoře.');
+        mysteryNotice(view, correct ? '' : mysteryWrongNotice(label, left, 'Tipy došly, odpověď je nahoře.'));
         if (Sound) Sound.play(correct ? 'correct' : 'wrong');
         if (!correct && Sound) Sound.vibrate('wrong');
         const over = Mystery.archiveDone(play);
@@ -15427,6 +15427,9 @@
             const other = ref && loadedTopics.get(ref.topic) && loadedTopics.get(ref.topic).byId.get(ref.id);
             const exactlyOwn = (data.question.accepted || []).some(accepted => normalizeAnswer(accepted) === normalizeAnswer(answer));
             if (other && !exactlyOwn && normalizeAnswer(other.n) === normalizeAnswer(answer)) correct = false;
+        } else if (item && PsanyTip) {
+            // Klub podle města nebo přezdívky (Třinec), atlet u atletiky, Škoda u Škoda Transportation (psany-tip.js)
+            correct = data.question.type === 'name' ? PsanyTip.clubMatch(answer, item, ctx.items) : PsanyTip.kindMatch(answer, data.question, item, ctx.items);
         }
         return correct;
     };
@@ -18742,15 +18745,17 @@
     document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible' && ConquestUI && signedUser() && screen === 'home') ConquestUI.checkInvites();
     });
-    // Aplikace nechaná otevřená přes půlnoc (nebo probuzená z pozadí v nový den): nový den = nové dnešní otázky, série a zajímavost
+    // Aplikace nechaná otevřená přes půlnoc (nebo probuzená z pozadí v nový den): nový den = nové dnešní otázky, série a zajímavost.
+    // Hlídá se po návratu a jednou za půl minuty (displej může přes půlnoc svítit)
     let shownDay = getDayKey();
-    document.addEventListener('visibilitychange', () => {
+    const newDay = () => {
         if (document.visibilityState !== 'visible' || getDayKey() === shownDay) return;
         shownDay = getDayKey();
-        dailyFact = null;
         loadDailyFact();
         if (screen === 'home') renderHome();
-    });
+    };
+    document.addEventListener('visibilitychange', newDay);
+    setInterval(newDay, 30000);
     // Otevřené Hnízdo se v novém dni překreslí samo, jakmile je klid (nest-ui.js newDay); hlídá se po návratu a jednou za půl minuty
     const nestNewDay = () => { if (document.visibilityState === 'visible' && screen === 'nest' && nestCtl) nestCtl.newDay(); };
     document.addEventListener('visibilitychange', nestNewDay);
