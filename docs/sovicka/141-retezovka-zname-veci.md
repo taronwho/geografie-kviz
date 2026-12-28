@@ -91,8 +91,8 @@ stejně jako u ostatních denních her, které odpovědi počítají přímo v t
 
 ### Rozšíření sítě na pět let (28. 12. 2026)
 
-Síť prvních dvou let měla 12 485 vazeb a na delší dobu nestačila: úzkým hrdlem byly příroda, věda, umění a mytologie. Přibylo 2 673 vazeb,
-1 470 věcí a 71 druhů otázek (síť má teď 15 158 vazeb), ať se řetězy neptají dokola na země, města a století. Většina je v nových souborech:
+Síť prvních dvou let měla 12 485 vazeb a na delší dobu nestačila: úzkým hrdlem byly příroda, věda, umění a mytologie. Přibylo 2 672 vazeb,
+1 470 věcí a 71 druhů otázek (síť má teď 15 157 vazeb), ať se řetězy neptají dokola na země, města a století. Většina je v nových souborech:
 
 | Soubor | Co je v něm |
 |---|---|
