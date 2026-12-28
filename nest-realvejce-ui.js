@@ -28,12 +28,7 @@
         const doc = root.document;
         let timer = 0;
         const wrapEl = () => deps.appContent && deps.appContent.firstElementChild;
-        const tutorialOn = () => {
-            const Tutorial = root.MudrlantTutorial;
-            if (!Tutorial) return false;
-            if (Tutorial.isActive && Tutorial.isActive()) return true;
-            try { return Boolean(Tutorial.isRunning && Tutorial.isRunning(root.localStorage)); } catch (error) { return false; }
-        };
+        const tutorialOn = () => Boolean(root.MudrlantTutorial && root.MudrlantTutorial.isBusy && root.MudrlantTutorial.isBusy());
         const layer = () => BLOCKERS.some(id => doc.getElementById(id)) || Boolean(doc.querySelector('body > [aria-modal="true"]'));
         const reason = (withLayer) => blocked({ pending: Nest.realPending(load()).length, guide: pruvodce.pending(), tutorial: tutorialOn(), layer: withLayer && layer() });
         const overlay = () => doc.getElementById('dialog-overlay');

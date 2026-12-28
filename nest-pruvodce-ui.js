@@ -1,6 +1,6 @@
 // Hnízdo: krátký průvodce při první návštěvě (přání hráče 11. 12. 2026), část ovladače nest-ui.js (docs/sovicka/42-tipy-hnizdo.md).
-// Tři bubliny postupně, jednou za život: Co dnes potřebuje (lišta péče), Mazlení (tvor ve scéně, u vejce se vynechá) a Tržnice,
-// Burza a Víc (záhlaví a tlačítko Víc; Burza jen se zapnutými výměnami). Vzhled jako tutoriál aplikace (tutorial.js): zbytek
+// Tři bubliny postupně, jednou za život: Co dnes potřebuje (lišta péče), Mazlení (tvor ve scéně), u vejce místo nich Zahřej vejce
+// a Kdy se vylíhne (nadpis), a Tržnice, Burza a Víc (záhlaví a tlačítko Víc; Burza jen se zapnutými výměnami). Vzhled jako tutoriál aplikace (tutorial.js): zbytek
 // obrazovky ztlumený, cíl ve zlatém rámečku, bublina s Mudrlantem, Krok N z M, Přeskočit a Dál. Klepnutí mimo, Přeskočit
 // i Escape průvodce ukončí natrvalo; klepnutí na zvýrazněný cíl je jako Dál. Že ho hráč viděl, se zapíše do stavu Hnízda hned
 // při ukázání (Nest.seeHint 'pruvodce', synchronizuje se přes účet), takže se neukáže znovu ani na druhém zařízení.
@@ -27,15 +27,17 @@
     // targets = skupiny cílů (každá skupina jeden rámeček), main = skupina, ke které se bublina přiloží
     const stepsFor = (guide, trade) => {
         if (!guide) return [];
-        const who = guide.egg ? 'vejce' : 'tvor';
-        const whom = guide.egg ? 'vejce' : 'tvora';
+        const care = guide.egg
+            ? [{ id: 'pece', targets: [['[data-nest-inv]']], title: 'Zahřej vejce', text: 'Klepni na věc v rámečku, nebo ji přetáhni na vejce. Stačí jednou za den.' },
+                { id: 'lihnuti', targets: [['[data-nest-title]']], title: 'Kdy se vylíhne', text: 'Tady vidíš, za kolik dní se z vejce vylíhne tvor. Počítají se jen dny, kdy vejce zahřeješ.' }]
+            : [{ id: 'pece', targets: [['[data-nest-inv]']], title: 'Co dnes potřebuje', text: 'V rámečku vidíš, co tvor dnes potřebuje. Klepni na věc, nebo ji přetáhni na tvora.' },
+                { id: 'mazleni', targets: [['[data-nest-creature="owl"]']], title: 'Mazlení', text: 'Podrž na tvorovi prst a pohladíš ho. Když ho hladíš každý den, sílí vaše Pouto.' }];
         return [
-            { id: 'pece', targets: [['[data-nest-inv]']], title: 'Co dnes potřebuje', text: `Tady je, co ${who} dnes potřebuje. Přetáhni věc na ${whom}, nebo na ni klepni.` },
-            ...(guide.egg ? [] : [{ id: 'mazleni', targets: [['[data-nest-creature="owl"]']], title: 'Mazlení', text: 'Podrž na tvorovi prst a pomazli se s ním. Posílí to Pouto.' }]),
+            ...care,
             {
                 id: 'vic', targets: [trade ? [TRZNICE, BURZA] : [TRZNICE], [VIC]], main: 1,
                 title: trade ? 'Tržnice, Burza a Víc' : 'Tržnice a Víc',
-                text: trade ? 'Věci koupíš v Tržnici, s ostatními hráči obchoduješ na Burze. Ve Víc najdeš zásobu, album a další.' : 'Věci koupíš v Tržnici. Ve Víc najdeš zásobu, album a další.'
+                text: `V Tržnici kupuješ věci za peříčka, která dostáváš za hraní. ${trade ? 'Na Burze obchoduješ s ostatními hráči. ' : ''}Ve Víc najdeš zásobu a album.`
             }
         ];
     };
@@ -49,12 +51,7 @@
         let timer = 0;
         let run = null;
 
-        const tutorialOn = () => {
-            const Tutorial = root.MudrlantTutorial;
-            if (!Tutorial) return false;
-            if (Tutorial.isActive && Tutorial.isActive()) return true;
-            try { return Boolean(Tutorial.isRunning && Tutorial.isRunning(root.localStorage)); } catch (error) { return false; }
-        };
+        const tutorialOn = () => Boolean(root.MudrlantTutorial && root.MudrlantTutorial.isBusy && root.MudrlantTutorial.isBusy());
         const tipsOff = () => { const tips = deps.readJson('mudrlant.tips'); return Boolean(tips && tips.off); };
         const trial = () => Boolean(deps.devTrial && deps.devTrial());
         const layer = () => BLOCKERS.some(id => doc.getElementById(id)) || Boolean(doc.querySelector('body > [aria-modal="true"]'));

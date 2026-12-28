@@ -3628,7 +3628,6 @@
     const factRead = () => readJson(FACT_KEY) === getDayKey();
     const validFact = (fact) => Boolean(fact) && fact.date === getDayKey() && typeof fact.title === 'string' && fact.title.length <= 200 && typeof fact.text === 'string' && fact.text.length <= 2000
         && typeof fact.url === 'string' && fact.url.length <= 300 && /^https:\/\/[a-z]+\.wikipedia\.org\/[^\s"'<>]*$/.test(fact.url);
-    let factLoading = null;
     const loadDailyFact = async () => {
         try {
             const response = await fetch('data/fakt.json', { cache: 'no-cache' });
@@ -4418,7 +4417,7 @@
         // Otázky dnešních módů uložené na serveru: stáhnou se na pozadí, ať se po klepnutí ukážou hned
         scheduleDailyPrefetch();
         // Tutoriál až po výběru varianty: úvod jde otevřít i z uvítání (Domů), otázka by se ale nespustila a bublina by čekala
-        if (Tutorial && gameVariant) Tutorial.maybeStart({ ready: factLoading });
+        if (Tutorial && gameVariant) Tutorial.maybeStart();
     };
 
     // --- Otázka: popis hned, pak nápovědy fotka → obrazová nápověda tématu → fakta ---
@@ -16035,7 +16034,7 @@
         vahyCtl = VahyUi.createController({
             appContent, setScreen: (name) => { screen = name; }, getScreen: () => screen, renderHome, renderIcons, updateControlsUI, closePlaceInfo,
             uiArt, topics: () => TOPICS, loadTopic, readJson, writeJson, getDayKey, xpLine, isLoading: () => isLoading,
-            style: styleOf(MIX), card: CARD, cardTitle: CARD_TITLE, sound: Sound, rank: minigameRankCtl, archive: archiveApi,
+            style: styleOf(MIX), card: CARD, cardTitle: CARD_TITLE, sound: Sound, rank: minigameRankCtl, archive: archiveApi, showDialog,
             // XP jako u Seřaď to (den hraní, odznaky, cíle, sezóna); strop a výši hlídá vahy.js
             awardXp: (xp, day) => { nestGame('vahy', { day }); return awardModeXp(xp); }
         });
@@ -18901,7 +18900,7 @@
         if (document.visibilityState !== 'visible' || getDayKey() === shownDay) return;
         shownDay = getDayKey();
         dailyFact = null;
-        factLoading = loadDailyFact();
+        loadDailyFact();
         if (screen === 'home') renderHome();
     });
     // Otevřené Hnízdo se v novém dni překreslí samo, jakmile je klid (nest-ui.js newDay); hlídá se po návratu a jednou za půl minuty
@@ -19064,11 +19063,21 @@
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { syncAppHeight(); setTimeout(syncAppHeight, 400); } });
     syncAppHeight();
     [300, 1000, 2500].forEach(delay => setTimeout(syncAppHeight, delay));
+    // Co tutoriál po aplikaci chce (tutorial.js): záložky, první dnešní otázku a nabídku prvního vejce (nest-pece-ui.js openOffer)
+    if (Tutorial) Tutorial.setup({
+        tab: () => (mainShown() ? tabRootKey() : ''), goTab: (tab) => goTab(tab),
+        canPlay: () => Boolean(nextDailyTopic()), answered: () => (loadProgress().counters.days || 0) > 0,
+        play: () => { const next = nextDailyTopic(); if (next) startNextDaily(next.id); return Boolean(next); },
+        egg: () => { goTab('dnes'); const nest = nestCtl && nestCtl.home(); if (nest && nest.offer) nestCtl.open('nest'); },
+        // Bez účtů (hra bez Supabase) platí texty pro přihlášené: není se kam přihlásit
+        signed: () => !multiOn() || Boolean(signedUser()),
+        toast: (text) => showToast(text), hush: () => hideToast()
+    });
     gameVariant = readVariant();
     settings = loadSettings();
     applyLook();
     renderIcons(document);
-    factLoading = loadDailyFact();
+    loadDailyFact();
     try {
         showStart();
         // Aplikace otevřená klepnutím na upozornění z Hnízda (./?hnizdo=1): rovnou Hnízdo; na dárek (./?hnizdo=dary): dárky v Burze
@@ -19081,5 +19090,5 @@
         renderHome();
     }
     // Rozběhnutý tutoriál pokračuje od uloženého kroku, i když se aplikace otevřela rovnou do rozehrané otázky
-    if (Tutorial && gameVariant) Tutorial.maybeStart({ ready: factLoading });
+    if (Tutorial && gameVariant) Tutorial.maybeStart();
 })();

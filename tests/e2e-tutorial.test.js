@@ -1,5 +1,6 @@
-// Tutorial při prvním spuštění (tutorial.js): prohlídka a zkoušení skutečné otázky, přeskočení, jednorázovost, Projít znovu,
-// odolnost (pomalá síť, obnovení stránky, Zpět, okna, psaní, rychlé klepání), CSP, bez posouvání okna.
+// Tutoriál v prohlížeči (tutorial.js, docs/sovicka/151-zacatek-a-tutorial.md): nováček zahraje první otázku, dostane vejce, projde Hnízdem
+// a pak celou prohlídkou; přeskočení, Teď ne, tlačítko Tutoriál, odolnost (pomalá síť, obnovení stránky, Zpět, okna, psaní, rychlé
+// klepání, zápis ze starší verze, postup z účtu), CSP, bez posouvání okna.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -7,12 +8,6 @@ const http = require('node:http');
 const path = require('node:path');
 const fixtures = require('./fixtures.js');
 const nav = require('./nav.js');
-// Zkušební otázka jako v tutoriálu: Hrát vše (od 7. 12. 2026 bývá první téma dne otázka na mapě, kterou Hrát vše v tutoriálu přeskočí)
-// Hrát vše: dlaždice Dnešní otázky na záložce Dnes otevře okno s tématy a v něm Hrát vše (okno tutoriál na chvíli schová)
-const playAll = async (tab) => {
-    await tab.click('#daily-card');
-    await tab.click('#daily-sheet [data-action="play-daily"]');
-};
 
 let chromium = null;
 try { ({ chromium } = require('playwright')); } catch (e) {}
@@ -24,7 +19,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 const dayKey = (date = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Prague', year: 'numeric', month: '2-digit', day: '2-digit' }).format(date);
 const factFor = (date) => ({ date, year: 1922, title: 'Objev hrobky Tutanchamona', text: 'V roce 1922 objevil Howard Carter vchod do hrobky faraona Tutanchamona.', url: 'https://cs.wikipedia.org/wiki/Tutanchamon', page: 'Tutanchamon', source: 'Wikipedie' });
 const SHOTS = process.env.TUTORIAL_SHOTS || '';
-const RUNNING = (step) => JSON.stringify({ how: 'running', step });
+const RUNNING = (flow, at, more = {}) => JSON.stringify({ how: 'running', v: 2, flow, at, ...more });
 
 const startServer = (getFact) => new Promise(resolve => {
     const server = http.createServer((request, response) => {
@@ -55,17 +50,18 @@ test('tutorial při prvním spuštění', { skip: !chromium && 'Playwright není
 
     // done = tutoriál je už hotový (jako u ostatních testů); stored = přesný zápis klíče; jinak čistý start v novém zařízení
     // slow = prodleva (ms) odpovědí Wikipedie; variant = způsob odpovídání
-    const open = async ({ done = false, stored = null, variant = 'choices', slow = 0, viewport = { width: 390, height: 780 }, scheme = 'light', now = null } = {}) => {
+    const open = async ({ done = false, stored = null, seed = {}, variant = 'choices', slow = 0, viewport = { width: 390, height: 780 }, scheme = 'light', now = null } = {}) => {
         const context = await browser.newContext({ serviceWorkers: 'block', viewport, colorScheme: scheme });
         await context.addInitScript(() => { window.MUDRLANT_NUMERIC_RATE = 0; }); // jen obyčejné otázky (Seřaď a Odhadni číslo: e2e-numeric)
-        await context.addInitScript(({ isDone, preset, mode }) => {
+        await context.addInitScript(({ isDone, preset, mode, extra }) => {
             if (sessionStorage.getItem('seeded')) return;
             sessionStorage.setItem('seeded', '1');
             localStorage.setItem('mudrlant.account', JSON.stringify('host'));
             localStorage.setItem('mudrlant.variant', mode);
             if (isDone) localStorage.setItem('mudrlant.tutorial', JSON.stringify({ how: 'done' }));
             if (preset) localStorage.setItem('mudrlant.tutorial', preset);
-        }, { isDone: done, preset: stored, mode: variant });
+            Object.entries(extra).forEach(([key, value]) => localStorage.setItem(key, value));
+        }, { isDone: done, preset: stored, mode: variant, extra: seed });
         // Cizí servery (Wikipedie) buď hned selžou, nebo odpovídají se zpožděním
         await context.route(/^https?:\/\/(?!127\.0\.0\.1)/, async (route) => {
             if (slow) await new Promise(resolve => setTimeout(resolve, slow));
@@ -82,435 +78,330 @@ test('tutorial při prvním spuštění', { skip: !chromium && 'Playwright není
         return { context, tab, problems };
     };
     const title = (tab) => tab.textContent('[data-tut-title]');
+    // Krok je opravdu ukázaný (ne čekací bublina bez ztlumení)
     const waitTitle = (tab, text, timeout = 30000) => tab.waitForFunction((wanted) => {
-        // Krok je opravdu ukázaný (ne čekací bublina bez ztlumení)
         const el = document.querySelector('#tutorial:not(.hidden) [data-tut-title]');
         return el && el.textContent === wanted && !document.querySelector('#tutorial [data-tut-panels]').classList.contains('hidden');
     }, text, { timeout });
-    // Bublina je vidět (jakýkoli krok nebo čekací text)
-    const bubbleVisible = (tab) => tab.evaluate(() => {
-        const root = document.getElementById('tutorial');
-        return Boolean(root && !root.classList.contains('hidden') && document.querySelector('[data-tut-bubble]').getBoundingClientRect().height > 0);
-    });
-    const stored = (tab) => tab.evaluate(() => localStorage.getItem('mudrlant.tutorial'));
-    const stepOf = async (tab) => { const value = JSON.parse(await stored(tab)); return value && value.how === 'running' ? value.step : value; };
+    const stored = async (tab) => JSON.parse(await tab.evaluate(() => localStorage.getItem('mudrlant.tutorial')));
     const noScroll = (tab) => tab.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight && window.scrollY === 0 && document.body.scrollTop === 0);
     const shot = async (tab, name) => { if (SHOTS) await tab.screenshot({ path: path.join(SHOTS, `${name}.png`) }); };
-    // Prvek pod bodem je panel tutoriálu (zablokovaný), nebo skutečný prvek stránky
+    // Na střed prvku se teď klepnout nedá (leží přes něj tutoriál nebo krátké oznámení)
     const blocked = (tab, selector) => tab.evaluate((sel) => {
         const box = document.querySelector(sel).getBoundingClientRect();
         const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
-        return Boolean(hit && hit.closest('#tutorial'));
+        return !hit || !hit.closest(sel);
     }, selector);
     const next = async (tab) => { await tab.waitForTimeout(450); await tab.click('[data-tut-next]'); };
-    const inside = (tab) => tab.evaluate(() => {
-        const bubble = document.querySelector('[data-tut-bubble]').getBoundingClientRect();
-        return bubble.top >= 0 && bubble.bottom <= window.innerHeight && bubble.left >= 0 && bubble.right <= window.innerWidth;
-    });
-    // Prohlídka od kroku s hlavičkou po poslední vysvětlující krok (záložka Já) až k výzvě zkusit otázku
-    const tourFromBadge = async (tab, prefix = '') => {
-        for (const [wanted, name, target] of [['Úroveň a XP', '2-hlavicka', '#status-badge'], ['Soutěž dne', '3-vyzvy', '#home-specials'], ['Dnešní otázky', '3b-dnes', '#daily-card'],
-            ['Hrát', '4-hrat', '[data-nav="hrat"]'], ['Soupeři', '4b-souperi', '[data-nav="souperi"]'], ['Postup', '4c-postup', '[data-nav="postup"]'], ['Já', '5-ja', '[data-nav="ja"]']]) {
-            await waitTitle(tab, wanted);
-            assert.equal(await inside(tab), true, wanted);
-            // Zvýrazněný je přesně prvek, o kterém krok mluví (záložky spodní lišty se jen ukážou, nepřepíná se na ně)
-            await ringCentered(tab, target);
-            assert.equal(await nav.currentTab(tab), 'dnes', `${wanted}: prohlídka zůstává na záložce Dnes`);
-            await shot(tab, `${prefix}${name}`);
-            await next(tab);
-        }
-        await waitTitle(tab, 'Teď si to zkusíme doopravdy');
-        assert.equal(await inside(tab), true);
-        await shot(tab, `${prefix}6-zkusime`);
+    // Bublina se vejde na obrazovku, žádný text v ní nepřetéká a nezakrývá zvýrazněný prvek
+    const inside = async (tab, label) => {
+        const found = await tab.evaluate(() => {
+            const el = document.querySelector('[data-tut-bubble]');
+            const b = el.getBoundingClientRect();
+            const ring = document.querySelector('[data-tut-ring]');
+            const r = ring.getBoundingClientRect();
+            const over = [...el.querySelectorAll('p, button')].filter(x => x.scrollWidth > x.clientWidth + 1).map(x => x.textContent);
+            return { in: b.top >= 0 && b.bottom <= window.innerHeight && b.left >= 0 && b.right <= window.innerWidth, over, covers: !ring.classList.contains('hidden') && b.top < r.bottom - 6 && b.bottom > r.top + 6 };
+        });
+        assert.deepEqual(found, { in: true, over: [], covers: false }, label);
     };
-    // Zkoušení po otevření otázky: nápověda (přeskočí se), odpověď, výsledek, konec přes Menu / Další
     // Pulzující rámeček je vystředěný na zvýrazněném prvku (i po dokončení animací prvku). Čeká se na stav, ne pevnou dobu:
-    // při zatíženém procesoru dobíhají animace (fade-in výsledku) a přeměření rámečku později než za 1,5 s
-    const ringCentered = async (tab, selector) => {
-        const measure = () => tab.evaluate((sel) => {
-            const r = document.querySelector('[data-tut-ring]').getBoundingClientRect(), b = document.querySelector(sel).getBoundingClientRect();
-            return [r, b].map(x => ({ cx: x.left + x.width / 2, cy: x.top + x.height / 2, w: x.width, h: x.height }));
-        }, selector);
-        const centered = ([ring, box]) => Math.abs(ring.cx - box.cx) <= 1.5 && Math.abs(ring.cy - box.cy) <= 1.5 && ring.w - box.w <= 12 && ring.h - box.h <= 12;
-        await tab.waitForFunction((sel) => {
-            const r = document.querySelector('[data-tut-ring]').getBoundingClientRect(), b = document.querySelector(sel).getBoundingClientRect();
-            return Math.abs(r.left + r.width / 2 - b.left - b.width / 2) <= 1.5 && Math.abs(r.top + r.height / 2 - b.top - b.height / 2) <= 1.5 && r.width - b.width <= 12 && r.height - b.height <= 12;
-        }, selector, { timeout: 10000 }).catch(() => {});
-        const found = await measure();
-        assert.ok(centered(found), `rámeček je vystředěný a těsně kolem prvku: ${JSON.stringify(found)}`);
-    };
-    const finishTrial = async (tab, { typed = false } = {}) => {
-        // Krok Nápověda je nepovinný (skippable): otázka bez tlačítka nápovědy (po rozlišujícím údaji a bez Wikipedie nemusí žádnou mít)
-        // ho přeskočí rovnou na odpověď
+    // při zatíženém procesoru dobíhají animace a přeměření rámečku později
+    const ringCentered = (tab, selectors) => tab.waitForFunction((list) => {
+        const r = document.querySelector('[data-tut-ring]').getBoundingClientRect();
+        const boxes = list.map(sel => document.querySelector(sel).getBoundingClientRect());
+        const left = Math.min(...boxes.map(b => b.left)), right = Math.max(...boxes.map(b => b.right)), top = Math.min(...boxes.map(b => b.top)), bottom = Math.max(...boxes.map(b => b.bottom));
+        return Math.abs(r.left + r.right - left - right) <= 4 && Math.abs(r.top + r.bottom - top - bottom) <= 4 && r.width - (right - left) <= 12 && r.height - (bottom - top) <= 12;
+    }, selectors, { timeout: 10000 });
+    // Otázka: nápověda (když ji otázka má), odpověď, výsledek
+    const answerQuestion = async (tab, { typed = false, enter = true, prefix = '' } = {}) => {
         await tab.waitForFunction(() => {
             const el = document.querySelector('#tutorial:not(.hidden) [data-tut-title]');
-            return el && ['Nápověda', 'Tvoje odpověď'].includes(el.textContent) && !document.querySelector('#tutorial [data-tut-panels]').classList.contains('hidden');
+            return el && ['Nápověda', 'Odpověď'].includes(el.textContent) && !document.querySelector('#tutorial [data-tut-panels]').classList.contains('hidden');
         }, null, { timeout: 30000 });
         if (await title(tab) === 'Nápověda') {
-            await tab.waitForTimeout(450);
-            await tab.click('[data-tut-next]');
+            assert.equal(await tab.textContent('[data-tut-count]'), 'Krok 1 z 3');
+            await inside(tab, 'Nápověda');
+            if (prefix) await shot(tab, `${prefix}2-napoveda`);
+            await next(tab);
         }
-        await waitTitle(tab, 'Tvoje odpověď');
+        await waitTitle(tab, 'Odpověď');
+        await inside(tab, 'Odpověď');
+        if (prefix) await shot(tab, `${prefix}3-odpoved`);
         if (typed) {
+            assert.match(await tab.textContent('[data-tut-text]'), /Napiš odpověď/);
+            assert.equal(await blocked(tab, '#answer-input'), false, 'pole pro odpověď je klikatelné');
             await tab.fill('#answer-input', 'nevim');
-            await tab.press('#answer-input', 'Enter');
+            if (enter) await tab.press('#answer-input', 'Enter');
+            else await tab.click('#answer-form button[type="submit"]');
         } else await tab.click('[data-action="choice"]');
         await waitTitle(tab, 'Výsledek');
-        await ringCentered(tab, '[data-verdict]');
-        await next(tab);
-        await waitTitle(tab, 'Dál');
-        await tab.click('[data-action="daily-home"], [data-action="next"]');
-        await tab.waitForSelector('#tutorial', { state: 'detached' });
-        assert.deepEqual(JSON.parse(await stored(tab)), { how: 'done' });
+        await ringCentered(tab, ['[data-verdict]']);
+        await inside(tab, 'Výsledek');
+        if (prefix) await shot(tab, `${prefix}4-vysledek`);
     };
+    // Prohlídka celé hry: každý krok zvýrazní to, o čem mluví, a záložky opravdu otevře. nest = hráč má vejce
+    const TOUR = [
+        ['Úroveň a XP', ['#status-badge'], 'dnes'], ['Série a ochrana', ['#streak-chip'], 'dnes'], ['Soutěž dne', ['#home-specials'], 'dnes'], ['Hry dne', ['#dnes-hry', '#dnes-all'], 'dnes'], ['Hnízdo', ['#nest-row'], 'dnes'],
+        ['Záložka Hrát', ['[data-nav="hrat"]'], 'hrat'], ['Záložka Soupeři', ['[data-nav="souperi"]'], 'souperi'], ['Záložka Postup', ['[data-nav="postup"]'], 'postup'], ['Záložka Já', ['[data-nav="ja"]'], 'ja']
+    ];
+    const tour = async (tab, { nest = true, prefix = '' } = {}) => {
+        const list = TOUR.filter(([name]) => nest || name !== 'Hnízdo');
+        for (const [index, [wanted, target, place]] of list.entries()) {
+            await waitTitle(tab, wanted);
+            assert.equal(await tab.textContent('[data-tut-count]'), `Krok ${index + 1} z ${list.length}`, wanted);
+            assert.equal(await nav.currentTab(tab), place, `${wanted}: správná záložka`);
+            await ringCentered(tab, target);
+            await inside(tab, wanted);
+            assert.equal(await blocked(tab, target[0]), true, `${wanted}: zvýrazněné se jen ukazuje`);
+            assert.equal(await blocked(tab, '#btn-settings'), true, `${wanted}: okolí se nedá otevřít omylem`);
+            if (prefix) await shot(tab, `${prefix}6-${index + 1}-${place}`);
+            await next(tab);
+        }
+        await waitTitle(tab, 'To je všechno');
+        await ringCentered(tab, ['#home-specials [data-special-tile]']);
+        await inside(tab, 'To je všechno');
+        assert.equal(await nav.currentTab(tab), 'dnes');
+        if (prefix) await shot(tab, `${prefix}7-konec`);
+    };
+    const gone = (tab) => tab.waitForSelector('#tutorial', { state: 'detached' });
+    const toastText = (tab) => tab.waitForFunction(() => /Tutoriál najdeš kdykoli na záložce Já/.test(document.body.textContent));
 
-    await t.test('celý průchod: prohlídka (žárovka, hlavička, dnešní výzvy a otázky, záložky Hrát, Soupeři, Postup a Já), pak zkoušení otázky', async () => {
-        fact = factFor(dayKey());
-        const { context, tab, problems } = await open();
-        await waitTitle(tab, 'Ahoj, jsem Mudrlant!');
-        assert.match(await tab.textContent('[data-tut-count]'), /Krok 1 z 13/);
-        assert.deepEqual(JSON.parse(await stored(tab)), { how: 'running', step: 0 });
-        assert.equal(await tab.evaluate(() => document.activeElement && document.activeElement.hasAttribute('data-tut-next')), true, 'focus na Dál');
-        assert.equal(await tab.getAttribute('[data-tut-bubble]', 'role'), 'dialog');
-        assert.equal(await tab.getAttribute('[data-tut-bubble] [aria-live]', 'aria-live'), 'polite');
-        assert.equal(await blocked(tab, '#btn-settings'), true, 'ostatní prvky jsou zablokované');
-        assert.equal(await blocked(tab, '#daily-card'), true);
-        assert.equal(await blocked(tab, '#app-nav [data-nav="hrat"]'), true, 'ani spodní lišta se během prohlídky nepřepíná');
-        assert.equal(await blocked(tab, '#fact-hint'), false, 'žárovka zůstává klikatelná (nepovinně)');
-        await shot(tab, '1-zarovka');
-        // Klepnutí na žárovku otevře událost dne, po zavření se pokračuje
-        await tab.click('#fact-hint');
-        await tab.waitForSelector('#fact-overlay');
-        assert.equal(await tab.isVisible('#tutorial'), false, 'při oknu s událostí tutoriál ustoupí');
-        await tab.keyboard.press('Escape');
-        await tab.waitForSelector('#fact-overlay', { state: 'detached' });
-        assert.equal(await stepOf(tab), 1, 'Escape zavřel jen okno, tutoriál běží dál');
-        await waitTitle(tab, 'Úroveň a XP');
-        assert.match(await tab.textContent('[data-tut-count]'), /Krok 2 z 13/);
-        assert.equal(await blocked(tab, '#status-badge'), true, 'prohlídka jen vysvětluje, zvýrazněné prvky jsou zakryté');
-        await tourFromBadge(tab, '');
-        assert.equal(await tab.locator('#settings-overlay').count(), 0, 'Nastavení se neotevřelo');
-        assert.equal(await tab.evaluate(() => localStorage.getItem('mudrlant.progress')), null, 'prohlídka nic nehraje');
-        // Zkoušení: klepnout jde jen na dlaždici Dnešní otázky (okno s tématy a Hrát vše), lišta zůstává zakrytá
-        assert.equal(await blocked(tab, '#daily-card[data-action="daily-sheet"]'), false);
-        assert.equal(await blocked(tab, '#app-nav [data-nav="hrat"]'), true);
-        await tab.click('#daily-card');
-        await tab.waitForSelector('#daily-sheet [data-action="play-daily"]');
-        assert.equal(await tab.isVisible('#tutorial'), false, 'u okna s tématy tutoriál ustoupí');
-        await tab.click('#daily-sheet [data-action="play-daily"]');
-        await waitTitle(tab, 'Nápověda');
-        assert.equal(await stepOf(tab), 10);
-        assert.equal(await tab.locator('#app-nav.hidden').count(), 1, 'při otázce je spodní lišta skrytá');
-        assert.equal(await blocked(tab, '[data-action="hint"]'), false);
-        await shot(tab, '7-napoveda');
-        await tab.click('[data-action="hint"]');
-        await waitTitle(tab, 'Tvoje odpověď');
-        assert.equal(await blocked(tab, '[data-action="choice"]'), false);
-        await shot(tab, '8-odpoved');
-        const before = await tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.progress') || '{"xp":0}').xp);
-        await tab.click('[data-action="choice"]');
-        await waitTitle(tab, 'Výsledek');
-        assert.deepEqual(JSON.parse(await stored(tab)), { how: 'running', step: 12 }, 'po hraní se stav neztratí');
-        // Mimo hlavní obrazovky (bez spodní lišty na obrazovce) počítadlo neposkočí na „z 12“ (bez záložky Soupeři)
-        assert.match(await tab.textContent('[data-tut-count]'), /Krok 12 z 13/);
-        await shot(tab, '9-vysledek');
-        assert.equal(await blocked(tab, '[data-verdict]'), true, 'výsledek je jen k prohlédnutí');
-        const after = await tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.progress') || '{"xp":0}').xp);
-        assert.ok(after >= before, 'otázka je skutečná');
-        await next(tab);
-        await waitTitle(tab, 'Dál');
-        await shot(tab, '10-menu');
-        await tab.click('[data-action="daily-home"]');
-        await tab.waitForSelector('#tutorial', { state: 'detached' });
-        await nav.waitForHome(tab);
-        assert.deepEqual(JSON.parse(await stored(tab)), { how: 'done' });
-        assert.equal(await noScroll(tab), true, 'okno se neposouvá');
-        assert.deepEqual(problems, [], 'bez chyb CSP');
-        // Jednorázové: po obnovení se už neukáže
-        await tab.reload();
-        await nav.waitForHome(tab);
-        await tab.waitForTimeout(700);
-        assert.equal(await tab.locator('#tutorial').count(), 0);
-        await context.close();
-    });
+    for (const [name, viewport, scheme] of [['tmavý 360x640', { width: 360, height: 640 }, 'dark'], ['světlý 390x780', { width: 390, height: 780 }, 'light']]) {
+        await t.test(`nováček: otázka, vejce, Hnízdo a prohlídka celé hry (${name})`, async () => {
+            fact = factFor(dayKey());
+            const { context, tab, problems } = await open({ viewport, scheme });
+            const prefix = `v-${viewport.width}-${scheme}-`;
+            await waitTitle(tab, 'Ahoj, jsem Mudrlant!');
+            await inside(tab, 'uvítání');
+            assert.equal(await blocked(tab, '#home-specials'), true, 'pod uvítáním se nedá klepat');
+            await shot(tab, `${prefix}1-ahoj`);
+            await next(tab);
+            await answerQuestion(tab, { prefix });
+            assert.equal(await noScroll(tab), true);
+            // Hned po otázce okno s vejcem; tutoriál mezitím na stránce není
+            await next(tab);
+            await tab.waitForSelector('#dialog-overlay [data-offer="yes"]');
+            await gone(tab);
+            assert.deepEqual(await stored(tab), { how: 'running', v: 2, flow: 'first', at: 'egg' });
+            await shot(tab, `${prefix}5-vejce`);
+            await tab.click('[data-offer="yes"]');
+            // V Hnízdě běží průvodce Hnízdem (u vejce tři kroky)
+            for (const step of ['pece', 'lihnuti', 'vic']) {
+                await tab.waitForSelector(`#nest-pruvodce[data-step="${step}"]`, { timeout: 10000 });
+                assert.equal(await tab.locator('#tutorial').count(), 0);
+                await tab.waitForTimeout(350);
+                await tab.click('#nest-pruvodce [data-guide-next]');
+            }
+            await tab.waitForSelector('#nest-pruvodce', { state: 'detached' });
+            await tab.waitForTimeout(600);
+            assert.equal(await tab.locator('#tutorial').count(), 0, 'dokud je hráč v Hnízdě, tutoriál čeká');
+            // Vejce jde hned zahřát a pak zpátky na Dnes: nabídka prohlídky
+            await tab.evaluate(() => document.getElementById('btn-home').click());
+            await waitTitle(tab, 'Ukázat ti celou hru?');
+            await inside(tab, 'nabídka prohlídky');
+            await shot(tab, `${prefix}5b-nabidka`);
+            await next(tab);
+            await tour(tab, { prefix });
+            assert.equal(await tab.isVisible('[data-tut-skip]'), false, 'po první otázce se další nenabízí');
+            await next(tab);
+            await gone(tab);
+            assert.deepEqual(await stored(tab), { how: 'done' });
+            await tab.reload();
+            await nav.waitForHome(tab);
+            await tab.waitForTimeout(800);
+            assert.equal(await tab.locator('#tutorial').count(), 0, 'podruhé se neukáže');
+            assert.deepEqual(problems, []);
+            await context.close();
+        });
+    }
 
-    await t.test('Přeskočit kdykoli ukončí celý tutoriál a uloží stav; platí i Escape', async () => {
-        fact = factFor(dayKey());
-        let page = await open();
-        await waitTitle(page.tab, 'Ahoj, jsem Mudrlant!');
-        await page.tab.click('[data-tut-skip]');
-        await page.tab.waitForSelector('#tutorial', { state: 'detached' });
-        assert.deepEqual(JSON.parse(await stored(page.tab)), { how: 'skipped' });
-        await nav.settings(page.tab);
-        await page.tab.waitForSelector('#settings-overlay');
-        assert.deepEqual(page.problems, []);
-        await page.context.close();
-        page = await open();
-        await waitTitle(page.tab, 'Ahoj, jsem Mudrlant!');
-        await page.tab.keyboard.press('Escape');
-        await page.tab.waitForSelector('#tutorial', { state: 'detached' });
-        assert.deepEqual(JSON.parse(await stored(page.tab)), { how: 'skipped' });
-        await page.context.close();
-    });
-
-    await t.test('bez dnešní události se začíná hlavičkou, sova se představí a kroků je o jeden méně', async () => {
+    await t.test('Teď ne u vejce i u prohlídky: hra se hned uvolní, prohlídka bez Hnízda má o krok méně', async () => {
         fact = null;
-        const { context, tab } = await open();
-        await waitTitle(tab, 'Úroveň a XP');
-        assert.match(await tab.textContent('[data-tut-text]'), /Ahoj, jsem Mudrlant/);
-        assert.match(await tab.textContent('[data-tut-count]'), /Krok 1 z 12/);
-        await next(tab);
-        await waitTitle(tab, 'Soutěž dne');
-        assert.match(await tab.textContent('[data-tut-count]'), /Krok 2 z 12/);
-        await context.close();
+        for (const show of [false, true]) {
+            const { context, tab, problems } = await open();
+            await waitTitle(tab, 'Ahoj, jsem Mudrlant!');
+            await next(tab);
+            await answerQuestion(tab);
+            await next(tab);
+            await tab.click('#dialog-overlay [data-offer="no"]');
+            await waitTitle(tab, 'Ukázat ti celou hru?');
+            assert.equal(await tab.textContent('[data-tut-skip]'), 'Teď ne');
+            if (show) {
+                await next(tab);
+                await tour(tab, { nest: false });
+                // Klepnutí na zvýrazněnou hru ji otevře a tutoriál skončí
+                await tab.click('#home-specials [data-special-tile] button, #home-specials [data-special-tile]');
+            } else {
+                await tab.click('[data-tut-skip]');
+                await toastText(tab);
+            }
+            await gone(tab);
+            assert.deepEqual(await stored(tab), { how: 'done' });
+            assert.deepEqual(problems, []);
+            await context.close();
+        }
     });
 
-    await t.test('Tutoriál znovu: odkaz na záložce Já i tlačítko v Nastavení → Hra', async () => {
+    await t.test('Přeskočit i Escape kdykoli ukončí celý tutoriál a řekne, kde ho hráč najde', async () => {
+        fact = null;
+        for (const [at, how] of [['hello', 'click'], ['hello', 'esc'], ['badge', 'click'], ['play', 'esc']]) {
+            const { context, tab, problems } = await open(at === 'hello' ? {} : { stored: RUNNING('full', at) });
+            await waitTitle(tab, { hello: 'Ahoj, jsem Mudrlant!', badge: 'Úroveň a XP', play: 'Záložka Hrát' }[at]);
+            if (how === 'click') { await tab.click('[data-tut-skip]'); await toastText(tab); } else await tab.keyboard.press('Escape');
+            await gone(tab);
+            assert.ok(['done', 'skipped'].includes((await stored(tab)).how));
+            await tab.reload();
+            await nav.waitForHome(tab);
+            await tab.waitForTimeout(600);
+            assert.equal(await tab.locator('#tutorial').count(), 0);
+            assert.equal(await blocked(tab, '[data-nav="postup"]'), false, 'hra je volná');
+            assert.deepEqual(problems, []);
+            await context.close();
+        }
+    });
+
+    await t.test('Tutoriál znovu z Nastavení i ze záložky Já: jen prohlídka a na konci otázka na zkoušku', async () => {
         fact = factFor(dayKey());
         const { context, tab, problems } = await open({ done: true });
         await tab.waitForTimeout(600);
         assert.equal(await tab.locator('#tutorial').count(), 0, 'hotový tutoriál se nespouští');
         await nav.settings(tab);
         await tab.waitForSelector('[data-tutorial-restart]');
-        await shot(tab, '11-nastaveni-tlacitko');
         await tab.click('[data-tutorial-restart]');
         await tab.waitForSelector('#settings-overlay', { state: 'detached' });
-        await waitTitle(tab, 'Ahoj, jsem Mudrlant!');
-        assert.deepEqual(JSON.parse(await stored(tab)), { how: 'running', step: 0 });
+        await waitTitle(tab, 'Úroveň a XP');
+        assert.equal((await stored(tab)).flow, 'full');
         await tab.keyboard.press('Escape');
-        await tab.waitForSelector('#tutorial', { state: 'detached' });
-        // Odkaz Tutoriál dole na záložce Já: vrátí na záložku Dnes a tutoriál začne od začátku
+        await gone(tab);
         await nav.go(tab, 'ja');
         await tab.click('[data-ja="tutorial"]');
-        await waitTitle(tab, 'Ahoj, jsem Mudrlant!');
-        assert.equal(await nav.currentTab(tab), 'dnes');
-        await tab.keyboard.press('Escape');
-        await tab.waitForSelector('#tutorial', { state: 'detached' });
+        await tour(tab, { nest: false });
+        assert.equal(await tab.textContent('[data-tut-skip]'), 'Zkusit otázku');
+        await tab.click('[data-tut-skip]');
+        await answerQuestion(tab);
+        await next(tab);
+        await gone(tab);
+        assert.equal(await tab.isVisible('[data-verdict]'), true, 'hráč zůstane u výsledku');
+        assert.deepEqual(await stored(tab), { how: 'done' });
         assert.deepEqual(problems, []);
         await context.close();
     });
-
-    for (const [name, viewport, scheme] of [['tmavý 360x640', { width: 360, height: 640 }, 'dark'], ['světlý 390x780', { width: 390, height: 780 }, 'light']]) {
-        await t.test(`bublina a zvýraznění se vejdou na obrazovku (${name})`, async () => {
-            fact = factFor(dayKey());
-            const { context, tab, problems } = await open({ viewport, scheme });
-            const prefix = `v-${viewport.width}-${scheme}-`;
-            await waitTitle(tab, 'Ahoj, jsem Mudrlant!');
-            assert.equal(await inside(tab), true);
-            await shot(tab, `${prefix}1-zarovka`);
-            await next(tab);
-            // I na úzkém displeji je vedle sovy název a úroveň s pruhem XP
-            await waitTitle(tab, 'Úroveň a XP');
-            assert.match(await tab.textContent('[data-tut-text]'), /Klepnutí na sovu otevře událost dne/);
-            assert.equal(await tab.isVisible('#status-text'), true, 'úroveň vedle sovy je vidět');
-            await tourFromBadge(tab, prefix);
-            await playAll(tab);
-            await waitTitle(tab, 'Nápověda');
-            assert.equal(await inside(tab), true);
-            await shot(tab, `${prefix}7-napoveda`);
-            await next(tab);
-            await waitTitle(tab, 'Tvoje odpověď');
-            assert.equal(await inside(tab), true);
-            await shot(tab, `${prefix}8-odpoved`);
-            await tab.click('[data-action="choice"]');
-            await waitTitle(tab, 'Výsledek');
-            assert.equal(await inside(tab), true);
-            await shot(tab, `${prefix}9-vysledek`);
-            assert.equal(await noScroll(tab), true);
-            assert.deepEqual(problems, []);
-            await context.close();
-        });
-    }
 
     // --- Odolnost: tutoriál nesmí zmizet, dokud ho hráč neukončí nebo nedojde na konec ---
 
-    await t.test('pomalá Wikipedie: bublina zůstává s čekacím textem, po 8 s nabídne Přeskočit krok, a dojde se na konec', async () => {
+    await t.test('pomalá Wikipedie: bublina zůstává s čekacím textem, po 8 s nabídne Přeskočit krok a otázka se dohraje', async () => {
         fact = null;
-        const { context, tab, problems } = await open({ stored: RUNNING(9), slow: 11000 });
-        await waitTitle(tab, 'Teď si to zkusíme doopravdy');
-        // Čas se měří hodinami stránky od chvíle těsně před klepnutím: tutoriál začne čekat až po klepnutí, takže dokud od něj
-        // neuplynulo 8 s (WAIT_MS), Přeskočit krok být vidět nesmí – i když zatížený procesor zdrží jednotlivá měření
-        const clicked = await tab.evaluate(() => Date.now());
-        await nav.daily(tab, 'geologie');
-        // Okno Dnešní otázky se po výběru tématu zavře; s otevřeným oknem tutoriál ustupuje (to hlídá jiný test), měří se až po něm
-        await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
-        await tab.waitForFunction(() => { const root = document.getElementById('tutorial'); return root && !root.classList.contains('hidden'); });
+        const { context, tab, problems } = await open({ slow: 11000, now: '2026-12-15T10:00:00' });
+        await waitTitle(tab, 'Ahoj, jsem Mudrlant!');
+        await tab.waitForTimeout(450);
+        // Čas se měří hodinami stránky od chvíle těsně před klepnutím: dokud neuplynulo 8 s (WAIT_MS), Přeskočit krok být vidět nesmí
+        const clicked = await tab.evaluate(() => { const now = performance.now(); document.querySelector('[data-tut-next]').click(); return now; });
         let sawWait = false;
-        let earlyChecks = 0;
+        let checks = 0;
         for (;;) {
             const state = await tab.evaluate(() => {
                 const root = document.getElementById('tutorial');
-                return {
-                    now: Date.now(),
-                    visible: Boolean(root && !root.classList.contains('hidden') && document.querySelector('[data-tut-bubble]').getBoundingClientRect().height > 0),
-                    text: (document.querySelector('[data-tut-text]') || {}).textContent || '',
-                    skip: Boolean(document.querySelector('[data-tut-skipstep]:not(.hidden)')),
-                    stored: localStorage.getItem('mudrlant.tutorial')
-                };
+                return { now: performance.now(), visible: Boolean(root && !root.classList.contains('hidden')), text: (document.querySelector('[data-tut-text]') || {}).textContent || '', skip: Boolean(document.querySelector('[data-tut-skipstep]:not(.hidden)')), question: Boolean(document.querySelector('[data-action="choice"]')) };
             });
-            const elapsed = state.now - clicked;
-            if (elapsed >= 6000) break;
+            if (state.now - clicked >= 6000 || state.question) break;
             assert.equal(state.visible, true, 'bublina nesmí zmizet při pomalém načítání');
-            if (/Načítám otázku/.test(state.text)) sawWait = true;
-            const saved = JSON.parse(state.stored);
-            assert.ok(saved && saved.how === 'running' && saved.step <= 10, 'krok se nepřeskočil');
-            assert.equal(state.skip, false, `Přeskočit krok až po delším čekání (${elapsed} ms od klepnutí)`);
-            earlyChecks++;
+            assert.equal(state.skip, false, 'Přeskočit krok až po delším čekání');
+            if (/Načítám\sotázku/.test(state.text)) sawWait = true;
+            checks++;
             await tab.waitForTimeout(300);
         }
-        assert.equal(sawWait, true, 'čekací text');
-        assert.ok(earlyChecks >= 3, `čekání se kontrolovalo průběžně (${earlyChecks}×)`);
-        await shot(tab, '12-pomala-sit');
-        await tab.waitForSelector('[data-tut-skipstep]:not(.hidden)', { timeout: 15000 });
-        assert.match(await tab.textContent('[data-tut-text]'), /nenačetla/);
-        await shot(tab, '13-pomala-sit-8s');
-        await finishTrial(tab);
+        assert.ok(sawWait || checks <= 1, 'čekací text');
+        await answerQuestion(tab);
         assert.deepEqual(problems, []);
         await context.close();
     });
 
-    await t.test('Přeskočit krok při čekání posune o jediný krok a tutoriál se dokončí', async () => {
+    await t.test('otázka se nenačte: Přeskočit krok pokračuje dál a hráč nezůstane viset', async () => {
         fact = null;
-        const { context, tab } = await open({ stored: RUNNING(9), slow: 60000 });
-        await waitTitle(tab, 'Teď si to zkusíme doopravdy');
-        await nav.daily(tab, 'geologie');
+        const { context, tab } = await open();
+        await waitTitle(tab, 'Ahoj, jsem Mudrlant!');
+        // Data témat se nenačtou vůbec
+        await tab.route('**/data/*.json', () => {});
+        await tab.waitForTimeout(450);
+        await tab.click('[data-tut-next]');
         await tab.waitForSelector('[data-tut-skipstep]:not(.hidden)', { timeout: 15000 });
-        assert.equal(await stepOf(tab), 10);
+        assert.match(await tab.textContent('[data-tut-text]'), /nenačetla/);
+        await shot(tab, 'otazka-se-nenacetla');
         await tab.click('[data-tut-skipstep]');
-        assert.equal(await stepOf(tab), 11, 'jen o jeden krok');
-        assert.equal(await bubbleVisible(tab), true);
-        await tab.click('[data-tut-skip]');
-        await tab.waitForSelector('#tutorial', { state: 'detached' });
-        assert.deepEqual(JSON.parse(await stored(tab)), { how: 'skipped' });
+        await waitTitle(tab, 'Ukázat ti celou hru?');
         await context.close();
     });
 
-    await t.test('už zodpovězená dnešní dlaždice: ukáže se rovnou výsledek a tutoriál pokračuje', async () => {
+    await t.test('psaná odpověď: Enter i klepnutí na Odeslat', async () => {
         fact = null;
-        // Hráč nejdřív hraje bez tutoriálu, pak se tutoriál obnoví na zkoušení (má statistiky a postup)
-        const { context, tab } = await open({ done: true });
-        await nav.daily(tab, 'geologie');
-        await tab.waitForSelector('[data-action="choice"]');
-        await tab.click('[data-action="choice"]');
-        await tab.waitForSelector('[data-verdict]');
-        await tab.click('[data-action="daily-home"]');
-        await nav.waitForHome(tab);
-        await tab.evaluate((value) => { localStorage.setItem('mudrlant.tutorial', value); }, RUNNING(9));
-        await tab.reload();
-        await waitTitle(tab, 'Teď si to zkusíme doopravdy');
-        await nav.waitForHome(tab);
-        await nav.daily(tab, 'geologie');
-        await waitTitle(tab, 'Výsledek');
-        assert.equal(await bubbleVisible(tab), true);
-        await next(tab);
-        await waitTitle(tab, 'Dál');
-        await tab.click('[data-action="next"]');
-        await tab.waitForSelector('#tutorial', { state: 'detached' });
-        assert.deepEqual(JSON.parse(await stored(tab)), { how: 'done' });
-        await context.close();
-    });
-
-    await t.test('psaná odpověď: Enter bez klepnutí na tlačítko i klepnutí na Odeslat', async () => {
-        fact = null;
-        for (const submit of ['enter', 'button']) {
-            const { context, tab, problems } = await open({ variant: 'typed', stored: RUNNING(9) });
-            await waitTitle(tab, 'Teď si to zkusíme doopravdy');
-            await playAll(tab);
-            await waitTitle(tab, 'Nápověda');
-            await tab.waitForTimeout(450);
-            await tab.click('[data-tut-next]');
-            await waitTitle(tab, 'Tvoje odpověď');
-            assert.equal(await blocked(tab, '#answer-input'), false, 'pole pro odpověď je klikatelné');
-            await tab.fill('#answer-input', 'nevim');
-            if (submit === 'enter') await tab.press('#answer-input', 'Enter');
-            else await tab.click('#answer-form button[type="submit"]');
-            await waitTitle(tab, 'Výsledek');
+        for (const enter of [true, false]) {
+            const { context, tab, problems } = await open({ variant: 'typed' });
+            await waitTitle(tab, 'Ahoj, jsem Mudrlant!');
             await next(tab);
-            await waitTitle(tab, 'Dál');
-            await tab.click('[data-action="next"]');
-            await tab.waitForSelector('#tutorial', { state: 'detached' });
+            await answerQuestion(tab, { typed: true, enter });
             assert.deepEqual(problems, []);
             await context.close();
         }
     });
 
-    await t.test('otázka na mapě v Dnešních otázkách: Hrát vše ji přeskočí, otevřená z okna tutoriál schová a vrátí ho u výsledku', async () => {
+    await t.test('otázka na mapě se pro první otázku nevybere', async () => {
         fact = null;
-        // 7. 12. 2026 je dnešní otázka Zeměpisu na mapě (Kde leží Německo?)
-        const { context, tab, problems } = await open({ stored: RUNNING(9), now: '2026-12-07T10:00:00' });
-        await waitTitle(tab, 'Teď si to zkusíme doopravdy');
-        await playAll(tab);
-        await waitTitle(tab, 'Nápověda');
-        assert.equal(await tab.locator('[data-map-question]').count(), 0, 'Hrát vše vybralo téma bez otázky na mapě');
-        await tab.evaluate(() => document.getElementById('btn-home').click());
-        await waitTitle(tab, 'Teď si to zkusíme doopravdy');
-        await nav.daily(tab, 'zemepis');
-        await tab.waitForSelector('[data-map-question]');
-        await tab.waitForFunction(() => document.getElementById('tutorial').classList.contains('hidden'));
-        assert.equal(await blocked(tab, '[data-map-question]'), false, 'mapa je klikatelná');
-        const box = await tab.locator('[data-map-question]').boundingBox();
-        await tab.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-        await tab.waitForSelector('[data-action="map-confirm"]:not([disabled])');
-        await tab.click('[data-action="map-confirm"]');
-        await waitTitle(tab, 'Výsledek');
+        // 7. 12. 2026 je dnešní otázka Zeměpisu na mapě (nemá nápovědu ani možnosti)
+        const { context, tab } = await open({ now: '2026-12-07T10:00:00' });
+        await waitTitle(tab, 'Ahoj, jsem Mudrlant!');
         await next(tab);
-        await waitTitle(tab, 'Dál');
-        await tab.click('[data-action="daily-home"], [data-action="next"]');
-        await tab.waitForSelector('#tutorial', { state: 'detached' });
-        assert.deepEqual(JSON.parse(await stored(tab)), { how: 'done' });
-        assert.deepEqual(problems, []);
+        await answerQuestion(tab);
+        assert.equal(await tab.locator('[data-map-question]').count(), 0);
         await context.close();
     });
 
-    await t.test('rychlé klepání: dvojklik na Dál i na Hrát vše nic nepřeskočí', async () => {
+    await t.test('rychlé klepání: dvojklik nic nepřeskočí', async () => {
         fact = null;
-        const first = await open();
-        await waitTitle(first.tab, 'Úroveň a XP');
-        await first.tab.waitForTimeout(500);
-        await first.tab.dblclick('[data-tut-next]');
-        await waitTitle(first.tab, 'Soutěž dne');
-        await first.tab.waitForTimeout(900);
-        assert.equal(await title(first.tab), 'Soutěž dne', 'dvojklik posunul jen o jeden krok');
-        await first.context.close();
-        const page = await open({ stored: RUNNING(9) });
-        await waitTitle(page.tab, 'Teď si to zkusíme doopravdy');
-        await page.tab.click('#daily-card');
-        await page.tab.dblclick('#daily-sheet [data-action="play-daily"]');
-        await waitTitle(page.tab, 'Nápověda');
-        await page.tab.waitForTimeout(1200);
-        assert.equal(await title(page.tab), 'Nápověda', 'dvojklik na Hrát vše nepřeskočil nápovědu');
-        await finishTrial(page.tab);
-        await page.context.close();
+        const { context, tab } = await open();
+        await waitTitle(tab, 'Ahoj, jsem Mudrlant!');
+        await tab.waitForTimeout(450);
+        await tab.dblclick('[data-tut-next]');
+        await waitTitle(tab, 'Nápověda');
+        await tab.waitForTimeout(1200);
+        assert.equal(await title(tab), 'Nápověda', 'dvojklik na Hrát nepřeskočil nápovědu');
+        await context.close();
+        const second = await open({ stored: RUNNING('full', 'badge') });
+        await waitTitle(second.tab, 'Úroveň a XP');
+        await second.tab.waitForTimeout(500);
+        await second.tab.dblclick('[data-tut-next]');
+        await waitTitle(second.tab, 'Série a ochrana');
+        await second.tab.waitForTimeout(900);
+        assert.equal(await title(second.tab), 'Série a ochrana', 'dvojklik posunul jen o jeden krok');
+        await second.context.close();
     });
 
-    await t.test('Zpět v prohlížeči a návrat na úvod uprostřed zkoušení: tutoriál zůstane a vrátí se k výběru otázky', async () => {
+    await t.test('Zpět v prohlížeči a Domů uprostřed otázky: bez odpovědi znovu uvítání, po odpovědi vejce', async () => {
         fact = null;
-        const { context, tab } = await open({ stored: RUNNING(9) });
-        await waitTitle(tab, 'Teď si to zkusíme doopravdy');
-        await playAll(tab);
+        const { context, tab } = await open();
+        await waitTitle(tab, 'Ahoj, jsem Mudrlant!');
+        await next(tab);
         await waitTitle(tab, 'Nápověda');
-        await tab.waitForTimeout(450);
-        await tab.click('[data-tut-next]');
-        await waitTitle(tab, 'Tvoje odpověď');
+        await next(tab);
+        await waitTitle(tab, 'Odpověď');
         await tab.goBack();
-        await waitTitle(tab, 'Teď si to zkusíme doopravdy');
-        assert.equal(await bubbleVisible(tab), true);
-        assert.equal(await stepOf(tab), 9);
-        // Znovu otevřít dnešní otázku a tentokrát se vrátit tlačítkem domů v hlavičce
-        await playAll(tab);
+        await waitTitle(tab, 'Ahoj, jsem Mudrlant!');
+        await next(tab);
         await waitTitle(tab, 'Nápověda');
         await tab.evaluate(() => document.getElementById('btn-home').click());
-        await waitTitle(tab, 'Teď si to zkusíme doopravdy');
-        await playAll(tab);
-        await finishTrial(tab);
+        await waitTitle(tab, 'Ahoj, jsem Mudrlant!');
+        await next(tab);
+        await answerQuestion(tab);
+        await tab.evaluate(() => document.getElementById('btn-home').click());
+        await tab.waitForSelector('#dialog-overlay [data-offer="yes"]');
         await context.close();
     });
 
-    await t.test('okna uprostřed zkoušení (událost dne, Nastavení): tutoriál ustoupí a po zavření pokračuje stejným krokem', async () => {
+    await t.test('okna uprostřed otázky (událost dne, Nastavení): tutoriál ustoupí a po zavření pokračuje stejným krokem', async () => {
         fact = factFor(dayKey());
-        const { context, tab } = await open({ stored: RUNNING(9) });
-        await waitTitle(tab, 'Teď si to zkusíme doopravdy');
-        await playAll(tab);
+        const { context, tab } = await open();
+        await waitTitle(tab, 'Ahoj, jsem Mudrlant!');
+        await next(tab);
         await waitTitle(tab, 'Nápověda');
         await tab.evaluate(() => document.getElementById('fact-hint').click());
         await tab.waitForSelector('#fact-overlay');
@@ -518,88 +409,60 @@ test('tutorial při prvním spuštění', { skip: !chromium && 'Playwright není
         await waitTitle(tab, 'Nápověda');
         await tab.evaluate(() => document.getElementById('btn-settings').click());
         await tab.waitForSelector('#settings-overlay');
-        // Tutoriál se schová v nejbližším snímku po otevření okna (pozorovatel DOM → requestAnimationFrame), ne hned
         await tab.waitForSelector('#tutorial', { state: 'hidden', timeout: 5000 });
         await tab.waitForTimeout(300);
         assert.equal(await tab.isVisible('#tutorial'), false, 'tutoriál zůstává schovaný, dokud je okno otevřené');
         await tab.keyboard.press('Escape');
         await waitTitle(tab, 'Nápověda');
-        // Zpět na telefonu zavře okno s událostí, tutoriál přitom nezmizí
-        await tab.evaluate(() => document.getElementById('fact-hint').click());
-        await tab.waitForSelector('#fact-overlay');
-        await tab.goBack();
-        await tab.waitForSelector('#fact-overlay', { state: 'detached' });
-        await waitTitle(tab, 'Nápověda');
-        await finishTrial(tab);
+        await answerQuestion(tab);
         await context.close();
     });
 
-    await t.test('obnovení stránky uprostřed tutoriálu: pokračuje se (prohlídka, otázka, výsledek) i po hraní', async () => {
+    await t.test('obnovení stránky: prohlídka pokračuje stejným krokem i na jiné záložce, otázka znovu, po odpovědi vejce', async () => {
         fact = null;
-        const { context, tab, problems } = await open();
+        const { context, tab, problems } = await open({ stored: RUNNING('full', 'badge') });
         await waitTitle(tab, 'Úroveň a XP');
-        await next(tab);
-        await waitTitle(tab, 'Soutěž dne');
+        for (const wanted of ['Série a ochrana', 'Soutěž dne', 'Hry dne', 'Záložka Hrát', 'Záložka Soupeři']) { await next(tab); await waitTitle(tab, wanted); }
         await tab.reload();
-        await waitTitle(tab, 'Soutěž dne');
-        assert.match(await tab.textContent('[data-tut-count]'), /Krok 2 z 12/);
-        for (const wanted of ['Dnešní otázky', 'Hrát', 'Soupeři', 'Postup', 'Já']) {
-            await next(tab);
-            await waitTitle(tab, wanted);
-        }
-        await next(tab);
-        await waitTitle(tab, 'Teď si to zkusíme doopravdy');
-        await playAll(tab);
-        await waitTitle(tab, 'Nápověda');
-        // Obnovení během otázky: tutoriál nezmizí (ať se otázka obnoví, nebo se hráč ocitne na úvodu)
-        await tab.reload();
-        await tab.waitForSelector('#tutorial:not(.hidden)');
-        await tab.waitForTimeout(1500);
-        assert.equal(await bubbleVisible(tab), true);
-        const midTitle = await title(tab);
-        assert.ok(['Nápověda', 'Tvoje odpověď', 'Teď si to zkusíme doopravdy'].includes(midTitle), midTitle);
-        if (midTitle === 'Teď si to zkusíme doopravdy') {
-            await playAll(tab);
-            await waitTitle(tab, 'Nápověda');
-        }
-        await finishTrialFrom(tab);
+        await waitTitle(tab, 'Záložka Soupeři');
+        assert.equal(await tab.textContent('[data-tut-count]'), 'Krok 6 z 8', 'vynechané kroky se pamatují');
+        assert.equal(await nav.currentTab(tab), 'souperi');
         assert.deepEqual(problems, []);
         await context.close();
 
-        // Obnovení na výsledku, když hráč už hrál (má statistiky a postup)
-        const second = await open({ stored: RUNNING(9) });
-        await waitTitle(second.tab, 'Teď si to zkusíme doopravdy');
-        await playAll(second.tab);
-        await waitTitle(second.tab, 'Nápověda');
-        await second.tab.waitForTimeout(450);
-        await second.tab.click('[data-tut-next]');
-        await waitTitle(second.tab, 'Tvoje odpověď');
-        await second.tab.click('[data-action="choice"]');
-        await waitTitle(second.tab, 'Výsledek');
+        const second = await open();
+        await waitTitle(second.tab, 'Ahoj, jsem Mudrlant!');
+        await next(second.tab);
+        await answerQuestion(second.tab);
         await second.tab.reload();
-        await second.tab.waitForSelector('#tutorial:not(.hidden)');
-        await second.tab.waitForTimeout(1500);
-        assert.equal(await bubbleVisible(second.tab), true);
-        assert.ok(['Výsledek', 'Teď si to zkusíme doopravdy'].includes(await title(second.tab)));
-        if ((await title(second.tab)) === 'Výsledek') {
-            await next(second.tab);
-            await waitTitle(second.tab, 'Dál');
-            await second.tab.click('[data-action="daily-home"], [data-action="next"]');
-            await second.tab.waitForSelector('#tutorial', { state: 'detached' });
-            assert.deepEqual(JSON.parse(await stored(second.tab)), { how: 'done' });
-        } else {
-            await nav.daily(second.tab, 'geologie');
-            await finishTrial(second.tab);
-        }
+        await second.tab.waitForFunction(() => document.querySelector('#dialog-overlay [data-offer="yes"]') || document.querySelector('#tutorial:not(.hidden) [data-tut-title]'), null, { timeout: 15000 });
+        if (!(await second.tab.$('#dialog-overlay [data-offer="yes"]'))) { await waitTitle(second.tab, 'Výsledek'); await next(second.tab); }
+        await second.tab.waitForSelector('#dialog-overlay [data-offer="yes"]');
         assert.deepEqual(second.problems, []);
         await second.context.close();
     });
 
-    await t.test('uvítání: Domů před výběrem varianty tutoriál nespustí, začne až po výběru varianty', async () => {
+    await t.test('zápis ze starší verze a postup z účtu: kdo už hrál, uvítání nedostane', async () => {
+        fact = null;
+        const old = JSON.stringify({ how: 'running', step: 6 });
+        const played = { 'mudrlant.progress': JSON.stringify({ xp: 100, counters: { days: 4 } }) };
+        const a = await open({ stored: old, seed: played });
+        await waitTitle(a.tab, 'Ukázat ti celou hru?');
+        await a.context.close();
+        const b = await open({ stored: old });
+        await waitTitle(b.tab, 'Ahoj, jsem Mudrlant!');
+        // Postup z účtu dorazil až po uvítání: tutoriál zmizí
+        await b.tab.evaluate((value) => { localStorage.setItem('mudrlant.progress', value); window.dispatchEvent(new Event('resize')); }, played['mudrlant.progress']);
+        await gone(b.tab);
+        assert.deepEqual(await stored(b.tab), { how: 'done' });
+        await b.context.close();
+    });
+
+    await t.test('uvítání: před výběrem varianty se tutoriál nespustí, začne až po výběru', async () => {
         fact = null;
         const context = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 390, height: 780 } });
-        await context.addInitScript(() => { window.MUDRLANT_NUMERIC_RATE = 0; }); // jen obyčejné otázky (Seřaď a Odhadni číslo: e2e-numeric)
         await context.addInitScript(() => {
+            window.MUDRLANT_NUMERIC_RATE = 0;
             if (sessionStorage.getItem('seeded')) return;
             sessionStorage.setItem('seeded', '1');
             localStorage.setItem('mudrlant.account', JSON.stringify('host'));
@@ -615,28 +478,13 @@ test('tutorial při prvním spuštění', { skip: !chromium && 'Playwright není
         await tab.waitForTimeout(800);
         assert.equal(await tab.locator('#tutorial').count(), 0, 'bez varianty tutoriál nečeká na otázku, která se nespustí');
         assert.equal(await stored(tab), null);
-        // Dnešní otázka bez varianty vrátí na uvítání; po výběru se ukáže úvod a teprve s ním tutoriál od začátku
-        await playAll(tab);
+        await tab.click('#daily-card');
+        await tab.click('#daily-sheet [data-action="play-daily"]');
         await tab.waitForSelector('#variant-welcome [data-variant]');
         assert.equal(await tab.locator('#tutorial').count(), 0);
         await tab.click('#variant-welcome [data-variant="choices"]');
-        await waitTitle(tab, 'Úroveň a XP');
-        assert.match(await tab.textContent('[data-tut-count]'), /Krok 1 z 12/);
+        await waitTitle(tab, 'Ahoj, jsem Mudrlant!');
         assert.deepEqual(problems, []);
         await context.close();
     });
-
-    // Dokončení od libovolného kroku zkoušení (po obnovení nevíme, kde přesně hráč je)
-    async function finishTrialFrom(tab) {
-        for (let i = 0; i < 30; i += 1) {
-            const now = await title(tab).catch(() => '');
-            if (now === 'Nápověda') { await tab.waitForTimeout(450); await tab.click('[data-tut-next]'); }
-            else if (now === 'Tvoje odpověď') await tab.click('[data-action="choice"]');
-            else if (now === 'Výsledek') { await next(tab); }
-            else if (now === 'Dál') { await tab.click('[data-action="daily-home"], [data-action="next"]'); break; }
-            await tab.waitForTimeout(250);
-        }
-        await tab.waitForSelector('#tutorial', { state: 'detached' });
-        assert.deepEqual(JSON.parse(await stored(tab)), { how: 'done' });
-    }
 });

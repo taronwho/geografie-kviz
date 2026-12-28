@@ -158,3 +158,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [147. Mořský koník, mlok skvrnitý, pět žab a legendární Yatagarasu: nový domov Sluneční svatyně, Sluneční vejce a vzor Kintsugi (27. 12. 2026, schéma 121)](sovicka/147-konik-mlok-yatagarasu-zaby.md)
 - [148. Víkendový kvíz: pestré otázky ze známých věcí (od pátku 1. 1. 2027)](sovicka/148-vikendovy-kviz-zname-veci.md)
 - [149. Půlnoční výzva: známé věci, pestré otázky a silvestrovské otázky (27. 12. 2026)](sovicka/149-pulnocni-vyzva-revize.md)
+- [151. Začátek pro nováčky (nejdřív otázka, pak vejce a nabídka prohlídky) a celý tutoriál (28. 12. 2026)](sovicka/151-zacatek-a-tutorial.md)

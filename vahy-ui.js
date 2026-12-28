@@ -112,6 +112,21 @@
     };
     const GRADE_SPEECH = { trefa: 'Přesně na gram!', skoro: 'Skoro přesně!', blizko: 'To bylo blízko!', odhad: 'Slušný odhad.', priste: 'Příště to vyjde.' };
     const START_SPEECH = 'Přetáhni závaží na pravou misku.';
+    // Okno Jak se hraje (docs/sovicka/151): samo se ukáže jen hráči, který Váhy ještě nikdy nedohrál, pak ho otevře otazník v hlavičce.
+    // Čas hry při otevřeném okně stojí. Že ho hráč viděl, se pamatuje jen v zařízení
+    const RULES_KEY = 'mudrlant.vahy.pravidla';
+    const RULES_TITLE = 'Jak se hraje';
+    const RULES = [
+        ['target', 'Na pravou misku dej závaží, která dají dohromady stejné číslo jako levá miska. Čísla nevidíš, odhaduješ je.'],
+        ['scale', `Zvážit prozradí, která miska je těžší. Máš jen ${V.WEIGHINGS} vážení.`],
+        ['check', 'Hotovo hru ukončí a ukáže všechna čísla. Čím blíž jsi levé misce, tím lepší výsledek.']
+    ];
+    const rulesHtml = (ui) => `<div data-vahy-pravidla class="flex flex-col gap-3 short:gap-2">
+            <ul class="flex flex-col gap-2.5 rounded-2xl bg-white p-3 shadow-sm ring-1 ring-slate-200/70 dark:bg-slate-800 dark:ring-slate-700/70">
+                ${RULES.map(([icon, text]) => `<li class="flex items-start gap-2.5 text-[13.5px] font-semibold leading-snug text-slate-700 dark:text-slate-200"><i data-lucide="${icon}" class="mt-px h-[1.125rem] w-[1.125rem] shrink-0 ${ui.style.text}"></i><span class="min-w-0">${esc(text)}</span></li>`).join('')}
+            </ul>
+            <button type="button" data-close data-autofocus class="btn-3d flex min-h-[3rem] w-full items-center justify-center gap-2 rounded-2xl px-4 text-base font-black text-white ${ui.style.button}"><i data-lucide="check" class="h-5 w-5"></i> Rozumím</button>
+        </div>`;
 
     // --- HTML ---
     const weightImg = (look, cls = '') => `<img src="${ICONS}zavazi-${look}.webp" alt="" class="${cls}" draggable="false">`;
@@ -158,7 +173,8 @@
                 <h2 class="text-lg font-black leading-tight tracking-tight text-slate-800 dark:text-slate-50">${round.mode === 'daily' ? 'Váhy dne' : 'Váhy'}${round.archive ? ` <span data-archiv-day class="text-[12px] font-bold text-sky-700 dark:text-sky-300">archiv ${Number(round.day.slice(8, 10))}. ${Number(round.day.slice(5, 7))}.</span>` : ''}${round.mode === 'practice' ? ` <span class="text-[12px] font-bold text-slate-500 dark:text-slate-400">${esc(V.LEVELS[round.level].title)}</span>` : ''}</h2>
                 <p class="wrap-anywhere text-[12.5px] font-semibold leading-tight text-slate-500 dark:text-slate-400">${esc(round.title)}</p>
             </div>
-            ${round.done ? '' : weightsHtml(round)}
+            ${round.done ? '' : `${weightsHtml(round)}
+            <button type="button" data-action="vahy-pravidla" aria-label="Jak se hraje" title="Jak se hraje" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-slate-600 ring-1 ring-slate-300 dark:text-slate-300 dark:ring-slate-600"><i data-lucide="circle-help" class="h-5 w-5"></i></button>`}
         </div>`;
     // Police se závažími: dvě řady (6 → 3 + 3, 10 → 5 + 5), každá stojí na prkně. Závaží na misce zůstane na polici jako stín.
     const rowsOf = (count) => { const first = Math.ceil(count / 2); return [Array.from({ length: first }, (_, i) => i), Array.from({ length: count - first }, (_, i) => first + i)]; };
@@ -333,6 +349,8 @@
         let flying = 0; // kolik závaží právě letí
         let deal = false; // první vykreslení kola: závaží dopadnou na police
         let startedAt = 0;
+        let rulesOpen = false; // otevřené okno Jak se hraje
+        let rulesWatch = null;
         let drag = null;
         let draggedAt = -1000;
         const motion = { angle: 0, from: 0, to: 0, tremble: false, start: 0, raf: 0, prev: 0, swing: 0 };
@@ -354,7 +372,7 @@
         // Kolo z archivu se neukládá (dnešní rozehrané Váhy zůstanou)
         const keep = () => { if (round && !round.done && !round.archive) save(V.savePlay(load(), round)); };
         const pauseClock = () => { if (startedAt && round && !round.done) { round = V.setTime(round, round.ms + (Date.now() - startedAt)); startedAt = 0; keep(); } startedAt = 0; };
-        const runClock = () => { if (!startedAt && round && !round.done && view === 'play') startedAt = Date.now(); };
+        const runClock = () => { if (!startedAt && !rulesOpen && round && !round.done && view === 'play') startedAt = Date.now(); };
         if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (document.hidden) pauseClock(); else runClock(); });
 
         // --- Scéna: rozměry a pohyb vahadla ---
@@ -768,6 +786,27 @@
             view = 'play';
             render();
             if (deal || fresh) sound('stamp');
+            if (deps.readJson(RULES_KEY) === null && !load().games) showRules();
+        };
+        // Okno Jak se hraje: napoprvé samo, pak otazníkem. Zavření jakýmkoli způsobem pozná MutationObserver (okno zmizí z dokumentu,
+        // nebo v něm už pravidla nejsou)
+        const rulesShown = () => Boolean(document.querySelector('#dialog-overlay [data-vahy-pravidla]'));
+        const rulesClosed = () => {
+            if (rulesWatch) { rulesWatch.disconnect(); rulesWatch = null; }
+            if (!rulesOpen) return;
+            rulesOpen = false;
+            deps.writeJson(RULES_KEY, 1);
+            runClock();
+        };
+        const showRules = () => {
+            if (!deps.showDialog || typeof document === 'undefined' || view !== 'play' || !round || round.done || rulesOpen) return;
+            pauseClock();
+            rulesOpen = true;
+            const overlay = deps.showDialog(RULES_TITLE, rulesHtml({ style: deps.style }));
+            if (!overlay || !rulesShown() || typeof MutationObserver !== 'function') { rulesClosed(); return; }
+            rulesWatch = new MutationObserver(() => { if (!rulesShown()) rulesClosed(); });
+            rulesWatch.observe(document.body, { childList: true });
+            rulesWatch.observe(overlay, { childList: true });
         };
         const showDone = (made, entry) => {
             // Záznam z jiných dat (závaží už nesedí): výsledek ze záznamu bez závaží
@@ -919,6 +958,7 @@
                 render({ focus: `[data-level="${button.dataset.level}"]`, top: false });
             },
             'vahy-recall': (button) => recall(Number(button.dataset.index)),
+            'vahy-pravidla': () => showRules(),
             'vahy-weigh': () => weighNow(),
             'vahy-confirm': () => confirmNow()
         };
@@ -938,6 +978,6 @@
     return {
         LOOKS, TARGET_LOOK, BG, STAND, BEAM, PAN, FOOT, MAX_ZOOM, SETTLE, SWING_MAX, GRADE_SPEECH, START_SPEECH,
         looksFor, plaqueSize, rowsOf, maxSceneHeight, sceneGeometry, panPlaces, angleAt, swingOf, tiltSpeech,
-        sceneHtml, shelfHtml, playHtml, doneHtml, introHtml, createController
+        RULES_KEY, RULES, rulesHtml, sceneHtml, shelfHtml, playHtml, doneHtml, introHtml, createController
     };
 });

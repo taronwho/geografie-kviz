@@ -103,13 +103,13 @@
     const rulesTiers = (round) => {
         const cost = Co.costsOf(round);
         return [
-            ['circle-help', `Cena otázky je na žetonu: ${cost[1]}, ${cost[2]} nebo ${Co.pointsText(cost[3])}.`],
-            ['search', `Druh prozradí Co jsi zač?${Co.usesV3(round) ? ', levněji Jsi město?' : ''}`],
+            ['circle-help', `Každá otázka stojí ${cost[1]}, ${cost[2]} nebo ${Co.pointsText(cost[3])}.`],
+            ['search', 'Druh věci prozradí otázka Co jsi zač?'],
             ['trophy', `Špatný tip stojí bod${Co.freeNear(round) ? ', skoro správný nic' : ''}. Do ${Co.limitsOf(round).bonus} bodů XP navíc.`]
         ];
     };
     // Nápověda pod nabídkou na začátku hry s cenami (zmizí po první otázce nebo tipu)
-    const TIERS_HINT = 'Cena je na žetonu, položená otázka uvolní místo.';
+    const TIERS_HINT = 'Číslo u otázky říká, kolik bodů stojí.';
     // Okno s pravidly napoprvé (přání hráče 22. 12. 2026): hra se často otevírá rovnou z karty na záložce Dnes, takže pravidla
     // v úvodu hráč nevidí. Při prvním vstupu do kola s novými pravidly (usesTiers: hádanka dne, volná hra i archiv) vyskočí okno,
     // po zavření se zapíše do vlastního klíče (stav hry v Co.KEY čte parse, které neznámá pole zahodí) a samo se už neukáže.
@@ -121,9 +121,9 @@
     // Řádky okna: [ikona, text]. Pod řádkem s cenou jsou žetony jako na štítcích (RULES_PRICES, ceny z Co.costsOf podle kola).
     const rulesDialog = (round) => [
         ['globe', 'Mudrlant si myslí věc z celého světa: osobnost, zvíře, místo, stavbu, dílo, jídlo nebo chemický prvek.'],
-        ['circle-help', 'Ptej se otázkami z nabídky dole. Cena je na žetonu, položená otázka uvolní místo další.'],
+        ['circle-help', 'Ptej se otázkami z nabídky dole. Číslo u otázky říká, kolik bodů stojí. Místo položené otázky se ukáže další.'],
         // Od 23. 12. 2026 (Co.usesV3) zjistí druh i levné otázky na druh (hadej-co-druhy.js)
-        ['search', `Velká otázka Co jsi zač? prozradí druh věci a odemkne další otázky.${Co.usesV3(round) ? ' Levněji ho zúží Jsi město? a podobné.' : ''}`],
+        ['search', `Velká otázka Co jsi zač? prozradí druh věci a odemkne další otázky.${Co.usesV3(round) ? ' Levnější je ptát se třeba Jsi město?' : ''}`],
         ['pen-line', `Tip napiš do pole dole, drobný překlep nevadí. Špatný tip stojí bod${Co.freeNear(round) ? ', skoro správný nic' : ''}.`],
         ['trophy', `Méně bodů je lepší, při shodě rozhodne čas. Do ${Co.pointsText(Co.limitsOf(round).bonus)} XP navíc.`]
     ];

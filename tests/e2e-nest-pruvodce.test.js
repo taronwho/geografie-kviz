@@ -121,18 +121,18 @@ test('Hnízdo oddíl 42: průvodce při první návštěvě', { skip: !chromium 
             const chip = await tab.$eval('[data-nest-screen="nest"] [data-nest-burza-chip]', el => ({ text: el.textContent.trim(), img: Boolean(el.querySelector('img')), label: el.getAttribute('aria-label'), title: el.title }));
             assert.deepEqual(chip, { text: '', img: true, label: 'Burza: nabídky, dražby, výměny a dárky', title: 'Burza' });
             const one = await assertGuide(tab, 'pece', `${label} krok 1`);
-            assert.deepEqual(one, { count: 'Krok 1 z 3', title: 'Co dnes potřebuje', text: 'Tady je, co tvor dnes potřebuje. Přetáhni věc na tvora, nebo na ni klepni.' });
+            assert.deepEqual(one, { count: 'Krok 1 z 3', title: 'Co dnes potřebuje', text: 'V rámečku vidíš, co tvor dnes potřebuje. Klepni na věc, nebo ji přetáhni na tvora.' });
             assert.equal(await tab.$('[data-nest-fx] [data-pet-tip]'), null, 'bublina Podrž na mně prst se nepřekrývá');
             assert.equal((await nestState(tab)).nap.pruvodce, DAY, 'viděno se zapíše hned (stav Hnízda, do účtu)');
             if (viewport.width === 360) await shot(tab, `pruvodce-1-${colorScheme}`);
             await tab.click('#nest-pruvodce [data-guide-next]');
             const two = await assertGuide(tab, 'mazleni', `${label} krok 2`);
-            assert.deepEqual(two, { count: 'Krok 2 z 3', title: 'Mazlení', text: 'Podrž na tvorovi prst a pomazli se s ním. Posílí to Pouto.' });
+            assert.deepEqual(two, { count: 'Krok 2 z 3', title: 'Mazlení', text: 'Podrž na tvorovi prst a pohladíš ho. Když ho hladíš každý den, sílí vaše Pouto.' });
             if (viewport.width === 360) await shot(tab, `pruvodce-2-${colorScheme}`);
             // Klepnutí na zvýrazněný cíl je jako Dál
             await tab.click('#nest-pruvodce [data-guide-ring]');
             const three = await assertGuide(tab, 'vic', `${label} krok 3`);
-            assert.deepEqual(three, { count: 'Krok 3 z 3', title: 'Tržnice, Burza a Víc', text: 'Věci koupíš v Tržnici, s ostatními hráči obchoduješ na Burze. Ve Víc najdeš zásobu, album a další.' });
+            assert.deepEqual(three, { count: 'Krok 3 z 3', title: 'Tržnice, Burza a Víc', text: 'V Tržnici kupuješ věci za peříčka, která dostáváš za hraní. Na Burze obchoduješ s ostatními hráči. Ve Víc najdeš zásobu a album.' });
             assert.equal(await tab.$$eval('#nest-pruvodce [data-guide-ring]', els => els.length), 2, 'rámeček záhlaví (Tržnice a Burza) a Víc');
             assert.equal(await tab.textContent('#nest-pruvodce [data-guide-next]'), 'Hotovo');
             if (viewport.width === 360) await shot(tab, `pruvodce-3-${colorScheme}`);
@@ -179,7 +179,7 @@ test('Hnízdo oddíl 42: průvodce při první návštěvě', { skip: !chromium 
         await assertGuide(b.tab, 'mazleni', 'bez výměn');
         await b.tab.click('#nest-pruvodce [data-guide-next]');
         const three = await assertGuide(b.tab, 'vic', 'bez výměn');
-        assert.equal(three.text, 'Věci koupíš v Tržnici. Ve Víc najdeš zásobu, album a další.');
+        assert.equal(three.text, 'V Tržnici kupuješ věci za peříčka, která dostáváš za hraní. Ve Víc najdeš zásobu a album.');
         assert.equal(await b.tab.$$eval('#nest-pruvodce [data-guide-ring]', els => els.length), 2);
         await b.tab.mouse.click(5, 5);
         await b.tab.waitForSelector('#nest-pruvodce', { state: 'detached' });
@@ -187,15 +187,17 @@ test('Hnízdo oddíl 42: průvodce při první návštěvě', { skip: !chromium 
         await b.context.close();
     });
 
-    await t.test('vejce: dva kroky (bez mazlení); Escape ukončí', async () => {
+    await t.test('vejce: zahřátí, kdy se vylíhne a Tržnice; Escape ukončí', async () => {
         const { context, tab, problems } = await open({ state: seeded({ egg: true }) });
         await tab.click('[data-action="nest-open"]');
         await tab.waitForSelector('[data-nest-screen="nest"] [data-nest-inv]');
         const one = await assertGuide(tab, 'pece', 'vejce');
-        assert.deepEqual(one, { count: 'Krok 1 z 2', title: 'Co dnes potřebuje', text: 'Tady je, co vejce dnes potřebuje. Přetáhni věc na vejce, nebo na ni klepni.' });
+        assert.deepEqual(one, { count: 'Krok 1 z 3', title: 'Zahřej vejce', text: 'Klepni na věc v rámečku, nebo ji přetáhni na vejce. Stačí jednou za den.' });
+        await tab.click('#nest-pruvodce [data-guide-next]');
+        assert.deepEqual(await assertGuide(tab, 'lihnuti', 'vejce'), { count: 'Krok 2 z 3', title: 'Kdy se vylíhne', text: 'Tady vidíš, za kolik dní se z vejce vylíhne tvor. Počítají se jen dny, kdy vejce zahřeješ.' });
         await tab.click('#nest-pruvodce [data-guide-next]');
         const two = await assertGuide(tab, 'vic', 'vejce');
-        assert.equal(two.count, 'Krok 2 z 2');
+        assert.equal(two.count, 'Krok 3 z 3');
         await tab.keyboard.press('Escape');
         await tab.waitForSelector('#nest-pruvodce', { state: 'detached' });
         assert.ok(await tab.$('[data-nest-screen="nest"]'), 'Escape nezavře Hnízdo');
