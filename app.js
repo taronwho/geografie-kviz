@@ -16,7 +16,7 @@
         buildHints: CoreBuildHints, planRound
     } = window.MudrlantCore;
     // Sestavení otázky z textu s jednoznačností (quiz-core.js composeRound): rozlišující údaj, výměna nesprávných možností
-    const { composeRound, retextRound, textAnswerAliases, prepareAnswerScope, MASK_RULES_FROM, BARE_TEXT_FROM, AGREEMENT_FROM, NOUN_AGREEMENT_FROM, RICH_TEXT_FROM, SUPPORT_FROM, SCANT_TEXT_FROM, STARS_FROM, PLACES_FROM, SHORT_FORM_FROM, PEOPLE_FROM, withLegacyPeople, roundWeakness } = window.MudrlantCore;
+    const { composeRound, retextRound, textAnswerAliases, prepareAnswerScope, MASK_RULES_FROM, BARE_TEXT_FROM, AGREEMENT_FROM, NOUN_AGREEMENT_FROM, RICH_TEXT_FROM, SUPPORT_FROM, SCANT_TEXT_FROM, STARS_FROM, PLACES_FROM, SHORT_FORM_FROM, PEOPLE_FROM, withLegacyPeople, roundWeakness, DUEL_TEXT_LENGTH } = window.MudrlantCore;
     // Psaná odpověď: položka otázky, položky tématu a jejich další názvy zapnou pojistky kratších tvarů a dalších názvů z textu
     // (quiz-core.js checkAnswer: „guláš“ u Gulášové polévky ne, když je v tématu Guláš)
     const typedScope = (ctx, item) => item && ctx ? { item, items: ctx.items, aliases: ctx.topic && ctx.topic.nameAliases ? (other) => ctx.topic.nameAliases(other, ctx) : null } : null;
@@ -1068,6 +1068,8 @@
             // STARS_FROM (denní módy podle dne otázky, výzvy a turnaj podle dneška) jako dřív, trénink hned
             legacyStars: String(options.day || ((options.mode || mode) === 'challenge' ? getDayKey() : STARS_FROM)) < STARS_FROM,
             photoReady: Boolean(settled && settled.result),
+            // Karetní duel dává na odpověď 25 sekund: kratší text otázky (quiz-core.js shortenText)
+            textMax: options.textMax || 0,
             // Fotka otázky se nenačetla: kde mezi možnostmi rozhoduje jen ona (topic.photoDecides), ukáže se místo ní údaj z dat
             shownMissing: Boolean(shown && !shownUrl) });
         question = composed.question;
@@ -15950,10 +15952,11 @@
             const item = pickItem(fresh.length ? fresh : pool, Math.random, history, ctx.topic.categories.map(category => category.key), null, { balanced: true });
             if (!item) break;
             used.add(`${topicId}:${item.q}`);
-            const data = await createRoundData(item, ctx, Math.random, { mode: 'duel' });
+            const data = await createRoundData(item, ctx, Math.random, { mode: 'duel', textMax: DUEL_TEXT_LENGTH });
             // Časové souvislosti a obrázky s rozmazanou odpovědí potřebují vlastní plochu, duel je přeskočí
             if (!Modes.playable(data) || isTime(data) || (data.questionImage && (!data.questionImage.url || data.questionImage.masks))) continue;
-            const weak = roundWeakness(data);
+            // Text, který je i po zkrácení (řeže se jen po celých větách) dlouhý, je horší než stejně dobrá kratší otázka
+            const weak = roundWeakness(data) + ((data.questionText || '').length > DUEL_TEXT_LENGTH + 60 ? .5 : 0);
             if (!best || weak < best.weak) best = { data, item, weak };
             if (!weak) break;
         }
