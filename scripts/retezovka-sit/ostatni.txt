@@ -19,7 +19,7 @@ Molière = Jean-Baptiste Poquelin
 Lady Gaga = Stefani Germanotta
 Toyen = *Marie Čermínová
 Ema Destinnová = Emílie Kittlová
-Karolina Světlá = Johana Rottová
+Karolina Světlá@osoba = Johana Rottová
 Whoopi Goldbergová = Caryn Johnsonová
 Matka Tereza = Anjezë Gonxhe Bojaxhiu
 Catwoman@postava = Selina Kyle
@@ -75,7 +75,7 @@ Homer Simpson = *Kobliha a pivo Duff
 Charlie Chaplin = *Buřinka, hůlka a knírek
 ## partner
 Tom a Jerry = *Kocour a myš
-Bonnie a Clyde = *Bankovní lupiči z doby krize
+Bonnie a Clyde@osoba = *Bankovní lupiči z doby krize
 ## slovopuvod
 Robot = *Čeština
 Tsunami = *Japonština
