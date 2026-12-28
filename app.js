@@ -250,7 +250,8 @@
     // 122 = Pořadí dne v Tajemné otázce (mystery_board, místo i v mystery_stats).
     // 123 = Nové předměty do Hnízda (jídlo, hračky, péče, výzdoba, Bylinka zapomnění) jdou darovat, prodat a vyměnit.
     // 124 = Triceratops, stegosaurus, brachiosaurus, archaeopteryx, kapr koi a krevetka v katalogu Hnízda, domov Podvodní zahrada.
-    const REQUIRED_SCHEMA = 124;
+    // 125 = Převod hry ze staré adresy na mudrlant.eu (prenos_ulozit, prenos_vyzvednout, prenos_potvrdit, prenos_stav).
+    const REQUIRED_SCHEMA = 125;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)
     const HISTORY_SIZE = 1500;
     const REQUEST_TIMEOUT = 12000;
