@@ -24,3 +24,9 @@ Přání uživatele 28. 12. 2026: zlaté střípky, odznaky a vitrína mají bý
 - Pět střípků skládá zlatý medailon se sovou. Získané dílky svítí, chybějící jsou tmavý otisk. Pravidla zlaté otázky se nemění.
 - Celý medailon znamená, že čeká Zlatá truhla. Tlačítko na její otevření je hned pod ním.
 - Dílky vyřezává CSS (`.zl-dil-0` až `.zl-dil-4`), obrázek je jeden.
+
+### 161.5 Diplomy, Truhla Mudrlanta a Série (`rewards.js`)
+- **Diplomy** (`diplomasHtml`): nahoře počet a pravidlo, pod nimi 16 listin po čtyřech v řadě. Získaná je pergamen s pečetí, nezískaná obrys s pruhem, kolik položek tématu je už poznaných.
+- **Truhla Mudrlanta** (`chestHelpHtml`): velká truhla, kolik ze tří cílů týdne je splněných a co v truhle bývá.
+- **Série a ochrana série** (`freezeHelpHtml`): nahoře nejdelší série a dva štíty ochrany (kolik jich hráč má, tolik jich svítí), pod nimi, co série je, co dává a kdy ochrana pomůže. Pravidla se nezměnila.
+- Všechna okna záložky mají nahoře stejný sametový pruh (`.odz-sin`).
