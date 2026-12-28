@@ -558,6 +558,10 @@ for _n, _base, _eyes in (
 EYES['hnizdo-archaeopteryx-5']['vzory'] = {'drahokamova': {'base': {**_ARCHEO, 'w': 5.5, 'grow': 6, 'zrno': (845, 265, 20, 1),
                                             'kuze': [(770, 284), (737, 262), (838, 266), (824, 232), (806, 204), (770, 194)]}}}
 EYES['hnizdo-triceratops-5']['vzory'] = {'mozaikova': {'base': {**_TRICE, 'peri': (-30, 85, 0.9)}}}
+# Nálezy kontroly, které jsou kresba: tmavá linka víčka nad otevřeným okem se zavřeným okem zmizí, ve světlých barvách je to vidět víc
+EYES['hnizdo-archaeopteryx-4']['okoli'] = [((748, 168, 804, 190), 'tmavá linka víčka nad okem patří k otevřenému oku')]
+EYES['hnizdo-archaeopteryx-5']['okoli'] = [((746, 186, 798, 206), 'tmavá linka víčka nad okem patří k otevřenému oku'),
+                                           ((812, 242, 826, 268), 'měkký kraj víčka u kořene čenichu')]
 for _n, _e in EYES.items(): _e.setdefault('eyes', [])
 
 
@@ -1252,7 +1256,8 @@ def kontrola_lemu(species=()):
 MASK_BITE = 13      # nejmenší plocha (bodů 512) tmavého obrysu, který maska scény uřízne, menší drobnosti na špičkách peří nejsou vidět
 # Tmavá místa, která maska schová správně: (obrázek, x, y, poloměr, důvod)
 MASK_KEEP = [('hnizdo-plamenak-1', 237, 428, 12, 'stín mezi nohama mláděte, patří k mezeře'),
-             ('hnizdo-drozd-1', 237, 434, 12, 'zbytek pozadí v mezeře mezi nohama mláděte')]
+             ('hnizdo-drozd-1', 237, 434, 12, 'zbytek pozadí v mezeře mezi nohama mláděte'),
+             ('hnizdo-archaeopteryx-2', 242, 254, 12, 'cíp mezi chmýřím a krkem, ve scéně je obrys souvislý')]
 
 
 def kontrola_masky(species=()):

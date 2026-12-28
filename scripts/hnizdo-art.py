@@ -787,6 +787,11 @@ SMUDGES = {'hnizdo-svetluska-2': (60, 380, 340, 900), 'hnizdo-zelvicka-5': (735,
 # čáry tři tmavé zuby (23. 12. 2026).
 RETOUCH = {'hnizdo-kralici-3': [(684, 718), (700, 706.5), (715, 695), (728, 683.5), (738, 686), (722, 702), (706, 715), (690, 725)]}
 
+# Proužek pozadí uprostřed úzké mezery mezi nohama (px zdroje): je tak úzký, že ho výřez nechá neprůhledný, a v albu na světlém
+# pozadí svítil jako tmavá čárka. Obdélník se vyplní krémovou barvou okraje, ve scéně mezeru celou vyřízne maska (28. 12. 2026).
+SLIVERS = {'hnizdo-archaeopteryx-1': (475, 855, 507, 868), 'hnizdo-brachiosaurus-2': (320, 848, 343, 860),
+           'hnizdo-brachiosaurus-4': (588, 783, 605, 870), 'hnizdo-triceratops-4': (535, 812, 549, 850)}
+
 
 def clean_sticker(name, arr):
     """Tělo bez šmouh za lemem (SMUDGES) a bez osamělých teček a čárek na lemu (vyrazy.clean_rim). Snímku křídel se netýká."""
@@ -798,6 +803,13 @@ def clean_sticker(name, arr):
         m = cv2.GaussianBlur(cv2.resize(big, arr.shape[1::-1], interpolation=cv2.INTER_AREA).astype(np.float32) / 255, (0, 0), 0.6)[..., None]
         ink = np.median(arr[..., :3][(m[..., 0] > 0.9) & (arr[..., :3].max(axis=2) < 110)], axis=0)
         arr[..., :3] = arr[..., :3] * (1 - m) + ink * m
+    if name in SLIVERS:
+        x0, y0, x1, y1 = SLIVERS[name]
+        part = arr[y0:y1, x0:x1]
+        cream = np.median(part[..., :3][part[..., :3].min(axis=2) > 190], axis=0)
+        m = cv2.GaussianBlur(cv2.dilate((part[..., :3].min(axis=2) < 205).astype(np.uint8), np.ones((3, 3), np.uint8)).astype(np.float32), (0, 0), 0.6)[..., None]
+        part[..., :3] = part[..., :3] * (1 - m) + cream * m
+        part[..., 3] = 255
     if name in SMUDGES:
         x0, y0, x1, y1 = SMUDGES[name]
         rgb, alpha = arr[y0:y1, x0:x1, :3], arr[y0:y1, x0:x1, 3]
