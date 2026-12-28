@@ -10,6 +10,8 @@ const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
 const nav = require('./nav.js');
+const faktDne = require('./fakt-dne.js');
+const { FACT } = faktDne;
 const Nest = require('../nest.js');
 
 let chromium = null;
@@ -80,9 +82,9 @@ const opener = (browser, origin) => async ({ viewport = { width: 390, height: 78
                 set: (value) => { real = { ...value, create: (ctx) => value.create({ ...ctx, soutez: () => ctx.soutez().map(item => (item.count === false ? item : { ...item, done: !window.__openGames })), hry: () => ctx.hry().map(item => ({ ...item, done: !window.__openGames })) }) }; }
             });
         }
-    }, { seed, allDone });
+    }, { seed: fact ? { [faktDne.KEY]: 1, ...seed } : seed, allDone });
     await context.route('**/*', route => (new URL(route.request().url()).origin === origin ? route.fallback() : route.abort()));
-    if (fact) await context.route('**/data/fakt.json', route => route.fulfill({ json: fact }));
+    if (fact) await context.route(faktDne.PATH, route => route.fulfill({ json: faktDne.monthOf(day, fact) }));
     const tab = await context.newPage();
     const problems = [];
     tab.on('pageerror', error => problems.push(error.message));
@@ -179,9 +181,8 @@ test('Čistý den: překvapení bez čipu, oslava jednou za den, panel a kalend�
     });
 
     await t.test('poslední čeká zajímavost dne: oslava ji nepřekryje a přijde hned po zavření', async () => {
-        const fact = { date: DAY, title: 'Zkušební zajímavost', text: 'Text zajímavosti.', url: 'https://cs.wikipedia.org/wiki/Test', source: 'Wikipedie' };
         // Hry se označí za dohrané až s načtenou zajímavostí (při spuštění s hotovými hrami by oslava mohla začít dřív, než se načte)
-        const { context, tab, problems } = await open({ fact, seed: { 'mudrlant.cistyDen': cleanBefore(), 'test.openGames': true } });
+        const { context, tab, problems } = await open({ fact: FACT, seed: { 'mudrlant.cistyDen': cleanBefore(), 'test.openGames': true } });
         await tab.waitForSelector('#fact-hint:not(.hidden)');
         assert.deepEqual(await plays(tab), []);
         await tab.evaluate(() => { window.__openGames = false; });
@@ -198,7 +199,6 @@ test('Čistý den: překvapení bez čipu, oslava jednou za den, panel a kalend�
 
     // Hry dohrané a v žárovce čeká zpráva (rozhodnutí uživatele 23. 12. 2026): panel na Dnes to řekne a klepnutím ji otevře. O dárku
     // ani o Čistém dni nic neprozradí. Po přečtení je hned zase „Dnes máš všechno hotové“ a po zavření okna přijde oslava.
-    const FACT = { date: DAY, title: 'Zkušební zajímavost', text: 'Text zajímavosti.', url: 'https://cs.wikipedia.org/wiki/Test', source: 'Wikipedie' };
     const donePanel = (tab) => tab.evaluate(() => {
         const el = document.getElementById('dnes-hotovo');
         return el ? { tag: el.tagName, message: el.hasAttribute('data-dnes-zprava'), text: el.textContent.replace(/\s+/g, ' ').trim(), overflow: el.scrollWidth > el.clientWidth + 0.5 || el.scrollHeight > el.clientHeight + 0.5 } : null;
@@ -271,7 +271,7 @@ test('Čistý den: překvapení bez čipu, oslava jednou za den, panel a kalend�
         for (const colorScheme of ['light', 'dark']) {
             const key = `pátek s tematickým víkendem ${viewport.width}×${viewport.height} ${colorScheme}`;
             await t.test(`${key}: panel se ukáže pod řádkem víkendu`, async () => {
-                const { context, tab, problems } = await open({ viewport, colorScheme, day: FRIDAY, fact: { ...FACT, date: FRIDAY }, seed: { 'test.openGames': true, 'mudrlant.hnizdo': nestState() } });
+                const { context, tab, problems } = await open({ viewport, colorScheme, day: FRIDAY, fact: FACT, seed: { 'test.openGames': true, 'mudrlant.hnizdo': nestState() } });
                 await tab.waitForSelector('#weekend-banner[data-weekend-state="soon"]');
                 assert.equal(await tab.locator('#dnes-hotovo').count(), 0, 'dokud čeká počítaná hra, panel není');
                 await finishGames(tab);

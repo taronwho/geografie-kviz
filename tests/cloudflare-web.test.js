@@ -24,7 +24,7 @@ const site = (t, navic = {}) => {
         '.nojekyll': '', '.git/objects/aa': 'x', 'index.html': read(ROOT, 'pages-root', 'index.html'), 'sw.js': '// starý',
         'app/index.html': index, 'app/soukromi.html': read(ROOT, 'soukromi.html'), 'app/licence.html': read(ROOT, 'licence.html'), 'app/sw.js': "const CACHE_NAME = 'mudrlant-abc1234';",
         'app/version.json': '{}', 'app/config.js': '1', 'app/precache.json': JSON.stringify({ cache: 'mudrlant-abc1234', files: { './': sha1(index), 'index.html': sha1(index), 'config.js': sha1('1') } }),
-        'app/data/fakt.json': '{"date":"2026-12-28"}', 'app/styl-0123456789ab.css': 'a', 'app/js/1-aaaaaaaaaaaa.js': '1', 'app/js/2-bbbbbbbbbbbb.js': '2', 'app/js/1-cccccccccccc.js': 'starší', 'app/js/seznam.json': '{}',
+        'app/styl-0123456789ab.css': 'a', 'app/js/1-aaaaaaaaaaaa.js': '1', 'app/js/2-bbbbbbbbbbbb.js': '2', 'app/js/1-cccccccccccc.js': 'starší', 'app/js/seznam.json': '{}',
         'app/icons/logo.webp': 'l', 'app/icons/hnizdo/hnizdo-sova.webp': 's', 'app/icons/hnizdo/barvy/hnizdo-albatros-2-bila.webp': 'a', 'app/icons/hnizdo/barvy/hnizdo-sova-bila.webp': 'sb', ...navic
     };
     for (const [cesta, obsah] of Object.entries(soubory)) { fs.mkdirSync(path.dirname(path.join(dir, 'site', cesta)), { recursive: true }); fs.writeFileSync(path.join(dir, 'site', cesta), obsah); }
@@ -138,15 +138,6 @@ test('nastavení wrangleru: trasy vedou na soubory dílu, web není na třetí a
     assert.equal(read(web.vystup, cf.WWW, 'web', '_redirects'), '/* https://mudrlant.eu/:splat 301\n');
 });
 
-test('denní zajímavost: vlastní díl na trase app/data/fakt.json, poškozený soubor se nenasadí', (t) => {
-    const web = site(t, { 'spatny.json': '{' });
-    cf.pripravFakt(path.join(web.site, 'app/data/fakt.json'), web.vystup);
-    assert.deepEqual(nastaveni(web.vystup, cf.FAKT).routes, [{ pattern: 'mudrlant.eu/app/data/fakt.json*', zone_name: 'mudrlant.eu' }]);
-    assert.equal(read(web.vystup, cf.FAKT, 'web', 'app/data/fakt.json'), '{"date":"2026-12-28"}');
-    assert.deepEqual(pravidla(read(web.vystup, cf.FAKT, 'web', '_headers'))['/app/data/fakt.json'], ['Cache-Control: no-cache']);
-    assert.throws(() => cf.pripravFakt(path.join(web.site, 'spatny.json'), `${web.vystup}2`));
-});
-
 test('kontrola živého webu: v pořádku nic nehlásí, jinak řekne, co přepnout', async (t) => {
     const web = site(t);
     cf.rozdel(web.site, web.vystup);
@@ -173,9 +164,8 @@ test('kontrola živého webu: v pořádku nic nehlásí, jinak řekne, co přepn
     assert.match(chyby.join('\n'), /sw\.js: jiný obsah[\s\S]*Respect Existing Headers[\s\S]*www: bez certifikátu[\s\S]*Always Use HTTPS/);
 });
 
-test('workflow: Cloudflare až po zápisu do gh-pages, jen s klíči, pevná verze wrangleru, zajímavost i na nové adrese', () => {
+test('workflow: Cloudflare až po zápisu do gh-pages, jen s klíči, pevná verze wrangleru', () => {
     const pages = read(ROOT, '.github/workflows/pages.yml');
-    const fakt = read(ROOT, '.github/workflows/fakt.yml');
     const misto = (text, co) => { const i = text.indexOf(co); assert.ok(i > 0, co); return i; };
     assert.ok(misto(pages, 'name: Sestavení webu') < misto(pages, 'name: Zápis do větve gh-pages'));
     assert.ok(misto(pages, 'name: Zápis do větve gh-pages') < misto(pages, 'name: Cloudflare, jsou klíče'));
@@ -183,12 +173,7 @@ test('workflow: Cloudflare až po zápisu do gh-pages, jen s klíči, pevná ver
     const kroky = pages.slice(misto(pages, 'name: Cloudflare, jsou klíče')).split(/\n {6}- /).slice(1);
     assert.equal(kroky.length, 4);
     for (const krok of kroky) assert.match(krok, /if: steps\.cloudflare\.outputs\.ready == 'true'/);
-    const verze = [pages, fakt].map(text => text.match(/wrangler@(\d+\.\d+\.\d+)\n/)[1]);
-    assert.equal(verze[0], verze[1]);
-    assert.match(fakt, /node scripts\/cloudflare-web\.js --fakt /);
-    assert.match(fakt, /FETCH_HEAD:app\/data\/fakt\.json/);
-    for (const text of [pages, fakt]) {
-        assert.match(text, /CLOUDFLARE_API_TOKEN: \$\{\{ secrets\.CLOUDFLARE_API_TOKEN \}\}/);
-        assert.match(text, /CLOUDFLARE_ACCOUNT_ID: \$\{\{ secrets\.CLOUDFLARE_ACCOUNT_ID \}\}/);
-    }
+    assert.match(pages, /wrangler@\d+\.\d+\.\d+\n/);
+    assert.match(pages, /CLOUDFLARE_API_TOKEN: \$\{\{ secrets\.CLOUDFLARE_API_TOKEN \}\}/);
+    assert.match(pages, /CLOUDFLARE_ACCOUNT_ID: \$\{\{ secrets\.CLOUDFLARE_ACCOUNT_ID \}\}/);
 });

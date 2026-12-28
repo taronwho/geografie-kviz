@@ -116,6 +116,8 @@ Všechno popsané v oddílu 1 je nasazené a otestované. Poslední týden přib
 - **Nové předměty, Přání dne, Ochrana a Léčení** (schéma 123, 28. 12. 2026, `supabase/aktualizace-122-na-123.sql`, `docs/sovicka/136` až `138`, obrázky `docs/obrazky/127-nove-predmety.md`).
   44 nových předmětů (`nest-predmety.js`), nabídka dne v Tržnici, posouvané seznamy, vitrína nálezů, Bylinka zapomnění. Jeden tvor si denně něco přeje (`nest-prani-dne.js`).
   Hračky učí šest schopností, v duelu přibyl štít (Ochrana) a léčení hrdiny.
+- **Zajímavost dne z předem ověřených textů** (28. 12. 2026, `docs/sovicka/159-zajimavosti.md`): 366 textů po měsících v `data/zajimavosti/`, zdroje v `docs/zajimavosti-zdroje/`, pravidla a vložení
+  `scripts/zajimavosti.js`. Noční úloha s Gemini (`fakt.yml`, `fakt.json`) skončila, tajemství `GEMINI_API_KEY` už nic nepoužívá.
 - **Nový začátek a tutoriál** (28. 12. 2026, `docs/sovicka/151-zacatek-a-tutorial.md`). Nováček hned zahraje první otázku a pak se rozhodne, jestli chce prohlídku celé hry (nejvýš devět
   krátkých kroků, záložky opravdu otevírá). Vejce Mudrlant nabídne až po 15 odpovězených otázkách a okno říká, že Hnízdo je dobrovolné. Podrobný průvodce Hnízdem přijde při první
   návštěvě, druhá část po vylíhnutí (oddíl 42). Váhy mají napoprvé okno Jak se hraje.
