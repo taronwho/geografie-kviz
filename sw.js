@@ -52,7 +52,7 @@ const DUEL = ['icons/duel/dlazdice.webp',
 // tento a příští měsíc, ostatní se stáhnou, až když jsou potřeba (archiv, cvičná řetězovka)
 const CHAIN_MONTHS = [0, 1].map(add => { const now = new Date(); return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + add, 1)).toISOString().slice(0, 7); })
     .filter(month => month >= '2026-12' && month <= '2031-12').map(month => `data/retezovka/${month}.json`);
-// Zajímavost dne na celý rok (zajimavost.js, asi 280 kB, po kompresi třetina): všech dvanáct měsíců, ať je i bez internetu každý den
+// Zajímavost dne na celý rok (zajimavost.js, asi 220 kB, po kompresi polovina): všech dvanáct měsíců, ať je i bez internetu každý den
 // a v novém roce znovu. Texty se mezi nasazeními nemění, takže se podle otisku nestahují znovu
 const FACT_MONTHS = Array.from({ length: 12 }, (_, i) => `data/zajimavosti/${String(i + 1).padStart(2, '0')}.json`);
 const APP_SHELL = [

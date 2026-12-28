@@ -7,6 +7,7 @@ const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
 const { ROOT, site, remove } = require('./balicky-web.js');
+const faktDne = require('./fakt-dne.js');
 
 let chromium = null;
 try { ({ chromium } = require('playwright')); } catch (e) {}
@@ -28,6 +29,8 @@ test('sestavený web', { skip: !chromium && 'Playwright není nainstalovaný' },
         const pathname = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
         asked.push(pathname);
         const file = path.join(dir, pathname === '/' ? 'index.html' : pathname);
+        // Zajímavost dne: v každém měsíci stejná zkušební na všechny dny
+        if (faktDne.PATH.test(pathname) && !broken) { response.writeHead(200, { 'content-type': 'application/json' }); return response.end(JSON.stringify(Object.fromEntries(Array.from({ length: 31 }, (_, i) => [String(i + 1).padStart(2, '0'), faktDne.FACT])))); }
         if ((broken && broken(pathname)) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { response.writeHead(404); return response.end(); }
         const headers = { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' };
         if (file.endsWith('.html')) headers['content-security-policy'] = CSP;
@@ -75,9 +78,18 @@ test('sestavený web', { skip: !chromium && 'Playwright není nainstalovaný' },
         const stored = await page.evaluate(async () => (await (await caches.open('mudrlant-zkouska')).keys()).map(r => new URL(r.url).pathname));
         for (const name of [...out.names, out.style, 'start-hlidac.js']) assert.ok(stored.includes(`/${name}`), name);
         assert.ok(!stored.includes('/app.js') && !stored.includes('/styles.css'));
+        for (let month = 1; month <= 12; month++) assert.ok(stored.includes(`/data/zajimavosti/${String(month).padStart(2, '0')}.json`), `zajímavosti měsíce ${month}`);
         broken = () => true;
         await page.reload();
         await started(page);
+        // Zajímavost dne je i bez internetu, a to i ve dni, kdy hra ještě neběžela (další měsíce jsou uložené předem)
+        await page.evaluate((key) => { localStorage.setItem('mudrlant.account', JSON.stringify('host')); localStorage.setItem('mudrlant.tutorial', JSON.stringify({ how: 'done' })); localStorage.setItem('mudrlant.tips', JSON.stringify({ off: true })); localStorage.setItem(key, '1'); }, faktDne.KEY);
+        for (const now of [Date.now(), Date.now() + 70 * 86400000]) {
+            await page.clock.setFixedTime(new Date(now));
+            await page.reload();
+            await page.locator('#fact-hint:not(.hidden)').click({ timeout: 20000 });
+            await page.locator('#fact-overlay').getByText(faktDne.FACT.title).waitFor();
+        }
         broken = null;
         assert.deepEqual(problems, []);
         await context.close();

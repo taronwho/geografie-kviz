@@ -3606,8 +3606,8 @@
                     <p class="flex items-center gap-1.5 pr-8 text-[10px] font-black uppercase tracking-wide text-gold-700 min-[400px]:text-[11px] dark:text-gold-400"><img src="icons/topics/napoveda.webp" alt="" class="-my-1 h-7 w-7 shrink-0 -rotate-12 object-contain drop-shadow-[0_0_4px_rgba(239,197,92,0.8)]"><span class="min-w-0 wrap-anywhere">Tento den v dějinách</span></p>
                     <h2 id="fact-title" class="mt-1.5 text-xl font-black leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(fact.title)}</h2>
                     <p data-fact-when class="mt-0.5 text-[13px] font-bold text-gold-700 dark:text-gold-400">${escapeHtml(Zajimavost.whenLine(fact, getDayKey()))}</p>
-                    <p class="mt-2 text-[15px] leading-relaxed text-slate-700 dark:text-slate-200">${escapeHtml(fact.text)}</p>
-                    <a data-fact-link href="${escapeHtml(fact.url)}" target="_blank" rel="noopener noreferrer" class="mt-3 flex items-center justify-center gap-2 rounded-2xl btn-3d bg-brand-700 px-4 py-3 text-[15px] font-black text-white"><i data-lucide="external-link" class="h-5 w-5"></i> Číst víc na Wikipedii</a>
+                    <p data-fact-text class="mt-2 text-[15px] leading-relaxed short:leading-normal tiny:leading-snug text-slate-700 dark:text-slate-200">${escapeHtml(fact.text)}</p>
+                    <a data-fact-link href="${escapeHtml(fact.url)}" target="_blank" rel="noopener noreferrer" class="mt-3 flex items-center justify-center gap-2 rounded-2xl btn-3d bg-brand-700 px-4 py-3 short:py-2.5 text-[15px] font-black text-white"><i data-lucide="external-link" class="h-5 w-5"></i> Číst víc na Wikipedii</a>
                     <p data-fact-source class="mt-2 text-center text-[11px] leading-snug text-slate-500 dark:text-slate-400">${escapeHtml(Zajimavost.sourceLine(fact))}</p>
                 </div>
             </div>`;
