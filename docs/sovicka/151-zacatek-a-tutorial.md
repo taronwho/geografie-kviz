@@ -22,8 +22,8 @@ Krok má `id`, díl `part` (`start`, `try`, `tour`), způsob `mode` a cíl `targ
 | nabídka | Ukázat ti celou hru? Krátká prohlídka ti ukáže, kde co najdeš. |
 | Úroveň a XP | Za hraní dostáváš XP a postupuješ na vyšší úroveň. Klepnutím na sovu otevřeš zajímavost dne. |
 | Série a ochrana | Plamínek počítá, kolik dní v řadě hraješ Kvíz dne nebo Dnešní otázky. Štít zachrání sérii, když den vynecháš. |
-| Soutěž dne | Tyhle hry mají všichni hráči stejné. Boss týdne se mění každé pondělí, ostatní každý den. |
-| Hry dne | Krátké hry, každý den nové. Pod tlačítkem Všechny hry najdeš i ty dohrané a hry z minulých dnů. |
+| Hlavní hry | Hry na této záložce mají všichni hráči stejné. Boss týdne se mění každé pondělí, ostatní každý den. |
+| Další hry | Krátké hry, každý den nové, většinou s pořadím hráčů. Tlačítko Všechny hry ukáže i dohrané a hry z minulých dnů. |
 | Hnízdo | Odtud se dostaneš ke svému vejci a tvorům. Starej se o ně, stačí jedna krátká návštěva denně. |
 | Hrát | Tady hraješ, kolik chceš: mix všech témat, jedno téma, nebo některý z režimů pod nimi. |
 | Soupeři | bez přihlášení: Karetní duel s boty si zahraješ hned. Hry proti jiným hráčům se otevřou, když se přihlásíš přes Google. |
@@ -36,7 +36,7 @@ Krok má `id`, díl `part` (`start`, `try`, `tour`), způsob `mode` a cíl `targ
 - **Pravidla pro texty** (hlídá `tests/tutorial.test.js`): nejvýš dvě věty a 115 znaků, bez středníků a tří teček. Čistý den je
   překvapení, vzácnosti a počty tvorů se neprozrazují, takže v tutoriálu nejsou.
 - **Prohlídka přepíná záložky doopravdy** (dřív jen ukazovala spodní lištu): hráč při textu o záložce vidí její obsah.
-- **Počítadlo** jde po dílech („Krok 1 z 3“, „Krok 1 z 9“). Co hráč nemá (Hnízdo bez vejce, dohraná Soutěž dne), se
+- **Počítadlo** jde po dílech („Krok 1 z 3“, „Krok 1 z 9“). Co hráč nemá (Hnízdo bez vejce, dohrané Hlavní hry), se
   vynechá a do počítadla se nepočítá (`off`, spočítá se u prvního kroku prohlídky).
 - **Oznámení** nahoře se při každém novém kroku schová (`hush`), jinak by leželo přes zvýrazněnou hlavičku.
 

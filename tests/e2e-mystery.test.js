@@ -83,7 +83,14 @@ const backend = async (context, db) => {
                 }
                 if (name === 'mystery_stats') {
                     if (day === today && !(db.mine && db.mine.solved) && !db.dayOver) return json({ day, hidden: true });
-                    return json({ day, hidden: false, players: 50, solved: 17, solved_pct: 34, fastest: '0:12', avg_clues: 3.0, me: null });
+                    return json({ day, hidden: false, players: 50, solved: 17, solved_pct: 34, fastest: '0:12', avg_clues: 3.0, me: null, ...(db.oldRank ? {} : { rank: db.mine && db.mine.solved ? 12 : null }) });
+                }
+                // Pořadí dne (schéma 122): deset nejlepších a moje dvanácté místo mimo ně
+                if (name === 'mystery_board') {
+                    if (db.boardFails) return json({ message: 'nejde' }, 500);
+                    const names = ['Petr Svoboda', 'Bartoloměj Nejzazší z Horních Počernic', 'Eva Mistr', 'Karel', 'Jitka', 'Ota', 'Míla', 'Hana', 'Bořek', 'Zora'];
+                    const top = names.map((display_name, i) => ({ rank: i + 1, id: `u-b${i}`, display_name, avatar: '🦊', color: 'blue', solved: true, points: 10 - Math.floor(i / 3), clues: 1 + Math.floor(i / 3), guesses: 1, solved_at: `${i}:12`, me: false }));
+                    return json({ day, hidden: false, players: 50, solved: 17, top, me: db.mine && db.mine.solved ? { rank: 12, solved: true, points: 7, clues: 4, guesses: 1, solved_at: '12:41' } : null });
                 }
                 if (name === 'mystery_friends') {
                     if (day === today && !(db.mine && db.mine.solved) && !db.dayOver) return json({ day, hidden: true });
@@ -154,6 +161,13 @@ const openScreen = async (tab) => {
     await tab.waitForSelector('#mystery-screen', { timeout: 30000 });
     // Fotky a obrazové nápovědy se dokreslí
     await tab.waitForTimeout(300);
+};
+// Dohraná hra na záložce Dnes není, otevře se z okna Všechny hry
+const reopen = async (tab) => {
+    await tab.click('[data-action="mystery-home"]');
+    await tab.click('#dnes-all');
+    await tab.click('#dnes-all-sheet [data-all-tile][data-game="mystery"]');
+    await tab.waitForSelector('#mystery-screen', { timeout: 30000 });
 };
 const roundOf = async (tab, day = TODAY) => (await store(tab)).rounds[day];
 const typeTip = async (tab, text) => {
@@ -446,7 +460,40 @@ test('Tajemná otázka dne v prohlížeči', { skip: !chromium && 'Playwright ne
         assert.deepEqual(guess.body, { for_day: TODAY, idx: 0, is_correct: true, clues: 4 });
         assert.equal(await compact(tab, '[data-mystery-community]'), 'Uhodlo 34 % hráčů, nejrychlejší v 0:12, průměrně s 3 nápovědami');
         assert.equal(await compact(tab, '[data-mystery-friend-rank]'), 'Mezi přáteli 2. z 3');
-        assert.deepEqual(await tab.$$eval('[data-mystery-friends] [data-player-name]', items => items.map(item => item.textContent.trim())), ['Petr Svoboda', 'Jana Nováková (ty)', 'Eva Mistr']);
+        // Místo mezi všemi hráči a okno Pořadí se záložkami Všichni / Přátelé (mystery-poradi.js); pořadí se načte až s oknem
+        assert.equal(await compact(tab, '[data-mystery-place]'), '12. místo z 50 hráčů');
+        assert.equal(db.calls.filter(call => call.name === 'mystery_board').length, 0);
+        await tab.click('[data-action="mystery-rank-open"]');
+        await tab.waitForSelector('[data-mystery-dialog] [data-mystery-row]');
+        assert.deepEqual(db.calls.filter(call => call.name === 'mystery_board').map(call => call.body), [{ for_day: TODAY, top_n: 10 }]);
+        const names = (scope) => tab.$$eval(`${scope} [data-player-name]`, items => items.map(item => item.textContent.trim()));
+        const ranking = await names('[data-mystery-dialog]');
+        assert.equal(ranking.length, 11);
+        assert.deepEqual([ranking[0], ranking[10]], ['Petr Svoboda', 'Jana Nováková (ty)'], 'moje místo i mimo deset nejlepších');
+        assert.equal(await compact(tab, '[data-mystery-dialog-head]'), 'Tajemná otázka · uhodlo 17 z 50 hráčů');
+        const fitsDialog = async (label) => assert.equal(await tab.evaluate(() => { const box = document.querySelector('#dialog-overlay [data-mystery-dialog]').parentElement; return `${Math.max(0, box.scrollHeight - box.clientHeight - 1)} ${Math.max(0, box.scrollWidth - box.clientWidth - 1)}`; }), '0 0', `${label}: okno bez posouvání`);
+        for (const [width, height] of [[390, 780], [360, 640]]) {
+            await tab.setViewportSize({ width, height });
+            await fitsDialog(`Pořadí ${width}×${height}`);
+            await audit(tab, `okno Pořadí (${width}×${height})`);
+            await shot(tab, `poradi-${width}x${height}`);
+        }
+        await tab.setViewportSize({ width: 390, height: 780 });
+        await tab.click('[data-mystery-tab="friends"]');
+        await tab.waitForSelector('[data-mystery-tab="friends"][aria-selected="true"]');
+        assert.deepEqual(await names('[data-mystery-dialog]'), ['Petr Svoboda', 'Jana Nováková (ty)', 'Eva Mistr']);
+        await shot(tab, 'poradi-pratele-390x780');
+        await tab.keyboard.press('Escape');
+        await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
+        // Server bez schématu 122: seznam přátel přímo ve výsledku jako dřív
+        db.oldRank = true;
+        await reopen(tab);
+        await tab.waitForSelector('[data-mystery-friends]');
+        assert.deepEqual(await names('[data-mystery-friends]'), ['Petr Svoboda', 'Jana Nováková (ty)', 'Eva Mistr']);
+        assert.equal(await tab.$('[data-action="mystery-rank-open"]'), null);
+        db.oldRank = false;
+        await reopen(tab);
+        await tab.waitForSelector('[data-mystery-place]');
         assert.equal((await store(tab)).days[TODAY].synced, 1);
         await audit(tab, 'vyřešeno s výsledky ostatních (390×780)');
         await shot(tab, 'vyreseno-statistiky-390x780');
@@ -682,7 +729,9 @@ test('Tajemná otázka dne v prohlížeči', { skip: !chromium && 'Playwright ne
             assert.ok(await tab.$('#mystery-screen [data-action="archiv-back"]'), 'tlačítko Archiv');
             await tab.waitForSelector('[data-mystery-community]');
             assert.equal(await compact(tab, '[data-mystery-community]'), 'Uhodlo 34 % hráčů, nejrychlejší v 0:12, průměrně s 3 nápovědami');
-            assert.equal(await compact(tab, '[data-mystery-friend-rank]'), 'Mezi přáteli 2. z 3');
+            // V pořadí toho dne hráč není (hrál až v archivu): bez místa, okno Pořadí ale otevřít jde
+            assert.equal(await tab.locator('[data-mystery-place], [data-mystery-friend-rank]').count(), 0);
+            assert.equal(await tab.locator('[data-action="mystery-rank-open"]').count(), 1);
             assert.equal((await archiv()).days[OPEN_DAY].mystery.xp, gained, 'výsledek v archivu');
             let saved = await store(tab);
             assert.equal(saved.days[OPEN_DAY], undefined, 'den Tajemné otázky beze změny');

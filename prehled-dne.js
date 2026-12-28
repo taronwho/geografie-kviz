@@ -13,7 +13,7 @@
     const NBSP = '\u00a0';
     const percent = (part) => { const pct = Math.max(0, Number(part) || 0) * 100; return `${pct.toFixed(pct < 1 ? 2 : 1).replace('.', ',')}${NBSP}%`; };
 
-    // Pořadí řádků (stejné v okně i na obrázku): nejdřív Soutěž dne, pak Hry dne jako na záložce Dnes
+    // Pořadí řádků (stejné v okně i na obrázku): nejdřív Hlavní hry, pak Další hry jako na záložce Dnes
     const ORDER = ['quiz', 'vikend', 'mystery', 'boss', 'midnight', 'daily', 'chain', 'sorting', 'vahy', 'puzzle', 'hadej-co', 'hadej-kde'];
     const TITLES = {
         quiz: 'Kvíz dne', vikend: 'Víkendový kvíz', mystery: 'Tajemná otázka', boss: 'Boss týdne', midnight: 'Půlnoční výzva', daily: 'Dnešní otázky',
