@@ -254,7 +254,9 @@
     // Špička připínáčku je uprostřed výřezu, tělo (40 px) nad ní; tlačítka vpravo nahoře, řádek o původu dole
     const PIN = { half: 19, height: 41 }, BUTTONS = { width: 54, height: 98 }, FOOTER = 24;
     const reservedBoxes = (view) => [
-        [view.width / 2 - PIN.half, view.height / 2 - PIN.height, view.width / 2 + PIN.half, view.height / 2 + 5],
+        // Připínáček: hlava a užší špička, vedle špičky je na mapě místo pro tečku blízkého města
+        [view.width / 2 - PIN.half, view.height / 2 - PIN.height, view.width / 2 + PIN.half, view.height / 2 - 11],
+        [view.width / 2 - 11, view.height / 2 - 11, view.width / 2 + 11, view.height / 2 + 5],
         [view.width - BUTTONS.width, 0, view.width, BUTTONS.height],
         [0, view.height - FOOTER, view.width, view.height]
     ];
@@ -357,20 +359,23 @@
         };
 
         // Bod s tečkou: jméno vpravo, vlevo, nad, pod nebo šikmo
-        const placePoint = (name, style, kind, x, y, radius, { pad = 3, allowed = null, reachY = radius, marked = true } = {}) => {
+        const placePoint = (name, style, kind, x, y, radius, { pad = 3, allowed = null, reachY = radius, marked = true, behind = false } = {}) => {
             if (!name || used.has(name) || x < 6 || y < 6 || x > view.width - 6 || y > view.height - 6) return false;
             // Místo pod připínáčkem: tečka je zakrytá špičkou, jméno se dá vedle něj
             const away = Math.hypot(x - centreX, y - centreY), atPin = away < (kind === 'peak' ? 2.5 : 9 + Math.max(0, view.zoom - 5) * 2.5);
             const dot = marked ? [x - radius, y - reachY, x + radius, y + reachY] : [x - 3, y - 3, x + 3, y + 3];
-            if (!atPin && !board.fits([dot], 1)) return false;
+            // Tečka velkého města schovaná za připínáčkem (behind): jméno hned vedle něj na straně tečky, ať je u malého místa vidět, u čeho leží
+            const hidden = behind && !atPin && reservedBoxes(view).slice(0, 2).some(pin => overlaps(dot, pin, 1));
+            if (!atPin && !hidden && !board.fits([dot], 1)) return false;
             const block = blockOf([name], style), sideX = radius + 3 + block.width / 2, sideY = reachY + 2 + block.height / 2;
             const spots = atPin
                 ? [[centreX - x, centreY - y + sideY + 5], ...[1, -1].map(side => [centreX - x + (x < centreX ? -side : side) * (PIN.half + 4 + block.width / 2), centreY - y - 6]), ...(away < 2.5 ? [[0, -PIN.height - block.height / 2 - 4]] : [])]
+                : hidden ? [[(x < centreX ? -1 : 1) * Math.max(PIN.half + 4 - Math.abs(x - centreX) + block.width / 2, sideX), 0]]
                 : [[sideX, 0], [-sideX, 0], [0, -sideY], [0, sideY], [sideX - 2, -sideY + 3], [sideX - 2, sideY - 3], [-sideX + 2, -sideY + 3], [-sideX + 2, sideY - 3]];
             for (const [dx, dy] of spots) {
                 const box = boxAt(x + dx, y + dy, block);
-                if (!board.fits([box], atPin ? 2 : pad) || (allowed && !allowed(box))) continue;
-                put({ kind, style, name, lines: [name], x: x + dx, y: y + dy, angle: 0, dot: atPin || !marked ? null : { x, y, radius } }, atPin ? [box] : [box, dot]);
+                if (!board.fits([box], atPin || hidden ? 2 : pad) || (allowed && !allowed(box))) continue;
+                put({ kind, style, name, lines: [name], x: x + dx, y: y + dy, angle: 0, dot: atPin || !marked ? null : { x, y, radius } }, atPin || hidden ? [box] : [box, dot]);
                 return true;
             }
             return false;
@@ -409,6 +414,13 @@
                 if (board.fits([box], 2)) return put({ kind: 'state', style: 'pinState', name: names[pinState], lines: [names[pinState]], x: centreX + dx, y: centreY + dy, angle: 0 }, [box]);
             }
         };
+        // Ve velkém státě má velké město hned u připínáčku přednost před jménem státu, které se vejde i jinam (Čcheng-tu u zemětřesení v S’-čchuanu)
+        const cities = pointsOf('cities').sort((a, b) => a.item.zoom - b.item.zoom);
+        const placeCity = ({ item, x, y }) => (item.capital ? placePoint(item.name, 'capital', 'capital', x, y, 3.2, { behind: true }) : placePoint(item.name, item.zoom <= view.zoom - 0.6 ? 'city' : 'town', 'city', x, y, 2.4, { pad: 5, behind: item.zoom <= view.zoom }));
+        if (view.zoom >= 4 && !pinLater && pinState >= 0 && (visible.get(pinState) || 0) * MASK * MASK >= view.width * view.height * 0.35) {
+            const nearest = cities.filter(({ item, x, y }) => item.zoom <= view.zoom && Math.hypot(x - centreX, y - centreY) <= 50);
+            if (nearest.length) placeCity(nearest[0]);
+        }
         if (pinState >= 0 && names[pinState] && !pinLater && !stateLabel(pinState, 0.92) && !stateLabel(pinState, 0.75)) besidePin();
         for (const state of order) if (state !== pinState && !stateLabel(state, 0.92)) waiting.push(state);
 
@@ -429,8 +441,7 @@
         }
 
         // 2. Hlavní města (víc přiblížení = víc měst)
-        const cities = pointsOf('cities').sort((a, b) => a.item.zoom - b.item.zoom);
-        for (const { item, x, y } of cities) if (item.capital && (view.zoom >= 4 || (view.zoom >= 3 && item.zoom <= 3))) placePoint(item.name, 'capital', 'capital', x, y, 3.2);
+        for (const { item, x, y } of cities) if (item.capital && (view.zoom >= 4 || (view.zoom >= 3 && item.zoom <= 3))) placeCity({ item, x, y });
         // Státy, které se celé pod jméno nevejdou: jméno smí přesahovat, ale jen kus
         for (const state of waiting) stateLabel(state, 0.62);
 
@@ -449,7 +460,7 @@
         // 4. Větší města
         const cityLimit = Math.round(view.width * view.height / 8200);
         let cityCount = 0;
-        const tryCities = (reach, limit) => { for (const { item, x, y } of cities) { if (cityCount >= limit) return; if (!item.capital && item.zoom <= view.zoom + reach && placePoint(item.name, item.zoom <= view.zoom - 0.6 ? 'city' : 'town', 'city', x, y, 2.4, { pad: 5 })) cityCount++; } };
+        const tryCities = (reach, limit) => { for (const { item, x, y } of cities) { if (cityCount >= limit) return; if (!item.capital && item.zoom <= view.zoom + reach && placeCity({ item, x, y })) cityCount++; } };
         tryCities(0, Math.round(cityLimit * 0.55));
 
         // 5. Pohoří, pouště, ostrovy, jezera, kraje
