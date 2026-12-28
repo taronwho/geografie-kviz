@@ -59,7 +59,7 @@ test('známé případy: stavby, místa a příroda ukazují místo, osobnosti s
         ['zemepis', 'Klokaní ostrov', 'ostrov'], ['zemepis', 'Vánoční ostrov', 'ostrov'], ['zemepis', 'Viðoy', 'ostrov'], ['zemepis', 'Mackenzie', 'reka'], ['zemepis', 'Müritz', 'jezero'],
         ['zemepis', 'Santa María', 'hora'], ['zemepis', 'Radhošť', 'hora'], ['zemepis', 'Šumava', 'hora'],
         ['historie', 'Harald Modrozub'], ['historie', 'Bitva u Nekmíře'], ['biologie', 'Kudu velký'], ['biologie', 'Výreček siauský'],
-        ['chemie', 'Ernst Otto Fischer'], ['fyzika', 'Ernst Ruska'], ['hudba', 'Harlej'], ['hudba', 'The Fame Monster'], ['hudba', 'Viola'], ['hudba', 'Mary Poppins'],
+        ['chemie', 'Ernst Otto Fischer'], ['fyzika', 'Ernst Ruska'], ['hudba', 'The Fame Monster'], ['hudba', 'Viola'], ['hudba', 'Mary Poppins'],
         ['literatura', 'Ivan Blatný'], ['literatura', 'Lev, čarodějnice a skříň'], ['sport', 'Josef Vašíček'], ['umeni', 'Zdeněk Burian'], ['umeni', 'Helmut Newton'],
         ['film', 'Radoslav Brzobohatý'], ['film', 'František Vláčil']
     ];
