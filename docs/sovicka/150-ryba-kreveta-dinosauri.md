@@ -98,7 +98,7 @@ Bydlí dál na Písečné pláži, takže se nikomu, kdo ho už má, nepřestěh
 
 ### Jídlo a Přání dne
 
-- **Co jedí** (`nest-predmety.js`, oddíl 138): triceratops, stegosaurus a brachiosaurus jsou přísní býložravci, archaeopteryx lovec bez rostlin.
+- **Co jedí** (`nest-predmety.js`, oddíl 138): triceratops, stegosaurus a brachiosaurus jsou přísní býložravci, archaeopteryx, raptor a pterodaktyl lovci bez rostlin.
   Kapr koi a krevetka jedí obojí, i ve skutečnosti.
 - **Druhé oblíbené jídlo** (`FAVS2`) jen tam, kde to potvrzují zdroje: triceratops hrozny (příbuzní vinné révy rostli už za jeho dob),
   archaeopteryx kobylky (zkameněly ve stejném vápenci), kapr koi larvy (vybírá je z bahna). Stegosaurus, brachiosaurus a krevetka druhé nemají,

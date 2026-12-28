@@ -61,6 +61,10 @@ for (const q of ['Q245305', 'Q270098', 'Q307157', 'Q752691', 'Q203033', 'Q649549
 // Brachiosaurus: 22 m a 46,9 t (Natural History Museum, Dino Directory; Wikipedia 18 až 22 m a 28,3 až 46,9 t, ověřeno 27. 12. 2026).
 // Dřívějších 30 m a 58 t je horní odhad, 58 t jen jedna studie s velkou nejistotou
 FIXES.biologie.Q14397 = { f: { len: 22, mass: 46900 }, day: DAY_2027 };
+// Diplodocus 26 m a 15 t, Argentinosaurus 35 m a 70 t (Natural History Museum, Dino Directory; Wikipedie 24 až 26 m a 12 až 14,8 t, 30 až 35 m a 65 až 80 t, ověřeno 28. 12. 2026).
+// Dřívějších 113 t u diplodoka byl omyl ve zdrojových datech
+FIXES.biologie.Q14330 = { f: { len: 26, mass: 15000 }, day: DAY_2027 };
+FIXES.biologie.Q130859 = { f: { mass: 70000 }, day: DAY_2027 };
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const patch = (target, changes) => {

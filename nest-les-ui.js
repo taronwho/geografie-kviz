@@ -76,8 +76,8 @@
             const moveBar = ctx.forestMove ? `
                     <div data-perch-bar class="hn-panel flex shrink-0 flex-col gap-1.5 rounded-2xl px-2.5 py-1.5">
                         <div class="flex min-w-0 items-center gap-2">${thumb(state.c[ctx.forestMove], 'h-10 w-10 shrink-0', 'stastne')}
-                        <span class="min-w-0 flex-1"><span class="hn-ink block break-words text-[14px] font-black leading-tight">Kam posadit ${esc(state.c[ctx.forestMove].name || 'sovu')}?</span>
-                        <span class="hn-ink-2 block text-[11.5px] font-semibold leading-tight">Klepni na volnou větev, nebo na sovu a vymění se. Další větve najdeš na dalších stránkách.</span></span></div>
+                        <span class="min-w-0 flex-1"><span class="hn-ink block break-words text-[14px] font-black leading-tight">Kam posadit ${esc(state.c[ctx.forestMove].name || 'tvora')}?</span>
+                        <span class="hn-ink-2 block text-[11.5px] font-semibold leading-tight">Klepni na volnou větev, nebo na tvora, se kterým si má vyměnit místo. Další větve jsou na dalších stránkách.</span></span></div>
                         <button type="button" data-action="nest-perch-cancel" class="${BTN_SOFT} w-full">Hotovo</button>
                     </div>` : '';
             const card = moveBar || (pick ? (() => {
