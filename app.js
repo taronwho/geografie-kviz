@@ -6941,10 +6941,15 @@
         const reward = week ? Rewards.chestReward(state, week) : null;
         return !reward ? '' : reward.xp ? `+${reward.xp} XP` : reward.item.title;
     };
+    // Kolik cílů týdne je splněných (tečky v okně Truhla Mudrlanta)
+    const weekGoalsDone = () => {
+        if (!Goals) return {};
+        try { const progress = loadProgress(); const state = loadGoalsState(progress); const rows = Goals.progress(currentGoals(state), state, goalMetrics(progress)); return { done: rows.filter(row => row.done).length, total: rows.length }; } catch (e) { return {}; }
+    };
     const openChestHelp = () => {
         if (!Rewards) return;
         if (Rewards.pendingChest(loadRewards())) { closeDialog(); openChestOverlay(); return; }
-        showDialog('Truhla Mudrlanta', `${Rewards.chestHelpHtml(lastChestText(loadRewards()))}<div class="mt-3 flex flex-col gap-2"><button type="button" data-goals-open class="${SECONDARY_BUTTON} !py-2.5 text-sm"><i data-lucide="target" class="h-4 w-4"></i> Cíle týdne</button>${dialogBackButton()}</div>`,
+        showDialog('Truhla Mudrlanta', `${Rewards.chestHelpHtml(lastChestText(loadRewards()), weekGoalsDone())}<div class="mt-3 flex flex-col gap-2"><button type="button" data-goals-open class="${SECONDARY_BUTTON} !py-2.5 text-sm"><i data-lucide="target" class="h-4 w-4"></i> Cíle týdne</button>${dialogBackButton()}</div>`,
             { onClick: (event) => { if (event.target.closest('[data-goals-open]')) openChild('Zpět na Truhlu', openChestHelp, openGoals); } });
     };
 

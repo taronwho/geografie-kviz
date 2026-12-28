@@ -9030,6 +9030,7 @@ details.den-xp { display: block; margin-top: 0; }
     border-top: 3px solid #c9973a; border-bottom: 3px solid #c9973a;
     box-shadow: inset 0 0 26px rgb(0 0 0 / 0.45);
 }
+@media (max-height: 770px) { .odz-sin { padding-top: 0.6rem; padding-bottom: 0.55rem; } }
 /* Velká medaile v podrobnostech: zámek menší, ať nezakryje symbol */
 .odz-sin > .medaile-kov [data-medal-lock] { width: 28%; height: 28%; right: 4%; bottom: 4%; }
 .odz-pips { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; }
@@ -9044,6 +9045,19 @@ details.den-xp { display: block; margin-top: 0; }
 .odz-stupen-vybrany { background: rgb(254 243 199); box-shadow: inset 0 0 0 2px #d99a1c; color: rgb(69 26 3); }
 @media (prefers-color-scheme: dark) { .odz-stupen-vybrany { background: rgb(69 45 10); color: rgb(254 243 199); } }
 .odz-stupen:active { transform: scale(0.95); }
+
+/* Okno Diplomy (rewards.js diplomasHtml): listina tématu. Získaná je pergamen s pečetí, nezískaná obrys s pruhem poznaných položek */
+.dip-list { position: relative; display: flex; width: 100%; height: 100%; min-height: 5.6rem; flex-direction: column; align-items: center; justify-content: flex-start; gap: 0.2rem; padding: 0.55rem 0 0.4rem; border-radius: 0.5rem; text-align: center; }
+.dip-list:active { transform: scale(0.96); }
+.dip-mam { background: #f6e7c4 url(icons/textury/textura-pergamen-svetly.webp) center / cover; box-shadow: inset 0 0 0 2px #c9973a, inset 0 0 0 4px #f6e7c4, inset 0 0 0 5px rgb(201 151 58 / 0.55), 0 3px 6px rgb(15 23 42 / 0.25); color: #4a2410; }
+.dip-chybi { border: 1.5px dashed theme('colors.slate.300'); color: theme('colors.slate.500'); }
+@media (prefers-color-scheme: dark) { .dip-chybi { border-color: theme('colors.slate.600'); color: theme('colors.slate.400'); } }
+.dip-chybi .dip-obraz { filter: grayscale(1); opacity: 0.55; }
+.dip-nazev { display: flex; flex: 1; align-items: center; font-size: 10.5px; font-weight: 900; line-height: 1.08; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.dip-pecet { position: absolute; right: -0.3rem; top: -0.35rem; width: 1.6rem; height: 1.6rem; filter: drop-shadow(0 1px 2px rgb(15 23 42 / 0.45)); }
+.dip-pruh { display: block; width: 78%; height: 4px; overflow: hidden; border-radius: 9999px; background: rgb(148 163 184 / 0.35); }
+.dip-pruh > span { display: block; width: 0; height: 100%; border-radius: 9999px; background: #e8a91d; }
+@media (max-height: 770px) { .dip-list { min-height: 4.7rem; padding-top: 0.4rem; gap: 0.1rem; } }
 
 /* Zlatý medailon (gold.js medallionHtml): pět střípků jednoho obrázku, chybějící místa jsou tmavý otisk */
 .zl-medailon { position: relative; display: inline-block; aspect-ratio: 1; }
