@@ -128,8 +128,10 @@
             return sum(list, 'gain') - HOLE_COST * holes - SUBJECT_COST * sum(list, 'subjects');
         };
         // Věty popisu s co nejlepším poměrem toho, co říkají, a zakrytých míst, nebo null (popis zůstane). pool = [{ text = zakrytá věta,
-        // shown = je v dosavadním popisu, fresh = smí se nově přidat }] v pořadí článku, current = dosavadní popis
-        const pick = (pool, current) => {
+        // shown = je v dosavadním popisu, fresh = smí se nově přidat }] v pořadí článku, current = dosavadní popis, max = kratší popis pro hru
+        // s časem na odpověď (quiz-core.js textMax, 0 = jen MAX_LENGTH)
+        const pick = (pool, current, max = 0) => {
+            const longest = max ? Math.min(max, MAX_LENGTH) : MAX_LENGTH;
             const entries = pool.slice(0, POOL);
             const linked = linkSubjects(entries.map(entry => entry.text));
             const parts = entries.map(describe).map((part, index) => ({ ...part, dependent: part.dependent || linked[index] }));
@@ -158,7 +160,7 @@
                 }
                 const part = parts[index];
                 const last = chosen[chosen.length - 1];
-                if (part.usable && (fresh || part.entry.shown) && chosen.length < MAX_SENTENCES && sum(chosen, 'length') + chosen.length + part.length <= MAX_LENGTH && sum(chosen, 'marks') + part.marks <= MAX_MARKS
+                if (part.usable && (fresh || part.entry.shown) && chosen.length < MAX_SENTENCES && sum(chosen, 'length') + chosen.length + part.length <= longest && sum(chosen, 'marks') + part.marks <= MAX_MARKS
                     && (last && last.index === index - 1 ? true : !part.dependent && (part.entry.shown || NAMING.test(part.entry.text) || !chosen.length))) walk(index + 1, [...chosen, part]);
                 if (!part.must) walk(index + 1, chosen);
             };

@@ -2309,7 +2309,7 @@
     // které otázka ukázala navíc k popisu (text.description) – výsledek je ukáže celé
     const MIN_LISTED_NAMES = 4;
     // avoid = další věta, která jmenuje nesprávnou možnost, se vynechá (zakryté jméno by jí změnilo smysl: „[***] byl nejvýznamnějším…“)
-    const buildQuestionTexts = (item, ctx, question, fetched, { special = false, extend = true, short = null, rich = true, looseChoices = false, avoid = false } = {}) => {
+    const buildQuestionTexts = (item, ctx, question, fetched, { special = false, extend = true, short = null, rich = true, looseChoices = false, avoid = false, textMax = 0 } = {}) => {
         if (ctx.topic.withholdText && ctx.topic.withholdText(question.type, item, ctx)) {
             return { text: fetched, questionText: '', moreText: '', origin: 'withheld', extra: [], see: () => '' };
         }
@@ -2381,7 +2381,11 @@
         // věta, která jen říká údaj z nápovědy Fakta (stripFactSentences), nečitelná věta (moc zakrytých míst) nebo věta s jiným jménem
         // odpovědi se přeskočí, věta bez souvislosti hned po přeskočené („Jeho…“, „Tam…“) také. Nejvýš RICH_TEXT_SENTENCES vět a celkem
         // RICH_TEXT_LENGTH znaků, vždy celé věty; co zbude, je nápověda Další věty (nejvýš tři věty do ~420 znaků jako dřív)
-        if (rich && extend && named && !special && !shownImage && origin === 'article' && questionText && rest) {
+        // textMax = kratší text pro hru s časem na odpověď (shortenText); věty, které se nevešly, zůstanou v nápovědě Další věty
+        const shortened = shortenText(questionText, textMax);
+        questionText = shortened.text;
+        const richMax = textMax ? Math.min(textMax, RICH_TEXT_LENGTH) : RICH_TEXT_LENGTH;
+        if (rich && extend && named && !special && !shownImage && origin === 'article' && questionText && rest && !shortened.left) {
             const sentences = splitSentences(rest);
             const facts = ctx.topic.facts(item, ctx, question.type);
             const left = [];
@@ -2389,10 +2393,13 @@
             let skipped = false;
             let full = false;
             for (const sentence of sentences) {
-                full = full || added >= RICH_TEXT_SENTENCES || `${questionText} ${sentence}`.length > RICH_TEXT_LENGTH;
-                if (full) { left.push(sentence); continue; }
+                // Kratší text (textMax): dlouhá věta se jen přeskočí a zkusí se další; popis bez konkrétního údaje smí být o TEXT_SPARE delší
+                const longest = textMax && !isSpecificText(questionText) ? richMax + TEXT_SPARE : richMax;
+                const long = `${questionText} ${sentence}`.length > longest;
+                full = full || added >= RICH_TEXT_SENTENCES || (long && !textMax);
+                if (full || long) { skipped = skipped || long; left.push(sentence); continue; }
                 const next = stripFactSentences(sentence, facts) === sentence && !(skipped && OUT_OF_CONTEXT.test(sentence)) ? leakFree(censorText(sentence)) : '';
-                if (!next || censoredShare(next) > MAX_USABLE_CENSORED_SHARE || unreadable(next) || `${questionText} ${next}`.length > RICH_TEXT_LENGTH) {
+                if (!next || censoredShare(next) > MAX_USABLE_CENSORED_SHARE || unreadable(next) || `${questionText} ${next}`.length > longest) {
                     skipped = true;
                     left.push(sentence);
                     continue;
@@ -2413,7 +2420,8 @@
             }
             rest = kept.join(' ');
         }
-        const more = special || !rest ? '' : leakFree(censorText(stripFactSentences(rest, ctx.topic.facts(item, ctx, question.type))));
+        const next = special || !rest ? '' : leakFree(censorText(stripFactSentences(rest, ctx.topic.facts(item, ctx, question.type))));
+        const more = [shortened.left, next].filter(Boolean).join(' ');
         // Další věty, ve kterých zakrytá místa tvoří víc než MAX_READABLE_MASK_SHARE slov, nápovědou nejsou (počet míst v delším textu nevadí)
         const moreText = tooManyMasks(more, Infinity) ? '' : more;
         // see = věta úvodu tak, jak ji uvidí hráč (calmerTexts vybírá i věty, které popis neukázal)
@@ -2424,7 +2432,7 @@
     // stát i měna) nahradí popis vždy. Jen zobrazení, možnosti se nemění: jméno nesprávné možnosti v nových větách se zakryje. finish =
     // zakrytí navíc, které má popis otázky (composeRound, retextRound). Vrátí texty jako buildQuestionTexts, nebo null (popis zůstane)
     const calm = Popis ? Popis.create({ contentWords: (text) => contentWords(text), outOfContext: OUT_OF_CONTEXT }) : null;
-    const calmerTexts = ({ item, ctx, question, fetched, texts, finish = (value) => value }) => {
+    const calmerTexts = ({ item, ctx, question, fetched, texts, finish = (value) => value, textMax = 0 }) => {
         if (!calm || !texts.see || texts.origin === 'withheld') return null;
         const named = question.type === 'name' && !question.showName && !question.match;
         const wrong = question.match ? [] : (question.choices || []).filter(choice => !choice.correct);
@@ -2447,7 +2455,7 @@
             return { sentence, text: shown && seen.length === shownBefore.length ? seen[shownBefore.indexOf(sentence)] : finish(texts.see(sentence)), shown,
                 fresh: plainFacts && !wrong.some(choice => namedIn(sentence, choice.label)), more: named && index > 0 && plainFacts };
         });
-        const chosen = useCurious ? [] : calm.pick(pool, texts.questionText);
+        const chosen = useCurious ? [] : calm.pick(pool, texts.questionText, textMax);
         if (!chosen) return null;
         const hide = (value) => mergeCensored(wrong.filter(choice => choiceConflict(choice, { question, ctx, text: value })).reduce((result, choice) => censorName(result, choice.label), value));
         const join = (entries) => hide(entries.map(entry => entry.text).join(' '));
@@ -4414,6 +4422,24 @@
     const RICH_TEXT_FROM = '2026-12-07';
     const RICH_TEXT_SENTENCES = 4;
     const RICH_TEXT_LENGTH = 620;
+    // Kratší text otázky pro hru s časem na odpověď (textMax: jen Karetní duel, DUEL_TEXT_LENGTH; 0 = bez omezení): z už zakrytého popisu
+    // zůstanou věty od začátku, které se do textMax znaků vejdou. Řeže se jen na konci věty, první věta zůstane vždy a zkrácený text nesmí
+    // zůstat skoro prázdný ani přijít o jediný konkrétní údaj (rok, číslo, jméno). seen = zakrytý text, vrátí { text, left: zbytek }
+    const DUEL_TEXT_LENGTH = 220;
+    const TEXT_SPARE = 60;
+    const MIN_SHORT_WORDS = 8;
+    const shortenText = (seen, textMax) => {
+        const value = String(seen || '');
+        if (!textMax || value.length <= textMax) return { text: value, left: '' };
+        const sentences = joinedSentences(value);
+        const cuts = sentences.slice(1).map((_, index) => ({ text: sentences.slice(0, index + 1).join(' '), left: sentences.slice(index + 1).join(' ') }))
+            .filter(({ text }) => !isScantText(text) && countRealWords(text) >= MIN_SHORT_WORDS && (isSpecificText(text) || !isSpecificText(value)));
+        // Nejdelší text do textMax, jinak nejkratší delší. Text s méně než MIN_DESCRIPTION_WORDS slovy (chudý popis) jen místo hodně dlouhého
+        const rich = cuts.filter(({ text }) => countRealWords(text) >= MIN_DESCRIPTION_WORDS);
+        const best = (list) => list.filter(({ text }) => text.length <= textMax).pop() || list.find(({ text }) => text.length <= textMax + TEXT_SPARE);
+        return best(rich) || (value.length > textMax + TEXT_SPARE ? best(cuts) || rich[0] || cuts[0] : null) || { text: value, left: '' };
+    };
+    const joinedSentences = (value) => { const list = value.split(SEEN_SENTENCES).filter(Boolean); return Popis ? Popis.joinOrdinals(list) : list; };
 
     // Neinformativní popis (od BARE_TEXT_FROM): po odečtení zakrytých míst, obecných slov druhu a kategorie (druh, rod, ptáka, obec,
     // film…, štítek druhu, kategorie, slova zadání) a spojek nezbudou aspoň MIN_BARE_WORDS obsahová slova ani číslo či vlastní jméno,
@@ -4741,13 +4767,13 @@
     // a věta se jménem nesprávné možnosti se vynechá (buildQuestionTexts avoid)
     const composeRoundNow = ({ item, ctx, question, special = false, fetched, fallback = null, stableChoices = false, stableSwaps = false, shown = null, rng = Math.random,
         photoUrl = null, describeVisual = () => null, photoMasks = {}, textPhotos = new Set(), swaps = true, fixed = false, plain = false, unique = true, legacyChoices = false,
-        legacyBare = false, legacyAgreement = false, legacyNouns = false, legacyRich = false, legacySupport = false, legacyScant = false, legacyStars = false, legacyPlaces: legacyPlacePick = false, photoReady = false, shownMissing = false, daily = null }) => {
+        legacyBare = false, legacyAgreement = false, legacyNouns = false, legacyRich = false, legacySupport = false, legacyScant = false, legacyStars = false, legacyPlaces: legacyPlacePick = false, photoReady = false, shownMissing = false, daily = null, textMax = 0 }) => {
         const { topic } = ctx;
         const category = (topic.categories || []).find(entry => entry.key === item.c) || { one: topic.words.one };
         let isSpecial = Boolean(special);
         const stableText = fallback || { description: item.d ? `${item.d.charAt(0).toUpperCase()}${item.d.slice(1)}.` : '', funFacts: [], more: '', fallback: true };
         const sameText = !daily;
-        const build = (source, more = {}) => buildQuestionTexts(item, ctx, question, source, { special: isSpecial, extend: unique, short: stableText, rich: unique && !legacyRich, avoid: Boolean(daily), ...more });
+        const build = (source, more = {}) => buildQuestionTexts(item, ctx, question, source, { special: isSpecial, extend: unique, short: stableText, rich: unique && !legacyRich, avoid: Boolean(daily), textMax, ...more });
         const photoFacts = shownMissing && !isSpecial && question.type === 'name' && topic.photoDecides ? topic.photoDecides(item, ctx) : null;
         const choiceSource = stableChoices ? stableText : fetched;
         let texts = null;
@@ -4870,7 +4896,7 @@
             || (source.origin === 'article' && countRealWords(source.questionText) >= MIN_DESCRIPTION_WORDS && isSpecificText(source.questionText)));
         const isOpen = (view) => view.plan.unresolved.length > 0 && !article(view.texts);
         const calmText = !legacyStars && (!plain || fixed) && question.type !== 'map';
-        const calmer = calmText ? calmerTexts({ item, ctx, question, fetched, texts, finish: compounds }) : null;
+        const calmer = calmText ? calmerTexts({ item, ctx, question, fetched, texts, finish: compounds, textMax }) : null;
         if (calmer) {
             const view = present(calmer);
             if (unique && isOpen(view) && !isOpen({ plan, texts: seenTexts })) { /* popis zůstane */ }
@@ -4896,7 +4922,8 @@
             const excerpt = plan.hints.find(hint => hint.kind === 'excerpt');
             // Věta bez souvislosti („Jeho…“, „Tam…“) bez popisu před sebou by nedávala smysl
             if (excerpt && (texts.questionText || !OUT_OF_CONTEXT.test(texts.moreText))) {
-                texts = { ...texts, questionText: [texts.questionText, texts.moreText].filter(Boolean).join(' '), moreText: '', bare: false };
+                const joined = shortenText([texts.questionText, texts.moreText].filter(Boolean).join(' '), textMax);
+                texts = { ...texts, questionText: joined.text, moreText: joined.left, bare: false };
                 plan = planOf(texts);
                 rescue = 'excerpt';
             }
@@ -4977,6 +5004,7 @@
 
 
     return {
+        DUEL_TEXT_LENGTH, shortenText,
         EMPTY_COUNTERS, BADGES, BADGE_GROUPS, BADGE_BY_ID, earnedBadgeIds, compactBadges, expandBadges, normalizeCounters,
         ALBUM_MILESTONES, ALBUM_SECTION_TITLES, isAlbumBadge,
         // Boss týdne: emblémy poražených bossů (odznaky boss-<id>)
