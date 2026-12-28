@@ -1,6 +1,6 @@
-## 96. Zvukové efekty z ElevenLabs: plán a cena (22. 12. 2026, čeká na obnovu kreditů 28. 12. 2026)
+## 96. Zvukové efekty z ElevenLabs: plán, cena a zapojení (22. 12. 2026, zkouška osmi zvuků 28. 12. 2026)
 
-Přání uživatele 22. 12. 2026: zvukové efekty z ElevenLabs do hry, až se obnoví kredity. Zatím se nic nevygenerovalo.
+Přání uživatele 22. 12. 2026: zvukové efekty z ElevenLabs do hry, až se obnoví kredity. Kredity se obnovily 28. 12. 2026 a vznikla zkouška osmi zvuků duelu (96.1). Čeká se, které z nich uživatel schválí.
 
 ### Cena
 
@@ -212,3 +212,25 @@ Přání uživatele 22. 12. 2026: zvukové efekty z ElevenLabs do hry, až se ob
 | `boss-porazen` | boss je poražený | 2 | 1 | Big monster falling asleep with a long funny sigh and thud |
 | `dobyvani-dobyto` | Dobývání: území získané | 1,5 | 1 | Flag planted in the ground with a short drum roll |
 | `dobyvani-hrad` | Dobývání: zásah hradu | 1,2 | 1 | Stone castle wall hit, few bricks falling |
+
+### 96.1 Zkouška osmi zvuků (28. 12. 2026)
+
+- Model `eleven_text_to_sound_v3`, prompty z tabulky výš, délka podle tabulky, `prompt_influence` 0,5, od každého dvě verze (A a B).
+  Skutečná cena **32 kreditů za 16 zvuků**, tedy asi 1,6 kreditu za sekundu. Odhad výš (5,5 za sekundu) je proto zhruba trojnásobek,
+  celá sada 154 zvuků po dvou pokusech vyjde asi na 850 kreditů.
+- Původní soubory jsou v `branding/zvuky/zkouska/` (`<pořadí>-<zvuk>-<a|b>.mp3`). Do hry je upraví `scripts/zvuky-uprav.py`: ořízne ticho,
+  převede na mono, srovná hlasitost a uloží mp3 80 kb/s (jeden zvuk 5 až 21 kB).
+- Verze B u poraženého tvora byla z ElevenLabs velmi tichá (zesílená o 28 dB), proto je v ní slyšet víc šumu než u ostatních.
+
+### 96.2 Zapojení
+
+- `zvuky.js` (nový modul): seznam souborů `FILES` (počet podob, náhradní tón, hlasitost, důležitost, kolísání výšky), stažení skupiny na
+  pozadí (`prepare`), rozbalení po prvním klepnutí a přehrání. `sound.js` volání `play('duel-dopad')` nejdřív zkusí soubor, a když ještě
+  není nebo se nenačetl, zahraje náhradní tón. Zvuk bez náhradního tónu (`tone: null`) do té doby mlčí.
+- Zvuky ze souborů patří k pohybu na ploše, proto se nestaví do fronty tónů. Naráz hrají nejvýš tři a slabší ustoupí důležitějšímu.
+- Stahují se s otevřením duelu (`duel-ui.js bind`), jen když jsou zvuky zapnuté. Service worker je ukládá stejně jako obrázky, takže
+  přežijí novou verzi a změněný soubor se pozná podle otisku (`obrazky.bin`).
+- Kde co zní: `duel-muj-tah` pruh Jsi na tahu, `duel-lizni` líznutí a karta soupeře uprostřed, `duel-dopad` dosednutí na pole,
+  `duel-legenda` navíc k dopadu legendárního tvora, `duel-utok` výpad, `duel-zasah` ztráta výdrže, `duel-porazeny` odchod poraženého
+  tvora, `duel-vyhra` okno výhry. Odpovědi, vejce, Lest a tikání mají dál tóny ze `sound.js`.
+- Další zvuk = řádek ve `FILES`, soubor ve složce `zvuky/` a volání na místě, kde má zaznít. Hlídá `tests/zvuky.test.js`.
