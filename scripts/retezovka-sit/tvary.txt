@@ -752,6 +752,9 @@ Návrat ztraceného syna@dilo = Rembrandt
 Polibek@dilo = Rodin i Klimt
 Romeo a Julie@skladba = Prokofjev i Čajkovskij
 ## velka
+Vánoce = Vánoce
+Vitamin C = vitamin C
+Srážka Země s vesmírným tělesem = srážka Země s vesmírným tělesem
 Bible = -
 Kofola = -
 Guinness = -
@@ -1066,6 +1069,7 @@ Křída = z křídy
 Čedič = z čediče
 Ocel = z oceli
 Pálená hlína = z pálené hlíny
+Travertin = z travertinu
 ## tragedie
 Atentát na Heydricha = skutečná
 Sarajevský atentát = skutečná
@@ -1197,3 +1201,4 @@ Bazilika svatého Prokopa = Bazilika svatého Jiří
 Černínský palác v Praze = Valdštejnský palác v Praze
 Slezské zemské muzeum = Moravské zemské muzeum
 Traktor = Traktory
+Dna = DNA

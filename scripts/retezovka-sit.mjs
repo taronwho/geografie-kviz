@@ -337,7 +337,7 @@ link('pribehvedy', '?osoba', '?pojem', 'veda', a => `Co patří v příbězích 
 link('nadile', 'dilo', '?postava', 'umeni', a => `Kdo je na výtvarném díle ${a.name}?`, b => `Na kterém výtvarném díle je ${b.name}?`, (a, b) => `Na díle ${a.name} je ${b.name}.`);
 link('dilozvire', 'dilo', '?zvire', 'umeni', a => `Které zvíře je na díle ${a.name}?`, b => `Na kterém výtvarném díle je ${b.mid}?`, (a, b) => `Na díle ${a.name} je ${b.mid}.`);
 link('stroj', '?postava', '?vyrobek', 'technika', a => `Který dopravní prostředek patří ke jménu ${a.name}?`, b => `Ke kterému jménu patří dopravní prostředek ${b.mid}?`, (a, b) => `Ke jménu ${a.name} patří ${b.mid}.`);
-link('mazlicek', '?osoba', '?zvire', 'priroda', a => `Které zvíře patří k životu nebo dílu, které proslavilo jméno ${a.name}?`, b => `Ke kterému slavnému jménu patří ${b.mid}?`, (a, b) => `Ke jménu ${a.name} patří ${b.mid}.`);
+link('mazlicek', '?osoba', '?zvire', 'priroda', a => `Které zvíře je v životě nebo díle spojené se jménem ${a.name}?`, b => `Ke kterému slavnému jménu patří v životě nebo díle ${b.mid}?`, (a, b) => `Ke jménu ${a.name} patří ${b.mid}.`);
 link('predmet', '?postava', '?pojem', 'literatura', a => `Který předmět patří ke jménu ${a.name}?`, b => `Ke kterému jménu patří ${b.mid}?`, (a, b) => `Ke jménu ${a.name} patří ${b.mid}.`);
 link('pocet', 'cislo', 'popis', 'veda', a => `Co z toho odpovídá číslu ${a.name}?`, b => `Které číslo patří k heslu ${q(b.name)}?`, (a, b) => `${q(b.name)}: ${a.name}.`);
 link('cislopribeh', 'cislo', 'popis', 'literatura', a => `Co z toho odpovídá číslu ${a.name}?`, b => `Které číslo patří k heslu ${q(b.name)}?`, (a, b) => `${q(b.name)}: ${a.name}.`);
@@ -374,6 +374,12 @@ link('dopravazeme', 'zeme', '?vyrobek', 'technika', a => `Který dopravní prost
 link('jidlopopis', '?jidlo', 'popis', 'jidlo', a => `Co platí o jídle nebo pití jménem ${a.mid}?`, b => `O kterém jídle nebo pití platí ${q(b.name)}?`, (a, b) => `${a.name}: ${lowerPhrase(b.name)}.`);
 link('jidlodruh', 'pojem', '?jidlo', 'jidlo', a => `Co patří mezi ${a.acc}?`, b => `Mezi co patří ${b.mid}?`, (a, b) => `${b.name} patří mezi ${a.acc}.`, { hub: true });
 link('nadobi', 'pojem', '?jidlo', 'jidlo', a => `Ke kterému jídlu nebo pití patří ${a.mid}?`, b => `Která kuchyňská pomůcka nebo nádoba patří k jídlu nebo pití jménem ${b.mid}?`, (a, b) => `${a.name} patří k jídlu nebo pití jménem ${b.mid}.`);
+link('klubzvire', '?klub', '?zvire', 'sport', a => `Které zvíře patří jako symbol, maskot nebo přezdívka ke klubu ${a.name}?`, b => `Ke kterému klubu patří jako symbol, maskot nebo přezdívka ${b.mid}?`, (a, b) => `${b.name} patří jako symbol, maskot nebo přezdívka ke klubu ${a.name}.`);
+link('knihazvire', '?kniha', '?zvire', 'literatura', a => `Které zvíře má důležitou roli v knize ${a.name}?`, b => `Ve které knize má důležitou roli ${b.mid}?`, (a, b) => `${b.name} má důležitou roli v knize ${a.name}.`);
+link('rostlinajmeno', '?osoba', '?rostlina', 'priroda', a => `Která rostlina je v životě nebo díle spojená se jménem ${a.name}?`, b => `Ke kterému slavnému jménu patří v životě nebo díle ${b.mid}?`, (a, b) => `Ke jménu ${a.name} patří ${b.mid}.`);
+link('jidlozvire', '?jidlo', '?zvire', 'jidlo', a => `Od kterého zvířete pochází hlavní surovina pro ${q(a.mid)}?`, b => `Které jídlo nebo pití vzniká hlavně ze suroviny, kterou dá ${b.mid}?`, (a, b) => `${a.name}: hlavní surovinu dá ${b.mid}.`);
+link('filmtema', 'film', 'pojem', 'film', a => `Které téma patří k filmu ${a.name}?`, b => `Ke kterému filmu patří téma ${q(b.mid)}?`, (a, b) => `K filmu ${a.name}${a.year ? ` z roku ${a.year}` : ''} patří téma ${q(b.mid)}.`);
+link('filmjidlo', 'film', '?jidlo', 'jidlo', a => `Které jídlo nebo pití patří k filmu ${a.name}?`, b => `Ke kterému filmu patří ${b.mid}?`, (a, b) => `K filmu ${a.name}${a.year ? ` z roku ${a.year}` : ''} patří ${b.mid}.`);
 const style = (domain) => ['sloh', 'osoba', domain, a => `Kdo patří ke slohu nebo směru ${a.mid}?`, b => `Ke kterému slohu nebo směru patří ${b.name}?`, (a, b) => `${b.name}: ${a.mid}.`];
 link('smer', ...style('umeni'));
 link('smerhudby', ...style('hudba'));
@@ -398,7 +404,7 @@ const ALIAS_TYPES = { animak: 'filmpostava', bond: 'role' };
 // --- Čtení souborů ---
 const strip = (text) => text.replace(/\{[^}]*\}/g, '').trim();
 // Tyto soubory se čtou až po ostatních: hlavně přidávají vazby k věcem, které už jinde jsou
-const LAST = ['povolani', 'zvyky', 'vecernicky', 'cisla', 'zdravi', 'obloha', 'smery', 'bohove', 'rostliny', 'zvirata', 'kuchyne', 'znacky', 'realie', 'slovicka', 'mosty', 'napovedy'].map(name => `${name}.txt`);
+const LAST = ['povolani', 'zvyky', 'vecernicky', 'cisla', 'zdravi', 'obloha', 'smery', 'bohove', 'rostliny', 'zvirata', 'kuchyne', 'znacky', 'realie', 'slovicka', 'mosty', 'mosty2', 'napovedy'].map(name => `${name}.txt`);
 export const readNet = (dir = DIR) => {
     const forms = {};
     const rows = [];
