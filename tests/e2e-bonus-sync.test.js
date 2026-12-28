@@ -162,7 +162,7 @@ test('postup bonusových funkcí v účtu', { skip: !chromium && 'Playwright nen
             assert.equal(scroll.x, 0, 'záložka Postup bez vodorovného posouvání');
             await tab.click('[data-open-passport]');
             try { await tab.waitForSelector('[data-pas]', { timeout: 10000 }); } catch (e) { await shot(tab, `pas-chyba-${tag}`); throw e; }
-            assert.match((await tab.textContent('[data-pas-total]')).trim(), /^2 \/ \d+$/, 'testovací data mají jen pár států');
+            assert.match((await tab.textContent('[data-pas-total]')).trim(), /^2 z \d+$/, 'testovací data mají jen pár států');
             await shot(tab, `pas-z-uctu-${tag}`);
             assert.deepEqual(problems, []);
             await context.close();

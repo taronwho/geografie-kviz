@@ -1041,14 +1041,13 @@ test('Řetězovka dne v prohlížeči', { skip: !chromium && 'Playwright není n
         // Všechny odznaky: skupiny Řetězovky se symbolem (sova se řetězem), popisem a postupem
         await nav.go(signed.tab, 'postup');
         await signed.tab.click('#tab-postup [data-open-badges]');
-        await signed.tab.waitForSelector('[data-badge="retezovka-30"]');
+        await nav.openBadge(signed.tab, 'retezovka-10');
         assert.equal(await signed.tab.locator('[data-badge="retezovka-10"] img[data-badge-art][src="icons/topics/odznak-retezovka.webp"]:not(.grayscale)').count(), 1, 'získaný: barevný symbol');
         assert.equal(await signed.tab.locator('[data-badge="retezovka-30"] img[data-badge-art][src="icons/topics/odznak-retezovka.webp"].grayscale').count(), 1, 'zamčený: zašedlý symbol');
-        await signed.tab.click('[data-badge="retezovka-10"]');
         assert.match(await compact(signed.tab, '#dialog-overlay'), /Kovář řetězů Dohraj 10 Řetězovek dne\. Odměna: Pavouk pletař \(profilový obrázek\)/);
-        await signed.tab.click('[data-badge="retezovka-30"]');
+        await nav.openBadge(signed.tab, 'retezovka-30');
         assert.match(await compact(signed.tab, '#dialog-overlay'), /Mistr řetězů Dohraj 30 Řetězovek dne\.(?: Odměna: [^/]*\))? 12 \/ 30/);
-        await signed.tab.click('[data-badge="retezovka-cela-5"]');
+        await nav.openBadge(signed.tab, 'retezovka-cela-5');
         assert.match(await compact(signed.tab, '#dialog-overlay'), /Ocelový řetěz 5× celá Řetězovka dne \(všech 7 článků\) bez Záchrany\.(?: Odměna: [^/]*\))? 1 \/ 5/);
         assert.deepEqual(signed.log.errors, []);
         await signed.context.close();
