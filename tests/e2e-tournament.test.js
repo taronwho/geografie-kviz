@@ -1789,7 +1789,6 @@ test('týdenní turnaje', { skip: !chromium && 'Playwright není nainstalovaný'
         const items = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', `${session.data.topic}.json`), 'utf8')).items;
         const item = items.find(entry => entry.q === session.data.id);
         if (item) assert.ok((item.g || []).includes('hrady-zamky'), `${item.n} je hrad nebo zámek`);
-        assert.equal(session.round.variant, 'choices');
         assert.deepEqual(log.errors, []);
         await context.close();
     });

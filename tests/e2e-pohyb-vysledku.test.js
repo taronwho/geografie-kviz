@@ -147,14 +147,14 @@ test('pohyb výsledků a scény v úvodech soutěží', { skip: !chromium && 'Pl
                     if (name !== 'uvítání') assert.equal(out.scroll, 0, `${name}: bez posouvání`);
                 }
             };
-            // Uvítání (první spuštění bez zvolené varianty)
-            let page = await open({ viewport, colorScheme });
-            await page.tab.waitForSelector('[data-welcome]');
+            // Uvítání (první spuštění, než hráč zvolí účet, nebo hraní bez přihlášení)
+            let page = await open({ viewport, colorScheme, seed: { 'mudrlant.account': 'null' } });
+            await page.tab.waitForSelector('#account-welcome');
             await measure(page.tab, 'uvítání');
             assert.deepEqual(page.problems, []);
             await page.context.close();
             // Úvody soutěží
-            page = await open({ viewport, colorScheme, seed: {} });
+            page = await open({ viewport, colorScheme });
             const { tab } = page;
             await nav.waitForHome(tab);
             await nav.action(tab, 'quiz-open');
