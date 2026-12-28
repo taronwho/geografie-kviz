@@ -48,7 +48,6 @@ test('odškrtávací seznam okruhu a Můj obor', { skip: !chromium && 'Playwrigh
             if (sessionStorage.getItem('seeded')) return;
             sessionStorage.setItem('seeded', '1');
             localStorage.setItem('mudrlant.account', JSON.stringify('host'));
-            localStorage.setItem('mudrlant.variant', 'choices');
             localStorage.setItem('mudrlant.tutorial', JSON.stringify({ how: 'done' }));
             for (const [key, value] of Object.entries(values)) localStorage.setItem(key, JSON.stringify(value));
         }, { 'mudrlant.learned': KNOWN, ...seed });

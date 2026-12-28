@@ -9,7 +9,7 @@ const TOPICS = [
     { id: 'historie', title: 'Historie', categories: [{ key: 'panovnik', label: 'Panovníci' }] },
     { id: 'hudba', title: 'Hudba', categories: [{ key: 'skladatele', label: 'Skladatelé' }] }
 ];
-const answer = (over = {}) => ({ topic: 'zemepis', category: 'stat', correct: true, typed: false, hints: 0, known: true, ms: 4000, mode: 'practice', ...over });
+const answer = (over = {}) => ({ topic: 'zemepis', category: 'stat', correct: true, hints: 0, known: true, ms: 4000, mode: 'practice', ...over });
 const many = (list, day) => list.reduce((state, event) => S.record(state, event, day), S.parse(null));
 
 test('prázdný nebo poškozený souhrn je prázdný, nesmysly se zahodí', () => {
@@ -32,10 +32,10 @@ test('prázdný nebo poškozený souhrn je prázdný, nesmysly se zahodí', () =
     assert.deepEqual(Object.keys(state.x), ['zemepis|Q1|Q2']);
 });
 
-test('zápis odpovědi: den, téma a okruh, druh hry, obtížnost, nápovědy, způsob a doba', () => {
+test('zápis odpovědi: den, téma a okruh, druh hry, obtížnost, nápovědy a doba', () => {
     const state = many([
         answer(),
-        answer({ correct: false, category: 'mesto', hints: 2, known: false, typed: true, mode: 'daily', ms: 12000 }),
+        answer({ correct: false, category: 'mesto', hints: 2, known: false, mode: 'daily', ms: 12000 }),
         answer({ category: 'neexistuje-ale-platny', mode: 'quiz', hints: 9, ms: 200000 }),
         answer({ category: undefined, mode: 'neznamy', known: null, ms: null, gaveUp: false }),
         answer({ correct: false, gaveUp: true, ms: 3000 })
@@ -46,7 +46,6 @@ test('zápis odpovědi: den, téma a okruh, druh hry, obtížnost, nápovědy, z
     assert.deepEqual(state.m, { practice: [3, 2], daily: [1, 0], quiz: [1, 1] }, 'neznámý druh hry = trénink');
     assert.deepEqual(state.k, { known: [3, 2], hard: [1, 0] }, 'bez údaje o známosti se nepočítá');
     assert.deepEqual(state.h.map(p => p[0]), [3, 0, 1, 0, 1], 'nápovědy 0–4, víc = 4');
-    assert.deepEqual(state.w, { choices: [4, 3], typed: [1, 0] });
     // Doba: 4 s a 12 s do průměru, 200 s je pauza, bez času a vzdaná otázka se neměří
     assert.equal(state.ms.n, 2);
     assert.equal(state.ms.sum, 16000);

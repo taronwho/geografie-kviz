@@ -10,7 +10,7 @@
 })(typeof self !== 'undefined' ? self : this, (core, root) => {
     'use strict';
 
-    const { escapeHtml, shuffle, pickRandom, plural, formatPoints, normalizeAnswer, getCountryNames, commonsPhotoUrl, isRealPhoto, typedFactor } = core;
+    const { escapeHtml, shuffle, pickRandom, plural, formatPoints, normalizeAnswer, getCountryNames, commonsPhotoUrl, isRealPhoto } = core;
 
     // Asi každá osmá otázka hry tématu, mixu a výzvy (jen kde téma má vhodná čísla). Testy: api.rate a api.force, nebo
     // window.MUDRLANT_NUMERIC_RATE nastavené před načtením skriptu (0 = testy, které počítají jen s obyčejnými otázkami)
@@ -347,10 +347,9 @@
 
     // --- Body ---
 
-    // Body bez nápověd: plné 4 (ve variantě psaní 1,5× jako u ostatních otázek, zaokrouhleno), částečné podle přesnosti; 0 = špatně.
-    // variant: 'typed' = psaní (1,5×), číslo = vlastní násobek (starší psaná výzva: dvojnásobek), jinak výběr z možností
+    // Body bez nápověd: plné 4 částečné podle přesnosti; 0 = špatně.
     const MAX_BASE = 4;
-    const pointsFor = (base, variant) => Math.round(Math.max(0, Math.min(MAX_BASE, base | 0)) * typedFactor(variant === 'typed' ? true : variant));
+    const pointsFor = (base) => Math.max(0, Math.min(MAX_BASE, base | 0));
 
     // Seřaď: všechno správně 4 body, jen jedna prohozená sousední dvojice 2 body, jinak nic
     // (náhodné klepání dá v průměru méně než půl bodu, stejně jako u výběru ze čtyř možností jde o štěstí málo)
@@ -400,13 +399,13 @@
         if (mode === 'year') return `o ${plural(diff, 'rok', 'roky', 'let')} ${guess > value ? 'později' : 'dříve'}`;
         return `o ${num(diff)} ${guess > value ? 'víc' : 'méně'}`;
     };
-    // Pravidla bodování pro výsledek („4 body do 5 %, 3 do 10 %…“), body podle varianty hry
-    const ladderText = (data, variant) => {
+    // Pravidla bodování pro výsledek („4 body do 5 %, 3 do 10 %…“)
+    const ladderText = (data) => {
         const { mode, value } = data.numeric;
         const steps = ladderFor(mode, value);
         const limit = (amount) => mode === 'ratio' ? `${Math.round(amount * 100)} %` : mode === 'year' ? plural(amount, 'roku', 'let', 'let') : num(amount);
         return steps.map(([amount, base], index) => {
-            const points = pointsFor(base, variant);
+            const points = pointsFor(base);
             const what = amount === 0 ? 'přesně' : `do ${limit(amount)}`;
             return index === 0 ? `${formatPoints(points)} ${what}` : `${points} ${what}`;
         }).join(', ');
@@ -484,7 +483,7 @@
 
     // --- Vzhled (HTML) ---
     // ui = pomůcky aplikace: style (barvy tématu), card, cardTitle, art(name, cls), xpLine(xp, tone), statsCard, reportIcon, reportText,
-    // nextLabel, wikiUrl(title), variant, headerTop (HTML nad štítkem otázky: body ve hře, čas zápasu, soupeř), labelRoom (šířka štítku vedle nich),
+    // nextLabel, wikiUrl(title), headerTop (HTML nad štítkem otázky: body ve hře, čas zápasu, soupeř), labelRoom (šířka štítku vedle nich),
     // (výsledek číselné otázky součet bodů neukazuje: pořadí musí zůstat nad tlačítkem Další i na 360×640)
 
     const BADGE_OFF = 'flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-dashed border-slate-300 text-base font-black text-slate-400 dark:border-slate-500 dark:text-slate-500';
@@ -540,7 +539,7 @@
 
     const questionHtml = (data, round, ui) => {
         const n = data.numeric;
-        const maxPoints = formatPoints(pointsFor(MAX_BASE, ui.variant));
+        const maxPoints = formatPoints(pointsFor(MAX_BASE));
         if (n.kind === 'order') {
             const picked = pickedOf(round);
             return `
@@ -657,7 +656,7 @@
                         <div class="mb-1 flex items-center justify-between gap-2 short:px-1"><h3 class="${ui.cardTitle}"><i data-lucide="hash" class="h-4 w-4 ${ui.style.text}"></i> Správné pořadí</h3>${PHOTO_SLOT}</div>
                         <p class="mb-2.5 text-sm font-semibold text-slate-600 short:sr-only dark:text-slate-300">${escapeHtml(n.title)} · ${escapeHtml(n.detail)}</p>
                         <ol class="flex flex-col gap-2 short:gap-1">${rows}</ol>
-                        <p class="mt-2.5 text-xs font-semibold text-slate-500 dark:text-slate-400">${n.items.every(row => row.id) ? 'Klepnutím na položku se o ní dozvíš víc. ' : ''}Body: celé pořadí ${formatPoints(pointsFor(MAX_BASE, ui.variant))}, jedna prohozená sousední dvojice ${formatPoints(pointsFor(2, ui.variant))}.</p>
+                        <p class="mt-2.5 text-xs font-semibold text-slate-500 dark:text-slate-400">${n.items.every(row => row.id) ? 'Klepnutím na položku se o ní dozvíš víc. ' : ''}Body: celé pořadí ${formatPoints(pointsFor(MAX_BASE))}, jedna prohozená sousední dvojice ${formatPoints(pointsFor(2))}.</p>
                     </section>
             ${footerHtml(ui)}`;
         }
@@ -688,7 +687,7 @@
                         <div class="relative mt-2 h-24 overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800">
                             <div id="numeric-scale" class="absolute inset-0" role="img" aria-label="${escapeHtml(scaleSpec(data, has ? guess : NaN).describe)}"></div>
                         </div>
-                        <p class="mt-2 text-xs font-semibold text-slate-500 dark:text-slate-400">Body: ${escapeHtml(ladderText(data, ui.variant))}.</p>
+                        <p class="mt-2 text-xs font-semibold text-slate-500 dark:text-slate-400">Body: ${escapeHtml(ladderText(data))}.</p>
                     </section>
             ${footerHtml(ui, `<a href="${escapeHtml(ui.wikiUrl(row.title))}" target="_blank" rel="noopener noreferrer" class="flex min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-slate-100 py-3 text-sm font-bold text-slate-700 transition-colors hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"><i data-lucide="book-open" class="h-4 w-4"></i> Číst na Wikipedii</a>`)}`;
     };

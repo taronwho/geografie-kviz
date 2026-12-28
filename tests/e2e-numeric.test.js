@@ -1,6 +1,6 @@
 // Číselné otázky v prohlížeči (numeric-questions.js): Seřaď (klepání 1–4, zrušení a přečíslování, potvrzení, správné pořadí
 // s hodnotami ve výsledku) a Odhadni číslo (číselné pole, mezery a čárky, chybné zadání, stupnice s odhadem ve výsledku).
-// Body a XP podle přesnosti, 1,5× víc ve variantě psaní, vzdání bez bodů, nic v chybách ani v opakování, dnešní otázky bez nich.
+// Body a XP podle přesnosti, vzdání bez bodů, nic v chybách ani v opakování, dnešní otázky bez nich.
 // Vzhled bez posouvání na 360×640 a 390×780 ve světlém i tmavém režimu, bez chyb CSP. SCREENSHOT_DIR=složka uloží snímky.
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -52,11 +52,11 @@ test('číselné otázky Seřaď a Odhadni číslo v prohlížeči', { skip: !ch
     const zemepis = contextOf('zemepis');
 
     // storage = počáteční obsah localStorage; session = rozehraná otázka (otevře se přes #obnovit)
-    const open = async ({ width = 390, height = 780, colorScheme = 'light', variant = 'choices', storage = {}, session = null, force = null }) => {
+    const open = async ({ width = 390, height = 780, colorScheme = 'light', storage = {}, session = null, force = null }) => {
         const context = await browser.newContext({ serviceWorkers: 'block', viewport: { width, height }, colorScheme });
         await context.clock.setFixedTime(new Date('2026-11-04T12:00:00'));
         const seed = {
-            'mudrlant.account': 'host', 'mudrlant.variant': variant, 'mudrlant.tutorial': { how: 'done' }, 'mudrlant.tips': { off: true },
+            'mudrlant.account': 'host', 'mudrlant.tutorial': { how: 'done' }, 'mudrlant.tips': { off: true },
             'mudrlant.settings': { tier: 'known', categories: { zemepis: ['hora'] }, seen: ['zemepis'] },
             ...(session ? { 'mudrlant.session': { version: STATE_VERSION, timestamp: Date.now(), mode: 'practice', pool: { kind: 'topic', topic: session.data.topic }, challenge: null, ...session } } : {}),
             ...storage
@@ -64,8 +64,7 @@ test('číselné otázky Seřaď a Odhadni číslo v prohlížeči', { skip: !ch
         await context.addInitScript((values) => {
             if (sessionStorage.getItem('seeded')) return;
             sessionStorage.setItem('seeded', '1');
-            // Varianta hry se ukládá jako prostý text, ostatní jako JSON
-            for (const [key, value] of Object.entries(values)) localStorage.setItem(key, key === 'mudrlant.variant' ? value : JSON.stringify(value));
+            for (const [key, value] of Object.entries(values)) localStorage.setItem(key, JSON.stringify(value));
         }, seed);
         await context.route(/^https:\/\//, route => {
             const url = new URL(route.request().url());
@@ -95,7 +94,7 @@ test('číselné otázky Seřaď a Odhadni číslo v prohlížeči', { skip: !ch
         await tab.evaluate(() => { const celebration = document.getElementById('celebration'); if (celebration) celebration.remove(); });
         await tab.screenshot({ path: path.join(SHOTS, `${name}.png`) });
     };
-    const round = (variant = 'choices') => ({ hintLevel: 1, variant, answered: false, correct: false, points: 0, typed: false, answer: null, gaveUp: false, review: false });
+    const round = () => ({ hintLevel: 1, answered: false, correct: false, points: 0, answer: null, gaveUp: false, review: false });
     const badges = (tab) => tab.$$eval('[data-action="order-pick"] [data-order-badge]', items => items.map(item => item.textContent.trim()));
     const pickInOrder = async (tab, indices) => { for (const index of indices) await tab.click(`[data-action="order-pick"][data-index="${index}"]`); };
 
@@ -215,18 +214,17 @@ test('číselné otázky Seřaď a Odhadni číslo v prohlížeči', { skip: !ch
         await context.close();
     });
 
-    await t.test('psaní odpovědí: číselné otázky za 1,5× víc; vzdání bez bodů; dnešní otázka nikdy číselná', async () => {
-        const { context, tab, problems } = await open({ variant: 'typed', force: 'estimate' });
+    await t.test('přesný odhad za plné 4 body; vzdání bez bodů; dnešní otázka nikdy číselná', async () => {
+        const { context, tab, problems } = await open({ force: 'estimate' });
         await nav.topic(tab, 'zemepis');
         await tab.waitForSelector('[data-numeric-question="estimate"]');
-        assert.match(await tab.textContent('[data-numeric-question]'), /Až 6 bodů podle přesnosti/);
+        assert.match(await tab.textContent('[data-numeric-question]'), /Až 4 body podle přesnosti/);
         const data = (await read(tab, 'mudrlant.session')).data;
         await tab.fill('#estimate-input', core.formatNumber(data.numeric.value));
         await tab.click('#estimate-form button[type="submit"]');
         await tab.waitForSelector('[data-numeric-result="estimate"]');
-        assert.match(await tab.textContent('[data-verdict]'), /Výborně! \+6 bodů/);
+        assert.match(await tab.textContent('[data-verdict]'), /Výborně! \+4 body/);
         assert.match(await tab.textContent('[data-verdict]'), /přesně/);
-        assert.equal((await read(tab, 'mudrlant.progress')).counters.typedCorrect, 0, 'číslo není psaná odpověď na název');
         await tab.click('[data-action="next"]');
         await tab.waitForSelector('[data-numeric-question="estimate"]');
         await tab.click('[data-action="give-up"]');
@@ -238,7 +236,7 @@ test('číselné otázky Seřaď a Odhadni číslo v prohlížeči', { skip: !ch
         await tab.click('#btn-home');
         await nav.waitForHome(tab);
         await nav.daily(tab, 'zemepis');
-        await tab.waitForSelector('#answer-form', { timeout: 30000 });
+        await tab.waitForSelector('[data-action="choice"]', { timeout: 30000 });
         assert.equal(await tab.locator('[data-numeric-question]').count(), 0);
         assert.ok(!(await read(tab, 'mudrlant.session')).data.numeric);
         assert.deepEqual(problems, []);

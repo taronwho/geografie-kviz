@@ -356,7 +356,7 @@ const setup = async (browser, storage, { viewport = { width: 400, height: 800 },
         if (sessionStorage.getItem('test-storage-set')) return;
         sessionStorage.setItem('test-storage-set', '1');
         Object.entries(entries).forEach(([key, value]) => (key.startsWith('session:') ? sessionStorage.setItem(key.slice(8), value) : localStorage.setItem(key, value)));
-    }, { 'mudrlant.tutorial': JSON.stringify({ how: 'done' }), 'mudrlant.tips': JSON.stringify({ off: true }), 'mudrlant.variant': 'choices', 'mudrlant.account': JSON.stringify('host'), 'session:mudrlant.nav': 'souperi:turnaje', ...storage });
+    }, { 'mudrlant.tutorial': JSON.stringify({ how: 'done' }), 'mudrlant.tips': JSON.stringify({ off: true }), 'mudrlant.account': JSON.stringify('host'), 'session:mudrlant.nav': 'souperi:turnaje', ...storage });
     const tab = await context.newPage();
     const log = { errors: [], csp: [] };
     tab.on('pageerror', error => log.errors.push(error.message));
@@ -642,7 +642,6 @@ test('týdenní turnaje', { skip: !chromium && 'Playwright není nainstalovaný'
         });
         assert.deepEqual(header, { apart: true, oneLine: true, rival: 'Petr Svoboda', avatar: 'panda' });
         assert.ok(await tab.locator('[data-action="choice"]').count() >= 2, 'varianta s výběrem z možností');
-        assert.equal(await tab.locator('#answer-form').count(), 0);
         await shot(tab, 'turnaj-hra');
         let duringGame = [];
         await playMatch(tab, 10, async () => { duringGame = db.gets.slice(getsBefore); });
@@ -1707,17 +1706,6 @@ test('týdenní turnaje', { skip: !chromium && 'Playwright není nainstalovaný'
             await tab.waitForSelector('#tournament-rules');
             assert.match(await tab.textContent('#tournament-rules'), /Speciální turnaj na téma Hrady a zámky[\s\S]*Každé kolo trvá 1 hodinu/);
             await tab.keyboard.press('Escape');
-            // Nová výzva: způsob odpovídání se nevybírá (psaní jen ve hře pro jednoho hráče)
-            if (width === 360) {
-                await nav.challenges(tab);
-                await tab.click('#challenges-section [data-action="new-challenge"]');
-                await tab.click('[data-ch-open="settings"]');
-                assert.equal(await tab.locator('[data-ch-variant]').count(), 0);
-                assert.match(await tab.textContent('[data-ch-answering]'), /Psaní odpovědí je jen ve hře pro jednoho hráče/);
-                await tab.evaluate(() => document.querySelector('[data-ch-answering]').scrollIntoView({ block: 'center' }));
-                await tab.waitForFunction(() => { const toast = document.getElementById('toast'); return !toast || toast.classList.contains('opacity-0'); }, null, { timeout: 8000 }).catch(() => {}); await tab.waitForTimeout(400);
-                await shot(tab, 'vyzva-bez-psani-360');
-            }
             assert.deepEqual(log.errors, []);
             assert.deepEqual(log.csp, []);
             await context.close();
@@ -1801,7 +1789,6 @@ test('týdenní turnaje', { skip: !chromium && 'Playwright není nainstalovaný'
         const items = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', `${session.data.topic}.json`), 'utf8')).items;
         const item = items.find(entry => entry.q === session.data.id);
         if (item) assert.ok((item.g || []).includes('hrady-zamky'), `${item.n} je hrad nebo zámek`);
-        assert.equal(session.round.variant, 'choices');
         assert.deepEqual(log.errors, []);
         await context.close();
     });
