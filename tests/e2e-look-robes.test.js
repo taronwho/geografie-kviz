@@ -28,7 +28,7 @@ const serveFile = (pathname) => {
 
 const open = async (browser, { level, storage = {} }) => {
     const context = await browser.newContext({ serviceWorkers: 'block' });
-    const entries = { 'mudrlant.variant': 'choices', 'mudrlant.account': JSON.stringify('host'), 'mudrlant.progress': JSON.stringify({ xp: Core.xpForLevel(level) }), ...storage };
+    const entries = { 'mudrlant.account': JSON.stringify('host'), 'mudrlant.progress': JSON.stringify({ xp: Core.xpForLevel(level) }), ...storage };
     await context.addInitScript(values => {
         if (sessionStorage.getItem('test-storage-set')) return;
         sessionStorage.setItem('test-storage-set', '1');

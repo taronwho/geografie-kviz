@@ -56,7 +56,6 @@ const opener = (browser, origin) => async ({ state = seeded(), viewport = { widt
         if (sessionStorage.getItem('seeded')) return;
         sessionStorage.setItem('seeded', '1');
         localStorage.setItem('mudrlant.account', JSON.stringify('host'));
-        localStorage.setItem('mudrlant.variant', 'choices');
         localStorage.setItem('mudrlant.tutorial', JSON.stringify({ how: 'done' }));
         for (const [key, value] of Object.entries(entries)) localStorage.setItem(key, value);
     }, { entries: { 'mudrlant.hnizdo': JSON.stringify(state), 'mudrlant.tips': tips, ...(trade ? { 'mudrlant.dev': '1', 'mudrlant.dev.vymeny': '1' } : {}) } });
@@ -161,7 +160,7 @@ test('Hnízdo oddíly 34 a 42: okno Novinka: Burza jednou', { skip: !chromium &&
     await t.test('průvodce Hnízdem má přednost: novinka ne spolu s ním, až při další návštěvě', async () => {
         const { context, tab, problems } = await open({ trade: true });
         await openNest(tab);
-        await tab.waitForSelector('#nest-pruvodce[data-step="pece"]', { timeout: 5000 });
+        await tab.waitForSelector('#nest-pruvodce[data-step="rust"]', { timeout: 5000 });
         await tab.waitForTimeout(1200);
         assert.equal(await tab.$('#dialog-overlay'), null, 'žádné okno přes průvodce');
         await tab.click('#nest-pruvodce [data-guide-skip]');

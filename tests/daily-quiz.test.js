@@ -344,7 +344,7 @@ test('parťák v Kvízu dne souhlasí se serverem: body a nápovědy v rozsahu, 
     // app.js posílá pomoc parťáka jako nápovědu navíc a body počítá stejně (pointsFor s úrovní + 1); s parťákem jen nápovědy, které bod uberou
     const app = read('app.js');
     assert.match(app, /hints: Math\.max\(0, Math\.min\(4, \(round\.hintLevel \|\| 1\) - 1 \+ nestHintPoints\(\)\)\)/);
-    assert.match(app, /pointsFor\(round\.hintLevel \+ nestHintPoints\(\), typedScale\(typed\)\)/);
+    assert.match(app, /pointsFor\(round\.hintLevel \+ nestHintPoints\(\)\)/);
     assert.match(app, /const showNextHint = \(\) => \{\s*if \(!round \|\| round\.answered \|\| round\.hintLevel >= getLevelCount\(current\) \|\| nestBlocksHint\(\)\) return;/);
     assert.match(app, /if \(info && mode === 'quiz'\) return \{ \.\.\.info, quiz: true, left: DailyQuiz\.partnerAllowed\(quiz, quizIndex, round\.hintLevel\) \? 1 : 0 \};/);
 });

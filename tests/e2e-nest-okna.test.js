@@ -61,7 +61,6 @@ const opener = (browser, origin) => async ({ state, viewport = { width: 360, hei
         if (sessionStorage.getItem('seeded')) return;
         sessionStorage.setItem('seeded', '1');
         localStorage.setItem('mudrlant.account', JSON.stringify('host'));
-        localStorage.setItem('mudrlant.variant', 'choices');
         localStorage.setItem('mudrlant.tutorial', JSON.stringify({ how: 'done' }));
         for (const [key, value] of Object.entries(entries)) localStorage.setItem(key, value);
     }, { entries: { 'mudrlant.hnizdo': JSON.stringify(videneKarty(state)), 'mudrlant.tips': tips, ...(trade ? { 'mudrlant.dev': '1', 'mudrlant.dev.vymeny': '1' } : {}) } });

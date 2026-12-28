@@ -1,6 +1,6 @@
 # Mudrlant – předávací shrnutí
 
-Stav k 28. 12. 2026. Živá verze: https://taronwho.github.io/geografie-kviz/app/, databáze ve schématu 122 (105 druhů v Hnízdě i v Karetním duelu). Poslední nasazené celky: nové předměty s Přáním dne a schopnostmi Ochrana a Léčení, nový Víkendový kvíz, Řetězovka ze známých věcí, Půlnoční výzva a opravy osmi tvorů z 27. 12. Starší nasazení jsou v `docs/HISTORIE-NASAZENI.md`.
+Stav k 28. 12. 2026. Živá verze: https://taronwho.github.io/geografie-kviz/app/, databáze ve schématu 122 (105 druhů v Hnízdě i v Karetním duelu). Poslední nasazené celky: nové předměty s Přáním dne a schopnostmi Ochrana a Léčení, nový Víkendový kvíz, Řetězovka ze známých věcí, Půlnoční výzva, opravy osmi tvorů z 27. 12., nový začátek hry s tutoriálem a zrušené psaní odpovědí z 28. 12. Starší nasazení jsou v `docs/HISTORIE-NASAZENI.md`.
 
 Tento soubor je vstupní bod pro dalšího vývojáře nebo agenta. Závazná pracovní pravidla jsou v `CLAUDE.md`. Podrobný popis funkcí je v `README.md`. Návrhy a rozhodnutí k Hnízdu jsou v `docs/SOVICKA.md` (rejstřík oddílů v `docs/sovicka/`). Obrázky, prompty a kredity jsou v `docs/OBRAZKY.md` (oddíly v `docs/obrazky/`).
 
@@ -115,9 +115,11 @@ Všechno popsané v oddílu 1 je nasazené a otestované. Poslední týden přib
 - **Nové předměty, Přání dne, Ochrana a Léčení** (schéma 122, 28. 12. 2026, `supabase/aktualizace-121-na-122.sql`, `docs/sovicka/136` až `138`, obrázky `docs/obrazky/127-nove-predmety.md`).
   44 nových předmětů (`nest-predmety.js`), nabídka dne v Tržnici, posouvané seznamy, vitrína nálezů, Bylinka zapomnění. Jeden tvor si denně něco přeje (`nest-prani-dne.js`).
   Hračky učí šest schopností, v duelu přibyl štít (Ochrana) a léčení hrdiny.
-- **Nový začátek a tutoriál** (28. 12. 2026, `docs/sovicka/151-zacatek-a-tutorial.md`). Nováček hned zahraje první otázku, dostane vejce, projde Hnízdem a pak se rozhodne, jestli chce
-  prohlídku celé hry. Prohlídka má nejvýš devět krátkých kroků a záložky opravdu otevírá. Váhy mají napoprvé okno Jak se hraje.
-- **Víkendový kvíz: pestré otázky ze známých věcí** (28. 12. 2026, platí od pátku 1. 1. 2027, `docs/sovicka/148-vikendovy-kviz-zname-veci.md`). 105 okruhů a 1 193 ručně psaných
+- **Nový začátek a tutoriál** (28. 12. 2026, `docs/sovicka/151-zacatek-a-tutorial.md`). Nováček hned zahraje první otázku a pak se rozhodne, jestli chce prohlídku celé hry (nejvýš devět
+  krátkých kroků, záložky opravdu otevírá). Vejce Mudrlant nabídne až po 15 odpovězených otázkách a okno říká, že Hnízdo je dobrovolné. Podrobný průvodce Hnízdem přijde při první
+  návštěvě, druhá část po vylíhnutí (oddíl 42). Váhy mají napoprvé okno Jak se hraje.
+- **Kvíz dne a Dnešní otázky bez samozřejmostí** (od 30. 12. 2026, oddíl 127): 520 věcí, které pozná každý, se už neptá, u 44 jen na jiný údaj než na název.
+- **Víkendový kvíz: pestré otázky ze známých věcí** (28. 12. 2026, platí od pátku 1. 1. 2027, `docs/sovicka/148-vikendovy-kviz-zname-veci.md`). 105 okruhů a 1 196 ručně psaných
   otázek ve `scripts/vikend/<téma>.txt`, sestaví je `scripts/build-vikend.js` do `data/vikend/`. Stejný okruh se vrátí asi za dva roky. Otázky běžícího víkendu se nesmí měnit.
 - **Řetězovka: řetězy ze známých věcí** (28. 12. 2026, platí od 30. 12. 2026 do 31. 12. 2031, `docs/sovicka/141-retezovka-zname-veci.md`). Předem sestavené řetězy po měsících
   v `data/retezovka/`, čte je `chain-hotove.js`, staví je `scripts/build-retezovka-hotove.mjs` z ruční sítě `scripts/retezovka-sit/`. Žádná cesta se neopakuje a stejná otázka se vrátí nejdřív za 400 dní. Vzhled popisuje oddíl 142.

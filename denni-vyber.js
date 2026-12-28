@@ -16,6 +16,9 @@
     const QUIZ_TIERS = [0, 0, 0, 0, 1, 1, 1, 1, 1, 1];
     // Kvíz dne nevezme věc, kterou mají Dnešní otázky téhož tématu nejvýš tolik dní před ním nebo po něm
     const APART = 30;
+    // Od tohoto dne vypadnou úplné samozřejmosti (přání hráče 28. 12. 2026: mlha z fotky je „až příliš jednoduchá“, řádky „0:“ seznamu, EASY):
+    // nos, banán, vodopád, fotbal. Na věci z řádků „0 jinak:“ (ONLY_KINDS) se hra neptá jménem, ale vynálezcem, stoletím, řádem nebo značkou.
+    const EASY_FROM = '2026-12-30';
     // Když má téma v datech míň věcí ze seznamu (testy s vymyšlenými daty), platí dosavadní výběr
     const MIN_ITEMS = 20;
     // Druhy otázek, které jsou i u známých věcí většinou jen tip (podíl správných odpovědí hráčů 22–47 % ze čtyř možností): zůstanou jen
@@ -62,6 +65,7 @@
         const lists = Zname && Zname.KNOWN[topic];
         return !lists ? 0 : lists[1].has(q) ? 1 : lists[2].has(q) ? 2 : 0;
     };
+    const hasIn = (lists, topic, q) => Boolean(lists && lists[topic] && lists[topic].has(q));
     // Známé položky tématu, na které se dá ptát
     const knownItems = (topic, items) => (items || []).filter(item => item && item.q && !item.nq && levelOf(topic, item.q) > 0);
 
@@ -70,7 +74,15 @@
     // Zvláštní druh otázky tématu, jak ho losuje samo téma (ve kterém státě, kdo je autor); od FROM podle adjust (null = otázka na název)
     const specialQuestion = (item, ctx, rng, day = '') => {
         const special = ctx.topic.specialQuestion ? ctx.topic.specialQuestion(item, ctx, rng) : null;
-        return applies(day) ? adjust(special, item, day) : special;
+        if (!applies(day)) return special;
+        const allowed = adjust(special, item, day);
+        if (allowed || !ctx.topic.specialQuestion || !(day >= EASY_FROM && hasIn(Zname && Zname.ONLY_KINDS, ctx.topic.id, item.q))) return allowed;
+        // Téma druh otázky losuje: zkouší se další hody s vlastním semínkem, takže losování otázky (rng) zůstane stejné
+        for (let turn = 0; turn < 24; turn++) {
+            const other = adjust(ctx.topic.specialQuestion(item, ctx, core.createSeededRandom(`jinak|${item.q}|${day}|${turn}`)), item, day);
+            if (other) return other;
+        }
+        return null;
     };
 
     // --- Střídání bez opakování ---
@@ -92,9 +104,12 @@
     const rotation = (prefix) => {
         const lists = new Map();
         return (name, list, banned) => {
-            if (!lists.has(name)) lists.set(name, { rounds: [], used: new Map(), recent: [] });
+            if (!lists.has(name)) lists.set(name, { rounds: new Map(), used: new Map(), recent: [] });
             const state = lists.get(name);
-            const roundOf = (round) => state.rounds[round] || (state.rounds[round] = orderOf(list, `${prefix}${name}|${round}`));
+            // Pořadí patří k seznamu: když se od EASY_FROM zkrátí, začne nové, ale co už bylo (used, recent), platí dál
+            if (!state.rounds.has(list)) state.rounds.set(list, []);
+            const rounds = state.rounds.get(list);
+            const roundOf = (round) => rounds[round] || (rounds[round] = orderOf(list, `${prefix}${name}|${round}`));
             const usedBy = (item) => state.used.get(item.q) || 0;
             const least = list.reduce((low, item) => Math.min(low, usedBy(item)), Infinity);
             const late = new Set(state.recent);
@@ -115,38 +130,40 @@
         if (!found.has(key)) found.set(key, make());
         return found.get(key);
     };
-    const poolsOf = (topic, items) => memo(items, `pools|${topic}`, () => {
-        const known = knownItems(topic, items);
-        const easy = known.filter(item => levelOf(topic, item.q) === 1);
+    // Dny před EASY_FROM se počítají vždy s celým seznamem (i to, co druhá hra ukáže až po něm), aby se už rozehrané dny nezměnily
+    const fromEasy = (day) => day >= EASY_FROM;
+    const poolsOf = (topic, items, day = FROM) => memo(items, `pools|${topic}|${fromEasy(day)}`, () => {
+        const known = knownItems(topic, items).filter(item => !(fromEasy(day) && hasIn(Zname && Zname.EASY, topic, item.q)));
+        const first = known.filter(item => levelOf(topic, item.q) === 1);
         const rest = known.filter(item => levelOf(topic, item.q) === 2);
-        return known.length < MIN_ITEMS ? null : { known, tiers: [easy.length ? easy : known, rest.length ? rest : known] };
+        return known.length < MIN_ITEMS ? null : { known, tiers: [first.length ? first : known, rest.length ? rest : known] };
     });
-    // Dnešní otázky tématu: Map den → položka až do dne until
-    const dailySchedule = (topic, items, until) => {
-        const pools = poolsOf(topic, items);
-        if (!pools) return null;
-        const chain = memo(items, `dnes|${topic}`, () => ({ days: new Map(), last: addDay(FROM, -1), take: rotation(`denni|dnes|${topic}|`) }));
+    const poolsOn = (topic, items, day, easy) => (easy ? poolsOf(topic, items, day) : poolsOf(topic, items));
+    // Dnešní otázky tématu: Map den → položka až do dne until; easy = od EASY_FROM bez samozřejmostí
+    const dailySchedule = (topic, items, until, easy) => {
+        if (!poolsOf(topic, items) || !poolsOn(topic, items, until, easy)) return null;
+        const chain = memo(items, `dnes|${topic}|${easy}`, () => ({ days: new Map(), last: addDay(FROM, -1), take: rotation(`denni|dnes|${topic}|`) }));
         while (chain.last < until) {
             const day = chain.last = addDay(chain.last, 1);
-            chain.days.set(day, chain.take('vse', pools.known, NOTHING));
+            chain.days.set(day, chain.take('vse', poolsOn(topic, items, day, easy).known, NOTHING));
         }
         return chain.days;
     };
     // Dnešní otázka tématu v daný den (null = dosavadní výběr)
     const dailyPick = (topic, day, items) => {
-        const days = applies(day) ? dailySchedule(topic, items, day) : null;
+        const days = applies(day) ? dailySchedule(topic, items, day, fromEasy(day)) : null;
         return days ? days.get(day) || null : null;
     };
     // Kvíz dne: Map den → položky tématu (tierOf(den) = obtížnosti pozic, na kterých téma ten den je)
-    const quizSchedule = (topic, { items }, tierOf, key, until) => {
-        const pools = poolsOf(topic, items);
-        if (!pools) return null;
-        const chain = memo(items, `kviz|${topic}|${key}`, () => ({ days: new Map(), last: addDay(FROM, -1), take: rotation(`denni|kviz|${topic}|`) }));
+    const quizSchedule = (topic, { items }, tierOf, key, until, easy = fromEasy(until)) => {
+        if (!poolsOf(topic, items) || !poolsOn(topic, items, until, easy)) return null;
+        const chain = memo(items, `kviz|${topic}|${easy}|${key}`, () => ({ days: new Map(), last: addDay(FROM, -1), take: rotation(`denni|kviz|${topic}|`) }));
         while (chain.last < until) {
             const day = chain.last = addDay(chain.last, 1);
             const tiers = tierOf(day);
             if (!tiers.length) continue;
-            const daily = dailySchedule(topic, items, addDay(day, APART));
+            const pools = poolsOn(topic, items, day, easy);
+            const daily = dailySchedule(topic, items, addDay(day, APART), easy && fromEasy(day));
             const banned = new Set();
             for (let shift = -APART; shift <= APART; shift++) { const item = daily.get(addDay(day, shift)); if (item) banned.add(item.q); }
             chain.days.set(day, tiers.map(tier => {
@@ -160,24 +177,29 @@
     // Položky tématu v Kvízu dne kolem dne (radius dní před a po, Dnešní otázky apart dní): zaručená mapa, Seřaď a Víkendový kvíz je nevezmou
     const quizAround = (topic, day, data, tierOf, key, radius, apart = APART) => {
         const out = new Set();
-        const days = applies(day) ? quizSchedule(topic, data, tierOf, key, addDay(day, radius)) : null;
-        const daily = days ? dailySchedule(topic, data.items, addDay(day, apart)) : null;
+        const days = applies(day) ? quizSchedule(topic, data, tierOf, key, addDay(day, radius), fromEasy(day)) : null;
+        const daily = days ? dailySchedule(topic, data.items, addDay(day, apart), fromEasy(day)) : null;
         if (!days) return out;
         for (let shift = -radius; shift <= radius; shift++) (days.get(addDay(day, shift)) || []).forEach(item => out.add(item.q));
         for (let shift = -apart; shift <= apart; shift++) { const item = daily.get(addDay(day, shift)); if (item) out.add(item.q); }
         return out;
     };
-    // Pořadí položek pro n-tou zaručenou mapu nebo Seřaď tématu (daily-quiz-druhy.js): začíná se vždy o STEP položek dál (když se první
-    // nehodí, je po ruce další, a příští otázka na ni hned nenarazí) a dokola se projdou všechny, teprve pak přijde nové pořadí
+    // Pořadí položek pro n-tou zaručenou mapu nebo Seřaď tématu (daily-quiz-druhy.js): začíná se vždy o krok dál (když se první nehodí, je po
+    // ruce další) a dokola se projdou všechny, teprve pak přijde nové pořadí. Do EASY_FROM je krok 3, potom skoro dvě pětiny seznamu: po
+    // několika zakázaných věcech za sebou by se jinak stejná věc vrátila hned v příští otázce (růženín třikrát za 16 dní).
     const STEP = 3;
-    const nthOrder = (name, list, n) => {
+    const divisor = (a, b) => (b ? divisor(b, a % b) : a);
+    const nthOrder = (name, list, n, day = FROM) => {
         if (!list.length) return [];
-        const order = orderOf(list, `denni|druhy|${name}|${Math.floor(n / list.length)}`);
-        const start = (n * STEP + (list.length % STEP ? 0 : Math.floor((n % list.length) * STEP / list.length))) % list.length;
+        const size = list.length;
+        const order = orderOf(list, `denni|druhy|${name}|${Math.floor(n / size)}`);
+        let step = Math.max(1, Math.round(size * 0.382));
+        while (divisor(size, step) > 1) step += 1;
+        const start = fromEasy(day) ? (n * step) % size : (n * STEP + (size % STEP ? 0 : Math.floor((n % size) * STEP / size))) % size;
         return [...order.slice(start), ...order.slice(0, start)];
     };
     // Obtížnost známých položek pro náhradní výběr (daily-quiz-druhy.js): Map Q-id → 0 (zná skoro každý) nebo 1; null = dosavadní třetiny
     const tiersOf = (topic, items) => (poolsOf(topic, items) ? memo(items, `tiers|${topic}`, () => new Map(knownItems(topic, items).map(item => [item.q, levelOf(topic, item.q) - 1]))) : null);
 
-    return { FROM, QUIZ_TIERS, APART, MIN_ITEMS, GUESS_KINDS, DECADE_STEP, TIME_TYPES, applies, levelOf, knownItems, rules, adjust, specialQuestion, dailyPick, quizSchedule, quizAround, nthOrder, tiersOf };
+    return { FROM, EASY_FROM, QUIZ_TIERS, APART, MIN_ITEMS, GUESS_KINDS, DECADE_STEP, TIME_TYPES, applies, levelOf, knownItems, rules, adjust, specialQuestion, dailyPick, quizSchedule, quizAround, nthOrder, tiersOf };
 });

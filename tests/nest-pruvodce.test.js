@@ -36,6 +36,14 @@ test('Nest.guideFor: jen nový hráč s vejcem či mládětem, který se nikdy n
     const seen = Nest.seeHint(base, 'pruvodce', DAY);
     assert.ok(seen.ok);
     assert.equal(Nest.guideFor(seen.state, 'nest', DAY), null);
+    // Kdo ho viděl u vejce, dostane po vylíhnutí ještě druhou část o péči, i když se už mazlil; nejvýš tři dny a jen jednou
+    const hatched = Nest.parse(seen.state);
+    hatched.c[id].hatched = DAY;
+    hatched.c[id].pet = DAY;
+    assert.deepEqual(Nest.guideFor(hatched, 'nest', DAY), { id, egg: false, young: true });
+    assert.ok(Nest.guideFor(hatched, 'nest', Nest.addDays(DAY, 3)));
+    assert.equal(Nest.guideFor(hatched, 'nest', Nest.addDays(DAY, 4)), null);
+    assert.equal(Nest.guideFor(Nest.seeHint(hatched, 'pruvodceMlade', DAY).state, 'nest', DAY), null);
 });
 
 test('Nest.seeHint: zápis jen poprvé, přežije parse a forAccount, sloučení dvou zařízení bere dřívější den', () => {
@@ -60,22 +68,32 @@ test('Nest.seeHint: zápis jen poprvé, přežije parse a forAccount, sloučení
 
 test('průvodce: kroky a texty podle vejce či mláděte a zapnutých výměn', () => {
     assert.deepEqual(Pruvodce.stepsFor(null, true), []);
-    const young = Pruvodce.stepsFor({ id: 'a', egg: false }, true);
-    assert.deepEqual(young.map(s => s.id), ['pece', 'mazleni', 'vic']);
-    assert.equal(young[0].text, 'V rámečku vidíš, co tvor dnes potřebuje. Klepni na věc, nebo ji přetáhni na tvora.');
-    assert.equal(young[1].text, 'Podrž na tvorovi prst a pohladíš ho. Když ho hladíš každý den, sílí vaše Pouto.');
-    assert.equal(young[2].text, 'V Tržnici kupuješ věci za peříčka, která dostáváš za hraní. Na Burze obchoduješ s ostatními hráči. Ve Víc najdeš zásobu a album.');
-    assert.deepEqual(young[2].targets, [['[data-action="nest-market"][aria-label="Tržnice"]', '[data-nest-burza-chip]'], ['[data-action="nest-menu"]']]);
-    // Vejce: místo mazlení, kdy se vylíhne (nadpis); bez výměn se Burza nezmíní
-    const eggSteps = Pruvodce.stepsFor({ id: 'a', egg: true }, false);
-    assert.deepEqual(eggSteps.map(s => s.id), ['pece', 'lihnuti', 'vic']);
-    assert.equal(eggSteps[0].text, 'Klepni na věc v rámečku, nebo ji přetáhni na vejce. Stačí jednou za den.');
-    assert.deepEqual(eggSteps[1].targets, [['[data-nest-title]']]);
-    assert.equal(eggSteps[1].text, 'Tady vidíš, za kolik dní se z vejce vylíhne tvor. Počítají se jen dny, kdy vejce zahřeješ.');
-    assert.equal(eggSteps[2].text, 'V Tržnici kupuješ věci za peříčka, která dostáváš za hraní. Ve Víc najdeš zásobu a album.');
-    assert.doesNotMatch(eggSteps.map(s => s.text + s.title).join(' '), /Burz/);
-    // Texty bez tří teček na konci
-    for (const s of [...young, ...eggSteps]) assert.doesNotMatch(s.text, /(…|\.\.\.)$/);
+    const NEST = ['trznice', 'stavba', 'les', 'vic', 'hlidani', 'zpet'];
+    const egg = Pruvodce.stepsFor({ id: 'a', egg: true }, false);
+    const young = Pruvodce.stepsFor({ id: 'a', egg: false, young: true }, true);
+    const both = Pruvodce.stepsFor({ id: 'a', egg: false }, true);
+    assert.deepEqual(egg.map(s => s.id), ['lihnuti', ...NEST, 'pece'], 'poslední je to, co má hráč udělat');
+    assert.deepEqual(young.map(s => s.id), ['rust', 'mazleni', 'pece'], 'po vylíhnutí jen péče o tvora');
+    assert.deepEqual(both.map(s => s.id), ['rust', 'mazleni', ...NEST, 'pece'], 'kdo začal rovnou s tvorem, dostane obojí');
+    const textOf = (list, id) => list.find(s => s.id === id).text;
+    assert.equal(textOf(egg, 'lihnuti'), 'Tady vidíš, za kolik dní se z vejce vylíhne tvor. Počítají se jen dny, kdy vejce zahřeješ.');
+    assert.equal(textOf(egg, 'pece'), 'Klepni na věc v rámečku, nebo ji přetáhni na vejce. Stačí jednou za den.');
+    assert.equal(textOf(young, 'mazleni'), 'Podrž na tvorovi prst a pohladíš ho. Když ho hladíš každý den, sílí vaše Pouto.');
+    // Bez výměn se Burza nezmíní
+    assert.doesNotMatch(egg.map(s => s.text + s.title).join(' '), /Burz/);
+    assert.match(textOf(both, 'trznice'), /Na Burze obchoduješ s ostatními hráči/);
+    assert.deepEqual(both.find(s => s.id === 'trznice').targets, [['[data-nest-feathers]', '[data-action="nest-market"][aria-label="Tržnice"]', '[data-nest-burza-chip]']]);
+    // Cesta zpátky ke hrám: záložka Dnes ve spodní liště; klepnutí na věc v posledním kroku ji rovnou použije
+    assert.deepEqual(egg.find(s => s.id === 'zpet').targets, [['[data-nav="dnes"]']]);
+    assert.match(textOf(egg, 'zpet'), /dole na Dnes/);
+    for (const list of [egg, young, both]) {
+        assert.deepEqual(list.filter(s => s.pass).map(s => s.id), ['pece']);
+        for (const s of list) {
+            assert.ok(s.text.length <= 115, `${s.id}: ${s.text.length} znaků`);
+            assert.ok(s.text.split(/[.!?](?:\s|$)/).filter(part => part.trim()).length <= 2, `${s.id}: nejvýš dvě věty`);
+            assert.doesNotMatch(s.text, /;|…|\.\.\./, s.id);
+        }
+    }
 });
 
 test('průvodce: kdy se nespustí (stav, vypnuté tipy, tutoriál, zkušební stav, jiné okno)', () => {
