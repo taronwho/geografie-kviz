@@ -187,9 +187,9 @@
             canvas.dataset.pasMapa = 'hotovo';
         };
 
-        // Okno pasu s hotovým obsahem; cells a bigs = razítka na obrazovce, nová z nich se po bouchnutí zapíšou jako viděná
         // Vlajka se nestáhla (bez připojení): v razítku ji nahradí hvězda místo ikony rozbitého obrázku
         const dropFlag = (event) => { const flag = event.target.closest && event.target.closest('[data-pas-vlajka]'); if (flag) flag.classList.add('pas-bez-vlajky'); };
+        // Okno pasu s hotovým obsahem; cells a bigs = razítka na obrazovce, nová z nich se po bouchnutí zapíšou jako viděná
         const show = (pass, html, { cells = [], bigs = [] }) => {
             const overlay = showDialog('Cestovní pas', `${html}${dialogBackButton('mt-2')}`, { onClick: click });
             const panel = overlay.firstElementChild;
