@@ -801,4 +801,39 @@ test('Boss týdne v prohlížeči', { skip: !chromium && 'Playwright není nains
         assert.deepEqual(log.errors, []);
         await context.close();
     });
+
+    // Podnět hráče 28. 12. 2026: „Třinec“ u klubu HC Oceláři Třinec a „atlet“ u atletiky (psany-tip.js, docs/sovicka/156-psany-tip.md)
+    await t.test('psaná odpověď: klub podle města a atlet u atletiky se uznají, sport jiné možnosti ne', async () => {
+        let week = WEEK;
+        while (Boss.bossForWeek(week).topic !== 'sport') week = Boss.addWeeks(week, 1);
+        const choices = (right, ...wrong) => [right, ...wrong].map((label, i) => ({ id: `x${i}`, label, correct: i === 0 }));
+        const club = { id: 'Q1532215', name: 'HC Oceláři Třinec', question: { type: 'name', title: 'Který klub nebo tým to je?', showName: false, accepted: ['HC Oceláři Třinec'], choices: choices('HC Oceláři Třinec', 'HC Sparta Praha', 'HC Kometa Brno', 'HC Olomouc'), answerLabel: 'HC Oceláři Třinec' } };
+        const athlete = { id: 'Q550398', name: 'Tomáš Dvořák', question: { type: 'sport', title: 'Ve kterém sportu se proslavil?', showName: true, accepted: ['atletika'], choices: choices('atletika', 'box', 'fotbal', 'golf'), answerLabel: 'atletika' } };
+        const { context, tab, log } = await open(browser, {}, { time: new Date(Date.parse(`${week}T12:00:00Z`) + 3 * 86400000) });
+        await openIntro(tab);
+        await tab.click('[data-action="boss-start"]');
+        for (let i = 0; i < 3; i++) await answer(tab, true);
+        await question(tab);
+        for (const [data, text, correct] of [[club, 'Kladno', false], [club, 'třinec', true], [athlete, 'boxer', false], [athlete, 'atlet', true]]) {
+            // Zobrazená psaná otázka se v uloženém souboji vymění za zkoušenou a souboj se po obnovení stránky otevře na ní
+            await tab.evaluate((data) => {
+                const saved = JSON.parse(localStorage.getItem('mudrlant.boss'));
+                saved.open.results = saved.open.results.slice(0, 3);
+                saved.open.shown = { ...saved.open.shown, slot: 3, at: Date.now(), data: { ...saved.open.shown.data, ...data } };
+                saved.open.plan[3] = { topic: 'sport', q: data.id };
+                localStorage.setItem('mudrlant.boss', JSON.stringify(saved));
+            }, data);
+            await tab.goto(`${ORIGIN}/`);
+            await tab.waitForSelector('#boss-card', { timeout: 30000 });
+            await openIntro(tab);
+            await tab.click('[data-action="boss-start"]');
+            await question(tab);
+            await tab.fill('#boss-input', text);
+            await tab.click('#boss-form button[type="submit"]');
+            await tab.waitForSelector('#boss-question [data-action="boss-next"]');
+            assert.equal((await state(tab)).open.results[3].correct, correct, `${text} u ${data.name}`);
+        }
+        assert.deepEqual(log.errors, []);
+        await context.close();
+    });
 });
