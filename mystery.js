@@ -1631,6 +1631,10 @@
     ]);
     // Tvář, kterou zná skoro každý (Einstein, Marie Curie, Mozart): nejznámější desetina kategorie (riddle.fame), portrét na konec
     const FAMOUS_FACE = 0.1;
+    // Tváře, které lidé znají z plátna, pódia, hřiště, televize nebo z politiky (přání hráče 28. 12. 2026: u známých herců má být fotka
+    // až na konci). Od FACE_LAST_FROM mají portrét vždy na konci, vědce, malíře nebo panovníka pozná podle tváře málokdo, tam se nic nemění
+    const FACE_LAST_FROM = '2026-12-29';
+    const FACE_LAST = new Set(['film:herci', 'film:reziseri', 'hudba:hudebnici', 'hudba:kapely', 'sport:sportovci', 'historie:statnik', 'jidlo:kuchari']);
     // Před PLAN_FROM jako dřív: obecná fotka brzy (od GENERIC_PHOTO_FROM), jinak na konec
     const imageRevealOf = (data, day, riddle = null) => {
         if (!data) return 'konec';
@@ -1641,7 +1645,8 @@
         const whole = IMAGE_REVEAL[`${data.topic}:*`];
         const level = value !== undefined ? value : whole !== undefined ? whole : 'konec';
         const fame = riddle && typeof riddle.fame === 'number' ? riddle.fame : data.riddle && typeof data.riddle.fame === 'number' ? data.riddle.fame : null;
-        return level === PORTRAIT && fame !== null && fame < FAMOUS_FACE ? 'konec' : level;
+        const knownFace = String(day) >= FACE_LAST_FROM && FACE_LAST.has(`${data.topic}:${data.category}`);
+        return level === PORTRAIT && (knownFace || (fame !== null && fame < FAMOUS_FACE)) ? 'konec' : level;
     };
     // --- Revize nápověd od ZNAME_FROM (docs/sovicka/124-tajemna-otazka-zname-veci.md; dřívější dny beze změny) ---
     // Druh v první nápovědě: podle seznamu známých věcí, když ho data říkají zavádějícím nebo prozrazujícím slovem (večerníček, ne
@@ -2596,7 +2601,7 @@
     };
 
     return {
-        CLUES, CLUE_HOURS, MAP_LATE_FROM, MAX_TIPS, NEAR_MISSES, MAX_POINTS, XP_BASE, XP_PER_POINT, KEY, ART,
+        CLUES, CLUE_HOURS, FACE_LAST_FROM, FACE_LAST, MAP_LATE_FROM, MAX_TIPS, NEAR_MISSES, MAX_POINTS, XP_BASE, XP_PER_POINT, KEY, ART,
         isDay, addDays, pragueClock, pragueDay, pragueTime, cluesAt, clueTime, hourLabel, nextClue, formatClock, formatDay, pointsWord, tipsWord, withClues, cluesWord,
         hash32, seededRandom, seedFor, topicForDay, topicDays, hasPhoto, candidatesOf, pickItem, NO_REPEAT_FROM, HISTORY_FROM, PLAN_FROM, ZNAME_FROM, ZNAME_MIN, znameCandidates, TOPIC_PLANS, MAX_GAP, CATEGORY_SHARE, planCandidates, topicCandidates, leftWord,
         sentencesOf, answerPattern, letterCount, strongMask, openMask, openText, answerStemsOf, OPEN_TEXT_FROM, NAMES_FROM, SHOWN_NAMES_FROM, PLACE_ORDER_FROM, LAND_TEXT_FROM, WORDS_FROM, usualWordsOf, landShown, shownNamesOf, relatedNames, roundTexts, cleanRiddle, textScore, revealScore, buildClues, pointsFor, xpFor,

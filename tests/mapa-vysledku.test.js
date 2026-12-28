@@ -172,6 +172,17 @@ test('místa v Česku mají zblízka okolní města, řeku a kraj', () => {
     }
 });
 
+test('velké město hned u připínáčku je popsané, jméno velkého státu mu uhne', () => {
+    // Zemětřesení v S’-čchuanu, Velká čínská zeď u Pekingu, Uluru u Alice Springs
+    // Tečka Brna je u Kounic v přiblížení 6 schovaná za připínáčkem, jméno přesto stojí vedle něj
+    const beside = layout([49.1286, 16.3036], 6).labels.find(label => label.name === 'Brno');
+    assert.ok(beside && Math.hypot(beside.x - 179, beside.y - 163) < 60, JSON.stringify(beside));
+    for (const [point, city, state] of [[[30.99, 103.36], 'Čcheng-tu', 'Čína'], [[40.68, 117.23], 'Peking', 'Čína'], [[-23.0, 133.2], 'Alice Springs', 'Austrálie']]) {
+        const names = layout(point, 5).labels.map(label => label.name);
+        assert.ok(names.includes(city) && names.includes(state), `${city}: ${names.join(', ')}`);
+    }
+});
+
 test('zámořské části států mají svoje jméno, ne jméno vzdáleného státu', () => {
     const cases = [['Martinik', 'Francie', [13.9, -60.98]], ['Svatý Eustach', 'Nizozemsko', [17.33, -62.75]], ['Francouzská Guyana', 'Francie', [4, -56]], ['Bonaire', 'Nizozemsko', [12.17, -68.98]]];
     for (const [part, state, point] of cases) {
