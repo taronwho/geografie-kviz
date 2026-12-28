@@ -22,7 +22,7 @@ const cvicna = load(Hotove.PRACTICE);
 const PRACTICE = Array.from({ length: Hotove.practiceCount(cvicna) }, (_, i) => ({ day: `cvičný ${i}`, chain: Hotove.readPractice(cvicna, i) }));
 const ALL = [...CHAINS, ...PRACTICE];
 const gapOf = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
-const sit = Promise.all([import('../scripts/retezovka-sit.mjs'), import('../scripts/retezovka-plan.mjs')]).then(([{ buildNet, TYPES, sameRoot, twinNames }, plan]) => {
+const sit = Promise.all([import('../scripts/retezovka-sit.mjs'), import('../scripts/retezovka-plan.mjs'), import('../scripts/build-retezovka-hotove.mjs')]).then(([{ buildNet, TYPES, sameRoot, twinNames, betrays, saysShort }, plan, { createBuilder }]) => {
     const net = buildNet();
     const nodes = new Map();
     const truths = new Set();
@@ -32,7 +32,7 @@ const sit = Promise.all([import('../scripts/retezovka-sit.mjs'), import('../scri
         truths.add(`${edge.a.name}#${edge.b.name}`).add(`${edge.b.name}#${edge.a.name}`);
         if (!edge.truth) for (const key of [`${edge.type}|${edge.a.name}|${edge.b.name}`, `${edge.type}|${edge.b.name}|${edge.a.name}`]) if (!edges.has(key)) edges.set(key, edge);
     }
-    return { net, nodes, truths, edges, TYPES, plan, sameRoot, twinNames };
+    return { net, nodes, truths, edges, TYPES, plan, sameRoot, twinNames, betrays, saysShort, builder: createBuilder(net) };
 });
 
 test('každý den od 30. 12. 2026 má pět let dopředu svůj řetěz a cvičných je aspoň sto', () => {
@@ -123,6 +123,92 @@ test('otázka a správná odpověď nemají stejný kořen slova (box a boxersk�
         assert.ok(sameRoot(one, other, '', net.forms) && sameRoot(other, one, '', net.forms), `${one} a ${other}`);
     }
     for (const { from, to, text, at } of ASKED) assert.equal(sameRoot(from, to, text, net.forms), '', `${at}: ${text} ${to}`);
+});
+
+test('odpověď další otázky není ani jiným tvarem v otázce, vysvětlení ani Záchraně toho předchozího článku', async () => {
+    const { net, nodes, edges, betrays, saysShort } = await sit;
+    const node = (name, kind) => [...nodes.get(name)].find(x => !kind || x.kind === kind);
+    const told = (name, text, kind) => betrays(node(name, kind), text, net.forms);
+    assert.ok(told('Praha', 'Růžový tank: přebarvený pomník v Praze.') && told('Karel IV.', 'Václav IV.: syn a nástupce Karla IV.') && told('Říp', 'Praotec Čech: příchod na horu Říp.'));
+    assert.ok(told('Býk', 'Európa: únos Diem v podobě býka.', 'zvire') && told('Lev', 'Mufasa patří do filmu Lví král z roku 1994.', 'zvire') && told('Oko', 'Ódin: obětoval oko za moudrost.'));
+    // Křestní jméno, obecná slova a jen podobná slova nic neprozradí
+    assert.ok(!told('Karel Gott', 'Dílo R.U.R. napsal Karel Čapek.') && !told('Praha', 'Dílo Prase na farmě') && !told('Spojené státy americké', 'Která část těla je spojená se jménem Zeus?'));
+    // Krátké jméno na kmen nestačí, hlídá se jako celé slovo a u všech dalších článků
+    assert.ok(saysShort(node('Řím'), 'Vlk patří ke klubu AS Řím.') && !saysShort(node('Řím'), 'Římská mytologie'));
+    for (const { day, chain } of ALL) chain.questions.forEach((question, index) => {
+        const texts = [question.text, question.explain, question.rescue.text, question.rescue.explain];
+        const answer = (q) => { const edge = edges.get(`${q.rel}|${q.from.name}|${q.to.name}`); return edge.a.name === q.to.name ? edge.a : edge.b; };
+        chain.questions.slice(index + 1).forEach((later, step) => {
+            const to = answer(later);
+            for (const text of texts) assert.ok(!(step === 0 && betrays(to, text, net.forms)) && !saysShort(to, text), `${day} č. ${question.k}: „${text}“ prozradí ${to.name}`);
+        });
+    });
+});
+
+test('nadřazená a podřazená věc nejsou nikdy spolu v možnostech (víno a Chianti, ucho a hlava)', async () => {
+    const { nodes, net, builder } = await sit;
+    for (const part of ['nadrazene', 'nenabizet']) {
+        assert.ok(Object.keys(net.forms[part]).length, part);
+        for (const [one, others] of Object.entries(net.forms[part])) for (const name of [one, ...others.split(';').map(x => x.trim())]) assert.ok(nodes.has(name) || [...net.nodes.values()].some(x => x.key === name), `tvary.txt, ${part}: ${name} v síti není`);
+    }
+    const node = (name) => [...nodes.get(name)][0];
+    assert.ok(builder.nested(node('Víno'), node('Chianti')) && builder.nested(node('Chianti'), node('Víno')) && !builder.nested(node('Víno'), node('Pivo')));
+    for (const { options, text, at } of ASKED) assert.ok(!builder.crowded(options.map(node)), `${at}: ${text} ${options.join(' | ')}`);
+});
+
+test('otázka na dobu nestojí hned vedle jiné otázky na dobu téže věci (rok, událost, století)', async () => {
+    const { nodes, plan } = await sit;
+    const time = (name) => [...nodes.get(name)].some(x => plan.TIME_KINDS.has(x.kind));
+    for (const { day, chain } of ALL) chain.questions.forEach((question, index) => {
+        if (index) assert.ok(!(time(chain.questions[index - 1].from.name) && time(question.to.name)), `${day} č. ${question.k}: ${chain.questions[index - 1].from.name}, ${question.from.name}, ${question.to.name}`);
+        // Vysvětlení neřekne rok, když se další otázka ptá na dobu
+        const next = chain.questions[index + 1];
+        if (next && time(next.to.name)) for (const text of [question.explain, question.rescue.explain]) assert.doesNotMatch(text, /vznikla roku \d|z roku \d|vznik \d{4}/, `${day} č. ${question.k}`);
+    });
+});
+
+test('jména v množném čísle mají sloveso v množném čísle', async () => {
+    const { nodes, net, TYPES } = await sit;
+    for (const name of Object.keys(net.forms.mnozne)) assert.ok(nodes.has(name) && [...nodes.get(name)].some(x => x.plural), `tvary.txt, mnozne: ${name}`);
+    const node = (name) => [...nodes.get(name)][0];
+    assert.equal(TYPES.stavbamesto.rev(node('Španělské schody')), 'Ve kterém městě se nacházejí Španělské schody?');
+    assert.equal(TYPES.stavbamesto.rev(node('Koloseum')), 'Ve kterém městě se nachází Koloseum?');
+    assert.match(TYPES.postava.why({ name: 'Sněhová královna' }, node('Kaj a Gerda')), /^Kaj a Gerda jsou postavy z díla/);
+    const many = [...nodes].filter(([, set]) => [...set].some(x => x.plural)).map(([name]) => name);
+    for (const { from, to, text, explain, at } of ASKED) for (const name of [from, to]) if (many.includes(name)) {
+        for (const verb of ['nachází se', 'se nachází', 'pochází', 'má', 'je', 'pochází z']) assert.ok(!text.includes(`${verb} ${name}`) && !explain.startsWith(`${name} ${verb} `), `${at}: ${text} ${explain}`);
+    }
+});
+
+test('části těla, děti bohů a názvy filmů mají jednoznačné znění', async () => {
+    const { nodes, edges, TYPES, builder } = await sit;
+    const node = (name) => [...nodes.get(name)][0];
+    assert.equal(TYPES.telocast.fwd(node('Albert Einstein')), 'Která část těla je spojená se jménem Albert Einstein?');
+    assert.equal(TYPES.mytrodic.fwd(node('Zeus')), 'Koho má v mýtech, legendách nebo bibli mezi svými dětmi Zeus?');
+    for (const { text, explain, at } of ASKED) for (const part of [text, explain]) assert.doesNotMatch(part, /potom[ek]|proslulost/, at);
+    // Rodič a dítě, vnuk nikdy
+    for (const edge of edges.values()) if (edge.type === 'mytrodic') assert.match(TYPES.mytrodic.why(edge.a, edge.b, edge), /(dítě|děti) (postavy|postav) jménem/);
+    // Název uvnitř věty začíná malým písmenem jen u věci, ne u filmu nebo knihy (tvary.txt, malymi)
+    for (const { from, to, text, explain, at } of ASKED) for (const name of [from, to]) if ([...nodes.get(name)].some(x => ['film', 'kniha', 'serial'].includes(x.kind)) && [...nodes.get(name)].length === 1) {
+        const small = name.charAt(0).toLocaleLowerCase('cs') + name.slice(1);
+        if (small !== name) for (const part of [text, explain]) assert.ok(!part.includes(`filmu ${small}`) && !part.includes(`knize ${small}`) && !part.includes(`dílo ${small}`), `${at}: ${part}`);
+    }
+    assert.ok(builder);
+});
+
+test('nápověda ke jménu má mezi nesprávnými možnostmi aspoň dvě jména ze stejného oboru', async () => {
+    const { edges, builder } = await sit;
+    let checked = 0;
+    for (const { day, chain } of CHAINS) for (const question of chain.questions) {
+        const edge = edges.get(`${question.rel}|${question.from.name}|${question.to.name}`);
+        const to = edge.a.name === question.to.name ? edge.a : edge.b;
+        const need = builder.fieldNeed(edge, to, builder.wrongPool(edge, to === edge.b));
+        if (!need) continue;
+        checked += 1;
+        const same = question.options.map(x => x.name).filter(name => name !== to.name).filter(name => builder.wrongPool(edge, to === edge.b).some(x => x.name === name && builder.sameField(x, to)));
+        assert.ok(same.length >= need, `${day} č. ${question.k}: ${question.text} ${question.options.map(x => x.name).join(' | ')}`);
+    }
+    assert.ok(checked > 30, String(checked));
 });
 
 test('jedna věc nemá v síti dva názvy (Obraz a Portrét Doriana Graye)', async () => {
