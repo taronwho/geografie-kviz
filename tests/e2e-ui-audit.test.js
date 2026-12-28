@@ -153,7 +153,7 @@ test('rozhraní na úzkém telefonu', { skip: !chromium && 'Playwright není nai
                 return route.fulfill({ json: url.pathname.startsWith('/auth/') ? {} : [] });
             }
             if (url.hostname === 'cs.wikipedia.org') return route.fulfill({ json: { query: { pages: { 7: { pageid: 7, title: 'Zkouška', extract: fixtures.extractFor(url.searchParams.get('titles')) } } } } });
-            if (/\.(png|jpe?g|webp)$/.test(url.pathname) || url.hostname === 'upload.wikimedia.org' || url.hostname === 'tile.openstreetmap.org') return route.fulfill({ contentType: 'image/png', body: PNG });
+            if (/\.(png|jpe?g|webp)$/.test(url.pathname) || url.hostname === 'upload.wikimedia.org') return route.fulfill({ contentType: 'image/png', body: PNG });
             return route.abort();
         });
         if (fact) await context.route(faktDne.PATH, route => route.fulfill({ json: faktDne.monthOf(now.slice(0, 10), fact) }));

@@ -148,6 +148,7 @@ Body obnovy:
 - `7be73a5f` (27. 12. 2026): nasazená póza karty v dospělosti a start hry z balíků, stav před výchovou tvorů v Hnízdě i v Karetním duelu (schéma 120, PR #527, živě `mudrlant-4b3f48b`).
 - `6fc7dac4` (27. 12. 2026): nasazený Přehled dne a výchova tvorů, stav před schématem 121 (mořský koník, mlok skvrnitý, 5 žab a legendární Yatagarasu + Sluneční svatyně; schéma 120, PR #538, živě `mudrlant-c0157b5`).
 - `b4e1db73` (28. 12. 2026): nasazené odpovědi jen výběrem z možností, stav před schématem 122 (pořadí dne v Tajemné otázce; schéma 121, PR #548, živě `mudrlant-29a61d1`).
+- `af83fc43` (28. 12. 2026): nasazená příprava druhé adresy hry na Cloudflare, stav před výměnou rizikových obrázků (oddíl 155) a před vlastní mapou ve výsledku místo dlaždic OpenStreetMap (oddíl 154; schéma 122, PR #551, živě `mudrlant-8617de6`).
 
 ## Testy
 - **Rychlá sada před nasazením** (přání uživatele 20. 12. 2026, platí pro každou změnu): logické testy oblasti, které se změna týká (`node --test tests/<oblast>*.test.js`), testy celku `tests/source-parts.test.js`, `tests/no-ellipsis.test.js` a `tests/docs.test.js`, prohlížečový test obrazovky, na které se pracovalo, a `tests/e2e-ui-audit.test.js` (vzhled, texty, lámání). Při změně okna i `tests/e2e-dialogs-fit.test.js`. Nejvýš dva prohlížečové soubory souběžně, velký `tests/e2e-nest.test.js` samostatně.
