@@ -94,6 +94,8 @@ Tabulka `prenosy` bez přímého přístupu, funkce `prenos_ulozit`, `prenos_vyz
 i bez něj (volají se veřejným klíčem). Platnost 48 hodin od posledního uložení (doplnění ji začne znovu), pak se obsah smaže při dalším volání a každou hodinu (`pg_cron`). Údaj, že si
 hru někdo převzal, zůstává 90 dní bez obsahu.
 
+Noční zálohy databáze obsah tabulky `prenosy` vynechávají: kopie hry čeká na serveru jen krátce a do záloh nepatří.
+
 Stropy: 3 MB na balík, 60 MB dohromady, 2 000 nových balíků za den, 200 uložení pod jedním kódem. Vymyšlený postup za dva roky každodenního
 hraní (400 tvorů, 14 400 naučených položek) má 1,8 MB a po kompresi 0,2 MB, vejde se tedy i z prohlížeče bez komprese.
 Omezení podle IP adresy schválně není, je to osobní údaj a stropy databázi ochrání i bez něj.
