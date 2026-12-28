@@ -23,12 +23,12 @@ spec.loader.exec_module(art)
 # Rám obrázku a kde v něm káď stojí (stejná čísla hlídá tests/nest-kad.test.js proti nest-kad-ui.js)
 FRAME_W, FRAME_H = 480, 224
 OUTER = 0.96            # šířka kádě v rámu
-WATER_Y = 56            # střed hladiny
+WATER_Y = 60            # střed hladiny
 BOTTOM_Y = 209          # dno
 # Voda kolem těla: uvnitř menší elipsy (podíl šířky a výšky hladiny) je tvor nad vodou, před ní pod vodou
 BODY_RX, BODY_RY = 0.68, 0.55
 WATER_ALPHA = 0.8       # jak moc přední voda tvora zakryje
-STRETCH = (0.68, 1.35)   # svislé roztažení proti vodorovnému, mimo něj je káď moc vysoká nebo nízká
+STRETCH = (0.62, 1.35)   # svislé roztažení proti vodorovnému, mimo něj je káď moc vysoká nebo nízká
 
 
 def find_water(a, m):
@@ -75,7 +75,7 @@ def build(path, water=None):
     rgb = small[..., :3] / np.maximum(m2, 1 / 255)[..., None]
     box = [water[0] * kx + move[0, 2], water[1] * ky + move[1, 2], water[2] * kx + move[0, 2], water[3] * ky + move[1, 2]]
     print('hladina v rámu', [round(v) for v in box])
-    if box[1] < 4: print('POZOR: zadní okraj kádě by byl nad rámem, zvětši FRAME_H')
+    if m2[0].max() > 0.05: print('POZOR: zadní okraj kádě přesahuje nad rám a je uříznutý, posuň WATER_Y nebo zvětši FRAME_H')
     layer = lambda al: Image.fromarray(np.dstack([rgb, al * 255]).round().clip(0, 255).astype(np.uint8), 'RGBA')
     return layer(m2), layer(front_alpha(m2, box))
 
