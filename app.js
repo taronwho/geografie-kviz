@@ -16033,7 +16033,7 @@
         vahyCtl = VahyUi.createController({
             appContent, setScreen: (name) => { screen = name; }, getScreen: () => screen, renderHome, renderIcons, updateControlsUI, closePlaceInfo,
             uiArt, topics: () => TOPICS, loadTopic, readJson, writeJson, getDayKey, xpLine, isLoading: () => isLoading,
-            style: styleOf(MIX), card: CARD, cardTitle: CARD_TITLE, sound: Sound, rank: minigameRankCtl, archive: archiveApi,
+            style: styleOf(MIX), card: CARD, cardTitle: CARD_TITLE, sound: Sound, rank: minigameRankCtl, archive: archiveApi, showDialog,
             // XP jako u Seřaď to (den hraní, odznaky, cíle, sezóna); strop a výši hlídá vahy.js
             awardXp: (xp, day) => { nestGame('vahy', { day }); return awardModeXp(xp); }
         });
@@ -19065,12 +19065,12 @@
     // Co tutoriál po aplikaci chce (tutorial.js): záložky, první dnešní otázku a nabídku prvního vejce (nest-pece-ui.js openOffer)
     if (Tutorial) Tutorial.setup({
         tab: () => (mainShown() ? tabRootKey() : ''), goTab: (tab) => goTab(tab),
-        canPlay: () => Boolean(nextDailyTopic()),
+        canPlay: () => Boolean(nextDailyTopic()), answered: () => (loadProgress().counters.days || 0) > 0,
         play: () => { const next = nextDailyTopic(); if (next) startNextDaily(next.id); return Boolean(next); },
         egg: () => { goTab('dnes'); const nest = nestCtl && nestCtl.home(); if (nest && nest.offer) nestCtl.open('nest'); },
         // Bez účtů (hra bez Supabase) platí texty pro přihlášené: není se kam přihlásit
         signed: () => !multiOn() || Boolean(signedUser()),
-        toast: (text) => showToast(text)
+        toast: (text) => showToast(text), hush: () => hideToast()
     });
     gameVariant = readVariant();
     settings = loadSettings();

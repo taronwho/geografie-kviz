@@ -108,6 +108,20 @@ test('Mudrlant říká, která miska je těžší', () => {
     assert.deepEqual(Object.keys(Ui.GRADE_SPEECH).sort(), Vahy.GRADES.map(grade => grade.id).sort());
 });
 
+test('Okno Jak se hraje: tři krátká jednoznačná pravidla s ikonami, bez inline stylů', () => {
+    const html = Ui.rulesHtml(ui);
+    assert.ok(!/\sstyle="/.test(html));
+    assert.equal(Ui.RULES.length, 3);
+    const icons = fs.readFileSync(path.join(__dirname, '..', 'icons.js'), 'utf8');
+    for (const [icon, text] of Ui.RULES) {
+        assert.ok(icons.includes(`"${icon}":`), `ikona ${icon}`);
+        assert.ok(html.includes(text), text);
+        assert.ok(text.length <= 115 && !/;|…|\.\.\./.test(text), text);
+    }
+    assert.match(Ui.RULES[1][1], new RegExp(`${Vahy.WEIGHINGS} vážení`));
+    assert.match(html, /data-close[^>]*>[\s\S]*Rozumím/);
+});
+
 test('HTML: hra, výsledek a úvod bez inline stylů, se štítky a čísly až po potvrzení', async () => {
     const round = await Vahy.dailyRound('2026-12-21', loadItems);
     assert.ok(round);

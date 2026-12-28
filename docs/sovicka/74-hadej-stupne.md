@@ -34,10 +34,10 @@ postupně: dvě hodně obecné za nejmíň bodů, dvě víc navádějící a jed
 - **Hranice výsledku:** mistrovská dedukce do 9 bodů (dřív 3), skvělé pátrání a XP navíc do 20 bodů (dřív 8), `LIMITS_TIERS`.
   Výše XP se nemění (hádanka dne 20 + 10, volná hra 6/8/10 + 4, strop 60).
 - **Na obrazovce:** štítky dva na řádek, lichý poslední přes celou šířku, obecná bílá, navádějící zlatavá, velká zlatá jako
-  dřív Co jsi zač?. Nově přišlé štítky přijedou (při „omezit pohyb“ ne). Pod nabídkou na začátku nápověda „Cena je v kroužku,
-  položená otázka uvolní místo.“, zmizí po první otázce nebo tipu. Klepnout jde jen na otázku z nabídky.
+  dřív Co jsi zač?. Nově přišlé štítky přijedou (při „omezit pohyb“ ne). Pod nabídkou na začátku nápověda „Číslo u otázky
+  říká, kolik bodů stojí.“, zmizí po první otázce nebo tipu. Klepnout jde jen na otázku z nabídky.
 - **Pravidla v úvodu** podle dne (`GAME.rules(ui)` v `hadej-co-ui.js`, `introHtml` v `hadej-ui.js` bere pole i funkci):
-  „Cena otázky je na žetonu: 1, 3 nebo 6 bodů.“, „Druh prozradí Co jsi zač?, levněji Jsi město?“, „Špatný tip stojí bod. Do 28 bodů
+  „Každá otázka stojí 1, 3 nebo 6 bodů.“, „Druh věci prozradí otázka Co jsi zač?“, „Špatný tip stojí bod. Do 28 bodů
   XP navíc.“ Do 24. 12. 2026 byly řádky delší a úvod s dolní lištou se na 360×640 nevešel (oddíl 112).
 - **Okno s pravidly napoprvé** (níž): hra se často otevírá rovnou z karty na Dnes nebo z archivu, takže pravidla v úvodu
   hráč nevidí.
@@ -74,7 +74,7 @@ rovnou z karty na záložce Dnes nebo z archivu (rovnou do kola, bez úvodu), ta
   v `hadejDeps`), takže vypadá jako ostatní okna, zavře se křížkem, klepnutím vedle, Escape i Zpět v telefonu.
 - **Obsah** (`RULES_DIALOG` v `hadej-co-ui.js`, nadpis Jak se hraje, pět řádků s ikonou a tlačítko Rozumím):
   „Mudrlant si myslí věc z celého světa: osobnost, zvíře, místo, stavbu, dílo, jídlo nebo chemický prvek.“,
-  „Ptej se otázkami z nabídky dole. Cena je na žetonu, položená otázka uvolní místo další.“ a pod tím žetony jako na štítcích
+  „Ptej se otázkami z nabídky dole. Číslo u otázky říká, kolik bodů stojí. Místo položené otázky se ukáže další.“ a pod tím žetony jako na štítcích
   (bronzový 1 obecná, stříbrný 2 navádějící, zlatý 4 velká, pro čtečku obrazovky větou `RULES_PRICES_TEXT`),
   „Velká otázka Co jsi zač? prozradí druh věci a odemkne další otázky.“, „Tip napiš do pole dole, drobný překlep nevadí. Špatný
   tip stojí bod.“, „Méně bodů je lepší, při shodě rozhodne čas. Do 20 bodů XP navíc.“ Ceny a hranice se berou z `TIER_COST`
@@ -260,7 +260,7 @@ Nabídka (`hadej-co.js` `druhyIds`, `hadej-co-nabidka.js`):
 - Když zbude jediný druh a hráč zná okruh, druh je odhalený jako po Co jsi zač? (`nabidka.kindKnown`, krok `step`): hlavička
   ukáže Jsem a druh, otázky druhu přijedou jedna po druhé se zvukem razítka, velké otázky (6 bodů) se odemknou a Co jsi zač?
   zmizí, protože už nic nového neřekne.
-- Okno s pravidly a úvod to zmíní: Levněji ho zúží Jsi město? a podobné.
+- Okno s pravidly to zmíní: Levnější je ptát se třeba Jsi město?
 
 Stupeň a cena: všechny jsou obecné otázky za 1 bod, stejně jako ostatní otázky ano a ne. Cesta k druhu (hráč zná okruh a ptá
 se jen otázkami na druh v pořadí nabídky, test `cesta k druhu` na všech věcech) stojí průměrně 3,0 bodu: místa 1,2 (nejvýš 2),

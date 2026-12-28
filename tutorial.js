@@ -30,7 +30,7 @@
     const HOME = '[data-tab-root="dnes"]';
     const STEPS = [
         { id: 'hello', part: 'start', mode: 'card', tab: 'dnes', owl: 'sova-vitej', title: 'Ahoj, jsem Mudrlant!', text: 'Zahraj si první otázku. Hned po ní dostaneš dárek.', next: 'Hrát', skip: 'Přeskočit' },
-        { id: 'hint', part: 'try', mode: 'tap', owl: 'sova-premysleni', skippable: true, target: ['[data-action="hint"]'], title: 'Nápověda', text: 'Nevíš? Klepni na Nápovědu. Za každou přijdeš o bod.', next: 'Vím to', wait: 'Načítám otázku', waitLong: QUESTION_LOST },
+        { id: 'hint', part: 'try', mode: 'tap', owl: 'sova-premysleni', skippable: true, target: ['[data-action="hint"]'], title: 'Nápověda', text: 'Když nevíš, klepni na Nápovědu. Každá ti ubere bod.', next: 'Vím to', wait: 'Načítám otázku', waitLong: QUESTION_LOST },
         { id: 'choice', part: 'try', mode: 'tap', bare: true, owl: 'sova-premysleni', skippable: true, target: ['[data-action="choice"], #answer-form'], area: 'parent', hit: '[data-action="choice"], #answer-form button[type="submit"]', title: 'Odpověď', text: 'Klepni na odpověď, která je podle tebe správná.', typed: 'Napiš odpověď a potvrď ji.', wait: 'Načítám otázku', waitLong: QUESTION_LOST },
         { id: 'result', part: 'try', mode: 'info', owl: 'sova-radost', target: ['[data-verdict]'], title: 'Výsledek', text: 'Tady vidíš, jak to dopadlo a kolik XP dostáváš.', next: 'Dál', wait: 'Načítám výsledek', waitLong: 'Výsledek se neukázal. Odpověz na otázku, nebo tento krok přeskoč.' },
         { id: 'egg', part: 'start', mode: 'quiet', tab: 'dnes' },
@@ -125,8 +125,9 @@
     const EXTERNAL = '#fact-overlay, #settings-overlay, #dialog-overlay, #photo-zoom, #place-info, #play-chooser, #celebration, #account-welcome, #nest-pruvodce, [data-map-question], body > [aria-modal="true"]';
     const PANEL = 'pointer-events-auto fixed bg-slate-900/70 dark:bg-black/75';
     // Napojení na aplikaci (app.js setup): tab() = zobrazená záložka ('' mimo hlavní obrazovky), goTab(id), play() spustí dnešní otázku
-    // a vrátí, jestli to šlo, canPlay(), egg() vrátí na Dnes a nabídne první vejce, signed(), toast(text)
-    let app = { tab: () => (doc.querySelector(HOME) ? 'dnes' : ''), goTab() {}, play: () => false, canPlay: () => false, egg() {}, signed: () => false, toast() {} };
+    // a vrátí, jestli to šlo, canPlay(), answered() = hráč už odpověděl aspoň na jednu otázku, egg() vrátí na Dnes a nabídne první vejce,
+    // signed(), toast(text), hush() schová právě ukázané oznámení (leželo by přes zvýrazněnou hlavičku)
+    let app = { tab: () => (doc.querySelector(HOME) ? 'dnes' : ''), goTab() {}, play: () => false, canPlay: () => false, answered: () => hasPlayed(root.localStorage), egg() {}, signed: () => false, toast() {}, hush() {} };
     let ui = null;
     let observer = null;
     let state = null;
@@ -302,8 +303,8 @@
             // Uvítání, nabídka a prohlídka: jen na hlavních obrazovkách, záložku kroku si tutoriál otevře sám
             if (!shown) { hide(); return; }
             // Uvítání jen tomu, kdo ještě nehrál: na novém zařízení mezitím mohl přijít postup z účtu (tutoriál končí), nebo hráč
-            // zkušební otázku přece jen dohrál (pokračuje nabídkou prohlídky)
-            if (step.id === 'hello' && hasPlayed(root.localStorage)) { if (state.tried) move(indexOf('offer')); else finish('done'); return; }
+            // zkušební otázku přece jen dohrál (pokračuje vejcem a nabídkou prohlídky)
+            if (step.id === 'hello' && app.answered()) { if (state.tried) afterQuestion(); else finish('done'); return; }
             if (shown !== step.tab) { app.goTab(step.tab); refresh(); return; }
             // Co hráč na záložce Dnes nemá (Hnízdo bez vejce, dohraná Soutěž dne), se do kroků prohlídky nepočítá
             if (step.id === 'badge' && state.painted === null) {
@@ -311,10 +312,9 @@
                 persist();
             }
         } else if (shown && state.graceUntil <= Date.now()) {
-            // Uprostřed zkoušení otázky zase na hlavní obrazovce: po výsledku se jde dál, bez odpovědi se začne znovu od uvítání
-            if (step.id === 'result' && state.painted !== null) { afterQuestion(); return; }
-            if (state.flow === 'first') { move(indexOf('hello')); return; }
-            finish('done');
+            // Uprostřed zkoušení otázky zase na hlavní obrazovce: kdo odpověděl, jde dál, bez odpovědi se začne znovu od uvítání
+            if (state.flow !== 'first' || app.answered()) afterQuestion();
+            else move(indexOf('hello'));
             return;
         }
         const result = plan(steps(), state.index, present);
@@ -339,6 +339,7 @@
             state.painted = state.index;
             state.paintedAt = Date.now();
             state.tapped = -1;
+            app.hush();
             const first = hole && hole.els[0];
             if (first && first.scrollIntoView) first.scrollIntoView({ block: 'nearest', inline: 'nearest' });
         }
