@@ -814,15 +814,15 @@ test('Boss týdne v prohlížeči', { skip: !chromium && 'Playwright není nains
         await tab.click('[data-action="boss-start"]');
         for (let i = 0; i < 3; i++) await answer(tab, true);
         await question(tab);
+        const before = await state(tab);
         for (const [data, text, correct] of [[club, 'Kladno', false], [club, 'třinec', true], [athlete, 'boxer', false], [athlete, 'atlet', true]]) {
             // Zobrazená psaná otázka se v uloženém souboji vymění za zkoušenou a souboj se po obnovení stránky otevře na ní
-            await tab.evaluate((data) => {
-                const saved = JSON.parse(localStorage.getItem('mudrlant.boss'));
-                saved.open.results = saved.open.results.slice(0, 3);
+            await tab.evaluate(([before, data]) => {
+                const saved = structuredClone(before);
                 saved.open.shown = { ...saved.open.shown, slot: 3, at: Date.now(), data: { ...saved.open.shown.data, ...data } };
                 saved.open.plan[3] = { topic: 'sport', q: data.id };
                 localStorage.setItem('mudrlant.boss', JSON.stringify(saved));
-            }, data);
+            }, [before, data]);
             await tab.goto(`${ORIGIN}/`);
             await tab.waitForSelector('#boss-card', { timeout: 30000 });
             await openIntro(tab);

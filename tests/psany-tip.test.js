@@ -16,12 +16,12 @@ const nameQuestion = (item) => ({ type: 'name', accepted: Core.nameAnswers(item)
 test('klub: stačí město nebo přezdívka, když ve stejném sportu nesedí na jiný stejně známý klub', () => {
     const club = (name, text) => Tip.clubMatch(text, find(sport, name), sport);
     for (const [name, ...texts] of [['HC Oceláři Třinec', 'Třinec', 'trinec', 'Oceláři', 'HC Třinec', 'oceláři třinec'], ['FK Třinec', 'Třinec'], ['Rytíři Kladno', 'Kladno', 'Rytíři'],
-        ['HC Kometa Brno', 'Kometa', 'Brno'], ['AC Sparta Praha', 'Sparta', 'Sparta Praha'], ['Boston Bruins', 'Boston', 'Bruins'], ['AS Řím', 'Řím'], ['FC Baník Ostrava', 'Baník', 'Ostrava']]) {
+        ['HC Kometa Brno', 'Kometa', 'Brno'], ['AC Sparta Praha', 'Sparta', 'Sparta Praha'], ['Boston Bruins', 'Boston', 'Bruins'], ['AS Řím', 'Řím'], ['FC Baník Ostrava', 'Baník', 'Ostrava'], ['Los Angeles Kings', 'Kings', 'Los Angeles'], ['New York Rangers', 'New York', 'Rangers']]) {
         for (const text of texts) assert.ok(club(name, text), `${text} u ${name}`);
     }
     // Obecné slovo, město více stejně známých klubů, přídavné jméno a jiný klub ne
     for (const [name, text] of [['Manchester United FC', 'Manchester'], ['Manchester United FC', 'United'], ['Real Madrid CF', 'Madrid'], ['Real Madrid CF', 'Real'], ['AC Sparta Praha', 'Praha'],
-        ['AC Sparta Praha', 'Spartak'], ['Bílí Tygři Liberec', 'Bílí'], ['HC Oceláři Třinec', 'Kladno'], ['HC Oceláři Třinec', 'hokej'], ['HC Oceláři Třinec', 'HC'], ['Queens Park Rangers FC', 'Rangers']]) {
+        ['AC Sparta Praha', 'Spartak'], ['Bílí Tygři Liberec', 'Bílí'], ['HC Oceláři Třinec', 'Kladno'], ['HC Oceláři Třinec', 'hokej'], ['HC Oceláři Třinec', 'HC'], ['New York Islanders', 'New York'], ['Queens Park Rangers FC', 'Rangers']]) {
         assert.ok(!club(name, text), `${text} u ${name}`);
     }
     assert.ok(!Tip.clubMatch('Pelé', find(sport, 'Pelé'), sport), 'jen kluby');

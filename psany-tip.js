@@ -55,7 +55,10 @@
         const others = items.filter(other => other.c === 'kluby' && other.q !== item.q && other.f && other.f.sport === item.f.sport);
         // Přesné slovo jiného klubu není překlep (Spartak u Sparty)
         if (given.some(word => !own.includes(word) && others.some(other => clubWords(other.n).includes(word)))) return false;
-        const rivals = others.filter(other => (whole ? clubWords(other.n).length === own.length && inClub(given, clubWords(other.n)) : inClub(given, clubWords(other.n))));
+        // Přesně napsané slovo (Kings) není překlep jména jiného klubu (Red Wings)
+        const exact = (words) => given.every(word => words.some(other => other === word || answerWordKey(other) === answerWordKey(word)));
+        const rival = exact(own) ? exact : (words) => inClub(given, words);
+        const rivals = others.filter(other => rival(clubWords(other.n)) && (!whole || clubWords(other.n).length === own.length));
         return !rivals.length || (item.k === 1 && !rivals.some(other => other.k === 1));
     };
 
