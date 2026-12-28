@@ -293,7 +293,7 @@ Brnění = *Jana z Arku; *Don Quijote; +Jan Žižka; +William Wallace
 Červená bunda = *Michael Jackson {klip Thriller}; James Dean {Rebel bez příčiny}
 
 ## role
-Thor = *Chris Hemsworth:Thór; Tom Hiddleston:Loki; Anthony Hopkins:Ódin
+Thor = Chris Hemsworth:Thór; Tom Hiddleston:Loki; Anthony Hopkins:Ódin
 Souboj Titánů = Liam Neeson:Zeus; Ralph Fiennes:Hádés; Sam Worthington:Perseus
 Percy Jackson: Zloděj blesku = Uma Thurmanová:Medúsa; Pierce Brosnan:Cheirón
 Král Artuš@film = Clive Owen:Král Artuš@postava; Keira Knightleyová:Guinevra

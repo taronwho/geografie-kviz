@@ -126,6 +126,8 @@ type('serialpostava', { l: 'serial', r: 'postava', domain: 'film', fwd: a => `Kt
 type('predloha', { l: 'osoba', r: 'film', domain: 'literatura', hard: 0.25, fwd: a => `Který film vznikl podle ${a.sex === 'f' ? 'knihy, kterou napsala' : 'knihy, kterou napsal'} ${a.name}?`, rev: b => `Kdo napsal předlohu filmu ${b.name}?`, why: (a, b) => `Film ${b.name}${b.year ? ` z roku ${b.year}` : ''} vznikl podle předlohy, kterou ${a.v('napsal')} ${a.name}.` });
 type('dej', { l: '?mesto', r: '?kniha', domain: 'literatura', fwd: a => `Který příběh se odehrává ${a.in}?`, rev: b => `Kde se odehrává ${b.kind === 'film' ? 'film' : b.kind === 'skladba' ? 'opera' : b.kind === 'serial' ? 'seriál' : 'příběh'} ${b.name}?`, why: (a, b) => `${b.kind === 'film' ? 'Film' : b.kind === 'skladba' ? 'Opera' : b.kind === 'serial' ? 'Seriál' : 'Příběh'} ${b.name} se odehrává ${a.in}.` });
 type('cena', { l: 'cena', r: 'osoba', domain: 'historie', fwd: a => `Kdo získal ${a.accusative}?`, rev: b => `Které ocenění ${b.v('získal')} ${b.name}?`, why: (a, b) => `${b.name} ${b.v('získal')} ${a.accusative}.` });
+// Zajímavost u jména (nemoc, zvíře, kus oblečení, sloh) může být snadná, ale neříká, že obor toho jména zná každý
+const SIDE_FACTS = new Set(['smer', 'smerhudby', 'smerliteratury', 'motiv', 'nemocosoba', 'pribehvedy', 'odev', 'mazlicek', 'prezdivka']);
 // Rozcestníky odvozené z dat témat (obor, století, desetiletí): jen u jmen, která už v ruční síti jsou
 type('obor', { l: 'obor', r: 'osoba', domain: 'obor', hub: true, fwd: a => `Kdo se proslavil v oboru ${a.mid}?`, rev: b => `Ve kterém oboru se ${b.v('proslavil')} ${b.name}?`, why: (a, b) => `${who(b)} se ${b.v('proslavil')} v oboru ${a.mid}.` });
 type('stoleti', { l: 'stoleti', loose: true, r: 'osoba', domain: 'historie', hub: true, hard: 0.25, fwd: a => `Kdo žil ${a.when}?`, rev: b => `Ve kterém století ${b.v('žil')} ${b.name}?`, why: (a, b) => `${b.name} ${b.v('žil')} v letech ${b.bornText || b.born} až ${b.died}.` });
@@ -605,7 +607,7 @@ export const buildNet = ({ rows, forms } = readNet(), data = loadData()) => {
         const field = own || [...fields][0];
         for (const extra of String((forms.obortaky || {})[node.key] || '').split(', ')) if (extra) fields.add(extra);
         if (!OBORY.has(field)) continue;
-        addEdge('obor', makeNode(field, 'obor', false), node, { cz: node.cz, mark: edges.some(edge => (edge.a === node || edge.b === node) && edge.level === 1 && !edge.truth) ? '*' : '', note: '', at: 'data' }, { derived: true });
+        addEdge('obor', makeNode(field, 'obor', false), node, { cz: node.cz, mark: edges.some(edge => (edge.a === node || edge.b === node) && edge.level === 1 && !edge.truth && !SIDE_FACTS.has(edge.type)) ? '*' : '', note: '', at: 'data' }, { derived: true });
     }
     // Století: celý život v jednom století. Desetiletí: rok vzniku filmu a skupiny z dat
     for (const node of [...nodes.values()]) {

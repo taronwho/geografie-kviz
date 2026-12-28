@@ -372,7 +372,6 @@ Korýši = korýše
 Hlodavci = hlodavce
 Šelmy = šelmy
 ## nazvy
-Chemička Unipetrol = Unipetrol
 Sloup Nejsvětější Trojice = Sloup Nejsvětější Trojice na seznamu UNESCO
 David@dilo = Michelangelův David
 Pieta = Michelangelova Pieta

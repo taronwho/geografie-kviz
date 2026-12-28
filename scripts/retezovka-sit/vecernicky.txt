@@ -19,7 +19,7 @@ Peyo = *Šmoulové@serial
 ## ceskyhlas
 Josef Dvořák = *Bob a Bobek@serial; *Maxipes Fík@serial
 Jiřina Bohdalová = *Křemílek a Vochomůrka; *Rákosníček; *Štaflík a Špagetka
-Karel Höger = *O loupežníku Rumcajsovi
+Karel Höger = O loupežníku Rumcajsovi
 Petr Nárožný = *Mach a Šebestová@serial
 Jiří Lábus = *Marge Simpsonová; *Sid; +Rumburak
 Martin Dejdar = *Bart Simpson
