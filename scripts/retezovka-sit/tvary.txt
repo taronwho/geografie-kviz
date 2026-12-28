@@ -1042,6 +1042,7 @@ Manželé, oba nájemní vrazi = příběh
 Nevěra, která končí pod vlakem = příběh
 Kníže, který nabodával nepřátele = příběh
 ## nekoren
+santa = sane; sani
 sverak = svet; sveta; svete
 mark = martan
 carl = carmina
