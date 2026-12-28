@@ -330,11 +330,11 @@ link('svatekzeme', 'zeme', '?pojem', 'mytologie', a => `Který svátek, slavnost
 link('nadilka', 'zeme', '?postava', 'mytologie', a => `Kdo podle tradice nosí zimní nadílku ${a.in}?`, b => `Ve které zemi podle tradice nosí zimní nadílku ${b.name}?`, (a, b) => `${b.name} podle tradice nosí nadílku ${a.in}.`);
 const drawn = (node) => (node.kind === 'postava' ? `výtvarnou podobu postav${node.sex === 'p' ? ', které se jmenují' : 'y, která se jmenuje'} ${node.name}` : node.kind === 'serial' ? `výtvarnou podobu seriálu ${node.name}` : `ilustrace ke knize ${node.name}`);
 link('ilustrace', 'osoba', '?kniha', 'umeni', (a, b) => (b.kind === 'postava' ? `Které postavě ${a.v('vytvořil')} výtvarnou podobu ${a.name}?` : b.kind === 'serial' ? `Kterému seriálu ${a.v('vytvořil')} výtvarnou podobu ${a.name}?` : `Kterou knihu ${a.v('ilustroval')} ${a.name}?`),
-    b => `Kdo vytvořil ${drawn(b)}?`, (a, b) => `${a.name}: ${drawn(b)}.`);
+    b => `Kdo vytvořil ${drawn(b)}?`, (a, b) => `${a.name} ${a.v('vytvořil')} ${drawn(b)}.`);
 link('ceskyhlas', 'osoba', '?serial', 'film', (a, b) => (b.kind === 'serial' ? `Který seriál ${a.v('vyprávěl')} ${a.name}?` : `Komu ${a.v('propůjčil')} český hlas ${a.name}?`),
     b => (b.kind === 'serial' ? `Čí hlas vypráví seriál ${b.name}?` : `Čí český hlas patří ke jménu ${b.name}?`), (a, b) => (b.kind === 'serial' ? `Seriál ${b.name} ${a.v('vyprávěl')} ${a.name}.` : `${b.name}: český hlas ${a.v('propůjčil')} ${a.name}.`));
 link('pribehvedy', '?osoba', '?pojem', 'veda', a => `Co patří ke slavnému příběhu nebo pokusu, který proslavil jméno ${a.name}?`, b => `Ke kterému jménu z dějin vědy patří ${b.mid}?`, (a, b) => `Ke jménu ${a.name} patří ${b.mid}.`);
-link('nadile', 'dilo', '?postava', 'umeni', a => `Kdo je hlavní postavou díla ${a.name}?`, b => `Které výtvarné dílo zobrazuje postavu nebo osobnost jménem ${b.name}?`, (a, b) => `Dílo ${a.name}: zobrazuje jméno ${b.name}.`);
+link('nadile', 'dilo', '?postava', 'umeni', a => `Kdo je na výtvarném díle ${a.name}?`, b => `Na kterém výtvarném díle je ${b.name}?`, (a, b) => `Na díle ${a.name} je ${b.name}.`);
 link('dilozvire', 'dilo', '?zvire', 'umeni', a => `Které zvíře je na díle ${a.name}?`, b => `Na kterém výtvarném díle je ${b.mid}?`, (a, b) => `Na díle ${a.name} je ${b.mid}.`);
 link('stroj', '?postava', '?vyrobek', 'technika', a => `Který dopravní prostředek patří ke jménu ${a.name}?`, b => `Ke kterému jménu patří dopravní prostředek ${b.mid}?`, (a, b) => `Ke jménu ${a.name} patří ${b.mid}.`);
 link('mazlicek', '?osoba', '?zvire', 'priroda', a => `Které zvíře patří k životu nebo dílu, které proslavilo jméno ${a.name}?`, b => `Ke kterému slavnému jménu patří ${b.mid}?`, (a, b) => `Ke jménu ${a.name} patří ${b.mid}.`);
@@ -348,7 +348,10 @@ link('nemoc', 'pojem', 'pojem', 'veda', a => `Která nemoc nebo potíž patří 
 link('nemocosoba', 'pojem', '?osoba', 'historie', a => `Ke kterému jménu patří nemoc nebo postižení ${q(a.mid)}?`, b => `Která nemoc nebo postižení je spojené se jménem ${b.name}?`, (a, b) => `${b.name}: ${a.mid}.`);
 link('prenasec', '?zvire', 'pojem', 'veda', a => `Kterou nemoc může přenést nebo šířit ${a.mid}?`, b => `Které zvíře může přenést nebo šířit nemoc ${q(b.mid)}?`, (a, b) => `${b.name}: nemoc, kterou může přenést nebo šířit ${a.mid}.`);
 link('pojemveda', '?pojem', 'popis', 'veda', a => `Co platí o pojmu ${q(a.mid)}?`, b => `O kterém pojmu platí ${q(b.name)}?`, (a, b) => `${a.name}: ${lowerPhrase(b.name)}.`);
-link('vitr', 'zeme', 'pojem', 'veda', a => `Který vítr, bouře nebo déšť patří ${a.to}?`, b => `Ke které zemi patří ${b.mid}?`, (a, b) => `${b.name} patří ${a.to}.`);
+link('vitr', 'zeme', 'pojem', 'veda', a => `Který vítr nebo jev v ovzduší patří ${a.to}?`, b => `Ke které zemi patří ${b.mid}?`, (a, b) => `${b.name} patří ${a.to}.`);
+link('slozeni', '?material', 'prvek', 'veda', a => `Který prvek je důležitou součástí: ${a.mid}?`, b => `Co z toho v sobě nese důležitý prvek ${b.mid}?`, (a, b) => `${a.name}: důležitou součástí je ${b.mid}.`);
+link('organizace', '?pojem', '?osoba', 'historie', a => `Které jméno patří k organizaci ${a.name}?`, b => `Ke které organizaci patří ${b.name}?`, (a, b) => `${b.name} patří k organizaci ${a.name}.`);
+link('mytrostlina', '?postava', '?rostlina', 'mytologie', a => `Která rostlina nebo plod patří v mýtech, legendách nebo bibli ke jménu ${a.name}?`, b => `Ke kterému jménu z mýtů a legend patří ${b.mid}?`, (a, b) => `Ke jménu ${a.name} patří ${b.mid}.`);
 link('souhvezdi', 'pojem', '?teleso', 'veda', a => `Která hvězda nebo hvězdokupa patří do souhvězdí ${a.name}?`, b => `Do kterého souhvězdí patří ${b.name}?`, (a, b) => `${b.name} patří do souhvězdí ${a.name}.`, { hard: 0.25 });
 link('znameni', 'pojem', 'mesicroku', 'mytologie', a => `Ve kterém měsíci začíná znamení zvěrokruhu ${a.name}?`, b => `Které znamení zvěrokruhu začíná v měsíci ${b.mid}?`, (a, b) => `Znamení ${a.name} začíná v měsíci ${b.mid}.`);
 link('zivel', 'pojem', 'pojem', 'mytologie', a => `Které znamení zvěrokruhu patří k živlu ${a.mid}?`, null, (a, b) => `Znamení ${b.name} patří k živlu ${a.mid}.`, { noRev: true });
@@ -359,7 +362,7 @@ link('rcenitelo', '?pojem', 'popis', 'literatura', a => `Do kterého rčení dop
 link('prirovnani', '?zvire', 'popis', 'literatura', a => `Které přirovnání končí slovem ${a.mid}?`, b => `Jak pokračuje přirovnání ${q(b.name)}?`, (a, b) => `${b.name} ${a.mid}.`);
 link('hlaska', '?film', 'popis', 'film', a => `Která věta zazní ve filmu ${a.name}?`, b => `Ve kterém filmu zazní věta ${q(b.name)}?`, (a, b) => `Věta ${q(b.name)} zazní ve filmu ${a.name}${a.year ? ` z roku ${a.year}` : ''}.`);
 link('veta', '?kniha', 'popis', 'literatura', a => `Která věta patří do díla ${a.name}?`, b => `Ze kterého díla pochází věta ${q(b.name)}?`, (a, b) => `Věta ${q(b.name)} pochází z díla ${a.name}.`);
-link('zkratka', '?pojem', 'popis', 'technika', a => `Co znamená zkratka ${a.name}?`, b => `Která zkratka znamená ${q(lowerPhrase(b.name))}?`, (a, b) => `${a.name}: ${lowerPhrase(b.name)}.`);
+link('zkratka', '?pojem', 'popis', 'technika', a => `Co se skrývá za zkratkou ${a.name}?`, b => `Která zkratka patří k heslu ${q(b.name)}?`, (a, b) => `${a.name}: ${lowerPhrase(b.name)}.`);
 link('sidlo', 'mesto', '?pojem', 'historie', a => `Která organizace nebo instituce sídlí ${a.in}?`, b => `Ve kterém městě sídlí ${b.name}?`, (a, b) => `${b.name} sídlí ${a.in}.`);
 link('hantec', 'pojem', 'pojem', 'literatura', a => `Co znamená v brněnském hantecu slovo ${q(a.mid)}?`, b => `Které slovo znamená v brněnském hantecu ${q(b.mid)}?`, (a, b) => `V brněnském hantecu znamená ${q(a.mid)} totéž co ${q(b.mid)}.`);
 link('prezdivka', '?osoba', 'pojem', 'historie', a => `Která přezdívka nebo přídomek patří ke jménu ${a.name}?`, b => `Ke kterému jménu patří přezdívka nebo přídomek ${q(b.name)}?`, (a, b) => `${a.name}: přezdívka nebo přídomek ${q(b.name)}.`);
@@ -383,24 +386,24 @@ link('motiv', 'osoba', 'popis', 'umeni', a => `Co je typické pro výtvarné jm�
 link('divadlo', '?misto', '?osoba', 'umeni', a => `Které jméno patří k divadlu ${a.name}?`, b => `Ke kterému divadlu patří ${b.name}?`, (a, b) => `${b.name} patří k divadlu ${a.name}.`);
 link('odev', 'pojem', '?osoba', 'umeni', a => `Ke kterému jménu patří ${a.mid}?`, b => `Který kousek oblečení nebo doplněk patří ke jménu ${b.name}?`, (a, b) => `Ke jménu ${b.name} patří ${a.mid}.`);
 link('mytzvire', '?postava', '?zvire', 'mytologie', a => `Které zvíře patří v příbězích ke jménu ${a.name}?`, b => `Ke kterému jménu z mýtů a legend patří ${b.mid}?`, (a, b) => `Ke jménu ${a.name} patří ${b.mid}.`);
-link('mytvec', '?postava', 'pojem', 'mytologie', a => `Který předmět nebo zbraň patří v mýtech a legendách ke jménu ${a.name}?`, b => `Ke kterému jménu z mýtů a legend patří ${b.mid}?`, (a, b) => `Ke jménu ${a.name} patří ${b.mid}.`);
-link('mytrodic', '?postava', '?postava', 'mytologie', a => `Kdo je v mýtech a legendách potomek postavy jménem ${a.name}?`, b => `Kdo je v mýtech a legendách ${b.sex === 'f' ? 'otec nebo matka dcery' : 'otec nebo matka syna'} jménem ${b.name}?`, (a, b) => `${a.name} je v mýtech a legendách rodič, ${b.name} potomek.`);
+link('mytvec', '?postava', 'pojem', 'mytologie', a => `Který předmět nebo zbraň patří v mýtech, legendách nebo bibli ke jménu ${a.name}?`, b => `Ke kterému jménu z mýtů a legend patří ${b.mid}?`, (a, b) => `Ke jménu ${a.name} patří ${b.mid}.`);
+link('mytrodic', '?postava', '?postava', 'mytologie', a => `Kdo je v mýtech, legendách nebo bibli potomek postavy jménem ${a.name}?`, b => `Kdo je v mýtech, legendách nebo bibli ${b.sex === 'f' ? 'otec nebo matka dcery' : 'otec nebo matka syna'} jménem ${b.name}?`, (a, b) => `${a.name} je v mýtech, legendách nebo bibli rodič, ${b.name} potomek.`);
 link('rostlinaskupina', 'pojem', '?rostlina', 'priroda', a => `Co patří mezi ${a.acc}?`, b => `Mezi co patří ${b.mid}?`, (a, b) => `${b.name} patří mezi ${a.acc}.`, { hub: true });
 link('rostlinapuvod', 'kontinent', '?rostlina', 'priroda', a => `Která rostlina má původ ${a.in}?`, b => `Ze které části světa pochází ${b.mid}?`, (a, b) => `${b.name}: původ ${a.in}.`);
 link('celed', 'pojem', '?zvire', 'priroda', a => `Které zvíře patří mezi ${a.acc}?`, b => `Mezi které živočichy patří ${b.mid}?`, (a, b) => `${b.name} patří mezi ${a.acc}.`, { hub: true });
-link('hlas', '?zvire', 'pojem', 'priroda', a => `Který zvuk patří ke zvířeti ${a.mid}?`, b => `Ke kterému zvířeti patří ${b.mid}?`, (a, b) => `${b.name}: zvuk, který patří ke zvířeti ${a.mid}.`);
+link('hlas', '?zvire', 'pojem', 'priroda', a => `Který zvuk vydává ${a.mid}?`, b => `Které zvíře vydává zvuk jménem ${q(b.mid)}?`, (a, b) => `${b.name}: zvuk, který vydává ${a.mid}.`);
 link('samec', '?zvire', 'pojem', 'priroda', a => `Které jméno pro samce nebo samici patří ke zvířeti ${a.mid}?`, b => `Ke kterému zvířeti patří samec nebo samice jménem ${b.mid}?`, (a, b) => `${b.name}: samec nebo samice zvířete ${a.mid}.`);
 link('mestovyrobek', 'mesto', '?pojem', 'technika', a => `Který výrobek nebo řemeslo patří k městu ${a.name}?`, b => `Které město proslavila výroba: ${b.mid}?`, (a, b) => `${b.name}: výroba, která patří k městu ${a.name}.`);
-link('vzorec', 'pojem', 'pojem', 'veda', a => `Jaký chemický vzorec má ${a.mid}?`, b => `Která látka má chemický vzorec ${b.name}?`, (a, b) => `${a.name} má chemický vzorec ${b.name}.`);
+link('vzorec', '?material', 'pojem', 'veda', a => `Jaký chemický vzorec má ${a.mid}?`, b => `Která látka má chemický vzorec ${b.name}?`, (a, b) => `${a.name}: chemický vzorec ${b.name}.`);
 link('original', 'film', 'pojem', 'film', a => `Jak se v originále jmenuje film ${a.name}?`, b => `Který film se v originále jmenuje ${b.name}?`, (a, b) => `Film ${a.name}${a.year ? ` z roku ${a.year}` : ''} se v originále jmenuje ${b.name}.`);
 export const TYPES = T;
 const ALIAS_TYPES = { animak: 'filmpostava', bond: 'role' };
 
 // --- Čtení souborů ---
 const strip = (text) => text.replace(/\{[^}]*\}/g, '').trim();
-export // Tyto soubory se čtou až po ostatních: jen přidávají vazby k věcem, které už jinde jsou
-const LAST = ['mosty.txt', 'napovedy.txt'];
-const readNet = (dir = DIR) => {
+// Tyto soubory se čtou až po ostatních: hlavně přidávají vazby k věcem, které už jinde jsou
+const LAST = ['povolani', 'zvyky', 'vecernicky', 'cisla', 'zdravi', 'obloha', 'smery', 'bohove', 'rostliny', 'zvirata', 'kuchyne', 'znacky', 'realie', 'slovicka', 'mosty', 'napovedy'].map(name => `${name}.txt`);
+export const readNet = (dir = DIR) => {
     const forms = {};
     const rows = [];
     for (const file of fs.readdirSync(dir).filter(name => name.endsWith('.txt')).sort((a, b) => LAST.indexOf(a) - LAST.indexOf(b) || (a < b ? -1 : 1))) {

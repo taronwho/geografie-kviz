@@ -1,5 +1,12 @@
 // Tvary jmen, zobrazované názvy a rody. Nejsou to vazby.
 ## mista
+Štrasburk = ve Štrasburku
+Lyon = v Lyonu
+Curych = v Curychu
+Lausanne = v Lausanne
+Frankfurt nad Mohanem = ve Frankfurtu nad Mohanem
+Houston = v Houstonu
+Tel Aviv = v Tel Avivu
 Pařížská Invalidovna = v pařížské Invalidovně
 Katedrála svatého Víta v Praze = v katedrále svatého Víta v Praze
 Hřbitov na Vyšehradě = na vyšehradském hřbitově
@@ -288,6 +295,8 @@ Lamanšský průliv = Lamanšského průlivu
 Kalifornský záliv = Kalifornského zálivu
 Labe = Labe
 ## barvy
+Oranžová = oranžový
+Bílá = bílý
 Zelená = zelený
 Červená = červený
 Modrá = modrý
