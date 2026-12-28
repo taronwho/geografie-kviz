@@ -205,7 +205,8 @@ test('Duel tažením: listování rukou, klepnutí jako druhá cesta, výběr c�
     // Klepnutí dál vybírá a tlačítko hraje
     const c = await g.card('kalous');
     await tab.touchscreen.tap(c.x, c.y);
-    assert.equal(await tab.$eval('.du-h.du-sel', el => Number(el.dataset.u)), await g.u('ruka', 'kalous'));
+    // Klepnutí (událost click) prohlížeč pošle až po zvednutí prstu, na vytíženém stroji o chvíli později
+    await tab.waitForFunction(u => { const el = document.querySelector('.du-h.du-sel'); return el && Number(el.dataset.u) === u; }, await g.u('ruka', 'kalous'), { timeout: 5000 });
     await tab.click('[data-duel-act="use"]');
     let st = await g.calm();
     assert.deepEqual(ids(st.p[0].board), ['kachna', 'labut', 'kalous']);
