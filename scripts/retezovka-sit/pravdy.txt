@@ -769,7 +769,7 @@ Geologie = +Zemětřesení; +Zkameněliny a dinosauři
 ## zaklad
 Mouka = +Kulajda
 ## material
-Měď = +Malá mořská víla (socha)
+Měď = +Malá mořská víla (socha)@socha
 ## leta
 2000 = +Mission: Impossible; +Jurský park
 2010 = +Mission: Impossible

@@ -266,7 +266,9 @@ test('SQL a server: hra dvou lidí', { skip: !L.available && 'PostgreSQL není d
         let state = g.s[0];
         for (let sec = 0; sec < 400 && !state.zprava.over; sec += 3) {
             db.clock.t += 3000;
-            const mv = state.zprava.view.cur === 0 ? L.nextMove(state.zprava, sec) : null;
+            // Vlastní tah jen odpoví a skončí: s útoky občas vyhrál poražením hrdiny dřív, než soupeři došel čas
+            const { cur, phase } = state.zprava.view;
+            const mv = cur !== 0 ? null : ['topic', 'question'].includes(phase) ? L.nextMove(state.zprava, sec) : [{ type: 'end' }];
             state = mv ? await tah(A, g.game, state.ver, mv) : await post(A, { co: 'hra', hra: g.game });
             assert.ok(state.ok, JSON.stringify(state.chyba));
         }

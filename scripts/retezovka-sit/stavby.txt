@@ -1,6 +1,6 @@
 // Stavby, hrady a mosty
 ## stavbamesto
-Paříž = *Eiffelova věž; *Louvre; *Vítězný oblouk (Paříž); *Bazilika Sacré-Cœur; *Moulin Rouge; Centre Georges Pompidou; Muzeum Orsay; Elysejský palác; Pantheon (Paříž); +La Grande Arche; Tour Montparnasse; Avenue des Champs-Élysées
+Paříž = *Eiffelova věž; *Louvre; *Vítězný oblouk (Paříž); *Bazilika Sacré-Cœur; *Moulin Rouge@misto; Centre Georges Pompidou; Muzeum Orsay; Elysejský palác; Pantheon (Paříž); +La Grande Arche; Tour Montparnasse; Avenue des Champs-Élysées
 Londýn = *Big Ben; *Tower Bridge; *Tower; *Buckinghamský palác; *Westminsterské opatství; *Londýnské oko; Katedrála svatého Pavla; The Shard; Britské muzeum; Trafalgarské náměstí; Royal Albert Hall; Millennium Bridge; Harrods; Divadlo Globe
 Řím = *Koloseum; *Fontána di Trevi; *Španělské schody; Forum Romanum; Pantheon; Andělský hrad; Caracallovy lázně; Circus Maximus; Vila Borghese
 Vatikán = *Bazilika svatého Petra; *Sixtinská kaple; Vatikánská muzea; Apoštolský palác

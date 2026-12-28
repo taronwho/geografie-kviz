@@ -1,0 +1,123 @@
+// Věda, obloha a počasí
+
+## pribehvedy
+Archimédés = *Vana {podle pověsti z ní vyskočil s výkřikem Heuréka}
+Ivan Petrovič Pavlov = *Pes domácí {zkoumal na něm podmíněný reflex}
+Erwin Schrödinger = *Kocour domácí {v jeho myšlenkovém pokusu je živá i mrtvá zároveň}
+Benjamin Franklin = *Papírový drak {zkoumal s ním blesky}; +Hrom a blesk@pojem
+Prokop Diviš = *Hrom a blesk@pojem {sestrojil bleskosvod}
+Galileo Galilei = *Šikmá věž v Pise {podle pověsti z ní pouštěl koule}; *Dalekohled@pojem {uviděl jím měsíce Jupiteru}; +Kyvadlo; +Slunce@teleso; +Teploměr
+Mikuláš Koperník = *Slunce@teleso {postavil ho do středu soustavy}
+Alexander Fleming = *Plíseň {objevil díky ní penicilin}
+Charles Darwin = *Želva sloní {poznal ji na Galapágách}; +Pěnkava obecná@zvire; +Holub domácí
+Konrad Lorenz = *Husa velká@zvire {housata ho následovala jako rodiče}; +Pes domácí
+Gregor Johann Mendel = *Hrách setý@rostlina {křížil ho v klášterní zahradě}
+Edward Jenner = *Kráva {očkoval kravskými neštovicemi}
+Louis Pasteur = *Vzteklina {zavedl proti ní očkování}
+Robert Koch = *Tuberkulóza {objevil bakterii, která ji působí}
+Pythagoras = *Trojúhelník
+Bratři Montgolfierové = Ovce domácí {letěla v jejich balonu s kachnou a kohoutem}
+Otto Wichterle = *Stavebnice Merkur {sestavil z ní stroj na kontaktní čočky}
+Stephen Hawking = *Černá díra
+Wilhelm Conrad Röntgen = *Ruka@pojem {prosvítil ruku své ženy}
+Jan Janský = *Krev@pojem {popsal čtyři krevní skupiny}
+Karl Landsteiner = Krev@pojem {objevil krevní skupiny}
+Johannes Gutenberg = *Bible@pojem {vytiskl ji pohyblivými literami}
+Percy Spencer = *Čokoláda@jidlo {roztekla se mu v kapse u radaru}
+Nikola Tesla = Holub domácí {krmil je v New Yorku}; +Hrom a blesk@pojem
+James Watt = *Čajník {podle pověsti v něm pozoroval sílu páry}
+Jaroslav Heyrovský = *Rtuť@prvek
+Evangelista Torricelli = Rtuť@prvek
+Antonín Holý = *HIV a AIDS {jeho látky jsou základem léků}
+Alan Turing = Jablko@pojem {nakousnuté se našlo u jeho postele}; +Trojúhelník
+Sigmund Freud = *Pohovka {pacienti na ní vyprávěli své sny}
+Jan Evangelista Purkyně = *Otisky prstů@pojem {roztřídil jejich vzory}
+Marie Curie-Skłodowska = *Uraninit {získala z jáchymovské rudy radium}
+Pierre Curie = Uraninit
+Léon Foucault = *Kyvadlo {ukázal s ním otáčení Země}
+Anders Celsius = *Teploměr; +Rtuť@prvek
+
+## planetabuh
+Zeus = *Jupiter@teleso
+Arés = *Mars@teleso
+Afrodíté = *Venuše@teleso
+Hermés = Merkur@teleso
+Kronos = Saturn@teleso
+Poseidón = *Neptun@teleso
+Hádés = Pluto@teleso
+
+## slozeni
+Diamant = *Uhlík
+Grafit = Uhlík
+Ropa = *Uhlík; Vodík; +Síra; +Kyslík; +Dusík
+Galenit = !Olovo; +Síra
+Hematit = Železo; +Kyslík
+Magnetit = Železo; +Kyslík
+Pyrit = Železo; Síra
+Sádrovec = Vápník; +Síra; +Kyslík; +Vodík
+Mramor = Vápník; +Uhlík; +Kyslík
+Křída = Vápník; +Uhlík; +Kyslík
+Perla = Vápník; +Uhlík; +Kyslík
+Korund = !Hliník; +Kyslík
+Ocel@material = *Železo; Uhlík
+Bronz = *Měď; Cín
+Mosaz = Měď; Zinek
+Amalgám = Rtuť; +Cín; +Měď; +Zinek
+Malachit = Měď; +Uhlík; +Kyslík; +Vodík
+Voda@pojem = *Vodík; *Kyslík
+Vzduch = *Dusík; *Kyslík; +Uhlík; +Vodík
+Střelný prach = Síra; +Uhlík; +Dusík; +Kyslík; +Vodík
+Metan = Uhlík; Vodík
+Čpavek = Dusík; +Vodík
+Ozon = Kyslík
+
+## vzorec
+Voda@pojem = *H₂O
+Kuchyňská sůl@popis = *NaCl
+Křemen = SiO₂
+Vápenec = CaCO₃
+Kyselina chlorovodíková = *HCl
+Alkohol = C₂H₅OH
+Metan = CH₄
+Čpavek = NH₃
+Ozon = O₃
+Oxid uhličitý = *CO₂
+Kyselina sírová = *H₂SO₄
+
+## znameni
+Beran = *Březen
+Býk@pojem = *Duben
+Blíženci = Květen
+Rak@pojem = *Červen
+Lev@pojem = *Červenec
+Panna = *Srpen
+Váhy = Září
+Štír@pojem = Říjen
+Střelec = Listopad
+Kozoroh = *Prosinec
+Vodnář = Leden
+
+## zivel
+Oheň@pojem = *Beran; Lev@pojem; *Střelec
+Vzduch = *Blíženci; Váhy
+Voda@pojem = *Rak@pojem; Štír@pojem
+
+## souhvezdi
+Malý medvěd = *Polárka
+Velký pes = *Sirius
+Orion@pojem = *Betelgeuze
+Býk@pojem = Plejády; !Aldebaran
+Lev@pojem = !Regulus
+Štír@pojem = !Antares
+Blíženci = !Castor a Pollux
+Lyra@pojem = Vega
+
+## vitr
+Chorvatsko = *Bóra; +Široko; +Tornádo; +Mistrál
+Francie = *Mistrál; +Tornádo; +Široko; +Föhn
+Indie = *Monzun; +Tornádo; +Tajfun
+Japonsko = *Tajfun; +Monzun; +Tornádo; +Polární záře
+Spojené státy americké = *Tornádo; +Polární záře; +Monzun; +Tajfun
+Itálie = Široko; +Bóra; +Föhn; +Mistrál; +Tornádo
+Norsko = *Polární záře
+Rakousko = Föhn; +Tornádo
