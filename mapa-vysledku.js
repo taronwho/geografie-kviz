@@ -9,13 +9,16 @@
 })(typeof self !== 'undefined' ? self : this, (core) => {
     'use strict';
 
-    const { decodeNumbers } = core;
+    const { decodeNumbers, distanceKm } = core;
 
+    // Místo na pobřeží nebo na hranici: tak daleko může být stát, ke kterému ještě patří (obrysy jsou zjednodušené)
+    const NEAR_KM = 15, BORDER_KM = 30;
     const DEFAULT_ZOOM = 5, MIN_ZOOM = 2, MAX_ZOOM = 8;
     // Od tohohle přiblížení se kreslí podrobné dílky, pod ním přehled světa
     const DETAIL_ZOOM = 6;
     // Svět přehledu a podrobností v jednotkách (2^n); jeden dílek má počátek ve svém levém horním rohu
-    const OVERVIEW_BITS = 14, DETAIL_BITS = 17;
+    // a obrysy pro hledání místa jménu mají hrubší krok 1/2^12 světa
+    const OVERVIEW_BITS = 14, DETAIL_BITS = 17, AREA_BITS = 12;
     const TILE_SIZE = 256, MAX_LAT = 85.05112878;
     const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
@@ -41,10 +44,10 @@
 
     // --- Data ---
 
-    const decodePath = (text) => {
+    const decodePath = (text, step = 1) => {
         const numbers = decodeNumbers(text);
         let x = 0, y = 0;
-        for (let i = 0; i < numbers.length; i += 2) { x += numbers[i]; y += numbers[i + 1]; numbers[i] = x; numbers[i + 1] = y; }
+        for (let i = 0; i < numbers.length; i += 2) { x += numbers[i] * step; y += numbers[i + 1] * step; numbers[i] = x; numbers[i + 1] = y; }
         return Int32Array.from(numbers);
     };
     const withBox = (item, paths) => {
@@ -58,20 +61,21 @@
         item.x0 = x0; item.y0 = y0; item.x1 = x1; item.y1 = y1;
         return item;
     };
-    const shapes = (list, kind) => (list || []).map(entry => { const paths = (Array.isArray(entry) ? entry : [entry]).map(decodePath); return withBox({ kind, paths }, paths); });
+    const shapes = (list, kind) => (list || []).map(entry => { const paths = (Array.isArray(entry) ? entry : [entry]).map(ring => decodePath(ring)); return withBox({ kind, paths }, paths); });
+    const decodePlaces = (text) => text ? text.split(';').map(entry => { const [name, numbers] = entry.split('='); return [name, ...decodeNumbers(numbers)]; }) : [];
     // Rozbalí jeden kus dat (přehled, nebo dílek); bits = velikost světa, x a y = počátek dílku v jeho jednotkách
     const decodeCell = (raw, bits, x = 0, y = 0) => ({
         bits, x, y,
         // Každý prstenec zvlášť, ať jde vynechat, co je mimo výřez; díry (Lesotho) drží u svého státu
-        states: (raw.s || []).map(([state, ...rings]) => { const paths = rings.map(decodePath); return withBox({ state, paths, boxes: paths.map(path => withBox({}, [path])) }, paths); }),
-        islands: shapes(raw.i), ice: shapes(raw.g), lakes: shapes(raw.l),
+        states: (raw.s || []).map(([state, ...rings]) => { const paths = rings.map(ring => decodePath(ring)); return withBox({ state, paths, boxes: paths.map(path => withBox({}, [path])) }, paths); }),
+        islands: shapes(raw.i), ice: shapes(raw.g), shelves: shapes(raw.f), lakes: shapes(raw.l),
         borders: shapes(raw.b), dashed: shapes(raw.d), regions: shapes(raw.k),
         rivers: (raw.r || []).map(([rank, name, text]) => { const path = decodePath(text); return withBox({ rank, name, paths: [path] }, [path]); }),
-        cities: (raw.c || []).map(([name, cx, cy, zoom, capital]) => ({ name, x: cx, y: cy, zoom: zoom / 10, capital: Boolean(capital) })),
-        peaks: (raw.h || []).map(([name, px, py, elevation]) => ({ name, x: px, y: py, elevation })),
-        areas: (raw.a || []).map(([kind, name, zoom, ...rings]) => { const paths = rings.map(decodePath); return withBox({ kind, name, zoom: zoom / 10, paths }, paths); })
+        cities: decodePlaces(raw.c).map(([name, cx, cy, rank]) => ({ name, x: cx, y: cy, zoom: (rank >> 1) / 10, capital: rank % 2 === 1 })),
+        peaks: decodePlaces(raw.h).map(([name, px, py, elevation]) => ({ name, x: px, y: py, elevation })),
+        areas: (raw.a || []).map(([kind, name, zoom, ...rings]) => { const paths = rings.map(ring => decodePath(ring, 2 ** (bits - AREA_BITS))); return withBox({ kind, name, zoom: zoom / 10, paths }, paths); })
     });
-    const decodeOverview = (raw) => ({ names: raw.states, tiles: new Set(raw.tiles.split(' ')), cell: decodeCell(raw, OVERVIEW_BITS) });
+    const decodeOverview = (raw) => ({ names: raw.states, tiles: new Set(raw.tiles.split(' ')), cell: Object.assign(decodeCell(raw, OVERVIEW_BITS), { tiny: raw.m || [] }) });
     const tileOrigin = (name) => { const [z, x, y] = name.split('-').map(Number), size = 2 ** (DETAIL_BITS - z); return [x * size, y * size]; };
     const decodeTile = (name, raw) => decodeCell(raw, DETAIL_BITS, ...tileOrigin(name));
 
@@ -96,16 +100,19 @@
     // Převod jednotek kusu dat na pixely výřezu; volá visit(měřítko, posun x, posun y) pro každou viditelnou kopii světa
     const placements = (cell, view, margin = 0) => {
         const scale = view.size / 2 ** cell.bits;
-        return worldCopies(view, margin).map(copy => ({ scale, dx: cell.x * scale + copy * view.size - view.left, dy: cell.y * scale - view.top }));
+        // west, east = okraje světa v jednotkách kusu dat (šev na 180. poledníku, viz trace)
+        return worldCopies(view, margin).map(copy => ({ scale, dx: cell.x * scale + copy * view.size - view.left, dy: cell.y * scale - view.top, west: -cell.x, east: 2 ** cell.bits - cell.x }));
     };
     const isVisible = (item, { scale, dx, dy }, view, margin = 0) => item.x1 * scale + dx >= -margin && item.x0 * scale + dx <= view.width + margin && item.y1 * scale + dy >= -margin && item.y0 * scale + dy <= view.height + margin;
     // Cesta do kreslicího plátna (moveTo, lineTo, closePath). Body padnou na mřížku půl pixelu a opakované se vynechají: v malém
     // přiblížení ubude většina bodů a sousedé na sebe pořád navazují, protože se zaokrouhlují stejně.
-    const GRID = 2;
-    const trace = (target, path, { scale, dx, dy }, closed) => {
+    // Body za okrajem světa se vysunou o SEAM pixelů: kopie světa se na 180. poledníku překryjí a nezůstane mezi nimi čára.
+    const GRID = 2, SEAM = 1.5;
+    const trace = (target, path, { scale, dx, dy, west = -Infinity, east = Infinity }, closed) => {
         let lastX = NaN, lastY = NaN, count = 0;
         for (let i = 0; i < path.length; i += 2) {
-            const x = Math.round((path[i] * scale + dx) * GRID) / GRID, y = Math.round((path[i + 1] * scale + dy) * GRID) / GRID;
+            const unit = path[i], shift = unit < west ? -SEAM : unit > east ? SEAM : 0;
+            const x = Math.round((unit * scale + dx + shift) * GRID) / GRID, y = Math.round((path[i + 1] * scale + dy) * GRID) / GRID;
             if (x === lastX && y === lastY) continue;
             if (count) target.lineTo(x, y); else target.moveTo(x, y);
             lastX = x; lastY = y; count++;
@@ -130,24 +137,33 @@
     };
     const insidePaths = (paths, x, y) => paths.reduce((odd, path) => insideRing(path, x, y) !== odd, false);
     const EARTH_KM = 40075;
-    // Stát (nebo území), na kterém místo leží, jinak nejbližší i přes 180. poledník: { state, inside, km }
-    const stateAt = (cell, lat, lon) => {
-        const world = 2 ** cell.bits, [fx, fy] = project(lat, lon), px = fx * world - cell.x, py = fy * world - cell.y;
-        for (const entry of cell.states) if (px >= entry.x0 && px <= entry.x1 && py >= entry.y0 && py <= entry.y1 && insidePaths(entry.paths, px, py)) return { state: entry.state, inside: true, km: 0 };
-        let best = null;
-        for (const entry of cell.states) for (const [index, path] of entry.paths.entries()) for (const turn of [-world, 0, world]) {
+    // Vzdálenost bodu od obrysu nejbližšího z daných států v km, i přes 180. poledník
+    const nearestState = (cell, entries, px, py, lat) => {
+        const world = 2 ** cell.bits;
+        let state = -1, best = Infinity;
+        for (const entry of entries) for (const [index, path] of entry.paths.entries()) for (const turn of [-world, 0, world]) {
             const box = entry.boxes[index], x = px + turn;
-            const gapX = Math.max(box.x0 - x, 0, x - box.x1), gapY = Math.max(box.y0 - py, 0, py - box.y1);
-            if (best && gapX * gapX + gapY * gapY >= best.distance) continue;
+            if (Math.max(box.x0 - x, 0, x - box.x1) ** 2 + Math.max(box.y0 - py, 0, py - box.y1) ** 2 >= best) continue;
             for (let i = 0, j = path.length - 2; i < path.length; j = i, i += 2) {
                 const ax = path[j], ay = path[j + 1], ex = path[i] - ax, ey = path[i + 1] - ay, length = ex * ex + ey * ey;
                 const t = length ? clamp(((x - ax) * ex + (py - ay) * ey) / length, 0, 1) : 0;
                 const distance = (ax + ex * t - x) ** 2 + (ay + ey * t - py) ** 2;
-                if (!best || distance < best.distance) best = { state: entry.state, distance };
+                if (distance < best) { best = distance; state = entry.state; }
             }
         }
-        if (!best) return { state: -1, inside: false, km: Infinity };
-        return { state: best.state, inside: false, km: Math.sqrt(best.distance) / world * EARTH_KM * Math.cos(clamp(lat, -84, 84) * Math.PI / 180) };
+        return { state, km: Math.sqrt(best) / world * EARTH_KM * Math.cos(clamp(lat, -84, 84) * Math.PI / 180) };
+    };
+    // Stát (nebo území), na kterém místo leží nebo je u jeho břehu (own), jinak nejbližší: { state, own, km }.
+    // prefer = pořadí státu, ke kterému místo podle hry patří: na hranici (Sněžka) má přednost před sousedem.
+    const stateAt = (cell, lat, lon, prefer = -1) => {
+        const world = 2 ** cell.bits, [fx, fy] = project(lat, lon), px = fx * world - cell.x, py = fy * world - cell.y;
+        const own = (state) => ({ state, own: true, km: 0 });
+        if (prefer >= 0 && nearestState(cell, cell.states.filter(entry => entry.state === prefer), px, py, lat).km <= BORDER_KM) return own(prefer);
+        // Vatikán a další státečky v přehledu splynou se sousedem, mají proto střed a poloměr zvlášť
+        for (const [state, tinyLat, tinyLon, radius] of cell.tiny || []) if (distanceKm({ la: lat, lo: lon }, { la: tinyLat, lo: tinyLon }) <= radius) return own(state);
+        for (const entry of cell.states) if (px >= entry.x0 && px <= entry.x1 && py >= entry.y0 && py <= entry.y1 && insidePaths(entry.paths, px, py)) return own(entry.state);
+        const { state, km } = nearestState(cell, cell.states, px, py, lat);
+        return { state, own: state >= 0 && km < NEAR_KM, km };
     };
 
     // --- Popisky ---
@@ -207,7 +223,7 @@
     const MIN_FONT = 11;
     const STYLES = {
         state: { weight: 700, size: 13 }, pinState: { weight: 800, size: 15 }, ocean: { weight: 600, size: 14, italic: true }, sea: { weight: 500, size: 12, italic: true },
-        capital: { weight: 700, size: 12.5 }, city: { weight: 600, size: 11.5 }, town: { weight: 500, size: 11 }, region: { weight: 600, size: 11, italic: true },
+        islet: { weight: 700, size: 12 }, capital: { weight: 700, size: 12.5 }, city: { weight: 600, size: 11.5 }, town: { weight: 500, size: 11 }, region: { weight: 600, size: 11, italic: true },
         range: { weight: 600, size: 11, italic: true }, kraj: { weight: 600, size: 11.5 }, river: { weight: 500, size: 11, italic: true }, lake: { weight: 500, size: 11, italic: true }, peak: { weight: 500, size: 11 }
     };
     const LINE = 1.16;
@@ -241,6 +257,12 @@
         const boxAt = (x, y, { width, height }) => [x - width / 2, y - height / 2, x + width / 2, y + height / 2];
         const put = (label, boxes) => { board.take(boxes); labels.push(label); if (label.name) used.add(label.name); };
         const centreX = view.width / 2, centreY = view.height / 2;
+        // Podíl pevniny pod obdélníkem
+        const landShare = (box) => {
+            let land = 0, all = 0;
+            for (let row = Math.max(0, Math.floor(box[1] / MASK)); row <= Math.min(rows - 1, Math.floor(box[3] / MASK)); row++) for (let column = Math.max(0, Math.floor(box[0] / MASK)); column <= Math.min(columns - 1, Math.floor(box[2] / MASK)); column++) { all++; if (owners[row * columns + column] >= 0) land++; }
+            return all ? land / all : 1;
+        };
 
         // Součtová tabulka políček oblasti: podíl oblasti pod obdélníkem popisku
         const sums = new Int32Array((columns + 1) * (rows + 1));
@@ -284,20 +306,20 @@
         };
 
         // Bod s tečkou: jméno vpravo, vlevo, nad, pod nebo šikmo
-        const placePoint = (name, style, kind, x, y, radius, pad = 3) => {
+        const placePoint = (name, style, kind, x, y, radius, { pad = 3, allowed = null, reachY = radius, marked = true } = {}) => {
             if (!name || used.has(name) || x < 6 || y < 6 || x > view.width - 6 || y > view.height - 6) return false;
             // Místo pod připínáčkem: tečka je zakrytá špičkou, jméno se dá vedle něj
-            const atPin = Math.hypot(x - centreX, y - centreY) < 9;
-            const dot = [x - radius, y - radius, x + radius, y + radius];
+            const away = Math.hypot(x - centreX, y - centreY), atPin = away < (kind === 'peak' ? 2.5 : 9 + Math.max(0, view.zoom - 5) * 2.5);
+            const dot = marked ? [x - radius, y - reachY, x + radius, y + reachY] : [x - 3, y - 3, x + 3, y + 3];
             if (!atPin && !board.fits([dot], 1)) return false;
-            const block = blockOf([name], style), gap = radius + 3, sideX = gap + block.width / 2, sideY = gap + block.height / 2 - 1;
+            const block = blockOf([name], style), sideX = radius + 3 + block.width / 2, sideY = reachY + 2 + block.height / 2;
             const spots = atPin
-                ? [[0, sideY + 5], [PIN.half + 4 + block.width / 2, -6], [-PIN.half - 4 - block.width / 2, -6], [0, -PIN.height - block.height / 2 - 4]]
+                ? [[centreX - x, centreY - y + sideY + 5], ...[1, -1].map(side => [centreX - x + (x < centreX ? -side : side) * (PIN.half + 4 + block.width / 2), centreY - y - 6]), ...(away < 2.5 ? [[0, -PIN.height - block.height / 2 - 4]] : [])]
                 : [[sideX, 0], [-sideX, 0], [0, -sideY], [0, sideY], [sideX - 2, -sideY + 3], [sideX - 2, sideY - 3], [-sideX + 2, -sideY + 3], [-sideX + 2, sideY - 3]];
             for (const [dx, dy] of spots) {
                 const box = boxAt(x + dx, y + dy, block);
-                if (!board.fits([box], pad)) continue;
-                put({ kind, style, name, lines: [name], x: x + dx, y: y + dy, angle: 0, dot: atPin ? null : { x, y, radius } }, atPin ? [box] : [box, dot]);
+                if (!board.fits([box], atPin ? 2 : pad) || (allowed && !allowed(box))) continue;
+                put({ kind, style, name, lines: [name], x: x + dx, y: y + dy, angle: 0, dot: atPin || !marked ? null : { x, y, radius } }, atPin ? [box] : [box, dot]);
                 return true;
             }
             return false;
@@ -308,12 +330,38 @@
         const visible = new Map();
         for (let index = 0; index < total; index++) if (owners[index] >= 0) visible.set(owners[index], (visible.get(owners[index]) || 0) + 1);
         const order = [...visible.keys()].sort((a, b) => (b === pinState) - (a === pinState) || visible.get(b) - visible.get(a));
-        const alone = order.length === 1;
+        const alone = order.length === 1 && order[0] === pinState;
         const stateLabel = (state, least) => placeInside(names[state], state === pinState ? 'pinState' : 'state', 'state', index => owners[index] === state, { least, minimum: state === pinState ? 6 : 12 });
         const waiting = [];
         // Zblízka uvnitř jednoho státu mají přednost města, jméno státu se vejde až nakonec
         const pinLater = view.zoom >= 7 && alone;
-        for (const state of order) if (!(pinLater && state === pinState) && !stateLabel(state, 0.92)) waiting.push(state);
+        // Státeček, který celý zmizí pod připínáčkem, má jméno hned pod ním nebo vedle něj, v plné mapě na nejbližším volném místě
+        const besidePin = () => {
+            const block = blockOf([names[pinState]], 'pinState'), below = 9 + block.height / 2;
+            const free = [];
+            for (let dy = -centreY; dy < centreY; dy += 12) for (const dx of [0, 40, -40, 80, -80, 120, -120]) free.push([dx, dy]);
+            free.sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
+            for (const [dx, dy] of [[0, below], [PIN.half + 5 + block.width / 2, -8], [-PIN.half - 5 - block.width / 2, -8], ...free]) {
+                const box = boxAt(centreX + dx, centreY + dy, block);
+                if (board.fits([box], 2)) return put({ kind: 'state', style: 'pinState', name: names[pinState], lines: [names[pinState]], x: centreX + dx, y: centreY + dy, angle: 0 }, [box]);
+            }
+        };
+        if (pinState >= 0 && names[pinState] && !pinLater && !stateLabel(pinState, 0.92) && !stateLabel(pinState, 0.75)) besidePin();
+        for (const state of order) if (state !== pinState && !stateLabel(state, 0.92)) waiting.push(state);
+
+        // Malé ostrovní státy a území: jméno vedle nich, ale nikdy přes cizí pevninu
+        const mostlySea = (box) => landShare(box) <= 0.25;
+        if (view.zoom >= 5) {
+            const small = [];
+            for (const cell of cells) for (const at of placements(cell, view)) for (const entry of cell.states) {
+                if (!names[entry.state] || !isVisible(entry, at, view)) continue;
+                // Největší viditelný kus státu
+                const boxes = entry.boxes.filter(item => isVisible(item, at, view, -8)).map(item => ({ x: (item.x0 + item.x1) / 2 * at.scale + at.dx, y: (item.y0 + item.y1) / 2 * at.scale + at.dy, wide: (item.x1 - item.x0) * at.scale, high: (item.y1 - item.y0) * at.scale }));
+                const box = boxes.sort((one, other) => other.wide * other.high - one.wide * one.high)[0];
+                if (box && Math.min(box.wide, box.high) <= 60 && Math.max(box.wide, box.high) <= 150) small.push({ ...box, name: names[entry.state] });
+            }
+            for (const { name, x, y, wide, high } of small.sort((one, other) => other.wide * other.high - one.wide * one.high)) placePoint(name, 'islet', 'state', x, y, clamp(wide / 2, 3, 60), { reachY: clamp(high / 2, 3, 60), allowed: mostlySea, marked: false });
+        }
 
         // 2. Hlavní města (víc přiblížení = víc měst)
         const cities = pointsOf('cities').sort((a, b) => a.item.zoom - b.item.zoom);
@@ -336,7 +384,7 @@
         // 4. Větší města
         const cityLimit = Math.round(view.width * view.height / 8200);
         let cityCount = 0;
-        const tryCities = (reach, limit) => { for (const { item, x, y } of cities) { if (cityCount >= limit) return; if (!item.capital && item.zoom <= view.zoom + reach && placePoint(item.name, item.zoom <= view.zoom - 0.6 ? 'city' : 'town', 'city', x, y, 2.4, 5)) cityCount++; } };
+        const tryCities = (reach, limit) => { for (const { item, x, y } of cities) { if (cityCount >= limit) return; if (!item.capital && item.zoom <= view.zoom + reach && placePoint(item.name, item.zoom <= view.zoom - 0.6 ? 'city' : 'town', 'city', x, y, 2.4, { pad: 5 })) cityCount++; } };
         tryCities(0, Math.round(cityLimit * 0.55));
 
         // 5. Pohoří, pouště, ostrovy, jezera, kraje
@@ -344,18 +392,20 @@
         const areaLimit = Math.round(view.width * view.height / 16000);
         const AREA_STYLES = { h: 'range', r: 'region', i: 'region', j: 'lake', k: 'kraj' };
         const lands = areasIn(cells, entry => AREA_STYLES[entry.kind] && entry.zoom <= view.zoom + (entry.kind === 'j' ? 0.4 : 0.6));
-        for (const { area, at } of lands) {
+        // Celek mnohem větší než výřez (Západní Indie z blízka) jen tam, kde je mapa jinak skoro prázdná
+        const vast = (area, at) => area.kind !== 'k' && Math.max(area.x1 - area.x0, area.y1 - area.y0) * at.scale > view.width * 5;
+        const near = lands.filter(({ area, at }) => !vast(area, at)), far = lands.filter(({ area, at }) => vast(area, at));
+        for (const { area, at } of [...near, ...far]) {
             if (areaCount >= areaLimit) break;
-            if (used.has(area.name)) continue;
+            if (used.has(area.name) || (vast(area, at) && labels.length >= 5)) continue;
             const count = areaCells(area, at), x = (area.x0 + area.x1) / 2 * at.scale + at.dx, y = (area.y0 + area.y1) / 2 * at.scale + at.dy;
             const small = count * MASK * MASK < 1500;
             let placed = false;
-            if (count && !(small && (area.kind === 'i' || area.kind === 'j'))) placed = placeInside(area.name, AREA_STYLES[area.kind], area.kind === 'j' ? 'lake' : 'area', index => seaMask[index], { least: area.kind === 'k' ? 0.9 : 0.7, minimum: 10 });
+            if (count && !(small && (area.kind === 'i' || area.kind === 'j'))) placed = placeInside(area.name, AREA_STYLES[area.kind], area.kind === 'j' ? 'lake' : 'area', index => seaMask[index], { least: area.kind === 'k' ? 0.9 : 0.8, minimum: 10 });
             // Malý ostrov nebo jezero: jméno vedle něj jako u města
             if (!placed && small && 'ij'.includes(area.kind)) {
                 const reach = clamp((area.x1 - area.x0) * at.scale / 2, 2, 16);
-                placed = placePoint(area.name, AREA_STYLES[area.kind], area.kind === 'j' ? 'lake' : 'area', x, y, reach);
-                if (placed) labels[labels.length - 1].dot = null;
+                placed = placePoint(area.name, AREA_STYLES[area.kind], area.kind === 'j' ? 'lake' : 'area', x, y, reach, { reachY: clamp((area.y1 - area.y0) * at.scale / 2, 2, 16), allowed: area.kind === 'i' ? mostlySea : null, marked: false });
             }
             if (placed) areaCount++;
         }
@@ -380,7 +430,7 @@
             let peakCount = 0;
             for (const { item, x, y } of pointsOf('peaks').sort((a, b) => b.item.elevation - a.item.elevation)) if (peakCount < 5 && placePoint(item.name, 'peak', 'peak', x, y, 3.4)) peakCount++;
         }
-        if (pinLater) stateLabel(pinState, 0.92);
+        if (pinLater && !stateLabel(pinState, 0.92) && !stateLabel(pinState, 0.62)) besidePin();
         tryCities(0.7, Math.round(cityLimit * 0.8));
         tryCities(view.zoom >= DETAIL_ZOOM ? 1.4 : 1, cityLimit);
         return labels;
@@ -418,7 +468,7 @@
     const describe = (names, spot) => {
         const name = spot && spot.state >= 0 ? names[spot.state] : '';
         if (!name) return 'Mapa s polohou';
-        return spot.inside || spot.km < 15 ? `Mapa s polohou: ${name}` : `Mapa s polohou, nejblíž je ${name}`;
+        return spot.own ? `Mapa s polohou: ${name}` : `Mapa s polohou, nejblíž je ${name}`;
     };
 
     return {

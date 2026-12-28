@@ -10,16 +10,16 @@
 
     const PALETTES = {
         light: {
-            sea: '#c9dfe8', shallow: '#dbebf1', coast: '#86aab9', land: '#f6f2e8', mine: '#f7e0a0', ice: '#ffffff', iceEdge: '#c3d5dd', lake: '#c9dfe8', river: '#8dbacb',
+            sea: '#c9dfe8', shallow: '#dbebf1', coast: '#86aab9', land: '#f6f2e8', mine: '#f7e0a0', mineNear: '#faebc4', ice: '#ffffff', shelf: '#e8f1f5', lake: '#c9dfe8', river: '#8dbacb',
             region: '#cfc4ae', border: '#a08f74', borderGlow: 'rgba(255, 255, 255, 0.55)', dot: '#41454a', dotFill: '#ffffff', peak: '#8a5a2b',
             halo: 'rgba(255, 253, 248, 0.92)', seaHalo: 'rgba(219, 235, 241, 0.9)',
-            text: { state: '#41454a', pinState: '#673b1a', ocean: '#3f6f84', sea: '#3f6f84', capital: '#212326', city: '#2d3034', town: '#41454a', region: '#6f6a4c', range: '#7a5a34', kraj: '#94571a', river: '#2f7189', lake: '#2f7189', peak: '#7a4a1e' }
+            text: { state: '#41454a', islet: '#41454a', pinState: '#673b1a', ocean: '#3f6f84', sea: '#3f6f84', capital: '#212326', city: '#2d3034', town: '#41454a', region: '#6f6a4c', range: '#7a5a34', kraj: '#94571a', river: '#2f7189', lake: '#2f7189', peak: '#7a4a1e' }
         },
         dark: {
-            sea: '#1c2b35', shallow: '#233641', coast: '#54707e', land: '#3a3e43', mine: '#665128', ice: '#5b666d', iceEdge: '#73808a', lake: '#1c2b35', river: '#4b8197',
+            sea: '#1c2b35', shallow: '#233641', coast: '#54707e', land: '#3a3e43', mine: '#665128', mineNear: '#544730', ice: '#5b666d', shelf: '#4b565d', lake: '#1c2b35', river: '#4b8197',
             region: '#565b61', border: '#8c8779', borderGlow: 'rgba(0, 0, 0, 0.35)', dot: '#eeece8', dotFill: '#212326', peak: '#e0b27a',
             halo: 'rgba(29, 32, 35, 0.9)', seaHalo: 'rgba(28, 43, 53, 0.9)',
-            text: { state: '#dedad2', pinState: '#fee2b0', ocean: '#93bfd2', sea: '#93bfd2', capital: '#ffffff', city: '#eeece8', town: '#d6d2ca', region: '#c5c09c', range: '#dcb988', kraj: '#efc55c', river: '#8cc6dc', lake: '#8cc6dc', peak: '#e8c598' }
+            text: { state: '#dedad2', islet: '#dedad2', pinState: '#fee2b0', ocean: '#93bfd2', sea: '#93bfd2', capital: '#ffffff', city: '#eeece8', town: '#d6d2ca', region: '#c5c09c', range: '#dcb988', kraj: '#efc55c', river: '#8cc6dc', lake: '#8cc6dc', peak: '#e8c598' }
         }
     };
     const ANTARCTICA = 'Antarktida';
@@ -48,35 +48,38 @@
         const { width, height, zoom } = view;
         const path = () => new root.Path2D();
         const eachVisible = (key, visit, margin = 8) => { for (const cell of cells) for (const at of Mapa.placements(cell, view, margin)) for (const item of cell[key]) if (Mapa.isVisible(item, at, view, margin)) visit(item, at); };
-        const pinState = spot.inside || spot.km < 15 ? spot.state : -1;
+        const pinState = spot.own ? spot.state : -1;
         ctx.lineJoin = 'round';
         ctx.lineCap = 'round';
         ctx.fillStyle = palette.sea;
         ctx.fillRect(0, 0, width, height);
 
         // Pevnina: nejdřív obrysy se světlou mělčinou, pak výplně. Vnitřní půlku obrysu i švy mezi dílky výplň zakryje.
-        const land = path(), mine = path(), islands = path(), ice = path(), white = path();
-        eachVisible('states', (entry, at) => entry.paths.forEach((ring, index) => {
-            if (!Mapa.isVisible(entry.boxes[index], at, view, 8)) return;
-            Mapa.trace(land, ring, at, true);
-            if (names[entry.state] === ANTARCTICA) Mapa.trace(white, ring, at, true);
-            else if (entry.state === pinState) Mapa.trace(mine, ring, at, true);
-        }));
-        eachVisible('islands', (item, at) => item.paths.forEach(ring => Mapa.trace(islands, ring, at, true)));
-        eachVisible('ice', (item, at) => item.paths.forEach(ring => Mapa.trace(ice, ring, at, true)));
-        const outline = (color, lineWidth) => { ctx.strokeStyle = color; ctx.lineWidth = lineWidth; ctx.stroke(ice); ctx.stroke(land); ctx.stroke(islands); };
+        // Každý dílek má vlastní cestu: dílky se přes sebe kus překrývají a společná výplň „sudá–lichá“ by v pruhu udělala díru.
+        const layers = [];
+        for (const cell of cells) for (const at of Mapa.placements(cell, view, 8)) {
+            const layer = { land: path(), mine: path(), white: path(), islands: path(), ice: path(), shelves: path() };
+            const ringsOf = (list, target) => list.forEach(item => { if (Mapa.isVisible(item, at, view, 8)) item.paths.forEach(ring => Mapa.trace(target, ring, at, true)); });
+            for (const entry of cell.states) entry.paths.forEach((ring, index) => {
+                if (!Mapa.isVisible(entry.boxes[index], at, view, 8)) return;
+                Mapa.trace(layer.land, ring, at, true);
+                if (names[entry.state] === ANTARCTICA) Mapa.trace(layer.white, ring, at, true);
+                else if (entry.state === pinState) Mapa.trace(layer.mine, ring, at, true);
+            });
+            ringsOf(cell.islands, layer.islands);
+            ringsOf(cell.ice, layer.ice);
+            ringsOf(cell.shelves, layer.shelves);
+            layers.push(layer);
+        }
+        const outline = (color, lineWidth) => { ctx.strokeStyle = color; ctx.lineWidth = lineWidth; for (const { land, islands, ice, shelves } of layers) for (const shape of [ice, shelves, land, islands]) ctx.stroke(shape); };
         outline(palette.shallow, zoom <= 3 ? 4 : 8);
         outline(palette.coast, zoom <= 3 ? 1.2 : 1.8);
         // Pod 85. rovnoběžkou už Mercator nic nemá: pokračuje led
         if (view.top + height > view.size) { ctx.fillStyle = palette.ice; ctx.fillRect(0, view.size - view.top - 1, width, view.top + height - view.size + 2); }
-        ctx.fillStyle = palette.land;
-        ctx.fill(land, 'evenodd');
-        ctx.fill(islands);
-        ctx.fillStyle = palette.mine;
-        ctx.fill(mine, 'evenodd');
-        ctx.fillStyle = palette.ice;
-        ctx.fill(white, 'evenodd');
-        ctx.fill(ice, 'evenodd');
+        for (const [key, color] of [['land', palette.land], ['islands', palette.land], ['mine', zoom >= Mapa.DETAIL_ZOOM ? palette.mineNear : palette.mine], ['shelves', palette.shelf], ['white', palette.ice], ['ice', palette.ice]]) {
+            ctx.fillStyle = color;
+            for (const layer of layers) ctx.fill(layer[key], key === 'islands' ? 'nonzero' : 'evenodd');
+        }
 
         // Vody
         const rivers = new Map();
@@ -88,13 +91,18 @@
         });
         ctx.strokeStyle = palette.river;
         for (const [lineWidth, lines] of rivers) { ctx.lineWidth = lineWidth; ctx.stroke(lines); }
-        const lakes = path();
-        eachVisible('lakes', (lake, at) => { if ((lake.x1 - lake.x0) * at.scale > 2.5 || (lake.y1 - lake.y0) * at.scale > 2.5) lake.paths.forEach(ring => Mapa.trace(lakes, ring, at, true)); });
-        ctx.fillStyle = palette.lake;
-        ctx.fill(lakes, 'evenodd');
+        const lakes = [];
+        eachVisible('lakes', (lake, at) => {
+            if ((lake.x1 - lake.x0) * at.scale < 2.5 && (lake.y1 - lake.y0) * at.scale < 2.5) return;
+            const shape = path();
+            lake.paths.forEach(ring => Mapa.trace(shape, ring, at, true));
+            lakes.push(shape);
+        });
         ctx.strokeStyle = palette.coast;
-        ctx.lineWidth = 0.7;
-        ctx.stroke(lakes);
+        ctx.lineWidth = 1.4;
+        for (const shape of lakes) ctx.stroke(shape);
+        ctx.fillStyle = palette.lake;
+        for (const shape of lakes) ctx.fill(shape, 'evenodd');
 
         // Hranice krajů, států a sporné hranice
         const lines = (key) => { const target = path(); eachVisible(key, (item, at) => item.paths.forEach(line => Mapa.trace(target, line, at, false))); return target; };
@@ -119,7 +127,7 @@
             if (!measured.has(key)) { ctx.font = fontOf(style, family); measured.set(key, ctx.measureText(text).width); }
             return measured.get(key);
         };
-        const labels = Mapa.layoutLabels({ view, cells, seas, names, pinState: spot.state, measure });
+        const labels = Mapa.layoutLabels({ view, cells, seas, names, pinState, measure });
         for (const { dot, kind } of labels) {
             if (!dot) continue;
             ctx.beginPath();
@@ -183,7 +191,8 @@
         const observer = typeof root.ResizeObserver === 'function' ? new root.ResizeObserver(() => { if (shown && shown.ready) paint(); }) : null;
         if (dark && dark.addEventListener) dark.addEventListener('change', () => { if (shown && shown.ready) paint(); });
 
-        const render = (container, { lat, lon, zoom }) => {
+        // prefer = jméno státu, ke kterému místo podle hry patří (u míst v Česku)
+        const render = (container, { lat, lon, zoom, prefer = '' }) => {
             const same = shown && shown.container === container;
             shown = { container, lat, lon, zoom, ready: false, spot: null };
             const request = shown;
@@ -192,7 +201,7 @@
             if (observer && !same) { observer.disconnect(); observer.observe(container); }
             return loadBase().then(() => {
                 if (shown !== request) return;
-                request.spot = Mapa.stateAt(overview.cell, lat, lon);
+                request.spot = Mapa.stateAt(overview.cell, lat, lon, prefer ? overview.names.indexOf(prefer) : -1);
                 container.setAttribute('aria-label', Mapa.describe(overview.names, request.spot));
                 request.ready = true;
                 const missing = paint() || [];

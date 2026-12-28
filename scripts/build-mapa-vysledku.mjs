@@ -5,9 +5,9 @@
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { layer, polygonsOf, linesOf, simplify, planarArea, clipPolygon, clipLine } from './lib/natural-earth.mjs';
-import { encodePoints } from './lib/regional-encode.mjs';
+import { encodeNumber, encodePoints } from './lib/regional-encode.mjs';
 import { simplifyShared, snapRing, joinLines } from './lib/mapa-vysledku-topologie.mjs';
-import { TERRITORIES, SEAS, SEAS_BY_NAME, REGIONS, REGIONS_BY_NAME, LAKES, RIVERS, cityName } from './lib/mapa-vysledku-jmena.mjs';
+import { TERRITORIES, SEAS, SEAS_BY_NAME, REGIONS, REGIONS_BY_NAME, LAKES, RIVERS, cityName, waterName } from './lib/mapa-vysledku-jmena.mjs';
 import { isLatin } from './lib/mapa-vysledku-prepis.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -85,8 +85,22 @@ const missingStates = Object.keys(countries).filter(qid => !stateIndex.has(qid))
 if (missingStates.length) throw new Error(`Chybí státy: ${missingStates.join(', ')}`);
 const unnamedStates = states.filter(state => !state.name);
 
-// Švy na 180. poledníku a pod jižním okrajem se vysunou ven, ať mezi kopiemi světa nezůstane vlasová mezera
-const pushSeam = (points, world, push) => points.map(([x, y]) => [x <= 0 ? -push : x >= world ? world + push : x, y >= world ? world + push : y]);
+// Hrana na 180. poledníku se vysune o jednotku za okraj světa; při kreslení z ní bude pixel a půl přesahu (trace v mapa-vysledku.js),
+// takže se kopie světa překryjí a nezůstane mezi nimi vlasová čára. Pobřeží se nehne.
+const pushSeam = (points, world) => {
+    const out = [];
+    const sideOf = ([x]) => x <= 0 ? -1 : x >= world ? world + 1 : null;
+    points.forEach((point, index) => {
+        const side = sideOf(point), before = sideOf(points[(index + points.length - 1) % points.length]), after = sideOf(points[(index + 1) % points.length]);
+        if (side === null) { out.push(point); return; }
+        // Uvnitř úseku na švu nejsou body potřeba, stačí jeho konce
+        if (before === side && after === side) return;
+        if (before === side) out.push([side, point[1]], point);
+        else if (after === side) out.push(point, [side, point[1]]);
+        else out.push(point);
+    });
+    return out;
+};
 const seamTest = (world) => ([x]) => x <= 0 || x >= world;
 
 const boundaryFeatures = (await layer('ne_10m_admin_0_boundary_lines_land')).features;
@@ -147,11 +161,13 @@ const buildRegionLines = (bits, tolerance) => {
 };
 
 // --- Vody a ledovce -----------------------------------------------------------------------------------------------------------
-const lakeName = (properties) => {
-    const qid = properties.wikidataid;
+// Kód státu, na jehož území bod leží (podle něj se pozná, jak jméno přepsat)
+const stateBoxes = stateFeatures.flatMap(feature => polygonsOf(feature.geometry).map(([ring]) => ({ code: feature.properties.ADM0_A3, ring, x0: Math.min(...ring.map(p => p[0])), x1: Math.max(...ring.map(p => p[0])), y0: Math.min(...ring.map(p => p[1])), y1: Math.max(...ring.map(p => p[1])) })));
+const codeAt = (point) => { const box = stateBoxes.find(({ ring, x0, x1, y0, y1 }) => point[0] >= x0 && point[0] <= x1 && point[1] >= y0 && point[1] <= y1 && inside(ring, point)); return box ? box.code : ''; };
+const lakeName = (feature) => {
+    const { wikidataid: qid, label, name_ru: russian } = feature.properties;
     if (LAKES[qid] !== undefined) return LAKES[qid];
-    const known = checkedName(gameName(qid));
-    return known || checkedName((properties.label || '').trim());
+    return checkedName(gameName(qid)) || checkedName(waterName((label || '').trim(), codeAt(polygonsOf(feature.geometry)[0][0][0]), { russian, lake: true }));
 };
 const featureKey = (feature) => feature.properties.wikidataid || `${feature.properties.name}:${JSON.stringify(feature.geometry?.coordinates?.[0]?.[0])}`;
 const gather = async (names) => {
@@ -165,6 +181,7 @@ const gather = async (names) => {
     return out;
 };
 const lakeFeatures = await gather(['ne_10m_lakes', 'ne_10m_lakes_europe', 'ne_10m_lakes_north_america', 'ne_10m_lakes_australia']);
+// Šelfové ledovce u Antarktidy mají vlastní odstín, ostatní ledovce jsou bílé
 const iceFeatures = [...(await layer('ne_10m_glaciated_areas')).features, ...(await layer('ne_10m_antarctic_ice_shelves_polys')).features];
 const coarseLakes = (await layer('ne_50m_lakes')).features;
 const coarseIce = [...(await layer('ne_50m_glaciated_areas')).features, ...(await layer('ne_50m_antarctic_ice_shelves_polys')).features];
@@ -172,28 +189,49 @@ const minorIslands = (await layer('ne_10m_minor_islands')).features;
 const riverFeatures = [];
 for (const name of ['ne_10m_rivers_lake_centerlines', 'ne_10m_rivers_europe', 'ne_10m_rivers_north_america', 'ne_10m_rivers_australia']) for (const feature of (await layer(name)).features) riverFeatures.push({ ...feature, layer: name });
 
-// Řeky v doplňkové evropské vrstvě mají u pár úseků jméno jiné řeky (kontrola podle polohy)
-const RIVER_FIXES = {};
+// Zdroj má u pár čar jméno jiné řeky (kontrola podle polohy): ne_id → jméno, nebo rozdělení podle zeměpisné délky. Čára „Svitava“
+// spojuje Jihlavu, Nežárku a Lužnici přes rozvodí, kousek mezi nimi se vynechá.
+const RIVER_FIXES = { 1159110739: 'Berounka', 1159112353: 'Orlice', 1159107823: 'Nitra', 1159127681: 'Jihlava' };
+const RIVER_SPLITS = { 1159120229: [['Jihlava', 15.36, 17], ['Nežárka', 14.7, 15.18], ['Lužnice', 14.3, 14.7]] };
+for (const feature of [...riverFeatures]) {
+    const { ne_id: id, name } = feature.properties;
+    if (RIVER_SPLITS[id]) {
+        riverFeatures.splice(riverFeatures.indexOf(feature), 1);
+        for (const [part, from, to] of RIVER_SPLITS[id]) riverFeatures.push({ ...feature, czech: part, geometry: { type: 'MultiLineString', coordinates: linesOf(feature.geometry).map(line => line.filter(([lon]) => lon >= from && lon <= to)).filter(line => line.length > 1) } });
+    } else if (name === 'Drau') {
+        // Kus islandské řeky Þjórsá pod jménem Dráva
+        riverFeatures.splice(riverFeatures.indexOf(feature), 1);
+        const lines = linesOf(feature.geometry), iceland = (line) => line[0][0] < -10;
+        riverFeatures.push({ ...feature, geometry: { type: 'MultiLineString', coordinates: lines.filter(line => !iceland(line)) } }, { ...feature, czech: 'Þjórsá', geometry: { type: 'MultiLineString', coordinates: lines.filter(iceland) } });
+    }
+}
 const riverName = (feature) => {
     const { name, wikidataid, ne_id: id } = feature.properties;
+    if (feature.czech) return feature.czech;
     if (RIVER_FIXES[id] !== undefined) return RIVER_FIXES[id];
-    if (!name) return '';
+    const line = linesOf(feature.geometry)[0] || [];
+    if (!name || !line.length) return '';
+    // Stejná jména různých řek: Han v Koreji, Buh v Číně, Litani v Surinamu
+    const east = line[0][0];
+    if (name === 'Han' && east > 120) return 'Hangang';
+    if (name === 'Buh' && east > 60) return '';
+    if (name === 'Litani' && east < 0) return 'Litani';
     if (RIVERS[name] !== undefined) return RIVERS[name];
     const known = checkedName(gameName(wikidataid));
     if (known) return known;
-    return checkedName(name.replace(/\s+/g, ' ').trim());
+    return checkedName(waterName(name.replace(/\s+/g, ' ').trim(), codeAt(line[line.length >> 1])));
 };
 
-const buildWaters = (bits, tolerance, { lakeSource, iceSource, lakeZoom, riverZoom, minArea, iceArea, extra }) => {
+const buildWaters = (bits, tolerance, { iceTolerance = tolerance, riverTolerance = tolerance, lakeSource, iceSource, lakeZoom, riverZoom, minArea, iceArea, extra }) => {
     const project = projectTo(bits), world = 2 ** bits;
-    const area = (features, limit) => features.flatMap(feature => polygonsOf(feature.geometry).map(polygon => {
+    const area = (features, limit, detail = tolerance) => features.flatMap(feature => polygonsOf(feature.geometry).map(polygon => {
         const rings = polygon.map(ring => snapRing(ring.map(project)));
         if (rings[0].length < 3 || planarArea(rings[0]) < limit) return null;
-        const simplified = rings.filter((ring, index) => ring.length >= 3 && (!index || planarArea(ring) >= limit)).map(ring => pushSeam(simplify([...ring, ring[0]], tolerance, seamTest(world)).slice(0, -1), world, 2)).filter(ring => ring.length >= 3);
+        const simplified = rings.filter((ring, index) => ring.length >= 3 && (!index || planarArea(ring) >= limit)).map(ring => pushSeam(simplify([...ring, ring[0]], detail, seamTest(world)).slice(0, -1), world)).filter(ring => ring.length >= 3);
         return simplified.length ? { feature, rings: simplified, area: planarArea(rings[0]) } : null;
     }).filter(Boolean));
     const lakes = area(lakeSource.filter(feature => feature.properties.min_zoom <= lakeZoom), minArea);
-    const ice = area(iceSource, iceArea);
+    const ice = area(iceSource, iceArea, iceTolerance);
     const byRiver = new Map();
     for (const feature of riverFeatures) {
         if (feature.properties.min_zoom > riverZoom || (!extra && feature.layer !== 'ne_10m_rivers_lake_centerlines')) continue;
@@ -204,7 +242,7 @@ const buildWaters = (bits, tolerance, { lakeSource, iceSource, lakeZoom, riverZo
     }
     const rivers = [];
     for (const { name, rank, lines } of byRiver.values()) for (const points of joinLines(lines)) {
-        const simplified = simplify(points, tolerance);
+        const simplified = simplify(points, riverTolerance);
         if (Math.hypot(simplified[0][0] - simplified[simplified.length - 1][0], simplified[0][1] - simplified[simplified.length - 1][1]) >= tolerance * 4 || simplified.length > 3) rivers.push({ name, rank, points: simplified });
     }
     return { lakes, ice, rivers };
@@ -218,7 +256,9 @@ const placeKeys = new Map();
 const nearPlace = (lat, lon, name) => (placeKeys.get(name) || []).some(place => Math.abs(place.lat - lat) < 0.35 && Math.abs(place.lon - lon) < 0.5);
 const addPlace = (place) => { places.push(place); if (!placeKeys.has(place.name)) placeKeys.set(place.name, []); placeKeys.get(place.name).push(place); };
 const populated = (await layer('ne_10m_populated_places')).features;
+// Hlavní města jsou jen ta, která tak zná hra (zemepis.json), další sídla vlády ze zdroje jsou běžná města
 const capitalNames = new Map(zemepis.filter(item => item.c === 'stat' && item.f && item.f.cap).map(item => [item.q, item.f.cap]));
+const capitalIds = new Set(zemepis.filter(item => item.c === 'mesto' && (item.co || []).some(state => capitalNames.get(state) === item.n)).map(item => item.q));
 const stateByCode = new Map(stateFeatures.map(feature => [feature.properties.ADM0_A3, PART_OF[feature.properties.WIKIDATAID] || feature.properties.WIKIDATAID]));
 const placeIds = new Set();
 const czech = zemepis.filter(item => item.c === 'mesto' && (item.co || []).includes('Q213') && item.la);
@@ -230,7 +270,7 @@ for (const feature of populated) {
     const name = known || checkedName(cityName(properties));
     if (!name || /station|base$/i.test(properties.FEATURECLA + properties.NAME)) continue;
     const state = stateByCode.get(properties.ADM0_A3);
-    const capital = /^Admin-0 capital/.test(properties.FEATURECLA) && Boolean(countries[state]);
+    const capital = capitalIds.has(qid) || capitalNames.get(state) === name;
     // Titulní souřadnice bodu (geometrie), jméno podle hry; co hra zná, se ukáže o kousek dřív
     const [lon, lat] = feature.geometry.coordinates;
     addPlace({ name, lat, lon, capital, zoom: Math.max(1, properties.MIN_ZOOM - (known ? 0.4 : 0)), population: properties.POP_MAX || 0 });
@@ -244,10 +284,9 @@ for (const item of zemepis) {
     const name = checkedName(gameName(item.q));
     if (!name || nearPlace(item.la, item.lo, name)) continue;
     const population = (item.f && item.f.pop) || 0;
-    addPlace({ name, lat: item.la, lon: item.lo, capital: false, zoom: population > 1e6 ? 5 : population > 200000 ? 6 : 7, population });
+    addPlace({ name, lat: item.la, lon: item.lo, capital: capitalIds.has(item.q), zoom: population > 1e6 ? 5 : population > 200000 ? 6 : 7, population });
 }
 const capitalCount = places.filter(place => place.capital).length;
-void capitalNames;
 
 // Hory, které hra zná (jména česky, výška)
 const peaks = zemepis.filter(item => item.c === 'hora' && item.f && item.f.elev && Number.isFinite(item.la)).map(item => ({ name: checkedName(gameName(item.q)), lat: item.la, lon: item.lo, elevation: item.f.elev, czech: (item.co || []).includes('Q213') })).filter(peak => peak.name);
@@ -262,7 +301,7 @@ const addArea = (kind, name, zoom, geometry, limit) => {
     // U souostroví a moří o víc kusech stačí největší kusy
     const kept = rings.filter((ring, index) => !index || ring.area > rings[0].area * 0.12).slice(0, limit);
     const size = Math.sqrt(rings[0].area);
-    const tolerance = Math.max(2, size / 9);
+    const tolerance = Math.max(2, size / 7);
     areaLabels.push({ kind, name, zoom, rings: kept.map(ring => simplify([...ring.points, ring.points[0]], tolerance).slice(0, -1)).filter(ring => ring.length >= 3), size, fallback: rings[0].points });
 };
 const seaNames = new Set(), regionNames = new Set();
@@ -289,8 +328,10 @@ for (const feature of (await layer('ne_10m_geography_regions_polys')).features) 
 const encode = (points) => encodePoints(points, 1).text;
 const shift = (points, x, y) => points.map(point => [point[0] - x, point[1] - y]);
 
+const isShelf = (ice) => /Shelf/.test(ice.feature.properties.featurecla);
+
 // Přehled
-const overviewStates = buildStates(coarseRings, coarseBoundaries, OVERVIEW_BITS, 1.35);
+const overviewStates = buildStates(coarseRings, coarseBoundaries, OVERVIEW_BITS, 1.8);
 const byOwner = (rings, minArea, project) => {
     const list = states.map(() => []);
     const largest = states.map(() => null);
@@ -323,24 +364,39 @@ const overview = byOwner(overviewStates.rings, OVERVIEW_MIN_AREA);
         overview.list[ring.owner].push(diamond(point, 2));
     }
 }
-const overviewWaters = buildWaters(OVERVIEW_BITS, 1.35, { lakeSource: coarseLakes, iceSource: coarseIce, lakeZoom: 5, riverZoom: 4.7, minArea: 16, iceArea: 90, extra: false });
+const overviewWaters = buildWaters(OVERVIEW_BITS, 1.35, { lakeSource: coarseLakes, iceSource: coarseIce, lakeZoom: 5, riverZoom: 4.7, minArea: 20, iceArea: 320, iceTolerance: 2.4, riverTolerance: 2, extra: false });
 const overviewProject = projectTo(OVERVIEW_BITS);
 const pointOf = (project, place) => project([place.lon, place.lat]).map(Math.round);
-const cityEntry = (place, project, x = 0, y = 0) => { const [px, py] = pointOf(project, place); return [place.name, px - x, py - y, Math.round(place.zoom * 10), ...(place.capital ? [1] : [])]; };
-const areaEntry = (label, x = 0, y = 0, scale = 1) => [label.kind, label.name, Math.round(label.zoom * 10), ...(label.rings.length ? label.rings : [label.fallback]).map(ring => encode(shift(ring.map(point => point.map(value => Math.round(value * scale))), x, y)))];
-const stateRingText = (list, world) => list.map((rings, index) => rings.length ? [index, ...rings.map(points => encode(pushSeam(points, world, 2)))] : null).filter(Boolean);
+// Místa v jednom řetězci „jméno=čísla;jméno=čísla“ (x, y, přiblížení v desetinách × 2 + hlavní město; u hor x, y, výška)
+const placeText = (entries) => entries.map(([name, ...numbers]) => `${name}=${numbers.map(encodeNumber).join('')}`).join(';');
+const cityEntry = (place, project, x = 0, y = 0) => { const [px, py] = pointOf(project, place); return [place.name, px - x, py - y, Math.round(place.zoom * 10) * 2 + Number(place.capital)]; };
+// Obrysy pro hledání místa jménu stačí hrubé: krok 1/4096 světa (decodeCell v mapa-vysledku.js je zase zvětší)
+const AREA_BITS = 12;
+const areaPath = (points, bits, x, y) => { const step = 2 ** (bits - AREA_BITS); return encode(points.map(point => [Math.round((point[0] - x) / step), Math.round((point[1] - y) / step)])); };
+const areaEntry = (label, bits, x = 0, y = 0) => [label.kind, label.name, Math.round(label.zoom * 10), ...(label.rings.length ? label.rings : [label.fallback]).map(ring => areaPath(ring.map(point => point.map(value => value * 2 ** (bits - OVERVIEW_BITS))), bits, x, y))];
+const stateRingText = (list, world) => list.map((rings, index) => rings.length ? [index, ...rings.map(points => encode(pushSeam(points, world)))] : null).filter(Boolean);
 const riverEntry = ({ name, rank, points }) => [rank, name, encode(points)];
+// Miniaturní státy a území, které v přehledu splynou se sousedem (Vatikán, Monako): střed a poloměr v km pro určení, kde místo leží
+const tinyStates = states.map((state, index) => {
+    const rings = rawRings.filter(ring => ring.owner === index).map(({ ring }) => ring);
+    const areas = rings.map(ring => planarArea(ring) * 111.32 * 111.32 * Math.cos(ring[0][1] * Math.PI / 180)), total = areas.reduce((sum, area) => sum + area, 0);
+    if (total > 600) return null;
+    const [lon, lat] = centre(rings[areas.indexOf(Math.max(...areas))]);
+    return [index, Number(lat.toFixed(3)), Number(lon.toFixed(3)), Number((Math.sqrt(Math.max(...areas) / Math.PI) * 1.15).toFixed(1))];
+}).filter(Boolean);
 const overviewData = {
     source: 'Natural Earth 5.1.2 (volné dílo), místa a česká jména Wikidata (CC0)',
     states: states.map(state => state.name),
+    m: tinyStates,
     s: stateRingText(overview.list, overviewStates.world),
     b: overviewStates.solid.map(encode),
     d: overviewStates.dashed.map(encode),
     l: overviewWaters.lakes.map(lake => lake.rings.map(encode)),
-    g: overviewWaters.ice.map(ice => ice.rings.map(encode)),
+    g: overviewWaters.ice.filter(ice => !isShelf(ice)).map(ice => ice.rings.map(encode)),
+    f: overviewWaters.ice.filter(isShelf).map(ice => ice.rings.map(encode)),
     r: overviewWaters.rivers.map(riverEntry),
-    c: places.filter(place => place.capital || place.zoom <= 5.3).sort((a, b) => a.zoom - b.zoom || b.population - a.population).map(place => cityEntry(place, overviewProject)),
-    a: areaLabels.filter(label => 'om'.includes(label.kind) || label.zoom <= 5.3).map(label => areaEntry(label)),
+    c: placeText(places.filter(place => place.capital || place.zoom <= 5.3).sort((a, b) => a.zoom - b.zoom || b.population - a.population).map(place => cityEntry(place, overviewProject))),
+    a: areaLabels.filter(label => 'om'.includes(label.kind) || label.zoom <= 5).map(label => areaEntry(label, OVERVIEW_BITS)),
     tiles: []
 };
 
@@ -353,7 +409,7 @@ const boxOf = (points) => { let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1
 const withBox = (item, points) => ({ ...item, box: boxOf(points) });
 const detail = {
     rings: detailStates.rings.filter(ring => ring.points.length >= 3 || ring.area > 0).map(ring => {
-        const points = ring.points.length >= 3 ? pushSeam(ring.points, detailWorld, 3) : diamond(centre(ring.points), 3);
+        const points = ring.points.length >= 3 ? pushSeam(ring.points, detailWorld) : diamond(centre(ring.points), 3);
         return withBox({ owner: ring.owner, points }, points);
     }),
     islands: minorIslands.flatMap(feature => polygonsOf(feature.geometry)).map(polygon => snapRing(polygon[0].map(detailProject))).filter(ring => ring.length).map(ring => { const points = ring.length >= 4 && planarArea(ring) > 12 ? ring : diamond(centre(ring), 2); return withBox({ points }, points); }),
@@ -367,7 +423,7 @@ const detail = {
     peaks: peaks.map(peak => ({ peak, at: pointOf(detailProject, peak) })),
     areas: areaLabels.filter(label => !'om'.includes(label.kind)).map(label => { const rings = (label.rings.length ? label.rings : [label.fallback]).map(ring => ring.map(point => point.map(value => value * AREA_SCALE))); return withBox({ label }, rings.flat()); })
 };
-const lakeLabels = detailWaters.lakes.map(lake => ({ name: lakeName(lake.feature.properties), area: lake.area, zoom: lake.feature.properties.min_label || lake.feature.properties.min_zoom + 1, points: lake.rings[0] })).filter(lake => lake.name);
+const lakeLabels = detailWaters.lakes.map(lake => ({ name: lakeName(lake.feature), area: lake.area, zoom: lake.feature.properties.min_label || lake.feature.properties.min_zoom + 1, points: lake.rings[0] })).filter(lake => lake.name);
 const touches = (box, frame) => box.x0 <= frame.x1 && box.x1 >= frame.x0 && box.y0 <= frame.y1 && box.y1 >= frame.y0;
 const krajFeatures = regionFeatures.filter(feature => feature.properties.adm0_a3 === 'CZE');
 const krajAreas = krajFeatures.map(feature => {
@@ -400,15 +456,16 @@ const buildTile = (z, x, y) => {
     put('k', cutLines(detail.regions));
     const areas = (list) => list.filter(item => touches(item.box, frame)).map(item => item.rings.map(ring => clip(ring, boxOf(ring))).filter(Boolean)).filter(rings => rings.length);
     put('l', areas(detail.lakes));
-    put('g', areas(detail.ice));
+    put('g', areas(detail.ice.filter(ice => !isShelf(ice))));
+    put('f', areas(detail.ice.filter(isShelf)));
     put('r', detail.rivers.filter(river => touches(river.box, thin)).flatMap(river => clipLine(river.points, thin).map(points => riverEntry({ ...river, points: shift(points, ox, oy) }))));
     const within = ([px, py]) => px >= cell.x0 && px < cell.x1 && py >= cell.y0 && py < cell.y1;
-    put('c', detail.places.filter(({ at }) => within(at)).map(({ place }) => place).sort((a, b) => a.zoom - b.zoom || b.population - a.population).map(place => cityEntry(place, detailProject, ox, oy)));
-    put('h', detail.peaks.filter(({ at }) => within(at)).sort((a, b) => b.peak.elevation - a.peak.elevation).map(({ peak, at }) => [peak.name, at[0] - ox, at[1] - oy, peak.elevation]));
+    put('c', placeText(detail.places.filter(({ at }) => within(at)).map(({ place }) => place).sort((a, b) => a.zoom - b.zoom || b.population - a.population).map(place => cityEntry(place, detailProject, ox, oy))));
+    put('h', placeText(detail.peaks.filter(({ at }) => within(at)).sort((a, b) => b.peak.elevation - a.peak.elevation).map(({ peak, at }) => [peak.name, at[0] - ox, at[1] - oy, Math.round(peak.elevation)])));
     put('a', [
-        ...detail.areas.filter(area => touches(area.box, cell)).map(({ label }) => areaEntry(label, ox, oy, AREA_SCALE)),
-        ...krajAreas.filter(area => touches(area.box, cell)).map(area => ['k', area.name, 60, ...area.rings.map(ring => encode(shift(ring, ox, oy)))]),
-        ...lakeLabels.filter(lake => within(centre(lake.points))).map(lake => ['j', lake.name, Math.round(lake.zoom * 10), encode(shift(simplify([...lake.points, lake.points[0]], Math.max(2, Math.sqrt(lake.area) / 10)).slice(0, -1), ox, oy))])
+        ...detail.areas.filter(area => touches(area.box, cell)).map(({ label }) => areaEntry(label, DETAIL_BITS, ox, oy)),
+        ...krajAreas.filter(area => touches(area.box, cell)).map(area => ['k', area.name, 60, ...area.rings.map(ring => areaPath(ring, DETAIL_BITS, ox, oy))]),
+        ...lakeLabels.filter(lake => within(centre(lake.points))).map(lake => ['j', lake.name, Math.round(lake.zoom * 10), areaPath(simplify([...lake.points, lake.points[0]], Math.max(2, Math.sqrt(lake.area) / 10)).slice(0, -1), DETAIL_BITS, ox, oy)])
     ]);
     return data;
 };

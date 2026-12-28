@@ -38,6 +38,16 @@ export const fromCyrillic = (text, { ukrainian = false } = {}) => {
     return capAll(text.toLowerCase().split(/([\s-]+)/).map(part => /^[\s-]*$/.test(part) ? part : convert(part)).join(''));
 };
 
+// Ruská a běloruská jména v anglickém přepisu (řeky mají ve zdroji jen ten): „Bol’shaya Laba“ → „Bolšaja Laba“
+export const fromRussianLatin = (text) => {
+    let out = text.toLowerCase().replace(/[`'‘]/g, '’');
+    out = out.replace(/shch/g, 'šč').replace(/zh/g, 'ž').replace(/kh/g, '\u0001').replace(/ch/g, 'č').replace(/sh/g, 'š').replace(/ts/g, 'c').replace(/\u0001/g, 'ch');
+    // Koncovky -yy, -iy, -oy; y před samohláskou nebo po ní je j
+    out = out.replace(/yy(?=$|[\s-])/g, 'yj').replace(/iy(?=$|[\s-])/g, 'ij').replace(/([bcdfghklmnprstvzčšž])ye/g, '$1e').replace(/([aeiou])y/g, '$1j').replace(/y(?=[aeiou])/g, 'j').replace(/ё|ë/g, 'jo');
+    out = out.replace(/t’/g, 'ť').replace(/d’/g, 'ď').replace(/n’/g, 'ň').replace(/’/g, '');
+    return capAll(out);
+};
+
 // Pinyin → česká transkripce po slabikách („Shenzhen“ → „Šen-čen“). Název, který se na čínské slabiky nerozloží (ujgurské,
 // tibetské a mongolské názvy), zůstane, jak je.
 const INITIALS = { b: 'p', p: 'pch', m: 'm', f: 'f', d: 't', t: 'tch', n: 'n', l: 'l', g: 'k', k: 'kch', h: 'ch', j: 'ť', q: 'čch', x: 's', zh: 'č', ch: 'čch', sh: 'š', r: 'ž', z: 'c', c: 'cch', s: 's' };

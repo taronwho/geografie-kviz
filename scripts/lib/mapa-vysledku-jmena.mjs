@@ -1,7 +1,7 @@
 // Česká jména pro mapu ve výsledku (scripts/build-mapa-vysledku.mjs), která hra ve svých datech nemá. Natural Earth 5.1.2 česká jména
 // neobsahuje, proto: 1. jméno podle QID z dat hry (countries.json, zemepis.json, hadej-kde.json…), 2. tenhle ruční seznam,
 // 3. u měst přepis podle pravidel (mapa-vysledku-prepis.mjs) nebo místní jméno v latince. Prázdný text = popisek se nekreslí.
-import { fromCyrillic, fromPinyin, fromHepburn, fromEnglish, isLatin } from './mapa-vysledku-prepis.mjs';
+import { fromCyrillic, fromRussianLatin, fromPinyin, fromHepburn, fromEnglish, isLatin } from './mapa-vysledku-prepis.mjs';
 
 const table = (text) => Object.fromEntries(text.trim().split(/\s*[;\n]\s*/).filter(Boolean).map(entry => { const at = entry.indexOf('='); return [entry.slice(0, at).trim(), entry.slice(at + 1).trim()]; }));
 
@@ -150,7 +150,7 @@ Bykovskaya Protoka=;Olenekskaya Protoka=;Trofimovskaya Protoka=;Tumatskaya Proto
 Shilka=Šilka;Ingoda=Ingoda;Zeya=Zeja;Ussuri=Ussuri;Amgun’=Amguň;Uda=Uda;Chuna=Čuna;Chusovaya=Čusovaja;Vishera=Višera;Severnaya Sos’va=Severní Sosva;Kureyka=Kurejka;Bikin=Bikin;Penzhina=Penžina;Sheksna=Šeksna
 Msta=Msta;Pinega=Pinega;Usa=Usa;Kem=Kem;Tuloma=Tuloma;Lotta=Lotta;Voronya=Voroňja;Sura=Sura;Seym=Sejm;Mukhavyets=Muchavec;Unzha=Unža;Luza=Luza;Tsna=Cna;Tvertsa=Tverca;Alazeya=Alazeja;Chara=Čara;Uchur=Učur;Selemdzha=Selemdža
 Naryn=Naryn;Syr Darya=Syrdarja;Syr  Darya=Syrdarja;Amu Darya=Amudarja;Amu  Darya=Amudarja;Panj=Pjandž;Pamir=Pamir;Ile=Ili;Chu=Ču;Zarafshon=Zeravšan;Harirud=Harírúd;Helmand=Hílmand;Atrek=Atrek;Kura=Kura;Aras=Araks
-Euphrates=Eufrat;Firat=Eufrat;Al Furat=Eufrat;Tigris=Tigris;Dicle=Tigris;Shatt al Arab=Šatt al-Arab;Gharraf Canal=;Shatt al Hillah=;Hindiyah Channel=;Karkheh=Karche;Sefid=Sefídrúd;Qezel Owzan=Kizil Üzen;Kiz?lirmak=Kizilirmak;Jordan=Jordán;Litani=Lítání
+Euphrates=Eufrat;Firat=Eufrat;Al Furat=Eufrat;Tigris=Tigris;Dicle=Tigris;Shatt al Arab=Šatt al-Arab;Gharraf Canal=;Shatt al Hillah=;Hindiyah Channel=;Karkheh=Karche;Sefid=Sefídrúd;Qezel Owzan=Kizil Üzen;Kiz?lirmak=Kızılırmak;Jordan=Jordán;Litani=Lítání
 Nile=Nil;El Bahr el Abyad=Bílý Nil;El Bahr el Azraq=Modrý Nil;Abay=Modrý Nil;Bahr el Jebel=Bílý Nil;Albert Nile=Albertův Nil;Victoria Nile=Viktoriin Nil;Rosetta Branch=;Damietta Branch=;Bahr el  Zeraf=;Atbara=Atbara;Setit=Setit;Suez Canal=Suezský průplav;Ismailiya Canal=
 Panama Canal=Panamský průplav;Congo=Kongo;Ubangi=Ubangi;Chari=Šari;Bénoué=Benue;Niger=Niger;Sénégal=Senegal;Zambezi=Zambezi;Orange=Oranje;Mouhoun=Černá Volta;Nakanbé=Bílá Volta;Jubba=Džuba;Shebele=Šebeli;Shabeelle=Šebeli;Okavango=Okavango;Cubango=Okavango
 Cunene=Kunene;Cuanza=Kwanza;Cuando=Kwando;Gambia=Gambie;Indus=Indus;Shiquan=Indus;Ganges=Ganga;Yamuna=Jamuna;Brahmaputra=Brahmaputra;Dihang=Brahmaputra;Yarlung=Brahmaputra;Maquan=Brahmaputra;Godävari=Gódávarí;Krishna=Krišna
@@ -164,7 +164,7 @@ Paraguay=Paraguay;Uruguay=Uruguay;São  Francisco=São Francisco;R. des Outaouai
 Lule lv=Lule;Stora Lule lv=Lule;Tornelven=Torne;Muonio=Muonio;Skelleftelven=Skellefte;ngermanlven=Ångerman;Kalix=Kalix;Motala strm=Motala;Gta lv=Göta;Kemijoki=Kemijoki;Vorma=Vorma;Oulu=Oulujoki;Borcea=Borcea;Bratul Chillia=;Bratul Sfintu Gheorghe=;Bratul Sulina=
 Mures=Mureș;Olt=Olt;Ialomita=Ialomița;Prut=Prut;Evros=Marica;Strymnas=Struma;Haliacmon=Aliákmon;Drin=Drin;Drina=Drina;Bojana=Bojana;Morava=Morava;Vltava=Vltava;Mlzes=Mélèzes;Grande Rivire de la Baleine=Velrybí řeka;Zncara=Záncara;Schelde=Šelda
 Byk Menderes=Büyük Menderes;Tone=Tone;Mogami=Mogami;Ishikari=Išikari;Mytinge=Myitnge;Mytitha=;Weir=;Braco Menor=;N. Fork Kuskokwim=;S. Fork Kuskokwim=;Iliamna Lake Outlet=;Bouregreg=;Oued Sebou=Sebú;Tongariro=;Santa Mara=Santa María;Chirrip del Atlntico=Chirripó
-Rio Salinas=Salinas;Rio Rapel=Rapel;Hawea=;Volta=Volta;Benue=Benue;Bug=Bug;Doubs=Doubs;Caledonian Canal=Kaledonský průplav;Xar Moron=Šira-mören;Kizilirmak=Kizilirmak;Bol’shoy Yugan=Velký Jugan;Vakh=Vach;Vasyugan=Vasjugan;Nmai=Nmai;Taritatu=Taritatu
+Rio Salinas=Salinas;Rio Rapel=Rapel;Hawea=;Volta=Volta;Benue=Benue;Bug=Bug;Doubs=Doubs;Caledonian Canal=Kaledonský průplav;Xar Moron=Šira-mören;Kizilirmak=Kızılırmak;Bol’shoy Yugan=Velký Jugan;Vakh=Vach;Vasyugan=Vasjugan;Nmai=Nmai;Taritatu=Taritatu
 Moravice=Moravice;Berounka=Berounka;Eger=Ohře;Thaya=Dyje;Dyje=Dyje;March=Morava;Lusatian Neisse=Lužická Nisa;Lausitzer Neisse=Lužická Nisa;Neisse=Nisa;Nysa=Nisa;Vah=Váh;Váh=Váh;Hron=Hron;Enns=Enže;Salzach=Salice;Isar=Isara;Lech=Lech;Saale=Sála;Spree=Spréva;Havel=Havola;Neckar=Neckar;Aare=Aara;Raab=Ráb;Rába=Ráb;San=San
 `);
 
@@ -232,4 +232,46 @@ export const cityName = (properties) => {
     if (ENGLISH.has(state)) return fromEnglish(name);
     if (INDIAN.has(state)) return fromEnglish(name, { india: true });
     return name.replace(/\s+/g, ' ').trim();
+};
+
+// Vody podle jména ve zdroji, případně „stát|jméno“, když stejné jméno nosí víc řek
+const WATERS_BY_NAME = table(`
+Kostroma Reservoir=Kostromská nádrž;Uglich Reservoir=Ugličská nádrž;Ivankovo Reservoir=Ivaňkovská nádrž;Gorky Reservoir=Gorkovská nádrž;Sheksinskoe Res.=Šeksninská nádrž;Tsimlyansk Reservoir=Cimljanská nádrž
+Veselovskoe Res.=Veselovská nádrž;Krasnodarsk Res.=Krasnodarská nádrž;Cheboksary Reservoir=Čeboksarská nádrž;Nizhnekamsk Reservoir=Nižněkamská nádrž;Votkinsk Reservoir=Votkinská nádrž;Kama Reservoir=Kamská nádrž
+Saratov Reservoir=Saratovská nádrž;Volgograd Reservoir=Volgogradská nádrž;Novosibirsk Res.=Novosibirská nádrž;Ust-Ilimsk Reservoir=Usť-Ilimská nádrž;Krasnoyarsk Reservoir=Krasnojarská nádrž
+Zeya Reservoir=Zejská nádrž;Kapchagay Reservoir=Kapčagajská nádrž;Obanbori Qayroqum=Kajrakkumská nádrž;Stanley Reservoir=;Lago di Como=Comské jezero;Lago di Bolsena=Bolsenské jezero;Lago di Bracciano=Braccianské jezero
+ARRESØ=Arresø;Falcon L.=Falcon;Lago de Erepecu=Erepecu;Hazar Dagi=Hazar;Kyceiz Gölü=Köyceğiz;Sabkha al Jabbul=;Yalpug=Jalpuh;Manych-Gudilo=Manyč-Gudilo;Lake Débo=Débo;Embalse Ezequiel Ramos Mexia=Embalse Ezequiel Ramos Mexía
+Voronezh=Voroněž;Shelon=Šeloň;Patsoyoki=Paatsjoki;Yanisyoki=Jänisjoki;Chyr=Čir;Khoper=Chopjor;Synyukha=Syňucha;Haryn=Horyň;Sluch=Sluč;Latorytsya=Latorica;Zakhidnyy Buh=Bug;Usha=Uša;Ptsich=Ptič
+Tundzha=Tundža;Iskăr=Iskar;Kamchiya=Kamčija;Sebes Koros=Crișul Repede;Crisul Alb=Crișul Alb;Slana=Slaná;Ráb=Rába;Bistrita=Bistrița;Goksu (northern branch)=Göksu;Kizilirmak=Kızılırmak;Büyük Menderes=Velký Menderes;Akhurian=Achurian;Carsamba=Çarşamba;Fliyos=Filyos
+Mio=Miño;Sane=Sâne;Tuxpn=Tuxpan;Indragi=Indragiri;Masi=Musi;HND|Ula=Ulúa;Atshan=;Aksu=Aksu;Tumen=Tumen;Tarim=Tarim;Erie Canal=Erijský průplav;Welland Canal=Wellandský průplav
+Oneida River - Erie Canal=Erijský průplav;Great Anabranch of Darling=
+`);
+
+// Jméno jezera nebo řeky, které slovníky ani hra neznají, podle státu (code). Kde je angličtina domácí, zůstane místní název,
+// jinde se anglické obecné slovo vynechá. Prázdné jméno = voda se nakreslí bez popisku.
+const ENGLISH_HOME = new Set(['USA', 'CAN', 'GBR', 'IRL', 'AUS', 'NZL']);
+const GENERIC = /\b(?:Lake|Lakes|Reservoir|Res\.|River|Creek|Canal|Channel|Outlet|Drain|Gölü|Golu|Ozero|ozero|Lacul|Liman|Limán|Limni|Límni|Ezers|Kli|Köli|Nuur|Nur|Hu|Co|Shuiku)(?=$|[\s-])/g;
+const WATER_RUSSIAN = new Set([...RUSSIAN, 'UKR', 'GEO', 'AZE']);
+export const waterName = (source, code, { russian = '', lake = false } = {}) => {
+    const fixed = WATERS_BY_NAME[`${code}|${source}`] ?? WATERS_BY_NAME[source];
+    if (fixed !== undefined) return fixed;
+    const name = source.replace(/\s*\([^)]*\)/g, '').replace(/^(?:S\.|Rio) /, '').trim();
+    if (!name || /\?|\S\/\S|Branch|\b(?:Fk|Br|Cr)\.|Outlet|Floodway|Wash$|Draw$/.test(name)) return '';
+    if (ENGLISH_HOME.has(code) || !code) {
+        if (/Canal|Channel|Outlet|Drain/.test(name)) return '';
+        return name.replace(/ Res\.$/, ' Reservoir').replace(/ River$/, '');
+    }
+    const bare = name.replace(GENERIC, '').replace(/\s+/g, ' ').trim();
+    if (/Canal|Channel/.test(name) || !bare) return '';
+    if (WATER_RUSSIAN.has(code)) {
+        // Přehradní nádrže mají ve zdroji jen jméno města, české jméno je v LAKES
+        if (/Reservoir|Res\./.test(name)) return '';
+        if (lake) return russian ? fromCyrillic(russian.replace(/(^|\s)(?:озеро|озёра|лиман)(?=\s|$)/gi, '').replace(/\s*\d-\p{L}+$/u, '').trim()).replace(/yj(?=$|[\s-])/g, 'ý').replace(/[\s-]nu+r$/i, ' núr') : '';
+        return fromRussianLatin(bare).replace(/yj(?=$|[\s-])/g, 'ý');
+    }
+    if (code === 'CHN' || code === 'TWN') { const czech = fromPinyin(bare); return !czech || /Shuiku|Nur| Co$/.test(name) ? '' : lake ? `${czech}-chu` : czech; }
+    if (code === 'JPN') return fromHepburn(bare);
+    if (ENGLISH.has(code)) return fromEnglish(bare);
+    if (INDIAN.has(code)) return fromEnglish(bare, { india: true });
+    return bare;
 };
