@@ -37,7 +37,8 @@ Není to totéž co „tři přání“ z oddílu 119. Tam si hráč vybírá tv
 
 - Věty přání v první osobě a v rodě tvora, nejvýš 60 znaků. Rod se píše `{Potkala|Potkal}`, předmět `[c4]`, `[c6]`, `[c7]`, co se s hračkou dělá `[v] [r] [o]`.
 - **Nové jídlo nebo hračka = řádek v `TVARY`** (4. a 7. pád, u jídla i 6.). Bez něj si předmět nikdo nepřeje a test spadne. Tvary pro předměty z oddílu 135.3 už tam jsou. Když se některý bude jmenovat jinak, test to řekne.
-- 63 zážitků z procházek, každý s jednou skutečnou zajímavostí o naší přírodě, 45 z nich jen v některých měsících. Sedí na kohokoli. Kdyby některý na druh neseděl, dostane pole `ne`.
+- 63 zážitků z procházek, každý s jednou skutečnou zajímavostí o naší přírodě, 45 z nich jen v některých měsících. Kdyby některý na druh neseděl, dostane pole `ne`.
+- **Výlet pod hladinou** (`Nest.isWaterSp`: kapr koi, krevetka, mořský koník, axolotl, chobotnice): kdo dýchá pod vodou, má místo procházky vlastní věty (`PRANI_VODA`, `DIKY_VODA`), 21 vlastních zážitků (`kde: 'voda'`, třeba škeble, plovatka nebo bublinky kyslíku) a 6 společných se souší (`kde: 'vse'`). Okno se jmenuje Výlet pod hladinou a má obrázek mušle, nový obrázek není potřeba. Papírového draka, pohádkovou knížku ani houpačku si nepřeje (`sucho` v `TVARY`), hrát si s nimi v běžné péči ale jde dál. Kareta a Lochneska dýchají vzduch a mají domov na břehu, ty mají procházku jako ostatní. `praniDne` i `prani` to říkají polem `voda`.
 - 29 původních pohádek po 3 až 5 větách.
 - Hráč nemá v textech rod (proto nikde „šli jsme“) a texty nejmenují žádného tvora ze hry, protože ho hráč ještě nemusel objevit. Přibude-li druh, který už v textech je (třeba skřivan), test to ohlásí a text se vymění.
 - Id zážitků a pohádek se ukládají u hráče, proto se nemění a nepoužívají znovu.

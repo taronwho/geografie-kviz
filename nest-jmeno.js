@@ -81,11 +81,17 @@
         barvirska: ['Kobaltka', 'Safírka', 'Modřenka', 'Malířka', 'Paletka', 'Indigovka', 'Azůrka', 'Barvička'],
         trojbarva: ['Rubínka', 'Korálka', 'Malinka', 'Višňovka', 'Karmínka', 'Jahůdka', 'Kvítka', 'Praleska'],
         rohatka: ['Růžkatka', 'Lístka', 'Podzimka', 'Mechulka', 'Kapradka', 'Žabinka', 'Kůrka', 'Hnědka'],
-        yatagarasu: ['Kuro', 'Slunečník', 'Třínožek', 'Úsvit', 'Zlatokřídl', 'Paprsek', 'Kintsugi', 'Javorek']
+        yatagarasu: ['Kuro', 'Slunečník', 'Třínožek', 'Úsvit', 'Zlatokřídl', 'Paprsek', 'Kintsugi', 'Javorek'],
+        triceratops: ['Rohánek', 'Límeček', 'Dupánek', 'Tříroháč', 'Kapraďák', 'Buclík', 'Trojhránek', 'Houževňák'],
+        stegosaurus: ['Ostnáč', 'Hřebínek', 'Destík', 'Švihálek', 'Švestík', 'Loudálek', 'Valoušek', 'Trnáček'],
+        brachiosaurus: ['Dlouhokrk', 'Kolohnát', 'Žebříček', 'Věžák', 'Obřík', 'Listoun', 'Stromáček', 'Mrakoun'],
+        archaeopteryx: ['Drápek', 'Prapírko', 'Větvík', 'Inkoust', 'Plachtík', 'Opeřenec', 'Zoubek', 'Pravěčník'],
+        koi: ['Ploutvík', 'Brokát', 'Vousek', 'Kohák', 'Bublínek', 'Skvrnek', 'Rybníček', 'Šupináček'],
+        krevetka: ['Třešinka', 'Tykadélka', 'Cvrnkalka', 'Perlička', 'Řasenka', 'Bublinka', 'Rubínka', 'Nožička']
     };
     // Neznámý druh, který není sova (nový tvor bez vlastního seznamu): jména bez sovího nádechu
     const NEUTRAL_NAMES = ['Puntík', 'Kulička', 'Hvězdička', 'Bambulka', 'Lískáček', 'Šiška', 'Knoflík', 'Jiskřička'];
-    const isOwlName = (sp) => Boolean(SPECIES[sp]) && !SPECIES[sp].bird && !SPECIES[sp].reptile && !SPECIES[sp].bug && SPECIES[sp].tier !== 'super';
+    const isOwlName = (sp) => Boolean(SPECIES[sp]) && !SPECIES[sp].bird && !SPECIES[sp].reptile && !SPECIES[sp].bug && !SPECIES[sp].fish && SPECIES[sp].tier !== 'super';
     const namesFor = (sp) => {
         if (SPECIES_NAMES[sp]) return SPECIES_NAMES[sp];
         if (!sp || isOwlName(sp)) return NAMES;
