@@ -67,7 +67,7 @@ stejně jako u ostatních denních her, které odpovědi počítají přímo v t
   příběhová i u filmů s historickou událostí. U sportu, jídla, her a jiné zábavy nikdy.
 - **Názvy s víc významy** se ve všech textech rozlišují (`tvary.txt`, `## nazvy`: Michelangelův David, Alžběta I. Anglická)
   a druhý význam (film téhož názvu, klub s jiným sídlem, další socha) je v `pravdy.txt` se značkou `+`.
-- **Desetiletí bez hraničních let:** u otázky na 90. léta není mezi nesprávnými možnostmi věc z roku 1988 ani 2001 (`NEAR_YEARS`), rozhodoval by jediný rok.
+- **Desetiletí bez hraničních let:** u otázky na 90. léta není mezi nesprávnými možnostmi věc z roku 1987 ani 2002 (`NEAR_YEARS`), rozhodoval by jediný rok.
 - **Tvary uprostřed věty:** názvy, které se uvnitř věty píšou malým písmenem (loď Argo), jsou v `tvary.txt` pod `## malymi`. Rok narození známý jen
   přibližně se píše se slovem „asi“ (`## narozeni`).
 - Název nebo vysvětlení nesmí prozradit odpověď ani věci dalších článků, rok v závorce se vynechá před otázkou na století nebo desetiletí.

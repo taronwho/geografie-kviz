@@ -36,7 +36,7 @@ const KIN = [['Spojené království', 'Anglie', 'Skotsko', 'Wales', 'Irsko'], [
     ['Egypt', 'Starověký Egypt'], ['Tunisko', 'Kartágo'], ['Indie', 'Pákistán', 'Bangladéš'], ['Německo', 'Švýcarsko'], ['Izrael', 'Palestina']];
 export const kin = (a, b) => a === b || KIN.some(group => group.includes(a) && group.includes(b));
 // Typy, u kterých nesprávná země nesmí být blízko té správné (jídlo, tance, příroda a symboly hranice neznají)
-const NEAR_YEARS = 3;
+const NEAR_YEARS = 4;
 const FAR = new Set(['jidlozeme', 'tanec', 'zvirezeme', 'rostlinazeme', 'symbolzeme', 'nastrojzeme', 'vzniksportu', 'plemenozeme', 'jazykzeme', 'mena']);
 // Města, se kterými je spojený skoro každý: nikdy nejsou nesprávnou možností u osobností a nikdy z nich nevede otázka na osobnost
 const HUB_CITIES = new Set(['Praha', 'Brno', 'Paříž', 'Londýn', 'New York', 'Vídeň', 'Berlín', 'Řím', 'Los Angeles', 'Mnichov', 'Milán', 'Moskva', 'Petrohrad']);
