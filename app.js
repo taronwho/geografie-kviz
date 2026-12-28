@@ -6198,8 +6198,14 @@
     // Počítadla podle účtu (bonus-sync.js swap, docs/sovicka/113-postup-podle-uctu.md): přihlásí-li se na zařízení jiný účet, odloží se díl
     // předchozího a na řadu přijde jeho vlastní, i bez sítě. Rozehraná Skládačka drží stav v paměti, střídá se až po ní. Vrací true, když
     // se čísla v zařízení vyměnila
+    // Hra převedená ze staré adresy (prenos.js): opsaná počítadla patří dál jejímu zařízení, nové si začne vlastní
+    const bonusCopied = () => {
+        const next = BonusSync && !devActive() ? BonusSync.copied(bonusCounted(), readJson(BonusSync.META_KEY)) : null;
+        if (next) keepJson(BonusSync.META_KEY, next);
+    };
     const bonusTurn = (id = storedUid()) => {
         if (!BonusSync || devActive() || screen === 'puzzle') return false;
+        bonusCopied();
         const meta = readJson(BonusSync.META_KEY);
         const turn = BonusSync.swap({ local: bonusCounted, meta, shares: readJson(BonusSync.SHARES), user: id });
         if (!turn) {
@@ -6212,6 +6218,7 @@
         if (!full) bonusWrite(turn.local, () => { full = true; });
         if (full || !keepJson(BonusSync.META_KEY, turn.meta)) return false;
         keepJson(BonusSync.SHARES, Object.keys(turn.shares).length ? turn.shares : null);
+        bonusCopied();
         return true;
     };
     // Postup podle účtu (postup-zapojeni.js, docs/sovicka/113-postup-podle-uctu.md): přihlášený účet přijde na řadu při startu, dřív než cokoli
@@ -6239,6 +6246,7 @@
         postup.watch(window);
         if (Look) Look.useStore(postup, () => lookWaits);
     }
+    bonusCopied();
     if (nestUcty) nestUcty.use();
     let nestFor = nestUcty ? nestUcty.owner() : ''; // čí Hnízdo tahle karta ukazuje
     // Po přihlášení, odhlášení a jiném účtu (i z jiné karty) přijde na řadu Hnízdo přihlášeného účtu. Vrací true, když se vyměnilo:
