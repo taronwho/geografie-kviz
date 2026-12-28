@@ -476,8 +476,11 @@
         };
         const played = () => Prenos.used(Prenos.picked(Prenos.snapshot(storage)));
         const go = () => { try { win.history.replaceState(win.history.state, '', win.location.pathname + win.location.search + Prenos.HASH); } catch (error) { win.location.hash = Prenos.HASH; } win.location.reload(); };
+        // Zavřené okno se ještě vrací v historii prohlížeče (app.js), hned odeslaný přechod na jinou adresu by tím zrušilo
+        const settled = () => new Promise(resolve => later(resolve, 300));
         // Otevře stránku převodu. Na staré adrese se nejdřív odešle, co čeká do účtu
         const open = async () => {
+            await settled();
             if (old && !played()) { win.location.assign(where.to); return; }
             if (old) { ctx.showToast('Ukládám hru'); await Promise.race([Promise.resolve(ctx.flush()).catch(() => {}), new Promise(resolve => later(resolve, 4000))]); }
             go();
@@ -489,12 +492,13 @@
         };
         // Převedený hráč se ještě nepřihlásil účtem, kterému hra patří
         const waitsForLogin = () => { const { prijato, uid } = state(); return !old && Boolean(prijato && uid); };
-        const reward = () => {
-            const base = { id: 'prenos-karta', attrs: 'data-action="prenos"', pin: true, wrap: true, gold: true };
-            if (old) return offers() ? { ...base, art: 'sova-pozvanka', chip: 'Převést hru', title: `Hra se stěhuje na${NB}${to}`, text: 'Převeď si ji, sama se nepřenese', cta: 'Převést' } : null;
+        // Stálá karta nahoře na Dnes (dnes-ui.js notice), null = nic
+        const card = () => {
+            const base = { id: 'prenos-karta', attrs: 'data-action="prenos"', art: 'sova-pozvanka', wrap: true, gold: true };
+            if (old) return offers() ? { ...base, title: 'Hra se stěhuje', text: `Převeď si ji na${NB}${esc(to)}`, cta: 'Převést', icon: 'arrow-right' } : null;
             if (!waitsForLogin()) return null;
             const { jmeno } = state();
-            return { ...base, art: 'sova-pozvanka', chip: 'Přihlásit se', title: 'Přihlas se stejným účtem', text: jmeno ? `Hra patří účtu ${esc(jmeno)}` : 'Hra se pak ukládá do účtu', cta: 'Přihlásit' };
+            return { ...base, title: 'Přihlas se', text: jmeno ? `Převedená hra patří účtu ${esc(jmeno)}` : 'Převedená hra se pak ukládá do účtu', cta: 'Přihlásit', icon: 'log-in' };
         };
         const lead = (art, html) => `<div class="flex items-center gap-3">${ctx.uiArt(art, 'h-20 w-20 -my-1')}<p class="min-w-0 ${TEXT}">${html}</p></div>`;
         const offerWindow = () => {
@@ -515,7 +519,7 @@
                 <button type="button" data-close class="${LIGHT}">${user ? 'Zůstat v tomhle účtu' : 'Teď ne'}</button></div>`, { onClick: (event) => {
                 if (!event.target.closest('[data-prenos-login]')) return;
                 ctx.closeDialog();
-                Promise.resolve(user ? ctx.logout() : null).then(() => win.MudrlantAuth.login());
+                Promise.all([settled(), user ? ctx.logout() : null]).then(() => win.MudrlantAuth.login());
             } });
         };
         const deskWindow = () => {
@@ -591,7 +595,7 @@
         };
         // Uvítání nového hráče na nové adrese: kdo hrál na staré, tam nesmí začít znovu
         const welcome = () => (on && !old ? `<button type="button" data-action="prenos" id="prenos-uvitani" class="mt-1 min-h-[2.75rem] rounded-xl px-3 text-sm font-black text-brand-700 underline underline-offset-4 dark:text-cream">Převést hru ze staré adresy</button>` : '');
-        return { row, reward, welcome, start, account, action, open };
+        return { row, card, welcome, start, account, action, open };
     };
     return { before, create, when, phoneOf, errorOf };
 });

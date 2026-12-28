@@ -4116,9 +4116,6 @@
         // Čip dárku má přednost (pin): je první, celý a nikdy se nesloží do +N ani do obrázku s počtem (dnes-ui.js fitChips)
         const gift = giftNotice ? giftNotice.item() : null;
         if (gift && gift.reward) items.push(gift.reward);
-        // Stěhování na mudrlant.eu (prenos-ui.js): převést hru, na nové adrese přihlásit se stejným účtem
-        const move = prenos && prenos.reward();
-        if (move) items.push(move);
         if (Rewards && Rewards.pendingChest(loadRewards())) {
             items.push({ id: 'chest-row', attrs: 'data-action="chest-open" data-chest-ready', art: (cls) => `<span class="chest-mini flex">${uiArt('truhla', cls)}</span>`, chip: 'Truhla',
                 title: 'Truhla Mudrlanta', text: 'Čeká za splněné cíle týdne', cta: 'Otevřít', gold: true });
@@ -4191,6 +4188,8 @@
         // Banner překreslený při měření: barva vejce (vrstva s maskou) a ikony
         afterBanner: (el) => { if (nestCtl) nestCtl.tint(el); renderIcons(el); },
         soutez: () => DNES_SOUTEZ.map(get => get()).filter(Boolean), hry: () => DNES_HRY.map(get => get()).filter(Boolean),
+        // Karta stěhování na mudrlant.eu (prenos-ui.js) nahoře na Dnes
+        notice: () => { const move = prenos && prenos.card(); return move ? actionRow({ ...move, art: uiArt(move.art, ROW_ART) }) : ''; },
         rewards: () => dnesRewards(), nest: () => (nestCtl ? nestCtl.home() : null),
         // Archiv denních her (dnes-archiv-ui.js): dlaždice v okně Všechny hry dne
         get archive() { return Boolean(archiveCtl); }, openChild: (...args) => openChild(...args),
@@ -10771,18 +10770,19 @@
     const renderAccountWelcome = () => {
         screen = 'welcome';
         const error = Auth.getState().error;
+        const move = prenos ? prenos.welcome() : ''; // hra ze staré adresy (prenos-ui.js)
         appContent.innerHTML = `
-            <div id="account-welcome" class="fade-in flex min-h-full flex-col justify-center gap-6 p-6">
+            <div id="account-welcome" class="fade-in flex min-h-full flex-col justify-center gap-6 ${move ? 'short:gap-3 short:py-3 ' : ''}p-6">
                 <div class="text-center">
                     <img src="icons/uvody/uvitani.webp" alt="" class="hra-hero rounded-2xl shadow-md ring-1 ring-slate-200/70 [--hero-x:0rem] [--hero-y:0rem] dark:ring-slate-700/70" draggable="false">
-                    <img src="icons/topics/sova-vitej.webp" alt="" class="hra-hero-alt mx-auto mb-3 h-44 w-44 object-contain drop-shadow-lg">
+                    <img src="icons/topics/sova-vitej.webp" alt="" class="hra-hero-alt mx-auto mb-3 ${move ? 'h-32 w-32 short:mb-1 short:h-24 short:w-24' : 'h-44 w-44'} object-contain drop-shadow-lg">
                     <h2 class="text-2xl font-black text-slate-800 dark:text-slate-50">Vítej v Mudrlantovi</h2>
                     <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">Kvíz o všem v 16 okruzích, denní hry a tvorové v Hnízdě. S účtem si vybereš přezdívku a obrázek, můžeš vyzývat kamarády a porovnávat výsledky.</p>
                 </div>
                 ${error ? `<p class="text-center text-sm font-semibold text-rose-700 dark:text-rose-400" role="alert">${escapeHtml(error)}</p>` : ''}
                 <div class="flex flex-col items-center gap-2">
                     <button type="button" data-action="auth-login" class="${PRIMARY_BUTTON}"><i data-lucide="log-in" class="h-5 w-5"></i> Přihlásit se přes Google</button>
-                    ${prenos ? prenos.welcome() : ''}
+                    ${move}
                     <button type="button" data-action="play-as-host" class="mt-1 rounded-xl px-4 py-2.5 text-sm font-bold text-slate-500 underline decoration-slate-300 underline-offset-4 hover:text-slate-800 dark:text-slate-400 dark:decoration-slate-600 dark:hover:text-slate-100">Pokračovat bez přihlášení</button>
                     <p class="text-center text-xs text-slate-500 dark:text-slate-400">Hra funguje i bez účtu, jen bez profilu a výzev. Přihlásit se můžeš kdykoli později.</p>
                 </div>
