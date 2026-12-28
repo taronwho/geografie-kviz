@@ -129,7 +129,8 @@ test('Pauza: domluvená uprostřed otázky začne po odpovědi, a kdo se po uply
     skipPause(hra, 1000);
     for (const x of [me, he]) await x.tab.waitForSelector('[data-dpz-okno]', { state: 'hidden', timeout: 25000 });
     await W.until(me.tab, 'hra');
-    assert.deepEqual(hra.state.idle, me === w.windows[hra.players.findIndex(p => p.uid === me.uid)] && hra.players[0].uid === me.uid ? [0, 1] : [1, 0]);
+    const side = hra.players.findIndex(p => p.uid === me.uid);
+    assert.deepEqual([hra.state.idle[side], hra.state.idle[1 - side]], [0, 1]);
     await W.endTurn(me.tab);
     // Ve výběru okruhu má 15 sekund. Nic nevybere, takže prohrál
     await W.until(me.tab, 'konec', 45000);

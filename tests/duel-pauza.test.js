@@ -469,3 +469,34 @@ test('telefony: vzdání v pauze, konec hry při nepotvrzeném návrhu a hra ze 
     const { msg } = { msg: Lide.openMessage({ view: {}, steps: [], q: null, clock: null, over: null }, 3, 0) };
     assert.equal(msg.pz, null);
 });
+
+// --- Texty a nabídka ---
+const Pauza = require('../duel-pauza-ui.js');
+const plainText = (html) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+const slipState = (more) => ({ faze: '', pauz: 2, navrhu: 3, znovu: 0, odp: '', start: 0, until: 0, ...more });
+
+test('nabídka hry: tlačítko říká, proč pauzu teď navrhnout nejde, a na návrh soupeře jde odpovědět i odtud', () => {
+    const menu = (more) => Pauza.menuHtml(slipState(more), 1000);
+    assert.equal(plainText(menu()), 'Navrhnout pauzu 5 minut, soupeř musí souhlasit');
+    assert.doesNotMatch(menu(), /disabled/);
+    for (const [more, why] of [
+        [{ faze: 'navrh', moje: true }, 'Čeká se na odpověď soupeře'], [{ faze: 'ano', moje: true }, 'Začne hned po odpovědi na otázku'],
+        [{ pauz: 0 }, 'Obě pauzy už v téhle hře byly'], [{ navrhu: 0 }, 'Všechny 3 návrhy už máš za sebou'], [{ znovu: 42500 }, 'Znovu to půjde za 42 s']
+    ]) { assert.equal(plainText(menu(more)), `Navrhnout pauzu ${why}`); assert.match(menu(more), /disabled/); }
+    assert.match(menu({ faze: 'navrh', moje: false }), /data-duel-act="net-pauza-ano"/);
+    assert.deepEqual([Pauza.outcomeText('ne', 'Jana'), Pauza.outcomeText('cas', 'Jana')], ['Jana teď pauzu nechce.', 'Jana na návrh pauzy neodpovídá.']);
+    assert.match(Pauza.slipHtml('ptam', { name: '<b>x' }), /&lt;b/, 'jméno soupeře se vkládá bezpečně');
+});
+
+test('hra ze staršího enginu: nabídka pauzu nemá a obrazovka na ni nesáhne', () => {
+    const calls = [];
+    const root = { querySelector: () => null };
+    const game = { pz: null, over: null, pause: () => { calls.push('pauza'); return Promise.resolve({ error: '' }); } };
+    const ui = Pauza.create({ game, name: 'Jana', avatar: '', now: () => 5000 });
+    ui.attach({ root: () => root, state: () => ({ phase: 'main' }), busy: () => false, setHtml: () => calls.push('html'), live: () => calls.push('live'), modal: () => calls.push('modal'), calm: () => calls.push('calm') });
+    ui.tick();
+    ui.act('navrh');
+    assert.deepEqual([ui.menuHtml(), ui.paused(), calls], ['', false, []]);
+    game.pz = slipState();
+    assert.match(ui.menuHtml(), /data-dpz-menu/);
+});
