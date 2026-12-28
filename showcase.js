@@ -95,7 +95,7 @@
         return `<ul data-showcase class="vit-ram flex justify-center gap-1.5 rounded-2xl p-1.5 short:p-1" aria-label="${esc(label)}">${items.map(item => `
             <li data-showcase-item="${esc(item.entry)}" class="flex min-w-0 max-w-[8rem] flex-1 flex-col gap-1 short:gap-0.5" aria-label="${esc(item.label)}">
                 <span class="vit-samet vit-oblouk flex h-14 items-end justify-center pb-1 short:h-9 short:pb-0.5" aria-hidden="true">${item.art}</span>
-                <span class="vit-plaketa"><b class="block">${esc(item.title)}</b>${item.caption ? `<span class="block">${esc(item.caption)}</span>` : ''}</span>
+                <span class="vit-plaketa"><b class="block">${esc(item.title)}</b>${item.caption ? ` <span class="block">${esc(item.caption)}</span>` : ''}</span>
             </li>`).join('')}</ul>`;
     };
     // Pruh Vitrína na záložce Postup: tři výklenky s vystavenými trofejemi, prázdný má plus
