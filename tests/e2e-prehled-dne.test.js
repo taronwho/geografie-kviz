@@ -59,7 +59,7 @@ const nestState = (day, w = 'nest', sp = 'pustik') => {
 const mini = (rank, players) => ({ players, other: 0, first: 1, first_pct: 10, best: 1, me: { value: 2, rank, variant: '' }, top: [] });
 const ANSWERS = {
     schema_version: SCHEMA, friends_list: [], weekly_leaderboard: [], daily_quiz_board: { total: 9, top: [], me: { rank: 2, score: 29, correct: 8, time_ms: 41000 } },
-    weekend_quiz_board: { total: 132, top: [], me: { rank: 114, score: 29, correct: 8, time_ms: 41000 } }, mystery_stats: { hidden: false, players: 7, solved: 5, solved_pct: 71, fastest: null, avg_clues: 4, me: null },
+    weekend_quiz_board: { total: 132, top: [], me: { rank: 114, score: 29, correct: 8, time_ms: 41000 } }, mystery_stats: { hidden: false, players: 7, solved: 5, solved_pct: 71, fastest: null, avg_clues: 4, me: null, rank: 2 },
     boss_week_stats: { players: 8, defeated: 2, defeated_pct: 25, reached: false, over: false, me: null },
     chain_day_stats: { players: 6, full: 2, full_pct: 33, best: 28, me: { links: 7, score: 28, rescued: false, rank: 1 }, top: [] }
 };
@@ -148,7 +148,7 @@ test('Přehled dne po dohrání všech her', { skip: !chromium && 'Playwright ne
             const now = await state(tab);
             assert.ok(now.scroll <= 1 && now.wide <= 0, `${label}: okno se vejde (${now.scroll}, ${now.wide})`);
             assert.deepEqual(now.rows.map(row => [row.id, flat(row.text), placeOf(row), row.medal]), [
-                ['quiz', '8 z 10 správně, 29 bodů', '2. místo z 9', '2'], ['vikend', '8 z 10 správně, 29 bodů', '114. místo z 132', '0'], ['mystery', 'uhodnuto s 3. nápovědou', 'uhodlo 5 z 7 hráčů', ''],
+                ['quiz', '8 z 10 správně, 29 bodů', '2. místo z 9', '2'], ['vikend', '8 z 10 správně, 29 bodů', '114. místo z 132', '0'], ['mystery', 'uhodnuto s 3. nápovědou', '2. místo z 7', '2'],
                 ['boss', flat(now.rows[3].text), 'porazilo 2 z 8 hráčů', ''], ['daily', '12 z 16 správně', 'bez pořadí', ''], ['chain', '7 ze 7 článků, 28 bodů', '1. místo z 6', '1'],
                 ['sorting', 'seřazeno na 2 pokusy', '3. místo z 11', '3'], ['vahy', 'Trefa, odchylka 0,40 %', '1. místo z 7', '1'], ['puzzle', flat(now.rows[8].text), '4. místo z 8', '0'],
                 ['hadej-co', 'uhodnuto za 9 bodů', '2. místo z 6', '2'], ['hadej-kde', 'nalezeno na 3 tipy', 'zatím jediný výsledek', '']
@@ -156,7 +156,7 @@ test('Přehled dne po dohrání všech her', { skip: !chromium && 'Playwright ne
             assert.match(now.rows[3].text, /^bossovi zbývá \d+\s% životů$/);
             assert.match(now.rows[8].text, /^30 tahů, stačilo by \d+$/);
             assert.ok(now.rows.every(row => row.inside && !row.over && row.image), `${label}: texty a obrázky v řádcích (${JSON.stringify(now.rows.filter(row => !row.inside || row.over || !row.image))})`);
-            assert.deepEqual([now.headline, now.summary], ['Den na stupních vítězů', '11 her, 5× mezi prvními třemi']);
+            assert.deepEqual([now.headline, now.summary], ['Den na stupních vítězů', '11 her, 6× mezi prvními třemi']);
             assert.equal(new Set(calls).size, 10, 'pořadí všech her kromě Dnešních otázek');
             await audit(tab, `Přehled ${label}`);
             await shot(tab, `prehled-${width}-${colorScheme}`);
@@ -191,12 +191,12 @@ test('Přehled dne po dohrání všech her', { skip: !chromium && 'Playwright ne
         const sent = await tab.evaluate(() => window.sdileno[0]);
         assert.deepEqual([sent.name, sent.type], ['mudrlant-prehled-dne-2026-12-26.png', 'image/png']);
         assert.ok(sent.size > 50000);
-        assert.equal(sent.text, 'Mudrlant · sobota 26. prosince 2026\nDen na stupních vítězů: 11 her, 5× mezi prvními třemi\nhttps://geo.test/');
+        assert.equal(sent.text, 'Mudrlant · sobota 26. prosince 2026\nDen na stupních vítězů: 11 her, 6× mezi prvními třemi\nhttps://geo.test/');
         const [file] = await Promise.all([tab.waitForEvent('download'), tab.click('[data-prehled-ulozit]')]);
         assert.equal(file.suggestedFilename(), 'mudrlant-prehled-dne-2026-12-26.png');
         await tab.click('[data-dialog-back]');
         await tab.waitForSelector('[data-prehled-dne]');
-        assert.equal((await state(tab)).summary, '11 her, 5× mezi prvními třemi');
+        assert.equal((await state(tab)).summary, '11 her, 6× mezi prvními třemi');
         // Do minuty se na server znovu neptá
         const before = calls.length;
         await tab.click('#dialog-overlay [data-close]');
@@ -222,7 +222,7 @@ test('Přehled dne po dohrání všech her', { skip: !chromium && 'Playwright ne
             await tab.waitForSelector('.prd-nahled[data-stav="hotovo"] img');
             const card = await tab.evaluate(() => { const panel = document.querySelector('#dialog-overlay > div'); return { scroll: panel.scrollHeight - panel.clientHeight, back: Boolean(panel.querySelector('[data-dialog-back]')), alt: panel.querySelector('.prd-nahled img').alt }; });
             assert.ok(card.scroll <= 1 && !card.back, `${label}: náhled bez okna pod ním (${card.scroll})`);
-            assert.match(card.alt, /: Den na stupních vítězů, 11 her, 5× mezi prvními třemi$/, `${label}: na obrázku je i pořadí`);
+            assert.match(card.alt, /: Den na stupních vítězů, 11 her, 6× mezi prvními třemi$/, `${label}: na obrázku je i pořadí`);
             await tab.click('#dialog-overlay [data-close]');
             assert.equal(await tab.locator('#dialog-overlay').count(), 0, `${label}: zavření vrátí Dnes`);
             assert.deepEqual(problems, []);

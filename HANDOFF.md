@@ -1,6 +1,6 @@
 # Mudrlant – předávací shrnutí
 
-Stav k 28. 12. 2026. Živá verze: https://taronwho.github.io/geografie-kviz/app/, databáze ve schématu 121 (105 druhů v Hnízdě i v Karetním duelu). Poslední nasazené celky: nový Víkendový kvíz, Řetězovka ze známých věcí, Půlnoční výzva, opravy osmi tvorů z 27. 12., nový začátek hry s tutoriálem a zrušené psaní odpovědí z 28. 12. Starší nasazení jsou v `docs/HISTORIE-NASAZENI.md`.
+Stav k 28. 12. 2026. Živá verze: https://taronwho.github.io/geografie-kviz/app/, databáze ve schématu 122 (105 druhů v Hnízdě i v Karetním duelu). Poslední nasazené celky: nový Víkendový kvíz, Řetězovka ze známých věcí, Půlnoční výzva, opravy osmi tvorů z 27. 12., nový začátek hry s tutoriálem a zrušené psaní odpovědí z 28. 12. Starší nasazení jsou v `docs/HISTORIE-NASAZENI.md`.
 
 Tento soubor je vstupní bod pro dalšího vývojáře nebo agenta. Závazná pracovní pravidla jsou v `CLAUDE.md`. Podrobný popis funkcí je v `README.md`. Návrhy a rozhodnutí k Hnízdu jsou v `docs/SOVICKA.md` (rejstřík oddílů v `docs/sovicka/`). Obrázky, prompty a kredity jsou v `docs/OBRAZKY.md` (oddíly v `docs/obrazky/`).
 
@@ -15,8 +15,8 @@ Otázky se nepíšou ručně. Skládají se automaticky z dat (Wikidata, Wikiped
 
 Hlavní obrazovky jsou záložky spodní lišty. Žádná se neposouvá, podrobnosti se otevírají v oknech.
 - **Dnes** (`dnes-ui.js`, bez posouvání):
-  - Soutěž dne: celé řádky nedohraných her (Kvíz dne, Víkendový kvíz, tematický víkend s „2× XP“, Tajemná otázka, Boss týdne, Půlnoční), všechna tlačítka stejně velká;
-  - Hry dne po dvou podle oblíbenosti, při shodě ve výchozím pořadí (Dnešní otázky, Řetězovka, Řazení dne, Váhy dne, Skládačka dne, Co jsem, Kde jsem);
+  - Hlavní hry: celé řádky nedohraných her (Kvíz dne, Víkendový kvíz, tematický víkend s „2× XP“, Tajemná otázka, Boss týdne, Půlnoční), všechna tlačítka stejně velká;
+  - Další hry po dvou podle oblíbenosti, při shodě ve výchozím pořadí (Dnešní otázky, Řetězovka, Řazení dne, Váhy dne, Skládačka dne, Co jsem, Kde jsem);
   - řádek s kroužkem „x/y hotovo“ a okno Všechny hry dne (i dohrané s fajfkou);
   - dole banner Hnízda s tvorem a čipy odměn (truhla, sezóna, kronika, dárek), okno Co dnes čeká.
 - **Hrát**: Mix a 16 témat, režimy Bleskovka, Přežití, Na mapě, Seřaď to, Váhy, Co jsem, Kde jsem, Skládačka, Učení a Jednohubka. Zhruba jednou za 50 otázek padne Zlatá otázka (trojnásobek XP, střípky do Zlaté truhly).
@@ -206,6 +206,7 @@ Všechno popsané v oddílu 1 je nasazené a otestované. Poslední týden přib
   Zároveň opravené odesílání výsledku Vah do pořadí dne v `social.js` (dřív se poslalo jako Řazení s oříznutou hodnotou).
 - **Jména tvorů podle druhu** (20. 12. 2026, `nest-jmeno.js`): sovy sový seznam, ptáci a plazi podle rodu, super tvorové vlastní, kostka Jiné jméno.
 - **Oči 9 vzácných ptáků** (20. 12. 2026): mrkání skokem místo prolnutí (nic neprosvítá), pootevřené oko z profilu celé (`WINK_MAIN_EYE` v `scripts/hnizdo-art.py`).
+- **Pořadí dne v Tajemné otázce** (28. 12. 2026, schéma 122, `mystery-poradi.js`, `docs/sovicka/153-poradi-tajemne.md`): místo ve výsledku i v Přehledu dne a okno Všichni / Přátelé. Oddíly na Dnes se jmenují Hlavní hry a Další hry.
 - **Přehled dne** (27. 12. 2026, `docs/sovicka/145-prehled-dne.md`). Po dohrání všech her dne je na Dnes tlačítko: okno s výsledkem a místem
   v každé hře a obrázek 1080 × 1920 ke sdílení. Řádky a medaile `prehled-dne.js`, okno `prehled-dne-ui.js`, kresba `share-card-den.js`, data
   z her dává `prehledSources` v `app.js`. Nová hra dne = řádek v `OWN` a v `ORDER`, u pořadí i v `boardOf`.
@@ -266,7 +267,7 @@ Poslední celá prohlížečová sada (19. 12.): vše prošlo kromě tří pád�
      2. **Oprav Mudrlanta:** odstavec z Wikipedie se 2–3 změněnými údaji.
      3. **Spojka:** tři slova a jedno, které je spojí.
      4. **Skrývačka** zůstává v záloze.
-2. **Připravené ve větvích, čeká na obrázky z ElevenLabs (28. 12. 2026 večer):** Přání dne, nové předměty, schopnosti Ochrana a Léčení (schéma 122) a potom kapr koi, krevetka a čtyři dinosauři (schéma 123).
+2. **Připravené ve větvích, čeká na obrázky z ElevenLabs (28. 12. 2026 večer):** Přání dne, nové předměty, schopnosti Ochrana a Léčení (schéma 123) a potom kapr koi, krevetka a čtyři dinosauři (schéma 124).
 3. **Volitelné, jen na pokyn uživatele:**
    - Řazení na obtížnost Těžká na 360×640 přetéká (zjištěno, neopraveno).
 4. **Odložené úpravy** v `docs/ODLOZENE.md`:
