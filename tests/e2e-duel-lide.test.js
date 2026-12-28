@@ -44,6 +44,7 @@ test('Duel proti lidem: pozvánka a celá partie ve dvou oknech až do výsledku
     let steps = 0;
     let quiet = Date.now();
     let reloaded = 0;
+    const foeCards = new Set(); // vlastní karty soupeře, které hráč na poli viděl
     for (;;) {
         const now = await Promise.all(tabs.map(W.wants));
         if (now[0] === 'konec' && now[1] === 'konec') break;
@@ -59,11 +60,18 @@ test('Duel proti lidem: pozvánka a celá partie ve dvou oknech až do výsledku
             quiet = Date.now();
             if (at === i) continue;
         } else if (steps === 12 && !reloaded) steps -= 1;
+        // Zahraná karta soupeře má jeho styl (karta z alba), ne jen náhradní obrázek (hlášení uživatele 28. 12. 2026)
+        if (now[i] === 'hra') {
+            await tabs[i].waitForFunction(() => [...document.querySelectorAll('.du-c [data-alb$="|soupere"]')].every(el => el.querySelector('.dk-alb') || el.closest('.du-c-vejce')), null, { timeout: 8000 });
+            for (const key of await tabs[i].$$eval('.du-c [data-alb$="|soupere"]', list => list.map(el => el.dataset.alb))) foeCards.add(key);
+            if (W.SHOTS && foeCards.size) await tabs[i].screenshot({ path: `${W.SHOTS}/karty-soupere-${foeCards.size}.png` });
+        }
         await W.play(tabs[i], now[i], { good: steps % 4 !== 0 }).catch(async (error) => { if (await W.wants(tabs[i]) === now[i]) throw error; }); // čas mezitím vypršel
         steps += 1;
         quiet = Date.now();
     }
     assert.equal(reloaded, 2);
+    assert.ok(foeCards.size > 0, 'vlastní karty soupeře jsou na poli vidět');
     assert.ok(steps > 20, `kroků ${steps}`);
     const results = await Promise.all(tabs.map(tab => tab.getAttribute('[data-duel-result]', 'data-duel-result')));
     assert.equal(hra.status, 'konec');

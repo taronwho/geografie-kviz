@@ -168,3 +168,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [157. Druhá adresa hry: https://mudrlant.eu na Cloudflare (28. 12. 2026)](sovicka/157-hosting-cloudflare.md)
 - [158. Převod hry na novou adresu mudrlant.eu (připraveno 28. 12. 2026, schéma 125, vypnuto)](sovicka/158-prevod-na-novou-adresu.md)
 - [159. Zajímavost dne: 366 předem ověřených textů „Tento den v dějinách“ (28. 12. 2026)](sovicka/159-zajimavosti.md)
+- [160. Jména obyvatel v popisu: „Rakušané“ u Rakouska (28. 12. 2026)](sovicka/160-jmena-obyvatel.md)

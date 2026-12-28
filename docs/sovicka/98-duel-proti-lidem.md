@@ -411,6 +411,9 @@ Tyhle věci plynou z dřívějších rozhodnutí nebo z toho, jak aplikace fungu
   jedním klepnutím pozve zpátky. Push pozvánka od 21 do 7 hodin nechodí, v tu dobu ji kamarád uvidí jen v otevřené aplikaci.
 - Kdo začíná, losuje server. V Odvetě začíná ten druhý.
 - Balíček se nikomu neukazuje ani po hře. Vlastní styl karet a barvy tvorů soupeř vidí, když je karta zahraná.
+  Telefon karty soupeře předem nezná, takže je kreslí, až když přijdou zahrané (`duel-ui.js` `foeCards`, čeká nejvýš 0,7 s), a to ze stylu, barvy
+  a jména (`duel-karta-alba-ui.js` `isFoes`). Do 28. 12. 2026 se kreslení nepustilo a na poli zůstával náhradní obrázek (hlášení uživatele).
+  Vlastní vejce soupeře má dál obecný obrázek.
 - Boti se za lidi nikdy nevydávají. Když se nabídne bot, je to napsané.
 - Kdo hru vzdá dřív, než měl každý čtyři tahy, nic neztratí ani nezíská a soupeř také ne. Aby se tak nedalo utíkat před špatným začátkem, od třetího
   takového vzdání za den se nová hra s cizím soupeřem otevře až po 10 minutách. Hrát s kamarádem a s boty jde dál.
