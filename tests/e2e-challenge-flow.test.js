@@ -156,7 +156,7 @@ const setup = async (browser, storage, { viewport = { width: 390, height: 780 },
         if (sessionStorage.getItem('test-storage-set')) return;
         sessionStorage.setItem('test-storage-set', '1');
         Object.entries(entries).forEach(([k, v]) => (k.startsWith('session:') ? sessionStorage.setItem(k.slice(8), v) : localStorage.setItem(k, v)));
-    }, { 'mudrlant.tutorial': JSON.stringify({ how: 'done' }), 'mudrlant.tips': JSON.stringify({ off: true }), 'mudrlant.account': JSON.stringify('host'), 'session:mudrlant.nav': 'souperi:vyzvy', ...storage });
+    }, { 'mudrlant.tutorial': JSON.stringify({ how: 'done' }), 'mudrlant.tips': JSON.stringify({ off: true }), 'mudrlant.variant': 'choices', 'mudrlant.account': JSON.stringify('host'), 'session:mudrlant.nav': 'souperi:vyzvy', ...storage });
     const tab = await context.newPage();
     const log = { errors: [], csp: [] };
     tab.on('pageerror', error => log.errors.push(error.message));
@@ -484,7 +484,7 @@ test('hra více hráčů: výzvy, obnova, okna a profil', { skip: !chromium && '
     const progressOf = (db, code, user = 'u-1') => db.progress.filter(r => r.challenge_id === code && r.user_id === user).map(r => r.idx);
     // Smazání dat aplikace v zařízení: zůstane jen přihlášení a úvodní nastavení testu (rozehrané výzvy, relace i postup zmizí)
     const clearDeviceData = (tab) => tab.evaluate(() => {
-        const keep = ['mudrlant.auth', 'mudrlant.tutorial', 'mudrlant.tips', 'mudrlant.account'].map(key => [key, localStorage.getItem(key)]);
+        const keep = ['mudrlant.auth', 'mudrlant.tutorial', 'mudrlant.tips', 'mudrlant.variant', 'mudrlant.account'].map(key => [key, localStorage.getItem(key)]);
         localStorage.clear();
         keep.forEach(([key, value]) => { if (value !== null) localStorage.setItem(key, value); });
     });

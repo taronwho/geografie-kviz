@@ -38,7 +38,7 @@ const startServer = () => new Promise(resolve => {
     server.listen(0, '127.0.0.1', () => resolve(server));
 });
 
-// options: account (null = úvod s přihlášením ještě nebyl), settings, storage (další uložená data), fixedRandom (Math.random vrací 0.1 →
+// options: variant (null = první spuštění), account (null = úvod s přihlášením ještě nebyl), settings, storage (další uložená data), fixedRandom (Math.random vrací 0.1 →
 // první položka a u zeměpisu otázka na stát, u historie na století, kde jde; číslo = vrací to číslo), wikiDown, wikiHangs, dataDown, fakeTimers, colorScheme, origin + serviceWorkers,
 // fetchFails (fotky z Commons nejdou stáhnout přes fetch – CORS, starší CSP – a načtou se obyčejně)
 const setup = async (browser, options = {}) => {
@@ -47,6 +47,7 @@ const setup = async (browser, options = {}) => {
     const context = await browser.newContext({ serviceWorkers: options.serviceWorkers || 'block', colorScheme: options.colorScheme || 'light' });
     await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin });
     const storage = { ...(options.storage || {}) };
+    if (options.variant !== null) storage['mudrlant.variant'] = options.variant || 'choices';
     // Úvod s přihlášením jen v testech, které ho chtějí (account: null = hráč ještě nevolil)
     if (options.account !== null) storage['mudrlant.account'] = JSON.stringify('host');
     if (options.settings) storage['mudrlant.settings'] = JSON.stringify(options.settings);
@@ -115,12 +116,6 @@ const readRound = (tab) => tab.evaluate(() => JSON.parse(localStorage.getItem('m
 // Dotazy na Wikipedii k jedné položce (aplikace na pozadí chystá i další otázky dne, ty mají vlastní dotazy)
 // (dotaz na API s titles=…, nebo shrnutí z REST API /api/rest_v1/page/summary/<název>, když API selže)
 const wikiFor = (log, title) => log.wiki.filter(url => { const parsed = new URL(url); return parsed.searchParams.get('titles') === title || decodeURIComponent(parsed.pathname) === `/api/rest_v1/page/summary/${title.replace(/ /g, '_')}`; }).length;
-// Klepne na správnou možnost a počká na výsledek
-const answerRight = async (tab) => {
-    const { question } = await readRound(tab);
-    await tab.click(`[data-action="choice"][data-index="${question.choices.findIndex(choice => choice.correct)}"]`);
-    await waitForResult(tab);
-};
 const hintKeys = (data) => data.hints.map(hint => hint.key);
 const readStorage = (tab, key) => tab.evaluate(k => JSON.parse(localStorage.getItem(k)), key);
 const appText = (tab) => tab.textContent('#app-content');
@@ -189,6 +184,7 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
         // Kolikátá dnešní otázka z kolika (první téma dne)
         assert.match(await tab.textContent('#status-text'), /^Zeměpis · 1\/\d+$/);
         assert.equal(await tab.locator('[data-action="choice"]').count(), 4);
+        assert.equal(await tab.locator('#answer-input').count(), 0, 've variantě s možnostmi není pole pro psaní');
         assert.equal(await tab.textContent('h2'), data.question.title);
 
         // Popis je vidět hned a neprozradí odpověď; HTML z Wikipedie je jen text
@@ -455,8 +451,8 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
         await plain.context.close();
     });
 
-    await t.test('procvičení okruhu měst: u místa v Česku otázka na název, u dalšího města na stát', async () => {
-        const { context, tab, log } = await setup(browser, { fixedRandom: true });
+    await t.test('procvičení okruhu ve variantě psaní: u místa v Česku otázka na název, u dalšího města na stát; 1,5× víc bodů', async () => {
+        const { context, tab, log } = await setup(browser, { variant: 'typed', fixedRandom: true });
         await tab.goto(`${ORIGIN}/`);
         await waitForHome(tab);
         await practiceCollection(tab, 'zemepis', 'c:mesto');
@@ -468,15 +464,17 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
         const description = await tab.textContent('p.italic');
         assert.doesNotMatch(description, /Testov/, description);
         assert.match(description, /na řece Svratce/);
-        assert.equal(await tab.locator('[data-action="choice"]').count(), 4);
-        assert.match(await appText(tab), /Za 4 body/);
+        assert.equal(await tab.locator('[data-action="choice"]').count(), 0, 've variantě psaní nejsou možnosti');
+        assert.match(await appText(tab), /Za 6 bodů/);
 
-        await answerRight(tab);
-        assert.match(await appText(tab), /Správně! \+4 body/);
-        assert.match(await appText(tab), /Bez nápovědy/);
+        await tab.fill('#answer-input', 'Testov');
+        await tab.press('#answer-input', 'Enter');
+        await waitForResult(tab);
+        assert.match(await appText(tab), /Správně! \+6 bodů/);
+        assert.match(await appText(tab), /Napsaná odpověď/);
         assert.match(await appText(tab), /Česká stopa/);
 
-        // Další město z okruhu (neopakuje se): otázka na stát s viditelným názvem; o zvoleném špatném státu výsledek nabídne popis
+        // Další město z okruhu (neopakuje se): otázka na stát s viditelným názvem; napsaný jiný stát výsledek pozná a nabídne o něm popis
         assert.match(await tab.textContent('[data-action="next"]'), /Další z okruhu/);
         await tab.click('[data-action="next"]');
         await waitForQuestion(tab);
@@ -486,25 +484,25 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
         assert.match(await appText(tab), new RegExp(`Název: ${next.name}`));
         assert.notEqual(next.name, 'Testov');
         assert.equal(next.category, 'mesto');
-        const wrong = next.question.choices.findIndex(choice => !choice.correct);
-        const other = next.question.choices[wrong].label;
-        await tab.click(`[data-action="choice"][data-index="${wrong}"]`);
+        await tab.fill('#answer-input', 'Rakousko');
+        await tab.press('#answer-input', 'Enter');
         await waitForResult(tab);
         assert.match(await appText(tab), /Bohužel, to není ono/);
         assert.match(await appText(tab), /správně 1 z 2/);
-        await tab.click(`[data-action="item-info"]:has-text("Ukaž ${other}")`);
-        await tab.waitForSelector(`#place-info h2:has-text("${other}")`);
+        await tab.click('[data-action="item-info"]:has-text("Ukaž Rakousko")');
+        await tab.waitForSelector('#place-info h2:has-text("Rakousko")');
         await tab.keyboard.press('Escape');
         assert.equal(await tab.locator('#place-info').count(), 0);
         // Fokus se po zavření okna vrátí na tlačítko, které ho otevřelo (ne na začátek stránky)
-        await tab.waitForFunction(name => document.activeElement.textContent.includes(`Ukaž ${name}`) && document.activeElement.dataset.action === 'item-info', other);
+        await tab.waitForFunction(() => /Ukaž Rakousko/.test(document.activeElement.textContent) && document.activeElement.dataset.action === 'item-info');
+        assert.equal(await tab.locator('section:has-text("ostatní možnosti")').count(), 0, 'u psaní nebyly možnosti vidět');
         assert.deepEqual(log.errors, []);
         assert.deepEqual(log.csp, []);
         await context.close();
     });
 
-    await t.test('stát: slepá mapa ho zvýrazní', async () => {
-        const { context, tab, log } = await setup(browser, { fixedRandom: true });
+    await t.test('stát: slepá mapa ho zvýrazní, psaná zkratka platí', async () => {
+        const { context, tab, log } = await setup(browser, { variant: 'typed', fixedRandom: true });
         await tab.goto(`${ORIGIN}/`);
         await waitForHome(tab);
         await practiceCollection(tab, 'zemepis', 'c:stat');
@@ -524,9 +522,11 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
         const factsPane = await tab.textContent('#hint-tab-panel [role="tabpanel"]');
         assert.match(factsPane, /Rozloha\s*41\s285 km²/);
         assert.doesNotMatch(factsPane, /Bern|Evropa/);
-        await answerRight(tab);
-        // Dvě nápovědy (mapa, fakta; další věty jsou rovnou v otázce) z 4 bodů ubraly 2
-        assert.match(await appText(tab), /Správně! \+2 body/);
+        await tab.fill('#answer-input', 'svycarsko');
+        await tab.press('#answer-input', 'Enter');
+        await waitForResult(tab);
+        // Dvě nápovědy (mapa, fakta; další věty jsou rovnou v otázce) z 4 bodů ubraly 2, psaná odpověď 1,5× (2 → 3 body)
+        assert.match(await appText(tab), /Správně! \+3 body/);
         assert.match(await appText(tab), /Evropa/);
         assert.deepEqual(log.errors, []);
         assert.deepEqual(log.csp, []);
@@ -805,7 +805,7 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
         await context.close();
     });
 
-    await t.test('nastavení: známost', async () => {
+    await t.test('nastavení: varianta hry a známost', async () => {
         const { context, tab, log } = await setup(browser);
         await tab.goto(`${ORIGIN}/`);
         await waitForHome(tab);
@@ -814,7 +814,8 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
         assert.match(await tab.textContent('#status-text'), /^Mix · /);
 
         await nav.settings(tab);
-        assert.equal(await tab.locator('#settings-overlay [data-variant]').count(), 0, 'psaní odpovědí se nevybírá');
+        await tab.click('#settings-overlay [data-variant="typed"]');
+        assert.match(await tab.textContent('#settings-note'), /od další otázky/);
         assert.equal(await tab.getAttribute('#settings-overlay [data-tier="known"]', 'aria-pressed'), 'true');
         // Tři úrovně: Základní, Mudrlant, Mudrlant Expert (uloží se a přežijí načtení nastavení)
         assert.deepEqual(await tab.locator('#settings-overlay [data-tier]').evaluateAll(buttons => buttons.map(button => button.dataset.tier)), ['known', 'all', 'expert']);
@@ -829,6 +830,20 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
         assert.equal(await tab.locator('#settings-overlay').count(), 0);
         assert.equal(await tab.locator('[data-action="choice"]').count(), 4, 'u rozehrané otázky zůstanou možnosti');
 
+        await tab.click('[data-action="give-up"]');
+        await waitForResult(tab);
+        await tab.click('[data-action="next"]');
+        await waitForQuestion(tab);
+        assert.equal(await tab.locator('#answer-input').count(), 1, 'další otázka už je na psaní');
+
+        // Zpět na možnosti jde hned (je to snazší)
+        await nav.settings(tab);
+        await tab.click('#settings-overlay [data-variant="choices"]');
+        assert.match(await tab.textContent('#settings-note'), /hned/);
+        await tab.keyboard.press('Escape');
+        assert.ok(await tab.locator('[data-action="choice"]').count() >= 2);
+        assert.equal(await tab.locator('#answer-input').count(), 0);
+
         // Známost i méně známé: v učení se kategorie počítají celé; kategorie jsou nad okruhy
         await openCollection(tab, 'zemepis', 'c:hora');
         assert.match(await tab.textContent('[data-checklist-count]'), /\/\s*4$/);
@@ -841,7 +856,7 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
     });
 
     await t.test('historie: otázka na osobnost s časovou osou, otázka na století, okruh popořadě', async () => {
-        const { context, tab, log } = await setup(browser, { fixedRandom: 0.5 });
+        const { context, tab, log } = await setup(browser, { variant: 'typed', fixedRandom: 0.5 });
         await tab.goto(`${ORIGIN}/`);
         await waitForHome(tab);
         await nav.dailySheet(tab);
@@ -853,6 +868,7 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
         const data = await readRound(tab);
         assert.equal(data.question.type, 'name');
         assert.equal(await tab.textContent('h2'), 'Kdo to je?');
+        assert.equal(await tab.getAttribute('#answer-input', 'placeholder'), 'Napiš jméno…');
         // Další věty článku jsou rovnou v otázce (bez jména)
         assert.deepEqual(hintKeys(data), ['photo', 'visual', 'facts']);
         assert.match(await tab.textContent('p.italic'), /Má bohatou historii/);
@@ -865,14 +881,16 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
         assert.match(axis, /život/);
         assert.match(axis, /vláda/);
         assert.match(axis, /1[56]\d0/, 'roky na ose');
-        await answerRight(tab);
+        await tab.fill('#answer-input', data.name);
+        await tab.press('#answer-input', 'Enter');
+        await waitForResult(tab);
         assert.match(await appText(tab), /Správně!/);
         assert.match(await appText(tab), /Vláda\s*1[56]\d\d–1[56]\d\d/);
         assert.match(await tab.textContent('#status-text'), /^Historie · Angličtí panovníci/);
         await context.close();
 
         // Do kterého století to patří? Jméno je vidět, letopočty z popisu i z nápověd zmizí
-        const second = await setup(browser, { fixedRandom: true });
+        const second = await setup(browser, { variant: 'typed', fixedRandom: true });
         await second.tab.goto(`${ORIGIN}/`);
         await waitForHome(second.tab);
         await practiceCollection(second.tab, 'historie', 'premyslovci');
@@ -887,7 +905,9 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
         assert.ok(century.hints.every(hint => hint.kind !== 'facts' || hint.extra));
         assert.ok(century.hints.flatMap(hint => hint.facts || []).every(fact => !/\d/.test(fact.value)));
         assert.ok(century.hints.filter(hint => hint.kind === 'visual').every(hint => hint.spec.blind));
-        await answerRight(second.tab);
+        await second.tab.fill('#answer-input', '13');
+        await second.tab.press('#answer-input', 'Enter');
+        await waitForResult(second.tab);
         assert.match(await appText(second.tab), /Správně!/);
         assert.match(await appText(second.tab), /13\. století/);
         // Ve výsledku už časová osa je
@@ -910,7 +930,7 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
         await second.context.close();
     });
 
-    await t.test('biologie: kam patří (řád), mapa rozšíření', async () => {
+    await t.test('biologie: kam patří (řád), mapa rozšíření, psaný vědecký název', async () => {
         const { context, tab, log } = await setup(browser, { fixedRandom: true });
         await tab.goto(`${ORIGIN}/`);
         await waitForHome(tab);
@@ -935,8 +955,8 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
         assert.match(await appText(tab), /Vědecký název\s*Panthera leo/);
         await context.close();
 
-        // Co je to za zvíře? Mapa rozšíření z Commons (SVG jako PNG náhled)
-        const second = await setup(browser, { fixedRandom: 0.5 });
+        // Co je to za zvíře? Mapa rozšíření z Commons (SVG jako PNG náhled), psaný vědecký název platí
+        const second = await setup(browser, { variant: 'typed', fixedRandom: 0.5 });
         await second.tab.goto(`${ORIGIN}/`);
         await waitForHome(second.tab);
         await openCollection(second.tab, 'biologie', 'selmy');
@@ -962,7 +982,9 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
         await second.tab.waitForFunction(() => { const map = document.querySelector('#hint-visual div[class*="bg-contain"]'); return map && /^url\("blob:/.test(map.style.backgroundImage); });
         assert.ok(second.log.photos.includes('/wikipedia/commons/thumb/1/12/Lion_range.svg/500px-Lion_range.svg.png'));
         assert.deepEqual(await attributeLeaks(second.tab, ['upload.wikimedia.org', 'Lion_range', 'Lion range']), []);
-        await answerRight(second.tab);
+        await second.tab.fill('#answer-input', 'panthera leo');
+        await second.tab.press('#answer-input', 'Enter');
+        await waitForResult(second.tab);
         assert.match(await appText(second.tab), /Správně!/);
         for (const run of [log, second.log]) {
             assert.deepEqual(run.errors, []);
@@ -972,7 +994,7 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
     });
 
     await t.test('chemie: značka prvku, slepá periodická tabulka, vzorec látky', async () => {
-        const { context, tab, log } = await setup(browser, { fixedRandom: true });
+        const { context, tab, log } = await setup(browser, { variant: 'typed', fixedRandom: true });
         await tab.goto(`${ORIGIN}/`);
         await waitForHome(tab);
 
@@ -986,7 +1008,7 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
         assert.match(await appText(tab), /Značka\s*Li/);
         assert.match(await appText(tab), /Protonové číslo\s*3/);
 
-        // Jakou značku má tento prvek? Nápověda latinský název (Natrium)
+        // Jakou značku má tento prvek? Nápověda latinský název (Natrium), psaná značka platí jen přesně
         await tab.click('[data-action="next"]');
         await waitForQuestion(tab);
         const symbol = await readRound(tab);
@@ -997,8 +1019,10 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
         assert.deepEqual(symbol.hints.map(hint => hint.label), ['latinský název']);
         await tab.click('[data-action="hint"]');
         assert.match(await tab.textContent('#hint-tab-panel [role="tabpanel"]'), /Latinsky\s*Natrium/);
-        await answerRight(tab);
-        assert.match(await appText(tab), /Správně! \+3 body/, 'po jedné nápovědě 3 body');
+        await tab.fill('#answer-input', 'Na');
+        await tab.press('#answer-input', 'Enter');
+        await waitForResult(tab);
+        assert.match(await appText(tab), /Správně! \+5 bodů/, 'po jedné nápovědě 3 body, psaná odpověď 1,5× (4,5 → 5)');
         assert.match(await appText(tab), /Latinsky\s*Natrium/, 'nápověda je i mezi fakty výsledku');
         await context.close();
 
@@ -1029,8 +1053,8 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
         assert.match(await appText(second.tab), /Správně!/);
         await second.context.close();
 
-        // Jaký vzorec má tato látka?
-        const third = await setup(browser, { fixedRandom: true });
+        // Jaký vzorec má tato látka? Psaný vzorec s obyčejnými číslicemi platí
+        const third = await setup(browser, { variant: 'typed', fixedRandom: true });
         await third.tab.goto(`${ORIGIN}/`);
         await waitForHome(third.tab);
         await practiceCollection(third.tab, 'chemie', 'c:latky');
@@ -1040,7 +1064,10 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
         assert.ok(!formula.hints.flatMap(hint => hint.facts || []).some(fact => fact.label === 'Vzorec'));
         assert.ok(!hintKeys(formula).includes('visual'), 'strukturní vzorec by prozradil odpověď');
         assert.ok(formula.hints.some(hint => hint.label === 'složení'), 'nápověda: z jakých prvků látka je');
-        await answerRight(third.tab);
+        // Vzorec napsaný obyčejnými číslicemi a malými písmeny platí (h2so4 = H₂SO₄)
+        await third.tab.fill('#answer-input', formula.question.accepted[0].replace(/[₀-₉]/g, digit => '₀₁₂₃₄₅₆₇₈₉'.indexOf(digit)).toLowerCase());
+        await third.tab.press('#answer-input', 'Enter');
+        await waitForResult(third.tab);
         assert.match(await appText(third.tab), /Správně!/);
         for (const run of [log, second.log, third.log]) {
             assert.deepEqual(run.errors, []);
@@ -1049,22 +1076,24 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
         await third.context.close();
     });
 
-    await t.test('fyzika: jednotka veličiny, co měří jednotka, fyzik s časovou osou', async () => {
-        const { context, tab, log } = await setup(browser, { fixedRandom: true });
+    await t.test('fyzika: jednotka veličiny (psaná značka), co měří jednotka, fyzik s časovou osou', async () => {
+        const { context, tab, log } = await setup(browser, { variant: 'typed', fixedRandom: true });
         await tab.goto(`${ORIGIN}/`);
         await waitForHome(tab);
         await nav.dailySheet(tab);
         assert.match(await tab.textContent('#daily-sheet [data-action="daily"][data-topic="fyzika"]'), /čeká/);
         await tab.keyboard.press('Escape');
 
-        // Jaká je jednotka SI této veličiny? Odpověď ukáže název i značku
+        // Jaká je jednotka SI této veličiny? Značka N platí, odpověď ukáže název i značku
         await practiceCollection(tab, 'fyzika', 'c:veliciny');
         const unit = await readRound(tab);
         assert.equal(unit.name, 'Síla');
         assert.equal(unit.question.type, 'unit');
         assert.equal(await tab.textContent('h2'), 'Jaká je jednotka SI této veličiny?');
         assert.ok(!unit.hints.flatMap(hint => hint.facts || []).some(fact => fact.label === 'Jednotka SI'));
-        await answerRight(tab);
+        await tab.fill('#answer-input', 'N');
+        await tab.press('#answer-input', 'Enter');
+        await waitForResult(tab);
         assert.match(await appText(tab), /Správně!/);
         assert.match(await appText(tab), /Jednotka SI\s*newton \(N\)/);
         await context.close();
@@ -1091,20 +1120,24 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
         await second.context.close();
     });
 
-    await t.test('první spuštění: rovnou Dnes bez výběru varianty, v otázce čtyři možnosti', async () => {
-        const { context, tab, log } = await setup(browser);
+    await t.test('první spuštění: výběr varianty hry, pak dnešní otázky', async () => {
+        const { context, tab, log } = await setup(browser, { variant: null });
         await tab.goto(`${ORIGIN}/`);
+        await tab.waitForSelector('text=Vítej v Mudrlantovi');
+        assert.equal(log.data, 0, 'bez varianty se nic nenačítá');
+        await tab.click('#variant-welcome [data-variant="typed"]');
         await waitForHome(tab);
-        assert.equal(await tab.locator('#variant-welcome').count(), 0);
+        assert.equal(await tab.evaluate(() => localStorage.getItem('mudrlant.variant')), 'typed');
         await nav.daily(tab, 'zemepis');
         await waitForQuestion(tab);
-        assert.equal(await tab.locator('[data-action="choice"]').count(), 4);
+        assert.equal(await tab.locator('#answer-input').count(), 1);
         assert.deepEqual(log.errors, []);
         await context.close();
     });
 
     await t.test('převzetí uložených dat z Geo Kvízu', async () => {
         const { context, tab, log } = await setup(browser, {
+            variant: null,
             storage: {
                 geoQuizVariant: 'typed',
                 geoQuizStats: JSON.stringify({
@@ -1122,6 +1155,7 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
         await nav.dailySheet(tab);
         assert.match(await tab.textContent('#daily-sheet [data-action="daily"][data-topic="zemepis"]'), /3 body\s*2/);
         await tab.keyboard.press('Escape');
+        assert.equal(await tab.evaluate(() => localStorage.getItem('mudrlant.variant')), 'typed');
         assert.deepEqual(await readStorage(tab, 'mudrlant.mistakes'), ['zemepis:Q4242']);
         assert.equal((await readStorage(tab, 'mudrlant.settings')).tier, 'all');
         assert.equal((await readStorage(tab, 'mudrlant.stats')).practice.points, 4);
@@ -1523,7 +1557,7 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
             });
         };
         // První spuštění: sova, hlavní tlačítko Google a pod ním odkaz bez přihlášení
-        const fresh = await setup(browser, { account: null });
+        const fresh = await setup(browser, { account: null, variant: null });
         await configure(fresh.context);
         await fresh.tab.goto(`${ORIGIN}/`);
         await fresh.tab.waitForSelector('#account-welcome');
@@ -1534,11 +1568,13 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
         assert.equal(new URL(fresh.tab.url()).searchParams.get('provider'), 'google');
         await fresh.context.close();
 
-        // Bez přihlášení: rovnou Dnes, volba se pamatuje
-        const host = await setup(browser, { account: null });
+        // Bez přihlášení: dál k výběru varianty, volba se pamatuje
+        const host = await setup(browser, { account: null, variant: null });
         await configure(host.context);
         await host.tab.goto(`${ORIGIN}/`);
         await host.tab.click('#account-welcome [data-action="play-as-host"]');
+        await host.tab.waitForSelector('#variant-welcome');
+        await host.tab.click('#variant-welcome [data-variant="choices"]');
         await waitForHome(host.tab);
         await host.tab.reload();
         await waitForHome(host.tab);
@@ -1546,11 +1582,11 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
         assert.deepEqual(host.log.errors, []);
         await host.context.close();
 
-        // Návrat z Googlu: úvod se přeskočí rovnou na Dnes
-        const back = await setup(browser, { account: null });
+        // Návrat z Googlu: úvod se přeskočí rovnou na variantu
+        const back = await setup(browser, { account: null, variant: null });
         await configure(back.context);
         await back.tab.goto(`${ORIGIN}/#access_token=tok-1&refresh_token=ref-1&expires_in=3600&token_type=bearer`);
-        await waitForHome(back.tab);
+        await back.tab.waitForSelector('#variant-welcome');
         assert.equal(await back.tab.locator('#account-welcome').count(), 0);
         await back.context.close();
 
@@ -1894,7 +1930,7 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
         await one.tab.click('[data-tut-skip]');
         await nav.challenges(one.tab);
 
-        // Nastavení výzvy: Vlajky, jen okruh vlajek států, i těžší otázky – hraje se přesně podle něj
+        // Nastavení výzvy: Vlajky, jen okruh vlajek států, i těžší otázky – hraje se přesně podle něj; psaní ve výzvě není (jen hra pro jednoho hráče)
         await one.tab.click('#challenges-section [data-action="new-challenge"]');
         await one.tab.click('[data-ch-who="anyone"]');
         await one.tab.click('[data-ch-open="topics"]');
@@ -1911,7 +1947,9 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
         // Tři úrovně obtížnosti: Základní, Mudrlant, Mudrlant Expert
         assert.equal(await one.tab.locator('[data-ch-level]').count(), 3);
         await one.tab.click('[data-ch-level="3"]');
-        assert.match(await one.tab.textContent('[data-ch-open="settings"]'), /Mudrlant Expert/);
+        assert.equal(await one.tab.locator('[data-ch-variant]').count(), 0, 'volba psaní ve výzvě není');
+        assert.match(await one.tab.textContent('[data-ch-answering]'), /Psaní odpovědí je jen ve hře pro jednoho hráče/);
+        assert.match(await one.tab.textContent('[data-ch-open="settings"]'), /Mudrlant Expert · Možnosti/);
         await one.tab.click('[data-ch-count="5"]');
         await one.tab.click('[data-ch-create]');
         await waitForQuestion(one.tab);
@@ -1919,6 +1957,7 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
         assert.deepEqual([custom.categories, custom.include_hard, custom.level, custom.variant, custom.invited_id], [['vlajka'], true, 3, 'choices', null]);
         const customRound = await one.tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.session')));
         assert.equal(customRound.data.category, 'vlajka', 'jen vybraný okruh');
+        assert.equal(customRound.round.variant, 'choices', 'pevný způsob odpovídání výzvy: výběr z možností');
         await one.tab.click('#btn-home');
         await waitForHome(one.tab);
 
@@ -2091,7 +2130,7 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
             ],
             subtitle: '', coords: null, isCzech: false, description: '', funFacts: []
         };
-        const session = { version: 8, data, round: { hintLevel: 3, answered: false, correct: false, points: 0, answer: null, gaveUp: false, tab: 'visual' }, mode: 'practice', pool: { kind: 'topic', topic: 'vlajky' }, challenge: null, timestamp: Date.now() };
+        const session = { version: 8, data, round: { hintLevel: 3, variant: 'choices', answered: false, correct: false, points: 0, typed: false, answer: null, gaveUp: false, tab: 'visual' }, mode: 'practice', pool: { kind: 'topic', topic: 'vlajky' }, challenge: null, timestamp: Date.now() };
         const { context, tab, log } = await setup(browser, { storage: { 'mudrlant.session': JSON.stringify(session) } });
         await tab.goto(`${ORIGIN}/#obnovit`);
         await waitForQuestion(tab);

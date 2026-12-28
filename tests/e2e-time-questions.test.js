@@ -1,4 +1,4 @@
-// Časové souvislosti v prohlížeči (time-questions.js): otázka se ukáže jako obyčejná otázka se čtyřmi možnostmi,
+// Časové souvislosti v prohlížeči (time-questions.js): otázka se ukáže jako obyčejná otázka se čtyřmi možnostmi (i ve variantě psaní),
 // v panelu osobnost či čtyři položky, nápověda s osou nic neprozradí, po odpovědi vysvětlení s roky a osa všech možností (visuals.js chronology).
 // Bez posouvání na 360×640 a 390×780 ve světlém i tmavém režimu, bez chyb CSP; do chyb ani opakování otázka nejde. Fotka osobnosti má rozměr
 // a „i“ v jejím rohu nepřekryje text (i na 412×915), nenačtená fotka ukáže ikonu bez „i“. SCREENSHOT_DIR=složka uloží snímky.
@@ -56,11 +56,11 @@ test('Časové souvislosti v prohlížeči', { skip: !chromium && 'Playwright ne
 
     // force = druh otázky (meet, order…), categories = kategorie tématu (výběr položky)
     // photos = false: obrázky z Commons se nenačtou (bez sítě, chyba serveru)
-    const open = async ({ width = 360, height = 640, colorScheme = 'light', topic = 'fyzika', categories = ['fyzici'], force = 'meet', photos = true } = {}) => {
+    const open = async ({ width = 360, height = 640, colorScheme = 'light', variant = 'choices', topic = 'fyzika', categories = ['fyzici'], force = 'meet', photos = true } = {}) => {
         const context = await browser.newContext({ serviceWorkers: 'block', viewport: { width, height }, colorScheme });
         await context.clock.setFixedTime(new Date('2026-11-04T12:00:00'));
         const seed = {
-            'mudrlant.account': 'host', 'mudrlant.tutorial': { how: 'done' }, 'mudrlant.tips': { off: true },
+            'mudrlant.account': 'host', 'mudrlant.variant': variant, 'mudrlant.tutorial': { how: 'done' }, 'mudrlant.tips': { off: true },
             'mudrlant.settings': { tier: 'known', categories: { [topic]: categories }, seen: [topic] }
         };
         await context.addInitScript((values) => {
@@ -68,7 +68,7 @@ test('Časové souvislosti v prohlížeči', { skip: !chromium && 'Playwright ne
             window.MUDRLANT_NUMERIC_RATE = 0;
             if (sessionStorage.getItem('seeded')) return;
             sessionStorage.setItem('seeded', '1');
-            for (const [key, value] of Object.entries(values)) localStorage.setItem(key, JSON.stringify(value));
+            for (const [key, value] of Object.entries(values)) localStorage.setItem(key, key === 'mudrlant.variant' ? value : JSON.stringify(value));
         }, seed);
         await context.route(/^https:\/\//, route => {
             const url = new URL(route.request().url());
@@ -325,24 +325,26 @@ test('Časové souvislosti v prohlížeči', { skip: !chromium && 'Playwright ne
         }
     });
 
-    await t.test('skladatelé: která událost přišla až po smrti, možnosti pod osobností, 4 body', async () => {
-        const { context, tab, problems } = await open({ topic: 'hudba', categories: ['skladatele'], force: 'after' });
+    await t.test('ve variantě psaní jsou u Časových souvislostí možnosti (body jako u psaní, jako u číselných otázek)', async () => {
+        const { context, tab, problems } = await open({ variant: 'typed', topic: 'hudba', categories: ['skladatele'], force: 'after' });
         const { data } = await session(tab);
         assert.equal(data.time.type, 'after');
         assert.match(data.question.title, /až po smrti této osobnosti\?$/);
+        assert.equal(await tab.locator('#answer-input').count(), 0, 'bez pole pro psaní');
         assert.equal(await tab.locator('[data-action="choice"]').count(), 4);
-        assert.match(await tab.textContent('#app-content'), /Za 4 body/);
-        // Panel s osobností nahoře, možnosti pod ním
+        assert.match(await tab.textContent('#app-content'), /Za 6 bodů/);
+        // Panel s osobností nahoře, možnosti pod ním (pole pro psaní nahoru kvůli klávesnici tu není)
         const lead = await tab.locator('[data-time-lead]').boundingBox();
         const choice = await tab.locator('[data-action="choice"]').first().boundingBox();
         assert.ok(lead.y < choice.y);
         assert.ok(await overflow(tab) <= 1);
-        await shot(tab, 'cas-po-smrti-360');
+        await shot(tab, 'cas-za-zivota-psani-360');
         await tab.click(`[data-action="choice"][data-index="${data.question.choices.findIndex(choice => choice.correct)}"]`);
         await tab.waitForSelector('[data-time-explain]');
         const round = (await session(tab)).round;
         assert.equal(round.correct, true);
-        assert.equal(round.points, 4);
+        assert.equal(round.points, 6);
+        assert.equal(round.typed, false, 'odpověď z možností (odznak za psaní se nepočítá)');
         assert.match(await tab.textContent('[data-time-explain]'), /po smrti/);
         assert.deepEqual(problems, []);
         await context.close();
@@ -446,8 +448,8 @@ test('Časové souvislosti v prohlížeči', { skip: !chromium && 'Playwright ne
         await context.addInitScript((values) => {
             if (sessionStorage.getItem('seeded')) return;
             sessionStorage.setItem('seeded', '1');
-            for (const [key, value] of Object.entries(values)) localStorage.setItem(key, JSON.stringify(value));
-        }, { 'mudrlant.account': 'host', 'mudrlant.tutorial': { how: 'done' }, 'mudrlant.tips': { off: true } });
+            for (const [key, value] of Object.entries(values)) localStorage.setItem(key, key === 'mudrlant.variant' ? value : JSON.stringify(value));
+        }, { 'mudrlant.account': 'host', 'mudrlant.variant': 'typed', 'mudrlant.tutorial': { how: 'done' }, 'mudrlant.tips': { off: true } });
         await context.route(/^https:\/\//, route => {
             const url = new URL(route.request().url());
             if (url.hostname === 'cs.wikipedia.org') return route.fulfill({ json: { query: { pages: {} } } });
@@ -475,6 +477,7 @@ test('Časové souvislosti v prohlížeči', { skip: !chromium && 'Playwright ne
         }
         assert.ok(found, 'v Kvízu dne je Časová souvislost');
         assert.ok(found.index >= 2, 'ne mezi prvními dvěma (nejsnazšími) otázkami');
+        assert.equal(await tab.locator('#answer-input').count(), 0, 'jen výběr z možností');
         assert.ok(await overflow(tab) <= 1, 'otázka Kvízu dne bez posouvání');
         await shot(tab, 'cas-kviz-dne-360');
         await tab.click(`[data-action="choice"][data-index="${found.data.question.choices.findIndex(choice => choice.correct)}"]`);

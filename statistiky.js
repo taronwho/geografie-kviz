@@ -71,13 +71,13 @@
 
     // --- Uložený souhrn ---
     // { v: 1, since: první den záznamu, days: { den: [odpovědi, správně] }, t: { téma: { okruh: [odpovědi, správně] } },
-    //   m: { druh hry: [o, s] }, k: { known: [o, s], hard: [o, s] }, h: [[o, s] × 5 podle počtu nápověd 0–4],
+    //   m: { druh hry: [o, s] }, k: { known: [o, s], hard: [o, s] }, h: [[o, s] × 5 podle počtu nápověd 0–4], w: { choices: [o, s], typed: [o, s] },
     //   ms: { sum, n (do 2 min), slow (déle), cs, cn (správné do 2 min), b: [6 košů] },
     //   g: { téma: [o, s] } = odpovědi v ostatních hrách (Bleskovka, Přežití, Půlnoční výzva, Boss, Karetní duel, Dobývání, Učit se):
     //   okno Statistiky je neukazuje, jen se počítají do cílů božských vajec (oddíl 139),
     //   x: { 'téma|správně id|odpověď id': [kolikrát, správně text, odpověď text, poslední den] } }
     const empty = () => ({ v: 1, since: '', days: {}, t: {}, m: {}, k: { known: [0, 0], hard: [0, 0] }, h: [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0]],
-        ms: { sum: 0, n: 0, slow: 0, cs: 0, cn: 0, b: [0, 0, 0, 0, 0, 0] }, x: {}, g: {} });
+        w: { choices: [0, 0], typed: [0, 0] }, ms: { sum: 0, n: 0, slow: 0, cs: 0, cn: 0, b: [0, 0, 0, 0, 0, 0] }, x: {}, g: {} });
     const parse = (raw) => {
         const state = empty();
         if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return state;
@@ -97,6 +97,7 @@
         if (raw.m && typeof raw.m === 'object') for (const id of MODES) { const p = pair(raw.m[id]); if (p[0]) state.m[id] = p; }
         if (raw.k && typeof raw.k === 'object') { state.k.known = pair(raw.k.known); state.k.hard = pair(raw.k.hard); }
         if (Array.isArray(raw.h)) state.h = state.h.map((_, i) => pair(raw.h[i]));
+        if (raw.w && typeof raw.w === 'object') { state.w.choices = pair(raw.w.choices); state.w.typed = pair(raw.w.typed); }
         if (raw.ms && typeof raw.ms === 'object') {
             const ms = raw.ms;
             state.ms = { sum: whole(ms.sum, 1e13), n: whole(ms.n), slow: whole(ms.slow), cs: whole(ms.cs, 1e13), cn: Math.min(whole(ms.cn), whole(ms.n)),
@@ -113,7 +114,7 @@
         return state;
     };
     const bump = (target, correct) => { target[0] += 1; if (correct) target[1] += 1; };
-    // Zapíše jednu odpověď. event: { topic, category, correct, gaveUp, hints (0–4), known (true | false | null), ms (null = neznámo),
+    // Zapíše jednu odpověď. event: { topic, category, correct, gaveUp, typed, hints (0–4), known (true | false | null), ms (null = neznámo),
     //   mode ('daily' | 'practice' | 'challenge' | 'quiz'), right: { id, label } (správná odpověď), wrong: { id, label } (zvolená jiná položka) }.
     // Vrátí nový stav (starý se nemění); bez platného dne nebo tématu ho vrátí beze změny.
     // Odpověď z hry, která se do Statistik nepočítá (viz g výš). Vrátí nový stav, bez tématu beze změny
@@ -154,6 +155,7 @@
         else if (event.known === false) bump(state.k.hard, correct);
         const hints = Number.isInteger(event.hints) ? Math.max(0, Math.min(4, event.hints)) : 0;
         bump(state.h[hints], correct);
+        bump(state.w[event.typed ? 'typed' : 'choices'], correct);
         const ms = Number(event.ms);
         if (event.ms !== null && event.ms !== undefined && Number.isFinite(ms) && ms >= 0 && !event.gaveUp) {
             const bucket = TIME_EDGES.findIndex(edge => ms < edge);
@@ -329,6 +331,7 @@
         return {
             known: [row('Známější položky', state.k.known), row('Méně známé položky', state.k.hard)],
             hints: state.h.map((p, i) => row(hintLabels[i], p)),
+            ways: [row('Výběr z možností', state.w.choices), row('Psaní odpovědi', state.w.typed)],
             modes: MODES.map(id => row(MODE_LABELS[id], state.m[id] || [0, 0])),
             time: {
                 n: ms.n, slow: ms.slow, avg: ms.n ? ms.sum / ms.n : null, avgCorrect: ms.cn ? ms.cs / ms.cn : null,
@@ -375,6 +378,7 @@
             { label: 'Nejvíc odpovědí za den', value: busiest ? num(busiest[1].a) : '0', note: busiest ? longDay(busiest[0]) : '' },
             { label: 'Nejvíc správných za den', value: sharpest ? num(sharpest[1].c) : '0', note: sharpest ? longDay(sharpest[0]) : '' },
             { label: 'Správně bez nápovědy', value: num(n('noHint')) },
+            { label: 'Správně napsaných odpovědí', value: num(n('typedCorrect')) },
             { label: 'Správně u méně známých položek', value: num(n('hardCorrect')) },
             { label: 'Opravené chyby', value: num(n('fixed')) }
         ] });
@@ -495,6 +499,7 @@
             </div>
             ${section('Obtížnost položek', rateList(d.known, true), 'data-st-known')}
             ${section('Nápovědy', rateList(d.hints, true), 'data-st-hints')}
+            ${section('Způsob odpovědi', rateList(d.ways, true))}
             ${section('Kde odpovídáš', rateList(d.modes, true))}
             ${section('Doba odpovědi', `
                 <div class="${CARD} flex flex-col gap-2" data-st-timing>

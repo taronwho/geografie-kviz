@@ -63,6 +63,7 @@ const opener = (browser, origin) => async ({ state = seeded(), viewport = { widt
         if (sessionStorage.getItem('seeded')) return;
         sessionStorage.setItem('seeded', '1');
         localStorage.setItem('mudrlant.account', JSON.stringify('host'));
+        localStorage.setItem('mudrlant.variant', 'choices');
         localStorage.setItem('mudrlant.tutorial', JSON.stringify({ how: 'done' }));
         localStorage.setItem('mudrlant.tips', JSON.stringify({ off: true }));
         for (const [key, value] of Object.entries(entries)) localStorage.setItem(key, value);
@@ -353,7 +354,7 @@ test('Hnízdo oddíl 23: sběratelská karta, schopnosti, parťák a strážce, 
         await nav.topic(tab, 'zemepis');
         let button = null;
         for (let i = 0; i < 6 && !button; i++) {
-            await tab.waitForSelector('[data-action="choice"], [data-action="map-confirm"], [data-action="order-confirm"], #estimate-form', { timeout: 30000 });
+            await tab.waitForSelector('[data-action="choice"], #answer-form, [data-action="map-confirm"], [data-action="order-confirm"], #estimate-form', { timeout: 30000 });
             button = await tab.$('[data-nest-hint] [data-action="nest-hint"]');
             if (button) break;
             assert.equal(await tab.$('[data-nest-hint]'), null, 'bez možností žádná nápověda parťáka');
@@ -376,7 +377,7 @@ test('Hnízdo oddíl 23: sběratelská karta, schopnosti, parťák a strážce, 
         // Dnešní otázky: tlačítko parťáka nikdy (ani s oborem Zeměpis)
         await tab.click('#btn-home').catch(() => {});
         await nav.daily(tab, 'zemepis');
-        await tab.waitForSelector('[data-action="choice"], [data-action="map-confirm"]', { timeout: 30000 });
+        await tab.waitForSelector('[data-action="choice"], #answer-form, [data-action="map-confirm"]', { timeout: 30000 });
         assert.equal(await tab.$('[data-nest-hint]'), null, 'v Dnešních otázkách žádná nápověda parťáka');
         assert.deepEqual(problems, []);
         await context.close();

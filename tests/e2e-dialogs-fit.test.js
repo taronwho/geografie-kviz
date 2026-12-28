@@ -77,7 +77,7 @@ const EVA = uid(3);
 const TOMAS = uid(5);
 const USERS = { 'tok-u1': { id: ME, name: 'Jana Nováková' } };
 const login = { 'mudrlant.auth': JSON.stringify({ access_token: 'tok-u1', refresh_token: 'r', expires_at: 4102444800, user: { id: ME, email: 'jana.novakova@example.com', name: 'Jana Nováková' } }) };
-const BADGES = ['odpovedi-2500', 'rada-50', 'serie-60', 'dny-100', 'dokonale-14', 'bez-napovedy-500', 'tezke-200', 'vyzvy-100', 'vyhry-50', 'vyhry-v-rade-10',
+const BADGES = ['odpovedi-2500', 'rada-50', 'serie-60', 'dny-100', 'dokonale-14', 'bez-napovedy-500', 'psani-500', 'tezke-200', 'vyzvy-100', 'vyhry-50', 'vyhry-v-rade-10',
     'zalozene-50', 'perfektni-vyzvy-25', 'uroven-50', 'poznane-3000', 'vsestrannost-9', 'hvezdy-2', 'tema-zemepis-600', 'tema-historie-300', 'zbehly-vlajky-25', 'turnaj-semifinale',
     'kviz-dne-50', 'kviz-serie-14', 'bleskovka-16'];
 const player = (n, name, avatar, extra = {}) => ({ id: uid(n), display_name: name, avatar, color: 'sky', frame: null, title_pref: null, owl: null, xp: 100 * n, badges: [], rating: 1200, rated_games: 5, blocked_topics: [], accepts_mix: true, ...extra });
@@ -365,7 +365,7 @@ const setup = async (browser, { viewport, storage = {}, db = newDb(), query = ''
         if (sessionStorage.getItem('test-storage-set')) return;
         sessionStorage.setItem('test-storage-set', '1');
         Object.entries(entries).forEach(([key, value]) => (key.startsWith('session:') ? sessionStorage.setItem(key.slice(8), value) : localStorage.setItem(key, value)));
-    }, { 'mudrlant.tutorial': JSON.stringify({ how: 'done' }), 'mudrlant.tips': JSON.stringify({ off: true }), ...(welcome ? {} : { 'mudrlant.account': JSON.stringify('host') }), ...(signedOut ? {} : login), ...richStorage(), ...storage });
+    }, { 'mudrlant.tutorial': JSON.stringify({ how: 'done' }), 'mudrlant.tips': JSON.stringify({ off: true }), 'mudrlant.variant': 'choices', ...(welcome ? {} : { 'mudrlant.account': JSON.stringify('host') }), ...(signedOut ? {} : login), ...richStorage(), ...storage });
     const tab = await context.newPage();
     tab.setDefaultTimeout(10000);
     const log = { errors: [], csp: [] };

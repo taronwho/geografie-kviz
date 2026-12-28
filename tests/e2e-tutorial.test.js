@@ -1,5 +1,5 @@
 // Tutoriál v prohlížeči (tutorial.js, docs/sovicka/151-zacatek-a-tutorial.md): nováček zahraje první otázku a projde celou prohlídku;
-// přeskočení, Teď ne, tlačítko Tutoriál, odolnost (pomalá síť, obnovení stránky, Zpět, okna, rychlé
+// přeskočení, Teď ne, tlačítko Tutoriál, odolnost (pomalá síť, obnovení stránky, Zpět, okna, psaní, rychlé
 // klepání, zápis ze starší verze, postup z účtu), CSP, bez posouvání okna.
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -49,18 +49,19 @@ test('tutorial při prvním spuštění', { skip: !chromium && 'Playwright není
     t.after(async () => { await browser.close(); server.close(); });
 
     // done = tutoriál je už hotový (jako u ostatních testů); stored = přesný zápis klíče; jinak čistý start v novém zařízení
-    // slow = prodleva (ms) odpovědí Wikipedie
-    const open = async ({ done = false, stored = null, seed = {}, slow = 0, viewport = { width: 390, height: 780 }, scheme = 'light', now = null } = {}) => {
+    // slow = prodleva (ms) odpovědí Wikipedie; variant = způsob odpovídání
+    const open = async ({ done = false, stored = null, seed = {}, variant = 'choices', slow = 0, viewport = { width: 390, height: 780 }, scheme = 'light', now = null } = {}) => {
         const context = await browser.newContext({ serviceWorkers: 'block', viewport, colorScheme: scheme });
         await context.addInitScript(() => { window.MUDRLANT_NUMERIC_RATE = 0; }); // jen obyčejné otázky (Seřaď a Odhadni číslo: e2e-numeric)
-        await context.addInitScript(({ isDone, preset, extra }) => {
+        await context.addInitScript(({ isDone, preset, mode, extra }) => {
             if (sessionStorage.getItem('seeded')) return;
             sessionStorage.setItem('seeded', '1');
             localStorage.setItem('mudrlant.account', JSON.stringify('host'));
+            localStorage.setItem('mudrlant.variant', mode);
             if (isDone) localStorage.setItem('mudrlant.tutorial', JSON.stringify({ how: 'done' }));
             if (preset) localStorage.setItem('mudrlant.tutorial', preset);
             Object.entries(extra).forEach(([key, value]) => localStorage.setItem(key, value));
-        }, { isDone: done, preset: stored, extra: seed });
+        }, { isDone: done, preset: stored, mode: variant, extra: seed });
         // Cizí servery (Wikipedie) buď hned selžou, nebo odpovídají se zpožděním
         await context.route(/^https?:\/\/(?!127\.0\.0\.1)/, async (route) => {
             if (slow) await new Promise(resolve => setTimeout(resolve, slow));
@@ -113,7 +114,7 @@ test('tutorial při prvním spuštění', { skip: !chromium && 'Playwright není
         return Math.abs(r.left + r.right - left - right) <= 4 && Math.abs(r.top + r.bottom - top - bottom) <= 4 && r.width - (right - left) <= 12 && r.height - (bottom - top) <= 12;
     }, selectors, { timeout: 10000 });
     // Otázka: nápověda (když ji otázka má), odpověď, výsledek
-    const answerQuestion = async (tab, { prefix = '' } = {}) => {
+    const answerQuestion = async (tab, { typed = false, enter = true, prefix = '' } = {}) => {
         await tab.waitForFunction(() => {
             const el = document.querySelector('#tutorial:not(.hidden) [data-tut-title]');
             return el && ['Nápověda', 'Odpověď'].includes(el.textContent) && !document.querySelector('#tutorial [data-tut-panels]').classList.contains('hidden');
@@ -127,7 +128,13 @@ test('tutorial při prvním spuštění', { skip: !chromium && 'Playwright není
         await waitTitle(tab, 'Odpověď');
         await inside(tab, 'Odpověď');
         if (prefix) await shot(tab, `${prefix}3-odpoved`);
-        await tab.click('[data-action="choice"]');
+        if (typed) {
+            assert.match(await tab.textContent('[data-tut-text]'), /Napiš odpověď/);
+            assert.equal(await blocked(tab, '#answer-input'), false, 'pole pro odpověď je klikatelné');
+            await tab.fill('#answer-input', 'nevim');
+            if (enter) await tab.press('#answer-input', 'Enter');
+            else await tab.click('#answer-form button[type="submit"]');
+        } else await tab.click('[data-action="choice"]');
         await waitTitle(tab, 'Výsledek');
         await ringCentered(tab, ['[data-verdict]']);
         await inside(tab, 'Výsledek');
@@ -310,14 +317,16 @@ test('tutorial při prvním spuštění', { skip: !chromium && 'Playwright není
         await context.close();
     });
 
-    await t.test('dřívější volba psaní odpovědí se nečte: první otázka má možnosti', async () => {
+    await t.test('psaná odpověď: Enter i klepnutí na Odeslat', async () => {
         fact = null;
-        const { context, tab, problems } = await open({ seed: { 'mudrlant.variant': 'typed' } });
-        await waitTitle(tab, 'Ahoj, jsem Mudrlant!');
-        await next(tab);
-        await answerQuestion(tab);
-        assert.deepEqual(problems, []);
-        await context.close();
+        for (const enter of [true, false]) {
+            const { context, tab, problems } = await open({ variant: 'typed' });
+            await waitTitle(tab, 'Ahoj, jsem Mudrlant!');
+            await next(tab);
+            await answerQuestion(tab, { typed: true, enter });
+            assert.deepEqual(problems, []);
+            await context.close();
+        }
     });
 
     await t.test('otázka na mapě se pro první otázku nevybere', async () => {
@@ -431,5 +440,35 @@ test('tutorial při prvním spuštění', { skip: !chromium && 'Playwright není
         await gone(b.tab);
         assert.deepEqual(await stored(b.tab), { how: 'done' });
         await b.context.close();
+    });
+
+    await t.test('uvítání: před výběrem varianty se tutoriál nespustí, začne až po výběru', async () => {
+        fact = null;
+        const context = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 390, height: 780 } });
+        await context.addInitScript(() => {
+            window.MUDRLANT_NUMERIC_RATE = 0;
+            if (sessionStorage.getItem('seeded')) return;
+            sessionStorage.setItem('seeded', '1');
+            localStorage.setItem('mudrlant.account', JSON.stringify('host'));
+        });
+        await context.route(/^https?:\/\/(?!127\.0\.0\.1)/, route => route.abort().catch(() => {}));
+        const tab = await context.newPage();
+        const problems = [];
+        tab.on('pageerror', error => problems.push(error.message));
+        await tab.goto(`${origin}/`);
+        await tab.waitForSelector('#variant-welcome [data-variant]');
+        await tab.click('#btn-home');
+        await nav.waitForHome(tab);
+        await tab.waitForTimeout(800);
+        assert.equal(await tab.locator('#tutorial').count(), 0, 'bez varianty tutoriál nečeká na otázku, která se nespustí');
+        assert.equal(await stored(tab), null);
+        await tab.click('#daily-card');
+        await tab.click('#daily-sheet [data-action="play-daily"]');
+        await tab.waitForSelector('#variant-welcome [data-variant]');
+        assert.equal(await tab.locator('#tutorial').count(), 0);
+        await tab.click('#variant-welcome [data-variant="choices"]');
+        await waitTitle(tab, 'Ahoj, jsem Mudrlant!');
+        assert.deepEqual(problems, []);
+        await context.close();
     });
 });

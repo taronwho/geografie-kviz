@@ -3,7 +3,7 @@
 Hráč napsal v Bossovi týdne „guláš“ u Gulášové polévky a „sušenka štěstí“ u Koláčku štěstí a hra neuznala ani jedno. Příčina: psaná
 odpověď znala jen název položky, další názvy tématu a kratší tvar bez pár pevných slov (Hrad, Bitva, jezero), polévku ani omáčku ne.
 Další název z úvodu článku („Koláček štěstí, také sušenka štěstí, je křupavá sušenka“) se jen zakrýval, jako odpověď neplatil. Platí to pro všechny
-psané odpovědi: trénink (do 28. 12. 2026, oddíl 152), Boss týdne i Tajemnou otázku (`quiz-core.js` `checkAnswer`).
+psané odpovědi: trénink, Boss týdne i Tajemnou otázku (`quiz-core.js` `checkAnswer`).
 
 Co se nově uzná:
 - **Kratší tvar bez obecného slova druhu.** Přívlastek bez druhu na konci (Gulášová polévka: gulášová, Sacherův dort: Sacherův,

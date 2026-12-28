@@ -94,9 +94,14 @@ test('přijímané odpovědi: název i titulek článku, u státu i běžné ná
     assert.ok(core.isAnswerMatch('labe', labe) && core.isAnswerMatch('Elbe', labe));
 });
 
-test('body podle nápověd', () => {
-    // Bez nápovědy 4 body, každá nápověda o bod méně (level = 1 + použité nápovědy), aspoň 1
-    assert.deepEqual([1, 2, 3, 4, 5].map(level => core.pointsFor(level)), [4, 3, 2, 1, 1]);
+test('body podle nápověd a napsané odpovědi', () => {
+    // Bez nápovědy 4 body, každá nápověda o bod méně (level = 1 + použité nápovědy), aspoň 1; psaná odpověď (jen hra pro jednoho hráče)
+    // 1,5× zaokrouhleno na celé body; starší psaná výzva dvojnásobek (LEGACY_TYPED_FACTOR)
+    assert.deepEqual([1, 2, 3, 4, 5].map(level => core.pointsFor(level, false)), [4, 3, 2, 1, 1]);
+    assert.deepEqual([1, 2, 3, 4].map(level => core.pointsFor(level, true)), [6, 5, 3, 2]);
+    assert.equal(core.TYPED_FACTOR, 1.5);
+    assert.deepEqual([1, 2, 3, 4].map(level => core.pointsFor(level, core.LEGACY_TYPED_FACTOR)), [8, 6, 4, 2]);
+    assert.ok([1, 2, 3, 4].every(level => Number.isInteger(core.pointsFor(level, true))));
     assert.equal(core.formatPoints(1), '1 bod');
     assert.equal(core.formatPoints(3), '3 body');
     assert.equal(core.formatPoints(6), '6 bodů');
@@ -120,9 +125,9 @@ test('text pro sdílení', () => {
     const topic = { title: 'Zeměpis', emoji: '🌍' };
     const text = core.buildShareText({
         appName: 'Mudrlant', topic, dayKey: '2026-10-16',
-        result: { correct: true, points: 4, hintLevel: 1, levelCount: 4 }, streak: 4, url: 'https://example.org/'
+        result: { correct: true, points: 8, hintLevel: 1, levelCount: 4, typed: true }, streak: 4, url: 'https://example.org/'
     });
-    assert.equal(text, 'Mudrlant · 🌍 Zeměpis · 16. 10. 2026\n✅ 4 body · nápovědy 0/3\n🔥 Série: 4\nhttps://example.org/');
+    assert.equal(text, 'Mudrlant · 🌍 Zeměpis · 16. 10. 2026\n✅ 8 bodů · nápovědy 0/3 · napsáno\n🔥 Série: 4\nhttps://example.org/');
     const lost = core.buildShareText({ appName: 'Mudrlant', topic, dayKey: '2026-10-16', result: { correct: false, points: 0, hintLevel: 3, levelCount: 3 }, streak: 0, url: '' });
     assert.equal(lost, 'Mudrlant · 🌍 Zeměpis · 16. 10. 2026\n❌ tentokrát ne · nápovědy 2/2\n🔥 Série: 0');
 });
@@ -633,7 +638,7 @@ test('odznaky: skupiny se stupni, podmínky podle počítadel a postupu', () => 
     const fullAlbum = { percent: 100, sections: Object.fromEntries(core.ALBUM_SECTION_TITLES.map(([section]) => [section, 100])) };
     // Všichni bossové týdne poražení (emblémy boss-<id>, poražené bosse dosazuje boss.js)
     const allBosses = Object.fromEntries(core.BOSS_EMBLEMS.map(([id]) => [id, '2026-11-09']));
-    const many = core.earnedBadgeIds({ tourBest: 6, tourWins: 60, weeksDone: 52, topicBest: topics12, correct: 10000, bestRun: 200, bestStreak: 365, days: 365, perfectDays: 60, dailyCorrect: 1000, noHint: 2500, hardCorrect: 1000, fixed: 1000, challenges: 500, wins: 100, bestWinRun: 25, created: 250, perfectChallenges: 100, topics, quizDone: 365, quizBestStreak: 100, quizPerfect: 100, blitzBest: 25, survivalBest: 75, mapExact: 500, estimateGood: 500, orderPerfect: 500, mysterySolved: 365, goldCorrect: 100, conquestWins: 50, bets: 60, betBestRun: 15, chainDone: 365, chainClean: 60, weekendDone: 50, weekendPerfect: 25 }, { level: 100, learned: 10000, topicStars: stars, topicCount: 14, album: fullAlbum, bosses: allBosses, clean: { months: 12 } });
+    const many = core.earnedBadgeIds({ tourBest: 6, tourWins: 60, weeksDone: 52, topicBest: topics12, correct: 10000, bestRun: 200, bestStreak: 365, days: 365, perfectDays: 60, dailyCorrect: 1000, noHint: 2500, typedCorrect: 2500, hardCorrect: 1000, fixed: 1000, challenges: 500, wins: 100, bestWinRun: 25, created: 250, perfectChallenges: 100, topics, quizDone: 365, quizBestStreak: 100, quizPerfect: 100, blitzBest: 25, survivalBest: 75, mapExact: 500, estimateGood: 500, orderPerfect: 500, mysterySolved: 365, goldCorrect: 100, conquestWins: 50, bets: 60, betBestRun: 15, chainDone: 365, chainClean: 60, weekendDone: 50, weekendPerfect: 25 }, { level: 100, learned: 10000, topicStars: stars, topicCount: 14, album: fullAlbum, bosses: allBosses, clean: { months: 12 } });
     assert.equal(many.length, core.BADGES.length, 'všechny odznaky jdou získat');
     assert.ok(!core.earnedBadgeIds({ topics: { a: 1 } }, x).includes('vsestranny'));
     // Do účtu jen nejvyšší stupně a zpět
@@ -656,10 +661,9 @@ test('odznaky: skupiny jsou vyvážené (5 až 10 stupňů) a dřívější odzn
         if (FEW_TIERS[group.id]) { assert.equal(group.badges.length, FEW_TIERS[group.id], group.id); continue; }
         assert.ok(group.badges.length >= 5 && group.badges.length <= 10, `${group.id}: ${group.badges.length} stupňů`);
     }
-    // Id odznaků, které hráči mohli získat před vyvážením; žádné nesmí zmizet (jen Psaní odpovědí
-    // zmizelo se samotným psaním 28. 12. 2026, neměl je nikdo)
+    // Id odznaků, které hráči mohli získat před vyvážením; žádné nesmí zmizet
     const OLD = ['prvni-krok', 'stovka', 'tisicovka', 'odpovedi-10000', 'strelec', 'neomylny', 'rada-100', 'tyden', 'mesic', 'serie-365', 'dny-365', 'dokonaly-den', 'dokonale-30',
-        'dnes-250', 'bez-napovedy', 'bez-napovedy-500', 'do-hloubky', 'tezke-200', 'chyby-200', 'soupere', 'vyzvy-100', 'vitez', 'gladiator', 'vyhry-100',
+        'dnes-250', 'bez-napovedy', 'bez-napovedy-500', 'pisatel', 'psani-500', 'do-hloubky', 'tezke-200', 'chyby-200', 'soupere', 'vyzvy-100', 'vitez', 'gladiator', 'vyhry-100',
         'vyhry-v-rade-10', 'zalozene-50', 'perfektni-vyzvy-25', 'znalec', 'mudrc', 'uroven-100', 'poznane-3000', 'vsestranny', 'hvezdar', 'mistr-oboru', 'vsechna-temata-1',
         'vsechna-temata-3', 'vsechna-temata-5', 'tema-zemepis-25', 'tema-sport-300', 'zbehly-zemepis', 'zbehly-sport', 'turnaj-ucast', 'turnaj-zlato', 'turnaj-postupy-15', 'tydenni-cile', 'tydenni-cile-20'];
     for (const id of OLD) assert.ok(core.BADGE_BY_ID[id], `odznak ${id} zůstal`);

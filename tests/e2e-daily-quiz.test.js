@@ -152,7 +152,7 @@ const setup = async (browser, storage, { viewport = { width: 390, height: 780 },
         if (sessionStorage.getItem('test-storage-set')) return;
         sessionStorage.setItem('test-storage-set', '1');
         Object.entries(entries).forEach(([k, v]) => localStorage.setItem(k, v));
-    }, { 'mudrlant.tutorial': JSON.stringify({ how: 'done' }), 'mudrlant.tips': JSON.stringify({ off: true }), 'mudrlant.account': JSON.stringify('host'), ...storage });
+    }, { 'mudrlant.tutorial': JSON.stringify({ how: 'done' }), 'mudrlant.tips': JSON.stringify({ off: true }), 'mudrlant.variant': 'choices', 'mudrlant.account': JSON.stringify('host'), ...storage });
     const tab = await context.newPage();
     const log = { errors: [], csp: [] };
     tab.on('pageerror', error => log.errors.push(error.message));
@@ -291,7 +291,8 @@ test('Kvíz dne v prohlížeči', { skip: !chromium && 'Playwright není nainsta
     t.after(() => browser.close());
 
     await t.test('host: karta, úvod, 10 otázek jen s možnostmi, výsledek, XP, sdílení textem i obrázkem, jeden pokus', async () => {
-        const { context, tab, log } = await setup(browser, {}, { viewport: { width: 360, height: 640 } });
+        // Hráč jinak píše odpovědi: Kvíz dne je pro všechny s výběrem z možností
+        const { context, tab, log } = await setup(browser, { 'mudrlant.variant': 'typed' }, { viewport: { width: 360, height: 640 } });
         assert.equal(await tab.getAttribute('#quiz-card', 'data-quiz-status'), 'new');
         assert.ok(await tab.$('#quiz-card [data-quiz-new]'), 'zlatá tečka: dnes ještě nehráno');
         assert.match(await quizText(tab), /Kvíz dne 10 otázek/);
@@ -320,6 +321,7 @@ test('Kvíz dne v prohlížeči', { skip: !chromium && 'Playwright není nainsta
         const seen = [];
         for (let i = 0; i < 10; i++) {
             await tab.waitForSelector('[data-action="choice"]', { timeout: 60000 });
+            assert.equal(await tab.$('#answer-form'), null, 'žádné psaní odpovědi');
             assert.match(await compact(tab, '#status-text'), new RegExp(`Kvíz dne · ${i + 1}/10`));
             assert.ok(await tab.$('[data-tour-timer]'), 'u otázky běží čas');
             // Body ve hře: čip vlevo nahoře (správná odpověď bez nápovědy za 4 body, třetí otázka špatně), vedle času se nepřekrývá

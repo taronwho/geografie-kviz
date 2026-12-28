@@ -9042,7 +9042,7 @@ language sql immutable set search_path = public as $$
         ('avatars', 'nuget', 'badge:rada-5'), ('avatars', 'kaktik', 'referral:novacek,pritel-1'), ('avatars', 'husa', 'badge:turnaj-postupy-1'),
         ('avatars', 'tousto', 'level:22'), ('avatars', 'racek', 'badge:kviz-dne-10'), ('avatars', 'sandal', 'badge:tema-zemepis-100'),
         ('avatars', 'aligat', 'badge:tema-geologie-100'), ('avatars', 'zralok', 'badge:tema-film-100'), ('avatars', 'snob', 'badge:tema-umeni-100'),
-        ('avatars', 'rohlik', 'level:33'), ('avatars', 'komar', 'badge:vikend-kviz-5'), ('avatars', 'trpas', 'badge:bez-napovedy-100'),
+        ('avatars', 'rohlik', 'level:33'), ('avatars', 'komar', 'badge:psani-100'), ('avatars', 'trpas', 'badge:bez-napovedy-100'),
         ('avatars', 'tchyne', 'badge:retezovka-cela-5'), ('avatars', 'kuryr', 'level:45'), ('avatars', 'kocov', 'badge:serie-60'), ('avatars', 'gauc', 'badge:dny-100'),
         ('avatars', 'podnaj', 'badge:dobyvatel-25'), ('avatars', 'upir', 'badge:boss-reziser'), ('avatars', 'plivak', 'badge:boss-rytir'),
         ('avatars', 'bricho', 'badge:boss-olympan'), ('avatars', 'papous', 'badge:boss-maestro'), ('avatars', 'syr', 'badge:vsechna-temata-1'),

@@ -51,6 +51,7 @@ const opener = (browser, origin) => async ({ viewport = { width: 360, height: 64
         if (sessionStorage.getItem('seeded')) return;
         sessionStorage.setItem('seeded', '1');
         localStorage.setItem('mudrlant.account', JSON.stringify('host'));
+        localStorage.setItem('mudrlant.variant', 'choices');
         localStorage.setItem('mudrlant.tutorial', JSON.stringify({ how: 'done' }));
         localStorage.setItem('mudrlant.tips', JSON.stringify({ off: true }));
         for (const [key, value] of Object.entries(entries)) localStorage.setItem(key, value);
@@ -95,7 +96,7 @@ const noOverlap = (tab) => tab.evaluate(() => {
 const toOffer = async (tab) => {
     await nav.topic(tab, 'zemepis');
     for (let i = 0; i < 8; i++) {
-        await tab.waitForSelector('[data-action="choice"], [data-action="map-confirm"], [data-action="order-confirm"], #estimate-form', { timeout: 30000 });
+        await tab.waitForSelector('[data-action="choice"], #answer-form, [data-action="map-confirm"], [data-action="order-confirm"], #estimate-form', { timeout: 30000 });
         if (await tab.$('[data-action="partak-call"]')) return;
         await tab.click('[data-action="give-up"]');
         await tab.click('[data-action="next"]');
@@ -176,7 +177,7 @@ test('Přivolat parťáka v tréninku', { skip: !chromium && 'Playwright není n
             else assert.equal(remembered.length, 0);
             // Tlačítko Další jde zmáčknout hned (reakce klepnutí nechytá)
             await tab.click('[data-action="next"]');
-            await tab.waitForSelector('[data-action="choice"], [data-action="map-confirm"], [data-action="order-confirm"], #estimate-form', { timeout: 30000 });
+            await tab.waitForSelector('[data-action="choice"], #answer-form, [data-action="map-confirm"], [data-action="order-confirm"], #estimate-form', { timeout: 30000 });
             assert.deepEqual(problems, [], label);
             await context.close();
         });
@@ -187,7 +188,7 @@ test('Přivolat parťáka v tréninku', { skip: !chromium && 'Playwright není n
         await nav.topic(tab, 'zemepis');
         let offers = 0;
         for (let i = 0; i < 9; i++) {
-            await tab.waitForSelector('[data-action="choice"], [data-action="map-confirm"], [data-action="order-confirm"], #estimate-form', { timeout: 30000 });
+            await tab.waitForSelector('[data-action="choice"], #answer-form, [data-action="map-confirm"], [data-action="order-confirm"], #estimate-form', { timeout: 30000 });
             if (await tab.$('[data-action="partak-call"]')) offers += 1;
             await tab.click('[data-action="give-up"]');
             await tab.click('[data-action="next"]');
@@ -195,7 +196,7 @@ test('Přivolat parťáka v tréninku', { skip: !chromium && 'Playwright není n
         assert.equal(offers, 3, 'nejvýš 3 nabídky za trénink');
         await tab.click('#btn-home').catch(() => {});
         await nav.daily(tab, 'zemepis');
-        await tab.waitForSelector('[data-action="choice"], [data-action="map-confirm"]', { timeout: 30000 });
+        await tab.waitForSelector('[data-action="choice"], #answer-form, [data-action="map-confirm"]', { timeout: 30000 });
         assert.equal(await tab.$('[data-action="partak-call"]'), null, 'v Dnešních otázkách žádný parťák');
         assert.equal(await tab.$('[data-partak-row]'), null);
         assert.deepEqual(problems, []);

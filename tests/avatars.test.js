@@ -281,7 +281,7 @@ const NEW = {
     kafe: { level: 6 }, holubz: { badge: 'mapa-5' }, kachna: { badge: 'serad-5' }, slepic: { badge: 'zalozene-1' }, nuget: { badge: 'rada-5' },
     kaktik: { referral: ['novacek', 'pritel-1'] }, husa: { badge: 'turnaj-postupy-1' }, tousto: { level: 22 }, racek: { badge: 'kviz-dne-10' },
     sandal: { badge: 'tema-zemepis-100' }, aligat: { badge: 'tema-geologie-100' }, zralok: { badge: 'tema-film-100' }, snob: { badge: 'tema-umeni-100' },
-    rohlik: { level: 33 }, komar: { badge: 'vikend-kviz-5' }, trpas: { badge: 'bez-napovedy-100' }, tchyne: { badge: 'retezovka-cela-5' }, kuryr: { level: 45 },
+    rohlik: { level: 33 }, komar: { badge: 'psani-100' }, trpas: { badge: 'bez-napovedy-100' }, tchyne: { badge: 'retezovka-cela-5' }, kuryr: { level: 45 },
     kocov: { badge: 'serie-60' }, gauc: { badge: 'dny-100' }, podnaj: { badge: 'dobyvatel-25' }, upir: { badge: 'boss-reziser' }, plivak: { badge: 'boss-rytir' },
     bricho: { badge: 'boss-olympan' }, papous: { badge: 'boss-maestro' }, syr: { badge: 'vsechna-temata-1' }, prd: { chest: 30 }, jednor: { rare: true },
     kure: { referral: ['pritel-10'] }, smrtka: { prestige: 2 }, brokik: { badge: 'tema-chemie-100' }, zampio: { badge: 'boss-amper' }, chrest: { badge: 'tema-mytologie-100' }, celerb: { badge: 'hvezdy-2' }, candid: { badge: 'uroven-20' }, hrozny: { badge: 'tema-fyzika-100' }, sob: { badge: 'odpovedi-500' }, cocka: { badge: 'tema-vlajky-100' }, pazitk: { badge: 'dokonale-7' }, brusin: { badge: 'zbehly-mytologie-5' }, pivonk: { badge: 'zbehly-biologie-5' }, kaprad: { badge: 'zbehly-zemepis-5' }, husita: { badge: 'zbehly-historie-5' }, hermel: { badge: 'perfektni-vyzvy-5' }, krab: { badge: 'tema-jidlo-100' }

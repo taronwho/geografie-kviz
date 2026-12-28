@@ -49,6 +49,7 @@ test('Nahlásit chybu v otázce', { skip: !chromium && 'Playwright není nainsta
             if (sessionStorage.getItem('seeded')) return;
             sessionStorage.setItem('seeded', '1');
             localStorage.setItem('mudrlant.account', JSON.stringify('host'));
+            localStorage.setItem('mudrlant.variant', 'choices');
             localStorage.setItem('mudrlant.tutorial', JSON.stringify({ how: 'done' }));
             if (login) localStorage.setItem('mudrlant.auth', login);
             if (devOn) localStorage.setItem('mudrlant.dev', '1');

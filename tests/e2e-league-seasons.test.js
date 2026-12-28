@@ -112,7 +112,7 @@ const setup = async (browser, storage, { viewport = { width: 390, height: 780 },
         sessionStorage.setItem('test-storage-set', '1');
         Object.entries(entries).forEach(([key, value]) => (key.startsWith('session:') ? sessionStorage.setItem(key.slice(8), value) : localStorage.setItem(key, value)));
     }, {
-        'mudrlant.tutorial': JSON.stringify({ how: 'done' }), 'mudrlant.tips': JSON.stringify({ off: true }), 'mudrlant.account': JSON.stringify('host'), 'session:mudrlant.nav': 'souperi:vyzvy',
+        'mudrlant.tutorial': JSON.stringify({ how: 'done' }), 'mudrlant.tips': JSON.stringify({ off: true }), 'mudrlant.variant': 'choices', 'mudrlant.account': JSON.stringify('host'), 'session:mudrlant.nav': 'souperi:vyzvy',
         // sberatel-25: hráč s takovým postupem má čtvrtinu Alba sbírky dávno (oslava milníku alba by jinak předběhla oslavu rámečku sezóny)
         'mudrlant.progress': JSON.stringify({ xp: 26000, counters: { correct: 2600, answered: 3400, challengesPlayed: 120, challengeWins: 30 }, badges: { vitez: '2026-10-01', 'vyhry-5': '2026-10-02', 'vyhry-25': '2026-10-20', 'serie-60': '2026-10-21', 'sberatel-25': '2026-10-22' } }),
         'mudrlant.rewards': JSON.stringify({ v: 1, diplomas: { zemepis: '2026-10-20' }, name: 'Jana Nováková' }),

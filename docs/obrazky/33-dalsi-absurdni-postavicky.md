@@ -98,7 +98,7 @@ Přiložit: `branding/sova-original.jpg` (vzor stylu)
 Cartoon sticker character portrait in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole character. A single funny, original character shown from the chest up, big expressive face looking at the viewer, centered and filling about 85 % of the frame, readable even as a tiny 40 px profile picture (simple bold shapes, no tiny details). Plain solid flat dark grey background, color #2d3034, no gradient, no shadow, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached owl image only as a style reference (line weight, shading); do not draw the owl and do not copy any existing cartoon character. Character: A garden gnome with a pointy red hat and a big white beard, a rebellious smirk, holding a single flower stem upright like a rude gesture but it is just a daisy, one eyebrow raised. Colors: red hat, white beard, blue tunic, yellow and white daisy. Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
 
-#### 401. `avatar-komar-upir.png` – Komár v kravatě – ✅ dodáno, zapojeno (`komar`, odznak Pět víkendů za 5 dohraných Víkendových kvízů, od 28. 12. 2026 místo zrušeného odznaku Mistr pera)
+#### 401. `avatar-komar-upir.png` – Komár v kravatě – ✅ dodáno, zapojeno (`komar`, odznak Mistr pera)
 
 Přiložit: `branding/sova-original.jpg` (vzor stylu)
 

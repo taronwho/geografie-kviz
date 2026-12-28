@@ -17,7 +17,7 @@ Krok má `id`, díl `part` (`start`, `try`, `tour`), způsob `mode` a cíl `targ
 |---|---|
 | uvítání | Zahraj si první otázku. Pak ti ukážu, co všechno tu najdeš. |
 | nápověda | Když nevíš, klepni na Nápovědu. Každá ti ubere bod. |
-| odpověď | Klepni na odpověď, která je podle tebe správná. |
+| odpověď | Klepni na odpověď, která je podle tebe správná. (psaní: Napiš odpověď a potvrď ji.) |
 | výsledek | Tady vidíš, jak to dopadlo a kolik XP dostáváš. |
 | nabídka | Ukázat ti celou hru? Krátká prohlídka ti ukáže, kde co najdeš. |
 | Úroveň a XP | Za hraní dostáváš XP a postupuješ na vyšší úroveň. Klepnutím na sovu otevřeš zajímavost dne. |

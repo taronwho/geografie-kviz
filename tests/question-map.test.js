@@ -151,7 +151,7 @@ test('otázka je čistá funkce položky (stejná pro všechny hráče) a ptá s
     assert.equal(MapQuestion.titleFor({ n: 'Camp Nou', c: 'sportoviste', ty: 'stadion' }), 'Kde stojí Camp Nou?');
 });
 
-test('body: plné do 3 % diagonály, pak ubývají do nuly na 20 %; celé číslo 0…max', () => {
+test('body: plné do 3 % diagonály, pak ubývají do nuly na 20 %; celé číslo 0…max, psaní 1,5× (starší psaná výzva dvojnásobek)', () => {
     const cz = MapQuestion.radiiFor({ c: 'mesto' }, 'cesko');
     const diagonal = MapQuestion.frameOf('cesko').diagonalKm;
     assert.equal(cz.full, MapQuestion.roundKm(diagonal * 0.03));
@@ -169,7 +169,9 @@ test('body: plné do 3 % diagonály, pak ubývají do nuly na 20 %; celé čísl
         assert.equal(MapQuestion.pointsForDistance(tier.km + 0.1, { full: 200, zero: 1500 }, 4), tier.points - 1);
     }
     assert.deepEqual(MapQuestion.pointTiers({ full: 20, zero: 120 }, 8).map(tier => tier.points), [8, 7, 6, 5, 4, 3, 2, 1]);
-    assert.equal(MapQuestion.maxPoints(), 4);
+    assert.equal(MapQuestion.maxPoints(false), 4);
+    assert.equal(MapQuestion.maxPoints(true), 6);
+    assert.equal(MapQuestion.maxPoints(2), 8);
     for (const max of [4, 8]) {
         let previous = Infinity;
         for (let km = 0; km <= cz.zero + 20; km += 0.5) {
@@ -189,18 +191,20 @@ test('body: plné do 3 % diagonály, pak ubývají do nuly na 20 %; celé čísl
     assert.ok(crete.full > city.full + 40 && Math.abs((crete.zero - crete.full) - (city.zero - city.full)) <= 100, 'stejně široký pás ubývání (až na zaokrouhlení)');
     // Vyhodnocení tipu: Jihlava místo Brna je asi 75 km vedle
     const brno = MapQuestion.buildQuestion(byName('Brno', 'mesto'), zemepisCtx, mapData);
-    const result = MapQuestion.evaluate(brno, { lat: 49.396, lon: 15.591 });
+    const result = MapQuestion.evaluate(brno, { lat: 49.396, lon: 15.591 }, false);
     assert.ok(result.km > 70 && result.km < 80, `${result.km} km`);
     assert.ok(result.points > 0 && result.points < 4);
     assert.equal(result.max, 4);
-    assert.equal(MapQuestion.evaluate(brno, { lat: brno.map.lat, lon: brno.map.lon }).points, 4);
-    assert.equal(MapQuestion.evaluate(brno, { lat: 50.08, lon: 14.42 }).points, 0, 'Praha místo Brna (185 km) bez bodů');
-    assert.equal(MapQuestion.evaluate(brno, null), null);
-    assert.equal(MapQuestion.evaluate(brno, { lat: NaN, lon: 1 }), null);
-    // Body sedí s kontrolou na serveru (výzvy: 0…4, správně = aspoň bod)
-    for (const km of [0, 10, 30, 60, 90, 130, 1000]) {
-        const points = MapQuestion.pointsForDistance(km, cz, MapQuestion.maxPoints());
-        assert.ok(points >= 0 && points <= 4);
+    assert.equal(MapQuestion.evaluate(brno, { lat: brno.map.lat, lon: brno.map.lon }, true).points, 6);
+    assert.equal(MapQuestion.evaluate(brno, { lat: 50.08, lon: 14.42 }, false).points, 0, 'Praha místo Brna (185 km) bez bodů');
+    assert.equal(MapQuestion.evaluate(brno, null, false), null);
+    assert.equal(MapQuestion.evaluate(brno, { lat: NaN, lon: 1 }, false), null);
+    // Body sedí s kontrolou na serveru (výzvy: 0…4, při psaní 0…8, správně = aspoň bod)
+    for (const typed of [false, true]) {
+        for (const km of [0, 10, 30, 60, 90, 130, 1000]) {
+            const points = MapQuestion.pointsForDistance(km, cz, MapQuestion.maxPoints(typed));
+            assert.ok(points >= 0 && points <= (typed ? 6 : 4));
+        }
     }
 });
 
@@ -317,8 +321,8 @@ test('plochy: obrys z data/mapa-tvary.json – uvnitř přesná trefa, jinak vzd
     const question = MapQuestion.buildQuestion(lake, lakeCtx, { ...mapData, shapes: { 'T-lake': square } });
     assert.equal(question.map.shape, square);
     assert.deepEqual({ full: question.map.full, zero: question.map.zero }, MapQuestion.radiiFor(lake, 'cesko', true));
-    assert.equal(MapQuestion.evaluate(question, { lat: 50.95, lon: 14.95 }).points, 4, 'roh plochy daleko od středu');
-    assert.equal(MapQuestion.evaluate(question, { lat: 50.95, lon: 14.95 }).km, 0);
+    assert.equal(MapQuestion.evaluate(question, { lat: 50.95, lon: 14.95 }, false).points, 4, 'roh plochy daleko od středu');
+    assert.equal(MapQuestion.evaluate(question, { lat: 50.95, lon: 14.95 }, false).km, 0);
     // Moře, záliv, poušť, souostroví: jen s obrysem
     const sea = place('Testovací moře', 'jezero', 55, 18, { ty: 'moře', q: 'T-sea' });
     assert.ok(MapQuestion.SHAPE_ONLY.has('moře'));

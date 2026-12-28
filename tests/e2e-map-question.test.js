@@ -1,5 +1,5 @@
 // Otázka „Ukaž na mapě“ v prohlížeči: klepnutí, přesun tipu, přiblížení a posun mapy, klávesnice, body podle vzdálenosti,
-// vzdání, kde se otázka neobjeví (dnešní otázky, chyby), mapa bez internetu a vzhled na malých telefonech
+// vzdání, varianta s psaním, kde se otázka neobjeví (dnešní otázky, chyby), mapa bez internetu a vzhled na malých telefonech
 // (390×780, 360×640) ve světlém i tmavém režimu. Malá testovací data (tests/fixtures.js), skutečné mapy (data/mapa.json).
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -41,7 +41,7 @@ test('otázka „Ukaž na mapě“', { skip: !chromium && 'Playwright není nain
     t.after(async () => { await browser.close(); server.close(); });
 
     // gap = počítadlo otázek do další otázky na mapě (10 = hned další vhodná otázka je na mapě)
-    const open = async ({ width = 390, height = 780, colorScheme = 'light', gap = 10, categories = ['mesto'], storage = {}, hasTouch = false, now = '2026-11-04T12:00:00', share = null, reducedMotion = 'no-preference' } = {}) => {
+    const open = async ({ width = 390, height = 780, colorScheme = 'light', variant = 'choices', gap = 10, categories = ['mesto'], storage = {}, hasTouch = false, now = '2026-11-04T12:00:00', share = null, reducedMotion = 'no-preference' } = {}) => {
         const context = await browser.newContext({ serviceWorkers: 'block', viewport: { width, height }, colorScheme, hasTouch, reducedMotion });
         await context.clock.setFixedTime(new Date(now));
         if (share !== null) await context.addInitScript((value) => { window.MUDRLANT_MAP_SHARE = value; }, share);
@@ -51,7 +51,7 @@ test('otázka „Ukaž na mapě“', { skip: !chromium && 'Playwright není nain
             sessionStorage.setItem('seeded', '1');
             Object.entries(entries).forEach(([key, value]) => (key.startsWith('session:') ? sessionStorage.setItem(key.slice(8), value) : localStorage.setItem(key, value)));
         }, {
-            'mudrlant.account': JSON.stringify('host'), 'mudrlant.tutorial': JSON.stringify({ how: 'done' }), 'mudrlant.tips': JSON.stringify({ off: true }),
+            'mudrlant.account': JSON.stringify('host'), 'mudrlant.variant': variant, 'mudrlant.tutorial': JSON.stringify({ how: 'done' }), 'mudrlant.tips': JSON.stringify({ off: true }),
             'mudrlant.settings': JSON.stringify({ tier: 'known', seen: ['zemepis'], categories: { zemepis: categories } }), 'mudrlant.mapGap': String(gap), ...storage
         });
         await context.route(/^https:\/\//, route => {
@@ -73,7 +73,7 @@ test('otázka „Ukaž na mapě“', { skip: !chromium && 'Playwright není nain
     };
     const startZemepis = async (tab) => {
         await nav.topic(tab, 'zemepis');
-        await tab.waitForSelector('[data-action="map-confirm"], [data-action="choice"]', { timeout: 30000 });
+        await tab.waitForSelector('[data-action="map-confirm"], [data-action="choice"], #answer-form', { timeout: 30000 });
     };
     const waitForMap = (tab, selector = '[data-map-question]') => tab.waitForSelector(`${selector} svg path`, { timeout: 30000 });
     const session = (tab) => tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.session')));
@@ -263,6 +263,25 @@ test('otázka „Ukaž na mapě“', { skip: !chromium && 'Playwright není nain
         assert.equal(await tab.locator('#map-guess [data-mark="target"]').count(), 1);
         assert.equal(await tab.locator('#map-guess [data-mark="guess"]').count(), 0);
         assert.match(await tab.textContent('[data-map-distance]'), /Bez tipu/);
+        assert.deepEqual(problems, []);
+        await context.close();
+    });
+
+    await t.test('psaní: stejná mapa za 1,5× víc bodů (6)', async () => {
+        const { context, tab, problems } = await open({ variant: 'typed' });
+        await startZemepis(tab);
+        await waitForMap(tab);
+        assert.equal(await tab.$('#answer-form'), null, 'na mapě se nepíše');
+        const { data } = await session(tab);
+        assert.match(await tab.textContent('#app-content'), /Plné 6 bodů/);
+        const target = await screenPoint(tab, data.question.map.lat, data.question.map.lon);
+        await tab.mouse.click(target.x, target.y);
+        await tab.click('[data-action="map-confirm"]');
+        await waitForMap(tab, '#map-guess');
+        const { round } = await session(tab);
+        assert.equal(round.points, 6);
+        assert.equal(round.typed, false, 'odznaky za psaní se nepočítají');
+        assert.match(await tab.textContent('[data-verdict]'), /Trefa! \+6 bodů/);
         assert.deepEqual(problems, []);
         await context.close();
     });

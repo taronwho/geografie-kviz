@@ -50,7 +50,7 @@ const inspect = () => {
         if (!label) out.unnamed.push(el.outerHTML.slice(0, 80));
         const box = el.getBoundingClientRect();
         // Hlavní akce a hlavička: aspoň 44 px (ostatní drobná tlačítka se nehlídají)
-        if (el.matches('#app-header button, [data-action="next"], [data-action="choice"], [data-action="hint"], [data-chooser-play], [data-chooser-mode], [data-action="mode-choice"], [data-action="mode-start"], [data-action="mode-again"]')
+        if (el.matches('#app-header button, [data-action="next"], [data-action="choice"], [data-action="hint"], [data-chooser-play], #answer-form button, [data-chooser-mode], [data-action="mode-choice"], [data-action="mode-start"], [data-action="mode-again"]')
             && Math.min(box.width, box.height) < 43.5) out.small.push(`${name(el)} ${Math.round(box.width)}×${Math.round(box.height)}`);
         // Zavírání oken, medaile, výběr vzhledu, doplňky sovy, obrázky v Profilu, přepínače, cíle týdne, odkazy pod okny a Kronika týdne: aspoň 40 px
         if (el.matches('[data-close][aria-label], [data-fact-close], [data-badge], #weekly-goals, [data-tip-off], [data-update-app], [data-theme-pick], [data-frame], #settings-overlay a[href], [data-owl-pick], [data-pick-avatar], [data-pick-owl], [data-locked-avatar], [data-locked-owl], [role="switch"], [data-tutorial-restart], [data-chooser-category], [data-chooser-topic], [data-chronicle] button, [data-chronicle-strip] button')
@@ -136,6 +136,7 @@ test('rozhraní na úzkém telefonu', { skip: !chromium && 'Playwright není nai
             if (sessionStorage.getItem('seeded')) return;
             sessionStorage.setItem('seeded', '1');
             localStorage.setItem('mudrlant.account', JSON.stringify('host'));
+            localStorage.setItem('mudrlant.variant', 'choices');
             localStorage.setItem('mudrlant.tutorial', JSON.stringify({ how: 'done' }));
             localStorage.setItem('mudrlant.tips', JSON.stringify({ off: true }));
             if (auth) localStorage.setItem('mudrlant.auth', auth);

@@ -75,11 +75,11 @@ test('postup podle účtu: dva účty na jednom telefonu', { skip: !chromium && 
         for (const [id, account] of Object.entries(accounts)) account.profile.id = id;
         const context = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 360, height: 640 }, reducedMotion: 'reduce', acceptDownloads: true });
         await context.addInitScript(() => { window.MUDRLANT_NUMERIC_RATE = 0; });
-        const base = { 'mudrlant.account': '"host"', 'mudrlant.tutorial': { how: 'done' }, 'mudrlant.tips': { off: true }, 'mudrlant.nickDone': true, ...seed };
+        const base = { 'mudrlant.variant': 'choices', 'mudrlant.account': '"host"', 'mudrlant.tutorial': { how: 'done' }, 'mudrlant.tips': { off: true }, 'mudrlant.nickDone': true, ...seed };
         await context.addInitScript((data) => {
             if (localStorage.getItem('test.seeded')) return;
             localStorage.setItem('test.seeded', '1');
-            for (const [key, value] of Object.entries(data)) localStorage.setItem(key, key === 'mudrlant.account' ? value : JSON.stringify(value));
+            for (const [key, value] of Object.entries(data)) localStorage.setItem(key, key === 'mudrlant.variant' || key === 'mudrlant.account' ? value : JSON.stringify(value));
         }, base);
         await context.route('**/config.js', route => route.fulfill({ contentType: 'text/javascript', body: 'window.MUDRLANT_CONFIG = { supabaseUrl: "https://proj.supabase.co", supabaseAnonKey: "anon-key" };' }));
         await context.route(/^https?:\/\/(?!127\.0\.0\.1)/, async route => {

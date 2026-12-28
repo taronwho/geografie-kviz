@@ -209,14 +209,14 @@ test('UI: nabídka podle plánu, jen otázka s výběrem, bod za radu, „nevím
     const info = { id: 'mistr', name: 'Šiška', fem: true, m: 3, inObor: false, remembered: false, accuracy: 0.75, seed: 'semeno', day: DAY, art: (e) => `sova${e ? `-${e}` : ''}.webp` };
     const ui = Rada.create({
         Nest, nestCtl: () => ({ advisor: () => info, advisorMiss: (id, key) => state.misses.push(`${id}|${key}`) }), round: () => state.round, current: () => state.current,
-        where: () => state.where, practiceKey: () => state.key, isNumeric: () => false,
+        where: () => state.where, practiceKey: () => state.key, isNumeric: () => false, choicesOnly: () => false,
         escapeHtml: (s) => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]), renderRound: () => {}
     });
     const plan = Nest.summonPlan(`semeno|${DAY}|topic:zemepis:`);
     const offered = [];
     for (let n = 1; n <= 40; n++) {
         state.current = { topic: 'zemepis', id: `Q${n}`, question: { choices: CHOICES } };
-        state.round = { answered: false };
+        state.round = { variant: 'choices', answered: false };
         ui.newRound();
         if (state.round.partak) offered.push(n);
     }
@@ -224,17 +224,20 @@ test('UI: nabídka podle plánu, jen otázka s výběrem, bod za radu, „nevím
     // Jiný trénink začne počítat znovu; Kvíz dne nic
     state.key = 'mix::';
     state.where = { screen: 'round', mode: 'quiz', pool: 'kviz-dne', quiz: true, used: 0 };
-    state.round = { answered: false };
+    state.round = { variant: 'choices', answered: false };
     for (let n = 0; n < 20; n++) ui.newRound();
     assert.equal(state.round.partak, undefined, 'Kvíz dne bez nabídky');
     state.where = { screen: 'round', mode: 'practice', pool: 'mix' };
-    // Zlatá otázka a otázka se dvěma možnostmi nabídku odloží na další vhodnou
+    // Zlatá otázka, psaní a otázka se dvěma možnostmi nabídku odloží na další vhodnou
     const s2 = Nest.summonGap(`semeno|${DAY}|mix::`, 0);
-    for (let n = 1; n < s2; n++) { state.round = { answered: false }; ui.newRound(); }
-    state.round = { answered: false, gold: true };
+    for (let n = 1; n < s2; n++) { state.round = { variant: 'choices', answered: false }; ui.newRound(); }
+    state.round = { variant: 'choices', answered: false, gold: true };
     ui.newRound();
     assert.equal(state.round.partak, undefined, 'Zlatá otázka bez parťáka');
-    state.round = { answered: false };
+    state.round = { variant: 'typed', answered: false };
+    ui.newRound();
+    assert.equal(state.round.partak, undefined, 'psaní bez parťáka');
+    state.round = { variant: 'choices', answered: false };
     ui.newRound();
     assert.deepEqual(state.round.partak, { offer: 1 }, 'nabídka na další vhodné otázce');
     assert.match(ui.row(state.current), /data-action="partak-call"[\s\S]*Šiška: Tohle možná vím!/);
@@ -265,8 +268,8 @@ test('UI: nabídka podle plánu, jen otázka s výběrem, bod za radu, „nevím
     state.round.partak.advice = { ...a, type: 'N', cost: 0, picks: [], out: -1 };
     assert.equal(ui.points(), 0);
     // Bez parťáka nic
-    const none = Rada.create({ Nest, nestCtl: () => ({ advisor: () => null }), round: () => state.round, current: () => state.current, where: () => state.where, practiceKey: () => 'x', isNumeric: () => false, escapeHtml: String, renderRound: () => {} });
-    state.round = { answered: false };
+    const none = Rada.create({ Nest, nestCtl: () => ({ advisor: () => null }), round: () => state.round, current: () => state.current, where: () => state.where, practiceKey: () => 'x', isNumeric: () => false, choicesOnly: () => false, escapeHtml: String, renderRound: () => {} });
+    state.round = { variant: 'choices', answered: false };
     for (let n = 0; n < 30; n++) none.newRound();
     assert.equal(state.round.partak, undefined);
 });

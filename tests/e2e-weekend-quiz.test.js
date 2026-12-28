@@ -127,7 +127,7 @@ const setup = async (browser, storage, { viewport = { width: 390, height: 780 },
         if (sessionStorage.getItem('test-storage-set')) return;
         sessionStorage.setItem('test-storage-set', '1');
         Object.entries(entries).forEach(([k, v]) => localStorage.setItem(k, v));
-    }, { 'mudrlant.tutorial': JSON.stringify({ how: 'done' }), 'mudrlant.tips': JSON.stringify({ off: true }), 'mudrlant.account': JSON.stringify('host'), ...storage });
+    }, { 'mudrlant.tutorial': JSON.stringify({ how: 'done' }), 'mudrlant.tips': JSON.stringify({ off: true }), 'mudrlant.variant': 'choices', 'mudrlant.account': JSON.stringify('host'), ...storage });
     const tab = await context.newPage();
     const log = { errors: [], csp: [] };
     tab.on('pageerror', error => log.errors.push(error.message));
@@ -201,7 +201,7 @@ test('Víkendový kvíz v prohlížeči', { skip: !chromium && 'Playwright není
     t.after(() => browser.close());
 
     await t.test('host: řádek, úvod s okruhem, 10 otázek z hradů a zámků, výsledek, XP, sdílení, jeden pokus', async () => {
-        const { context, tab, log } = await setup(browser, {}, { viewport: { width: 360, height: 640 } });
+        const { context, tab, log } = await setup(browser, { 'mudrlant.variant': 'typed' }, { viewport: { width: 360, height: 640 } });
         assert.equal(await tab.getAttribute('#weekend-quiz-card', 'data-weekend-status'), 'new');
         assert.match(await weekendText(tab), /Víkendový kvíz Hrady a zámky · do neděle/);
         // Řádek zastoupí pruh tematického víkendu: zlatý štítek 2× XP přes horní okraj řádku (dnes-ui.js), řádek tematického víkendu není
@@ -239,6 +239,7 @@ test('Víkendový kvíz v prohlížeči', { skip: !chromium && 'Playwright není
         const seen = [];
         for (let i = 0; i < 10; i++) {
             await tab.waitForSelector('[data-action="choice"]', { timeout: 60000 });
+            assert.equal(await tab.$('#answer-form'), null, 'žádné psaní odpovědi');
             assert.match(await compact(tab, '#status-text'), new RegExp(`Víkendový kvíz · ${i + 1}/10`));
             assert.ok(await tab.$('[data-tour-timer]'), 'u otázky běží čas');
             assert.equal(await compact(tab, '[data-score-chip]'), `${4 * (i - (i > 2 ? 1 : 0))} b`);

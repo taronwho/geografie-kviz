@@ -14,7 +14,7 @@ const memory = (initial = {}) => {
 const byId = (id) => Tutorial.STEPS.find(step => step.id === id);
 const TOUR = ['badge', 'streak', 'quiz', 'games', 'nest', 'play', 'multi', 'progress', 'me', 'end'];
 const TRY = ['hint', 'choice', 'result'];
-const textsOf = (step) => [step.text, step.signed].filter(Boolean);
+const textsOf = (step) => [step.text, step.signed, step.typed].filter(Boolean);
 
 test('průchody: nováček nejdřív hraje a pak dostane nabídku prohlídky, vejce v tutoriálu není; tlačítko Tutoriál spustí jen prohlídku', () => {
     assert.deepEqual(Tutorial.FLOWS.first, ['hello', ...TRY, 'offer', ...TOUR]);
@@ -39,7 +39,7 @@ test('kroky ukazují správné prvky a záložky; prohlídka na záložky opravd
         assert.equal(byId(id).bare, true, `${id}: záložka se neztlumí, hráč ji vidí`);
     }
     for (const id of ['badge', 'streak', 'quiz', 'games', 'nest', 'end']) assert.equal(byId(id).tab, 'dnes', id);
-    assert.ok(byId('hint').target[0].includes('data-action="hint"') && byId('choice').target[0].includes('data-action="choice"'), 'nápověda i odpověď');
+    assert.ok(byId('hint').target[0].includes('data-action="hint"') && byId('choice').target[0].includes('answer-form'), 'nápověda i psaná odpověď');
     for (const id of ['streak', 'quiz', 'nest', 'multi', 'hint', 'choice']) assert.equal(byId(id).skippable, true, `${id}: bez prvku se vynechá`);
     for (const id of ['badge', 'games', 'play', 'progress', 'me', 'result']) assert.ok(!byId(id).skippable, id);
 });
@@ -67,10 +67,11 @@ test('texty jsou stručné (nejvýš dvě věty) a říkají to důležité', ()
     assert.doesNotMatch(Tutorial.STEPS.map(step => textsOf(step).join(' ')).join(' '), /[Čč]istý den|vzácn|legend/);
 });
 
-test('text podle hráče: přihlášený', () => {
+test('text podle hráče: přihlášený a psaní odpovědi', () => {
     assert.equal(Tutorial.textFor(byId('multi')), byId('multi').text);
     assert.equal(Tutorial.textFor(byId('multi'), { signed: true }), byId('multi').signed);
-    assert.equal(Tutorial.textFor(byId('badge'), { signed: true }), byId('badge').text);
+    assert.equal(Tutorial.textFor(byId('choice'), { typed: true, signed: true }), byId('choice').typed);
+    assert.equal(Tutorial.textFor(byId('badge'), { signed: true, typed: true }), byId('badge').text);
 });
 
 test('další krok: na chybějící prvek se čeká, přeskakují se jen nepovinné kroky', () => {

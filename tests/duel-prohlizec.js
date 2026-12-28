@@ -133,6 +133,7 @@ const open = async (browser, { viewport = { width: 360, height: 640 }, colorSche
         sessionStorage.setItem('seeded', '1');
         if (login) localStorage.setItem('mudrlant.auth', login);
         localStorage.setItem('mudrlant.account', JSON.stringify('host'));
+        localStorage.setItem('mudrlant.variant', 'choices');
         localStorage.setItem('mudrlant.tutorial', JSON.stringify({ how: 'done' }));
         localStorage.setItem('mudrlant.tips', JSON.stringify({ off: true }));
         if (nest) localStorage.setItem('mudrlant.hnizdo', JSON.stringify(nest));

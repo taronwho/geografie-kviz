@@ -8,7 +8,7 @@
         escapeHtml, plural, isRealPhoto, commonsPhotoUrl, commonsFileUrl, displayName, formatPoints, getDayKey, formatDayKey, createSeededRandom, pickRandom, itemsAsOf, dailyPick: pickDailyItem,
         censorName, hideAnswer, buildQuestionTexts, OUT_OF_CONTEXT,
         processWikiText, checkAnswer, isNearMiss, isPartialAnswer, normalizeAnswer, filterItems, levelOf, pickItem, sortItems,
-        buildItemChoices, replaceConflicts, choiceConflict, cultureLandsFor, findAnswerItem, setCountries, updateMistakes, nameAnswers, pointsFor,
+        buildItemChoices, replaceConflicts, choiceConflict, cultureLandsFor, findAnswerItem, setCountries, updateMistakes, nameAnswers, pointsFor, LEGACY_TYPED_FACTOR,
         computeStreak, buildShareText, getTileLayout, shuffle,
         LEVEL_XP, xpForLevel, MAX_LEVEL, LEVEL_TITLES, titleOwlTier,
         BADGES, BADGE_GROUPS, BADGE_BY_ID, earnedBadgeIds, compactBadges, expandBadges, normalizeCounters,
@@ -140,6 +140,7 @@
     const APP_NAME = 'Mudrlant';
 
     const KEYS = {
+        variant: 'mudrlant.variant',
         settings: 'mudrlant.settings',
         stats: 'mudrlant.stats',
         daily: 'mudrlant.daily',
@@ -287,6 +288,8 @@
     // { kind: 'collection', topic, collection } (okruh z učení), { kind: 'mistakes' }
     let pool = { kind: 'mix' };
     let mapZoom = DEFAULT_MAP_ZOOM;
+    // Varianta hry: 'choices' (výběr ze 4 možností) nebo 'typed' (psaní odpovědi za 1,5× víc bodů, jen ve hře pro jednoho hráče)
+    let gameVariant = null;
     let settings = null;
     // Téma poslední otevřené dnešní otázky (pro „Zkusit znovu“ po chybě spojení)
     let lastDailyTopic = null;
@@ -322,11 +325,13 @@
         setItem: (key, raw) => { if (store().write(key, raw) === false) throw new Error('Zápis do úložiště se nepovedl'); }
     };
 
-    // Převzetí uložených dat z dřívějšího Geo Kvízu (jednou): výsledky zeměpisu, chyby a nastavení
+    // Převzetí uložených dat z dřívějšího Geo Kvízu (jednou): varianta, výsledky zeměpisu, chyby a nastavení
     const migrateFromGeoQuiz = () => {
         try {
             const oldKeys = Object.keys(localStorage).filter(key => key.startsWith('geoQuiz') || key === 'geoSessionState');
             if (!oldKeys.length) return;
+            const variant = localStorage.getItem('geoQuizVariant');
+            if (variant && !localStorage.getItem(KEYS.variant)) localStorage.setItem(KEYS.variant, variant);
             const stats = readJson('geoQuizStats');
             if (stats && !readJson(KEYS.stats)) writeJson(KEYS.stats, { daily: { zemepis: stats.daily || {} }, practice: stats.practice || {} });
             const filters = readJson('geoQuizFilters');
@@ -397,9 +402,18 @@
     let reviewSummary = null;
 
     // review = otázka z opakování karet (poloviční XP)
-    const createRound = () => ({ hintLevel: 1, answered: false, correct: false, points: 0, answer: null, gaveUp: false, review: mode === 'practice' && pool.kind === 'review' });
+    const createRound = () => ({ hintLevel: 1, variant: gameVariant || 'choices', answered: false, correct: false, points: 0, typed: false, answer: null, gaveUp: false, review: mode === 'practice' && pool.kind === 'review' });
+    // Násobek bodů za psanou odpověď do pointsFor (a do bodů otázky na mapě a číselné otázky): ve hře pro jednoho hráče 1,5× (true); výzva
+    // založená s psaním dřív, než se psaní ve výzvách zrušilo, se dohrává za dvojnásobek jako u soupeře (LEGACY_TYPED_FACTOR). false = možnosti.
+    const typedScale = (typed) => !typed ? false : mode === 'challenge' && challenge && challenge.variant === 'typed' ? LEGACY_TYPED_FACTOR : true;
+    // Totéž pro otázku, kterou právě hraju (round.variant)
+    const roundTyped = () => typedScale(Boolean(round && round.variant === 'typed'));
     const getLevelCount = (data) => 1 + data.hints.length;
 
+    const VARIANTS = {
+        choices: { icon: 'layout-grid', title: 'Výběr ze 4 možností', text: 'Klasický kvíz. Bez nápovědy až 4 body, každá nápověda bod ubere.' },
+        typed: { icon: 'keyboard', title: 'Psaní odpovědi', text: 'Těžší varianta za 1,5× víc bodů, jen ve hře pro jednoho hráče (výzvy a turnaje mají vždy možnosti). Na diakritice, velkých písmenech ani drobném překlepu nezáleží.' }
+    };
     // Úrovně obtížnosti se sčítají: Mudrlant obsahuje i základní otázky, Expert všechny (quiz-core filterItems)
     const TIERS = {
         known: { title: 'Základní', short: 'Základní', text: 'Hlavní města, slavné osobnosti, běžná zvířata a další' },
@@ -1131,7 +1145,48 @@
         };
     };
 
-    // --- Nastavení ---
+    // --- Varianta hry a nastavení ---
+
+    const readVariant = () => {
+        try {
+            const variant = localStorage.getItem(KEYS.variant);
+            return VARIANTS[variant] ? variant : null;
+        } catch (e) {
+            return null;
+        }
+    };
+    const saveVariant = (variant) => {
+        try { localStorage.setItem(KEYS.variant, variant); } catch (e) {}
+    };
+
+    const renderVariantCards = (selected) => Object.entries(VARIANTS).map(([key, variant]) => `
+        <button type="button" data-variant="${key}" aria-pressed="${selected === key}" class="btn-3d-light flex w-full items-start gap-4 rounded-2xl p-4 text-left ${selected === key ? 'bg-brand-50 ring-2 ring-brand-600 dark:bg-brand-900/40' : 'bg-white dark:bg-slate-800'}">
+            <span class="shrink-0 rounded-xl bg-brand-100 p-2.5 text-brand-700 dark:bg-brand-900/60 dark:text-brand-200"><i data-lucide="${variant.icon}" class="h-6 w-6"></i></span>
+            <span>
+                <span class="block font-black text-slate-800 dark:text-slate-100">${variant.title}</span>
+                <span class="mt-1 block text-sm leading-snug text-slate-500 dark:text-slate-400">${variant.text}</span>
+            </span>
+        </button>`).join('');
+
+    // Při prvním spuštění si hráč vybere variantu hry, než uvidí první otázku. Na vysokém displeji místo sovy scéna (hra-hero):
+    // Mudrlant mává ve dveřích knihovny; na nízkém displeji, nebo když by se s ní uvítání nevešlo, zůstává sova (hra-hero-alt)
+    const renderVariantWelcome = () => {
+        screen = 'welcome';
+        appContent.innerHTML = `
+            <div data-welcome class="fade-in flex min-h-full flex-col justify-center gap-4 p-6">
+                <div class="mb-2 text-center">
+                    <img src="icons/uvody/uvitani.webp" alt="" class="hra-hero rounded-2xl shadow-md ring-1 ring-slate-200/70 [--hero-x:0rem] [--hero-y:0rem] dark:ring-slate-700/70" draggable="false">
+                    <img src="icons/topics/sova-premysleni.webp" alt="" class="hra-hero-alt mx-auto mb-3 h-36 w-36 object-contain drop-shadow-lg [@media(max-height:700px)]:h-28 [@media(max-height:700px)]:w-28">
+                    <h2 class="text-2xl font-black text-slate-800 dark:text-slate-50">Vítej v Mudrlantovi</h2>
+                    <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">Kvíz ze zeměpisu a dalších oborů. Jak chceš odpovídat? Změníš to kdykoli v nastavení vpravo nahoře.</p>
+                </div>
+                <div id="variant-welcome" class="flex flex-col gap-3">${renderVariantCards(null)}</div>
+                <p class="mt-2 text-center text-xs text-slate-500 dark:text-slate-400"><a href="soukromi.html" class="inline-block rounded-lg px-1.5 py-3 font-bold underline underline-offset-2">Ochrana osobních údajů</a> · <a href="licence.html" class="inline-block rounded-lg px-1.5 py-3 font-bold underline underline-offset-2">Zdroje a licence</a></p>
+            </div>`;
+        renderIcons(appContent);
+        updateControlsUI();
+        fitHero(appContent.firstElementChild);
+    };
 
     const SETTINGS_HEADING = 'text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-400';
     const TOGGLE_ON = 'border-brand-600 bg-brand-50 text-brand-800 dark:bg-brand-900/40 dark:text-brand-100';
@@ -1273,7 +1328,7 @@
     };
 
     // Už otevřené okno se jen překreslí na místě: bez úvodní animace a na stejném místě posunutí
-    // Jedno okno „Já“: nahoře hráč (obrázek, přezdívka, úroveň), pod tím záložky Hra (známost) a Profil (přezdívka,
+    // Jedno okno „Já“: nahoře hráč (obrázek, přezdívka, úroveň), pod tím záložky Hra (varianta, známost) a Profil (přezdívka,
     // obrázek, barva, odhlášení); bez přihlášení jen Hra a nabídka přihlášení. Vše se vejde bez posouvání.
     let meTab = 'game';
     // Upozornění (push.js): stav tohoto zařízení a volby, co posílat; zjišťují se při otevření Nastavení
@@ -1451,7 +1506,7 @@
             }
             if (kind === 'max' || kind === 'all') {
                 Object.assign(progress, { xp: xpForLevel(MAX_LEVEL), badges: allBadges() });
-                progress.counters = normalizeCounters({ answered: 15000, correct: 12000, noHint: 1000, hardCorrect: 300, bestRun: 120, bestStreak: 400, perfectDays: 40, dailyCorrect: 400, fixed: 300,
+                progress.counters = normalizeCounters({ answered: 15000, correct: 12000, typedCorrect: 800, noHint: 1000, hardCorrect: 300, bestRun: 120, bestStreak: 400, perfectDays: 40, dailyCorrect: 400, fixed: 300,
                     challenges: 150, wins: 120, bestWinRun: 12, created: 60, perfectChallenges: 30, days: 400, lastDay: today, topics });
                 const learned = {};
                 TOPICS.forEach(topic => { learned[topic.id] = Array.from({ length: 320 }, (_, i) => `dev${i}`); });
@@ -1811,6 +1866,12 @@
             <div class="flex flex-wrap gap-1"><button type="button" data-dev="player-reports" class="rounded-lg bg-rose-100 px-2 py-1 text-[11px] font-bold text-rose-900 active:scale-95 dark:bg-rose-900/50 dark:text-rose-100">Nahlášení hráči</button></div>` : ''}
         </div>`;
     const ME_HEADING = 'text-[11px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400';
+    const VARIANT_BRIEF = { choices: { short: 'Možnosti', text: '4 možnosti, až 4 body' }, typed: { short: 'Psaní', text: 'Těžší, 1,5× víc bodů' } };
+    const renderVariantCompact = (selected) => Object.entries(VARIANTS).map(([key, variant]) => `
+        <button type="button" data-variant="${key}" aria-pressed="${selected === key}" title="${escapeHtml(variant.text)}" class="btn-3d-light flex min-w-0 flex-col items-start gap-0.5 rounded-2xl px-2.5 py-2 text-left short:py-1.5 ${selected === key ? 'bg-brand-50 ring-2 ring-brand-600 dark:bg-brand-900/40' : 'bg-white dark:bg-slate-800'}">
+            <span class="flex items-center gap-1.5"><span class="rounded-md bg-brand-100 p-1 text-brand-700 dark:bg-brand-900/60 dark:text-brand-200"><i data-lucide="${variant.icon}" class="h-4 w-4"></i></span><span class="text-sm font-black leading-tight text-slate-800 dark:text-slate-100">${VARIANT_BRIEF[key].short}</span></span>
+            <span class="text-[11px] font-semibold leading-snug text-slate-500 short:hidden dark:text-slate-400">${VARIANT_BRIEF[key].text}</span>
+        </button>`).join('');
     // Řádek nastavení v kartě Hra: ikona, název, krátké vysvětlení a vpravo přepínač (on = true/false) nebo šipka (on = null).
     // Na nízkém displeji (360×640) je řádek 40 px a vysvětlení se schová (stav ukazuje přepínač), ať se karta vejde bez posouvání.
     const SETTING_ROW = 'flex min-h-[2.75rem] w-full items-center gap-3 px-3 py-1.5 text-left transition-colors active:bg-slate-50 disabled:opacity-60 short:min-h-[2.5rem] short:py-1 dark:active:bg-slate-700/40';
@@ -2606,7 +2667,7 @@
                 ${tabList.map(([id, icon, label]) => `
                     <button type="button" role="tab" data-me-tab="${id}" aria-selected="${meTab === id}" class="flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-xl min-h-[2.75rem] short:min-h-[2.5rem] px-2 text-[13px] font-black ${meTab === id ? 'btn-3d bg-brand-700 text-white' : 'text-slate-600 dark:text-slate-400'}"><i data-lucide="${icon}" class="h-4 w-4 shrink-0"></i> ${label}</button>`).join('')}
             </div>`;
-        // Karta Hra: obtížnost jako kompaktní karty, barevná témata aplikace ve dvou řadách, přepínače (procvičování, tipy, zvuky,
+        // Karta Hra: varianta a obtížnost jako kompaktní karty, barevná témata aplikace ve dvou řadách, přepínače (procvičování, tipy, zvuky,
         // upozornění) jako řádky jednoho seznamu a pod ním účet (přijímané výzvy, zablokovaní, odhlášení) – vejde se bez posouvání
         // Účet jako poslední řádek seznamu se třemi buňkami (ikona nad názvem): přijímané výzvy, zablokovaní hráči (počet na ikoně), odhlášení
         const ACCOUNT_CELL = 'flex min-h-[2.75rem] min-w-0 flex-col items-center justify-center gap-0.5 px-1 py-1 text-center transition-colors active:bg-slate-50 dark:active:bg-slate-700/40';
@@ -2618,7 +2679,9 @@
                 <button type="button" data-auth-logout class="${ACCOUNT_CELL}"><i data-lucide="log-out" class="h-4 w-4 shrink-0 text-brand-700 dark:text-brand-300"></i><span class="${ACCOUNT_LABEL}">Odhlásit</span></button>
             </div>` : '';
         const gameBody = `
-            <h3 class="${ME_HEADING} mb-1 short:mb-0.5">Obtížnost otázek<span class="font-bold normal-case tracking-normal"> · pro témata a mix</span></h3>
+            <h3 class="${ME_HEADING} mb-1 short:mb-0.5">Varianta hry</h3>
+            <div class="grid grid-cols-2 gap-2">${renderVariantCompact(gameVariant)}</div>
+            <h3 class="${ME_HEADING} mb-1 mt-2 short:mb-0.5 short:mt-1.5">Obtížnost otázek<span class="font-bold normal-case tracking-normal"> · pro témata a mix</span></h3>
             <div class="grid grid-cols-3 gap-1.5" role="group" aria-label="Obtížnost">${renderTierButtons(TOGGLE_ON, null, true, false, true)}</div>
             ${state.configured && !user ? `
                 <button type="button" data-auth-login class="mt-2 short:mt-1.5 flex w-full items-center gap-3 rounded-2xl btn-3d bg-brand-700 px-4 py-2 text-left text-white">
@@ -2695,7 +2758,7 @@
         }
         overlay.dataset.stripTab = meTab;
         renderIcons(overlay);
-        const target = focusSelector ? overlay.querySelector(focusSelector) : (meTab === 'game' ? overlay.querySelector('[data-tier][aria-pressed="true"]') : null);
+        const target = focusSelector ? overlay.querySelector(focusSelector) : (meTab === 'game' ? overlay.querySelector('[data-variant][aria-pressed="true"]') : null);
         (target || overlay.querySelector('[data-close]')).focus({ preventScroll: true });
     };
     // Dlaždice obrázku v Profilu: 40 × 40 px v mřížce (21 obrázků = tři řádky po sedmi i na 360 px). Víc obrázků (vlastněné sezónní
@@ -3107,6 +3170,8 @@
                 openSettings('', pickOwl ? `[data-pick-owl="${meDraft.pose || ''}"]` : avatar ? `[data-pick-avatar="${avatar.dataset.pickAvatar}"]` : `[data-pick-color="${meDraft.color}"]`);
                 return;
             }
+            const variantButton = event.target.closest('[data-variant]');
+            if (variantButton) changeVariant(variantButton.dataset.variant);
             const tierButton = event.target.closest('[data-tier]');
             if (tierButton) changeSettings({ tier: tierButton.dataset.tier }, `[data-tier="${tierButton.dataset.tier}"]`);
         });
@@ -3135,6 +3200,34 @@
         document.body.appendChild(overlay);
         trapFocus(overlay);
         return overlay;
+    };
+
+    const changeVariant = (variant) => {
+        if (!VARIANTS[variant]) return;
+        gameVariant = variant;
+        saveVariant(variant);
+        if (screen === 'welcome') {
+            closeSettings();
+            showStart();
+            return;
+        }
+        let note = 'Uloženo, platí od další otázky.';
+        // Výzva a zápas turnaje mají způsob odpovídání pevný (výběr z možností, starší psaná výzva psaní): přepnutí platí až mimo ně
+        if (round && !round.answered && round.variant !== variant && !(mode === 'challenge' && challenge)) {
+            if (variant === 'choices') {
+                // Na možnosti jde přepnout hned – je to snazší varianta
+                round.variant = 'choices';
+                if (screen === 'round') renderRound({ keepScroll: true });
+                else persistState();
+                note = 'Uloženo, platí hned pro tuto otázku.';
+            } else {
+                // Na psaní (1,5× víc bodů) až od další otázky – možnosti už tady byly vidět
+                note = 'Uloženo. Psaní platí od další otázky, tady už byly možnosti vidět.';
+            }
+        }
+        if (screen === 'mode') note = 'Uloženo. Bleskovka a Přežití se hrají vždy s výběrem z možností.';
+        else if (variant === 'typed' && mode === 'challenge' && challenge) note = 'Uloženo. Psaní platí jen ve hře pro jednoho hráče, výzvy a turnaje mají možnosti.';
+        openSettings(note, `[data-variant="${variant}"]`);
     };
 
     const changeSettings = (change, focusSelector, note = 'Uloženo, platí od další otázky.') => {
@@ -4324,7 +4417,8 @@
         if (chainCtl) chainCtl.refresh();
         // Otázky dnešních módů uložené na serveru: stáhnou se na pozadí, ať se po klepnutí ukážou hned
         scheduleDailyPrefetch();
-        if (Tutorial) Tutorial.maybeStart();
+        // Tutoriál až po výběru varianty: úvod jde otevřít i z uvítání (Domů), otázka by se ale nespustila a bublina by čekala
+        if (Tutorial && gameVariant) Tutorial.maybeStart();
     };
 
     // --- Otázka: popis hned, pak nápovědy fotka → obrazová nápověda tématu → fakta ---
@@ -4630,7 +4724,7 @@
         // Ručně psaná otázka víkendu má jednu nápovědu: místo pruhu dostane text nápovědy (panel se roztáhne, odpovědi se nepohnou)
         if (!next && vikendOwn(data)) return '';
         if (!next) return `<div data-hints-done class="flex h-12 shrink-0 items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-slate-300 text-xs font-bold text-slate-500 dark:border-slate-600 dark:text-slate-400"><i data-lucide="lightbulb" class="h-4 w-4"></i> Všechny nápovědy jsou odemčené</div>`;
-        const nextCost = formatPoints(pointsFor(round.hintLevel + 1 + nestHintPoints()));
+        const nextCost = formatPoints(pointsFor(round.hintLevel + 1 + nestHintPoints(), roundTyped()));
         const note = cost ? cost.note : `pak ${nextCost}`;
         return `
             <button type="button" data-action="${action}" title="Nápověda: ${escapeHtml(next.label)} – ${escapeHtml(cost ? cost.title : `odpověď pak za ${nextCost}`)}" class="btn-3d flex min-h-[3rem] w-full shrink-0 items-center gap-3 rounded-2xl bg-gradient-to-b from-gold-400 to-gold-600 px-3 py-1 text-left text-brand-950">
@@ -4643,7 +4737,20 @@
             </button>`;
     };
 
+    // Otázka jen s výběrem (Časové souvislosti): možnosti i ve variantě psaní
+    const choicesOnly = (data) => Boolean(data && data.question && data.question.choicesOnly);
     const renderAnswerInput = (data) => {
+        const style = styleOf(TOPIC_BY_ID[data.topic]);
+        if (round.variant === 'typed' && !choicesOnly(data)) {
+            return `
+                <form id="answer-form" class="flex gap-2" autocomplete="off">
+                    <label for="answer-input" class="sr-only">Odpověď</label>
+                    <input id="answer-input" name="answer" type="text" maxlength="120" enterkeyhint="send" placeholder="${escapeHtml(data.question.placeholder)}" class="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-4 py-3 text-[16px] text-slate-800 placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-400/30 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100">
+                    <button type="submit" aria-label="Odeslat odpověď" class="flex items-center justify-center rounded-xl px-4 text-white shadow-md transition-all active:scale-95 ${style.button} btn-3d">
+                        <i data-lucide="send" class="w-5 h-5"></i>
+                    </button>
+                </form>`;
+        }
         // Parťák z Hnízda odebral jednu špatnou možnost (round.nestHint): tlačítko zůstane na místě, je přeškrtnuté, zprůhlední a nejde
         // zvolit; hned po použití se škrtnutí jednou animuje (nestStrike; při „omezit pohyb“ CSS animaci vypne)
         const gone = (index) => round.nestHint === index;
@@ -4674,7 +4781,7 @@
         : { screen, mode, pool: pool && pool.kind, daily: Boolean(current && current.dailyDate), challenge: mode === 'challenge' || Boolean(challenge && mode !== 'practice'), quiz: false, timed: false });
     const nestHintInfo = (data) => {
         if (!Nest || !nestCtl || !nestCtl.hint || !round || !data || !data.question || !Array.isArray(data.question.choices) || !Nest.hintAllowed(nestHintWhere())) return null;
-        if (isNumeric(data)) return null;
+        if (isNumeric(data) || (round.variant === 'typed' && !choicesOnly(data))) return null;
         if (data.question.choices.filter(choice => choice && !choice.correct).length < 2) return null;
         // Trénink: s Moudrostí 4 a 5 pomůže i mimo obor (oddíl 47); Kvíz dne jen v oborech
         const info = nestCtl.hint(data.topic, mode !== 'quiz');
@@ -4710,7 +4817,7 @@
     // Přivolat parťáka (partak-rada-ui.js, oddíl 47): kde smí být, rozhoduje Nest.summonAllowed (stejné místo jako nápověda parťáka)
     const partakRada = PartakRada ? PartakRada.create({
         Nest, nestCtl: () => nestCtl, round: () => round, current: () => current, where: () => nestHintWhere(), practiceKey: () => practiceKey(),
-        isNumeric: (data) => isNumeric(data), escapeHtml, renderRound: (opts) => renderRound(opts)
+        isNumeric: (data) => isNumeric(data), choicesOnly: (data) => choicesOnly(data), escapeHtml, renderRound: (opts) => renderRound(opts)
     }) : null;
 
     // Obsah panelů dokreslíme až v DOM (fotka se načítá, mapa a nápovědy potřebují rozměry)
@@ -4791,7 +4898,7 @@
         const header = questionHeaderTop({ timed: timedRound() });
         const report = canReport() && mode !== 'challenge' ? REPORT_ICON_BUTTON : '';
         appContent.innerHTML = tripRound() ? mapaCtl.questionHtml(pool, data, { categoryIcon: categoryOf(topic, data.category).icon, guess: round.mapGuess, fresh: !keepScroll, report })
-            : MapQuestion.questionScreen(data, { style: styleOf(topic), categoryIcon: categoryOf(topic, data.category).icon,
+            : MapQuestion.questionScreen(data, { style: styleOf(topic), categoryIcon: categoryOf(topic, data.category).icon, typed: roundTyped(),
             extraTop: header.top, labelClass: header.label,
             guess: round.mapGuess, fresh: !keepScroll, report });
         renderIcons(appContent);
@@ -4896,6 +5003,7 @@
         const topic = TOPIC_BY_ID[data.topic];
         const style = styleOf(topic);
         const level = round.hintLevel;
+        const typed = round.variant === 'typed';
         const category = categoryOf(topic, data.category);
         // Právě odemčená nápověda: její zlatá tečka vyskočí a záložka jednou zazáří (jen při tomto vykreslení)
         const freshHint = hintFresh === round;
@@ -4903,7 +5011,7 @@
         const answerCard = `
             <section ${isTime(data) && TimeQ.hasThumbs(data) ? 'data-photo-group ' : ''}class="${CARD} p-3">
                 <div class="mb-2 flex items-center justify-between gap-2">
-                    <h3 class="${CARD_TITLE} shrink-0"><i data-lucide="target" class="w-4 h-4 ${style.text}"></i> Za ${formatPoints(pointsFor(level + nestHintPoints()))}</h3>
+                    <h3 class="${CARD_TITLE} shrink-0"><i data-lucide="target" class="w-4 h-4 ${style.text}"></i> Za ${formatPoints(pointsFor(level + nestHintPoints(), typedScale(typed)))}</h3>
                     ${isTime(data) && TimeQ.hasThumbs(data) ? '<span data-photo-slot class="ml-auto hidden shrink-0 items-center short:flex"></span>' : ''}
                     ${data.hints.length ? `<span class="flex items-center gap-1.5 text-[11px] font-bold text-slate-500 dark:text-slate-400" title="Použité nápovědy">Nápovědy ${level - 1}/${data.hints.length}<span class="flex gap-1" aria-hidden="true">${data.hints.map((_, index) => `<span class="h-2 w-2 rounded-full ${index < level - 1 ? 'bg-gold-500' : 'bg-slate-300 dark:bg-slate-600'}${freshHint && index === level - 2 ? ' hint-dot-new' : ''}"></span>`).join('')}</span></span>` : ''}
                 </div>
@@ -4912,7 +5020,7 @@
 
         const timed = timedRound();
         const header = questionHeaderTop({ timed });
-        // Nová otázka přijede krátce zprava (q-in), překreslení stojí
+        // Při psaní je pole nahoře: otevřená klávesnice by ho jinak zakryla. Nová otázka přijede krátce zprava (q-in), překreslení stojí
         appContent.innerHTML = `
             <div class="${keepScroll ? '' : 'q-in '}flex min-h-full w-full flex-col gap-2.5 bg-slate-50 p-3 pb-3 dark:bg-slate-900">
                 <div class="relative flex flex-col items-center gap-1 text-center">
@@ -4922,7 +5030,7 @@
                     </span>
                     <h2 class="text-[22px] font-black leading-tight tracking-tight text-slate-800 dark:text-slate-50">${escapeHtml(data.question.title)}</h2>
                 </div>
-                ${questionPanel(data)}${nextHintButton(data)}${answerCard}
+                ${typed && !choicesOnly(data) ? `${answerCard}${questionPanel(data)}${nextHintButton(data)}` : `${questionPanel(data)}${nextHintButton(data)}${answerCard}`}
                 <div class="flex items-center justify-center gap-1">
                     <button type="button" data-action="give-up" class="flex min-h-[2.75rem] items-center gap-2 px-3 text-sm font-semibold text-slate-500 underline-offset-4 hover:underline dark:text-slate-400">
                         <i data-lucide="eye" class="w-4 h-4"></i> Nevím, ukázat odpověď
@@ -5100,7 +5208,7 @@
         const correctRef = correctChoice && correctChoice.id ? { topic: correctChoice.topic || data.topic, id: correctChoice.id } : null;
         if (compact) {
             const hints = hintsUsedText(data);
-            return round.correct ? compact({ ok: true, title: `Správně! +${formatPoints(round.points)}`, note: hints || '' })
+            return round.correct ? compact({ ok: true, title: `Správně! +${formatPoints(round.points)}`, note: [round.typed ? 'Napsaná odpověď' : '', hints].filter(Boolean).join(' · ') })
                 : compact({ ok: false, title: round.gaveUp ? 'Tentokrát bez odpovědi' : 'Bohužel, to není ono', correct: { label: data.question.answerLabel, ref: isKnownRef(correctRef) ? correctRef : null },
                     wrong: round.answer ? { label: round.answer, ref: round.answerRef } : null });
         }
@@ -5111,7 +5219,7 @@
                     ${uiArt('sova-radost', `h-[4.5rem] w-[4.5rem] -my-3${owlMotion}`)}
                     <div>
                         <p class="pr-10 font-black text-emerald-800 dark:text-emerald-200">Správně! +${formatPoints(round.points)}</p>
-                        <p class="text-sm text-emerald-800 dark:text-emerald-300">${escapeHtml(hintsUsedText(data) || 'Bez nápovědy')}</p>
+                        <p class="text-sm text-emerald-800 dark:text-emerald-300">${escapeHtml([round.typed ? 'Napsaná odpověď' : '', hintsUsedText(data)].filter(Boolean).join(' · ') || 'Výběr z možností')}</p>
                         ${scoreTotalLine('text-emerald-800 dark:text-emerald-300')}
                         ${answerStatsLine(data, 'text-emerald-800 dark:text-emerald-300')}
                         ${xpLine(round.xp, 'text-emerald-800 dark:text-emerald-300')}
@@ -5148,6 +5256,7 @@
 
     // Nabízené možnosti z otázky: co jsou zač, ať se hráč učí i z těch, které nezvolil
     const renderOtherChoices = (data) => {
+        if (round.variant !== 'choices' && !choicesOnly(data)) return '';
         const answered = round.answerRef && round.answerRef.id;
         const others = data.question.choices
             .map(choice => ({ ...choice, topic: choice.topic || data.topic }))
@@ -5412,9 +5521,11 @@
     // Bez nápověd; do chyb, opakování ani poznaných položek se nepočítají (ptají se na čísla, ne na položku). Plán otázky dělá výběr
     // otázky (numericPlan): hra tématu a mixu a výzvy a turnaje (se semínkem výzvy, takže všichni dostanou stejnou), ne dnešní otázky a učení.
     const isNumeric = (data) => Boolean(Numeric && Numeric.isKind(data));
+    // Varianta do bodů číselné otázky: 'typed' (1,5×), ve starší psané výzvě násobek LEGACY_TYPED_FACTOR, jinak možnosti
+    const numericVariant = () => { const scale = roundTyped(); return typeof scale === 'number' ? scale : round ? round.variant : 'choices'; };
     const numericPlan = (ctx, item, pool, rng) => (Numeric && ctx && item ? Numeric.plan({ topic: ctx.topic, item, pool, rng }) : null);
     const numericUi = (data) => ({
-        style: styleOf(TOPIC_BY_ID[data.topic]), card: CARD, cardTitle: CARD_TITLE, art: uiArt, xpLine, wikiUrl: wikipediaUrl,
+        style: styleOf(TOPIC_BY_ID[data.topic]), card: CARD, cardTitle: CARD_TITLE, art: uiArt, xpLine, variant: numericVariant(), wikiUrl: wikipediaUrl,
         // Souhrn tréninku pod výsledkem jen v tréninku (ve hrách s pořadím nedává smysl)
         statsCard: mode === 'practice' ? renderStatsCard(data) : '', verdict: round.answered ? denniVerdict(data, freshVerdicts.delete(round)) : null, reportIcon: canReport() && mode !== 'challenge' ? REPORT_ICON_BUTTON : '',
         reportText: canReport() ? REPORT_TEXT_BUTTON : '', nextLabel: round.answered ? getNextLabel() : '',
@@ -5449,8 +5560,8 @@
     const numericConfirm = () => {
         if (!round || round.answered || !isNumeric(current) || current.numeric.kind !== 'order' || (round.pick || []).length !== 4) return;
         round.score = Numeric.scoreOrder(current, round.pick);
-        const points = Numeric.pointsFor(round.score.base);
-        submitAnswer({ correct: points > 0, answer: round.pick.map(index => current.numeric.items[index].name).join(', '), points });
+        const points = Numeric.pointsFor(round.score.base, numericVariant());
+        submitAnswer({ correct: points > 0, typed: false, answer: round.pick.map(index => current.numeric.items[index].name).join(', '), points });
     };
     const numericEstimate = (form) => {
         if (!round || round.answered || !isNumeric(current) || current.numeric.kind !== 'estimate') return;
@@ -5464,11 +5575,11 @@
         }
         round.guess = guess;
         round.score = Numeric.scoreEstimate(current, guess);
-        const points = Numeric.pointsFor(round.score.base);
-        submitAnswer({ correct: points > 0, answer: Numeric.formatGuess(current, guess), points });
+        const points = Numeric.pointsFor(round.score.base, numericVariant());
+        submitAnswer({ correct: points > 0, typed: false, answer: Numeric.formatGuess(current, guess), points });
     };
 
-    // --- Časové souvislosti (time-questions.js): obyčejná obrazovka otázky se čtyřmi možnostmi , místo popisu
+    // --- Časové souvislosti (time-questions.js): obyčejná obrazovka otázky se čtyřmi možnostmi (vždy výběr, i ve variantě psaní), místo popisu
     // osobnost či věc, nápovědy (osa s ní, roky jedné nesprávné možnosti) a ve výsledku vysvětlení s osou všech možností. Plán dělá výběr otázky:
     // trénink tématu a mixu (asi desetina otázek, ne místo číselné) a Kvíz dne (od TimeQ.QUIZ_FROM jedna až dvě otázky denně podle semínka dne).
     // Dnešní otázky, učení, chyby, výzvy a turnaje je nemají. Data (data/souvislosti.json) se načtou s první takovou otázkou.
@@ -7306,6 +7417,7 @@
             counters.correct += 1;
             counters.run += 1;
             counters.bestRun = Math.max(counters.bestRun, counters.run);
+            if (round.typed) counters.typedCorrect += 1;
             if (round.hintLevel === 1) counters.noHint += 1;
             if (current.known === false) counters.hardCorrect += 1;
             if (round.wasMistake) counters.fixed += 1;
@@ -7321,7 +7433,7 @@
         if (isTime(current) && !round.gaveUp) counters.timeAnswered = (counters.timeAnswered || 0) + 1;
         if (current.question && current.question.type === 'map' && round.map && !round.gaveUp) {
             counters.mapAnswered += 1;
-            if (MapQuestion && round.map.points >= MapQuestion.maxPoints()) counters.mapExact += 1;
+            if (MapQuestion && round.map.points >= MapQuestion.maxPoints(roundTyped())) counters.mapExact += 1;
         }
         const parts = [{ label: round.correct ? 'za správnou odpověď' : 'za pokus o odpověď', xp: answerXp(round) }];
         // Zlatá otázka: trojnásobek XP za odpověď, střípek a odznaky Zlatokop
@@ -7402,7 +7514,7 @@
             if (!topicDaily[current.dailyDate]) {
                 topicDaily[current.dailyDate] = {
                     correct: round.correct, points: round.points, hintLevel: round.hintLevel, levelCount: getLevelCount(current),
-                    category: current.category
+                    typed: round.typed, category: current.category
                 };
             }
             stats.daily[current.topic] = topicDaily;
@@ -7494,6 +7606,15 @@
             button.setAttribute('aria-disabled', 'true');
         });
     };
+    // Psaná odpověď: okraj pole krátce zezelená, nebo zčervená a pole se zatřese; pole a odeslání do výsledku nejdou použít
+    const markTypedField = (input, correct) => {
+        if (!input) return;
+        input.readOnly = true;
+        input.classList.remove('border-slate-200', 'dark:border-slate-600', 'focus:border-slate-400', 'focus:ring-slate-400/30');
+        input.classList.add('ans-done', 'ring-2', ...(correct ? ['border-emerald-500', 'ring-emerald-500/40', 'dark:border-emerald-400'] : ['border-rose-500', 'ring-rose-500/40', 'dark:border-rose-400', 'ans-shake']));
+        const send = input.form && input.form.querySelector('[type="submit"]');
+        if (send) send.disabled = true;
+    };
     // Výsledek přijde až po chvíli (stav je zapsaný): odpověď se ukáže na otázce a výsledek se vykreslí, jen pokud je hráč pořád u téže otázky
     const holdResult = (show, correct) => {
         const shown = round;
@@ -7504,7 +7625,8 @@
         const root = appContent.firstElementChild;
         // Během chvíle se na otázce nic dalšího nezmáčkne (Nevím, nápověda); posouvat jde dál
         if (root) root.classList.add('pointer-events-none');
-        markChoiceButtons(appContent.querySelectorAll('[data-action="choice"]'), data.question.choices, show.choice, true);
+        if (show.typed) markTypedField(document.getElementById('answer-input'), correct);
+        else markChoiceButtons(appContent.querySelectorAll('[data-action="choice"]'), data.question.choices, show.choice, true);
         renderIcons(appContent);
         const pending = answerReveal && answerReveal.round === shown ? answerReveal : beginReveal();
         pending.timer = setTimeout(() => {
@@ -7531,13 +7653,13 @@
 
     // answerRef: položka (nebo stát) ze špatné odpovědi – výsledek k ní nabídne okno s popisem
     // points = body spočítané otázkou samou (Ukaž na mapě podle vzdálenosti, Seřaď a Odhadni číslo podle přesnosti; správně = aspoň bod),
-    // jinak podle nápověd; extra = další údaje do kola (tip na mapě); show = okamžik odpovědi na otázce ({ choice: index }),
+    // jinak podle nápověd; extra = další údaje do kola (tip na mapě); show = okamžik odpovědi na otázce ({ choice: index } nebo { typed: true }),
     // bez něj se výsledek ukáže hned (Nevím, mapa, číselné otázky)
-    const submitAnswer = ({ correct, answer, answerRef = null, gaveUp = false, points: given = null, extra = null, show = null }) => {
+    const submitAnswer = ({ correct, typed, answer, answerRef = null, gaveUp = false, points: given = null, extra = null, show = null }) => {
         if (!round || round.answered) return;
-        const points = correct ? (Number.isInteger(given) ? given : pointsFor(round.hintLevel + nestHintPoints())) : 0;
+        const points = correct ? (Number.isInteger(given) ? given : pointsFor(round.hintLevel + nestHintPoints(), typedScale(typed))) : 0;
         const ref = !correct && isKnownRef(answerRef) ? answerRef : null;
-        Object.assign(round, extra || {}, { answered: true, correct, answer, answerRef: ref, gaveUp, points });
+        Object.assign(round, extra || {}, { answered: true, correct, typed, answer, answerRef: ref, gaveUp, points });
         mapZoom = DEFAULT_MAP_ZOOM;
         const holding = Boolean(show && screen === 'round' && appContent.firstElementChild);
         if (holding) beginReveal();
@@ -7852,7 +7974,7 @@
         const stored = !outcome.error && playableSnapshot(outcome.stored) ? soloMapRound(cleanSnapshot(outcome.stored)) : null;
         if (!stored || stableText(stored) === stableText(shown)) return;
         if (current !== shown || !round || round.answered) return;
-        const keep = { timerStart: round.timerStart, shownAt: round.shownAt, gold: round.gold };
+        const keep = { timerStart: round.timerStart, shownAt: round.shownAt, variant: round.variant, gold: round.gold };
         current = upgradeRoundData(stored);
         round = Object.assign(createRound(), keep);
         // Nápovědy ukázané k předchozí verzi se nepočítají
@@ -7868,6 +7990,10 @@
     // pick() vrací { item, ctx, rng, numeric? }, u hry pro víc hráčů i snapshotSeed (semínko otázky) a případně frozen (otázka uložená na serveru)
     const runRound = async (pick, loadingTopic = null) => {
         if (isLoading) return;
+        if (!gameVariant) {
+            renderVariantWelcome();
+            return;
+        }
         isLoading = true;
         screen = 'round';
         // Předchozí otázka během načítání nesmí jít ovládat (nastavení by ji jinak vykreslilo přes načítání)
@@ -7934,6 +8060,9 @@
             round.shownAt = Date.now();
             // Zlatá otázka (gold.js): z místního počítadla, ve výzvě ze semínka; Kvíz dne a jiné hry ne
             round.gold = rollGold();
+            // Výzva a zápas turnaje mají pevný způsob odpovídání pro všechny hráče: výběr z možností (psaní jen ve hře pro jednoho hráče);
+            // výzva založená s psaním dřív, než se psaní ve výzvách zrušilo, se dohraje s psaním
+            if (mode === 'challenge' && challenge) round.variant = challenge.variant === 'typed' ? 'typed' : 'choices';
             // Kvíz dne: výběr z možností, čas a nápovědy jako před zavřením aplikace
             if (mode === 'quiz') quizRoundReady();
             if (mode === 'vikend' && weekendCtl) weekendCtl.roundReady();
@@ -8982,7 +9111,7 @@
         game.lostLife = false;
         game.phase = 'question';
         current = slot.data;
-        round = { hintLevel: 1, answered: false, correct: false, points: 0, answer: null, gaveUp: false, review: false, gold: rollGold(game.kind) };
+        round = { hintLevel: 1, variant: 'choices', answered: false, correct: false, points: 0, typed: false, answer: null, gaveUp: false, review: false, gold: rollGold(game.kind) };
         if (game.kind === 'midnight') midnightCtl.keep(game, current, false);
         renderModeScreen();
         // Další otázka se chystá hned, dokud hráč přemýšlí (Půlnoční výzva po poslední otázce už ne)
@@ -9473,7 +9602,7 @@
             enter: (data) => {
                 mode = 'snack';
                 current = data;
-                round = { hintLevel: 1, answered: false, correct: false, points: 0, answer: null, gaveUp: false, review: false, gold: false };
+                round = { hintLevel: 1, variant: 'choices', answered: false, correct: false, points: 0, typed: false, answer: null, gaveUp: false, review: false, gold: false };
             },
             answered: (data, choice, correct) => {
                 Object.assign(round, { answered: true, correct, answer: choice.label, resultTab: 'about' });
@@ -11005,8 +11134,8 @@
     // Řádek pod verdiktem („Správně odpovědělo 23 % hráčů“); jen z aspoň 20 odpovědí a jen se sítí
     const answerStatsLine = (data, tone) => {
         if (!AnswerStats || !round || navigator.onLine === false || isTime(data)) return '';
-        const stat = AnswerStats.statFor(answerStatsIndex(data.topic), data.id, data.question.type);
-        const text = AnswerStats.lineFor(stat);
+        const stat = AnswerStats.statFor(answerStatsIndex(data.topic), data.id, data.question.type, round.variant);
+        const text = AnswerStats.lineFor(stat, round.variant);
         return text ? `<p data-answer-stats title="${escapeHtml(AnswerStats.sampleText(stat))}" class="mt-0.5 flex items-center gap-1 text-xs font-semibold leading-tight ${tone}"><i data-lucide="users" class="h-3.5 w-3.5 shrink-0"></i><span class="wrap-anywhere">${escapeHtml(text)}</span></p>` : '';
     };
     // Odpověď do fronty: bez opakování karet a procvičování chyb (odpověď už hráč viděl) a bez dnešní otázky zodpovězené podruhé
@@ -11019,7 +11148,7 @@
         if (isNumeric(current) && current.numeric.kind === 'order') return;
         // Časové souvislosti: každá otázka je jiná kombinace položek, souhrn podle položky by nic neřekl
         if (isTime(current)) return;
-        const waiting = AnswerStats.record(statsStorage(), user.id, { topic: current.topic, itemId: current.id, kind: current.question.type,
+        const waiting = AnswerStats.record(statsStorage(), user.id, { topic: current.topic, itemId: current.id, kind: current.question.type, variant: round.variant,
             correct, wrongId: !correct && !gaveUp && answerRef ? answerRef.id : null });
         // Dlouhý trénink: plná dávka se pošle hned (jinak až po hře)
         if (waiting >= AnswerStats.BATCH_MAX) flushAnswerStats();
@@ -11060,7 +11189,7 @@
             const wrong = row.topWrong ? AnswerStats.optionLabel(row.topWrong, lookup) : '';
             return `
             <li data-suspicious="${escapeHtml(`${row.topic}:${row.itemId}:${row.kind}:${row.variant}`)}" class="rounded-xl border border-slate-200 bg-white p-3 text-sm dark:border-slate-700 dark:bg-slate-800">
-                <p class="flex flex-wrap items-center gap-x-2 text-[11px] font-black uppercase tracking-wider text-amber-700 dark:text-amber-300"><span>${escapeHtml(AnswerStats.REASONS[row.reason])}</span><span class="font-bold normal-case tracking-normal text-slate-500 dark:text-slate-400">${escapeHtml(TOPIC_BY_ID[row.topic] ? TOPIC_BY_ID[row.topic].title : row.topic)} · ${escapeHtml(AnswerStats.kindLabel(row.kind))}</span></p>
+                <p class="flex flex-wrap items-center gap-x-2 text-[11px] font-black uppercase tracking-wider text-amber-700 dark:text-amber-300"><span>${escapeHtml(AnswerStats.REASONS[row.reason])}</span><span class="font-bold normal-case tracking-normal text-slate-500 dark:text-slate-400">${escapeHtml(TOPIC_BY_ID[row.topic] ? TOPIC_BY_ID[row.topic].title : row.topic)} · ${escapeHtml(AnswerStats.kindLabel(row.kind))} · ${row.variant === 'typed' ? 'psaní' : 'možnosti'}</span></p>
                 <p class="mt-1 font-semibold text-slate-800 dark:text-slate-100">${escapeHtml(name || row.itemId)}${name ? ` <span class="text-xs font-normal text-slate-500 dark:text-slate-400">${escapeHtml(row.itemId)}</span>` : ''}</p>
                 <div class="mt-1 flex items-end justify-between gap-2">
                     <p class="min-w-0 text-[13px] text-slate-700 dark:text-slate-200"><b>${AnswerStats.percentOf(row.correct, row.shown)}&nbsp;%</b> správně z&nbsp;${row.shown}${wrong ? `<br>Nejčastější chyba: <b>${escapeHtml(wrong)}</b> <span class="whitespace-nowrap">(${AnswerStats.percentOf(row.topWrongCount, row.shown)}&nbsp;%)</span>` : ''}</p>
@@ -11091,6 +11220,7 @@
     const openNewChallenge = (preset = null) => {
         if (!signedUser()) return;
         // group = výzva skupině (groups.js): výzva pro kohokoli s kódem, kterou server připojí ke skupině
+        // Odpovídání ve výzvě je vždy výběr z možností (psaní jen ve hře pro jednoho hráče)
         const draft = { topics: [], count: 10, who: 'player', opponent: null, blocked: null, mixOk: true, query: '', found: null, level: 1, cats: null, open: null, group: null,
             // Kamarádské sázky (bets.js): vklad (0 = bez sázky), jednotka (xp, f = peříčka), hláška 0–7 a upozornění na limit
             stake: 0, stakeUnit: 'xp', taunt: null, stakeNote: '' };
@@ -11106,7 +11236,7 @@
         // Okruhy jen u jednoho vybraného tématu (třeba jen vlajky států)
         const topicCategories = () => draft.topics.length === 1 ? TOPIC_BY_ID[draft.topics[0]].categories : [];
         const selectedCats = () => draft.cats || topicCategories().map(category => category.key);
-        const settingsSummary = () => LEVEL_TIERS[draft.level].title;
+        const settingsSummary = () => [LEVEL_TIERS[draft.level].title, 'Možnosti'].join(' · ');
         const chip = (attr, value, active, content) => `<button type="button" ${attr}="${escapeHtml(String(value))}" aria-pressed="${active}" class="min-w-0 rounded-xl border-2 px-2 py-1.5 text-[13px] font-bold leading-tight active:scale-[0.98] ${active ? 'border-brand-600 bg-brand-50 text-brand-900 dark:bg-brand-900/40 dark:text-brand-100' : 'border-transparent bg-white text-slate-600 dark:bg-slate-800 dark:text-slate-300'}">${content}</button>`;
         const LABEL = 'text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-400';
         const foundRows = () => {
@@ -11194,7 +11324,8 @@
         };
         const settingsBody = () => `
             <p class="${LABEL} mb-1.5">Obtížnost</p>
-            <div class="grid grid-cols-3 gap-1.5">${[1, 2, 3].map(level => chip('data-ch-level', level, draft.level === level, `${LEVEL_TIERS[level].short}<span class="block text-[11px] font-semibold opacity-70">${TIER_BRIEF[LEVEL_TIERS[level].key]}</span>`)).join('')}</div>`;
+            <div class="grid grid-cols-3 gap-1.5">${[1, 2, 3].map(level => chip('data-ch-level', level, draft.level === level, `${LEVEL_TIERS[level].short}<span class="block text-[11px] font-semibold opacity-70">${TIER_BRIEF[LEVEL_TIERS[level].key]}</span>`)).join('')}</div>
+            <p data-ch-answering class="mt-2 text-[11px] font-semibold leading-snug text-slate-500 dark:text-slate-400">Ve výzvě se vybírá ze 4 možností. Psaní odpovědí je jen ve hře pro jednoho hráče.</p>`;
         // Pozdní odpovědi (přijímaná témata soupeře, chyba založení) překreslí okno, jen když je pořád otevřené
         const token = ++newChallengeToken;
         let opened = false;
@@ -11436,7 +11567,7 @@
         diamond: 'bg-gradient-to-br from-sky-300 to-indigo-500 text-white ring-cyan-100'
     };
     // Skupiny odznaků s ilustrovaným symbolem (branding/ikony/odznak-<skupina>.png → scripts/topic-icons.py; stejný seznam má sw.js)
-    const BADGE_ART = new Set(['sberatel', 'odpovedi', 'rada', 'serie', 'dny', 'dokonale', 'dnes', 'bez-napovedy', 'tezke', 'chyby', 'vyzvy', 'vyhry',
+    const BADGE_ART = new Set(['sberatel', 'odpovedi', 'rada', 'serie', 'dny', 'dokonale', 'dnes', 'bez-napovedy', 'psani', 'tezke', 'chyby', 'vyzvy', 'vyhry',
         'vyhry-v-rade', 'zalozene', 'perfektni-vyzvy', 'uroven', 'poznane', 'vsestrannost', 'hvezdy', 'vsechna-temata', 'turnaje', 'turnaj-postupy',
         'tydenni-cile', 'kviz-dne', 'kviz-serie', 'kviz-perfekt', 'bleskovka', 'preziti', 'mapa', 'odhad', 'serad', 'detektiv', 'dobyvatel', 'retezovka', 'retezovka-cela',
         'sazky-v-rade']);
@@ -11787,7 +11918,7 @@
         const rows = [
             ...(Owl ? [jaRow({ attrs: 'data-ja="owl"', art: jaSymbol('owl'), title: 'Mudrlant', text: 'Oblek, čepice a doplňky sovy' })] : []),
             ...(user ? [jaRow({ attrs: 'data-ja="profile"', art: jaSymbol('profile'), title: 'Profil', text: 'Přezdívka, obrázek, rámeček a titul' })] : []),
-            jaRow({ attrs: 'data-ja="game"', art: jaSymbol('game'), title: 'Nastavení hry', text: 'Obtížnost, barvy a zvuky' }),
+            jaRow({ attrs: 'data-ja="game"', art: jaSymbol('game'), title: 'Nastavení hry', text: 'Varianta, obtížnost, barvy a zvuky' }),
             ...(user && Push && Push.configured() && !(pushState && pushState.kind === 'hidden') ? [jaPushRow()] : []),
             ...(user ? [jaRow({ attrs: 'data-ja="account"', art: jaSymbol('account'), title: 'Účet', text: bonusTooBig ? 'Nové změny se teď ukládají jen v zařízení' : 'Přijímané výzvy, zablokovaní, moje data, odhlášení' })] : []),
             ...(user && Referral && referralState ? [jaRow({ attrs: 'data-ja="referral"', art: jaSymbol('invite'), title: 'Pozvi kamarády', text: referralState.ready.length ? 'Čeká odměna za pozvání' : 'Odměna pro tebe i kamaráda' })] : []),
@@ -11951,12 +12082,13 @@
             const choices = (current.question && current.question.choices) || [];
             const right = choices.find(choice => choice && choice.correct && choice.id);
             const ref = round.answerRef;
+            const refItem = ref && loadedTopics.get(ref.topic) ? loadedTopics.get(ref.topic).byId.get(ref.id) : null;
             const details = answerDetails();
             writeJson(Stats.KEY, Stats.record(readJson(Stats.KEY), {
-                topic: current.topic, category: current.category, correct: round.correct === true, gaveUp: Boolean(round.gaveUp),
+                topic: current.topic, category: current.category, correct: round.correct === true, gaveUp: Boolean(round.gaveUp), typed: Boolean(round.typed),
                 hints: details.hints, known: typeof current.known === 'boolean' ? current.known : null, ms: details.ms, mode,
                 right: right ? { id: right.id, label: right.label } : { id: current.id, label: current.name },
-                wrong: ref && ref.id ? { id: ref.id, label: round.answer } : null
+                wrong: ref && ref.id ? { id: ref.id, label: (round.typed && refItem && refItem.n) || round.answer } : null
             }, getDayKey()));
         } catch (error) { console.error(error); }
     };
@@ -12859,7 +12991,7 @@
                 ${(() => {
                     const ids = challengeTopicIds(def.topic);
                     const topicDef = ids.length === 1 ? TOPIC_BY_ID[ids[0]] : null;
-                    const tags = [`Obtížnost ${LEVEL_TIERS[challengeLevel(def)].title}`,
+                    const tags = [`Obtížnost ${LEVEL_TIERS[challengeLevel(def)].title}`, def.variant === 'typed' ? 'Psaní odpovědí' : def.variant === 'choices' ? 'Výběr z možností' : null,
                         ...(def.categories || []).length && topicDef ? [`Okruh: ${def.categories.map(key => categoryOf(topicDef, key).label).join(', ')}`] : []].filter(Boolean);
                     return `<div class="flex flex-wrap gap-1.5">${tags.map(tag => `<span class="rounded-full bg-slate-200 px-2.5 py-1 text-[11px] font-bold text-slate-600 dark:bg-slate-700 dark:text-slate-300">${escapeHtml(tag)}</span>`).join('')}</div>`;
                 })()}
@@ -13911,9 +14043,10 @@
             return quizPick(attempt, index);
         }, slot ? TOPIC_BY_ID[slot.topic] || null : null);
     };
-    // Otázka je na obrazovce: čas od prvního zobrazení (po návratu běží dál), nápovědy jako před zavřením
+    // Otázka je na obrazovce: vždy výběr z možností, čas od prvního zobrazení (po návratu běží dál), nápovědy jako před zavřením
     const quizRoundReady = () => {
         if (!quiz || !round || !current) return;
+        round.variant = 'choices';
         const open = quiz.open && quiz.open.index === quizIndex ? quiz.open : { index: quizIndex, at: Date.now(), hint: 1 };
         round.timerStart = open.at;
         round.hintLevel = Math.min(Math.max(1, open.hint || 1), getLevelCount(current));
@@ -16035,7 +16168,7 @@
         mapaCtl = MapaHraUi.createController({
             appContent, setScreen: (name) => { screen = name; }, renderIcons, updateControlsUI, closePlaceInfo, uiArt, xpLine, readJson, writeJson, getDayKey, showToast,
             goPlay: () => goTab('hrat'), goHome: () => renderHome(), reducedMotion: () => reducedMotion(), style: styleOf(MIX), card: CARD, cardTitle: CARD_TITLE, sound: Sound,
-            version: STATE_VERSION, play: (nextPool) => startPractice(nextPool),
+            version: STATE_VERSION, typed: () => Boolean(round && roundTyped()), play: (nextPool) => startPractice(nextPool),
             playing: () => (mode === 'practice' && pool.kind === 'map' && pool.trip && current && round ? { trip: pool.trip.id, answered: round.answered } : null),
             showRound: (nextPool) => { pool = nextPool; renderRound(); },
             restoreRound: (data, kept, nextPool) => {
@@ -18468,12 +18601,12 @@
         'partak-call': () => { if (partakRada) partakRada.summon(); },
         'hint-tab': (button) => switchTab('hint-tab', button.dataset.step),
         'result-tab': (button) => switchTab('result-tab', button.dataset.step),
-        'give-up': () => submitAnswer({ correct: false, answer: null, gaveUp: true }),
+        'give-up': () => submitAnswer({ correct: false, typed: false, answer: null, gaveUp: true }),
         // Potvrzení tipu na mapě: body podle vzdálenosti (question-map.js), správně = aspoň bod
         'map-confirm': () => {
             if (!MapQuestion || !round || round.answered || !current || current.question.type !== 'map') return;
-            const result = MapQuestion.evaluate(current.question, round.mapGuess);
-            if (result) submitAnswer({ correct: result.points > 0, answer: `Vedle o ${MapQuestion.formatKm(result.km)}`, points: result.points, extra: { map: result } });
+            const result = MapQuestion.evaluate(current.question, round.mapGuess, roundTyped());
+            if (result) submitAnswer({ correct: result.points > 0, typed: false, answer: `Vedle o ${MapQuestion.formatKm(result.km)}`, points: result.points, extra: { map: result } });
         },
         'report-question': () => openReportDialog(),
         'item-info': (button) => openItemInfo(button.dataset.topic, button.dataset.id),
@@ -18514,14 +18647,21 @@
         'order-pick': (button) => numericPick(Number(button.dataset.index)),
         'order-confirm': () => numericConfirm(),
         choice: (button) => {
-            if (!round) return;
+            if (!round || (round.variant === 'typed' && !choicesOnly(current))) return;
             const choice = current && current.question.choices[Number(button.dataset.index)];
             if (!choice) return;
-            submitAnswer({ correct: choice.correct, answer: choice.label, answerRef: choice.id ? { topic: choice.topic || current.topic, id: choice.id } : null, show: { choice: Number(button.dataset.index) } });
+            // Otázka jen s výběrem ve variantě psaní: body jako u psaní (jako u číselných otázek), napsaná odpověď to není
+            const points = choicesOnly(current) && round.variant === 'typed' ? pointsFor(round.hintLevel + nestHintPoints(), roundTyped()) : null;
+            submitAnswer({ correct: choice.correct, typed: false, answer: choice.label, answerRef: choice.id ? { topic: choice.topic || current.topic, id: choice.id } : null, points, show: { choice: Number(button.dataset.index) } });
         }
     };
 
     appContent.addEventListener('click', (event) => {
+        const variantButton = event.target.closest('#variant-welcome [data-variant]');
+        if (variantButton) {
+            changeVariant(variantButton.dataset.variant);
+            return;
+        }
         // Záložky Postup a Já mají vlastní prvky (stejné atributy jako okna, ze kterých vznikly)
         const tabRoot = event.target.closest('[data-tab-root]');
         if (tabRoot && tabRoot.dataset.tabRoot === 'postup' && postupClick(event)) return;
@@ -18541,6 +18681,29 @@
         if (event.target.id === 'estimate-form') { event.preventDefault(); numericEstimate(event.target); return; }
         if (event.target.id === 'mystery-form') { event.preventDefault(); submitMysteryTip({ text: document.getElementById('mystery-input').value.trim() }); return; }
         if (event.target.id === 'boss-form') { event.preventDefault(); answerBoss({ text: event.target.elements.answer.value.trim() }); return; }
+        if (event.target.id !== 'answer-form') return;
+        event.preventDefault();
+        if (!round || round.variant !== 'typed') return;
+        const answer = event.target.elements.answer.value.trim();
+        if (!answer || !current) return;
+        // Napsal hráč jinou položku ze sady (nebo jiný stát)? Pak k ní výsledek nabídne popis
+        let answerRef = null;
+        const ctx = loadedTopics.get(current.topic);
+        const item = ctx && ctx.byId.get(current.id);
+        let correct = checkAnswer(answer, current.question, typedScope(ctx, item));
+        if (item) {
+            answerRef = ctx.topic.findAnswer ? ctx.topic.findAnswer(current.question.type, answer, item, ctx) : null;
+            if (!answerRef && current.question.type === 'name') {
+                const id = findAnswerItem(answer, item, ctx.items);
+                answerRef = id ? { topic: current.topic, id } : null;
+            }
+        }
+        // Přesně název jiné položky (Slovinsko u Slovenska, Vodík u Sodíku) není překlep, ale jiná odpověď
+        // (jen když to není přesně jedna z vlastních odpovědí – Moskva je město i řeka, Irsko stát i ostrov)
+        const other = answerRef && loadedTopics.get(answerRef.topic) && loadedTopics.get(answerRef.topic).byId.get(answerRef.id);
+        const exactlyOwn = current.question.accepted.some(accepted => normalizeAnswer(accepted) === normalizeAnswer(answer));
+        if (correct && other && !exactlyOwn && normalizeAnswer(other.n) === normalizeAnswer(answer)) correct = false;
+        submitAnswer({ correct, typed: true, answer, answerRef: correct ? null : answerRef, show: { typed: true } });
     });
 
     // Odhadni číslo: pod polem se ukazuje, jak aplikace číslo čte (dlouhá čísla, miliony)
@@ -18559,6 +18722,10 @@
     const showStart = () => {
         if (wantsAccountWelcome()) {
             renderAccountWelcome();
+            return;
+        }
+        if (!gameVariant) {
+            renderVariantWelcome();
             return;
         }
         if (location.hash === '#obnovit' && resumeSession()) return;
@@ -18773,7 +18940,7 @@
             // Přihlásil se jiný účet, než jehož postup je v zařízení: aplikace se načte znovu a postupy se při startu vystřídají
             if (postup && postup.check()) return;
             if (document.getElementById('settings-overlay')) openSettings();
-            // Úvod s přihlášením: po přihlášení dál (domů), po neúspěchu znovu s chybou
+            // Úvod s přihlášením: po přihlášení dál (k variantě nebo domů), po neúspěchu znovu s chybou
             if (document.getElementById('account-welcome') && (Auth.hasSession() || state.error)) showStart();
             // Hnízdo přihlášeného účtu na řadu, ještě než se cokoli vykreslí. Z účtu se hned stáhne, co je v něm nového
             const nested = nestSwitch();
@@ -18908,6 +19075,7 @@
         signed: () => !multiOn() || Boolean(signedUser()),
         toast: (text) => showToast(text), hush: () => hideToast()
     });
+    gameVariant = readVariant();
     settings = loadSettings();
     applyLook();
     renderIcons(document);
@@ -18924,5 +19092,5 @@
         renderHome();
     }
     // Rozběhnutý tutoriál pokračuje od uloženého kroku, i když se aplikace otevřela rovnou do rozehrané otázky
-    if (Tutorial) Tutorial.maybeStart();
+    if (Tutorial && gameVariant) Tutorial.maybeStart();
 })();

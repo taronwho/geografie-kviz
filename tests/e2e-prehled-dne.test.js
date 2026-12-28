@@ -80,7 +80,7 @@ const open = async (browser, { now, day, viewport = { width: 360, height: 640 },
         if (sessionStorage.getItem('nasazeno')) return;
         sessionStorage.setItem('nasazeno', '1');
         for (const [key, value] of Object.entries(entries)) localStorage.setItem(key, typeof value === 'string' ? value : JSON.stringify(value));
-    }, { share, entries: { 'mudrlant.tutorial': { how: 'done' }, 'mudrlant.tips': { off: true }, 'mudrlant.account': JSON.stringify(user ? 'u-1' : 'host'),
+    }, { share, entries: { 'mudrlant.tutorial': { how: 'done' }, 'mudrlant.tips': { off: true }, 'mudrlant.variant': 'choices', 'mudrlant.account': JSON.stringify(user ? 'u-1' : 'host'),
         ...(user ? { 'mudrlant.auth': LOGIN } : {}), ...played(day, user ? 'u-1' : 'host'), 'mudrlant.hnizdo': nestState(day),
         // Čistý den po oslavě: šestý v řadě, na serveru
         ...(clean ? { 'mudrlant.cistyDen': { v: 1, u: user ? 'u-1' : 'host', days: Object.fromEntries([0, 1, 2, 3, 4, 5].map(n => [addDays(day, -n), { srv: 1, f: 15, s: 6 - n }])), seen: day, kind: '' } } : {}) } });

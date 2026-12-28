@@ -210,7 +210,7 @@
         { id: 'zralok', title: 'Žralok vegan', badge: 'tema-film-100', parts: ['Zástěra', 'Žralok'], colors: [ALL, ALL] },
         { id: 'snob', title: 'Snobská kočka s lornětem', badge: 'tema-umeni-100', parts: ['Srst', 'Lornět'], colors: [ALL, [1, 4, 5, 6, 7, 8, 9]] },
         { id: 'rohlik', title: 'Naštvaný rohlík', level: 33, parts: ['Rohlík'], colors: [[1, 4, 5, 6, 7, 8, 9]] },
-        { id: 'komar', title: 'Komár v kravatě', badge: 'vikend-kviz-5', parts: ['Kravata', 'Oblek'], colors: [[3, 4, 5, 6, 7, 8, 9], [1, 2, 3, 4, 5, 6, 7, 8]] },
+        { id: 'komar', title: 'Komár v kravatě', badge: 'psani-100', parts: ['Kravata', 'Oblek'], colors: [[3, 4, 5, 6, 7, 8, 9], [1, 2, 3, 4, 5, 6, 7, 8]] },
         { id: 'trpas', title: 'Zahradní trpaslík s prostředníčkem z kytky', badge: 'bez-napovedy-100', parts: ['Čepice', 'Kabátek'], colors: [[3, 4, 5, 6, 7, 8, 9], ALL] },
         { id: 'tchyne', title: 'Tchyně s vařečkou', badge: 'retezovka-cela-5', parts: ['Halenka', 'Vařečka'], colors: [ALL, [1, 4, 5, 6, 7, 8, 9]] },
         { id: 'kuryr', title: 'Lenochod kurýr', level: 45, parts: ['Kšiltovka', 'Vesta'], colors: [[4, 5, 6, 7, 8, 9], [3, 4, 5, 6, 7, 8, 9]] },

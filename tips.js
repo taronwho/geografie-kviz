@@ -34,6 +34,8 @@
             action: { kind: 'quiz', label: 'Zahrát Kvíz dne' }, ready: (u) => u.quiz, used: (u) => num(u.counters.quizDone) > 0 },
         { id: 'tajemna', icon: 'telescope', art: 'sova-dalekohled', after: 9, title: 'Tajemná otázka dne', text: 'Na záložce Dnes je každý den tajemná otázka, stejná pro všechny. Nápovědy přibývají během dne, až po fotku. Máš 3 tipy a čím dřív uhodneš, tím víc bodů. Spleteš-li se jen v pravopisu, hra tě upozorní a tip se nepočítá.',
             action: { kind: 'mystery', label: 'Hádat' }, ready: (u) => u.mystery, used: (u) => num(u.counters.mysterySolved) > 0 },
+        { id: 'psani', icon: 'keyboard', after: 12, title: 'Těžší varianta: psaní', text: 'Na záložce Já v Nastavení hry můžeš místo výběru z možností zvolit Psaní odpovědi. Za správnou odpověď dostaneš 1,5× víc bodů. Platí jen ve hře pro jednoho hráče, výzvy a turnaje mají vždy možnosti.',
+            action: { kind: 'settings', tab: 'game', label: 'Otevřít Nastavení' }, used: (u) => num(u.counters.typedCorrect) > 0 },
         { id: 'uceni', icon: 'graduation-cap', after: 6, title: 'Učení', text: 'V Učení (záložka Hrát) si projdeš všechna témata a jejich okruhy a uvidíš, co už znáš a co ještě ne. Hodí se to i jako příprava na výzvu.',
             action: { kind: 'learn', label: 'Do Učení' }, used: (u) => Boolean(u.visited.learn) },
         { id: 'rezimy', icon: 'zap', after: 10, title: 'Bleskovka a Přežití', text: 'V Bleskovce máš 60 sekund na co nejvíc správných odpovědí. V Přežití máš 3 životy a každá chyba ti jeden vezme. Obě hry najdeš na záložce Hrát mezi Režimy, s jedním tématem v okně po klepnutí na jeho dlaždici. Rekordy se ti ukládají.',

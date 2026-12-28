@@ -1,6 +1,6 @@
 # Mudrlant – předávací shrnutí
 
-Stav k 28. 12. 2026. Živá verze: https://taronwho.github.io/geografie-kviz/app/, databáze ve schématu 121 (105 druhů v Hnízdě i v Karetním duelu). Poslední nasazené celky: nový Víkendový kvíz, Řetězovka ze známých věcí, Půlnoční výzva, opravy osmi tvorů z 27. 12., nový začátek hry s tutoriálem a zrušené psaní odpovědí z 28. 12. Starší nasazení jsou v `docs/HISTORIE-NASAZENI.md`.
+Stav k 28. 12. 2026. Živá verze: https://taronwho.github.io/geografie-kviz/app/, databáze ve schématu 121 (105 druhů v Hnízdě i v Karetním duelu). Poslední nasazené celky: nový Víkendový kvíz, Řetězovka ze známých věcí, Půlnoční výzva a opravy osmi tvorů z 27. 12. Starší nasazení jsou v `docs/HISTORIE-NASAZENI.md`.
 
 Tento soubor je vstupní bod pro dalšího vývojáře nebo agenta. Závazná pracovní pravidla jsou v `CLAUDE.md`. Podrobný popis funkcí je v `README.md`. Návrhy a rozhodnutí k Hnízdu jsou v `docs/SOVICKA.md` (rejstřík oddílů v `docs/sovicka/`). Obrázky, prompty a kredity jsou v `docs/OBRAZKY.md` (oddíly v `docs/obrazky/`).
 

@@ -24,13 +24,13 @@
     // mode: 'card' = karta uprostřed bez zvýraznění, 'info' = jen vysvětlení a Dál, 'tap' = klepnutí na prvek posune dál (i s tlačítkem).
     // target = zvýrazněné prvky (víc selektorů = jeden rámeček kolem všech), alt = náhradní prvek; area 'parent' = celý rodič (mřížka
     // odpovědí); hit = na co se klepne; tab = záložka, na které krok je; skippable = chybí-li prvek, krok se vynechá a nepočítá.
-    // next, skip = popisky tlačítek; signed = jiný text přihlášenému hráči
+    // next, skip = popisky tlačítek; signed, typed = jiný text přihlášenému hráči a při psaní odpovědi
     const QUESTION_LOST = 'Otázka se nenačetla. Zkus to znovu, nebo tento krok přeskoč.';
     const HOME = '[data-tab-root="dnes"]';
     const STEPS = [
         { id: 'hello', part: 'start', mode: 'card', tab: 'dnes', owl: 'sova-vitej', title: 'Ahoj, jsem Mudrlant!', text: 'Zahraj si první otázku. Pak ti ukážu, co všechno tu najdeš.', next: 'Hrát', skip: 'Přeskočit' },
         { id: 'hint', part: 'try', mode: 'tap', owl: 'sova-premysleni', skippable: true, target: ['[data-action="hint"]'], title: 'Nápověda', text: 'Když nevíš, klepni na Nápovědu. Každá ti ubere bod.', next: 'Vím to', wait: 'Načítám otázku', waitLong: QUESTION_LOST },
-        { id: 'choice', part: 'try', mode: 'tap', bare: true, owl: 'sova-premysleni', skippable: true, target: ['[data-action="choice"]'], area: 'parent', hit: '[data-action="choice"]', title: 'Odpověď', text: 'Klepni na odpověď, která je podle tebe správná.', wait: 'Načítám otázku', waitLong: QUESTION_LOST },
+        { id: 'choice', part: 'try', mode: 'tap', bare: true, owl: 'sova-premysleni', skippable: true, target: ['[data-action="choice"], #answer-form'], area: 'parent', hit: '[data-action="choice"], #answer-form button[type="submit"]', title: 'Odpověď', text: 'Klepni na odpověď, která je podle tebe správná.', typed: 'Napiš odpověď a potvrď ji.', wait: 'Načítám otázku', waitLong: QUESTION_LOST },
         { id: 'result', part: 'try', mode: 'info', owl: 'sova-radost', target: ['[data-verdict]'], title: 'Výsledek', text: 'Tady vidíš, jak to dopadlo a kolik XP dostáváš.', next: 'Dál', wait: 'Načítám výsledek', waitLong: 'Výsledek se neukázal. Odpověz na otázku, nebo tento krok přeskoč.' },
         { id: 'offer', part: 'start', mode: 'card', tab: 'dnes', owl: 'sova-vitej', title: 'Ukázat ti celou hru?', text: 'Krátká prohlídka ti ukáže, kde co najdeš.', next: 'Ukázat', skip: 'Teď ne' },
         { id: 'badge', part: 'tour', mode: 'info', tab: 'dnes', owl: 'sova-vitej', target: ['#status-badge'], title: 'Úroveň a XP', text: 'Za hraní dostáváš XP a postupuješ na vyšší úroveň. Klepnutím na sovu otevřeš zajímavost dne.' },
@@ -111,7 +111,7 @@
         const at = active.indexOf(id);
         return at < 0 ? null : { n: at + 1, total: active.length };
     };
-    const textFor = (step, { signed = false } = {}) => (signed && step.signed) || step.text;
+    const textFor = (step, { signed = false, typed = false } = {}) => (signed && step.signed) || (typed && step.typed) || step.text;
 
     const api = { KEY, STEPS, FLOWS, WAIT_MS, GRACE_MS, flowSteps, parse, isDone, isRunning, hasPlayed, shouldStart, markRunning, markDone, reset, plan, position, textFor };
     if (!root || !root.document) return api;
@@ -253,7 +253,7 @@
         ui.skip.classList.toggle('hidden', step.id === 'end' && !canTry);
         ui.next.classList.toggle('ml-auto', ui.skip.classList.contains('hidden'));
         owl(step.owl);
-        fill(step, textFor(step, { signed: app.signed() }));
+        fill(step, textFor(step, { signed: app.signed(), typed: Boolean(doc.querySelector('#answer-form')) }));
         // bare = nic se neztlumí: záložka je celá vidět (klepnout do ní nejde), při odpovídání jde na otázku i sahat
         ui.panels.forEach(panel => {
             panel.classList.toggle('opacity-0', Boolean(step.bare));

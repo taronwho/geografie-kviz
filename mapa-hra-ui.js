@@ -91,7 +91,7 @@
 
     // --- Otázka --- (háčky mapy jako MapQuestion.questionScreen, oživí je MapQuestion.mountQuestion)
     const questionHtml = (data, trip, ui) => {
-        const parts = MapQuestion.questionParts(data);
+        const parts = MapQuestion.questionParts(data, { typed: ui.typed });
         const placed = Boolean(ui.guess);
         return `
         <div data-mapa-hra="play" class="${ui.fresh ? 'fade-in ' : ''}flex min-h-full w-full flex-col gap-2 bg-slate-50 p-3 short:gap-1.5 short:py-2 dark:bg-slate-900">
@@ -123,7 +123,7 @@
     // --- Výsledek místa --- (zbytek obrazovky výsledku je společný, renderResult v app.js)
     const verdictHtml = (data, round, trip, ui) => {
         const result = round.map || null;
-        const row = trip.log.find(entry => entry.q === data.id) || Logic.rowOf(data, round);
+        const row = trip.log.find(entry => entry.q === data.id) || Logic.rowOf(data, round, ui.typed);
         const tone = toneOf(row);
         const end = row.e === 'okraj' ? ' od okraje' : row.e === 'reka' ? ' od řeky' : '';
         const km = result ? `${MapQuestion.formatKm(result.km)}${end}` : '';
@@ -188,7 +188,7 @@
     };
 
     // deps: appContent, setScreen, goPlay (záložka Hrát), goHome (záložka, ze které hráč přišel), renderIcons, updateControlsUI, closePlaceInfo, uiArt, xpLine, readJson, writeJson,
-    // getDayKey, reducedMotion, showToast, style, card, cardTitle, sound, version (verze uložené otázky),
+    // getDayKey, reducedMotion, showToast, style, card, cardTitle, sound, version (verze uložené otázky), typed() (psaní místo výběru),
     // play(pool) = další otázka, playing() = { trip, answered } právě rozehrané otázky na mapě, nebo null, showRound(pool) = ukázat ji,
     // restoreRound(data, round, pool) = vrátit uloženou otázku (false, když nejde)
     const createController = (deps) => {
@@ -302,7 +302,7 @@
             save({ ...state, open: { trip: pool.trip.id, version: deps.version, data, round } });
         };
         const answered = (pool, data, round) => {
-            const trip = Logic.addRow(pool.trip, Logic.rowOf(data, round));
+            const trip = Logic.addRow(pool.trip, Logic.rowOf(data, round, deps.typed()));
             const state = Logic.saveTrip(load(), trip, deps.getDayKey());
             save(state);
             return { ...pool, trip: state.play };
@@ -330,8 +330,8 @@
         return {
             actions, open, back, leave: () => { choice = null; deps.goHome(); }, place: () => ({ icon: 'map-pin', art: ART, text: 'Na mapě' }),
             poolFor, pick, runOut, keep, answered, nextLabel, next, showDone, placeText,
-            questionHtml: (pool, data, extra) => questionHtml(data, pool.trip, ui({ ...extra })),
-            verdictHtml: (pool, data, round, fresh) => verdictHtml(data, round, pool.trip, ui({ fresh })), frameHtml
+            questionHtml: (pool, data, extra) => questionHtml(data, pool.trip, ui({ typed: deps.typed(), ...extra })),
+            verdictHtml: (pool, data, round, fresh) => verdictHtml(data, round, pool.trip, ui({ typed: deps.typed(), fresh })), frameHtml
         };
     };
 
