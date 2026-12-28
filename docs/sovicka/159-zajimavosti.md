@@ -61,8 +61,9 @@ Oprava jednoho dne:
    agentů. Jako zadání slouží 159.4 a dosavadní sada, ať se události neopakují.
 2. Po dopsání druhé čtení: jiný agent ověří datum, rok, čísla a jména každého textu znovu, nezávisle na tom, kdo ho psal.
 3. V `scripts/zajimavosti.js` posunout `LAST_YEAR` na rok před vznikem sady.
-4. `node scripts/zajimavosti.js --vloz <složka>` zkontroluje a zapíše texty i zdroje. Měsíc s chybou nezapíše a řekne proč. Jen některé
-   měsíce: `--vloz <složka> 01 02`.
+4. `node scripts/zajimavosti.js --vloz <složka>` zkontroluje a zapíše texty i zdroje a vypíše, kolik dnů se změnilo. Měsíc s chybou
+   nezapíše, řekne proč a ve hře zůstane dosavadní. Hotovo je při poslední větě „všech 366 dnů je v pořádku“ a návratovém kódu 0. Druhé
+   spuštění musí hlásit samé nuly. Jen některé měsíce: `--vloz <složka> 01 02`.
 5. `node --test tests/zajimavosti.test.js` a `tests/e2e-fact.test.js` (všechny texty bez posouvání na 360×640 a 390×780).
 6. Nasadit. Předchozí sada zůstává v historii repozitáře.
 

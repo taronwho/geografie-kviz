@@ -116,13 +116,16 @@ if (require.main === module) {
     if (mode) {
         for (const mm of only.length ? only : MONTHS) {
             const file = path.join(from, `${mm}.json`);
-            if (!fs.existsSync(file)) { console.log(`${mm}: soubor zatím není`); continue; }
+            if (!fs.existsSync(file)) { report([`${mm}: soubor ve složce není, ve hře zůstává dosavadní měsíc`]); continue; }
             const data = readJson(file);
             const sources = readJson(path.join(from, `${mm}-zdroje.json`));
             const { missing, errors } = checkMonth(mm, data, sources);
             report(errors);
+            const [before, sourcesBefore] = [DATA, SOURCES].map(dir => readJson(path.join(dir, `${mm}.json`)));
+            const changed = (now, was) => daysOf(mm).filter(day => JSON.stringify(now[day]) !== JSON.stringify(was[day])).length;
+            const what = `změněných textů ${changed(data, before)}, zdrojů ${changed(sources, sourcesBefore)}`;
             if (!errors.length) save(mm, data, sources);
-            console.log(`${mm}: ${errors.length ? 'nezapsáno' : 'zapsáno'}, dnů ${Object.keys(data).length}, chybí ${missing.length}`);
+            console.log(`${mm}: ${errors.length ? 'NEZAPSÁNO, ve hře zůstává dosavadní měsíc' : 'zapsáno'}, dnů ${Object.keys(data).length}, chybí ${missing.length}, ${what}`);
         }
     }
     const { months, sources } = load();
