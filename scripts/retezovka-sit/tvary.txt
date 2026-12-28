@@ -331,6 +331,7 @@ Koření = koření
 Léčivé rostliny = léčivé rostliny
 Jedovaté rostliny = jedovaté rostliny
 Jedlé houby = jedlé houby
+Kaktusy a sukulenty = kaktusy a sukulenty
 Jarní květiny = jarní květiny
 Sukulenty = sukulenty
 Zelenina = zeleninu

@@ -1,0 +1,51 @@
+// Rostliny: skupiny, barvy květů, původ a využití
+
+## rostlinaskupina
+Jehličnaté stromy = *Smrk ztepilý; *Borovice lesní; *Jedle bělokorá; *Modřín opadavý; Tis červený; Cedr libanonský; Sekvojovec obrovský
+Listnaté stromy = *Dub letní; *Buk lesní; *Bříza bělokorá; *Lípa malolistá; *Javor klen; *Jírovec maďal; Vrba bílá; +Skořicovník cejlonský
+Obilniny = *Pšenice setá; *Ječmen setý; *Žito seté; *Oves setý; *Rýže setá; Kukuřice setá
+Luštěniny = *Hrách setý; *Čočka jedlá; *Fazol obecný; Cizrna beraní
+Koření = *Pepř černý; *Vanilka pravá; *Skořicovník cejlonský; Šafrán setý; Zázvor lékařský; Kurkuma; +Šalvěj lékařská; +Máta peprná; +Aloe pravá
+Léčivé rostliny = *Heřmánek pravý; *Měsíček lékařský; *Šalvěj lékařská; Máta peprná; Třezalka tečkovaná; Aloe pravá; +Lípa malolistá; +Zázvor lékařský; +Kurkuma; +Rulík zlomocný; +Konvalinka vonná; +Náprstník červený; +Šafrán setý; +Vrba bílá; +Skořicovník cejlonský; +Petrklíč; +Jírovec maďal; +Dub letní; +Bříza bělokorá; +Borovice lesní; +Pepř černý; +Ocún jesenní; +Oves setý; +Sněženka podsněžník; +Fazol obecný; +Narcis; +Smrk ztepilý; +Jedle bělokorá; +Modřín opadavý; +Tis červený; +Vanilka pravá; +Opuncie
+Jedovaté rostliny = *Rulík zlomocný; *Konvalinka vonná; *Náprstník červený; Tis červený; Ocún jesenní; Oleandr obecný; +Fazol obecný; +Narcis; +Sněženka podsněžník; +Jírovec maďal; +Aloe pravá; +Tulipán; +Hyacint; +Šafrán setý; +Petrklíč; +Skořicovník cejlonský; +Třezalka tečkovaná; +Buk lesní; +Dub letní
+Jedlé houby = *Hřib smrkový; *Liška obecná@houba; *Bedla vysoká; *Žampion; Pýchavka obrovská
+Jarní květiny = *Sněženka podsněžník; *Tulipán; *Narcis; *Petrklíč; Hyacint; +Konvalinka vonná; +Šafrán setý
+Kaktusy a sukulenty = *Saguaro; *Aloe pravá; *Agáve modrá; Opuncie
+
+## barvakvetu
+Žlutá = *Pampeliška lékařská; *Slunečnice roční; *Řepka olejka; Narcis; Petrklíč; +Měsíček lékařský; +Heřmánek pravý
+Bílá = *Sněženka podsněžník; *Konvalinka vonná; *Bez černý; Heřmánek pravý; +Šeřík obecný; +Narcis; +Sakura; +Len setý; +Pomněnka; +Vlčí mák; +Levandule lékařská; +Šafrán setý
+Fialová = *Levandule lékařská; *Šeřík obecný; Šafrán setý; Ocún jesenní; +Čekanka obecná; +Chrpa polní; +Len setý; +Petrklíč; +Pomněnka
+Modrá = *Pomněnka; *Chrpa polní; Len setý; Čekanka obecná; +Levandule lékařská; +Šeřík obecný; +Šafrán setý
+Červená = *Vlčí mák; +Chrpa polní; +Petrklíč
+Růžová = *Sakura; Broskvoň obecná; +Ocún jesenní; +Šeřík obecný; +Pomněnka; +Chrpa polní; +Levandule lékařská; +Vlčí mák; +Petrklíč; +Narcis
+Oranžová = *Měsíček lékařský; +Narcis; +Vlčí mák; +Šafrán setý; +Petrklíč
+
+## rostlinapuvod
+Jižní Amerika = *Ananas; *Lilek brambor; Rajče jedlé; *Kaučukovník brazilský; +Kukuřice setá; +Slunečnice roční
+Severní Amerika = *Slunečnice roční; Kukuřice setá; *Javor cukrový; *Saguaro; Sekvojovec obrovský; Agáve modrá; +Rajče jedlé; +Lilek brambor; +Ananas
+Asie = *Rýže setá; *Čajovník čínský; Sója luštinatá; Cukrová třtina; Zázvor lékařský; Pepř černý; Cedr libanonský; Broskvoň obecná; Sakura; Jinan dvoulaločný; +Baobab Grandidierův
+Afrika = *Kávovník arabský; *Baobab Grandidierův; *Papyrus; +Rýže setá; +Cedr libanonský
+Austrálie a Oceánie = *Blahovičník; Makadamie; +Baobab Grandidierův; +Sója luštinatá
+Evropa = Buk lesní; Smrk ztepilý
+
+## rostlinauziti
+Slunečnice roční = *Olej na smažení; +Bionafta
+Řepka olejka = *Bionafta
+Sója luštinatá = *Tofu; +Olej na smažení; +Bionafta; +Krmivo pro koně
+Kukuřice setá = *Popcorn@jidlo; +Olej na smažení; +Cukr; +Bionafta; +Slad; +Krmivo pro koně
+Rýže setá = *Sushi@jidlo; +Slad
+Levandule lékařská = *Pytlíčky proti molům; +Bylinkový čaj se žlutobílými květy
+Kurkuma = *Kari@jidlo
+Vanilka pravá = *Zmrzlina; +Nejdražší koření světa
+Oves setý = *Krmivo pro koně; +Slad
+Ječmen setý = +Krmivo pro koně
+Žito seté = *Kváskový chléb; +Slad; +Mouka na rohlíky; +Krmivo pro koně
+Pšenice setá = +Kváskový chléb; +Slad; +Krmivo pro koně
+Řepa cukrová = +Krmivo pro koně
+Tis červený = Dlouhé luky středověkých lučištníků
+Blahovičník = *Potrava koal
+Jedle bělokorá = *Vánoční stromek
+Borovice lesní = *Houslařská kalafuna
+Kávovník arabský = *Cappuccino@jidlo; *Espresso@jidlo
+Čajovník čínský = *Odpolední posezení Angličanů; +Čaj na nachlazení
