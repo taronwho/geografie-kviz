@@ -1,4 +1,5 @@
 # Nasazení na GitHub Pages: statický web (bez sestavení) se po každém pushi zkopíruje do větve gh-pages (aplikace do app/).
+# S klíči pro Cloudflare se tentýž web nasadí i na https://mudrlant.eu (docs/sovicka/157-hosting-cloudflare.md).
 # Jednorázově je potřeba v Settings → Pages zvolit Source „Deploy from a branch“, větev gh-pages a složku / (root).
 name: GitHub Pages
 
@@ -69,3 +70,52 @@ jobs:
           git add -A
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Nasazení ${GITHUB_SHA::7}"
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" gh-pages
+
+      # Druhá adresa hry https://mudrlant.eu na Cloudflare (docs/sovicka/157-hosting-cloudflare.md): tatáž složka _site rozdělená na díly.
+      # Až po zápisu do gh-pages, takže chyba tady dosavadní adresu nezastaví. Bez obou secrets se kroky přeskočí
+      - name: Cloudflare, jsou klíče
+        id: cloudflare
+        if: steps.check.outputs.complete == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then echo "ready=true" >> "$GITHUB_OUTPUT"; else echo "Klíče pro Cloudflare nejsou, nasazuje se jen GitHub Pages"; fi
+
+      - uses: actions/setup-node@v4
+        if: steps.cloudflare.outputs.ready == 'true'
+        with:
+          node-version: 22
+
+      - name: Cloudflare, rozdělení webu
+        if: steps.cloudflare.outputs.ready == 'true'
+        run: |
+          node scripts/cloudflare-web.js _site "$RUNNER_TEMP/cloudflare"
+          npm install --prefix "$RUNNER_TEMP/wrangler" --no-save --no-audit --no-fund --ignore-scripts wrangler@4.177.0
+
+      # Nejdřív díly se skripty a obrázky, pak hlavní díl se stránkou. Když se některý nenasadí, hlavní zůstane na předchozí verzi
+      - name: Cloudflare, nasazení
+        if: steps.cloudflare.outputs.ready == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+          WRANGLER_HIDE_BANNER: 'true'
+        run: |
+          cd "$RUNNER_TEMP/cloudflare"
+          for dil in $(cat poradi.txt); do
+            echo "::group::$dil"
+            for pokus in 1 2 3; do
+              if "$RUNNER_TEMP/wrangler/node_modules/.bin/wrangler" deploy -c "$dil/wrangler.json"; then break; fi
+              if [ "$pokus" = 3 ]; then echo "::error::Cloudflare: díl $dil se nenasadil"; exit 1; fi
+              sleep 10
+            done
+            echo "::endgroup::"
+          done
+
+      # Jen varování: po prvním nasazení chvíli trvá, než Cloudflare vydá certifikát
+      - name: Cloudflare, kontrola živého webu
+        if: steps.cloudflare.outputs.ready == 'true'
+        continue-on-error: true
+        run: |
+          sleep 15
+          node scripts/cloudflare-web.js --kontrola https://mudrlant.eu "$RUNNER_TEMP/cloudflare"
