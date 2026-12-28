@@ -1,6 +1,6 @@
-## 138. Nové předměty, nabídka dne, vitrína nálezů a Bylinka zapomnění (27. 12. 2026, čeká na obrázky)
+## 138. Nové předměty, nabídka dne, vitrína nálezů a Bylinka zapomnění (27. 12. 2026, s obrázky od 28. 12. 2026)
 
-Uživatel schválil 27. 12. 2026 seznam z oddílu 135.3 v širší podobě. Obrázky budou ze čtyř archů (`docs/obrazky/127-nove-predmety.md`), do té doby je místo ikon prázdno, takže **nasadit až s nimi**. Po rozřezání archů se v kódu nic nemění.
+Uživatel schválil 27. 12. 2026 seznam z oddílu 135.3 v širší podobě. Obrázky jsou ze sedmi archů z ElevenLabs (`docs/obrazky/127-nove-predmety.md`).
 
 ### Co přibylo
 
