@@ -165,6 +165,9 @@ test('pohádka: hráč si vybírá autora, nic se neopakuje, dokud je od koho č
         const folk = autori.map(one => Boolean(AUTORI[one.id].l));
         assert.deepEqual(folk, [...folk].sort((a, b) => a - b), name);
     }
+    // Tři autoři z nabídky jsou takoví, které zná skoro každý
+    for (let n = 0; n < 40; n++) assert.ok(Nest.autoriPohadek(wishing('pohadka'), addDays(D0, n)).nabidka.filter(one => AUTORI[one.id].z).length >= 3);
+    for (const one of first.police) assert.deepEqual([one.id in POLICE, one.read], [true, false]);
     for (const one of all) assert.deepEqual(one, { id: one.id, name: AUTORI[one.id].j, info: AUTORI[one.id].k, read: false });
     // Vybraný autor opravdu přijde na řadu, neznámý nebo žádný = vybere hra
     for (const id of Object.keys(AUTORI)) {
@@ -197,17 +200,18 @@ test('pohádka: hráč si vybírá autora, nic se neopakuje, dokud je od koho č
             read.add(id);
         }
         assert.equal(read.size, POHADKY.length);
-        assert.equal(new Set(authors.slice(0, 20)).size, 20, 'prvních dvacet večerů pokaždé jiný autor');
+        assert.equal(new Set(authors.slice(0, 60)).size, 60, 'prvních šedesát večerů pokaždé jiný autor');
+        assert.equal(new Set(authors).size, Object.keys(AUTORI).length, 'na všechny se dostane');
         // Všechno přečtené: nabídka zůstane a začíná se od nejdéle nečteného
         const after = addDays(D0, POHADKY.length);
         const { nabidka, police } = Nest.autoriPohadek(evening(state, after), after);
         assert.equal(nabidka.length, 6);
-        assert.ok(police.every(one => one.autori.every(x => x.read)));
+        assert.ok(police.every(one => one.read && one.autori.every(x => x.read)));
         const again = Nest.splnPraniDne(evening(state, after), after, nabidka[0].id).prani.story.id;
         const mine = POHADKY.filter(one => one.o === nabidka[0].id).map(one => state.pdt[`b-${one.id}`]).sort();
         assert.equal(state.pdt[`b-${again}`], mine[0]);
         // Uložené zůstane malé, i když hráč přečetl úplně všechno
-        assert.ok(JSON.stringify(state.pdt).length < 24000, `${JSON.stringify(state.pdt).length} znaků`);
+        assert.ok(JSON.stringify(state.pdt).length < 32000, `${JSON.stringify(state.pdt).length} znaků`);
     }
 });
 

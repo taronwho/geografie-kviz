@@ -24,6 +24,7 @@
     const KEEP = 21;
     const AUTORU = 6;      // kolik knížek se nabídne před pohádkou
     const LIDOVYCH = 2;    // a kolik z nich smí být lidové vyprávění bez jména autora
+    const ZNAMYCH = 3;     // a kolik z nich je autorů, které zná skoro každý (dokud od nich je co nečteného)
     const REST = 2;        // druh přání z posledních dvou dnů se neopakuje, dokud je z čeho vybírat
     // need = splní se péčí o tuhle potřebu správným předmětem, bez need = vlastní akce zdarma. w = váha, from = od které fáze,
     // calm = i pro nemocného tvora, text = předpona v pdt
@@ -183,23 +184,26 @@
     };
     // Od koho dnes číst (přání uživatele 28. 12. 2026): hráč si před pohádkou vždycky vybere autora. nabidka = AUTORU knížek na dnešek: napřed
     // autoři, od kterých je co nečteného, z nich ti, od kterých hráč nečetl nejdéle, zbytek rozhodne kostka (po celý den stejná).
+    // Aspoň tři z nich zná skoro každý (z), ať mezi stovkami autorů nezapadnou.
     // Přečtení autoři přijdou na řadu, až když nečtení dojdou. police = všichni autoři po oblastech, jména podle příjmení, lidová vyprávění na konci.
     // Autor: { id, name, info, read (už od něj není nic nečteného) }
     const autoriPohadek = (state, today) => {
         const kind = KINDS.pohadka;
         const dayOf = seenDay(state, kind);
-        const all = Object.entries(Pohadky.AUTORI).map(([id, { j, k, s, l }]) => {
+        const all = Object.entries(Pohadky.AUTORI).map(([id, { j, k, s, l, z }]) => {
             const days = kind.list.filter(one => one.o === id).map(dayOf);
             const lide = Boolean(l);
-            return { id, name: j, info: k, s, lide, read: days.every(Boolean), last: days.reduce((a, b) => maxDay(a, b), ''), r: rand(state.seed, `prani-dne|${today}|autor|${id}`), key: lide ? j : `${j.split(' ').pop()} ${j}` };
+            return { id, name: j, info: k, s, lide, z: Boolean(z), read: days.every(Boolean), last: days.reduce((a, b) => maxDay(a, b), ''), r: rand(state.seed, `prani-dne|${today}|autor|${id}`), key: lide ? j : `${j.split(' ').pop()} ${j}` };
         });
         const out = ({ id, name, info, read }) => ({ id, name, info, read });
         const next = [...all].sort((a, b) => a.read - b.read || (a.last !== b.last ? (a.last < b.last ? -1 : 1) : b.r - a.r));
+        const znami = next.filter(one => one.z && !one.read).slice(0, ZNAMYCH);
         const folk = next.filter(one => one.lide).slice(LIDOVYCH);
-        const nabidka = [...next.filter(one => !folk.includes(one)), ...folk].sort((a, b) => a.read - b.read).slice(0, AUTORU).map(out);
+        const nabidka = [...znami, ...next.filter(one => !folk.includes(one) && !znami.includes(one)), ...folk].sort((a, b) => a.read - b.read).slice(0, AUTORU)
+            .sort((a, b) => a.read - b.read || b.r - a.r).map(out);
         const police = Object.entries(Pohadky.POLICE).map(([s, name]) => ({
-            name, autori: all.filter(one => one.s === s).sort((a, b) => a.lide - b.lide || a.key.localeCompare(b.key, 'cs')).map(out)
-        })).filter(one => one.autori.length);
+            id: s, name, autori: all.filter(one => one.s === s).sort((a, b) => a.lide - b.lide || a.key.localeCompare(b.key, 'cs')).map(out)
+        })).filter(one => one.autori.length).map(one => ({ ...one, read: one.autori.every(x => x.read) }));
         return { nabidka, police };
     };
     const thanks = (state, today, wish) => {
