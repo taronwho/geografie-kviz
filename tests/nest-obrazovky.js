@@ -29,7 +29,7 @@ const nestScreens = (state, day, { trade = null, now = Date.now(), dev = false }
     Object.defineProperty(content, 'innerHTML', { set(value) { out.html.push(String(value)); }, get: () => out.html.at(-1) || '' });
     const ctl = NestUi.createController({
         appContent: content, readJson: (key) => (store[key] ? JSON.parse(store[key]) : null), writeJson: (key, value) => { store[key] = JSON.stringify(value); },
-        getDayKey: () => day, now: () => now, playDays: () => 30, seed: () => 'test', reducedMotion: () => true, changed() {}, touch() {}, tipSeen() {}, sound: () => {},
+        getDayKey: () => day, now: () => now, played: () => ({ answers: 300, days: 30 }), seed: () => 'test', reducedMotion: () => true, changed() {}, touch() {}, tipSeen() {}, sound: () => {},
         setScreen() {}, renderHome() {}, renderIcons() {}, updateControlsUI() {}, closePlaceInfo() {}, topicName: () => 'Téma', dev: () => dev, devBegin() {}, devTrial: () => dev,
         showToast: (text) => { out.toasts.push(String(text)); }, closeDialog() {}, duel: null, trade, question: null, profile: () => ({ topics: {}, games: {} }),
         showDialog: (title, body, options = {}) => {

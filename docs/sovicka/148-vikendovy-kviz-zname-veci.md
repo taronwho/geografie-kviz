@@ -21,7 +21,7 @@ Přání uživatele 27. 12. 2026: „radši udělej i revizi víkendových kvíz
 - Řádky `nazev:`, `mapa:` a zvláštní druhy vyjmenují známé věci, na které se v okruhu smí ptát hra sama.
 - Sestavení odmítne příliš dlouhý text (otázka 95 znaků, možnost 30, vysvětlení 160, nápověda 90), odpověď prozrazenou v otázce nebo nápovědě, dvě stejné možnosti, středník a tři tečky. `--kontrola` jen ověří, že data odpovídají textům.
 - **Fakta ověřila druhá, nezávislá kontrola** (28. 12. 2026): všech 1 193 otázek i se špatnými možnostmi, vysvětlením a nápovědou, sporné údaje podle zdrojů na webu. Opraveno bylo asi 160 řádků: chybné údaje ve vysvětleních, znění se dvěma možnými odpověďmi, nápovědy, které odpověď prozradily, a čeština. Nová otázka musí projít stejnou kontrolou.
-- Otázek je 1 193. Každý víkend let 2027 a 2028 byl přečtený celý, i s tím, jestli jedna otázka neprozrazuje jinou. Výpis se do repozitáře nedává.
+- Otázek je 1 196 (tři přibyly odpoledne 28. 12., jejich fakta jsou ověřená zvlášť). Každý víkend let 2027 a 2028 byl přečtený celý, i s tím, jestli jedna otázka neprozrazuje jinou. Výpis se do repozitáře nedává.
 - **Otázky víkendu, který právě běží, se nemění.** Aplikace je skládá v zařízení a server drží první uloženou podobu, takže by různí hráči měli různé otázky. Další otázka do okruhu se přidává na konec, okruh na konec tématu.
 
 ### Otázka ve hře (`vikend-otazka.js`)

@@ -3,6 +3,8 @@
 // takže co hráč jednou viděl, neuvidí znovu ani na druhém zařízení.
 // - 'pruvodce': krátký průvodce při první návštěvě Hnízda (nest-pruvodce-ui.js). Jen pro nové hráče: v Hnízdě (či krmítku) je
 //   vejce nebo tvor, hráč nemá žádného dospělého tvora a nikdy se s žádným tvorem nemazlil (c.pet), nehlídá babička sova.
+// - 'pruvodceMlade': druhá část průvodce o péči, jednou v prvních třech dnech po vylíhnutí prvního tvora.
+// - 'prvniVejce': okno s nabídkou prvního vejce se na záložce Dnes jednou otevře samo (potom už jen řádek na Dnes).
 // - 'posilovace': karta K čemu jsou v záložce Posílit zmizí, jakmile na ni hráč poprvé klepne.
 // - 'novinkaBurza': okno Novinka: Burza (nest-ohlaseni-ui.js) jednou pro každého hráče, kterému se v Hnízdě ukazuje tlačítko Burzy
 //   (i tomu, kdo Burzu už otevřel); ne v tutéž návštěvu Hnízda jako průvodce.
@@ -23,9 +25,9 @@
     else root.MudrlantNestNapovedy = { create };
 })(typeof self !== 'undefined' ? self : this, (ctx) => {
     'use strict';
-    const { activeSit, clone, fail, homeId, isAdult, isDay, isObject, minDay } = ctx;
+    const { activeSit, addDays, clone, fail, homeId, isAdult, isDay, isObject, minDay } = ctx;
 
-    const HINT_IDS = ['pruvodce', 'posilovace', 'novinkaBurza', 'duelZaklady', 'duelTaktika', 'novinkaDuel', 'novinkaLide', 'praniDo30', 'tazeni', 'vychova', 'vychovaVolba'];
+    const HINT_IDS = ['pruvodce', 'pruvodceMlade', 'prvniVejce', 'posilovace', 'novinkaBurza', 'duelZaklady', 'duelTaktika', 'novinkaDuel', 'novinkaLide', 'praniDo30', 'tazeni', 'vychova', 'vychovaVolba'];
     // Viděné fakty od Mudrlanta: klíč 'fakt:<druh věci>' (nejvýš FACT_MAX klíčů, ať stav neroste bez konce)
     const FACT_RE = /^fakt:[a-z0-9-]{1,40}$/;
     const FACT_MAX = 150;
@@ -63,16 +65,19 @@
     };
 
     // Patří průvodce Hnízdem tomuto hráči? (stavová část podmínky; okna, tutoriál a vypnuté tipy hlídá nest-pruvodce-ui.js)
-    // Vrací null (ne), nebo { id, egg: true | false } = co je na místě place k ukázání.
+    // Vrací null (ne), nebo { id, egg: true | false } = co je na místě place k ukázání. Kdo ho viděl u vejce, dostane po vylíhnutí ještě
+    // krátkou druhou část o péči ({ young: true }), nejvýš YOUNG_DAYS dní po vylíhnutí.
+    const YOUNG_DAYS = 3;
     const guideFor = (state, place, today) => {
-        if (!state || hintSeen(state, 'pruvodce')) return null;
+        if (!state) return null;
         const all = Object.values(state.c || {});
         if (all.some(c => c && c.hatched && (c.adult || isAdult(c)))) return null;
-        if (all.some(c => c && c.pet)) return null;
         if (activeSit(state, today)) return null;
         const id = homeId(state, place);
         const c = id ? state.c[id] : null;
         if (!c) return null;
+        if (hintSeen(state, 'pruvodce')) return c.hatched && !hintSeen(state, 'pruvodceMlade') && addDays(c.hatched, YOUNG_DAYS) >= today ? { id, egg: false, young: true } : null;
+        if (all.some(one => one && one.pet)) return null;
         return { id, egg: !c.hatched };
     };
 

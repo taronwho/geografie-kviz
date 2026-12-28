@@ -1,11 +1,11 @@
 // Tutorial (přání uživatele 28. 12. 2026, docs/sovicka/151-zacatek-a-tutorial.md): nováček si nejdřív zahraje první otázku (Nápověda,
-// Odpověď, Výsledek), hned po ní dostane první vejce a teprve potom mu sova nabídne prohlídku celé hry. Prohlídka jde po krátkých
+// Odpověď, Výsledek) a hned po ní mu sova nabídne prohlídku celé hry. Vejce přijde až druhý den hraní (nest.js). Prohlídka jde po krátkých
 // krocích: na záložce Dnes zvýrazní, o čem mluví, a záložky Hrát, Soupeři, Postup a Já opravdu otevře. Tlačítko Tutoriál (záložka Já
 // a Nastavení) spustí prohlídku kdykoli znovu a na jejím konci nabídne zkusit otázku.
-// Běžící tutoriál se ukládá po každém kroku, takže přežije obnovení stránky, hraní i Hnízdo mezi kroky; zmizí jen po Přeskočit, Teď ne
+// Běžící tutoriál se ukládá po každém kroku, takže přežije obnovení stránky i hraní mezi kroky; zmizí jen po Přeskočit, Teď ne
 // nebo po posledním kroku. Čistá logika kroků a uloženého stavu je nahoře a testuje se v Node (tests/tutorial.test.js); vykreslení
-// a napojení na stránku je dole a běží jen v prohlížeči. Co tutoriál po aplikaci chce (přepnout záložku, spustit otázku, nabídnout
-// vejce), mu dá app.js přes setup().
+// a napojení na stránku je dole a běží jen v prohlížeči. Co tutoriál po aplikaci chce (přepnout záložku, spustit otázku),
+// mu dá app.js přes setup().
 (function (root, factory) {
     const api = factory(root);
     if (typeof module === 'object' && module.exports) module.exports = api;
@@ -21,19 +21,17 @@
     const GRACE_MS = 900;
 
     // part = díl tutoriálu (start = uvítání a nabídka prohlídky, try = otázka, tour = prohlídka); počítadlo Krok N z M jde po dílech.
-    // mode: 'card' = karta uprostřed bez zvýraznění, 'info' = jen vysvětlení a Dál, 'tap' = klepnutí na prvek posune dál (i s tlačítkem),
-    // 'quiet' = tutoriál mlčí (hráč je v okně s vejcem nebo v Hnízdě) a čeká, až bude zase na záložce Dnes.
+    // mode: 'card' = karta uprostřed bez zvýraznění, 'info' = jen vysvětlení a Dál, 'tap' = klepnutí na prvek posune dál (i s tlačítkem).
     // target = zvýrazněné prvky (víc selektorů = jeden rámeček kolem všech), alt = náhradní prvek; area 'parent' = celý rodič (mřížka
     // odpovědí); hit = na co se klepne; tab = záložka, na které krok je; skippable = chybí-li prvek, krok se vynechá a nepočítá.
     // next, skip = popisky tlačítek; signed, typed = jiný text přihlášenému hráči a při psaní odpovědi
     const QUESTION_LOST = 'Otázka se nenačetla. Zkus to znovu, nebo tento krok přeskoč.';
     const HOME = '[data-tab-root="dnes"]';
     const STEPS = [
-        { id: 'hello', part: 'start', mode: 'card', tab: 'dnes', owl: 'sova-vitej', title: 'Ahoj, jsem Mudrlant!', text: 'Zahraj si první otázku. Hned po ní dostaneš dárek.', next: 'Hrát', skip: 'Přeskočit' },
+        { id: 'hello', part: 'start', mode: 'card', tab: 'dnes', owl: 'sova-vitej', title: 'Ahoj, jsem Mudrlant!', text: 'Zahraj si první otázku. Pak ti ukážu, co všechno tu najdeš.', next: 'Hrát', skip: 'Přeskočit' },
         { id: 'hint', part: 'try', mode: 'tap', owl: 'sova-premysleni', skippable: true, target: ['[data-action="hint"]'], title: 'Nápověda', text: 'Když nevíš, klepni na Nápovědu. Každá ti ubere bod.', next: 'Vím to', wait: 'Načítám otázku', waitLong: QUESTION_LOST },
         { id: 'choice', part: 'try', mode: 'tap', bare: true, owl: 'sova-premysleni', skippable: true, target: ['[data-action="choice"], #answer-form'], area: 'parent', hit: '[data-action="choice"], #answer-form button[type="submit"]', title: 'Odpověď', text: 'Klepni na odpověď, která je podle tebe správná.', typed: 'Napiš odpověď a potvrď ji.', wait: 'Načítám otázku', waitLong: QUESTION_LOST },
         { id: 'result', part: 'try', mode: 'info', owl: 'sova-radost', target: ['[data-verdict]'], title: 'Výsledek', text: 'Tady vidíš, jak to dopadlo a kolik XP dostáváš.', next: 'Dál', wait: 'Načítám výsledek', waitLong: 'Výsledek se neukázal. Odpověz na otázku, nebo tento krok přeskoč.' },
-        { id: 'egg', part: 'start', mode: 'quiet', tab: 'dnes' },
         { id: 'offer', part: 'start', mode: 'card', tab: 'dnes', owl: 'sova-vitej', title: 'Ukázat ti celou hru?', text: 'Krátká prohlídka ti ukáže, kde co najdeš.', next: 'Ukázat', skip: 'Teď ne' },
         { id: 'badge', part: 'tour', mode: 'info', tab: 'dnes', owl: 'sova-vitej', target: ['#status-badge'], title: 'Úroveň a XP', text: 'Za hraní dostáváš XP a postupuješ na vyšší úroveň. Klepnutím na sovu otevřeš zajímavost dne.' },
         { id: 'streak', part: 'tour', mode: 'info', tab: 'dnes', owl: 'sova-vitej', skippable: true, target: ['#streak-chip'], title: 'Série a ochrana', text: 'Plamínek počítá, kolik dní v řadě hraješ Kvíz dne nebo Dnešní otázky. Štít zachrání sérii, když den vynecháš.' },
@@ -48,10 +46,10 @@
     ];
     const BY_ID = Object.fromEntries(STEPS.map(step => [step.id, step]));
     const idsOf = (part) => STEPS.filter(step => step.part === part).map(step => step.id);
-    // Průchody: first = nováček (otázka, vejce, nabídka prohlídky, prohlídka), full = tlačítko Tutoriál (jen prohlídka), question = otázka
+    // Průchody: first = nováček (otázka, nabídka prohlídky, prohlídka), full = tlačítko Tutoriál (jen prohlídka), question = otázka
     // na zkoušku z konce prohlídky
     const FLOWS = {
-        first: ['hello', ...idsOf('try'), 'egg', 'offer', ...idsOf('tour')],
+        first: ['hello', ...idsOf('try'), 'offer', ...idsOf('tour')],
         full: idsOf('tour'),
         question: idsOf('try')
     };
@@ -125,9 +123,9 @@
     const EXTERNAL = '#fact-overlay, #settings-overlay, #dialog-overlay, #photo-zoom, #place-info, #play-chooser, #celebration, #account-welcome, #nest-pruvodce, [data-map-question], body > [aria-modal="true"]';
     const PANEL = 'pointer-events-auto fixed bg-slate-900/70 dark:bg-black/75';
     // Napojení na aplikaci (app.js setup): tab() = zobrazená záložka ('' mimo hlavní obrazovky), goTab(id), play() spustí dnešní otázku
-    // a vrátí, jestli to šlo, canPlay(), answered() = hráč už odpověděl aspoň na jednu otázku, egg() vrátí na Dnes a nabídne první vejce,
+    // a vrátí, jestli to šlo, canPlay(), answered() = hráč už odpověděl aspoň na jednu otázku,
     // signed(), toast(text), hush() schová právě ukázané oznámení (leželo by přes zvýrazněnou hlavičku)
-    let app = { tab: () => (doc.querySelector(HOME) ? 'dnes' : ''), goTab() {}, play: () => false, canPlay: () => false, answered: () => hasPlayed(root.localStorage), egg() {}, signed: () => false, toast() {}, hush() {} };
+    let app = { tab: () => (doc.querySelector(HOME) ? 'dnes' : ''), goTab() {}, play: () => false, canPlay: () => false, answered: () => hasPlayed(root.localStorage), signed: () => false, toast() {}, hush() {} };
     let ui = null;
     let observer = null;
     let state = null;
@@ -289,21 +287,12 @@
         const step = current();
         const shown = app.tab();
         const covered = external();
-        if (step.mode === 'quiet') {
-            // Okno s vejcem i Hnízdo jsou za hráčem, je zase na záložce Dnes. Do té doby tutoriál na stránce vůbec není (průvodce Hnízdem
-            // a okna v něm čekají, dokud je na stránce jiná vrstva)
-            if (!covered && shown === 'dnes' && state.graceUntil <= Date.now()) { move(state.index + 1); return; }
-            hide();
-            ui.root.remove();
-            return;
-        }
-        if (!ui.root.isConnected) doc.body.appendChild(ui.root);
         if (covered) { ui.root.classList.add('hidden'); return; }
         if (step.part !== 'try') {
             // Uvítání, nabídka a prohlídka: jen na hlavních obrazovkách, záložku kroku si tutoriál otevře sám
             if (!shown) { hide(); return; }
             // Uvítání jen tomu, kdo ještě nehrál: na novém zařízení mezitím mohl přijít postup z účtu (tutoriál končí), nebo hráč
-            // zkušební otázku přece jen dohrál (pokračuje vejcem a nabídkou prohlídky)
+            // zkušební otázku přece jen dohrál (pokračuje nabídkou prohlídky)
             if (step.id === 'hello' && app.answered()) { if (state.tried) afterQuestion(); else finish('done'); return; }
             if (shown !== step.tab) { app.goTab(step.tab); refresh(); return; }
             // Co hráč na záložce Dnes nemá (Hnízdo bez vejce, dohraná Soutěž dne), se do kroků prohlídky nepočítá
@@ -361,14 +350,14 @@
     };
     // Posun o krok dál (from = krok, ze kterého se jde; opožděné či zdvojené klepnutí tak nic nepřeskočí)
     const advance = (from) => { if (state && from === state.index) move(state.index + 1); };
-    // Tlačítko vpravo: podle kroku spustí otázku, nabídne vejce, nebo jen jde dál
+    // Tlačítko vpravo: podle kroku spustí otázku, nebo jen jde dál
     const confirm = (step) => {
         if (step.id === 'hello') { play(); return; }
         if (step.id === 'result') { afterQuestion(); return; }
         if (step.id === 'end') { finish('done'); return; }
         advance(state.index);
     };
-    // První otázka; když dnes žádná nezbývá, pokračuje se rovnou vejcem a nabídkou prohlídky
+    // První otázka; když dnes žádná nezbývá, pokračuje se rovnou nabídkou prohlídky
     const play = () => {
         state.tried = true;
         move(indexOf('hint'));
@@ -376,8 +365,8 @@
     };
     const afterQuestion = () => {
         if (state.flow !== 'first') { finish('done'); return; }
-        move(indexOf('egg'));
-        app.egg();
+        move(indexOf('offer'));
+        app.goTab('dnes');
     };
     const skip = () => {
         const step = current();
@@ -461,9 +450,8 @@
         begin({ flow: 'full', at: 'badge' });
     };
     api.isActive = () => Boolean(state);
-    // Má okno či průvodce v Hnízdě počkat? Tutoriál běží (nebo čeká na načtení úvodu) a zrovna nemlčí: nováčka u prvního vejce
-    // Hnízdem provede jeho vlastní průvodce (nest-pruvodce-ui.js)
-    api.isBusy = () => (state ? current().mode !== 'quiet' : isRunning(root.localStorage));
+    // Má okno či průvodce v Hnízdě počkat? Tutoriál běží (nebo čeká na načtení úvodu)
+    api.isBusy = () => Boolean(state) || isRunning(root.localStorage);
     api.skip = () => finish('skipped');
     return api;
 });
