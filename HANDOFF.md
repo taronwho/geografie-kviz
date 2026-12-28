@@ -207,6 +207,7 @@ Všechno popsané v oddílu 1 je nasazené a otestované. Poslední týden přib
 - **Jména tvorů podle druhu** (20. 12. 2026, `nest-jmeno.js`): sovy sový seznam, ptáci a plazi podle rodu, super tvorové vlastní, kostka Jiné jméno.
 - **Oči 9 vzácných ptáků** (20. 12. 2026): mrkání skokem místo prolnutí (nic neprosvítá), pootevřené oko z profilu celé (`WINK_MAIN_EYE` v `scripts/hnizdo-art.py`).
 - **Pořadí dne v Tajemné otázce** (28. 12. 2026, schéma 122, `mystery-poradi.js`, `docs/sovicka/153-poradi-tajemne.md`): místo ve výsledku i v Přehledu dne a okno Všichni / Přátelé. Oddíly na Dnes se jmenují Hlavní hry a Další hry.
+- **Psané odpovědi** (28. 12. 2026, `psany-tip.js`, `docs/sovicka/156-psany-tip.md`): Boss a Tajemná uznají klub podle města, boss i atleta u atletiky. Tip, který je v Tajemné blízko, nestojí pokus.
 - **Přehled dne** (27. 12. 2026, `docs/sovicka/145-prehled-dne.md`). Po dohrání všech her dne je na Dnes tlačítko: okno s výsledkem a místem
   v každé hře a obrázek 1080 × 1920 ke sdílení. Řádky a medaile `prehled-dne.js`, okno `prehled-dne-ui.js`, kresba `share-card-den.js`, data
   z her dává `prehledSources` v `app.js`. Nová hra dne = řádek v `OWN` a v `ORDER`, u pořadí i v `boardOf`.
