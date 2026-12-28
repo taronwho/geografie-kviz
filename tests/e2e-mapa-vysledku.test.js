@@ -67,10 +67,11 @@ test('Mapa ve výsledku otázky v prohlížeči', { skip: !chromium && 'Playwrig
         await tab.goto(`${origin}/`);
         await nav.waitForHome(tab);
         await nav.topic(tab, 'zemepis');
-        // Odhad čísla a Ukaž na mapě mají jiný výsledek bez záložky Mapa: vezme se nejbližší otázka s možnostmi
-        for (let i = 0; i < 20; i++) {
+        // Odhad čísla a Ukaž na mapě mají jiný výsledek bez záložky Mapa a otázka bez fotky ji otevře hned: vezme se nejbližší otázka
+        // s možnostmi a s fotkou
+        for (let i = 0; i < 40; i++) {
             await tab.waitForSelector('[data-action="give-up"]');
-            if (await tab.evaluate(() => Array.isArray(JSON.parse(localStorage.getItem('mudrlant.session')).data.question.choices))) break;
+            if (await tab.evaluate(() => { const { data } = JSON.parse(localStorage.getItem('mudrlant.session')); return Array.isArray(data.question.choices) && Boolean(data.photoUrl); })) break;
             await tab.click('[data-action="give-up"]');
             await tab.click('[data-action="next"]');
         }
