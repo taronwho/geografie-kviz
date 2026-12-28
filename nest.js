@@ -4332,7 +4332,7 @@
         balance, clone, fail, growOf, growth, isDay, isObject, persOf, phaseOf, useItem
     });
     // Oddíl 137: přání dne (nest-prani-dne.js)
-    const { PRANI_DNE_F, PRANI_DNE_KINDS, carePraniDne, cleanPraniDne, dropPraniDne, mergePraniDne, petPraniDne, praniDne, settlePraniDne, shiftPraniDne, splnPraniDne } = PraniDne.create({
+    const { PRANI_DNE_F, PRANI_DNE_KINDS, autoriPohadek, carePraniDne, cleanPraniDne, dropPraniDne, mergePraniDne, petPraniDne, praniDne, settlePraniDne, shiftPraniDne, splnPraniDne } = PraniDne.create({
         addDays, balance, clone, ensureSeed, fail, fitsSpecies, grant, has, hash, HOMES, ID, inBase, inSit, isAdult, isDay, isMasc, isObject, isWaterSp, itemTeaches, ITEMS,
         maxDay, needsOf, phaseOf, rand, sickList, vychovaOf
     });
@@ -5015,7 +5015,7 @@
         // Oddíl 135: výchova
         FOOD_BODY: Vychova.FOOD_BODY, TOY_SKILL: Vychova.TOY_SKILL, BODY_INFO: Vychova.BODY_INFO, SKILL_INFO: Vychova.SKILL_INFO, FORGET_ITEM: Vychova.FORGET_ITEM, chooseVychova, duelVychova, forgetInfo, forgetVychova, itemTeaches, seeVychova, vychovaNews, vychovaOf, vychovaWaiting, vychovaWaits,
         // Oddíl 137: přání dne
-        PRANI_DNE_F, PRANI_DNE_KINDS, praniDne, splnPraniDne,
+        PRANI_DNE_F, PRANI_DNE_KINDS, autoriPohadek, praniDne, splnPraniDne,
         // Oddíl 138: vitrína nálezů a nabídka dne v Tržnici (dayOffer)
         NALEZY, NALEZY_IDS, NALEZY_REWARD, NALEZ_FIRST, NALEZ_CHANCE, NALEZ_SURE, nalezArt, nalezyDone, nalezyView, DAY_OFFER, dayOffer,
         TOPIC_NAMES, TOPIC_IDS, OBOR_LEVELS, SLOT3_DROPS, oboryOf, slotsOf, oborLevel, dropsTotal, nextObor, LEARN_DROP_CHANCE,

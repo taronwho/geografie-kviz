@@ -1,6 +1,6 @@
 ## 128. Okna záložky Postup: medaile, zlatý medailon, vitrína a stránka pasu (č. 5101–5104)
 
-**Stav: vygenerováno 28. 12. 2026 v ElevenLabs, model Muse Image 2 (`muse-image-2`), každý obrázek jednou, čtyřikrát 61 kreditů, dohromady 244.** Flow `c8EpgiL2VMZprSAadZ2S`, bez předloh. Popis oken je v `docs/sovicka/161-postup-novy-vzhled.md`.
+**Stav: vygenerováno 28. 12. 2026 v ElevenLabs, model Muse Image 2 (`muse-image-2`), každý obrázek jednou, čtyřikrát 61 kreditů, dohromady 244.** Flow `c8EpgiL2VMZprSAadZ2S`, bez předloh. Popis oken je v `docs/sovicka/161-postup-novy-vzhled.md`, cestovní pas v `docs/sovicka/163-cestovni-pas.md`.
 
 | Č. | Zdroj (`branding/postup/`) | Co z něj je (`icons/postup/`) | Poměr | Generace |
 |---|---|---|---|---|

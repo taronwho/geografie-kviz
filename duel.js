@@ -404,9 +404,9 @@
         }
         return out;
     };
-    const questionOptions = (st) => {
+    const questionOptions = (st, seen = []) => {
         const side = st.p[st.cur];
-        const taken = new Set();
+        const taken = new Set(seen);
         const opts = [];
         const add = (o, extra) => { if (!o) return; taken.add(o.key); opts.push({ t: o.t, k: o.k, n: o.n, key: o.key, ...extra }); };
         const heroTopics = side.hero.ob.map(o => o.t).filter(t => OKRUH_TOPICS.includes(t));
@@ -428,6 +428,13 @@
         return opts;
     };
     const questionChoices = (state) => (state.phase === 'topic' && state.q ? state.q.opts.map(o => ({ ...o })) : []);
+    // Jiné tři okruhy v tomtéž tahu: po pauze proti člověku (duel-server.js), ať si k nim hráč během ní nemůže hledat odpovědi
+    const redrawTopics = (state) => {
+        if (state.phase !== 'topic' || !state.q) return state;
+        const st = clone(state);
+        st.q = { ...st.q, opts: questionOptions(st, state.q.opts.map(o => o.key)) };
+        return st;
+    };
     // Téma vybraného okruhu pro generátor otázek v UI: { topic, categories, tier, key } (85.6)
     const questionTopic = (state) => {
         if (!state.q || state.q.pick < 0) return null;
@@ -959,6 +966,6 @@
 
     return {
         VERSION, OKRUHY, OKRUH_TOPICS, rndKey, shuffleBy, clone, validateDeck, heroHpOf, adviceOf, creatureStats, vedeniOf, bodyOf, skillOf, swapOf, isRaised, newGame, apply, applyMut, legalActions,
-        questionChoices, questionTopic, view, eventsFor, resultFor, mulligan, chooseTopic, advice, answer, place, giveCard, rules
+        questionChoices, questionTopic, redrawTopics, view, eventsFor, resultFor, mulligan, chooseTopic, advice, answer, place, giveCard, rules
     };
 });

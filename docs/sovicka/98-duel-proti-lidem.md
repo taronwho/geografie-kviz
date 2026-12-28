@@ -222,6 +222,7 @@ Skládat otázky rovnou na serveru by šlo později: `createRoundData` je dnes u
 - **Najednou jedna hra proti člověku.** Hra s botem je dál zvlášť v zařízení a jen počká.
 - **Odveta:** po hře ji oba vidí 60 s. Kdo ji zmáčkne, hned si může upravit balíček. Od chvíle, kdy ji zmáčkne i druhý, mají oba společných 60 s,
   hra začne, jak dají Hrát oba, jinak po uplynutí času. Začíná ten druhý. Podrobně 98.25 (server) a 98.26 (telefon).
+- **Pauza:** když se na ní shodnou oba, hra stojí až 5 minut (98.32). Kdo se z ní nevrátí, je na tom jako po prázdném tahu.
 - **Výpadek serveru** by poškodil oba. Proto platí: když se během termínu neozval ani jeden hráč, tah nepropadne a čas se po návratu prvního
   rozběhne znovu. Trvá-li to přes 10 minut, hra se zruší jako výš.
 
@@ -669,6 +670,7 @@ za spuštění po otevření duelu (`duel_home`).
 |---|---|
 | `duel-lide.js` | spojení bez obrazovky: přihlášení, dávky akcí s číslem `klic`, opakování, zásoba zpráv, hodiny, pozvánky |
 | `duel-lide-hra-ui.js` | hra: panel čekajícího hráče, odpočty, nepřipojený soupeř, výpadek, odměna |
+| `duel-pauza-ui.js` | pauza: tlačítko v nabídce, lístek s návrhem, obrazovka pauzy (98.32) |
 | `duel-lide-odveta-ui.js` | Odveta v okně výsledku |
 | `duel-lide-michani.js`, `duel-lide-michani-ui.js` | míchání balíčků před Odvetou (98.26) |
 | `duel-lide-ui.js` | záložka Proti lidem, pozvánka, čekání na druhého, vstup do hry a návrat |
@@ -977,3 +979,71 @@ Přání uživatele 25. 12. 2026: „Kdyžtak spusť už ať můžou hrát všic
   pozvánky. Když server hru odmítne, přestane se ptát. Skripty `LIDE` jsou v precache, ať jsou ze stejné verze jako zbytek hry.
 - **Okno Novinka: Duel proti lidem** (`NEWS`, `novinkaLide`) nahradilo Novinka: Karetní duel. Ukáže se jednou každému kromě úplně nových hráčů
   a těch, kdo si duel mezitím otevřeli. Nepřihlášenému řekne, že se má pro hru proti lidem přihlásit.
+
+### 98.32 Pauza (28. 12. 2026)
+
+Přání uživatele: jeden hráč navrhne pauzu, druhý ji může do pár vteřin potvrdit. Hra se zastaví a běží čas. Kdo chce pokračovat, klepne, a druhý to
+vidí. Když neklepnou oba, hra se po uplynutí času rozjede sama a kdo je dál neaktivní, prohrává. Přesné časy navrhl Claude.
+
+**Jak to chodí**
+1. Křížek → **Navrhnout pauzu** (tlačítko je jen u hry proti člověku, od konce výměny karet do konce hry, ať je na tahu kdokoli). Když teď navrhnout
+   nejde, tlačítko je šedé a říká proč.
+2. Soupeř má **15 s** na Ano nebo Ne. Hodiny hry běží beze změny, takže návrhem nejde získat čas. Kdo navrhl, vidí, že se čeká, a potom jednu větu, jak
+   to dopadlo („Jana teď pauzu nechce.“, „Jana na návrh pauzy neodpovídá.“). Navrhnou-li ji oba naráz, shodli se.
+3. Pauza trvá **5 minut**. Přes celou plochu je obrazovka s odpočtem, tlačítkem Chci pokračovat a Vzdát se. Karty nejsou vidět, aby pauza nebyla čas
+   navíc na rozmyšlenou. Hrát v ní nejde.
+4. Kdo klepne na Chci pokračovat, čeká, a druhý vidí „Jana už chce pokračovat“. Když klepnou oba, hra se po odpočtu **3 s** rozjede. Jinak se rozjede
+   sama na konci pauzy.
+5. Hráč na tahu má po pauze tolik času, kolik mu zbývalo, nejmíň **20 s** a nejvýš plný čas té části tahu.
+6. Kdo do konce pauzy neklepl, je na tom, **jako by měl za sebou prázdný tah** (98.6): na další výběr okruhu má 15 s, jinak prohrává. Byl-li uprostřed
+   svého tahu, nezachrání ho, že se v něm před pauzou ozval, musí se ozvat i po ní. Výsledek to říká: „Jana se po pauze do hry nevrací.“ Kdo klepl, postih nemá.
+7. Nejvýš **2 pauzy** za hru dohromady. Po odmítnutí nebo propadnutí může tentýž hráč navrhnout znovu za **60 s** a za celou hru nejvýš **3×**.
+
+**Otázka a okruhy**
+- Kdo zrovna vybírá okruh nebo odpovídá, o návrhu soupeře neví. Uvidí ho hned po odpovědi a 15 s začne až tehdy. Druhá možnost byl nenápadný proužek
+  už při otázce, ale i ten odvádí pozornost od odpovědi, na kterou běží čas, a lhůta by utekla dřív, než by na něj hráč měl čas. Ten, kdo navrhl, to vidí:
+  „Návrh pauzy uvidí Jana hned po otázce.“
+- Navrhne-li pauzu ten, kdo odpovídá, a soupeř souhlasí, začne **až po odpovědi** (i po odpovědi, kterou nahradil vypršelý čas). Otázku si tak v pauze
+  nikdo nevyhledá.
+- Začne-li pauza při **výběru okruhu**, hráč už tři okruhy viděl a mohl by si k nim pět minut hledat odpovědi. Po pauze proto dostane **jiné tři okruhy**
+  a celých 10 s na výběr (`Duel.redrawTopics`).
+
+**Časy** jsou v `T` v `duel-server.js`: `PAUSE` 300 s, `PAUSE_ASK` 15 s, `PAUSE_SEE` 4 s a `PAUSE_SEE_TURN` 16 s (rezerva, než návrh dorazí k soupeři, který se
+ptá po 3 s, na tahu po 15 s), `PAUSE_AGAIN` 60 s, `PAUSE_GO` 3 s, `PAUSE_MIN` 20 s, počty `PAUSES` 2 a `PAUSE_ASKS` 3. Těch 15 s počítá telefon od chvíle, kdy návrh ukáže, a
+po nich sám odpoví, že hráč neodpověděl (`ne` s `cas`). Lhůta serveru je pojistka pro telefon, který se neozývá.
+
+**Stav hry.** `g.pz = { n, navrhy: [0, 0], znovu: [ms, ms], odp: ['', ''], prazdny: [false, false], start, stav }`, `stav` je `null` nebo:
+
+| `faze` | Co znamená | Další údaje |
+|---|---|---|
+| `navrh` | čeká se na odpověď | `kdo`, `end` (`null` = soupeř odpovídá na otázku a návrh ještě nevidí) |
+| `ano` | domluveno, začne po odpovědi | `kdo` |
+| `pauza` | hra stojí | `chce: [ano, ne]`, `full` a `left` = celý a zbývající čas části tahu |
+
+- V pauze jsou hodiny hry `g.cl = { phase: 'pauza', from, end }`. Termín v databázi, `pozde` i dořešení po konci času tak fungují samy a **schéma ani Edge
+  Function se nemění**.
+- Zpráva pro telefon nese `pz` z pohledu hráče: `{ faze, moje, zbyva, celkem, chci, souper, pauz, navrhu, znovu, odp, start }`, v pauze je `clock` `null`.
+  Hra rozehraná se starším enginem `pz` nemá, telefon v ní tlačítko nenabídne.
+- `hv` (ve hře i ve zprávě) je verze, ve které se naposledy změnila hra. Návrh, odpověď a klepnutí jednoho hráče zvednou jen `ver`, začátek a konec pauzy
+  oboje. Akce: `{ type: 'pauza', co: 'navrh' | 'ano' | 'ne' | 'dal' }`.
+
+**Spojení (`duel-lide.js`)**
+- Akci pauzy posílá i hráč, který není na tahu, takže narazí na kontrolu verze. Telefon si po `posun` nejdřív stáhne, co se stalo (i s animacemi), a akci
+  pošle znovu, nejvýš 6×. Jde vždycky samostatným voláním, předtím odejdou rozehrané karty.
+- Narazí-li na `posun` dávka karet a od jejího odeslání se nezměnilo nic než návrh (`hv` není novější), pošle se tatáž dávka se stejným klíčem na novou
+  verzi. Karty kvůli návrhu nepropadnou a nic neposkočí.
+- Kdo na tahu čeká na odpověď na svůj návrh, posílá karty hned a ptá se po 3 s. Karta zahraná v posledních vteřinách před souhlasem se jinak vrátí do ruky.
+- V pauze se telefon ptá po 5 s, kdo už klepl, po 3 s, na pozadí po 10 s. Jedna pauza je nejvýš asi 60 až 100 dotazů na hráče a do 10 volání funkce.
+
+**Hraniční případy**
+- **Odešli oba:** pauza se podruhé nenatáhne. Vrátí-li se první až po ní, hra běží od jeho návratu (pravidlo z 98.6 pro výpadek) a nikdo nepropadl, oba ale
+  mají za sebou prázdný tah. Server to pozná podle toho, že pauzu 20 s po jejím konci nikdo nedořešil, ne podle posledního dotazu: telefon se po návratu
+  nejdřív zeptá databáze, a tím by vypadal, že tu byl celou dobu. Po 10 minutách bez kohokoli nebo 10 minut po konci pauzy se hra zruší.
+- **Úklid databáze** (`duel_tidy`, 11 minut) se do pauzy nevejde a řádek Čeká na tebe platí 10 minut, takže se do hry jde z pauzy vrátit celou dobu.
+- **Konec tahu během návrhu:** začne-li soupeř vybírat okruh, návrh se mu schová a vrátí se po odpovědi s novou lhůtou.
+- **Vzdát se** jde i v pauze a při čekajícím návrhu, hra tím končí i s pauzou.
+- **Obnovení stránky a jiné zařízení:** stav i zbývající čas přijdou s první zprávou.
+
+**Obrazovka** je v `duel-pauza-ui.js` (`MudrlantDuelPauza`, skripty `LIDE`). Lístek s návrhem leží v hlavičce na jménu soupeře, takže nezakrývá hrdinu, křížek
+ani pole. Obrazovka pauzy počká, až se dohraje vyhodnocená odpověď nebo zahraná karta, nejdéle 6 s. Zvuk ani vibraci pauza nemá, jen hráč na tahu po ní
+dostane obvyklou vibraci začátku tahu. Testy: `tests/duel-pauza.test.js`, `tests/e2e-duel-pauza.test.js`.
