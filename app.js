@@ -249,7 +249,7 @@
     // 121 = Mořský koník, mlok skvrnitý, 5 jedovatých a rohatých žab a legendární Yatagarasu (Sluneční vejce, Zlatý kintsugi, domov Sluneční svatyně).
     // 122 = Pořadí dne v Tajemné otázce (mystery_board, místo i v mystery_stats).
     // 123 = Nové předměty do Hnízda (jídlo, hračky, péče, výzdoba, Bylinka zapomnění) jdou darovat, prodat a vyměnit.
-    // 124 = Triceratops, stegosaurus, brachiosaurus, archaeopteryx, kapr koi a krevetka v katalogu Hnízda, domov Podvodní zahrada.
+    // 124 = Triceratops, stegosaurus, brachiosaurus, archaeopteryx a krevetka (super vzácní) a kapr koi v katalogu Hnízda, domov Podvodní zahrada.
     const REQUIRED_SCHEMA = 124;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)
     const HISTORY_SIZE = 1500;

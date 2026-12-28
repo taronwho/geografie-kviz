@@ -8,21 +8,23 @@
 | --- | --- |
 | Těla 6 tvorů v pěti fázích (`hnizdo-<druh>-<1 až 5>`) | 30 |
 | Roztažená křídla archaeopteryxe, fáze 2 až 5 (`-kridla`) | 4 |
-| Vzory dospělých dinosaurů (`mozaikova`, `podzimni`, `pralesni`, `drahokamova`) | 4 |
+| Vzory dospělých super vzácných (`mozaikova`, `podzimni`, `pralesni`, `drahokamova`, `motyli`) | 5 |
 | Roztažená křídla dospělého archaeopteryxe ve vzoru `drahokamova` | 1 |
-| Super vzácná vejce (`vejce-achatove`, `vejce-malachitove`, `vejce-ametystove`, `vejce-lazuritove`) | 4 |
-| Přírodní vejce (`vejce-prirodni-koi`, `vejce-prirodni-krevetka`) | 2 |
+| Super vzácná vejce (`vejce-achatove`, `vejce-malachitove`, `vejce-ametystove`, `vejce-lazuritove`, `vejce-turmalinove`) | 5 |
+| Přírodní vejce (`vejce-prirodni-koi`) | 1 |
 | Domov `tun` (den, soumrak, noc) | 3 |
 | Nepořádek `neporadek-misto-tun` | 1 |
 | Káď s vodou do Sovího lesa pro tvory, kteří dýchají pod vodou (`kad-les`) | 1 |
 
-**Zdarma ze skriptů:** výrazy zavřené, šťastné, smutné a velké oči a mrknutí (z vlastního těla podle `EYES`), masky scény, skořápky, nátěry přírodních vajec, barvy kapra a krevetky, přední vrstva domova, portréty v duelu, přední stěna kádě (`scripts/hnizdo-kad.py`). Zima u tvorů pod vodou (Odhrnout sníh z ledu) používá stávající lopatku `predmet-lopatka`.
+**Zdarma ze skriptů:** výrazy zavřené, šťastné, smutné a velké oči a mrknutí (z vlastního těla podle `EYES`), masky scény, skořápky, nátěr přírodního vejce, barvy všech šesti tvorů, přední vrstva domova, portréty v duelu, přední stěna kádě (`scripts/hnizdo-kad.py`). Zima u tvorů pod vodou (Odhrnout sníh z ledu) používá stávající lopatku `predmet-lopatka`.
 
 ### Jak to vzniklo
 
 - **Seedream 4 se na tvory nehodí.** První zkouška (arch pěti fází triceratopse, 151 kreditů) nakreslila dvouhlavého dospělého a fáze se lišily stylem. Archy v Seedreamu proto zůstaly jen pro předměty (oddíl 127).
 - **Muse Image 2 po jednom obrázku funguje.** Nejdřív dospělý (předloha stylu je stávající tvor), z něj ostatní fáze, z dospělého vzor, z každé fáze křídla, z domova ve dne soumrak a noc. Jeden obrázek stojí 61 kreditů bez ohledu na počet předloh a je 1552 × 1552 bodů (domov 1168 × 2064, nepořádek 2064 × 1168).
-- **Cena:** 78 obrázků (77 Muse, 1 Seedream), z toho 50 konečných a 28 vyřazených, celkem 3 874 kreditů (první část ještě s úvodní slevou 50 %, ta je vyčerpaná). Zůstatek po dávce: 116 665 ze 121 071, obnova 28. 1. 2027.
+- **Cena:** 80 obrázků (79 Muse, 1 Seedream), z toho 51 konečných, 28 vyřazených a 1 nepoužité přírodní vejce, celkem 3 996 kreditů (první část ještě s úvodní slevou 50 %, ta je vyčerpaná). Zůstatek po dávce asi 116 540 ze 121 071, obnova 28. 1. 2027.
+- **Krevetka super vzácná** (přání uživatele 28. 12. 2026): přibylo Turmalínové vejce a Motýlí vzor (122 kreditů). Přírodní vejce krevetky (uzel `JBbI6gqMAENP7ih0aoTK`) se nepoužívá a v repozitáři není.
+- **Kolik stojí jeden tvor** (Muse Image 2, 61 kreditů za obrázek, výrazy a barvy zdarma ze skriptů): běžný nebo vzácný bez křídel 6 obrázků (366 kreditů), super vzácný bez křídel 7 (427), běžný nebo vzácný s křídly 10 (610), super vzácný s křídly 12 (732). S překreslením nepovedených fází počítat asi o polovinu víc. Nový domov 4 obrázky (244).
 - Celý postup je v jednom flow v ElevenLabs, konečné uzly jsou u promptů níž. Vyřazené obrázky v repozitáři nejsou.
 
 ### Přání uživatele k fázím a co z něj plyne
@@ -50,18 +52,22 @@ Doladění ve skriptech 28. 12. 2026:
 
 `scripts/hnizdo-art.py`: všech šest druhů ve `WINK_MAIN_EYE` a `HEAD_HOLE_FILL`, archaeopteryx ve `WING_FOLDS` a `WING_FINE`, domov `tun` v `DOMOVY`, `DOMOV_EDGE`, `DOMOV_WOBBLE` a `DOMOV_BOTTOM`. Ve `SCENE_CREAM_FLOOD` jsou stegosaurus, brachiosaurus, archaeopteryx a krevetka. Triceratops tam není kvůli slonovinovým rohům a kapr koi kvůli bílému tělu, výplň by je vyřízla (stejně jako u Lochnesky a jednorožce), jejich mezery řeší `scripts/hnizdo-mezery.py`.
 
-### Návrh pravidel přebarvení (naladí se podle hotových obrázků)
+### Pravidla přebarvení
 
-| Druh | Co se přebarví | Návrh pro `SPECIES` v `scripts/hnizdo-barvy.py` | Co se nepřebarví |
+Přesné hodnoty a důvody u jednotlivých míst jsou v `SPECIES` v `scripts/hnizdo-barvy.py`, odstíny jsou ve stupních OKLCh.
+
+| Druh | Co se přebarví | Pravidlo | Co se nepřebarví |
 | --- | --- | --- | --- |
-| Kapr koi | červenooranžové skvrny, ve fázi 1 nic | `'hue': [(15, 75)], 'cmin': 0.07, 'paint': True` | bílé tělo, ploutve, vousky, oko |
-| Krevetka | celý krunýř, nohy a tykadla | `'hue': [(0, 45), (345, 360)], 'cmin': 0.04, 'paint': True` | oko, obrys |
-| Triceratops | hnědá kůže | `'hue': [(25, 75)], 'cmin': 0.035` | tyrkysový límec, rohy, zobák, břicho, oko (`balls`) |
-| Stegosaurus | zelená kůže | `'hue': [(95, 150)], 'cmin': 0.03` | oranžové desky, ostny, břicho, oko |
-| Brachiosaurus | modrošedá kůže | `'hue': [(200, 280)], 'cmin': 0.012` | krémové břicho, nehty, oko |
-| Archaeopteryx | rezavé peří těla, křídla a ocas jen v odlesku | `'hue': [(25, 70)], 'cmin': 0.04`, křídla jako havran (`dark`, `sheen`) | čenich, nohy, oko |
+| Kapr koi | červenooranžové skvrny, ve fázi 1 nic | odstín 20 až 85 (fáze 2) a 340 až 55 (fáze 3 až 5), `cmin` 0,035, jen v mnohoúhelnících `jen` | bílé tělo, ploutve, vousky, oko |
+| Krevetka | celý krunýř, nohy a tykadla | odstín 345 až 48, `cmin` 0,04, `lmin` 0,375 až 0,43 podle fáze, `tone` 0,9, `take` a `takel` pro stín | oko, obrys, světlá vlnka na hřbetu |
+| Triceratops | hnědá kůže | odstín 8 až 140, `cmin` 0,035, `lmin` 0,345, `edge`, `free`, `spread` 0,35 | tyrkysový límec, rohy, zobák dospělého, břicho, oko (`balls`) |
+| Stegosaurus | zelená kůže | odstín 38 až 135, jinak jako triceratops | oranžové desky, ostny, břicho, oko (`balls`) |
+| Brachiosaurus | modrošedá kůže | `neutral`, `lmin` 0,3, `lmax` 0,78, `cmax` 0,052, `rim`, tenký `edge` | krémové břicho, nehty, oko (`balls`) |
+| Archaeopteryx | rezavé peří těla, křídel a ocasu | odstín 10 až 78, `cmin` 0,03, `lmin` 0,235, `rim`, `spread` 0,25, `sat` 1,25 | čenich, nohy, drápky, oko (`ARCHEO_*`) |
 
-Odstíny jsou ve stupních OKLCh a jsou to jen výchozí hodnoty. Bílý kapr s přebarvenými skvrnami zůstane poznat ve všech barvách, protože skuteční kapři koi mají barevné skvrny na bílém podkladu také.
+- Kapr a krevetka mají vlastní sílu nádechu ve fázích 2 až 4 (`tint`): studená barva se s jasnou červenou při slabém nádechu smíchala do šedé.
+- Úzké zbytky pozadí mezi nohama a prsty čistí `SLIVERS` v `scripts/hnizdo-art.py`, výjimku z nich drží `MASK_KEEP`.
+- Bílý kapr s přebarvenými skvrnami zůstane poznat ve všech barvách, skuteční kapři koi mají barevné skvrny na bílém podkladu také.
 
 ### Prompty konečných obrázků
 
@@ -259,9 +265,13 @@ Všechny Muse Image 2, poměr 1 : 1 (domov 9 : 16, nepořádek 16 : 9). Předloh
 
 > Cartoon mobile game sticker illustration: thick dark maroon outline (#3a1b20), soft cel shading with two or three tones, thin cream-colored sticker border (#fbf4e2) around the whole figure, on one plain solid flat dark grey background, color #2d3034. One single natural egg: an almost perfectly round egg like a pearl of honey-colored glass, translucent pale golden yellow, slightly darker amber toward the lower edge, a soft lighter rim along the inner edge, a soft natural glow INSIDE the egg and one clear glossy highlight at the upper left. A perfectly smooth, rounded, whole silhouette with nothing sticking out, slightly wider at the bottom, standing upright. Nothing is visible inside the egg: no embryo, no animal, no eye, no spots shaped like an animal. No cracks, no nest, no water, no bubbles, no shadow, no glow outside the outline, no text. The egg fills about 80 % of the image height, centered. Square 1:1.
 
-**`vejce-prirodni-krevetka`** (předloha: bez předlohy, uzel `JBbI6gqMAENP7ih0aoTK`)
+**`vejce-turmalinove`** (předloha: bez předlohy, uzel `WvCxQUhGIYrFGi53aSSv`)
 
-> Cartoon mobile game sticker illustration: thick dark maroon outline (#3a1b20), soft cel shading with two or three tones, thin cream-colored sticker border (#fbf4e2) around the whole figure, on one plain solid flat dark grey background, color #2d3034. One single natural egg: a smooth plump oval egg like polished sea glass, wider at the bottom, standing upright, translucent soft olive green fading to a warm golden-green in the middle, with a few very fine lighter flecks inside, a soft natural glow INSIDE the egg and one clear glossy highlight at the upper left. A perfectly smooth, rounded, whole silhouette with nothing sticking out. Nothing is visible inside the egg: no embryo, no animal, no eye, no spots shaped like an animal. No cracks, no nest, no water, no bubbles, no shadow, no glow outside the outline, no text. The egg fills about 80 % of the image height, centered. Square 1:1.
+> Premium collectible mobile game art, cartoon sticker illustration. One single, extremely precious magical egg, as rich and beautiful as a crown jewel. A classic plump smooth egg shape, wider at the bottom, standing upright, a thick dark maroon outline, a thin cream-colored sticker border all around, painterly cel shading with deep contrast, crisp intricate detail, strong glossy highlights and a clear feeling of polished precious stone and depth. All decoration is inlaid into the shell and lies completely inside the egg outline, the silhouette is one clean rounded egg with nothing sticking out. The main motif is big, bold and clearly readable also when the egg is shown very small. A WATERMELON TOURMALINE egg: a glowing translucent raspberry pink heart of faceted crystal in the middle, melting through a thin band of pale champagne into a deep emerald green rim along the edge of the egg, over it one big elegant golden filigree rosette like fine lace with a round sparkling pink gem in its center and small round diamonds at the tips of the lace. Plain solid flat dark grey background, color #2d3034, the same everywhere. The egg fills about 80 % of the image height, centered. No animals, no footprints, no faces, no eyes, no fruit, no seeds, no cracks, no nest, no stand, no shadow, no glow, no sparkles or particles outside the egg, no text. Square image 1:1.
+
+**`barvy/hnizdo-krevetka-5-motyli`** (předloha: `hnizdo-krevetka-5`, uzel `rN4kHgTiF9MLKQxmdSRd`)
+
+> Edit the attached shrimp image. Keep absolutely everything identical, the same pose, size, position, silhouette, outline thickness, face, eye, shell segments, nose spike, antennae, claws, legs, paddles, tail fan, the thin cream sticker border and the plain dark grey background #2d3034, and change ONLY the colors and the painted pattern into a BUTTERFLY WING look: every shell segment is colored like one glowing butterfly wing, shining morpho blue and turquoise in the middle with fine dark violet veins and a thin golden edge, small round cream and gold spots in a row along the lower edge of each segment, the head part is violet melting into sky blue, the wavy stripe along the back is bright gold, the five blades of the tail fan are like the wings of a monarch butterfly, warm orange and gold with dark veins and small white dots, the legs, claws and paddles are soft gold and apricot, the antennae are violet. The pattern is big enough to be readable when the picture is small. The eye does not change and stays clearly readable, with plain shell of one color right around it. Same cartoon cel shading with light and shadow. No glow, sparks or particles outside the outline. Do not move, resize, crop or redraw the shape. No butterfly, no wings. No text. Square 1:1, same framing.
 
 **`domovy/tun-den`** (předloha: domovy/hnizdo-den (jen styl), uzel `4v0f5oNV621Zb5KbxpED`)
 

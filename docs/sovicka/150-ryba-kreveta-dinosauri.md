@@ -9,16 +9,19 @@
 | `brachiosaurus` Brachiosaurus | super vzácný | pravěk | Pravěká mýtina | Ametystové (`ametystove`) | Pralesní | šišku a 3 peříčka |
 | `archaeopteryx` Archaeopteryx (křídla) | super vzácný | pravěk | Pravěká mýtina | Lazuritové (`lazuritove`) | Drahokamová | brouky a 3 peříčka |
 | `koi` Kapr koi | vzácný | ryba (`fish`), žije pod vodou (`water`) | Podvodní zahrada | přírodní | pohádkové barvy | žížalky a 2 peříčka |
-| `krevetka` Krevetka sladkovodní | vzácná | bezobratlý (`bug`), žije pod vodou (`water`) | Podvodní zahrada | přírodní | pohádkové barvy | řasy a 2 peříčka |
+| `krevetka` Krevetka sladkovodní | super vzácná | bezobratlý (`bug`), žije pod vodou (`water`) | Podvodní zahrada | Turmalínové (`turmalinove`) | Motýlí | řasy a 3 peříčka |
 
-Hra má 111 druhů: 79 běžných a vzácných, 32 super vzácných a legendárních.
+Hra má 111 druhů: 78 běžných a vzácných, 33 super vzácných a legendárních.
+
+Krevetka byla připravená jako vzácná s přírodním vejcem. Super vzácná je na přání uživatele z 28. 12. 2026 („Asi krevetu udělej jako super vzácného
+tvora“), ještě před prvním nasazením, takže žádný hráč starší podobu nemá.
 
 **Šance se nemění:** celkem padá stejně vzácných, super vzácných i legendárních tvorů jako dřív (`LEGEND_CHANCE`, `SUPER_FROM_RARE`
 a `SUPER_DAILY` zůstávají), noví tvorové se o podíl dělí s ostatními ve skupině.
 
-**Vejce nic neprozradí:** čtyři super vzácná vejce jsou z leštěných kamenů (achát, malachit, ametyst, lazurit), oblá a s ozdobou celou uvnitř
-obrysu. Název, popis ani obrázek nemluví o pravěku. Přírodní vejce kapra a krevetky jsou průsvitná a kulatá či oválná, před vylíhnutím má
-každé vejce stejný text.
+**Vejce nic neprozradí:** pět super vzácných vajec je z leštěných kamenů (achát, malachit, ametyst, lazurit, turmalín), oblá a s ozdobou celou
+uvnitř obrysu. Název, popis ani obrázek nemluví o pravěku ani o vodě. Přírodní vejce kapra je průsvitné a kulaté, před vylíhnutím má každé
+vejce stejný text.
 
 ### Podvodní zahrada (domov `tun`)
 
@@ -73,6 +76,8 @@ Přibyl dřív než tahle várka a dýchá pod vodou, proto má od ní `water: t
 Bydlí dál na Písečné pláži, takže se nikomu, kdo ho už má, nepřestěhuje. Jména, barvy ani karta se nemění.
 
 ### Karetní duel
+
+Krevetka má v duelu kartu super vzácného tvora (`t: 'S'`), čísla ani schopnost se tím nezměnily.
 
 | Karta | Lucerny | Útok a výdrž | Co umí | Výhry (3× 60 000 her) |
 |---|---|---|---|---|

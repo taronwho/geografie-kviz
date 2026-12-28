@@ -1187,7 +1187,7 @@ SPECIES = {
     'krevetka': {'tint': {2: 0.45, 3: 0.8, 4: 1.0}, 'hue': [(0, 48), (345, 360)], 'cmin': 0.04, 'lmin': {2: 0.43, 3: 0.41, 4: 0.41, 5: 0.375}, 'ramp': 0.025, 'edge': 'thin', 'tone': 0.9,
                  'take': {5: [[(217, 381), (230, 377), (240, 368), (250, 368), (246, 376), (232, 386), (218, 388)], [(256, 370), (259, 369), (273, 380), (269, 384), (255, 374)],
                               [(380, 264), (386, 264), (392, 270), (389, 270), (384, 266)]]}, 'takel': (0.33, 0.37), 'cut': {5: [[(311, 286), (312, 286), (312, 290), (311, 297), (310, 297), (311, 290)]]},
-                 'over': {'levandulova': {'lset': 0.63, 'lk': 0.85}, 'koralova': {'h': 27, 'c': 0.14, 'lset': 0.7, 'lk': 0.85}, 'ruzova': {'c': 0.145, 'lset': 0.69, 'lk': 0.85}, 'mesicni': MOON_BUG}},
+                 'over': {'levandulova': {'lset': 0.63, 'lk': 0.85}, 'koralova': {'h': 27, 'c': 0.14, 'lset': 0.7, 'lk': 0.85}, 'ruzova': {'c': 0.145, 'lset': 0.69, 'lk': 0.85}}},
     # Raptor: přebarví se i rezavá stehna, běháky a stín (odstín od 14, dřív od 40, zůstaly na nich hnědé fleky), obrys drží vyšší lmin,
     # víčka smutných očí se přebarví (eye 0,02) a duhovku, která má ve stínu barvu kůže, drží elipsy (balls)
     'raptor': {'hue': [(14, 95)], 'cmin': 0.035, 'lmin': 0.33, 'ramp': 0.03, 'edge': 'thin', 'eye': 0.02, 'iris': (0.1, 0.55),
