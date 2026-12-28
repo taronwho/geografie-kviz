@@ -1119,6 +1119,10 @@ venuse = vener
 kocour = kock
 herakles = herkul
 ## ruzne
+Král popu = Královna popu
+Kladívko = Kladiváři
+Archeologie = Archeolog
+Meteorologie = Meteorolog
 Terminál = Terminátor
 Vetřelec = Vetřelci
 Jean-Paul Belmondo = Jean-Paul Sartre

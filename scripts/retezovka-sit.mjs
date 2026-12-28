@@ -360,7 +360,7 @@ link('planetabuh', '?postava', 'teleso', 'mytologie', a => `Které těleso slune
 link('rceni', '?zvire', 'popis', 'literatura', a => `Do kterého rčení doplníš zvíře ${a.mid}?`, b => `Které zvíře chybí ve rčení ${q(b.name)}?`, (a, b) => `Ve rčení ${q(b.name)} chybí ${a.mid}.`);
 link('rcenitelo', '?pojem', 'popis', 'literatura', a => `Do kterého rčení doplníš část těla ${q(a.mid)}?`, b => `Která část těla chybí ve rčení ${q(b.name)}?`, (a, b) => `Ve rčení ${q(b.name)} chybí ${a.mid}.`);
 link('prirovnani', '?zvire', 'popis', 'literatura', a => `Které přirovnání končí slovem ${a.mid}?`, b => `Jak pokračuje přirovnání ${q(b.name)}?`, (a, b) => `${b.name} ${a.mid}.`);
-link('hlaska', '?film', 'popis', 'film', a => `Která věta zazní ve filmu ${a.name}?`, b => `Ve kterém filmu zazní věta ${q(b.name)}?`, (a, b) => `Věta ${q(b.name)} zazní ve filmu ${a.name}${a.year ? ` z roku ${a.year}` : ''}.`);
+link('hlaska', '?film', 'popis', 'film', a => `Která hláška zazní ve filmu ${a.name}?`, b => `Ve kterém filmu zazní hláška ${q(b.name)}?`, (a, b) => `Hláška ${q(b.name)} zazní ve filmu ${a.name}${a.year ? ` z roku ${a.year}` : ''}.`);
 link('veta', '?kniha', 'popis', 'literatura', a => `Která věta patří do díla ${a.name}?`, b => `Ze kterého díla pochází věta ${q(b.name)}?`, (a, b) => `Věta ${q(b.name)} pochází z díla ${a.name}.`);
 link('zkratka', '?pojem', 'popis', 'technika', a => `Co se skrývá za zkratkou ${a.name}?`, b => `Která zkratka patří k heslu ${q(b.name)}?`, (a, b) => `${a.name}: ${lowerPhrase(b.name)}.`);
 link('sidlo', 'mesto', '?pojem', 'historie', a => `Která organizace nebo instituce sídlí ${a.in}?`, b => `Ve kterém městě sídlí ${b.name}?`, (a, b) => `${b.name} sídlí ${a.in}.`);
