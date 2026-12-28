@@ -127,17 +127,17 @@ test('text pro sdílení', () => {
     assert.equal(lost, 'Mudrlant · 🌍 Zeměpis · 16. 10. 2026\n❌ tentokrát ne · nápovědy 2/2\n🔥 Série: 0');
 });
 
-test('dlaždice mapy pokryjí výřez a bod je uprostřed', () => {
+test('dlaždice snímku z družice pokryjí výřez a bod je uprostřed', () => {
     const tiles = core.getTileLayout(50.087, 14.421, 5, 400, 224);
     assert.ok(tiles.length >= 2 && tiles.length <= 6);
-    for (const tile of tiles) assert.match(tile.url, /^https:\/\/tile\.openstreetmap\.org\/5\/\d+\/\d+\.png$/);
-    // Praha na zoomu 5 je v dlaždici x=17, y=10
-    assert.ok(tiles.some(tile => tile.url.endsWith('/5/17/10.png')));
+    for (const tile of tiles) assert.match(tile.url, /^https:\/\/gibs\.earthdata\.nasa\.gov\/.+\/5\/\d+\/\d+\.jpeg$/);
+    // Praha na zoomu 5 je v dlaždici x=17, y=10 (adresa GIBS má y před x)
+    assert.ok(tiles.some(tile => tile.url.endsWith('/5/10/17.jpeg')));
     const covered = (x, y) => tiles.some(t => x >= t.left && x < t.left + 256 && y >= t.top && y < t.top + 256);
     assert.ok(covered(0, 0) && covered(399, 223) && covered(200, 112));
     // Přes 180. poledník se čísla dlaždic přetočí
     const wrapped = core.getTileLayout(0, 179.9, 2, 600, 200);
-    assert.ok(wrapped.some(tile => tile.url.startsWith('https://tile.openstreetmap.org/2/0/')));
+    assert.ok(wrapped.some(tile => /\/2\/\d\/0\.jpeg$/.test(tile.url)));
 });
 
 test('seznam států odpovídá Wikidatům: unikátní ID a názvy', () => {

@@ -1,5 +1,6 @@
 # Denní zajímavost: každý den po půlnoci (pražského času) vybere událost z Wikipedie, Gemini ji přepíše do krátkého odstavce
 # a výsledek uloží přímo do větve gh-pages (app/data/fakt.json), takže se nemusí znovu nasazovat celý web.
+# S klíči pro Cloudflare se tentýž soubor nasadí i na https://mudrlant.eu.
 # Potřebuje tajný klíč GEMINI_API_KEY (Settings → Secrets and variables → Actions). Plánované spouštění funguje jen z výchozí větve.
 name: Denní zajímavost
 
@@ -61,3 +62,41 @@ jobs:
             sleep 5
           done
           exit 1
+
+  # Tatáž zajímavost na https://mudrlant.eu (docs/sovicka/157-hosting-cloudflare.md): samostatný malý Worker jen pro app/data/fakt.json.
+  # Bere se vždy z gh-pages, takže každý běh dožene i předchozí nepovedený. Bez obou secrets se nic nestane
+  cloudflare:
+    needs: fact
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Jsou klíče
+        id: klice
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then echo "ready=true" >> "$GITHUB_OUTPUT"; else echo "Klíče pro Cloudflare nejsou"; fi
+      - uses: actions/checkout@v4
+        if: steps.klice.outputs.ready == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.klice.outputs.ready == 'true'
+        with:
+          node-version: 22
+      - name: Příprava
+        if: steps.klice.outputs.ready == 'true'
+        run: |
+          git fetch -q --depth 1 --filter=blob:none origin gh-pages
+          git show FETCH_HEAD:app/data/fakt.json > "$RUNNER_TEMP/fakt.json"
+          node scripts/cloudflare-web.js --fakt "$RUNNER_TEMP/fakt.json" "$RUNNER_TEMP/cloudflare"
+          npm install --prefix "$RUNNER_TEMP/wrangler" --no-save --no-audit --no-fund --ignore-scripts wrangler@4.177.0
+      - name: Nasazení
+        if: steps.klice.outputs.ready == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+          WRANGLER_HIDE_BANNER: 'true'
+        run: cd "$RUNNER_TEMP/cloudflare" && "$RUNNER_TEMP/wrangler/node_modules/.bin/wrangler" deploy -c fakt/wrangler.json

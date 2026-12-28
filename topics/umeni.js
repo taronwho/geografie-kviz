@@ -384,8 +384,10 @@
         // Obraz či socha je vidět hned v otázce – bez něj by otázka nedávala smysl
         // U užitého umění kus nábytku, šperk, koruna či vzorník písma (bez obrázku s napsanou odpovědí, data/photo-text.json)
         questionImage: (item, ctx) => {
-            if (isWork(item) && item.im && item.ih) return { file: item.im, hash: item.ih, label: item.c === 'sochy' ? 'Socha' : 'Obraz', icon: item.c === 'sochy' ? 'person-standing' : 'frame' };
-            if (!isApplied(item) || !SHOWN_KINDS.has(item.ty) || !item.im || !item.ih || (ctx && ctx.textPhotos && ctx.textPhotos.has(item.im))) return null;
+            // Dílo s napsaným názvem na fotce (data/photo-text.json) ukáže obrázek až po odpovědi
+            const written = Boolean(ctx && ctx.textPhotos && ctx.textPhotos.has(item.im));
+            if (isWork(item) && item.im && item.ih && !written) return { file: item.im, hash: item.ih, label: item.c === 'sochy' ? 'Socha' : 'Obraz', icon: item.c === 'sochy' ? 'person-standing' : 'frame' };
+            if (!isApplied(item) || !SHOWN_KINDS.has(item.ty) || !item.im || !item.ih || written) return null;
             const category = CATEGORIES.find(entry => entry.key === item.c);
             return { file: item.im, hash: item.ih, label: item.c === 'pisma' ? 'Ukázka písma' : item.ty.charAt(0).toUpperCase() + item.ty.slice(1), icon: category.icon };
         },

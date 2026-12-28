@@ -125,7 +125,7 @@ const open = async (browser, storage, { viewport = { width: 360, height: 640 }, 
         if (url.origin === ORIGIN) return route.fulfill(serveFile(url.pathname));
         if (url.hostname === 'proj.supabase.co') return db ? route.fallback() : route.fulfill({ json: url.pathname.startsWith('/auth/') ? {} : [] });
         if (url.hostname === 'cs.wikipedia.org') return route.fulfill({ json: { query: { pages: { 7: { pageid: 7, title: 'Zkouška', extract: fixtures.extractFor(url.searchParams.get('titles')) } } } } });
-        if (/\.(png|jpe?g|webp)$/.test(url.pathname) || url.hostname === 'upload.wikimedia.org' || url.hostname === 'tile.openstreetmap.org') return route.fulfill({ contentType: 'image/webp', body: PHOTO });
+        if (/\.(png|jpe?g|webp)$/.test(url.pathname) || url.hostname === 'upload.wikimedia.org') return route.fulfill({ contentType: 'image/webp', body: PHOTO });
         return route.abort();
     });
     if (db) await backend(context, db);
@@ -228,6 +228,16 @@ test('Tajemná otázka dne v prohlížeči', { skip: !chromium && 'Playwright ne
         await tab.waitForFunction(() => /velmi blízko/.test((document.querySelector('[data-mystery-notice]') || {}).textContent || ''));
         assert.equal((await store(tab)).days[TODAY].tips.length, 0);
         assert.equal((await store(tab)).days[TODAY].near, 1);
+        // Blízký tip nestojí pokus, ani když jich je víc než dřívější strop dvou za den; hláška je jantarová, ne červená
+        for (const [text, near] of [['Borščík', 2], ['Boršček', 3], ['Boršček', 4]]) {
+            await typeTip(tab, text);
+            await tab.waitForFunction(([day, near]) => JSON.parse(localStorage.getItem('mudrlant.mystery')).days[day].near === near, [TODAY, near]);
+        }
+        assert.equal((await store(tab)).days[TODAY].tips.length, 0);
+        assert.match(await tab.getAttribute('[data-mystery-notice]', 'class'), /amber/);
+        assert.match(await compact(tab, '#mystery-form label'), /3 tipy na celý den/);
+        await audit(tab, 'hláška blízko (360×640)');
+        await shot(tab, 'blizko-360x640');
         // Špatný tip a ten samý ještě jednou (nepočítá se)
         await typeTip(tab, 'Atlantida');
         await tab.waitForSelector('[data-mystery-notice]');

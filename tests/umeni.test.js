@@ -35,7 +35,11 @@ test('umění: známé obrazy, sochy a umělci, česká stopa', () => {
     // Mezi umělci nejsou spisovatelé a herci, kteří taky malovali
     assert.ok(!data.items.some(item => ['Johann Wolfgang Goethe', 'Karel Čapek', 'Chalíl Džibrán', 'Dennis Hopper', 'Hermann Hesse'].includes(item.n)));
     // Díla mají obrázek, název bez upřesnění v závorce a žádné nevhodné akty
-    assert.ok(data.items.filter(item => item.c === 'obrazy' || item.c === 'sochy').every(item => item.im && item.ih && !/\(/.test(item.n)));
+    // Bez obrázku jen díla autorů zemřelých po roce 1956, která nestojí na veřejném místě (docs/sovicka/155-rizikove-obrazky.md)
+    const works = data.items.filter(item => item.c === 'obrazy' || item.c === 'sochy');
+    assert.ok(works.every(item => !/\(/.test(item.n)));
+    assert.deepEqual(works.filter(item => !item.im || !item.ih).map(item => item.n).sort((a, b) => a.localeCompare(b, 'cs')),
+        ['Entropa', 'Fallen Astronaut', 'Portrét Vicençe Nubioly', 'Rage Comics', 'Zrada obrazů']);
     // Nové okruhy: směry mají popis a dobu, fotografové a ilustrátoři narození; aspoň 400 známých a 1500 položek
     assert.ok(data.items.filter(item => item.c === 'smery').every(item => item.d && item.f.y !== undefined && !/\(/.test(item.n)));
     assert.ok(data.items.filter(item => item.c === 'fotografove' || item.c === 'ilustratori').every(item => item.f.born !== undefined && item.d));

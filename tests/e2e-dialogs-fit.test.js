@@ -376,7 +376,7 @@ const setup = async (browser, { viewport, storage = {}, db = newDb(), query = ''
         if (url.origin === ORIGIN) return route.fulfill(serveFile(url.pathname));
         if (url.hostname === 'proj.supabase.co') return route.fallback();
         if (url.hostname === 'cs.wikipedia.org') return route.fulfill({ json: { query: { pages: { 7: { pageid: 7, title: 'Zkouška', extract: fixtures.extractFor(url.searchParams.get('titles')) } } } } });
-        if (/\.(png|jpe?g|webp)$/.test(url.pathname) || url.hostname === 'upload.wikimedia.org' || url.hostname === 'tile.openstreetmap.org') return route.fulfill({ contentType: 'image/png', body: PNG });
+        if (/\.(png|jpe?g|webp)$/.test(url.pathname) || url.hostname === 'upload.wikimedia.org') return route.fulfill({ contentType: 'image/png', body: PNG });
         return route.abort();
     });
     await backend(context, db);
