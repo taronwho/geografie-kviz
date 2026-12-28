@@ -162,6 +162,13 @@ const openScreen = async (tab) => {
     // Fotky a obrazové nápovědy se dokreslí
     await tab.waitForTimeout(300);
 };
+// Dohraná hra na záložce Dnes není, otevře se z okna Všechny hry
+const reopen = async (tab) => {
+    await tab.click('[data-action="mystery-home"]');
+    await tab.click('#dnes-all');
+    await tab.click('#dnes-all-sheet [data-all-tile][data-game="mystery"]');
+    await tab.waitForSelector('#mystery-screen', { timeout: 30000 });
+};
 const roundOf = async (tab, day = TODAY) => (await store(tab)).rounds[day];
 const typeTip = async (tab, text) => {
     await tab.fill('#mystery-input', text);
@@ -480,14 +487,12 @@ test('Tajemná otázka dne v prohlížeči', { skip: !chromium && 'Playwright ne
         await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
         // Server bez schématu 122: seznam přátel přímo ve výsledku jako dřív
         db.oldRank = true;
-        await tab.click('[data-action="mystery-home"]');
-        await openScreen(tab);
+        await reopen(tab);
         await tab.waitForSelector('[data-mystery-friends]');
         assert.deepEqual(await names('[data-mystery-friends]'), ['Petr Svoboda', 'Jana Nováková (ty)', 'Eva Mistr']);
         assert.equal(await tab.$('[data-action="mystery-rank-open"]'), null);
         db.oldRank = false;
-        await tab.click('[data-action="mystery-home"]');
-        await openScreen(tab);
+        await reopen(tab);
         await tab.waitForSelector('[data-mystery-place]');
         assert.equal((await store(tab)).days[TODAY].synced, 1);
         await audit(tab, 'vyřešeno s výsledky ostatních (390×780)');
