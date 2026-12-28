@@ -10755,7 +10755,8 @@
         appContent.innerHTML = `
             <div id="account-welcome" class="fade-in flex min-h-full flex-col justify-center gap-6 p-6">
                 <div class="text-center">
-                    <img src="icons/topics/sova-vitej.webp" alt="" class="mx-auto mb-3 h-44 w-44 object-contain drop-shadow-lg">
+                    <img src="icons/uvody/uvitani.webp" alt="" class="hra-hero rounded-2xl shadow-md ring-1 ring-slate-200/70 [--hero-x:0rem] [--hero-y:0rem] dark:ring-slate-700/70" draggable="false">
+                    <img src="icons/topics/sova-vitej.webp" alt="" class="hra-hero-alt mx-auto mb-3 h-44 w-44 object-contain drop-shadow-lg">
                     <h2 class="text-2xl font-black text-slate-800 dark:text-slate-50">Vítej v Mudrlantovi</h2>
                     <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">Kvíz o všem v 16 okruzích, denní hry a tvorové v Hnízdě. S účtem si vybereš přezdívku a obrázek, můžeš vyzývat kamarády a porovnávat výsledky.</p>
                 </div>
@@ -10769,6 +10770,7 @@
             </div>`;
         renderIcons(appContent);
         updateControlsUI();
+        fitHero(appContent.firstElementChild);
     };
 
     // Okna (profil, nová výzva, kód, detail výzvy): jedno společné. Nadpis se zavíráním je lepkavý: u dlouhého seznamu, který se posouvá,

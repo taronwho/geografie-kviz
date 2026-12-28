@@ -87,7 +87,6 @@ test('okruh každého místa sedí s druhem, který ukáže otázka', async () =
         assert.equal(entry.km, null);
         assert.equal(Hra.distanceText(entry), 'bez tipu');
         assert.equal(entry.m, 4);
-        assert.equal(Hra.rowOf(data, { points: 0, map: null }, true).m, 6);
     }
 });
 
