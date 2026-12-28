@@ -234,8 +234,10 @@ test('katalog odemčení v databázi odpovídá look.js a friends.js; úrovně a
     assert.deepEqual(rows, expected, 'unlock_catalog() = katalog aplikace (přegenerovat podle look.js a friends.js)');
     const levels = /unnest\(array\[([0-9, ]+)\]\) t where coalesce\(xp, 0\) >= t/.exec(block)[1].split(',').map(Number);
     assert.deepEqual(levels, Core.LEVEL_XP);
+    // Server zná navíc skupinu za psaní odpovědí (zrušené 28. 12. 2026, odznak nikdo neměl)
     const tiers = [...block.slice(block.indexOf('function public.badge_tiers()'), block.indexOf('as t (grp, tiers)')).matchAll(/\('([a-z0-9-]+)', array\[([^\]]+)\]\)/g)]
-        .map(m => [m[1], m[2].split(',').map(id => id.trim().replace(/'/g, ''))]);
+        .map(m => [m[1], m[2].split(',').map(id => id.trim().replace(/'/g, ''))])
+        .filter(([id]) => id !== 'psani');
     // Navíc jen emblémy bossů, kteří čekají na obrázky (boss.js PENDING, blok 51), a to na konci
     const pending = Boss.PENDING.map(boss => Boss.badgeId(boss.id));
     assert.deepEqual(tiers.filter(([id]) => !pending.includes(id)), Core.BADGE_GROUPS.map(group => [group.id, group.badges.map(badge => badge.id)]));

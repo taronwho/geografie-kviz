@@ -100,7 +100,7 @@ test('výzva s číselnými otázkami: oba hráči mají stejné otázky, server
             Object.defineProperty(window, 'MudrlantNumeric', { configurable: true, get: () => numeric, set: (value) => { if (value) value.force = 'order'; numeric = value; } });
             if (sessionStorage.getItem('seeded')) return;
             sessionStorage.setItem('seeded', '1');
-            const values = { 'mudrlant.tutorial': JSON.stringify({ how: 'done' }), 'mudrlant.tips': JSON.stringify({ off: true }), 'mudrlant.variant': 'typed', 'mudrlant.account': JSON.stringify('host'), 'mudrlant.auth': auth };
+            const values = { 'mudrlant.tutorial': JSON.stringify({ how: 'done' }), 'mudrlant.tips': JSON.stringify({ off: true }), 'mudrlant.account': JSON.stringify('host'), 'mudrlant.auth': auth };
             Object.entries(values).forEach(([key, value]) => localStorage.setItem(key, value));
         }, { auth: JSON.stringify({ access_token: token, refresh_token: 'r', expires_at: 4102444800, user: { id: USERS[token].id, email: 'x@example.com', name: USERS[token].name } }) });
         await context.route(`${ORIGIN}/**`, route => route.fulfill(serveFile(new URL(route.request().url()).pathname)));
@@ -149,7 +149,7 @@ test('výzva s číselnými otázkami: oba hráči mají stejné otázky, server
     assert.ok(first.every(question => ['zemepis-hora-vyska', 'zemepis-reka-delka'].includes(question.spec)), 'jen z kategorií výzvy');
     assert.deepEqual(db.rejected, [], 'server žádnou odpověď neodmítl');
     const pointsOf = (user) => db.progress.filter(row => row.user_id === user).sort((x, y) => x.idx - y.idx).map(row => [row.correct, row.points]);
-    // Výzva s pevným výběrem z možností: nejvýš 4 body, i když hráč jinak hraje psaní odpovědí
+    // Nejvýš 4 body za otázku
     assert.deepEqual(pointsOf('u-1'), [[true, 4], [true, 2], [false, 0], [true, 4]]);
     assert.deepEqual(pointsOf('u-2'), [[false, 0], [true, 4], [true, 4], [true, 2]]);
     assert.deepEqual(db.results.map(row => [row.user_id, row.correct, row.points]), [['u-1', 3, 10], ['u-2', 3, 10]]);

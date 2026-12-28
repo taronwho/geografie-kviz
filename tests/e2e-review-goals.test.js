@@ -40,7 +40,6 @@ test('opakování s rozestupy a týdenní cíle', { skip: !chromium && 'Playwrig
             if (sessionStorage.getItem('seeded')) return;
             sessionStorage.setItem('seeded', '1');
             localStorage.setItem('mudrlant.account', JSON.stringify('host'));
-            localStorage.setItem('mudrlant.variant', 'choices');
             localStorage.setItem('mudrlant.tutorial', JSON.stringify({ how: 'done' }));
             if (seed.length) localStorage.setItem('mudrlant.mistakes', JSON.stringify(seed));
         }, mistakes);
@@ -89,7 +88,7 @@ test('opakování s rozestupy a týdenní cíle', { skip: !chromium && 'Playwrig
             await tab.click('#dialog-overlay [data-goal-detail]');
             await tab.waitForSelector('#dialog-overlay [data-goal-play]');
             await tab.click('#dialog-overlay [data-goal-play]');
-            await tab.waitForFunction(() => document.querySelector('[data-action="choice"], #answer-form, [data-action="mode-start"], #quiz-intro, #play-chooser, #challenge-overlay, [data-action="give-up"]')
+            await tab.waitForFunction(() => document.querySelector('[data-action="choice"], [data-action="mode-start"], #quiz-intro, #play-chooser, #challenge-overlay, [data-action="give-up"]')
                 || (document.getElementById('dialog-overlay') && !document.querySelector('#dialog-overlay [data-goal-info]'))
                 // Cíl výzev nebo turnaje u hosta: záložka Soupeři s pozvánkou k přihlášení
                 || Boolean(document.querySelector('#app-nav [data-nav="souperi"][aria-current="page"]')), null, { timeout: 30000 });
