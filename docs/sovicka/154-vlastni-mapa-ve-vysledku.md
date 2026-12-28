@@ -51,6 +51,9 @@ napsat latinkou, na mapě není. Státy se jmenují přesně jako ve hře. Hlavn
   (`create({ loadOverview, loadTile }).render(prvek, { lat, lon, zoom, prefer })`). V paměti zůstane posledních 24 dílků. Při změně
   velikosti nebo režimu se mapa překreslí.
 - `app.js`: `renderMap` a `changeMapZoom`. `prefer` = Česko u místa, které je podle hry v Česku: Sněžka na hranici tak neskončí v Polsku.
+- Rychlost po stažení dat (DPR 3, v kontejneru bez grafické karty, včetně dokreslení plátna): první otevření asi 60 až 80 ms, protože se
+  rozbaluje přehled, další překreslení 4 až 25 ms, celý svět v přiblížení 2 do 66 ms. Měří to `tests/e2e-mapa-vysledku.test.js`. Proto se části
+  obrysů mimo výřez vynechávají (`trace`) a jméno se hledá jen v obdélníku své oblasti.
 - Přehled je v precache service workeru. Dílky se ukládají za běhu jako ostatní data. Bez připojení se zblízka ukáže zvětšený přehled.
 - Z CSP, `soukromi.html` a `licence.html` zmizel server dlaždic.
 
