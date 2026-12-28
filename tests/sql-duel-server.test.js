@@ -334,6 +334,8 @@ test('SQL a server: hra dvou lidí', { skip: !L.available && 'PostgreSQL není d
     });
 
     await t.test('nová hra jen na nové verzi: starý telefon se dozví, co má udělat, a nespáruje se s novým', async () => {
+        // Funkce si platnou verzi pamatuje minutu (INDEX_MS). Krátká hra z předchozího testu by se do ní vešla a starý balíček by ještě prošel
+        db.clock.t += 61000;
         const old = await L.prepare(db, server, A, NESTS[A], MOTOR);
         assert.deepEqual(old.chyba, { kod: 'verze', text: 'Vyšly nové karty. Zavři aplikaci, otevři ji a hraj.' });
         // B už má novou verzi, A dostal balíček ještě před nasazením
