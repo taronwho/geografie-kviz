@@ -62,15 +62,17 @@ test('průvodce: kroky a texty podle vejce či mláděte a zapnutých výměn', 
     assert.deepEqual(Pruvodce.stepsFor(null, true), []);
     const young = Pruvodce.stepsFor({ id: 'a', egg: false }, true);
     assert.deepEqual(young.map(s => s.id), ['pece', 'mazleni', 'vic']);
-    assert.equal(young[0].text, 'Tady je, co tvor dnes potřebuje. Přetáhni věc na tvora, nebo na ni klepni.');
-    assert.equal(young[1].text, 'Podrž na tvorovi prst a pomazli se s ním. Posílí to Pouto.');
-    assert.equal(young[2].text, 'Věci koupíš v Tržnici, s ostatními hráči obchoduješ na Burze. Ve Víc najdeš zásobu, album a další.');
+    assert.equal(young[0].text, 'V rámečku vidíš, co tvor dnes potřebuje. Klepni na věc, nebo ji přetáhni na tvora.');
+    assert.equal(young[1].text, 'Podrž na tvorovi prst a pohladíš ho. Když ho hladíš každý den, sílí vaše Pouto.');
+    assert.equal(young[2].text, 'V Tržnici kupuješ věci za peříčka, která dostáváš za hraní. Na Burze obchoduješ s ostatními hráči. Ve Víc najdeš zásobu a album.');
     assert.deepEqual(young[2].targets, [['[data-action="nest-market"][aria-label="Tržnice"]', '[data-nest-burza-chip]'], ['[data-action="nest-menu"]']]);
-    // Vejce se mazlit nedá: krok se vynechá; bez výměn se Burza nezmíní
+    // Vejce: místo mazlení, kdy se vylíhne (nadpis); bez výměn se Burza nezmíní
     const eggSteps = Pruvodce.stepsFor({ id: 'a', egg: true }, false);
-    assert.deepEqual(eggSteps.map(s => s.id), ['pece', 'vic']);
-    assert.equal(eggSteps[0].text, 'Tady je, co vejce dnes potřebuje. Přetáhni věc na vejce, nebo na ni klepni.');
-    assert.equal(eggSteps[1].text, 'Věci koupíš v Tržnici. Ve Víc najdeš zásobu, album a další.');
+    assert.deepEqual(eggSteps.map(s => s.id), ['pece', 'lihnuti', 'vic']);
+    assert.equal(eggSteps[0].text, 'Klepni na věc v rámečku, nebo ji přetáhni na vejce. Stačí jednou za den.');
+    assert.deepEqual(eggSteps[1].targets, [['[data-nest-title]']]);
+    assert.equal(eggSteps[1].text, 'Tady vidíš, za kolik dní se z vejce vylíhne tvor. Počítají se jen dny, kdy vejce zahřeješ.');
+    assert.equal(eggSteps[2].text, 'V Tržnici kupuješ věci za peříčka, která dostáváš za hraní. Ve Víc najdeš zásobu a album.');
     assert.doesNotMatch(eggSteps.map(s => s.text + s.title).join(' '), /Burz/);
     // Texty bez tří teček na konci
     for (const s of [...young, ...eggSteps]) assert.doesNotMatch(s.text, /(…|\.\.\.)$/);

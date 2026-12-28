@@ -32,23 +32,22 @@ Přání správce: tip o Burze (v Tipech od Mudrlanta žádný nebyl), současn�
   (`nestBoosted` v `tipNest`: některý tvor má `c.boost`, v dospělosti se seznam maže), tip nedostane.
 - **Výchova do duelu (27. 12. 2026)**: tip *Výchova do duelu* (`hnizdo-vychova`, bez `news`, za ostatními tipy o Hnízdě, po
   9 odpovědích): „Jídlo a hraní rozhodnou, jaký bude tvor v Karetním duelu. Maso, ryby a hmyz mu zvýší útok, rostliny, semínka a sušenky výdrž. Hračky ho učí schopnost. Dostane to, co bude mít nejvíc dní, než vyroste. Jak na tom je, uvidíš v jeho profilu pod Duel.“ S Hnízdem (`nest`). Výchovu popisuje oddíl 135.
-- **Tutoriál**: prohlídka má za Dnešními otázkami krok **Hnízdo** (`tutorial.js` `nest`, cíl `#nest-row`, na nízké obrazovce čip
-  `[data-nest-chip]`): „Tady se staráš o sovičku z vejce. Stačí jedna krátká návštěva denně.“ Nový hráč řádek Hnízda ještě nemá
-  (nabídka vejce přijde po pár dnech hraní), krok se pak vynechá a do počítadla „Krok N z M“ se nepočítá (`hidden`); jakmile ho
-  tutoriál uvidí, počítá se i mimo záložku Dnes. Testy `tests/tutorial.test.js` a `tests/e2e-tutorial.test.js`.
+- **Tutoriál**: prohlídka má krok **Hnízdo** (`tutorial.js` `nest`, cíl `#nest-row`, na nízké obrazovce čip `[data-nest-chip]`). Kdo vejce
+  nemá, tomu se krok vynechá a nepočítá. Od 28. 12. 2026 dostane nový hráč první vejce hned po první otázce (oddíl 151).
 - **Průvodce při první návštěvě Hnízda (přání hráče 11. 12. 2026)**: krátký průvodce o třech bublinách postupně, jednou za
   život (`nest-pruvodce-ui.js`, stavová podmínka `nest-napovedy.js` `Nest.guideFor`, testy `tests/nest-pruvodce.test.js`
   a `tests/e2e-nest-pruvodce.test.js`). Vzhled jako tutoriál aplikace: zbytek obrazovky ztlumený (SVG maska s dírami, bez
   inline stylů), cíl ve zlatém rámečku, bublina s Mudrlantem, „Krok N z M“, **Přeskočit** a **Dál** (v posledním kroku
   **Hotovo**). Klepnutí na zvýrazněný cíl je jako Dál; klepnutí mimo bublinu, Přeskočit i Escape průvodce ukončí natrvalo.
   Kroky:
-  1. *Co dnes potřebuje* (lišta péče `[data-nest-inv]`): „Tady je, co tvor dnes potřebuje. Přetáhni věc na tvora, nebo na ni
-     klepni.“ (u vejce „co vejce dnes potřebuje… na vejce“; péče jde přetažením i klepnutím na kartu).
-  2. *Mazlení* (tvor ve scéně): „Podrž na tvorovi prst a pomazli se s ním. Posílí to Pouto.“ (podržení = mazlení, první
-     mazlení dne dá 2 body péče do Pouta). Vejce se mazlit nedá, krok se u něj vynechá (průvodce má pak 2 kroky).
-  3. *Tržnice, Burza a Víc* (rámeček kolem Tržnice a Burzy v záhlaví a kolem Víc): „Věci koupíš v Tržnici, s ostatními hráči
-     obchoduješ na Burze. Ve Víc najdeš zásobu, album a další.“ Bez zapnutých výměn (Burza v záhlaví chybí) „Tržnice a Víc“
-     a „Věci koupíš v Tržnici. Ve Víc najdeš zásobu, album a další.“
+  - *Co dnes potřebuje* (lišta péče `[data-nest-inv]`): „V rámečku vidíš, co tvor dnes potřebuje. Klepni na věc, nebo ji přetáhni
+    na tvora.“ U vejce *Zahřej vejce*: „Klepni na věc v rámečku, nebo ji přetáhni na vejce. Stačí jednou za den.“
+  - *Mazlení* (tvor ve scéně): „Podrž na tvorovi prst a pohladíš ho. Když ho hladíš každý den, sílí vaše Pouto.“ (podržení =
+    mazlení, první mazlení dne dá 2 body péče do Pouta). Vejce se mazlit nedá, místo toho má krok *Kdy se vylíhne* (nadpis
+    `[data-nest-title]`): „Tady vidíš, za kolik dní se z vejce vylíhne tvor. Počítají se jen dny, kdy vejce zahřeješ.“
+  - *Tržnice, Burza a Víc* (rámeček kolem Tržnice a Burzy v záhlaví a kolem Víc): „V Tržnici kupuješ věci za peříčka, která
+    dostáváš za hraní. Na Burze obchoduješ s ostatními hráči. Ve Víc najdeš zásobu a album.“ Bez zapnutých výměn (Burza
+    v záhlaví chybí) *Tržnice a Víc* bez věty o Burze.
   - **Komu**: novým hráčům. Stav Hnízda: na místě (hnízdo či krmítko) je vejce nebo tvor, hráč **nemá žádného dospělého tvora**
     a **nikdy se s žádným tvorem nemazlil** (`c.pet` prázdné u všech), nehlídá babička sova a průvodce ještě neviděl. Dlouholetí
     hráči ho tak nedostanou.
