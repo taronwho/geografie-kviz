@@ -150,5 +150,5 @@ Ochranu názvu a loga dá až ochranná známka. Po registraci lze doplnit „N�
 ### Co zbývá před placenou verzí
 
 Osobnostní práva u fotek žijících lidí, díla volná jen v USA, svoboda panoramatu, loga a postavy, obecní a státní znaky,
-původ a tarif AI obrázků, dlaždice OpenStreetMap a vlastní kopie náhledů z Commons (přehled ze 22. 12. 2026, body „před placenou
-verzí“). Tyto věci nejsou součástí tohoto oddílu.
+původ a tarif AI obrázků a vlastní kopie náhledů z Commons (přehled ze 22. 12. 2026, body „před placenou verzí“). Tyto věci nejsou
+součástí tohoto oddílu. Dlaždice OpenStreetMap nahradila 28. 12. 2026 vlastní mapa (oddíl 154).
