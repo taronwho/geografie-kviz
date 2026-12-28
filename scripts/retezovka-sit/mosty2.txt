@@ -66,7 +66,7 @@ Eduard Štorch = *Mamut srstnatý {Lovci mamutů}; +Vlk obecný
 Zdeněk Burian = *Mamut srstnatý {maloval pravěk}; +Tyrannosaurus rex
 Anton Pavlovič Čechov = Racek@zvire {hra Racek}; +Pes domácí
 Richard Bach = *Racek@zvire {Jonathan Livingston Racek}
-Hans Christian Andersen = *Labuť {Ošklivé káčátko}; Slavík obecný {Císařův slavík}
+Hans Christian Andersen = *Labuť {Ošklivé káčátko}; Slavík obecný {Císařův slavík}; +Havran@zvire
 Jiří Trnka = Slavík obecný {film Císařův slavík}; +Kocour domácí; +Velryba; +Slon africký; +Slon indický; +Světluška větší; +Medvídek@zvire; +Kůň domácí
 Waldemar Matuška = *Slavík obecný {Slavíci z Madridu}
 Karel Gott = *Slavík obecný {anketu Zlatý slavík vyhrál nejčastěji}
@@ -194,7 +194,7 @@ Andy Warhol = +Banán
 
 ## chutna
 James Cook@osoba = Kysané zelí@jidlo {chránilo námořníky před kurdějemi}
-Ernest Hemingway@osoba = Mojito@jidlo; Daiquiri@jidlo; +Víno@jidlo; +Whisky@jidlo; +Martini@jidlo; +Chianti
+Ernest Hemingway@osoba = Mojito@jidlo; Daiquiri@jidlo; +Víno@jidlo; +Whisky@jidlo; +Martini@jidlo; +Chianti; +Pivo@jidlo
 Winston Churchill@osoba = Whisky@jidlo; +Víno@jidlo; +Martini@jidlo; +Chianti
 Salvador Dalí@osoba = *Lízátko {navrhl logo Chupa Chups}; !Camembert@jidlo {inspiroval prý roztékající se hodiny}; +Čokoláda@jidlo; +Víno@jidlo
 Andy Warhol@osoba = *Banán@jidlo {obal desky Velvet Underground}; Coca-Cola@jidlo; +Hamburger@jidlo

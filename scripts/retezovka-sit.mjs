@@ -118,7 +118,7 @@ const T = {};
 const type = (id, info) => { T[id] = { id, hard: 0, ...info }; };
 const about = (node) => (node.kind === 'osoba' || node.kind === 'postava' ? `ke jménu ${node.name}` : `k pojmu ${node.mid}`);
 type('autor', { l: 'osoba', r: 'kniha', domain: 'literatura', fwd: a => `Které dílo ${a.v('napsal')} ${a.name}?`, rev: b => `Kdo napsal dílo ${b.name}?`, why: (a, b) => `Dílo ${b.name} ${a.v('napsal')} ${a.name}${b.year ? ` (${b.yearText})` : ''}.` });
-type('postava', { l: 'kniha', r: 'postava', domain: 'literatura', fwd: a => `Která postava patří do díla ${a.name}?`, rev: b => `Do kterého díla patří postava ${b.name}?`, why: (a, b) => `${b.name} je postava z díla ${a.name}${a.author ? `, autor: ${a.author}` : ''}.` });
+type('postava', { l: 'kniha', r: 'postava', domain: 'literatura', fwd: a => `Která postava patří do díla ${a.name}?`, rev: b => `Do kterého díla ${count(b, 'patří postava', 'patří postavy')} ${b.name}?`, why: (a, b) => `${b.name} ${count(b, 'je postava', 'jsou postavy')} z díla ${a.name}${a.author ? `, autor: ${a.author}` : ''}.` });
 type('tvurce', { l: 'osoba', r: 'postava', domain: 'literatura', fwd: a => `Kterou postavu ${a.v('vymyslel')} ${a.name}?`, rev: b => `Kdo vymyslel postav${b.sex === 'p' ? 'y' : 'u'} jménem ${b.name}?`, why: (a, b) => `Postav${b.sex === 'p' ? 'y' : 'u'} jménem ${b.name} ${a.v('vymyslel')} ${a.name}.` });
 type('rezie', { l: 'osoba', r: 'film', domain: 'film', fwd: a => `Který film ${a.v('natočil')} ${a.name}?`, rev: b => `Kdo natočil film ${b.name}?`, why: (a, b) => `Film ${b.name}${b.year ? ` z roku ${b.year}` : ''} ${a.v('natočil')} ${a.name}.` });
 type('filmherec', { l: 'film', r: 'osoba', domain: 'film', fwd: (a, b, e) => (e.main ? `Kdo hrál hlavní roli ve filmu ${a.name}?` : `Kdo hrál jednu z hlavních rolí ve filmu ${a.name}?`), rev: (b, a, e) => `Ve kterém filmu ${b.v('hrál')} ${e.main ? 'hlavní roli' : 'jednu z hlavních rolí'} ${b.name}?`, why: (a, b, e) => `Ve filmu ${a.name}${a.year ? ` (${a.year})` : ''} ${b.v('hrál')} ${b.name}${e.role ? `, role: ${e.role}` : ''}.` });
@@ -509,7 +509,7 @@ export const buildNet = ({ rows, forms } = readNet(), data = loadData()) => {
         const place = (forms.mista || {})[`${name}@${kind}`] || (forms.mista || {})[name];
         if (place && !node.in) node.in = place;
         if (kind === 'jazyk') node.adv = { Řečtina: 'řecky', Čeština: 'česky', Němčina: 'německy', Francouzština: 'francouzsky', Latina: 'latinsky', Hebrejština: 'hebrejsky' }[name] || lower(name).replace(/ština$/, 'sky').replace(/čtina$/, 'cky').replace(/ctina$/, 'cky');
-        node.plural = Boolean((forms.mnozne || {})[name]) || (kind === 'osoba' && sex === 'p');
+        node.plural = Boolean((forms.mnozne || {})[name]) || (kind === 'osoba' && sex === 'p') || (kind === 'postava' && / a /.test(name));
         if (['surovina', 'prvek', 'material'].includes(kind)) node.gen = (forms.zceho || {})[name];
         if ((forms.vyroba || {})[name]) node.product = forms.vyroba[name];
         if ((forms.vyrobeno || {})[name]) node.made = forms.vyrobeno[name];
@@ -698,6 +698,8 @@ export const betrays = (node, text, { nekoren = {}, pribuzne = {} } = {}) => {
         return cores(word).some(core => heard.startsWith(core) && (core.length > 3 || ENDING.test(heard.slice(core.length))));
     }));
 };
+// Krátké jméno (Řím), které na kmeny nestačí: platí jen celé slovo
+export const saysShort = (node, text) => { const name = norm(node.name); return /^[a-z]{3}$/.test(name) && !SMALL.has(name) && !GENERIC.has(name) && norm(text).split(' ').includes(name); };
 // Jedna věc zapsaná pod dvěma názvy (Obraz a Portrét Doriana Graye): každý název by měl své pravdy a druhý by mohl být nesprávná možnost. Hlídá stejné
 // názvy bez háčků a názvy, které se liší jediným slovem. Různé věci s podobným názvem jsou v tvary.txt v oddílu „ruzne“
 export const twinNames = (net) => {

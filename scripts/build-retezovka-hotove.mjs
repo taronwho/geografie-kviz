@@ -12,7 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
-import { buildNet, TYPES, norm, leaks, leakNames, betrays, sameRoot, twinNames } from './retezovka-sit.mjs';
+import { buildNet, TYPES, norm, leaks, leakNames, betrays, saysShort, sameRoot, twinNames } from './retezovka-sit.mjs';
 import { createPlanner, personDomain, base, LIMITS, pairKey, pieces, TURN_REST, TIME_KINDS } from './retezovka-plan.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -235,14 +235,15 @@ export const createBuilder = (net) => {
         const said = speak(edge, forward, { later, times, next });
         if (!said) return null;
         const picked = [];
-        // Uložené možnosti z minula (jména podle pořadí): platí, dokud jsou všechny tři jistě špatně
+        // Uložené možnosti z minula (jména podle pořadí): platí, dokud jsou všechny tři jistě špatně, i když síť mezitím dostala nové vazby k jiným věcem
+        // řetězu. Dny bez chyby se tak při opravách sítě nemění
         const allowed = wrongPool(edge, forward).filter(x => !avoid.has(x.id) && !hidden.some(node => leakNames(node, x) || similar(node, x)));
         const need = fieldNeed(edge, to, allowed);
         const fielded = (options) => !need || options.filter(x => x !== to && sameField(x, to)).length >= need;
         if (fixed) {
             const fits = (x) => (x && !avoid.has(x.id) && !hidden.some(node => leakNames(node, x) || similar(node, x)) ? x : null);
             const found = fixed.map(name => (name === to.name ? to : fits(storedOption(edge, forward, name))));
-            if (found.length === 4 && found.every(Boolean) && found.includes(to) && !given(also, to, found) && !crowded(found) && fielded(found)) return shape(edge, forward, from, to, found, said);
+            if (found.length === 4 && found.every(Boolean) && found.includes(to) && !crowded(found) && fielded(found)) return shape(edge, forward, from, to, found, said);
             return null;
         }
         // Odpověď spojená i s věcí o dva dřív (Itálie, Šikmá věž, Pisa): nesprávné možnosti ať jsou s ní spojené také, jinak se dá uhodnout
@@ -264,7 +265,7 @@ export const createBuilder = (net) => {
     // times = hned další otázka se ptá na dobu
     const speak = (edge, forward, { later = [], times = false, next = null } = {}) => {
         const text = ask(edge, forward);
-        const told = (words) => later.some(node => leaks(node.name, words)) || Boolean(next && betrays(next, words, net.forms));
+        const told = (words) => later.some(node => leaks(node.name, words) || saysShort(node, words)) || Boolean(next && betrays(next, words, net.forms));
         if (told(text)) return null;
         for (const short of [false, true]) { const words = explain(edge, { short, times: times && (TIME_KINDS.has(next && next.kind) ? 'answer' : 'question') }); if (!told(words)) return { text, explain: words }; }
         return null;
@@ -434,7 +435,7 @@ const stepsOf = (net, chain) => { const steps = chain.questions.map(q => findEdg
 export const buildAll = (builder, { days = DAYS, tries = 6, repairs = 3000, seed = 'hotove', label = (i) => dayPlus(FROM, i), stored = () => null, locked = () => false, banned, taken, log = () => {} } = {}) => {
     const planner = createPlanner(builder, { seed, banned, taken });
     const old = Array.from({ length: days }, (_, i) => { const chain = stored(i); return chain && withNames(chain); });
-    const check = (path) => Boolean(buildDay(builder, path, Chain.seededRandom('zkouska')));
+    const check = (path, saved = null) => Boolean(buildDay(builder, path, Chain.seededRandom('zkouska'), { stored: saved }));
     let kept = 0;
     // Nejdřív odehrané dny, potom ostatní uložené. Den, ke kterému už nezbyly jistě špatné možnosti, se postaví znovu
     for (const lock of [true, false]) for (let i = 0; i < days; i += 1) {
@@ -442,7 +443,7 @@ export const buildAll = (builder, { days = DAYS, tries = 6, repairs = 3000, seed
         const steps = old[i] && stepsOf(builder.net, old[i]);
         if (lock) planner.locked.add(i);
         if (!steps || !planner.keep(i, steps, { lock })) continue;
-        if (lock || check(planner.links(planner.plan[i]))) kept += 1; else planner.take(i);
+        if (lock || check(planner.links(planner.plan[i]), old[i])) kept += 1; else planner.take(i);
     }
     if (kept) log(`zachované cesty: ${kept}`);
     planner.run({ days, tries, repairs, log, check });

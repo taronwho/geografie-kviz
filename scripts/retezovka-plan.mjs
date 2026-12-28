@@ -27,6 +27,7 @@ export const TIME_KINDS = new Set(['stoleti', 'leta', 'rok']);
 const START_MAX = 34;
 // Kolikrát se u prázdného dne zkusí výměna s jiným dnem (podle toho, kolik výměn za sebou smí být), než se jiný den uvolní naslepo
 const SWAPS = [0, 80, 12];
+const PATIENCE = 12;
 const THIN = 0.08;
 // --- Obtížnost ---
 // Základ otázky = úroveň vazby (1 zná skoro každý, 2 většina, 3 těžší) + přirážka typu. Meze podle článku a součet za celý řetěz:
@@ -338,6 +339,11 @@ export const createPlanner = (builder, { seed = 'hotove', banned = new Set(), ta
             const look = (random, options) => search(day, random, { ...options, check, spread: 4 }) || (varied ? null : search(day, random, { ...options, check }));
             const free = look(rng, { tries: 2 });
             if (free) { put(day, free.path); return true; }
+            // Než cesta sáhne na jiný den, zkusí se pečlivěji hledat volná
+            for (let i = 0; depth && !varied && i < PATIENCE; i += 1) {
+                const other = look(rngFor(`${label}:volna:${i}`), { tries: 1, budget: 2500 });
+                if (other) { put(day, other.path); return true; }
+            }
             const avoid = new Set();
             for (let i = 0; depth && i < swaps; i += 1) {
                 const found = look(rngFor(`${label}:${i}`), { tries: 1, evict: 1, avoid });

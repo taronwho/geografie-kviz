@@ -1209,6 +1209,7 @@ Bazilika svatého Prokopa = Bazilika svatého Jiří
 Černínský palác v Praze = Valdštejnský palác v Praze
 Slezské zemské muzeum = Moravské zemské muzeum
 Traktor = Traktory
+Ústavní soud České republiky = Nejvyšší soud České republiky
 Dna = DNA
 
 ## malymi
