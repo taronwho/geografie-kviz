@@ -26,7 +26,7 @@
         dailyNote: 'Místo dne na mapě světa', levelNotes: { easy: 'slavná místa', medium: 'známá místa', hard: 'méně známá' },
         rules: [
             ['scroll-text', `Na začátku ${Kde.START_HINTS} nápovědy, po každém špatném tipu přibude další.`],
-            ['compass', `Po tipu uvidíš vzdálenost, od ${Kde.DIRECTION_FROM}. špatného i směr. Neznámé místo nic nestojí.`],
+            ['compass', `Po tipu uvidíš vzdálenost, od ${Kde.DIRECTION_FROM}. špatného i směr. Název, který hra nezná, se nepočítá.`],
             ['trophy', `Méně tipů vyhrává, při shodě rychlejší čas. Do ${Kde.BONUS_GUESSES} tipů XP navíc.`]
         ]
     };

@@ -195,16 +195,16 @@ test('Hádej, co jsem od 22. 12. 2026 a v archivu: pět otázek po stupních s c
     const introNew = U.introHtml(CoUi.GAME, Co.parse(null), ui({ day: NEW }));
     clean(introNew, 'úvod od 22. 12.');
     for (const [, text] of CoUi.rulesTiers({ mode: 'daily', day: NEW })) assert.ok(introNew.includes(U.esc(text)), text);
-    assert.match(introNew, /Cena otázky je na žetonu: 1, 2 nebo 4\s?body\./);
+    assert.match(introNew, /Každá otázka stojí 1, 2 nebo 4\s?body\./);
     // Krátké řádky (na 360×640 s dolní lištou se vejdou jen čtyři), vše vysvětlí okno Jak se hraje
     for (const day of [NEW, '2026-12-23', '2026-12-26', '2027-01-04']) assert.ok(CoUi.rulesTiers({ mode: 'daily', day }).every(([, text], i) => text.length <= (i < 2 ? 46 : 62)), day);
     assert.match(introNew, /Do 20 bodů XP navíc/);
     // Od 23. 12. 2026 dražší navádějící a velká otázka (přání hráče 22. 12.) a levné otázky na druh, hranice XP navíc 28 bodů
     const introV2 = U.introHtml(CoUi.GAME, Co.parse(null), ui({ day: '2026-12-23' }));
-    assert.match(introV2, /Cena otázky je na žetonu: 1, 3 nebo 6\s?bodů\./);
+    assert.match(introV2, /Každá otázka stojí 1, 3 nebo 6\s?bodů\./);
     assert.match(introV2, /Do 28 bodů XP navíc/);
-    assert.match(introV2, /Druh prozradí Co jsi zač\?, levněji Jsi město\?/);
-    assert.match(introNew, /Druh prozradí Co jsi zač\?</, 'hádanka 22. 12. bez otázek na druh');
+    assert.match(introV2, /Druh věci prozradí otázka Co jsi zač\?/);
+    assert.match(introNew, /Druh věci prozradí otázka Co jsi zač\?/);
     const introOld = U.introHtml(CoUi.GAME, Co.parse(null), ui());
     for (const [, text] of CoUi.RULES_OLD) assert.ok(introOld.includes(U.esc(text)), text);
     assert.match(introOld, /Do 8 bodů XP navíc/);

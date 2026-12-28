@@ -1,8 +1,11 @@
-// Tutorial při prvním spuštění: sova nejdřív ukáže, co je na úvodní obrazovce co (prohlídka, každý krok jen vysvětlení s tlačítkem
-// Dál), pak si hráč zkusí skutečnou dnešní otázku. Jeden krok = jeden zvýrazněný prvek, zbytek obrazovky je ztlumený (čtyři panely
-// kolem prvku, ten sám zůstává klikatelný). Běžící tutoriál se ukládá po každém kroku, takže přežije obnovení stránky i hraní
-// mezi kroky; zmizí jen po Přeskočit nebo po posledním kroku. Čistá logika kroků a uloženého stavu je nahoře a testuje se
-// v Node (tests/tutorial.test.js); vykreslení a napojení na stránku je dole a běží jen v prohlížeči.
+// Tutorial (přání uživatele 28. 12. 2026, docs/sovicka/151-zacatek-a-tutorial.md): nováček si nejdřív zahraje první otázku (Nápověda,
+// Odpověď, Výsledek), hned po ní dostane první vejce a teprve potom mu sova nabídne prohlídku celé hry. Prohlídka jde po krátkých
+// krocích: na záložce Dnes zvýrazní, o čem mluví, a záložky Hrát, Soupeři, Postup a Já opravdu otevře. Tlačítko Tutoriál (záložka Já
+// a Nastavení) spustí prohlídku kdykoli znovu a na jejím konci nabídne zkusit otázku.
+// Běžící tutoriál se ukládá po každém kroku, takže přežije obnovení stránky, hraní i Hnízdo mezi kroky; zmizí jen po Přeskočit, Teď ne
+// nebo po posledním kroku. Čistá logika kroků a uloženého stavu je nahoře a testuje se v Node (tests/tutorial.test.js); vykreslení
+// a napojení na stránku je dole a běží jen v prohlížeči. Co tutoriál po aplikaci chce (přepnout záložku, spustit otázku, nabídnout
+// vejce), mu dá app.js přes setup().
 (function (root, factory) {
     const api = factory(root);
     if (typeof module === 'object' && module.exports) module.exports = api;
@@ -12,45 +15,56 @@
     const KEY = 'mudrlant.tutorial';
     // Hráč, který už hrál (před vznikem tutoriálu), ho při prvním otevření nové verze nedostane
     const PLAYED_KEYS = ['mudrlant.stats', 'mudrlant.progress', 'mudrlant.history'];
-    // Jak dlouho se čeká na cílový prvek, než bublina nabídne Přeskočit krok
+    // Jak dlouho se čeká na otázku nebo výsledek, než bublina nabídne Přeskočit krok
     const WAIT_MS = 8000;
     // Krátká prodleva po klepnutí: obrazovka se ještě přepíná, nesmí se hned vracet
     const GRACE_MS = 900;
 
-    // target = prvek, který se zvýrazní; area 'parent' = zvýrazní se celý jeho rodič (řada dlaždic, mřížka odpovědí);
-    // hit = na co se musí klepnout (výchozí target); mode 'tap' = klepnutí na prvek posune dál, 'info' = jen vysvětlení a tlačítko Dál;
-    // soft = klepnutí je nepovinné, bublina má i tlačítko Dál; skippable = chybí-li prvek, ale některý z dalších je vidět, krok se
-    // vynechá (jinak se na prvek vždy čeká); phase 'tour' = prohlídka, 'try' = zkoušení; wait = text při čekání na prvek;
-    // alt = náhradní prvek, když target na obrazovce není
-    // Prohlídka běží na záložce Dnes: ukáže hlavičku, Soutěž dne a Dnešní otázky a pak spodní lištu (Hrát, Soupeři, Postup, Já).
-    // Dnešní otázky jsou dlaždice mezi Hrami dne (dnes-ui.js); klepnutí otevře okno s tématy a Hrát vše (okno tutoriál schová,
-    // vrátí se u otázky). Když se dlaždice na nízký displej nevejde, ukáže se řádek Všechny hry (alt), kde Dnešní otázky jsou
-    const TOUR_WAIT = 'Vrať se na záložku Dnes, tam ti vše ukážu.';
-    const QUESTION_LOST = 'Otázka se nenačetla. Zkus ji otevřít znovu ze záložky Dnes, nebo tento krok přeskoč.';
+    // part = díl tutoriálu (start = uvítání a nabídka prohlídky, try = otázka, tour = prohlídka); počítadlo Krok N z M jde po dílech.
+    // mode: 'card' = karta uprostřed bez zvýraznění, 'info' = jen vysvětlení a Dál, 'tap' = klepnutí na prvek posune dál (i s tlačítkem),
+    // 'quiet' = tutoriál mlčí (hráč je v okně s vejcem nebo v Hnízdě) a čeká, až bude zase na záložce Dnes.
+    // target = zvýrazněné prvky (víc selektorů = jeden rámeček kolem všech), alt = náhradní prvek; area 'parent' = celý rodič (mřížka
+    // odpovědí); hit = na co se klepne; tab = záložka, na které krok je; skippable = chybí-li prvek, krok se vynechá a nepočítá.
+    // next, skip = popisky tlačítek; signed, typed = jiný text přihlášenému hráči a při psaní odpovědi
+    const QUESTION_LOST = 'Otázka se nenačetla. Zkus to znovu, nebo tento krok přeskoč.';
+    const HOME = '[data-tab-root="dnes"]';
     const STEPS = [
-        { id: 'fact', phase: 'tour', owl: 'sova-vitej', mode: 'tap', soft: true, softLabel: 'Dál', skippable: true, target: '#fact-hint:not(.hidden)', hit: '#fact-hint', title: 'Ahoj, jsem Mudrlant!', text: 'Žárovka u mého loga ukazuje, co se tento den stalo v dějinách. Můžeš na ni klepnout, nebo pokračovat tlačítkem Dál.', wait: 'Hledám žárovku', waitLong: TOUR_WAIT },
-        { id: 'badge', phase: 'tour', owl: 'sova-vitej', mode: 'info', target: '#status-badge', title: 'Úroveň a XP', text: 'Za správné odpovědi sbíráš XP a rosteš v úrovních. Klepnutí na sovu otevře událost dne.', intro: 'Ahoj, jsem Mudrlant! Za správné odpovědi sbíráš XP a rosteš v úrovních. Klepnutí na sovu otevře událost dne.',
-            wait: 'Chvilku', waitLong: TOUR_WAIT },
-        { id: 'quiz', phase: 'tour', owl: 'sova-vitej', mode: 'info', skippable: true, target: '#home-specials', title: 'Soutěž dne', text: 'Stejné pro všechny: Kvíz dne, Tajemná otázka a Boss týdne. Zvýrazněný řádek ukazuje, co je na řadě.', wait: 'Chvilku', waitLong: TOUR_WAIT },
-        { id: 'daily', phase: 'tour', owl: 'sova-vitej', mode: 'info', target: '#daily-card', alt: '#dnes-all', title: 'Dnešní otázky', text: 'Každý den jedna otázka z každého tématu. Klepnutím otevřeš témata, Hrát vše je vezme postupně.', intro: 'Ahoj, jsem Mudrlant! Každý den tu najdeš otázku z každého tématu. Hrát vše je vezme postupně.', wait: 'Chvilku', waitLong: TOUR_WAIT },
-        // Hnízdo (app.js dnesExtrasHtml): řádek #nest-row, na nízké obrazovce čip; nový hráč ho ještě nemá (nabídka vejce přijde po pár dnech hraní),
-        // pak se krok vynechá a nepočítá (hidden)
-        { id: 'nest', phase: 'tour', owl: 'sova-vitej', mode: 'info', skippable: true, target: '#nest-row', alt: '[data-nest-chip]', title: 'Hnízdo', text: 'Tady se staráš o sovičku z vejce. Stačí jedna krátká návštěva denně.', wait: 'Chvilku', waitLong: TOUR_WAIT },
-        { id: 'play', phase: 'tour', owl: 'sova-vitej', mode: 'info', target: '[data-nav="hrat"]', title: 'Hrát', text: 'Volná hra podle chuti: Mix, 16 témat, Bleskovka, Přežití a Učení.', wait: 'Chvilku', waitLong: TOUR_WAIT },
-        { id: 'multi', phase: 'tour', owl: 'sova-vyzva', mode: 'info', target: '[data-nav="souperi"]', title: 'Soupeři', text: 'Výzvy s kamarády, turnaje, Dobývání a skupiny. Chce to přihlášení přes Google.', wait: TOUR_WAIT, waitLong: TOUR_WAIT, skippable: true },
-        { id: 'progress', phase: 'tour', owl: 'sova-vitej', mode: 'info', target: '[data-nav="postup"]', title: 'Postup', text: 'Tvoje úroveň, odznaky, sezóna a cíle týdne.', wait: 'Chvilku', waitLong: TOUR_WAIT },
-        { id: 'settings', phase: 'tour', owl: 'sova-vitej', mode: 'info', target: '[data-nav="ja"]', title: 'Já', text: 'Tady oblékneš Mudrlanta, nastavíš hru a přihlásíš se.', wait: 'Chvilku', waitLong: TOUR_WAIT },
-        { id: 'try', phase: 'try', owl: 'sova-vitej', mode: 'tap', target: '#daily-card', alt: '#dnes-all', hit: '#daily-card, #dnes-all', title: 'Teď si to zkusíme doopravdy', text: 'Klepni na Dnešní otázky a pak na Hrát vše. Otázka je skutečná, získané XP se ti započítají.', wait: 'Chvilku', waitLong: 'Vrať se na záložku Dnes, klepni na Dnešní otázky a pak na Hrát vše, nebo tento krok přeskoč.' },
-        { id: 'hint', phase: 'try', owl: 'sova-premysleni', mode: 'tap', soft: true, softLabel: 'Bez nápovědy', skippable: true, target: '[data-action="hint"]', title: 'Nápověda', text: 'Nevíš si rady? Klepni na nápovědu. Čím víc nápověd použiješ, tím méně bodů za správnou odpověď dostaneš.', wait: 'Načítám otázku', waitLong: QUESTION_LOST },
-        { id: 'choice', phase: 'try', owl: 'sova-premysleni', mode: 'tap', skippable: true, target: '[data-action="choice"], #answer-form', area: 'parent', hit: '[data-action="choice"], #answer-form button[type="submit"]', title: 'Tvoje odpověď', text: 'Vyber jednu z možností, nebo odpověď napiš. Je to skutečná otázka, získané XP se ti započítají.', wait: 'Načítám otázku', waitLong: QUESTION_LOST },
-        { id: 'result', phase: 'try', owl: 'sova-radost', mode: 'info', target: '[data-verdict]', title: 'Výsledek', text: 'Tady vidíš, jak to dopadlo a kolik XP ti to přineslo. Z XP roste tvoje úroveň a za výkony dostaneš odznaky.', wait: 'Chvilku', waitLong: 'Výsledek se neukázal. Odpověz na otázku, nebo tento krok přeskoč.' },
-        { id: 'menu', phase: 'try', owl: 'sova-vitej', mode: 'tap', target: '[data-action="daily-home"], [data-action="next"]', area: 'parent', hit: '[data-action="daily-home"], [data-action="next"]', title: 'Dál', text: 'Tlačítko Menu tě vrátí na záložku Dnes, tlačítko vedle něj otevře další dnešní otázku. Klepnutím na kterékoli z nich tutoriál skončí.', wait: 'Chvilku', waitLong: 'Tlačítko se neukázalo. Vrať se na záložku Dnes, nebo tento krok přeskoč.' }
+        { id: 'hello', part: 'start', mode: 'card', tab: 'dnes', owl: 'sova-vitej', title: 'Ahoj, jsem Mudrlant!', text: 'Zahraj si první otázku. Hned po ní dostaneš dárek.', next: 'Hrát', skip: 'Přeskočit' },
+        { id: 'hint', part: 'try', mode: 'tap', owl: 'sova-premysleni', skippable: true, target: ['[data-action="hint"]'], title: 'Nápověda', text: 'Když nevíš, klepni na Nápovědu. Každá ti ubere bod.', next: 'Vím to', wait: 'Načítám otázku', waitLong: QUESTION_LOST },
+        { id: 'choice', part: 'try', mode: 'tap', bare: true, owl: 'sova-premysleni', skippable: true, target: ['[data-action="choice"], #answer-form'], area: 'parent', hit: '[data-action="choice"], #answer-form button[type="submit"]', title: 'Odpověď', text: 'Klepni na odpověď, která je podle tebe správná.', typed: 'Napiš odpověď a potvrď ji.', wait: 'Načítám otázku', waitLong: QUESTION_LOST },
+        { id: 'result', part: 'try', mode: 'info', owl: 'sova-radost', target: ['[data-verdict]'], title: 'Výsledek', text: 'Tady vidíš, jak to dopadlo a kolik XP dostáváš.', next: 'Dál', wait: 'Načítám výsledek', waitLong: 'Výsledek se neukázal. Odpověz na otázku, nebo tento krok přeskoč.' },
+        { id: 'egg', part: 'start', mode: 'quiet', tab: 'dnes' },
+        { id: 'offer', part: 'start', mode: 'card', tab: 'dnes', owl: 'sova-vitej', title: 'Ukázat ti celou hru?', text: 'Krátká prohlídka ti ukáže, kde co najdeš.', next: 'Ukázat', skip: 'Teď ne' },
+        { id: 'badge', part: 'tour', mode: 'info', tab: 'dnes', owl: 'sova-vitej', target: ['#status-badge'], title: 'Úroveň a XP', text: 'Za hraní dostáváš XP a postupuješ na vyšší úroveň. Klepnutím na sovu otevřeš zajímavost dne.' },
+        { id: 'streak', part: 'tour', mode: 'info', tab: 'dnes', owl: 'sova-vitej', skippable: true, target: ['#streak-chip'], title: 'Série a ochrana', text: 'Plamínek počítá, kolik dní v řadě hraješ Kvíz dne nebo Dnešní otázky. Štít zachrání sérii, když den vynecháš.' },
+        { id: 'quiz', part: 'tour', mode: 'info', tab: 'dnes', owl: 'sova-vitej', skippable: true, target: ['#home-specials'], title: 'Soutěž dne', text: 'Tyhle hry mají všichni hráči stejné. Boss týdne se mění každé pondělí, ostatní každý den.' },
+        { id: 'games', part: 'tour', mode: 'info', tab: 'dnes', owl: 'sova-vitej', target: ['#dnes-hry', '#dnes-all'], title: 'Hry dne', text: 'Krátké hry, každý den nové. Pod tlačítkem Všechny hry najdeš i ty dohrané a hry z minulých dnů.' },
+        { id: 'nest', part: 'tour', mode: 'info', tab: 'dnes', owl: 'sova-vitej', skippable: true, target: ['#nest-row'], alt: '[data-nest-chip]', title: 'Hnízdo', text: 'Odtud se dostaneš ke svému vejci a tvorům. Starej se o ně, stačí jedna krátká návštěva denně.' },
+        { id: 'play', part: 'tour', mode: 'info', tab: 'hrat', bare: true, owl: 'sova-vitej', target: ['[data-nav="hrat"]'], title: 'Záložka Hrát', text: 'Tady hraješ, kolik chceš: mix všech témat, jedno téma, nebo některý z režimů pod nimi.' },
+        { id: 'multi', part: 'tour', mode: 'info', tab: 'souperi', bare: true, owl: 'sova-vyzva', skippable: true, target: ['[data-nav="souperi"]'], title: 'Záložka Soupeři', text: 'Karetní duel s boty si zahraješ hned. Hry proti jiným hráčům se otevřou, když se přihlásíš přes Google.', signed: 'Tady hraješ proti ostatním: Výzvy, Dobývání, Turnaje a Karetní duel. Duel a Dobývání jdou hrát i s boty.' },
+        { id: 'progress', part: 'tour', mode: 'info', tab: 'postup', bare: true, owl: 'sova-vitej', target: ['[data-nav="postup"]'], title: 'Záložka Postup', text: 'Tady najdeš svou úroveň, odznaky a sbírky. Za cíle týdne a stupně sezóny dostáváš odměny.' },
+        { id: 'me', part: 'tour', mode: 'info', tab: 'ja', bare: true, owl: 'sova-vitej', target: ['[data-nav="ja"]'], title: 'Záložka Já', text: 'Přihlas se tady, jinak se postup uloží jen v tomhle zařízení. Najdeš tu i nastavení hry a oblékání Mudrlanta.', signed: 'Tady upravíš svůj profil, oblékneš Mudrlanta a změníš nastavení hry.' },
+        { id: 'end', part: 'tour', mode: 'tap', tab: 'dnes', owl: 'sova-radost', target: ['#home-specials [data-special-tile]'], alt: '#dnes-all', title: 'To je všechno', text: 'Začni třeba zvýrazněnou hrou. Tutoriál najdeš kdykoli na záložce Já úplně dole.', next: 'Hotovo' }
     ];
-    const TRY_INDEX = STEPS.findIndex(step => step.id === 'try');
+    const BY_ID = Object.fromEntries(STEPS.map(step => [step.id, step]));
+    const idsOf = (part) => STEPS.filter(step => step.part === part).map(step => step.id);
+    // Průchody: first = nováček (otázka, vejce, nabídka prohlídky, prohlídka), full = tlačítko Tutoriál (jen prohlídka), question = otázka
+    // na zkoušku z konce prohlídky
+    const FLOWS = {
+        first: ['hello', ...idsOf('try'), 'egg', 'offer', ...idsOf('tour')],
+        full: idsOf('tour'),
+        question: idsOf('try')
+    };
+    const flowSteps = (flow) => (FLOWS[flow] || FLOWS.first).map(id => BY_ID[id]);
 
-    // Uložený stav: {how:'running', step:n} = běží, {how:'done'|'skipped'} = hotovo. Úložiště může chybět nebo házet výjimky
+    // Uložený stav: {how:'running', v:2, flow, at: id kroku, off: [vynechané kroky prohlídky]} = běží, {how:'done'|'skipped'} = hotovo.
+    // Běžící tutoriál ze starší verze (číslo kroku) pokračuje nabídkou prohlídky, nebo od začátku, když hráč ještě nehrál.
+    // Úložiště může chybět nebo házet výjimky
     const read = (storage) => {
         try { return storage ? storage.getItem(KEY) : null; } catch (e) { return null; }
+    };
+    const hasPlayed = (storage) => {
+        try { return PLAYED_KEYS.some(key => storage && storage.getItem(key)); } catch (e) { return false; }
     };
     const parse = (storage) => {
         const raw = read(storage);
@@ -58,25 +72,21 @@
         let value = null;
         try { value = JSON.parse(raw); } catch (e) { /* starý či cizí zápis: bráno jako hotovo */ }
         if (value && value.how === 'running') {
-            const step = Number.isInteger(value.step) ? Math.min(Math.max(value.step, 0), STEPS.length - 1) : 0;
-            return { how: 'running', step, noFact: value.noFact === true };
+            const flow = FLOWS[value.flow] ? value.flow : 'first';
+            const at = value.v === 2 && FLOWS[flow].includes(value.at) ? value.at : hasPlayed(storage) ? 'offer' : 'hello';
+            const known = FLOWS[flow].includes(at);
+            return { how: 'running', flow: known ? flow : 'first', at, off: Array.isArray(value.off) ? value.off.filter(id => BY_ID[id] && BY_ID[id].skippable) : [] };
         }
         return { how: value && value.how === 'skipped' ? 'skipped' : 'done' };
     };
     const isRunning = (storage) => { const saved = parse(storage); return Boolean(saved) && saved.how === 'running'; };
     const isDone = (storage) => { const saved = parse(storage); return Boolean(saved) && saved.how !== 'running'; };
-    const hasPlayed = (storage) => {
-        try { return PLAYED_KEYS.some(key => storage && storage.getItem(key)); } catch (e) { return false; }
-    };
     // Běžící tutoriál pokračuje, i když hráč mezitím hrál; nový se ukáže jen tomu, kdo ještě nehrál
     const shouldStart = (storage) => isRunning(storage) || (!isDone(storage) && !hasPlayed(storage));
-    const resumeStep = (storage) => { const saved = parse(storage); return saved && saved.how === 'running' ? saved.step : 0; };
     const write = (storage, value) => {
         try { if (storage) storage.setItem(KEY, JSON.stringify(value)); } catch (e) { /* bez úložiště se tutoriál ukáže znovu */ }
     };
-    // noFact = žárovka u sovy nebyla, krok s ní se nepočítá (pamatuje se, ať počítadlo po obnovení sedí)
-    const markRunning = (storage, step, noFact) => write(storage, noFact ? { how: 'running', step, noFact: true } : { how: 'running', step });
-    const resumeNoFact = (storage) => { const saved = parse(storage); return Boolean(saved && saved.how === 'running' && saved.noFact); };
+    const markRunning = (storage, { flow, at, off = [] }) => write(storage, { how: 'running', v: 2, flow, at, ...(off.length ? { off } : {}) });
     const markDone = (storage, how) => write(storage, { how: how === 'skipped' ? 'skipped' : 'done' });
     const reset = (storage) => {
         try { if (storage) storage.removeItem(KEY); } catch (e) { /* nic */ }
@@ -95,28 +105,29 @@
         }
         return { state: 'wait', index };
     };
-    // Kolikátý krok z kolika; žárovka (hidden = ['fact']) se nepočítá, když u sovy není
-    const position = (steps, index, hidden = []) => {
-        const active = steps.filter(step => !hidden.includes(step.id));
-        const at = active.indexOf(steps[index]);
-        return { n: at < 0 ? 0 : at + 1, total: active.length };
+    // Kolikátý krok svého dílu z kolika (závěr se nepočítá); off = kroky prohlídky, které tenhle hráč nemá (třeba Hnízdo bez vejce)
+    const position = (id, off = []) => {
+        const step = BY_ID[id];
+        if (!step || step.part === 'start' || id === 'end') return null;
+        const active = idsOf(step.part).filter(other => other !== 'end' && !off.includes(other));
+        const at = active.indexOf(id);
+        return at < 0 ? null : { n: at + 1, total: active.length };
     };
-    // První ukázaný krok se představí (když žárovka není, uvítání nese první krok prohlídky)
-    const textFor = (step, first) => (first && step.intro ? step.intro : step.text);
-    const owlFor = (step, first) => (first && step.id !== 'fact' && step.phase === 'tour' ? 'sova-vitej' : step.owl);
+    const textFor = (step, { signed = false, typed = false } = {}) => (signed && step.signed) || (typed && step.typed) || step.text;
 
-    const api = { KEY, STEPS, TRY_INDEX, WAIT_MS, GRACE_MS, isDone, isRunning, hasPlayed, shouldStart, resumeStep, resumeNoFact, markRunning, markDone, reset, plan, position, textFor, owlFor };
+    const api = { KEY, STEPS, FLOWS, WAIT_MS, GRACE_MS, flowSteps, parse, isDone, isRunning, hasPlayed, shouldStart, markRunning, markDone, reset, plan, position, textFor };
     if (!root || !root.document) return api;
 
     // --- Prohlížeč ---
     const doc = root.document;
-    // Otázka na mapě (Dnešní otázky od 7. 12. 2026) nemá nápovědu ani možnosti: tutoriál se při ní schová jako u okna
-    // a vrátí se u výsledku (kroky Nápověda a Tvoje odpověď se vynechají). Hrát vše ji v tutoriálu přeskakuje (app.js nextDailyTopic)
-    const EXTERNAL = '#fact-overlay, #settings-overlay, #dialog-overlay, #photo-zoom, #place-info, #play-chooser, [data-map-question]';
-    // Kroky při zkoušení otázky: hráč musí otázku číst, proto je bublina menší (bez sovy), pozadí světlejší a bublina radši pod otázkou
-    const READ_IDS = ['hint', 'choice'];
-    const SHORT = { hint: 'Nevíš? Klepni na nápovědu.', choice: 'Vyber odpověď, nebo ji napiš. XP se počítají.' };
+    // Přes co se tutoriál neukazuje: otevřené okno, oslava, průvodce Hnízdem a otázka na mapě (nemá nápovědu ani možnosti, tutoriál
+    // se vrátí u výsledku; první otázku proto app.js vybírá bez mapy, nextDailyTopic)
+    const EXTERNAL = '#fact-overlay, #settings-overlay, #dialog-overlay, #photo-zoom, #place-info, #play-chooser, #celebration, #account-welcome, #nest-pruvodce, [data-map-question], body > [aria-modal="true"]';
     const PANEL = 'pointer-events-auto fixed bg-slate-900/70 dark:bg-black/75';
+    // Napojení na aplikaci (app.js setup): tab() = zobrazená záložka ('' mimo hlavní obrazovky), goTab(id), play() spustí dnešní otázku
+    // a vrátí, jestli to šlo, canPlay(), answered() = hráč už odpověděl aspoň na jednu otázku, egg() vrátí na Dnes a nabídne první vejce,
+    // signed(), toast(text), hush() schová právě ukázané oznámení (leželo by přes zvýrazněnou hlavičku)
+    let app = { tab: () => (doc.querySelector(HOME) ? 'dnes' : ''), goTab() {}, play: () => false, canPlay: () => false, answered: () => hasPlayed(root.localStorage), egg() {}, signed: () => false, toast() {}, hush() {} };
     let ui = null;
     let observer = null;
     let state = null;
@@ -129,34 +140,26 @@
         el.style.width = `${Math.max(0, Math.round(width))}px`;
         el.style.height = `${Math.max(0, Math.round(height))}px`;
     };
-    const visible = (el) => {
-        if (!el || !el.isConnected) return false;
-        const box = el.getBoundingClientRect();
-        return box.width > 0 && box.height > 0;
+    const rectOf = (selector, area) => {
+        const el = doc.querySelector(selector);
+        const base = el && area === 'parent' ? el.parentElement : el;
+        if (!base || !base.isConnected) return null;
+        const box = base.getBoundingClientRect();
+        return box.width > 0 && box.height > 0 ? { el: base, left: box.left, top: box.top, right: box.right, bottom: box.bottom } : null;
     };
+    // Rámeček kroku: sjednocení viditelných cílů, jinak náhradní prvek; null = nic z toho není vidět
     const holeOf = (step) => {
-        for (const selector of step.alt ? [step.target, step.alt] : [step.target]) {
-            const el = doc.querySelector(selector);
-            const base = el && step.area === 'parent' ? el.parentElement : el;
-            if (visible(base)) return base;
-        }
-        return null;
+        if (!step.target) return null;
+        const list = step.target.map(selector => rectOf(selector, step.area)).filter(Boolean);
+        if (!list.length && step.alt) { const spare = rectOf(step.alt); if (spare) list.push(spare); }
+        if (!list.length) return null;
+        return { els: list.map(item => item.el), left: Math.min(...list.map(b => b.left)), top: Math.min(...list.map(b => b.top)), right: Math.max(...list.map(b => b.right)), bottom: Math.max(...list.map(b => b.bottom)) };
     };
-    const present = (step) => Boolean(holeOf(step));
+    const present = (step) => (step.mode === 'card' ? app.tab() === step.tab : Boolean(holeOf(step)));
     const external = () => Boolean(doc.querySelector(EXTERNAL));
-    // Krok Soupeři se nepočítá, když záložka není (hra bez Supabase). Rozhoduje nastavení hry, ne to, jestli je lišta
-    // právě vidět: mimo hlavní obrazovky (otázka, výsledek) by jinak počítadlo skočilo z „Krok 7 z 12“ na „Krok 7 z 11“
-    const multiOn = () => {
-        try { return Boolean(root.MudrlantAuth && root.MudrlantAuth.isConfigured() && root.MudrlantSocial); } catch (e) { return false; }
-    };
-    // Krok Hnízdo se nepočítá, když řádek Hnízda na záložce Dnes není (nový hráč). Pamatuje se, jakmile ho tutoriál uviděl,
-    // ať se počítadlo mimo záložku Dnes (otázka, výsledek) nezmění
-    const NEST_ROW = '#nest-row, [data-nest-chip]';
-    const hidden = () => {
-        const multi = multiOn() || Boolean(doc.querySelector('[data-nav="souperi"]'));
-        if (state && !state.nest && doc.querySelector(NEST_ROW)) state.nest = true;
-        return [...(state && state.noFact ? ['fact'] : []), ...(state && state.nest ? [] : ['nest']), ...(multi ? [] : ['multi'])];
-    };
+    const steps = () => flowSteps(state.flow);
+    const current = () => steps()[state.index];
+    const indexOf = (id) => FLOWS[state.flow].indexOf(id);
 
     const build = () => {
         const el = doc.createElement('div');
@@ -169,149 +172,219 @@
                 <div data-tut-ring class="pointer-events-none fixed rounded-2xl ring-4 ring-gold-400 shadow-[0_0_18px_rgba(239,197,92,0.9)] motion-safe:animate-pulse"></div>
             </div>
             <div data-tut-bubble role="dialog" aria-label="Tutoriál" class="pointer-events-auto fixed inset-x-3 mx-auto max-w-sm rounded-3xl bg-white p-3 shadow-2xl ring-2 ring-gold-400 dark:bg-slate-800">
-                <div class="flex items-start gap-2">
+                <div data-tut-body class="flex items-start gap-2">
                     <img data-tut-owl src="icons/topics/sova-vitej.webp" alt="" class="-my-2 h-16 w-16 shrink-0 object-contain drop-shadow-md">
                     <div role="status" aria-live="polite" class="min-w-0 flex-1">
                         <p data-tut-count class="text-[10px] font-black uppercase tracking-widest text-gold-700 dark:text-gold-400"></p>
                         <p data-tut-title class="text-base font-black leading-tight text-slate-800 dark:text-slate-100"></p>
-                        <p data-tut-text class="mt-0.5 text-[13px] leading-snug text-slate-600 dark:text-slate-300"></p>
+                        <p data-tut-text class="mt-0.5 text-[13.5px] font-medium leading-snug text-slate-700 dark:text-slate-200"></p>
                     </div>
                 </div>
                 <div class="mt-2 flex items-center justify-between gap-2">
-                    <button type="button" data-tut-skip class="rounded-xl px-3 py-2.5 text-[13px] font-bold text-slate-500 underline underline-offset-2 active:scale-95 dark:text-slate-400">Přeskočit</button>
-                    <button type="button" data-tut-skipstep class="hidden rounded-xl btn-3d bg-slate-200 px-4 py-2 text-[13px] font-black text-slate-700 active:scale-95 dark:bg-slate-700 dark:text-slate-100">Přeskočit krok</button>
-                    <button type="button" data-tut-next class="hidden rounded-xl btn-3d bg-brand-700 px-4 py-2 text-[13px] font-black text-white active:scale-95">Dál</button>
+                    <button type="button" data-tut-skip class="min-h-[2.75rem] rounded-xl px-3 text-[13px] font-bold text-slate-600 underline underline-offset-2 active:scale-95 dark:text-slate-300">Přeskočit</button>
+                    <button type="button" data-tut-skipstep class="hidden min-h-[2.75rem] rounded-xl btn-3d bg-slate-200 px-4 text-[13px] font-black text-slate-700 active:scale-95 dark:bg-slate-700 dark:text-slate-100">Přeskočit krok</button>
+                    <button type="button" data-tut-next class="hidden min-h-[2.75rem] rounded-xl btn-3d bg-brand-700 px-5 text-[14px] font-black text-white active:scale-95">Dál</button>
                 </div>
             </div>`;
         doc.body.appendChild(el);
         const q = (selector) => el.querySelector(selector);
-        ui = { root: el, panels: [...el.querySelectorAll('[data-tut-panel]')], cover: q('[data-tut-cover]'), ring: q('[data-tut-ring]'), group: q('[data-tut-panels]'), bubble: q('[data-tut-bubble]'), owl: q('[data-tut-owl]'), count: q('[data-tut-count]'), title: q('[data-tut-title]'), text: q('[data-tut-text]'), skip: q('[data-tut-skip]'), skipStep: q('[data-tut-skipstep]'), next: q('[data-tut-next]') };
-        ui.skip.addEventListener('click', () => finish('skipped'));
+        ui = { root: el, panels: [...el.querySelectorAll('[data-tut-panel]')], cover: q('[data-tut-cover]'), ring: q('[data-tut-ring]'), group: q('[data-tut-panels]'), bubble: q('[data-tut-bubble]'), body: q('[data-tut-body]'), owl: q('[data-tut-owl]'), count: q('[data-tut-count]'), title: q('[data-tut-title]'), text: q('[data-tut-text]'), skip: q('[data-tut-skip]'), skipStep: q('[data-tut-skipstep]'), next: q('[data-tut-next]') };
+        ui.skip.addEventListener('click', () => { if (state) skip(); });
         ui.next.addEventListener('click', () => {
             // Rychlé dvojité klepnutí nesmí přeskočit celý další krok
             if (!state || state.painted === null || Date.now() - state.paintedAt < 350) return;
-            advance(state.index);
+            confirm(current());
         });
-        ui.skipStep.addEventListener('click', () => { if (state) advance(state.index); });
+        // Otázka nebo výsledek se nenačetly: zkoušení otázky končí, pokračuje se tím, co je po něm
+        ui.skipStep.addEventListener('click', () => { if (state) afterQuestion(); });
     };
 
     const placeBubble = (box) => {
         const height = root.innerHeight;
         const bubble = ui.bubble;
-        bubble.style.removeProperty('top');
-        bubble.style.removeProperty('bottom');
-        if (!box) { bubble.style.top = '4.75rem'; return; }
+        if (!box) { bubble.style.setProperty('top', '4.75rem'); return; }
         const room = bubble.offsetHeight + 12;
         const below = height - box.bottom;
         const above = box.top;
-        if (below >= room || below >= above) bubble.style.top = `${Math.max(8, Math.min(box.bottom + 10, height - room + 4))}px`;
-        else bubble.style.top = `${Math.max(8, box.top - room + 2)}px`;
+        const top = box.card ? (height - bubble.offsetHeight) / 2 : below >= room || below >= above ? Math.min(box.bottom + 10, height - room + 4) : above - room + 2;
+        bubble.style.setProperty('top', `${Math.max(8, Math.round(top))}px`);
     };
 
-    const counter = (step) => {
-        const { n, total } = position(STEPS, STEPS.indexOf(step), hidden());
-        return `Krok ${n} z ${total}`;
+    // Jednopísmenné předložky a spojky nezůstanou na konci řádku (nezlomitelná mezera)
+    const glue = (text) => String(text).replace(/(?<=^|\s)([vVkKsSzZoOuUaAiI]) /g, '$1\u00a0');
+    const owl = (name) => { const wanted = `icons/topics/${name}.webp`; if (!ui.owl.src.endsWith(wanted)) ui.owl.src = wanted; };
+    const fill = (step, text) => {
+        const place = position(step.id, state.off);
+        const card = step.mode === 'card';
+        ui.count.textContent = place ? `Krok ${place.n} z ${place.total}` : '';
+        ui.count.classList.toggle('hidden', !place);
+        ui.title.textContent = step.title;
+        ui.text.textContent = glue(text);
+        ui.root.dataset.step = step.id;
+        // Karta uprostřed (uvítání, nabídka prohlídky): velká sova nad textem
+        ['flex-col', 'items-center', 'text-center', 'pt-2'].forEach(name => ui.body.classList.toggle(name, card));
+        ui.body.classList.toggle('items-start', !card);
+        ['h-28', 'w-28'].forEach(name => ui.owl.classList.toggle(name, card));
+        ['h-16', 'w-16', '-my-2'].forEach(name => ui.owl.classList.toggle(name, !card));
+        ['text-xl'].forEach(name => ui.title.classList.toggle(name, card));
+        ui.title.classList.toggle('text-base', !card);
     };
 
-    // Čekání na prvek: skupina ztlumení se skryje (hráč může stránku ovládat), bublina říká, na co se čeká
+    // Čekání na otázku nebo výsledek: ztlumení se skryje (hráč může stránku ovládat), bublina říká, na co se čeká
     const paintWaiting = (step) => {
         const long = Date.now() - state.waitSince >= WAIT_MS;
         ui.group.classList.add('hidden');
         ui.next.classList.add('hidden');
+        ui.skip.classList.remove('hidden');
+        ui.skip.textContent = 'Přeskočit';
         ui.skipStep.classList.toggle('hidden', !long);
-        ui.owl.classList.remove('hidden');
-        ui.panels.forEach(panel => { panel.style.opacity = ''; });
-        if (!ui.owl.src.endsWith('sova-premysleni.webp')) ui.owl.src = 'icons/topics/sova-premysleni.webp';
-        ui.count.classList.remove('hidden');
-        ui.count.textContent = counter(step);
-        ui.title.textContent = step.title;
-        ui.text.textContent = long ? step.waitLong || step.wait : step.wait;
+        owl('sova-premysleni');
+        fill(step, long ? step.waitLong : step.wait);
         placeBubble(null);
     };
 
     const paint = (step, hole) => {
-        const first = state.fromStart && state.firstId === step.id;
+        const card = step.mode === 'card';
+        const canTry = step.id === 'end' && state.flow === 'full' && app.canPlay();
         ui.group.classList.remove('hidden');
         ui.skipStep.classList.add('hidden');
-        ui.next.classList.toggle('hidden', !(step.mode === 'info' || step.soft));
-        ui.next.textContent = step.soft && step.mode === 'tap' ? step.softLabel || 'Dál' : 'Dál';
-        const read = READ_IDS.includes(step.id);
-        ui.owl.classList.toggle('hidden', read);
-        ui.panels.forEach(panel => { panel.style.opacity = read ? '0.4' : ''; });
-        const wanted = `icons/topics/${owlFor(step, first)}.webp`;
-        if (!ui.owl.src.endsWith(wanted)) ui.owl.src = wanted;
-        ui.count.textContent = counter(step);
-        ui.title.textContent = step.title;
-        ui.text.textContent = read && SHORT[step.id] ? SHORT[step.id] : textFor(step, first);
-        ui.count.classList.toggle('hidden', read);
-        const rect = hole.getBoundingClientRect();
+        ui.next.classList.toggle('hidden', step.id === 'choice');
+        ui.next.textContent = step.next || 'Dál';
+        // Závěr: vlevo místo Přeskočit nabídka zkusit otázku (jen z tlačítka Tutoriál), jinak nic
+        ui.skip.textContent = canTry ? 'Zkusit otázku' : step.skip || 'Přeskočit';
+        ui.skip.classList.toggle('hidden', step.id === 'end' && !canTry);
+        ui.next.classList.toggle('ml-auto', ui.skip.classList.contains('hidden'));
+        owl(step.owl);
+        fill(step, textFor(step, { signed: app.signed(), typed: Boolean(doc.querySelector('#answer-form')) }));
+        // bare = nic se neztlumí: záložka je celá vidět (klepnout do ní nejde), při odpovídání jde na otázku i sahat
+        ui.panels.forEach(panel => {
+            panel.classList.toggle('opacity-0', Boolean(step.bare));
+            panel.classList.toggle('opacity-40', step.id === 'hint');
+            panel.classList.toggle('pointer-events-auto', step.part !== 'try' || step.id === 'result');
+            panel.classList.toggle('pointer-events-none', step.part === 'try' && step.id !== 'result');
+        });
         const pad = 4;
-        const left = Math.max(0, rect.left - pad);
-        const top = Math.max(0, rect.top - pad);
-        const right = Math.min(root.innerWidth, rect.right + pad);
-        const bottom = Math.min(root.innerHeight, rect.bottom + pad);
+        const width = root.innerWidth;
+        const height = root.innerHeight;
+        const box = card ? { left: 0, top: height, right: width, bottom: height }
+            : { left: Math.max(0, hole.left - pad), top: Math.max(0, hole.top - pad), right: Math.min(width, hole.right + pad), bottom: Math.min(height, hole.bottom + pad) };
         const [up, down, side, other] = ui.panels;
-        setBox(up, 0, 0, root.innerWidth, top);
-        setBox(down, 0, bottom, root.innerWidth, root.innerHeight - bottom);
-        setBox(side, 0, top, left, bottom - top);
-        setBox(other, right, top, root.innerWidth - right, bottom - top);
-        setBox(ui.ring, left, top, right - left, bottom - top);
-        setBox(ui.cover, left, top, right - left, bottom - top);
+        setBox(up, 0, 0, width, box.top);
+        setBox(down, 0, box.bottom, width, height - box.bottom);
+        setBox(side, 0, box.top, box.left, box.bottom - box.top);
+        setBox(other, box.right, box.top, width - box.right, box.bottom - box.top);
+        setBox(ui.ring, box.left, box.top, box.right - box.left, box.bottom - box.top);
+        setBox(ui.cover, box.left, box.top, box.right - box.left, box.bottom - box.top);
+        ui.ring.classList.toggle('hidden', card);
         ui.cover.classList.toggle('hidden', step.mode !== 'info');
-        placeBubble({ top, bottom });
+        placeBubble(card ? { card: true } : box);
     };
 
-    const persist = () => { if (state) markRunning(root.localStorage, state.index, state.noFact); };
+    const persist = () => { if (state) markRunning(root.localStorage, { flow: state.flow, at: current().id, off: state.off }); };
+    const hide = () => { ui.root.classList.add('hidden'); state.painted = null; state.waitSince = 0; };
 
     const layout = () => {
         frame = 0;
         if (!state || !ui) return;
-        if (external()) { ui.root.classList.add('hidden'); return; }
-        let result = plan(STEPS, state.index, present);
-        if (result.state === 'finished') { finish('done'); return; }
-        // Uprostřed zkoušení jsme zase na záložce Dnes (Zpět, nová otázka se nenačetla, zavřený výběr tématu): vrátí se na kartu Dnešní otázky
-        if (result.state === 'wait' && result.index > TRY_INDEX && state.graceUntil <= Date.now() && present(STEPS[TRY_INDEX])) {
-            result = { state: 'show', index: TRY_INDEX };
+        const step = current();
+        const shown = app.tab();
+        const covered = external();
+        if (step.mode === 'quiet') {
+            // Okno s vejcem i Hnízdo jsou za hráčem, je zase na záložce Dnes. Do té doby tutoriál na stránce vůbec není (průvodce Hnízdem
+            // a okna v něm čekají, dokud je na stránce jiná vrstva)
+            if (!covered && shown === 'dnes' && state.graceUntil <= Date.now()) { move(state.index + 1); return; }
+            hide();
+            ui.root.remove();
+            return;
         }
+        if (!ui.root.isConnected) doc.body.appendChild(ui.root);
+        if (covered) { ui.root.classList.add('hidden'); return; }
+        if (step.part !== 'try') {
+            // Uvítání, nabídka a prohlídka: jen na hlavních obrazovkách, záložku kroku si tutoriál otevře sám
+            if (!shown) { hide(); return; }
+            // Uvítání jen tomu, kdo ještě nehrál: na novém zařízení mezitím mohl přijít postup z účtu (tutoriál končí), nebo hráč
+            // zkušební otázku přece jen dohrál (pokračuje vejcem a nabídkou prohlídky)
+            if (step.id === 'hello' && app.answered()) { if (state.tried) afterQuestion(); else finish('done'); return; }
+            if (shown !== step.tab) { app.goTab(step.tab); refresh(); return; }
+            // Co hráč na záložce Dnes nemá (Hnízdo bez vejce, dohraná Soutěž dne), se do kroků prohlídky nepočítá
+            if (step.id === 'badge' && state.painted === null) {
+                state.off = STEPS.filter(item => item.part === 'tour' && item.skippable && !present(item)).map(item => item.id);
+                persist();
+            }
+        } else if (shown && state.graceUntil <= Date.now()) {
+            // Uprostřed zkoušení otázky zase na hlavní obrazovce: kdo odpověděl, jde dál, bez odpovědi se začne znovu od uvítání
+            if (state.flow !== 'first' || app.answered()) afterQuestion();
+            else move(indexOf('hello'));
+            return;
+        }
+        const result = plan(steps(), state.index, present);
         ui.root.classList.remove('hidden');
         if (result.index !== state.index) { state.index = result.index; persist(); }
-        const step = STEPS[state.index];
+        const now = current();
+        if (now !== step && now.part === 'tour' && now.tab !== shown) { refresh(); return; }
         if (result.state === 'wait') {
+            if (now.part !== 'try') { hide(); return; }
             if (state.painted !== null || !state.waitSince) { state.painted = null; state.waitSince = Date.now(); }
             root.clearTimeout(waitTimer);
             const left = WAIT_MS - (Date.now() - state.waitSince);
             if (left > 0) waitTimer = root.setTimeout(refresh, left + 50);
-            paintWaiting(step);
+            paintWaiting(now);
             return;
         }
         root.clearTimeout(waitTimer);
         state.waitSince = 0;
-        if (state.firstId === null) state.firstId = step.id;
-        const hole = holeOf(step);
+        const hole = holeOf(now);
         const fresh = state.painted !== state.index;
         if (fresh) {
             state.painted = state.index;
             state.paintedAt = Date.now();
             state.tapped = -1;
-            if (hole && hole.scrollIntoView) hole.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+            app.hush();
+            const first = hole && hole.els[0];
+            if (first && first.scrollIntoView) first.scrollIntoView({ block: 'nearest', inline: 'nearest' });
         }
-        paint(step, hole);
+        paint(now, hole);
         if (fresh) { root.setTimeout(refresh, 500); root.setTimeout(refresh, 1200); }
         if (fresh) (ui.next.classList.contains('hidden') ? ui.skip : ui.next).focus({ preventScroll: true });
     };
     const refresh = () => { if (state && !frame) frame = root.requestAnimationFrame(layout); };
 
-    // Posun o krok dál (from = krok, ze kterého se jde; opožděné či zdvojené klepnutí tak nic nepřeskočí)
-    const advance = (from) => {
-        if (!state || (from !== undefined && from !== state.index)) return;
-        state.index += 1;
+    const move = (index) => {
+        state.index = index;
         state.painted = null;
         state.waitSince = 0;
         state.graceUntil = Date.now() + GRACE_MS;
-        if (state.index >= STEPS.length) { finish('done'); return; }
+        if (index >= steps().length) { finish('done'); return; }
         persist();
         root.setTimeout(refresh, GRACE_MS + 50);
         refresh();
+    };
+    // Posun o krok dál (from = krok, ze kterého se jde; opožděné či zdvojené klepnutí tak nic nepřeskočí)
+    const advance = (from) => { if (state && from === state.index) move(state.index + 1); };
+    // Tlačítko vpravo: podle kroku spustí otázku, nabídne vejce, nebo jen jde dál
+    const confirm = (step) => {
+        if (step.id === 'hello') { play(); return; }
+        if (step.id === 'result') { afterQuestion(); return; }
+        if (step.id === 'end') { finish('done'); return; }
+        advance(state.index);
+    };
+    // První otázka; když dnes žádná nezbývá, pokračuje se rovnou vejcem a nabídkou prohlídky
+    const play = () => {
+        state.tried = true;
+        move(indexOf('hint'));
+        if (!app.play()) afterQuestion();
+    };
+    const afterQuestion = () => {
+        if (state.flow !== 'first') { finish('done'); return; }
+        move(indexOf('egg'));
+        app.egg();
+    };
+    const skip = () => {
+        const step = current();
+        if (step.id === 'end') { state.flow = 'question'; move(0); if (!app.play()) finish('done'); return; }
+        const tell = step.id !== 'result';
+        finish(step.id === 'offer' || step.part === 'tour' ? 'done' : 'skipped');
+        if (tell) app.toast('Tutoriál najdeš kdykoli na záložce Já úplně dole.');
     };
 
     const finish = (how) => {
@@ -333,28 +406,26 @@
     // Klepnutí na zvýrazněný prvek proběhne normálně (nic nezastavujeme) a po něm se jde na další krok
     const onClick = (event) => {
         if (!state || !ui || ui.root.classList.contains('hidden') || state.painted === null) return;
-        const step = STEPS[state.index];
+        const step = current();
         if (step.mode !== 'tap' || !event.target.closest || ui.root.contains(event.target)) return;
         if (state.tapped === state.index) return;
         const hole = holeOf(step);
-        const hit = event.target.closest(step.hit || step.target);
-        if (!hit || !hole || !hole.contains(hit)) return;
+        const hit = event.target.closest(step.hit || step.target.join(', '));
+        if (!hit || !hole || !hole.els.some(el => el.contains(hit))) return;
         const from = state.index;
         state.tapped = from;
-        root.setTimeout(() => advance(from), 0);
+        root.setTimeout(() => { if (state && step.id === 'end') finish('done'); else advance(from); }, 0);
     };
     const onKey = (event) => {
-        if (event.key !== 'Escape' || !state || external()) return;
+        if (event.key !== 'Escape' || !state || !ui || ui.root.classList.contains('hidden') || external()) return;
         event.stopPropagation();
         finish('skipped');
     };
 
-    const begin = (fromStep) => {
+    const begin = (saved) => {
         if (state || !doc.body) return;
-        const start = fromStep || 0;
-        state = { index: start, painted: null, paintedAt: 0, tapped: -1, firstId: null, fromStart: start === 0, graceUntil: 0, waitSince: 0, noFact: false, nest: Boolean(doc.querySelector(NEST_ROW)) };
-        // Bez žárovky u sovy se krok s ní nepočítá ani nečeká
-        if (start === 0 ? !present(STEPS[0]) : resumeNoFact(root.localStorage)) state.noFact = true;
+        const flow = saved.flow;
+        state = { flow, index: Math.max(0, FLOWS[flow].indexOf(saved.at)), off: saved.off || [], painted: null, paintedAt: 0, tapped: -1, graceUntil: 0, waitSince: 0, tried: saved.at !== 'hello' };
         if (!ui) build();
         persist();
         doc.addEventListener('click', onClick, true);
@@ -370,28 +441,29 @@
         if (content) observer.observe(content, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'disabled'] });
         observer.observe(doc.body, { childList: true });
         const header = doc.getElementById('app-header');
-        if (header) observer.observe(header, { attributes: true, subtree: true, attributeFilter: ['class'] });
+        if (header) observer.observe(header, { attributes: true, childList: true, subtree: true, attributeFilter: ['class'] });
         refresh();
     };
 
+    // Napojení na aplikaci, volá app.js jednou při startu
+    api.setup = (deps) => { app = { ...app, ...deps }; };
     // Spuštění po zobrazení úvodu (nebo po načtení aplikace): běžící tutoriál pokračuje od uloženého kroku, nový se ukáže jen
-    // tomu, kdo ještě nehrál. ready = čekání na žárovku.
-    api.maybeStart = (options = {}) => {
+    // tomu, kdo ještě nehrál
+    api.maybeStart = () => {
         if (state || !shouldStart(root.localStorage)) return;
-        const run = () => {
-            if (state || !shouldStart(root.localStorage)) return;
-            if (isRunning(root.localStorage)) begin(resumeStep(root.localStorage));
-            else if (doc.querySelector('#daily-card')) begin(0);
-        };
-        if (options.ready && options.ready.then) options.ready.then(run, run); else run();
+        const saved = parse(root.localStorage);
+        if (saved) begin(saved);
+        else if (app.tab() === 'dnes') begin({ flow: 'first', at: 'hello' });
     };
-    // Tlačítko v Nastavení: znovu od začátku (musí se zavolat na domovské obrazovce)
+    // Tlačítko Tutoriál (záložka Já, Nastavení): prohlídka celé hry od začátku
     api.restart = () => {
         if (state) finish('skipped');
-        reset(root.localStorage);
-        begin(0);
+        begin({ flow: 'full', at: 'badge' });
     };
     api.isActive = () => Boolean(state);
+    // Má okno či průvodce v Hnízdě počkat? Tutoriál běží (nebo čeká na načtení úvodu) a zrovna nemlčí: nováčka u prvního vejce
+    // Hnízdem provede jeho vlastní průvodce (nest-pruvodce-ui.js)
+    api.isBusy = () => (state ? current().mode !== 'quiet' : isRunning(root.localStorage));
     api.skip = () => finish('skipped');
     return api;
 });
