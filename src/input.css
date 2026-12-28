@@ -8521,6 +8521,31 @@ button.dv-side > b { margin-top: 4px; }
 .dx-result svg { width: 32px; height: 32px; flex: none; padding: 6px; border-radius: 50%; background: #2f8a3a; color: #fff; stroke-width: 3.4; }
 .dx-result[data-dx-result="bad"] svg { background: #b3372a; }
 .dx-strip { position: absolute; z-index: 27; top: calc(max(4px, env(safe-area-inset-top)) + var(--du-h) * 0.118 - 4px); left: 50%; width: max-content; max-width: calc(100% - 20px); transform: translateX(-50%); padding: 4px 12px 5px; border-radius: 99px; background: #7a2a10; box-shadow: 0 0 0 1.5px #2c0d08; color: #ffe9d6; font-size: 12.5px; font-weight: 800; line-height: 1.2; text-align: center; }
+/* Pauza (oddíl 98.32, duel-pauza-ui.js). Lístek s návrhem leží na jménu soupeře: hrdina, křížek ani pole pod ním nejsou, takže se dá hrát dál */
+.dpz-listek { position: absolute; z-index: 28; top: max(5px, env(safe-area-inset-top)); right: 56px; left: 114px; display: flex; min-height: calc(var(--du-h) * 0.118 - 6px); flex-direction: column; align-items: stretch; justify-content: center; gap: 5px; padding: 5px 8px 7px; border-radius: 14px; background: #fdf2d8; box-shadow: 0 0 0 2px #3c121c, 0 0 0 4px #ffd66e, 0 6px 16px rgb(10 6 2 / 0.55); color: #3c121c; font-size: 13px; font-weight: 700; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
+.dpz-listek[hidden], .dpz-okno[hidden] { display: none; }
+.dpz-listek b { font-weight: 900; }
+.dpz-volba { display: flex; align-items: center; gap: 7px; }
+.dpz-volba button { min-width: 0; min-height: 36px; flex: 1; padding: 0 4px 2px; border-radius: 11px; font-size: 15px; font-weight: 900; line-height: 1; }
+.dpz-ano { background: linear-gradient(#ffd97a, #d8901d); box-shadow: inset 0 0 0 1.5px #fff0c0, 0 0 0 1.5px #3c121c; color: #3c121c; }
+.dpz-ne { background: linear-gradient(#fffaf0, #ecd9ad); box-shadow: inset 0 0 0 1.5px #fff, 0 0 0 1.5px #6b3a22; color: #3c121c; }
+.dpz-volba button:active { transform: translateY(1px); }
+.dpz-sec { width: 34px; flex: none; font-size: 14px; font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* Obrazovka pauzy zakryje celou plochu i ruku. Křížek (35) a okna (40) zůstávají nad ní */
+.dpz-okno { position: absolute; z-index: 34; inset: 0; display: flex; align-items: center; justify-content: center; padding: 56px 12px 12px; background: radial-gradient(circle at 50% 38%, #3d5230, #1d2b1a 62%, #121c10); }
+.dpz-box { align-items: center; }
+.dpz-box .dv-go { width: 100%; }
+.dpz-sova { width: 86px; height: 86px; margin: -58px 0 -6px; object-fit: contain; filter: drop-shadow(0 4px 6px rgb(10 6 2 / 0.45)); }
+.dpz-cas { display: flex; min-width: 132px; min-height: 54px; align-items: center; justify-content: center; padding: 0 20px; border-radius: 18px; background: #3c121c; box-shadow: inset 0 0 0 2.5px #ffd66e; color: #fff; font-size: 34px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+.dpz-kdo { display: flex; width: 100%; flex-direction: column; gap: 6px; }
+.dpz-kdo p { display: flex; min-height: 46px; align-items: center; gap: 10px; padding: 4px 11px 5px 6px; border-radius: 14px; background: rgb(60 18 28 / 0.09); font-size: 14px; line-height: 1.18; text-align: left; }
+.dpz-kdo b { min-width: 0; flex: 1; font-weight: 800; overflow-wrap: anywhere; }
+.dpz-kdo p[data-chce="1"] { background: #d8efc4; box-shadow: inset 0 0 0 2px #4f8a2a; color: #234410; }
+.dpz-ja { display: flex; width: 36px; height: 36px; flex: none; align-items: center; justify-content: center; border-radius: 50%; background: #3c121c; color: #fff; font-size: 14px; font-weight: 900; }
+.dpz-start { display: flex; flex-direction: column; align-items: center; gap: 8px; color: #fdf2d8; font-size: 21px; font-weight: 900; text-align: center; }
+.dpz-start b { font-size: 104px; line-height: 1; font-variant-numeric: tabular-nums; text-shadow: 0 4px 14px rgb(10 6 2 / 0.6); }
+.dpz-navrh span { display: flex; min-width: 0; flex-direction: column; line-height: 1.12; }
+.dpz-navrh small { font-size: 12.5px; font-weight: 700; }
 /* Čas na karty sedí na spodní hraně tlačítka Konec tahu: vlastní zlatý, soupeřův modrý */
 .dx-chip { position: absolute; z-index: 2; right: 26px; bottom: 0; display: flex; width: 56px; height: 21px; align-items: center; justify-content: center; border-radius: 99px; background: #3c121c; box-shadow: inset 0 0 0 2px #ffd66e; color: #fff; font-size: 14px; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1; pointer-events: none; }
 .dx-chip-foe { background: #26305a; box-shadow: inset 0 0 0 2px #8fa5ea; }
@@ -8622,6 +8647,7 @@ header:has(.dx-mich-stitek[data-nove="1"]) #status-badge { display: none; }
     .dx-dots i:nth-child(2) { animation-delay: 0.15s; }
     .dx-dots i:nth-child(3) { animation-delay: 0.3s; }
     .dx { animation: dx-in 0.2s ease-out; }
+    .dpz-listek { animation: dx-in 0.2s ease-out; }
     .dx-again-on { animation: dx-again 1.1s ease-in-out infinite alternate; }
 }
 @keyframes dx-again { from { filter: none; } to { filter: brightness(1.12) drop-shadow(0 0 9px rgb(255 205 90 / 0.9)); } }
@@ -8631,6 +8657,10 @@ header:has(.dx-mich-stitek[data-nove="1"]) #status-badge { display: none; }
     .dx-name small { color: #e0bf8d; }
     .dx-pair { background-image: url(icons/duel/plocha-noc.webp); }
     .dx-photo-big { background-color: rgb(255 240 200 / 0.08); }
+    .dpz-listek { background: #33271f; box-shadow: 0 0 0 2px #170a06, 0 0 0 4px #e0b14c, 0 6px 16px rgb(10 6 2 / 0.6); color: #fbeed2; }
+    .dpz-ne { background: linear-gradient(#5a4434, #453227); box-shadow: inset 0 0 0 1.5px rgb(255 240 200 / 0.3), 0 0 0 1.5px #170a06; color: #fbeed2; }
+    .dpz-kdo p { background: rgb(255 240 200 / 0.08); }
+    .dpz-kdo p[data-chce="1"] { background: #2f4a20; box-shadow: inset 0 0 0 2px #86c257; color: #e6f7d5; }
     .dx-again:disabled { background: linear-gradient(#4a382c, #3a2b22); box-shadow: inset 0 0 0 2px rgb(255 240 200 / 0.2), 0 0 0 2px #170a06; color: #d8c29c; }
 }
 

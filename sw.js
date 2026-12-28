@@ -46,7 +46,7 @@ const DUEL = ['icons/duel/dlazdice.webp',
     'duel-zaznam-ui.js', 'duel-efekty-ui.js', 'duel-pohyb-ui.js', 'duel-tahani-ui.js', 'duel-nahled-ui.js', 'duel-otazka-ui.js', 'duel-navod-ui.js',
     'duel-lekce.js', 'duel-lekce-ui.js', 'duel-sestava-ui.js', 'duel-vejce-ui.js', 'duel-losovani.js', 'duel-vyber-ui.js', 'duel-predem.js', 'duel-ui.js',
     // Hra proti lidem (LIDE v duel-nacteni.js), od 25. 12. 2026 ji smí hrát každý přihlášený
-    'duel-verze.js', 'duel-server.js', 'duel-lide.js', 'duel-lide-hra-ui.js', 'duel-lide-odveta-ui.js', 'duel-lide-michani.js', 'duel-lide-michani-ui.js',
+    'duel-verze.js', 'duel-server.js', 'duel-lide.js', 'duel-pauza-ui.js', 'duel-lide-hra-ui.js', 'duel-lide-odveta-ui.js', 'duel-lide-michani.js', 'duel-lide-michani-ui.js',
     'duel-hledani.js', 'duel-hledani-ui.js', 'duel-lide-ui.js'];
 // Řetězovka: předem sestavené řetězy jsou po měsících v data/retezovka/ (chain-hotove.js, od 30. 12. 2026 do 31. 12. 2031). Do mezipaměti jde
 // tento a příští měsíc, ostatní se stáhnou, až když jsou potřeba (archiv, cvičná řetězovka)
