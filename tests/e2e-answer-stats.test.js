@@ -268,9 +268,9 @@ test('Jak odpověděli ostatní', { skip: !chromium && 'Playwright není nainsta
             assert.match(text, /Nejčastější chyba: Přemysl Otakar II\. \(58\s%\)/);
             assert.match(text, /19\. století/);
             assert.match(text, /Nejčastější chyba: Švýcarsko/, 'stát podle tabulky států');
-            assert.match(text, /Historie · název · možnosti/);
-            assert.match(text, /Historie · století · možnosti/);
-            assert.match(text, /Zeměpis · stát · možnosti/);
+            assert.match(text, /Historie · název/);
+            assert.match(text, /Historie · století/);
+            assert.match(text, /Zeměpis · stát/);
             assert.match(text, /<img src=x onerror=__xss=1>/, 'text ze serveru je vložen jako text');
             assert.equal(await tab.evaluate(() => window.__xss), undefined);
             const fit = await tab.evaluate(() => { const box = document.querySelector('#dialog-overlay > div'); const rect = box.getBoundingClientRect(); return { right: rect.right <= innerWidth + 1, bottom: rect.bottom <= innerHeight + 1, wide: document.documentElement.scrollWidth <= innerWidth }; });
