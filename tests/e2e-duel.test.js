@@ -54,8 +54,14 @@ test('Karetní duel: ostatní hráči dlaždici nevidí, neotevřou ji a nic z h
 test('Karetní duel: od dlaždice přes balíček celá hra proti botovi až do konce', { skip }, async (t) => {
     const browser = await launch();
     t.after(() => browser.close());
-    const { context, tab, problems } = await P.open(browser, { tempo: 0.01 });
+    const { context, tab, problems, requests } = await P.open(browser, { tempo: 0.01 });
     await P.openDuel(tab);
+    // Zvuky ze souborů (oddíl 96) se stáhnou s otevřením duelu a prohlížeč je opravdu rozbalí a hraje (počítá se níž po konci hry)
+    await tab.evaluate(() => {
+        window.__zvuku = 0;
+        const { start } = AudioBufferSourceNode.prototype;
+        AudioBufferSourceNode.prototype.start = function (...args) { if (this.buffer && this.buffer.duration > 0.2) window.__zvuku += 1; return start.apply(this, args); };
+    });
     assert.equal(await tab.$$eval('[data-duel-act="foe"]', list => list.length), 9);
     await tab.click('[data-duel-act="foe"][data-id="oriska"]');
     // Balíček je rovnou hotový a hrát jde hned. Žádné prázdné místo ani jiná volba, jen jedno výrazné tlačítko
@@ -113,6 +119,8 @@ test('Karetní duel: od dlaždice přes balíček celá hra proti botovi až do 
         await tab.waitForFunction((was) => { const s = JSON.parse(localStorage.getItem('mudrlant.duel')); return !s.game || JSON.stringify(s.game.st) !== was; }, before, { timeout: 20000 });
     }
     assert.ok(await tab.$('[data-duel-result]'), 'hra dojde do konce');
+    assert.deepEqual([...new Set(requests.filter(p => p.endsWith('.mp3')))].length, Object.keys(require('../zvuky.js').FILES).length, 'stáhly se všechny zvuky duelu');
+    assert.ok(await tab.evaluate(() => window.__zvuku) >= 5, 'během hry zní zvuky ze souborů');
     assert.ok(turns >= 3, `aspoň tři tahy (${turns})`);
     const done = await P.saved(tab);
     assert.equal(done.game, null, 'dohraná hra se neukládá');
