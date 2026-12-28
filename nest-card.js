@@ -459,7 +459,7 @@
         text(ctx, 'MUDRLANTOVA SBÍRKA HNÍZDA', 270, 46, { family: fam('courier', 'mono'), weight: 400, size: 22, color: INK2, spacing: 3.5 }, 'center');
         ctx.strokeStyle = 'rgba(107,79,53,.5)'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 5]); ctx.beginPath(); ctx.moveTo(26, 62); ctx.lineTo(514, 62); ctx.stroke(); ctx.setLineDash([]);
         const rows = [
-            ['Jméno', d.name], ['Druh', d.species], ['Vzácnost', t.tier], d.sign ? ['Znamení', d.sign.name] : ['Peří', d.color && d.color.id !== 'puvodni' ? d.color.name.toLowerCase() : 'přirozené'],
+            ['Jméno', d.name], ['Druh', d.species], ['Vzácnost', t.tier], d.sign ? ['Znamení', d.sign.name] : ['Barva', d.color && d.color.id !== 'puvodni' ? d.color.name.toLowerCase() : 'přirozená'],
             [t.hatchedWord, t.date], ['Povaha', d.personality || 'zatím tajemství'], ['Oblíbené', d.favs.length ? d.favs.join(', ') : 'zatím tajemství'], ['Inv. č.', d.serial]
         ];
         rows.forEach(([label, value], i) => {

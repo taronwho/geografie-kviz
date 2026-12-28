@@ -6,6 +6,8 @@
 import fs from 'node:fs';
 
 const DAY = '2026-12-28';
+// Pozdější opravy mají vlastní den (day u opravy), vždy pár dní po nasazení, ať mají ten den všichni stejná data
+const DAY_2027 = '2027-01-01';
 const NO_QUESTION = { nq: 1 };
 // Hmotnost vejce, mláděte nebo gramy místo kilogramů: bez údaje je to lepší než „Hmotnost: až 7,3 g“ u žluvy
 const WRONG_MASS = `Q35694 Q25311 Q29995 Q44299 Q122069 Q46212 Q26423 Q159857 Q190516 Q185385 Q192029 Q147267 Q599672 Q468500 Q214633 Q131907 Q242419 Q504488
@@ -56,6 +58,13 @@ const FIXES = {
 // Zvířata, která zná skoro každý, a přesto byla mezi méně známými
 for (const q of ['Q245305', 'Q270098', 'Q307157', 'Q752691', 'Q203033', 'Q649549', 'Q262307', 'Q368495', 'Q3699044', 'Q379732', 'Q26913', 'Q220271', 'Q752436', 'Q193182', 'Q180035'])
     FIXES.biologie[q] = { ...(FIXES.biologie[q] || {}), known: true };
+// Brachiosaurus: 22 m a 46,9 t (Natural History Museum, Dino Directory; Wikipedia 18 až 22 m a 28,3 až 46,9 t, ověřeno 27. 12. 2026).
+// Dřívějších 30 m a 58 t je horní odhad, 58 t jen jedna studie s velkou nejistotou
+FIXES.biologie.Q14397 = { f: { len: 22, mass: 46900 }, day: DAY_2027 };
+// Diplodocus 26 m a 15 t, Argentinosaurus 35 m a 70 t (Natural History Museum, Dino Directory; Wikipedie 24 až 26 m a 12 až 14,8 t, 30 až 35 m a 65 až 80 t, ověřeno 28. 12. 2026).
+// Dřívějších 113 t u diplodoka byl omyl ve zdrojových datech
+FIXES.biologie.Q14330 = { f: { len: 26, mass: 15000 }, day: DAY_2027 };
+FIXES.biologie.Q130859 = { f: { mass: 70000 }, day: DAY_2027 };
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const patch = (target, changes) => {
@@ -72,8 +81,7 @@ for (const [topic, items] of Object.entries(FIXES)) {
         const fix = items[item.q] === 'KNOWN' ? { known: true } : items[item.q];
         if (!fix) return item;
         found.add(item.q);
-        const { f, known, od, ...own } = fix;
-        const day = od || DAY;
+        const { f, known, od, day = od || DAY, ...own } = fix;
         let next = patch(item, own);
         if (f) next.f = patch(item.f || {}, f);
         const old = {};

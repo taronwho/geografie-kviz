@@ -52,6 +52,9 @@
     // { id, title, alt = co je na obrázku (čtečka), art(info) → HTML, lines = věty pod obrázkem, scroll = seznam se smí posouvat }
     const mine = K.SPECIES[MINE];
     const prey = K.SPECIES[PREY];
+    // Na stránce Kdo je na koho silnější je na jméno skupiny málo místa: stejná slova v pořadí, které se vejde na dva řádky (ne na tři)
+    const GROUP_NAMES = { plaz: 'Plazi, ryby a obojživelníci' };
+    const groupName = (g) => GROUP_NAMES[g] || K.GROUPS[g].name;
     const PAGES = [
         {
             id: 'cil', title: 'Jak vyhraješ',
@@ -119,7 +122,7 @@
         },
         {
             id: 'skupiny', title: 'Kdo je na koho silnější', alt: '',
-            art: () => `<ul class="nv-groups">${Object.keys(K.GROUPS).map(g => `<li><span>${Karta.medal(g)}<b>${esc(K.GROUPS[g].name)}</b></span><i data-lucide="arrow-right"></i><span>${K.GROUPS[g].prey.map(p => `${Karta.medal(p)}<b>${esc(K.GROUPS[p].name)}</b>`).join('')}</span></li>`).join('')}</ul>`,
+            art: () => `<ul class="nv-groups">${Object.keys(K.GROUPS).map(g => `<li><span>${Karta.medal(g)}<b>${esc(groupName(g))}</b></span><i data-lucide="arrow-right"></i><span>${K.GROUPS[g].prey.map(p => `${Karta.medal(p)}<b>${esc(groupName(p))}</b>`).join('')}</span></li>`).join('')}</ul>`,
             lines: ['Když tvor zaútočí na tvora ze skupiny za šipkou, ubere mu o 1 výdrž víc.', 'Platí to jen při útoku. Terč na kartě znamená, že druh má ještě jednu výhodu navíc.']
         },
         {

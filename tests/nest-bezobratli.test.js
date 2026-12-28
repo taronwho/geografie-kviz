@@ -26,7 +26,7 @@ const surprise = (sp) => adult(sp, { got: before(40), hatched: before(33), adult
 
 test('devět bezobratlých je vzácných: vlastní příznak, fáze a texty tvora, ne sovy', () => {
     assert.equal(FROM, '2026-12-24');
-    assert.deepEqual(Nest.SPECIES_IDS.filter(Nest.isBugSp).sort(), [...BUGS, 'chobotnice'].sort());
+    assert.deepEqual(Nest.SPECIES_IDS.filter(Nest.isBugSp).sort(), [...BUGS, 'chobotnice', 'krevetka'].sort());
     for (const sp of BUGS) {
         const info = Nest.SPECIES[sp];
         assert.equal(info.tier, 'vzacne', sp);
@@ -58,7 +58,8 @@ test('starší vejce už nikde nepadá, vzácné losy bezobratlé berou a šance
     for (let i = 0; i < 4000; i++) picks.add(Nest.superPick(make(), 'hrac', `k${i}`));
     for (const id of old) assert.ok(!picks.has(id), id);
     assert.equal(picks.size, Nest.LIVE_SUPER.filter(id => !Nest.EGG_SHAPES[id].season).length);
-    for (const legend of [false, true]) assert.ok(!Nest.packPool('super', legend).some(Nest.isBugSp));
+    // Krevetka (28. 12. 2026) je super vzácná od začátku, přesunutí bezobratlí mezi super vzácnými nejsou
+    for (const legend of [false, true]) assert.deepEqual(Nest.packPool('super', legend).filter(Nest.isBugSp), legend ? [] : ['krevetka']);
     for (const sp of BUGS) assert.ok(Nest.packPool('vzacne').includes(sp), sp);
     // Vzácné vejce: druh se losuje rovnoměrně mezi vzácnými, bezobratlý má podíl jako ostatní
     const n = 12000;
@@ -296,8 +297,8 @@ test('výměny a dárky od Mudrlanta: karta bezobratlého má u nového majitele
         const r = Nest.packMarketIn(make({}, { seed: `b${i}` }), { id: ID(8), ...Nest.packBuild(Nest.PACK_TYPES[0]), created_at: `${before(1)}T10:00:00Z` }, DAY);
         assert.ok(r.ok, r.reason);
         const p = r.state.bal[r.pack];
-        const n = p.c.findIndex(Nest.isBugSp);
-        assert.equal(p.b, n >= 0 ? 1 : undefined);
+        const n = p.c.findIndex(sp => Nest.isBugSp(sp) && !Nest.isSuperSp(sp));
+        assert.equal(p.b, p.c.some(Nest.isBugSp) ? 1 : undefined);
         if (n >= 0) { assert.equal(Nest.packView(r.state, r.pack).cards[n].tier, 'vzacne'); seen++; }
     }
     assert.ok(seen > 3, `balíčky s bezobratlým: ${seen}`);

@@ -156,3 +156,16 @@ test('biologie: houby – běžné jméno jako přijatá odpověď i jako nápov
     // Houby, které žádné jiné běžné jméno nemají, nedostanou prázdné pole navíc
     assert.equal((find('Hřib smrkový').f || {}).al, undefined);
 });
+
+// Délka a hmotnost podle Natural History Museum a Wikipedie (dřív 30 m a 58 tun). Hry dne do konce roku 2026 mají původní hodnoty,
+// ať se už zahrané otázky nezmění (scripts/oprava-dat.mjs, pole pu)
+test('biologie: brachiosaurus má 22 metrů a 46,9 tuny, hry dne z roku 2026 beze změny', () => {
+    const sizes = (items) => { const { f } = items.find(item => item.n === 'Brachiosaurus'); return [f.len, f.mass]; };
+    assert.deepEqual(sizes(data.items), [22, 46900]);
+    assert.deepEqual(sizes(core.itemsAsOf(data.items, '2026-12-31')), [30, 58000]);
+    assert.deepEqual(sizes(core.itemsAsOf(data.items, '2027-01-01')), [22, 46900]);
+    // Diplodocus (26 m, 15 t) a Argentinosaurus (35 m, 70 t) stejně, dřív 113 a 100 tun
+    const of = (items, name) => { const { f } = items.find(item => item.n === name); return [f.len, f.mass]; };
+    assert.deepEqual([of(data.items, 'Diplodocus'), of(data.items, 'Argentinosaurus')], [[26, 15000], [35, 70000]]);
+    assert.deepEqual([of(core.itemsAsOf(data.items, '2026-12-31'), 'Diplodocus'), of(core.itemsAsOf(data.items, '2026-12-31'), 'Argentinosaurus')], [[32, 113000], [35, 100000]]);
+});

@@ -678,6 +678,17 @@ test('týdenní turnaje', { skip: !chromium && 'Playwright není nainstalovaný'
         assert.deepEqual(await tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.tourXp'))), [uuid(101)]);
         await tab.waitForFunction(() => document.getElementById('celebration') !== null);
 
+        // Odveta v turnaji není: reakce ji nenabízí, na další hru se stejným soupeřem je výzva (přání hráče 28. 12. 2026)
+        assert.doesNotMatch(await tab.innerHTML('#app-content'), /odveta/i);
+        const rival = '[data-action="tournament-rival"]';
+        assert.equal((await tab.textContent(rival)).replace(/\s+/g, ' ').trim(), 'Vyzvat hráče Petr Svoboda');
+        await tab.click(rival);
+        await tab.waitForFunction(() => { const o = document.getElementById('dialog-overlay'); return o && o.dataset.title === 'Nová výzva'; });
+        assert.match(await tab.textContent('#dialog-overlay'), /Petr Svoboda/, 'soupeř je předvyplněný');
+        await shot(tab, 'turnaj-vyzvat');
+        await tab.keyboard.press('Escape');
+        await tab.waitForFunction(() => !document.getElementById('dialog-overlay'));
+
         // Zpět na turnaj: okno ukáže kola, můj zápas je zvýrazněný a Hrát už nejde
         await tab.click('[data-action="tournament-back"]');
         await tab.waitForSelector('#tournament-bracket');

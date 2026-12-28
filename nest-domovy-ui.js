@@ -1,5 +1,5 @@
 // Hnízdo: speciální domovy na obrazovce (docs/sovicka/72-specialni-domovy.md), část ovladače nest-ui.js. Živé prostředí domova
-// podle jeho obrázků (paprsky, světlušky, jiskry, vlnky, pyl, sníh, třpyt, mlha, kapky, záře), přední okraj pelíšku a místa ozdob
+// podle jeho obrázků (paprsky, světlušky, jiskry, vlnky, pyl, sníh, třpyt, mlha, kapky, bublinky, záře), přední okraj pelíšku a místa ozdob
 // (docs/obrazky/87-specialni-domovy.md), prázdný domov, cedulky
 // míst (s mnoha místy jen ty nejdůležitější a okno Všechna místa), přestěhování hosta mezi hnízdem a domovem a novinka o stěhování.
 // Pohyb je jen v třídách src/input.css (.hn-dm-*), při „omezit pohyb“ stojí; polohy přes data-at a CSSOM (placeScene), žádné
@@ -29,7 +29,8 @@
         ember: { cls: 'hn-dm-ember' },              // jiskry stoupají a hasnou
         pollen: { cls: 'hn-dm-pollen' },            // pyl, chmýří a lístky ve vzduchu
         snow: { cls: 'hn-dm-snow' },                // sněhové vločky
-        drop: { cls: 'hn-dm-drop' }                 // kapky z listů
+        drop: { cls: 'hn-dm-drop' },                // kapky z listů
+        bubble: { cls: 'hn-dm-bubble' }             // bublinky stoupají ode dna (podvodní zahrada)
     };
     const AMB_TYPES = Object.keys(AMB);
     const TODS = ['den', 'soumrak', 'noc'];
@@ -106,6 +107,11 @@
         svatyne: [['ray', [[0.24, 0, 0.48, 0.44]], 'den'], ['pollen', [[0.18, 0.26], [0.38, 0.34], [0.66, 0.24], [0.82, 0.36], [0.5, 0.44]], 'den soumrak'],
             ['glow', [[0.0, 0.42, 0.14, 0.12]], 'soumrak noc'], ['moon', [[0.35, 0, 0.5, 0.44]], 'noc'],
             ['firefly', [[0.16, 0.54], [0.34, 0.46], [0.74, 0.48], [0.88, 0.58], [0.26, 0.74]], 'soumrak noc']],
+        // Pod hladinou: paprsky shora, bublinky ode dna mezi kameny a zrnka ve světle paprsků, odlesky na hladině
+        tun: [['ray', [[0.28, 0.1, 0.3, 0.4], [0.54, 0.08, 0.24, 0.38]], 'den soumrak'], ['moon', [[0.26, 0, 0.56, 0.5]], 'noc'],
+            ['bubble', [[0.21, 0.57], [0.13, 0.73], [0.83, 0.58], [0.92, 0.72], [0.31, 0.5], [0.7, 0.49]]],
+            ['mote', [[0.36, 0.4], [0.45, 0.3], [0.52, 0.24], [0.62, 0.34], [0.68, 0.26]], 'den soumrak'],
+            ['glint', [[0.54, 0.06], [0.74, 0.12], [0.6, 0.18], [0.36, 0.17]]]],
         // Tajemné hnízdo (oddíl 109): mlha při zemi, světlo shora a pár jiskřiček nad mechem
         tajne: [['mist', [[-0.12, 0.46, 0.55, 0.09], [0.55, 0.5, 0.55, 0.09], [0.05, 0.74, 0.6, 0.08]]],
             ['ray', [[0.3, 0, 0.4, 0.42]], 'den'], ['moon', [[0.3, 0, 0.4, 0.42]], 'noc'],
@@ -135,7 +141,8 @@
         kra: [180, 1213, 900, 1260], utes: [290, 1097, 810, 1270], nebesa: [160, 1142, 940, 1330], lotos: [345, 1077, 760, 1260],
         nora: [170, 1125, 910, 1300], ohen: [200, 1120, 905, 1330], stit: [210, 1135, 875, 1330], horska: [150, 1063, 950, 1300],
         savana: [280, 1140, 810, 1290], potok: [330, 1135, 850, 1280], kmen: [183, 1136, 895, 1300],
-        haj: [130, 1183, 945, 1350], usvit: [160, 1103, 945, 1350], vcelin: [285, 1125, 810, 1330], jezero: [190, 1136, 935, 1350], paseka: [225, 1125, 870, 1350], svatyne: [168, 1140, 960, 1350], tajne: [160, 1138, 905, 1350]
+        haj: [130, 1183, 945, 1350], usvit: [160, 1103, 945, 1350], vcelin: [285, 1125, 810, 1330], jezero: [190, 1136, 935, 1350], paseka: [225, 1125, 870, 1350], svatyne: [168, 1140, 960, 1350],
+        tun: [238, 1186, 866, 1350], tajne: [160, 1138, 905, 1350]
     };
     // Usazení v pelíšku: o kolik pixelů pozadí jsou nohy dospělého tvora níž než v dubu (60 % výšky pozadí, 1147 px), aby stál uprostřed
     // pelíšku a přední okraj (hrana přední vrstvy, DOMOV_EDGE ve scripts/hnizdo-art.py) mu kryl prsty asi 5–15 px nad nohama jako mech
@@ -143,7 +150,7 @@
     // okrajem (lotos, květinové a ohnivé hnízdo) zůstávají na 0. nest-ui.js fitScene z toho dělá --hn-bed v px scény.
     const BED_PX = {
         pravek: 82, jezirko: 0, prales: 0, zidka: 0, dvorek: 47, louka: 0, dilna: 0, hrad: 12, sopka: 50, sluj: 32, oaza: 98, laguna: 100,
-        kra: 0, utes: 18, nebesa: 78, lotos: 0, nora: 52, ohen: 0, stit: 50, horska: 0, savana: 40, potok: 30, kmen: 0, haj: 100, usvit: 76, vcelin: 54, jezero: 74, paseka: 88, svatyne: 98, tajne: 45
+        kra: 0, utes: 18, nebesa: 78, lotos: 0, nora: 52, ohen: 0, stit: 50, horska: 0, savana: 40, potok: 30, kmen: 0, haj: 100, usvit: 76, vcelin: 54, jezero: 74, paseka: 88, svatyne: 98, tun: 0, tajne: 45
     };
     const bedPx = (place) => (Domovy.artReady(place) && BED_PX[Domovy.artKey(place)]) || 0;
     // Svisle celá plocha: o kolik px pozadí stojí všichni (dospělý, mládě i vejce stejně) níž (kladné) nebo výš (záporné) než v dubu.
@@ -152,10 +159,11 @@
     // je asi v 997–1224 (zadní obrys až přední šev), nohy v 1147 by stály u předního švu, v 1110 stojí uprostřed polštáře (přání hráče
     // 21. 12. 2026, robot). Tajemné hnízdo: mechová prohlubeň je níž než dutina dubu. nest-ui.js fitScene: --hn-bed-y.
     // Jezero: skalní tůňka, všichni jsou spodkem těla pod hladinou (přední vrstva scripts/hnizdo-tunka.py, čára ponoru 1150 px).
-    const BED_Y = { zidka: -87, dilna: -37, tajne: 45, jezero: 26 };
+    // Podvodní zahrada: rovný písek v kruhu z oblázků leží níž, spodek vejce i nohy všech jsou těsně za kamínky přední řady.
+    const BED_Y = { zidka: -87, dilna: -37, tajne: 45, jezero: 26, tun: 88 };
     const bedY = (place) => (Domovy.artReady(place) && BED_Y[Domovy.artKey(place)]) || 0;
     // Vodorovně: o kolik px pozadí je střed pelíšku vpravo od středu scény (x 540), tvor i vejce se posunou s ním (jinde 0)
-    const BED_X = { potok: 50, jezirko: 40, jezero: 14 };
+    const BED_X = { potok: 50, jezirko: 40, jezero: 14, tun: 12 };
     const bedX = (place) => (Domovy.artReady(place) && BED_X[Domovy.artKey(place)]) || 0;
     // Domov bez výřezu (nový, obrázek přes celé pozadí): celý obraz
     const FRONT_BOX = [0, 0, 1, 1];
@@ -213,7 +221,8 @@
         vcelin: { vlevo: [0.04, 0.43, 0.15, 0.085], vpravo: [0.78, 0.43, 0.15, 0.085], 'mech-l': [0.13, 0.62, 0.11, 0.05], 'mech-r': [0.755, 0.62, 0.11, 0.05] },
         jezero: { vlevo: [0.03, 0.42, 0.15, 0.085], vpravo: [0.81, 0.4, 0.15, 0.085], 'mech-l': [0.05, 0.655, 0.11, 0.05], 'mech-r': [0.82, 0.6, 0.11, 0.05] },
         paseka: { vlevo: [0.04, 0.42, 0.15, 0.085], vpravo: [0.81, 0.42, 0.15, 0.085], 'mech-l': [0.08, 0.62, 0.11, 0.05], 'mech-r': [0.84, 0.62, 0.11, 0.05] },
-        svatyne: { vlevo: [0.05, 0.42, 0.15, 0.085], vpravo: [0.80, 0.42, 0.15, 0.085], 'mech-l': [0.06, 0.62, 0.11, 0.05], 'mech-r': [0.83, 0.62, 0.11, 0.05] }
+        svatyne: { vlevo: [0.05, 0.42, 0.15, 0.085], vpravo: [0.80, 0.42, 0.15, 0.085], 'mech-l': [0.06, 0.62, 0.11, 0.05], 'mech-r': [0.83, 0.62, 0.11, 0.05] },
+        tun: { vlevo: [0.03, 0.445, 0.15, 0.085], vpravo: [0.82, 0.4, 0.15, 0.085], 'mech-l': [0.05, 0.69, 0.11, 0.05], 'mech-r': [0.85, 0.61, 0.11, 0.05] }
     };
     // Tajemné hnízdo ozdoby nemá: vejce v něm jen čeká na vylíhnutí
     const decoAt = (place) => (Domovy.isTajne(place) ? {} : DOMOV_DECO_AT[place] || DECO_AT);
