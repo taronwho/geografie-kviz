@@ -320,7 +320,7 @@
             // Karta Hraj dál (dnes-hraj-dal.js) přijde až po dohrání všech počítaných her dne (přání hráče 23. 12. 2026), do té doby
             // zůstane místo nad bannerem prázdné a banner stejně velký. Vykreslí se skrytá, ukáže ji až squeeze, když se vejde
             const more = finished && ctx.hrajDal ? ctx.hrajDal.html() : '';
-            return `${ctx.notice ? ctx.notice() : ''}${soutez}${games}${allDone}${overview}${state.total ? allRowHtml(state) : ''}${more}${bannerHtml(lastNest, lastRewards)}`;
+            return `${soutez}${games}${allDone}${overview}${state.total ? allRowHtml(state) : ''}${more}${bannerHtml(lastNest, lastRewards)}`;
         };
 
         // --- Aby se záložka vešla bez posouvání (app.js fitHome: relax ukáže vše, squeeze ubírá, over = přetéká) ---

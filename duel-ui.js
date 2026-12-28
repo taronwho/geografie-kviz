@@ -320,6 +320,13 @@
             step();
             return true;
         };
+        // Karty soupeře z alba (98.14): proti člověku je telefon předem nezná, přijdou až se zahráním. Nakreslí se hned, ještě než karta
+        // přiletí. Čeká se na ně jen chvilku, pomalejšímu telefonu se karta doplní na místě (duel-karta-alba-ui.js ready)
+        const FOE_CARD_WAIT = 700;
+        const foeCards = (states) => {
+            const cards = new Map(states.flatMap(st => st.p[FOE].board).filter(c => c.card).map(c => [c.u, { ...c.card, id: c.id }]));
+            return Promise.race([Alba.prepare([...cards.values()], { now: true }), wait(FOE_CARD_WAIT)]);
+        };
         // Zpráva ze serveru: kroky popořadě se stejnými animacemi, view = stav na konci. jump = hotový stav bez přehrávání.
         // Vrací false, když hráč mezitím odešel
         const playNet = async (steps, { view, jump = false }) => {
@@ -329,6 +336,9 @@
             busy = true;
             tahani.reset();
             refresh();
+            const drawn = foeCards([...steps.map(r => r.state), view]);
+            if (!jump) await drawn;
+            if (!live(id) || G !== game) return false;
             for (const r of jump ? [] : steps) {
                 const was = G.st;
                 G.st = r.state;
@@ -1014,7 +1024,7 @@
             const mine = G;
             const id = run;
             net.attach({
-                root: () => (G === mine ? board.root() : null), busy: () => busy, state: () => mine.st, set: (st) => { mine.st = st; },
+                root: () => (G === mine ? board.root() : null), busy: () => busy, state: () => mine.st, set: (st) => { mine.st = st; foeCards([st]); },
                 lock: (on) => { busy = on; if (on) { sel = null; sure = 0; tahani.reset(); refresh(); } },
                 play: (steps, how) => (live(id) && G === mine ? playNet(steps, how) : Promise.resolve(false)),
                 step: () => { if (G === mine) step(); }, fix: () => { if (G === mine) { paint(); refresh(); step(); } },
