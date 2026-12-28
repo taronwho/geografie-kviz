@@ -464,7 +464,7 @@ test('Tajemná otázka dne v prohlížeči', { skip: !chromium && 'Playwright ne
         assert.equal(ranking.length, 11);
         assert.deepEqual([ranking[0], ranking[10]], ['Petr Svoboda', 'Jana Nováková (ty)'], 'moje místo i mimo deset nejlepších');
         assert.equal(await compact(tab, '[data-mystery-dialog-head]'), 'Tajemná otázka · uhodlo 17 z 50 hráčů');
-        const fitsDialog = async (label) => assert.ok(await tab.evaluate(() => { const box = document.querySelector('#dialog-overlay [data-mystery-dialog]').parentElement; return box.scrollHeight - box.clientHeight <= 1 && box.scrollWidth - box.clientWidth <= 1; }), `${label}: okno bez posouvání`);
+        const fitsDialog = async (label) => assert.equal(await tab.evaluate(() => { const box = document.querySelector('#dialog-overlay [data-mystery-dialog]').parentElement; return `${Math.max(0, box.scrollHeight - box.clientHeight - 1)} ${Math.max(0, box.scrollWidth - box.clientWidth - 1)}`; }), '0 0', `${label}: okno bez posouvání`);
         for (const [width, height] of [[390, 780], [360, 640]]) {
             await tab.setViewportSize({ width, height });
             await fitsDialog(`Pořadí ${width}×${height}`);
@@ -724,7 +724,9 @@ test('Tajemná otázka dne v prohlížeči', { skip: !chromium && 'Playwright ne
             assert.ok(await tab.$('#mystery-screen [data-action="archiv-back"]'), 'tlačítko Archiv');
             await tab.waitForSelector('[data-mystery-community]');
             assert.equal(await compact(tab, '[data-mystery-community]'), 'Uhodlo 34 % hráčů, nejrychlejší v 0:12, průměrně s 3 nápovědami');
-            assert.equal(await compact(tab, '[data-mystery-friend-rank]'), 'Mezi přáteli 2. z 3');
+            // V pořadí toho dne hráč není (hrál až v archivu): bez místa, okno Pořadí ale otevřít jde
+            assert.equal(await tab.locator('[data-mystery-place], [data-mystery-friend-rank]').count(), 0);
+            assert.equal(await tab.locator('[data-action="mystery-rank-open"]').count(), 1);
             assert.equal((await archiv()).days[OPEN_DAY].mystery.xp, gained, 'výsledek v archivu');
             let saved = await store(tab);
             assert.equal(saved.days[OPEN_DAY], undefined, 'den Tajemné otázky beze změny');

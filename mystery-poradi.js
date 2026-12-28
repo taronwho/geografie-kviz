@@ -15,7 +15,7 @@
     const TITLE = 'Pořadí dne';
     const TOP = 10;
     const REFRESH_MS = 20000;
-    const RULE = 'Víc bodů je výš. Při stejném počtu bodů rozhoduje dřívější čas uhodnutí.';
+    const RULE = 'Výš je víc bodů, při shodě dřívější čas uhodnutí.';
     const ofPlayers = (n) => (n === 1 ? 'z 1 hráče' : `z ${n} hráčů`);
 
     // Umí server pořadí (schéma 122)? Jen pak se ukáže místo a tlačítko

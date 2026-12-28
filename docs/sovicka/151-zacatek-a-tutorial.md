@@ -36,7 +36,7 @@ Krok má `id`, díl `part` (`start`, `try`, `tour`), způsob `mode` a cíl `targ
 - **Pravidla pro texty** (hlídá `tests/tutorial.test.js`): nejvýš dvě věty a 115 znaků, bez středníků a tří teček. Čistý den je
   překvapení, vzácnosti a počty tvorů se neprozrazují, takže v tutoriálu nejsou.
 - **Prohlídka přepíná záložky doopravdy** (dřív jen ukazovala spodní lištu): hráč při textu o záložce vidí její obsah.
-- **Počítadlo** jde po dílech („Krok 1 z 3“, „Krok 1 z 9“). Co hráč nemá (Hnízdo bez vejce, dohraná Soutěž dne), se
+- **Počítadlo** jde po dílech („Krok 1 z 3“, „Krok 1 z 9“). Co hráč nemá (Hnízdo bez vejce, dohrané Hlavní hry), se
   vynechá a do počítadla se nepočítá (`off`, spočítá se u prvního kroku prohlídky).
 - **Oznámení** nahoře se při každém novém kroku schová (`hush`), jinak by leželo přes zvýrazněnou hlavičku.
 

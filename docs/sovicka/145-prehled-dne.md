@@ -20,8 +20,8 @@ neprozradí.
 - Řádek pro každou dohranou hru v pořadí záložky Dnes: obrázek, název, pod ním kresba výsledku (čtverečky odpovědí, nápovědy,
   lišta, články řetězu), výsledek („uhodnuto“ a „s 3. nápovědou“) a místo mezi hráči. Řádek na stupních vítězů má barvu medaile. Čtečka dostane
   výsledek celou větou.
-- Srovnání: místo a počet hráčů (Kvíz dne, Víkendový kvíz, Řetězovka, Řazení, Skládačka, Váhy, obě hádanky), u Tajemné otázky a Bosse týdne kolik
-  hráčů to zvládlo. Dnešní otázky a Půlnoční výzva pořadí nemají („bez pořadí“). Medaile je za první tři místa, nikdy za poslední.
+- Srovnání: místo a počet hráčů (Kvíz dne, Víkendový kvíz, Tajemná otázka, Řetězovka, Řazení, Skládačka, Váhy, obě hádanky), u Bosse týdne
+  a neuhodnuté Tajemné otázky kolik hráčů to zvládlo (oddíl 153). Dnešní otázky a Půlnoční výzva pořadí nemají („bez pořadí“). Medaile je za první tři místa, nikdy za poslední.
 - Bez přihlášení jen vlastní výsledky a řádek Přihlásit se. Pořadí jedné hry se čeká nejvýš 7 s, spadlé zůstane „bez pořadí“, do minuty se server
   znovu neptá. Žádná změna schématu, volají se stejné funkce jako ve výsledcích her.
 - V okně ani na obrázku nejsou odpovědi ani jména jiných hráčů.
