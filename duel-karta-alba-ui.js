@@ -87,7 +87,10 @@
     };
     const styleOf = (card) => (card.alb ? String(card.alb).split('.')[0] : BASE[groupOf(card.id)] || 'les');
     const young = (card) => (card.phase && card.phase < 5 ? card.phase : 0);
-    const keyOf = (card) => (card.alb ? `${card.id}|${card.alb}` : [card.look || card.id, young(card) || '', styleOf(card), ...Nest.rankMark(card.id)].join('|'));
+    // Karta soupeře (98.14): styl, barva a jméno přijdou se zahranou kartou, odkaz do jeho Hnízda ne (duel-server.js foeCard). Kreslí se z nich,
+    // proto má vlastní klíč: na telefonu se dvěma účty se nesmí uložit místo úplné karty majitele
+    const isFoes = (card) => Boolean(card.alb && card.ref === undefined && !card.data);
+    const keyOf = (card) => (card.alb ? `${card.id}|${card.alb}${isFoes(card) ? '|soupere' : ''}` : [card.look || card.id, young(card) || '', styleOf(card), ...Nest.rankMark(card.id)].join('|'));
     const tierOf = (card) => Cards.tierOf(styleOf(card));
 
     // --- Data pro kreslení ---
@@ -99,7 +102,8 @@
         const style = styleOf(card);
         const [sp, c] = String(card.look || card.id).split('~');
         const today = env.today() || '2026-01-01';
-        const d = Nest.sbCardData({ seed: 'duel', sb: { [`duel|${sp}`]: { sp, ...(c ? { c } : {}), s: Cards.isCardStyle(style) ? style : 'les', d: today } } }, `duel|${sp}`);
+        const base = Nest.sbCardData({ seed: 'duel', sb: { [`duel|${sp}`]: { sp, ...(c ? { c } : {}), s: Cards.isCardStyle(style) ? style : 'les', d: today } } }, `duel|${sp}`);
+        const d = base && isFoes(card) && card.src === 'tvor' && card.name ? { ...base, name: card.name } : base;
         const phase = young(card);
         return d && phase ? { ...d, phase, adult: false, art: Nest.owlArt(card.look || card.id, phase), eyes: '', wink: '', wings: '' } : d;
     };
