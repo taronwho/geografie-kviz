@@ -12548,7 +12548,7 @@ language sql immutable set search_path = public as $$
                 ('tarantule', 'vzacne', 70, 'malba', '[]', false, false), ('rohac', 'vzacne', 70, 'malba', '[]', false, false),
                 ('snek', 'vzacne', 70, 'malba', '[]', false, false), ('rumenice', 'vzacne', 70, 'malba', '[]', false, false),
                 ('tesarik', 'vzacne', 70, 'malba', '[]', false, false), ('golias', 'vzacne', 70, 'malba', '[]', false, false),
-                ('chobotnice', 'vzacne', 70, 'malba', '[]', false, false), ('krevetka', 'vzacne', 70, 'malba', '[]', false, false),
+                ('chobotnice', 'vzacne', 70, 'malba', '[]', false, false),
                 ('dracek', 'super', 70, 'super', '["kostliva"]', false, false), ('fenix', 'super', 70, 'super', '["duhova"]', false, false),
                 ('axolotl', 'super', 70, 'super', '["hvezdna"]', false, false), ('tucnak', 'super', 70, 'super', '["polarni"]', false, false),
                 ('robot', 'super', 70, 'super', '["plechova"]', false, false), ('raptor', 'super', 70, 'super', '["bazanti"]', false, false),
@@ -12569,7 +12569,8 @@ language sql immutable set search_path = public as $$
                 ('yatagarasu', 'super', 70, 'super', '["kintsugi"]', false, true),
                 ('jezura', 'super', 70, 'super', '["pastelkova"]'::jsonb, false, false),
                 ('triceratops', 'super', 70, 'super', '["mozaikova"]', false, false), ('stegosaurus', 'super', 70, 'super', '["podzimni"]', false, false),
-                ('brachiosaurus', 'super', 70, 'super', '["pralesni"]', false, false), ('archaeopteryx', 'super', 70, 'super', '["drahokamova"]', false, false))
+                ('brachiosaurus', 'super', 70, 'super', '["pralesni"]', false, false), ('archaeopteryx', 'super', 70, 'super', '["drahokamova"]', false, false),
+                ('krevetka', 'super', 70, 'super', '["motyli"]', false, false))
                 as s (id, tier, adult, pal, extra, season, legend)),
         'shapes', '{"ovalne-hladke": {"tier": "bezne"}, "kulate-hladke": {"tier": "bezne"}, "velke-hladke": {"tier": "bezne"},
             "protahle-hladke": {"tier": "bezne"}, "ovalne-kropenate": {"tier": "vzacne"}, "kulate-kropenate": {"tier": "vzacne"},
@@ -12606,7 +12607,8 @@ language sql immutable set search_path = public as $$
             "bukove": {"tier": "super", "sp": "tesarik"}, "goliasovo": {"tier": "super", "sp": "golias"},
             "bodlinkove": {"tier": "super", "sp": "jezura"},
             "achatove": {"tier": "super", "sp": "triceratops"}, "malachitove": {"tier": "super", "sp": "stegosaurus"},
-            "ametystove": {"tier": "super", "sp": "brachiosaurus"}, "lazuritove": {"tier": "super", "sp": "archaeopteryx"}}'::jsonb,
+            "ametystove": {"tier": "super", "sp": "brachiosaurus"}, "lazuritove": {"tier": "super", "sp": "archaeopteryx"},
+            "turmalinove": {"tier": "super", "sp": "krevetka"}}'::jsonb,
         'egg_colors', '["kremova", "modra", "zelena", "ruzova", "fialova", "hneda", "zlata", "seda"]'::jsonb,
         'styles', '["list", "cokolada", "souhvezdi", "kronika", "folie", "znamka", "sesit", "noviny", "kolaz", "pas", "mapa", "linoryt",
             "vysivka", "akvarel", "akvarium", "mraz", "vitraz", "mozaika", "hologram", "razba", "les", "louka", "nebe", "drevo", "papir",
@@ -12638,7 +12640,7 @@ language sql immutable set search_path = public as $$
             "pelikan", "kakadu", "ara", "krkavec", "alkoun", "drozd", "cetie", "emu", "tinama", "sokol", "kulik", "vlhovec",
             "chameleon", "jesterka", "uzovka", "varan", "kareta", "konik", "mlok", "strasna", "dvoubarva", "barvirska", "trojbarva", "rohatka", "koi",
             "beruska", "vazka", "svetluska", "tarantule",
-            "rohac", "snek", "rumenice", "tesarik", "golias", "chobotnice", "krevetka"]'::jsonb)
+            "rohac", "snek", "rumenice", "tesarik", "golias", "chobotnice"]'::jsonb)
 $$;
 
 -- Den 'RRRR-MM-DD' z JSON (jako nest.js isDay, navíc skutečné datum od roku 2020), jinak null
@@ -18987,8 +18989,8 @@ end $$;
 --     a postavička Komár v kravatě za odznak Pět víkendů (unlock_catalog_more, oddíl 152).
 -- 123: šestatřicet nových předmětů do Hnízda (jídlo, hračky, péče, výzdoba, Bylinka zapomnění) v seznamu nest_admin_item_ids, takže jdou
 --     darovat, prodat i vyměnit. Nálezy do vitríny a Zlatý glóbus v něm schválně nejsou, viz docs/sovicka/138-nove-predmety.md.
--- 124: super vzácní triceratops, stegosaurus, brachiosaurus a archaeopteryx (Achátové, Malachitové, Ametystové a Lazuritové vejce, každý
---     s jedním vzorem), vzácný kapr koi a krevetka sladkovodní, nový domov tun (nest_admin_catalog: species, shapes i real, nest_domov_of,
+-- 124: super vzácní triceratops, stegosaurus, brachiosaurus, archaeopteryx a krevetka sladkovodní (Achátové, Malachitové, Ametystové,
+--     Lazuritové a Turmalínové vejce, každý s jedním vzorem), vzácný kapr koi, nový domov tun (nest_admin_catalog: species, shapes i real, nest_domov_of,
 --     nest_domov_ids), upozornění „brzy odejde“ místo „brzy odletí“ (nest_push_items), viz docs/sovicka/150-ryba-kreveta-dinosauri.md.
 -- 125: převod hry ze staré adresy na mudrlant.eu (prenosy, prenos_ulozit, prenos_vyzvednout, prenos_potvrdit, prenos_stav, prenos_uklid):
 --     zašifrovaný balík s postupem na 48 hodin, i pro hráče bez účtu, viz blok 125 a docs/sovicka/158-prevod-na-novou-adresu.md.

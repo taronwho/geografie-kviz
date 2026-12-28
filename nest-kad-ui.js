@@ -14,7 +14,7 @@
     // Tvor v kádi: menší a výš, ať nohy zmizí za přední stěnou (src/input.css .hn-v-kadi). Cesta do lesa do téhle polohy přejde
     const POSE = 'translateY(-12%) scale(0.85)';
     // Rám obrázku a kde v něm káď stojí (scripts/hnizdo-kad.py FRAME_*, BOTTOM_Y): dno kádě sedí na větvi
-    const FRAME = { w: 480, h: 224, water: 56, bottom: 209 };
+    const FRAME = { w: 480, h: 224, water: 60, bottom: 209 };
 
     // ctx: Nest, ART, img(src, třídy), cut(maska, vnitřek) = světlo denní doby v obrysu
     const create = ({ Nest, ART, img, cut }) => {
@@ -34,6 +34,6 @@
             files: (looks) => (looks.some(needs) ? [back, front] : [])
         };
     };
-    const api = { ready: false, create, FRAME, NAMES, POSE };
+    const api = { ready: true, create, FRAME, NAMES, POSE };
     return api;
 });

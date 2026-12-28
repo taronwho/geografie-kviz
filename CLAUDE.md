@@ -151,6 +151,8 @@ Body obnovy:
 - `d2745d6c` (28. 12. 2026): nasazený nový začátek a tutoriál, stav před vejcem až po 15 otázkách a zrušením psaní odpovědí (schéma 121, PR #546, živě `mudrlant-7fb826c`).
 - `b4e1db73` (28. 12. 2026): nasazené odpovědi jen výběrem z možností, stav před schématem 122 (pořadí dne v Tajemné otázce; schéma 121, PR #548, živě `mudrlant-29a61d1`).
 - `af83fc43` (28. 12. 2026): nasazená příprava druhé adresy hry na Cloudflare, stav před výměnou rizikových obrázků (oddíl 155) a před vlastní mapou ve výsledku místo dlaždic OpenStreetMap (oddíl 154; schéma 122, PR #551, živě `mudrlant-8617de6`).
+- `5c0fe6f8` (28. 12. 2026): nasazené ověřené zajímavosti, vlastní mapa ve výsledku a nahrazené rizikové obrázky, stav před schématem 123 (nové předměty, Přání dne, Ochrana a Léčení; schéma 122, PR #554, živě `mudrlant-8386452`).
+- `5019dc5f` (28. 12. 2026): nasazené nové předměty, Přání dne, Ochrana a Léčení, stav před schématem 124 (kapr koi, krevetka, čtyři dinosauři a Podvodní zahrada; schéma 123, PR #555, živě `mudrlant-b0d530d`).
 
 ## Testy
 - **Rychlá sada před nasazením** (přání uživatele 20. 12. 2026, platí pro každou změnu): logické testy oblasti, které se změna týká (`node --test tests/<oblast>*.test.js`), testy celku `tests/source-parts.test.js`, `tests/no-ellipsis.test.js` a `tests/docs.test.js`, prohlížečový test obrazovky, na které se pracovalo, a `tests/e2e-ui-audit.test.js` (vzhled, texty, lámání). Při změně okna i `tests/e2e-dialogs-fit.test.js`. Nejvýš dva prohlížečové soubory souběžně, velký `tests/e2e-nest.test.js` samostatně.

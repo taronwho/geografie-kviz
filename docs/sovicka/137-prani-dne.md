@@ -1,4 +1,4 @@
-## 137. Přání dne (27. 12. 2026, čeká na dva obrázky)
+## 137. Přání dne (27. 12. 2026, s obrázky od 28. 12. 2026)
 
 Uživatel schválil Přání dne z oddílu 135.4 podle tohoto příkladu: „Pírko má dnes v bublině: Dnes bych si chtěla hrát s papírovým drakem. Pohrát si s ní potřebuješ tak jako tak. Když k tomu použiješ draka, přání je splněné, Pírko se zaraduje a ty dostaneš 2 peříčka.“
 

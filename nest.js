@@ -287,10 +287,10 @@
         stegosaurus: { name: 'Stegosaurus', short: 'Stegosaurus', tier: 'super', kind: 'pravek', g: 'm', wings: false, fact: 'Dinosaurus se dvěma řadami kostěných desek na zádech a čtyřmi ostny na ocase. Vážil několik tun, ale mozek měl velký asi jako švestka. Spásal nízké rostliny, třeba kapradiny.' },
         brachiosaurus: { name: 'Brachiosaurus', short: 'Brachiosaurus', tier: 'super', kind: 'pravek', g: 'm', wings: false, fact: 'Obří dinosaurus, jehož jméno znamená „pažní ještěr“: přední nohy měl delší než zadní. Byl dlouhý asi 22 metrů a listí okusoval i v korunách vysokých stromů. Žil před víc než 145 miliony let.' },
         archaeopteryx: { name: 'Archaeopteryx', short: 'Archaeopteryx', tier: 'super', kind: 'pravek', g: 'm', wings: true, fact: 'Pravěký opeřenec velký asi jako havran. Křídla a peří měl jako pták, ale k tomu zuby, na křídlech drápy a dlouhý kostěný ocas. Jeho jméno znamená „starobylé křídlo“ a zkameněliny se našly v Německu.' },
-        // Dva tvorové pod vodu (28. 12. 2026, oddíl 150): ryba (fish, skupina jako plaz či bezobratlý) a sladkovodní krevetka.
+        // Dva tvorové pod vodu (28. 12. 2026, oddíl 150): ryba (fish, skupina jako plaz či bezobratlý) a super vzácná sladkovodní krevetka.
         // water = dýchá pod vodou, texty péče a nemocí podle toho (nest-skupiny.js). Bydlí spolu v podvodní zahradě.
         koi: { paint: true, name: 'Kapr koi', short: 'Kapr koi', tier: 'vzacne', fish: true, water: true, g: 'm', wings: false, fact: 'Pestrobarevný kapr, kterého vyšlechtili v Japonsku. Říká se mu tam nišikigoi, brokátový kapr. Dožívá se desítek let, pozná, kdo ho krmí, a naučí se brát jídlo z ruky.' },
-        krevetka: { paint: true, name: 'Krevetka sladkovodní', short: 'Krevetka', say: 'krevetka', tier: 'vzacne', bug: true, water: true, g: 'f', wings: false, fact: 'Drobná krevetka z potoků a jezírek východní Asie, měří 3 až 4 centimetry. Samička nosí vajíčka pod zadečkem a ovívá je nožkami. Vylíhnou se z nich rovnou hotové malé krevetky.' }
+        krevetka: { name: 'Krevetka sladkovodní', short: 'Krevetka', say: 'krevetka', tier: 'super', bug: true, water: true, g: 'f', wings: false, fact: 'Drobná krevetka z potoků a jezírek východní Asie, měří 3 až 4 centimetry. Samička nosí vajíčka pod zadečkem a ovívá je nožkami. Vylíhnou se z nich rovnou hotové malé krevetky.' }
     };
     const SPECIES_IDS = Object.keys(SPECIES);
     // Sovy = druhy bez super vzácnosti (bezne, vzacne); od 1. 12. 2026 mají barevné formy (docs/SOVICKA.md oddíl 27, OWL_FORMS)
@@ -568,11 +568,12 @@
         bodlinkove: { sp: 'jezura', tone: 'kremova', name: 'Bodlinkové vejce', hint: 'Tmavé leštěné dřevo s řadami bodlinek a jantarovou cestou.', fx: '#f0a030' },
         // Sluneční vejce (legendární Yatagarasu, 27. 12. 2026): tmavý obsidián se zlatým slunečním znamením
         slunecni: { sp: 'yatagarasu', tone: 'zlata', name: 'Sluneční vejce', hint: 'Tmavý obsidián se zlatými švy a zářícím slunečním znakem.', fx: '#e6b234', legend: true },
-        // Čtyři vejce z leštěných kamenů (28. 12. 2026, oddíl 150): hladký ovál, zlatá výzdoba uvnitř obrysu, nic nenapoví pravěk
+        // Pět vajec z leštěných kamenů (28. 12. 2026, oddíl 150): hladký ovál, zlatá výzdoba uvnitř obrysu, nic nenapoví pravěk ani vodu
         achatove: { sp: 'triceratops', tone: 'ruzova', name: 'Achátové vejce', hint: 'Leštěný achát s proužky v barvách západu slunce.', fx: '#e8835a' },
         malachitove: { sp: 'stegosaurus', tone: 'zelena', name: 'Malachitové vejce', hint: 'Zelené kruhy malachitu protkané zlatem.', fx: '#2f9e6b' },
         ametystove: { sp: 'brachiosaurus', tone: 'fialova', name: 'Ametystové vejce', hint: 'Fialový ametyst, ve kterém svítí mlhovina plná hvězd.', fx: '#8d5fd3' },
-        lazuritove: { sp: 'archaeopteryx', tone: 'modra', name: 'Lazuritové vejce', hint: 'Noční modř lazuritu se zlatým souhvězdím.', fx: '#3a62c4' }
+        lazuritove: { sp: 'archaeopteryx', tone: 'modra', name: 'Lazuritové vejce', hint: 'Noční modř lazuritu se zlatým souhvězdím.', fx: '#3a62c4' },
+        turmalinove: { sp: 'krevetka', tone: 'ruzova', name: 'Turmalínové vejce', hint: 'Růžovozelený turmalín se srdcem ve zlaté krajce.', fx: '#e0486e' }
     };
     // old: starší vejce, jehož tvor už super vzácný není (bezobratlí, wasSuper). Nikde nepadá, ale kdo ho má, má ho dál super vzácné:
     // stejný obrázek, jméno, cena i líhnutí. LIVE_SUPER = vejce, která opravdu padají
@@ -690,6 +691,8 @@
         podzimni: { name: 'Podzimní', loc: 'podzimní', tier: 'vzor', only: ['stegosaurus'], hex: '#d2691e' },
         pralesni: { name: 'Pralesní', loc: 'pralesní', tier: 'vzor', only: ['brachiosaurus'], hex: '#3f7d4a' },
         drahokamova: { name: 'Drahokamová', loc: 'drahokamové', tier: 'vzor', only: ['archaeopteryx'], hex: '#1f9e8f' },
+        // Krevetka s články krunýře jako křídla motýla (28. 12. 2026, oddíl 150)
+        motyli: { name: 'Motýlí', loc: 'motýlí', tier: 'vzor', only: ['krevetka'], hex: '#2a6fd6' },
         // Sovy (docs/SOVICKA.md oddíl 27, výzkum se zdroji): skutečné barevné formy (tier 'forma') jen u druhů, které je v přírodě
         // mají (only, váhy OWL_FORMS), a vymyšlená Měsíční (stříbřitě bílá, třpytivá, 1,5 %) pro všechny sovy. owl: super tvorům se
         // nenabízí. Původní = jak sova vypadala dosud (puštík a výreček v přechodné šedohnědé formě, sova pálená světlá, bělavý světlý, výreček americký rezavý).
@@ -767,8 +770,7 @@
         barvirska: 'Skutečná pralesnička barvířská je černá se zářivě žlutými pruhy a má kobaltově modré nohy s tmavými tečkami.',
         trojbarva: 'Skutečná pralesnička trojbarvá má tmavě vínově červenou kůži se světle žlutozelenými podélnými pruhy.',
         rohatka: 'Skutečná rohatka Boieova je hnědá, okrová a olivová, takže dokonale splývá se spadaným pralesním listím.',
-        koi: 'Skutečný kapr koi bývá bílý, červený, oranžový, žlutý, černý i modrošedý a každý má jiné skvrny.',
-        krevetka: 'Skutečná krevetka je v přírodě nenápadně hnědě mramorovaná. Červenou barvu vyšlechtili akvaristé.'
+        koi: 'Skutečný kapr koi bývá bílý, červený, oranžový, žlutý, černý i modrošedý a každý má jiné skvrny.'
     };
     // Mudrlant k pamlsku, který ptákovi postrčí pohádkovou barvu (poctivě, jak je to ve skutečnosti)
     const PAINT_TREAT_FACT = 'Ve skutečnosti barvu peří tomuhle ptákovi určují geny a stavba pírek a jídlem se nezmění. Pohádkové barvy jsou jen ve hře.';
@@ -806,8 +808,7 @@
         barvirska: 'Pralesnička barvířská má v přírodě desítky různých oblastních forem, ale každé žabce ji určují geny. Pohádkové barvy jsou jen ve hře.',
         trojbarva: 'Pralesničce trojbarvé dávají její červenou barvu a pruhy geny, ne jídlo. Pohádkové barvy jsou jen ve hře.',
         rohatka: 'Rohatce Boieově určují maskovací barvy geny, aby splynula se spadaným listím. Pohádkové barvy jsou jen ve hře.',
-        koi: 'Červenou barvu skutečnému kaprovi koi opravdu posílí jídlo s karotenoidy, třeba řasa spirulina. Ostatní pohádkové barvy jsou jen ve hře.',
-        krevetka: 'Skutečné krevetky mají barvu podle toho, jakou jim akvaristé vyšlechtili. Pohádkové barvy jsou jen ve hře.'
+        koi: 'Červenou barvu skutečnému kaprovi koi opravdu posílí jídlo s karotenoidy, třeba řasa spirulina. Ostatní pohádkové barvy jsou jen ve hře.'
     };
     const COLOR_IDS = Object.keys(COLORS);
     const COLOR_TIERS = { bezne: 'běžná', vzacne: 'vzácná', trpytiva: 'třpytivá', vzor: 'výjimečný vzor', forma: 'přirozená forma' };
@@ -966,8 +967,6 @@
         'rohatka|mesicni': 'Měsíční rohatka je vymyšlená, jen ve hře. Skutečná rohatka Boieova je maskovaně hnědá jako suchý list.',
         'koi|puvodni': 'Chovatelé třídí kapry koi podle barev a skvrn. Ke známým patří kohaku, bílý s červenými skvrnami.',
         'koi|mesicni': 'Měsíční kapr koi je vymyšlený, jen ve hře. Skutečný kapr koi bývá bílý, červený, žlutý i černý.',
-        'krevetka|puvodni': 'Divoké krevetky barevné formy nemají, jsou nenápadně mramorované. Červené, žluté a modré vyšlechtili akvaristé.',
-        'krevetka|mesicni': 'Měsíční krevetka je vymyšlená, jen ve hře. Skutečná krevetka je v přírodě hnědě mramorovaná.',
         mesicni: 'Měsíční sova je vymyšlená, jen ve hře. Skutečné sovy jsou zbarvené tak, aby splynuly s kůrou, listím nebo sněhem.'
     };
     // Pohádková barva ptáka ze vzácného vejce (oddíl 29): že je jen ve hře, a skutečné zbarvení
@@ -4312,7 +4311,7 @@
         brachiosaurus: { name: 'Dlouhý krk', text: 'Z koruny vysokého stromu sundá šišku a 3 peříčka.', brings: 'šišku a 3 peříčka', gift: { f: 3, i: { siska: 1 } } },
         archaeopteryx: { name: 'Starobylá křídla', text: 'Doplachtí z větve s miskou brouků a 3 peříčky.', brings: 'misku s brouky a 3 peříčka', gift: { f: 3, i: { brouci: 1 } } },
         koi: { name: 'Vousky ve dně', text: 'Vousky najde ve dně žížalky a 2 peříčka.', brings: 'žížalky a 2 peříčka', gift: { f: 2, i: { zizalky: 1 } } },
-        krevetka: { name: 'Úklid pod vodou', text: 'Obere z oblázků řasy a najde mezi nimi 2 peříčka.', brings: 'řasy a 2 peříčka', gift: { f: 2, i: { rasy: 1 } } }
+        krevetka: { name: 'Úklid pod vodou', text: 'Obere z oblázků řasy a najde mezi nimi 3 peříčka.', brings: 'řasy a 3 peříčka', gift: { f: 3, i: { rasy: 1 } } }
     };
     const talentStars = (pouto) => (pouto >= 5 ? 3 : pouto >= 3 ? 2 : 1);
     // Talent tvora: { name, text, stars, every } (every = po kolika dnech dárek, když je strážcem)

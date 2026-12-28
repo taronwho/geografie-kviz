@@ -58,13 +58,14 @@ test('starší vejce už nikde nepadá, vzácné losy bezobratlé berou a šance
     for (let i = 0; i < 4000; i++) picks.add(Nest.superPick(make(), 'hrac', `k${i}`));
     for (const id of old) assert.ok(!picks.has(id), id);
     assert.equal(picks.size, Nest.LIVE_SUPER.filter(id => !Nest.EGG_SHAPES[id].season).length);
-    for (const legend of [false, true]) assert.ok(!Nest.packPool('super', legend).some(Nest.isBugSp));
+    // Krevetka (28. 12. 2026) je super vzácná od začátku, přesunutí bezobratlí mezi super vzácnými nejsou
+    for (const legend of [false, true]) assert.deepEqual(Nest.packPool('super', legend).filter(Nest.isBugSp), legend ? [] : ['krevetka']);
     for (const sp of BUGS) assert.ok(Nest.packPool('vzacne').includes(sp), sp);
     // Vzácné vejce: druh se losuje rovnoměrně mezi vzácnými, bezobratlý má podíl jako ostatní
     const n = 12000;
     const rare = Nest.READY_IDS.filter(sp => Nest.SPECIES[sp].tier === 'vzacne');
     const bugs = Array.from({ length: n }, (_, i) => Nest.speciesFor('semeno', `v${i}`, 'vzacne')).filter(Nest.isBugSp).length;
-    assert.ok(Math.abs(bugs / n - 11 / rare.length) < 0.02, `${bugs / n} proti ${11 / rare.length}`);
+    assert.ok(Math.abs(bugs / n - 10 / rare.length) < 0.02, `${bugs / n} proti ${10 / rare.length}`);
     assert.equal(Nest.LEGEND_CHANCE, 0.06);
 });
 
@@ -168,7 +169,7 @@ test('nové vejce s bezobratlým: přírodní podoba druhu a nátěr jako u osta
 test('Atlas vajec: přírodní vejce má každý, starší super vejce jen ten, kdo ho má nebo měl', () => {
     const ids = (s) => Nest.eggAtlas(s).parts[2].list.map(x => x.id);
     const none = Nest.eggAtlas(make());
-    assert.equal(none.parts[1].list.filter(x => Nest.isBugSp(x.id)).length, 11);
+    assert.equal(none.parts[1].list.filter(x => Nest.isBugSp(x.id)).length, 10);
     assert.ok(!ids(make()).some(id => Nest.EGG_SHAPES[id].old), 'nový hráč starší vejce v atlasu nemá');
     // Kdo ho vylíhl, má odkryté obojí; nový bezobratlý starší vejce neodkryje
     const s = make({ a: veteran('snek'), b: adult('golias') });
@@ -296,8 +297,8 @@ test('výměny a dárky od Mudrlanta: karta bezobratlého má u nového majitele
         const r = Nest.packMarketIn(make({}, { seed: `b${i}` }), { id: ID(8), ...Nest.packBuild(Nest.PACK_TYPES[0]), created_at: `${before(1)}T10:00:00Z` }, DAY);
         assert.ok(r.ok, r.reason);
         const p = r.state.bal[r.pack];
-        const n = p.c.findIndex(Nest.isBugSp);
-        assert.equal(p.b, n >= 0 ? 1 : undefined);
+        const n = p.c.findIndex(sp => Nest.isBugSp(sp) && !Nest.isSuperSp(sp));
+        assert.equal(p.b, p.c.some(Nest.isBugSp) ? 1 : undefined);
         if (n >= 0) { assert.equal(Nest.packView(r.state, r.pack).cards[n].tier, 'vzacne'); seen++; }
     }
     assert.ok(seen > 3, `balíčky s bezobratlým: ${seen}`);

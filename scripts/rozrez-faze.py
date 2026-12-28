@@ -4,6 +4,8 @@ Postup a prompty: docs/obrazky/126-ryba-kreveta-dinosauri.md.
 
 Použití:
   python3 scripts/rozrez-faze.py <druh> <arch.png|jpg|webp> [--faze=1,2,3,4,5] [--mrizka=3x2] [--meritko=1:0.72,2:0.8]
+  python3 scripts/rozrez-faze.py <druh> <fáze 1.png> <fáze 2.png> … <fáze 5.png>   (samostatné obrázky, složí se do jedné řady)
+  python3 scripts/rozrez-faze.py <druh> <křídla 2.png> … --vrstva=kridla --jako=<tělo 2.png>,<tělo 3.png>,…
   python3 scripts/rozrez-faze.py <druh> <arch křídel> --vrstva=kridla --jako=<arch těl> [--faze=2,3,4,5] [--faze-tel=1,2,3,4,5]
   python3 scripts/rozrez-faze.py --nazvy=vejce-a,vejce-b,vejce-c,vejce-d <arch vajec> --mrizka=2x2 [--vyska=0.7]
   python3 scripts/rozrez-faze.py <druh> <oprava jedné fáze> --mrizka=1x1 --faze=3 --prepis   (velikost podle hotového dospělého)
@@ -52,6 +54,21 @@ def load_sheet(path):
     b = max(4, min(a.shape[:2]) // 200)
     border = np.concatenate([a[:b].reshape(-1, 3), a[-b:].reshape(-1, 3), a[:, :b].reshape(-1, 3), a[:, -b:].reshape(-1, 3)])
     return a, np.median(border, axis=0)
+
+
+def load_row(paths):
+    """Samostatné obrázky vedle sebe jako jeden arch s pozadím DARK. Každý má svou barvu pozadí, srovná se i v měkkém okraji."""
+    if len(paths) == 1: return load_sheet(paths[0])
+    dark, row = np.array(DARK, np.float32), []
+    side = None
+    for path in paths:
+        a, bg = load_sheet(path)
+        if bg.min() > 200: sys.exit(f'{path}: světlé pozadí, krémový okraj samolepky od něj nejde poznat.')
+        if side is None: side = a.shape
+        if a.shape != side: sys.exit(f'{path}: jiná velikost než první obrázek.')
+        near = np.clip(1 - np.sqrt(((a - bg) ** 2).sum(axis=2)) / NEAR, 0, 1)[..., None]
+        row.append((a + (dark - bg) * near).clip(0, 255))
+    return np.concatenate(row, axis=1), dark
 
 
 def cells(a, bg, cols, rows, wanted):
@@ -172,9 +189,9 @@ def main(argv):
         if 'nahled' in opts and done: contact(done, opts['nahled'])
         return
     eggs = [n for n in opts.get('nazvy', '').split(',') if n]
-    if len(args) != (1 if eggs else 2): sys.exit(__doc__)
-    path = args[-1]
-    grid = opts.get('mrizka', '2x2' if len(eggs) in (3, 4) else '3x2').lower().replace('×', 'x').split('x')
+    paths = args if eggs else args[1:]
+    if not paths: sys.exit(__doc__)
+    grid = opts.get('mrizka', f'{len(paths)}x1' if len(paths) > 1 else '2x2' if len(eggs) in (3, 4) else '3x2').lower().replace('×', 'x').split('x')
     cols, rows = int(grid[0]), int(grid[1])
     layer = opts.get('vrstva', '')
     if layer and 'jako' not in opts: sys.exit('Vrstva potřebuje --jako=<arch těl>, jinak by nesedla na tělo.')
@@ -185,10 +202,10 @@ def main(argv):
     taken = [n for n in names if os.path.exists(os.path.join(out, n + '.png'))]
     if taken and 'zkouska' not in opts and 'prepis' not in opts: sys.exit(f'Zdroj už existuje: {", ".join(taken)}. Přepsat jde s --prepis.')
 
-    a, bg = load_sheet(path)
+    a, bg = load_row(paths)
     if bg.min() > 200: sys.exit('Světlé pozadí: krémový okraj samolepky od něj nejde poznat. Prompt chce tmavě šedé #2d3034.')
     # Arch křídel má stejná políčka jako arch těl: fáze 1 křídla nemá, její políčko se přeskočí podle pořadí v --faze-tel
-    order = [int(p) for p in opts.get('faze-tel', '1,2,3,4,5').split(',')] if layer else phases
+    order = [int(p) for p in opts.get('faze-tel', ','.join(map(str, phases)) if len(paths) > 1 else '1,2,3,4,5').split(',')] if layer else phases
     wanted = len(order) if layer else len(names)
     masks, solid, problems, notes = cells(a, bg, cols, rows, wanted)
     problems = [t for t in problems if not (layer and any(t.startswith(f'políčko {order.index(p) + 1} ') or t.startswith(f'políčko {order.index(p) + 1}:') for p in order if p not in phases))]
@@ -205,7 +222,7 @@ def main(argv):
             _, (y0, y1, x0, x1) = silhouette(m, solid)
             spots.append((height / (y1 - y0), (x0 + x1) / 2, y1))
     elif layer:
-        body, bbg = load_sheet(opts['jako'])
+        body, bbg = load_row(opts['jako'].split(','))
         if body.shape != a.shape: print(f'POZOR: arch těl má jinou velikost ({body.shape[1]} × {body.shape[0]}), přepočítává se')
         bmasks, bsolid, bproblems, _ = cells(body, bbg, cols, rows, len(order))
         if bproblems: sys.exit('Arch těl:\n' + '\n'.join(bproblems))

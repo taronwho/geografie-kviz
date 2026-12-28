@@ -27,6 +27,10 @@ v repozitáři jsou v `CLAUDE.md`, příklad celého postupu i s chybami, které
 
 - Žádné zbytky pozadí mezi nohama, křídly a chapadly, žádné halo, nic useknutého. Tvor sedí ve všech fázích na stejném místě a každá
   fáze je zřetelně větší.
+- **Fáze se poznají na první pohled** (přání uživatele 28. 12. 2026): nestačí jiná velikost, každá má vlastní postoj a znaky věku (rohy, límec, peří,
+  barvu) a zároveň správné poměry druhu. Žádný dlouhý krk nebo tenké nohy navíc. Před zapojením náhled všech fází vedle sebe.
+- **Tělo stojí nebo sedí v klidu** (dotaz uživatele 28. 12. 2026): stejné tělo ve hře i spí, takže běžící nebo klusající mládě by běželo se zavřenýma očima.
+  Nohy na zemi, ocas volně, rozdíl fází dělá postoj (sedí, stojí), znaky věku a poměry, ne pohyb.
 - Roztažená křídla mají stejné tělo, hlavu a nohy jako základní obrázek a není pod nimi vidět složené křídlo.
 
 ## 4. Barvy

@@ -1,26 +1,46 @@
-## 127. Nové předměty, nálezy do vitríny a výzdoba: čtyři archy a hotové prompty (27. 12. 2026)
+## 127. Nové předměty, nálezy do vitríny a výzdoba: 52 ikon ze sedmi archů (27. a 28. 12. 2026)
 
-**Stav: připraveno, nic se negenerovalo.** Čeká na zkoušku modelů a souhlas uživatele (oddíl 123). Hra a pravidla jsou v `docs/sovicka/138-nove-predmety.md`. Kód s obrázky počítá: až soubory přibudou, hra je ukáže sama, bez zásahu do kódu.
+**Stav: hotovo 28. 12. 2026, všech 52 ikon je ve hře.** Hra a pravidla jsou v `docs/sovicka/138-nove-predmety.md`.
 
-### Co je potřeba
+### Co se vygenerovalo
 
-| Arch | Co | Políček | Kreditů (Seedream 4, 4K) |
+ElevenLabs, model Seedream 4 (`bytedance-seedream-4`), 4K, jedna varianta, flow `DoNk7CEzAFKlpoKOG0Td`. Ke každému archu jsou jako vzor stylu připojené uzly `L25XIkAVrZDjAstagaNB` (brouci) a `EDEajoIrGal9BEQUOdR7` (hříbek). Jeden arch stál 76 kreditů (plná cena 151, poloviční sleva přes MCP), dohromady **7 × 76 = 532 kreditů**, asi 10 za ikonu. Schváleno bylo 604.
+
+| Arch | Rozvržení | Co z něj je | Generace |
 |---|---|---|---|
-| 1 | jídlo, koupání a spánek | 16 | 151 |
-| 2 | hračky, výzdoba, Bylinka zapomnění | 16 | 151 |
-| 3 | nálezy do vitríny, Zlatý glóbus, prázdná vitrína, dvě ikonky pro Přání dne | 16 | 151 |
-| 4 | hračky k Ochraně a Léčení (2 × 2) | 4 | 151 |
-| **Celkem** | | **52** | **604, asi 11,6 za obrázek** |
+| 1 | 4 × 4 | losos, sardinky, krabí klepeto, sušené maso, larvy, kobylky, houby, řepa, hrozny, pěna do koupele, kartáč, peřinka, ukolébavka | `B4O896umbKgFHiYAQwWN` |
+| 2 | 3 × 3 | houpačka, tunel, papírový drak, schovaný poklad, hranol, knížka, bubínek, loutka, zvonkohra | `nsUa20zmm83lDpbbgZy4` |
+| 3 | 3 × 3 | ptačí budka, větrník, levandule, mohylka, sněhulák, věnec, Bylinka zapomnění, dřevěný štít, stan z větví | `rkr07G32arw3K8YbJnO5` |
+| 4 | 3 × 3 | jantar, perla, meteorit, starý klíč, dopis v lahvi | `rd9lea3j2QeqZyB8fnQE` |
+| 5 | 3 × 3 | vzácné pírko, křišťál, mapa pokladu, vitrína, pohádka, kufřík, medvídek | `uMmkrS0MYVZ6xvkl4BoO` |
+| 6 | 3 × 1, 16 : 9 | jahody, ořechový koláč, plástev medu | `38hyNRPGjVy4uWuoPlRh` |
+| 7 | 3 × 2, 4 : 3 | trilobit, pravěký zub, římská mince, sopečné sklo, Zlatý glóbus, procházka | `gVY8H5ydorecnPsZG1vR` |
 
-Nastavení každého archu: Seedream 4, 1 : 1, 4K (4096 × 4096), jedna varianta. Jako vzor stylu přiložit `icons/hnizdo/predmet-brouci.webp` a `icons/hnizdo/predmet-hribek.webp`, když předloha cenu nezvýší (podle oddílu 123 je cena stejná). Seedream 4 stojí stejně v každém rozlišení, proto i arch 4 ve 4K. Každý arch se generuje jen jednou. Když se nepovede jedno políčko, udělá se jen ono znovu, ne celý arch.
+### Poučení pro další archy
 
-### Po vygenerování (pár minut)
+- **Šestnáct předmětů na jednom archu je moc.** Arch 1 namaloval jeden předmět dvakrát a tři smíchal (jahody s ořechy, plástev s koláčem). Po devíti a po šesti se to nestalo.
+- **Model přidává světlo a mřížku.** Arch 1 má v rohu paprsek světla, archy 2 a 3 krémové dělicí čáry. Do promptu patří: jednolité pozadí od rohu k rohu, žádné paprsky, žádná záře, žádné čáry ani políčka.
+- **Zákaz nápisu na minci nepomohl ani podruhé.** Vymyšlená písmena odstraňuje skript.
+- „Loutka na vahadle“ vyšla jako panáček na dřevěném kříži. Skript nechal jen vodorovné vahadlo a nitky.
 
-1. `python3 scripts/rozrez-arch.py 1 <arch.png> --zkouska=<složka> --nahled=<nahled.png>` a zkontrolovat náhled (2×, na světlém i tmavém podkladu): cizí kousky, useknuté části, halo, čitelnost v malé velikosti.
-2. Bez `--zkouska` skript zapíše zdroje `branding/hnizdo/predmet-….png` a ikonky `icons/hnizdo/predmet-….webp` (256 × 256, průhledné, stejná cesta jako u dnešních předmětů). Totéž pro archy 2, 3 a 4. Jedno políčko znovu: `--jen=losos`.
-3. Testy: `node --test tests/hnizdo-art*.test.js tests/nest.test.js tests/nest-novinky.test.js tests/nest-predem.test.js`. Teprve teď projdou všechny, předtím hlásí chybějící obrázky.
+### Rozřezání: `scripts/rozrez-arch.py`
 
-Skript je vyzkoušený na umělých arších 4 × 4 i 2 × 2 z dnešních ikon (posunuté předměty, šum JPG, i průhledný arch): pozadí pozná sám, kusy kresby přidělí políčkům podle středu a prázdné nebo slepené políčko nahlásí.
+`python3 scripts/rozrez-arch.py <1 až 7> <arch.jpg> --zkouska=<složka> --nahled=<nahled.png>` a zkontrolovat náhled 2× na světlém i tmavém podkladu. Bez `--zkouska` zapíše `branding/hnizdo/predmet-….png` (1024) a `icons/hnizdo/predmet-….webp` (256). Samolepka je všechno uvnitř krémového okraje, takže paprsky, záře a stíny kolem nevadí. Opravy bez generování jsou ve funkci `fix()`:
+
+- losos: světlo z rohu archu pryč,
+- houpačka: lana končí uzly na větvi,
+- tunel: tmavý otvor až k zemi místo koule s okrajem,
+- hranol: doplněný okraj duhy,
+- loutka: bez svislého trámu, nitka k čepici,
+- zvonkohra: závěs s kroužkem místo useknutých provázků,
+- sněhulák: krémový okraj i kolem sněhu,
+- jantar: okraj zakrytý září znovu,
+- pohádka: noční obloha má obrys a okraj,
+- mince: bez nápisu.
+
+Testy: `node --test tests/hnizdo-art*.test.js tests/nest.test.js tests/nest-novinky.test.js tests/nest-predem.test.js`.
+
+**Níž jsou původní prompty z 27. 12. 2026 pro čtyři archy (4 × 4 a 2 × 2).** Popisy předmětů se použily skoro beze změny, jen přerozdělené do archů výš.
 
 ### Společný začátek promptů k archům 1 až 3
 
@@ -67,7 +87,7 @@ Společný začátek a za něj:
 | **řádek 3** | Dopis v lahvi `predmet-nalez-dopis-v-lahvi` | Vzácné pírko `predmet-nalez-vzacne-pirko` | Křišťál `predmet-nalez-kristal` | Mapa pokladu `predmet-nalez-mapa-pokladu` |
 | **řádek 4** | Zlatý glóbus `predmet-zlaty-globus` | prázdná vitrína `predmet-vitrina` | Přání dne: procházka `predmet-prochazka` | Přání dne: pohádka `predmet-pohadka` |
 
-Kontrola podle skutečnosti: moucha v jantaru má jeden pár křídel, trilobit tři podélné laloky a na glóbu jsou poznat Afrika a Evropa. Pírko je modré, protože o modré barvě peří je zajímavost ve vitríně.
+Kontrola podle skutečnosti: moucha v jantaru má jeden pár křídel, trilobit článkované tělo s hlavovým štítem a na glóbu jsou správně obě Ameriky, Afrika i Evropa. Pírko je modré, protože o modré barvě peří je zajímavost ve vitríně.
 
 ### Arch 4: hračky k Ochraně a Léčení (2 × 2)
 

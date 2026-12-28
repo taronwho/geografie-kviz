@@ -15,6 +15,8 @@
     // Obrys vejce [x0, y0, x1, y1] v pixelech rámu 512 × 512 (maska scény vejce) a obdélníky vrstev prasklin 1–3 (na oválném vejci)
     // OBRYS-START (scripts/vejce-obrys.py, neupravovat ručně)
     const OBRYS = {
+        'achatove': [119, 110, 393, 455],
+        'ametystove': [120, 109, 391, 455],
         'balvanove': [109, 54, 403, 450],
         'bodlinkove': [113, 80, 399, 449],
         'bukove': [176, 82, 336, 448],
@@ -35,8 +37,10 @@
         'kulate-mramorovane': [122, 105, 390, 451],
         'kulate-pruhovane': [123, 124, 389, 451],
         'kulate-puntikate': [113, 101, 398, 451],
+        'lazuritove': [122, 112, 390, 452],
         'ledove': [113, 86, 399, 451],
         'magmaticke': [106, 85, 406, 450],
+        'malachitove': [123, 112, 389, 453],
         'nebeske': [114, 91, 398, 449],
         'nefritove': [110, 62, 402, 448],
         'novorocni': [116, 85, 396, 450],
@@ -92,6 +96,7 @@
         'prirodni-kalous': [145, 147, 367, 453],
         'prirodni-kareta': [124, 177, 388, 452],
         'prirodni-kivi': [136, 137, 376, 452],
+        'prirodni-koi': [131, 156, 380, 449],
         'prirodni-kolibrik': [163, 181, 349, 452],
         'prirodni-konik': [159, 176, 353, 451],
         'prirodni-kos': [132, 107, 380, 452],
@@ -153,6 +158,7 @@
         'sneci': [117, 166, 395, 449],
         'supinate': [114, 84, 398, 449],
         'svetelkujici': [120, 161, 392, 449],
+        'turmalinove': [121, 110, 390, 454],
         'uhlove': [124, 93, 387, 449],
         'vanocni': [120, 84, 392, 451],
         'vazci': [176, 82, 336, 447],
