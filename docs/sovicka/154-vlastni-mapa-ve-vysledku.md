@@ -67,3 +67,10 @@ napsat latinkou, na mapě není. Státy se jmenují přesně jako ve hře. Hlavn
 
 `tests/mapa-vysledku.test.js` (projekce, 180. poledník, výběr dílků, velikosti, stát místa, jména, překryvy popisků na vzorku míst ze hry)
 a `tests/e2e-mapa-vysledku.test.js` (záložka v prohlížeči, přiblížení, bez připojení, režimy, rychlost).
+
+### Velké město u připínáčku (28. 12. 2026)
+
+U zemětřesení v S’-čchuanu chybělo město Čcheng-tu, protože jeho místo zabralo jméno Čína. Ve státě, který zabírá aspoň třetinu výřezu, má
+proto nejznámější město do 50 px od připínáčku přednost před jménem státu, které se vejde i jinam. Připínáček má místo jednoho obdélníku
+hlavu a užší špičku, vedle špičky se vejde tečka města. Velké město, jehož tečku připínáček zakryje (Brno u Kounic v přiblížení 6), má jméno
+hned vedle připínáčku na straně, kde město leží. Test: `tests/mapa-vysledku.test.js`.

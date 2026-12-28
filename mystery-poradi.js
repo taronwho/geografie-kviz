@@ -28,9 +28,10 @@
     };
 
     // Obsah oddílu Jak si vedli ostatní: line = „Uhodlo 34 % hráčů, nejrychlejší v 0:12, …“ (skládá mystery.js)
+    // Medaile je ve span, protože .medaile se sama vystředí a v řádku by odskočila od levého kraje
     const bandHtml = ({ stats, friends, line, past = false }) => {
         const place = placeText(stats, { past });
-        const medal = place && stats.players > 1 && stats.rank <= 3 && Medaile ? `${Medaile.html(stats.rank, { cls: 'h-7 w-7 shrink-0' })} ` : '';
+        const medal = place && stats.players > 1 && stats.rank <= 3 && Medaile ? `<span class="shrink-0">${Medaile.html(stats.rank, { cls: 'h-7 w-7' })}</span> ` : '';
         const mates = place && friends && friends.rank && Array.isArray(friends.rows) && friends.rows.length > 1
             ? `<p data-mystery-friend-rank class="text-[13px] font-bold leading-snug text-violet-800 dark:text-violet-200">Mezi přáteli ${friends.rank}. z ${friends.rows.length}</p>` : '';
         return `
