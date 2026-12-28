@@ -270,5 +270,5 @@ test('klíče a id vajec projdou starší verzí i kontrolami serveru a vejce ne
     const app = readSource('app.js');
     assert.match(app, /nestGame\('kviz', \{ streak, day, run: /);
     assert.match(app, /nestGame\('dnes', \{[^\n]*run: longestRun\(\)/);
-    assert.match(readSource('rewards.js'), /Za každých 30 dní v řadě vzácné vejce do Hnízda/);
+    assert.match(readSource('rewards.js'), /Každých 30 dní<\/b><span[^>]*>vzácné vejce do Hnízda</);
 });
