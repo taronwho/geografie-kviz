@@ -90,7 +90,7 @@
         </div>`;
 
     // ----- Od koho dnes číst -----
-    // Knížky na výběr před pohádkou (Nest.autoriPohadek): šest na dnešek a pod nimi okno se všemi autory po oblastech. Barva hřbetu patří
+    // Knížky na výběr před pohádkou (Nest.autoriPohadek): šest na dnešek a pod nimi okno se všemi oblastmi, v oblasti všichni její autoři. Barva hřbetu patří
     // k autorovi napořád. h = { BTN_SOFT, name, pic }
     const BARVY = 8;
     const barva = (id) => [...id].reduce((sum, ch) => (sum * 31 + ch.charCodeAt(0)) % 997, 7) % BARVY;
@@ -100,7 +100,12 @@
             <div class="hn-knihy">${list.map(knihaHtml).join('')}</div>
             <button type="button" data-prani-dne-vsichni class="${h.BTN_SOFT} w-full">Všichni autoři</button>
         </div>`;
-    const shelvesHtml = (police) => `<div data-prani-dne-police class="flex flex-col gap-4">${police.map(one => `<section class="flex flex-col gap-2"><h3 class="hn-ink text-[13px] font-black">${esc(one.name)}</h3><div class="hn-knihy">${one.autori.map(knihaHtml).join('')}</div></section>`).join('')}</div>`;
+    // Všichni autoři: nejdřív oblast, pak knížky z ní. Hřbety na tlačítku mají barvy prvních knížek té oblasti
+    const shelvesHtml = (police) => `<div data-prani-dne-police class="hn-police-list">${police.map(one => `<button type="button" data-prani-dne-oblast="${one.id}" class="hn-police${one.read ? ' hn-kniha-ctena' : ''}"><span class="hn-hrbety" aria-hidden="true">${one.autori.slice(0, 5).map(kniha => `<i class="hn-kniha-${barva(kniha.id)}"></i>`).join('')}</span><span class="min-w-0 flex-1">${esc(glue(one.name))}${one.read ? '<span class="block text-[11px] font-semibold">přečteno všechno</span>' : ''}</span></button>`).join('')}</div>`;
+    const shelfHtml = (one, h) => `<div data-prani-dne-oblast-knihy="${one.id}" class="flex flex-col gap-3">
+            <button type="button" data-prani-dne-vsichni class="${h.BTN_SOFT} w-full">Zpět na všechny oblasti</button>
+            <div class="hn-knihy">${one.autori.map(knihaHtml).join('')}</div>
+        </div>`;
 
     // ----- Ovladač -----
     const START_MS = 900;    // poděkování přijde až po animaci péče
@@ -343,6 +348,10 @@
             const book = event.target.closest('[data-prani-dne-autor]');
             if (book) tell(book.dataset.praniDneAutor);
             else if (event.target.closest('[data-prani-dne-vsichni]')) openAll();
+            else {
+                const shelf = event.target.closest('[data-prani-dne-oblast]');
+                if (shelf) openShelf(shelf.dataset.praniDneOblast);
+            }
         };
         const openAuthors = () => {
             const w = Nest.praniDne(load(), today());
@@ -352,6 +361,10 @@
             dialog('Od koho dnes číst?', authorsHtml(nabidka, { BTN_SOFT, name: nameOf(load(), w.id), pic: thumb(load().c[w.id], 'h-14 w-14 shrink-0 short:h-12 short:w-12', 'stastne') }), onAuthor, '', [KROK, openAuthors]);
         };
         const openAll = () => dialog('Všichni autoři', shelvesHtml(Nest.autoriPohadek(load(), today()).police), onAuthor, '', [`${KROK}-vsichni`, openAll]);
+        const openShelf = (id) => {
+            const one = Nest.autoriPohadek(load(), today()).police.find(shelf => shelf.id === id);
+            if (one) dialog(one.name, shelfHtml(one, { BTN_SOFT }), onAuthor, '', [`${KROK}-oblast-${id}`, () => openShelf(id)]);
+        };
         const tap = () => {
             const w = wishNow();
             if (!w || busy()) return;
@@ -383,5 +396,5 @@
         const finish = () => { root.clearInterval(ticker); root.clearTimeout(retry); ticker = 0; thanks = null; after = []; drop(); if (watch) watch.disconnect(); };
         return { afterPaint, done, finish, holds, itemFor, photoTaken, tap, whenClear };
     };
-    return { ART, authorsHtml, bubbleHtml, create, ICON, shelvesHtml, spot, storyHtml, STORY_TITLE, thanksHtml, titleOf, wordsOf };
+    return { ART, authorsHtml, bubbleHtml, create, ICON, shelfHtml, shelvesHtml, spot, storyHtml, STORY_TITLE, thanksHtml, titleOf, wordsOf };
 });

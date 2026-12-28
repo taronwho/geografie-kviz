@@ -103,11 +103,18 @@ test('od koho dnes číst: knížky s autorem, odkud je, a tlačítko na všechn
     assert.equal(plain(html), 'Pírko si poslechne příběh od autora, kterého vybereš. Ezop starověké Řecko Božena Němcová přečteno všechno Všichni autoři');
     assert.deepEqual([...html.matchAll(/data-prani-dne-autor="([a-z]+)"/g)].map(m => m[1]), ['ezop', 'nemcova']);
     assert.match(html, /hn-kniha-ctena"[^]*Němcová/);
-    const all = Ui.shelvesHtml([{ name: 'Starověk', autori: [list[0]] }, { name: 'Česko a Slovensko', autori: [list[1]] }]);
-    clean(all, 'police');
-    assert.equal((all.match(/<h3/g) || []).length, 2);
+    // Všichni autoři: nejdřív oblasti, po klepnutí knížky z oblasti a cesta zpátky
+    const all = Ui.shelvesHtml([{ id: 'starovek', name: 'Starověké Řecko a Řím', read: false, autori: [list[0]] }, { id: 'cesko', name: 'Česko a Slovensko', read: true, autori: [list[1]] }]);
+    clean(all, 'oblasti');
+    assert.equal(plain(all), 'Starověké Řecko a Řím Česko a Slovensko přečteno všechno');
+    assert.deepEqual([...all.matchAll(/data-prani-dne-oblast="([a-z]+)"/g)].map(m => m[1]), ['starovek', 'cesko']);
+    assert.doesNotMatch(all, /data-prani-dne-autor=/);
+    const shelf = Ui.shelfHtml({ id: 'starovek', name: 'Starověké Řecko a Řím', read: false, autori: list }, { BTN_SOFT: 's' });
+    clean(shelf, 'oblast');
+    assert.equal(plain(shelf), 'Zpět na všechny oblasti Ezop starověké Řecko Božena Němcová přečteno všechno');
+    assert.match(shelf, /data-prani-dne-vsichni/);
     // Barva desek patří k autorovi a na každou je styl
-    const book = (id) => Ui.shelvesHtml([{ name: 'x', autori: [{ ...list[0], id }] }]).match(/hn-kniha-(\d)/)[1];
+    const book = (id) => Ui.shelfHtml({ id: 'x', name: 'x', autori: [{ ...list[0], id }] }, { BTN_SOFT: 's' }).match(/hn-kniha-(\d)/)[1];
     assert.equal(book('ezop'), book('ezop'));
     assert.ok(new Set(Object.keys(require('../nest-pohadky.js').AUTORI).map(book)).size === 8, 'barvy se střídají');
 });
