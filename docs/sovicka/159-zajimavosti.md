@@ -5,6 +5,7 @@
 Žárovka u sovy ukazuje každý den jednu událost, která se stala přesně v ten den. Dřív ji v noci psal jazykový model (Gemini přes GitHub
 Actions) bez lidské kontroly a byly v ní chyby: posunuté datum a kostrbatá čeština. Teď je 366 textů připravených předem, každý údaj je
 ověřený ve dvou nezávislých zdrojích a všechno je uložené přímo ve hře. Nic se v noci nespouští, hra nevolá žádný jazykový model.
+Každý text nezávisle ověřil někdo jiný, než kdo ho psal. Existence všech odkazovaných článků na české Wikipedii je ověřená.
 
 Texty jsou každý rok stejné, dokud nevznikne další sada (159.5). Jen „před kolika lety“ se počítá z dnešního roku.
 
@@ -59,7 +60,8 @@ Oprava jednoho dne:
 
 1. Nové texty psát mimo hru do jedné složky: `<MM>.json` a `<MM>-zdroje.json` (tvar v 159.2). Práce se dá rozdělit po měsících mezi víc
    agentů. Jako zadání slouží 159.4 a dosavadní sada, ať se události neopakují.
-2. Po dopsání druhé čtení: jiný agent ověří datum, rok, čísla a jména každého textu znovu, nezávisle na tom, kdo ho psal.
+2. Po dopsání druhé čtení: jiný agent ověří datum, rok, čísla a jména každého textu znovu, nezávisle na tom, kdo ho psal, a
+   že odkazovaný článek na české Wikipedii existuje.
 3. V `scripts/zajimavosti.js` posunout `LAST_YEAR` na rok před vznikem sady.
 4. `node scripts/zajimavosti.js --vloz <složka>` zkontroluje a zapíše texty i zdroje a vypíše, kolik dnů se změnilo. Měsíc s chybou
    nezapíše, řekne proč a ve hře zůstane dosavadní. Hotovo je při poslední větě „všech 366 dnů je v pořádku“ a návratovém kódu 0. Druhé
