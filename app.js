@@ -670,8 +670,10 @@
     const loadMapData = memoizeBy(() => Promise.all([fetchJson('data/mapa.json'), fetchJson('data/mapa-tvary.json').catch(() => ({ shapes: {} })), fetchJson('data/mapa-opravy.json').catch(() => ({}))])
         .then(([map, shapes, fixes]) => ({ ...map, shapes: shapes.shapes || {}, skip: fixes.skip || {}, points: fixes.points || {} })));
     // Mapa ve výsledku (data/mapa-vysledku.json, docs/sovicka/154-vlastni-mapa-ve-vysledku.md); dílky podrobností se stahují až při přiblížení
+    // (stejný přehled světa kreslí i cestovní pas, passport-ui.js)
+    const loadMapOverview = memoizeBy(() => fetchJson('data/mapa-vysledku.json'));
     const resultMap = window.MudrlantMapaVysledkuUi.create({
-        loadOverview: memoizeBy(() => fetchJson('data/mapa-vysledku.json')),
+        loadOverview: loadMapOverview,
         loadTile: (name) => fetchJson(`data/mapa-vysledku/${name}.json`)
     });
     // Slepé mapy regionů (kraje, spolkové země, státy USA… – data/regiony.json), načtou se s první mapou regionu nebo města
@@ -978,7 +980,7 @@
         // díky semínku a serveru
         : mode === 'daily' || mode === 'quiz' || mode === 'vikend' ? (options.map ? loadMapData().then(map => MapQuestion.buildQuestion(item, ctx, map)).catch(() => null) : null)
         : mode === 'practice' && pool.kind === 'map' ? loadMapData().then(map => MapQuestion.buildQuestion(item, ctx, map)).catch(() => null)
-        : mode !== 'practice' || pool.kind === 'mistakes' || pool.kind === 'review' ? null
+        : mode !== 'practice' || pool.kind === 'mistakes' || pool.kind === 'review' || pool.kind === 'cesta' ? null
         : MapQuestion.nextQuestion(item, ctx, { storage: { read: () => readJson(MapQuestion.GAP_KEY), write: (value) => writeJson(MapQuestion.GAP_KEY, value) }, loadMap: loadMapData });
     // options.map = výzva (zápas turnaje) určila podle semínka, že otázka má být na mapě (když na ni položka jde)
     // options.wrong = nesprávné možnosti, které vybral volající (Dobývání: tři položky ze stejného území a tématu); popis pak zakryje
@@ -3378,6 +3380,7 @@
         if (pool.kind === 'mistakes') return { icon: 'repeat', art: 'chyby', text: `Procvičování chyb · ${loadMistakes().length}`, topic };
         if (pool.kind === 'map') return { icon: 'crosshair', art: 'rezim-mapa', text: pool.trip && mapaCtl ? mapaCtl.placeText(pool, round && round.answered) : 'Na mapě', topic };
         if (pool.kind === 'review') return { icon: 'repeat', art: 'procvicovani', text: `Procvičování · ${Math.min(pool.done + 1, pool.total)}/${pool.total}`, topic };
+        if (pool.kind === 'cesta' && pasCtl) return { ...pasCtl.trip.place(pool, round && round.answered), topic };
         if (pool.kind === 'collection') {
             const ctx = loadedTopics.get(pool.topic);
             return { icon: 'layers', text: ctx ? `${ctx.topic.title} · ${collectionLabel(ctx, pool.collection)}` : 'Procvičování', topic };
@@ -5312,6 +5315,7 @@
             return remaining ? `Další chyba (zbývá ${remaining})` : 'Hotovo – zpět do učení';
         }
         if (pool.kind === 'review') return pool.keys.length ? `Další karta (zbývá ${pool.keys.length})` : 'Hotovo – souhrn procvičování';
+        if (pool.kind === 'cesta' && pasCtl) return pasCtl.trip.nextLabel(pool);
         if (pool.kind === 'obor') return oborSealDue() ? 'Uzavřít okruh zlatou pečetí' : 'Další z oboru';
         return pool.kind === 'collection' ? 'Další z okruhu' : pool.kind === 'map' && pool.trip ? mapaCtl.nextLabel(pool) : 'Další otázka';
     };
@@ -7469,6 +7473,7 @@
         }
         // Cestovní pas: razítko za nově poznaný stát (malý čip ve výsledku, celé razítko v pasu)
         const stamp = round.correct ? notePassport(current.topic, current.id) : null;
+        if (mode === 'practice' && pool.kind === 'cesta' && pasCtl) pasCtl.trip.note(pool, round.correct, Boolean(stamp));
         if (round.correct) {
             const learned = loadLearned();
             const ids = new Set(learned[current.topic] || []);
@@ -8137,7 +8142,7 @@
         pool = nextPool;
         mode = 'practice';
         closeChooser();
-        runRound(async () => {
+        runRound(async (attempt = 0) => {
             const history = readJson(KEYS.history) || [];
             let ctx;
             let item;
@@ -8180,6 +8185,12 @@
                     }
                 }
                 if (!item) return { abort: finishReview };
+            }
+            if (pool.kind === 'cesta') {
+                // Cesta z pasu (passport-ui.js): další stát bez razítka, při chudém popisu jiná otázka na stejný stát
+                const picked = pasCtl && await pasCtl.trip.pick(pool, attempt);
+                if (!picked) return attempt ? {} : { abort: () => { const over = pool; pool = { kind: 'mix' }; if (pasCtl) pasCtl.trip.finish(over); else renderHome(); } };
+                ({ ctx, item } = picked);
             }
             if (pool.kind === 'collection') {
                 ctx = await loadTopic(pool.topic);
@@ -8286,6 +8297,13 @@
         }
         if (pool.kind === 'mistakes' && !loadMistakes().length) {
             openLearn('mistakes');
+            return;
+        }
+        // Cesta z pasu dohraná: do pasu, kde nová razítka bouchnou
+        if (pool.kind === 'cesta' && pasCtl && pasCtl.trip.isOver(pool)) {
+            const over = pool;
+            pool = { kind: 'mix' };
+            pasCtl.trip.finish(over);
             return;
         }
         // Obor právě dokončený: na stránku oboru, kde se okruh uzavře pečetí
@@ -12212,7 +12230,8 @@
     };
 
     // --- Cestovní pas (passport.js): razítko za každý poznaný stát (Zeměpis: stát a hlavní město, Vlajky: vlajka a státní znak) ---
-    // Zápis po správné odpovědi (notePassport), okno z dlaždice Pas v Mém postupu, malý čip ve výsledku a razítka v souhrnu Bleskovky a Přežití
+    // Zápis po správné odpovědi (notePassport), dlaždice Pas v Mém postupu, malý čip ve výsledku a razítka v souhrnu Bleskovky a Přežití;
+    // okno pasu a hru Vyrazit na cestu má passport-ui.js
     const loadPassport = () => (Passport ? Passport.parse(readJson(Passport.KEY)) : null);
     // Zpětné doplnění z poznaných položek pro načtená témata; téma bez poznaných položek se jen označí. Vrací stav.
     const fillPassport = (state, countries) => {
@@ -12240,89 +12259,31 @@
         return result.stamp ? ctx.countries[result.stamp].name : null;
     };
     // Načte témata pasu, která ještě nejsou doplněná, a doplní je; vrací { state, countries }
-    let passportCountries = null;
     const preparePassport = async () => {
         const learned = loadLearned();
         const missing = Passport.TOPICS.filter(topicId => !loadPassport().filled[topicId] && (learned[topicId] || []).length);
         const countries = await loadCountries();
-        passportCountries = countries;
         await Promise.all(missing.map(topicId => loadTopic(topicId).catch(() => null)));
         const state = fillPassport(loadPassport(), countries);
         writeJson(Passport.KEY, state);
         return { state, countries };
     };
-    let passportPage = 0;
-    // Okno pasu: otevře se na první stránce s novým razítkem (jinak na obálce, nebo kde hráč minule skončil)
-    const openPassport = async () => {
-        if (!Passport) return;
-        touchTip('passport');
-        let ready;
-        try { ready = await preparePassport(); } catch (error) { showToast('Pas se teď nepodařilo načíst. Zkus to za chvíli.'); return; }
-        const pass = Passport.book(ready.state, ready.countries);
-        const fresh = Passport.firstFreshPage(pass);
-        passportPage = fresh || Math.min(passportPage, pass.pages.length - 1);
-        renderPassport();
+    // Dlaždice Pas pod oknem (záložka Postup) přestane hlásit nová razítka, jakmile je hráč v pasu uvidí
+    const refreshPassportTile = () => {
+        const tile = document.querySelector('#postup-tiles [data-open-passport]');
+        if (tile) { tile.outerHTML = passportTile(); renderIcons(document.getElementById('postup-tiles')); }
     };
-    // Listování klávesami šipek, dokud je pas otevřený (jeden posluchač pro celou aplikaci)
-    let passportKeys = false;
-    const renderPassport = () => {
-        if (!passportKeys) {
-            passportKeys = true;
-            document.addEventListener('keydown', (event) => {
-                if (!document.querySelector('#dialog-overlay [data-pas]') || event.altKey || event.ctrlKey || event.metaKey) return;
-                if (event.key === 'ArrowRight') { event.preventDefault(); turnPassport(1); }
-                if (event.key === 'ArrowLeft') { event.preventDefault(); turnPassport(-1); }
-            });
-        }
-        renderPassportWith(passportCountries);
-    };
-    const renderPassportWith = (countries) => {
-        const state = loadPassport();
-        const pass = Passport.book(state, countries);
-        passportPage = Math.max(0, Math.min(pass.pages.length - 1, passportPage));
-        const reduced = reducedMotion();
-        const overlay = showDialog('Cestovní pas', `${Passport.passHtml(pass, passportPage, { reduced, canShare: Boolean(ShareCard) && pass.have > 0 })}${dialogBackButton('mt-2')}`, { onClick: passportClick });
-        applyProgress(overlay);
-        Passport.bindSwipe(overlay.querySelector('[data-pas-book]'), turnPassport);
-        const page = pass.pages[passportPage];
-        // „i“ v záhlaví stránky kontinentu: zdroje vlajek z Commons na stránce (photo-source.js, stát je napsaný, nic tajného)
-        const sourceSlot = overlay.querySelector('[data-pas-source]');
-        if (sourceSlot && PhotoSource && Passport.pageSources) PhotoSource.attach(sourceSlot, Passport.pageSources(page), { secret: false, place: 'inline', tone: 'light' });
-        // Nová razítka na této stránce bouchnou jednou (zvuk razítka), pak jsou viděná; velké razítko kontinentu také
-        if (page.kind === 'continent') {
-            const freshIds = page.cells.filter(cell => cell.fresh).map(cell => cell.id);
-            const freshBig = page.part === 0 && page.continent.doneFresh ? [page.continent.id] : [];
-            if (freshIds.length || freshBig.length) {
-                writeJson(Passport.KEY, Passport.markSeen(state, freshIds, freshBig));
-                if (Sound) Sound.play('stamp');
-                // Dlaždice Pas pod oknem (záložka Postup) přestane hlásit nová razítka
-                const tile = document.querySelector('#postup-tiles [data-open-passport]');
-                if (tile) { tile.outerHTML = passportTile(); renderIcons(document.getElementById('postup-tiles')); }
-            }
-        }
-    };
-    const turnPassport = (step) => {
-        const countries = passportCountries;
-        if (!countries) return;
-        const total = Passport.book(loadPassport(), countries).pages.length;
-        const next = Math.max(0, Math.min(total - 1, passportPage + step));
-        if (next === passportPage) return;
-        passportPage = next;
-        renderPassportWith(countries);
-        // Zaměření zůstane na šipce (na krajní stránce na té druhé), ať jde listovat dál z klávesnice
-        const button = (step > 0 ? ['[data-pas-next]', '[data-pas-prev]'] : ['[data-pas-prev]', '[data-pas-next]']).map(selector => document.querySelector(selector)).find(node => node && !node.disabled);
-        if (button) button.focus({ preventScroll: true });
-    };
-    const passportClick = (event) => {
-        if (event.target.closest('[data-pas-prev]')) { turnPassport(-1); return; }
-        if (event.target.closest('[data-pas-next]')) { turnPassport(1); return; }
-        const go = event.target.closest('[data-pas-go]');
-        if (go) { turnPassport(Number(go.dataset.pasGo) - passportPage); return; }
-        if (event.target.closest('[data-pas-share]') && ShareCard) {
-            const countries = passportCountries;
-            if (countries) ShareCard.shareText({ text: `${Passport.shareText(Passport.book(loadPassport(), countries))}\n${appUrl()}` }, { toast: showToast, copied: 'Pas je zkopírovaný ve schránce' });
-        }
-    };
+    // Komu pas patří: obrázek a jméno přihlášeného hráče, jinak Mudrlant s doplňky a jméno z diplomu (když ho hráč vyplnil)
+    const passportHolder = () => (signedUser() && myProfile
+        ? { name: playerName(myProfile), photo: framePreview(null, 'h-full w-full text-4xl') }
+        : { name: Rewards ? loadRewards().name || '' : '', photo: owlLogo('h-full w-full', 'h-full w-full object-contain') });
+    // Okno pasu, listování a hra Vyrazit na cestu (passport-ui.js)
+    const pasCtl = Passport && window.MudrlantPassportUi ? window.MudrlantPassportUi.create({
+        applyProgress, closeDialog, dialogBackButton, goTab, holder: passportHolder, loadCountries, loadMapOverview, loadTopic, onSeen: refreshPassportTile, PhotoSource,
+        preparePassport, readJson, reducedMotion: () => reducedMotion(), ShareCard: window.MudrlantShareCard || null, shareUrl: () => appUrl(), showDialog, showToast, Sound,
+        startPractice, touchTip: (...args) => touchTip(...args), writeJson
+    }) : null;
+    const openPassport = () => { if (pasCtl) pasCtl.open(); };
     // Dlaždice v Mém postupu: počet států, se zlatým lemem, když v pasu čekají nová razítka
     // Pas ještě není doplněný z dřívějška: doplní se na pozadí (jednou) a dlaždice se pak překreslí
     let passportFilling = null;
@@ -18592,6 +18553,7 @@
             const archived = mode === 'daily' && current && current.archive ? current.dailyDate : '';
             const archivedQuiz = mode === 'quiz' && quiz && quiz.archive ? quiz.day : '';
             if (mode === 'practice' && pool.kind === 'map' && mapaCtl) mapaCtl.open();
+            else if (mode === 'practice' && pool.kind === 'cesta' && pasCtl) pasCtl.trip.leave(pool);
             else if (fromLearn) openLearn(pool.kind === 'mistakes' ? 'mistakes' : pool.kind === 'review' ? 'home' : pool.kind === 'obor' ? 'obor' : learn.view);
             else { renderHome(); if (archived && archiveCtl) archiveCtl.openTopics(archived); else if (archivedQuiz && archiveCtl) archiveCtl.back(archivedQuiz); }
         } else if (screen === 'challenge-done') {

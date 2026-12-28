@@ -2395,7 +2395,7 @@ button.ret-krok-tlacitko:active { background: rgb(185 119 27 / 0.12); }
 .pas-ink { position: relative; }
 @media (prefers-reduced-motion: no-preference) {
     .pas-thud { animation: pasThud 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.25) both; }
-    .pas-thud::after { content: ''; position: absolute; inset: -3px; border-radius: inherit; border: 3px solid currentColor; opacity: 0; animation: pasInk 0.6s ease-out both; animation-delay: inherit; pointer-events: none; }
+    .pas-thud::after { content: ''; position: absolute; inset: -3px; border-radius: 999px; border: 3px solid currentColor; opacity: 0; animation: pasInk 0.6s ease-out both; animation-delay: inherit; pointer-events: none; }
     .pas-d1 { animation-delay: 0.16s; }
     .pas-d2 { animation-delay: 0.32s; }
     .pas-d3 { animation-delay: 0.48s; }
@@ -2416,6 +2416,121 @@ button.ret-krok-tlacitko:active { background: rgb(185 119 27 / 0.12); }
     55% { opacity: 0.45; }
     100% { opacity: 0; transform: scale(1.18); }
 }
+
+/* Cestovní pas (passport-ui.js): okno je kožený obal, uvnitř papírová stránka s kompasem (icons/postup/pas-strana.webp) a razítky.
+   Barvy inkoustu světadílů, písma a mapy jsou proměnné; v tmavém režimu papír ztmavne a inkoust s ním, takže text má na papíru
+   kontrast aspoň 4,5 : 1 (hlídá tests/passport.test.js). Výšky jsou pevné, ať se okno při listování nehýbe a vejde se na 360 × 640. */
+@font-face { font-family: 'Pas Razitko'; src: url(fonts/oswald-latin.woff2) format('woff2'); font-weight: 200 700; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Pas Razitko'; src: url(fonts/oswald-latin-ext.woff2) format('woff2'); font-weight: 200 700; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+.pas-okno {
+    --pas-eu: #1c4a87; --pas-as: #a11d38; --pas-af: #85460a; --pas-na: #1d6436; --pas-sa: #0a6266; --pas-oc: #5a3a9c; --pas-svet: #6b1a2c;
+    --pas-text: #3b2614; --pas-tlumene: #6d4c2b; --pas-zeme: rgb(120 86 48 / 0.2); --pas-pobrezi: rgb(96 66 34 / 0.5); --pas-sit: rgb(96 66 34 / 0.16); --pas-mezera: rgb(255 246 226 / 0.85);
+    padding: 0.75rem; color: #f7e6c4; background-color: #5b1526;
+    background-image: linear-gradient(rgb(118 28 48 / 0.35), rgb(46 8 18 / 0.45)), url(icons/textury/textura-kuze.webp); background-size: auto, 280px; background-blend-mode: normal, luminosity;
+    box-shadow: inset 0 0 0 1px rgb(255 214 150 / 0.22), inset 0 2px 0 rgb(255 255 255 / 0.12), 0 24px 50px -12px rgb(0 0 0 / 0.65);
+}
+.pas-okno > [data-dialog-head] { position: relative; top: 0; margin: 0 0 0.375rem; padding: 0 0.25rem 0 0.5rem; min-height: 2.5rem; background: none; }
+.pas-okno #dialog-title { font-family: 'Pas Razitko', 'Arial Narrow', sans-serif; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: #f3cf86; text-shadow: 0 1px 1px rgb(0 0 0 / 0.55); }
+.pas-okno > [data-dialog-head] [data-close] { margin: 0; color: #f7e0b4; }
+.pas-okno > [data-dialog-head] [data-close]:hover { background: rgb(0 0 0 / 0.25); }
+.pas-c-EU { color: var(--pas-eu); } .pas-c-AS { color: var(--pas-as); } .pas-c-AF { color: var(--pas-af); }
+.pas-c-NA { color: var(--pas-na); } .pas-c-SA { color: var(--pas-sa); } .pas-c-OC { color: var(--pas-oc); } .pas-c-svet { color: var(--pas-svet); }
+/* Stránka: papír, zakulacené rohy venku, hřbet vlevo ve stínu */
+.pas-strana {
+    position: relative; display: flex; flex-direction: column; gap: 0.5rem; height: 33rem; padding: 0.75rem 0.75rem 0.375rem; overflow: hidden; user-select: none; touch-action: pan-y;
+    color: var(--pas-text); background: #f6e7c8 url(icons/postup/pas-strana.webp) center / 100% 100%; border-radius: 0.375rem 1.1rem 1.1rem 0.375rem;
+    justify-content: space-between; box-shadow: inset 14px 0 16px -12px rgb(70 38 12 / 0.55), inset 0 0 0 1px rgb(120 80 36 / 0.35), 0 1px 0 #e6d3ab, 0 3px 0 -1px #cdb688, 0 8px 16px -6px rgb(0 0 0 / 0.6);
+}
+.pas-pata { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-top: auto; min-height: 2rem; }
+.pas-cislo { font-size: 0.75rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--pas-tlumene); }
+.pas-odkaz { display: inline-flex; align-items: center; gap: 0.125rem; min-height: 2.25rem; margin-left: -0.25rem; padding: 0 0.25rem; border-radius: 0.5rem; font-size: 0.8125rem; font-weight: 800; color: var(--pas-text); }
+button.pas-odkaz { text-decoration: underline; text-decoration-color: rgb(110 76 42 / 0.5); text-underline-offset: 3px; }
+/* Osobní stránka */
+.pas-osobni .pas-pata { margin-top: 0; }
+.pas-foto { position: relative; display: block; flex-shrink: 0; width: 5.3rem; height: 6.4rem; overflow: hidden; border-radius: 0.375rem; background: linear-gradient(#dfe9ee, #b9cfd8); box-shadow: inset 0 0 0 1px rgb(60 38 18 / 0.45), 0 0 0 3px rgb(255 250 238 / 0.75), 0 0 0 4px rgb(96 66 34 / 0.35); }
+.pas-foto > span { border-radius: 0; }
+.pas-popisek { font-size: 0.6875rem; font-weight: 700; line-height: 1.2; letter-spacing: 0.02em; color: var(--pas-tlumene); }
+.pas-udaj { font-family: 'Pas Razitko', 'Arial Narrow', sans-serif; font-weight: 500; font-size: 1.1875rem; line-height: 1.2; color: var(--pas-text); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.pas-udaj:is([data-pas-total], [data-pas-vydano]), .pas-cislo { white-space: nowrap; }
+.pas-sdilet { position: absolute; right: 0.375rem; top: 0.375rem; display: flex; height: 2.75rem; width: 2.75rem; align-items: center; justify-content: center; border-radius: 0.75rem; color: var(--pas-svet); }
+.pas-mapa { position: relative; width: 100%; aspect-ratio: 2.3202740795783607; }
+.pas-mapa canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pas-zalozky { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.375rem; }
+.pas-zalozka { position: relative; display: flex; width: 100%; height: 100%; min-height: 3.25rem; flex-direction: column; align-items: center; justify-content: center; gap: 1px; overflow: hidden; border-radius: 0.5rem; border: 1.5px solid currentColor; box-shadow: inset 0 0 0 2px rgb(255 248 232 / 0.55), inset 0 0 0 2.75px currentColor; padding: 0.125rem 0.25rem; text-align: center; }
+.pas-zalozka-vypln { position: absolute; left: 0; top: 0; bottom: 0; background: currentColor; opacity: 0.13; }
+.pas-zalozka-cela .pas-zalozka-vypln { opacity: 1; }
+.pas-zalozka-cela .pas-zalozka-nazev, .pas-zalozka-cela .pas-zalozka-pocet { color: #fff3d8; }
+.pas-zalozka-nazev { position: relative; font-family: 'Pas Razitko', 'Arial Narrow', sans-serif; font-weight: 600; font-size: 0.8125rem; line-height: 1.12; }
+.pas-zalozka-pocet { position: relative; display: inline-flex; align-items: center; gap: 0.25rem; font-size: 0.75rem; font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.pas-plus { border-radius: 999px; background: #f3b93c; padding: 0 0.3rem; font-size: 0.6875rem; line-height: 1.35; color: #3b1408; }
+.pas-pravidla { font-size: 0.75rem; font-weight: 600; line-height: 1.35; color: var(--pas-text); }
+.pas-mrz { display: flex; flex-direction: column; font-family: 'Hadej Stroj', ui-monospace, monospace; font-size: 0.8125rem; line-height: 1.15; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; color: rgb(59 38 20 / 0.62); }
+/* Stránka světadílu */
+.pas-hlava { display: flex; align-items: center; gap: 0.375rem; min-height: 2rem; padding-bottom: 0.25rem; border-bottom: 3px double currentColor; }
+.pas-nadpis { min-width: 0; font-family: 'Pas Razitko', 'Arial Narrow', sans-serif; font-weight: 600; font-size: 1.25rem; line-height: 1.15; letter-spacing: 0.03em; text-transform: uppercase; }
+.pas-hlava-pocet { margin-left: auto; flex-shrink: 0; font-size: 0.875rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--pas-text); }
+.pas-mrizka { display: grid; flex: 1 1 0; min-height: 0; gap: 0.125rem 0; margin: 0 -0.25rem; }
+.pas-mrizka-6 { grid-template: repeat(3, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); }
+.pas-mrizka-12 { grid-template: repeat(4, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr)); }
+.pas-mrizka-15 { grid-template: repeat(5, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr)); }
+.pas-policko { position: relative; min-width: 0; min-height: 0; }
+.pas-policko > .pas-ink { display: block; height: 100%; width: 100%; }
+.pas-velke { grid-column: span 2; grid-row: span 2; }
+/* Otisk: nerovnoměrný inkoust je maska z jedné dlaždice nakreslené v paměti (--pas-inkoust), každé razítko z ní bere jiné místo */
+.pas-otisk { display: block; height: 100%; width: 100%; overflow: visible; -webkit-mask: var(--pas-inkoust, none) 0 0 / 150px; mask: var(--pas-inkoust, none) 0 0 / 150px; }
+.pas-m1 { -webkit-mask-position: 37px 61px; mask-position: 37px 61px; } .pas-m2 { -webkit-mask-position: 90px 14px; mask-position: 90px 14px; } .pas-m3 { -webkit-mask-position: 12px 108px; mask-position: 12px 108px; }
+.pas-m4 { -webkit-mask-position: 120px 83px; mask-position: 120px 83px; } .pas-m5 { -webkit-mask-position: 65px 132px; mask-position: 65px 132px; }
+.pas-pismo, .pas-datum { font-family: 'Pas Razitko', 'Arial Narrow', sans-serif; font-weight: 600; fill: currentColor; }
+.pas-datum { font-weight: 500; }
+.pas-vlajka { opacity: 0.92; }
+.pas-nahrada, .pas-bez-vlajky > :not(.pas-nahrada) { display: none; }
+.pas-bez-vlajky > .pas-nahrada { display: inline; }
+.pas-nove { position: absolute; right: 0; top: 0; border-radius: 999px; background: #f3b93c; padding: 0 0.375rem; font-size: 0.6875rem; font-weight: 900; line-height: 1.45; color: #3b1408; box-shadow: 0 1px 2px rgb(0 0 0 / 0.35); }
+.pas-prazdna { margin: auto; max-width: 15rem; text-align: center; font-size: 1rem; font-weight: 700; line-height: 1.4; color: var(--pas-text); }
+.pas-konec { font-size: 1rem; font-weight: 900; line-height: 1.25; }
+.pas-prazdna .pas-konec { margin-bottom: 0.25rem; font-size: 1.125rem; }
+.pas-chybi-seznam { display: flex; flex: 1 1 0; min-height: 0; flex-wrap: wrap; align-content: flex-start; font-size: 0.875rem; font-weight: 600; line-height: 1.5; color: var(--pas-text); }
+.pas-chybi-seznam > li:not(:last-child)::after { content: ','; margin-right: 0.3em; }
+.pas-chybi-hodne { font-size: 0.8125rem; line-height: 1.42; }
+/* Spodní řádek na obalu: šipky a zlaté tlačítko Vyrazit na cestu */
+.pas-sipka { display: flex; height: 3rem; min-width: 2.75rem; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 0.875rem; color: #f7e0b4; background: rgb(0 0 0 / 0.26); box-shadow: inset 0 0 0 1px rgb(255 214 150 / 0.28); }
+.pas-sipka:disabled { opacity: 0.35; }
+.pas-do-pasu { flex: 1 1 0; font-size: 0.9375rem; font-weight: 800; }
+.pas-cesta { display: flex; width: 100%; height: 3rem; flex-direction: column; align-items: center; justify-content: center; border-radius: 0.875rem; border-bottom-width: 4px; background-color: #f0b13a; color: #3b1408; }
+.pas-cesta-nazev { font-size: 1rem; font-weight: 900; line-height: 1.15; }
+.pas-cesta-popis { font-size: 0.75rem; font-weight: 700; line-height: 1.2; }
+.pas-vse { display: block; text-align: center; font-size: 0.875rem; font-weight: 700; line-height: 1.25; color: #f7e0b4; }
+@media (max-height: 770px) {
+    .pas-strana { height: 27.25rem; gap: 0.375rem; padding-top: 0.625rem; }
+    .pas-foto { width: 4.4rem; height: 5.2rem; }
+    .pas-zalozka { min-height: 2.75rem; }
+    .pas-pravidla { font-size: 0.71875rem; line-height: 1.3; }
+    .pas-mrz { font-size: 0.75rem; }
+}
+@media (max-height: 770px) and (max-width: 380px) { .pas-chybi-hodne { font-size: 0.75rem; } }
+/* Nejužší displeje (320 bodů): údaje a strojový řádek menším písmem, ať se nelámou */
+@media (max-width: 340px) { .pas-udaj { font-size: 0.9375rem; } .pas-mrz { font-size: 0.5625rem; } }
+/* Nejnižší displeje (568 bodů): pravidlo je i v tipu, místo něj se vejde mapa a záložky */
+@media (max-height: 610px) { .pas-strana { height: 23.75rem; } .pas-pravidla { display: none; } .pas-chybi-hodne { line-height: 1.32; } }
+@media (prefers-color-scheme: dark) {
+    .pas-okno {
+        --pas-eu: #0d2a54; --pas-as: #620a1e; --pas-af: #4c2402; --pas-na: #083619; --pas-sa: #023539; --pas-oc: #351c67; --pas-svet: #55101f;
+        --pas-text: #25160a; --pas-tlumene: #3a250e; --pas-zeme: rgb(60 38 16 / 0.22); --pas-pobrezi: rgb(48 30 12 / 0.5); --pas-sit: rgb(48 30 12 / 0.18); --pas-mezera: rgb(226 206 166 / 0.7);
+        background-color: #3d0d19;
+    }
+    .pas-strana { background-color: #bdb09c; background-blend-mode: multiply; box-shadow: inset 14px 0 16px -12px rgb(40 20 6 / 0.7), inset 0 0 0 1px rgb(60 36 12 / 0.5), 0 1px 0 #9c8a69, 0 3px 0 -1px #7d6d50, 0 8px 16px -6px rgb(0 0 0 / 0.8); }
+    .pas-foto { background: linear-gradient(#a9b7bd, #84979f); box-shadow: inset 0 0 0 1px rgb(40 24 10 / 0.5), 0 0 0 3px rgb(226 210 176 / 0.6), 0 0 0 4px rgb(48 30 12 / 0.4); }
+    .pas-zalozka { box-shadow: inset 0 0 0 2px rgb(206 186 148 / 0.6), inset 0 0 0 2.75px currentColor; }
+    .pas-mrz { color: rgb(37 22 10 / 0.7); }
+    .pas-cesta { background-color: #dc9d2b; }
+}
+/* Otočení listu: nová stránka se přiklopí od hřbetu (dál), nebo od kraje (zpět) */
+@media (prefers-reduced-motion: no-preference) {
+    .pas-list-dal { animation: pasListDal 0.28s ease-out both; transform-origin: 0 50%; }
+    .pas-list-zpet { animation: pasListZpet 0.28s ease-out both; transform-origin: 0 50%; }
+}
+@keyframes pasListDal { from { opacity: 0.2; transform: perspective(900px) translateX(18px) rotateY(14deg); } to { opacity: 1; transform: none; } }
+@keyframes pasListZpet { from { opacity: 0.2; transform: perspective(900px) translateX(-18px) rotateY(-24deg); } to { opacity: 1; transform: none; } }
 
 /* Hnízdo – vzhled obrazovek (nest-ui.js: Hnízdo, Soví les, Tržnice a řádky v jejich oknech). Všechno kolem malované scény patří
    do stejného lesa: ve světlém režimu pergamen s písmem barvy kůry, v tmavém tmavé dřevo s krémovým písmem. Hotová potřeba je
