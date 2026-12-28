@@ -54,7 +54,7 @@ test('rozpočet za den klesá se zkušeností hráče', () => {
 });
 
 test('funkci, kterou hráč už používá, tip nenabídne; tip se ukáže jen jednou', () => {
-    const player = { answered: 700, typedCorrect: 5, created: 2, challenges: 4, tourPlayed: 1, reviewed: 3, noHint: 40, bestStreak: 9, wins: 20, weeksDone: 1,
+    const player = { answered: 700, created: 2, challenges: 4, tourPlayed: 1, reviewed: 3, noHint: 40, bestStreak: 9, wins: 20, weeksDone: 1,
         quizDone: 9, blitzGames: 2, orderAnswered: 8, mapAnswered: 6, sharedImages: 1, freezesUsed: 1, chestsOpened: 1, mysterySolved: 2, goldCorrect: 3, bossFights: 1, chainDone: 3 };
     const ctx = base({ counters: player, signedIn: true });
     const offered = [];
@@ -246,7 +246,7 @@ test('tip Braň svůj hrad (Dobývání): jen přihlášenému, který Dobýván
     assert.doesNotMatch(tip.text, /\b(přišel|přišla|dozvěděl|dozvěděla|byl jsi|byla jsi)\b/);
 });
 
-test('tip Hlasuj o speciálním turnaji: jen přihlášenému s hlasováním v databázi; kdo hlasoval, nedostane; psaní za 1,5× jen pro jednoho hráče', () => {
+test('tip Hlasuj o speciálním turnaji: jen přihlášenému s hlasováním v databázi; kdo hlasoval, nedostane', () => {
     const at = (ctx, state = Tips.EMPTY) => Tips.pick({ ...state, seen: Tips.TIPS.filter(tip => tip.id !== 'hlasovani').map(tip => tip.id) }, ctx);
     assert.equal(at(base({ counters: { answered: 20 } })), null, 'host ne');
     assert.equal(at(base({ counters: { answered: 20 }, signedIn: true, poll: false })), null, 'databáze bez hlasování');
@@ -256,7 +256,6 @@ test('tip Hlasuj o speciálním turnaji: jen přihlášenému s hlasováním v d
     assert.match(tip.text, /4 témat[\s\S]*Hlas můžeš měnit, dokud hlasování běží/);
     assert.equal(at(base({ counters: { answered: 20 }, signedIn: true }), Tips.touch(Tips.EMPTY, 'poll')), null, 'už hlasoval(a)');
     assert.doesNotMatch(tip.text, /\b(hlasoval|hlasovala|vybral|vybrala)\b/);
-    assert.match(Tips.BY_ID.get('psani').text, /1,5× víc bodů[\s\S]*jen ve hře pro jednoho hráče/);
 });
 
 test('tip Sdílej umístění z turnaje: jen přihlášenému, kdo už v turnaji hrál; kdo umístění sdílel nebo stáhl, nedostane', () => {
