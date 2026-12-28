@@ -83,13 +83,14 @@
 
     // --- Celé okno ---
     const arrow = (dir, disabled) => `<button type="button" data-pas-${dir} ${disabled ? 'disabled' : ''} aria-label="${dir === 'prev' ? 'Předchozí stránka' : 'Další stránka'}" class="pas-sipka"><i data-lucide="chevron-${dir === 'prev' ? 'left' : 'right'}" class="h-5 w-5"></i></button>`;
-    // Tlačítko Vyrazit na cestu: jen státy bez razítka; area = světadíl, prázdné = celý svět
-    const tripButton = (pass, area, text = 'Vyrazit na cestu') => {
+    // Tlačítko Vyrazit na cestu: jen státy bez razítka; area = světadíl, prázdné = celý svět. Na konci cesty je světadíl v záhlaví stránky,
+    // tlačítko tam má jen počet otázek (again).
+    const tripButton = (pass, area, again = false) => {
         const size = Passport.tripSize(pass, area);
         if (!size) return '';
         const where = area ? pass.continents.find(continent => continent.id === area).name : 'Celý svět';
-        const count = plural(size, 'otázka', 'otázky', 'otázek');
-        return `<button type="button" data-pas-cesta="${area}" aria-label="${esc(`${text}: ${where}, ${count} na státy bez razítka`)}" class="pas-cesta btn-3d"><span class="pas-cesta-nazev">${text}</span><span class="pas-cesta-popis">${esc(`${where} · ${count}`)}</span></button>`;
+        const count = plural(size, 'otázka', 'otázky', 'otázek'), text = again ? 'Další cesta' : 'Vyrazit na cestu';
+        return `<button type="button" data-pas-cesta="${area}" aria-label="${esc(`${text}: ${where}, ${count} na státy bez razítka`)}" class="pas-cesta btn-3d"><span class="pas-cesta-nazev">${text}</span><span class="pas-cesta-popis">${esc(again ? count : `${where} · ${count}`)}</span></button>`;
     };
     const frame = ({ at, total, label, body, foot, bar, cls = '' }) => `
         <div data-pas data-pas-page="${at}" class="flex flex-col gap-2">
@@ -125,16 +126,15 @@
     const tripDone = (pass) => pass.continents.filter(continent => continent.complete && continent.doneFresh);
     const tripHtml = (pass, trip, { reduced = false } = {}) => {
         const cells = tripCells(pass, trip), done = tripDone(pass);
-        const where = trip.area ? pass.continents.find(continent => continent.id === trip.area).name : 'Celý svět';
+        const area = trip.area ? pass.continents.find(continent => continent.id === trip.area) : { ...pass, name: 'Celý svět', short: 'Celý svět', complete: pass.have === pass.total };
         const text = cells.length ? `${plural(cells.length, 'nové razítko', 'nová razítka', 'nových razítek')} z ${plural(trip.total, 'otázky', 'otázek', 'otázek')}` : 'Tentokrát bez razítka';
         const source = Passport.pageSources({ cells }).length ? '<span data-pas-source class="flex shrink-0 items-center"></span>' : '';
-        const again = tripButton(pass, trip.area, 'Další cesta');
+        const again = tripButton(pass, trip.area, true);
         return frame({
             at: 0, total: 0, label: `Konec cesty: ${text}`,
-            body: `${headHtml('Konec cesty', esc(where), trip.area ? ink(trip.area) : 'pas-c-svet', source)}
-            <p data-pas-konec class="pas-konec">${esc(text)}</p>
-            ${cells.length || done.length ? gridHtml(cells, done, { reduced, label: 'Nová razítka' }) : '<p class="pas-prazdna">Státy na tebe počkají. Příště to vyjde.</p>'}`,
-            foot: `<span class="pas-odkaz pas-hotovo">${esc(`V pase máš ${pass.have} z ${pass.total}`)}</span>`,
+            body: `${headHtml(area.short, `${area.have} z ${area.total}`, trip.area ? ink(trip.area) : 'pas-c-svet', source)}
+            ${cells.length || done.length ? `<p data-pas-konec class="pas-konec">${esc(text)}</p>${gridHtml(cells, done, { reduced, label: 'Nová razítka' })}` : `<div class="pas-prazdna"><p data-pas-konec class="pas-konec">${esc(text)}</p><p>Státy na tebe počkají.</p></div>`}`,
+            foot: `<span class="pas-odkaz pas-hotovo">${area.complete ? 'Máš všechna razítka' : esc(`Chybí ještě ${plural(area.total - area.have, 'stát', 'státy', 'států')}`)}</span>`,
             bar: `<button type="button" data-pas-do-pasu class="pas-sipka pas-do-pasu">Do pasu</button>${again ? `<span class="min-w-0 flex-1">${again}</span>` : ''}`
         });
     };
