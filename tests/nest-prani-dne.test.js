@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const Nest = require('../nest.js');
 const Texty = require('../nest-prani-dne-texty.js');
-const { POHADKY, PUVOD } = require('../nest-pohadky.js'); // texty pohádek hlídá tests/nest-pohadky.test.js
+const { AUTORI, POHADKY, POLICE, PUVOD } = require('../nest-pohadky.js'); // texty pohádek hlídá tests/nest-pohadky.test.js
 const { addDays, ITEMS } = Nest;
 
 const D0 = '2027-01-10';
@@ -61,7 +61,7 @@ test('za rok se vystřídají všechny druhy přání, dva dny po sobě nejsou s
         assert.equal(new Set(log.filter(one => one.kind === 'hracka').map(one => one.item)).size, 4);
         assert.equal(new Set(log.filter(one => one.kind === 'jidlo').map(one => one.item)).size, 4);
         assert.ok(new Set(log.map(one => one.text)).size > 40);
-        // Uložené zůstane malé (i kdyby hráč viděl všechny procházky a pohádky, vejde se to do 12 kB)
+        // Uložené zůstane malé (kdyby hráč přečetl všechny pohádky, hlídá test autorů níž)
         assert.ok(Object.keys(state.pd).length <= 21);
         assert.ok(JSON.stringify([state.pd, state.pdt]).length < 12000);
         // Staré denní odměny se po čase sečtou do base a den zůstane vyplacený
@@ -77,9 +77,7 @@ test('dospělý si přeje jen to, co je zdarma, a zážitky ani pohádky se neop
     const { log } = year('semeno', { gn: 200, days: 900 });
     assert.deepEqual([...new Set(log.map(one => one.kind))].sort(), ['fotka', 'mazleni', 'pohadka', 'prochazka']);
     const tales = log.filter(one => one.kind === 'pohadka').map(one => one.story.id);
-    const all = POHADKY.length;
-    assert.ok(tales.length > all, `${tales.length} pohádek za 900 dnů`);
-    for (let i = 0; i + all <= tales.length; i++) assert.equal(new Set(tales.slice(i, i + all)).size, all, `pohádky od ${i}`);
+    for (let i = 0; i < tales.length; i += POHADKY.length) assert.equal(new Set(tales.slice(i, i + POHADKY.length)).size, Math.min(tales.length - i, POHADKY.length), `pohádky od ${i}`);
     // Procházka: zopakovat se smí jen zážitek, který hráč viděl nejdéle ze všech, co se k měsíci hodí
     const seen = {};
     for (const one of log.filter(x => x.kind === 'prochazka')) {
@@ -148,6 +146,69 @@ test('péče správnou věcí přání splní, jinou věcí ne, a hrát si jde i
     assert.equal(wish(fed.state).status, 'over');
     assert.ok(Texty.ZITRA.includes(wish(fed.state).note));
     assert.equal(Nest.care(wishing('jidlo', 'zizalky'), D0, 'hlad', 'zizalky').prani.kind, 'jidlo');
+});
+
+test('pohádka: hráč si vybírá autora, nic se neopakuje, dokud je od koho číst něco nového', () => {
+    const byId = Object.fromEntries(POHADKY.map(one => [one.id, one]));
+    const ids = (list) => list.map(one => one.id);
+    const evening = (state, today) => ({ ...state, pd: { [today]: { id: 't1', k: 'pohadka' } } });
+    const first = Nest.autoriPohadek(wishing('pohadka'), D0);
+    assert.equal(first.nabidka.length, 6);
+    assert.equal(new Set(ids(first.nabidka)).size, 6);
+    assert.deepEqual(first, Nest.autoriPohadek(wishing('pohadka'), D0), 'nabídka se za den nemění');
+    assert.notDeepEqual(ids(first.nabidka), ids(Nest.autoriPohadek(wishing('pohadka'), addDays(D0, 1)).nabidka), 'druhý den je jiná');
+    // Police: každý autor právě jednou, napřed lidé podle příjmení, lidová vyprávění na konci
+    const all = first.police.flatMap(one => one.autori);
+    assert.deepEqual(ids(all).sort(), Object.keys(AUTORI).sort());
+    assert.deepEqual(first.police.map(one => one.name), Object.values(POLICE));
+    for (const { name, autori } of first.police) {
+        const folk = autori.map(one => Boolean(AUTORI[one.id].l));
+        assert.deepEqual(folk, [...folk].sort((a, b) => a - b), name);
+    }
+    for (const one of all) assert.deepEqual(one, { id: one.id, name: AUTORI[one.id].j, info: AUTORI[one.id].k, read: false });
+    // Vybraný autor opravdu přijde na řadu, neznámý nebo žádný = vybere hra
+    for (const id of Object.keys(AUTORI)) {
+        const { ok, prani, state } = Nest.splnPraniDne(wishing('pohadka'), D0, id);
+        assert.equal(ok, true);
+        assert.equal(byId[prani.story.id].o, id);
+        assert.equal(prani.story.origin, PUVOD[id]);
+        assert.equal(Nest.praniDne(state, D0).story.id, prani.story.id);
+        assert.equal(Nest.splnPraniDne(state, D0, 'ezop').prani.story.id, prani.story.id, 'podruhé tatáž, i s jiným autorem');
+    }
+    for (const id of ['', 'nikdo', 'constructor', '__proto__']) assert.ok(byId[Nest.splnPraniDne(wishing('pohadka'), D0, id).prani.story.id], id);
+    assert.equal(byId[Nest.splnPraniDne(wishing('prochazka'), D0, 'ezop').prani.story.id], undefined, 'procházky se autor netýká');
+    // Hráč vybírá pořád z dnešní šestice (první, nebo podle kostky): žádný příběh dvakrát, dokud nejsou přečtené všechny
+    for (const pick of [() => 0, (n) => (n * 7) % 6]) {
+        let state = wishing('pohadka');
+        const read = new Set();
+        const authors = [];
+        for (let n = 0, today = D0; n < POHADKY.length; n++, today = addDays(today, 1)) {
+            state = evening(state, today);
+            const { nabidka } = Nest.autoriPohadek(state, today);
+            const left = new Set(POHADKY.filter(one => !read.has(one.id)).map(one => one.o));
+            for (const one of nabidka) assert.equal(one.read, !left.has(one.id), `${today} ${one.id}`);
+            assert.equal(nabidka.filter(one => !one.read).length, Math.min(6, left.size), `${today}: nečtení autoři mají přednost`);
+            if (n < 20) assert.ok(nabidka.filter(one => AUTORI[one.id].l).length <= 2, 'lidových vyprávění je v nabídce nejvýš po dvou');
+            const autor = nabidka.filter(one => !one.read)[pick(n) % Math.min(6, left.size)].id;
+            authors.push(autor);
+            state = Nest.splnPraniDne(state, today, autor).state;
+            const id = Nest.praniDne(state, today).story.id;
+            assert.ok(!read.has(id), `${today} ${id} podruhé`);
+            read.add(id);
+        }
+        assert.equal(read.size, POHADKY.length);
+        assert.equal(new Set(authors.slice(0, 20)).size, 20, 'prvních dvacet večerů pokaždé jiný autor');
+        // Všechno přečtené: nabídka zůstane a začíná se od nejdéle nečteného
+        const after = addDays(D0, POHADKY.length);
+        const { nabidka, police } = Nest.autoriPohadek(evening(state, after), after);
+        assert.equal(nabidka.length, 6);
+        assert.ok(police.every(one => one.autori.every(x => x.read)));
+        const again = Nest.splnPraniDne(evening(state, after), after, nabidka[0].id).prani.story.id;
+        const mine = POHADKY.filter(one => one.o === nabidka[0].id).map(one => state.pdt[`b-${one.id}`]).sort();
+        assert.equal(state.pdt[`b-${again}`], mine[0]);
+        // Uložené zůstane malé, i když hráč přečetl úplně všechno
+        assert.ok(JSON.stringify(state.pdt).length < 24000, `${JSON.stringify(state.pdt).length} znaků`);
+    }
 });
 
 test('procházka, pohádka, mazlení a fotka se splní vlastní akcí, podruhé jen ukážou totéž', () => {

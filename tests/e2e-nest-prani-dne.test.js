@@ -9,7 +9,7 @@ const http = require('node:http');
 const path = require('node:path');
 const nav = require('./nav.js');
 const Nest = require('../nest.js');
-const { POHADKY, PUVOD } = require('../nest-pohadky.js');
+const { AUTORI, POHADKY, PUVOD } = require('../nest-pohadky.js');
 
 let chromium = null;
 try { ({ chromium } = require('playwright')); } catch (e) {}
@@ -141,6 +141,26 @@ const assertFits = async (tab, label) => {
     assert.doesNotMatch(out.text, /…|\.\.\./, `${label}: bez tří teček`);
 };
 
+// Pohádka: hráč si vždycky napřed vybere autora. Šest knížek na dnešek, pod nimi všichni autoři (dlouhý seznam se posouvá). Zpět v telefonu
+// vede ze seznamu na dnešní šestici a z příběhu okno zavře
+const pickAuthor = async (tab, label, sfx) => {
+    await tab.waitForSelector(`${DLG} [data-prani-dne-autori]`);
+    const offer = Nest.autoriPohadek(Nest.parse(await nestOf(tab)), DAY);
+    assert.deepEqual(await tab.$$eval(`${DLG} [data-prani-dne-autor]`, els => els.map(el => el.dataset.praniDneAutor)), offer.nabidka.map(one => one.id));
+    assert.equal((await nestOf(tab)).pd[DAY].s, undefined, 'výběrem se přání ještě neplní');
+    await assertFits(tab, `${label}: výběr autora`);
+    await shot(tab, `autori-${sfx}`);
+    await tab.click(`${DLG} [data-prani-dne-vsichni]`);
+    await tab.waitForSelector(`${DLG} [data-prani-dne-police]`);
+    assert.equal((await tab.$$(`${DLG} [data-prani-dne-autor]`)).length, Object.keys(AUTORI).length);
+    const wide = await tab.$$eval(`${DLG} .hn-kniha`, els => els.filter(el => el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1).map(el => el.textContent));
+    assert.deepEqual(wide, [], 'jména se do knížek vejdou');
+    await shot(tab, `autori-vsichni-${sfx}`);
+    await tab.goBack({ waitUntil: 'commit' }).catch(() => {});
+    await tab.waitForSelector(`${DLG} [data-prani-dne-autori]`);
+    await tab.click(`${DLG} [data-prani-dne-autor="${offer.nabidka[1].id}"]`);
+};
+
 test('Hnízdo oddíl 137: Přání dne', { skip: !chromium && 'Playwright není nainstalovaný' }, async (t) => {
     const server = await startServer();
     const origin = `http://127.0.0.1:${server.address().port}`;
@@ -160,6 +180,7 @@ test('Hnízdo oddíl 137: Přání dne', { skip: !chromium && 'Playwright není 
                 const pdt = Object.fromEntries(POHADKY.filter(x => x !== one).map(x => [`b-${x.id}`, ago(1)]));
                 await show({ ...wishing({ k: 'pohadka' }, { name: 'Maxmiliánek' }), pdt });
                 await tab.click(`${WISH}[data-prani-dne="pohadka"]`);
+                await tab.click(`${DLG} [data-prani-dne-autor="${one.o}"]`);
                 await tab.waitForSelector(`${DLG} [data-prani-dne-story="pohadka"]`);
                 assert.equal(await read(tab, `${DLG} [data-prani-dne-text]`), one.t);
                 assert.equal(await read(tab, `${DLG} [data-prani-dne-origin]`), PUVOD[one.o]);
@@ -214,6 +235,7 @@ test('Hnízdo oddíl 137: Přání dne', { skip: !chromium && 'Playwright není 
                 await shot(tab, `${k}-${sfx}`);
                 const before = await chip(tab);
                 await tab.click(WISH);
+                if (k === 'pohadka') await pickAuthor(tab, label, sfx);
                 await tab.waitForSelector(`${DLG} [data-prani-dne-story="${k}"]`);
                 const nest = await nestOf(tab);
                 const view = Nest.praniDne(Nest.parse(nest), DAY);

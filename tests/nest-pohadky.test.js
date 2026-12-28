@@ -1,10 +1,10 @@
 'use strict';
-// Pohádky před spaním (nest-pohadky.js, docs/sovicka/137-prani-dne.md): počet, délky, původ, zdroje v dokumentaci a prostý jazyk.
+// Pohádky před spaním (nest-pohadky.js, docs/sovicka/137-prani-dne.md a 162-autori-pohadek.md): počet, délky, původ, zdroje v dokumentaci a prostý jazyk.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { POHADKA_MAX, POHADKY, PUVOD, STARA_ID } = require('../nest-pohadky.js');
+const { AUTORI, POHADKA_MAX, POHADKY, POLICE, PUVOD, STARA_ID } = require('../nest-pohadky.js');
 
 const count = (list) => list.reduce((map, one) => map.set(one, (map.get(one) || 0) + 1), new Map());
 // Věty: konec po tečce, otazníku, vykřičníku (i s uvozovkou), za kterým začíná nová věta
@@ -29,6 +29,21 @@ test('pohádek je dost a každá má id, název, text a původ', () => {
     const byOrigin = count(POHADKY.map(one => one.o));
     assert.ok(byOrigin.get('ezop') <= POHADKY.length / 2);
     assert.ok(byOrigin.size >= 15);
+});
+
+test('autoři: jméno na knížku, kdo to byl, police a příbuzný popisek pod příběhem', () => {
+    for (const [id, one] of Object.entries(AUTORI)) {
+        assert.match(id, /^[a-z][a-z0-9-]{1,23}$/);
+        assert.deepEqual(Object.keys(one).filter(key => key !== 'l').sort(), ['j', 'k', 'p', 's'], id);
+        assert.match(one.j, /^\p{Lu}[^.,;]{2,34}$/u, one.j);
+        assert.match(one.k, /^[^.;]{4,30}$/u, one.k);
+        assert.ok(POLICE[one.s], `${id}: neznámá police ${one.s}`);
+        if ('l' in one) assert.equal(one.l, 1, id);
+        // Slovo, které se do knížky nevejde (142 px na 360×640), by se zlomilo
+        for (const word of one.j.split(/[ -]/)) assert.ok(word.length <= 14, `${id}: ${word}`);
+    }
+    for (const key of ['j', 'p']) { const list = Object.values(AUTORI).map(one => one[key]); assert.equal(new Set(list).size, list.length, `${key} se opakuje`); }
+    for (const key of Object.keys(POLICE)) assert.ok(Object.values(AUTORI).some(one => one.s === key), `prázdná police ${key}`);
 });
 
 test('zrušené pohádky se nevrátí a jejich id už nikdo nepoužije', () => {
@@ -64,7 +79,7 @@ test('jazyk: začátky se neopakují, žádné ponaučení, žádné oslovení h
 });
 
 test('každá pohádka má v dokumentaci řádek se zdrojem', () => {
-    const doc = fs.readFileSync(path.join(__dirname, '../docs/sovicka/137-prani-dne.md'), 'utf8');
+    const doc = fs.readFileSync(path.join(__dirname, '../docs/sovicka/162-autori-pohadek.md'), 'utf8');
     const rows = new Map([...doc.matchAll(/^\| `([a-z0-9-]+)` \| ([^|]+) \| ([^|]+) \| ([^|]+) \|$/gm)].map(([, id, n, o, z]) => [id, [n, o, z]]));
     for (const { id, n, o } of POHADKY) {
         assert.ok(rows.has(id), `${id} chybí v tabulce`);

@@ -7665,6 +7665,27 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
     [data-prani-dne-story="pohadka"] .hn-prani-pic .hn-prani-art { width: 3.5rem; height: 3.5rem; }
     [data-prani-dne-story="pohadka"] .hn-prani-pic .hn-prani-art svg { width: 2.25rem; height: 2.25rem; }
 }
+/* Od koho dnes číst: knížky na výběr (authorsHtml). Vlevo hřbet, na deskách zlatý rámeček se jménem autora. Barva desek = --k1 a --k2 */
+.hn-knihy { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+.hn-kniha {
+    position: relative; display: flex; min-width: 0; min-height: 4.9rem; flex-direction: column; justify-content: center; gap: 3px; padding: 0.55rem 0.6rem 0.55rem 1.15rem; text-align: center; color: #fff3d6;
+    background: linear-gradient(90deg, rgb(0 0 0 / 0.34) 0 7px, rgb(255 255 255 / 0.2) 7px 8px, rgb(0 0 0 / 0.2) 8px 10px, transparent 14px), linear-gradient(160deg, var(--k1), var(--k2));
+    border-radius: 5px 10px 10px 5px; box-shadow: inset 0 -1px 0 rgb(0 0 0 / 0.25), 2px 0 0 -1px #f3e6c8, 3px 1px 0 -1px #cbb88f, 0 4px 8px -3px rgb(40 20 5 / 0.55);
+}
+.hn-kniha::after { content: ''; position: absolute; inset: 5px 5px 5px 14px; border: 1px solid rgb(255 220 140 / 0.6); border-radius: 3px 6px 6px 3px; pointer-events: none; }
+.hn-kniha-j { font-family: Georgia, 'Times New Roman', serif; font-size: 14.5px; font-weight: 700; line-height: 1.15; text-wrap: balance; text-shadow: 0 1px 1px rgb(0 0 0 / 0.45); }
+.hn-kniha-k { font-size: 11.5px; font-weight: 600; line-height: 1.2; color: #ffe3a6; text-wrap: balance; }
+.hn-kniha:active { transform: translateY(1px); }
+.hn-kniha-ctena { filter: saturate(0.35); }
+.hn-kniha-0 { --k1: #9a2f3c; --k2: #6c1c2a; }
+.hn-kniha-1 { --k1: #2f6246; --k2: #1b4230; }
+.hn-kniha-2 { --k1: #2c5286; --k2: #1a355e; }
+.hn-kniha-3 { --k1: #7a4a1c; --k2: #533010; }
+.hn-kniha-4 { --k1: #63407f; --k2: #422757; }
+.hn-kniha-5 { --k1: #1f6a70; --k2: #11474c; }
+.hn-kniha-6 { --k1: #8f4a16; --k2: #64300b; }
+.hn-kniha-7 { --k1: #4a4f5c; --k2: #2d313c; }
+@media (max-height: 640px) { .hn-kniha { min-height: 4.3rem; } }
 @media (prefers-color-scheme: dark) {
     .hn-prani { color: #f6e9d0; background: rgb(48 34 20 / 0.97); box-shadow: 0 0 0 1.5px rgb(240 150 175 / 0.5), 0 6px 14px -6px rgb(0 0 0 / 0.85); }
     .hn-prani-dole::before { box-shadow: -1.5px -1.5px 0 rgb(240 150 175 / 0.5); }

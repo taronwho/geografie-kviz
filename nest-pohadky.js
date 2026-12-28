@@ -1,11 +1,13 @@
 // Hnízdo: pohádky před spaním pro Přání dne (logika v nest-prani-dne.js, docs/sovicka/137-prani-dne.md). Jen texty, bez DOMu.
 // Pravidla (hlídá tests/nest-pohadky.test.js):
-// - Pohádky se NEVYMÝŠLEJÍ. Každá je skutečný starý příběh s dějem a pointou podle předlohy, zdroje jsou v tabulce v dokumentaci.
+// - Pohádky se NEVYMÝŠLEJÍ. Každá je skutečný starý příběh s dějem a pointou podle předlohy, zdroje jsou v tabulce v docs/sovicka/162-autori-pohadek.md.
 // - Vypráví se prostě, jak by to večer řekl člověk: obyčejná slova, žádné ozdoby, žádný vtípek ani ponaučení navíc.
 // - Bez krutých a smutných konců. Zvířata ze hry se tu jmenovat smějí (staré příběhy bez nich nejdou), hráč se neoslovuje.
 // - Text se vejde do okna bez posouvání i na 360×640 (POHADKA_MAX).
 // - Id se ukládají u hráče (state.pd, state.pdt), proto se nemění ani nepoužívají znovu, ani ta zrušená (STARA_ID).
-// Zápis: id, o = původ (klíč do PUVOD, hráč ho vidí malým písmem pod příběhem), n = název okna, t = text.
+// Zápis: id, o = autor nebo sbírka (klíč do AUTORI), n = název okna, t = text.
+// AUTORI: j = jméno na knížce, ze které hráč vybírá, k = kdo to byl nebo odkud, s = police v okně Všichni autoři (klíč do POLICE),
+// p = původ, malým písmem pod příběhem, l = 1 u lidového vyprávění bez jména autora.
 (function (root, factory) {
     const api = factory();
     if (typeof module === 'object' && module.exports) module.exports = api;
@@ -14,42 +16,50 @@
     'use strict';
     const POHADKA_MAX = 430;
 
-    const PUVOD = {
-        ezop: 'Ezopova bajka',
-        faidros: 'Phaedrova bajka',
-        lafontaine: 'Podle Jeana de La Fontaina',
-        krylov: 'Podle I. A. Krylova',
-        erben: 'Podle K. J. Erbena',
-        nemcova: 'Podle Boženy Němcové',
-        ceska: 'Česká lidová pohádka',
-        ruska: 'Ruská lidová pohádka',
-        ukrajinska: 'Ukrajinská lidová pohádka',
-        srbska: 'Srbská lidová pohádka',
-        beloruska: 'Běloruská lidová pohádka',
-        tolstoj: 'Podle L. N. Tolstého',
-        puskin: 'Podle A. S. Puškina',
-        grimm: 'Podle bratří Grimmů',
-        andersen: 'Podle H. C. Andersena',
-        perrault: 'Podle Charlese Perraulta',
-        pancatantra: 'Z indické Paňčatantry',
-        indie: 'Starý indický příběh',
-        hodza: 'Příběh Nasreddina Hodži',
-        cina: 'Starý čínský příběh',
-        korea: 'Korejská lidová pohádka',
-        japonsko: 'Japonská lidová pohádka',
-        ghana: 'Pohádka z Ghany',
-        nigerie: 'Pověst z Nigérie',
-        australie: 'Pověst původních Australanů',
-        norsko: 'Norská lidová pohádka',
-        anglie: 'Anglická lidová pohádka',
-        irsko: 'Irská lidová pohádka',
-        nemecko: 'Staré německé vyprávění',
-        musaus: 'Podle J. K. A. Musäuse',
-        rumi: 'Podle perského básníka Rúmího',
-        zidovska: 'Židovské lidové vyprávění',
-        talmud: 'Příběh z Talmudu',
-        recka: 'Řecká báje'
+    const POLICE = {
+        cesko: 'Česko a Slovensko',
+        evropa: 'Evropa',
+        starovek: 'Starověk',
+        asie: 'Asie a Blízký východ',
+        svet: 'Afrika, Amerika a Austrálie'
     };
+    const AUTORI = {
+        ezop: { j: 'Ezop', k: 'starověké Řecko', s: 'starovek', p: 'Ezopova bajka' },
+        faidros: { j: 'Phaedrus', k: 'starověký Řím', s: 'starovek', p: 'Phaedrova bajka' },
+        lafontaine: { j: 'Jean de La Fontaine', k: 'francouzský bajkař', s: 'evropa', p: 'Podle Jeana de La Fontaina' },
+        krylov: { j: 'Ivan Krylov', k: 'ruský bajkař', s: 'evropa', p: 'Podle I. A. Krylova' },
+        erben: { j: 'Karel Jaromír Erben', k: 'český sběratel pohádek', s: 'cesko', p: 'Podle K. J. Erbena' },
+        nemcova: { j: 'Božena Němcová', k: 'česká spisovatelka', s: 'cesko', p: 'Podle Boženy Němcové' },
+        ceska: { j: 'České pohádky', k: 'lidové vyprávění', s: 'cesko', l: 1, p: 'Česká lidová pohádka' },
+        ruska: { j: 'Ruské pohádky', k: 'lidové vyprávění', s: 'evropa', l: 1, p: 'Ruská lidová pohádka' },
+        ukrajinska: { j: 'Ukrajinské pohádky', k: 'lidové vyprávění', s: 'evropa', l: 1, p: 'Ukrajinská lidová pohádka' },
+        srbska: { j: 'Srbské pohádky', k: 'lidové vyprávění', s: 'evropa', l: 1, p: 'Srbská lidová pohádka' },
+        beloruska: { j: 'Běloruské pohádky', k: 'lidové vyprávění', s: 'evropa', l: 1, p: 'Běloruská lidová pohádka' },
+        tolstoj: { j: 'Lev Tolstoj', k: 'ruský spisovatel', s: 'evropa', p: 'Podle L. N. Tolstého' },
+        puskin: { j: 'Alexandr Puškin', k: 'ruský básník', s: 'evropa', p: 'Podle A. S. Puškina' },
+        grimm: { j: 'Bratři Grimmové', k: 'němečtí sběratelé pohádek', s: 'evropa', p: 'Podle bratří Grimmů' },
+        andersen: { j: 'Hans Christian Andersen', k: 'dánský pohádkář', s: 'evropa', p: 'Podle H. C. Andersena' },
+        perrault: { j: 'Charles Perrault', k: 'francouzský pohádkář', s: 'evropa', p: 'Podle Charlese Perraulta' },
+        pancatantra: { j: 'Paňčatantra', k: 'indická kniha bajek', s: 'asie', p: 'Z indické Paňčatantry' },
+        indie: { j: 'Indické příběhy', k: 'staré vyprávění', s: 'asie', l: 1, p: 'Starý indický příběh' },
+        hodza: { j: 'Nasreddin Hodža', k: 'turecké šprýmy', s: 'asie', p: 'Příběh Nasreddina Hodži' },
+        cina: { j: 'Čínské příběhy', k: 'staré vyprávění', s: 'asie', l: 1, p: 'Starý čínský příběh' },
+        korea: { j: 'Korejské pohádky', k: 'lidové vyprávění', s: 'asie', l: 1, p: 'Korejská lidová pohádka' },
+        japonsko: { j: 'Japonské pohádky', k: 'lidové vyprávění', s: 'asie', l: 1, p: 'Japonská lidová pohádka' },
+        ghana: { j: 'Pohádky z Ghany', k: 'lidové vyprávění', s: 'svet', l: 1, p: 'Pohádka z Ghany' },
+        nigerie: { j: 'Pověsti z Nigérie', k: 'lidové vyprávění', s: 'svet', l: 1, p: 'Pověst z Nigérie' },
+        australie: { j: 'Pověsti z Austrálie', k: 'původní obyvatelé', s: 'svet', l: 1, p: 'Pověst původních Australanů' },
+        norsko: { j: 'Norské pohádky', k: 'lidové vyprávění', s: 'evropa', l: 1, p: 'Norská lidová pohádka' },
+        anglie: { j: 'Anglické pohádky', k: 'lidové vyprávění', s: 'evropa', l: 1, p: 'Anglická lidová pohádka' },
+        irsko: { j: 'Irské pohádky', k: 'lidové vyprávění', s: 'evropa', l: 1, p: 'Irská lidová pohádka' },
+        nemecko: { j: 'Šprýmy ze Schildy', k: 'stará německá kniha', s: 'evropa', p: 'Staré německé vyprávění' },
+        musaus: { j: 'Johann Karl Musäus', k: 'německý pohádkář', s: 'evropa', p: 'Podle J. K. A. Musäuse' },
+        rumi: { j: 'Rúmí', k: 'perský básník', s: 'asie', p: 'Podle perského básníka Rúmího' },
+        zidovska: { j: 'Židovské příběhy', k: 'lidové vyprávění', s: 'asie', l: 1, p: 'Židovské lidové vyprávění' },
+        talmud: { j: 'Talmud', k: 'stará židovská kniha', s: 'asie', p: 'Příběh z Talmudu' },
+        recka: { j: 'Řecké báje', k: 'starověké Řecko', s: 'starovek', l: 1, p: 'Řecká báje' }
+    };
+    const PUVOD = Object.fromEntries(Object.entries(AUTORI).map(([key, one]) => [key, one.p]));
 
     // Vymyšlené pohádky, které hra vyprávěla do 28. 12. 2026
     const STARA_ID = [
@@ -294,5 +304,5 @@
         { id: 'filemon', o: 'recka', n: 'Filemon a Baukis', t: 'Dva bohové chodili v převlečení po domech a nikdo je nepustil dál. Otevřeli jim jen staří manželé Filemon a Baukis. Dali jim, co měli, a divili se, že vína ve džbánu neubývá. Bohové jim proměnili chalupu v chrám a splnili jim přání zůstat pořád spolu. Nakonec z nich vyrostl dub a lípa hned vedle sebe.' }
     ];
 
-    return { POHADKA_MAX, POHADKY, PUVOD, STARA_ID };
+    return { AUTORI, POHADKA_MAX, POHADKY, POLICE, PUVOD, STARA_ID };
 });
