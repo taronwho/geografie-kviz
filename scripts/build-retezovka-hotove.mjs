@@ -4,6 +4,8 @@
 //   node scripts/build-retezovka-hotove.mjs --vypis složka   navíc zapíše čitelný výpis dny.md a cvicna.md do složky (jen ke čtení, mimo repozitář)
 //   MOZNOSTI=1 node scripts/build-retezovka-hotove.mjs       nechá uložené cesty a vybere k nim znovu nesprávné možnosti
 //   ZNOVU=1 node scripts/build-retezovka-hotove.mjs          nepřevezme uložené budoucí dny a naplánuje je znovu (asi patnáct minut)
+//   DRZ=2028-12-29 node scripts/build-retezovka-hotove.mjs   uložené dny do toho data i cvičné řetězy nechá přesně, jak jsou (prodloužení kalendáře: nový LAST
+//                                                            v chain-hotove.js, nové dny navážou se stejnými rozestupy, pět let trvá asi půl hodiny)
 // Dny do dneška včetně zůstanou přesně tak, jak jsou uložené (někdo je už hrál). Budoucí uložený den se zachová, dokud jeho vazby v síti platí:
 // texty se jen obnoví podle šablon a nesprávné možnosti se vymění, když přestaly být jistě špatně. Oprava sítě tak změní jen dotčené dny.
 import fs from 'node:fs';
@@ -11,7 +13,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { buildNet, TYPES, norm, leaks, leakNames, sameRoot, twinNames } from './retezovka-sit.mjs';
-import { createPlanner, personDomain, base, LIMITS, pairKey, TURN_REST } from './retezovka-plan.mjs';
+import { createPlanner, personDomain, base, LIMITS, pairKey, pieces, TURN_REST } from './retezovka-plan.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
@@ -404,12 +406,21 @@ export const buildAll = (builder, { days = DAYS, tries = 6, repairs = 3000, seed
     const plan = planner.plan.map(path => planner.links(path));
     const rescuer = createRescuer(builder);
     plan.forEach((path, day) => { if (path) for (const link of path) rescuer.note(link.edge, day); });
+    // Také Záchrany zamčených dnů drží odstup od nových
+    for (const day of planner.locked) for (const q of old[day] ? old[day].questions : []) {
+        const found = q.rescue && findEdge(builder.net, q.rescue.rel, q.rescue.from.name, q.rescue.same ? q.to.name : q.rescue.to.name);
+        if (found) rescuer.note(found.edge, day);
+    }
     const recent = new Map();
     const list = Array.from({ length: days }, (_, day) => {
         // Kolik dní zpátky už možnost někde byla: paměť slábne, ať se vracejí i dobré možnosti
         for (const [id, value] of recent) { if (value < 0.2) recent.delete(id); else recent.set(id, value * 0.93); }
         const date = label(day);
-        if (planner.locked.has(day)) return old[day] ? { date, locked: true, chain: stored(day) } : null;
+        if (planner.locked.has(day)) {
+            if (!old[day]) return null;
+            for (const [i, link] of (plan[day] || []).entries()) for (const { name } of old[day].questions[i].options) { const id = `${link.to.kind}|${name}`; if (name !== link.to.name) recent.set(id, (recent.get(id) || 0) + 1); }
+            return { date, locked: true, chain: stored(day) };
+        }
         const path = plan[day];
         if (!path) return null;
         const same = old[day] && old[day].questions.every((q, i) => q.rel === path[i].edge.type && q.from.name === path[i].from.name && q.to.name === path[i].to.name) ? old[day] : null;
@@ -466,8 +477,14 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     const today = Chain.pragueDay ? Chain.pragueDay() : new Date().toISOString().slice(0, 10);
     const again = Boolean(process.env.ZNOVU);
     const months = new Map();
-    const storedDay = (i) => { const date = dayPlus(FROM, i); const part = Hotove.partOf(date); if (!months.has(part)) months.set(part, load(part)); return again && date > today ? null : Hotove.read(months.get(part), date); };
-    const { list, planner } = buildAll(builder, { stored: storedDay, locked: (i) => dayPlus(FROM, i) <= today && Boolean(storedDay(i)), log });
+    const storedDay = (i) => { const date = dayPlus(FROM, i); const part = Hotove.partOf(date); if (!months.has(part)) months.set(part, load(part)); return again && date > today && date > (process.env.DRZ || '') ? null : Hotove.read(months.get(part), date); };
+    // Prodloužení kalendáře: dny do DRZ a cvičné řetězy zůstanou přesně stejné, nové dny se s nimi nepotkají v cestě ani v rozestupech
+    const hold = process.env.DRZ || '';
+    const fixed = (i) => dayPlus(FROM, i) <= (hold > today ? hold : today);
+    const old = again && !hold ? null : load(Hotove.PRACTICE);
+    const lower = (chain) => [chain.start, ...chain.questions.map(q => q.to)].map(({ name }) => name.toLocaleLowerCase('cs'));
+    const taken = hold ? new Set(Array.from({ length: Hotove.practiceCount(old) }, (_, i) => Hotove.readPractice(old, i)).flatMap(chain => pieces(lower(chain)))) : undefined;
+    const { list, planner } = buildAll(builder, { stored: storedDay, locked: (i) => fixed(i) && Boolean(storedDay(i)), taken, log });
     const empty = list.map((day, i) => (day ? '' : dayPlus(FROM, i))).filter(Boolean);
     log(`dnů ${list.length}, prázdných ${empty.length} ${empty.slice(0, 5).join(' ')}, ${stats(list)}`);
     log([...planner.domainUse].map(([key, value]) => `${key} ${value}`).join(', '));
@@ -480,9 +497,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     }
     // Cvičné řetězy: ze stejné sítě, ale z dvojic, které v řetězech dne nejsou aspoň prvního půl roku, a nikdy z cesty některého dne
     const banned = new Set(planner.plan.slice(0, TURN_REST).filter(Boolean).flatMap(path => path.map(link => pairKey(link.entry.edge))));
-    const old = again ? null : load(Hotove.PRACTICE);
-    const practice = buildAll(builder, { days: PRACTICE, seed: 'cvicna', label: (i) => `cvicna ${i + 1}`, banned, taken: planner.used(), stored: (i) => Hotove.readPractice(old, i), log });
-    log(`cvičných ${practice.list.filter(Boolean).length}, ${stats(practice.list)}`);
+    const practice = buildAll(builder, { days: PRACTICE, seed: 'cvicna', label: (i) => `cvicna ${i + 1}`, banned, taken: planner.used(), stored: (i) => Hotove.readPractice(old, i), locked: (i) => Boolean(hold && Hotove.readPractice(old, i)), log });
+    log(`cvičných ${practice.list.filter(Boolean).length}${hold ? ', beze změny' : `, ${stats(practice.list)}`}`);
     const twins = twinNames(builder.net);
     if (twins.length) { console.log('Jedna věc pod dvěma názvy (oprav, nebo zapiš do tvary.txt do „ruzne“):', twins.join('\n')); process.exitCode = 1; }
     if (builder.problems.size) { console.log('Rozbité texty:', [...builder.problems].join('\n')); process.exitCode = 1; }

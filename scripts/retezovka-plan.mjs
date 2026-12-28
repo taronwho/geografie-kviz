@@ -18,6 +18,10 @@ export const NODE_REST = 30;
 export const NODE_WISH = 40;
 export const PLACE_REST = 6;
 export const HUB_REST = 7;
+// U zemí a měst se plánovač napřed snaží o deset dní, u století a desetiletí o dva týdny
+export const PLACE_WISH = 10;
+export const ERA_WISH = 14;
+const ERA_KINDS = new Set(['stoleti', 'leta']);
 const START_MAX = 34;
 // Kolikrát se u prázdného dne zkusí výměna s jiným dnem (podle toho, kolik výměn za sebou smí být), než se jiný den uvolní naslepo
 const SWAPS = [0, 80, 12];
@@ -44,7 +48,7 @@ const NEUTRAL = new Set(['osobazeme', 'osobamesto', 'stoleti', 'manzele', 'rodic
 const obvious = (before, type, to) => (type === 'obor' && to.kind === 'obor' && !NEUTRAL.has(before)) || (type === 'sportovec' && to.kind === 'sport' && !NEUTRAL.has(before) && before !== 'sportzeme');
 const OBVIOUS = 4;
 // Méně zajímavé vazby přes století a obory: plánovač po nich sahá, až když není nic lepšího
-const DULL = { obor: 1.8, stoleti: 1.8, stoletiveci: 0.8, stoletiudalosti: 0.3, leta: 0.8, kapelaleta: 0.9, osobazeme: 0.4 };
+const DULL = { obor: 4, stoleti: 4, stoletiveci: 3, stoletiudalosti: 1.5, leta: 2.5, kapelaleta: 2.5, osobazeme: 2.4, stavbazeme: 0.6, hudebnikzeme: 0.6 };
 export const personDomain = (node) => { for (const edge of node.edges) if (!GENERAL.has(edge.type)) return TYPES[edge.type].domain; return 'historie'; };
 
 // Otázka, která už v kalendáři je, má počkat, dokud jsou jiné
@@ -138,7 +142,7 @@ export const createPlanner = (builder, { seed = 'hotove', banned = new Set(), ta
     // --- Cesta jednoho dne ---
     // Pravidla mezi sousedy a v celém řetězu; links je cesta od začátku (bez prvního článku, dokud se nevybere)
     const search = (day, rng, { tries = 6, budget: limit = 260, evict = 0, avoid = locked, check = null, wish = false, rest: pairRest = PAIR_REST, turn = TURN_REST, spread: wide = 3 } = {}) => {
-        const restOf = (node) => { const rest = restNeeded(node); return wish && rest === NODE_REST ? NODE_WISH : rest; };
+        const restOf = (node) => { const rest = restNeeded(node); return !wish ? rest : rest === NODE_REST ? NODE_WISH : node.geo ? PLACE_WISH : ERA_KINDS.has(node.kind) ? ERA_WISH : rest; };
         // check(cesta) = dá se cesta opravdu sestavit (zbývají k ní jistě špatné možnosti)
         // evict > 0: cesta smí použít i věc nebo dvojici, kterou drží nejvýš tolik jiných dnů (ty se pak postaví znovu)
         const nodeFree = (node) => evict > 0 || far(nodeDays.get(nameOf(node)), day, restOf(node));

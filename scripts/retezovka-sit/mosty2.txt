@@ -40,7 +40,7 @@ Broučci@kniha = *Světluška větší
 Osudy dobrého vojáka Švejka = *Pes domácí; +Foxteriér; +Kůň domácí
 Dášeňka = *Foxteriér; +Pes domácí
 Důmyslný rytíř Don Quijote = *Kůň domácí; Osel domácí; +Ovce domácí
-Harry Potter a Kámen mudrců@kniha = *Sova; +Had; +Pes domácí
+Harry Potter a Kámen mudrců@kniha = *Sova; +Pes domácí
 Drákula@kniha = *Netopýr@zvire; Vlk obecný; +Pes domácí; +Kůň domácí
 Cesta kolem světa za osmdesát dní = *Slon indický; +Kůň domácí
 Malá čarodějnice@kniha = *Havran@zvire
@@ -88,7 +88,7 @@ Gioacchino Rossini = Straka obecná {opera Straka zlodějka}
 Paul McCartney = Kos černý {píseň Blackbird}; +Pes domácí
 Ozzy Osbourne = *Netopýr@zvire {na koncertě mu ukousl hlavu}; +Holub domácí
 Alice Cooper = Had {brával ho na pódium}
-Britney Spearsová = *Krajta tygrovitá {tančila s ní na předávání cen MTV}; +Had
+Britney Spearsová = *Krajta tygrovitá {tančila s ní na předávání cen MTV}
 Björk = *Labuť {na Oscary přišla v labutích šatech}
 Lady Gaga = Francouzský buldoček {psy jí v roce 2021 ukradli}; +Pes domácí; +Kůň domácí
 Muhammad Ali = *Motýl {tančil jako motýl, bodal jako včela}; *Včela medonosná; +Koza domácí
@@ -107,19 +107,19 @@ Zdeněk Miler = +Ježek západní
 ## mazlicek
 Jaroslav Hašek = +Foxteriér; +Velškorgi; +Bernardýn; +Francouzský buldoček; +Anglický buldok; +Německý ovčák; +Bígl
 Josef Čapek = +Foxteriér; +Velškorgi; +Bernardýn; +Francouzský buldoček; +Anglický buldok; +Německý ovčák; +Bígl
-Arthur Conan Doyle = +Foxteriér; +Velškorgi; +Bernardýn; +Francouzský buldoček; +Anglický buldok; +Německý ovčák; +Bígl; +Had; +Kůň domácí
+Arthur Conan Doyle = +Foxteriér; +Velškorgi; +Bernardýn; +Francouzský buldoček; +Anglický buldok; +Německý ovčák; +Bígl; +Kůň domácí
 Alžběta II. = +Pes domácí
 Pablo Picasso = +Pes domácí; +Koza domácí
 Jack London = +Pes domácí; +Německý ovčák; +Bernardýn
-Walt Disney = +Pes domácí; +Had; +Tygr indický; +Labuť; +Mravenec lesní; +Ježek západní; +Prase domácí; +Králík; +Jelen lesní; +Koza domácí; +Husa domácí; +Šimpanz učenlivý; +Gorila
+Walt Disney = +Pes domácí; +Tygr indický; +Labuť; +Mravenec lesní; +Ježek západní; +Prase domácí; +Králík; +Jelen lesní; +Koza domácí; +Husa domácí; +Šimpanz učenlivý; +Gorila
 Josef Lada = +Pes domácí; +Husa domácí; +Koza domácí
 George Orwell = +Pes domácí; +Koza domácí; +Havran@zvire; +Husa domácí; +Slon africký
 Ernest Hemingway = +Pes domácí
 Britney Spearsová = +Pes domácí
-Taylor Swiftová = +Pes domácí; +Kůň domácí; +Had
-Justin Bieber = +Pes domácí; +Kocour domácí; +Šimpanz učenlivý; +Gorila; +Had
+Taylor Swiftová = +Pes domácí; +Kůň domácí
+Justin Bieber = +Pes domácí; +Kocour domácí; +Šimpanz učenlivý; +Gorila
 George Clooney = +Pes domácí; +Bígl
-Theodore Roosevelt = +Pes domácí; +Kocour domácí; +Kůň domácí; +Had; +Lev pustinný; +Slon africký
+Theodore Roosevelt = +Pes domácí; +Kocour domácí; +Kůň domácí; +Lev pustinný; +Slon africký
 Napoleon Bonaparte = +Pes domácí; +Slon africký
 František Ferdinand d'Este = +Pes domácí; +Kůň domácí; +Slon africký; +Tygr indický; +Lev pustinný
 Michael Jackson = +Pes domácí; +Krajta tygrovitá; +Lev pustinný; +Tygr indický
@@ -130,12 +130,11 @@ Lewis Carroll = +Králík; +Ježek západní
 Rudyard Kipling = +Kocour domácí; +Kůň domácí; +Krajta tygrovitá; +Slon africký; +Velryba; +Pes domácí; +Motýl
 Albrecht Dürer = +Pes domácí; +Lev pustinný
 Winston Churchill = +Kůň domácí; +Labuť; +Motýl; +Prase domácí; +Lev pustinný
-Hannibal = +Had
 Alexandr Veliký = +Slon africký
 Steve Irwin = +Krajta tygrovitá; +Pes domácí
 Jane Goodallová = +Gorila; +Pes domácí
 Dian Fosseyová = +Šimpanz učenlivý
-David Attenborough = +Opice; +Slon africký; +Velryba; +Lev pustinný; +Motýl; +Had; +Labuť
+David Attenborough = +Opice; +Slon africký; +Velryba; +Lev pustinný; +Motýl; +Labuť
 Frida Kahlo = +Šimpanz učenlivý; +Gorila; +Motýl
 Franz Schubert = +Labuť
 Sergej Prokofjev = +Labuť
@@ -149,7 +148,7 @@ Hans Christian Andersen = +Kocour domácí; +Myš domácí; +Pes domácí; +Krte
 Bratři Grimmové = +Kůň domácí; +Koza domácí; +Slavík obecný; +Ježek západní; +Holub domácí
 Antoine de Saint-Exupéry = +Slon africký; +Motýl
 Eduard Štorch = +Pes domácí; +Kůň domácí
-Zdeněk Burian = +Kůň domácí; +Vlk obecný; +Had; +Lev pustinný; +Slon africký; +Žralok bílý; +Gorila; +Tygr indický
+Zdeněk Burian = +Kůň domácí; +Vlk obecný; +Lev pustinný; +Slon africký; +Žralok bílý; +Gorila; +Tygr indický
 Paul McCartney = +Kůň domácí; +Holub domácí
 Mike Tyson = +Lev pustinný; +Pes domácí
 Muhammad Ali = +Kůň domácí
@@ -157,7 +156,7 @@ Tomáš Garrigue Masaryk = +Pes domácí
 Caligula = +Lev pustinný
 Kleopatra VII. = +Kocour domácí; +Lev pustinný; +Krokodýl nilský
 Freddie Mercury = +Labuť
-Jaromír Nohavica = +Vlk obecný; +Mravenec lesní; +Kůň domácí; +Had; +Pes domácí
+Jaromír Nohavica = +Vlk obecný; +Mravenec lesní; +Kůň domácí; +Pes domácí
 Gioacchino Rossini = +Kocour domácí
 Leonardo da Vinci = +Kocour domácí; +Koza domácí
 Stephen King = +Vlk obecný
@@ -290,7 +289,7 @@ Bílá kombinéza s flitry = *Elvis Presley
 Bílé bikiny = Ursula Andressová {bondovka Dr. No}
 Zlaté bikiny = *Princezna Leia
 Montérky s laclem = *Mario; +Charlie Chaplin
-Brnění = *Johanka z Arku; *Don Quijote; +Jan Žižka; +William Wallace
+Brnění = *Jana z Arku; *Don Quijote; +Jan Žižka; +William Wallace
 Červená bunda = *Michael Jackson {klip Thriller}; James Dean {Rebel bez příčiny}
 
 ## role
@@ -308,6 +307,22 @@ Poslední pokušení Krista = Willem Dafoe:Ježíš Kristus@osoba
 Umučení Krista = Monica Bellucciová:Marie Magdalena; Jim Caviezel:Ježíš Kristus@osoba
 Odyssea@film = Matt Damon:Odysseus@postava; Tom Holland:Télemachos; Anne Hathawayová:Pénelopé; Zendaya:Athéna
 Trója@film = Diane Krugerová:Helena@postava
+
+## filmpostava
+Souboj Titánů = +Athéna; +Medúsa
+Percy Jackson: Zloděj blesku = +Zeus; +Hádés; +Athéna
+Král Artuš@film = +Lancelot
+První rytíř = +Guinevra
+Odyssea@film = +Helena@postava; +Zeus; +Achilles; +Hektór; +Paris@postava; +Hádés
+Poslední pokušení Krista = +Marie Magdalena
+
+## zivobyti
+Novinář = +Anton Pavlovič Čechov; +Arthur Conan Doyle
+
+## hnizdo
+
+## barvaznacky
+Fialová = +T-Mobile
 
 ## filmtema
 Interstellar = *Černá díra

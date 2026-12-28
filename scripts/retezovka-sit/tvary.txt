@@ -921,6 +921,7 @@ Karl Marx = -
 Niccolò Machiavelli = -
 Friedrich Nietzsche = Filozofie
 Charles Darwin = Biologie
+Karl von Frisch = Biologie
 Sigmund Freud = Psychologie
 Voltaire = -
 Stan Lee = -
