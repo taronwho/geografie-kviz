@@ -24,7 +24,7 @@
         'duel-karta-alba-ui.js', 'duel-texty.js', 'duel-skorapky-ui.js', 'duel-symboly.js', 'duel-karta-ui.js', 'duel-profil-ui.js', 'duel-losovani.js', 'duel-boti.js', 'duel-odmeny.js', 'duel-hnizdo-ui.js', 'duel-portrety.js', 'duel-portret-ui.js', 'duel-mrizka-ui.js', 'duel-hrdina-ui.js', 'duel-odmeny-ui.js', 'duel-deska-ui.js', 'duel-kroky.js', 'duel-zaznam-ui.js', 'duel-efekty-ui.js', 'duel-pohyb-ui.js', 'duel-tahani-ui.js', 'duel-nahled-ui.js', 'duel-otazka-ui.js', 'duel-navod-ui.js', 'duel-lekce.js', 'duel-lekce-ui.js', 'duel-sestava-ui.js', 'duel-vejce-ui.js', 'duel-vyber-ui.js', 'duel-predem.js', 'duel-ui.js'];
 
     // Hra proti lidem: spojení se serverem, pozvánky a hra. duel-server.js je i v telefonu kvůli zprávám a časům
-    const LIDE = ['duel-verze.js', 'duel-server.js', 'duel-lide.js', 'duel-lide-hra-ui.js', 'duel-lide-odveta-ui.js', 'duel-lide-michani.js', 'duel-lide-michani-ui.js', 'duel-hledani.js', 'duel-hledani-ui.js', 'duel-lide-ui.js'];
+    const LIDE = ['duel-verze.js', 'duel-server.js', 'duel-lide.js', 'duel-pauza-ui.js', 'duel-lide-hra-ui.js', 'duel-lide-odveta-ui.js', 'duel-lide-michani.js', 'duel-lide-michani-ui.js', 'duel-hledani.js', 'duel-hledani-ui.js', 'duel-lide-ui.js'];
     // Hra proti lidem je otevřená všem (na serveru duel_settings pristup = "vsichni"): kdo je přihlášený, vidí hned záložku Proti lidem a na
     // dlaždici pozvánky. S false jen účty, kterým ji server už někdy otevřel (LIDE_KEY)
     const PEOPLE = true;

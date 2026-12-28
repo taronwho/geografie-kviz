@@ -689,7 +689,7 @@
             modal(`<div class="du-veil" data-duel-act="close"></div><div class="du-box du-box-small" role="dialog" aria-label="${side === ME ? 'Tvůj hrdina' : 'Hrdina soupeře'}"><div class="du-box-head"><span class="du-hero${side === ME ? ' du-hero-me' : ' du-hero-foe'}">${img(`${ART}/${side === ME ? 'ram-hrac' : 'ram-souper'}.webp`, 'du-frame')}${side === ME ? Deska.meFace(p.hero) : Deska.foeFace(G.foe)}</span><h2>${esc(side === ME ? p.hero.name || 'Mudrlant' : Deska.foeName(G.foe))}</h2></div>
                 <dl class="du-end-stats">${rows.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>${side === ME && !G.guide ? Hrdina.infoHtml(p.hero) : ''}${side === FOE && G.net ? G.net.heroLine() : ''}<p class="du-box-note">${side === ME ? `Když tvůj hrdina přijde o všechnu výdrž, prohraješ. ${G.st.od ? `Za každého tvého poraženého tvora ztratí ${Texty.vydrze(G.st.od.loss)}. ` : ''}Až ti v balíčku dojdou karty, začne výdrž ztrácet na začátku každého tvého tahu.` : `Když tenhle hrdina přijde o všechnu výdrž, vyhraješ.${G.st.od ? ` Za každého poraženého tvora soupeře ztratí ${Texty.vydrze(G.st.od.loss)}.` : ''}`}</p><button type="button" class="dv-go dv-go-light" data-duel-act="close">Zavřít</button></div>`);
         };
-        const openMenu = () => modal(`<div class="du-veil" data-duel-act="close"></div><div class="du-box du-box-small" role="dialog" aria-label="Nabídka hry"><h2>Nabídka hry</h2><button type="button" class="dv-go" data-duel-act="close">Hrát dál</button><button type="button" class="dv-go dv-go-light" data-duel-act="navod"><i data-lucide="circle-help"></i>Jak se hraje</button><button type="button" class="dv-go dv-go-light" data-duel-act="leave">${G.net ? 'Odejít' : 'Odejít a dohrát později'}</button>${!G.net && lide ? '<button type="button" class="dv-go dv-go-light" data-duel-act="net-back"><i data-lucide="users"></i>Hrát s přítelem</button>' : ''}<button type="button" class="du-textbtn du-textbtn-warn" data-duel-act="concede">Vzdát se</button><p class="du-box-note">${G.net ? 'Když odejdeš, hra běží dál. Po dvou tazích bez hraní prohraješ.' : 'Když odejdeš, hra se uloží. Čas na otázku ale běží dál.'}</p></div>`);
+        const openMenu = () => modal(`<div class="du-veil" data-duel-act="close"></div><div class="du-box du-box-small" role="dialog" aria-label="Nabídka hry"><h2>Nabídka hry</h2><button type="button" class="dv-go" data-duel-act="close">${G.net && G.net.paused() ? 'Zpátky k pauze' : 'Hrát dál'}</button>${G.net ? G.net.pauseMenu() : ''}<button type="button" class="dv-go dv-go-light" data-duel-act="navod"><i data-lucide="circle-help"></i>Jak se hraje</button><button type="button" class="dv-go dv-go-light" data-duel-act="leave">${G.net ? 'Odejít' : 'Odejít a dohrát později'}</button>${!G.net && lide ? '<button type="button" class="dv-go dv-go-light" data-duel-act="net-back"><i data-lucide="users"></i>Hrát s přítelem</button>' : ''}<button type="button" class="du-textbtn du-textbtn-warn" data-duel-act="concede">Vzdát se</button><p class="du-box-note">${G.net && G.net.paused() ? 'Když odejdeš, pauza běží dál a po ní se hra rozjede sama.' : G.net ? 'Když odejdeš, hra běží dál. Po dvou tazích bez hraní prohraješ.' : 'Když odejdeš, hra se uloží. Čas na otázku ale běží dál.'}</p></div>`);
         const askConcede = () => modal(`<div class="du-veil" data-duel-act="close"></div><div class="du-box du-box-small" role="dialog" aria-label="Vzdát se"><h2>Opravdu se vzdát?</h2><p class="du-box-note">Hra hned skončí, vyhraje ${esc(foeName())} a odměna nebude žádná.</p><button type="button" class="dv-go" data-duel-act="close">Hrát dál</button><button type="button" class="dv-go dv-go-warn" data-duel-act="concede-yes">Ano, vzdát se</button></div>`);
         const concede = async () => {
             modal('');
@@ -795,7 +795,9 @@
             secret: (el) => { const x = G.st.p[Number(el.dataset.side)].secrets[Number(el.dataset.i)]; if (x && (x.open || Number(el.dataset.side) === ME)) openCard({ id: x.id, foe: Number(el.dataset.side) === FOE }); else say('Soupeř má nastraženou Lest. Která to je, uvidíš, až se v tvém tahu spustí.', 2600); },
             end: () => endTurn(), log: () => openLog(), menu: () => { if (lekce.active()) leaveLesson(); else if (G.st.phase === 'over') leave(); else openMenu(); }, close: () => { if (!milniky.next()) modal(''); }, leave: () => leave(), concede: () => askConcede(), 'concede-yes': () => concede(),
             rematch: () => rematch(), 'new-deck': () => { const foe = G.foe; endGame(); newPrep({ foe, step: 'prehled' }); vyber.render(); }, 'other-foe': () => { endGame(); newPrep({}); vyber.render(); }, 'lekce-konec': () => leaveLesson(),
-            'net-back': () => { if (G) persist(); showPeople(); }, 'net-photo': () => { if (G.net) G.net.photo(); }, 'net-odveta': () => { if (G.net) G.net.rematch(); }
+            'net-back': () => { if (G) persist(); showPeople(); }, 'net-photo': () => { if (G.net) G.net.photo(); }, 'net-odveta': () => { if (G.net) G.net.rematch(); },
+            // Pauza proti člověku (duel-pauza-ui.js)
+            'net-pauza': () => { if (G.net) G.net.pause('navrh'); }, 'net-pauza-ano': () => { modal(''); if (G.net) G.net.pause('ano'); }, 'net-pauza-ne': () => { if (G.net) G.net.pause('ne'); }, 'net-pauza-dal': () => { if (G.net) G.net.pause('dal'); }
         };
         const onClick = (event) => {
             if (hold && hold.fired) { hold = null; event.preventDefault(); event.stopPropagation(); return; }
@@ -813,6 +815,8 @@
                 return;
             }
             if (name === 'close' || (modalOpen() && target.closest('[data-du-modal]'))) { if (name && gameActs[name]) gameActs[name](actEl); return; }
+            // Lístek s návrhem pauzy a obrazovka pauzy: klepnutí nic nepřeskočí a na plochu pod nimi se nedostane
+            if (target.closest('[data-dpz]')) { if (name && gameActs[name]) gameActs[name](actEl); return; }
             // Po odpovědi klepnutí kamkoli kromě křížku přeskočí čekání
             if (G.skip && name !== 'menu') { G.skip(); return; }
             // Při přehrávání klepnutí dokončí krok
@@ -1030,6 +1034,7 @@
                 step: () => { if (G === mine) step(); }, fix: () => { if (G === mine) { paint(); refresh(); step(); } },
                 dropQuestion: () => { if (G !== mine) return; clearTimeout(mine.lateTimer); mine.q = null; closeLayer(); },
                 skip: (fn) => { mine.skip = fn; }, say: (text, ms) => { if (G === mine) say(text, ms); }, hush: () => { clearTimeout(sayTimer); sayTimer = 0; if (G === mine) refresh(); },
+                calm: () => { if (G !== mine) return; sel = null; sure = 0; tahani.reset(); refresh(); },
                 live: (text) => board.live(text), modal: (html) => { modal(html); return board.modal(); }, swapDone: () => { if (G === mine && !busy) swapDone(); }, setHtml: board.setHtml
             });
             mountGame();

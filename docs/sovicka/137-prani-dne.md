@@ -39,14 +39,14 @@ Není to totéž co „tři přání“ z oddílu 119. Tam si hráč vybírá tv
 - **Nové jídlo nebo hračka = řádek v `TVARY`** (4. a 7. pád, u jídla i 6.). Bez něj si předmět nikdo nepřeje a test spadne. Tvary pro předměty z oddílu 135.3 už tam jsou. Když se některý bude jmenovat jinak, test to řekne.
 - 63 zážitků z procházek, každý s jednou skutečnou zajímavostí o naší přírodě, 45 z nich jen v některých měsících. Kdyby některý na druh neseděl, dostane pole `ne`.
 - **Výlet pod hladinou** (`Nest.isWaterSp`: kapr koi, krevetka, mořský koník, axolotl, chobotnice): kdo dýchá pod vodou, má místo procházky vlastní věty (`PRANI_VODA`, `DIKY_VODA`), 21 vlastních zážitků (`kde: 'voda'`, třeba škeble, plovatka nebo bublinky kyslíku) a 6 společných se souší (`kde: 'vse'`). Okno se jmenuje Výlet pod hladinou a má obrázek mušle, nový obrázek není potřeba. Papírového draka, pohádkovou knížku ani houpačku si nepřeje (`sucho` v `TVARY`), hrát si s nimi v běžné péči ale jde dál. Kareta a Lochneska dýchají vzduch a mají domov na břehu, ty mají procházku jako ostatní. `praniDne` i `prani` to říkají polem `voda`.
-- 29 původních pohádek po 3 až 5 větách.
-- Hráč nemá v textech rod (proto nikde „šli jsme“) a texty nejmenují žádného tvora ze hry, protože ho hráč ještě nemusel objevit. Přibude-li druh, který už v textech je (třeba skřivan), test to ohlásí a text se vymění.
+- Pohádky mají vlastní soubor a vlastní pravidla, viz Pohádky níž.
+- Hráč nemá v textech rod (proto nikde „šli jsme“) a přání, poděkování a procházky nejmenují žádného tvora ze hry, protože ho hráč ještě nemusel objevit. Pro pohádky tohle od 28. 12. 2026 neplatí: staré příběhy bez lišek a havranů nejdou. Přibude-li druh, který už v textech je (třeba skřivan), test to ohlásí a text se vymění.
 - Id zážitků a pohádek se ukládají u hráče, proto se nemění a nepoužívají znovu.
 
 ### API pro obrazovku
 
-- `Nest.praniDne(state, dnes)` → `null`, nebo `{ day, id, place, kind, item, need, status, text, note, feathers, thanks, story }`. `kind`: `jidlo`, `hracka`, `prochazka`, `pohadka`, `mazleni`, `fotka`. `status`: `open`, `done`, `missing`, `over`. `text` je věta do bubliny, `note` vysvětlení u `missing` a `over`, `feathers` kolik splnění ještě přinese (2, nebo 0), `thanks` poděkování a `story` `{ id, title, text }` splněné procházky (bez názvu) nebo pohádky.
-- `Nest.splnPraniDne(state, dnes)` splní procházku, pohádku, pomazlení nebo fotku → `{ state, ok, prani }`. Podruhé vrátí totéž s `again: true` a bez peříček, takže jde pohádku otevřít znovu.
+- `Nest.praniDne(state, dnes)` → `null`, nebo `{ day, id, place, kind, item, need, status, text, note, feathers, thanks, story }`. `kind`: `jidlo`, `hracka`, `prochazka`, `pohadka`, `mazleni`, `fotka`. `status`: `open`, `done`, `missing`, `over`. `text` je věta do bubliny, `note` vysvětlení u `missing` a `over`, `feathers` kolik splnění ještě přinese (2, nebo 0), `thanks` poděkování a `story` `{ id, title, text, origin }` splněné procházky (bez názvu a původu) nebo pohádky (`origin` = popisek původu, třeba Ezopova bajka).
+- `Nest.splnPraniDne(state, dnes, autor)` splní procházku, pohádku, pomazlení nebo fotku → `{ state, ok, prani }`. `autor` (klíč do `AUTORI`) platí jen u pohádky, bez něj vybere hra. Podruhé vrátí totéž s `again: true` a bez peříček, takže jde pohádku otevřít znovu.
 - `prani` = `{ id, kind, item, feathers, thanks, story }` vrací i `Nest.care` (jinak `null`) a `Nest.pet`.
 - **Pozor u opakovaného hraní:** `Nest.care` s `repeat: true` dosud vracel nezměněný stav a obrazovka ho neukládala. Když vrátí `prani`, musí se `result.state` uložit a další zápis (`Nest.note`) navázat na něj.
 - Přání vybírá `Nest.settle`, obrazovka nic nezakládá.
@@ -60,7 +60,8 @@ Není to totéž co „tři přání“ z oddílu 119. Tam si hráč vybírá tv
 | Přání | Co se stane |
 |---|---|
 | jídlo, hračka | Otevře se záložka Nakrmit nebo Pohrát. Vytoužená věc je v ní první a má růžový okraj, i když hráč na bublinu neklepl. Koupi nic nenabízí. |
-| procházka, pohádka | Okno s příběhem, poděkováním a peříčky. Přání je tím splněné. |
+| procházka | Okno s příběhem, poděkováním a peříčky. Přání je tím splněné. |
+| pohádka | Okno Od koho dnes číst (oddíl 162). Klepnutí na knížku otevře příběh s poděkováním a peříčky a přání je splněné. |
 | mazlení | Totéž jako klepnutí na tvora. Splní ho i pohlazení bez bubliny. |
 | fotka | Otevře se Foťák. Přání splní hotová fotka toho, kdo si ji přál, i když hráč fotil tlačítkem ve scéně. |
 | propadlé | Bublina se do konce návštěvy schová. |
@@ -69,4 +70,17 @@ Není to totéž co „tři přání“ z oddílu 119. Tam si hráč vybírá tv
 - **Kdo mluví první:** Mudrlant a věta „Pamatuju si“ jsou nahoře ve scéně. Bublina nad hlavou se pod nimi na chvíli schová a pak se vrátí. Poděkování naopak dokončí tvor a Mudrlant (třeba „Na dnes je vše hotovo“) i štítek výchovy počkají.
 - Obrázky procházky a pohádky jsou `icons/hnizdo/predmet-prochazka.webp` a `predmet-pohadka.webp`. Dokud nejsou, ukáže se místo nich ikona (stopy, kniha).
 
-Testy: `tests/nest-prani-dne.test.js`, `tests/nest-prani-dne-ui.test.js`, `tests/e2e-nest-prani-dne.test.js`.
+### Pohádky (`nest-pohadky.js`, od 28. 12. 2026)
+
+První pohádky (29) byly vymyšlené a uživatel hned poznal, že je psala AI: věc, která něco cítí, nahodilý nesmysl a vtípek na konec. Všechny šly pryč a místo nich jsou skutečné staré příběhy.
+
+- **Pohádky se nevymýšlejí.** Každá je skutečný starý příběh, který je volný k použití, a děj, postavy i pointa odpovídají předloze. Nová pohádka = nejdřív ověřit předlohu, pak vyprávět vlastními slovy (moderní překlady se neopisují) a přidat řádek do tabulky zdrojů níž. Bez něj test spadne.
+- **Vypráví se prostě,** jak by to večer řekl člověk: obyčejná slova a slovosled, jasný děj, skutečná pointa. Žádné ozdobné obraty, žádné zosobňování navíc, žádný závěrečný vtípek ani ponaučení, žádné středníky a pomlčky. Délky vět a začátky se střídají.
+- **Čtou se před spaním,** takže bez krutých a smutných konců. Konec, který takový v předloze je, se nepřepisuje. Buď se příběh vypráví jen po místo, kde je všechno dobré (Zlatovláska, O dvanácti měsíčkách, Čert a Káča), nebo se vezme jiný.
+- **Původ** stojí pod textem malým písmem (`p` u autora v `AUTORI`, autor = pole `o` u pohádky). Hráč tak vidí, že jde o Ezopa, bratry Grimmovy nebo Boženu Němcovou.
+- **Autora si hráč před čtením vždycky vybere** (oddíl 162, kde je i tabulka zdrojů).
+- **Délka:** nejvýš `POHADKA_MAX` znaků. Změřeno v prohlížeči na 360×640 i s původem a nejdelším poděkováním (vejde se asi 450), na 390×780 je místa dost. V nízkém okně jsou obrázky u pohádky menší.
+- **Id se ukládají u hráče,** proto se nemění a zrušená se nepoužívají znovu (`STARA_ID`). Viděné staré pohádky se z `state.pdt` samy uklidí. Kdo měl den se změnou splněný starou pohádkou, uvidí místo ní jinou, po celý den stejnou.
+- Říkadla a ukolébavky zatím chybí. Musela by být doslova podle ověřeného znění a to se nepodařilo ověřit.
+
+Testy: `tests/nest-pohadky.test.js` (texty), `tests/nest-prani-dne.test.js`, `tests/nest-prani-dne-ui.test.js`, `tests/e2e-nest-prani-dne.test.js`.
