@@ -83,7 +83,8 @@ test('panel pozná, že se žárovka mezitím změnila', () => {
 
 test('app.js: stejná zpráva pro žárovku, panel i podmínku Čistého dne', () => {
     const app = readSource('app.js');
-    assert.match(app, /const owlWaiting = \(\) => \(Boolean\(dailyFact\) && !factRead\(\)\) \|\| Boolean\(tournamentOffer && !promoBulbDone && promoBulbSession\) \|\| Boolean\(nextTip\(\)\);/);
+    assert.match(app, /const factWaiting = \(\) => Boolean\(dailyFact\(\)\) && !factRead\(\);/);
+    assert.match(app, /const owlWaiting = \(\) => factWaiting\(\) \|\| Boolean\(tournamentOffer && !promoBulbDone && promoBulbSession\) \|\| Boolean\(nextTip\(\)\);/);
     assert.match(app, /if \(owlWaiting\(\)\) n \+= 1;/, 'cleanAlerts');
     assert.match(app, /owl: \(\) => owlWaiting\(\)/, 'panel na Dnes');
     assert.match(app, /'sova-zprava': \(\) => \{ if \(!openOwlMessage\(\)\) renderHome\(\); \}/);

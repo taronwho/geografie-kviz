@@ -8,6 +8,7 @@ const http = require('node:http');
 const path = require('node:path');
 const fixtures = require('./fixtures.js');
 const nav = require('./nav.js');
+const faktDne = require('./fakt-dne.js');
 
 let chromium = null;
 try { ({ chromium } = require('playwright')); } catch (e) {}
@@ -17,18 +18,17 @@ const CSP = fs.readFileSync(path.join(ROOT, '_headers'), 'utf8').match(/Content-
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.webmanifest': 'application/manifest+json' };
 // Den aplikace je pražský (quiz-core.js getDayKey): na počítači s jiným pásmem (GitHub, UTC) se místní den od půlnoci v Praze liší
 const dayKey = (date = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Prague', year: 'numeric', month: '2-digit', day: '2-digit' }).format(date);
-const factFor = (date) => ({ date, year: 1922, title: 'Objev hrobky Tutanchamona', text: 'V roce 1922 objevil Howard Carter vchod do hrobky faraona Tutanchamona.', url: 'https://cs.wikipedia.org/wiki/Tutanchamon', page: 'Tutanchamon', source: 'Wikipedie' });
 const SHOTS = process.env.TUTORIAL_SHOTS || '';
 const RUNNING = (flow, at, more = {}) => JSON.stringify({ how: 'running', v: 2, flow, at, ...more });
 
-const startServer = (getFact) => new Promise(resolve => {
+const startServer = (getMonth) => new Promise(resolve => {
     const server = http.createServer((request, response) => {
         const pathname = new URL(request.url, 'http://localhost').pathname;
-        if (pathname === '/data/fakt.json') {
-            const fact = getFact();
-            if (!fact) { response.writeHead(404); return response.end(); }
+        if (faktDne.PATH.test(pathname)) {
+            const month = getMonth(pathname);
+            if (!month) { response.writeHead(404); return response.end(); }
             response.writeHead(200, { 'content-type': 'application/json' });
-            return response.end(JSON.stringify(fact));
+            return response.end(JSON.stringify(month));
         }
         if (fixtures.files[pathname]) { response.writeHead(200, { 'content-type': 'application/json' }); return response.end(JSON.stringify(fixtures.files[pathname])); }
         const file = path.join(ROOT, pathname === '/' ? 'index.html' : decodeURIComponent(pathname));
@@ -42,8 +42,8 @@ const startServer = (getFact) => new Promise(resolve => {
 });
 
 test('tutorial při prvním spuštění', { skip: !chromium && 'Playwright není nainstalovaný' }, async (t) => {
-    let fact = factFor(dayKey());
-    const server = await startServer(() => fact);
+    let fact = faktDne.FACT;
+    const server = await startServer(() => (fact ? faktDne.monthOf(dayKey(), fact) : null));
     const origin = `http://127.0.0.1:${server.address().port}`;
     const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
     t.after(async () => { await browser.close(); server.close(); });
@@ -60,7 +60,7 @@ test('tutorial při prvním spuštění', { skip: !chromium && 'Playwright není
             if (isDone) localStorage.setItem('mudrlant.tutorial', JSON.stringify({ how: 'done' }));
             if (preset) localStorage.setItem('mudrlant.tutorial', preset);
             Object.entries(extra).forEach(([key, value]) => localStorage.setItem(key, value));
-        }, { isDone: done, preset: stored, extra: seed });
+        }, { isDone: done, preset: stored, extra: { [faktDne.KEY]: '1', ...seed } });
         // Cizí servery (Wikipedie) buď hned selžou, nebo odpovídají se zpožděním
         await context.route(/^https?:\/\/(?!127\.0\.0\.1)/, async (route) => {
             if (slow) await new Promise(resolve => setTimeout(resolve, slow));
@@ -162,7 +162,7 @@ test('tutorial při prvním spuštění', { skip: !chromium && 'Playwright není
 
     for (const [name, viewport, scheme] of [['tmavý 360x640', { width: 360, height: 640 }, 'dark'], ['světlý 390x780', { width: 390, height: 780 }, 'light']]) {
         await t.test(`nováček: otázka a prohlídka celé hry (${name})`, async () => {
-            fact = factFor(dayKey());
+            fact = faktDne.FACT;
             const { context, tab, problems } = await open({ viewport, scheme });
             const prefix = `v-${viewport.width}-${scheme}-`;
             await waitTitle(tab, 'Ahoj, jsem Mudrlant!');
@@ -239,7 +239,7 @@ test('tutorial při prvním spuštění', { skip: !chromium && 'Playwright není
     });
 
     await t.test('Tutoriál znovu z Nastavení i ze záložky Já: jen prohlídka a na konci otázka na zkoušku', async () => {
-        fact = factFor(dayKey());
+        fact = faktDne.FACT;
         const { context, tab, problems } = await open({ done: true });
         await tab.waitForTimeout(600);
         assert.equal(await tab.locator('#tutorial').count(), 0, 'hotový tutoriál se nespouští');
@@ -373,7 +373,7 @@ test('tutorial při prvním spuštění', { skip: !chromium && 'Playwright není
     });
 
     await t.test('okna uprostřed otázky (událost dne, Nastavení): tutoriál ustoupí a po zavření pokračuje stejným krokem', async () => {
-        fact = factFor(dayKey());
+        fact = faktDne.FACT;
         const { context, tab } = await open();
         await waitTitle(tab, 'Ahoj, jsem Mudrlant!');
         await next(tab);
