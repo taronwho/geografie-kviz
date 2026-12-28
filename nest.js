@@ -964,9 +964,11 @@
     const BETTER_CHANCE = 0.035;
     const PITY_DAYS = 20;
     const BETTER_POOL = [['zlaty-pamlsek', 3], ['vitaminy', 3], ['teply-kamen', 2], ['lekarnicka', 2], ['pomocnik-babicka-sova', 1], ['vejce', 1]];
-    // Nabídka prvního vejce: hned první den hraní (od 28. 12. 2026, tutoriál ji otevře po první otázce, dřív po 3 dnech);
+    // Nabídka prvního vejce až po nějaké době hraní, ať Hnízdo neodradí toho, kdo přišel na kvíz (přání uživatele 28. 12. 2026): po 15
+    // zodpovězených otázkách, a kdo hraje jen hry bez otázek (Váhy, Řetězovka), po 3 dnech hraní;
     // „Teď ne“ = znovu za týden, nejvýš 3×
-    const OFFER_AFTER_DAYS = 1;
+    const OFFER_AFTER_ANSWERS = 15;
+    const OFFER_AFTER_DAYS = 3;
     const OFFER_MAX = 3;
     const OFFER_GAP = 7;
     // Super vzácná vejce (docs/SOVICKA.md, oddíl Super vzácní tvorové): vzácné vejce z her (lepší věc) a vejce za turnaj je s touto
@@ -2807,7 +2809,8 @@
     };
 
     // --- První vejce od Mudrlanta ---
-    const offerDue = (state, today, playDays) => !started(state) && state.offer.n < OFFER_MAX && num(playDays) >= OFFER_AFTER_DAYS && (!state.offer.next || today >= state.offer.next);
+    // played = { answers: zodpovězené otázky, days: dny hraní }
+    const offerDue = (state, today, played) => !started(state) && state.offer.n < OFFER_MAX && (num((played || {}).answers) >= OFFER_AFTER_ANSWERS || num((played || {}).days) >= OFFER_AFTER_DAYS) && (!state.offer.next || today >= state.offer.next);
     const acceptOffer = (input, today, now = Date.now()) => {
         const state = clone(input);
         const seed = ensureSeed(state);
@@ -2930,7 +2933,7 @@
     });
     // Jednorázové nápovědy: průvodce Hnízdem a karta K čemu jsou (docs/sovicka/42-tipy-hnizdo.md; nest-napovedy.js)
     const { HINT_IDS, FACT_RE, cleanNap, mergeNap, hintSeen, seeHint, guideFor, dragHintFor, burzaNewsFor } = Napovedy.create({
-        activeSit: (...args) => activeSit(...args), clone, fail: (...args) => fail(...args), homeId: (...args) => homeId(...args), isAdult, isDay, isObject, minDay
+        activeSit: (...args) => activeSit(...args), addDays, clone, fail: (...args) => fail(...args), homeId: (...args) => homeId(...args), isAdult, isDay, isObject, minDay
     });
     // Karty a role po sloučení dvou zařízení (docs/sovicka/109-karty-a-ochrana-serie.md; nest-spojeni.js)
     const { mergeObory, mergeRoles, phaseCardsText, renameLux, settleForeignLux, settlePhaseCards, settlePick, settleRoles } = Spojeni.create({
@@ -4746,8 +4749,8 @@
         };
     };
     // Řádek na Dnes: hnízdo a k němu tvor ve Vánočním krmítku (krmitko: jeho přehled, nebo null)
-    const homeView = (state, today, playDays) => {
-        if (offerDue(state, today, playDays)) return { kind: 'offer' };
+    const homeView = (state, today, played) => {
+        if (offerDue(state, today, played)) return { kind: 'offer' };
         if (!started(state)) return null;
         const id = nestId(state);
         const kid = krmitkoId(state);
@@ -4856,7 +4859,7 @@
     return {
         KEY, VERSION, ART, SPECIES, SPECIES_IDS, PHASES, GROW, growOf, SCALES, EXPRESSIONS, NEEDS, OWL_NEEDS, FREE_NEEDS, REPEAT_NEEDS, SLEEP_ITEMS, SLEEP_START, WARM_ITEM, WARM_START, ILLS, ITEMS, ITEM_IDS, RENAMED_ITEMS, PERSONALITIES, PERSONALITY_FROM,
         EGG_SHAPES, EGG_COLORS, EGG_TIERS, eggTierName, EGG_PRICE, STORE_MAX, STORE_DAYS, storeKeeps, SIT_FREE, SIT_DAYS, COMMON_CAP, BETTER_CHANCE, PITY_DAYS, SICK_AFTER, END_AFTER, PARASITE_FROM, DIRTY_AFTER, PARASITE_AFTER, MESS_LEVELS, dirtDays, messInfo,
-        OFFER_AFTER_DAYS, OFFER_MAX, OFFER_GAP, NAMES, GAMES, SURPRISE_SUPER, SURPRISE_RARE, VYZVA_MAX, VYZVA_FEATHERS, PERCHES, MARKET_ITEMS, inSeason, marketItems, CHEST_DECO,
+        OFFER_AFTER_ANSWERS, OFFER_AFTER_DAYS, OFFER_MAX, OFFER_GAP, NAMES, GAMES, SURPRISE_SUPER, SURPRISE_RARE, VYZVA_MAX, VYZVA_FEATHERS, PERCHES, MARKET_ITEMS, inSeason, marketItems, CHEST_DECO,
         dayNum, dayKey, addDays, hash, rand, emptyState, parse, forAccount, isEmpty, effDays, addEff, inSit, activeSit,
         growth, phaseOf, phaseInfo, scaleOf, hatchReady, ZRANI, ZRANI_TEXTS, eggAlt, eggAsks, eggSps, hatchAt, ripen, ripening, isAdult, eggInNest, waiting, sendToForest, bringBlock, bringHome, bringSwap, canBringHome, release, RELEASE_FEATHERS, tournamentReward, TOURNAMENT_EGG_PAUSED, chestReward, CHEST_EGG, forestSlots, forestPages, movePerch, MAX_PERCH, TOURNAMENT_EGG, devEmpty, devToForest, devFromForest, devTake, needsOf, needView, checklist, sickList, neglect, lastCare, personality, isMasc, nounMasc, creatureSex, mood, warning, nestId, stored, forest, memories,
         balance, commonCount, settle, care, cure, boost, hatch, rename, pet, reward, offerDue, acceptOffer, declineOffer,

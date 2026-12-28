@@ -43,17 +43,22 @@ test('dny: pražské klíče, posun, efektivní dny bez hlídání', () => {
     assert.ok(Nest.inSit(s, at(3)) && !Nest.inSit(s, at(5)));
 });
 
-test('nabídka prvního vejce: hned první den hraní, Teď ne = za týden, nejvýš 3×', () => {
+test('nabídka prvního vejce: po 15 odpovědích nebo třetí den hraní, Teď ne = za týden, nejvýš 3×', () => {
     let s = Nest.emptyState();
-    assert.equal(Nest.offerDue(s, D0, 0), false, 'kdo ještě nehrál, vejce nedostane');
-    assert.equal(Nest.offerDue(s, D0, 1), true);
+    const answered = (answers, days = 1) => ({ answers, days });
+    assert.equal(Nest.offerDue(s, D0, undefined), false);
+    assert.equal(Nest.offerDue(s, D0, answered(0, 0)), false, 'kdo ještě nehrál, vejce nedostane');
+    assert.equal(Nest.offerDue(s, D0, answered(14)), false, 'ze začátku jen kvíz');
+    assert.equal(Nest.offerDue(s, D0, answered(15)), true, 'klidně hned první den');
+    assert.equal(Nest.offerDue(s, D0, answered(2, 2)), false);
+    assert.equal(Nest.offerDue(s, D0, answered(2, 3)), true, 'kdo hraje hlavně hry bez otázek, třetí den hraní');
     for (let i = 0; i < 3; i++) {
         const r = Nest.declineOffer(s, at(i * 7));
         s = r.state;
-        assert.equal(Nest.offerDue(s, at(i * 7 + 6), 10), false, 'do týdne ne');
+        assert.equal(Nest.offerDue(s, at(i * 7 + 6), answered(100, 10)), false, 'do týdne ne');
         assert.equal(r.last, i === 2);
     }
-    assert.equal(Nest.offerDue(s, at(30), 10), false, 'po třetím Teď ne už ne');
+    assert.equal(Nest.offerDue(s, at(30), answered(100, 10)), false, 'po třetím Teď ne už ne');
     const a = Nest.acceptOffer(Nest.emptyState(), D0, 1);
     assert.ok(a.ok && a.state.c['e-prvni'].w === 'nest');
     assert.equal(Nest.acceptOffer(a.state, D0).ok, false, 'dvakrát ne');

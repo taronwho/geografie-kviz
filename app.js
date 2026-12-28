@@ -4369,6 +4369,8 @@
         if (cistyCtl && navTab === 'dnes' && screen === 'home') cistyCtl.afterPaint();
         // Nový dárek od Mudrlanta: okno s dárkem, až nic jiného neběží (gift-notice.js offer, giftPopupCalm)
         if (giftNotice && navTab === 'dnes' && screen === 'home') giftNotice.offer();
+        // Mudrlant s prvním vejcem: okno se jednou otevře samo (nest-pruvodce-ui.js offerSoon)
+        if (nestCtl && navTab === 'dnes' && screen === 'home') nestCtl.offerSoon();
     };
     // Překreslí obsah zobrazené záložky na místě (doplněná data: Kvíz dne, turnaj, přátelé, cíle…), bez náběhové animace; posun seznamu zůstane
     const paintTab = (tab = navTab) => {
@@ -5866,6 +5868,12 @@
     // Štítek z minulé odpovědi nesmí zakrýt další otázku
     const clearMiniCelebration = () => { const chip = document.getElementById('celebration-mini'); if (chip) chip.remove(); };
     const deferredCelebrations = [];
+    // Okno, které se na Dnes otevře samo (dárek od Mudrlanta, první vejce), nepřeruší rozehranou hru ani jiné okno: stejná pravidla jako
+    // Novinka a nabídka upozornění (pushOfferBlocked: tutoriál, načítání, jiné okno, oslava), navíc počká na odložené oslavy, Truhlu,
+    // Sezónu a oslavu Čistého dne (celebrationCalm). V prohlížečových testech jen na vyžádání (klíč GiftNotice.TEST_KEY)
+    const giftPopupCalm = () => mainShown() && navTab === 'dnes' && !pushOfferBlocked() && celebrationCalm() && !celebrating && !celebrationQueue.length
+        && !deferredCelebrations.length && !document.getElementById('chest-overlay') && !document.getElementById('season-overlay');
+    const popupAllowed = () => { try { return !navigator.webdriver || Boolean(localStorage.getItem(window.MudrlantGiftNotice.TEST_KEY)); } catch (error) { return false; } };
     let celebrationItem = null; // právě ukázaná oslava (když ji zakryje okno, ukáže se znovu, až bude klid)
     // art = vlastní obrázek místo sovy (HTML, např. nová postavička)
     const showCelebration = (owl, title, text, sound = null, art = '') => {
@@ -16288,7 +16296,7 @@
         nestCtl = NestUI.createController({
             appContent, setScreen: (name) => { screen = name; }, renderHome, renderIcons, updateControlsUI, closePlaceInfo, readJson, writeJson, getDayKey: () => nestClock.day(), now: () => nestClock.now(),
             undoFuture: nestMend,
-            showDialog, closeDialog, showToast, sound: Sound, playDays: () => loadProgress().counters.days || 0,
+            showDialog, closeDialog, showToast, sound: Sound, played: () => { const { answered = 0, days = 0 } = loadProgress().counters; return { answers: answered, days }; }, popupCalm: () => giftPopupCalm(), popupAllowed: () => popupAllowed(),
             learned: (topic, correct) => statsOther(topic, correct), // odpověď v Učit se
             seed: () => { const user = signedUser(); return user ? String(user.id).replace(/[^a-z0-9]/gi, '').toLowerCase().slice(0, 24) : ''; },
             // Sloučení s účtem hned, nejdéle 6 s (Burza před hlášením prodeje, nest-burza-ui.js)
@@ -16364,10 +16372,6 @@
         const GiftNotice = window.MudrlantGiftNotice || null;
         if (GiftNotice && Social) {
             const giftTrade = () => Boolean(Nest.TRADE_ON || tradeLive() || tradeForced());
-            // Okno s dárkem nepřeruší rozehranou hru ani jiné okno: stejná pravidla jako Novinka a nabídka upozornění (pushOfferBlocked:
-            // tutoriál, načítání, jiné okno, oslava), navíc počká na odložené oslavy, Truhlu, Sezónu a oslavu Čistého dne (celebrationCalm)
-            const giftPopupCalm = () => mainShown() && navTab === 'dnes' && !pushOfferBlocked() && celebrationCalm() && !celebrating && !celebrationQueue.length
-                && !deferredCelebrations.length && !document.getElementById('chest-overlay') && !document.getElementById('season-overlay');
             giftNotice = GiftNotice.create({
                 inbox: () => Social.nestGiftInbox(), userId: () => { const user = signedUser(); return user ? String(user.id) : ''; },
                 live: () => Boolean(signedUser() && !devActive() && (giftTrade() || schemaHave === undefined)),
@@ -16376,7 +16380,7 @@
                 readJson, writeJson, escapeHtml, actionRow, ROW_ART, CHIP_ART, HOME_CHIP,
                 // Okno s dárkem: jen na Dnes a v klidu, obrázek obalu dárku (nest-obaly.js), Ukázat otevře seznam dárků
                 here: () => mainShown() && navTab === 'dnes', calm: () => giftPopupCalm(),
-                allowed: () => { try { return !navigator.webdriver || Boolean(localStorage.getItem(GiftNotice.TEST_KEY)); } catch (error) { return false; } },
+                allowed: () => popupAllowed(),
                 showDialog: (...args) => showDialog(...args), closeDialog: () => closeDialog(), renderIcons, open: () => openGifts(),
                 wrapArt: (wrap) => (Nest.wrapArt ? Nest.wrapArt(wrap) : ''), PRIMARY_BUTTON, SECONDARY_BUTTON,
                 Vanoce: window.MudrlantVanocniDarek || null, still: () => reducedMotion()
@@ -19062,12 +19066,11 @@
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { syncAppHeight(); setTimeout(syncAppHeight, 400); } });
     syncAppHeight();
     [300, 1000, 2500].forEach(delay => setTimeout(syncAppHeight, delay));
-    // Co tutoriál po aplikaci chce (tutorial.js): záložky, první dnešní otázku a nabídku prvního vejce (nest-pece-ui.js openOffer)
+    // Co tutoriál po aplikaci chce (tutorial.js): záložky, první dnešní otázku
     if (Tutorial) Tutorial.setup({
         tab: () => (mainShown() ? tabRootKey() : ''), goTab: (tab) => goTab(tab),
         canPlay: () => Boolean(nextDailyTopic()), answered: () => (loadProgress().counters.days || 0) > 0,
         play: () => { const next = nextDailyTopic(); if (next) startNextDaily(next.id); return Boolean(next); },
-        egg: () => { goTab('dnes'); const nest = nestCtl && nestCtl.home(); if (nest && nest.offer) nestCtl.open('nest'); },
         // Bez účtů (hra bez Supabase) platí texty pro přihlášené: není se kam přihlásit
         signed: () => !multiOn() || Boolean(signedUser()),
         toast: (text) => showToast(text), hush: () => hideToast()

@@ -1,9 +1,10 @@
 // Hnízdo: krátký průvodce při první návštěvě (přání hráče 11. 12. 2026), část ovladače nest-ui.js (docs/sovicka/42-tipy-hnizdo.md).
-// Tři bubliny postupně, jednou za život: Co dnes potřebuje (lišta péče), Mazlení (tvor ve scéně), u vejce místo nich Zahřej vejce
-// a Kdy se vylíhne (nadpis), a Tržnice, Burza a Víc (záhlaví a tlačítko Víc; Burza jen se zapnutými výměnami). Vzhled jako tutoriál aplikace (tutorial.js): zbytek
+// Krátké bubliny postupně, jednou za život: Kdy se vylíhne, Tržnice, Stavba dalšího hnízda, Soví les, Zásoba a album, Když nemáš čas,
+// Zpátky ke hrám a nakonec Teď zahřej vejce (poslední je to, co má hráč udělat). Po vylíhnutí druhá část: Jak roste, Mazlení a Co dnes
+// potřebuje. Kdo začne rovnou s tvorem, má obojí najednou. Je tu i okno s prvním vejcem na Dnes (offerSoon). Vzhled jako tutoriál aplikace (tutorial.js): zbytek
 // obrazovky ztlumený, cíl ve zlatém rámečku, bublina s Mudrlantem, Krok N z M, Přeskočit a Dál. Klepnutí mimo, Přeskočit
-// i Escape průvodce ukončí natrvalo; klepnutí na zvýrazněný cíl je jako Dál. Že ho hráč viděl, se zapíše do stavu Hnízda hned
-// při ukázání (Nest.seeHint 'pruvodce', synchronizuje se přes účet), takže se neukáže znovu ani na druhém zařízení.
+// i Escape průvodce ukončí natrvalo; klepnutí na zvýrazněný cíl je jako Dál, v posledním kroku věc rovnou použije. Že ho hráč viděl, se zapíše do stavu Hnízda hned
+// při ukázání (Nest.seeHint 'pruvodce' a 'pruvodceMlade', synchronizuje se přes účet), takže se neukáže znovu ani na druhém zařízení.
 // Kdy ne: tipy Mudrlanta vypnuté, běží tutoriál aplikace, zkušební (vývojářský) stav Hnízda, otevřené okno či jiná vrstva, proměna
 // tvora, a když stavová podmínka Nest.guideFor neplatí (dospělý tvor, už se mazlil, hlídání, nic na místě). V den průvodce se
 // bublina „Podrž na mně prst.“ ani naučená věta neukáže (nest-ui.js paint). Při „omezit pohyb“ rámeček nepulzuje.
@@ -15,38 +16,64 @@
 })(typeof self !== 'undefined' ? self : this, (root) => {
     'use strict';
     const HINT = 'pruvodce';
+    // Druhá část po vylíhnutí a okno s nabídkou prvního vejce (nest-napovedy.js)
+    const HINT_YOUNG = 'pruvodceMlade';
+    const HINT_EGG = 'prvniVejce';
+    // Kdy se okno s prvním vejcem na Dnes otevře: chvíli po vykreslení, a když zrovna něco běží, zkouší se dál
+    const EGG_DELAY = 1200;
+    const EGG_RETRY = 1500;
+    const EGG_TRIES = 120;
     // Prodleva po příchodu do Hnízda: nejdřív se ukážou okna událostí (showEvents) a scéna se usadí
     const DELAY = 1300;
     const TRZNICE = '[data-action="nest-market"][aria-label="Tržnice"]';
     const BURZA = '[data-nest-burza-chip]';
     const VIC = '[data-action="nest-menu"]';
+    const DNES = '[data-nav="dnes"]';
+    const TITLE = '[data-nest-title]';
+    const PIRKA = '[data-nest-feathers]';
+    const STAVBA = '[data-action="nest-build"]';
+    const LES = '[data-action="nest-forest"]';
+    const HLIDANI = '[data-action="nest-tab"][data-tab="hlidani"]';
+    const PECE = '[data-nest-inv]';
     // Vrstvy, které mají přednost (stejné jako u nabídky upozornění v app.js)
     const BLOCKERS = ['dialog-overlay', 'settings-overlay', 'play-chooser', 'photo-zoom', 'photo-source', 'place-info', 'fact-overlay', 'celebration', 'tutorial', 'account-welcome', 'nest-pruvodce'];
 
-    // Kroky podle toho, co je na místě: guide = Nest.guideFor (egg = vejce), trade = zapnuté výměny (Burza v záhlaví).
-    // targets = skupiny cílů (každá skupina jeden rámeček), main = skupina, ke které se bublina přiloží
+    // Kroky podle toho, co je na místě: guide = Nest.guideFor (egg = vejce, young = druhá část po vylíhnutí pro toho, kdo první viděl
+    // u vejce), trade = zapnuté výměny (Burza v záhlaví). targets = skupiny cílů (každá skupina jeden rámeček), main = skupina, ke
+    // které se bublina přiloží. Poslední krok je to, co má hráč udělat: klepnutí na věc v rámečku ji rovnou použije (pass)
     const stepsFor = (guide, trade) => {
         if (!guide) return [];
-        const care = guide.egg
-            ? [{ id: 'pece', targets: [['[data-nest-inv]']], title: 'Zahřej vejce', text: 'Klepni na věc v rámečku, nebo ji přetáhni na vejce. Stačí jednou za den.' },
-                { id: 'lihnuti', targets: [['[data-nest-title]']], title: 'Kdy se vylíhne', text: 'Tady vidíš, za kolik dní se z vejce vylíhne tvor. Počítají se jen dny, kdy vejce zahřeješ.' }]
-            : [{ id: 'pece', targets: [['[data-nest-inv]']], title: 'Co dnes potřebuje', text: 'V rámečku vidíš, co tvor dnes potřebuje. Klepni na věc, nebo ji přetáhni na tvora.' },
-                { id: 'mazleni', targets: [['[data-nest-creature="owl"]']], title: 'Mazlení', text: 'Podrž na tvorovi prst a pohladíš ho. Když ho hladíš každý den, sílí vaše Pouto.' }];
-        return [
-            ...care,
+        const nest = [
             {
-                id: 'vic', targets: [trade ? [TRZNICE, BURZA] : [TRZNICE], [VIC]], main: 1,
-                title: trade ? 'Tržnice, Burza a Víc' : 'Tržnice a Víc',
-                text: `V Tržnici kupuješ věci za peříčka, která dostáváš za hraní. ${trade ? 'Na Burze obchoduješ s ostatními hráči. ' : ''}Ve Víc najdeš zásobu a album.`
-            }
+                id: 'trznice', targets: [[PIRKA, TRZNICE, ...(trade ? [BURZA] : [])]], title: trade ? 'Tržnice a Burza' : 'Tržnice',
+                text: `V Tržnici kupuješ věci za peříčka, která dostáváš za hraní.${trade ? ' Na Burze obchoduješ s ostatními hráči.' : ''}`
+            },
+            { id: 'stavba', targets: [[STAVBA]], title: 'Stavba dalšího hnízda', text: 'Z větviček, mechu a vlny postavíš hnízdo pro dalšího tvora. Dostáváš je za hraní a péči.' },
+            { id: 'les', targets: [[LES]], title: 'Soví les', text: 'Sem můžeš poslat dospělé tvory. Budou ti odtud nosit dárky.' },
+            { id: 'vic', targets: [[VIC]], title: 'Zásoba a album', text: 'Ve Víc najdeš svoje věci, sklad vajec a album svých tvorů a karet.' },
+            { id: 'hlidani', targets: [[HLIDANI]], title: 'Když nemáš čas', text: 'Když pár dní nebudeš hrát, zapni hlídání. O hnízdo se postará babička sova.' },
+            { id: 'zpet', targets: [[DNES]], title: 'Zpátky ke hrám', text: 'Ke hrám se vrátíš klepnutím dole na Dnes. Hnízdu stačí jedna krátká návštěva denně.' }
+        ];
+        if (guide.egg) {
+            return [
+                { id: 'lihnuti', targets: [[TITLE]], title: 'Kdy se vylíhne', text: 'Tady vidíš, za kolik dní se z vejce vylíhne tvor. Počítají se jen dny, kdy vejce zahřeješ.' },
+                ...nest,
+                { id: 'pece', pass: true, targets: [[PECE]], title: 'Teď zahřej vejce', text: 'Klepni na věc v rámečku, nebo ji přetáhni na vejce. Stačí jednou za den.' }
+            ];
+        }
+        return [
+            { id: 'rust', targets: [[TITLE]], title: 'Jak roste', text: 'Tvor povyroste každý den, kdy dostane všechno, co potřebuje. Klepnutím na jméno otevřeš jeho profil.' },
+            { id: 'mazleni', targets: [['[data-nest-creature="owl"]']], title: 'Mazlení', text: 'Podrž na tvorovi prst a pohladíš ho. Když ho hladíš každý den, sílí vaše Pouto.' },
+            ...(guide.young ? [] : nest),
+            { id: 'pece', pass: true, targets: [[PECE]], title: 'Co dnes potřebuje', text: 'V každé horní záložce klepni na jednu věc, nebo ji přetáhni na tvora. Zelená fajfka znamená, že je na dnes hotovo.' }
         ];
     };
     // Proč průvodce teď ne ('' = může): stav Hnízda, vypnuté tipy, tutoriál, zkušební stav, jiné okno či vrstva
     const blocked = ({ guide, tipsOff, tutorial, trial, layer }) => (!guide ? 'stav' : tipsOff ? 'tipy' : tutorial ? 'tutorial' : trial ? 'zkouska' : layer ? 'okno' : '');
 
-    const api = { HINT, DELAY, BLOCKERS, stepsFor, blocked };
+    const api = { HINT, HINT_YOUNG, HINT_EGG, DELAY, EGG_DELAY, EGG_RETRY, EGG_TRIES, BLOCKERS, stepsFor, blocked };
     const create = (ctx) => {
-        const { calm, deps, here, isHome, load, Nest, save, today } = ctx;
+        const { calm, deps, here, isHome, load, Nest, openOffer, save, today } = ctx;
         const doc = root.document;
         let timer = 0;
         let run = null;
@@ -62,7 +89,8 @@
         // Obdélník skupiny cílů (sjednocení viditelných prvků) s okrajem; null = nic z ní není vidět
         const boxOf = (group) => {
             const wrap = wrapEl();
-            const rects = group.map(sel => visible(wrap && wrap.querySelector(sel))).filter(Boolean);
+            // Spodní lišta (Dnes) je mimo obsah stránky
+            const rects = group.map(sel => visible(sel === DNES ? doc.querySelector(sel) : wrap && wrap.querySelector(sel))).filter(Boolean);
             if (!rects.length) return null;
             const pad = 4;
             const left = Math.max(0, Math.min(...rects.map(r => r.left)) - pad);
@@ -177,16 +205,28 @@
             const state = load();
             const guide = Nest.guideFor(state, place, today());
             if (!guide) return;
-            const seen = Nest.seeHint(state, HINT, today());
-            if (seen.ok) save(seen.state);
+            // Co na obrazovce není (stavba po dostavění, hlídání bez babičky), se vynechá a do počtu kroků nepočítá
+            const steps = stepsFor(guide, Boolean(wrapEl() && wrapEl().querySelector(BURZA))).filter(step => step.targets.map(boxOf).some(Boolean));
+            if (!steps.length) return;
+            // Kdo péči o tvora viděl hned napoprvé, druhou část nedostane
+            for (const id of guide.young ? [HINT_YOUNG] : guide.egg ? [HINT] : [HINT, HINT_YOUNG]) { const seen = Nest.seeHint(load(), id, today()); if (seen.ok) save(seen.state); }
             const el = build();
-            run = { el, index: 0, steps: stepsFor(guide, Boolean(wrapEl() && wrapEl().querySelector(BURZA))), observer: new root.MutationObserver(() => root.requestAnimationFrame(layout)) };
+            run = { el, index: 0, steps, observer: new root.MutationObserver(() => root.requestAnimationFrame(layout)) };
             run.observer.observe(deps.appContent, { childList: true });
             root.addEventListener('resize', layout);
             doc.addEventListener('keydown', onKey, true);
             el.addEventListener('click', (event) => {
                 // Dvojklepnutí (event.detail > 1) nepřeskočí celý další krok
-                if (event.target.closest('[data-guide-next], [data-guide-ring]')) { if (event.detail <= 1) next(); return; }
+                if (event.target.closest('[data-guide-next], [data-guide-ring]')) {
+                    if (event.detail > 1) return;
+                    const pass = event.target.closest('[data-guide-ring]') && run.steps[run.index].pass;
+                    next();
+                    // Klepnutí na věc v posledním kroku ji rovnou použije (rámeček ležel přes ni)
+                    const under = pass && event.clientX + event.clientY > 0 && doc.elementFromPoint(event.clientX, event.clientY);
+                    const button = under && under.closest('[data-nest-inv] button');
+                    if (button) button.click();
+                    return;
+                }
                 if (event.target.closest('[data-guide-skip]')) { finish(); return; }
                 // Klepnutí mimo bublinu průvodce ukončí; uvnitř bubliny (text, sova) nic
                 if (!event.target.closest('[data-guide-bubble]')) finish();
@@ -200,9 +240,7 @@
         // bublina „Podrž na mně prst.“ a naučená věta počkají (průvodce je v ten den nahradí).
         const maybeStart = (name) => {
             if (run) return true;
-            const seen = Nest.hintSeen(load(), HINT);
-            if (seen) return seen === today();
-            if (reason(name, false)) return false;
+            if (reason(name, false)) return [HINT, HINT_YOUNG].some(id => Nest.hintSeen(load(), id) === today());
             root.clearTimeout(timer);
             timer = root.setTimeout(() => {
                 timer = 0;
@@ -213,8 +251,24 @@
             }, DELAY);
             return true;
         };
+        // Mudrlant s prvním vejcem: až má hráč něco odehráno (Nest.offerDue), okno s nabídkou se na Dnes jednou otevře samo. Zavřené
+        // okno se samo už nevrátí, na Dnes zůstává řádek Mudrlant něco našel. Volá app.js po každém vykreslení Dnes
+        let eggTimer = 0;
+        const eggDue = () => { const state = load(); return !Nest.hintSeen(state, HINT_EGG) && !state.offer.n && !(deps.unsure && deps.unsure()) && Nest.offerDue(state, today(), deps.played && deps.played()); };
+        const offerSoon = () => {
+            if (eggTimer || !deps.popupCalm || !(deps.popupAllowed && deps.popupAllowed()) || trial() || !eggDue()) return;
+            let tries = 0;
+            const attempt = () => {
+                eggTimer = 0;
+                if (!doc.querySelector('[data-tab-root="dnes"]') || !eggDue()) return;
+                if (!deps.popupCalm()) { tries += 1; if (tries < EGG_TRIES) eggTimer = root.setTimeout(attempt, EGG_RETRY); return; }
+                save(Nest.seeHint(load(), HINT_EGG, today()).state);
+                openOffer();
+            };
+            eggTimer = root.setTimeout(attempt, EGG_DELAY);
+        };
         // pending: průvodce se chystá (běží prodleva) nebo právě běží; okno novinky (nest-ohlaseni-ui.js) pak počká
-        return { maybeStart, finish, active: () => Boolean(run), pending: () => Boolean(timer || run) };
+        return { maybeStart, offerSoon, finish, active: () => Boolean(run), pending: () => Boolean(timer || run) };
     };
     api.create = create;
     return api;
