@@ -1184,7 +1184,7 @@ SPECIES = {
     # Krevetka: celý krunýř, nožky, tykadla a ocas i se světlými pásky, krémová vlnka na zádech (odstín od 60) zůstane. lmin leží mezi vínovým
     # obrysem (do 0,36) a nejtmavším stínem krunýře (od 0,39), stín, tenkou čáru na bříšku a klínek u tykadla dospělé dobere take.
     # tone a lset: krunýř je tmavě červený, se samotným posunem by Slunečná, Zlatá a Korálová byly hnědé.
-    'krevetka': {'tint': {2: 0.45, 3: 0.8, 4: 1.0}, 'hue': [(0, 48), (345, 360)], 'cmin': 0.04, 'lmin': {2: 0.43, 3: 0.41, 4: 0.41, 5: 0.375}, 'ramp': 0.025, 'edge': 'thin', 'paint': True, 'tone': 0.9,
+    'krevetka': {'tint': {2: 0.45, 3: 0.8, 4: 1.0}, 'hue': [(0, 48), (345, 360)], 'cmin': 0.04, 'lmin': {2: 0.43, 3: 0.41, 4: 0.41, 5: 0.375}, 'ramp': 0.025, 'edge': 'thin', 'tone': 0.9,
                  'take': {5: [[(217, 381), (230, 377), (240, 368), (250, 368), (246, 376), (232, 386), (218, 388)], [(256, 370), (259, 369), (273, 380), (269, 384), (255, 374)],
                               [(380, 264), (386, 264), (392, 270), (389, 270), (384, 266)]]}, 'takel': (0.33, 0.37), 'cut': {5: [[(311, 286), (312, 286), (312, 290), (311, 297), (310, 297), (311, 290)]]},
                  'over': {'levandulova': {'lset': 0.63, 'lk': 0.85}, 'koralova': {'h': 27, 'c': 0.14, 'lset': 0.7, 'lk': 0.85}, 'ruzova': {'c': 0.145, 'lset': 0.69, 'lk': 0.85}, 'mesicni': MOON_BUG}},

@@ -238,7 +238,7 @@
         tesarik: { g: 'bezob', t: 'V', c: 3, a: 2, h: 3, kw: ['skryty'], ab: { vedeni: { atk: 2 } }, role: 'skrytý úder za vědění' },
         golias: { g: 'bezob', t: 'V', c: 6, a: 3, h: 5, kw: ['pancir'], ab: {}, role: 'největší silák' },
         chobotnice: { g: 'bezob', t: 'V', c: 4, a: 3, h: 4, kw: ['rychly'], ab: {}, role: 'bleskový výpad z útesu' },
-        krevetka: { g: 'bezob', t: 'V', c: 2, a: 2, h: 3, kw: [], ab: { aura: { g: 'bezob', hp: 1 } }, role: 'levná posila všech bezobratlých' },
+        krevetka: { g: 'bezob', t: 'S', c: 2, a: 2, h: 3, kw: [], ab: { aura: { g: 'bezob', hp: 1 } }, role: 'levná posila všech bezobratlých' },
         // Bájní tvorové
         dracek: { g: 'baj', t: 'S', c: 6, a: 4, h: 4, kw: ['prelet'], ab: { play: { dmgAll: 1 } }, role: 'smete malé tvory a útočí shora' },
         fenix: { g: 'baj', t: 'S', c: 5, a: 3, h: 3, kw: [], ab: { rebirth: true }, role: 'dva životy' },

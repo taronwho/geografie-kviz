@@ -339,7 +339,7 @@ SCENE_FLOOD_OFF = ('hnizdo-cetie-2', 'hnizdo-cetie-2-kridla', 'hnizdo-alkoun-2-k
 cream_flood = lambda name: name not in SCENE_FLOOD_OFF and any(f'-{sp}-' in f'{name}-' for sp in SCENE_CREAM_FLOOD)
 EGG_RIM = 12        # vejce a skořápky mají kreslený obrys asi dvakrát silnější než sovy (asi 20 px zdroje): ve scéně se ztenčí na tolik
 # Vejce s krémovým okrajem samolepky širším než SCENE_REACH: výplň krémovou plochou až k obrysu, jinak kolem obrysu zbyl světlý proužek
-EGG_CREAM = {'vejce-prirodni-uzovka', 'vejce-vodni', 'vejce-ricni', 'vejce-prirodni-koi', 'vejce-prirodni-krevetka'}
+EGG_CREAM = {'vejce-prirodni-uzovka', 'vejce-vodni', 'vejce-ricni', 'vejce-prirodni-koi'}
 # Skutečná tloušťka obrysu (px zdroje) u super vajec: měření počítá k obrysu i tmavé čáry a plochy motivu a scéna by pak uřízla celý obrys
 EGG_LINE = {'vejce-bodlinkove': 16, 'vejce-ricni': 13, 'vejce-supinate': 17, 'vejce-ohnive': 17, 'vejce-kovove': 16,
             'vejce-otisky': 17, 'vejce-nebeske': 17, 'vejce-balvanove': 16, 'vejce-vanocni': 14, 'vejce-velikonocni': 17,
