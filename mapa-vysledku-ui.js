@@ -160,13 +160,18 @@
 
     // --- Vykreslení do záložky ---
 
-    // loadOverview() a loadTile(jméno) vrací slib s JSON; opakované volání má jít z paměti (app.js memoizeBy)
+    // Kolik rozbalených dílků zůstává v paměti (výřez jich potřebuje nejvýš devět)
+    const KEPT_TILES = 24;
+    // loadOverview() a loadTile(jméno) vrací slib s JSON
     const create = ({ loadOverview, loadTile }) => {
         let overview = null, shown = null;
         const tiles = new Map();
         const dark = root.matchMedia ? root.matchMedia('(prefers-color-scheme: dark)') : null;
         const loadBase = () => overview ? Promise.resolve(overview) : loadOverview().then(raw => { overview = overview || Mapa.decodeOverview(raw); return overview; });
-        const loadCell = (name) => tiles.has(name) ? Promise.resolve(tiles.get(name)) : loadTile(name).then(raw => { tiles.set(name, Mapa.decodeTile(name, raw)); return tiles.get(name); });
+        const loadCell = (name) => tiles.has(name) ? Promise.resolve() : loadTile(name).then(raw => {
+            tiles.set(name, Mapa.decodeTile(name, raw));
+            if (tiles.size > KEPT_TILES) tiles.delete(tiles.keys().next().value);
+        });
 
         const paint = () => {
             if (!shown || !overview || !shown.container.isConnected) return;
@@ -178,6 +183,8 @@
             const needed = zoom >= Mapa.DETAIL_ZOOM ? Mapa.tilesFor(view, overview.tiles) : [];
             // Než se dílky stáhnou (a bez připojení), kreslí se přehled
             const detailed = zoom >= Mapa.DETAIL_ZOOM && needed.every(name => tiles.has(name));
+            // Právě použité dílky vypadnou z paměti jako poslední
+            for (const name of needed) if (tiles.has(name)) { const tile = tiles.get(name); tiles.delete(name); tiles.set(name, tile); }
             const cells = detailed ? needed.map(name => tiles.get(name)) : [overview.cell];
             const pixelWidth = Math.round(width * ratio), pixelHeight = Math.round(height * ratio);
             if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) { canvas.width = pixelWidth; canvas.height = pixelHeight; }

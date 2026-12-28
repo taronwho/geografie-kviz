@@ -289,7 +289,7 @@ for (const item of zemepis) {
 const capitalCount = places.filter(place => place.capital).length;
 
 // Hory, které hra zná (jména česky, výška)
-const peaks = zemepis.filter(item => item.c === 'hora' && item.f && item.f.elev && Number.isFinite(item.la)).map(item => ({ name: checkedName(gameName(item.q)), lat: item.la, lon: item.lo, elevation: item.f.elev, czech: (item.co || []).includes('Q213') })).filter(peak => peak.name);
+const peaks = zemepis.filter(item => item.c === 'hora' && item.ty !== 'pohoří' && item.f && item.f.elev && Number.isFinite(item.la)).map(item => ({ name: checkedName(gameName(item.q)), lat: item.la, lon: item.lo, elevation: item.f.elev, czech: (item.co || []).includes('Q213') })).filter(peak => peak.name);
 
 // --- Popisky: moře a krajina (hrubé obrysy, ve kterých se hledá místo pro jméno) ---------------------------------------------------
 const AREA_SCALE = 2 ** (DETAIL_BITS - OVERVIEW_BITS);
@@ -322,6 +322,19 @@ for (const feature of (await layer('ne_10m_geography_regions_polys')).features) 
     if (!name) { if (REGIONS_BY_NAME[source] === undefined && REGIONS[qid] === undefined) unnamedRegions.push(source); continue; }
     regionNames.add(name);
     addArea(REGION_KINDS[FEATURECLA] || 'r', name, zoom, feature.geometry, FEATURECLA === 'Island group' ? 4 : 1);
+}
+
+// Pohoří, která hra zná a Natural Earth ne (Krkonoše, Brdy, Žďárské vrchy): Wikidata mají jen střed a někdy rozlohu, jméno se proto
+// hledá v ležatém oválu té rozlohy. Celky z geomorfologického členění a nadřazené Karpaty se vynechají.
+const OVAL = 1.7;
+for (const item of zemepis) {
+    const name = item.c === 'hora' && item.ty === 'pohoří' && Number.isFinite(item.la) ? checkedName(gameName(item.q)) : '';
+    if (!name || regionNames.has(name) || /oblast|subprovincie|Beskidy|(?:Západní|Středomoravské) Karpaty/.test(name)) continue;
+    const isCzech = (item.co || []).includes('Q213'), area = item.f && item.f.area ? Math.min(item.f.area, 60000) : isCzech ? 400 : 900;
+    const radius = Math.sqrt(Math.max(area, 250) / Math.PI), high = radius / Math.sqrt(OVAL) / 110.6, wide = radius * Math.sqrt(OVAL) / 111.3 / Math.cos(item.la * Math.PI / 180);
+    const ring = Array.from({ length: 12 }, (_, step) => [item.lo + wide * Math.cos(step * Math.PI / 6), item.la + high * Math.sin(step * Math.PI / 6)]);
+    regionNames.add(name);
+    addArea('h', name, area > 20000 ? 5.2 : area > 5000 ? 6 : item.k === 1 ? 6.4 : 7.2, { type: 'Polygon', coordinates: [[...ring, ring[0]]] }, 1);
 }
 
 // --- Zápis ------------------------------------------------------------------------------------------------------------------------

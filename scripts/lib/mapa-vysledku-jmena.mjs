@@ -165,7 +165,7 @@ Lule lv=Lule;Stora Lule lv=Lule;Tornelven=Torne;Muonio=Muonio;Skelleftelven=Skel
 Mures=Mureș;Olt=Olt;Ialomita=Ialomița;Prut=Prut;Evros=Marica;Strymnas=Struma;Haliacmon=Aliákmon;Drin=Drin;Drina=Drina;Bojana=Bojana;Morava=Morava;Vltava=Vltava;Mlzes=Mélèzes;Grande Rivire de la Baleine=Velrybí řeka;Zncara=Záncara;Schelde=Šelda
 Byk Menderes=Büyük Menderes;Tone=Tone;Mogami=Mogami;Ishikari=Išikari;Mytinge=Myitnge;Mytitha=;Weir=;Braco Menor=;N. Fork Kuskokwim=;S. Fork Kuskokwim=;Iliamna Lake Outlet=;Bouregreg=;Oued Sebou=Sebú;Tongariro=;Santa Mara=Santa María;Chirrip del Atlntico=Chirripó
 Rio Salinas=Salinas;Rio Rapel=Rapel;Hawea=;Volta=Volta;Benue=Benue;Bug=Bug;Doubs=Doubs;Caledonian Canal=Kaledonský průplav;Xar Moron=Šira-mören;Kizilirmak=Kızılırmak;Bol’shoy Yugan=Velký Jugan;Vakh=Vach;Vasyugan=Vasjugan;Nmai=Nmai;Taritatu=Taritatu
-Moravice=Moravice;Berounka=Berounka;Eger=Ohře;Thaya=Dyje;Dyje=Dyje;March=Morava;Lusatian Neisse=Lužická Nisa;Lausitzer Neisse=Lužická Nisa;Neisse=Nisa;Nysa=Nisa;Vah=Váh;Váh=Váh;Hron=Hron;Enns=Enže;Salzach=Salice;Isar=Isara;Lech=Lech;Saale=Sála;Spree=Spréva;Havel=Havola;Neckar=Neckar;Aare=Aara;Raab=Ráb;Rába=Ráb;San=San
+Moravice=Moravice;Berounka=Berounka;Eger=Ohře;Thaya=Dyje;Dyje=Dyje;March=Morava;Lusatian Neisse=Lužická Nisa;Lausitzer Neisse=Lužická Nisa;Neisse=Nisa;Nysa=Nisa;Vah=Váh;Váh=Váh;Hron=Hron;Enns=Enže;Salzach=Salice;Isar=Isara;Lech=Lech;Saale=Sála;Spree=Spréva;Havel=Havola;Neckar=Neckar;Aare=Aara;Raab=Rába;Rába=Ráb;San=San
 `);
 
 // Města (QID → jméno), u kterých přepis podle pravidel nestačí

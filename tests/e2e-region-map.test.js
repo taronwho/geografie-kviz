@@ -64,7 +64,7 @@ test('slepá mapa regionu', { skip: !chromium && 'Playwright není nainstalovan�
                 return route.fulfill({ status: 200, headers, body: fs.readFileSync(file) });
             }
             if (url.hostname === 'cs.wikipedia.org') return route.fulfill({ json: { query: { pages: {} } } });
-            if (['upload.wikimedia.org', 'tile.openstreetmap.org', 'gibs.earthdata.nasa.gov'].includes(url.hostname)) return route.fulfill({ contentType: 'image/png', body: PNG });
+            if (['upload.wikimedia.org', 'gibs.earthdata.nasa.gov'].includes(url.hostname)) return route.fulfill({ contentType: 'image/png', body: PNG });
             return route.abort();
         });
         const tab = await context.newPage();

@@ -4,7 +4,7 @@
     'use strict';
 
     const {
-        SATELLITE_TILES, OSM_TILES,
+        SATELLITE_TILES,
         escapeHtml, plural, isRealPhoto, commonsPhotoUrl, commonsFileUrl, displayName, formatPoints, getDayKey, formatDayKey, createSeededRandom, pickRandom, itemsAsOf, dailyPick: pickDailyItem,
         censorName, hideAnswer, buildQuestionTexts, OUT_OF_CONTEXT,
         processWikiText, checkAnswer, isNearMiss, isPartialAnswer, normalizeAnswer, filterItems, levelOf, pickItem, sortItems,
@@ -262,10 +262,9 @@
     const perfNow = () => (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now());
     const perfSpan = (name, start) => { try { performance.measure(`mudrlant:${name}`, { start, end: perfNow() }); } catch (e) { /* starší prohlížeč */ } };
     const timed = (name, promise) => { const start = perfNow(); return Promise.resolve(promise).finally(() => perfSpan(name, start)); };
-    const DEFAULT_MAP_ZOOM = 5;
+    // Mapa ve výsledku (mapa-vysledku.js): výchozí a krajní přiblížení
+    const { DEFAULT_ZOOM: DEFAULT_MAP_ZOOM, MIN_ZOOM: MIN_MAP_ZOOM, MAX_ZOOM: MAX_MAP_ZOOM } = window.MudrlantMapaVysledku;
     const RESULT_SATELLITE_ZOOM = 5;
-    const MIN_MAP_ZOOM = 2;
-    const MAX_MAP_ZOOM = 12;
     const WIKI_API = 'https://cs.wikipedia.org/w/api.php?format=json&origin=*';
     const WIKI_REST = 'https://cs.wikipedia.org/api/rest_v1/page/summary/';
 
@@ -664,6 +663,11 @@
     // a opravy z kontroly mapy (data/mapa-opravy.json: místa, která se na mapě neptají, a opravené polohy)
     const loadMapData = memoizeBy(() => Promise.all([fetchJson('data/mapa.json'), fetchJson('data/mapa-tvary.json').catch(() => ({ shapes: {} })), fetchJson('data/mapa-opravy.json').catch(() => ({}))])
         .then(([map, shapes, fixes]) => ({ ...map, shapes: shapes.shapes || {}, skip: fixes.skip || {}, points: fixes.points || {} })));
+    // Mapa ve výsledku (data/mapa-vysledku.json, docs/sovicka/154-vlastni-mapa-ve-vysledku.md); dílky podrobností se stahují až při přiblížení
+    const resultMap = window.MudrlantMapaVysledkuUi.create({
+        loadOverview: memoizeBy(() => fetchJson('data/mapa-vysledku.json')),
+        loadTile: (name) => fetchJson(`data/mapa-vysledku/${name}.json`)
+    });
     // Slepé mapy regionů (kraje, spolkové země, státy USA… – data/regiony.json), načtou se s první mapou regionu nebo města
     // Ručně psané otázky Víkendového kvízu jednoho tématu (scripts/build-vikend.js): stáhnou se, až když se víkend hraje
     const loadVikendBank = memoizeBy((topic) => fetchJson(`data/vikend/${topic}.json`));
@@ -4741,7 +4745,7 @@
         const guessMap = document.getElementById('map-guess');
         if (guessMap && MapQuestion) MapQuestion.mountResult(guessMap, current, round && round.map, { loadMap: loadMapData });
         const satellite = document.getElementById('result-satellite');
-        if (satellite && current.coords) renderTiles(satellite, current.coords.lat, current.coords.lon, RESULT_SATELLITE_ZOOM, SATELLITE_TILES);
+        if (satellite && current.coords) renderTiles(satellite, current.coords.lat, current.coords.lon, RESULT_SATELLITE_ZOOM);
         renderMap();
         const resultVisual = document.getElementById('result-visual');
         // Rozehraná otázka uložená starší verzí výsledkovou nápovědu nemá
@@ -5046,10 +5050,11 @@
 
     // --- Výsledek ---
 
-    const renderTiles = (container, lat, lon, zoom, template) => {
+    // Snímek z družice složený z dlaždic NASA GIBS
+    const renderTiles = (container, lat, lon, zoom) => {
         if (!container) return;
         container.textContent = '';
-        for (const tile of getTileLayout(lat, lon, zoom, container.clientWidth, container.clientHeight, template)) {
+        for (const tile of getTileLayout(lat, lon, zoom, container.clientWidth, container.clientHeight, SATELLITE_TILES)) {
             const image = document.createElement('img');
             image.src = tile.url;
             image.alt = '';
@@ -5211,28 +5216,12 @@
             </div>
             <p class="absolute inset-x-0 bottom-0 bg-black/65 px-2.5 py-1 text-[10px] text-white/90">Snímek: NASA Worldview (GIBS)</p>
         </div>`;
-    const mapPane = () => `
-        <div class="absolute inset-0 bg-slate-200 dark:bg-slate-700">
-            <div id="map-tiles" class="absolute inset-0 overflow-hidden" aria-label="Mapa s polohou" role="img"></div>
-            <div class="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-full drop-shadow-md">
-                <i data-lucide="map-pin" class="h-10 w-10 fill-rose-500 stroke-white"></i>
-            </div>
-            <div class="absolute right-2 top-2 flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white/95 shadow-md dark:border-slate-600 dark:bg-slate-800/95">
-                <button type="button" data-action="zoom-in" aria-label="Přiblížit mapu" class="p-3 text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-700"><i data-lucide="plus" class="h-4 w-4"></i></button>
-                <button type="button" data-action="zoom-out" aria-label="Oddálit mapu" class="border-t border-slate-200 p-3 text-slate-700 hover:bg-slate-100 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700"><i data-lucide="minus" class="h-4 w-4"></i></button>
-            </div>
-            <div class="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 bg-white/85 px-2.5 py-1 text-[10px] text-slate-600 backdrop-blur-sm dark:bg-slate-900/80 dark:text-slate-300">
-                <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" class="hover:underline">© přispěvatelé OpenStreetMap</a>
-                <a id="map-open-link" href="#" target="_blank" rel="noopener noreferrer" class="flex items-center gap-1 font-bold text-brand-700 hover:underline dark:text-brand-300">Otevřít mapu <i data-lucide="external-link" class="h-3 w-3"></i></a>
-            </div>
-        </div>`;
-
     const renderMap = () => {
-        const container = document.getElementById('map-tiles');
+        const container = document.getElementById('result-map');
         if (!container || !current || !current.coords) return;
         const { lat, lon } = current.coords;
-        renderTiles(container, lat, lon, mapZoom, OSM_TILES);
-        document.getElementById('map-open-link').href = `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=${Math.min(mapZoom + 4, 18)}/${lat}/${lon}`;
+        resultMap.render(container, { lat, lon, zoom: mapZoom, prefer: current.isCzech ? 'Česko' : '' });
+        document.getElementById('map-open-link').href = `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=${mapZoom + 4}/${lat}/${lon}`;
     };
 
     // Záložky výsledku: fotka, mapa s polohou, bez fotky snímek z družice, obrazová nápověda (časová osa, tabulka…)
@@ -5246,7 +5235,7 @@
         }
         if (data.photoUrl) panes.push({ key: 'photo', label: 'Fotka', icon: 'image', html: photoPane('result-photo') });
         if (data.coords) {
-            panes.push({ key: 'map', label: 'Mapa', icon: 'map-pin', html: mapPane() });
+            panes.push({ key: 'map', label: 'Mapa', icon: 'map-pin', html: window.MudrlantMapaVysledkuUi.pane() });
             if (!data.photoUrl) panes.push({ key: 'satellite', label: 'Z družice', icon: 'satellite', html: satellitePane() });
         }
         const spec = data.resultVisual || data.visual;

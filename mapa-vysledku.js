@@ -255,7 +255,7 @@
         const total = columns * rows;
         const blockOf = (lines, style) => { const size = STYLES[style].size; return { width: Math.max(...lines.map(line => measure(line, STYLES[style]))), height: lines.length * size * LINE }; };
         const boxAt = (x, y, { width, height }) => [x - width / 2, y - height / 2, x + width / 2, y + height / 2];
-        const put = (label, boxes) => { board.take(boxes); labels.push(label); if (label.name) used.add(label.name); };
+        const put = (label, boxes) => { board.take(boxes); labels.push({ ...label, boxes }); if (label.name) used.add(label.name); };
         const centreX = view.width / 2, centreY = view.height / 2;
         // Podíl pevniny pod obdélníkem
         const landShare = (box) => {
@@ -354,7 +354,7 @@
         if (view.zoom >= 5) {
             const small = [];
             for (const cell of cells) for (const at of placements(cell, view)) for (const entry of cell.states) {
-                if (!names[entry.state] || !isVisible(entry, at, view)) continue;
+                if (!names[entry.state] || entry.state === pinState || !isVisible(entry, at, view)) continue;
                 // Největší viditelný kus státu
                 const boxes = entry.boxes.filter(item => isVisible(item, at, view, -8)).map(item => ({ x: (item.x0 + item.x1) / 2 * at.scale + at.dx, y: (item.y0 + item.y1) / 2 * at.scale + at.dy, wide: (item.x1 - item.x0) * at.scale, high: (item.y1 - item.y0) * at.scale }));
                 const box = boxes.sort((one, other) => other.wide * other.high - one.wide * one.high)[0];
