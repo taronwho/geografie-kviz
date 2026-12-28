@@ -251,6 +251,8 @@ test('rozhraní na úzkém telefonu', { skip: !chromium && 'Playwright není nai
             await check(tab, 'odznaky: skupina Témata', scheme);
             await nav.openBadge(tab, 'zbehly-zemepis');
             await check(tab, 'odznaky: řada s podrobnostmi', scheme);
+            // Escape vede po krocích: z řady do skupiny, ze skupiny do přehledu, z přehledu zpět na záložku
+            for (const step of ['section', 'overview']) { await tab.keyboard.press('Escape'); await tab.waitForSelector(`#dialog-overlay [data-badges-view="${step}"]`); }
             await tab.keyboard.press('Escape');
             await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
             assert.equal(await nav.currentTab(tab), 'postup');

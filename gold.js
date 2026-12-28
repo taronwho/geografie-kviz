@@ -188,7 +188,7 @@
     const readyText = (ready) => (ready === 1 ? 'Truhla čeká na otevření' : ready <= 4 ? `Čekají ${ready} truhly` : `Čeká ${ready} truhel`);
     // Okno, tip a vysvětlení: kratší a delší věta o pravidlech
     const RULES = [
-        { icon: 'sparkles', text: 'Mezi běžnými otázkami se občas objeví Zlatá otázka. Za odpověď na ni dostaneš trojnásobek XP.' },
+        { icon: 'sparkles', text: 'Zhruba jednou za 50 otázek přijde Zlatá otázka. Za odpověď na ni dostaneš trojnásobek XP.' },
         { icon: 'shard', text: 'Když na ni odpovíš správně a bez nápovědy, získáš zlatý střípek.' },
         { icon: 'chest', text: `${SHARDS} střípků otevře Zlatou truhlu se vzácnou věcí, kterou ještě nemáš.` }
     ];
@@ -259,13 +259,13 @@
             ${slotsHtml(filled, { fresh, size: 'h-5 w-5' })}<span class="text-xs font-black tabular-nums text-gold-950 dark:text-gold-50">${Math.min(SHARDS, filled)}/${SHARDS}</span>
         </div>`;
     // Zlatý medailon se sovou (icons/postup/medailon.webp) složený z pěti střípků: získané svítí, chybějící jsou tmavý otisk.
-    // Dílky vyřezává CSS (.zl-dil-0 až .zl-dil-4), obrázek je jeden. fresh = pořadí střípku, který právě přiletěl (-1 = žádný)
+    // Dílky vyřezává CSS (.zl-dil-0 až .zl-dil-4), obrázek je jeden.
     const MEDALLION = 'icons/postup/medailon.webp';
-    const medallionHtml = (filled, { cls = 'h-40 w-40', fresh = -1 } = {}) => {
+    const medallionHtml = (filled, { cls = 'h-40 w-40' } = {}) => {
         const have = Math.max(0, Math.min(SHARDS, filled));
         return `<span class="zl-medailon ${cls} shrink-0" data-gold-medallion="${have}" aria-hidden="true">${have === SHARDS
             ? `<img src="${MEDALLION}" alt="" class="zl-cely">`
-            : `<img src="${MEDALLION}" alt="" class="zl-podklad">${Array.from({ length: have }, (_, index) => `<img src="${MEDALLION}" alt="" class="zl-dil zl-dil-${index}${index === fresh ? ' zl-nove' : ''}">`).join('')}`}</span>`;
+            : `<img src="${MEDALLION}" alt="" class="zl-podklad">${Array.from({ length: have }, (_, index) => `<img src="${MEDALLION}" alt="" class="zl-dil zl-dil-${index}">`).join('')}`}</span>`;
     };
     // Dlaždice do řádku Odměny v Mém postupu (rewards.js progressHtml, extra)
     const progressTile = (input) => {

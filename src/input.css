@@ -9056,8 +9056,6 @@ details.den-xp { display: block; margin-top: 0; }
 .zl-dil-2 { clip-path: polygon(49% 54%, 55.3% 65.4%, 66.7% 71.7%, 68.6% 84.2%, 105.6% 123.9%, 71.4% 151.5%, 27.9% 151.8%, -5.2% 125.9%, 24.4% 80.3%, 36.1% 75.4%, 39.5% 62.9%); --zl-x: 0.00%; --zl-y: 1.60%; }
 .zl-dil-3 { clip-path: polygon(49% 54%, 39.5% 62.9%, 36.1% 75.4%, 24.4% 80.3%, -5.2% 125.9%, -39.1% 101.3%, -50.7% 61.8%, -36.1% 24.7%, 16.4% 38.8%, 24.6% 48.4%, 37.6% 47.7%); --zl-x: -1.54%; --zl-y: 0.44%; }
 .zl-dil-4 { clip-path: polygon(49% 54%, 37.6% 47.7%, 24.6% 48.4%, 16.4% 38.8%, -36.1% 24.7%, -24.8% -13.5%, 6.5% -36.5%, 44.3% -35.9%, 50.9% 18.0%, 45.1% 29.3%, 50.6% 41.1%); --zl-x: -0.94%; --zl-y: -1.29%; }
-.zl-nove { animation: zl-prilet 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.2) 0.25s both; }
-@keyframes zl-prilet { from { transform: translate(calc(var(--zl-x) * 14), calc(var(--zl-y) * 14)) rotate(18deg); opacity: 0; } }
 
 /* Vitrína (vitrina-ui.js): malovaná skříň přes celou šířku okna, trofeje stojí na podstavcích, dole mosazné štítky */
 .vit-skrin { position: relative; margin: 0 -1.25rem; aspect-ratio: 4 / 3; background: #2a1410 url(icons/postup/vitrina.webp) center / 100% 100% no-repeat; }
@@ -9077,9 +9075,9 @@ details.den-xp { display: block; margin-top: 0; }
 .vit-plaketa { display: flex; min-height: 1.7rem; flex: 1; flex-direction: column; justify-content: center; padding: 2px 4px; border-radius: 5px; text-align: center; color: #3a1b20; font-size: 10.5px; font-weight: 700; line-height: 1.12; overflow-wrap: anywhere; background: linear-gradient(180deg, #f8e2a2, #d9a648); box-shadow: inset 0 0 0 1px #8a5a1c; }
 .vit-plaketa b { font-weight: 900; }
 .vit-stitek-prazdny { color: #f1d9a3; background: rgb(0 0 0 / 0.35); box-shadow: inset 0 0 0 1.5px rgb(201 151 58 / 0.6); }
-.vit-vyber { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.95rem, 1fr)); gap: 0.4rem; max-height: max(9.75rem, calc(92dvh - 27.5rem)); align-content: start; overflow-y: auto; overscroll-behavior: contain; padding: 2px; margin: -2px; }
-.vit-vyber-plny { height: max(9.75rem, calc(92dvh - 27.5rem)); }
-@media (max-height: 770px) { .vit-vyber-plny { height: max(8rem, calc(92dvh - 27.5rem)); } }
+.vit-vyber { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.95rem, 1fr)); gap: 0.4rem; max-height: max(9.75rem, calc(92dvh - 11.3rem - min(75vw, 21rem))); align-content: start; overflow-y: auto; overscroll-behavior: contain; padding: 2px; margin: -2px; }
+.vit-vyber-plny { height: max(9.75rem, calc(92dvh - 11.3rem - min(75vw, 21rem))); }
+@media (max-height: 770px) { .vit-vyber-plny { height: max(7.3rem, calc(92dvh - 11.3rem - min(75vw, 21rem))); } }
 .vit-volba { display: flex; width: 100%; height: 100%; flex-direction: column; align-items: center; gap: 0.2rem; border-radius: 0.9rem; padding: 0.4rem 0.15rem 0.35rem; text-align: center; background: #fff; box-shadow: 0 1px 2px rgb(15 23 42 / 0.12); }
 @media (prefers-color-scheme: dark) { .vit-volba { background: theme('colors.slate.800'); } }
 .vit-volba:active { transform: scale(0.96); }
@@ -9089,4 +9087,4 @@ details.den-xp { display: block; margin-top: 0; }
 .vit-ram { background: linear-gradient(180deg, #5b3320, #351b10); box-shadow: inset 0 0 0 2px #c9973a, 0 2px 4px rgb(15 23 42 / 0.25); }
 .vit-samet { background: radial-gradient(ellipse 70% 60% at 50% 0%, rgb(255 214 140 / 0.6), transparent 75%), linear-gradient(180deg, rgb(var(--brand-800)), rgb(var(--brand-950))); box-shadow: inset 0 0 0 1.5px #c9973a, inset 0 -10px 12px rgb(0 0 0 / 0.3); }
 .vit-oblouk { border-radius: 50% 50% 6px 6px / 42% 42% 6px 6px; }
-@media (prefers-reduced-motion: reduce) { .zl-nove, .vit-dosedla { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .vit-dosedla { animation: none; } }

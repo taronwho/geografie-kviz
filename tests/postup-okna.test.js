@@ -45,7 +45,6 @@ test('zlatý medailon: získané střípky svítí, celý je bez dílků, bez in
         assert.doesNotMatch(html, /style=/);
     }
     assert.match(Gold.medallionHtml(Gold.SHARDS), /zl-cely/);
-    assert.match(Gold.medallionHtml(3, { fresh: 2 }), /zl-dil-2 zl-nove/);
     const css = read('src/input.css');
     for (let index = 0; index < Gold.SHARDS; index += 1) assert.match(css, new RegExp(`\\.zl-dil-${index} \\{ clip-path: polygon`));
     assert.match(Gold.infoHtml({ shards: 3 }), /3 z 5 střípků/);
