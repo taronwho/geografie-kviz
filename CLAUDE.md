@@ -5,6 +5,10 @@
 ## Komunikace
 - S uživatelem se mluví vždy česky (odpovědi, shrnutí, otázky i dotazníky).
 
+## Připomínky s datem
+Na začátku každé relace (i při ranní kontrole) porovnej dnešní datum s tímhle seznamem. Co už nastalo, připomeň uživateli hned v první odpovědi jednou až dvěma větami a připomínej v každé nové relaci, dokud o tom nerozhodne. Vyřízený řádek smaž nebo posuň na další rok.
+- **Od 1. 12. 2027: nová sada denních zajímavostí** (přání uživatele 28. 12. 2026: „abys mě pak za rok upozornil, že je potřeba udělat novou sadu zajímavostí“). 366 ověřených textů v žárovce Mudrlanta (`data/zajimavosti/`) se po roce, od konce prosince 2027, začne opakovat. Nabídni přípravu další sady včas, postup je v `docs/sovicka/159-zajimavosti.md`. Po vyřízení posuň datum na 1. 12. dalšího roku.
+
 ## Svolení k nasazování
 - Od 19. 12. 2026 má Claude svolení uživatele nahrávat a nasazovat bez ptaní: každá požadovaná úprava aplikace musí skončit funkční v živé aplikaci.
 - Pracuje se ve vývojové větvi `ccr-1065f6ff-x6y4mz` (z ní nasazuje `pages.yml`), i když relace dostane přidělenou jinou větev. Po testech push, PR do `main`, sloučení a ověření živého service workeru podle bodu 5 níž.
