@@ -228,6 +228,56 @@ test('SQL a server: hra dvou lidí', { skip: !L.available && 'PostgreSQL není d
         assert.deepEqual([p.stav, p.vysledek.vysledek, p.odveta], ['zrusena', 'zrusena', null]);
     });
 
+    // Pauza (98.32) nemá v databázi nic vlastního: termín hry je konec pauzy, takže úklid i vypršelý čas musí sedět samy
+    await t.test('pauza: termín je její konec, úklid ji nezruší, hráče na tahu dořeší soupeř a výsledek je normální prohra', async () => {
+        const g = await play(await start(A, B), x => x.s.every(s => s.zprava.view.phase === 'main'));
+        const me = g.s.findIndex(s => s.zprava.view.cur === 0);
+        const [mine, his] = [g.ids[me], g.ids[1 - me]];
+        const pauza = (uid, ver, co) => tah(uid, g.game, ver, [{ type: 'pauza', co }]);
+        const { ver } = g.s[me];
+        const late = await pauza(his, ver - 1, 'navrh');
+        assert.deepEqual([late.chyba.kod, late.ver], ['posun', ver], 'kdo není na tahu, musí znát poslední verzi');
+        const asked = await pauza(his, ver, 'navrh');
+        assert.deepEqual([asked.ok, asked.zprava.pz.faze, asked.zprava.hv <= ver], [true, 'navrh', true]);
+        const seen = await db.as(mine, 'duel_pulse', { p_game: g.game, p_ver: ver });
+        assert.deepEqual([seen.skok, seen.zpravy.length, seen.zpravy[0].m.pz.faze, seen.zpravy[0].m.pz.moje], [false, 1, 'navrh', false]);
+        const on = await pauza(mine, seen.ver, 'ano');
+        const began = db.clock.t;
+        assert.deepEqual([on.zprava.pz.faze, on.zprava.clock, on.zprava.hv], ['pauza', null, on.ver]);
+        assert.equal(Number(db.q(`select extract(epoch from deadline) * 1000 from duel_games where id = '${g.game}'`)), began + 300000);
+        for (const uid of [mine, his]) assert.equal((await db.as(uid, 'duel_home', {})).hra.id, g.game, 'do hry se jde celou pauzu vrátit');
+        const wants = await pauza(his, on.ver, 'dal');
+        assert.equal(wants.zprava.pz.chci, true);
+        // Čtyři minuty pauzy: nikdo nepřišel pozdě a hra běží. Soupeř na tahu se neozývá, druhý se ptá
+        for (let i = 0; i < 4; i++) { db.clock.t += 60000; db.q('select duel_tidy()'); const p = await db.as(his, 'duel_pulse', { p_game: g.game, p_ver: wants.ver }); assert.deepEqual([p.stav, p.pozde], ['hraje', false]); }
+        db.clock.t = began + 304000;
+        assert.equal((await db.as(his, 'duel_pulse', { p_game: g.game, p_ver: wants.ver })).pozde, true);
+        const after = await post(his, { co: 'hra', hra: g.game });
+        assert.deepEqual([after.zprava.pz.faze, after.zprava.clock.faze, after.zprava.clock.moje], ['', 'main', false]);
+        // Hráč na tahu se nevrátil: tah doběhne, soupeř odehraje svůj a vyhrává
+        const end = db.clock.t + after.zprava.clock.zbyva + 4000;
+        while (db.clock.t < end) { db.clock.t += 3000; await db.as(his, 'duel_pulse', { p_game: g.game, p_ver: after.ver }); }
+        let r = await post(his, { co: 'hra', hra: g.game });
+        assert.equal(r.zprava.view.phase, 'topic');
+        for (let n = 0; n < 40 && r.zprava.view.cur === 0; n++) { db.clock.t += 500; r = await tah(his, g.game, r.ver, L.nextMove(r.zprava, n)); assert.equal(r.chyba, undefined); }
+        assert.equal(r.zprava.clock.celkem, 15000 + 8000);
+        for (let i = 0; i < 9 && r.stav === 'hraje'; i++) { db.clock.t += 3000; await db.as(his, 'duel_pulse', { p_game: g.game, p_ver: r.ver }); r = await post(his, { co: 'hra', hra: g.game }); }
+        assert.deepEqual([r.stav, r.zprava.over.vysledek, r.zprava.over.proc, r.zprava.over.poPauze], ['konec', 'win', 'idle', true]);
+        const lost = await db.as(mine, 'duel_pulse', { p_game: g.game, p_ver: 0 });
+        assert.deepEqual([lost.stav, lost.vysledek.vysledek, lost.vysledek.proc, lost.vysledek.xp], ['konec', 'loss', 'idle', 0]);
+        // Odešli oba: úklid hru po konci pauzy nezruší a návrat prvního ji pustí dál od té chvíle
+        const h = await play(await start(A, B), x => x.s.every(s => s.zprava.view.phase === 'main'));
+        const one = h.s.findIndex(s => s.zprava.view.cur === 0);
+        const first = await tah(h.ids[one], h.game, h.s[one].ver, [{ type: 'pauza', co: 'navrh' }]);
+        await tah(h.ids[1 - one], h.game, first.ver, [{ type: 'pauza', co: 'ano' }]);
+        db.clock.t += 8 * 60000;
+        db.q('select duel_tidy()');
+        await db.as(h.ids[1 - one], 'duel_pulse', { p_game: h.game, p_ver: 0 }); // telefon se po návratu nejdřív zeptá databáze
+        const back = await post(h.ids[1 - one], { co: 'hra', hra: h.game });
+        assert.deepEqual([back.stav, back.zprava.over, back.zprava.clock.faze, back.zprava.pz.faze], ['hraje', null, 'main', '']);
+        assert.ok(back.zprava.clock.zbyva >= 20000);
+    });
+
     await t.test('odměna jen jednou, i ze dvou zařízení naráz, a nevyzvednutá počká 7 dní', async () => {
         // Hry jsou náhodné a výjimečně skončí remízou (50 XP oběma), test potřebuje vítěze
         let g = await play(await start(A, B));
