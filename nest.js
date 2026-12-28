@@ -271,11 +271,11 @@
         chobotnice: { paint: true, name: 'Chobotnice karibská', short: 'Chobotnice', say: 'chobotnice', tier: 'vzacne', bug: true, g: 'f', wings: false, fact: 'Chytrý hlavonožec z korálových útesů Karibiku se třemi srdci a modrou krví. Během zlomku vteřiny dokáže změnit barvu i povrch kůže, aby splynula s okolím. Samička pečlivě hlídá a ovívá hrozny svých průsvitných vajíček až do vylíhnutí.' },
         // Super vzácná ježura (22. 12. 2026, schéma 97, docs/obrazky/97-uzovka-varan-jezura.md): po ptakopyskovi, z Bodlinkového vejce
         jezura: { name: 'Ježura australská', short: 'Ježura', say: 'ježura', tier: 'super', g: 'f', wings: false, fact: 'Spolu s ptakopyskem patří k posledním savcům, kteří kladou vejce. Samička si jediné vejce nosí ve vaku na břiše a mládě se vylíhne asi za deset dní. V nebezpečí se svine do klubíčka z bodlin, nebo se bleskově zahrabe.' },
-        // Mořský koník, mlok skvrnitý, 5 jedovatých/rohatých žab a legendární Yatagarasu (27. 12. 2026, schéma 120, docs/sovicka/136-konik-mlok-yatagarasu-zaby.md)
-        konik: { paint: true, name: 'Mořský koník', short: 'Mořský koník', say: 'mořský koník', tier: 'vzacne', reptile: true, g: 'm', wings: false, fact: 'Drobná mořská ryba s tělem krytým kostěnými destičkami, která plave vzpřímeně a chápavým ocasem se přidržuje chaluh. Samička klade oranžové jikry do břišního vaku samečka, který je hlídá až do vylíhnutí mláďat.' },
-        mlok: { paint: true, name: 'Mlok skvrnitý', short: 'Mlok', say: 'mlok', tier: 'vzacne', reptile: true, g: 'm', wings: false, fact: 'Ocasatý obojživelník z vlhkých listnatých lesů a lesních potůčků. Z rosolovitých vajíček se líhnou vodní larvy se žábrami, které se později promění v suchozemského mloka. Jasně žluté skvrny na černé kůži varují dravce před jedovatým sekretem.' },
-        strasna: { paint: true, name: 'Pralesnička strašná', short: 'Pralesnička strašná', say: 'pralesnička strašná', tier: 'vzacne', reptile: true, g: 'f', wings: false, fact: 'Zlatě žlutá žabka z deštných pralesů Kolumbie, jedna z nejjedovatějších žab na světě. Z rosolovitých vajíček se líhnou pulci, které rodiče přenášejí na zádech do vody. Jed v přírodě získává z drobných mravenců a broučků.' },
-        dvoubarva: { paint: true, name: 'Pralesnička dvoubarevná', short: 'Pralesnička dvoubarevná', say: 'pralesnička dvoubarevná', tier: 'vzacne', reptile: true, g: 'f', wings: false, fact: 'Pestrá jedovatá žabka z kolumbijských pralesů se žlutooranžovým tělem a tmavýma zadníma nohama. Vajíčka klade na vlhké listí v podrostu a po vylíhnutí nosí pulce na zádech do tůněk s vodou.' },
+        // Mořský koník, mlok skvrnitý, 5 jedovatých/rohatých žab a legendární Yatagarasu (27. 12. 2026, schéma 121, docs/sovicka/147-konik-mlok-yatagarasu-zaby.md)
+        konik: { paint: true, name: 'Mořský koník', short: 'Mořský koník', say: 'mořský koník', tier: 'vzacne', reptile: true, g: 'm', wings: false, fact: 'Drobná mořská ryba v krunýřku z kostěných destiček. Plave vzpřímeně a chápavým ocasem se přidržuje chaluh. Samička klade oranžové jikry do břišního vaku samečka, který je hlídá až do vylíhnutí mláďat.' },
+        mlok: { paint: true, name: 'Mlok skvrnitý', short: 'Mlok', say: 'mlok', tier: 'vzacne', reptile: true, g: 'm', wings: false, fact: 'Ocasatý obojživelník z vlhkých listnatých lesů a lesních potůčků. Vajíčka nosí samice v sobě a do potůčku klade rovnou larvy se žábrami, které později vylezou na souš. Jasně žluté skvrny na černé kůži varují dravce před jedovatým sekretem.' },
+        strasna: { paint: true, name: 'Pralesnička strašná', short: 'Pralesnička strašná', say: 'pralesnička strašná', tier: 'vzacne', reptile: true, g: 'f', wings: false, fact: 'Zlatě žlutá žabka z deštných pralesů Kolumbie, jedna z nejjedovatějších žab na světě. Vajíčka klade do spadaného listí a vylíhlé pulce odnese sameček na zádech do vody. Jed v přírodě získává nejspíš z drobných broučků, které loví.' },
+        dvoubarva: { paint: true, name: 'Pralesnička dvoubarevná', short: 'Pralesnička dvoubarevná', say: 'pralesnička dvoubarevná', tier: 'vzacne', reptile: true, g: 'f', wings: false, fact: 'Pestrá jedovatá žabka z kolumbijských pralesů se žlutooranžovým hřbetem a tmavýma zadníma nohama. Vajíčka klade na vlhké listí v podrostu a vylíhlé pulce odnese sameček na zádech do tůňky.' },
         barvirska: { paint: true, name: 'Pralesnička barvířská', short: 'Pralesnička barvířská', say: 'pralesnička barvířská', tier: 'vzacne', reptile: true, g: 'f', wings: false, fact: 'Jedna z největších pralesniček Jižní Ameriky, proslulá zářivou kombinací černé, žluté a kobaltově modré. Z vajíček na vlhkých listech se líhnou pulci, o které pečují rodiče. Její pestré barvy varují dravce.' },
         trojbarva: { paint: true, name: 'Pralesnička trojbarvá', short: 'Pralesnička trojbarvá', say: 'pralesnička trojbarvá', tier: 'vzacne', reptile: true, g: 'f', wings: false, fact: 'Drobná ekvádorská pralesnička s vínově červenou kůží a jasnými žlutozelenými pruhy. Samička klade vajíčka do vlhkého spadaného listí a sameček po vylíhnutí nosí pulce na zádech do vody.' },
         rohatka: { paint: true, name: 'Rohatka Boieova', short: 'Rohatka', say: 'rohatka', tier: 'vzacne', reptile: true, g: 'f', wings: false, fact: 'Žába z brazilského pobřežního pralesa s výraznými kožními růžky nad očima, která se umí dokonale schovat mezi spadané listí. Vajíčka klade do lesních tůněk a líhnou se z nich malí pulci. Jméno připomíná přírodovědce Heinricha Boieho.' },
@@ -739,7 +739,7 @@
         mlok: 'Skutečný mlok skvrnitý je leskle černý s jasně žlutými až oranžovými skvrnami.',
         strasna: 'Skutečná pralesnička strašná má zářivě žlutou až zlatavou kůži, někdy se světle nazelenalým nebo oranžovým odstínem.',
         dvoubarva: 'Skutečná pralesnička dvoubarevná má zářivě žlutooranžová záda a tmavě modročerné zadní nohy.',
-        barvirska: 'Skutečná pralesnička barvířská má černé tělo se zářivě žlutými pruhy a kobaltově modrýma nohama s tmavými tečkami.',
+        barvirska: 'Skutečná pralesnička barvířská je černá se zářivě žlutými pruhy a má kobaltově modré nohy s tmavými tečkami.',
         trojbarva: 'Skutečná pralesnička trojbarvá má tmavě vínově červenou kůži se světle žlutozelenými podélnými pruhy.',
         rohatka: 'Skutečná rohatka Boieova je hnědá, okrová a olivová, takže dokonale splývá se spadaným pralesním listím.'
     };
@@ -774,7 +774,7 @@
         chobotnice: 'Skutečná chobotnice umí měnit barvu kůže podle okolí a nálady, ne jídlem. Pohádkové barvy jsou jen ve hře.',
         konik: 'Skutečný mořský koník přizpůsobuje odstín chaluhám kolem sebe, ne podle jídla. Pohádkové barvy jsou jen ve hře.',
         mlok: 'Skutečnému mlokovi skvrnitému tvar i barvu skvrn určují geny a zůstávají mu celý život. Pohádkové barvy jsou jen ve hře.',
-        strasna: 'Pralesnička strašná sice získává jed z jedovatých mravenců, ale její varovnou barvu určují geny. Pohádkové barvy jsou jen ve hře.',
+        strasna: 'Pralesnička strašná má z drobných broučků jen jed, její varovnou barvu určují geny. Pohádkové barvy jsou jen ve hře.',
         dvoubarva: 'Pralesničce dvoubarevné barvu kůže určují geny, jídlem se nezmění. Pohádkové barvy jsou jen ve hře.',
         barvirska: 'Pralesnička barvířská má v přírodě desítky různých oblastních forem, ale každé žabce ji určují geny. Pohádkové barvy jsou jen ve hře.',
         trojbarva: 'Pralesničce trojbarvé dávají její červenou barvu a pruhy geny, ne jídlo. Pohádkové barvy jsou jen ve hře.',
@@ -931,7 +931,7 @@
         'dvoubarva|mesicni': 'Měsíční pralesnička dvoubarevná je vymyšlená, jen ve hře. Skutečná je žlutooranžová s tmavýma nohama.',
         'barvirska|puvodni': 'Pralesnička barvířská má v pralesích Jižní Ameriky desítky oblastních forem lišících se kresbou žluté, černé a modré.',
         'barvirska|mesicni': 'Měsíční pralesnička barvířská je vymyšlená, jen ve hře. Skutečná kombinuje černou, žlutou a kobaltově modrou.',
-        'trojbarva|puvodni': 'Pralesnička trojbarvá má vínově červené tělo a kontrastní žlutozelené pruhy, které varují dravce.',
+        'trojbarva|puvodni': 'Pralesnička trojbarvá je vínově červená s nápadnými žlutozelenými pruhy, které varují dravce.',
         'trojbarva|mesicni': 'Měsíční pralesnička trojbarvá je vymyšlená, jen ve hře. Skutečná je vínově červená se světlými pruhy.',
         'rohatka|puvodni': 'Rohatky Boieovy mívají různě hnědé, okrové až olivové vzory, díky nimž dokonale splynou s pralesním listím.',
         'rohatka|mesicni': 'Měsíční rohatka je vymyšlená, jen ve hře. Skutečná rohatka Boieova je maskovaně hnědá jako suchý list.',
@@ -3700,10 +3700,10 @@
         jezura: { hlad: 'brouci', nalada: 'klubicko', fact: 'Ježura jí mravence a termity. Nemá zuby, chytá je lepkavým jazykem, který vystrčí až 18 centimetrů daleko.' },
         konik: { hlad: 'krevetky', nalada: 'bubliny', fact: 'Mořský koník nemá žaludek, proto musí celý den nasávat trubkovitým rypáčkem drobné korýše a larvy garnátů.' },
         mlok: { hlad: 'zizalky', nalada: 'bubliny', fact: 'Mlok skvrnitý vyráží na lov hlavně v noci a po dešti, kdy v listí snadno najde žížaly, slimáky a drobné broučky.' },
-        strasna: { hlad: 'brouci', nalada: 'bubliny', fact: 'Pralesnička strašná si v přírodě nevyrábí jed sama: látku batrachotoxin získává z drobných broučků a mravenců, které loví.' },
+        strasna: { hlad: 'brouci', nalada: 'bubliny', fact: 'Pralesnička strašná si v přírodě nevyrábí jed sama: látku batrachotoxin získává nejspíš z drobných broučků, které loví.' },
         dvoubarva: { hlad: 'brouci', nalada: 'pericko-na-proutku', fact: 'Pralesnička dvoubarevná je aktivní přes den a na vlhké pralesní půdě loví drobné mravence, termity a mušky.' },
         barvirska: { hlad: 'brouci', nalada: 'zrcatko', fact: 'Pralesnička barvířská patří k největším šípovým žábám: měří až pět centimetrů a loví mravence, broučky i drobné pavouky.' },
-        trojbarva: { hlad: 'brouci', nalada: 'zvonecek', fact: 'Pralesnička trojbarvá žije v blízkosti horských potoků v Ekvádoru a kůže jí obsahuje látku epibatidin, kterou zkoumají lékaři.' },
+        trojbarva: { hlad: 'brouci', nalada: 'zvonecek', fact: 'Pralesnička trojbarvá žije u horských potoků v Ekvádoru. V kůži má látku epibatidin, kterou vědci zkoumali jako vzor pro nové léky proti bolesti.' },
         rohatka: { hlad: 'zizalky', nalada: 'siska', fact: 'Rohatka Boieova nehybně číhá zahrabaná ve spadaném listí a prudkým výpadem chytá velké brouky, pavouky i žížaly.' },
         yatagarasu: { hlad: 'datle', nalada: 'zrcatko', fact: 'V japonských pověstech provedl třínohý krkavec Yatagarasu prvního císaře Džimmu horskými průsmyky jako nebeský posel slunce.' }
     };

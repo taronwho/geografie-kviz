@@ -150,7 +150,7 @@ test('zapojení v aplikaci: výzva a turnaj podle semínka, Kvíz dne a dnešní
     // Uložená otázka na mapě jde hrát (zamrzlé otázky) a rozpis ji ukáže jako „Ukaž na mapě“
     assert.match(app, /data\.question\.type === 'map' \? Boolean\(MapQuestion && MapQuestion\.playableMap\(data\.question\)\)/);
     assert.match(app, /const MAP_BREAKDOWN_TITLE = 'Ukaž na mapě';/);
-    assert.match(app, /const timedRound = \(\) => Boolean\(\(mode === 'challenge' && challenge && challenge\.tournament\) \|\| mode === 'quiz'\);/, 'čas v zápase turnaje i v Kvízu dne');
+    assert.match(app, /const timedRound = \(\) => Boolean\(\(mode === 'challenge' && challenge && challenge\.tournament\) \|\| mode === 'quiz' \|\| mode === 'vikend'\);/, 'čas v zápase turnaje, v Kvízu dne i ve Víkendovém kvízu');
     assert.match(app, /questionHeaderTop\(\{ timed: timedRound\(\) \}\);\n[\s\S]{0,300}appContent\.innerHTML = tripRound\(\) \? mapaCtl\.questionHtml[^\n]+\n\s+: MapQuestion\.questionScreen/);
 });
 

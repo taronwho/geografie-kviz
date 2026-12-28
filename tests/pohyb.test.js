@@ -95,9 +95,10 @@ test('zapojení: výsledky volají pohyb s klíčem pokusu, rekord je razítko, 
     assert.match(app, /Pohyb\.keyOf\('vyzva', c\.code, user \? user\.id : 'host'\), score: '\[data-result-points\]', after: \['\[data-challenge-outcome\]', '\[data-challenge-quip\]'\]/);
     assert.match(app, /\? `<p data-mode-new-record class="mt-1\.5 /, 'rekord Bleskovky a Přežití dopadne razítkem, ne modePop (Půlnoční výzva má svůj)');
     assert.match(read('weekend-quiz-ui.js'), /ctx\.Pohyb\.keyOf\('vikend', attempt\.day, attempt\.owner\), score: '\[data-weekend-score\]', cells: '\[data-weekend-grid\] > span', gold: summary\.correct === W\.QUESTIONS/);
-    for (const [file, attr] of [['daily-quiz.js', 'data-quiz-score'], ['weekend-quiz.js', 'data-weekend-score']]) {
-        assert.match(read(file), new RegExp(`<p ${attr} class="[^"]*tabular-nums`), `${file}: skóre se stálou šířkou číslic`);
-    }
+    // Kvíz dne i Víkendový kvíz mají stejnou kartu výsledku (daily-quiz.js cardHtml, kind = předpona atributů)
+    assert.match(read('daily-quiz.js'), /<p data-\$\{kind\}-score class="[^"]*tabular-nums/, 'skóre se stálou šířkou číslic');
+    assert.match(read('daily-quiz.js'), /kind = 'quiz'/);
+    assert.match(read('weekend-quiz.js'), /DailyQuiz\.cardHtml\(\{\s*kind: 'weekend'/);
     const css = read('src/input.css');
     const motion = css.slice(css.indexOf('.pohyb-cislo {'), css.indexOf('@keyframes pohybOdkryj'));
     assert.match(motion, /@media \(prefers-reduced-motion: no-preference\) \{\s*\.pohyb-pop \{/, 'pohyb jen bez omezení pohybu');

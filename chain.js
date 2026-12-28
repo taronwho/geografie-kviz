@@ -22,17 +22,19 @@
 // Od CALENDAR_FROM (a v cvičné řetězovce) má graf i doplnění úzkých míst z chain-doplneni.js (stavby ve městech a malých státech, olympijští
 // vítězové, směr výtvarného díla) a řetěz dne bere semínko z kalendáře (data/retezovka-kalendar.json, scripts/build-retezovka-kalendar.mjs):
 // varianta dne, která nesdílí úsek dvou kroků s předchozími 30 dny. Dny před CALENDAR_FROM beze změny (tests/chain-v4-snapshot.json).
-// Testy: tests/chain.test.js, tests/chain-pestrost.test.js, tests/chain-kalendar.test.js, tests/e2e-chain.test.js; audit: scripts/audit-retezovka.mjs
+// Od chain-hotove.js FROM se řetěz dne v telefonu neskládá: je předem sestavený z ruční sítě známých věcí a přečte se ze souboru měsíce
+// (data/retezovka/, docs/sovicka/141-retezovka-zname-veci.md). Cvičná řetězovka bere předem sestavené řetězy ze stejné sítě.
+// Testy: tests/chain.test.js, tests/chain-pestrost.test.js, tests/chain-kalendar.test.js, tests/chain-hotove.test.js, tests/e2e-chain.test.js; audit: scripts/audit-retezovka.mjs
 // (reports/retezovka-audit.md).
 (function (root, factory) {
     const isNode = typeof module === 'object' && module.exports;
     const api = factory(isNode ? require('./quiz-core.js') : root.MudrlantCore, isNode ? require('./chain-pestrost.js') : root.MudrlantChainPestrost,
         isNode ? require('./chain-doplneni.js') : root.MudrlantChainDoplneni, isNode ? require('./medaile.js') : root.MudrlantMedaile,
         isNode ? require('./chain-ui.js') : root.MudrlantChainUi, isNode ? require('./chain-vysledek-ui.js') : root.MudrlantChainVysledekUi,
-        isNode ? require('./chain-nanecisto.js') : root.MudrlantChainNanecisto);
+        isNode ? require('./chain-nanecisto.js') : root.MudrlantChainNanecisto, isNode ? require('./chain-hotove.js') : root.MudrlantChainHotove);
     if (isNode) module.exports = api;
     else root.MudrlantChain = api;
-})(typeof self !== 'undefined' ? self : this, (core, pestrost, doplneni, Medaile, ChainUi, ChainVysledekUi, ChainNanecisto) => {
+})(typeof self !== 'undefined' ? self : this, (core, pestrost, doplneni, Medaile, ChainUi, ChainVysledekUi, ChainNanecisto, hotove) => {
     'use strict';
     // Obrázky (icons/topics/<název>.webp, docs/OBRAZKY.md č. 212–214); vyměnit stačí tady
     const ART = {
@@ -2186,6 +2188,8 @@
         state.attempt = cleanAttempt(raw.attempt);
         // Spočítaný řetěz dne (ať se při každém otevření nepočítá znovu); ověří se až při použití
         state.cache = raw.cache && typeof raw.cache === 'object' && isDay(raw.cache.day) && raw.cache.chain ? { day: raw.cache.day, chain: raw.cache.chain } : null;
+        // Cvičné řetězy, které už na tomto zařízení byly (chain-hotove.js nextPractice)
+        if (Array.isArray(raw.practice)) state.practice = raw.practice.filter(i => Number.isInteger(i) && i >= 0 && i < 1000).slice(-1000);
         return state;
     };
     // Odznaky Řetězovky z historie v zařízení (parseState: posledních HISTORY_DAYS dní): dohrané dny a celé řetězy bez Záchrany.
@@ -2324,6 +2328,14 @@
             await new Promise(resolve => setTimeout(resolve, 30));
             return legacyDailyChain(Object.fromEntries(contexts.map((ctx, i) => [old.SOURCES[i], ctx.items])), countries, day, freeze);
         };
+        // Den od chain-hotove.js FROM: řetěz se přečte z předem sestaveného souboru měsíce. Bez něj se nic neskládá (vyšel by jiný řetěz než
+        // ostatním), hráč dostane hlášku. Koncem měsíce se potichu stáhne i další měsíc, ať jde hrát i bez internetu
+        const readyChain = async (day) => {
+            const chain = cleanChain(hotove.read(await deps.loadReady(hotove.partOf(day)), day));
+            const next = hotove.nextPart(today());
+            if (next) Promise.resolve().then(() => deps.loadReady(next)).catch(() => {});
+            return chain;
+        };
         // Řetěz dne: jednou spočítaný se pamatuje (cache), ať se při každém otevření nepočítá znovu. Řetěz uložený na serveru (zamrzlé denní
         // módy, schéma 33: deps.frozenChain) má přednost – je to přesně ten, který hrál první hráč dne, i když má toto zařízení jiná data
         // (nová verze aplikace během dne); jinak se postaví ze dat a uloží (deps.claimChain vrátí platný, první uložený)
@@ -2334,12 +2346,15 @@
             if (!isLegacyDay(day) && deps.frozenChain) chain = cleanChain(await deps.frozenChain(day).catch(() => null));
             if (!chain && isLegacyDay(day)) chain = await legacyChain(day);
             else if (!chain) {
-                const built = await graph(day);
-                // Výpočet chvíli trvá: nejdřív se nechá vykreslit načítání
-                await new Promise(resolve => setTimeout(resolve, 30));
-                const started = perfNow();
-                chain = dailyChain(built, day, calendar);
-                perfSpan('retez-dne', started);
+                if (hotove.covers(day)) chain = await readyChain(day);
+                else {
+                    const built = await graph(day);
+                    // Výpočet chvíli trvá: nejdřív se nechá vykreslit načítání
+                    await new Promise(resolve => setTimeout(resolve, 30));
+                    const started = perfNow();
+                    chain = dailyChain(built, day, calendar);
+                    perfSpan('retez-dne', started);
+                }
                 if (chain && deps.claimChain) chain = cleanChain(await deps.claimChain(day, chain).catch(() => null)) || chain;
             }
             if (!chain) throw new Error('Řetěz dne se nepodařilo sestavit');
@@ -2354,6 +2369,7 @@
             let chain = null;
             if (!isLegacyDay(day) && deps.frozenChain) chain = cleanChain(await deps.frozenChain(day).catch(() => null));
             if (!chain && isLegacyDay(day)) chain = await legacyChain(day);
+            else if (!chain && hotove.covers(day)) chain = await readyChain(day);
             else if (!chain) {
                 const built = await graph(day);
                 await new Promise(resolve => setTimeout(resolve, 30));
@@ -2565,15 +2581,21 @@
             if (attempt.pending && attempt.pending.phase === 'decide') { renderDecide(currentAsk(attempt)); return; }
             renderPlay({ phase: 'ask' });
         };
+        // Cvičný řetěz z předem sestavených (chain-hotove.js), napřed ty, které na tomto zařízení ještě nebyly
+        const nextPractice = async () => {
+            const file = await deps.loadReady(hotove.PRACTICE);
+            const { index, seen } = hotove.nextPractice(hotove.practiceCount(file), load().practice);
+            const chain = cleanChain(hotove.readPractice(file, index));
+            if (chain) { const state = load(); state.practice = seen; save(state); }
+            return chain;
+        };
         const startPractice = async () => {
             if (opening || busy) return;
             show(loadingHtml(helpers(), 'Skládám cvičný řetěz'));
-            let built;
-            try { built = await graph(today()); } catch (error) { deps.showToast('Cvičnou řetězovku se teď nepodařilo načíst.'); deps.renderHome(); return; }
-            await new Promise(resolve => setTimeout(resolve, 30));
-            const chain = practiceChain(built, `${Date.now()}-${Math.random()}`);
+            let chain = null;
+            try { chain = await nextPractice(); } catch (error) { console.error(error); }
             if (deps.getScreen() !== 'chain') return;
-            if (!chain) { deps.showToast('Cvičný řetěz se nepodařilo sestavit.'); deps.renderHome(); return; }
+            if (!chain) { deps.showToast('Cvičnou řetězovku se teď nepodařilo načíst. Zkus to za chvíli.'); deps.renderHome(); return; }
             practice = newAttempt(today(), 'host', chain, true);
             attempt = practice;
             renderPlay({ phase: 'ask' });
@@ -2891,7 +2913,7 @@
         MAX_GEO, KIND_MAX, LEVELS, isHub, hubPeriod, containersOf, domainOf,
         isDay, addDays, pragueDay, formatDay, pointsWord, linksWord, playersWord, hash32, seededRandom, shuffle, seedFor,
         fromCountry, inCountry, ofCountry, nationalitiesIn, buildGraph, buildQuestion, buildRescue, rescueOptions, pickDistractors, generate, dailyChain, practiceChain, edgesFrom, chainIds,
-        isLegacyDay, legacy, legacyDailyChain, SOURCES_V2, TOPICS_FROM, sourcesFor, START_GROUPS_V2, frozenSources, LEGACY_FREEZE_FILE, subjectText, maskShare,
+        READY_FROM: hotove.FROM, readyFile: hotove.fileOf, isLegacyDay, legacy, legacyDailyChain, SOURCES_V2, TOPICS_FROM, sourcesFor, START_GROUPS_V2, frozenSources, LEGACY_FREEZE_FILE, subjectText, maskShare,
         newAttempt, nextLink, summaryOf, validSummary, currentAsk, answer, useRescue, giveUp, xpFor, shareGrid, shareText, poseFor, cardInput, streakOf, parseState, cleanAttempt, cleanChain,
         BADGE_GROUPS, badgeCounts,
         iconFor, stripStates, stripHtml, homeTile, introHtml, loadingHtml, playHtml, cardHtml, resultHtml, rowsHtml, statsHtml, stepHtml, pathHtml, aboutHtml, rankingHtml, nanecisto,
