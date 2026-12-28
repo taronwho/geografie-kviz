@@ -151,6 +151,10 @@ slunce, skandinávský kříž, britská vlajka v rohu, tři pruhy) uprostřed. 
 | brzy (`GENERIC_PHOTO`) | hned druhá nápověda | látky, prvky, nerosty, horniny, pojmy, jevy, slohy | bílý prášek nebo kámen z vitríny skoro nic neřekne |
 | ne | neukáže se | `IMAGE_NOT_COMMERCIAL` | licence jen GFDL nebo GPL, logo |
 
+**Známé tváře na konec** (přání hráče 28. 12. 2026: „Zrovna u známých herců by asi fotka měla být jedna z posledních nebo poslední nápověda“).
+Od `FACE_LAST_FROM` (29. 12. 2026) mají herci, režiséři, zpěváci, kapely, sportovci, politici a kuchaři (`FACE_LAST`) fotku vždy na konci:
+rozmazanou předposlední a ostrou poslední. Dřívější dny se nemění. U vědců, malířů, spisovatelů a panovníků zůstává portrét uprostřed.
+
 Síla je na stejné stupnici jako `revealScore` ostatních nápověd (0,4 indicie, 0,5 až 0,8 věty popisu, 0,9 související jméno, 1,4 slavné
 dílo), takže obrázek přijde u každé položky tam, kde jsou její nápovědy podobně silné, a zůstane sám (nespojí se s jinou nápovědou).
 Poslední je pak další věta popisu nebo nejsilnější záložní nápověda. U portrétu rozhoduje i známost (`riddle.fame`, pořadí mezi známými
