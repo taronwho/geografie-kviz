@@ -515,7 +515,7 @@
     ];
 
     // deps: appContent, setScreen, renderHome, renderIcons, updateControlsUI, closePlaceInfo, readJson, writeJson, getDayKey, showDialog, closeDialog,
-    // showToast, sound, playDays() (dny hraní), seed() (id účtu nebo ''), changed() (po změně: synchronizace do účtu), reducedMotion(), now(), tipSeen(id) (tip v žárovce už není potřeba)
+    // showToast, sound, played() ({ answers: zodpovězené otázky, days: dny hraní }), seed() (id účtu nebo ''), changed() (po změně: synchronizace do účtu), reducedMotion(), now(), tipSeen(id) (tip v žárovce už není potřeba)
     const createController = (deps) => {
         let view = null; // 'nest' | 'lipa' | 'skala' (další hnízda, oddíl 25) | 'krmitko' (Vánoční krmítko) | 'forest' | 'market'
         let lastHome = 'nest'; // odkud hráč přišel do Tržnice (hnízdo, nebo krmítko), tam ho vrátí Zpět
@@ -637,7 +637,7 @@
                 // Právě přihlášený účet: nejdřív se zjistí, jestli Hnízdo už má (nest-ucty.js), teprve pak nabídka prvního vejce
                 const unsure = deps.unsure && deps.unsure();
                 if (unsure) return { art: (cls) => img(`${ART}/ikona-hnizdo.webp`, `${cls} object-contain`), title: 'Hnízdo', text: unsure.row, cta: 'Otevřít', clean: false };
-                const view = Nest.homeView(state, today(), deps.playDays ? deps.playDays() : 0);
+                const view = Nest.homeView(state, today(), deps.played && deps.played());
                 if (!view) return null;
                 if (view.kind === 'offer') return { art: (cls) => img(`${ART}/mudrlant-vejce.webp`, `${cls} object-contain`), title: 'Mudrlant něco našel', text: 'Vejce v lese. Postaráš se o něj?', cta: 'Ukázat', hot: true, offer: true, clean: true };
                 // Oddíl 25: tvorové i v dalších hnízdech (lípa, skála): všichni na jednom řádku, společný seznam péče
@@ -1619,8 +1619,8 @@
         // Okno jména po vylíhnutí a tužkou v profilu: mládě hned, dospělý si 14 dní zvyká (nest-jmeno-ui.js, oddíl 41)
         const jmeno = JmenoUi.create({ BTN, BTN_SOFT, deps, esc, homeArt: (place) => domovy.placeIcon(place, 'h-14 w-14', timeOfDay(pragueHour())), img, load, Nest, now, owlPic, render: (...args) => render(...args), save, toast, today });
         const openName = (...args) => jmeno.openName(...args);
-        // Průvodce při první návštěvě: tři bubliny jednou za život (nest-pruvodce-ui.js, oddíl 42)
-        const pruvodce = PruvodceUi.create({ busy: () => busy || Boolean(morph), calm, deps, here, isHome, load, Nest, save, today });
+        // Průvodce při první návštěvě a po vylíhnutí, okno s prvním vejcem na Dnes (nest-pruvodce-ui.js, oddíl 42)
+        const pruvodce = PruvodceUi.create({ busy: () => busy || Boolean(morph), calm, deps, here, isHome, load, Nest, openOffer, save, today });
         // Jednorázové okno Novinka: Burza pro každého, komu se ukazuje tlačítko Burzy (nest-ohlaseni-ui.js, oddíly 34 a 42)
         const ohlaseni = OhlaseniUi.create({
             BTN, BTN_SOFT, busy: () => busy || Boolean(morph), deps, dialog, here, img, isHome, load, Nest, pruvodce, save, today,
@@ -1778,8 +1778,8 @@
             if (!Nest.started(state)) {
                 const unsure = deps.unsure && deps.unsure();
                 if (unsure) { deps.showToast(unsure.toast); return; }
-                if (Nest.offerDue(state, today(), deps.playDays ? deps.playDays() : 0)) { openOffer(); return; }
-                if (name === 'nest') { deps.showToast(`Hnízdo zatím nemáš. ${state.offer.n ? 'Mudrlant ti vejce zase brzy nabídne.' : 'První vejce dostaneš, až odpovíš na jednu otázku.'}`); return; }
+                if (Nest.offerDue(state, today(), deps.played && deps.played())) { openOffer(); return; }
+                if (name === 'nest') { deps.showToast(`Hnízdo zatím nemáš. ${state.offer.n ? 'Mudrlant ti vejce zase brzy nabídne.' : `Mudrlant ti nabídne vejce, až odpovíš na ${Nest.OFFER_AFTER_ANSWERS} otázek.`}`); return; }
             }
             view = name;
             if (isHome(name)) lastHome = name;
@@ -2126,10 +2126,10 @@
         const offerChip = () => {
             try {
                 const state = load();
-                return !Nest.started(state) && state.offer.n > 0 && !Nest.offerDue(state, today(), deps.playDays ? deps.playDays() : 0);
+                return !Nest.started(state) && state.offer.n > 0 && !Nest.offerDue(state, today(), deps.played && deps.played());
             } catch (error) { return false; }
         };
-        return { open, leave, back, refresh, newDay, accountChanged, dialogBack: () => zpet.back(), place, home, reward, duelReward: duelOdmeny.reward, conquestReward: conquestOdmeny.reward, tournament, chest, midnight, midnightDone, actions, openPack, packCount, grantPack, stakes, cleanDays, freeFeathers, tint, offerChip, note, hint, useHint, advisor, advisorMiss, isOpen: () => view !== null, busy: () => busy, calm: () => !busy, view: () => view };
+        return { open, offerSoon: pruvodce.offerSoon, leave, back, refresh, newDay, accountChanged, dialogBack: () => zpet.back(), place, home, reward, duelReward: duelOdmeny.reward, conquestReward: conquestOdmeny.reward, tournament, chest, midnight, midnightDone, actions, openPack, packCount, grantPack, stakes, cleanDays, freeFeathers, tint, offerChip, note, hint, useHint, advisor, advisorMiss, isOpen: () => view !== null, busy: () => busy, calm: () => !busy, view: () => view };
     };
 
     return { createController, timeOfDay, pragueHour };

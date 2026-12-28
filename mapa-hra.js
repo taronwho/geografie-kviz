@@ -47,7 +47,7 @@
     const count = (value, max = 1e6) => (Number.isFinite(value) && value >= 0 ? Math.min(max, value) : 0);
     // Řádek průběhu: q položka, t téma, n název, g okruh, p body, m nejvíc bodů, km vzdálenost (null = bez tipu), e = 'okraj' | 'reka' | ''
     const cleanRow = (row) => (row && typeof row === 'object' && typeof row.q === 'string' && typeof row.n === 'string'
-        ? { q: row.q, t: String(row.t || ''), n: row.n, g: String(row.g || ''), p: count(row.p, 100), m: count(row.m, 100) || MapQuestion.maxPoints(false),
+        ? { q: row.q, t: String(row.t || ''), n: row.n, g: String(row.g || ''), p: count(row.p, 100), m: count(row.m, 100) || MapQuestion.maxPoints(),
             km: Number.isFinite(row.km) && row.km >= 0 ? row.km : null, e: ['okraj', 'reka'].includes(row.e) ? row.e : '' } : null);
     const cleanTrip = (trip) => {
         if (!trip || typeof trip !== 'object' || typeof trip.id !== 'string' || !Array.isArray(trip.log)) return null;
@@ -58,10 +58,10 @@
         places: trip.log.length, points: trip.log.reduce((sum, row) => sum + row.p, 0), max: trip.log.reduce((sum, row) => sum + row.m, 0),
         hits: trip.log.filter(row => row.p > 0).length, exact: trip.log.filter(row => row.p >= row.m).length
     });
-    const rowOf = (data, round, typed = false) => {
+    const rowOf = (data, round) => {
         const map = data.question.map;
         return cleanRow({ q: data.id, t: data.topic, n: data.question.answerLabel || data.name, g: map.kind || '', p: round.points,
-            m: round.map ? round.map.max : MapQuestion.maxPoints(typed), km: round.map ? round.map.km : null,
+            m: round.map ? round.map.max : MapQuestion.maxPoints(), km: round.map ? round.map.km : null,
             e: MapQuestion.isLine(map.shape) ? 'reka' : map.shape ? 'okraj' : '' });
     };
     // Odpověď se zapíše jen jednou (stejné místo podruhé nic)

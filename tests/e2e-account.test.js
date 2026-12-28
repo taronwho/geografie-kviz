@@ -64,7 +64,7 @@ test('Moje data, smazání účtu a právní stránky', { skip: !chromium && 'Pl
             if (sessionStorage.getItem('seeded')) return;
             sessionStorage.setItem('seeded', '1');
             Object.entries(seed).forEach(([key, value]) => localStorage.setItem(key, value));
-        }, { 'mudrlant.tutorial': JSON.stringify({ how: 'done' }), ...(signedIn ? { ...login, 'mudrlant.account': JSON.stringify('host'), 'mudrlant.variant': 'choices', 'mudrlant.progress': JSON.stringify({ xp: 500, counters: {}, badges: {} }) } : {}), ...entries });
+        }, { 'mudrlant.tutorial': JSON.stringify({ how: 'done' }), ...(signedIn ? { ...login, 'mudrlant.account': JSON.stringify('host'), 'mudrlant.progress': JSON.stringify({ xp: 500, counters: {}, badges: {} }) } : {}), ...entries });
         await backend(context);
         const tab = await context.newPage();
         const problems = [];
@@ -164,15 +164,6 @@ test('Moje data, smazání účtu a právní stránky', { skip: !chromium && 'Pl
         await shot(page.tab, 'uvitani.png');
         await page.context.close();
         assert.deepEqual(page.problems, []);
-    });
-
-    await t.test('uvítání s výběrem varianty má odkazy (host bez varianty)', async () => {
-        const page = await open({ signedIn: false, entries: { 'mudrlant.account': JSON.stringify('host') } });
-        await page.goto();
-        await page.tab.waitForSelector('#variant-welcome');
-        assert.ok(await page.tab.locator('a[href="soukromi.html"]').count());
-        assert.ok(await page.tab.locator('a[href="licence.html"]').count());
-        await page.context.close();
     });
 
     await t.test('Nastavení: odkazy v patičce a okno Moje data', async () => {

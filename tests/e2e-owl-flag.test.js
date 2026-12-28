@@ -63,7 +63,7 @@ test('vlajka státu na vlaječce sovy', { skip: !chromium && 'Playwright není n
             if (sessionStorage.getItem('seeded')) return;
             sessionStorage.setItem('seeded', '1');
             Object.entries(entries).forEach(([key, value]) => (key.startsWith('session:') ? sessionStorage.setItem(key.slice(8), value) : localStorage.setItem(key, value)));
-        }, { 'mudrlant.account': JSON.stringify('host'), 'mudrlant.variant': 'choices', 'mudrlant.progress': PROGRESS, 'mudrlant.tutorial': JSON.stringify({ how: 'done' }), ...extra });
+        }, { 'mudrlant.account': JSON.stringify('host'), 'mudrlant.progress': PROGRESS, 'mudrlant.tutorial': JSON.stringify({ how: 'done' }), ...extra });
         await context.route('https://upload.wikimedia.org/**', route => {
             wikimedia.push(route.request().url());
             return offline ? route.abort('internetdisconnected') : route.fulfill({ contentType: 'image/png', body: png });

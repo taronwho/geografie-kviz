@@ -47,7 +47,6 @@ test('neinformativní popis se neukáže, otázku nesou fakta nebo fotka a vejde
             if (sessionStorage.getItem('seeded')) return;
             sessionStorage.setItem('seeded', '1');
             localStorage.setItem('mudrlant.account', JSON.stringify('host'));
-            localStorage.setItem('mudrlant.variant', 'choices');
             localStorage.setItem('mudrlant.tutorial', JSON.stringify({ how: 'done' }));
         });
         await context.route(/^https:\/\//, route => {

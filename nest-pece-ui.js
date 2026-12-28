@@ -112,7 +112,7 @@
                 <div class="flex flex-col items-center gap-3 text-center">
                     ${img(`${ART}/mudrlant-vejce.webp`, 'h-36 w-36 object-contain short:h-28 short:w-28')}
                     <p class="text-[15px] font-bold leading-snug text-slate-700 dark:text-slate-200">„Našel jsem v lese vejce… postaráš se o něj?“</p>
-                    <p class="text-[12.5px] font-semibold leading-snug text-slate-500 dark:text-slate-400">Stačí jedna krátká návštěva denně. Věci na péči dostaneš za hraní kvízu. Když nebudeš mít čas, pohlídá ho babička sova.</p>
+                    <p class="text-[12.5px] font-semibold leading-snug text-slate-500 dark:text-slate-400">Hnízdo je dobrovolné, všechny hry jdou hrát i bez něj. Stačí jedna krátká návštěva denně a věci na péči dostaneš za hraní kvízu.</p>
                     <p data-offer-start class="flex items-center gap-2 text-left text-[12.5px] font-bold leading-snug text-slate-600 dark:text-slate-300">${img(Nest.itemArt(Nest.WARM_ITEM), 'h-8 w-8 shrink-0 object-contain')}Přidám ${Nest.WARM_START} pletené dečky na zahřátí. Další dostaneš za Kvíz dne.</p>
                     <div class="grid w-full grid-cols-2 gap-2">
                         <button type="button" data-offer="no" class="${BTN_SOFT}">Teď ne</button>

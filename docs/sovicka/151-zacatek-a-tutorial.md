@@ -1,25 +1,24 @@
 ## 151. Začátek pro nováčky a celý tutoriál (28. 12. 2026)
 
 Dřív nový hráč nejdřív prošel dvanáct kroků výkladu a teprve pak hrál, první vejce dostal až třetí den. Schválený postup
-(uživatel 28. 12. 2026) je opačný: **nejdřív hrát, hned odměna, pak teprve nabídka prohlídky**, a zbytek se vysvětlí ve chvíli,
-kdy ho hráč potřebuje. Texty tutoriálu mají být stručné a jednoznačné.
+(uživatel 28. 12. 2026) je opačný: **nejdřív hrát, pak nabídka prohlídky, a Hnízdo až po nějaké době hraní**. Zbytek se vysvětlí
+ve chvíli, kdy ho hráč potřebuje. Texty tutoriálu mají být stručné a jednoznačné.
 
 ### Průchody (`FLOWS` v `tutorial.js`)
 
-- **`first`** (první spuštění): uvítání, otázka (nápověda, odpověď, výsledek), vejce, nabídka prohlídky, prohlídka, závěr.
+- **`first`** (první spuštění): uvítání, otázka (nápověda, odpověď, výsledek), nabídka prohlídky, prohlídka, závěr.
 - **`full`** (tlačítko Tutoriál na záložce Já a v Nastavení): jen prohlídka, na konci vlevo **Zkusit otázku**.
 - **`question`**: jen otázka (z konce prohlídky).
 
 Krok má `id`, díl `part` (`start`, `try`, `tour`), způsob `mode` a cíl `target` (seznam selektorů, rámeček je obejme všechny):
-`card` okno uprostřed, `info` zvýraznění, na které se klepnout nedá, `tap` prvek jde použít, `quiet` tutoriál na stránce není.
+`card` okno uprostřed, `info` zvýraznění, na které se klepnout nedá, `tap` prvek jde použít.
 
 | Krok | Text |
 |---|---|
-| uvítání | Zahraj si první otázku. Hned po ní dostaneš dárek. |
+| uvítání | Zahraj si první otázku. Pak ti ukážu, co všechno tu najdeš. |
 | nápověda | Když nevíš, klepni na Nápovědu. Každá ti ubere bod. |
-| odpověď | Klepni na odpověď, která je podle tebe správná. (psaní: Napiš odpověď a potvrď ji.) |
+| odpověď | Klepni na odpověď, která je podle tebe správná. |
 | výsledek | Tady vidíš, jak to dopadlo a kolik XP dostáváš. |
-| vejce | (okno „Mudrlant něco našel“, pak Hnízdo s vlastním průvodcem, oddíl 42) |
 | nabídka | Ukázat ti celou hru? Krátká prohlídka ti ukáže, kde co najdeš. |
 | Úroveň a XP | Za hraní dostáváš XP a postupuješ na vyšší úroveň. Klepnutím na sovu otevřeš zajímavost dne. |
 | Série a ochrana | Plamínek počítá, kolik dní v řadě hraješ Kvíz dne nebo Dnešní otázky. Štít zachrání sérii, když den vynecháš. |
@@ -41,18 +40,26 @@ Krok má `id`, díl `part` (`start`, `try`, `tour`), způsob `mode` a cíl `targ
   vynechá a do počítadla se nepočítá (`off`, spočítá se u prvního kroku prohlídky).
 - **Oznámení** nahoře se při každém novém kroku schová (`hush`), jinak by leželo přes zvýrazněnou hlavičku.
 
-### Vejce hned po první otázce
+### Vejce až po 15 otázkách
 
-`OFFER_AFTER_DAYS` v `nest.js` je **1** (dřív 3 dny hraní). Kdo vejce odmítne, dostane nabídku znovu za týden, nejvýš třikrát.
-U okna s vejcem a v Hnízdě tutoriál mlčí a jeho prvek na stránce není, aby neblokoval průvodce Hnízdem. Ozve se, až je hráč
-zase na záložce Dnes. Průvodce vejcem má tři kroky (oddíl 42): zahřátí, kdy se vylíhne, Tržnice a Víc.
+První verze z 28. 12. dopoledne dávala vejce hned po první otázce a posílala hráče do Hnízda. Uživatel ji zkusil jako nový hráč: „hráč pak
+nebude vědět, co má dělat“, „to vejce je moc brzo, někteří hráči to budou chtít hrát jen jako kvízovou hru“, „nemusí to být až druhý den,
+ale až po nějaké době hraní“. Proto:
+
+- Mudrlant vejce nabídne po **15 odpovězených otázkách** v kterékoli hře (`OFFER_AFTER_ANSWERS` v `nest.js`), klidně hned první den. Kdo hraje
+  hlavně hry bez otázek (Váhy, Skládačka, Hádej), dostane nabídku **třetí den hraní** (`OFFER_AFTER_DAYS`).
+- **Okno „Mudrlant něco našel“ se na Dnes jednou otevře samo** (`offerSoon` v `nest-pruvodce-ui.js`), nikdy přes rozehranou hru, oslavu ani
+  jiné okno (stejná pravidla jako okno s dárkem, `giftPopupCalm` v `app.js`). Zavřené okno se samo nevrátí, na Dnes zůstane řádek
+  **Mudrlant něco našel**. Že se už otevřelo, je ve stavu Hnízda (`nap.prvniVejce`) a platí pro všechna zařízení.
+- Okno říká, že **Hnízdo je dobrovolné** a všechny hry jdou hrát i bez něj. Kdo klepne na Teď ne, dostane nabídku znovu za týden, nejvýš třikrát.
+- Hnízdo vysvětlí vlastní průvodce, až do něj hráč poprvé přijde (oddíl 42): u vejce celé Hnízdo i cestu zpátky ke hrám, po vylíhnutí péči o tvora.
 
 ### Kdy se spouští a co se pamatuje
 
 - Uloženo v `mudrlant.tutorial`: `{how:'running', v:2, flow, at, off}` (krok podle `id`, ne podle čísla) nebo `{how:'done'|'skipped'}`.
   Starší zápis s číslem kroku: kdo už hrál, dostane nabídku prohlídky, ostatní uvítání.
 - Hráč, který už odpověděl aspoň na jednu otázku, uvítání nedostane (na nové zařízení mohl přijít postup z účtu).
-- Obnovení stránky nebo Zpět uprostřed otázky: bez odpovědi znovu uvítání, po odpovědi rovnou vejce.
+- Obnovení stránky nebo Zpět uprostřed otázky: bez odpovědi znovu uvítání, po odpovědi nabídka prohlídky.
 - Když se otázka nenačte do 8 s, bublina nabídne **Přeskočit krok** a pokračuje se dál.
 - Přeskočit i Escape ukončí celý tutoriál a řekne, kde ho hráč najde.
 - První otázka se nikdy nevybere na mapě (nemá nápovědu ani možnosti).

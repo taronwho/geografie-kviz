@@ -39,7 +39,7 @@ v Geologii jen ukázkou druhu (`exampleImage`), takže každou nesprávnou možn
 
 | Kde | Před odpovědí | Nápověda | Po odpovědi |
 | --- | --- | --- | --- |
-| Trénink, Dnešní otázka, Kvíz dne, Víkendový kvíz, Boss, výzva, turnaj | fotka a možnosti (nebo psaná odpověď) | Vzhled, pak Typické příklady, v tréninku i úvod článku se zakrytými jmény | Vzhled mezi fakty |
+| Trénink, Dnešní otázka, Kvíz dne, Víkendový kvíz, Boss, výzva, turnaj | fotka a možnosti | Vzhled, pak Typické příklady, v tréninku i úvod článku se zakrytými jmény | Vzhled mezi fakty |
 | Bleskovka, Přežití, Půlnoční výzva | fotka a možnosti | žádná | Vzhled mezi fakty |
 | Fotka se nenačetla | otázka, Vzhled a možnosti | Typické příklady, úvod článku | Vzhled mezi fakty |
 | Tajemná otázka | vlastní řada nápověd z dat, fotka je jednou z nich | Vzhled jako jeden z údajů | Vzhled mezi fakty |

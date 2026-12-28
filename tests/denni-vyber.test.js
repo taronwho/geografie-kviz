@@ -90,6 +90,31 @@ test('stejná věc není v Kvízu dne a v Dnešních otázkách blíž než APAR
     }));
 });
 
+test('samozřejmosti: od EASY_FROM se na ně neptá, některé věci jen na jiný údaj než na název, dny předtím beze změny', async () => {
+    const { createHash } = require('node:crypto');
+    assert.equal(V.EASY_FROM, '2026-12-30');
+    const easyAt = DAYS.indexOf(V.EASY_FROM);
+    const has = (groups, topic, q) => Boolean(groups[topic] && new Set(groups[topic]).has(q));
+    const lib = await import('../scripts/lib/jednoznacnost.mjs');
+    let special = 0;
+    DAYS.slice(easyAt).forEach((day, offset) => {
+        const index = easyAt + offset;
+        const asked = [...PLANS[index].map(({ topic, q, slot }) => ({ topic, q, seed: Q.questionSeed(day, slot) })), ...TOPICS.map(topic => ({ topic, q: DAILY[topic][index].q, seed: null }))];
+        for (const { topic, q, seed } of asked) {
+            assert.ok(!has(Z.EASY, topic, q), `${day} ${topic} ${q}: samozřejmost`);
+            if (!has(Z.ONLY_KINDS, topic, q)) continue;
+            const ctx = lib.contextOf(topic);
+            const { question } = lib.questionFromRng(ctx.byId.get(q), ctx, core.createSeededRandom(seed || (ctx.topic.dailySeed || `mudrlant-${topic}-`) + day), { day });
+            assert.notEqual(question.type, 'name', `${day} ${topic} ${q}: ptá se jen na název`);
+            special += 1;
+        }
+    });
+    assert.ok(special >= 20, `otázek na jiný údaj ${special}`);
+    // Rozehrané dny se nezměnily (otisk výběru Kvízu dne i Dnešních otázek z verze před 28. 12. 2026 odpoledne)
+    const print = (index) => createHash('sha256').update(`${PLANS[index].map(entry => entry.topic + entry.q).join()}|${TOPICS.map(id => DAILY[id][index].q).join()}`).digest('hex').slice(0, 16);
+    assert.deepEqual([print(0), print(1)], ['289418e96703cd1c', '758aa98ed722ad66']);
+});
+
 test('výběr závisí jen na dni a datech: jiné zařízení, jiný den začátku a jiné pořadí témat dají totéž', () => {
     for (const index of [0, 37, 211]) {
         const other = fresh();

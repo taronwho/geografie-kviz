@@ -128,9 +128,9 @@
         const levels = Q.levelsOn(day, topic, ctx.items);
         const usable = ctx.items.filter(item => levels.has(item.q) && suits(item));
         const pools = [0, 1].map(level => usable.filter(item => levels.get(item.q) === level));
-        if (pools.some(pool => pool.length < MIN_EASY)) return Vyber.nthOrder(`${kind}|${topic}`, usable, nthOf(day, kind, topic, null, groups));
+        if (pools.some(pool => pool.length < MIN_EASY)) return Vyber.nthOrder(`${kind}|${topic}`, usable, nthOf(day, kind, topic, null, groups), day);
         const own = tier === 0 ? 0 : 1;
-        return [...Vyber.nthOrder(`${kind}|${topic}|${own}`, pools[own], nthOf(day, kind, topic, tier, groups)), ...pools[1 - own]];
+        return [...Vyber.nthOrder(`${kind}|${topic}|${own}`, pools[own], nthOf(day, kind, topic, tier, groups), day), ...pools[1 - own]];
     };
     // Náhradní známé položky tématu, které druh umí: nejdřív obtížnost pozice, v ní vylosovaná kategorie, v ní nejmenší otisk (jako pickFor)
     const ranked = (day, kind, topic, tier, ctx, suits) => {
