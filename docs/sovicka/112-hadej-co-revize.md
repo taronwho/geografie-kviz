@@ -88,8 +88,7 @@ před známým okruhem a otázky na druh.
   kvíčala, vážky, čolci a další měli Ne, i když v Česku žijí. 222 druhů má nově Ano (pták aspoň 50 záznamů od roku 2000, ostatní aspoň 3),
   105 „nedá se jednoznačně říct“ (jen tah, zima, domácnosti nebo málo záznamů: káně rousná, bukáček malý, svišť horský).
 - **Ostatní** (`scripts/hadej-co-opravy.json`): Indonésie leží v Asii (ostrovy, sopky, chrámy a prezidenti měli Oceánii), Westminsterský palác je
-  novogotický z 19. století, Kusejr Amra není vyšší než 100 m. Zkameněliny brachiosaura jsou ze Severní Ameriky (27. 12. 2026, africký nález
-  je dnes samostatný rod Giraffatitan).
+  novogotický z 19. století, Kusejr Amra není vyšší než 100 m.
 - Věci, úrovně ani pořadí se nezměnily, takže hádanky dne zůstaly stejné.
 
 ### Texty na obrazovce

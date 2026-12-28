@@ -139,7 +139,7 @@ test('objevené vejce: údaje ze zdrojových tabulek, datum, podobizna a pravít
             for (const value of [real.d, real.n, real.i, real.t, Nest.REAL_GROUPS[real.g]].filter(Boolean)) assert.ok(html.includes(esc(value)), `${x.id}: ${value}`);
             // Doba líhnutí jen tam, kde je ověřená (sklípkan a tesařík ji nemají)
             assert.equal(/Líhnutí<|Sezení</.test(html), Boolean(real.i), x.id);
-            assert.equal(/Líhnutí</.test(html), Boolean(real.i) && (Nest.isBugSp(x.id) || Nest.isReptileSp(x.id) || Nest.isFishSp(x.id)), x.id);
+            assert.equal(/Líhnutí</.test(html), Boolean(real.i) && (Nest.isBugSp(x.id) || Nest.isReptileSp(x.id)), x.id);
             assert.match(html, /data-at-ruler/);
             assert.ok(Ui.cmOf(real.d) >= 1 && Ui.cmOf(real.d) < 15, `${x.id}: ${real.d}`);
         }

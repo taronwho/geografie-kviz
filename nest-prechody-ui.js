@@ -11,7 +11,7 @@
     'use strict';
     const create = (ctx) => {
         const {
-            ART, calm, current, deps, entryMarketSync, fitScene, here, img, isHome, kad, lesBg, lesLight, levels, load, Nest, nestHtml, nowMs, owlCut,
+            ART, calm, current, deps, entryMarketSync, fitScene, here, img, isHome, lesBg, lesLight, levels, load, Nest, nestHtml, nowMs, owlCut,
             panoBg, placeScene, pragueHour, root, showEvents, shownPlaces, timeOfDay, tint, today, render
         } = ctx;
         // ----- Přechod Hnízdo ↔ Soví les (5 s: ikony pozvolna zmizí, let kamery, ikony se vrátí): jeden plynulý pohyb kamery po „světě“ = panoramatu cesta-do-lesa (souřadnice
@@ -87,14 +87,12 @@
             if (typeof Image === 'undefined') return Promise.resolve(false);
             // Kromě kulis i sovy druhé obrazovky (les ↔ hnízdo), ať se cílová obrazovka pod vrstvou nevykresluje s nenačtenými obrázky
             let owls = [];
-            let tubs = [];
             try {
                 const state = current();
                 const ids = ctx.view === 'nest' ? Nest.forest(state).slice(ctx.forestPage * Nest.PERCHES, (ctx.forestPage + 1) * Nest.PERCHES) : [Nest.nestId(state)];
                 owls = ids.filter(id => id && state.c[id] && state.c[id].hatched).map(id => Nest.owlArt(Nest.lookOf(state.c[id]), ctx.view === 'nest' ? 5 : Nest.creatureView(state, id, today()).phase || 5));
-                tubs = kad.files([...Nest.forest(state), Nest.nestId(state)].filter(id => id && state.c[id] && state.c[id].hatched).map(id => Nest.lookOf(state.c[id])));
             } catch (error) { owls = []; }
-            const list = [...tripArt(timeOfDay(pragueHour())), ...owls, ...tubs].map(src => {
+            const list = [...tripArt(timeOfDay(pragueHour())), ...owls].map(src => {
                 if (!preloaded.has(src)) {
                     const image = new Image();
                     image.decoding = 'async';
@@ -323,10 +321,8 @@
                 sprite.dataset.light = forward ? tod : lesLight(tod);
                 sprite.style.width = `${size}px`;
                 sprite.style.height = `${size}px`;
-                sprite.innerHTML = kad.wrap(owl.sp, owlCut(owl.sp, 5, img(Nest.owlArt(owl.sp, 5), 'absolute inset-0 h-full w-full object-contain')));
+                sprite.innerHTML = owlCut(owl.sp, 5, img(Nest.owlArt(owl.sp, 5), 'absolute inset-0 h-full w-full object-contain'));
                 tint(sprite);
-                // Do lesa vychází z hnízda ještě bez kádě (objeví se až za jízdy kamery, viz inKad níž)
-                if (forward) sprite.querySelectorAll('.hn-kad').forEach(el => { el.style.opacity = '0'; });
                 overlay.insertBefore(sprite, snapshot);
                 const feet = (r, c) => { const z = c.z; return { x: c.x + (r.x + r.w / 2 - W / 2) / z, y: c.y + (r.y + r.w * 0.88 - H / 2) / z, s: r.w / z }; };
                 const a = feet(nestOwl, camNest);
@@ -411,14 +407,6 @@
                 if (stage) list.push([stage.el, frames.stage]);
                 if (grove) list.push([grove.el, frames.grove]);
                 if (sprite) list.push([sprite, frames.owl]);
-                // Kdo dýchá pod vodou (nest-kad-ui.js): káď se na začátku cesty do lesa objeví a na konci cesty domů zmizí, tvor do ní
-                // plynule vklouzne (v hnízdě stojí bez kádě, na větvi v kádi)
-                if (sprite && kad.needs(owl.sp)) {
-                    const inKad = (off, on) => (forward ? [{ offset: 0, ...off }, { offset: CAM_T[0], ...off, easing: 'ease-in-out' }, { offset: CAM_T[0] + 0.14, ...on }, { offset: 1, ...on }]
-                        : [{ offset: 0, ...on }, { offset: CAM_T[1] - 0.14, ...on, easing: 'ease-in-out' }, { offset: CAM_T[1], ...off }, { offset: 1, ...off }]);
-                    sprite.querySelectorAll('.hn-kad').forEach(el => list.push([el, inKad({ opacity: 0 }, { opacity: 1 })]));
-                    list.push([sprite.querySelector('.hn-v-kadi'), inKad({ transform: 'translateY(0%) scale(1)' }, { transform: kad.POSE })]);
-                }
                 list.push([trunk.el, frames.trunk]);
                 // Výchozí obrazovka se rozplyne v prvních chvílích pohybu, na konci se celá vrstva prolne do cílové obrazovky
                 // (delší a měkké prolnutí na začátku i na konci, ať příjezd na cílovou obrazovku nepůsobí jako skok)

@@ -15,8 +15,8 @@
     // Kdo co nejí. Schválně jen jasné případy: přísní býložravci bez masa, ryb a hmyzu, dravci bez zobáku i bez chuti na rostliny bez
     // plodů a robot bez všeho (jí jen olej). Ptáci ochutnají skoro cokoli, stejně jako dnes semínka a datle.
     const ROBOT = ['robot'];
-    const BYLOZRAVCI = ['zelvicka', 'husa', 'snek', 'rohac', 'tesarik', 'golias', 'jednorozec', 'triceratops', 'stegosaurus', 'brachiosaurus'];
-    const MASOZRAVCI = ['tarantule', 'vazka', 'uzovka', 'axolotl', 'konik', 'mlok', 'strasna', 'dvoubarva', 'barvirska', 'trojbarva', 'rohatka', 'chobotnice', 'jezura', 'ptakopysk', 'archaeopteryx', 'raptor', 'pterodaktyl'];
+    const BYLOZRAVCI = ['zelvicka', 'husa', 'snek', 'rohac', 'tesarik', 'golias', 'jednorozec'];
+    const MASOZRAVCI = ['tarantule', 'vazka', 'uzovka', 'axolotl', 'konik', 'mlok', 'strasna', 'dvoubarva', 'barvirska', 'trojbarva', 'rohatka', 'chobotnice', 'jezura', 'ptakopysk'];
     const maso = (item) => ({ need: 'hlad', tier: 'basic', not: [...BYLOZRAVCI, ...ROBOT], ...item });
     const rostliny = (item) => ({ need: 'hlad', tier: 'basic', not: [...MASOZRAVCI, ...ROBOT], ...item });
     const hracka = (item) => ({ need: 'nalada', tier: 'basic', price: 6, ...item });
@@ -27,16 +27,16 @@
     const ITEMS = {
         // Jídlo na útok
         losos: maso({ name: 'Losos', price: 8, likes: 'lososa', note: 'Plátek růžového lososa.' }),
-        sardinky: maso({ name: 'Sardinky', price: 7, likes: 'sardinky', note: 'Hrst stříbrných rybek.' }),
+        sardinky: maso({ name: 'Sardinky', price: 7, likes: 'sardinky', note: 'Stříbrné rybky v otevřené plechovce.' }),
         'krabi-klepeto': maso({ name: 'Krabí klepeto', price: 8, likes: 'krabí klepeto', note: 'Tvrdé klepeto a uvnitř jemné maso.' }),
-        'susene-maso': maso({ name: 'Sušené maso', price: 7, likes: 'sušené maso', note: 'Voňavý plátek masa sušeného na vzduchu.' }),
+        'susene-maso': maso({ name: 'Sušené maso', price: 7, likes: 'sušené maso', note: 'Voňavé proužky masa sušeného na vzduchu.' }),
         larvy: maso({ name: 'Larvy', price: 6, likes: 'larvy', note: 'Miska tučných larev. Rodiče jimi krmí ptáčata.' }),
-        kobylky: maso({ name: 'Kobylky', price: 6, likes: 'kobylky', note: 'Hrst zelených kobylek z louky.' }),
+        kobylky: maso({ name: 'Kobylky', price: 6, likes: 'kobylky', note: 'Zelené kobylky z louky na lístku.' }),
         // Jídlo na výdrž
         houby: rostliny({ name: 'Houby', price: 6, likes: 'houby', note: 'Hrst jedlých hub z lesa.' }),
         repa: rostliny({ name: 'Řepa', price: 6, likes: 'řepu', note: 'Sladká řepa rovnou z pole.' }),
         hrozny: rostliny({ name: 'Hrozny', price: 6, likes: 'hrozny', note: 'Trs zralých hroznů.' }),
-        jahody: rostliny({ name: 'Jahody', price: 7, likes: 'jahody', note: 'Miska voňavých jahod.' }),
+        jahody: rostliny({ name: 'Jahody', price: 7, likes: 'jahody', note: 'Košík voňavých jahod.' }),
         'orechovy-kolac': rostliny({ name: 'Ořechový koláč', price: 8, likes: 'ořechový koláč', note: 'Malý koláč plný oříšků.' }),
         'plastev-medu': rostliny({ name: 'Plástev medu', price: 8, likes: 'plástev medu', note: 'Kousek plástve, ze které teče med.' }),
         // Hračky
@@ -84,7 +84,6 @@
         emu: { id: 'kobylky', fact: 'Emu v létě spořádá spoustu hmyzu: kobylky, cvrčky i housenky.' },
         chameleon: { id: 'kobylky', fact: 'Chameleon umí otáčet každým okem zvlášť. Jakmile zahlédne kobylku, zaměří na ni obě a vystřelí jazyk.' },
         jesterka: { id: 'kobylky', fact: 'Ještěrka obecná loví na sluníčku kobylky, cvrčky, brouky a pavouky.' },
-        archaeopteryx: { id: 'kobylky', fact: 'Kobylky žily už za dob archaeopteryxe. Zkameněly ve stejném bavorském vápenci, ve kterém se našel i on.' },
         brylaty: { id: 'krabi-klepeto', fact: 'V mangrovech u moře loví puštík brýlatý i kraby.' },
         chobotnice: { id: 'krabi-klepeto', fact: 'Chobotnice má mezi rameny tvrdý zobák, podobný papouščímu. Poradí si s ním i s krunýřem kraba.' },
         sykora: { id: 'larvy', fact: 'Pár sýkor koňader přinese mláďatům za den i několik set housenek. Housenky jsou larvy motýlů.' },
@@ -93,13 +92,11 @@
         kulik: { id: 'larvy', fact: 'Kulík zlatý vytahuje z vlhké půdy larvy tiplic. Popoběhne, zastaví se, podívá se a klovne.' },
         kivi: { id: 'larvy', fact: 'Kivi zapíchne dlouhý zobák hluboko do půdy a vytáhne kromě žížal i larvy brouků a cikád.' },
         axolotl: { id: 'larvy', fact: 'Axolotl ve svém mexickém jezeře chytá larvy vodního hmyzu, červy a drobné korýše.' },
-        koi: { id: 'larvy', fact: 'Kapr nasaje bahno ze dna, larvy hmyzu si v tlamě vybere a zbytek vyplivne. Voda se za ním proto kalí.' },
         ptakopysk: { id: 'larvy', fact: 'Ptakopysk sbírá ze dna larvy hmyzu, schová si je do lícních toreb a rozžvýká je až na hladině.' },
         krtnik: { id: 'larvy', fact: 'Krtek hledá ve svých chodbách kromě žížal i larvy hmyzu, třeba ponravy chroustů.' },
         kos: { id: 'jahody', fact: 'Kosi mají rádi zralé jahody. Zahrádkáři je proto před nimi schovávají pod síť.' },
         zelvicka: { id: 'jahody', fact: 'Drobná zrníčka na jahodě jsou její skutečné plody, nažky. Suchozemským želvám chutná, ale jen jako mlsek.' },
         drozd: { id: 'hrozny', fact: 'Drozd stěhovavý má rád sladké bobule. V Americe i kvůli němu vinaři zakrývají hrozny sítěmi.' },
-        triceratops: { id: 'hrozny', fact: 'Příbuzní vinné révy rostli už za dob triceratopse. V Indii se našla jejich semínka stará 66 milionů let.' },
         husa: { id: 'repa', fact: 'Divoké husy na podzim navštěvují sklizená pole a dojídají na nich zbytky cukrové řepy.' },
         sojka: { id: 'orechovy-kolac', fact: 'Sojka si na podzim schová tisíce žaludů a oříšků. Které nenajde, z těch můžou vyrůst stromy.' },
         ara: { id: 'orechovy-kolac', fact: 'Ara ararauna rozlouskne zobákem i tvrdé palmové ořechy, na které bys potřeboval kladivo.' },

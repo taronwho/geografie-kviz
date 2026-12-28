@@ -207,23 +207,6 @@ test('Hnízdo oddíl 137: Přání dne', { skip: !chromium && 'Playwright není 
                 assert.equal(await chip(tab), before + 2);
             }
 
-            // Kdo dýchá pod vodou, má místo procházky výlet pod hladinou s vlastním názvem a obrázkem
-            for (const v of [0, 5]) {
-                await show(wishing({ k: 'prochazka', v }, { sp: 'axolotl', w: 'jezirko' }), 'jezirko');
-                await tab.waitForSelector(`${WISH}[data-voda]`);
-                assert.match(await read(tab, WISH), /pod hladin/i);
-                await assertFree(tab, `${label}: výlet pod hladinou ${v}`);
-                await shot(tab, `vylet-${v}-${sfx}`);
-            }
-            await tab.click(WISH);
-            await tab.waitForSelector(`${DLG} [data-prani-dne-story="prochazka"][data-voda]`);
-            assert.match(await read(tab, DLG), /^Výlet pod hladinou /);
-            await tab.waitForFunction((sel) => { const pic = document.querySelector(sel); return pic && pic.complete && pic.naturalWidth > 0; }, `${DLG} .hn-prani-art img`);
-            await assertFits(tab, `${label}: okno výletu`);
-            await shot(tab, `vylet-okno-${sfx}`);
-            await tab.click(`${DLG} [data-close][data-autofocus]`);
-            await tab.waitForSelector(DLG, { state: 'detached' });
-
             await show(wishing({ k: 'mazleni' }));
             await tab.waitForSelector(`${WISH}[data-prani-dne="mazleni"]`);
             await assertFree(tab, `${label}: mazlení`);

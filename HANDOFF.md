@@ -280,7 +280,7 @@ Poslední větší celky (28. 12. 2026):
      2. **Oprav Mudrlanta:** odstavec z Wikipedie se 2–3 změněnými údaji.
      3. **Spojka:** tři slova a jedno, které je spojí.
      4. **Skrývačka** zůstává v záloze.
-2. **Připravené ve větvích, čeká na obrázky z ElevenLabs (28. 12. 2026 večer):** Přání dne, nové předměty, schopnosti Ochrana a Léčení (schéma 123) a potom kapr koi, krevetka a čtyři dinosauři (schéma 124).
+2. **Připravené ve větvi, čeká na obrázky z ElevenLabs:** kapr koi, krevetka a čtyři dinosauři (schéma 124, `prace-tvorove-2812`). Přání dne, nové předměty a schopnosti Ochrana a Léčení jsou nasazené od 28. 12. 2026 (schéma 123).
 3. **Volitelné, jen na pokyn uživatele:**
    - Řazení na obtížnost Těžká na 360×640 přetéká (zjištěno, neopraveno).
 4. **Odložené úpravy** v `docs/ODLOZENE.md`:

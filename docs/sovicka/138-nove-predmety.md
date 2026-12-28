@@ -1,6 +1,6 @@
-## 138. Nové předměty, nabídka dne, vitrína nálezů a Bylinka zapomnění (27. 12. 2026, čeká na obrázky)
+## 138. Nové předměty, nabídka dne, vitrína nálezů a Bylinka zapomnění (27. 12. 2026, s obrázky od 28. 12. 2026)
 
-Uživatel schválil 27. 12. 2026 seznam z oddílu 135.3 v širší podobě. Obrázky budou ze čtyř archů (`docs/obrazky/127-nove-predmety.md`), do té doby je místo ikon prázdno, takže **nasadit až s nimi**. Po rozřezání archů se v kódu nic nemění.
+Uživatel schválil 27. 12. 2026 seznam z oddílu 135.3 v širší podobě. Obrázky jsou ze sedmi archů z ElevenLabs (`docs/obrazky/127-nove-predmety.md`).
 
 ### Co přibylo
 
@@ -18,11 +18,11 @@ Data jsou v `nest-predmety.js` (`ITEMS`, `FAVS2`, `GAME_ITEMS`, `SPECIES_ITEMS`)
 
 ### Kdo co jí
 
-Pole `not` = druhy, které věc nejedí. Schválně jen jasné případy: želva, husa, triceratops, stegosaurus, brachiosaurus a další přísní býložravci bez masa, ryb a hmyzu, tarantule, užovka, chobotnice, archaeopteryx, mlok, žáby, mořský koník a další lovci bez rostlin, robot jí dál jen olej. Ptáci a sovy ochutnají cokoli, stejně jako dnes semínka. Každý druh kromě robota má jídlo na útok i na výdrž, takže výchova jde vždy oběma směry (hlídá test). V potvrzení nákupu hra předem řekne, že tvor v hnízdě tuhle věc nejí.
+Pole `not` = druhy, které věc nejedí. Schválně jen jasné případy: želva, husa a další přísní býložravci bez masa, ryb a hmyzu, tarantule, užovka, chobotnice, žáby, mlok, mořský koník a další lovci bez rostlin, robot jí dál jen olej. Ptáci a sovy ochutnají cokoli, stejně jako dnes semínka. Každý druh kromě robota má jídlo na útok i na výdrž, takže výchova jde vždy oběma směry (hlídá test). V potvrzení nákupu hra předem řekne, že tvor v hnízdě tuhle věc nejí.
 
 ### Druhé oblíbené jídlo
 
-Dosavadní oblíbené věci (`FAVS`) se nemění nikomu. U 45 druhů, kde to sedí s přírodou, přibylo druhé jídlo z nových (`FAVS2`) s vlastní zajímavostí, třeba tučňák a sardinky nebo krkavec a sušené maso. Objev se pamatuje zvlášť (`c.fv.hlad2`), bonus za oblíbené je dál nejvýš jednou denně.
+Dosavadní oblíbené věci (`FAVS`) se nemění nikomu. U 42 druhů, kde to sedí s přírodou, přibylo druhé jídlo z nových (`FAVS2`) s vlastní zajímavostí, třeba tučňák a sardinky nebo krkavec a sušené maso. Objev se pamatuje zvlášť (`c.fv.hlad2`), bonus za oblíbené je dál nejvýš jednou denně.
 
 ### Zásoba a odměny
 

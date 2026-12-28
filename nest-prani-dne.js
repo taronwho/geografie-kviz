@@ -14,7 +14,7 @@
 })(typeof self !== 'undefined' ? self : this, (ctx, Texty) => {
     'use strict';
     const {
-        addDays, balance, clone, fail, fitsSpecies, grant, has, hash, HOMES, ID, inBase, inSit, isAdult, isDay, isMasc, isObject, isWaterSp, itemTeaches, ITEMS, maxDay,
+        addDays, balance, clone, fail, fitsSpecies, grant, has, hash, HOMES, ID, inBase, inSit, isAdult, isDay, isMasc, isObject, itemTeaches, ITEMS, maxDay,
         needsOf, phaseOf, rand, ensureSeed, sickList, vychovaOf
     } = ctx;
     const PRANI_DNE_F = 2; // peříčka za splněné přání
@@ -111,8 +111,7 @@
         const have = balance(state).items;
         return Object.keys(ITEMS).filter(itemId => {
             const item = ITEMS[itemId];
-            return item.need === need && !item.tone && have[itemId] > 0 && has(Texty.TVARY, itemId) && !(Texty.TVARY[itemId].sucho && isWaterSp(c.sp)) &&
-                fitsSpecies(itemId, c.sp) && suits(c, id, itemId);
+            return item.need === need && !item.tone && have[itemId] > 0 && has(Texty.TVARY, itemId) && fitsSpecies(itemId, c.sp) && suits(c, id, itemId);
         });
     };
     const kindsFor = (state, id, today) => {
@@ -148,7 +147,7 @@
         const wish = { id, k };
         if (KINDS[k].need) wish.i = longest(itemsFor(state, id, KINDS[k].need), one => lastDay(past, w => w.i === one), dice);
         const masc = isMasc(c, state, id);
-        const v = longest(Texty.vety(k, { item: wish.i, masc, voda: isWaterSp(c.sp) }), n => lastDay(past, w => w.k === k && (w.v || 0) === n), n => dice(`veta|${n}`));
+        const v = longest(Texty.vety(k, { item: wish.i, masc }), n => lastDay(past, w => w.k === k && (w.v || 0) === n), n => dice(`veta|${n}`));
         if (v) wish.v = v;
         return wish;
     };
@@ -160,8 +159,7 @@
         const kind = KINDS[wish.k];
         const month = Number(today.slice(5, 7));
         const sp = state.c[wish.id].sp;
-        const all = wish.k === 'prochazka' ? Texty.zazitky(isWaterSp(sp)) : kind.list;
-        const list = all.filter(one => (!one.m || one.m.includes(month)) && !(one.ne || []).includes(sp));
+        const list = kind.list.filter(one => (!one.m || one.m.includes(month)) && !(one.ne || []).includes(sp));
         const seen = state.pdt || {};
         const dayOf = (one) => seen[`${kind.text}-${one.id}`] || '';
         const oldest = list.map(dayOf).sort()[0];
@@ -174,7 +172,7 @@
         return one ? { id: one.id, title: one.n || '', text: Texty.rod(one.t, isMasc(c, state, wish.id)) } : null;
     };
     const thanks = (state, today, wish) => {
-        const list = Texty.diky(wish.k, isMasc(state.c[wish.id], state, wish.id), isWaterSp(state.c[wish.id].sp));
+        const list = Texty.diky(wish.k, isMasc(state.c[wish.id], state, wish.id));
         return list[hash(`${state.seed}|prani-dne|${today}|diky`) % list.length];
     };
     // (mění state) Vrací, co má obrazovka říct
@@ -186,7 +184,7 @@
         }
         wish.s = 1;
         const got = grant(state, keyOf(today), today, { f: PRANI_DNE_F });
-        return { id: wish.id, kind: wish.k, item: wish.i || '', feathers: got ? got.f || 0 : 0, voda: isWaterSp(state.c[wish.id].sp), thanks: thanks(state, today, wish), story: taleView(state, wish) };
+        return { id: wish.id, kind: wish.k, item: wish.i || '', feathers: got ? got.f || 0 : 0, thanks: thanks(state, today, wish), story: taleView(state, wish) };
     };
     // Usazení dne (nest.js settle a care, mění state): vybere dnešní přání, když ještě není. Vybrané se už za den nezmění
     const settlePraniDne = (state, today) => {
@@ -229,10 +227,9 @@
             return balance(state).items[wish.i] > 0 ? 'open' : 'missing';
         };
         const status = wish.s ? 'done' : left();
-        const voda = isWaterSp(c.sp); // výlet pod hladinou místo procházky
-        const text = { item: wish.i, masc, voda };
+        const text = { item: wish.i, masc };
         return {
-            day: today, id: wish.id, place: c.w, kind: wish.k, item: wish.i || '', need: kind.need || '', status, voda,
+            day: today, id: wish.id, place: c.w, kind: wish.k, item: wish.i || '', need: kind.need || '', status,
             text: Texty.veta(wish.k, wish.v || 0, text) || Texty.veta(wish.k, Texty.vety(wish.k, text)[0], text),
             note: status === 'missing' ? Texty.CHYBI : status === 'over' ? Texty.ZITRA[hash(`${state.seed}|${today}`) % Texty.ZITRA.length] : '',
             feathers: has(state.g, keyOf(today)) || inBase(state, keyOf(today), today) ? 0 : PRANI_DNE_F,
@@ -244,8 +241,8 @@
         const view = praniDne(input, today);
         if (!view) return fail(input, 'Dnes žádné přání není.');
         if (view.need) return fail(input, 'Tohle přání splní péče.');
-        const { id, kind, item, voda } = view;
-        if (view.status === 'done') return { state: input, ok: true, again: true, prani: { id, kind, item, feathers: 0, voda, thanks: view.thanks, story: view.story } };
+        const { id, kind, item } = view;
+        if (view.status === 'done') return { state: input, ok: true, again: true, prani: { id, kind, item, feathers: 0, thanks: view.thanks, story: view.story } };
         const state = clone(input);
         return { state, ok: true, prani: finish(state, today, wishOf(state, today)) };
     };

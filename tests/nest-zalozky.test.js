@@ -49,11 +49,6 @@ test('každá záložka má malovanou ikonku, stahuje se předem a má barvu ve 
     for (const id of [...Object.keys(Nest.EXTRA_NEEDS), 'domov']) assert.ok(Z.ORDER.includes(id), `potřeba navíc ${id} má místo v ORDER`);
     assert.equal(Z.iconOf({ id: 'voda' }, 'robot'), 'olej', 'robot se maže');
     assert.equal(Z.iconOf({ id: 'voda' }, 'sycek'), 'voda');
-    // Zima pod vodou: na záložce lopatka na sníh místo rukavice (nest-skupiny.js), obrázek existuje a stahuje se předem
-    const snow = Nest.needOf('zima', 'koi');
-    assert.equal(Z.artOf({ id: 'zima', extras: [{ id: 'zima', ...snow }] }, 'koi'), 'predmet-lopatka');
-    assert.equal(Z.artOf({ id: 'zima', extras: [{ id: 'zima' }] }, 'sycek'), 'zalozka-zima');
-    assert.ok(fs.existsSync(path.join(root, 'icons/hnizdo', `${snow.art}.webp`)));
 });
 
 test('na záložkách není žádné číslo, odměna je slovy vedle karty', () => {
@@ -65,8 +60,6 @@ test('na záložkách není žádné číslo, odměna je slovy vedle karty', () 
     assert.equal(note('uceni'), 'Za správnou odpověď dostaneš 2 peříčka.');
     assert.equal(note('zima', { kind: 'extra' }), 'Dostaneš 1 peříčko.');
     assert.equal(note('zima', { kind: 'buy' }), 'Dostaneš 1 peříčko. Šála se nespotřebuje.');
-    const snow = Z.tabsOf(v({ extras: [extra('zima', { feathers: 1, ...Nest.needOf('zima', 'koi') })] }), opts({ sit: false })).find(tab => tab.id === 'zima');
-    assert.equal(ui.noteText(snow, { kind: 'extra' }, 'koi'), 'Dostaneš 1 peříčko. Pod sněhem je ve vodě tma a ubývá kyslík.');
     assert.equal(note('voda'), 'Voda je vždy zdarma.');
     // Víc karet vyplní celou polici, věta by se nevešla
     assert.equal(ui.noteHtml(tabs.find(tab => tab.id === 'uklid'), [{}, {}], 'sycek'), '');

@@ -114,9 +114,6 @@ test('řádky přehledu: shoda podle rodu, víc jmen, nemoci s lékem', () => {
     assert.match(rowsOf(s, flown('a'))[0][1], /^Alfa odletěla? do lesa$/);
     assert.match(rowsOf(s, flown('a', 'b', 'c'))[0][1], /^Do lesa odletěl[iy]: Alfa, Beta a Cyril$/);
     assert.match(rowsOf(s, flown('a', 'b', 'c', 'd', 'e'))[0][1], /: Alfa, Beta a 3 další$/);
-    // Mezi nimi tvor bez křídel: „odešli“ platí pro všechny
-    const mixed = make({ a: gone('Alfa'), k: { ...gone('Koj'), sp: 'koi' } });
-    assert.match(rowsOf(mixed, flown('a', 'k'))[0][1], /^Do lesa odešl[iy]: Alfa a Koj$/);
     assert.deepEqual(rowsOf(s, [{ kind: 'cooled', id: 'v1' }, { kind: 'cooled', id: 'v2' }, ...flown('a')]).map(r => r[0]), ['flown', 'cooled'], 'pevné pořadí');
     assert.equal(rowsOf(s, [{ kind: 'cooled', id: 'v1' }, { kind: 'cooled', id: 'v2' }])[0][1], 'Zchladla 2 vejce');
     const [one] = Udalosti.rows(Nest, s, [{ kind: 'sick', id: 'm', ill: 'ryma' }, { kind: 'sick', id: 'm', ill: 'zizen' }], { fem, plural });

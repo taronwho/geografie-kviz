@@ -1,5 +1,5 @@
 // Upozornění z Hnízda (PostgreSQL 16, schéma 62, docs/sovicka/38-upozorneni.md): data problémů state.up spočítá aplikace (nest.js withAlerts)
-// a uloží přes bonus_progress_save; nest_push_items z nich v pražský den pošle „<jméno> je nemocná/ý“ nebo „<jméno> brzy odejde“
+// a uloží přes bonus_progress_save; nest_push_items z nich v pražský den pošle „<jméno> je nemocná/ý“ nebo „<jméno> brzy odletí“
 // (vejce: rýma a vychladnutí) přes push_due a push_mark (druh 'nest', klíč nest:druh:hráč:den, odkaz ./?hnizdo=1). Předvolba
 // profiles.push_hnizdo, jedno upozornění denně (odlet má přednost), hodinový limit, cizí vstup (jméno, druh, rod, tvar dat), práva a index.
 // Čas se simuluje nastavením mudrlant.test_today a mudrlant.test_hour. Spouští se jen když je dostupný psql a server (viz tests/sql-rating.test.js).
@@ -105,7 +105,7 @@ test('SQL: upozornění z Hnízda (nest_push_items, push_due, push_mark, push_hn
         q(`update push_sent set sent_at = now() - interval '2 hours' where kind = 'nest'`);
         const away = nestRows(at(20));
         assert.equal(away.length, 1);
-        assert.equal(away[0].title, 'Pírko brzy odejde');
+        assert.equal(away[0].title, 'Pírko brzy odletí');
         assert.equal(away[0].body, `Postarej se o ${g === 'm' ? 'něj' : 'ni'} dnes, ať v Hnízdě zůstane.`);
         assert.equal(away[0].key, `nest:away:${id(1)}:${at(20)}`);
     });
@@ -117,7 +117,7 @@ test('SQL: upozornění z Hnízda (nest_push_items, push_due, push_mark, push_hn
         for (const [need, item] of [['hlad', 'brouci'], ['cistota', 'koupel'], ['nalada', null], ['odpocinek', 'lampicka'], ['voda', null]]) s = Nest.care(s, at(9), need, item, 30).state;
         save(id(1), docOf(Nest.withAlerts(s, at(9))));
         assert.deepEqual(nestRows(at(20)), [], 'odlet se odsunul');
-        assert.equal(nestRows(at(22))[0].title, 'Pírko brzy odejde');
+        assert.equal(nestRows(at(22))[0].title, 'Pírko brzy odletí');
         // Bez problému (pole up chybí) nic
         save(id(1), docOf(Nest.withAlerts(Nest.devEmpty(s, at(9), 31).state, at(9))));
         assert.deepEqual(nestRows(at(22)), []);
@@ -148,13 +148,13 @@ test('SQL: upozornění z Hnízda (nest_push_items, push_due, push_mark, push_hn
     await t.test('cizí vstup: jedno upozornění denně (odlet má přednost), jméno se značkami nebo dlouhé se nepoužije, špatný tvar se ignoruje', () => {
         const day = '2026-12-01';
         save(id(4), { hnizdo: { up: [{ d: day, k: 'sick', n: 'Ťuk', g: 'f' }, { d: day, k: 'away', n: 'Ťuk', g: 'f' }] } });
-        assert.deepEqual(nestRows(day).filter(row => row.user === id(4)).map(row => row.title), ['Ťuk brzy odejde']);
+        assert.deepEqual(nestRows(day).filter(row => row.user === id(4)).map(row => row.title), ['Ťuk brzy odletí']);
         save(id(4), { hnizdo: { up: [{ d: day, k: 'sick', n: '<b>Zlo</b>', g: 'm' }] } });
         assert.deepEqual(nestRows(day).filter(row => row.user === id(4)).map(row => [row.title, row.body]), [['Mládě v Hnízdě je nemocné', 'V Hnízdě uvidíš, který lék pomůže.']]);
         save(id(4), { hnizdo: { up: [{ d: day, k: 'away', n: 'Opravdu dlouhé jméno tvora', g: 'f' }] } });
-        assert.deepEqual(nestRows(day).filter(row => row.user === id(4)).map(row => [row.title, row.body]), [['Mládě v Hnízdě brzy odejde', 'Postarej se o něj dnes, ať v Hnízdě zůstane.']]);
+        assert.deepEqual(nestRows(day).filter(row => row.user === id(4)).map(row => [row.title, row.body]), [['Mládě v Hnízdě brzy odletí', 'Postarej se o něj dnes, ať v Hnízdě zůstane.']]);
         save(id(4), { hnizdo: { up: [{ d: day, k: 'away', n: 'Bez\ttabulátoru', g: 'f' }] } });
-        assert.equal(nestRows(day).filter(row => row.user === id(4))[0].title, 'Mládě v Hnízdě brzy odejde');
+        assert.equal(nestRows(day).filter(row => row.user === id(4))[0].title, 'Mládě v Hnízdě brzy odletí');
         for (const up of [[{ d: day, k: 'jinak', n: 'X', g: 'f' }], [{ d: day, k: 'sick', n: 'X', g: 'z' }], [{ d: '2026-12-02', k: 'sick', n: 'X', g: 'f' }], [day], 'text', { d: day }, 5]) {
             save(id(4), { hnizdo: { up } });
             assert.deepEqual(nestRows(day).filter(row => row.user === id(4)), [], JSON.stringify(up));

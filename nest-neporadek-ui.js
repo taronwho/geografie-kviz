@@ -28,11 +28,11 @@
         // svlečená kůže a šupiny
         plaz: ['chameleon', 'jesterka', 'zelvicka', 'naga', 'amfisbaena', 'uzovka', 'varan', 'kareta', 'lochneska'],
         // průsvitné kousky svlečené kůže
-        mlok: ['axolotl', 'salamandra', 'mlok', 'strasna', 'dvoubarva', 'barvirska', 'trojbarva', 'rohatka', 'krevetka'],
+        mlok: ['axolotl', 'salamandra', 'mlok', 'strasna', 'dvoubarva', 'barvirska', 'trojbarva', 'rohatka'],
         // šupiny a prachová pírka
-        pravek: ['raptor', 'pterodaktyl', 'triceratops', 'stegosaurus', 'brachiosaurus', 'archaeopteryx'],
+        pravek: ['raptor', 'pterodaktyl'],
         // ohryzané lístky a drobečky
-        hmyz: ['beruska', 'svetluska', 'rohac', 'rumenice', 'tesarik', 'golias', 'vazka', 'jednorozec', 'koi'],
+        hmyz: ['beruska', 'svetluska', 'rohac', 'rumenice', 'tesarik', 'golias', 'vazka', 'jednorozec'],
         // ohryzané lístky a stříbrné stopy slizu
         snek: ['snek'],
         // kousky pavučiny
@@ -60,7 +60,6 @@
         const s = info || {};
         if (s.bird) return 'ptak';
         if (s.reptile) return 'plaz';
-        if (s.fish) return 'hmyz';
         if (s.kind === 'pravek') return 'pravek';
         const home = Domovy.domovOf(sp);
         const near = home ? [...new Set(Domovy.DOMOVY[home].sp.map(other => MESS_SP[other]).filter(Boolean))] : [];
@@ -112,8 +111,7 @@
         vcelin: { y: 1201, s: 0.9, name: 'Omést pařez', tool: BROOM, done: 'Pařez je ometený a hnízdo voní levandulí.' },
         jezero: { y: 1190, x: 14, name: 'Vyčistit tůňku', tool: NET, done: 'Voda v tůňce je zase čistá a průzračná.' },
         paseka: { y: 1246, name: 'Uklidit paseku', tool: BROOM, done: 'Mechový pelíšek na pasece je čistý a voní květinami.' },
-        svatyne: { y: 1238, name: 'Omést svatyni', tool: BROOM, done: 'Kamenný oltář je ometený a hnízdo voní podzimním listím.' },
-        tun: { y: 1191, name: 'Vyčistit dno', tool: NET, done: 'Oblázky na dně jsou čisté a voda průzračná.' }
+        svatyne: { y: 1238, name: 'Omést svatyni', tool: BROOM, done: 'Kamenný oltář je ometený a hnízdo voní podzimním listím.' }
     };
     // Místo bez řádku (nový domov): čára podle usazení tvora (nest-domovy-ui.js BED_*), nepořádek ze skalního výklenku a obecné texty
     const BASE_Y = 1147;

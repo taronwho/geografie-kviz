@@ -80,6 +80,7 @@ test('Mapa ve výsledku otázky v prohlížeči', { skip: !chromium && 'Playwrig
             Object.assign(session.data, { coords, isCzech });
             localStorage.setItem('mudrlant.session', JSON.stringify(session));
         }, { coords: { lat: PLACES[place][0], lon: PLACES[place][1] }, isCzech });
+        requests.length = 0; // předchozí otázky bez fotky mohly mapu otevřít samy, počítá se až vybraná otázka po novém načtení
         await tab.goto(`${origin}/?mapa#obnovit`);
         await tab.click('[data-action="give-up"]');
         await tab.waitForSelector('[data-action="result-tab"][data-step="map"]');

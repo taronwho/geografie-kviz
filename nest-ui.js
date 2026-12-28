@@ -56,8 +56,6 @@
     // sbírka (album, parťák a strážce, profil tvora, karty, Balíček karet; nest-sbirka-ui.js)
     const SbirkaUi = typeof module === 'object' && module.exports ? require('./nest-sbirka-ui.js') : root.MudrlantNestSbirkaUi;
     // Soví les (voliéra, živé chování sov, poslání do lesa, stěhování a vypuštění; nest-les-ui.js)
-    // Káď s vodou v Sovím lese pro tvory, kteří dýchají pod vodou (oddíl 150)
-    const KadUi = typeof module === 'object' && module.exports ? require('./nest-kad-ui.js') : root.MudrlantNestKadUi;
     const LesUi = typeof module === 'object' && module.exports ? require('./nest-les-ui.js') : root.MudrlantNestLesUi;
     // Tržnice a zásoba (obrazovka Tržnice, zásoba, posilovače, hlídání, nákup a prodej; nest-trznice-ui.js)
     const TrzniceUi = typeof module === 'object' && module.exports ? require('./nest-trznice-ui.js') : root.MudrlantNestTrzniceUi;
@@ -155,7 +153,7 @@
     const kindWord = (c) => (c && Nest.isCreatureSp(c.sp) ? Nest.SPECIES[c.sp].say || Nest.SPECIES[c.sp].short.toLowerCase() : 'sova');
     const cap = (text) => text.charAt(0).toUpperCase() + text.slice(1);
     // Na koho přetáhnout lék (4. pád): vejce, sovičku, nebo super vzácného tvora
-    const ACC = { dracek: 'dráčka', fenix: 'fénixe', lochneska: 'Lochnesku', jednorozec: 'jednorožce', axolotl: 'axolotla', tucnak: 'tučňáka', robot: 'robota Šroubka', raptor: 'raptora', pterodaktyl: 'pterodaktyla', albatros: 'albatrosa', slepice: 'slepici', pstros: 'pštrosa', ptakopysk: 'ptakopyska', hyl: 'hýlka', zelvicka: 'želvičku', lednacek: 'ledňáčka', tukan: 'tukana', plamenak: 'plameňáka', sykora: 'sýkoru', kos: 'kosa', vrabec: 'vrabce', cap: 'čápa', vlastovka: 'vlaštovku', kachna: 'kachnu', cervenka: 'červenku', stehlik: 'stehlíka', sojka: 'sojku', straka: 'straku', strakapoud: 'strakapouda', holub: 'holuba', brhlik: 'brhlíka', postolka: 'poštolku', chameleon: 'chameleona', jesterka: 'ještěrku', uzovka: 'užovku', varan: 'varana', noh: 'ptáka Noha', hipogryf: 'hipogryfa', krtnik: 'krtníka', beruska: 'berušku', naga: 'nágu', salamandra: 'salamandru', kokatrice: 'kokatrici', wyverna: 'wyvernu', amfisbaena: 'amfisbaenu', garuda: 'Garudu', aruna: 'Arunu', cikavac: 'cikavace', vazka: 'vážku', svetluska: 'světlušku', tarantule: 'tarantuli', rohac: 'roháče', snek: 'šneka', rumenice: 'ruměnici', tesarik: 'tesaříka', golias: 'goliáše', jezura: 'ježuru', havran: 'havrana', krkavec: 'krkavce', kareta: 'karetu', chobotnice: 'chobotnici', alkoun: 'alkouna', drozd: 'drozda', cetie: 'cetii', emu: 'emu', tinama: 'tinamu', sokol: 'sokola', kulik: 'kulíka', vlhovec: 'vlhovce', triceratops: 'triceratopse', stegosaurus: 'stegosaura', brachiosaurus: 'brachiosaura', archaeopteryx: 'archaeopteryxe', koi: 'kapra koi', krevetka: 'krevetku', konik: 'mořského koníka', mlok: 'mloka', strasna: 'pralesničku strašnou', dvoubarva: 'pralesničku dvoubarevnou', barvirska: 'pralesničku barvířskou', trojbarva: 'pralesničku trojbarvou', rohatka: 'rohatku', yatagarasu: 'Yatagarasu' };
+    const ACC = { dracek: 'dráčka', fenix: 'fénixe', lochneska: 'Lochnesku', jednorozec: 'jednorožce', axolotl: 'axolotla', tucnak: 'tučňáka', robot: 'robota Šroubka', raptor: 'raptora', pterodaktyl: 'pterodaktyla', albatros: 'albatrosa', slepice: 'slepici', pstros: 'pštrosa', ptakopysk: 'ptakopyska', hyl: 'hýlka', zelvicka: 'želvičku', lednacek: 'ledňáčka', tukan: 'tukana', plamenak: 'plameňáka', sykora: 'sýkoru', kos: 'kosa', vrabec: 'vrabce', cap: 'čápa', vlastovka: 'vlaštovku', kachna: 'kachnu', cervenka: 'červenku', stehlik: 'stehlíka', sojka: 'sojku', straka: 'straku', strakapoud: 'strakapouda', holub: 'holuba', brhlik: 'brhlíka', postolka: 'poštolku', chameleon: 'chameleona', jesterka: 'ještěrku', uzovka: 'užovku', varan: 'varana', noh: 'ptáka Noha', hipogryf: 'hipogryfa', krtnik: 'krtníka', beruska: 'berušku', naga: 'nágu', salamandra: 'salamandru', kokatrice: 'kokatrici', wyverna: 'wyvernu', amfisbaena: 'amfisbaenu', garuda: 'Garudu', aruna: 'Arunu', cikavac: 'cikavace', vazka: 'vážku', svetluska: 'světlušku', tarantule: 'tarantuli', rohac: 'roháče', snek: 'šneka', rumenice: 'ruměnici', tesarik: 'tesaříka', golias: 'goliáše', jezura: 'ježuru', havran: 'havrana', krkavec: 'krkavce', kareta: 'karetu', chobotnice: 'chobotnici', alkoun: 'alkouna', drozd: 'drozda', cetie: 'cetii', emu: 'emu', tinama: 'tinamu', sokol: 'sokola', kulik: 'kulíka', vlhovec: 'vlhovce', konik: 'mořského koníka', mlok: 'mloka', strasna: 'pralesničku strašnou', dvoubarva: 'pralesničku dvoubarevnou', barvirska: 'pralesničku barvířskou', trojbarva: 'pralesničku trojbarvou', rohatka: 'rohatku', yatagarasu: 'Yatagarasu' };
     const cureTarget = (c) => (!c || !c.hatched ? 'vejce' : ACC[c.sp] || 'sovičku');
     // Přídavné jméno se shoduje s názvem druhu (dospělá sova, dospělý dráček), ne s pohlavím
     const adultWord = (c) => `${Nest.nounMasc(c) ? 'Dospělý' : 'Dospělá'} ${kindWord(c)}`;
@@ -194,7 +192,6 @@
     const eggCut = (eg, cls = 'absolute inset-0 h-full w-full') => cut(sceneMask(Nest.lookArt(eg)), eggImg(eg, cls));
     // Praskliny na vejci a skořápky po líhnutí natažené na obrys vejce (nest-lihnuti-ui.js)
     const lihnuti = LihnutiUi.create({ ART, Nest, cut, eggCoat, img, esc, sceneMask, tinted, tint, feather, EGG_TINTS });
-    const kad = KadUi.create({ Nest, ART, img, cut });
     const shadow = (scale) => `<span class="hn-shadow pointer-events-none absolute" aria-hidden="true"${scale ? ` data-scale="${scale}"` : ''}></span>`;
     // Výraz je vrstva jen s očima (scripts/hnizdo-art.py), vždy leží přes tělo: obrázek sovy s výrazem = tělo + vrstva očí
     const owlPic = (sp, phase, expr, cls) => (expr && expr !== 'base'
@@ -447,14 +444,15 @@
     const FREE_CARD = { nalada: { name: 'Pomazlit se', icon: 'hand' }, voda: { name: '', icon: 'droplets' } };
     const AGAIN_CARD = { nalada: { name: 'Pohladit znovu', icon: 'hand' }, odpocinek: { name: 'Uspat znovu', icon: 'moon' } };
     const REPEAT_DONE = { nalada: 'pohráno', odpocinek: 'vyspáno' };
+    // Nemoc ve 4. pádě pro účinek léku („Na rýmu“)
+    const ILL_ACC = { bricho: 'bolení bříška', peri: 'svědění peří', stesk: 'stesk', vycerpani: 'vyčerpání', ryma: 'rýmu', zizen: 'žízeň', paraziti: 'parazity' };
     // Popisek karty (řádek pod názvem, docs/sovicka/20-inventar.md): jen to, co pomůže se rozhodnout, nejvýš dva krátké údaje na jeden
     // až dva řádky karty. Co platí pro celou záložku (peříčka, „+1“, název potřeby), se neopakuje; prázdný popisek je v pořádku (karta
     // pak má jen obrázek a název). Plnější věta pro čtečku je v aria-label (cd.say, jinak popisek). Lék: na jakou nemoc; posilovač:
     // co udělá; babička sova: na jak dlouho (hlídání zdarma ukáže sitCards)
-    // sp = druh tvora v hnízdě: nemoc se u tvorů bez peří a pod vodou jmenuje jinak (Nest.illOf, nest-skupiny.js)
-    const effectOf = (id, sp = '') => {
+    const effectOf = (id) => {
         const item = Nest.ITEMS[id];
-        if (item.cure) return item.cure === '*' ? 'Na každou nemoc' : `Na ${Nest.illOf(item.cure, sp).acc}`;
+        if (item.cure) return item.cure === '*' ? 'Na každou nemoc' : `Na ${ILL_ACC[item.cure] || 'nemoc'}`;
         if (item.boost) return item.boost === 'egg' ? 'Vylíhne se o den dřív' : 'Dospěje o den dřív';
         if (item.sit) return `Až ${Nest.SIT_DAYS} dní`;
         return '';
@@ -565,7 +563,7 @@
                 front: (place, tod) => (place === 'krmitko' ? [krmitkoFront(tod)] : Nest.domovArtReady(place) ? [DomovyUi.frontSrc(place, tod)] : []),
                 mess: (place, sp) => NeporadekUi.messArt(Nest, ART, place, sp),
                 trip: (tod) => [`${ART}/hnizdo-strom-${tod}.webp`, panoBg(tod), Nest.sceneArt('nest', tod)],
-                forest: (tod) => { const state = load(); return [lesBg(tod), lesExt(tod), ...kad.files(Nest.forest(state).map(id => Nest.lookOf(state.c[id])))]; },
+                forest: (tod) => [lesBg(tod), lesExt(tod)],
                 // Podklady a písma jen těch stylů karet, které hráč v albu má
                 cards: (state) => (Card ? [...new Set(['tvorove', 'sbirka'].flatMap(tab => Album.orderedCards(state, tab)).map(x => x.style))].flatMap(Card.styleFiles) : []),
                 owl: owlIcons,
@@ -1083,10 +1081,10 @@
             if (shelf.id === 'leky') {
                 // Lék, který teď pomůže, je první a svítí; chybí-li, je první karta jeho koupě
                 const helps = (id) => v.sick.some(ill => Nest.ITEMS[id].cure === '*' || Nest.ITEMS[id].cure === ill.id);
-                const cards = ids.filter(id => items[id] > 0).map(id => ({ item: id, kind: 'cure', n: items[id], hot: helps(id), ready: helps(id), why: v.sick.length ? 'Tenhle lék teď nepomůže.' : 'Teď nikdo není nemocný.', effect: effectOf(id, v.c.sp) }))
+                const cards = ids.filter(id => items[id] > 0).map(id => ({ item: id, kind: 'cure', n: items[id], hot: helps(id), ready: helps(id), why: v.sick.length ? 'Tenhle lék teď nepomůže.' : 'Teď nikdo není nemocný.', effect: effectOf(id) }))
                     .sort((a, b) => Number(b.hot) - Number(a.hot));
                 const ill = v.sick[0];
-                if (ill && cards.length && !cards.some(cd => cd.hot)) cards.unshift({ item: ill.cure, kind: 'buy', ready: true, effect: effectOf(ill.cure, v.c.sp) });
+                if (ill && cards.length && !cards.some(cd => cd.hot)) cards.unshift({ item: ill.cure, kind: 'buy', ready: true, effect: effectOf(ill.cure) });
                 return cards;
             }
             const t = today();
@@ -1105,11 +1103,6 @@
         const extraCards = (tab, items, v) => {
             const cards = [];
             for (const x of tab.extras) {
-                // Pod vodou je v zimě místo tepla sníh na ledu: zdarma a bez předmětu (nest-skupiny.js SKUPINY_NEEDS.voda.zima)
-                if (x.id === 'zima' && x.free) {
-                    cards.push({ item: '', kind: 'extra', need: 'zima', name: x.card, art: x.art, ready: !x.today, why: 'Na dnes už hotovo.', free: true, effect: x.today ? 'Hotovo' : '', say: x.today ? '' : 'Zdarma' });
-                    continue;
-                }
                 if (x.id === 'zima') {
                     if (x.today) { cards.push({ item: '', kind: 'extra', need: 'zima', name: 'V teple', art: 'zalozka-zima', ready: false, why: 'Na dnes už hotovo.', effect: '' }); continue; }
                     const own = Nest.WINTER_ITEMS.filter(id => items[id] > 0);
@@ -1374,7 +1367,7 @@
             // Dospělá v hnízdě nic nepotřebuje; do Sovího lesa ji pošle jen hráč (s potvrzením)
             const adultPanel = v.adult && !sit ? `
                 <section data-nest-adult aria-label="${esc(adultWord(v.c))}" class="hn-panel flex shrink-0 flex-col gap-1.5 rounded-2xl px-3 py-2">
-                    <p class="hn-ink-2 text-[12.5px] font-semibold leading-snug">${esc(adultWord(v.c))} nic nepotřebuje a nikdy ne${Nest.partWord(v.c.sp, 'ted')}. Může zůstat tady, nebo se přestěhovat do Sovího lesa. ${krm ? 'Pak bude krmítko volné pro další Vánoční vejce.' : domov ? 'Pak se tu uvolní místo pro dalšího tvora.' : 'Pak bude hnízdo volné pro nové vejce.'}</p>
+                    <p class="hn-ink-2 text-[12.5px] font-semibold leading-snug">${esc(adultWord(v.c))} nic nepotřebuje a nikdy neodletí. Může zůstat tady, nebo se přestěhovat do Sovího lesa. ${krm ? 'Pak bude krmítko volné pro další Vánoční vejce.' : domov ? 'Pak se tu uvolní místo pro dalšího tvora.' : 'Pak bude hnízdo volné pro nové vejce.'}</p>
                     <button type="button" data-action="nest-send" data-id="${esc(id)}" class="${BTN} w-full"><i data-lucide="trees" class="h-4 w-4"></i>Poslat do Sovího lesa</button>
                 </section>` : '';
             // Babička sova hlídá: místo zásoby jen zpráva; jinak inventář se záložkami potřeb (invHtml)
@@ -1490,7 +1483,7 @@
                 const id = hereId(state);
                 if (!id) return null;
                 const v = Nest.creatureView(state, id, today());
-                return v ? { hatched: Boolean(v.c.hatched), sp: v.c.hatched ? v.c.sp : '', tabs: invTabs(v, state).map(tab => tab.id) } : null;
+                return v ? { hatched: Boolean(v.c.hatched), tabs: invTabs(v, state).map(tab => tab.id) } : null;
             }
         });
         // Vitrína nálezů (nest-nalezy-ui.js, oddíl 138): okno pod Zásobou a oznámení, že tvor něco přinesl
@@ -1572,7 +1565,7 @@
             confirmRelease, confirmSend, finishPage, fitForest, forestHtml, forestLife, movePerch, nestLife, stopLife, turnPage, warmForestExt
         } = LesUi.create({
             ART, BTN, BTN_DANGER, BTN_SOFT, calm, CHIP, christmas, current, decorHtml, deps, dialog, esc, featherChip, fem, flap, forestSceneHtml, H1,
-            homeSceneBtn, img, isHome, kad, LES_EXT, lesBg, lesExt, lesLight, liveOwlCut, load, Nest, now, nowMs, plural, pragueHour, prepWings, root,
+            homeSceneBtn, img, isHome, LES_EXT, lesBg, lesExt, lesLight, liveOwlCut, load, Nest, now, nowMs, plural, pragueHour, prepWings, root,
             ROOT, save, shadow, Skills, sound, SUB, thumb, timeOfDay, today, traitAttr, openProfile: (...args) => openProfile(...args),
             render: (...args) => render(...args), switchTo: (...args) => switchTo(...args), travel: (...args) => travel(...args),
             get busy() { return busy; }, set busy(value) { busy = value; }, get drag() { return pece.drag; }, set drag(value) { pece.drag = value; },
@@ -1749,7 +1742,7 @@
 
         // Přechody: Hnízdo ↔ Soví les, krmítko ↔ Soví les, posun a přejetí mezi hnízdy (nest-prechody-ui.js)
         const prechody = PrechodyUi.create({
-            ART, calm, current, deps, entryMarketSync, fitScene, here, img, isHome, kad, lesBg, lesLight, levels, load, Nest, nestHtml, nowMs, owlCut,
+            ART, calm, current, deps, entryMarketSync, fitScene, here, img, isHome, lesBg, lesLight, levels, load, Nest, nestHtml, nowMs, owlCut,
             panoBg, placeScene, pragueHour, root, showEvents, shownPlaces, timeOfDay, tint, today, render: (...args) => render(...args),
             get busy() { return busy; }, set busy(value) { busy = value; }, get dropIn() { return dropIn; }, set dropIn(value) { dropIn = value; },
             get forestPage() { return forestPage; }, set forestPage(value) { forestPage = value; },

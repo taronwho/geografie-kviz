@@ -47,13 +47,12 @@
     };
     // K čemu věc je (okno věci v zásobě i potvrzení nákupu v Tržnici): popis z ITEMS.note, u léku podle čeho se nemoc pozná,
     // potřeba, kterou splní (s peříčkem navíc), věc jen pro některé druhy a kam jde ozdoba
-    // sp = druh tvora v hnízdě, odkud hráč přišel: nemoc má u tvorů bez peří a pod vodou jiný popis (Nest.illOf)
-    const purpose = (Nest, id, sp = '') => {
+    const purpose = (Nest, id) => {
         const item = Nest.ITEMS[id];
         if (!item) return '';
         const parts = [];
         if (item.note) parts.push(item.note);
-        const ill = item.cure && item.cure !== '*' ? Nest.illOf(item.cure, sp) : null;
+        const ill = item.cure && item.cure !== '*' ? Nest.ILLS[item.cure] : null;
         if (ill) parts.push(`${ill.name} poznáš takhle: ${ill.sign}`);
         if (item.need && Nest.NEEDS[item.need]) parts.push(`Splní potřebu ${Nest.NEEDS[item.need].label} (${Nest.NEEDS[item.need].action}).${item.bonus ? ' Za použití dostaneš peříčko navíc.' : ''}`);
         // Co jídlo posílí a co hračka učí, ať je doma kdokoli (výchova, oddíl 135)
@@ -75,7 +74,7 @@
         return '';
     };
     // Okno věci: { id, name, n, tier, text, fact (fakt od Mudrlanta, '' = není), price (v Tržnici, 0 = nekupuje se), action }. home = co je v hnízdě, odkud hráč přišel:
-    // { hatched, sp, tabs: id záložek pod scénou } nebo null (prázdné hnízdo). action = { kind, label, tab? } nebo null:
+    // { hatched, tabs: id záložek pod scénou } nebo null (prázdné hnízdo). action = { kind, label, tab? } nebo null:
     // boost (posilovač hned, jen ten, který se pro vejce či mládě hodí), tab (Použít: přepne na záložku pod scénou, kde věc je),
     // sit (hlídání), decor (výzdoba)
     const detail = (Nest, id, n = 0, home = null, today = '') => {
@@ -90,7 +89,7 @@
             action = { kind: 'tab', tab, label: 'Použít' };
         }
         const sold = Nest.MARKET_ITEMS.includes(id) && (!today || Nest.inSeason(id, today));
-        return { id, name: item.name, n, tier: TIER_LABEL[item.tier] || '', text: purpose(Nest, id, (home && home.sp) || ''), fact: item.fact || '', price: sold ? item.price : 0, action };
+        return { id, name: item.name, n, tier: TIER_LABEL[item.tier] || '', text: purpose(Nest, id), fact: item.fact || '', price: sold ? item.price : 0, action };
     };
 
     const create = (ctx) => {

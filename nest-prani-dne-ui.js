@@ -20,11 +20,6 @@
     const ART = { prochazka: 'icons/hnizdo/predmet-prochazka.webp', pohadka: 'icons/hnizdo/predmet-pohadka.webp', fotka: 'icons/hnizdo/ikona-fotak.webp' };
     const ICON = { jidlo: 'heart', hracka: 'heart', prochazka: 'footprints', pohadka: 'book-open', mazleni: 'heart', fotka: 'heart' };
     const STORY_TITLE = { prochazka: 'Procházka', pohadka: 'Pohádka' };
-    // Kdo dýchá pod vodou, má místo procházky výlet pod hladinou (obrázek mušle, záloha vlnky)
-    const VODA = { title: 'Výlet pod hladinou', tap: 'Klepni a vyražte spolu na výlet', art: 'icons/hnizdo/predmet-musle.webp', icon: 'waves' };
-    const isTrip = (p) => Boolean(p.voda) && p.kind === 'prochazka';
-    const artOf = (p) => (isTrip(p) ? VODA.art : ART[p.kind] || '');
-    const titleOf = (p) => (isTrip(p) ? VODA.title : (p.kind === 'pohadka' && p.story && p.story.title) || STORY_TITLE[p.kind]);
     // Co udělá klepnutí (pro čtečku)
     const TAP = {
         jidlo: 'Klepni a vyber jídlo', hracka: 'Klepni a vyber hračku', prochazka: 'Klepni a jděte ven', pohadka: 'Klepni a čti',
@@ -37,7 +32,7 @@
 
     // ----- Bublina -----
     const artHtml = (kind, src) => `<span class="hn-prani-art" aria-hidden="true">${src ? `<img src="${esc(src)}" alt="" draggable="false">` : `<i data-lucide="${ICON[kind] || 'heart'}"></i>`}</span>`;
-    const srcOf = (w, itemArt) => (w.item ? itemArt(w.item) : artOf(w));
+    const srcOf = (kind, item, itemArt) => (item ? itemArt(item) : ART[kind] || '');
     // Co stojí v bublině: přání, u věci, která mezitím došla, i vysvětlení (short = jen vysvětlení, když se obojí nevejde), a když už
     // dnes přání splnit nejde, jen vysvětlení
     const wordsOf = (w, short = false) => (w.status === 'over' ? [w.note] : w.status === 'missing' ? (short ? [w.note] : [w.text, w.note]) : [w.text]);
@@ -45,9 +40,9 @@
     const bubbleHtml = (w, name, { short = false, itemArt = () => '' } = {}) => {
         const [text, note] = wordsOf(w, short);
         const over = w.status === 'over';
-        const label = over ? `${name}: ${w.note} Klepnutím bublinu schováš` : `${name} si dnes přeje: ${w.text} ${w.note ? `${w.note} ` : ''}${isTrip(w) ? VODA.tap : TAP[w.kind]}`;
-        return `<button type="button" data-action="nest-prani-dne" data-prani-dne="${w.kind}"${isTrip(w) ? ' data-voda' : ''} data-status="${w.status}" aria-label="${esc(label)}" class="hn-prani${over ? ' hn-prani-over' : ''}">
-            ${artHtml(w.kind, over ? '' : srcOf(w, itemArt))}<span class="hn-prani-text" lang="cs">${esc(glue(text))}${note ? `<span class="hn-prani-note">${esc(glue(note))}</span>` : ''}</span>${over ? X_SVG : ''}</button>`;
+        const label = over ? `${name}: ${w.note} Klepnutím bublinu schováš` : `${name} si dnes přeje: ${w.text} ${w.note ? `${w.note} ` : ''}${TAP[w.kind]}`;
+        return `<button type="button" data-action="nest-prani-dne" data-prani-dne="${w.kind}" data-status="${w.status}" aria-label="${esc(label)}" class="hn-prani${over ? ' hn-prani-over' : ''}">
+            ${artHtml(w.kind, over ? '' : srcOf(w.kind, w.item, itemArt))}<span class="hn-prani-text" lang="cs">${esc(glue(text))}${note ? `<span class="hn-prani-note">${esc(glue(note))}</span>` : ''}</span>${over ? X_SVG : ''}</button>`;
     };
     // Poděkování: stejná bublina, nejde na ni klepnout (tvor pod prstem zůstává)
     const thanksHtml = (t, { feather = () => '' } = {}) => `<div role="status" data-prani-dne-thanks="${t.kind}" class="hn-prani hn-prani-diky">
@@ -80,8 +75,8 @@
 
     // ----- Okno s příběhem (procházka, pohádka) -----
     // p = prani ze splnPraniDne, h = { BTN, name, pic (obrázek tvora), feather }
-    const storyHtml = (p, h) => `<div data-prani-dne-story="${p.kind}"${isTrip(p) ? ' data-voda' : ''} class="flex flex-col items-center gap-3 short:gap-2.5">
-            <div class="flex items-end justify-center gap-2" aria-hidden="true">${h.pic}<span class="hn-prani-pic">${artHtml(p.kind, artOf(p))}</span></div>
+    const storyHtml = (p, h) => `<div data-prani-dne-story="${p.kind}" class="flex flex-col items-center gap-3 short:gap-2.5">
+            <div class="flex items-end justify-center gap-2" aria-hidden="true">${h.pic}<span class="hn-prani-pic">${artHtml(p.kind, ART[p.kind])}</span></div>
             <p data-prani-dne-text class="hn-ink w-full hyphens-auto text-[15px] font-semibold leading-[1.45]" lang="cs">${esc(glue(p.story ? p.story.text : ''))}</p>
             <div class="hn-panel flex w-full items-center gap-2.5 rounded-2xl px-3 py-2.5"><p class="hn-ink min-w-0 flex-1 text-[13.5px] font-semibold leading-snug"><b class="block text-[12px] font-black">${esc(h.name)}</b>${esc(glue(p.thanks))}</p>${p.feathers ? `<span data-prani-dne-feathers="${p.feathers}" class="hn-prani-plus"><span class="sr-only">Dostáváš peříčka: </span>+${p.feathers}${h.feather('h-5 w-5')}</span>` : ''}</div>
             <button type="button" data-close data-autofocus class="${h.BTN} w-full">Super</button>
@@ -226,8 +221,7 @@
             const box = pic.parentElement;
             const holder = pic.closest('[data-prani-dne], [data-prani-dne-story]');
             if (!box || !holder) return;
-            const icon = 'voda' in holder.dataset ? VODA.icon : ICON[holder.dataset.praniDne || holder.dataset.praniDneStory] || 'heart';
-            box.innerHTML = `<i data-lucide="${icon}"></i>`;
+            box.innerHTML = `<i data-lucide="${ICON[holder.dataset.praniDne || holder.dataset.praniDneStory] || 'heart'}"></i>`;
             deps.renderIcons(box);
         };
         // Vykreslí poděkování, nebo přání; fresh = s náběhem
@@ -314,7 +308,7 @@
             sound('nest');
             const p = result.prani;
             const c = result.state.c[p.id];
-            const overlay = dialog(titleOf(p), storyHtml(p, { BTN, feather, name: nameOf(result.state, p.id), pic: thumb(c, 'h-24 w-24 short:h-20 short:w-20', p.kind === 'pohadka' ? 'zavrene' : 'stastne') }));
+            const overlay = dialog((p.kind === 'pohadka' && p.story.title) || STORY_TITLE[p.kind], storyHtml(p, { BTN, feather, name: nameOf(result.state, p.id), pic: thumb(c, 'h-24 w-24 short:h-20 short:w-20', p.kind === 'pohadka' ? 'zavrene' : 'stastne') }));
             if (!overlay || !overlay.querySelector) return;
             deps.renderIcons(overlay);
             const pic = overlay.querySelector('.hn-prani-art img');
@@ -350,5 +344,5 @@
         const finish = () => { root.clearInterval(ticker); root.clearTimeout(retry); ticker = 0; thanks = null; after = []; drop(); if (watch) watch.disconnect(); };
         return { afterPaint, done, finish, holds, itemFor, photoTaken, tap, whenClear };
     };
-    return { ART, bubbleHtml, create, ICON, spot, storyHtml, STORY_TITLE, thanksHtml, titleOf, wordsOf };
+    return { ART, bubbleHtml, create, ICON, spot, storyHtml, STORY_TITLE, thanksHtml, wordsOf };
 });

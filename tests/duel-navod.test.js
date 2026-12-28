@@ -124,12 +124,7 @@ test('Návod: stránka o skupinách ukazuje všechny skupiny a koho loví', () =
     const rows = page('skupiny').art(info).split('<li>').slice(1).map(plain);
     const groups = Object.values(K.GROUPS);
     assert.equal(rows.length, groups.length);
-    // Nejdelší jméno je tu jinak seřazené, ať se vejde na dva řádky: stejná slova jako jinde ve hře
-    const short = 'Plazi, ryby a obojživelníci';
-    const words = (text) => text.replace(',', '').split(' ').sort().join(' ');
-    assert.equal(words(short), words(K.GROUPS.plaz.name));
-    const name = (g) => (g === K.GROUPS.plaz ? short : g.name);
-    groups.forEach((g, i) => assert.equal(rows[i], [name(g), ...g.prey.map(p => name(K.GROUPS[p]))].join(' ')));
+    groups.forEach((g, i) => assert.equal(rows[i], [g.name, ...g.prey.map(p => K.GROUPS[p].name)].join(' ')));
 });
 
 test('Návod: slovníček vysvětlí každou ikonu ze hry a každá věta končí tečkou', () => {
