@@ -1196,3 +1196,4 @@ Bazilika svatého Prokopa = Bazilika svatého Jiří
 Červen = Červenec
 Černínský palác v Praze = Valdštejnský palác v Praze
 Slezské zemské muzeum = Moravské zemské muzeum
+Traktor = Traktory
