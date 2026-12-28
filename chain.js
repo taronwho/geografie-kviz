@@ -1659,6 +1659,8 @@
         for (const country of [answer.name, ...(source.mask || [])].filter(name => COUNTRY_WORDS[name])) {
             for (const stem of COUNTRY_WORDS[country].slice(2)) text = text.replace(new RegExp(`(^|[^\\p{L}])${stem}\\p{L}*`, 'giu'), '$1[***]');
         }
+        // Jména obyvatel a jazyk téhož státu („slavný Rakušan“, jmena-obyvatel.js); jen úvod na obrazovce, výběr otázek ani možností to nemění
+        if (core.censorPeople) text = core.censorPeople(text, [answer.name, ...(source.mask || []), ...later].filter(name => COUNTRY_WORDS[name]), { place: true });
         text = core.mergeCensored(text);
         const choices = source.options.map((option, index) => ({ label: option.name, correct: index === source.answer }));
         const isGeneric = (word) => Boolean(core.isGenericWord && core.isGenericWord(word));

@@ -2,10 +2,10 @@
 // Používá ji aplikace (app.js) i testy (tests/).
 (function (root, factory) {
     const isNode = typeof module === 'object' && module.exports;
-    const core = factory(isNode ? require('./popis-citelnost.js') : root.MudrlantPopis);
+    const core = factory(isNode ? require('./popis-citelnost.js') : root.MudrlantPopis, isNode ? require('./jmena-obyvatel.js') : root.MudrlantObyvatele);
     if (isNode) module.exports = core;
     else root.MudrlantCore = core;
-})(typeof self !== 'undefined' ? self : this, (Popis) => {
+})(typeof self !== 'undefined' ? self : this, (Popis, Obyvatele) => {
     'use strict';
 
     const UNKNOWN_COUNTRY = 'Neznámá poloha';
@@ -509,6 +509,27 @@
     };
     const censorPlaces = (text, country) => placePatternsFor(country).reduce((res, pattern) => res.replace(pattern, '[***]'), text);
 
+    // --- Jména obyvatel, přídavná jména a jazyky místa (od PEOPLE_FROM; jmena-obyvatel.js) ---
+    // „Většinu obyvatel tvoří Rakušané“ prozradí Rakousko: jméno má jiný kmen, takže ho zakrytí názvu ani maskLeaks nenajde. Zakrývá se jen
+    // podle odpovědi (censorCountry, hideAnswer, factRevealsAnswer), nikdy podle nesprávných možností: censorName se nemění, ať „Češi“
+    // v popisu Rakouska zůstanou i vedle možnosti Česko. place = odpověď je místo (i pravidlo pro města: Brňan, Zlíňan); keepKeys = slova,
+    // která hráč vidí v zadání. Otázky dne před PEOPLE_FROM (composeRound legacyPeople) a výběr možností postaru (withLegacyMasking) jako dřív.
+    const PEOPLE_FROM = Obyvatele ? Obyvatele.FROM : '9999-12-31';
+    let legacyPeople = false;
+    const withLegacyPeople = (legacy, run) => {
+        if (!legacy || legacyPeople) return run();
+        legacyPeople = true;
+        try { return run(); } finally { legacyPeople = false; }
+    };
+    let people = null;
+    const censorPeople = (text, names, { place = false, keepKeys = null } = {}) => {
+        if (!text || !Obyvatele || legacyPeople || legacyMasking) return text;
+        if (!people) people = Obyvatele.create({ demonyms: DEMONYMS });
+        const hide = (word) => (keepKeys && keepKeys.has(foldKeys(word)[0]) ? word : '[***]');
+        const masked = people.patternsFor(names.map(name => stripBrackets(String(name || ''))), { place }).reduce((result, pattern) => result.replace(pattern, hide), String(text));
+        return masked === text ? text : mergeCensored(masked);
+    };
+
     // places = false: jen název státu a obecné vzory, bez míst uvnitř státu (zemepis.js: prozradí stát už název položky?)
     const censorCountry = (text, country, aliases = [], { places = true } = {}) => {
         let res = stripBrackets(text).replace(/\s{2,}/g, ' ');
@@ -520,7 +541,8 @@
             .replace(REGION_ADJECTIVE_PATTERN, '[***]');
 
         if (!isKnownCountry(country)) return mergeCensored(res);
-        const own = censorWords(res, [country, ...aliases].join(', '));
+        const named = censorWords(res, [country, ...aliases].join(', '));
+        const own = places ? censorPeople(named, [country, ...aliases], { place: true }) : named;
         return mergeCensored(places && !legacyPlaces && !legacyMasking ? censorPlaces(own, country) : own);
     };
 
@@ -2211,6 +2233,10 @@
         const others = byId ? (question.choices || []).filter(choice => !choice.correct).map(choice => byId.get(choice.id)).filter(Boolean) : [];
         return others.every(other => other.ty === type) ? words.map(word => word.toLocaleLowerCase('cs')) : [];
     };
+    // Odpovědí je místo: název v Zeměpisu a Vlajkách, jinde otázka na stát, zemi nebo pořadatele
+    const PLACE_TOPICS = new Set(['zemepis', 'vlajky']);
+    const PLACE_QUESTIONS = new Set(['location', 'land', 'host', 'origin', 'region']);
+    const isPlaceAnswer = (question, ctx) => (question.type === 'name' ? PLACE_TOPICS.has(ctx.topic.id) : PLACE_QUESTIONS.has(question.type));
     const hideAnswer = (text, question, item, ctx, { keep = [], lead = false, aliases = [], type = item.ty, loose = false } = {}) => {
         if (!text) return '';
         const shown = protectShownName(text, question.showName ? item.n : '');
@@ -2229,7 +2255,8 @@
         const keepWords = [question.title, question.showName ? item.n : '', item.ty, ...(ctx.topic.keepWords ? ctx.topic.keepWords(question.type, item, ctx) : []), ...keep];
         // Název jen z obecných slov a slov oboru (Chemická syntéza) zakrylo celé zakrytí názvu; po slovech (chemie, chemik) ne
         const leakNames = names.filter(name => !onlyGenericWords(name, extra));
-        const masked = maskLeaks(censored, leakNames, { isGeneric: (word) => isGeneric(word) || isFieldWord(word), keep: keepWords, runs: names.some(isPersonName) });
+        const leaks = maskLeaks(censored, leakNames, { isGeneric: (word) => isGeneric(word) || isFieldWord(word), keep: keepWords, runs: names.some(isPersonName) });
+        const masked = censorPeople(leaks, names, { place: isPlaceAnswer(question, ctx), keepKeys: wordKeySet(keepWords) });
         const sealed = sealStructure(mergeCensored(swallowAliases(named ? hideNicknameRuns(masked) : masked)), question);
         // Pojistka: obecná podstatná jména druhu (stadion, liga) zůstanou, přívlastek názvu (japonský u Velekraba japonského) ne
         const isType = (word) => GENERIC_NAME_WORDS.has(word.toLocaleLowerCase('cs')) || (isGeneric(word) && !/[ýáéí]$/u.test(word));
@@ -2440,7 +2467,9 @@
     const factRevealsAnswer = (fact, names, { isGeneric = () => false, rootNames = '' } = {}) => {
         const value = String(fact.value);
         return names.length > 0 && (findLeaks(value, names, { isGeneric }).length > 0 || censorName(value, names.join(', ')).includes('[***]')
-            || (Boolean(rootNames) && sharesWordRoot(value, rootNames)) || spellsAcronym(value, names));
+            || (Boolean(rootNames) && sharesWordRoot(value, rootNames)) || spellsAcronym(value, names)
+            // Úřední jazyk: němčina u Německa (od PEOPLE_FROM; finštinu u Finska najde už zakrytí názvu)
+            || censorPeople(value, names) !== value);
     };
 
     // --- Položky témat: místa, osobnosti, druhy, prvky… (formát data/<téma>.json) ---
@@ -4902,7 +4931,9 @@
     };
     // Zkrácený tvar slova odpovědi se zakrývá od SHORT_FORM_FROM (isShortForm); otázky dne před ním (legacyShort: denní módy podle dne
     // otázky, výzvy a turnaj podle dneška) se sestaví celé jako dřív: text, nápovědy i výběr možností
-    const composeRound = (options) => withLegacyShortForms(Boolean(options && options.legacyShort), () => composeRoundNow(options));
+    // Jména obyvatel (Rakušané u Rakouska) od PEOPLE_FROM, dny před ním (legacyPeople) také celé jako dřív; people = otázka je zakrývá (retextRound)
+    const composeRound = (options) => withLegacyPeople(Boolean(options && options.legacyPeople), () => withLegacyShortForms(Boolean(options && options.legacyShort),
+        () => ({ ...composeRoundNow(options), people: !(options && options.legacyPeople) })));
 
     // Jak slabou oporu sestavená otázka má (app.js: výměna kvůli chudému popisu nechá tu s nižším číslem; data = createRoundData):
     // 0 = popis stačí, 1 = chudý popis s fakty nebo rozlišujícím údajem ukázanými hned, 2 = bez opory, doplněná dalšími větami, fotkou
@@ -4917,7 +4948,9 @@
     // loose = otázka od SCANT_TEXT_FROM (composeRound looseText): nečitelný úvod se zkusí znovu se zakrytím přívlastku nesprávné možnosti
     // jen ve spojení celé možnosti (hideOtherChoices loose)
     // calmer = otázka od STARS_FROM (composeRound calmText): popis s mnoha zakrytými místy se poskládá z jiných vět (calmerTexts)
-    const retextRound = ({ item, ctx, question, fetched, rich = true, loose = false, calmer = false }) => {
+    // people = otázka od PEOPLE_FROM (composeRound people): zakryjí se i jména obyvatel odpovědi (censorPeople)
+    const retextRound = ({ people: hidePeople = true, ...options }) => withLegacyPeople(!hidePeople, () => retextRoundNow(options));
+    const retextRoundNow = ({ item, ctx, question, fetched, rich = true, loose = false, calmer = false }) => {
         const { topic } = ctx;
         const named = question.type === 'name' && !question.showName && !question.match;
         let texts = buildQuestionTexts(item, ctx, question, fetched, { special: question.type !== 'name', rich });
@@ -4955,7 +4988,7 @@
         getDayKey, pragueDayKey, itemsAsOf, dailyPick, hashText, fuzzyTwins, shiftDayKey, formatDayKey, createSeededRandom, pickRandom, pickWeighted, shuffle,
         ELEMENT_FAMILIES, elementFamily, periodicPosition,
         maskLeaks, findLeaks, answerTokens, foldKeys, isPersonName, genericWordsOf, isGenericWord, specificWords, absorbGenericWords, hideNicknames, CHOICE_MARK, hideOtherChoices,
-        censorForItem, censorItemName, isFieldWord, MASK_RULES_FROM, withLegacyMasking, SHORT_FORM_FROM, withLegacyShortForms, isShortForm, tooManyMasks, MAX_DESCRIPTION_MASKS, MAX_READABLE_MASK_SHARE, answerNamesOf, answerNamesFor, hideAnswer, leadSubject, AGREEMENT_FROM, NOUN_AGREEMENT_FROM, agreementClass, agreementTells, nominalClass, nominalCopula, copulaTells, neutralizeAgreement, leadAliases, aliasWords, sealAnswerWords, answerWordsLeft, leakFreeText, hideAnswerCompounds, OUT_OF_CONTEXT, buildQuestionTexts, factRevealsAnswer, GENERIC_NAME_WORDS,
+        censorForItem, censorItemName, isFieldWord, MASK_RULES_FROM, withLegacyMasking, SHORT_FORM_FROM, withLegacyShortForms, isShortForm, PEOPLE_FROM, withLegacyPeople, censorPeople, tooManyMasks, MAX_DESCRIPTION_MASKS, MAX_READABLE_MASK_SHARE, answerNamesOf, answerNamesFor, hideAnswer, leadSubject, AGREEMENT_FROM, NOUN_AGREEMENT_FROM, agreementClass, agreementTells, nominalClass, nominalCopula, copulaTells, neutralizeAgreement, leadAliases, aliasWords, sealAnswerWords, answerWordsLeft, leakFreeText, hideAnswerCompounds, OUT_OF_CONTEXT, buildQuestionTexts, factRevealsAnswer, GENERIC_NAME_WORDS,
         JOINING_WORDS, distinctiveTokens, structureLeaks, sealStructure, contentWords, newWords, addsInformation, commonChoiceText,
         choicePoints, choicesView, fitMapToChoices, FIT_SHARE, WORLD_MIN_SPAN, buildHints, planRound, MIN_DESCRIPTION_WORDS, MIN_EXCERPT_WORDS,
         composeRound, retextRound, roundWeakness, RICH_TEXT_FROM, BARE_TEXT_FROM, SUPPORT_FROM, SCANT_TEXT_FROM, STARS_FROM, PLACES_FROM, calmerTexts, isScantText, isBareText, rankLeadFacts, swapSimilar, clueFactsOf, contradicts, identifyAnswer, clueFor, pickClue, clueCandidates, uniqueChoices, uniqueInfo, needsUniqueness, wrongItemsOf, isSpecificText, parseClueFact,

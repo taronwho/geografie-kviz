@@ -81,6 +81,20 @@ test('vlastní karta: styl, jméno a barva z Hnízda, podpis se změní jen s ka
     assert.ok(Cards.STYLE_IDS.includes(Alba.signOf(state, { id: state.c.t1.sp, src: 'tvor', ref: 't1' }, P.DAY).split('.')[0]));
 });
 
+test('karta soupeře proti člověku: jeho styl, barva a jméno, vlastní klíč v zásobě a nic z jeho Hnízda (98.14)', () => {
+    const id = K.SPECIES_IDS.find(sp => Nest.colorsFor(sp).includes('zlata'));
+    // Tak přijde ze serveru: bez odkazu do Hnízda (duel-server.js foeCard)
+    const foe = { id, src: 'tvor', name: 'Pan Jahoda', phase: 5, look: `${id}~zlata`, alb: 'zlato.abc' };
+    const d = Alba.dataOf(foe);
+    assert.deepEqual([d.sp, d.name, d.color.id, d.look, Alba.styleOf(foe)], [id, 'Pan Jahoda', 'zlata', `${id}~zlata`, 'zlato']);
+    assert.equal(Alba.keyOf(foe), `${id}|zlato.abc|soupere`);
+    assert.equal(Alba.keyOf({ ...foe, ref: 't0' }), `${id}|zlato.abc`, 'na telefonu se dvěma účty nepřepíše úplnou kartu majitele');
+    // Karta ze Sbírky vlastní jméno nemá, mládě je v podobě své fáze a barvu ještě neprozradí
+    assert.equal(Alba.dataOf({ ...foe, src: 'sbirka', name: 'Cokoli' }).name, Nest.SPECIES[id].short);
+    const young = Alba.dataOf({ id, src: 'tvor', name: 'Malý', phase: 3, alb: 'les.abc' });
+    assert.deepEqual([young.phase, young.adult, young.name], [3, false, 'Malý']);
+});
+
 test('půjčené a robotí karty: Základní styl podle skupiny, jedna podoba druhu', () => {
     assert.deepEqual(Object.keys(Alba.BASE).sort(), [...K.GROUP_IDS].sort());
     const basic = Object.values(Alba.BASE);

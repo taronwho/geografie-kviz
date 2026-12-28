@@ -116,7 +116,7 @@ test('Dobývání (fixed) beze změny', () => {
 test('app.js: příznak looseText v datech otázky a retextRound s ním', () => {
     const source = readSource('app.js');
     assert.match(source, /\.\.\.\(composed\.looseText \? \{ looseText: true \} : \{\}\)/);
-    assert.match(source, /retextRound\(\{ item, ctx, question: data\.question, fetched, loose: Boolean\(data\.looseText\), calmer: Boolean\(data\.calmText\) \}\)/);
+    assert.match(source, /retextRound\(\{ item, ctx, question: data\.question, fetched, loose: Boolean\(data\.looseText\), calmer: Boolean\(data\.calmText\), people: Boolean\(data\.peopleText\) \}\)/);
 });
 
 test('napříč tématy (vzorek úvodů): skoro prázdný popis dostane čitelný úvod bez odpovědi; složeniny s kmenem odpovědi jen výjimečně', () => {
