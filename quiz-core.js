@@ -1055,7 +1055,8 @@
     const SAME_WORDS = [['dalekohled', 'teleskop'], ['jev', 'efekt'], ['nemoc', 'choroba'], ['letadlo', 'letoun'], ['vrtulnik', 'helikoptera'], ['automobil', 'auto']];
     const COMMON_NAMES = {
         'hubbleuv vesmirny dalekohled': ['Hubble', 'HST'],
-        'vesmirny dalekohled jamese webba': ['Webbův dalekohled', 'Webbův vesmírný dalekohled', 'James Webb', 'JWST', 'Webb']
+        'vesmirny dalekohled jamese webba': ['Webbův dalekohled', 'Webbův vesmírný dalekohled', 'James Webb', 'JWST', 'Webb'],
+        'extraliga ledniho hokeje': ['Hokejová extraliga', 'Česká hokejová extraliga', 'Tipsport extraliga', 'Extraliga hokeje']
     };
     const commonNameForms = (answer, item = null) => {
         if (item && item.ty && NAMED_TYPES.test(String(item.ty).toLocaleLowerCase('cs'))) return [];
@@ -4958,7 +4959,7 @@
         JOINING_WORDS, distinctiveTokens, structureLeaks, sealStructure, contentWords, newWords, addsInformation, commonChoiceText,
         choicePoints, choicesView, fitMapToChoices, FIT_SHARE, WORLD_MIN_SPAN, buildHints, planRound, MIN_DESCRIPTION_WORDS, MIN_EXCERPT_WORDS,
         composeRound, retextRound, roundWeakness, RICH_TEXT_FROM, BARE_TEXT_FROM, SUPPORT_FROM, SCANT_TEXT_FROM, STARS_FROM, PLACES_FROM, calmerTexts, isScantText, isBareText, rankLeadFacts, swapSimilar, clueFactsOf, contradicts, identifyAnswer, clueFor, pickClue, clueCandidates, uniqueChoices, uniqueInfo, needsUniqueness, wrongItemsOf, isSpecificText, parseClueFact,
-        setCountries, landOf, landsOf, landFromDescription, cultureDistance, CULTURE_GROUPS, cultureScore, cultureLandsFor, getWordStems, censorName, mergeCensored, swallowAliases, censorCountry, isKnownCountry, processWikiText, stripFactSentences, takeLeadFacts, normalizeAnswer, levenshtein, isAnswerMatch, isPartialAnswer, isNearMiss, registerNames, isSymbolMatch, isCenturyMatch, isFormulaMatch, formulaCounts, checkAnswer,
+        setCountries, landOf, landsOf, landFromDescription, cultureDistance, CULTURE_GROUPS, cultureScore, cultureLandsFor, getWordStems, censorName, mergeCensored, swallowAliases, censorCountry, isKnownCountry, processWikiText, stripFactSentences, takeLeadFacts, normalizeAnswer, levenshtein, isAnswerMatch, isPartialAnswer, isNearMiss, isKindWord, DEMONYMS, registerNames, isSymbolMatch, isCenturyMatch, isFormulaMatch, formulaCounts, checkAnswer,
         shortAnswerForms, headlessForms, looseAnswerForms, textAnswerAliases, answerWordKey, prepareAnswerScope,
         inCollection, filterItems, levelOf, tierLevel, pickItem, sortItems, getCountryNames, getContinent, continentAt, getCountryAliases,
         distanceKm, nearness, STATE_STEPS, sharesGroup, eraNearness, personSimilarity, rankBySimilarity, takeDistinct, isNamePart, nameStems, sameNameStem,

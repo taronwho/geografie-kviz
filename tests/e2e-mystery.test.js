@@ -228,6 +228,16 @@ test('Tajemná otázka dne v prohlížeči', { skip: !chromium && 'Playwright ne
         await tab.waitForFunction(() => /velmi blízko/.test((document.querySelector('[data-mystery-notice]') || {}).textContent || ''));
         assert.equal((await store(tab)).days[TODAY].tips.length, 0);
         assert.equal((await store(tab)).days[TODAY].near, 1);
+        // Blízký tip nestojí pokus, ani když jich je víc než dřívější strop dvou za den; hláška je jantarová, ne červená
+        for (const [text, near] of [['Borščík', 2], ['Boršček', 3], ['Boršček', 4]]) {
+            await typeTip(tab, text);
+            await tab.waitForFunction(([day, near]) => JSON.parse(localStorage.getItem('mudrlant.mystery')).days[day].near === near, [TODAY, near]);
+        }
+        assert.equal((await store(tab)).days[TODAY].tips.length, 0);
+        assert.match(await tab.getAttribute('[data-mystery-notice]', 'class'), /amber/);
+        assert.match(await compact(tab, '#mystery-form label'), /3 tipy na celý den/);
+        await audit(tab, 'hláška blízko (360×640)');
+        await shot(tab, 'blizko-360x640');
         // Špatný tip a ten samý ještě jednou (nepočítá se)
         await typeTip(tab, 'Atlantida');
         await tab.waitForSelector('[data-mystery-notice]');

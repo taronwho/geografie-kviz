@@ -7,7 +7,7 @@
         SATELLITE_TILES,
         escapeHtml, plural, isRealPhoto, commonsPhotoUrl, commonsFileUrl, displayName, formatPoints, getDayKey, formatDayKey, createSeededRandom, pickRandom, itemsAsOf, dailyPick: pickDailyItem,
         censorName, hideAnswer, buildQuestionTexts, OUT_OF_CONTEXT,
-        processWikiText, checkAnswer, isNearMiss, isPartialAnswer, normalizeAnswer, filterItems, levelOf, pickItem, sortItems,
+        processWikiText, checkAnswer, normalizeAnswer, filterItems, levelOf, pickItem, sortItems,
         buildItemChoices, replaceConflicts, choiceConflict, cultureLandsFor, findAnswerItem, setCountries, updateMistakes, nameAnswers, pointsFor,
         computeStreak, buildShareText, getTileLayout, shuffle,
         LEVEL_XP, xpForLevel, MAX_LEVEL, LEVEL_TITLES, titleOwlTier,
@@ -14329,6 +14329,8 @@
     });
     // Pořadí dne v Tajemné otázce (mystery-poradi.js): okno Všichni / Přátelé z výsledku
     const MysteryPoradi = window.MudrlantMysteryPoradi;
+    // Posouzení napsaného tipu nad rámec názvu: klub podle města, příbuzné slovo, „jsi blízko“ (docs/sovicka/156-psany-tip.md)
+    const PsanyTip = window.MudrlantPsanyTip || null;
     const mysteryRankCtl = Mystery && MysteryPoradi && Social ? MysteryPoradi.createController({
         social: Social, getView: () => mysteryView, showDialog: (...args) => showDialog(...args), renderIcons, avatarHtml, meRow: () => quizHelpers().meRow
     }) : null;
@@ -14412,7 +14414,7 @@
             clues, entry, name: entry.name || data.name, info: same ? { topic: data.topic, id: data.id } : { topic: entry.topic, id: entry.q },
             canGuess: playing ? !done : !view.past && (status === 'new' || status === 'open'), finished: view.past || status === 'solved' || done,
             guest: !mysteryRanked(), canLogin: Boolean(Auth && Auth.isConfigured() && Social) && !signedUser(),
-            stats: view.stats, friends: view.friends, notice: view.notice, statsOld: !Mystery.statsOpen(view.day, mysteryToday()),
+            stats: view.stats, friends: view.friends, notice: view.notice, noticeClose: view.noticeClose, statsOld: !Mystery.statsOpen(view.day, mysteryToday()),
             xp: playing ? archive.xp : entry.xp && !view.past ? { total: entry.xp, parts: [{ label: 'za Tajemnou otázku dne', xp: entry.xp }] } : null,
             xpNote: playing ? archive.note : '',
             archive: archive ? { play: playing } : null, settled: Boolean(archive && archive.painted),
@@ -14515,11 +14517,11 @@
     };
     // Posouzení tipu: psaný (stejné porovnání jako psaná odpověď: diakritika, překlepy, přijímané názvy) nebo výběr z možností v poslední
     // nápovědě (jen když je vidět, shown = počet odkrytých nápověd). Vrátí { label, correct, near } (near = skoro správně, tip se nepočítá),
-    // nebo null (není co posoudit). nearUsed = kolikrát už dnes (v archivu v tomto kole) zaznělo „velmi blízko“
-    const judgeMysteryTip = (data, { text = '', choice = null, shown, nearUsed = 0 }) => {
+    // nebo null (není co posoudit). near = '' | 'preklep' | 'cast' | 'blizko' (psany-tip.js isClose)
+    const judgeMysteryTip = (data, { text = '', choice = null, shown }) => {
         if (choice !== null) {
             const option = shown >= Mystery.CLUES ? data.question.choices[choice] : null;
-            return option ? { label: option.label, correct: Boolean(option.correct), near: false } : null;
+            return option ? { label: option.label, correct: Boolean(option.correct), near: '' } : null;
         }
         if (!text) return null;
         // Přesně název jiné položky tématu (Slovinsko u Slovenska) není překlep, ale jiná odpověď
@@ -14532,16 +14534,15 @@
             const exactlyOwn = data.question.accepted.some(accepted => normalizeAnswer(accepted) === normalizeAnswer(text));
             if (other && !exactlyOwn && normalizeAnswer(other.n) === normalizeAnswer(text)) correct = false;
         }
-        // Skoro správně („Sfinga“ u Sfinx): tip se nepočítá a hra upozorní na chybu (nejvýš Mystery.NEAR_MISSES× za den).
-        // Přesně název jiné položky (Slovinsko u Slovenska) je jiná odpověď a upozornění nedostane.
+        // Přesně název jiné položky (Slovinsko u Slovenska) je jiná odpověď a upozornění „blízko“ nedostane
         const otherExact = !correct && item && (() => { const otherId = findAnswerItem(text, item, ctx.items); const other = otherId && ctx.byId.get(otherId); return Boolean(other && normalizeAnswer(other.n) === normalizeAnswer(text)); })();
-        const mayNear = !correct && !otherExact && nearUsed < Mystery.NEAR_MISSES;
-        const near = mayNear && isNearMiss(text, data.question);
-        // Jen část názvu („Hubbleův“): také blízko, hra řekne, že název není celý
-        const partial = mayNear && !near && isPartialAnswer(text, data.question);
-        return { label: text, correct, near: near || partial, partial };
+        // Klub stačí poznat podle města nebo přezdívky (psany-tip.js)
+        if (!correct && !otherExact && PsanyTip && data.question.type === 'name' && item) correct = PsanyTip.clubMatch(text, item, ctx.items);
+        // Blízko (překlep navíc, část názvu, jinak složený název): tip nestojí pokus, kolikrát to hráč zkusí, je jedno
+        const near = !correct && !otherExact && PsanyTip ? PsanyTip.isClose(text, data.question, item) : '';
+        return { label: text, correct, near };
     };
-    const mysteryNearNotice = (text, partial = false) => (partial ? `„${text}“ je blízko, ale není to celý název. Tenhle tip se nepočítá.` : `„${text}“ je velmi blízko, ale něco tam nesedí. Zkontroluj pravopis – tenhle tip se nepočítá.`);
+    const mysteryNotice = (view, text, close = false) => { view.notice = text; view.noticeClose = close; };
     const mysteryRepeatNotice = (label) => `„${label}“ už jsi zkoušel(a). Zkus něco jiného.`;
     const mysteryWrongNotice = (label, left, over) => `„${label}“ to není. ${left ? (left === 1 ? 'Zbývá poslední tip.' : `${Mystery.leftWord(left).replace(/^z/, 'Z')}.`) : over}`;
     // Dnešní tip, který hra dřív odmítla a teď ho uzná (nová verze zná víc názvů): platí jako správný od té chvíle, kdy ho hráč napsal.
@@ -14551,7 +14552,7 @@
         const data = state.rounds[day];
         const entry = state.days[day];
         if (!data || !entry || entry.solved || day !== mysteryToday()) return false;
-        const idx = entry.tips.findIndex(tip => tip.text && !tip.correct && (judgeMysteryTip(data, { text: tip.text, shown: tip.clues, nearUsed: Mystery.NEAR_MISSES }) || {}).correct);
+        const idx = entry.tips.findIndex(tip => tip.text && !tip.correct && (judgeMysteryTip(data, { text: tip.text, shown: tip.clues }) || {}).correct);
         if (idx < 0) return false;
         const tips = entry.tips.slice(0, idx + 1);
         tips[idx] = { ...tips[idx], correct: true };
@@ -14585,19 +14586,19 @@
         if (view.day !== mysteryToday()) { showToast('Tahle tajemná otázka už skončila. Dnes je nová.'); openMystery(); return; }
         const now = Date.now();
         const shown = Mystery.cluesAt(now);
-        const judged = judgeMysteryTip(data, { text, choice, shown, nearUsed: entry.near || 0 });
+        const judged = judgeMysteryTip(data, { text, choice, shown });
         if (!judged) return;
         const { label, correct } = judged;
         if (judged.near) {
             state.days[view.day] = { ...entry, near: (entry.near || 0) + 1 };
             saveMystery(state);
-            view.notice = mysteryNearNotice(text, judged.partial);
+            mysteryNotice(view, PsanyTip.closeNotice(text, judged.near), true);
             renderMystery();
             return;
         }
         // Stejný špatný tip podruhé se nepočítá
         if (!correct && entry.tips.some(tip => normalizeAnswer(tip.text) === normalizeAnswer(label))) {
-            view.notice = mysteryRepeatNotice(label);
+            mysteryNotice(view, mysteryRepeatNotice(label));
             renderMystery();
             return;
         }
@@ -14605,7 +14606,7 @@
         saveMystery(state);
         const after = state.days[view.day];
         const left = Mystery.tipsLeft(after);
-        view.notice = correct ? '' : mysteryWrongNotice(label, left, 'Tipy na dnešek došly, odpověď se dozvíš zítra.');
+        mysteryNotice(view, correct ? '' : mysteryWrongNotice(label, left, 'Tipy na dnešek došly, odpověď se dozvíš zítra.'));
         if (Sound) Sound.play(correct ? 'correct' : 'wrong');
         if (!correct && Sound) Sound.vibrate('wrong');
         if (correct) awardMysteryXp(view.day);
@@ -14669,14 +14670,14 @@
         const view = mysteryView;
         const play = view.archive;
         if (!play.play || !play.data || Mystery.archiveDone(play)) return;
-        const judged = judgeMysteryTip(play.data, { text, choice, shown: play.shown, nearUsed: play.near });
+        const judged = judgeMysteryTip(play.data, { text, choice, shown: play.shown });
         if (!judged) return;
         const { label, correct } = judged;
-        if (judged.near) { play.near += 1; view.notice = mysteryNearNotice(text, judged.partial); renderMystery(); return; }
-        if (!correct && play.entry.tips.some(tip => normalizeAnswer(tip.text) === normalizeAnswer(label))) { view.notice = mysteryRepeatNotice(label); renderMystery(); return; }
+        if (judged.near) { play.near += 1; mysteryNotice(view, PsanyTip.closeNotice(text, judged.near), true); renderMystery(); return; }
+        if (!correct && play.entry.tips.some(tip => normalizeAnswer(tip.text) === normalizeAnswer(label))) { mysteryNotice(view, mysteryRepeatNotice(label)); renderMystery(); return; }
         Object.assign(play, Mystery.archiveTip(play, { text: label, correct, at: Date.now() }));
         const left = Mystery.tipsLeft(play.entry);
-        view.notice = correct ? '' : mysteryWrongNotice(label, left, 'Tipy došly, odpověď je nahoře.');
+        mysteryNotice(view, correct ? '' : mysteryWrongNotice(label, left, 'Tipy došly, odpověď je nahoře.'));
         if (Sound) Sound.play(correct ? 'correct' : 'wrong');
         if (!correct && Sound) Sound.vibrate('wrong');
         const over = Mystery.archiveDone(play);
@@ -15414,6 +15415,9 @@
             const other = ref && loadedTopics.get(ref.topic) && loadedTopics.get(ref.topic).byId.get(ref.id);
             const exactlyOwn = (data.question.accepted || []).some(accepted => normalizeAnswer(accepted) === normalizeAnswer(answer));
             if (other && !exactlyOwn && normalizeAnswer(other.n) === normalizeAnswer(answer)) correct = false;
+        } else if (item && PsanyTip) {
+            // Klub podle města nebo přezdívky (Třinec), atlet u atletiky, Škoda u Škoda Transportation (psany-tip.js)
+            correct = data.question.type === 'name' ? PsanyTip.clubMatch(answer, item, ctx.items) : PsanyTip.kindMatch(answer, data.question, item, ctx.items);
         }
         return correct;
     };
