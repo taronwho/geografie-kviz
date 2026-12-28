@@ -85,8 +85,7 @@ test('záložka Duel s výchovou: mládě vidí, co se rozhoduje, dospělý co m
     assert.doesNotMatch(young, /Talent|★|Pouto/);
     // Dospělý z doby před výchovou: síla druhu, co platí teď, a tlačítko volby. Na Burze bez tlačítka
     const waits = tab(S, 'sova');
-    assert.match(plain(waits), /Co umí celý druh .*Co má z druhu a z výchovy Druh Kalous: útok \d+ a výdrž \d+ Posílená výdrž: o 1 vyšší.* Schopnost \S+: .*Vyrostl dřív, než výchova začala, proto mu posílení i schopnost jednou vybereš\. U ostatních rozhoduje jídlo a hraní\. Vybrat/);
-    assert.match(plain(tab(S, 'sova', { masc: false })), /Vyrostla dřív, než výchova začala, proto jí posílení i schopnost jednou vybereš\./);
+    assert.match(plain(waits), /Co umí celý druh .*Co má z druhu a z výchovy Druh Kalous: útok \d+ a výdrž \d+ Posílená výdrž: o 1 vyšší.* Schopnost \S+: .*Obojí můžeš jednou změnit, pak už to zůstane\. Vybrat/);
     assert.match(waits, /data-vychova-choose/);
     assert.doesNotMatch(tab(S, 'sova', { ro: true }), /data-vychova-choose/);
     const done = Nest.chooseVychova(S, 'sova', { t: 'a', s: 'r' }).state;

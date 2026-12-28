@@ -70,13 +70,9 @@
         if (error) return '';
         const lost = events.filter(e => e.type === 'fatigue' && e.side === ME).reduce((n, e) => n + e.n, 0);
         if (lost) return `V balíčku nemáš dost karet, tvůj hrdina ztratí ${Texty.vydrze(lost)}.`;
-        // Naučená schopnost (oddíl 136), která by po správné odpovědi neudělala to hlavní: Lov nemá cíl (na poli soupeře není žádný tvor,
-        // nebo jen skrytí), Pomoc, Uspávání a Léčení by přidaly jen výdrž tvorovi samotnému
-        if (kind === 'tvor' && state.p[ME].correct && Duel.skillOf(card) && !Duel.swapOf(card)) {
-            const done = events.find(e => e.why === `umi-${card.sk}`);
-            if (!done) return `${Texty.skillDone(card.sk, card.id, false).name} teď nemá na koho zapůsobit.`;
-            if (done.type === 'buff' && done.u === done.by) { const x = Texty.skillDone(card.sk, card.id, false, true); return `${x.name}: ${x.text}.`; }
-        }
+        // Naučená schopnost (oddíl 136), která po správné odpovědi nemá cíl: na poli soupeře není žádný tvor, nebo jen skrytí a spící
+        const learned = kind === 'tvor' && state.p[ME].correct && Duel.skillOf(card) && !Duel.swapOf(card) && !events.some(e => e.why === `umi-${card.sk}`) ? Texty.skillDone(card.sk, card.id, false) : null;
+        if (learned) return `${learned.name} teď nemá na koho zapůsobit.`;
         if (events.some(e => !IDLE.includes(e.type)) || events.filter(e => e.type === 'summon').length > 1) return '';
         if (kind === 'pomucka') return 'Karta by teď nic nezměnila.';
         return kind === 'tvor' && Duel.rules.abOf({ id: card.id }).play ? 'Účinek po zahrání teď nemá na koho zapůsobit.' : '';

@@ -115,13 +115,5 @@ const learn = async (tab) => {
     await go(tab, 'hrat');
     await tab.click('[data-action="open-learn"]');
 };
-// Tržnice › Zboží: otevře kategorii a doposune seznam k věci id (seznam se posouvá, oddíl 138); vrací její selektor
-const marketItem = async (tab, cat, id) => {
-    await tab.click(`[data-action="nest-market-cat"][data-cat="${cat}"]`);
-    await tab.waitForSelector(`[data-market-cat="${cat}"]`);
-    const sel = `[data-market-cat="${cat}"] [data-item="${id}"]`;
-    await tab.locator(sel).scrollIntoViewIfNeeded();
-    return sel;
-};
 
-module.exports = { waitForHome, currentTab, go, challenges, tournaments, action, settings, settingsFromJa, dnesGame, dnesSheetTile, daily, dailySheet, topic, mix, learn, marketItem };
+module.exports = { waitForHome, currentTab, go, challenges, tournaments, action, settings, settingsFromJa, dnesGame, dnesSheetTile, daily, dailySheet, topic, mix, learn };

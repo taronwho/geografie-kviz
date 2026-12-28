@@ -18,8 +18,7 @@ const plain = (html) => html.replace(/<[^>]+>/g, ' ').replace(/\u00a0/g, ' ').re
 // Slovo „tělo“ hráč nikde neuvidí (přání uživatele 27. 12. 2026): píše se rovnou útok a výdrž
 const BODY_WORD = /(?<!\p{L})těl(o|a|u|em|e|esn\p{L}*)(?!\p{L})/iu;
 const clean = (html, label) => { assert.doesNotMatch(html, / style=|…|\.\.\.|undefined|null|NaN/, label); assert.doesNotMatch(html, BODY_WORD, label); };
-const SKILLS = ['r', 'l', 's', 'p', 'b', 'c'];
-const KEYS = ['a', 'h', ...SKILLS];
+const KEYS = ['a', 'h', 'r', 'l', 's', 'p'];
 const viewOf = (over) => { const s = stateOf({ t1: one(over) }); return Nest.vychovaOf(s.c.t1, 't1'); };
 
 test('štítek: ikona i slovo, stejný klíč má všude stejnou barvu a obrázek, v tmavém režimu taky', () => {
@@ -61,8 +60,8 @@ test('profil rostoucího tvora: posuvník, dny, co vede, rada a z čeho se schop
     assert.match(words, /Podle toho, co bude jíst víc dní, bude v Karetním duelu o 1 vyšší útok, nebo výdrž\. Zatím vede útok ?, kartě se víc hodí výdrž ?\./);
     assert.match(plain(Ui.panels(v, { texts: Ui.textsOf(null, 'sycek', 'a') }).growing), /Zatím vede útok a kartě se hodí víc\./);
     assert.match(plain(Ui.panels(v, { texts: Ui.textsOf(null, 'sycek', '') }).growing), /Zatím vede útok ?, kartě se hodí obojí\./);
-    assert.match(words, /Schopnost do duelu rozhodne se za 50 dní Rychlost hráno 1 den Lov hráno 2 dny Uspávání hráno 0 dní Pomoc hráno 0 dní Ochrana hráno 0 dní Léčení hráno 0 dní/);
-    assert.match(words, /Získá tu, kterou se učí nejvíc dní ?, zatím vede Lov ?\. .*Lov učí Peříčko na proutku, Šiška, Papírový drak nebo Schovaný poklad\. Když tvora zahraješ po správné odpovědi, tvor soupeře s nejvyšším útokem ztratí 1 výdrž\./);
+    assert.match(words, /Schopnost do duelu rozhodne se za 50 dní Rychlost hráno 1 den Lov hráno 2 dny Uspávání hráno 0 dní Pomoc hráno 0 dní/);
+    assert.match(words, /Získá tu, kterou se učí nejvíc dní ?, zatím vede Lov ?\. .*Lov učí Peříčko na proutku nebo Šiška\. Když tvora zahraješ po správné odpovědi, tvor soupeře s nejvyšším útokem ztratí 1 výdrž\./);
     assert.match(growing, /data-vychova-skill="l" aria-pressed="true"/);
     assert.equal((growing.match(/aria-pressed="true"/g) || []).length, 1);
     // Jezdec: bez dnů uprostřed, jinak podle podílu a vždy v dráze
@@ -129,7 +128,7 @@ test('věty z duelu mají přednost před záložními, bez duelu platí tabulka
     assert.match(ask(texts), /Vyšší útok, nebo výdrž\? Víc se hodí útok Výdrž O 1 vyšší, po správné odpovědi o 2\. Útok Vždy o 1 vyšší\. Schopnost po správné odpovědi /);
     assert.doesNotMatch(ask(Ui.PLAIN), /hodí/);
     for (const k of ['a', 'h']) assert.equal(Ui.PLAIN.body(k), Ui.BODY_FX[k]);
-    for (const k of SKILLS) assert.ok(Ui.SKILL_FX[k] && Ui.PLAIN.skill(k) === Ui.SKILL_FX[k], k);
+    for (const k of ['r', 'l', 's', 'p']) assert.equal(Ui.PLAIN.skill(k), Ui.SKILL_FX[k]);
     // Krátké znění do dlaždice volby má stejná čísla jako celá věta
     const numbers = (text) => text.match(/\d/g).join();
     for (const k of ['a', 'h']) assert.equal(numbers(Ui.BODY_SHORT[k]), numbers(Ui.BODY_FX[k]), k);
@@ -152,37 +151,10 @@ test('řádek O tvorovi: volba, cesta na záložku Duel, jen text bez duelu a na
     assert.doesNotMatch(Ui.aboutRow(v), /hn-pf-hide-short/);
     assert.match(Ui.aboutRow(v), /^<div data-profile-vychova=""/);
     const wait = Nest.vychovaOf(stateOf({ t1: grown() }).c.t1, 't1');
-    assert.match(plain(Ui.aboutRow(wait)), /^Výchova do duelu Vyrostl před výchovou, vybereš ty Vybrat$/);
-    assert.match(plain(Ui.aboutRow(wait, { masc: false })), /Vyrostla před výchovou, vybereš ty Vybrat$/);
-    assert.match(plain(Ui.aboutRow(wait, { ro: true })), /^Výchova do duelu Půjde ještě jednou vybrat$/);
+    assert.match(plain(Ui.aboutRow(wait)), /^Výchova do duelu Čeká, co vybereš Vybrat$/);
     assert.match(Ui.aboutRow(wait), /^<button[^>]*data-profile-vychova="volba"/);
     assert.doesNotMatch(Ui.aboutRow(wait, { ro: true, duel: true }), /<button|Vybrat/);
     assert.equal(Ui.aboutRow(null), '');
-});
-
-// Uživatel nepochopil, proč si vybírá, když se to má určit krmením: každé místo s volbou říká důvod (přání uživatele 27. 12. 2026)
-test('jednorázová volba řekne proč: tvor vyrostl dřív, než výchova začala, u ostatních rozhoduje jídlo a hraní', () => {
-    const waits = (over) => Nest.vychovaOf(stateOf({ t1: grown(over) }).c.t1, 't1');
-    const both = waits({});
-    const teen = viewOf({ gn: 55 });
-    const skill = waits({ vy: { t: 'a' } });
-    const REASON = [
-        [both, 'Vyrostl dřív, než výchova začala, proto mu posílení i schopnost jednou vybereš. U ostatních rozhoduje jídlo a hraní.', 'Vyrostla dřív, než výchova začala, proto jí posílení i schopnost jednou vybereš. U ostatních rozhoduje jídlo a hraní.'],
-        [teen, 'Dospíval už před začátkem výchovy, proto mu vyšší útok, nebo výdrž jednou vybereš. U ostatních rozhoduje jídlo.', 'Dospívala už před začátkem výchovy, proto jí vyšší útok, nebo výdrž jednou vybereš. U ostatních rozhoduje jídlo.'],
-        [skill, 'Schopnost se hraním naučit nestihl, proto ji jednou vybereš. U ostatních rozhoduje hraní.', 'Schopnost se hraním naučit nestihla, proto ji jednou vybereš. U ostatních rozhoduje hraní.']
-    ];
-    for (const [v, him, her] of REASON) for (const [masc, text] of [[true, him], [false, her]]) {
-        assert.ok(plain(Ui.panels(v, { masc }).settled).includes(`${text} Vybrat`), text);
-        const html = Ui.choiceHtml({ id: 't1', v, masc, name: 'Ája', species: 'Kalous', pic: '', at: 1, total: 1, left: 1, pick: { t: 'a', s: 'p' }, texts: Ui.PLAIN }, { BTN: 'b', BTN_SOFT: 's' });
-        assert.ok(plain(html).includes(text), text);
-        assert.match(plain(html), /Volba je napořád\./);
-        clean(html, text);
-    }
-    assert.match(plain(Ui.panels(both, { ro: true, masc: false }).settled), /Vyrostla dřív, než výchova začala, proto to půjde ještě jednou změnit\.$/);
-    // S Bylinkou zapomnění vybírá hráč z jiného důvodu, tenhle by tam nebyl pravda
-    const herb = Ui.choiceHtml({ id: 't1', name: 'Ája', species: 'Kalous', pic: '', total: 1, left: 1, pick: { t: 'a', s: 'p' }, texts: Ui.PLAIN, forget: { t: 'a', s: 'p' } }, { BTN: 'b', BTN_SOFT: 's' });
-    assert.doesNotMatch(plain(herb), /výchova začala|napořád/);
-    assert.equal((herb.match(/data-vychova-pick="s:/g) || []).length, SKILLS.length);
 });
 
 test('oznámení: tělo, schopnost, obojí, nic', () => {
@@ -205,7 +177,7 @@ const setup = (state) => {
     const ui = Ui.create(ctx);
     const last = () => log.dialogs[log.dialogs.length - 1];
     // Klepnutí na prvek podle selektoru: closest vrátí jen ten jeden
-    const tap = (sel, dataset = {}) => last().onClick({ target: { closest: (q) => (q === sel ? { dataset, closest: () => ({ querySelectorAll: () => [], querySelector: () => null }) } : null) } });
+    const tap = (sel, dataset = {}) => last().onClick({ target: { closest: (q) => (q === sel ? { dataset, closest: () => ({ querySelectorAll: () => [] }) } : null) } });
     return { log, ui, last, tap, get state() { return now; } };
 };
 
@@ -219,7 +191,7 @@ test('volba: tvor po tvorovi, napořád, dospívající jen tělo, na konci nikd
         assert.equal(title, 'Výchova do duelu');
         assert.match(plain(html), new RegExp(`${i} z 3`));
         assert.match(plain(html), /Volba je napořád\./);
-        assert.match(plain(html), i < 3 ? /Potvrdit a další/ : /Nechat na později Potvrdit$/);
+        assert.match(plain(html), i < 3 ? /Potvrdit a další/ : /Potvrdit Nechat na později$/);
         names.push(plain(html).split(' ')[0]);
         assert.equal(/data-vychova-pick="s:/.test(html), names[i - 1] !== 'Cilka', 'dospívající vybírá jen tělo');
         // Vždy je předvybrané tělo i schopnost, jde rovnou potvrdit
@@ -237,27 +209,6 @@ test('volba: tvor po tvorovi, napořád, dospívající jen tělo, na konci nikd
     assert.equal(h.state.c.t3.vy.s, undefined);
     assert.equal(h.log.closed, 1);
     assert.equal(h.log.toasts.length, 1);
-});
-
-test('volba: věta pod schopnostmi říká, co dělá ta vybraná, a celé okno mluví o tvorovi v jednom rodě', () => {
-    const Texty = require('../duel-texty.js');
-    const v = { tWait: true, sWait: true };
-    const html = (sp, masc, s) => Ui.choiceHtml({ id: 't1', v, masc, name: 'Ája', species: 'Kalous', pic: '', at: 1, total: 1, left: 1, pick: { t: 'a', s }, texts: Ui.textsOf(Texty, sp, '', masc) }, { BTN: 'b', BTN_SOFT: 's' });
-    const said = (text) => plain(text.match(/data-vychova-said[^>]*>(.*?)<\/p>/)[1]);
-    assert.equal(said(html('kalous', false, 'b')), 'Ochrana: štít jí v příštím tahu soupeře jednou zachrání až 3 výdrže.');
-    assert.equal(said(html('palena', true, 'b')), 'Ochrana: štít mu v příštím tahu soupeře jednou zachrání až 3 výdrže.');
-    assert.equal(said(html('kalous', true, 'c')), 'Léčení: vrátí tvému hrdinovi 2 výdrže.');
-    assert.match(plain(html('kalous', false, 'p')), /Vyrostla dřív.*Štít jí v příštím/);
-    // Bez rodu tvora rod druhu jako na kartě
-    assert.match(Ui.textsOf(Texty, 'palena').skill('b'), /^Když ji zahraješ/);
-    assert.match(Ui.textsOf(Texty, 'palena', '', true).skill('b'), /^Když ho zahraješ/);
-    // Klepnutí na dlaždici větu vymění na místě
-    const h = setup(stateOf({ t1: grown({ name: 'Ája' }) }));
-    h.ui.open({ id: 't1' });
-    const line = { innerHTML: '' };
-    const tile = { dataset: { vychovaPick: 's:c' }, closest: (q) => (q === '.vy-group' ? { querySelector: () => line } : { querySelectorAll: () => [] }) };
-    h.last().onClick({ target: { closest: (q) => (q === '[data-vychova-pick]' ? tile : null) } });
-    assert.match(plain(line.innerHTML), /^Léčení: vrátí tvému hrdinovi 2 výdrže\.$/);
 });
 
 test('volba: nechat na později nic nezapíše, nechat všem zapíše, co mají teď, až po potvrzení', () => {
@@ -323,24 +274,12 @@ test('po krmení: poprvé jednou věta Mudrlanta, pak jen štítek, objev a fakt
     assert.doesNotMatch(Ui.HINT, /\+|…|;/);
 });
 
-test('připomínka volby v bublině: krátké věty, které se na úzkém displeji vejdou celé', () => {
-    const text = (n, c = grown) => { const h = setup(stateOf(Object.fromEntries(Array.from({ length: n }, (_, i) => [`t${i}`, c()])))); return h.ui.waitText(h.state); };
-    assert.equal(text(30), '30 tvorů vyrostlo před výchovou. Vyber jim posílení a schopnost. Najdeš to pod Víc.');
-    assert.equal(text(3), '3 tvorové vyrostli před výchovou. Vyber jim posílení a schopnost. Najdeš to pod Víc.');
-    assert.equal(text(2, () => one({ gn: 55 })), '2 tvorové dospívali před výchovou. Vyber jim vyšší útok, nebo výdrž. Najdeš to pod Víc.');
-    assert.equal(text(4, () => grown({ vy: { t: 'h' } })), '4 tvorové schopnost nezískali. Vyber jim schopnost. Najdeš to pod Víc.');
-    assert.match(text(1), /^\S+ (vyrostl před výchovou\. Vyber mu|vyrostla před výchovou\. Vyber jí) posílení a schopnost\./);
-    for (const n of [2, 5, 30, 99]) for (const line of text(n).match(/[^.]+\./g)) assert.ok(line.trim().length <= 34, line);
-});
-
 test('řádek ve Víc jen dokud někdo čeká, se správným tvarem', () => {
     const say = (n) => plain(setup(stateOf(Object.fromEntries(Array.from({ length: n }, (_, i) => [`t${i}`, grown()])))).ui.menuHtml());
     assert.equal(say(0), '');
-    assert.match(say(1), /^Výchova do duelu \S+ vyrostl dřív, než výchova začala\. Vyber mu posílení a schopnost\.$|^Výchova do duelu \S+ vyrostla dřív, než výchova začala\. Vyber jí posílení a schopnost\.$/);
-    assert.equal(say(3), 'Výchova do duelu 3 tvorové vyrostli dřív, než výchova začala. Vyber jim posílení a schopnost.');
-    assert.equal(say(30), 'Výchova do duelu 30 tvorů vyrostlo dřív, než výchova začala. Vyber jim posílení a schopnost.');
-    const teens = (n) => plain(setup(stateOf(Object.fromEntries(Array.from({ length: n }, (_, i) => [`t${i}`, one({ gn: 55 })])))).ui.menuHtml());
-    assert.equal(teens(2), 'Výchova do duelu 2 tvorové dospívali už před začátkem výchovy. Vyber jim vyšší útok, nebo výdrž.');
+    assert.equal(say(1), 'Výchova do duelu Vyber posílení a schopnost pro 1 tvora');
+    assert.equal(say(3), 'Výchova do duelu Vyber posílení a schopnost pro 3 tvory');
+    assert.equal(say(30), 'Výchova do duelu Vyber posílení a schopnost pro 30 tvorů');
 });
 
 test('slovo „tělo“ se v žádném textu výchovy hráči neukáže', () => {
@@ -361,58 +300,4 @@ test('slovo „tělo“ se v žádném textu výchovy hráči neukáže', () => 
     texts.push(bad.reason, require('../tips.js').BY_ID.get('hnizdo-vychova').text);
     for (const text of texts) assert.doesNotMatch(String(text), BODY_WORD, String(text).slice(0, 80));
     assert.match(Ui.HINT, /^Jídlo posiluje útok, nebo výdrž do Karetního duelu\. Hraní učí schopnost\. Jak na tom tvor je, uvidíš v jeho profilu pod Duel\.$/);
-});
-
-test('Bylinka zapomnění: tlačítko jen u hotové výchovy, když ji hráč má, na Burze nikdy', () => {
-    const v = Nest.vychovaOf(stateOf({ t1: grown({ vy: { t: 'h', s: 'p' } }) }).c.t1, 't1');
-    const { settled } = Ui.panels(v, { forget: true });
-    clean(settled, 'řádek s Bylinkou');
-    assert.match(plain(settled), /S Bylinkou zapomnění můžeš posílení i schopnost změnit\. Změnit$/);
-    assert.match(settled, /data-vychova-forget/);
-    for (const opts of [{}, { forget: true, ro: true }]) assert.doesNotMatch(Ui.panels(v, opts).settled, /Bylink|data-vychova-forget/);
-    // Dospívající má hotovou jen polovinu, kdo čeká na volbu, Bylinku nepotřebuje
-    assert.doesNotMatch(Ui.panels(viewOf({ gn: 55, vy: { t: 'a' }, vc: { [ago(1)]: '.r' } }), { forget: true }).settled, /Bylink/);
-    assert.doesNotMatch(Ui.panels(Nest.vychovaOf(stateOf({ t1: grown() }).c.t1, 't1'), { forget: true }).settled, /Bylink/);
-});
-
-test('Bylinka zapomnění: spotřebuje se až potvrzením, stejnou volbu nevezme a řekne proč', () => {
-    const state = stateOf({ t1: grown({ name: 'Ája', vy: { t: 'h', s: 'p', o: 'ts' } }), t2: grown({ name: 'Bob', vy: { t: 'h', s: 'p', o: 'ts' } }) });
-    state.g['test|bylinka'] = { d: ago(1), f: 0, i: { [Nest.FORGET_ITEM]: 1 } };
-    const h = setup(Nest.parse(JSON.parse(JSON.stringify(state))));
-    const have = () => Nest.balance(h.state).items[Nest.FORGET_ITEM] || 0;
-    assert.equal(have(), 1);
-    let back = 0;
-    const go = () => h.ui.forget({ id: 't1', back: () => { back += 1; } });
-    go();
-    const { html, title } = h.last();
-    clean(html, 'okno Bylinky');
-    assert.equal(title, 'Bylinka zapomnění');
-    assert.match(plain(html), /Bylinka se spotřebuje, až volbu potvrdíš\. Nechat, jak to je Potvrdit$/);
-    assert.doesNotMatch(html, /napořád|data-vychova-all|data-vychova-count/);
-    // Předvolené a označené je to, co umí teď
-    assert.deepEqual([...html.matchAll(/data-vychova-pick="(\w:\w)" aria-pressed="true"/g)].map(m => m[1]), ['t:h', 's:p']);
-    assert.equal((html.match(/data-vychova-now/g) || []).length, 2);
-    // Kdo okno zavře, o nic nepřijde
-    h.tap('[data-vychova-later]');
-    assert.equal(back, 1);
-    assert.equal(h.log.saves, 0);
-    // Stejná volba: nic se nespotřebuje a okno zůstane s vysvětlením
-    go();
-    const line = { textContent: '' };
-    h.last().onClick({ target: { closest: (q) => (q === '[data-vychova-yes]' ? { closest: () => ({ querySelector: () => line }) } : null) } });
-    assert.match(line.textContent, /^Tohle už umí\./);
-    assert.equal(h.log.saves, 0);
-    assert.equal(back, 1);
-    h.tap('[data-vychova-pick]', { vychovaPick: 's:l' });
-    h.tap('[data-vychova-yes]');
-    assert.deepEqual(h.state.c.t1.vy, { t: 'h', s: 'l', n: 1, o: 'ts' });
-    assert.deepEqual(h.state.c.t2.vy, { t: 'h', s: 'p', o: 'ts' });
-    assert.equal(have(), 0);
-    assert.equal(back, 2);
-    assert.equal(h.log.toasts[0], `Hotovo. ${Ui.newsText('Ája', { t: 'h', s: 'l' })}`);
-    assert.match(h.log.toasts[0], /výdrž a schopnost Lov\.$/);
-    // Bez Bylinky se okno neotevře
-    const n = h.log.dialogs.length;
-    go();
-    assert.equal(h.log.dialogs.length, n);
 });

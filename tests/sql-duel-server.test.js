@@ -266,9 +266,7 @@ test('SQL a server: hra dvou lidí', { skip: !L.available && 'PostgreSQL není d
         let state = g.s[0];
         for (let sec = 0; sec < 400 && !state.zprava.over; sec += 3) {
             db.clock.t += 3000;
-            // Vlastní tah jen odpoví a skončí: s útoky občas vyhrál poražením hrdiny dřív, než soupeři došel čas
-            const { cur, phase } = state.zprava.view;
-            const mv = cur !== 0 ? null : ['topic', 'question'].includes(phase) ? L.nextMove(state.zprava, sec) : [{ type: 'end' }];
+            const mv = state.zprava.view.cur === 0 ? L.nextMove(state.zprava, sec) : null;
             state = mv ? await tah(A, g.game, state.ver, mv) : await post(A, { co: 'hra', hra: g.game });
             assert.ok(state.ok, JSON.stringify(state.chyba));
         }
@@ -334,8 +332,6 @@ test('SQL a server: hra dvou lidí', { skip: !L.available && 'PostgreSQL není d
     });
 
     await t.test('nová hra jen na nové verzi: starý telefon se dozví, co má udělat, a nespáruje se s novým', async () => {
-        // Funkce si platnou verzi pamatuje minutu (INDEX_MS). Krátká hra z předchozího testu by se do ní vešla a starý balíček by ještě prošel
-        db.clock.t += 61000;
         const old = await L.prepare(db, server, A, NESTS[A], MOTOR);
         assert.deepEqual(old.chyba, { kod: 'verze', text: 'Vyšly nové karty. Zavři aplikaci, otevři ji a hraj.' });
         // B už má novou verzi, A dostal balíček ještě před nasazením

@@ -77,14 +77,8 @@
     const Partak = typeof module === 'object' && module.exports ? require('./nest-partak.js') : root.MudrlantNestPartak;
     // Pouto dospělého parťáka: roste za hraní, nejvýš jednou za 7 dní (nest-pouto.js, docs/sovicka/85-karetni-duel.md 85.21)
     const Pouto = typeof module === 'object' && module.exports ? require('./nest-pouto.js') : root.MudrlantNestPouto;
-    // Druhá várka předmětů, druhá oblíbená jídla a zásobníky věcí za hry (nest-predmety.js, docs/sovicka/138-nove-predmety.md)
-    const Predmety = typeof module === 'object' && module.exports ? require('./nest-predmety.js') : root.MudrlantNestPredmety;
-    // Vitrína nálezů: co tvorové sami přinesou domů (nest-nalezy.js, docs/sovicka/138-nove-predmety.md)
-    const Nalezy = typeof module === 'object' && module.exports ? require('./nest-nalezy.js') : root.MudrlantNestNalezy;
-    // Výchova: jídlo posílí útok nebo výdrž a hraní schopnost do Karetního duelu (nest-vychova.js, docs/sovicka/135-vychova-a-predmety.md)
+    // Výchova: jídlo dělá tělo a hraní schopnost do Karetního duelu (nest-vychova.js, docs/sovicka/135-vychova-a-predmety.md)
     const Vychova = typeof module === 'object' && module.exports ? require('./nest-vychova.js') : root.MudrlantNestVychova;
-    // Přání dne: každý den si jeden tvor doma přeje drobnost k běžné péči (nest-prani-dne.js, docs/sovicka/137-prani-dne.md)
-    const PraniDne = typeof module === 'object' && module.exports ? require('./nest-prani-dne.js') : root.MudrlantNestPraniDne;
     // Nátěr realistického vejce: obrys druhu zůstává, mění se barva a vzor (nest-nater.js)
     const Nater = typeof module === 'object' && module.exports ? require('./nest-nater.js') : root.MudrlantNestNater;
     // Vejce, které potřebuje trpělivost: volba před líhnutím (nest-zrani.js, oddíl 120)
@@ -351,8 +345,7 @@
     // Potřeby, které jdou po splnění zopakovat ještě ten den, kolikrát hráč chce (pohrát si, uspat): jen pro radost, zdarma a bez
     // předmětu, peříček a růstu (nic se nedá „vyfarmit“)
     const REPEAT_NEEDS = ['nalada', 'odpocinek'];
-    // Lampička a polštářek: Mudrlant je dá k vylíhnutí (SLEEP_START) a denní balíček za Kvíz dne, když v zásobě není nic na spaní.
-    // Na první uspání za den stačí kterákoli věc s need: 'odpocinek' (od 27. 12. 2026 i peřinka a ukolébavka, oddíl 138)
+    // Předměty na uspání (první uspání za den); Mudrlant je dá k vylíhnutí (SLEEP_START) a denní balíček za Kvíz dne, když žádný není
     const SLEEP_ITEMS = ['lampicka', 'polstarek'];
     const SLEEP_START = { lampicka: 1, polstarek: 1 };
     const WARM_ITEM = 'decka';
@@ -403,8 +396,8 @@
         klubicko: { name: 'Klubíčko', need: 'nalada', tier: 'basic', price: 6, note: 'Klubíčko vlny na kutálení a honičku.' },
         'pericko-na-proutku': { name: 'Peříčko na proutku', need: 'nalada', tier: 'basic', price: 6, note: 'Peříčko na proutku, za kterým se dá skákat.' },
         zvonecek: { name: 'Zvoneček', need: 'nalada', tier: 'basic', price: 6, note: 'Cinká, když se do něj ťukne.' },
-        lampicka: { name: 'Lampička', need: 'odpocinek', tier: 'basic', price: 6, note: 'Tlumené světýlko na dobrou noc. První uspání za den potřebuje jednu věc na spaní.' },
-        polstarek: { name: 'Mechový polštářek', need: 'odpocinek', tier: 'basic', price: 6, note: 'Měkký polštářek z mechu. První uspání za den potřebuje jednu věc na spaní.' },
+        lampicka: { name: 'Lampička', need: 'odpocinek', tier: 'basic', price: 6, note: 'Tlumené světýlko na dobrou noc. První uspání za den potřebuje lampičku nebo polštářek.' },
+        polstarek: { name: 'Mechový polštářek', need: 'odpocinek', tier: 'basic', price: 6, note: 'Měkký polštářek z mechu. První uspání za den potřebuje lampičku nebo polštářek.' },
         'bylinkovy-caj': { name: 'Bylinkový čaj', cure: 'bricho', tier: 'lek', price: 12, note: 'Teplý bylinkový čaj, vyléčí bolení bříška.' },
         'levandulova-koupel': { name: 'Levandulová koupel', cure: 'peri', tier: 'lek', price: 12, note: 'Koupel s levandulí, vyléčí svědění peří.' },
         'hudebni-skrinka': { name: 'Hudební skříňka', cure: 'stesk', tier: 'lek', price: 12, note: 'Hraje veselou melodii, vyléčí stesk.' },
@@ -459,20 +452,15 @@
         // a strážce, nejvýš MAT_DAY_CAP kusů denně. Spotřebuje se stavbou (balance odečte postavené etapy state.bd).
         vetvicky: { name: 'Větvičky', mat: true, tier: 'mat', note: 'Na kostru nového hnízda.' },
         mech: { name: 'Mech', mat: true, tier: 'mat', note: 'Na měkkou výplň nového hnízda.' },
-        vlna: { name: 'Chomáček vlny', mat: true, tier: 'mat', note: 'Na teplou výstelku nového hnízda.' },
-        // --- Oddíl 138: druhá várka jídla, hraček, péče a výzdoby, Bylinka zapomnění a Zlatý glóbus (nest-predmety.js)
-        ...Predmety.ITEMS
+        vlna: { name: 'Chomáček vlny', mat: true, tier: 'mat', note: 'Na teplou výstelku nového hnízda.' }
     };
-    // Předměty, se kterými se obchoduje a které zná server (nest_admin_item_ids). Bez věcí, které patří jen hráči (bound: Zlatý glóbus za
-    // plnou vitrínu nálezů, počítá ho stockOf): Burza, výměny a dárky dostanou jen TRADE_ITEMS, takže takovou věc ani neznají
-    const ITEM_IDS = Object.keys(ITEMS).filter(id => !ITEMS[id].bound);
-    const TRADE_ITEMS = Object.fromEntries(ITEM_IDS.map(id => [id, ITEMS[id]]));
+    const ITEM_IDS = Object.keys(ITEMS);
     // Předměty s novým id (staré id → nové): uložení ze starších verzí a z jiných zařízení se při načtení převedou (parse)
     const RENAMED_ITEMS = { kakao: 'kastany' };
     const itemArt = (id) => (id === 'pomocnik-babicka-sova' ? `${ART}/${id}.webp` : `${ART}/predmet-${id}.webp`);
-    // Strop běžných předmětů (součet); co je nad ním, promění se v peříčka. Od 27. 12. 2026 90 (běžných věcí je 62 místo 34, oddíl 138;
-    // předtím 60 a 30, oddíl 40); uložené odměny se nepřepočítávají, platí pro nové odměny a nákupy
-    const COMMON_CAP = 90;
+    // Strop běžných předmětů (součet); co je nad ním, promění se v peříčka. Od 8. 12. 2026 60 (dřív 30, oddíl 40); uložené odměny
+    // se nepřepočítávají, platí pro nové odměny a nákupy
+    const COMMON_CAP = 60;
     // Povaha: name a text v ženském rodě, nameM a textM v mužském; personality() vrátí tvar podle pohlaví tvora (isMasc)
     const PERSONALITIES = [
         { id: 'zvidava', name: 'Zvídavá', text: 'Všechno chce prozkoumat.', nameM: 'Zvídavý', textM: 'Všechno chce prozkoumat.' },
@@ -1137,7 +1125,7 @@
         // dostane fázi, kterou tvor má teď (bez proměny); vejce ps nemá
         if (out.hatched) out.ps = Number.isInteger(raw.ps) && raw.ps >= 1 && raw.ps <= 5 ? raw.ps : phaseOf(out);
         // Oddíl 22: fv = objevené oblíbené věci (potřeba → den objevu), ln = co se naučil (den → věta)
-        const fv = cleanDayMap(raw.fv, FAV_KEYS);
+        const fv = cleanDayMap(raw.fv, FAV_NEEDS);
         if (Object.keys(fv).length) out.fv = fv;
         const ln = cleanLearned(raw.ln);
         if (Object.keys(ln).length) out.ln = ln;
@@ -1331,10 +1319,6 @@
         // Oddíl 114: výhry v duelu pro milníky (den → čísla her, nest-duel-odmeny.js)
         const dv = cleanWins(v.dv);
         if (Object.keys(dv).length) state.dv = dv;
-        // Oddíl 137: přání dne a viděné zážitky a pohádky (nest-prani-dne.js)
-        cleanPraniDne(v, state);
-        // Oddíl 138: vitrína nálezů (nest-nalezy.js)
-        cleanNalezy(v.nl, state);
         // Obnova Hnízda v účtu (rs = čas obnovy v ms): stav s novější obnovou při sloučení vyhraje celý (merge), takže opravené Hnízdo
         // z účtu nahradí starší stav v zařízení a nic z něj se zpátky nepřimíchá
         const rs = Math.floor(Number(v.rs));
@@ -1356,8 +1340,6 @@
         }
         if (state.bd) { for (const key of built) delete state.bd[key]; if (!Object.keys(state.bd).length) delete state.bd; }
         for (const role of ['pt', 'gd']) if (typeof state[role] === 'string' && DEV_ID.test(state[role])) { delete state[role]; delete state[`${role}At`]; delete state[`${role}d`]; }
-        dropPraniDne(state, id => DEV_ID.test(id));
-        dropNalezy(state, id => DEV_ID.test(id));
         return state;
     };
     // Do účtu bez místních polí (id zařízení, dnešní počítadlo tréninku) a bez stop zkoušky
@@ -1568,8 +1550,6 @@
         // Oddíl 55: peříčka v sázkách ve výzvě (nevyrovnané vklady a prohry)
         feathers -= vsHeld(state);
         for (const [id, n] of Object.entries(state.sf || {})) items[id] = (items[id] || 0) + n;
-        // Oddíl 138: Zlatý glóbus má každý, kdo má celou vitrínu nálezů (počítá se z ní, takže po sloučení zařízení je pořád jeden)
-        if (nalezyDone(state)) items[NALEZY_REWARD] = 1;
         return { feathers, items };
     };
     // Vyrovnání zásoby po sloučení: co by bylo pod nulou, se doplní do state.sf (sloučení bere u každé věci větší vyrovnání, takže
@@ -2153,10 +2133,6 @@
         // Oddíl 26: kam barva rostoucího super tvora míří (nádech, nápověda); semínko se založí hned, ať se osud nemění
         if (Object.values(state.c).some(c => c.hatched && hasColors(c.sp) && !c.col)) ensureSeed(state);
         noteFates(state);
-        // Oddíl 137: přání dne, až když je jasné, kdo je doma a zdravý
-        settlePraniDne(state, today);
-        // Oddíl 138: nálezy s dnem v budoucnosti (zařízení mělo hodiny napřed) nesmí zastavit další
-        settleNalezy(state, today);
         return { state, events };
     };
     // Nejvýš jedna sovička v hnízdě a jeden tvor ve Vánočním krmítku či domově (po sloučení dvou zařízení): zůstane ten, kdo potřebuje péči a je
@@ -2215,19 +2191,15 @@
             // Znovu ještě ten den (pohrát si, uspat): jen pro radost, předmět se nespotřebuje a nic se nepřičte (stav beze změny)
             if (itemId && (!ITEMS[itemId] || ITEMS[itemId].need !== need)) return fail(input, 'Tenhle předmět se sem nehodí.');
             if (itemId && !(balance(state).items[itemId] > 0)) return fail(input, 'Tenhle předmět nemáš.');
-            // (do dne se hraní a uspání pro radost zapíše zvlášť: nest-ui.js zavolá note 'znovu' / 'spanek', stav péče se tu nemění.
-            // Jen přání dne se splní i teď, když si hráč s tvorem předtím hrál s něčím jiným: oddíl 137)
-            const prani = carePraniDne(state, today, id, itemId);
-            return { state: prani ? state : input, ok: true, repeat: true, grew: false, events: [], prani };
+            // (do dne se hraní a uspání pro radost zapíše zvlášť: nest-ui.js zavolá note 'znovu' / 'spanek', stav péče se tu nemění)
+            return { state: input, ok: true, repeat: true, grew: false, events: [] };
         }
         if (itemId) {
             if (!ITEMS[itemId] || ITEMS[itemId].need !== need) return fail(input, 'Tenhle předmět se sem nehodí.');
-            if (!fitsSpecies(itemId, c.sp)) return fail(input, onlyText(itemId, c.sp));
+            if (!fitsSpecies(itemId, c.sp)) return fail(input, onlyText(itemId));
             if (!(balance(state).items[itemId] > 0)) return fail(input, 'Tenhle předmět nemáš.');
             useItem(state, itemId);
-        } else if (!FREE_NEEDS.includes(need)) return fail(input, need === 'teplo' ? 'Vejce zahřeje pletená dečka.' : need === 'odpocinek' ? 'Na uspání potřebuješ věc na spaní, třeba lampičku.' : 'Potřebuješ předmět.');
-        // Oddíl 137: přání dne se určí ještě před první péčí dne
-        settlePraniDne(state, today);
+        } else if (!FREE_NEEDS.includes(need)) return fail(input, need === 'teplo' ? 'Vejce zahřeje pletená dečka.' : need === 'odpocinek' ? 'Na uspání potřebuješ lampičku nebo polštářek.' : 'Potřebuješ předmět.');
         // Den péče (oddíl 23): první péče dne se počítá do Pouta
         const firstCare = !Object.entries(c.done).some(([n, day]) => has(NEEDS, n) && day === today);
         c.done[need] = today;
@@ -2237,11 +2209,9 @@
         const treat = Boolean(itemId && treatWorks(itemId, c.sp) && TREAT_PHASES.includes(phaseOf(c)) && !(c.tr && c.tr[today]));
         if (treat) c.tr = { ...(c.tr || {}), [today]: itemId };
         // Oblíbená věc druhu (FAVS, oddíl 22): peříčko navíc a radost; poprvé se objeví (c.fv), pak ji karta ukáže se srdíčkem
-        // (druhé oblíbené jídlo má v c.fv vlastní klíč hlad2, oddíl 138; krmí se jednou denně, takže i peříčko navíc je nejvýš jedno)
-        const favKey = itemId ? favKeyOf(c.sp, need, itemId) : '';
-        const fav = Boolean(favKey);
-        const found = fav && !(c.fv && c.fv[favKey]);
-        if (found) c.fv = { ...(c.fv || {}), [favKey]: today };
+        const fav = Boolean(itemId) && favOf(c.sp, need) === itemId;
+        const found = fav && !(c.fv && c.fv[need]);
+        if (found) c.fv = { ...(c.fv || {}), [need]: today };
         grant(state, `p|${id}|${today}|${need}`, today, { f: 1 + (itemId ? 1 + (ITEMS[itemId].bonus || 0) : 0) + (fav ? FAV_BONUS : 0) });
         if (firstCare) addAct(state, today, 'p', ACT_POINTS.pece[1]);
         if (fav && need === 'hlad') addAct(state, today, 'p', ACT_POINTS.jidlo[1]);
@@ -2250,11 +2220,8 @@
         // Celý dnešní seznam hotový: jednou denně kus materiálu na stavbu (oddíl 25)
         const list = checklist(state, c, today);
         const mats = list.total && list.done === list.total ? careMats(state, today) : null;
-        const prani = carePraniDne(state, today, id, itemId);
-        // Oddíl 138: za den péče může některý tvor doma přinést nález do vitríny (nalez = { id, c, done } nebo null)
-        const nalez = noteNalezy(state, today, id);
         const after = settle(state, today, now);
-        return { state: after.state, ok: true, grew, events: after.events, treat, fav, found, mats, taught, prani, nalez };
+        return { state: after.state, ok: true, grew, events: after.events, treat, fav, found, mats, taught };
     };
     const cure = (input, today, itemId, now = Date.now(), place = 'nest') => {
         const state = clone(input);
@@ -2321,11 +2288,8 @@
         if (!c || !c.hatched) return fail(input, '');
         // První pomazlení dne se počítá do Pouta (oddíl 23)
         if (c.pet !== today) addAct(state, today, 'p', ACT_POINTS.mazleni[1]);
-        const prani = petPraniDne(state, today, id);
         c.pet = today;
-        // Oddíl 138: dospělý doma nic nepotřebuje, a tak se jako péče do vitríny nálezů počítá jeho mazlení
-        const nalez = inHome(c) && isAdult(c) ? noteNalezy(state, today, id) : null;
-        return { state, ok: true, prani, nalez };
+        return { state, ok: true };
     };
 
     // --- Reakce na pohlazení (nest-ui.js, v hnízdě i v Sovím lese) ---
@@ -2505,8 +2469,17 @@
     // game: kviz (Kvíz dne → denní balíček), dnes (Dnešní otázky, od 3 témat), retezovka, tajemna, razeni, skladacka, vahy (Váhy),
     // hadej-co a hadej-kde (Hádej, co jsem a Hádej, kde jsem), trenink (každá 5. odpověď
     // nebo dohraný režim, nejvýš 3× denně). ctx: { today, count (dnes: témat), seed (hráč; jinak semínko hnízda) }
-    // (váhy věcí za hry jsou v nest-predmety.js: oddíl 138)
-    const { GAME_ITEMS } = Predmety;
+    const GAME_ITEMS = {
+        retezovka: [['klubicko', 2], ['pericko-na-proutku', 2], ['zvonecek', 1]],
+        tajemna: [['lampicka', 2], ['polstarek', 2]],
+        razeni: [['hrebinek', 2], ['koupel', 2]],
+        vahy: [['zvonecek', 2], ['hrebinek', 1], ['polstarek', 1]],
+        'hadej-co': [['lampicka', 2], ['klubicko', 1], ['zvonecek', 1]],
+        'hadej-kde': [['pericko-na-proutku', 2], ['koupel', 1], ['polstarek', 1]],
+        skladacka: [['klubicko', 1], ['zvonecek', 1], ['koupel', 2]],
+        basic: [['brouci', 3], ['zizalky', 3], ['koupel', 2], ['hrebinek', 1], ['klubicko', 1], ['pericko-na-proutku', 1], ['zvonecek', 1], ['lampicka', 1], ['polstarek', 1]],
+        food: [['brouci', 5], ['zizalky', 5], ['mysi-susenka', 2]]
+    };
     const GAMES = ['kviz', 'dnes', 'retezovka', 'tajemna', 'razeni', 'skladacka', 'vahy', 'hadej-co', 'hadej-kde', 'trenink', 'vyzva', 'vikend'];
     // Víkendový kvíz (weekend-quiz.js): jednou za víkend balíček (peříčka, běžná věc, větvičky a kus materiálu); bez chyby jistě lepší věc,
     // jinak s šancí VIKEND_BETTER (mimo denní strop lepších věcí)
@@ -2577,13 +2550,10 @@
         if (has(state.g, key)) return { state, grant: null };
         const content = { i: {} };
         const add = (id) => { content.i[id] = (content.i[id] || 0) + 1; };
-        // Jídlo, které mladý tvor doma nejí (ITEMS[…].not, oddíl 138), Kvíz dne ani Dnešní otázky nedají
-        const kids = HOMES.map(place => homeId(state, place)).map(id => id && state.c[id]).filter(c => c && c.hatched && !isAdult(c));
-        const edible = (pool) => pool.filter(([id]) => !ITEMS[id].not || kids.every(c => fitsSpecies(id, c.sp)));
         if (game === 'kviz') {
             // Denní balíček: hlavně krmení; nemocné sovičce i lék, který chybí (nikdy nezůstane bez léku)
-            add(pickWeighted(edible(GAME_ITEMS.food), rand(seed, `${key}|1`)));
-            add(pickWeighted(edible(GAME_ITEMS.food), rand(seed, `${key}|2`)));
+            add(pickWeighted(GAME_ITEMS.food, rand(seed, `${key}|1`)));
+            add(pickWeighted(GAME_ITEMS.food, rand(seed, `${key}|2`)));
             if (rand(seed, `${key}|3`) < 0.3) add(rand(seed, `${key}|4`) < 0.6 ? 'koupel' : 'hrebinek');
             // (v hnízdě i ve Vánočním krmítku: každý nemocný tvor potřebuje svůj lék, lékárnička vyléčí kohokoli)
             const items = balance(state).items;
@@ -2593,15 +2563,15 @@
                 if (id) for (const ill of sickList(state.c[id])) cures[ill.cure] = (cures[ill.cure] || 0) + 1;
             }
             for (const [cureId, n] of Object.entries(cures)) for (let k = items[cureId] || 0; k < n && !(items.lekarnicka > 0); k++) add(cureId);
-            // Mladý tvor v hnízdě i v krmítku potřebuje denně uspat: když nic na uspání v zásobě není, balíček dá lampičku nebo polštářek
+            // Mladý tvor v hnízdě i v krmítku potřebuje denně uspat: když lampička ani polštářek v zásobě nejsou, balíček jeden dá
             const sleepy = HOMES.filter(place => { const id = homeId(state, place); return Boolean(id) && needsOf(state.c[id]).includes('odpocinek'); }).length;
-            const pillows = ITEM_IDS.filter(id => ITEMS[id].need === 'odpocinek').reduce((sum, id) => sum + (items[id] || 0), 0);
+            const pillows = SLEEP_ITEMS.reduce((sum, id) => sum + (items[id] || 0), 0);
             for (let k = pillows; k < sleepy; k++) add(SLEEP_ITEMS[rand(seed, `${key}|spanek${k}`) < 0.5 ? 0 : 1]);
             // S vejcem v hnízdě vždy dečka na další zahřátí (stačí hrát jen Kvíz dne); s vejcem i v krmítku dvě
             for (let n = eggsInHomes(state); n > 0; n--) add(WARM_ITEM);
         } else if (game === 'dnes') {
-            add(pickWeighted(edible(GAME_ITEMS.food), rand(seed, `${key}|1`)));
-            add(pickWeighted(edible(GAME_ITEMS.basic), rand(seed, `${key}|2`)));
+            add(pickWeighted(GAME_ITEMS.food, rand(seed, `${key}|1`)));
+            add(pickWeighted(GAME_ITEMS.basic, rand(seed, `${key}|2`)));
         } else {
             add(pickWeighted(GAME_ITEMS[game] || GAME_ITEMS.basic, rand(seed, `${key}|1`)));
         }
@@ -2758,7 +2728,7 @@
         if (rand(seed, `${key}|vejce`) >= CHEST_EGG[kind]) {
             // Bez vejce: tu a tam ozdoba do hnízda, kterou hráč ještě nemá (i mimo sezónu)
             const have = balance(state).items;
-            const missing = DECO_IDS.filter(id => !(have[id] > 0) && !ITEMS[id].bound);
+            const missing = DECO_IDS.filter(id => !(have[id] > 0));
             if (!missing.length || rand(seed, `${key}|ozdoba`) >= CHEST_DECO[kind]) {
                 // Zlatá truhla místo ničeho občas balíček karet (oddíl 32); klíč truhly v odměnách i v balíčcích, takže jen jednou
                 if (kind !== 'zlata' || rand(seed, `${key}|balicek`) >= CHEST_PACK || !addPack(state, seed, key, today)) return { state: input, grant: null };
@@ -2865,10 +2835,10 @@
 
     // Tržnice: zboží, nákup, vejce ze skladu, předání tvora a prodej předmětů (docs/SOVICKA.md oddíly 17 a 36; nest-trznice.js)
     const {
-        BUY_MAX, DAY_OFFER, MARKET_ITEMS, MAT_SELL, SELL_MAX, SELL_RATE, SELL_VALUE, buyEgg, buyItem, buyLimit, canSell, dayOffer, decoPlaced, inSeason, itemSellPrice,
+        BUY_MAX, MARKET_ITEMS, MAT_SELL, SELL_MAX, SELL_RATE, SELL_VALUE, buyEgg, buyItem, buyLimit, canSell, decoPlaced, inSeason, itemSellPrice,
         marketEggs, marketItems, moveToNest, sell, sellItem, sellList, sellPrice
     } = Trznice.create({
-        bump, addCreature, addDays, balance, clone, COMMON_CAP, commonCount, dayNum, EGG_CARD_TIERS, EGG_PRICE, eggSpec, eggTier, ensureDevice, fail, grant, has, hash,
+        bump, addCreature, addDays, balance, clone, COMMON_CAP, commonCount, EGG_CARD_TIERS, EGG_PRICE, eggSpec, eggTier, ensureDevice, fail, grant, has,
         homeId, HOMES, inHome, isAdult, isCreatureSp, isDay, isMasc, ITEM_IDS, ITEMS, kindOf, lastCare, maxDay, needsOf, NESTS, newCreature, phaseOf,
         placeOf, rollExtraCard, SPECIES, spend, STORE_MAX, stored, freeHome: (...args) => freeHome(...args),
         siteBuilt: (...args) => siteBuilt(...args), placeFor: (...args) => placeFor(...args), canPlace: (...args) => canPlace(...args),
@@ -2908,7 +2878,7 @@
     } = Vymeny.create({
         bump, addDays, balance, Cards, cleanCollection, cleanCounts, cleanCreature, cleanGiftName, clone, collectionList, colorsFor, dayNum, EGG_SHAPES,
         eggName, eggTier, fail, formsOf, GIFT_KEY, grant, growOf, growth, has, hasColors, hash, HOMES, ID, inHome, isAdult, isDay, isObject,
-        isLegendSp, isPaintSp, isReadySp, isSuperEgg, ITEM_IDS, ITEMS: TRADE_ITEMS, lastCare, maxDay, minDay, num, OWL_NEEDS, placeOf, rankOf, SB_KEY, SPECIES, SPECIES_IDS, stored,
+        isLegendSp, isPaintSp, isReadySp, isSuperEgg, ITEM_IDS, ITEMS, lastCare, maxDay, minDay, num, OWL_NEEDS, placeOf, rankOf, SB_KEY, SPECIES, SPECIES_IDS, stored,
         tradeColorOk, waiting, forest: (...args) => forest(...args), freeHome: (...args) => freeHome(...args),
         placeFor: (...args) => placeFor(...args), isDomov, isTajne, DOMOVY: Domovy.DOMOVY, realIn,
         isLegendEgg: (...args) => isLegendEgg(...args), mergeCreature: (...args) => mergeCreature(...args),
@@ -2923,7 +2893,7 @@
         swapFeathers, swapGiveCheck, swapItem, swapKey, swapMine, swapOut, swapSpecial, swapToggle, swapsToday, vbHeld
     } = Smena.create({
         balance, CARD_REF, cardBack, cardIn, cardRefView, cardTradeable, cardTradeView, clone, eggName, fail, giftSpecial, giftView, grant, has,
-        hash, ID, isDay, isObject, ITEMS: TRADE_ITEMS, ITEM_IDS, MARKET_F_MAX, SPECIES, tradeable, tradeBack, tradeCardCheck, tradeCardKey, tradeCardOut,
+        hash, ID, isDay, isObject, ITEMS, ITEM_IDS, MARKET_F_MAX, SPECIES, tradeable, tradeBack, tradeCardCheck, tradeCardKey, tradeCardOut,
         tradeCardSpecial, tradeGone, tradeIn, tradeKey, canTrade, Cards
     });
     // Sázka o peříčka ve výzvě (docs/sovicka/55-sazka-o-pericka.md; nest-sazky.js)
@@ -2941,7 +2911,7 @@
         giftRowView, mudrlantAdultSp, mudrlantBuild, mudrlantForm, mudrlantGift, mudrlantItem, mudrlantItems, mudrlantNote, mudrlantPaint, soloPomucka
     } = Mudrlant.create({
         cardDay, Cards, cardFromPayload, cardSpecial, cleanReal, clone, colorsFor, EGG_COLORS, EGG_SHAPES, eggName, eggSpec, fail, giftCreature, giftIn, giftSpecial, giftView,
-        grant, growOf, growth, has, hasColors, isAdult, isObject, isPackType, isReadySp, ITEMS: TRADE_ITEMS, minDay, packBuild, packGiftIn, packGiftKey, packTypeName, packTypeText,
+        grant, growOf, growth, has, hasColors, isAdult, isObject, isPackType, isReadySp, ITEMS, minDay, packBuild, packGiftIn, packGiftKey, packTypeName, packTypeText,
         Pomucky, READY_IDS, realOk, SPECIES
     });
     // Obaly dárků od Mudrlanta a obal podle dne (docs/sovicka/34c-rozbaleni-darku.md; nest-obaly.js)
@@ -3261,10 +3231,6 @@
         // Oddíl 42: jednorázové nápovědy z obou zařízení (co hráč viděl kdekoli, už neuvidí)
         const nap = mergeNap(a.nap, b.nap);
         if (Object.keys(nap).length) out.nap = nap;
-        // Oddíl 137: přání dne, splněné má přednost
-        mergePraniDne(a, b, out, today);
-        // Oddíl 138: nálezy ve vitríně z obou zařízení
-        mergeNalezy(a, b, out, today);
         settleStock(out);
         foldGrants(out, today);
         resolveNest(out, today || maxDay(...Object.values(out.c).map(c => c.got)) || '2000-01-01');
@@ -3421,8 +3387,6 @@
         for (const key of ['ptd', 'gdd', 'tl']) if (state[key]) state[key] = shift(state[key]);
         state.sits = Object.fromEntries(Object.entries(state.sits).map(([from, sit]) => [shift(from), { ...sit, to: shift(sit.to) }]));
         state.offer.next = shift(state.offer.next);
-        shiftPraniDne(state, shift);
-        shiftNalezy(state, shift);
     };
     // (s péčí v hnízdě i ve Vánočním krmítku: den, kdy hráč udělal všechno)
     const devDay = (input, today, care = true, now = Date.now()) => {
@@ -3601,9 +3565,6 @@
     // (třeba nový tvor) oblíbené věci nemá, jinak se nic nemění: nový tvor = jeden řádek tady.
     const FAV_NEEDS = ['hlad', 'nalada', 'cistota'];
     const FAV_BONUS = 1;
-    // Klíče objevů v c.fv: potřeba, a u druhého oblíbeného jídla (nest-predmety.js FAVS2, oddíl 138) hlad2
-    const FAV_SECOND = 'hlad2';
-    const FAV_KEYS = [...FAV_NEEDS, FAV_SECOND];
     const FAVS = {
         sycek: { hlad: 'brouci', nalada: 'micek-z-peri', fact: 'Sýček loví hodně velkého hmyzu a žížal, nejen myši. Často je sbírá přímo na zemi.' },
         pustik: { hlad: 'mysi-susenka', nalada: 'siska', fact: 'Puštík spolkne myš celou. Chlupy a kůstky, které nestráví, pak vyvrhne jako takzvaný vývržek.' },
@@ -3711,28 +3672,18 @@
         rohatka: { hlad: 'zizalky', nalada: 'siska', fact: 'Rohatka Boieova nehybně číhá zahrabaná ve spadaném listí a prudkým výpadem chytá velké brouky, pavouky i žížaly.' },
         yatagarasu: { hlad: 'datle', nalada: 'zrcatko', fact: 'V japonských pověstech provedl třínohý krkavec Yatagarasu prvního císaře Džimmu horskými průsmyky jako nebeský posel slunce.' }
     };
-    const { FAVS2 } = Predmety;
     const favOf = (sp, need) => (FAVS[sp] && FAVS[sp][need]) || '';
-    // Oblíbená věc podle klíče v c.fv; všechny oblíbené věci druhu (u jídla i druhá), kolik jich je a který klíč věc má ('' = není oblíbená)
-    const favAt = (sp, key) => (key === FAV_SECOND ? (FAVS2[sp] && FAVS2[sp].id) || '' : favOf(sp, key));
-    const favTotal = (sp) => FAV_KEYS.filter(key => favAt(sp, key)).length;
-    const favKeyOf = (sp, need, itemId) => FAV_KEYS.find(key => (key === FAV_SECOND ? 'hlad' : key) === need && favAt(sp, key) === itemId) || '';
-    // Pravdivý fakt k oblíbenému jídlu ('' = k hračce a péči fakt není)
-    const favFact = (sp, itemId) => (favOf(sp, 'hlad') === itemId ? FAVS[sp].fact : FAVS2[sp] && FAVS2[sp].id === itemId ? FAVS2[sp].fact : '');
     // Jak věc zní v „má nejradši …“ (nové věci mají ITEMS[…].likes, starší tady)
     const LIKES = { brouci: 'brouky', zizalky: 'žížalky', 'mysi-susenka': 'myší sušenky', krevetky: 'krevetkové kuličky', klubicko: 'klubíčko', 'pericko-na-proutku': 'peříčko na proutku', zvonecek: 'zvoneček' };
     const likesOf = (id) => (ITEMS[id] && (ITEMS[id].likes || LIKES[id])) || (ITEMS[id] ? ITEMS[id].name.toLowerCase() : '');
     // Co o oblíbených věcech hráč už ví: { hlad: 'rybicka', … } jen pro objevené (karta pak ukáže srdíčko „oblíbené“)
-    // (klíče jako v c.fv, druhé oblíbené jídlo pod hlad2)
-    const favsKnown = (c) => Object.fromEntries(FAV_KEYS.filter(key => c && c.fv && c.fv[key] && favAt(c.sp, key)).map(key => [key, favAt(c.sp, key)]));
+    const favsKnown = (c) => Object.fromEntries(FAV_NEEDS.filter(need => c && c.fv && c.fv[need] && favOf(c.sp, need)).map(need => [need, favOf(c.sp, need)]));
     // Věc jen pro některé druhy (ITEMS[…].only): olejnička a leštidlo pro robota, písková koupel pro slepici a pštrosa…
-    // a jídlo, které některé druhy nejedí (ITEMS[…].not, oddíl 138)
-    const fitsSpecies = (itemId, sp) => { const item = ITEMS[itemId]; return !item || ((!item.only || item.only.includes(sp)) && !(item.not || []).includes(sp)); };
+    const fitsSpecies = (itemId, sp) => !ITEMS[itemId] || !ITEMS[itemId].only || ITEMS[itemId].only.includes(sp);
     const ONLY_FOR = { robot: 'robota Šroubka', slepice: 'slepici', pstros: 'pštrosa', tucnak: 'tučňáka' };
-    const onlyText = (itemId, sp = '') => (!ITEMS[itemId].only && sp ? `${SPECIES[sp].short} tohle nejí.` : `${ITEMS[itemId].name} je jen pro ${ITEMS[itemId].only.map(sp => ONLY_FOR[sp] || SPECIES[sp].short.toLowerCase()).join(' a ')}.`);
+    const onlyText = (itemId) => `${ITEMS[itemId].name} je jen pro ${ITEMS[itemId].only.map(sp => ONLY_FOR[sp] || SPECIES[sp].short.toLowerCase()).join(' a ')}.`;
     // Věci podle druhu, které občas přidá Kvíz dne a Dnešní otázky (jen ty, které se mladému tvorovi doma hodí)
-    // (seznam je v nest-predmety.js, oddíl 138)
-    const { SPECIES_ITEMS } = Predmety;
+    const SPECIES_ITEMS = ['rybicka', 'seminka', 'olejnicka', 'papricka', 'datle', 'maso', 'pampeliska', 'siska', 'zrcatko', 'bubliny', 'micek-z-peri', 'piskova-koupel', 'snehova-koupel', 'lestidlo'];
     const SPECIES_ITEM_CHANCE = 0.3;
 
     // Potřeby navíc (EXTRA_NEEDS): voda každý den, učení nejdřív 2 dny po posledním (asi 3× týdně), úklid po 4 dnech, v zimě teplo.
@@ -3843,7 +3794,7 @@
     // state.dz = { 'nest|vlevo': 'venecek', … }: každá pozice nejvýš jedna ozdoba, každá ozdoba v jednom místě nejvýš jednou.
     // Pozice jsou na okrajích dutiny (nest-ui.js DECO_AT), nikdy přes tvora ani přes ovládání.
     const DECO_SLOTS = ['nahore', 'vlevo', 'vpravo', 'mech-l', 'mech-r'];
-    const DECO_IDS = Object.keys(ITEMS).filter(id => ITEMS[id].deco);
+    const DECO_IDS = ITEM_IDS.filter(id => ITEMS[id].deco);
     const cleanDecor = (raw) => {
         const out = {};
         if (!isObject(raw)) return out;
@@ -4272,17 +4223,8 @@
         traitProgress, traitsOf
     });
     // Oddíl 135: výchova z jídla a hraček (nest-vychova.js)
-    const { chooseVychova, cleanVychova, duelVychova, forgetInfo, forgetVychova, itemTeaches, mergeVychova, noteVychova, reopenVychova, seeVychova, settleVychova, shiftVychova, vychovaNews, vychovaOf, vychovaWaiting, vychovaWaits } = Vychova.create({
-        balance, clone, fail, growOf, growth, isDay, isObject, persOf, phaseOf, useItem
-    });
-    // Oddíl 137: přání dne (nest-prani-dne.js)
-    const { PRANI_DNE_F, PRANI_DNE_KINDS, carePraniDne, cleanPraniDne, dropPraniDne, mergePraniDne, petPraniDne, praniDne, settlePraniDne, shiftPraniDne, splnPraniDne } = PraniDne.create({
-        addDays, balance, clone, ensureSeed, fail, fitsSpecies, grant, has, hash, HOMES, ID, inBase, inSit, isAdult, isDay, isMasc, isObject, itemTeaches, ITEMS,
-        maxDay, needsOf, phaseOf, rand, sickList, vychovaOf
-    });
-    // Oddíl 138: vitrína nálezů (nest-nalezy.js)
-    const { NALEZY, NALEZY_IDS, NALEZY_REWARD, NALEZ_FIRST, NALEZ_CHANCE, NALEZ_SURE, cleanNalezy, dropNalezy, mergeNalezy, nalezArt, nalezyDone, nalezyView, noteNalezy, settleNalezy, shiftNalezy } = Nalezy.create({
-        addDays, ART, ensureSeed, has, hash, HOMES, ID, isDay, isObject, rand, SPECIES
+    const { chooseVychova, cleanVychova, duelVychova, itemTeaches, mergeVychova, noteVychova, reopenVychova, seeVychova, settleVychova, shiftVychova, vychovaNews, vychovaOf, vychovaWaiting, vychovaWaits } = Vychova.create({
+        clone, fail, growOf, growth, isDay, isObject, persOf, phaseOf
     });
     // Pouto dospělého parťáka (oddíl 85.21, nest-pouto.js): jiskra za hraní nejvýš jednou za 7 dní, pírka i přes strop součtu
     const { PARTNER_FROM, cleanPouto, mergePouto, poutoExtra, poutoNext, poutoProgress, settlePouto, shiftPouto } = Pouto.create({
@@ -4639,8 +4581,7 @@
         const col = adult && hasColors(c.sp) ? c.col || 'puvodni' : '';
         const pers = personality(c, id);
         const best = [...sk.obory].sort((a, b) => b.stars - a.stars || b.drops - a.drops)[0] || null;
-        // (na kartě jen první oblíbené věci, ať se text vejde; druhé jídlo je v profilu)
-        const { [FAV_SECOND]: favSecond, ...favs } = favsKnown(c);
+        const favs = favsKnown(c);
         const pose = cardPose(state, id, c);
         const posed = { pose, expr: Cards.poseExpr(pose) };
         return {
@@ -4948,17 +4889,13 @@
         COLORS, COLOR_IDS, COLOR_TIERS, COLOR_CHANCE, COMMON_COLORS, EGG_LEAN, TREAT_IDS, TREAT_PHASES, TREAT_CHANCE, TREAT_PULL, TREAT_HALF, EGG_PULL,
         hasColors, isOwlSp, isPaintSp, PAINT_CHANCE, PAINT_NATURAL, PAINT_REAL, PAINT_TREAT_FACT, PAINT_TREAT_FACTS, OWL_IDS, OWL_FORMS, OWL_MOON, OWL_TONE, OWL_PULL, OWL_TREAT_FACT, FORM_FACTS, formFact, formsOf, treatWorks, treatTargets, treatShares, drawColor, TREAT_SURE, treatsFor, treatNote, treatFact, factKey, artSp, artEgg, colorReady, colorsFor, eggTone, colorWeights, leanOf, colorChances, rollColor, colorOf, lookOf, parseLook, colorInfo, fateOf, noteFates, omenOf, presetCol, presetCard, presetPose, growStep, markGrown, album, albumKeys, maskArt,
         // Oddíl 22: oblíbené věci, potřeby navíc, učení a výzdoba
-        EXTRA_NEEDS, FAV_NEEDS, FAV_BONUS, FAVS, FAVS2, favOf, favFact, favKeyOf, favTotal, likesOf, favsKnown, fitsSpecies, onlyText, SPECIES_ITEMS, SPECIES_ITEM_CHANCE, isWinter, winterNeed, winterJoke, WINTER_ITEMS,
+        EXTRA_NEEDS, FAV_NEEDS, FAV_BONUS, FAVS, favOf, likesOf, favsKnown, fitsSpecies, onlyText, SPECIES_ITEMS, SPECIES_ITEM_CHANCE, isWinter, winterNeed, winterJoke, WINTER_ITEMS,
         WATER, waterOf, extrasOf, careExtra, learn, LEARN_ACT, learnedFacts, cleanFact, LEARN_KEEP, DECO_SLOTS, DECO_IDS, decorOf, placeDeco,
         // Oddíl 23: schopnosti
         TRAITS, TRAIT_INFO, POUTO_EVERY, POUTO_CARE, sparkLetters, poutoDay, SPARK_COST, TRAIT_MAX, TRAITS_CAP, ROLE_SPARK_DAYS, PERS_TRAIT, ACT_POINTS, ACT_KEEP, sparkTrait, actScores, sparkCounts, traitsOf, traitsFrom, traitProgress, todaySpark,
         PARTNER_FROM, poutoExtra, poutoNext,
         // Oddíl 135: výchova
-        FOOD_BODY: Vychova.FOOD_BODY, TOY_SKILL: Vychova.TOY_SKILL, BODY_INFO: Vychova.BODY_INFO, SKILL_INFO: Vychova.SKILL_INFO, FORGET_ITEM: Vychova.FORGET_ITEM, chooseVychova, duelVychova, forgetInfo, forgetVychova, itemTeaches, seeVychova, vychovaNews, vychovaOf, vychovaWaiting, vychovaWaits,
-        // Oddíl 137: přání dne
-        PRANI_DNE_F, PRANI_DNE_KINDS, praniDne, splnPraniDne,
-        // Oddíl 138: vitrína nálezů a nabídka dne v Tržnici (dayOffer)
-        NALEZY, NALEZY_IDS, NALEZY_REWARD, NALEZ_FIRST, NALEZ_CHANCE, NALEZ_SURE, nalezArt, nalezyDone, nalezyView, DAY_OFFER, dayOffer,
+        FOOD_BODY: Vychova.FOOD_BODY, TOY_SKILL: Vychova.TOY_SKILL, BODY_INFO: Vychova.BODY_INFO, SKILL_INFO: Vychova.SKILL_INFO, chooseVychova, duelVychova, itemTeaches, seeVychova, vychovaNews, vychovaOf, vychovaWaiting, vychovaWaits,
         TOPIC_NAMES, TOPIC_IDS, OBOR_LEVELS, SLOT3_DROPS, oboryOf, slotsOf, oborLevel, dropsTotal, nextObor, LEARN_DROP_CHANCE,
         partnerId, guardianId, setHelper, validHelper, HINT_PLACES, HINT_LIMITS, hintAllowed, hintInfo, useHint,
         TALENTS, TALENT_EVERY, talentOf, talentStars, lastTalent, TALENT_FROM, talentNext, talentLine, rhythmText, talentView, careToday, SIGNS, SIGN_IDS, signOf, signFor, isFullMoon, fullMoonAt, fullMoonNear, pragueDayOf, isHolidayDay,

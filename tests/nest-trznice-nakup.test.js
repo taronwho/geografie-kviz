@@ -67,18 +67,18 @@ test('peříčka pro celý počet: na víc kusů, než na kolik mám, nekoupím 
 
 test('strop zásoby běžných věcí pro celý počet; léky a vzácné věci bez stropu', () => {
     const s = player(500, { brouci: Nest.COMMON_CAP - 3 });
-    assert.equal(common(s), 87);
+    assert.equal(common(s), 57);
     assert.deepEqual(Nest.buyLimit(s, 'zizalky', DAY), { max: 3, by: 'strop' });
     const ok = Nest.buyItem(s, 'zizalky', DAY, 3);
     assert.equal(ok.ok, true, ok.reason);
     assert.equal(common(ok.state), Nest.COMMON_CAP);
     const over = Nest.buyItem(s, 'zizalky', DAY, 4);
     assert.equal(over.ok, false);
-    assert.equal(over.reason, 'V zásobě je místo už jen na 3 (87 z 90).');
+    assert.equal(over.reason, 'V zásobě je místo už jen na 3 (57 z 60).');
     assert.equal(over.full, undefined, 'zásoba ještě není plná: bez okna Zásoba je plná');
     // Plná zásoba: full jako dřív, i pro víc kusů
     const full = Nest.buyItem(ok.state, 'zizalky', DAY, 2);
-    assert.deepEqual([full.ok, full.full, full.common, full.reason], [false, true, 90, 'Zásoba je plná (90 z 90).']);
+    assert.deepEqual([full.ok, full.full, full.common, full.reason], [false, true, 60, 'Zásoba je plná (60 z 60).']);
     assert.deepEqual(Nest.buyLimit(ok.state, 'zizalky', DAY), { max: 0, by: 'strop' });
     // Lék a posilovač se do stropu nepočítají
     assert.deepEqual(Nest.buyLimit(ok.state, 'bylinkovy-caj', DAY), { max: Math.floor(feathers(ok.state) / 12), by: 'peri' });

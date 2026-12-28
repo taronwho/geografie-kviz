@@ -294,7 +294,7 @@ test('denní balíček: hlavně krmení, chybějící lék vždy, jen jednou za 
     assert.equal(Nest.reward(s, 'dnes', { today: at(9), count: 2 }).grant, null);
     assert.ok(Nest.reward(s, 'dnes', { today: at(9), count: 3 }).grant);
     const tajemna = Nest.reward(s, 'tajemna', { today: at(9), seed: 'x' }).grant;
-    assert.ok(Object.keys(tajemna.i).some(id => Nest.ITEMS[id].need === 'odpocinek'), 'něco na spaní');
+    assert.ok(['lampicka', 'polstarek'].some(id => tajemna.i[id]));
     let t = s;
     let grants = 0;
     for (let i = 0; i < 20; i++) { const r = Nest.reward(t, 'trenink', { today: at(9), seed: 'x' }); t = r.state; if (r.grant) grants++; }
@@ -336,12 +336,12 @@ test('lepší věci: zhruba jednou týdně, nejvýš jedna denně, pojistka po 2
     assert.ok(first && first <= 20);
 });
 
-test('strop běžných věcí: nad 90 se mění v peříčka, plná zásoba nekoupí běžnou věc, ostatní ano', () => {
-    assert.equal(Nest.COMMON_CAP, 90);
-    const s = give(hatched(), { brouci: 90 - 2 }, 'plno'); // + lampička a polštářek k vylíhnutí
+test('strop běžných věcí: nad 60 se mění v peříčka, plná zásoba nekoupí běžnou věc, ostatní ano', () => {
+    assert.equal(Nest.COMMON_CAP, 60);
+    const s = give(hatched(), { brouci: 60 - 2 }, 'plno'); // + lampička a polštářek k vylíhnutí
     const before = Nest.balance(s).feathers;
     const r = Nest.reward(s, 'retezovka', { today: at(9), seed: 'x' });
-    assert.equal(Nest.commonCount(Nest.balance(r.state).items), 90);
+    assert.equal(Nest.commonCount(Nest.balance(r.state).items), 60);
     assert.ok(Nest.balance(r.state).feathers > before);
     // Nákup v Tržnici: běžná věc (jídlo, kulička, péče, hračka) při plné zásobě ne, s počtem pro okno Zásoba je plná (oddíl 40),
     // i bez peříček; lék, výbava a výzdoba dál ano
@@ -349,14 +349,14 @@ test('strop běžných věcí: nad 90 se mění v peříčka, plná zásoba neko
     rich.g.penize = { d: D0, f: 500 };
     for (const id of ['zizalky', 'krevetky', 'koupel', 'klubicko', 'lampicka']) {
         const full = Nest.buyItem(rich, id, at(9));
-        assert.deepEqual([full.ok, full.full, full.common, full.reason], [false, true, 90, 'Zásoba je plná (90 z 90).'], id);
+        assert.deepEqual([full.ok, full.full, full.common, full.reason], [false, true, 60, 'Zásoba je plná (60 z 60).'], id);
         assert.equal(full.state, rich, `${id}: stav beze změny`);
     }
     const broke = JSON.parse(JSON.stringify(r.state));
     broke.dev.broke = { f: Nest.balance(r.state).feathers, b: {}, u: {} };
     assert.equal(Nest.balance(broke).feathers, 0);
     const poor = Nest.buyItem(broke, 'zizalky', at(9));
-    assert.deepEqual([poor.ok, poor.full, poor.reason], [false, true, 'Zásoba je plná (90 z 90).'], 'plná zásoba má přednost před peříčky');
+    assert.deepEqual([poor.ok, poor.full, poor.reason], [false, true, 'Zásoba je plná (60 z 60).'], 'plná zásoba má přednost před peříčky');
     for (const id of ['decka', 'bylinkovy-caj', 'sala', 'venecek']) assert.equal(Nest.buyItem(rich, id, at(9)).ok, true, id);
     // Jedna spotřebovaná nebo prodaná věc uvolní místo
     const sold = Nest.sellItem(rich, 'brouci', 1, at(9), Date.parse(`${at(9)}T10:00:00Z`));
@@ -1491,7 +1491,7 @@ test('pohrát si a uspat znovu: zdarma a bez odměn, předmět se nespotřebuje;
 test('uspání: poprvé za den jen s lampičkou či polštářkem, potom zdarma; Mudrlant a Kvíz dne hlídají zásobu', () => {
     const s = hatched();
     assert.deepEqual([Nest.balance(s).items.lampicka, Nest.balance(s).items.polstarek], [1, 1], 'k vylíhnutí lampička a polštářek');
-    assert.equal(Nest.care(s, at(8), 'odpocinek', null).reason, 'Na uspání potřebuješ věc na spaní, třeba lampičku.');
+    assert.equal(Nest.care(s, at(8), 'odpocinek', null).reason, 'Na uspání potřebuješ lampičku nebo polštářek.');
     assert.equal(Nest.care(s, at(8), 'odpocinek', 'klubicko').ok, false, 'hračka neuspí');
     const first = Nest.care(s, at(8), 'odpocinek', 'polstarek', 10);
     assert.ok(first.ok && !first.repeat);

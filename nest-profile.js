@@ -227,7 +227,7 @@
         const color = !info ? '' : info.col ? (info.fact ? ` <span data-nest-form-fact>${esc(info.fact)}</span>` : '') : ` <span data-nest-color-hint="${esc(info.lean || '')}">${esc(info.text)}</span>`;
         const fav = Nest.FAVS[c.sp];
         const favs = Object.values(v.favs || {});
-        const total = Nest.favTotal(c.sp);
+        const total = fav ? Nest.FAV_NEEDS.filter(need => fav[need]).length : 0;
         const favRow = !fav || (ro && !favs.length) ? '' : infoRow('heart', 'Má nejradši', favs.length
             ? `<p data-nest-favs class="hn-ink flex flex-wrap items-center gap-x-1 text-[13px] font-black leading-snug">${favs.map(item => `<span class="inline-flex items-center gap-0.5">${img(Nest.itemArt(item), 'h-6 w-6 -my-1 shrink-0 object-contain')}${esc(Nest.likesOf(item))}</span>`).join('<span class="hn-ink-2 font-bold">a</span>')}</p>${favs.length < total && !ro ? note('Ještě něco objevíš. Zkoušej jídlo a hračky.') : ''}`
             : note('Co má nejradši? Zkoušej jídlo a hračky, objevíš to.', 'data-nest-favs'));

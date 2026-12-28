@@ -216,7 +216,7 @@
         { id: 'hnizdo-presun-tazenim', icon: 'trees', after: 9, title: 'Stěhování prstem', text: 'V Sovím lese chyť sovu prstem a přetáhni ji na jinou větev. Volné větve se rozsvítí, na obsazené si místa vymění. Když ji podržíš u kraje obrázku, přepne se další stránka lesa.',
             ready: (u) => num(u.nestForest) >= 2, used: () => false },
         // Uspání s lampičkou či polštářkem, pohrát si a uspat znovu (nest.js care, REPEAT_NEEDS): kdo Hnízdo má
-        { id: 'hnizdo-uspani', icon: 'moon', after: 4, title: 'Uspávání a hraní', text: 'Na první uspání za den potřebuješ věc na spaní, třeba lampičku nebo polštářek. Když žádnou nemáš, dá ti ji denní balíček za Kvíz dne. Pohrát si a uspat pak můžeš kolikrát chceš, zdarma a jen pro radost.',
+        { id: 'hnizdo-uspani', icon: 'moon', after: 4, title: 'Uspávání a hraní', text: 'Na první uspání za den potřebuješ lampičku nebo polštářek. Když žádný nemáš, dá ti ho denní balíček za Kvíz dne. Pohrát si a uspat pak můžeš kolikrát chceš, zdarma a jen pro radost.',
             action: { kind: 'quiz', label: 'Zahrát Kvíz dne' }, ready: (u) => Boolean(u.nest), used: () => false },
         // Inventář pod scénou Hnízda (nest-ui.js invHtml, záložky potřeb): kdo Hnízdo má
         { id: 'hnizdo-zasoba', icon: 'archive', after: 7, title: 'Zásoba pod obrázkem', text: 'Řádek Co dnes potřebuje pod obrázkem Hnízda je zároveň zásoba. Záložky Nakrmit, Vykoupat, Pohrát, Uspat a Napojit ukazují zeleným proužkem, jak na tom sovička je. Dole visí nepovinné věci, třeba Uklidit. Při nemoci přibudou nahoře Léky.',

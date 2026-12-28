@@ -276,22 +276,13 @@
         const ignore = kind === 'boj' && src && abOf(src).ignoreArmor;
         const info = { type: 'hit', side: s, u: t.u, n: 0, base: n, kind, by: src ? src.u : undefined };
         if (why) info.why = why;
-        // Ochrana (136.2): jen v tahu soupeře. Co zachytí celé, k tomu Ocas nemusí, větší ztrátu zastaví on a štít zůstane
-        const shield = t.sh && s !== st.cur && !ignore ? t.sh : 0;
-        if (has(t, 'ocas') && !ignore && n > shield) { dropKw(t, 'ocas'); ev.push({ ...info, ocas: true }); return 0; }
+        if (has(t, 'ocas') && !ignore) { dropKw(t, 'ocas'); ev.push({ ...info, ocas: true }); return 0; }
         let dmg = n;
         if (has(t, 'pancir') && !ignore) { dmg -= 1; info.pancir = 1; }
         if (has(t, 'svine') && !ignore) { dmg -= 2; info.svine = 2; }
         const e = envDef(st);
         if (e && e.guardShield && has(t, 'hlidka') && !ignore) { dmg -= e.guardShield; info.skala = e.guardShield; }
         if (dmg <= 0) { ev.push(info); return 0; }
-        // Až po Pancíři: útok, který zastavil celý on, štít nespotřebuje. Štít zachytí až svůj počet výdrží a zmizí, zbytek (i s jedem) platí
-        if (shield) {
-            delete t.sh;
-            info.ochrana = Math.min(shield, dmg);
-            dmg -= info.ochrana;
-            if (!dmg) { ev.push(info); return 0; }
-        }
         const poison = kind === 'boj' && src && !isEgg(t) && (has(src, 'jed') || (has(src, 'jedptaci') && t.g === 'ptak'));
         // Jed rozhodl, jen když by tvorovi po ztrátě v boji ještě něco zbylo: left = kolik výdrže vzal navíc, ptaci = beruška a pták
         if (poison && t.h > dmg) { info.left = t.h - dmg; if (!has(src, 'jed')) info.ptaci = true; }
@@ -321,10 +312,10 @@
         c.h = Math.min(c.m, c.h + n);
         if (c.h > before) ev.push({ type: 'heal', side: s, u: c.u, n: c.h - before, by });
     };
-    const healHero = (st, s, n, ev, by, why = '') => {
+    const healHero = (st, s, n, ev, by) => {
         const side = st.p[s];
         const next = Math.max(side.hp, Math.min(side.max0, side.hp + n));
-        if (next > side.hp) { const more = next - side.hp; side.hp = next; ev.push({ type: 'heal', side: s, hero: true, n: more, by, ...(why ? { why } : {}) }); }
+        if (next > side.hp) { const more = next - side.hp; side.hp = next; ev.push({ type: 'heal', side: s, hero: true, n: more, by }); }
     };
     const heroHit = (st, s, n, ev, why, by) => {
         if (n <= 0) return;
@@ -356,7 +347,7 @@
             const gone = [];
             for (const c of [...side.board]) {
                 if (c.h > 0) continue;
-                if (c.rb) { c.rb = false; c.h = c.m; c.fr = true; c.frz = 0; c.na = false; delete c.op; delete c.sh; ev.push({ type: 'rebirth', side: s, u: c.u }); continue; }
+                if (c.rb) { c.rb = false; c.h = c.m; c.fr = true; c.frz = 0; c.na = false; delete c.op; ev.push({ type: 'rebirth', side: s, u: c.u }); continue; }
                 side.board = side.board.filter(x => x !== c);
                 gone.push(c.u);
                 ev.push({ type: 'death', side: s, u: c.u, id: c.id });
@@ -456,7 +447,6 @@
             const ab = abOf(c);
             c.fr = false; c.at = 0; c.tn += 1;
             delete c.op;
-            delete c.sh;
             c.na = c.frz > 0;
             if (c.frz > 0) c.frz -= 1;
             if (ab.start && ab.start.atkUp && c.a < ab.start.max) { c.a += ab.start.atkUp; ev.push({ type: 'buff', side: s, u: c.u, a: ab.start.atkUp, why: 'start', by: c.u }); }
@@ -637,25 +627,13 @@
     // Naučená schopnost z Hnízda (oddíl 136), jen při zahrání v tahu se správnou odpovědí. Události nesou by = kdo a why = 'umi-' a schopnost
     const useSkill = (st, s, c, skill, ev) => {
         const foe = 1 - s;
-        // Kdo nemá komu pomoct, koho uspat ani komu vrátit výdrž, je sám o něco odolnější
-        const helpSelf = (why) => { c.h += skill.alone; c.m += skill.alone; ev.push({ type: 'buff', side: s, u: c.u, h: skill.alone, by: c.u, why }); };
         if (skill.rush) { c.rt = true; ev.push({ type: 'rush', side: s, u: c.u, by: c.u, why: 'umi-r' }); }
         if (skill.hit) { const t = strongest(st, foe); if (t) hurt(st, foe, t, skill.hit, c, 'schopnost', ev, 'umi-l'); }
-        if (skill.freeze) {
-            const t = strongest(st, foe, true);
-            if (t) { t.frz = 1; ev.push({ type: 'freeze', side: foe, u: t.u, by: c.u, why: 'umi-s' }); }
-            else helpSelf('umi-s');
-        }
+        if (skill.freeze) { const t = strongest(st, foe, true); if (t) { t.frz = 1; ev.push({ type: 'freeze', side: foe, u: t.u, by: c.u, why: 'umi-s' }); } }
         if (skill.team) {
             const others = st.p[s].board.filter(o => o !== c && !isEgg(o));
-            for (const o of others) { o.h += skill.team; o.m += skill.team; ev.push({ type: 'buff', side: s, u: o.u, h: skill.team, by: c.u, why: 'umi-p' }); }
-            if (!others.length) helpSelf('umi-p');
-        }
-        if (skill.shield) { c.sh = skill.shield; ev.push({ type: 'shield', side: s, u: c.u, by: c.u, why: 'umi-b' }); }
-        // Hrdina, kterého právě porazila únava, už zachránit nejde
-        if (skill.heal && st.p[s].hp > 0) {
-            if (st.p[s].hp < st.p[s].max0) healHero(st, s, skill.heal, ev, c.u, 'umi-c');
-            else helpSelf('umi-c');
+            const n = others.length ? skill.team : skill.alone;
+            for (const o of others.length ? others : [c]) { o.h += n; o.m += n; ev.push({ type: 'buff', side: s, u: o.u, h: n, by: c.u, why: 'umi-p' }); }
         }
     };
     // Koho najde Lov a Uspávání mezi tvory strany s: nejvyšší útok, jak ho ukazuje karta, při shodě nižší výdrž, pak ten, kdo je na poli

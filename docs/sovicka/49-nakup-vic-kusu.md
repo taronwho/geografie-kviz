@@ -9,15 +9,15 @@ Přání hráče: v okně „Koupit: X?“ vybrat počet stejně jako při prode
   (máš 50)“ (cena za kus). Tlačítko Vše jako u prodeje tu není: utratit naráz všechna peříčka jedním klepnutím by bylo snadné
   omylem.
 - **Nejvyšší počet** (`Nest.buyLimit(stav, věc, den)` → `{ max, by }`): nejmenší z toho, na kolik kusů jsou peříčka (`peri`), kolik
-  se u běžných věcí vejde do stropu zásoby 90 (`strop`, oddíl 40) a 1 u věcí, které se nespotřebují a stačí jednou (šála
+  se u běžných věcí vejde do stropu zásoby 60 (`strop`, oddíl 40) a 1 u věcí, které se nespotřebují a stačí jednou (šála
   a výzdoba, `keep`; `jednou`), nejvýš 99 naráz (`BUY_MAX`, `max`). Když je počet na maximu, pod krokovačem je krátká věta proč:
-  „Víc se do zásoby nevejde (nejvýš 90 běžných věcí).“, „Na víc kusů nemáš dost peříček.“ nebo „Naráz jde koupit nejvýš 99 kusů.“
+  „Víc se do zásoby nevejde (nejvýš 60 běžných věcí).“, „Na víc kusů nemáš dost peříček.“ nebo „Naráz jde koupit nejvýš 99 kusů.“
 - **Vejde-li se jen jeden kus** (věc stačí jednou, peříčka na jeden kus, v zásobě místo na jeden) nebo ani ten, okno je jako dřív:
   bez krokovače, „Koupit za X“. Plná zásoba dál otevře okno Zásoba je plná (oddíl 40), na co nejsou peříčka, má tlačítko
   zašedlé a po klepnutí hlášku „Nemáš dost peříček.“
 - **Logika** (`Nest.buyItem(stav, věc, den, počet)` v `nest-trznice.js`, veřejné API v `nest.js` beze změny tvaru): počet je
   volitelný, bez něj 1 jako dřív. Peříčka, strop a „stačí jednou“ se hlídají pro celý počet naráz, buď se koupí všechny kusy, nebo
-  nic: „Nemáš dost peříček.“, „V zásobě je místo už jen na 3 (87 z 90).“ (bez `full`, plná zásoba dál `full: true`), „Tohle stačí
+  nic: „Nemáš dost peříček.“, „V zásobě je místo už jen na 3 (57 z 60).“ (bez `full`, plná zásoba dál `full: true`), „Tohle stačí
   mít jednou.“, neplatný počet (0, záporný, nečíslo, víc než 99) „Tolik kusů koupit nejde.“ Výsledek má `n` (kolik kusů).
 - **Zápis** jako u jednoho kusu, jen s počtem: útrata zařízení `dev.f` o cenu všech kusů, nákupy `dev.b[věc]` o počet. Sloučení
   zařízení bere u každého zařízení větší počítadlo, takže se nic nezdvojí ani neztratí; zůstatek na serveru (`nest_market_wallet`:

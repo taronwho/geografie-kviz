@@ -32,8 +32,7 @@
     // --- Odkud je síla: druh a k němu výchova (oddíl 135), tělo dospívajícího a dospělého a schopnost dospělého tvora ---
     // Věty o výchově jsou z duel-texty.js. Rada, které tělo se k druhu hodí: útok tomu, kdo ho má slabý, výdrž drahým (měřeno, 135.2)
     const adviceOf = (sp) => { if (Texty.bodyAdvice) return Texty.bodyAdvice(sp); const d = K.SPECIES[sp]; return !d ? '' : d.a <= 2 ? 'a' : d.c >= 4 ? 'h' : ''; };
-    // masc = rod tvora (Nest.isMasc), bez něj rod druhu
-    const vychovaTexts = (sp, masc = null) => VychovaUi.textsOf(Texty, sp, adviceOf(sp), masc);
+    const vychovaTexts = (sp) => VychovaUi.textsOf(Texty, sp, adviceOf(sp));
     const lower = (text) => text.charAt(0).toLocaleLowerCase('cs') + text.slice(1).replace(/\.$/, '');
     const sources = (card, raised = null) => {
         const kind = Duel.creatureStats({ id: card.id, own: false, st: 1 });
@@ -66,14 +65,14 @@
     // Karta jde ťuknout: celé vysvětlení jako ve hře po podržení. Tlačítko Hrát karetní duel je dole v akcích profilu (nest-profile.js)
     // v = výchova tvora (Nest.vychovaOf): mládě a dospívající vidí, co se teprve rozhoduje, dospělý co má. Dokud roste, je místo na
     // výchovu důležitější než Co umí (celé vysvětlení karty je pod lupou). Kdo čeká na volbu, má Co umí jen na vysokém displeji
-    const tabHtml = (card, v = null, { ro = false, forget = false, masc = true } = {}) => {
-        const parts = v ? VychovaUi.panels(v, { texts: vychovaTexts(card.id, masc), ro, forget, masc }) : { settled: '', growing: '', row: false };
+    const tabHtml = (card, v = null, { ro = false } = {}) => {
+        const parts = v ? VychovaUi.panels(v, { texts: vychovaTexts(card.id), ro }) : { settled: '', growing: '' };
         return Texty.glueHtml(`<div data-profile-panel="d" data-duel-tab="${esc(card.id)}" class="dp ${parts.growing ? 'dp-roste ' : ''}flex flex-col gap-1.5 short:gap-1">
             <div class="dp-top">
                 <button type="button" data-duel-detail-open class="dp-card" aria-label="${esc(`Celé vysvětlení karty: ${Karta.labelOf(card)}`)}">${Karta.face(card)}<span class="dp-lens" aria-hidden="true"><i data-lucide="info"></i></span></button>
                 <div class="dp-facts">${Karta.statsHtml(card)}${groupHtml(card)}${versusHtml(card)}</div>
             </div>
-            ${parts.growing ? '' : `<div class="hn-panel dp-box${parts.row ? ' hn-pf-hide-short' : ''}"><h3 class="hn-ink">Co umí celý druh</h3><p class="hn-ink-2" data-duel-umi>${esc(kindText(card))}</p></div>`}
+            ${parts.growing ? '' : `<div class="hn-panel dp-box${v && (v.tWait || v.sWait) ? ' hn-pf-hide-short' : ''}"><h3 class="hn-ink">Co umí celý druh</h3><p class="hn-ink-2" data-duel-umi>${esc(kindText(card))}</p></div>`}
             ${parts.settled ? `<div class="hn-panel dp-box hn-ink-2" data-duel-sources><h3 class="hn-ink">${parts.growing ? 'Co už má z výchovy' : 'Co má z druhu a z výchovy'}</h3>${parts.growing ? '' : sourceHtml(sources(card)[0])}${parts.settled}</div>` : ''}
             ${parts.growing}
         </div>`);

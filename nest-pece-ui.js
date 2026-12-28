@@ -165,13 +165,11 @@
             if (result.repeat) {
                 // Znovu ještě ten den (pohrát si, uspat): péče se nemění, obrazovka se nepřekreslí, jen se znovu přehraje animace;
                 // do dne se zapíše hraní (Hravost) či uspání (Pouto) pro radost (oddíl 23)
-                // Když si tvor tuhle hračku dnes přál, přání se splní i teď (oddíl 137): zápis navazuje na stav z péče
-                const noted = Nest.note(result.state, need === 'nalada' ? 'znovu' : 'spanek', { today: today() });
-                if (noted.changed || result.prani) save(noted.state);
+                const noted = Nest.note(before, need === 'nalada' ? 'znovu' : 'spanek', { today: today() });
+                if (noted.changed) save(noted.state);
                 refillNeed(hereId(before), need);
                 sound(CARE_FX[need] === 'play' && !itemId ? 'nestPet' : 'nest');
                 react(CARE_FX[need] === 'play' && !itemId ? 'pet' : CARE_FX[need] || 'pet', itemId);
-                if (result.prani && ctx.praniDne) ctx.praniDne.done(result.prani);
                 return;
             }
             save(result.state);
@@ -184,8 +182,6 @@
             ctx.justDone = '';
             react(CARE_FX[need] === 'play' && !itemId ? 'pet' : CARE_FX[need] || 'pet', itemId);
             flyFeathers(Nest.balance(result.state).feathers - Nest.balance(before).feathers);
-            // Splněné Přání dne (oddíl 137): tvor poděkuje, Mudrlant a štítek výchovy počkají
-            if (result.prani && ctx.praniDne) ctx.praniDne.done(result.prani, { drawn: true });
             const list = Nest.creatureView(result.state, hereId(result.state), today());
             // Oblíbená věc druhu: radost navíc (srdíčka); poprvé objev v okně s faktem od Mudrlanta (oddíl 22, openFound)
             if (result.fav) setTimeout(() => favJoy(), calm() ? 0 : 700);
@@ -203,9 +199,7 @@
             if (result.found && list) openFound(list.id, itemId, need);
             // Výchova (oddíl 135): co jídlo posílilo nebo co hračka naučila, jemně nad hlavou tvora. Objev a fakt mají přednost
             const taught = vychova ? vychova.afterCare(result.taught, Boolean(result.found || treatText || waterText)) : '';
-            if (taught) setTimeout(() => (ctx.praniDne ? ctx.praniDne.whenClear(() => floatChip(taught)) : floatChip(taught)), calm() ? 0 : result.fav ? TAUGHT_DELAY + 900 : TAUGHT_DELAY);
-            // Tvor něco přinesl do vitríny (oddíl 138, nest-nalezy-ui.js)
-            if (result.nalez && ctx.nalezNews) ctx.nalezNews(result.nalez);
+            if (taught) setTimeout(() => floatChip(taught), calm() ? 0 : result.fav ? TAUGHT_DELAY + 900 : TAUGHT_DELAY);
             if (treatText || waterText) say(treatText || waterText);
             if (doneNote) say(doneNote, { art: 'radost', life: true });
         };
@@ -228,7 +222,7 @@
             const fav = Nest.FAVS[v.c.sp];
             if (!fav) return '';
             const known = Object.values(v.favs || {}).map(id => Nest.likesOf(id));
-            const total = Nest.favTotal(v.c.sp);
+            const total = Nest.FAV_NEEDS.filter(need => fav[need]).length;
             // (pokračuje řádek Povaha, ať je okno Víc nízké)
             return ` <span data-nest-favs>· ${known.length ? `Má nejradši: ${esc(known.join(', '))}` : 'Co má nejradši? Zkoušej jídlo a hračky.'}${known.length && known.length < total ? ' · ještě něco objevíš' : ''}</span>`;
         };
@@ -244,7 +238,7 @@
         // když je jiné okno otevřené (dospělost, karta), počká na jeho zavření. Samo nezmizí: zavře ho až hráč (Super, křížek).
         const FOUND_DELAY = 1600;
         const foundBody = (v, itemId, need) => {
-            const fact = Nest.favFact(v.c.sp, itemId);
+            const fact = need === 'hlad' && Nest.FAVS[v.c.sp] ? Nest.FAVS[v.c.sp].fact : '';
             const what = need === 'hlad' ? 'Oblíbené jídlo' : need === 'nalada' ? 'Oblíbenou hračku' : 'Oblíbenou péči';
             return `
                 <div data-nest-found="${esc(need)}" class="flex flex-col items-center gap-3 text-center">
@@ -961,8 +955,6 @@
             if (!c || !c.hatched || c.pet === today()) return;
             const result = Nest.pet(state, id, today());
             if (result.ok) save(result.state);
-            if (result.prani && ctx.praniDne) ctx.praniDne.done(result.prani);
-            if (result.nalez && ctx.nalezNews) ctx.nalezNews(result.nalez);
         };
         const held = (button) => {
             if (!button.hnHeld || nowMs() - button.hnHeld > 1500) return false;
@@ -1249,7 +1241,7 @@
             }, true);
         }
         return {
-            combos, doCare, flap, flyFeathers, giveCure, held, many, maybePetTip, maybeSay, nowMs, nextEvent: udalosti.next, openLearn, openOffer, petOwl, petSave, prepWings, react, showEvents, tapMs,
+            combos, doCare, flap, giveCure, held, many, maybePetTip, maybeSay, nowMs, nextEvent: udalosti.next, openLearn, openOffer, petOwl, petSave, prepWings, react, showEvents, tapMs,
             treatNote, get drag() { return drag; }, set drag(value) { drag = value; },
             get dragEnded() { return dragEnded; }, set dragEnded(value) { dragEnded = value; }
         };

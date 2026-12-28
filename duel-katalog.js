@@ -49,14 +49,12 @@
         // Pojistka: po 30 tazích každého hráče vyhrává hrdina s vyšší výdrží, stejná výdrž je remíza
         TURN_CAP: 30,
         // Výchova z Hnízda (oddíl 136): tělo dospívajícího a dospělého tvora (na kartě vy: 'h' výdrž, 'a' útok) a naučená schopnost
-        // dospělého (na kartě sk: 'r' Rychlost, 'l' Lov, 's' Uspávání, 'p' Pomoc, 'b' Ochrana, 'c' Léčení; písmena podle nest-vychova.js).
-        // a, h = vždy, vedeni a celé SKILLS jen při zahrání v tahu
+        // dospělého (na kartě sk: 'r' Rychlost, 'l' Lov, 's' Uspávání, 'p' Pomoc). a, h = vždy, vedeni a celé SKILLS jen při zahrání v tahu
         // se správnou odpovědí: rush = smí hned zaútočit, hit = zraní tvora soupeře s nejvyšším útokem, freeze = ten jeden tah neútočí,
-        // team = výdrž ostatním tvým tvorům, shield = štít do začátku tvého dalšího tahu, v tahu soupeře jednou zachytí nejvýš tolik výdrží,
-        // heal = výdrž zpět tvému hrdinovi, nejvýš do plného počtu, alone = výdrž jemu samotnému, když schopnost nemá co dělat (nikdo další
-        // na poli, nikdo k uspání, plný hrdina). Mládě ve fázi 1 až 3, karta ze Sbírky a půjčená karta výchovu nemají
+        // team = výdrž ostatním tvým tvorům, alone = výdrž jemu, když na poli žádný jiný tvůj tvor není. Mládě ve fázi 1 až 3, karta ze
+        // Sbírky a půjčená karta výchovu nemají
         BODY: { h: { h: 1, vedeni: { hp: 1 } }, a: { a: 1 } },
-        SKILLS: { r: { rush: true }, l: { hit: 1 }, s: { freeze: true, alone: 1 }, p: { team: 1, alone: 1 }, b: { shield: 3 }, c: { heal: 2, alone: 1 } },
+        SKILLS: { r: { rush: true }, l: { hit: 1 }, s: { freeze: true }, p: { team: 1, alone: 1 } },
         // Druh, který by z naučené schopnosti nic neměl, protože to umí sám (vlastnost kw), dostane po správné odpovědi místo ní tohle
         SKILL_SWAP: { r: { kw: 'rychly', vedeni: { atk: 1 } } },
         // Dřívější síla vlastních tvorů, platí jen pro karty bez výchovy (hra rozehraná před oddílem 136, vlastní tvor bota bez těla):

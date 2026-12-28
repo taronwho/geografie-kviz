@@ -16,9 +16,10 @@
         } = ctx;
         // Výzdoba (Víc › Výzdoba): ozdoby z Tržnice, každá jde na své pozice (Nest.ITEMS[…].deco) v hnízdě i v krmítku zvlášť
         const SLOT_NAMES = { nahore: 'Nahoře', vlevo: 'Vlevo', vpravo: 'Vpravo', 'mech-l': 'Vlevo', 'mech-r': 'Vpravo' };
-        // Umístěná ozdoba podle pravdy (hlášení hráče 24. 12. 2026: „kamínky určitě nevisí“): na mechu věci leží, hříbek a věci se stands (oddíl 138) stojí, zbytek visí.
+        // Umístěná ozdoba podle pravdy (hlášení hráče 24. 12. 2026: „kamínky určitě nevisí“): na mechu věci leží, hříbek stojí, zbytek visí.
         // Slovesa i „Vyber místo“ sedí na jednu věc i na víc věcí (Lampion visí, Vlaječky visí)
-        const decorWhere = (id, slot, place) => `${id === 'hribek' || Nest.ITEMS[id].stands ? 'Stojí' : slot.startsWith('mech-') ? 'Leží' : 'Visí'} v ${place === 'krmitko' ? 'krmítku' : 'hnízdě'}`;
+        const DECO_STANDS = ['hribek'];
+        const decorWhere = (id, slot, place) => `${DECO_STANDS.includes(id) ? 'Stojí' : slot.startsWith('mech-') ? 'Leží' : 'Visí'} v ${place === 'krmitko' ? 'krmítku' : 'hnízdě'}`;
         const decorList = () => {
             const state = load();
             const place = DECO_PLACE(here());
@@ -29,7 +30,7 @@
             const slotsHere = domov ? DomovyUi.decoSlots(place) : Nest.DECO_SLOTS;
             // Vlastní ozdoby jako řádky s pozicemi; ostatní (jen ty, které teď Tržnice prodává, sezónní jen v sezóně) jako mřížka
             // malých dlaždic s cenou, ať se okno vejde bez posouvání i s mnoha ozdobami
-            const buyable = Nest.DECO_IDS.filter(id => Nest.ITEMS[id].price && !(bal.items[id] > 0) && Nest.inSeason(id, today()));
+            const buyable = Nest.DECO_IDS.filter(id => !(bal.items[id] > 0) && Nest.inSeason(id, today()));
             const shop = buyable.length ? `<p class="hn-ink-2 mt-0.5 text-[11px] font-black uppercase tracking-wide">Koupit</p><div data-deco-shop class="grid grid-cols-4 gap-1.5">${buyable.map(id => {
                 const item = Nest.ITEMS[id];
                 const ok = bal.feathers >= item.price;
@@ -135,8 +136,6 @@
             });
             Photo.prepare(model, Photo.fileName(model.name, today())).then(photo => {
                 photoNow = photo;
-                // Přání dne (oddíl 137): fotka je hotová, tvor poděkuje, až hráč okno zavře
-                if (ctx.photoTaken) ctx.photoTaken(id);
                 const box = overlay && overlay.isConnected && overlay.querySelector('[data-photo-box]');
                 if (!box) return;
                 box.innerHTML = `<img src="${esc(photo.url)}" alt="${esc(`Fotka: ${model.name}`)}" data-photo-preview data-shine="${esc(photo.drawn.shine || '')}" data-stage="${esc(photo.drawn.stage || '')}" data-creature="${esc(photo.drawn.creature || '')}" data-footer="${esc(model.footer)}" class="h-full w-full object-contain">`;

@@ -21,7 +21,7 @@ test('každé jídlo kromě barevných kuliček dělá tělo a každá hračka u
     }
     for (const id of [...Object.keys(Nest.FOOD_BODY), ...Object.keys(Nest.TOY_SKILL)]) assert.ok(Nest.ITEMS[id], id);
     // Každá schopnost se dá naučit
-    assert.deepEqual([...new Set(Object.values(Nest.TOY_SKILL))].sort(), ['b', 'c', 'l', 'p', 'r', 's']);
+    assert.deepEqual([...new Set(Object.values(Nest.TOY_SKILL))].sort(), ['l', 'p', 'r', 's']);
     assert.deepEqual([...new Set(Object.values(Nest.FOOD_BODY))].sort(), ['a', 'h']);
 });
 
@@ -130,31 +130,6 @@ test('dvě zařízení: dny se sjednotí, ustálená výchova se neztratí a vý
     // Znovu zvolená výchova má přednost celá
     const again = stateWith({ gn: 70, vy: { t: 'h', s: 'p', n: 1 } });
     assert.deepEqual(c(Nest.merge(fixed, again, D0)).vy, { t: 'h', s: 'p', n: 1 });
-    // Stejněkrát zvolená znovu na obou: jedna z nich celá, žádná třetí z polovin, a co už hráč viděl, to viděl všude
-    const left = stateWith({ gn: 70, vy: { t: 'h', s: 'l', n: 1, o: 't' } });
-    const right = stateWith({ gn: 70, vy: { t: 'a', s: 's', n: 1, o: 's' } });
-    for (const both of [Nest.merge(left, right, D0), Nest.merge(right, left, D0)]) assert.deepEqual(c(both).vy, { t: 'a', s: 's', n: 1, o: 'ts' });
-});
-
-test('Ochrana a Léčení: učí je jen hračky, povaha ne, a telefon se starší verzí o ně tvora nepřipraví', () => {
-    for (const [toy, sk] of [['stan-z-vetvi', 'b'], ['plysovy-medvidek', 'c']]) {
-        const played = Nest.care(stateWith({}, { [toy]: 1 }), D0, 'nalada', toy);
-        assert.deepEqual(played.taught, { s: sk });
-        assert.deepEqual(c(played.state).vc, { [D0]: `.${sk}` });
-        assert.deepEqual(Nest.duelVychova(c(stateWith({ gn: 70, vy: { t: 'h', s: sk } })), ID), { t: 'h', s: sk });
-        // Starší verze písmeno nezná: v uložení ho vynechá a tvor tam může čekat na volbu. Po sloučení nová schopnost zůstane
-        const learnt = stateWith({ gn: 70, vy: { t: 'h', s: sk, o: 'ts' } });
-        for (const older of [{ t: 'h' }, { t: 'h', s: 'r' }, { t: 'h', s: 'l' }, { t: 'h', s: 's' }, { t: 'h', s: 'p' }]) {
-            const old = stateWith({ gn: 70, vy: older });
-            for (const both of [Nest.merge(learnt, old, D0), Nest.merge(old, learnt, D0)]) assert.equal(c(both).vy.s, sk, JSON.stringify(older));
-        }
-        const days = stateWith({ vc: { '2026-12-10': `a${sk}`, '2026-12-11': `.${sk}` } });
-        for (const both of [Nest.merge(days, stateWith({ vc: { '2026-12-10': 'a.' } }), D0), Nest.merge(stateWith({}), days, D0)]) assert.equal(Nest.vychovaOf(c(both), ID).s, sk);
-    }
-    // Dospělému bez hraní schopnost podle povahy dál dává jen čtyři původní
-    const byNature = new Set();
-    for (let i = 0; i < 60; i++) { const state = Nest.parse({ v: 11, start: '2026-01-01', dev: 'aa', seed: 'semeno', g: {}, c: { [`p${i}`]: { ...c(stateWith({ gn: 70 })) } } }); byNature.add(Nest.vychovaOf(state.c[`p${i}`], `p${i}`).s); }
-    assert.deepEqual([...byNature].sort(), ['l', 'p', 'r', 's']);
 });
 
 test('neplatný zápis se zahodí a vejce výchovu nemá', () => {

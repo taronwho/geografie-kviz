@@ -19,8 +19,7 @@ const young = ({ sp = 'tucnak', today = DAY, items = {}, feathers = 100, hatched
         x: {}, g: { 'test|start': { d: ago(2), f: feathers, ...(Object.keys(items).length ? { i: items } : {}) } }, dev: {}, sits: {}, base: { before: '', f: 0, i: {}, better: '' }, me: 'dtest', play: { d: '', n: 0 }
     });
 };
-// (bez peříček za Přání dne: to si tvor vybírá sám, tests/nest-prani-dne.test.js)
-const feathers = (state) => Nest.balance(state).feathers - Object.entries(state.g).filter(([key]) => key.startsWith('prani-dne|')).reduce((sum, [, g]) => sum + g.f, 0);
+const feathers = (state) => Nest.balance(state).feathers;
 const extras = (state, today = DAY) => Nest.extrasOf(state, state.c.tvor, today).map(x => `${x.id}${x.today ? ':hotovo' : ''}`);
 
 test('oblíbené věci: každý řádek FAVS míří na existující druh a věc, fakty jsou celé věty', () => {
@@ -256,7 +255,7 @@ test('migrace na verzi 5: starší uložení se nezmění, jen dostane verzi; sl
     const old = young({ v: 4 });
     const after = Nest.settle(old, DAY, NOW).state;
     assert.equal(after.v, Nest.VERSION);
-    assert.deepEqual({ ...withoutSkills(after), v: 4, al: undefined, pd: undefined }, { ...old, al: undefined, pd: undefined });
+    assert.deepEqual({ ...withoutSkills(after), v: 4, al: undefined }, { ...old, al: undefined });
     // Neznámé hodnoty nových polí parse zahodí
     const dirty = Nest.parse({ ...old, c: { tvor: { ...old.c.tvor, fv: { hlad: DAY, letani: DAY, nalada: 'zitra' }, ln: { [DAY]: 'Věta.', spatne: 'x', [Nest.addDays(DAY, -1)]: 5 } } } });
     assert.deepEqual(dirty.c.tvor.fv, { hlad: DAY });

@@ -248,8 +248,7 @@
     // 120 = Póza karty v dospělosti u vejce a mladého tvora od Mudrlanta.
     // 121 = Mořský koník, mlok skvrnitý, 5 jedovatých a rohatých žab a legendární Yatagarasu (Sluneční vejce, Zlatý kintsugi, domov Sluneční svatyně).
     // 122 = Pořadí dne v Tajemné otázce (mystery_board, místo i v mystery_stats).
-    // 123 = Nové předměty do Hnízda (jídlo, hračky, péče, výzdoba, Bylinka zapomnění) jdou darovat, prodat a vyměnit.
-    const REQUIRED_SCHEMA = 123;
+    const REQUIRED_SCHEMA = 122;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)
     const HISTORY_SIZE = 1500;
     const REQUEST_TIMEOUT = 12000;
