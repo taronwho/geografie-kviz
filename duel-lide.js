@@ -7,6 +7,8 @@
 //   na server ji pošle v dávce. Na ostatní čeká. Platí vždycky server: když vrátí něco jiného, obrazovka se srovná podle něj.
 // - Ztracená nebo pomalá odpověď: totéž volání se stejným klíčem znovu, server ho podruhé neprovede. Zpráva s verzí, kterou telefon už zná,
 //   se zahodí. Kód posun znamená, že hra je dál: přijde hotový stav a neodeslané akce propadnou.
+// - Pauza (98.32): její akce jdou vždycky samostatným voláním a smí je poslat i ten, kdo není na tahu. Zprávu, ve které se nezměnilo nic než
+//   návrh pauzy (hv není novější než verze, kterou telefon zná), hra nepřehrává a rozehrané karty kvůli ní nepropadnou, jen se pošlou znovu.
 // - Vypršelý termín nikdy nerozhoduje telefon. Po rezervě na síť zavolá funkci (co: hra) a ta ho dořeší.
 (function (root, factory) {
     const isNode = typeof module === 'object' && module.exports;
@@ -27,6 +29,8 @@
     const TOPIC_WAIT = 2500; // jak dlouho okruh počká na otázku, ať jdou oba jedním voláním
     const EDGE = 1500; // neodeslané karty odejdou nejpozději takhle dlouho před koncem času
     const LATE = T.NET + 250; // kdy po konci času se ptát serveru, jak to dopadlo
+    const PAUSE_BEAT = 5000; // jak často se ptát v pauze, soupeřovo Chci pokračovat je tak vidět do pár sekund
+    const PAUSE_TRIES = 6; // kolikrát poslat akci pauzy znovu, když je hra mezitím dál
     const KOD = /^[a-z]{3,12}$/;
     const BAD_LINK = 'Spojení se serverem nejde. Zkus to za chvíli.';
 
@@ -105,6 +109,8 @@
         return { sure: true, step: { events: r.events, frames: r.frames, state: r.state } };
     };
 
+    // Pauza ze zprávy, časy v hodinách telefonu. Hra staršího enginu ji nemá, pak je null a aplikace pauzu nenabízí
+    const openPause = (p, at) => (p ? { ...p, until: Number.isFinite(p.zbyva) ? at + p.zbyva : 0, znovu: p.znovu > 0 ? at + p.znovu : 0, start: p.start > 0 ? at + p.start : 0 } : null);
     // Zpráva ze serveru připravená pro obrazovku: každý krok má i stav po sobě. at = kdy na serveru vznikla, v hodinách telefonu
     const openMessage = (raw, ver, at) => {
         const msg = Server.unpack(raw);
@@ -115,7 +121,7 @@
         // until = termín serveru, ms = kolik má hráč podle pravidel, watch = odpočet začne, až doběhne přehrávání soupeřova tahu
         const clock = c ? { faze: c.faze, moje: c.moje, until: at + c.zbyva, celkem: c.celkem, ms: c.celkem - (c.prehrava ? T.WATCH : 0), watch: c.prehrava === true } : null;
         if (clock && !clock.watch) clock.end = clock.until;
-        return { ver, view: msg.view, steps, q: msg.q, clock, over: msg.over };
+        return { ver, view: msg.view, steps, q: msg.q, clock, pz: openPause(msg.pz, at), over: msg.over };
     };
     // Za jak dlouho nejpozději skončí tah soupeře, který se neozývá: zbytek téhle části a všechny další (98.6)
     const turnLeft = (clock, q, now) => {
@@ -137,18 +143,18 @@
         const cardsWait = ask.davka > 0 ? ask.davka : Infinity; // 0 = karty odejdou, až když rozhoduje server nebo končí čas
         const now = () => env.now();
         // Co obrazovka právě ukazuje: view i s akcemi, které server ještě nepotvrdil
-        const g = { id: env.id, view: null, q: null, clock: null, over: null, quiet: null, link: true };
+        const g = { id: env.id, view: null, q: null, clock: null, pz: null, over: null, quiet: null, link: true };
         let queue = []; // zprávy, které obrazovka ještě neukázala
-        let wait = []; // akce, které server ještě nemá: { a, step (telefon ji už ukázal), done (obrazovka na ni čeká), silent (nemá vlastní krok) }
+        let wait = []; // akce, které server ještě nemá: { a, step (telefon ji už ukázal), done (obrazovka na ni čeká), silent (nemá vlastní krok), pauza (akce pauzy, její heard dostane { error }) }
         let batch = null; // odeslaná dávka { klic, ver, items, tries }
         let got = 0; // nejnovější verze hry, kterou telefon dostal
         let own = null; // otázka, kterou telefon poslal, i se správnou možností { data, correct }
         let closed = false;
         let held = false; // obrazovka přehrává: dotazy počkají
-        let sendTimer = 0, sendAt = 0, pulseTimer = 0, lateTimer = 0, pulseNo = 0, asking = false, bad = 0;
+        let sendTimer = 0, sendAt = 0, pulseTimer = 0, lateTimer = 0, pauseTimer = 0, pulseNo = 0, asking = false, bad = 0;
 
-        const close = () => { closed = true; pulseNo += 1; for (const t of [sendTimer, pulseTimer, lateTimer]) env.cancel(t); };
-        const gone = (kod, text) => { if (closed) return; const lost = [...(batch ? batch.items : []), ...wait]; close(); lost.forEach(x => x.done && x.done({ steps: [], state: g.view, error: text || BAD_LINK })); if (env.onGone) env.onGone(kod, text); };
+        const close = () => { closed = true; pulseNo += 1; for (const t of [sendTimer, pulseTimer, lateTimer, pauseTimer]) env.cancel(t); };
+        const gone = (kod, text) => { if (closed) return; const lost = [...(batch ? batch.items : []), ...wait]; close(); lost.forEach(x => { if (x.pauza) x.heard({ error: '' }); else if (x.done) x.done({ steps: [], state: g.view, error: text || BAD_LINK }); }); if (env.onGone) env.onGone(kod, text); };
         const link = (ok) => { bad = ok ? 0 : bad + 1; const next = ok || bad < 2; if (next !== g.link) { g.link = next; if (env.onLink) env.onLink(next); } };
         const news = () => { if (!closed && queue.length && env.onNews) env.onNews(); };
         const meta = (msg) => { g.q = msg.q; g.clock = msg.clock; g.over = msg.over; watchOwn(); };
@@ -162,20 +168,47 @@
         };
         const startClock = () => { const c = g.clock; if (c && c.end === undefined) c.end = Math.min(c.until, now() + c.ms); return c; };
 
+        // --- Pauza ---
+        // Platí vždycky ta z nejnovější zprávy, na přehrávání nečeká. Její konec a propadlý vlastní návrh dořeší server, telefon ho o to jen požádá
+        const paused = () => Boolean(g.pz && g.pz.faze === 'pauza');
+        const offering = () => Boolean(g.pz && g.pz.moje && g.pz.faze === 'navrh');
+        const setPause = (pz) => {
+            g.pz = pz;
+            env.cancel(pauseTimer);
+            if (closed || !pz || !pz.until || !(paused() || offering())) return;
+            pauseTimer = env.later(() => { if (!batch && !wait.length) resolve(); setPause(g.pz); }, Math.max(2000, pz.until + LATE - now()));
+        };
+        // Za jak dlouho se zeptat znovu: v pauze řídčeji než ten, kdo čeká na tah, a kdo čeká na odpověď soupeře, ten častěji než jindy na tahu
+        const rhythm = (ms) => {
+            if (!ms || !g.pz || !g.pz.faze || (env.hidden && env.hidden())) return ms;
+            if (paused()) return Math.max(g.pz.chci ? ask.ceka : PAUSE_BEAT, g.view && g.view.cur === ME ? 0 : ms);
+            return g.pz.moje ? Math.min(ms, ask.ceka) : ms;
+        };
+        // co: navrh, ano, ne, dal. Vrací slib s { error }
+        const pause = (co, more) => new Promise(heard => {
+            if (closed || g.over) { heard({ error: '' }); return; }
+            wait.push({ a: { type: 'pauza', co, ...more }, step: null, silent: true, pauza: true, tries: 0, heard });
+            flush();
+        });
+
         // Nová zpráva do zásoby. Starší nebo známá verze se zahodí. Akce, které server do té doby nedostal, už neplatí
         const receive = (raw, ver, stari = 0) => {
             if (closed || !raw || ver <= got) return false;
+            const quiet = raw.hv !== undefined && raw.hv <= got;
             got = ver;
             const msg = openMessage(raw, ver, now() - stari);
-            if (wait.length) { drop('Čas na tah už vypršel.'); msg.jump = true; }
+            setPause(msg.pz);
+            if (quiet) return true;
+            if (wait.some(x => !x.pauza)) { drop(paused() ? '' : 'Čas na tah už vypršel.'); msg.jump = true; }
             if (!msg.steps.length) msg.jump = true;
             queue.push(msg);
             return true;
         };
         // Neodeslané akce propadnou. Vzdát se ale jde vždycky, to se pošle, i když je hra mezitím dál
         const drop = (text) => {
-            const lost = wait.filter(x => x.a.type !== 'concede');
-            wait = wait.filter(x => x.a.type === 'concede');
+            const stays = (x) => x.a.type === 'concede' || x.pauza;
+            const lost = wait.filter(x => !stays(x));
+            wait = wait.filter(stays);
             env.cancel(sendTimer);
             sendTimer = 0;
             lost.forEach(x => x.done && x.done({ steps: [], state: null, jump: true, error: text }));
@@ -183,6 +216,8 @@
         const take = () => { const msg = queue.shift() || null; if (msg) { g.view = msg.view; meta(msg); } return msg; };
 
         // --- Akce hráče ---
+        // Když soupeř může každou chvíli potvrdit pauzu, jdou karty na server hned, ať se do ní nestihnou ztratit
+        const cardsSoon = () => (offering() ? 0 : cardsWait);
         const planSend = (ms) => {
             const at = Math.min(now() + ms, g.clock ? Math.max(now(), g.clock.until - EDGE) : Infinity);
             if (sendTimer && sendAt <= at) return;
@@ -196,6 +231,9 @@
         // jump = stav se má ukázat bez přehrávání
         const act = (action) => {
             if (closed || g.over || queue.length || wait.some(x => x.done) || (batch && batch.items.some(x => x.done))) return { error: 'Počkej, než server odpoví.' };
+            if (paused()) return { error: 'Hra je pozastavená.' };
+            // Domluvená pauza začne hned po odpovědi, na karty už nedojde
+            if (g.pz && g.pz.faze === 'ano' && action.type !== 'answer' && action.type !== 'advice') return { error: 'Pauza právě začíná.' };
             const p = predict(g.view, action);
             if (p.error) return { error: p.error };
             // Kdo se ozval až při hraní karet, má zase celých 60 sekund (duel-server.js one)
@@ -205,7 +243,7 @@
             g.view = p.step.state;
             wait.push({ a: action, step: p.step });
             // Na odpověď soupeř kouká, tak odejde hned. Okruh chvíli počká na otázku, karty na další karty
-            if (action.type === 'answer') flush(); else planSend(action.type === 'topic' ? TOPIC_WAIT : cardsWait);
+            if (action.type === 'answer') flush(); else planSend(action.type === 'topic' ? TOPIC_WAIT : cardsSoon());
             return { steps: [p.step], state: g.view };
         };
         // Otázka k vybranému okruhu: když okruh ještě neodešel, jdou jedním voláním
@@ -227,8 +265,11 @@
         const flush = () => {
             env.cancel(sendTimer);
             sendTimer = 0;
-            if (closed || batch || !wait.length) return;
-            batch = { klic: env.key(), ver: got, items: wait.splice(0, Server.ACTS_MAX), tries: 0 };
+            if (closed || batch) return;
+            if (g.over) wait = wait.filter(x => { if (x.pauza) x.heard({ error: '' }); return !x.pauza; });
+            if (!wait.length) return;
+            const first = wait.findIndex(x => x.pauza);
+            batch = { klic: env.key(), ver: got, items: wait.splice(0, first === 0 ? 1 : first > 0 ? Math.min(first, Server.ACTS_MAX) : Server.ACTS_MAX), tries: 0, shifts: 0 };
             pulseNo += 1; // odpověď na dotaz, který je na cestě, už bude stará
             env.cancel(pulseTimer);
             send();
@@ -254,9 +295,37 @@
                 env.cancel(slow);
                 link(true);
                 if (!reply.zprava) { gone(kod, reply.chyba.text); return; }
+                // Od odeslání se nezměnilo nic než návrh pauzy: tytéž akce platí dál, jen k nové verzi
+                if (kod === 'posun' && reply.zprava.hv <= mine.ver && reply.ver > mine.ver && mine.shifts < PAUSE_TRIES) {
+                    if (reply.ver > got) { got = reply.ver; setPause(openPause(reply.zprava.pz, now())); }
+                    mine.ver = got;
+                    mine.tries = 0;
+                    mine.shifts += 1;
+                    send();
+                    return;
+                }
                 batch = null;
-                settle(mine.items, reply);
+                if (mine.items[0].pauza) settlePause(mine.items[0], reply);
+                else settle(mine.items, reply);
             }, again);
+        };
+        // Odpověď na akci pauzy. Když se hra mezitím pohnula, telefon si nejdřív stáhne, co se stalo (i s animacemi), a pak akci pošle znovu
+        const settlePause = async (x, reply) => {
+            if (reply.chyba && reply.chyba.kod === 'posun') {
+                x.tries += 1;
+                await pulse(true);
+                if (closed || g.over || queue.some(m => m.over)) { x.heard({ error: '' }); return; }
+                if (x.tries >= PAUSE_TRIES) { x.heard({ error: BAD_LINK }); return; }
+                wait.unshift(x);
+                flush();
+                return;
+            }
+            if (reply.ver > got) receive(reply.zprava, reply.ver);
+            else if (reply.ver === got) setPause(openPause(reply.zprava.pz, now()));
+            x.heard({ error: reply.chyba ? reply.chyba.text : '' });
+            if (wait.length) { if (wait.some(y => y.done || y.silent)) flush(); else planSend(cardsSoon()); }
+            beat(mineNow() ? ask.tah : ask.ceka);
+            news();
         };
         // Odpověď na dávku: co telefon ukázal, se porovná, zbytek se přehraje
         const settle = (items, reply) => {
@@ -264,6 +333,7 @@
             const shown = items.filter(x => x.step);
             const moves = items.filter(x => !x.silent).length;
             const asked = items.find(x => x.done);
+            if (reply.ver >= got) setPause(msg.pz);
             got = Math.max(got, reply.ver);
             meta(msg);
             const clean = reply.ok && !reply.opakovane && msg.steps.length === moves && shown.every((x, i) => canon(x.step.events) === canon(msg.steps[i].events));
@@ -285,14 +355,14 @@
             if (asked) asked.done(ok ? { steps: rest, state: msg.view } : { steps: [], state: msg.view, jump: true, error: reply.opakovane ? '' : text });
             else if (!ok && env.onFix) env.onFix({ state: view, text: reply.chyba && reply.chyba.kod === 'posun' ? '' : text });
             else if (reply.chyba && msg.q && msg.q.stav === 'nacita' && env.onFix) env.onFix({ state: view, text: '', ask: true });
-            if (wait.length) { if (wait.some(x => x.done || x.silent)) flush(); else planSend(cardsWait); }
+            if (wait.length) { if (wait.some(x => x.done || x.silent)) flush(); else planSend(cardsSoon()); }
             beat(mineNow() ? ask.tah : ask.ceka);
         };
 
         // --- Je něco nového? ---
-        const beat = (ms) => { env.cancel(pulseTimer); if (!closed && !g.over) pulseTimer = env.later(pulse, ms); };
-        const pulse = async () => {
-            if (closed || batch || held) return; // po odpovědi a po přehrání se dotaz naplánuje znovu
+        const beat = (ms) => { env.cancel(pulseTimer); if (!closed && !g.over) pulseTimer = env.later(() => pulse(), rhythm(ms)); };
+        const pulse = async (force = false) => {
+            if (closed || batch || (held && !force)) return; // po odpovědi a po přehrání se dotaz naplánuje znovu
             const mine = (pulseNo += 1);
             let r;
             try { r = await within(env, env.rpc('duel_pulse', { p_game: env.id, p_ver: got, p_device: env.device, p_take: false, p_background: Boolean(env.hidden && env.hidden()) })); } catch (error) {
@@ -338,10 +408,10 @@
             return { chyba: { kod: 'server', text: BAD_LINK } };
         };
         // Vzdát se jde kdykoli, i když je na tahu soupeř. Co server ještě nedostal, propadne
-        const concede = () => new Promise(done => { drop(''); wait.push({ a: { type: 'concede' }, step: null, done }); flush(); });
+        const concede = () => new Promise(done => { drop(''); wait = wait.filter(x => { if (x.pauza) x.heard({ error: '' }); return !x.pauza; }); wait.push({ a: { type: 'concede' }, step: null, done }); flush(); });
 
         return Object.assign(g, {
-            act, question, asked, take, enter, concede, close, startClock, flush, resolve,
+            act, question, asked, take, enter, concede, pause, paused, close, startClock, flush, resolve,
             // Obrazovka přehrává: dotazy počkají. Po dohrání se telefon hned zeptá, když na tahu není
             hold: (on) => { const was = held; held = on; if (was && !on && !batch) beat(mineNow() ? ask.tah : 0); },
             // Aplikace se vrátila do popředí nebo se vrátila síť

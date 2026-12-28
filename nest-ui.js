@@ -1642,7 +1642,7 @@
         });
         // Přání dne (oddíl 137): bublina tvora ve scéně, okno s příběhem a poděkování (nest-prani-dne-ui.js)
         const praniDne = PraniDneUi.create({
-            BTN, busy: () => busy || Boolean(morph), calm, deps, dialog, feather, flyFeathers: pece.flyFeathers, here, hereId, load, Nest, openPhoto, root: () => root(), save, showTab, sound, thumb, today,
+            BTN, BTN_SOFT, busy: () => busy || Boolean(morph), calm, deps, dialog, feather, flyFeathers: pece.flyFeathers, here, hereId, load, Nest, openPhoto, root: () => root(), save, showTab, sound, thumb, today,
             pet: () => { const owl = root() && root().querySelector('[data-nest-creature="owl"]'); if (owl) petTap(owl); }
         });
         // Realistická vejce (oddíl 82): okno převzetí nového vejce a přemalování (nest-realvejce-ui.js)

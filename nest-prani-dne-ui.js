@@ -27,7 +27,7 @@
     const titleOf = (p) => (isTrip(p) ? VODA.title : (p.kind === 'pohadka' && p.story && p.story.title) || STORY_TITLE[p.kind]);
     // Co udělá klepnutí (pro čtečku)
     const TAP = {
-        jidlo: 'Klepni a vyber jídlo', hracka: 'Klepni a vyber hračku', prochazka: 'Klepni a jděte ven', pohadka: 'Klepni a čti',
+        jidlo: 'Klepni a vyber jídlo', hracka: 'Klepni a vyber hračku', prochazka: 'Klepni a jděte ven', pohadka: 'Klepni a vyber, od koho číst',
         mazleni: 'Klepni a pomazli se', fotka: 'Klepni a foť'
     };
     const X_SVG = '<svg viewBox="0 0 24 24" class="hn-prani-x" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
@@ -79,22 +79,38 @@
     };
 
     // ----- Okno s příběhem (procházka, pohádka) -----
-    // p = prani ze splnPraniDne, h = { BTN, name, pic (obrázek tvora), feather }
+    // p = prani ze splnPraniDne, h = { BTN, name, pic (obrázek tvora), feather }. Pod pohádkou stojí malým písmem její původ (story.origin).
+    // V nízkém okně jsou obrázky u pohádky menší, ať se text vejde bez posouvání (POHADKA_MAX v nest-pohadky.js)
     const storyHtml = (p, h) => `<div data-prani-dne-story="${p.kind}"${isTrip(p) ? ' data-voda' : ''} class="flex flex-col items-center gap-3 short:gap-2.5">
             <div class="flex items-end justify-center gap-2" aria-hidden="true">${h.pic}<span class="hn-prani-pic">${artHtml(p.kind, artOf(p))}</span></div>
-            <p data-prani-dne-text class="hn-ink w-full hyphens-auto text-[15px] font-semibold leading-[1.45]" lang="cs">${esc(glue(p.story ? p.story.text : ''))}</p>
+            <p data-prani-dne-text class="hn-ink w-full hyphens-auto text-[15px] font-semibold leading-[1.45]" lang="cs">${esc(glue(p.story ? p.story.text : ''))}</p>${p.story && p.story.origin ? `
+            <p data-prani-dne-origin class="hn-ink-2 -mt-1.5 w-full text-[11.5px] font-semibold leading-tight">${esc(glue(p.story.origin))}</p>` : ''}
             <div class="hn-panel flex w-full items-center gap-2.5 rounded-2xl px-3 py-2.5"><p class="hn-ink min-w-0 flex-1 text-[13.5px] font-semibold leading-snug"><b class="block text-[12px] font-black">${esc(h.name)}</b>${esc(glue(p.thanks))}</p>${p.feathers ? `<span data-prani-dne-feathers="${p.feathers}" class="hn-prani-plus"><span class="sr-only">Dostáváš peříčka: </span>+${p.feathers}${h.feather('h-5 w-5')}</span>` : ''}</div>
             <button type="button" data-close data-autofocus class="${h.BTN} w-full">Super</button>
         </div>`;
+
+    // ----- Od koho dnes číst -----
+    // Knížky na výběr před pohádkou (Nest.autoriPohadek): šest na dnešek a pod nimi okno se všemi autory po oblastech. Barva hřbetu patří
+    // k autorovi napořád. h = { BTN_SOFT, name, pic }
+    const BARVY = 8;
+    const barva = (id) => [...id].reduce((sum, ch) => (sum * 31 + ch.charCodeAt(0)) % 997, 7) % BARVY;
+    const knihaHtml = (one) => `<button type="button" data-prani-dne-autor="${one.id}" class="hn-kniha hn-kniha-${barva(one.id)}${one.read ? ' hn-kniha-ctena' : ''}"><span class="hn-kniha-j">${esc(glue(one.name))}</span><span class="hn-kniha-k">${esc(glue(one.read ? 'přečteno všechno' : one.info))}</span></button>`;
+    const authorsHtml = (list, h) => `<div data-prani-dne-autori class="flex flex-col gap-3 short:gap-2.5">
+            <div class="flex items-center gap-2.5">${h.pic}<p class="hn-ink min-w-0 flex-1 text-[15px] font-semibold leading-snug">${esc(h.name)} si poslechne příběh od autora, kterého vybereš.</p></div>
+            <div class="hn-knihy">${list.map(knihaHtml).join('')}</div>
+            <button type="button" data-prani-dne-vsichni class="${h.BTN_SOFT} w-full">Všichni autoři</button>
+        </div>`;
+    const shelvesHtml = (police) => `<div data-prani-dne-police class="flex flex-col gap-4">${police.map(one => `<section class="flex flex-col gap-2"><h3 class="hn-ink text-[13px] font-black">${esc(one.name)}</h3><div class="hn-knihy">${one.autori.map(knihaHtml).join('')}</div></section>`).join('')}</div>`;
 
     // ----- Ovladač -----
     const START_MS = 900;    // poděkování přijde až po animaci péče
     const LIFE_MS = 5200;    // jak dlouho poděkování zůstane
     const TICK_MS = 200;
     const RETRY_MS = 400;
+    const KROK = 'prani-pohadka'; // krok okna pro Zpět v telefonu (nest-zpet-ui.js)
     const MASK = 0.25;       // maska tvora stačí ve čtvrtině velikosti
     const create = (ctx) => {
-        const { BTN, busy, calm, deps, dialog, feather, flyFeathers, here, hereId, load, Nest, openPhoto, pet, save, showTab, sound, thumb, today } = ctx;
+        const { BTN, BTN_SOFT, busy, calm, deps, dialog, feather, flyFeathers, here, hereId, load, Nest, openPhoto, pet, save, showTab, sound, thumb, today } = ctx;
         const doc = root.document;
         const screen = ctx.root;
         let el = null;
@@ -305,8 +321,8 @@
         const holds = () => Boolean(thanks && stageNow() && hereId(load()) === thanks.id && (thanks.wait > 0 || (thanks.side === 'nahore' && el)));
 
         // --- Klepnutí ---
-        const tell = () => {
-            const result = Nest.splnPraniDne(load(), today());
+        const tell = (autor = '') => {
+            const result = Nest.splnPraniDne(load(), today(), autor);
             if (!result.ok || !result.prani.story) { mount(); return; }
             save(result.state);
             drop();
@@ -314,12 +330,28 @@
             sound('nest');
             const p = result.prani;
             const c = result.state.c[p.id];
-            const overlay = dialog(titleOf(p), storyHtml(p, { BTN, feather, name: nameOf(result.state, p.id), pic: thumb(c, 'h-24 w-24 short:h-20 short:w-20', p.kind === 'pohadka' ? 'zavrene' : 'stastne') }));
+            const big = p.kind === 'pohadka' ? 'h-24 w-24 short:h-14 short:w-14' : 'h-24 w-24 short:h-20 short:w-20';
+            // Krok okna je stejný jako u výběru autora, takže Zpět v telefonu okno zavře a k výběru se nevrací
+            const overlay = dialog(titleOf(p), storyHtml(p, { BTN, feather, name: nameOf(result.state, p.id), pic: thumb(c, big, p.kind === 'pohadka' ? 'zavrene' : 'stastne') }), undefined, '', p.kind === 'pohadka' ? [KROK, () => tell()] : null);
             if (!overlay || !overlay.querySelector) return;
             deps.renderIcons(overlay);
             const pic = overlay.querySelector('.hn-prani-art img');
             if (pic) pic.addEventListener('error', () => noPic(pic), { once: true });
         };
+        // Pohádka: nejdřív od koho. Klepnutí na knížku příběh rovnou otevře a přání splní
+        const onAuthor = (event) => {
+            const book = event.target.closest('[data-prani-dne-autor]');
+            if (book) tell(book.dataset.praniDneAutor);
+            else if (event.target.closest('[data-prani-dne-vsichni]')) openAll();
+        };
+        const openAuthors = () => {
+            const w = Nest.praniDne(load(), today());
+            if (!w || w.kind !== 'pohadka') { mount(); return; }
+            if (w.status === 'done') { tell(); return; }
+            const { nabidka } = Nest.autoriPohadek(load(), today());
+            dialog('Od koho dnes číst?', authorsHtml(nabidka, { BTN_SOFT, name: nameOf(load(), w.id), pic: thumb(load().c[w.id], 'h-14 w-14 shrink-0 short:h-12 short:w-12', 'stastne') }), onAuthor, '', [KROK, openAuthors]);
+        };
+        const openAll = () => dialog('Všichni autoři', shelvesHtml(Nest.autoriPohadek(load(), today()).police), onAuthor, '', [`${KROK}-vsichni`, openAll]);
         const tap = () => {
             const w = wishNow();
             if (!w || busy()) return;
@@ -334,6 +366,7 @@
             }
             if (w.kind === 'mazleni') pet();
             else if (w.kind === 'fotka') openPhoto();
+            else if (w.kind === 'pohadka') openAuthors();
             else tell();
         };
         // Foťák vyfotil tvora (nest-stavba-ui.js openPhoto): přeje si zrovna on fotku?
@@ -350,5 +383,5 @@
         const finish = () => { root.clearInterval(ticker); root.clearTimeout(retry); ticker = 0; thanks = null; after = []; drop(); if (watch) watch.disconnect(); };
         return { afterPaint, done, finish, holds, itemFor, photoTaken, tap, whenClear };
     };
-    return { ART, bubbleHtml, create, ICON, spot, storyHtml, STORY_TITLE, thanksHtml, titleOf, wordsOf };
+    return { ART, authorsHtml, bubbleHtml, create, ICON, shelvesHtml, spot, storyHtml, STORY_TITLE, thanksHtml, titleOf, wordsOf };
 });
