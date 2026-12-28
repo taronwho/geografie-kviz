@@ -23,9 +23,8 @@
     const esc = (value) => String(value === null || value === undefined ? '' : value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
     const parse = (raw) => { try { return JSON.parse(raw); } catch (error) { return null; } };
     const plural = (n, one, few, many) => `${n.toLocaleString('cs-CZ')}${NB}${n === 1 ? one : n >= 2 && n <= 4 ? few : many}`;
-    // Adresa pro lidi bez https:// a lomítka na konci (mudrlant.eu/app), site jen jméno webu (mudrlant.eu)
-    const shown = (url) => url.replace(/^https?:\/\//, '').replace(/\/+$/, '');
-    const site = (url) => shown(url).split('/')[0];
+    // Adresa pro lidi: jen jméno webu (mudrlant.eu), odtud se na /app/ přesměruje sama
+    const site = (url) => url.replace(/^https?:\/\//, '').split('/')[0];
     // „dnes ve 14:05“, „zítra v 9:30“, „30. 12. ve 14:05“
     const when = (time, now = Date.now()) => {
         const date = new Date(time);
@@ -224,7 +223,7 @@
             if (phone === 'iphone') {
                 show({ step: 'kod', small: true, title: 'Hra je připravená', on, body: `
                     <div class="${PANEL}">${codeHtml(pretty)}${copyHtml}</div>
-                    ${stepsHtml(['Zkopíruj si kód.', icon ? `Otevři Safari a napiš do adresy <b>${esc(shown(where.to))}</b>.` : `V${NB}Safari otevři <a href="${esc(where.to)}" class="font-black text-brand-700 underline underline-offset-2 dark:text-cream">${esc(shown(where.to))}</a>.`,
+                    ${stepsHtml(['Zkopíruj si kód.', icon ? `Otevři Safari a napiš do adresy <b>${esc(site(where.to))}</b>.` : `V${NB}Safari otevři <a href="${esc(where.to)}" class="font-black text-brand-700 underline underline-offset-2 dark:text-cream">${esc(site(where.to))}</a>.`,
                         `Klepni na Sdílet a vyber <b>Přidat na plochu</b>.`, `Otevři hru z${NB}nové ikony, klepni na <b>Převést hru ze staré adresy</b> a kód vlož.`])}
                     ${secret}${wait}${buttons(button('zpet', 'Zpět do hry', LIGHT))}` });
             } else {

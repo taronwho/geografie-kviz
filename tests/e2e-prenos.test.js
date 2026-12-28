@@ -276,7 +276,7 @@ test('převod hry na novou adresu', { skip: !chromium && 'Playwright není nains
         const one = await phone({ seeds: { [OLD]: GAME }, agent: IPHONE, icon: true });
         const old = await one.open(`${OLD}#prevod`);
         await step(old, 'kod');
-        assert.match(await textOf(old), /Zkopíruj si kód.*Otevři Safari a napiš do adresy mudrlant\.eu\/app.*Přidat na plochu.*nové ikony/);
+        assert.match(await textOf(old), /Zkopíruj si kód.*Otevři Safari a napiš do adresy mudrlant\.eu\..*Přidat na plochu.*nové ikony/);
         const code = await codeOf(old);
         const fresh = await one.open(NEW);
         await fresh.click('#prenos-uvitani');
