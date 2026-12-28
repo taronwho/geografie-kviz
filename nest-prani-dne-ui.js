@@ -21,7 +21,7 @@
     const ICON = { jidlo: 'heart', hracka: 'heart', prochazka: 'footprints', pohadka: 'book-open', mazleni: 'heart', fotka: 'heart' };
     const STORY_TITLE = { prochazka: 'Procházka', pohadka: 'Pohádka' };
     // Kdo dýchá pod vodou, má místo procházky výlet pod hladinou (obrázek mušle, záloha vlnky)
-    const VODA = { title: 'Výlet pod hladinou', tap: 'Klepni a vyražte spolu na výlet', art: 'icons/hnizdo/predmet-musle.webp', icon: 'waves' };
+    const VODA = { title: 'Výlet pod hladinou', tap: 'Klepni a vyražte spolu na výlet', art: 'icons/hnizdo/predmet-musle.webp', icon: 'fish' };
     const isTrip = (p) => Boolean(p.voda) && p.kind === 'prochazka';
     const artOf = (p) => (isTrip(p) ? VODA.art : ART[p.kind] || '');
     const titleOf = (p) => (isTrip(p) ? VODA.title : (p.kind === 'pohadka' && p.story && p.story.title) || STORY_TITLE[p.kind]);
