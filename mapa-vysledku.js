@@ -9,7 +9,7 @@
 })(typeof self !== 'undefined' ? self : this, (core) => {
     'use strict';
 
-    const { decodeNumbers, distanceKm } = core;
+    const { distanceKm, REGIONAL_DIGITS } = core;
 
     // Místo na pobřeží nebo na hranici: tak daleko může být stát, ke kterému ještě patří (obrysy jsou zjednodušené)
     const NEAR_KM = 15, BORDER_KM = 30;
@@ -44,12 +44,28 @@
 
     // --- Data ---
 
-    const decodePath = (text, step = 1) => {
-        const numbers = decodeNumbers(text);
-        let x = 0, y = 0;
-        for (let i = 0; i < numbers.length; i += 2) { x += numbers[i] * step; y += numbers[i + 1] * step; numbers[i] = x; numbers[i + 1] = y; }
-        return Int32Array.from(numbers);
+    // Stejný zápis jako decodeNumbers v quiz-core.js, jen rovnou do pole souřadnic: přehled má přes 100 tisíc čísel a na telefonu
+    // se rozbaluje před prvním kreslením
+    const DIGITS = new Uint8Array(128);
+    [...REGIONAL_DIGITS].forEach((digit, value) => { DIGITS[digit.charCodeAt(0)] = value; });
+    let buffer = new Int32Array(4096);
+    // step = krok souřadnic; ty jsou zapsané jako rozdíly od předchozího bodu. Bez step jde o prostá čísla.
+    const decode = (text, step) => {
+        const length = text.length;
+        if (buffer.length < length) buffer = new Int32Array(length * 2);
+        let at = 0, value = 0, shift = 0;
+        for (let i = 0; i < length; i++) {
+            const chunk = DIGITS[text.charCodeAt(i)];
+            if (chunk > 31) { value |= (chunk & 31) << shift; shift += 5; continue; }
+            value |= chunk << shift;
+            const number = value & 1 ? -((value + 1) >> 1) : value >> 1;
+            buffer[at] = step ? number * step + (at > 1 ? buffer[at - 2] : 0) : number;
+            at++; value = 0; shift = 0;
+        }
+        return buffer.slice(0, at);
     };
+    const decodeNumbers = (text) => decode(text, 0);
+    const decodePath = (text, step = 1) => decode(text, step);
     const withBox = (item, paths) => {
         let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
         for (const path of paths) for (let i = 0; i < path.length; i += 2) {
@@ -67,7 +83,7 @@
     const decodeCell = (raw, bits, x = 0, y = 0) => ({
         bits, x, y,
         // Každý prstenec zvlášť, ať jde vynechat, co je mimo výřez; díry (Lesotho) drží u svého státu
-        states: (raw.s || []).map(([state, ...rings]) => { const paths = rings.map(ring => decodePath(ring)); return withBox({ state, paths, boxes: paths.map(path => withBox({}, [path])) }, paths); }),
+        states: (raw.s || []).map(([state, ...rings]) => { const paths = rings.map(ring => decodePath(ring)); const boxes = paths.map(path => withBox({}, [path])); return { state, paths, boxes, x0: Math.min(...boxes.map(box => box.x0)), y0: Math.min(...boxes.map(box => box.y0)), x1: Math.max(...boxes.map(box => box.x1)), y1: Math.max(...boxes.map(box => box.y1)) }; }),
         islands: shapes(raw.i), ice: shapes(raw.g), shelves: shapes(raw.f), lakes: shapes(raw.l),
         borders: shapes(raw.b), dashed: shapes(raw.d), regions: shapes(raw.k),
         rivers: (raw.r || []).map(([rank, name, text]) => { const path = decodePath(text); return withBox({ rank, name, paths: [path] }, [path]); }),
@@ -98,25 +114,34 @@
     // --- Umístění na obrazovce ---
 
     // Převod jednotek kusu dat na pixely výřezu; volá visit(měřítko, posun x, posun y) pro každou viditelnou kopii světa
+    // V přiblížení 2 a 3 stačí mřížka celých pixelů, celý svět má pak míň bodů. GRID = dílků na pixel.
+    const GRID = 2;
     const placements = (cell, view, margin = 0) => {
         const scale = view.size / 2 ** cell.bits;
         // west, east = okraje světa v jednotkách kusu dat (šev na 180. poledníku, viz trace)
-        return worldCopies(view, margin).map(copy => ({ scale, dx: cell.x * scale + copy * view.size - view.left, dy: cell.y * scale - view.top, west: -cell.x, east: 2 ** cell.bits - cell.x }));
+        return worldCopies(view, margin).map(copy => ({ scale, dx: cell.x * scale + copy * view.size - view.left, dy: cell.y * scale - view.top, west: -cell.x, east: 2 ** cell.bits - cell.x, wide: view.width, high: view.height, grid: view.zoom <= 3 ? 1 : GRID }));
     };
     const isVisible = (item, { scale, dx, dy }, view, margin = 0) => item.x1 * scale + dx >= -margin && item.x0 * scale + dx <= view.width + margin && item.y1 * scale + dy >= -margin && item.y0 * scale + dy <= view.height + margin;
-    // Cesta do kreslicího plátna (moveTo, lineTo, closePath). Body padnou na mřížku půl pixelu a opakované se vynechají: v malém
+    // Cesta do kreslicího plátna (moveTo, lineTo, closePath). Body padnou na mřížku (grid) a opakované se vynechají: v malém
     // přiblížení ubude většina bodů a sousedé na sebe pořád navazují, protože se zaokrouhlují stejně.
     // Body za okrajem světa se vysunou o SEAM pixelů: kopie světa se na 180. poledníku překryjí a nezůstane mezi nimi čára.
-    const GRID = 2, SEAM = 1.5;
-    const trace = (target, path, { scale, dx, dy, west = -Infinity, east = Infinity }, closed) => {
-        let lastX = NaN, lastY = NaN, count = 0;
+    // Část cesty, která celá leží za stejným okrajem výřezu (wide, high), se zkrátí na spojnici krajních bodů: ve výřezu se tím
+    // nic nezmění a z Ruska nebo Kanady zbude pár bodů. OUTSIDE = rezerva na tloušťku čar.
+    const SEAM = 1.5, OUTSIDE = 16;
+    const trace = (target, path, { scale, dx, dy, west = -Infinity, east = Infinity, wide = Infinity, high = Infinity, grid = GRID }, closed) => {
+        const far = wide + OUTSIDE, low = high + OUTSIDE;
+        let lastX = NaN, lastY = NaN, lastSide = 0, drawnSide = 0, count = 0, waiting = false;
         for (let i = 0; i < path.length; i += 2) {
             const unit = path[i], shift = unit < west ? -SEAM : unit > east ? SEAM : 0;
-            const x = Math.round((unit * scale + dx + shift) * GRID) / GRID, y = Math.round((path[i + 1] * scale + dy) * GRID) / GRID;
+            const x = Math.round((unit * scale + dx + shift) * grid) / grid, y = Math.round((path[i + 1] * scale + dy) * grid) / grid;
             if (x === lastX && y === lastY) continue;
-            if (count) target.lineTo(x, y); else target.moveTo(x, y);
-            lastX = x; lastY = y; count++;
+            const side = (x < -OUTSIDE ? 1 : x > far ? 2 : 0) | (y < -OUTSIDE ? 4 : y > low ? 8 : 0);
+            // Předchozí bod počká: když leží se sousedy za stejným okrajem, vynechá se
+            if (waiting && !(drawnSide & lastSide & side)) { target.lineTo(lastX, lastY); drawnSide = lastSide; }
+            if (count) waiting = true; else { target.moveTo(x, y); drawnSide = side; }
+            lastX = x; lastY = y; lastSide = side; count++;
         }
+        if (waiting) target.lineTo(lastX, lastY);
         if (closed && count) {
             // Ostrůvek menší než půl pixelu by zmizel, zůstane jako tečka
             if (count < 3) { target.lineTo(lastX + 1, lastY); target.lineTo(lastX + 1, lastY + 1); target.lineTo(lastX, lastY + 1); }
@@ -266,37 +291,49 @@
 
         // Součtová tabulka políček oblasti: podíl oblasti pod obdélníkem popisku
         const sums = new Int32Array((columns + 1) * (rows + 1));
-        const loadSums = (belongs) => {
-            let count = 0, sumX = 0, sumY = 0;
-            for (let row = 0; row < rows; row++) {
+        // Oblast = políčka pole field s hodnotou value (u moří jen mimo pevninu); vrátí i obdélník, ve kterém leží
+        const loadSums = ({ field, value, offshore }) => {
+            let count = 0, sumX = 0, sumY = 0, left = columns, right = -1, top = rows, bottom = -1;
+            for (let row = 0, index = 0; row < rows; row++) {
                 let line = 0;
-                for (let column = 0; column < columns; column++) {
-                    if (belongs(row * columns + column)) { line++; count++; sumX += column; sumY += row; }
-                    sums[(row + 1) * (columns + 1) + column + 1] = sums[row * (columns + 1) + column + 1] + line;
+                for (let column = 0, sum = (row + 1) * (columns + 1) + 1; column < columns; column++, index++, sum++) {
+                    if (field[index] === value && !(offshore && owners[index] >= 0)) {
+                        line++; sumX += column; sumY += row;
+                        if (column < left) left = column;
+                        if (column > right) right = column;
+                    }
+                    sums[sum] = sums[sum - columns - 1] + line;
                 }
+                if (line) { count += line; if (row < top) top = row; bottom = row; }
             }
-            return { count, x: (sumX / count + 0.5) * MASK, y: (sumY / count + 0.5) * MASK };
+            return { count, x: (sumX / count + 0.5) * MASK, y: (sumY / count + 0.5) * MASK, x0: left * MASK, y0: top * MASK, x1: (right + 1) * MASK, y1: (bottom + 1) * MASK };
         };
-        const share = (box) => {
-            const x0 = clamp(Math.floor(box[0] / MASK), 0, columns), x1 = clamp(Math.ceil(box[2] / MASK), 0, columns), y0 = clamp(Math.floor(box[1] / MASK), 0, rows), y1 = clamp(Math.ceil(box[3] / MASK), 0, rows);
+        const share = (left, top, right, bottom) => {
+            const x0 = clamp(Math.floor(left / MASK), 0, columns), x1 = clamp(Math.ceil(right / MASK), 0, columns), y0 = clamp(Math.floor(top / MASK), 0, rows), y1 = clamp(Math.ceil(bottom / MASK), 0, rows);
             const area = (x1 - x0) * (y1 - y0), wide = columns + 1;
             return area > 0 ? (sums[y1 * wide + x1] - sums[y0 * wide + x1] - sums[y1 * wide + x0] + sums[y0 * wide + x0]) / area : 0;
         };
         // Nejlepší místo pro jméno uvnitř oblasti: co nejvíc v oblasti, co nejblíž jejímu středu
-        const placeInside = (name, style, kind, belongs, { least = 0.9, limit = 3, minimum = 6 } = {}) => {
+        const placeInside = (name, style, kind, where, { least = 0.9, limit = 3, minimum = 6 } = {}) => {
             if (!name || used.has(name)) return false;
-            const region = loadSums(belongs);
+            const region = loadSums(where);
             if (region.count < minimum) return false;
             let best = null;
             for (const lines of wraps(name, limit)) {
                 const block = blockOf(lines, style);
                 if (block.width > view.width - 2 * EDGE || block.width * block.height > region.count * MASK * MASK * 1.6) continue;
-                for (let y = EDGE + block.height / 2; y <= view.height - EDGE - block.height / 2; y += 7) {
-                    for (let x = EDGE + block.width / 2; x <= view.width - EDGE - block.width / 2; x += 9) {
-                        const box = boxAt(x, y, block), covered = share(box);
+                const halfX = block.width / 2, halfY = block.height / 2;
+                // Střed jména, které má v oblasti ležet z větší části, je vždy v jejím obdélníku
+                const firstX = EDGE + halfX + Math.max(0, Math.ceil((region.x0 - EDGE - halfX) / 9)) * 9, firstY = EDGE + halfY + Math.max(0, Math.ceil((region.y0 - EDGE - halfY) / 7)) * 7;
+                const lastX = Math.min(view.width - EDGE - halfX, region.x1), lastY = Math.min(view.height - EDGE - halfY, region.y1);
+                for (let y = firstY; y <= lastY; y += 7) {
+                    for (let x = firstX; x <= lastX; x += 9) {
+                        const covered = share(x - halfX, y - halfY, x + halfX, y + halfY);
                         if (covered < least) continue;
                         const score = covered * 1.4 - Math.hypot((x - region.x) / view.width, (y - region.y) / view.height) - lines.length * 0.06;
-                        if ((!best || score > best.score) && board.fits([box], 3)) best = { score, x, y, lines, box };
+                        if (best && score <= best.score) continue;
+                        const box = boxAt(x, y, block);
+                        if (board.fits([box], 3)) best = { score, x, y, lines, box };
                     }
                 }
             }
@@ -331,7 +368,7 @@
         for (let index = 0; index < total; index++) if (owners[index] >= 0) visible.set(owners[index], (visible.get(owners[index]) || 0) + 1);
         const order = [...visible.keys()].sort((a, b) => (b === pinState) - (a === pinState) || visible.get(b) - visible.get(a));
         const alone = order.length === 1 && order[0] === pinState;
-        const stateLabel = (state, least) => placeInside(names[state], state === pinState ? 'pinState' : 'state', 'state', index => owners[index] === state, { least, minimum: state === pinState ? 6 : 12 });
+        const stateLabel = (state, least) => placeInside(names[state], state === pinState ? 'pinState' : 'state', 'state', { field: owners, value: state }, { least, minimum: state === pinState ? 6 : 12 });
         const waiting = [];
         // Zblízka uvnitř jednoho státu mají přednost města, jméno státu se vejde až nakonec
         const pinLater = view.zoom >= 7 && alone;
@@ -358,7 +395,9 @@
                 // Největší viditelný kus státu
                 const boxes = entry.boxes.filter(item => isVisible(item, at, view, -8)).map(item => ({ x: (item.x0 + item.x1) / 2 * at.scale + at.dx, y: (item.y0 + item.y1) / 2 * at.scale + at.dy, wide: (item.x1 - item.x0) * at.scale, high: (item.y1 - item.y0) * at.scale }));
                 const box = boxes.sort((one, other) => other.wide * other.high - one.wide * one.high)[0];
-                if (box && Math.min(box.wide, box.high) <= 60 && Math.max(box.wide, box.high) <= 150) small.push({ ...box, name: names[entry.state] });
+                // Ostrov z větší části za okrajem by měl jméno daleko v moři, třeba nad sousedem
+                const inside = (middle, length, limit) => Math.min(limit, middle + length / 2) - Math.max(0, middle - length / 2) >= length * 0.75;
+                if (box && Math.min(box.wide, box.high) <= 60 && Math.max(box.wide, box.high) <= 150 && inside(box.x, box.wide, view.width) && inside(box.y, box.high, view.height)) small.push({ ...box, name: names[entry.state] });
             }
             for (const { name, x, y, wide, high } of small.sort((one, other) => other.wide * other.high - one.wide * one.high)) placePoint(name, 'islet', 'state', x, y, clamp(wide / 2, 3, 60), { reachY: clamp(high / 2, 3, 60), allowed: mostlySea, marked: false });
         }
@@ -378,7 +417,7 @@
         for (const { area, at } of areasIn(seas, entry => (entry.kind === 'o' || entry.kind === 'm') && entry.zoom <= view.zoom + 1.3)) {
             if (seaCount >= seaLimit) break;
             areaCells(area, at);
-            if (placeInside(area.name, area.kind === 'o' ? 'ocean' : 'sea', 'sea', index => seaMask[index] && owners[index] < 0, { least: 0.94, minimum: 20 })) seaCount++;
+            if (placeInside(area.name, area.kind === 'o' ? 'ocean' : 'sea', 'sea', { field: seaMask, value: 1, offshore: true }, { least: 0.94, minimum: 20 })) seaCount++;
         }
 
         // 4. Větší města
@@ -401,7 +440,7 @@
             const count = areaCells(area, at), x = (area.x0 + area.x1) / 2 * at.scale + at.dx, y = (area.y0 + area.y1) / 2 * at.scale + at.dy;
             const small = count * MASK * MASK < 1500;
             let placed = false;
-            if (count && !(small && (area.kind === 'i' || area.kind === 'j'))) placed = placeInside(area.name, AREA_STYLES[area.kind], area.kind === 'j' ? 'lake' : 'area', index => seaMask[index], { least: area.kind === 'k' ? 0.9 : 0.8, minimum: 10 });
+            if (count && !(small && (area.kind === 'i' || area.kind === 'j'))) placed = placeInside(area.name, AREA_STYLES[area.kind], area.kind === 'j' ? 'lake' : 'area', { field: seaMask, value: 1 }, { least: area.kind === 'k' ? 0.9 : 0.8, minimum: 10 });
             // Malý ostrov nebo jezero: jméno vedle něj jako u města
             if (!placed && small && 'ij'.includes(area.kind)) {
                 const reach = clamp((area.x1 - area.x0) * at.scale / 2, 2, 16);

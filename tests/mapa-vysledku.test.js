@@ -202,3 +202,22 @@ test('mapa je zapsaná všude, kde má být, a cizí dlaždice nikde nezůstaly'
     assert.doesNotMatch(pane, /style=/);
     assert.match(read('licence.html'), /Natural Earth/);
 });
+
+test('dekodér souřadnic dává totéž co decodeNumbers hry, části cest mimo výřez se vynechají a tvar uvnitř zůstane', () => {
+    const { REGIONAL_DIGITS, decodeNumbers } = require('../quiz-core.js');
+    const encode = (number) => { let value = number < 0 ? -number * 2 - 1 : number * 2, text = ''; do { const chunk = value % 32; value = Math.floor(value / 32); text += REGIONAL_DIGITS[chunk + (value ? 32 : 0)]; } while (value); return text; };
+    const numbers = [0, 0, 5, -7, -31, 32, 16384, -16383, 131072, -131072, 1, -1], text = numbers.map(encode).join('');
+    assert.deepEqual(decodeNumbers(text), numbers);
+    const sums = numbers.map((_, index) => numbers.filter((__, at) => at <= index && at % 2 === index % 2).reduce((sum, value) => sum + value, 0));
+    assert.deepEqual([...Mapa.decodePath(text)], sums);
+    const at = { scale: 1, dx: 0, dy: 0, wide: 100, high: 100 };
+    const drawn = (path) => { const points = []; Mapa.trace({ moveTo: (x, y) => points.push([x, y]), lineTo: (x, y) => points.push([x, y]), closePath() {} }, path, at, true); return points; };
+    // Obdélník přes levou půlku výřezu s členitým okrajem daleko vlevo: z okraje zbudou krajní body
+    const far = Array.from({ length: 40 }, (_, step) => [-200 - (step % 2) * 9, 90 - step * 2]).flat();
+    assert.deepEqual(drawn([50, 10, 50, 90, ...far]), [[50, 10], [50, 90], [-200, 90], [-209, 12]]);
+    // Cesta kolem dokola výřezu nesmí rohy zkrátit: výřez leží celý uvnitř
+    const around = [[-50, -50], [50, -60], [150, -50], [160, 50], [150, 150], [50, 160], [-50, 150], [-60, 50]];
+    const kept = drawn(around.flat()), inside = kept.reduce((odd, [bx, by], index) => { const [ax, ay] = kept[(index + kept.length - 1) % kept.length]; return (ay > 50 !== by > 50 && 50 < (ax - bx) * (50 - by) / (ay - by) + bx) !== odd; }, false);
+    assert.ok(inside, JSON.stringify(kept));
+    for (const [index, [bx, by]] of kept.entries()) { const [ax, ay] = kept[(index + kept.length - 1) % kept.length]; for (let step = 0; step <= 10; step++) { const x = ax + (bx - ax) * step / 10, y = ay + (by - ay) * step / 10; assert.ok(x < 0 || x > 100 || y < 0 || y > 100, `${x} ${y}`); } }
+});

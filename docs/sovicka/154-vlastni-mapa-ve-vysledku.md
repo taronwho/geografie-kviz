@@ -56,7 +56,7 @@ napsat latinkou, na mapě není. Státy se jmenují přesně jako ve hře. Hlavn
 
 ### Známé meze
 
-- Čtyři sporná území bez českého jména (Jihopatagonské ledové pole a tři mělčiny) se kreslí bez popisku, stejně asi 200 menších ostrovů a krajin.
+- Asi 200 menších ostrovů a krajin bez českého jména nemá popisek.
 - Zámořské části Francie, Nizozemska a dalších států nesou jméno státu, ke kterému patří.
 - Zblízka je pobřeží hranaté (podklad je v měřítku 1 : 10 mil.), nejvíc v Antarktidě.
 

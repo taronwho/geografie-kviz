@@ -7,6 +7,7 @@ const table = (text) => Object.fromEntries(text.trim().split(/\s*[;\n]\s*/).filt
 
 // Závislá a sporná území (QID → jméno); suverénní státy mají jména z data/countries.json
 export const TERRITORIES = table(`
+Q1169008=Serranilla;Q1257783=Bajo Nuevo;Q628716=Scarborough;Q1031467=Jihopatagonské ledové pole;
 Q11703=Americké Panenské ostrovy;Q1183=Portoriko;Q126125=Svatý Martin;Q26273=Svatý Martin;Q129003=Francouzská jižní území;Q131198=Heardův ostrov
 Q13353=Montserrat;Q133888=Ashmorův a Cartierův ostrov;Q14773=Macao;Q16635=Guam;Q16641=Americká Samoa;Q16644=Severní Mariany;Q18221=Turks a Caicos
 Q21203=Aruba;Q223=Grónsko;Q23635=Bermudy;Q25228=Anguilla;Q25230=Guernsey;Q25279=Curaçao;Q25305=Britské Panenské ostrovy;Q25362=Svatý Bartoloměj

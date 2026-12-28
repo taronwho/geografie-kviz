@@ -42,7 +42,7 @@ test('Mapa ve výsledku otázky v prohlížeči', { skip: !chromium && 'Playwrig
     t.after(async () => { await browser.close(); server.close(); });
 
     // Otázka tématu Zeměpis v tréninku, které se v uložené relaci vymění poloha; Nevím ukáže výsledek a otevře se záložka Mapa
-    const openResult = async (place, { width = 390, height = 780, colorScheme = 'light', deviceScaleFactor = 2, isCzech = false } = {}) => {
+    const openResult = async (place, { width = 390, height = 780, colorScheme = 'light', deviceScaleFactor = 2, isCzech = false, beforeMap = null } = {}) => {
         const context = await browser.newContext({ serviceWorkers: 'block', viewport: { width, height }, colorScheme, deviceScaleFactor, reducedMotion: 'reduce' });
         await context.addInitScript((entries) => {
             if (sessionStorage.getItem('seeded')) return;
@@ -82,6 +82,7 @@ test('Mapa ve výsledku otázky v prohlížeči', { skip: !chromium && 'Playwrig
         await tab.goto(`${origin}/?mapa#obnovit`);
         await tab.click('[data-action="give-up"]');
         await tab.waitForSelector('[data-action="result-tab"][data-step="map"]');
+        if (beforeMap) await beforeMap(tab);
         requests.push('---');
         await tab.click('[data-action="result-tab"][data-step="map"]');
         await tab.waitForFunction(() => document.getElementById('result-map').dataset.labels);
@@ -186,24 +187,39 @@ test('Mapa ve výsledku otázky v prohlížeči', { skip: !chromium && 'Playwrig
         }
     });
 
-    await t.test('rychlost: překreslení po načtení dat', async () => {
-        const { context, tab } = await openResult('praha', { deviceScaleFactor: 3 });
-        const times = await tab.evaluate(async ({ places }) => {
-            const load = async (file) => (await fetch(`data/mapa-vysledku${file}.json`)).json();
-            const data = await load(''), tiles = new Map();
-            const drawer = window.MudrlantMapaVysledkuUi.create({ loadOverview: async () => data, loadTile: async (name) => { if (!tiles.has(name)) tiles.set(name, await load(`/${name}`)); return tiles.get(name); } });
-            const container = document.getElementById('result-map'), out = {};
-            for (const [place, [lat, lon]] of Object.entries(places)) for (const zoom of [2, 5, 8]) {
-                await drawer.render(container, { lat, lon, zoom });
-                const start = performance.now();
-                await drawer.render(container, { lat, lon, zoom });
-                out[`${place} ${zoom}`] = Math.round((performance.now() - start) * 10) / 10;
-            }
-            return out;
-        }, { places: PLACES });
-        t.diagnostic(`překreslení v ms: ${JSON.stringify(times)}`);
-        // Na telefonu je cíl 50 ms; tady velká rezerva kvůli sdílenému procesoru a kreslení bez grafické karty
-        for (const [name, time] of Object.entries(times)) assert.ok(time < 600, `${name}: ${time} ms`);
-        await context.close();
+    await t.test('rychlost: první kreslení ve spuštěné aplikaci i další přiblížení, po stažení dat a včetně dokreslení plátna', async () => {
+        for (const slowdown of [1, 4]) {
+            let times = null;
+            const { context } = await openResult('praha', { deviceScaleFactor: 3, beforeMap: async (tab) => {
+                const session = await tab.context().newCDPSession(tab);
+                await session.send('Emulation.setCPUThrottlingRate', { rate: slowdown });
+                times = await tab.evaluate(async ({ places }) => {
+                    const load = async (file) => (await fetch(`data/mapa-vysledku${file}.json`)).json(), out = {};
+                    const { createView, tilesFor } = window.MudrlantMapaVysledku, tiles = {}, raw = await load('');
+                    const available = new Set(raw.tiles.split(' '));
+                    for (const [lat, lon] of Object.values(places)) for (const name of tilesFor(createView({ lat, lon, zoom: 8, width: 358, height: 327 }), available)) tiles[name] = tiles[name] || await load(`/${name}`);
+                    const frame = document.createElement('div');
+                    Object.assign(frame.style, { position: 'fixed', left: '0', top: '0', width: '358px', height: '327px' });
+                    frame.innerHTML = window.MudrlantMapaVysledkuUi.pane();
+                    document.body.append(frame);
+                    const container = frame.querySelector('#result-map'), drawer = window.MudrlantMapaVysledkuUi.create({ loadOverview: async () => raw, loadTile: async (name) => tiles[name] });
+                    const draw = async (label, [lat, lon], zoom) => {
+                        const start = performance.now();
+                        await drawer.render(container, { lat, lon, zoom });
+                        container.querySelector('canvas').getContext('2d').getImageData(0, 0, 1, 1);
+                        out[label] = Math.round(performance.now() - start);
+                    };
+                    await draw('první', places.praha, 5);
+                    for (const [place, coords] of Object.entries(places)) for (const zoom of [5, 8, 2]) await draw(`${place} ${zoom}`, coords, zoom);
+                    frame.remove();
+                    return out;
+                }, { places: PLACES });
+                await session.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+            } });
+            t.diagnostic(`kreslení v ms, procesor zpomalený ${slowdown}×: ${JSON.stringify(times)}`);
+            // Cíl na telefonu je 50 ms; tady velká rezerva: sdílený procesor a kreslení bez grafické karty
+            for (const [name, time] of Object.entries(times)) assert.ok(time < 500 * slowdown, `${name}: ${time} ms`);
+            await context.close();
+        }
     });
 });

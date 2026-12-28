@@ -49,7 +49,8 @@
         const path = () => new root.Path2D();
         const eachVisible = (key, visit, margin = 8) => { for (const cell of cells) for (const at of Mapa.placements(cell, view, margin)) for (const item of cell[key]) if (Mapa.isVisible(item, at, view, margin)) visit(item, at); };
         const pinState = spot.own ? spot.state : -1;
-        ctx.lineJoin = 'round';
+        // Zdaleka je bodů tolik, že na tvaru spojů nezáleží, a zkosené se kreslí rychleji
+        ctx.lineJoin = zoom <= 3 ? 'bevel' : 'round';
         ctx.lineCap = 'round';
         ctx.fillStyle = palette.sea;
         ctx.fillRect(0, 0, width, height);
@@ -119,6 +120,7 @@
         ctx.lineCap = 'round';
 
         // Popisky
+        ctx.lineJoin = 'round';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         const measured = new Map();
