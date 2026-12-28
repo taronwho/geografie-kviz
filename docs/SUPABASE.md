@@ -651,6 +651,7 @@ sloupec 400) a jinak funguje jako dřív; rámečky ligových sezón zůstanou z
 - `mystery_state()` – můj dnešní stav. `mystery_stats(for_day)` – hráči s tipem, kolik uhodlo (a %), nejrychlejší vyřešení (pražský čas), průměr
   nápověd u úspěšných a můj výsledek; `mystery_friends(for_day)` – přátelé a já seřazení podle vyřešení, bodů a času (jen veřejné údaje profilu)
   a moje místo. Obojí za dnešek až po dořešení (jinak `{ hidden: true }`), za posledních 30 dní vždy. Anon nic.
+- Od schématu 122 `mystery_board(for_day, top_n)` vrací pořadí dne mezi všemi, kdo uhodli (body, při shodě dřívější čas), a `mystery_stats` moje místo (`rank`).
 - Export dat má `tajemna_otazka`, smazání účtu řádky smaže (cizí klíč na profil).
 - Aplikace: na úvodu kompaktní pruh „Tajemná otázka dne · Nápověda 3/8 · další v 14:00“ (zlatá tečka = nová nápověda), po vyřešení „Vyřešeno
   v 9:41 s 2 nápovědami“. Druhý den pruh ukáže včerejší odpověď a kolik hráčů ji uhodlo, dokud ho hráč neotevře nebo neskryje (křížek). Sdílení textem

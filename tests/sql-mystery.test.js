@@ -64,7 +64,7 @@ test('SQL: Tajemná otázka dne', { skip: !available && 'PostgreSQL není dostup
     });
 
     await t.test('anon nic; hráč nezapíše přímo do tabulky a pomocné funkce nevolá', () => {
-        for (const sql of ['select mystery_state();', `select mystery_guess('${DAY}', 0, true, 1);`, 'select mystery_stats();', 'select mystery_friends();', 'select * from mystery_results;']) {
+        for (const sql of ['select mystery_state();', `select mystery_guess('${DAY}', 0, true, 1);`, 'select mystery_stats();', 'select mystery_friends();', 'select mystery_board();', 'select * from mystery_results;']) {
             denied(as(null, sql, at('13:00'), 'anon'), null, `anon: ${sql}`);
         }
         denied(as(A, `insert into mystery_results (user_id, day, guesses, solved, clues, points, solved_at) values ('${A}', '${DAY}', 1, true, 1, 10, now());`), /permission denied/);
@@ -161,7 +161,7 @@ test('SQL: Tajemná otázka dne', { skip: !available && 'PostgreSQL není dostup
         const stats = json(as(A, 'select mystery_stats();', at('21:00')));
         assert.deepEqual({ ...stats, avg_clues: Number(stats.avg_clues) }, {
             day: DAY, hidden: false, players: 7, solved: 5, solved_pct: 71, fastest: '0:21', avg_clues: 5.8,
-            me: { solved: true, clues: 6, guesses: 2, points: 4, solved_at: '16:05' }
+            me: { solved: true, clues: 6, guesses: 2, points: 4, solved_at: '16:05' }, rank: 2
         });
         // C neuhodl, ale vyčerpal tipy: vidí; budoucí a starý den ne
         assert.equal(json(as(C, 'select mystery_stats();', at('21:00'))).players, 7);
@@ -172,6 +172,37 @@ test('SQL: Tajemná otázka dne', { skip: !available && 'PostgreSQL není dostup
         assert.equal(json(as(id(7), `select mystery_stats('${DAY}');`, tomorrow)).players, 7);
         assert.deepEqual((({ players, solved_pct, fastest }) => [players, solved_pct, fastest])(json(as(A, `select mystery_stats('2026-11-11');`, tomorrow))), [0, 0, null]);
         assert.equal(json(as(A, 'select mystery_stats();', tomorrow)).hidden, true, 'nový den: dnešek zase až po dořešení');
+    });
+
+    await t.test('pořadí dne: jen kdo uhodl, body a při shodě dřívější čas; moje místo i mimo nejlepší; jen veřejné údaje', () => {
+        assert.deepEqual(json(as(id(7), 'select mystery_board();', at('21:00'))), { day: DAY, hidden: true }, 'dnešek až po dořešení');
+        const board = json(as(A, 'select mystery_board();', at('21:00')));
+        assert.deepEqual([board.day, board.hidden, board.players, board.solved], [DAY, false, 7, 5]);
+        assert.deepEqual(board.top.map(r => r.rank), [1, 2, 3, 4, 5]);
+        // Pořadí podle tabulky: body sestupně, při shodě čas vyřešení; kdo neuhodl (C a hráč 7), v seznamu není
+        assert.deepEqual(board.top.map(r => r.id), q(`select user_id from mystery_results where day = '${DAY}' and solved order by points desc, solved_at`).split('\n'));
+        assert.ok(!board.top.some(r => r.id === C || r.id === id(7)));
+        const points = board.top.map(r => r.points);
+        assert.deepEqual(points, [...points].sort((a, b) => b - a));
+        assert.ok(points.some((n, i) => i && n === points[i - 1]), 'v datech je i shoda bodů');
+        assert.deepEqual(board.top.filter(r => r.me).map(r => r.id), [A]);
+        assert.deepEqual(board.me, { rank: 2, solved: true, clues: 6, guesses: 2, points: 4, solved_at: '16:05' });
+        assert.deepEqual(Object.keys(board.top[0]).sort(), ['avatar', 'clues', 'color', 'display_name', 'frame', 'guesses', 'id', 'me', 'owl', 'points', 'prestige', 'rank', 'solved', 'solved_at', 'title_pref']);
+        // Místo ve statistikách je u každého stejné jako v pořadí
+        for (const row of board.top) assert.equal(json(as(row.id, 'select mystery_stats();', at('21:00'))).rank, row.rank);
+        // Kdo neuhodl, místo nemá; kratší seznam a moje místo mimo něj; nesmyslný počet se srovná do mezí
+        assert.equal(json(as(C, 'select mystery_stats();', at('21:00'))).rank, null);
+        assert.equal(json(as(C, 'select mystery_board();', at('21:00'))).me, null);
+        const short = json(as(board.top[4].id, `select mystery_board('${DAY}', 2);`, at('21:00')));
+        assert.deepEqual([short.top.length, short.top.some(r => r.me), short.me.rank, short.solved], [2, false, 5, 5]);
+        assert.equal(json(as(A, `select mystery_board('${DAY}', -5);`, at('21:00'))).top.length, 1);
+        // Minulý den vidí každý, prázdný den je prázdný, starší než 30 dní a budoucí ne; nepřihlášený nic
+        const tomorrow = at('11:00', '2026-11-13');
+        assert.equal(json(as(id(7), `select mystery_board('${DAY}');`, tomorrow)).top.length, 5);
+        assert.deepEqual((({ players, solved, top, me }) => [players, solved, top, me])(json(as(A, `select mystery_board('2026-11-11');`, tomorrow))), [0, 0, [], null]);
+        denied(as(A, `select mystery_board('2026-10-01');`, at('21:00')), /30 dní/);
+        denied(as(A, `select mystery_board('2026-11-13');`, at('21:00')), /30 dní/);
+        denied(as(null, 'select mystery_board();'), /Přihlas se/);
     });
 
     await t.test('přátelé: jen přijatí a já, pořadí podle vyřešení, bodů a času, moje místo; jen veřejné údaje', () => {

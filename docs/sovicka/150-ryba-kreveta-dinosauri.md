@@ -1,4 +1,4 @@
-## 150. Kapr koi, krevetka a čtyři dinosauři, Podvodní zahrada (připraveno 27. 12. 2026, schéma 123)
+## 150. Kapr koi, krevetka a čtyři dinosauři, Podvodní zahrada (připraveno 27. 12. 2026, schéma 124)
 
 **Stav: kód, server, texty, karetní duel a prompty jsou hotové, čeká se na obrázky.** Do živé aplikace půjde až s nimi. Prompty, cena a postup
 obrázků: `docs/obrazky/126-ryba-kreveta-dinosauri.md`.
@@ -107,7 +107,7 @@ Bydlí dál na Písečné pláži, takže se nikomu, kdo ho už má, nepřestěh
 
 ### Server
 
-Schéma 123 a `supabase/aktualizace-122-na-123.sql`: katalog Hnízda (`nest_admin_catalog`: druhy, vejce, přírodní vejce) a domov `tun`
+Schéma 124 a `supabase/aktualizace-123-na-124.sql`: katalog Hnízda (`nest_admin_catalog`: druhy, vejce, přírodní vejce) a domov `tun`
 (`nest_domov_of`, `nest_domov_ids`). Upozornění do telefonu říká „Pírko brzy odejde“ místo „brzy odletí“ (`nest_push_items`, blok 62), ať platí
 i pro tvory bez křídel. Stejně tak popis upozornění na záložce Já a tip. Data hráčů se nemění.
 

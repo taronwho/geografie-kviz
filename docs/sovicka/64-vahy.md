@@ -255,7 +255,7 @@ hotovo s hodnocením a odchylkou).
 
 ### Obrazovky (`vahy-ui.js`)
 
-- **Kde:** dlaždice Váhy v Režimech na záložce Hrát (úvod s Vahami dne a volnou hrou) a hra dne Váhy dne na záložce Dnes (Hry dne
+- **Kde:** dlaždice Váhy v Režimech na záložce Hrát (úvod s Vahami dne a volnou hrou) a hra dne Váhy dne na záložce Dnes (Další hry
   a okno Všechny hry, `vahyToday` v `DNES_HRY`). Z Dnes se otevře rovnou kolo (nebo výsledek) a Zpět vede zpátky na Dnes.
 - **Scéna:** tržní stánek s Mudrlantem jako obchodníkem (`icons/vahy/trh.webp`), na pultu váha složená z dílů (stojan, vahadlo,
   dvě misky), aby se vahadlo mohlo naklánět a misky houpat. Rozměry počítá `sceneGeometry` z místa, které na obrazovce zbyde;
