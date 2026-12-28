@@ -141,7 +141,8 @@ Položky zůstaly, jen jsou bez obrázku. Přesná jména souborů jsou v `PHOTO
 ### Dopad na otázky
 
 - Položek ani otázek neubylo v žádném tématu. Nově bez obrázku je 217 položek: Literatura 91, Film 69, Hádej, co jsem 27, Hudba
-  11, Umění 9, Technika 4, Architektura 2, Biologie 2, Sport 1, Mytologie 1.
+  11, Umění 9, Technika 4, Architektura 2, Biologie 2, Sport 1, Mytologie 1. U tří z nich hra obrázek ani dřív neukazovala (mimo
+  téma: Harlej, Garry Winogrand, Ruth Orkin).
 - Měření na 234 dotčených položkách (60 vylosovaných otázek na položku, 14 040 otázek před výměnou a po ní): otázka šla složit
   vždy. Druhy otázek jsou skoro stejné: poznávání podle popisu 6 145 a teď 6 087, autor 3 749 a 3 793, tvůrce 1 632 a 1 639,
   století 656 a 663, ostatní beze změny. Fotka přímo u otázky byla v 2 064 otázkách, teď v 1 257.
