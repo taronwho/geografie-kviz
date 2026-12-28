@@ -8,7 +8,7 @@ Přání uživatele z 28. 12. 2026: „Ať jsou od co nejvíc různých autorů 
 - **Klepnutí na knížku** otevře příběh od toho autora a přání je tím splněné. Do té doby se nic nepočítá, okno jde zavřít a vrátit se později.
 - **Všichni autoři** pod knížkami ukážou nejdřív oblasti (`POLICE`, třeba Česko a Slovensko nebo Starověké Řecko a Řím) a po klepnutí na oblast její autory: lidé podle příjmení, lidová vyprávění bez jména autora na konci. Okno s oblastmi se vejde bez posouvání, autoři v oblasti se posouvají. Zpět v telefonu vede z oblasti na oblasti a z nich na dnešní šestici.
 - **Nic se neopakuje.** U autora se vždycky čte to, co hráč ještě nečetl, a teprve když je přečteno všechno, začne se od nejdéle nečteného. Autor, od kterého je přečteno všechno, má na knížce „přečteno všechno“ (stejně tak celá oblast) a do dnešní šestice se dostane, až když nečtení autoři dojdou.
-- **Dnešní šestice** se za den nemění. Přednost mají autoři, od kterých hráč ještě nečetl nebo nečetl nejdéle. Lidová vyprávění jsou v ní nejvýš dvě, ať je na výběr hlavně z autorů. Aspoň dva jsou autoři, které zná skoro každý (`z: 1`, třeba Karel Čapek nebo Andersen), dokud od nich je co nečteného. Mezi stovkami autorů by jinak zapadli.
+- **Dnešní šestice** se za den nemění. Přednost mají autoři, od kterých hráč ještě nečetl nebo nečetl nejdéle. Lidová vyprávění jsou v ní nejvýš dvě, ať je na výběr hlavně z autorů. Aspoň tři jsou autoři, které zná skoro každý (`z: 1`, třeba Karel Čapek nebo Andersen), dokud od nich je co nečteného. Mezi stovkami autorů by jinak zapadli.
 - Počty příběhů se nikde neukazují.
 
 ### V kódu

@@ -155,6 +155,8 @@ const pickAuthor = async (tab, label, sfx) => {
     const areas = await tab.$$eval(`${DLG} [data-prani-dne-oblast]`, els => els.map(el => el.dataset.praniDneOblast));
     assert.deepEqual(areas, offer.police.map(one => one.id));
     await assertFits(tab, `${label}: oblasti`);
+    const out = await tab.$$eval(`${DLG} .hn-police`, els => els.filter(el => { const box = el.getBoundingClientRect(); const range = document.createRange(); range.selectNodeContents(el.lastElementChild); return range.getBoundingClientRect().right > box.right - 4 || el.scrollHeight > el.clientHeight + 1; }).map(el => el.textContent));
+    assert.deepEqual(out, [], `${label}: jméno oblasti se na tlačítko vejde`);
     await shot(tab, `autori-oblasti-${sfx}`);
     // Každá oblast ukáže svoje autory (seznam se smí posouvat) a zpátky vede tlačítko i Zpět v telefonu
     for (const [n, area] of offer.police.entries()) {

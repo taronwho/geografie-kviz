@@ -165,8 +165,8 @@ test('pohádka: hráč si vybírá autora, nic se neopakuje, dokud je od koho č
         const folk = autori.map(one => Boolean(AUTORI[one.id].l));
         assert.deepEqual(folk, [...folk].sort((a, b) => a - b), name);
     }
-    // Dva autoři z nabídky jsou takoví, které zná skoro každý
-    for (let n = 0; n < 40; n++) assert.ok(Nest.autoriPohadek(wishing('pohadka'), addDays(D0, n)).nabidka.filter(one => AUTORI[one.id].z).length >= 2);
+    // Tři autoři z nabídky jsou takoví, které zná skoro každý
+    for (let n = 0; n < 40; n++) assert.ok(Nest.autoriPohadek(wishing('pohadka'), addDays(D0, n)).nabidka.filter(one => AUTORI[one.id].z).length >= 3);
     for (const one of first.police) assert.deepEqual([one.id in POLICE, one.read], [true, false]);
     for (const one of all) assert.deepEqual(one, { id: one.id, name: AUTORI[one.id].j, info: AUTORI[one.id].k, read: false });
     // Vybraný autor opravdu přijde na řadu, neznámý nebo žádný = vybere hra

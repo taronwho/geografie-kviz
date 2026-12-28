@@ -8,7 +8,7 @@
 // Zápis: id, o = autor nebo sbírka (klíč do AUTORI), n = název okna, t = text.
 // AUTORI: j = jméno na knížce, ze které hráč vybírá, k = kdo to byl nebo odkud, s = police v okně Všichni autoři (klíč do POLICE),
 // p = původ, malým písmem pod příběhem, l = 1 u lidového vyprávění bez jména autora,
-// z = 1 u autora, kterého zná skoro každý (v dnešní šestici jsou aspoň dva takoví).
+// z = 1 u autora, kterého zná skoro každý (v dnešní šestici jsou aspoň tři takoví).
 // Další autoři jsou v dílech nest-pohadky-stred.js, nest-pohadky-zapad.js a nest-pohadky-vychod.js (stejný zápis), tady se jen skládají.
 (function (root, factory) {
     const node = typeof module === 'object' && module.exports;
@@ -43,7 +43,7 @@
         ezop: { j: 'Ezop', k: 'starověké Řecko', s: 'starovek', z: 1, p: 'Ezopova bajka' },
         faidros: { j: 'Phaedrus', k: 'starověký Řím', s: 'starovek', p: 'Phaedrova bajka' },
         lafontaine: { j: 'Jean de La Fontaine', k: 'francouzský bajkař', s: 'francie', z: 1, p: 'Podle Jeana de La Fontaina' },
-        krylov: { j: 'Ivan Krylov', k: 'ruský bajkař', s: 'rusko', z: 1, p: 'Podle I. A. Krylova' },
+        krylov: { j: 'Ivan Krylov', k: 'ruský bajkař', s: 'rusko', p: 'Podle I. A. Krylova' },
         erben: { j: 'Karel Jaromír Erben', k: 'český sběratel pohádek', s: 'cesko', z: 1, p: 'Podle K. J. Erbena' },
         nemcova: { j: 'Božena Němcová', k: 'česká spisovatelka', s: 'cesko', z: 1, p: 'Podle Boženy Němcové' },
         ceska: { j: 'České pohádky', k: 'lidové vyprávění', s: 'cesko', l: 1, p: 'Česká lidová pohádka' },
@@ -70,7 +70,7 @@
         irsko: { j: 'Irské pohádky', k: 'lidové vyprávění', s: 'britanie', l: 1, p: 'Irská lidová pohádka' },
         nemecko: { j: 'Šprýmy ze Schildy', k: 'stará německá kniha', s: 'nemecko', p: 'Staré německé vyprávění' },
         musaus: { j: 'Johann Karl Musäus', k: 'německý pohádkář', s: 'nemecko', p: 'Podle J. K. A. Musäuse' },
-        rumi: { j: 'Rúmí', k: 'perský básník', s: 'blizky', z: 1, p: 'Podle perského básníka Rúmího' },
+        rumi: { j: 'Rúmí', k: 'perský básník', s: 'blizky', p: 'Podle perského básníka Rúmího' },
         zidovska: { j: 'Židovské příběhy', k: 'lidové vyprávění', s: 'zide', l: 1, p: 'Židovské lidové vyprávění' },
         talmud: { j: 'Talmud', k: 'stará židovská kniha', s: 'zide', p: 'Příběh z Talmudu' },
         recka: { j: 'Řecké báje', k: 'starověké Řecko', s: 'starovek', l: 1, p: 'Řecká báje' }

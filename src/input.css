@@ -7699,6 +7699,8 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .hn-kniha-6 { --k1: #8f4a16; --k2: #64300b; }
 .hn-kniha-7 { --k1: #4a4f5c; --k2: #2d313c; }
 @media (max-height: 640px) { .hn-kniha { min-height: 4.3rem; } .hn-police-list { gap: 0.4rem; } .hn-police { min-height: 3rem; padding-block: 0.2rem; font-size: 12.5px; } .hn-hrbety { height: 1.85rem; } }
+/* Na úzkém telefonu by se nejdelší slovo (jihovýchodní) nevešlo */
+@media (max-width: 374px) { .hn-police { gap: 0.4rem; padding-inline: 0.45rem; font-size: 12px; } .hn-hrbety i { width: 5px; } .hn-hrbety i:nth-child(5) { display: none; } }
 @media (prefers-color-scheme: dark) {
     .hn-prani { color: #f6e9d0; background: rgb(48 34 20 / 0.97); box-shadow: 0 0 0 1.5px rgb(240 150 175 / 0.5), 0 6px 14px -6px rgb(0 0 0 / 0.85); }
     .hn-prani-dole::before { box-shadow: -1.5px -1.5px 0 rgb(240 150 175 / 0.5); }

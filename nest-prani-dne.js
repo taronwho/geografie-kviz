@@ -24,7 +24,7 @@
     const KEEP = 21;
     const AUTORU = 6;      // kolik knížek se nabídne před pohádkou
     const LIDOVYCH = 2;    // a kolik z nich smí být lidové vyprávění bez jména autora
-    const ZNAMYCH = 2;     // a kolik z nich je autorů, které zná skoro každý (dokud od nich je co nečteného)
+    const ZNAMYCH = 3;     // a kolik z nich je autorů, které zná skoro každý (dokud od nich je co nečteného)
     const REST = 2;        // druh přání z posledních dvou dnů se neopakuje, dokud je z čeho vybírat
     // need = splní se péčí o tuhle potřebu správným předmětem, bez need = vlastní akce zdarma. w = váha, from = od které fáze,
     // calm = i pro nemocného tvora, text = předpona v pdt
@@ -184,7 +184,7 @@
     };
     // Od koho dnes číst (přání uživatele 28. 12. 2026): hráč si před pohádkou vždycky vybere autora. nabidka = AUTORU knížek na dnešek: napřed
     // autoři, od kterých je co nečteného, z nich ti, od kterých hráč nečetl nejdéle, zbytek rozhodne kostka (po celý den stejná).
-    // Aspoň dva z nich zná skoro každý (z), ať mezi stovkami autorů nezapadnou.
+    // Aspoň tři z nich zná skoro každý (z), ať mezi stovkami autorů nezapadnou.
     // Přečtení autoři přijdou na řadu, až když nečtení dojdou. police = všichni autoři po oblastech, jména podle příjmení, lidová vyprávění na konci.
     // Autor: { id, name, info, read (už od něj není nic nečteného) }
     const autoriPohadek = (state, today) => {
