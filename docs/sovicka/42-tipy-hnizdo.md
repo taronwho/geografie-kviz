@@ -33,21 +33,30 @@ Přání správce: tip o Burze (v Tipech od Mudrlanta žádný nebyl), současn�
 - **Výchova do duelu (27. 12. 2026)**: tip *Výchova do duelu* (`hnizdo-vychova`, bez `news`, za ostatními tipy o Hnízdě, po
   9 odpovědích): „Jídlo a hraní rozhodnou, jaký bude tvor v Karetním duelu. Maso, ryby a hmyz mu zvýší útok, rostliny, semínka a sušenky výdrž. Hračky ho učí schopnost. Dostane to, co bude mít nejvíc dní, než vyroste. Jak na tom je, uvidíš v jeho profilu pod Duel.“ S Hnízdem (`nest`). Výchovu popisuje oddíl 135.
 - **Tutoriál**: prohlídka má krok **Hnízdo** (`tutorial.js` `nest`, cíl `#nest-row`, na nízké obrazovce čip `[data-nest-chip]`). Kdo vejce
-  nemá, tomu se krok vynechá a nepočítá. Od 28. 12. 2026 dostane nový hráč první vejce hned po první otázce (oddíl 151).
-- **Průvodce při první návštěvě Hnízda (přání hráče 11. 12. 2026)**: krátký průvodce o třech bublinách postupně, jednou za
-  život (`nest-pruvodce-ui.js`, stavová podmínka `nest-napovedy.js` `Nest.guideFor`, testy `tests/nest-pruvodce.test.js`
-  a `tests/e2e-nest-pruvodce.test.js`). Vzhled jako tutoriál aplikace: zbytek obrazovky ztlumený (SVG maska s dírami, bez
-  inline stylů), cíl ve zlatém rámečku, bublina s Mudrlantem, „Krok N z M“, **Přeskočit** a **Dál** (v posledním kroku
-  **Hotovo**). Klepnutí na zvýrazněný cíl je jako Dál; klepnutí mimo bublinu, Přeskočit i Escape průvodce ukončí natrvalo.
-  Kroky:
-  - *Co dnes potřebuje* (lišta péče `[data-nest-inv]`): „V rámečku vidíš, co tvor dnes potřebuje. Klepni na věc, nebo ji přetáhni
-    na tvora.“ U vejce *Zahřej vejce*: „Klepni na věc v rámečku, nebo ji přetáhni na vejce. Stačí jednou za den.“
-  - *Mazlení* (tvor ve scéně): „Podrž na tvorovi prst a pohladíš ho. Když ho hladíš každý den, sílí vaše Pouto.“ (podržení =
-    mazlení, první mazlení dne dá 2 body péče do Pouta). Vejce se mazlit nedá, místo toho má krok *Kdy se vylíhne* (nadpis
-    `[data-nest-title]`): „Tady vidíš, za kolik dní se z vejce vylíhne tvor. Počítají se jen dny, kdy vejce zahřeješ.“
-  - *Tržnice, Burza a Víc* (rámeček kolem Tržnice a Burzy v záhlaví a kolem Víc): „V Tržnici kupuješ věci za peříčka, která
-    dostáváš za hraní. Na Burze obchoduješ s ostatními hráči. Ve Víc najdeš zásobu a album.“ Bez zapnutých výměn (Burza
-    v záhlaví chybí) *Tržnice a Víc* bez věty o Burze.
+  nemá, tomu se krok vynechá a nepočítá. Nový hráč vejce ze začátku nemá, Mudrlant mu ho nabídne po 15 odpovězených otázkách (oddíl 151).
+- **Průvodce při první návštěvě Hnízda** (přání hráče 11. 12. 2026, podrobnější a s cestou zpátky od 28. 12. 2026: „zavede mě to do hnízda,
+  řekne ať zahřeju vejce a pak to tady skončí“). Krátké bubliny postupně, jednou za život (`nest-pruvodce-ui.js`, stavová podmínka
+  `Nest.guideFor` v `nest-napovedy.js`, testy `tests/nest-pruvodce.test.js` a `tests/e2e-nest-pruvodce.test.js`). Vzhled jako tutoriál
+  aplikace: zbytek obrazovky ztlumený (SVG maska s dírami, bez inline stylů), cíl ve zlatém rámečku, bublina s Mudrlantem, „Krok N z M“,
+  **Přeskočit** a **Dál** (v posledním kroku **Hotovo**). Klepnutí na zvýrazněný cíl je jako Dál, v posledním kroku ale věc v rámečku rovnou
+  použije. Klepnutí mimo bublinu, Přeskočit i Escape průvodce ukončí natrvalo. Co na obrazovce není, se vynechá a nepočítá.
+
+  | Část | Krok | Text |
+  |---|---|---|
+  | u vejce | Kdy se vylíhne | Tady vidíš, za kolik dní se z vejce vylíhne tvor. Počítají se jen dny, kdy vejce zahřeješ. |
+  | | Tržnice (a Burza) | V Tržnici kupuješ věci za peříčka, která dostáváš za hraní. (Na Burze obchoduješ s ostatními hráči.) |
+  | | Stavba dalšího hnízda | Z větviček, mechu a vlny postavíš hnízdo pro dalšího tvora. Dostáváš je za hraní a péči. |
+  | | Soví les | Sem můžeš poslat dospělé tvory. Budou ti odtud nosit dárky. |
+  | | Zásoba a album | Ve Víc najdeš svoje věci, sklad vajec a album svých tvorů a karet. |
+  | | Když nemáš čas | Když pár dní nebudeš hrát, zapni hlídání. O hnízdo se postará babička sova. |
+  | | Zpátky ke hrám | Ke hrám se vrátíš klepnutím dole na Dnes. Hnízdu stačí jedna krátká návštěva denně. |
+  | | Teď zahřej vejce | Klepni na věc v rámečku, nebo ji přetáhni na vejce. Stačí jednou za den. |
+  | po vylíhnutí | Jak roste | Tvor povyroste každý den, kdy dostane všechno, co potřebuje. Klepnutím na jméno otevřeš jeho profil. |
+  | | Mazlení | Podrž na tvorovi prst a pohladíš ho. Když ho hladíš každý den, sílí vaše Pouto. |
+  | | Co dnes potřebuje | V každé horní záložce klepni na jednu věc, nebo ji přetáhni na tvora. Zelená fajfka znamená, že je na dnes hotovo. |
+
+  - **Po vylíhnutí** přijde druhá část tomu, kdo první viděl u vejce (`nap.pruvodceMlade`), nejvýš tři dny od vylíhnutí. Kdo v Hnízdě začne
+    rovnou s tvorem, dostane obojí najednou: růst, mazlení, celé Hnízdo a péči.
   - **Komu**: novým hráčům. Stav Hnízda: na místě (hnízdo či krmítko) je vejce nebo tvor, hráč **nemá žádného dospělého tvora**
     a **nikdy se s žádným tvorem nemazlil** (`c.pet` prázdné u všech), nehlídá babička sova a průvodce ještě neviděl. Dlouholetí
     hráči ho tak nedostanou.
