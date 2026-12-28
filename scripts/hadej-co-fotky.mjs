@@ -12,7 +12,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
-import { sparql, values, cached, inBatches, id } from './lib/wikidata.mjs';
+import { sparql, values, cached, inBatches, id, PHOTO_REPLACEMENTS } from './lib/wikidata.mjs';
 
 const require = createRequire(import.meta.url);
 const core = require('../quiz-core.js');
@@ -44,6 +44,8 @@ const own = (row) => core.photoWords(row[1]);
 // Jak soubor posoudit: portrét osobnosti bývá i PNG, tuleň je anglicky seal (jinak slovo pečeti mezi znaky a erby)
 const photoName = (group, name) => (group === 'osobnost' ? name.replace(/\.png$/i, '.jpg') : group === 'zvire' ? name.replace(/\bseals?\b/gi, 'tulen') : name);
 const fits = (row, name) => {
+    // Vyřazený soubor (licence, chráněná postava) se do dat nevrátí
+    if (Object.hasOwn(PHOTO_REPLACEMENTS, name)) return false;
     if (WORKS.has(row[2])) return Boolean(REVIEWED.dila[row[0]]) && REVIEWED.dila[row[0]][1] === name;
     const group = Co.KINDS[row[2]].group;
     if (!core.isRealPhoto(photoName(group, name)) || SKIP.has(row[0])) return false;

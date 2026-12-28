@@ -118,7 +118,7 @@ test('Jak odpověděli ostatní', { skip: !chromium && 'Playwright není nainsta
         await Promise.all(document.getAnimations().filter(animation => animation.playState !== 'paused' && animation.effect && animation.effect.getTiming().iterations !== Infinity).map(animation => animation.finished.catch(() => null)));
         const rect = (selector) => { const el = document.querySelector(selector); if (!el) return null; const box = el.getBoundingClientRect(); return { top: box.top, bottom: box.bottom, left: box.left, right: box.right, height: box.height }; };
         return { line: rect('[data-answer-stats]'), verdict: rect('[data-verdict]'), next: rect('[data-action="next"]'), innerHeight, innerWidth, scrollWidth: document.documentElement.scrollWidth,
-            inline: document.querySelectorAll('#app-content [style]:not(#map-tiles img):not([data-progress])').length };
+            inline: document.querySelectorAll('#app-content [style]:not([data-progress])').length };
     });
 
     await t.test('po odpovědi řádek se statistikou ostatních: jeden řádek ve verdiktu, Další zůstává na očích (360×640 a 390×780, světlý i tmavý)', async () => {
