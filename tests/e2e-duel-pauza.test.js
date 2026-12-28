@@ -100,7 +100,19 @@ test('Pauza: návrh počká na konec otázky, odmítnutí, souhlas, obnovení st
     assert.deepEqual(hra.state.idle, [0, 0]);
     await W.endTurn(me.tab);
     await W.until(he.tab, 'okruh');
-    await W.giveUp(me.tab, he.tab);
+    // Druhá pauza: soupeř vybírá okruh a návrh uvidí až po odpovědi. Vzdát se jde i v pauze
+    await propose(me.tab);
+    assert.equal(await slip(me.tab, 'po'), `Návrh pauzy uvidí ${he.name} hned po otázce.`);
+    await W.play(he.tab, 'okruh');
+    await W.play(he.tab, 'otazka');
+    await slip(he.tab, 'ptam', 20000);
+    await he.tab.click('[data-duel-act="net-pauza-ano"]');
+    for (const x of [me, he]) await x.tab.waitForSelector(PAUSE, { timeout: 15000 });
+    await me.tab.click('[data-dpz-okno] [data-duel-act="concede"]');
+    await me.tab.click('[data-duel-act="concede-yes"]');
+    await W.until(me.tab, 'konec');
+    await W.until(he.tab, 'konec');
+    for (const x of [me, he]) assert.equal(await x.tab.$('[data-dpz-okno]:not([hidden])'), null);
     clean(w);
 });
 

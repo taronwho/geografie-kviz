@@ -8525,6 +8525,8 @@ button.dv-side > b { margin-top: 4px; }
 .dpz-listek { position: absolute; z-index: 28; top: max(5px, env(safe-area-inset-top)); right: 56px; left: 114px; display: flex; min-height: calc(var(--du-h) * 0.118 - 6px); flex-direction: column; align-items: stretch; justify-content: center; gap: 4px; padding: 4px 8px 6px; border-radius: 14px; background: #fdf2d8; box-shadow: 0 0 0 2px #3c121c, 0 0 0 4px #ffd66e, 0 6px 16px rgb(10 6 2 / 0.55); color: #3c121c; font-size: 13px; font-weight: 700; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
 .dpz-listek[hidden], .dpz-okno[hidden] { display: none; }
 .dpz-listek b { font-weight: 900; }
+.dpz-jmeno { display: block; }
+.dpz-jmeno-dlouhe { font-size: 11.5px; letter-spacing: -0.01em; }
 .dpz-volba { display: flex; align-items: center; gap: 7px; }
 .dpz-volba button { min-width: 0; min-height: 40px; flex: 1; padding: 0 4px 2px; border-radius: 11px; font-size: 15px; font-weight: 900; line-height: 1; }
 .dpz-ano { background: linear-gradient(#ffd97a, #d8901d); box-shadow: inset 0 0 0 1.5px #fff0c0, 0 0 0 1.5px #3c121c; color: #3c121c; }

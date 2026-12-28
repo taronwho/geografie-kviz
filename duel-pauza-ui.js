@@ -18,6 +18,7 @@
     const MINUTES = T.PAUSE / 60000;
     const NOTE = 4500; // jak dlouho je vidět, jak návrh dopadl
     const WAIT = 6000; // nejdéle tak dlouho čeká obrazovka pauzy na dohrání animace
+    const LONG = 16; // delší jméno je v návrhu menším písmem, ať se vejde na jeden řádek a lístek nesahá na pole soupeře
     const ART = 'icons/duel';
 
     const secs = (ms) => Math.max(0, Math.ceil(ms / 1000));
@@ -33,7 +34,7 @@
     };
     // Lístek: ptam = soupeř navrhl pauzu, cekam = čeká se na jeho odpověď, po = uvidí ji až po otázce, ano = domluveno, vysledek = jak to dopadlo
     const slipHtml = (kind, { name, text = '' }) => (kind === 'ptam'
-        ? `<p><b>${esc(name)}</b> chce pauzu na ${MINUTES} minut.</p><div class="dpz-volba"><button type="button" class="dpz-ano" data-duel-act="net-pauza-ano">Ano</button><button type="button" class="dpz-ne" data-duel-act="net-pauza-ne">Ne</button><span class="dpz-sec" data-dpz-sec role="timer"></span></div>`
+        ? `<p><b class="dpz-jmeno${name.length > LONG ? ' dpz-jmeno-dlouhe' : ''}">${esc(name)}</b> chce pauzu na ${MINUTES} minut.</p><div class="dpz-volba"><button type="button" class="dpz-ano" data-duel-act="net-pauza-ano">Ano</button><button type="button" class="dpz-ne" data-duel-act="net-pauza-ne">Ne</button><span class="dpz-sec" data-dpz-sec role="timer"></span></div>`
         : `<p>${esc(kind === 'cekam' ? `Pauza navržená. Teď odpovídá ${name}.` : kind === 'po' ? `Návrh pauzy uvidí ${name} hned po otázce.` : kind === 'ano' ? 'Pauza začne hned po odpovědi na otázku.' : text)}</p>`);
     const outcomeText = (odp, name) => (odp === 'ne' ? `${name} teď pauzu nechce.` : `${name} na návrh pauzy neodpovídá.`);
     const faceHtml = (me, foe, { name, avatar }) => `<div class="dpz-kdo"><p data-chce="${me ? 1 : 0}"><span class="dpz-ja">Ty</span><b>${me ? 'Chceš pokračovat' : 'Máš pauzu'}</b></p><p data-chce="${foe ? 1 : 0}">${avatar}<b>${esc(name)}${foe ? ' už chce pokračovat' : ' má pauzu'}</b></p></div>`;
@@ -42,7 +43,7 @@
             <h2>Hra je pozastavená</h2>
             <p class="dpz-cas" role="timer" aria-label="Zbývající čas pauzy"><b data-dpz-cas></b></p>
             ${faceHtml(me, foe, { name, avatar })}
-            <p class="du-box-note">${me ? 'Hra se rozjede, jakmile bude chtít pokračovat i soupeř, nejpozději na konci pauzy.' : 'Klepnout musíte oba, jinak hra začne na konci pauzy. Bez klepnutí prohraješ už po jednom tahu bez hraní.'}</p>
+            <p class="du-box-note">${me ? 'Hra se rozjede, jakmile bude chtít pokračovat i soupeř, nejpozději na konci pauzy.' : 'Hra se rozjede, jakmile klepnete oba, jinak na konci pauzy. Kdo do té doby neklepne, prohraje už po jednom tahu bez hraní.'}</p>
             ${me ? '' : '<button type="button" class="dv-go" data-duel-act="net-pauza-dal"><i data-lucide="play"></i>Chci pokračovat</button>'}
             <button type="button" class="du-textbtn du-textbtn-warn" data-duel-act="concede">Vzdát se</button></div>`;
     const startHtml = () => '<div class="dpz-start"><p>Hra pokračuje za</p><b data-dpz-cas></b></div>';
