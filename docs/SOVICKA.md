@@ -161,3 +161,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [153. Pořadí dne v Tajemné otázce, Hlavní hry a Další hry (28. 12. 2026, schéma 122)](sovicka/153-poradi-tajemne.md)
 - [155. Rizikové obrázky před vydáním v Google Play: postavy, loga, díla volná jen v USA, umění (28. 12. 2026)](sovicka/155-rizikove-obrazky.md)
 - [156. Psané odpovědi: klub podle města, příbuzné slovo a tip, který je blízko (28. 12. 2026)](sovicka/156-psany-tip.md)
+- [157. Druhá adresa hry: https://mudrlant.eu na Cloudflare (28. 12. 2026)](sovicka/157-hosting-cloudflare.md)
