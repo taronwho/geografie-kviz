@@ -255,11 +255,16 @@
             const masc = n > 1 || N.isMasc(state.c[ids[0]], state, ids[0]);
             const who = (one, few, many, rest) => (n === 1 ? `${nameOf(state, ids[0])} ${one}${masc ? '' : 'a'}` : plural(n, '', `tvorové ${few}`, `tvorů ${many}`)) + rest;
             return {
+                // Do bubliny (dva krátké řádky, úzký displej ukazuje větu po větě)
+                brief: !s ? who('dospíval', 'dospívali', 'dospívalo', ' před výchovou') : !t ? who('schopnost nezískal', 'schopnost nezískali', 'schopnost nezískalo', '') : who('vyrostl', 'vyrostli', 'vyrostlo', ' před výchovou'),
                 who: !s ? who('dospíval', 'dospívali', 'dospívalo', ' už před začátkem výchovy') : !t ? who('se hraním naučit schopnost nestihl', 'se hraním naučit schopnost nestihli', 'se hraním naučit schopnost nestihlo', '')
                     : who('vyrostl', 'vyrostli', 'vyrostlo', ' dřív, než výchova začala'),
                 what: t && s ? 'posílení a schopnost' : t ? 'vyšší útok, nebo výdrž' : 'schopnost', them: n > 1 ? 'jim' : masc ? 'mu' : 'jí'
             };
         };
+
+        // Krátké věty, každá se vejde do bubliny celá: kdo čeká a proč, co se vybírá a kde. Celý důvod je ve Víc a v okně volby
+        const waitText = (state, ids = N.vychovaWaiting(state)) => { const x = whoWaits(state, ids); return `${x.brief}. Vyber ${x.them} ${x.what}. Najdeš to pod Víc.`; };
 
         // --- Bublina: ustálená výchova, kterou žádné okno neukázalo, a jednou připomínka volby ---
         let timer = 0;
@@ -282,9 +287,7 @@
             }
             const waiting = N.vychovaWaiting(state);
             if (!waiting.length || N.hintSeen(state, 'vychovaVolba')) return;
-            // Bublina se láme po větách, proto krátké: kdo čeká a proč, co se vybírá a kde
-            const x = whoWaits(state, waiting);
-            const text = `${x.who}. Jednou ${x.them} do duelu vybereš ${x.what}. Najdeš to pod Víc.`;
+            const text = waitText(state, waiting);
             bublina.say(text);
             if (bublina.shown !== text) return;
             const r = N.seeHint(load(), 'vychovaVolba', today());
@@ -402,7 +405,7 @@
 
         const forget = ({ id, back = null }) => { win = { ids: [id], only: id, back, id, pick: {}, total: 1, done: 0, forget: true }; drawForget(); };
 
-        return { afterCare, afterPaint, finish, forget, menuHtml, news, open, seen, short };
+        return { afterCare, afterPaint, finish, forget, menuHtml, news, open, seen, short, waitText };
     };
     return {
         aboutRow, afterLabel, allHtml, BODY_FX, BODY_SHORT, bodyAt, chipHtml, choiceHtml, create, HERB_TEXT, HINT, icon, keyOf, newsText, orderOf, paintPins, panels, PLAIN, purpose, SKILL_FX, summary, tally, tapSkill, textsOf, TITLE

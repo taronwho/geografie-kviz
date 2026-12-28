@@ -188,9 +188,17 @@ test('Hnízdo oddíl 135: výchova', { skip: !chromium && 'Playwright není nain
             const many = Object.fromEntries(Array.from({ length: 30 }, (_, i) => [`d${10 + i}`, adult(kinds[i % 5], i % 7 === 1 ? LONG : `Míša ${i}`, { at: i + 2 })]));
             const state = seeded({ tvor: baby(), ...many });
             const { context, tab, problems } = await open({ state, ...size });
-            // Jedna připomínka v bublině, žádné okno. Na úzkém displeji jdou věty v bublině po sobě, první je kdo a proč
-            await waitBubble(tab, /30 tvorů vyrostlo dřív, než výchova začala\./);
-            await waitBubble(tab, /Jednou jim do duelu vybereš posílení a schopnost\./);
+            // Jedna připomínka v bublině, žádné okno. Na úzkém displeji má bublina víc částí a každá končí celou větou
+            await waitBubble(tab, /30 tvorů vyrostlo před výchovou\./);
+            const parts = [];
+            for (;;) {
+                parts.push(await read(tab, '[data-nest-bublina] [data-bublina-text]'));
+                if (!(await tab.$('[data-nest-bublina] [data-bublina-next]:not([hidden])')) || /^Zavřít/.test(await tab.getAttribute('[data-nest-bublina] [data-bublina-next]', 'aria-label'))) break;
+                await tab.click('[data-nest-bublina] .hn-bublina-art');
+                await tab.waitForFunction((n) => document.querySelector('[data-nest-bublina]').dataset.bublinaPage === String(n), parts.length);
+            }
+            assert.equal(parts.join(' '), '30 tvorů vyrostlo před výchovou. Vyber jim posílení a schopnost. Najdeš to pod Víc.');
+            assert.deepEqual(parts.filter(x => !/\.$/.test(x)), [], `${label}: bublina se láme po větách`);
             assert.equal(await tab.$(DLG), null, 'volba se sama neotevře');
             assert.equal((await nestOf(tab)).nap.vychovaVolba, DAY);
             await tab.click('[data-action="nest-menu"]');

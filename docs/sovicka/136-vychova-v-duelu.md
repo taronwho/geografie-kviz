@@ -90,7 +90,9 @@ Skutečný motor se 105 druhy a šesti schopnostmi, `N=30000 node scripts/duel-s
 | Léčení u všech proti náhodné výchově | 49,5 % (49,5 %) |
 | náhodná výchova proti půjčeným kartám | 92,4 % (dřív ★★★ 91,3 %) |
 
-Skoro všechny schopnosti jsou lehce pod 50 %, protože balíček s různými schopnostmi je o něco lepší než balíček s jedinou. Žádná se tedy nevyplatí všem tvorům.
+Žádná schopnost se nevyplatí všem tvorům, pět ze šesti vychází lehce pod 50 %. Nejspíš proto, že různé schopnosti se v balíčku doplňují (zvlášť se to neměřilo).
+
+Následující tři body jsou z prvního měření se čtyřmi schopnostmi a 97 druhy, znovu se neměřily:
 
 - **Začínající hráč** vyhraje 50,4 % her (280 000 her, náhodná výchova proti náhodné), průměrná hra má 7,3 tahu.
 - **Útok proti výdrži podle druhu:** u tvora s útokem 1 je posílený útok lepší o 0,8 bodu, u útoku 2 vyjdou stejně, u útoku 3 je horší o 0,9, u útoku 4 o 1,1 a u útoku 5 o 2,1 bodu. Jedovatým druhům útok nepomůže (−3,3), porazí i s malým.
@@ -128,9 +130,9 @@ Skoro všechny schopnosti jsou lehce pod 50 %, protože balíček s různými sc
 
 - **Karta v ruce:** naučená schopnost je zelená fajfka se znakem (blesk, zásah, zzz, vlajka, štít, náplast), protože platí při správné odpovědi. Na poli symbol zmizí, schopnost už proběhla. Zůstane jen modrý štít Ochrany, dokud chrání.
 - **Panel karty:** „Bonus za správnou odpověď“ sečte bonus druhu, výdrž i schopnost do jedné věty. Když se celá nevejde, řekne schopnost jménem. Když by schopnost teď neudělala to hlavní, řekne to předem: „Lov teď nemá na koho zapůsobit.“, „Uspávání: nemá koho uspat, výdrž o 1 vyšší má sám.“, u Pomoci a Léčení stejně.
-- **Detail (podržení):** blok **Výchova z Hnízda** s posílením a schopností. Na poli řekne, jestli schopnost proběhla. Všech 2 520 kombinací druhu, posílení, schopnosti a strany se vejde na 360 × 640 i 390 × 780. Nejdelší texty mají na nízkém displeji menší kartu (`du-detail-full`).
+- **Detail (podržení):** blok **Výchova z Hnízda** s posílením a schopností. Na poli řekne, jestli schopnost proběhla. Všech 2 520 kombinací druhu, posílení, schopnosti a strany se vejde na 360 × 640 i 390 × 780. Nejdelší texty mají menší kartu (`du-detail-full`, do výšky 800 px).
 - **Průběh:** bonus i schopnost jsou jeden krok s popiskem u zahraného tvora, jiskry letí k zasaženému a nad ním stojí číslo. Záznam říká „Máš bonus za správnou odpověď, Labuť použila schopnost Lov. Labuť má výdrž o 1 vyšší, Čáp ztratil 1 výdrž.“ a v pásu je, kdo a koho.
-- **Návod** má třináctou stránku **Tvoji tvorové z Hnízda** se stejnými symboly a slovy jako na kartě.
+- **Návod** má stránky **Tvoji tvorové z Hnízda** (posílený útok a výdrž, co schopnost je, čím se učí) a **Schopnosti z hraní** (všech šest) se stejnými symboly a slovy jako na kartě. Na jednu stránku se osm řádků na 360 × 640 nevešlo.
 
 ### 136.7 Pro profil v Hnízdě
 

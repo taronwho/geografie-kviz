@@ -121,9 +121,13 @@ test('Výchova v duelu: zahraný tvor ukáže bonus i schopnost a záznam řekne
             await tap(tab, `.du-h[data-u="${u}"]`);
             await tab.waitForSelector('[data-duel-act="use"]');
             await tap(tab, '[data-duel-act="use"]');
-            await tab.waitForSelector('.du-cap');
-            await tab.waitForTimeout(250);
-            const box = await tab.$eval('.du-cap', el => { const b = el.getBoundingClientRect(); return [b.left, b.top, innerWidth - b.right, innerHeight - b.bottom]; });
+            // Měří se v prohlížeči hned, jak popisek dojede na místo: na vytíženém počítači by mezi dvěma dotazy stihl zmizet
+            const box = await (await tab.waitForFunction(() => {
+                const el = document.querySelector('.du-cap');
+                if (!el || el.getAnimations().some(a => a.playState === 'running')) return null;
+                const b = el.getBoundingClientRect();
+                return [b.left, b.top, innerWidth - b.right, innerHeight - b.bottom];
+            })).jsonValue();
             assert.ok(box.every(x => x >= -1), `${label} ${name}: popisek je celý (${box})`);
             await shot(tab, `popisek-${name}-${width}`);
             await tab.waitForSelector('.du-cap', { state: 'detached', timeout: 30000 });

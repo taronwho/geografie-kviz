@@ -16,7 +16,7 @@ const plain = (html) => html.replace(/<[^>]+>/g, ' ').replace(/ /g, ' ').replace
 const words = (p) => [p.title, p.alt, plain(p.art(info)), ...p.lines].join(' ');
 
 test('Návod: třináct stránek od cíle hry po ikony, na každé nejvýš tři věty', () => {
-    assert.deepEqual(Navod.PAGES.map(p => p.id), ['cil', 'karta', 'tah', 'utok', 'odkryti', 'hlidka', 'karty', 'meze', 'skupiny', 'vychova', 'hrdina', 'symboly', 'ikony']);
+    assert.deepEqual(Navod.PAGES.map(p => p.id), ['cil', 'karta', 'tah', 'utok', 'odkryti', 'hlidka', 'karty', 'meze', 'skupiny', 'vychova', 'schopnosti', 'hrdina', 'symboly', 'ikony']);
     for (const p of Navod.PAGES) {
         assert.ok(p.title && p.lines.length <= 3, p.id);
         for (const line of p.lines) assert.ok(/^\p{Lu}.*\.$/u.test(line) && line.length <= 115, line);
@@ -33,14 +33,14 @@ test('Návod: žádná zakázaná slova, trojtečky, středníky ani styly v HTM
     Navod.PAGES.forEach((p, i) => assert.doesNotMatch(Navod.boxHtml(info, i), /\sstyle=/));
 });
 
-test('Návod: stránka o výchově má posílení i schopnosti stejnými slovy a symboly jako karta', () => {
-    const p = page('vychova');
-    const text = plain(p.art(info));
+test('Návod: stránky o výchově mají posílení i schopnosti stejnými slovy a symboly jako karta', () => {
+    const [p, more] = [page('vychova'), page('schopnosti')];
+    const text = plain(p.art(info) + more.art(info));
     for (const vy of Object.keys(R.BODY)) assert.ok(text.includes(`${Texty.bodyName(vy)}. ${Texty.bodyText(vy)}`), vy);
     for (const sk of Object.keys(R.SKILLS)) assert.ok(text.includes(`${Texty.skillDone(sk, 'kos', false).name}. `), sk);
-    assert.equal((p.art(info).match(/ds-c1/g) || []).length, Object.keys(R.SKILLS).length, 'každá schopnost má svůj symbol');
-    assert.match(p.lines[0], /^Jídlo posiluje útok, nebo výdrž\. Hraní učí schopnost\. Posílení má tvor, až dospívá, schopnost až v dospělosti\.$/);
-    assert.doesNotMatch(words(p), /(^|[^\p{L}])těl(o|a|em)([^\p{L}]|$)|hvězdič|Pouto/iu);
+    assert.equal((more.art(info).match(/ds-c1/g) || []).length, Object.keys(R.SKILLS).length, 'každá schopnost má svůj symbol');
+    assert.match(p.lines.join(' '), /^Jídlo posiluje útok, nebo výdrž\. .* Hraní učí schopnost\. .* Posílení má tvor, až dospívá, schopnost až v dospělosti\.$/);
+    for (const one of [p, more]) assert.doesNotMatch(words(one), /(^|[^\p{L}])těl(o|a|em)([^\p{L}]|$)|hvězdič|Pouto/iu);
 });
 
 // Hra v hlavní části tahu hráče 0, na poli jsou vyjmenovaní tvorové [strana, druh, smí hned útočit]

@@ -171,7 +171,9 @@ Statická stránka bez serveru a bez build kroku. Nasazuje se na **GitHub Pages*
 | `nest-reveal.js` | Hnízdo: fáze odhalení nové karty (přílet rubem, třes a záře, otočení, klepnutí urychlí, „omezit pohyb“ prolnutí) |
 | `nest-album.js` | Hnízdo: okno Album sbírky (karty tvorů v pořadí hnízda, les, vzpomínky), řádek s barvou tvora, karta Pamlsky v Tržnici a třpyt třpytivých barev (jen HTML, logika v `nest.js`) |
 | `nest-promena.js` | Hnízdo: proměna tvora do další fáze ve scéně (stará podoba, záře a jiskry, nová podoba s hláškou; Web Animations, jen transform a opacity) |
-| `midnight.js` | Půlnoční výzva: časové okno 31. 12. 18:00 až 1. 1., údery, kulatá výročí, laťka, XP, karta a obrazovky jako HTML (hraje se obrazovkami režimů v `app.js`) |
+| `midnight.js` | Půlnoční výzva: časové okno 30. 12. (upoutávka) až 1. 1., 8 z 12, XP, uložený stav a rozehraná hra, texty karty a obrazovek jako HTML |
+| `pulnoc-vyber.js` | Půlnoční výzva: plán 12 otázek podle druhů, výběr známých věcí, kulatá výročí a silvestrovské otázky (`data/pulnoc.json`) |
+| `pulnoc-ui.js` | Půlnoční výzva v aplikaci: karta na Dnes, okénko s pravidly, úvod, průběh hry a výsledek (obrazovky režimů z `app.js`) |
 | `nest.js`, `nest-ui.js` | Hnízdo: logika bez DOM (dny, potřeby, nemoci, tolerance, odměny ze semínka, Tržnice, hlídání, stavba dalších hnízd, sloučení zařízení – testovaná) a obrazovky Hnízdo (dub, lípa, skála), Vánoční krmítko, Soví les, Tržnice a okno Stavba hnízda |
 | `sound.js` | Zvuky (Web Audio, bez zvukových souborů) a vibrace, přepínače v Nastavení – testovaná |
 | `question-map.js` | Otázka „Ukaž na mapě“: výběr míst a výřezu, zobrazení, body podle vzdálenosti (testované), vykreslení a ovládání mapy |

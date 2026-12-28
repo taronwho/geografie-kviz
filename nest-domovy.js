@@ -232,7 +232,7 @@
             sp: ['jednorozec'], hosts: [], plan: [],
             care: { label: 'Poslouchat les', icon: 'leaf', text: 'Potůček zurčí, zvonky se kývou a mezi stromy se něco zatřpytí.' }
         },
-        // Legendární Yatagarasu (27. 12. 2026, oddíl 136): japonská horská svatyně s bránou torii, javory a kamenným oltářem
+        // Legendární Yatagarasu (27. 12. 2026, oddíl 147): japonská horská svatyně s bránou torii, javory a kamenným oltářem
         svatyne: {
             name: 'Sluneční svatyně', short: 'Svatyně', where: 've sluneční svatyni', to: 'do sluneční svatyně',
             text: 'Tichá horská svatyně s rumělkovou bránou torii, podzimními javory a kamenným oltářem v ranním slunci.',

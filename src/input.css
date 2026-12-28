@@ -3533,7 +3533,7 @@ button.ret-krok-tlacitko:active { background: rgb(185 119 27 / 0.12); }
     47% { opacity: 1; transform: scale(1.12); } 63% { opacity: 0.82; transform: scale(0.94); } 80% { opacity: 0.97; transform: scale(1.05); }
 }
 
-/* Půlnoční výzva (midnight.js): karta na záložce Dnes, úvod a výsledek jako noční nebe s hvězdičkami a zlatým okrajem, světle i tmavě
+/* Půlnoční výzva (midnight.js, pulnoc-ui.js): karta na záložce Dnes, úvod, silvestrovská otázka a výsledek jako noční nebe s hvězdičkami a zlatým okrajem, světle i tmavě
    stejně (texty světlé na tmavém nebi). Hvězdičky jen pomalu blikají (opacity) a při „omezit pohyb“ stojí. */
 .midnight-sky, #midnight-card {
     background-color: #1e1b4b;
@@ -3552,6 +3552,8 @@ button.ret-krok-tlacitko:active { background: rgb(185 119 27 / 0.12); }
     pointer-events: none;
 }
 #midnight-card::before { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+/* Štítek silvestrovské otázky (okruh místo tématu) */
+.pulnoc-stitek { background-color: #1e1b4b; border-color: #e8ae38; color: #f5dc93; }
 @media (prefers-reduced-motion: no-preference) {
     .midnight-stars, #midnight-card::before { animation: midnight-twinkle 2.8s ease-in-out infinite alternate; }
 }
@@ -7408,7 +7410,7 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
     .du-detail-max .du-block { padding-block: 3px 4px; }
     /* Vychovaný tvor, který toho sám umí hodně: ještě menší karta, vzácnost a skupina na jednom řádku */
     .du-detail-full { gap: 6px; }
-    .du-detail-full .du-detail-card { --dk-w: 90px; }
+    .du-detail-full .du-detail-card { --dk-w: 85px; }
     .du-detail-full .du-detail-facts { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; column-gap: 10px; }
     .du-detail-full :is(h2, .du-detail-sub, .du-detail-stats) { width: 100%; }
     .du-detail-full .du-detail-rank { margin-top: 0; gap: 5px; }
@@ -7422,6 +7424,13 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
     .du-detail-max .du-detail-stats { margin: 4px 0; gap: 3px; }
     .du-detail-max .du-detail-stats div { padding-block: 1px; }
     .du-detail-max .du-detail-rank { margin-top: 2px; }
+    /* Vychovaný tvor s nejdelším vysvětlením i tady: menší karta a cena, útok a výdrž vedle sebe */
+    .du-detail-full { gap: 8px; }
+    .du-detail-full .du-detail-card { --dk-w: 108px; }
+    .du-detail-full .du-detail-stats { flex-direction: row; gap: 4px; }
+    .du-detail-full .du-detail-stats div { display: grid; min-width: 0; flex: 1; grid-template-columns: auto auto; align-items: center; justify-content: center; column-gap: 3px; padding: 3px 2px 4px; }
+    .du-detail-full .du-detail-stats b { min-width: 0; line-height: 1; }
+    .du-detail-full .du-detail-stats div > span { grid-column: 1 / -1; text-align: center; font-size: 11.5px; line-height: 1.1; }
 }
 /* Vysvětlení karty: bloky s nadpisem (Co umí, Bonus za správnou odpověď, Silnější proti, Slabší proti), v každém celé věty */
 .du-detail-blocks { display: flex; width: 100%; flex-direction: column; gap: 6px; }
@@ -7898,7 +7907,7 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .nv-clock { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 5px 8px; border-radius: 10px; background: #7a2417; color: #fff; font-size: 12.5px; font-weight: 800; line-height: 1.2; }
 .nv-clock svg { width: 16px; height: 16px; flex: none; }
 .nv-stage { --dk-w: 76px; position: relative; min-height: 0; flex: 1; overflow: hidden; border-radius: 18px; background: #5f8a4a url(icons/duel/plocha-den.webp) 50% 47% / 190% auto; box-shadow: 0 0 0 2px #3c121c, inset 0 0 0 2px rgb(255 240 192 / 0.55); color: #fdf2d8; }
-.nv-tah, .nv-karty, .nv-meze, .nv-skupiny, .nv-vychova, .nv-hrdina, .nv-symboly, .nv-ikony { background: rgb(255 252 242 / 0.85); box-shadow: inset 0 0 0 1.5px rgb(107 58 34 / 0.35); color: #3c121c; }
+.nv-tah, .nv-karty, .nv-meze, .nv-skupiny, .nv-vychova, .nv-schopnosti, .nv-hrdina, .nv-symboly, .nv-ikony { background: rgb(255 252 242 / 0.85); box-shadow: inset 0 0 0 1.5px rgb(107 58 34 / 0.35); color: #3c121c; }
 .nv-lines { display: flex; flex-direction: column; gap: 5px; }
 .nv-lines p { position: relative; padding-left: 17px; font-size: 14px; font-weight: 650; line-height: 1.28; text-wrap: pretty; }
 .nv-lines p::before { content: ''; position: absolute; left: 3px; top: 0.42em; width: 7px; height: 7px; border-radius: 50%; background: #c9791a; }
@@ -8008,7 +8017,7 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .nv-icon { display: flex; width: 44px; flex: none; align-items: center; justify-content: center; }
 .nv-icon > img { width: 36px; height: 36px; object-fit: contain; }
 .nv-icon > .ds { width: 40px; height: 40px; }
-:is(.nv-symboly, .nv-vychova) .nv-icon { width: 56px; }
+:is(.nv-symboly, .nv-vychova, .nv-schopnosti) .nv-icon { width: 56px; }
 .nv-nove { width: 100%; height: auto; padding: 0; overflow: visible; text-align: left; }
 .nv-icon .ds-c2 { right: auto; left: -14cqw; }
 .nv-icon > svg { width: 28px; height: 28px; color: #b8620c; }
@@ -8024,7 +8033,7 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
     .nv-x { background: rgb(255 240 200 / 0.12); box-shadow: inset 0 0 0 1.5px rgb(224 191 141 / 0.5); }
     .nv-dots button::before { background: rgb(255 240 200 / 0.34); }
     .nv-dots button[aria-current]::before { background: #f0a04e; }
-    .nv-tah, .nv-karty, .nv-meze, .nv-skupiny, .nv-vychova, .nv-hrdina, .nv-symboly, .nv-ikony { background: rgb(20 12 8 / 0.45); box-shadow: inset 0 0 0 1.5px rgb(224 191 141 / 0.35); color: #fbeed2; }
+    .nv-tah, .nv-karty, .nv-meze, .nv-skupiny, .nv-vychova, .nv-schopnosti, .nv-hrdina, .nv-symboly, .nv-ikony { background: rgb(20 12 8 / 0.45); box-shadow: inset 0 0 0 1.5px rgb(224 191 141 / 0.35); color: #fbeed2; }
     .nv-steps li + li, .nv-groups li + li, .nv-kinds li + li, .nv-icons li + li { border-top-color: rgb(224 191 141 / 0.35); }
     .nv-groups li > svg, .nv-icon > svg { color: #ffb566; }
 }
