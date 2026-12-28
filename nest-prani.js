@@ -29,7 +29,7 @@
         'Leviatan', 'Lochnesská příšera', 'Mořský had', 'Obří pavouk', 'Ohnivý drak', 'Ohnivý mlok', 'Opeřený had', 'Pegas', 'Plivník', 'Pták Noh', 'Pták Ohnivák', 'Raroh', 'Saň', 'Simurg', 'Šotek', 'Třínohá vrána',
         'Vodní drak', 'Wyverna', 'Yetti', 'Zmok'].map(name => ({ name, key: fold(name), kind: 'vejce', known: true }));
     // Běžná jména, která v datech Biologie nejsou nebo jsou jen pod odborným názvem
-    const COMMON = ['Dinosaurus', 'Dodo', 'Hvězdice mořská', 'Ježek mořský', 'Koník mořský', 'Kohout', 'Kuře', 'Langusta', 'Medúza', 'Mnohonožka', 'Mořská hvězdice', 'Mořská sasanka', 'Mořský ježek',
+    const COMMON = ['Dinosaurus', 'Dodo', 'Hvězdice mořská', 'Ježek mořský', 'Kapr koi', 'Koník mořský', 'Kohout', 'Krevetka', 'Kuře', 'Langusta', 'Medúza', 'Mnohonožka', 'Mořská hvězdice', 'Mořská sasanka', 'Mořský ježek',
         'Mořský koník', 'Mosasaurus', 'Pakobylka', 'Pterodaktyl', 'Slepice', 'Šnek', 'T-rex', 'Tarantule', 'Zebřička'].map(name => ({ name, key: fold(name), kind: 'vejce', known: true }));
     // Seznam z dat Biologie: { name, key, kind: vejce | savec | rostlina, known }
     const animals = (items) => (items || []).filter(item => item && item.n && (ANIMALS.includes(item.c) || PLANTS.includes(item.c))).map(item => {

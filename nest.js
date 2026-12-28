@@ -77,12 +77,20 @@
     const Partak = typeof module === 'object' && module.exports ? require('./nest-partak.js') : root.MudrlantNestPartak;
     // Pouto dospělého parťáka: roste za hraní, nejvýš jednou za 7 dní (nest-pouto.js, docs/sovicka/85-karetni-duel.md 85.21)
     const Pouto = typeof module === 'object' && module.exports ? require('./nest-pouto.js') : root.MudrlantNestPouto;
-    // Výchova: jídlo dělá tělo a hraní schopnost do Karetního duelu (nest-vychova.js, docs/sovicka/135-vychova-a-predmety.md)
+    // Druhá várka předmětů, druhá oblíbená jídla a zásobníky věcí za hry (nest-predmety.js, docs/sovicka/138-nove-predmety.md)
+    const Predmety = typeof module === 'object' && module.exports ? require('./nest-predmety.js') : root.MudrlantNestPredmety;
+    // Vitrína nálezů: co tvorové sami přinesou domů (nest-nalezy.js, docs/sovicka/138-nove-predmety.md)
+    const Nalezy = typeof module === 'object' && module.exports ? require('./nest-nalezy.js') : root.MudrlantNestNalezy;
+    // Výchova: jídlo posílí útok nebo výdrž a hraní schopnost do Karetního duelu (nest-vychova.js, docs/sovicka/135-vychova-a-predmety.md)
     const Vychova = typeof module === 'object' && module.exports ? require('./nest-vychova.js') : root.MudrlantNestVychova;
+    // Přání dne: každý den si jeden tvor doma přeje drobnost k běžné péči (nest-prani-dne.js, docs/sovicka/137-prani-dne.md)
+    const PraniDne = typeof module === 'object' && module.exports ? require('./nest-prani-dne.js') : root.MudrlantNestPraniDne;
     // Nátěr realistického vejce: obrys druhu zůstává, mění se barva a vzor (nest-nater.js)
     const Nater = typeof module === 'object' && module.exports ? require('./nest-nater.js') : root.MudrlantNestNater;
     // Vejce, které potřebuje trpělivost: volba před líhnutím (nest-zrani.js, oddíl 120)
     const Zrani = typeof module === 'object' && module.exports ? require('./nest-zrani.js') : root.MudrlantNestZrani;
+    // Péče a nemoci podle skupiny tvora: s peřím, bez peří a pod vodou (nest-skupiny.js, oddíl 150)
+    const Skupiny = typeof module === 'object' && module.exports ? require('./nest-skupiny.js') : root.MudrlantNestSkupiny;
     // Realistická vejce: skutečné vejce druhu, nátěr při převzetí, přemalování, kukaččí vejce a atlas vajec (nest-realvejce.js, oddíl 82)
     const RealVejce = typeof module === 'object' && module.exports ? require('./nest-realvejce.js') : root.MudrlantNestRealVejce;
     const KEY = 'mudrlant.hnizdo';
@@ -204,7 +212,7 @@
         // a trupu má sedět na středu pelíšku a stínu. Posun = (256 − (střed nohou + střed trupu) / 2) / 512 obrázku, jen od 3,5 %
         // (asi 5 % šířky pelíšku), zaokrouhleno na celé procento (přání hráče 21. 12. 2026), docs/sovicka/18-opravy-a-prani.md
         fenix: { name: 'Fénix', short: 'Fénix', tier: 'super', kind: 'pohadka', g: 'm', wings: true, sink: [0, 0, 0, 0.17, 0.19, 0.2], fact: 'Bájný pták ze starých pověstí: když zestárne, shoří a z popela vstane znovu mladý. Ve skutečnosti nikdy nežil.' },
-        axolotl: { name: 'Axolotl mexický', short: 'Axolotl', tier: 'super', g: 'm', wings: false, fact: 'Mexický mlok, který celý život zůstává napůl mládětem s péřovitými žábrami. Ztracenou nohu si umí nechat znovu dorůst.' },
+        axolotl: { name: 'Axolotl mexický', short: 'Axolotl', tier: 'super', water: true, g: 'm', wings: false, fact: 'Mexický mlok, který celý život zůstává napůl mládětem s péřovitými žábrami. Ztracenou nohu si umí nechat znovu dorůst.' },
         tucnak: { name: 'Tučňák císařský', short: 'Tučňák', tier: 'super', g: 'm', wings: true, fact: 'Hnízdí uprostřed antarktické zimy. Vejce asi dva měsíce zahřívá sameček na nohou pod kožní řasou.' },
         robot: { name: 'Robot Šroubek', short: 'Robot Šroubek', say: 'robot Šroubek', tier: 'super', kind: 'pohadka', g: 'm', wings: false, fact: 'Vymyšlený pohádkový robot. Slovo robot vymyslel malíř Josef Čapek pro hru svého bratra Karla Čapka R.U.R. z roku 1920.' },
         raptor: { name: 'Velociraptor', short: 'Raptor', tier: 'super', kind: 'pravek', g: 'm', wings: false, dx: [0, 0.05, 0.04, 0.05, 0.06, 0.05], fact: 'Dinosaurus, který žil asi před 75 miliony let na území dnešního Mongolska. Byl velký asi jako krocan a měl peří.' },
@@ -262,18 +270,27 @@
         tesarik: { paint: true, name: 'Tesařík alpský', short: 'Tesařík', say: 'tesařík', tier: 'vzacne', bug: true, g: 'm', wings: false, fact: 'Vzácný modrošedý brouk s černými sametovými páskami a mimořádně dlouhými pruhovanými tykadly. Jeho larvy žijí ve starém bukovém dřevě a u nás je přísně chráněný.' },
         golias: { paint: true, name: 'Goliáš obrovský', short: 'Goliáš', say: 'goliáš', tier: 'vzacne', bug: true, g: 'm', wings: false, fact: 'Jeden z nejtěžších a největších brouků světa, který žije v afrických pralesích. Poznáš ho podle černobíle pruhovaného štítu a vínových krovek lemovaných bílou barvou.' },
         // Chobotnice karibská (24. 12. 2026, schéma 108): vzácný mořský bezobratlý (Písečná pláž)
-        chobotnice: { paint: true, name: 'Chobotnice karibská', short: 'Chobotnice', say: 'chobotnice', tier: 'vzacne', bug: true, g: 'f', wings: false, fact: 'Chytrý hlavonožec z korálových útesů Karibiku se třemi srdci a modrou krví. Během zlomku vteřiny dokáže změnit barvu i povrch kůže, aby splynula s okolím. Samička pečlivě hlídá a ovívá hrozny svých průsvitných vajíček až do vylíhnutí.' },
+        chobotnice: { paint: true, name: 'Chobotnice karibská', short: 'Chobotnice', say: 'chobotnice', tier: 'vzacne', bug: true, water: true, g: 'f', wings: false, fact: 'Chytrý hlavonožec z korálových útesů Karibiku se třemi srdci a modrou krví. Během zlomku vteřiny dokáže změnit barvu i povrch kůže, aby splynula s okolím. Samička pečlivě hlídá a ovívá hrozny svých průsvitných vajíček až do vylíhnutí.' },
         // Super vzácná ježura (22. 12. 2026, schéma 97, docs/obrazky/97-uzovka-varan-jezura.md): po ptakopyskovi, z Bodlinkového vejce
         jezura: { name: 'Ježura australská', short: 'Ježura', say: 'ježura', tier: 'super', g: 'f', wings: false, fact: 'Spolu s ptakopyskem patří k posledním savcům, kteří kladou vejce. Samička si jediné vejce nosí ve vaku na břiše a mládě se vylíhne asi za deset dní. V nebezpečí se svine do klubíčka z bodlin, nebo se bleskově zahrabe.' },
         // Mořský koník, mlok skvrnitý, 5 jedovatých/rohatých žab a legendární Yatagarasu (27. 12. 2026, schéma 121, docs/sovicka/147-konik-mlok-yatagarasu-zaby.md)
-        konik: { paint: true, name: 'Mořský koník', short: 'Mořský koník', say: 'mořský koník', tier: 'vzacne', reptile: true, g: 'm', wings: false, fact: 'Drobná mořská ryba v krunýřku z kostěných destiček. Plave vzpřímeně a chápavým ocasem se přidržuje chaluh. Samička klade oranžové jikry do břišního vaku samečka, který je hlídá až do vylíhnutí mláďat.' },
+        konik: { paint: true, name: 'Mořský koník', short: 'Mořský koník', say: 'mořský koník', tier: 'vzacne', reptile: true, water: true, g: 'm', wings: false, fact: 'Drobná mořská ryba v krunýřku z kostěných destiček. Plave vzpřímeně a chápavým ocasem se přidržuje chaluh. Samička klade oranžové jikry do břišního vaku samečka, který je hlídá až do vylíhnutí mláďat.' },
         mlok: { paint: true, name: 'Mlok skvrnitý', short: 'Mlok', say: 'mlok', tier: 'vzacne', reptile: true, g: 'm', wings: false, fact: 'Ocasatý obojživelník z vlhkých listnatých lesů a lesních potůčků. Vajíčka nosí samice v sobě a do potůčku klade rovnou larvy se žábrami, které později vylezou na souš. Jasně žluté skvrny na černé kůži varují dravce před jedovatým sekretem.' },
         strasna: { paint: true, name: 'Pralesnička strašná', short: 'Pralesnička strašná', say: 'pralesnička strašná', tier: 'vzacne', reptile: true, g: 'f', wings: false, fact: 'Zlatě žlutá žabka z deštných pralesů Kolumbie, jedna z nejjedovatějších žab na světě. Vajíčka klade do spadaného listí a vylíhlé pulce odnese sameček na zádech do vody. Jed v přírodě získává nejspíš z drobných broučků, které loví.' },
         dvoubarva: { paint: true, name: 'Pralesnička dvoubarevná', short: 'Pralesnička dvoubarevná', say: 'pralesnička dvoubarevná', tier: 'vzacne', reptile: true, g: 'f', wings: false, fact: 'Pestrá jedovatá žabka z kolumbijských pralesů se žlutooranžovým hřbetem a tmavýma zadníma nohama. Vajíčka klade na vlhké listí v podrostu a vylíhlé pulce odnese sameček na zádech do tůňky.' },
         barvirska: { paint: true, name: 'Pralesnička barvířská', short: 'Pralesnička barvířská', say: 'pralesnička barvířská', tier: 'vzacne', reptile: true, g: 'f', wings: false, fact: 'Jedna z největších pralesniček Jižní Ameriky, proslulá zářivou kombinací černé, žluté a kobaltově modré. Z vajíček na vlhkých listech se líhnou pulci, o které pečují rodiče. Její pestré barvy varují dravce.' },
         trojbarva: { paint: true, name: 'Pralesnička trojbarvá', short: 'Pralesnička trojbarvá', say: 'pralesnička trojbarvá', tier: 'vzacne', reptile: true, g: 'f', wings: false, fact: 'Drobná ekvádorská pralesnička s vínově červenou kůží a jasnými žlutozelenými pruhy. Samička klade vajíčka do vlhkého spadaného listí a sameček po vylíhnutí nosí pulce na zádech do vody.' },
         rohatka: { paint: true, name: 'Rohatka Boieova', short: 'Rohatka', say: 'rohatka', tier: 'vzacne', reptile: true, g: 'f', wings: false, fact: 'Žába z brazilského pobřežního pralesa s výraznými kožními růžky nad očima, která se umí dokonale schovat mezi spadané listí. Vajíčka klade do lesních tůněk a líhnou se z nich malí pulci. Jméno připomíná přírodovědce Heinricha Boieho.' },
-        yatagarasu: { name: 'Yatagarasu', short: 'Yatagarasu', say: 'Yatagarasu', tier: 'super', kind: 'pohadka', g: 'm', wings: true, fact: 'Posvátný třínohý krkavec z japonských mýtů, posel bohyně slunce Amaterasu a nebeský průvodce. Tři nohy podle tradice symbolizují nebe, zemi a člověka. Ve skutečnosti nikdy nežil.' }
+        yatagarasu: { name: 'Yatagarasu', short: 'Yatagarasu', say: 'Yatagarasu', tier: 'super', kind: 'pohadka', g: 'm', wings: true, fact: 'Posvátný třínohý krkavec z japonských mýtů, posel bohyně slunce Amaterasu a nebeský průvodce. Tři nohy podle tradice symbolizují nebe, zemi a člověka. Ve skutečnosti nikdy nežil.' },
+        // Čtyři pravěcí tvorové do pravěké mýtiny (28. 12. 2026, oddíl 150, docs/obrazky/126-ryba-kreveta-dinosauri.md)
+        triceratops: { name: 'Triceratops', short: 'Triceratops', tier: 'super', kind: 'pravek', g: 'm', wings: false, fact: 'Dinosaurus, jehož jméno znamená „tvář se třemi rohy“. Dva rohy nad očima měřily asi metr. Byl dlouhý asi 9 metrů, jedl rostliny a žil na samém konci doby dinosaurů, před 68 až 66 miliony let.' },
+        stegosaurus: { name: 'Stegosaurus', short: 'Stegosaurus', tier: 'super', kind: 'pravek', g: 'm', wings: false, fact: 'Dinosaurus se dvěma řadami kostěných desek na zádech a čtyřmi ostny na ocase. Vážil několik tun, ale mozek měl velký asi jako švestka. Spásal nízké rostliny, třeba kapradiny.' },
+        brachiosaurus: { name: 'Brachiosaurus', short: 'Brachiosaurus', tier: 'super', kind: 'pravek', g: 'm', wings: false, fact: 'Obří dinosaurus, jehož jméno znamená „pažní ještěr“: přední nohy měl delší než zadní. Byl dlouhý asi 22 metrů a listí okusoval i v korunách vysokých stromů. Žil před víc než 145 miliony let.' },
+        archaeopteryx: { name: 'Archaeopteryx', short: 'Archaeopteryx', tier: 'super', kind: 'pravek', g: 'm', wings: true, fact: 'Pravěký opeřenec velký asi jako havran. Křídla a peří měl jako pták, ale k tomu zuby, na křídlech drápy a dlouhý kostěný ocas. Jeho jméno znamená „starobylé křídlo“ a zkameněliny se našly v Německu.' },
+        // Dva tvorové pod vodu (28. 12. 2026, oddíl 150): ryba (fish, skupina jako plaz či bezobratlý) a sladkovodní krevetka.
+        // water = dýchá pod vodou, texty péče a nemocí podle toho (nest-skupiny.js). Bydlí spolu v podvodní zahradě.
+        koi: { paint: true, name: 'Kapr koi', short: 'Kapr koi', tier: 'vzacne', fish: true, water: true, g: 'm', wings: false, fact: 'Pestrobarevný kapr, kterého vyšlechtili v Japonsku. Říká se mu tam nišikigoi, brokátový kapr. Dožívá se desítek let, pozná, kdo ho krmí, a naučí se brát jídlo z ruky.' },
+        krevetka: { paint: true, name: 'Krevetka sladkovodní', short: 'Krevetka', say: 'krevetka', tier: 'vzacne', bug: true, water: true, g: 'f', wings: false, fact: 'Drobná krevetka z potoků a jezírek východní Asie, měří 3 až 4 centimetry. Samička nosí vajíčka pod zadečkem a ovívá je nožkami. Vylíhnou se z nich rovnou hotové malé krevetky.' }
     };
     const SPECIES_IDS = Object.keys(SPECIES);
     // Sovy = druhy bez super vzácnosti (bezne, vzacne); od 1. 12. 2026 mají barevné formy (docs/SOVICKA.md oddíl 27, OWL_FORMS)
@@ -291,7 +308,9 @@
     const isMoodColSp = (sp) => Boolean(SPECIES[sp] && SPECIES[sp].moodCol);
     // Bezobratlý (docs/sovicka/97-bezobratli-vzacni.md): brouci, vážka, sklípkan a hlemýžď. Texty, fáze a hlášky jako tvor (CREATURE_PHASES)
     const isBugSp = (sp) => Boolean(SPECIES[sp] && SPECIES[sp].bug);
-    const isCreatureSp = (sp) => isSuperSp(sp) || isBirdSp(sp) || isReptileSp(sp) || isBugSp(sp);
+    // Ryba (oddíl 150): kapr koi. Texty, fáze a hlášky jako tvor (CREATURE_PHASES), pohádkové barvy
+    const isFishSp = (sp) => Boolean(SPECIES[sp] && SPECIES[sp].fish);
+    const isCreatureSp = (sp) => isSuperSp(sp) || isBirdSp(sp) || isReptileSp(sp) || isBugSp(sp) || isFishSp(sp);
     // Bezobratlí byli do dne BUG_FROM super vzácní. Tvor, který se vylíhl dřív nebo je ze super vejce, a karta z té doby mají jeho výhody
     // dál (třída karet, barvy, dárky): wasSuper = druh, jaký byl v daný den, rankOf = vzácnost konkrétního tvora
     const BUG_FROM = '2026-12-24';
@@ -304,7 +323,7 @@
     const isPaintSp = (sp) => Boolean(SPECIES[sp] && SPECIES[sp].paint);
     // Fáze ptáků, kteří nejsou sovy (holátko jako u sov, dál jako tvorové)
     const BIRD_PHASES = ['Vejce', 'Holátko', 'Mládě', 'Odrostlé mládě', 'Dospívající', 'Dospělý'];
-    const phaseNames = (sp) => (isBirdSp(sp) ? BIRD_PHASES : (isSuperSp(sp) || isReptileSp(sp) || isBugSp(sp)) ? CREATURE_PHASES.map((name, i) => (i === 5 && SPECIES[sp].g === 'f' ? 'Dospělá' : name)) : PHASES);
+    const phaseNames = (sp) => (isBirdSp(sp) ? BIRD_PHASES : (isSuperSp(sp) || isReptileSp(sp) || isBugSp(sp) || isFishSp(sp)) ? CREATURE_PHASES.map((name, i) => (i === 5 && SPECIES[sp].g === 'f' ? 'Dospělá' : name)) : PHASES);
     // Názvy fází konkrétního tvora: dospělost podle jeho pohlaví („Dospělý“ u samečka sovy, „Dospělá“ u samičky dráčka)
     const phaseNamesOf = (c) => {
         // Vejce jen podle vzhledu (super vzácné „Mláďátko“, ostatní „Holátko“): podle druhu by napovědělo, kdo se vylíhne
@@ -345,21 +364,23 @@
     // Potřeby, které jdou po splnění zopakovat ještě ten den, kolikrát hráč chce (pohrát si, uspat): jen pro radost, zdarma a bez
     // předmětu, peříček a růstu (nic se nedá „vyfarmit“)
     const REPEAT_NEEDS = ['nalada', 'odpocinek'];
-    // Předměty na uspání (první uspání za den); Mudrlant je dá k vylíhnutí (SLEEP_START) a denní balíček za Kvíz dne, když žádný není
+    // Lampička a polštářek: Mudrlant je dá k vylíhnutí (SLEEP_START) a denní balíček za Kvíz dne, když v zásobě není nic na spaní.
+    // Na první uspání za den stačí kterákoli věc s need: 'odpocinek' (od 27. 12. 2026 i peřinka a ukolébavka, oddíl 138)
     const SLEEP_ITEMS = ['lampicka', 'polstarek'];
     const SLEEP_START = { lampicka: 1, polstarek: 1 };
     const WARM_ITEM = 'decka';
     const WARM_START = 2;
+    // acc = 4. pád do účinku léku („Na rýmu“). Znění pro tvory bez peří a pod vodou má nest-skupiny.js (illOf)
     const ILLS = {
-        bricho: { name: 'Bolení bříška', need: 'hlad', cure: 'bylinkovy-caj', sign: 'Drží se za bříško a nechce jíst.' },
-        peri: { name: 'Svědění peří', need: 'cistota', cure: 'levandulova-koupel', sign: 'Škrábe se a peří má rozčepýřené.' },
-        stesk: { name: 'Stesk', need: 'nalada', cure: 'hudebni-skrinka', sign: 'Sedí zády a smutně kouká.' },
-        vycerpani: { name: 'Vyčerpání', need: 'odpocinek', cure: 'decka', sign: 'Klimbá a má kruhy pod očima.' },
-        ryma: { name: 'Rýma', need: 'teplo', cure: 'caj-s-medem', sign: 'Kýchá a potřebuje teplo.' },
+        bricho: { name: 'Bolení bříška', acc: 'bolení bříška', need: 'hlad', cure: 'bylinkovy-caj', sign: 'Drží se za bříško a nechce jíst.' },
+        peri: { name: 'Svědění peří', acc: 'svědění peří', need: 'cistota', cure: 'levandulova-koupel', sign: 'Škrábe se a peří má rozčepýřené.' },
+        stesk: { name: 'Stesk', acc: 'stesk', need: 'nalada', cure: 'hudebni-skrinka', sign: 'Sedí zády a smutně kouká.' },
+        vycerpani: { name: 'Vyčerpání', acc: 'vyčerpání', need: 'odpocinek', cure: 'decka', sign: 'Klimbá a má kruhy pod očima.' },
+        ryma: { name: 'Rýma', acc: 'rýmu', need: 'teplo', cure: 'caj-s-medem', sign: 'Kýchá a potřebuje teplo.' },
         // Žízeň (od verze 6): 5 dní bez misky s vodou (robot bez olejíčku); lék je minerálka, lékárnička taky
-        zizen: { name: 'Žízeň', need: 'voda', cure: 'mineralka', sign: 'Má sucho v krku a nechce si hrát.' },
+        zizen: { name: 'Žízeň', acc: 'žízeň', need: 'voda', cure: 'mineralka', sign: 'Má sucho v krku a nechce si hrát.' },
         // Paraziti (od PARASITE_FROM): hnízdo PARASITE_AFTER dní bez úklidu (potřeba navíc uklid, do té doby jen bonus bez postihu)
-        paraziti: { name: 'Paraziti', need: 'uklid', cure: 'vonave-bylinky', sign: 'Pořád se drbe, všude je plno nepořádku a něco v něm leze.' }
+        paraziti: { name: 'Paraziti', acc: 'parazity', need: 'uklid', cure: 'vonave-bylinky', sign: 'Pořád se drbe, všude je plno nepořádku a něco v něm leze.' }
     };
     // Dlouho nevymetené hnízdo: od DIRTY_AFTER dní bez úklidu je nepořádku hodně (jen vzhled, varování), od PARASITE_AFTER dní
     // tvor chytí parazity. Počítá se od úklidu, vylíhnutí, posledního vyléčení parazitů a nejdřív od PARASITE_FROM (nic zpětně).
@@ -391,19 +412,19 @@
         // (RENAMED_ITEMS), nic se neztratí
         kastany: { name: 'Kaštanová kulička', need: 'hlad', tier: 'basic', price: 8, tone: { cokoladova: 1 }, note: 'Barevný pamlsek: k čokoládově hnědé.', fact: 'Jedlé kaštany rostou na kaštanovníku setém v ostnatých slupkách a v zimě se prodávají pražené na vánočních trzích. Pozor: koňské kaštany z jírovce maďalu jsou jiný strom a jíst se nedají.' },
         mak: { name: 'Maková kulička', need: 'hlad', tier: 'basic', price: 8, tone: { popelava: 1 }, note: 'Barevný pamlsek: k popelavě šedé.', fact: 'Modrý mák má drobná šedomodrá semínka, jedna makovice jich ukrývá stovky. Česko patří k největším pěstitelům máku na světě, proto u nás nechybí na koláčích ani v buchtách.' },
-        koupel: { name: 'Koupel', need: 'cistota', tier: 'basic', price: 7, note: 'Miska vlažné vody na koupání peří.' },
-        hrebinek: { name: 'Hřebínek', need: 'cistota', tier: 'basic', price: 7, note: 'Učeše rozčepýřené peří.' },
+        koupel: { name: 'Koupel', need: 'cistota', tier: 'basic', price: 7, note: 'Miska vlažné vody na koupání.' },
+        hrebinek: { name: 'Hřebínek', need: 'cistota', tier: 'basic', price: 7, note: 'Učeše peří i srst a vyčistí šupiny.' },
         klubicko: { name: 'Klubíčko', need: 'nalada', tier: 'basic', price: 6, note: 'Klubíčko vlny na kutálení a honičku.' },
         'pericko-na-proutku': { name: 'Peříčko na proutku', need: 'nalada', tier: 'basic', price: 6, note: 'Peříčko na proutku, za kterým se dá skákat.' },
         zvonecek: { name: 'Zvoneček', need: 'nalada', tier: 'basic', price: 6, note: 'Cinká, když se do něj ťukne.' },
-        lampicka: { name: 'Lampička', need: 'odpocinek', tier: 'basic', price: 6, note: 'Tlumené světýlko na dobrou noc. První uspání za den potřebuje lampičku nebo polštářek.' },
-        polstarek: { name: 'Mechový polštářek', need: 'odpocinek', tier: 'basic', price: 6, note: 'Měkký polštářek z mechu. První uspání za den potřebuje lampičku nebo polštářek.' },
+        lampicka: { name: 'Lampička', need: 'odpocinek', tier: 'basic', price: 6, note: 'Tlumené světýlko na dobrou noc. První uspání za den potřebuje jednu věc na spaní.' },
+        polstarek: { name: 'Mechový polštářek', need: 'odpocinek', tier: 'basic', price: 6, note: 'Měkký polštářek z mechu. První uspání za den potřebuje jednu věc na spaní.' },
         'bylinkovy-caj': { name: 'Bylinkový čaj', cure: 'bricho', tier: 'lek', price: 12, note: 'Teplý bylinkový čaj, vyléčí bolení bříška.' },
-        'levandulova-koupel': { name: 'Levandulová koupel', cure: 'peri', tier: 'lek', price: 12, note: 'Koupel s levandulí, vyléčí svědění peří.' },
+        'levandulova-koupel': { name: 'Levandulová koupel', cure: 'peri', tier: 'lek', price: 12, note: 'Koupel s levandulí, vyléčí svědění.' },
         'hudebni-skrinka': { name: 'Hudební skříňka', cure: 'stesk', tier: 'lek', price: 12, note: 'Hraje veselou melodii, vyléčí stesk.' },
         decka: { name: 'Pletená dečka', need: 'teplo', cure: 'vycerpani', tier: 'lek', price: 12, note: 'Zahřeje vejce, vyléčí vyčerpání.' },
         'caj-s-medem': { name: 'Čaj s medem', cure: 'ryma', tier: 'lek', price: 12, note: 'Teplý čaj s medem, vyléčí rýmu.' },
-        mineralka: { name: 'Čerstvá voda s minerály', cure: 'zizen', tier: 'lek', price: 12, note: 'Vyléčí žízeň.' },
+        mineralka: { name: 'Čerstvá voda s minerály', cure: 'zizen', tier: 'lek', price: 12, note: 'Vyléčí žízeň a kalnou vodu.' },
         // Lék na parazity: skutečné sýkorky modřinky a špačci si do hnízda nosí čerstvé voňavé bylinky (ochrana hnízda před parazity)
         'vonave-bylinky': { name: 'Kytička z bylinek', cure: 'paraziti', tier: 'lek', price: 12, note: 'Vyžene parazity z hnízda. Sýkorky a špačci si do hnízda nosí čerstvé voňavé bylinky, třeba levanduli nebo řebříček. Vědci zkoumají, jestli tak odhánějí drobné parazity, jako jsou blechy a roztoči.' },
         // Lékárnička a posilovače: vzácné věci z odměn (BETTER_POOL) a od 11. 12. 2026 i v Tržnici za 80 peříček (přání hráče). Prodej
@@ -452,15 +473,20 @@
         // a strážce, nejvýš MAT_DAY_CAP kusů denně. Spotřebuje se stavbou (balance odečte postavené etapy state.bd).
         vetvicky: { name: 'Větvičky', mat: true, tier: 'mat', note: 'Na kostru nového hnízda.' },
         mech: { name: 'Mech', mat: true, tier: 'mat', note: 'Na měkkou výplň nového hnízda.' },
-        vlna: { name: 'Chomáček vlny', mat: true, tier: 'mat', note: 'Na teplou výstelku nového hnízda.' }
+        vlna: { name: 'Chomáček vlny', mat: true, tier: 'mat', note: 'Na teplou výstelku nového hnízda.' },
+        // --- Oddíl 138: druhá várka jídla, hraček, péče a výzdoby, Bylinka zapomnění a Zlatý glóbus (nest-predmety.js)
+        ...Predmety.ITEMS
     };
-    const ITEM_IDS = Object.keys(ITEMS);
+    // Předměty, se kterými se obchoduje a které zná server (nest_admin_item_ids). Bez věcí, které patří jen hráči (bound: Zlatý glóbus za
+    // plnou vitrínu nálezů, počítá ho stockOf): Burza, výměny a dárky dostanou jen TRADE_ITEMS, takže takovou věc ani neznají
+    const ITEM_IDS = Object.keys(ITEMS).filter(id => !ITEMS[id].bound);
+    const TRADE_ITEMS = Object.fromEntries(ITEM_IDS.map(id => [id, ITEMS[id]]));
     // Předměty s novým id (staré id → nové): uložení ze starších verzí a z jiných zařízení se při načtení převedou (parse)
     const RENAMED_ITEMS = { kakao: 'kastany' };
     const itemArt = (id) => (id === 'pomocnik-babicka-sova' ? `${ART}/${id}.webp` : `${ART}/predmet-${id}.webp`);
-    // Strop běžných předmětů (součet); co je nad ním, promění se v peříčka. Od 8. 12. 2026 60 (dřív 30, oddíl 40); uložené odměny
-    // se nepřepočítávají, platí pro nové odměny a nákupy
-    const COMMON_CAP = 60;
+    // Strop běžných předmětů (součet); co je nad ním, promění se v peříčka. Od 27. 12. 2026 90 (běžných věcí je 62 místo 34, oddíl 138;
+    // předtím 60 a 30, oddíl 40); uložené odměny se nepřepočítávají, platí pro nové odměny a nákupy
+    const COMMON_CAP = 90;
     // Povaha: name a text v ženském rodě, nameM a textM v mužském; personality() vrátí tvar podle pohlaví tvora (isMasc)
     const PERSONALITIES = [
         { id: 'zvidava', name: 'Zvídavá', text: 'Všechno chce prozkoumat.', nameM: 'Zvídavý', textM: 'Všechno chce prozkoumat.' },
@@ -541,7 +567,12 @@
         // Bodlinkové vejce (ježura, 22. 12. 2026): skutečné vejce je kožovité, krémové a velké jen jako lískový oříšek
         bodlinkove: { sp: 'jezura', tone: 'kremova', name: 'Bodlinkové vejce', hint: 'Tmavé leštěné dřevo s řadami bodlinek a jantarovou cestou.', fx: '#f0a030' },
         // Sluneční vejce (legendární Yatagarasu, 27. 12. 2026): tmavý obsidián se zlatým slunečním znamením
-        slunecni: { sp: 'yatagarasu', tone: 'zlata', name: 'Sluneční vejce', hint: 'Tmavý obsidián se zlatými švy a zářícím slunečním znakem.', fx: '#e6b234', legend: true }
+        slunecni: { sp: 'yatagarasu', tone: 'zlata', name: 'Sluneční vejce', hint: 'Tmavý obsidián se zlatými švy a zářícím slunečním znakem.', fx: '#e6b234', legend: true },
+        // Čtyři vejce z leštěných kamenů (28. 12. 2026, oddíl 150): hladký ovál, zlatá výzdoba uvnitř obrysu, nic nenapoví pravěk
+        achatove: { sp: 'triceratops', tone: 'ruzova', name: 'Achátové vejce', hint: 'Leštěný achát s proužky v barvách západu slunce.', fx: '#e8835a' },
+        malachitove: { sp: 'stegosaurus', tone: 'zelena', name: 'Malachitové vejce', hint: 'Zelené kruhy malachitu protkané zlatem.', fx: '#2f9e6b' },
+        ametystove: { sp: 'brachiosaurus', tone: 'fialova', name: 'Ametystové vejce', hint: 'Fialový ametyst, ve kterém svítí mlhovina plná hvězd.', fx: '#8d5fd3' },
+        lazuritove: { sp: 'archaeopteryx', tone: 'modra', name: 'Lazuritové vejce', hint: 'Noční modř lazuritu se zlatým souhvězdím.', fx: '#3a62c4' }
     };
     // old: starší vejce, jehož tvor už super vzácný není (bezobratlí, wasSuper). Nikde nepadá, ale kdo ho má, má ho dál super vzácné:
     // stejný obrázek, jméno, cena i líhnutí. LIVE_SUPER = vejce, která opravdu padají
@@ -653,6 +684,12 @@
         pastelkova: { name: 'Pastelková', loc: 'pastelkové', tier: 'vzor', only: ['jezura'], hex: '#e8743b' },
         // Yatagarasu se zlatými švy japonského kintsugi a zářícím sluncem na hrudi (27. 12. 2026, docs/obrazky/125-konik-mlok-yatagarasu-zaby.md)
         kintsugi: { name: 'Zlatý kintsugi', loc: 'zlatého kintsugi', tier: 'vzor', only: ['yatagarasu'], hex: '#c89b2d', noun: true },
+        // Pravěcí tvorové (28. 12. 2026, oddíl 150): triceratops jako mozaika z barevných kamínků, stegosaurus s deskami z podzimního
+        // listí, brachiosaurus porostlý mechem a kapradím jako kus pralesa, archaeopteryx s peřím z broušených drahokamů
+        mozaikova: { name: 'Mozaiková', loc: 'mozaikové', tier: 'vzor', only: ['triceratops'], hex: '#2f8fae' },
+        podzimni: { name: 'Podzimní', loc: 'podzimní', tier: 'vzor', only: ['stegosaurus'], hex: '#d2691e' },
+        pralesni: { name: 'Pralesní', loc: 'pralesní', tier: 'vzor', only: ['brachiosaurus'], hex: '#3f7d4a' },
+        drahokamova: { name: 'Drahokamová', loc: 'drahokamové', tier: 'vzor', only: ['archaeopteryx'], hex: '#1f9e8f' },
         // Sovy (docs/SOVICKA.md oddíl 27, výzkum se zdroji): skutečné barevné formy (tier 'forma') jen u druhů, které je v přírodě
         // mají (only, váhy OWL_FORMS), a vymyšlená Měsíční (stříbřitě bílá, třpytivá, 1,5 %) pro všechny sovy. owl: super tvorům se
         // nenabízí. Původní = jak sova vypadala dosud (puštík a výreček v přechodné šedohnědé formě, sova pálená světlá, bělavý světlý, výreček americký rezavý).
@@ -729,7 +766,9 @@
         dvoubarva: 'Skutečná pralesnička dvoubarevná má zářivě žlutooranžová záda a tmavě modročerné zadní nohy.',
         barvirska: 'Skutečná pralesnička barvířská je černá se zářivě žlutými pruhy a má kobaltově modré nohy s tmavými tečkami.',
         trojbarva: 'Skutečná pralesnička trojbarvá má tmavě vínově červenou kůži se světle žlutozelenými podélnými pruhy.',
-        rohatka: 'Skutečná rohatka Boieova je hnědá, okrová a olivová, takže dokonale splývá se spadaným pralesním listím.'
+        rohatka: 'Skutečná rohatka Boieova je hnědá, okrová a olivová, takže dokonale splývá se spadaným pralesním listím.',
+        koi: 'Skutečný kapr koi bývá bílý, červený, oranžový, žlutý, černý i modrošedý a každý má jiné skvrny.',
+        krevetka: 'Skutečná krevetka je v přírodě nenápadně hnědě mramorovaná. Červenou barvu vyšlechtili akvaristé.'
     };
     // Mudrlant k pamlsku, který ptákovi postrčí pohádkovou barvu (poctivě, jak je to ve skutečnosti)
     const PAINT_TREAT_FACT = 'Ve skutečnosti barvu peří tomuhle ptákovi určují geny a stavba pírek a jídlem se nezmění. Pohádkové barvy jsou jen ve hře.';
@@ -766,7 +805,9 @@
         dvoubarva: 'Pralesničce dvoubarevné barvu kůže určují geny, jídlem se nezmění. Pohádkové barvy jsou jen ve hře.',
         barvirska: 'Pralesnička barvířská má v přírodě desítky různých oblastních forem, ale každé žabce ji určují geny. Pohádkové barvy jsou jen ve hře.',
         trojbarva: 'Pralesničce trojbarvé dávají její červenou barvu a pruhy geny, ne jídlo. Pohádkové barvy jsou jen ve hře.',
-        rohatka: 'Rohatce Boieově určují maskovací barvy geny, aby splynula se spadaným listím. Pohádkové barvy jsou jen ve hře.'
+        rohatka: 'Rohatce Boieově určují maskovací barvy geny, aby splynula se spadaným listím. Pohádkové barvy jsou jen ve hře.',
+        koi: 'Červenou barvu skutečnému kaprovi koi opravdu posílí jídlo s karotenoidy, třeba řasa spirulina. Ostatní pohádkové barvy jsou jen ve hře.',
+        krevetka: 'Skutečné krevetky mají barvu podle toho, jakou jim akvaristé vyšlechtili. Pohádkové barvy jsou jen ve hře.'
     };
     const COLOR_IDS = Object.keys(COLORS);
     const COLOR_TIERS = { bezne: 'běžná', vzacne: 'vzácná', trpytiva: 'třpytivá', vzor: 'výjimečný vzor', forma: 'přirozená forma' };
@@ -923,6 +964,10 @@
         'trojbarva|mesicni': 'Měsíční pralesnička trojbarvá je vymyšlená, jen ve hře. Skutečná je vínově červená se světlými pruhy.',
         'rohatka|puvodni': 'Rohatky Boieovy mívají různě hnědé, okrové až olivové vzory, díky nimž dokonale splynou s pralesním listím.',
         'rohatka|mesicni': 'Měsíční rohatka je vymyšlená, jen ve hře. Skutečná rohatka Boieova je maskovaně hnědá jako suchý list.',
+        'koi|puvodni': 'Chovatelé třídí kapry koi podle barev a skvrn. Ke známým patří kohaku, bílý s červenými skvrnami.',
+        'koi|mesicni': 'Měsíční kapr koi je vymyšlený, jen ve hře. Skutečný kapr koi bývá bílý, červený, žlutý i černý.',
+        'krevetka|puvodni': 'Divoké krevetky barevné formy nemají, jsou nenápadně mramorované. Červené, žluté a modré vyšlechtili akvaristé.',
+        'krevetka|mesicni': 'Měsíční krevetka je vymyšlená, jen ve hře. Skutečná krevetka je v přírodě hnědě mramorovaná.',
         mesicni: 'Měsíční sova je vymyšlená, jen ve hře. Skutečné sovy jsou zbarvené tak, aby splynuly s kůrou, listím nebo sněhem.'
     };
     // Pohádková barva ptáka ze vzácného vejce (oddíl 29): že je jen ve hře, a skutečné zbarvení
@@ -1088,6 +1133,8 @@
     const GIFT_KEY = /^[a-z0-9-]{1,60}$/;
     const cleanGiftName = (text) => (typeof text === 'string' ? text.replace(/[^\p{L}\p{N} _.-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 24) : '');
     const ILL_IDS = Object.keys(ILLS);
+    // Texty nemocí, potřeb, zimy a odchodu podle skupiny tvora (nest-skupiny.js)
+    const { groupOf: careGroup, illOf, isFeathered, isWaterSp, needOf, partWord, winterWhy } = Skupiny.create({ ILLS, SPECIES });
     const WHERE = [...HOMES, 'sklad', 'forest', 'wait', 'memory'];
     // 'gift' = darovaný kamarádovi (oddíl 33, výměny mezi hráči): vzpomínka zůstane, tvor je u kamaráda; 'trade' = nabídnutý
     // nebo vyměněný s kamarádem (oddíl 33, výměna dvou tvorů); 'sold' = prodaný (dřív hře za peříčka a materiál, prodej hře je od
@@ -1125,7 +1172,7 @@
         // dostane fázi, kterou tvor má teď (bez proměny); vejce ps nemá
         if (out.hatched) out.ps = Number.isInteger(raw.ps) && raw.ps >= 1 && raw.ps <= 5 ? raw.ps : phaseOf(out);
         // Oddíl 22: fv = objevené oblíbené věci (potřeba → den objevu), ln = co se naučil (den → věta)
-        const fv = cleanDayMap(raw.fv, FAV_NEEDS);
+        const fv = cleanDayMap(raw.fv, FAV_KEYS);
         if (Object.keys(fv).length) out.fv = fv;
         const ln = cleanLearned(raw.ln);
         if (Object.keys(ln).length) out.ln = ln;
@@ -1319,6 +1366,10 @@
         // Oddíl 114: výhry v duelu pro milníky (den → čísla her, nest-duel-odmeny.js)
         const dv = cleanWins(v.dv);
         if (Object.keys(dv).length) state.dv = dv;
+        // Oddíl 137: přání dne a viděné zážitky a pohádky (nest-prani-dne.js)
+        cleanPraniDne(v, state);
+        // Oddíl 138: vitrína nálezů (nest-nalezy.js)
+        cleanNalezy(v.nl, state);
         // Obnova Hnízda v účtu (rs = čas obnovy v ms): stav s novější obnovou při sloučení vyhraje celý (merge), takže opravené Hnízdo
         // z účtu nahradí starší stav v zařízení a nic z něj se zpátky nepřimíchá
         const rs = Math.floor(Number(v.rs));
@@ -1340,6 +1391,8 @@
         }
         if (state.bd) { for (const key of built) delete state.bd[key]; if (!Object.keys(state.bd).length) delete state.bd; }
         for (const role of ['pt', 'gd']) if (typeof state[role] === 'string' && DEV_ID.test(state[role])) { delete state[role]; delete state[`${role}At`]; delete state[`${role}d`]; }
+        dropPraniDne(state, id => DEV_ID.test(id));
+        dropNalezy(state, id => DEV_ID.test(id));
         return state;
     };
     // Do účtu bez místních polí (id zařízení, dnešní počítadlo tréninku) a bez stop zkoušky
@@ -1433,7 +1486,7 @@
     const needView = (state, c, today) => needsOf(c).map(need => {
         const days = needDays(state, c, need, today);
         const guard = c.done[need] !== today && guardPlayDay(c, need) === today;
-        return { id: need, ...NEEDS[need], ...(need === 'voda' ? WATER_NEED(c.sp) : {}), days, level: Math.max(0, 100 - 25 * days), today: c.done[need] === today || guard, ...(guard ? { guard } : {}) };
+        return { id: need, ...NEEDS[need], ...needOf(need, c.sp), days, level: Math.max(0, 100 - 25 * days), today: c.done[need] === today || guard, ...(guard ? { guard } : {}) };
     });
     const dirtFrom = (c) => maxDay(PARASITE_FROM, c.done.uklid, c.hatched, c.cured.paraziti);
     // Kolik dní se hnízdo neuklidilo (pro paraziti a silnou vrstvu nepořádku); 0 před PARASITE_FROM. Dny, kdy hlídal statečný
@@ -1444,7 +1497,7 @@
         const days = dirtDays(state, c, today);
         return { dirty: days >= DIRTY_AFTER, mess: Math.max(1, MESS_LEVELS.filter(n => days >= n).length) };
     };
-    const sickList = (c) => ILL_IDS.filter(id => c.sick[id] && c.sick[id] > (c.cured[id] || '')).map(id => ({ id, ...ILLS[id], since: c.sick[id] }));
+    const sickList = (c) => ILL_IDS.filter(id => c.sick[id] && c.sick[id] > (c.cured[id] || '')).map(id => ({ id, ...illOf(id, c.sp), since: c.sick[id] }));
     const neglect = (state, c, today) => effDays(state, maxDay(lastCare(c), sitRest(state, c, today)), today);
     // Pohlaví vylíhnutého tvora (oddíl 37): 'm', 'f', nebo '' (vejce, tvor bez druhu). Jediný zdroj pravdy pro ♂/♀ (sexOf v nest-par.js)
     // i pro rod textů o tvorovi (isMasc). Slepice je vždy samička a hýl sameček (podle obrázků), ostatní podle sériového čísla c.no
@@ -1511,7 +1564,7 @@
         const who = sp ? sp.say || sp.short.toLowerCase() : 'sovička';
         const Who = who.charAt(0).toUpperCase() + who.slice(1);
         const f = (fem, masc) => (sp && sp.g === 'm' ? masc : fem);
-        if (left >= 8) return { level: 3, text: egg ? 'Poslední varování: vejce skoro vychladlo. Zahřej ho, ať se vylíhne.' : `Poslední varování: ${who} je velmi ${f('slabá', 'slabý')} a sedí ${f('schoulená', 'schoulený')}. Postarej se o ${f('ni', 'něj')}, ať neodletí.` };
+        if (left >= 8) return { level: 3, text: egg ? 'Poslední varování: vejce skoro vychladlo. Zahřej ho, ať se vylíhne.' : `Poslední varování: ${who} je velmi ${f('slabá', 'slabý')} a sedí ${f('schoulená', 'schoulený')}. Postarej se o ${f('ni', 'něj')}, ať ne${partWord(c.sp, 'ted')}.` };
         if (left >= 5) return { level: 2, text: egg ? 'Vejce dlouho nikdo nezahřál.' : `${Who} je dlouho bez péče.` };
         if (left >= 3) return { level: 1, text: egg ? 'Vejce chladne a líhnutí stojí.' : `${Who} je ${f('smutná', 'smutný')} a neroste.` };
         return null;
@@ -1550,6 +1603,8 @@
         // Oddíl 55: peříčka v sázkách ve výzvě (nevyrovnané vklady a prohry)
         feathers -= vsHeld(state);
         for (const [id, n] of Object.entries(state.sf || {})) items[id] = (items[id] || 0) + n;
+        // Oddíl 138: Zlatý glóbus má každý, kdo má celou vitrínu nálezů (počítá se z ní, takže po sloučení zařízení je pořád jeden)
+        if (nalezyDone(state)) items[NALEZY_REWARD] = 1;
         return { feathers, items };
     };
     // Vyrovnání zásoby po sloučení: co by bylo pod nulou, se doplní do state.sf (sloučení bere u každé věci větší vyrovnání, takže
@@ -2046,7 +2101,7 @@
         for (const [id, c] of Object.entries(state.c)) if (c.hatched) { ensureSkills(state, id, c, today, migrate); settleSparks(state, id, c, today); }
         // V zimě dá Mudrlant jednou šálu (nespotřebuje se), když je komu zima; pevný klíč, dvě zařízení ji nesečtou. Bez okna: šála
         // čeká v záložce Zahřát s popiskem „Dárek od Mudrlanta“
-        if (isWinter(today) && Object.values(state.c).some(winterNeed)) grant(state, 'zima|sala', today, { i: { sala: 1 } });
+        if (isWinter(today) && Object.values(state.c).some(winterCold)) grant(state, 'zima|sala', today, { i: { sala: 1 } });
         // Oddíl 47 (nest-strazce.js): nové dovednosti, zápis dnů hlídání a hraní strážce s mládětem ještě před nemocemi; guardMap =
         // dny hlídání statečného strážce, guardSeen = co zařídil a kdy (zpráva nejvýš jednou denně)
         settleStrazce(state, today, events);
@@ -2133,6 +2188,10 @@
         // Oddíl 26: kam barva rostoucího super tvora míří (nádech, nápověda); semínko se založí hned, ať se osud nemění
         if (Object.values(state.c).some(c => c.hatched && hasColors(c.sp) && !c.col)) ensureSeed(state);
         noteFates(state);
+        // Oddíl 137: přání dne, až když je jasné, kdo je doma a zdravý
+        settlePraniDne(state, today);
+        // Oddíl 138: nálezy s dnem v budoucnosti (zařízení mělo hodiny napřed) nesmí zastavit další
+        settleNalezy(state, today);
         return { state, events };
     };
     // Nejvýš jedna sovička v hnízdě a jeden tvor ve Vánočním krmítku či domově (po sloučení dvou zařízení): zůstane ten, kdo potřebuje péči a je
@@ -2191,15 +2250,19 @@
             // Znovu ještě ten den (pohrát si, uspat): jen pro radost, předmět se nespotřebuje a nic se nepřičte (stav beze změny)
             if (itemId && (!ITEMS[itemId] || ITEMS[itemId].need !== need)) return fail(input, 'Tenhle předmět se sem nehodí.');
             if (itemId && !(balance(state).items[itemId] > 0)) return fail(input, 'Tenhle předmět nemáš.');
-            // (do dne se hraní a uspání pro radost zapíše zvlášť: nest-ui.js zavolá note 'znovu' / 'spanek', stav péče se tu nemění)
-            return { state: input, ok: true, repeat: true, grew: false, events: [] };
+            // (do dne se hraní a uspání pro radost zapíše zvlášť: nest-ui.js zavolá note 'znovu' / 'spanek', stav péče se tu nemění.
+            // Jen přání dne se splní i teď, když si hráč s tvorem předtím hrál s něčím jiným: oddíl 137)
+            const prani = carePraniDne(state, today, id, itemId);
+            return { state: prani ? state : input, ok: true, repeat: true, grew: false, events: [], prani };
         }
         if (itemId) {
             if (!ITEMS[itemId] || ITEMS[itemId].need !== need) return fail(input, 'Tenhle předmět se sem nehodí.');
-            if (!fitsSpecies(itemId, c.sp)) return fail(input, onlyText(itemId));
+            if (!fitsSpecies(itemId, c.sp)) return fail(input, onlyText(itemId, c.sp));
             if (!(balance(state).items[itemId] > 0)) return fail(input, 'Tenhle předmět nemáš.');
             useItem(state, itemId);
-        } else if (!FREE_NEEDS.includes(need)) return fail(input, need === 'teplo' ? 'Vejce zahřeje pletená dečka.' : need === 'odpocinek' ? 'Na uspání potřebuješ lampičku nebo polštářek.' : 'Potřebuješ předmět.');
+        } else if (!FREE_NEEDS.includes(need)) return fail(input, need === 'teplo' ? 'Vejce zahřeje pletená dečka.' : need === 'odpocinek' ? 'Na uspání potřebuješ věc na spaní, třeba lampičku.' : 'Potřebuješ předmět.');
+        // Oddíl 137: přání dne se určí ještě před první péčí dne
+        settlePraniDne(state, today);
         // Den péče (oddíl 23): první péče dne se počítá do Pouta
         const firstCare = !Object.entries(c.done).some(([n, day]) => has(NEEDS, n) && day === today);
         c.done[need] = today;
@@ -2209,9 +2272,11 @@
         const treat = Boolean(itemId && treatWorks(itemId, c.sp) && TREAT_PHASES.includes(phaseOf(c)) && !(c.tr && c.tr[today]));
         if (treat) c.tr = { ...(c.tr || {}), [today]: itemId };
         // Oblíbená věc druhu (FAVS, oddíl 22): peříčko navíc a radost; poprvé se objeví (c.fv), pak ji karta ukáže se srdíčkem
-        const fav = Boolean(itemId) && favOf(c.sp, need) === itemId;
-        const found = fav && !(c.fv && c.fv[need]);
-        if (found) c.fv = { ...(c.fv || {}), [need]: today };
+        // (druhé oblíbené jídlo má v c.fv vlastní klíč hlad2, oddíl 138; krmí se jednou denně, takže i peříčko navíc je nejvýš jedno)
+        const favKey = itemId ? favKeyOf(c.sp, need, itemId) : '';
+        const fav = Boolean(favKey);
+        const found = fav && !(c.fv && c.fv[favKey]);
+        if (found) c.fv = { ...(c.fv || {}), [favKey]: today };
         grant(state, `p|${id}|${today}|${need}`, today, { f: 1 + (itemId ? 1 + (ITEMS[itemId].bonus || 0) : 0) + (fav ? FAV_BONUS : 0) });
         if (firstCare) addAct(state, today, 'p', ACT_POINTS.pece[1]);
         if (fav && need === 'hlad') addAct(state, today, 'p', ACT_POINTS.jidlo[1]);
@@ -2220,8 +2285,11 @@
         // Celý dnešní seznam hotový: jednou denně kus materiálu na stavbu (oddíl 25)
         const list = checklist(state, c, today);
         const mats = list.total && list.done === list.total ? careMats(state, today) : null;
+        const prani = carePraniDne(state, today, id, itemId);
+        // Oddíl 138: za den péče může některý tvor doma přinést nález do vitríny (nalez = { id, c, done } nebo null)
+        const nalez = noteNalezy(state, today, id);
         const after = settle(state, today, now);
-        return { state: after.state, ok: true, grew, events: after.events, treat, fav, found, mats, taught };
+        return { state: after.state, ok: true, grew, events: after.events, treat, fav, found, mats, taught, prani, nalez };
     };
     const cure = (input, today, itemId, now = Date.now(), place = 'nest') => {
         const state = clone(input);
@@ -2288,8 +2356,11 @@
         if (!c || !c.hatched) return fail(input, '');
         // První pomazlení dne se počítá do Pouta (oddíl 23)
         if (c.pet !== today) addAct(state, today, 'p', ACT_POINTS.mazleni[1]);
+        const prani = petPraniDne(state, today, id);
         c.pet = today;
-        return { state, ok: true };
+        // Oddíl 138: dospělý doma nic nepotřebuje, a tak se jako péče do vitríny nálezů počítá jeho mazlení
+        const nalez = inHome(c) && isAdult(c) ? noteNalezy(state, today, id) : null;
+        return { state, ok: true, prani, nalez };
     };
 
     // --- Reakce na pohlazení (nest-ui.js, v hnízdě i v Sovím lese) ---
@@ -2414,7 +2485,14 @@
         barvirska: ['Krr-krr!', 'Hop-hop!', 'K tůňce!', 'Modrý skok!'],
         trojbarva: ['Tví-tví!', 'Píp-píp!', 'Hop!', 'Do rosy!'],
         rohatka: ['Kvák-brum!', 'V listí!', 'Hops!', 'Pst!'],
-        yatagarasu: ['Krók-kó!', 'Ke slunci!', 'Tři kroky!', 'Zlatý let!']
+        yatagarasu: ['Krók-kó!', 'Ke slunci!', 'Tři kroky!', 'Zlatý let!'],
+        // Pravěcí tvorové a tvorové pod vodou (oddíl 150)
+        triceratops: ['Dup-dup!', 'Frrk!', 'Mám tři rohy!', 'Jé, kapradí!'],
+        stegosaurus: ['Dup!', 'Švih ocasem!', 'Chroup-chroup!', 'Na sluníčko!'],
+        brachiosaurus: ['Dun-dun!', 'Vidím až za les!', 'Mňam, listí!', 'Hlavu vzhůru!'],
+        archaeopteryx: ['Krrá!', 'Šup na větev!', 'Plachtím!', 'Škráb-škráb!'],
+        koi: ['Blub!', 'Blub-blub!', 'Žbluňk!', 'Máš drobečky?'],
+        krevetka: ['Cvrnk!', 'Šup za kámen!', 'Mňam, řasy!', 'Bublinka!']
     };
     const petCall = (sp, rnd = Math.random) => {
         const list = PET_CALLS[isCreatureSp(sp) ? sp : 'sova'] || PET_CALLS.sova;
@@ -2469,17 +2547,8 @@
     // game: kviz (Kvíz dne → denní balíček), dnes (Dnešní otázky, od 3 témat), retezovka, tajemna, razeni, skladacka, vahy (Váhy),
     // hadej-co a hadej-kde (Hádej, co jsem a Hádej, kde jsem), trenink (každá 5. odpověď
     // nebo dohraný režim, nejvýš 3× denně). ctx: { today, count (dnes: témat), seed (hráč; jinak semínko hnízda) }
-    const GAME_ITEMS = {
-        retezovka: [['klubicko', 2], ['pericko-na-proutku', 2], ['zvonecek', 1]],
-        tajemna: [['lampicka', 2], ['polstarek', 2]],
-        razeni: [['hrebinek', 2], ['koupel', 2]],
-        vahy: [['zvonecek', 2], ['hrebinek', 1], ['polstarek', 1]],
-        'hadej-co': [['lampicka', 2], ['klubicko', 1], ['zvonecek', 1]],
-        'hadej-kde': [['pericko-na-proutku', 2], ['koupel', 1], ['polstarek', 1]],
-        skladacka: [['klubicko', 1], ['zvonecek', 1], ['koupel', 2]],
-        basic: [['brouci', 3], ['zizalky', 3], ['koupel', 2], ['hrebinek', 1], ['klubicko', 1], ['pericko-na-proutku', 1], ['zvonecek', 1], ['lampicka', 1], ['polstarek', 1]],
-        food: [['brouci', 5], ['zizalky', 5], ['mysi-susenka', 2]]
-    };
+    // (váhy věcí za hry jsou v nest-predmety.js: oddíl 138)
+    const { GAME_ITEMS } = Predmety;
     const GAMES = ['kviz', 'dnes', 'retezovka', 'tajemna', 'razeni', 'skladacka', 'vahy', 'hadej-co', 'hadej-kde', 'trenink', 'vyzva', 'vikend'];
     // Víkendový kvíz (weekend-quiz.js): jednou za víkend balíček (peříčka, běžná věc, větvičky a kus materiálu); bez chyby jistě lepší věc,
     // jinak s šancí VIKEND_BETTER (mimo denní strop lepších věcí)
@@ -2550,10 +2619,13 @@
         if (has(state.g, key)) return { state, grant: null };
         const content = { i: {} };
         const add = (id) => { content.i[id] = (content.i[id] || 0) + 1; };
+        // Jídlo, které mladý tvor doma nejí (ITEMS[…].not, oddíl 138), Kvíz dne ani Dnešní otázky nedají
+        const kids = HOMES.map(place => homeId(state, place)).map(id => id && state.c[id]).filter(c => c && c.hatched && !isAdult(c));
+        const edible = (pool) => pool.filter(([id]) => !ITEMS[id].not || kids.every(c => fitsSpecies(id, c.sp)));
         if (game === 'kviz') {
             // Denní balíček: hlavně krmení; nemocné sovičce i lék, který chybí (nikdy nezůstane bez léku)
-            add(pickWeighted(GAME_ITEMS.food, rand(seed, `${key}|1`)));
-            add(pickWeighted(GAME_ITEMS.food, rand(seed, `${key}|2`)));
+            add(pickWeighted(edible(GAME_ITEMS.food), rand(seed, `${key}|1`)));
+            add(pickWeighted(edible(GAME_ITEMS.food), rand(seed, `${key}|2`)));
             if (rand(seed, `${key}|3`) < 0.3) add(rand(seed, `${key}|4`) < 0.6 ? 'koupel' : 'hrebinek');
             // (v hnízdě i ve Vánočním krmítku: každý nemocný tvor potřebuje svůj lék, lékárnička vyléčí kohokoli)
             const items = balance(state).items;
@@ -2563,15 +2635,15 @@
                 if (id) for (const ill of sickList(state.c[id])) cures[ill.cure] = (cures[ill.cure] || 0) + 1;
             }
             for (const [cureId, n] of Object.entries(cures)) for (let k = items[cureId] || 0; k < n && !(items.lekarnicka > 0); k++) add(cureId);
-            // Mladý tvor v hnízdě i v krmítku potřebuje denně uspat: když lampička ani polštářek v zásobě nejsou, balíček jeden dá
+            // Mladý tvor v hnízdě i v krmítku potřebuje denně uspat: když nic na uspání v zásobě není, balíček dá lampičku nebo polštářek
             const sleepy = HOMES.filter(place => { const id = homeId(state, place); return Boolean(id) && needsOf(state.c[id]).includes('odpocinek'); }).length;
-            const pillows = SLEEP_ITEMS.reduce((sum, id) => sum + (items[id] || 0), 0);
+            const pillows = ITEM_IDS.filter(id => ITEMS[id].need === 'odpocinek').reduce((sum, id) => sum + (items[id] || 0), 0);
             for (let k = pillows; k < sleepy; k++) add(SLEEP_ITEMS[rand(seed, `${key}|spanek${k}`) < 0.5 ? 0 : 1]);
             // S vejcem v hnízdě vždy dečka na další zahřátí (stačí hrát jen Kvíz dne); s vejcem i v krmítku dvě
             for (let n = eggsInHomes(state); n > 0; n--) add(WARM_ITEM);
         } else if (game === 'dnes') {
-            add(pickWeighted(GAME_ITEMS.food, rand(seed, `${key}|1`)));
-            add(pickWeighted(GAME_ITEMS.basic, rand(seed, `${key}|2`)));
+            add(pickWeighted(edible(GAME_ITEMS.food), rand(seed, `${key}|1`)));
+            add(pickWeighted(edible(GAME_ITEMS.basic), rand(seed, `${key}|2`)));
         } else {
             add(pickWeighted(GAME_ITEMS[game] || GAME_ITEMS.basic, rand(seed, `${key}|1`)));
         }
@@ -2728,7 +2800,7 @@
         if (rand(seed, `${key}|vejce`) >= CHEST_EGG[kind]) {
             // Bez vejce: tu a tam ozdoba do hnízda, kterou hráč ještě nemá (i mimo sezónu)
             const have = balance(state).items;
-            const missing = DECO_IDS.filter(id => !(have[id] > 0));
+            const missing = DECO_IDS.filter(id => !(have[id] > 0) && !ITEMS[id].bound);
             if (!missing.length || rand(seed, `${key}|ozdoba`) >= CHEST_DECO[kind]) {
                 // Zlatá truhla místo ničeho občas balíček karet (oddíl 32); klíč truhly v odměnách i v balíčcích, takže jen jednou
                 if (kind !== 'zlata' || rand(seed, `${key}|balicek`) >= CHEST_PACK || !addPack(state, seed, key, today)) return { state: input, grant: null };
@@ -2762,7 +2834,7 @@
         seeCards, seeExtra, seeLux, setAlbumOrder, settleCards, tellLux, tradeColorOk, useLux, wearCard
     } = Karty.create({
         bump, addCreature, balance, Cards, cleanGiftName, clone, COLORS, colorsFor, EGG_SHAPES, eggSpec, eggTier, ensureDevice, ensureSeed, fail, formsOf,
-        GIFT_KEY, grant, growOf, growth, has, hasColors, hash, homeOf, inHome, isAdult, isBirdSp, isBugSp, isDay, isObject, isOwlSp, isPaintSp, isReptileSp, isSuperEgg,
+        GIFT_KEY, grant, growOf, growth, has, hasColors, hash, homeOf, inHome, isAdult, isBirdSp, isBugSp, isDay, isFishSp, isObject, isOwlSp, isPaintSp, isReptileSp, isSuperEgg,
         isLegendSp, isSuperSp, kindOf, LEGEND_CHANCE, LIVE_SUPER, maxDay, minDay, newCreature, num, OWL_FORMS, parse, phaseNames, phaseOf, pickWeighted, rand, rankOf, READY_IDS,
         SPECIES, SPECIES_IDS, spend, started, SUPER_SHAPES, WARM_ITEM, WARM_START, wasSuper, devDone: (...args) => devDone(...args),
         freeHome: (...args) => freeHome(...args), placeFor: (...args) => placeFor(...args), hasWings: (...args) => hasWings(...args), presetPose: (...args) => presetPose(...args), oboryOf: (...args) => oboryOf(...args),
@@ -2835,10 +2907,10 @@
 
     // Tržnice: zboží, nákup, vejce ze skladu, předání tvora a prodej předmětů (docs/SOVICKA.md oddíly 17 a 36; nest-trznice.js)
     const {
-        BUY_MAX, MARKET_ITEMS, MAT_SELL, SELL_MAX, SELL_RATE, SELL_VALUE, buyEgg, buyItem, buyLimit, canSell, decoPlaced, inSeason, itemSellPrice,
+        BUY_MAX, DAY_OFFER, MARKET_ITEMS, MAT_SELL, SELL_MAX, SELL_RATE, SELL_VALUE, buyEgg, buyItem, buyLimit, canSell, dayOffer, decoPlaced, inSeason, itemSellPrice,
         marketEggs, marketItems, moveToNest, sell, sellItem, sellList, sellPrice
     } = Trznice.create({
-        bump, addCreature, addDays, balance, clone, COMMON_CAP, commonCount, EGG_CARD_TIERS, EGG_PRICE, eggSpec, eggTier, ensureDevice, fail, grant, has,
+        bump, addCreature, addDays, balance, clone, COMMON_CAP, commonCount, dayNum, EGG_CARD_TIERS, EGG_PRICE, eggSpec, eggTier, ensureDevice, fail, grant, has, hash,
         homeId, HOMES, inHome, isAdult, isCreatureSp, isDay, isMasc, ITEM_IDS, ITEMS, kindOf, lastCare, maxDay, needsOf, NESTS, newCreature, phaseOf,
         placeOf, rollExtraCard, SPECIES, spend, STORE_MAX, stored, freeHome: (...args) => freeHome(...args),
         siteBuilt: (...args) => siteBuilt(...args), placeFor: (...args) => placeFor(...args), canPlace: (...args) => canPlace(...args),
@@ -2878,7 +2950,7 @@
     } = Vymeny.create({
         bump, addDays, balance, Cards, cleanCollection, cleanCounts, cleanCreature, cleanGiftName, clone, collectionList, colorsFor, dayNum, EGG_SHAPES,
         eggName, eggTier, fail, formsOf, GIFT_KEY, grant, growOf, growth, has, hasColors, hash, HOMES, ID, inHome, isAdult, isDay, isObject,
-        isLegendSp, isPaintSp, isReadySp, isSuperEgg, ITEM_IDS, ITEMS, lastCare, maxDay, minDay, num, OWL_NEEDS, placeOf, rankOf, SB_KEY, SPECIES, SPECIES_IDS, stored,
+        isLegendSp, isPaintSp, isReadySp, isSuperEgg, ITEM_IDS, ITEMS: TRADE_ITEMS, lastCare, maxDay, minDay, num, OWL_NEEDS, placeOf, rankOf, SB_KEY, SPECIES, SPECIES_IDS, stored,
         tradeColorOk, waiting, forest: (...args) => forest(...args), freeHome: (...args) => freeHome(...args),
         placeFor: (...args) => placeFor(...args), isDomov, isTajne, DOMOVY: Domovy.DOMOVY, realIn,
         isLegendEgg: (...args) => isLegendEgg(...args), mergeCreature: (...args) => mergeCreature(...args),
@@ -2893,7 +2965,7 @@
         swapFeathers, swapGiveCheck, swapItem, swapKey, swapMine, swapOut, swapSpecial, swapToggle, swapsToday, vbHeld
     } = Smena.create({
         balance, CARD_REF, cardBack, cardIn, cardRefView, cardTradeable, cardTradeView, clone, eggName, fail, giftSpecial, giftView, grant, has,
-        hash, ID, isDay, isObject, ITEMS, ITEM_IDS, MARKET_F_MAX, SPECIES, tradeable, tradeBack, tradeCardCheck, tradeCardKey, tradeCardOut,
+        hash, ID, isDay, isObject, ITEMS: TRADE_ITEMS, ITEM_IDS, MARKET_F_MAX, SPECIES, tradeable, tradeBack, tradeCardCheck, tradeCardKey, tradeCardOut,
         tradeCardSpecial, tradeGone, tradeIn, tradeKey, canTrade, Cards
     });
     // Sázka o peříčka ve výzvě (docs/sovicka/55-sazka-o-pericka.md; nest-sazky.js)
@@ -2911,7 +2983,7 @@
         giftRowView, mudrlantAdultSp, mudrlantBuild, mudrlantForm, mudrlantGift, mudrlantItem, mudrlantItems, mudrlantNote, mudrlantPaint, soloPomucka
     } = Mudrlant.create({
         cardDay, Cards, cardFromPayload, cardSpecial, cleanReal, clone, colorsFor, EGG_COLORS, EGG_SHAPES, eggName, eggSpec, fail, giftCreature, giftIn, giftSpecial, giftView,
-        grant, growOf, growth, has, hasColors, isAdult, isObject, isPackType, isReadySp, ITEMS, minDay, packBuild, packGiftIn, packGiftKey, packTypeName, packTypeText,
+        grant, growOf, growth, has, hasColors, isAdult, isObject, isPackType, isReadySp, ITEMS: TRADE_ITEMS, minDay, packBuild, packGiftIn, packGiftKey, packTypeName, packTypeText,
         Pomucky, READY_IDS, realOk, SPECIES
     });
     // Obaly dárků od Mudrlanta a obal podle dne (docs/sovicka/34c-rozbaleni-darku.md; nest-obaly.js)
@@ -3231,6 +3303,10 @@
         // Oddíl 42: jednorázové nápovědy z obou zařízení (co hráč viděl kdekoli, už neuvidí)
         const nap = mergeNap(a.nap, b.nap);
         if (Object.keys(nap).length) out.nap = nap;
+        // Oddíl 137: přání dne, splněné má přednost
+        mergePraniDne(a, b, out, today);
+        // Oddíl 138: nálezy ve vitríně z obou zařízení
+        mergeNalezy(a, b, out, today);
         settleStock(out);
         foldGrants(out, today);
         resolveNest(out, today || maxDay(...Object.values(out.c).map(c => c.got)) || '2000-01-01');
@@ -3239,7 +3315,7 @@
 
     // --- Vývojářský režim (nest-ui.js panel Vývojář, jen se zkušebním postupem v app.js: stav se před zkouškou zazálohuje
     // a do účtu se nesynchronizuje). Každá funkce vrací { state, ok } jako ostatní a na konci stav usadí k dnešku. ---
-    const DEV_NEGLECT = [[0, 'V pořádku'], [3, 'Smutná'], [5, 'Nemocná'], [8, 'Poslední varování'], [13, 'Hrozí odlet'], [14, 'Odletí']];
+    const DEV_NEGLECT = [[0, 'V pořádku'], [3, 'Smutná'], [5, 'Nemocná'], [8, 'Poslední varování'], [13, 'Brzy odejde'], [14, 'Odejde']];
     const devDone = (state, today, now) => { const after = settle(state, today, now); return { state: after.state, ok: true, events: after.events }; };
     // place: s kým nástroj pracuje – hnízdo ('nest'), nebo Vánoční krmítko ('krmitko'); panel ho bere z obrazovky, ze které se otevřel
     // (prázdný domov: vejce, které se z něj zahřívá v Tajemném hnízdě, ať jde nástrojem dorůst i tvor v domově)
@@ -3387,6 +3463,8 @@
         for (const key of ['ptd', 'gdd', 'tl']) if (state[key]) state[key] = shift(state[key]);
         state.sits = Object.fromEntries(Object.entries(state.sits).map(([from, sit]) => [shift(from), { ...sit, to: shift(sit.to) }]));
         state.offer.next = shift(state.offer.next);
+        shiftPraniDne(state, shift);
+        shiftNalezy(state, shift);
     };
     // (s péčí v hnízdě i ve Vánočním krmítku: den, kdy hráč udělal všechno)
     const devDay = (input, today, care = true, now = Date.now()) => {
@@ -3565,6 +3643,9 @@
     // (třeba nový tvor) oblíbené věci nemá, jinak se nic nemění: nový tvor = jeden řádek tady.
     const FAV_NEEDS = ['hlad', 'nalada', 'cistota'];
     const FAV_BONUS = 1;
+    // Klíče objevů v c.fv: potřeba, a u druhého oblíbeného jídla (nest-predmety.js FAVS2, oddíl 138) hlad2
+    const FAV_SECOND = 'hlad2';
+    const FAV_KEYS = [...FAV_NEEDS, FAV_SECOND];
     const FAVS = {
         sycek: { hlad: 'brouci', nalada: 'micek-z-peri', fact: 'Sýček loví hodně velkého hmyzu a žížal, nejen myši. Často je sbírá přímo na zemi.' },
         pustik: { hlad: 'mysi-susenka', nalada: 'siska', fact: 'Puštík spolkne myš celou. Chlupy a kůstky, které nestráví, pak vyvrhne jako takzvaný vývržek.' },
@@ -3670,30 +3751,46 @@
         barvirska: { hlad: 'brouci', nalada: 'zrcatko', fact: 'Pralesnička barvířská patří k největším šípovým žábám: měří až pět centimetrů a loví mravence, broučky i drobné pavouky.' },
         trojbarva: { hlad: 'brouci', nalada: 'zvonecek', fact: 'Pralesnička trojbarvá žije u horských potoků v Ekvádoru. V kůži má látku epibatidin, kterou vědci zkoumali jako vzor pro nové léky proti bolesti.' },
         rohatka: { hlad: 'zizalky', nalada: 'siska', fact: 'Rohatka Boieova nehybně číhá zahrabaná ve spadaném listí a prudkým výpadem chytá velké brouky, pavouky i žížaly.' },
-        yatagarasu: { hlad: 'datle', nalada: 'zrcatko', fact: 'V japonských pověstech provedl třínohý krkavec Yatagarasu prvního císaře Džimmu horskými průsmyky jako nebeský posel slunce.' }
+        yatagarasu: { hlad: 'datle', nalada: 'zrcatko', fact: 'V japonských pověstech provedl třínohý krkavec Yatagarasu prvního císaře Džimmu horskými průsmyky jako nebeský posel slunce.' },
+        triceratops: { hlad: 'mrkev', nalada: 'micek-z-peri', fact: 'Triceratops měl v čelistech stovky zubů srovnaných do řad. Když se jeden obrousil, nahradil ho nový.' },
+        stegosaurus: { hlad: 'pampeliska', nalada: 'klubicko', fact: 'Stegosaurus spásal nízké rostliny. Trhal je bezzubým zobákem, drobné zuby měl až vzadu v tlamě.' },
+        brachiosaurus: { hlad: 'koprivy', nalada: 'siska', fact: 'Brachiosaurus neuměl žvýkat. Listí polykal vcelku a rozložily ho až bakterie ve střevech.' },
+        archaeopteryx: { hlad: 'brouci', nalada: 'pericko-na-proutku', fact: 'Archaeopteryx měl v čelistech drobné ostré zuby. Nejspíš lovil hmyz a jiná malá zvířata.' },
+        koi: { hlad: 'zizalky', nalada: 'bubliny', fact: 'Kapr koi jí rostliny, hmyz i červy. Hledá je ve dně a pomáhají mu při tom dva páry vousků.' },
+        krevetka: { hlad: 'rasy', nalada: 'bubliny', fact: 'Krevetka skoro celý den spásá řasy a jemný povlak na kamenech a listech. V akváriu tak pomáhá s úklidem.' }
     };
+    const { FAVS2 } = Predmety;
     const favOf = (sp, need) => (FAVS[sp] && FAVS[sp][need]) || '';
+    // Oblíbená věc podle klíče v c.fv; všechny oblíbené věci druhu (u jídla i druhá), kolik jich je a který klíč věc má ('' = není oblíbená)
+    const favAt = (sp, key) => (key === FAV_SECOND ? (FAVS2[sp] && FAVS2[sp].id) || '' : favOf(sp, key));
+    const favTotal = (sp) => FAV_KEYS.filter(key => favAt(sp, key)).length;
+    const favKeyOf = (sp, need, itemId) => FAV_KEYS.find(key => (key === FAV_SECOND ? 'hlad' : key) === need && favAt(sp, key) === itemId) || '';
+    // Pravdivý fakt k oblíbenému jídlu ('' = k hračce a péči fakt není)
+    const favFact = (sp, itemId) => (favOf(sp, 'hlad') === itemId ? FAVS[sp].fact : FAVS2[sp] && FAVS2[sp].id === itemId ? FAVS2[sp].fact : '');
     // Jak věc zní v „má nejradši …“ (nové věci mají ITEMS[…].likes, starší tady)
-    const LIKES = { brouci: 'brouky', zizalky: 'žížalky', 'mysi-susenka': 'myší sušenky', krevetky: 'krevetkové kuličky', klubicko: 'klubíčko', 'pericko-na-proutku': 'peříčko na proutku', zvonecek: 'zvoneček' };
+    const LIKES = { brouci: 'brouky', zizalky: 'žížalky', 'mysi-susenka': 'myší sušenky', krevetky: 'krevetkové kuličky', rasy: 'řasové kuličky', orisky: 'oříškové kuličky', boruvky: 'borůvkové kuličky', maliny: 'malinové kuličky', mrkev: 'mrkvové kuličky', koprivy: 'kopřivové kuličky', klubicko: 'klubíčko', 'pericko-na-proutku': 'peříčko na proutku', zvonecek: 'zvoneček' };
     const likesOf = (id) => (ITEMS[id] && (ITEMS[id].likes || LIKES[id])) || (ITEMS[id] ? ITEMS[id].name.toLowerCase() : '');
     // Co o oblíbených věcech hráč už ví: { hlad: 'rybicka', … } jen pro objevené (karta pak ukáže srdíčko „oblíbené“)
-    const favsKnown = (c) => Object.fromEntries(FAV_NEEDS.filter(need => c && c.fv && c.fv[need] && favOf(c.sp, need)).map(need => [need, favOf(c.sp, need)]));
+    // (klíče jako v c.fv, druhé oblíbené jídlo pod hlad2)
+    const favsKnown = (c) => Object.fromEntries(FAV_KEYS.filter(key => c && c.fv && c.fv[key] && favAt(c.sp, key)).map(key => [key, favAt(c.sp, key)]));
     // Věc jen pro některé druhy (ITEMS[…].only): olejnička a leštidlo pro robota, písková koupel pro slepici a pštrosa…
-    const fitsSpecies = (itemId, sp) => !ITEMS[itemId] || !ITEMS[itemId].only || ITEMS[itemId].only.includes(sp);
+    // a jídlo, které některé druhy nejedí (ITEMS[…].not, oddíl 138)
+    const fitsSpecies = (itemId, sp) => { const item = ITEMS[itemId]; return !item || ((!item.only || item.only.includes(sp)) && !(item.not || []).includes(sp)); };
     const ONLY_FOR = { robot: 'robota Šroubka', slepice: 'slepici', pstros: 'pštrosa', tucnak: 'tučňáka' };
-    const onlyText = (itemId) => `${ITEMS[itemId].name} je jen pro ${ITEMS[itemId].only.map(sp => ONLY_FOR[sp] || SPECIES[sp].short.toLowerCase()).join(' a ')}.`;
+    const onlyText = (itemId, sp = '') => (!ITEMS[itemId].only && sp ? `${SPECIES[sp].short} tohle nejí.` : `${ITEMS[itemId].name} je jen pro ${ITEMS[itemId].only.map(sp => ONLY_FOR[sp] || SPECIES[sp].short.toLowerCase()).join(' a ')}.`);
     // Věci podle druhu, které občas přidá Kvíz dne a Dnešní otázky (jen ty, které se mladému tvorovi doma hodí)
-    const SPECIES_ITEMS = ['rybicka', 'seminka', 'olejnicka', 'papricka', 'datle', 'maso', 'pampeliska', 'siska', 'zrcatko', 'bubliny', 'micek-z-peri', 'piskova-koupel', 'snehova-koupel', 'lestidlo'];
+    // (seznam je v nest-predmety.js, oddíl 138)
+    const { SPECIES_ITEMS } = Predmety;
     const SPECIES_ITEM_CHANCE = 0.3;
 
     // Potřeby navíc (EXTRA_NEEDS): voda každý den, učení nejdřív 2 dny po posledním (asi 3× týdně), úklid po 4 dnech, v zimě teplo.
     // Jen mladý vylíhnutý tvor doma (ne vejce, ne dospělý, ne při hlídání). Nikdy se nepočítají do péče, růstu ani nemocí.
     const isWinter = (day) => isDay(day) && ['12', '01', '02'].includes(day.slice(5, 7));
     const youngAtHome = (c) => Boolean(c) && inHome(c) && Boolean(c.hatched) && !isAdult(c);
-    // Tučňák zimu miluje (výjimka s hláškou), ostatním mladým tvorům doma je v zimě zima
-    const WINTER_LOVER = 'tucnak';
-    const WINTER_JOKE = 'Tučňák zimu miluje! Doma v Antarktidě mrzne i na minus 40 stupňů. Tučňáci se zahřívají v hloučku a střídají se, kdo stojí uprostřed.';
-    const winterNeed = (c) => youngAtHome(c) && c.sp !== WINTER_LOVER;
+    // V zimě potřebuje něco každý mladý tvor doma kromě tučňáka (nest-skupiny.js, vysvětlí to hláška): teplo (winterCold), nebo pod
+    // vodou odhrnout sníh z ledu (needOf 'zima' free: zdarma, stejné peříčko)
+    const winterNeed = (c) => youngAtHome(c) && !winterWhy(c.sp);
+    const winterCold = (c) => winterNeed(c) && !needOf('zima', c.sp).free;
     const WINTER_ITEMS = ['sala', 'decka'];
     // Miska s vodou podle druhu: jméno karty a fakt; null = nepije (robot by rezavěl)
     const WATER = {
@@ -3701,11 +3798,13 @@
         albatros: { name: 'Miska s vodou', fact: 'Albatros pije i mořskou vodu. Sůl navíc vylučuje žlázou a ta mu pak kape ze zobáku.' },
         axolotl: { name: 'Čerstvá voda', fact: 'Axolotl žije celý život ve vodě. Potřebuje čistou a chladnou vodu, v teplé mu není dobře.' },
         ptakopysk: { name: 'Čerstvá voda', fact: 'Ptakopysk tráví ve vodě velkou část dne a pod hladinou vydrží asi dvě minuty.' },
+        chobotnice: { name: 'Čerstvá voda', fact: 'Chobotnice dýchá žábrami a má tři srdce: dvě pohánějí krev přes žábry a třetí do celého těla.' },
+        kareta: { name: 'Mořská voda', fact: 'Kareta pije mořskou vodu. Přebytečnou sůl jí odvádějí žlázy u očí, takže na břehu vypadá, jako by plakala.' },
+        koi: { name: 'Čerstvá voda', fact: 'Kapr koi dýchá žábrami kyslík rozpuštěný ve vodě. V teplé vodě je ho méně než ve studené.' },
+        krevetka: { name: 'Čerstvá voda', fact: 'Krevetka dýchá žábrami, které má schované pod krunýřem.' },
         robot: { name: 'Olejíček', fact: 'Robot nepije vodu, rezavěl by. Kapka oleje do kloubů je pro něj jako doušek vody: všechno pak jde hladce.' }
     };
     const waterOf = (sp) => (has(WATER, sp) ? WATER[sp] : { name: 'Miska s vodou', fact: '' });
-    // Robot má místo vody olejíček (stejná potřeba voda, jen jiné texty)
-    const WATER_NEED = (sp) => (sp === 'robot' ? { label: 'Olej', action: 'Namazat', done: 'Namazáno', icon: 'droplets' } : {});
     const extraDue = (state, c, id, today) => {
         const x = EXTRA_NEEDS[id];
         if (x.winter && (!isWinter(today) || !winterNeed(c))) return false;
@@ -3719,11 +3818,11 @@
         if (!youngAtHome(c) || inSit(state, today)) return [];
         const care = careOf(c);
         return Object.keys(EXTRA_NEEDS).filter(id => (c.done[id] === today && (!EXTRA_NEEDS[id].home || care)) || extraDue(state, c, id, today)).map(id => ({
-            id, ...EXTRA_NEEDS[id], today: c.done[id] === today, ...(id === 'uklid' ? messInfo(state, c, today) : {}),
+            id, ...EXTRA_NEEDS[id], today: c.done[id] === today, ...(id === 'uklid' ? messInfo(state, c, today) : id === 'zima' ? needOf('zima', c.sp) : {}),
             ...(EXTRA_NEEDS[id].home ? { label: care.label, icon: care.icon, text: care.text, place: c.w } : {})
         }));
     };
-    const winterJoke = (c, today) => (isWinter(today) && youngAtHome(c) && c.sp === WINTER_LOVER ? WINTER_JOKE : '');
+    const winterJoke = (c, today) => (isWinter(today) && youngAtHome(c) ? winterWhy(c.sp) : '');
     const extraStart = (input, today, need, place) => {
         const state = clone(input);
         const id = homeId(state, place);
@@ -3735,13 +3834,14 @@
         if (x.today) return { error: 'Na dnes už hotovo.' };
         return { state, id, c };
     };
-    // Voda, úklid (zdarma) a zima (pletená šála se nespotřebuje, dečka ano); učení jde přes learn (správná odpověď)
+    // Voda, úklid (zdarma) a zima (pletená šála se nespotřebuje, dečka ano, pod vodou zdarma); učení jde přes learn (správná odpověď)
     const careExtra = (input, today, need, itemId = null, now = Date.now(), place = 'nest') => {
         if (!has(EXTRA_NEEDS, need) || need === 'uceni') return fail(input, 'Tohle teď nepotřebuje.');
         const start = extraStart(input, today, need, place);
         if (start.error) return fail(input, start.error);
         const { state, id, c } = start;
-        if (need === 'zima') {
+        const own = need === 'zima' ? needOf('zima', c.sp) : {};
+        if (need === 'zima' && !own.free) {
             if (!itemId) return fail(input, 'Zahřeje pletená šála nebo dečka.');
             if (!WINTER_ITEMS.includes(itemId)) return fail(input, 'Tenhle předmět se sem nehodí.');
             if (!(balance(state).items[itemId] > 0)) return fail(input, 'Tenhle předmět nemáš.');
@@ -3751,7 +3851,7 @@
         grant(state, `p|${id}|${today}|${need}`, today, { f: EXTRA_NEEDS[need].feathers });
         // Oblíbená péče v domově vrací větu o místě (nest-domovy.js careOf)
         const care = EXTRA_NEEDS[need].home ? careOf(c) : null;
-        return { state: settle(state, today, now).state, ok: true, fact: care ? care.text : '' };
+        return { state: settle(state, today, now).state, ok: true, fact: care ? care.text : own.text || '' };
     };
     // Naučená věta (správná odpověď na otázku v Učení, nest-uceni-otazky.js): uloží se k tvorovi (c.ln, den → věta, posledních LEARN_KEEP) a tvor ji občas řekne
     const LEARN_KEEP = 12;
@@ -3794,7 +3894,7 @@
     // state.dz = { 'nest|vlevo': 'venecek', … }: každá pozice nejvýš jedna ozdoba, každá ozdoba v jednom místě nejvýš jednou.
     // Pozice jsou na okrajích dutiny (nest-ui.js DECO_AT), nikdy přes tvora ani přes ovládání.
     const DECO_SLOTS = ['nahore', 'vlevo', 'vpravo', 'mech-l', 'mech-r'];
-    const DECO_IDS = ITEM_IDS.filter(id => ITEMS[id].deco);
+    const DECO_IDS = Object.keys(ITEMS).filter(id => ITEMS[id].deco);
     const cleanDecor = (raw) => {
         const out = {};
         if (!isObject(raw)) return out;
@@ -4206,7 +4306,13 @@
         barvirska: { name: 'Kobaltová stráž', text: 'U pralesní tůňky najde misku s brouky a zrcátko.', brings: 'misku s brouky a zrcátko', gift: { i: { brouci: 1, zrcatko: 1 } } },
         trojbarva: { name: 'Hbitý skokan', text: 'Od horského potoka přinese misku s brouky a 2 peříčka.', brings: 'misku s brouky a 2 peříčka', gift: { f: 2, i: { brouci: 1 } } },
         rohatka: { name: 'Královna listí', text: 'Pod spadanými listy najde žížalky a 2 peříčka.', brings: 'žížalky a 2 peříčka', gift: { f: 2, i: { zizalky: 1 } } },
-        yatagarasu: { name: 'Posel slunce', text: 'Ze sluneční svatyně přinese sladké datle a 3 peříčka.', brings: 'datle a 3 peříčka', gift: { f: 3, i: { datle: 1 } } }
+        yatagarasu: { name: 'Posel slunce', text: 'Ze sluneční svatyně přinese sladké datle a 3 peříčka.', brings: 'datle a 3 peříčka', gift: { f: 3, i: { datle: 1 } } },
+        triceratops: { name: 'Tři rohy', text: 'Rohem setřese z keře maliny a 3 peříčka.', brings: 'maliny a 3 peříčka', gift: { f: 3, i: { maliny: 1 } } },
+        stegosaurus: { name: 'Desky na slunci', text: 'Když se vyhřívá na mýtině, najde pampelišku a 3 peříčka.', brings: 'pampelišku a 3 peříčka', gift: { f: 3, i: { pampeliska: 1 } } },
+        brachiosaurus: { name: 'Dlouhý krk', text: 'Z koruny vysokého stromu sundá šišku a 3 peříčka.', brings: 'šišku a 3 peříčka', gift: { f: 3, i: { siska: 1 } } },
+        archaeopteryx: { name: 'Starobylá křídla', text: 'Doplachtí z větve s miskou brouků a 3 peříčky.', brings: 'misku s brouky a 3 peříčka', gift: { f: 3, i: { brouci: 1 } } },
+        koi: { name: 'Vousky ve dně', text: 'Vousky najde ve dně žížalky a 2 peříčka.', brings: 'žížalky a 2 peříčka', gift: { f: 2, i: { zizalky: 1 } } },
+        krevetka: { name: 'Úklid pod vodou', text: 'Obere z oblázků řasy a najde mezi nimi 2 peříčka.', brings: 'řasy a 2 peříčka', gift: { f: 2, i: { rasy: 1 } } }
     };
     const talentStars = (pouto) => (pouto >= 5 ? 3 : pouto >= 3 ? 2 : 1);
     // Talent tvora: { name, text, stars, every } (every = po kolika dnech dárek, když je strážcem)
@@ -4223,8 +4329,17 @@
         traitProgress, traitsOf
     });
     // Oddíl 135: výchova z jídla a hraček (nest-vychova.js)
-    const { chooseVychova, cleanVychova, duelVychova, itemTeaches, mergeVychova, noteVychova, reopenVychova, seeVychova, settleVychova, shiftVychova, vychovaNews, vychovaOf, vychovaWaiting, vychovaWaits } = Vychova.create({
-        clone, fail, growOf, growth, isDay, isObject, persOf, phaseOf
+    const { chooseVychova, cleanVychova, duelVychova, forgetInfo, forgetVychova, itemTeaches, mergeVychova, noteVychova, reopenVychova, seeVychova, settleVychova, shiftVychova, vychovaNews, vychovaOf, vychovaWaiting, vychovaWaits } = Vychova.create({
+        balance, clone, fail, growOf, growth, isDay, isObject, persOf, phaseOf, useItem
+    });
+    // Oddíl 137: přání dne (nest-prani-dne.js)
+    const { PRANI_DNE_F, PRANI_DNE_KINDS, carePraniDne, cleanPraniDne, dropPraniDne, mergePraniDne, petPraniDne, praniDne, settlePraniDne, shiftPraniDne, splnPraniDne } = PraniDne.create({
+        addDays, balance, clone, ensureSeed, fail, fitsSpecies, grant, has, hash, HOMES, ID, inBase, inSit, isAdult, isDay, isMasc, isObject, isWaterSp, itemTeaches, ITEMS,
+        maxDay, needsOf, phaseOf, rand, sickList, vychovaOf
+    });
+    // Oddíl 138: vitrína nálezů (nest-nalezy.js)
+    const { NALEZY, NALEZY_IDS, NALEZY_REWARD, NALEZ_FIRST, NALEZ_CHANCE, NALEZ_SURE, cleanNalezy, dropNalezy, mergeNalezy, nalezArt, nalezyDone, nalezyView, noteNalezy, settleNalezy, shiftNalezy } = Nalezy.create({
+        addDays, ART, ensureSeed, has, hash, HOMES, ID, isDay, isObject, rand, SPECIES
     });
     // Pouto dospělého parťáka (oddíl 85.21, nest-pouto.js): jiskra za hraní nejvýš jednou za 7 dní, pírka i přes strop součtu
     const { PARTNER_FROM, cleanPouto, mergePouto, poutoExtra, poutoNext, poutoProgress, settlePouto, shiftPouto } = Pouto.create({
@@ -4360,6 +4475,7 @@
         salamandra: 'SAL', kokatrice: 'KOK', wyverna: 'WYV', amfisbaena: 'AMF', garuda: 'GAR', aruna: 'ARU', cikavac: 'CIK', lochneska: 'LOC', jednorozec: 'JED',
         vazka: 'VAZ', svetluska: 'SVE', tarantule: 'TAR', rohac: 'ROH', snek: 'HLE', rumenice: 'RUM', tesarik: 'TES', golias: 'GOL', jezura: 'JEZ',
         havran: 'HAV', krkavec: 'KRK', kareta: 'KAR', chobotnice: 'CHO',
+        triceratops: 'TRI', stegosaurus: 'STG', brachiosaurus: 'BCH', archaeopteryx: 'ARC', koi: 'KOI', krevetka: 'KRV',
         alkoun: 'ALK', drozd: 'DRZ', cetie: 'CET', emu: 'EMU', tinama: 'TIN', sokol: 'SOK', kulik: 'KLK', vlhovec: 'VLH',
         konik: 'KON', mlok: 'MLK', strasna: 'PRS', dvoubarva: 'DVO', barvirska: 'BAR', trojbarva: 'TRO', rohatka: 'RHT', yatagarasu: 'YAT'
     };
@@ -4559,7 +4675,9 @@
         alkoun: 'Uria aalge', drozd: 'Turdus migratorius', cetie: 'Cettia cetti', emu: 'Dromaius novaehollandiae',
         tinama: 'Tinamus major', sokol: 'Falco peregrinus', kulik: 'Pluvialis apricaria', vlhovec: 'Agelaius phoeniceus',
         konik: 'Hippocampus guttulatus', mlok: 'Salamandra salamandra', strasna: 'Phyllobates terribilis',
-        dvoubarva: 'Phyllobates bicolor', barvirska: 'Dendrobates tinctorius', trojbarva: 'Epipedobates tricolor', rohatka: 'Proceratophrys boiei'
+        dvoubarva: 'Phyllobates bicolor', barvirska: 'Dendrobates tinctorius', trojbarva: 'Epipedobates tricolor', rohatka: 'Proceratophrys boiei',
+        triceratops: 'Triceratops horridus', stegosaurus: 'Stegosaurus stenops', brachiosaurus: 'Brachiosaurus altithorax', archaeopteryx: 'Archaeopteryx lithographica',
+        koi: 'Cyprinus rubrofuscus', krevetka: 'Neocaridina davidi'
     };
     // Data sběratelské karty (nest-card.js kreslí): vše skutečné z tvora, nic vymyšleného
     // Póza karty: uložená u karty (c.kr.o), jinak spočítaná ze semínka (mládě s náhledem karty)
@@ -4581,7 +4699,8 @@
         const col = adult && hasColors(c.sp) ? c.col || 'puvodni' : '';
         const pers = personality(c, id);
         const best = [...sk.obory].sort((a, b) => b.stars - a.stars || b.drops - a.drops)[0] || null;
-        const favs = favsKnown(c);
+        // (na kartě jen první oblíbené věci, ať se text vejde; druhé jídlo je v profilu)
+        const { [FAV_SECOND]: favSecond, ...favs } = favsKnown(c);
         const pose = cardPose(state, id, c);
         const posed = { pose, expr: Cards.poseExpr(pose) };
         return {
@@ -4870,7 +4989,7 @@
         sitInfo, startSit, endSit, storeLeft, marketEggs, buyItem, BUY_MAX, buyLimit, buyEgg, moveToNest, sellPrice, canSell, sell, giftReady, claimGift,
         merge, creatureView, homeView, owlArt, moodArt, eggArt, lookArt, offerLook, realOf, eggLayers, itemArt, wingArt, hasLeg, mouthArt, sinkOf, dxOf, placeCls, SPARKLER, sparklerOf, cleanName, started, PET_DECAY, PET_GRUMPY, PET_REACTIONS, PET_CALLS, petCall, petCombo, petReaction,
         DEV_NEGLECT, DEV_BACKUP_KEY, devBackup, devRestore, devEgg, speciesFor, devPhase, devSpecies, devSick, devNeed, devNeglect, devDay, devGrow, devColor, devCard, devPolish, devPose, devGive,
-        CREATURE_PHASES, BIRD_PHASES, phaseNames, phaseNamesOf, isSuperSp, isLegendSp, isLegendEgg, rankMark, isBirdSp, isReptileSp, isBugSp, isMoodColSp, isCreatureSp, isReadySp, READY_IDS, SUPER_EGGS, SUPER_SHAPES, LIVE_SUPER, BUG_FROM, wasSuper, rankOf, isSuperEgg, superPick, LEGEND_CHANCE, eggName, shellArt, SUPER_FROM_RARE, SUPER_DAILY, TOURNAMENT_SUPER,
+        CREATURE_PHASES, BIRD_PHASES, phaseNames, phaseNamesOf, isSuperSp, isLegendSp, isLegendEgg, rankMark, isBirdSp, isReptileSp, isBugSp, isFishSp, isWaterSp, isFeathered, careGroup, illOf, needOf, partWord, isMoodColSp, isCreatureSp, isReadySp, READY_IDS, SUPER_EGGS, SUPER_SHAPES, LIVE_SUPER, BUG_FROM, wasSuper, rankOf, isSuperEgg, superPick, LEGEND_CHANCE, eggName, shellArt, SUPER_FROM_RARE, SUPER_DAILY, TOURNAMENT_SUPER,
         STREAK_AGAIN_FROM, STREAK_EGGS, STREAK_RARE, STREAK_RARE_SUPER, streakEggs, streakEggText, streakFuture, streakWaits, streakWaitText, SEASON_CHANCE, SEASON_PITY, SEASONS, seasonOf, easter,
         MIDNIGHT_EGG, midnightKey, midnightDone, midnightReward,
         // Oddíl 114: odměny za Karetní duel
@@ -4889,13 +5008,17 @@
         COLORS, COLOR_IDS, COLOR_TIERS, COLOR_CHANCE, COMMON_COLORS, EGG_LEAN, TREAT_IDS, TREAT_PHASES, TREAT_CHANCE, TREAT_PULL, TREAT_HALF, EGG_PULL,
         hasColors, isOwlSp, isPaintSp, PAINT_CHANCE, PAINT_NATURAL, PAINT_REAL, PAINT_TREAT_FACT, PAINT_TREAT_FACTS, OWL_IDS, OWL_FORMS, OWL_MOON, OWL_TONE, OWL_PULL, OWL_TREAT_FACT, FORM_FACTS, formFact, formsOf, treatWorks, treatTargets, treatShares, drawColor, TREAT_SURE, treatsFor, treatNote, treatFact, factKey, artSp, artEgg, colorReady, colorsFor, eggTone, colorWeights, leanOf, colorChances, rollColor, colorOf, lookOf, parseLook, colorInfo, fateOf, noteFates, omenOf, presetCol, presetCard, presetPose, growStep, markGrown, album, albumKeys, maskArt,
         // Oddíl 22: oblíbené věci, potřeby navíc, učení a výzdoba
-        EXTRA_NEEDS, FAV_NEEDS, FAV_BONUS, FAVS, favOf, likesOf, favsKnown, fitsSpecies, onlyText, SPECIES_ITEMS, SPECIES_ITEM_CHANCE, isWinter, winterNeed, winterJoke, WINTER_ITEMS,
+        EXTRA_NEEDS, FAV_NEEDS, FAV_BONUS, FAVS, FAVS2, favOf, favFact, favKeyOf, favTotal, likesOf, favsKnown, fitsSpecies, onlyText, SPECIES_ITEMS, SPECIES_ITEM_CHANCE, isWinter, winterNeed, winterJoke, WINTER_ITEMS,
         WATER, waterOf, extrasOf, careExtra, learn, LEARN_ACT, learnedFacts, cleanFact, LEARN_KEEP, DECO_SLOTS, DECO_IDS, decorOf, placeDeco,
         // Oddíl 23: schopnosti
         TRAITS, TRAIT_INFO, POUTO_EVERY, POUTO_CARE, sparkLetters, poutoDay, SPARK_COST, TRAIT_MAX, TRAITS_CAP, ROLE_SPARK_DAYS, PERS_TRAIT, ACT_POINTS, ACT_KEEP, sparkTrait, actScores, sparkCounts, traitsOf, traitsFrom, traitProgress, todaySpark,
         PARTNER_FROM, poutoExtra, poutoNext,
         // Oddíl 135: výchova
-        FOOD_BODY: Vychova.FOOD_BODY, TOY_SKILL: Vychova.TOY_SKILL, BODY_INFO: Vychova.BODY_INFO, SKILL_INFO: Vychova.SKILL_INFO, chooseVychova, duelVychova, itemTeaches, seeVychova, vychovaNews, vychovaOf, vychovaWaiting, vychovaWaits,
+        FOOD_BODY: Vychova.FOOD_BODY, TOY_SKILL: Vychova.TOY_SKILL, BODY_INFO: Vychova.BODY_INFO, SKILL_INFO: Vychova.SKILL_INFO, FORGET_ITEM: Vychova.FORGET_ITEM, chooseVychova, duelVychova, forgetInfo, forgetVychova, itemTeaches, seeVychova, vychovaNews, vychovaOf, vychovaWaiting, vychovaWaits,
+        // Oddíl 137: přání dne
+        PRANI_DNE_F, PRANI_DNE_KINDS, praniDne, splnPraniDne,
+        // Oddíl 138: vitrína nálezů a nabídka dne v Tržnici (dayOffer)
+        NALEZY, NALEZY_IDS, NALEZY_REWARD, NALEZ_FIRST, NALEZ_CHANCE, NALEZ_SURE, nalezArt, nalezyDone, nalezyView, DAY_OFFER, dayOffer,
         TOPIC_NAMES, TOPIC_IDS, OBOR_LEVELS, SLOT3_DROPS, oboryOf, slotsOf, oborLevel, dropsTotal, nextObor, LEARN_DROP_CHANCE,
         partnerId, guardianId, setHelper, validHelper, HINT_PLACES, HINT_LIMITS, hintAllowed, hintInfo, useHint,
         TALENTS, TALENT_EVERY, talentOf, talentStars, lastTalent, TALENT_FROM, talentNext, talentLine, rhythmText, talentView, careToday, SIGNS, SIGN_IDS, signOf, signFor, isFullMoon, fullMoonAt, fullMoonNear, pragueDayOf, isHolidayDay,

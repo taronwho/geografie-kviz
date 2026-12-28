@@ -216,7 +216,7 @@
         { id: 'hnizdo-presun-tazenim', icon: 'trees', after: 9, title: 'Stěhování prstem', text: 'V Sovím lese chyť sovu prstem a přetáhni ji na jinou větev. Volné větve se rozsvítí, na obsazené si místa vymění. Když ji podržíš u kraje obrázku, přepne se další stránka lesa.',
             ready: (u) => num(u.nestForest) >= 2, used: () => false },
         // Uspání s lampičkou či polštářkem, pohrát si a uspat znovu (nest.js care, REPEAT_NEEDS): kdo Hnízdo má
-        { id: 'hnizdo-uspani', icon: 'moon', after: 4, title: 'Uspávání a hraní', text: 'Na první uspání za den potřebuješ lampičku nebo polštářek. Když žádný nemáš, dá ti ho denní balíček za Kvíz dne. Pohrát si a uspat pak můžeš kolikrát chceš, zdarma a jen pro radost.',
+        { id: 'hnizdo-uspani', icon: 'moon', after: 4, title: 'Uspávání a hraní', text: 'Na první uspání za den potřebuješ věc na spaní, třeba lampičku nebo polštářek. Když žádnou nemáš, dá ti ji denní balíček za Kvíz dne. Pohrát si a uspat pak můžeš kolikrát chceš, zdarma a jen pro radost.',
             action: { kind: 'quiz', label: 'Zahrát Kvíz dne' }, ready: (u) => Boolean(u.nest), used: () => false },
         // Inventář pod scénou Hnízda (nest-ui.js invHtml, záložky potřeb): kdo Hnízdo má
         { id: 'hnizdo-zasoba', icon: 'archive', after: 7, title: 'Zásoba pod obrázkem', text: 'Řádek Co dnes potřebuje pod obrázkem Hnízda je zároveň zásoba. Záložky Nakrmit, Vykoupat, Pohrát, Uspat a Napojit ukazují zeleným proužkem, jak na tom sovička je. Dole visí nepovinné věci, třeba Uklidit. Při nemoci přibudou nahoře Léky.',
@@ -313,7 +313,7 @@
             ready: (u) => Boolean(u.nest), used: () => false },
         // Upozornění z Hnízda (nest-upozorneni.js, docs/SOVICKA.md oddíl 38): přihlášený s Hnízdem, který má upozornění na tomhle zařízení vypnutá
         // (ctx.nestPush 'off'; dokud aplikace stav nezná, tip se nenabídne)
-        { id: 'hnizdo-upozorneni', icon: 'bell', account: true, after: 10, title: 'Upozornění z Hnízda', text: 'Zapni si na záložce Já Upozornění. Když tvor v Hnízdě onemocní nebo mu hrozí odlet, přijde ti zpráva. Jen při problému, kvůli běžné péči nikdy. V Nastavení hry jde Hnízdo vypnout zvlášť.',
+        { id: 'hnizdo-upozorneni', icon: 'bell', account: true, after: 10, title: 'Upozornění z Hnízda', text: 'Zapni si na záložce Já Upozornění. Když tvor v Hnízdě onemocní nebo má brzy odejít, přijde ti zpráva. Jen při problému, kvůli běžné péči nikdy. V Nastavení hry jde Hnízdo vypnout zvlášť.',
             ready: (u) => u.nest && u.nestPush === 'off', used: (u) => u.nestPush === 'on' },
         // Dárky a výměny s kamarády (nest-vymeny.js, docs/SOVICKA.md oddíl 33 a 33b): přihlášený se zapnutými výměnami, Hnízdem a aspoň jedním přítelem
         { id: 'hnizdo-kamaradi', icon: 'send', multi: true, account: true, after: 15, title: 'Dárky a výměny s kamarády', text: 'Na Burze na záložce Kamarádi můžeš kamarádovi darovat vejce ze skladu nebo dospělého tvora ze Sovího lesa a vyměnit s ním tvora nebo kartu. Dar i výměnu najdeš také v profilu tvora pod Další.',

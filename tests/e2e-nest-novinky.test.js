@@ -89,7 +89,11 @@ const opener = (browser, origin) => async ({ state, day = AUTUMN, viewport = { w
 
 const shot = async (tab, name) => { if (SHOTS) await tab.screenshot({ path: path.join(SHOTS, `${name}.png`) }); };
 const nestState = (tab) => tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.hnizdo') || 'null'));
-const feathers = async (tab) => Nest.balance(Nest.parse(await nestState(tab))).feathers;
+// (bez peříček za Přání dne: tvor si tu zrovna přeje rybičku, tests/nest-prani-dne.test.js)
+const feathers = async (tab) => {
+    const state = Nest.parse(await nestState(tab));
+    return Nest.balance(state).feathers - Object.entries(state.g).filter(([key]) => key.startsWith('prani-dne|')).reduce((sum, [, g]) => sum + g.f, 0);
+};
 const toast = (tab, re) => tab.waitForFunction((source) => new RegExp(source).test((document.getElementById('toast') || {}).textContent || ''), re.source);
 // Bublina Mudrlanta nahoře ve scéně (fakt, tučňák v zimě; nest-bublina-ui.js, oddíl 48): první část textu, obecná hláška bez faktu
 const bublina = (tab, re) => tab.waitForFunction((source) => {
@@ -347,7 +351,9 @@ test('Hnízdo oddíl 22: Navíc, oblíbené jídlo, učení, úklid, zima, výzd
     });
 
     await t.test('výzdoba: koupě a umístění, za tvorem, mimo tvora i tlačítka; foťák se sdílením a stažením', async () => {
-        const { context, tab, problems } = await open({ state: seeded({ items: { venecek: 1, kaminky: 1 }, feathers: 100 }), share: 'files' });
+        // Dnešní přání už je splněné: bublina tvora (oddíl 137) je dočasná a u tvorů bez místa pod nohama smí horní ozdobu na chvíli zakrýt,
+        // tady jde o pevné cedulky a tlačítka. Bublinu samotnou hlídá e2e-nest-prani-dne.test.js
+        const { context, tab, problems } = await open({ state: { ...seeded({ items: { venecek: 1, kaminky: 1 }, feathers: 100 }), pd: { [AUTUMN]: { id: 'tvor', k: 'mazleni', s: 1 } } }, share: 'files' });
         await tab.click('[data-action="nest-menu"]');
         await tab.click('#dialog-overlay [data-menu="decor"]');
         await tab.waitForSelector('#dialog-overlay [data-nest-decor-list]');

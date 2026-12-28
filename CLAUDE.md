@@ -147,6 +147,8 @@ Body obnovy:
 - `ea52b8ce` (27. 12. 2026): nasazený stav před schématem 120 (póza karty v dospělosti u dárku od Mudrlanta) a před balíky skriptů (schéma 119, PR #526).
 - `7be73a5f` (27. 12. 2026): nasazená póza karty v dospělosti a start hry z balíků, stav před výchovou tvorů v Hnízdě i v Karetním duelu (schéma 120, PR #527, živě `mudrlant-4b3f48b`).
 - `6fc7dac4` (27. 12. 2026): nasazený Přehled dne a výchova tvorů, stav před schématem 121 (mořský koník, mlok skvrnitý, 5 žab a legendární Yatagarasu + Sluneční svatyně; schéma 120, PR #538, živě `mudrlant-c0157b5`).
+- `df4a0ece` (28. 12. 2026): nasazená Řetězovka na pět let, stav před novým začátkem pro nováčky a přepsaným tutoriálem (schéma 121, PR #545, živě `mudrlant-10310ab`).
+- `d2745d6c` (28. 12. 2026): nasazený nový začátek a tutoriál, stav před vejcem až po 15 otázkách a zrušením psaní odpovědí (schéma 121, PR #546, živě `mudrlant-7fb826c`).
 - `b4e1db73` (28. 12. 2026): nasazené odpovědi jen výběrem z možností, stav před schématem 122 (pořadí dne v Tajemné otázce; schéma 121, PR #548, živě `mudrlant-29a61d1`).
 - `af83fc43` (28. 12. 2026): nasazená příprava druhé adresy hry na Cloudflare, stav před výměnou rizikových obrázků (oddíl 155) a před vlastní mapou ve výsledku místo dlaždic OpenStreetMap (oddíl 154; schéma 122, PR #551, živě `mudrlant-8617de6`).
 

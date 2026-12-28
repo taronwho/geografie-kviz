@@ -43,7 +43,8 @@
         pstros: ['terc utok2'], jesterka: ['klicek utok1'], zelvicka: ['lucerna 1'], raptor: ['pohar blesk'], pterodaktyl: ['zasah 1'], axolotl: ['naplast'], svetluska: ['lucerna 1'], garuda: ['zasah 2'], aruna: ['lucerna 1'], cikavac: ['koruna vydrz2'], jednorozec: ['naplast 2'], tarantule: ['zzz'],
         snek: ['klicek vydrz1'], rumenice: ['ostny 1'], dracek: ['plamen 1'], fenix: ['zivot'], robot: ['naplast 2'], noh: ['karta znovu'], krtnik: ['koruna zasah4'], salamandra: ['plamen 1'],
         kokatrice: ['ostny zzz'], jezura: ['ostny 1'], tinama: [HEAL], sokol: [''],
-        mlok: ['ostny 1'], barvirska: ['ostny 1'], trojbarva: [''], rohatka: [''], yatagarasu: ['vlajka utok1']
+        mlok: ['ostny 1'], barvirska: ['ostny 1'], trojbarva: [''], rohatka: [''], yatagarasu: ['vlajka utok1'],
+        koi: ['vlajka vydrz1 plaz'], krevetka: ['vlajka vydrz1 bezob'], stegosaurus: ['ostny 2'], brachiosaurus: ['oko', ''], archaeopteryx: ['']
     };
     // Pomůcky, Prostředí a Lsti: [hlavní, další …], za '+' bonus za správnou odpověď
     const CARDS = {
@@ -56,8 +57,8 @@
     // Bonus druhu za správnou odpověď: zelená fajfka a v rohu, co přinese. Výdrž navíc z výchovy má skoro každý druhý vlastní tvor, proto
     // symbol nemá (řekne ji detail). Naučená schopnost (oddíl 136) ho má: zase fajfka a v rohu, co přinese (LEARNED), u druhu, který ji umí
     // sám, jeho náhrada (SWAP). V detailu karty má řádek schopnosti symbol bez fajfky (SKILLS)
-    const LEARNED = { r: 'spravne blesk', l: 'spravne zasah1', s: 'spravne zzz', p: 'spravne vlajka' };
-    const SKILLS = { r: 'blesk', l: 'zasah 1', s: 'zzz', p: 'vlajka vydrz1' };
+    const LEARNED = { r: 'spravne blesk', l: 'spravne zasah1', s: 'spravne zzz', p: 'spravne vlajka', b: `spravne stit${K.RULES.SKILLS.b.shield}`, c: 'spravne naplast' };
+    const SKILLS = { r: 'blesk', l: 'zasah 1', s: 'zzz', p: 'vlajka vydrz1', b: `stit ${K.RULES.SKILLS.b.shield}`, c: `naplast koruna${K.RULES.SKILLS.c.heal}` };
     const SWAP = { r: 'utok1' };
     const vedeniOf = (id) => (K.SPECIES[id] && K.SPECIES[id].ab.vedeni) || null;
     const bonusOf = (id) => {
@@ -87,6 +88,8 @@
         if (bonus) out.push({ key: 'bonus', title: '', bonus: true, ...make(bonus) });
         const learned = board || !Duel.skillOf(card) ? '' : Duel.swapOf(card) ? `spravne ${SWAP[card.sk]}` : LEARNED[card.sk];
         if (learned) out.push({ key: 'umi', title: '', bonus: true, ...make(learned) });
+        // Ochrana je vidět i na poli, dokud ji tvor má (sh z enginu): stejný štít jako u Pancíře, číslo říká, o kolik méně ztratí
+        if (board && card.sh) out.push({ key: 'umi', title: Texty.shieldLine(card, foe), bonus: false, ...make(SKILLS.b) });
         return out.filter(b => !(again && b.key === 'skryty'));
     };
 
@@ -130,7 +133,7 @@
         ['utok 2×', 'Dvojí drápy', 'Smí zaútočit dvakrát za tah.'],
         ['jed', 'Zelená kapka', 'Komu v boji ubere výdrž, ten je hned poražený.'],
         ['jed ptak', 'Zelená kapka se znakem skupiny', 'Hned porazí jen tvory z té skupiny. Tady každého ptáka, se kterým bojuje.'],
-        ['stit 1', 'Modrý štít s číslem', 'Ztratí vždy o tolik výdrže méně, kolik říká číslo. Tady o 1.'],
+        ['stit 1', 'Modrý štít s číslem', 'Ztratí o tolik výdrže méně, kolik říká číslo. Tady vždy o 1.'],
         ['stit', 'Modrý štít bez čísla', 'Když má poprvé ztratit výdrž, neztratí nic.'],
         ['prorazi', 'Rozbitý štít', 'Modrý štít proti němu nepomůže.'],
         ['zivot', 'Srdce se šipkou', 'Když má být poprvé poražený, zůstane na poli.'],

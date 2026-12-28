@@ -12542,13 +12542,13 @@ language sql immutable set search_path = public as $$
                 ('konik', 'vzacne', 70, 'malba', '[]', false, false), ('mlok', 'vzacne', 70, 'malba', '[]', false, false),
                 ('strasna', 'vzacne', 70, 'malba', '[]', false, false), ('dvoubarva', 'vzacne', 70, 'malba', '[]', false, false),
                 ('barvirska', 'vzacne', 70, 'malba', '[]', false, false), ('trojbarva', 'vzacne', 70, 'malba', '[]', false, false),
-                ('rohatka', 'vzacne', 70, 'malba', '[]', false, false),
+                ('rohatka', 'vzacne', 70, 'malba', '[]', false, false), ('koi', 'vzacne', 70, 'malba', '[]', false, false),
                 ('beruska', 'vzacne', 70, 'malba', '["zlatotecka", "vitrazova"]', false, false),
                 ('vazka', 'vzacne', 70, 'malba', '[]', false, false), ('svetluska', 'vzacne', 70, 'malba', '[]', false, false),
                 ('tarantule', 'vzacne', 70, 'malba', '[]', false, false), ('rohac', 'vzacne', 70, 'malba', '[]', false, false),
                 ('snek', 'vzacne', 70, 'malba', '[]', false, false), ('rumenice', 'vzacne', 70, 'malba', '[]', false, false),
                 ('tesarik', 'vzacne', 70, 'malba', '[]', false, false), ('golias', 'vzacne', 70, 'malba', '[]', false, false),
-                ('chobotnice', 'vzacne', 70, 'malba', '[]', false, false),
+                ('chobotnice', 'vzacne', 70, 'malba', '[]', false, false), ('krevetka', 'vzacne', 70, 'malba', '[]', false, false),
                 ('dracek', 'super', 70, 'super', '["kostliva"]', false, false), ('fenix', 'super', 70, 'super', '["duhova"]', false, false),
                 ('axolotl', 'super', 70, 'super', '["hvezdna"]', false, false), ('tucnak', 'super', 70, 'super', '["polarni"]', false, false),
                 ('robot', 'super', 70, 'super', '["plechova"]', false, false), ('raptor', 'super', 70, 'super', '["bazanti"]', false, false),
@@ -12567,7 +12567,9 @@ language sql immutable set search_path = public as $$
                 ('lochneska', 'super', 70, 'super', '["severska", "tartanova", "keltska"]', false, true),
                 ('jednorozec', 'super', 70, 'super', '["opalova", "hvezdnata", "kvetova"]', false, true),
                 ('yatagarasu', 'super', 70, 'super', '["kintsugi"]', false, true),
-                ('jezura', 'super', 70, 'super', '["pastelkova"]'::jsonb, false, false))
+                ('jezura', 'super', 70, 'super', '["pastelkova"]'::jsonb, false, false),
+                ('triceratops', 'super', 70, 'super', '["mozaikova"]', false, false), ('stegosaurus', 'super', 70, 'super', '["podzimni"]', false, false),
+                ('brachiosaurus', 'super', 70, 'super', '["pralesni"]', false, false), ('archaeopteryx', 'super', 70, 'super', '["drahokamova"]', false, false))
                 as s (id, tier, adult, pal, extra, season, legend)),
         'shapes', '{"ovalne-hladke": {"tier": "bezne"}, "kulate-hladke": {"tier": "bezne"}, "velke-hladke": {"tier": "bezne"},
             "protahle-hladke": {"tier": "bezne"}, "ovalne-kropenate": {"tier": "vzacne"}, "kulate-kropenate": {"tier": "vzacne"},
@@ -12602,7 +12604,9 @@ language sql immutable set search_path = public as $$
             "kokon": {"tier": "super", "sp": "tarantule"}, "dubove": {"tier": "super", "sp": "rohac"},
             "sneci": {"tier": "super", "sp": "snek"}, "rumenicove": {"tier": "super", "sp": "rumenice"},
             "bukove": {"tier": "super", "sp": "tesarik"}, "goliasovo": {"tier": "super", "sp": "golias"},
-            "bodlinkove": {"tier": "super", "sp": "jezura"}}'::jsonb,
+            "bodlinkove": {"tier": "super", "sp": "jezura"},
+            "achatove": {"tier": "super", "sp": "triceratops"}, "malachitove": {"tier": "super", "sp": "stegosaurus"},
+            "ametystove": {"tier": "super", "sp": "brachiosaurus"}, "lazuritove": {"tier": "super", "sp": "archaeopteryx"}}'::jsonb,
         'egg_colors', '["kremova", "modra", "zelena", "ruzova", "fialova", "hneda", "zlata", "seda"]'::jsonb,
         'styles', '["list", "cokolada", "souhvezdi", "kronika", "folie", "znamka", "sesit", "noviny", "kolaz", "pas", "mapa", "linoryt",
             "vysivka", "akvarel", "akvarium", "mraz", "vitraz", "mozaika", "hologram", "razba", "les", "louka", "nebe", "drevo", "papir",
@@ -12632,9 +12636,9 @@ language sql immutable set search_path = public as $$
             "strakapoud", "holub", "brhlik", "postolka", "havran", "rousny", "belavy", "krahujova", "snezna", "bradaty", "vyr",
             "blakiston", "trpaslici", "lednacek", "tukan", "plamenak", "papuchalk", "kivi", "pav", "kolibrik", "husa", "labut",
             "pelikan", "kakadu", "ara", "krkavec", "alkoun", "drozd", "cetie", "emu", "tinama", "sokol", "kulik", "vlhovec",
-            "chameleon", "jesterka", "uzovka", "varan", "kareta", "konik", "mlok", "strasna", "dvoubarva", "barvirska", "trojbarva", "rohatka",
+            "chameleon", "jesterka", "uzovka", "varan", "kareta", "konik", "mlok", "strasna", "dvoubarva", "barvirska", "trojbarva", "rohatka", "koi",
             "beruska", "vazka", "svetluska", "tarantule",
-            "rohac", "snek", "rumenice", "tesarik", "golias", "chobotnice"]'::jsonb)
+            "rohac", "snek", "rumenice", "tesarik", "golias", "chobotnice", "krevetka"]'::jsonb)
 $$;
 
 -- Den 'RRRR-MM-DD' z JSON (jako nest.js isDay, navíc skutečné datum od roku 2020), jinak null
@@ -13271,7 +13275,7 @@ revoke all on function public.daily_quiz_saved_days(uuid, date), public.daily_qu
 -- takže upozornění přijde nejdřív ráno. Vypíná ho profiles.push_hnizdo (Nastavení, dlaždice Hnízdo). Data zapisuje hráč sám
 -- (bonus_progress_save), proto se berou jako cizí vstup: jen dnešní den, známý druh a rod; jméno jen bez řídicích znaků a značek,
 -- do 16 znaků, jinak obecný text „Mládě“. Upozornění jde jen na zařízení téhož hráče. Export (export_my_data) už bonus_progress
--- i celý profil obsahuje, nic nového nepotřebuje.
+-- i celý profil obsahuje, nic nového nepotřebuje. Od schématu 124 „brzy odejde“ místo „brzy odletí“: věta platí i pro tvory bez křídel.
 alter table public.profiles add column if not exists push_hnizdo boolean not null default true;
 grant update (push_hnizdo) on public.profiles to authenticated;
 -- push_kick volá push_pending každou minutu: index najde účty s upozorněním na dnešek bez čtení všech dokumentů
@@ -13289,8 +13293,8 @@ create or replace function public.nest_push_items() returns table (user_id uuid,
 language sql stable set search_path = public as $$
     select distinct on (b.user_id) b.user_id, 'nest'::text,
         case when a.g = 'e' then case when a.k = 'away' then 'Vejce v Hnízdě brzy vychladne' else 'Vejce v Hnízdě má rýmu' end
-            when a.n is null then case when a.k = 'away' then 'Mládě v Hnízdě brzy odletí' else 'Mládě v Hnízdě je nemocné' end
-            when a.k = 'away' then a.n || ' brzy odletí'
+            when a.n is null then case when a.k = 'away' then 'Mládě v Hnízdě brzy odejde' else 'Mládě v Hnízdě je nemocné' end
+            when a.k = 'away' then a.n || ' brzy odejde'
             else a.n || ' je ' || case when a.g = 'm' then 'nemocný' else 'nemocná' end end,
         case when a.g = 'e' then case when a.k = 'away' then 'Zahřej ho dnes dečkou, jinak vychladne.' else 'Pomůže čaj s medem a teplá dečka.' end
             when a.k = 'away' then 'Postarej se o ' || case when a.g = 'f' and a.n is not null then 'ni' else 'něj' end || ' dnes, ať v Hnízdě zůstane.'
@@ -13372,7 +13376,7 @@ revoke all on function public.nest_gift_push_items() from public, anon, authenti
 -- požadovat za nabídnutého tvora.“): nest_market_price (přepisuje blok 58) bere kterýkoli předmět z nest_admin_item_ids (dřív jen
 -- 8 věcí), nejvýš 6 druhů (dřív 3), meze jinak stejné (peříčka 0 až 1 000 000, kus 0 až 9999). Platí pro nabídky hráčů
 -- (nest_market_offer) i od Mudrlanta (dev_market_system_offer). Zůstatek (nest_market_wallet), koupě a příhozy počítají věci podle id
--- obecně, takže fungují pro všechny předměty beze změny; prodávajícímu cenu připíše aplikace jako odměnu (běžné věci nad zásobu 30
+-- obecně, takže fungují pro všechny předměty beze změny; prodávajícímu cenu připíše aplikace jako odměnu (běžné věci nad zásobu
 -- se promění v peříčka). Jde spustit opakovaně.
 create or replace function public.nest_admin_item_ids() returns text[]
 language sql immutable set search_path = public as $$
@@ -13383,7 +13387,11 @@ language sql immutable set search_path = public as $$
         'lekarnicka', 'zlaty-pamlsek', 'vitaminy', 'teply-kamen', 'pomocnik-babicka-sova', 'rybicka', 'seminka', 'olejnicka',
         'papricka', 'datle', 'maso', 'pampeliska', 'siska', 'zrcatko', 'bubliny', 'micek-z-peri', 'piskova-koupel',
         'snehova-koupel', 'lestidlo', 'sala', 'venecek', 'kaminky', 'lucernicka', 'vlajecka', 'pernikove-srdce', 'sisky',
-        'hvezdicky', 'zvonek-zlaty', 'dyne', 'listi', 'kraslice', 'musle', 'hribek', 'lampion', 'vetvicky', 'mech', 'vlna'
+        'hvezdicky', 'zvonek-zlaty', 'dyne', 'listi', 'kraslice', 'musle', 'hribek', 'lampion', 'vetvicky', 'mech', 'vlna',
+        'losos', 'sardinky', 'krabi-klepeto', 'susene-maso', 'larvy', 'kobylky', 'houby', 'repa', 'hrozny', 'jahody',
+        'orechovy-kolac', 'plastev-medu', 'houpacka', 'tunel', 'papirovy-drak', 'schovany-poklad', 'duhovy-hranol',
+        'pohadkova-knizka', 'bubinek', 'loutka', 'dreveny-stit', 'stan-z-vetvi', 'doktorsky-kufrik', 'plysovy-medvidek', 'pena-do-koupele', 'kartac', 'kapradinova-perinka', 'ukolebavka-v-musli',
+        'zvonkohra', 'ptaci-budka', 'vetrnik', 'levandule', 'mohylka', 'snehulak', 'kvetinovy-venec', 'bylinka-zapomneni'
     ]::text[]
 $$;
 revoke all on function public.nest_admin_item_ids() from public, anon, authenticated;
@@ -15902,14 +15910,16 @@ language sql immutable set search_path = public as $$
         ('strasna', 'prales'), ('dvoubarva', 'prales'), ('barvirska', 'prales'), ('trojbarva', 'prales'), ('rohatka', 'prales'),
         ('uzovka', 'zidka'), ('varan', 'haj'), ('jezura', 'haj'),
         ('garuda', 'usvit'), ('aruna', 'usvit'), ('cikavac', 'vcelin'),
-        ('lochneska', 'jezero'), ('jednorozec', 'paseka'), ('yatagarasu', 'svatyne')
+        ('lochneska', 'jezero'), ('jednorozec', 'paseka'), ('yatagarasu', 'svatyne'),
+        ('triceratops', 'pravek'), ('stegosaurus', 'pravek'), ('brachiosaurus', 'pravek'), ('archaeopteryx', 'pravek'),
+        ('koi', 'tun'), ('krevetka', 'tun')
     ) as d (sp, domov) where d.sp = p_sp
 $$;
 revoke all on function public.nest_domov_of(text) from public, anon, authenticated;
 create or replace function public.nest_domov_ids() returns text[]
 language sql immutable set search_path = public as $$
     select array['pravek', 'jezirko', 'prales', 'zidka', 'dvorek', 'louka', 'dilna', 'hrad', 'ohen', 'sopka', 'sluj', 'stit', 'horska', 'oaza',
-        'savana', 'potok', 'laguna', 'kra', 'utes', 'nebesa', 'lotos', 'nora', 'kmen', 'haj', 'usvit', 'vcelin', 'jezero', 'paseka', 'svatyne']::text[]
+        'savana', 'potok', 'laguna', 'kra', 'utes', 'nebesa', 'lotos', 'nora', 'kmen', 'haj', 'usvit', 'vcelin', 'jezero', 'paseka', 'svatyne', 'tun']::text[]
 $$;
 revoke all on function public.nest_domov_ids() from public, anon, authenticated;
 
@@ -18786,6 +18796,110 @@ revoke all on function public.nest_wishes_mine(), public.nest_wish_add(text), pu
 grant execute on function public.nest_wishes_mine(), public.nest_wish_add(text), public.nest_wish_remove(bigint), public.dev_nest_wishes(), public.dev_nest_wish_set(text, text, text, uuid) to authenticated;
 -- ===== 113: Přání tvorů do Hnízda — KONEC BLOKU =====
 
+-- ===== 125: Převod hry na novou adresu (docs/sovicka/158-prevod-na-novou-adresu.md) — ZAČÁTEK BLOKU =====
+-- Postup hráče je v úložišti prohlížeče pod starou adresou a nová se k němu nedostane. Telefon ho proto zabalí, zašifruje klíčem z kódu
+-- převodu a na 48 hodin sem odloží. Server zná jen otisk kódu (id), kód ani klíč nikdy, takže balík nepřečte. Potřebuje ho i hráč bez účtu,
+-- funkce proto smí volat i nepřihlášený (anon). K tabulce se nikdo nedostane přímo.
+-- data = zašifrovaný balík (po vypršení se smaže), taken_at = nová adresa hru převzala (řádek bez dat zůstane 90 dní, ať se to stará
+-- adresa dozví i později), uploads = kolikrát se balík pod stejným kódem uložil.
+create table if not exists public.prenosy (
+    id text primary key check (id ~ '^[0-9a-f]{64}$'),
+    data bytea,
+    size integer not null default 0 check (size between 0 and 3145728),
+    uploads integer not null default 1,
+    created_at timestamptz not null default now(),
+    saved_at timestamptz not null default now(),
+    expires_at timestamptz not null default now() + interval '48 hours',
+    taken_at timestamptz
+);
+-- Šifrovaná data se už zmenšit nedají
+alter table public.prenosy alter column data set storage external;
+create index if not exists prenosy_expires on public.prenosy (expires_at);
+alter table public.prenosy enable row level security;
+revoke all on public.prenosy from public, anon, authenticated;
+
+create or replace function public.prenos_ms(p_at timestamptz) returns bigint
+language sql immutable set search_path = public as $$ select (extract(epoch from p_at) * 1000)::bigint $$;
+
+-- Úklid: prošlý balík se smaže hned, z převzatého zůstane na 90 dní jen řádek bez dat
+create or replace function public.prenos_uklid() returns void
+language plpgsql security definer set search_path = public as $$
+begin
+    delete from public.prenosy where expires_at < now() and (taken_at is null or taken_at < now() - interval '90 days');
+    update public.prenosy set data = null, size = 0 where expires_at < now() and data is not null;
+end;
+$$;
+
+-- Uloží balík (base64). Stejný kód ho přepíše novějším a platnost začne znovu. Vrací { ok, do } nebo { ok: false, duvod }:
+-- tvar = nejde o balík převodu, velke = přes 3 MB, prevzato = hra už je na nové adrese (nic se nepřepíše), casto = moc uložení pod jedním
+-- kódem, plno = vyčerpané místo nebo počet nových balíků za den. Stropy: všechny balíky dohromady 60 MB, 2000 nových za 24 hodin, ať nejde
+-- veřejným klíčem zaplnit databázi
+create or replace function public.prenos_ulozit(p_id text, p_data text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare
+    was public.prenosy;
+    raw bytea;
+    until timestamptz := now() + interval '48 hours';
+begin
+    if p_id is null or p_id !~ '^[0-9a-f]{64}$' or p_data is null then return jsonb_build_object('ok', false, 'duvod', 'tvar'); end if;
+    if length(p_data) > 4194304 then return jsonb_build_object('ok', false, 'duvod', 'velke'); end if;
+    begin
+        raw := decode(p_data, 'base64');
+    exception when others then return jsonb_build_object('ok', false, 'duvod', 'tvar');
+    end;
+    if octet_length(raw) > 3145728 then return jsonb_build_object('ok', false, 'duvod', 'velke'); end if;
+    -- Začátek balíku (prenos.js): písmena MP a verze 1, za nimi příznak, 12 bajtů a aspoň podpis šifry
+    if octet_length(raw) < 33 or get_byte(raw, 0) <> 77 or get_byte(raw, 1) <> 80 or get_byte(raw, 2) <> 1 then return jsonb_build_object('ok', false, 'duvod', 'tvar'); end if;
+    perform public.prenos_uklid();
+    -- Stropy se počítají po jednom, ať je souběžná uložení neobejdou
+    perform pg_advisory_xact_lock(hashtext('prenos_ulozit'));
+    select * into was from public.prenosy where id = p_id;
+    if was.taken_at is not null then return jsonb_build_object('ok', false, 'duvod', 'prevzato', 'prevzato', public.prenos_ms(was.taken_at)); end if;
+    if was.id is not null and was.uploads >= 200 then return jsonb_build_object('ok', false, 'duvod', 'casto'); end if;
+    if (select coalesce(sum(size), 0) from public.prenosy where id <> p_id) + octet_length(raw) > 62914560
+        or (was.id is null and (select count(*) from public.prenosy where created_at > now() - interval '24 hours') >= 2000) then
+        return jsonb_build_object('ok', false, 'duvod', 'plno');
+    end if;
+    insert into public.prenosy as p (id, data, size, expires_at) values (p_id, raw, octet_length(raw), until)
+    on conflict (id) do update set data = excluded.data, size = excluded.size, expires_at = excluded.expires_at, saved_at = now(), uploads = p.uploads + 1;
+    return jsonb_build_object('ok', true, 'do', public.prenos_ms(until));
+end;
+$$;
+
+-- Balík pro novou adresu, do vypršení kolikrát je potřeba (na iPhonu nejdřív Safari, pak ikona na ploše). null = neznámý nebo prošlý kód
+create or replace function public.prenos_vyzvednout(p_id text) returns jsonb
+language sql stable security definer set search_path = public as $$
+    select jsonb_build_object('data', translate(encode(p.data, 'base64'), E'\n', ''), 'ulozeno', public.prenos_ms(p.saved_at), 'do', public.prenos_ms(p.expires_at))
+    from public.prenosy p where p.id = p_id and p.data is not null and p.expires_at > now()
+$$;
+
+-- Nová adresa hru převzala. true = ví se o tom, false = takový převod není
+create or replace function public.prenos_potvrdit(p_id text) returns boolean
+language plpgsql security definer set search_path = public as $$
+begin
+    update public.prenosy set taken_at = coalesce(taken_at, now()) where id = p_id;
+    return found;
+end;
+$$;
+
+-- Stav pro starou adresu: { platne: dá se ještě vyzvednout, do, prevzato: kdy, nebo null }. null = neznámý převod. Aplikace podle odpovědi
+-- pozná i to, že databáze převod umí (starší odpoví 404)
+create or replace function public.prenos_stav(p_id text) returns jsonb
+language sql stable security definer set search_path = public as $$
+    select jsonb_build_object('platne', p.data is not null and p.expires_at > now(), 'do', public.prenos_ms(p.expires_at), 'prevzato', public.prenos_ms(p.taken_at))
+    from public.prenosy p where p.id = p_id
+$$;
+
+revoke all on function public.prenos_ms(timestamptz), public.prenos_uklid() from public, anon, authenticated;
+revoke all on function public.prenos_ulozit(text, text), public.prenos_vyzvednout(text), public.prenos_potvrdit(text), public.prenos_stav(text) from public, anon, authenticated;
+grant execute on function public.prenos_ulozit(text, text), public.prenos_vyzvednout(text), public.prenos_potvrdit(text), public.prenos_stav(text) to anon, authenticated;
+-- Úklid každou hodinu přes pg_cron, ať balík zmizí po 48 hodinách, i když nikdo další nic nepřevádí
+do $$ begin
+    if to_regnamespace('cron') is not null then execute $q$select cron.schedule('prenos-uklid', '17 * * * *', 'select public.prenos_uklid()')$q$; end if;
+exception when others then raise notice 'Úklid převodů se do pg_cron nezapsal: %', sqlerrm;
+end $$;
+-- ===== 125: Převod hry na novou adresu — KONEC BLOKU =====
+
 -- 81: vzácní ptáci tukan obrovský a plameňák růžový (vzacne, malba) v katalogu Hnízda (nest_admin_catalog).
 -- 82: legendární tvor Nága a Nefritové vejce (nefritove, legend: true) se vzorem Chrámová v katalogu Hnízda (nest_admin_catalog).
 -- 83: běžní ptáci sýkora koňadra, kos černý, vrabec domácí, čáp bílý, vlaštovka obecná a kachna divoká (bezne, malba) v katalogu Hnízda.
@@ -18871,7 +18985,14 @@ grant execute on function public.nest_wishes_mine(), public.nest_wish_add(text),
 --     v katalogu Hnízda (nest_admin_catalog, nest_domov_of, nest_domov_ids), viz docs/sovicka/147-konik-mlok-yatagarasu-zaby.md.
 -- 122: pořadí dne v Tajemné otázce (mystery_board, místo i v mystery_stats) přímo v bloku schématu 19, viz docs/sovicka/153-poradi-tajemne.md,
 --     a postavička Komár v kravatě za odznak Pět víkendů (unlock_catalog_more, oddíl 152).
+-- 123: šestatřicet nových předmětů do Hnízda (jídlo, hračky, péče, výzdoba, Bylinka zapomnění) v seznamu nest_admin_item_ids, takže jdou
+--     darovat, prodat i vyměnit. Nálezy do vitríny a Zlatý glóbus v něm schválně nejsou, viz docs/sovicka/138-nove-predmety.md.
+-- 124: super vzácní triceratops, stegosaurus, brachiosaurus a archaeopteryx (Achátové, Malachitové, Ametystové a Lazuritové vejce, každý
+--     s jedním vzorem), vzácný kapr koi a krevetka sladkovodní, nový domov tun (nest_admin_catalog: species, shapes i real, nest_domov_of,
+--     nest_domov_ids), upozornění „brzy odejde“ místo „brzy odletí“ (nest_push_items), viz docs/sovicka/150-ryba-kreveta-dinosauri.md.
+-- 125: převod hry ze staré adresy na mudrlant.eu (prenosy, prenos_ulozit, prenos_vyzvednout, prenos_potvrdit, prenos_stav, prenos_uklid):
+--     zašifrovaný balík s postupem na 48 hodin, i pro hráče bez účtu, viz blok 125 a docs/sovicka/158-prevod-na-novou-adresu.md.
 create or replace function public.schema_version() returns integer
-language sql immutable as $$ select 122 $$;
+language sql immutable as $$ select 125 $$;
 revoke all on function public.schema_version() from public, anon;
 grant execute on function public.schema_version() to authenticated;

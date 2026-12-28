@@ -8,7 +8,7 @@
 })(typeof self !== 'undefined' ? self : this, (ctx) => {
     'use strict';
     const {
-        bump, addCreature, addDays, balance, clone, COMMON_CAP, commonCount, EGG_CARD_TIERS, EGG_PRICE, eggSpec, eggTier, ensureDevice, fail, grant, has,
+        bump, addCreature, addDays, balance, clone, COMMON_CAP, commonCount, dayNum, EGG_CARD_TIERS, EGG_PRICE, eggSpec, eggTier, ensureDevice, fail, grant, has, hash,
         homeId, HOMES, inHome, isAdult, isCreatureSp, isDay, ITEM_IDS, ITEMS, kindOf, lastCare, maxDay, needsOf, NESTS, newCreature, phaseOf,
         placeOf, rollExtraCard, SPECIES, spend, STORE_MAX, stored, freeHome, siteBuilt, placeFor, canPlace, isDomov, isTajne, kindFor, DOMOVY
     } = ctx;
@@ -22,6 +22,28 @@
         return sn[0] <= sn[1] ? md >= sn[0] && md <= sn[1] : md >= sn[0] || md <= sn[1];
     };
     const marketItems = (today) => MARKET_ITEMS.filter(id => inSeason(id, today));
+    // Nabídka dne (oddíl 138): tři věci nahoře na kartě Zboží, pro všechny hráče stejné. Jen střídání, cena je běžná a všechno jde koupit
+    // i kterýkoli jiný den. Z každé skupiny DAY_OFFER jedna věc, skupina se projde celá, než se začne opakovat (v každém kole v jiném
+    // pořadí a kolem přelomu kol nikdy dvakrát po sobě). Bez sezónních věcí, věcí jen pro některé druhy a barevných kuliček
+    const DAY_OFFER = [
+        ['jidlo', (item) => item.need === 'hlad' && !item.tone],
+        ['hracka', (item) => item.need === 'nalada'],
+        ['hnizdo', (item) => ['cistota', 'odpocinek'].includes(item.need) || Boolean(item.deco)]
+    ];
+    const dayOffer = (today) => {
+        if (!isDay(today)) return [];
+        const day = Math.max(0, dayNum(today));
+        return DAY_OFFER.map(([group, fits]) => {
+            const list = MARKET_ITEMS.filter(id => fits(ITEMS[id]) && !ITEMS[id].only && !ITEMS[id].season);
+            const n = list.length;
+            const round = (k) => [...list].sort((a, b) => hash(`${group}|${k}|${a}`) - hash(`${group}|${k}|${b}`) || (a < b ? -1 : 1));
+            const k = Math.floor(day / n);
+            const now = round(k);
+            // Poslední věc minulého kola nesmí být hned první v dalším
+            if (k > 0 && now[0] === round(k - 1)[n - 1]) [now[0], now[1]] = [now[1], now[0]];
+            return now[day % n];
+        });
+    };
     const marketEggs = (state, today) => {
         const seed = state.seed || 'trh';
         return ['bezne', 'bezne', 'vzacne'].map((tier, i) => {
@@ -151,7 +173,7 @@
     // odměna pod jedinečným klíčem trhp|<zařízení>|<čas> (sloučení zařízení ji vezme jednou, nic se nezdvojí). Ozdoba, která visí
     // v hnízdě či krmítku (state.dz), se neprodá, dokud ji hráč nesundá.
     const SELL_RATE = 0.7;
-    const SELL_VALUE = { lekarnicka: 25, 'zlaty-pamlsek': 20, vitaminy: 20, 'teply-kamen': 20, 'pomocnik-babicka-sova': 40 };
+    const SELL_VALUE = { lekarnicka: 25, 'bylinka-zapomneni': 40, 'zlaty-pamlsek': 20, vitaminy: 20, 'teply-kamen': 20, 'pomocnik-babicka-sova': 40 };
     const MAT_SELL = 2;
     const SELL_MAX = 99;
     const itemSellPrice = (id) => {
@@ -197,7 +219,7 @@
     };
 
     return {
-        BUY_MAX, MARKET_ITEMS, MAT_SELL, SELL_MAX, SELL_RATE, SELL_VALUE, buyEgg, buyItem, buyLimit, canSell, decoPlaced, inSeason, itemSellPrice,
+        BUY_MAX, DAY_OFFER, MARKET_ITEMS, MAT_SELL, SELL_MAX, SELL_RATE, SELL_VALUE, buyEgg, buyItem, buyLimit, canSell, dayOffer, decoPlaced, inSeason, itemSellPrice,
         marketEggs, marketItems, moveToNest, sell, sellItem, sellList, sellPrice
     };
 });

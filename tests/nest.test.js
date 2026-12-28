@@ -294,7 +294,7 @@ test('denní balíček: hlavně krmení, chybějící lék vždy, jen jednou za 
     assert.equal(Nest.reward(s, 'dnes', { today: at(9), count: 2 }).grant, null);
     assert.ok(Nest.reward(s, 'dnes', { today: at(9), count: 3 }).grant);
     const tajemna = Nest.reward(s, 'tajemna', { today: at(9), seed: 'x' }).grant;
-    assert.ok(['lampicka', 'polstarek'].some(id => tajemna.i[id]));
+    assert.ok(Object.keys(tajemna.i).some(id => Nest.ITEMS[id].need === 'odpocinek'), 'něco na spaní');
     let t = s;
     let grants = 0;
     for (let i = 0; i < 20; i++) { const r = Nest.reward(t, 'trenink', { today: at(9), seed: 'x' }); t = r.state; if (r.grant) grants++; }
@@ -336,12 +336,12 @@ test('lepší věci: zhruba jednou týdně, nejvýš jedna denně, pojistka po 2
     assert.ok(first && first <= 20);
 });
 
-test('strop běžných věcí: nad 60 se mění v peříčka, plná zásoba nekoupí běžnou věc, ostatní ano', () => {
-    assert.equal(Nest.COMMON_CAP, 60);
-    const s = give(hatched(), { brouci: 60 - 2 }, 'plno'); // + lampička a polštářek k vylíhnutí
+test('strop běžných věcí: nad 90 se mění v peříčka, plná zásoba nekoupí běžnou věc, ostatní ano', () => {
+    assert.equal(Nest.COMMON_CAP, 90);
+    const s = give(hatched(), { brouci: 90 - 2 }, 'plno'); // + lampička a polštářek k vylíhnutí
     const before = Nest.balance(s).feathers;
     const r = Nest.reward(s, 'retezovka', { today: at(9), seed: 'x' });
-    assert.equal(Nest.commonCount(Nest.balance(r.state).items), 60);
+    assert.equal(Nest.commonCount(Nest.balance(r.state).items), 90);
     assert.ok(Nest.balance(r.state).feathers > before);
     // Nákup v Tržnici: běžná věc (jídlo, kulička, péče, hračka) při plné zásobě ne, s počtem pro okno Zásoba je plná (oddíl 40),
     // i bez peříček; lék, výbava a výzdoba dál ano
@@ -349,14 +349,14 @@ test('strop běžných věcí: nad 60 se mění v peříčka, plná zásoba neko
     rich.g.penize = { d: D0, f: 500 };
     for (const id of ['zizalky', 'krevetky', 'koupel', 'klubicko', 'lampicka']) {
         const full = Nest.buyItem(rich, id, at(9));
-        assert.deepEqual([full.ok, full.full, full.common, full.reason], [false, true, 60, 'Zásoba je plná (60 z 60).'], id);
+        assert.deepEqual([full.ok, full.full, full.common, full.reason], [false, true, 90, 'Zásoba je plná (90 z 90).'], id);
         assert.equal(full.state, rich, `${id}: stav beze změny`);
     }
     const broke = JSON.parse(JSON.stringify(r.state));
     broke.dev.broke = { f: Nest.balance(r.state).feathers, b: {}, u: {} };
     assert.equal(Nest.balance(broke).feathers, 0);
     const poor = Nest.buyItem(broke, 'zizalky', at(9));
-    assert.deepEqual([poor.ok, poor.full, poor.reason], [false, true, 'Zásoba je plná (60 z 60).'], 'plná zásoba má přednost před peříčky');
+    assert.deepEqual([poor.ok, poor.full, poor.reason], [false, true, 'Zásoba je plná (90 z 90).'], 'plná zásoba má přednost před peříčky');
     for (const id of ['decka', 'bylinkovy-caj', 'sala', 'venecek']) assert.equal(Nest.buyItem(rich, id, at(9)).ok, true, id);
     // Jedna spotřebovaná nebo prodaná věc uvolní místo
     const sold = Nest.sellItem(rich, 'brouci', 1, at(9), Date.parse(`${at(9)}T10:00:00Z`));
@@ -747,7 +747,7 @@ test('zkušební režim: snímek obsahuje Hnízdo, vrácení ho obnoví, ve zkou
     assert.match(app, /devBegin: \(\) => devApply\('nest'\)/);
 });
 
-test('druhy: 19 sov (11 běžných), 36 dalších ptáků (15 běžných), 5 vzácných plazů (chameleon, ještěrka, užovka, varan, kareta), 10 vzácných bezobratlých a 27 super vzácných tvorů (i 13 legendárních), z běžného vejce běžný druh, ze vzácného vzácný', () => {
+test('druhy: 19 sov (11 běžných), 36 dalších ptáků (15 běžných), 5 vzácných plazů (chameleon, ještěrka, užovka, varan, kareta), kapr koi, 11 vzácných bezobratlých a 31 super vzácných tvorů (i 13 legendárních), z běžného vejce běžný druh, ze vzácného vzácný', () => {
     // Oddíl 29: výr Blakistonův a kulíšek trpasličí (sovy), ledňáček, tukan a plameňák (ptáci, tukan a plameňák s obrázky od 20. 12. 2026)
     // Oddíl 56: vzácný chameleon pardálí; oddíl 57: vzácná ještěrka obecná; oddíl 59: super vzácná beruška; oddíl 60: legendární Nága
     // Oddíl 61: běžní ptáci sýkora, kos, vrabec, čáp, vlaštovka a kachna z běžných vajec (schéma 83)
@@ -761,14 +761,16 @@ test('druhy: 19 sov (11 běžných), 36 dalších ptáků (15 běžných), 5 vz�
     // Schéma 115: legendární Garuda, Aruna a cikavac (oddíl 113)
     // Schéma 118: legendární Lochneska a jednorožec (oddíl 115)
     // Schéma 119: osm vzácných ptáků s pestrými vejci (alkoun, drozd, cetie, emu, tinama, sokol, kulík, vlhovec, oddíl 117)
-    // Schéma 120: mořský koník, mlok skvrnitý, 5 jedovatých/rohatých žab a legendární Yatagarasu (oddíl 125)
-    assert.equal(Nest.SPECIES_IDS.length, 105);
-    assert.equal(Nest.SPECIES_IDS.filter(sp => !Nest.isSuperSp(sp)).length, 77);
-    assert.deepEqual(Nest.SPECIES_IDS.filter(Nest.isBugSp), ['beruska', 'vazka', 'svetluska', 'tarantule', 'rohac', 'snek', 'rumenice', 'tesarik', 'golias', 'chobotnice']);
+    // Schéma 121: mořský koník, mlok skvrnitý, 5 jedovatých/rohatých žab a legendární Yatagarasu (oddíl 147)
+    // 28. 12. 2026: super vzácní triceratops, stegosaurus, brachiosaurus a archaeopteryx, vzácný kapr koi (ryba) a krevetka (oddíl 150)
+    assert.equal(Nest.SPECIES_IDS.length, 111);
+    assert.equal(Nest.SPECIES_IDS.filter(sp => !Nest.isSuperSp(sp)).length, 79);
+    assert.deepEqual(Nest.SPECIES_IDS.filter(Nest.isFishSp), ['koi']);
+    assert.deepEqual(Nest.SPECIES_IDS.filter(Nest.isBugSp), ['beruska', 'vazka', 'svetluska', 'tarantule', 'rohac', 'snek', 'rumenice', 'tesarik', 'golias', 'chobotnice', 'krevetka']);
     assert.deepEqual(Nest.SPECIES_IDS.filter(Nest.isBirdSp), ['sykora', 'kos', 'vrabec', 'cap', 'vlastovka', 'kachna', 'cervenka', 'stehlik', 'sojka', 'straka', 'strakapoud', 'holub', 'brhlik', 'postolka', 'havran', 'lednacek', 'tukan', 'plamenak', 'papuchalk', 'kivi', 'pav', 'kolibrik', 'husa', 'labut', 'pelikan', 'kakadu', 'ara', 'krkavec', 'alkoun', 'drozd', 'cetie', 'emu', 'tinama', 'sokol', 'kulik', 'vlhovec']);
     assert.deepEqual(Nest.SPECIES_IDS.filter(Nest.isReptileSp), ['chameleon', 'jesterka', 'uzovka', 'varan', 'kareta', 'konik', 'mlok', 'strasna', 'dvoubarva', 'barvirska', 'trojbarva', 'rohatka']);
     assert.deepEqual(Nest.SPECIES_IDS.filter(sp => !Nest.isReadySp(sp)), []);
-    assert.equal(Nest.SPECIES_IDS.filter(Nest.isSuperSp).length, 28);
+    assert.equal(Nest.SPECIES_IDS.filter(Nest.isSuperSp).length, 32);
     for (const tier of ['bezne', 'vzacne']) {
         const seen = new Set();
         for (let i = 0; i < (tier === 'vzacne' ? 600 : 200); i++) {
@@ -876,7 +878,7 @@ test('pohlazení: počítadlo klepnutí a stupňování reakcí podle počtu, po
 });
 
 // --- Super vzácní tvorové (blok 46): 11 tvorů z vlastních vajec, zdroje a šance, sváteční vejce, sloučení a čištění ---
-const SUPER_SP = ['albatros', 'amfisbaena', 'aruna', 'axolotl', 'cikavac', 'dracek', 'fenix', 'garuda', 'hipogryf', 'hyl', 'jednorozec', 'jezura', 'kokatrice', 'krtnik', 'lochneska', 'naga', 'noh', 'pstros', 'ptakopysk', 'pterodaktyl', 'raptor', 'robot', 'salamandra', 'slepice', 'tucnak', 'wyverna', 'yatagarasu', 'zelvicka'];
+const SUPER_SP = ['albatros', 'amfisbaena', 'archaeopteryx', 'aruna', 'axolotl', 'brachiosaurus', 'cikavac', 'dracek', 'fenix', 'garuda', 'hipogryf', 'hyl', 'jednorozec', 'jezura', 'kokatrice', 'krtnik', 'lochneska', 'naga', 'noh', 'pstros', 'ptakopysk', 'pterodaktyl', 'raptor', 'robot', 'salamandra', 'slepice', 'stegosaurus', 'triceratops', 'tucnak', 'wyverna', 'yatagarasu', 'zelvicka'];
 const superOf = (state, id) => Nest.EGG_SHAPES[state.c[id].eg.s];
 // Hráč s jedním vejcem a s danými super vzácnými tvory (vylíhnutými v lese)
 const withSuper = (sps) => {
@@ -891,7 +893,7 @@ const withSuper = (sps) => {
 // Tvor v místě, kde bydlí (sova a tvorové v hnízdě, Vánoční hýlek ve Vánočním krmítku)
 // Vejce v Tajemném hnízdě (Vánoční v krmítku), vylíhnutý tvor ve svém domově
 const home = (s, sp) => s.c[Nest.homeId(s, Nest.homeOf(sp)) || Nest.homeId(s, 'tajne1')];
-test('super vzácní tvorové: 28 tvorů s českým jménem a faktem, každé super vejce vylíhne vždy svého tvora', () => {
+test('super vzácní tvorové: 32 tvorů s českým jménem a faktem, každé super vejce vylíhne vždy svého tvora', () => {
     assert.deepEqual(Nest.SPECIES_IDS.filter(Nest.isSuperSp).sort(), SUPER_SP);
     for (const sp of SUPER_SP) {
         const info = Nest.SPECIES[sp];
@@ -1491,7 +1493,7 @@ test('pohrát si a uspat znovu: zdarma a bez odměn, předmět se nespotřebuje;
 test('uspání: poprvé za den jen s lampičkou či polštářkem, potom zdarma; Mudrlant a Kvíz dne hlídají zásobu', () => {
     const s = hatched();
     assert.deepEqual([Nest.balance(s).items.lampicka, Nest.balance(s).items.polstarek], [1, 1], 'k vylíhnutí lampička a polštářek');
-    assert.equal(Nest.care(s, at(8), 'odpocinek', null).reason, 'Na uspání potřebuješ lampičku nebo polštářek.');
+    assert.equal(Nest.care(s, at(8), 'odpocinek', null).reason, 'Na uspání potřebuješ věc na spaní, třeba lampičku.');
     assert.equal(Nest.care(s, at(8), 'odpocinek', 'klubicko').ok, false, 'hračka neuspí');
     const first = Nest.care(s, at(8), 'odpocinek', 'polstarek', 10);
     assert.ok(first.ok && !first.repeat);

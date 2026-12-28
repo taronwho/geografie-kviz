@@ -2323,7 +2323,7 @@ test('Hnízdo: věci z inventáře přetažením, stránky lesa, hýlek, pohrát
         await tab.click('#nest-row');
         await pickTab(tab, 'odpocinek');
         await tab.waitForSelector('[data-nest-inv][data-tab="odpocinek"] [data-nest-empty-tab]');
-        assert.match(await tab.textContent('[data-nest-empty-tab]'), /První uspání za den potřebuje lampičku nebo polštářek\. Dává je Kvíz dne\./);
+        assert.match(await tab.textContent('[data-nest-empty-tab]'), /První uspání za den potřebuje věc na spaní, třeba lampičku\. Dává ji Kvíz dne\./);
         assert.equal(await tab.$('[data-nest-panel] [data-action="nest-use"]'), null, 'zdarma to poprvé nejde');
         await assertFits(tab, 'Uspat bez lampičky');
         await tab.click('[data-nest-panel] [data-action="nest-buy-item"][data-item="lampicka"]');

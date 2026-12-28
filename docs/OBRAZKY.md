@@ -132,3 +132,5 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [123. Ceny obrázků v ElevenLabs a jak vydržet s kredity co nejdéle, bez generování](obrazky/123-elevenlabs-ceny.md)
 - [124. Božská vejce: seznam obrázků a hotové prompty, nic negenerováno](obrazky/124-bozska-vejce-prompty.md)
 - [125. Hnízdo – mořský koník, mlok skvrnitý, pět žab a legendární Yatagarasu + Sluneční svatyně přes Gemini (č. 4999–5100)](obrazky/125-konik-mlok-yatagarasu-zaby.md)
+- [126. Hnízdo – kapr koi, krevetka a čtyři dinosauři, šest vajec, Podvodní zahrada a káď do Sovího lesa: hotové prompty, nic negenerováno](obrazky/126-ryba-kreveta-dinosauri.md)
+- [127. Hnízdo – nové předměty, nálezy do vitríny a výzdoba: čtyři archy a hotové prompty, nic negenerováno](obrazky/127-nove-predmety.md)

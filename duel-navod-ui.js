@@ -1,4 +1,4 @@
-// Karetní duel: návod Jak se hraje (docs/sovicka/85-karetni-duel.md, oddíl 85.31). Jedenáct stránek po obrázcích: každá má nahoře živý
+// Karetní duel: návod Jak se hraje (docs/sovicka/85-karetni-duel.md, oddíl 85.31). Čtrnáct stránek po obrázcích: každá má nahoře živý
 // obrázek ze hry (karty a hrdinové stejnými funkcemi jako na ploše, žádné snímky) s popisky a šipkami a pod ním nejvýš tři věty.
 // - Otevírá ho ovladač (duel-ui.js): sám při úplně prvním otevření duelu, tlačítkem Jak se hraje před hrou a z nabídky hry.
 //   Hru nezastavuje: když běží čas na otázku, návod to řekne (clock).
@@ -52,6 +52,9 @@
     // { id, title, alt = co je na obrázku (čtečka), art(info) → HTML, lines = věty pod obrázkem, scroll = seznam se smí posouvat }
     const mine = K.SPECIES[MINE];
     const prey = K.SPECIES[PREY];
+    // Na stránce Kdo je na koho silnější je na jméno skupiny málo místa: stejná slova v pořadí, které se vejde na dva řádky (ne na tři)
+    const GROUP_NAMES = { plaz: 'Plazi, ryby a obojživelníci' };
+    const groupName = (g) => GROUP_NAMES[g] || K.GROUPS[g].name;
     const PAGES = [
         {
             id: 'cil', title: 'Jak vyhraješ',
@@ -119,17 +122,22 @@
         },
         {
             id: 'skupiny', title: 'Kdo je na koho silnější', alt: '',
-            art: () => `<ul class="nv-groups">${Object.keys(K.GROUPS).map(g => `<li><span>${Karta.medal(g)}<b>${esc(K.GROUPS[g].name)}</b></span><i data-lucide="arrow-right"></i><span>${K.GROUPS[g].prey.map(p => `${Karta.medal(p)}<b>${esc(K.GROUPS[p].name)}</b>`).join('')}</span></li>`).join('')}</ul>`,
+            art: () => `<ul class="nv-groups">${Object.keys(K.GROUPS).map(g => `<li><span>${Karta.medal(g)}<b>${esc(groupName(g))}</b></span><i data-lucide="arrow-right"></i><span>${K.GROUPS[g].prey.map(p => `${Karta.medal(p)}<b>${esc(groupName(p))}</b>`).join('')}</span></li>`).join('')}</ul>`,
             lines: ['Když tvor zaútočí na tvora ze skupiny za šipkou, ubere mu o 1 výdrž víc.', 'Platí to jen při útoku. Terč na kartě znamená, že druh má ještě jednu výhodu navíc.']
         },
         {
-            // Výchova z Hnízda (oddíl 136): stejné symboly a stejné věty jako na kartě
+            // Výchova z Hnízda (oddíl 136): stejné symboly a stejné věty jako na kartě. Dvě stránky, ať se osm řádků vejde i na nízký displej
             id: 'vychova', title: 'Tvoji tvorové z Hnízda', alt: '',
             art: () => `<ul class="nv-steps nv-note">${[
                 ...Object.keys(R.BODY).map(vy => [lamp(vy === 'a' ? 'stat-utok' : 'stat-vydrz'), Texty.bodyName(vy), Texty.bodyText(vy)]),
-                ...Object.keys(R.SKILLS).map(sk => { const x = Texty.skillDone(sk, MINE, false); return [Symboly.one(Symboly.LEARNED[sk]), x.name, `${Karta.cap(x.text)}.`]; })
+                [lamp('sym-spravne'), 'Schopnost', 'Něco navíc, když tvora zahraješ po správné odpovědi. Co která umí, je na další stránce.']
             ].map(([art, name, text]) => icon(art, `<b>${esc(name)}.</b> ${esc(text)}`)).join('')}</ul>`,
-            lines: ['Jídlo posiluje útok, nebo výdrž. Hraní učí schopnost. Posílení má tvor, až dospívá, schopnost až v dospělosti.', 'Schopnost se projeví, jen když tvora zahraješ v tahu, kdy správně odpovíš.', 'Lov a Uspávání: když má nejvyšší útok víc tvorů, najdou toho s nižší výdrží.']
+            lines: ['Jídlo posiluje útok, nebo výdrž. Maso, ryby a hmyz útok, rostliny, semínka a sušenky výdrž.', 'Hraní učí schopnost. Každá hračka učí jednu.', 'Posílení má tvor, až dospívá, schopnost až v dospělosti.']
+        },
+        {
+            id: 'schopnosti', title: 'Schopnosti z hraní', alt: '',
+            art: () => `<ul class="nv-steps nv-note">${Object.keys(R.SKILLS).map(sk => { const x = Texty.skillDone(sk, MINE, false); return icon(Symboly.one(Symboly.LEARNED[sk]), `<b>${esc(x.name)}.</b> ${esc(`${Karta.cap(x.text)}.`)}`); }).join('')}</ul>`,
+            lines: ['Schopnost se projeví, jen když tvora zahraješ v tahu, kdy správně odpovíš.', 'Lov a Uspávání: když má nejvyšší útok víc tvorů, najdou toho s nižší výdrží.']
         },
         {
             id: 'hrdina', title: 'Tvůj hrdina', alt: '',

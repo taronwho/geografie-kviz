@@ -31,7 +31,7 @@ test('každé zvíře z vejce v datech Biologie projde', () => {
 test('tvor, který už ve hře je, projde, stejné přání podruhé ne', () => {
     for (const name of [...have, 'sojka obecna', 'Tučňák']) assert.equal(why(name), '', name);
     assert.equal(why('Krab', [{ text: 'Krab', status: 'no' }]), '', 'přání, které nešlo, jde napsat znovu');
-    assert.ok(Prani.known('tučňák', have) && !Prani.known('Triceratops', have));
+    assert.ok(Prani.known('tučňák', have) && !Prani.known('Tyrannosaurus', have) && Prani.known('Triceratops', have));
     assert.match(why('KRAB', [{ text: 'Krab' }]), /už tu máš/);
     // Bez dat Biologie (bez internetu) projde neznámé, běžná jména savců se poznají i tak
     assert.equal(Prani.problem('Triceratops'), '');
