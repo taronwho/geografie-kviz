@@ -1,5 +1,5 @@
-// Tutoriál v prohlížeči (tutorial.js, docs/sovicka/151-zacatek-a-tutorial.md): nováček zahraje první otázku, dostane vejce, projde Hnízdem
-// a pak celou prohlídkou; přeskočení, Teď ne, tlačítko Tutoriál, odolnost (pomalá síť, obnovení stránky, Zpět, okna, psaní, rychlé
+// Tutoriál v prohlížeči (tutorial.js, docs/sovicka/151-zacatek-a-tutorial.md): nováček zahraje první otázku a projde celou prohlídku;
+// přeskočení, Teď ne, tlačítko Tutoriál, odolnost (pomalá síť, obnovení stránky, Zpět, okna, psaní, rychlé
 // klepání, zápis ze starší verze, postup z účtu), CSP, bez posouvání okna.
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -168,7 +168,7 @@ test('tutorial při prvním spuštění', { skip: !chromium && 'Playwright není
     const toastText = (tab) => tab.waitForFunction(() => /Tutoriál najdeš kdykoli na záložce Já/.test(document.body.textContent));
 
     for (const [name, viewport, scheme] of [['tmavý 360x640', { width: 360, height: 640 }, 'dark'], ['světlý 390x780', { width: 390, height: 780 }, 'light']]) {
-        await t.test(`nováček: otázka, vejce, Hnízdo a prohlídka celé hry (${name})`, async () => {
+        await t.test(`nováček: otázka a prohlídka celé hry (${name})`, async () => {
             fact = factFor(dayKey());
             const { context, tab, problems } = await open({ viewport, scheme });
             const prefix = `v-${viewport.width}-${scheme}-`;
@@ -179,30 +179,15 @@ test('tutorial při prvním spuštění', { skip: !chromium && 'Playwright není
             await next(tab);
             await answerQuestion(tab, { prefix });
             assert.equal(await noScroll(tab), true);
-            // Hned po otázce okno s vejcem; tutoriál mezitím na stránce není
+            // Hned po otázce nabídka prohlídky; o vejci první den ani slovo (Hnízdo přijde až po 15 odpovědích)
             await next(tab);
-            await tab.waitForSelector('#dialog-overlay [data-offer="yes"]');
-            await gone(tab);
-            assert.deepEqual(await stored(tab), { how: 'running', v: 2, flow: 'first', at: 'egg' });
-            await shot(tab, `${prefix}5-vejce`);
-            await tab.click('[data-offer="yes"]');
-            // V Hnízdě běží průvodce Hnízdem (u vejce tři kroky)
-            for (const step of ['pece', 'lihnuti', 'vic']) {
-                await tab.waitForSelector(`#nest-pruvodce[data-step="${step}"]`, { timeout: 10000 });
-                assert.equal(await tab.locator('#tutorial').count(), 0);
-                await tab.waitForTimeout(350);
-                await tab.click('#nest-pruvodce [data-guide-next]');
-            }
-            await tab.waitForSelector('#nest-pruvodce', { state: 'detached' });
-            await tab.waitForTimeout(600);
-            assert.equal(await tab.locator('#tutorial').count(), 0, 'dokud je hráč v Hnízdě, tutoriál čeká');
-            // Vejce jde hned zahřát a pak zpátky na Dnes: nabídka prohlídky
-            await tab.evaluate(() => document.getElementById('btn-home').click());
             await waitTitle(tab, 'Ukázat ti celou hru?');
             await inside(tab, 'nabídka prohlídky');
+            assert.deepEqual(await stored(tab), { how: 'running', v: 2, flow: 'first', at: 'offer' });
+            assert.equal(await tab.$('#dialog-overlay'), null);
             await shot(tab, `${prefix}5b-nabidka`);
             await next(tab);
-            await tour(tab, { prefix });
+            await tour(tab, { prefix, nest: false });
             assert.equal(await tab.isVisible('[data-tut-skip]'), false, 'po první otázce se další nenabízí');
             await next(tab);
             await gone(tab);
@@ -216,7 +201,7 @@ test('tutorial při prvním spuštění', { skip: !chromium && 'Playwright není
         });
     }
 
-    await t.test('Teď ne u vejce i u prohlídky: hra se hned uvolní, prohlídka bez Hnízda má o krok méně', async () => {
+    await t.test('Teď ne u prohlídky hru hned uvolní; prohlídka skončí klepnutím na zvýrazněnou hru', async () => {
         fact = null;
         for (const show of [false, true]) {
             const { context, tab, problems } = await open();
@@ -224,7 +209,6 @@ test('tutorial při prvním spuštění', { skip: !chromium && 'Playwright není
             await next(tab);
             await answerQuestion(tab);
             await next(tab);
-            await tab.click('#dialog-overlay [data-offer="no"]');
             await waitTitle(tab, 'Ukázat ti celou hru?');
             assert.equal(await tab.textContent('[data-tut-skip]'), 'Teď ne');
             if (show) {
@@ -376,7 +360,7 @@ test('tutorial při prvním spuštění', { skip: !chromium && 'Playwright není
         await second.context.close();
     });
 
-    await t.test('Zpět v prohlížeči a Domů uprostřed otázky: bez odpovědi znovu uvítání, po odpovědi vejce', async () => {
+    await t.test('Zpět v prohlížeči a Domů uprostřed otázky: bez odpovědi znovu uvítání, po odpovědi nabídka prohlídky', async () => {
         fact = null;
         const { context, tab } = await open();
         await waitTitle(tab, 'Ahoj, jsem Mudrlant!');
@@ -393,7 +377,7 @@ test('tutorial při prvním spuštění', { skip: !chromium && 'Playwright není
         await next(tab);
         await answerQuestion(tab);
         await tab.evaluate(() => document.getElementById('btn-home').click());
-        await tab.waitForSelector('#dialog-overlay [data-offer="yes"]');
+        await waitTitle(tab, 'Ukázat ti celou hru?');
         await context.close();
     });
 
@@ -418,7 +402,7 @@ test('tutorial při prvním spuštění', { skip: !chromium && 'Playwright není
         await context.close();
     });
 
-    await t.test('obnovení stránky: prohlídka pokračuje stejným krokem i na jiné záložce, otázka znovu, po odpovědi vejce', async () => {
+    await t.test('obnovení stránky: prohlídka pokračuje stejným krokem i na jiné záložce, otázka znovu, po odpovědi nabídka prohlídky', async () => {
         fact = null;
         const { context, tab, problems } = await open({ stored: RUNNING('full', 'badge') });
         await waitTitle(tab, 'Úroveň a XP');
@@ -435,9 +419,9 @@ test('tutorial při prvním spuštění', { skip: !chromium && 'Playwright není
         await next(second.tab);
         await answerQuestion(second.tab);
         await second.tab.reload();
-        await second.tab.waitForFunction(() => document.querySelector('#dialog-overlay [data-offer="yes"]') || document.querySelector('#tutorial:not(.hidden) [data-tut-title]'), null, { timeout: 15000 });
-        if (!(await second.tab.$('#dialog-overlay [data-offer="yes"]'))) { await waitTitle(second.tab, 'Výsledek'); await next(second.tab); }
-        await second.tab.waitForSelector('#dialog-overlay [data-offer="yes"]');
+        await second.tab.waitForFunction(() => { const el = document.querySelector('#tutorial:not(.hidden) [data-tut-title]'); return el && ['Výsledek', 'Ukázat ti celou hru?'].includes(el.textContent); }, null, { timeout: 15000 });
+        if (await title(second.tab) === 'Výsledek') await next(second.tab);
+        await waitTitle(second.tab, 'Ukázat ti celou hru?');
         assert.deepEqual(second.problems, []);
         await second.context.close();
     });

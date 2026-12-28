@@ -65,6 +65,7 @@ rada|2|Seřaď od začátku prosince|Zimní svátky podle kalendáře|Svatá Bar
 ## bohove | Bohové Egypta a severu
 nazev: Horus; Freya; Anubis; Ódin; Hel
 co|1|Jakou zbraň měl bůh hromu Thór?|Kladivo|Luk|Trojzubec|Sekeru|Jmenovalo se Mjölnir a po hodu se mu vždycky vrátilo do ruky.|Thór|Zatloukají se jím hřebíky.
+jak|1|Jak staří Egypťané uchovávali těla zemřelých pro posmrtný život?|Mumifikovali je|Zmrazili je|Naložili je do medu|Zalili je do vosku|Nejdřív je asi čtyřicet dní vysoušeli v přírodní sodě a pak je omotali pruhy plátna.|-|Výsledek jejich práce se dnes vystavuje v muzeích.
 kdo|1|Který bůh byl u starých Egypťanů bohem slunce?|Ra|Osiris|Anubis|Seth|Každý den plul po obloze ve sluneční bárce a v noci bojoval s hadem.|Ra|Zobrazovali ho se sokolí hlavou a slunečním kotoučem.
 co|1|Hlavu kterého zvířete měl egyptský bůh Anubis?|Šakala|Krokodýla|Kočky|Sokola|Vládl mumiím a pohřebištím. Šakaly tam lidé vídali pobíhat mezi hroby.|Anubis|Je to šelma podobná psu.
 co|1|Které zvíře staří Egypťané uctívali díky bohyni Bastet?|Kočku|Psa|Krávu|Velblouda|Když zvíře v domě zemřelo, rodina si na znamení smutku oholila obočí. Někdy ho i mumifikovali.|Bastet|Loví myši a přede.

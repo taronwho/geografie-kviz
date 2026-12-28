@@ -2,6 +2,8 @@
 // Seznam je v scripts/denni-zname.txt: „# téma“, „## kategorie“ a řádky „1: …“ (zná skoro každý dospělý v Česku) a „2: …“ (zná většina
 // lidí, nebo to z popisu a čtyř možností rozumně odvodí). Názvy jsou přesně jako v data/<téma>.json, oddělené znakem |; když jsou v kategorii
 // dvě věci stejného názvu, za názvem je [Q-id]. Státní vlajky jsou v seznamu všechny (ALL), i těch států, které jinde mezi známé nepatří.
+// „0: …“ jsou samozřejmosti (věci z řádků 1 a 2 téže kategorie, které pozná i malé dítě: nos, banán, mlha z fotky): od denni-vyber.js EASY_FROM se
+// na ně Kvíz dne ani Dnešní otázky neptají. „0 jinak: …“ = neptají se na název, ale na jiný údaj (vynálezce, století, řád, značka).
 // „+Název“ = věc zná hodně lidí, i když ji data mezi známé neřadí (Othello, Psohlavci).
 // Druhý seznam scripts/denni-otazky.txt říká, u kterých věcí se smí ptát na autora, studio nebo sloh a u kterých ne na desetiletí.
 // Spuštění: node scripts/build-denni-zname.js [--kontrola] (s --kontrola jen ověří, že je soubor aktuální). Skript skončí chybou, když název
@@ -21,6 +23,8 @@ const MIN = 100;
 const problems = [];
 const lists = {}; // téma → { 1: [Q-id], 2: [Q-id] }
 const where = new Map(); // Q-id → místo v seznamu
+const easy = {}; // téma → [Q-id] z řádků „0:“
+const onlyKinds = {}; // téma → [Q-id] z řádků „0 jinak:“
 let topic = '';
 let category = '';
 let items = [];
@@ -32,6 +36,18 @@ for (const raw of fs.readFileSync(SOURCE, 'utf8').split('\n')) {
         topic = line.slice(2).trim();
         items = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', `${topic}.json`), 'utf8')).items;
         lists[topic] = { 1: [], 2: [] };
+        continue;
+    }
+    const simple = /^0( jinak)?:\s*(.*)$/.exec(line);
+    if (simple) {
+        const target = simple[1] ? onlyKinds : easy;
+        for (const name of simple[2].split('|').map(entry => entry.trim()).filter(Boolean)) {
+            const listed = new Set([...lists[topic][1], ...lists[topic][2]]);
+            const found = items.filter(item => item.c === category && item.n === name && listed.has(item.q));
+            const done = [...(easy[topic] || []), ...(onlyKinds[topic] || [])];
+            if (found.length !== 1 || done.includes(found[0].q)) problems.push(`${topic}:${category} ${name}: v řádku 0 má být věc z řádku 1 nebo 2 téže kategorie, a jen jednou`);
+            else (target[topic] = target[topic] || []).push(found[0].q);
+        }
         continue;
     }
     const match = /^([12]):\s*(.*)$/.exec(line);
@@ -86,6 +102,7 @@ if (problems.length) {
     console.error(problems.join('\n'));
     process.exit(1);
 }
+const listOf = (lists) => Object.keys(lists).map((id, i, all) => `        ${id}: '${lists[id].map(q => q.slice(1)).join(' ')}'${i < all.length - 1 ? ',' : ''}`);
 const lines = [
     '// Známé věci pro Kvíz dne a Dnešní otázky od 28. 12. 2026 (KNOWN: téma → úroveň 1 a 2 → Q-id, denni-vyber.js).',
     '// Soubor generuje scripts/build-denni-zname.js ze seznamu scripts/denni-zname.txt, ručně NEUPRAVOVAT. Popis: docs/sovicka/127-kviz-dne-zname-veci.md.',
@@ -96,14 +113,17 @@ const lines = [
     "    const setOf = (text) => new Set(text ? text.split(' ').map(number => `Q${number}`) : []);",
     '    // Druhy otázek jen u věcí, kde je odpověď obecně známá (scripts/denni-otazky.txt), a věci, u kterých se neptá na desetiletí', '    const KINDS = {',
     ...Object.keys(kinds).map((kind, i, all) => `        ${kind}: '${kinds[kind].map(q => q.slice(1)).join(' ')}'${i < all.length - 1 ? ',' : ''}`), '    };',
+    '    // Samozřejmosti, na které se od EASY_FROM (denni-vyber.js) neptá, a věci, u kterých se neptá na název, ale na jiný údaj', '    const EASY = {', ...listOf(easy), '    };',
+    '    const ONLY_KINDS = {', ...listOf(onlyKinds), '    };',
     `    const NO_DECADE = '${noDecade.map(q => q.slice(1)).join(' ')}';`,
     '    return {',
     "        KNOWN: Object.fromEntries(Object.entries(LISTS).map(([id, text]) => { const [easy, rest] = text.split('|'); return [id, { 1: setOf(easy), 2: setOf(rest) }]; })),",
-    '        KINDS: Object.fromEntries(Object.entries(KINDS).map(([kind, text]) => [kind, setOf(text)])), NO_DECADE: setOf(NO_DECADE)',
+    '        KINDS: Object.fromEntries(Object.entries(KINDS).map(([kind, text]) => [kind, setOf(text)])), NO_DECADE: setOf(NO_DECADE),',
+    '        EASY: Object.fromEntries(Object.entries(EASY).map(([id, text]) => [id, setOf(text)])), ONLY_KINDS: Object.fromEntries(Object.entries(ONLY_KINDS).map(([id, text]) => [id, setOf(text)]))',
     '    };',
     '});', ''
 ];
 if (process.argv.includes('--kontrola')) {
     if (!fs.existsSync(TARGET) || fs.readFileSync(TARGET, 'utf8') !== lines.join('\n')) { console.error('denni-zname.js neodpovídá seznamu, spusť skript bez --kontrola'); process.exit(1); }
 } else fs.writeFileSync(TARGET, lines.join('\n'));
-console.log(`denni-zname.js: ${where.size} položek, ${topics.map(id => `${id} ${lists[id][1].length}+${lists[id][2].length}`).join(', ')}`);
+console.log(`denni-zname.js: ${where.size} položek, ${topics.map(id => `${id} ${lists[id][1].length}+${lists[id][2].length}`).join(', ')}, samozřejmostí ${Object.values(easy).flat().length}, jen jinak ${Object.values(onlyKinds).flat().length}`);
