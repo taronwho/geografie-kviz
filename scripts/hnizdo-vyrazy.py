@@ -553,6 +553,11 @@ for _n, _base, _eyes in (
     ('krevetka-5', {**_KREVETKA, 'w': 5}, [{'ell': (794.6, 587.7, 23.5, 24.3)}]),
 ):
     EYES[f'hnizdo-{_n}'] = {'make': VSE, 'base': _base, 'eyes': _eyes}
+# Vzory: drahokamový archaeopteryx má zlatou tvář se zrnitou kůží (kresba peří by na víčku nechala rezavé pruhy), víčko mozaikového triceratopse
+# naopak dostane kamínky z tváře pod okem
+EYES['hnizdo-archaeopteryx-5']['vzory'] = {'drahokamova': {'base': {**_ARCHEO, 'w': 5.5, 'grow': 6, 'zrno': (845, 265, 20, 1),
+                                            'kuze': [(770, 284), (737, 262), (838, 266), (824, 232), (806, 204), (770, 194)]}}}
+EYES['hnizdo-triceratops-5']['vzory'] = {'mozaikova': {'base': {**_TRICE, 'peri': (-30, 85, 0.9)}}}
 for _n, _e in EYES.items(): _e.setdefault('eyes', [])
 
 
@@ -670,8 +675,17 @@ class Eye:
         far = np.abs(self.B - med).max(axis=2) > s.get('skin_tol', 70)
         self.skin = skin_fill(self.B, self.hole, far)
         if 'kuze' in s:  # malé oko těsně u obrysu: barva víčka z jednoho místa kůže
-            x, y = s['kuze']
-            self.skin[self.hole] = np.median(body[y - 2:y + 3, x - 2:x + 3].reshape(-1, 3), axis=0)
+            # Víc míst (seznam) = plynulý přechod mezi jejich barvami podle vzdálenosti
+            spots = s['kuze'] if isinstance(s['kuze'], list) else [s['kuze']]
+            cols = [np.median(body[y - 2:y + 3, x - 2:x + 3].reshape(-1, 3), axis=0) for x, y in spots]
+            near = [1 / ((self.win.xx - x) ** 2 + (self.win.yy - y) ** 2 + 30) for x, y in spots]
+            self.skin[self.hole] = (sum(n[..., None] * c for n, c in zip(near, cols)) / sum(near)[..., None])[self.hole]
+        if 'zrno' in s:  # jemná kresba kůže: čtverec o straně 2r kolem čistého místa (x, y), zrcadlově opakovaný
+            x, y, r, k = s['zrno']
+            part = body[y - r - 8:y + r + 8, x - r - 8:x + r + 8].astype(np.float32)
+            part = (part - cv2.GaussianBlur(part, (0, 0), 6))[8:-8, 8:-8]
+            at = lambda v: np.abs((v.astype(int) + r) % (4 * r - 2) - (2 * r - 1))
+            self.skin[self.hole] += k * np.clip(part[at(self.win.yy - y), at(self.win.xx - x)], -30, 30)[self.hole]
         if 'peri' in s:  # hlava v peří: hladké víčko by vypadalo jako vyholený kotouč, dostane kresbu peří z místa posunutého o (dx, dy)
             dx, dy, k = s['peri']
             y0, x0 = self.win.y0 + dy, self.win.x0 + dx

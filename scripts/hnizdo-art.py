@@ -940,7 +940,10 @@ def patterns(wanted):
         move = (lambda a: cv2.warpAffine(a, warp, a.shape[1::-1], flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_REPLICATE)) if warp is not None else (lambda a: a)
         if warp is not None: print(f'  {name}: zarovnání {np.round(warp, 3).tolist()}')
         pat_rgb = move(raw(name))
-        body = np.dstack([pat_rgb, alpha])
+        # Krajní 2 body siluety (barva pozadí zdroje vzoru, na světlém podkladu tenká šedá linka) mají barvu těla, které je už bez halo
+        rim = alpha - cv2.erode(alpha, np.ones((5, 5), np.uint8)) if alpha.dtype == np.uint8 else np.clip(alpha - cv2.erode(alpha, np.ones((5, 5), np.uint8)), 0, 255)
+        rim = np.where(alpha > 0, np.maximum(rim, 255 - alpha), 0).astype(np.float32)[..., None] / 255
+        body = np.dstack([pat_rgb * (1 - rim) + body0[..., :3] * rim, alpha])
         if ONLY_EXPR: wings = False
         else: paths.append(save(body, name, dy))
         for e in exprs:
@@ -969,6 +972,13 @@ def patterns(wanted):
             # vzoru. Ten nechával okraj masky napříč křídly a ocasem, kde se průsvitně překrylo tělo a snímek (rozmazaná špička
             # ocasu pterodaktyla, 22. 12. 2026); takhle vrstva kryje přesně totéž co původní a sedí na jeho masku scény (Nest.maskArt)
             wm = wing_layer(orig, body0)[3]
+            # Mezera mezi krkem a křídlem, kterou má původní snímek průhlednou, zůstala u vzoru vyplněná pozadím zdroje (archaeopteryx)
+            n, holes = cv2.connectedComponents((owl_cutout(f'{orig}-{WINGS}')[..., 3] < 128).astype(np.uint8), connectivity=4)
+            back = np.abs(frame_rgb.astype(np.float32) - np.median(frame_rgb[:8].reshape(-1, 3), axis=0)).max(axis=2) < 40
+            for i in range(1, n):
+                hole = holes == i
+                if hole[0].any() or hole[:, 0].any() or hole.sum() < 200 or back[hole].mean() < 0.8: continue
+                wm = wm * (1 - np.clip(cv2.GaussianBlur(cv2.dilate(hole.astype(np.uint8), np.ones((5, 5), np.uint8)).astype(np.float32), (0, 0), 0.8), 0, 1))
             paths.append(save(np.dstack([frame[..., :3], frame[..., 3] * wm]), wname, dy, quality=82))
     return paths
 
