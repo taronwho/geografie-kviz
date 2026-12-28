@@ -2665,7 +2665,7 @@ slovanska: [
 zahady: [
 ["Q44810","Bigfoot","Patterson Gimlin Bigfoot (cropped).jpg","dd","Mytický hominid ze severní Ameriky"],
 ["Q49658","Lochnesská nestvůra","Loch Ness Monster Surgeon's photograph.jpg","b3"],
-["Q39252","Bludný Holanďan","Flying Dutchman Prop at Castaway Cay.jpg","cb","Pověst o legendární lodi"]
+["Q39252","Bludný Holanďan","Albert Pinkham Ryder - Flying Dutchman - Smithsonian.jpg","86","Pověst o legendární lodi"]
 ]
             },
             sport: {

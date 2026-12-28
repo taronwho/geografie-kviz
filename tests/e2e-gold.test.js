@@ -79,7 +79,7 @@ test('Zlatá otázka', { skip: !chromium && 'Playwright není nainstalovaný' },
             const url = new URL(route.request().url());
             if (url.origin === origin) return route.fallback();
             if (url.hostname === 'cs.wikipedia.org') return route.fulfill({ json: { query: { pages: { 7: { pageid: 7, title: 'Zkouška', extract: extract(url.searchParams.get('titles')) } } } } });
-            if (/\.(png|jpe?g|webp)$/.test(url.pathname) || url.hostname === 'upload.wikimedia.org' || url.hostname === 'tile.openstreetmap.org') return route.fulfill({ contentType: 'image/png', body: PNG });
+            if (/\.(png|jpe?g|webp)$/.test(url.pathname) || url.hostname === 'upload.wikimedia.org') return route.fulfill({ contentType: 'image/png', body: PNG });
             return route.abort();
         });
         const tab = await context.newPage();

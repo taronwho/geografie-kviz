@@ -83,7 +83,7 @@ const backend = async (context, db) => {
                 }
                 if (name === 'mystery_stats') {
                     if (day === today && !(db.mine && db.mine.solved) && !db.dayOver) return json({ day, hidden: true });
-                    return json({ day, hidden: false, players: 50, solved: 17, solved_pct: 34, fastest: '0:12', avg_clues: 3.0, me: null, ...(db.oldRank ? {} : { rank: db.mine && db.mine.solved ? 12 : null }) });
+                    return json({ day, hidden: false, players: 50, solved: 17, solved_pct: 34, fastest: '0:12', avg_clues: 3.0, me: null, ...(db.oldRank ? {} : { rank: db.mine && db.mine.solved ? db.rank || 12 : null }) });
                 }
                 // Pořadí dne (schéma 122): deset nejlepších a moje dvanácté místo mimo ně
                 if (name === 'mystery_board') {
@@ -125,7 +125,7 @@ const open = async (browser, storage, { viewport = { width: 360, height: 640 }, 
         if (url.origin === ORIGIN) return route.fulfill(serveFile(url.pathname));
         if (url.hostname === 'proj.supabase.co') return db ? route.fallback() : route.fulfill({ json: url.pathname.startsWith('/auth/') ? {} : [] });
         if (url.hostname === 'cs.wikipedia.org') return route.fulfill({ json: { query: { pages: { 7: { pageid: 7, title: 'Zkouška', extract: fixtures.extractFor(url.searchParams.get('titles')) } } } } });
-        if (/\.(png|jpe?g|webp)$/.test(url.pathname) || url.hostname === 'upload.wikimedia.org' || url.hostname === 'tile.openstreetmap.org') return route.fulfill({ contentType: 'image/webp', body: PHOTO });
+        if (/\.(png|jpe?g|webp)$/.test(url.pathname) || url.hostname === 'upload.wikimedia.org') return route.fulfill({ contentType: 'image/webp', body: PHOTO });
         return route.abort();
     });
     if (db) await backend(context, db);
@@ -502,6 +502,14 @@ test('Tajemná otázka dne v prohlížeči', { skip: !chromium && 'Playwright ne
         assert.deepEqual(await names('[data-mystery-friends]'), ['Petr Svoboda', 'Jana Nováková (ty)', 'Eva Mistr']);
         assert.equal(await tab.$('[data-action="mystery-rank-open"]'), null);
         db.oldRank = false;
+        // Medaile (1. až 3. místo) stojí na začátku řádku hned vedle textu místa, neodskočí doprostřed
+        db.rank = 3;
+        await reopen(tab);
+        await tab.waitForSelector('[data-mystery-place] .medaile');
+        const medal = await tab.$eval('[data-mystery-place]', line => { const [img, text] = [line.querySelector('.medaile'), line.querySelector('span:last-child')].map(item => item.getBoundingClientRect()); return { left: Math.round(img.left - line.getBoundingClientRect().left), gap: Math.round(text.left - img.right) }; });
+        assert.ok(medal.left <= 2 && medal.gap >= 2 && medal.gap <= 12, JSON.stringify(medal));
+        await shot(tab, 'medaile-390x780');
+        db.rank = 0;
         await reopen(tab);
         await tab.waitForSelector('[data-mystery-place]');
         assert.equal((await store(tab)).days[TODAY].synced, 1);

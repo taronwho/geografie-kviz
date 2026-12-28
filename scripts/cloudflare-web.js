@@ -2,7 +2,6 @@
 // GitHub Pages) připraví složky a nastavení pro wrangler. Tarif zdarma dovolí 20 000 souborů na jeden Worker a web jich má přes 41 tisíc,
 // proto je rozdělený na díly. Každý díl má svou cestu na téže doméně, takže adresy v aplikaci se nemění a pro prohlížeč je to jeden web.
 //   node scripts/cloudflare-web.js _site <výstup>              díly do <výstup>/<díl>/ (wrangler.json a web/), pořadí v poradi.txt
-//   node scripts/cloudflare-web.js --fakt <fakt.json> <výstup>  jen díl s denní zajímavostí (fakt.yml)
 //   node scripts/cloudflare-web.js --kontrola <adresa> <výstup> porovná živý web s připravenými díly
 // Obsah se nekopíruje, soubory jsou pevné odkazy do _site. Změněné soubory (index.html, precache.json) se zapisují nové, _site zůstává.
 'use strict';
@@ -38,8 +37,6 @@ const DILY = [
 ];
 const HLAVNI = 'hlavni';
 const WWW = 'www';
-const FAKT = 'fakt';
-const FAKT_CESTA = 'app/data/fakt.json';
 const BARVY_SLOZKA = 'app/icons/hnizdo/barvy/';
 
 const dilPro = (cesta) => {
@@ -71,7 +68,7 @@ const zapisPravidla = (pravidla) => {
 const hlavickyHlavni = (csp) => zapisPravidla([
     ['/*', `Content-Security-Policy: ${csp}`, 'Referrer-Policy: strict-origin-when-cross-origin', 'Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()', ...SPOLECNE],
     ...['/app/', '/app/index.html', '/app/soukromi.html', '/app/licence.html'].map(cesta => [cesta, STRANKA]),
-    ...['/app/sw.js', '/app/version.json', '/app/precache.json', '/app/obrazky.bin', `/${FAKT_CESTA}`].map(cesta => [cesta, OVERIT])
+    ...['/app/sw.js', '/app/version.json', '/app/precache.json', '/app/obrazky.bin'].map(cesta => [cesta, OVERIT])
 ]);
 // Skripty a styly z právě nasazované stránky; balíky starších verzí jen s ověřením
 const otisky = (html) => [...html.matchAll(/(?:src|href)="((?:js\/|styl-)[^"]+)"/g)].map(nalez => nalez[1]);
@@ -155,12 +152,6 @@ const rozdel = (site, vystup, { limit = LIMIT, cil = CIL } = {}) => {
     return { pocty, poradi, varovani: Object.entries(pocty).filter(([, pocet]) => pocet > cil).map(([jmeno, pocet]) => `díl ${jmeno} má ${pocet} souborů (cíl do ${cil}), brzy ho rozděl`) };
 };
 
-const pripravFakt = (soubor, vystup) => {
-    const obsah = fs.readFileSync(soubor, 'utf8');
-    JSON.parse(obsah); // poškozený soubor se nenasadí
-    zapisDil(vystup, FAKT, [trasa(FAKT_CESTA)], { [FAKT_CESTA]: obsah, _headers: zapisPravidla([['/*', ...SPOLECNE], [`/${FAKT_CESTA}`, OVERIT]]) });
-};
-
 // --- Kontrola živého webu po nasazení: vrátí seznam toho, co nesedí
 const kontrola = async (adresa, vystup, { stahni = fetch, cely = true } = {}) => {
     const zaklad = adresa.replace(/\/+$/, '');
@@ -204,8 +195,7 @@ const kontrola = async (adresa, vystup, { stahni = fetch, cely = true } = {}) =>
 
 if (require.main === module) {
     const [prvni, druhy, treti] = process.argv.slice(2);
-    if (prvni === '--fakt' && druhy && treti) pripravFakt(druhy, treti);
-    else if (prvni === '--kontrola' && druhy && treti) {
+    if (prvni === '--kontrola' && druhy && treti) {
         kontrola(druhy, treti).then(chyby => {
             for (const chyba of chyby) console.log(`::warning::${chyba}`);
             console.log(chyby.length ? `Nesedí ${chyby.length} věcí` : `${druhy}: všechno sedí`);
@@ -215,7 +205,7 @@ if (require.main === module) {
         const { pocty, varovani } = rozdel(prvni, druhy);
         for (const text of varovani) console.log(`::warning::Cloudflare: ${text}`);
         console.log(Object.entries(pocty).map(([jmeno, pocet]) => `${jmeno}: ${pocet}`).join(', '));
-    } else { console.error('Použití: node scripts/cloudflare-web.js <_site> <výstup> | --fakt <fakt.json> <výstup> | --kontrola <adresa> <výstup>'); process.exit(2); }
+    } else { console.error('Použití: node scripts/cloudflare-web.js <_site> <výstup> | --kontrola <adresa> <výstup>'); process.exit(2); }
 }
 
-module.exports = { DOMENA, NOVA, STARA, LIMIT, CIL, BARVY, DILY, HLAVNI, WWW, FAKT, dilPro, cspStranky, rozdel, pripravFakt, kontrola };
+module.exports = { DOMENA, NOVA, STARA, LIMIT, CIL, BARVY, DILY, HLAVNI, WWW, dilPro, cspStranky, rozdel, kontrola };

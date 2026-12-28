@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
     <!-- GitHub Pages neumí poslat hlavičky – Content-Security-Policy proto i tady (frame-ancestors v meta značce nefunguje) -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: https://upload.wikimedia.org https://gibs.earthdata.nasa.gov https://tile.openstreetmap.org; connect-src 'self' https://cs.wikipedia.org https://commons.wikimedia.org https://upload.wikimedia.org https://*.supabase.co; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: https://upload.wikimedia.org https://gibs.earthdata.nasa.gov; connect-src 'self' https://cs.wikipedia.org https://commons.wikimedia.org https://upload.wikimedia.org https://*.supabase.co; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
     <meta name="description" content="Mudrlant – kvíz o všem v 16 okruzích od zeměpisu a dějin po vědu, film, hudbu a sport. Každý den nové otázky a hry, výzvy s kamarády a tvorové v Hnízdě.">
     <!-- Náhled sdíleného odkazu (výzva ?vyzva=KÓD, výsledek, pozvánka) v Messengeru, WhatsAppu a jinde: obrázek 1200×630 ze scripts/og-image.py -->
     <meta property="og:type" content="website">
@@ -56,6 +56,8 @@
     <script src="photo-blob.js" defer></script>
     <script src="visuals.js" defer></script>
     <script src="question-map.js" defer></script>
+    <script src="mapa-vysledku.js" defer></script>
+    <script src="mapa-vysledku-ui.js" defer></script>
     <script src="numeric-questions.js" defer></script>
     <script src="time-questions.js" defer></script>
     <script src="look-flags.js" defer></script>
@@ -299,6 +301,7 @@
     <script src="bonus-sync.js" defer></script>
     <script src="gold-ui.js" defer></script>
     <script src="denni-vzhled.js" defer></script>
+    <script src="zajimavost.js" defer></script>
     <script src="dnes-hraj-dal.js" defer></script>
     <script src="dnes-ui.js" defer></script>
     <script src="prehled-dne.js" defer></script>

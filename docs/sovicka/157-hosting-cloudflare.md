@@ -22,7 +22,6 @@ na téže doméně svou trasu (route), takže pro prohlížeč je to jeden web a
 | `mudrlant-barvy-1` až `-8` | `/app/icons/hnizdo/barvy/hnizdo-<písmeno>*` | 2 963 až 4 377 |
 | `mudrlant-hlavni` | všechno ostatní, vlastní doména `mudrlant.eu` | 6 173 |
 | `mudrlant-www` | přesměrování z `www.mudrlant.eu` | 1 |
-| `mudrlant-fakt` | `/app/data/fakt.json` (nasazuje `fakt.yml`) | 1 |
 
 - Trasa má podle dokumentace Cloudflare přednost před vlastní doménou a z více tras vyhrává ta nejpřesnější.
 - Základní vrstvy tvorů mají vlastní díl, protože jich přibývá s každým druhem. Hlavní díl by jinak začínal na 11 826 souborech.
@@ -51,7 +50,7 @@ Mezipaměť prohlížeče:
 | --- | --- | --- |
 | balíky `js/<číslo>-<otisk>.js` a `styl-<otisk>.css` právě nasazené verze | rok, `immutable` | název se mění s obsahem |
 | `index.html`, `soukromi.html`, `licence.html` | `no-cache, no-transform` | vždy čerstvé, Cloudflare do nich nic nevloží |
-| `sw.js`, `version.json`, `precache.json`, `obrazky.bin`, `fakt.json` | `no-cache` | vždy čerstvé |
+| `sw.js`, `version.json`, `precache.json`, `obrazky.bin` | `no-cache` | vždy čerstvé |
 | ostatní | výchozí `max-age=0, must-revalidate` | viz níž |
 
 - `no-cache` znamená „zeptej se serveru, než to použiješ“. Nezměněný soubor vrátí jen krátké 304. `no-store` by dával stejnou čerstvost, ale
@@ -81,13 +80,7 @@ zůstanou. Příklad pro přeplněné „s“:
 Delší trasa má přednost, takže nic nekoliduje, a díky místu na začátku se nový díl nasadí dřív, než soubory zmizí ze starého. Stejně jde
 oddělit část hlavního dílu, třeba `app/icons/avatars/`.
 
-### 157.5 Denní zajímavost
-
-`fakt.yml` zapisuje `app/data/fakt.json` jen do gh-pages. Druhá úloha téhož běhu ho odtud vezme a nasadí jako malý Worker `mudrlant-fakt` na
-trasu `/app/data/fakt.json*`. Běží čtyřikrát denně, takže dožene i nepovedený pokus. Než se poprvé nasadí, slouží kopie v hlavním dílu.
-Jiné workflow gh-pages nemění.
-
-### 157.6 Po nasazení a návrat
+### 157.5 Po nasazení a návrat
 
 - Poslední krok `pages.yml` porovná živý web s nasazenými soubory a zkusí přesměrování, 404, hlavičky, www a http. Nesrovnalosti jsou jako
   varování v běhu i s tím, co v Cloudflare přepnout. Ručně: `node scripts/cloudflare-web.js --kontrola https://mudrlant.eu <výstup>`.
@@ -97,9 +90,9 @@ Jiné workflow gh-pages nemění.
 - Starší verze: `git revert` a nové nasazení, jako dřív.
 - Vypnutí nasazování: smazat oba secrets v GitHubu. Web na Cloudflare zůstane na poslední verzi.
 - Úplný odchod: ve WEDOS nastavit zpět výchozí DNS servery WEDOS. Dosavadní adresa běží celou dobu nezávisle.
-- `wrangler` má pevnou verzi v obou workflow, mění se v nich současně. Chyba `10063` znamená, že v účtu ještě nikdo neotevřel Workers & Pages.
+- `wrangler` má v `pages.yml` pevnou verzi. Chyba `10063` znamená, že v účtu ještě nikdo neotevřel Workers & Pages.
 
-### 157.7 Token (co nejužší oprávnění)
+### 157.6 Token (co nejužší oprávnění)
 
 Cloudflare, Account API token se dvěma pravidly, nic víc:
 
@@ -109,7 +102,7 @@ Cloudflare, Account API token se dvěma pravidly, nic víc:
 Podle dokumentace API stačí i na vyhledání domény. Hotová šablona „Edit Cloudflare Workers“ má navíc úložiště KV, R2 a další, ty nepotřebujeme.
 Token nemá přístup k DNS, k ostatním nastavením domény ani k platbám. Hodnota patří jen do GitHub secrets, nikdy do repozitáře ani do chatu.
 
-### 157.8 Kroky, které musí udělat majitel
+### 157.7 Kroky, které musí udělat majitel
 
 Všechno jde v prohlížeči telefonu. Cloudflare je anglicky, názvy jsou z jeho dokumentace z prosince 2026.
 
@@ -144,7 +137,7 @@ Všechno jde v prohlížeči telefonu. Cloudflare je anglicky, názvy jsou z jeh
 
 10. Otevřít **Workers & Pages** (při prvním otevření si účet připraví, bez toho nasazení neprojde) a v části **Account Details** zkopírovat
     **Account ID**.
-11. **Manage account** → **Settings** → **Account API tokens** → **Create token** → **Start from scratch**, dvě pravidla podle 157.7 (druhé přes
+11. **Manage account** → **Settings** → **Account API tokens** → **Create token** → **Start from scratch**, dvě pravidla podle 157.6 (druhé přes
     **Add policy**), **Token expiration** → **No expiration**, **Review token**, **Create token**. Token se ukáže jen jednou, hned ho zkopírovat.
 12. https://github.com/taronwho/geografie-kviz/settings/secrets/actions → **New repository secret**: název `CLOUDFLARE_ACCOUNT_ID` a hodnota
     z kroku 10, **Add secret**. Totéž pro `CLOUDFLARE_API_TOKEN` a token z kroku 11.
@@ -154,6 +147,6 @@ Všechno jde v prohlížeči telefonu. Cloudflare je anglicky, názvy jsou z jeh
 13. Supabase → **Authentication** → **URL Configuration** → **Redirect URLs** → **Add URL** → `https://mudrlant.eu/app/` → uložit. Bez toho by
     přihlášení na nové adrese hráče vrátilo na starou. **Site URL** se nemění.
 
-Potom Claude spustí ručně workflow GitHub Pages a Denní zajímavost a zkontroluje varování v běhu.
+Potom Claude spustí ručně workflow GitHub Pages a zkontroluje varování v běhu.
 
 Testy: `tests/cloudflare-web.test.js`. Místně jde celé rozdělení vyzkoušet přes `wrangler dev -c <výstup>/<díl>/wrangler.json`.

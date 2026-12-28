@@ -29,7 +29,7 @@
         hadejCo.pravidla vahy.pravidla quizSkipIntro tourPromo startZnovu
         prenos prenosZapis prenosKod prenosMisto prenosZkouska`);
     const WAIT = names('pendingChallenge pendingConquest pendingGroup referral nickPending quizLogin weekendLogin');
-    const TEST = names('dev avatarTest framesTest giftPopupTest newsTest');
+    const TEST = names('dev avatarTest faktTest framesTest giftPopupTest newsTest');
     const SIGN = names('auth nav accountDeleted');
     const PREFIX = { [`${P}dev.`]: 'TEST', [`${P}answerStats.topic.`]: 'PHONE', [BUNDLE]: 'OWN' };
 
