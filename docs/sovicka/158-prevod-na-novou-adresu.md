@@ -91,7 +91,7 @@ a při dalším otevření převodu). Převzatý balík už server přepsat nene
 ### Server (schéma 125)
 
 Tabulka `prenosy` bez přímého přístupu, funkce `prenos_ulozit`, `prenos_vyzvednout`, `prenos_potvrdit` a `prenos_stav` pro hráče s účtem
-i bez něj (volají se veřejným klíčem). Platnost 48 hodin, pak se obsah smaže při dalším volání a každou hodinu (`pg_cron`). Údaj, že si
+i bez něj (volají se veřejným klíčem). Platnost 48 hodin od posledního uložení (doplnění ji začne znovu), pak se obsah smaže při dalším volání a každou hodinu (`pg_cron`). Údaj, že si
 hru někdo převzal, zůstává 90 dní bez obsahu.
 
 Stropy: 3 MB na balík, 60 MB dohromady, 2 000 nových balíků za den, 200 uložení pod jedním kódem. Vymyšlený postup za dva roky každodenního
