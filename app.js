@@ -3049,7 +3049,7 @@
                 // Vrátí žárovku u sovy: zapomene, že dnešní událost už hráč přečetl
                 try { localStorage.removeItem(FACT_KEY); } catch (e) { /* bez úložiště se nic nevrací */ }
                 updateControlsUI();
-                openSettings(dailyFact ? 'Hotovo: žárovka je zpátky' : 'Dnes žádná událost není (žárovka se neukáže)', '[data-dev="bulb"]');
+                openSettings(dailyFact() ? 'Hotovo: žárovka je zpátky' : 'Dnes žádná událost není (žárovka se neukáže)', '[data-dev="bulb"]');
                 return;
             }
             if (devButton && devButton.dataset.dev === 'chest') { devApply('chest'); closeSettings(); updateControlsUI(); openChestOverlay(); return; }
@@ -3428,7 +3428,7 @@
         badge.className = place.logo ? BADGE_LOGO
             : `${BADGE_BASE} ${style ? `${style.soft} border-transparent` : 'bg-white text-slate-700 border-slate-200/60 dark:bg-slate-800 dark:border-slate-700'}`;
         badge.disabled = !place.switch && !place.logo;
-        badge.title = place.switch ? 'Změnit téma nebo co hrát' : place.logo ? (dailyFact ? 'Mudrlant: tento den v dějinách · text: záložka Postup' : 'Postup: úroveň, odznaky a mistrovství témat') : '';
+        badge.title = place.switch ? 'Změnit téma nebo co hrát' : place.logo ? (dailyFact() ? 'Mudrlant: tento den v dějinách · text: záložka Postup' : 'Postup: úroveň, odznaky a mistrovství témat') : '';
         badge.setAttribute('aria-label', place.switch ? `${place.text} – změnit téma` : place.logo ? `${place.text} – můj postup` : place.text);
         document.getElementById('status-switch').classList.toggle('hidden', !place.switch);
         const iconSlot = document.getElementById('status-icon-slot');
@@ -3468,7 +3468,7 @@
     const switchFromBadge = (event) => {
         const place = describePlace();
         // Klepnutí na sovu otevře dnešní zajímavost (před přečtením i po něm), klepnutí na text vedle ní můj postup
-        if (place.logo && dailyFact && event && event.target.closest('#status-icon-slot')) { openFact(); return; }
+        if (place.logo && dailyFact() && event && event.target.closest('#status-icon-slot')) { openFact(); return; }
         if (place.logo) { openProgress(); return; }
         if (!place.switch) return;
         openChooser(pool.kind === 'mix' ? { kind: 'mix' } : { kind: 'topic', topic: pool.topic });
@@ -3533,27 +3533,35 @@
         return groups.filter(group => group.topics.length);
     };
 
-    // --- Denní zajímavost: text a odkaz vzniká denně mimo aplikaci (data/fakt.json), pro všechny hráče stejný ---
+    // --- Zajímavost dne (zajimavost.js, docs/sovicka/159-zajimavosti.md): předem připravené a ověřené texty, pro všechny hráče stejné.
+    // V paměti je celý měsíc a text se vybírá vždy podle dnešního dne, takže po půlnoci nikdy nezůstane včerejší ---
+    const Zajimavost = window.MudrlantZajimavost || null;
     const FACT_KEY = 'mudrlant.fakt';
-    let dailyFact = null;
+    const factMonth = { file: '', data: null, loading: '' };
+    const dailyFact = () => (Zajimavost && factMonth.file && factMonth.file === Zajimavost.fileFor(getDayKey()) ? Zajimavost.pick(factMonth.data, getDayKey()) : null);
     const factRead = () => readJson(FACT_KEY) === getDayKey();
-    const validFact = (fact) => Boolean(fact) && fact.date === getDayKey() && typeof fact.title === 'string' && fact.title.length <= 200 && typeof fact.text === 'string' && fact.text.length <= 2000
-        && typeof fact.url === 'string' && fact.url.length <= 300 && /^https:\/\/[a-z]+\.wikipedia\.org\/[^\s"'<>]*$/.test(fact.url);
+    const factWaiting = () => Boolean(dailyFact()) && !factRead();
+    // Automatické testy (navigator.webdriver) zajímavost vidí jen s mudrlant.faktTest: žárovka by jim každý den měnila úvod jiným textem
+    const factAllowed = () => { try { return !navigator.webdriver || Boolean(localStorage.getItem('mudrlant.faktTest')); } catch (error) { return false; } };
+    // Načte soubor dnešního měsíce, když ještě není (start, nový měsíc). Nepovedené stažení se zkusí znovu při dalším vykreslení úvodu
     const loadDailyFact = async () => {
+        const file = Zajimavost && factAllowed() ? Zajimavost.fileFor(getDayKey()) : '';
+        if (!file || factMonth.file === file || factMonth.loading === file) return;
+        factMonth.loading = file;
         try {
-            const response = await fetch('data/fakt.json', { cache: 'no-cache' });
+            const response = await fetch(file, { cache: 'no-cache' });
             if (!response.ok) return;
-            const fact = await response.json();
-            if (!validFact(fact)) return;
-            dailyFact = fact;
-            if (screen === 'home') renderHome();
-        } catch (error) { /* bez zajímavosti se úvod prostě ukáže bez bubliny */ }
+            const data = await response.json();
+            Object.assign(factMonth, { file, data });
+            if (dailyFact() && screen === 'home') renderHome();
+        } catch (error) { /* bez zajímavosti se úvod prostě ukáže bez bubliny */ } finally { if (factMonth.loading === file) factMonth.loading = ''; }
     };
     // Bublinka u sovy v hlavičce: ukáže se na úvodu, dokud je co říct; tečka zmizí po přečtení
     const updateFactHint = () => {
         const hint = document.getElementById('fact-hint');
         if (!hint) return;
-        const factDue = Boolean(dailyFact) && !factRead();
+        if (screen === 'home') loadDailyFact();
+        const factDue = factWaiting();
         const offerDue = tournamentBulbDue();
         const tipDue = !factDue && !offerDue && Boolean(nextTip());
         const show = screen === 'home' && (factDue || offerDue || tipDue);
@@ -3569,10 +3577,10 @@
     };
     // Čeká v žárovce nepřečtená zpráva? Zajímavost dne, pozvánka do turnaje (jen když se v tomhle spuštění už ukázala), nebo tip.
     // Bez vedlejších účinků (tournamentBulbDue ukázání počítá); podmínka Čistého dne (cleanAlerts) i panel na Dnes (dnes-ui.js owl)
-    const owlWaiting = () => (Boolean(dailyFact) && !factRead()) || Boolean(tournamentOffer && !promoBulbDone && promoBulbSession) || Boolean(nextTip());
+    const owlWaiting = () => factWaiting() || Boolean(tournamentOffer && !promoBulbDone && promoBulbSession) || Boolean(nextTip());
     // Otevře zprávu, která čeká: nejdřív zajímavost dne, pak pozvánka do turnaje, pak tip (žárovka i panel na Dnes)
     const openOwlMessage = () => {
-        if (dailyFact && !factRead()) openFact();
+        if (factWaiting()) openFact();
         else if (tournamentBulbDue()) openTournamentOffer('bulb');
         else if (nextTip()) openTip(nextTip());
         else return false;
@@ -3584,7 +3592,8 @@
     // Zajímavost „vyskočí“ ze sovy v hlavičce: karta s ocáskem k sově, rozevře se z jejího rohu
     const closeFact = () => { const overlay = document.getElementById('fact-overlay'); if (!overlay) return; overlay.remove(); if (cistyCtl) cistyCtl.check(); };
     const openFact = () => {
-        if (!dailyFact) return;
+        const fact = dailyFact();
+        if (!fact) return;
         closeFact();
         writeJson(FACT_KEY, getDayKey());
         const overlay = document.createElement('div');
@@ -3598,11 +3607,12 @@
                 <span aria-hidden="true" class="absolute -top-2 left-9 h-4 w-4 rotate-45 rounded-sm bg-white dark:bg-slate-800"></span>
                 <div class="relative max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-3xl bg-white p-4 shadow-2xl ring-2 ring-gold-400 dark:bg-slate-800">
                     <button type="button" data-fact-close aria-label="Zavřít" class="absolute right-1 top-1 rounded-full p-2.5 text-slate-500 dark:text-slate-400 active:scale-95"><i data-lucide="x" class="h-5 w-5"></i></button>
-                    <p class="flex items-center gap-1.5 pr-8 text-[10px] font-black uppercase tracking-wide text-gold-700 min-[400px]:text-[11px] dark:text-gold-400"><img src="icons/topics/napoveda.webp" alt="" class="-my-1 h-7 w-7 shrink-0 -rotate-12 object-contain drop-shadow-[0_0_4px_rgba(239,197,92,0.8)]"><span class="min-w-0 wrap-anywhere">Tento den v dějinách · ${escapeHtml(shortDay(getDayKey()))}${Number.isInteger(dailyFact.year) ? ` ${dailyFact.year}` : ''}</span></p>
-                    <h2 id="fact-title" class="mt-1.5 text-xl font-black leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(dailyFact.title)}</h2>
-                    <p class="mt-2 text-[15px] leading-relaxed text-slate-700 dark:text-slate-200">${escapeHtml(dailyFact.text)}</p>
-                    <a data-fact-link href="${escapeHtml(dailyFact.url)}" target="_blank" rel="noopener noreferrer" class="mt-3 flex items-center justify-center gap-2 rounded-2xl btn-3d bg-brand-700 px-4 py-3 text-[15px] font-black text-white"><i data-lucide="external-link" class="h-5 w-5"></i> Číst víc na Wikipedii</a>
-                    <p class="mt-2 text-center text-[11px] text-slate-500 dark:text-slate-400">Zdroj: ${escapeHtml(dailyFact.source || 'Wikipedie')}${dailyFact.page ? ` – ${escapeHtml(dailyFact.page)}` : ''}. Text shrnula umělá inteligence.${dailyFact.category ? ` Dnešní téma: ${escapeHtml(dailyFact.category)}.` : ''}</p>
+                    <p class="flex items-center gap-1.5 pr-8 text-[10px] font-black uppercase tracking-wide text-gold-700 min-[400px]:text-[11px] dark:text-gold-400"><img src="icons/topics/napoveda.webp" alt="" class="-my-1 h-7 w-7 shrink-0 -rotate-12 object-contain drop-shadow-[0_0_4px_rgba(239,197,92,0.8)]"><span class="min-w-0 wrap-anywhere">Tento den v dějinách</span></p>
+                    <h2 id="fact-title" class="mt-1.5 text-xl font-black leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(fact.title)}</h2>
+                    <p data-fact-when class="mt-0.5 text-[13px] font-bold text-gold-700 dark:text-gold-400">${escapeHtml(Zajimavost.whenLine(fact, getDayKey()))}</p>
+                    <p data-fact-text class="mt-2 text-[15px] leading-relaxed short:leading-normal tiny:leading-snug text-slate-700 dark:text-slate-200">${escapeHtml(fact.text)}</p>
+                    <a data-fact-link href="${escapeHtml(fact.url)}" target="_blank" rel="noopener noreferrer" class="mt-3 flex items-center justify-center gap-2 rounded-2xl btn-3d bg-brand-700 px-4 py-3 short:py-2.5 text-[15px] font-black text-white"><i data-lucide="external-link" class="h-5 w-5"></i> Číst víc na Wikipedii</a>
+                    <p data-fact-source class="mt-2 text-center text-[11px] leading-snug text-slate-500 dark:text-slate-400">${escapeHtml(Zajimavost.sourceLine(fact))}</p>
                 </div>
             </div>`;
         overlay.addEventListener('click', (event) => { if (event.target === overlay || event.target.closest('[data-fact-close]') || event.target.closest('.fact-pop') === null) closeFact(); });
@@ -18733,15 +18743,17 @@
     document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible' && ConquestUI && signedUser() && screen === 'home') ConquestUI.checkInvites();
     });
-    // Aplikace nechaná otevřená přes půlnoc (nebo probuzená z pozadí v nový den): nový den = nové dnešní otázky, série a zajímavost
+    // Aplikace nechaná otevřená přes půlnoc (nebo probuzená z pozadí v nový den): nový den = nové dnešní otázky, série a zajímavost.
+    // Hlídá se po návratu a jednou za půl minuty (displej může přes půlnoc svítit)
     let shownDay = getDayKey();
-    document.addEventListener('visibilitychange', () => {
+    const newDay = () => {
         if (document.visibilityState !== 'visible' || getDayKey() === shownDay) return;
         shownDay = getDayKey();
-        dailyFact = null;
         loadDailyFact();
         if (screen === 'home') renderHome();
-    });
+    };
+    document.addEventListener('visibilitychange', newDay);
+    setInterval(newDay, 30000);
     // Otevřené Hnízdo se v novém dni překreslí samo, jakmile je klid (nest-ui.js newDay); hlídá se po návratu a jednou za půl minuty
     const nestNewDay = () => { if (document.visibilityState === 'visible' && screen === 'nest' && nestCtl) nestCtl.newDay(); };
     document.addEventListener('visibilitychange', nestNewDay);

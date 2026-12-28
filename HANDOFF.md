@@ -113,6 +113,8 @@ Hlavní obrazovky jsou záložky spodní lišty. Žádná se neposouvá, podrobn
 ## 4. Co je hotové
 
 Všechno popsané v oddílu 1 je nasazené a otestované. Poslední týden přibylo:
+- **Zajímavost dne z předem ověřených textů** (28. 12. 2026, `docs/sovicka/159-zajimavosti.md`): 366 textů po měsících v `data/zajimavosti/`, zdroje v `docs/zajimavosti-zdroje/`, pravidla a vložení
+  `scripts/zajimavosti.js`. Noční úloha s Gemini (`fakt.yml`, `fakt.json`) skončila, tajemství `GEMINI_API_KEY` už nic nepoužívá.
 - **Nový začátek a tutoriál** (28. 12. 2026, `docs/sovicka/151-zacatek-a-tutorial.md`). Nováček hned zahraje první otázku a pak se rozhodne, jestli chce prohlídku celé hry (nejvýš devět
   krátkých kroků, záložky opravdu otevírá). Vejce Mudrlant nabídne až po 15 odpovězených otázkách a okno říká, že Hnízdo je dobrovolné. Podrobný průvodce Hnízdem přijde při první
   návštěvě, druhá část po vylíhnutí (oddíl 42). Váhy mají napoprvé okno Jak se hraje.

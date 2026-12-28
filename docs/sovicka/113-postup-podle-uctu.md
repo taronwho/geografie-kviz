@@ -206,7 +206,7 @@ Všech 142 klíčů z kódu k 24. 12. 2026, i s větví oprav Dobývání (`conq
 | `nestAlbumBig`, `nestBurzaDruh`, `nestProfileTab`, `nestSpinTip`, `nestPetTip`, `nestUkazatele`, `hadejCo.pravidla`, `quizSkipIntro`, `tourPromo` | telefon | žádná |
 | `pendingChallenge`, `pendingConquest`, `pendingGroup`, `referral`, `nickPending`, `quizLogin`, `weekendLogin` | nikdo, čeká na přihlášení | žádná, balíček je nesmí odložit |
 | `auth`, v sessionStorage `nav` a `accountDeleted` | přihlášení a záložka | žádná |
-| `dev`, `dev.*`, `avatarTest`, `framesTest`, `giftPopupTest`, `newsTest` | zkouška vývojáře | žádná, při zkoušce se nestřídá |
+| `dev`, `dev.*`, `avatarTest`, `faktTest`, `framesTest`, `giftPopupTest`, `newsTest` | zkouška vývojáře | žádná, při zkoušce se nestřídá |
 | `geoQuiz`, `geoQuizFilters`, `geoQuizHistory`, `geoQuizMistakes`, `geoQuizStats`, `geoQuizVariant`, `geoSessionState` (bez předpony) | nejstarší verze | převod při startu musí proběhnout před prvním střídáním |
 
 Na co si dát pozor dál:
