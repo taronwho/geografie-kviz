@@ -161,3 +161,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [153. Pořadí dne v Tajemné otázce, Hlavní hry a Další hry (28. 12. 2026, schéma 122)](sovicka/153-poradi-tajemne.md)
 - [154. Vlastní mapa ve výsledku otázky místo dlaždic OpenStreetMap (28. 12. 2026)](sovicka/154-vlastni-mapa-ve-vysledku.md)
 - [156. Psané odpovědi: klub podle města, příbuzné slovo a tip, který je blízko (28. 12. 2026)](sovicka/156-psany-tip.md)
+- [157. Druhá adresa hry: https://mudrlant.eu na Cloudflare (28. 12. 2026)](sovicka/157-hosting-cloudflare.md)
