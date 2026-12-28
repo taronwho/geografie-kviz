@@ -45,10 +45,18 @@ test('Pauza: návrh počká na konec otázky, odmítnutí, souhlas, obnovení st
     assert.equal(await me.tab.$(SLIP), null, 'otázku nic neruší');
     await W.play(me.tab, 'otazka');
     assert.equal(await slip(me.tab, 'ptam'), `${he.name} chce pauzu na 5 minut.`);
-    await looks(me.tab, 'pauza-navrh');
-    // Lístek nezakrývá nic, na co se při hraní klepe
-    const covers = await me.tab.evaluate(() => { const a = document.querySelector('[data-dpz-listek]').getBoundingClientRect(); return ['.du-hero-foe', '.du-round', '[data-du-board="1"]', '.du-end'].filter(s => { const b = document.querySelector(s).getBoundingClientRect(); return a.left < b.right - 14 && b.left + 14 < a.right && a.top < b.bottom - 6 && b.top + 6 < a.bottom; }); });
-    assert.deepEqual(covers, []);
+    // Lístek nezakrývá nic, na co se při hraní klepe, ani na vysokém telefonu, kde je hrdina soupeře větší
+    const covers = async (label) => assert.deepEqual(await me.tab.evaluate(() => {
+        const a = document.querySelector('[data-dpz-listek]').getBoundingClientRect();
+        return ['.du-hero-foe', '.du-round', '[data-du-board="1"]', '.du-end'].filter(s => { const b = document.querySelector(s).getBoundingClientRect(); return a.left < b.right - 1 && b.left + 1 < a.right && a.top < b.bottom - 6 && b.top + 6 < a.bottom; });
+    }), [], label);
+    await looks(me.tab, 'pauza-navrh', covers);
+    for (const [width, height] of [[360, 800], [390, 844], [412, 915], [360, 640]]) {
+        await me.tab.setViewportSize({ width, height });
+        await me.tab.waitForTimeout(400);
+        await covers(`pauza-navrh ${width}×${height}`);
+        if (W.SHOTS) await me.tab.screenshot({ path: `${W.SHOTS}/pauza-navrh-${width}x${height}.png` });
+    }
     await me.tab.click('[data-duel-act="net-pauza-ne"]');
     assert.equal(await slip(he.tab, 'vysledek'), `${me.name} teď pauzu nechce.`);
     await me.tab.waitForSelector('[data-dpz-listek]', { state: 'hidden' });
