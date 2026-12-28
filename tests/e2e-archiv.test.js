@@ -49,6 +49,7 @@ const opener = (browser, origin) => async ({ viewport = { width: 360, height: 64
         localStorage.setItem('mudrlant.variant', 'choices');
         localStorage.setItem('mudrlant.tutorial', JSON.stringify({ how: 'done' }));
         localStorage.setItem('mudrlant.tips', JSON.stringify({ off: true }));
+        localStorage.setItem('mudrlant.vahy.pravidla', '1'); // okno Jak se hraje hlídá e2e-vahy
         for (const [key, value] of Object.entries(seed)) localStorage.setItem(key, JSON.stringify(value));
     }, seed);
     await context.route('**/*', route => {

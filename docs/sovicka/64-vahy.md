@@ -20,6 +20,9 @@ Logika je v `vahy.js` (testy `tests/vahy.test.js`), obrazovky v `vahy-ui.js` (te
   (věta „Nejlépe šlo“ s kartami, `round.best`).
 - **Odchylka** = |součet − cíl| / cíl, je jedno, jestli nad, nebo pod. Prázdná miska má odchylku 100 %.
 
+- **Okno Jak se hraje** (28. 12. 2026, oddíl 151): tři pravidla, samo se ukáže jen hráči, který Váhy ještě nedohrál, pak otazníkem
+  v hlavičce. Čas hry při něm stojí.
+
 ### Hodnocení vůči nejlepší kombinaci
 
 Přesná shoda se skutečnými čísly skoro nikdy nevyjde, proto se výsledek porovnává s nejlepší kombinací, kterou nabízené karty

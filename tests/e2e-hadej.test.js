@@ -292,7 +292,7 @@ test('Hádej, co jsem a Hádej, kde jsem: hádanky dne, otázky, tipy, kompas, v
             assert.ok(chips.every(c => c.badge === c.cena), 'cena na žetonu');
             assert.match(chips[0].label, /Stojí 1\s+bod\./);
             assert.match(chips[4].label, /^Co jsi zač\? Velká otázka.*Stojí 4\s+body\./);
-            assert.match(await tab.textContent('[data-hadej-msg]'), /Cena je na žetonu/);
+            assert.match(await tab.textContent('[data-hadej-msg]'), /Číslo u otázky říká, kolik bodů stojí/);
             // Čitelnost (nový vzhled 21. 12. 2026): štítky jsou kartičky světlé i v tmavém režimu s tmavým písmem, velká otázka zlatá,
             // cena na žetonu (bronz 1 bod, zlato 4 body)
             const look = await tab.evaluate(() => {
@@ -314,7 +314,7 @@ test('Hádej, co jsem a Hádej, kde jsem: hádanky dne, otázky, tipy, kompas, v
             round = Co.ask(round, first);
             assert.equal(await points(tab), 1);
             assert.deepEqual(await offerNow(), Co.offerFor(round, coData).map(q => q.id));
-            assert.ok(!(await tab.textContent('[data-hadej-msg]')).includes('Cena je na žetonu'), 'nápověda po první otázce zmizí');
+            assert.ok(!(await tab.textContent('[data-hadej-msg]')).includes('Číslo u otázky říká'), 'nápověda po první otázce zmizí');
             // Co jsi zač? za 4 body: druh, jedna velká otázka druhu nebo jména
             await tab.click('[data-hadej-offer] [data-q="zaco"]');
             await tab.waitForSelector('[data-hadej-kind]');
