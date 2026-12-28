@@ -16,7 +16,7 @@
         buildHints: CoreBuildHints, planRound
     } = window.MudrlantCore;
     // Sestavení otázky z textu s jednoznačností (quiz-core.js composeRound): rozlišující údaj, výměna nesprávných možností
-    const { composeRound, retextRound, textAnswerAliases, prepareAnswerScope, MASK_RULES_FROM, BARE_TEXT_FROM, AGREEMENT_FROM, NOUN_AGREEMENT_FROM, RICH_TEXT_FROM, SUPPORT_FROM, SCANT_TEXT_FROM, STARS_FROM, PLACES_FROM, SHORT_FORM_FROM, roundWeakness } = window.MudrlantCore;
+    const { composeRound, retextRound, textAnswerAliases, prepareAnswerScope, MASK_RULES_FROM, BARE_TEXT_FROM, AGREEMENT_FROM, NOUN_AGREEMENT_FROM, RICH_TEXT_FROM, SUPPORT_FROM, SCANT_TEXT_FROM, STARS_FROM, PLACES_FROM, SHORT_FORM_FROM, PEOPLE_FROM, withLegacyPeople, roundWeakness } = window.MudrlantCore;
     // Psaná odpověď: položka otázky, položky tématu a jejich další názvy zapnou pojistky kratších tvarů a dalších názvů z textu
     // (quiz-core.js checkAnswer: „guláš“ u Gulášové polévky ne, když je v tématu Guláš)
     const typedScope = (ctx, item) => item && ctx ? { item, items: ctx.items, aliases: ctx.topic && ctx.topic.nameAliases ? (other) => ctx.topic.nameAliases(other, ctx) : null } : null;
@@ -815,7 +815,7 @@
         const extract = await timed('dej', loadWikiStory(item.t));
         if (!extract) return null;
         try {
-            return Story.storyData({ extract, item, ctx, question, core: window.MudrlantCore, aliases: Array.isArray(aliases) ? aliases : [] });
+            return withLegacyPeople(day < PEOPLE_FROM, () => Story.storyData({ extract, item, ctx, question, core: window.MudrlantCore, aliases: Array.isArray(aliases) ? aliases : [] }));
         } catch (error) {
             console.error(error);
             return null;
@@ -861,7 +861,7 @@
         const unanswered = Boolean(round) && !round.answered;
         let texts = null;
         if (item && data.question) {
-            try { texts = retextRound({ item, ctx, question: data.question, fetched, loose: Boolean(data.looseText), calmer: Boolean(data.calmText) }); } catch (e) { console.error(e); }
+            try { texts = retextRound({ item, ctx, question: data.question, fetched, loose: Boolean(data.looseText), calmer: Boolean(data.calmText), people: Boolean(data.peopleText) }); } catch (e) { console.error(e); }
         }
         // Další názvy odpovědi z úvodu článku načteného později platí jako psaná odpověď (sušenka štěstí u Koláčku štěstí)
         const question = data.question;
@@ -1060,6 +1060,9 @@
             // Zkrácený tvar slova odpovědi („tetrachlór“ u Tetrachlormethanu) se zakryje; otázky dne před SHORT_FORM_FROM (denní módy podle
             // dne otázky, výzvy a turnaj podle dneška) celé jako dřív, trénink hned
             legacyShort: String(options.day || ((options.mode || mode) === 'challenge' ? getDayKey() : SHORT_FORM_FROM)) < SHORT_FORM_FROM,
+            // Jména obyvatel, přídavná jména a jazyk odpovědi („Rakušané“ u Rakouska) se zakryjí (jmena-obyvatel.js); otázky dne před
+            // PEOPLE_FROM (denní módy podle dne otázky, výzvy a turnaj podle dneška) celé jako dřív, trénink hned
+            legacyPeople: String(options.day || ((options.mode || mode) === 'challenge' ? getDayKey() : PEOPLE_FROM)) < PEOPLE_FROM,
             // Popis s mnoha zakrytými místy se poskládá z jiných vět úvodu, u měn z vlastní zajímavosti (popis-citelnost.js); otázky dne před
             // STARS_FROM (denní módy podle dne otázky, výzvy a turnaj podle dneška) jako dřív, trénink hned
             legacyStars: String(options.day || ((options.mode || mode) === 'challenge' ? getDayKey() : STARS_FROM)) < STARS_FROM,
@@ -1079,8 +1082,8 @@
         // zůstanou vidět (od MudrlantMystery.NAMES_FROM)
         const Riddles = window.MudrlantMystery;
         const riddle = options.plain && !options.wrong && Riddles && Riddles.riddleOf
-            ? Riddles.riddleOf(item, { ctx, question, typeLabel, facts: resultFacts, year: options.year || new Date().getFullYear(), day: options.day || '',
-                texts: [questionText, ...(hints || []).filter(hint => (hint.kind === 'excerpt' || hint.kind === 'text') && hint.text).map(hint => hint.text)] }) : null;
+            ? withLegacyPeople(!composed.people, () => Riddles.riddleOf(item, { ctx, question, typeLabel, facts: resultFacts, year: options.year || new Date().getFullYear(), day: options.day || '',
+                texts: [questionText, ...(hints || []).filter(hint => (hint.kind === 'excerpt' || hint.kind === 'text') && hint.text).map(hint => hint.text)] })) : null;
         // Děj díla (od MudrlantMystery.STORY_FROM): jména postav a začátek příběhu z celého článku pro nápovědy Postavy a Z děje
         const story = riddle ? await mysteryStoryFor(item, ctx, question, options.day || '', fetchedText.aliases) : null;
         return {
@@ -1133,6 +1136,8 @@
             ...(composed.looseText ? { looseText: true } : {}),
             // Text načtený později smí popis s mnoha zakrytými místy poskládat z jiných vět (od STARS_FROM)
             ...(composed.calmText ? { calmText: true } : {}),
+            // Text načtený později zakryje i jména obyvatel (retextRound people, od PEOPLE_FROM)
+            ...(composed.people ? { peopleText: true } : {}),
             funFacts
         };
     };
@@ -14363,7 +14368,7 @@
             const ready = Boolean(item && data.question);
             mysteryExtras.set(day, {
                 names: ready && wantsNames ? Mystery.relatedNames(item, { ctx, question: data.question, facts: data.resultFacts || [], texts: Mystery.roundTexts(data) }) : [],
-                extra: ready && wantsExtra ? Mystery.extraOf(item, { ctx, question: data.question, typeLabel: data.typeLabel || '', facts: data.resultFacts || [], year: Number(day.slice(0, 4)) }) : null
+                extra: ready && wantsExtra ? withLegacyPeople(day < PEOPLE_FROM, () => Mystery.extraOf(item, { ctx, question: data.question, typeLabel: data.typeLabel || '', facts: data.resultFacts || [], year: Number(day.slice(0, 4)) })) : null
             });
         } catch (error) {
             console.error(error);
