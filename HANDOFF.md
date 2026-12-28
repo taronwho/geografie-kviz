@@ -114,8 +114,8 @@ Hlavní obrazovky jsou záložky spodní lišty. Žádná se neposouvá, podrobn
 Všechno popsané v oddílu 1 je nasazené a otestované. Poslední týden přibylo:
 - **Víkendový kvíz: pestré otázky ze známých věcí** (28. 12. 2026, platí od pátku 1. 1. 2027, `docs/sovicka/148-vikendovy-kviz-zname-veci.md`). 105 okruhů a 1 193 ručně psaných
   otázek ve `scripts/vikend/<téma>.txt`, sestaví je `scripts/build-vikend.js` do `data/vikend/`. Stejný okruh se vrátí asi za dva roky. Otázky běžícího víkendu se nesmí měnit.
-- **Řetězovka: řetězy ze známých věcí** (28. 12. 2026, platí od 30. 12. 2026 do 29. 12. 2028, `docs/sovicka/141-retezovka-zname-veci.md`). Předem sestavené řetězy po měsících
-  v `data/retezovka/`, čte je `chain-hotove.js`, staví je `scripts/build-retezovka-hotove.mjs` z ruční sítě `scripts/retezovka-sit/`. Žádná cesta se neopakuje. Vzhled popisuje oddíl 142.
+- **Řetězovka: řetězy ze známých věcí** (28. 12. 2026, platí od 30. 12. 2026 do 31. 12. 2031, `docs/sovicka/141-retezovka-zname-veci.md`). Předem sestavené řetězy po měsících
+  v `data/retezovka/`, čte je `chain-hotove.js`, staví je `scripts/build-retezovka-hotove.mjs` z ruční sítě `scripts/retezovka-sit/`. Žádná cesta se neopakuje a stejná otázka se vrátí nejdřív za 400 dní. Vzhled popisuje oddíl 142.
 - **Půlnoční výzva** (27. 12. 2026, `docs/sovicka/149-pulnocni-vyzva-revize.md`): známé věci, neomezené pokusy, vejce jednou za 8 správných odpovědí z 12.
 - **Mořský koník, mlok, pět žab a legendární Yatagarasu** (schéma 121, dělal agent Antigravity, `docs/sovicka/147-konik-mlok-yatagarasu-zaby.md`). Kontrola 28. 12. 2026 opravila oči, výrazy,
   barvy, zajímavosti a dlouhá jména na malé kartě duelu (`Mrizka.setName`).
