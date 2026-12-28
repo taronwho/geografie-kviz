@@ -77,7 +77,7 @@ První pohádky (29) byly vymyšlené a uživatel hned poznal, že je psala AI: 
 - **Vypráví se prostě,** jak by to večer řekl člověk: obyčejná slova a slovosled, jasný děj, skutečná pointa. Žádné ozdobné obraty, žádné zosobňování navíc, žádný závěrečný vtípek ani ponaučení, žádné středníky a pomlčky. Délky vět a začátky se střídají.
 - **Čtou se před spaním,** takže bez krutých a smutných konců. Konec, který takový v předloze je, se nepřepisuje. Buď se příběh vypráví jen po místo, kde je všechno dobré (Zlatovláska, O dvanácti měsíčkách, Čert a Káča), nebo se vezme jiný.
 - **Původ** stojí pod textem malým písmem (`PUVOD`, pole `o` u pohádky). Hráč tak vidí, že jde o Ezopa, bratry Grimmovy nebo Boženu Němcovou.
-- **Délka:** nejvýš `POHADKA_MAX` znaků. Změřeno v prohlížeči na 360×640 i s původem a nejdelším poděkováním, na 390×780 je místa dost. V nízkém okně jsou obrázky u pohádky menší.
+- **Délka:** nejvýš `POHADKA_MAX` znaků. Změřeno v prohlížeči na 360×640 i s původem a nejdelším poděkováním (vejde se asi 450), na 390×780 je místa dost. V nízkém okně jsou obrázky u pohádky menší.
 - **Id se ukládají u hráče,** proto se nemění a zrušená se nepoužívají znovu (`STARA_ID`). Viděné staré pohádky se z `state.pdt` samy uklidí. Kdo měl den se změnou splněný starou pohádkou, uvidí místo ní jinou, po celý den stejnou.
 - Říkadla a ukolébavky zatím chybí. Musela by být doslova podle ověřeného znění a to se nepodařilo ověřit.
 
