@@ -87,7 +87,7 @@ test('pohyb výsledků a scény v úvodech soutěží', { skip: !chromium && 'Pl
 
     for (const [reducedMotion, correct] of [['no-preference', 10], ['no-preference', 7], ['reduce', 10]]) {
         await t.test(`výsledek Kvízu dne ${correct}/10 (${reducedMotion})`, async () => {
-            const { context, tab, problems } = await open({ reducedMotion, seed: { 'mudrlant.variant': 'choices', 'mudrlant.dailyQuiz': JSON.stringify({ v: 1, days: {}, attempt: attempt(correct) }) } });
+            const { context, tab, problems } = await open({ reducedMotion, seed: { 'mudrlant.dailyQuiz': JSON.stringify({ v: 1, days: {}, attempt: attempt(correct) }) } });
             await nav.waitForHome(tab);
             await openResult(tab);
             const points = `${correct * 4} bodů`;
@@ -154,7 +154,7 @@ test('pohyb výsledků a scény v úvodech soutěží', { skip: !chromium && 'Pl
             assert.deepEqual(page.problems, []);
             await page.context.close();
             // Úvody soutěží
-            page = await open({ viewport, colorScheme, seed: { 'mudrlant.variant': 'choices' } });
+            page = await open({ viewport, colorScheme, seed: {} });
             const { tab } = page;
             await nav.waitForHome(tab);
             await nav.action(tab, 'quiz-open');

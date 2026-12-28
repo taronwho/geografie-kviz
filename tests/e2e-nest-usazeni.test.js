@@ -75,7 +75,6 @@ test('Hnízdo se usadí až nad stavem z účtu', { skip: !chromium && 'Playwrig
         await context.addInitScript((data) => {
             if (sessionStorage.getItem('seeded')) return;
             sessionStorage.setItem('seeded', '1');
-            localStorage.setItem('mudrlant.variant', 'choices');
             for (const [key, value] of Object.entries(data)) localStorage.setItem(key, JSON.stringify(value));
         }, { 'mudrlant.account': 'host', 'mudrlant.tutorial': { how: 'done' }, 'mudrlant.tips': { off: true }, 'mudrlant.progress': { xp: 500, counters: {}, badges: {} },
             'mudrlant.nickDone': true, ...(account ? LOGIN : {}), ...seed });

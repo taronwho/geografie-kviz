@@ -349,12 +349,11 @@
                 return out.data ? { prepared: out.data, late: out.late, snapshotSeed: W.questionSeed(a.day, i) } : { item: null };
             }, ctx.TOPIC_BY_ID[Weekend.topicOf(a.day)] || null);
         };
-        // Otázka je na obrazovce: vždy výběr z možností, čas od prvního zobrazení (po návratu běží dál), nápovědy jako před zavřením
+        // Otázka je na obrazovce: čas od prvního zobrazení (po návratu běží dál), nápovědy jako před zavřením
         const roundReady = () => {
             const round = ctx.round;
             const current = ctx.current;
             if (!attempt || !round || !current) return;
-            round.variant = 'choices';
             const openNow = attempt.open && attempt.open.index === index ? attempt.open : { index, at: Date.now(), hint: 1 };
             round.timerStart = openNow.at;
             round.hintLevel = Math.min(Math.max(1, openNow.hint || 1), ctx.getLevelCount(current));

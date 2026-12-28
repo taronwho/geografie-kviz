@@ -17,7 +17,7 @@
     // Tečky jistoty v bublině (0–3 plné ze 3)
     const dots = (n) => [0, 1, 2].map(i => `<span class="pk-dot${i < n ? ' pk-dot-on' : ''}"></span>`).join('');
     const CONF_WORD = ['nic neví', 'tipuje', 'myslí si', 'ví jistě'];
-    // ctx: Nest, nestCtl(), round(), current(), where() (místo pro Nest.summonAllowed), practiceKey(), isNumeric(data), choicesOnly(data),
+    // ctx: Nest, nestCtl(), round(), current(), where() (místo pro Nest.summonAllowed), practiceKey(), isNumeric(data),
     // escapeHtml, renderRound(opts)
     const create = (ctx) => {
         const { Nest } = ctx;
@@ -32,11 +32,10 @@
             const forced = typeof window !== 'undefined' ? Number(window.MUDRLANT_PARTAK_GAP) : NaN;
             return Number.isInteger(forced) && forced >= 1 ? forced : Nest.summonGap(`${info.seed}|${info.day}|${key}`, k);
         };
-        // Otázka, ve které rada dává smysl: výběr ze 3 a více možností s jednou správnou, ne psaní, číselná, mapa ani Zlatá otázka
+        // Otázka, ve které rada dává smysl: výběr ze 3 a více možností s jednou správnou, ne číselná, mapa ani Zlatá otázka
         const eligible = (data, round) => {
             const q = data && data.question;
             if (!q || !Array.isArray(q.choices) || q.type === 'map' || round.gold || ctx.isNumeric(data)) return false;
-            if (round.variant === 'typed' && !ctx.choicesOnly(data)) return false;
             return Boolean(keyOf(data)) && q.choices.filter(c => c && c.correct).length === 1 && q.choices.filter(c => c && !c.correct).length >= 2;
         };
         const allowed = () => Boolean(Nest && Nest.summonAllowed && Nest.summonAllowed(ctx.where()));

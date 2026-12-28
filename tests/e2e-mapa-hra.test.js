@@ -47,7 +47,7 @@ test('Na mapě: výprava v prohlížeči', { skip: !chromium && 'Playwright nen�
             if (sessionStorage.getItem('seeded')) return;
             sessionStorage.setItem('seeded', '1');
             Object.entries(entries).forEach(([key, value]) => localStorage.setItem(key, value));
-        }, { 'mudrlant.account': JSON.stringify('host'), 'mudrlant.variant': 'choices', 'mudrlant.tutorial': JSON.stringify({ how: 'done' }), 'mudrlant.tips': JSON.stringify({ off: true }),
+        }, { 'mudrlant.account': JSON.stringify('host'), 'mudrlant.tutorial': JSON.stringify({ how: 'done' }), 'mudrlant.tips': JSON.stringify({ off: true }),
             'mudrlant.settings': JSON.stringify({ tier: 'known', seen: ['zemepis', 'mix'] }), ...storage });
         await context.route(/^https:\/\//, route => {
             const url = new URL(route.request().url());
@@ -131,7 +131,7 @@ test('Na mapě: výprava v prohlížeči', { skip: !chromium && 'Playwright nen�
     });
 
     await t.test('celá výprava: postup, body, závěr s rekordem, další výprava; XP a historie jako dřív', async () => {
-        const { context, tab, problems } = await open({ reducedMotion: 'no-preference', storage: { 'mudrlant.variant': 'typed', [KEY]: JSON.stringify({ groups: ['mesta', 'hory', 'staty'], best: { points: 5, max: 40, hits: 2 } }) } }); // s pohybem a s psaním odpovědí
+        const { context, tab, problems } = await open({ reducedMotion: 'no-preference', storage: { [KEY]: JSON.stringify({ groups: ['mesta', 'hory', 'staty'], best: { points: 5, max: 40, hits: 2 } }) } }); // s pohybem
         await openIntro(tab);
         assert.match(await tab.textContent('[data-mapa-best]'), /5 z 40/);
         await tab.click('[data-action="mapa-start"]');

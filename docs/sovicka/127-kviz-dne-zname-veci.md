@@ -16,6 +16,17 @@ Přání uživatele 26. 12. 2026: „Udělej ještě kontrolu kvízu dne a denn�
 - **Ukaž na mapě a Seřaď** dál nejméně jednou za tři dny (oddíl o druzích, `daily-quiz-druhy.js`), také jen ze seznamu.
 - Dny do 27. 12. 2026 a archiv zůstávají beze změny.
 
+### Samozřejmosti se neptají (`EASY_FROM` = 30. 12. 2026)
+
+Přání uživatele 28. 12. 2026 k otázce na mlhu: „Takováto otázka mi přijde zase až příliš jednoduchá.“
+
+- Řádky `0:` v `scripts/denni-zname.txt` (520 věcí, `EASY` v `denni-zname.js`): věci, které z popisu pozná každý bez přemýšlení. Od 30. 12. se na ně neptá Kvíz dne ani Dnešní otázky.
+- Řádky `0 jinak:` (44 věcí, `ONLY_KINDS`): na název se neptá, na jiný údaj ano (autor, rok, vzorec). Druh otázky se losuje znovu, dokud nevyjde jiný než název.
+- Otázek „Co to je?“ na samozřejmost tak ubylo ze 157 na 0 za rok v Kvízu dne a z 346 na 0 v Dnešních otázkách. Vlajky v seznamu samozřejmostí nejsou, zůstávají všechny.
+- **Ukaž na mapě a Seřaď** se od stejného dne posouvají v seznamu o skoro dvě pětiny (`nthOrder`), ne o tři: v kratším seznamu by se jinak podobná řada vrátila za pár dní.
+- Rozehrané dny 28. a 29. 12. zůstaly stejné (otisk hlídá `tests/denni-vyber.test.js`).
+- Víkendový kvíz bere jen věci, které kolem víkendu nejsou v denních hrách, takže se u dvou víkendů roku 2028 změnil výběr. Okruhy Materiály kolem nás a Bohové Egypta a severu proto dostaly tři nové ručně psané otázky.
+
 ### Otázky a možnosti
 
 - Možnosti od 28. 12. nevypadnou kvůli stejnému krátkému popisu (`composeRound` s `daily`, `choiceConflict` se `sameText: false`): k Uranu jsou zase Saturn, Mars a Merkur.

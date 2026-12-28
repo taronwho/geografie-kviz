@@ -121,7 +121,7 @@ const MODE_STEPS = {
     boss: { label: 'Boss týdne', tap: '[data-action="boss-open"]', next: '[data-action="boss-start"]', ready: '[data-boss-answers] button, [data-boss-answers] input' },
     mystery: { label: 'Tajemná otázka', tap: '[data-action="mystery-open"]', ready: '[data-mystery-clue]' }
 };
-const BASE_STORAGE = { 'mudrlant.tutorial': JSON.stringify({ how: 'done' }), 'mudrlant.tips': JSON.stringify({ off: true }), 'mudrlant.variant': 'choices', 'mudrlant.account': JSON.stringify('host') };
+const BASE_STORAGE = { 'mudrlant.tutorial': JSON.stringify({ how: 'done' }), 'mudrlant.tips': JSON.stringify({ off: true }), 'mudrlant.account': JSON.stringify('host') };
 const SIGNED_STORAGE = { 'mudrlant.auth': JSON.stringify({ access_token: 'tok', refresh_token: 'r', expires_at: 4102444800, user: { id: 'u-1', email: 'x@example.com', name: 'Hráč' } }) };
 
 const measure = async (browser, origin, profile, modeId, start) => {
