@@ -7390,6 +7390,13 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
     .du-detail-max .du-detail-stats { margin: 4px 0; gap: 3px; }
     .du-detail-max .du-detail-stats div { padding-block: 1px; }
     .du-detail-max .du-detail-rank { margin-top: 2px; }
+    /* Vychovaný tvor s nejdelším vysvětlením i tady: menší karta a cena, útok a výdrž vedle sebe */
+    .du-detail-full { gap: 8px; }
+    .du-detail-full .du-detail-card { --dk-w: 108px; }
+    .du-detail-full .du-detail-stats { flex-direction: row; gap: 4px; }
+    .du-detail-full .du-detail-stats div { display: grid; min-width: 0; flex: 1; grid-template-columns: auto auto; align-items: center; justify-content: center; column-gap: 3px; padding: 3px 2px 4px; }
+    .du-detail-full .du-detail-stats b { min-width: 0; line-height: 1; }
+    .du-detail-full .du-detail-stats div > span { grid-column: 1 / -1; text-align: center; font-size: 11.5px; line-height: 1.1; }
 }
 /* Vysvětlení karty: bloky s nadpisem (Co umí, Bonus za správnou odpověď, Silnější proti, Slabší proti), v každém celé věty */
 .du-detail-blocks { display: flex; width: 100%; flex-direction: column; gap: 6px; }
@@ -8147,6 +8154,11 @@ button.dv-side > b { margin-top: 4px; }
 .dv-low .dk-name { bottom: 0; }
 .dv-grid .dk-name b { font-size: var(--fs, 2.6em); }
 .dv-grid .dk-name.dv-two { height: 21px; line-height: 0.95; white-space: normal; }
+/* Jméno ve dvou řádcích na celé kartě stojí o kousek výš, ať ho nezakryjí drápky ani srdíčko */
+.dv-grid:not(.dv-low) .dk-name.dv-two { bottom: 5.45em; }
+/* a symboly schopností nad ním jsou menší, ať nezakryjí první písmeno */
+.dv-grid:not(.dv-low) .dv-two ~ .dk-umi { height: 8.8em; gap: 0.2em 0.6em; }
+.dv-grid:not(.dv-low) .dv-two ~ .dk-umi .ds { width: 4.3em; height: 4.3em; }
 /* Drápky a srdíčko stojí celé nad proužkem se jménem (dvě třídy, ať přebijí výšku pro ruku o dvou řadách) */
 .dv-grid.dv-low .dk-atk, .dv-grid.dv-low .dk-hp { bottom: max(3.7em, 14px); }
 .dv-low.dv-small .dk-atk, .dv-low.dv-small .dk-hp { font-size: 0.78em; }

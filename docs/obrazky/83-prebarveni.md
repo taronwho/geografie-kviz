@@ -174,6 +174,8 @@ v nejhorší barvě před opravou):
     - `balls` = {vrstva: {fáze: [(střed x, y, poloosa x, y)]}}, místo elipsy i seznam bodů mnohoúhelníku, od 23. 12. 2026 u všech druhů pravidel i `dark`: bělmo stejně světlé jako obličej,
       které od něj dělí jen slabá čára (velké oči puštíka bělavého, pelikán), `stars: False` = výrazy bez bílých hvězdiček, u krémového obličeje pak kolem čar víček nezbude světlý proužek.
       U `eyes` drží smutné oko jen tmavé a bílé body, barevnou duhovku pod víčkem proto taky chrání `balls` (straka 2, poštolka 3 až 5, červenka 4),
+    - `eyefit: True` (žáby a koník, 28. 12. 2026): tmavé části oka se v barvách s pevnou světlostí drží jen v kruhu z `eyes`. Víčko je širší než oko a tmavá kůže v koutcích by jinak zůstala hnědá.
+      `oko_tma`: pod jakou světlostí je bod smutného oka tmavý, tedy oko (výchozí 0,44, u `dark` 0,29). U tmavé kůže níž (rohatka 0,3), oko samo pak drží `balls`,
     - `core`: průměr kruhu, který se musí vejít do chráněného oka (jen u `eye`). Ochrana pak platí jen pro oko s odleskem a nerozteče se
       po tmavém obočí a perech na uších (výr Blakistonův 15). Vínový lem oka se hledá do 15 bodů od zornice, a když tam není, do 25
       (velké oko mladého výrečka). Hnědé čáry obočí a oranžové lemy kolem očí, které v barvách s pevnou světlostí nechával `eye_dark`,
