@@ -23,18 +23,18 @@
         'Irsko': 'Ir', 'Island': 'Islanďan', 'Itálie': 'Ital', 'Litva': 'Litevec', 'Lotyšsko': 'Lotyš lotyšt', 'Lucembursko': 'Lucemburčan', 'Maďarsko': 'Maďar', 'Moldavsko': 'Moldavan',
         'Monako': 'Monačan Monegask Monegaska monegask', 'Německo': 'Němec Němka němčin', 'Nizozemsko': 'Nizozemec Holanďan', 'Norsko': 'Nor', 'Polsko': 'Polák Polka', 'Portugalsko': 'Portugalec',
         'Rakousko': 'Rakušan', 'Rumunsko': 'Rumun', 'Rusko': 'Rus', 'Řecko': 'Řek Řekyně', 'San Marino': 'Sanmariňan', 'Slovensko': 'Slovák Slovenka', 'Slovinsko': 'Slovinec',
-        'Spojené království': 'Brit Angličan Skot Velšan velšt', 'Srbsko': 'Srb', 'Španělsko': 'Španěl', 'Švédsko': 'Švéd', 'Švýcarsko': 'Švýcar', 'Turecko': 'Turek Turkyně', 'Ukrajina': 'Ukrajinec',
+        'Spojené království': 'Brit Angličan Skot Velšan velšt severoirsk', 'Srbsko': 'Srb', 'Španělsko': 'Španěl', 'Švédsko': 'Švéd', 'Švýcarsko': 'Švýcar', 'Turecko': 'Turek Turkyně', 'Ukrajina': 'Ukrajinec',
         // Asie, Afrika, Amerika, Oceánie
-        'Ázerbájdžán': 'Ázer ázersk', 'Bangladéš': 'Bengálec bengálsk', 'Čína': 'Číňan', 'Gruzie': 'Gruzín', 'Indie': 'Ind', 'Írán': 'Peršan persk', 'Japonsko': 'Japonec',
-        'Jižní Korea': 'Korejec Jihokorejec', 'Kambodža': 'Khmer Khmér khmersk khmérsk', 'Kazachstán': 'Kazach kazašt', 'Kyrgyzstán': 'Kyrgyz', 'Malajsie': 'Malajec malajsk', 'Mongolsko': 'Mongol', 'Myanmar': 'Barmánec barmsk barmánsk',
-        'Severní Korea': 'Korejec Severokorejec', 'Sýrie': 'Syřan', 'Thajsko': 'Thajec', 'Vietnam': 'Viet Vietnamec', 'Alžírsko': 'Alžířan', 'Čad': 'čadsk', 'Botswana': 'Tswan tswansk setswan',
-        'Burundi': 'Rund kirund rundsk', 'Lesotho': 'Sothov Basoth sothsk', 'Laos': 'Laov laosk', 'Madagaskar': 'Malgaš malgašsk malgašt', 'Rwanda': 'Baňarwand kiňarwand', 'Svazijsko': 'Svazij svazijsk siswat',
+        'Ázerbájdžán': 'Ázer ázersk', 'Bangladéš': 'Bengálec bengálsk', 'Čína': 'Číňan', 'Gruzie': 'Gruzín', 'Fidži': 'Indofidžijec', 'Indie': 'Ind', 'Írán': 'Peršan persk', 'Japonsko': 'Japonec',
+        'Jižní Korea': 'Korejec Jihokorejec', 'Kambodža': 'Khmer Khmér khmersk khmérsk', 'Kazachstán': 'Kazach kazašt', 'Kyrgyzstán': 'Kyrgyz', 'Malajsie': 'Malajec malajsk', 'Mongolsko': 'Mongol', 'Myanmar': 'Barmánec barmsk barmánsk tibetskobarmsk',
+        'Severní Korea': 'Korejec Severokorejec', 'Sýrie': 'Syřan', 'Thajsko': 'Thajec Thaj Taj', 'Vietnam': 'Viet Vietnamec', 'Alžírsko': 'Alžířan', 'Čad': 'čadsk', 'Botswana': 'Tswan tswansk setswan',
+        'Burundi': 'Rund kirund rundsk', 'Lesotho': 'Sothov Basoth sothsk sesoth', 'Laos': 'Lao Laov laosk', 'Madagaskar': 'Malgaš malgašsk malgašt', 'Rwanda': 'Baňarwand Banjarwand kiňarwand', 'Svazijsko': 'Svazij svazijsk siswat',
         'Togo': 'Tožan Togan tožsk', 'Tunisko': 'Tunisan', 'Spojené státy americké': 'Američan', 'Marshallovy ostrovy': 'Marshallan Maršálan marshallsk maršálsk', 'Nauru': 'Nauřan', 'Nový Zéland': 'Novozélanďan novozélandsk',
         'Svatá Lucie': 'Svatolucijec svatolucijsk', 'Svatý Kryštof a Nevis': 'svatokryštofsk', 'Svatý Tomáš a Princův ostrov': 'svatotomášsk', 'Svatý Vincenc a Grenadiny': 'svatovincentsk svatovincensk',
         // Území, země a kraje, zaniklé státy
         'Anglie': 'Angličan anglick', 'Skotsko': 'Skot', 'Wales': 'Velšan velšsk velšt', 'Baskicko': 'Bask Baskitka', 'Bavorsko': 'Bavor', 'Braniborsko': 'Branibor', 'Bretaň': 'Breton bretonsk', 'Durynsko': 'Durynk',
         'Grónsko': 'Gróňan Grónec', 'Hesensko': 'Hesan Hesenec', 'Prusko': 'Prus', 'Sasko': 'Sas', 'Sardinie': 'Sard sardsk', 'Slezsko': 'Slezan', 'Valonsko': 'Valon', 'Vlámské': 'Vlám', 'Uhersko': 'Uher Uhř',
-        'Frísko': 'Fríz Fris frísk', 'Burgundsko': 'Burgunď Burgund', 'Laponsko': 'Laponec', 'Morava': 'Moravan', 'Normandie': 'Norman', 'Tyrolsko': 'Tyrolan Tyrolák', 'Štýrsko': 'Štýřan',
+        'Frísko': 'Fríz Fris frísk', 'Burgundsko': 'Burgunď Burgund', 'Laponsko': 'Laponec', 'Morava': 'Moravan moravsk', 'Normandie': 'Norman', 'Tyrolsko': 'Tyrolan Tyrolák', 'Štýrsko': 'Štýřan',
         'Baškortostán': 'Baškir Baškort baškirsk', 'Čečensko': 'Čečenec', 'Čuvašsko': 'Čuvaš čuvašt', 'Ingušsko': 'Inguš ingušt', 'Kalmycko': 'Kalmyk', 'Marijsko': 'Marijec', 'Sacha': 'Jakut jakutsk', 'Tuva': 'Tuvinec tuvinsk',
         'Jugoslávie': 'Jugoslávec', 'Čerkesko': 'Čerkes',
         // Města a ostrovy
@@ -52,18 +52,20 @@
     const END = '(?![\\p{L}\\p{N}])';
     // Krátké jméno (Nor, Fin, Srb, Ir) jen s koncovkou pádu, ženského tvaru nebo přivlastnění: norma, finále, srbeček ani Irák se nezakryjí
     const SHORT = 4;
-    const CASE = '(?:a|e|é|i|í|u|y|ů|em|ům|ech|ích|ovi|ové|ův|ov[aouyě]|ovým?|ových|ovými|ovou|k(?:a|y|o|u|ou|ám|ách|ami)|ce|ek|čin\\p{Ll}*)?';
+    const MALE = 'a|e|é|i|í|u|y|ů|em|ům|ech|ích|ovi|ové|ův|ov[aouyě]|ovým?|ových|ovými|ovou';
+    const FEMALE = 'k(?:a|y|o|u|ou|ám|ách|ami)|ce|ek|čin\\p{Ll}*';
+    const CASE = `(?:${MALE}|${FEMALE})?`;
     const nounPattern = (noun) => {
         const stem = (length) => escape(noun.slice(0, noun.length - length));
         const tail = noun.length > SHORT ? '\\p{Ll}*' : CASE;
-        // Slovinec → Slovinci, Slovinka, Slovinčin
-        if (/ec$/u.test(noun)) return `${stem(2)}(?:ec|ek|[cčk]\\p{Ll}*)`;
+        // Slovinec → Slovinci, Slovinka, Slovinčin (příjmení Němcová u Německa zůstane)
+        if (/ec$/u.test(noun)) return `${stem(2)}(?:ec|c(?:${MALE})|${FEMALE})`;
         // Řek: řeka na začátku věty („Řeka Acheloos teče“) se nezakryje
         if (noun === 'Řek') return '(?:Řek(?:ů|ům|em|ovi|ové|ův|ov[aouyě]|ových|ovými)?|Řecích|(?<!(?:^|[.!?:]\\s|\\n)\\s*)Řek[yau])';
         // Turek → Turka, Turci, Turků (ne Turkmen ani Turkestán)
         if (/ek$/u.test(noun) && noun.length > SHORT) return `${stem(2)}(?:ek|k${CASE}|c(?:i|ích))`;
         // Polka → Polky, Polce, Polek
-        if (/ka$/u.test(noun)) return `${stem(2)}(?:k(?:a|y|o|u|ou|ám|ách|ami)|ce|ek)`;
+        if (/ka$/u.test(noun)) return `${stem(2)}(?:${FEMALE})`;
         // Řekyně → Řekyň, Řekyním
         if (/ně$/u.test(noun)) return `${stem(2)}[nň]\\p{Ll}*`;
         // Čech → Češi, Češka, v Čechách; Kazach → Kazaši
@@ -81,6 +83,12 @@
     const wordPattern = (word) => (/[sc]k$/u.test(word)
         ? `(?:${escape(word)}${ADJECTIVE}\\p{Ll}*|${escape(`${word.slice(0, -2)}${word.endsWith('ck') ? 'čt' : 'št'}`)}\\p{Ll}*)` : `${escape(word)}\\p{Ll}*`);
     const isNoun = (word) => /^\p{Lu}/u.test(word);
+    // Složeniny: jihokorejský, Severokorejci, Hornoslezané; amerického bez předpony (jihoamerický není ze Spojených států)
+    const PREFIXES = 'jiho|severo|východo|západo|středo|staro|novo|horno|dolno|ne|pro|proti|vnitro|mimo';
+    const prefixed = (word) => (word === 'americk' ? wordPattern(word) : `(?:${PREFIXES})?${wordPattern(word)}`);
+    const capital = (word) => word.charAt(0).toLocaleUpperCase('cs') + word.slice(1);
+    const COMPOUND = `(?:${PREFIXES.split('|').map(capital).join('|')})`;
+    const nounPatterns = (noun) => [nounPattern(noun), ...(noun.length > SHORT ? [COMPOUND + nounPattern(noun.charAt(0).toLocaleLowerCase('cs') + noun.slice(1))] : [])];
 
     // Obyvatel města a ostrova odvozený pravidlem z názvu: poslední souhláska se měkčí a přidá se -an (Čad → Čaďan, Brno → Brňan,
     // Olomouc → Olomoučan, Zlín → Zlíňan, Řím → Říman); složenina víceslovného názvu malým písmenem (Tel Aviv → telavivský)
@@ -135,11 +143,11 @@
             if (cache.has(key)) return cache.get(key);
             const words = [...new Set(list.flatMap(wordsOf))];
             const rules = place ? list.map(derived) : [];
-            const nouns = [...words.filter(isNoun).map(nounPattern), ...rules.flatMap(rule => rule.nouns)];
-            const others = [...words.filter(word => !isNoun(word)).map(wordPattern), ...rules.flatMap(rule => rule.words)];
+            const nouns = [...words.filter(isNoun).flatMap(nounPatterns), ...rules.flatMap(rule => rule.nouns)];
+            const others = [...words.filter(word => !isNoun(word)).map(prefixed), ...rules.flatMap(rule => rule.words)];
             const patterns = [
                 nouns.length ? new RegExp(`${START}(?:${nouns.join('|')})${END}`, 'gu') : null,
-                others.length ? new RegExp(`${START}(?:(?:jiho|severo|východo|západo|středo|staro|novo|horno|dolno|ne|pro|proti|vnitro|mimo)?)(?:${others.join('|')})${END}`, 'giu') : null
+                others.length ? new RegExp(`${START}(?:${others.join('|')})${END}`, 'giu') : null
             ].filter(Boolean);
             if (cache.size >= CACHE_SIZE) cache.clear();
             cache.set(key, patterns);

@@ -308,3 +308,142 @@ test('slovo druhu společné všem možnostem se nezakryje: souhvězdí u Pastý
     // Jméno samo zakryté zůstane i ve tvaru z titulku (Souhvězdí Pastýře)
     assert.doesNotMatch(core.hideAnswer('Souhvězdí Pastýře leží u Velké medvědice.', same, item, ctx), /Pastýř/);
 });
+
+// --- Jména obyvatel (jmena-obyvatel.js, quiz-core.js censorPeople od PEOPLE_FROM). Hlášení hráče z turnaje 28. 12. 2026: „Co je to za
+// místo?“ s možnostmi Slovinsko, Slovensko, Rakousko, Česko prozradilo odpověď větou „Většinu obyvatel tvoří Rakušané“ ---
+const { formsOf } = require('./obyvatele-tvary.js');
+const PEOPLE = require('./jmena-obyvatel.json');
+const AUSTRIA = 'Rakousko je vnitrozemský stát ve střední Evropě. Většinu obyvatel tvoří Rakušané, největšími menšinami jsou Němci, Rumuni a Turci; úředním jazykem je němčina, používá se její rakouská varianta.';
+
+// Otázka na název položky (bez losování možností); wrong = názvy nesprávných možností
+const placeQuestion = (topicId, name, wrong = []) => {
+    const ctx = P.loadContext(topicId);
+    const find = (label) => ctx.items.find(item => item.n === label);
+    const item = find(name);
+    assert.ok(item, `${topicId}: ${name}`);
+    const question = { type: 'name', title: 'Co je to za místo?', showName: false,
+        choices: [...wrong.map(find), item].map(other => ({ id: other.q, label: other.n, correct: other === item })),
+        accepted: core.nameAnswers(item, ctx.topic.nameAliases ? ctx.topic.nameAliases(item, ctx) : []), answerLabel: item.n };
+    return { ctx, item, question };
+};
+const hideFor = (topicId, name, text, wrong) => { const { ctx, item, question } = placeQuestion(topicId, name, wrong); return core.hideAnswer(text, question, item, ctx); };
+const wordsIn = (text) => new Set(text.match(/[\p{L}\p{N}]+/gu) || []);
+
+test('jména obyvatel: „Rakušané“ v popisu Rakouska se zakryje, Němci, Rumuni a Turci zůstanou (hlášení z turnaje)', () => {
+    const wrong = ['Slovinsko', 'Slovensko', 'Česko'];
+    const { ctx, item, question } = placeQuestion('zemepis', 'Rakousko', wrong);
+    const shown = '[***] je vnitrozemský stát ve střední Evropě. Většinu obyvatel tvoří [***], největšími menšinami jsou Němci, Rumuni a Turci; úředním jazykem je němčina, používá se její [***] varianta.';
+    const fetched = core.processWikiText(AUSTRIA);
+    assert.equal(core.buildQuestionTexts(item, ctx, question, fetched).questionText, shown);
+    const compose = (options) => core.composeRound({ item, ctx, question: { ...question, choices: question.choices.map(choice => ({ ...choice })) },
+        fetched: { ...fetched, fallback: false }, rng: core.createSeededRandom('rakousko'), swaps: false, plain: true, ...options });
+    const now = compose({});
+    assert.equal(now.texts.questionText, shown);
+    assert.equal(now.people, true);
+    // Otázka dne před PEOPLE_FROM (legacyPeople) celá jako dřív, možnosti stejné
+    assert.equal(core.PEOPLE_FROM, '2026-12-29');
+    const before = compose({ legacyPeople: true });
+    assert.equal(before.texts.questionText, shown.replace('tvoří [***]', 'tvoří Rakušané'));
+    assert.equal(before.people, false);
+    assert.deepEqual(before.question.choices, now.question.choices);
+    // Text načtený až po sestavení otázky (Wikipedie neodpověděla) se řídí stejně
+    assert.equal(core.retextRound({ item, ctx, question, fetched }).questionText, shown);
+    assert.match(core.retextRound({ item, ctx, question, fetched, people: false }).questionText, /Rakušané/);
+    // Aplikace: den otázky, u výzev a turnaje dnešek, a přenesení do textu načteného později a do Tajemné otázky
+    const app = require('./source-read.js').readSource('app.js');
+    assert.match(app, /legacyPeople: String\(options\.day \|\| \(\(options\.mode \|\| mode\) === 'challenge' \? getDayKey\(\) : PEOPLE_FROM\)\) < PEOPLE_FROM/);
+    assert.match(app, /people: Boolean\(data\.peopleText\)/);
+    assert.match(app, /withLegacyPeople\(!composed\.people, \(\) => Riddles\.riddleOf/);
+});
+
+test('jména obyvatel nesprávné možnosti zůstanou: „Češi“ a „Slovinci“ v popisu Rakouska vedle Česka a Slovinska', () => {
+    const text = 'Žijí tu i Češi, Slovinci a Maďaři.';
+    assert.equal(hideFor('zemepis', 'Rakousko', text, ['Slovinsko', 'Slovensko', 'Česko']), text);
+    assert.equal(hideFor('zemepis', 'Česko', text, ['Slovinsko', 'Slovensko', 'Rakousko']), 'Žijí tu i [***], Slovinci a Maďaři.');
+    assert.equal(hideFor('zemepis', 'Slovinsko', text, ['Rakousko', 'Slovensko', 'Česko']), 'Žijí tu i Češi, [***] a Maďaři.');
+    // Zakrytí názvu, podle kterého se vybírají možnosti (censorName), jména obyvatel nezná
+    assert.equal(core.censorName('Většinu tvoří Rakušané.', 'Rakousko'), 'Většinu tvoří Rakušané.');
+});
+
+test('jména obyvatel, přídavná jména a jazyky všech států ve všech pádech (tests/jmena-obyvatel.json)', () => {
+    const names = P.loadContext('zemepis').items.filter(item => item.c === 'stat').map(item => item.n);
+    assert.deepEqual(names.filter(name => PEOPLE.staty[name] === undefined), [], 'nový stát patří i do tests/jmena-obyvatel.json');
+    const legacy = [];
+    for (const name of names) {
+        // Řeka a Řeku na začátku věty je řeka, v seznamu slov se nepoznají (vlastní test níž)
+        const forms = formsOf(PEOPLE.staty[name]).filter(form => !['Řeka', 'Řeku', 'Řeky'].includes(form));
+        const text = `Slova: ${forms.join(', ')}.`;
+        const left = wordsIn(hideFor('zemepis', name, text));
+        assert.deepEqual(forms.filter(form => left.has(form)), [], name);
+        const before = wordsIn(core.withLegacyPeople(true, () => hideFor('zemepis', name, text)));
+        if (forms.some(form => before.has(form))) legacy.push(name);
+    }
+    // Dřív zůstalo něco vidět u každého šestého státu
+    assert.ok(legacy.length >= 30, `${legacy.length}`);
+    for (const name of ['Rakousko', 'Polsko', 'Turecko', 'Norsko', 'Finsko', 'Dánsko', 'Srbsko', 'Irsko', 'Řecko', 'Německo', 'Rusko', 'Česko', 'Belgie', 'Spojené království',
+        'Írán', 'Kambodža', 'Madagaskar', 'Bangladéš', 'Sýrie']) assert.ok(legacy.includes(name), name);
+});
+
+test('jména obyvatel území, krajů, měst, ostrovů a zaniklých států', () => {
+    const topics = ['zemepis', 'vlajky'];
+    let checked = 0;
+    for (const [name, line] of Object.entries(PEOPLE.ostatni)) {
+        const topicId = topics.find(id => P.loadContext(id).items.some(item => item.n === name));
+        if (!topicId) continue;
+        checked++;
+        const forms = formsOf(line);
+        const left = wordsIn(hideFor(topicId, name, `Slova: ${forms.join(', ')}.`));
+        assert.deepEqual(forms.filter(form => left.has(form)), [], name);
+    }
+    assert.ok(checked >= 110, `${checked}`);
+    // Zaniklý stát pojmenovaný přídavným jménem; Anglické království není Skotsko
+    assert.equal(hideFor('historie', 'Rakouské císařství', 'Rakušané a Uhři, němčina a maďarština.'), '[***] a Uhři, němčina a maďarština.');
+    assert.equal(hideFor('historie', 'Anglické království', 'Angličané bojovali se skotským vojskem a Velšany ve Skotsku.'), '[***] bojovali se skotským vojskem a Velšany ve Skotsku.');
+});
+
+test('jména obyvatel: krátké jméno nezakryje běžná slova ani cizí národy', () => {
+    for (const [name, text] of [
+        ['Norsko', 'Norma, noří se, nora, norek, normální, norovirus, Normané.'],
+        ['Finsko', 'Finále, finance, finty, Fingal, finiš.'],
+        ['Dánsko', 'Měsíček a dánek, daně, Daniel, Dante.'],
+        ['Srbsko', 'Srbeček, srbochorvatština, srst.'],
+        ['Česko', 'Čechrat, česat, čest, Slováci, sovětský.'],
+        ['Irsko', 'Irák, Íránci, ironie, Irena, iris, Britové.'],
+        ['Indie', 'Indonésané, indiáni, Indiana, individuální, indigo.'],
+        ['Rusko', 'Prusové, Bělorusové, Rusíni, Rusalka, rusovlasý, sovětský.'],
+        ['Turecko', 'Turkmeni, Turkestán, turkické jazyky, turnaj, Turín.'],
+        ['Řecko', 'Řeka teče na jih. Řeky jsou krátké. Kromě řeky i řeka.'],
+        ['Spojené království', 'Britva, skot, Bretonci, Irové, kreveta.'],
+        ['Belgie', 'Valný, Valencie, vlámat se.'],
+        ['Kazachstán', 'Kozáci, kázání, kaz.'],
+        ['Polsko', 'Lidová polka, polní, poledne, Polabí, Poláček.'],
+        ['Německo', 'Božena Němcová, němý, němota.'],
+        ['Spojené státy americké', 'Afroameričané, latinskoamerický.'],
+        ['Turecko', 'Osmané, Kurdové a Řekové.'],
+        ['Kypr', 'Řekové a Turci.']
+    ]) assert.equal(hideFor('zemepis', name, text), text, name);
+    // Řek uprostřed věty ano, řeka na jejím začátku ne
+    assert.equal(hideFor('zemepis', 'Řecko', 'Řeka Acheloos teče na západě. Peršané Řeky neporazili.'), 'Řeka Acheloos teče na západě. Peršané [***] neporazili.');
+    // Skotsko a Wales jsou u Spojeného království jiná místa, jejich obyvatelé a přídavná jména k odpovědi patří
+    assert.equal(hideFor('zemepis', 'Spojené království', 'Leží tu Skotsko i Wales. Skotové mluví skotskou gaelštinou, Velšané velšsky.'),
+        'Leží tu Skotsko i Wales. [***] mluví [***] gaelštinou, [***].');
+});
+
+test('jména obyvatel v otázce na stát a v nápovědách: úřední jazyk se jménem odpovědi neprojde', () => {
+    // Otázka „Ve kterém státě?“ zakrývá přes censorCountry; rozhodování, jestli stát neprozradí už název položky (places: false), se nemění
+    assert.equal(core.censorCountry('Postavili ho Poláci a Němci.', 'Polsko', []), 'Postavili ho [***] a Němci.');
+    assert.equal(core.censorCountry('Postavili ho Poláci a Němci.', 'Polsko', [], { places: false }), 'Postavili ho Poláci a Němci.');
+    const reveals = (value, name) => core.factRevealsAnswer({ label: 'Úřední jazyk', value }, [name]);
+    assert.ok(reveals('němčina', 'Německo') && reveals('řečtina', 'Řecko') && reveals('angličtina, irština', 'Irsko') && reveals('khmerština', 'Kambodža'));
+    assert.ok(!reveals('němčina', 'Rakousko') && !reveals('angličtina', 'Nový Zéland') && !reveals('francouzština', 'Belgie'));
+    assert.equal(core.withLegacyPeople(true, () => reveals('němčina', 'Německo')), false);
+});
+
+test('jedna pravda o přídavných jménech: kmeny národností z Řetězovky (COUNTRY_WORDS) se u svého státu zakryjí', () => {
+    const { COUNTRY_WORDS } = require('../chain.js');
+    const names = new Set(P.loadContext('zemepis').items.filter(item => item.c === 'stat').map(item => item.n));
+    for (const [country, words] of Object.entries(COUNTRY_WORDS)) {
+        if (!names.has(country)) continue;
+        for (const stem of words.slice(2)) if (/[sc]k$/.test(stem)) assert.equal(hideFor('zemepis', country, `Zde je ${stem}ý vzor.`), 'Zde je [***] vzor.', `${country}: ${stem}`);
+    }
+});
