@@ -37,6 +37,8 @@
         return open.id;
     };
     const iconOf = (tab, sp) => (tab.id === 'voda' && sp === 'robot' ? 'olej' : tab.id);
+    // Obrázek záložky: potřeba navíc skupiny tvora má vlastní (zima pod vodou lopatku na sníh, nest-skupiny.js art)
+    const artOf = (tab, sp) => { const extra = (tab.extras || [])[0]; return (extra && extra.art) || `zalozka-${iconOf(tab, sp)}`; };
 
     // Vlastnosti, které dnes hotová péče přidá (Nest.skillsView: spark; progress null = vlastnost už neroste): „Dnes poroste Moudrost“
     const growsText = (skills, info) => {
@@ -49,13 +51,13 @@
     const create = (ctx) => {
         const { Nest, ART, esc, glue, plural, needBar, REPEAT_DONE } = ctx;
         const seal = (id, at) => `<span class="${ctx.justDone() === id ? 'hn-tick ' : ''}hn-seal absolute ${at}" aria-hidden="true"><i data-lucide="check" class="h-2.5 w-2.5"></i></span>`;
-        const pic = (id, cls) => `<img src="${ART}/zalozka-${id}.webp" alt="" draggable="false" class="hn-itab-pic ${cls} shrink-0 object-contain">`;
+        const pic = (art, cls) => `<img src="${ART}/${art}.webp" alt="" draggable="false" class="hn-itab-pic ${cls} shrink-0 object-contain">`;
         const tabHtml = (tab, on, sp) => {
             const base = `type="button" role="tab" aria-selected="${on}" data-action="nest-tab" data-tab="${tab.id}"`;
             const label = (text) => `<span class="whitespace-nowrap font-black leading-none">${esc(text)}</span>`;
             if (tab.row === 'top') {
                 const look = `hn-itab hn-cat-${tab.id}${on ? ' hn-itab-on' : ''} relative flex min-w-0 flex-1 flex-col items-center justify-start rounded-xl short:gap-px short:pt-[3px]`;
-                const icon = pic(iconOf(tab, sp), 'h-[1.75rem] w-[1.75rem] short:h-[1.55rem] short:w-[1.55rem]');
+                const icon = pic(artOf(tab, sp), 'h-[1.75rem] w-[1.75rem] short:h-[1.55rem] short:w-[1.55rem]');
                 if (!tab.need) return `<button ${base} aria-label="Léky, teď potřeba" class="${look}${on ? '' : ' hn-tile'} hn-itab-alert">${icon}${label(tab.shelf.label)}</button>`;
                 const need = tab.need;
                 const again = need.today && Nest.REPEAT_NEEDS.includes(need.id);
@@ -66,7 +68,7 @@
             const name = extra ? extra.action : tab.joke ? Nest.EXTRA_NEEDS.zima.action : tab.sit ? 'Hlídání' : 'Posílit';
             const say = extra ? `${name}: ${done ? 'na dnes hotovo' : 'čeká, nepovinné'}` : tab.joke ? 'Zima' : tab.sit ? 'Hlídání babičkou sovou' : 'Posilovače';
             const alert = Boolean(extra && !done && (extra.mess || 0) >= MESS_ALERT);
-            return `<button ${base}${extra ? ` data-done="${done ? 1 : 0}"` : ''} aria-label="${esc(say)}" class="hn-dtab hn-cat-${tab.id}${on ? ' hn-dtab-on' : done ? ' hn-dtab-done' : ''}${alert ? ' hn-dtab-alert' : ''} relative flex min-w-0 items-center justify-center">${pic(tab.id, 'hn-dtab-pic')}${label(name)}${done ? seal(tab.id, '-bottom-1 -right-1') : ''}</button>`;
+            return `<button ${base}${extra ? ` data-done="${done ? 1 : 0}"` : ''} aria-label="${esc(say)}" class="hn-dtab hn-cat-${tab.id}${on ? ' hn-dtab-on' : done ? ' hn-dtab-done' : ''}${alert ? ' hn-dtab-alert' : ''} relative flex min-w-0 items-center justify-center">${pic(artOf(tab, sp), 'hn-dtab-pic')}${label(name)}${done ? seal(tab.id, '-bottom-1 -right-1') : ''}</button>`;
         };
         const topHtml = (tabs, sel, sp) => {
             const top = tabs.filter(tab => tab.row === 'top');
@@ -90,7 +92,7 @@
                 if (!gain) return '';
                 if (extra.id === 'uceni') return `Za správnou odpověď d${gain}`;
                 if (extra.id === 'uklid') return `D${gain}${(extra.mess || 0) >= MESS_ALERT ? '' : ' Nepořádek po čase přiláká parazity.'}`;
-                if (extra.id === 'zima') return `D${gain}${card.kind === 'buy' ? ' Šála se nespotřebuje.' : ''}`;
+                if (extra.id === 'zima') return `D${gain}${extra.note ? ` ${extra.note}` : card.kind === 'buy' ? ' Šála se nespotřebuje.' : ''}`;
                 return `D${gain} Jde to každý den.`;
             }
             if (tab.joke) return 'Klepni a Mudrlant ti řekne proč.';
@@ -103,5 +105,5 @@
         };
         return { topHtml, bottomHtml, noteHtml, noteText };
     };
-    return { create, tabsOf, defaultTab, growsText, iconOf, ORDER, ICONS, MANY, MESS_ALERT };
+    return { create, tabsOf, defaultTab, growsText, iconOf, artOf, ORDER, ICONS, MANY, MESS_ALERT };
 });

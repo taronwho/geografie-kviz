@@ -22,7 +22,7 @@
     const create = (ctx) => {
         const {
             ART, BTN, BTN_DANGER, BTN_SOFT, calm, CHIP, christmas, current, decorHtml, deps, dialog, esc, featherChip, fem, flap, forestSceneHtml, H1,
-            homeSceneBtn, img, isHome, LES_EXT, lesBg, lesExt, lesLight, liveOwlCut, load, Nest, now, nowMs, plural, pragueHour, prepWings, root,
+            homeSceneBtn, img, isHome, kad, LES_EXT, lesBg, lesExt, lesLight, liveOwlCut, load, Nest, now, nowMs, plural, pragueHour, prepWings, root,
             ROOT, save, shadow, Skills, sound, SUB, thumb, timeOfDay, today, traitAttr, openProfile, render, switchTo, travel
         } = ctx;
         // ----- Soví les -----
@@ -51,11 +51,12 @@
                 const gift = Nest.giftReady(state, id, t);
                 const pers = Nest.personality(c, id);
                 const moving = ctx.forestMove === id;
-                // Sovy dýchají, mrkají, rozhlížejí se, protřepávají a občas poskočí na místě, každá po svém (forestLife; létání ne)
+                // Sovy dýchají, mrkají, rozhlížejí se, protřepávají a občas poskočí na místě, každá po svém (forestLife; létání ne).
+                // Kdo dýchá pod vodou, stojí v kádi s vodou (nest-kad-ui.js)
                 return `
-                    <button type="button" data-action="nest-owl" data-id="${esc(id)}" data-perch="${index}" data-slot="${slot}" data-pers="${pers ? pers.id : ''}"${traitAttr({ skills: Nest.skillsView(state, id, t) })} aria-label="${esc(ctx.forestMove ? (moving ? `${c.name || 'Sova'}: vyber pro ${fem(c, 'ni', 'něj')} jinou větev` : `Vyměnit místo s ${c.name || 'sovou'}`) : `${c.name || 'Sova'}${gift ? ', má pro tebe dárek' : ''}. Klepni a pohlaď ${fem(c, 'ji', 'ho')}`)}" class="hn-perch hn-at${index}${moving ? ' hn-moving' : ''}${ctx.forestMove && !moving ? ' hn-swap' : ''} absolute" data-x="${x}" data-y="${y}">
+                    <button type="button" data-action="nest-owl" data-id="${esc(id)}" data-perch="${index}" data-slot="${slot}" data-pers="${pers ? pers.id : ''}"${traitAttr({ skills: Nest.skillsView(state, id, t) })} aria-label="${esc(ctx.forestMove ? (moving ? `${c.name || 'Sova'}: vyber pro ${fem(c, 'ni', 'něj')} jinou větev` : `Vyměnit místo s ${c.name || 'sovou'}`) : `${c.name || 'Sova'}${gift ? ', má pro tebe dárek' : ''}. Klepni a pohlaď ${fem(c, 'ji', 'ho')}`)}" class="hn-perch hn-at${index}${kad.needs(Nest.lookOf(c)) ? ' hn-ma-kad' : ''}${moving ? ' hn-moving' : ''}${ctx.forestMove && !moving ? ' hn-swap' : ''} absolute" data-x="${x}" data-y="${y}">
                         ${shadow()}
-                        <span class="hn-breathe relative block h-full w-full">
+                        ${kad.wrap(Nest.lookOf(c), `<span class="hn-breathe relative block h-full w-full">
                             <span class="hn-fo-look relative block h-full w-full">
                                 <span class="hn-fo-body relative block h-full w-full">
                                     <span class="hn-pet relative block h-full w-full">
@@ -66,7 +67,7 @@
                                     </span>
                                 </span>
                             </span>
-                        </span>
+                        </span>`)}
                         ${gift ? `<span class="hn-gift pointer-events-none absolute -right-1 -top-1">${img(`${ART}/darek-od-sovy.webp`, 'h-7 w-7 object-contain drop-shadow')}</span>` : ''}
                         ${StrazceUi.findBadge(find, id, img)}
                     </button>`;
@@ -75,8 +76,8 @@
             const moveBar = ctx.forestMove ? `
                     <div data-perch-bar class="hn-panel flex shrink-0 flex-col gap-1.5 rounded-2xl px-2.5 py-1.5">
                         <div class="flex min-w-0 items-center gap-2">${thumb(state.c[ctx.forestMove], 'h-10 w-10 shrink-0', 'stastne')}
-                        <span class="min-w-0 flex-1"><span class="hn-ink block break-words text-[14px] font-black leading-tight">Kam posadit ${esc(state.c[ctx.forestMove].name || 'sovu')}?</span>
-                        <span class="hn-ink-2 block text-[11.5px] font-semibold leading-tight">Klepni na volnou větev, nebo na sovu a vymění se. Další větve najdeš na dalších stránkách.</span></span></div>
+                        <span class="min-w-0 flex-1"><span class="hn-ink block break-words text-[14px] font-black leading-tight">Kam posadit ${esc(state.c[ctx.forestMove].name || 'tvora')}?</span>
+                        <span class="hn-ink-2 block text-[11.5px] font-semibold leading-tight">Klepni na volnou větev, nebo na tvora, se kterým si má vyměnit místo. Další větve jsou na dalších stránkách.</span></span></div>
                         <button type="button" data-action="nest-perch-cancel" class="${BTN_SOFT} w-full">Hotovo</button>
                     </div>` : '';
             const card = moveBar || (pick ? (() => {
@@ -319,7 +320,7 @@
                     rhythm.set(id, { k: rnd(0.8, 1.2), side: Math.random() < 0.5 ? -1 : 1, rate: rnd(0.8, 1.25), br, brd });
                 }
                 const r = rhythm.get(id);
-                const o = { perch, look: perch.querySelector('.hn-fo-look'), body: perch.querySelector('.hn-fo-body'), blink: perch.querySelector('.hn-fo-blink'), shadow: perch.querySelector('.hn-shadow'), cut: perch.querySelector('.hn-live'), ...r, lastMove: '' };
+                const o = { perch, look: perch.querySelector('.hn-fo-look'), body: perch.querySelector('.hn-fo-body'), blink: perch.querySelector('.hn-fo-blink'), shadow: perch.classList.contains('hn-ma-kad') ? null : perch.querySelector('.hn-shadow'), cut: perch.querySelector('.hn-live'), ...r, lastMove: '' };
                 const breathe = perch.querySelector('.hn-breathe');
                 if (breathe) {
                     breathe.style.setProperty('--hn-br', `${r.br.toFixed(2)}s`);
@@ -485,7 +486,7 @@
             ghost.className = 'hn-perch-ghost';
             ghost.setAttribute('aria-hidden', 'true');
             ghost.dataset.perchGhost = d.id;
-            ghost.innerHTML = `<div class="hn-drag-lift">${img(Nest.owlArt(d.sp, 5), 'h-full w-full object-contain')}</div>`;
+            ghost.innerHTML = `<div class="hn-drag-lift">${kad.sticker(d.sp, img(Nest.owlArt(d.sp, 5), 'h-full w-full object-contain'))}</div>`;
             ghost.style.width = `${d.size}px`;
             ghost.style.height = `${d.size}px`;
             document.body.appendChild(ghost);
@@ -571,7 +572,7 @@
             const overlay = dialog(`Vypustit: ${name}?`, `
                 <div data-release-ask class="flex flex-col gap-3">
                     <div class="flex items-center gap-3">${thumb(c, 'h-16 w-16 shrink-0', 'stastne')}
-                    <p class="text-[13.5px] font-semibold leading-snug text-slate-700 dark:text-slate-200">${esc(name)} odletí do divočiny natrvalo a už se nevrátí. Vzpomínka na ${fem(c, 'ni', 'něj')} zůstane${feathers ? ` a na rozloučenou ti nechá ${plural(feathers, 'peříčko', 'peříčka', 'peříček')}` : ''}.</p></div>
+                    <p class="text-[13.5px] font-semibold leading-snug text-slate-700 dark:text-slate-200">${esc(name)} ${Nest.partWord(c.sp, 'ted')} do divočiny natrvalo a už se nevrátí. Vzpomínka na ${fem(c, 'ni', 'něj')} zůstane${feathers ? ` a na rozloučenou ti nechá ${plural(feathers, 'peříčko', 'peříčka', 'peříček')}` : ''}.</p></div>
                     ${lost ? `<p data-release-roles class="hn-panel rounded-2xl px-3 py-2 text-[13px] font-bold leading-snug text-slate-700 dark:text-slate-200">${esc(lost)}</p>` : ''}
                     <div class="grid grid-cols-2 gap-2"><button type="button" data-release-no data-autofocus class="${BTN_SOFT}">Nechat v lese</button><button type="button" data-release-yes class="${BTN_DANGER}">Vypustit</button></div>
                 </div>`, (event) => {
@@ -584,13 +585,17 @@
                 save(result.state);
                 sound('nest');
                 ctx.forestPick = '';
-                deps.showToast(`${name} ${fem(c, 'odletěla', 'odletěl')} do divočiny.${result.feathers ? ` ${fem(c, 'Nechala', 'Nechal')} ti ${plural(result.feathers, 'peříčko', 'peříčka', 'peříček')}.` : ''}`);
-                // Sova vzlétne a zmizí, potom se les překreslí
+                deps.showToast(`${name} ${fem(c, Nest.partWord(c.sp, 'ona'), Nest.partWord(c.sp, 'on'))} do divočiny.${result.feathers ? ` ${fem(c, 'Nechala', 'Nechal')} ti ${plural(result.feathers, 'peříčko', 'peříčka', 'peříček')}.` : ''}`);
+                // Tvor zmizí z větve (sova vzlétne), potom se les překreslí
                 const el = deps.appContent.querySelector(`[data-action="nest-owl"][data-id="${id}"]`);
                 const done = () => { if (ctx.view === 'forest') render(); };
                 if (el && el.animate && !calm()) {
                     el.style.pointerEvents = 'none';
-                    el.animate([{ transform: 'translate(0, 0) scale(1)', opacity: 1 }, { transform: 'translate(8%, -22%) scale(1.06)', opacity: 0.9, offset: 0.35 }, { transform: 'translate(30%, -120%) scale(0.7)', opacity: 0 }], { duration: 1100, easing: 'cubic-bezier(.45,.05,.55,.95)', fill: 'forwards' }).finished.then(done, done);
+                    // Kdo nemá křídla, odejde stranou, káď s vodou se jen rozplyne
+                    const leave = kad.needs(Nest.lookOf(c)) ? [{ opacity: 1 }, { opacity: 0 }] : Nest.partWord(c.sp, 'ted') === 'odejde'
+                        ? [{ transform: 'translate(0, 0)', opacity: 1 }, { transform: 'translate(14%, -4%)', opacity: 0.9, offset: 0.4 }, { transform: 'translate(46%, 2%) scale(0.94)', opacity: 0 }]
+                        : [{ transform: 'translate(0, 0) scale(1)', opacity: 1 }, { transform: 'translate(8%, -22%) scale(1.06)', opacity: 0.9, offset: 0.35 }, { transform: 'translate(30%, -120%) scale(0.7)', opacity: 0 }];
+                    el.animate(leave, { duration: 1100, easing: 'cubic-bezier(.45,.05,.55,.95)', fill: 'forwards' }).finished.then(done, done);
                 } else done();
             });
             const yes = overlay && overlay.querySelector('[data-release-yes]');

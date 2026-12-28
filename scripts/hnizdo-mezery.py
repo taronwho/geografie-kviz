@@ -46,6 +46,14 @@ SOFT = 1.1            # vyhlazení kraje jako v hnizdo-art.py
 
 # --- data ---
 MEZERY = {
+    # Dinosauři a kapr koi (28. 12. 2026): mezi nohama, u rohů, mezi vousky a hlavou a u ploutví
+    'triceratops-3': [(202, 420), (294, 428)],
+    'triceratops-4': [(178, 384), (274, 428)],
+    'triceratops-5': [(396, 198)],
+    'archaeopteryx-1': [(234, 428)],
+    'koi-3': [(184, 374), (382, 410)],
+    'koi-4': [(77, 273), (176, 376)],
+    'koi-5': [(182, 346), (384, 394)],
     # Osm ptáků s pestrými vejci (26. 12. 2026)
     'alkoun-2': [(250, 422)],
     'alkoun-2-kridla': [(234, 252), (334, 250)],
@@ -400,6 +408,10 @@ MEZERY = {
     'yatagarasu-5-kridla': [(334, 431), (377, 174), (396, 178), (404, 174), (420, 170)],
 }
 NENI = {
+    'koi-2': [(412, 376), (408, 378)],      # světlý vousek u tlamy
+    'koi-3': [(435, 368)],
+    'koi-4': [(458, 349)],
+    'koi-5': [(441, 346)],
     'belavy-4-kridla': [(328, 351)],
     'beruska-5': [(306, 246)],
     'dvoubarva-4': [(320, 225)],

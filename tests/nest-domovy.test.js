@@ -29,10 +29,10 @@ const legacy = (day, phase = 2) => {
 };
 
 test('tabulka domovů: každý speciální tvor má domov, sovy a běžní ptáci ne; hosté jen běžní a vzácní, texty bez tří teček', () => {
-    assert.equal(Nest.DOMOV_IDS.length, 29);
-    // Speciální = super vzácní a legendární (i ptáci) a všichni, kdo nejsou sova ani pták (plazi, bezobratlí); hýl má Vánoční krmítko
+    assert.equal(Nest.DOMOV_IDS.length, 30);
+    // Speciální = super vzácní a legendární (i ptáci) a všichni, kdo nejsou sova ani pták (plazi, ryby, bezobratlí); hýl má Vánoční krmítko
     for (const sp of Nest.SPECIES_IDS) {
-        const special = Nest.isSuperSp(sp) || Nest.isReptileSp(sp) || Nest.isBugSp(sp);
+        const special = Nest.isSuperSp(sp) || Nest.isReptileSp(sp) || Nest.isFishSp(sp) || Nest.isBugSp(sp);
         const home = Nest.homeOf(sp);
         if (sp === 'hyl') assert.equal(home, 'krmitko');
         else if (special) assert.ok(Nest.isDomov(home), `${sp} má domov`);
@@ -78,7 +78,7 @@ test('tabulka domovů: každý speciální tvor má domov, sovy a běžní ptác
     assert.deepEqual(Nest.DOMOVY.horska.hosts, ['kulik']);
     assert.deepEqual(Nest.DOMOVY.haj.hosts, ['emu']);
     assert.deepEqual(Nest.SPECIES_IDS.filter(sp => Nest.SPECIES[sp].tier === 'bezne' && !Nest.isBirdSp(sp) && Nest.hostDomovy(sp).length).sort(), ['brylaty', 'kralici']);
-    assert.deepEqual(Nest.DOMOVY.pravek.sp, ['raptor', 'pterodaktyl']);
+    assert.deepEqual(Nest.DOMOVY.pravek.sp, ['raptor', 'pterodaktyl', 'triceratops', 'stegosaurus', 'brachiosaurus', 'archaeopteryx']);
     // Starý kmen (přání hráče 22. 12. 2026): tesařík z horské louky a roháč z rozkvetlé louky, larvy žijí v tlejícím dřevě
     assert.deepEqual(Nest.DOMOVY.kmen.sp, ['tesarik', 'rohac']);
     assert.deepEqual(Nest.DOMOVY.horska.sp, ['hipogryf']);

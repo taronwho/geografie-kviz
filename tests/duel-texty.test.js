@@ -275,6 +275,12 @@ const CLAIMS = {
     raptor: () => { claims.rychly('raptor'); const g = pos(); const u = g.put(0, 'raptor'); const t = g.put(1, 'kure'); g.attack(u, t); assert.ok(g.targets(u).includes('hero')); g.attack(u, 'hero'); assert.deepEqual(g.targets(u), []); },
     pterodaktyl: () => { claims.prelet('pterodaktyl'); const g = pos(); const a = g.put(1, DUMMY); g.play('pterodaktyl', a); eq(g.h(a), 3); },
     axolotl: () => { const g = pos(); const u = g.put(0, 'axolotl'); g.set(st => { st.p[0].board[0].h = 1; }); g.end(); eq(g.h(u), 4); },
+    koi: () => { const g = pos(); const a = g.put(0, 'axolotl'); const bug = g.put(0, 'vazka'); const u = g.play('koi'); eq(g.h(a), S('axolotl').h + 1); eq(g.h(bug), S('vazka').h); eq(g.h(u), S('koi').h); eq(g.h(g.play('varan')), S('varan').h + 1); },
+    triceratops: () => { claims.hlidka('triceratops'); const g = pos(); const t = g.put(1, DUMMY); const u = g.play('triceratops'); assert.deepEqual(g.targets(u), [t], 'hned smí jen na tvora'); g.set(st => { st.p[1].board[0].h = 30; }); g.round(); assert.ok(g.targets(u).includes('hero')); },
+    stegosaurus: () => { const g = pos(); const w = g.put(1, 'stegosaurus'); const u = g.put(0, 'vyr'); g.set(st => { st.p[0].board[0].h = 30; }); g.attack(u, w); eq(g.h(u), 30 - S('stegosaurus').a - 2); const b = pos(); const mine = b.put(0, 'stegosaurus'); const t = b.put(1, DUMMY); b.set(st => { st.p[1].board[0].h = 30; }); b.attack(mine, t); eq(b.h(t), 30 - S('stegosaurus').a, 'při vlastním útoku ostny neplatí'); },
+    brachiosaurus: () => { const g = pos(); const u = g.put(1, 'vyrecek'); g.lest('ostruzini'); g.play('brachiosaurus'); eq(g.unit(u).kw.includes('skryty'), false); eq(g.side(1).secrets[0].open, true); assert.equal(Math.max(...K.SPECIES_IDS.map(id => S(id).h)), S('brachiosaurus').h, 'nejvyšší výdrž ve hře'); },
+    archaeopteryx: () => claims.prelet('archaeopteryx'),
+    krevetka: () => { const g = pos(); const a = g.put(0, 'vazka'); const bird = g.put(0, 'kos'); g.play('krevetka'); eq(g.h(a), S('vazka').h + 1); eq(g.h(bird), S('kos').h); eq(g.h(g.play('snek')), S('snek').h + 1); },
     beruska: () => {
         const g = pos(); const t = g.put(1, DUMMY); g.set(st => { st.p[1].board[0].h = 30; }); g.attack(g.put(0, 'beruska'), t); eq(g.unit(t), undefined, 'beruška útočí');
         const b = pos(); const w = b.put(1, 'beruska'); const bird = b.put(0, DUMMY); b.set(st => { st.p[0].board[0].h = 30; }); b.attack(bird, w); eq(b.unit(bird), undefined, 'pták útočí');
@@ -325,7 +331,7 @@ const CLAIMS = {
     vichrice: () => { const g = pos(); const a = g.put(1, DUMMY); const b = g.put(1, 'vyrecek'); g.play('vichrice'); eq(g.h(a), 2); eq(g.h(b), 2); },
     'teply-kamen': () => { const g = pos(); g.play('teply-kamen'); eq(g.side(0).manaNext, 1); },
     louka: () => { const g = pos(); const a = g.put(0, 'vazka'); const b = g.put(1, 'vazka'); const c = g.put(1, 'kos'); g.play('louka'); assert.deepEqual([g.h(a), g.h(b), g.h(c)], [4, 4, 3]); g.play('dub'); eq(g.h(a), 3); },
-    jezirko: () => { const g = pos(); g.play('jezirko'); const ids = K.SPECIES_IDS.filter(id => { const p = pos(); p.set(st => { st.env = { id: 'jezirko', side: 0 }; }); return p.a(p.put(1, id)) === S(id).a + 1; }); assert.deepEqual(ids.sort(), ['axolotl', 'kachna', 'labut', 'lednacek', 'vazka']); },
+    jezirko: () => { const g = pos(); g.play('jezirko'); const ids = K.SPECIES_IDS.filter(id => { const p = pos(); p.set(st => { st.env = { id: 'jezirko', side: 0 }; }); return p.a(p.put(1, id)) === S(id).a + 1; }); assert.deepEqual(ids.sort(), ['axolotl', 'kachna', 'koi', 'krevetka', 'labut', 'lednacek', 'vazka']); },
     prales: () => { const ids = K.SPECIES_IDS.filter(id => { const p = pos(); p.set(st => { st.env = { id: 'prales', side: 0 }; }); const u = p.put(1, id); p.set(st => { st.p[1].board[0].kw = []; }); return p.a(u) === S(id).a + 1; }); assert.deepEqual(ids.map(id => Nest.SPECIES[id].short.toLowerCase()), ['výreček', 'sovice sněžná', 'cetie', 'kivi', 'chameleon', 'tesařík', 'krtník', 'lochneska', 'ptakopysk']); for (const id of ids) assert.ok(longOf('prales').toLowerCase().includes(Nest.SPECIES[id].short.toLowerCase()), id); },
     zidka: () => { for (const [id, more] of [['varan', 1], ['axolotl', 1], ['kos', 0]]) { const g = pos(); g.play('zidka'); eq(g.a(g.put(1, id)), S(id).a + more); } },
     dub: () => { const g = pos(); g.play('dub'); eq(g.h(g.put(1, 'vyr')), 5); eq(g.h(g.put(0, 'vyr')), 5); eq(g.h(g.put(0, 'kos')), 3); },
@@ -351,7 +357,7 @@ test('Silnější proti a Slabší proti: rozdíl 1 výdrže u všech skupin pod
 });
 test('Silnější proti: co umí celá skupina a co jen druh, jsou dva řádky', () => {
     const rows = (id, key) => (Texty.blocks({ id }).find(b => b.key === key) || { rows: [] }).rows.map(r => r.text);
-    assert.deepEqual(rows('jesterka', 'silny'), ['Když zaútočí na savce, ubere mu o 1 výdrž víc. Umí to každý plaz i obojživelník.', 'Tenhle druh to umí i proti bezobratlým.']);
+    assert.deepEqual(rows('jesterka', 'silny'), ['Když zaútočí na savce, ubere mu o 1 výdrž víc. Umí to každý plaz, obojživelník i ryba.', 'Tenhle druh to umí i proti bezobratlým.']);
     assert.deepEqual(rows('jesterka', 'slaby'), ['Když na ni zaútočí bájný tvor, ztratí o 1 výdrž víc.']);
     assert.deepEqual(rows('golias', 'silny'), ['Když zaútočí na ptáka, ubere mu o 1 výdrž víc.'], 'bez vlastní výhody jen jedna věta');
     assert.deepEqual(rows('naga', 'slaby'), ['Když na ni zaútočí pták, ztratí o 1 výdrž víc.'], 'slabina jen některých bájných tvorů');

@@ -1,6 +1,6 @@
 # Mudrlant – předávací shrnutí
 
-Stav k 28. 12. 2026. Živá verze: https://taronwho.github.io/geografie-kviz/app/, databáze ve schématu 123 (105 druhů v Hnízdě i v Karetním duelu). Poslední nasazené celky: nové předměty s Přáním dne a schopnostmi Ochrana a Léčení, nový Víkendový kvíz, Řetězovka ze známých věcí, Půlnoční výzva, opravy osmi tvorů z 27. 12., nový začátek hry s tutoriálem a zrušené psaní odpovědí z 28. 12. Starší nasazení jsou v `docs/HISTORIE-NASAZENI.md`.
+Stav k 28. 12. 2026. Živá verze: https://taronwho.github.io/geografie-kviz/app/, databáze ve schématu 124 (111 druhů v Hnízdě i v Karetním duelu). Poslední nasazené celky: kapr koi, krevetka a čtyři dinosauři s Podvodní zahradou, nové předměty s Přáním dne a schopnostmi Ochrana a Léčení, nový Víkendový kvíz, Řetězovka ze známých věcí, Půlnoční výzva, opravy osmi tvorů z 27. 12., nový začátek hry s tutoriálem a zrušené psaní odpovědí z 28. 12. Starší nasazení jsou v `docs/HISTORIE-NASAZENI.md`.
 
 Tento soubor je vstupní bod pro dalšího vývojáře nebo agenta. Závazná pracovní pravidla jsou v `CLAUDE.md`. Podrobný popis funkcí je v `README.md`. Návrhy a rozhodnutí k Hnízdu jsou v `docs/SOVICKA.md` (rejstřík oddílů v `docs/sovicka/`). Obrázky, prompty a kredity jsou v `docs/OBRAZKY.md` (oddíly v `docs/obrazky/`).
 
@@ -89,7 +89,7 @@ Hlavní obrazovky jsou záložky spodní lišty. Žádná se neposouvá, podrobn
 
 ### Obrázky
 - Ručně kreslený styl tvorů a předmětů. Většina vznikla přes ElevenLabs: každý obrázek jen jednou, prompt, flow a kredity se zapisují do `docs/obrazky/`.
-- Zdroj se volí podle kreditů. Primárně Gemini-obrazky, model Nano Banana 2 Lite (`gemini-3.1-flash-lite-image`) v 1K, asi 0,034 USD za obrázek. ElevenLabs má do 28. 12. 2026 skoro nulové kredity.
+- Zdroj se volí podle kreditů. Primárně Gemini-obrazky, model Nano Banana 2 Lite (`gemini-3.1-flash-lite-image`) v 1K, asi 0,034 USD za obrázek. Kredit v Gemini je skoro vyčerpaný, proto od 28. 12. 2026 ElevenLabs, model Muse Image 2 (61 kreditů za obrázek, cena celého tvora v `docs/obrazky/126-ryba-kreveta-dinosauri.md`), kredity se obnovují 28. každého měsíce.
 - Batch v Gemini (`submit_image_batch`, poloviční cena) nebere přiložené obrázky, proto jde na sady popsatelné textem (předměty, ikony, pozadí) a u tvorů na těla fází 1–4 (zkouška 20. 12. 2026 u tukana a plameňáka: 8 z 8 použitelných, `docs/obrazky/59-novi-ptaci.md`). Dospělý přes `generate_image` s maskotem a hotovým tvorem jako vzorem stylu, výrazy a křídla přes `generate_image` s tělem jako předlohou (`CLAUDE.md`, Obrázky).
 - Postup u tvora (krtník, `docs/obrazky/73-krtnik.md`): vejce s šedým vejcem jako předlohou velikosti, dospělý, fáze 1–4 podle maskota a dospělého, výrazy (zavřené, šťastné, smutné, velké oči) jako úprava jen očí, vzor jako úprava těla. Pak `scripts/hnizdo-art.py` (webp, masky scény, skořápky, mrk) a `scripts/hnizdo-barvy.py <druh>` (přebarvení, pravidlo druhu v `SPECIES`). Druhy s hustými bodlinami patří do `SCENE_CREAM_FLOOD`, jinak ve scéně zůstane krémový okraj mezi trny.
 
@@ -113,6 +113,9 @@ Hlavní obrazovky jsou záložky spodní lišty. Žádná se neposouvá, podrobn
 ## 4. Co je hotové
 
 Všechno popsané v oddílu 1 je nasazené a otestované. Poslední týden přibylo:
+- **Kapr koi, krevetka a čtyři dinosauři** (schéma 124, 28. 12. 2026, `supabase/aktualizace-123-na-124.sql`, `docs/sovicka/150-ryba-kreveta-dinosauri.md`, obrázky a cena jednoho tvora `docs/obrazky/126-ryba-kreveta-dinosauri.md`).
+  Nový domov Podvodní zahrada, káď s vodou v Sovím lese a texty péče podle skupiny tvora (`nest-skupiny.js`, `nest-kad-ui.js`).
+- **Turnaj bez odvety** (28. 12. 2026): reakce 🤝 v turnaji říká „Díky za zápas“ a z výsledku jde soupeře vyzvat na novou hru.
 - **Nové předměty, Přání dne, Ochrana a Léčení** (schéma 123, 28. 12. 2026, `supabase/aktualizace-122-na-123.sql`, `docs/sovicka/136` až `138`, obrázky `docs/obrazky/127-nove-predmety.md`).
   44 nových předmětů (`nest-predmety.js`), nabídka dne v Tržnici, posouvané seznamy, vitrína nálezů, Bylinka zapomnění. Jeden tvor si denně něco přeje (`nest-prani-dne.js`).
   Hračky učí šest schopností, v duelu přibyl štít (Ochrana) a léčení hrdiny.
@@ -280,7 +283,7 @@ Poslední větší celky (28. 12. 2026):
      2. **Oprav Mudrlanta:** odstavec z Wikipedie se 2–3 změněnými údaji.
      3. **Spojka:** tři slova a jedno, které je spojí.
      4. **Skrývačka** zůstává v záloze.
-2. **Připravené ve větvi, čeká na obrázky z ElevenLabs:** kapr koi, krevetka a čtyři dinosauři (schéma 124, `prace-tvorove-2812`). Přání dne, nové předměty a schopnosti Ochrana a Léčení jsou nasazené od 28. 12. 2026 (schéma 123).
+2. **Přesun na https://mudrlant.eu:** hosting je připravený (`docs/sovicka/157-hosting-cloudflare.md`), přenos dat z telefonu čeká ve větvi `prace-prenos` (schéma 125).
 3. **Volitelné, jen na pokyn uživatele:**
    - Řazení na obtížnost Těžká na 360×640 přetéká (zjištěno, neopraveno).
 4. **Odložené úpravy** v `docs/ODLOZENE.md`:
