@@ -285,7 +285,7 @@
         return `
         <div data-gold-info class="flex flex-col gap-3 short:gap-2">
             <section data-gold-progress class="odz-sin flex flex-col items-center text-center">
-                ${medallionHtml(state.ready ? SHARDS : state.shards, { cls: 'h-48 w-48 short:h-36 short:w-36' })}
+                ${medallionHtml(state.ready ? SHARDS : state.shards, { cls: `h-48 w-48 ${state.ready ? 'short:h-24 short:w-24' : 'short:h-36 short:w-36'}` })}
                 <p class="mt-2 text-lg font-black leading-tight text-white">${state.ready ? 'Medailon je celý!' : `${state.shards} z ${SHARDS} střípků`}</p>
                 <p class="text-[13px] font-semibold leading-snug text-cream">${state.ready ? readyText(state.ready) : leftText(state.shards)}</p>
             </section>
