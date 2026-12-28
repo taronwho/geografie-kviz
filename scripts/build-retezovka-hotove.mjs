@@ -5,7 +5,7 @@
 //   MOZNOSTI=1 node scripts/build-retezovka-hotove.mjs       nechá uložené cesty a vybere k nim znovu nesprávné možnosti
 //   ZNOVU=1 node scripts/build-retezovka-hotove.mjs          nepřevezme uložené budoucí dny a naplánuje je znovu (asi patnáct minut)
 //   DRZ=2028-12-29 node scripts/build-retezovka-hotove.mjs   uložené dny do toho data i cvičné řetězy nechá přesně, jak jsou (prodloužení kalendáře: nový LAST
-//                                                            v chain-hotove.js, nové dny navážou se stejnými rozestupy, pět let trvá asi půl hodiny)
+//                                                            v chain-hotove.js, nové dny navážou se stejnými rozestupy, tři roky navíc trvají asi deset minut)
 // Dny do dneška včetně zůstanou přesně tak, jak jsou uložené (někdo je už hrál). Budoucí uložený den se zachová, dokud jeho vazby v síti platí:
 // texty se jen obnoví podle šablon a nesprávné možnosti se vymění, když přestaly být jistě špatně. Oprava sítě tak změní jen dotčené dny.
 import fs from 'node:fs';

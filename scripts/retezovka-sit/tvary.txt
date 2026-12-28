@@ -755,6 +755,8 @@ Romeo a Julie@skladba = Prokofjev i Čajkovskij
 ## velka
 Vánoce = Vánoce
 Vitamin C = vitamin C
+Den krále v oranžových barvách = -
+Den nezávislosti 4. července = -
 Srážka Země s vesmírným tělesem = srážka Země s vesmírným tělesem
 Bible = -
 Kofola = -
@@ -1206,6 +1208,12 @@ Traktor = Traktory
 Dna = DNA
 
 ## malymi
+Žlutý školní autobus = uprostřed věty malým písmenem
+Staré americké bouráky = uprostřed věty malým písmenem
+Filmový festival s Křišťálovým glóbem = uprostřed věty malým písmenem
+Festival filmů pro děti = uprostřed věty malým písmenem
+Festival rekordů a kuriozit = uprostřed věty malým písmenem
+Slavnosti vína = uprostřed věty malým písmenem
 Čert = uprostřed věty malým písmenem
 Anděl = uprostřed věty malým písmenem
 Loď Argo = uprostřed věty malým písmenem

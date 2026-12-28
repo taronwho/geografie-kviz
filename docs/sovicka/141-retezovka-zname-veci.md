@@ -67,6 +67,9 @@ stejně jako u ostatních denních her, které odpovědi počítají přímo v t
   příběhová i u filmů s historickou událostí. U sportu, jídla, her a jiné zábavy nikdy.
 - **Názvy s víc významy** se ve všech textech rozlišují (`tvary.txt`, `## nazvy`: Michelangelův David, Alžběta I. Anglická)
   a druhý význam (film téhož názvu, klub s jiným sídlem, další socha) je v `pravdy.txt` se značkou `+`.
+- **Desetiletí bez hraničních let:** u otázky na 90. léta není mezi nesprávnými možnostmi věc z roku 1988 ani 2001 (`NEAR_YEARS`), rozhodoval by jediný rok.
+- **Tvary uprostřed věty:** názvy, které se uvnitř věty píšou malým písmenem (loď Argo), jsou v `tvary.txt` pod `## malymi`. Rok narození známý jen
+  přibližně se píše se slovem „asi“ (`## narozeni`).
 - Název nebo vysvětlení nesmí prozradit odpověď ani věci dalších článků, rok v závorce se vynechá před otázkou na století nebo desetiletí.
 - **Záchrana** je uložená předem u každého článku: jiný typ otázky, ne těžší než původní. Buď se ptá na stejnou odpověď (dvě až tři původní
   možnosti a nové), nebo na jinou věc.
@@ -88,8 +91,8 @@ stejně jako u ostatních denních her, které odpovědi počítají přímo v t
 
 ### Rozšíření sítě na pět let (28. 12. 2026)
 
-Síť prvních dvou let měla 12 485 vazeb a na delší dobu nestačila: úzkým hrdlem byly příroda, věda, umění a mytologie. Přibylo přes 2 700 vazeb
-v nových souborech a hlavně nové druhy otázek, ať se řetězy neptají dokola na země, města a století.
+Síť prvních dvou let měla 12 485 vazeb a na delší dobu nestačila: úzkým hrdlem byly příroda, věda, umění a mytologie. Přibylo 2 673 vazeb,
+1 470 věcí a 71 druhů otázek (síť má teď 15 158 vazeb), ať se řetězy neptají dokola na země, města a století. Většina je v nových souborech:
 
 | Soubor | Co je v něm |
 |---|---|
