@@ -172,6 +172,18 @@ test('místa v Česku mají zblízka okolní města, řeku a kraj', () => {
     }
 });
 
+test('zámořské části států mají svoje jméno, ne jméno vzdáleného státu', () => {
+    const cases = [['Martinik', 'Francie', [13.9, -60.98]], ['Svatý Eustach', 'Nizozemsko', [17.33, -62.75]], ['Francouzská Guyana', 'Francie', [4, -56]], ['Bonaire', 'Nizozemsko', [12.17, -68.98]]];
+    for (const [part, state, point] of cases) {
+        const shown = [5, 6, 7, 8].map(zoom => layout(point, zoom).labels.map(label => label.name));
+        assert.ok(shown.some(names => names.includes(part)), `${part}: ${shown.map(names => names.join(', ')).join(' | ')}`);
+        assert.ok(shown.every(names => !names.includes(state)), `${state} u ${part}: ${shown.map(names => names.join(', ')).join(' | ')}`);
+    }
+    // Skutečné území státu má dál jeho jméno
+    assert.ok(layout([46.5, 6.6], 5).labels.some(label => label.name === 'Francie'));
+    assert.ok(layout([50.8, 4.35], 6).labels.some(label => label.name === 'Nizozemsko'));
+});
+
 test('přepis cizích jmen do češtiny', async () => {
     const { fromCyrillic, fromRussianLatin, fromPinyin, fromHepburn, fromEnglish, isLatin } = await import('../scripts/lib/mapa-vysledku-prepis.mjs');
     const { waterName, cityName } = await import('../scripts/lib/mapa-vysledku-jmena.mjs');
