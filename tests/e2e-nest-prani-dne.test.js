@@ -141,8 +141,8 @@ const assertFits = async (tab, label) => {
     assert.doesNotMatch(out.text, /…|\.\.\./, `${label}: bez tří teček`);
 };
 
-// Pohádka: hráč si vždycky napřed vybere autora. Šest knížek na dnešek, pod nimi všichni autoři (dlouhý seznam se posouvá). Zpět v telefonu
-// vede ze seznamu na dnešní šestici a z příběhu okno zavře
+// Pohádka: hráč si vždycky napřed vybere autora. Šest knížek na dnešek, pod nimi všichni autoři po oblastech. Zpět v telefonu
+// vede z oblasti na všechny oblasti, z nich na dnešní šestici a z příběhu okno zavře
 const pickAuthor = async (tab, label, sfx) => {
     await tab.waitForSelector(`${DLG} [data-prani-dne-autori]`);
     const offer = Nest.autoriPohadek(Nest.parse(await nestOf(tab)), DAY);
@@ -152,10 +152,22 @@ const pickAuthor = async (tab, label, sfx) => {
     await shot(tab, `autori-${sfx}`);
     await tab.click(`${DLG} [data-prani-dne-vsichni]`);
     await tab.waitForSelector(`${DLG} [data-prani-dne-police]`);
-    assert.equal((await tab.$$(`${DLG} [data-prani-dne-autor]`)).length, Object.keys(AUTORI).length);
-    const wide = await tab.$$eval(`${DLG} .hn-kniha`, els => els.filter(el => el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1).map(el => el.textContent));
-    assert.deepEqual(wide, [], 'jména se do knížek vejdou');
-    await shot(tab, `autori-vsichni-${sfx}`);
+    const areas = await tab.$$eval(`${DLG} [data-prani-dne-oblast]`, els => els.map(el => el.dataset.praniDneOblast));
+    assert.deepEqual(areas, offer.police.map(one => one.id));
+    await assertFits(tab, `${label}: oblasti`);
+    await shot(tab, `autori-oblasti-${sfx}`);
+    // Každá oblast ukáže svoje autory (seznam se smí posouvat) a zpátky vede tlačítko i Zpět v telefonu
+    for (const [n, area] of offer.police.entries()) {
+        await tab.click(`${DLG} [data-prani-dne-oblast="${area.id}"]`);
+        await tab.waitForSelector(`${DLG} [data-prani-dne-oblast-knihy="${area.id}"]`);
+        assert.deepEqual(await tab.$$eval(`${DLG} [data-prani-dne-autor]`, els => els.map(el => el.dataset.praniDneAutor)), area.autori.map(one => one.id));
+        const wide = await tab.$$eval(`${DLG} .hn-kniha`, els => els.filter(el => el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1).map(el => el.textContent));
+        assert.deepEqual(wide, [], `${label}: jména se do knížek vejdou`);
+        if (n < 3) await shot(tab, `autori-${area.id}-${sfx}`);
+        if (n % 2) await tab.click(`${DLG} [data-prani-dne-vsichni]`);
+        else await tab.goBack({ waitUntil: 'commit' }).catch(() => {});
+        await tab.waitForSelector(`${DLG} [data-prani-dne-police]`);
+    }
     await tab.goBack({ waitUntil: 'commit' }).catch(() => {});
     await tab.waitForSelector(`${DLG} [data-prani-dne-autori]`);
     await tab.click(`${DLG} [data-prani-dne-autor="${offer.nabidka[1].id}"]`);
