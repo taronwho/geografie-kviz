@@ -11106,7 +11106,7 @@
         // Okruhy jen u jednoho vybraného tématu (třeba jen vlajky států)
         const topicCategories = () => draft.topics.length === 1 ? TOPIC_BY_ID[draft.topics[0]].categories : [];
         const selectedCats = () => draft.cats || topicCategories().map(category => category.key);
-        const settingsSummary = () => [LEVEL_TIERS[draft.level].title, 'Možnosti'].join(' · ');
+        const settingsSummary = () => LEVEL_TIERS[draft.level].title;
         const chip = (attr, value, active, content) => `<button type="button" ${attr}="${escapeHtml(String(value))}" aria-pressed="${active}" class="min-w-0 rounded-xl border-2 px-2 py-1.5 text-[13px] font-bold leading-tight active:scale-[0.98] ${active ? 'border-brand-600 bg-brand-50 text-brand-900 dark:bg-brand-900/40 dark:text-brand-100' : 'border-transparent bg-white text-slate-600 dark:bg-slate-800 dark:text-slate-300'}">${content}</button>`;
         const LABEL = 'text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-400';
         const foundRows = () => {
@@ -11194,8 +11194,7 @@
         };
         const settingsBody = () => `
             <p class="${LABEL} mb-1.5">Obtížnost</p>
-            <div class="grid grid-cols-3 gap-1.5">${[1, 2, 3].map(level => chip('data-ch-level', level, draft.level === level, `${LEVEL_TIERS[level].short}<span class="block text-[11px] font-semibold opacity-70">${TIER_BRIEF[LEVEL_TIERS[level].key]}</span>`)).join('')}</div>
-            <p data-ch-answering class="mt-2 text-[11px] font-semibold leading-snug text-slate-500 dark:text-slate-400">Ve výzvě se vybírá ze 4 možností. Psaní odpovědí je jen ve hře pro jednoho hráče.</p>`;
+            <div class="grid grid-cols-3 gap-1.5">${[1, 2, 3].map(level => chip('data-ch-level', level, draft.level === level, `${LEVEL_TIERS[level].short}<span class="block text-[11px] font-semibold opacity-70">${TIER_BRIEF[LEVEL_TIERS[level].key]}</span>`)).join('')}</div>`;
         // Pozdní odpovědi (přijímaná témata soupeře, chyba založení) překreslí okno, jen když je pořád otevřené
         const token = ++newChallengeToken;
         let opened = false;
@@ -12860,7 +12859,7 @@
                 ${(() => {
                     const ids = challengeTopicIds(def.topic);
                     const topicDef = ids.length === 1 ? TOPIC_BY_ID[ids[0]] : null;
-                    const tags = [`Obtížnost ${LEVEL_TIERS[challengeLevel(def)].title}`, def.variant === 'choices' ? 'Výběr z možností' : null,
+                    const tags = [`Obtížnost ${LEVEL_TIERS[challengeLevel(def)].title}`,
                         ...(def.categories || []).length && topicDef ? [`Okruh: ${def.categories.map(key => categoryOf(topicDef, key).label).join(', ')}`] : []].filter(Boolean);
                     return `<div class="flex flex-wrap gap-1.5">${tags.map(tag => `<span class="rounded-full bg-slate-200 px-2.5 py-1 text-[11px] font-bold text-slate-600 dark:bg-slate-700 dark:text-slate-300">${escapeHtml(tag)}</span>`).join('')}</div>`;
                 })()}

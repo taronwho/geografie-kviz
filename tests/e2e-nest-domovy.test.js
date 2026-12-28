@@ -91,7 +91,6 @@ test('Hnízdo: speciální domovy tvorů', { skip: !chromium && 'Playwright nen�
             if (sessionStorage.getItem('seeded')) return;
             sessionStorage.setItem('seeded', '1');
             localStorage.setItem('mudrlant.account', JSON.stringify('host'));
-            localStorage.setItem('mudrlant.variant', 'choices');
             localStorage.setItem('mudrlant.tutorial', JSON.stringify({ how: 'done' }));
             localStorage.setItem('mudrlant.tips', JSON.stringify({ off: true }));
             for (const [key, value] of Object.entries(entries)) localStorage.setItem(key, value);

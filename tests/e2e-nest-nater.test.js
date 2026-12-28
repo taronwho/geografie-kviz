@@ -66,7 +66,7 @@ test('Hnízdo: okno nátěru nového vejce', { skip: !chromium && 'Playwright ne
             if (sessionStorage.getItem('seeded')) return;
             sessionStorage.setItem('seeded', '1');
             for (const [key, value] of Object.entries(entries)) localStorage.setItem(key, value);
-        }, { entries: { 'mudrlant.account': '"host"', 'mudrlant.variant': 'choices', 'mudrlant.tutorial': '{"how":"done"}', 'mudrlant.tips': '{"off":true}', 'mudrlant.hnizdo': JSON.stringify(state) } });
+        }, { entries: { 'mudrlant.account': '"host"', 'mudrlant.tutorial': '{"how":"done"}', 'mudrlant.tips': '{"off":true}', 'mudrlant.hnizdo': JSON.stringify(state) } });
         await context.route('**/*', route => {
             const url = new URL(route.request().url());
             if (url.origin !== origin) return /\.(png|jpe?g|webp)$/.test(url.pathname) ? route.fulfill({ contentType: 'image/png', body: PNG }) : route.abort();

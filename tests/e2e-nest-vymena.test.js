@@ -140,7 +140,6 @@ const opener = (browser) => async ({ state = seeded(), viewport = { width: 360, 
         if (sessionStorage.getItem('seeded')) return;
         sessionStorage.setItem('seeded', '1');
         localStorage.setItem('mudrlant.account', JSON.stringify('host'));
-        localStorage.setItem('mudrlant.variant', 'choices');
         localStorage.setItem('mudrlant.tutorial', JSON.stringify({ how: 'done' }));
         localStorage.setItem('mudrlant.tips', JSON.stringify({ off: true }));
         for (const [key, value] of Object.entries(entries)) localStorage.setItem(key, value);
@@ -504,7 +503,6 @@ test('Hnízdo oddíl 33: výměny mezi hráči', { skip: !chromium && 'Playwrigh
             sessionStorage.setItem('seeded', '1');
             window.MUDRLANT_NUMERIC_RATE = 0;
             localStorage.setItem('mudrlant.account', JSON.stringify('host'));
-            localStorage.setItem('mudrlant.variant', 'choices');
             localStorage.setItem('mudrlant.tutorial', JSON.stringify({ how: 'done' }));
             localStorage.setItem('mudrlant.tips', JSON.stringify({ off: true }));
             localStorage.setItem('mudrlant.hnizdo', hnizdo);

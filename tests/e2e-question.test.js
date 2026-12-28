@@ -42,16 +42,14 @@ test('okno otázky: nápovědy z úvodu článku a vzhled na malých telefonech'
     const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
     t.after(async () => { await browser.close(); server.close(); });
 
-    const open = async ({ extract, width, height, colorScheme, topic = 'historie', reducedMotion = 'no-preference', variant = 'choices' }) => {
+    const open = async ({ extract, width, height, colorScheme, topic = 'historie', reducedMotion = 'no-preference' }) => {
         const context = await browser.newContext({ serviceWorkers: 'block', viewport: { width, height }, colorScheme, reducedMotion, deviceScaleFactor: process.env.SHOT_DIR ? 2 : 1 });
         // Denní otázka se losuje podle data: pevný den dělá test stálý (jinak by záleželo na tom, jaká položka dnes vyjde)
         await context.clock.setFixedTime(new Date('2026-11-04T12:00:00'));
-        await context.addInitScript((chosen) => { window.__variant = chosen; }, variant);
         await context.addInitScript(() => {
             if (sessionStorage.getItem('seeded')) return;
             sessionStorage.setItem('seeded', '1');
             localStorage.setItem('mudrlant.account', JSON.stringify('host'));
-            localStorage.setItem('mudrlant.variant', window.__variant || 'choices');
             localStorage.setItem('mudrlant.tutorial', JSON.stringify({ how: 'done' }));
         });
         await context.route(/^https:\/\//, route => {
@@ -70,7 +68,7 @@ test('okno otázky: nápovědy z úvodu článku a vzhled na malých telefonech'
         await tab.goto(`${origin}/`);
         await nav.waitForHome(tab);
         await nav.daily(tab, topic);
-        await tab.waitForSelector('[data-action="choice"], #answer-input', { timeout: 30000 });
+        await tab.waitForSelector('[data-action="choice"]', { timeout: 30000 });
         await tab.waitForTimeout(900);
         return { context, tab, problems };
     };
@@ -143,17 +141,15 @@ test('okno otázky: nápovědy z úvodu článku a vzhled na malých telefonech'
     // Záznam okamžiku odpovědi: čas klepnutí, stav možností hned po obarvení a čas, kdy se objeví verdikt
     const recordAnswer = (tab) => tab.evaluate(() => {
         const log = window.__answer = { clicked: 0, marked: null, verdict: 0, verdictMoves: null };
-        document.addEventListener('click', (event) => { if (event.target.closest('[data-action="choice"], #answer-form [type="submit"]')) log.clicked = performance.now(); }, true);
-        document.addEventListener('submit', () => { log.clicked = log.clicked || performance.now(); }, true);
+        document.addEventListener('click', (event) => { if (event.target.closest('[data-action="choice"]')) log.clicked = performance.now(); }, true);
         new MutationObserver(() => {
-            if (!log.marked && document.querySelector('[data-answer-mark], #answer-input.ans-done')) {
+            if (!log.marked && document.querySelector('[data-answer-mark]')) {
                 log.marked = {
                     at: performance.now(),
                     choices: [...document.querySelectorAll('[data-action="choice"]')].map(button => ({
                         cls: button.className, mark: (button.querySelector('[data-answer-mark]') || {}).dataset ? button.querySelector('[data-answer-mark]').dataset.answerMark : '',
                         moving: button.getAnimations().map(animation => animation.animationName).filter(Boolean)
                     })),
-                    input: (document.getElementById('answer-input') || {}).className || '',
                     verdict: Boolean(document.querySelector('[data-verdict]'))
                 };
             }
@@ -263,26 +259,6 @@ test('okno otázky: nápovědy z úvodu článku a vzhled na malých telefonech'
                 await tab.waitForTimeout(900);
                 await shot(tab, `oslava-odznak-${still ? 'bez-pohybu-konec' : 'konec'}`);
             } else assert.fail('po první odpovědi dne čeká oslava nového odznaku');
-            assert.deepEqual(problems, []);
-            await context.close();
-        }
-    });
-
-    await t.test('okamžik odpovědi: psaná odpověď obarví okraj pole, další otázka přijede zprava', async () => {
-        for (const colorScheme of ['light', 'dark']) {
-            const { context, tab, problems } = await open({ extract: RICH, width: 390, height: 780, colorScheme, variant: 'typed' });
-            await tab.waitForSelector('#answer-input');
-            await recordAnswer(tab);
-            await tab.fill('#answer-input', 'Úplně jiná odpověď');
-            await tab.press('#answer-input', 'Enter');
-            await tab.waitForTimeout(100);
-            await shot(tab, `psana-spatne-${colorScheme}`);
-            await tab.waitForSelector('[data-verdict]', { timeout: 5000 });
-            const log = await tab.evaluate(() => window.__answer);
-            assert.match(log.marked.input, /border-rose-500/);
-            assert.match(log.marked.input, /ans-shake/);
-            assert.ok(log.verdict - log.clicked >= 550, 'výsledek po 600 ms');
-            assert.equal(await tab.locator('[data-verdict].verdict-miss').count(), 1);
             assert.deepEqual(problems, []);
             await context.close();
         }

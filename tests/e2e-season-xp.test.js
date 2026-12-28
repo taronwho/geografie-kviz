@@ -87,7 +87,6 @@ test('XP sezóny: souběh se synchronizací a zkušební režim vývojáře', { 
         await context.addInitScript(([data, text]) => {
             if (sessionStorage.getItem('seeded')) return;
             sessionStorage.setItem('seeded', '1');
-            localStorage.setItem('mudrlant.variant', 'choices');
             for (const [key, value] of Object.entries(data)) localStorage.setItem(key, JSON.stringify(value));
             for (const [key, value] of Object.entries(text)) localStorage.setItem(key, value);
         }, [{ 'mudrlant.account': 'host', 'mudrlant.tutorial': { how: 'done' }, 'mudrlant.tips': { off: true }, 'mudrlant.nickDone': true, ...seed }, raw]);
