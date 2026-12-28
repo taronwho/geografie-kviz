@@ -52,6 +52,16 @@ test('rizikové obrázky: žádný kostým, fanouškovská kresba ani vosková f
     assert.deepEqual(names, []);
 });
 
+test('rizikové obrázky: soubory volné jen podle práva USA mají u sebe důvod ponechání a žádný není mezi vyřazenými', async () => {
+    const { duvody, soubory } = json('scripts/obrazky-volne-usa.json');
+    const all = await table();
+    assert.deepEqual(Object.keys(soubory).sort(), Object.keys(duvody).sort());
+    const names = Object.values(soubory).flatMap(group => Object.keys(group));
+    assert.ok(names.length > 1000, String(names.length));
+    assert.equal(new Set(names).size, names.length, 'každý soubor má jeden důvod');
+    assert.deepEqual(names.filter(name => name in all), []);
+});
+
 // Tajemná otázka pozná fotku podle přípony a podle ní počítá kandidáty: fotka JPG se mění za JPG. Výjimka: kongres První internacionály
 // je na Commons jen jako TIFF a položka má faktů dost i bez fotky
 test('rizikové obrázky: fotka JPG se nahradila fotkou JPG', () => {
