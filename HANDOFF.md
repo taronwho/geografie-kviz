@@ -1,6 +1,6 @@
 # Mudrlant – předávací shrnutí
 
-Stav k 28. 12. 2026. Živá verze: https://taronwho.github.io/geografie-kviz/app/, databáze ve schématu 124 (111 druhů v Hnízdě i v Karetním duelu). Poslední nasazené celky: kapr koi, krevetka a čtyři dinosauři s Podvodní zahradou, nové předměty s Přáním dne a schopnostmi Ochrana a Léčení, nový Víkendový kvíz, Řetězovka ze známých věcí, Půlnoční výzva, opravy osmi tvorů z 27. 12., nový začátek hry s tutoriálem a zrušené psaní odpovědí z 28. 12. Starší nasazení jsou v `docs/HISTORIE-NASAZENI.md`.
+Stav k 28. 12. 2026. Živá verze: https://taronwho.github.io/geografie-kviz/app/, databáze ve schématu 125 (111 druhů v Hnízdě i v Karetním duelu). Poslední nasazené celky: kapr koi, krevetka a čtyři dinosauři s Podvodní zahradou, nové předměty s Přáním dne a schopnostmi Ochrana a Léčení, nový Víkendový kvíz, Řetězovka ze známých věcí, Půlnoční výzva, opravy osmi tvorů z 27. 12., nový začátek hry s tutoriálem a zrušené psaní odpovědí z 28. 12. Starší nasazení jsou v `docs/HISTORIE-NASAZENI.md`.
 
 Tento soubor je vstupní bod pro dalšího vývojáře nebo agenta. Závazná pracovní pravidla jsou v `CLAUDE.md`. Podrobný popis funkcí je v `README.md`. Návrhy a rozhodnutí k Hnízdu jsou v `docs/SOVICKA.md` (rejstřík oddílů v `docs/sovicka/`). Obrázky, prompty a kredity jsou v `docs/OBRAZKY.md` (oddíly v `docs/obrazky/`).
 
@@ -113,6 +113,10 @@ Hlavní obrazovky jsou záložky spodní lišty. Žádná se neposouvá, podrobn
 ## 4. Co je hotové
 
 Všechno popsané v oddílu 1 je nasazené a otestované. Poslední týden přibylo:
+- **Nový vzhled záložky Postup** (`docs/sovicka/161-postup-novy-vzhled.md`, obrázky `docs/obrazky/128-postup.md`): Odznaky po šesti skupinách s medailemi a cíli na dosah (`odznaky-ui.js`), Vitrína jako skříň, do které se trofej postaví klepnutím (`vitrina-ui.js`), zlatý medailon ze střípků (`gold-ui.js`). Cestovní pas vypadá jako pas a tlačítko Vyrazit na cestu se ptá jen na chybějící státy (`passport-*.js`, `docs/sovicka/163-cestovni-pas.md`). Bez změny schématu.
+- **Pohádky před spaním jen skutečné a podle autorů** (28. a 29. 12. 2026, `docs/sovicka/162-autori-pohadek.md`, pravidla v `137`): přes 750 starých příběhů od asi 360 autorů a sbírek v dílech `nest-pohadky*.js`. Hráč si vždycky vybere autora z dnešní šestice nebo z okna Všichni autoři po oblastech a nic se neopakuje, dokud je co nečteného. Pohádky se nikdy nevymýšlejí.
+- **Pauza v duelu proti člověku** (28. 12. 2026, `duel-pauza-ui.js`, oddíl 98.32): návrh pauzy na 5 minut, který musí soupeř potvrdit. Bez změny schématu.
+- **Převod dat z telefonu na mudrlant.eu** (schéma 125, 28. 12. 2026, `docs/sovicka/158-prevod-na-novou-adresu.md`): nasazené, ale vypnuté (`config.js` `prenos.stupen`), čeká na novou adresu.
 - **Kapr koi, krevetka a čtyři dinosauři** (schéma 124, 28. 12. 2026, `supabase/aktualizace-123-na-124.sql`, `docs/sovicka/150-ryba-kreveta-dinosauri.md`, obrázky a cena jednoho tvora `docs/obrazky/126-ryba-kreveta-dinosauri.md`).
   Nový domov Podvodní zahrada, káď s vodou v Sovím lese a texty péče podle skupiny tvora (`nest-skupiny.js`, `nest-kad-ui.js`).
 - **Turnaj bez odvety** (28. 12. 2026): reakce 🤝 v turnaji říká „Díky za zápas“ a z výsledku jde soupeře vyzvat na novou hru.
@@ -261,8 +265,7 @@ Poslední větší celky (28. 12. 2026):
 
 ## 5. Co je rozpracované
 
-- **Přesun na mudrlant.eu** (oddíl 157): doména a účet u Cloudflare jsou založené, zbývá změna nameserverů, tajné hodnoty v GitHubu a převod postupu mezi adresami.
-- **Zajímavosti v žárovce Mudrlanta**: místo nočního generování 366 předem ověřených textů.
+- **Přesun na mudrlant.eu** (oddíl 157): doména a účet u Cloudflare jsou založené, zbývá změna nameserverů, tajné hodnoty v GitHubu a zapnutí převodu postupu (oddíl 158).
 - **Karetní duel** (`docs/sovicka/85-karetni-duel.md`): logika, boti, výběr balíčku a rovnováha na 18 karet a okno hry proti botům jsou v kódu (`duel*.js`). Hotové jsou karty stejné jako v albu, volba vlastních tvorů s upozorněním na slabý
   balíček a tah soupeře krok za krokem s přehledem Co se stalo (85.30, délky v `CASY` v `duel-kroky.js`). Karty se hrají přetažením prstem (`duel-tahani-ui.js`,
   85.30), klepnutí zůstává druhou cestou. Návod má jedenáct stránek Jak se hraje (`duel-navod-ui.js`, 85.31)

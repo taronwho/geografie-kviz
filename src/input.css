@@ -7792,6 +7792,19 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .hn-kniha-k { font-size: 11.5px; font-weight: 600; line-height: 1.2; color: #ffe3a6; text-wrap: balance; }
 .hn-kniha:active { transform: translateY(1px); }
 .hn-kniha-ctena { filter: saturate(0.35); }
+/* Oblasti v okně Všichni autoři: polička s hřbety a jménem oblasti */
+.hn-police-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+.hn-police {
+    display: flex; min-width: 0; min-height: 3.4rem; align-items: center; gap: 0.5rem; padding: 0.35rem 0.55rem; text-align: left; font-size: 13px; font-weight: 800; line-height: 1.2; color: #4a2f16;
+    background: linear-gradient(180deg, #fff6e2, #f3dfba); border-radius: 12px; box-shadow: inset 0 0 0 1px rgb(150 100 45 / 0.28), 0 3px 0 -1px rgb(150 100 45 / 0.35);
+}
+.hn-police:active { transform: translateY(1px); }
+.hn-hrbety { display: flex; flex-shrink: 0; align-items: flex-end; gap: 1px; height: 2.1rem; padding-bottom: 3px; border-bottom: 3px solid #8a5a2b; }
+.hn-hrbety i { width: 6px; height: 100%; border-radius: 1.5px 1.5px 0 0; background: linear-gradient(180deg, transparent 18%, rgb(255 220 140 / 0.75) 18% 24%, transparent 24% 74%, rgb(255 220 140 / 0.75) 74% 80%, transparent 80%), linear-gradient(90deg, var(--k1), var(--k2)); }
+.hn-hrbety i:nth-child(2) { height: 84%; }
+.hn-hrbety i:nth-child(3) { height: 94%; }
+.hn-hrbety i:nth-child(4) { height: 78%; }
+.hn-hrbety i:nth-child(5) { height: 90%; }
 .hn-kniha-0 { --k1: #9a2f3c; --k2: #6c1c2a; }
 .hn-kniha-1 { --k1: #2f6246; --k2: #1b4230; }
 .hn-kniha-2 { --k1: #2c5286; --k2: #1a355e; }
@@ -7800,13 +7813,17 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .hn-kniha-5 { --k1: #1f6a70; --k2: #11474c; }
 .hn-kniha-6 { --k1: #8f4a16; --k2: #64300b; }
 .hn-kniha-7 { --k1: #4a4f5c; --k2: #2d313c; }
-@media (max-height: 640px) { .hn-kniha { min-height: 4.3rem; } }
+@media (max-height: 640px) { .hn-kniha { min-height: 4.3rem; } .hn-police-list { gap: 0.4rem; } .hn-police { min-height: 3rem; padding-block: 0.2rem; font-size: 12.5px; } .hn-hrbety { height: 1.85rem; } }
+/* Na úzkém telefonu by se nejdelší slovo (jihovýchodní) nevešlo */
+@media (max-width: 374px) { .hn-police { gap: 0.4rem; padding-inline: 0.45rem; font-size: 12px; } .hn-hrbety i { width: 5px; } .hn-hrbety i:nth-child(5) { display: none; } }
 @media (prefers-color-scheme: dark) {
     .hn-prani { color: #f6e9d0; background: rgb(48 34 20 / 0.97); box-shadow: 0 0 0 1.5px rgb(240 150 175 / 0.5), 0 6px 14px -6px rgb(0 0 0 / 0.85); }
     .hn-prani-dole::before { box-shadow: -1.5px -1.5px 0 rgb(240 150 175 / 0.5); }
     .hn-prani-nahore::before { box-shadow: 1.5px 1.5px 0 rgb(240 150 175 / 0.5); }
     .hn-prani-art { color: #ff9ab8; }
     .hn-prani-note, .hn-prani-x { color: #d9bf94; }
+    .hn-police { color: #f6e9d0; background: linear-gradient(180deg, #4a3421, #362415); box-shadow: inset 0 0 0 1px rgb(255 214 150 / 0.16), 0 3px 0 -1px rgb(0 0 0 / 0.5); }
+    .hn-hrbety { border-bottom-color: #a87442; }
     .hn-prani-plus { color: #ffdf9a; }
     .hn-card-wish { box-shadow: inset 0 0 0 2px rgb(240 140 168 / 0.7), 0 2px 3px rgb(0 0 0 / 0.45); }
 }
