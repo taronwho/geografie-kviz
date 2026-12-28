@@ -35,7 +35,7 @@ stejně jako u ostatních denních her, které odpovědi počítají přímo v t
 - Obor nebo sport osoby se neptá hned po otázce, která ho prozradila (kdo režíroval, kdo hrál), kromě prvních tří článků.
 - Řetěz má věci většinou aspoň ze čtyř okruhů, nikdy méně než ze tří. Odstup otázek je níž, věc se vrací nejdřív za 30 dní (obvykle za 40,
   `NODE_WISH`), skupina (žánr, nástroj) za 12, obor a století za 7, země a velké město za 6 dní, vždycky s jinou dvojicí (`NODE_REST`,
-  `GROUP_REST`, `HUB_REST`, `PLACE_REST`). Plánovač zkouší den postavit s delším odstupem a čtyřmi okruhy, potom s kratším
+  `GROUP_REST`, `HUB_REST`, `PLACE_REST`). U století a desetiletí se napřed snaží o 14 dní a u zemí a měst o 10 (`ERA_WISH`, `PLACE_WISH`). Plánovač zkouší den postavit s delším odstupem a čtyřmi okruhy, potom s kratším
   odstupem a teprve nakonec se třemi okruhy.
 - **Bez opakování:** všechny řetězy dne i cvičné mají různou cestu a žádné dva nemají za sebou víc než tři společné věci, ani pozpátku
   (`SHARED`, `pieces`). Nejkratší odstup stejné otázky se stejnou odpovědí v řetězech dne je **400 dní** (`PAIR_REST`, plánovač se napřed
@@ -46,6 +46,8 @@ stejně jako u ostatních denních her, které odpovědi počítají přímo v t
 - **Dostavění dnů:** když na den cesta nezbyde, vezme si věci jiného dne, který hned najde jinou cestu (`settle`). Dnů jen se třemi
   okruhy smí zbýt nejvýš 8 % (`THIN`), ostatním plánovač hledá pestřejší cestu.
 - Obor osoby (literatura, výtvarné umění) je obvykle jen v posledním článku, uprostřed řetězu by po něm šla druhá obecná otázka.
+- **Obecné otázky co nejméně:** století, desetiletí, obor a země osoby mají srážku (`DULL`), plánovač po nich sahá, až když není nic
+  zajímavějšího. V nových dnech jich je asi šestina, v prvních dvou letech to byla víc než čtvrtina.
 - Čísla obtížnosti článku: úroveň vazby, její typ a jak blízké jsou nesprávné možnosti. Součet za den má být kolem `TARGET`,
   test hlídá rozptyl.
 - Na začátku řetězu jsou nesprávné možnosti zjevně jiné, na konci co nejpodobnější (`NEARNESS`, `HOME`: česká věc mezi českými).
@@ -65,7 +67,21 @@ stejně jako u ostatních denních her, které odpovědi počítají přímo v t
   příběhová i u filmů s historickou událostí. U sportu, jídla, her a jiné zábavy nikdy.
 - **Názvy s víc významy** se ve všech textech rozlišují (`tvary.txt`, `## nazvy`: Michelangelův David, Alžběta I. Anglická)
   a druhý význam (film téhož názvu, klub s jiným sídlem, další socha) je v `pravdy.txt` se značkou `+`.
-- Název nebo vysvětlení nesmí prozradit odpověď ani věci dalších článků, rok v závorce se vynechá před otázkou na století nebo desetiletí.
+- **Desetiletí bez hraničních let:** u otázky na 90. léta není mezi nesprávnými možnostmi věc z roku 1987 ani 2002 (`NEAR_YEARS`), rozhodoval by jediný rok.
+- **Tvary uprostřed věty:** názvy, které se uvnitř věty píšou malým písmenem (loď Argo), jsou v `tvary.txt` pod `## malymi`. Rok narození známý jen
+  přibližně se píše se slovem „asi“ (`## narozeni`). Názvy filmů a knih se nezmenšují nikdy.
+- **Množné číslo:** jména jako Španělské schody mají sloveso v množném čísle („se nacházejí“). Jsou v `tvary.txt` pod `## mnozne`, dvojice
+  osob a postav (Kaj a Gerda) se poznají samy.
+- **Jméno bez zavináče** se v síti napojí na věc stejného názvu, která už v ní je. Když má název víc významů (Růže rostlina a píseň, Štír zvíře
+  a souhvězdí), musí mít druh za zavináčem, jinak se otázka zeptá na jinou věc.
+- **Prozrazená odpověď:** otázka, vysvětlení ani Záchrana nesmí prozradit věci dalších článků (`leaks`, krátká jména jako celé slovo `saysShort`).
+  Odpověď hned další otázky v nich nesmí být ani v jiném tvaru: „v Praze“ před Prahou, „Karla IV.“ před Karlem IV., „v podobě býka“ před
+  býkem (`betrays`, u osob rozhoduje příjmení). Rok vzniku se z vysvětlení vynechá, když se další otázka ptá na dobu.
+- **Doba, věc, doba** se neskládá (rok 1805, bitva u Slavkova, 19. století): druhá otázka by byla zadarmo (`TIME_KINDS`).
+- **Nadřazená a podřazená věc** (víno a Chianti, ucho a hlava) nejsou nikdy spolu v možnostech, ani když jsou
+  obě špatně. Seznam je v `tvary.txt` pod `## nadrazene`. Dvojice, které spolu nemají v nabídce být z jiného důvodu, jsou pod `## nenabizet`.
+- **Nápovědy ke jménu** (nápověda, výrok, přezdívka) mají aspoň dvě ze tří nesprávných možností ze stejného oboru jako odpověď (`SAME_FIELD`),
+  pokud jich síť tolik má: k malíři patří malíři, ne závodník a císařovna.
 - **Záchrana** je uložená předem u každého článku: jiný typ otázky, ne těžší než původní. Buď se ptá na stejnou odpověď (dvě až tři původní
   možnosti a nové), nebo na jinou věc.
 
@@ -76,7 +92,38 @@ stejně jako u ostatních denních her, které odpovědi počítají přímo v t
    Když je nesprávná možnost ve skutečnosti taky správná, patří se značkou `+` do `pravdy.txt`. Pozor u zemí: jakmile má osoba v síti jakoukoli
    zemi (i se značkou `+`), země z dat témat se k ní už nedoplní a musí se napsat výslovně.
 2. `node scripts/build-retezovka-hotove.mjs` soubory přegeneruje. Odehrané dny se nezmění nikdy, budoucí den zůstane, dokud v síti platí,
-   a změní se jen dotčené dny. `MOZNOSTI=1` vybere u budoucích dnů znovu nesprávné možnosti, `ZNOVU=1` naplánuje budoucí dny celé znovu.
+   a změní se jen dotčené dny: možnosti jen u otázky, kde jedna z nich přestala vyhovovat, cesta jen tehdy, když se některá otázka nedá položit. `MOZNOSTI=1` vybere u budoucích dnů znovu nesprávné možnosti, `ZNOVU=1` naplánuje budoucí dny celé znovu.
    Den, kterému po nové pravdě nezbudou jistě nesprávné možnosti, se sám postaví znovu.
 3. `--vypis složka` přidá čitelný výpis na kontrolu očima. Patří mimo repozitář (repozitář je veřejný a výpis prozrazuje budoucí dny).
-4. Řetězy končí 29. 12. 2028 (`LAST`). Prodloužení: posunout `LAST` v `chain-hotove.js` a `DAYS` ve skriptu, spustit skript.
+4. Řetězy končí 31. 12. 2031 (`LAST`), je to 1 828 dnů. Prodloužení: posunout `LAST` v `chain-hotove.js` a poslední měsíc v `sw.js` (`CHAIN_MONTHS`)
+   a spustit skript s `DRZ=<dosavadní poslední den>`. Uložené dny do toho data i cvičné řetězy pak zůstanou beze změny a nové dny s nimi drží
+   stejné rozestupy (dvojice, věci, Záchrany i společné úseky cesty). Takhle vznikly dny od 30. 12. 2028. Než se kalendář prodlouží znovu,
+   je potřeba síť rozšířit: s dnešní sítí začíná být ke konci roku 2031 těsno a plánovač sahá po kratších odstupech.
+
+### Rozšíření sítě na pět let (28. 12. 2026)
+
+Síť prvních dvou let měla 12 485 vazeb a na delší dobu nestačila: úzkým hrdlem byly příroda, věda, umění a mytologie. Přibylo 2 665 vazeb,
+1 474 věcí a 71 druhů otázek (síť má teď 15 150 vazeb a k nim 5 642 hlídacích pravd), ať se řetězy neptají dokola na země, města a století. Většina je v nových souborech:
+
+| Soubor | Co je v něm |
+|---|---|
+| `povolani.txt` | povolání podle pomůcky, u postav a v životopisech slavných jmen |
+| `zvyky.txt` | svátky, zvyky a znamení zvěrokruhu |
+| `vecernicky.txt` | pohádky, večerníčky, předměty a dopravní prostředky postav |
+| `cisla.txt` | čísla (počty strun, hráčů, nohou, čísla v příbězích, na dresech) |
+| `zdravi.txt` | tělo, nemoci, slavná jména s nemocí, rčení o těle |
+| `obloha.txt` | vesmír, souhvězdí a počasí |
+| `smery.txt` | směry v malbě, hudbě a literatuře |
+| `bohove.txt` | mýty, bible a legendy: rodiče, zvířata, předměty a místa |
+| `rostliny.txt`, `zvirata.txt` | květy, plody, hlasy, mláďata, domovy a zvířata slavných jmen |
+| `kuchyne.txt` | druhy jídel, popisy jídel a co k nim patří v kuchyni |
+| `znacky.txt`, `realie.txt` | loga, barvy a hesla značek, zkratky, výrobky měst |
+| `slovicka.txt` | rčení, přirovnání, pozdravy v jiných jazycích, hlášky a věty z knih |
+| `mosty2.txt` | mosty mezi okruhy: kluby, knihy a jména se zvířaty, filmy podle tématu a jídla, jídlo podle zvířete |
+
+### Nezávislá kontrola sítě a dnů (28. 12. 2026)
+
+Tři nezávislá čtení sítě a skripty na prozrazené odpovědi a nadřazené věci daly 286 nálezů: chybná fakta, chybějící hlídací pravdy, jména
+napojená na jinou věc stejného názvu a nejasné znění. Po opravě se proti síti zkontrolovaly všechny uložené dny, cvičné řetězy i Záchrany.
+Novou cestu dostalo 49 dnů (11 z prvních dvou let) a 8 cvičných řetězů, u dalších 197 dnů se vyměnila možnost, jinde jen text nebo Záchrana.
+Ostatní dny zůstaly beze změny.
