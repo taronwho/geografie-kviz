@@ -27,16 +27,16 @@
     const ITEMS = {
         // Jídlo na útok
         losos: maso({ name: 'Losos', price: 8, likes: 'lososa', note: 'Plátek růžového lososa.' }),
-        sardinky: maso({ name: 'Sardinky', price: 7, likes: 'sardinky', note: 'Hrst stříbrných rybek.' }),
+        sardinky: maso({ name: 'Sardinky', price: 7, likes: 'sardinky', note: 'Stříbrné rybky v otevřené plechovce.' }),
         'krabi-klepeto': maso({ name: 'Krabí klepeto', price: 8, likes: 'krabí klepeto', note: 'Tvrdé klepeto a uvnitř jemné maso.' }),
-        'susene-maso': maso({ name: 'Sušené maso', price: 7, likes: 'sušené maso', note: 'Voňavý plátek masa sušeného na vzduchu.' }),
+        'susene-maso': maso({ name: 'Sušené maso', price: 7, likes: 'sušené maso', note: 'Voňavé proužky masa sušeného na vzduchu.' }),
         larvy: maso({ name: 'Larvy', price: 6, likes: 'larvy', note: 'Miska tučných larev. Rodiče jimi krmí ptáčata.' }),
-        kobylky: maso({ name: 'Kobylky', price: 6, likes: 'kobylky', note: 'Hrst zelených kobylek z louky.' }),
+        kobylky: maso({ name: 'Kobylky', price: 6, likes: 'kobylky', note: 'Zelené kobylky z louky na lístku.' }),
         // Jídlo na výdrž
         houby: rostliny({ name: 'Houby', price: 6, likes: 'houby', note: 'Hrst jedlých hub z lesa.' }),
         repa: rostliny({ name: 'Řepa', price: 6, likes: 'řepu', note: 'Sladká řepa rovnou z pole.' }),
         hrozny: rostliny({ name: 'Hrozny', price: 6, likes: 'hrozny', note: 'Trs zralých hroznů.' }),
-        jahody: rostliny({ name: 'Jahody', price: 7, likes: 'jahody', note: 'Miska voňavých jahod.' }),
+        jahody: rostliny({ name: 'Jahody', price: 7, likes: 'jahody', note: 'Košík voňavých jahod.' }),
         'orechovy-kolac': rostliny({ name: 'Ořechový koláč', price: 8, likes: 'ořechový koláč', note: 'Malý koláč plný oříšků.' }),
         'plastev-medu': rostliny({ name: 'Plástev medu', price: 8, likes: 'plástev medu', note: 'Kousek plástve, ze které teče med.' }),
         // Hračky
