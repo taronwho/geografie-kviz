@@ -1409,20 +1409,30 @@
         const data = (await request('POST', 'rpc/mystery_stats', { body: { for_day: cleanDay(day) } })) || {};
         if (data.hidden) return { day: cleanDay(data.day), hidden: true };
         const avg = Number(data.avg_clues);
+        // ranked = server umí pořadí dne (schéma 122), rank = moje místo (0 = neuhodl/a jsem)
         return { day: cleanDay(data.day), hidden: false, players: wholeNumber(data.players, 10000000), solved: wholeNumber(data.solved, 10000000), solved_pct: wholeNumber(data.solved_pct, 100),
-            fastest: clockText(data.fastest), avg_clues: Number.isFinite(avg) && avg > 0 ? Math.round(Math.min(8, avg) * 10) / 10 : null,
+            ranked: 'rank' in data, rank: wholeNumber(data.rank, 10000000), fastest: clockText(data.fastest), avg_clues: Number.isFinite(avg) && avg > 0 ? Math.round(Math.min(8, avg) * 10) / 10 : null,
             me: data.me && typeof data.me === 'object' ? { solved: data.me.solved === true, clues: wholeNumber(data.me.clues, 8), guesses: wholeNumber(data.me.guesses, 3), points: wholeNumber(data.me.points, 10), solved_at: clockText(data.me.solved_at) } : null };
+    });
+    const cleanMysteryRow = (row) => ({
+        rank: wholeNumber(row.rank, 10000000) || 1, id: String(row.id), display_name: String(row.display_name || 'Hráč'), avatar: row.avatar, color: row.color,
+        frame: cleanFrame(row.frame), title_pref: cleanTitlePref(row.title_pref), owl: cleanOwl(row.owl), prestige: cleanPrestigeLevel(row.prestige),
+        solved: row.solved === true, clues: wholeNumber(row.clues, 8), guesses: wholeNumber(row.guesses, 3), points: wholeNumber(row.points, 10), solved_at: clockText(row.solved_at), me: row.me === true
     });
     const mysteryFriends = (day = null) => guardMystery(async () => {
         const data = (await request('POST', 'rpc/mystery_friends', { body: { for_day: cleanDay(day) } })) || {};
         if (data.hidden) return { day: cleanDay(data.day), hidden: true, friends: 0, rank: null, rows: [] };
-        const rows = (Array.isArray(data.rows) ? data.rows : []).map(row => ({
-            rank: wholeNumber(row.rank, 100000) || 1, id: String(row.id), display_name: String(row.display_name || 'Hráč'), avatar: row.avatar, color: row.color,
-            frame: cleanFrame(row.frame), title_pref: cleanTitlePref(row.title_pref), owl: cleanOwl(row.owl), prestige: cleanPrestigeLevel(row.prestige),
-            solved: row.solved === true, clues: wholeNumber(row.clues, 8), guesses: wholeNumber(row.guesses, 3), points: wholeNumber(row.points, 10), solved_at: clockText(row.solved_at), me: row.me === true
-        }));
+        const rows = (Array.isArray(data.rows) ? data.rows : []).map(cleanMysteryRow);
         return { day: cleanDay(data.day), hidden: false, friends: wholeNumber(data.friends, 100000), rank: wholeNumber(data.rank, 100000) || null, rows };
     });
+    // Pořadí dne mezi všemi, kdo uhodli (schéma 122, okno v mystery-poradi.js). Chyba (i chybějící funkce) se jen vyhodí: hru samotnou nevypne
+    const mysteryBoard = async (day = null, top = 10) => {
+        const data = (await request('POST', 'rpc/mystery_board', { body: { for_day: cleanDay(day), top_n: Math.max(1, wholeNumber(top, 100)) } })) || {};
+        if (data.hidden) return { day: cleanDay(data.day), hidden: true };
+        const me = data.me && typeof data.me === 'object' ? data.me : null;
+        return { day: cleanDay(data.day), hidden: false, players: wholeNumber(data.players, 10000000), solved: wholeNumber(data.solved, 10000000), top: (Array.isArray(data.top) ? data.top : []).map(cleanMysteryRow),
+            me: me ? { rank: wholeNumber(me.rank, 10000000) || 1, solved: true, clues: wholeNumber(me.clues, 8), guesses: wholeNumber(me.guesses, 3), points: wholeNumber(me.points, 10), solved_at: clockText(me.solved_at) } : null };
+    };
     // --- Boss týdne (schéma 21, boss.js): odeslání dohraného souboje, společná lišta týdne a společný bonus za skončený týden ---
     // Databáze bez funkcí (404): vrací se null a dál se o ně nežádá (aplikace hraje jen v zařízení, bez společné lišty); jiné chyby se vyhodí
     let bossMissing = false;
@@ -2190,7 +2200,7 @@
         // Kvíz dne (schéma 7)
         dailyQuizState, dailyQuizStart, dailyQuizAnswer, dailyQuizDetails, dailyQuizBoard, dailyQuizFriends, dailyQuizHistory,
         weekendQuizState, weekendQuizStart, weekendQuizAnswer, weekendQuizBoard, weekendQuizFriends,
-        mysteryState, mysteryGuess, mysteryStats, mysteryFriends,
+        mysteryState, mysteryGuess, mysteryStats, mysteryFriends, mysteryBoard,
         // Skupiny (schéma 8)
         myGroups, groupDetail, groupCreate, groupPreview, groupJoin, groupLeave, groupUpdate, groupNewCode, groupRemoveMember, groupDelete, groupSetChallenge,
         // Odměny (schéma 9)

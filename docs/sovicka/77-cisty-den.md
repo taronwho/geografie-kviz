@@ -7,7 +7,7 @@ peříček a balíček karet je jinak: viz Pestré dárky a milníky série ní�
 
 ### Podmínky (cisty-den.js, `CistyDen.status`)
 
-- **Hry dne:** všechny hry, které záložka Dnes počítá do hotových (`dnes-ui.js` `collect`: Soutěž dne i Hry dne, bez tematického
+- **Hry dne:** všechny hry, které záložka Dnes počítá do hotových (`dnes-ui.js` `collect`: Hlavní hry i Další hry, bez tematického
   víkendu, který se nepočítá). Den bez her dne čistý není.
 - **Hnízdo:** řádek Hnízda na Dnes (`nest-ui.js` `home()`) má `care = { done, total }` a `clean`. Splněno je, když tvorové dnes nic
   nepotřebují: péče hotová, nikdo nestůně a žádné vejce se nelíhne. Bez Hnízda, s prázdným hnízdem, s nabídkou vejce, s hlídáním

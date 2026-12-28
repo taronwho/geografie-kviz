@@ -36,7 +36,8 @@
     const boardOf = {
         quiz: (d) => (d && d.me ? { rank: d.me.rank, total: d.total } : null),
         vikend: (d) => (d && d.me ? { rank: d.me.rank, total: d.total } : null),
-        mystery: (d) => (d && !d.hidden && d.players ? { got: d.solved, total: d.players, word: 'uhodlo' } : null),
+        // Tajemná otázka: kdo uhodl, má místo (schéma 122), jinak kolik hráčů uhodlo
+        mystery: (d) => (d && !d.hidden && d.players ? (d.rank ? { rank: d.rank, total: d.players } : { got: d.solved, total: d.players, word: 'uhodlo' }) : null),
         boss: (d) => (d && d.players ? { got: d.defeated, total: d.players, word: 'porazilo' } : null),
         chain: (d) => (d && d.me && d.me.rank ? { rank: d.me.rank, total: d.players } : null),
         mini: (d) => (d && d.me && d.me.rank ? { rank: d.me.rank, total: d.players } : null)

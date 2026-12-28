@@ -247,8 +247,9 @@
     // 119 = Osm vzácných ptáků s pestrými vejci (alkoun, drozd, cetie, emu, tinama, sokol, kulík, vlhovec) v katalogu Hnízda.
     // 120 = Póza karty v dospělosti u vejce a mladého tvora od Mudrlanta.
     // 121 = Mořský koník, mlok skvrnitý, 5 jedovatých a rohatých žab a legendární Yatagarasu (Sluneční vejce, Zlatý kintsugi, domov Sluneční svatyně).
-    // 122 = Nové předměty do Hnízda (jídlo, hračky, péče, výzdoba, Bylinka zapomnění) jdou darovat, prodat a vyměnit.
-    const REQUIRED_SCHEMA = 122;
+    // 122 = Pořadí dne v Tajemné otázce (mystery_board, místo i v mystery_stats).
+    // 123 = Nové předměty do Hnízda (jídlo, hračky, péče, výzdoba, Bylinka zapomnění) jdou darovat, prodat a vyměnit.
+    const REQUIRED_SCHEMA = 123;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)
     const HISTORY_SIZE = 1500;
     const REQUEST_TIMEOUT = 12000;
@@ -3920,7 +3921,7 @@
     const ctaHtml = (label, cls = CTA_SOFT, icon = 'play') => `<span data-cta class="${cls}">${ctaInner(label, icon)}</span>`;
     const ctaDone = (icon = 'circle-check', attrs = 'data-special-done', label = '') => `<span ${attrs} data-cta-done class="flex ${CTA_SLOT} items-center justify-center text-emerald-600 dark:text-emerald-400"><i data-lucide="${icon}" class="h-6 w-6"></i>${label ? `<span class="sr-only">${escapeHtml(label)}</span>` : ''}</span>`;
 
-    // ----- Záložka Dnes: to, co se dá dnes splnit (dnes-ui.js: Soutěž dne, Hry dne, Všechny hry a banner Hnízda) -----
+    // ----- Záložka Dnes: to, co se dá dnes splnit (dnes-ui.js: Hlavní hry, Další hry, Všechny hry a banner Hnízda) -----
     // Popis hry dne pro dnes-ui.js: obrázek (název, nebo funkce cls → HTML), název, krátký stav, celý stav pro čtečku (label), tlačítko,
     // done = dnes už není co hrát (ze stránky zmizí, v okně Všechny hry má fajfku), dot = atribut značky „dnes ještě nehráno“ (zlatá tečka
     // jen s dotShown: nová nápověda Tajemné otázky), extra = obsah navíc pod stavem (lišta životů bosse). Moduly (chain.js,
@@ -3956,7 +3957,7 @@
     const chainHomeTile = () => (chainCtl ? chainCtl.homeTile() : '');
     const bossHomeTile = () => (Boss ? bossTileHtml() : '');
     // Minihry dne (stejné pro všechny, jednou denně, dají se odškrtnout): Řazení dne (sorting.js) a Skládačka dne (puzzle.js).
-    // Na Dnes jsou dlaždice mezi Hrami dne (half = krátký název, short = krátký stav). Bez modulu (nebo jeho API) se minihra neukáže.
+    // Na Dnes jsou dlaždice mezi Dalšími hrami (half = krátký název, short = krátký stav). Bez modulu (nebo jeho API) se minihra neukáže.
     // Obrázek Seřaď to a Řazení dne (sorting.js ART, docs/OBRAZKY.md č. 1305; icons/topics, scripts/topic-icons.py)
     const SORTING_ART = (Sorting && Sorting.ART) || 'serad-to';
     const sortingToday = () => {
@@ -4019,7 +4020,7 @@
         return { id: 'daily-card', key: 'daily', action: 'daily-sheet', art: 'dnes', title: 'Dnešní otázky', text: `${answered}/${TOPICS.length} témat`, done: !left,
             attrs: `data-daily-done="${answered}"`, label: `Dnešní otázky: splněno ${answered} ze ${TOPICS.length} témat. ${left ? 'Vybrat téma' : 'Vše hotové'}` };
     };
-    // Tematický víkend bez běžícího Víkendového kvízu (pátek před 18:00): řádek v Soutěži dne se štítkem 2× XP, do hotových her se nepočítá
+    // Tematický víkend bez běžícího Víkendového kvízu (pátek před 18:00): řádek v Hlavních hrách se štítkem 2× XP, do hotových her se nepočítá
     const weekendThemeTile = () => {
         const weekend = weekendNow();
         if (!weekend || (weekendCtl && weekendCtl.live())) return null;
@@ -4027,12 +4028,12 @@
         return { id: 'weekend-banner', key: 'tema-vikend', action: 'weekend-play', art: 'vikend', title: weekend.title, text: Weekend.rowText(weekend), label, cta: 'Hrát', badge: '2× XP', count: false,
             attrs: `data-topic="${escapeHtml(weekend.topic)}" data-weekend-state="${weekend.state}" title="${escapeHtml(label)}"` };
     };
-    // Soutěž dne ve výchozím pořadí (Půlnoční výzva, je-li dnes, za ostatními) a Hry dne ve výchozím pořadí (dnes-ui.js je řadí
+    // Hlavní hry ve výchozím pořadí (Půlnoční výzva, je-li dnes, za ostatními) a Další hry ve výchozím pořadí (dnes-ui.js je řadí
     // podle oblíbenosti, při shodě rozhoduje toto pořadí: Dnešní otázky první, hned pod Bossem). Nová hra dne = další položka
     // v DNES_HRY: funkce, která vrátí popis hry, nebo null, když dnes není.
     const DNES_SOUTEZ = [() => quizHomeCard(), () => (weekendCtl ? weekendCtl.homeTile() : ''), () => weekendThemeTile(), () => mysteryHomeCard(), () => bossHomeTile(), () => (midnightCtl ? midnightCtl.homeTile() : '')];
     const DNES_HRY = [() => dailyToday(), () => chainHomeTile(), () => sortingToday(), () => vahyToday(), () => puzzleToday(), () => hadejCoToday(), () => hadejKdeToday()];
-    // Další nehraná hra dne (Kvíz dne a Hry dne v jejich pořadí): tlačítko „Dál: Řetězovka“ ve výsledku Kvízu dne a v hotových Dnešních
+    // Další nehraná hra dne (Kvíz dne a Další hry v jejich pořadí): tlačítko „Dál: Řetězovka“ ve výsledku Kvízu dne a v hotových Dnešních
     // otázkách. own = hra, která právě skončila; '' = všechno dohrané
     const nextGameButton = (own, cls) => {
         const tile = Denni ? Denni.nextGame([() => quizHomeCard(), ...DNES_HRY].map(get => get()).filter(Boolean), own) : null;
@@ -14335,8 +14336,14 @@
 
     const mysteryHelpers = () => ({
         avatarHtml, xpLine: (xp) => xpLine(xp, 'text-white/90'), photoFrame,
-        visualFrame: (spec, id) => renderVisualFrame(spec, { id, height: 'h-44' })
+        visualFrame: (spec, id) => renderVisualFrame(spec, { id, height: 'h-44' }),
+        rankBand: (view) => (mysteryRankCtl && MysteryPoradi.available(view.stats) ? MysteryPoradi.bandHtml(view) : '')
     });
+    // Pořadí dne v Tajemné otázce (mystery-poradi.js): okno Všichni / Přátelé z výsledku
+    const MysteryPoradi = window.MudrlantMysteryPoradi;
+    const mysteryRankCtl = Mystery && MysteryPoradi && Social ? MysteryPoradi.createController({
+        social: Social, getView: () => mysteryView, showDialog: (...args) => showDialog(...args), renderIcons, avatarHtml, meRow: () => quizHelpers().meRow
+    }) : null;
     // Jména souvisejících osob pro otázku dne sestavenou bez nich (riddle.names chybí: sestavená nebo zamrzlá na serveru před
     // MudrlantMystery.NAMES_FROM): spočítají se při otevření z dat otázky a tématu a nápovědy je jen ukážou (pořadí ani tipy se nemění).
     // Od SHOWN_NAMES_FROM, tedy i pro rozehraný 24. 11. 2026. Stejně záložní nápovědy z dat (riddle.extra chybí: otázka sestavená před
@@ -18439,6 +18446,7 @@
         ...(nestCtl && nestCtl.actions['nest-gifts'] ? { 'nest-gifts': () => openGifts() } : {}),
         // Pořadí dne v Řazení dne a Skládačce dne (minigame-rank.js)
         ...(minigameRankCtl ? minigameRankCtl.actions : {}),
+        ...(mysteryRankCtl ? mysteryRankCtl.actions : {}),
         'challenge-retry': () => finishChallenge(true),
         'challenge-home': () => challengeHome(),
         'challenge-breakdown': () => { if (challenge && !challenge.tournament) openChallengeBreakdown(challenge, challenge.lastResults || []); },

@@ -2503,12 +2503,14 @@
         else if (!stats.players) body = `<p class="text-[13px] font-semibold text-slate-500 dark:text-slate-400">${past ? 'Ten den nikdo z hráčů nehrál.' : 'Zatím nikdo netipoval. Budeš první!'}</p>`;
         else {
             const line = [`Uhodlo ${stats.solved_pct} % hráčů`, stats.fastest ? `nejrychlejší v ${stats.fastest}` : '', stats.solved && stats.avg_clues ? `průměrně ${withClues(stats.avg_clues)}` : ''].filter(Boolean).join(', ');
+            // Server umí pořadí dne (schéma 122): místo mezi všemi a tlačítko Pořadí, přátelé jsou v okně (mystery-poradi.js)
+            const band = h.rankBand ? h.rankBand({ stats, friends, line, past }) : '';
             const rows = friends && Array.isArray(friends.rows) && friends.rows.length ? `
                 <ol data-mystery-friends class="flex flex-col gap-1">
                     ${friends.rows.map(row => `<li data-mystery-row="${esc(row.id)}" class="flex items-center gap-2 rounded-xl px-1.5 py-1 ${row.me ? 'bg-violet-50 ring-1 ring-violet-300 dark:bg-violet-950/50 dark:ring-violet-700' : ''}"><span class="w-6 shrink-0 text-center text-[12px] font-black text-slate-500 dark:text-slate-400">${row.rank}.</span>${h.avatarHtml ? h.avatarHtml(row, 'h-7 w-7 text-sm', !row.me) : ''}<span data-player-name class="min-w-0 flex-1 wrap-anywhere text-[13px] font-bold text-slate-800 dark:text-slate-100">${esc(row.display_name || 'Hráč')}${row.me ? ' (ty)' : ''}</span><span class="flex shrink-0 flex-col items-end text-right text-[11px] font-bold leading-tight text-slate-600 dark:text-slate-300">${row.solved ? `<span>${esc(pointsWord(row.points))} · ${row.clues}. nápověda</span>${row.solved_at ? `<span data-mystery-time class="font-black text-violet-700 dark:text-violet-300">uhodnuto v ${esc(row.solved_at)}</span>` : ''}` : 'nevyřešeno'}</span></li>`).join('')}
                 </ol>` : friends && friends.friends === 0 ? '<p class="text-[12px] font-semibold text-slate-500 dark:text-slate-400">Přátele si přidáš v profilu hráče.</p>' : '';
             const rank = friends && friends.rank && friends.rows && friends.rows.length > 1 ? `<p data-mystery-friend-rank class="text-[13px] font-black text-violet-800 dark:text-violet-200">Mezi přáteli ${friends.rank}. z ${friends.rows.length}</p>` : '';
-            body = `<p data-mystery-community class="text-[14px] font-bold leading-snug text-slate-800 dark:text-slate-100">${esc(line)}</p>${rank}${rows}`;
+            body = band || `<p data-mystery-community class="text-[14px] font-bold leading-snug text-slate-800 dark:text-slate-100">${esc(line)}</p>${rank}${rows}`;
         }
         return `<section id="mystery-stats" class="flex flex-col gap-2 rounded-2xl bg-white p-3 shadow-sm ring-1 ring-slate-200/70 dark:bg-slate-800/70 dark:ring-slate-700/70"><h2 class="${LABEL}">Jak si vedli ostatní</h2>${body}</section>`;
     };
@@ -2585,7 +2587,7 @@
                 ${results ? statsHtml({ ...view, past: view.past || Boolean(archive) }, h) : ''}
                 <ol class="flex flex-col gap-2" aria-label="Nápovědy">${clues.map(clue => clueHtml(clue, moving, h)).join('')}${locked.map(clue => clueHtml(clue, moving, h)).join('')}</ol>
                 ${playing && !over ? `<p class="px-1 text-[12px] font-semibold leading-snug text-slate-500 dark:text-slate-400">Tajemná otázka z ${esc(formatDay(view.day))}, stejná jako ten den. Nápovědy odkrývá tlačítko Další nápověda. Čím dřív uhodneš, tím víc bodů: s 1. nápovědou ${MAX_POINTS}, s každou další o bod méně a každý špatný tip bod ubere. Archiv dá polovinu XP.</p>` : ''}
-                ${!view.past && !view.finished && !archive ? `<p class="px-1 text-[12px] font-semibold leading-snug text-slate-500 dark:text-slate-400">Stejná tajemná otázka pro všechny. Nápovědy přibývají během dne (${CLUE_HOURS.map(hour => `${hour}:00`).join(', ')}). Čím dřív uhodneš, tím víc bodů: s 1. nápovědou ${MAX_POINTS}, s každou další o bod méně a každý špatný tip bod ubere.</p>` : ''}
+                ${!view.past && !view.finished && !archive ? `<p class="px-1 text-[12px] font-semibold leading-snug text-slate-500 dark:text-slate-400">Stejná tajemná otázka pro všechny. Nápovědy přibývají během dne (${CLUE_HOURS.map(hour => `${hour}:00`).join(', ')}). Čím dřív uhodneš, tím víc bodů: s 1. nápovědou ${MAX_POINTS}, s každou další o bod méně a každý špatný tip bod ubere. V pořadí dne je výš ten, kdo má víc bodů, při shodě ten, kdo uhodl dřív.</p>` : ''}
                 <div class="taj-bar sticky bottom-0 z-10 -mx-4 -mb-6 mt-auto flex flex-col gap-2 bg-slate-50/95 px-4 pb-6 pt-2 backdrop-blur short:-mx-3 short:px-3 dark:bg-slate-900/95">
                     ${bar}
                 </div>

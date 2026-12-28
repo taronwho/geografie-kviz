@@ -20,6 +20,8 @@ const PARTS = {
     'season.js': ['season.js', 'season-vzhled.js'],
     // Medaile pořadí (medaile.js) používá i Řetězovka, Kvíz dne, Víkendový kvíz a skupiny: načte se dřív než všechny
     'minigame-rank.js': ['minigame-rank.js', 'medaile.js'],
+    // Tajemná otázka: pořadí dne (místo ve výsledku a okno Všichni / Přátelé)
+    'mystery.js': ['mystery.js', 'mystery-poradi.js'],
     // Hádej, co jsem: nabídka otázek (co už plyne z odpovědí) se načte před hrou
     'hadej-co.js': ['hadej-co.js', 'hadej-co-nabidka.js', 'hadej-co-druhy.js', 'hadej-co-odhad.js', 'hadej-co-jidlo.js'],
     'hadej-kde.js': ['hadej-kde.js', 'hadej-kde-napovedy.js', 'hadej-kde-mapa.js', 'hadej-kde-oblast.js', 'hadej-kde-psany.js', 'hadej-kde-jmena.js', 'hadej-kde-opravy.js'],

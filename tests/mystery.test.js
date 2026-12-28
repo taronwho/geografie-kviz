@@ -243,14 +243,14 @@ test('napojení: modul v index.html, service workeru, nasazení a Tailwindu; sch
     assert.match(read('tailwind.config.js'), /'\.\/mystery\.js'/);
     const sql = read('supabase/schema.sql');
     assert.match(sql, /create table if not exists public\.mystery_results/);
-    assert.match(sql, /grant execute on function public\.mystery_state\(\), public\.mystery_guess\(date, integer, boolean, integer\), public\.mystery_stats\(date\), public\.mystery_friends\(date\) to authenticated/);
+    assert.match(sql, /grant execute on function public\.mystery_state\(\), public\.mystery_guess\(date, integer, boolean, integer\), public\.mystery_stats\(date\), public\.mystery_friends\(date\),\s+public\.mystery_board\(date, integer\) to authenticated/);
     assert.match(sql, /array\[0, 7, 9, 11, 13, 15, 17, 20\]/, 'stejné hodiny nápověd jako mystery.js');
     assert.ok(Number(/language sql immutable as \$\$ select (\d+) \$\$/.exec(sql)[1]) >= 20 && /language sql immutable as \$\$ select (\d+) \$\$/.exec(sql)[1] === /const REQUIRED_SCHEMA = (\d+);/.exec(read('app.js'))[1], 'schéma aspoň 20 a stejná verze v app.js');
     assert.deepEqual(core.BADGE_GROUPS.find(group => group.id === 'detektiv').badges.map(badge => [badge.id, badge.goal]), [['detektiv', 1], ['detektiv-7', 7], ['detektiv-30', 30], ['detektiv-100', 100], ['detektiv-365', 365]]);
     assert.equal(core.EMPTY_COUNTERS.mysterySolved, 0);
     const Tips = require('../tips.js');
     assert.equal(Tips.BY_ID.get('tajemna').action.kind, 'mystery');
-    // Řádek v Soutěži dne na záložce Dnes (dnes-ui.js; za Kvízem dne a víkendem, před Bossem týdne); včerejší odpověď je zvlášť
+    // Řádek v Hlavních hrách na záložce Dnes (dnes-ui.js; za Kvízem dne a víkendem, před Bossem týdne); včerejší odpověď je zvlášť
     // mezi čekajícími odměnami (čip Záhada)
     assert.match(read('app.js'), /const DNES_SOUTEZ = \[\(\) => quizHomeCard\(\), (?:\(\) => [^\]]*?weekend[^\]]*?, )*\(\) => mysteryHomeCard\(\), \(\) => bossHomeTile\(\)(?:, \(\) => \(midnightCtl \? midnightCtl\.homeTile\(\) : ''\))?\];/);
     assert.match(read('app.js'), /const reveal = Mystery \? mysteryRevealView\(\) : null;/);
