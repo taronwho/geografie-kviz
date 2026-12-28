@@ -44,7 +44,8 @@ Tvar jednoho dne: `{ "year", "title", "text", "url", "page", "category" }`. Zdro
 - **Text:** 3 až 4 věty, 220 až 430 znaků, titulek do 55 znaků bez tečky. První věta řekne, co se stalo a kdy (rok musí být v textu). Čtenář
   všemu rozumí napoprvé. Bez středníku, tří teček, dlouhé pomlčky a „Věděli jste, že“.
 - **Nic, co platí jen letos:** žádné „před 100 lety“, „letos“, „dodnes nepřekonaný“, „nejnovější“. Rekord nebo počet jen s rokem, ke kterému platí.
-- **Kategorie:** sedm, každá v měsíci 3× až 7×, nejvýš dvakrát za sebou. Během roku se neopakuje titulek ani článek.
+- **Kategorie:** sedm, každá v měsíci 3× až 7×, nejvýš dvakrát za sebou. Během roku se neopakuje titulek ani událost.
+  Dvě různé události ze stejného článku kontrola jen ohlásí (POZOR).
 - **Ověření:** den, měsíc, rok, každé číslo a jméno ve dvou nezávislých zdrojích, aspoň jeden mimo Wikipedii. Co se nepotvrdí, do textu
   nesmí. `url` je existující článek české Wikipedie, `page` jeho přesný název.
 

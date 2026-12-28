@@ -80,7 +80,10 @@ test('pravidla poznají chybu', () => {
     assert.match(Pravidla.checkSources('11-04', { sources: [source('https://cs.wikipedia.org/wiki/X')] }).join(), /dva zdroje/);
     assert.match(Pravidla.checkSources('11-04', { sources: [source('https://cs.wikipedia.org/wiki/X'), source('https://en.wikipedia.org/wiki/X')] }).join(), /mimo Wikipedii/);
     assert.match(Pravidla.checkSources('11-04', { sources: [source('https://cs.wikipedia.org/wiki/X'), { url: 'https://www.britannica.com/x', says: '' }] }).join(), /bez obsahu/);
-    assert.equal(Pravidla.checkRepeats({ '01': { '01': good, '02': { ...good, title: 'Jiný', text: 'Jiný' } } }).length, 1, 'stejný článek dvakrát');
+    const repeats = (change) => Pravidla.checkRepeats({ '01': { '01': good }, '02': { '01': { ...good, title: 'Jiný', text: 'Jiný', ...change } } });
+    assert.equal(repeats({}).errors.length, 1, 'tatáž událost dvakrát');
+    assert.equal(repeats({ title: good.title, page: 'Jiný' }).errors.length, 1, 'stejný titulek');
+    assert.deepEqual([repeats({ year: 1923 }).errors.length, repeats({ year: 1923 }).notes.length], [0, 1], 'jiná událost ze stejného článku je jen upozornění');
 });
 
 test('všech 366 dnů má text', () => {
@@ -100,8 +103,8 @@ for (const mm of Pravidla.MONTHS) {
     });
 }
 
-test('během roku se neopakuje titulek, text ani článek', () => {
-    assert.deepEqual(Pravidla.checkRepeats(months), []);
+test('během roku se neopakuje titulek, text ani událost', () => {
+    assert.deepEqual(Pravidla.checkRepeats(months).errors, []);
 });
 
 test('nasazení: všech dvanáct měsíců je v mezipaměti pro hraní bez internetu, zdroje zůstávají v repozitáři', () => {

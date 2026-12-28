@@ -78,18 +78,24 @@ const checkMonth = (mm, data, sources) => {
     if (!missing.length) for (const [name, count] of Object.entries(counts)) if (count < 3 || count > 7) errors.push(`${mm} kategorie ${name}: ${count}× (3 až 7)`);
     return { missing, errors, counts };
 };
-// Opakování napříč celým rokem: months = { '01': data, … }
+// Opakování napříč celým rokem: months = { '01': data, … }. Chyba je stejný titulek, text nebo stejný článek se stejným rokem (tatáž událost
+// podruhé). Stejný článek s jiným rokem je jiná událost (Karel IV. se narodil i zemřel), to je jen upozornění (notes)
 const checkRepeats = (months) => {
     const errors = [];
-    for (const [field, name] of [['title', 'titulek'], ['text', 'text'], ['page', 'článek']]) {
+    const notes = [];
+    const look = (keyOf, name, list) => {
         const seen = new Map();
         for (const [mm, data] of Object.entries(months)) for (const [day, fact] of Object.entries(data)) {
-            const key = String(fact[field] || '').toLocaleLowerCase('cs');
-            if (seen.has(key)) errors.push(`${mm}-${day} stejný ${name} jako ${seen.get(key)}: ${String(fact[field]).slice(0, 60)}`);
+            const key = String(keyOf(fact)).toLocaleLowerCase('cs');
+            if (seen.has(key)) list.push(`${mm}-${day} stejný ${name} jako ${seen.get(key)}: ${fact.page} (${fact.title})`);
             else seen.set(key, `${mm}-${day}`);
         }
-    }
-    return errors;
+    };
+    look(fact => fact.title, 'titulek', errors);
+    look(fact => fact.text, 'text', errors);
+    look(fact => `${fact.page} ${fact.year}`, 'článek a rok', errors);
+    look(fact => fact.page, 'článek', notes);
+    return { errors, notes: notes.filter(note => !errors.some(error => error.startsWith(note.slice(0, 5)))) };
 };
 const readJson = (file) => (fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {});
 const load = () => ({
@@ -122,7 +128,9 @@ if (require.main === module) {
     const { months, sources } = load();
     const missing = [];
     for (const mm of MONTHS) { const found = checkMonth(mm, months[mm], sources[mm]); missing.push(...found.missing); if (!mode) report(found.errors); }
-    report(checkRepeats(months));
+    const repeats = checkRepeats(months);
+    report(repeats.errors);
+    for (const note of repeats.notes) console.log(`POZOR ${note}`);
     if (missing.length) console.log(`Ve hře chybí ${missing.length} dnů: ${missing.join(' ')}`);
     console.log(bad ? `chyb: ${bad}` : missing.length ? 'co je, je v pořádku' : 'všech 366 dnů je v pořádku');
     process.exitCode = bad || missing.length ? 1 : 0;
