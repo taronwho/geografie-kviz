@@ -11506,7 +11506,7 @@
     };
     // Okno Odznaky (odznaky-ui.js): přehled, skupiny a řada odznaků se všemi stupni
     const badgesWindow = window.MudrlantOdznakyUi ? window.MudrlantOdznakyUi.create({
-        BADGE_GROUPS, BADGES, BADGE_BY_ID, escapeHtml, medalHtml, goalBar, uiArt, badgeReward, showDialog: (...args) => showDialog(...args),
+        BADGE_GROUPS, BADGES, BADGE_BY_ID, escapeHtml, medalHtml, badgeArtOf, goalBar, uiArt, badgeReward, showDialog: (...args) => showDialog(...args),
         applyProgress: (root) => applyProgress(root), stickyBack: () => STICKY_BACK(),
         data: () => { const progress = loadProgress(); return { have: progress.badges, c: normalizeCounters(progress.counters), x: badgeContext(progress) }; },
         compact: () => { const have = loadProgress().badges; return compactBadges(BADGES.filter(badge => have[badge.id]).map(badge => badge.id)); },

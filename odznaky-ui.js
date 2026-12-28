@@ -10,6 +10,8 @@
     const TITLE = 'Odznaky';
     // Kovy medailí od nejcennějšího a jejich jména
     const TONES = [['diamond', 'diamantové'], ['brand', 'rubínové'], ['gold', 'zlaté'], ['silver', 'stříbrné'], ['bronze', 'bronzové']];
+    // „1 zlatý, 3 zlaté, 16 zlatých“
+    const toneCount = (name, count) => `${count} ${count === 1 ? name.replace(/é$/, 'ý') : count < 5 ? name : name.replace(/é$/, 'ých')}`;
     const rank = (tone) => TONES.findIndex(([id]) => id === tone);
     // Skupiny okna: každá řada odznaků (BADGE_GROUPS) patří právě do jedné; neznámá (nová) řada spadne do první
     const SECTIONS = [
@@ -23,7 +25,7 @@
     const sectionOf = (groupId) => SECTIONS.find(section => section.groups.includes(groupId) || (section.starts || []).some(start => groupId.startsWith(start))) || SECTIONS[0];
 
     const create = (ctx) => {
-        const { BADGE_GROUPS, BADGES, BADGE_BY_ID, escapeHtml, showDialog, applyProgress, medalHtml, goalBar, uiArt, badgeReward } = ctx;
+        const { BADGE_GROUPS, BADGES, BADGE_BY_ID, escapeHtml, showDialog, applyProgress, medalHtml, badgeArtOf, goalBar, uiArt, badgeReward } = ctx;
         // Pohled okna: section a group (null = přehled), selected = odznak s podrobnostmi
         let view = { section: null, group: null, selected: null };
         const shortTitle = (group) => group.title.replace(/^Boss týdne: |^Album: /, '');
@@ -48,15 +50,20 @@
 
         const overviewHtml = (data) => {
             const states = BADGE_GROUPS.map(group => stateOf(group, data));
-            const best = states.filter(row => row.top).map(row => row.top).sort((a, b) => rank(a.tone) - rank(b.tone)).slice(0, 5);
+            // Nejcennější nahoře, pokud možno každý s jiným obrázkem (řady Alba mají všechny stejný)
+            const byRank = states.filter(row => row.top).map(row => row.top).sort((a, b) => rank(a.tone) - rank(b.tone));
+            const artOf = (badge) => badgeArtOf(badge.group) || badge.group;
+            const fresh = byRank.filter((badge, index) => byRank.findIndex(one => artOf(one) === artOf(badge)) === index);
+            const best = [...fresh, ...byRank.filter(badge => !fresh.includes(badge))].slice(0, 5).sort((a, b) => rank(a.tone) - rank(b.tone));
             const total = BADGES.filter(badge => data.have[badge.id]).length;
-            const metals = TONES.map(([tone, name]) => ({ tone, name, count: BADGES.filter(badge => badge.tone === tone && data.have[badge.id]).length }));
-            const near = states.filter(row => row.next).sort((a, b) => b.ratio - a.ratio).slice(0, 3);
+            const metals = TONES.map(([tone, name]) => ({ tone, name, count: BADGES.filter(badge => badge.tone === tone && data.have[badge.id]).length })).filter(metal => metal.count);
+            // Co je splněné a na připsání teprve čeká, mezi cíle nepatří
+            const near = states.filter(row => row.next && row.ratio < 1).sort((a, b) => b.ratio - a.ratio).slice(0, 3);
             return `
                 <section class="odz-sin" aria-label="Nejcennější odznaky">
                     ${best.length ? `<ul class="flex items-end justify-center gap-1">${best.map((badge, index) => `<li class="${index === 0 ? 'order-3' : index === 1 ? 'order-2' : index === 2 ? 'order-4' : index === 3 ? 'order-1' : 'order-5'}"><button type="button" data-badge-group="${badge.group}" data-badge-pick="${badge.id}" aria-label="${escapeHtml(`${badge.title}: ${badge.text}`)}" class="block rounded-full active:scale-95">${medalHtml(badge, true, index === 0 ? 'h-[4.75rem] w-[4.75rem] short:h-16 short:w-16' : index < 3 ? 'h-14 w-14 short:h-12 short:w-12' : 'h-11 w-11 short:h-10 short:w-10', 'h-6 w-6')}</button></li>`).join('')}</ul>` : '<p class="py-3 text-center text-[13px] font-semibold text-cream">Tady budou tvoje nejcennější medaile. První je hned za jednu správnou odpověď.</p>'}
                     <p class="mt-1.5 text-center text-[13px] font-black text-cream" data-badge-total>${total} z ${BADGES.length} odznaků</p>
-                    <ul class="mt-1 flex items-center justify-center gap-2.5" aria-label="Počty podle kovu">${metals.map(metal => `<li class="flex items-center gap-1 text-[12px] font-black tabular-nums text-cream" aria-label="${metal.name}: ${metal.count}"><span class="medaile-kov medaile-kov-${metal.tone} h-5 w-5" aria-hidden="true"></span>${metal.count}</li>`).join('')}</ul>
+                    <ul class="mt-1 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-0.5" aria-label="Počty podle kovu">${metals.map(metal => `<li class="flex items-center gap-1 whitespace-nowrap text-[12px] font-bold tabular-nums text-cream"><span class="medaile-kov medaile-kov-${metal.tone} h-4 w-4" aria-hidden="true"></span>${toneCount(metal.name, metal.count)}</li>`).join('')}</ul>
                 </section>
                 ${near.length ? `<section aria-label="Na dosah" class="flex flex-col gap-1.5"><h3 class="text-[12px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">Na dosah</h3><ul class="flex flex-col gap-1.5" data-badge-near>${near.map(goalRow).join('')}</ul></section>` : ''}
                 <ul class="grid grid-cols-3 gap-2 short:gap-1.5" aria-label="Všechny odznaky podle druhu">${SECTIONS.map(section => {
@@ -143,5 +150,5 @@
         };
         return { open };
     };
-    return { create, SECTIONS, sectionOf, TONES };
+    return { create, SECTIONS, sectionOf, toneCount, TONES };
 });

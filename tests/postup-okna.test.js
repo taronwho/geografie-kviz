@@ -26,6 +26,11 @@ test('okno Odznaky: každá řada odznaků patří právě do jedné skupiny a �
     assert.equal(Odznaky.SECTIONS.length, 6);
 });
 
+test('počty medailí podle kovu mají správný tvar slova', () => {
+    assert.deepEqual([1, 3, 5, 16].map(n => Odznaky.toneCount('zlaté', n)), ['1 zlatý', '3 zlaté', '5 zlatých', '16 zlatých']);
+    for (const [, name] of Odznaky.TONES) assert.match(name, /é$/);
+});
+
 test('kovy medailí: každý odznak má kov s obrázkem a pravidlem v CSS', () => {
     const css = read('src/input.css');
     const tones = new Set(Core.BADGES.map(badge => badge.tone));

@@ -7,7 +7,7 @@ Přání uživatele 28. 12. 2026: zlaté střípky, odznaky a vitrína mají bý
 - Kovy od nejcennějšího: diamant, rubín (`brand`), zlato, stříbro, bronz. Nezískaný odznak má šedý kov, zašedlý symbol a zámek.
 
 ### 161.2 Okno Odznaky (`odznaky-ui.js`)
-- **Přehled:** pět nejcennějších medailí, počet získaných ze všech, počty podle kovu, tři odznaky na dosah (na nízkém displeji dva) a šest skupin: Otázky, Témata, Každý den, Soupeři, Bossové, Album.
+- **Přehled:** pět nejcennějších medailí (pokud možno každá s jiným obrázkem), počet získaných ze všech, počty podle kovu (kov bez medaile se neukazuje), tři odznaky na dosah (na nízkém displeji dva, splněné mezi ně nepatří) a šest skupin: Otázky, Témata, Každý den, Soupeři, Bossové, Album.
 - **Skupina:** karta každé řady s nejvyšší získanou medailí, tečkami stupňů a postupem k dalšímu stupni.
 - **Řada:** velká medaile s podmínkou, odměnou a postupem, pod ní všechny stupně. Získaný nejvyšší stupeň má tlačítko Vystavit.
 - Zařazení řad do skupin je v `SECTIONS`. Nová řada odznaků se tam musí připsat (hlídá `tests/postup-okna.test.js`).
