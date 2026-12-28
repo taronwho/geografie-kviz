@@ -112,7 +112,7 @@ test('výzva s otázkou na mapě: oba hráči ji mají stejnou, body projdou, ro
         await context.addInitScript(({ auth }) => {
             if (sessionStorage.getItem('seeded')) return;
             sessionStorage.setItem('seeded', '1');
-            const values = { 'mudrlant.tutorial': JSON.stringify({ how: 'done' }), 'mudrlant.tips': JSON.stringify({ off: true }), 'mudrlant.variant': 'typed', 'mudrlant.account': JSON.stringify('host'), 'mudrlant.auth': auth };
+            const values = { 'mudrlant.tutorial': JSON.stringify({ how: 'done' }), 'mudrlant.tips': JSON.stringify({ off: true }), 'mudrlant.account': JSON.stringify('host'), 'mudrlant.auth': auth };
             Object.entries(values).forEach(([key, value]) => localStorage.setItem(key, value));
         }, { auth: JSON.stringify({ access_token: token, refresh_token: 'r', expires_at: 4102444800, user: { id: USERS[token].id, email: 'x@example.com', name: USERS[token].name } }) });
         await context.route(`${ORIGIN}/**`, route => route.fulfill(serveFile(new URL(route.request().url()).pathname)));

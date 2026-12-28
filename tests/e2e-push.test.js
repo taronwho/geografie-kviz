@@ -139,7 +139,7 @@ const setup = async (browser, { key = VAPID, permission = 'default', answer = 'g
         if (sessionStorage.getItem('test-storage-set')) return;
         sessionStorage.setItem('test-storage-set', '1');
         Object.entries(entries).forEach(([name, value]) => (name.startsWith('session:') ? sessionStorage.setItem(name.slice(8), value) : localStorage.setItem(name, value)));
-    }, { 'mudrlant.tutorial': JSON.stringify({ how: 'done' }), 'mudrlant.variant': 'choices', 'mudrlant.account': JSON.stringify('host'), 'mudrlant.tips': JSON.stringify({ off: true }), ...login, ...storage });
+    }, { 'mudrlant.tutorial': JSON.stringify({ how: 'done' }), 'mudrlant.account': JSON.stringify('host'), 'mudrlant.tips': JSON.stringify({ off: true }), ...login, ...storage });
     await context.addInitScript(pushStub, { permission, answer, realNotification, delay, subscribeError, readyNever, noPush });
     const tab = await context.newPage();
     const log = { errors: [], csp: [] };

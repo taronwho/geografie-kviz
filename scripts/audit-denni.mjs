@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Audit stejnosti denních módů: node scripts/audit-denni.mjs [--day=2026-11-17] [--modes=quiz,daily,chain,boss,mystery] [--out=soubor.json] [--quick]
 // Skutečná aplikace a data v prohlížeči (Playwright) a několik hráčů téhož dne, kteří se liší vším, co se lišit smí: nastavení (známost,
-// témata, kategorie, varianta psaní), úroveň a XP, historie otázek a chyb, časové pásmo telefonu (Praha, UTC půl hodiny po pražské
+// témata, kategorie), úroveň a XP, historie otázek a chyb, časové pásmo telefonu (Praha, UTC půl hodiny po pražské
 // půlnoci, New York), dostupnost Wikipedie, přihlášení a verze dat (nasazení během dne: jiné položky a fotky). Pro každý mód se zapíše,
 // co hráč dostal (položky a možnosti otázek, řetěz, tajemná položka, otázky bosse), a porovná se s prvním hráčem.
 // Server (Supabase) je falešný v paměti a umí zamrzlé otázky jako schéma 33 (question_snapshot_claim, question_snapshots_get,
@@ -112,16 +112,16 @@ const login = (token, id) => ({ 'mudrlant.auth': JSON.stringify({ access_token: 
 const settings = (tier, topics, extra = {}) => ({ 'mudrlant.settings': JSON.stringify({ tier, topics, ...extra }) });
 const PLAYERS = [
     { id: 'A', label: 'přihlášený, Praha, poledne, Základní, Wikipedie ano, data v1 (hraje první)', tz: 'Europe/Prague', now: noon(), wiki: true, data: 'v1', server: 'new',
-        storage: { ...login('tok-a', 'u-a'), ...settings('known', ['zemepis', 'historie']), 'mudrlant.variant': 'choices' } },
-    { id: 'B', label: 'host, UTC 23:30 (Praha 0:30), Expert, psaní, vysoká úroveň, historie, bez Wikipedie, data v1', tz: 'UTC', now: halfPastMidnightUtc(), wiki: false, data: 'v1', server: 'new',
-        storage: { ...settings('expert', ['biologie', 'film', 'sport']), 'mudrlant.variant': 'typed', 'mudrlant.progress': JSON.stringify({ xp: 250000, badges: {}, counters: {} }),
+        storage: { ...login('tok-a', 'u-a'), ...settings('known', ['zemepis', 'historie']) } },
+    { id: 'B', label: 'host, UTC 23:30 (Praha 0:30), Expert, vysoká úroveň, historie, bez Wikipedie, data v1', tz: 'UTC', now: halfPastMidnightUtc(), wiki: false, data: 'v1', server: 'new',
+        storage: { ...settings('expert', ['biologie', 'film', 'sport']), 'mudrlant.progress': JSON.stringify({ xp: 250000, badges: {}, counters: {} }),
             'mudrlant.history': JSON.stringify(Array.from({ length: 200 }, (_, i) => `Q${i + 1}`)), 'mudrlant.mistakes': JSON.stringify(['zemepis:Q213', 'historie:Q42']) } },
     { id: 'C', label: 'přihlášený, New York, večer, data v2 (nasazení během dne), Wikipedie ano', tz: 'America/New_York', now: noon(1, 18), wiki: true, data: 'v2', server: 'new',
-        storage: { ...login('tok-c', 'u-c'), ...settings('all', ['chemie']), 'mudrlant.variant': 'choices' } },
+        storage: { ...login('tok-c', 'u-c'), ...settings('all', ['chemie']) } },
     { id: 'D', label: 'host, Praha, stará databáze (bez zamrzlých otázek), data v1, bez Wikipedie, Mudrlant', tz: 'Europe/Prague', now: noon(1, 9), wiki: false, data: 'v1', server: 'old',
-        storage: { ...settings('all', ['vlajky', 'geologie']), 'mudrlant.variant': 'typed' } },
+        storage: { ...settings('all', ['vlajky', 'geologie']) } },
     { id: 'E', label: 'host, Praha, stará databáze, data v2 (nasazení během dne)', tz: 'Europe/Prague', now: noon(1, 20), wiki: true, data: 'v2', server: 'old', mayDiffer: true,
-        storage: { ...settings('known', ['zemepis']), 'mudrlant.variant': 'choices' } }
+        storage: { ...settings('known', ['zemepis']) } }
 ];
 
 const BASE = { 'mudrlant.tutorial': JSON.stringify({ how: 'done' }), 'mudrlant.tips': JSON.stringify({ off: true }), 'mudrlant.account': JSON.stringify('host'), 'mudrlant.quizSkipIntro': '1', 'mudrlant.chain': JSON.stringify({ intro: true }) };
