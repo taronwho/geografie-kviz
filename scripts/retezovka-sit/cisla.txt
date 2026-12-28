@@ -44,7 +44,7 @@
 ## cislopribeh
 2 = *Zajíci v klobouku z večerníčku o Bobovi
 3 = *Prasátka, která si staví domky; *Přání od zlaté rybky; *Sudičky u kolébky; *Hlavy bájného psa Kerbera; *Mušketýři v názvu slavného románu
-4 = *Domácí mazlíčci ze Třeskoprsk; Zpívající zvířata z Brém
+4 = *Zvířecí kamarádi z Třeskoprsk; Zpívající zvířata z Brém
 5 = *Členové klubu Rychlé šípy
 6 = *Kamarádi ze seriálu Přátelé; Manželky krále Jindřicha VIII.
 7 = *Trpaslíci u Sněhurky; *Kůzlátka, na která si brousí zuby vlk; *Smrtelné hříchy; Roky neštěstí za rozbité zrcadlo; *Díly příběhů o Harrym Potterovi; *Kopce, na kterých stojí Řím
@@ -57,7 +57,7 @@
 33 = Věk Krista při ukřižování
 40 = *Loupežníci u Ali Baby; *Dny a noci deště při potopě světa
 42 = Odpověď na základní otázku života ve Stopařově průvodci
-80 = *Dny na cestu kolem světa pro Phillease Fogga
+80 = *Dny na cestu kolem světa pro Philease Fogga
 100 = *Roky spánku Šípkové Růženky
 101 = *Kreslení dalmatini
 221 = Číslo domu Sherlocka Holmese v Baker Street
@@ -74,6 +74,6 @@
 2 = *Pštros dvouprstý; *Kur domácí; *Tučňák císařský; *Čáp bílý; *Holub domácí
 4 = *Žirafa; *Slon africký; *Kráva; *Kapybara; *Ježek západní; *Skokan hnědý
 6 = *Včela medonosná; *Mravenec lesní; *Roháč obecný; *Slunéčko sedmitečné; *Motýl; Kudlanka nábožná; *Komár pisklavý; Lýkožrout smrkový
-8 = *Křižák obecný; *Chobotnice pobřežní; *Štír; Klíště obecné; Sklípkan největší; Sekáč
+8 = *Křižák obecný; *Chobotnice pobřežní; *Štír@zvire; Klíště obecné; Sklípkan největší; Sekáč
 10 = Rak říční; Humr evropský; !Sépie obecná; Krab palmový
 14 = !Stínka obecná

@@ -189,7 +189,7 @@ Točník = +S čerty nejsou žerty
 Loděnice = *Ostře sledované vlaky
 Kravsko = +Pane, vy jste vdova!
 ## dilozeme
-Francie = *Amélie z Montmartru; *Fantomas@film; *Četník ze Saint-Tropez; *Nedotknutelní; Muž z Acapulca; Profesionál; Křidýlko nebo stehýnko; Velký flám; U konce s dechem; Asterix a Obelix: Mise Kleopatra; +Leon; +Pátý element; +Cyrano z Bergeracu; +Transportér; +Pianista; +Poslední tango v Paříži; +Borsalino; +Život je krásný; +Poslední císař; +Šmoulové; +Tintin; +Sladký život; +La strada
+Francie = *Amélie z Montmartru; *Fantomas@film; *Četník ze Saint-Tropez; *Nedotknutelní; Muž z Acapulca; Profesionál; Křidýlko nebo stehýnko; Velký flám; U konce s dechem; Asterix a Obelix: Mise Kleopatra; +Leon; +Pátý element; +Cyrano z Bergeracu; +Kurýr; +Pianista; +Poslední tango v Paříži; +Borsalino; +Život je krásný; +Poslední císař; +Šmoulové; +Tintin; +Sladký život; +La strada
 Japonsko = Sedm samurajů; Cesta do fantazie; *Můj soused Totoro; +Pokémon; +Včelka Mája; +Hello Kitty; +Heidi
 Itálie = +Fantomas@film; +Četník ze Saint-Tropez; +Muž z Acapulca; +Asterix a Obelix: Mise Kleopatra; +Pád Třetí říše; *Život je krásný; La strada; Sladký život; *Tenkrát na Západě; +Hodný, zlý a ošklivý; +Pro hrst dolarů; +Poslední císař; +Borsalino; +Amélie z Montmartru; +Poslední tango v Paříži; +Pianista
 Německo = Metropolis; Pád Třetí říše; +Nekonečný příběh; +Včelka Mája; +Tři oříšky pro Popelku; +Pianista; +Vinnetou; +Jméno růže; +Anděl na horách; +Amélie z Montmartru; +Hanební pancharti; +Asterix a Obelix: Mise Kleopatra; +V hlavě

@@ -12,8 +12,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
-import { buildNet, TYPES, norm, leaks, leakNames, sameRoot, twinNames } from './retezovka-sit.mjs';
-import { createPlanner, personDomain, base, LIMITS, pairKey, pieces, TURN_REST } from './retezovka-plan.mjs';
+import { buildNet, TYPES, norm, leaks, leakNames, betrays, sameRoot, twinNames } from './retezovka-sit.mjs';
+import { createPlanner, personDomain, base, LIMITS, pairKey, pieces, TURN_REST, TIME_KINDS } from './retezovka-plan.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
@@ -41,8 +41,9 @@ const FAR = new Set(['jidlozeme', 'tanec', 'zvirezeme', 'rostlinazeme', 'symbolz
 // Města, se kterými je spojený skoro každý: nikdy nejsou nesprávnou možností u osobností a nikdy z nich nevede otázka na osobnost
 const HUB_CITIES = new Set(['Praha', 'Brno', 'Paříž', 'Londýn', 'New York', 'Vídeň', 'Berlín', 'Řím', 'Los Angeles', 'Mnichov', 'Milán', 'Moskva', 'Petrohrad']);
 const CITY_TYPES = new Set(['osobamesto', 'hudebnikmesto', 'mistoudalosti', 'slavnyhrad']);
-// Suroviny, které jsou skoro ve všem, a skupiny zvířat, které se překrývají
-const NESTED = [['Savci', 'Šelmy', 'Hlodavci']];
+// Otázky, u kterých jméno odpovědi prozradí jeho obor (nápověda „Malíř z Delftu“): aspoň SAME_FIELD nesprávných možností má být ze stejného oboru
+const FIELD_TYPES = new Set(['napoveda', 'vyrok', 'prezdivka']);
+const SAME_FIELD = 2;
 // Otázky z dějin, u kterých smí být mezi nesprávnými možnostmi i tragédie
 const SERIOUS = new Set(['rok', 'stoletiudalosti', 'mistoudalosti', 'osobaudalost', 'filmudalost', 'prezident', 'panovnikzeme', 'stoleti']);
 
@@ -100,8 +101,26 @@ export const createBuilder = (net) => {
         if (sad(x) === 'příběh') return domain === 'film' || domain === 'literatura';
         return SERIOUS.has(edge.type) || (edge.type === 'mesic' && to.kind === 'udalost') || (edge.type === 'napoveda' && (edge.a.kind === 'udalost' || (edge.a.kind === 'osoba' && domain === 'historie')));
     };
+    // Obecná věc a věc, která pod ni patří (víno a chianti, pes a bernardýn), nejsou nikdy spolu mezi možnostmi, a dvojice, u které si nejsme jistí,
+    // není nikdy v jedné otázce (tvary.txt, oddíly „nadrazene“ a „nenabizet“)
+    const pairsOf = (section) => {
+        const pairs = new Set();
+        for (const [one, others] of Object.entries(net.forms[section] || {})) for (const other of others.split(';')) { pairs.add(`${one}|${other.trim()}`); pairs.add(`${other.trim()}|${one}`); }
+        return (a, b) => pairs.has(`${a.key}|${b.key}`);
+    };
+    const nested = pairsOf('nadrazene');
+    const unsure = pairsOf('nenabizet');
+    const crowded = (options) => options.some((x, i) => options.some((y, k) => k > i && nested(x, y)));
+    // Dvě osobnosti ze stejného oboru (král a král, malíř a malířka)
+    const sameField = (a, b) => {
+        const [first, second] = [a.fields || new Set(), b.fields || new Set()];
+        return first.size && second.size ? [...first].some(field => second.has(field)) : personDomain(a) === personDomain(b);
+    };
+    const byField = (edge, to) => FIELD_TYPES.has(edge.type) && to.kind === 'osoba';
+    // Kolik nesprávných možností ze stejného oboru otázka potřebuje (méně jen tam, kde jich víc není)
+    const fieldNeed = (edge, to, pool) => (byField(edge, to) ? Math.min(SAME_FIELD, pool.filter(x => sameField(x, to)).length) : 0);
     // Je X u otázky z „from“ na „to“ určitě špatně?
-    const wrong = (edge, from, to, x) => {
+    const wrong = (edge, from, to, x, { margin = NEAR_YEARS } = {}) => {
         if (x === from || x === to || x.kind !== to.kind || linked(from, x) || inData(from, x) || inData(x, from)) return false;
         if (x.kind === 'zeme') {
             if ([...nations(from)].some(country => kin(country, x.key)) || kin(to.key, x.key)) return false;
@@ -121,17 +140,18 @@ export const createBuilder = (net) => {
         }
         if (edge.type === 'obor') { const person = x.kind === 'osoba' ? x : from; const field = x.kind === 'obor' ? x : from; if ([...(person.fields || ['?'])].some(own => near(own, field.key)) || !(person.fields || new Set()).size) return false; if (x.kind === 'obor' && near(to.key, x.key)) return false; }
         if (edge.type === 'stoleti' && x.kind === 'osoba') { const c = parseInt(from.name, 10); if (!x.born || !x.died || !(x.died <= (c - 1) * 100 || x.born > c * 100)) return false; }
-        // Desetiletí: věc z roku těsně za hranicí (1989 u 90. let) je sice špatně, ale rozhodoval by jediný rok, proto mezi možnosti nepatří
+        // Desetiletí: věc z roku těsně za hranicí (1989 u 90. let) je sice špatně, ale rozhodoval by jediný rok, proto se mezi možnosti nevybírá
+        // (u dřív uložených dnů stačí, že je špatně: margin 1)
         if (edge.type === 'leta' || edge.type === 'kapelaleta') {
             const [decade, year] = x.kind === 'leta' ? [x.decade, from.year] : [from.decade, x.year];
             if (x.kind !== 'leta' && (!year || net.forms.bezroku[x.key])) return false;
-            if (year > decade - NEAR_YEARS && year < decade + 10 + NEAR_YEARS - 1) return false;
+            if (year > decade - margin && year < decade + 10 + margin - 1) return false;
         }
         // Nápověda jako „Francouzská královna z Vídně“ prozrazuje rod, proto k ženě patří jen ženy a k muži jen muži
         if (edge.type === 'napoveda' && to.kind === 'osoba' && to.sex !== 'p' && x.sex !== 'p' && x.sex !== to.sex) return false;
         if (edge.type === 'civil' && civilSex(x) !== civilSex(to)) return false;
         if (sad(x) && !fitsSad(edge, from, to, x)) return false;
-        if (NESTED.some(group => group.includes(x.key) && group.includes(to.key))) return false;
+        if (nested(x, to) || unsure(from, x)) return false;
         return true;
     };
     // Směr vazby je použitelný, když název neprozrazuje odpověď a zbývá dost jistě nesprávných možností
@@ -159,10 +179,19 @@ export const createBuilder = (net) => {
         const place = TYPES[edge.type].place;
         return [...pool].filter(([x, level]) => level <= Math.max(2, edge.level) && !(place && forward && CITY_HINT.test(x.name)) && norm(x.name) !== norm(to.name) && wrong(edge, from, to, x)).map(([x]) => x);
     };
+    // Uložené možnosti z minula: jistě špatné jsou i ty, které by se nově už nevybraly
+    const soundOption = (edge, forward, x) => wrongPool(edge, forward).includes(x) || (['leta', 'kapelaleta'].includes(edge.type) && wrong(edge, forward ? edge.a : edge.b, forward ? edge.b : edge.a, x, { margin: 1 }));
+    const storedOption = (edge, forward, name) => {
+        const to = forward ? edge.b : edge.a;
+        const side = pools.get(`${edge.type}|${forward ? 'b' : 'a'}|${to.kind}`) || new Map();
+        return [...side.keys()].find(x => x.name === name && x !== to && soundOption(edge, forward, x)) || null;
+    };
     // Titul před jménem je uprostřed věty malým písmenem (bratři Wrightové, svatý Václav, princezna Diana), na začátku věty a v možnostech velkým
     const TITLED = /^(?:Bratři|Svat[ýáí]|Král(?:ovna)?|Princ(?:ezna)?|Císař(?:ovna)?|Maršál|Papež|Vévoda(?: z)?) \p{Lu}/u;
+    // Název díla je velkým písmenem vždy, i když se jmenuje stejně jako postava (film Král Artuš a král Artuš)
+    const WORK_BEFORE = /(?:^|\s)(?:film|filmu|filmem|seriál|seriálu|dílo|díla|kniha|knihy|knize|opera|píseň|příběh|příběhu|hra|hře) $/iu;
     const titles = (edge, text) => [edge.a, edge.b].filter(node => ['osoba', 'postava'].includes(node.kind) && TITLED.test(node.name))
-        .reduce((now, node) => now.replaceAll(node.name, (name, at) => (at === 0 || /[.!?] $/.test(now.slice(0, at)) ? name : name.charAt(0).toLocaleLowerCase('cs') + name.slice(1))), text);
+        .reduce((now, node) => now.replaceAll(node.name, (name, at) => (at === 0 || /[.!?] $/.test(now.slice(0, at)) || WORK_BEFORE.test(now.slice(0, at)) ? name : name.charAt(0).toLocaleLowerCase('cs') + name.slice(1))), text);
     const ask = (edge, forward) => { const info = TYPES[edge.type]; return titles(edge, forward ? info.fwd(edge.a, edge.b, edge) : info.rev(edge.b, edge.a, edge)); };
     const usable = new Map();
     const canAsk = (edge, forward) => {
@@ -200,26 +229,30 @@ export const createBuilder = (net) => {
         return score;
     };
     const similar = (x, y) => { const a = norm(x.name); const b = norm(y.name); return a === b || a.includes(b) || b.includes(a); };
-    const question = (edge, forward, rng, { avoid = new Set(), hidden = [], recent = new Map(), also = null, fixed = null, bias = 1, home = 0, later = [], times = false } = {}) => {
+    const question = (edge, forward, rng, { avoid = new Set(), hidden = [], recent = new Map(), also = null, fixed = null, bias = 1, home = 0, later = [], times = false, next = null } = {}) => {
         const from = forward ? edge.a : edge.b;
         const to = forward ? edge.b : edge.a;
-        const said = speak(edge, forward, { later, times });
+        const said = speak(edge, forward, { later, times, next });
         if (!said) return null;
         const picked = [];
         // Uložené možnosti z minula (jména podle pořadí): platí, dokud jsou všechny tři jistě špatně
+        const allowed = wrongPool(edge, forward).filter(x => !avoid.has(x.id) && !hidden.some(node => leakNames(node, x) || similar(node, x)));
+        const need = fieldNeed(edge, to, allowed);
+        const fielded = (options) => !need || options.filter(x => x !== to && sameField(x, to)).length >= need;
         if (fixed) {
-            const allowed = wrongPool(edge, forward).filter(x => !avoid.has(x.id) && !hidden.some(node => leakNames(node, x) || similar(node, x)));
-            const found = fixed.map(name => (name === to.name ? to : allowed.find(x => x.name === name)));
-            if (found.length === 4 && found.every(Boolean) && found.includes(to) && !given(also, to, found)) return shape(edge, forward, from, to, found, said);
+            const fits = (x) => (x && !avoid.has(x.id) && !hidden.some(node => leakNames(node, x) || similar(node, x)) ? x : null);
+            const found = fixed.map(name => (name === to.name ? to : fits(storedOption(edge, forward, name))));
+            if (found.length === 4 && found.every(Boolean) && found.includes(to) && !given(also, to, found) && !crowded(found) && fielded(found)) return shape(edge, forward, from, to, found, said);
             return null;
         }
         // Odpověď spojená i s věcí o dva dřív (Itálie, Šikmá věž, Pisa): nesprávné možnosti ať jsou s ní spojené také, jinak se dá uhodnout
         const same = also && linked(also, to);
-        const ranked = wrongPool(edge, forward).filter(x => !avoid.has(x.id) && !hidden.some(node => leakNames(node, x) || similar(node, x)))
-            .map(x => ({ x, score: kindness(to, x) * bias + (to.cz === x.cz ? home : 0) + (same && linked(also, x) ? 4 : 0) + rng() * 2.2 - Math.min(3, recent.get(x.id) || 0) })).sort((p, q) => q.score - p.score);
+        const ranked = allowed
+            .map(x => ({ x, score: kindness(to, x) * bias + (to.cz === x.cz ? home : 0) + (same && linked(also, x) ? 4 : 0) + (need && sameField(x, to) ? 3 : 0) + rng() * 2.2 - Math.min(3, recent.get(x.id) || 0) })).sort((p, q) => q.score - p.score);
         for (const { x } of ranked) {
             if (picked.length === 3) break;
-            if (similar(x, to) || picked.some(y => similar(x, y) || (x.kind === 'zeme' && kin(x.key, y.key)))) continue;
+            if (similar(x, to) || picked.some(y => similar(x, y) || nested(x, y) || (x.kind === 'zeme' && kin(x.key, y.key)))) continue;
+            if (need && !sameField(x, to) && picked.filter(y => !sameField(y, to)).length >= 3 - need) continue;
             picked.push(x);
         }
         if (picked.length < 3) return null;
@@ -227,26 +260,28 @@ export const createBuilder = (net) => {
     };
     // Odpověď spojená s věcí o dva dřív (Irsko, James Joyce, Dublin) a žádná jiná možnost: otázka by byla zadarmo
     const given = (also, to, options) => Boolean(also) && linked(also, to) && !options.some(x => x !== to && linked(also, x));
-    // Otázka a vysvětlení, které neprozradí další články: later = jejich věci, times = hned další otázka se ptá na dobu
-    const speak = (edge, forward, { later = [], times = false } = {}) => {
+    // Otázka a vysvětlení, které neprozradí další články: later = jejich věci, next = odpověď hned další otázky (nesmí v nich být ani jiným tvarem),
+    // times = hned další otázka se ptá na dobu
+    const speak = (edge, forward, { later = [], times = false, next = null } = {}) => {
         const text = ask(edge, forward);
-        const told = (words) => later.some(node => leaks(node.name, words));
+        const told = (words) => later.some(node => leaks(node.name, words)) || Boolean(next && betrays(next, words, net.forms));
         if (told(text)) return null;
-        for (const short of [false, true]) { const words = explain(edge, { short, times }); if (!told(words)) return { text, explain: words }; }
+        for (const short of [false, true]) { const words = explain(edge, { short, times: times && (TIME_KINDS.has(next && next.kind) ? 'answer' : 'question') }); if (!told(words)) return { text, explain: words }; }
         return null;
     };
-    // short = bez zajímavosti a bez doplňku za čárkou, times = bez letopočtů
+    // short = bez zajímavosti a bez doplňku za čárkou, times = bez letopočtů (u otázky, která se sama ptá na dobu, jen když je doba i další odpověď)
     const explain = (edge, { short = false, times = false } = {}) => {
         let text = titles(edge, TYPES[edge.type].why(edge.a, edge.b, edge));
         if (short) text = text.replace(/, (?:autor|role|v této roli): .*$/, '.');
-        if (times && !TIMES.has(edge.type)) text = text.replace(/ \([^()]*\d[^()]*\)/g, '').replace(/ z roku \d+/g, '').replace(/, (?:vznik|která vznikla roku|který se začal vysílat roku) \d+/g, '');
-        return (edge.note && !short && !(times && !TIMES.has(edge.type) && /\d{3}|stolet/.test(edge.note)) ? `${text} ${edge.note.charAt(0).toLocaleUpperCase('cs')}${edge.note.slice(1)}.` : text).replace(/([!?])\.(?= |$)/g, '$1').replace(/\.\.+$/, '.');
+        const bare = times && (times === 'answer' || !TIMES.has(edge.type));
+        if (bare) text = text.replace(/ \([^()]*\d[^()]*\)/g, '').replace(/ z roku \d+/g, '').replace(/ a vznikla roku \d+/g, '').replace(/, (?:vznik|která vznikla roku|který se začal vysílat roku) \d+/g, '');
+        return (edge.note && !short && !(bare && /\d{3}|\d\. let|stolet/.test(edge.note)) ? `${text} ${edge.note.charAt(0).toLocaleUpperCase('cs')}${edge.note.slice(1)}.` : text).replace(/([!?])\.(?= |$)/g, '$1').replace(/\.\.+$/, '.');
     };
     const shape = (edge, forward, from, to, options, said) => {
         const close = options.filter(x => x !== to).reduce((sum, x) => sum + Math.min(1, kindness(to, x) / 6), 0) / 3;
         return { edge, forward, from, to, options, answer: options.indexOf(to), text: said.text, explain: said.explain, hard: Math.round((base(edge) + close * 0.5) * 100) / 100 };
     };
-    return { net, linked, inData, wrong, canAsk, question, speak, problems, wrongPool };
+    return { net, linked, inData, wrong, canAsk, question, speak, problems, wrongPool, storedOption, nested, crowded, sameField, fieldNeed };
 };
 const COUNTRY_NAMES = Object.fromEntries(Object.entries(JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'countries.json'), 'utf8')).countries).map(([q, info]) => [q, info.name]));
 
@@ -278,7 +313,8 @@ export const createRescuer = (builder, { gap = 45 } = {}) => {
             const sure = new Set(builder.wrongPool(edge, forward));
             const keep = main.options.filter(x => x !== main.to && sure.has(x));
             if (keep.length < 2) continue;
-            const q = builder.question(edge, forward, rng, { avoid: new Set([...chain, ...main.options.map(x => x.id)]), hidden: names, ...ahead(questions, index) });
+            const inside = builder.wrongPool(edge, forward).filter(x => main.options.some(other => builder.nested(other, x)));
+            const q = builder.question(edge, forward, rng, { avoid: new Set([...chain, ...[...main.options, ...inside].map(x => x.id)]), hidden: names, ...ahead(questions, index) });
             if (!q) continue;
             note(edge, day);
             return { same: true, edge, from, to: main.to, text: q.text, keep, extra: q.options.filter(x => x !== main.to), explain: q.explain, hard: base(edge) };
@@ -316,19 +352,19 @@ export const createRescuer = (builder, { gap = 45 } = {}) => {
         const from = forward ? edge.a : edge.b;
         const to = forward ? edge.b : edge.a;
         if (edge.type === main.edge.type || base(edge) > Math.max(1, base(main.edge)) || !calm(edge, day) || !builder.canAsk(edge, forward)) return null;
-        const pool = new Map(builder.wrongPool(edge, forward).map(x => [x.name, x]));
+        const known = (name) => builder.storedOption(edge, forward, name);
         const said = builder.speak(edge, forward, ahead(questions, index));
         if (!said) return null;
         const { text, explain } = said;
         if (stored.same) {
-            const keep = main.options.filter(x => x !== main.to && stored.keepNames.includes(x.name) && pool.get(x.name) === x);
-            const extra = stored.extra.map(x => pool.get(x.name));
-            if (keep.length !== stored.keepNames.length || extra.some(x => !x || main.options.includes(x))) return null;
+            const keep = main.options.filter(x => x !== main.to && stored.keepNames.includes(x.name) && known(x.name) === x);
+            const extra = stored.extra.map(x => known(x.name));
+            if (keep.length !== stored.keepNames.length || extra.some(x => !x || main.options.includes(x)) || builder.crowded([main.to, ...keep, ...extra])) return null;
             note(edge, day);
             return { same: true, edge, from, to, text, keep, extra, explain, hard: base(edge) };
         }
-        const options = stored.options.map(x => (x.name === to.name ? to : pool.get(x.name)));
-        if (options.some(x => !x) || text === main.text) return null;
+        const options = stored.options.map(x => (x.name === to.name ? to : known(x.name)));
+        if (options.some(x => !x) || text === main.text || builder.crowded(options)) return null;
         note(edge, day);
         return { same: false, edge, from, to, text, options, answer: options.indexOf(to), explain, hard: base(edge) };
     };
@@ -348,13 +384,14 @@ const findEdge = (net, type, from, to) => {
 // Otázky jednoho dne z naplánované cesty: nesprávné možnosti nejsou nic, co je v řetězu, a nevracejí se pořád dokola. stored = uložený řetěz
 // téhož dne, ze kterého se berou možnosti, dokud platí
 const TIMES = new Set(['stoleti', 'leta', 'kapelaleta', 'stoletiveci', 'stoletiudalosti', 'rok', 'mesic']);
-// Co přijde po článku index: věci dalších článků a jestli se hned další otázka ptá na dobu
-const ahead = (path, index) => ({ later: path.slice(index + 1).map(link => link.to), times: index + 1 < path.length && TIMES.has(path[index + 1].edge.type) });
+// Co přijde po článku index: věci dalších článků, odpověď hned další otázky a jestli se ta otázka ptá na dobu
+const ahead = (path, index) => { const next = path[index + 1]; return { later: path.slice(index + 1).map(link => link.to), next: next ? next.to : null, times: Boolean(next && TIMES.has(next.edge.type)) }; };
 export const buildDay = (builder, path, rng, { recent = new Map(), stored = null, bias = 1 } = {}) => {
     const nodes = [path[0].from, ...path.map(link => link.to)];
     const avoid = new Set(nodes.map(node => node.id));
     const questions = [];
     for (const [index, link] of path.entries()) {
+        if (index && TIME_KINDS.has(path[index - 1].from.kind) && TIME_KINDS.has(link.to.kind)) return null;
         const rules = { avoid, hidden: nodes.filter(node => node !== link.from && node !== link.to), recent, bias: bias * NEARNESS[index], home: HOME[index], also: index ? path[index - 1].from : null, ...ahead(path, index) };
         const old = stored && builder.question(link.edge, link.forward, rng, { ...rules, fixed: stored.questions[index].options.map(x => x.name) });
         const q = old || builder.question(link.edge, link.forward, rng, rules);

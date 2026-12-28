@@ -26,12 +26,12 @@ Jižní Amerika = *Ananas; *Lilek brambor; Rajče jedlé; *Kaučukovník brazils
 Severní Amerika = *Slunečnice roční; Kukuřice setá; *Javor cukrový; *Saguaro; Sekvojovec obrovský; Agáve modrá; +Rajče jedlé; +Lilek brambor; +Ananas
 Asie = *Rýže setá; *Čajovník čínský; Sója luštinatá; Cukrová třtina; Zázvor lékařský; Pepř černý; Cedr libanonský; Broskvoň obecná; Sakura; Jinan dvoulaločný; +Baobab Grandidierův
 Afrika = *Kávovník arabský; *Baobab Grandidierův; *Papyrus; +Rýže setá; +Cedr libanonský
-Austrálie a Oceánie = *Blahovičník; Makadamie; +Baobab Grandidierův; +Sója luštinatá
+Austrálie a Oceánie = *Blahovičník; Makadamie; +Baobab Grandidierův; +Sója luštinatá; +Cukrová třtina
 Evropa = Buk lesní; Smrk ztepilý
 
 ## rostlinauziti
 Slunečnice roční = *Olej na smažení; +Bionafta
-Řepka olejka = *Bionafta
+Řepka olejka = *Bionafta; +Olej na smažení
 Sója luštinatá = *Tofu; +Olej na smažení; +Bionafta; +Krmivo pro koně
 Kukuřice setá = *Popcorn@jidlo; +Olej na smažení; +Cukr; +Bionafta; +Slad; +Krmivo pro koně
 Rýže setá = *Sushi@jidlo; +Slad
@@ -45,7 +45,8 @@ Pšenice setá = +Kváskový chléb; +Slad; +Krmivo pro koně
 Řepa cukrová = +Krmivo pro koně
 Tis červený = Dlouhé luky středověkých lučištníků
 Blahovičník = *Potrava koal
-Jedle bělokorá = *Vánoční stromek
+Jedle bělokorá = *Vánoční stromek; +Houslařská kalafuna
 Borovice lesní = *Houslařská kalafuna
 Kávovník arabský = *Cappuccino@jidlo; *Espresso@jidlo
 Čajovník čínský = *Odpolední posezení Angličanů; +Čaj na nachlazení
+Smrk ztepilý = +Houslařská kalafuna

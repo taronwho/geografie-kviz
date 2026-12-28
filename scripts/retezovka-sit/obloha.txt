@@ -5,12 +5,12 @@ Archimédés = *Vana {podle pověsti z ní vyskočil s výkřikem Heuréka}
 Ivan Petrovič Pavlov = *Pes domácí {zkoumal na něm podmíněný reflex}
 Erwin Schrödinger = *Kocour domácí {v jeho myšlenkovém pokusu je živá i mrtvá zároveň}
 Benjamin Franklin = *Papírový drak {zkoumal s ním blesky}; +Hrom a blesk@pojem
-Prokop Diviš = *Hrom a blesk@pojem {stavěl proti němu bleskosvod}
+Prokop Diviš = *Hrom a blesk@pojem {sestrojil bleskosvod}
 Galileo Galilei = *Šikmá věž v Pise {podle pověsti z ní pouštěl koule}; *Dalekohled@pojem {uviděl jím měsíce Jupiteru}; +Kyvadlo; +Slunce@teleso; +Teploměr
 Mikuláš Koperník = *Slunce@teleso {postavil ho do středu soustavy}
 Alexander Fleming = *Plíseň {objevil díky ní penicilin}
-Charles Darwin = *Želva sloní {poznal ji na Galapágách}; Pěnkava obecná {porovnával zobáky ptáků z Galapág}
-Konrad Lorenz = *Husa velká {housata ho následovala jako rodiče}
+Charles Darwin = *Želva sloní {poznal ji na Galapágách}; +Pěnkava obecná@zvire; +Holub domácí
+Konrad Lorenz = *Husa velká@zvire {housata ho následovala jako rodiče}; +Pes domácí
 Gregor Johann Mendel = *Hrách setý@rostlina {křížil ho v klášterní zahradě}
 Edward Jenner = *Kráva {očkoval kravskými neštovicemi}
 Louis Pasteur = *Vzteklina {zavedl proti ní očkování}
@@ -35,7 +35,7 @@ Jan Evangelista Purkyně = *Otisky prstů@pojem {roztřídil jejich vzory}
 Marie Curie-Skłodowska = *Uraninit {získala z jáchymovské rudy radium}
 Pierre Curie = Uraninit
 Léon Foucault = *Kyvadlo {ukázal s ním otáčení Země}
-Anders Celsius = *Teploměr
+Anders Celsius = *Teploměr; +Rtuť@prvek
 
 ## planetabuh
 Zeus = *Jupiter@teleso
@@ -113,7 +113,7 @@ Blíženci = !Castor a Pollux
 Lyra@pojem = Vega
 
 ## vitr
-Chorvatsko = *Bóra; +Široko; +Tornádo
+Chorvatsko = *Bóra; +Široko; +Tornádo; +Mistrál
 Francie = *Mistrál; +Tornádo; +Široko; +Föhn
 Indie = *Monzun; +Tornádo; +Tajfun
 Japonsko = *Tajfun; +Monzun; +Tornádo; +Polární záře

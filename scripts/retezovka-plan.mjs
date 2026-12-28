@@ -22,6 +22,8 @@ export const HUB_REST = 7;
 export const PLACE_WISH = 10;
 export const ERA_WISH = 14;
 const ERA_KINDS = new Set(['stoleti', 'leta']);
+// Doba, událost z té doby a zase doba: druhá odpověď by vyšla z první otázky (rok 1989, sametová revoluce, 20. století)
+export const TIME_KINDS = new Set(['stoleti', 'leta', 'rok']);
 const START_MAX = 34;
 // Kolikrát se u prázdného dne zkusí výměna s jiným dnem (podle toho, kolik výměn za sebou smí být), než se jiný den uvolní naslepo
 const SWAPS = [0, 80, 12];
@@ -99,6 +101,8 @@ export const createPlanner = (builder, { seed = 'hotove', banned = new Set(), ta
         return value;
     }; };
     const quiet = remember((edge, forward, node) => Boolean(builder.speak(edge, forward, { later: [node] })));
+    // Totéž pro odpověď hned další otázky: nesmí v otázce ani ve vysvětlení být ani jiným tvarem (Praha a v Praze)
+    const silent = remember((edge, forward, node) => Boolean(builder.speak(edge, forward, { later: [node], next: node, times: TIME_KINDS.has(node.kind) })));
     const veiled = remember((edge, forward, node) => !builder.linked(node, forward ? edge.b : edge.a) || builder.wrongPool(edge, forward).some(x => x !== node && builder.linked(node, x)));
     const inside = new Set([...degree].filter(([, count]) => count > 1).map(([node]) => node));
     const inner = (node) => inside.has(node);
@@ -225,12 +229,15 @@ export const createPlanner = (builder, { seed = 'hotove', banned = new Set(), ta
             // rozcestníků to nevadí: nesprávné možnosti se k nim berou také spojené (viz „also“ v question)
             const two = first ? seen[1] : seen[seen.length - 2];
             if (two && !two.geo && !isHub(two) && !(first && (other.geo || isHub(other))) && builder.linked(other, two)) return false;
+            if (two && two !== other && TIME_KINDS.has(two.kind) && TIME_KINDS.has(other.kind)) return false;
             for (const node of seen) if (leak(node, other)) return false;
             if (first) {
+                if (near && !silent(entry.edge, entry.edge.a === other, near.other)) return false;
                 if (near && !veiled(near.edge, near.edge.a === near.from, other)) return false;
                 for (const node of seen) if (node !== entry.from && !quiet(entry.edge, entry.edge.a === other, node)) return false;
             } else {
                 if (two && !veiled(entry.edge, entry.edge.a === entry.from, two)) return false;
+                if (near && !silent(near.edge, near.edge.a === near.from, other)) return false;
                 for (const link of links) if (!quiet(link.edge, link.edge.a === link.from, other)) return false;
             }
             // Tentýž úsek cesty už má jiný den

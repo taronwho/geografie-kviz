@@ -17,7 +17,7 @@ Mount Rushmore = *Žula@material
 Chufuova pyramida = *Vápenec@material; +Žula@material
 Velká sfinga v Gíze = Vápenec@material
 Myslitel@dilo = *Bronz@material
-Malá mořská víla (socha) = *Bronz@material
+Malá mořská víla (socha)@socha = *Bronz@material
 Čůrající chlapeček = Bronz@material
 Bílé útesy doverské = *Křída@material
 Obrův chodník = Čedič@material {tisíce šestibokých sloupů}
@@ -124,7 +124,7 @@ Austrálie = +Železo@prvek; +Zlato@prvek; +Uhlí@material; +Diamant@material; +
 Kolumbie = +Zlato@prvek; +Uhlí@material; +Ropa@material
 ## chutna
 Medvídek Pú = *Med@jidlo
-Sněhurka = *Jablko {bylo otrávené}
+Sněhurka = *Jablko@jidlo {bylo otrávené}
 Vilém Tell@postava = *Jablko {sestřelil ho synovi z hlavy}
 Isaac Newton@osoba = *Jablko {jeho pád mu podle pověsti napověděl gravitaci}
 Adam a Eva@postava = *Jablko {Bible ovšem mluví jen o plodu}
