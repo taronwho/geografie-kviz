@@ -409,8 +409,7 @@
         return { full: roundKm(frame.diagonalKm * FULL_SHARE * share + extra), zero: roundKm(frame.diagonalKm * ZERO_SHARE * share + extra) };
     };
     // Nejvíc bodů: jako otázka bez nápovědy (při psaní 1,5×, ve starší psané výzvě dvojnásobek), aby otázka zapadla do bodů i XP ostatních otázek;
-    // typed jako u pointsFor (false, true, nebo násobek)
-    const maxPoints = (typed) => pointsFor(1, typeof typed === 'number' ? typed : Boolean(typed));
+    const maxPoints = () => pointsFor(1);
     // Hranice bodů [{ points, km }] od plných po 1 bod: max do plného poloměru, pak rovnoměrně ubývá až po nulový poloměr;
     // každá hranice je kulatá vzdálenost (hráč je vidí v otázce). Body jsou celé číslo 0…max, správně = aspoň bod.
     const pointTiers = ({ full, zero }, max) => {
@@ -687,9 +686,9 @@
     };
 
     // Výsledek odpovědi pro uložení do kola (round.map): kam hráč klepl, jak daleko to bylo a za kolik bodů
-    const evaluate = (question, guess, typed) => {
+    const evaluate = (question, guess) => {
         if (!question || !question.map || !guess || !Number.isFinite(guess.lat) || !Number.isFinite(guess.lon)) return null;
-        const max = maxPoints(typed);
+        const max = maxPoints();
         const { km, points } = scoreGuess(question.map, guess, max);
         const result = { lat: guess.lat, lon: guess.lon, km: Math.round(km * 10) / 10, points, max };
         resultBorn.set(result, monotonic());
@@ -1121,7 +1120,7 @@
         return { svg, state, get view() { return view; }, zoomIn: () => zoomAround(2, view.x + view.w / 2, view.y + view.h / 2), project };
     };
 
-    // Obrazovka otázky: název místa, mapa přes celou volnou výšku, tlačítko Potvrdit; ui = { style, categoryIcon, typed, extraTop, report }
+    // Obrazovka otázky: název místa, mapa přes celou volnou výšku, tlačítko Potvrdit; ui = { style, categoryIcon, extraTop, report }
     const ZOOM_BUTTONS = `
         <div class="absolute right-2 top-2 flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white/95 shadow-md dark:border-slate-600 dark:bg-slate-800/95">
             <button type="button" data-map-zoom="in" aria-label="Přiblížit mapu" class="flex h-11 w-11 items-center justify-center text-slate-700 hover:bg-slate-100 disabled:opacity-40 dark:text-slate-200 dark:hover:bg-slate-700"><i data-lucide="plus" class="h-5 w-5"></i></button>
@@ -1130,10 +1129,10 @@
     const MAP_FRAME = 'border-sky-200 bg-sky-200 dark:border-slate-700 dark:bg-sky-950';
     const confirmLabel = (placed) => placed ? 'Potvrdit' : 'Nejdřív klepni na mapu';
     // Díly otázky společné pro obyčejnou otázku na mapě a výpravu Na mapě (mapa-hra-ui.js): texty bodů, popisek oblasti a mapa
-    const questionParts = (data, { typed = false } = {}) => {
+    const questionParts = (data) => {
         const question = data.question;
         const region = mapRegionOf(question.map.region);
-        const max = maxPoints(typed);
+        const max = maxPoints();
         const tiers = pointTiers(question.map, max);
         const line = isLine(question.map.shape);
         const edge = line ? ' od řeky' : question.map.shape ? ' od okraje' : '';
@@ -1149,7 +1148,7 @@
     };
     const questionScreen = (data, ui) => {
         const question = data.question;
-        const parts = questionParts(data, ui);
+        const parts = questionParts(data);
         const { badge } = parts;
         const placed = Boolean(ui.guess);
         // Vedle čipu s body (a času) zbývá na telefonu na štítek jen kus řádku: „na mapě“ by ho zalomilo a mapa je vidět i bez něj

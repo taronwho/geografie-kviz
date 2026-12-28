@@ -3110,14 +3110,9 @@
 
     // Nápovědy v pořadí: popis (hned) → fotka → obrazová nápověda tématu (mapa, časová osa…) → fakta; chybějící krok se vynechá
     // Body: bez nápovědy vždy 4 (i když otázka nápověd tolik nemá), každá použitá nápověda o bod méně, aspoň 1;
-    // level = 1 + počet použitých nápověd. Psaná odpověď (jen ve hře pro jednoho hráče) 1,5× víc, zaokrouhleno na celé body (6, 5, 3, 2).
-    // typed: false = výběr z možností, true = psaní (1,5×), číslo = vlastní násobek (výzva založená s psaním dřív, než se psaní ve výzvách
-    // zrušilo, má dál dvojnásobek: LEGACY_TYPED_FACTOR, ať oba hráči hrají za stejné body).
+    // level = 1 + počet použitých nápověd
     const MAX_POINTS = 4;
-    const TYPED_FACTOR = 1.5;
-    const LEGACY_TYPED_FACTOR = 2;
-    const typedFactor = (typed) => typed === true ? TYPED_FACTOR : typeof typed === 'number' && typed > 0 ? typed : 1;
-    const pointsFor = (level, typed) => Math.round(Math.max(MAX_POINTS - level + 1, 1) * typedFactor(typed));
+    const pointsFor = (level) => Math.max(MAX_POINTS - level + 1, 1);
 
     // Fakt, který hráč už vidí v zadání nebo popisu („Místo: Sudoměř“ u „bitvy u Sudoměře“), nápovědu nepřidá.
     // Slovo se hledá podle kmene (začátku), ať se najde i v jiném pádě; čísla a krátká slova se neporovnávají.
@@ -3608,7 +3603,7 @@
         // Použité nápovědy z dostupných (levelCount = 1 + počet nápověd otázky)
         const levels = `${result.hintLevel - 1}/${(result.levelCount || result.hintLevel) - 1}`;
         const outcome = result.correct
-            ? `✅ ${formatPoints(result.points)} · nápovědy ${levels}${result.typed ? ' · napsáno' : ''}`
+            ? `✅ ${formatPoints(result.points)} · nápovědy ${levels}`
             : `❌ tentokrát ne · nápovědy ${levels}`;
         return [
             `${appName} · ${topic.emoji} ${topic.title} · ${formatDayKey(dayKey)}`,
@@ -3708,7 +3703,7 @@
     // --- Odznaky: počítadla se ukládají s postupem. Odznak = skupina + stupeň (cíl); kdo splní vyšší stupeň, má i nižší.
     // value(c, x) je aktuální hodnota pro ukazatel „87 / 100“. x = { level, learned, topicStars: { téma: hvězdy }, topicCount } ---
     const EMPTY_COUNTERS = {
-        answered: 0, correct: 0, typedCorrect: 0, noHint: 0, hardCorrect: 0, run: 0, bestRun: 0, bestStreak: 0, perfectDays: 0,
+        answered: 0, correct: 0, noHint: 0, hardCorrect: 0, run: 0, bestRun: 0, bestStreak: 0, perfectDays: 0,
         challenges: 0, wins: 0, winRun: 0, bestWinRun: 0, created: 0, perfectChallenges: 0, dailyCorrect: 0, fixed: 0, days: 0, lastDay: '', topics: {}, topicRun: {}, topicBest: {}, tourBest: 0, tourWins: 0,
         // Odehrané zápasy turnajů, zopakované karty (review.js) a týdny se všemi splněnými cíli (goals.js)
         tourPlayed: 0, reviewed: 0, weeksDone: 0,
@@ -3768,8 +3763,6 @@
         [T(10, 'Denní rutina'), T(50, 'Padesát dnů'), T(100, 'Sto dnešních'), T(250, 'Čtvrt tisíce dnešních'), T(500, 'Pět set dnešních'), T(1000, 'Tisíc dnešních')]);
     addGroup('bez-napovedy', 'Bez nápovědy', 'eye-off', (c) => c.noHint, (g) => `${g} správných odpovědí bez jediné nápovědy.`,
         [T(10, 'Čistá hlava'), T(25, 'Bez nápovědy', 'bez-napovedy'), T(100, 'Sebejistý'), T(500, 'Neprůstřelný'), T(1000, 'Jasnozřivý'), T(2500, 'Jasnovidec')]);
-    addGroup('psani', 'Psaní odpovědí', 'keyboard', (c) => c.typedCorrect, (g) => `${g} správných odpovědí napsaných ručně.`,
-        [T(10, 'Písmák'), T(25, 'Pisatel', 'pisatel'), T(100, 'Mistr pera'), T(500, 'Kaligraf'), T(1000, 'Strojopisec'), T(2500, 'Mistr klávesnice')]);
     addGroup('tezke', 'Těžké otázky', 'pickaxe', (c) => c.hardCorrect, (g) => `${g} správných u těžších, méně známých otázek.`,
         [T(10, 'Do hloubky', 'do-hloubky'), T(50, 'Hlubinný průzkum'), T(200, 'Král hlubin'), T(500, 'Císař hlubin'), T(1000, 'Hlubinný velmistr')]);
     addGroup('chyby', 'Opravené chyby', 'repeat', (c) => c.fixed, (g) => `Oprav ${g} dřívějších chyb.`,
@@ -4971,7 +4964,7 @@
         inCollection, filterItems, levelOf, tierLevel, pickItem, sortItems, getCountryNames, getContinent, continentAt, getCountryAliases,
         distanceKm, nearness, STATE_STEPS, sharesGroup, eraNearness, personSimilarity, rankBySimilarity, takeDistinct, isNamePart, nameStems, sameNameStem,
         buildItemChoices, buildCountryChoices, sameArticle, namedIn, choiceConflict, replaceConflicts, findAnswerItem, findAnswerCountry, updateMistakes, nameAnswers, countryAnswers,
-        pointsFor, TYPED_FACTOR, LEGACY_TYPED_FACTOR, typedFactor, dropKnownFacts, scaleKnown, timelineKnown, dropChoiceNames, sharesWordRoot, chooseDescription, censoredShare, MAX_CENSORED_SHARE, isFactVisible, formatNumber, formatPopulation, formatYear, eraYear, yearFromEra, formatFacts, getMapSpan, buildBlindMap, blindMapSpan, visibleOutline,
+        pointsFor, dropKnownFacts, scaleKnown, timelineKnown, dropChoiceNames, sharesWordRoot, chooseDescription, censoredShare, MAX_CENSORED_SHARE, isFactVisible, formatNumber, formatPopulation, formatYear, eraYear, yearFromEra, formatFacts, getMapSpan, buildBlindMap, blindMapSpan, visibleOutline,
         mercatorY, inverseMercatorY, ringLons, regionalView, buildRegionalMap, mapExtent, REGIONAL_WINDOW, REGIONAL_DIGITS, decodeNumbers,
         buildTimeline, centuryOf, centuryLabel, computeStreak, buildShareText, getTileLayout
     };
