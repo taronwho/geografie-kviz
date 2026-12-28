@@ -82,7 +82,8 @@ Test zkouší zavření po každém jednotlivém zápisu.
 ### Stav převodu (`mudrlant.prenos`, na každé adrese vlastní)
 
 - Stará: `kod`, `id`, `at`, `do`, `otisk` (co v balíku je), `ceka`, `prevzato`, `tady` (den), `okno` (den).
-- Nová: `prijato`, `id`, `potvrdit` (server to ještě neví, zkouší se znovu), `uid`, `jmeno`, `mail`, `push`, `odber`, `plocha`, na iPhonu `kod` a `do`.
+- Nová: `prijato`, `id`, `potvrdit` (server to ještě neví, zkouší se znovu), `uid`, `jmeno`, `mail`, `push`, `odber`, `plocha`, `jiny` (účet, ve kterém
+  hráč vědomě zůstal), na iPhonu `kod` a `do`.
 
 Hraje-li hráč na staré adrese dál a kód ještě nikdo nepoužil, balík se pod stejným kódem doplní (20 s po spuštění, pak každých 5 minut
 a při dalším otevření převodu). Převzatý balík už server přepsat nenechá. Do stažených dat (Moje data) se stav převodu nedává, je v něm kód.

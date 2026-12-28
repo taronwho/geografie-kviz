@@ -209,6 +209,9 @@ test('převod hry na novou adresu', { skip: !chromium && 'Playwright není nains
         await fresh.waitForSelector('#prenos-prihlaseni', { timeout: 30000 });
         assert.match(flat(await fresh.innerText('#dialog-overlay')), /Tohle je jiný účet.*uložená v telefonu.*účtem Jana/);
         assert.ok(!(await stored(fresh, 'mudrlant.progress') || {}).xp, 'cizí postup se druhému účtu nepřipíše');
+        await fresh.click('#dialog-overlay [data-close][aria-label]');
+        await fresh.click('#prenos-karta');
+        await fresh.waitForSelector('#prenos-prihlaseni');
         // Změna na správný účet
         one.net.login = A;
         await fresh.click('[data-prenos-login]');
@@ -492,6 +495,25 @@ test('převod hry na novou adresu', { skip: !chromium && 'Playwright není nains
             await step(old, 'prevzato');
             await check(one, old, '12-stara-prevzato');
             await one.close();
+
+            // Přihlášení na nové adrese: jiný účet a po správném účtu rada s ikonou na ploše
+            const moved = { v: 1, prijato: 5, id: 'a'.repeat(64), uid: A, jmeno: 'Nejmoudřejší sovička', mail: 'hrac@example.com' };
+            const other = await phone({ seeds: { [NEW]: { ...OWNED, 'mudrlant.auth': session(B), 'mudrlant.prenos': moved } }, size, colorScheme });
+            const wrong = await other.open(NEW);
+            await wrong.waitForSelector('#prenos-prihlaseni', { timeout: 30000 });
+            await check(other, wrong, '18-nova-jiny-ucet');
+            await wrong.click('[data-prenos-zustat]');
+            await wrong.waitForSelector('#prenos-karta', { state: 'detached' });
+            await wrong.reload();
+            await nav.waitForHome(wrong);
+            await wrong.waitForTimeout(2500);
+            assert.equal(await wrong.$('#prenos-karta, #prenos-prihlaseni'), null, 'kdo zůstal v jiném účtu, má klid');
+            await other.close();
+            const right = await phone({ seeds: { [NEW]: { ...OWNED, 'mudrlant.prenos': moved } }, size, colorScheme });
+            const icon = await right.open(NEW);
+            await icon.waitForSelector('#prenos-plocha', { timeout: 30000 });
+            await check(right, icon, '19-nova-plocha-okno');
+            await right.close();
 
             const apple = await phone({ seeds: { [OLD]: GAME }, size, colorScheme, agent: IPHONE });
             const home = await apple.open(`${OLD}#prevod`);

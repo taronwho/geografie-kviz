@@ -494,10 +494,11 @@
         const waitsForLogin = () => { const { prijato, uid } = state(); return !old && Boolean(prijato && uid); };
         // Stálá karta nahoře na Dnes (dnes-ui.js notice), null = nic
         const card = () => {
-            const base = { id: 'prenos-karta', attrs: 'data-action="prenos"', art: 'sova-pozvanka', wrap: true, gold: true };
+            const base = { id: 'prenos-karta', attrs: 'data-action="prenos"', art: 'sova-pozvanka', gold: true };
             if (old) return offers() ? { ...base, title: 'Hra se stěhuje', text: `Převeď si ji na${NB}${esc(to)}`, cta: 'Převést', icon: 'arrow-right' } : null;
-            if (!waitsForLogin()) return null;
-            const { jmeno } = state();
+            const { jmeno, jiny } = state();
+            // Kdo si vybral zůstat v jiném účtu, toho karta dál neruší. Po odhlášení se zase ukáže
+            if (!waitsForLogin() || (jiny && ctx.user() && ctx.user().id === jiny)) return null;
             return { ...base, title: 'Přihlas se', text: jmeno ? `Převedená hra patří účtu ${esc(jmeno)}` : 'Převedená hra se pak ukládá do účtu', cta: 'Přihlásit', icon: 'log-in' };
         };
         const lead = (art, html) => `<div class="flex items-center gap-3">${ctx.uiArt(art, 'h-20 w-20 -my-1')}<p class="min-w-0 ${TEXT}">${html}</p></div>`;
@@ -516,7 +517,8 @@
             ctx.showDialog(user ? 'Tohle je jiný účet' : 'Přihlas se stejným účtem', `<div id="prenos-prihlaseni" class="flex flex-col gap-3">
                 ${lead(user ? 'sova-premysleni' : 'sova-vitej', user ? `Převedená hra patří jinému účtu. Je uložená v${NB}telefonu a${NB}ukáže se, až se přihlásíš ${accountName(info)}.` : `Převedená hra patří účtu, proto se přihlas ${accountName(info)}. Hra se pak dál ukládá do účtu.`)}
                 <button type="button" data-prenos-login data-autofocus class="${PRIMARY}">${user ? 'Odhlásit se a změnit účet' : 'Přihlásit se přes Google'}</button>
-                <button type="button" data-close class="${LIGHT}">${user ? 'Zůstat v tomhle účtu' : 'Teď ne'}</button></div>`, { onClick: (event) => {
+                <button type="button" ${user ? 'data-prenos-zustat' : 'data-close'} class="${LIGHT}">${user ? 'Zůstat v tomhle účtu' : 'Teď ne'}</button></div>`, { onClick: (event) => {
+                if (event.target.closest('[data-prenos-zustat]')) { patch(env, { jiny: user.id }); ctx.closeDialog(); ctx.paint(); return; }
                 if (!event.target.closest('[data-prenos-login]')) return;
                 ctx.closeDialog();
                 Promise.all([settled(), user ? ctx.logout() : null]).then(() => win.MudrlantAuth.login());
@@ -567,9 +569,9 @@
             if (!waitsForLogin()) return;
             const user = ctx.user();
             if (!user) return;
-            const { uid, push, odber, plocha } = state();
-            if (user.id !== uid) { if (told !== user.id) { told = user.id; whenCalm(() => { if (ctx.user() && ctx.user().id === user.id && waitsForLogin()) loginWindow(); }); } return; }
-            patch(env, { uid: '', jmeno: '', mail: '', odber: '', push: 0 });
+            const { uid, push, odber, plocha, jiny } = state();
+            if (user.id !== uid) { if (told !== user.id && jiny !== user.id) { told = user.id; whenCalm(() => { if (ctx.user() && ctx.user().id === user.id && waitsForLogin()) loginWindow(); }); } return; }
+            patch(env, { uid: '', jmeno: '', mail: '', odber: '', push: 0, jiny: '' });
             if (odber) Promise.resolve(ctx.dropPush(odber)).catch(() => {});
             ctx.paint();
             whenCalm(() => {
