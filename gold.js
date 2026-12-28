@@ -188,8 +188,8 @@
     const readyText = (ready) => (ready === 1 ? 'Truhla čeká na otevření' : ready <= 4 ? `Čekají ${ready} truhly` : `Čeká ${ready} truhel`);
     // Okno, tip a vysvětlení: kratší a delší věta o pravidlech
     const RULES = [
-        { icon: 'sparkles', text: 'Za odpověď dostaneš trojnásobek XP.' },
-        { icon: 'shard', text: 'Za správnou odpověď bez nápovědy získáš zlatý střípek.' },
+        { icon: 'sparkles', text: 'Mezi běžnými otázkami se občas objeví Zlatá otázka. Za odpověď na ni dostaneš trojnásobek XP.' },
+        { icon: 'shard', text: 'Když na ni odpovíš správně a bez nápovědy, získáš zlatý střípek.' },
         { icon: 'chest', text: `${SHARDS} střípků otevře Zlatou truhlu se vzácnou věcí, kterou ještě nemáš.` }
     ];
     const INTRO_TEXT = 'Za odpověď dostaneš trojnásobek XP, a když nepoužiješ nápovědu, i zlatý střípek. Pět střípků otevře Zlatou truhlu.';
@@ -258,39 +258,42 @@
         <div id="gold-hud" role="status" aria-label="Zlatý střípek: ${Math.min(SHARDS, filled)} z ${SHARDS}" class="gold-hud gold-foil pointer-events-none fixed left-1/2 top-[5.5rem] z-[65] flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 shadow-lg ring-2 ring-gold-400 dark:ring-gold-600">
             ${slotsHtml(filled, { fresh, size: 'h-5 w-5' })}<span class="text-xs font-black tabular-nums text-gold-950 dark:text-gold-50">${Math.min(SHARDS, filled)}/${SHARDS}</span>
         </div>`;
+    // Zlatý medailon se sovou (icons/postup/medailon.webp) složený z pěti střípků: získané svítí, chybějící jsou tmavý otisk.
+    // Dílky vyřezává CSS (.zl-dil-0 až .zl-dil-4), obrázek je jeden. fresh = pořadí střípku, který právě přiletěl (-1 = žádný)
+    const MEDALLION = 'icons/postup/medailon.webp';
+    const medallionHtml = (filled, { cls = 'h-40 w-40', fresh = -1 } = {}) => {
+        const have = Math.max(0, Math.min(SHARDS, filled));
+        return `<span class="zl-medailon ${cls} shrink-0" data-gold-medallion="${have}" aria-hidden="true">${have === SHARDS
+            ? `<img src="${MEDALLION}" alt="" class="zl-cely">`
+            : `<img src="${MEDALLION}" alt="" class="zl-podklad">${Array.from({ length: have }, (_, index) => `<img src="${MEDALLION}" alt="" class="zl-dil zl-dil-${index}${index === fresh ? ' zl-nove' : ''}">`).join('')}`}</span>`;
+    };
     // Dlaždice do řádku Odměny v Mém postupu (rewards.js progressHtml, extra)
     const progressTile = (input) => {
         const state = parse(input);
         return {
-            kind: 'gold', icon: state.ready ? chestArt('h-7 w-7', false) : shardHtml('h-7 w-7'),
+            kind: 'gold', icon: state.ready ? chestArt('h-7 w-7', false) : medallionHtml(state.shards, { cls: 'h-7 w-7' }),
             title: state.ready ? 'Zlatá truhla' : 'Zlaté střípky', short: state.ready ? 'Zlatá' : 'Střípky',
             value: state.ready ? 'Čeká!' : `${state.shards} z ${SHARDS}`, ready: state.ready > 0
         };
     };
-    // Okno Zlatá otázka (z Mého postupu, z tipu a z výsledku): pravidla, střípky do truhly, statistiky a čekající truhla
+    // Okno Zlaté střípky (z Mého postupu, z tipu a z výsledku): medailon ze střípků, čekající truhla, jak střípky získat a statistiky
     const infoHtml = (input) => {
         const state = parse(input);
         const last = lastReward(state);
-        const icon = (rule) => rule.icon === 'shard' ? shardHtml('h-5 w-5') : rule.icon === 'chest' ? chestArt('h-6 w-6 -mx-0.5') : '<i data-lucide="sparkles" class="h-5 w-5 shrink-0 text-gold-600 dark:text-gold-400"></i>';
-        const stat = (label, value, attrs = '') => `<div ${attrs} class="flex flex-col items-center justify-center rounded-xl bg-white px-1 py-1.5 text-center shadow-sm ring-1 ring-slate-200/70 dark:bg-slate-800 dark:ring-slate-700/70"><span class="text-xl font-black tabular-nums leading-none text-slate-800 dark:text-slate-100">${value}</span><span class="mt-0.5 text-[10px] font-black uppercase leading-tight tracking-wider text-slate-500 dark:text-slate-400">${esc(label)}</span></div>`;
+        const icon = (rule) => rule.icon === 'shard' ? shardHtml('h-6 w-6') : rule.icon === 'chest' ? chestArt('h-7 w-7 -mx-0.5') : '<i data-lucide="sparkles" class="h-5 w-5 shrink-0 text-gold-600 dark:text-gold-400"></i>';
+        const stat = (label, value, attrs = '') => `<div ${attrs} class="px-1 text-center"><span class="block text-xl font-black tabular-nums leading-none text-slate-800 dark:text-slate-100">${value}</span><span class="mt-0.5 block text-[11px] font-bold leading-tight text-slate-500 dark:text-slate-400">${esc(label)}</span></div>`;
         return `
-        <div data-gold-info class="flex flex-col gap-2.5 short:gap-2">
-            <div class="flex items-center gap-3">
-                ${owlHtml('-my-1 h-16 w-16 short:h-14 short:w-14')}
-                <p class="text-[13px] font-semibold leading-snug text-slate-700 dark:text-slate-200">Zhruba jednou za 50 otázek přijde <b class="text-gold-800 dark:text-gold-300">Zlatá otázka</b>. Poznáš ji podle zlatého rámečku. Objevuje se v dnešních otázkách, tématech, Mixu, Bleskovce, Přežití i ve výzvách.</p>
-            </div>
-            <ul class="flex flex-col gap-1.5 rounded-2xl bg-white p-2.5 shadow-sm ring-1 ring-slate-200/70 dark:bg-slate-800 dark:ring-slate-700/70">
-                ${RULES.map(rule => `<li class="flex items-center gap-2.5 text-[12.5px] font-semibold leading-snug text-slate-700 dark:text-slate-200"><span class="flex w-6 shrink-0 justify-center">${icon(rule)}</span><span>${esc(rule.text)}</span></li>`).join('')}
-            </ul>
-            <div data-gold-progress class="gold-foil flex items-center justify-between gap-2 rounded-2xl px-3 py-2 ring-2 ring-gold-400 dark:ring-gold-600">
-                <div class="min-w-0">
-                    <p class="text-[10.5px] font-black uppercase leading-tight tracking-widest text-gold-800 dark:text-gold-300">Do Zlaté truhly</p>
-                    <p class="text-sm font-black leading-tight text-gold-950 dark:text-gold-50">${state.ready ? readyText(state.ready) : `${state.shards} z ${SHARDS} střípků`}</p>
-                </div>
-                ${slotsHtml(state.ready ? SHARDS : state.shards, { size: 'h-6 w-6' })}
-            </div>
+        <div data-gold-info class="flex flex-col gap-3 short:gap-2">
+            <section data-gold-progress class="odz-sin flex flex-col items-center text-center">
+                ${medallionHtml(state.ready ? SHARDS : state.shards, { cls: 'h-48 w-48 short:h-36 short:w-36' })}
+                <p class="mt-2 text-lg font-black leading-tight text-white">${state.ready ? 'Medailon je celý!' : `${state.shards} z ${SHARDS} střípků`}</p>
+                <p class="text-[13px] font-semibold leading-snug text-cream">${state.ready ? readyText(state.ready) : leftText(state.shards)}</p>
+            </section>
             ${state.ready ? `<button type="button" data-gold-open class="btn-3d gold-cta flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-3 text-base font-black">${chestArt('h-8 w-8 -my-2')} Otevřít Zlatou truhlu</button>` : ''}
-            <div class="grid grid-cols-3 gap-1.5" data-gold-stats>
+            <ol class="flex flex-col gap-2 rounded-2xl bg-white p-3 shadow-sm ring-1 ring-slate-200/70 short:gap-1.5 short:p-2.5 dark:bg-slate-800 dark:ring-slate-700/70" aria-label="Jak získat střípky">
+                ${RULES.map(rule => `<li class="flex items-center gap-2.5 text-[13px] font-semibold leading-snug text-slate-700 dark:text-slate-200"><span class="flex w-7 shrink-0 justify-center">${icon(rule)}</span><span>${esc(rule.text)}</span></li>`).join('')}
+            </ol>
+            <div class="grid grid-cols-3 divide-x divide-slate-200 rounded-2xl bg-white py-2 shadow-sm ring-1 ring-slate-200/70 dark:divide-slate-700 dark:bg-slate-800 dark:ring-slate-700/70" data-gold-stats>
                 ${stat('Zlaté otázky', state.total, 'data-gold-total')}
                 ${stat('Správné odpovědi', state.correct, 'data-gold-correct')}
                 ${stat('Otevřené truhly', state.chests, 'data-gold-chests')}
@@ -311,6 +314,6 @@
     return {
         ART, KEY, CHANCE, GRACE, PITY, SHARDS, MULTIPLIER, CHEST_XP, CHALLENGE_SHARE, LOCAL_MODES, BADGE_GROUP, BADGE_GOALS, LABEL, RULES, INTRO_TEXT,
         empty, parse, roll, seededRandom, challengeIndex, isChallengeGold, answer, xpBonus, markIntro, chestCandidates, openChest, lastReward, burst, flightPath,
-        shardsWord, leftText, readyText, shardHtml, owlHtml, chestArt, chestLook, textureUrl, slotsHtml, ribbonHtml, bubbleHtml, resultHtml, hudHtml, progressTile, infoHtml, chestOptions
+        shardsWord, leftText, readyText, shardHtml, owlHtml, chestArt, chestLook, textureUrl, slotsHtml, medallionHtml, ribbonHtml, bubbleHtml, resultHtml, hudHtml, progressTile, infoHtml, chestOptions
     };
 });

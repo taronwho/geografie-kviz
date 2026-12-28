@@ -246,8 +246,11 @@ test('rozhraní na úzkém telefonu', { skip: !chromium && 'Playwright není nai
             await tab.keyboard.press('Escape');
             await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
             await tab.click('#app-content [data-open-badges]');
-            await tab.click('[data-badge="zbehly-zemepis"]');
-            await check(tab, 'všechny odznaky', scheme);
+            await check(tab, 'odznaky: přehled', scheme);
+            await tab.click('[data-badge-section="temata"]');
+            await check(tab, 'odznaky: skupina Témata', scheme);
+            await nav.openBadge(tab, 'zbehly-zemepis');
+            await check(tab, 'odznaky: řada s podrobnostmi', scheme);
             await tab.keyboard.press('Escape');
             await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
             assert.equal(await nav.currentTab(tab), 'postup');

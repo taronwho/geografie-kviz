@@ -9007,3 +9007,86 @@ details.den-xp { display: block; margin-top: 0; }
     .prd-ceka { animation: prdCeka 1.2s ease-in-out infinite alternate; }
 }
 @keyframes prdCeka { from { opacity: 0.55; } to { opacity: 1; } }
+
+/* ==== Okna záložky Postup (docs/sovicka/161-postup-novy-vzhled.md): malované medaile, zlatý medailon ze střípků a vitrína ====
+   Obrázky icons/postup/*.webp dělá scripts/postup-obrazky.py (docs/obrazky/128-postup.md). */
+
+/* Medaile odznaku: malovaný kov pod symbolem (app.js medalHtml). Zamčená je šedá, zámek v rohu si barvu nechá, proto je kov v ::before */
+.medaile-kov { filter: drop-shadow(0 1px 1.5px rgb(15 23 42 / 0.35)); }
+.medaile-kov::before { content: ''; position: absolute; inset: 0; border-radius: 9999px; background: center / 100% 100% no-repeat; }
+.medaile-kov:not(.relative) { position: relative; display: inline-block; }
+.medaile-kov-bronze::before { background-image: url(icons/postup/medaile-bronze.webp); }
+.medaile-kov-silver::before { background-image: url(icons/postup/medaile-silver.webp); }
+.medaile-kov-gold::before { background-image: url(icons/postup/medaile-gold.webp); }
+.medaile-kov-brand::before { background-image: url(icons/postup/medaile-brand.webp); }
+.medaile-kov-diamond::before { background-image: url(icons/postup/medaile-diamond.webp); }
+.medaile-kov-zamcena::before { filter: grayscale(1) brightness(1.15); opacity: 0.55; }
+@media (prefers-color-scheme: dark) { .medaile-kov-zamcena::before { filter: grayscale(1) brightness(0.8); opacity: 0.65; } }
+
+/* Okno Odznaky (odznaky-ui.js): sametová síň nahoře, tečky stupňů a řada stupňů */
+.odz-sin {
+    margin: 0 -1.25rem; padding: 0.9rem 1rem 0.8rem; color: #fdf6e3;
+    background: radial-gradient(ellipse 75% 85% at 50% 0%, rgb(255 214 140 / 0.42), transparent 70%), linear-gradient(180deg, rgb(var(--brand-800)), rgb(var(--brand-950)));
+    border-top: 3px solid #c9973a; border-bottom: 3px solid #c9973a;
+    box-shadow: inset 0 0 26px rgb(0 0 0 / 0.45);
+}
+/* Velká medaile v podrobnostech: zámek menší, ať nezakryje symbol */
+.odz-sin > .medaile-kov [data-medal-lock] { width: 28%; height: 28%; right: 4%; bottom: 4%; }
+.odz-pips { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; }
+.odz-pip { width: 7px; height: 7px; border-radius: 9999px; background: rgb(148 163 184 / 0.45); }
+.odz-pip-bronze { background: #b8683a; }
+.odz-pip-silver { background: #94a3b8; box-shadow: inset 0 0 0 1.5px #dbe4ee; }
+.odz-pip-gold { background: #e8a91d; }
+.odz-pip-brand { background: #9f1239; box-shadow: inset 0 0 0 1.5px #e8b84a; }
+.odz-pip-diamond { background: #5b7cf0; box-shadow: inset 0 0 0 1.5px #c5e3ff; }
+.odz-stupen { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; min-width: 3.1rem; padding: 0.3rem 0.15rem; border-radius: 1rem; color: theme('colors.slate.600'); }
+@media (prefers-color-scheme: dark) { .odz-stupen { color: theme('colors.slate.300'); } }
+.odz-stupen-vybrany { background: rgb(254 243 199); box-shadow: inset 0 0 0 2px #d99a1c; color: rgb(69 26 3); }
+@media (prefers-color-scheme: dark) { .odz-stupen-vybrany { background: rgb(69 45 10); color: rgb(254 243 199); } }
+.odz-stupen:active { transform: scale(0.95); }
+
+/* Zlatý medailon (gold.js medallionHtml): pět střípků jednoho obrázku, chybějící místa jsou tmavý otisk */
+.zl-medailon { position: relative; display: inline-block; aspect-ratio: 1; }
+.zl-medailon img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.zl-podklad { filter: grayscale(1) brightness(0.42); opacity: 0.6; }
+.zl-dil { transform: translate(var(--zl-x), var(--zl-y)); }
+.zl-cely { filter: drop-shadow(0 0 10px rgb(255 200 70 / 0.65)); }
+.zl-dil-0 { clip-path: polygon(49% 54%, 50.6% 41.1%, 45.1% 29.3%, 50.9% 18.0%, 44.3% -35.9%, 87.1% -38.4%, 121.9% -14.4%, 134.1% 24.7%, 84.1% 45.9%, 71.7% 43.4%, 61.8% 52.0%); --zl-x: 0.92%; --zl-y: -1.31%; }
+.zl-dil-1 { clip-path: polygon(49% 54%, 61.8% 52.0%, 71.7% 43.4%, 84.1% 45.9%, 134.1% 24.7%, 148.6% 62.9%, 137.1% 101.3%, 105.6% 123.9%, 68.6% 84.2%, 66.7% 71.7%, 55.3% 65.4%); --zl-x: 1.53%; --zl-y: 0.47%; }
+.zl-dil-2 { clip-path: polygon(49% 54%, 55.3% 65.4%, 66.7% 71.7%, 68.6% 84.2%, 105.6% 123.9%, 71.4% 151.5%, 27.9% 151.8%, -5.2% 125.9%, 24.4% 80.3%, 36.1% 75.4%, 39.5% 62.9%); --zl-x: 0.00%; --zl-y: 1.60%; }
+.zl-dil-3 { clip-path: polygon(49% 54%, 39.5% 62.9%, 36.1% 75.4%, 24.4% 80.3%, -5.2% 125.9%, -39.1% 101.3%, -50.7% 61.8%, -36.1% 24.7%, 16.4% 38.8%, 24.6% 48.4%, 37.6% 47.7%); --zl-x: -1.54%; --zl-y: 0.44%; }
+.zl-dil-4 { clip-path: polygon(49% 54%, 37.6% 47.7%, 24.6% 48.4%, 16.4% 38.8%, -36.1% 24.7%, -24.8% -13.5%, 6.5% -36.5%, 44.3% -35.9%, 50.9% 18.0%, 45.1% 29.3%, 50.6% 41.1%); --zl-x: -0.94%; --zl-y: -1.29%; }
+.zl-nove { animation: zl-prilet 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.2) 0.25s both; }
+@keyframes zl-prilet { from { transform: translate(calc(var(--zl-x) * 14), calc(var(--zl-y) * 14)) rotate(18deg); opacity: 0; } }
+
+/* Vitrína (vitrina-ui.js): malovaná skříň přes celou šířku okna, trofeje stojí na podstavcích, dole mosazné štítky */
+.vit-skrin { position: relative; margin: 0 -1.25rem; aspect-ratio: 4 / 3; background: #2a1410 url(icons/postup/vitrina.webp) center / 100% 100% no-repeat; }
+.vit-misto { position: absolute; top: 17%; bottom: 2.5%; width: 27.4%; transform: translateX(-50%); }
+.vit-misto-0 { left: 21.1%; }
+.vit-misto-1 { left: 49.9%; }
+.vit-misto-2 { left: 78.5%; }
+.vit-vyklenek { position: absolute; inset: 0 2% 25.5%; border-radius: 50% 50% 8px 8px / 30% 30% 8px 8px; }
+.vit-vyklenek:active .vit-trofej { transform: translateX(-50%) scale(0.95); }
+.vit-vybrane { box-shadow: 0 0 0 3px #ffd166, 0 0 20px 4px rgb(255 209 102 / 0.55), inset 0 0 26px rgb(255 209 102 / 0.4); }
+.vit-trofej { position: absolute; left: 50%; bottom: 14%; width: 80%; aspect-ratio: 1; transform: translateX(-50%); display: flex; align-items: center; justify-content: center; filter: drop-shadow(0 6px 5px rgb(0 0 0 / 0.5)); }
+.vit-dosedla { animation: vit-dosedla 0.55s cubic-bezier(0.3, 1.3, 0.5, 1) both; }
+@keyframes vit-dosedla { from { transform: translate(-50%, -60%) scale(1.25); opacity: 0; } 60% { opacity: 1; } }
+.vit-plus { position: absolute; left: 50%; bottom: 24%; width: 2.75rem; height: 2.75rem; transform: translateX(-50%); display: flex; align-items: center; justify-content: center; border-radius: 9999px; border: 2px dashed rgb(255 226 160 / 0.75); color: #ffe2a0; background: rgb(0 0 0 / 0.28); }
+.vit-stitek { position: absolute; left: 0; right: 0; top: 78.5%; min-height: 20%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2px 4px; border-radius: 6px; text-align: center; color: #3a1b20; font-size: 10.5px; font-weight: 700; line-height: 1.1; overflow-wrap: anywhere; background: linear-gradient(180deg, #f8e2a2, #d9a648); box-shadow: inset 0 0 0 1.5px #8a5a1c, 0 2px 3px rgb(0 0 0 / 0.45); }
+.vit-stitek b { font-weight: 900; }
+.vit-plaketa { display: flex; min-height: 1.7rem; flex: 1; flex-direction: column; justify-content: center; padding: 2px 4px; border-radius: 5px; text-align: center; color: #3a1b20; font-size: 10.5px; font-weight: 700; line-height: 1.12; overflow-wrap: anywhere; background: linear-gradient(180deg, #f8e2a2, #d9a648); box-shadow: inset 0 0 0 1px #8a5a1c; }
+.vit-plaketa b { font-weight: 900; }
+.vit-stitek-prazdny { color: #f1d9a3; background: rgb(0 0 0 / 0.35); box-shadow: inset 0 0 0 1.5px rgb(201 151 58 / 0.6); }
+.vit-vyber { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.95rem, 1fr)); gap: 0.4rem; max-height: max(9.75rem, calc(92dvh - 27.5rem)); align-content: start; overflow-y: auto; overscroll-behavior: contain; padding: 2px; margin: -2px; }
+.vit-vyber-plny { height: max(9.75rem, calc(92dvh - 27.5rem)); }
+@media (max-height: 770px) { .vit-vyber-plny { height: max(8rem, calc(92dvh - 27.5rem)); } }
+.vit-volba { display: flex; width: 100%; height: 100%; flex-direction: column; align-items: center; gap: 0.2rem; border-radius: 0.9rem; padding: 0.4rem 0.15rem 0.35rem; text-align: center; background: #fff; box-shadow: 0 1px 2px rgb(15 23 42 / 0.12); }
+@media (prefers-color-scheme: dark) { .vit-volba { background: theme('colors.slate.800'); } }
+.vit-volba:active { transform: scale(0.96); }
+.vit-volba-ve { box-shadow: inset 0 0 0 2px #d99a1c; }
+
+/* Malá vitrína: výklenky bez obrázku skříně (profil hráče, pruh na záložce Postup) */
+.vit-ram { background: linear-gradient(180deg, #5b3320, #351b10); box-shadow: inset 0 0 0 2px #c9973a, 0 2px 4px rgb(15 23 42 / 0.25); }
+.vit-samet { background: radial-gradient(ellipse 70% 60% at 50% 0%, rgb(255 214 140 / 0.6), transparent 75%), linear-gradient(180deg, rgb(var(--brand-800)), rgb(var(--brand-950))); box-shadow: inset 0 0 0 1.5px #c9973a, inset 0 -10px 12px rgb(0 0 0 / 0.3); }
+.vit-oblouk { border-radius: 50% 50% 6px 6px / 42% 42% 6px 6px; }
+@media (prefers-reduced-motion: reduce) { .zl-nove, .vit-dosedla { animation: none; } }

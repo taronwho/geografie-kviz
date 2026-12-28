@@ -10173,37 +10173,41 @@
     // Přepínač Vystavit (prázdný, když vitrína není: bez přihlášení, starší databáze, ještě nenačtená)
     const showcaseToggle = (entry, wide = false) => (Showcase && myShowcase && signedUser()
         ? Showcase.toggleHtml({ entry, on: myShowcase.includes(entry), count: myShowcase.length, busy: showcaseBusy, wide }) : '');
-    // Vystavit / odebrat trofej: hned se ukáže, pak se uloží (server vrátí, co přijal); vrátí hlášku pro hráče
+    // Vystavit / odebrat trofej tlačítkem u odznaku, diplomu nebo sezóny; vrátí hlášku pro hráče
     const toggleShowcase = async (entry) => {
+        if (!Showcase || myShowcase === null) return '';
+        const result = Showcase.toggle(myShowcase, entry);
+        if (result.full) return `Vitrína je plná (${Showcase.MAX} z ${Showcase.MAX}). Nejdřív něco vyndej v okně Vitrína (záložka Postup).`;
+        return result.changed ? saveShowcaseList(result.list, result.added ? entry : '') : '';
+    };
+    // Nová vitrína (added = přidaná trofej, jinak prázdné): hned se ukáže, pak se uloží (server vrátí, co přijal); vrátí hlášku pro hráče
+    const saveShowcaseList = async (list, added) => {
         const user = signedUser();
         if (!user || !Showcase || myShowcase === null || showcaseBusy) return '';
-        const result = Showcase.toggle(myShowcase, entry);
-        if (result.full) return `Vitrína je plná (${Showcase.MAX} z ${Showcase.MAX}). Nejdřív něco odeber v okně Vitrína (Nastavení → Profil).`;
-        if (!result.changed) return '';
         // Ve vývojářském režimu se postup do účtu nenahrává (syncProgress), takže odznak získaný tady server nezná
-        if (result.added && entry.startsWith('b:') && devActive()) return 'Ve vývojářském režimu se odznaky do účtu neukládají, takže je vystavit nejde. Vypni vývojářský režim.';
+        if (added.startsWith('b:') && devActive()) return 'Ve vývojářském režimu se odznaky do účtu neukládají, takže je vystavit nejde. Vypni vývojářský režim.';
         const before = myShowcase;
-        myShowcase = result.list;
+        myShowcase = list;
         showcaseBusy = true;
         try {
             // Odznak musí být v účtu: nově získaný se tam nejdřív nahraje
             // Probíhající sloučení (spuštěné jinde) by nové nahrání přeskočilo: nejdřív se počká, až doběhne
             const waitSync = async () => { for (let waited = 0; syncingProgress && waited < 6000; waited += 100) await new Promise(resolve => setTimeout(resolve, 100)); };
-            if (result.added && entry.startsWith('b:')) { await waitSync(); await syncProgress(); }
+            if (added.startsWith('b:')) { await waitSync(); await syncProgress(); }
             // Titul a věc ze Sezóny musí být mezi dary v účtu (profiles.rewards): nejdřív se nahrají odměny ze zařízení
-            if (result.added && /^[ts]:/.test(entry)) await syncRewards();
-            let saved = await Social.saveShowcase(user.id, result.list);
+            if (/^[ts]:/.test(added)) await syncRewards();
+            let saved = await Social.saveShowcase(user.id, list);
             // Server odznak ještě nemá (sloučení se nepovedlo nebo běželo souběžně): nahraje se znovu a uloží se ještě jednou
-            if (saved !== null && result.added && entry.startsWith('b:') && !saved.includes(entry)) {
+            if (saved !== null && added.startsWith('b:') && !saved.includes(added)) {
                 await waitSync();
                 await syncProgress();
-                saved = await Social.saveShowcase(user.id, result.list);
+                saved = await Social.saveShowcase(user.id, list);
             }
             if (saved === null) { myShowcase = null; return 'Vitrína zatím není k dispozici (databáze potřebuje nejnovější schema.sql).'; }
             myShowcase = saved;
             myShowcaseAt = Date.now();
-            if (result.added && !saved.includes(entry)) return 'Tuhle trofej server nepřijal. Zkus to za chvíli znovu.';
-            return result.added ? 'Vystaveno ve tvém profilu.' : 'Odebráno z vitríny.';
+            if (added && !saved.includes(added)) return 'Tuhle trofej server nepřijal. Zkus to za chvíli znovu.';
+            return added ? 'Vystaveno ve tvém profilu.' : 'Vyndáno z vitríny.';
         } catch (error) {
             myShowcase = before;
             return 'Uložení se nepodařilo. Zkontroluj připojení.';
@@ -10227,51 +10231,17 @@
         if (!Showcase || myShowcase === null) return '';
         return `<button type="button" data-open-showcase aria-label="Vitrína v profilu: ${myShowcase.length} ze ${Showcase.MAX} trofejí" title="Vitrína: trofeje, které uvidí ostatní" class="-my-2.5 flex min-h-[2.5rem] shrink-0 items-center gap-1 rounded-xl px-1 active:scale-95">${Showcase.miniHtml(myShowcase, showcaseHelpers())}</button>`;
     };
-    // Okno Vitrína: moje tři místa (s Odebrat) a kde trofeje přidat (odznaky, diplomy, ligové sezóny)
-    const openShowcase = async () => {
-        const user = signedUser();
-        if (!user || !Social || !Showcase) return;
-        touchTip('showcase');
-        let opened = false;
-        let loading = myShowcase === null;
-        const ROW = 'btn-3d-light flex min-h-[2.75rem] w-full items-center gap-2.5 rounded-2xl bg-white px-2.5 py-1.5 text-left dark:bg-slate-800';
-        const link = (go, art, title, text) => `<button type="button" data-showcase-go="${go}" class="${ROW}">${art}<span class="min-w-0 flex-1"><span class="block text-[13px] font-black leading-tight text-slate-800 dark:text-slate-100">${title}</span><span class="block text-[11px] font-semibold leading-snug text-slate-500 dark:text-slate-400">${text}</span></span><i data-lucide="chevron-right" class="h-4 w-4 shrink-0 text-slate-400"></i></button>`;
-        const render = () => {
-            const overlay = document.getElementById('dialog-overlay');
-            if (opened && !(overlay && overlay.dataset.title === 'Vitrína')) return;
-            opened = true;
-            const body = myShowcase === null
-                ? `<p class="py-4 text-center text-sm font-semibold text-slate-500 dark:text-slate-400">${loading ? 'Načítám' : 'Vitrína zatím není k dispozici (databáze potřebuje nejnovější schema.sql).'}</p>`
-                : `<div class="flex flex-col gap-3" data-showcase-dialog>
-                    <div class="flex items-center gap-3">${uiArt('vitrina', 'h-14 w-14 -my-1')}<p class="min-w-0 flex-1 text-[13px] leading-snug text-slate-600 dark:text-slate-300">Vyber až ${Showcase.MAX} trofeje, které uvidí ostatní ve tvém profilu. Přidáš je tlačítkem <b class="text-slate-800 dark:text-slate-100">Vystavit</b> u odznaku, diplomu, ligové sezóny nebo odměny ze Sezóny.</p></div>
-                    ${Showcase.tilesHtml(myShowcase, showcaseHelpers(), { remove: true, slots: true, label: 'Moje vitrína' })}
-                    <div class="flex flex-col gap-1.5">
-                        ${link('badges', '<i data-lucide="medal" class="h-6 w-6 shrink-0 text-gold-600"></i>', 'Odznaky', 'Vystavit jde nejvyšší získaný stupeň')}
-                        ${Rewards ? link('diplomas', uiArt('diplom', 'h-7 w-7'), 'Diplomy', 'Za plné mistrovství tématu') : ''}
-                        ${LeagueSeasons && leagueSeasons ? link('seasons', leagueEmblem({ id: leagueBestNow() || 'zlato' }, 'h-7 w-7'), 'Ligové sezóny', 'Vrchol skončeného měsíce') : ''}
-                        ${Season && Showcase.title ? link('season-items', uiArt('sezona', 'h-7 w-7'), 'Odměny ze Sezóny', 'Titul Šampion sezóny a věci měsíce') : ''}
-                    </div>
-                </div>`;
-            showDialog('Vitrína', body, {
-                onClick: async (event) => {
-                    const go = event.target.closest('[data-showcase-go]');
-                    if (go) { openChild('Zpět na Vitrínu', openShowcase, ({ badges: openBadges, diplomas: openDiplomas, seasons: openLeagueSeasons, 'season-items': openSeasonTrophies })[go.dataset.showcaseGo]); return; }
-                    const remove = event.target.closest('[data-showcase-remove]');
-                    if (!remove) return;
-                    const pending = toggleShowcase(remove.dataset.showcaseRemove);
-                    render();
-                    const message = await pending;
-                    if (message) showToast(message);
-                    render();
-                }
-            });
-            renderIcons(document.getElementById('dialog-overlay'));
-        };
-        render();
-        await loadMyShowcase(user, loading);
-        loading = false;
-        render();
-    };
+    // Okno Vitrína (vitrina-ui.js): skříň se třemi výklenky a výběr ze všech trofejí hráče
+    const vitrina = window.MudrlantVitrinaUi && Showcase ? window.MudrlantVitrinaUi.create({
+        Showcase, escapeHtml, plural, showToast, renderIcons, touchTip: (feature) => touchTip(feature),
+        showDialog: (...args) => showDialog(...args), user: () => (Social ? signedUser() : null),
+        list: () => myShowcase, busy: () => showcaseBusy, load: loadMyShowcase, loadSeasons: (user) => refreshLeagueSeasons(user), save: saveShowcaseList, helpers: showcaseHelpers,
+        badges: () => { const have = loadProgress().badges; return compactBadges(BADGES.filter(badge => have[badge.id]).map(badge => badge.id)).map(id => BADGE_BY_ID[id]); },
+        diplomas: () => (Rewards ? Object.keys(loadRewards().diplomas).filter(id => TOPIC_BY_ID[id]) : []),
+        seasons: () => (leagueSeasons ? leagueSeasons.seasons.filter(row => row.finished) : []),
+        seasonItems: () => seasonTrophies().map(row => row.entry)
+    }) : null;
+    const openShowcase = () => (vitrina ? vitrina.open() : undefined);
     // Okno Ligové sezóny (z pruhu pod kartou ligy, z Jak fungují ligy a z Vitríny)
     let seasonPick = null;
     const openLeagueSeasons = async () => {
@@ -11453,14 +11423,8 @@
             ${done.length ? '<p class="text-xs font-semibold leading-snug text-slate-500 dark:text-slate-400">Výsledky ostatních uvidíš, až výzvu dohraješ.</p>' : ''}`;
     };
 
-    // Odznak jako medaile ve stylu hry: získaný zlatý nebo vínový se ikonou, nezískaný šedý
-    const MEDAL_TONES = {
-        bronze: 'bg-gradient-to-br from-amber-600 to-amber-800 text-amber-100 ring-amber-300',
-        silver: 'bg-gradient-to-br from-slate-200 to-slate-400 text-slate-800 ring-white',
-        gold: 'bg-gradient-to-br from-gold-300 to-gold-600 text-brand-950 ring-cream',
-        brand: 'bg-gradient-to-br from-brand-500 to-brand-800 text-gold-200 ring-gold-400',
-        diamond: 'bg-gradient-to-br from-sky-300 to-indigo-500 text-white ring-cyan-100'
-    };
+    // Odznak jako medaile: malovaný kov (icons/postup/medaile-<kov>.webp, .medaile-kov v src/input.css) a na něm symbol, nezískaný šedý
+    const MEDAL_TONES = new Set(['bronze', 'silver', 'gold', 'brand', 'diamond']);
     // Skupiny odznaků s ilustrovaným symbolem (branding/ikony/odznak-<skupina>.png → scripts/topic-icons.py; stejný seznam má sw.js)
     const BADGE_ART = new Set(['sberatel', 'odpovedi', 'rada', 'serie', 'dny', 'dokonale', 'dnes', 'bez-napovedy', 'tezke', 'chyby', 'vyzvy', 'vyhry',
         'vyhry-v-rade', 'zalozene', 'perfektni-vyzvy', 'uroven', 'poznane', 'vsestrannost', 'hvezdy', 'vsechna-temata', 'turnaje', 'turnaj-postupy',
@@ -11481,16 +11445,14 @@
         const boss = Boss ? Boss.bossOfBadge(badge.id) : null;
         // Emblém bosse týdne: portrét bosse v kulatém rámu v barvě bosse
         const art = boss
-            ? `<span data-badge-art class="boss-emblem boss-theme-${boss.id} absolute inset-[8%] overflow-hidden rounded-full${dim}"><img src="icons/topics/${Boss.artFor(boss.id, 1)}.webp" alt="" data-keep class="h-full w-full origin-[50%_22%] scale-[1.5] object-contain"></span>`
+            ? `<span data-badge-art class="boss-emblem boss-theme-${boss.id} absolute inset-[16%] overflow-hidden rounded-full${dim}"><img src="icons/topics/${Boss.artFor(boss.id, 1)}.webp" alt="" data-keep class="h-full w-full origin-[50%_22%] scale-[1.5] object-contain"></span>`
             : badge.topic && topicArt({ id: badge.topic })
-            ? `<img src="icons/topics/${badge.topic}.webp" alt="" class="h-[72%] w-[72%] object-contain${dim}">`
+            ? `<img src="icons/topics/${badge.topic}.webp" alt="" class="relative h-[60%] w-[60%] object-contain drop-shadow-sm${dim}">`
             : badgeArtOf(badge.group)
-                ? `<img src="icons/topics/${badgeArtOf(badge.group)}.webp" alt="" data-badge-art class="h-[74%] w-[74%] object-contain drop-shadow-sm${dim}">`
-                : `<i data-lucide="${badge.icon}" class="${iconSize}${dim}"></i>`;
+                ? `<img src="icons/topics/${badgeArtOf(badge.group)}.webp" alt="" data-badge-art class="relative h-[62%] w-[62%] object-contain drop-shadow-sm${dim}">`
+                : `<i data-lucide="${badge.icon}" class="relative ${iconSize}${dim}"></i>`;
         const lock = earned ? '' : '<span class="absolute -bottom-0.5 -right-0.5 flex h-[46%] w-[46%] items-center justify-center rounded-full bg-slate-600 text-white ring-1 ring-white dark:bg-slate-300 dark:text-slate-900 dark:ring-slate-800" data-medal-lock><i data-lucide="lock" class="h-[62%] w-[62%]"></i></span>';
-        return `<span class="relative flex ${size} shrink-0 items-center justify-center rounded-full ring-2 ${earned
-            ? (MEDAL_TONES[badge.tone] || MEDAL_TONES.gold)
-            : 'bg-slate-200 text-slate-500 ring-slate-300 dark:bg-slate-700 dark:text-slate-400 dark:ring-slate-600'} shadow-sm">${art}${lock}</span>`;
+        return `<span class="medaile-kov medaile-kov-${MEDAL_TONES.has(badge.tone) ? badge.tone : 'gold'}${earned ? '' : ' medaile-kov-zamcena'} relative flex ${size} shrink-0 items-center justify-center rounded-full text-cream">${art}${lock}</span>`;
     };
     // Symbol nového odznaku do karty oslavy: stejná medaile jako v Odznacích, velká jako sova oslavy (karta má stejnou výšku)
     const badgeCelebrationArt = (badge) => `<span data-celebration-badge="${escapeHtml(badge.id)}" class="-my-2 flex shrink-0">${medalHtml(badge, true, 'cele-stamp h-16 w-16', 'h-8 w-8')}</span>`;
@@ -11517,51 +11479,16 @@
         if (!compactBadges(BADGES.filter(item => progress.badges[item.id]).map(item => item.id)).includes(badge.id)) return '<p class="mt-1 text-[11px] leading-snug text-slate-500 dark:text-slate-400">Do vitríny v profilu jde vystavit nejvyšší získaný stupeň.</p>';
         return `<div class="mt-1.5">${showcaseToggle(Showcase.badge(badge.id))}</div>`;
     };
-    // Všechny odznaky po skupinách: řada medailí (získané barevné, další šedé), klepnutím na medaili podrobnosti
-    const openBadges = () => {
-        let selected = null;
-        const user = signedUser();
-        if (user && myShowcase === null) loadMyShowcase(user).then(() => { const overlay = document.getElementById('dialog-overlay'); if (overlay && overlay.dataset.title === 'Odznaky' && selected) render(); });
-        const render = () => {
-            const progress = loadProgress();
-            const c = normalizeCounters(progress.counters);
-            const x = badgeContext(progress);
-            const total = BADGES.length;
-            const have = BADGES.filter(badge => progress.badges[badge.id]).length;
-            const detail = selected ? BADGE_BY_ID[selected] : null;
-            const detailHtml = detail ? (() => {
-                const earned = progress.badges[detail.id];
-                const value = Math.min(detail.value(c, x), detail.goal);
-                return `<div class="flex items-center gap-3 rounded-2xl bg-white p-3 shadow-sm ring-2 ring-brand-600 dark:bg-slate-800">${medalHtml(detail, Boolean(earned), 'h-14 w-14', 'h-6 w-6')}
-                    <div class="min-w-0 flex-1"><p class="text-sm font-black text-slate-800 dark:text-slate-100">${escapeHtml(detail.title)}</p><p class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(detail.text)}</p>
-                    ${badgeReward(detail) ? `<p class="mt-0.5 text-[11px] font-bold leading-snug text-gold-800 dark:text-gold-300" data-badge-reward>${escapeHtml(badgeReward(detail))}</p>` : ''}${earned && compactBadges(BADGES.filter(badge => progress.badges[badge.id]).map(badge => badge.id)).includes(detail.id) ? '<p class="text-[11px] leading-snug text-slate-500 dark:text-slate-400">Můžeš ho mít jako titul u svého jména (Nastavení → Profil).</p>' : ''}
-                    <p class="mt-0.5 text-[11px] font-bold ${earned ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'}">${earned ? 'Získáno' : `${value} / ${detail.goal}`}</p>${earned ? '' : goalBar(value / detail.goal)}${showcaseBadge(detail, progress)}</div></div>`;
-            })() : '<p class="text-center text-xs text-slate-500 dark:text-slate-400">Klepni na medaili a uvidíš, jak ji získat.</p>';
-            const sections = BADGE_GROUPS.map(group => {
-                const earned = group.badges.filter(badge => progress.badges[badge.id]).length;
-                return `<section class="rounded-2xl bg-white p-2.5 shadow-sm dark:bg-slate-800">
-                    <div class="mb-1.5 flex items-center justify-between gap-2"><h4 class="min-w-0 text-[12px] font-black leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(group.title)}</h4><span class="shrink-0 text-[11px] font-bold text-slate-500 dark:text-slate-400">${earned}/${group.badges.length}</span></div>
-                    <div class="flex flex-wrap gap-1.5">${group.badges.map(badge => `<button type="button" data-badge="${badge.id}" aria-label="${escapeHtml(badge.title)}" title="${escapeHtml(`${badge.title}: ${badge.text}${badgeReward(badge) ? ` ${badgeReward(badge)}` : ''}`)}" class="-m-0.5 rounded-full p-0.5 ${selected === badge.id ? 'ring-2 ring-brand-600 ring-offset-2 dark:ring-offset-slate-800' : ''}">${medalHtml(badge, Boolean(progress.badges[badge.id]), 'h-9 w-9', 'h-4 w-4')}</button>`).join('')}</div>
-                </section>`;
-            }).join('');
-            showDialog('Odznaky', `
-                <div class="flex flex-col gap-3">
-                    <p class="text-sm font-black text-slate-800 dark:text-slate-100">${have} / ${total} <span class="font-semibold text-slate-500 dark:text-slate-400">získaných odznaků</span></p>
-                    <div class="sticky top-11 z-10 -mx-1 bg-slate-50 px-1 pb-2 dark:bg-slate-900">${detailHtml}</div>
-                    <div class="grid grid-cols-2 gap-1.5">${sections}</div>
-                    ${STICKY_BACK()}
-                </div>`, {
-                onClick: (event) => {
-                    const toggle = event.target.closest('[data-showcase-toggle]');
-                    if (toggle) { onShowcaseToggle(toggle, render); return; }
-                    const medal = event.target.closest('[data-badge]');
-                    if (medal) { selected = medal.dataset.badge; render(); }
-                }
-            });
-            applyProgress(document.getElementById('dialog-overlay'));
-        };
-        render();
-    };
+    // Okno Odznaky (odznaky-ui.js): přehled, skupiny a řada odznaků se všemi stupni
+    const badgesWindow = window.MudrlantOdznakyUi ? window.MudrlantOdznakyUi.create({
+        BADGE_GROUPS, BADGES, BADGE_BY_ID, escapeHtml, medalHtml, goalBar, uiArt, badgeReward, showDialog: (...args) => showDialog(...args),
+        applyProgress: (root) => applyProgress(root), stickyBack: () => STICKY_BACK(),
+        data: () => { const progress = loadProgress(); return { have: progress.badges, c: normalizeCounters(progress.counters), x: badgeContext(progress) }; },
+        compact: () => { const have = loadProgress().badges; return compactBadges(BADGES.filter(badge => have[badge.id]).map(badge => badge.id)); },
+        showcaseBadge: (badge) => showcaseBadge(badge, loadProgress()), onShowcaseToggle: (...args) => onShowcaseToggle(...args),
+        loadShowcase: (done) => { const user = signedUser(); if (user && myShowcase === null) loadMyShowcase(user).then(done); }
+    }) : null;
+    const openBadges = () => { if (badgesWindow) badgesWindow.open(); };
 
     // XP s mezerou po tisících („12 500“); nedělitelná mezera, ať se číslo nezalomí
     const formatXp = (value) => String(Math.round(value)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
@@ -11662,14 +11589,19 @@
             ...(Rewards ? [postupTile({ attrs: 'data-rewards-info="diplomas"', art: postupArt('diplom'), title: 'Diplomy', value: `${diplomas} / ${TOPICS.length}`, valueAttrs: 'data-diploma-count' })] : []),
             ...(Album && Rewards ? [postupTile({ attrs: 'data-rewards-info="album"', art: postupArt(Album.ALBUM_ART || 'album'), title: 'Album', value: `${album} %`, valueAttrs: 'data-album-percent' })] : []),
             ...(Passport ? [passportTile()] : []),
-            ...(Showcase && signedUser() && myShowcase !== null ? [postupTile({ attrs: 'data-open-showcase', art: postupArt('vitrina'), title: 'Vitrína', value: `${myShowcase.length} / ${Showcase.MAX}` })] : []),
             ...(Chronicle ? [postupTile({ attrs: 'data-open-chronicle aria-label="Kronika týdne: můj týden v kostce"', art: postupArt('sova-kronika'), title: 'Kronika', value: 'týden v kostce' })] : []),
             ...(Rewards ? [
                 postupTile({ attrs: 'data-rewards-info="freeze"', art: postupArt('ochrana-serie'), title: 'Ochrana série', value: `${rewardsState.freezes} z ${Rewards.MAX_FREEZES}`, valueAttrs: 'data-freeze-count' }),
                 postupTile({ attrs: 'data-rewards-info="chest"', art: postupArt('truhla'), title: 'Truhla', value: chest ? 'Čeká!' : escapeHtml(lastChestText(rewardsState) || 'za cíle týdne'), valueAttrs: 'data-chest-value', ready: Boolean(chest) })
             ] : []),
-            ...(gold ? [postupTile({ attrs: 'data-rewards-info="gold"', art: gold.icon, title: escapeHtml(gold.title), value: escapeHtml(gold.value), valueAttrs: 'data-gold-tile-value', ready: Boolean(gold.ready) })] : [])
+            ...(gold ? [postupTile({ attrs: 'data-rewards-info="gold"', art: gold.icon.replace('h-7 w-7', 'h-9 w-9 short:h-8 short:w-8 tiny:h-6 tiny:w-6'), title: escapeHtml(gold.title), value: escapeHtml(gold.value), valueAttrs: 'data-gold-tile-value', ready: Boolean(gold.ready) })] : [])
         ];
+        // Vitrína: pruh skříně s vystavenými trofejemi přes celou šířku (jen s účtem)
+        const showcaseStrip = Showcase && signedUser() && myShowcase !== null ? `
+            <button type="button" data-open-showcase aria-label="Vitrína: ${myShowcase.length} ze ${Showcase.MAX} trofejí vystaveno" class="vit-ram flex w-full shrink-0 items-center justify-between gap-2 rounded-[1.4rem] px-3 py-1.5 text-left active:scale-[0.99]">
+                <span class="min-w-0"><span class="block text-[15px] font-black leading-tight text-cream">Vitrína</span><span class="block text-[11px] font-bold leading-tight text-gold-200">${myShowcase.length ? `${myShowcase.length} z ${Showcase.MAX} trofejí` : 'Vystav své trofeje'}</span></span>
+                ${Showcase.stripHtml(myShowcase, showcaseHelpers())}
+            </button>` : '';
         return `
             <button type="button" data-open-levels class="btn-3d flex w-full shrink-0 items-center gap-3 rounded-[1.4rem] bg-gradient-to-br from-brand-700 to-brand-900 p-3 text-left text-white short:p-2.5 tiny:py-1.5" aria-label="Tabulka úrovní a titulů">
                 <span class="relative h-16 w-16 shrink-0 short:h-14 short:w-14 tiny:h-12 tiny:w-12" data-title-owl>${uiArt(titleOwlArt(level.realLevel, level.prestige), 'h-full w-full')}<span class="absolute -bottom-1 -right-1.5 flex h-8 w-8 flex-col items-center justify-center rounded-full ${level.prestige ? 'prestige-orb' : 'bg-gold-500 text-brand-950'} shadow-md ring-2 ring-brand-800"><span class="text-[7px] font-black uppercase leading-none">${level.prestige ? `★${level.prestige}` : 'úr.'}</span><span class="text-[13px] font-black leading-none">${level.level}</span></span></span>
@@ -11684,6 +11616,7 @@
             ${season ? `<div class="shrink-0">${Season.cardHtml(season)}</div>` : ''}
             ${renderGoalsCard()}
             <section id="postup-tiles" aria-label="Sbírky a odměny" class="${tiles.length > 10 ? 'postup-lots ' : ''}grid shrink-0 grid-cols-3 gap-2 short:gap-1.5">${tiles.join('')}</section>
+            ${showcaseStrip}
             ${goals.length ? `
             <section data-optional aria-label="Nejbližší odznaky" class="flex shrink-0 flex-col gap-1.5">
                 <h2 class="${SEC_LABEL}">Nejbližší odznaky</h2>
@@ -16865,7 +16798,6 @@
     };
 
     // --- Vitrína: titul a věci ze Sezóny Mudrlanta (showcase.js t:<titul>, s:<druh>:<id>) ---
-    const SEASON_KINDS = { frames: 'Rámeček', avatars: 'Postavička', accessories: 'Doplněk' };
     // Sezónní věci, které hráč má: [{ entry, category, item }]
     const seasonTrophies = () => {
         if (!Look || !Rewards || !Showcase || !Showcase.title) return [];
@@ -16878,34 +16810,6 @@
     const seasonTrophyArt = (category, item, cls) => category === 'frames' ? framePreview(item.id, `${cls} text-xl`)
         : category === 'avatars' ? avatarArt(item.id, cls) : category === 'accessories' ? `<img src="icons/doplnky/${escapeHtml(item.id)}-ikona.webp" alt="" class="${cls} object-contain">`
             : `<span class="flex ${cls} items-center justify-center rounded-full bg-gradient-to-br from-gold-200 to-gold-500 text-brand-950"><i data-lucide="crown" class="h-1/2 w-1/2"></i></span>`;
-    const openSeasonTrophies = () => {
-        const user = signedUser();
-        if (!user || !Showcase) return;
-        let opened = false;
-        const render = () => {
-            const overlay = document.getElementById('dialog-overlay');
-            if (opened && !(overlay && overlay.dataset.title === 'Odměny ze Sezóny')) return;
-            opened = true;
-            const list = seasonTrophies();
-            const row = ({ entry, category, item }) => `<li class="flex items-center gap-2.5 rounded-2xl bg-white p-2 shadow-sm dark:bg-slate-800">
-                    <span class="flex h-10 w-10 shrink-0 items-center justify-center">${seasonTrophyArt(category, item, 'h-9 w-9')}</span>
-                    <span class="min-w-0 flex-1"><span class="block wrap-anywhere text-[13px] font-black text-slate-800 dark:text-slate-100">${escapeHtml(item.title)}</span><span class="block wrap-anywhere text-[11px] font-semibold text-slate-500 dark:text-slate-400">${escapeHtml(category === 'titles' ? 'Titul sezóny' : `${SEASON_KINDS[category]} · ${item.month && Look ? Look.SEASON_MONTHS[item.month - 1] : 'Sezóna'}`)}</span></span>
-                    ${showcaseToggle(entry)}
-                </li>`;
-            showDialog('Odměny ze Sezóny', `<div class="flex flex-col gap-2">
-                    <p class="text-[13px] leading-snug text-slate-600 dark:text-slate-300">Titul a věci ze Sezóny Mudrlanta jdou vystavit ve vitríně. Jinak se získat nedají.</p>
-                    ${list.length ? `<ul class="flex flex-col gap-1.5">${list.map(row).join('')}</ul>` : '<p class="rounded-2xl bg-white p-3 text-center text-[13px] font-semibold text-slate-500 shadow-sm dark:bg-slate-800 dark:text-slate-400">Zatím nemáš nic ze Sezóny Mudrlanta. Titul Šampion sezóny a věci měsíce dává cesta odměn sezóny (záložka Postup).</p>'}
-                    ${dialogBackButton('mt-1')}
-                </div>`, {
-                onClick: (event) => {
-                    const toggle = event.target.closest('[data-showcase-toggle]');
-                    if (toggle) onShowcaseToggle(toggle, render);
-                }
-            });
-        };
-        render();
-    };
-
     // --- Tipy od Mudrlanta: žárovka s vysvětlením jedné funkce hry (výběr a pravidla v tips.js) ---
     const readTipsState = () => Tips.parse(readJson(KEYS.tips));
     const writeTipsState = (value) => writeJson(KEYS.tips, value);
