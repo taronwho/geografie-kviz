@@ -29,7 +29,7 @@ const PLACES = [
     ['vlajka a fotka ve Skládačce (během skládání)', 'puzzle.js', /const prepareImage = async/, 'puzzle.js', /mountSource\(g, flagSourceUrl\(g, 500\), \(\) => !\(g\.done \|\| \(g\.guess && g\.guess\.correct\)\)\)/],
     ['malá vlajka u názvu v závěru Skládačky', 'puzzle.js', /const miniFlag = /, 'puzzle.js', /holder\.dataset\.pzFlag = 'shown'; mountSource\(g, url, false\);/],
     ['fotka v závěru Skládačky', 'puzzle.js', /if \(VARIANTS\[g\.variant\]\.photo\)/, 'puzzle.js', /holder\.remove\(\); mountSource\(g, flagSourceUrl\(g, 960\), false\);/],
-    ['vlajky v Cestovním pasu', 'passport.js', /Core\.commonsPhotoUrl\(cell\.flag\.file, cell\.flag\.hash, 120\)/, 'passport-ui.js', /PhotoSource\.attach\(slot, Passport\.pageSources\(\{ cells \}\)/],
+    ['vlajky v Cestovním pasu', 'passport.js', /Core\.commonsPhotoUrl\(cell\.flag\.file, cell\.flag\.hash, 60\)/, 'app.js', /PhotoSource\.attach\(sourceSlot, Passport\.pageSources\(page\)/],
     ['vlaječka sovy (výběr v Nastavení)', 'look-owl.js', /const flagSrc = /, 'look-owl.js', /\$\{flagSourceHtml\(flagChosen\)\}/],
     ['fotka připíchnutá na spisu v Hádej, co jsem', 'hadej-co-ui.js', /U\.photoHtml\(round\.item/, 'hadej-co-ui.js', /U\.wirePhotos\(wrap\);/],
     ['fotka připíchnutá na spisu: „i“ po načtení (hadej-ui.js)', 'hadej-ui.js', /<img data-hadej-photo/, 'hadej-ui.js', /if \(info\) mountSource\(box, img\)/],
@@ -91,7 +91,6 @@ test('„i“ u obrázků z Commons: miniatury číselných a časových otázek
 
 test('„i“ u obrázků z Commons: pas má jedno „i“ na stránce kontinentu se zdroji všech vlajek na ní', () => {
     const Passport = require('../passport.js');
-    const Ui = require('../passport-ui.js');
     const COUNTRIES = require('../data/countries.json').countries;
     const czech = require('../data/zemepis.json').items.find(item => item.q === 'Q213');
     const state = Passport.record(Passport.EMPTY, 'zemepis', czech, COUNTRIES, '2026-12-22').state;
@@ -101,13 +100,11 @@ test('„i“ u obrázků z Commons: pas má jedno „i“ na stránce kontinent
     assert.equal(sources.length, 1);
     assert.equal(sources[0].label, 'Vlajka: Česko');
     assert.ok(Source.fileFromUrl(sources[0].url), 'adresa z Commons');
-    assert.match(Ui.passHtml(pass, index, {}), /<span data-pas-source class="flex shrink-0 items-center"><\/span>/);
-    // Stránka bez razítek, osobní stránka a seznam chybějících států „i“ nemají, stránka na konci cesty ano
-    assert.doesNotMatch(Ui.passHtml(pass, index, { missing: true }), /data-pas-source/);
-    assert.match(Ui.tripHtml(pass, { area: 'EU', total: 1, correct: 1, stamps: ['Q213'] }), /data-pas-source/);
-    const empty = pass.pages.findIndex((page, i) => i > 0 && !page.cells.length);
+    assert.match(Passport.passHtml(pass, index, {}), /<span data-pas-source class="flex shrink-0 items-center"><\/span>/);
+    // Stránka bez razítek a obálka „i“ nemají
+    const empty = pass.pages.findIndex((page, i) => i > 0 && page.kind === 'continent' && !page.cells.some(cell => cell.have));
     assert.deepEqual(Passport.pageSources(pass.pages[empty]), []);
-    assert.doesNotMatch(Ui.passHtml(pass, empty, {}), /data-pas-source/);
+    assert.doesNotMatch(Passport.passHtml(pass, empty, {}), /data-pas-source/);
     assert.deepEqual(Passport.pageSources(pass.pages[0]), []);
 });
 

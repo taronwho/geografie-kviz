@@ -17,7 +17,7 @@ ani dlaždice z NASA „i“ nemají (nejsou z Commons).
 | Vlajky a znaky v možnostech Dobývání (nové) | jedno světlé kolečko v záhlaví listu vedle hvězd, pro všechny čtyři | stejně, v okně jen Obrázek 1 až 4 |
 | Vlajka ve Skládačce (nové) | světlé kolečko v horním řádku za počtem tahů | dokud vlajka není složená nebo uhodnutá |
 | Malá vlajka u názvu v závěru Skládačky (nové, i u obrysu státu) | světlé kolečko za názvem | nikdy (hra je hotová) |
-| Vlajky v Cestovním pasu (nové) | jedno světlé kolečko v záhlaví stránky světadílu a na konci cesty, pro všechny vlajky v razítkách na stránce | nikdy (stát je napsaný) |
+| Vlajky v Cestovním pasu (nové) | jedno světlé kolečko v záhlaví stránky kontinentu, pro všechny získané vlajky na stránce | nikdy (stát je napsaný) |
 | Vlaječka sovy (nové) | světlé kolečko vedle výběru vlajky v Nastavení, Mudrlant | nikdy (stát je ve výběru) |
 | Fotka připíchnutá na spisu v Hádej, co jsem (nové) | malý papírový štítek vpravo dole na fotce (připínáček je nahoře) | nikdy, fotka je až ve výsledku |
 | Pohlednice v Hádej, kde jsem (nové) | jeden malý papírový štítek vlevo dole na fotce (vpravo dole je znak) pro fotku, vlajku i znak, které se načetly | nikdy, pohlednice je až ve výsledku |

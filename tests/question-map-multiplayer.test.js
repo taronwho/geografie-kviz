@@ -146,7 +146,7 @@ test('zapojení v aplikaci: výzva a turnaj podle semínka, Kvíz dne a dnešní
     assert.match(app, /maps: tournamentMaps\(tournament\)/);
     assert.match(app, /maps: tournamentMaps\(view\.tournament\)/);
     // Kvíz dne (mode 'quiz') a dnešní otázky (mode 'daily'): mapa jen ve výzvě a v tréninku
-    assert.match(app, /: mode !== 'practice' \|\| pool\.kind === 'mistakes' \|\| pool\.kind === 'review' \|\| pool\.kind === 'cesta' \? null/);
+    assert.match(app, /: mode !== 'practice' \|\| pool\.kind === 'mistakes' \|\| pool\.kind === 'review' \? null/);
     // Uložená otázka na mapě jde hrát (zamrzlé otázky) a rozpis ji ukáže jako „Ukaž na mapě“
     assert.match(app, /data\.question\.type === 'map' \? Boolean\(MapQuestion && MapQuestion\.playableMap\(data\.question\)\)/);
     assert.match(app, /const MAP_BREAKDOWN_TITLE = 'Ukaž na mapě';/);

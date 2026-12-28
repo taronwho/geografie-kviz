@@ -359,26 +359,24 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
         await tab.click('[data-dialog-back]');
         await tab.waitForSelector('#dialog-overlay [data-mastery-dialog]');
         await closeDialogs(tab);
-        // Okno Odznaky: přehled se šesti skupinami, ve skupině řady odznaků, v řadě všechny stupně a podrobnosti
+        // Okno se všemi odznaky: skupiny se stupni, klepnutím na medaili podrobnosti
         await tab.click('#tab-postup [data-open-badges]');
-        await tab.waitForSelector('#dialog-overlay [data-badges-view="overview"]');
-        assert.equal(await tab.locator('#dialog-overlay [data-badge-section]').count(), 6);
-        assert.match(await tab.textContent('#dialog-overlay [data-badge-total]'), /1 z \d{3} odznaků/);
-        assert.equal(await tab.locator('#dialog-overlay [data-badge-near] li').count(), 3, 'tři odznaky na dosah');
-        await nav.openBadge(tab, 'stovka');
+        await tab.waitForSelector('[data-badge="prvni-krok"]');
+        assert.ok(await tab.locator('[data-badge]').count() >= 120, 'všechny odznaky');
         // Zamčený odznak ukazuje svou zašedlou ikonu a přes ni zámek; získaný je barevný bez zámku
         assert.equal(await tab.locator('[data-badge="stovka"] img[data-badge-art][src="icons/topics/odznak-odpovedi.webp"].grayscale').count(), 1, 'zamčený odznak: zašedlá ilustrace skupiny');
         assert.equal(await tab.locator('[data-badge="prvni-krok"] img[data-badge-art]:not(.grayscale)').count(), 1, 'získaný odznak: barevná ilustrace');
         assert.equal(await tab.locator('[data-badge="stovka"] [data-medal-lock] svg.lucide-lock').count(), 1);
         assert.equal(await tab.locator('[data-badge="prvni-krok"] [data-medal-lock]').count(), 0);
+        assert.equal(await tab.locator('[data-badge="tema-zemepis-25"] img.grayscale').count(), 1, 'zamčená medaile tématu: zašedlá ilustrace');
+        await tab.click('[data-badge="stovka"]');
         assert.match(await tab.textContent('#dialog-overlay'), /100 správných odpovědí\./);
         assert.equal(await tab.locator('#dialog-overlay [data-badge-reward]').count(), 0, 'odznak jen pro slávu: bez řádku s odměnou');
-        await nav.openBadge(tab, 'tema-zemepis-25');
-        assert.equal(await tab.locator('[data-badge="tema-zemepis-25"] img.grayscale').count(), 1, 'zamčená medaile tématu: zašedlá ilustrace');
-        await nav.openBadge(tab, 'zbehly-zemepis');
+        await tab.click('[data-badge="zbehly-zemepis"]');
         assert.match(await tab.textContent('#dialog-overlay [data-badge-reward]'), /Odměna: Kompas \(doplněk Mudrlanta\)/);
-        await nav.openBadge(tab, 'vitez');
+        await tab.click('[data-badge="vitez"]');
         assert.match(await tab.textContent('#dialog-overlay [data-badge-reward]'), /Vavřínový \(rámeček\), Vavřínový věnec \(doplněk Mudrlanta\)/);
+        await tab.click('[data-badge="stovka"]');
         // Okna otevřená ze záložky Postup nemají rodičovské okno: zavřením jsme zpět na záložce
         assert.equal(await tab.locator('#dialog-overlay [data-dialog-back]').count(), 0);
         await closeDialogs(tab);

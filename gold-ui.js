@@ -231,7 +231,7 @@
     const openGoldInfo = () => {
         if (!Gold) return;
         touchTip('gold');
-        showDialog('Zlaté střípky', `${Gold.infoHtml(loadGold())}${dialogBackButton('mt-2.5')}`, {
+        showDialog('Zlatá otázka', `${Gold.infoHtml(loadGold())}${dialogBackButton('mt-2.5')}`, {
             onClick: (event) => { if (event.target.closest('[data-gold-open]')) { closeDialog(); openChestOverlay(true); } }
         });
         renderIcons(document.getElementById('dialog-overlay'));

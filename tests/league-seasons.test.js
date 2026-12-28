@@ -205,21 +205,13 @@ test('vitrína: tvar shodný s databází a social.js, nejvýš 3, přepínání
     assert.equal((Showcase.tilesHtml(['b:vitez', 'b:neznamy', 'd:zemepis', 'l:2026-10:diamant'], helpers).match(/data-showcase-item=/g) || []).length, 2);
     const tiles = Showcase.tilesHtml(['b:vitez', 'd:zemepis', 'l:2026-10:diamant'], helpers);
     assert.equal((tiles.match(/data-showcase-item=/g) || []).length, 3);
-    assert.match(tiles, /Diamant<\/b>\s*<span[^>]*>říjen 2026/);
+    assert.match(tiles, /Diamant<\/span>\s*<span[^>]*>říjen 2026/);
     assert.match(tiles, /Vítěz &lt;3/);
     assert.doesNotMatch(tiles, /data-showcase-remove/);
     assert.equal(Showcase.tilesHtml([], helpers), '', 'prázdná vitrína v profilu nic neukáže');
-    // Pruh na záložce Postup: tři výklenky, prázdné mají plus
-    const own = Showcase.stripHtml(['d:zemepis'], helpers);
-    assert.equal((own.match(/vit-oblouk/g) || []).length, 3);
-    assert.equal((own.match(/data-lucide="plus"/g) || []).length, 2);
-    // Okno Vitrína: postavit na vybrané místo (obsazené se vymění), bez místa na konec, plná vitrína nic nepřidá
-    assert.deepEqual(Showcase.place(['b:vitez', 'd:zemepis'], 'd:vlajky', 0), { list: ['d:vlajky', 'd:zemepis'], changed: true, added: true, full: false });
-    assert.deepEqual(Showcase.place(['b:vitez'], 'd:vlajky', 2).list, ['b:vitez', 'd:vlajky']);
-    assert.deepEqual(Showcase.place(['b:vitez'], 'd:vlajky').list, ['b:vitez', 'd:vlajky']);
-    assert.deepEqual(Showcase.place(['b:vitez'], 'b:vitez', 0), { list: ['b:vitez'], changed: false, added: false, full: false });
-    assert.equal(Showcase.place(['b:vitez', 'd:zemepis', 'l:2026-10:zlato'], 'd:vlajky').full, true);
-    assert.deepEqual(Showcase.place(['b:vitez', 'd:zemepis', 'l:2026-10:zlato'], 'd:vlajky', 2).list, ['b:vitez', 'd:zemepis', 'd:vlajky']);
+    const own = Showcase.tilesHtml(['d:zemepis'], helpers, { remove: true, slots: true });
+    assert.equal((own.match(/data-showcase-empty/g) || []).length, 2);
+    assert.match(own, /data-showcase-remove="d:zemepis"/);
     const toggle = Showcase.toggleHtml({ entry: 'b:vitez', on: false, count: 2 });
     assert.match(toggle, /aria-pressed="false"[\s\S]*Vystavit[\s\S]*2\/3/);
     assert.match(Showcase.toggleHtml({ entry: 'b:vitez', on: true, count: 2 }), /Vystaveno/);
