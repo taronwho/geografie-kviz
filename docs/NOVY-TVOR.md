@@ -11,6 +11,8 @@ v repozitáři jsou v `CLAUDE.md`, příklad celého postupu i s chybami, které
 - Skupina podle skutečnosti: `bird`, `reptile`, `bug`. Rod `g` sedí s českým názvem i s texty.
 - Zajímavosti a popis vejce jsou ověřené a česky. Vejce ani jeho popis neprozradí, kdo se vylíhne.
 - Celková šance na vzácné, super vzácné a legendární tvory se novým tvorem nemění.
+- **Co jí** (oddíl 138): přísný býložravec do `BYLOZRAVCI`, lovec bez rostlin do `MASOZRAVCI` v `nest-predmety.js`, ať mu hra nenabízí jídlo proti
+  přírodě. Druhé oblíbené jídlo (`FAVS2`) jen když sedí se skutečností.
 
 ## 2. Oči ve všech pěti fázích
 

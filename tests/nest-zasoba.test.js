@@ -54,6 +54,8 @@ test('každá věc má popis, k čemu je, bez tří teček', () => {
         const text = ZasobaUi.purpose(Nest, id);
         assert.ok(text.startsWith(item.note), id);
         assert.doesNotMatch(text, /…|\.\.\./, id);
+        const lines = text.split(/(?<=\.) /);
+        assert.equal(new Set(lines).size, lines.length, `${id}: žádná věta dvakrát`);
     }
     assert.match(ZasobaUi.purpose(Nest, 'zizalky'), /Splní potřebu Hlad \(Nakrmit\)\./);
     assert.match(ZasobaUi.purpose(Nest, 'mysi-susenka'), /peříčko navíc/);
@@ -93,7 +95,40 @@ test('Zásoba: tlačítka věcí a okno věci v nest-zasoba-ui.js, Tržnice má 
     assert.match(ui, /data-zasoba-item="\$\{id\}"/);
     assert.match(ui, /data-zasoba-detail=/);
     assert.match(ui, /ZasobaUi\.create\(/);
-    assert.match(ui, /\{ id: 'leky', label: 'Lékárna', has: \(item\) => Boolean\(item\.cure \|\| item\.boost\) \}/);
+    assert.match(ui, /\{ id: 'leky', label: 'Lékárna', has: \(item\) => Boolean\(item\.cure \|\| item\.boost \|\| item\.forget\) \}/);
     assert.match(ui, /item\.tier === 'better' \? ' hn-rare' : item\.cure \? ' hn-cure-ring'/);
     assert.doesNotMatch(require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'nest-zasoba-ui.js'), 'utf8'), /style="/, 'CSP');
+});
+
+test('oddíl 138: posouvaný seznam se vrátí na místo, jiná kategorie začíná nahoře, prolnutí na konci zmizí', () => {
+    const fake = (room) => {
+        const el = { scrollHeight: 200 + room, clientHeight: 200, scrollTop: 0, isConnected: true, vars: {}, on: {} };
+        el.style = { setProperty: (name, value) => { el.vars[name] = value; } };
+        el.addEventListener = (name, run) => { el.on[name] = run; };
+        el.to = (top) => { el.scrollTop = top; el.on.scroll(); };
+        return el;
+    };
+    const memo = { key: '', top: 0 };
+    const food = fake(300);
+    ZasobaUi.watchList(food, memo, 'jidlo');
+    assert.deepEqual([food.scrollTop, food.vars['--hn-fade']], [0, '28px']);
+    food.to(290);
+    assert.equal(food.vars['--hn-fade'], '10px', 'ke konci se prolnutí ztrácí');
+    food.to(300);
+    assert.equal(food.vars['--hn-fade'], '0px');
+    // Překreslení po koupi: stejné místo. Dobíhající posun vyměněného seznamu místo nepřepíše
+    const again = fake(300);
+    ZasobaUi.watchList(again, memo, 'jidlo');
+    food.isConnected = false;
+    food.to(0);
+    assert.deepEqual([again.scrollTop, memo.top], [300, 300]);
+    // Kratší seznam (prodaná věc zmizela) dojede jen na svůj konec a dál platí ten
+    const shorter = fake(40);
+    let y = 0;
+    Object.defineProperty(shorter, 'scrollTop', { get: () => y, set: (value) => { y = Math.min(40, value); } });
+    ZasobaUi.watchList(shorter, memo, 'jidlo');
+    assert.deepEqual([shorter.scrollTop, memo.top], [40, 40]);
+    const toys = fake(0);
+    ZasobaUi.watchList(toys, memo, 'hracky');
+    assert.deepEqual([toys.scrollTop, memo.top, toys.vars['--hn-fade']], [0, 0, '0px'], 'jiná kategorie nahoře, krátký seznam bez prolnutí');
 });
