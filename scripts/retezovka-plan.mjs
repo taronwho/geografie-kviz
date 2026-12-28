@@ -88,6 +88,18 @@ export const createPlanner = (builder, { seed = 'hotove', banned = new Set(), ta
         if (known === undefined) row.set(b, known = leakNames(a, b) || leakNames(b, a));
         return known;
     };
+    // Otázka nesmí prozradit pozdější věc řetězu a odpověď spojená s věcí o dva dřív potřebuje aspoň jednu nesprávnou možnost spojenou také.
+    // Celou cestu ověří až check, tohle vyřadí většinu slepých cest hned (paměť podle vazby, směru a věci)
+    const remember = (test) => { const known = [new Map(), new Map()]; return (edge, forward, node) => {
+        const side = known[forward ? 1 : 0];
+        let row = side.get(edge);
+        if (!row) side.set(edge, row = new Map());
+        let value = row.get(node);
+        if (value === undefined) row.set(node, value = test(edge, forward, node));
+        return value;
+    }; };
+    const quiet = remember((edge, forward, node) => Boolean(builder.speak(edge, forward, { later: [node] })));
+    const veiled = remember((edge, forward, node) => !builder.linked(node, forward ? edge.b : edge.a) || builder.wrongPool(edge, forward).some(x => x !== node && builder.linked(node, x)));
     const inside = new Set([...degree].filter(([, count]) => count > 1).map(([node]) => node));
     const inner = (node) => inside.has(node);
     // Začátek řetězu je věc, nebo krátká nápověda („Mládě v kapse“)
@@ -214,6 +226,13 @@ export const createPlanner = (builder, { seed = 'hotove', banned = new Set(), ta
             const two = first ? seen[1] : seen[seen.length - 2];
             if (two && !two.geo && !isHub(two) && !(first && (other.geo || isHub(other))) && builder.linked(other, two)) return false;
             for (const node of seen) if (leak(node, other)) return false;
+            if (first) {
+                if (near && !veiled(near.edge, near.edge.a === near.from, other)) return false;
+                for (const node of seen) if (node !== entry.from && !quiet(entry.edge, entry.edge.a === other, node)) return false;
+            } else {
+                if (two && !veiled(entry.edge, entry.edge.a === entry.from, two)) return false;
+                for (const link of links) if (!quiet(link.edge, link.edge.a === link.from, other)) return false;
+            }
             // Tentýž úsek cesty už má jiný den
             const piece = pieceWith(seen, other, first);
             return !piece || (!taken.has(piece) && (evict > 0 || !(pieceDays.get(piece) || []).length));

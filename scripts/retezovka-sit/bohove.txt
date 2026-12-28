@@ -171,5 +171,5 @@ Lovci ve sněhu = *Pes domácí; +Straka obecná
 Olympia = Kocour domácí
 Noční hlídka = Kur domácí; +Pes domácí
 Rytíř, smrt a ďábel = Pes domácí; Kůň domácí
-Zahrada pozemských rozkoší = Sova; +Kůň domácí; +Žirafa; +Slon africký
+Zahrada pozemských rozkoší = +Sova; +Kůň domácí; +Žirafa; +Slon africký
 Senoseč = Kůň domácí; +Pes domácí

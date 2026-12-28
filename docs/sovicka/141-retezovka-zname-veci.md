@@ -35,7 +35,7 @@ stejně jako u ostatních denních her, které odpovědi počítají přímo v t
 - Obor nebo sport osoby se neptá hned po otázce, která ho prozradila (kdo režíroval, kdo hrál), kromě prvních tří článků.
 - Řetěz má věci většinou aspoň ze čtyř okruhů, nikdy méně než ze tří. Odstup otázek je níž, věc se vrací nejdřív za 30 dní (obvykle za 40,
   `NODE_WISH`), skupina (žánr, nástroj) za 12, obor a století za 7, země a velké město za 6 dní, vždycky s jinou dvojicí (`NODE_REST`,
-  `GROUP_REST`, `HUB_REST`, `PLACE_REST`). Plánovač zkouší den postavit s delším odstupem a čtyřmi okruhy, potom s kratším
+  `GROUP_REST`, `HUB_REST`, `PLACE_REST`). U století a desetiletí se napřed snaží o 14 dní a u zemí a měst o 10 (`ERA_WISH`, `PLACE_WISH`). Plánovač zkouší den postavit s delším odstupem a čtyřmi okruhy, potom s kratším
   odstupem a teprve nakonec se třemi okruhy.
 - **Bez opakování:** všechny řetězy dne i cvičné mají různou cestu a žádné dva nemají za sebou víc než tři společné věci, ani pozpátku
   (`SHARED`, `pieces`). Nejkratší odstup stejné otázky se stejnou odpovědí v řetězech dne je **400 dní** (`PAIR_REST`, plánovač se napřed
@@ -46,6 +46,8 @@ stejně jako u ostatních denních her, které odpovědi počítají přímo v t
 - **Dostavění dnů:** když na den cesta nezbyde, vezme si věci jiného dne, který hned najde jinou cestu (`settle`). Dnů jen se třemi
   okruhy smí zbýt nejvýš 8 % (`THIN`), ostatním plánovač hledá pestřejší cestu.
 - Obor osoby (literatura, výtvarné umění) je obvykle jen v posledním článku, uprostřed řetězu by po něm šla druhá obecná otázka.
+- **Obecné otázky co nejméně:** století, desetiletí, obor a země osoby mají srážku (`DULL`), plánovač po nich sahá, až když není nic
+  zajímavějšího. V nových dnech jich je asi šestina, v prvních dvou letech to byla víc než čtvrtina.
 - Čísla obtížnosti článku: úroveň vazby, její typ a jak blízké jsou nesprávné možnosti. Součet za den má být kolem `TARGET`,
   test hlídá rozptyl.
 - Na začátku řetězu jsou nesprávné možnosti zjevně jiné, na konci co nejpodobnější (`NEARNESS`, `HOME`: česká věc mezi českými).
@@ -79,4 +81,28 @@ stejně jako u ostatních denních her, které odpovědi počítají přímo v t
    a změní se jen dotčené dny. `MOZNOSTI=1` vybere u budoucích dnů znovu nesprávné možnosti, `ZNOVU=1` naplánuje budoucí dny celé znovu.
    Den, kterému po nové pravdě nezbudou jistě nesprávné možnosti, se sám postaví znovu.
 3. `--vypis složka` přidá čitelný výpis na kontrolu očima. Patří mimo repozitář (repozitář je veřejný a výpis prozrazuje budoucí dny).
-4. Řetězy končí 29. 12. 2028 (`LAST`). Prodloužení: posunout `LAST` v `chain-hotove.js` a `DAYS` ve skriptu, spustit skript.
+4. Řetězy končí 31. 12. 2031 (`LAST`), je to 1 828 dnů. Prodloužení: posunout `LAST` v `chain-hotove.js` a poslední měsíc v `sw.js` (`CHAIN_MONTHS`)
+   a spustit skript s `DRZ=<dosavadní poslední den>`. Uložené dny do toho data i cvičné řetězy pak zůstanou beze změny a nové dny s nimi drží
+   stejné rozestupy (dvojice, věci, Záchrany i společné úseky cesty). Takhle vznikly dny od 30. 12. 2028. Než se kalendář prodlouží znovu,
+   je potřeba síť rozšířit: s dnešní sítí začíná být ke konci roku 2031 těsno a plánovač sahá po kratších odstupech.
+
+### Rozšíření sítě na pět let (28. 12. 2026)
+
+Síť prvních dvou let měla 12 485 vazeb a na delší dobu nestačila: úzkým hrdlem byly příroda, věda, umění a mytologie. Přibylo přes 2 700 vazeb
+v nových souborech a hlavně nové druhy otázek, ať se řetězy neptají dokola na země, města a století.
+
+| Soubor | Co je v něm |
+|---|---|
+| `povolani.txt` | povolání podle pomůcky, u postav a v životopisech slavných jmen |
+| `zvyky.txt` | svátky, zvyky a znamení zvěrokruhu |
+| `vecernicky.txt` | pohádky, večerníčky, předměty a dopravní prostředky postav |
+| `cisla.txt` | čísla (počty strun, hráčů, nohou, čísla v příbězích, na dresech) |
+| `zdravi.txt` | tělo, nemoci, slavná jména s nemocí, rčení o těle |
+| `obloha.txt` | vesmír, souhvězdí a počasí |
+| `smery.txt` | směry v malbě, hudbě a literatuře |
+| `bohove.txt` | mýty, bible a legendy: rodiče, zvířata, předměty a místa |
+| `rostliny.txt`, `zvirata.txt` | květy, plody, hlasy, mláďata, domovy a zvířata slavných jmen |
+| `kuchyne.txt` | druhy jídel, popisy jídel a co k nim patří v kuchyni |
+| `znacky.txt`, `realie.txt` | loga, barvy a hesla značek, zkratky, výrobky měst |
+| `slovicka.txt` | rčení, přirovnání, pozdravy v jiných jazycích, hlášky a věty z knih |
+| `mosty2.txt` | mosty mezi okruhy: kluby, knihy a jména se zvířaty, filmy podle tématu a jídla, jídlo podle zvířete |

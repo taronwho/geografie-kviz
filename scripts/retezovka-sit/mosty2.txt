@@ -414,3 +414,6 @@ Adršpašsko-teplické skály = *Pískovec
 25 = *Roky do stříbrné svatby
 50 = *Roky do zlaté svatby; +Roky do stříbrné svatby
 60 = Roky do diamantové svatby
+
+## osobaudalost
+Karel IV. = +Smrt Karla IV.

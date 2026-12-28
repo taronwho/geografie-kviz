@@ -35,10 +35,11 @@ const sit = Promise.all([import('../scripts/retezovka-sit.mjs'), import('../scri
     return { net, nodes, truths, edges, TYPES, plan, sameRoot, twinNames };
 });
 
-test('každý den od 30. 12. 2026 má dva roky dopředu svůj řetěz a cvičných je aspoň sto', () => {
+test('každý den od 30. 12. 2026 má pět let dopředu svůj řetěz a cvičných je aspoň sto', () => {
     assert.equal(Hotove.FROM, '2026-12-30');
     assert.equal(Chain.READY_FROM, Hotove.FROM);
-    assert.ok(DAYS.length >= 730, `${DAYS.length} dnů`);
+    assert.equal(Hotove.LAST, '2031-12-31');
+    assert.equal(DAYS.length, 1828);
     for (const { day, chain } of CHAINS) assert.ok(chain, `${day} nemá řetěz`);
     assert.ok(PRACTICE.length >= 100 && PRACTICE.every(({ chain }) => chain));
     // V souboru měsíce jsou jen jeho dny
@@ -296,9 +297,10 @@ test('service worker má předem jen soubor tohoto a příštího měsíce a oba
     };
     assert.deepEqual(shellAt('2026-12-28T10:00:00Z'), ['data/retezovka/2026-12.json', 'data/retezovka/2027-01.json']);
     assert.deepEqual(shellAt('2027-12-31T10:00:00Z'), ['data/retezovka/2027-12.json', 'data/retezovka/2028-01.json']);
-    assert.deepEqual(shellAt('2028-12-05T10:00:00Z'), ['data/retezovka/2028-12.json']);
-    assert.deepEqual(shellAt('2029-06-05T10:00:00Z'), []);
-    for (const file of [...shellAt('2026-12-28T10:00:00Z'), ...shellAt('2028-12-05T10:00:00Z')]) assert.ok(fs.existsSync(path.join(ROOT, file)), file);
+    assert.deepEqual(shellAt('2028-12-05T10:00:00Z'), ['data/retezovka/2028-12.json', 'data/retezovka/2029-01.json']);
+    assert.deepEqual(shellAt('2031-12-05T10:00:00Z'), ['data/retezovka/2031-12.json']);
+    assert.deepEqual(shellAt('2032-06-05T10:00:00Z'), []);
+    for (const file of [...shellAt('2026-12-28T10:00:00Z'), ...shellAt('2028-12-05T10:00:00Z'), ...shellAt('2031-12-05T10:00:00Z')]) assert.ok(fs.existsSync(path.join(ROOT, file)), file);
 });
 
 test('cvičná řetězovka: napřed řetězy, které na zařízení ještě nebyly, dvakrát za sebou nikdy stejný', () => {
