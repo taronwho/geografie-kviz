@@ -75,7 +75,7 @@ test('materiál: 2 kusy za výhru, 1 za 2. a 3. místo, nejvýš 5 denně zvlá�
 
 test('když už není co stavět, je místo materiálu běžná věc; věc nad plnou zásobu je peříčko, i po sloučení', () => {
     assert.deepEqual(series(player(built()), 0, [{ place: 1 }, { place: 2 }]).got.map(g => [g.f, matsOf(g), itemsOf(g)]), [[24, 0, 3], [12, 0, 1]]);
-    const full = player({ ...built(), g: { 'test|vse': { d: at(-2), i: { zizalky: 60 } } } });
+    const full = player({ ...built(), g: { 'test|vse': { d: at(-2), i: { zizalky: Nest.COMMON_CAP } } } });
     const { got, state } = series(full, 0, [{ place: 1 }, { place: 2 }]);
     assert.deepEqual(got.map(g => [g.f, itemsOf(g)]), [[24 + 3, 0], [12 + 1, 0]]);
     assert.equal(feathers(merged(state, tablet(state), 0)), feathers(state));
@@ -140,7 +140,7 @@ test('strop materiálu platí i po sloučení: tři výhry ze dvou nebo tří za
     const orders = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]].map(([x, y, z]) => merged(merged(sides[x], sides[y], 0), sides[z], 0));
     for (const state of orders) assert.deepEqual([mats(state), feathers(state), state.g], [5, 54, orders[0].g]);
     // Plná zásoba: místo kusů peříčka, i ta jen za pět kusů
-    const full = player({ ...built(), g: { 'test|vse': { d: at(-2), i: { zizalky: 60 } } } });
+    const full = player({ ...built(), g: { 'test|vse': { d: at(-2), i: { zizalky: Nest.COMMON_CAP } } } });
     const alone = series(full, 0, [{ hour: 10 }, { hour: 11 }, { hour: 12 }]).state;
     const left = series(full, 0, [{ hour: 10 }, { hour: 11 }], 'telefon').state;
     const right = play(tablet(full), 0, 'tablet', { hour: 12 }).state;

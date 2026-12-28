@@ -1,6 +1,6 @@
 # Mudrlant – předávací shrnutí
 
-Stav k 28. 12. 2026. Živá verze: https://taronwho.github.io/geografie-kviz/app/, databáze ve schématu 122 (105 druhů v Hnízdě i v Karetním duelu). Poslední nasazené celky: nový Víkendový kvíz, Řetězovka ze známých věcí, Půlnoční výzva, opravy osmi tvorů z 27. 12., nový začátek hry s tutoriálem a zrušené psaní odpovědí z 28. 12. Starší nasazení jsou v `docs/HISTORIE-NASAZENI.md`.
+Stav k 28. 12. 2026. Živá verze: https://taronwho.github.io/geografie-kviz/app/, databáze ve schématu 123 (105 druhů v Hnízdě i v Karetním duelu). Poslední nasazené celky: nové předměty s Přáním dne a schopnostmi Ochrana a Léčení, nový Víkendový kvíz, Řetězovka ze známých věcí, Půlnoční výzva, opravy osmi tvorů z 27. 12., nový začátek hry s tutoriálem a zrušené psaní odpovědí z 28. 12. Starší nasazení jsou v `docs/HISTORIE-NASAZENI.md`.
 
 Tento soubor je vstupní bod pro dalšího vývojáře nebo agenta. Závazná pracovní pravidla jsou v `CLAUDE.md`. Podrobný popis funkcí je v `README.md`. Návrhy a rozhodnutí k Hnízdu jsou v `docs/SOVICKA.md` (rejstřík oddílů v `docs/sovicka/`). Obrázky, prompty a kredity jsou v `docs/OBRAZKY.md` (oddíly v `docs/obrazky/`).
 
@@ -21,7 +21,7 @@ Hlavní obrazovky jsou záložky spodní lišty. Žádná se neposouvá, podrobn
   - dole banner Hnízda s tvorem a čipy odměn (truhla, sezóna, kronika, dárek), okno Co dnes čeká.
 - **Hrát**: Mix a 16 témat, režimy Bleskovka, Přežití, Na mapě, Seřaď to, Váhy, Co jsem, Kde jsem, Skládačka, Učení a Jednohubka. Zhruba jednou za 50 otázek padne Zlatá otázka (trojnásobek XP, střípky do Zlaté truhly).
 - **Soupeři**:
-  - Karetní duel proti zvířátkům a robotům (i bez přihlášení), zatím pro povolené účty i proti lidem s vlastní ligou;
+  - Karetní duel proti zvířátkům a robotům (i bez přihlášení), od 25. 12. 2026 pro všechny i proti lidem s vlastní ligou;
   - výzvy (i se sázkou o XP nebo peříčka);
   - Dobývání (mapa s útoky a stavbami);
   - týdenní a speciální turnaje s hlasováním o tématu;
@@ -113,6 +113,9 @@ Hlavní obrazovky jsou záložky spodní lišty. Žádná se neposouvá, podrobn
 ## 4. Co je hotové
 
 Všechno popsané v oddílu 1 je nasazené a otestované. Poslední týden přibylo:
+- **Nové předměty, Přání dne, Ochrana a Léčení** (schéma 123, 28. 12. 2026, `supabase/aktualizace-122-na-123.sql`, `docs/sovicka/136` až `138`, obrázky `docs/obrazky/127-nove-predmety.md`).
+  44 nových předmětů (`nest-predmety.js`), nabídka dne v Tržnici, posouvané seznamy, vitrína nálezů, Bylinka zapomnění. Jeden tvor si denně něco přeje (`nest-prani-dne.js`).
+  Hračky učí šest schopností, v duelu přibyl štít (Ochrana) a léčení hrdiny.
 - **Zajímavost dne z předem ověřených textů** (28. 12. 2026, `docs/sovicka/159-zajimavosti.md`): 366 textů po měsících v `data/zajimavosti/`, zdroje v `docs/zajimavosti-zdroje/`, pravidla a vložení
   `scripts/zajimavosti.js`. Noční úloha s Gemini (`fakt.yml`, `fakt.json`) skončila, tajemství `GEMINI_API_KEY` už nic nepoužívá.
 - **Nový začátek a tutoriál** (28. 12. 2026, `docs/sovicka/151-zacatek-a-tutorial.md`). Nováček hned zahraje první otázku a pak se rozhodne, jestli chce prohlídku celé hry (nejvýš devět
@@ -277,7 +280,7 @@ Poslední větší celky (28. 12. 2026):
      2. **Oprav Mudrlanta:** odstavec z Wikipedie se 2–3 změněnými údaji.
      3. **Spojka:** tři slova a jedno, které je spojí.
      4. **Skrývačka** zůstává v záloze.
-2. **Připravené ve větvích, čeká na obrázky z ElevenLabs (28. 12. 2026 večer):** Přání dne, nové předměty, schopnosti Ochrana a Léčení (schéma 123) a potom kapr koi, krevetka a čtyři dinosauři (schéma 124).
+2. **Připravené ve větvi, čeká na obrázky z ElevenLabs:** kapr koi, krevetka a čtyři dinosauři (schéma 124, `prace-tvorove-2812`). Přání dne, nové předměty a schopnosti Ochrana a Léčení jsou nasazené od 28. 12. 2026 (schéma 123).
 3. **Volitelné, jen na pokyn uživatele:**
    - Řazení na obtížnost Těžká na 360×640 přetéká (zjištěno, neopraveno).
 4. **Odložené úpravy** v `docs/ODLOZENE.md`:

@@ -2,9 +2,13 @@
 
 ### 46. `google-play-banner.png` – grafika záhlaví v obchodě (1024 × 500) – ✅ dodáno (jen pro obchod, hra ho nepoužívá)
 
-Přiložit: `branding/sova-original.jpg` (postava). Hotová grafika je `branding/google-play-banner.png` (1024 × 500): kresba ze Seedream 5.5
-(2048 × 1000, bez písma v `branding/google-play-banner-podklad.jpg`) zmenšená na 1024 × 500 a vpravo od kresby doplněný název „Mudrlant“
-a podtitul písmem Inter jako u náhledu odkazu (`scripts/og-image.py`).
+Hotová grafika je `branding/google-play-banner.png` (1024 × 500) a skládá ji `python3 scripts/play-banner.py` bez generování:
+Mudrlant s knihami je `icons/topics/sova-titul-3.webp`, kolem něj je 13 ikonek okruhů z `icons/topics/`, vpravo název a stejný
+popisek jako v náhledu odkazu („Víš, nebo hádáš?“, 16 okruhů, denní hry, tvorové v Hnízdě). Přání uživatele 28. 12. 2026:
+obrázky do Google Play mají mít přesně stejné ikonky jako hra. Platí i pro další snímky a grafiku do obchodu.
+
+Dřívější banner (jen pro záznam, už se nepoužívá): kresba ze Seedream 5.5 v `branding/google-play-banner-podklad.jpg`, předloha
+`branding/sova-original.jpg`:
 
 ```text
 Wide horizontal banner in exactly the same cartoon sticker art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading. Use the attached owl mascot as the character: keep its face, monocle with chain, white eyebrows and whiskers, golden-brown feathers and wine-red academic robe with cap exactly as they are; change only the pose and props described here. The wine-red color must appear only on the robe and cap: all props must be in other colors (no red, pink or wine-colored props). The owl stands in the left third of the banner, proudly holding an open book, surrounded by small floating colorful topic icons: a globe, a parchment scroll, a green leaf, a chemistry flask, an atom, a waving flag, a music note, a film clapper, a paint palette, a greek column, a gem, a trophy, a winged helmet and an open book. Background: smooth dark grey to deep wine-red gradient. Leave the right third of the banner empty (only background) for a title that will be added later. No text, no letters, no numbers, no logo, no watermark. Wide image, aspect ratio 2:1 (for example 2048 × 1000 px); 16:9 is also fine, it will be cropped to 1024 × 500. --ar 2:1
