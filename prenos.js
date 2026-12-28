@@ -15,10 +15,11 @@
 })(typeof self !== 'undefined' ? self : this, (Klice, root) => {
     'use strict';
     const { P, OWNER, BUNDLE, kindOf } = Klice;
-    // Stav převodu na téhle adrese. Stará: { v, kod, at: kdy se balík uložil, do: do kdy platí, otisk: co v něm je, prevzato: kdy hru převzala nová
-    // adresa, tady: den, kdy se hráč rozhodl hrát ještě tady, okno: den poslední nabídky, push: 1 = upozornění se ještě mají odhlásit }.
+    // Stav převodu na téhle adrese. Stará: { v, kod, id: balík, at: kdy se uložil, do: do kdy platí, otisk: co v něm je, ceka: 1 = ještě ho nikdo
+    // nepřevzal, prevzato: kdy hru převzala nová adresa, tady: den, kdy se hráč rozhodl hrát ještě tady, okno: den poslední nabídky }.
     // Nová: { v, prijato: kdy, id: balík, potvrdit: 1 = server to ještě neví, uid, jmeno, mail: komu hra patří, push: 1 = upozornění byla zapnutá,
-    // odber: adresa odběru staré adresy, kterou je potřeba smazat, kod, do: pro ikonu na ploše iPhonu, plocha: 1 = rada o ploše už stačila }
+    // odber: adresa odběru staré adresy, kterou je potřeba smazat, kod, do: pro ikonu na ploše iPhonu, plocha: 1 = rada o ploše už
+    // stačila, jiny: účet, ve kterém hráč vědomě zůstal, i když mu převedená hra nepatří }
     const KEY = `${P}prenos`;
     const JOURNAL = `${P}prenosZapis`; // rozdělaný zápis na nové adrese { v, b: balík, k: klíč, s: stav po převzetí }
     const TICKET = `${P}prenosKod`; // sessionStorage: kód z odkazu, než ho hráč převezme (obnovení stránky)
@@ -294,9 +295,9 @@
     // Volá se veřejným klíčem i u přihlášeného: převod na účtu nestojí a přihlášení může být zrovna prošlé.
     // Vrací odpověď funkce. Chyby: 'sit' = bez spojení, 'chybi' = databáze převod ještě neumí, 'server' = jiná chyba
     const server = ({ url, key, fetch = root.fetch && root.fetch.bind(root), wait = 20000 }) => {
-        const call = async (name, body) => {
+        const call = async (name, body, limit = wait) => {
             const stop = typeof AbortController === 'function' ? new AbortController() : null;
-            const timer = stop ? setTimeout(() => stop.abort(), wait) : 0;
+            const timer = stop ? setTimeout(() => stop.abort(), limit) : 0;
             let response = null;
             let answer = null;
             try {
@@ -311,13 +312,14 @@
         };
         return {
             save: async (id, pack) => {
-                const answer = obj(await call('prenos_ulozit', { p_id: id, p_data: toBase64(pack) }));
+                // Velký postup přes pomalé mobilní připojení potřebuje víc času než dotaz na stav
+                const answer = obj(await call('prenos_ulozit', { p_id: id, p_data: toBase64(pack) }, wait * 5));
                 if (answer.ok) return { until: num(answer.do) };
                 if (answer.duvod === 'prevzato') return { taken: num(answer.prevzato) || Date.now() };
                 throw new PrenosError(['plno', 'velke', 'casto'].includes(answer.duvod) ? answer.duvod : 'server');
             },
             // null = kód server nezná, nebo už neplatí
-            load: async (id) => { const answer = await call('prenos_vyzvednout', { p_id: id }); return isObject(answer) && answer.data ? { pack: fromBase64(answer.data), saved: num(answer.ulozeno), until: num(answer.do) } : null; },
+            load: async (id) => { const answer = await call('prenos_vyzvednout', { p_id: id }, wait * 5); return isObject(answer) && answer.data ? { pack: fromBase64(answer.data), saved: num(answer.ulozeno), until: num(answer.do) } : null; },
             confirm: async (id) => Boolean(await call('prenos_potvrdit', { p_id: id })),
             state: async (id) => { const answer = await call('prenos_stav', { p_id: id }); return isObject(answer) ? { valid: Boolean(answer.platne), until: num(answer.do), taken: num(answer.prevzato) } : null; },
             // Umí databáze převod? Zeptá se na balík, který neexistuje

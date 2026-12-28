@@ -442,7 +442,11 @@ test('převod hry na novou adresu', { skip: !chromium && 'Playwright není nains
         await nav.waitForHome(empty);
         await empty.waitForSelector('#prenos-nabidka');
         assert.match(flat(await empty.innerText('#dialog-overlay')), /Začni hrát rovnou tam/);
-        await empty.click('[data-prenos-ano]');
+        await empty.click('#dialog-overlay [data-close]:not([aria-label])');
+        assert.match(flat(await empty.innerText('#prenos-karta')), /Začni rovnou na mudrlant\.eu/, 'kdo nic nenahrál, nemá co převádět');
+        await nav.go(empty, 'ja');
+        assert.match(flat(await empty.innerText('[data-ja="prenos"]')), /Otevřít mudrlant\.eu/);
+        await empty.click('[data-ja="prenos"]');
         await empty.waitForURL(NEW);
         await two.close();
     });

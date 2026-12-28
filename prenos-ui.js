@@ -473,7 +473,8 @@
             const attempt = () => { if (ctx.calm()) work(); else if (Date.now() < until) later(attempt, 2000); };
             later(attempt, 1200);
         };
-        const played = () => Prenos.used(Prenos.picked(Prenos.snapshot(storage)));
+        let some = false; // jednou zjištěná hra už nezmizí, celé úložiště se nečte při každém překreslení
+        const played = () => { some = some || Prenos.used(Prenos.picked(Prenos.snapshot(storage))); return some; };
         const go = () => { try { win.history.replaceState(win.history.state, '', win.location.pathname + win.location.search + Prenos.HASH); } catch (error) { win.location.hash = Prenos.HASH; } win.location.reload(); };
         // Zavřené okno se ještě vrací v historii prohlížeče (app.js), hned odeslaný přechod na jinou adresu by tím zrušilo
         const settled = () => new Promise(resolve => later(resolve, 300));
@@ -487,6 +488,7 @@
         const offers = () => on && ready && (old || !state().prijato || icon);
         const row = () => {
             if (!offers()) return null;
+            if (old && !played()) return { title: `Otevřít ${esc(to)}`, text: 'Hra se stěhuje na novou adresu' };
             return old ? { title: `Převést hru na${NB}${esc(to)}`, text: state().ceka ? 'Kód je připravený, čeká na novou adresu' : 'Hra se stěhuje na novou adresu' } : { title: 'Převést hru ze staré adresy', text: 'Kód ti ukáže stará hra na záložce Já' };
         };
         // Převedený hráč se ještě nepřihlásil účtem, kterému hra patří
@@ -494,7 +496,7 @@
         // Stálá karta nahoře na Dnes (dnes-ui.js notice), null = nic
         const card = () => {
             const base = { id: 'prenos-karta', attrs: 'data-action="prenos"', art: 'sova-pozvanka', gold: true };
-            if (old) return offers() ? { ...base, title: 'Hra se stěhuje', text: `Převeď si ji na${NB}${esc(to)}`, cta: 'Převést', icon: 'arrow-right' } : null;
+            if (old) return offers() ? { ...base, title: 'Hra se stěhuje', icon: 'arrow-right', ...(played() ? { text: `Převeď si ji na${NB}${esc(to)}`, cta: 'Převést' } : { text: `Začni rovnou na${NB}${esc(to)}`, cta: 'Otevřít' }) } : null;
             const { jmeno, jiny } = state();
             // Kdo si vybral zůstat v jiném účtu, toho karta dál neruší. Po odhlášení se zase ukáže
             if (!waitsForLogin() || (jiny && ctx.user() && ctx.user().id === jiny)) return null;
