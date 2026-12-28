@@ -60,7 +60,7 @@ test('otázka „Ukaž na mapě“', { skip: !chromium && 'Playwright není nain
                 const title = url.searchParams.get('titles');
                 return route.fulfill({ json: { query: { pages: { 7: { pageid: 7, title, extract: fixtures.extractFor(title) } } } } });
             }
-            if (['upload.wikimedia.org', 'tile.openstreetmap.org', 'gibs.earthdata.nasa.gov'].includes(url.hostname)) return route.fulfill({ contentType: 'image/png', body: PNG });
+            if (['upload.wikimedia.org', 'gibs.earthdata.nasa.gov'].includes(url.hostname)) return route.fulfill({ contentType: 'image/png', body: PNG });
             return route.abort();
         });
         const tab = await context.newPage();
