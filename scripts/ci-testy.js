@@ -10,13 +10,15 @@
 // Na konci vypíše řádek CI_TRVANI s naměřenými délkami (k doplnění scripts/ci-trvani.json) a souhrn do $GITHUB_STEP_SUMMARY.
 'use strict';
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 
 const ROOT = path.join(__dirname, '..');
 const ALONE = ['e2e-nest'];
 const DEFAULT_SECONDS = 60;
-const TIMEOUT_MS = 30 * 60 * 1000;
+// Zaseknutý soubor se zastaví po čtyřnásobku obvyklé délky a pěti minutách navíc (nejvýš po 30 minutách), ať nezdrží celou část
+const limitOf = (seconds) => Math.min(30, Math.ceil((seconds * 4) / 60) + 5) * 60 * 1000;
 
 const option = (name) => { const at = process.argv.indexOf(name); return at > 0 ? process.argv[at + 1] || '' : ''; };
 const chosen = option('--soubory').split(/[\s,]+/).filter(Boolean).map(name => name.replace(/^tests\//, '').replace(/\.test\.js$/, ''));
@@ -41,15 +43,38 @@ const plan = (names, seconds, count) => {
     return (index) => (index === 1 ? [names.filter(name => ALONE.includes(name))] : queues.slice((index - 2) * 2, (index - 2) * 2 + 2).map(queue => queue.files));
 };
 
+// Zaseknutý soubor nestihne vypsat, co spadlo (tečky to píší až na konci): vezme se to z průběžného zápisu TAP
+const unfinished = (tap) => {
+    const lines = tap.split('\n');
+    const done = lines.filter(line => /^\s*(not )?ok \d+ - /.test(line));
+    const failed = [];
+    lines.forEach((line, at) => {
+        if (!/^\s*not ok \d+ - /.test(line)) return;
+        const end = lines.findIndex((one, i) => i > at && /^\s*\.\.\.\s*$/.test(one));
+        failed.push(...lines.slice(at, Math.min(at + 16, end < 0 ? at + 16 : end)));
+    });
+    return `Poslední dokončený test: ${done.length ? done[done.length - 1].trim() : 'žádný'}\n${failed.join('\n')}`;
+};
+
+const lengths = JSON.parse(fs.readFileSync(path.join(__dirname, 'ci-trvani.json'), 'utf8'));
 const runFile = (name) => new Promise((resolve) => {
     const started = Date.now();
-    const child = spawn(process.execPath, ['--test', '--test-reporter=dot', ...(pattern ? [`--test-name-pattern=${pattern}`] : []), `tests/${name}.test.js`], { cwd: ROOT, env: process.env });
+    const limit = limitOf(lengths[name] || DEFAULT_SECONDS);
+    const tapFile = path.join(os.tmpdir(), `ci-testy-${process.pid}-${name}.tap`);
+    const child = spawn(process.execPath, ['--test', '--test-reporter=dot', '--test-reporter-destination=stdout', '--test-reporter=tap', `--test-reporter-destination=${tapFile}`, ...(pattern ? [`--test-name-pattern=${pattern}`] : []), `tests/${name}.test.js`], { cwd: ROOT, env: process.env, detached: true });
     let output = '';
     child.stdout.on('data', (chunk) => { output += chunk; });
     child.stderr.on('data', (chunk) => { output += chunk; });
-    const timer = setTimeout(() => { output += `\nČasový limit ${TIMEOUT_MS / 60000} min vypršel.\n`; child.kill('SIGKILL'); }, TIMEOUT_MS);
+    const timer = setTimeout(() => {
+        let tap = '';
+        try { tap = fs.readFileSync(tapFile, 'utf8'); } catch (error) { /* zápis ještě nezačal */ }
+        output += `\nFailed tests:\nČasový limit ${limit / 60000} min vypršel.\n${unfinished(tap)}\n`;
+        // Celá skupina: jinak by samotný zaseknutý test s prohlížečem běžel dál a bral výkon ostatním
+        try { process.kill(-child.pid, 'SIGKILL'); } catch (error) { child.kill('SIGKILL'); }
+    }, limit);
     child.on('close', (code) => {
         clearTimeout(timer);
+        fs.rmSync(tapFile, { force: true });
         const seconds = Math.round((Date.now() - started) / 1000);
         console.log(`${code === 0 ? '✔' : '✖'} ${name} (${seconds} s)`);
         resolve({ name, code: code === null ? 1 : code, seconds, output });

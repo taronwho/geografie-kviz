@@ -1009,8 +1009,9 @@
     const BETTER_CHANCE = 0.035;
     const PITY_DAYS = 20;
     const BETTER_POOL = [['zlaty-pamlsek', 3], ['vitaminy', 3], ['teply-kamen', 2], ['lekarnicka', 2], ['pomocnik-babicka-sova', 1], ['vejce', 1]];
-    // Nabídka prvního vejce: po 3 dnech hraní; „Teď ne“ = znovu za týden, nejvýš 3×
-    const OFFER_AFTER_DAYS = 3;
+    // Nabídka prvního vejce: hned první den hraní (od 28. 12. 2026, tutoriál ji otevře po první otázce, dřív po 3 dnech);
+    // „Teď ne“ = znovu za týden, nejvýš 3×
+    const OFFER_AFTER_DAYS = 1;
     const OFFER_MAX = 3;
     const OFFER_GAP = 7;
     // Super vzácná vejce (docs/SOVICKA.md, oddíl Super vzácní tvorové): vzácné vejce z her (lepší věc) a vejce za turnaj je s touto

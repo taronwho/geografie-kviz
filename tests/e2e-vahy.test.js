@@ -39,10 +39,11 @@ const startServer = () => new Promise(resolve => {
 });
 
 // Nová stránka s aplikací (host, bez tipů a průvodce); obrázky závaží a váhy skutečné (kvůli rozměrům), ostatní obrázky podvržené
-const opener = (browser, origin) => async ({ viewport = { width: 360, height: 640 }, colorScheme = 'light', reducedMotion = 'no-preference', now = '2026-12-16T10:00:00' } = {}) => {
+const opener = (browser, origin) => async ({ viewport = { width: 360, height: 640 }, colorScheme = 'light', reducedMotion = 'no-preference', now = '2026-12-16T10:00:00', rules = false } = {}) => {
     const context = await browser.newContext({ serviceWorkers: 'block', viewport, colorScheme, reducedMotion });
     await context.clock.setFixedTime(new Date(now));
-    await context.addInitScript(() => {
+    // rules = okno Jak se hraje napoprvé (jinak už ho hráč viděl)
+    await context.addInitScript((rulesFirst) => {
         window.MUDRLANT_NUMERIC_RATE = 0;
         if (sessionStorage.getItem('seeded')) return;
         sessionStorage.setItem('seeded', '1');
@@ -50,7 +51,8 @@ const opener = (browser, origin) => async ({ viewport = { width: 360, height: 64
         localStorage.setItem('mudrlant.variant', 'choices');
         localStorage.setItem('mudrlant.tutorial', JSON.stringify({ how: 'done' }));
         localStorage.setItem('mudrlant.tips', JSON.stringify({ off: true }));
-    });
+        if (!rulesFirst) localStorage.setItem('mudrlant.vahy.pravidla', '1');
+    }, rules);
     await context.route('**/*', route => {
         const url = new URL(route.request().url());
         if (url.origin === origin) return route.fallback();
@@ -117,6 +119,23 @@ const overflows = (tab) => tab.evaluate(() => {
     return bad;
 });
 
+// Okno Jak se hraje: nadpis, řádky podle Ui.RULES, vejde se bez posouvání, hra je pod ním
+const RULES = '#dialog-overlay [data-vahy-pravidla]';
+const assertRules = async (tab, label) => {
+    await tab.waitForSelector(RULES);
+    await tab.waitForTimeout(350);
+    const found = await tab.evaluate(() => {
+        const overlay = document.getElementById('dialog-overlay');
+        const panel = overlay.querySelector('[role="dialog"]') || overlay.firstElementChild;
+        const box = panel.getBoundingClientRect();
+        return { title: overlay.querySelector('#dialog-title').textContent.trim(), rows: [...overlay.querySelectorAll('[data-vahy-pravidla] li')].map(el => el.textContent.trim()),
+            scroll: panel.scrollHeight - panel.clientHeight, inside: box.top >= 0 && box.bottom <= innerHeight && box.left >= 0 && box.right <= innerWidth };
+    });
+    assert.deepEqual(found.rows, Ui.RULES.map(([, text]) => text), label);
+    assert.equal(found.title, 'Jak se hraje', label);
+    assert.ok(found.scroll <= 1 && found.inside, `${label}: vejde se bez posouvání (${JSON.stringify(found)})`);
+};
+
 test('Váhy: dlaždice, úvod, Váhy dne se závažími, přetahování, zvážení, výsledek, volná hra', { skip: !chromium && 'Playwright není nainstalovaný' }, async (t) => {
     const server = await startServer();
     const origin = `http://127.0.0.1:${server.address().port}`;
@@ -125,7 +144,7 @@ test('Váhy: dlaždice, úvod, Váhy dne se závažími, přetahování, zváže
     const open = opener(browser, origin);
 
     // --- Světlý režim 360×640: Váhy dne z dlaždice na Dnes ---
-    const { context, tab, problems } = await open();
+    const { context, tab, problems } = await open({ rules: true });
     const day = await tab.evaluate(() => window.MudrlantCore.getDayKey());
     const daily = await Vahy.dailyRound(day, loadItems);
     assert.ok(daily, 'Váhy dne v Node');
@@ -134,6 +153,17 @@ test('Váhy: dlaždice, úvod, Váhy dne se závažími, přetahování, zváže
     await nav.dnesGame(tab, 'vahy');
     await tab.waitForSelector('[data-vahy="play"]');
     assert.equal(await tab.$('[data-vahy="intro"]'), null, 'z Dnes rovnou kolo');
+    // Napoprvé okno Jak se hraje; čas hry při něm stojí (hodiny posunuté o dvě minuty), otazník v hlavičce ho otevře znovu
+    await assertRules(tab, 'pravidla napoprvé světlý 360×640');
+    await shot(tab, 'pravidla-svetly-360');
+    await context.clock.setFixedTime(new Date('2026-12-16T10:02:00'));
+    await tab.click(`${RULES} [data-close]`);
+    await tab.waitForSelector(RULES, { state: 'detached' });
+    assert.equal(await tab.evaluate(() => localStorage.getItem('mudrlant.vahy.pravidla')), '1');
+    await tab.click('[data-vahy="play"] [data-action="vahy-pravidla"]');
+    await assertRules(tab, 'pravidla otazníkem');
+    await tab.keyboard.press('Escape');
+    await tab.waitForSelector(RULES, { state: 'detached' });
     assert.deepEqual(await shelfNames(tab), daily.cards.map(card => card.name), 'závaží dne jako v Node (pro všechny stejná)');
     assert.match(await tab.textContent('[data-vahy="play"] h2'), /Váhy dne/);
     assert.equal(await tab.textContent('[data-vahy-load="0"] .vahy-plaque > b'), daily.target.name, 'cíl na levé misce');
@@ -220,6 +250,7 @@ test('Váhy: dlaždice, úvod, Váhy dne se závažími, přetahování, zváže
     assert.deepEqual([...state.daily[day].picks].sort((x, y) => x - y), [...daily.best.picks].sort((x, y) => x - y));
     assert.equal(state.daily[day].weighings, 2);
     assert.equal(state.daily[day].grade, 'trefa');
+    assert.ok(state.daily[day].ms < 60000, `čas při okně s pravidly stál (${state.daily[day].ms} ms)`);
     await assertFits(tab, 'výsledek Vah dne');
     assert.deepEqual(await overflows(tab), [], 'čísla ani názvy z cedulek nepřetékají');
     await shot(tab, 'vysledek-svetly-360');
@@ -268,7 +299,7 @@ test('Váhy: dlaždice, úvod, Váhy dne se závažími, přetahování, zváže
 
     // --- Tmavý režim 360×640 s omezeným pohybem a 390×780 ---
     for (const [viewport, label, reducedMotion] of [[{ width: 360, height: 640 }, '360', 'reduce'], [{ width: 390, height: 780 }, '390', 'no-preference']]) {
-        const dark = await open({ viewport, colorScheme: 'dark', reducedMotion });
+        const dark = await open({ viewport, colorScheme: 'dark', reducedMotion, rules: true });
         await nav.go(dark.tab, 'hrat');
         await dark.tab.click('[data-action="vahy-open"]');
         await dark.tab.waitForSelector('[data-vahy="intro"]');
@@ -276,6 +307,10 @@ test('Váhy: dlaždice, úvod, Váhy dne se závažími, přetahování, zváže
         await shot(dark.tab, `uvod-tmavy-${label}`);
         await dark.tab.click('[data-action="vahy-daily"]');
         await dark.tab.waitForSelector('[data-vahy="play"]');
+        await assertRules(dark.tab, `pravidla tmavý ${label}`);
+        await shot(dark.tab, `pravidla-tmavy-${label}`);
+        await dark.tab.click(`${RULES} [data-close]`);
+        await dark.tab.waitForSelector(RULES, { state: 'detached' });
         await dark.tab.click('[data-vahy-weight="1"]');
         await dark.tab.click('[data-vahy-weight="3"]');
         await settled(dark.tab);

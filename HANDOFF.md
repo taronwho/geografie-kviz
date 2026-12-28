@@ -115,6 +115,8 @@ Všechno popsané v oddílu 1 je nasazené a otestované. Poslední týden přib
 - **Nové předměty, Přání dne, Ochrana a Léčení** (schéma 122, 28. 12. 2026, `supabase/aktualizace-121-na-122.sql`, `docs/sovicka/136` až `138`, obrázky `docs/obrazky/127-nove-predmety.md`).
   44 nových předmětů (`nest-predmety.js`), nabídka dne v Tržnici, posouvané seznamy, vitrína nálezů, Bylinka zapomnění. Jeden tvor si denně něco přeje (`nest-prani-dne.js`).
   Hračky učí šest schopností, v duelu přibyl štít (Ochrana) a léčení hrdiny.
+- **Nový začátek a tutoriál** (28. 12. 2026, `docs/sovicka/151-zacatek-a-tutorial.md`). Nováček hned zahraje první otázku, dostane vejce, projde Hnízdem a pak se rozhodne, jestli chce
+  prohlídku celé hry. Prohlídka má nejvýš devět krátkých kroků a záložky opravdu otevírá. Váhy mají napoprvé okno Jak se hraje.
 - **Víkendový kvíz: pestré otázky ze známých věcí** (28. 12. 2026, platí od pátku 1. 1. 2027, `docs/sovicka/148-vikendovy-kviz-zname-veci.md`). 105 okruhů a 1 193 ručně psaných
   otázek ve `scripts/vikend/<téma>.txt`, sestaví je `scripts/build-vikend.js` do `data/vikend/`. Stejný okruh se vrátí asi za dva roky. Otázky běžícího víkendu se nesmí měnit.
 - **Řetězovka: řetězy ze známých věcí** (28. 12. 2026, platí od 30. 12. 2026 do 31. 12. 2031, `docs/sovicka/141-retezovka-zname-veci.md`). Předem sestavené řetězy po měsících

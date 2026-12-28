@@ -1295,7 +1295,7 @@
             // who = id tvora či vejce: jméno nad scénou je tlačítko, které otevře jeho profil (šipka napoví, že jde klepnout)
             const head = (title, sub, pct = null, who = '') => `
                 <div class="flex shrink-0 items-center gap-2">
-                    <div class="min-w-0 flex-1">
+                    <div data-nest-title class="min-w-0 flex-1">
                         <h1 class="${H1}">${who ? `<button type="button" data-action="nest-profile" data-id="${esc(who)}" aria-label="Profil: ${title}" class="hn-name-btn -mx-1 inline-flex max-w-full items-center gap-0.5 rounded-lg px-1 text-left"><span class="min-w-0 wrap-anywhere">${title}</span><i data-lucide="chevron-right" class="hn-ink-2 h-4 w-4 shrink-0"></i></button>` : title}</h1>
                         <p class="${SUB} mt-0.5">${sub}</p>${pct === null ? '' : `<span class="mt-1 flex w-full max-w-[8rem]">${progressBar(pct)}</span>`}
                     </div>
@@ -1786,7 +1786,7 @@
                 const unsure = deps.unsure && deps.unsure();
                 if (unsure) { deps.showToast(unsure.toast); return; }
                 if (Nest.offerDue(state, today(), deps.playDays ? deps.playDays() : 0)) { openOffer(); return; }
-                if (name === 'nest') { deps.showToast('Hnízdo zatím nemáš. Mudrlant ti brzy něco přinese.'); return; }
+                if (name === 'nest') { deps.showToast(`Hnízdo zatím nemáš. ${state.offer.n ? 'Mudrlant ti vejce zase brzy nabídne.' : 'První vejce dostaneš, až odpovíš na jednu otázku.'}`); return; }
             }
             view = name;
             if (isHome(name)) lastHome = name;
