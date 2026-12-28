@@ -84,7 +84,16 @@ test('poděkování a okno s příběhem: peříčka jen když opravdu přibyla'
         assert.match(plain(html), /V trávě seděla rosnička\. Pírko Dobrou noc! Dostáváš peříčka: \+2 Super$/);
         assert.match(html, new RegExp(`data-prani-dne-story="${kind}"`));
         assert.ok(Ui.STORY_TITLE[kind]);
+        assert.doesNotMatch(html, /data-prani-dne-origin/, 'bez původu žádný prázdný řádek');
     }
+});
+
+test('pod pohádkou stojí malým písmem její původ', () => {
+    const { PUVOD } = require('../nest-pohadky.js');
+    const html = Ui.storyHtml({ kind: 'pohadka', feathers: 0, thanks: 'Dobrou noc!', story: { id: 'x', title: 'Lev a myš', text: 'Přes spícího lva přeběhla myš.', origin: PUVOD.ezop } }, { BTN: 'b', name: 'Pírko', pic: '<i></i>', feather: () => '' });
+    clean(html, 'pohádka s původem');
+    assert.match(html, /<p data-prani-dne-origin[^>]*text-\[11\.5px\][^>]*>Ezopova bajka<\/p>/);
+    assert.match(plain(html), /Přes spícího lva přeběhla myš\. Ezopova bajka Pírko Dobrou noc! Super$/);
 });
 
 test('výlet pod hladinou má svůj název, obrázek a popis pro čtečku, pohádka pod vodou je stejná', () => {

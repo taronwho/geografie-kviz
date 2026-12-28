@@ -79,10 +79,12 @@
     };
 
     // ----- Okno s příběhem (procházka, pohádka) -----
-    // p = prani ze splnPraniDne, h = { BTN, name, pic (obrázek tvora), feather }
+    // p = prani ze splnPraniDne, h = { BTN, name, pic (obrázek tvora), feather }. Pod pohádkou stojí malým písmem její původ (story.origin).
+    // V nízkém okně jsou obrázky u pohádky menší, ať se text vejde bez posouvání (POHADKA_MAX v nest-pohadky.js)
     const storyHtml = (p, h) => `<div data-prani-dne-story="${p.kind}"${isTrip(p) ? ' data-voda' : ''} class="flex flex-col items-center gap-3 short:gap-2.5">
             <div class="flex items-end justify-center gap-2" aria-hidden="true">${h.pic}<span class="hn-prani-pic">${artHtml(p.kind, artOf(p))}</span></div>
-            <p data-prani-dne-text class="hn-ink w-full hyphens-auto text-[15px] font-semibold leading-[1.45]" lang="cs">${esc(glue(p.story ? p.story.text : ''))}</p>
+            <p data-prani-dne-text class="hn-ink w-full hyphens-auto text-[15px] font-semibold leading-[1.45]" lang="cs">${esc(glue(p.story ? p.story.text : ''))}</p>${p.story && p.story.origin ? `
+            <p data-prani-dne-origin class="hn-ink-2 -mt-1.5 w-full text-[11.5px] font-semibold leading-tight">${esc(glue(p.story.origin))}</p>` : ''}
             <div class="hn-panel flex w-full items-center gap-2.5 rounded-2xl px-3 py-2.5"><p class="hn-ink min-w-0 flex-1 text-[13.5px] font-semibold leading-snug"><b class="block text-[12px] font-black">${esc(h.name)}</b>${esc(glue(p.thanks))}</p>${p.feathers ? `<span data-prani-dne-feathers="${p.feathers}" class="hn-prani-plus"><span class="sr-only">Dostáváš peříčka: </span>+${p.feathers}${h.feather('h-5 w-5')}</span>` : ''}</div>
             <button type="button" data-close data-autofocus class="${h.BTN} w-full">Super</button>
         </div>`;
@@ -314,7 +316,7 @@
             sound('nest');
             const p = result.prani;
             const c = result.state.c[p.id];
-            const overlay = dialog(titleOf(p), storyHtml(p, { BTN, feather, name: nameOf(result.state, p.id), pic: thumb(c, 'h-24 w-24 short:h-20 short:w-20', p.kind === 'pohadka' ? 'zavrene' : 'stastne') }));
+            const overlay = dialog(titleOf(p), storyHtml(p, { BTN, feather, name: nameOf(result.state, p.id), pic: thumb(c, p.kind === 'pohadka' ? 'h-24 w-24 short:h-14 short:w-14' : 'h-24 w-24 short:h-20 short:w-20', p.kind === 'pohadka' ? 'zavrene' : 'stastne') }));
             if (!overlay || !overlay.querySelector) return;
             deps.renderIcons(overlay);
             const pic = overlay.querySelector('.hn-prani-art img');

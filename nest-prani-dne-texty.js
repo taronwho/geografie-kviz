@@ -1,4 +1,5 @@
 // Hnízdo: texty Přání dne (logika v nest-prani-dne.js, docs/sovicka/137-prani-dne.md). Jen texty a jejich skládání, bez DOMu.
+// Pohádky před spaním mají vlastní soubor nest-pohadky.js a vlastní pravidla.
 // Zápis v textech:
 // - {Potkala|Potkal} = tvar podle pohlaví tvora (vlevo samička, vpravo sameček),
 // - [c4], [c6], [c7] = název předmětu ve 4., 6. a 7. pádě i s předložkou (TVARY),
@@ -7,7 +8,7 @@
 // žádného tvora ze hry (hráč ho ještě nemusel objevit), přání se vejde do bubliny (PRANI_MAX).
 // Kdo dýchá pod vodou (nest-skupiny.js isWaterSp), má výlet pod hladinou místo procházky: PRANI_VODA, DIKY_VODA, zážitky s kde: 'voda'
 // a hračky bez pole sucho.
-// Nové jídlo nebo hračka = řádek v TVARY. Id procházek a pohádek se ukládají u hráče (state.pdt), proto se nemění ani nepoužívají znovu.
+// Nové jídlo nebo hračka = řádek v TVARY. Id procházek se ukládají u hráče (state.pdt), proto se nemění ani nepoužívají znovu.
 (function (root, factory) {
     const api = factory();
     if (typeof module === 'object' && module.exports) module.exports = api;
@@ -16,7 +17,6 @@
     'use strict';
     const PRANI_MAX = 60;
     const PROCHAZKA_MAX = 160;
-    const POHADKA_MAX = 380;
 
     // Tvary předmětů: c4 (dostat koho co), c6 (zdálo se mi o kom o čem), c7 (s kým s čím); hra = co se s hračkou dělá, když nejde
     // jen „hrát si s“. Jídlo má všechny tři pády, hračka c4 a c7. sucho = hračka do vody nepatří, tvor pod vodou si ji nepřeje
@@ -254,39 +254,6 @@
         { id: 'rak-krunyr', kde: 'voda', m: [5, 6, 7, 8, 9], t: 'Pod kamenem se schovával rak. Jak roste, svléká starý krunýř a nový mu pak ještě několik dní tvrdne.' }
     ];
 
-    // Pohádky před spaním: n = název, t = pohádka (3 až 5 vět). Všechny jsou původní, napsané pro Mudrlanta
-    const POHADKY = [
-        { id: 'ponozka', n: 'Ponožka na cestách', t: 'Na šňůře visela ponožka, která chtěla vidět moře. Jednou v noci se nechala odvát větrem až na cizí balkon. Moře tam nebylo, ale stál tam lavor s vodou a v něm plaval kolíček. Tvrdil, že je kapitán. Do rána spolu třikrát obepluli celý svět.' },
-        { id: 'hodiny', n: 'Hodiny, které se styděly', t: 'Kuchyňské hodiny se styděly odbíjet dvanáctou, připadalo jim to moc dlouhé. Vždycky odbily tři a zbytek zašeptaly do skříně. Skříň si ty údery schovávala mezi hrnky. A když hodiny jednou ochraptěly, otevřela dvířka a celý týden odbíjela za ně.' },
-        { id: 'mrak-bedrich', n: 'Mrak Bedřich', t: 'Mrak Bedřich neuměl pršet. Ostatní mraky mu radily, ať myslí na něco smutného, ale Bedřich si pokaždé vzpomněl na knedlíky. Rozesmál se tak, že mu slzy tekly po celém břiše. Dole konečně zapršelo a rybník se tomu smál ještě v úterý.' },
-        { id: 'knoflik', n: 'Knoflík a klíčová dírka', t: 'Knoflík si spletl klíčovou dírku s knoflíkovou a proklouzl dveřmi. Za nimi byl pokoj, kde všichni spali v kabátech, protože nevěděli, jak se zapíná pyžamo. Knoflík jim to ukázal. Od té doby tam má vlastní křeslo a budí se až v poledne.' },
-        { id: 'pocitani', n: 'Jak ježek počítal do usnutí', t: 'Ježek nemohl usnout, a tak začal počítat svoje bodliny. U tří set se spletl a musel začít znovu. U pěti set ho polechtala tráva a začínal zase. „Kolik jich máš?“ zeptala se k ránu myška. „Akorát do jara,“ řekl ježek a usnul.' },
-        { id: 'polevka', n: 'Polévka pro vítr', t: 'Vítr měl hlad, ale každé jídlo hned odfoukl. Babička z kopce mu uvařila polévku a řekla, ať fouká pomalu, že je horká. Vítr foukal tak opatrně, že se nepohnulo ani stéblo. Pak dojedl, usnul a na kopci bylo poprvé slyšet cvrčky.' },
-        { id: 'papuce', n: 'Papuč z Měsíce', t: 'Měsíc jednou v noci zakopl o komín a ztratil papuč. Spadla na zahradu a svítila tam mezi dýněmi. Dýně ji vydávaly za svou mladší sestru a učily ji kulatět. Když si pro ni Měsíc přišel, bylo mu líto je rozdělit. Chodí teď po obloze jednou nohou bos, a proto není nikdy slyšet.' },
-        { id: 'rukavice', n: 'Levá rukavice', t: 'Levá rukavice ztratila na zastávce tu pravou. Smutnila skoro celé odpoledne, pak potkala hrnek bez ouška. Byl tak horký, že ho nikdo nechtěl držet. Rukavice ho vzala kolem pasu a od té doby jsou spolu, on hřeje a ona drží.' },
-        { id: 'kapka-hasic', n: 'Nejmenší hasič', t: 'Kapka rosy chtěla být hasičem a jahody se jí smály. Jednou večer ale vyskočila z ohně jiskra a mířila rovnou do mechu. Kapka se rozběhla po listu, skočila a bylo po jiskře. Ráno dostala přilbu ze žaludu. Nosí ji trochu nakřivo.' },
-        { id: 'stiny', n: 'Škola pro stíny', t: 'Za stodolou mají stíny školu a učí se tam být dlouhé. Nejmenší stín patřil hrášku a nešlo mu to ani za nic. Učitel poradil, ať počká na večer. Hrášek se rozkutálel proti slunci a jeho stín přešel dvůr, plot i souseda. Dostal jedničku a od souseda bonbon.' },
-        { id: 'vytah', n: 'Výtah, který se bál výšek', t: 'V jednom domě bydlel výtah, který se bál výšek. Do pátého patra jezdil se zavřenýma dveřma a pískal si, aby to nebylo znát. Paní ze čtvrtého mu dovnitř pověsila obrázek sklepa. Teď se cestou nahoru dívá na brambory a je mu dobře.' },
-        { id: 'lahev', n: 'Dopis v lahvi', t: 'K bobrovi připlula lahev a v ní lístek: Pošlete prosím nový konec pohádky, ten náš už známe. Bobr chvíli přemýšlel a připsal: Nakonec se všichni vykoupali. Lahev hodil zpátky do vody. Za týden přišla promočená odpověď: Výborné, právě se utíráme.' },
-        { id: 'destnik', n: 'Deštník pana Aleše', t: 'Deštník pana Aleše nesnášel déšť a při první kapce se vždycky zavřel. Pan Aleš ho proto začal nosit jen za hezkého počasí. V jeho stínu seděli čtyři mravenci, jedna housenka a kus melounu. Deštník všem vyprávěl, že konečně našel práci v oboru.' },
-        { id: 'lamparova-hvezda', n: 'Kdo rozsvěcí hvězdy', t: 'Hvězdy rozsvěcí lampář, který jezdí na kole a má hodně dlouhou tyč. Jednou mu spadl řetěz a zůstal stát přímo nad naší zahradou. Celé nebe čekalo potmě, svítila jen jedna hvězda, aby viděl na ruce. Od té doby ji rozsvěcí jako první.' },
-        { id: 'zima-v-kapse', n: 'Zima v kapse', t: 'Kabát našel na jaře v kapse kousek zimy. Byl malý, bílý a bál se tepla. Kabát kapsu zapnul a celé léto si s ním šeptal ve skříni. V prosinci ho pustil na dvůr a ráno tam bylo sněhu po kolena.' },
-        { id: 'ctvrta-zidle', n: 'Čtvrtá židle', t: 'U stolu stály tři židle a čtvrtá bydlela v komoře. Nosili ji jen k návštěvám, a tak si myslela, že je královna. Ostatní jí to nevymlouvaly. Když ji jednou zase přinesli, všichni se před ní sehnuli až k zemi. Hledali hadr na prach.' },
-        { id: 'posta', n: 'Ospalá pošta', t: 'Pošťák usnul na lavičce a dopisy se rozhodly, že se doručí samy. Pohled z hor šel pěšky, účet za elektřinu se loudal a milostný dopis dvakrát zabloudil. Když se pošťák vzbudil, zbyl v brašně jediný lístek. Stálo na něm: Spěte dál, jde nám to.' },
-        { id: 'studna', n: 'Myška a studna', t: 'Myška zavolala do studny: „Je tam někdo?“ Ze studny se ozvalo totéž. Myška usoudila, že tam dole také někdo někoho hledá, a spustila mu na provázku kousek sýra. Ráno byl provázek prázdný a ze studny se ozvalo spokojené krknutí. A to už ozvěna nebyla.' },
-        { id: 'hrnec', n: 'Zpívající hrnec', t: 'Modrý hrnec uměl jedinou písničku a zpíval ji, jen když se v něm vařily brambory. Jednou do něj dali nudle a on zapomněl slova. Poklička mu napovídala tak horlivě, až nadskakovala. Celý dům pak měl k večeři nudle s refrénem.' },
-        { id: 'sedmy-schod', n: 'Sedmý schod', t: 'Na starých schodech vrzal jen ten sedmý a ostatní mu radily, ať mlčí. Jednou v noci šel dolů kluk pro vodu, všude byla tma a on se ztratil v počítání. „Vrz,“ řekl sedmý schod. „Aha, ještě šest,“ řekl kluk a šel dál najisto.' },
-        { id: 'snehulak', n: 'Sněhulák na dovolené', t: 'Sněhulák si koupil lístek k moři. Průvodčí mu přinesl větrák, kbelík a tři nanuky. V tunelu bylo příjemně, za tunelem už o něco míň, a tak sněhulák vystoupil na horách, kde bylo moře mlhy. Domů poslal fotku. Je celá bílá a všichni říkají, že mu to sluší.' },
-        { id: 'zavod', n: 'Nejpomalejší závod', t: 'Pařez a kámen se vsadili, kdo bude dřív u potoka. Vyrazili na jaře. V létě kolem nich vyrostly jahody a v zimě si dali přestávku. Závod trvá už sto let a oba tvrdí, že vedou. Potok jim fandí a potichu se posouvá blíž.' },
-        { id: 'klice', n: 'Kde spí klíče', t: 'Klíče od domu se každý večer ztratily a všichni je hledali. Pod gaučem, v botách, jednou i v pečené buchtě. Nakonec je našli v cukřence, kde spaly na kostce cukru jako na polštáři. Teď mají u dveří háček. A do cukřenky se nastěhoval ovladač.' },
-        { id: 'mala-tma', n: 'Malá tma', t: 'Pod postelí bydlela malá tma a bála se, že ji někdo rozsvítí. Jednou tam nakoukla holčička s baterkou, obě se lekly a baterka zhasla. „Ty jsi ale měkká,“ řekla holčička. „Ty taky,“ řekla tma. A protože už bylo pozdě, usnuly každá na své straně postele.' },
-        { id: 'sikmy-dort', n: 'Šikmý dort', t: 'V cukrárně stál dort, který si nikdo nekoupil, protože byl šikmý. V noci se o něj opřela unavená lžička a zjistila, že se na něm výborně leží. Do rána tam spaly všechny. Cukrář napsal na cedulku Dort s ložnicí a prodal ho dřív, než uvařil kávu.' },
-        { id: 'lodicka', n: 'Lodička z novin', t: 'Lodička z novin věděla všechno, co se stalo v úterý. Plula po řece a vyprávěla rybám výsledky hokeje a předpověď počasí. Pak začalo pršet, lodička se rozmočila a zprávy se jí pomíchaly. Ryby dodnes věří, že jižní oblačnost vyhrála pět ku dvěma.' },
-        { id: 'krtek-bryle', n: 'Krtek a sluneční brýle', t: 'Krtek si koupil sluneční brýle a kamarádi se divili, na co mu v zemi budou. Nasadil si je, lehl si do chodby a řekl: „Teď je tu tma schválně.“ Všem se to moc líbilo. Od té doby si brýle půjčují a v podzemí je pořád jako u moře.' },
-        { id: 'hruska', n: 'Hruška, která nechtěla spadnout', t: 'Všechny hrušky už ležely v trávě, jen jedna se držela větve. Prý ještě nedočetla oblohu. Vítr jí obracel stránky a mraky šly pěkně po řádcích. V říjnu dočetla a skočila dolů. „Dopadlo to dobře,“ řekla ostatním, „a bude druhý díl.“' },
-        { id: 'kaminek', n: 'Kamínek v botě', t: 'Kamínek bydlel v botě a myslel si, že ji řídí. Když zatlačil vlevo, bota zakulhala vlevo. Jednou ho vysypali na cestu, on se rozhlédl a uviděl kopce, řeku a celou silnici. „Tudy jsem nás vezl?“ podivil se. Bota se pro něj vrátila, bez řidiče nechtěla jet.' }
-    ];
-
     // Tvar podle pohlaví tvora
     const rod = (text, masc) => String(text).replace(/\{([^{}|]*)\|([^{}|]*)\}/g, (all, fem, male) => (masc ? male : fem));
     // Přání s předmětem: doplní tvary z TVARY; '' = předmět tvary nemá
@@ -315,5 +282,5 @@
     // Zážitky z procházky, voda = výlet pod hladinou
     const zazitky = (voda) => PROCHAZKY.filter(one => one.kde === 'vse' || (one.kde === 'voda') === Boolean(voda));
 
-    return { CHYBI, DIKY, DIKY_VODA, POHADKA_MAX, POHADKY, PRANI, PRANI_MAX, PRANI_VODA, PROCHAZKA_MAX, PROCHAZKY, TVARY, ZITRA, diky, prani, rod, veta, vety, zazitky };
+    return { CHYBI, DIKY, DIKY_VODA, PRANI, PRANI_MAX, PRANI_VODA, PROCHAZKA_MAX, PROCHAZKY, TVARY, ZITRA, diky, prani, rod, veta, vety, zazitky };
 });

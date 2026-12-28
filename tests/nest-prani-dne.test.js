@@ -4,6 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const Nest = require('../nest.js');
 const Texty = require('../nest-prani-dne-texty.js');
+const { POHADKY, PUVOD } = require('../nest-pohadky.js'); // texty pohádek hlídá tests/nest-pohadky.test.js
 const { addDays, ITEMS } = Nest;
 
 const D0 = '2027-01-10';
@@ -60,9 +61,9 @@ test('za rok se vystřídají všechny druhy přání, dva dny po sobě nejsou s
         assert.equal(new Set(log.filter(one => one.kind === 'hracka').map(one => one.item)).size, 4);
         assert.equal(new Set(log.filter(one => one.kind === 'jidlo').map(one => one.item)).size, 4);
         assert.ok(new Set(log.map(one => one.text)).size > 40);
-        // Uložené zůstane malé
+        // Uložené zůstane malé (i kdyby hráč viděl všechny procházky a pohádky, vejde se to do 12 kB)
         assert.ok(Object.keys(state.pd).length <= 21);
-        assert.ok(JSON.stringify([state.pd, state.pdt]).length < 5000);
+        assert.ok(JSON.stringify([state.pd, state.pdt]).length < 12000);
         // Staré denní odměny se po čase sečtou do base a den zůstane vyplacený
         if (days < 365) continue;
         const key = `prani-dne|${D0}`;
@@ -73,11 +74,11 @@ test('za rok se vystřídají všechny druhy přání, dva dny po sobě nejsou s
 });
 
 test('dospělý si přeje jen to, co je zdarma, a zážitky ani pohádky se neopakují, dokud nedojdou', () => {
-    const { log } = year('semeno', { gn: 200 });
+    const { log } = year('semeno', { gn: 200, days: 900 });
     assert.deepEqual([...new Set(log.map(one => one.kind))].sort(), ['fotka', 'mazleni', 'pohadka', 'prochazka']);
     const tales = log.filter(one => one.kind === 'pohadka').map(one => one.story.id);
-    const all = Texty.POHADKY.length;
-    assert.ok(tales.length > all);
+    const all = POHADKY.length;
+    assert.ok(tales.length > all, `${tales.length} pohádek za 900 dnů`);
     for (let i = 0; i + all <= tales.length; i++) assert.equal(new Set(tales.slice(i, i + all)).size, all, `pohádky od ${i}`);
     // Procházka: zopakovat se smí jen zážitek, který hráč viděl nejdéle ze všech, co se k měsíci hodí
     const seen = {};
@@ -166,7 +167,8 @@ test('procházka, pohádka, mazlení a fotka se splní vlastní akcí, podruhé 
         assert.equal(view.thanks, done.prani.thanks);
         assert.deepEqual(view.story, done.prani.story);
         assert.equal(Boolean(view.story), kind === 'prochazka' || kind === 'pohadka');
-        if (kind === 'pohadka') assert.ok(view.story.title && view.story.text);
+        if (kind === 'pohadka') assert.ok(view.story.title && view.story.text && Object.values(PUVOD).includes(view.story.origin));
+        if (kind === 'prochazka') assert.equal(view.story.origin, '');
         const twice = Nest.splnPraniDne(done.state, D0);
         assert.equal(twice.ok && twice.again, true);
         assert.equal(twice.state, done.state);
@@ -343,15 +345,44 @@ test('posunuté datum ani vývojářský režim nic nerozbijí', () => {
     assert.deepEqual(Nest.forAccount(state).pd, state.pd);
 });
 
+test('přání splněné pohádkou, která už ve hře není: okno není prázdné, celý den ukáže tutéž a počítadlo se nerozbije', () => {
+    const { STARA_ID } = require('../nest-pohadky.js');
+    const pdt = Object.fromEntries(STARA_ID.map((id, i) => [`b-${id}`, addDays(D0, -i)]));
+    const opened = new Set();
+    for (const x of STARA_ID) {
+        // Uložení ze starší verze aplikace: dnes splněná stará pohádka a v pdt všechny viděné
+        const old = { ...stateWith({ t1: being() }, FULL, { seed: `s${x}` }), pd: { [D0]: { id: 't1', k: 'pohadka', s: 1, x } }, pdt };
+        const state = day(Nest.parse(JSON.parse(JSON.stringify(old))));
+        assert.equal(state.pdt, undefined, 'stará id se z uložení uklidí');
+        const view = wish(state);
+        assert.equal(view.status, 'done');
+        assert.ok(view.story.title && view.story.text && view.story.origin, x);
+        assert.ok(POHADKY.some(one => one.id === view.story.id));
+        const again = Nest.splnPraniDne(state, D0);
+        assert.deepEqual([again.ok, again.again, again.prani.feathers], [true, true, 0]);
+        assert.deepEqual(again.prani.story, view.story);
+        assert.deepEqual(wish(day(Nest.parse(JSON.parse(JSON.stringify(state))))).story, view.story, 'po znovunačtení tatáž');
+        // Další den se vypráví dál jen nové
+        const next = day({ ...state, pd: { ...state.pd, [addDays(D0, 1)]: { id: 't1', k: 'pohadka' } } }, addDays(D0, 1));
+        assert.ok(POHADKY.some(one => one.id === Nest.splnPraniDne(next, addDays(D0, 1)).prani.story.id));
+        opened.add(view.story.id);
+    }
+    assert.ok(opened.size > 10, 'náhradní pohádka není pořád jedna');
+    // I kdyby zařízení se starou verzí poslalo staré id až při sloučení
+    const fresh = Nest.splnPraniDne(wishing('pohadka'), D0).state;
+    const foreign = { ...wishing('pohadka'), pd: { [D0]: { id: 't1', k: 'pohadka', s: 1, x: 'ponozka' } }, pdt: { 'b-ponozka': D0 } };
+    for (const [a, b] of [[fresh, foreign], [foreign, fresh]]) assert.ok(wish(day(Nest.merge(a, b, D0))).story.text);
+});
+
 test('cizí a poškozené uložení se vyčistí', () => {
     const pd = {
         [D0]: { id: 't1', k: 'hracka', i: 'siska', v: 2, x: 'neco', navic: 1 }, '2027-01-09': { id: 't1', k: 'jidlo', i: 'siska' }, '2027-01-08': { id: 't1', k: 'hracka' },
         '2027-01-07': { id: 'T 1', k: 'pohadka' }, '2027-01-06': { id: 't1', k: 'neznamy' }, '2027-01-05': null, vcera: { id: 't1', k: 'fotka' },
-        '2027-01-04': { id: 't1', k: 'pohadka', s: 1, x: 'neni' }, '2027-01-03': { id: 't1', k: 'pohadka', s: 1, x: 'ponozka', v: 'a' }
+        '2027-01-04': { id: 't1', k: 'pohadka', s: 1, x: 'neni' }, '2027-01-03': { id: 't1', k: 'pohadka', s: 1, x: 'lev-mys', v: 'a' }
     };
-    const state = Nest.parse({ v: 11, pd, pdt: { 'b-ponozka': D0, 'b-neni': D0, 'p-jezek': 'vcera', x: 1 } });
-    assert.deepEqual(state.pd, { '2027-01-03': { id: 't1', k: 'pohadka', s: 1, x: 'ponozka' }, '2027-01-04': { id: 't1', k: 'pohadka', s: 1 }, [D0]: { id: 't1', k: 'hracka', i: 'siska', v: 2 } });
-    assert.deepEqual(state.pdt, { 'b-ponozka': D0 });
+    const state = Nest.parse({ v: 11, pd, pdt: { 'b-lev-mys': D0, 'b-ponozka': D0, 'b-neni': D0, 'p-jezek': 'vcera', x: 1 } });
+    assert.deepEqual(state.pd, { '2027-01-03': { id: 't1', k: 'pohadka', s: 1, x: 'lev-mys' }, '2027-01-04': { id: 't1', k: 'pohadka', s: 1 }, [D0]: { id: 't1', k: 'hracka', i: 'siska', v: 2 } });
+    assert.deepEqual(state.pdt, { 'b-lev-mys': D0 });
     for (const bad of [null, 5, 'x', [], { pd: [], pdt: [] }]) assert.equal(Nest.parse(bad).pd, undefined);
     // Číslo věty, která už v textech není: řekne se jiná
     assert.ok(wish(Nest.parse({ ...stateWith({ t1: being() }, FULL), pd: { [D0]: { id: 't1', k: 'hracka', i: 'siska', v: 99 } } })).text);
@@ -432,11 +463,10 @@ const allTexts = () => {
         for (const [kind, list] of [...Object.entries(Texty.DIKY), ...Object.entries(Texty.DIKY_VODA)]) for (const text of list) out.push([`diky ${kind}`, Texty.rod(text, masc), text]);
         for (const one of Texty.PROCHAZKY) out.push([`prochazka ${one.id}`, Texty.rod(one.t, masc), one.t]);
     }
-    for (const one of Texty.POHADKY) out.push([`pohadka ${one.id}`, one.t, one.t], [`pohadka ${one.id} název`, `${one.n}.`, one.n]);
     for (const text of [...Texty.ZITRA, Texty.CHYBI]) out.push(['jinak', text, text]);
     return out;
 };
-// Věty pohádky: konec po tečce, otazníku, vykřičníku (i s uvozovkou), za kterým začíná nová věta
+// Věty zážitku: konec po tečce, otazníku, vykřičníku (i s uvozovkou), za kterým začíná nová věta
 const sentences = (text) => text.split(/(?<=[.!?]“?)\s+(?=[„\p{Lu}])/u);
 
 test('texty: délky, úplné věty, žádné tři tečky, středníky ani zbytky zápisu', () => {
@@ -449,19 +479,10 @@ test('texty: délky, úplné věty, žádné tři tečky, středníky ani zbytky
         if (where.startsWith('prochazka')) assert.ok(text.length <= 160 && sentences(text).length <= 2, `${where} (${text.length}): ${text}`);
     }
     assert.ok(Texty.PROCHAZKY.length >= 40);
-    assert.ok(Texty.POHADKY.length >= 25);
-    for (const one of Texty.POHADKY) {
-        assert.ok(one.t.length <= 380, `${one.id} ${one.t.length}`);
-        const n = sentences(one.t).length;
-        assert.ok(n >= 3 && n <= 5, `${one.id} má ${n} vět`);
-        assert.ok(one.n.length <= 32, one.n);
-    }
     // Stálá a jedinečná id, žádný text dvakrát
-    for (const list of [Texty.PROCHAZKY, Texty.POHADKY]) {
-        assert.equal(new Set(list.map(one => one.id)).size, list.length);
-        assert.equal(new Set(list.map(one => one.t)).size, list.length);
-        for (const one of list) assert.match(one.id, /^[a-z0-9-]{1,40}$/);
-    }
+    assert.equal(new Set(Texty.PROCHAZKY.map(one => one.id)).size, Texty.PROCHAZKY.length);
+    assert.equal(new Set(Texty.PROCHAZKY.map(one => one.t)).size, Texty.PROCHAZKY.length);
+    for (const one of Texty.PROCHAZKY) assert.match(one.id, /^[a-z0-9-]{1,40}$/);
     // Zážitky k ročnímu období: každý měsíc je z čeho vybírat a něco je jen teď
     for (let month = 1; month <= 12; month++) {
         const fitsOf = (voda) => Texty.zazitky(voda).filter(one => !one.m || one.m.includes(month));
@@ -484,7 +505,7 @@ test('texty: hráč nemá rod a tvor má svůj', () => {
     }
 });
 
-test('texty nejmenují žádného tvora ze hry', () => {
+test('přání, poděkování a procházky nejmenují žádného tvora ze hry (pohádky smějí)', () => {
     // Jméno druhu bez přívlastků („Puštík obecný“ → puštík) ve všech pádech. Pták Noh by se pletl s nohama
     const words = new Set(Object.values(Nest.SPECIES).flatMap(s => `${s.name} ${s.short}`.toLowerCase().split(/[\s,]+/)).filter(w => w.length > 2 && !/[ýáíé]$/.test(w) && !['pták', 'noh', 'pro', 'štěstí', 'rodu', 'úsvitu'].includes(w)));
     assert.ok(words.has('puštík') && words.has('beruška') && words.has('sova') && words.size > 60);

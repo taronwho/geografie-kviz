@@ -7660,6 +7660,11 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .hn-card-wish { box-shadow: inset 0 0 0 2px rgb(205 88 122 / 0.75), 0 2px 3px rgb(80 46 14 / 0.16); }
 .hn-prani-pic .hn-prani-art { width: 5.5rem; height: 5.5rem; }
 .hn-prani-pic .hn-prani-art svg { width: 3rem; height: 3rem; }
+/* U pohádky v nízkém okně menší obrázky, ať se delší příběh vejde bez posouvání (výška jako varianta short) */
+@media (max-height: 770px) {
+    [data-prani-dne-story="pohadka"] .hn-prani-pic .hn-prani-art { width: 3.5rem; height: 3.5rem; }
+    [data-prani-dne-story="pohadka"] .hn-prani-pic .hn-prani-art svg { width: 2.25rem; height: 2.25rem; }
+}
 @media (prefers-color-scheme: dark) {
     .hn-prani { color: #f6e9d0; background: rgb(48 34 20 / 0.97); box-shadow: 0 0 0 1.5px rgb(240 150 175 / 0.5), 0 6px 14px -6px rgb(0 0 0 / 0.85); }
     .hn-prani-dole::before { box-shadow: -1.5px -1.5px 0 rgb(240 150 175 / 0.5); }
