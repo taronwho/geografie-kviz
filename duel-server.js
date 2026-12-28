@@ -1,11 +1,12 @@
-// Karetní duel proti lidem: rozhodčí hry na serveru (docs/sovicka/98-duel-proti-lidem.md, oddíly 98.1, 98.3, 98.6 a 98.15).
+// Karetní duel proti lidem: rozhodčí hry na serveru (docs/sovicka/98-duel-proti-lidem.md, oddíly 98.1, 98.3, 98.6, 98.15 a pauza 98.32).
 // Čistá logika bez sítě, bez databáze a bez vlastního času: dovnitř jde hra, strana, akce a čas, ven nová hra a zpráva pro každého
 // hráče. Edge Function kolem ní (supabase/functions/duel) jen načte a uloží řádek hry. Na server jde v balíku duel-motor-<otisk>.js
 // (scripts/duel-motor.js, 98.20), v aplikaci zatím není (index.html ani sw.js ho neznají).
 // - Pravidla karet počítá jen duel.js (Duel.apply). Tady jsou hodiny, prázdné tahy, otázka, co kdo smí vidět, a konec hry.
-// - Hra: { sv, ver, kind, pamet (co si radící tvorové pamatují), st (celý tajný stav enginu), q (otázka se správnou možností), cl (hodiny), acted, idle, t, t0, over }.
+// - Hra: { sv, ver, kind, pamet (co si radící tvorové pamatují), st (celý tajný stav enginu), q (otázka se správnou možností), cl (hodiny), acted, idle, t, t0, over,
+//   hv (verze, ve které se naposledy změnila hra, ne jen návrh pauzy), pz (pauza) }.
 //   Je to čisté JSON a nikdy nesmí odejít do telefonu. Do telefonu jdou jen zprávy z pack().
-// - Zpráva: { ver, view, steps: [{ events, frames }], q, clock, ceka, over }. Hráč je v ní vždy strana 0 a soupeř strana 1, druhému
+// - Zpráva: { ver, hv, view, steps: [{ events, frames }], q, clock, ceka, pz, over }. Hráč je v ní vždy strana 0 a soupeř strana 1, druhému
 //   hráči se proto všechno převrací na jediném místě (flipState, flipEvent). frames jsou rozdíly proti view, rozbalí je unpack().
 // - Kdo zrovna neodpovídá, dostane q.ceka = true, jen text možností a správnou možnost až po odpovědi soupeře (98.8).
 // - Náhoda: createSeededRandom má uvnitř jen 32 bitů, takže by šla ze semínka uhodnout podle vlastních karet. Server proto do každého
@@ -38,8 +39,18 @@
         BACK: 15000, // výběr okruhu po prázdném tahu: do té doby se hráč musí ozvat
         NET: 3000, // rezerva na síť u každého termínu
         AWAY: 20000, // když se tak dlouho neozval nikdo, hodiny začnou znovu (výpadek serveru nebo oba pryč)
-        DEAD: 600000 // když se tak dlouho neozval nikdo, hra se zruší
+        DEAD: 600000, // když se tak dlouho neozval nikdo, hra se zruší
+        // Pauza, na které se shodnou oba (98.32)
+        PAUSE: 300000, // jak dlouho hra stojí
+        PAUSE_ASK: 15000, // na odpověď od chvíle, kdy soupeř návrh uvidí
+        PAUSE_SEE: 4000, // než návrh dorazí k soupeři, který čeká a ptá se po 3 s
+        PAUSE_SEE_TURN: 16000, // totéž k soupeři na tahu, ten se ptá jednou za 15 s
+        PAUSE_AGAIN: 60000, // za jak dlouho po odmítnutí nebo propadnutí smí tentýž hráč navrhnout znovu
+        PAUSE_GO: 3000, // odpočet, když chtějí pokračovat oba
+        PAUSE_MIN: 20000 // nejmíň tolik času má po pauze hráč na tahu, nikdy ale víc než plný čas téhle části tahu
     };
+    const PAUSES = 2; // pauzy za hru dohromady
+    const PAUSE_ASKS = 3; // návrhy za hru na hráče
     const IDLE_MAX = 2; // druhý prázdný tah za sebou je prohra
     const MIN_TURNS = 4; // kratší hra se nepočítá a nedá odměnu
     const XP = { win: 100, draw: 50, loss: 10 };
@@ -153,21 +164,33 @@
         };
     };
     const clockFor = (g, side, now) => {
-        if (g.over) return null;
+        if (g.over || g.cl.phase === 'pauza') return null; // v pauze nikomu nic neběží, její čas nese pz
         const c = g.cl;
         const mine = c.phase === 'mulligan' ? !g.st.p[side].mul : g.st.cur === side;
         return { faze: c.phase, moje: mine, zbyva: Math.max(0, c.end - now), celkem: c.end - c.from, prehrava: c.watch === true };
     };
     const overFor = (g, side) => (!g.over ? null : {
         vysledek: g.over.side === null ? 'zrusena' : g.over.side === -1 ? 'draw' : g.over.side === side ? 'win' : 'loss',
-        proc: g.over.why, pocita: g.over.rated, xp: g.over.xp[side]
+        proc: g.over.why, pocita: g.over.rated, xp: g.over.xp[side], ...(g.over.poPauze ? { poPauze: true } : {})
     });
+    // Pauza očima jedné strany. faze: '' (nic), navrh, ano (soupeř souhlasí, začne po odpovědi na otázku), pauza. moje = navrhl ji tenhle hráč.
+    // Návrh, který počká, až soupeř odpoví na otázku, má u navrhovatele zbyva null a soupeř o něm zatím neví. odp = jak dopadl můj poslední
+    // návrh ('ne', 'cas'), znovu = za kolik ms smím navrhnout, start = za kolik ms se po pauze hraje
+    const pauseFor = (g, side, now) => {
+        const { pz } = g;
+        if (!pz || g.over) return null;
+        const s = pz.stav;
+        const out = { faze: '', pauz: PAUSES - pz.n, navrhu: PAUSE_ASKS - pz.navrhy[side], znovu: Math.max(0, pz.znovu[side] - now), odp: pz.odp[side], start: Math.max(0, pz.start - now) };
+        if (!s || (s.faze === 'navrh' && s.kdo !== side && s.end === null)) return out;
+        const more = s.faze === 'navrh' ? { zbyva: s.end === null ? null : Math.max(0, s.end - now) } : s.faze === 'pauza' ? { zbyva: Math.max(0, g.cl.end - now), celkem: T.PAUSE, chci: s.chce[side], souper: s.chce[1 - side] } : {};
+        return { ...out, faze: s.faze, moje: s.kdo === side, ...more };
+    };
     const pack = (g, side, now, steps = []) => {
         const view = viewFor(g.st, side);
         const c = clockFor(g, side, now);
         return {
-            ver: g.ver, view, steps: steps.map(s => ({ events: eventsFor(s.events, side), frames: packFrames(view, s.frames.map(f => viewFor(f, side))) })),
-            q: questionFor(g, side), clock: c, ceka: Boolean(c && !c.moje), over: overFor(g, side)
+            ver: g.ver, ...(g.hv === undefined ? {} : { hv: g.hv }), view, steps: steps.map(s => ({ events: eventsFor(s.events, side), frames: packFrames(view, s.frames.map(f => viewFor(f, side))) })),
+            q: questionFor(g, side), clock: c, ceka: Boolean(c && !c.moje), ...(g.pz ? { pz: pauseFor(g, side, now) } : {}), over: overFor(g, side)
         };
     };
 
@@ -208,7 +231,9 @@
                 // Pořadí karet určuje jejich čísla u. Bez zamíchání by z čísla nastražené Lsti šlo poznat, co to je
                 deck: Duel.shuffleBy(side.deck, next).map(card => ({ ...card, ...(card.name !== undefined ? { name: cleanName(card.name) } : {}) }))
             }));
-            const g = { sv: VERSION, ver: 1, kind, pamet: sides.map(side => cleanMemory(side.pamet)), st: Duel.newGame({ seed, sides: ready, first }), q: null, cl: null, acted: false, idle: [0, 0], t: now, t0: now, over: null };
+            const g = { sv: VERSION, ver: 1, hv: 1, kind, pamet: sides.map(side => cleanMemory(side.pamet)), st: Duel.newGame({ seed, sides: ready, first }), q: null, cl: null, acted: false, idle: [0, 0], t: now, t0: now, over: null };
+            // n = kolik pauz už bylo, stav = návrh nebo pauza, která běží, prazdny = prázdný tah má hráč za to, že se z pauzy nevrátil
+            g.pz = { n: 0, navrhy: [0, 0], znovu: [0, 0], odp: ['', ''], prazdny: [false, false], start: 0, stav: null };
             g.cl = { phase: 'mulligan', from: now, end: now + T.MULLIGAN };
             return { game: g, out: [pack(g, 0, now), pack(g, 1, now)] };
         };
@@ -223,16 +248,18 @@
             steps.push({ events, frames: r.frames });
             return '';
         };
+        const changed = (g) => { if (g.hv !== undefined) g.hv = g.ver + 1; }; // změnila se hra, ne jen návrh pauzy (ver se zvedne na konci volání)
         const finish = (g) => {
             const { side, why } = g.st.win;
             const rated = g.st.n[0] >= MIN_TURNS && g.st.n[1] >= MIN_TURNS;
             const quit = why === 'concede' || why === 'idle';
             const xp = [0, 1].map(s => (!rated ? 0 : side === -1 ? XP.draw : side === s ? XP.win : quit ? 0 : XP.loss));
-            g.over = { side, why, rated, xp };
+            g.over = { side, why, rated, xp, ...(why === 'idle' && g.pz && g.pz.prazdny[1 - side] ? { poPauze: true } : {}) };
             g.cl = null;
             g.q = null;
+            if (g.pz) g.pz.stav = null;
         };
-        const cancel = (g) => { g.over = { side: null, why: 'zrusena', rated: false, xp: [0, 0] }; g.cl = null; g.q = null; };
+        const cancel = (g) => { g.over = { side: null, why: 'zrusena', rated: false, xp: [0, 0] }; g.cl = null; g.q = null; if (g.pz) g.pz.stav = null; };
         const lose = (g, steps, side, why) => { step(g, steps, { type: 'concede', side }, why); finish(g); };
         // Začátek tahu: hodiny výběru okruhu čekají na přehrání soupeřova tahu (watch), nejdéle WATCH
         const startTopic = (g, at) => {
@@ -240,10 +267,12 @@
             g.q = null;
             g.acted = false;
             g.cl = { phase: 'topic', from: at, end: at + ms + T.WATCH, watch: true, ms };
+            checkPause(g, at);
         };
         const startMain = (g, at) => {
             if (g.st.win) { finish(g); return; }
             g.cl = { phase: 'main', from: at, end: at + (g.acted ? T.MAIN : T.MAIN_IDLE) };
+            checkPause(g, at);
         };
         const openQuestion = (g, at) => { g.cl = { phase: 'question', from: at, end: at + T.LOAD, load: true }; };
         const setQuestion = (g, action, now) => {
@@ -269,8 +298,80 @@
             const error = step(g, steps, { type: 'end' });
             if (error) return error;
             g.idle[side] = g.acted ? 0 : g.idle[side] + 1;
+            if (g.acted && g.pz) g.pz.prazdny[side] = false;
             if (g.st.win) finish(g);
             else startTopic(g, at);
+            return '';
+        };
+
+        // --- Pauza (98.32) ---
+        // Tah i jeho část zůstávají, jen hodiny místo tahu počítají pauzu (cl.phase pauza). Databáze tak má správný termín sama od sebe
+        const startPause = (g, at) => {
+            const c = g.cl;
+            const full = c.phase === 'topic' ? c.ms : c.end - c.from; // výběr okruhu bez času na přehrání soupeřova tahu, ten už doběhl
+            g.pz.n += 1;
+            g.pz.stav = { faze: 'pauza', kdo: g.pz.stav.kdo, full, left: Math.min(full, Math.max(T.PAUSE_MIN, c.end - at)), chce: [false, false] };
+            g.cl = { phase: 'pauza', from: at, end: at + T.PAUSE };
+            changed(g);
+        };
+        // Hra jede dál. late = pauza doběhla sama: kdo na Chci pokračovat neklepl, je na tom jako po prázdném tahu, i když se v rozehraném tahu ozval
+        const endPause = (g, at, late) => {
+            const { left, full, chce } = g.pz.stav;
+            const cur = g.st.cur;
+            for (const side of late ? [0, 1] : []) {
+                if (chce[side]) continue;
+                if (g.idle[side] < IDLE_MAX - 1) { g.idle[side] = IDLE_MAX - 1; g.pz.prazdny[side] = true; }
+                if (side === cur) g.acted = false;
+            }
+            g.pz.stav = null;
+            if (g.st.phase === 'topic') {
+                // Okruhy, které hráč před pauzou viděl, se vymění, jinak by si k nim mohl pět minut hledat odpovědi
+                g.st = Duel.redrawTopics(g.st);
+                const ms = g.idle[cur] ? T.BACK : T.TOPIC;
+                g.cl = { phase: 'topic', from: at, end: at + ms, ms };
+            } else g.cl = { phase: 'main', from: at + left - full, end: at + left };
+            changed(g);
+        };
+        const refusePause = (g, at, why) => { const { kdo } = g.pz.stav; g.pz.stav = null; g.pz.odp[kdo] = why; g.pz.znovu[kdo] = at + T.PAUSE_AGAIN; };
+        // Co se s návrhem stane po každé změně části tahu: soupeř, který vybírá okruh nebo odpovídá, ho uvidí až po odpovědi (lhůta začne potom),
+        // a domluvená pauza nezačne uprostřed otázky
+        const checkPause = (g, at) => {
+            const s = g.pz && g.pz.stav;
+            if (!s || g.over) return;
+            if (s.faze === 'ano' && g.st.phase !== 'question') startPause(g, at);
+            if (s.faze !== 'navrh') return;
+            const foeTurn = g.st.cur !== s.kdo;
+            if (foeTurn && g.st.phase !== 'main') s.end = null;
+            else if (s.end === null) s.end = at + T.PAUSE_ASK + (foeTurn ? T.PAUSE_SEE_TURN : T.PAUSE_SEE);
+        };
+        const askPause = (g, side, now) => {
+            const { pz } = g;
+            if (pz.n >= PAUSES) return 'Obě pauzy už v téhle hře byly.';
+            if (pz.navrhy[side] >= PAUSE_ASKS) return `Pauzu jde za hru navrhnout nejvýš ${PAUSE_ASKS}×.`;
+            if (now < pz.znovu[side]) return `Pauzu můžeš znovu navrhnout za ${Math.ceil((pz.znovu[side] - now) / 1000)} s.`;
+            pz.navrhy[side] += 1;
+            pz.odp[side] = '';
+            pz.stav = { faze: 'navrh', kdo: side, end: null };
+            checkPause(g, now);
+            return '';
+        };
+        // { type: 'pauza', co: 'navrh' | 'ano' | 'ne' | 'dal' }. ne s cas: true = soupeř návrh viděl a neodpověděl. Jako ozvání v tahu se nepočítá
+        const pauseAct = (g, side, a, now) => {
+            const s = g.pz && g.pz.stav;
+            if (!g.pz) return 'Neznámá akce.';
+            if (a.co === 'dal') {
+                if (!s || s.faze !== 'pauza') return 'Hra už běží.';
+                s.chce[side] = true;
+                if (s.chce[1 - side]) { g.pz.start = now + T.PAUSE_GO; endPause(g, g.pz.start, false); }
+                return '';
+            }
+            const his = Boolean(s && s.faze === 'navrh' && s.kdo !== side);
+            if (a.co === 'navrh' && !his) return !s ? askPause(g, side, now) : s.faze === 'pauza' ? 'Hra už je pozastavená.' : s.faze === 'ano' ? 'Pauza začne hned po odpovědi na otázku.' : 'Návrh pauzy už čeká na odpověď.';
+            if (!['navrh', 'ano', 'ne'].includes(a.co)) return 'Neznámá akce.';
+            if (!his) return 'Návrh pauzy už neplatí.';
+            // Navrhnou-li pauzu oba naráz, shodli se
+            if (a.co === 'ne') refusePause(g, now, a.cas === true ? 'cas' : 'ne');
+            else { s.faze = 'ano'; checkPause(g, now); }
             return '';
         };
 
@@ -279,12 +380,19 @@
         // platí. Když se neozval nikdo, byl to výpadek nebo odešli oba: hodiny začnou znovu, po DEAD se hra zruší.
         const expire = (g, steps, now, heard) => {
             const last = Math.max(g.t, ...heard.filter(Number.isFinite));
-            if (now - last > T.DEAD) { cancel(g); return true; }
-            let changed = false;
-            while (!g.over && now > g.cl.end + T.NET) {
+            const paused = () => g.cl.phase === 'pauza';
+            // Konec pauzy dořeší do pár sekund každý telefon, který je u toho. Když se tak nestalo, nikdo tu nebyl, i kdyby se telefon po návratu
+            // stihl databáze zeptat dřív, než zavolal sem (heard je pak čerstvé)
+            if (now - last > T.DEAD || (paused() && now - g.cl.end > T.DEAD)) { changed(g); cancel(g); return true; }
+            let any = false;
+            const offer = () => { const s = g.pz && g.pz.stav; return s && s.faze === 'navrh' && s.end !== null ? s.end : Infinity; };
+            while (!g.over && now > Math.min(g.cl.end, offer()) + T.NET) {
+                if (offer() <= g.cl.end) { refusePause(g, offer() + T.NET, 'cas'); any = true; continue; }
+                if (paused()) { const end = g.cl.end + T.NET; endPause(g, now - end > T.AWAY ? now : end, true); any = true; continue; }
+                changed(g);
                 if (now - last > T.AWAY) { g.cl.end = now + (g.cl.end - g.cl.from); g.cl.from = now; return true; }
                 const at = g.cl.end + T.NET;
-                changed = true;
+                any = true;
                 const cur = g.st.cur;
                 if (g.cl.phase === 'mulligan') {
                     for (const side of [0, 1]) if (!g.st.p[side].mul) step(g, steps, { type: 'mulligan', side, cards: [] });
@@ -296,7 +404,7 @@
                 } else if (g.cl.phase === 'question') giveAnswer(g, steps, -1, at);
                 else endTurn(g, steps, at);
             }
-            return changed;
+            return any;
         };
 
         // --- Jedna akce hráče ---
@@ -310,6 +418,8 @@
                 if (!error && g.st.phase === 'topic') startTopic(g, now);
                 return error;
             }
+            if (a.type === 'pauza') return pauseAct(g, side, a, now);
+            if (g.cl.phase === 'pauza') return 'Hra je pozastavená.';
             if (side !== g.st.cur) return 'Teď hraje soupeř.';
             // Přehráno: soupeřův tah doběhl, hodiny se rozběhnou. Posílá ho aplikace sama, takže se nepočítá jako ozvání hráče
             if (a.type === 'ready') {
@@ -361,14 +471,15 @@
             const steps = [];
             steps.answers = [];
             if (seed) { g.st.seed = String(seed); g.st.rn = 0; }
-            let changed = expire(g, steps, now, heard);
+            let any = expire(g, steps, now, heard);
             let error = '';
             for (const a of list) {
                 error = g.over ? 'Hra už skončila.' : one(g, steps, side, a, now);
                 if (error) break;
-                changed = true;
+                any = true;
+                if (a.type !== 'pauza') changed(g);
             }
-            if (!changed) return { game, changed: false, error, out: [null, null] };
+            if (!any) return { game, changed: false, error, out: [null, null] };
             g.t = now;
             g.ver = game.ver + 1;
             return { game: g, changed: true, error, out: [pack(g, 0, now, steps), pack(g, 1, now, steps)], answers: steps.answers };
@@ -380,5 +491,5 @@
         return { newGame, act, tick, look, advise };
     };
 
-    return { VERSION, T, XP, MIN_TURNS, ACTS_MAX, create, unpack, cleanName, cleanQuestion, diff, patch };
+    return { VERSION, T, XP, MIN_TURNS, PAUSES, PAUSE_ASKS, ACTS_MAX, create, unpack, cleanName, cleanQuestion, diff, patch };
 });
