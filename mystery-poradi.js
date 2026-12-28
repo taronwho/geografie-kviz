@@ -45,7 +45,7 @@
 
     // Řádek: místo (1. až 3. medaile), obrázek, přezdívka, body a pod nimi s kolikátou nápovědou a kdy hráč uhodl
     const rowHtml = (row, h) => `
-        <li data-mystery-row="${esc(row.id)}" class="flex min-h-[2rem] items-center gap-2 rounded-xl px-1.5 py-0.5 ${row.me ? 'bg-gold-50 ring-1 ring-gold-300 dark:bg-gold-950/50 dark:ring-gold-700' : ''}">
+        <li data-mystery-row="${esc(row.id)}" class="flex min-h-[2rem] items-center gap-2 rounded-xl px-1.5 py-0.5 short:min-h-0 short:py-0 ${row.me ? 'bg-gold-50 ring-1 ring-gold-300 dark:bg-gold-950/50 dark:ring-gold-700' : ''}">
             <span class="w-6 shrink-0 text-center text-[12px] font-black text-slate-500 dark:text-slate-400">${!row.solved ? '–' : Medaile ? Medaile.html(row.rank, { me: row.me }) : `${row.rank}.`}</span>
             ${h && h.avatarHtml ? h.avatarHtml(row, 'h-6 w-6 text-xs', !row.me) : ''}
             <span data-player-name class="min-w-0 flex-1 wrap-anywhere text-[13px] font-bold leading-tight text-slate-800 dark:text-slate-100">${esc(row.display_name || 'Hráč')}${row.me ? ' (ty)' : ''}</span>
@@ -57,7 +57,7 @@
     // board / friends: null = načítá se, false = nedostupné
     const dialogHtml = ({ tab = 'all', board, friends, past = false }, h) => {
         const toggle = (id, label) => `<button type="button" role="tab" data-mystery-tab="${id}" aria-selected="${tab === id}" class="flex min-h-[2.5rem] flex-1 items-center justify-center rounded-xl px-2 text-[13px] font-black ${tab === id ? 'btn-3d bg-brand-700 text-white' : 'text-slate-600 dark:text-slate-300'}">${label}</button>`;
-        const list = (rows, tail = '') => `<ol class="flex flex-col gap-0.5">${rows.map(row => rowHtml(row, h)).join('')}${tail}</ol>`;
+        const list = (rows, tail = '') => `<ol class="flex flex-col gap-0.5 short:gap-px">${rows.map(row => rowHtml(row, h)).join('')}${tail}</ol>`;
         let body;
         if (tab === 'friends') {
             if (friends === null || friends === undefined) body = note('Načítám přátele');
