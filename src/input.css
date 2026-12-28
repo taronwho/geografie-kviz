@@ -9278,7 +9278,7 @@ details.den-xp { display: block; margin-top: 0; }
 .vit-stitek b { font-weight: 900; }
 .vit-plaketa { display: flex; min-height: 1.7rem; flex: 1; flex-direction: column; justify-content: center; padding: 2px 4px; border-radius: 5px; text-align: center; color: #3a1b20; font-size: 10.5px; font-weight: 700; line-height: 1.12; overflow-wrap: anywhere; background: linear-gradient(180deg, #f8e2a2, #d9a648); box-shadow: inset 0 0 0 1px #8a5a1c; }
 .vit-plaketa b { font-weight: 900; }
-.vit-stitek-prazdny { color: #f1d9a3; background: rgb(0 0 0 / 0.35); box-shadow: inset 0 0 0 1.5px rgb(201 151 58 / 0.6); }
+.vit-stitek-prazdny { color: #f1d9a3; background: linear-gradient(180deg, #2b120d, #1d0b08); box-shadow: inset 0 0 0 1.5px rgb(201 151 58 / 0.6); }
 .vit-vyber { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.95rem, 1fr)); gap: 0.4rem; max-height: max(9.75rem, calc(92dvh - 11.3rem - min(75vw, 21rem))); align-content: start; overflow-y: auto; overscroll-behavior: contain; padding: 2px; margin: -2px; }
 .vit-vyber-plny { height: max(9.75rem, calc(92dvh - 11.3rem - min(75vw, 21rem))); }
 @media (max-height: 770px) { .vit-vyber-plny { height: max(7.3rem, calc(92dvh - 11.3rem - min(75vw, 21rem))); } }
