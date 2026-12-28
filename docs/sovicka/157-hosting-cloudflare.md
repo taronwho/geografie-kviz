@@ -111,6 +111,10 @@ Všechno jde v prohlížeči telefonu. Cloudflare je anglicky, názvy jsou z jeh
 1. Otevřít https://dash.cloudflare.com/sign-up, vyplnit **Email** a **Password**, klepnout na **Create Account** a potvrdit odkaz v e-mailu.
 2. V nabídce **Domains** klepnout na **Onboard a domain**, napsat `mudrlant.eu`, **Continue**, vybrat tarif **Free**. Seznam záznamů nechat, jak
    je, a pokračovat **Continue**. E-mail na doméně není (žádné záznamy MX), není co ztratit.
+   Skutečnost 28. 12. 2026: WEDOS má na doméně hvězdičkový záznam (odpoví parkovací stránkou na každý název), takže automatické hledání
+   založilo 200 zbytečných záznamů A (admin, blog, chat a podobně), tedy celý limit tarifu zdarma. Před prvním nasazením se musí všechny
+   smazat: **DNS** → **Records** → označit → **Delete records** → napsat DELETE → **Delete** (nejvýš 200 naráz). Jinak by se nevešly záznamy,
+   které si vlastní domény Workerů zakládají samy, a stovky názvů by vedly na parkovací stránku.
 3. Opsat dva nameservery, které Cloudflare ukáže (končí na `ns.cloudflare.com`). Ve WEDOS zatím nic neměnit.
 
 **B. WEDOS**
