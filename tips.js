@@ -313,7 +313,7 @@
             ready: (u) => Boolean(u.nest), used: () => false },
         // Upozornění z Hnízda (nest-upozorneni.js, docs/SOVICKA.md oddíl 38): přihlášený s Hnízdem, který má upozornění na tomhle zařízení vypnutá
         // (ctx.nestPush 'off'; dokud aplikace stav nezná, tip se nenabídne)
-        { id: 'hnizdo-upozorneni', icon: 'bell', account: true, after: 10, title: 'Upozornění z Hnízda', text: 'Zapni si na záložce Já Upozornění. Když tvor v Hnízdě onemocní nebo mu hrozí odlet, přijde ti zpráva. Jen při problému, kvůli běžné péči nikdy. V Nastavení hry jde Hnízdo vypnout zvlášť.',
+        { id: 'hnizdo-upozorneni', icon: 'bell', account: true, after: 10, title: 'Upozornění z Hnízda', text: 'Zapni si na záložce Já Upozornění. Když tvor v Hnízdě onemocní nebo má brzy odejít, přijde ti zpráva. Jen při problému, kvůli běžné péči nikdy. V Nastavení hry jde Hnízdo vypnout zvlášť.',
             ready: (u) => u.nest && u.nestPush === 'off', used: (u) => u.nestPush === 'on' },
         // Dárky a výměny s kamarády (nest-vymeny.js, docs/SOVICKA.md oddíl 33 a 33b): přihlášený se zapnutými výměnami, Hnízdem a aspoň jedním přítelem
         { id: 'hnizdo-kamaradi', icon: 'send', multi: true, account: true, after: 15, title: 'Dárky a výměny s kamarády', text: 'Na Burze na záložce Kamarádi můžeš kamarádovi darovat vejce ze skladu nebo dospělého tvora ze Sovího lesa a vyměnit s ním tvora nebo kartu. Dar i výměnu najdeš také v profilu tvora pod Další.',

@@ -83,6 +83,15 @@ test('reakce: čtyři emoji, vybraná je označená, cizí se nezobrazí', () =>
     assert.match(F.reactionBar('u2', null), /Pošli reakci/);
     assert.match(F.reactionBar('u2', '🔥', { busy: true }), /disabled/);
     assert.match(F.reactionBadge('🔥'), /data-reaction-badge/);
+    // V turnaji odveta není (další kolo má jiného soupeře): 🤝 tam znamená poděkování, po výzvě dál Odveta?
+    assert.match(F.reactionBar('u2', '🤝'), /Reakce odeslána: odveta\?/);
+    assert.match(F.reactionBar('u2', '🤝', { tournament: true }), /Reakce odeslána: díky za zápas/);
+    for (const html of [F.reactionBar('u2', '🤝', { tournament: true }), F.reactionBar('u2', null, { tournament: true }), F.reactionBadge('🤝', 'Petr', true)]) {
+        assert.doesNotMatch(html, /odveta/i);
+        assert.match(html, /Díky za zápas/);
+    }
+    assert.match(F.reactionBar('u2', null, { tournament: true }), /Dobrá hra/);
+    assert.equal(F.reactionLabel('💩', true), '');
     assert.equal(F.reactionBadge('💩'), '');
     assert.equal(F.reactionBadge(null), '');
     const reactions = [{ challenge_id: 'ABC234', from_id: 'u2', to_id: 'me', emoji: '🤝' }, { challenge_id: 'ABC234', from_id: 'me', to_id: 'u2', emoji: '👍' }];

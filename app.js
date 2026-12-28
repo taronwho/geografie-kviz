@@ -249,7 +249,8 @@
     // 121 = Mořský koník, mlok skvrnitý, 5 jedovatých a rohatých žab a legendární Yatagarasu (Sluneční vejce, Zlatý kintsugi, domov Sluneční svatyně).
     // 122 = Pořadí dne v Tajemné otázce (mystery_board, místo i v mystery_stats).
     // 123 = Nové předměty do Hnízda (jídlo, hračky, péče, výzdoba, Bylinka zapomnění) jdou darovat, prodat a vyměnit.
-    const REQUIRED_SCHEMA = 123;
+    // 124 = Triceratops, stegosaurus, brachiosaurus, archaeopteryx a krevetka (super vzácní) a kapr koi v katalogu Hnízda, domov Podvodní zahrada.
+    const REQUIRED_SCHEMA = 124;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)
     const HISTORY_SIZE = 1500;
     const REQUEST_TIMEOUT = 12000;
@@ -2142,7 +2143,7 @@
             pref('tournament', 'trophy', 'Turnaje', 'Upozornění: kola a zprávy turnaje'),
             pref('challenge', 'swords', 'Výzvy', 'Upozornění: výzvy od hráčů'),
             typeof pushPrefs.conquest === 'boolean' ? pref('conquest', 'castle', 'Dobývání', 'Upozornění: začátek hry, útoky, pozvánky a konec kola v Dobývání') : '',
-            typeof pushPrefs.hnizdo === 'boolean' ? pref('hnizdo', 'bird', 'Hnízdo', 'Upozornění: nemoc, hrozící odlet a dárky v Hnízdě') : ''
+            typeof pushPrefs.hnizdo === 'boolean' ? pref('hnizdo', 'bird', 'Hnízdo', 'Upozornění: nemoc, brzký odchod a dárky v Hnízdě') : ''
         ].filter(Boolean) : [];
         const stack = tiles.length > 3;
         const busyText = pushBusy === 'on' ? 'Zapínám (potvrď dotaz prohlížeče)' : pushBusy === 'off' ? 'Vypínám' : '';
@@ -12490,7 +12491,7 @@
             // Přátelství a poslední reakce drobně pod tlačítky (jméno hráče je v hlavičce, u emoji v popisku)
             const info = [
                 friend && friend.status === 'accepted' && (act.text || balance) ? `<span>${[act.text ? `Přítel · ${escapeHtml(act.text)}` : 'Přítel', balance ? `bilance ${escapeHtml(balance)}` : ''].filter(Boolean).join(' · ')}</span>` : '',
-                lastReaction && lastReaction.emoji ? `<span class="inline-flex items-center gap-1" data-last-reaction>Poslední reakce: ${Friends.reactionBadge(lastReaction.emoji, playerName(player))} ${escapeHtml(Friends.REACTION_LABELS[lastReaction.emoji] || '')}</span>` : ''
+                lastReaction && lastReaction.emoji ? `<span class="inline-flex items-center gap-1" data-last-reaction>Poslední reakce: ${Friends.reactionBadge(lastReaction.emoji, playerName(player), Boolean(lastReaction.match_id))} ${escapeHtml(Friends.reactionLabel(lastReaction.emoji, Boolean(lastReaction.match_id)))}</span>` : ''
             ].filter(Boolean);
             return `<div class="flex flex-col gap-1.5">
                 <div class="flex items-center gap-2">${isBlocked() ? `<div class="min-w-0 flex-1">${Friends.blockedNote(playerName(player))}</div>` : button}${Friends.moreButton(menuOpen)}</div>
@@ -18033,6 +18034,18 @@
             c.sending = false;
         }
     };
+    // Soupeř z právě dohraného a rozhodnutého zápasu (profil z přihlášek turnaje), jinak null
+    const tournamentRival = () => {
+        const user = signedUser();
+        const tour = challenge && challenge.tournament;
+        const view = tour ? findTournament(tour.tid) : null;
+        const info = view ? view.state : null;
+        const match = view ? view.matches.find(item => item.id === tour.mid) : null;
+        if (!user || !match || !info || info.matchId !== tour.mid || !['won', 'lost'].includes(info.step)) return null;
+        const id = match.p1 === user.id ? match.p2 : match.p1;
+        const entry = id ? view.entries.find(item => item.user_id === id) : null;
+        return entry && entry.player ? { ...entry.player, id } : null;
+    };
     const renderTournamentDone = (state = 'ok', message = '') => {
         const c = challenge;
         if (!c || !c.tournament) return;
@@ -18064,13 +18077,15 @@
             headline = 'Tentokrát to nevyšlo';
             text = `Soupeř byl lepší.${info.label ? ` Končíš na ${info.label}.` : ''}`;
         }
+        // Odveta v turnaji není, po rozhodnutém zápase jde se stejným hráčem hrát dál ve výzvě (přání hráče 28. 12. 2026)
+        const rival = tournamentRival();
         const body = state === 'sending'
             ? '<p class="py-4 text-center text-sm font-semibold text-slate-500 dark:text-slate-400">Ukládám výsledek</p>'
             : state === 'error'
                 ? `<div class="flex flex-col gap-2"><p class="text-sm font-semibold text-rose-700 dark:text-rose-400" role="alert">${escapeHtml(message || 'Výsledek se nepodařilo uložit. Zkontroluj připojení.')}</p><button type="button" data-action="challenge-retry" class="${PRIMARY_BUTTON}">Zkusit znovu</button></div>`
                 : `<p data-tournament-outcome class="text-center text-sm font-semibold leading-snug text-slate-700 dark:text-slate-200">${escapeHtml(text)}</p>
                     ${match && view ? `<ul class="flex flex-col gap-1.5">${tournamentMatchHtml(match, new Map(view.entries.map(entry => [entry.user_id, entry])), user && user.id)}</ul>` : ''}
-                    ${Friends && match && user ? Friends.reactionBar(match.p1 === user.id ? match.p2 : match.p1, c.reaction || null, { busy: Boolean(c.reacting), unlocked: myReactions(), more: true }) : ''}
+                    ${Friends && match && user ? Friends.reactionBar(match.p1 === user.id ? match.p2 : match.p1, c.reaction || null, { busy: Boolean(c.reacting), unlocked: myReactions(), more: true, tournament: true }) : ''}
                     ${info && info.step === 'won' && match && match.decided_by !== 'earlier' ? `<p class="text-center text-sm font-black text-emerald-700 dark:text-emerald-400">+${Tournament.winXp(match.round)} XP za vyhraný zápas</p>` : ''}`;
         appContent.innerHTML = `
             <div class="fade-in flex min-h-full w-full flex-col gap-4 bg-slate-50 p-4 pb-6 dark:bg-slate-900">
@@ -18083,6 +18098,7 @@
                 </div>
                 ${body}
                 ${state === 'ok' && canTournamentBreakdown(match, user && user.id) ? `<button type="button" data-action="tournament-breakdown" data-tid="${escapeHtml(tour.tid)}" data-mid="${escapeHtml(tour.mid)}" class="${SECONDARY_BUTTON}"><i data-lucide="list-ordered" class="h-5 w-5"></i> Rozpis otázek</button>` : ''}
+                ${state === 'ok' && rival ? `<button type="button" data-action="tournament-rival" class="${SECONDARY_BUTTON}">${uiArt('vyzva', 'h-7 w-7')} <span class="min-w-0 wrap-anywhere">Vyzvat hráče ${escapeHtml(playerName(rival))}</span></button>` : ''}
                 <button type="button" data-action="tournament-back" class="${PRIMARY_BUTTON}"><i data-lucide="trophy" class="h-5 w-5"></i> Zpět na turnaj</button>
                 <button type="button" data-action="challenge-home" class="${SECONDARY_BUTTON}">Zpět domů</button>
             </div>`;
@@ -18353,6 +18369,7 @@
         ...modeActions,
         ...(snackCtl ? snackCtl.actions : {}),
         'new-challenge': () => openNewChallenge(),
+        'tournament-rival': () => { const rival = tournamentRival(); if (rival) openNewChallenge({ opponent: rival }); },
         'random-challenge': () => openNewChallenge({ who: 'random' }),
         'recent-more': () => { recentExpanded = !recentExpanded; paintChallenges(); },
         'recent-older': () => { recentOlder.error = false; loadOlderChallenges(); },

@@ -74,18 +74,20 @@
             const news = newsOf(state, events);
             const who = state.c[main.id] || null;
             const owlish = !(who && Nest.isCreatureSp(who.sp));
+            const whoSp = who ? who.sp : '';
+            const ill = main.kind === 'sick' ? Nest.illOf(main.ill, whoSp) : null;
             const newEgg = main.kind === 'egg-back' ? '' : UdalostiUi.newEggs(events.filter(e => e.kind === 'new-egg').length);
             const back = events.filter(e => e.kind === 'egg-back').length;
             // Texty jako funkce: počítá se jen ten pro hlavní událost (nemoc potřebuje main.ill, ostatní události ho nemají)
             const texts = {
-                flown: () => [`${nameOf(main.id)} ${fem(who, 'odletěla', 'odletěl')} do lesa`, `${nameOf(main.id)} se ${fem(who, 'cítila', 'cítil')} osaměle a ${fem(who, 'odletěla', 'odletěl')} do lesa k ostatním ${owlish ? 'sovám' : 'tvorům'}. Možná se jednou vrátí. Vzpomínka na ${fem(who, 'ni', 'něj')} zůstává v Sovím lese.`, 'feather'],
+                flown: () => [`${nameOf(main.id)} ${fem(who, Nest.partWord(whoSp, 'ona'), Nest.partWord(whoSp, 'on'))} do lesa`, `${nameOf(main.id)} se ${fem(who, 'cítila', 'cítil')} osaměle a ${fem(who, Nest.partWord(whoSp, 'ona'), Nest.partWord(whoSp, 'on'))} do lesa k ostatním ${owlish ? 'sovám' : 'tvorům'}. Možná se jednou vrátí. Vzpomínka na ${fem(who, 'ni', 'něj')} zůstává v Sovím lese.`, 'feather'],
                 cooled: () => ['Vejce zchladlo', 'Vejce dlouho nikdo nezahřál a zchladlo. Nic se neděje, vzpomínka zůstává v Sovím lese.', 'feather'],
                 // Oddíl 102: vejce, které zchladlo chybou starší verze, je zpátky ve skladu (nest.js fixColdEgg)
                 'egg-back': () => (back > 1 ? ['Vejce jsou zpátky', 'Zchladla chybou aplikace, ne tvojí vinou. Mudrlant je vrátil do skladu a náhradní vejce ti nechává. Do hnízda je můžeš hned zase vložit.', 'heart']
                     : ['Vejce je zpátky', 'Zchladlo chybou aplikace, ne tvojí vinou. Mudrlant ho vrátil do skladu a náhradní vejce ti nechává. Do hnízda ho můžeš hned zase vložit.', 'heart']),
                 'super-stored': () => [`${state.c[main.id] ? Nest.eggName(state.c[main.id]) : 'Super vzácné vejce'} je ve skladu`, `Vejce dlouho nikdo nezahřál. Super vzácné vejce ale nevychladne: Mudrlant ho uklidil do skladu. Až budeš mít čas, vlož ho zpátky do ${who && Nest.kindFor(who) === 'krmitko' ? 'krmítka' : 'hnízda'}.`, 'feather'],
-                adult: () => [`${nameOf(main.id)} je ${fem(who, 'dospělá', 'dospělý')}!`, `${nameOf(main.id)} ${fem(who, 'vyrostla', 'vyrostl')}.${colorNews(who)} ${adultWord(who)} nic nepotřebuje a nikdy neodletí. ${who && who.w === 'krmitko' ? `Může zůstat v krmítku, nebo ${fem(who, 'ji', 'ho')} pošli do Sovího lesa, kde nosí dárky. Pak bude krmítko volné pro další Vánoční vejce.` : who && Nest.isDomov(who.w) ? `Může zůstat ${Nest.SITE_INFO[who.w].where}, nebo ${fem(who, 'ji', 'ho')} pošli do Sovího lesa, kde nosí dárky. Pak se tu uvolní místo pro dalšího tvora.` : `Může zůstat v hnízdě, nebo ${fem(who, 'ji', 'ho')} pošli do Sovího lesa, kde nosí dárky. Pak bude hnízdo volné pro nové vejce.`}`, 'trees'],
-                sick: () => [owlish ? `Sovička onemocněla: ${Nest.ILLS[main.ill].name}` : `${nameOf(main.id)} ${fem(who, 'onemocněla', 'onemocněl')}: ${Nest.ILLS[main.ill].name}`, `${Nest.ILLS[main.ill].sign} Pomůže ${Nest.ITEMS[Nest.ILLS[main.ill].cure].name.toLowerCase()}. Když lék nemáš, dostaneš ho s denním balíčkem za Kvíz dne, nebo ho koupíš v Tržnici.`, 'heart'],
+                adult: () => [`${nameOf(main.id)} je ${fem(who, 'dospělá', 'dospělý')}!`, `${nameOf(main.id)} ${fem(who, 'vyrostla', 'vyrostl')}.${colorNews(who)} ${adultWord(who)} nic nepotřebuje a nikdy ne${Nest.partWord(whoSp, 'ted')}. ${who && who.w === 'krmitko' ? `Může zůstat v krmítku, nebo ${fem(who, 'ji', 'ho')} pošli do Sovího lesa, kde nosí dárky. Pak bude krmítko volné pro další Vánoční vejce.` : who && Nest.isDomov(who.w) ? `Může zůstat ${Nest.SITE_INFO[who.w].where}, nebo ${fem(who, 'ji', 'ho')} pošli do Sovího lesa, kde nosí dárky. Pak se tu uvolní místo pro dalšího tvora.` : `Může zůstat v hnízdě, nebo ${fem(who, 'ji', 'ho')} pošli do Sovího lesa, kde nosí dárky. Pak bude hnízdo volné pro nové vejce.`}`, 'trees'],
+                sick: () => [owlish ? `Sovička onemocněla: ${ill.name}` : `${nameOf(main.id)} ${fem(who, 'onemocněla', 'onemocněl')}: ${ill.name}`, `${ill.sign} Pomůže ${Nest.ITEMS[ill.cure].name.toLowerCase()}. Když lék nemáš, dostaneš ho s denním balíčkem za Kvíz dne, nebo ho koupíš v Tržnici.`, 'heart'],
                 'stored-cooled': () => ['Vejce ve skladu vychladlo', `Jedno vejce bylo ve skladu moc dlouho a proměnilo se v ${main.feathers} peříček.`, 'feather']
             }[main.kind]();
             // Dospělost s novou kartou: karta se odhalí přímo v okně Dospělost (rub, klepnutím se otočí)
@@ -308,13 +310,14 @@
             const swept = need === 'uklid' ? neporadek.take(root()) : [];
             render();
             ctx.justDone = '';
-            react(EXTRA_FX[need] || 'pet', itemId);
+            react((v && Nest.needOf(need, v.c.sp).fx) || EXTRA_FX[need] || 'pet', itemId);
             if (swept.length && root()) neporadek.play(root().querySelector('[data-nest-fx]'), swept, here());
             flyFeathers(Nest.balance(result.state).feathers - Nest.balance(before).feathers);
             const name = v ? v.name : '';
             // Oblíbená péče v domově (oddíl 72): věta o místě z tabulky domovů (Nest.careExtra: fact)
-            const text = need === 'domov' ? result.fact || 'Hotovo.' : need === 'uklid' ? neporadek.done(here())
-                : `${name} je v teple. ${itemId === 'sala' ? 'Šála zůstává na další mrazivé dny.' : 'Dečka hřeje.'}`;
+            // Zima pod vodou má vlastní větu (sníh z ledu), ostatní jsou v teple
+            const text = need === 'domov' ? result.fact || 'Hotovo.' : need === 'uklid' ? neporadek.done(here()) : result.fact
+                || `${name} je v teple. ${itemId === 'sala' ? 'Šála zůstává na další mrazivé dny.' : 'Dečka hřeje.'}`;
             deps.showToast(text);
         };
         // Učení (oddíly 22 a 128): vlastní otázka ze sady nest-uceni-otazky.js, okno se otevře rovnou s ní (bez sítě, bez čekání).
@@ -474,7 +477,7 @@
         // drobky), koupel (bublinky, otřepání, odletí kapky), hra (klubíčko se kutálí, peříčko či zvoneček se houpe, sova pokukuje a
         // poskočí), uspání (lampička zhasne, sova přivře oči, stoupají z, scéna ztmavne), teplo (záře a vlnky tepla), lék (zelené jiskry
         // a úleva), pohlazení (srdíčka a šťastné oči). Při „omezit pohyb“ se efekty jen prolnou (bez letu a skákání).
-        const FX_TIME = { feed: 2300, bath: 2500, play: 2600, sleep: 3600, warm: 2300, cure: 2300, boost: 1900, pet: 1600, drink: 2200, sweep: 2200 };
+        const FX_TIME = { feed: 2300, bath: 2500, play: 2600, sleep: 3600, warm: 2300, cure: 2300, boost: 1900, pet: 1600, drink: 2200, sweep: 2200, snow: 2200 };
         const many = (count, fn) => Array.from({ length: count }, (_, i) => fn(i)).join('');
         const fxHtml = (kind, itemId) => {
             const art = (id, cls) => img(Nest.itemArt(id), `${cls} object-contain`);
@@ -487,6 +490,8 @@
             else if (kind === 'cure') box = `${itemId ? `<span class="hn-fx-item hn-pop-item absolute">${art(itemId, 'h-full w-full')}</span>` : ''}${many(9, i => `<span class="hn-heal hn-c${i} absolute">✚</span>`)}`;
             // Oddíl 22: napití (kapky vody stoupají k zobáku); úklid kreslí nest-neporadek-ui.js play
             else if (kind === 'drink') box = many(8, i => `<span class="hn-drop hn-sip hn-c${i} absolute"></span>`);
+            // Odhrnutý sníh z ledu (zima pod vodou, nest-skupiny.js): lopatka nad tvorem a odlétající vločky
+            else if (kind === 'snow') box = `<span class="hn-fx-item hn-pop-item absolute">${img(`${ART}/predmet-lopatka.webp`, 'h-full w-full object-contain')}</span>${many(7, i => `<span class="hn-glint hn-flake hn-c${i} absolute">❄</span>`)}`;
             else if (kind === 'boost') box = `${itemId ? `<span class="hn-fx-item hn-pop-item absolute">${art(itemId, 'h-full w-full')}</span>` : ''}${many(7, i => `<span class="hn-glint hn-c${i} absolute">✦</span>`)}`;
             return box;
         };

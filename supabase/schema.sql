@@ -12542,7 +12542,7 @@ language sql immutable set search_path = public as $$
                 ('konik', 'vzacne', 70, 'malba', '[]', false, false), ('mlok', 'vzacne', 70, 'malba', '[]', false, false),
                 ('strasna', 'vzacne', 70, 'malba', '[]', false, false), ('dvoubarva', 'vzacne', 70, 'malba', '[]', false, false),
                 ('barvirska', 'vzacne', 70, 'malba', '[]', false, false), ('trojbarva', 'vzacne', 70, 'malba', '[]', false, false),
-                ('rohatka', 'vzacne', 70, 'malba', '[]', false, false),
+                ('rohatka', 'vzacne', 70, 'malba', '[]', false, false), ('koi', 'vzacne', 70, 'malba', '[]', false, false),
                 ('beruska', 'vzacne', 70, 'malba', '["zlatotecka", "vitrazova"]', false, false),
                 ('vazka', 'vzacne', 70, 'malba', '[]', false, false), ('svetluska', 'vzacne', 70, 'malba', '[]', false, false),
                 ('tarantule', 'vzacne', 70, 'malba', '[]', false, false), ('rohac', 'vzacne', 70, 'malba', '[]', false, false),
@@ -12567,7 +12567,10 @@ language sql immutable set search_path = public as $$
                 ('lochneska', 'super', 70, 'super', '["severska", "tartanova", "keltska"]', false, true),
                 ('jednorozec', 'super', 70, 'super', '["opalova", "hvezdnata", "kvetova"]', false, true),
                 ('yatagarasu', 'super', 70, 'super', '["kintsugi"]', false, true),
-                ('jezura', 'super', 70, 'super', '["pastelkova"]'::jsonb, false, false))
+                ('jezura', 'super', 70, 'super', '["pastelkova"]'::jsonb, false, false),
+                ('triceratops', 'super', 70, 'super', '["mozaikova"]', false, false), ('stegosaurus', 'super', 70, 'super', '["podzimni"]', false, false),
+                ('brachiosaurus', 'super', 70, 'super', '["pralesni"]', false, false), ('archaeopteryx', 'super', 70, 'super', '["drahokamova"]', false, false),
+                ('krevetka', 'super', 70, 'super', '["motyli"]', false, false))
                 as s (id, tier, adult, pal, extra, season, legend)),
         'shapes', '{"ovalne-hladke": {"tier": "bezne"}, "kulate-hladke": {"tier": "bezne"}, "velke-hladke": {"tier": "bezne"},
             "protahle-hladke": {"tier": "bezne"}, "ovalne-kropenate": {"tier": "vzacne"}, "kulate-kropenate": {"tier": "vzacne"},
@@ -12602,7 +12605,10 @@ language sql immutable set search_path = public as $$
             "kokon": {"tier": "super", "sp": "tarantule"}, "dubove": {"tier": "super", "sp": "rohac"},
             "sneci": {"tier": "super", "sp": "snek"}, "rumenicove": {"tier": "super", "sp": "rumenice"},
             "bukove": {"tier": "super", "sp": "tesarik"}, "goliasovo": {"tier": "super", "sp": "golias"},
-            "bodlinkove": {"tier": "super", "sp": "jezura"}}'::jsonb,
+            "bodlinkove": {"tier": "super", "sp": "jezura"},
+            "achatove": {"tier": "super", "sp": "triceratops"}, "malachitove": {"tier": "super", "sp": "stegosaurus"},
+            "ametystove": {"tier": "super", "sp": "brachiosaurus"}, "lazuritove": {"tier": "super", "sp": "archaeopteryx"},
+            "turmalinove": {"tier": "super", "sp": "krevetka"}}'::jsonb,
         'egg_colors', '["kremova", "modra", "zelena", "ruzova", "fialova", "hneda", "zlata", "seda"]'::jsonb,
         'styles', '["list", "cokolada", "souhvezdi", "kronika", "folie", "znamka", "sesit", "noviny", "kolaz", "pas", "mapa", "linoryt",
             "vysivka", "akvarel", "akvarium", "mraz", "vitraz", "mozaika", "hologram", "razba", "les", "louka", "nebe", "drevo", "papir",
@@ -12632,7 +12638,7 @@ language sql immutable set search_path = public as $$
             "strakapoud", "holub", "brhlik", "postolka", "havran", "rousny", "belavy", "krahujova", "snezna", "bradaty", "vyr",
             "blakiston", "trpaslici", "lednacek", "tukan", "plamenak", "papuchalk", "kivi", "pav", "kolibrik", "husa", "labut",
             "pelikan", "kakadu", "ara", "krkavec", "alkoun", "drozd", "cetie", "emu", "tinama", "sokol", "kulik", "vlhovec",
-            "chameleon", "jesterka", "uzovka", "varan", "kareta", "konik", "mlok", "strasna", "dvoubarva", "barvirska", "trojbarva", "rohatka",
+            "chameleon", "jesterka", "uzovka", "varan", "kareta", "konik", "mlok", "strasna", "dvoubarva", "barvirska", "trojbarva", "rohatka", "koi",
             "beruska", "vazka", "svetluska", "tarantule",
             "rohac", "snek", "rumenice", "tesarik", "golias", "chobotnice"]'::jsonb)
 $$;
@@ -13271,7 +13277,7 @@ revoke all on function public.daily_quiz_saved_days(uuid, date), public.daily_qu
 -- takže upozornění přijde nejdřív ráno. Vypíná ho profiles.push_hnizdo (Nastavení, dlaždice Hnízdo). Data zapisuje hráč sám
 -- (bonus_progress_save), proto se berou jako cizí vstup: jen dnešní den, známý druh a rod; jméno jen bez řídicích znaků a značek,
 -- do 16 znaků, jinak obecný text „Mládě“. Upozornění jde jen na zařízení téhož hráče. Export (export_my_data) už bonus_progress
--- i celý profil obsahuje, nic nového nepotřebuje.
+-- i celý profil obsahuje, nic nového nepotřebuje. Od schématu 124 „brzy odejde“ místo „brzy odletí“: věta platí i pro tvory bez křídel.
 alter table public.profiles add column if not exists push_hnizdo boolean not null default true;
 grant update (push_hnizdo) on public.profiles to authenticated;
 -- push_kick volá push_pending každou minutu: index najde účty s upozorněním na dnešek bez čtení všech dokumentů
@@ -13289,8 +13295,8 @@ create or replace function public.nest_push_items() returns table (user_id uuid,
 language sql stable set search_path = public as $$
     select distinct on (b.user_id) b.user_id, 'nest'::text,
         case when a.g = 'e' then case when a.k = 'away' then 'Vejce v Hnízdě brzy vychladne' else 'Vejce v Hnízdě má rýmu' end
-            when a.n is null then case when a.k = 'away' then 'Mládě v Hnízdě brzy odletí' else 'Mládě v Hnízdě je nemocné' end
-            when a.k = 'away' then a.n || ' brzy odletí'
+            when a.n is null then case when a.k = 'away' then 'Mládě v Hnízdě brzy odejde' else 'Mládě v Hnízdě je nemocné' end
+            when a.k = 'away' then a.n || ' brzy odejde'
             else a.n || ' je ' || case when a.g = 'm' then 'nemocný' else 'nemocná' end end,
         case when a.g = 'e' then case when a.k = 'away' then 'Zahřej ho dnes dečkou, jinak vychladne.' else 'Pomůže čaj s medem a teplá dečka.' end
             when a.k = 'away' then 'Postarej se o ' || case when a.g = 'f' and a.n is not null then 'ni' else 'něj' end || ' dnes, ať v Hnízdě zůstane.'
@@ -15906,14 +15912,16 @@ language sql immutable set search_path = public as $$
         ('strasna', 'prales'), ('dvoubarva', 'prales'), ('barvirska', 'prales'), ('trojbarva', 'prales'), ('rohatka', 'prales'),
         ('uzovka', 'zidka'), ('varan', 'haj'), ('jezura', 'haj'),
         ('garuda', 'usvit'), ('aruna', 'usvit'), ('cikavac', 'vcelin'),
-        ('lochneska', 'jezero'), ('jednorozec', 'paseka'), ('yatagarasu', 'svatyne')
+        ('lochneska', 'jezero'), ('jednorozec', 'paseka'), ('yatagarasu', 'svatyne'),
+        ('triceratops', 'pravek'), ('stegosaurus', 'pravek'), ('brachiosaurus', 'pravek'), ('archaeopteryx', 'pravek'),
+        ('koi', 'tun'), ('krevetka', 'tun')
     ) as d (sp, domov) where d.sp = p_sp
 $$;
 revoke all on function public.nest_domov_of(text) from public, anon, authenticated;
 create or replace function public.nest_domov_ids() returns text[]
 language sql immutable set search_path = public as $$
     select array['pravek', 'jezirko', 'prales', 'zidka', 'dvorek', 'louka', 'dilna', 'hrad', 'ohen', 'sopka', 'sluj', 'stit', 'horska', 'oaza',
-        'savana', 'potok', 'laguna', 'kra', 'utes', 'nebesa', 'lotos', 'nora', 'kmen', 'haj', 'usvit', 'vcelin', 'jezero', 'paseka', 'svatyne']::text[]
+        'savana', 'potok', 'laguna', 'kra', 'utes', 'nebesa', 'lotos', 'nora', 'kmen', 'haj', 'usvit', 'vcelin', 'jezero', 'paseka', 'svatyne', 'tun']::text[]
 $$;
 revoke all on function public.nest_domov_ids() from public, anon, authenticated;
 
@@ -18877,7 +18885,10 @@ grant execute on function public.nest_wishes_mine(), public.nest_wish_add(text),
 --     a postavička Komár v kravatě za odznak Pět víkendů (unlock_catalog_more, oddíl 152).
 -- 123: šestatřicet nových předmětů do Hnízda (jídlo, hračky, péče, výzdoba, Bylinka zapomnění) v seznamu nest_admin_item_ids, takže jdou
 --     darovat, prodat i vyměnit. Nálezy do vitríny a Zlatý glóbus v něm schválně nejsou, viz docs/sovicka/138-nove-predmety.md.
+-- 124: super vzácní triceratops, stegosaurus, brachiosaurus, archaeopteryx a krevetka sladkovodní (Achátové, Malachitové, Ametystové,
+--     Lazuritové a Turmalínové vejce, každý s jedním vzorem), vzácný kapr koi, nový domov tun (nest_admin_catalog: species, shapes i real, nest_domov_of,
+--     nest_domov_ids), upozornění „brzy odejde“ místo „brzy odletí“ (nest_push_items), viz docs/sovicka/150-ryba-kreveta-dinosauri.md.
 create or replace function public.schema_version() returns integer
-language sql immutable as $$ select 123 $$;
+language sql immutable as $$ select 124 $$;
 revoke all on function public.schema_version() from public, anon;
 grant execute on function public.schema_version() to authenticated;

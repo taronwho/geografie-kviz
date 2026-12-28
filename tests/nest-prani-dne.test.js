@@ -83,7 +83,7 @@ test('dospělý si přeje jen to, co je zdarma, a zážitky ani pohádky se neop
     const seen = {};
     for (const one of log.filter(x => x.kind === 'prochazka')) {
         const month = Number(one.today.slice(5, 7));
-        const fits = Texty.PROCHAZKY.filter(x => !x.m || x.m.includes(month));
+        const fits = Texty.zazitky(false).filter(x => !x.m || x.m.includes(month));
         const mine = fits.find(x => x.id === one.story.id);
         assert.ok(mine, `${one.today} ${one.story.id} se do měsíce nehodí`);
         for (const x of fits) assert.ok((seen[mine.id] || '') <= (seen[x.id] || ''), `${one.today} ${mine.id} před ${x.id}`);
@@ -357,6 +357,46 @@ test('cizí a poškozené uložení se vyčistí', () => {
     assert.ok(wish(Nest.parse({ ...stateWith({ t1: being() }, FULL), pd: { [D0]: { id: 't1', k: 'hracka', i: 'siska', v: 99 } } })).text);
 });
 
+test('kdo dýchá pod vodou: místo procházky výlet pod hladinou, žádné zvíře ze souše a žádná hračka, která do vody nepatří', () => {
+    const FISH = ['koi', 'krevetka', 'konik', 'axolotl', 'chobotnice'];
+    assert.deepEqual(Nest.SPECIES_IDS.filter(Nest.isWaterSp).sort(), [...FISH].sort());
+    const voda = new Set(Texty.zazitky(true).map(one => one.id));
+    const sous = new Set(Texty.zazitky(false).map(one => one.id));
+    assert.ok(voda.has('skeble') && voda.has('kaminky') && !voda.has('jezek') && !voda.has('stopy-zajice'));
+    assert.ok(sous.has('jezek') && sous.has('kaminky') && !sous.has('skeble'));
+    const trips = Texty.PRANI_VODA.prochazka.flatMap(text => [Texty.rod(text, false), Texty.rod(text, true)]);
+    for (const text of trips) assert.doesNotMatch(text, /procház|ven\b|venku|kolem domu/i, text);
+    for (const sp of FISH) {
+        const base = { t1: being({ sp }) };
+        const seen = new Set();
+        for (let n = 0; n < 40; n++) {
+            // Přání je celý rok stejné až na den a semínko: projdou se všechny měsíce
+            const today = addDays(D0, n * 9);
+            const start = stateWith({ t1: being({ sp, hatched: addDays(today, -1) }) }, FULL, { seed: `voda${n}x`, pd: { [today]: { id: 't1', k: 'prochazka', v: n % 8 } } });
+            const view = wish(day(start, today), today);
+            assert.deepEqual([view.kind, view.voda, trips.includes(view.text)], ['prochazka', true, true], `${sp} ${view.text}`);
+            const { prani } = Nest.splnPraniDne(day(start, today), today);
+            assert.ok(prani.voda && voda.has(prani.story.id), `${sp} ${prani.story.id}`);
+            assert.ok([...Texty.diky('prochazka', false, true), ...Texty.diky('prochazka', true, true)].includes(prani.thanks), prani.thanks);
+            seen.add(prani.story.id);
+        }
+        assert.ok(seen.size >= 12, `${sp}: ${seen.size}`);
+        // Hračky pod vodou: papírový drak, knížka ani houpačka ne, ostatní ano
+        const toys = Object.fromEntries(Object.keys(ITEMS).filter(id => ITEMS[id].need === 'nalada').map(id => [id, 9]));
+        const wished = new Set();
+        for (let n = 0; n < 120; n++) {
+            const view = wish(day(stateWith(base, toys, { seed: `hrac${n}x` })));
+            if (view.kind === 'hracka') wished.add(view.item);
+        }
+        assert.ok(wished.size >= 5, `${sp}: ${[...wished]}`);
+        for (const id of ['papirovy-drak', 'pohadkova-knizka', 'houpacka']) assert.ok(!wished.has(id), `${sp} ${id}`);
+    }
+    // Na souši se nic nezměnilo
+    const land = wishing('prochazka');
+    assert.deepEqual([wish(land).voda, Texty.PRANI.prochazka.map(text => Texty.rod(text, Nest.isMasc(land.c.t1))).includes(wish(land).text)], [false, true]);
+    assert.ok(sous.has(Nest.splnPraniDne(land, D0).prani.story.id));
+});
+
 // --- Texty ---
 const FOOD = Object.keys(ITEMS).filter(id => ITEMS[id].need === 'hlad' && !ITEMS[id].tone);
 const TOYS = Object.keys(ITEMS).filter(id => ITEMS[id].need === 'nalada');
@@ -385,11 +425,11 @@ test('každé jídlo bez barvy a každá hračka má tvary do přání', () => {
 const allTexts = () => {
     const out = [];
     for (const masc of [false, true]) {
-        for (const [kind, list] of Object.entries(Texty.PRANI)) {
+        for (const [voda, all] of [[false, Texty.PRANI], [true, Texty.PRANI_VODA]]) for (const [kind, list] of Object.entries(all)) {
             const items = kind === 'jidlo' ? FOOD : kind === 'hracka' ? TOYS : [''];
-            for (const item of items) for (const v of Texty.vety(kind, { item, masc })) out.push([`prani ${kind} ${item}`, Texty.veta(kind, v, { item, masc }), list[v]]);
+            for (const item of items) for (const v of Texty.vety(kind, { item, masc, voda })) out.push([`prani ${kind} ${item}`, Texty.veta(kind, v, { item, masc, voda }), list[v]]);
         }
-        for (const [kind, list] of Object.entries(Texty.DIKY)) for (const text of list) out.push([`diky ${kind}`, Texty.rod(text, masc), text]);
+        for (const [kind, list] of [...Object.entries(Texty.DIKY), ...Object.entries(Texty.DIKY_VODA)]) for (const text of list) out.push([`diky ${kind}`, Texty.rod(text, masc), text]);
         for (const one of Texty.PROCHAZKY) out.push([`prochazka ${one.id}`, Texty.rod(one.t, masc), one.t]);
     }
     for (const one of Texty.POHADKY) out.push([`pohadka ${one.id}`, one.t, one.t], [`pohadka ${one.id} název`, `${one.n}.`, one.n]);
@@ -424,8 +464,10 @@ test('texty: délky, úplné věty, žádné tři tečky, středníky ani zbytky
     }
     // Zážitky k ročnímu období: každý měsíc je z čeho vybírat a něco je jen teď
     for (let month = 1; month <= 12; month++) {
-        const fits = Texty.PROCHAZKY.filter(one => !one.m || one.m.includes(month));
+        const fitsOf = (voda) => Texty.zazitky(voda).filter(one => !one.m || one.m.includes(month));
+        const fits = fitsOf(false);
         assert.ok(fits.length >= 20 && fits.some(one => one.m), `měsíc ${month}: ${fits.length}`);
+        assert.ok(fitsOf(true).length >= 12, `pod vodou, měsíc ${month}: ${fitsOf(true).length}`);
     }
     for (const one of Texty.PROCHAZKY) for (const sp of one.ne || []) assert.ok(Nest.SPECIES[sp], `${one.id}: ${sp}`);
 });
@@ -437,7 +479,7 @@ test('texty: hráč nemá rod a tvor má svůj', () => {
         // Tvor o sobě: minulý čas jen ve dvojici {ženský|mužský}
         if (/^(prani|diky|prochazka)/.test(where)) assert.doesNotMatch(source.replace(/\{[^}]*\}/g, '#'), /\p{L}+la? (jsem|bych)(?!\p{L})|(jsem|bych) (se |si |dnes )*\p{L}+la?(?!\p{L})/u, `${where}: ${source}`);
     }
-    for (const list of [...Object.values(Texty.PRANI), ...Object.values(Texty.DIKY), Texty.PROCHAZKY.map(one => one.t)]) {
+    for (const list of [Texty.PRANI, Texty.PRANI_VODA, Texty.DIKY, Texty.DIKY_VODA].flatMap(all => Object.values(all)).concat([Texty.PROCHAZKY.map(one => one.t)])) {
         for (const text of list) for (const [, fem, masc] of text.matchAll(/\{([^|}]*)\|([^}]*)\}/g)) assert.ok(fem && masc && fem !== masc, text);
     }
 });

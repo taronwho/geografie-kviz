@@ -147,6 +147,9 @@ test('lehký soupeř hraje rozumně: první kartu zahraje vždy, když může, a
             attacks += 1;
             const { state } = D.apply(st, action);
             const alive = (p, u) => p.board.some(c => c.u === u);
+            // Poražený fénix se jednou vrátí na stejné místo: útok ho porazil, není to zbytečná oběť
+            const target = st.p[0].board.find(c => c.u === action.target);
+            if (target.id === 'fenix' && me.board.find(c => c.u === action.u).a >= target.h) return;
             if (!alive(state.p[1], action.u) && alive(state.p[0], action.target)) sacrificed += 1;
         } });
     }

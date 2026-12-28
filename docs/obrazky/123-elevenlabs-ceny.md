@@ -1,6 +1,6 @@
 ## 123. Ceny obrázků v ElevenLabs a jak vydržet s kredity co nejdéle (27. 12. 2026)
 
-**Stav: jen zjištěné ceny, nic se negenerovalo a nic se neodečetlo.** Přání uživatele: obrázky božských vajec až přes ElevenLabs, nejlevněji, ale spolehlivě, a zjistit, jestli tam jdou dávky. Ceny jsou z odhadů konektoru (`estimate_only`) a z nápovědy ElevenLabs. Před první dávkou je ověřit znovu.
+**Stav: ceny ověřené první dávkou 28. 12. 2026** (výsledky v posledním odstavci). Přání uživatele: obrázky božských vajec až přes ElevenLabs, nejlevněji, ale spolehlivě, a zjistit, jestli tam jdou dávky. Ceny jsou z odhadů konektoru (`estimate_only`) a z nápovědy ElevenLabs. Před první dávkou je ověřit znovu.
 
 ### Kredity
 
@@ -33,6 +33,13 @@ Seznam v ElevenLabs (uzel List) pustí naráz až 64 promptů, ale **bez slevy**
 
 **Tvorové s předlohou:** Muse Image 2 za 61. Jeden tvor (dospělý, čtyři fáze, křídla ve čtyřech fázích, vejce) je asi 10 obrázků, tedy asi 610 kreditů. Výrazy očí, mrknutí a barvy dělají skripty zdarma. Za měsíční kredity by to teoreticky bylo až 190 tvorů, takže omezením nebude cena, ale kvalita.
 
-### Než se to použije
+### Co ukázala první dávka (28. 12. 2026)
 
-Kvalita těchhle modelů v našem stylu zatím není vyzkoušená. Nejdřív malá zkouška asi za 450 kreditů: jeden arch předmětů, jeden arch vajec a dva obrázky tvora podle předlohy, porovnat s Gemini. **Jen po souhlasu uživatele.** Každý obrázek jen jednou, žádné opakování. Externím službám se neposílají osobní údaje ani název projektu.
+Celkem 4 101 kreditů: předměty 532 (oddíl 127), tvorové, vejce a domov 3 569 (oddíl 126). Zůstatek 116 970.
+
+- **Předměty a ikonky:** arch v Seedreamu 4 funguje, vyjde asi na 10 až 20 kreditů za obrázek.
+- **Tvorové:** arch v Seedreamu 4 neprošel (dvouhlavý tvor, různý styl). Spolehlivě funguje Muse Image 2 po jednom obrázku s jednou nebo dvěma předlohami, 61 kreditů. Celý tvor s pěti fázemi, vzorem, křídly a opravami vyjde asi na 600 kreditů.
+- **Domovy a jejich denní doby:** Muse Image 2, soumrak a noc jako úprava dne drží kompozici přesně.
+- Úvodní sleva 50 % je vyčerpaná. Nepovedený obrázek, který se nakreslil, se platí, neúčtuje se jen chyba generování.
+
+Božská vejce se dál negenerují bez souhlasu uživatele. Externím službám se neposílají osobní údaje ani název projektu.

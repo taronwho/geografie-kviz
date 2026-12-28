@@ -2752,6 +2752,11 @@ button.ret-krok-tlacitko:active { background: rgb(185 119 27 / 0.12); }
 [data-light="soumrak"] .hn-shadow { left: 17%; background: radial-gradient(closest-side, rgb(40 16 20 / 0.8), rgb(40 16 20 / 0.4) 55%, transparent); }
 [data-light="noc"] .hn-shadow { background: radial-gradient(closest-side, rgb(6 10 30 / 0.8), rgb(6 10 30 / 0.4) 55%, transparent); }
 .hn-perch .hn-shadow { left: 18%; width: 64%; top: 85%; height: 8%; background: radial-gradient(closest-side, rgb(18 12 6 / 0.7), rgb(18 12 6 / 0.32) 55%, transparent); }
+/* Káď s vodou v Sovím lese (nest-kad-ui.js): dno kádě (řádek 209 z 224) sedí na větvi v 91 % výšky, tvor uvnitř je menší a výš, ať mu nohy
+   zmizí za přední stěnou. Obrázek 480 × 224 (scripts/hnizdo-kad.py). Stín pod kádí je širší a při poskoku tvora stojí i s kádí */
+.hn-kad { left: -8%; width: 116%; aspect-ratio: 480 / 224; bottom: 5.37%; }
+.hn-v-kadi { transform: translateY(-12%) scale(0.85); transform-origin: 50% 88%; }
+.hn-ma-kad .hn-shadow { left: 0; width: 100%; top: 86%; height: 9%; }
 /* Vánoční krmítko: přední okraj ptačího hnízda (nest-ui.js krmitkoFrontHtml). Obrázek krmitko-<doba>-predek.webp je výřez pozadí
    průhledný nad skutečnou horní hranou sena přední části hnízda (scripts/hnizdo-art.py front), žádná maska v CSS: tvor sedí v hnízdě,
    spodek vejce a nožky schová přední okraj přesně po stéblech. Rozměry a poloha z data-at (placeScene), proto bez omezení šířky */
@@ -2808,6 +2813,7 @@ button.ret-krok-tlacitko:active { background: rgb(185 119 27 / 0.12); }
 .hn-heal.hn-c0 { left: 24%; top: 62%; } .hn-heal.hn-c1 { left: 70%; top: 56%; } .hn-heal.hn-c2 { left: 40%; top: 74%; font-size: 11px; } .hn-heal.hn-c3 { left: 60%; top: 72%; }
 .hn-heal.hn-c4 { left: 32%; top: 48%; font-size: 10px; } .hn-heal.hn-c5 { left: 66%; top: 42%; font-size: 11px; } .hn-heal.hn-c6 { left: 50%; top: 80%; } .hn-heal.hn-c7 { left: 18%; top: 78%; font-size: 10px; } .hn-heal.hn-c8 { left: 78%; top: 74%; font-size: 10px; }
 .hn-glint { color: #ffe27a; font-size: 13px; line-height: 1; text-shadow: 0 0 6px rgb(255 200 80 / 0.9); left: 47%; top: 52%; }
+.hn-glint.hn-flake { color: #ffffff; text-shadow: 0 0 5px rgb(90 150 210 / 0.95), 0 0 2px rgb(40 90 150 / 0.9); }
 .hn-flash { background: radial-gradient(circle at 50% 46%, rgb(255 253 240 / 0.95), rgb(255 238 190 / 0.55) 26%, transparent 62%); opacity: 0; animation: hnFlash 1s ease-out both; }
 .hn-frag { left: calc(var(--hn-hx, 50.5%) - 4.5%); top: calc(var(--hn-hy, 54%) - 4%); width: 9%; height: 8%; background: var(--hn-color, #f3e3c2); border: 2px solid #4a1820; clip-path: polygon(0 30%, 30% 0, 55% 25%, 100% 10%, 85% 60%, 100% 100%, 40% 80%, 10% 100%); }
 /* Jiskry líhnutí (jiný název než jiskřičky třpytu .hn-spark v albu, nest-album.js) a úlomky vylétnou z vršku vejce (--hn-hx, --hn-hy,
@@ -2944,6 +2950,7 @@ button.ret-krok-tlacitko:active { background: rgb(185 119 27 / 0.12); }
     .hn-fall-sway { animation: hnFallSway 1.1s ease-in-out infinite alternate; }
     /* Sovi les: každá sova dýchá jinak dlouho a s jiným posunem fáze (--hn-br, --hn-br-d z nest-ui.js forestLife); mrkání, rozhlížení,
        protřepání, kývnutí a poskoky plánuje nest-ui.js pro každou sovu zvlášť v náhodných intervalech (Web Animations) */
+    .hn-react.hn-perch.hn-ma-kad > .hn-kad, .hn-react.hn-perch.hn-ma-kad .hn-shadow { animation: none; }
     .hn-perch .hn-breathe { animation-duration: var(--hn-br, 3.6s); animation-delay: var(--hn-br-d, 0s); }
     /* Stín se při poskoku zmenší a zesvětlí */
     .hn-do-pet .hn-shadow, .hn-do-boost .hn-shadow, .hn-do-warm .hn-shadow, .hn-react.hn-perch .hn-shadow { animation: hnShadowHop 0.6s cubic-bezier(0.3, 0.7, 0.4, 1); }
@@ -3095,6 +3102,8 @@ button.ret-krok-tlacitko:active { background: rgb(185 119 27 / 0.12); }
 .hn-dm-drop { width: 2px; height: 10px; margin-left: -1px; border-radius: 9999px; background: linear-gradient(rgb(220 240 255 / 0), rgb(220 240 255 / 0.85)); opacity: 0; }
 .hn-dm-ripple { border-radius: 9999px; border: 1.5px solid rgb(255 255 255 / 0.6); opacity: 0; }
 .hn-dm-mist { border-radius: 9999px; background: radial-gradient(closest-side, rgb(255 255 255 / 0.3), transparent); opacity: 0.4; }
+/* Podvodní zahrada: bublinky stoupají ode dna a po cestě se zvětší */
+.hn-dm-bubble { width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 9999px; border: 1px solid rgb(255 255 255 / 0.75); background: radial-gradient(circle at 32% 30%, rgb(255 255 255 / 0.85), rgb(200 240 255 / 0.18) 45%, transparent 70%); opacity: 0; }
 /* Krystaly v dračí sluji a krystalové noře: studená záře pomalu pulzuje (při „omezit pohyb“ svítí klidně) */
 .hn-dm-crystal { border-radius: 9999px; background: radial-gradient(closest-side, rgb(170 225 255 / 0.55), rgb(190 150 255 / 0.2) 55%, transparent); opacity: 0.55; }
 @media (prefers-reduced-motion: no-preference) {
@@ -3103,6 +3112,7 @@ button.ret-krok-tlacitko:active { background: rgb(185 119 27 / 0.12); }
     .hn-dm-snow { animation: hnDmSnow 9s linear infinite; }
     .hn-dm-drop { animation: hnDmDrop 1.9s linear infinite; }
     .hn-dm-ripple { animation: hnDmRipple 4.2s ease-out infinite; }
+    .hn-dm-bubble { animation: hnDmBubble 7.5s ease-in infinite; }
     .hn-dm-mist { animation: hnDmMist 18s ease-in-out infinite; }
     .hn-dm-crystal { animation: hnDmCrystal 5.5s ease-in-out infinite; }
 }
@@ -3111,6 +3121,7 @@ button.ret-krok-tlacitko:active { background: rgb(185 119 27 / 0.12); }
 @keyframes hnDmSnow { 0% { opacity: 0; translate: 0 0; } 10% { opacity: 0.95; } 90% { opacity: 0.8; } 100% { opacity: 0; translate: 1.2rem 9rem; } }
 @keyframes hnDmDrop { 0% { opacity: 0; translate: 0 0; } 10% { opacity: 0.9; } 100% { opacity: 0; translate: 0 6rem; } }
 @keyframes hnDmRipple { 0% { opacity: 0.7; scale: 0.3; } 100% { opacity: 0; scale: 1.4; } }
+@keyframes hnDmBubble { 0% { opacity: 0; translate: 0 0; scale: 0.6; } 12% { opacity: 0.9; } 50% { translate: 0.35rem -4.5rem; } 85% { opacity: 0.7; } 100% { opacity: 0; translate: -0.2rem -10rem; scale: 1.25; } }
 @keyframes hnDmMist { 0%, 100% { opacity: 0.3; translate: -1.5rem 0; } 50% { opacity: 0.55; translate: 1.5rem 0; } }
 @keyframes hnDmCrystal { 0%, 100% { opacity: 0.35; } 50% { opacity: 0.8; } }
 /* Okno Všechna místa (nest-domovy-ui.js openPlaces): místo, kde hráč je, má zlatý rámeček */
@@ -3267,7 +3278,8 @@ button.ret-krok-tlacitko:active { background: rgb(185 119 27 / 0.12); }
 /* Spodní záložky navíc: visí zespodu z police, nevybraná je v jejím stínu, vybraná splyne s papírem police */
 .hn-dtabs { gap: 5px; padding: 0 9px; }
 .hn-dtab {
-    flex: 1 1 0; max-width: 8rem; gap: 4px; margin-bottom: 4px; padding: 0 4px 1px; border-radius: 0 0 12px 12px;
+    /* Šířka podle popisku: volné místo se rozdělí stejně, ani nejdelší Odhrnout nesahá k okraji */
+    flex: 1 1 auto; max-width: 8rem; gap: 4px; margin-bottom: 4px; padding: 0 4px 1px; border-radius: 0 0 12px 12px;
     color: var(--hn-ink-2); font-size: 11.5px; -webkit-tap-highlight-color: transparent;
     background-color: #efdfbb; background-image: linear-gradient(180deg, rgb(226 203 156 / 0.75), rgb(247 235 206 / 0.6) 45%), var(--hn-paper); background-size: auto, 300px 300px;
     box-shadow: inset 0 0 0 1px rgb(150 110 50 / 0.34), inset 0 7px 6px -5px rgb(80 45 12 / 0.4), 0 5px 7px -5px rgb(80 45 12 / 0.5);
@@ -3282,7 +3294,7 @@ button.ret-krok-tlacitko:active { background: rgb(185 119 27 / 0.12); }
 }
 /* Pět a šest záložek: ikonka nad popiskem */
 .hn-dtabs-many { gap: 4px; padding: 0 7px; }
-.hn-dtabs-many > .hn-dtab { flex-direction: column; gap: 1px; padding: 0 1px 1px; font-size: 10.5px; letter-spacing: -0.01em; }
+.hn-dtabs-many > .hn-dtab { flex: 1 1 0; flex-direction: column; gap: 1px; padding: 0 1px 1px; font-size: 10.5px; letter-spacing: -0.01em; }
 .hn-dtabs-many .hn-dtab-pic { width: 1.4rem; height: 1.4rem; }
 @media (max-width: 379px) {
     .hn-dtabs { gap: 4px; padding: 0 7px; }
@@ -8266,7 +8278,7 @@ button.dv-side > b { margin-top: 4px; }
 .dv-low.dv-small .dk-atk, .dv-low.dv-small .dk-hp { font-size: 0.78em; }
 /* Malá místa v balíčku ukazují jen tvora, cenu a jméno, síla by jméno zakryla */
 .dv-mini .dk-atk, .dv-mini .dk-hp { display: none; }
-.dv-mini .dk-name b { letter-spacing: -0.06em; }
+.dv-mini .dk-name b { letter-spacing: -0.068em; }
 .dv-low .dv-two ~ .dk-atk, .dv-low .dv-two ~ .dk-hp { bottom: 20px; }
 /* Půjčený tvor má modrý okraj, slabý nebo drahý navíc oranžový */
 .dv-lent .dk-card { box-shadow: 0 0 0 0.42em #17375f, 0 0 0 1em #5bb2f0, 0 0.7em 1.1em 0.3em rgb(20 8 4 / 0.45); }
