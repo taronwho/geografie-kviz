@@ -22,6 +22,20 @@
     const TILE_SIZE = 256, MAX_LAT = 85.05112878;
     const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
+    // Zámořské části států: na mapě mají svoje jméno (Martinik, ne Francie uprostřed Karibiku). Jižní, severní, západní a východní okraj.
+    const PARTS = {
+        Francie: [['Martinik', 14.2, 15, -61.4, -60.7], ['Guadeloupe', 15.7, 16.7, -62, -60.9], ['Réunion', -21.6, -20.7, 55, 56], ['Mayotte', -13.2, -12.4, 44.8, 45.5], ['Francouzská Guyana', 1.9, 6, -55, -51.3]],
+        Nizozemsko: [['Svatý Eustach', 17.4, 17.57, -63.1, -62.9], ['Saba', 17.58, 17.7, -63.35, -63.15], ['Bonaire', 11.9, 12.4, -68.6, -68.1]],
+        Španělsko: [['Kanárské ostrovy', 27.4, 29.6, -18.4, -13.2]],
+        Portugalsko: [['Azory', 36.7, 40, -31.5, -24.8], ['Madeira', 32.2, 33.3, -17.5, -16.1]],
+        Norsko: [['Špicberky', 74, 81, 10, 34], ['Jan Mayen', 70.6, 71.3, -9.3, -7.7]],
+        Ekvádor: [['Galapágy', -1.7, 1, -92.2, -89]],
+        Chile: [['Velikonoční ostrov', -27.4, -26.9, -109.7, -109]],
+        'Spojené státy americké': [['Havaj', 18.6, 22.6, -160.7, -154.5]]
+    };
+    // Jméno části státu, do které padnou všechny dané body [šířka, délka], jinak prázdné
+    const partName = (state, points) => ((PARTS[state] || []).find(([, south, north, west, east]) => points.every(([lat, lon]) => lat >= south && lat <= north && lon >= west && lon <= east)) || [''])[0];
+
     // --- Projekce ---
 
     // Poloha ve světě Mercatora 0–1 (zleva od 180. poledníku, shora od 85. rovnoběžky)
@@ -365,10 +379,22 @@
 
         // 1. Státy podle viditelné plochy, stát s připínáčkem první
         const visible = new Map();
-        for (let index = 0; index < total; index++) if (owners[index] >= 0) visible.set(owners[index], (visible.get(owners[index]) || 0) + 1);
+        // Rohy viditelné části států se zámořím: je vidět jen ostrov, dostane jeho jméno
+        const placeAt = (x, y) => unproject((((view.left + x) / view.size) % 1 + 1) % 1, (view.top + y) / view.size);
+        const extents = new Map();
+        for (let index = 0; index < total; index++) {
+            const state = owners[index];
+            if (state < 0) continue;
+            visible.set(state, (visible.get(state) || 0) + 1);
+            if (state === pinState || !PARTS[names[state]]) continue;
+            const x = (index % columns + 0.5) * MASK, y = (Math.floor(index / columns) + 0.5) * MASK, box = extents.get(state);
+            if (!box) extents.set(state, [x, y, x, y]);
+            else { box[0] = Math.min(box[0], x); box[1] = Math.min(box[1], y); box[2] = Math.max(box[2], x); box[3] = Math.max(box[3], y); }
+        }
+        const shownName = (state) => { const box = extents.get(state); return box && partName(names[state], [placeAt(box[0], box[1]), placeAt(box[2], box[3])]) || names[state]; };
         const order = [...visible.keys()].sort((a, b) => (b === pinState) - (a === pinState) || visible.get(b) - visible.get(a));
         const alone = order.length === 1 && order[0] === pinState;
-        const stateLabel = (state, least) => placeInside(names[state], state === pinState ? 'pinState' : 'state', 'state', { field: owners, value: state }, { least, minimum: state === pinState ? 6 : 12 });
+        const stateLabel = (state, least) => placeInside(shownName(state), state === pinState ? 'pinState' : 'state', 'state', { field: owners, value: state }, { least, minimum: state === pinState ? 6 : 12 });
         const waiting = [];
         // Zblízka uvnitř jednoho státu mají přednost města, jméno státu se vejde až nakonec
         const pinLater = view.zoom >= 7 && alone;
@@ -397,7 +423,7 @@
                 const box = boxes.sort((one, other) => other.wide * other.high - one.wide * one.high)[0];
                 // Ostrov z větší části za okrajem by měl jméno daleko v moři, třeba nad sousedem
                 const inside = (middle, length, limit) => Math.min(limit, middle + length / 2) - Math.max(0, middle - length / 2) >= length * 0.75;
-                if (box && Math.min(box.wide, box.high) <= 60 && Math.max(box.wide, box.high) <= 150 && inside(box.x, box.wide, view.width) && inside(box.y, box.high, view.height)) small.push({ ...box, name: names[entry.state] });
+                if (box && Math.min(box.wide, box.high) <= 60 && Math.max(box.wide, box.high) <= 150 && inside(box.x, box.wide, view.width) && inside(box.y, box.high, view.height)) small.push({ ...box, name: partName(names[entry.state], [placeAt(box.x, box.y)]) || names[entry.state] });
             }
             for (const { name, x, y, wide, high } of small.sort((one, other) => other.wide * other.high - one.wide * one.high)) placePoint(name, 'islet', 'state', x, y, clamp(wide / 2, 3, 60), { reachY: clamp(high / 2, 3, 60), allowed: mostlySea, marked: false });
         }

@@ -60,7 +60,7 @@ napsat latinkou, na mapě není. Státy se jmenují přesně jako ve hře. Hlavn
 ### Známé meze
 
 - Asi 200 menších ostrovů a krajin bez českého jména nemá popisek.
-- Zámořské části Francie, Nizozemska a dalších států nesou jméno státu, ke kterému patří.
+- Zámořské části států (Martinik, Réunion, Bonaire, Azory a další, tabulka `PARTS` v `mapa-vysledku.js`) mají svoje jméno, když je z jejich státu ve výřezu vidět jen ta část. Zvýrazněný stát s připínáčkem nese dál jméno státu.
 - Zblízka je pobřeží hranaté (podklad je v měřítku 1 : 10 mil.), nejvíc v Antarktidě.
 
 ### Testy
