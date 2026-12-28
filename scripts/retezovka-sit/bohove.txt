@@ -123,7 +123,7 @@ Démétér = *Pšenice setá; Mák setý; +Fíkovník smokvoň
 Hypnos = Mák setý
 Morfeus = +Mák setý
 ## mytrodic
-Zeus = *Athéna; *Héraklés; Apollón; Artemis; Hermés; Arés; Dionýsos; Perseus; Helena@postava; Persefona; +Héfaistos; +Afrodíté; +Amor; +Tantalos; +Eós; +Thálie
+Zeus = *Athéna; *Héraklés; Apollón; Artemis; Hermés; Arés; Dionýsos; Perseus; Helena@postava; Persefona; +Héfaistos; +Afrodíté; +Amor; +Tantalos; +Eós; +Thálie; +Erós
 Kronos = *Zeus; *Poseidón; *Hádés; Héra; Démétér; Hestia; +Afrodíté
 Démétér = *Persefona
 Poseidón = Polyfémos; +Théseus; +Pegas

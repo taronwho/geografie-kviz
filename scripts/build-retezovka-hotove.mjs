@@ -36,6 +36,7 @@ const KIN = [['Spojené království', 'Anglie', 'Skotsko', 'Wales', 'Irsko'], [
     ['Egypt', 'Starověký Egypt'], ['Tunisko', 'Kartágo'], ['Indie', 'Pákistán', 'Bangladéš'], ['Německo', 'Švýcarsko'], ['Izrael', 'Palestina']];
 export const kin = (a, b) => a === b || KIN.some(group => group.includes(a) && group.includes(b));
 // Typy, u kterých nesprávná země nesmí být blízko té správné (jídlo, tance, příroda a symboly hranice neznají)
+const NEAR_YEARS = 3;
 const FAR = new Set(['jidlozeme', 'tanec', 'zvirezeme', 'rostlinazeme', 'symbolzeme', 'nastrojzeme', 'vzniksportu', 'plemenozeme', 'jazykzeme', 'mena']);
 // Města, se kterými je spojený skoro každý: nikdy nejsou nesprávnou možností u osobností a nikdy z nich nevede otázka na osobnost
 const HUB_CITIES = new Set(['Praha', 'Brno', 'Paříž', 'Londýn', 'New York', 'Vídeň', 'Berlín', 'Řím', 'Los Angeles', 'Mnichov', 'Milán', 'Moskva', 'Petrohrad']);
@@ -120,7 +121,12 @@ export const createBuilder = (net) => {
         }
         if (edge.type === 'obor') { const person = x.kind === 'osoba' ? x : from; const field = x.kind === 'obor' ? x : from; if ([...(person.fields || ['?'])].some(own => near(own, field.key)) || !(person.fields || new Set()).size) return false; if (x.kind === 'obor' && near(to.key, x.key)) return false; }
         if (edge.type === 'stoleti' && x.kind === 'osoba') { const c = parseInt(from.name, 10); if (!x.born || !x.died || !(x.died <= (c - 1) * 100 || x.born > c * 100)) return false; }
-        if (edge.type === 'leta' || edge.type === 'kapelaleta') { if (x.kind !== 'leta' && (!x.year || net.forms.bezroku[x.key] || Math.floor(x.year / 10) * 10 === from.decade)) return false; }
+        // Desetiletí: věc z roku těsně za hranicí (1989 u 90. let) je sice špatně, ale rozhodoval by jediný rok, proto mezi možnosti nepatří
+        if (edge.type === 'leta' || edge.type === 'kapelaleta') {
+            const [decade, year] = x.kind === 'leta' ? [x.decade, from.year] : [from.decade, x.year];
+            if (x.kind !== 'leta' && (!year || net.forms.bezroku[x.key])) return false;
+            if (year > decade - NEAR_YEARS && year < decade + 10 + NEAR_YEARS - 1) return false;
+        }
         // Nápověda jako „Francouzská královna z Vídně“ prozrazuje rod, proto k ženě patří jen ženy a k muži jen muži
         if (edge.type === 'napoveda' && to.kind === 'osoba' && to.sex !== 'p' && x.sex !== 'p' && x.sex !== to.sex) return false;
         if (edge.type === 'civil' && civilSex(x) !== civilSex(to)) return false;
@@ -509,5 +515,5 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
         log(`uloženo ${parts.size} měsíců, největší ${Math.round(Math.max(...size) / 1024)} kB, cvičné ${Math.round(fs.statSync(path.join(ROOT, Hotove.fileOf(Hotove.PRACTICE))).size / 1024)} kB`);
     }
     const at = process.argv.indexOf('--vypis');
-    if (at > 0) { fs.writeFileSync(path.join(process.argv[at + 1], 'dny.md'), listing(list)); fs.writeFileSync(path.join(process.argv[at + 1], 'cvicna.md'), listing(practice.list)); }
+    if (at > 0) { fs.mkdirSync(process.argv[at + 1], { recursive: true }); fs.writeFileSync(path.join(process.argv[at + 1], 'dny.md'), listing(list)); fs.writeFileSync(path.join(process.argv[at + 1], 'cvicna.md'), listing(practice.list)); }
 }

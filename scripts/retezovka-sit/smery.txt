@@ -44,6 +44,7 @@ Beat generation = *Jack Kerouac; +Bob Dylan
 Magický realismus = *Gabriel García Márquez; +Jorge Luis Borges; +Franz Kafka; +Michail Bulgakov; +Günter Grass
 Absurdní drama = *Samuel Beckett; *Václav Havel; Sławomir Mrożek; +Albert Camus; +Franz Kafka; +Milan Kundera
 ## motiv
+Jackson Pollock = Obrazy stříkané barvou na plátno na zemi
 Giuseppe Arcimboldo = *Portréty složené z ovoce a zeleniny
 Georges Seurat = *Obrazy z drobných barevných teček
 Edgar Degas = *Baletky na jevišti i v zákulisí
