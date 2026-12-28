@@ -3,6 +3,9 @@
 (() => {
     'use strict';
 
+    // Převod hry na novou adresu (prenos-ui.js) má vlastní stránku a hra při něm neběží, ať se postup nemění pod rukama
+    if (window.MudrlantPrenosUi && window.MudrlantPrenosUi.before(window)) return;
+
     const {
         SATELLITE_TILES,
         escapeHtml, plural, isRealPhoto, commonsPhotoUrl, commonsFileUrl, displayName, formatPoints, getDayKey, formatDayKey, createSeededRandom, pickRandom, itemsAsOf, dailyPick: pickDailyItem,
@@ -16,7 +19,7 @@
         buildHints: CoreBuildHints, planRound
     } = window.MudrlantCore;
     // Sestavení otázky z textu s jednoznačností (quiz-core.js composeRound): rozlišující údaj, výměna nesprávných možností
-    const { composeRound, retextRound, textAnswerAliases, prepareAnswerScope, MASK_RULES_FROM, BARE_TEXT_FROM, AGREEMENT_FROM, NOUN_AGREEMENT_FROM, RICH_TEXT_FROM, SUPPORT_FROM, SCANT_TEXT_FROM, STARS_FROM, PLACES_FROM, SHORT_FORM_FROM, PEOPLE_FROM, withLegacyPeople, roundWeakness } = window.MudrlantCore;
+    const { composeRound, retextRound, textAnswerAliases, prepareAnswerScope, MASK_RULES_FROM, BARE_TEXT_FROM, AGREEMENT_FROM, NOUN_AGREEMENT_FROM, RICH_TEXT_FROM, SUPPORT_FROM, SCANT_TEXT_FROM, STARS_FROM, PLACES_FROM, SHORT_FORM_FROM, PEOPLE_FROM, withLegacyPeople, roundWeakness, DUEL_TEXT_LENGTH } = window.MudrlantCore;
     // Psaná odpověď: položka otázky, položky tématu a jejich další názvy zapnou pojistky kratších tvarů a dalších názvů z textu
     // (quiz-core.js checkAnswer: „guláš“ u Gulášové polévky ne, když je v tématu Guláš)
     const typedScope = (ctx, item) => item && ctx ? { item, items: ctx.items, aliases: ctx.topic && ctx.topic.nameAliases ? (other) => ctx.topic.nameAliases(other, ctx) : null } : null;
@@ -250,7 +253,8 @@
     // 122 = Pořadí dne v Tajemné otázce (mystery_board, místo i v mystery_stats).
     // 123 = Nové předměty do Hnízda (jídlo, hračky, péče, výzdoba, Bylinka zapomnění) jdou darovat, prodat a vyměnit.
     // 124 = Triceratops, stegosaurus, brachiosaurus, archaeopteryx a krevetka (super vzácní) a kapr koi v katalogu Hnízda, domov Podvodní zahrada.
-    const REQUIRED_SCHEMA = 124;
+    // 125 = Převod hry ze staré adresy na mudrlant.eu (prenos_ulozit, prenos_vyzvednout, prenos_potvrdit, prenos_stav).
+    const REQUIRED_SCHEMA = 125;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)
     const HISTORY_SIZE = 1500;
     const REQUEST_TIMEOUT = 12000;
@@ -1068,6 +1072,8 @@
             // STARS_FROM (denní módy podle dne otázky, výzvy a turnaj podle dneška) jako dřív, trénink hned
             legacyStars: String(options.day || ((options.mode || mode) === 'challenge' ? getDayKey() : STARS_FROM)) < STARS_FROM,
             photoReady: Boolean(settled && settled.result),
+            // Karetní duel dává na odpověď 25 sekund: kratší text otázky (quiz-core.js shortenText)
+            textMax: options.textMax || 0,
             // Fotka otázky se nenačetla: kde mezi možnostmi rozhoduje jen ona (topic.photoDecides), ukáže se místo ní údaj z dat
             shownMissing: Boolean(shown && !shownUrl) });
         question = composed.question;
@@ -2474,7 +2480,8 @@
     const PUSH_OFFER_LEAD = {
         tournament: 'Jsi v turnaji! Ať ti žádné kolo neuteče.',
         challenge: 'Až soupeř výzvu dohraje, můžeš se to dozvědět hned.',
-        multi: 'Dám ti vědět, i když máš aplikaci zavřenou.'
+        multi: 'Dám ti vědět, i když máš aplikaci zavřenou.',
+        prenos: 'Na staré adrese byla upozornění zapnutá. Tady se zapínají znovu.'
     };
     const PUSH_OFFER_ITEMS = [
         ['trophy', 'Začíná tvůj zápas turnaje – kdo kolo neodehraje, vypadává.'],
@@ -2773,7 +2780,7 @@
     const localDataSnapshot = () => {
         const out = {};
         try {
-            Object.keys(localStorage).filter(key => key.startsWith('mudrlant.') && key !== 'mudrlant.auth' && !key.startsWith('mudrlant.dev')).sort().forEach(key => {
+            Object.keys(localStorage).filter(key => key.startsWith('mudrlant.') && key !== 'mudrlant.auth' && !key.startsWith('mudrlant.dev') && !key.startsWith('mudrlant.prenos')).sort().forEach(key => {
                 const raw = localStorage.getItem(key);
                 try { out[key] = JSON.parse(raw); } catch (e) { out[key] = raw; }
             });
@@ -4202,6 +4209,8 @@
         // Banner překreslený při měření: barva vejce (vrstva s maskou) a ikony
         afterBanner: (el) => { if (nestCtl) nestCtl.tint(el); renderIcons(el); },
         soutez: () => DNES_SOUTEZ.map(get => get()).filter(Boolean), hry: () => DNES_HRY.map(get => get()).filter(Boolean),
+        // Karta stěhování na mudrlant.eu (prenos-ui.js) nahoře na Dnes
+        notice: () => { const move = prenos && prenos.card(); return move ? actionRow({ ...move, art: uiArt(move.art, ROW_ART) }) : ''; },
         rewards: () => dnesRewards(), nest: () => (nestCtl ? nestCtl.home() : null),
         // Archiv denních her (dnes-archiv-ui.js): dlaždice v okně Všechny hry dne
         get archive() { return Boolean(archiveCtl); }, openChild: (...args) => openChild(...args),
@@ -6201,8 +6210,14 @@
     // Počítadla podle účtu (bonus-sync.js swap, docs/sovicka/113-postup-podle-uctu.md): přihlásí-li se na zařízení jiný účet, odloží se díl
     // předchozího a na řadu přijde jeho vlastní, i bez sítě. Rozehraná Skládačka drží stav v paměti, střídá se až po ní. Vrací true, když
     // se čísla v zařízení vyměnila
+    // Hra převedená ze staré adresy (prenos.js): opsaná počítadla patří dál jejímu zařízení, nové si začne vlastní
+    const bonusCopied = () => {
+        const next = BonusSync && !devActive() ? BonusSync.copied(bonusCounted(), readJson(BonusSync.META_KEY)) : null;
+        if (next) keepJson(BonusSync.META_KEY, next);
+    };
     const bonusTurn = (id = storedUid()) => {
         if (!BonusSync || devActive() || screen === 'puzzle') return false;
+        bonusCopied();
         const meta = readJson(BonusSync.META_KEY);
         const turn = BonusSync.swap({ local: bonusCounted, meta, shares: readJson(BonusSync.SHARES), user: id });
         if (!turn) {
@@ -6215,6 +6230,7 @@
         if (!full) bonusWrite(turn.local, () => { full = true; });
         if (full || !keepJson(BonusSync.META_KEY, turn.meta)) return false;
         keepJson(BonusSync.SHARES, Object.keys(turn.shares).length ? turn.shares : null);
+        bonusCopied();
         return true;
     };
     // Postup podle účtu (postup-zapojeni.js, docs/sovicka/113-postup-podle-uctu.md): přihlášený účet přijde na řadu při startu, dřív než cokoli
@@ -6242,6 +6258,7 @@
         postup.watch(window);
         if (Look) Look.useStore(postup, () => lookWaits);
     }
+    bonusCopied();
     if (nestUcty) nestUcty.use();
     let nestFor = nestUcty ? nestUcty.owner() : ''; // čí Hnízdo tahle karta ukazuje
     // Po přihlášení, odhlášení a jiném účtu (i z jiné karty) přijde na řadu Hnízdo přihlášeného účtu. Vrací true, když se vyměnilo:
@@ -10759,17 +10776,19 @@
     const renderAccountWelcome = () => {
         screen = 'welcome';
         const error = Auth.getState().error;
+        const move = prenos ? prenos.welcome() : ''; // hra ze staré adresy (prenos-ui.js)
         appContent.innerHTML = `
-            <div id="account-welcome" class="fade-in flex min-h-full flex-col justify-center gap-6 p-6">
+            <div id="account-welcome" class="fade-in flex min-h-full flex-col justify-center gap-6 ${move ? 'short:gap-3 short:py-3 ' : ''}p-6">
                 <div class="text-center">
                     <img src="icons/uvody/uvitani.webp" alt="" class="hra-hero rounded-2xl shadow-md ring-1 ring-slate-200/70 [--hero-x:0rem] [--hero-y:0rem] dark:ring-slate-700/70" draggable="false">
-                    <img src="icons/topics/sova-vitej.webp" alt="" class="hra-hero-alt mx-auto mb-3 h-44 w-44 object-contain drop-shadow-lg">
+                    <img src="icons/topics/sova-vitej.webp" alt="" class="hra-hero-alt mx-auto mb-3 ${move ? 'h-32 w-32 short:mb-1 short:h-24 short:w-24' : 'h-44 w-44'} object-contain drop-shadow-lg">
                     <h2 class="text-2xl font-black text-slate-800 dark:text-slate-50">Vítej v Mudrlantovi</h2>
                     <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">Kvíz o všem v 16 okruzích, denní hry a tvorové v Hnízdě. S účtem si vybereš přezdívku a obrázek, můžeš vyzývat kamarády a porovnávat výsledky.</p>
                 </div>
                 ${error ? `<p class="text-center text-sm font-semibold text-rose-700 dark:text-rose-400" role="alert">${escapeHtml(error)}</p>` : ''}
                 <div class="flex flex-col items-center gap-2">
                     <button type="button" data-action="auth-login" class="${PRIMARY_BUTTON}"><i data-lucide="log-in" class="h-5 w-5"></i> Přihlásit se přes Google</button>
+                    ${move}
                     <button type="button" data-action="play-as-host" class="mt-1 rounded-xl px-4 py-2.5 text-sm font-bold text-slate-500 underline decoration-slate-300 underline-offset-4 hover:text-slate-800 dark:text-slate-400 dark:decoration-slate-600 dark:hover:text-slate-100">Pokračovat bez přihlášení</button>
                     <p class="text-center text-xs text-slate-500 dark:text-slate-400">Hra funguje i bez účtu, jen bez profilu a výzev. Přihlásit se můžeš kdykoli později.</p>
                 </div>
@@ -11740,7 +11759,9 @@
         // Pozvi kamarády: obálka uprostřed
         invite: '<rect class="fill-white/25" x="3" y="5.5" width="18" height="13" rx="2.4"/><rect x="3" y="5.5" width="18" height="13" rx="2.4"/><path d="m3.8 6.8 8.2 6.2 8.2-6.2"/>',
         // Hraje tu někdo jiný: dva hráči
-        jiny: JinyUi ? JinyUi.SYMBOL : ''
+        jiny: JinyUi ? JinyUi.SYMBOL : '',
+        // Převést hru na novou adresu: krabice se šipkou
+        prenos: '<path class="fill-white/25" d="M3.5 9.5h11v10h-11z"/><path d="M3.5 9.5h11v10h-11zM3.5 9.5 5 5.5h8l1.5 4M9 9.5v3.2M17 12.5h4.2M18.9 9.9l2.6 2.6-2.6 2.6"/>'
     };
     // Odhlášený telefon s postupem účtu: hra bez účtu (postup-jiny-ui.js)
     const jiny = JinyUi && postup ? JinyUi.create({
@@ -11749,6 +11770,11 @@
         ready: () => writeJson(KEYS.account, 'host'), wait: reloadWaits,
         showDialog, closeDialog, openChild, backButton: dialogBackButton, showToast, escapeHtml,
         styles: { primary: PRIMARY_BUTTON, secondary: SECONDARY_BUTTON, danger: DANGER_BUTTON, confirm: DANGER_CONFIRM }
+    }) : null;
+    // Převod hry na novou adresu (prenos-ui.js, docs/sovicka/158-prevod-na-novou-adresu.md), stupeň zapnutí je v config.js
+    const prenos = window.MudrlantPrenosUi ? window.MudrlantPrenosUi.create({
+        win: window, showDialog, closeDialog, showToast, uiArt, user: signedUser, calm: () => giftPopupCalm(), flush: () => (navigator.onLine === false ? null : sendWaiting()), logout: signOut,
+        paint: () => { if (navTab === 'dnes' || navTab === 'ja') paintTab(); }, offerPush: () => showPushOffer('prenos'), dropPush: (endpoint) => (Push ? Push.drop(endpoint) : null)
     }) : null;
     const jaSymbol = (name) => `<span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-b from-brand-500 to-brand-700 text-white shadow-[0_3px_0_0_rgb(var(--brand-900))] short:h-9 short:w-9 tiny:h-8 tiny:w-8"><svg viewBox="0 0 24 24" class="h-7 w-7 short:h-6 short:w-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${JA_SYMBOL_PATHS[name]}</svg></span>`;
     const jaRow = ({ attrs, icon = '', art = '', title, text = '', tone = 'bg-brand-100 text-brand-700 dark:bg-brand-900/60 dark:text-brand-200', right = '<i data-lucide="chevron-right" class="h-4 w-4 shrink-0 text-slate-400"></i>' }) => `
@@ -11793,7 +11819,9 @@
                 </div>
             </div>`;
         const other = jiny && jiny.row();
+        const move = prenos && prenos.row();
         const rows = [
+            ...(move ? [jaRow({ ...move, attrs: 'data-ja="prenos"', art: jaSymbol('prenos') })] : []),
             ...(Owl ? [jaRow({ attrs: 'data-ja="owl"', art: jaSymbol('owl'), title: 'Mudrlant', text: 'Oblek, čepice a doplňky sovy' })] : []),
             ...(user ? [jaRow({ attrs: 'data-ja="profile"', art: jaSymbol('profile'), title: 'Profil', text: 'Přezdívka, obrázek, rámeček a titul' })] : []),
             jaRow({ attrs: 'data-ja="game"', art: jaSymbol('game'), title: 'Nastavení hry', text: 'Obtížnost, barvy a zvuky' }),
@@ -11860,6 +11888,7 @@
         else if (kind === 'account') openAccount();
         else if (kind === 'referral') openReferral();
         else if (kind === 'jiny') { if (jiny) jiny.open(); }
+        else if (kind === 'prenos') { if (prenos) prenos.open(); }
         else if (kind === 'duel-liga') { if (duelLiga) duelLiga.open(); }
         else if (kind === 'push') { if (!(pushState && pushState.kind === 'unsupported')) togglePushFromJa(); }
         else if (kind === 'tutorial') { goTab('dnes'); if (Tutorial) Tutorial.restart(); }
@@ -15950,10 +15979,11 @@
             const item = pickItem(fresh.length ? fresh : pool, Math.random, history, ctx.topic.categories.map(category => category.key), null, { balanced: true });
             if (!item) break;
             used.add(`${topicId}:${item.q}`);
-            const data = await createRoundData(item, ctx, Math.random, { mode: 'duel' });
+            const data = await createRoundData(item, ctx, Math.random, { mode: 'duel', textMax: DUEL_TEXT_LENGTH });
             // Časové souvislosti a obrázky s rozmazanou odpovědí potřebují vlastní plochu, duel je přeskočí
             if (!Modes.playable(data) || isTime(data) || (data.questionImage && (!data.questionImage.url || data.questionImage.masks))) continue;
-            const weak = roundWeakness(data);
+            // Text, který je i po zkrácení (řeže se jen po celých větách) dlouhý, je horší než stejně dobrá kratší otázka
+            const weak = roundWeakness(data) + ((data.questionText || '').length > DUEL_TEXT_LENGTH + 60 ? .5 : 0);
             if (!best || weak < best.weak) best = { data, item, weak };
             if (!weak) break;
         }
@@ -18343,6 +18373,7 @@
     const ACTIONS = {
         daily: (button) => { lastDailyTopic = button.dataset.topic; startDaily(button.dataset.topic); },
         'auth-login': () => Auth && startLogin(),
+        prenos: () => prenos && prenos.action(),
         'play-as-host': () => {
             writeJson(KEYS.account, 'host');
             showStart();
@@ -18819,6 +18850,8 @@
             if (ochranaCtl) ochranaCtl.use();
             // Počítadla až po nich: čí bylo Hnízdo a ochrany ve starší verzi, se pozná podle posledního sloučeného účtu (meta v bonus-sync.js)
             if ((bonusTurn() || nested) && state.user) syncBonus(true);
+            // Hra převedená ze staré adresy: přihlásil se účet, kterému patří? (prenos-ui.js)
+            if (prenos) prenos.account();
             // Odhlášení, nebo přihlášení jiného účtu (třeba v jiné kartě): údaje předchozího účtu se zahodí, ať se nepromítnou do nového
             // (jeho bloky, přijímaná témata a výzvy by se jinak ukazovaly a ukládaly pod novým účtem)
             const userId = state.user ? state.user.id : null;
@@ -18869,6 +18902,7 @@
             if (nestGate && nestGate.pending()) syncBonus(true);
             // Novinka (jednorázové okno) chvíli po otevření, až nic jiného neběží
             scheduleNews();
+            if (prenos) prenos.start();
             if (!state.user && invite) openChallenge(invite);
             // Odkaz do skupiny: přihlášený se rovnou přidá (náhled a Přidat se), nepřihlášený se nejdřív přihlásí
             else if (groupInvite && GroupsUI) GroupsUI.openJoin(groupInvite);

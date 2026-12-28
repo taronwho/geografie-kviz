@@ -125,6 +125,9 @@
             return { ok: removed };
         };
 
+        // Smaže na serveru odběr jiné adresy hry (po převodu na mudrlant.eu odběr staré adresy, prenos-ui.js), ať upozornění nechodí dvakrát
+        const drop = async (endpoint) => { if (auth() && auth().hasSession()) await rest('DELETE', `push_subscriptions?endpoint=eq.${encodeURIComponent(endpoint)}`); };
+
         // Co hráč chce dostávat (turnaje, výzvy, útoky v Dobývání, problémy v Hnízdě); starší databáze bez sloupců vrátí null (volby se pak neukážou).
         // Databáze před schématem 23 nemá push_conquest a před schématem 62 push_hnizdo: chybějící sloupec je null (jeho dlaždice se neukáže).
         const getPrefs = async (userId) => {
@@ -239,7 +242,7 @@
             } catch (error) { return null; }
         };
 
-        return { state, enable, disable, getPrefs, savePrefs, configured, supported, vapidKey, diagnose, testLocal, requestServerTest, serverPushStatus };
+        return { state, enable, disable, drop, getPrefs, savePrefs, configured, supported, vapidKey, diagnose, testLocal, requestServerTest, serverPushStatus };
     };
     // Obsah zkušebního upozornění (stejný tvar jako od odesílače: title, body, url, kind); text na serveru je v push_due
     const TEST_PAYLOAD = { title: 'Zkušební upozornění Mudrlanta', body: 'Funguje to! Klepni sem a otevře se záložka Soupeři.', url: './?tab=multi', kind: 'test' };

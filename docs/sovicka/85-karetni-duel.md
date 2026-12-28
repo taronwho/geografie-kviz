@@ -244,6 +244,11 @@ Bez párování by sběratel se samými dospělými vyhrál proti stejně šikov
   a nováček nemá pocit, že nic neví.
 - **Časový limit 25 s** na každou otázku, i proti botům (85.0 bod 17). Po vypršení je odpověď špatná. Čas stojí, když parťák radí
   (85.22). Odpovídá jen ten, kdo je na tahu, soupeř mezitím vidí okruh a odpočet.
+- **Kratší text otázky** (přání uživatele 28. 12. 2026: „v duelu by to chtělo asi trochu kratší ty otázky, ne o moc“, za 25 s se dlouhé
+  nestihly přečíst): `duelQuestion` skládá otázku s `textMax: DUEL_TEXT_LENGTH` (220 znaků, `quiz-core.js` `shortenText`). Řeže se jen po
+  celých větách, první věta a konkrétní údaj (rok, číslo, jméno) zůstanou. Popis bez konkrétního údaje smí být o 60 znaků delší. Otázku,
+  která je i tak delší než 280 znaků (jedna dlouhá věta), duel vymění za jinou, když je po ruce. Na známých položkách klesl medián z 232
+  na 171 znaků a nejdelší desetina z 506 na 242. Ostatní hry mají text jako dřív (`tests/duel-kratsi-otazky.test.js`).
 - **Bot** neodpovídá na skutečnou otázku: správnost určí semínko a přesnost obtížnosti.
 - **Pozor pro hru proti lidem:** `answer(state, correct)` věří tomu, kdo ho volá. Proti lidem musí správnost (i čas a radu) ověřit server,
   jinak by šlo podvádět. Proto je správnost vstup a engine ji nikdy nepočítá sám.
