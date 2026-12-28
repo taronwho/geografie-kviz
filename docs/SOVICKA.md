@@ -159,6 +159,5 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [148. Víkendový kvíz: pestré otázky ze známých věcí (od pátku 1. 1. 2027)](sovicka/148-vikendovy-kviz-zname-veci.md)
 - [149. Půlnoční výzva: známé věci, pestré otázky a silvestrovské otázky (27. 12. 2026)](sovicka/149-pulnocni-vyzva-revize.md)
 - [150. Kapr koi, krevetka a čtyři dinosauři, Podvodní zahrada (připraveno 27. 12. 2026, schéma 123, čeká na obrázky)](sovicka/150-ryba-kreveta-dinosauri.md)
-- [151. Začátek pro nováčky (nejdřív otázka, pak vejce a nabídka prohlídky) a celý tutoriál (28. 12. 2026)](sovicka/151-zacatek-a-tutorial.md)
 - [151. Začátek pro nováčky (nejdřív otázka, pak nabídka prohlídky, vejce až po 15 otázkách) a celý tutoriál (28. 12. 2026)](sovicka/151-zacatek-a-tutorial.md)
 - [152. Bez psaní odpovědí: všude výběr ze čtyř možností (28. 12. 2026)](sovicka/152-bez-psani-odpovedi.md)
