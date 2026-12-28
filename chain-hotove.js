@@ -15,7 +15,7 @@
     else root.MudrlantChainHotove = api;
 })(typeof self !== 'undefined' ? self : this, function () {
     const FROM = '2026-12-30';
-    const LAST = '2028-12-29';
+    const LAST = '2031-12-31';
     const FOLDER = 'data/retezovka/';
     const PRACTICE = 'cvicna';
     const LINKS = 7;
