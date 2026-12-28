@@ -1,4 +1,4 @@
-// Záložka Dnes, část app.js (návrh C1 s oknem Všechny hry, přání hráče 20. 12. 2026): Soutěž dne jako celé řádky, Hry dne jako
+// Záložka Dnes, část app.js (návrh C1 s oknem Všechny hry, přání hráče 20. 12. 2026): Hlavní hry jako celé řádky, Další hry jako
 // dlaždice po dvou seřazené podle oblíbenosti, řádek Všechny hry s kroužkem hotových her a okno zespodu se všemi hrami dne a dole
 // banner Hnízda s čipy čekajících odměn. Na stránce jsou jen nedohrané hry a jen tolik celých řad dlaždic, kolik se vejde: stránka
 // se nikdy neposouvá (fit volá app.js fitHome). Dohrané hry a ty, které se nevešly, jsou v okně Všechny hry.
@@ -8,7 +8,7 @@
     if (typeof module === 'object' && module.exports) module.exports = { create, ...create.statics };
     else root.MudrlantDnesUi = { create, ...create.statics };
 })(typeof self !== 'undefined' ? self : this, (() => {
-    // --- Oblíbenost Her dne: v kolika různých dnech za posledních 30 dní hráč hru hrál (jen v zařízení) ---
+    // --- Oblíbenost Dalších her: v kolika různých dnech za posledních 30 dní hráč hru hrál (jen v zařízení) ---
     // Stav { v: 1, days: { <klíč hry>: ['2026-12-20', …] } }; dny starší než 30 dní se zahodí při každém zápisu
     const KEY = 'mudrlant.dnesHry';
     const WINDOW_DAYS = 30;
@@ -58,7 +58,7 @@
     // ctx: escapeHtml, uiArt(name, cls), renderIcons(el), readJson, writeJson, getDayKey(), appContent,
     //   showDialog(title, body, opts), closeDialog(), runAction(button) (akce aplikace podle data-action), actionRow({…}), afterBanner(el)
     //   (obarvení vejce a ikony po překreslení banneru), SEC_LABEL, CTA_BRAND, CTA_SOFT, CTA_GOLD,
-    //   soutez(): popisy řádků Soutěže dne ve výchozím pořadí, hry(): popisy Her dne ve výchozím pořadí, rewards(): čekající odměny,
+    //   soutez(): popisy řádků Hlavních her ve výchozím pořadí, hry(): popisy Dalších her ve výchozím pořadí, rewards(): čekající odměny,
     //   nest(): řádek Hnízda (nest-ui.js home()) nebo null, archive: true = v okně Všechny hry je dlaždice Archiv (akce archiv-open),
     //   openChild(label, reopen, open): okno otevřené z okna Všechny hry (Zpět vede zpátky),
     //   cisty({ games, nest }) → { status, panel } nebo null: Čistý den (cisty-den-ui.js view), panel po oslavě,
@@ -88,7 +88,7 @@
             // Portrét bosse se nepřebarví podle obleku Mudrlanta (data-keep, look-robes.js)
             return item.keepArt ? html.replace('<img src=', '<img data-keep src=') : html;
         };
-        // Stav všech her dne: Soutěž (celé řádky) a Hry dne (dlaždice, podle oblíbenosti); dohraná hra se zapíše jako dnes hraná
+        // Stav všech her dne: Hlavní hry (celé řádky) a Další hry (dlaždice, podle oblíbenosti); dohraná hra se zapíše jako dnes hraná
         const collect = () => {
             const soutez = ctx.soutez().map(norm).filter(Boolean);
             const hryAll = ctx.hry().map(norm).filter(Boolean);
@@ -107,7 +107,7 @@
             return `<svg viewBox="0 0 36 36" aria-hidden="true" class="${cls} shrink-0 -rotate-90"><circle cx="18" cy="18" r="15" fill="none" stroke-width="4.5" class="stroke-slate-200 dark:stroke-slate-700"></circle>${pct ? `<circle cx="18" cy="18" r="15" fill="none" stroke-width="4.5" stroke-linecap="round" pathLength="100" stroke-dasharray="${pct} 100" class="stroke-emerald-500 dark:stroke-emerald-400"></circle>` : ''}</svg>`;
         };
 
-        // --- Soutěž dne: celý řádek s obrázkem, názvem, stavem a tlačítkem; první je zvýrazněný ---
+        // --- Hlavní hry: celý řádek s obrázkem, názvem, stavem a tlačítkem; první je zvýrazněný ---
         const ROW = 'relative flex h-12 w-full min-w-0 shrink-0 items-center gap-2.5 rounded-2xl pl-2 pr-3 text-left transition-transform active:scale-[0.985] short:h-[2.875rem] max-[379px]:gap-2 max-[379px]:pr-2';
         const ROW_CALM = 'bg-white shadow-sm ring-1 ring-slate-200/80 dark:bg-slate-800/80 dark:ring-slate-700/70';
         const ROW_HOT = 'bg-gradient-to-r from-brand-100 to-white shadow-sm ring-2 ring-brand-500 dark:from-brand-900/60 dark:to-slate-800/80 dark:ring-brand-400';
@@ -131,7 +131,7 @@
                 </button>`;
         };
 
-        // --- Dlaždice (Hry dne na stránce, všechny hry v okně): obrázek, název, krátký stav, šipka nebo fajfka, štítek v rohu ---
+        // --- Dlaždice (Další hry na stránce, všechny hry v okně): obrázek, název, krátký stav, šipka nebo fajfka, štítek v rohu ---
         // V okně má nedohraná dlaždice bez krátkého stavu (short) jen první část stavu („Nápověda 4/8 · další v 13:00“ → „Nápověda 4/8“), ať se vejde;
         // dohraná ukáže celý výsledek („3 body · 2.“). dot = značka „dnes ještě nehráno“ jako u řádku (zlatá tečka jen s dotShown)
         const TILE = 'relative flex min-w-0 items-center gap-2 rounded-[0.875rem] pl-1.5 pr-2 text-left transition-transform active:scale-[0.98] max-[379px]:gap-1.5';
@@ -298,13 +298,13 @@
             const hry = state.hry.filter(item => !item.done);
             const doneSoutez = state.soutez.filter(item => item.done && item.counted).length;
             const soutez = open.length ? `
-                <section id="home-specials" aria-label="Soutěž dne" data-specials-done="${doneSoutez}" class="flex shrink-0 flex-col gap-1.5">
-                    <h2 class="${ctx.SEC_LABEL}">Soutěž dne</h2>
+                <section id="home-specials" aria-label="Hlavní hry" data-specials-done="${doneSoutez}" class="flex shrink-0 flex-col gap-1.5">
+                    <h2 class="${ctx.SEC_LABEL}">Hlavní hry</h2>
                     ${open.map((item, index) => rowHtml(item, index === 0)).join('')}
                 </section>` : '';
             const games = hry.length ? `
-                <section id="dnes-hry" aria-label="Hry dne" class="flex shrink-0 flex-col gap-1.5">
-                    <div class="flex items-center justify-between gap-2"><h2 class="${ctx.SEC_LABEL}">Hry dne</h2><span class="pr-1 text-[11.5px] font-bold text-slate-500 dark:text-slate-400">podle oblíbenosti</span></div>
+                <section id="dnes-hry" aria-label="Další hry" class="flex shrink-0 flex-col gap-1.5">
+                    <div class="flex items-center justify-between gap-2"><h2 class="${ctx.SEC_LABEL}">Další hry</h2><span class="pr-1 text-[11.5px] font-bold text-slate-500 dark:text-slate-400">podle oblíbenosti</span></div>
                     <div id="dnes-hry-grid" class="grid grid-cols-2 gap-1.5">${hry.map(item => tileHtml(item)).join('')}</div>
                 </section>` : '';
             const finished = Boolean(state.total) && state.done.length === state.total;
@@ -396,7 +396,7 @@
             text.style.setProperty('max-width', `${Math.max(96, Math.floor(room))}px`);
         };
 
-        // --- Okno Všechny hry dne (zespodu): Soutěž dne a Hry dne po dvou, dohrané s fajfkou; klepnutí spustí hru ---
+        // --- Okno Všechny hry dne (zespodu): Hlavní hry a Další hry po dvou, dohrané s fajfkou; klepnutí spustí hru ---
         // Dlaždice Archiv (dnes-archiv-ui.js, ctx.archive): minulé dny denních her; bez data-game (oblíbenost počítá jen dnešní hry)
         const archiveTileHtml = () => (ctx.archive ? `
                 <button type="button" data-action="archiv-open" data-all-archiv aria-label="Archiv: minulé dny denních her" class="${TILE} min-h-[2.5rem] py-1 ${ROW_CALM}">
@@ -412,9 +412,9 @@
             const firstOpen = state.soutez.find(item => !item.done);
             const body = `
                 <div id="dnes-all-sheet" class="flex flex-col gap-1.5">
-                    ${state.soutez.length ? `<h3 class="${ctx.SEC_LABEL}">Soutěž dne</h3>
+                    ${state.soutez.length ? `<h3 class="${ctx.SEC_LABEL}">Hlavní hry</h3>
                     <div data-all-group="soutez" class="grid grid-cols-2 gap-1.5">${state.soutez.map(item => tileHtml(item, { sheet: true, hot: item === firstOpen })).join('')}</div>` : ''}
-                    ${state.hry.length ? `<div class="mt-1 flex items-center justify-between gap-2"><h3 class="${ctx.SEC_LABEL}">Hry dne</h3><span class="pr-1 text-[11.5px] font-bold text-slate-500 dark:text-slate-400">podle oblíbenosti</span></div>
+                    ${state.hry.length ? `<div class="mt-1 flex items-center justify-between gap-2"><h3 class="${ctx.SEC_LABEL}">Další hry</h3><span class="pr-1 text-[11.5px] font-bold text-slate-500 dark:text-slate-400">podle oblíbenosti</span></div>
                     <div data-all-group="hry" class="grid grid-cols-2 gap-1.5">${state.hry.map(item => tileHtml(item, { sheet: true })).join('')}${archiveTileHtml()}</div>` : ''}
                 </div>`;
             const aside = `<span data-all-ring class="flex items-center gap-1.5 text-[12px] font-extrabold tabular-nums text-slate-500 dark:text-slate-400">${ringHtml(state.done.length, state.total, 'h-[1.375rem] w-[1.375rem]')}${state.done.length}/${state.total} hotovo</span>`;

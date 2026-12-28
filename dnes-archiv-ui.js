@@ -7,7 +7,7 @@
 // app.js volá create(ctx): escapeHtml, showDialog, closeDialog, openChild(label, reopen, open), dialogBackButton(extra), getDayKey,
 //   readJson, art(id, cls) → obrázek hry, played() → (id, day, topic) → odehráno v ten den (místní historie hry),
 //   topics() → [{ id, title, short, icon(cls) }], dailyResult(topic, day) → { correct } | null, start(id, day, topic).
-// Tlačítka archivu nemají data-game (oblíbenost Her dne na záložce Dnes počítá jen dnešní hry). Žádné inline styly (CSP).
+// Tlačítka archivu nemají data-game (oblíbenost Dalších her na záložce Dnes počítá jen dnešní hry). Žádné inline styly (CSP).
 (function (root, factory) {
     if (typeof module === 'object' && module.exports) module.exports = factory(require('./dnes-archiv.js'));
     else root.MudrlantDnesArchivUi = factory(root.DnesArchiv);

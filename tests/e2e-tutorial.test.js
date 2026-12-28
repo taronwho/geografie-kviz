@@ -135,7 +135,7 @@ test('tutorial při prvním spuštění', { skip: !chromium && 'Playwright není
     };
     // Prohlídka celé hry: každý krok zvýrazní to, o čem mluví, a záložky opravdu otevře. nest = hráč má vejce
     const TOUR = [
-        ['Úroveň a XP', ['#status-badge'], 'dnes'], ['Série a ochrana', ['#streak-chip'], 'dnes'], ['Soutěž dne', ['#home-specials'], 'dnes'], ['Hry dne', ['#dnes-hry', '#dnes-all'], 'dnes'], ['Hnízdo', ['#nest-row'], 'dnes'],
+        ['Úroveň a XP', ['#status-badge'], 'dnes'], ['Série a ochrana', ['#streak-chip'], 'dnes'], ['Hlavní hry', ['#home-specials'], 'dnes'], ['Další hry', ['#dnes-hry', '#dnes-all'], 'dnes'], ['Hnízdo', ['#nest-row'], 'dnes'],
         ['Záložka Hrát', ['[data-nav="hrat"]'], 'hrat'], ['Záložka Soupeři', ['[data-nav="souperi"]'], 'souperi'], ['Záložka Postup', ['[data-nav="postup"]'], 'postup'], ['Záložka Já', ['[data-nav="ja"]'], 'ja']
     ];
     const tour = async (tab, { nest = true, prefix = '' } = {}) => {
@@ -397,7 +397,7 @@ test('tutorial při prvním spuštění', { skip: !chromium && 'Playwright není
         fact = null;
         const { context, tab, problems } = await open({ stored: RUNNING('full', 'badge') });
         await waitTitle(tab, 'Úroveň a XP');
-        for (const wanted of ['Série a ochrana', 'Soutěž dne', 'Hry dne', 'Záložka Hrát', 'Záložka Soupeři']) { await next(tab); await waitTitle(tab, wanted); }
+        for (const wanted of ['Série a ochrana', 'Hlavní hry', 'Další hry', 'Záložka Hrát', 'Záložka Soupeři']) { await next(tab); await waitTitle(tab, wanted); }
         await tab.reload();
         await waitTitle(tab, 'Záložka Soupeři');
         assert.equal(await tab.textContent('[data-tut-count]'), 'Krok 6 z 8', 'vynechané kroky se pamatují');
