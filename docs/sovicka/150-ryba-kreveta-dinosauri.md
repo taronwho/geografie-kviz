@@ -1,7 +1,6 @@
-## 150. Kapr koi, krevetka a čtyři dinosauři, Podvodní zahrada (připraveno 27. 12. 2026, schéma 124)
+## 150. Kapr koi, krevetka a čtyři dinosauři, Podvodní zahrada (28. 12. 2026, schéma 124)
 
-**Stav: kód, server, texty, karetní duel a prompty jsou hotové, čeká se na obrázky.** Do živé aplikace půjde až s nimi. Prompty, cena a postup
-obrázků: `docs/obrazky/126-ryba-kreveta-dinosauri.md`.
+**Stav: hotovo i s obrázky.** Prompty, cena a postup obrázků: `docs/obrazky/126-ryba-kreveta-dinosauri.md`.
 
 | Tvor | Vzácnost | Skupina | Domov | Vejce | Vlastní vzor | Schopnost dospělého |
 |---|---|---|---|---|---|---|
@@ -25,7 +24,7 @@ každé vejce stejný text.
 
 Dno čisté tůně s oblázky, vodními rostlinami a pískovým lůžkem uprostřed, shora mezi leknínem padá světlo. Bydlí v ní kapr koi a krevetka,
 oblíbená péče je Prohledat oblázky. Domov má den, soumrak, noc a přední vrstvu jako Zátoka u jezera, k tomu bubliny (`bubble`
-v `nest-domovy-ui.js`). Poloha lůžka a přední vrstvy je prozatím podle jezera, změří se z hotového obrázku. Pravěká mýtina má teď šest
+v `nest-domovy-ui.js`). Poloha lůžka a přední vrstvy je změřená z hotového obrázku. Pravěká mýtina má teď šest
 druhů, v jednu chvíli v ní ale jako v každém domově bydlí jeden tvor. Když je obsazená, další mládě čeká v Tajemném hnízdě nebo u babičky sovy
 jako dřív (oddíl 72). Dospělí tvorové z obou domovů odcházejí do Sovího lesa jako ostatní, takže dospělý kapr koi je na větvi stejně jako dnes
 chobotnice nebo kareta.
@@ -63,8 +62,8 @@ vzduch a sedí jako ostatní.
 - `nest-kad-ui.js`: `wrap` pro les a cestu z hnízda do lesa a zpátky, `sticker` pro kopii pod prstem při stěhování, `files` pro stažení
   předem. Při stěhování mezi větvemi jde káď s tvorem. Při pohlazení a v klidu poskočí jen tvor, káď i její stín stojí. Při cestě z hnízda
   se káď na začátku objeví a při cestě domů na konci zmizí. Vypuštěný tvor se i s kádí rozplyne, tvor bez křídel odejde stranou.
-- **Obrázek zatím chybí** (prompt, cena a postup v `docs/obrazky/126-ryba-kreveta-dinosauri.md`). Dokud je `ready` v `nest-kad-ui.js`
-  `false`, vypadá les jako dřív. Z jednoho obrázku udělá `scripts/hnizdo-kad.py` celou káď i přední stěnu.
+- Z jednoho obrázku dělá `scripts/hnizdo-kad.py` celou káď i přední stěnu (prompt a cena v `docs/obrazky/126-ryba-kreveta-dinosauri.md`).
+  Přepínač `ready` v `nest-kad-ui.js` je `true`, s `false` by les vypadal jako dřív.
 - Rozměry (rám 480 × 224, hladina, dno) mají skript, `src/input.css` i kód stejné, hlídá `tests/nest-kad.test.js`.
 - Pohled do lesa kamaráda ve hře není, jinde než v lese se dospělý na větvi neukazuje.
 
@@ -135,7 +134,5 @@ Každá zajímavost je ověřená ve dvou nezávislých zdrojích.
 
 ### Testy
 
-`tests/nest-skupiny.test.js` (texty podle skupiny, zima pod vodou), `tests/nest-kad.test.js` (káď v lese), počty druhů v testech Hnízda a duelu, pozice karet v `tests/duel-texty.test.js`. Dokud nejsou
-obrázky, padají testy, které kontrolují soubory obrázků (atlas, barvy, domovy, líhnutí, nátěr, portréty duelu). V dočasné kopii s náhradními
-obrázky (kopie raptora, pterodaktyla, karety, šneka, Hlubinného vejce a jezera) prošly všechny, takže se skutečnými mají projít beze změny.
+`tests/nest-skupiny.test.js` (texty podle skupiny, zima pod vodou), `tests/nest-kad.test.js` (káď v lese), počty druhů v testech Hnízda a duelu, pozice karet v `tests/duel-texty.test.js`.
 Stropy velikosti složek obrázků jsou zvednuté předem podle téhle kopie: `icons/hnizdo` 70 MiB, `icons/hnizdo/barvy` 245 MiB.
