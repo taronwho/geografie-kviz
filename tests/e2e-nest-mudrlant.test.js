@@ -1241,7 +1241,7 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
         await t.test(`balíček: správce ho složí a pošle, hráč ho přijme a rozbalí (${label})`, async () => {
             const G_BOX = id(8);
             const db = newDb();
-            db.inbox.in = [sysGift(G_BOX, 'balicek', { v: 1, b: { f: 40, i: { vitaminy: 3, brouci: 70, lekarnicka: 1 } } }, { note: 'Na zimu', young: false })];
+            db.inbox.in = [sysGift(G_BOX, 'balicek', { v: 1, b: { f: 40, i: { vitaminy: 3, brouci: 99, lekarnicka: 1 } } }, { note: 'Na zimu', young: false })];
             const { context, tab, problems } = await open({ viewport, colorScheme, db });
             await openNest(tab);
             await tab.click('[data-action="nest-menu"]');
