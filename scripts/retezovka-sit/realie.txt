@@ -1,0 +1,46 @@
+// Výrobky, které proslavily města, a barvy ve sportu
+
+## mestovyrobek
+Vamberk = *Krajka
+Bruggy = Krajka
+Krnov = *Varhany@nastroj
+Strakonice = *Dudy@nastroj; +Zbraně; +Automobily; +Oblečení
+Kraslice@mesto = !Trubka@nastroj; +Krajka; +Klavír@nastroj; +Housle@nastroj
+Luby = !Housle@nastroj; +Klavír@nastroj; +Trubka@nastroj
+Cremona = *Housle@nastroj
+Hradec Králové = *Klavír@nastroj
+Nový Jičín = *Klobouky; +Automobily
+Nový Bor = *Sklo
+Železný Brod = Sklo
+Benátky = *Sklo; +Krajka
+Karlovy Vary = *Porcelán; +Sklo
+Míšeň = *Porcelán
+Dubí = Porcelán; +Sklo
+Zlín = *Boty
+České Budějovice = *Tužky
+Sušice = *Zápalky
+Velké Losiny = Papír
+Lyon = Hedvábí; +Oblečení; +Automobily
+Police nad Metují = Stavebnice Merkur
+Rožnov pod Radhoštěm = Televizory; +Sklo
+Solingen = *Nože; +Meče; +Zbraně
+Toledo = Meče; +Nože; +Zbraně
+Grasse = *Parfémy
+Detroit = *Automobily
+Mladá Boleslav = *Automobily; +Traktory
+Stuttgart = *Automobily
+Turín = Automobily; +Oblečení
+Kopřivnice = *Automobily
+Brno = *Traktory; Zbraně; +Automobily; +Oblečení
+Prostějov = *Oblečení; +Automobily
+Ženeva = *Hodinky
+Havana = *Doutníky
+
+## barvasportu
+Žlutá = *Trikot nejlepšího v Tour de France
+Růžová = *Trikot nejlepšího v Giro d’Italia
+Zelená = *Sako vítěze golfového Masters
+Červená = *Karta pro vyloučení ve fotbale; +Pásek mistra v judu
+Černá = *Pásek mistra v judu; *Osmička v kulečníku
+Oranžová = *Basketbalový míč
+Bílá = *Oblečení hráčů ve Wimbledonu; +Pásek mistra v judu

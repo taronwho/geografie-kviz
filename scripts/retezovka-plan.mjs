@@ -30,7 +30,7 @@ export const base = (edge) => edge.level + (TYPES[edge.type].hard || 0) + (TYPES
 // Rozcestníky (země, město, obor, století, desetiletí, surovina) se vracejí dřív, ale vždy s jinou dvojicí
 export const HUB_KINDS = new Set(['obor', 'stoleti', 'leta', 'surovina', 'zanr', 'mesicroku', 'cislo', 'jazyk', 'sport', 'cena']);
 // Skupiny (řecká mytologie, savci, dechové nástroje) jsou také rozcestníky, jen o něco vzácnější
-export const GROUP_TYPES = new Set(['pantheon', 'skupina', 'nastrojdruh', 'hornina', 'kamenbarva', 'doba', 'celed', 'rostlinaskupina', 'barvaznacky', 'barvakvetu', 'zivel']);
+export const GROUP_TYPES = new Set(['pantheon', 'skupina', 'nastrojdruh', 'hornina', 'kamenbarva', 'doba', 'celed', 'jidlodruh', 'rostlinaskupina', 'barvaznacky', 'barvakvetu', 'zivel']);
 export const GROUP_REST = 12;
 const isGroup = (node) => { if (node.group === undefined) node.group = node.edges.some(edge => edge.a === node && GROUP_TYPES.has(edge.type)); return node.group; };
 export const isHub = (node) => HUB_KINDS.has(node.kind) || isGroup(node);

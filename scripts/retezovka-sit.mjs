@@ -347,7 +347,6 @@ link('nohy', 'cislo', '?zvire', 'priroda', a => `Které zvíře má tolik nohou 
 link('nemoc', 'pojem', 'pojem', 'veda', a => `Která nemoc nebo potíž patří k části těla ${q(a.mid)}?`, b => `Ke které části těla patří nemoc nebo potíž ${q(b.mid)}?`, (a, b) => `${b.name}: nemoc nebo potíž, která patří k části těla ${q(a.mid)}.`);
 link('nemocosoba', 'pojem', '?osoba', 'historie', a => `Ke kterému jménu patří nemoc nebo postižení ${q(a.mid)}?`, b => `Která nemoc nebo postižení je spojené se jménem ${b.name}?`, (a, b) => `${b.name}: ${a.mid}.`);
 link('prenasec', '?zvire', 'pojem', 'veda', a => `Kterou nemoc může přenést nebo šířit ${a.mid}?`, b => `Které zvíře může přenést nebo šířit nemoc ${q(b.mid)}?`, (a, b) => `${b.name}: nemoc, kterou může přenést nebo šířit ${a.mid}.`);
-link('pojemveda', '?pojem', 'popis', 'veda', a => `Co platí o pojmu ${q(a.mid)}?`, b => `O kterém pojmu platí ${q(b.name)}?`, (a, b) => `${a.name}: ${lowerPhrase(b.name)}.`);
 link('vitr', 'zeme', 'pojem', 'veda', a => `Který vítr nebo jev v ovzduší patří ${a.to}?`, b => `Ke které zemi patří ${b.mid}?`, (a, b) => `${b.name} patří ${a.to}.`);
 link('slozeni', '?material', 'prvek', 'veda', a => `Který chemický prvek v sobě má ${lowerPhrase(a.name)}?`, b => `Co z toho obsahuje prvek ${b.mid}?`, (a, b) => `${a.name}: obsahuje prvek ${b.mid}.`);
 link('organizace', '?pojem', '?osoba', 'historie', a => `Které jméno patří k organizaci ${a.name}?`, b => `Ke které organizaci patří ${b.name}?`, (a, b) => `${b.name} patří k organizaci ${a.name}.`);
@@ -355,7 +354,6 @@ link('mytrostlina', '?postava', '?rostlina', 'mytologie', a => `Která rostlina 
 link('souhvezdi', 'pojem', '?teleso', 'veda', a => `Která hvězda nebo skupina hvězd patří do souhvězdí ${a.name}?`, b => `Do kterého souhvězdí patří ${b.name}?`, (a, b) => `${b.name} patří do souhvězdí ${a.name}.`, { hard: 0.25 });
 link('znameni', 'pojem', 'mesicroku', 'mytologie', a => `Ve kterém měsíci začíná znamení zvěrokruhu ${a.name}?`, b => `Které znamení zvěrokruhu začíná v měsíci ${b.mid}?`, (a, b) => `Znamení ${a.name} začíná v měsíci ${b.mid}.`);
 link('zivel', 'pojem', 'pojem', 'mytologie', a => `Které znamení zvěrokruhu patří k živlu ${a.mid}?`, null, (a, b) => `Znamení ${b.name} patří k živlu ${a.mid}.`, { noRev: true });
-link('den', 'pojem', 'popis', 'mytologie', a => `Co patří ke dni v týdnu ${q(a.mid)}?`, b => `Ke kterému dni v týdnu patří ${q(b.name)}?`, (a, b) => `${q(b.name)} patří ke dni ${q(a.mid)}.`);
 link('planetabuh', '?postava', 'teleso', 'mytologie', a => `Které těleso sluneční soustavy má římské jméno řeckého božstva ${a.name}?`, b => `Které řecké božstvo odpovídá římskému jménu tělesa ${b.name}?`, (a, b) => `${a.name} má u Římanů jméno ${b.name}, stejně jako těleso sluneční soustavy.`);
 link('rceni', '?zvire', 'popis', 'literatura', a => `Do kterého rčení doplníš zvíře ${a.mid}?`, b => `Které zvíře chybí ve rčení ${q(b.name)}?`, (a, b) => `Ve rčení ${q(b.name)} chybí ${a.mid}.`);
 link('rcenitelo', '?pojem', 'popis', 'literatura', a => `Do kterého rčení doplníš část těla ${q(a.mid)}?`, b => `Která část těla chybí ve rčení ${q(b.name)}?`, (a, b) => `Ve rčení ${q(b.name)} chybí ${a.mid}.`);
@@ -364,20 +362,18 @@ link('hlaska', '?film', 'popis', 'film', a => `Která hláška zazní ve filmu $
 link('veta', '?kniha', 'popis', 'literatura', a => `Která věta patří do díla ${a.name}?`, b => `Ze kterého díla pochází věta ${q(b.name)}?`, (a, b) => `Věta ${q(b.name)} pochází z díla ${a.name}.`);
 link('zkratka', '?pojem', 'popis', 'technika', a => `Co se skrývá za zkratkou ${a.name}?`, b => `Která zkratka patří k heslu ${q(b.name)}?`, (a, b) => `${a.name}: ${lowerPhrase(b.name)}.`);
 link('sidlo', 'mesto', '?pojem', 'historie', a => `Která organizace nebo instituce sídlí ${a.in}?`, b => `Ve kterém městě sídlí ${b.name}?`, (a, b) => `${b.name} sídlí ${a.in}.`);
-link('hantec', 'pojem', 'pojem', 'literatura', a => `Co znamená v brněnském hantecu slovo ${q(a.mid)}?`, b => `Které slovo znamená v brněnském hantecu ${q(b.mid)}?`, (a, b) => `V brněnském hantecu znamená ${q(a.mid)} totéž co ${q(b.mid)}.`);
 link('prezdivka', '?osoba', 'pojem', 'historie', a => `Která přezdívka nebo přídomek patří ke jménu ${a.name}?`, b => `Ke kterému jménu patří přezdívka nebo přídomek ${q(b.name)}?`, (a, b) => `${a.name}: přezdívka nebo přídomek ${q(b.name)}.`);
 link('prezdivkaklubu', '?klub', 'pojem', 'sport', a => `Která přezdívka patří klubu ${a.name}?`, b => `Kterému klubu patří přezdívka ${q(b.name)}?`, (a, b) => `${a.name}: přezdívka ${q(b.name)}.`);
-link('prezdivkamista', '?mesto', 'pojem', 'zemepis', a => `Která přezdívka patří k místu ${a.name}?`, b => `Ke kterému místu patří přezdívka ${q(b.name)}?`, (a, b) => `${a.name}: přezdívka ${q(b.name)}.`);
 link('slogan', '?firma', 'popis', 'technika', a => `Který slogan patří značce ${a.name}?`, b => `Které značce patří slogan ${q(b.name)}?`, (a, b) => `Slogan ${q(b.name)} patří značce ${a.name}.`);
 const colorOf = (node) => node.mid.replace(/á$/, 'ou');
 link('barvaznacky', 'pojem', '?firma', 'technika', a => `Která značka má typicky ${colorOf(a)} barvu?`, b => `Která barva je typická pro značku ${b.name}?`, (a, b) => `Značka ${b.name} má typicky ${colorOf(a)} barvu.`);
 link('barvakvetu', 'pojem', '?rostlina', 'priroda', a => `Která rostlina má typicky ${colorOf(a)} barvu květů?`, b => `Jakou barvu mají typicky květy, které patří k rostlině ${b.mid}?`, (a, b) => `${b.name}: květy mají typicky ${colorOf(a)} barvu.`);
 link('barvasportu', 'pojem', 'popis', 'sport', a => `Co ve sportu má typicky ${colorOf(a)} barvu?`, b => `Jakou barvu má ve sportu ${lowerPhrase(b.name)}?`, (a, b) => `${b.name}: barva ${a.mid}.`);
 link('mpz', 'pojem', 'zeme', 'technika', a => `Ke které zemi patří mezinárodní značka ${a.name} na autě?`, b => `Která mezinárodní značka na autě patří ${b.to}?`, (a, b) => `Značka ${a.name} na autě patří ${b.to}.`);
-link('hymna', 'zeme', '?pisen', 'hudba', a => `Která hymna patří ${a.to}?`, b => `Čí hymna se jmenuje ${b.name}?`, (a, b) => `Hymna ${b.name} patří ${a.to}.`);
 link('dopravazeme', 'zeme', '?vyrobek', 'technika', a => `Který dopravní prostředek nebo dopravní stavba patří ${a.to}?`, b => `Ke které zemi patří ${b.mid}?`, (a, b) => `${b.name} patří ${a.to}.`);
 link('jidlopopis', '?jidlo', 'popis', 'jidlo', a => `Co platí o jídle nebo pití jménem ${a.mid}?`, b => `O kterém jídle nebo pití platí ${q(b.name)}?`, (a, b) => `${a.name}: ${lowerPhrase(b.name)}.`);
-link('nadobi', 'pojem', '?jidlo', 'jidlo', a => `Ke kterému jídlu nebo pití patří ${a.mid}?`, b => `Které nádobí nebo pomůcka patří k receptu ${q(b.mid)}?`, (a, b) => `${a.name}: pomůcka k receptu ${q(b.mid)}.`);
+link('jidlodruh', 'pojem', '?jidlo', 'jidlo', a => `Co patří mezi ${a.acc}?`, b => `Mezi co patří ${b.mid}?`, (a, b) => `${b.name} patří mezi ${a.acc}.`, { hub: true });
+link('nadobi', 'pojem', '?jidlo', 'jidlo', a => `Ke kterému jídlu nebo pití patří ${a.mid}?`, b => `Která kuchyňská pomůcka nebo nádoba patří k jídlu nebo pití jménem ${b.mid}?`, (a, b) => `${a.name} patří k jídlu nebo pití jménem ${b.mid}.`);
 const style = (domain) => ['sloh', 'osoba', domain, a => `Kdo patří ke slohu nebo směru ${a.mid}?`, b => `Ke kterému slohu nebo směru patří ${b.name}?`, (a, b) => `${b.name}: ${a.mid}.`];
 link('smer', ...style('umeni'));
 link('smerhudby', ...style('hudba'));
@@ -393,7 +389,7 @@ link('rostlinapuvod', 'kontinent', '?rostlina', 'priroda', a => `Která rostlina
 link('celed', 'pojem', '?zvire', 'priroda', a => `Které zvíře patří mezi ${a.acc}?`, b => `Mezi které živočichy patří ${b.mid}?`, (a, b) => `${b.name} patří mezi ${a.acc}.`, { hub: true });
 link('hlas', '?zvire', 'pojem', 'priroda', a => `Který zvuk vydává ${a.mid}?`, b => `Které zvíře vydává zvuk jménem ${q(b.mid)}?`, (a, b) => `${b.name}: zvuk, který vydává ${a.mid}.`);
 link('samec', '?zvire', 'pojem', 'priroda', a => `Které jméno pro samce nebo samici patří ke zvířeti ${a.mid}?`, b => `Ke kterému zvířeti patří samec nebo samice jménem ${b.mid}?`, (a, b) => `${b.name}: samec nebo samice zvířete ${a.mid}.`);
-link('mestovyrobek', 'mesto', '?pojem', 'technika', a => `Který výrobek nebo řemeslo patří k městu ${a.name}?`, b => `Které město proslavila výroba: ${b.mid}?`, (a, b) => `${b.name}: výroba, která patří k městu ${a.name}.`);
+link('mestovyrobek', 'mesto', '?pojem', 'technika', a => `Který výrobek proslavil město ${a.name}?`, b => `Které město proslavila výroba ${b.product}?`, (a, b) => `${b.name}: výrobek, který proslavil město ${a.name}.`);
 link('vzorec', '?material', 'pojem', 'veda', a => `Jaký chemický vzorec má ${lowerPhrase(a.name)}?`, b => `Která látka má chemický vzorec ${b.name}?`, (a, b) => `${a.name}: chemický vzorec ${b.name}.`);
 link('original', 'film', 'pojem', 'film', a => `Jak se v originále jmenuje film ${a.name}?`, b => `Který film se v originále jmenuje ${b.name}?`, (a, b) => `Film ${a.name}${a.year ? ` z roku ${a.year}` : ''} se v originále jmenuje ${b.name}.`);
 export const TYPES = T;
@@ -500,6 +496,7 @@ export const buildNet = ({ rows, forms } = readNet(), data = loadData()) => {
         if (place && !node.in) node.in = place;
         if (kind === 'jazyk') node.adv = { Řečtina: 'řecky', Čeština: 'česky', Němčina: 'německy', Francouzština: 'francouzsky', Latina: 'latinsky', Hebrejština: 'hebrejsky' }[name] || lower(name).replace(/ština$/, 'sky').replace(/čtina$/, 'cky').replace(/ctina$/, 'cky');
         if (['surovina', 'prvek', 'material'].includes(kind)) node.gen = (forms.zceho || {})[name];
+        if ((forms.vyroba || {})[name]) node.product = forms.vyroba[name];
         if ((forms.vyrobeno || {})[name]) node.made = forms.vyrobeno[name];
         if (kind === 'leta') { const decade = Number((/^\d{4}/.exec(name) || [])[0]); node.name = decade >= 2000 ? `Léta ${decade} až ${decade + 9}` : `${decade % 100}. léta 20. století`; node.mid = lower(node.name); node.when = decade >= 2000 ? `v letech ${decade} až ${decade + 9}` : `${[20, 30, 40].includes(decade % 100) ? 've' : 'v'} ${decade % 100}. letech 20. století`; node.decade = decade; }
         if (kind === 'stoleti') { const number = parseInt(name, 10); node.when = `${[2, 3, 4, 12, 13, 14].includes(number) || number >= 20 ? 've' : 'v'} ${name}`; node.from = `${[2, 3, 4, 6, 7, 12, 13, 14, 16, 17, 20, 21].includes(number) ? 'ze' : 'z'} ${name}`; }
