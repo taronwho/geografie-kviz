@@ -15,9 +15,8 @@
 
     const CONTINENT_NAMES = { EU: 'Evropa', AS: 'Asie', AF: 'Afrika', NA: 'Severní Amerika', SA: 'Jižní Amerika', OC: 'Austrálie a Oceánie', AN: 'Antarktida' };
 
-    // Mapové dlaždice: satelitní snímek NASA bez popisků (nápověda) a OpenStreetMap s popisky (po odhalení)
+    // Dlaždice satelitního snímku NASA bez popisků (mapa s popisky ve výsledku je vlastní, mapa-vysledku.js)
     const SATELLITE_TILES = 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_ShadedRelief_Bathymetry/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg';
-    const OSM_TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 
     // Další přijímané názvy a zkratky států pro psané odpovědi a zakrývání: [Wikidata ID, název podle Wikidat, kontinent, další názvy]
     const COUNTRIES = [
@@ -3615,7 +3614,7 @@
     };
 
     // Dlaždice (podle šablony s {z}/{x}/{y}), které pokryjí výřez width × height se zadaným bodem uprostřed
-    const getTileLayout = (lat, lon, zoom, width, height, template = OSM_TILES) => {
+    const getTileLayout = (lat, lon, zoom, width, height, template = SATELLITE_TILES) => {
         const scale = TILE_SIZE * 2 ** zoom;
         const sin = Math.min(Math.max(Math.sin(lat * Math.PI / 180), -0.9999), 0.9999);
         const centerX = (lon + 180) / 360 * scale;
@@ -4951,7 +4950,7 @@
         BOSS_EMBLEMS, isBossBadge,
         MAX_LEVEL, LEVEL_XP, questionsForLevel, xpForLevel, levelFromXp, levelProgress, LEVEL_TITLES, titleForLevel, nextTitle, TITLE_OWL_FROM, titleOwlTier, answerXp, DAILY_XP, DAILY_ALL_XP, streakXp, MASTERY_STEPS, masteryStars, nextMastery,
         UNKNOWN_COUNTRY, INTERNATIONAL_WATERS, CZECHIA_QID, AFTER_SYMBOL_WORD, TILE_SIZE, COUNTRIES, CONTINENT_NAMES,
-        SATELLITE_TILES, OSM_TILES,
+        SATELLITE_TILES,
         escapeHtml, stripBrackets, isRealPhoto, photoWords, OFF_SUBJECT, OFF_SUBJECT_BUILDINGS, offSubjectRule, commonsPhotoUrl, commonsFileUrl, displayName, plural, formatPoints,
         getDayKey, pragueDayKey, itemsAsOf, dailyPick, hashText, fuzzyTwins, shiftDayKey, formatDayKey, createSeededRandom, pickRandom, pickWeighted, shuffle,
         ELEMENT_FAMILIES, elementFamily, periodicPosition,

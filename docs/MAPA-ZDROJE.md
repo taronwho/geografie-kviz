@@ -6,6 +6,8 @@ Pravidlo: berou se jen zdroje použitelné i komerčně – volné dílo / CC0, 
 
 Stejný výčet (zkráceně) je v `licence.html` a v poli `source` přímo v datovém souboru.
 
+Mapa ve výsledku otázky (`data/mapa-vysledku.json` a dílky `data/mapa-vysledku/`, oddíl 154 v `docs/sovicka/`) je zvlášť: bere jen Natural Earth (volné dílo) a data hry z Wikidat (CC0), nic z OpenStreetMap ani z ostatních zdrojů níž. Dlaždice ze serveru OpenStreetMap hra od 28. 12. 2026 nepoužívá.
+
 ## Použité zdroje
 
 | # | Zdroj | Licence | K čemu | Obrysů |

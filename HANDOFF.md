@@ -73,6 +73,7 @@ Hlavní obrazovky jsou záložky spodní lišty. Žádná se neposouvá, podrobn
 ### Hosting a nasazení
 - GitHub Pages. `.github/workflows/pages.yml` při každém pushi do `main` nebo do vývojové větve `ccr-1065f6ff-x6y4mz` zkopíruje soubory do větve `gh-pages` (aplikace je v `app/`). Platí poslední push z kterékoli větve.
 - Commit se značkou `[zaloha]` v popisu se jen nahraje a nenasadí. Slouží k zálohování rozdělané práce.
+- **Druhá adresa `https://mudrlant.eu/app/` na Cloudflare** (`docs/sovicka/157-hosting-cloudflare.md`): stejný běh `pages.yml` ji nahraje, jakmile budou v GitHubu tajné hodnoty pro Cloudflare, do té doby se ty kroky přeskočí. Obě adresy poběží vedle sebe.
 - Běžný postup: testy, push, PR do `main` přes `gh api` (REST), sloučení. Pak ověřit, že živý `sw.js` má nový `CACHE_NAME` a všechny URL z precache vrací 200 se správným otiskem.
 
 ### Testy
@@ -246,8 +247,14 @@ Poslední celá prohlížečová sada (19. 12.): vše prošlo kromě tří pád�
 - `e2e-nest`: samostatně prošel 75/75.
 - Album a turnaj: opravené testy, 28/28 a 47/47.
 
+Poslední větší celky (28. 12. 2026):
+- Vlastní mapa ve výsledku otázky z dat Natural Earth místo dlaždic OpenStreetMap (oddíl 154, `npm run build:mapa-vysledku`).
+- Výměna rizikových obrázků (postavy, loga, díla volná jen v USA, umění, oddíl 155). Návrat vyřazených souborů hlídá `tests/rizikove-obrazky.test.js`.
+
 ## 5. Co je rozpracované
 
+- **Přesun na mudrlant.eu** (oddíl 157): doména a účet u Cloudflare jsou založené, zbývá změna nameserverů, tajné hodnoty v GitHubu a převod postupu mezi adresami.
+- **Zajímavosti v žárovce Mudrlanta**: místo nočního generování 366 předem ověřených textů.
 - **Karetní duel** (`docs/sovicka/85-karetni-duel.md`): logika, boti, výběr balíčku a rovnováha na 18 karet a okno hry proti botům jsou v kódu (`duel*.js`). Hotové jsou karty stejné jako v albu, volba vlastních tvorů s upozorněním na slabý
   balíček a tah soupeře krok za krokem s přehledem Co se stalo (85.30, délky v `CASY` v `duel-kroky.js`). Karty se hrají přetažením prstem (`duel-tahani-ui.js`,
   85.30), klepnutí zůstává druhou cestou. Návod má jedenáct stránek Jak se hraje (`duel-navod-ui.js`, 85.31)

@@ -10,6 +10,7 @@
     "build:mista": "node scripts/build-country-places.mjs",
     "build:world": "node scripts/build-world.mjs",
     "build:mapa": "node scripts/build-mapa.mjs",
+    "build:mapa-vysledku": "node scripts/build-mapa-vysledku.mjs",
     "build:mapa-tvary": "node scripts/build-mapa-tvary.mjs",
     "build:regiony": "node scripts/build-regiony.mjs",
     "build:casti": "node scripts/build-casti-mest.mjs",
