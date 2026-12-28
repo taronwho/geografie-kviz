@@ -6,6 +6,7 @@ const http = require('node:http');
 const path = require('node:path');
 const fixtures = require('./fixtures.js');
 const nav = require('./nav.js');
+const faktDne = require('./fakt-dne.js');
 
 let chromium = null;
 try { ({ chromium } = require('playwright')); } catch (e) {}
@@ -17,14 +18,14 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 const dayKey = (date = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Prague', year: 'numeric', month: '2-digit', day: '2-digit' }).format(date);
 const factFor = (date) => ({ date, year: 1922, title: 'Objev hrobky Tutanchamona', text: 'V roce 1922 objevil Howard Carter vchod do hrobky faraona Tutanchamona.', url: 'https://cs.wikipedia.org/wiki/Tutanchamon', page: 'Tutanchamon', source: 'Wikipedie' });
 
-const startServer = (getFact) => new Promise(resolve => {
+const startServer = (getMonth) => new Promise(resolve => {
     const server = http.createServer((request, response) => {
         const pathname = new URL(request.url, 'http://localhost').pathname;
-        if (pathname === '/data/fakt.json') {
-            const fact = getFact();
-            if (!fact) { response.writeHead(404); return response.end(); }
+        if (faktDne.PATH.test(pathname)) {
+            const month = getMonth(pathname);
+            if (!month) { response.writeHead(404); return response.end(); }
             response.writeHead(200, { 'content-type': 'application/json' });
-            return response.end(JSON.stringify(fact));
+            return response.end(JSON.stringify(month));
         }
         if (fixtures.files[pathname]) { response.writeHead(200, { 'content-type': 'application/json' }); return response.end(JSON.stringify(fixtures.files[pathname])); }
         const file = path.join(ROOT, pathname === '/' ? 'index.html' : decodeURIComponent(pathname));

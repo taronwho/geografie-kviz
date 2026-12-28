@@ -7,6 +7,7 @@ const http = require('node:http');
 const path = require('node:path');
 const fixtures = require('./fixtures.js');
 const nav = require('./nav.js');
+const faktDne = require('./fakt-dne.js');
 
 let chromium = null;
 try { ({ chromium } = require('playwright')); } catch (e) {}
@@ -56,14 +57,14 @@ test('CSP: meta v index.html a _headers se shodují (kromě frame-ancestors), be
     assert.match(CSP, /base-uri 'self'/);
 });
 
-const startServer = (getFact) => new Promise(resolve => {
+const startServer = (getMonth) => new Promise(resolve => {
     const server = http.createServer((request, response) => {
         const pathname = new URL(request.url, 'http://localhost').pathname;
-        if (pathname === '/data/fakt.json') {
-            const fact = getFact();
-            if (!fact) { response.writeHead(404); return response.end(); }
+        if (faktDne.PATH.test(pathname)) {
+            const month = getMonth(pathname);
+            if (!month) { response.writeHead(404); return response.end(); }
             response.writeHead(200, { 'content-type': 'application/json' });
-            return response.end(JSON.stringify(fact));
+            return response.end(JSON.stringify(month));
         }
         if (fixtures.files[pathname]) { response.writeHead(200, { 'content-type': 'application/json' }); return response.end(JSON.stringify(fixtures.files[pathname])); }
         const file = path.join(ROOT, pathname === '/' ? 'index.html' : decodeURIComponent(pathname));
@@ -78,7 +79,7 @@ const startServer = (getFact) => new Promise(resolve => {
 
 test('robustnost v prohlížeči', { skip: !chromium && 'Playwright není nainstalovaný' }, async (t) => {
     let fact = null;
-    const server = await startServer(() => fact);
+    const server = await startServer(() => (fact ? faktDne.monthOf(dayKey(), fact) : null));
     const origin = `http://127.0.0.1:${server.address().port}`;
     const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
     t.after(async () => { await browser.close(); server.close(); });
@@ -156,8 +157,8 @@ test('robustnost v prohlížeči', { skip: !chromium && 'Playwright není nainst
     });
 
     await t.test('denní zajímavost s nepřátelským textem se nikdy nevykoná', async () => {
-        fact = { date: dayKey(), year: 1922, title: '<img src=x onerror="window.__xss=1">Titulek', text: '<script>window.__xss=2</script>"><svg onload=window.__xss=3>', url: 'https://cs.wikipedia.org/wiki/X?a=1&b=<2>'.replace(/[<>]/g, ''), page: '<b>p</b>', source: '<i>s</i>', category: '<u>c</u>' };
-        const { context, tab, problems } = await open(`(() => { if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1'); localStorage.setItem('mudrlant.account', '"host"'); localStorage.setItem('mudrlant.tutorial', '{"how":"done"}'); localStorage.setItem('mudrlant.tips', '{"off":true}'); })()`);
+        fact = { year: 1922, title: '<img src=x onerror="window.__xss=1">Titulek', text: '<script>window.__xss=2</script>"><svg onload=window.__xss=3>', url: 'https://cs.wikipedia.org/wiki/X?a=1&b=<2>'.replace(/[<>]/g, ''), page: '<b>p</b>', category: '<u>c</u>' };
+        const { context, tab, problems } = await open(`(() => { if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1'); localStorage.setItem('mudrlant.account', '"host"'); localStorage.setItem('mudrlant.tutorial', '{"how":"done"}'); localStorage.setItem('mudrlant.tips', '{"off":true}'); localStorage.setItem('${faktDne.KEY}', '1'); })()`);
         await tab.waitForSelector('#fact-hint:not(.hidden)');
         await tab.click('#fact-hint');
         await tab.waitForSelector('#fact-overlay');
@@ -169,9 +170,9 @@ test('robustnost v prohlížeči', { skip: !chromium && 'Playwright není nainst
         assert.equal(await tab.getAttribute('[data-fact-link]', 'onclick'), null);
         assert.deepEqual(problems, []);
         await context.close();
-        for (const url of ['javascript:alert(1)', 'http://cs.wikipedia.org/wiki/X', 'https://cs.wikipedia.org.evil.example/wiki/X', 'https://evil.example/cs.wikipedia.org/', 'https://cs.wikipedia.org/wiki/X" onclick="window.__xss=4']) {
+        for (const url of ['javascript:alert(1)', 'http://cs.wikipedia.org/wiki/X', 'https://cs.wikipedia.org.evil.example/wiki/X', 'https://evil.example/cs.wikipedia.org/', 'https://cs.wikipedia.org/wiki/X" onclick="window.__xss=4', 'https://en.wikipedia.org/wiki/X']) {
             fact = { ...fact, title: 'T', text: 't', url };
-            const page = await open(`(() => { if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1'); localStorage.setItem('mudrlant.account', '"host"'); localStorage.setItem('mudrlant.tutorial', '{"how":"done"}'); localStorage.setItem('mudrlant.tips', '{"off":true}'); })()`);
+            const page = await open(`(() => { if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1'); localStorage.setItem('mudrlant.account', '"host"'); localStorage.setItem('mudrlant.tutorial', '{"how":"done"}'); localStorage.setItem('mudrlant.tips', '{"off":true}'); localStorage.setItem('${faktDne.KEY}', '1'); })()`);
             await page.tab.waitForTimeout(400);
             assert.equal(await page.tab.isVisible('#fact-hint'), false, `odkaz ${url} se nesmí přijmout`);
             await page.context.close();
