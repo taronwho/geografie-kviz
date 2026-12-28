@@ -84,7 +84,32 @@ test('poděkování a okno s příběhem: peříčka jen když opravdu přibyla'
         assert.match(plain(html), /V trávě seděla rosnička\. Pírko Dobrou noc! Dostáváš peříčka: \+2 Super$/);
         assert.match(html, new RegExp(`data-prani-dne-story="${kind}"`));
         assert.ok(Ui.STORY_TITLE[kind]);
+        assert.doesNotMatch(html, /data-prani-dne-origin/, 'bez původu žádný prázdný řádek');
     }
+});
+
+test('pod pohádkou stojí malým písmem její původ', () => {
+    const { PUVOD } = require('../nest-pohadky.js');
+    const html = Ui.storyHtml({ kind: 'pohadka', feathers: 0, thanks: 'Dobrou noc!', story: { id: 'x', title: 'Lev a myš', text: 'Přes spícího lva přeběhla myš.', origin: PUVOD.ezop } }, { BTN: 'b', name: 'Pírko', pic: '<i></i>', feather: () => '' });
+    clean(html, 'pohádka s původem');
+    assert.match(html, /<p data-prani-dne-origin[^>]*text-\[11\.5px\][^>]*>Ezopova bajka<\/p>/);
+    assert.match(plain(html), /Přes spícího lva přeběhla myš\. Ezopova bajka Pírko Dobrou noc! Super$/);
+});
+
+test('od koho dnes číst: knížky s autorem, odkud je, a tlačítko na všechny', () => {
+    const list = [{ id: 'ezop', name: 'Ezop', info: 'starověké Řecko', read: false }, { id: 'nemcova', name: 'Božena Němcová', info: 'česká spisovatelka', read: true }];
+    const html = Ui.authorsHtml(list, { BTN_SOFT: 's', name: 'Pírko', pic: '<i></i>' });
+    clean(html, 'výběr autora');
+    assert.equal(plain(html), 'Pírko si poslechne příběh od autora, kterého vybereš. Ezop starověké Řecko Božena Němcová přečteno všechno Všichni autoři');
+    assert.deepEqual([...html.matchAll(/data-prani-dne-autor="([a-z]+)"/g)].map(m => m[1]), ['ezop', 'nemcova']);
+    assert.match(html, /hn-kniha-ctena"[^]*Němcová/);
+    const all = Ui.shelvesHtml([{ name: 'Starověk', autori: [list[0]] }, { name: 'Česko a Slovensko', autori: [list[1]] }]);
+    clean(all, 'police');
+    assert.equal((all.match(/<h3/g) || []).length, 2);
+    // Barva desek patří k autorovi a na každou je styl
+    const book = (id) => Ui.shelvesHtml([{ name: 'x', autori: [{ ...list[0], id }] }]).match(/hn-kniha-(\d)/)[1];
+    assert.equal(book('ezop'), book('ezop'));
+    assert.ok(new Set(Object.keys(require('../nest-pohadky.js').AUTORI).map(book)).size === 8, 'barvy se střídají');
 });
 
 test('výlet pod hladinou má svůj název, obrázek a popis pro čtečku, pohádka pod vodou je stejná', () => {

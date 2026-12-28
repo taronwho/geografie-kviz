@@ -1,5 +1,6 @@
 // Hnízdo: Přání dne (docs/sovicka/137-prani-dne.md). Čistá logika bez DOMu, vyčleněná z nest.js, testy v tests/nest-prani-dne.test.js,
-// texty v nest-prani-dne-texty.js. Neplést s nest-prani.js: tam si hráč přeje tři tvory od Mudrlanta, tady si tvor přeje drobnost na dnešek.
+// texty v nest-prani-dne-texty.js, pohádky v nest-pohadky.js.
+// Neplést s nest-prani.js: tam si hráč přeje tři tvory od Mudrlanta, tady si tvor přeje drobnost na dnešek.
 // - Jedno přání za den na hráče. Vysloví ho jeden vylíhnutý tvor doma, mladí mají přednost, po dvou přáních od mladých promluví i dospělý.
 // - Přání jen říká, co k běžné péči vybrat (jídlo nebo hračka, kterou hráč má), nebo co udělat zdarma (procházka, pohádka, mazlení, fotka).
 //   Nikdy nejde proti výchově a nesplněné nic nebere.
@@ -7,11 +8,13 @@
 //   (kvůli střídání). state.pdt = { 'p-<id>' procházka nebo 'b-<id>' pohádka: den, kdy ji hráč naposledy viděl }.
 // - Odměna má klíč prani-dne|<den>, takže je za den nejvýš jedna i na dvou zařízeních.
 (function (root, create) {
-    const texty = typeof module === 'object' && module.exports ? require('./nest-prani-dne-texty.js') : root.MudrlantNestPraniDneTexty;
-    const api = { create: (ctx) => create(ctx, texty) };
-    if (typeof module === 'object' && module.exports) module.exports = api;
+    const node = typeof module === 'object' && module.exports;
+    const texty = node ? require('./nest-prani-dne-texty.js') : root.MudrlantNestPraniDneTexty;
+    const pohadky = node ? require('./nest-pohadky.js') : root.MudrlantNestPohadky;
+    const api = { create: (ctx) => create(ctx, texty, pohadky) };
+    if (node) module.exports = api;
     else root.MudrlantNestPraniDne = api;
-})(typeof self !== 'undefined' ? self : this, (ctx, Texty) => {
+})(typeof self !== 'undefined' ? self : this, (ctx, Texty, Pohadky) => {
     'use strict';
     const {
         addDays, balance, clone, fail, fitsSpecies, grant, has, hash, HOMES, ID, inBase, inSit, isAdult, isDay, isMasc, isObject, isWaterSp, itemTeaches, ITEMS, maxDay,
@@ -19,6 +22,8 @@
     } = ctx;
     const PRANI_DNE_F = 2; // peříčka za splněné přání
     const KEEP = 21;
+    const AUTORU = 6;      // kolik knížek se nabídne před pohádkou
+    const LIDOVYCH = 2;    // a kolik z nich smí být lidové vyprávění bez jména autora
     const REST = 2;        // druh přání z posledních dvou dnů se neopakuje, dokud je z čeho vybírat
     // need = splní se péčí o tuhle potřebu správným předmětem, bez need = vlastní akce zdarma. w = váha, from = od které fáze,
     // calm = i pro nemocného tvora, text = předpona v pdt
@@ -26,7 +31,7 @@
         jidlo: { need: 'hlad', w: 3 },
         hracka: { need: 'nalada', w: 3 },
         prochazka: { w: 2, from: 2, text: 'p', list: Texty.PROCHAZKY },
-        pohadka: { w: 2, calm: true, text: 'b', list: Texty.POHADKY },
+        pohadka: { w: 2, calm: true, text: 'b', list: Pohadky.POHADKY },
         mazleni: { w: 1, calm: true },
         fotka: { w: 1 }
     };
@@ -154,39 +159,63 @@
     };
 
     // --- Splnění ---
+    // Kdy hráč zážitek nebo pohádku naposledy viděl, '' = ještě ne
+    const seenDay = (state, kind) => (one) => (state.pdt || {})[`${kind.text}-${one.id}`] || '';
     // Zážitek z procházky nebo pohádka: nejdřív, co hráč ještě neviděl, pak to, co viděl nejdéle (nic se neopakuje, dokud nedojdou všechny
     // vhodné). Zážitky k ročnímu období mají přednost dvakrát větší šancí, celoroční zbudou na jindy
-    const tale = (state, today, wish) => {
+    // autor (jen u pohádky) = klíč do AUTORI, který si hráč vybral
+    const tale = (state, today, wish, autor = '') => {
         const kind = KINDS[wish.k];
         const month = Number(today.slice(5, 7));
         const sp = state.c[wish.id].sp;
-        const all = wish.k === 'prochazka' ? Texty.zazitky(isWaterSp(sp)) : kind.list;
+        const all = wish.k === 'prochazka' ? Texty.zazitky(isWaterSp(sp)) : autor ? kind.list.filter(one => one.o === autor) : kind.list;
         const list = all.filter(one => (!one.m || one.m.includes(month)) && !(one.ne || []).includes(sp));
-        const seen = state.pdt || {};
-        const dayOf = (one) => seen[`${kind.text}-${one.id}`] || '';
+        const dayOf = seenDay(state, kind);
         const oldest = list.map(dayOf).sort()[0];
         return weighted(list.filter(one => dayOf(one) === oldest), one => (one.m ? 2 : 1), rand(ensureSeed(state), `prani-dne|${today}|text`));
     };
-    const taleView = (state, wish) => {
-        const kind = KINDS[wish.k];
-        const one = wish.x && kind.list ? kind.list.find(x => x.id === wish.x) : null;
-        const c = state.c[wish.id];
-        return one ? { id: one.id, title: one.n || '', text: Texty.rod(one.t, isMasc(c, state, wish.id)) } : null;
+    // Přání splněné pohádkou, která už ve hře není (nebo ji zná jen novější verze na druhém zařízení), ukáže místo ní jinou, po celý den stejnou
+    const taleView = (state, today, wish) => {
+        const { list } = KINDS[wish.k];
+        if (!list) return null;
+        const one = list.find(x => x.id === wish.x) || (wish.k === 'pohadka' ? list[hash(`${state.seed}|prani-dne|${today}|nahrada`) % list.length] : null);
+        return one ? { id: one.id, title: one.n || '', text: Texty.rod(one.t, isMasc(state.c[wish.id], state, wish.id)), origin: Pohadky.PUVOD[one.o] || '' } : null;
+    };
+    // Od koho dnes číst (přání uživatele 28. 12. 2026): hráč si před pohádkou vždycky vybere autora. nabidka = AUTORU knížek na dnešek: napřed
+    // autoři, od kterých je co nečteného, z nich ti, od kterých hráč nečetl nejdéle, zbytek rozhodne kostka (po celý den stejná).
+    // Přečtení autoři přijdou na řadu, až když nečtení dojdou. police = všichni autoři po oblastech, jména podle příjmení, lidová vyprávění na konci.
+    // Autor: { id, name, info, read (už od něj není nic nečteného) }
+    const autoriPohadek = (state, today) => {
+        const kind = KINDS.pohadka;
+        const dayOf = seenDay(state, kind);
+        const all = Object.entries(Pohadky.AUTORI).map(([id, { j, k, s, l }]) => {
+            const days = kind.list.filter(one => one.o === id).map(dayOf);
+            const lide = Boolean(l);
+            return { id, name: j, info: k, s, lide, read: days.every(Boolean), last: days.reduce((a, b) => maxDay(a, b), ''), r: rand(state.seed, `prani-dne|${today}|autor|${id}`), key: lide ? j : `${j.split(' ').pop()} ${j}` };
+        });
+        const out = ({ id, name, info, read }) => ({ id, name, info, read });
+        const next = [...all].sort((a, b) => a.read - b.read || (a.last !== b.last ? (a.last < b.last ? -1 : 1) : b.r - a.r));
+        const folk = next.filter(one => one.lide).slice(LIDOVYCH);
+        const nabidka = [...next.filter(one => !folk.includes(one)), ...folk].sort((a, b) => a.read - b.read).slice(0, AUTORU).map(out);
+        const police = Object.entries(Pohadky.POLICE).map(([s, name]) => ({
+            name, autori: all.filter(one => one.s === s).sort((a, b) => a.lide - b.lide || a.key.localeCompare(b.key, 'cs')).map(out)
+        })).filter(one => one.autori.length);
+        return { nabidka, police };
     };
     const thanks = (state, today, wish) => {
         const list = Texty.diky(wish.k, isMasc(state.c[wish.id], state, wish.id), isWaterSp(state.c[wish.id].sp));
         return list[hash(`${state.seed}|prani-dne|${today}|diky`) % list.length];
     };
     // (mění state) Vrací, co má obrazovka říct
-    const finish = (state, today, wish) => {
+    const finish = (state, today, wish, autor = '') => {
         if (KINDS[wish.k].list) {
-            const one = tale(state, today, wish);
+            const one = tale(state, today, wish, autor);
             wish.x = one.id;
             state.pdt = sorted({ ...(state.pdt || {}), [`${KINDS[wish.k].text}-${one.id}`]: today });
         }
         wish.s = 1;
         const got = grant(state, keyOf(today), today, { f: PRANI_DNE_F });
-        return { id: wish.id, kind: wish.k, item: wish.i || '', feathers: got ? got.f || 0 : 0, voda: isWaterSp(state.c[wish.id].sp), thanks: thanks(state, today, wish), story: taleView(state, wish) };
+        return { id: wish.id, kind: wish.k, item: wish.i || '', feathers: got ? got.f || 0 : 0, voda: isWaterSp(state.c[wish.id].sp), thanks: thanks(state, today, wish), story: taleView(state, today, wish) };
     };
     // Usazení dne (nest.js settle a care, mění state): vybere dnešní přání, když ještě není. Vybrané se už za den nezmění
     const settlePraniDne = (state, today) => {
@@ -215,6 +244,7 @@
     // --- Veřejné API ---
     // Dnešní přání pro bublinu, null = žádné (nikdo vylíhnutý doma, hlídá babička, tvor mezitím odešel). status: open = čeká, done = splněné,
     // missing = věc mezitím došla, over = dnes už splnit nejde (snědl něco jiného, dospěl). story = zážitek nebo pohádka splněného přání
+    // ({ id, title, text, origin }, origin = odkud pohádka je, u zážitku prázdné)
     const praniDne = (state, today) => {
         const wish = wishOf(state, today);
         const c = wish && state.c[wish.id];
@@ -236,18 +266,19 @@
             text: Texty.veta(wish.k, wish.v || 0, text) || Texty.veta(wish.k, Texty.vety(wish.k, text)[0], text),
             note: status === 'missing' ? Texty.CHYBI : status === 'over' ? Texty.ZITRA[hash(`${state.seed}|${today}`) % Texty.ZITRA.length] : '',
             feathers: has(state.g, keyOf(today)) || inBase(state, keyOf(today), today) ? 0 : PRANI_DNE_F,
-            thanks: wish.s ? thanks(state, today, wish) : '', story: wish.s ? taleView(state, wish) : null
+            thanks: wish.s ? thanks(state, today, wish) : '', story: wish.s ? taleView(state, today, wish) : null
         };
     };
-    // Splní procházku, pohádku, pomazlení nebo fotku. { state, ok, prani } jako u care. Podruhé vrátí totéž, jen bez peříček (again)
-    const splnPraniDne = (input, today) => {
+    // Splní procházku, pohádku, pomazlení nebo fotku. { state, ok, prani } jako u care. Podruhé vrátí totéž, jen bez peříček (again).
+    // autor = od koho pohádka bude (autoriPohadek), bez něj nebo s neznámým vybere hra ze všech
+    const splnPraniDne = (input, today, autor = '') => {
         const view = praniDne(input, today);
         if (!view) return fail(input, 'Dnes žádné přání není.');
         if (view.need) return fail(input, 'Tohle přání splní péče.');
         const { id, kind, item, voda } = view;
         if (view.status === 'done') return { state: input, ok: true, again: true, prani: { id, kind, item, feathers: 0, voda, thanks: view.thanks, story: view.story } };
         const state = clone(input);
-        return { state, ok: true, prani: finish(state, today, wishOf(state, today)) };
+        return { state, ok: true, prani: finish(state, today, wishOf(state, today), kind === 'pohadka' && has(Pohadky.AUTORI, autor) ? autor : '') };
     };
-    return { PRANI_DNE_F, PRANI_DNE_KINDS, carePraniDne, cleanPraniDne, dropPraniDne, mergePraniDne, petPraniDne, praniDne, settlePraniDne, shiftPraniDne, splnPraniDne };
+    return { PRANI_DNE_F, PRANI_DNE_KINDS, autoriPohadek, carePraniDne, cleanPraniDne, dropPraniDne, mergePraniDne, petPraniDne, praniDne, settlePraniDne, shiftPraniDne, splnPraniDne };
 });

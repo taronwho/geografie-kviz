@@ -5,16 +5,18 @@
 // - Hodiny řídí server. Vypršelý čas telefon jen ukáže a počká na zprávu, sám nic nerozhodne.
 // - Panel čekajícího (98.8): otázka soupeře je v nízkém tmavém panelu nahoře, možnosti jsou obyčejný text a panel říká, že hráč čeká.
 //   Vlastní otázka zůstává velké světlé okno s tlačítky, takže se nedají splést.
+// - Pauza (98.32) má vlastní soubor duel-pauza-ui.js, tady se jen zastaví hra: zavře se okruh i panel čekajícího a nic se nedá hrát.
 (function (root, factory) {
     const isNode = typeof module === 'object' && module.exports;
     const api = factory(
         isNode ? require('./duel-karta-ui.js') : root.MudrlantDuelKarta,
         isNode ? require('./duel-server.js') : root.MudrlantDuelServer,
-        isNode ? require('./duel-lide.js') : root.MudrlantDuelLide
+        isNode ? require('./duel-lide.js') : root.MudrlantDuelLide,
+        isNode ? require('./duel-pauza-ui.js') : root.MudrlantDuelPauza
     );
     if (isNode) module.exports = api;
     else root.MudrlantDuelLideHra = api;
-})(typeof self !== 'undefined' ? self : this, (Karta, Server, Lide) => {
+})(typeof self !== 'undefined' ? self : this, (Karta, Server, Lide, Pauza) => {
     'use strict';
     const { esc } = Karta;
     const { T } = Server;
@@ -52,7 +54,8 @@
         : `Soupeř není připojený. Jeho tah skončí za ${clockText(Lide.turnLeft(clock, q, now))}.`);
     const WHY = {
         concede: (win, name) => (win ? `${name} vzdává hru.` : 'Vzdaná hra je prohra bez odměny.'),
-        idle: (win) => (win ? 'Dva tahy soupeře za sebou uplynuly bez hraní.' : 'Dva tvoje tahy za sebou uplynuly bez hraní. Taková prohra je bez odměny.'),
+        // Kdo se nevrátil z pauzy, má za sebou prázdný jen jeden tah
+        idle: (win, name, after) => (after ? (win ? `${name} se po pauze do hry nevrací.` : 'Po pauze uplynul tvůj tah bez hraní. Taková prohra je bez odměny.') : win ? 'Dva tahy soupeře za sebou uplynuly bez hraní.' : 'Dva tvoje tahy za sebou uplynuly bez hraní. Taková prohra je bez odměny.'),
         zrusena: () => 'Deset minut se nikdo neozval.'
     };
 
@@ -92,7 +95,7 @@
     //   remember({ count, log, seen }) = počet správných odpovědí, záznam posledních tahů a položené otázky, ať je hráč má i po obnovení stránky }
     // attach(ctx) dodá ovladač: { root(), busy(), lock(zap), state(), set(stav), play(kroky, { view, jump }) → false = hráč odešel, step(), fix() =
     //   překreslit po opravě, dropQuestion() = zahodit otázku i s oknem, question() = G.q, skip(fn | null), say(text, ms), hush(), live(text),
-    //   modal(html) → prvek, modalOpen(), topic(i), swapDone(), renderIcons(el), setHtml(el, html) }
+    //   modal(html) → prvek, calm() = zrušit výběr a tažení karty, topic(i), swapDone(), renderIcons(el), setHtml(el, html) }
     const create = (env) => {
         const { game, name } = env;
         const now = () => env.now();
@@ -111,6 +114,7 @@
         let lastSec = -1;
         let ticker = 0;
         let claiming = null;
+        const pauza = Pauza.create({ game, name, avatar: env.avatar, now });
         let owed = false; // odměna v okně výsledku chybí, server se neozval
 
         const el = (selector) => { const root = ctx && ctx.root(); return root ? root.querySelector(selector) : null; };
@@ -206,6 +210,7 @@
         const tick = () => {
             if (closed || !ctx || !ctx.root()) return;
             rescue();
+            pauza.tick(playing);
             const st = ctx.state();
             const c = game.clock;
             const left = c && c.end !== undefined ? Math.max(0, c.end - now()) : null;
@@ -337,6 +342,8 @@
                 return false;
             }
             const st = ctx.state();
+            // V pauze se nehraje ani nečeká na tah. Po ní se hráč na tahu dozví, že hraje, stejně jako na začátku tahu
+            if (pauza.paused()) { ctx.dropQuestion(); hide(); turnSaid = -1; tick(); return true; }
             if (!mineIn(st)) { ctx.dropQuestion(); waitPanel(); tick(); return true; }
             if (expired === keyOf(st)) return true;
             hide();
@@ -446,6 +453,7 @@
             ended = true;
             env.closed(true);
             hide();
+            pauza.tick();
             return { state: game.view };
         };
         const photo = () => {
@@ -470,6 +478,7 @@
         };
         const attach = (hooks) => {
             ctx = hooks;
+            pauza.attach(hooks);
             ticker = setInterval(tick, TICK);
             document.addEventListener('visibilitychange', wake);
             window.addEventListener('online', wake);
@@ -489,8 +498,9 @@
             right: () => (game.q && Number.isInteger(game.q.spravna) ? game.q.spravna : -1),
             view: () => game.view,
             over: () => (game.over && (ended || !game.waiting()) ? game.over : null),
-            why: () => { const o = game.over; const text = o && WHY[o.proc]; return text ? text(o.vysledek === 'win', name) : ''; },
+            why: () => { const o = game.over; const text = o && WHY[o.proc]; return text ? text(o.vysledek === 'win', name, o.poPauze === true) : ''; },
             heroLine: () => heroName(),
+            pause: (co) => pauza.act(co), paused: () => pauza.paused(), pauseMenu: () => pauza.menuHtml(),
             get swapTime() { const c = game.startClock(); return `<span class="du-time" data-dx-swap role="timer" aria-label="Zbývající čas"><b>${c && c.end !== undefined ? secs(c.end - now()) : secs(T.MULLIGAN)}</b></span>`; }
         };
     };
