@@ -99,6 +99,9 @@ spec.loader.exec_module(icons)
 spec = importlib.util.spec_from_file_location('hnizdo_vyrazy', os.path.join(ROOT, 'scripts', 'hnizdo-vyrazy.py'))
 vyrazy = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(vyrazy)
+spec = importlib.util.spec_from_file_location('hnizdo_opravy', os.path.join(ROOT, 'scripts', 'hnizdo-opravy-zdroju.py'))
+opravy = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(opravy)
 ONLY_EXPR = False   # --vyrazy: jen vrstvy výrazů a pootevřené oko, tělo, maska scény ani křídla se nezapisují
 ONLY_BODY = False   # --telo: tělo a výrazy, maska scény ani křídla se nezapisují
 ONLY_MASK = False   # --maska: jen maska scény těla
@@ -355,8 +358,19 @@ def items():
 
 def src(name):
     path = os.path.join(SRC, name + '.png')
+    if name in opravy.OPRAVY and os.path.exists(path): return fixed_src(name)
     base = next((b for b in SPARKLERS if name == b or name.startswith(b + '-')), None)
     return sparkler_src(name, base, path) if base and os.path.exists(path) else path
+
+
+def fixed_src(name):
+    """Zdroj s opravenou kresbou (scripts/hnizdo-opravy-zdroju.py) v dočasné složce, originál v branding/ zůstává."""
+    if name not in _SPARKLER_CACHE:
+        read = lambda n: np.asarray(Image.open(os.path.join(SRC, n + '.png')).convert('RGB')).astype(np.float32)
+        out = os.path.join(_tmp_dir(), name.replace('/', '_') + '.png')
+        Image.fromarray(opravy.fix(name, read).round().clip(0, 255).astype(np.uint8)).save(out)
+        _SPARKLER_CACHE[name] = out
+    return _SPARKLER_CACHE[name]
 
 
 _SPARKLER_CACHE = {}
@@ -914,9 +928,12 @@ def patterns(wanted):
             ename = f'barvy/{orig}-{e}-{vzor}'
             e_rgb = move(raw(ename))
             mask = no_backdrop(eye_mask(pat_rgb, e_rgb, alpha), pat_rgb, e_rgb, alpha)
-            if e == 'zavrene':
-                paths.append(save(np.dstack([pat_rgb, one_eye(mask, wink_main(sp, 5), f'{sp}-5' in WINK_ONE_PART) * alpha]), f'barvy/{orig}-{WINK}-{vzor}', dy, quality=84))
+            shut = mask
             rgb, mask = vyrazy.layer(orig, e, pat_rgb, e_rgb, mask, vzor)
+            if e == 'zavrene':
+                # Pootevřené oko podle masky zavřeného oka, které se opravdu uloží: zdroj vzoru složený z těla mívá starší tvar víčka
+                if e in (vyrazy.spec_of(orig, vzor) or {}).get('make', ()): shut = mask
+                paths.append(save(np.dstack([pat_rgb, one_eye(shut, wink_main(sp, 5), f'{sp}-5' in WINK_ONE_PART) * alpha]), f'barvy/{orig}-{WINK}-{vzor}', dy, quality=84))
             paths.append(save(np.dstack([rgb, mask * alpha]), ename, dy, quality=84))
         if not exprs:
             # Vzor jen se zdrojem těla: výrazy, pootevřené oko a křídla z původních vrstev převedené do barev vzoru
@@ -1362,9 +1379,11 @@ def eggs(wanted):
     paths = []
     shifts = {}
     for name in EGGS + SHELLS:
-        img = cutout(name)
-        dy = shifts['vejce-ovalne-hladke'] if name in SHELLS else shifts.setdefault(name, line_shift(img[..., 3]))
         if wanted and name not in wanted and f'{name}-scena' not in wanted: continue
+        img = cutout(name)
+        base = 'vejce-ovalne-hladke' if name in SHELLS else name
+        if base not in shifts: shifts[base] = line_shift(img[..., 3] if base == name else cutout(base)[..., 3])
+        dy = shifts[base]
         paths.append(save_scene(raw(name), img[..., 3], name, dy, EGG_RIM))
         if wanted and name not in wanted: continue
         paths.append(save(img, name, dy))
