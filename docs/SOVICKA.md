@@ -163,3 +163,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [152. Bez psaní odpovědí: všude výběr ze čtyř možností (28. 12. 2026)](sovicka/152-bez-psani-odpovedi.md)
 - [153. Pořadí dne v Tajemné otázce, Hlavní hry a Další hry (28. 12. 2026, schéma 122)](sovicka/153-poradi-tajemne.md)
 - [156. Psané odpovědi: klub podle města, příbuzné slovo a tip, který je blízko (28. 12. 2026)](sovicka/156-psany-tip.md)
+- [158. Převod hry na novou adresu mudrlant.eu (připraveno 28. 12. 2026, schéma 125, vypnuto)](sovicka/158-prevod-na-novou-adresu.md)
