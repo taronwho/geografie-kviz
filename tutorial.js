@@ -35,8 +35,8 @@
         { id: 'offer', part: 'start', mode: 'card', tab: 'dnes', owl: 'sova-vitej', title: 'Ukázat ti celou hru?', text: 'Krátká prohlídka ti ukáže, kde co najdeš.', next: 'Ukázat', skip: 'Teď ne' },
         { id: 'badge', part: 'tour', mode: 'info', tab: 'dnes', owl: 'sova-vitej', target: ['#status-badge'], title: 'Úroveň a XP', text: 'Za hraní dostáváš XP a postupuješ na vyšší úroveň. Klepnutím na sovu otevřeš zajímavost dne.' },
         { id: 'streak', part: 'tour', mode: 'info', tab: 'dnes', owl: 'sova-vitej', skippable: true, target: ['#streak-chip'], title: 'Série a ochrana', text: 'Plamínek počítá, kolik dní v řadě hraješ Kvíz dne nebo Dnešní otázky. Štít zachrání sérii, když den vynecháš.' },
-        { id: 'quiz', part: 'tour', mode: 'info', tab: 'dnes', owl: 'sova-vitej', skippable: true, target: ['#home-specials'], title: 'Soutěž dne', text: 'Tyhle hry mají všichni hráči stejné. Boss týdne se mění každé pondělí, ostatní každý den.' },
-        { id: 'games', part: 'tour', mode: 'info', tab: 'dnes', owl: 'sova-vitej', target: ['#dnes-hry', '#dnes-all'], title: 'Hry dne', text: 'Krátké hry, každý den nové. Pod tlačítkem Všechny hry najdeš i ty dohrané a hry z minulých dnů.' },
+        { id: 'quiz', part: 'tour', mode: 'info', tab: 'dnes', owl: 'sova-vitej', skippable: true, target: ['#home-specials'], title: 'Hlavní hry', text: 'Hry na této záložce mají všichni hráči stejné. Boss týdne se mění každé pondělí, ostatní každý den.' },
+        { id: 'games', part: 'tour', mode: 'info', tab: 'dnes', owl: 'sova-vitej', target: ['#dnes-hry', '#dnes-all'], title: 'Další hry', text: 'Krátké hry, každý den nové, většinou s pořadím hráčů. Tlačítko Všechny hry ukáže i dohrané a hry z minulých dnů.' },
         { id: 'nest', part: 'tour', mode: 'info', tab: 'dnes', owl: 'sova-vitej', skippable: true, target: ['#nest-row'], alt: '[data-nest-chip]', title: 'Hnízdo', text: 'Odtud se dostaneš ke svému vejci a tvorům. Starej se o ně, stačí jedna krátká návštěva denně.' },
         { id: 'play', part: 'tour', mode: 'info', tab: 'hrat', bare: true, owl: 'sova-vitej', target: ['[data-nav="hrat"]'], title: 'Záložka Hrát', text: 'Tady hraješ, kolik chceš: mix všech témat, jedno téma, nebo některý z režimů pod nimi.' },
         { id: 'multi', part: 'tour', mode: 'info', tab: 'souperi', bare: true, owl: 'sova-vyzva', skippable: true, target: ['[data-nav="souperi"]'], title: 'Záložka Soupeři', text: 'Karetní duel s boty si zahraješ hned. Hry proti jiným hráčům se otevřou, když se přihlásíš přes Google.', signed: 'Tady hraješ proti ostatním: Výzvy, Dobývání, Turnaje a Karetní duel. Duel a Dobývání jdou hrát i s boty.' },
@@ -295,7 +295,7 @@
             // zkušební otázku přece jen dohrál (pokračuje nabídkou prohlídky)
             if (step.id === 'hello' && app.answered()) { if (state.tried) afterQuestion(); else finish('done'); return; }
             if (shown !== step.tab) { app.goTab(step.tab); refresh(); return; }
-            // Co hráč na záložce Dnes nemá (Hnízdo bez vejce, dohraná Soutěž dne), se do kroků prohlídky nepočítá
+            // Co hráč na záložce Dnes nemá (Hnízdo bez vejce, dohrané Hlavní hry), se do kroků prohlídky nepočítá
             if (step.id === 'badge' && state.painted === null) {
                 state.off = STEPS.filter(item => item.part === 'tour' && item.skippable && !present(item)).map(item => item.id);
                 persist();
