@@ -1,0 +1,123 @@
+// Věda, obloha a počasí
+
+## pribehvedy
+Archimédés = *Vana
+Ivan Petrovič Pavlov = *Pes domácí
+Erwin Schrödinger = *Kocour domácí
+Benjamin Franklin = *Papírový drak; +Hrom a blesk@pojem
+Prokop Diviš = *Hrom a blesk@pojem
+Galileo Galilei = *Šikmá věž v Pise; *Dalekohled@pojem; +Kyvadlo; +Slunce@teleso; +Teploměr
+Mikuláš Koperník = *Slunce@teleso
+Alexander Fleming = *Plíseň
+Charles Darwin = *Želva sloní; Pěnkava obecná
+Konrad Lorenz = *Husa velká
+Gregor Johann Mendel = *Hrách setý@rostlina
+Edward Jenner = *Kráva
+Louis Pasteur = *Vzteklina
+Robert Koch = *Tuberkulóza
+Pythagoras = *Trojúhelník
+Bratři Montgolfierové = Ovce domácí
+Otto Wichterle = *Stavebnice Merkur
+Stephen Hawking = *Černá díra
+Wilhelm Conrad Röntgen = *Ruka@pojem
+Jan Janský = *Krev@pojem
+Karl Landsteiner = Krev@pojem
+Johannes Gutenberg = *Bible@pojem
+Percy Spencer = *Čokoláda@jidlo
+Nikola Tesla = Holub domácí; +Hrom a blesk@pojem
+James Watt = *Čajník
+Jaroslav Heyrovský = *Rtuť@prvek
+Evangelista Torricelli = Rtuť@prvek
+Antonín Holý = *HIV a AIDS
+Alan Turing = Jablko@pojem; +Trojúhelník
+Sigmund Freud = *Pohovka
+Jan Evangelista Purkyně = *Otisky prstů@pojem
+Marie Curie-Skłodowska = *Uraninit
+Pierre Curie = Uraninit
+Léon Foucault = *Kyvadlo
+Anders Celsius = *Teploměr
+
+## planetabuh
+Zeus = *Jupiter@teleso
+Arés = *Mars@teleso
+Afrodíté = *Venuše@teleso
+Hermés = Merkur@teleso
+Kronos = Saturn@teleso
+Poseidón = *Neptun@teleso
+Hádés = Pluto@teleso
+
+## slozeni
+Diamant = *Uhlík
+Grafit = Uhlík
+Ropa = *Uhlík; Vodík; +Síra; +Kyslík; +Dusík
+Galenit = !Olovo; +Síra
+Hematit = Železo; +Kyslík
+Magnetit = Železo; +Kyslík
+Pyrit = Železo; Síra
+Sádrovec = Vápník; +Síra; +Kyslík; +Vodík
+Mramor = Vápník; +Uhlík; +Kyslík
+Křída = Vápník; +Uhlík; +Kyslík
+Perla = Vápník; +Uhlík; +Kyslík
+Korund = !Hliník; +Kyslík
+Ocel@material = *Železo; Uhlík
+Bronz = *Měď; Cín
+Mosaz = Měď; Zinek
+Amalgám = Rtuť; +Cín; +Měď; +Zinek
+Malachit = Měď; +Uhlík; +Kyslík; +Vodík
+Voda@pojem = *Vodík; *Kyslík
+Vzduch = *Dusík; *Kyslík; +Uhlík; +Vodík
+Střelný prach = Síra; +Uhlík; +Dusík; +Kyslík; +Vodík
+Metan = Uhlík; Vodík
+Čpavek = Dusík; +Vodík
+Ozon = Kyslík
+
+## vzorec
+Voda@pojem = *H₂O
+Kuchyňská sůl@popis = *NaCl
+Křemen = SiO₂
+Vápenec = CaCO₃
+Kyselina chlorovodíková = *HCl
+Alkohol = C₂H₅OH
+Metan = CH₄
+Čpavek = NH₃
+Ozon = O₃
+Oxid uhličitý = *CO₂
+Kyselina sírová = *H₂SO₄
+
+## znameni
+Beran = *Březen
+Býk@pojem = *Duben
+Blíženci = Květen
+Rak@pojem = *Červen
+Lev@pojem = *Červenec
+Panna = *Srpen
+Váhy = Září
+Štír@pojem = Říjen
+Střelec = Listopad
+Kozoroh = *Prosinec
+Vodnář = Leden
+
+## zivel
+Oheň@pojem = *Beran; Lev@pojem; *Střelec
+Vzduch = *Blíženci; Váhy
+Voda@pojem = *Rak@pojem; Štír@pojem
+
+## souhvezdi
+Malý medvěd = *Polárka
+Velký pes = *Sirius
+Orion@pojem = *Betelgeuze
+Býk@pojem = Plejády; !Aldebaran
+Lev@pojem = !Regulus
+Štír@pojem = !Antares
+Blíženci = !Castor a Pollux
+Lyra@pojem = Vega
+
+## vitr
+Chorvatsko = *Bóra; +Široko; +Tornádo
+Francie = *Mistrál; +Tornádo; +Široko; +Föhn
+Indie = *Monzun; +Tornádo; +Tajfun
+Japonsko = *Tajfun; +Monzun; +Tornádo; +Polární záře
+Spojené státy americké = *Tornádo; +Polární záře; +Monzun; +Tajfun
+Itálie = Široko; +Bóra; +Föhn; +Mistrál; +Tornádo
+Norsko = *Polární záře
+Rakousko = Föhn; +Tornádo
