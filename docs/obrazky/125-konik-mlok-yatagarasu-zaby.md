@@ -2,7 +2,7 @@
 
 **Stav: vygenerováno, převedeno, zkontrolováno a zapojeno (27. 12. 2026, schéma 121).** Osm nových tvorů s přírodními vejci a legendární Yatagarasu se Slunečním vejcem, vzorem Kintsugi a novým speciálním domovem Sluneční svatyně (`domov-svatyne-{den,soumrak,noc}`):
 
-- **Mořský koník** (`konik`, *Hippocampus guttulatus*, `vzacne`, `g: 'm'`, `wings: false`, host v `laguna`) — drobné průsvitné oranžové jikry ve shluku (`vejce-prirodni-konik`).
+- **Mořský koník** (`konik`, *Hippocampus guttulatus*, `vzacne`, `g: 'm'`, `wings: false`, domov Písečná pláž, `laguna`) — drobné průsvitné oranžové jikry ve shluku (`vejce-prirodni-konik`).
 - **Mlok skvrnitý** (`mlok`, *Salamandra salamandra*, `vzacne`, `g: 'm'`, `wings: false`, host v `jezirko`) — rosolovité vajíčko s tmavým zárodkem (`vejce-prirodni-mlok`), F1–F2 vodní larva s keříčkovými žábrami.
 - **Pralesnička strašná** (`strasna`, *Phyllobates terribilis*, `vzacne`, `g: 'f'`, `wings: false`, host v `prales`) — průsvitné vajíčko na listu (`vejce-prirodni-strasna`), F1–F3 vývoj přes pulce.
 - **Pralesnička dvoubarevná** (`dvoubarva`, *Phyllobates bicolor*, `vzacne`, `g: 'f'`, `wings: false`, host v `prales`) — průsvitné vajíčko (`vejce-prirodni-dvoubarva`), F1–F3 pulec.
@@ -45,3 +45,24 @@ Všechny obrázky vznikly modelem **`gemini-3.1-flash-lite-image`** (Nano Banana
 ### Co se nezkontrolovalo lokálně
 
 - V pracovním VM není nainstalovaný lokální PostgreSQL ani Playwright: shoda `nest_admin_catalog()` v `supabase/schema.sql` i `supabase/aktualizace-120-na-121.sql` byla ověřena 1:1 proti `Nest.SPECIES_IDS` (105), `Nest.REAL_IDS` (77) a `Nest.DOMOV_IDS` (29) skriptem v Node a spuštěním migrace přímo v Supabase; plné SQL a E2E Playwright testy ověřuje CI na GitHub Actions.
+
+### Kontrola po nasazení a opravy (28. 12. 2026)
+
+Vše jen ze zdrojů, které v repozitáři byly, žádný nový obrázek.
+
+- **Oči:** elipsy v `EYES` (`scripts/hnizdo-vyrazy.py`) byly vedle skutečného oka o 5 až 30 bodů zdroje, proto kolem zavřeného víčka zůstával
+  srpek otevřeného oka, smutná slzička visela vedle a některé fáze měly dvojí obočí. Elipsy jsou nově proložené vnějším krajem obrysu oka,
+  zavřené oko je vypouklé víčko v barvě kůže se záhybem a čárkou řas. Hvězda ve velkém oku stojí mimo vlastní odlesky oka.
+- **Yatagarasu ze zdrojů (`scripts/hnizdo-opravy-zdroju.py`, volá ho `src` v `scripts/hnizdo-art.py`):** třetí noha byla do fází 2 až 5 vlepená
+  a zbyly po ní zubaté okraje kalhotek a krémové klíny pod břichem. Nohy se berou ze snímku křídel, kde jsou nakreslené čistě. Snímek křídel
+  dospělého měl šmouhy po smazaných žilách vzoru, skládá se proto znovu ze snímku vzoru Kintsugi. Stejné opravy dostávají i zdroje výrazů.
+  Zdrojové PNG v `branding/` se nemění.
+- **Mezery mezi nohama** žab a Yatagarasu (`scripts/hnizdo-mezery.py`): vyříznuté krémové ostrůvky, kontrola 44 masek bez nálezu.
+- **Barvy (`scripts/hnizdo-barvy.py`):** kruhy očí v `eyes` byly posunuté až o 10 bodů, v barvách proto svítil nepřebarvený srpek kůže nebo
+  přebarvený kus oka. Zobák a běháky Yatagarasu měly obdélníky místo tvaru, pírka u kořene zobáku a kalhotky zůstávaly černé. Nové klíče:
+  `eyefit` (tmavé části oka jen v kruhu oka) a `oko_tma` (od jaké světlosti je bod smutného oka kůže). Smutné oko má u mloka, Yatagarasu
+  a rohatky vlastní `balls`: v barvách se přebarvovala slzička i duhovka. Měsíční trojbarvá, rohatka a barvířská mají vlastní prahy, dřív
+  v nich zůstávaly hnědé ostrůvky. Přegenerované jsou všechny barvy osmi druhů, `scripts/hnizdo-ochrana.py --layers=vse` bez chyb.
+- **Portréty karet** (`duel-portrety.js`): znovu spočítané z opravených očí, změnilo se jen osm nových druhů.
+- **Co zůstalo:** u Yatagarasu 3 a 4 je pod ocasem malý schodek krémového okraje a břicho má rovnější spodek, Měsíční trojbarvá má drobné
+  tečky u stehna. Víc by spravil jen nový zdrojový obrázek. Popelavá barva mloka se od původní liší málo (černá kůže).

@@ -94,6 +94,38 @@ def oval(x, y, rx, ry):
 ROHAC_EYES = [oval(332, 274, 21, 21), oval(388, 270, 16, 24), oval(316, 299, 13, 10)]
 GOLIAS_EYE = oval(353, 317, 17, 17)
 
+def smutne_oko(x, y, r):
+    """Oko pod přivřeným víčkem a slzička smutného výrazu z vlastního těla (hnizdo-vyrazy.py, line a tear): mnohoúhelník a elipsa pro balls.
+    Tmavé peří a kůže by jinak přebarvily duhovku a modrou slzičku. x, y, r = střed a poloměr oka v bodech obrázku 512 × 512."""
+    lower = [(round(x + r * np.cos(t), 1), round(y + r * np.sin(t), 1)) for t in np.linspace(np.radians(-28), np.radians(184), 18)]
+    return [lower, (round(x - 0.34 * r, 1), round(y + 0.96 * r, 1), round(0.36 * r, 1), round(0.42 * r, 1))]
+
+
+# Smutné oko fází 2 až 4 z vlastního těla, u dospělého obrys oka i se slzou podle zdroje
+MLOK_SMUTNE = {2: smutne_oko(356.6, 367.6, 11.2), 3: smutne_oko(355.4, 312.9, 13.8), 4: smutne_oko(366.0, 295.4, 15.5),
+               5: [[(359, 279), (366, 277), (376, 273), (386, 267), (392, 263), (396, 270), (396, 279), (393, 287), (386, 293), (378, 295.5),
+                    (374, 296), (374, 301), (371, 306), (367, 307.5), (362, 306), (361, 301), (363, 294), (364, 288), (361, 284)]]}
+YATA_SMUTNE = {2: smutne_oko(291.4, 263.8, 11.0), 3: smutne_oko(319.8, 214.2, 10.2), 4: smutne_oko(325.2, 176.9, 9.5),
+               5: [[(316, 148), (322, 146), (330, 144), (338, 141), (342, 141), (344, 148), (343, 157), (337, 159), (329, 161), (329, 167),
+                    (326, 172), (322, 173), (318, 170.5), (317, 165), (319, 160), (317, 155)]]}
+# Rohatka má duhovku v barvě kůže, víčko dospělého a pulce stíny tmavé jako oko (proto i oko_tma 0.3 = tmavé jsou jen body pod 0,3)
+ROHATKA_SMUTNE = {2: smutne_oko(339.6, 323.6, 15.6), 3: smutne_oko(321.0, 275.6, 17.5), 4: smutne_oko(321.4, 245.9, 19.9),
+                  5: [[(307, 222.5), (316, 221.5), (326, 219), (336, 214.5), (344, 209), (350, 204.5), (353, 211), (354, 219), (352, 228),
+                       (347, 236), (340, 241), (333, 243), (328, 242.5), (327, 246), (323, 249), (318, 249.5), (314, 247.5), (311.5, 243),
+                       (312, 238), (309, 233), (307, 228)]]}
+# Koník má pod víčkem u slzičky jen koutek oka v barvě kůže
+KONIK_SMUTNE = {5: [[(282.5, 141.5), (290, 141), (291, 150), (287, 152), (284, 148)]]}
+# Yatagarasu: zobák od koutku po špičku bez pírek u kořene a běháky s drápy od konce opeřeného stehna, zbytek je peří
+YATA_CUT = {
+    2: [[(306, 275), (311, 271), (318, 269), (326, 268), (333, 266), (337, 263), (336, 259), (340, 257), (347, 258), (354, 262), (361, 269), (365, 276), (358, 277), (350, 278), (342, 280), (333, 281), (322, 280), (313, 278), (308, 277)],
+        [(213, 420), (225, 418), (232, 424), (241, 419), (249, 417), (262, 426), (277, 416), (283, 411), (300, 425), (330, 428), (330, 456), (205, 456), (205, 430)]],
+    3: [[(334, 228), (337, 224), (343, 222), (350, 221), (357, 219), (363, 215), (368, 212), (366, 208), (372, 206), (380, 208), (391, 214), (399, 221), (403, 230), (395, 231), (385, 234), (372, 236), (360, 236), (350, 234), (342, 231), (337, 229)],
+        [(216, 408), (231, 407), (238, 414), (246, 407), (258, 405), (270, 414), (285, 404), (294, 399), (318, 420), (348, 425), (348, 456), (205, 456), (205, 430)]],
+    4: [[(342, 190), (346, 186), (352, 183), (360, 182), (370, 181), (378, 179), (384, 175), (389, 171), (386, 167), (390, 165), (400, 169), (412, 176), (421, 184), (426, 193), (427, 199), (418, 198), (405, 198.5), (390, 200.5), (376, 200.5), (362, 199), (352, 197), (347, 193)],
+        [(204, 404), (222, 404), (231, 410), (240, 404), (253, 402), (268, 412), (286, 400), (297, 394), (318, 418), (352, 425), (352, 456), (196, 456), (196, 430)]],
+    5: [[(350, 160), (353, 156), (358, 153), (366, 152), (378, 152), (386, 150), (393, 146), (398, 141), (394, 137), (397, 133), (410, 136), (424, 143), (434, 151), (442, 160), (445, 170), (438, 171), (430, 168.5), (415, 170.5), (400, 173.5), (385, 173.5), (372, 171.5), (362, 170), (357, 167), (354, 163)],
+        [(194, 411), (212, 404), (226, 412), (240, 403), (255, 398), (272, 408), (286, 397), (301, 392), (320, 415), (352, 425), (352, 456), (192, 456)]]}
+
 # Pravidla druhů: hue = rozsahy odstínu těla [(od, do)] (stupně, s měkkým okrajem SOFT), cmin = nejmenší sytost; neutral = šedé
 # a bílé tvory obarví v rozsahu světlosti (lmin, lmax) jen málo sytou plochu (cmax);
 # dark = černé a tmavě šedé peří (docs/obrazky/83-prebarveni.md): barva peří se najde sama, přebarví se celé souvislé plochy té barvy
@@ -112,6 +144,8 @@ GOLIAS_EYE = oval(353, 317, 17, 17)
 #  free = ochrana očí není potřeba, peří od nich oddělí odstín (ledňáček, ještěrka s hnědým okem); takel = světlost od, do u take;
 #  ball = celý vnitřek otevřeného oka po linku kolem zůstane (eye_inside, robot se šedými víčky);
 #  zone = jiné rozsahy odstínu v mnohoúhelníku ({fáze: [(body, rozsahy)]}); byc = jiné hodnoty jen pro jednu barvu ({barva: {klíč: hodnota}});
+#  oko_tma = pod jakou světlostí je bod ve smutném oku tmavý, tedy oko (výchozí 0,44, u dark 0,29): u tmavého víčka níž, ať se víčko přebarví celé;
+#  eyefit = tmavé části oka se v Měsíční drží jen uvnitř kruhu z eyes (žáby a koník, víčko je větší než oko);
 #  layer = jiné hodnoty jen pro jednu vrstvu ({fáze: {vrstva: {klíč: hodnota}}}, vzdálené křídlo ve stínu bývá tmavší než zbytek peří);
 #  even = podíl srovnání sytosti a odstínu u skoro šedého peří; tone = posun světlosti ke středu DARK_COLORS (tmavě modrá vlaštovka).
 SOFT = 8
@@ -1392,44 +1426,48 @@ SPECIES = {
                         4: [[(370, 164), (442, 164), (442, 196), (370, 196)], [(200, 392), (368, 392), (368, 464), (200, 464)]],
                         5: [[(378, 140), (458, 140), (458, 176), (378, 176)], [(200, 390), (378, 390), (378, 464), (200, 464)]]}},
     # Mořský koník, mlok skvrnitý, Yatagarasu a 5 jedovatých žab (docs/obrazky/125-konik-mlok-yatagarasu-zaby.md)
-    'konik': {'hue': [(10, 115)], 'cmin': 0.02, 'lmin': 0.28, 'rim': (0.30, 0.38, 28), 'paint': True, 'edge': True, 'spread': 0.35, 'even': 0.45,
-              'eyes': {2: (281.4, 250.5, 17.2, 281.4, 250.5, 22.0), 3: (287.0, 214.1, 16.8, 287.0, 214.1, 21.5),
-                       4: (292.0, 177.3, 16.2, 292.0, 177.3, 20.7), 5: (299.6, 144.3, 16.5, 299.6, 144.3, 21.1)},
+    'konik': {'hue': [(10, 115)], 'cmin': 0.02, 'lmin': 0.28, 'rim': (0.30, 0.38, 28), 'paint': True, 'edge': True, 'eyefit': True, 'spread': 0.35, 'even': 0.45,
+              'balls': {'smutne': KONIK_SMUTNE},
+              'eyes': {2: (279.8, 252.5, 13.9, 279.8, 252.5, 16.4), 3: (285.2, 216.1, 12.4, 285.2, 216.1, 14.6),
+                       4: (291.7, 179.2, 12.4, 291.7, 179.2, 14.6), 5: (299.5, 145.2, 13.8, 299.5, 145.2, 16.3)},
               'over': {'mesicni': {'lset': 0.84, 'lk': 0.72, 'c': 0.02}}},
     'mlok': {'dark': True, 'sheen': (0.2, 1.0, 25), 'paint': True, 'soft': 0.8, 'hem': 5, 'band': (3, 0.32, 0.42),
              'cmax': {2: 0.06, 3: 0.055, 4: 0.055, 5: 0.055}, 'lfloor': 0.14, 'line': (-0.5, -0.4), 'ring': 1.1, 'ldiff': 0.4, 'lmax': 0.74,
-             'eyes': {2: (353.4, 368.8, 14.2, 353.4, 368.8, 18.2), 3: (353.8, 313.0, 16.2, 353.8, 313.0, 20.7),
-                      4: (361.4, 293.2, 18.2, 361.4, 293.2, 23.3), 5: (368.7, 279.8, 19.2, 368.7, 279.8, 24.6)}},
+             'balls': {'smutne': MLOK_SMUTNE},
+             'eyes': {2: (356.6, 367.6, 11.2, 356.6, 367.6, 13.9), 3: (355.4, 312.9, 13.8, 355.4, 312.9, 17.1),
+                      4: (366.0, 295.4, 15.5, 366.0, 295.4, 19.2), 5: (379.2, 278.1, 17.1, 379.2, 278.1, 21.2)}},
     'yatagarasu': {'dark': True, 'sheen': (0.2, 1.0, 25), 'soft': 0.8, 'hem': 5, 'band': (3, 0.34, 0.44),
                    'gloss': {4: [(0.0, -0.06, 0.05)], 5: [(0.0, -0.06, 0.05)]},
                    'cmax': {2: 0.045, 3: 0.05, 4: 0.055, 5: 0.055}, 'ref': {4: (0.004, -0.032), 5: (0.004, -0.032)},
                    'lfloor': 0.14, 'line': (-0.5, -0.4), 'ring': 1.1, 'ldiff': 0.4, 'lmax': 0.72,
-                   'eyes': {2: (287.2, 263.9, 13.5, 287.2, 263.9, 17.3), 3: (314.3, 215.6, 12.8, 314.3, 215.6, 16.4),
-                            4: (322.5, 175.1, 12.8, 322.5, 175.1, 16.4), 5: (328.8, 143.8, 13.8, 328.8, 143.8, 17.7)},
-                   'cut': {2: [[(304, 248), (330, 250), (355, 266), (355, 282), (324, 286), (304, 278)], [(192, 405), (326, 405), (326, 460), (192, 460)]],
-                           3: [[(332, 198), (366, 200), (402, 222), (402, 240), (358, 244), (332, 234)], [(204, 396), (344, 396), (344, 460), (204, 460)]],
-                           4: [[(342, 158), (382, 158), (425, 182), (425, 204), (374, 208), (342, 196)], [(186, 386), (356, 386), (356, 460), (186, 460)]],
-                           5: [[(352, 126), (398, 126), (446, 150), (446, 174), (390, 178), (352, 166)], [(190, 380), (366, 380), (366, 460), (190, 460)]]}},
-    'strasna': {'hue': [(15, 125)], 'cmin': 0.025, 'lmin': 0.28, 'rim': (0.30, 0.38, 28), 'paint': True, 'edge': True, 'spread': 0.30, 'cap': 1.25, 'tone': 0.55,
-                'eyes': {2: (308.1, 275.0, 18.8, 308.1, 275.0, 24.1), 3: (325.7, 261.2, 18.8, 325.7, 261.2, 24.1),
-                         4: (327.6, 209.4, 22.0, 327.6, 209.4, 28.2), 5: (337.8, 178.5, 23.0, 337.8, 178.5, 29.4)},
+                   'balls': {'smutne': YATA_SMUTNE},
+                   'eyes': {2: (291.4, 263.8, 11.0, 291.4, 263.8, 13.6), 3: (319.8, 214.2, 10.2, 319.8, 214.2, 12.6),
+                            4: (325.2, 176.9, 9.5, 325.2, 176.9, 11.8), 5: (332.4, 146.4, 10.1, 332.4, 146.4, 12.5)},
+                   'cut': YATA_CUT},
+    'strasna': {'hue': [(15, 125)], 'cmin': 0.025, 'lmin': 0.28, 'rim': (0.30, 0.38, 28), 'paint': True, 'edge': True, 'eyefit': True, 'spread': 0.30, 'cap': 1.25, 'tone': 0.55,
+                'eyes': {2: (308.1, 277.1, 15.5, 308.1, 277.1, 18.3), 3: (327.1, 262.6, 18.9, 327.1, 262.6, 22.3),
+                         4: (329.1, 206.9, 19.7, 329.1, 206.9, 23.2), 5: (338.6, 175.6, 22.2, 338.6, 175.6, 26.2)},
                 'over': {'mesicni': {'lset': 0.82, 'lk': 0.68, 'c': 0.02}}},
-    'dvoubarva': {'hue': [(12, 108)], 'cmin': 0.035, 'lmin': 0.28, 'rim': (0.30, 0.38, 28), 'paint': True, 'edge': True, 'spread': 0.30, 'cap': 1.25, 'tone': 0.45,
-                  'eyes': {2: (319.1, 315.4, 16.8, 319.1, 315.4, 21.5), 3: (328.5, 274.2, 18.8, 328.5, 274.2, 24.1),
-                           4: (324.1, 234.9, 20.8, 324.1, 234.9, 26.6), 5: (339.9, 214.3, 23.8, 339.9, 214.3, 30.5)},
+    'dvoubarva': {'hue': [(12, 108)], 'cmin': 0.035, 'lmin': 0.28, 'rim': (0.30, 0.38, 28), 'paint': True, 'edge': True, 'eyefit': True, 'spread': 0.30, 'cap': 1.25, 'tone': 0.45,
+                  'eyes': {2: (319.1, 314.5, 15.7, 319.1, 314.5, 18.5), 3: (328.4, 273.8, 17.1, 328.4, 273.8, 20.2),
+                           4: (325.2, 233.7, 20.0, 325.2, 233.7, 23.6), 5: (340.7, 215.3, 22.5, 340.7, 215.3, 26.5)},
                   'over': {'mesicni': {'lset': 0.82, 'lk': 0.68, 'c': 0.02}}},
-    'barvirska': {'hue': [(195, 315)], 'cmin': {2: 0.018, 3: 0.022, 4: 0.028, 5: 0.048}, 'lmin': 0.25, 'rim': (0.28, 0.36, 28), 'band': (4.5, 0.36, 0.46), 'paint': True, 'edge': True, 'spread': 0.28, 'even': 0.45,
-                  'eyes': {2: (319.7, 302.4, 18.5, 319.7, 302.4, 23.7), 3: (325.1, 258.4, 19.8, 325.1, 258.4, 25.3),
-                           4: (330.2, 226.8, 21.2, 330.2, 226.8, 27.1), 5: (342.6, 195.3, 23.2, 342.6, 195.3, 29.7)},
-                  'over': {'mesicni': {'lset': 0.80, 'lk': 0.65, 'c': 0.02}}},
-    'trojbarva': {'hue': [(335, 360), (0, 58)], 'cmin': 0.032, 'lmin': 0.27, 'band': (5.0, 0.38, 0.48), 'paint': True, 'edge': True, 'spread': 0.28, 'cap': 1.2,
-                  'eyes': {2: (337.7, 321.9, 16.2, 337.7, 321.9, 20.7), 3: (333.7, 279.6, 18.8, 333.7, 279.6, 24.1),
-                           4: (331.8, 234.1, 20.0, 331.8, 234.1, 25.6), 5: (341.5, 203.4, 22.8, 341.5, 203.4, 29.2)},
-                  'over': {'mesicni': {'lset': 0.80, 'lk': 0.68, 'c': 0.02}}},
-    'rohatka': {'hue': [(12, 145)], 'cmin': 0.022, 'lmin': 0.24, 'rim': (0.28, 0.36, 24), 'band': (3, 0.32, 0.42), 'paint': True, 'edge': True, 'spread': 0.22, 'even': 0.4, 'cap': 1.2,
-                'eyes': {2: (336.8, 323.8, 18.2, 336.8, 323.8, 23.3), 3: (319.8, 275.9, 18.2, 319.8, 275.9, 23.3),
-                         4: (319.0, 246.4, 19.8, 319.0, 246.4, 25.3), 5: (329.4, 222.7, 20.8, 329.4, 222.7, 26.6)},
-                'over': {'mesicni': {'lset': 0.80, 'lk': 0.65, 'c': 0.02}}},
+    'barvirska': {'hue': [(195, 315)], 'cmin': {2: 0.018, 3: 0.022, 4: 0.028, 5: 0.048}, 'lmin': 0.25, 'rim': (0.28, 0.36, 28), 'band': (4.5, 0.36, 0.46), 'paint': True, 'edge': True, 'eyefit': True, 'spread': 0.28, 'even': 0.45,
+                  'balls': {'smutne': {2: smutne_oko(320.4, 303.9, 16.5)}}, 'oko_tma': 0.3,
+                  'eyes': {2: (320.4, 303.9, 16.5, 320.4, 303.9, 19.5), 3: (331.0, 259.2, 19.3, 331.0, 259.2, 23.9),
+                           4: (336.6, 222.9, 20.2, 336.6, 222.9, 25.0), 5: (349.2, 195.4, 22.6, 349.2, 195.4, 28.0)},
+                  'moon': {'soft': 0.7, 'lmin': 0.3}, 'over': {'mesicni': {'lset': 0.76, 'lk': 0.9, 'c': 0.02}}},
+    'trojbarva': {'hue': [(335, 360), (0, 58)], 'cmin': 0.032, 'lmin': 0.27, 'band': (5.0, 0.38, 0.48), 'paint': True, 'edge': True, 'eyefit': True, 'spread': 0.28, 'cap': 1.2,
+                  'balls': {'smutne': {2: smutne_oko(337.6, 323.2, 15.8)}}, 'oko_tma': 0.3,
+                  'eyes': {2: (337.6, 323.2, 15.8, 337.6, 323.2, 18.6), 3: (336.2, 281.1, 19.7, 336.2, 281.1, 23.2),
+                           4: (335.3, 233.3, 21.0, 335.3, 233.3, 24.8), 5: (345.6, 205.4, 23.7, 345.6, 205.4, 28.0)},
+                  'moon': {'cmin': 0.012, 'lmin': 0.23, 'ramp': 0.025, 'band': (4.0, 0.36, 0.46), 'soft': 0.7},
+                  'over': {'mesicni': {'lset': 0.72, 'lk': 1.25, 'c': 0.02}, 'cokoladova': {'l': -0.05}}},
+    'rohatka': {'hue': [(12, 145)], 'cmin': 0.022, 'lmin': 0.24, 'rim': (0.28, 0.36, 24), 'band': (3, 0.32, 0.42), 'paint': True, 'edge': True, 'eyefit': True, 'spread': 0.22, 'even': 0.4, 'cap': 1.2,
+                'balls': {'smutne': ROHATKA_SMUTNE}, 'oko_tma': 0.3,
+                'eyes': {2: (339.6, 323.6, 15.6, 339.6, 323.6, 18.4), 3: (321.0, 275.6, 17.5, 321.0, 275.6, 20.6),
+                         4: (321.4, 245.9, 19.9, 321.4, 245.9, 23.5), 5: (330.5, 219.9, 22.3, 330.5, 219.9, 26.3)},
+                'moon': {'soft': 0.8, 'lmin': 0.28}, 'over': {'mesicni': {'lset': 0.76, 'lk': 0.9, 'c': 0.02}}},
 }
 
 
@@ -2261,7 +2299,7 @@ def build_rule(sp, species_rule, colors=None, write=True, phases=PHASES, layers=
                     if isinstance(ball, list): cv2.fillPoly(m, [np.array(ball, np.float32).round().astype(np.int32)], 1)
                     else: cv2.ellipse(m, (ball[:2], (2 * ball[2], 2 * ball[3]), 0), 1, -1)
                     prot = np.maximum(prot, cv2.GaussianBlur(m, (0, 0), 0.8))
-                if phase in rule.get('eyes', {}): prot = np.maximum(prot, eye_disc(to_oklab(img[..., :3]), rule['eyes'][phase], name[len(base) + 1:], 0.29 if dark else 0.44))
+                if phase in rule.get('eyes', {}): prot = np.maximum(prot, eye_disc(to_oklab(img[..., :3]), rule['eyes'][phase], name[len(base) + 1:], rule.get('oko_tma', 0.29 if dark else 0.44)))
             if dark:
                 # Oblast peří se hledá na vrstvě složené přes tělo (víčka a křídla navazují na peří těla), barva podle vrstvy samotné
                 lab = to_oklab(img[..., :3])
@@ -2355,6 +2393,11 @@ def build_rule(sp, species_rule, colors=None, write=True, phases=PHASES, layers=
             if not dark and not name.endswith('-kridla') and not own.get('free') and not rule.get('core'):
                 eye = smooth(np.abs(comp[..., :3] - closed[..., :3]).max(axis=2), 14, 34)
                 eye_dark = cv2.GaussianBlur(cv2.dilate((eye * (1 - smooth(lab[..., 0], 0.3, 0.42))).astype(np.float32), np.ones((3, 3), np.uint8)), (0, 0), 0.8)
+                if rule.get('eyefit') and phase in rule.get('eyes', {}):
+                    # eyefit: jen v kruhu oka (eyes). Víčko sahá dál přes koutky a tmavá kůže v nich by v Měsíční zůstala hnědá
+                    ex, ey, er = rule['eyes'][phase][3:]
+                    yy, xx = np.mgrid[:eye_dark.shape[0], :eye_dark.shape[1]].astype(np.float32)
+                    eye_dark = eye_dark * np.clip(er + 0.5 - np.hypot(xx - ex, yy - ey), 0, 1)
             w = w * inside * (1 - prot)
             w_moon = hue_part(moon)[0] * inside * (1 - prot) if not dark and moon and 'mesicni' in (colors or phase_colors(phase, sp)) else w
             for col in (colors or phase_colors(phase, sp)):
