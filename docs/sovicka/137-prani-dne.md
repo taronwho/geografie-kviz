@@ -288,3 +288,16 @@ Perry = číslo v Perryho rejstříku Ezopových bajek, KHM = číslo v pohádk�
 | `koza-chalupa` | Koza v chalupě | Židovské lidové vyprávění | lidové vyprávění z východní Evropy |
 | `choni` | Choni a rohovník | Příběh z Talmudu | Taanit 23a |
 | `filemon` | Filemon a Baukis | Řecká báje | Ovidius, Proměny VIII |
+
+Kde byly děje ověřené (28. 12. 2026):
+
+- Ezop a Phaedrus: [Perryho rejstřík](https://en.wikipedia.org/wiki/Perry_Index), překlady [Townsend](https://www.gutenberg.org/files/21/21-h/21-h.htm) a [Vernon Jones](https://www.gutenberg.org/files/11339/11339-h/11339-h.htm)
+- La Fontaine: články jednotlivých bajek na fr.wikipedia.org (kniha a číslo jsou v tabulce)
+- Krylov: `ru.wikisource.org/wiki/<Název>_(Крылов)`
+- Erben, Němcová, srbská a běloruská pohádka: cs.wikisource.org a cs.wikipedia.org, [Zlatovláska](https://clanky.rvp.cz/wp-content/upload/prilohy/2749/priloha_c_1.pdf), anglické převyprávění [Czechoslovak Fairy Tales](https://www.gutenberg.org/ebooks/32217) a [The Shoemaker’s Apron](https://www.gutenberg.org/ebooks/33002)
+- Ruské a ukrajinské: ru.wikipedia.org a en.wikipedia.org podle názvu, [Tolstoj](https://nukadeti.ru/skazki/tolstoj-kak-muzhik-gusej-delil), [Rukavička](https://en.wikipedia.org/wiki/The_Mitten_(folk_tale)), [Slaměný býček](https://en.wikipedia.org/wiki/Straw_Bull)
+- Grimmové: [Gutenberg 2591](https://www.gutenberg.org/ebooks/2591) a `sites.pitt.edu/~dash/grimm<číslo>.html`
+- Andersen: [andersen.sdu.dk](https://andersen.sdu.dk/) (překlad J. Hersholta) a en.wikipedia.org, Perrault en.wikipedia.org
+- Paňčatantra: [seznam příběhů](https://en.wikipedia.org/wiki/List_of_Panchatantra_stories) a sites.pitt.edu/~dash, džátaky [Babbitt](https://www.gutenberg.org/ebooks/62514) a ancient-buddhist-texts.net
+- Nasreddin Hodža: [sites.pitt.edu/~dash/hodja.html](https://sites.pitt.edu/~dash/hodja.html), [en.wikipedia.org](https://en.wikipedia.org/wiki/Nasreddin)
+- Ostatní: en.wikipedia.org podle názvu, [Norsko](https://sites.pitt.edu/~dash/norway010.html), [Swaffham](https://sites.pitt.edu/~dash/type1645.html), [Červený podvazek](https://www.gutenberg.org/ebooks/7885), [Kupec a papoušek](http://www.dar-al-masnavi.org/n-I-1547.html), Radnice a Krakonoš projekt-gutenberg.org

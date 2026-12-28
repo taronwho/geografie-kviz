@@ -9,6 +9,7 @@ const http = require('node:http');
 const path = require('node:path');
 const nav = require('./nav.js');
 const Nest = require('../nest.js');
+const { POHADKY, PUVOD } = require('../nest-pohadky.js');
 
 let chromium = null;
 try { ({ chromium } = require('playwright')); } catch (e) {}
@@ -151,6 +152,27 @@ test('Hnízdo oddíl 137: Přání dne', { skip: !chromium && 'Playwright není 
         const label = `${width}×${height} ${colorScheme}`;
         const sfx = `${width}-${colorScheme}`;
 
+        // Tři nejdelší pohádky: jako by hráč všechny ostatní už slyšel, takže přijde na řadu právě tahle
+        await t.test(`nejdelší pohádky se vejdou i s původem (${label})`, async () => {
+            const { context, tab, problems, show } = await open({ viewport: { width, height }, colorScheme });
+            const longest = [...POHADKY].sort((a, b) => b.t.length - a.t.length).slice(0, 3);
+            for (const [i, one] of longest.entries()) {
+                const pdt = Object.fromEntries(POHADKY.filter(x => x !== one).map(x => [`b-${x.id}`, ago(1)]));
+                await show({ ...wishing({ k: 'pohadka' }, { name: 'Maxmiliánek' }), pdt });
+                await tab.click(`${WISH}[data-prani-dne="pohadka"]`);
+                await tab.waitForSelector(`${DLG} [data-prani-dne-story="pohadka"]`);
+                assert.equal(await read(tab, `${DLG} [data-prani-dne-text]`), one.t);
+                assert.equal(await read(tab, `${DLG} [data-prani-dne-origin]`), PUVOD[one.o]);
+                assert.ok((await read(tab, DLG)).includes(one.n), 'název je v záhlaví okna');
+                await assertFits(tab, `${label}: ${one.id} (${one.t.length} znaků)`);
+                await shot(tab, `pohadka-nejdelsi${i + 1}-${sfx}`);
+                await tab.click(`${DLG} [data-close][data-autofocus]`);
+                await tab.waitForSelector(DLG, { state: 'detached' });
+            }
+            assert.deepEqual(problems, []);
+            await context.close();
+        });
+
         await t.test(`šest druhů přání (${label})`, async () => {
             const { context, tab, problems, show } = await open({ viewport: { width, height }, colorScheme });
             // Scéna bez přání (dnešní už je splněné): stejně vysoká jako s ním
@@ -198,6 +220,8 @@ test('Hnízdo oddíl 137: Přání dne', { skip: !chromium && 'Playwright není 
                 assert.equal(view.status, 'done');
                 assert.equal(await read(tab, `${DLG} [data-prani-dne-text]`), view.story.text);
                 assert.match(await read(tab, DLG), /Pírko .*\+2/);
+                if (k === 'pohadka') assert.equal(await read(tab, `${DLG} [data-prani-dne-origin]`), view.story.origin);
+                else assert.equal(await tab.$(`${DLG} [data-prani-dne-origin]`), null, 'procházka původ nemá');
                 await assertFits(tab, `${label}: okno ${k}`);
                 await shot(tab, `${k}-okno-${sfx}`);
                 await tab.click(`${DLG} [data-close][data-autofocus]`);
