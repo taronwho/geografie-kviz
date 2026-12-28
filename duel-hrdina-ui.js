@@ -100,11 +100,7 @@
                 <div class="hr-tiles">${shown.map(hero => tileHtml(hero, { on: hero.ref === at, partner: hero === list[0] && Boolean(hero.ref) })).join('')}</div>`);
             for (const [name, value] of [['--hr-w', `${grid.w}px`], ['--hr-h', `${grid.h}px`], ['--hr-cols', grid.cols]]) el.style.setProperty(name, value);
             // Jméno se do dlaždice vejde vždycky celé: menším písmem, nebo ve dvou řádcích
-            el.querySelectorAll('.hr-one > b').forEach(name => {
-                const { size, two } = Mrizka.nameFit(name.textContent.trim(), grid.w);
-                name.style.setProperty('--fs', `${size.toFixed(2)}px`);
-                name.classList.toggle('hr-two', two);
-            });
+            el.querySelectorAll('.hr-one > b').forEach(name => Mrizka.setName(name, name, grid.w, 'hr-two'));
         };
         // Řádky mají pořád stejnou výšku (nejvyšší ze všech tvorů), ať se dlaždice po klepnutí neposunou
         const layout = () => {

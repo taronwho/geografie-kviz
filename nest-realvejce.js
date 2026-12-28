@@ -96,7 +96,7 @@
         golias: { z: 'XS', g: 'H', d: 'asi 4 × 2 mm', n: '40 až 60 vajec', i: 'asi 10 až 14 dní', t: 'Krémové a pevné. Za pár dní naroste a zakulatí se.' },
         chobotnice: { z: 'S', g: 'G', d: 'asi 1,2 cm', n: '200 až 500 vajec', i: 'asi 2 měsíce', t: 'Štíhlá průsvitná mléčná kapsle. Samička hlídá celé hrozny vajíček v úkrytu na útesu.' },
         konik: { z: 'XS', g: 'G', d: 'asi 1,5 až 2 mm', n: '100 až 300 jiker', i: '2 až 4 týdny', t: 'Jantarově oranžová průsvitná jikra. Sameček ji chrání v břišním vaku až do vylíhnutí.' },
-        mlok: { z: 'XS', g: 'G', d: 'asi 4 až 5 mm', n: '20 až 40 larev', i: 'vyvíjí se v těle samice', t: 'Průhledná rosolovitá kulička s tmavým zárodkem. V chladném potůčku z ní hned vyplave larva se žábrami.' },
+        mlok: { z: 'XS', g: 'G', d: 'asi 4 až 5 mm', n: '20 až 40 larev', i: 'ještě uvnitř samice', t: 'Průhledná rosolovitá kulička s tmavým zárodkem. Samice ji nosí v sobě a do potůčku klade rovnou larvy se žábrami.' },
         strasna: { z: 'XS', g: 'G', d: 'asi 2,5 až 3 mm', n: '10 až 25 vajec', i: 'asi 14 dní', t: 'Průhledný rosolovitý obal se zlatožlutým středem. Leží na vlhkém spadaném listu v pralese.' },
         dvoubarva: { z: 'XS', g: 'G', d: 'asi 2,5 mm', n: '10 až 20 vajec', i: 'asi 14 až 16 dní', t: 'Čirá rosolovitá kulička s teplým oranžovým jádrem. Rodiče ji udržují vlhkou v podrostu pralesa.' },
         barvirska: { z: 'XS', g: 'G', d: 'asi 3 mm', n: '4 až 10 vajec', i: 'asi 14 až 18 dní', t: 'Křišťálová rosolovitá kapka s tmavým modročerným zárodkem. Leží schovaná na vlhkém listu.' },
