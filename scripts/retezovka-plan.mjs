@@ -18,9 +18,16 @@ export const NODE_REST = 30;
 export const NODE_WISH = 40;
 export const PLACE_REST = 6;
 export const HUB_REST = 7;
+// U zemí a měst se plánovač napřed snaží o deset dní, u století a desetiletí o dva týdny
+export const PLACE_WISH = 10;
+export const ERA_WISH = 14;
+const ERA_KINDS = new Set(['stoleti', 'leta']);
+// Doba, událost z té doby a zase doba: druhá odpověď by vyšla z první otázky (rok 1989, sametová revoluce, 20. století)
+export const TIME_KINDS = new Set(['stoleti', 'leta', 'rok']);
 const START_MAX = 34;
 // Kolikrát se u prázdného dne zkusí výměna s jiným dnem (podle toho, kolik výměn za sebou smí být), než se jiný den uvolní naslepo
 const SWAPS = [0, 80, 12];
+const PATIENCE = 12;
 const THIN = 0.08;
 // --- Obtížnost ---
 // Základ otázky = úroveň vazby (1 zná skoro každý, 2 většina, 3 těžší) + přirážka typu. Meze podle článku a součet za celý řetěz:
@@ -30,7 +37,7 @@ export const base = (edge) => edge.level + (TYPES[edge.type].hard || 0) + (TYPES
 // Rozcestníky (země, město, obor, století, desetiletí, surovina) se vracejí dřív, ale vždy s jinou dvojicí
 export const HUB_KINDS = new Set(['obor', 'stoleti', 'leta', 'surovina', 'zanr', 'mesicroku', 'cislo', 'jazyk', 'sport', 'cena']);
 // Skupiny (řecká mytologie, savci, dechové nástroje) jsou také rozcestníky, jen o něco vzácnější
-export const GROUP_TYPES = new Set(['pantheon', 'skupina', 'nastrojdruh', 'hornina', 'kamenbarva', 'doba']);
+export const GROUP_TYPES = new Set(['pantheon', 'skupina', 'nastrojdruh', 'hornina', 'kamenbarva', 'doba', 'celed', 'jidlodruh', 'rostlinaskupina', 'barvaznacky', 'barvakvetu', 'zivel']);
 export const GROUP_REST = 12;
 const isGroup = (node) => { if (node.group === undefined) node.group = node.edges.some(edge => edge.a === node && GROUP_TYPES.has(edge.type)); return node.group; };
 export const isHub = (node) => HUB_KINDS.has(node.kind) || isGroup(node);
@@ -44,7 +51,7 @@ const NEUTRAL = new Set(['osobazeme', 'osobamesto', 'stoleti', 'manzele', 'rodic
 const obvious = (before, type, to) => (type === 'obor' && to.kind === 'obor' && !NEUTRAL.has(before)) || (type === 'sportovec' && to.kind === 'sport' && !NEUTRAL.has(before) && before !== 'sportzeme');
 const OBVIOUS = 4;
 // Méně zajímavé vazby přes století a obory: plánovač po nich sahá, až když není nic lepšího
-const DULL = { obor: 1.8, stoleti: 1.8, stoletiveci: 0.8, stoletiudalosti: 0.3, leta: 0.8, kapelaleta: 0.9, osobazeme: 0.4 };
+const DULL = { obor: 4, stoleti: 4, stoletiveci: 3, stoletiudalosti: 1.5, leta: 2.5, kapelaleta: 2.5, osobazeme: 2.4, stavbazeme: 0.6, hudebnikzeme: 0.6 };
 export const personDomain = (node) => { for (const edge of node.edges) if (!GENERAL.has(edge.type)) return TYPES[edge.type].domain; return 'historie'; };
 
 // Otázka, která už v kalendáři je, má počkat, dokud jsou jiné
@@ -84,6 +91,20 @@ export const createPlanner = (builder, { seed = 'hotove', banned = new Set(), ta
         if (known === undefined) row.set(b, known = leakNames(a, b) || leakNames(b, a));
         return known;
     };
+    // Otázka nesmí prozradit pozdější věc řetězu a odpověď spojená s věcí o dva dřív potřebuje aspoň jednu nesprávnou možnost spojenou také.
+    // Celou cestu ověří až check, tohle vyřadí většinu slepých cest hned (paměť podle vazby, směru a věci)
+    const remember = (test) => { const known = [new Map(), new Map()]; return (edge, forward, node) => {
+        const side = known[forward ? 1 : 0];
+        let row = side.get(edge);
+        if (!row) side.set(edge, row = new Map());
+        let value = row.get(node);
+        if (value === undefined) row.set(node, value = test(edge, forward, node));
+        return value;
+    }; };
+    const quiet = remember((edge, forward, node) => Boolean(builder.speak(edge, forward, { later: [node] })));
+    // Totéž pro odpověď hned další otázky: nesmí v otázce ani ve vysvětlení být ani jiným tvarem (Praha a v Praze)
+    const silent = remember((edge, forward, node) => Boolean(builder.speak(edge, forward, { later: [node], next: node, times: TIME_KINDS.has(node.kind) })));
+    const veiled = remember((edge, forward, node) => !builder.linked(node, forward ? edge.b : edge.a) || builder.wrongPool(edge, forward).some(x => x !== node && builder.linked(node, x)));
     const inside = new Set([...degree].filter(([, count]) => count > 1).map(([node]) => node));
     const inner = (node) => inside.has(node);
     // Začátek řetězu je věc, nebo krátká nápověda („Mládě v kapse“)
@@ -138,7 +159,7 @@ export const createPlanner = (builder, { seed = 'hotove', banned = new Set(), ta
     // --- Cesta jednoho dne ---
     // Pravidla mezi sousedy a v celém řetězu; links je cesta od začátku (bez prvního článku, dokud se nevybere)
     const search = (day, rng, { tries = 6, budget: limit = 260, evict = 0, avoid = locked, check = null, wish = false, rest: pairRest = PAIR_REST, turn = TURN_REST, spread: wide = 3 } = {}) => {
-        const restOf = (node) => { const rest = restNeeded(node); return wish && rest === NODE_REST ? NODE_WISH : rest; };
+        const restOf = (node) => { const rest = restNeeded(node); return !wish ? rest : rest === NODE_REST ? NODE_WISH : node.geo ? PLACE_WISH : ERA_KINDS.has(node.kind) ? ERA_WISH : rest; };
         // check(cesta) = dá se cesta opravdu sestavit (zbývají k ní jistě špatné možnosti)
         // evict > 0: cesta smí použít i věc nebo dvojici, kterou drží nejvýš tolik jiných dnů (ty se pak postaví znovu)
         const nodeFree = (node) => evict > 0 || far(nodeDays.get(nameOf(node)), day, restOf(node));
@@ -209,7 +230,17 @@ export const createPlanner = (builder, { seed = 'hotove', banned = new Set(), ta
             // rozcestníků to nevadí: nesprávné možnosti se k nim berou také spojené (viz „also“ v question)
             const two = first ? seen[1] : seen[seen.length - 2];
             if (two && !two.geo && !isHub(two) && !(first && (other.geo || isHub(other))) && builder.linked(other, two)) return false;
+            if (two && two !== other && TIME_KINDS.has(two.kind) && TIME_KINDS.has(other.kind)) return false;
             for (const node of seen) if (leak(node, other)) return false;
+            if (first) {
+                if (near && !silent(entry.edge, entry.edge.a === other, near.other)) return false;
+                if (near && !veiled(near.edge, near.edge.a === near.from, other)) return false;
+                for (const node of seen) if (node !== entry.from && !quiet(entry.edge, entry.edge.a === other, node)) return false;
+            } else {
+                if (two && !veiled(entry.edge, entry.edge.a === entry.from, two)) return false;
+                if (near && !silent(near.edge, near.edge.a === near.from, other)) return false;
+                for (const link of links) if (!quiet(link.edge, link.edge.a === link.from, other)) return false;
+            }
             // Tentýž úsek cesty už má jiný den
             const piece = pieceWith(seen, other, first);
             return !piece || (!taken.has(piece) && (evict > 0 || !(pieceDays.get(piece) || []).length));
@@ -308,6 +339,11 @@ export const createPlanner = (builder, { seed = 'hotove', banned = new Set(), ta
             const look = (random, options) => search(day, random, { ...options, check, spread: 4 }) || (varied ? null : search(day, random, { ...options, check }));
             const free = look(rng, { tries: 2 });
             if (free) { put(day, free.path); return true; }
+            // Než cesta sáhne na jiný den, zkusí se pečlivěji hledat volná
+            for (let i = 0; depth && !varied && i < PATIENCE; i += 1) {
+                const other = look(rngFor(`${label}:volna:${i}`), { tries: 1, budget: 2500 });
+                if (other) { put(day, other.path); return true; }
+            }
             const avoid = new Set();
             for (let i = 0; depth && i < swaps; i += 1) {
                 const found = look(rngFor(`${label}:${i}`), { tries: 1, evict: 1, avoid });

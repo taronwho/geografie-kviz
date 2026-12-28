@@ -1,0 +1,48 @@
+// Tělo a zdraví: nemoci, osobnosti, které s nimi žily, a zvířata, která je přenášejí
+## nemoc
+Játra = *Žloutenka; *Cirhóza
+Plíce = *Tuberkulóza; *Černý kašel; +Astma; +Bronchitida
+Srdce = *Infarkt; *Arytmie
+Mozek = *Mrtvice; *Epilepsie; *Alzheimerova choroba; +Migréna; +Infarkt
+Oko = *Šedý zákal; *Krátkozrakost; *Ječné zrno; Barvoslepost; +Žloutenka
+Ucho = *Hluchota; !Tinnitus
+Zuby = *Kaz; Paradentóza
+Kůže = *Ekzém; *Akné; *Lupénka; *Bradavice; +Lupy; +Opar; +Vši; +Žloutenka; +Vředy
+Slinivka břišní = *Cukrovka
+Krev = *Leukémie; Hemofilie; Anémie; +Cukrovka; +Žloutenka; +Mrtvice; +Infarkt
+Štítná žláza = !Struma
+Krční mandle = *Angína
+Nos = *Rýma
+Průdušky = *Astma; *Bronchitida; +Černý kašel
+Žaludek = *Vředy
+Páteř = *Skolióza; *Vyhřezlá ploténka; +Osteoporóza; +Artróza; +Revma
+Klouby = *Artróza; *Revma; *Dna; +Tenisový loket
+Kosti = *Osteoporóza; +Artróza; +Skolióza; +Leukémie
+Noha = *Křečové žíly; +Dna; +Bradavice; +Artróza; +Revma
+Ruka = *Tenisový loket; Syndrom karpálního tunelu; +Revma; +Artróza; +Bradavice
+Hlava = *Migréna; +Vši; +Lupy; +Mrtvice; +Alzheimerova choroba; +Rýma; +Angína; +Epilepsie
+Vlasy = *Lupy; *Vši; +Lupénka
+Ústa = *Opar; +Angína; +Kaz; +Paradentóza; +Vředy
+## nemocosoba
+Hluchota = *Ludwig van Beethoven; *Bedřich Smetana
+Slepota = *Louis Braille; *Ray Charles; *Stevie Wonder; Andrea Bocelli; Homér {podle tradice}
+Dětská obrna = *Franklin Delano Roosevelt; Frida Kahlo
+Parkinsonova choroba = *Michael J. Fox; *Muhammad Ali; Jan Pavel II.
+Amyotrofická laterální skleróza = *Stephen Hawking
+HIV a AIDS = *Freddie Mercury; *Magic Johnson
+Tuberkulóza = *Franz Kafka; *Frédéric Chopin; Anton Pavlovič Čechov; Karel Havlíček Borovský; +Louis Braille; +Fjodor Michajlovič Dostojevskij
+Dna = *Karel IV.; *Jindřich VIII. Tudor; +Ludwig van Beethoven
+Cukrovka = *Tom Hanks; Halle Berryová
+Alzheimerova choroba = *Ronald Reagan; Peter Falk; +Bruce Willis
+Dyslexie = *Tom Cruise; *Keira Knightleyová; Richard Branson; +Muhammad Ali; +Magic Johnson
+Koktavost = *Jiří VI.; *Rowan Atkinson; *Bruce Willis; Joe Biden; Ed Sheeran
+Epilepsie = Julius Caesar; Fjodor Michajlovič Dostojevskij; +Ludwig van Beethoven
+Barvoslepost = !Mark Zuckerberg
+## prenasec
+Klíště obecné = *Lymská borelióza
+Moucha tse-tse = *Spavá nemoc
+Komár anofeles = *Malárie
+Krysa = *Dýmějový mor; +Vzteklina; +Salmonelóza
+Liška obecná@zvire = *Vzteklina
+Kur domácí = *Salmonelóza
+Kocour domácí = *Toxoplazmóza; +Vzteklina; +Salmonelóza; +Dýmějový mor
