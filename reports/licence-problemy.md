@@ -7,14 +7,14 @@ vyžadují jen uvedení autora a licence – to dělá stránka Zdroje a licence
 
 ## Souhrn
 
-- souborů celkem: **40236**, s načtenými metadaty: **40236**, zatím nestaženo: **0**
+- souborů celkem: **40231**, s načtenými metadaty: **40231**, zatím nestaženo: **0**
 - problémových: **0**
 
 ## Počty podle témat
 
 | Téma | Souborů | Problémových | NC | ND | NC-ND | fair use | bez licence | chybí |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| architektura | 2668 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| architektura | 2667 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | biologie | 7433 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | chemie | 1935 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | dobyvani | 177 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -24,14 +24,14 @@ vyžadují jen uvedení autora a licence – to dělá stránka Zdroje a licence
 | hadej-co | 9223 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | hadej-kde | 3621 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | historie | 4341 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| hudba | 2066 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| hudba | 2065 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | jidlo | 833 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| literatura | 2359 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| literatura | 2358 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | mytologie | 1314 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | souvislosti | 38 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | sport | 2264 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | technika | 1630 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| umeni | 1879 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| umeni | 1876 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | vlajky | 2622 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | vynalezy | 38 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | zemepis | 5717 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |

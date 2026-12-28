@@ -585,12 +585,20 @@ export const PHOTO_REPLACEMENTS = {
     'Yves Klein in front of one of his canvases (1962) (cropped).jpg': '',
     'Jacques Lacan during an interview 1969.jpg': '',
     'Dyatlov Pass incident 02.jpg': '',
-    // Umělecká díla mimo veřejné prostranství (Magritte, Miró, Aaltonen, Van Hoeydonck, Černý)
+    // Umělecká díla mimo veřejné prostranství (Magritte, Miró, Aaltonen, Van Hoeydonck, Černý), voskové figuríny,
+    // moderní busty a vystavené fotky v muzeích, snímek z výstavy s nedoloženou licencí (Herbert Bayer)
     'Paavo Nurmi and Wäinö Aaltonen.jpg': 'Paavo Nurmi Statue.jpg',
     'Magritte treachery.jpg': '',
     '1 visitor scaning QRPedia codes at Fundació Joan Miró (8).JPG': '',
     'Plzeň TechMania Entropa 4.jpg': '',
-    'Fallen Astronaut.jpg': ''
+    'Fallen Astronaut.jpg': '',
+    'Bust of Ibn Battuta at Ibn Battuta museum.jpg': 'Handmade oil painting reproduction of Ibn Battuta in Egypt, a painting by Hippolyte Leon Benett..jpg',
+    'Mortimer Wheeler bust.jpg': 'Mortimer Wheeler in 1939.jpg',
+    'Leslie Cheung at Madame Tussaud\'s Hong Kong - Flickr - skinnylawyer.jpg': '',
+    'Yılmaz Büyükerşen wax Museum (Yaşar Kemal).jpg': '',
+    'Garry Winogrand exhibition, San Francisco Museum of Modern Art, 2013.jpg': '',
+    'Mediální olympiáda 2024 v Ostravě 13, Galerie výtvarného umění v Ostravě, výstava Ruth Orkin.jpg': '',
+    'Herbert Bayer at the exhibition Bauhaus.jpg': ''
 };
 
 // Fotka položky: název souboru a hash pro náhled (jen skutečné fotky řeší až aplikace)
