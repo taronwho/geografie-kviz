@@ -22,7 +22,7 @@ const plain = (text) => text.replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim()
 // Hnízdo s mladou husou doma. fresh = hráč ještě neviděl lekci Taktika, okno výsledku ji nabídne
 const nestWithKid = ({ fresh = false } = {}) => {
     const nest = fresh ? P.freshNest() : P.nestOf();
-    nest.c.mala = { grown: [], gn: 3, boost: [], done: {}, sick: {}, cured: {}, name: 'Malá', nameAt: 1, pet: '', end: '', endDay: '', endCare: '', pe: -1, peAt: 0, eg: { s: 'ovalne-hladke', c: 'kremova' }, sp: 'husa', got: Nest.addDays(TODAY, -12), hatched: Nest.addDays(TODAY, -5), w: 'nest', at: 9 };
+    nest.c.mala = { grown: [], gn: 3, boost: [], done: {}, sick: {}, cured: {}, name: 'Malá', nameAt: 1, pet: '', end: '', endDay: '', endCare: '', pe: -1, peAt: 0, eg: { s: 'ovalne-hladke', c: 'kremova' }, sp: 'sycek', got: Nest.addDays(TODAY, -12), hatched: Nest.addDays(TODAY, -5), w: 'nest', at: 9 };
     return nest;
 };
 // Poslední rána: stačí zaútočit na hrdinu soupeře (win), nebo ukončit tah (loss)
@@ -126,7 +126,7 @@ test('Odměny za duel: hra přerušená během poslední animace, odměna přijd
     const xp0 = ((await read(tab, 'mudrlant.progress')) || { xp: 0 }).xp;
     assert.equal((await read(tab, 'mudrlant.duelXp')).paid.length, 0, 'zatím nevyplaceno');
     await P.openDuel(tab);
-    assert.equal(plain(await tab.textContent('[data-toast-text]')), 'Vyhraný duel ti dal 30 XP. K tomu máš do Hnízda 16 peříček a 4 věci.', 'zbytek včerejšího stropu');
+    assert.equal(plain(await tab.textContent('[data-toast-text]')), 'Vyhraný duel ti dal 30 XP. K tomu máš do Hnízda 16 peříček a 5 věcí.', 'zbytek včerejšího stropu');
     assert.equal((await read(tab, 'mudrlant.progress')).xp, xp0 + 30);
     assert.equal(plain(await tab.innerText('.dv-play')), 'Hrát výhra 50 XP 13', 'dnešní strop zůstal celý, do Hnízda druhá výhra dne');
     assert.ok(!('due' in (await P.saved(tab))));
@@ -147,7 +147,7 @@ test('Odměny za duel: odchod tlačítkem Zpět během poslední animace a vzdan
     await strike(tab, 'win');
     await tab.waitForFunction(() => JSON.parse(localStorage.getItem('mudrlant.duel')).due, null, { timeout: 5000 });
     await tab.goBack();
-    assert.equal(plain(await tab.textContent('[data-toast-text]')), 'Vyhraný duel ti dal 50 XP. K tomu máš do Hnízda 16 peříček a 4 věci.');
+    assert.equal(plain(await tab.textContent('[data-toast-text]')), 'Vyhraný duel ti dal 50 XP. K tomu máš do Hnízda 16 peříček a 5 věcí.');
     assert.equal((await read(tab, 'mudrlant.duelXp')).xp, 50);
     await context.close();
     // Vzdaná hra: věta bez pásu, nic se nepřičte

@@ -62,7 +62,9 @@ const art = {
 const urls = (state, tod = 'den', core = false) => Predem.urls(Nest, state, tod, art, core);
 const groupOf = (state, id, tod = 'den') => Predem.groups(Nest, state, tod, art).find(group => group.id === id).list;
 // Vylíhnutý tvor v hnízdě a týž tvor v lese
-const OWL = Nest.hatch(warmEgg(fresh(), 7), at(7), 'Pírko', 20).state;
+const WARM = warmEgg(fresh(), 7);
+WARM.c[Nest.nestId(WARM)].sp = 'sycek'; // druh ze stromu, pták ze země by se přestěhoval (oddíl 164)
+const OWL = Nest.hatch(WARM, at(7), 'Pírko', 20).state;
 const hatched = () => copy(OWL);
 const inForest = () => { const s = hatched(); s.c[Nest.nestId(s)].w = 'forest'; return s; };
 
