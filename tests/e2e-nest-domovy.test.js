@@ -60,7 +60,7 @@ const manyState = () => seen(MANY.reduce((state, sp, i) => born(state, sp, 30 + 
 const grownAway = (sp, extra = (s) => s) => {
     const home = Nest.homeOf(sp);
     const withEgg = superEgg(fresh(), sp, 40);
-    const id = Nest.homeId(withEgg, 'tajne1');
+    const id = Object.keys(withEgg.c).find(key => Nest.isTajne(withEgg.c[key].w)); // vodní vejce leží v Tajemné tůňce
     const grown = Nest.devPhase(withEgg, DAY, 5, 41, home).state;
     return seen(extra(Nest.sendToForest(grown, id, DAY, 42).state));
 };

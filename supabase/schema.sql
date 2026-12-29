@@ -15921,7 +15921,7 @@ revoke all on function public.nest_domov_of(text) from public, anon, authenticat
 create or replace function public.nest_domov_ids() returns text[]
 language sql immutable set search_path = public as $$
     select array['pravek', 'jezirko', 'prales', 'zidka', 'dvorek', 'louka', 'dilna', 'hrad', 'ohen', 'sopka', 'sluj', 'stit', 'horska', 'oaza',
-        'savana', 'potok', 'laguna', 'kra', 'utes', 'nebesa', 'lotos', 'nora', 'kmen', 'haj', 'usvit', 'vcelin', 'jezero', 'paseka', 'svatyne', 'tun']::text[]
+        'savana', 'potok', 'laguna', 'kra', 'utes', 'nebesa', 'lotos', 'nora', 'kmen', 'haj', 'usvit', 'vcelin', 'jezero', 'paseka', 'svatyne', 'tun', 'tundra', 'zeland']::text[]
 $$;
 revoke all on function public.nest_domov_ids() from public, anon, authenticated;
 
@@ -18994,7 +18994,9 @@ end $$;
 --     nest_domov_ids), upozornění „brzy odejde“ místo „brzy odletí“ (nest_push_items), viz docs/sovicka/150-ryba-kreveta-dinosauri.md.
 -- 125: převod hry ze staré adresy na mudrlant.eu (prenosy, prenos_ulozit, prenos_vyzvednout, prenos_potvrdit, prenos_stav, prenos_uklid):
 --     zašifrovaný balík s postupem na 48 hodin, i pro hráče bez účtu, viz blok 125 a docs/sovicka/158-prevod-na-novou-adresu.md.
+-- 126: dva nové domovy v Hnízdě, Severská tundra a Novozélandský les (nest_domov_ids), viz docs/sovicka/164-stavba-domova.md. Stavba domova
+--     a její materiál server neznají: materiál se nekupuje, neprodává, nemění ani nedaruje.
 create or replace function public.schema_version() returns integer
-language sql immutable as $$ select 125 $$;
+language sql immutable as $$ select 126 $$;
 revoke all on function public.schema_version() from public, anon;
 grant execute on function public.schema_version() to authenticated;

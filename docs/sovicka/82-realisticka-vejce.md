@@ -174,7 +174,7 @@ Nové pole tvora `c.re` (realistické vejce), jen u běžných a vzácných vaje
 
 - Druh se **nedává do `c.sp`**: podle `c.sp` se řídí domov (`placeOf`, speciální domovy z oddílu 72), třída daru, Burza a líhnutí.
   Vejce s `c.sp` by druh prozradilo místem, kam si samo sedne. Od 23. 12. 2026 se proto vejce s předem daným druhem zahřívá
-  v Tajemném hnízdě (oddíl 72) a místo nic neřekne. Vejce s druhem jen v `re.s` (i od Mudrlanta s `re.f`) patří na strom jako dosud.
+  v Tajemném hnízdě (oddíl 72) a místo nic neřekne. Vejce s druhem jen v `re.s` (i od Mudrlanta s `re.f`) patří na strom, jen když tam druh opravdu hnízdí, jinak do Tajemného hnízda nebo tůňky (oddíl 164).
 - `re.s` = stejný základní los jako dnes v `speciesFor`, jen bez překvapení: `READY_IDS` vzácnosti `[hash(seed|id|druh) % počet]`.
   U vejce z páru a z balíčku je `re.s` jejich `c.sp`.
 - `re` doplní jedno místo (`addCreature`, nebo úklid stavu při `settle`) u každého nevylíhnutého běžného nebo vzácného vejce bez `re`
@@ -293,7 +293,7 @@ Birds Online, ADW = Animal Diversity Web. Rozměry sov bez zdroje jsou přibliž
 | Kivi jižní | vzácné | světle zelené, obrovské (14–23 % hmotnosti samice) | 131 × 81 mm | XL | C | NZBO |
 | Páv korunkatý | vzácné | krémové až nahnědlé, lesklé, drobné hluboké póry | asi 69 × 51 mm | XL | E | NZBO, ADW |
 | Kolibřík rubínový | vzácné | matně bílé, bez kresby, tvar fazolky | 12–14 × 8–9 mm | S | A2 | AAB |
-| Husa velká | vzácné | krémově bílé, hladké, nelesklé | 85 × 58 mm | XL | E | BoE 130410, NZBO, BTO |
+| Husa landeská | vzácné | krémově bílé, hladké, nelesklé | 85 × 58 mm | XL | E | BoE 130410, NZBO, BTO |
 | Labuť velká | vzácné | světle šedozelené pod křídovou vrstvou, nelesklé | 113 × 74 mm | XL | D | BoE 130402, AAB |
 | Pelikán bílý | vzácné | bílé, drsné, silná křídová vrstva | 95 × 60 mm | XL | D | BoE 130366 |
 | Kakadu žlutočečelatý | vzácné | matně bílé, nelesklé | 46,5 × 33,5 mm | L | A1 | NZBO, parrots.org |

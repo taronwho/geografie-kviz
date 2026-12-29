@@ -288,7 +288,7 @@
             if (c.w === 'forest') return lesBg(tod);
             // Vejce má pozadí podle toho, kde se zahřívá (Nest.kindFor: Tajemné hnízdo, krmítko, nebo strom), tvor podle svého domova
             const kind = Nest.kindFor(c);
-            return Nest.sceneArt(Nest.inHome(c) ? c.w : kind === 'tajne' ? Nest.TAJNE_IDS[0] : kind, tod);
+            return Nest.sceneArt(Nest.inHome(c) ? c.w : kind === 'tajne' ? Nest.tajneSlots(c)[0] : kind, tod);
         };
         // opts: { tab, pick (karta v řadě), style (karta za dospělost v jiném stylu ze sbírky) }; bez tab poslední záložka
         const openProfile = (id, opts = {}) => {
