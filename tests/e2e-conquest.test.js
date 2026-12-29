@@ -2297,7 +2297,7 @@ test('Dobývání', { skip: !chromium && 'Playwright není nainstalovaný' }, as
         const guest = await start(db, { viewport: { width: 390, height: 780 }, colorScheme: 'dark', storage: { ...login('tok-u2'), 'mudrlant.conquestInvitesSeen': JSON.stringify({ [created.id]: 1, [uuid(3)]: 1 }) } });
         ({ tab, log } = guest);
         await tab.waitForSelector('#conquest-wait [data-action="conquest-invite"]', { timeout: 15000 });
-        assert.match((await tab.textContent('#conquest-wait')).replace(/\s+/g, ' '), /Dobývání\s*2\s*Pozvánka od Jana Nováková Evropa · 3 dny · \+1 Přidat se/);
+        assert.match((await tab.textContent('#conquest-wait')).replace(/\s+/g, ' '), /Dobývání\s*2\s*Jana Nováková tě zve Evropa · 3 dny Přidat se/);
         assert.ok(await tab.$('#waiting-section #conquest-wait'), 'pozvánka je v části Čeká na tebe');
         assert.match((await tab.textContent('#conquest-card')).replace(/\s+/g, ' '), /Dobývání.*Pozvánky do her: 2/);
         assert.equal(await tab.getAttribute('#conquest-wait [data-cq-invite-badge]', 'aria-label'), 'Pozvánky do her: 2');

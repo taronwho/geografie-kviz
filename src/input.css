@@ -1213,9 +1213,10 @@ html.kb-typing .taj-form { position: sticky; top: 0; z-index: 10; margin: 0 -0.7
 }
 /* Karty pod mapou (pořadí, kronika): světlý pergamen s hnědou linkou jako mapa, v tmavém režimu tmavá deska se zlatou linkou */
 .cq-ledger { background-color: #fbf3e0; background-image: linear-gradient(rgb(255 252 244 / 0.5), rgb(255 252 244 / 0.5)), url(icons/textury/textura-pergamen-svetly.webp); background-size: auto, 320px; box-shadow: inset 0 0 0 1px rgb(164 123 69 / 0.5), inset 0 0 0 3px rgb(255 250 238 / 0.55), 0 2px 6px -3px rgb(60 40 20 / 0.35); }
-/* Obrazovka hry má vlastní lištu, hlavička aplikace by jen brala mapě místo */
-body:has(#conquest-game) #app-header { display: none; }
+/* Obrazovka hry a hra před začátkem mají vlastní lištu se šipkou zpět, hlavička aplikace by jen brala místo mapě a hráčům */
+body:has(#conquest-game) #app-header, body:has([data-cq-lobby-detail]) #app-header { display: none; }
 #conquest-game { padding-top: max(0.5rem, env(safe-area-inset-top)); }
+[data-cq-lobby-detail] { padding-top: env(safe-area-inset-top); }
 /* Řádek pod mapou: co má hráč teď udělat (conquest-deska.js nowHtml). Na tahu zlatý, jinak klidný pergamen */
 .cq-now { background: #fbf3e0; box-shadow: inset 0 0 0 1px rgb(164 123 69 / 0.5); color: #4a2c12; }
 .cq-now-hraj { background: linear-gradient(100deg, #fff4cf, #f6dc8f); box-shadow: inset 0 0 0 1.5px #b07a24; }
@@ -1229,6 +1230,9 @@ body:has(#conquest-game) #app-header { display: none; }
 }
 /* Kronika pod pořadím: když se nevejde ani jeden celý řádek, karta se schová (conquest-strany-ui.js) */
 .cq-panel-bare [data-cq-recent] { display: none; }
+.cq-panel-bare [data-cq-players] { flex: 1 1 auto; }
+.cq-panel-bare [data-cq-players] ol { flex: 1 1 auto; align-content: space-evenly; justify-content: space-evenly; }
+.cq-panel-bare [data-cq-players] ol.grid { justify-content: stretch; }
 /* Rozcestník: řádky seznamu mají pevnou výšku (conquest-menu.js UNIT 64 px, mezera 6 px), stránka se podle ní spočítá. Velké písmo
    (.cq-list-open): řádky smějí vyrůst */
 .cq-row-1 { min-height: 64px; }

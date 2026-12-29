@@ -75,7 +75,7 @@
             <div data-cq-round class="pointer-events-none absolute inset-0 z-30 hidden"></div>
             <div data-cq-panel class="flex flex-[1_0_auto] flex-col gap-1.5">
                 <div data-cq-now class="shrink-0">${nowHtml(view)}</div>
-                <section data-cq-players class="cq-ledger shrink-0 rounded-2xl px-2 pb-1.5 pt-1" aria-label="Pořadí">${playersStripHtml(view, { now })}</section>
+                <section data-cq-players class="cq-ledger flex shrink-0 flex-col rounded-2xl px-2 pb-1.5 pt-1" aria-label="Pořadí">${playersStripHtml(view, { now })}</section>
                 <button type="button" data-cq="feed" data-cq-recent class="cq-ledger flex min-h-0 flex-[1_1_0px] flex-col overflow-hidden rounded-2xl px-2 pb-1 pt-1 text-left">${recentHtml(view, { now })}</button>
                 ${dev && !view.finished ? devBarHtml({ kind: 'game' }) : ''}
             </div>
@@ -88,7 +88,7 @@
             if (view.finished) return { id: 'konec', icon: 'trophy', text: 'Hra skončila. Podívej se, kolik má kdo bodů.' };
             if (!view.me || !view.budget) return null;
             if (outOfGame(view)) return { id: 'mimo', icon: 'eye', text: 'Nezbylo ti žádné území. Hru teď sleduješ.' };
-            if (view.budget.left > 0) return { id: 'hraj', icon: 'swords', text: 'Klepni na území vedle svých a zaútoč. Klepnutím na svoje ho opevníš.' };
+            if (view.budget.left > 0) return { id: 'hraj', icon: 'swords', text: 'Klepni na sousední území a zaútoč, nebo opevni svoje.' };
             const info = roundsInfo(view.state);
             return { id: 'cekej', icon: 'hourglass', text: info && info.last ? 'Tahy máš dohrané. Hra skončí, až dohrají i ostatní.' : 'Tahy máš dohrané. Další dostaneš v novém kole.' };
         };
