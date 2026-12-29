@@ -161,8 +161,8 @@ N = nahravka
 # Hladina: karty jsou nejblíž (-16 až -19), efekty a místa tišší (-20 až -24), přejetí po ruce nejtišší. Znělky (tah, výhra, prohra,
 # odpověď) jsou tak hlasité jako tóny ve zbytku aplikace
 ZVUKY = [
-    ('duel-michani', 'Míchání balíčku', -18, 0.2,
-     lambda: [stul(stlac(N('card-shuffle', 0.05, 2.14), 0.3), 0.5)],
+    ('duel-michani', 'Míchání balíčku', -18, 0.4,
+     lambda: [stul(stlac(N('card-shuffle', 0.42, 1.4), 0.3), 0.5)],
      lambda: [stul(smichej((stlac(N('card-fan-1', 0.1, 0.62), 0.3), 0, 0), (stlac(N('card-fan-2', 0.45, 1.2), 0.3), 0.5, 0), (N('card-place-1', 0.13, 0.4), 1.27, 0)), 0.6)]),
     ('duel-lizni', 'Líznutí karty', -18, 0.18,
      lambda: [stlac(N('card-slide-7', 0.17, 0.52)), stlac(N('card-slide-8', 0.13, 0.46)), stlac(N('card-slide-6', 0.05, 0.4))],
@@ -187,8 +187,8 @@ ZVUKY = [
     ('duel-otoc', 'Otočení karty', -18, 0.16,
      lambda: [smichej((N('svih', 0.0, 0.16), 0, -11), (N('hnizdo-karta-otoc-a'), 0.06, 0)), smichej((N('svih', 0.02, 0.18), 0, -11), (rychlost(N('hnizdo-karta-otoc-a'), 0.93), 0.06, 0))],
      lambda: [stlac(N('otoceni-listu', 0.36, 0.78), 0.3), stlac(rychlost(N('otoceni-listu', 0.36, 0.78), 1.09), 0.3)]),
-    ('duel-vymena', 'Výměna karet: zamíchání zpátky do balíčku', -18, 0.2,
-     lambda: [stul(smichej((stlac(N('card-shove-1', 0.11, 0.48), 0.3), 0, -2), (stlac(N('card-shuffle', 0.48, 1.7), 0.3), 0.32, 0)), 0.6)],
+    ('duel-vymena', 'Výměna karet: zamíchání zpátky do balíčku', -18, 0.4,
+     lambda: [stul(smichej((stlac(N('card-shove-1', 0.11, 0.48), 0.3), 0, -2), (stlac(N('card-shuffle', 0.48, 1.12), 0.3), 0.26, 0)), 0.6)],
      lambda: [stul(smichej((stlac(N('card-fan-1', 0.14, 0.62), 0.3), 0, 0), (N('card-place-4', 0.23, 0.55), 0.5, 0)), 0.6)]),
     ('duel-utok', 'Útok: karta vyrazí po stole', -19, 0.03,
      lambda: [stul(sum_nabeh(N('card-shove-1', 0.15, 0.5), 0.27), 0.8), stul(sum_nabeh(N('card-shove-3', 0.15, 0.42), 0.26), 0.8), stul(sum_nabeh(N('card-shove-2', 0.23, 0.5), 0.27), 0.8)],
