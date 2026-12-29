@@ -1870,7 +1870,8 @@ def domov_front(domov, tod):
         alpha = np.maximum(alpha, water) * np.clip(np.minimum(xs - bx0, bx1 - xs) / side, 0, 1)[None, :]
     out = np.dstack([rgb, np.round(alpha * 255).astype(np.uint8)])
     path = os.path.join(OUT, name + '-predek.webp')
-    Image.fromarray(out, 'RGBA').save(path, 'WEBP', quality=90, alpha_quality=100, method=6)
+    # Bažina má v okraji hodně jemného rákosu, s kvalitou 90 by vrstva měla přes 60 kB
+    Image.fromarray(out, 'RGBA').save(path, 'WEBP', quality=80 if domov == 'bazina' else 90, alpha_quality=100, method=6)
     return path
 
 

@@ -160,6 +160,7 @@ Body obnovy:
 - `6a7bed95` (29. 12. 2026): nasazená hudba, papírové zvuky duelu a animace koupání, stav před schématem 128 (dudek chocholatý, ptáci z ČR; schéma 127, PR #570–#572).
 - `27adffb3` (29. 12. 2026): nasazený stav před předělaným oblékáním Mudrlanta a dalšími zážitky tvorů (schéma 128, PR #574, živě `mudrlant-5d54cd4`).
 - `4ab9dcd7` (29. 12. 2026): nasazené oblékání, zážitky a opravy Řetězovky a Vah, stav před schématem 129 (Dobývání: nový vzhled a další kolo samo; schéma 128, PR #576, živě `mudrlant-698b7a2`).
+- `33a8ebd5` (29. 12. 2026): nasazený nový vzhled Dobývání, stav před schématem 130 (Hydra a bazilišek, domov Bažina u platanu; schéma 129, PR #577).
 
 ## Testy
 - **Rychlá sada před nasazením** (přání uživatele 20. 12. 2026, platí pro každou změnu): logické testy oblasti, které se změna týká (`node --test tests/<oblast>*.test.js`), testy celku `tests/source-parts.test.js`, `tests/no-ellipsis.test.js` a `tests/docs.test.js`, prohlížečový test obrazovky, na které se pracovalo, a `tests/e2e-ui-audit.test.js` (vzhled, texty, lámání). Při změně okna i `tests/e2e-dialogs-fit.test.js`. Nejvýš dva prohlížečové soubory souběžně, velký `tests/e2e-nest.test.js` samostatně.

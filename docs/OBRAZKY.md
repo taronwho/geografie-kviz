@@ -141,3 +141,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [132. Ikonky oblékání Mudrlanta: 70 nových ikonek ze sedmi archů a barevné varianty (29. 12. 2026)](obrazky/132-ikony-oblekani.md)
 - [133. Hnízdo – Hnízdo ve větvích a ikony vrbových proutků a zážitku: Muse Image 2, čtyři obrázky (244 kreditů), prompty a usazení](obrazky/133-hnizdo-ve-vetvich.md)
 - [134. Hnízdo – dudek chocholatý (ptáci z ČR): fáze 1–5, roztažená křídla a přírodní vejce přes Antigravity `generate_image` (č. 5105–5114)](obrazky/134-dudek-chocholaty.md)
+- [135. Hnízdo – Hydra, bazilišek, dvě legendární vejce a domov Bažina: Muse Image 2, 20 obrázků (asi 1 220 kreditů), prompty](obrazky/135-hydra-bazilisek.md)

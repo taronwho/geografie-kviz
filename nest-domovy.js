@@ -86,7 +86,7 @@
         hrad: {
             name: 'Hradní zřícenina', short: 'Zřícenina', where: 'na hradní zřícenině', to: 'na hradní zříceninu',
             text: 'Stará hradní zřícenina s cimbuřím a praporkem na věži.',
-            sp: ['kokatrice'], hosts: ['postolka', 'pav'], plan: ['bazilišek (bájný)'],
+            sp: ['kokatrice', 'bazilisek'], hosts: ['postolka', 'pav'], plan: [],
             care: { label: 'Hlídat z hradeb', icon: 'castle', text: 'Z hradeb je vidět daleko do kraje. Stráž je důležitá práce.',
                 guest: { postolka: { label: 'Vyhlížet hraboše', icon: 'eye', text: 'Poštolka se třepotá na místě ve vzduchu a hledá v trávě hraboše. Ve starých zdech ráda i hnízdí.' },
                     pav: { label: 'Vyletět na hradby', icon: 'feather', text: 'Páv korunkatý hledá jídlo na zemi, ale nocuje vysoko. Na noc vyletí na strom nebo na zeď.' } } }
@@ -286,6 +286,13 @@
                     kolibrik: { text: 'Kolibřík si sedne na nejtenčí větvičku. Váží jen asi tři gramy.' },
                     cetie: { text: 'Cetie se schová v listí a hlasitě zazpívá. Vidět není.' }
                 } }
+        },
+        // Bažina (29. 12. 2026, oddíl 175): podle Pausania vyrostla lernská Hydra pod platanem u pramene
+        bazina: {
+            name: 'Bažina u platanu', short: 'Bažina', where: 'v bažině', to: 'do bažiny',
+            text: 'Mokřina plná rákosu u starého platanu, mezi jehož kořeny vyvěrá pramen.',
+            sp: ['hydra'], hosts: [], plan: [],
+            care: { label: 'Poslouchat rákosí', icon: 'waves', text: 'Rákos šustí, z kořenů platanu zurčí pramen a ve vodě něco žbluňklo.' }
         }
     };
     const DOMOV_IDS = Object.keys(DOMOVY);
@@ -322,7 +329,7 @@
     const ZEM_IDS = TAJNE_IDS.filter(id => !TUNKA_IDS.includes(id));
     const isTunka = (place) => TUNKA_IDS.includes(place);
     // Druhy, jejichž vejce nebo jikry leží ve vodě (axolotl, mlok a vážka ve sladké, chobotnice a koník v moři)
-    const WATER_SP = ['axolotl', 'mlok', 'vazka', 'rohatka', 'koi', 'krevetka', 'chobotnice', 'konik', 'lochneska'];
+    const WATER_SP = ['axolotl', 'mlok', 'vazka', 'rohatka', 'koi', 'krevetka', 'chobotnice', 'konik', 'lochneska', 'hydra'];
     const inWater = (sp) => WATER_SP.includes(sp);
     // Pták ze země a od vody, který nemá domov zadarmo: hráč mu ho postaví (nest-domov-stavba.js)
     // Hnízdo ve větvích se nepočítá: kdo do něj patří, má na stromě být a v dubu mu nic nechybí (oddíl 171)
@@ -352,7 +359,7 @@
         return c;
     };
     // Obrázky domovů (icons/hnizdo/domov-<id>-<den|soumrak|noc>.webp a -predek.webp, docs/obrazky/87-specialni-domovy.md) jsou
-    // od 21. 12. 2026 hotové pro všech 22 tehdejších domovů, starý kmen (23.) a blahovičníkový háj (24.) od 22. 12. 2026, podvodní zahrada (29.) od 28. 12. 2026, tundra, novozélandský les a hnízdo ve větvích (30. až 32.) od 29. 12. 2026. Nový domov bez obrázků se sem nezapíše a do té doby má skalní výklenek
+    // od 21. 12. 2026 hotové pro všech 22 tehdejších domovů, starý kmen (23.) a blahovičníkový háj (24.) od 22. 12. 2026, podvodní zahrada (29.) od 28. 12. 2026, tundra, novozélandský les a hnízdo ve větvích (30. až 32.) a bažina (33.) od 29. 12. 2026. Nový domov bez obrázků se sem nezapíše a do té doby má skalní výklenek
     // (skala-<doba>.webp) a jeho přední okraj.
     const ART_READY = [...DOMOV_IDS];
     const ART_DIR = 'icons/hnizdo';

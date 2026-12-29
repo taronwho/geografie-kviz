@@ -12595,6 +12595,8 @@ language sql immutable set search_path = public as $$
                 ('lochneska', 'super', 70, 'super', '["severska", "tartanova", "keltska"]', false, true),
                 ('jednorozec', 'super', 70, 'super', '["opalova", "hvezdnata", "kvetova"]', false, true),
                 ('yatagarasu', 'super', 70, 'super', '["kintsugi"]', false, true),
+                ('hydra', 'super', 70, 'super', '["anticka"]', false, true),
+                ('bazilisek', 'super', 70, 'super', '["iluminovana"]', false, true),
                 ('jezura', 'super', 70, 'super', '["pastelkova"]'::jsonb, false, false),
                 ('triceratops', 'super', 70, 'super', '["mozaikova"]', false, false), ('stegosaurus', 'super', 70, 'super', '["podzimni"]', false, false),
                 ('brachiosaurus', 'super', 70, 'super', '["pralesni"]', false, false), ('archaeopteryx', 'super', 70, 'super', '["drahokamova"]', false, false),
@@ -12629,6 +12631,8 @@ language sql immutable set search_path = public as $$
             "veku": {"tier": "super", "sp": "garuda", "alt": "aruna", "legend": true}, "uhlove": {"tier": "super", "sp": "cikavac", "legend": true},
             "hlubinne": {"tier": "super", "sp": "lochneska", "legend": true}, "opalove": {"tier": "super", "sp": "jednorozec", "legend": true},
             "slunecni": {"tier": "super", "sp": "yatagarasu", "legend": true},
+            "bismutove": {"tier": "super", "sp": "hydra", "legend": true},
+            "rozetove": {"tier": "super", "sp": "bazilisek", "legend": true},
             "vazci": {"tier": "super", "sp": "vazka"}, "svetelkujici": {"tier": "super", "sp": "svetluska"},
             "kokon": {"tier": "super", "sp": "tarantule"}, "dubove": {"tier": "super", "sp": "rohac"},
             "sneci": {"tier": "super", "sp": "snek"}, "rumenicove": {"tier": "super", "sp": "rumenice"},
@@ -15940,7 +15944,7 @@ language sql immutable set search_path = public as $$
         ('strasna', 'prales'), ('dvoubarva', 'prales'), ('barvirska', 'prales'), ('trojbarva', 'prales'), ('rohatka', 'prales'),
         ('uzovka', 'zidka'), ('varan', 'haj'), ('jezura', 'haj'),
         ('garuda', 'usvit'), ('aruna', 'usvit'), ('cikavac', 'vcelin'),
-        ('lochneska', 'jezero'), ('jednorozec', 'paseka'), ('yatagarasu', 'svatyne'),
+        ('lochneska', 'jezero'), ('jednorozec', 'paseka'), ('yatagarasu', 'svatyne'), ('hydra', 'bazina'), ('bazilisek', 'hrad'),
         ('triceratops', 'pravek'), ('stegosaurus', 'pravek'), ('brachiosaurus', 'pravek'), ('archaeopteryx', 'pravek'),
         ('koi', 'tun'), ('krevetka', 'tun')
     ) as d (sp, domov) where d.sp = p_sp
@@ -15949,7 +15953,7 @@ revoke all on function public.nest_domov_of(text) from public, anon, authenticat
 create or replace function public.nest_domov_ids() returns text[]
 language sql immutable set search_path = public as $$
     select array['pravek', 'jezirko', 'prales', 'zidka', 'dvorek', 'louka', 'dilna', 'hrad', 'ohen', 'sopka', 'sluj', 'stit', 'horska', 'oaza',
-        'savana', 'potok', 'laguna', 'kra', 'utes', 'nebesa', 'lotos', 'nora', 'kmen', 'haj', 'usvit', 'vcelin', 'jezero', 'paseka', 'svatyne', 'tun', 'tundra', 'zeland', 'koruna']::text[]
+        'savana', 'potok', 'laguna', 'kra', 'utes', 'nebesa', 'lotos', 'nora', 'kmen', 'haj', 'usvit', 'vcelin', 'jezero', 'paseka', 'svatyne', 'tun', 'tundra', 'zeland', 'koruna', 'bazina']::text[]
 $$;
 revoke all on function public.nest_domov_ids() from public, anon, authenticated;
 
@@ -19121,7 +19125,9 @@ revoke all on function public.conquest_round_fast(public.conquest_games), public
 -- 128: dudek chocholatý (ptáci z ČR) v katalogu Hnízda (nest_admin_catalog: species i real), viz docs/sovicka/174-dudek-chocholaty.md.
 -- 129: v rychlých hrách Dobývání (kolo po 5 nebo 10 minutách) začne další kolo samo, jakmile všichni dohrají své tahy, a odpočet do dalšího
 --     kola je 5 s místo 10 s, viz blok 129 a docs/sovicka/167-dobyvani-revize.md.
+-- 130: legendární Hydra (domov Bažina u platanu) a bájný bazilišek (Hradní zřícenina) v katalogu Hnízda (nest_admin_catalog, nest_domov_of,
+--     nest_domov_ids), viz docs/sovicka/175-hydra-bazilisek.md.
 create or replace function public.schema_version() returns integer
-language sql immutable as $$ select 129 $$;
+language sql immutable as $$ select 130 $$;
 revoke all on function public.schema_version() from public, anon;
 grant execute on function public.schema_version() to authenticated;

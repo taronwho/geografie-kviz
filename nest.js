@@ -293,7 +293,10 @@
         // Dva tvorové pod vodu (28. 12. 2026, oddíl 150): ryba (fish, skupina jako plaz či bezobratlý) a super vzácná sladkovodní krevetka.
         // water = dýchá pod vodou, texty péče a nemocí podle toho (nest-skupiny.js). Bydlí spolu v podvodní zahradě.
         koi: { paint: true, name: 'Kapr koi', short: 'Kapr koi', tier: 'vzacne', fish: true, water: true, g: 'm', wings: false, fact: 'Pestrobarevný kapr, kterého vyšlechtili v Japonsku. Říká se mu tam nišikigoi, brokátový kapr. Dožívá se desítek let, pozná, kdo ho krmí, a naučí se brát jídlo z ruky.' },
-        krevetka: { name: 'Krevetka sladkovodní', short: 'Krevetka', say: 'krevetka', tier: 'super', bug: true, water: true, g: 'f', wings: false, fact: 'Drobná krevetka z potoků a jezírek východní Asie, měří 3 až 4 centimetry. Samička nosí vajíčka pod zadečkem a ovívá je nožkami. Vylíhnou se z nich rovnou hotové malé krevetky.' }
+        krevetka: { name: 'Krevetka sladkovodní', short: 'Krevetka', say: 'krevetka', tier: 'super', bug: true, water: true, g: 'f', wings: false, fact: 'Drobná krevetka z potoků a jezírek východní Asie, měří 3 až 4 centimetry. Samička nosí vajíčka pod zadečkem a ovívá je nožkami. Vylíhnou se z nich rovnou hotové malé krevetky.' },
+        // Hydra a bazilišek (29. 12. 2026, schéma 130, docs/sovicka/175-hydra-bazilisek.md): Hydra bydlí v bažině, bájný bazilišek na zřícenině
+        hydra: { name: 'Hydra', short: 'Hydra', say: 'hydra', tier: 'super', kind: 'pohadka', g: 'f', wings: false, fact: 'Mnohohlavý vodní had z řeckých bájí, který žil v bažinách u Lerny. Kolik měl hlav, vypráví každý jinak: nejčastěji devět, někde i padesát nebo sto. Ve skutečnosti nikdy nežil.' },
+        bazilisek: { name: 'Bazilišek', short: 'Bazilišek', say: 'bazilišek', tier: 'super', kind: 'pohadka', g: 'm', wings: false, fact: 'Král hadů ze středověkých knih o zvířatech. Jeho jméno znamená v řečtině „malý král“ a na hlavě nosí něco jako korunku. Lidé věřili, že jeho pohled je smrtící a že se bojí lasičky. Ve skutečnosti nikdy nežil.' }
     };
     const SPECIES_IDS = Object.keys(SPECIES);
     // Sovy = druhy bez super vzácnosti (bezne, vzacne); od 1. 12. 2026 mají barevné formy (docs/SOVICKA.md oddíl 27, OWL_FORMS)
@@ -582,6 +585,9 @@
         bodlinkove: { sp: 'jezura', tone: 'kremova', name: 'Bodlinkové vejce', hint: 'Tmavé leštěné dřevo s řadami bodlinek a jantarovou cestou.', fx: '#f0a030' },
         // Sluneční vejce (legendární Yatagarasu, 27. 12. 2026): tmavý obsidián se zlatým slunečním znamením
         slunecni: { sp: 'yatagarasu', tone: 'zlata', name: 'Sluneční vejce', hint: 'Tmavý obsidián se zlatými švy a zářícím slunečním znakem.', fx: '#e6b234', legend: true },
+        // Hydra a bazilišek (29. 12. 2026, oddíl 175): vejce nic neprozradí, ani hlavy, ani korunu
+        bismutove: { sp: 'hydra', tone: 'fialova', name: 'Bismutové vejce', hint: 'Duhově lesklé schůdky bismutu stočené do čtverců.', fx: '#7a4fd0', legend: true },
+        rozetove: { sp: 'bazilisek', tone: 'modra', name: 'Rozetové vejce', hint: 'Barevná skla složená do rozety z okna katedrály.', fx: '#e0a83a', legend: true },
         // Pět vajec z leštěných kamenů (28. 12. 2026, oddíl 150): hladký ovál, zlatá výzdoba uvnitř obrysu, nic nenapoví pravěk ani vodu
         achatove: { sp: 'triceratops', tone: 'ruzova', name: 'Achátové vejce', hint: 'Leštěný achát s proužky v barvách západu slunce.', fx: '#e8835a' },
         malachitove: { sp: 'stegosaurus', tone: 'zelena', name: 'Malachitové vejce', hint: 'Zelené kruhy malachitu protkané zlatem.', fx: '#2f9e6b' },
@@ -699,6 +705,9 @@
         pastelkova: { name: 'Pastelková', loc: 'pastelkové', tier: 'vzor', only: ['jezura'], hex: '#e8743b' },
         // Yatagarasu se zlatými švy japonského kintsugi a zářícím sluncem na hrudi (27. 12. 2026, docs/obrazky/125-konik-mlok-yatagarasu-zaby.md)
         kintsugi: { name: 'Zlatý kintsugi', loc: 'zlatého kintsugi', tier: 'vzor', only: ['yatagarasu'], hex: '#c89b2d', noun: true },
+        // Hydra jako červenofigurová váza s meandrem, bazilišek jako iniciála ve středověkém rukopisu (29. 12. 2026, oddíl 175)
+        anticka: { name: 'Antická váza', loc: 'antické vázy', tier: 'vzor', only: ['hydra'], hex: '#c4622d', noun: true },
+        iluminovana: { name: 'Iluminovaná', loc: 'iluminované', tier: 'vzor', only: ['bazilisek'], hex: '#1f4aa0' },
         // Pravěcí tvorové (28. 12. 2026, oddíl 150): triceratops jako mozaika z barevných kamínků, stegosaurus s deskami z podzimního
         // listí, brachiosaurus porostlý mechem a kapradím jako kus pralesa, archaeopteryx s peřím z broušených drahokamů
         mozaikova: { name: 'Mozaiková', loc: 'mozaikové', tier: 'vzor', only: ['triceratops'], hex: '#2f8fae' },
@@ -2505,6 +2514,8 @@
         trojbarva: ['Tví-tví!', 'Píp-píp!', 'Hop!', 'Do rosy!'],
         rohatka: ['Kvák-brum!', 'V listí!', 'Hops!', 'Pst!'],
         yatagarasu: ['Krók-kó!', 'Ke slunci!', 'Tři kroky!', 'Zlatý let!'],
+        hydra: ['Sss-sss-sss!', 'Žbluňk!', 'Která hlava?', 'Víc hlav víc ví!'],
+        bazilisek: ['Sss!', 'Cink!', 'Korunku vzhůru!', 'Na hradby!'],
         // Pravěcí tvorové a tvorové pod vodou (oddíl 150)
         triceratops: ['Dup-dup!', 'Frrk!', 'Mám tři rohy!', 'Jé, kapradí!'],
         stegosaurus: ['Dup!', 'Švih ocasem!', 'Chroup-chroup!', 'Na sluníčko!'],
@@ -3788,6 +3799,8 @@
         trojbarva: { hlad: 'brouci', nalada: 'zvonecek', fact: 'Pralesnička trojbarvá žije u horských potoků v Ekvádoru. V kůži má látku epibatidin, kterou vědci zkoumali jako vzor pro nové léky proti bolesti.' },
         rohatka: { hlad: 'zizalky', nalada: 'siska', fact: 'Rohatka Boieova nehybně číhá zahrabaná ve spadaném listí a prudkým výpadem chytá velké brouky, pavouky i žížaly.' },
         yatagarasu: { hlad: 'datle', nalada: 'zrcatko', fact: 'V japonských pověstech provedl třínohý krkavec Yatagarasu prvního císaře Džimmu horskými průsmyky jako nebeský posel slunce.' },
+        hydra: { hlad: 'rybicka', nalada: 'bubliny', fact: 'Souhvězdí Hydry je největší ze všech 88 na obloze. U nás je nejlépe vidět na jaře.' },
+        bazilisek: { hlad: 'mysi-susenka', nalada: 'zrcatko', fact: 'Podle starých knih se bazilišek bál jen lasičky a kohoutího zakokrhání.' },
         triceratops: { hlad: 'mrkev', nalada: 'micek-z-peri', fact: 'Triceratops měl v čelistech stovky zubů srovnaných do řad. Když se jeden obrousil, nahradil ho nový.' },
         stegosaurus: { hlad: 'pampeliska', nalada: 'klubicko', fact: 'Stegosaurus spásal nízké rostliny. Trhal je bezzubým zobákem, drobné zuby měl až vzadu v tlamě.' },
         brachiosaurus: { hlad: 'koprivy', nalada: 'siska', fact: 'Brachiosaurus neuměl žvýkat. Listí polykal vcelku a rozložily ho až bakterie ve střevech.' },
@@ -4344,6 +4357,8 @@
         trojbarva: { name: 'Hbitý skokan', text: 'Od horského potoka přinese misku s brouky a 2 peříčka.', brings: 'misku s brouky a 2 peříčka', gift: { f: 2, i: { brouci: 1 } } },
         rohatka: { name: 'Královna listí', text: 'Pod spadanými listy najde žížalky a 2 peříčka.', brings: 'žížalky a 2 peříčka', gift: { f: 2, i: { zizalky: 1 } } },
         yatagarasu: { name: 'Posel slunce', text: 'Ze sluneční svatyně přinese sladké datle a 3 peříčka.', brings: 'datle a 3 peříčka', gift: { f: 3, i: { datle: 1 } } },
+        hydra: { name: 'Víc hlav víc ví', text: 'Z bažiny přinese rybičku a 3 peříčka.', brings: 'rybičku a 3 peříčka', gift: { f: 3, i: { rybicka: 1 } } },
+        bazilisek: { name: 'Korunovaný strážce', text: 'Z hradeb přinese myší sušenku a 3 peříčka.', brings: 'myší sušenku a 3 peříčka', gift: { f: 3, i: { 'mysi-susenka': 1 } } },
         triceratops: { name: 'Tři rohy', text: 'Rohem setřese z keře maliny a 3 peříčka.', brings: 'maliny a 3 peříčka', gift: { f: 3, i: { maliny: 1 } } },
         stegosaurus: { name: 'Desky na slunci', text: 'Když se vyhřívá na mýtině, najde pampelišku a 3 peříčka.', brings: 'pampelišku a 3 peříčka', gift: { f: 3, i: { pampeliska: 1 } } },
         brachiosaurus: { name: 'Dlouhý krk', text: 'Z koruny vysokého stromu sundá šišku a 3 peříčka.', brings: 'šišku a 3 peříčka', gift: { f: 3, i: { siska: 1 } } },
@@ -4514,7 +4529,7 @@
         havran: 'HAV', krkavec: 'KRK', kareta: 'KAR', chobotnice: 'CHO',
         triceratops: 'TRI', stegosaurus: 'STG', brachiosaurus: 'BCH', archaeopteryx: 'ARC', koi: 'KOI', krevetka: 'KRV',
         alkoun: 'ALK', drozd: 'DRZ', cetie: 'CET', emu: 'EMU', tinama: 'TIN', sokol: 'SOK', kulik: 'KLK', vlhovec: 'VLH', dudek: 'DUD',
-        konik: 'KON', mlok: 'MLK', strasna: 'PRS', dvoubarva: 'DVO', barvirska: 'BAR', trojbarva: 'TRO', rohatka: 'RHT', yatagarasu: 'YAT'
+        konik: 'KON', mlok: 'MLK', strasna: 'PRS', dvoubarva: 'DVO', barvirska: 'BAR', trojbarva: 'TRO', rohatka: 'RHT', yatagarasu: 'YAT', hydra: 'HYD', bazilisek: 'BAZ'
     };
     const serialOf = (seed, id, c) => {
         let h = hash(`${seed}|${id}|cislo`);

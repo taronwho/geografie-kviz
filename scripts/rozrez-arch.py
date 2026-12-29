@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Rozřezání archu s novými předměty na ikonky (docs/obrazky/127-nove-predmety.md). Bez generování.
 
-Použití: python3 scripts/rozrez-arch.py <číslo archu 1 až 15> <arch.png|jpg|webp> [--jen=losos,houby] [--zkouska=složka] [--nahled=cesta.png]
+Použití: python3 scripts/rozrez-arch.py <číslo archu 1 až 16> <arch.png|jpg|webp> [--jen=losos,houby] [--zkouska=složka] [--nahled=cesta.png]
   --jen=      jen některá políčka (názvy bez předpony)
   --zkouska=  nic se nezapíše do branding ani icons, výsledek jde do dané složky
   --nahled=   kontaktní arch hotových ikonek 2× na světlém a tmavém podkladu (povinná kontrola okem)
@@ -50,10 +50,12 @@ SHEETS = {
     13: [['ara', 'kolibrik', 'brylaty'], ['tinama', 'husa', 'postolka'], ['pav', 'sokol', 'kulik']],
     14: [['pelikan', 'papuchalk', 'alkoun'], ['strakapoud', 'brhlik', 'emu'], ['pustovka', 'pohladit', 'pomazlit']],
     # Hnízdo ve větvích (docs/obrazky/133-hnizdo-ve-vetvich.md): materiál a zážitek
-    15: [['proutky', 'koruna']]
+    15: [['proutky', 'koruna']],
+    # Bažina (docs/obrazky/135-hydra-bazilisek.md): zážitek
+    16: [['bazina']]
 }
 PREFIX = {n: 'zazitek' for n in range(9, 15)}  # jinak predmet
-PREFIX_OF = {(15, 'koruna'): 'zazitek'}  # jen jedno políčko archu
+PREFIX_OF = {(15, 'koruna'): 'zazitek', (16, 'bazina'): 'zazitek'}  # jen jedno políčko archu
 SOURCE = 1024      # strana zdroje v branding/hnizdo
 FILL = 0.84        # největší rozměr předmětu ve zdroji
 DARK = (45, 48, 52)  # pozadí pro arch s průhledností (jako u ostatních zdrojů)
