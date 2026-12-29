@@ -40,6 +40,32 @@
     };
     const namesOf = (group) => Object.keys(FILES).filter(name => name.startsWith(`${group}-`));
 
+    // --- Zvuky kvízů, výsledků a her (oddíl 170), skupina = část jména před pomlčkou: stahuje se, až když je potřeba (app.js pripravZvuky) ---
+    // tah = drobný zvuk k pohybu ruky (slabší, při opakování trochu jiná výška), vec = děj ve hře, sláva = výsledek nebo oslava
+    const tah = (tone = null, takes = 1) => ({ tone, gain: 0.6, rank: 2, takes, vary: true });
+    const vec = (tone = null, takes = 1) => ({ tone, gain: 0.7, rank: 3, takes });
+    const slava = (tone = null, takes = 1) => ({ tone, gain: 0.7, rank: 5, takes });
+    Object.assign(FILES, {
+        'otazky-napoveda': tah(), 'otazky-serie3': vec(), 'otazky-serie5': vec(),
+        'vysledky-uroven': slava('level'), 'vysledky-titul': slava('title'), 'vysledky-odznak': slava('badge'), 'vysledky-rekord': slava('record'), 'vysledky-medaile': slava('badge'),
+        'vysledky-truhla': slava('record'), 'vysledky-strepek': vec('shard'), 'vysledky-serie-dne': slava(), 'vysledky-ochrana': slava(),
+        'retez-clanek': vec(), 'retez-praskne': vec(), 'retez-hotovy': slava(), 'retez-zachrana': vec(),
+        'razeni-zvedni': tah(null, 2), 'razeni-poloz': tah(null, 2), 'razeni-spravne': slava('correct'),
+        'vahy-zavazi': tah('snap', 2), 'vahy-naklon': vec('stamp', 2), 'vahy-rovnovaha': vec('correct'),
+        'hadej-karta': vec('stamp', 2), 'hadej-ano': vec('correct'), 'hadej-ne': vec('correct'), 'hadej-uhodnuto': slava('correct'),
+        'mapa-spendlik': tah(), 'mapa-odkryti': vec(),
+        'skladacka-zvedni': tah(), 'skladacka-zapadne': tah('snap'), 'skladacka-hotovo': slava('puzzle'),
+        'tajemna-napoveda': vec(), 'tajemna-rozlusteni': slava('correct'),
+        'boss-prichod': slava('bossRoar', 2), 'boss-zasah': vec('bossHit', 2), 'boss-zasah-velky': vec('bossStage', 2), 'boss-smich': vec('bossLaugh', 2), 'boss-porazen': slava('bossDown', 2), 'boss-vyhra': slava('record', 2),
+        'dobyvani-utok': vec(), 'dobyvani-dobyto': vec(), 'dobyvani-ubraneno': vec(), 'dobyvani-zasah-hradu': vec(), 'dobyvani-pad-hradu': slava(), 'dobyvani-muj-tah': vec(), 'dobyvani-zacatek': slava(), 'dobyvani-konec': slava(),
+        'sazky-zlata-otazka': vec('gold'), 'sazky-vklad': vec(null, 2), 'sazky-vyhra': slava('coins', 2),
+        'turnaj-postup': slava(), 'turnaj-vyrazeni': slava(), 'turnaj-vitez': slava(),
+        'pulnoc-hodiny': slava(), 'pulnoc-ohnostroj': vec(),
+        'pas-razitko': vec('stamp', 2), 'pas-stranka': tah(null, 2), 'pas-letadlo': vec(null, 2),
+        'den-hra-hotova': slava(), 'den-vse-hotovo': slava(), 'den-oslava': slava(null, 2),
+        'pratele-vyzva': slava()
+    });
+
     // env: { fetch, random } (testy podstrčí vlastní)
     const create = (env = {}) => {
         const load = env.fetch || (typeof fetch === 'function' ? (url) => fetch(url) : null);
@@ -112,7 +138,10 @@
             playing.push({ source, gain, rank: file.rank, end: ctx.currentTime + ready[path].duration / rate });
             return true;
         };
-        return { has: (name) => name in FILES, toneOf: (name) => FILES[name].tone, prepare, unpack, play };
+        // Kdy (čas zvukového kontextu) skoro dozní zvuky, které teď hrají a nejsou jen drobnost: podle toho se řadí další (sound.js follow)
+        const TAIL = 0.4;
+        const freeAt = () => playing.filter(x => x.rank >= 3).reduce((max, x) => Math.max(max, x.end - x.source.buffer.duration * TAIL), 0);
+        return { has: (name) => name in FILES, toneOf: (name) => FILES[name].tone, freeAt, prepare, unpack, play };
     };
 
     return { FILES, MAX, FAR, pathsOf, namesOf, create };

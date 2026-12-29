@@ -156,7 +156,7 @@ patří na konec promptu „, close-mic“.
 | `hlas-kivi` | Kivi jižní | Kiwi bird, shrill rising whistle repeated twice |
 | `hlas-pav` | Páv korunkatý | Peacock, loud meow-like cry |
 | `hlas-kolibrik` | Kolibřík rubínový | Hummingbird, wing hum with tiny squeaky chirps |
-| `hlas-husa` | Husa velká | Greylag goose, two nasal honks |
+| `hlas-husa` | Husa landeská | Greylag goose, two nasal honks |
 | `hlas-labut` | Labuť velká | Mute swan, soft snorting grunt and hiss |
 | `hlas-pelikan` | Pelikán bílý | Pelican, low grunt with a beak clap |
 | `hlas-kakadu` | Kakadu žlutočečelatý | Cockatoo, short happy screech |

@@ -32,7 +32,7 @@ Dosavadní oblíbené věci (`FAVS`) se nemění nikomu. U 45 druhů, kde to sed
 
 ### Tržnice
 
-- Nahoře **nabídka dne**: jedno jídlo, jedna hračka a jedna věc do hnízda (koupání, spánek, výzdoba). `Nest.dayOffer(den)` je pro všechny hráče stejná, projde celou skupinu, než se začne opakovat, a nikdy nedá totéž dva dny po sobě. **Žádná sleva, žádný odpočet, cena je běžná** a hra to říká: „Koupíš je i kdykoli jindy.“ Sezónní věci, věci jen pro některé druhy a barevné kuličky v ní nejsou.
+- Nahoře **nabídka dne**: jedno jídlo, jedna hračka a jedna věc do hnízda (koupání, spánek, výzdoba). `Nest.dayOffer(den)` je pro všechny hráče stejná, projde celou skupinu, než se začne opakovat, a nikdy nedá totéž dva dny po sobě. Od 29. 12. 2026 jsou tyhle tři věci **asi o desetinu levnější** (přání uživatele: „jinak to není žádná nabídka“), zaokrouhleno dolů, takže vždy aspoň o 1 peříčko (6 → 5, 25 → 22). Stará cena je vedle přeškrtnutá, odpočet tam není. Sleva platí všude, kde se věc dá koupit (`Nest.priceOf`), a hned prodat se nevyplatí (hlídá test). Sezónní věci, věci jen pro některé druhy a barevné kuličky v ní nejsou.
 - Zboží v kategorii se posouvá (viz Posouvané seznamy), na místě zůstává nadpis, záložky, nabídka dne, kategorie i věta pod seznamem.
 - U jídla je vidět „Útok“ nebo „Výdrž“, u hračky schopnost. Bez čísel a bez znaménka plus.
 

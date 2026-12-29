@@ -278,8 +278,8 @@ test('řádek Řazení dne na záložce Dnes: nehrané, rozehrané a seřazené 
     // Krátký název do řádku: bez závorky, dlouhé zkrácené, nejvýš 29 znaků; v popisku pro čtečku celý
     for (const id of Sorting.DAILY_SPECS) assert.ok(Sorting.rowText(Sorting.SPEC_BY_ID.get(id)).length <= 29, id);
     assert.equal(Sorting.rowText(Sorting.SPEC_BY_ID.get('geologie-nerosty-tvrdost')), 'Nerosty podle tvrdosti');
-    assert.equal(view.short, '6 karet', 'krátký stav pro polovinu řádku Miniher dne');
-    assert.match(view.label, new RegExp(`Řazení dne: seřaď 6 karet – ${label}\\. Stejné pro všechny, bez časovače\\. Hrát`));
+    assert.equal(view.short, '6 knih', 'krátký stav pro polovinu řádku Miniher dne');
+    assert.match(view.label, new RegExp(`Řazení dne: seřaď 6 knih – ${label}\\. Stejné pro všechny, bez časovače\\. Hrát`));
     // Rozehrané dnes: kolik karet už sedí; včerejší rozehrané se nepočítá
     const play = { day, order: [1, 0, 2, 3, 4, 5], locked: [false, false, true, true, false, false], attempts: 1, checks: [2] };
     view = Sorting.homeView(Sorting.parse({ play }), day);

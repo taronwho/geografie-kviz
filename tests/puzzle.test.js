@@ -221,9 +221,9 @@ test('fakt po složení: krátce a česky', () => {
 
 test('zvuky a vibrace Skládačky existují, obrazovky nemají inline styly ani skripty a dílky jdou táhnout bez posouvání stránky', () => {
     const source = fs.readFileSync(path.join(ROOT, 'puzzle.js'), 'utf8');
-    const played = [...source.matchAll(/sound\.play\((?:done \? )?'([a-zA-Z]+)'(?: : '([a-zA-Z]+)')?\)/g)].flatMap(match => [match[1], match[2]]).filter(Boolean);
-    assert.ok(played.includes('snap') && played.includes('puzzle'));
-    for (const name of played) assert.ok(Sound.SOUNDS[name], `zvuk ${name}`);
+    const played = [...source.matchAll(/sound\.play\((?:done \? )?'([a-zA-Z-]+)'(?: : '([a-zA-Z-]+)')?\)/g)].flatMap(match => [match[1], match[2]]).filter(Boolean);
+    for (const name of ['skladacka-zvedni', 'skladacka-zapadne', 'skladacka-hotovo']) assert.ok(played.includes(name), name);
+    for (const name of played) assert.ok(Sound.SOUNDS[name] || require('../zvuky.js').FILES[name], `zvuk ${name}`);
     for (const name of ['snap', 'puzzle']) assert.ok(name in Sound.VIBRATIONS, `vibrace ${name}`);
     assert.doesNotMatch(source, /style="/, 'bez inline stylů (CSP)');
     assert.doesNotMatch(source, /<script|on(click|load)=/i);
