@@ -578,7 +578,8 @@ test('sdílení textem a obrázkem, dlaždice na úvodu', () => {
     attempt = Chain.giveUp(Chain.answer(attempt, 'x4a').attempt);
     assert.equal(Chain.shareText({ appName: 'Mudrlant', day: '2026-11-12', attempt, url: 'https://x.test/' }), 'Mudrlant · Řetězovka 12. 11. 🔗🔗🔗🔗💥 · 10 bodů · https://x.test/');
     const card = Chain.cardInput({ day: '2026-11-12', attempt, rank: { rank: 3, players: 41 }, robe: 'zelena', url: 'u', appName: 'Mudrlant' });
-    assert.deepEqual([card.kicker, card.headline, card.detail, card.note, card.pose], ['Řetězovka dne', '10 bodů', '4/7 článků', '3. místo z 41', 'radost']);
+    assert.deepEqual([[7, true], [6], [5], [4], [2], [1], [0]].map(([links, full = false]) => Chain.poseFor({ links, full })), ['vitez', 'radost', 'radost', 'prohra', 'prohra', 'smutek', 'smutek'], 'sova odpovídá délce řetězu');
+    assert.deepEqual([card.kicker, card.headline, card.detail, card.note, card.pose], ['Řetězovka dne', '10 bodů', '4/7 článků', '3. místo z 41', 'prohra']);
     assert.deepEqual(card.grid, [true, true, true, true, false, null, null]);
     // Na obrázku je místo čtverců nakreslený řetěz
     assert.deepEqual(card.links, ['done', 'done', 'done', 'done', 'broken', 'todo', 'todo']);

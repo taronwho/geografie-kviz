@@ -543,6 +543,19 @@
                     window.addEventListener('resize', onResize);
                     resizeOff = () => { window.removeEventListener('resize', onResize); resizeOff = null; };
                 }
+                // Pořadí dne a peříčka se do výsledku doplní až po chvíli a scéně uberou místo: přepočítá se, ať přes ni panel výsledku nepřečnívá
+                if (view === 'done' && typeof ResizeObserver === 'function') {
+                    const stage = wrap.querySelector('[data-vahy-stage]');
+                    const size = () => `${stage.clientWidth}x${stage.clientHeight}`;
+                    let last = size();
+                    const watch = new ResizeObserver(() => {
+                        if (!stage.isConnected) { watch.disconnect(); return; }
+                        if (size() === last) return;
+                        layout();
+                        last = size();
+                    });
+                    watch.observe(stage);
+                }
             }
             if (focus) { const el = wrap.querySelector(focus); if (el) el.focus({ preventScroll: true }); }
             if (view === 'done') {
