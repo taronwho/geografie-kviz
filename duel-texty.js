@@ -298,7 +298,7 @@
         },
         o2: {
             name: 'Posílený útok i výdrž', art: 'stat-utok', s: 'Útok i výdrž o 1 vyšší, a když {ho} zahraješ po správné odpovědi, tvůj hrdina dostane 1 výdrž.',
-            d: `Útok i výdrž o 1 vyšší, a ${WHEN}, [tvůj hrdina|jeho hrdina] dostane 1 výdrž.`,
+            d: 'Útok i výdrž o 1 vyšší, a když {ho} [zahraješ|soupeř zahraje] po správné odpovědi, [tvůj hrdina|jeho hrdina] dostane 1 výdrž.',
             on: `Útok i výdrž o 1 vyšší. [Tvůj hrdina|Hrdina soupeře] dostal 1 výdrž, protože ${WHY.on}.`, off: `Útok i výdrž o 1 vyšší. [Tvůj hrdina|Hrdina soupeře] výdrž nedostal, protože ${WHY.off}.`
         },
         // Hra rozehraná před 29. 12. 2026

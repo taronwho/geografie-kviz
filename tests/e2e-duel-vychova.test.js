@@ -19,8 +19,8 @@ const own = (id, vy, sk) => ({ id, own: true, st: 1, vy, sk });
 // Sedm karet s nejdelším detailem (každý druh jednou) a mezi nimi druh se čtyřmi symboly
 const longest = () => {
     const size = (card) => Texty.blocks(card).flatMap(b => [b.title, ...b.rows.flatMap(x => [x.title, x.text])]).join(' ').length;
-    const best = K.SPECIES_IDS.map(id => Object.keys(K.RULES.SKILLS).map(sk => own(id, 'h', sk)).sort((a, b) => size(b) - size(a))[0]).sort((a, b) => size(b) - size(a));
-    return [...best.filter(c => c.id !== 'zelvicka').slice(0, 6), own('zelvicka', 'h', 'p')];
+    const best = K.SPECIES_IDS.map(id => Object.keys(K.RULES.SKILLS).map(sk => own(id, 'o2', sk)).sort((a, b) => size(b) - size(a))[0]).sort((a, b) => size(b) - size(a));
+    return [...best.filter(c => c.id !== 'zelvicka').slice(0, 6), own('zelvicka', 'h2', 'p')];
 };
 const withHand = (cards, mine, foes) => (st0) => {
     let s = P.toMain(st0);
@@ -85,7 +85,7 @@ test('Výchova v duelu: symbol v ruce, panel a detail nejdelších karet se vejd
             assert.equal(await tab.getAttribute('.du-detail', 'data-duel-detail'), id);
             const text = (await tab.textContent('.du-detail')).replace(/\s+/g, ' ');
             assert.match(text, /Výchova z Hnízda/);
-            assert.match(text, /Posílená výdrž/);
+            assert.match(text, /Posílen(ý útok i|á) výdrž/);
             const cut = await tab.$eval('.du-box', el => { const b = el.getBoundingClientRect(); const blocks = el.querySelector('.du-detail'); return { out: b.top < 0 || b.bottom > innerHeight || b.left < 0 || b.right > innerWidth, scroll: Math.max(el.scrollHeight - el.clientHeight, blocks.scrollHeight - blocks.clientHeight) }; });
             assert.deepEqual([cut.out, cut.scroll <= 1], [false, true], `${label} ${id}: detail se vejde (${JSON.stringify(cut)})`);
             await P.assertFits(tab, `${label} ${id}: detail`);
@@ -105,7 +105,7 @@ test('Výchova v duelu: zahraný tvor ukáže bonus i schopnost a záznam řekne
     t.after(() => browser.close());
     for (const [width, height, colorScheme] of [[360, 640, 'dark'], [390, 780, 'light']]) {
         const label = `${width}×${height}`;
-        const save = P.gameSave(P.nestOf(), { foe: 'usacek', change: withHand([own('labut', 'h', 'l'), own('husa', 'a', 'r'), own('sycek', 'a', 'b')], ['pustik'], ['cap', 'vrabec']) });
+        const save = P.gameSave(P.nestOf(), { foe: 'usacek', change: withHand([own('labut', 'h2', 'l'), own('husa', 'a2', 'r'), own('sycek', 'a2', 'b')], ['pustik'], ['cap', 'vrabec']) });
         const { context, tab, problems } = await P.open(browser, { viewport: { width, height }, colorScheme, save, scale: SHOTS ? 2 : 1, tempo: 0.6 });
         await P.openDuel(tab);
         await ready(tab);

@@ -512,7 +512,7 @@ test('detail karty vysvětlí posílení i schopnost, na poli řekne, jak to dop
     const seen = (extra, foe) => rows(on(extra), foe).map(x => [x.text, Boolean(x.off)]);
     assert.deepEqual(seen({ vy: 'h2', vd: 1 }), [['Výdrž o 4 vyšší, protože tvoje odpověď byla správná.', false]]);
     assert.deepEqual([seen({ vy: 'o2', vd: 1 }), seen({ vy: 'o2', vd: 0 }, true)].map(x => x[0][0]), ['Útok i výdrž o 1 vyšší. Tvůj hrdina dostal 1 výdrž, protože tvoje odpověď byla správná.', 'Útok i výdrž o 1 vyšší. Hrdina soupeře výdrž nedostal, protože soupeř odpověděl špatně.']);
-    assert.equal(rows(raised('palena', { vy: 'o2' }), true)[0].text, 'Útok i výdrž o 1 vyšší, a když ji soupeř zahraje v tahu se správnou odpovědí, jeho hrdina dostane 1 výdrž.');
+    assert.equal(rows(raised('palena', { vy: 'o2' }), true)[0].text, 'Útok i výdrž o 1 vyšší, a když ji soupeř zahraje po správné odpovědi, jeho hrdina dostane 1 výdrž.');
     assert.deepEqual(seen({ vy: 'h2', sk: 'p', vd: 0 }, true), [['Výdrž o 2 vyšší. O další 2 ne, protože soupeř odpověděl špatně.', false], ['Tentokrát ne, protože soupeř odpověděl špatně.', true]]);
     assert.equal(seen({ sk: 'r', vd: 1, rt: true })[0][1], false, 'v tahu, kdy přišel, Rychlost ještě platí');
     assert.equal(seen({ sk: 'r', vd: 1 })[0][1], true);
