@@ -38,6 +38,9 @@
         splouch: [0.75, 0.8, 'kareta koi ptakopysk'],
         syceni: [0.46, 1.9, 'uzovka varan']
     };
+    // Druh bez vlastní nahrávky půjčuje hlas jiného druhu (není to jeho skutečný hlas a nikde se tak neuvádí): dudek volá hluboké měkké
+    // „hup hup hup“, nejblíž mu je krátké houkání puštíka bělavého
+    const PUJCENE = { dudek: 'belavy' };
     // Zvuky dějů: tone = tón ze sound.js, než se soubor stáhne (null = ticho), gain, rank a takes jako v zvuky.js, s = délka,
     // kanal = zvuky, které se navzájem nehromadí (tentýž zazní znovu, až dozní)
     const DEJE = {
@@ -80,7 +83,8 @@
     // Podoba tvora (druh nebo druh~barva) → jméno jeho zvuku
     const nameOf = (look) => {
         const sp = String(look || '').split('~')[0];
-        return HLASY[sp] ? `hlas-${sp}` : SKUPINA[sp] ? `pohyb-${SKUPINA[sp]}` : '';
+        const own = PUJCENE[sp] || sp;
+        return HLASY[own] ? `hlas-${own}` : SKUPINA[sp] ? `pohyb-${SKUPINA[sp]}` : '';
     };
     // Co se stáhne s otevřením Hnízda (vejce až s vejcem na obrazovce)
     const ZAKLAD = ['hnizdo', 'pirka', 'karta', 'balicek', 'burza', 'darek'];
@@ -140,5 +144,5 @@
         return { play, prepare, prepareVoice, voice, touch, care, pet, move, hatch, scene };
     };
 
-    return { HLASY, POHYB, DEJE, VSE, FILES, ZAKLAD, PECE, NELETI, nameOf, create };
+    return { HLASY, POHYB, PUJCENE, DEJE, VSE, FILES, ZAKLAD, PECE, NELETI, nameOf, create };
 });
