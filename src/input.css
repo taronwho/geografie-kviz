@@ -1295,6 +1295,8 @@ body:has(#conquest-game) #app-header, body:has([data-cq-lobby-detail]) #app-head
 .cq-form { background-color: #fbf3e0; background-image: linear-gradient(rgb(255 252 244 / 0.45), rgb(255 252 244 / 0.45)), url(icons/textury/textura-pergamen-svetly.webp); background-size: auto, 320px; box-shadow: inset 0 0 0 1px rgb(164 123 69 / 0.55), inset 0 0 0 3px rgb(255 250 238 / 0.55), 0 3px 10px -5px rgb(60 40 20 / 0.45); }
 .cq-form-label { font-family: Georgia, 'Times New Roman', serif; font-variant: small-caps; font-weight: 700; font-size: 12.5px; line-height: 1; letter-spacing: 0.08em; color: #7a4a1e; }
 .cq-form-link { font-family: system-ui, sans-serif; font-variant: normal; font-size: 11.5px; font-weight: 900; color: #8f1d2c; min-height: 1.25rem; }
+/* Mezi nízkým displejem (short) a 800 px: o kousek menší mezery, ať se vejde i řádek o odměně */
+@media (max-height: 800px) { form.cq-form { gap: 0.25rem; } }
 .cq-form-rule { height: 1px; background: linear-gradient(90deg, transparent, rgb(164 123 69 / 0.55), transparent); }
 .cq-opt, .cq-opt-box { background: rgb(255 252 244 / 0.78); box-shadow: inset 0 0 0 1px rgb(164 123 69 / 0.45), 0 1px 0 rgb(164 123 69 / 0.35); color: #4a2c12; }
 .cq-opt { transition: transform 80ms ease; }
@@ -7212,9 +7214,10 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .du-secret { display: flex; width: 30px; height: 34px; align-items: center; justify-content: center; }
 .du-secret img { height: 32px; width: auto; filter: drop-shadow(0 0 4px rgb(190 140 255 / 0.9)); }
 .du-secret-open img { filter: saturate(0.4) opacity(0.75); }
-.du-top { padding-right: 58px; }
+.du-top { padding-right: 106px; }
 /* Křížek je nad listem s otázkou, ať jde odejít kdykoli, a pod oknem s kartou */
 .du-round { position: absolute; z-index: 35; right: 8px; top: calc(max(4px, env(safe-area-inset-top)) + var(--du-h) * 0.059 - 21px); display: flex; width: 42px; height: 42px; flex: none; align-items: center; justify-content: center; border-radius: 13px; background: rgb(28 18 10 / 0.72); box-shadow: inset 0 0 0 1px rgb(253 242 216 / 0.25); }
+.du-round.du-zvuk { right: 56px; }
 .du-round svg { width: 19px; height: 19px; }
 .du-row { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 5px; height: calc(var(--dk-w) * 1.4 + 6px); padding: 0 6px; border-radius: 18px; }
 .du-c { position: relative; flex: none; width: var(--dk-w); height: calc(var(--dk-w) * 1.4); border-radius: calc(var(--dk-w) * 0.095); }
