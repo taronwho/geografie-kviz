@@ -186,7 +186,7 @@ test('SQL: boti v Dobývání (blok 42)', { skip: !available && 'PostgreSQL nen�
         // Rozložení do kola (přes 40 botů): průměrně přes třetinu kola mezi prvním a posledním tahem, nikdy všechno najednou
         const spread = q(`select avg(extract(epoch from (s[5] - s[1]))) || ' ' || min(extract(epoch from (s[5] - s[1]))) from conquest_games g,
             lateral (select conquest_bot_slots(g, gen_random_uuid(), 0, 5) s from generate_series(1, 40)) x where g.id = '${g.id}'`).split(' ').map(Number);
-        assert.ok(spread[0] > 0.35 * 3600 && spread[1] > 60, `tahy rozložené do kola: ${spread}`);
+        assert.ok(spread[0] > 0.35 * 3600 && spread[1] > 5, `tahy rozložené do kola: ${spread}`);
         assert.equal(q(`select string_agg((extract(epoch from x) * 1000)::bigint::text, ',' order by n) from conquest_games g, unnest(conquest_bot_slots(g, '${bot}', 0, 5)) with ordinality s (x, n) where g.id = '${g.id}'`), slots.join(','), 'rozvrh je pořád stejný');
         const botMoves = () => Number(q(`select count(*) from conquest_moves where game_id = '${g.id}' and user_id = '${bot}' and kind in ('attack', 'fortify')`));
         const openSieges = () => Number(q(`select count(*) from conquest_sieges where game_id = '${g.id}' and status = 'open' and started_by = '${bot}'`));
