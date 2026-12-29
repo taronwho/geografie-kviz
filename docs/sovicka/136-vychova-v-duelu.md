@@ -168,6 +168,8 @@ Zkoušené a zamítnuté (menší počty her, 3 000 až 30 000):
 
 Poslední řádek je nejkratší pravidlo a nezávisí na odpovědích, výdrž by ale dostala tři body místo dvou.
 
+Závěrečné měření hotovým kódem (`N=20000 node scripts/duel-sim.js vychova`): útok 48,7, výdrž 51,3, obojí 51,7 %, Rychlost 50,3, Lov 48,4, Uspávání 51,8, Pomoc 49,7, Ochrana 49,8, Léčení 49 %. Náhodná výchova porazí půjčené karty v 97,4 % her (dřív 92,4 %).
+
 - **Podle odpovědí:** s 50 % správných vychází útok 51,8, výdrž 46,9 a obojí 52,3 %, s 85 % správných 46,3, 53,8 a 51,6 %. Stejně to měl i jeden bod (útok 50,2 a 46,4, výdrž 49,7 a 53,8 %).
 - **Podle druhů** (150 000 her, asi 10 800 na políčko): s útokem o 2 je nejvýš sýkora (54,4 %), žádný druh nepřesáhl 55 %. Legendární druhy mají 48,3 % s útokem, 49,7 % s výdrží a 49,5 % s obojím. S výdrží vychází nejvýš jedovatí tvorové, dvoubarva a ptakopysk 57,1 % (dřív 54,9 a 55,8), strašná 55,6 %. Nejníž je salamandra (45,9 %).
 - **Hra:** začínající vyhraje 50,4 % (dřív 50,6), hra má 7,5 tahu jako dřív, únava rozhodne 3,3 % her (dřív 2,5).
@@ -180,4 +182,4 @@ Poslední řádek je nejkratší pravidlo a nezávisí na odpovědích, výdrž 
 | 5 dospělých proti půjčeným kartám | 75,2 % | 83,7 % |
 | 12 dospělých proti půjčeným kartám | 92,3 % | 97,5 % |
 
-- **Roboti** (průměr přes devět soupeřů při 60 % správných, 1 200 her na políčko): hráč s dobrými tvory vyhraje 65,2 % (dřív 65,2), průměrný 68,8 % (dřív 69,5). Bez `bodyHint` v doporučeném balíčku a u robota měl hráč s dobrými tvory 60,3 %, proto tam vnitřní údaj zůstal. Robot dává schopnost jen tvorovi s posílením, jak to je i u hráče.
+- **Roboti** (průměr přes devět soupeřů hotovým kódem, 700 her na políčko, při 50, 60 a 75 % správných): hráč s dobrými tvory vyhraje 56,1, 64,1 a 74,7 % (dřív 56,9, 65,2 a 75,9), průměrný 63,5, 69,5 a 78,6 % (dřív 62,5, 69,5 a 78,5). Bez `bodyHint` v doporučeném balíčku a u robota měl hráč s dobrými tvory 60,3 %, proto tam vnitřní údaj zůstal. Robot dává schopnost jen tvorovi s posílením, jak to je i u hráče.
