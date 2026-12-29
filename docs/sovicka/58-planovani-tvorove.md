@@ -59,9 +59,9 @@ Seznam **60 tvorů**, kteří se líhnou z vajec, v aplikaci ještě nejsou (nad
 
 ### 5. Klasická mytologie — bájní ptáci (15)
 
-- [ ] **Pták Ohnivák** — slovanská pohádka, zlaté duhové peří
+- [x] **Pták Ohnivák** — slovanská pohádka, zlaté duhové peří *(přidáno 29. 12. 2026, oddíl 178)*
 - [ ] **Simurgh** — perský obří pestrobarevný bájný pták
-- [ ] **Bennu** *(Egypt)* — posvátná modrošedá volavka, předobraz fénixe
+- [x] **Bennu** *(Egypt)* — posvátná modrošedá volavka, předobraz fénixe *(přidáno 29. 12. 2026, oddíl 178)*
 - [x] **Garuda** *(Indie)* — zlatý okřídlený král ptáků *(ve hře Pták z rodu Garudů, přidáno 25. 12. 2026, schéma 115, oddíl 113)*
 - [ ] **Feng-chuang** *(Čína)* — mírumilovný pestrobarevný „východní fénix“
 - [x] **Roch / Ruch** *(Tisíc a jedna noc)* — obří bájný pták *(ve hře už je pod českým názvem Pták Noh `noh` od 1. 12. 2026)*
@@ -79,7 +79,7 @@ Seznam **60 tvorů**, kteří se líhnou z vajec, v aplikaci ještě nejsou (nad
 
 - [ ] **Opeřený had** *(Quetzalcoatl)* — smaragdově zlatý s ptačími křídly
 - [x] **Kokatrice** — drobný bájný tvor s křídly a hadím ocasem *(přidáno 20. 12. 2026)*
-- [ ] **Východní / čínský drak** — dlouhý, bez křídel, vodní a oblačný (jiná silueta než `dracek`)
+- [x] **Východní / čínský drak** — dlouhý, bez křídel, vodní a oblačný (jiná silueta než `dracek`) *(přidáno 29. 12. 2026, oddíl 178)*
 - [x] **Wyverna** *(středověké erby)* — menší dvounohý okřídlený dráček *(přidáno 20. 12. 2026)*
 - [ ] **Lindworm** *(severské a německé legendy)* — dlouhý hadí drak se dvěma packami
 - [x] **Hydra** *(řecké báje)* — mnohohlavý vodní had, hlavy přibývají s věkem *(přidáno 29. 12. 2026, oddíl 177)*
@@ -91,9 +91,9 @@ Seznam **60 tvorů**, kteří se líhnou z vajec, v aplikaci ještě nejsou (nad
 
 - [x] **Ohnivá salamandra** *(středověký bestiář)* — mlok žijící v plamenech (protiklad vodního `axolotl`) *(přidáno 20. 12. 2026)*
 - [ ] **Zlatá husa** *(bratři Grimmové)* — pohádková klasika se zlatým peřím *(pozn.: reálná `husa` už ve hře je)*
-- [ ] **Pták Dodo** *(vyhynulý i z public domain Alenky v říši divů)* — baculatý, komický, bezkřídlý
+- [x] **Pták Dodo** *(vyhynulý i z public domain Alenky v říši divů)* — baculatý, komický, nelétavý *(přidáno 29. 12. 2026, oddíl 178)*
 - [ ] **Kouzelná labuť / „Ošklivé káčátko“** *(H. Ch. Andersen)* — pohádková verze *(pozn.: reálná `labut` s proměnou z ošklivého káčátka už ve hře je od 20. 12. 2026)*
-- [ ] **Origami / křišťálový ptáček** — vlastní autorský motiv (stejně jako `robot`)
+- [x] **Origami / křišťálový ptáček** — vlastní autorský motiv (stejně jako `robot`) *(origami ptáček přidán 29. 12. 2026, oddíl 178; křišťálový zůstává jako volný nápad do dílny)*
 
 ### 8. Ptáci vyskytující se v ČR (50, přidáno do plánu 29. 12. 2026)
 
@@ -166,7 +166,7 @@ Seznam **60 tvorů**, kteří se líhnou z vajec, v aplikaci ještě nejsou (nad
 
 ---
 
-### Přidáno navíc mimo původních 60 (45 druhů; stav ke 29. 12. 2026 = celkem 113 druhů v `nest.js`, v plánu zbývá 79 druhů: 29 z původních 60 + 50 ptáků z ČR)
+### Přidáno navíc mimo původních 60 (45 druhů; stav ke 29. 12. 2026 = celkem 120 druhů v `nest.js`, v plánu zbývá 72 druhů: 22 z původních 60 + 50 ptáků z ČR)
 
 - **Sovy ze světa (4):** sýček králičí (`kralici`), výr virginský (`virginsky`), puštík brýlatý (`brylaty`), výreček americký (`americky`).
 - **Další běžní a vzácní ptáci (24):** sýkora koňadra (`sykora`), kos černý (`kos`), vrabec domácí (`vrabec`), čáp bílý (`cap`), vlaštovka obecná (`vlastovka`), kachna divoká (`kachna`), husa velká (`husa`), ara ararauna (`ara`), stehlík obecný (`stehlik`), sojka obecná (`sojka`), straka obecná (`straka`), strakapoud velký (`strakapoud`), holub hřivnáč (`holub`), brhlík lesní (`brhlik`), poštolka obecná (`postolka`), havran polní (`havran`), alkoun úzkozobý (`alkoun`), drozd stěhovavý (`drozd`), cetie jižní (`cetie`), emu hnědý (`emu`), tinama větší (`tinama`), sokol stěhovavý (`sokol`), kulík zlatý (`kulik`), vlhovec červenokřídlý (`vlhovec`).

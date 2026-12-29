@@ -378,7 +378,7 @@
         return c;
     };
     // Obrázky domovů (icons/hnizdo/domov-<id>-<den|soumrak|noc>.webp a -predek.webp, docs/obrazky/87-specialni-domovy.md) jsou
-    // od 21. 12. 2026 hotové pro všech 22 tehdejších domovů, starý kmen (23.) a blahovičníkový háj (24.) od 22. 12. 2026, podvodní zahrada (29.) od 28. 12. 2026, tundra, novozélandský les a hnízdo ve větvích (30. až 32.) a bažina (33.) od 29. 12. 2026. Nový domov bez obrázků se sem nezapíše a do té doby má skalní výklenek
+    // od 21. 12. 2026 hotové pro všech 22 tehdejších domovů, starý kmen (23.) a blahovičníkový háj (24.) od 22. 12. 2026, podvodní zahrada (29.) od 28. 12. 2026, tundra, novozélandský les a hnízdo ve větvích (30. až 32.) bažina (33.), sad, vodopád a ostrovní les (34. až 36.) od 29. 12. 2026. Nový domov bez obrázků se sem nezapíše a do té doby má skalní výklenek
     // (skala-<doba>.webp) a jeho přední okraj.
     const ART_READY = [...DOMOV_IDS];
     const ART_DIR = 'icons/hnizdo';

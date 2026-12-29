@@ -163,6 +163,7 @@ Body obnovy:
 - `ad637603` (29. 12. 2026): nasazené Dobývání (schéma 129, PR #577), stav před schématem 130 (vlha pestrá, ptáci z ČR).
 - `431d9b5c` (29. 12. 2026): nasazená vlha pestrá, stav před schématem 131 (Hydra a bazilišek, domov Bažina u platanu; schéma 130, PR #578).
 - `bb68f06d` (29. 12. 2026): nasazená vlha pestrá, obrázky otázek hned a zkouška převodu na mudrlant.eu, stav před schématem 131 (Hydra, bazilišek a domov Bažina; schéma 130, PR #579, živě `mudrlant-4649294`).
+- `49993fcd` (29. 12. 2026): nasazená Hydra a bazilišek s domovem Bažina, stav před schématem 132 (pět legendárních tvorů a tři domovy; schéma 131, PR #580).
 
 ## Testy
 - **Rychlá sada před nasazením** (přání uživatele 20. 12. 2026, platí pro každou změnu): logické testy oblasti, které se změna týká (`node --test tests/<oblast>*.test.js`), testy celku `tests/source-parts.test.js`, `tests/no-ellipsis.test.js` a `tests/docs.test.js`, prohlížečový test obrazovky, na které se pracovalo, a `tests/e2e-ui-audit.test.js` (vzhled, texty, lámání). Při změně okna i `tests/e2e-dialogs-fit.test.js`. Nejvýš dva prohlížečové soubory souběžně, velký `tests/e2e-nest.test.js` samostatně.
