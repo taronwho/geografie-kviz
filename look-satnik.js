@@ -91,13 +91,10 @@
             <img src="${art}" alt="" data-keep${custom ? ` data-robe-preview data-robe-color="${escapeHtml(ctx.prefs.robeColor || Look.ROBE_COLOR_DEFAULT)}"` : ''} class="h-8 w-8 object-contain short:h-7 short:w-7"><span class="text-[12px] font-black leading-tight">Oblek</span></button>`;
     };
 
-    // Mudrlant stárne: jeho podoba (nebo kdy zestárne), celé v popisku
+    // Podoba Mudrlanta podle dní hraní je překvapení: dokud se nezmění, nic se nepíše a nikde se neříká, že nějaká další přijde
     const ageCaption = () => {
-        if (!Look.ageInfo) return '';
-        const info = Look.ageInfo();
-        const short = info.stage > 1 ? info.title : info.next ? `Zestárne za ${info.next.left} dní` : info.title;
-        const full = `${info.title}${info.next ? `. Mudrlant stárne s tebou: za ${info.next.left} dní hraní z něj bude ${info.next.title}.` : '. Víc už nezestárne.'}`;
-        return `<span data-owl-age="${info.stage}" title="${escapeHtml(full)}" class="block max-w-full wrap-anywhere text-center text-[11px] font-bold leading-tight text-slate-500 dark:text-slate-400"><span class="sr-only">${escapeHtml(full)}</span><span aria-hidden="true">${escapeHtml(short)}</span></span>`;
+        const info = Look.ageInfo ? Look.ageInfo() : null;
+        return info && info.stage > 1 ? `<span data-owl-age="${info.stage}" class="block max-w-full wrap-anywhere text-center text-[11px] font-bold leading-tight text-slate-500 dark:text-slate-400">${escapeHtml(info.title)}</span>` : '';
     };
 
     // Barvy doplňku v otevřeném místě, pod nimi posuvník vlastního odstínu; u vlaječky výběr státu

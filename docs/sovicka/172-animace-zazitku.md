@@ -29,7 +29,7 @@ Druhá dávka (vítr, květy, déšť, slunce) přibyla po schválení koupání
 - V noci místo slunečních paprsků sálá jen teplý kámen.
 - Přesun (přání uživatele 29. 12. 2026, ptáci mají mávat): alkoun, kachna, labuť, plameňák a vážka letí a střídají složená a zvednutá křídla ve svém rytmu (`LETCI`), před letem se otočí po směru (`HLEDI`). Holátko bez vrstvy křídel (1. fáze) skočí obloukem. Mládě alkouna skočí z útesu do moře, zpět nevyletí a scéna se jen prolne. Ostatní dojdou nebo sklouznou nízko při zemi.
 - Krátká 1,5 s: ptáci přiletí s máváním, holátko skočí, ostatní vklouznou ze strany. Pak stříkance a oklepání.
-- Celá je jen první za den bez ohledu na tvora a zážitek (`mudrlant.zazitekDen`, jen v telefonu).
+- Celá je pokaždé (přání uživatele 29. 12. 2026), krátká se teď ve hře nepoužívá. Nápověda „Klepnutím přeskočíš“ se ukáže jen u prvních tří animací a zmizí hned, jak hráč jednou přeskočí (`mudrlant.zazitekRady`, jen v telefonu).
 - Omezit pohyb: tvor sedí ve vodě, na větvi nebo na květu a usmívá se, déšť jen stojí na obrázku, scéna se jen prolne (1,9 s).
 - Lehčí podoba na slabém telefonu: méně kapek, listí a pylu, jedna vrstva deště místo dvou a hladina bez masky, pohyb i délka stejné. Zapne se při nejvýš 2 GB paměti nebo 2 jádrech, nebo když se minulá celá animace trhala (přes 34 ms na snímek, `mudrlant.zazitekLite`), a sama se vypne pod 20 ms.
 - Klepnutí kamkoli nebo klávesa animaci ukončí. Tlačítko mimo scénu při tom udělá i svoji práci, ve scéně klepnutí jen přeskočí.
@@ -64,3 +64,10 @@ Druhá dávka má čtyři nové zvuky prostředí z ElevenLabs (29. 12. 2026, mo
 - Úprava: bez hlubokého dunění (déšť pod 180 Hz, vítr a louka pod 90 Hz), 3,8 s, dozvuk 0,9 s, `scripts/zvuky-uprav.py`. Cvrčci přišli velmi tiše a v šumu, zůstaly z nich jen tóny nad 6 kHz s potlačeným šumem.
 - Stahují se jen k tvorovi, který takový zážitek má. S koncem animace i při přeskočení se ztlumí (`Sound.hush`, `zvuky.js stop`), takže krátká podoba nenechá znít celé čtyři vteřiny.
 - Ve větru se pták ozve svým hlasem (`hlas-<druh>`), při letu zní `hnizdo-kridla`.
+
+## Plán (schváleno 29. 12. 2026, stavba od 3. 1. 2027)
+
+- Zážitky dostanou všichni tvorové, i sovy na stromě. Každý tvor má tři, střídají se a dva dny po sobě není stejný.
+- Společné základy (vítr, déšť, koupel, slunění a další), výjimeční tvorové navíc vlastní (dráček poklad, pták Noh let nad oblaka).
+- Pohyb se řídí polohou tvora na obrázku: kdo stojí, skáče nebo letí, kdo leží, je stočený, sedí nebo plave, dostane pohyb vhodný pro svou polohu (klouzání, převalení, protažení, kývání). Poloha se určí pro každý druh a fázi podle obrázku a hotový zážitek se zkontroluje na pásu snímků u každého druhu ve všech fázích.
+- Pořadí: hýl, pták Noh, wyverna a dráček, potom po skupinách ostatní.

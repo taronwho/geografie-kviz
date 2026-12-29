@@ -35,3 +35,5 @@ volby (`mudrlant.look`) ani zápis sovy v profilu se nezměnily.
 
 `tests/oblekani-vrstvy.test.js` (měření vrstev, barev a lemů, otisky souborů), `tests/e2e-oblekani.test.js` (bez posouvání na 390 × 780 a 360 × 640 ve světlém i tmavém režimu, barva ikonky a sovy, posuvníky, zamčené věci),
 `tests/look-owl.test.js` (barvy, šatník, nový telefon), `tests/e2e-owl.test.js`, `tests/e2e-look-robes.test.js`, `tests/e2e-motivace.test.js`.
+
+- **Nové podoby Mudrlanta podle dní hraní jsou překvapení** (přání uživatele 29. 12. 2026): okno sovy ani tipy neříkají, že zestárne ani kdy. Až se podoba změní, ukáže se oslava a pod sovou název podoby.

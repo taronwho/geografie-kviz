@@ -92,16 +92,16 @@ test('Hnízdo: animace zážitku', { skip: !chromium && 'Playwright není nainst
         return { context, tab, problems, card: `[data-nest-screen="${place}"] [data-need="domov"]` };
     };
     // Dnešní zážitky a peříčka v uloženém stavu
-    const saved = (tab) => tab.evaluate(() => { const s = JSON.parse(localStorage.getItem('mudrlant.hnizdo')); return { done: Object.values(s.c).filter(c => c.done && c.done.domov).map(c => c.w).sort(), day: JSON.parse(localStorage.getItem('mudrlant.zazitekDen')) }; });
+    const saved = (tab) => tab.evaluate(() => { const s = JSON.parse(localStorage.getItem('mudrlant.hnizdo')); return { done: Object.values(s.c).filter(c => c.done && c.done.domov).map(c => c.w).sort(), day: JSON.parse(localStorage.getItem('mudrlant.zazitekRady')) }; });
     const gone = (tab, ms) => tab.waitForSelector(ZZ, { state: 'detached', timeout: ms });
 
     for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 390, height: 780 }, 'dark']]) {
         const label = `${viewport.width}×${viewport.height} ${colorScheme}`;
-        await t.test(`${label}: celá animace poprvé, zápis hned, tvor uprostřed vody a voda přes spodek těla, pak další tvor jen krátce`, async () => {
+        await t.test(`${label}: celá animace poprvé, zápis hned, tvor uprostřed vody a voda přes spodek těla, další tvor také celá`, async () => {
             const { context, tab, problems, card } = await open({ viewport, colorScheme });
             await tab.click(card);
             await tab.waitForSelector(`${ZZ}[data-nest-zazitek="koupel"][data-podoba="cela"]`);
-            assert.deepEqual(await saved(tab), { done: ['jezirko'], day: DAY });
+            assert.deepEqual(await saved(tab), { done: ['jezirko'], day: 1 });
             assert.match(await tab.textContent('[data-toast-text]'), /leknín/);
             assert.equal(await tab.locator(ZZ).count(), 1);
             await tab.waitForTimeout(1350);
@@ -123,12 +123,12 @@ test('Hnízdo: animace zážitku', { skip: !chromium && 'Playwright není nainst
             await tab.click(card);
             await tab.waitForTimeout(250);
             assert.equal(await tab.locator(ZZ).count(), 0);
-            // Druhý tvor týž den: krátká
+            // Druhý tvor týž den: zase celá a s radou
             await goHome(tab, 'potok');
             await tab.click('[data-nest-screen="potok"] [data-need="domov"]');
-            await tab.waitForSelector(`${ZZ}[data-podoba="kratka"]`);
+            await tab.waitForSelector(`${ZZ}[data-podoba="cela"] [data-zz="preskoc"]`);
             assert.deepEqual((await saved(tab)).done, ['jezirko', 'potok']);
-            await gone(tab, 3000);
+            await gone(tab, 6000);
             assert.deepEqual(problems, []);
             await context.close();
         });

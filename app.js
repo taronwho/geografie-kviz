@@ -12091,7 +12091,7 @@
             writeJson(AGE_KEY, info.stage);
             if (!seen || info.stage < 2) return;
             const art = Owl && Owl.logoHtml ? `<span class="-my-4 flex h-20 shrink-0">${Owl.logoHtml('drop-shadow-lg', 'h-20 w-auto')}</span>` : '';
-            showCelebration('radost', 'Mudrlant zestárl', `Po ${plural(days, 'dni', 'dnech', 'dnech')} hraní je z tvého Mudrlanta ${info.title}. ${info.next ? `Další podobu získá za ${plural(info.next.left, 'den', 'dny', 'dní')} hraní.` : 'Víc už nezestárne, je legendární.'}`, 'badge', art);
+            showCelebration('radost', 'Mudrlant zestárl', `Po ${plural(days, 'dni', 'dnech', 'dnech')} hraní je z tvého Mudrlanta ${info.title}.`, 'badge', art);
             saveOwlToAccount();
         } catch (error) { console.error(error); }
     };
