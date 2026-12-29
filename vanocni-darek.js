@@ -300,7 +300,7 @@
                 { offset: 0.78, transform: `translate(0, ${(-W * 0.045).toFixed(1)}px) scale(0.97, 1.05)` }, { offset: 0.86, transform: 'translate(0, 0) scale(1.04, 0.95)' }, { offset: 0.93, transform: 'none' }, { offset: 1, transform: 'none' }
             ], { duration: ms, easing: 'linear' });
             play(q('.vd-shadow'), [{ offset: 0, opacity: 0 }, { offset: 0.45, opacity: 0, transform: 'translateX(-50%) scale(0.4)' }, { offset: 0.66, opacity: 1, transform: 'translateX(-50%) scale(1)' }, { offset: 1, opacity: 1, transform: 'translateX(-50%) scale(1)' }], { duration: ms });
-            later(() => { const s = spot(); fx.puff(s.x, s.ground, s.gift); say('nestNotes'); }, ms * 0.67);
+            later(() => { const s = spot(); fx.puff(s.x, s.ground, s.gift); say('darek-padak'); }, ms * 0.67);
         };
         // Otevření: víko odletí, světlo vyšlehne ke hvězdě
         const burst = () => {
@@ -356,7 +356,7 @@
             const colors = RARE[b.rare] || GOLD;
             const mid = { x: r.left + r.width / 2 - p.left, y: r.top + r.height / 2 - p.top };
             fx.burst(p.x, p.ground - p.gift * 0.68, top ? 46 : 22, p.W * 1.1, colors, true);
-            later(() => { fx.burst(mid.x, mid.y, top ? 90 : 36, p.W * (top ? 1.15 : 0.8), colors); say(top ? 'record' : 'badge'); }, ms * 0.5);
+            later(() => { fx.burst(mid.x, mid.y, top ? 90 : 36, p.W * (top ? 1.15 : 0.8), colors); say(top ? 'record' : 'darek-rozbal'); }, ms * 0.5);
             if (top) for (const [t, x, y] of [[1250, 0.2, 0.16], [1600, 0.82, 0.22], [1950, 0.5, 0.1]]) later(() => fx.burst(p.x - p.W / 2 + p.W * x, (p.starY || 0) + p.W * y * 0.6, 44, p.W * 0.62, colors), t);
         };
         const enter = (step, { beats, h } = {}) => {

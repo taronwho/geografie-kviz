@@ -256,7 +256,8 @@
             image.src = src;
             if (image.decode) image.decode().then(resolve, resolve);
         })));
-        // Líhnutí na obrazovce: stage a spot (vejce), c = tvor po vylíhnutí, still = omezit pohyb, done = konec (uložit, jméno)
+        // Líhnutí na obrazovce: stage a spot (vejce), c = tvor po vylíhnutí, still = omezit pohyb, done = konec (uložit, jméno),
+        // sound(část) = zvuk k ději: 'prasklina', 'vylihnuti' a 'mlade' (první hlas)
         const play = ({ stage, spot, c, still, sound, done }) => {
             const step = still ? 350 : 700;
             const look = Nest.lookOf(c);
@@ -264,14 +265,15 @@
             const cracks = spot.querySelectorAll('.hn-crack');
             const shake = spot.querySelector('.hn-shake');
             spot.classList.add('hn-hatching');
-            if (sound) sound();
             [0, 1, 2].forEach(i => setTimeout(() => {
                 if (cracks[i]) cracks[i].classList.add('hn-shown');
+                if (sound) sound('prasklina');
                 if (shake) { shake.classList.remove('hn-shake-go'); void shake.offsetWidth; shake.classList.add('hn-shake-go'); }
             }, step * (i + 1)));
             const swap = () => {
                 const scale = spot.querySelector('.hn-scale');
                 if (!scale || !scale.isConnected) { done(); return; }
+                if (sound) { sound('vylihnuti'); setTimeout(() => { if (scale.isConnected) sound('mlade'); }, still ? 700 : 1500); }
                 // Velikost holátka jako po vykreslení (uvnitř měřítka vejce) a posun v pelíšku domova (--hn-bed podle velikosti, nest-ui.js fitScene).
                 // Výskok (.hn-chick, hnChickPop) je v jednotkách boxu vejce, holátko v něm sedí tak vysoko, že mu hlava kouká nad zadní okraj skořápky
                 const egK = Number(scale.dataset.scale) || EGG_SCALE;

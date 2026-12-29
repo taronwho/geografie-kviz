@@ -332,7 +332,7 @@
             save(result.state);
             drop();
             counter();
-            sound('nest');
+            sound('pirka');
             const p = result.prani;
             const c = result.state.c[p.id];
             const big = p.kind === 'pohadka' ? 'h-24 w-24 short:h-14 short:w-14' : 'h-24 w-24 short:h-20 short:w-20';
