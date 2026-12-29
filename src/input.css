@@ -8214,6 +8214,7 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .nv-step-art { display: flex; width: 82px; flex: none; align-items: center; justify-content: center; }
 .nv-step-art > img { width: 52px; height: 52px; object-fit: contain; }
 .nv-lamps-two img + img { margin-left: -12px; margin-top: 8px; }
+.nv-lamps.nv-lamps-two img { height: 33px; }
 .nv-lamps { display: flex; }
 .nv-lamps img { width: auto; height: 38px; margin: 0 -2px; }
 .nv-play { --dk-w: calc(var(--nv-h) * 0.115); padding: 4px 0 2px 4px; }
