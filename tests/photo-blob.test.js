@@ -110,37 +110,45 @@ test('photo-blob: dlouhé stažení skončí po timeoutu (fotka se bere jako nen
     if (signal) assert.equal(signal.aborted, true);
 });
 
-test('photo-blob: blob se uvolní, když ho už nic na stránce neukazuje; ukázaný a podržený zůstane', async () => {
+test('photo-blob: obrázek vydrží i po překreslení otázky; uvolní se, až když je nepoužitých víc než keep', async () => {
     const { loader, calls } = fakeBrowser();
     const first = element();
+    const second = element();
     const shown = await loader.attach(THUMB, first);
-    // Další otázka: první prvek zmizel, ukazuje se jiná fotka → první blob se uvolní
+    await loader.attach(OTHER, second);
+    // Odpověď překreslí stránku: oba prvky zmizí a výsledek ukáže oba obrázky znovu, nic se nestahuje podruhé
     first.isConnected = false;
+    second.isConnected = false;
     await loader.attach(OTHER, element());
-    assert.deepEqual(calls.revoked, [shown.src]);
-    assert.equal(loader.resultFor(THUMB), null, 'uvolněný blob se znovu nepoužije');
-    // Fotka, kterou ukazuje prvek na stránce (a zvětšení přes hold), zůstane
-    const { loader: second, calls: secondCalls } = fakeBrowser();
+    assert.equal((await loader.attach(THUMB, element())).src, shown.src);
+    assert.equal(calls.fetch.length, 2);
+    assert.deepEqual(calls.revoked, []);
+    // Fotka, kterou ukazuje prvek na stránce (a zvětšení přes hold), zůstane i nad počet keep
+    const { calls: strictCalls } = fakeBrowser();
+    let made = 0;
+    const strict = PhotoBlob.createLoader({ fetchImpl: async () => ({ ok: true, blob: async () => ({}) }), createUrl: () => `blob:${++made}`, revokeUrl: (src) => strictCalls.revoked.push(src),
+        decode: async () => ({ width: 1, height: 1 }), keep: 0 });
     const kept = element();
-    const keptShown = await second.attach(THUMB, kept);
+    const keptShown = await strict.attach(THUMB, kept);
     const zoom = element();
-    assert.equal(second.hold(keptShown.src, zoom), true);
-    assert.equal(second.hold('blob:neznamy', element()), false);
+    assert.equal(strict.hold(keptShown.src, zoom), true);
+    assert.equal(strict.hold('blob:neznamy', element()), false);
     kept.isConnected = false;
-    await second.attach(OTHER, element());
-    assert.deepEqual(secondCalls.revoked, [], 'zvětšená fotka je pořád vidět');
+    await strict.attach(OTHER, element());
+    assert.deepEqual(strictCalls.revoked, [], 'zvětšená fotka je pořád vidět');
     zoom.isConnected = false;
-    second.sweep();
-    assert.deepEqual(secondCalls.revoked, [keptShown.src]);
-    // Překreslení stejné otázky: nový prvek se stejnou adresou dostane stejný blob (starý prvek už není na stránce)
-    const { loader: third, calls: thirdCalls } = fakeBrowser();
-    const before = element();
-    const one = await third.attach(THUMB, before);
-    before.isConnected = false;
-    const two = await third.attach(THUMB, element());
-    assert.equal(two.src, one.src);
-    assert.deepEqual(thirdCalls.revoked, []);
-    assert.equal(thirdCalls.fetch.length, 1);
+    strict.sweep();
+    assert.deepEqual(strictCalls.revoked, [keptShown.src]);
+    assert.equal(strict.resultFor(THUMB), null, 'uvolněný blob se znovu nepoužije');
+});
+
+test('photo-blob: obrázky otázky se rozdělí na ty, které musí být vidět hned, a na nápovědy s výsledkem', () => {
+    const visualUrl = (spec) => `v:${spec.file}`;
+    assert.deepEqual(PhotoBlob.urlsOf(null), { main: [], small: [], later: [] });
+    assert.deepEqual(PhotoBlob.urlsOf({ questionImage: { url: 'q' }, photoUrl: 'q', hints: [{ kind: 'visual', spec: { type: 'image', file: 'a', hash: 'b' } }, { kind: 'text' }], resultVisual: { file: 'c', hash: 'd' } }, visualUrl),
+        { main: ['q'], small: [], later: ['v:a', 'v:c'] });
+    assert.deepEqual(PhotoBlob.urlsOf({ photoUrl: 'p', numeric: { kind: 'order', items: [{ photo: '1' }, { photo: '2' }, { photo: null }], order: [0, 1] }, hints: [] }), { main: [], small: ['1', '2'], later: ['p'] });
+    assert.deepEqual(PhotoBlob.urlsOf({ time: { subject: { photo: 's' }, rows: [{ photo: 'r' }] } }).small, ['s', 'r']);
 });
 
 test('photo-blob: nepoužité bloby (ověřené fotky neotevřených nápověd) zůstávají nejvýš KEEP, starší se uvolní', async () => {

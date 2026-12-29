@@ -167,7 +167,7 @@ test('Hnízdo oddíl 22: Navíc, oblíbené jídlo, učení, úklid, zima, výzd
     await t.test('miska s vodou je pátá potřeba (záložka Napojit), spodní záložky: úklid přetažením, učení; do seznamu se nepočítají', async () => {
         const { context, tab, problems } = await open({ state: seeded() });
         const tabs = await tab.$$eval('[data-action="nest-tab"]', els => els.map(el => el.dataset.tab));
-        assert.deepEqual(tabs, ['hlad', 'cistota', 'nalada', 'odpocinek', 'voda', 'uklid', 'uceni', 'hlidani']);
+        assert.deepEqual(tabs, ['hlad', 'cistota', 'nalada', 'voda', 'odpocinek', 'uklid', 'uceni', 'hlidani']);
         assert.equal(await tab.textContent('[data-nest-count]'), '0/5', 'miska s vodou je pátá potřeba, potřeby navíc se nepočítají');
         assert.equal(await tab.textContent('[data-action="nest-tab"][data-tab="uklid"]'), 'Uklidit', 'na záložce není žádné číslo');
         assert.ok(await tab.$('[data-nest-stage] [data-nest-mess]'), 'nepořádek na mechu');
