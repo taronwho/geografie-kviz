@@ -110,7 +110,7 @@ test('šatník Mudrlanta', { skip: !chromium && 'Playwright není nainstalovaný
 
     await t.test('barva ikonky = barva na sově, i u vlastního odstínu a při tažení posuvníkem', async () => {
         const { context, tab, problems } = await open({ level: 90, look: { robe: 'vinova', acc: { neck: { id: 'sala', color: 'zelena' } } } });
-        const LAYER = '[data-owl-slots] [data-owl-layer]', CHIP = '[data-owl-slot="neck"] img', TILE = '[data-owl-pick="neck:sala"] img';
+        const LAYER = '[data-owl-slots] [data-owl-layer]:not([src$="-lem.webp"])', CHIP = '[data-owl-slot="neck"] img', TILE = '[data-owl-pick="neck:sala"] img';
         await tab.waitForSelector(TILE);
         for (const [color, hue] of [['modra', 219], ['cervena', 358], ['zluta', 46]]) {
             await tab.click(`[data-owl-color="neck:${color}"]`);

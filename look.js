@@ -337,7 +337,7 @@
         { id: 'hrnek', hidesHand: true, title: 'Hrnek kakaa', slot: 'hand', hue: 180, chest: 50 },
         // Sady doplňků k tématům (docs/OBRAZKY.md č. 177–204, docs/DOPLNKY-TEMAT.md): ke kusu za zběhlost (výše) dva další kusy na jiných místech,
         // první za odznak tématu 3. stupně (300 správných odpovědí v tématu), druhý za 5. stupeň (1000). Pořadí v tématu = pořadí v sadě (topicSet).
-        // Ruku, peří a obrys barevné varianty nemění (scripts/oblekani-barvy.py). fixed má jen vlaječka: tyčka je nad vlajkou státu (<id>-zaklad.webp)
+        // Ruku, peří a obrys barevné varianty nemění (scripts/oblekani). fixed má jen vlaječka: tyčka je nad vlajkou státu (<id>-zaklad.webp)
         { id: 'cestovatelsky-klobouk', hidesHat: true, title: 'Cestovatelský klobouk', slot: 'head', hue: 35, badge: 'tema-zemepis-300' },
         { id: 'globus', hidesHand: true, title: 'Globus', slot: 'hand', hue: 205, badge: 'tema-zemepis-1000' },
         { id: 'namornicka-cepice', hidesHat: true, title: 'Námořnická čepice', slot: 'head', hue: 220, badge: 'tema-vlajky-300' },
@@ -389,7 +389,7 @@
         { id: 'snorchl', title: 'Šnorchl', slot: 'face', hue: 180 },
         { id: 'zmrzlina', hidesHand: true, title: 'Zmrzlina', slot: 'hand', hue: 345 },
         { id: 'tuzka', hidesHand: true, title: 'Školní tužka', slot: 'hand', hue: 48 },
-        { id: 'dyne', noColors: true, title: 'Dýně', slot: 'head', hue: 28 },
+        { id: 'dyne', noColors: true, hidesHat: true, title: 'Dýně', slot: 'head', hue: 28 },
         { id: 'lampion', hidesHand: true, title: 'Lampion', slot: 'hand', hue: 28 },
         { id: 'sala-zimni', title: 'Zimní šála', slot: 'neck', hue: 140 }
     ].map((item, index) => ({ ...item, month: index + 1, exclusive: true, source: 'season' }));

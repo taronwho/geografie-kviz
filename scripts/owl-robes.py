@@ -37,7 +37,7 @@ AREAS = {
 }
 
 # Stárnoucí Mudrlant (scripts/owl-age.py): oči mají do červena jdoucí hnědou duhovku, kterou by přebarvení talárem zabarvilo
-# (zelené nebo modré oči); oblast očí se proto nepřebarví (logo 258 × 320, sova je na všech stupních na stejném místě)
+# (zelené nebo modré oči); oblast očí se proto nepřebarví (souřadnice pro logo 258 × 320, větší logo je přepočítá, viz scale; sova je na všech stupních na stejném místě)
 for _n in (2, 3, 4, 5):
     for _name in (f'logo-vek{_n}', f'logo-vek{_n}-bez-monoklu'):
         AREAS[_name] = {'in': [(0, 0, 258, 320)], 'out': [(78, 128, 192, 166)]}
@@ -93,7 +93,9 @@ def region(seed, allowed):
         if (nxt == cur).all(): return cur
         cur = nxt
 
-def recolor(im, spec, area=None):
+# scale: kolikrát je obrázek větší než ten, pro který jsou napsané souřadnice AREAS a poloměry (logo 387 × 480 proti 258 × 320 = 1,5)
+def recolor(im, spec, area=None, scale=1, logo=False):
+    px = lambda value: max(1, round(value * scale))
     a = np.asarray(im.convert('RGBA')).astype(np.float32) / 255
     h, s, v = rgb_to_hsv(a[..., :3])
     # vínová/červená/purpurová: odstín 300-360 a 0-12, dost sytá; měkký přechod na okrajích rozsahu
@@ -111,19 +113,31 @@ def recolor(im, spec, area=None):
         # je od ní ve všech pózách přes 50 px; tmavě vínová tlama kolem něj (do 8 px, jas nad obrysem) zůstane, jak je, jinak by
         # zesvětlala do šedé.
         body = (w > 0.8) & (v > 0.42) & (v < 0.62) & (hd < -8)
-        light *= ~grow(erode(body, 2), 16)
+        light *= ~grow(erode(body, px(2)), px(16))
         pinkish = (light > 0.5) & (w > 0.5)
-        tongue = region(erode(pinkish, 1), pinkish)
-        keep = region(tongue, (((w > 0.2) & (v > 0.29)) | tongue) & grow(tongue, 8))
+        tongue = region(erode(pinkish, px(1)), pinkish)
+        keep = region(tongue, (((w > 0.2) & (v > 0.29)) | tongue) & grow(tongue, px(8)))
     w *= (1 - light) * ~keep
+    cloth = None
+    if toned and logo:
+        # Logo: bílá jen na látce. Přechody tmavého obrysu do peří, zobáku a řetízku leží jasem uprostřed křivky a svítily by jako
+        # bílé tečky, proto se mimo látku barví jen tmavý obrys a přechod se jen odbarví
+        solid = erode((w > 0.7) & (v > 0.31) & (v < 0.8) & (hd < -6), 1)
+        cloth = grow(solid, px(3))
+        w *= np.where(cloth, 1, np.clip((0.5 - v) / 0.15, 0, 1))
     if area:
         inside = np.zeros(w.shape, bool)
-        for x0, y0, x1, y1 in area['in']: inside[y0:y1, x0:x1] = True
-        for x0, y0, x1, y1 in area['out']: inside[y0:y1, x0:x1] = False
-        w *= inside
+        corners = lambda box: [round(value * scale) for value in box]
+        for x0, y0, x1, y1 in map(corners, area['in']): inside[y0:y1, x0:x1] = True
+        for x0, y0, x1, y1 in map(corners, area['out']): inside[y0:y1, x0:x1] = False
+        # Tmavý obrys kolem očí stárnoucí sovy se barví se zbytkem obrysu, chrání se jen duhovka
+        w *= inside | ((v < 0.32) & (hd < -8)) if logo else inside
     base = a[..., :3]
     if toned:
         out = tone(v, spec)
+        if cloth is not None:
+            soft = np.stack([v * 0.62, v * 0.66, v * 0.82], -1)
+            out = np.where(cloth[..., None], out, soft)
         # Okraje oblasti (přebarvené jen zčásti) by na bílé zůstaly narůžovělé: původní barva v nich ztratí sytost úměrně tomu,
         # jak moc patří k taláru
         grey = base.mean(-1, keepdims=True)
@@ -148,4 +162,4 @@ for path in sources:
     im = Image.open(path)
     for robe in wanted:
         spec = TONES[robe] if ROBES[robe] == 'tone' else ROBES[robe]
-        recolor(im, spec, AREAS.get(base)).save(os.path.join(os.path.dirname(path), f'{base}-{robe}.webp'), 'WEBP', quality=82, method=6)
+        recolor(im, spec, AREAS.get(base), im.width / 258 if base.startswith('logo') else 1, base.startswith('logo')).save(os.path.join(os.path.dirname(path), f'{base}-{robe}.webp'), 'WEBP', quality=82, method=6)

@@ -152,7 +152,7 @@
         return `<div class="flex flex-col gap-1.5 px-1">
             <div data-owl-slots class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center">
                 <div class="z-10 flex flex-col gap-2 short:gap-1.5">${chips[0]}${chips[1]}</div>
-                <div class="flex min-w-0 flex-col items-center gap-1 pt-7 short:pt-5">${Owl.logoHtml('', 'h-36 w-auto drop-shadow-lg short:h-[6.5rem]', acc)}<div class="z-10 flex flex-col items-center gap-0.5">${robeChip(ctx, open === ROBE_SLOT)}${ageCaption()}</div></div>
+                <div class="flex min-w-0 flex-col items-center gap-1 pt-7 short:pt-5">${Owl.logoHtml('drop-shadow-lg', 'h-36 w-auto short:h-[6.5rem]', acc)}<div class="z-10 flex flex-col items-center gap-0.5">${robeChip(ctx, open === ROBE_SLOT)}${ageCaption()}</div></div>
                 <div class="z-10 flex flex-col gap-2 short:gap-1.5">${chips[2]}${chips[3]}</div>
             </div>
             ${look ? `<p data-owl-look-line class="-my-0.5 flex justify-center">${Owl.lookTagHtml(look)}</p>` : ''}

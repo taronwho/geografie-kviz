@@ -60,6 +60,8 @@ test('vlajka státu: volba se uloží a přečte přes setPref, neplatná se nep
 
 test('vlajka státu: vykreslení – plátno, vlajka oříznutá maskou, stínování a tyčka; bez vlajky nebo s neplatnou jen modré plátno', () => {
     const tags = tagsOf(Owl.layersHtml({ hand: { id: 'vlajka', color: 'zelena', flag: 'q127155' } }));
+    assert.match(tags[0], /src="icons\/doplnky\/vlajka-lem\.webp"[^>]* -z-10"/, 'lem pod sovou');
+    tags.shift();
     assert.equal(tags.length, 5, 'plátno, kontejner s maskou, vlajka, stínování, tyčka');
     assert.match(tags[0], /src="icons\/doplnky\/vlajka\.webp"/, 's vlajkou je plátno vždy původní (barva se neuplatní)');
     assert.doesNotMatch(tags[0], /data-acc-hue/);
@@ -75,12 +77,12 @@ test('vlajka státu: vykreslení – plátno, vlajka oříznutá maskou, stínov
     assert.ok(tags.every(tag => tag.includes('data-owl-layer')), 'každý prvek patří živé sově (refresh() ho přepíše)');
     // Cizí sova: data-keep místo data-owl-layer
     const foreign = tagsOf(Owl.layersHtml({ hand: { id: 'vlajka', color: 'original', flag: 'q127155' } }, 'data-keep'));
-    assert.equal(foreign.length, 5);
+    assert.equal(foreign.length, 6, 'i s lemem');
     assert.ok(foreign.every(tag => tag.includes('data-keep') && !tag.includes('data-owl-layer')));
     // Bez vlajky a s neplatnou vlajkou beze změny
     for (const flag of [undefined, 'q1', 'Q127155', '"><script>']) {
         const plain = Owl.layersHtml({ hand: { id: 'vlajka', color: 'zelena', flag } });
-        assert.equal(tagsOf(plain).length, 2, String(flag));
+        assert.equal(tagsOf(plain).length, 3, String(flag));
         assert.match(plain, /vlajka-zelena\.webp.*vlajka-zaklad\.webp/);
         assert.doesNotMatch(plain, /owl-flag|wikimedia/);
     }
@@ -93,9 +95,10 @@ test('vlajka státu: vykreslení – plátno, vlajka oříznutá maskou, stínov
 
 test('vlajka státu: rám ve třídách odpovídá obrázkům vlajka-maska.webp a vlajka-stin.webp a třídy ohraničení jsou v Tailwindu', () => {
     const dir = path.join(__dirname, '..', 'icons', 'doplnky');
-    // Bezeztrátový WebP (VP8L): za podpisem 0x2f je 14 bitů šířka-1 a 14 bitů výška-1
+    // Bezeztrátový WebP (VP8L): za podpisem 0x2f je 14 bitů šířka-1 a 14 bitů výška-1; ztrátový s průhledností má rozměry v bloku VP8X
     const size = (name) => {
         const buffer = fs.readFileSync(path.join(dir, name));
+        if (buffer.toString('latin1', 12, 16) === 'VP8X') return [buffer.readUIntLE(24, 3) + 1, buffer.readUIntLE(27, 3) + 1];
         const at = buffer.indexOf('VP8L');
         assert.ok(at > 0, `${name}: bezeztrátový WebP`);
         const bits = buffer.readUInt32LE(at + 9);
@@ -103,9 +106,9 @@ test('vlajka státu: rám ve třídách odpovídá obrázkům vlajka-maska.webp 
     };
     const [w, h] = size('vlajka-maska.webp');
     assert.deepEqual(size('vlajka-stin.webp'), [w, h], 'maska a stínování mají stejný rám');
-    assert.ok(fs.readFileSync(path.join(__dirname, '..', 'look-owl.js'), 'utf8').includes(`aspect-[${w}/${h}]`), `poměr stran rámu ${w}/${h}`);
+    assert.ok(fs.readFileSync(path.join(__dirname, '..', 'look-owl.js'), 'utf8').includes(`aspect-[${w / 2}/${h / 2}]`), `poměr stran rámu ${w}/${h}`);
     const css = fs.readFileSync(path.join(__dirname, '..', 'styles.css'), 'utf8');
-    for (const cls of ['owl-flag', 'mix-blend-multiply', 'object-cover', 'owl-flag-img', 'aspect-\\[402\\/443\\]', 'left-\\[10\\.7\\%\\]', 'h-\\[19\\.64\\%\\]']) assert.ok(css.includes(cls), `styles.css: ${cls}`);
+    for (const cls of ['owl-flag', 'mix-blend-multiply', 'object-cover', 'owl-flag-img', 'aspect-\\[402\\/443\\]', 'left-\\[11\\.1\\%\\]', 'h-\\[22\\.23\\%\\]']) assert.ok(css.includes(cls), `styles.css: ${cls}`);
     assert.match(css, /\.owl-flag\{[^}]*mask-image:url\(icons\/doplnky\/vlajka-maska\.webp\)/);
     assert.match(css, /\.owl-flag-img\{[^}]*filter:url\(#owl-flag-wave\)/);
     // Filtr vlnění je inline v index.html (CSP style-src 'self' inline <svg> neomezuje) a čte mapu posunutí ze stejného původu
@@ -132,7 +135,7 @@ test('sova jako profilovka: vlajka státu na vlaječce se zapíše (hand=vlajka.
     const html = Owl.owlAvatarHtml(text);
     assert.ok(html.includes('upload.wikimedia.org') && html.includes('Flag_of_Indonesia.svg'));
     const tags = tagsOf(html).slice(1);
-    assert.equal(tags.length, 6);
+    assert.equal(tags.length, 7);
     assert.ok(tags.every(tag => tag.includes('data-keep') && !tag.includes('data-owl-layer')));
     // Starší texty bez vlajky fungují dál
     assert.deepEqual(Owl.parseOwl('robe=zelena;hand=vlajka.original'), { robe: 'zelena', acc: { hand: { id: 'vlajka', color: 'original' } } });

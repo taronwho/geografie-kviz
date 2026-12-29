@@ -146,7 +146,7 @@ test('sova jako obrázek profilu', { skip: !chromium && 'Playwright není nainst
         await nav.challenges(two.tab);
         await two.tab.waitForSelector('#challenges-section [data-player-id="u-1"]');
         const seen = await two.tab.$$eval('#challenges-section [data-player-id="u-1"] img', nodes => nodes.map(node => [node.getAttribute('src'), node.hasAttribute('data-keep')]));
-        assert.deepEqual(seen, [['icons/logo-bez-monoklu-zelena.webp', true], ['icons/doplnky/bryle.webp', true]]);
+        assert.deepEqual(seen, [['icons/logo-bez-monoklu-zelena.webp', true], ['icons/doplnky/bryle-lem.webp', true], ['icons/doplnky/bryle.webp', true]]);
         await two.tab.waitForTimeout(300);
         assert.equal(await two.tab.getAttribute('#challenges-section [data-player-id="u-1"] img', 'src'), 'icons/logo-bez-monoklu-zelena.webp', 'pozorovatel look-robes.js cizí sovu nepřebarví na můj modrý oblek');
         assert.equal(await two.tab.locator('#btn-settings img[data-keep]').count(), 0, 'druhý hráč má v tlačítku své emoji');

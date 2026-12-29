@@ -39,7 +39,8 @@ test('doplňky sovy: barevné varianty mají stejný rám jako vrstva a skutečn
     for (const item of Look.ACCESSORIES) {
         const original = path.join(dir, `${item.id}.webp`);
         const [width, height] = webpSize(original);
-        assert.equal(width, 402, `${item.id} šířka rámu`);
+        assert.deepEqual([width, height], [804, 886], `${item.id} rám`);
+        assert.deepEqual(webpSize(path.join(dir, `${item.id}-lem.webp`)), [804, 886], `${item.id} lem`);
         if (item.noColors) continue;
         for (const color of Look.ACC_COLORS.filter(entry => entry.id !== 'original' && entry.id !== 'vlastni')) {
             const file = path.join(dir, `${item.id}-${color.id}.webp`);
@@ -51,8 +52,8 @@ test('doplňky sovy: barevné varianty mají stejný rám jako vrstva a skutečn
 
 test('doplňky sovy: výchozí čepici skrývá jen doplněk, který ji nahrazuje (helma, přilba, baret, klobouky); koruna, svatozář a síťka sedí na čepici nebo vedle ní', () => {
     const hiding = Look.ACCESSORIES.filter(item => item.hidesHat).map(item => item.id).sort();
-    assert.deepEqual(hiding, ['baret', 'cepice-zimni', 'cestovatelsky-klobouk', 'cylindr', 'dvourohy-klobouk', 'helma', 'hnizdo', 'knihy', 'kouzelnicky-klobouk', 'kucharska-cepice', 'namornicka-cepice', 'piratsky-klobouk', 'prilba', 'slamak', 'vrtulka']);
-    for (const id of ['koruna', 'sitka', 'kvetina', 'vavrin', 'sluchatka', 'celenka', 'svatozar', 'jarni-venecek', 'dyne', 'destnik', 'vybuch', 'jablko', 'tesarska-tuzka', 'celovka']) assert.ok(!Look.find('accessories', id).hidesHat, id);
+    assert.deepEqual(hiding, ['baret', 'cepice-zimni', 'cestovatelsky-klobouk', 'cylindr', 'dvourohy-klobouk', 'dyne', 'helma', 'hnizdo', 'knihy', 'kouzelnicky-klobouk', 'kucharska-cepice', 'namornicka-cepice', 'piratsky-klobouk', 'prilba', 'slamak', 'vrtulka']);
+    for (const id of ['koruna', 'sitka', 'kvetina', 'vavrin', 'sluchatka', 'celenka', 'svatozar', 'jarni-venecek', 'destnik', 'vybuch', 'jablko', 'tesarska-tuzka', 'celovka']) assert.ok(!Look.find('accessories', id).hidesHat, id);
     assert.ok(Look.ACCESSORIES.filter(item => item.hidesHat).every(item => item.slot === 'head'));
     assert.match(Owl.logoHtml('', '', { head: { id: 'helma', color: 'cerna' } }), /data-owl class="[^"]*owl-nohat/);
     assert.doesNotMatch(Owl.logoHtml('', '', { head: { id: 'koruna', color: 'cerna' } }), /owl-nohat/);
@@ -200,8 +201,13 @@ test('doplňky sovy: uložená volba se očistí (zamčené, špatné místo, ne
 
 test('doplňky sovy: vrstvy se kreslí v pořadí krk → obličej → hlava → ruka a neznámé se vynechají', () => {
     const html = Owl.layersHtml({ head: { id: 'koruna', color: 'modra' }, neck: { id: 'sala', color: 'original' }, face: { id: 'nic', color: 'x' }, hand: { id: 'lupa', color: 'zelena' } });
-    const sources = [...html.matchAll(/src="([^"]+)"/g)].map(match => match[1]);
+    const sources = [...html.matchAll(/src="([^"]+)"/g)].map(match => match[1]).filter(src => !src.endsWith('-lem.webp'));
     assert.deepEqual(sources, ['icons/doplnky/sala.webp', 'icons/doplnky/koruna-modra.webp', 'icons/doplnky/lupa-zelena.webp']);
+    // Lem každého doplňku leží pod sovou (záporná vrstva uvnitř obalu s isolate), doplňky nad ní
+    assert.deepEqual([...html.matchAll(/src="icons\/doplnky\/([a-z-]+)-lem\.webp" alt="" class="[^"]* -z-10"/g)].map(match => match[1]), ['sala', 'koruna', 'lupa']);
+    assert.equal(html.match(/-z-10/g).length, 3, 'jen lemy');
+    assert.match(Owl.logoHtml('', '', { neck: { id: 'sala', color: 'original' } }), /^<span data-owl class="relative isolate [^"]*"><img src="icons\/logo\.webp"/, 'logo je první obrázek (masky čepice a ruky)');
+    assert.match(Owl.owlAvatarHtml('robe=modra;neck=sala.original'), /^<span class="relative isolate /);
     assert.equal(Owl.layerSrc('koruna', 'nevim'), 'icons/doplnky/koruna.webp');
     assert.equal(Owl.layerSrc('__proto__', 'modra'), null);
     assert.equal(Owl.layersHtml({}), '');
@@ -360,13 +366,13 @@ test('doplňky za zběhlost: každé téma má doplněk vázaný na odznak, kter
 
 test('vlajka: barvu mění jen plátno, tyčka je samostatná vrstva nad ním a barvu nemění', () => {
     const html = Owl.layersHtml({ hand: { id: 'vlajka', color: 'h300' } });
-    const imgs = html.match(/<img [^>]*>/g);
-    assert.equal(imgs.length, 2);
+    const imgs = html.match(/<img [^>]*>/g).slice(1);
+    assert.equal(imgs.length, 2, 'bez lemu');
     assert.match(imgs[0], /data-acc-base="icons\/doplnky\/vlajka\.webp" data-acc-hue="300"/, 'plátno se přebarví');
     assert.match(imgs[1], /src="icons\/doplnky\/vlajka-zaklad\.webp"/);
     assert.doesNotMatch(imgs[1], /data-acc-hue/, 'tyčka zůstává');
     assert.match(Owl.layersHtml({ hand: { id: 'vlajka', color: 'zelena' } }), /vlajka-zelena\.webp.*vlajka-zaklad\.webp/);
-    assert.equal(Owl.layersHtml({ hand: { id: 'lupa', color: 'zelena' } }).match(/<img /g).length, 1, 'ostatní doplňky mají jednu vrstvu');
+    assert.equal(Owl.layersHtml({ hand: { id: 'lupa', color: 'zelena' } }).match(/<img /g).length, 2, 'ostatní doplňky mají lem a jednu vrstvu');
 });
 
 test('odměna za odznak: Look řekne, co přesně odznak odemkne (nebo že dává jen slávu)', () => {
@@ -404,9 +410,9 @@ test('sezónní doplňky (obrázky č. 134–145): jen ze Sezónní truhly svéh
     assert.equal(Owl.layerSrc('lampion', 'modra'), 'icons/doplnky/lampion-modra.webp');
     assert.doesNotMatch(Owl.layersHtml({ head: { id: 'dyne', color: 'h120' } }), /data-acc-hue/, 'pevné barvy ani vlastní odstín');
     assert.deepEqual(Owl.parseOwl('robe=modra;head=dyne.cervena;hand=zmrzlina.zelena'), { robe: 'modra', acc: { head: { id: 'dyne', color: 'original' }, hand: { id: 'zmrzlina', color: 'zelena' } } });
-    // Čepici skryje zimní čepice a slaměný klobouk, dýně ne; ruku skryje lampion
+    // Čepici skryje zimní čepice, slaměný klobouk i dýně (jinak by za ní čouhala); ruku skryje lampion
     assert.match(Owl.owlAvatarHtml('robe=zelena;head=slamak.original;hand=lampion.zluta'), /owl-nohat owl-nohand.*doplnky\/slamak\.webp.*doplnky\/lampion-zluta\.webp/);
-    assert.doesNotMatch(Owl.logoHtml('', '', { head: { id: 'dyne', color: 'original' } }), /owl-nohat/);
+    assert.match(Owl.logoHtml('', '', { head: { id: 'dyne', color: 'original' } }), /owl-nohat/);
     // Výběr v Nastavení: sezónní doplněk jen vlastněný; u pevných barev místo palety věta
     const store = {};
     global.localStorage = { getItem: (key) => store[key] ?? null, setItem: (key, value) => { store[key] = value; } };
@@ -463,9 +469,9 @@ test('sady doplňků k tématům: ke kusu za zběhlost kus za 300 a za 1000 spr�
     }, 'všech 16 témat má celou sadu tří kusů (Historie od dodání dvourohého klobouku)');
     assert.match(Look.badgeRewardText('tema-historie-300'), /Dvourohý klobouk/);
     assert.deepEqual(Look.topicSet('neexistuje'), []);
-    // Ruka a peří se nebarví už v obrázku, takže popcorn je jediná vrstva
+    // Ruka a peří se nebarví už v obrázku, takže popcorn je lem a jediná vrstva
     const imgs = Owl.layersHtml({ hand: { id: 'popcorn', color: 'h120' } }).match(/<img [^>]*>/g);
-    assert.equal(imgs.length, 1);
+    assert.equal(imgs.length, 2);
 });
 
 test('celý look tématu: sova nosí všechny kusy sady (v jakýchkoli barvách), Historie se třemi kusy', () => {

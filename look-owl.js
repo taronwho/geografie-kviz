@@ -1,4 +1,5 @@
-// Doplňky sovy: průhledné vrstvy icons/doplnky/<doplněk>[-<barva>].webp (scripts/owl-accessories.py) se kladou přes logo sovy.
+// Doplňky sovy: průhledné vrstvy icons/doplnky/<doplněk>[-<barva>].webp (scripts/oblekani/export.py) se kladou přes logo sovy.
+// Ke každé patří světlý lem <doplněk>-lem.webp, který leží pod sovou: sova i doplněk tak mají jednu souvislou obrubu jako samolepka.
 // Vrstva má rám loga rozšířený o okraje (koruna, sluchátka a lupa přesahují obrys), proto je větší než logo a posunutá do záporu.
 // Hráč si v Nastavení → Mudrlant (look-satnik.js) vybere doplněk v každém místě (hlava, obličej, krk, ruka) a jeho barvu.
 // Hotové barvy vrstev i ikonek dělá scripts/oblekani-barvy.py, vlastní odstín doplnky-barva.js. Používá MudrlantLook (look.js).
@@ -9,16 +10,19 @@
     else root.MudrlantOwl = api;
 })(typeof self !== 'undefined' ? self : this, (Look, Core, Flags, AccColor) => {
     'use strict';
-    // Okraje vrstvy v podílu rozměrů loga (musí odpovídat PAD ve scripts/owl-accessories.py)
+    // Okraje vrstvy v podílu rozměrů loga (musí odpovídat rámu ve scripts/oblekani/export.py)
     const PAD = { l: 0.34, r: 0.22, t: 0.26, b: 0.12 };
     const LAYER_CLASS = 'pointer-events-none absolute left-[-34%] top-[-26%] w-[156%] max-w-none select-none';
+    // Lem doplňku: pod sovou i pod všemi doplňky (obal sovy má isolate, takže záporná vrstva zůstane uvnitř něj)
+    const RIM_CLASS = `${LAYER_CLASS} -z-10`;
+    const WRAP_CLASS = 'relative isolate inline-flex shrink-0';
     // Vlajka státu na plátně vlaječky (doplněk s flags: true): kontejner stejné velikosti jako vrstva, který maskou (třída owl-flag v src/input.css,
     // icons/doplnky/vlajka-maska.webp) ořízne obrázek vlajky na tvar plátna; vlajka je roztažená přes ohraničení plátna a přes ni se násobí stínování
-    // (vlnění látky). Rozměry rámu a ohraničení vypisuje scripts/owl-accessories.py (třídy musí být vypsané celé, ať je Tailwind najde).
+    // (vlnění látky). Rozměry rámu a ohraničení vypisuje scripts/oblekani/export.py (třídy musí být vypsané celé, ať je Tailwind najde).
     // Kontejner je <span> (ne <div>): sova bývá uvnitř <p> nebo <button> a <div> by parser z odstavce vyhodil, takže by se vrstvy rozpadly mimo obal sovy.
     // Kontejner je průhledný, dokud se vlajka nenačte (offline zůstane modré plátno).
     const FLAG_BOX_CLASS = 'block pointer-events-none absolute left-[-34%] top-[-26%] w-[156%] aspect-[402/443] max-w-none select-none owl-flag opacity-0';
-    const FLAG_IMG_CLASS = 'absolute max-w-none select-none object-cover owl-flag-img left-[10.7%] top-[30.7%] w-[20.9%] h-[19.64%]';
+    const FLAG_IMG_CLASS = 'absolute max-w-none select-none object-cover owl-flag-img left-[11.1%] top-[29.2%] w-[20.1%] h-[22.23%]';
     const FLAG_SHADE_CLASS = 'absolute inset-0 h-full w-full max-w-none select-none mix-blend-multiply';
     const FLAG_THUMB_WIDTH = 120;
     // Pořadí kreslení: krk dole, pak obličej, hlava a ruka nahoře
@@ -67,7 +71,7 @@
         const src = entry ? layerSrc(entry.id, flag ? 'original' : entry.color) : null;
         if (!src) return '';
         // Pevná část doplňku (třeba tyčka vlajky) se nepřebarvuje: samostatná vrstva nad barevnou
-        return `<img ${attrs} ${flag ? `src="${src}"` : imageAttrs(entry.id, entry.color)} alt="" class="${LAYER_CLASS}">`
+        return `<img ${attrs} src="icons/doplnky/${item.id}-lem.webp" alt="" class="${RIM_CLASS}"><img ${attrs} ${flag ? `src="${src}"` : imageAttrs(entry.id, entry.color)} alt="" class="${LAYER_CLASS}">`
             + (flag ? `<span ${attrs} class="${FLAG_BOX_CLASS}"><img ${attrs} data-owl-flag-img src="${escapeHtml(flag)}" alt="" class="${FLAG_IMG_CLASS}"><img ${attrs} src="icons/doplnky/${item.id}-stin.webp" alt="" class="${FLAG_SHADE_CLASS}"></span>` : '')
             + (item.fixed ? `<img ${attrs} src="icons/doplnky/${item.id}-zaklad.webp" alt="" class="${LAYER_CLASS}">` : '');
     }).join('');
@@ -183,7 +187,7 @@
         if (parsed.pose) return poseHtml(parsed.pose, parsed.robe, parsed.robeColor);
         const file = robeFile(parsed.robe);
         const src = `${logoBase(parsed.acc, parsed.age || 1)}${file === 'vinova' ? '' : `-${file}`}.webp`;
-        return `<span class="relative inline-flex shrink-0 ${wrapClass}${maskClass(parsed.acc)}"><img data-keep${robeColorAttr(parsed.robe, parsed.robeColor)} src="${src}" alt="" class="${imgClass}">${layersHtml(parsed.acc, 'data-keep')}</span>`;
+        return `<span class="${WRAP_CLASS} ${wrapClass}${maskClass(parsed.acc)}"><img data-keep${robeColorAttr(parsed.robe, parsed.robeColor)} src="${src}" alt="" class="${imgClass}">${layersHtml(parsed.acc, 'data-keep')}</span>`;
     };
 
     // Celý look tématu na sově z textu profilu (nebo z { robe, acc }): { topic, title, topicTitle } nebo null. Sova titulu (póza) doplňky
@@ -209,10 +213,10 @@
     const myAge = () => (Look && Look.ageStage ? Look.ageStage() : 1);
     const logoBase = (acc, age = myAge()) => `icons/logo${age > 1 ? `-vek${age}` : ''}${Look && Look.monocleShown && !Look.monocleShown(acc) ? '-bez-monoklu' : ''}`;
     const logoHtml = (wrapClass, imgClass, acc = currentAcc()) =>
-        `<span data-owl class="relative inline-flex shrink-0 ${wrapClass}${maskClass(acc)}"><img src="${logoBase(acc)}.webp" alt="" class="${imgClass}">${layersHtml(acc)}</span>`;
+        `<span data-owl class="${WRAP_CLASS} ${wrapClass}${maskClass(acc)}"><img src="${logoBase(acc)}.webp" alt="" class="${imgClass}">${layersHtml(acc)}</span>`;
 
     // Výraz očí přes logo (hlavička reaguje na XP, hlavicka-pohyb.js): průhledná vrstva icons/vyrazy/<výraz>-vek<n>[-monokl][-<barva>].webp
-    // (scripts/owl-expressions.py) ve stejném rámu jako logo (258 × 320), pro stupeň stárnutí, s monoklem nebo bez něj (jako logo)
+    // (scripts/owl-expressions.py) ve stejném rámu jako logo, pro stupeň stárnutí, s monoklem nebo bez něj (jako logo)
     // a v barvě obleku (obrys kolem očí je přebarvený jako talár). Vlastní barva obleku (robe-color.js) předpřipravenou vrstvu nemá:
     // vínová (tenký obrys v hlavičce nepoznat). S doplňkem v obličeji, který zakrývá oči (brýle, maska, páska), null: výraz se vynechá.
     const EXPRESSIONS = ['mrknuti', 'prekvapeni', 'srdicka', 'spanek', 'spiralky', 'urazeny'];

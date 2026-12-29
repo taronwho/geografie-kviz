@@ -56,9 +56,9 @@
             out: [[137, 54, 150, 72], [174, 54, 188, 72], [156, 248, 169, 272]]
         }
     };
-    // Stárnoucí Mudrlant (icons/logo-vek<n>[-bez-monoklu].webp, scripts/owl-age.py): oči se nepřebarví (jako AREAS ve scripts/owl-robes.py;
-    // logo má šířku 258, souřadnice jsou přepočtené na 320)
-    const AGE_AREA = { in: [[0, 0, 320, 320]], out: [[97, 128, 238, 166]] };
+    // Stárnoucí Mudrlant (icons/logo-vek<n>[-bez-monoklu].webp, scripts/owl-age.py): duhovky se nepřebarví, tmavý obrys kolem
+    // očí ano, ať sedí ke zbytku obrysu (jako AREAS ve scripts/owl-robes.py; souřadnice jsou přepočtené na 320)
+    const AGE_AREA = { outline: true, in: [[0, 0, 320, 320]], out: [[97, 128, 238, 166]] };
     const areaFor = (src) => {
         if (/logo-vek\d(?:-bez-monoklu)?\.webp$/.test(String(src || ''))) return AGE_AREA;
         const m = /sova-(titul-\d+)\.webp$/.exec(String(src || ''));
@@ -93,7 +93,7 @@
             if (!w) continue;
             // světle červený až růžový jazyk a zobáček zůstanou
             w *= 1 - clip((v - 0.62) / 0.1) * clip((hd + 8) / 6);
-            if (area && !insideArea(area, p % width, Math.floor(p / width), width, height)) w = 0;
+            if (area && !(area.outline && v < 0.32 && hd < -8) && !insideArea(area, p % width, Math.floor(p / width), width, height)) w = 0;
             if (w <= 0) continue;
             const [nr, ng, nb] = hsvToRgb(spec.hue, clip(s * spec.sat), clip(v * spec.val));
             data[i] = Math.round((r * (1 - w) + nr * w) * 255);
