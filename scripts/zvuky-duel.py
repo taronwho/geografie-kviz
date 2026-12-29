@@ -285,7 +285,7 @@ ZVUKY = [
      lambda: [telefon(N('ele-sopka-b', 0.05, 1.8), 0.4)],
      lambda: [telefon(N('ele-sopka-a', 0.15, 1.85), 0.4)]),
     ('duel-prasklina', 'Vejce praská', -19, 0.12,
-     lambda: [N('hnizdo-vejce-prasklina-a', 0, 0.32), N('hnizdo-vejce-prasklina-b', 0, 0.36), rychlost(N('hnizdo-vejce-prasklina-a', 0, 0.32), 1.1)],
+     lambda: [dozni(N('hnizdo-vejce-prasklina-a', 0, 0.32), 0.04, 0.06), dozni(N('hnizdo-vejce-prasklina-b', 0, 0.36), 0.05, 0.08), dozni(rychlost(N('hnizdo-vejce-prasklina-a', 0, 0.32), 1.1), 0.04, 0.06)],
      lambda: [N('hnizdo-vejce-lihnuti-b', 0, 0.2), rychlost(N('hnizdo-vejce-lihnuti-b', 0, 0.2), 0.9), rychlost(N('hnizdo-vejce-lihnuti-a', 0, 0.3), 1.05)]),
     ('duel-lihnuti', 'Z vejce se vylíhne tvor', -18, 0.3,
      lambda: [smichej((N('hnizdo-vejce-lihnuti-a', 0, 0.95), 0, 0), (melodie([(67, 0, 0.4, 0.8), (72, 0.12, 0.7, 1)]), 0.16, -6)), smichej((N('hnizdo-vejce-lihnuti-b', 0, 0.95), 0, 0), (melodie([(67, 0, 0.4, 0.8), (72, 0.12, 0.7, 1)]), 0.16, -6))],
