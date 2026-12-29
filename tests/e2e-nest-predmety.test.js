@@ -174,9 +174,7 @@ test('Hnízdo oddíl 138: nabídka dne, posouvané zboží a vitrína nálezů',
             await tab.waitForSelector('[data-nest-screen="market"] [data-market-offer]');
             const offer = await tab.$$eval('[data-market-offer] [data-action="nest-buy"]', els => els.map(el => el.dataset.item));
             assert.deepEqual(offer, Nest.dayOffer(DAY));
-            assert.match(await text(tab, '[data-market-offer]'), /Dnes levnější/);
-            assert.equal(await tab.$$eval('[data-market-offer] [data-item-old]', els => els.length), 3, 'u každé věci i stará cena');
-            assert.doesNotMatch(await text(tab, '[data-market-offer]'), /zbýv|hodin|poslední/i, 'žádný nátlak');
+            assert.doesNotMatch(await text(tab, '[data-market-offer]'), /slev|akce|jen dnes|zbýv|hodin/i, 'žádný nátlak');
             await shot(tab, `trznice-${sfx}`);
             const cats = await tab.$$eval('[data-action="nest-market-cat"]', els => els.map(el => el.dataset.cat));
             const seen = new Set();

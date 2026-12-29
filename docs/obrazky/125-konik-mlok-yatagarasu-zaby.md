@@ -66,12 +66,3 @@ Vše jen ze zdrojů, které v repozitáři byly, žádný nový obrázek.
 - **Portréty karet** (`duel-portrety.js`): znovu spočítané z opravených očí, změnilo se jen osm nových druhů.
 - **Co zůstalo:** u Yatagarasu 3 a 4 je pod ocasem malý schodek krémového okraje a břicho má rovnější spodek, Měsíční trojbarvá má drobné
   tečky u stehna. Víc by spravil jen nový zdrojový obrázek. Popelavá barva mloka se od původní liší málo (černá kůže).
-
-### Čirý rosol vajec žab a mloka (29. 12. 2026)
-
-Rosol kolem vajíčka je ve skutečnosti čirý a bezbarvý, vejce ho ale měla béžový, šedozelený, modrý, růžový a olivový. Zdroje `vejce-prirodni-{strasna,dvoubarva,barvirska,trojbarva,rohatka,mlok}.png` se upravily výpočtem, bez generování (0 kreditů):
-
-- Rosol mezi obrysem a kuličkou má pětinu původní sytosti a střední jas 205, odlesky zůstaly světlé. Rohatka má kresbu rosolu z trojbarvy (stejný tvar vejce), z olivového by se odlesky a stíny nevyrovnaly.
-- Tmavý obrys, krémový okraj a kuličky jsou beze změny, takže se druhy dál liší kuličkou. Jen pralesnička barvířská má světlou spodní půlku o chlup teplejší, dřív byla celá šedá.
-- Přegenerovaná vejce, masky scény, skořápky, masky nátěru a tabulka v `nest-nater.js` (rohatce se horní kraj skořápky posunul o 1 bod). Obrysy pro praskliny (`scripts/vejce-obrys.py`) zůstaly stejné.
-- Kontrola: arch před a po ve zvětšení 2× na světlém i tmavém podkladu, tři nabarvená vejce, praskliny a obě skořápky.

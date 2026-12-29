@@ -110,7 +110,7 @@ test('sníh a padáky mají dárky, padáky jsou běžný druh', () => {
 
 // Od schématu 96 (docs/sovicka/77-cisty-den.md): předměty do Hnízda a balíček dne mají každý svůj dárek, obrázek předmětu vyskočí
 // z dárku (odznak), karta má řádek Do Hnízda; balíček bez vejce s poznámkou a v barvě balíčku
-const MECH = { kind: 'item', id: 'mech', n: 2, name: 'Mech', art: 'icons/hnizdo/predmet-mech.webp', label: 'Na stavbu' };
+const MECH = { kind: 'item', id: 'mech', n: 2, name: 'Mech', art: 'icons/hnizdo/predmet-mech.webp', label: 'Na stavbu hnízd' };
 const VIT = { kind: 'item', id: 'vitaminy', n: 1, name: 'Vitamíny', art: 'icons/hnizdo/predmet-vitaminy.webp', label: 'Do Hnízda' };
 const SAND = { kind: 'pack', title: 'Pískový balíček', egg: false, look: 'cistyk' };
 
@@ -141,7 +141,7 @@ test('dárek s předmětem: odznak s obrázkem a počtem, obsah s popiskem, obr�
     assert.doesNotMatch(html, /style="/);
     const prize = D.prizeHtml(items[1], h);
     assert.match(prize, /data-cdn-prize="item"/);
-    assert.match(prize, /Na stavbu/);
+    assert.match(prize, /Na stavbu hnízd/);
     assert.match(prize, /Mech 2×/);
     assert.match(D.prizeHtml(items[2], h), /Jen karty do Sbírky/);
     assert.equal(D.ariaOpen(items[1], 1, 4), 'Dárek 2 ze 4: Mech 2×');

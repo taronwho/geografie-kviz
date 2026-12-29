@@ -29,7 +29,7 @@ test('každé místo má čáru pelíšku, kartu, nástroj a hlášku', () => {
     // Tajemná hnízda (oddíl 72) mají jeden společný řádek s nepořádkem dubu: sedí v nich jen mládě, které čeká na svůj domov
     const places = Nest.HOMES.filter(place => !Nest.isTajne(place));
     const tajne = messPlace('tajne1');
-    assert.deepEqual([tajne.art, tajne.tool, messPlace('tajne31') === tajne], ['nest', MESS_PLACE.nest.tool, true]);
+    assert.deepEqual([tajne.art, tajne.tool, messPlace('tajne24') === tajne], ['nest', MESS_PLACE.nest.tool, true]);
     assert.ok(tajne.y >= 1150 && tajne.y <= 1280 && tajne.done.length <= 62, `${tajne.y}: ${tajne.done}`);
     const missing = places.filter(place => !MESS_PLACE[place]);
     assert.deepEqual(missing, [], missing.map(place => `Domov „${place}“ nemá nepořádek: přidej řádek do MESS_PLACE v nest-neporadek-ui.js a obrázek branding/hnizdo/neporadek-misto-${place}.png (python3 scripts/hnizdo-art.py neporadek-misto-${place}).`).join('\n'));

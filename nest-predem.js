@@ -80,7 +80,7 @@
             { id: 'doma', core: true, list: [...taking.flatMap(id => [...creatureArt(Nest, state.c[id], true), ...coatArt(Nest, state, id)]), ...home.flatMap(([place, id]) => [...creatureArt(Nest, state.c[id], true), ...scene(place, tod), ...(state.c[id].hatched ? get('mess', place, state.c[id].sp) : [])]), ...extras] },
             { id: 'okna', core: true, list: [...COMMON.map(name => `${Nest.ART}/${name}.webp`), ...get('trip', tod)] },
             { id: 'mista', core: true, list: places.flatMap(place => scene(place, tod)) },
-            { id: 'predmety', core: true, list: [...Nest.ITEM_IDS, ...(Nest.homesToBuild(state).length ? Nest.HOME_MATS : [])].map(Nest.itemArt) },
+            { id: 'predmety', core: true, list: Nest.ITEM_IDS.map(Nest.itemArt) },
             { id: 'les', core: true, list: forest.length ? [...get('forest', tod), ...all(forest, false)] : [] },
             { id: 'karty', core: false, list: get('cards', state) },
             { id: 'tvorove', core: false, list: all(forest, true) },

@@ -9,7 +9,7 @@
     else root.MudrlantNestDobyvaniOdmeny = { create };
 })(typeof self !== 'undefined' ? self : this, (ctx) => {
     'use strict';
-    const { basic, clone, grant, has, hash, isDay, minDay, piece, started, timeIn, homeDrop, joinCounts } = ctx;
+    const { basic, clone, grant, has, hash, isDay, minDay, piece, started, timeIn } = ctx;
     // Peříčka: řádek = 1. až 3. místo, sloupec = kolikátá hra dne. S boty krát jejich podíl (jako XP), nejméně CONQUEST_MIN
     const CONQUEST_FEATHERS = [[24, 18, 12], [16, 12, 8], [10, 8, 5]];
     const CONQUEST_MIN = 2;
@@ -79,10 +79,8 @@
             basic(state, extra, firstKey(on));
             grant(state, firstKey(on), on, extra);
         }
-        // Kus na domov pro ptáka ze země (nest-domov-stavba.js, oddíl 164) navíc, má vlastní klíč podle čísla hry
-        const home = has(state.g, key) ? homeDrop(state, on, 'hra', `dobyvani|${id}`) : null;
         const after = sumOf(state, on);
-        return { state, got: { f: Math.max(0, after.f - before.f), i: joinCounts(Object.fromEntries(Object.entries(after.i).map(([item, n]) => [item, n - (before.i[item] || 0)]).filter(([, n]) => n > 0)), home) } };
+        return { state, got: { f: Math.max(0, after.f - before.f), i: Object.fromEntries(Object.entries(after.i).map(([item, n]) => [item, n - (before.i[item] || 0)]).filter(([, n]) => n > 0)) } };
     };
     return { CONQUEST_DAY, CONQUEST_FEATHERS, CONQUEST_MATS, CONQUEST_MIN, CONQUEST_PIECES, conquestReward, rankConquest };
 });

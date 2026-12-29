@@ -13,7 +13,7 @@
     'use strict';
     const {
         addCreature, addDays, AUTO_AT, cleanName, clone, COLOR_IDS, COLORS, colorsFor, creatureSex, eggSpec, ensureSeed, fail, FIXED_SEX, forestSlots, GAME_ITEMS, grant, growOf,
-        has, hash, ID, inHome, inSit, isAdult, isDay, isObject, isReadySp, isSuperSp, isTajne, tajneInfo, maxDay, minDay, newCreature, PERCHES, pickWeighted, rand,
+        has, hash, ID, inHome, inSit, isAdult, isDay, isObject, isReadySp, isSuperSp, isTajne, maxDay, minDay, newCreature, PERCHES, pickWeighted, rand,
         SPECIES, SPECIES_IDS, STORE_MAX, stored, devDone, rollColor, traitsOf
     } = ctx;
 
@@ -227,7 +227,7 @@
     const whereText = (c) => {
         if (!c) return '';
         if (c.w === 'memory') return c.end === 'wild' ? 'v divočině' : ['gift', 'trade', 'sold', 'burza'].includes(c.end) ? 'u jiného hráče' : 've vzpomínkách';
-        return WHERE_TEXT[c.w] || (isTajne(c.w) ? tajneInfo(c.w).where : 'v hnízdě');
+        return WHERE_TEXT[c.w] || (isTajne(c.w) ? 'v Tajemném hnízdě' : 'v hnízdě');
     };
     // Rodič, jak ho ukázat: živý tvor ve hře (stejné semínko a druh), jinak zápis z rodokmenu
     const parentView = (state, p, own) => {

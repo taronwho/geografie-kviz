@@ -20,13 +20,11 @@
         // Dlaždice věci na kartě Zboží: obrázek s počtem v zásobě, název, cena a u jídla a hraček, co posílí (oddíly 135 a 138)
         const itemTile = (bal, id) => {
             const item = Nest.ITEMS[id];
-            const price = Nest.priceOf(id, today());
-            const sale = price < item.price;
-            const afford = bal.feathers >= price;
+            const afford = bal.feathers >= item.price;
             const gives = ZasobaUi.givesOf(Nest, id);
-            return `<button type="button" data-action="nest-buy" data-item="${id}" ${afford ? '' : 'aria-disabled="true"'} aria-label="${esc(`${item.name}, ${price} peříček${sale ? ` místo ${item.price}` : ''}${item.cure === '*' ? ', lék na každou nemoc' : item.cure ? `, lék: ${Nest.ILLS[item.cure].name}` : ''}${item.boost ? ', posilovač' : ''}${gives ? `. ${gives.gives}` : ''}. Máš ${bal.items[id] || 0}`)}" class="hn-panel${item.tier === 'better' ? ' hn-rare' : item.cure ? ' hn-cure-ring' : ''} relative flex min-h-[3.3rem] min-w-0 items-center gap-1.5 rounded-xl px-1.5 py-1 text-left ${afford ? '' : 'opacity-60'} short:min-h-[2.9rem]">
+            return `<button type="button" data-action="nest-buy" data-item="${id}" ${afford ? '' : 'aria-disabled="true"'} aria-label="${esc(`${item.name}, ${item.price} peříček${item.cure === '*' ? ', lék na každou nemoc' : item.cure ? `, lék: ${Nest.ILLS[item.cure].name}` : ''}${item.boost ? ', posilovač' : ''}${gives ? `. ${gives.gives}` : ''}. Máš ${bal.items[id] || 0}`)}" class="hn-panel${item.tier === 'better' ? ' hn-rare' : item.cure ? ' hn-cure-ring' : ''} relative flex min-h-[3.3rem] min-w-0 items-center gap-1.5 rounded-xl px-1.5 py-1 text-left ${afford ? '' : 'opacity-60'} short:min-h-[2.9rem]">
                 <span class="relative shrink-0">${img(Nest.itemArt(id), 'h-8 w-8 object-contain short:h-7 short:w-7')}${bal.items[id] ? `<span data-item-count class="hn-badge absolute -bottom-1 -right-0.5 min-w-[1.15rem] rounded-full px-1 text-center text-[9px] font-black leading-[1.15rem] tabular-nums">${bal.items[id] > 99 ? '99+' : bal.items[id]}</span>` : ''}</span>
-                <span class="min-w-0 flex-1"><span class="hn-ink block hyphens-auto wrap-anywhere text-[10.5px] font-black leading-[1.1]" lang="cs">${esc(item.name)}</span><span class="flex flex-wrap items-center gap-x-1 text-[11px] font-black tabular-nums leading-tight text-gold-700 dark:text-gold-300"><span class="flex items-center gap-0.5">${feather('h-3.5 w-3.5')}${price}${sale ? `<s data-item-old aria-hidden="true" class="hn-ink-2 text-[9.5px] font-bold">${item.price}</s>` : ''}</span>${gives ? `<span data-item-gives class="hn-ink-2 text-[9.5px] font-bold">${esc(gives.name)}</span>` : ''}</span></span>
+                <span class="min-w-0 flex-1"><span class="hn-ink block hyphens-auto wrap-anywhere text-[10.5px] font-black leading-[1.1]" lang="cs">${esc(item.name)}</span><span class="flex flex-wrap items-center gap-x-1 text-[11px] font-black tabular-nums leading-tight text-gold-700 dark:text-gold-300"><span class="flex items-center gap-0.5">${feather('h-3.5 w-3.5')}${item.price}</span>${gives ? `<span data-item-gives class="hn-ink-2 text-[9.5px] font-bold">${esc(gives.name)}</span>` : ''}</span></span>
             </button>`;
         };
         const HINTS = {
@@ -63,10 +61,10 @@
                 const cat = MARKET_CATS.find(item => item.id === ctx.marketCat) || MARKET_CATS[0];
                 const chips = `<div role="tablist" aria-label="Druh zboží" class="flex shrink-0 gap-1">${MARKET_CATS.map(item => `<button type="button" role="tab" data-action="nest-market-cat" data-cat="${item.id}" aria-selected="${item.id === cat.id}" class="${item.id === cat.id ? 'hn-tab-on' : 'hn-tab'} min-h-[2.25rem] min-w-0 flex-1 rounded-xl px-0.5 text-[11px] font-black leading-tight">${esc(item.label)}</button>`).join('')}</div>`;
                 const all = Nest.marketItems(t).filter(id => !Nest.ITEMS[id].tone && cat.has(Nest.ITEMS[id]));
-                // Nabídka dne: tři věci, pro všechny stejné, dnes levnější (Nest.dayOffer, Nest.priceOf)
+                // Nabídka dne: tři věci, pro všechny stejné, jen střídání (Nest.dayOffer). Cena je běžná a koupit jdou kdykoli
                 const offer = Nest.dayOffer(t);
                 body = `${offer.length ? `<section data-market-offer aria-label="Nabídka dne" class="hn-offer flex shrink-0 flex-col gap-1 rounded-2xl p-1.5">
-                    <p class="flex items-baseline gap-1.5 px-1"><span class="hn-ink text-[12px] font-black leading-tight">Nabídka dne</span><span class="hn-ink-2 min-w-0 flex-1 text-right text-[10.5px] font-semibold leading-tight">Dnes levnější</span></p>
+                    <p class="flex items-baseline gap-1.5 px-1"><span class="hn-ink text-[12px] font-black leading-tight">Nabídka dne</span><span class="hn-ink-2 min-w-0 flex-1 text-right text-[10.5px] font-semibold leading-tight">Koupíš je i kdykoli jindy</span></p>
                     <div class="grid grid-cols-3 gap-1.5 short:gap-1">${offer.map(id => itemTile(bal, id)).join('')}</div></section>` : ''}
                 ${chips}<div data-market-cat="${cat.id}" class="hn-list grid flex-1 grid-cols-3 content-start gap-1.5 short:gap-1">${all.map(id => itemTile(bal, id)).join('')}</div>
                 <p class="${HINT}">${HINTS[cat.id] || HINTS.vse}</p>`;
@@ -214,8 +212,7 @@
             if (isFull(id)) { openFull(); return; }
             const state = load();
             const bal = Nest.balance(state);
-            const price = Nest.priceOf(id, today());
-            const afford = bal.feathers >= price;
+            const afford = bal.feathers >= item.price;
             const { max, by } = Nest.buyLimit(state, id, today());
             const many = max > 1;
             const n = many ? Math.max(1, Math.min(max, Math.floor(want) || 1)) : 1;
@@ -224,11 +221,11 @@
             const refuse = guest && guest.hatched && !item.only && !Nest.fitsSpecies(id, guest.sp) ? Nest.onlyText(id, guest.sp) : '';
             dialog(`Koupit: ${item.name}?`, `
                 <div data-buy-confirm="${id}" data-buy-n="${n}" class="flex flex-col gap-3">
-                    <div class="flex items-center gap-3">${img(Nest.itemArt(id), 'h-16 w-16 shrink-0 object-contain')}<div class="min-w-0 flex-1"><p class="text-[13.5px] font-semibold leading-snug text-slate-700 dark:text-slate-200">${esc(itemPurpose(id))}</p><p class="mt-1 text-[12.5px] font-bold text-slate-500 dark:text-slate-400">Máš ${bal.items[id] || 0}× · cena ${price < item.price ? `<s>${item.price}</s> ` : ''}${price} peříček <span class="whitespace-nowrap">(máš ${bal.feathers})</span></p></div></div>
+                    <div class="flex items-center gap-3">${img(Nest.itemArt(id), 'h-16 w-16 shrink-0 object-contain')}<div class="min-w-0 flex-1"><p class="text-[13.5px] font-semibold leading-snug text-slate-700 dark:text-slate-200">${esc(itemPurpose(id))}</p><p class="mt-1 text-[12.5px] font-bold text-slate-500 dark:text-slate-400">Máš ${bal.items[id] || 0}× · cena ${item.price} peříček <span class="whitespace-nowrap">(máš ${bal.feathers})</span></p></div></div>
                     ${refuse ? `<p data-buy-refuse class="hn-panel-warn rounded-xl px-3 py-2 text-[12.5px] font-bold leading-snug">${esc(refuse)}</p>` : ''}
                     ${many ? `<div data-buy-count class="flex items-center justify-center gap-2">${stepBtn('data-buy-step="-1"', 'minus', 'O kus méně', n <= 1)}<span data-buy-n-label class="hn-ink min-w-[3rem] text-center text-[20px] font-black tabular-nums">${n}×</span>${stepBtn('data-buy-step="1"', 'plus', 'O kus víc', n >= max)}</div>` : ''}
                     ${many && n >= max && BUY_WHY[by] ? `<p data-buy-limit class="-mt-1 text-center text-[12px] font-bold leading-snug text-slate-500 dark:text-slate-400">${esc(BUY_WHY[by])}</p>` : ''}
-                    <div class="grid ${many ? 'grid-cols-[auto_minmax(0,1fr)]' : 'grid-cols-2'} gap-2"><button type="button" data-close class="${BTN_SOFT}${many ? ' !px-4' : ''}"><i data-lucide="chevron-left" class="h-4 w-4"></i>Zpět</button><button type="button" data-buy-yes ${afford ? 'data-autofocus' : 'aria-disabled="true"'} class="${BTN} tabular-nums${afford ? '' : ' opacity-60'}">${feather('h-5 w-5')}${many ? `Koupit ${n} za ${price * n}` : `Koupit za ${price}`}</button></div>
+                    <div class="grid ${many ? 'grid-cols-[auto_minmax(0,1fr)]' : 'grid-cols-2'} gap-2"><button type="button" data-close class="${BTN_SOFT}${many ? ' !px-4' : ''}"><i data-lucide="chevron-left" class="h-4 w-4"></i>Zpět</button><button type="button" data-buy-yes ${afford ? 'data-autofocus' : 'aria-disabled="true"'} class="${BTN} tabular-nums${afford ? '' : ' opacity-60'}">${feather('h-5 w-5')}${many ? `Koupit ${n} za ${item.price * n}` : `Koupit za ${item.price}`}</button></div>
                 </div>`, (event) => {
                 const t = event.target;
                 const stepper = t.closest('[data-buy-step]');

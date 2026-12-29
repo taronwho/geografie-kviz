@@ -31,7 +31,7 @@
         if (!c || kind === 'krmitko' || kind === 'tajne' || Nest.isDomov(kind)) return { list: [], swap: false };
         // Host (běžný či vzácný tvor, který se hodí do získaného domova) může i do domova; domov je v nabídce první
         // (vejce jen do hnízd na stromě a do Tajemného hnízda, domov by prozradil, kdo se vylíhne)
-        const all = [...(c.hatched ? Nest.hostDomovy(c.sp) : [Nest.freeTajne(state, c)].filter(Boolean)), ...Nest.builtNests(state)];
+        const all = [...(c.hatched ? Nest.hostDomovy(c.sp) : [Nest.freeTajne(state)].filter(Boolean)), ...Nest.builtNests(state)];
         const list = all.filter(p => (from === 'forest' ? Nest.canBringHome(state, id, p) : Nest.canPlace(state, c, p) && !Nest.homeId(state, p)));
         if (list.length || from === 'forest') return { list, swap: false };
         return { list: all.filter(p => leaving(id, from, p)), swap: true };

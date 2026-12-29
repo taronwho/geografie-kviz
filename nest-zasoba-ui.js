@@ -90,7 +90,7 @@
             action = { kind: 'tab', tab, label: 'Použít' };
         }
         const sold = Nest.MARKET_ITEMS.includes(id) && (!today || Nest.inSeason(id, today));
-        return { id, name: item.name, n, tier: TIER_LABEL[item.tier] || '', text: purpose(Nest, id, (home && home.sp) || ''), fact: item.fact || '', price: sold ? Nest.priceOf(id, today) : 0, action };
+        return { id, name: item.name, n, tier: TIER_LABEL[item.tier] || '', text: purpose(Nest, id, (home && home.sp) || ''), fact: item.fact || '', price: sold ? item.price : 0, action };
     };
 
     const create = (ctx) => {

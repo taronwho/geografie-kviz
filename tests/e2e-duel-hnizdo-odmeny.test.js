@@ -23,7 +23,7 @@ const clock = (context) => context.clock.setFixedTime(new Date(`${TODAY}T10:00:0
 const TYDEN = `duel-tyden|${MONDAY}`;
 
 const kid = (nest) => {
-    nest.c.mala = { grown: [], gn: 3, boost: [], done: {}, sick: {}, cured: {}, name: 'Malá', nameAt: 1, pet: '', end: '', endDay: '', endCare: '', pe: -1, peAt: 0, eg: { s: 'ovalne-hladke', c: 'kremova' }, sp: 'sycek', got: Nest.addDays(TODAY, -12), hatched: Nest.addDays(TODAY, -5), w: 'nest', at: 2, col: 'puvodni', ob: ['biologie'] };
+    nest.c.mala = { grown: [], gn: 3, boost: [], done: {}, sick: {}, cured: {}, name: 'Malá', nameAt: 1, pet: '', end: '', endDay: '', endCare: '', pe: -1, peAt: 0, eg: { s: 'ovalne-hladke', c: 'kremova' }, sp: 'husa', got: Nest.addDays(TODAY, -12), hatched: Nest.addDays(TODAY, -5), w: 'nest', at: 2, col: 'puvodni', ob: ['biologie'] };
     return nest;
 };
 let no = 0;
@@ -77,10 +77,10 @@ test('Odměny do Hnízda: první výhra dne dá peříčka, materiál a věci, z
     const after = Nest.balance(state);
     assert.equal(after.feathers, before.feathers + 24);
     const count = (items) => Object.values(items).reduce((sum, n) => sum + n, 0);
-    assert.equal(count(after.items), count(before.items) + 5, 'dva kusy na hnízdo, kus na domov (labuť a ledňáček čekají na jezírko, oddíl 164) a dvě běžné věci');
+    assert.equal(count(after.items), count(before.items) + 4, 'dva kusy na stavbu a dvě běžné věci');
     const shown = await tab.$$eval('.dg-gain', list => list.map(el => [el.title, Number((el.querySelector('b') || { textContent: '1' }).textContent.replace('×', ''))]));
     assert.equal(shown[0][1], 24);
-    assert.equal(shown.slice(1).reduce((sum, [, n]) => sum + n, 0), 5);
+    assert.equal(shown.slice(1).reduce((sum, [, n]) => sum + n, 0), 4);
     for (const [name] of shown.slice(1)) assert.ok(Object.values(Nest.ITEMS).some(item => item.name === name), name);
     assert.deepEqual(state.dv[TODAY].length, 1);
     // Před další hrou: druhá výhra dne je menší a dá jeden kus na stavbu
@@ -164,7 +164,7 @@ test('Odměny do Hnízda: hra dohraná při zavřené aplikaci, odchod před odh
     await late.tab.reload();
     await nav.waitForHome(late.tab);
     await P.openDuel(late.tab);
-    assert.match(plain(await late.tab.textContent('[data-toast-text]')), /^Vyhraný duel ti dal 100 XP\. K tomu máš do Hnízda 24 peříček a 5 věcí\.$/);
+    assert.match(plain(await late.tab.textContent('[data-toast-text]')), /^Vyhraný duel ti dal 100 XP\. K tomu máš do Hnízda 24 peříček a 4 věci\.$/);
     await late.tab.waitForSelector('[data-duel-milnik="balicek"]');
     await late.tab.click('[data-duel-milnik] .dv-go');
     await late.tab.waitForFunction(() => !document.querySelector('[data-duel-milnik]'));
@@ -230,7 +230,7 @@ test('Odměny do Hnízda: nové zařízení, účet při hře neodpovídá. Odm�
     await nav.waitForHome(tab);
     await tab.waitForFunction(() => Object.keys((JSON.parse(localStorage.getItem('mudrlant.hnizdo') || '{}')).c || {}).length > 1, null, { timeout: 20000 });
     await P.openDuel(tab);
-    assert.match(plain(await tab.textContent('[data-toast-text]')), /^Z duelů máš do Hnízda 24 peříček a 5 věcí\.$/);
+    assert.match(plain(await tab.textContent('[data-toast-text]')), /^Z duelů máš do Hnízda 24 peříček a 4 věci\.$/);
     const state = await nestNow(tab);
     assert.deepEqual([Nest.balance(state).feathers, state.dv[TODAY].length, (await read(tab, 'duel')).nest], [had + 24, 1, undefined]);
     await tab.reload();

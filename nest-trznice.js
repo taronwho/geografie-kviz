@@ -10,7 +10,7 @@
     const {
         bump, addCreature, addDays, balance, clone, COMMON_CAP, commonCount, dayNum, EGG_CARD_TIERS, EGG_PRICE, eggSpec, eggTier, ensureDevice, fail, grant, has, hash,
         homeId, HOMES, inHome, isAdult, isCreatureSp, isDay, ITEM_IDS, ITEMS, kindOf, lastCare, maxDay, needsOf, NESTS, newCreature, phaseOf,
-        placeOf, rollExtraCard, SPECIES, spend, STORE_MAX, stored, freeHome, siteBuilt, placeFor, canPlace, isDomov, isTajne, kindFor, secretEgg, freeTajne, DOMOVY
+        placeOf, rollExtraCard, SPECIES, spend, STORE_MAX, stored, freeHome, siteBuilt, placeFor, canPlace, isDomov, isTajne, kindFor, DOMOVY
     } = ctx;
     // --- Tržnice, sklad vajec, předání do dobrých rukou ---
     const MARKET_ITEMS = ITEM_IDS.filter(id => ITEMS[id].price);
@@ -22,25 +22,16 @@
         return sn[0] <= sn[1] ? md >= sn[0] && md <= sn[1] : md >= sn[0] || md <= sn[1];
     };
     const marketItems = (today) => MARKET_ITEMS.filter(id => inSeason(id, today));
-    // Nabídka dne (oddíl 138): tři věci nahoře na kartě Zboží, pro všechny hráče stejné. Dnes jsou asi o desetinu levnější
-    // (dealPrice, přání uživatele 29. 12. 2026: „jinak to není žádná nabídka“), za běžnou cenu jdou koupit i kterýkoli jiný den. Z každé skupiny DAY_OFFER jedna věc, skupina se projde celá, než se začne opakovat (v každém kole v jiném
+    // Nabídka dne (oddíl 138): tři věci nahoře na kartě Zboží, pro všechny hráče stejné. Jen střídání, cena je běžná a všechno jde koupit
+    // i kterýkoli jiný den. Z každé skupiny DAY_OFFER jedna věc, skupina se projde celá, než se začne opakovat (v každém kole v jiném
     // pořadí a kolem přelomu kol nikdy dvakrát po sobě). Bez sezónních věcí, věcí jen pro některé druhy a barevných kuliček
     const DAY_OFFER = [
         ['jidlo', (item) => item.need === 'hlad' && !item.tone],
         ['hracka', (item) => item.need === 'nalada'],
         ['hnizdo', (item) => ['cistota', 'odpocinek'].includes(item.need) || Boolean(item.deco)]
     ];
-    let offerMemo = ['', []];
     const dayOffer = (today) => {
         if (!isDay(today)) return [];
-        if (offerMemo[0] !== today) offerMemo = [today, pickOffer(today)];
-        return [...offerMemo[1]];
-    };
-    // Cena v nabídce dne: o desetinu dolů, zaokrouhleno dolů, takže vždy aspoň o 1 peříčko (6 → 5, 25 → 22). Prodej za SELL_RATE je
-    // pořád míň, koupit a hned prodat se nevyplatí (hlídá test). priceOf = za kolik věc dnes je
-    const dealPrice = (price) => Math.max(1, Math.floor(price * 0.9));
-    const priceOf = (id, today) => { const { price } = ITEMS[id]; return price && dayOffer(today).includes(id) ? dealPrice(price) : price; };
-    const pickOffer = (today) => {
         const day = Math.max(0, dayNum(today));
         return DAY_OFFER.map(([group, fits]) => {
             const list = MARKET_ITEMS.filter(id => fits(ITEMS[id]) && !ITEMS[id].only && !ITEMS[id].season);
@@ -68,7 +59,7 @@
         const item = has(ITEMS, itemId) ? ITEMS[itemId] : null;
         if (!item || !item.price || !inSeason(itemId, today)) return { max: 0, by: '' };
         const bal = balance(state);
-        const limits = [['max', BUY_MAX], ['peri', Math.floor(bal.feathers / priceOf(itemId, today))]];
+        const limits = [['max', BUY_MAX], ['peri', Math.floor(bal.feathers / item.price)]];
         if (item.tier === 'basic') limits.push(['strop', Math.max(0, COMMON_CAP - commonCount(bal.items))]);
         if (item.keep) limits.push(['jednou', bal.items[itemId] > 0 ? 0 : 1]);
         const [by, max] = limits.reduce((low, next) => (next[1] < low[1] ? next : low));
@@ -90,10 +81,9 @@
         const common = item.tier === 'basic' ? commonCount(bal.items) : 0;
         if (item.tier === 'basic' && common >= COMMON_CAP) return { ...fail(input, `Zásoba je plná (${common} z ${COMMON_CAP}).`), full: true, common };
         if (item.tier === 'basic' && common + n > COMMON_CAP) return { ...fail(input, `V zásobě je místo už jen na ${COMMON_CAP - common} (${common} z ${COMMON_CAP}).`), common };
-        const price = priceOf(itemId, today);
-        if (bal.feathers < price * n) return fail(input, 'Nemáš dost peříček.');
+        if (bal.feathers < item.price * n) return fail(input, 'Nemáš dost peříček.');
         if (item.keep && bal.items[itemId] > 0) return fail(input, 'Tohle už máš.');
-        spend(state, price * n);
+        spend(state, item.price * n);
         const dev = ensureDevice(state);
         dev.b[itemId] = (dev.b[itemId] || 0) + n;
         return { state, ok: true, n };
@@ -106,16 +96,12 @@
         if (balance(state).feathers < offer.price) return fail(input, 'Nemáš dost peříček.');
         // Do prázdného hnízda (s více hnízdy do prvního prázdného), jinak do skladu
         const free = NESTS.includes(target) && siteBuilt(state, target) && !homeId(state, target) ? target : freeHome(state, 'nest');
-        const full = stored(state).length >= STORE_MAX;
+        const toNest = Boolean(free);
+        if (!toNest && stored(state).length >= STORE_MAX) return fail(input, `Sklad je plný (${STORE_MAX} vajec).`);
         spend(state, offer.price);
-        const egg = newCreature(offer.eg, today, 'sklad', now);
-        addCreature(state, offerId, egg);
-        // Vejce, které podle vzhledu na strom nepatří, jde rovnou do Tajemného hnízda nebo tůňky (oddíl 164)
-        const place = secretEgg(egg) ? freeTajne(state, egg) : free;
-        if (!place && full) return fail(input, `Sklad je plný (${STORE_MAX} vajec).`);
-        if (place) { egg.w = place; egg.st = ''; }
+        addCreature(state, offerId, newCreature(offer.eg, today, toNest ? free : 'sklad', now));
         state.start = state.start || today;
-        return { state, ok: true, toNest: Boolean(place), place: place || 'sklad' };
+        return { state, ok: true, toNest, place: toNest ? free : 'sklad' };
     };
     // Vejce ze skladu do hnízda (v hnízdě může být jen nevylíhnuté vejce, to se vymění do skladu) a čekající sovička zpět do hnízda.
     // Vánoční tvor (vejce i mládě) jde do Vánočního krmítka, speciální mládě do svého domova se stejnými pravidly; vrací i place, kam šel.
@@ -129,15 +115,15 @@
         if (!c || (c.w !== 'sklad' && c.w !== 'wait')) return fail(input, 'Tohle nejde.');
         const kind = kindFor(c);
         const place = HOMES.includes(target) ? target : placeFor(state, c) || kind;
-        if (place === 'tajne') return fail(input, 'Všechna místa pro tohle vejce jsou obsazená. Počkej, až se některé vejce vylíhne.');
+        if (place === 'tajne') return fail(input, 'Všechna Tajemná hnízda jsou obsazená. Počkej, až se některé vejce vylíhne.');
         if (!canPlace(state, c, place)) {
-            if (!c.hatched && kind !== 'krmitko') return fail(input, kind === 'tajne' ? 'Tohle vejce na strom nepatří.' : place === 'krmitko' ? 'V krmítku bydlí jen Vánoční tvor.' : 'Tohle vejce patří do hnízda na stromě.');
+            if (!c.hatched && kind !== 'krmitko') return fail(input, kind === 'tajne' ? 'Tohle vejce patří do Tajemného hnízda.' : place === 'krmitko' ? 'V krmítku bydlí jen Vánoční tvor.' : 'Tohle vejce patří do hnízda na stromě.');
             return fail(input, kind === 'krmitko' ? 'Tenhle tvor bydlí ve Vánočním krmítku.' : isDomov(kind) ? `Tenhle tvor bydlí ${DOMOVY[kind].where}.`
                 : place === 'krmitko' ? 'V krmítku bydlí jen Vánoční tvor.' : isDomov(place) ? `${DOMOVY[place].name} je pro jiné tvory.` : 'Sem se nehodí.');
         }
         if (!siteBuilt(state, place)) return fail(input, 'Tohle hnízdo ještě není postavené.');
         const current = homeId(state, place);
-        if (current && isTajne(place)) return fail(input, 'Tady už něco leží.');
+        if (current && isTajne(place)) return fail(input, 'Tohle Tajemné hnízdo je obsazené.');
         if (current) {
             const other = state.c[current];
             if (place === 'krmitko') {
@@ -233,7 +219,7 @@
     };
 
     return {
-        BUY_MAX, DAY_OFFER, MARKET_ITEMS, MAT_SELL, SELL_MAX, SELL_RATE, SELL_VALUE, buyEgg, buyItem, buyLimit, canSell, dayOffer, priceOf, decoPlaced, inSeason, itemSellPrice,
+        BUY_MAX, DAY_OFFER, MARKET_ITEMS, MAT_SELL, SELL_MAX, SELL_RATE, SELL_VALUE, buyEgg, buyItem, buyLimit, canSell, dayOffer, decoPlaced, inSeason, itemSellPrice,
         marketEggs, marketItems, moveToNest, sell, sellItem, sellList, sellPrice
     };
 });

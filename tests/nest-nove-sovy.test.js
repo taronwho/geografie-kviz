@@ -66,8 +66,8 @@ test('domovy: sýček králičí je hostem na savaně a puštík brýlatý v pra
         assert.equal(care.label, Nest.DOMOVY[home].care.guest[sp].label || Nest.DOMOVY[home].care.label);
         assert.doesNotMatch(care.text, /pštros/i, sp);
         assert.equal(Nest.careExtra(young, DAY, 'domov', null, 28, home).fact, care.text);
-        // Zpátky na strom na přání hráče, jen když tam druh patří (sýček králičí hnízdí v noře, oddíl 164)
-        assert.equal(Nest.moveHome(young, id, 'nest', 29).state.c[id].w, Nest.offTree(sp) ? home : 'nest');
+        // Zpátky na strom na přání hráče
+        assert.equal(Nest.moveHome(young, id, 'nest', 29).state.c[id].w, 'nest');
     }
     assert.match(Nest.careOf({ ...owl('kralici'), w: 'savana', gn: 0 }).text, /Sýček králičí/);
     assert.match(Nest.DOMOVY.savana.care.text, /pštros/, 'pštros má dál svůj text');

@@ -111,17 +111,15 @@
             const adults = Nest.forest(state).filter(f => Nest.placeOf(state.c[f]) === Nest.kindOf(here())).length;
             // Nástroje pracují s tím, odkud se panel otevřel: hnízdo, nebo Vánoční krmítko
             const krm = here() === 'krmitko';
-            const home = krm ? 'krmítka' : here() === 'nest' ? 'hnízda' : Nest.isDomov(here()) ? 'domova' : Nest.isTajne(here()) ? Nest.SITE_INFO[here()].to.replace(/^do /, '') : `hnízda ${Nest.SITE_INFO[here()].where}`;
+            const home = krm ? 'krmítka' : here() === 'nest' ? 'hnízda' : Nest.isDomov(here()) ? 'domova' : Nest.isTajne(here()) ? 'Tajemného hnízda' : `hnízda ${Nest.SITE_INFO[here()].where}`;
             // Stavba (oddíl 25): rozestavěné hnízdo hned celé, zbourat poslední (tvor z něj uhne) a materiál navíc
             const site = Nest.buildSite(state);
             const items = Nest.balance(state).items;
-            const homes = Nest.homesToBuild(state);
             return `${section(krm ? 'Krmítko a Soví les' : 'Hnízdo a Soví les', row(b('data-nest-dev="empty"', krm ? 'Prázdné krmítko' : 'Prázdné hnízdo', v ? '' : OFF), b('data-nest-dev="to-forest"', 'Dospělého do lesa', v && v.adult ? '' : OFF), b('data-nest-dev="from-forest"', `Z lesa do ${home} (${adults})`, adults ? '' : OFF)))}
                 ${section('Předměty a peříčka', `<div class="flex gap-1.5"><select data-dev-field="item" aria-label="Předmět" class="${DEV_SEL}">${Nest.ITEM_IDS.map(item => opt(item, Nest.ITEMS[item].name, devForm.item)).join('')}</select>
                     <input data-dev-field="count" type="number" inputmode="numeric" min="1" max="9999" value="${devForm.count}" aria-label="Počet" class="${DEV_SEL} !flex-none w-16">${b('data-nest-dev="give"', 'Přidat', DEV_MAIN)}</div>
                     <div class="mt-1.5 flex gap-1.5"><input data-dev-field="feathers" type="number" inputmode="numeric" min="1" max="999999" value="${devForm.feathers}" aria-label="Peříčka" class="${DEV_SEL}">${b('data-nest-dev="feathers"', 'Přidat peříčka')}${b('data-nest-dev="all-items"', 'Vše ×99')}</div>`)}
                 ${section('Stavba hnízd', `${row(b('data-nest-dev="build"', site ? `Postavit: ${Nest.SITE_INFO[site].short}` : 'Vše postavené', site ? '' : OFF), b('data-nest-dev="unbuild"', 'Zbourat poslední', Nest.SITES.some(p => Nest.stagesDone(state, p)) ? '' : OFF), b('data-nest-dev="mats"', '+50 materiálu'))}
-                    ${row(b('data-nest-dev="build-home"', homes.length ? `Postavit: ${Nest.DOMOVY[homes[0]].short}` : 'Žádný domov se nestaví', homes.length ? '' : OFF), b('data-nest-dev="home-mats"', '+4 materiálu domova'))}
                     <p class="mt-1.5 ${DEV_HINT}">Materiál: ${esc(Nest.MATERIALS.map(m => `${Nest.ITEMS[m].name} ${items[m] || 0}`).join(', '))} · dnes ${Nest.matsOn(state, t)}/${Nest.MAT_DAY_CAP}</p>`)}
                 ${section('Vánoční výzdoba', b(`data-nest-dev="xmas" aria-pressed="${ctx.devXmas}"`, ctx.devXmas ? 'Ozdoby: zapnuté' : 'Ozdoby: podle data', ctx.devXmas ? DEV_MAIN : ''))}
                 ${section('Zkouška', hint('První nástroj uloží zálohu Hnízda a do účtu nejde nic. Všechno vrátíš v Nastavení, Vrátit můj postup.'))}`;
@@ -274,8 +272,6 @@
             else if (kind === 'warm-none') result = Nest.devTake(state, t, Nest.WARM_ITEM, now());
             else if (kind === 'all-items') result = Nest.devGive(state, t, { items: Object.fromEntries(Nest.ITEM_IDS.map(item => [item, 99])) }, now());
             else if (kind === 'build') result = Nest.devBuild(state, t, now());
-            else if (kind === 'build-home') result = Nest.devBuildHome(state, t, now());
-            else if (kind === 'home-mats') result = Nest.devGive(state, t, { items: Object.fromEntries(Nest.HOME_MATS.map(m => [m, 4])) }, now());
             else if (kind === 'unbuild') { result = Nest.devUnbuild(state, t, now()); if (result.ok && isHome(ctx.view) && !Nest.siteBuilt(result.state, ctx.view)) ctx.view = 'nest'; }
             else if (kind === 'mats') result = Nest.devGive(state, t, { items: Object.fromEntries(Nest.MATERIALS.map(m => [m, 50])) }, now());
             if (!result || !result.ok) { deps.showToast((result && result.reason) || 'Tohle nejde.'); return; }

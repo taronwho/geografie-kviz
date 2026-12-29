@@ -84,7 +84,7 @@ test('Hnízdo: okno nátěru nového vejce', { skip: !chromium && 'Playwright ne
     const enter = async (tab) => {
         await nav.waitForHome(tab);
         await tab.click('[data-action="nest-open"]');
-        await tab.waitForSelector('[data-nest-screen]:not([data-nest-empty])'); // místo podle druhu vejce (oddíl 164)
+        await tab.waitForSelector('[data-nest-screen="nest"]');
     };
     const egg = (tab, id) => tab.evaluate(key => JSON.parse(localStorage.getItem('mudrlant.hnizdo')).c[key], id);
     const windows = (tab) => tab.evaluate(() => window.__windows.filter(Boolean));

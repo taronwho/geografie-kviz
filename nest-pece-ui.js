@@ -222,8 +222,8 @@
             const box = fxGroup(a, 'vychova', life + 200);
             part(box, 'vy-float-box', html, [0, -a.size * 0.9], [[0, 0, 10, 0, 'scale(0.7)'], [0.12, 0, 0, 1, 'scale(1.04)'], [0.2, 0, 0, 1, 'scale(1)'], [0.8, 0, -4, 1, 'scale(1)'], [1, 0, -14, 0, 'scale(0.96)']], life, { fit: a.fx.closest('[data-nest-stage]') || a.fx });
         };
-        // Materiál na stavbu hnízda (oddíl 25) a domova (oddíl 164) za hotovou péči, jednou denně
-        const matsNote = (mats) => (mats && Object.keys(mats).length ? ` Na stavbu: ${Object.entries(mats).map(([id, n]) => `${Nest.ITEMS[id].name}${n > 1 ? ` ×${n}` : ''}`).join(', ')}.` : '');
+        // Materiál na stavbu za hotovou péči (oddíl 25), jednou denně
+        const matsNote = (mats) => (mats && Object.keys(mats).length ? ` Na stavbu hnízda: ${Object.entries(mats).map(([id, n]) => `${Nest.ITEMS[id].name}${n > 1 ? ` ×${n}` : ''}`).join(', ')}.` : '');
         // ----- Oddíl 22: potřeby navíc, učení, bublina s naučenou větou, výzdoba a foťák -----
         // Co má tvor nejradši (Víc, info o tvorovi): jen objevené věci, zbytek je překvapení
         const favLine = (v) => {

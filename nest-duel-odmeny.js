@@ -13,7 +13,7 @@
     'use strict';
     const {
         addDays, addMats, addPack, addRare, addSuperEgg, AUTO_AT, BASIC, building, clone, dayNum, ensureSeed, grant, has, hash, hasPack, inBase, isDay, isObject,
-        matPick, minDay, pickWeighted, rand, started, STREAK_RARE_SUPER, superHome, homeDrop, homeNext, joinCounts
+        matPick, minDay, pickWeighted, rand, started, STREAK_RARE_SUPER, superHome
     } = ctx;
     // Kolikátá výhra v ten den kolik peříček dá, podle síly soupeře (level v duel-katalog.js). Člověk platí jako těžký soupeř
     const DUEL_FEATHERS = { easy: [8, 6, 5, 3, 2], medium: [16, 13, 10, 6, 3], hard: [24, 19, 14, 10, 5] };
@@ -205,12 +205,10 @@
             for (let k = 0; k < DUEL_FIRST.items; k++) basic(state, extra, `${firstKey(on)}|vec${k}`);
             grant(state, firstKey(on), on, extra);
         }
-        // Kus na domov pro ptáka ze země (nest-domov-stavba.js, oddíl 164) navíc, má vlastní klíč podle čísla hry
-        const home = game.result !== 'loss' && has(state.g, key) ? homeDrop(state, on, 'hra', `duel|${id}`) : null;
         const events = [];
         settleDuel(state, today, events, now);
         const after = sumOf(state, on);
-        const got = { f: Math.max(0, after.f - before.f), i: joinCounts(Object.fromEntries(Object.entries(after.i).map(([item, n]) => [item, n - (before.i[item] || 0)]).filter(([, n]) => n > 0)), home) };
+        const got = { f: Math.max(0, after.f - before.f), i: Object.fromEntries(Object.entries(after.i).map(([item, n]) => [item, n - (before.i[item] || 0)]).filter(([, n]) => n > 0)) };
         const any = got.f > 0 || Object.keys(got.i).length > 0;
         return { state: JSON.stringify(state) === JSON.stringify(input) ? input : state, got: any ? got : null, events };
     };
@@ -222,8 +220,7 @@
         if (!day || day.left <= 0) return null;
         const mats = 1 + (day.first ? DUEL_FIRST.mats : 0);
         const items = day.first ? DUEL_FIRST.items : 0;
-        const home = homeNext(state, today) ? 1 : 0; // kus na domov (oddíl 164)
-        return building(state) ? { f: feathersFor(level, day.places + 1), mats: mats + home, items } : { f: feathersFor(level, day.places + 1), mats: home, items: items + mats };
+        return building(state) ? { f: feathersFor(level, day.places + 1), mats, items } : { f: feathersFor(level, day.places + 1), mats: 0, items: items + mats };
     };
     // Milníky dnešního týdne, měsíce a čtvrtletí a ten, který je na řadě (next = null, když jsou všechny splněné)
     const duelView = (state, today) => {
