@@ -617,6 +617,8 @@ test('speciální domovy: tři denní doby, pozadí 768 × 1360 v poměru ostatn
     const block = script.slice(script.indexOf('DOMOV_EDGE = {'), script.indexOf('\n}\n', script.indexOf('DOMOV_EDGE = {')));
     const wobble = Object.fromEntries([...script.match(/^DOMOV_WOBBLE = \{[^}]+\}/m)[0].matchAll(/'([a-z]+)': (\d+)/g)].map(m => [m[1], Number(m[2])]));
     const bottoms = Object.fromEntries([...script.match(/^DOMOV_BOTTOM = \{[^}]*\}/m)[0].matchAll(/'([a-z]+)': (\d+)/g)].map(m => [m[1], Number(m[2])]));
+    // Průsvitná hladina nad hranou (Tajemná tůňka): vrstva začíná u čáry ponoru
+    const water = Object.fromEntries([...script.match(/^DOMOV_WATER = \{[^}]*\}/m)[0].matchAll(/'([a-z]+)': \((\d+), (\d+)/g)].map(m => [m[1], Number(m[2]) - Number(m[3]) - 4]));
     const edges = Object.fromEntries([...block.matchAll(/'([a-z]+)': \(([\d.]+), \[([^\]]+)\]\)/g)].map(m => [m[1], { feather: Number(m[2]), pts: [...m[3].matchAll(/\((\d+), (\d+)\)/g)].map(p => [Number(p[1]), Number(p[2])]) }]));
     assert.deepEqual(Object.keys(edges).sort(), [...DOMOVY].sort(), 'každý domov má hranu přední vrstvy');
     for (const domov of DOMOVY) {
@@ -629,7 +631,7 @@ test('speciální domovy: tři denní doby, pozadí 768 × 1360 v poměru ostatn
         assert.ok(Math.min(...ys) > 1000 && Math.min(...ys) < 1250, `${domov}: vršek hrany ${Math.min(...ys)}`);
         const mid = pts.findIndex(p => p[0] >= 540);
         assert.ok(pts[mid][1] <= 1247 && pts[mid - 1][1] <= 1247, `${domov}: hrana uprostřed ${pts[mid][1]}`);
-        const box = [Math.trunc(Math.min(...xs)), Math.trunc(Math.min(...ys) - feather - (wobble[domov] || 0) - 2), Math.ceil(Math.max(...xs)), bottoms[domov] || Math.max(1260, Math.max(...ys))];
+        const box = [Math.trunc(Math.min(...xs)), Math.trunc(Math.min(Math.min(...ys) - feather - (wobble[domov] || 0) - 2, water[domov] || Infinity)), Math.ceil(Math.max(...xs)), bottoms[domov] || Math.max(1260, Math.max(...ys))];
         // Hra klade vrstvu přesně na tenhle výřez (nest-domovy-ui.js FRONT_PX)
         assert.deepEqual(DomovyUi.FRONT_PX[domov], box, `${domov}: výřez přední vrstvy ve hře`);
         // Tvor usazený v pelíšku (BED_PX, na zídce BED_Y): vrstva sahá aspoň 100 px pod jeho nohy (ocasy, rámeček tvora ve fázi 5)
