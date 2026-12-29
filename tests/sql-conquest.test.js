@@ -983,7 +983,8 @@ test('SQL: Dobývání', { skip: !available && 'PostgreSQL není dostupný' }, a
         }
         for (const fn of ['conquest_minutes(public.conquest_games)', 'conquest_period_start(public.conquest_games, integer)', 'conquest_period_end(public.conquest_games, integer)',
             'conquest_round_countdown()', 'conquest_round_player_done(public.conquest_games, uuid)', 'conquest_round_done(public.conquest_games)',
-            'conquest_round_json(public.conquest_games, uuid)', 'conquest_presets()', 'conquest_period(public.conquest_games)']) {
+            'conquest_round_json(public.conquest_games, uuid)', 'conquest_round_fast(public.conquest_games)', 'conquest_round_passed(public.conquest_games, uuid)',
+            'conquest_round_wait(public.conquest_games)', 'conquest_round_begin_next(uuid)', 'conquest_round_auto_due(public.conquest_games)', 'conquest_round_auto_next(uuid)', 'conquest_presets()', 'conquest_period(public.conquest_games)']) {
             assert.deepEqual([can('authenticated', fn), can('anon', fn), can('public', fn)], ['f', 'f', 'f'], fn);
         }
         assert.equal(q(`select to_regprocedure('public.conquest_create(text, integer, integer, text, integer, text, text, text)') is null`), 't', 'stará podoba se osmi parametry');
@@ -996,7 +997,7 @@ test('SQL: Dobývání', { skip: !available && 'PostgreSQL není dostupný' }, a
         denied(roundReady(R1, id(999)), /nehraješ/);
     });
 
-    await t.test('další kolo (blok 26): kolo je hotové, až nikdo nemá tah a neběží bitva; všichni chtějí → odpočet 10 s → nové kolo s novými tahy; konec hry se nemění', () => {
+    await t.test('další kolo (bloky 26 a 129): kolo je hotové, až nikdo nemá tah a neběží bitva; v rychlé hře pak samo odpočet 5 s → nové kolo s novými tahy; konec hry se zkrátí o přeskočený zbytek', () => {
         clock = '2026-12-20T11:00:00Z';
         fast = json(createFast(R1, { actions: 2 }));
         denied(roundReady(R1, fast.id), /Hra ještě nezačala\./);
@@ -1005,46 +1006,31 @@ test('SQL: Dobývání', { skip: !available && 'PostgreSQL není dostupný' }, a
         assert.equal(st.status, 'running');
         assert.deepEqual([at(st.started_at), at(st.ends_at), st.minutes, st.hours], ['2026-12-20T11:00:00.000Z', '2026-12-20T11:20:00.000Z', 20, null]);
         assert.deepEqual(roundView(st.round), { period: 0, started_at: '2026-12-20T11:00:00.000Z', ends_at: '2026-12-20T11:05:00.000Z', done: false, ready: [],
-            next_at: null, can_ready: false, last: false, wait_until: null });
+            next_at: null, can_ready: true, last: false, wait_until: null, auto: true, hold_until: null });
         assert.equal(at(st.budget.period_ends_at), '2026-12-20T11:05:00.000Z');
         clearMap(fast.id);
         place(fast.id, 'Q213', R1, { home: true });   // Česko
         place(fast.id, 'Q36', R2, { home: true });    // Polsko
-        denied(roundReady(R1, fast.id), /Další kolo jde chtít, až všichni dohrají své tahy\./);
         // R1 dohraje, R2 ještě ne
         json(move(R1, fast.id, 'Q214', 'attack', true));
         st = json(move(R1, fast.id, 'Q40', 'attack', false));
-        assert.deepEqual([st.budget.left, st.round.done, st.round.can_ready], [0, false, false]);
-        denied(roundReady(R1, fast.id), /Další kolo jde chtít/);
+        assert.deepEqual([st.budget.left, st.round.done, st.round.can_ready, st.round.ready, st.round.next_at], [0, false, false, [R1], null]);
         // R2: opevnění a obléhání (rezervovaný tah) – tahy nemá nikdo, ale bitva běží
         json(move(R2, fast.id, 'Q36', 'fortify', true));
         const s = json(begin(R2, fast.id, 'Q183', { source: 'Q36' }));
         assert.equal(s.budget.left, 0);
-        assert.equal(json(state(R1, fast.id)).round.done, false, 'otevřená bitva');
-        denied(roundReady(R2, fast.id), /Další kolo jde chtít/);
-        clock = '2026-12-20T11:00:05Z';
-        assert.equal(json(answer(R2, s.id, 0)).status, 'resolved');
         st = json(state(R1, fast.id));
-        assert.deepEqual([st.round.done, st.round.can_ready, st.round.ready, st.round.next_at], [true, true, [], null]);
-        // R1 chce další kolo (opakovaně beze změny), pak už ne a zase chce; R2 to vidí v pulsu, verze se mění
-        const v0 = pulse(R2, fast.id).version;
-        const first = json(roundReady(R1, fast.id));
-        assert.deepEqual([first.ready, first.next_at, first.can_ready, first.done], [[R1], null, false, true]);
-        assert.deepEqual(json(roundReady(R1, fast.id)).ready, [R1], 'podruhé beze změny');
-        const seen = pulse(R2, fast.id);
-        assert.deepEqual([seen.round.ready, seen.round.can_ready], [[R1], true]);
+        assert.deepEqual([st.round.done, st.round.next_at], [false, null], 'otevřená bitva');
+        const v0 = pulse(R1, fast.id).version;
+        // Bitva skončí v 11:00:25: další kolo začne samo za 5 s; do té doby běží kolo 0 a tahy nikdo nemá
+        clock = '2026-12-20T11:00:25Z';
+        assert.equal(json(answer(R2, s.id, 0)).status, 'resolved');
+        const seen = pulse(R1, fast.id);
+        assert.deepEqual(roundView(seen.round), { period: 0, started_at: '2026-12-20T11:00:00.000Z', ends_at: '2026-12-20T11:00:30.000Z', done: true, ready: [R1, R2],
+            next_at: '2026-12-20T11:00:30.000Z', can_ready: false, last: false, wait_until: null, auto: true, hold_until: null });
         assert.notEqual(seen.version, v0, 'značka verze se změnila');
-        assert.deepEqual(json(roundReady(R1, fast.id, false)).ready, []);
-        assert.deepEqual(json(roundReady(R1, fast.id, false)).ready, [], 'přestat podruhé beze změny');
-        assert.deepEqual(json(roundReady(R1, fast.id)).ready, [R1]);
-        // Poslední chce i R2: za 10 s začne další kolo; do té doby běží kolo 0 a tahy nikdo nemá
-        clock = '2026-12-20T11:00:20Z';
-        const go = roundView(json(roundReady(R2, fast.id)));
-        assert.deepEqual(go, { period: 0, started_at: '2026-12-20T11:00:00.000Z', ends_at: '2026-12-20T11:00:30.000Z', done: true, ready: [R1, R2],
-            next_at: '2026-12-20T11:00:30.000Z', can_ready: false, last: false, wait_until: null });
         denied(roundReady(R1, fast.id, false), /Odpočet už běží, další kolo začne za chvíli\./, 'odpočet nejde zrušit');
-        assert.equal(at(json(roundReady(R1, fast.id)).next_at), '2026-12-20T11:00:30.000Z', 'znovu chtít nic nezmění');
-        assert.deepEqual(roundView(pulse(R1, fast.id).round).next_at, '2026-12-20T11:00:30.000Z');
+        assert.equal(at(json(roundReady(R1, fast.id)).next_at), '2026-12-20T11:00:30.000Z', 'starší aplikace klepne: nic se nezmění');
         clock = '2026-12-20T11:00:29Z';
         st = json(state(R1, fast.id));
         assert.deepEqual([st.budget.period, st.budget.left, at(st.budget.period_ends_at)], [0, 0, '2026-12-20T11:00:30.000Z']);
@@ -1056,7 +1042,7 @@ test('SQL: Dobývání', { skip: !available && 'PostgreSQL není dostupný' }, a
         st = json(state(R1, fast.id));
         assert.deepEqual([st.budget.period, st.budget.used, st.budget.left, at(st.budget.period_ends_at)], [1, 0, 2, '2026-12-20T11:05:30.000Z']);
         assert.deepEqual(roundView(st.round), { period: 1, started_at: '2026-12-20T11:00:30.000Z', ends_at: '2026-12-20T11:05:30.000Z', done: false, ready: [],
-            next_at: null, can_ready: false, last: false, wait_until: null });
+            next_at: null, can_ready: true, last: false, wait_until: null, auto: true, hold_until: null });
         assert.equal(at(st.ends_at), '2026-12-20T11:15:30.000Z');
         assert.notEqual(pulse(R1, fast.id).version, vCountdown, 'nové kolo změní značku verze');
         assert.equal(json(state(R2, fast.id)).budget.left, 2);
@@ -1082,21 +1068,20 @@ test('SQL: Dobývání', { skip: !available && 'PostgreSQL není dostupný' }, a
         const lost = json(state(R2, fast.id));
         assert.deepEqual([lost.territories.filter(item => item.o === R2).length, lost.budget.left, lost.round.done, lost.round.can_ready], [0, 2, false, false]);
         json(move(R1, fast.id, 'Q213', 'attack', false, 'Q40'));
+        // R1 dohraje v 11:06:05 a R2 se počítá sám: kolo 3 začne v 11:06:10
+        clock = '2026-12-20T11:06:05Z';
         st = json(move(R1, fast.id, 'Q214', 'attack', false, 'Q40'));
-        assert.deepEqual([st.budget.left, st.round.done, st.round.can_ready, st.round.ready], [0, true, true, [R2]]);
-        assert.equal(json(state(R2, fast.id)).round.can_ready, false, 'hráč bez území další kolo chce sám');
+        assert.deepEqual([st.budget.left, st.round.done, st.round.can_ready, at(st.round.next_at)], [0, true, false, '2026-12-20T11:06:10.000Z']);
+        assert.deepEqual([...st.round.ready].sort(), [R1, R2].sort());
         // Upozornění pro R2 (rychlá hra): jak se vrátit; jen útoky z posledních 30 minut
         const pushRows = () => { const text = q(`select title || '|' || body from conquest_push_items() where user_id = '${R2}'`); return text ? text.split('\n').map(line => line.split('|')) : []; };
         q(`update conquest_moves set at = now() - interval '20 minutes' where game_id = '${fast.id}' and kind = 'attack'`);
         assert.deepEqual(pushRows(), [['Dobývání: padl tvůj domovský hrad', 'Útočník: Rychlík. Všechna tvá území padla. Vrátit se můžeš pomůckou Ankh vzkříšení.']]);
         q(`update conquest_moves set at = now() - interval '40 minutes' where game_id = '${fast.id}' and kind = 'attack'`);
         assert.deepEqual(pushRows(), [], 'v rychlé hře jen čerstvé útoky');
-        // R1 chce další kolo v 11:06:00 a R2 se počítá sám: kolo 3 začne v 11:06:10
-        clock = '2026-12-20T11:06:00Z';
-        assert.equal(at(json(roundReady(R1, fast.id)).next_at), '2026-12-20T11:06:10.000Z');
         assert.equal(json(state(R2, fast.id)).territories.filter(item => item.o === R2).length, 0, 'bez automatického Návratu do hry');
         // Během odpočtu R2 použije startovní Ankh vzkříšení na neopevněné Slovinsko, které teď drží R1: není domovské, R1 o ně přišel
-        clock = '2026-12-20T11:06:05Z';
+        clock = '2026-12-20T11:06:07Z';
         const rev = json(as(R2, `select conquest_use_revive('${fast.id}', 'Q215');`));
         assert.deepEqual(rev.territories.filter(item => item.o === R2).map(item => [item.t, item.h, item.l]), [['Q215', false, 0]]);
         // Kolo 3: R1 kořist a Pevnost (2 + 1 + 1), R2 hraje dál o tah méně (2 − 1)
@@ -1137,7 +1122,7 @@ test('SQL: Dobývání', { skip: !available && 'PostgreSQL není dostupný' }, a
         assert.deepEqual([final.status, final.round], ['finished', null]);
         assert.equal(pulse(R2, fast.id).round, null);
         denied(roundReady(R1, fast.id), /Hra už skončila\./);
-        assert.equal(json(as(R1, `select conquest_claim('${fast.id}');`)).eligible, false, 'rychlá hra dvou hráčů odměnu nedává');
+        assert.equal(json(as(R1, `select conquest_claim('${fast.id}');`)).eligible, true, 'rychlá hra dvou hráčů dohraná až do posledního kola se počítá v plánované délce 20 minut');
     });
 
     await t.test('rychlé hry (blok 26): pozvánka „hra na 20 minut“; Rychlá hra Blesk začne plná a hned se doplní', () => {
@@ -1158,7 +1143,7 @@ test('SQL: Dobývání', { skip: !available && 'PostgreSQL není dostupný' }, a
         q(`delete from conquest_games where id = '${blesk.id}'`);
     });
 
-    await t.test('další kolo (blok 26): boti kolo dohrají, jakmile lidé dohráli, a chtějí další kolo sami; vývojářské další období posune i předčasná kola', () => {
+    await t.test('další kolo (blok 26): boti kolo dohrají, jakmile lidé dohráli, a další kolo začne samo; vývojářské další období posune i předčasná kola', () => {
         clock = '2026-12-21T08:00:00Z';
         q(`insert into dev_admins (user_id) values ('${DEV2}') on conflict do nothing`);
         const game = json(createFast(DEV2, { players: 4, actions: 2, colour: 'zluta' }));
@@ -1176,12 +1161,10 @@ test('SQL: Dobývání', { skip: !available && 'PostgreSQL není dostupný' }, a
         const idle = q(`set mudrlant.test_now = '${clock}'; select count(*) from conquest_players p where p.game_id = '${game.id}' and p.user_id <> '${DEV2}'
             and exists (select 1 from conquest_territories t where t.game_id = p.game_id and t.owner = p.user_id) and (conquest_budget(p.game_id, p.user_id) ->> 'left')::integer > 0`);
         assert.equal(idle, '0', 'botům s územím nezbyl žádný tah');
-        assert.deepEqual([st.round.done, st.round.can_ready], [true, true]);
-        assert.deepEqual([...st.round.ready].sort(), [...bots].sort(), 'boti kolo dohráli a chtějí další');
-        // Jsem jediný člověk: moje Chci další kolo hned spustí odpočet
-        clock = '2026-12-21T08:00:30Z';
-        const go = json(roundReady(DEV2, game.id));
-        assert.deepEqual([go.ready.length, at(go.next_at)], [4, '2026-12-21T08:00:40.000Z']);
+        // Jsem jediný člověk: s mým posledním tahem začne odpočet sám
+        assert.deepEqual([st.round.done, st.round.can_ready, at(st.round.next_at)], [true, false, '2026-12-21T08:00:05.000Z']);
+        assert.deepEqual([...st.round.ready].sort(), [DEV2, ...bots].sort(), 'dohráli všichni');
+        clock = '2026-12-21T08:00:03Z';
         // Vývojářské další období během odpočtu: hra je o kolo dál (kolo 1) a o 5 minut kratší, odpočet skončil
         const endsBefore = Date.parse(json(state(DEV2, game.id)).ends_at);
         st = json(as(DEV2, `select dev_conquest_next_period('${game.id}');`));
@@ -1248,29 +1231,39 @@ test('SQL: Dobývání', { skip: !available && 'PostgreSQL není dostupný' }, a
         json(move(T1, g1.id, 'Q214', 'attack', false, 'Q213'));
         json(move(T1, g1.id, 'Q40', 'attack', false, 'Q213'));
         assert.deepEqual(roundItems(), []);
-        // T2 dohraje: všichni (bot se počítá sám) → upozornění oběma lidem, botovi ne (i když má odběr); stejně jako can_ready v aplikaci
+        // T2 dohraje: další kolo rychlé hry začne samo, upozornění „všichni dohráli kolo“ nepřijde nikomu
         json(move(T2, g1.id, 'Q214', 'attack', false, 'Q36'));
-        json(move(T2, g1.id, 'Q214', 'attack', false, 'Q36'));
-        clock = '2026-12-22T10:01:30Z';
-        assert.equal(json(state(T1, g1.id)).round.can_ready, true);
-        const link = `./?dobyvani=${g1.code}`;
-        assert.deepEqual(roundItems(), [[T1, 'conquest_round', ...ROUND_DONE, link, `cqr:${g1.id}:${T1}:0`], [T2, 'conquest_round', ...ROUND_DONE, link, `cqr:${g1.id}:${T2}:0`]]);
+        clock = '2026-12-22T10:01:40Z';
+        assert.equal(at(json(move(T2, g1.id, 'Q214', 'attack', false, 'Q36')).round.next_at), '2026-12-22T10:01:45.000Z');
+        assert.deepEqual(roundItems(), []);
+        // Hra s koly po hodině: na „Chci další kolo“ se klepe dál → upozornění oběma lidem, botovi ne; stejně jako can_ready v aplikaci
+        const slow = json(createFast(T1, { players: 3, actions: 2, hours: 12, minutes: null, per: 'hour' }));
+        ok(join(T2, { code: slow.code, colour: 'modra' }));
+        ok(join(TBOT, { code: slow.code, colour: 'zelena' }));
+        clearMap(slow.id);
+        place(slow.id, 'Q213', T1, { home: true, level: 2 });
+        place(slow.id, 'Q36', T2, { home: true, level: 2 });
+        for (const [uid, from] of [[T1, 'Q213'], [T1, 'Q213'], [T2, 'Q36'], [T2, 'Q36']]) json(move(uid, slow.id, 'Q214', 'attack', false, from));
+        const slowRound = json(state(T1, slow.id)).round;
+        assert.deepEqual([slowRound.can_ready, slowRound.next_at, slowRound.auto], [true, null, false]);
+        const link = `./?dobyvani=${slow.code}`;
+        assert.deepEqual(roundItems(), [[T1, 'conquest_round', ...ROUND_DONE, link, `cqr:${slow.id}:${T1}:0`], [T2, 'conquest_round', ...ROUND_DONE, link, `cqr:${slow.id}:${T2}:0`]]);
         // Kdo chce další kolo, upozornění už nedostane; vypnuté upozornění z Dobývání nic
-        ok(roundReady(T1, g1.id));
+        ok(roundReady(T1, slow.id));
         assert.deepEqual(roundItems().map(row => row[0]), [T2]);
         q(`update profiles set push_conquest = false where id = '${T2}'`);
         assert.deepEqual(roundItems(), [], 'vypnuté upozornění z Dobývání');
         q(`update profiles set push_conquest = true where id = '${T2}'`);
         // push_pending (jen s odběrem) a push_mark: druh conquest_round a hráč z klíče; odeslané se neopakuje
-        assert.deepEqual(pending(), [[T2, 'conquest_round', `cqr:${g1.id}:${T2}:0`]]);
-        q(`select push_mark('${SECRET}', array['cqr:${g1.id}:${T2}:0']::text[]);`);
-        assert.equal(q(`select kind || ' ' || user_id from push_sent where dedupe_key = 'cqr:${g1.id}:${T2}:0'`), `conquest_round ${T2}`);
+        assert.deepEqual(pending(), [[T2, 'conquest_round', `cqr:${slow.id}:${T2}:0`]]);
+        q(`select push_mark('${SECRET}', array['cqr:${slow.id}:${T2}:0']::text[]);`);
+        assert.equal(q(`select kind || ' ' || user_id from push_sent where dedupe_key = 'cqr:${slow.id}:${T2}:0'`), `conquest_round ${T2}`);
         assert.deepEqual(pending(), [], 'odeslané se neopakuje');
-        // Odpočet do dalšího kola: nic, ani bez značek
-        clock = '2026-12-22T10:01:35Z';
-        assert.equal(at(json(roundReady(T2, g1.id)).next_at), '2026-12-22T10:01:45.000Z');
-        q(`delete from conquest_round_marks where game_id = '${g1.id}'; delete from push_sent;`);
+        // Odpočet do dalšího kola (5 s i tady): nic, ani bez značek
+        assert.equal(at(json(roundReady(T2, slow.id)).next_at), '2026-12-22T10:01:45.000Z');
+        q(`delete from conquest_round_marks where game_id = '${slow.id}'; delete from push_sent;`);
         assert.deepEqual(roundItems(), [], 'během odpočtu nic');
+        q(`delete from conquest_games where id = '${slow.id}'`);
         // Nové kolo (od 10:01:45): kolo 0 je pryč, nové ještě nikdo nedohrál a do konce daleko
         clock = '2026-12-22T10:01:46Z';
         assert.equal(json(state(T1, g1.id)).round.period, 1);
@@ -1306,7 +1299,8 @@ test('SQL: Dobývání', { skip: !available && 'PostgreSQL není dostupný' }, a
         // Kdo nemá co hrát (celá mapa jeho a všechno opevněné naplno), upozornění nedostane, i když tahy má
         q(`delete from push_sent; update conquest_territories set owner = '${T2}', level = case when home then 3 else 2 end where game_id = '${g1.id}'`);
         assert.equal(q(`set mudrlant.test_now = '${clock}'; select conquest_round_player_done(g, '${T2}') from conquest_games g where g.id = '${g1.id}'`), 't');
-        assert.ok(left(T2) > 0);
+        // (tahy bez conquest_state: dohrané kolo by rychlá hra hned posunula, blok 129)
+        assert.ok(Number(q(`set mudrlant.test_now = '${clock}'; select conquest_budget('${g1.id}', '${T2}') ->> 'left'`)) > 0);
         assert.deepEqual(roundItems().filter(row => row[1] === 'conquest_ending'), [], 'nemá co hrát');
         homes();
         // Nové kolo (2: 10:06:45–10:11:45): upozornění kola 1 zmizí, nové přijde až 2 minuty před koncem

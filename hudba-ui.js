@@ -61,8 +61,8 @@
             const game = here();
             const head = doc.getElementById('btn-zvuk-hry');
             if (head) { head.classList.toggle('hidden', !game); head.classList.toggle('flex', Boolean(game)); if (game) paint(head, game); }
-            // Hra Dobývání je bez hlavičky: tlačítko je v rohu mapy (conquest-deska.js)
-            const map = game === 'conquest' ? doc.querySelector('#conquest-game [data-zvuk-hry]') : null;
+            // Dobývání je bez hlavičky aplikace: tlačítko je v rohu mapy (conquest-deska.js) a v liště rozcestníku (conquest-menu.js)
+            const map = game === 'conquest' ? doc.querySelector('#conquest-game [data-zvuk-hry], #conquest-hub [data-zvuk-hry]') : null;
             if (map) paint(map, game);
             // Rozehraný duel hlavičku zakrývá: tlačítko dostane jeho plocha (duel-deska-ui.js shell)
             const table = game === 'duel' ? doc.querySelector('.du:not(.du-float-box) > [data-du-wrap]') : null;
