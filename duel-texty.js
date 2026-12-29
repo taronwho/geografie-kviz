@@ -21,7 +21,7 @@
     'use strict';
     // --- Rod podle krátkého jména na kartě (Beruška ona, Šnek on, Kuřátko ono) ---
     const FEMALE = ['palena', 'pustovka', 'krahujova', 'snezna', 'sykora', 'vlastovka', 'kachna', 'cervenka', 'sojka', 'straka', 'postolka', 'kareta', 'chobotnice', 'husa', 'labut', 'slepice', 'jesterka', 'uzovka', 'zelvicka', 'beruska', 'vazka',
-        'svetluska', 'tarantule', 'rumenice', 'naga', 'salamandra', 'kokatrice', 'wyverna', 'amfisbaena', 'jezura', 'lochneska', 'cetie', 'tinama',
+        'svetluska', 'tarantule', 'rumenice', 'naga', 'salamandra', 'kokatrice', 'wyverna', 'amfisbaena', 'jezura', 'lochneska', 'hydra', 'cetie', 'tinama',
         'strasna', 'dvoubarva', 'barvirska', 'trojbarva', 'rohatka', 'krevetka', 'vlha'];
     const genderOf = (id) => (FEMALE.includes(id) ? 'f' : id === 'kure' || K.EGGS[id] ? 'n' : 'm');
     const FORMS = {
@@ -148,6 +148,8 @@
         raptor: [{ icon: 'swords', s: 'Když útokem porazí tvora, smí zaútočit znovu.', d: 'Když zaútočí, porazí tvora a {sam} zůstane na poli, smí ve stejném tahu zaútočit znovu. Může se to opakovat.' }],
         pterodaktyl: [hit(1)],
         axolotl: [{ art: 'stat-vydrz', s: '{konec} se {mu} vrátí všechna ztracená výdrž.' }],
+        hydra: [{ art: 'stat-vydrz', s: '{konec} se {mu} vrátí všechna ztracená výdrž.' }],
+        bazilisek: [hit(2)],
         koi: [{ art: 'stat-vydrz', s: 'Všichni ostatní [tvoji|soupeřovi] plazi, obojživelníci a ryby mají výdrž o 1 vyšší, i ti, které [zahraješ|zahraje] později.', d: 'Všichni ostatní [tvoji plazi, obojživelníci a ryby|plazi, obojživelníci a ryby soupeře] na poli mají výdrž o 1 vyšší. Dokud je kapr koi na poli, platí to i pro ty, které [zahraješ|soupeř zahraje] později. Vyšší výdrž jim zůstane, i když bude kapr koi poražený.' }],
         stegosaurus: [thorns(2)],
         brachiosaurus: REVEAL,
@@ -205,7 +207,7 @@
         'teply-kamen': { art: 'lucerna-sviti', s: 'V příštím tahu [budeš mít|bude mít soupeř] o 1 lucernu víc.' },
 
         louka: { art: 'skupina-bezobratli', s: `Každý bezobratlý tvor má výdrž o 1 vyšší.${BOTH}`, d: `Každý bezobratlý tvor na poli má výdrž o 1 vyšší. Na kartě má znak brouka.${BOTH}` },
-        jezirko: { art: 'stat-utok', s: `Kachna, labuť, ledňáček, axolotl, vážka, kapr koi a krevetka mají útok o 1 vyšší.${BOTH}` },
+        jezirko: { art: 'stat-utok', s: `Kachna, labuť, ledňáček, axolotl, vážka, kapr koi, krevetka a Hydra mají útok o 1 vyšší.${BOTH}` },
         prales: {
             art: 'stat-utok', s: `Tvorové, kteří se umějí skrýt, mají útok o 1 vyšší.${BOTH}`,
             d: `Výreček, sovice sněžná, cetie, kivi, chameleon, tesařík, krtník, Lochneska a ptakopysk mají útok o 1 vyšší, i když zrovna nejsou skrytí.${BOTH}`

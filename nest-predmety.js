@@ -16,7 +16,7 @@
     // plodů a robot bez všeho (jí jen olej). Ptáci ochutnají skoro cokoli, stejně jako dnes semínka a datle.
     const ROBOT = ['robot'];
     const BYLOZRAVCI = ['zelvicka', 'husa', 'snek', 'rohac', 'tesarik', 'golias', 'jednorozec', 'triceratops', 'stegosaurus', 'brachiosaurus'];
-    const MASOZRAVCI = ['tarantule', 'vazka', 'uzovka', 'axolotl', 'konik', 'mlok', 'strasna', 'dvoubarva', 'barvirska', 'trojbarva', 'rohatka', 'chobotnice', 'jezura', 'ptakopysk', 'archaeopteryx', 'raptor', 'pterodaktyl'];
+    const MASOZRAVCI = ['tarantule', 'vazka', 'uzovka', 'hydra', 'bazilisek', 'axolotl', 'konik', 'mlok', 'strasna', 'dvoubarva', 'barvirska', 'trojbarva', 'rohatka', 'chobotnice', 'jezura', 'ptakopysk', 'archaeopteryx', 'raptor', 'pterodaktyl'];
     const maso = (item) => ({ need: 'hlad', tier: 'basic', not: [...BYLOZRAVCI, ...ROBOT], ...item });
     const rostliny = (item) => ({ need: 'hlad', tier: 'basic', not: [...MASOZRAVCI, ...ROBOT], ...item });
     const hracka = (item) => ({ need: 'nalada', tier: 'basic', price: 6, ...item });
@@ -92,7 +92,7 @@
         havran: { id: 'larvy', fact: 'Havrani rádi chodí po čerstvě zoraném poli za traktorem: v obrácené půdě je larev nejvíc.' },
         kulik: { id: 'larvy', fact: 'Kulík zlatý vytahuje z vlhké půdy larvy tiplic. Popoběhne, zastaví se, podívá se a klovne.' },
         dudek: { id: 'larvy', fact: 'Dudek chocholatý dlouhým zahnutým zobákem vytahuje ze země larvy brouků a krtonožky.' },
-        vlha: { id: 'cvrcek', fact: 'Vlha pestrá chytá létající hmyz obratně v letu; včelám a vosám před spolknutím oklepe žihadlo o větvičku.' },
+        vlha: { id: 'kobylky', fact: 'Vlha pestrá chytá velký hmyz v letu. Včele nebo vose nejdřív o větvičku odstraní žihadlo a teprve pak ji spolkne.' },
         kivi: { id: 'larvy', fact: 'Kivi zapíchne dlouhý zobák hluboko do půdy a vytáhne kromě žížal i larvy brouků a cikád.' },
         axolotl: { id: 'larvy', fact: 'Axolotl ve svém mexickém jezeře chytá larvy vodního hmyzu, červy a drobné korýše.' },
         koi: { id: 'larvy', fact: 'Kapr nasaje bahno ze dna, larvy hmyzu si v tlamě vybere a zbytek vyplivne. Voda se za ním proto kalí.' },
