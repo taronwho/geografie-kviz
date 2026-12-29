@@ -594,6 +594,9 @@ for _n, _base, _eyes in (
     ('bazilisek-5', {**_BAZILISEK, 'w': 5}, [{'poly': [(725, 327.4), (719, 329.4), (712, 332.4), (710.2, 338), (709, 345), (709, 351), (711, 358), (715, 364), (722, 369.6), (728, 372.6), (735, 374.6), (741, 375), (748, 374.4), (755, 375), (761, 373.8), (764, 367), (763.8, 361), (762.6, 354), (760.2, 348), (756.6, 341), (752, 335), (745, 329.8), (739, 327.6), (732, 327)], 'c': (736.5, 351), 'r': (28, 24.5)}]),
 ):
     EYES[f'hnizdo-{_n}'] = {'make': VSE, 'base': _base, 'eyes': _eyes}
+# Vzory: na antickém červeném obličeji i na tmavě modrém iluminovaném musí být čára víčka vidět
+EYES['hnizdo-hydra-5']['vzory'] = {'anticka': {'base': {**_HYDRA, 'w': 3.4, 'grow': 4, 'line': (34, 14, 10)}}}
+EYES['hnizdo-bazilisek-5']['vzory'] = {'iluminovana': {'base': {**_BAZILISEK, 'w': 5.5, 'line': (6, 8, 26), 'vicko': ((112, 140, 214), 0.4)}}}
 # Vzory: drahokamový archaeopteryx má zlatou tvář se zrnitou kůží (kresba peří by na víčku nechala rezavé pruhy), víčko mozaikového triceratopse
 # naopak dostane kamínky z tváře pod okem
 EYES['hnizdo-archaeopteryx-5']['vzory'] = {'drahokamova': {'base': {**_ARCHEO, 'w': 5.5, 'grow': 6, 'zrno': (845, 265, 20, 1),
