@@ -38,7 +38,7 @@
             if (!home) return null;
             return {
                 place: home, fresh: false, build: true, title: `Domov ke stavbě: ${nameOf(home)}`,
-                text: `${Nest.whyHome(home, c.sp)} Postav mu domov z materiálu, který teď dostaneš za hry a péči. Do té doby se má dobře ${Nest.whereOf(c.w)} a nic nespěchá.`
+                text: `${Nest.whyHome(home, c.sp)} Postav mu domov z materiálu, který teď dostaneš za hry a péči. Zatím se má dobře ${Nest.whereOf(c.w)} a nic nespěchá.`
             };
         };
 
@@ -51,6 +51,7 @@
             const tab = (id, label) => `<button type="button" role="tab" data-build-tab="${id}" aria-selected="${id === on}" class="min-h-[2.75rem] min-w-0 flex-1 rounded-xl px-1.5 text-[12.5px] font-black leading-tight ${id === on ? 'hn-tab-on' : 'hn-tab'}">${esc(label)}</button>`;
             return `<div role="tablist" aria-label="Co stavíš" class="hn-tabs flex w-full shrink-0 flex-wrap gap-1 rounded-2xl p-1">${homes.map(id => tab(id, Nest.DOMOVY[id].short)).join('')}${tree ? tab('strom', cap(Nest.SITE_INFO[tree].name)) : ''}</div>`;
         };
+        const builtText = (b) => `Postaveno ${b.stage} ze ${b.stages.length}`;
         const art = (id, n) => `<img src="${esc(Nest.sceneArt(id, timeOfDay(pragueHour())))}" alt="" draggable="false" data-home-art="${n}" class="hn-dom-r${n} absolute inset-0 h-full w-full">`;
         const sceneHtml = (b) => `<div data-build-scene role="img" aria-label="${esc(`${nameOf(b.id)}: postavené kroky ${b.stage} z ${b.stages.length}`)}" class="hn-bld-scene hn-dom-scene relative w-full shrink-0 overflow-hidden rounded-2xl">
                 <div data-build-frame class="hn-bld-frame absolute left-0 w-full">
@@ -58,7 +59,7 @@
                     <span data-build-target aria-hidden="true" class="hn-dom-bed pointer-events-none absolute"></span>
                     ${b.stage ? art(b.id, b.stage) : ''}
                 </div>
-                <span aria-hidden="true" class="hn-plaque absolute left-2 top-2 rounded-lg px-2 py-1 text-[11.5px] font-black">Hotovo ${b.pct} %</span>
+                <span aria-hidden="true" class="hn-plaque absolute left-2 top-2 rounded-lg px-2 py-1 text-[11.5px] font-black">${builtText(b)}</span>
             </div>`;
         const who = (state, b, kid) => {
             const id = b.kids.includes(kid) ? kid : b.kids[0];
@@ -87,8 +88,8 @@
                 <ol aria-label="Kroky stavby" class="grid grid-cols-3 gap-1.5">${b.stages.map(step).join('')}</ol>
                 <p data-build-text class="hn-ink-2 px-0.5 text-[12px] font-semibold leading-snug"><b class="hn-ink">${next}. krok:</b> ${esc(b.current.text)}</p>
                 <div class="grid ${mats.length > 1 ? 'grid-cols-2' : 'grid-cols-1'} gap-1.5">${mats.join('')}</div>
-                <p data-build-day class="hn-ink-2 px-0.5 text-[11.5px] font-semibold leading-snug">${esc(full ? `Z her už dnes máš všech ${b.day.cap} kusů, další přinesou zítra. Kus přidá i hotová péče a dárek ze Sovího lesa.`
-                    : `Každá hra ti přinese kus, který na domov chybí (Kvíz dne dva). Dnes z her ${b.day.got} z ${b.day.cap}. Kus přidá i hotová péče a dárek ze Sovího lesa.`)}</p>
+                <p data-build-day class="hn-ink-2 px-0.5 text-[11.5px] font-semibold leading-snug">${esc(full ? `Z her už dnes máš všech ${b.day.cap} kusů, další přinesou zítra. Kus dá i hotová péče a dárek ze Sovího lesa.`
+                    : `Chybějící kus dá každá hra (Kvíz dne dva), hotová péče i dárek ze Sovího lesa. Z her dnes ${b.day.got} z ${b.day.cap}.`)}</p>
                 <button type="button" data-build-go ${b.can ? '' : 'disabled'} class="${BTN} w-full">${b.can ? `<i data-lucide="hammer" class="h-4 w-4"></i>Postavit: ${esc(b.current.name)}` : esc(`Ještě chybí: ${lack.join(', ')}`)}</button>`;
         };
         const bodyHtml = (state, b, kid) => `<div data-build data-build-home="${b.id}" data-build-stage="${b.stage}" class="relative flex flex-col gap-1.5">
@@ -135,7 +136,7 @@
                     box.dataset.buildStage = String(next.stage);
                     const scene = box.querySelector('[data-build-scene]');
                     scene.setAttribute('aria-label', `${nameOf(id)}: postavené kroky ${next.stage} z ${next.stages.length}`);
-                    scene.querySelector('.hn-plaque').textContent = `Hotovo ${next.pct} %`;
+                    scene.querySelector('.hn-plaque').textContent = builtText(next);
                     const panel = box.querySelector('[data-build-panel]');
                     panel.innerHTML = panelHtml(load(), next, kid);
                     panel.querySelectorAll('[data-progress]').forEach(bar => { bar.style.setProperty('width', `${bar.dataset.progress}%`); });
