@@ -272,4 +272,42 @@ test('Dobývání bez posouvání a opravené chování', { skip: !chromium && '
         assert.deepEqual(log.errors, []);
         await context.close();
     });
+
+    await t.test('zvuky hry: začátek, útok, zásah hradu, nové kolo a vyhlášení zazní každý jednou, i po obnově a novém otevření', async () => {
+        const state = gameState(80, 'evropa', 3, { sieges: [], version: 'v1' });
+        const db = { games: { [state.id]: state }, open: [], mine: [{ ...state, territories: undefined, moves: undefined }] };
+        db.reply = (name) => (name === 'conquest_pulse' ? { now: NOW, status: state.status, version: state.version, sieges: state.sieges, results: [], round: null } : undefined);
+        const { context, tab, log } = await setup(browser, db, { width: 360, height: 640 });
+        await tab.evaluate(() => { window.heard = []; const S = window.MudrlantSound; const play = S.play; S.play = (name, ...rest) => { if (name.startsWith('dobyvani-')) window.heard.push(name); return play.call(S, name, ...rest); }; });
+        const heard = () => tab.evaluate(() => window.heard);
+        const after = (count) => tab.waitForFunction((n) => window.heard.length >= n, count, { timeout: 30000 });
+        await tab.click('#conquest-card');
+        await tab.click(`#conquest-hub [data-cq-play="${state.id}"]`);
+        await tab.waitForSelector('#conquest-game [data-cq-map] svg');
+        await after(1);
+        // Soupeř začne útočit na můj hrad
+        const home = state.territories.find(x => x.o === ME && x.h);
+        home.l = 2;
+        state.sieges = [{ id: 's1', territory: home.t, started_by: 'u-2', status: 'open', deadline: '2026-11-11T10:01:00Z', participants: [{ id: 'u-2', me: false, answered: false }], can_join: false, can_defend: false, mine: false, answered: false }];
+        await after(2);
+        // Útok hrad pobourá a zároveň začne nové kolo
+        state.sieges = [];
+        home.l = 1;
+        state.moves = [...state.moves, { id: 900, u: 'u-2', k: 'attack', t: home.t, s: null, ok: true, r: 'breach', v: ME, n: 0, at: NOW, p: false, h: true, l: 1 }];
+        state.budget = budget(5, { period: 1 });
+        state.version = 'v2';
+        await after(4);
+        // Znovu otevřená hra a další obnovy nic nezopakují
+        await tab.click('#conquest-game [data-cq="hub"]');
+        await tab.click(`#conquest-hub [data-cq-play="${state.id}"]`);
+        await tab.waitForSelector('#conquest-game [data-cq-map] svg');
+        state.version = 'v3';
+        await tab.waitForTimeout(7000);
+        assert.deepEqual(await heard(), ['dobyvani-zacatek', 'dobyvani-utok', 'dobyvani-zasah-hradu', 'dobyvani-muj-tah']);
+        Object.assign(state, finished(state), { version: 'v4' });
+        await tab.waitForSelector('[data-cq-result]', { timeout: 30000 });
+        assert.deepEqual((await heard()).slice(4), ['dobyvani-konec']);
+        assert.deepEqual(log.errors, []);
+        await context.close();
+    });
 });

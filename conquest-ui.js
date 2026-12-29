@@ -13,12 +13,12 @@
 (function (root, factory) {
     // Části (načtou se dřív): odměny a jejich vyplacení, paměť otázek, okna lobby, stránkování seznamů a obrazovka hry
     const isNode = typeof module === 'object' && module.exports;
-    const api = factory(root, isNode ? require('./conquest-odmena.js') : root.MudrlantConquestOdmena, isNode ? require('./conquest-pamet.js') : root.MudrlantConquestPamet,
+    const api = factory(root, isNode ? require('./conquest-odmena.js') : root.MudrlantConquestOdmena, isNode ? require('./conquest-pamet.js') : root.MudrlantConquestPamet, isNode ? require('./conquest-zvuky.js') : root.MudrlantConquestZvuky,
         isNode ? require('./conquest-lobby-ui.js') : root.MudrlantConquestLobbyUI, isNode ? require('./conquest-strany-ui.js') : root.MudrlantConquestStranyUI,
         isNode ? require('./conquest-deska.js') : root.MudrlantConquestDeska);
     if (isNode) module.exports = api;
     else root.MudrlantConquestUI = api;
-})(typeof self !== 'undefined' ? self : this, (root, Odmena, Pamet, LobbyUI, StranyUI, Deska) => {
+})(typeof self !== 'undefined' ? self : this, (root, Odmena, Pamet, Zvuky, LobbyUI, StranyUI, Deska) => {
     'use strict';
     const STORE = 'mudrlant.conquest';
     const LINK_PARAM = 'dobyvani';
@@ -87,6 +87,9 @@
         // (deps.roundFor, app.js) se načítají, než hráč klepne na Zaútočit; po ROUND_TIMEOUT nebo bez sítě místní otázka. Stejné
         // semínko (hra, druh tahu, období, tahy, počet zodpovězených otázek) dá i po znovuotevření stejnou otázku a otázka, kterou hráč viděl
         // a zavřel, na místě čeká (conquest-pamet.js). window.MUDRLANT_CONQUEST_ONLY = jen tato forma otázky (testy)
+        // Zvuky hry: začátek, nové kolo, útok, jeho výsledek a vyhlášení (conquest-zvuky.js)
+        const zvuky = Zvuky.create({ storage, sound });
+        const myTurn = (wait = false) => { if (game && active() && ui.kind === 'game') zvuky.turn(game.state, C.outOfGame(game.view), wait); };
         const memory = Pamet.create({ storage, answerKey: (question) => C.answerKey(question) });
         let prepared = null; // { key, promise }
         // Domovský hrad má otázku aspoň úrovně 1, i bez hradeb
@@ -915,7 +918,7 @@
                 // Témata a zásoby otázek pro mapu se připraví hned, po kouscích, ať se mapa nezasekne (první otázka pak na nic nečeká)
                 topics().then(loaded => (game && game.data === data ? C.warmPools(data, loaded, { alive: () => Boolean(game && game.data === data) }) : null)).catch(() => null);
                 if (game.view.finished) { if (!state.claimed) claim(id); finale(); }
-                else checkRevive();
+                else { checkRevive(); myTurn(); }
                 schedule();
             } catch (error) {
                 deps.showToast(errorText(error, 'Hru se nepodařilo načíst.'));
@@ -1612,6 +1615,10 @@
             const meId = before.me ? before.me.id : null;
             const target = move.target;
             const info = before.owners.get(target) || {};
+            // Výsledek zazní s dopadem útoku. Prohraná obrana: co se s územím stalo, řekne záznam tahů
+            const fighters = move.siegeResult ? move.siegeResult.participants : [];
+            const heard = zvuky.result(Zvuky.ownOutcome(done, info, { attack: move.kind === 'attack', defend: Boolean(move.defend), taken: fighters.some(player => player.winner && !player.me) })
+                || (move.defend ? Zvuky.outcome(before.state.moves, state.moves, meId, (t) => Boolean((before.owners.get(t) || {}).home)) : ''));
             const impact = move.curve ? impactPoint(move.curve, target) : game.view.index.byId.get(target).a;
             if (done.r === 'capture') {
                 burstAt(impact);
@@ -1644,9 +1651,8 @@
                     const region = game.view.index.regionById.get(fresh[0]);
                     const glow = svg && svg.querySelector(`[data-region="${fresh[0]}"]`);
                     if (glow) glow.classList.add('cq-region-new');
-                    sound('record');
                     banner(`Celý region ${region.n} je tvůj! +1 tah v každém kole a +${C.REGION_POINTS} body`, 'crown');
-                } else if (info.treasure) { sound('badge'); banner('Poklad! Máš o 1 tah víc.', 'gem'); }
+                } else if (info.treasure) banner('Poklad! Máš o 1 tah víc.', 'gem');
                 else if (info.home) banner(`Domovský hrad dobyt! Kořist: +1 tah v příštím kole.`, 'castle');
                 else banner(`${name}: ${C.capturedWord(game.view.index.byId.get(target))}`, 'flag');
             } else if (done.r === 'breach') {
@@ -1659,7 +1665,6 @@
                 else banner(`${name}: ${C.LEVELS[done.l].name}`, 'shield-check');
             } else if (done.r === 'repel') {
                 // Obrana strážní věží (blok 41): útok odražen, území i věž zůstávají
-                sound('record');
                 banner('Útok odražen! Území i věž zůstávají tvoje.', 'shield-check');
             } else if (move.battle) {
                 // Bitva: kdo vyhrál (rychlejší správná odpověď), nebo proč tah propadl
@@ -1678,6 +1683,7 @@
                 return;
             }
             // Poslední tah kola: okno Další kolo (až skončí animace tahu)
+            myTurn(heard);
             setTimeout(() => { if (game && !game.move) { paintRound(); paintChips(); } }, reduced() ? 50 : 1100);
         };
 
@@ -2275,14 +2281,16 @@
                 if (!move) { repaintMap(); if (game.selected) showSheet(game.selected); }
             }
             if (!move) {
+                let attacked = false;
                 for (const siege of fresh) {
                     if (siege.started_by === meId || siege.mine) continue;
                     const item = game.view.index.byId.get(siege.territory);
                     if (!item) continue;
-                    if (game.view.ownerOf(siege.territory) === meId && siege.can_defend) { banner('Útok na tvé území, braň ho!', 'shield-check'); sound('bossHit'); }
-                    else if (game.view.ownerOf(siege.territory) === meId) { banner(`${item.n}: tvoje území je obléhané!`, 'swords'); sound('bossHit'); }
-                    else if (siege.can_join) { banner(`Bitva o ${C.accusativeOf(item)}: můžeš se přidat!`, 'swords'); sound('tick'); }
+                    if (game.view.ownerOf(siege.territory) === meId && siege.can_defend) { banner('Útok na tvé území, braň ho!', 'shield-check'); attacked = true; }
+                    else if (game.view.ownerOf(siege.territory) === meId) { banner(`${item.n}: tvoje území je obléhané!`, 'swords'); attacked = true; }
+                    else if (siege.can_join) { banner(`Bitva o ${C.accusativeOf(item)}: můžeš se přidat!`, 'swords'); attacked = true; }
                 }
+                if (attacked) zvuky.attack();
             }
             // Výsledky mých bitev, na které jsem nečekal v listu (zavřené čekání, návrat do hry)
             const results = res.results.filter(siege => !game.seenResults.has(siege.id) && !(move && move.siege && move.siege.id === siege.id));
@@ -2314,12 +2322,16 @@
                 const changed = JSON.stringify([state.status, state.territories, (state.moves || []).slice(-1), state.budget, state.sieges]) !== JSON.stringify([game.state.status, game.state.territories, (game.state.moves || []).slice(-1), game.state.budget, game.state.sieges]);
                 const finishedNow = state.status === 'finished' && !game.view.finished;
                 const newPeriod = state.budget && game.state.budget && state.budget.period !== game.state.budget.period;
+                const before = game.view;
+                // Útoky, které skončily mezitím (na moje území, nebo moje po zavření čekání)
+                const heard = zvuky.result(Zvuky.outcome(game.state.moves, state.moves, before.me ? before.me.id : null, (t) => Boolean((before.owners.get(t) || {}).home)));
                 setState(state);
                 if (finishedNow) { game.revive = null; renderGame(); claim(id); finale(); return; }
                 if (changed) repaintMap();
                 else paintRevive();
                 updateClock();
                 checkRevive();
+                myTurn(heard);
                 // Hra zůstala otevřená do dalšího období: nové tahy (a po ztrátě hradu o tah méně)
                 if (newPeriod) { penaltyNews(state); deps.showToast(C.periodStartText(state)); }
             } catch (error) { /* další pokus při příštím obnovení */ }
@@ -2367,6 +2379,7 @@
             if (!game) return;
             const id = game.id;
             const winner = game.view.ranking[0];
+            zvuky.end(id, finaleSeen(id));
             if (!winner || finaleSeen(id) || reduced()) { showResult(); return; }
             markFinale(id);
             game.vb = { x: 0, y: 0, w: game.data.w, h: game.data.h };
@@ -2471,6 +2484,7 @@
             renderGame();
             if (finishedNow) { claim(state.id); finale(); return; }
             penaltyNews(state);
+            myTurn();
             deps.showToast(C.periodStartText(state));
         });
 

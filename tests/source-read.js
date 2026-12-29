@@ -11,7 +11,7 @@ const PARTS = {
     'app.js': ['app.js', 'postup-klice.js', 'postup-ucty.js', 'postup-zapojeni.js', 'postup-jiny-ui.js', 'prenos.js', 'prenos-ui.js', 'duel-nacteni.js', 'duel-liga-ui.js', 'photo-source-ui.js', 'gold-ui.js', 'zvuky-hra-ui.js', 'odznaky-ui.js', 'vitrina-ui.js', 'passport-razitko.js', 'passport-mapa.js', 'passport-ui.js', 'pulnoc-vyber.js', 'pulnoc-ui.js', 'denni-vzhled.js', 'zajimavost.js', 'dnes-hraj-dal.js', 'dnes-ui.js', 'dnes-archiv.js', 'dnes-archiv-ui.js', 'daily-quiz-archiv.js', 'daily-quiz-druhy.js', 'boss-odpovedi.js', 'gift-notice.js', 'nest-ucty.js', 'nest-usazeni.js', 'cas-serveru.js', 'partak-rada-ui.js', 'profilovka-vyzva.js', 'cisty-den.js', 'cisty-den-ui.js', 'weekend-quiz-ui.js', 'pohyb.js', 'hlavicka-pohyb.js', 'cisty-den-darky.js', 'cisty-den-anim.js', 'cisty-den-tapeta.js', 'prehled-dne.js', 'prehled-dne-ui.js'],
     // Dobývání: odměny a jejich vyplacení (logika i obrazovky), paměť otázek a okna lobby
     'conquest.js': ['conquest.js', 'conquest-otazky.js', 'conquest-odmena.js', 'conquest-menu.js', 'conquest-deska.js'],
-    'conquest-ui.js': ['conquest-ui.js', 'conquest-odmena.js', 'conquest-pamet.js', 'conquest-lobby-ui.js', 'conquest-strany-ui.js'],
+    'conquest-ui.js': ['conquest-ui.js', 'conquest-odmena.js', 'conquest-pamet.js', 'conquest-zvuky.js', 'conquest-lobby-ui.js', 'conquest-strany-ui.js'],
     // Popis s mnoha [***]: výběr vět úvodu, které se dobře čtou
     'quiz-core.js': ['quiz-core.js', 'popis-citelnost.js', 'jmena-obyvatel.js'],
     'chain.js': ['chain.js', 'chain-pestrost.js', 'chain-doplneni.js', 'chain-hotove.js', 'chain-nanecisto.js', 'chain-ui.js', 'chain-vysledek-ui.js'],
