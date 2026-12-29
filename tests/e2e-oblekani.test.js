@@ -95,6 +95,13 @@ test('šatník Mudrlanta', { skip: !chromium && 'Playwright není nainstalovaný
                 assert.ok(owl.height >= (height > 700 ? 120 : 90), `sova je velká: ${owl.height}`);
                 assert.deepEqual(problems, []);
                 await context.close();
+                // Nejplnější stav nízké úrovně: všechny dlaždice zamčené a pod barvami řádek zamčené barvy
+                const low = await open({ level: 5, look: { robe: 'vinova', acc: { face: { id: 'bryle', color: 'original' } } }, width, height, colorScheme });
+                await low.tab.click('[data-owl-color="face:cerna"]', { force: true });
+                await low.tab.waitForSelector('[data-owl-locked="cerna"]');
+                const over = await low.tab.evaluate(() => { const box = document.querySelector('#settings-overlay > div'); return box.scrollHeight - box.clientHeight; });
+                assert.ok(over <= 0, `zamčená barva přetéká o ${over}`);
+                await low.context.close();
             });
         }
     }
@@ -166,6 +173,9 @@ test('šatník Mudrlanta', { skip: !chromium && 'Playwright není nainstalovaný
         await tab.click('[data-owl-slot="neck"]');
         await tab.waitForSelector('[data-owl-items="neck"]');
         assert.equal(await tab.locator('[data-owl-locked]').count(), 0);
+        await tab.click('[data-owl-color="neck:vlastni"]', { force: true });
+        await tab.waitForSelector('[data-owl-locked="vlastni"]');
+        // Barvy zůstanou po ruce, takže jde klepnout rovnou na další
         await tab.click('[data-owl-color="neck:ruzova"]', { force: true });
         await tab.waitForSelector('[data-owl-locked="ruzova"]');
         assert.match(await tab.textContent('[data-owl-locked]'), /Růžová: Úroveň 38/);

@@ -37,6 +37,9 @@
             <p class="min-w-0 flex-1 wrap-anywhere text-[13px] font-semibold leading-tight"><b class="font-black">${escapeHtml(title)}</b><span class="mt-0.5 block text-[12px]">${escapeHtml(text)}</span></p></div>`;
     };
 
+    // Zamčená barva: jeden řádek pod kuličkami, aby barvy zůstaly po ruce
+    const lockedLine = (item) => `<p role="status" data-owl-locked="${escapeHtml(item.id)}" class="mt-0.5 flex h-7 items-center gap-1.5 rounded-lg bg-amber-50 px-2 text-[12px] font-bold text-amber-950 ring-1 ring-amber-300 dark:bg-amber-950/50 dark:text-amber-50 dark:ring-amber-700"><i data-lucide="lock" class="h-4 w-4 shrink-0 text-amber-700 dark:text-amber-300"></i>${escapeHtml(`${item.title}: ${Look.unlockText(item)}`)}</p>`;
+
     // Dlaždice doplňku: tlačítko vyplní celou buňku mřížky, mezery mezi dlaždicemi jsou tak součástí dotykové plochy
     const TILE_HIT = 'flex h-12 w-full items-center justify-center p-px active:scale-95 short:h-11';
     const TILE = 'relative flex h-full w-full items-center justify-center rounded-xl border-2';
@@ -99,7 +102,7 @@
 
     // Barvy doplňku v otevřeném místě, pod nimi posuvník vlastního odstínu; u vlaječky výběr státu
     const HUE_BAR = 'robe-range robe-range-hue h-4 w-full cursor-pointer';
-    const colorPanel = (slot, entry, item, ctx) => {
+    const colorPanel = (slot, entry, item, ctx, lockedColor = null) => {
         const custom = Look.customHue(entry.color) !== null;
         const flag = item.flags ? entry.flag || '' : '';
         const dot = (color) => {
@@ -110,7 +113,7 @@
                 <span class="relative h-7 w-7 rounded-full ${COLOR_DOT[color.id] || ''} ${selected ? 'ring-2 ring-slate-800 ring-offset-2 dark:ring-white dark:ring-offset-slate-800' : ''}">${unlocked ? '' : LOCK_BADGE}</span></button>`;
         };
         const palette = flag ? '' : item.noColors ? `<p data-owl-fixed class="flex min-h-[2.25rem] items-center text-[12px] font-semibold text-slate-500 dark:text-slate-400"><span><b class="text-slate-700 dark:text-slate-200">${escapeHtml(item.title)}</b> má pevné barvy.</span></p>`
-            : `<div class="-mx-1 grid grid-cols-10" role="group" aria-label="Barva doplňku">${Look.ACC_COLORS.map(dot).join('')}</div>${custom ? `<label class="mt-0.5 flex items-center gap-2 text-[12px] font-bold text-slate-600 dark:text-slate-300">Odstín<input type="range" min="0" max="355" step="5" value="${Look.customHue(entry.color)}" data-owl-hue="${slot}" aria-label="Odstín vlastní barvy" class="${HUE_BAR}"></label>` : ''}`;
+            : `<div class="-mx-1 grid grid-cols-10" role="group" aria-label="Barva doplňku">${Look.ACC_COLORS.map(dot).join('')}</div>${lockedColor ? lockedLine(lockedColor) : custom ? `<label class="mt-0.5 flex items-center gap-2 text-[12px] font-bold text-slate-600 dark:text-slate-300">Odstín<input type="range" min="0" max="355" step="5" value="${Look.customHue(entry.color)}" data-owl-hue="${slot}" aria-label="Odstín vlastní barvy" class="${HUE_BAR}"></label>` : ''}`;
         const picker = item.flags ? `<div class="flex items-center gap-2"><label class="flex min-w-0 flex-1 items-center gap-2 text-[12px] font-bold text-slate-600 dark:text-slate-300"><span class="shrink-0">Vlajka</span>
                 <select data-owl-flag="${slot}" aria-label="Vlajka státu na vlaječce" class="h-9 min-w-0 flex-1 rounded-lg border-2 border-slate-200 bg-white px-2 text-sm font-bold text-slate-800 focus:border-brand-600 focus:outline-none dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100">
                     <option value=""${flag ? '' : ' selected'}>Bez vlajky státu</option>${Flags ? Flags.list().map(one => `<option value="${one.id}"${one.id === flag ? ' selected' : ''}>${escapeHtml(one.name)}</option>`).join('') : ''}
@@ -126,7 +129,8 @@
         const mine = all.filter(one => Look.isUnlocked(one, ctx));
         const rest = all.filter(one => !mine.includes(one));
         const heading = `<div class="flex items-baseline justify-between gap-2"><h3 class="min-w-0 wrap-anywhere text-[13px] font-black leading-tight text-slate-800 dark:text-slate-100">${slot.title}: ${escapeHtml(wornIn(slot, acc).name)}</h3><span data-owl-count class="shrink-0 text-[12px] font-bold text-slate-500 dark:text-slate-400">Máš ${mine.length} z ${all.length}</span></div>`;
-        const below = locked ? lockedCard(locked) : item ? colorPanel(slot.id, entry, item, ctx) : '';
+        const lockedColor = locked && item && Look.ACC_COLORS.includes(locked) ? locked : null;
+        const below = locked && !lockedColor ? lockedCard(locked) : item ? colorPanel(slot.id, entry, item, ctx, lockedColor) : '';
         return `${heading}<div data-owl-items="${slot.id}" class="-mx-1 grid grid-cols-8" role="group" aria-label="${escapeHtml(`Doplňky: ${slot.title}`)}">${firstTiles(slot.id, entry ? entry.id : 'none')}${[...mine, ...rest].map(one => tile(one, ctx, entry)).join('')}</div>${below ? `<div data-owl-below>${below}</div>` : ''}`;
     };
 
