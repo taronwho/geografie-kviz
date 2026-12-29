@@ -271,6 +271,7 @@ const CLAIMS = {
     sokol: () => { claims.rychly('sokol'); const g = pos(); const t = g.put(1, DUMMY); g.set(st => { st.p[1].board[0].h = 30; }); g.attack(g.put(0, 'sokol'), t); eq(g.h(t), 24, '5 + 1 proti ptákovi'); },
     kulik: () => { claims.prelet('kulik'); vedeni('kulik', (g, c, on) => eq(c.a, 3 + on)); },
     vlhovec: () => { claims.hlidka('vlhovec'); vedeni('vlhovec', (g, c, on, drawn) => eq(drawn, on)); },
+    dudek: () => { const g = pos(); const t = g.put(1, DUMMY); const u = g.play('dudek'); assert.deepEqual(g.targets(u), [t]); g.set(st => { st.p[1].board[0].h = 30; }); g.round(); assert.ok(g.targets(u).includes('hero')); },
     zelvicka: () => { claims.hlidka('zelvicka'); claims.pancir('zelvicka'); const g = pos(); g.play('zelvicka'); eq(g.side(0).mana, 20 - S('zelvicka').c + 1); },
     raptor: () => { claims.rychly('raptor'); const g = pos(); const u = g.put(0, 'raptor'); const t = g.put(1, 'kure'); g.attack(u, t); assert.ok(g.targets(u).includes('hero')); g.attack(u, 'hero'); assert.deepEqual(g.targets(u), []); },
     pterodaktyl: () => { claims.prelet('pterodaktyl'); const g = pos(); const a = g.put(1, DUMMY); g.play('pterodaktyl', a); eq(g.h(a), 3); },

@@ -193,6 +193,7 @@
         sokol: { g: 'ptak', t: 'V', c: 4, a: 5, h: 3, kw: ['rychly'], ab: { hunt: ['ptak'] }, role: 'nejrychlejší lovec ptáků' },
         kulik: { g: 'ptak', t: 'V', c: 3, a: 3, h: 4, kw: ['prelet'], ab: { vedeni: { atk: 1 } }, role: 'vytrvalý dálkový letec' },
         vlhovec: { g: 'ptak', t: 'V', c: 3, a: 3, h: 3, kw: ['hlidka'], ab: { vedeni: { draw: 1 } }, role: 'strážce mokřadů, dobírá' },
+        dudek: { g: 'ptak', t: 'V', c: 3, a: 3, h: 4, kw: ['vypad'], ab: {}, role: 'hbitý lovec z luk a sadů, útočí hned na tvora' },
         lednacek: { g: 'ptak', t: 'V', c: 3, a: 2, h: 5, kw: ['first'], ab: {}, role: 'čistý odstřel útokem' },
         tukan: { g: 'ptak', t: 'V', c: 3, a: 3, h: 4, kw: ['prelet'], ab: {}, role: 'obchází Hlídku' },
         plamenak: { g: 'ptak', t: 'V', c: 3, a: 2, h: 4, kw: [], ab: { end: { grow: 1 } }, role: 'roste, když přežije' },
@@ -359,7 +360,7 @@
         pstros: 'ptak', hyl: 'ptak', ptakopysk: 'savec', jezura: 'savec', beruska: 'bezob', vazka: 'bezob', svetluska: 'bezob', tarantule: 'bezob',
         rohac: 'bezob', snek: 'bezob', rumenice: 'bezob', tesarik: 'bezob', golias: 'bezob',
         havran: 'ptak', krkavec: 'ptak', kareta: 'plaz', chobotnice: 'bezob',
-        alkoun: 'ptak', drozd: 'ptak', cetie: 'ptak', emu: 'ptak', tinama: 'ptak', sokol: 'ptak', kulik: 'ptak', vlhovec: 'ptak',
+        alkoun: 'ptak', drozd: 'ptak', cetie: 'ptak', emu: 'ptak', tinama: 'ptak', sokol: 'ptak', kulik: 'ptak', vlhovec: 'ptak', dudek: 'ptak',
         triceratops: 'plaz', stegosaurus: 'plaz', brachiosaurus: 'plaz', archaeopteryx: 'plaz', koi: 'plaz', krevetka: 'bezob'
     };
     const groupRule = (nestSpecies, id) => {

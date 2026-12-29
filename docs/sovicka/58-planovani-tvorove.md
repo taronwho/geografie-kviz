@@ -18,7 +18,7 @@ Seznam **60 tvorů**, kteří se líhnou z vajec, v aplikaci ještě nejsou (nad
 - [x] **Páv** (*Pavo cristatus*) — vějířovitý ocas, hezký vývoj přes 5 fází *(přidáno 20. 12. 2026)*
 - [x] **Kolibřík** — drobný, duhové odlesky *(přidáno 20. 12. 2026)*
 - [x] **Kakadu** — chocholka, která může reagovat na náladu *(přidáno 20. 12. 2026)*
-- [ ] **Dudek chocholatý** — výrazná pruhovaná křídla a chocholka
+- [x] **Dudek chocholatý** — výrazná pruhovaná křídla a chocholka *(přidáno 29. 12. 2026, schéma 128, oddíl 172)*
 - [ ] **Kvesal** — dlouhá smaragdová ocasní pera
 - [ ] **Vlha pestrá** — pestrý evropský pták
 - [x] **Krkavec** *(i straka)* — skvělý kontrast pro vědomostní hru *(straka přidána 23. 12. 2026, oddíl 99; krkavec 24. 12. 2026, oddíl 111)*
@@ -166,7 +166,7 @@ Seznam **60 tvorů**, kteří se líhnou z vajec, v aplikaci ještě nejsou (nad
 
 ---
 
-### Přidáno navíc mimo původních 60 (45 druhů; stav ke 29. 12. 2026 = celkem 111 druhů v `nest.js`, v plánu zbývá 81 druhů: 31 z původních 60 + 50 ptáků z ČR)
+### Přidáno navíc mimo původních 60 (45 druhů; stav ke 29. 12. 2026 = celkem 112 druhů v `nest.js`, v plánu zbývá 80 druhů: 30 z původních 60 + 50 ptáků z ČR)
 
 - **Sovy ze světa (4):** sýček králičí (`kralici`), výr virginský (`virginsky`), puštík brýlatý (`brylaty`), výreček americký (`americky`).
 - **Další běžní a vzácní ptáci (24):** sýkora koňadra (`sykora`), kos černý (`kos`), vrabec domácí (`vrabec`), čáp bílý (`cap`), vlaštovka obecná (`vlastovka`), kachna divoká (`kachna`), husa velká (`husa`), ara ararauna (`ara`), stehlík obecný (`stehlik`), sojka obecná (`sojka`), straka obecná (`straka`), strakapoud velký (`strakapoud`), holub hřivnáč (`holub`), brhlík lesní (`brhlik`), poštolka obecná (`postolka`), havran polní (`havran`), alkoun úzkozobý (`alkoun`), drozd stěhovavý (`drozd`), cetie jižní (`cetie`), emu hnědý (`emu`), tinama větší (`tinama`), sokol stěhovavý (`sokol`), kulík zlatý (`kulik`), vlhovec červenokřídlý (`vlhovec`).

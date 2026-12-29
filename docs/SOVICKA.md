@@ -177,3 +177,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [168. Otázky v Dobývání: víc druhů, střídání oborů a chudá území (29. 12. 2026)](sovicka/168-dobyvani-otazky.md)
 - [170. Zvuky v kvízech, výsledcích a hrách (29. 12. 2026)](sovicka/170-zvuky-v-kvizech.md)
 - [171. Hnízdo ve větvích pro vejce i ptáky (29. 12. 2026)](sovicka/171-hnizdo-ve-vetvich.md)
+- [172. Dudek chocholatý: první pták z rozšíření českých ptáků (29. 12. 2026, schéma 128)](sovicka/172-dudek-chocholaty.md)

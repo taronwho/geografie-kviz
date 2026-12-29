@@ -74,6 +74,7 @@
         sokol: ['Blesk', 'Střela', 'Vichr', 'Šíp', 'Skalák', 'Ostrý', 'Mrak', 'Dravec'],
         kulik: ['Zlaťák', 'Tundrák', 'Bahňáček', 'Kropenáč', 'Pískáček', 'Sluníčko', 'Rychlík', 'Hvízdík'],
         vlhovec: ['Šarlat', 'Plamínek', 'Rákosník', 'Křídlák', 'Uhlík', 'Mokřadník', 'Červík', 'Zpěvák'],
+        dudek: ['Chocholáč', 'Dudáček', 'Korunka', 'Skořice', 'Pruhák', 'Sadáček', 'Upupa', 'Hřebenáč'],
         konik: ['Korálek', 'Vlník', 'Mořáček', 'Kudrnáč', 'Bublík', 'Chalužník', 'Ocásek', 'Perloň'],
         mlok: ['Skvrník', 'Potůček', 'Zlatoň', 'Mecháček', 'Deštík', 'Lesáček', 'Kapálek', 'Onyx'],
         strasna: ['Zlatěnka', 'Slunečka', 'Jantarinka', 'Praleska', 'Kapička', 'Zlatuška', 'Žlutěnka', 'Citronka'],
