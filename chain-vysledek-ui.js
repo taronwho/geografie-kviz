@@ -7,9 +7,9 @@
     else root.MudrlantChainVysledekUi = api;
 })(typeof self !== 'undefined' ? self : this, () => {
     'use strict';
-    // ctx = { ui (chain-ui.js), ART, LINKS, KIND_LABEL, formatDay, pointsWord, linksWord, playersWord, summaryOf, poseFor, triangle, iconFor, Medaile }
+    // ctx = { ui (chain-ui.js), LINKS, KIND_LABEL, formatDay, pointsWord, linksWord, playersWord, summaryOf, poseFor, triangle, iconFor, Medaile }
     const create = (ctx) => {
-        const { ui, ART, LINKS, KIND_LABEL, formatDay, pointsWord, linksWord, playersWord, summaryOf, poseFor, triangle, Medaile } = ctx;
+        const { ui, LINKS, KIND_LABEL, formatDay, pointsWord, linksWord, playersWord, summaryOf, poseFor, triangle, Medaile } = ctx;
         const { esc, icon, PRIMARY, SECONDARY, linkHtml, stripStates, attemptStrip, sceneHtml } = ui;
         const kindLabel = (kind) => KIND_LABEL[kind] || '';
         const saved = (row) => (row && row.extra ? 'Záchrana navíc' : 'Záchrana');
@@ -54,7 +54,7 @@
             else if (archive && !stats.players) body = quiet('Ten den nikdo z hráčů nehrál.', ' data-chain-community');
             else {
                 const me = stats.me && stats.me.rank ? `<b>${stats.me.rank}. místo</b> z ${stats.players}` : `<b>${esc(playersWord(stats.players))}</b>`;
-                body = `${quiet(`${me} · celý řetěz dalo ${stats.full_pct} % · nejlepší ${esc(pointsWord(stats.best))}`, ' data-chain-community')}
+                body = `${quiet(`${me} · celý řetěz dalo ${stats.full_pct}\u00a0% · nejlepší ${esc(pointsWord(stats.best))}`, ' data-chain-community')}
                     <button type="button" data-action="chain-ranking" class="${SECONDARY} min-h-[2.5rem] shrink-0 !px-3">${icon('list-ordered')} Pořadí</button>`;
             }
             return `<section id="chain-stats" class="ret-poradi" aria-label="Pořadí dne">${icon('trophy', 'ret-poradi-znak h-5 w-5')}${body}</section>`;
@@ -75,7 +75,7 @@
             const rescues = summary.rescued ? (summary.extra ? ', dvě Záchrany' : ', jedna Záchrana') : '';
             const detail = view.practice ? (summary.full ? 'Celý řetěz drží!' : 'Řetěz se přetrhl') : `${summary.full ? 'Celý řetěz' : `${summary.links} ze ${LINKS} článků`}${rescues}`;
             const share = (action, name, label) => `<button type="button" data-action="${action}" aria-label="${label}" title="${label}" class="ret-sdilet">${icon(name, 'h-[1.15rem] w-[1.15rem]')}</button>`;
-            const owl = summary.full ? ART.full : summary.links >= 3 ? `sova-${poseFor(summary)}` : ART.broken;
+            const owl = `sova-${poseFor(summary)}`;
             return `
             <div id="chain-result" data-chain-full="${summary.full}" class="fade-in ret-vysledek bg-slate-50 dark:bg-slate-900">
                 <section class="ret-kovarna ret-vysledek-hlava">
@@ -148,7 +148,7 @@
             const mine = stats.me && stats.me.rank && !stats.top.some(entry => entry.me) ? `<li aria-hidden="true" class="text-center text-sm font-black leading-none text-slate-400">⋯</li>${row({ ...stats.me, ...(h.meRow || {}), me: true })}` : '';
             return `
             <div data-chain-ranking class="flex flex-col gap-2">
-                <p class="text-[13px] font-semibold text-slate-600 dark:text-slate-300">${esc(playersWord(stats.players))} · celý řetěz ${stats.full_pct} % · nejlepší ${esc(pointsWord(stats.best))}</p>
+                <p class="text-[13px] font-semibold text-slate-600 dark:text-slate-300">${esc(playersWord(stats.players))} · celý řetěz ${stats.full_pct}\u00a0% · nejlepší ${esc(pointsWord(stats.best))}</p>
                 ${stats.top.length ? `<ol class="flex flex-col gap-1.5">${stats.top.map(row).join('')}${mine}</ol>` : '<p class="text-sm font-semibold text-slate-500 dark:text-slate-400">Zatím nikdo nedohrál.</p>'}
             </div>`;
         };
