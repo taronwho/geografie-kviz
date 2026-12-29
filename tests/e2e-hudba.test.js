@@ -139,9 +139,9 @@ test('Dobývání má vlastní volbu, jinde v aplikaci zvuky znějí dál', { sk
     assert.equal(await tab.isVisible('#btn-zvuk-hry'), false, 'mimo hry tlačítko není');
     await nav.action(tab, 'conquest-open');
     await tab.waitForSelector('#conquest-hub');
-    assert.equal(await tab.getAttribute('#btn-zvuk-hry', 'data-zvuk-hry'), 'vse', 'volba duelu se Dobývání netýká');
+    assert.equal(await tab.getAttribute('#conquest-hub [data-zvuk-hry]', 'data-zvuk-hry'), 'vse', 'volba duelu se Dobývání netýká');
     await shot(tab, 'dobyvani-menu');
-    await tab.click('#btn-zvuk-hry');
+    await tab.click('#conquest-hub [data-zvuk-hry]');
     await fitsWindow(tab, 'dobývání');
     await tab.click('[data-zvuk-volba="hudba"]');
     assert.deepEqual(await chosen(tab), { duel: 'nic', conquest: 'hudba' });
@@ -151,7 +151,7 @@ test('Dobývání má vlastní volbu, jinde v aplikaci zvuky znějí dál', { sk
     await tab.waitForTimeout(1200);
     assert.equal(await tab.evaluate(() => window.__zvuk.starty), 0, 'v lobby hudba nehraje');
     assert.deepEqual(songs(requests), [], 'a nestahuje se');
-    await tab.click('#btn-home');
+    await tab.click('#conquest-hub [data-cq="exit"]');
     await tab.waitForSelector('#conquest-hub', { state: 'detached' });
     await tab.evaluate(() => window.MudrlantSound.answer(true));
     assert.ok(await short(tab) > before, 'mimo hru zvuky znějí');

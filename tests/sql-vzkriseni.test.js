@@ -241,9 +241,8 @@ test('SQL: pomůcka Ankh vzkříšení', { skip: !available && 'PostgreSQL není
         assert.deepEqual([st.items.revive_block, st.round.can_ready, st.round.done], ['Ankh vzkříšení teď nemáš.', false, false]);
         ok(move(D, fast.id, 'Q214', 'attack', false));
         st = json(move(D, fast.id, 'Q40', 'attack', false));
-        assert.deepEqual([st.round.done, st.round.can_ready, [...st.round.ready].sort()], [true, true, [E, BOT].sort()]);
-        const go = json(as(D, `select conquest_round_ready('${fast.id}', true);`));
-        assert.ok(go.next_at, 'odpočet: chce jen D, ostatní se počítají sami');
+        assert.deepEqual([st.round.done, st.round.can_ready, [...st.round.ready].sort()], [true, false, [D, E, BOT].sort()]);
+        assert.ok(st.round.next_at, 'odpočet: dohrál D, na ostatní se nečeká');
         // Další kolo: bot dostane území vedle chráněného Česka hráče D, které ochrana drží (D se tam vzkřísil)
         clock = '2026-12-05T10:00:11Z';
         place(fast.id, 'Q213', null);
