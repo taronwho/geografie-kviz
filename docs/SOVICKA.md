@@ -173,4 +173,6 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [162. Od koho dnes číst: autoři a zdroje pohádek (29. 12. 2026)](sovicka/162-autori-pohadek.md)
 - [163. Cestovní pas: osobní stránka s mapou světa, opravdová razítka a cesta za chybějícími státy (28. 12. 2026)](sovicka/163-cestovni-pas.md)
 - [164. Rychlá stavba domova a vejce ve správném prostředí (29. 12. 2026)](sovicka/164-stavba-domova.md)
+- [169. Oblékání Mudrlanta: šatník s velkou sovou, čisté ikonky a barvy (29. 12. 2026)](sovicka/169-oblekani-mudrlanta.md)
 - [170. Zvuky v kvízech, výsledcích a hrách (29. 12. 2026)](sovicka/170-zvuky-v-kvizech.md)
+- [171. Hnízdo ve větvích pro vejce i ptáky (29. 12. 2026)](sovicka/171-hnizdo-ve-vetvich.md)

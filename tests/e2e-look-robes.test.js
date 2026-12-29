@@ -50,6 +50,7 @@ const open = async (browser, { level, storage = {} }) => {
 const openLook = async (tab) => {
     await nav.settings(tab);
     await tab.click('[data-me-tab="owl"]');
+    await tab.click('[data-owl-slot="oblek"]');
     await tab.waitForSelector('[data-robe-pick]');
 };
 const owlSources = (tab) => tab.evaluate(() => [...document.querySelectorAll('img:not([data-keep])')].map(img => img.getAttribute('src')).filter(src => /^icons\/(logo|topics\/sova-)/.test(src)));
@@ -122,7 +123,7 @@ test('barva obleku sovy', { skip: !chromium && 'Playwright není nainstalovaný'
         await high.context.close();
     });
 
-    await t.test('bílý talár na 100. úrovni: sovy v aplikaci i výběr se vejde do řady osmi dlaždic', async () => {
+    await t.test('bílý talár na 100. úrovni: sovy v aplikaci i výběr má devět dlaždic ve dvou řadách', async () => {
         const { context, tab, problems } = await open(browser, { level: 100 });
         await openLook(tab);
         assert.equal(await tab.$$eval('[data-robe-pick][aria-disabled="true"]', nodes => nodes.length), 0);
@@ -132,9 +133,9 @@ test('barva obleku sovy', { skip: !chromium && 'Playwright není nainstalovaný'
         const sources = await owlSources(tab);
         assert.ok(sources.length > 0 && sources.every(src => /-bila\.webp$/.test(src)), `sova v bílém: ${sources}`);
         await tab.waitForFunction(() => [...document.querySelectorAll('img')].filter(img => /-bila\.webp$/.test(img.getAttribute('src'))).every(img => img.complete && img.naturalWidth > 0));
-        // Osm dlaždic v jedné řadě, obrázek nepřetéká z dlaždice
+        // Osm hotových talárů a vlastní barva ve dvou řadách po pěti, obrázek nepřetéká z dlaždice
         const layout = await tab.$$eval('[data-robe-pick]:not([data-robe-pick="vlastni"])', nodes => nodes.map(node => { const box = node.getBoundingClientRect(); const img = node.querySelector('img').getBoundingClientRect(); return { top: Math.round(box.top), inside: img.left >= box.left - 0.5 && img.right <= box.right + 0.5 }; }));
-        assert.equal(new Set(layout.map(tile => tile.top)).size, 1, 'jedna řada');
+        assert.equal(new Set(layout.map(tile => tile.top)).size, 2, 'dvě řady');
         assert.ok(layout.every(tile => tile.inside), 'sova se vejde do dlaždice');
         assert.deepEqual(problems, []);
         await context.close();
