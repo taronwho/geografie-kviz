@@ -18243,7 +18243,9 @@
             loadTopics: async () => {
                 const ids = ['zemepis', 'vlajky', 'architektura', 'historie', 'literatura', 'hudba', 'umeni', 'film', 'sport', 'fyzika', 'chemie', 'biologie', 'mytologie'];
                 const loaded = await Promise.all(ids.map(id => (TOPIC_BY_ID[id] ? loadTopic(id).catch(() => null) : null)));
-                return Object.fromEntries(ids.map((id, i) => [id, loaded[i] ? loaded[i].items : []]));
+                // Údaje pro druhy otázek navíc (conquest-otazky.js); bez nich jen ubude druhů
+                const extra = await fetchJson('data/dobyvani-otazky.json').catch(() => null);
+                return { ...Object.fromEntries(ids.map((id, i) => [id, loaded[i] ? loaded[i].items : []])), dobyvani: extra };
             },
             award: ({ xp = 0, badge = false }) => {
                 const before = loadProgress();
