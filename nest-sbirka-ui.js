@@ -17,7 +17,7 @@
         const {
             Album, Binder, BTN, BTN_DANGER, BTN_SOFT, calm, Card, CardsUi, choosePlace, placeBlock, confirmRelease, confirmSell, confirmSend, deps, dialog, duel, eggImg, esc,
             feather, fem, isHome, lesBg, load, Nest, now, openLearn, openName, Pack, Photo, pragueHour, Profile, Reveal, root, save, shortDate,
-            Skills, sound, thumb, Tilt, timeOfDay, tint, toast, today, bring, open, openCardTrade, openDev, openGift, openSell, openTrade, putEgg,
+            prepareSound, Skills, sound, thumb, Tilt, timeOfDay, tint, toast, today, bring, open, openCardTrade, openDev, openGift, openSell, openTrade, putEgg,
             render, tradeApi, openRepaint, openTake, openAtlas
         } = ctl;
         // Krok okna pro tlačítko Zpět v telefonu (nest-zpet-ui.js): volá se hned po dialog
@@ -729,6 +729,7 @@
             polishPick = view.polish.options.includes(pick) ? pick : '';
             dropUrls();
             const dev = Boolean(deps.dev && deps.dev());
+            prepareSound('vejce-lesteni');
             const overlay = dialog('Vyleštit kartu', `${CardsUi.polishHtml(view, Card.CARD_STYLES, Nest.balance(state).feathers, polishPick, feather('h-4 w-4'), dev)}<button type="button" data-polish-back class="${BTN_SOFT} mt-2 w-full"><i data-lucide="chevron-left" class="h-4 w-4"></i>Zpět na kartu</button>`, (event) => {
                 if (event.target.closest('[data-polish-back]')) { showCard(id, kind); return; }
                 const tile = event.target.closest('[data-polish-pick]');
@@ -793,10 +794,10 @@
                     stage.dataset.flipped = '1';
                     const box = stage.closest('[data-card-polishing]');
                     if (box) box.dataset.open = '1';
-                    sound(Nest.Cards.tierIndex(tier) >= 5 ? 'nestPet' : 'nest');
+                    sound(Nest.Cards.tierIndex(tier) >= 5 ? 'karta-vzacna' : 'karta-otoc');
                 };
                 if (still) { setTimeout(flip, 250); return; }
-                setTimeout(() => { if (stage.isConnected) stage.dataset.shine = '1'; }, 250);
+                setTimeout(() => { if (stage.isConnected) { stage.dataset.shine = '1'; sound('vejce-lesteni'); } }, 250);
                 setTimeout(flip, 1150);
             });
         };
@@ -888,7 +889,7 @@
             if (opts.intro) { const seen = see(state); if (seen.ok) save(seen.state); }
             let fx = null;
             const flipped = () => {
-                sound(Nest.Cards.tierIndex(roll.t) >= 5 ? 'nestPet' : 'nest');
+                sound(Nest.Cards.tierIndex(roll.t) >= 5 ? 'karta-vzacna' : 'karta-otoc');
                 if (demo) return;
                 if (grown) ctl.vychova.seen(id);
                 // Zápis stavu (i odeslání k účtu) až ve volné chvilce, ať otočení neseká
@@ -979,7 +980,7 @@
                 if (event.target.closest('[data-lux-choose]')) { openLuxPick(); return; }
                 if (event.target.closest('[data-lux-later]')) deps.closeDialog();
             });
-            sound('nestPet');
+            sound('karta-vzacna');
             return Boolean(overlay);
         };
         const openLuxPick = (page = 0, pick = '') => {
@@ -1233,7 +1234,7 @@
                     const slot = row.querySelector(`[data-pack-slot="${i}"]`);
                     return Reveal && slot ? Reveal.run(slot, { tier: Pack.backTier(card.tier), calm: calm(), ready: readies[i], onFlip: () => {
                         flipped.add(i);
-                        sound(card.tier === 'super' || card.lux ? 'nestPet' : 'nest');
+                        sound(card.tier === 'super' || card.lux ? 'karta-vzacna' : 'karta-otoc');
                         const dot = overlay.querySelector(`[data-pack-dot="${i}"]`);
                         if (dot) dot.classList.add('hn-pack-dot-seen');
                         // Balíček bez vejce: tlačítko Uložit karty se odemkne po otočení poslední karty, ať je hráč na kterékoli
@@ -1247,7 +1248,7 @@
                 phase = 'tear';
                 const host = overlay.querySelector('[data-pack]');
                 if (host) host.dataset.packPhase = 'tear';
-                sound('nest');
+                sound('balicek-otevri');
                 setTimeout(showCards, calm() ? 450 : 1450);
             };
             // Roztržení tahem prstem (i myší) přes horní pás obalu (do Pack.TEAR_ZONE výšky), zleva doprava i zprava doleva: trhlina
@@ -1354,7 +1355,7 @@
                 if (result.egg === false) {
                     swap(Pack.doneHtml({ card: pv.cards[i], noEgg: true, look: pv.look || pv.kind, more: Nest.pendingPacks(result.state).length, cards: result.cards || 0 }));
                     tint(overlay);
-                    sound('nest');
+                    sound('karta-otoc');
                     if (isHome(ctl.view) && root() && !ctl.busy) render();
                     return;
                 }
@@ -1364,7 +1365,7 @@
                 const at = Nest.isTajne(result.place) ? Nest.SITE_INFO[result.place].where : '';
                 swap(Pack.doneHtml({ card: pv.cards[i], place: result.place, where, at, egg: eggImg(Nest.eggLook(c), 'h-24 w-24 shrink-0 drop-shadow-lg'), more: Nest.pendingPacks(result.state).length, lux: result.lux, cards: result.cards || 0 }));
                 tint(overlay);
-                sound('nest');
+                sound('karta-otoc');
                 // Scéna pod oknem hned ukáže nové vejce a cedulku s počtem zbylých balíčků (okno jde zavřít i křížkem)
                 if (isHome(ctl.view) && root() && !ctl.busy) render();
             };
