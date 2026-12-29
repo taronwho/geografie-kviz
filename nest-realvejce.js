@@ -99,9 +99,9 @@
         mlok: { z: 'XS', g: 'G', d: 'asi 4 až 5 mm', n: '20 až 40 larev', i: 'ještě uvnitř samice', t: 'Průhledná rosolovitá kulička s tmavým zárodkem. Samice ji nosí v sobě a do potůčku klade rovnou larvy se žábrami.' },
         strasna: { z: 'XS', g: 'G', d: 'asi 2,5 až 3 mm', n: '10 až 25 vajec', i: 'asi 14 dní', t: 'Kulička nahoře tmavá a dole světlá v průhledném rosolovitém obalu. Leží na vlhkém spadaném listu v pralese.' },
         dvoubarva: { z: 'XS', g: 'G', d: 'asi 2,5 mm', n: '10 až 20 vajec', i: 'asi 14 až 16 dní', t: 'Tmavá kulička se světlým spodkem v čirém rosolovitém obalu. Rodiče ji udržují vlhkou v podrostu pralesa.' },
-        barvirska: { z: 'XS', g: 'G', d: 'asi 3 mm', n: '4 až 10 vajec', i: 'asi 14 až 18 dní', t: 'Čirý rosolovitý obal a v něm šedočerná kulička. Leží schovaná na vlhkém listu.' },
-        trojbarva: { z: 'XS', g: 'G', d: 'asi 2 až 2,5 mm', n: '15 až 30 vajec', i: 'asi 12 až 14 dní', t: 'Průhledný rosolovitý obal a v něm kulička, nahoře tmavá a dole světlá. Sameček pak čerstvé pulce odnese do tůňky.' },
-        rohatka: { z: 'XS', g: 'G', d: 'asi 2 až 3 mm', n: '300 až 800 vajec', i: 'asi 3 až 5 dní', t: 'Čirý rosolovitý obal a v něm hnědá kulička se světlejším spodkem. Leží v klidné lesní tůňce mezi listím.' },
+        barvirska: { z: 'XS', g: 'G', d: 'asi 3 mm', n: '4 až 10 vajec', i: 'asi 14 až 18 dní', t: 'Šedočerná kulička v čirém rosolovitém obalu. Leží schovaná na vlhkém listu.' },
+        trojbarva: { z: 'XS', g: 'G', d: 'asi 2 až 2,5 mm', n: '15 až 30 vajec', i: 'asi 12 až 14 dní', t: 'Kulička v průhledném rosolovitém obalu, nahoře tmavá a dole světlá. Sameček pak čerstvé pulce odnese do tůňky.' },
+        rohatka: { z: 'XS', g: 'G', d: 'asi 2 až 3 mm', n: '300 až 800 vajec', i: 'asi 3 až 5 dní', t: 'Hnědá kulička v čirém rosolovitém obalu. Spodek má světlejší. Leží v klidné lesní tůňce mezi listím.' },
         // Pod vodou (zdroje v docs/sovicka/150-ryba-kreveta-dinosauri.md)
         koi: { z: 'XS', g: 'G', d: 'asi 1,5 mm', n: 'až stovky tisíc jiker', i: 'asi 3 až 5 dní', t: 'Průsvitná kulatá jikra. Je lepkavá a drží přilepená na vodních rostlinách.' }
     };
