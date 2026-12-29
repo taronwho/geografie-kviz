@@ -116,7 +116,7 @@ test('šatník Mudrlanta', { skip: !chromium && 'Playwright není nainstalovaný
         await tab.waitForSelector('[data-owl-hue]');
         assert.equal(await tab.inputValue('[data-owl-hue]'), '45');
         await tab.$eval('[data-owl-hue]', range => { range.value = '180'; range.dispatchEvent(new Event('input', { bubbles: true })); });
-        const ready = (hue) => tab.waitForFunction(([where, wanted]) => where.every(one => { const img = document.querySelector(one); return img && img.dataset.accHue === wanted && img.src.startsWith('blob:') && img.dataset.accTint.endsWith(`|${wanted}`); }), [[LAYER, CHIP, TILE], String(hue)]);
+        const ready = (hue) => tab.waitForFunction(([where, wanted]) => where.every(one => { const img = document.querySelector(one); return img && img.dataset.accHue === wanted && img.getAttribute('src') === window.MudrlantAccColor.ready(img.dataset.accBase, wanted); }), [[LAYER, CHIP, TILE], String(hue)]);
         await ready(180);
         assert.equal(await tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.look')).acc.neck.color), 'h45', 'při tažení se neukládá');
         for (const [where, other] of [[LAYER, 'sala-cerna'], [CHIP, 'sala-ikona-cerna'], [TILE, 'sala-ikona-cerna']]) {
