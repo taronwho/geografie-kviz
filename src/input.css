@@ -9478,7 +9478,7 @@ body:has(#conquest-hub) #app-header { display: none; }
 .cq-table > .cq-reward-note { background: #4a1822; color: #fbe9c4; box-shadow: 0 0 0 2px #2c0b13; }
 /* Růžice vypálená do prkna pod seznamem her */
 #conquest-hub { position: relative; isolation: isolate; }
-@media (min-height: 700px) { #conquest-hub::after { content: ""; position: absolute; z-index: -1; left: 50%; bottom: 78px; width: 170px; height: 170px; margin-left: -85px; background: url(icons/topics/vetrna-ruzice.webp) center / contain no-repeat; opacity: 0.26; mix-blend-mode: multiply; } }
+@media (min-height: 700px) { #conquest-hub:has([data-cq-list])::after { content: ""; position: absolute; z-index: -1; left: 50%; bottom: 78px; width: 170px; height: 170px; margin-left: -85px; background: url(icons/topics/vetrna-ruzice.webp) center / contain no-repeat; opacity: 0.26; mix-blend-mode: multiply; } }
 
 /* --- Mapa: moře, okraj, dřevěný rám s kovanými rohy --- */
 .cq-map-wrap { margin: 5px 0 6px; box-shadow: 0 0 0 1.5px #3c121c, 0 0 0 5.5px #b9793a, 0 0 0 7px #3c121c, 0 10px 0 4px rgb(60 18 28 / 0.4); }
@@ -9648,5 +9648,5 @@ body:has(#conquest-hub) #app-header { display: none; }
 @media (prefers-reduced-motion: reduce) { .cq-hit-art { display: none; } }
 @media (prefers-color-scheme: dark) {
     .cq-table .bg-rose-50, .cq-table [class*="bg-rose-950"] { background: linear-gradient(#5e2028, #45141c); color: #ffc9b8; box-shadow: 0 0 0 2px #14060a, inset 0 1.5px 0 rgb(255 200 180 / 0.2), 0 3px 0 1px #14060a; }
-    #conquest-hub::after { opacity: 0.16; mix-blend-mode: normal; }
+    #conquest-hub:has([data-cq-list])::after { opacity: 0.16; mix-blend-mode: normal; }
 }

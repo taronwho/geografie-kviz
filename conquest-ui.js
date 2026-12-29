@@ -1130,7 +1130,7 @@
                 if (!kind) return;
                 const item = game.view.index.byId.get(id);
                 const mine = 'mine' in element.dataset;
-                marks.push({ id, x: item.a[0] / upp, y: item.a[1] / upp, w: element.dataset.w * k, h: element.dataset.h * k, size: item.r || 0, flag: kind === 'flag', rank: id === game.selected ? -1 : MARK_RANK[kind] - (mine ? 0.5 : 0) });
+                marks.push({ id, x: item.a[0] / upp, y: item.a[1] / upp, w: element.dataset.w * k, h: element.dataset.h * k, size: item.r || 0, flag: kind === 'flag', rank: id === game.won ? -2 : id === game.selected ? -1 : MARK_RANK[kind] - (mine ? 0.5 : 0) });
             });
             markFit = Vzhled.declutter(marks);
             svg.querySelectorAll('.cq-mark').forEach(element => element.classList.toggle('cq-mark-out', markFit.get(element.dataset.mark) === 0));
@@ -1663,6 +1663,7 @@
             }
             clearFx();
             setState(state);
+            game.won = done.r === 'capture' ? target : null; // praporec na právě dobytém území se ukáže vždy
             repaintMap();
             const name = game.view.index.byId.get(target).n;
             if (done.r === 'capture') {
