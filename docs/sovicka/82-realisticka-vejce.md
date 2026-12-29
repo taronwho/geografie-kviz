@@ -293,7 +293,7 @@ Birds Online, ADW = Animal Diversity Web. Rozměry sov bez zdroje jsou přibliž
 | Kivi jižní | vzácné | světle zelené, obrovské (14–23 % hmotnosti samice) | 131 × 81 mm | XL | C | NZBO |
 | Páv korunkatý | vzácné | krémové až nahnědlé, lesklé, drobné hluboké póry | asi 69 × 51 mm | XL | E | NZBO, ADW |
 | Kolibřík rubínový | vzácné | matně bílé, bez kresby, tvar fazolky | 12–14 × 8–9 mm | S | A2 | AAB |
-| Husa velká | vzácné | krémově bílé, hladké, nelesklé | 85 × 58 mm | XL | E | BoE 130410, NZBO, BTO |
+| Husa landeská | vzácné | krémově bílé, hladké, nelesklé | 85 × 58 mm | XL | E | BoE 130410, NZBO, BTO |
 | Labuť velká | vzácné | světle šedozelené pod křídovou vrstvou, nelesklé | 113 × 74 mm | XL | D | BoE 130402, AAB |
 | Pelikán bílý | vzácné | bílé, drsné, silná křídová vrstva | 95 × 60 mm | XL | D | BoE 130366 |
 | Kakadu žlutočečelatý | vzácné | matně bílé, nelesklé | 46,5 × 33,5 mm | L | A1 | NZBO, parrots.org |

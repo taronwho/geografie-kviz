@@ -37,7 +37,7 @@
             ]
         },
         dvorek: {
-            for: { husa: 'Husa velká hnízdí na zemi v rákosí a mezi keři.' },
+            for: { husa: 'Husa landeská je domácí husa. Nehnízdí na stromě, ale na zemi v podestýlce.' },
             kroky: [
                 { name: 'Rovná podlaha', text: 'Udusaná hlína, aby v kurníku nebylo mokro.', need: { hlina: 4 } },
                 { name: 'Podestýlka', text: 'Suchá tráva po celé podlaze. Je měkká a hřeje.', need: { 'sucha-trava': 4 } },

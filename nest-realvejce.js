@@ -65,7 +65,7 @@
         kivi: { z: 'XL', g: 'C', d: '13,1 × 8,1 cm', n: '1 až 2 vejce', i: 'asi 80 dní', t: 'Světle zelené a obrovské: váží skoro pětinu toho, co samice.' },
         pav: { z: 'XL', g: 'E', d: '6,9 × 5,1 cm', n: '4 až 8 vajec', i: 'asi 28 dní', t: 'Krémové až nahnědlé, lesklé, s drobnými hlubokými póry.' },
         kolibrik: { z: 'S', g: 'A2', d: '1,2 až 1,4 cm', n: '2 vejce', i: 'asi 13 dní', t: 'Matně bílé, bez kresby, tvarem jako fazolka.' },
-        husa: { z: 'XL', g: 'E', d: '8,5 × 5,8 cm', n: '4 až 9 vajec', i: 'asi 28 dní', t: 'Krémově bílé, hladké, nelesklé.' },
+        husa: { z: 'XL', g: 'E', d: '8,5 × 5,8 cm', n: 'desítky vajec za rok', i: 'asi 28 dní', t: 'Krémově bílé, hladké, nelesklé.' },
         labut: { z: 'XL', g: 'D', d: '11,3 × 7,4 cm', n: '4 až 7 vajec', i: 'asi 36 dní', t: 'Světle šedozelené pod křídovou vrstvou, nelesklé.' },
         pelikan: { z: 'XL', g: 'D', d: '9,5 × 6 cm', n: '1 až 3 vejce', i: 'asi 32 dní', t: 'Bílé, drsné, se silnou křídovou vrstvou.' },
         kakadu: { z: 'L', g: 'A1', d: '4,7 × 3,4 cm', n: '2 až 3 vejce', i: 'asi 27 dní', t: 'Matně bílé, nelesklé.' },
