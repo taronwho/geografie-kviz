@@ -1,6 +1,6 @@
 -- Aktualizace databáze ze schématu 128 na 129 (Dobývání: další kolo rychlé hry začne samo, odpočet 5 s, docs/sovicka/167-dobyvani-revize.md).
 -- Celý supabase/schema.sql je přes 1 MB a SQL Editor v Supabase ho odmítne („Query is too large“). Tenhle soubor obsahuje jen změny
--- oproti schématu 128: blok 129, deset upravených funkcí Dobývání a verzi schématu (129). Tabulky ani data hráčů se nemění, rozehrané
+-- oproti schématu 128: blok 129, jedenáct upravených funkcí Dobývání, započítaná délka hry ve dvou a verzi schématu (129). Tabulky ani data hráčů se nemění, rozehrané
 -- hry pokračují a dohrané kolo rychlé hry se posune při nejbližším pulsu.
 -- Po spuštění: select schema_version(); musí vrátit 129.
 
@@ -390,6 +390,29 @@ begin
     if to_regprocedure('public.conquest_round_auto_next(uuid)') is not null then perform public.conquest_round_auto_next(gid); end if;
 end;
 $$;
+
+-- Odměna hry ve dvou: přeskočené zbytky kol se do 20 minut počítají (ve schema.sql v bloku 21 za conquest_real_length)
+-- Délka hry započítaná do odměny ve dvou (blok 129): v rychlé hře se přeskočený zbytek kola počítá, jako by se odehrál (hráči ho přeskočili tím,
+-- že dohráli), a kdo se dostal do posledního kola, má celou délku hry. Hry s koly po hodině a po dni počítají skutečný čas. until = konec, nebo teď
+create or replace function public.conquest_counted_length(g public.conquest_games, until timestamptz) returns interval
+language sql stable set search_path = public as $$
+    select case when g.started_at is null then make_interval(mins => public.conquest_minutes(g))
+        when public.conquest_period_length(g.period) > interval '10 minutes' then until - g.started_at
+        when x.counted >= x.planned - public.conquest_period_length(g.period) then x.planned
+        else x.counted end
+      from (select g.round_no * public.conquest_period_length(g.period) + (until - coalesce(g.round_at, g.started_at)) as counted,
+        make_interval(mins => public.conquest_minutes(g)) as planned) x
+$$;
+-- Dá hra odměnu? 'ok' = aspoň tři hráči (i boti), nebo hra ve dvou, která má započítaných aspoň 20 minut (conquest_counted_length); 'aspon20' =
+-- hrají dva a rozhodne skutečná délka; 'kratka' = hrají dva a 20 minut už to nebude (blok 109, přeskočené zbytky kol blok 129)
+create or replace function public.conquest_reward_rule(g public.conquest_games) returns text
+language sql stable set search_path = public as $$
+    select case when public.conquest_reward_players(g) >= 3 then 'ok'
+        when public.conquest_counted_length(g, g.ends_at) < interval '20 minutes' then 'kratka'
+        when g.status = 'finished' or (g.status = 'running' and public.conquest_counted_length(g, public.conquest_now()) >= interval '20 minutes') then 'ok'
+        else 'aspon20' end
+$$;
+revoke all on function public.conquest_counted_length(public.conquest_games, timestamptz) from public, anon, authenticated;
 
 create or replace function public.schema_version() returns integer
 language sql immutable as $$ select 129 $$;

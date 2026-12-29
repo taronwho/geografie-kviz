@@ -123,6 +123,23 @@ test('SQL: další kolo Dobývání (blok 129)', { skip: !available && 'PostgreS
         }
     });
 
+    await t.test('odměna ve dvou: přeskočené zbytky kol se do 20 minut počítají, předčasný konec v prvním kole odměnu nedá', () => {
+        const [A, B] = people(2);
+        clock = '2026-12-12T07:00:00Z';
+        const rule = (g) => q(`set mudrlant.test_now = '${clock}'; select conquest_reward_rule(g) from conquest_games g where id = '${g.id}'`);
+        const g = started([A, B], {}, ['Q213', 'Q36']);
+        const early = started([A, B], {}, ['Q213', 'Q36']);
+        assert.equal(rule(g), 'aspon20');
+        for (let i = 0; i < 4; i++) {
+            burn(A, g.id, 'Q213', 2); burn(B, g.id, 'Q36', 2);
+            if (i < 3) assert.equal(rule(g), 'aspon20', `kolo ${i}`);
+            clock = plus(clock, 10);
+        }
+        assert.deepEqual([state(A, g.id).status, rule(g)], ['finished', 'ok'], 'čtyři kola dohraná za minutu');
+        q(`update conquest_games set status = 'finished', ends_at = '${plus('2026-12-12T07:00:00Z', 200)}' where id = '${early.id}'`);
+        assert.equal(rule(early), 'kratka');
+    });
+
     await t.test('kola po hodině a po dni: samo nezačne nic, čeká se na klepnutí všech; odpočet má také 5 s', () => {
         const [A, B] = people(2);
         clock = '2026-12-11T09:00:00Z';
