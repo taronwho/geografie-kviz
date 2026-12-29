@@ -18,7 +18,7 @@
     const create = (ctx) => {
         const {
             adultWord, ART, BTN, BTN_SOFT, calm, cap, CARE_FX, deps, dialog, esc, EXTRA_FX, feather, fem, here, hereId, img, kindWord,
-            load, hlasy, lookHere, neporadek, Nest, now, openSit, plural, root, save, say, Skills, sound, TalentUi, thumb, toast, today, useBoost, vychova, zazitek, open, openReveal, refillNeed, render, revealCards
+            load, hlasy, lookHere, neporadek, Nest, now, openSit, plural, root, save, say, Skills, sound, TalentUi, thumb, toast, today, useBoost, vychova, open, openReveal, refillNeed, render, revealCards
         } = ctx;
         // Barva se ustálila (dospělý super vzácný tvor): věta do okna Dospělost
         const colorNews = (c) => {
@@ -304,14 +304,14 @@
             save(result.state);
             const v = Nest.creatureView(result.state, hereId(result.state), today());
             const fx = (v && Nest.needOf(need, v.c.sp).fx) || EXTRA_FX[need] || 'pet';
+            hlasy.care(fx, itemId, lookHere());
             // Hotovo: police přejde na další nesplněnou potřebu (výchozí záložka)
             if (ctx.invTab === need) ctx.invTab = '';
             ctx.justDone = need;
             const swept = need === 'uklid' ? neporadek.take(root()) : [];
             render();
             ctx.justDone = '';
-            // Zážitek s vlastní animací (oddíl 172) ji pustí přes scénu místo reakce a má i vlastní zvuky. Zápis i peříčka jsou v tu chvíli hotové
-            if (!(need === 'domov' && v && zazitek && zazitek.play(v.c, here()))) { hlasy.care(fx, itemId, lookHere()); react(fx, itemId); }
+            react(fx, itemId);
             if (swept.length && root()) neporadek.play(root().querySelector('[data-nest-fx]'), swept, here());
             flyFeathers(Nest.balance(result.state).feathers - Nest.balance(before).feathers);
             const name = v ? v.name : '';
