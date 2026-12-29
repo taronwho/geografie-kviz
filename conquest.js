@@ -1,7 +1,7 @@
 // Dobývání: hry o mapu pro 2–8 hráčů (lobby, Rychlá hra, vlastní hry s nastavením). Čistá logika bez DOMu a sítě: pravidla (zrcadlo
 // serveru, supabase/schema.sql blok „21: Dobývání“), barvy a znaky hráčů, mapa (sousedé, regiony, zobrazení bodů), otázky o území
 // z dat témat (otázky Mudrlanta o stavbách, osobnostech, dílech, místech a událostech území: popis se zakrytým názvem, fakta, obrázek,
-// letopočet; k tomu bod na mapě, odhad čísla, vlajka, hlavní město, soused a jako záloha přes 40 vztahových rodin v šesti oborech),
+// letopočet; k tomu krátké otázky z conquest-otazky.js, bod na mapě, odhad čísla, vlajka, hlavní město, soused a přes 40 vztahových rodin),
 // kronika tažení, přehrání a odměny.
 // Vykreslení jako HTML a SVG (mapa na pergamenu, šrafy hráčů, vlaječky se znaky, opevnění, poklady, ozdoby). Ovládání v prohlížeči
 // (přiblížení, animace, okna) je v conquest-ui.js. Mapy: data/dobyvani-<mapa>.json (scripts/build-dobyvani.js). Testy: tests/conquest.test.js.
@@ -937,6 +937,13 @@
     // --- Zásoby otázek pro mapu (z dat témat; pamatují se pro dvojici témata + mapa) ---
     const questionPools = new WeakMap();
     // Města pro „Najdi na mapě“ a hlavní města (u států podle státu položky, u krajů podle polohy)
+    // Státy, které jsou u řeky v datech kvůli povodí nebo přítokům, ale řeka toho jména jimi neteče
+    const RIVER_BASIN = {
+        Nil: ['Q967', 'Q1037', 'Q115'], 'Bílý Nil': ['Q974', 'Q1036', 'Q1037', 'Q924'], Kongo: ['Q953'], 'Šebeli': ['Q986'], 'Jordán': ['Q858', 'Q822'],
+        Brahmaputra: ['Q837'], Syrdarja: ['Q813'], Logone: ['Q929'], Hangang: ['Q423']
+    };
+    // Ostrov, na kterém celý stát leží, „neleží na Haiti“
+    const ISLAND_AROUND = { Hispaniola: ['Q790', 'Q786'], Borneo: ['Q921'] };
     const PLACE_CATEGORIES = new Set(['mesto', 'hora', 'jezero', 'ostrov', 'priroda', 'stavba', 'stavby', 'hrady', 'mosty', 'mrakodrapy']);
     // Stavby Architektury jsou ve čtyřech kategoriích (stavby, hrady a zámky, mosty a tunely, mrakodrapy)
     const BUILDING_CATEGORIES = new Set(['stavba', 'stavby', 'hrady', 'mosty', 'mrakodrapy']);
@@ -1017,12 +1024,14 @@
         // Státy podle názvu (osobnosti a díla mají zemi názvem)
         const stateByName = new Map(Object.entries(CLEAN_LANDS));
         const capitals = new Map();
+        // Rovníková Guinea hlavní město stěhuje (dekret z 2. 1. 2026): neptáme se na něj
+        const MOVING_CAPITAL = new Set(['Q983']);
         const stats = new Map();
         for (const item of list('zemepis')) {
             if (item.c !== 'stat' || !item.q) continue;
             stateByName.set(item.n, item.q);
             const f = item.f || {};
-            if (f.cap) capitals.set(item.q, f.cap);
+            if (f.cap && !MOVING_CAPITAL.has(item.q)) capitals.set(item.q, f.cap);
             if (f.pop > 0 && f.area > 0) stats.set(item.q, { pop: f.pop, area: f.area });
         }
         // Území, která nejsou státem, mají hlavní město, obyvatele a rozlohu v datech mapy (scripts/build-dobyvani.js EXTRA)
@@ -1101,6 +1110,10 @@
                 // Řeka teče i státy mimo co (pole ca: pramen, hraniční úsek, povodí – Garonna pramení ve Španělsku): pro ně není
                 // správnou odpovědí ani nesprávnou možností (scripts/lib/zemepis-reky.mjs)
                 const also = kraje ? [] : (item.ca || []).filter(Boolean);
+                // Povodí není tok (Nil v Burundi, Kongo v Zambii): řeka tu není odpovědí, ale ani nesprávnou možností
+                if (id === 'river' && !kraje) home = home.filter(q => !(RIVER_BASIN[item.n] || []).includes(q));
+                if (id === 'island' && !kraje) home = home.filter(q => !(ISLAND_AROUND[item.n] || []).includes(q));
+                if (!home.length) continue;
                 const multi = !kraje && co.length + also.length > 1;
                 // Místo přes víc než tři státy (Sahara, Africký roh) k žádnému z nich nepatří natolik, aby bylo odpovědí (řeky a pohoří ano)
                 const wide = !kraje && co.length > 3 && id !== 'river' && id !== 'mountain';
@@ -1467,7 +1480,10 @@
         const ladder = () => {
             // Čtyři hodnoty po násobcích (nízko 3×, výš 2×), správná na náhodném místě
             const ratio = [3, 2.5, 2, 2][level];
-            const at = Math.floor(rng() * 4);
+            // Víc lidí než v Číně ani větší stát než Rusko není: takové možnosti se nenabízejí; u rekordmanů jen srovnání
+            const lowest = Math.max(0, 3 - Math.max(0, Math.floor(Math.log((field === 'area' ? 17.2e6 : 1.45e9) / value) / Math.log(ratio))));
+            if (lowest >= 3) return null;
+            const at = lowest + Math.floor(rng() * (4 - lowest));
             const choices = [0, 1, 2, 3].map(i => ({ label: spec.format(value * ratio ** (i - at)), correct: i === at }));
             return distinctLabels(choices) ? { kind: 'number', prompt: spec.ask(item), choices } : null;
         };
@@ -1640,7 +1656,7 @@
         fact('city', 'geo', 'place', (f) => `Které z těchto měst leží ${f.in}?`, { kraje: true, places: true }),
         fact('building', 'geo', 'place', (f) => `Která z těchto staveb stojí ${f.in}?`, { kraje: true, places: true }),
         fact('castle', 'geo', 'place', (f) => `Který z těchto hradů a zámků stojí ${f.in}?`, { states: false, kraje: true, places: true }),
-        fact('mountain', 'geo', 'place', (f) => `Která z těchto hor leží ${f.in}?`, { kraje: true, near: false, places: true }),
+        fact('mountain', 'geo', 'place', (f, item, found) => `${found.every(entry => !PEAK_TYPES.has(entry.sub)) ? 'Které z těchto pohoří' : 'Která z těchto hor'} leží ${f.in}?`, { kraje: true, near: false, places: true }),
         fact('lake', 'geo', 'place', (f, item, found) => (found.every(entry => entry.sub === 'jezero') ? `Které z těchto jezer leží ${f.in}?` : `Která z těchto vodních ploch leží ${f.in}?`), { kraje: true, near: false, places: true }),
         fact('island', 'geo', 'place', (f) => `Který z těchto ostrovů leží ${f.in}?`, { near: false, places: true, w: [0.8, 1, 1, 1] }),
         fact('nature', 'geo', 'place', (f) => `Které z těchto přírodních míst leží ${f.in}?`, { kraje: true, near: false, places: true }),
@@ -1955,7 +1971,9 @@
     };
     const yearQuestion = (ctx, used) => {
         const row = pickByFamily(ctx, yearEntries(ctx).filter(other => !used.has(other.entry.key)), 'year');
-        const choices = row && yearChoices(row.value, ctx.level, ctx.rng, YEARS[row.id].latest, YEARS[row.id].from);
+        // Politik ani zpěvačka narození po roce 2000 by byli zjevně špatně (u sportovců ne)
+        const latest = row && YEARS[row.id].field === 'born' && row.id !== 'athlete' ? Math.min(YEARS[row.id].latest, Math.max(row.value + 3, 2000)) : row && YEARS[row.id].latest;
+        const choices = row && yearChoices(row.value, ctx.level, ctx.rng, latest, YEARS[row.id].from);
         if (!choices) return null;
         const src = Object.values(row.entry.srcs).find(other => other.sx) || srcOf(row.entry);
         return { kind: 'year', form: 'year', family: row.id, prompt: YEARS[row.id].ask(row.entry.label, src), choices, topic: row.entry.topic, answerItem: row.entry.label };
@@ -1969,9 +1987,9 @@
         { id: 'mountain', field: 'elev', unit: ' m', min: 300, max: 8900, when: (src) => PEAK_TYPES.has(src.ty), ask: (label) => `Jakou nadmořskou výšku přibližně má ${label}?` },
         { id: 'river', field: 'len', unit: ' km', min: 80, max: 7000, ask: (label) => `Jak dlouhá je přibližně řeka ${label}?` },
         { id: 'building', field: 'h', unit: ' m', min: 100, max: 900, when: (src) => TOWER_TYPES.has(src.ty), ask: (label) => `Kolik metrů přibližně měří ${label}?` },
-        { id: 'island', field: 'area', unit: ' km²', min: 20, when: (src) => src.ty === 'ostrov', ask: (label) => `Jakou rozlohu přibližně má ${label}?` },
-        { id: 'lake', field: 'area', unit: ' km²', min: 5, when: (src) => src.ty === 'jezero', ask: (label) => `Jakou rozlohu přibližně má ${label}?` },
-        { id: 'venue', field: 'capacity', unit: '', min: 5000, when: (src) => /^(?:stadion|aréna)$/.test(src.ty || ''), ask: (label) => `Kolik diváků přibližně pojme ${label}?` },
+        { id: 'island', field: 'area', unit: ' km²', min: 20, when: (src) => src.ty === 'ostrov', ask: (label) => `Jakou rozlohu přibližně má ${/ostrov/i.test(label) ? '' : 'ostrov '}${label}?` },
+        { id: 'lake', field: 'area', unit: ' km²', min: 5, when: (src) => src.ty === 'jezero', ask: (label) => `Jakou rozlohu přibližně má ${/jezero|nádrž|moře|rybník|pleso/i.test(label) ? '' : 'jezero '}${label}?` },
+        { id: 'venue', field: 'capacity', unit: '', min: 5000, max: 130000, when: (src) => /^(?:stadion|aréna)$/.test(src.ty || ''), ask: (label) => `Kolik diváků přibližně pojme ${label}?` },
         // Počet obyvatel měst jen u českých obcí (u velkoměst světa záleží na tom, co se za město počítá)
         { id: 'city', field: 'pop', unit: '', min: 3000, czech: true, ask: (label) => `Kolik obyvatel přibližně má ${label}?` }
     ];
@@ -2194,6 +2212,7 @@
         }
         return null;
     };
+    // Fakta, která jsou jen číslem nebo datem (completeQuestion)
     const DRY_FACTS = /^(?:Počet obyvatel|Rozloha|Nadmořská výška|Délka|Výška|Narození|Úmrtí|Vznik|Kapacita|Státy|Plocha|Hloubka)$/;
     const completeQuestion = (question, data, last = null) => {
         if (!question || !question.pending || !data) return null;

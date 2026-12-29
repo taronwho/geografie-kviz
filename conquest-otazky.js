@@ -168,6 +168,8 @@
         architektura: [['architekt', 'architektka']], film: [['režisér', 'režisérka'], ['herec', 'herečka']], veda: [['fyzik', 'fyzička'], ['chemik', 'chemička'], ['lékař', 'lékařka'], ['astronom', 'astronomka']],
         politika: [['politik', 'politička']], sport: [['tenista', 'tenistka'], ['atlet', 'atletka']], mysleni: [['filozof', 'filozofka']], vesmir: [['kosmonaut', 'kosmonautka']]
     };
+    // Popis v datech neříká, čím osobnost opravdu byla (Alma Mahlerová hlavně skládala)
+    const NO_JOB = new Set(['Q156898']);
     const AREA_FROM = { film: 1870, sport: 1880, vesmir: 1920 };
     // Sporty, které se pletou nebo se překrývají
     const SPORT_NEAR = [['alpské lyžování', 'běh na lyžích', 'biatlon', 'akrobatické lyžování', 'skoky na lyžích', 'snowboarding'], ['box', 'smíšená bojová umění', 'zápas', 'judo'], ['automobilové závody', 'motocyklové závody'],
@@ -194,7 +196,7 @@
         ['mena', 'life', [1.1, 1, 0.8, 0.7]], ['jazyk', 'life', [1, 1, 1, 1]], ['veci', 'life', [1.6, 1.6, 1.6, 1.6]], ['cizivec', 'life', [0.7, 0.7, 0.8, 0.8]], ['fakta', 'life', [1.8, 1.8, 1.8, 1.8]],
         ['tvrzeni', 'geo', [1, 1, 1, 1]], ['sousede', 'geo', [0.3, 0.5, 0.7, 0.8]], ['more', 'geo', [0.8, 0.8, 0.7, 0.5]], ['symbol', 'geo', [0.9, 0.9, 0.9, 0.8]], ['usti', 'geo', [0.7, 0.8, 0.8, 0.8]],
         ['centrum', 'geo', [0.5, 0.6, 0.8, 0.8]], ['nej', 'geo', [0.7, 0.8, 0.8, 0.8]], ['sever', 'geo', [0.7, 0.8, 0.8, 0.8]], ['cizi', 'geo', [0.9, 0.9, 0.9, 0.9]],
-        ['byvaly', 'history', [1, 1.1, 1.1, 1.1]], ['nadvlada', 'history', [1.1, 1.1, 1, 0.9]], ['poradi', 'history', [1, 1, 1, 1]],
+        ['byvaly', 'history', [1, 1.1, 1.1, 1.1]], ['nadvlada', 'history', [0.7, 0.7, 0.7, 0.7]], ['poradi', 'history', [1, 1, 1, 1]],
         ['kdo', 'culture', [1.1, 1.1, 1, 0.9]], ['disciplina', 'sport', [1, 1, 1, 1]], ['autor', 'culture', [1.4, 1.4, 1.4, 1.4]], ['dilo', 'culture', [1.2, 1.2, 1.3, 1.3]],
         ['mesto', 'geo', [1, 1.1, 1.2, 1.2]], ['dozil', 'history', [0.4, 0.4, 0.5, 0.5]]
     ];
@@ -301,7 +303,7 @@
             const nearUnits = h.nearbyTerritories(data, item.id).flatMap(other => (facts.currency.get(other.id) || []).map(row => row.unit));
             const known = [...facts.units].filter(([, k]) => k).map(([unit]) => unit);
             (level <= 0 ? [...shuffle(known, rng), ...nearUnits] : [...shuffle(nearUnits.slice(0, 12), rng), ...shuffle(known, rng)]).forEach(addUnit);
-            return make('mena', 'life', `Jaká měna platí ${ctx.forms.in}?`, correct, pool, ctx, { topic: 'vlajky', answerItem: `měna ${correct}` });
+            return make('mena', 'life', (rng() < 0.5 ? `Jaká měna platí ${ctx.forms.in}?` : `Kterou měnou se platí ${ctx.forms.in}?`), correct, pool, ctx, { topic: 'vlajky', answerItem: `měna ${correct}` });
         };
         const languageQuestion = (ctx) => {
             const { item, rng, data } = ctx;
@@ -356,6 +358,7 @@
             if (languages && languages.plain.length && !NO_LANGUAGE.has(item.n)) {
                 const blocked = new Set([...languages.all, ...(LANGUAGE_ALSO[item.n] || [])]);
                 for (const name of ['francouzština', 'angličtina', 'španělština', 'portugalština', 'arabština']) {
+                    if (item.n === 'Rovníková Guinea' && name !== 'španělština') continue;
                     if (blocked.has(name) ? !languages.plain.includes(name) : false) continue;
                     add('jazyk', `Úředním jazykem je ${name}`, languages.plain.includes(name));
                 }
@@ -374,7 +377,7 @@
                 const wrong = [];
                 for (const row of shuffle(list.filter(other => !other.ok && other.topic !== correct.topic), rng)) if (!wrong.some(other => other.topic === row.topic)) wrong.push(row);
                 if (wrong.length < 3) continue;
-                return make('tvrzeni', 'geo', `Co z toho platí ${about(ctx.forms)}?`, correct.text, wrong.map(row => row.text), ctx, { answerItem: `${item.n} ${correct.text}` });
+                return make('tvrzeni', 'geo', (rng() < 0.5 ? `Co z toho platí ${about(ctx.forms)}?` : `Která věta ${about(ctx.forms)} je pravdivá?`), correct.text, wrong.map(row => row.text), ctx, { answerItem: `${item.n} ${correct.text}` });
             }
             return null;
         };
@@ -427,7 +430,7 @@
             if (!mine) return null;
             const [correct, ...also] = mine;
             const pool = shuffle(['Francie', 'Spojené království', 'Portugalsko', 'Španělsko', 'Nizozemsko', 'Belgie', 'Itálie', 'Německo', 'Rusko'], rng).filter(name => name !== correct && !also.includes(name));
-            return make('nadvlada', 'history', `Která země ovládala ${landOf(ctx).accusative} před vyhlášením nezávislosti?`, correct, pool, ctx, { topic: 'historie', answerItem: `nadvláda ${item.n}` });
+            return make('nadvlada', 'history', (rng() < 0.5 ? `Která země ovládala ${landOf(ctx).accusative} před vyhlášením nezávislosti?` : `Která země vládla ${ctx.forms.in} před vyhlášením nezávislosti?`), correct, pool, ctx, { topic: 'historie', answerItem: `nadvláda ${item.n}` });
         };
         const factsQuestion = (ctx, used) => {
             const rows = (factsOf(ctx).extra.fakta || {})[ctx.item.id] || [];
@@ -452,9 +455,10 @@
                 const row = pickOne(level <= 1 && known.length ? known : mine, rng);
                 const wrong = [];
                 const taken = new Set([item.id]);
-                // Památky na opevněném území napřed z okolí, jinak je Asie mezi Evropou poznat podle jména
-                const around = kind === 'unesco' && level >= 1 ? new Set(h.nearbyTerritories(ctx.data, item.id).slice(0, 10).map(at => at.id)) : null;
-                const close = around ? shuffle(all.filter(entry => around.has(entry[1])), rng) : [];
+                // Památky napřed z okolí, jinak je Asie mezi Evropou poznat podle jména
+                const around = kind === 'unesco' ? h.nearbyTerritories(ctx.data, item.id).map(at => at.id) : null;
+                const from = (ids) => shuffle(all.filter(entry => ids.includes(entry[1])), rng);
+                const close = around ? [...from(around.slice(0, 10)), ...from(around.slice(10))] : [];
                 for (const other of [...close, ...shuffle(all.filter(entry => entry[2] === 1), rng), ...shuffle(all.filter(entry => entry[2] !== 1), rng)]) {
                     if (taken.has(other[1]) || (other[3] || []).includes(item.id) || !nameFine(ctx, other[0]) || h.clash(other[0], row[0])) continue;
                     taken.add(other[1]);
@@ -608,7 +612,9 @@
                 const person = people.get(entry.q);
                 const item = src(entry);
                 const job = person && jobOf(item.ty, person.sx);
-                if (!job) continue;
+                if (!job || NO_JOB.has(entry.q)) continue;
+                // Básník, který psal hlavně hry nebo prózu (J. K. Tyl), je spisovatel
+                if (/^básn/.test(job.label) && /spisovatel|dramatik|dramatič|prozai/i.test(item.d || '')) job.label = person.sx === 'f' ? 'spisovatelka' : 'spisovatel';
                 const i = person.sx === 'f' ? 1 : 0;
                 const areas = shuffle(Object.keys(JOB_WRONG), rng).filter(area => area !== job.area && !person.areas.has(area) && !(AREA_FROM[area] > person.born));
                 if (areas.length < 3) continue;
@@ -641,7 +647,7 @@
             if (age < 20 || age > 104) return null;
             const step = near(level, [16, 14, 12, 10]);
             const lowest = Math.max(0, 3 - Math.floor((104 - age) / step));
-            const highest = Math.min(3, Math.floor((age - 16) / step));
+            const highest = Math.min(3, Math.max(0, Math.floor((age - 30) / step)));
             if (lowest > highest) return null;
             const at = lowest + Math.floor(rng() * (highest - lowest + 1));
             const choices = [0, 1, 2, 3].map(i => ({ label: String(age + step * (i - at)), correct: i === at }));
