@@ -23,6 +23,7 @@
     const ART = 'icons/cisty-den';
     const NEST_ART = 'icons/hnizdo';
     const KINDS = ['dopis', 'pruvod', 'ohnostroj', 'duha', 'padaky', 'snih', 'ohnostroj-silvestr', 'vajicka'];
+    const BOOM_MS = 1400;
     const REGULAR = ['dopis', 'pruvod', 'ohnostroj', 'duha', 'padaky'];
     const HOLIDAYS = ['snih', 'ohnostroj-silvestr', 'vajicka'];
     // Průvod bez tvorů nahradí dopis
@@ -271,6 +272,7 @@
             }
             fx.parts.push({ t: 'flash', x, y, age: 0, life: 0.22, r: 54 * k, col: pal[1] });
             wake();
+            if (fx.onBurst) fx.onBurst();
         };
         const confetti = (x, y, colors, n = 70) => {
             const k = scale();
@@ -402,7 +404,7 @@
             g.globalAlpha = 1;
         };
         const stop = () => { fx.dead = true; if (fx.raf && root.cancelAnimationFrame) root.cancelAnimationFrame(fx.raf); fx.raf = 0; fx.parts = []; fx.flakes = []; };
-        return { size, rocket, burst, confetti, snow, still, stop, get W() { return fx.W; }, get H() { return fx.H; } };
+        return { size, rocket, burst, confetti, snow, still, stop, set onBurst(run) { fx.onBurst = run; }, get W() { return fx.W; }, get H() { return fx.H; } };
     };
 
     // ----- Choreografie druhů (Web Animations API; výchozí CSS stav = klidová poloha na konci) -----
@@ -622,6 +624,12 @@
             return a;
         };
         const fx = makeFx(qs(el, '.cdn-fx'));
+        // Zvuky: dárek přilétá (s kartou, dárky na padácích se začátkem letu) jednou, výbuchy ohňostroje nejvýš jeden za BOOM_MS
+        const sound = opts.sound || null;
+        let cheered = false;
+        const cheer = () => { if (sound && !cheered) { cheered = true; sound.play('den-oslava'); } };
+        let boomAt = 0;
+        fx.onBurst = () => { const now = Date.now(); if (sound && PALETTES[kind] && now - boomAt >= BOOM_MS) { boomAt = now; sound.play('pulnoc-ohnostroj'); } };
         // Tvor bez obrázku v barvě: původní barva; bez obrázku vůbec zmizí z průvodu
         qsa(el, '[data-cdn-fallback]').forEach((im) => im.addEventListener('error', () => {
             const alt = im.dataset.cdnFallback;
@@ -637,6 +645,7 @@
             o.timers = [];
             el.classList.remove('cdn-flying');
             el.dataset.cdnPhase = 'card';
+            cheer();
             // Počítadlo peříček (duha, dárky) ukáže celou odměnu, i když se oslava přeskočila
             const total = feathersOf(opts.reward);
             qsa(el, '[data-cdn-count], [data-cdn-tray-count]').forEach((count) => { if (total) count.textContent = `+${total}`; });
@@ -729,14 +738,14 @@
             el.classList.remove('cdn-wait');
             if (still || !el.animate) {
                 if (still) fx.still(kind);
-                if (gifts) gifts.ready(); else showCard(true);
+                if (gifts) { cheer(); gifts.ready(); } else showCard(true);
                 return;
             }
             // Přeskočeno ještě před začátkem: scéna zůstane v klidové poloze
             if (el.dataset.cdnPhase !== 'anim') return;
             const run = RUN[kind];
             if (run) run(ctx);
-            if (gifts) gifts.fall(); else later(CARD_AT[kind] || 3800, () => showCard(false));
+            if (gifts) { cheer(); gifts.fall(); } else later(CARD_AT[kind] || 3800, () => showCard(false));
         };
         // Začne se po načtení všech obrázků scény, nebo po pojistce 1,2 s (podruhé už nic)
         let started = false;

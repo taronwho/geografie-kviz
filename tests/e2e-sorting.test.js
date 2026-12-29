@@ -212,7 +212,7 @@ test('Seřaď to: úvod, Řazení dne, přesuny, kontrola, výsledek a volná hr
     assert.match(await tab.textContent('[data-action="sorting-daily"]'), /Ukázat/);
     assert.match(await tab.textContent('[data-sorting="intro"]'), /Hotovo · 2 pokusy/);
 
-    // --- Volná hra: téma, vlastnost a těžká obtížnost (7 karet) ---
+    // --- Volná hra: téma, vlastnost a těžká obtížnost (7 knih) ---
     await tab.click('[data-action="sorting-group"][data-group="zemepis"]');
     await tab.waitForSelector('#sorting-spec:not([disabled])');
     await tab.selectOption('#sorting-spec', 'zemepis-hora-vyska');
@@ -344,12 +344,12 @@ test('Minihry dne na záložce Dnes: Řazení dne a Skládačka dne, rovnou do k
     // Nehrané: dvě dlaždice mezi Hrami dne, Soutěž dne beze změny
     let info = await dnes(tab);
     assert.deepEqual(info.soutez, ['quiz-card', 'mystery-card', 'boss-card']);
-    assert.deepEqual(info.tiles, ['sorting-card:6 karet:šipka', `puzzle-card:${variant}:šipka`]);
+    assert.deepEqual(info.tiles, ['sorting-card:6 knih:šipka', `puzzle-card:${variant}:šipka`]);
     assert.equal(info.done, 0);
     const total = info.total;
-    assert.match(await tab.getAttribute('#sorting-card', 'aria-label'), /Řazení dne: seřaď 6 karet – .+\. Stejné pro všechny, bez časovače\. Hrát/);
+    assert.match(await tab.getAttribute('#sorting-card', 'aria-label'), /Řazení dne: seřaď 6 knih – .+\. Stejné pro všechny, bez časovače\. Hrát/);
     assert.match(await tab.getAttribute('#puzzle-card', 'aria-label'), /Skládačka dne: .+ · 16 dílků, stejná pro všechny\. Hrát/);
-    assert.equal((await tab.textContent('#sorting-card')).replace(/\s+/g, ' ').trim(), 'Řazení 6 karet', 'krátký název a stav');
+    assert.equal((await tab.textContent('#sorting-card')).replace(/\s+/g, ' ').trim(), 'Řazení 6 knih', 'krátký název a stav');
     await assertFits(tab, 'Dnes s Minihrami dne');
     await shot(tab, 'dnes-minihry-svetly-360');
 
@@ -432,7 +432,7 @@ test('Minihry dne na záložce Dnes: Řazení dne a Skládačka dne, rovnou do k
     for (const [viewport, label] of [[{ width: 360, height: 640 }, '360'], [{ width: 390, height: 780 }, '390']]) {
         const page = await open({ viewport, block: ['puzzle.js'] });
         info = await dnes(page.tab);
-        assert.deepEqual(info.tiles, ['sorting-card:6 karet:šipka']);
+        assert.deepEqual(info.tiles, ['sorting-card:6 knih:šipka']);
         assert.equal(info.total, total - 1, 'bez Skládačky dne o hru méně');
         await assertFits(page.tab, `Dnes jen s Řazením dne ${label}`);
         await shot(page.tab, `dnes-jen-razeni-svetly-${label}`);
