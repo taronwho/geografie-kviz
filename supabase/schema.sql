@@ -5641,7 +5641,7 @@ begin
 end;
 $$;
 -- Úklid hry: bitvy po termínu (blok 25), poslední kolo dohrané všemi = konec hry hned (blok 42, conquest_end_early), konec hry
--- (Návrat do hry do schématu 38)
+-- (Návrat do hry do schématu 38); v rychlé hře po dohraném kole začne odpočet do dalšího kola sám (blok 128, conquest_round_auto_next)
 create or replace function public.conquest_housekeep(gid uuid) returns void
 language plpgsql set search_path = public as $$
 begin
@@ -5649,6 +5649,7 @@ begin
     if to_regprocedure('public.conquest_end_early(uuid)') is not null then perform public.conquest_end_early(gid); end if;
     perform public.conquest_finish(gid);
     perform public.conquest_respawn(gid);
+    if to_regprocedure('public.conquest_round_auto_next(uuid)') is not null then perform public.conquest_round_auto_next(gid); end if;
 end;
 $$;
 -- Tahy hráče v tomto období: základ + celé regiony + poklady dobyté v tomto období (i Ankhem vzkříšení na území s pokladem, blok 39; rozhoduje
@@ -7294,8 +7295,10 @@ begin
     end if;
     if member and to_regprocedure('public.conquest_round_json(public.conquest_games, uuid)') is not null then
         round_info := public.conquest_round_json(g, uid);
-        -- Poslední kolo je dohrané a na Ankh vyřazeného se už nečeká: hra skončí hned, i když se jinak nic nemění (blok 109)
-        if (round_info ->> 'last')::boolean and (round_info ->> 'done')::boolean and round_info ->> 'wait_until' is null then
+        -- Kolo je dohrané a na Ankh vyřazeného se už nečeká: poslední kolo = hra skončí hned, i když se jinak nic nemění (blok 109),
+        -- jiné kolo rychlé hry = začne odpočet do dalšího kola (blok 128)
+        if ((round_info ->> 'last')::boolean or (round_info ->> 'auto')::boolean) and (round_info ->> 'done')::boolean
+            and round_info ->> 'next_at' is null and round_info ->> 'wait_until' is null and round_info ->> 'hold_until' is null then
             perform public.conquest_housekeep(game);
             select * into g from public.conquest_games where id = game;
             round_info := public.conquest_round_json(g, uid);
@@ -7331,15 +7334,16 @@ grant execute on function public.conquest_siege_begin(uuid, text, jsonb, smallin
 -- Rychlá hra Blesk (předvolba 'blesk-20m'): Evropa, 4 hráči, 20 minut, kolo 5 minut, 5 tahů za kolo.
 -- Další kolo dřív: kolo je hotové (done), když ve hře neběží žádná bitva a každý hráč kolo dohrál: nemá tah (budget left = 0), nemá žádné
 -- území (čeká na Návrat do hry), nebo nemá co hrát (žádné cizí sousední území a všechno opevněné naplno); boti se počítají jako hotoví
--- i připravení a své tahy dohrají hned, jakmile lidé dohráli (conquest_bots_due). Pak může každý hráč chtít další kolo (conquest_round_ready;
+-- i připravení a své tahy dohrají hned, jakmile lidé dohráli (conquest_bots_due). V rychlé hře pak další kolo začne samo (blok 128), ve hře
+-- s koly po hodině nebo po dni může každý hráč chtít další kolo (conquest_round_ready;
 -- značky v conquest_round_marks podle hry, kola a hráče, jen přes funkce; chtít jde přestat, dokud neběží odpočet). Jakmile chtějí všichni
--- lidé, za 10 s (odpočet; nejpozději v řádném začátku dalšího kola) začne další kolo: round_no = další kolo, round_at = jeho začátek,
+-- lidé, za 5 s (odpočet, do schématu 127 10 s; nejpozději v řádném začátku dalšího kola) začne další kolo: round_no = další kolo, round_at = jeho začátek,
 -- round_prev_at = začátek dohraného kola (conquest_period, conquest_period_start a conquest_period_end v bloku 21); kola po něm jdou zase
 -- po délce období. Tahy, kořist, ztracený hrad, Pevnost, Návrat do hry, bitvy i boti se řídí číslem kola (conquest_period) jako dosud.
 -- Konec hry (ends_at) se nemění: předčasné kolo přidá kola navíc, poslední kolo skončí s koncem hry a další kolo po něm chtít nejde.
 -- Kolo (round) vracejí conquest_state i conquest_pulse: { period, started_at, ends_at (začátek dalšího kola, i během odpočtu, nejpozději
 -- konec hry), done, ready (id hráčů, kteří chtějí další kolo, i boti), next_at (začátek dalšího kola během odpočtu, jinak null), can_ready
--- (volající teď může chtít další kolo), last (poslední kolo hry) }; značka verze (conquest_version) má i round_rev a číslo kola.
+-- (volající teď může chtít další kolo), last (poslední kolo hry), auto (další kolo začne samo, blok 128) }; značka verze (conquest_version) má i round_rev a číslo kola.
 -- Upozornění na útoky v rychlé hře mluví o dalším kole a počítají útoky z posledních 30 minut (blok 23), pozvánka „hra na 20 minut“ (blok 24).
 create table if not exists public.conquest_round_marks (
     game_id uuid not null references public.conquest_games (id) on delete cascade,
@@ -7351,9 +7355,9 @@ create table if not exists public.conquest_round_marks (
 alter table public.conquest_round_marks enable row level security;
 revoke all on public.conquest_round_marks from public, anon, authenticated;
 
--- Odpočet do předčasného začátku dalšího kola
+-- Odpočet do předčasného začátku dalšího kola (do schématu 127 10 s)
 create or replace function public.conquest_round_countdown() returns interval
-language sql immutable as $$ select interval '10 seconds' $$;
+language sql immutable as $$ select interval '5 seconds' $$;
 
 -- Dohrál hráč kolo? Když nemá žádné území (je mimo hru, vrátit se může Ankhem vzkříšení; blok 39), nemá tah, nebo nemá co
 -- hrát (žádné cizí sousední území a všechno má opevněné naplno; území s dolem nebo věží opevnit nejde, blok 109); bot (od bloku 42 stejně jako člověk) i tehdy, když v kole neměl co hrát
@@ -7405,26 +7409,32 @@ begin
 end;
 $$;
 
--- Dohráli kolo všichni? Hra běží, žádná otevřená bitva a každý hráč kolo dohrál; během odpočtu do dalšího kola ano (nikdo už tah nemá).
+-- Dohráli kolo všichni? Hra běží, žádná otevřená bitva a každý hráč kolo dohrál (v rychlé hře i ten, kdo na zbylé tahy nechce čekat,
+-- blok 128, conquest_round_passed); během odpočtu do dalšího kola ano.
 create or replace function public.conquest_round_done(g public.conquest_games) returns boolean
 language plpgsql stable set search_path = public as $$
 begin
     if g.id is null or g.status <> 'running' then return false; end if;
     if g.round_at is not null and g.round_at > public.conquest_now() then return true; end if;
     if exists (select 1 from public.conquest_sieges s where s.game_id = g.id and s.status = 'open') then return false; end if;
-    return not exists (select 1 from public.conquest_players pl where pl.game_id = g.id and not public.conquest_round_player_done(g, pl.user_id));
+    return not exists (select 1 from public.conquest_players pl where pl.game_id = g.id and not public.conquest_round_passed(g, pl.user_id)
+        and not public.conquest_round_player_done(g, pl.user_id));
 end;
 $$;
 
 -- Kolo pro hráče uid (jen běžící hra, jinak null): číslo, začátek a konec, done, kdo chce další kolo (ready: hráči bez území vždy, boti, až kolo
 -- dohrají, blok 42), začátek dalšího
 -- kola během odpočtu (next_at), jestli volající teď může chtít další kolo (can_ready; conquest_round_voter, tedy přesně to, co přijme conquest_round_ready),
--- jestli je kolo poslední (last) a do kdy dohrané poslední kolo ještě čeká na vyřazeného s Ankhem (wait_until, conquest_revive_wait)
+-- jestli je kolo poslední (last), jestli další kolo začne samo (auto, rychlá hra, blok 128) a do kdy dohrané kolo ještě čeká na vyřazeného
+-- s Ankhem (wait_until v posledním kole, conquest_revive_wait; hold_until v jiném kole rychlé hry, conquest_round_wait). V rychlé hře má v ready být i každý,
+-- kdo kolo dohrál, a can_ready má jen ten, komu zbývají tahy, nebo na koho se čeká.
 create or replace function public.conquest_round_json(g public.conquest_games, uid uuid) returns jsonb
 language plpgsql stable set search_path = public as $$
 declare p integer; now_ts timestamptz := public.conquest_now(); next_at timestamptz; ends timestamptz; done boolean; is_last boolean; human boolean; marked boolean;
+    fast boolean; hold timestamptz;
 begin
     if g.id is null or g.status <> 'running' then return null; end if;
+    fast := public.conquest_round_fast(g);
     p := public.conquest_period(g);
     next_at := case when g.round_at > now_ts then g.round_at end;
     ends := public.conquest_period_end(g, p);
@@ -7432,23 +7442,27 @@ begin
     done := public.conquest_round_done(g);
     human := public.conquest_round_voter(g, uid);
     marked := exists (select 1 from public.conquest_round_marks r where r.game_id = g.id and r.period = p and r.user_id = uid);
-    return jsonb_build_object('period', p, 'started_at', public.conquest_period_start(g, p), 'ends_at', ends, 'done', done,
+    if done and next_at is null then hold := case when is_last then public.conquest_revive_wait(g) when fast then public.conquest_round_wait(g) end; end if;
+    return jsonb_build_object('period', p, 'started_at', public.conquest_period_start(g, p), 'ends_at', ends, 'done', done, 'auto', fast,
         'ready', coalesce((select jsonb_agg(c.user_id order by c.seat) from public.conquest_players c where c.game_id = g.id
             and ((public.conquest_round_auto(g, c.user_id) and case when public.dev_is_bot(c.user_id) then public.conquest_round_player_done(g, c.user_id)
                     else not public.conquest_round_voter(g, c.user_id) end)
+                or (fast and not public.conquest_round_auto(g, c.user_id) and public.conquest_round_player_done(g, c.user_id))
                 or exists (select 1 from public.conquest_round_marks r where r.game_id = g.id and r.period = p and r.user_id = c.user_id))), '[]'::jsonb),
-        'next_at', next_at, 'can_ready', human and done and not is_last and next_at is null and not marked, 'last', is_last,
-        'wait_until', case when is_last and done then public.conquest_revive_wait(g) end);
+        'next_at', next_at, 'can_ready', human and not is_last and next_at is null and not marked
+            and case when fast then hold is not null or not public.conquest_round_player_done(g, uid) else done end,
+        'last', is_last, 'wait_until', case when is_last then hold end, 'hold_until', case when not is_last then hold end);
 end;
 $$;
 
--- Chci další kolo (ready = true), nebo už ne (false): jen hráč běžící hry. Chtít jde, až všichni kolo dohráli (done) a když kolo není
--- poslední; přestat chtít jde, dokud neběží odpočet. Opakované volání nic nezmění. Napřed se hra uklidí a boti dohrají své tahy (když lidé
--- dohráli). Když chtějí všichni lidé (boti a lidé bez území se počítají sami), začne odpočet: další kolo začne za 10 s (nejpozději v řádném začátku dalšího
--- kola), staré značky zmizí. Vrací kolo (conquest_round_json).
+-- Chci další kolo (ready = true), nebo už ne (false): jen hráč běžící hry, ne v posledním kole a dokud neběží odpočet. Ve hře s koly po hodině
+-- nebo po dni až tehdy, když všichni kolo dohráli (done). V rychlé hře (blok 128) kdykoli: hráč tím říká, že se na jeho zbylé tahy nemá čekat
+-- (do začátku dalšího kola je ještě může zahrát). Opakované volání nic nezmění. Napřed se hra uklidí a boti dohrají své tahy (když lidé
+-- dohráli). Když chtějí všichni lidé (boti a lidé bez území se počítají sami), v rychlé hře když každý dohrál nebo chce další kolo, začne odpočet
+-- (conquest_round_begin_next). Vrací kolo (conquest_round_json).
 create or replace function public.conquest_round_ready(game uuid, ready boolean default true) returns jsonb
 language plpgsql security definer set search_path = public as $$
-declare uid uuid := auth.uid(); g public.conquest_games; p integer; now_ts timestamptz := public.conquest_now(); changed integer := 0;
+declare uid uuid := auth.uid(); g public.conquest_games; p integer; now_ts timestamptz := public.conquest_now(); changed integer := 0; fast boolean;
 begin
     if uid is null then raise exception 'Přihlas se.' using errcode = '42501'; end if;
     select * into g from public.conquest_games where id = game for update;
@@ -7461,23 +7475,22 @@ begin
     select * into g from public.conquest_games where id = game;
     if g.status <> 'running' then raise exception 'Hra už skončila.' using errcode = 'P0001'; end if;
     p := public.conquest_period(g);
+    fast := public.conquest_round_fast(g);
     if coalesce(ready, true) then
         -- Odpočet už běží: všichni chtějí, beze změny
         if g.round_at is not null and g.round_at > now_ts then return public.conquest_round_json(g, uid); end if;
-        if not public.conquest_round_done(g) then raise exception 'Další kolo jde chtít, až všichni dohrají své tahy.' using errcode = 'P0001'; end if;
+        if not fast and not public.conquest_round_done(g) then raise exception 'Další kolo jde chtít, až všichni dohrají své tahy.' using errcode = 'P0001'; end if;
         if public.conquest_period_end(g, p) >= g.ends_at then raise exception 'Tohle kolo je poslední. Hra skončí, až ho všichni dohrají.' using errcode = 'P0001'; end if;
         if not public.conquest_round_voter(g, uid) then raise exception 'Další kolo chtějí hráči, kteří mají na mapě území.' using errcode = 'P0001'; end if;
         insert into public.conquest_round_marks (game_id, period, user_id, at) values (game, p, uid, now_ts) on conflict do nothing;
         get diagnostics changed = row_count;
-        if not exists (select 1 from public.conquest_players c where c.game_id = game and not public.conquest_round_auto(g, c.user_id)
+        if fast then
+            -- Byl poslední, na koho se čekalo: boti dohrají hned a začne odpočet
+            perform public.conquest_bots_due(game);
+            perform public.conquest_round_auto_next(game);
+        elsif not exists (select 1 from public.conquest_players c where c.game_id = game and not public.conquest_round_auto(g, c.user_id)
                 and not exists (select 1 from public.conquest_round_marks r where r.game_id = game and r.period = p and r.user_id = c.user_id)) then
-            -- Zbytek kola, který všichni přeskočili, se odečte i z celkové délky hry (počet kol zůstane stejný; schéma 28)
-            update public.conquest_games set round_prev_at = public.conquest_period_start(g, p), round_no = p + 1,
-                round_at = least(now_ts + public.conquest_round_countdown(), public.conquest_period_end(g, p)),
-                ends_at = g.ends_at - greatest(interval '0 seconds', public.conquest_period_end(g, p) - (now_ts + public.conquest_round_countdown()))
-            where id = game;
-            delete from public.conquest_round_marks where game_id = game and period < p;
-            changed := 1;
+            perform public.conquest_round_begin_next(game);
         end if;
     else
         if g.round_at is not null and g.round_at > now_ts then raise exception 'Odpočet už běží, další kolo začne za chvíli.' using errcode = 'P0001'; end if;
@@ -7502,7 +7515,7 @@ grant execute on function public.conquest_round_ready(uuid, boolean) to authenti
 -- Dvě upozornění ke kolům (push_pending přes conquest_round_push_items stejně jako útoky z bloku 23; vypíná je profiles.push_conquest,
 -- noční klid hlídá odesílač, boti nic nedostanou; klepnutí otevře hru odkazem ./?dobyvani=KÓD):
 -- (a) „Všichni dohráli kolo“ (druh 'conquest_round', klíč cqr:hra:hráč:kolo): kolo běžící hry je hotové (conquest_round_done), není poslední
---     a neběží odpočet do dalšího kola. Přijde každému člověku ve hře s územím (blok 39), který další kolo ještě nechce (nemá značku v conquest_round_marks),
+--     a neběží odpočet do dalšího kola. V rychlé hře ne: další kolo tam začne samo (blok 128). Přijde každému člověku ve hře s územím (blok 39), který další kolo ještě nechce (nemá značku v conquest_round_marks),
 --     tedy tomu, komu aplikace právě nabízí „Chci další kolo“ (can_ready v conquest_round_json); okno dalšího kola se po otevření hry ukáže samo.
 -- (b) „Kolo brzy končí“ (druh 'conquest_ending', klíč cqe:hra:hráč:kolo): hráči, který v kole ještě má tahy (budget left > 0) a co hrát
 --     (conquest_round_player_done je false), když do konce kola (conquest_period_end) zbývá nejvýš: kolo 5 minut 2 minuty, 10 minut 3 minuty,
@@ -7553,7 +7566,7 @@ language sql stable set search_path = public as $$
             and exists (select 1 from people c where c.game_id = g.id)
     ), done as (
         select r.* from rounds r
-        where not r.last
+        where not r.last and public.conquest_period_length((r.g).period) > interval '10 minutes'
             and exists (select 1 from people c where c.game_id = (r.g).id
                 and not exists (select 1 from public.conquest_round_marks k where k.game_id = c.game_id and k.period = r.p and k.user_id = c.user_id))
             and public.conquest_round_done(r.g)
@@ -10149,12 +10162,15 @@ end;
 $$;
 -- Dohráli kolo všichni lidé (boti pak zbytek odehrají hned)? Dokud běží bitva, ve které je člověk, ještě ne (blok 109): boti by si jinak při jeho
 -- posledním tahu hned vyplýtvali tahy, takže by se naplánované obraně strážní věží ani přidání do bitvy nedostalo.
+-- Dohrál i ten, kdo v rychlé hře na zbylé tahy nechce čekat (blok 128, conquest_round_passed).
 create or replace function public.conquest_round_humans_done(g public.conquest_games) returns boolean
-language sql stable set search_path = public as $$
-    select not exists (select 1 from public.conquest_players pl where pl.game_id = g.id and pl.bot_level is null and not public.dev_is_bot(pl.user_id)
-        and not public.conquest_round_player_done(g, pl.user_id))
+language plpgsql stable set search_path = public as $$
+begin
+    return not exists (select 1 from public.conquest_players pl where pl.game_id = g.id and pl.bot_level is null and not public.dev_is_bot(pl.user_id)
+        and not public.conquest_round_passed(g, pl.user_id) and not public.conquest_round_player_done(g, pl.user_id))
         and not exists (select 1 from public.conquest_sieges s join public.conquest_siege_players p on p.siege_id = s.id
-            where s.game_id = g.id and s.status = 'open' and not public.dev_is_bot(p.user_id))
+            where s.game_id = g.id and s.status = 'open' and not public.dev_is_bot(p.user_id));
+end;
 $$;
 -- Boti hry odehrají, co jim podle rozvrhu kola (conquest_bot_slots) patří: tah, jehož čas nastal, jako obléhání, když bot zrovna nečeká
 -- na svou odpověď (jeden za volání); tah víc než 2 minuty po čase (hru nikdo neotevřel) okamžitě, nejvýš co rozvrh dovolí. play_all
@@ -10208,19 +10224,19 @@ begin
         end loop;
     end loop;
     -- Boti dohráli poslední kolo: hra může skončit hned (conquest_end_early v úklidu)
-    if made > 0 then perform public.conquest_housekeep(gid); end if;
+    if made > 0 then perform public.conquest_housekeep(gid); else perform public.conquest_round_auto_next(gid); end if;
     return made;
 end;
 $$;
 -- Dobývání každou minutu (volá tournament_tick: otevření aplikace, odesílání upozornění, pg_cron): boti ve všech rozehraných hrách i s odpověďmi
--- v bitvách a od bloku 109 také hry jen s lidmi, kterým vypršel čas nebo v nich zůstala bitva po termínu (aplikaci zrovna nikdo nemusí mít otevřenou).
+-- v bitvách a od bloku 109 také hry jen s lidmi, kterým vypršel čas nebo v nich zůstala bitva po termínu, od bloku 128 i rychlé hry jen s lidmi (další kolo; aplikaci zrovna nikdo nemusí mít otevřenou).
 -- Hry se zamykají podle id jako v conquest_lobby (jinak se dva souběžné běhy zablokují navzájem) a chyba jedné hry nezastaví ostatní, turnaje
 -- ani upozornění.
 create or replace function public.conquest_bots_tick() returns void
 language plpgsql set search_path = public as $$
 declare gid uuid; now_ts timestamptz := public.conquest_now();
 begin
-    for gid in select g.id from public.conquest_games g where g.status = 'running' and (g.ends_at <= now_ts
+    for gid in select g.id from public.conquest_games g where g.status = 'running' and (g.ends_at <= now_ts or public.conquest_round_fast(g)
                 or exists (select 1 from public.conquest_players pl where pl.game_id = g.id and (pl.bot_level is not null or public.dev_is_bot(pl.user_id)))
                 or exists (select 1 from public.conquest_sieges s where s.game_id = g.id and s.status = 'open' and s.ends_at + public.conquest_siege_grace() < now_ts))
               order by g.id loop
@@ -18902,6 +18918,98 @@ exception when others then raise notice 'Úklid převodů se do pg_cron nezapsal
 end $$;
 -- ===== 125: Převod hry na novou adresu — KONEC BLOKU =====
 
+-- ===== 128: Dobývání – další kolo začne v rychlé hře samo (docs/sovicka/167-dobyvani-revize.md) — ZAČÁTEK BLOKU =====
+-- Rychlá hra = kolo po 5 nebo 10 minutách ('min5', 'min10'). Jakmile kolo dohrají všichni, začne odpočet 5 s (conquest_round_countdown) do dalšího
+-- kola bez klepnutí na „Chci další kolo“. Hry s koly po hodině a po dni dál čekají na klepnutí všech (blok 26), odpočet mají také 5 s.
+--   * Dohrané kolo (conquest_round_done): neběží žádná bitva a každý hráč nemá tah, nemá území, nemá co hrát, nebo klepl na „Chci další kolo“
+--     (značka v conquest_round_marks, conquest_round_passed). Nevyužité tahy tedy kolo drží, dokud se jich hráč sám nevzdá, nebo do konce kola.
+--     Kdo klepl, smí zbylé tahy do začátku dalšího kola ještě zahrát (otevřená bitva začátek zdrží) a klepnutí může vzít zpět (Ještě ne). Tah navíc
+--     a Ankh vzkříšení značku smažou, takže se na hráče zase čeká.
+--   * Boti: jakmile dohrají (nebo klepnou) všichni lidé, odehrají zbylé tahy hned (conquest_bots_due) a kolo je dohrané.
+--   * Vyřazený hráč kolo nedrží. Ankh může použít během odpočtu i v dalším kole. Jen když na mapě nezbyl žádný člověk (kola botů se pak střídají
+--     po 5 s), počká se v kole, ve kterém byl vyřazen, 60 s od posledního tahu (conquest_round_wait). Zkrátí to klepnutí na „Chci další kolo“.
+--   * Poslední kolo: nic nezačne, hru ukončí conquest_end_early (blok 42) jako dosud.
+--   * Jen jednou: začátek dalšího kola běží pod zámkem hry a znovu ověří, že kolo je dohrané a odpočet ještě neběží. Dva hráči, kteří dohrají ve
+--     stejnou chvíli, ho tedy posunou jen o jedno.
+--   * Kdo to spustí: úklid hry (conquest_housekeep: tah, stav hry, pomůcky), tahy botů, puls hry a každou minutu conquest_bots_tick, takže kolo
+--     začne, i když aplikaci nikdo otevřenou nemá. Hra rozehraná před aktualizací pokračuje stejně: dohrané kolo se posune při nejbližším pulsu.
+--   * Upozornění „všichni dohráli kolo“ (blok 29) se v rychlé hře neposílá, není na co klepnout.
+-- Starší aplikace: round má stejná pole jako dřív (navíc jen auto a hold_until), odpočet ukáže podle next_at a na nic klepat nemusí.
+create or replace function public.conquest_round_fast(g public.conquest_games) returns boolean
+language sql stable set search_path = public as $$ select public.conquest_period_length(g.period) <= interval '10 minutes' $$;
+
+-- Klepl hráč v tomto kole rychlé hry na „Chci další kolo“? Na jeho zbylé tahy se pak nečeká.
+create or replace function public.conquest_round_passed(g public.conquest_games, uid uuid) returns boolean
+language sql stable set search_path = public as $$
+    select public.conquest_round_fast(g) and exists (select 1 from public.conquest_round_marks r
+        where r.game_id = g.id and r.period = public.conquest_period(g) and r.user_id = uid)
+$$;
+
+-- Do kdy dohrané kolo rychlé hry počká na právě vyřazeného s Ankhem vzkříšení; null = nečeká se. Jen když na mapě nezbyl žádný člověk, jen v kole,
+-- ve kterém byl hráč vyřazen (lost_period), a jen dokud neklepl na „Chci další kolo“: 60 s od posledního tahu, nejpozději do konce kola.
+create or replace function public.conquest_round_wait(g public.conquest_games) returns timestamptz
+language plpgsql stable set search_path = public as $$
+declare until timestamptz; p integer := public.conquest_period(g);
+begin
+    if g.status <> 'running' then return null; end if;
+    if exists (select 1 from public.conquest_players c where c.game_id = g.id and c.bot_level is null and not public.conquest_round_auto(g, c.user_id)) then return null; end if;
+    until := least(public.conquest_period_end(g, p), (select max(m.at) from public.conquest_moves m where m.game_id = g.id) + interval '60 seconds');
+    if until is null or until <= public.conquest_now() or not exists (select 1 from public.conquest_players c where c.game_id = g.id and c.bot_level is null
+            and c.quit_at is null and c.lost_period = p and not public.conquest_round_passed(g, c.user_id)
+            and public.conquest_revive_block(g, c.user_id) is null) then return null; end if;
+    return until;
+end;
+$$;
+
+-- Začátek dalšího kola po odpočtu (nejpozději v jeho řádném začátku); staré značky zmizí. Zbytek kola, který všichni přeskočili, se odečte
+-- i z celkové délky hry (počet kol zůstane stejný; schéma 28). Vrací false, když odpočet už běží, kolo je poslední nebo hra neběží.
+create or replace function public.conquest_round_begin_next(gid uuid) returns boolean
+language plpgsql set search_path = public as $$
+declare g public.conquest_games; p integer; ends timestamptz; now_ts timestamptz := public.conquest_now();
+begin
+    select * into g from public.conquest_games where id = gid for update;
+    if g.id is null or g.status <> 'running' or now_ts >= g.ends_at or (g.round_at is not null and g.round_at > now_ts) then return false; end if;
+    p := public.conquest_period(g);
+    ends := public.conquest_period_end(g, p);
+    if ends >= g.ends_at then return false; end if;
+    update public.conquest_games set round_prev_at = public.conquest_period_start(g, p), round_no = p + 1,
+        round_at = least(now_ts + public.conquest_round_countdown(), ends),
+        ends_at = g.ends_at - greatest(interval '0 seconds', ends - (now_ts + public.conquest_round_countdown())),
+        round_rev = round_rev + 1
+    where id = gid;
+    delete from public.conquest_round_marks where game_id = gid and period < p;
+    return true;
+end;
+$$;
+
+-- Má v rychlé hře začít další kolo samo? Kolo je dohrané, není poslední, odpočet neběží a na vyřazeného s Ankhem se nečeká.
+create or replace function public.conquest_round_auto_due(g public.conquest_games) returns boolean
+language plpgsql stable set search_path = public as $$
+declare now_ts timestamptz := public.conquest_now();
+begin
+    if g.id is null or g.status <> 'running' or not public.conquest_round_fast(g) then return false; end if;
+    if now_ts >= g.ends_at or (g.round_at is not null and g.round_at > now_ts) then return false; end if;
+    if public.conquest_period_end(g, public.conquest_period(g)) >= g.ends_at then return false; end if;
+    return public.conquest_round_done(g) and public.conquest_round_wait(g) is null;
+end;
+$$;
+-- Další kolo rychlé hry samo: napřed bez zámku (běžný dotaz na nic nečeká), pak znovu pod zámkem hry
+create or replace function public.conquest_round_auto_next(gid uuid) returns void
+language plpgsql set search_path = public as $$
+declare g public.conquest_games;
+begin
+    select * into g from public.conquest_games where id = gid;
+    if not public.conquest_round_auto_due(g) then return; end if;
+    select * into g from public.conquest_games where id = gid for update;
+    if public.conquest_round_auto_due(g) then perform public.conquest_round_begin_next(gid); end if;
+end;
+$$;
+-- Jen interně, hráč nic z toho nevolá
+revoke all on function public.conquest_round_fast(public.conquest_games), public.conquest_round_passed(public.conquest_games, uuid),
+    public.conquest_round_wait(public.conquest_games), public.conquest_round_begin_next(uuid), public.conquest_round_auto_due(public.conquest_games),
+    public.conquest_round_auto_next(uuid) from public, anon, authenticated;
+-- ===== 128: Dobývání – další kolo začne v rychlé hře samo — KONEC BLOKU =====
+
 -- 81: vzácní ptáci tukan obrovský a plameňák růžový (vzacne, malba) v katalogu Hnízda (nest_admin_catalog).
 -- 82: legendární tvor Nága a Nefritové vejce (nefritove, legend: true) se vzorem Chrámová v katalogu Hnízda (nest_admin_catalog).
 -- 83: běžní ptáci sýkora koňadra, kos černý, vrabec domácí, čáp bílý, vlaštovka obecná a kachna divoká (bezne, malba) v katalogu Hnízda.
@@ -18998,7 +19106,9 @@ end $$;
 --     a její materiál server neznají: materiál se nekupuje, neprodává, nemění ani nedaruje.
 -- 127: nový domov Hnízdo ve větvích (koruna) pro ptáky, kteří si staví hnízdo ve větvích, a pro jejich vejce (nest_domov_ids), viz
 --     docs/sovicka/171-hnizdo-ve-vetvich.md. Stavbu a vrbové proutky server nezná.
+-- 128: v rychlých hrách Dobývání (kolo po 5 nebo 10 minutách) začne další kolo samo, jakmile všichni dohrají své tahy, a odpočet do dalšího
+--     kola je 5 s místo 10 s, viz blok 128 a docs/sovicka/167-dobyvani-revize.md.
 create or replace function public.schema_version() returns integer
-language sql immutable as $$ select 127 $$;
+language sql immutable as $$ select 128 $$;
 revoke all on function public.schema_version() from public, anon;
 grant execute on function public.schema_version() to authenticated;

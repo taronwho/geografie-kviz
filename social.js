@@ -1857,12 +1857,14 @@
     const conquestText = (value, max = 24) => String(value || '').slice(0, max);
     // Kolo (blok 26): { period, started_at, ends_at (začátek dalšího kola, nejpozději konec hry), done (všichni dohráli), ready: [id hráčů,
     // kteří chtějí další kolo, i boti], next_at (začátek dalšího kola během odpočtu, jinak null), can_ready (můžu chtít další kolo), last
-    // (poslední kolo hry) }; bez kola (hra neběží, starší databáze) null
+    // (poslední kolo hry), auto (jen rychlá hra od schématu 128: další kolo začne samo, jakmile všichni dohrají), hold_until (dohrané kolo
+    // rychlé hry počká do té doby na vyřazeného s Ankhem) }; bez kola (hra neběží, starší databáze) null
     const conquestRound = (value) => (value && typeof value === 'object' && !Array.isArray(value) ? {
         period: wholeNumber(value.period, 1000000), started_at: value.started_at ? String(value.started_at) : null, ends_at: value.ends_at ? String(value.ends_at) : null,
         done: value.done === true, ready: Array.isArray(value.ready) ? [...new Set(value.ready.filter(isUuid))] : [],
         next_at: value.next_at ? String(value.next_at) : null, can_ready: value.can_ready === true, last: value.last === true,
         // Dohrané poslední kolo čeká na Ankh vyřazeného hráče do tohoto času (schéma 109)
+        ...(value.auto === true ? { auto: true } : {}), ...(value.hold_until ? { hold_until: String(value.hold_until) } : {}),
         ...(value.wait_until ? { wait_until: String(value.wait_until) } : {}) } : null);
     // Stav nebo puls běžící hry bez kola = databáze bez bloku 26 (conquestRoundsMissing); s kolem ho databáze zná
     const noteRound = (data) => { if (data && typeof data === 'object' && data.status === 'running') conquestOffUntil.rounds = 'round' in data ? 0 : Infinity; };
@@ -2086,7 +2088,7 @@
     const conquestSiegesMissing = () => conquestOff('sieges');
 
     // Chci další kolo (blok 26): až všichni dohráli kolo (round.done), každý hráč může chtít další kolo (ready = true), nebo přestat (false,
-    // jen dokud neběží odpočet). Když chtějí všichni, další kolo začne za 10 s (round.next_at). Vrací kolo (conquestRound).
+    // jen dokud neběží odpočet). Když chtějí všichni, další kolo začne za 5 s (round.next_at). Vrací kolo (conquestRound).
     const conquestRoundReady = async (game, ready = true) => conquestRound(await conquestCall('conquest_round_ready', { game: conquestId(game), ready: ready !== false },
         'Nepodařilo se. Zkus to znovu.', 'rounds'));
     // Chybí v databázi rychlé hry a další kolo (blok 26)? Zjistí se prvním voláním (Chci další kolo, rychlá hra) nebo stavem či pulsem

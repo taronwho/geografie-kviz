@@ -3290,6 +3290,9 @@
         // Poslední kolo (roundsInfo jako kartuše; blok 42): hra skončí, jakmile ho všichni dohrají, nejpozději po čase
         const info = view.running ? roundsInfo(view.state) : null;
         if (view.running && (!next || (info && info.last))) return 'Poslední kolo · konec po dohrání';
+        // Dohrané kolo rychlé hry čeká na právě vyřazeného hráče s Ankhem (schéma 128)
+        const hold = view.running && view.state.round ? parseTime(view.state.round.hold_until) : null;
+        if (hold !== null && hold > now) return `Další kolo nejpozději za ${clockText(hold - now)}`;
         if (next && fastPeriod(view.state.period)) return `Další kolo za ${clockText(next - now)}`;
         return next ? `Nové tahy za ${timeLeft(next - now)}` : '';
     };
@@ -3573,21 +3576,29 @@
                 ${until !== null ? `<span class="shrink-0 tabular-nums opacity-80" data-cq-until="${until}">${clockText(until - now)}</span>` : ''}</button>`;
         }).join('');
     // --- Další kolo (blok 26): když všichni odehrají své tahy, okno s hráči a políčky; kdo chce další kolo hned, má fajfku. Až ji mají
-    // všichni, server spustí odpočet 10 s (round.next_at) a pak další kolo. round = { period, started_at, ends_at, done, ready: [id],
-    // next_at, can_ready } z conquest_state a conquest_pulse; offset = čas serveru − čas zařízení
-    const ROUND_COUNTDOWN = 10;
+    // všichni, server spustí odpočet 5 s (round.next_at) a pak další kolo. round = { period, started_at, ends_at, done, ready: [id],
+    // next_at, can_ready, auto, hold_until } z conquest_state a conquest_pulse; offset = čas serveru − čas zařízení
+    // Rychlá hra (round.auto, blok 128): odpočet začne sám, jakmile všichni dohrají. Okno otevře jen štítek na mapě a je pro toho, kdo má
+    // zbylé tahy a nechce je využít, nebo pro vyřazeného, na jehož Ankh se čeká; fajfku má i ten, kdo dohrál.
+    const ROUND_COUNTDOWN = 5;
+    const roundAutoText = (view, round, mine) => {
+        const left = view.budget ? view.budget.left : 0;
+        if (outOfGame(view)) return 'Na mapě už hrají jen boti. Další kolo chvíli počká, jestli použiješ Ankh vzkříšení. Když se vracet nechceš, klepni na „Chci další kolo“.';
+        if (mine) return left > 0 ? `Další kolo začne, až dohrají i ostatní. Do té doby můžeš ještě hrát: ${left === 1 ? 'zbývá' : left < 5 ? 'zbývají' : 'zbývá'} ti ${movesWord(left)}.` : 'Další kolo začne samo, až dohrají i ostatní.';
+        return `${left === 1 || left > 4 ? 'Zbývá' : 'Zbývají'} ti ${movesWord(left)}. Když už hrát nechceš, klepni na „Chci další kolo“. Nevyužité tahy propadnou.`;
+    };
     const roundHtml = (view, round, { avatar = null, now = Date.now(), offset = 0 } = {}) => {
         const ready = new Set(round.ready || []);
         const players = [...view.players].sort((a, b) => a.seat - b.seat);
         const count = players.filter(player => ready.has(player.id)).length;
         const mine = Boolean(view.me && ready.has(view.me.id));
         const next = localTime(round.next_at, offset);
-        const ends = localTime(round.ends_at, offset);
+        const ends = localTime(round.hold_until || round.ends_at, offset);
         const people = `<ul class="cq-round-players grid ${players.length > 4 ? 'grid-cols-4' : `grid-cols-${Math.max(2, players.length)}`} gap-1.5" aria-label="Hráči">${players.map(player => {
             const on = ready.has(player.id) || next !== null;
             return `<li class="flex min-w-0 flex-col items-center gap-0.5" data-cq-round-player="${esc(player.id)}">
                 <span class="relative">${avatarFn(avatar)(player, 'h-11 w-11 text-xl')}<span class="absolute -bottom-1 -left-1">${pennantSvg(player.flag_color, player.emblem, 'h-3.5 w-[1.15rem]')}</span>
-                    <span class="cq-tick ${on ? 'cq-tick-on' : 'cq-tick-off'} absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-md" aria-label="${on ? 'chce další kolo' : 'zatím ne'}">${on ? '<i data-lucide="check" class="h-3.5 w-3.5"></i>' : ''}</span></span>
+                    <span class="cq-tick ${on ? 'cq-tick-on' : 'cq-tick-off'} absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-md" aria-label="${on ? (round.auto ? 'připraveno na další kolo' : 'chce další kolo') : round.auto ? 'ještě hraje' : 'zatím ne'}">${on ? '<i data-lucide="check" class="h-3.5 w-3.5"></i>' : ''}</span></span>
                 <span class="max-w-full wrap-anywhere text-[11.5px] font-black leading-tight">${esc(player.me ? 'Ty' : player.display_name || 'Hráč')}</span></li>`;
         }).join('')}</ul>`;
         if (next !== null) {
@@ -3599,21 +3610,28 @@
                     <span class="cq-count-num relative" data-cq-count data-cq-count-at="${next}">${Math.min(ROUND_COUNTDOWN, left)}</span></span>
                 ${people}</div>`;
         }
-        return `<div class="cq-round-card cq-round-in relative flex w-full max-w-[20rem] flex-col gap-2 rounded-2xl p-3" role="dialog" aria-label="Kolo dohráno">
+        return `<div class="cq-round-card cq-round-in relative flex w-full max-w-[20rem] flex-col gap-2 rounded-2xl p-3" role="dialog" aria-label="${round.auto ? 'Další kolo' : 'Kolo dohráno'}">
             <button type="button" data-cq="round-close" class="absolute right-0.5 top-0.5 flex h-11 w-11 items-center justify-center rounded-xl text-amber-900/70 dark:text-gold-200/70" aria-label="Zavřít"><i data-lucide="x" class="h-5 w-5"></i></button>
-            <div class="flex flex-col items-center gap-0.5 px-8 text-center"><span class="cq-ledger-title text-[17px]">Kolo ${round.period + 1} dohráno</span>
-                <span class="text-[12.5px] font-semibold leading-snug text-amber-950/75 dark:text-gold-100/75">Všichni odehráli své tahy. Až budou fajfky u všech, další kolo začne za ${ROUND_COUNTDOWN} s.</span></div>
+            <div class="flex flex-col items-center gap-0.5 px-8 text-center"><span class="cq-ledger-title text-[17px]">${round.auto ? 'Další kolo?' : `Kolo ${round.period + 1} dohráno`}</span>
+                <span class="text-[12.5px] font-semibold leading-snug text-amber-950/75 dark:text-gold-100/75">${round.auto ? roundAutoText(view, round, mine) : `Všichni odehráli své tahy. Až budou fajfky u všech, další kolo začne za ${ROUND_COUNTDOWN} s.`}</span></div>
             ${people}
             ${round.can_ready === false && !mine ? '' : mine ? `<div class="flex flex-col items-center gap-1"><span class="cq-round-wait flex w-full items-center justify-center gap-1.5 rounded-xl py-2 text-[14px] font-black"><i data-lucide="hourglass" class="h-4 w-4"></i>Čekáš na ostatní · ${count}/${players.length}</span>
                 <button type="button" data-cq="round-unready" class="cq-form-link px-2 py-1">Ještě ne</button></div>`
                 : `<button type="button" data-cq="round-ready" class="${GOLD_BUTTON} w-full py-2.5 text-[15px]"><i data-lucide="check" class="h-5 w-5"></i> Chci další kolo</button>`}
-            ${extraOfferHtml(view, 'cq-extra-offer-round')}
-            ${ends !== null ? `<span class="text-center text-[11.5px] font-semibold text-amber-950/60 dark:text-gold-100/60">Jinak začne samo za <span class="tabular-nums" data-cq-until="${ends}">${clockText(ends - now)}</span></span>` : ''}
+            ${round.auto ? '' : extraOfferHtml(view, 'cq-extra-offer-round')}
+            ${ends !== null ? `<span class="text-center text-[11.5px] font-semibold text-amber-950/60 dark:text-gold-100/60">${round.auto ? 'Nejpozději začne' : 'Jinak začne samo'} za <span class="tabular-nums" data-cq-until="${ends}">${clockText(ends - now)}</span></span>` : ''}
         </div>`;
     };
-    // Štítek na mapě po zavření okna: Další kolo? (kolik hráčů už chce)
+    // Má rychlá hra ukázat štítek Další kolo? Hráč se může vzdát zbylých tahů (až jeden zahraje, nebo když čeká někdo jiný), nebo už klepl
+    const roundAutoOpen = (view, round) => {
+        if (!round || !round.auto || round.next_at || round.last || !view.me) return false;
+        const ready = new Set(round.ready || []);
+        if (ready.has(view.me.id)) return Boolean(view.budget && view.budget.left > 0 && !outOfGame(view));
+        return Boolean(round.can_ready && (outOfGame(view) || (view.budget && view.budget.used > 0) || view.players.some(player => ready.has(player.id) && !player.me)));
+    };
+    // Štítek na mapě po zavření okna: Další kolo? (kolik hráčů už chce); v rychlé hře roundAutoOpen
     const roundChipHtml = (view, round) => {
-        if (!round || !round.done || round.next_at || round.last) return '';
+        if (!round || round.next_at || round.last || !(round.auto ? roundAutoOpen(view, round) : round.done)) return '';
         const ready = new Set(round.ready || []);
         return `<button type="button" data-cq="round-open" class="cq-siege-chip cq-round-chip pointer-events-auto flex min-h-[2.75rem] max-w-full items-center gap-1.5 rounded-full py-1 pl-2 pr-2.5 text-[12.5px] font-black"><i data-lucide="repeat" class="h-4 w-4 shrink-0"></i><span class="min-w-0 wrap-anywhere">Další kolo?</span><span class="shrink-0 tabular-nums opacity-80">${view.players.filter(player => ready.has(player.id)).length}/${view.players.length}</span></button>`;
     };
@@ -3715,7 +3733,7 @@
             'Každý hráč začíná s jedním domovským územím, na kterém stojí jeho hrad. Ostatní území jsou na začátku volná.',
             'Hra se hraje na kola. V každém kole máš několik tahů. Kolik ti jich zbývá, ukazuje počítadlo s meči nahoře.',
             'Jeden tah je vždy jedna otázka. Tahem můžeš zaútočit, postavit stavbu, nebo bránit své území.',
-            'Nevyužité tahy na konci kola propadnou. Když všichni dohrají dřív, klepnete na „Chci další kolo“ a další kolo začne hned.',
+            'Nevyužité tahy na konci kola propadnou. Když všichni dohrají dřív, začne v rychlé hře další kolo samo. Zbylých tahů se můžeš vzdát: na mapě klepni na „Další kolo?“. U kol po hodině a po dni klepnou všichni na „Chci další kolo“.',
             'Na volná místa ve hře jde přidat boty. Přidává je správce lobby: ten, kdo hru založil, v rychlé hře ten, kdo je v lobby nejdéle. Ve hře na den boti od 23 do 7 hodin spí.'
         ],
         utok: [
@@ -3742,7 +3760,7 @@
         ],
         pomucky: [
             'Pomůcky máš v zásobě a kolik jich máš, ukazuje rozcestník Dobývání. Tah navíc a 50/50 jdou v jedné hře použít jen jednou.',
-            'Tah navíc ti dá v tomto kole o jeden tah víc. Nabídne se sám, když ti tahy dojdou. V posledním kole hry ho použít nejde.',
+            'Tah navíc ti dá v tomto kole o jeden tah víc. Nabídne se sám, když ti tahy dojdou. Když v rychlé hře dohraješ jako poslední, hned začíná další kolo a použiješ ho až v něm. V posledním kole hry ho použít nejde.',
             '50/50 odebere u otázky se čtyřmi možnostmi dvě špatné odpovědi. Použiješ ho tlačítkem ½ u otázky, i v bitvě.',
             'Ankh vzkříšení se nabídne, když přijdeš o všechna území. Vybereš si volné nebo neopevněné území, dostaneš ho a hraješ dál. Prvních 60 sekund na něj nikdo nemůže zaútočit.'
         ]
@@ -3781,7 +3799,7 @@
         reviveOn, outOfGame, shieldLeft, shieldSeconds, reviveWhy, reviveTargets, reviveOfferHtml, reviveBarHtml, reviveLayerHtml, reviveChipHtml, reviveRowHtml, gameOut, movesLeft,
         buildQuestion, prepareQuestion, completeQuestion, isFullQuestion, moveTitle, accusativeOf, ROUND_TIMEOUT, formPlan, FORM_IDS, GROUPS, RELATIONAL_CAP, MUDRLANT_IDS, nearDuplicate,
         answerKey, familyPlan, kindsFor, placesOf, poolsOf, warmPools, formsOf, FAMILY_IDS, FAMILY_DOMAIN, DOMAINS, FAMILY_CAP, flagUrl, flagFallback, THUMB, feedItems, replaySteps, capturedWord, hatchPattern, levelIcon, iconMarkup,
-        robotOf, defeatedRobots, pennantSvg, pennantGroup, emblemSvg, sealSvg, mapSvg, thumbSvg, marksFor, clockText, localTime, roundHtml, roundChipHtml, ROUND_COUNTDOWN, fastPeriod, battleWaitHtml, battleResultHtml, joinedHtml, fightersHtml, siegeChipsHtml, RISK_TEXT, homeCardHtml, homeTile, botFaceHtml, createHtml, lookHtml,
+        robotOf, defeatedRobots, pennantSvg, pennantGroup, emblemSvg, sealSvg, mapSvg, thumbSvg, marksFor, clockText, localTime, roundHtml, roundChipHtml, roundAutoOpen, ROUND_COUNTDOWN, fastPeriod, battleWaitHtml, battleResultHtml, joinedHtml, fightersHtml, siegeChipsHtml, RISK_TEXT, homeCardHtml, homeTile, botFaceHtml, createHtml, lookHtml,
         ...menu, ...deska, unitsFor: Menu.unitsFor, pagesOf: Menu.pagesOf, shortNames: Deska.shortNames, sheetHtml, devBarHtml, questionHtml, feedHtml, resultHtml, helpHtml, HELP_TABS, mapTitle,
         // Pozvánky přátel (blok 24)
         friendsPickerHtml, inviteLine, invitePromptHtml

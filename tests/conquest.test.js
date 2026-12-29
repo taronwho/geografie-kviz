@@ -1192,14 +1192,14 @@ test('Založit hru: tempo (Blesk, Rychlovka, Odpoledne, Tažení, Vlastní), shr
     for (const html of [blesk, custom]) { assert.doesNotMatch(html, /\sstyle=|NaN|undefined/); }
 });
 
-test('další kolo (blok 26): okno s hráči a fajfkami, Chci další kolo / čekání, odpočet 10 s, štítek; rychlá kola po sekundách', () => {
+test('další kolo (blok 26): okno s hráči a fajfkami, Chci další kolo / čekání, odpočet 5 s, štítek; rychlá kola po sekundách', () => {
     const text = (html) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
     const NOW = Date.parse('2026-11-12T10:20:00Z');
     const state = { ...sampleState(), period: 'min5', started_at: '2026-11-12T10:00:00Z', ends_at: '2026-11-12T10:40:00Z',
         round: { period: 3, started_at: '2026-11-12T10:15:00Z', ends_at: '2026-11-12T10:22:30Z', done: true, ready: ['B'], next_at: null, can_ready: true } };
     const view = C.viewOf(state, maps.evropa, 'A');
     const open = C.roundHtml(view, state.round, { now: NOW });
-    assert.match(text(open), /Kolo 4 dohráno Všichni odehráli své tahy\. Až budou fajfky u všech, další kolo začne za 10 s\./);
+    assert.match(text(open), /Kolo 4 dohráno Všichni odehráli své tahy\. Až budou fajfky u všech, další kolo začne za 5 s\./);
     assert.match(open, /data-cq-round-player="A"[^]*cq-tick-off[^]*data-cq-round-player="B"[^]*cq-tick-on[^]*data-lucide="check"/);
     assert.match(open, /data-cq="round-ready"[^>]*>[^]*Chci další kolo/);
     assert.match(text(open), /Jinak začne samo za 2:30/);
@@ -1208,8 +1208,8 @@ test('další kolo (blok 26): okno s hráči a fajfkami, Chci další kolo / če
     assert.match(text(waiting), /Čekáš na ostatní · 1\/2 Ještě ne/);
     assert.doesNotMatch(waiting, /data-cq="round-ready"/);
     // Všichni chtějí: odpočet s kruhem a fajfky u všech
-    const counting = C.roundHtml(view, { ...state.round, ready: ['A', 'B'], next_at: '2026-11-12T10:20:07Z' }, { now: NOW });
-    assert.match(counting, /Další kolo začíná[^]*data-cq-count-ring[^]*data-cq-count data-cq-count-at="\d+">7</);
+    const counting = C.roundHtml(view, { ...state.round, ready: ['A', 'B'], next_at: '2026-11-12T10:20:04Z' }, { now: NOW });
+    assert.match(counting, /Další kolo začíná[^]*data-cq-count-ring[^]*data-cq-count data-cq-count-at="\d+">4</);
     assert.equal((counting.match(/cq-tick-on/g) || []).length, 2);
     assert.doesNotMatch(counting, /data-cq-next/, 'hodiny kola (data-cq-next) nesmí přepsat číslo odpočtu');
     // Štítek po zavření okna; po odpočtu ani před dohráním ne
@@ -1222,6 +1222,52 @@ test('další kolo (blok 26): okno s hráči a fajfkami, Chci další kolo / če
     assert.equal(C.periodStartText({ ...state, budget: { ...state.budget, period: 4 } }), 'Začalo 5. kolo.');
     assert.equal(C.nextPeriodAt({ ...state, round: null, budget: { ...state.budget, period: 1 } }), Date.parse('2026-11-12T10:10:00Z'));
     for (const html of [open, waiting, counting]) assert.doesNotMatch(html, /\sstyle=|NaN|undefined/);
+});
+
+test('další kolo rychlé hry (schéma 128): samo; štítek a okno jen pro toho, kdo má zbylé tahy; řádek Co teď a hodiny přesně podle stavu', () => {
+    const text = (html) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+    const NOW = Date.parse('2026-11-12T10:20:00Z');
+    const base = sampleState();
+    const make = (round, budget) => {
+        const state = { ...base, period: 'min5', started_at: '2026-11-12T10:00:00Z', ends_at: '2026-11-12T10:40:00Z', budget: { ...base.budget, ...budget },
+            round: { period: 3, started_at: '2026-11-12T10:15:00Z', ends_at: '2026-11-12T10:22:30Z', done: false, ready: [], next_at: null, can_ready: true, last: false, auto: true, ...round } };
+        return { view: C.viewOf(state, maps.evropa, 'A'), round: state.round };
+    };
+    const chip = ({ view, round }) => text(C.roundChipHtml(view, round));
+    // Začátek kola: nikdo nic nehrál, štítek není; po prvním tahu, nebo když soupeř dohrál, ano
+    assert.equal(chip(make({}, { used: 0, left: 5, total: 5 })), '');
+    assert.match(chip(make({}, { used: 1, left: 4, total: 5 })), /Další kolo\? 0\/2/);
+    const mayPass = make({ ready: ['B'] }, { used: 0, left: 5, total: 5 });
+    assert.match(chip(mayPass), /Další kolo\? 1\/2/);
+    const open = C.roundHtml(mayPass.view, mayPass.round, { now: NOW });
+    assert.match(text(open), /^Další kolo\? Zbývá ti 5 tahů\. Když už hrát nechceš, klepni na „Chci další kolo“\. Nevyužité tahy propadnou\./);
+    assert.match(text(open), /Nejpozději začne za 2:30/);
+    assert.match(open, /data-cq="round-ready"/);
+    assert.match(text(C.roundHtml(make({}, { used: 3, left: 2, total: 5 }).view, mayPass.round, { now: NOW })), /Zbývají ti 2 tahy\./);
+    assert.equal(C.nowState(mayPass.view).id, 'hraj');
+    // Klepl se zbylými tahy
+    const passed = make({ ready: ['A'], can_ready: false }, { used: 4, left: 1, total: 5 });
+    assert.match(chip(passed), /Další kolo\? 1\/2/);
+    assert.match(text(C.roundHtml(passed.view, passed.round, { now: NOW })), /Do té doby můžeš ještě hrát: zbývá ti 1 tah\..*Čekáš na ostatní · 1\/2 Ještě ne/);
+    assert.equal(C.nowState(passed.view).text, 'Čekáš na další kolo. Zbylé tahy můžeš ještě zahrát.');
+    // Dohrál: na nic neklepe
+    const done = make({ ready: ['A'], can_ready: false }, { used: 5, left: 0, total: 5 });
+    assert.equal(chip(done), '');
+    assert.equal(C.nowState(done.view).text, 'Tahy máš dohrané. Další kolo začne samo, až dohrají i ostatní.');
+    // Odpočet a poslední kolo
+    const counting = make({ ready: ['A', 'B'], done: true, can_ready: false, next_at: '2026-11-12T10:20:04Z' }, { used: 5, left: 0, total: 5 });
+    assert.equal(chip(counting), '');
+    assert.equal(C.nowState(counting.view).text, 'Všichni dohráli. Za chvíli začne další kolo.');
+    const last = make({ last: true, can_ready: false, ends_at: '2026-11-12T10:40:00Z' }, { used: 5, left: 0, total: 5 });
+    assert.equal(chip(last), '');
+    assert.equal(C.nowState(last.view).text, 'Tahy máš dohrané. Hra skončí, až dohrají i ostatní.');
+    // Čeká se na vyřazeného s Ankhem
+    assert.equal(C.periodLine(make({ done: true, hold_until: '2026-11-12T10:20:45Z' }, { used: 5, left: 0, total: 5 }).view, NOW), 'Další kolo nejpozději za 0:45');
+    // Starší databáze (bez auto): okno a štítek jako dřív, i v rychlé hře
+    const older = make({ done: true, auto: undefined }, { used: 5, left: 0, total: 5 });
+    assert.match(chip(older), /Další kolo\? 0\/2/);
+    assert.equal(C.nowState(older.view).text, 'Tahy máš dohrané. Další dostaneš v novém kole.');
+    for (const html of [open, C.roundChipHtml(passed.view, passed.round)]) assert.doesNotMatch(html, /\sstyle=|NaN|undefined/);
 });
 
 test('pořadí u mapy s tahy každého hráče (schéma 27), kronika ve dvou řádcích s jménem a praporcem vpravo', () => {

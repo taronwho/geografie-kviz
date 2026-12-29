@@ -352,12 +352,13 @@ const backend = async (context, db) => {
         if (name === 'conquest_round_ready') {
             if (!db.rounds) return absent();
             const g = find(body.game);
-            if (!g.round.done) return fail('Další kolo jde chtít, až všichni dohrají své tahy.');
+            if (!g.round.done && !g.round.auto) return fail('Další kolo jde chtít, až všichni dohrají své tahy.');
             if (!g.round.next_at) {
                 g.round.ready = body.ready === false ? g.round.ready.filter(id => id !== me.id) : [...new Set([...g.round.ready, me.id])];
                 if (g.players.every(p => g.round.ready.includes(p.user))) {
-                    const next = Date.parse(db.now || NOW) + 10000;
+                    const next = Date.parse(db.now || NOW) + 5000;
                     g.round.next_at = new Date(next).toISOString();
+                    if (g.round.auto) Object.assign(g.round, { done: true, can_ready: false });
                     // Přeskočený zbytek kola se odečte i z konce hry (schéma 28)
                     g.ends_at = new Date(Date.parse(g.ends_at) - Math.max(0, Date.parse(g.round.ends_at) - next)).toISOString();
                 }
@@ -1486,7 +1487,8 @@ test('Dobývání', { skip: !chromium && 'Playwright není nainstalovaný' }, as
         await slow.context.close();
     });
 
-    // Další kolo (blok 26): rychlá hra (kola po 5 min); když všichni dohrají, okno s fajfkami, Chci další kolo a odpočet 10 s
+    // Další kolo (blok 26): rychlá hra (kola po 5 min); když všichni dohrají, okno s fajfkami, Chci další kolo a odpočet 5 s.
+    // Kolo bez auto = hra s koly po hodině a po dni, nebo rychlá hra na starším serveru
     await t.test('další kolo na 360×640: Blesk s koly po 5 min, okno Kolo dohráno s fajfkami, zavřít a otevřít štítkem, Chci další kolo, odpočet, nové kolo', async () => {
         const db = running();
         db.rounds = true;
@@ -1502,7 +1504,7 @@ test('Dobývání', { skip: !chromium && 'Playwright není nainstalovaný' }, as
         // Všichni dohráli: okno s hráči a prázdnými políčky
         Object.assign(g.round, { done: true, can_ready: true });
         await tab.waitForSelector('[data-cq-round] [data-cq="round-ready"]', { timeout: 10000 });
-        assert.match((await tab.textContent('[data-cq-round]')).replace(/\s+/g, ' '), /Kolo 1 dohráno[\s\S]*Až budou fajfky u všech, další kolo začne za 10 s\.[\s\S]*Ty[\s\S]*Petr Svoboda[\s\S]*Chci další kolo[\s\S]*Jinak začne samo za 3:00/);
+        assert.match((await tab.textContent('[data-cq-round]')).replace(/\s+/g, ' '), /Kolo 1 dohráno[\s\S]*Až budou fajfky u všech, další kolo začne za 5 s\.[\s\S]*Ty[\s\S]*Petr Svoboda[\s\S]*Chci další kolo[\s\S]*Jinak začne samo za 3:00/);
         assert.equal(await tab.locator('[data-cq-round] .cq-tick-on').count(), 0);
         // Zavřít: štítek Další kolo? na mapě, klepnutím zpět
         await tab.click('[data-cq="round-close"]');
@@ -1517,11 +1519,11 @@ test('Dobývání', { skip: !chromium && 'Playwright není nainstalovaný' }, as
         assert.deepEqual(await fits(tab), { vertical: 0, page: 0, content: 0 });
         await tab.waitForTimeout(400);
         await shot(tab, 'dalsi-kolo-360');
-        // Chci další kolo: všichni chtějí, server spustí odpočet 10 s
+        // Chci další kolo: všichni chtějí, server spustí odpočet 5 s
         await tab.click('[data-cq="round-ready"]');
         await tab.waitForSelector('[data-cq-round] [data-cq-count]');
         assert.deepEqual(db.calls.filter(call => call.name === 'conquest_round_ready').pop().body, { game: g.id, ready: true });
-        assert.equal(await tab.textContent('[data-cq-count]'), '10');
+        assert.equal(await tab.textContent('[data-cq-count]'), '5');
         assert.match(await tab.textContent('[data-cq-round]'), /Další kolo začíná/);
         assert.equal(await tab.locator('[data-cq-round] .cq-tick-on').count(), 2);
         await tab.waitForTimeout(450);
@@ -1529,9 +1531,9 @@ test('Dobývání', { skip: !chromium && 'Playwright není nainstalovaný' }, as
         // Odpočet běží po sekundách a hodiny kola pod mapou ho nepřepíšou (dřív se do čísla vypsalo „Další kolo za …“)
         db.now = '2026-11-11T10:00:01.200Z';
         await tab.clock.setFixedTime(new Date(db.now));
-        await tab.waitForFunction(() => document.querySelector('[data-cq-count]').textContent === '9', null, { timeout: 5000 });
+        await tab.waitForFunction(() => document.querySelector('[data-cq-count]').textContent === '4', null, { timeout: 5000 });
         await tab.waitForTimeout(1300);
-        assert.equal(await tab.textContent('[data-cq-count]'), '9');
+        assert.equal(await tab.textContent('[data-cq-count]'), '4');
         assert.match(await tab.textContent('[data-cq-next]'), /^Další kolo za \d:\d\d$/);
         // Po odpočtu nové kolo: okno zmizí, toast Začalo 2. kolo.
         g.periodNo = 1;
@@ -1541,9 +1543,61 @@ test('Dobývání', { skip: !chromium && 'Playwright není nainstalovaný' }, as
         await tab.waitForFunction(() => document.querySelector('[data-cq-round]').classList.contains('hidden'), null, { timeout: 10000 });
         await tab.waitForFunction(() => /Začalo 2\. kolo\./.test(document.body.textContent), null, { timeout: 10000 });
         assert.match(await tab.textContent('[data-cq-next]'), /^Další kolo za 4:59$/);
-        // Přeskočený zbytek kola 1 (2:50) se odečetl z konce hry: místo 20 min hra končí 10:17:10
-        assert.equal(g.ends_at, '2026-11-11T10:17:10.000Z');
+        // Přeskočený zbytek kola 1 (2:55) se odečetl z konce hry: místo 20 min hra končí 10:17:05
+        assert.equal(g.ends_at, '2026-11-11T10:17:05.000Z');
         assert.equal(await tab.textContent('[data-cq-clock]'), 'zbývá 16 min', 'bez odečtení by bylo 19 min');
+        assert.deepEqual(log.errors, []);
+        assert.deepEqual(log.csp, []);
+        await context.close();
+    });
+
+    // Další kolo samo (blok 128): rychlá hra s round.auto; okno se neotevírá samo, štítek je pro toho, kdo se chce vzdát zbylých tahů
+    await t.test('další kolo začne samo (schéma 128): štítek až po prvním tahu soupeře, okno se zbylými tahy, Ještě ne, řádek Co teď a odpočet; 360×640, tmavý režim', async () => {
+        const db = running();
+        db.rounds = true;
+        const g = db.games[0];
+        Object.assign(g, { period: 'min5', minutes: 20, hours: 0, ends_at: '2026-11-11T10:20:00Z' });
+        g.round = { period: 0, started_at: NOW, ends_at: '2026-11-11T10:03:00Z', done: false, ready: [], next_at: null, can_ready: true, last: false, auto: true };
+        const { context, tab, log } = await start(db);
+        const nowLine = async () => (await tab.textContent('[data-cq-now]')).replace(/\s+/g, ' ').trim();
+        await tab.waitForFunction(() => /Tahy 5\/5/.test(document.getElementById('conquest-card').textContent), null, { timeout: 15000 });
+        await tab.click('#conquest-wait [data-action="conquest-play"]');
+        await tab.waitForSelector('#conquest-game [data-cq-map] svg');
+        assert.equal(await tab.locator('[data-cq="round-open"]').count(), 0, 'na začátku kola štítek není');
+        // Soupeř dohrál: štítek ano, okno samo ne
+        g.round.ready = ['u-2'];
+        await tab.waitForSelector('[data-cq-chips] [data-cq="round-open"]', { timeout: 10000 });
+        assert.match(await tab.textContent('[data-cq="round-open"]'), /Další kolo\?\s*1\/2/);
+        assert.ok(await tab.locator('[data-cq-round]').evaluate(el => el.classList.contains('hidden')));
+        assert.match(await nowLine(), /^Klepni na sousední území a zaútoč/);
+        await tab.click('[data-cq="round-open"]');
+        await tab.waitForSelector('[data-cq-round] [data-cq="round-ready"]');
+        assert.match((await tab.textContent('[data-cq-round]')).replace(/\s+/g, ' '), /Další kolo\? Zbývá ti 5 tahů\. Když už hrát nechceš, klepni na „Chci další kolo“\. Nevyužité tahy propadnou\.[\s\S]*Nejpozději začne za 3:00/);
+        assert.deepEqual(await fits(tab), { vertical: 0, page: 0, content: 0 });
+        const inside = () => tab.evaluate(() => { const card = document.querySelector('.cq-round-card').getBoundingClientRect(); return card.left >= 0 && card.top >= 0 && card.right <= innerWidth && card.bottom <= innerHeight; });
+        assert.ok(await inside());
+        await tab.waitForTimeout(400);
+        await shot(tab, 'dalsi-kolo-samo-360');
+        // Soupeř si vzal klepnutí zpět: klepnu já, čekám a zbylé tahy smím dál hrát
+        g.round.ready = [];
+        await tab.waitForSelector('[data-cq-round-player="u-2"] .cq-tick-off', { timeout: 10000 });
+        await tab.click('[data-cq="round-ready"]');
+        await tab.waitForFunction(() => /^Čekáš na další kolo\. Zbylé tahy můžeš ještě zahrát\./.test(document.querySelector('[data-cq-now]').textContent.trim()), null, { timeout: 10000 });
+        assert.ok(await tab.locator('[data-cq-round]').evaluate(el => el.classList.contains('hidden')), 'okno se zavřelo, mapa je volná');
+        g.round.can_ready = false;
+        await tab.click('[data-cq-chips] [data-cq="round-open"]');
+        await tab.waitForSelector('[data-cq="round-unready"]');
+        assert.match((await tab.textContent('[data-cq-round]')).replace(/\s+/g, ' '), /Do té doby můžeš ještě hrát: zbývá ti 5 tahů\./);
+        await tab.click('[data-cq="round-unready"]');
+        await tab.waitForFunction(() => /^Klepni na sousední území/.test(document.querySelector('[data-cq-now]').textContent.trim()), null, { timeout: 10000 });
+        // Všichni dohráli: odpočet 5 s začne bez klepnutí
+        await tab.evaluate(() => document.documentElement.classList.add('dark'));
+        Object.assign(g.round, { ready: ['u-1', 'u-2'], done: true, can_ready: false, next_at: '2026-11-11T10:00:05Z' });
+        await tab.waitForSelector('[data-cq-round] [data-cq-count]', { timeout: 10000 });
+        assert.equal(await tab.textContent('[data-cq-count]'), '5');
+        assert.ok(await inside());
+        await tab.waitForTimeout(400);
+        await shot(tab, 'dalsi-kolo-samo-odpocet-360');
         assert.deepEqual(log.errors, []);
         assert.deepEqual(log.csp, []);
         await context.close();

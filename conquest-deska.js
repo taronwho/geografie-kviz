@@ -88,9 +88,14 @@
             if (view.finished) return { id: 'konec', icon: 'trophy', text: 'Hra skončila. Podívej se, kolik má kdo bodů.' };
             if (!view.me || !view.budget) return null;
             if (outOfGame(view)) return { id: 'mimo', icon: 'eye', text: 'Nezbylo ti žádné území. Hru teď sleduješ.' };
+            // Rychlá hra (schéma 128): další kolo začne samo; kdo se zbylých tahů vzdal, jen čeká
+            const round = view.state.round;
+            const auto = Boolean(round && round.auto && !round.last);
+            if (auto && round.next_at) return { id: 'cekej', icon: 'hourglass', text: 'Všichni dohráli. Za chvíli začne další kolo.' };
+            if (auto && view.budget.left > 0 && (round.ready || []).includes(view.me.id)) return { id: 'cekej', icon: 'hourglass', text: 'Čekáš na další kolo. Zbylé tahy můžeš ještě zahrát.' };
             if (view.budget.left > 0) return { id: 'hraj', icon: 'swords', text: 'Klepni na sousední území a zaútoč, nebo opevni svoje.' };
             const info = roundsInfo(view.state);
-            return { id: 'cekej', icon: 'hourglass', text: info && info.last ? 'Tahy máš dohrané. Hra skončí, až dohrají i ostatní.' : 'Tahy máš dohrané. Další dostaneš v novém kole.' };
+            return { id: 'cekej', icon: 'hourglass', text: auto ? 'Tahy máš dohrané. Další kolo začne samo, až dohrají i ostatní.' : info && info.last ? 'Tahy máš dohrané. Hra skončí, až dohrají i ostatní.' : 'Tahy máš dohrané. Další dostaneš v novém kole.' };
         };
         const nowHtml = (view) => {
             const state = nowState(view);

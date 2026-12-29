@@ -912,7 +912,9 @@
                     // Bitvy, o kterých hráč už ví (při otevření hry ty, co už běží), a výsledky, které už viděl
                     seenSieges: new Set((state.sieges || []).map(siege => siege.id)), seenResults: new Set(),
                     // Kola, jejichž okno Další kolo hráč zavřel (dá se otevřít štítkem na mapě)
-                    roundHidden: new Set() };
+                    roundHidden: new Set(),
+                    // Kolo rychlé hry, jehož okno Další kolo hráč otevřel štítkem (samo se v ní neotevírá, schéma 128)
+                    roundOpen: null };
                 renderGame();
                 if (penaltyNews(state)) deps.showToast(C.PENALTY_TEXT);
                 // Témata a zásoby otázek pro mapu se připraví hned, po kouscích, ať se mapa nezasekne (první otázka pak na nic nečeká)
@@ -2156,7 +2158,7 @@
             if (!holder || !game) return;
             const round = game.state.round;
             const html = game.move ? '' : C.siegeChipsHtml(game.view, { offset: game.offset, now: Date.now() })
-                + (round && game.roundHidden.has(round.period) ? C.roundChipHtml(game.view, round) : '') + C.extraChipHtml(game.view)
+                + (round && (round.auto || game.roundHidden.has(round.period)) ? C.roundChipHtml(game.view, round) : '') + C.extraChipHtml(game.view)
                 + (game.revive ? '' : C.reviveChipHtml(game.view));
             if (holder.dataset.html === html) return;
             holder.dataset.html = html;
@@ -2204,7 +2206,7 @@
             if (C.fastPeriod(game.state.period) && now - (game.clockAt || 0) >= 1000) { game.clockAt = now; updateClock(); }
         };
 
-        // --- Další kolo (blok 26): okno, když všichni odehráli tahy (fajfky u hráčů), Chci další kolo a odpočet 10 s ---
+        // --- Další kolo (blok 26): okno, když všichni odehráli tahy (fajfky u hráčů), Chci další kolo a odpočet 5 s ---
         const roundsOn = () => Boolean(game && game.state.round && Social.conquestRoundReady && !(Social.conquestRoundsMissing && Social.conquestRoundsMissing()));
         const paintRound = () => {
             const holder = app.querySelector('[data-cq-round]');
@@ -2212,8 +2214,10 @@
             const round = roundsOn() ? game.state.round : null;
             const counting = Boolean(round && C.localTime(round.next_at, game.offset) !== null);
             // V posledním kole další kolo nejde (hra skončí podle času)
-            const show = Boolean(round && round.done && !round.last && !game.view.finished && (counting || (!game.roundHidden.has(round.period) && !game.move)));
-            const key = show ? JSON.stringify([round.period, round.ready, round.next_at]) : '';
+            // Odpočet v rychlé hře začne sám, takže počká, až hráč zavře výsledek svého tahu (nové kolo na to nečeká)
+            const show = Boolean(round && !round.last && !game.view.finished && !(game.move && (round.auto || !counting))
+                && (counting || (round.auto ? game.roundOpen === round.period && C.roundAutoOpen(game.view, round) : round.done && !game.roundHidden.has(round.period))));
+            const key = show ? JSON.stringify([round.period, round.ready, round.next_at, round.auto && game.view.budget ? game.view.budget.left : null]) : '';
             if (holder.dataset.key === key) return;
             const mode = show ? `${round.period}:${counting}` : '';
             const again = holder.dataset.mode === mode;
@@ -2252,8 +2256,11 @@
                 const round = await Social.conquestRoundReady(id, ready);
                 if (!game || game.id !== id || !round) return;
                 game.state = { ...game.state, round };
+                game.view = viewFor(game.state, game.data);
+                if (round.auto) game.roundOpen = null;
                 paintRound();
                 paintChips();
+                paintNow();
             } catch (error) { deps.showToast(errorText(error, 'Nepodařilo se. Zkus to znovu.')); }
         };
         // Puls hry: nové bitvy (upozornění, štítky, značky na mapě), kdo se přidal k mé bitvě, výsledky mých bitev a změny hry (version)
@@ -2587,8 +2594,8 @@
             else if (name === 'battle-hide') hideBattle();
             else if (name === 'round-ready') roundReady(true);
             else if (name === 'round-unready') roundReady(false);
-            else if (name === 'round-close' && game && game.state.round) { game.roundHidden.add(game.state.round.period); paintRound(); paintChips(); }
-            else if (name === 'round-open' && game && game.state.round) { game.roundHidden.delete(game.state.round.period); paintRound(); paintChips(); }
+            else if (name === 'round-close' && game && game.state.round) { game.roundHidden.add(game.state.round.period); game.roundOpen = null; paintRound(); paintChips(); }
+            else if (name === 'round-open' && game && game.state.round) { game.roundHidden.delete(game.state.round.period); game.roundOpen = game.state.round.period; paintRound(); paintChips(); }
             else if (name === 'replay') replay();
             else if (name === 'dev-bot') devAddBots(1);
             else if (name === 'dev-bots-full') { const found = findGame(ui.gameId); if (found) devAddBots(found.max_players - found.players.length); }
@@ -2656,7 +2663,7 @@
             // Okno Další kolo jde zavřít (během odpočtu ne)
             const roundBox = app.querySelector('[data-cq-round]');
             if (game && game.state.round && roundBox && !roundBox.classList.contains('hidden')) {
-                if (!game.state.round.next_at) { game.roundHidden.add(game.state.round.period); paintRound(); paintChips(); }
+                if (!game.state.round.next_at) { game.roundHidden.add(game.state.round.period); game.roundOpen = null; paintRound(); paintChips(); }
                 return true;
             }
             if (game && game.move && game.move.battle) {
