@@ -1295,6 +1295,8 @@ body:has(#conquest-game) #app-header, body:has([data-cq-lobby-detail]) #app-head
 .cq-form { background-color: #fbf3e0; background-image: linear-gradient(rgb(255 252 244 / 0.45), rgb(255 252 244 / 0.45)), url(icons/textury/textura-pergamen-svetly.webp); background-size: auto, 320px; box-shadow: inset 0 0 0 1px rgb(164 123 69 / 0.55), inset 0 0 0 3px rgb(255 250 238 / 0.55), 0 3px 10px -5px rgb(60 40 20 / 0.45); }
 .cq-form-label { font-family: Georgia, 'Times New Roman', serif; font-variant: small-caps; font-weight: 700; font-size: 12.5px; line-height: 1; letter-spacing: 0.08em; color: #7a4a1e; }
 .cq-form-link { font-family: system-ui, sans-serif; font-variant: normal; font-size: 11.5px; font-weight: 900; color: #8f1d2c; min-height: 1.25rem; }
+/* Mezi nízkým displejem (short) a 800 px: o kousek menší mezery, ať se vejde i řádek o odměně */
+@media (max-height: 800px) { form.cq-form { gap: 0.25rem; } }
 .cq-form-rule { height: 1px; background: linear-gradient(90deg, transparent, rgb(164 123 69 / 0.55), transparent); }
 .cq-opt, .cq-opt-box { background: rgb(255 252 244 / 0.78); box-shadow: inset 0 0 0 1px rgb(164 123 69 / 0.45), 0 1px 0 rgb(164 123 69 / 0.35); color: #4a2c12; }
 .cq-opt { transition: transform 80ms ease; }
