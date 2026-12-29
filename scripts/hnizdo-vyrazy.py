@@ -638,7 +638,7 @@ for _n, _base, _eyes in (
     ('origami-5', {**_ORIGAMI, 'w': 4.9, 'grow': 4}, [{'poly': [(719, 429.4), (713, 430.8), (706, 435), (699.2, 442), (695.4, 449), (693.2, 456), (693, 463), (693.6, 470), (696.2, 477), (699.2, 484), (706, 490.2), (713, 492.4), (720, 493), (727, 491.2), (734, 486.2), (740.2, 480), (744.2, 473), (746.8, 466), (747.8, 459), (746.6, 452), (744.2, 445), (739.8, 438), (733, 432.8), (726, 430.2)], 'c': (720.5, 461.1), 'r': (28, 32.4)}]),
 ):
     EYES[f'hnizdo-{_n}'] = {'make': VSE, 'base': _base, 'eyes': _eyes}
-EYES['hnizdo-origami-5']['vzory'] = {'cijogami': {'base': {**_ORIGAMI, 'w': 5.2, 'line': (34, 4, 10), 'vicko': ((206, 52, 64), 0.35)}}}
+EYES['hnizdo-origami-5']['vzory'] = {'cijogami': {'base': {**_ORIGAMI, 'w': 5.2, 'grow': 9, 'line': (34, 4, 10), 'vicko': ((206, 52, 64), 0.35)}}}
 EYES['hnizdo-ohnivak-5']['vzory'] = {'chochloma': {'base': {**_OHNIVAK, 'w': 4.6, 'line': (60, 12, 12)}}}
 # Vzory: drahokamový archaeopteryx má zlatou tvář se zrnitou kůží (kresba peří by na víčku nechala rezavé pruhy), víčko mozaikového triceratopse
 # naopak dostane kamínky z tváře pod okem
