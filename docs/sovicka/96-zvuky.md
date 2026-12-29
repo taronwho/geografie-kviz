@@ -4,7 +4,8 @@ Přání uživatele 22. 12. 2026: zvukové efekty z ElevenLabs do hry, až se ob
 
 ### Cena
 
-- Odhad přímo z ElevenLabs (`estimate_only`, model `eleven_text_to_sound_v3`): **5,5 kreditu za sekundu zvuku** (1 s = 5,5, 20 s smyčka = 110).
+- Odhad přímo z ElevenLabs (`estimate_only`, model `eleven_text_to_sound_v3`): 5,5 kreditu za sekundu zvuku (1 s = 5,5, 20 s smyčka = 110).
+  **Skutečná cena je asi 1,7 kreditu za sekundu** (změřeno 28. a 29. 12. 2026 na 185 zvucích), tabulka níž je proto zhruba trojnásobek.
   V ceně je 50% sleva pro připojení přes MCP. Bez slevy by bylo vše dvojnásobek.
 - Kredity se obnoví 28. 12. 2026 v 18:09 pražského času. Před dávkou zkontrolovat zůstatek (`account_get_usage`) a cenu (`estimate_only`).
 - Od každého zvuku se počítá se dvěma pokusy, vybere se lepší.
@@ -109,76 +110,122 @@ Přání uživatele 22. 12. 2026: zvukové efekty z ElevenLabs do hry, až se ob
 
 ### Hlasy tvorů
 
-| soubor | co zní | délka (s) | podob | prompt |
-|---|---|---|---|---|
-| `hlas-sycek` | hlas druhu | 1,5 | 1 | Little owl call, short sharp repeated kiew |
-| `hlas-pustik` | hlas druhu | 1,5 | 1 | Tawny owl hooting, long wavering hoo |
-| `hlas-palena` | hlas druhu | 1,5 | 1 | Barn owl soft raspy screech, gentle |
-| `hlas-kalous` | hlas druhu | 1,5 | 1 | Long-eared owl low single hoot |
-| `hlas-pustovka` | hlas druhu | 1,5 | 1 | Short-eared owl soft barking call |
-| `hlas-vyrecek` | hlas druhu | 1,5 | 1 | Scops owl, single clear whistled note |
-| `hlas-kulisek` | hlas druhu | 1,5 | 1 | Pygmy owl, thin high whistle repeated twice |
-| `hlas-rousny` | hlas druhu | 1,5 | 1 | Boreal owl, quick soft series of hoots |
-| `hlas-belavy` | hlas druhu | 1,5 | 1 | Ural owl, deep three-part hoot |
-| `hlas-krahujova` | hlas druhu | 1,5 | 1 | Hawk owl fast bubbling trill |
-| `hlas-snezna` | hlas druhu | 1,5 | 1 | Snowy owl deep hoarse hoot |
-| `hlas-bradaty` | hlas druhu | 1,5 | 1 | Great grey owl, very deep slow soft hoots |
-| `hlas-vyr` | hlas druhu | 1,5 | 1 | Eagle owl, powerful deep oo-hu |
-| `hlas-blakiston` | hlas druhu | 1,5 | 1 | Blakiston fish owl, very deep short double hoot |
-| `hlas-trpaslici` | hlas druhu | 1,5 | 1 | Tiny elf owl, high chattering yip |
-| `hlas-sykora` | hlas druhu | 1,5 | 1 | Great tit, bright two-note song |
-| `hlas-kos` | hlas druhu | 1,5 | 1 | Blackbird, melodic flute-like phrase |
-| `hlas-vrabec` | hlas druhu | 1,5 | 1 | House sparrow, cheerful chirps |
-| `hlas-cap` | hlas druhu | 1,5 | 1 | White stork bill clattering |
-| `hlas-vlastovka` | hlas druhu | 1,5 | 1 | Barn swallow, quick twittering |
-| `hlas-kachna` | hlas druhu | 1,5 | 1 | Mallard duck, two friendly quacks |
-| `hlas-lednacek` | hlas druhu | 1,5 | 1 | Kingfisher, sharp high whistle |
-| `hlas-tukan` | hlas druhu | 1,5 | 1 | Toucan, croaking call |
-| `hlas-plamenak` | hlas druhu | 1,5 | 1 | Flamingo, soft goose-like honk |
-| `hlas-papuchalk` | hlas druhu | 1,5 | 1 | Puffin, low funny growl |
-| `hlas-kivi` | hlas druhu | 1,5 | 1 | Kiwi bird, rising shrill whistle |
-| `hlas-pav` | hlas druhu | 1,5 | 1 | Peacock, loud meow-like call |
-| `hlas-kolibrik` | hlas druhu | 1,5 | 1 | Hummingbird wing hum with tiny chirp |
-| `hlas-husa` | hlas druhu | 1,5 | 1 | Goose, two honks |
-| `hlas-labut` | hlas druhu | 1,5 | 1 | Mute swan, soft snorting hiss |
-| `hlas-pelikan` | hlas druhu | 1,5 | 1 | Pelican, low grunt and beak clap |
-| `hlas-kakadu` | hlas druhu | 1,5 | 1 | Cockatoo, short happy screech |
-| `hlas-ara` | hlas druhu | 1,5 | 1 | Macaw, raspy friendly squawk |
-| `hlas-tucnak` | hlas druhu | 1,5 | 1 | Penguin, funny braying call |
-| `hlas-albatros` | hlas druhu | 1,5 | 1 | Albatross, bill clapping and whinny |
-| `hlas-slepice` | hlas druhu | 1,5 | 1 | Hen, content clucking |
-| `hlas-pstros` | hlas druhu | 1,5 | 1 | Ostrich, deep booming hum |
-| `hlas-hyl` | hlas druhu | 1,5 | 1 | Bullfinch, soft low whistle |
-| `hlas-chameleon` | hlas druhu | 1,5 | 1 | Chameleon, faint soft hiss |
-| `hlas-jesterka` | hlas druhu | 1,5 | 1 | Small lizard, tiny rustle and faint squeak |
-| `hlas-uzovka` | hlas druhu | 1,5 | 1 | Snake, soft long hiss |
-| `hlas-varan` | hlas druhu | 1,5 | 1 | Monitor lizard, low throaty hiss |
-| `hlas-zelvicka` | hlas druhu | 1,5 | 1 | Small tortoise, slow puff of breath and shell scrape |
-| `hlas-raptor` | hlas druhu | 1,5 | 1 | Small cute dinosaur, curious chirping growl |
-| `hlas-pterodaktyl` | hlas druhu | 1,5 | 1 | Small pterosaur, high playful screech |
-| `hlas-axolotl` | hlas druhu | 1,5 | 1 | Axolotl, tiny cute water bubbles |
-| `hlas-beruska` | hlas druhu | 1,5 | 1 | Ladybug wings, tiny short buzz |
-| `hlas-vazka` | hlas druhu | 1,5 | 1 | Dragonfly wings, fast dry flutter |
-| `hlas-svetluska` | hlas druhu | 1,5 | 1 | Firefly, tiny magical twinkle and soft buzz |
-| `hlas-tarantule` | hlas druhu | 1,5 | 1 | Tarantula, light tapping of many small legs |
-| `hlas-rohac` | hlas druhu | 1,5 | 1 | Stag beetle, deep buzzing flight and landing click |
-| `hlas-snek` | hlas druhu | 1,5 | 1 | Snail, tiny wet slide and small pop |
-| `hlas-rumenice` | hlas druhu | 1,5 | 1 | Tiny bug, light quick ticking steps |
-| `hlas-tesarik` | hlas druhu | 1,5 | 1 | Longhorn beetle, squeaky chirping rub |
-| `hlas-golias` | hlas druhu | 1,5 | 1 | Goliath beetle, heavy low buzz |
-| `hlas-dracek` | hlas druhu | 1,5 | 1 | Baby dragon, cute small roar with a puff of flame |
-| `hlas-fenix` | hlas druhu | 1,5 | 1 | Phoenix, beautiful bright bird call with soft fire crackle |
-| `hlas-robot` | hlas druhu | 1,5 | 1 | Small robot owl, friendly beeps and a tiny servo whir |
-| `hlas-noh` | hlas druhu | 1,5 | 1 | Giant mythical bird, deep echoing eagle cry |
-| `hlas-hipogryf` | hlas druhu | 1,5 | 1 | Hippogriff, eagle cry blending into a horse snort |
-| `hlas-krtnik` | hlas druhu | 1,5 | 1 | Mole creature, digging in soil and a small snuffle |
-| `hlas-naga` | hlas druhu | 1,5 | 1 | Mythical serpent, deep melodic hiss |
-| `hlas-salamandra` | hlas druhu | 1,5 | 1 | Fire salamander, soft crackling embers and small chirp |
-| `hlas-kokatrice` | hlas druhu | 1,5 | 1 | Rooster-dragon, rough crowing with a hiss |
-| `hlas-wyverna` | hlas druhu | 1,5 | 1 | Young wyvern, growl with leathery wing flap |
-| `hlas-amfisbaena` | hlas druhu | 1,5 | 1 | Two-headed serpent, two soft hisses, one after another |
-| `hlas-ptakopysk` | hlas druhu | 1,5 | 1 | Platypus, soft low growl and water splash |
-| `hlas-jezura` | hlas druhu | 1,5 | 1 | Echidna, quiet snuffling and sniffing |
+Od 29. 12. 2026 má vlastní hlas každý ze 111 druhů (přání uživatele), délka 2,2 s, jeden pokus. Ke všem kromě hlasů velkých a bájných tvorů
+patří na konec promptu „, close-mic“.
+
+| soubor | tvor | prompt |
+|---|---|---|
+| `hlas-sycek` | Sýček obecný | Little owl, two short sharp rising kiew notes |
+| `hlas-pustik` | Puštík obecný | Tawny owl hooting, one long wavering hoo |
+| `hlas-palena` | Sova pálená | Barn owl, one soft raspy shriek, gentle and not scary |
+| `hlas-kalous` | Kalous ušatý | Long-eared owl, one low soft hoo |
+| `hlas-pustovka` | Kalous pustovka | Short-eared owl, short raspy barking call |
+| `hlas-vyrecek` | Výreček malý | European scops owl, one clear short whistled note |
+| `hlas-kulisek` | Kulíšek nejmenší | Eurasian pygmy owl, thin high whistle repeated twice |
+| `hlas-kralici` | Sýček králičí | Burrowing owl, soft two-note coo-cooo |
+| `hlas-virginsky` | Výr virginský | Great horned owl, deep rhythmic hoo, hoo-hoo |
+| `hlas-brylaty` | Puštík brýlatý | Spectacled owl, fast low hollow knocking pulses |
+| `hlas-americky` | Výreček americký | Eastern screech owl, soft descending whinny trill |
+| `hlas-sykora` | Sýkora koňadra | Great tit, bright two-note song repeated twice |
+| `hlas-kos` | Kos černý | Common blackbird, short melodic flute-like phrase |
+| `hlas-vrabec` | Vrabec domácí | House sparrow, three cheerful chirps |
+| `hlas-cap` | Čáp bílý | White stork bill clattering, fast wooden rattle |
+| `hlas-vlastovka` | Vlaštovka obecná | Barn swallow, quick twittering ending with a tiny rattle |
+| `hlas-kachna` | Kachna divoká | Mallard duck, three friendly quacks |
+| `hlas-cervenka` | Červenka obecná | European robin, delicate silvery trickling song |
+| `hlas-stehlik` | Stehlík obecný | European goldfinch, light tinkling liquid twitter |
+| `hlas-sojka` | Sojka obecná | Eurasian jay, short harsh raspy screech |
+| `hlas-straka` | Straka obecná | Eurasian magpie, fast chattering rattle |
+| `hlas-strakapoud` | Strakapoud velký | Great spotted woodpecker, fast short drum roll on a hollow tree |
+| `hlas-holub` | Holub hřivnáč | Wood pigeon, soft deep cooing, three notes |
+| `hlas-brhlik` | Brhlík lesní | Eurasian nuthatch, loud clear fluty whistles in quick series |
+| `hlas-postolka` | Poštolka obecná | Common kestrel, high fast kee-kee-kee |
+| `hlas-havran` | Havran polní | Rook, one hoarse flat caw |
+| `hlas-rousny` | Sýc rousný | Boreal owl, quick soft series of low hoots |
+| `hlas-belavy` | Puštík bělavý | Ural owl, deep barking three-part hoot |
+| `hlas-krahujova` | Sovice krahujová | Northern hawk-owl, fast bubbling trill |
+| `hlas-snezna` | Sovice sněžná | Snowy owl, two deep hoarse hoots |
+| `hlas-bradaty` | Puštík bradatý | Great grey owl, very deep soft pulsing hoots |
+| `hlas-vyr` | Výr velký | Eurasian eagle-owl, powerful deep oo-hu |
+| `hlas-blakiston` | Výr Blakistonův | Blakiston's fish owl, very deep booming double hoot |
+| `hlas-trpaslici` | Kulíšek trpasličí | Elf owl, high chattering yips like a tiny puppy |
+| `hlas-lednacek` | Ledňáček říční | Common kingfisher, sharp thin high whistle |
+| `hlas-tukan` | Tukan obrovský | Toco toucan, deep hoarse croak repeated twice |
+| `hlas-plamenak` | Plameňák růžový | Flamingo, nasal goose-like honk |
+| `hlas-papuchalk` | Papuchalk severní | Atlantic puffin, low funny moaning growl |
+| `hlas-kivi` | Kivi jižní | Kiwi bird, shrill rising whistle repeated twice |
+| `hlas-pav` | Páv korunkatý | Peacock, loud meow-like cry |
+| `hlas-kolibrik` | Kolibřík rubínový | Hummingbird, wing hum with tiny squeaky chirps |
+| `hlas-husa` | Husa velká | Greylag goose, two nasal honks |
+| `hlas-labut` | Labuť velká | Mute swan, soft snorting grunt and hiss |
+| `hlas-pelikan` | Pelikán bílý | Pelican, low grunt with a beak clap |
+| `hlas-kakadu` | Kakadu žlutočečelatý | Cockatoo, short happy screech |
+| `hlas-ara` | Ara ararauna | Macaw parrot, raspy friendly squawk |
+| `hlas-krkavec` | Krkavec velký | Common raven, deep resonant croak repeated twice |
+| `hlas-alkoun` | Alkoun úzkozobý | Common guillemot seabird, guttural rolling growl |
+| `hlas-drozd` | Drozd stěhovavý | American robin, cheerful liquid carolling phrase |
+| `hlas-cetie` | Cetie jižní | Cetti's warbler, sudden loud explosive song burst |
+| `hlas-emu` | Emu hnědý | Emu, deep hollow drumming boom |
+| `hlas-tinama` | Tinama větší | Great tinamou, haunting tremulous pure whistle |
+| `hlas-sokol` | Sokol stěhovavý | Peregrine falcon, harsh quick kak-kak-kak |
+| `hlas-kulik` | Kulík zlatý | European golden plover, one plaintive clear whistle |
+| `hlas-vlhovec` | Vlhovec červenokřídlý | Red-winged blackbird, gurgling conk-la-ree with a buzzy trill |
+| `hlas-chameleon` | Chameleon pardálí | Chameleon, faint soft hiss |
+| `hlas-jesterka` | Ještěrka obecná | Small lizard, tiny quick rustle and a faint squeak |
+| `hlas-uzovka` | Užovka stromová | Small snake, soft long hiss |
+| `hlas-varan` | Varan krajkový | Monitor lizard, low throaty hiss |
+| `hlas-kareta` | Kareta obrovská | Sea turtle surfacing, one deep breath out and a gentle splash |
+| `hlas-beruska` | Slunéčko sedmitečné | Ladybug, tiny short wing buzz |
+| `hlas-vazka` | Šídlo královské | Dragonfly, fast dry wing flutter passing close |
+| `hlas-svetluska` | Světluška větší | Firefly, tiny magical twinkle with a soft buzz |
+| `hlas-tarantule` | Sklípkan barevný | Tarantula, light quick tapping of many small legs |
+| `hlas-rohac` | Roháč obecný | Stag beetle, deep buzzing flight ending with a landing click |
+| `hlas-snek` | Hlemýžď zahradní | Snail, tiny wet slide and a small cute pop |
+| `hlas-rumenice` | Ruměnice pospolná | Tiny bug, light quick ticking footsteps |
+| `hlas-tesarik` | Tesařík alpský | Longhorn beetle, squeaky chirping rub |
+| `hlas-golias` | Goliáš obrovský | Goliath beetle, heavy low wing buzz |
+| `hlas-chobotnice` | Chobotnice karibská | Octopus, soft underwater squish and a few bubbles |
+| `hlas-konik` | Mořský koník | Seahorse, tiny underwater clicks with small bubbles |
+| `hlas-mlok` | Mlok skvrnitý | Fire salamander, small wet high squeak |
+| `hlas-strasna` | Pralesnička strašná | Golden poison frog, long soft musical trill |
+| `hlas-dvoubarva` | Pralesnička dvoubarevná | Poison dart frog, short bright low trill |
+| `hlas-barvirska` | Pralesnička barvířská | Dyeing poison frog, quiet soft low buzzing call |
+| `hlas-trojbarva` | Pralesnička trojbarvá | Phantasmal poison frog, high canary-like trilling whistle |
+| `hlas-rohatka` | Rohatka Boieova | Horned frog, deep short nasal croak |
+| `hlas-koi` | Kapr koi | Koi carp, soft mouth pop at the water surface and a gentle splash |
+| `hlas-dracek` | Dráček | Baby dragon, cute small roar with a little puff of flame |
+| `hlas-fenix` | Fénix | Phoenix, bright beautiful bird cry with soft fire crackle |
+| `hlas-axolotl` | Axolotl mexický | Axolotl, tiny cute water bubbles and a small squeak |
+| `hlas-tucnak` | Tučňák císařský | Emperor penguin, rhythmic trumpeting call |
+| `hlas-robot` | Robot Šroubek | Small friendly robot owl, happy beeps and a tiny servo whir |
+| `hlas-raptor` | Velociraptor | Small cute raptor dinosaur, curious chirping growl |
+| `hlas-pterodaktyl` | Pterodaktyl | Young pterosaur, high playful screech |
+| `hlas-albatros` | Albatros stěhovavý | Wandering albatross, bill clapping and a braying whinny |
+| `hlas-slepice` | Slepice domácí | Hen, content clucking ending with a surprised cackle |
+| `hlas-pstros` | Pštros dvouprstý | Ostrich, deep booming three-part hum |
+| `hlas-ptakopysk` | Ptakopysk podivný | Platypus, soft low growl and a small water splash |
+| `hlas-hyl` | Hýl obecný | Bullfinch, soft low melancholic whistle repeated twice |
+| `hlas-zelvicka` | Želvička pro štěstí | Small tortoise, slow puff of breath and a shell scrape |
+| `hlas-noh` | Pták Noh | Giant mythical bird, deep echoing eagle cry |
+| `hlas-hipogryf` | Hipogryf | Hippogriff, eagle cry blending into a horse snort |
+| `hlas-krtnik` | Krtník | Mole creature digging in soil with a small cute snuffle |
+| `hlas-naga` | Nága | Mythical serpent, deep melodic hiss |
+| `hlas-salamandra` | Ohnivá salamandra | Magical fire salamander, crackling embers and a small chirp |
+| `hlas-kokatrice` | Kokatrice | Rooster dragon, rough crowing ending with a hiss |
+| `hlas-wyverna` | Wyverna | Young wyvern, growl with one leathery wing flap |
+| `hlas-amfisbaena` | Amfisbaena | Two-headed serpent, two soft hisses, one after another |
+| `hlas-garuda` | Pták z rodu Garudů | Divine golden eagle, majestic cry with a warm bell shimmer |
+| `hlas-aruna` | Aruna, pták úsvitu | Mythical bird of dawn, gentle warm call with a rising glow shimmer |
+| `hlas-cikavac` | Cikavac | Small magical long-beaked bird, curious beak clacks and a friendly chirrup |
+| `hlas-lochneska` | Lochneská příšera | Gentle lake monster, deep soft moan under water with bubbles |
+| `hlas-jednorozec` | Jednorožec | Unicorn, soft gentle whinny with a crystal sparkle |
+| `hlas-jezura` | Ježura australská | Echidna, quiet snuffling and sniffing |
+| `hlas-yatagarasu` | Yatagarasu | Mythical sun crow, three deep caws with a golden shimmer |
+| `hlas-triceratops` | Triceratops | Young triceratops, deep friendly bellow and a snort |
+| `hlas-stegosaurus` | Stegosaurus | Stegosaurus, gentle low rumbling grunt |
+| `hlas-brachiosaurus` | Brachiosaurus | Huge gentle long-necked dinosaur, long low musical moan |
+| `hlas-archaeopteryx` | Archaeopteryx | Small feathered dinosaur bird, raspy croaking chirp |
+| `hlas-krevetka` | Krevetka sladkovodní | Freshwater shrimp, tiny fast underwater clicks |
 
 ### Dárky, karty a Burza
 
@@ -241,3 +288,14 @@ Přání uživatele 22. 12. 2026: zvukové efekty z ElevenLabs do hry, až se ob
   `duel-legenda` navíc k dopadu legendárního tvora, `duel-utok` výpad, `duel-zasah` ztráta výdrže, `duel-porazeny` odchod poraženého
   tvora, `duel-vyhra` okno výhry. Odpovědi, vejce, Lest a tikání mají dál tóny ze `sound.js`.
 - Další zvuk = řádek ve `FILES`, soubor ve složce `zvuky/` a volání na místě, kde má zaznít. Hlídá `tests/zvuky.test.js`.
+
+### 96.3 Zvuky Hnízda a hlasy tvorů k výběru (29. 12. 2026)
+
+- Flow „Game sounds: nest and creature voices“: 27 zvuků péče, vajec, dárků, karet a Burzy po dvou verzích (54 souborů, délky 1,4, 2,4 a 4 s,
+  do promptů přidané „close-mic“ nebo „fading away“) a 111 hlasů po jedné verzi. Celkem 165 zvuků za **632 kreditů**.
+- **Hromadné generování:** textový seznam (uzel se seznamem) připojený k uzlu zvuku režimem `each` udělá z každého řádku jeden zvuk.
+  Seznam smí mít nejvýš asi 20 řádků, delší (55) fronta odmítne chybou 429. Počet pokusů se u seznamu nebere v úvahu, druhá verze = pustit uzel znovu.
+- Úprava stejně jako u duelu (`scripts/zvuky-uprav.py`, hlasitost −17 dB), dozvuk podle konce: dozněný zvuk 0,05 s, polotichý konec 0,25 s, šum do konce 0,5 s.
+- Uživatel vybírá na soukromé stránce „Zvuky Hnízda“. U zvuků volí A, B nebo ani jednu, u hlasů označí jen ty, které nesedí. Ty se vygenerují znovu.
+- Do hry přijdou až po výběru: nové skupiny `hnizdo-`, `vejce-`, `hlas-`, `darek-` ve `zvuky.js`, hlasy se stahují jen pro tvory, které hráč má
+  nebo potká. Hlasy jsou vytvořené umělou inteligencí, hra je proto nesmí vydávat za skutečné nahrávky zvířat.

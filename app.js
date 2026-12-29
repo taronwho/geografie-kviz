@@ -11648,32 +11648,49 @@
                 <ul class="flex flex-col gap-1.5">${goals.map(badgeRow).join('')}</ul>
             </section>` : ''}`;
     };
-    // Okno Mistrovství témat: mřížka všech témat s hvězdami za poznané položky, klepnutím podrobnosti tématu
+    // Hvězdy mistrovství (.mis-hvezda v src/input.css): získané zlaté s tmavým obrysem, chybějící jen vytlačený otisk
+    const masteryStarsHtml = (stars) => MASTERY_STEPS.map((_, index) => `<i data-lucide="star" class="mis-hvezda${index < stars ? ' mis-hvezda-ma' : ''}"></i>`).join('');
+    // Podíl cesty od poslední získané hvězdy k další (0–1), u plného mistrovství 1
+    const masteryRatio = (known) => {
+        const goal = nextMastery(known);
+        const before = MASTERY_STEPS[masteryStars(known) - 1] || 0;
+        return goal ? (known - before) / (goal - before) : 1;
+    };
+    // Okno Mistrovství témat: sametový pruh se součtem hvězd a mřížka témat (bez hvězd obrys, s hvězdami karta se zlatým lemem, plné
+    // mistrovství pergamen s pečetí jako získaný diplom), klepnutím podrobnosti tématu
     const openMasteryAll = () => {
         const learned = loadLearned();
+        let total = 0;
         const rows = TOPICS.map(topic => {
             const known = (learned[topic.id] || []).length;
             const stars = masteryStars(known);
             const goal = nextMastery(known);
+            total += stars;
             return `
                 <li>
-                    <button type="button" data-mastery="${topic.id}" class="flex min-h-[4.25rem] w-full flex-col items-center justify-center gap-0.5 rounded-2xl bg-white px-1 py-1.5 short:min-h-[3.6rem] short:py-1 shadow-sm ring-1 ring-slate-200/70 active:scale-95 dark:bg-slate-800 dark:ring-slate-700/70" title="${escapeHtml(`${topic.title}: ${known} poznaných${goal ? ` · další hvězda za ${goal}` : ' · plné mistrovství'}`)}" aria-label="${escapeHtml(topic.title)}: ${stars} z ${MASTERY_STEPS.length} hvězd, klepnutím se dozvíš víc">
-                        ${topicIcon(topic, 'h-8 w-8', `rounded-lg p-1 ${styleOf(topic).soft}`, 'h-5 w-5')}
-                        <span class="block max-w-full wrap-anywhere text-[10.5px] font-black leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(topic.shortTitle || topic.title)}</span>
-                        <span class="flex" aria-hidden="true">${MASTERY_STEPS.map((_, index) => `<i data-lucide="star" class="h-2.5 w-2.5 ${index < stars ? 'fill-gold-500 text-gold-500' : 'text-slate-300 dark:text-slate-600'}"></i>`).join('')}</span>
+                    <button type="button" data-mastery="${topic.id}" data-stars="${stars}" class="mis-tema ${goal ? (stars ? 'mis-cast' : 'mis-nic') : 'dip-mam mis-plne'}" title="${escapeHtml(`${topic.title}: ${known} poznaných${goal ? ` · další hvězda za ${goal}` : ' · plné mistrovství'}`)}" aria-label="${escapeHtml(topic.title)}: ${stars} z ${MASTERY_STEPS.length} hvězd, klepnutím se dozvíš víc">
+                        ${topicIcon(topic, 'mis-obraz', `mis-obraz rounded-lg p-1 ${styleOf(topic).soft}`, 'h-5 w-5')}
+                        <span class="block max-w-full wrap-anywhere text-[11px] font-black leading-none">${escapeHtml(topic.shortTitle || topic.title)}</span>
+                        <span class="mis-hvezdy" aria-hidden="true">${masteryStarsHtml(stars)}</span>
+                        ${goal ? `<span class="dip-pruh mis-cesta" aria-hidden="true"><span data-progress="${Math.round(masteryRatio(known) * 100)}"></span></span>` : '<img src="icons/postup/medaile-brand.webp" alt="" class="dip-pecet">'}
                     </button>
                 </li>`;
         }).join('');
         showDialog('Mistrovství témat', `
-            <div class="flex flex-col gap-2.5" data-mastery-dialog>
-                <p class="text-[12.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300">Za poznané položky tématu sbíráš hvězdy. Pět hvězd je plné mistrovství a přináší diplom.</p>
-                <ul class="grid grid-cols-3 gap-2 short:gap-1.5">${rows}${statsMasteryLink()}</ul>
+            <div class="flex flex-col gap-2.5 short:gap-1.5" data-mastery-dialog>
+                <section class="odz-sin mis-pruh flex items-center gap-3 text-left">
+                    ${uiArt('odznak-hvezdy', 'h-16 w-16 short:h-12 short:w-12')}
+                    <div class="min-w-0"><p class="text-2xl font-black leading-tight text-white short:text-xl short:leading-none" data-mastery-total>${total} z ${TOPICS.length * MASTERY_STEPS.length} hvězd</p>
+                    <p class="mt-0.5 text-[12.5px] font-semibold leading-snug text-cream">Hvězdy získáš za poznané položky, pět hvězd v tématu přináší diplom.</p></div>
+                </section>
+                <ul class="mis-mrizka grid grid-cols-3">${rows}${statsMasteryLink()}</ul>
                 ${dialogBackButton()}
             </div>`, { onClick: (event) => {
             if (event.target.closest('[data-open-stats]')) { openChild('Zpět na Mistrovství', openMasteryAll, () => openStats('temata')); return; }
             const mastery = event.target.closest('[data-mastery]');
             if (mastery) openChild('Zpět na Mistrovství', openMasteryAll, () => openMastery(mastery.dataset.mastery));
         } });
+        applyProgress(document.getElementById('dialog-overlay'));
     };
     // Klepnutí na záložce Postup: stejná okna jako dřív z okna Můj postup, jen bez návratu do rodičovského okna (zavřením jsme zpět na záložce)
     const postupClick = (event) => {
@@ -12019,6 +12036,7 @@
                 if (diploma) openChild('Zpět na Diplomy', openDiplomas, () => openDiploma(diploma.dataset.diploma));
             }
         });
+        applyProgress(document.getElementById('dialog-overlay'));
     };
 
     // --- Album sbírky (album.js): okno z Mého postupu (dlaždice Album v řádku Odměny) se sekcemi, podrobnostmi věci a Nasadit,
@@ -12314,7 +12332,6 @@
         const known = (loadLearned()[topic.id] || []).length;
         const stars = masteryStars(known);
         const goal = nextMastery(known);
-        const before = MASTERY_STEPS[stars - 1] || 0;
         const skill = BADGE_BY_ID[`zbehly-${topic.id}`];
         const accessory = Look ? Look.ACCESSORIES.find(item => item.badge === `zbehly-${topic.id}`) : null;
         const master = BADGE_BY_ID['mistr-oboru'];
@@ -12345,23 +12362,22 @@
                 <ul class="grid grid-cols-3 gap-1.5" aria-label="Sada doplňků tématu">${pieces.map(piece).join('')}</ul>
                 ${lookHtml}
             </div>` : '';
-        const star = (filled) => `<i data-lucide="star" class="h-4 w-4 ${filled ? 'fill-gold-500 text-gold-500' : 'text-slate-300 dark:text-slate-600'}"></i>`;
         const reward = (needed, html) => `<li class="flex items-start gap-2 text-[12px] leading-snug text-slate-700 dark:text-slate-200"><i data-lucide="${stars >= needed ? 'circle-check' : 'star'}" class="mt-0.5 h-4 w-4 shrink-0 ${stars >= needed ? 'text-emerald-600 dark:text-emerald-400' : 'text-gold-600 dark:text-gold-400'}"></i><span><b>${needed} ${needed < 5 ? 'hvězdičky' : 'hvězdiček'}:</b> ${html}</span></li>`;
         showDialog(`Mistrovství: ${topic.title}`, `
             <div class="flex flex-col gap-3 short:gap-2" data-mastery-info>
-                <div class="flex items-center gap-3">
-                    ${topicIcon(topic, 'h-12 w-12', `rounded-xl p-2 ${styleOf(topic).soft}`, 'h-8 w-8')}
+                <section class="odz-sin mis-pruh flex items-center gap-3 text-left">
+                    ${topicIcon(topic, 'h-14 w-14 short:h-12 short:w-12', `rounded-xl p-2 ${styleOf(topic).soft}`, 'h-8 w-8')}
                     <div class="min-w-0 flex-1">
-                        <span class="flex gap-0.5" role="img" aria-label="${stars} z ${MASTERY_STEPS.length} hvězdiček">${MASTERY_STEPS.map((_, index) => star(index < stars)).join('')}</span>
-                        <p class="text-sm font-black text-slate-800 dark:text-slate-100">Poznáno ${plural(known, 'položka', 'položky', 'položek')}</p>
-                        <p class="text-[12px] font-semibold text-slate-600 dark:text-slate-300">${goal ? `Do další hvězdičky chybí ${plural(goal - known, 'položka', 'položky', 'položek')}.` : 'Máš plné mistrovství, všech 5 hvězdiček!'}</p>
+                        <span class="flex" role="img" aria-label="${stars} z ${MASTERY_STEPS.length} hvězdiček">${masteryStarsHtml(stars)}</span>
+                        <p class="text-base font-black leading-tight text-white">Poznáno ${plural(known, 'položka', 'položky', 'položek')}</p>
+                        <p class="text-[12px] font-semibold leading-snug text-cream">${goal ? `Do další hvězdičky chybí ${plural(goal - known, 'položka', 'položky', 'položek')}.` : 'Máš plné mistrovství tématu!'}</p>
+                        ${goal ? `<span class="mt-1 block h-1.5 overflow-hidden rounded-full bg-white/25" aria-hidden="true"><span class="block h-full w-0 rounded-full bg-gold-400" data-progress="${Math.round(masteryRatio(known) * 100)}"></span></span>` : ''}
                     </div>
-                </div>
-                ${goal ? goalBar((known - before) / (goal - before)) : ''}
-                <p class="text-[12px] leading-snug text-slate-600 dark:text-slate-300">Mistrovství počítá, kolik různých položek tématu už znáš (aspoň jednou správně, každá se počítá jen jednou). Hvězdičky přibývají za ${MASTERY_STEPS.join(', ')} poznaných položek.</p>
+                </section>
+                <p class="text-[12px] leading-snug text-slate-600 dark:text-slate-300">Počítají se různé položky, které v tématu aspoň jednou správně poznáš. Hvězdičky přibývají za ${MASTERY_STEPS.slice(0, -1).join(', ')} a&nbsp;${MASTERY_STEPS[MASTERY_STEPS.length - 1]}&nbsp;položek.</p>
                 <ul class="flex flex-col gap-1.5" aria-label="Co hvězdičky přinášejí">
                     ${reward(3, `odznak ${skill ? `„${escapeHtml(skill.title)}“` : 'Zběhlost'}${accessory ? ` a doplněk pro Mudrlanta: ${escapeHtml(accessory.title)}` : ''}. Doplněk získáš i tak, že v tématu 12× správně odpovíš za sebou.`)}
-                    ${reward(5, `odznak${master ? ` „${escapeHtml(master.title)}“` : ''}, nejvyšší mistrovství v oboru${NestPack && nestCtl ? ` a <span data-mastery-pack class="whitespace-nowrap">${NestPack.packIcon('mistr', 'mx-0.5 -my-1 h-5 w-[0.9rem] align-middle')}${packName('mistr')}</span> do Hnízda` : ''}.`)}
+                    ${reward(5, `${Rewards ? 'diplom tématu, ' : ''}odznak${master ? ` „${escapeHtml(master.title)}“` : ''}${NestPack && nestCtl ? ` a <span data-mastery-pack class="whitespace-nowrap">${NestPack.packIcon('mistr', 'mx-0.5 -my-1 h-5 w-[0.9rem] align-middle')}${packName('mistr')}</span> do Hnízda` : ''}.`)}
                 </ul>
                 ${setHtml}
                 ${dialogBackButton()}
