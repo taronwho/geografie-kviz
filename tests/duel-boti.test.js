@@ -23,7 +23,7 @@ test('balíček bota: platný, ze semínka, se stejnou silou sbírky jako hráč
             assert.deepEqual(Boti.botDeck(id, { seed: `b|${points}`, points, heroHp: points > 10 ? 22 : 20 }), bot);
             const entries = bot.deck.filter(c => K.SPECIES[c.id]);
             const got = B.collectionPoints(entries, bot.hero.hp);
-            assert.ok(Math.abs(got - Math.min(points, 2 * R.CREATURES + B.heroPoints(bot.hero.hp))) <= 0.5, `${id}: síla ${got} místo ${points}`);
+            assert.ok(Math.abs(got - Math.min(points, (R.POINTS.own + R.POINTS.body + R.POINTS.skill) * R.CREATURES + B.heroPoints(bot.hero.hp))) <= 0.5, `${id}: síla ${got} místo ${points}`);
             assert.equal(bot.hero.hp, points > 10 ? 22 : 20);
             assert.equal(bot.advice, 0);
         }
@@ -149,6 +149,8 @@ test('lehký soupeř hraje rozumně: první kartu zahraje vždy, když může, a
             const alive = (p, u) => p.board.some(c => c.u === u);
             // Poražený fénix se jednou vrátí na stejné místo: útok ho porazil, není to zbytečná oběť
             const target = st.p[0].board.find(c => c.u === action.target);
+            // Ostny připraví ještěrku o ocásek ještě před zásahem, s tím lehký soupeř nepočítá
+            if ((K.SPECIES[target.id] || { ab: {} }).ab.thorns) return;
             if (target.id === 'fenix' && me.board.find(c => c.u === action.u).a >= target.h) return;
             if (!alive(state.p[1], action.u) && alive(state.p[0], action.target)) sacrificed += 1;
         } });

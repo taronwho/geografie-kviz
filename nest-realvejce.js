@@ -16,7 +16,7 @@
     else root.MudrlantNestRealVejce = { create };
 })(typeof self !== 'undefined' ? self : this, (ctx) => {
     'use strict';
-    const { balance, clone, EGG_COLORS, EGG_SHAPES, EGG_TIERS, ensureSeed, fail, has, hash, isCream, isObject, isSuperEgg, patternOf, rand, offTree, READY_IDS, SPECIES, speciesFor, spend, wasSuper } = ctx;
+    const { balance, clone, EGG_COLORS, EGG_SHAPES, EGG_TIERS, ensureSeed, fail, has, hash, isCream, isObject, isSuperEgg, patternOf, rand, offTree, crownSp, READY_IDS, SPECIES, speciesFor, spend, wasSuper } = ctx;
 
     // Den zapojení: vejce vzniklá dřív re nemají a chovají se jako dřív
     const REAL_FROM = '2026-12-22';
@@ -155,8 +155,9 @@
     const realOk = (sp) => has(REAL_EGGS, sp) && has(SPECIES, sp) && TIERS.includes(SPECIES[sp].tier);
     // Základní los druhu bez překvapení: totéž jako speciesFor, když překvapení nepadne (test to hlídá)
     const realBase = (seed, id, tier) => {
-        // První vejce je vždy vejce ptáka, který hnízdí na stromě: nový hráč začíná v dubu (oddíl 164)
-        const pool = READY_IDS.filter(sp => SPECIES[sp].tier === tier && !(id === 'e-prvni' && offTree(sp)));
+        // První vejce je vždy vejce ptáka, kterému stačí hnízdo v dubu: nový hráč začíná bez stavby (oddíly 164 a 171). Druh se losuje jen
+        // při vzniku vejce a pak je zapsaný v re, takže první vejce, které už hráč má, se nezmění
+        const pool = READY_IDS.filter(sp => SPECIES[sp].tier === tier && !(id === 'e-prvni' && (offTree(sp) || crownSp(sp))));
         const list = pool.length ? pool : READY_IDS;
         return list[hash(`${seed}|${id}|druh`) % list.length];
     };
