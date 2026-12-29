@@ -352,6 +352,17 @@ test('Váhy dne: výsledek bez přetékání textu u regionů z hlášení i u n
         await assertFits(tab, `${day} výsledek`);
         assert.deepEqual(await overflows(tab), [], `${day}: výsledek bez přetékání`);
         await shot(tab, `den-${day}-vysledek`);
+        // Pořadí dne se doplní až po výsledku a ubere scéně místo: obrázek stánku se zmenší a nezasahuje do panelu výsledku (hlášení 29. 12. 2026)
+        const gap = await tab.evaluate(async () => {
+            const row = document.createElement('div');
+            row.style.setProperty('flex', 'none');
+            row.style.setProperty('height', '56px');
+            document.querySelector('[data-vahy-shelf]').after(row);
+            await new Promise(done => setTimeout(done, 250));
+            const at = (sel) => document.querySelector(sel).getBoundingClientRect();
+            return at('[data-verdict]').top - at('[data-vahy-scene]').bottom;
+        });
+        assert.ok(gap >= 0, `${day}: scéna nepřečnívá do výsledku (${gap})`);
         assert.deepEqual(problems, []);
         await context.close();
     };

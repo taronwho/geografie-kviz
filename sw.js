@@ -74,7 +74,7 @@ const APP_SHELL = [
     // Odškrtávací seznam okruhu a Můj obor v Učení
     'obor.js',
     // Skládačka (puzzle.js): tvary dílků, výběr fotek, hra a stůl (obrysy států jsou v data/mapa-tvary.json výš)
-    'puzzle-dilky.js', 'puzzle-obrazky.js', 'puzzle.js', 'icons/skladacka/stul.webp', 'icons/duel/efekt-zasah.webp',
+    'puzzle-dilky.js', 'puzzle-obrazky.js', 'puzzle.js', 'icons/skladacka/stul.webp',
     // Pořadí dne v Řazení dne, Skládačce dne a Vahách dne (minigame-rank.js)
     'minigame-rank.js',
     // Vizuál starších her (docs/obrazky/85-vizual-her.md): medaile za 1. až 3. místo v pořadích (medaile.js), scény v pruhu úvodu
@@ -122,7 +122,7 @@ const APP_SHELL = [
     // Fotky otázek jako blob: bez názvu souboru (photo-blob.js; samotné fotky z Commons se do mezipaměti neukládají)
     'photo-blob.js',
     // Dobývání (conquest.js, conquest-ui.js) a jeho mapy (scripts/build-dobyvani.js)
-    'conquest-odmena.js', 'conquest-pamet.js', 'conquest-zvuky.js', 'conquest-otazky.js', 'data/dobyvani-otazky.json', 'conquest-lobby-ui.js', 'conquest-vzhled.js', 'conquest-menu.js', 'conquest-deska.js', 'conquest-strany-ui.js', 'conquest.js', 'conquest-ui.js', 'data/dobyvani-evropa.json', 'data/dobyvani-afrika.json', 'data/dobyvani-asie.json', 'data/dobyvani-amerika.json', 'data/dobyvani-cesko.json',
+    'conquest-odmena.js', 'conquest-pamet.js', 'conquest-zvuky.js', 'conquest-otazky.js', 'data/dobyvani-otazky.json', 'conquest-lobby-ui.js', 'conquest-menu.js', 'conquest-deska.js', 'conquest-strany-ui.js', 'conquest.js', 'conquest-ui.js', 'data/dobyvani-evropa.json', 'data/dobyvani-afrika.json', 'data/dobyvani-asie.json', 'data/dobyvani-amerika.json', 'data/dobyvani-cesko.json',
     // Záložka Dnes (dnes-ui.js): pozadí banneru Hnízda (les) a obrázky karty Hraj dál (dnes-hraj-dal.js, asi 300 kB), jsou na hlavní
     // obrazovce, proto i offline
     'icons/dnes/banner-les.webp', ...['hraj-karty', 'hraj-houpacka', 'souperi-souboj', 'souperi-mapa', 'souperi-duel'].map(id => `icons/dnes/${id}.webp`),

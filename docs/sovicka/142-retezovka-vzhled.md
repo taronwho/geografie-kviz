@@ -73,3 +73,4 @@ Rozhodnutí uživatele 27. 12. 2026: po přetržení se hra zeptá „Chceš doh
 uloženého stavu se zkouška nedostane, obrazovky), `tests/e2e-chain.test.js` (celá hra na 360×640 a 390×780, světle
 i tmavě: sedm malovaných provlečených článků na displeji, čtyři možnosti po odpovědi, nic přes otázku, hlavní tlačítka výsledku vidět hned i po
 doposunutí, dohrání nanečisto nezmění nic v zařízení a na server nejde druhý zápis), `tests/e2e-archiv.test.js` (řetěz minulého dne).
+- Sova výsledku (přání uživatele 29. 12. 2026, oslava se ke krátkému řetězu nehodila): celý řetěz drží pohár (`sova-vitez`), 5 a 6 článků jásá (`sova-radost`), 2 až 4 články se jen povzbudivě usměje (`sova-prohra`), 0 a 1 článek je smutná (`sova-smutek`). Stejná sova je na sdíleném obrázku (`poseFor` v `chain.js`).

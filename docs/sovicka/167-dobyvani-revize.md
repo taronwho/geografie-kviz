@@ -45,27 +45,6 @@ si mapu nejdřív pár sekund prohlíží, na otázku nečeká.
 - Slepá mapa v otázce byla vysoká 96 px a čísla bodů nešla přečíst. Má 176 px (na vyšším displeji 224 px) a body o poloměru 9 px, které se nepřekryjí.
 - Text říkal střídavě kolo a období. Teď všude **kolo**. (Zprávy serveru o období zůstaly, změnily by se až s novým schématem.)
 
-### Další kolo v rychlé hře (schéma 129)
-
-Rychlá hra je hra s koly po 5 nebo 10 minutách.
-
-- **Další kolo začne samo**, jakmile všichni dohrají. Nikdo na nic neklepe. Odpočet má 5 s (dřív 10 s).
-- Dohrál ten, kdo nemá tah, nemá území, nemá co hrát, nebo klepl na „Chci další kolo“. Dokud běží bitva, i když v ní už jen přemýšlí obránce, kolo nekončí.
-- **Zbylé tahy** kolo drží až do jeho konce. Kdo je využít nechce, klepne na mapě na štítek „Další kolo?“ a v okně na „Chci další kolo“. Štítek se
-  ukáže, jakmile hráč zahraje první tah, nebo když už soupeř dohrál. Klepnutí jde vzít zpět („Ještě ne“) a zbylé tahy se dají zahrát, dokud nové kolo nezačne.
-- **Boti** po posledním tahu lidí dohrají hned a kolo skončí.
-- **Vyřazený hráč** kolo nedrží. Ankh může použít i v odpočtu a v dalším kole. Když na mapě zbyli jen boti, kolo, ve kterém vypadl, na něj s Ankhem počká
-  60 s. Klepnutí na „Chci další kolo“ nebo opuštění hry čekání ukončí. Bez Ankhu se kola botů střídají samy až do konce hry.
-- **Poslední kolo** ukončí hru hned po dohrání, jako dosud.
-- **Tah navíc** během odpočtu použít nejde. Kdo dohraje jako poslední, použije ho až v dalším kole.
-- Přeskočený zbytek kola se odečte z délky hry, jako dosud. Hra dvou lidí, která tím trvala méně než 20 minut, nedává odměnu.
-- **Kola po hodině a po dni** se nemění: další začne dřív, jen když všichni klepnou. Odpočet mají také 5 s.
-- Upozornění „všichni dohráli kolo“ se v rychlé hře neposílá, není na co klepnout.
-- Kolo se posune pod zámkem hry a jen jednou, i když dva hráči dohrají současně. Spustí ho tah, načtení hry, puls a každou minutu server, takže i se zavřenou
-  aplikací.
-- Starší aplikace s novým serverem ukáže odpočet sama. Nová aplikace se starším serverem nabídne „Chci další kolo“ jako dřív (pozná to podle `round.auto`).
-- Server: blok 129 (`conquest_round_auto_next`), testy `tests/sql-conquest-kolo.test.js`.
-
 ### V kódu
 
 - `conquest-zvuky.js`: kdy který zvuk hry zazní, každý děj jednou (oddíl 170).

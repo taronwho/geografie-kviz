@@ -300,23 +300,26 @@ test('SQL: pomůcky do Dobývání', { skip: !available && 'PostgreSQL není dos
         assert.equal(state(B, g2.id).items.extra_block, 'Bez území Tah navíc použít nejde. Vrátit se můžeš pomůckou Ankh vzkříšení.');
         denied(useExtra(B, g2.id), /Bez území Tah navíc použít nejde\./);
         place(g2.id, 'Q213', B, { home: true });
-        // B dohrál a C ještě hraje: B použije Tah navíc a na B se zase čeká
+        // Kolo dohrané, B chce další kolo, pak použije Tah navíc: značka zmizí a kolo zase není hotové
         ok(move(B, g2.id, 'Q214', 'attack', true));
         ok(move(B, g2.id, 'Q213', 'fortify', true));
         ok(move(C, g2.id, 'Q183', 'fortify', true));
+        ok(move(C, g2.id, 'Q183', 'fortify', true));
+        let st = state(B, g2.id);
+        assert.deepEqual([st.round.done, st.round.can_ready], [true, true]);
         ok(as(B, `select conquest_round_ready('${g2.id}', true);`));
-        let st = state(C, g2.id);
-        assert.deepEqual([st.round.done, st.round.next_at, st.round.ready], [false, null, [B]]);
+        assert.deepEqual(state(C, g2.id).round.ready, [B]);
         st = json(useExtra(B, g2.id));
         assert.deepEqual([st.round.done, st.round.ready, st.budget.left], [false, [], 1]);
-        // Odpočet do dalšího kola (začne sám s posledním tahem, schéma 129): Tah navíc nejde (ve hře C)
+        // Odpočet do dalšího kola: Tah navíc nejde (ve hře C)
         setStock(C, 'extra_move', 1);
         ok(move(B, g2.id, 'Q213', 'fortify', true));
-        ok(move(C, g2.id, 'Q183', 'fortify', true));
+        ok(as(B, `select conquest_round_ready('${g2.id}', true);`));
+        ok(as(C, `select conquest_round_ready('${g2.id}', true);`));
         assert.ok(state(C, g2.id).round.next_at, 'odpočet běží');
         assert.equal(state(C, g2.id).items.extra_block, 'Další kolo právě začíná. Tah navíc použij až v něm.');
         denied(useExtra(C, g2.id), /Další kolo právě začíná\./);
-        // Poslední kolo hry: nejde (odpočet zkrátil hru o přeskočený zbytek kola: konec 10:15:05, poslední kolo od 10:10:05)
+        // Poslední kolo hry: nejde (odpočet zkrátil hru o přeskočený zbytek kola: konec 10:15:10, poslední kolo od 10:10:10)
         clock = '2026-12-02T10:12:00Z';
         st = state(C, g2.id);
         assert.equal(st.round.last, true);
