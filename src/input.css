@@ -9414,12 +9414,13 @@ details.den-xp { display: block; margin-top: 0; }
 
 /* Hnízdo: animace zážitku (nest-zazitek-ui.js, docs/sovicka/172-animace-zazitku.md). Kopie scény přes celé okno scény, pohyb je jen
    transform a opacity (Web Animations). .hn-zz-voda = voda před tvorem s obloukem kolem těla, světlo vody podle denní doby --zz-l */
-.hn-zz { z-index: 30; cursor: pointer; touch-action: manipulation; border-radius: inherit; --zz-l: 255 255 255; --zz-a: 1; }
-[data-light="soumrak"] .hn-zz { --zz-l: 255 232 214; --zz-a: 0.9; }
-[data-light="noc"] .hn-zz { --zz-l: 196 220 255; --zz-a: 0.75; }
+.hn-zaz { z-index: 30; cursor: pointer; touch-action: manipulation; border-radius: inherit; --zz-l: 255 255 255; --zz-a: 1; }
+[data-light="soumrak"] .hn-zaz { --zz-l: 255 232 214; --zz-a: 0.9; }
+[data-light="noc"] .hn-zaz { --zz-l: 196 220 255; --zz-a: 0.75; }
 .hn-zz-kamera { transform-origin: 0 0; }
 .hn-zz-vrstva { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
 .hn-zz-voda { -webkit-mask-image: radial-gradient(ellipse var(--zz-rx, 40px) var(--zz-ry, 12px) at var(--zz-x, 50%) 0, transparent 82%, rgb(0 0 0 / 0.72) 100%, #000 210%); mask-image: radial-gradient(ellipse var(--zz-rx, 40px) var(--zz-ry, 12px) at var(--zz-x, 50%) 0, transparent 82%, rgb(0 0 0 / 0.72) 100%, #000 210%); }
+.hn-zaz[data-lehka] .hn-zz-voda { -webkit-mask-image: none; mask-image: none; opacity: 1; }
 .hn-zz-kapka { border-radius: 9999px; opacity: 0; background: radial-gradient(circle at 36% 30%, #fff 0 24%, rgb(var(--zz-l) / 0.95) 45%, rgb(150 208 232 / 0.85) 100%); }
 .hn-zz-pena { border-radius: 50%; opacity: 0; background: radial-gradient(closest-side, rgb(var(--zz-l) / 0.95) 0 30%, rgb(var(--zz-l) / 0.55) 62%, transparent); }
 .hn-zz-kruh { opacity: 0; border-radius: 50%; border: 2px solid rgb(var(--zz-l) / calc(0.85 * var(--zz-a))); }

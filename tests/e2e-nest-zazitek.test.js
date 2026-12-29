@@ -206,19 +206,36 @@ test('Hnízdo: animace zážitku u vody', { skip: !chromium && 'Playwright není
         await context.close();
     });
 
+    await t.test('lehčí podoba na slabém telefonu: méně kapek, jinak stejný průběh a zápis', async () => {
+        const { context, tab, problems, card } = await open({ sp: 'kachna', extra: { zazitekLite: 1 } });
+        await tab.click(card);
+        await tab.waitForSelector(`${ZZ}[data-podoba="cela"][data-lehka="1"]`);
+        assert.deepEqual((await saved(tab)).done, ['jezirko']);
+        await tab.waitForTimeout(1200);
+        assert.equal(await tab.$eval(`${ZZ} [data-zz="voda"]`, el => getComputedStyle(el).maskImage), 'none');
+        await gone(tab, 6000);
+        assert.deepEqual(problems, []);
+        await context.close();
+    });
+
+    // Skutečně vykreslené snímky ze záznamu prohlížeče. Smyčka requestAnimationFrame by sama přidala práci a výsledek zkreslila
     if (process.env.SNIMKY) await t.test('plynulost se čtyřikrát zpomaleným procesorem', async () => {
         for (const sp of ['kachna', 'axolotl']) {
             const { context, tab, card } = await open({ sp });
             const cdp = await context.newCDPSession(tab);
-            for (const rate of [1, 4]) {
-                if (rate === 4) { await tab.evaluate(() => { const s = JSON.parse(localStorage.getItem('mudrlant.hnizdo')); for (const c of Object.values(s.c)) if (c.done) delete c.done.domov; s.l = Object.fromEntries(Object.entries(s.l || {}).filter(([k]) => !/\|domov$/.test(k))); localStorage.setItem('mudrlant.hnizdo', JSON.stringify(s)); localStorage.removeItem('mudrlant.zazitekDen'); }); await tab.reload(); await nav.waitForHome(tab); await tab.click('[data-action="nest-open"]'); await tab.waitForTimeout(700); await goHome(tab, 'jezirko'); }
-                await cdp.send('Emulation.setCPUThrottlingRate', { rate });
-                await tab.evaluate(() => { window.__f = []; const tick = (now) => { if (document.querySelector('[data-nest-zazitek]')) window.__f.push(now); if (!window.__f.length || document.querySelector('[data-nest-zazitek]')) requestAnimationFrame(tick); else window.__hotovo = true; }; requestAnimationFrame(tick); });
-                await tab.click(card);
-                await tab.waitForFunction(() => window.__hotovo, null, { timeout: 60000 });
-                const r = await tab.evaluate(() => { const d = window.__f.slice(1).map((x, i) => x - window.__f[i]).sort((a, b) => a - b); window.__hotovo = false; return { snimku: d.length, prumer: +(d.reduce((a, b) => a + b, 0) / d.length).toFixed(1), p95: +d[Math.floor(d.length * 0.95)].toFixed(1), nejdelsi: +d[d.length - 1].toFixed(1), nad34: d.filter(x => x > 34).length }; });
-                console.log(`PLYNULOST ${sp} ×${rate}: ${JSON.stringify(r)}`);
-            }
+            await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+            const times = [];
+            cdp.on('Tracing.dataCollected', event => { for (const item of event.value) if (item.name === 'DrawFrame') times.push(item.ts / 1000); });
+            await cdp.send('Tracing.start', { transferMode: 'ReportEvents', traceConfig: { includedCategories: ['disabled-by-default-devtools.timeline.frame', 'devtools.timeline.frame'] } });
+            await tab.click(card);
+            await tab.waitForSelector(ZZ);
+            await gone(tab, 20000);
+            const end = new Promise(resolve => cdp.once('Tracing.tracingComplete', resolve));
+            await cdp.send('Tracing.end');
+            await end;
+            times.sort((a, b) => a - b);
+            const gaps = times.slice(1).map((x, i) => x - times[i]).filter(x => x > 1).sort((a, b) => a - b);
+            console.log(`PLYNULOST ${sp} ×4: ${JSON.stringify({ snimku: gaps.length, prumer: +(gaps.reduce((a, b) => a + b, 0) / gaps.length).toFixed(1), p95: Math.round(gaps[Math.floor(gaps.length * 0.95)]), nejdelsi: Math.round(gaps[gaps.length - 1]) })}`);
             await context.close();
         }
     });
