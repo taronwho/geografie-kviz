@@ -1,0 +1,863 @@
+{
+ "3d-bryle": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "5c19432a428b",
+  "kB": 10.7
+ },
+ "banka": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "0c3f12226a0f",
+  "kB": 14.8
+ },
+ "baret": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "3c65d450083a",
+  "kB": 10.3
+ },
+ "blesk": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "fd8bf4e19244",
+  "kB": 13.6
+ },
+ "brk": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "1d4fc6ab03a3",
+  "kB": 15.6
+ },
+ "bryle": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "801b2fdd8b54",
+  "kB": 10.5
+ },
+ "celenka": {
+  "zdroj": 0.0001,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "a7e137775df2",
+  "kB": 6.6
+ },
+ "celovka": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "cc837d3fa23d",
+  "kB": 8.0
+ },
+ "cepice-zimni": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "acacbb04f14e",
+  "kB": 13.4
+ },
+ "cestovatelsky-klobouk": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "7e85228da7b6",
+  "kB": 12.1
+ },
+ "cylindr": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "cc348548638d",
+  "kB": 8.0
+ },
+ "dalekohled": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "28fda0d46a97",
+  "kB": 13.1
+ },
+ "dali-knir": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "4fc42494001d",
+  "kB": 4.7
+ },
+ "destnik": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "f0bf6737f933",
+  "kB": 29.8
+ },
+ "dvourohy-klobouk": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "c68d1ab7fc7e",
+  "kB": 10.1
+ },
+ "dyne": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "lem": 0.0,
+  "otisk": "76e1f173f6d0",
+  "kB": 12.6
+ },
+ "filmovy-pas": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "89f6efcb565d",
+  "kB": 16.2
+ },
+ "globus": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "0450c00ce1be",
+  "kB": 14.4
+ },
+ "helma": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "23ea8d0f1ded",
+  "kB": 25.2
+ },
+ "hnizdo": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "1de4010405a0",
+  "kB": 21.3
+ },
+ "hrnek": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "1bba1402ede2",
+  "kB": 11.0
+ },
+ "hulka": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 0.999,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "16486867abb7",
+  "kB": 22.4
+ },
+ "hvezdne-bryle": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "7280a411cb5b",
+  "kB": 10.6
+ },
+ "jablko": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "de34425cfca4",
+  "kB": 7.8
+ },
+ "jarni-venecek": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "lem": 0.0,
+  "otisk": "cb75078f67a8",
+  "kB": 18.5
+ },
+ "karneval": {
+  "zdroj": 0.0005,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "ecf54d06aa2f",
+  "kB": 17.0
+ },
+ "kladivko": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "de4852028dad",
+  "kB": 11.6
+ },
+ "klic": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "afa96e20f23d",
+  "kB": 16.7
+ },
+ "knihy": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "732280e6526e",
+  "kB": 16.6
+ },
+ "knir": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "536ee04925ac",
+  "kB": 15.6
+ },
+ "kompas": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "3a44a286af82",
+  "kB": 9.5
+ },
+ "konvalinky": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "lem": 0.0,
+  "otisk": "0975f38d8607",
+  "kB": 18.7
+ },
+ "koruna": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "588f7195f65c",
+  "kB": 5.4
+ },
+ "kouzelnicky-klobouk": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "e8ee179a9b30",
+  "kB": 14.9
+ },
+ "krejzlik": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 0.999,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "cded68e31140",
+  "kB": 16.4
+ },
+ "krystal": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 0.989,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "2e24075dc905",
+  "kB": 7.4
+ },
+ "kucharska-cepice": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "49edd8ba3e1e",
+  "kB": 9.9
+ },
+ "kucharsky-satek": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "31a8ff320654",
+  "kB": 9.8
+ },
+ "kvetina": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "378db3230d93",
+  "kB": 6.9
+ },
+ "kytara": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "8be48e680e03",
+  "kB": 16.3
+ },
+ "lab-bryle": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "5e8c1bcef31e",
+  "kB": 16.3
+ },
+ "lampion": {
+  "zdroj": 0.0002,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "ed9586780b8a",
+  "kB": 19.4
+ },
+ "letecke-bryle": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "030123617cb9",
+  "kB": 11.7
+ },
+ "lupa": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "c61574522d96",
+  "kB": 12.2
+ },
+ "magnet": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "2e28bc2c9564",
+  "kB": 14.0
+ },
+ "maska": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "6ae2b7cf9935",
+  "kB": 9.9
+ },
+ "mec": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "b02fac3ec1db",
+  "kB": 15.0
+ },
+ "medaile": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "a8656a92d578",
+  "kB": 11.1
+ },
+ "metr": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "46e6476c27f7",
+  "kB": 14.6
+ },
+ "mikrofon": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "3da5ef2a9644",
+  "kB": 9.3
+ },
+ "motylek": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "0fb2806adb8b",
+  "kB": 4.6
+ },
+ "namornicka-cepice": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "db0e9ad66ac4",
+  "kB": 12.2
+ },
+ "ozubene-kolo": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 0.999,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "d2727c771631",
+  "kB": 9.6
+ },
+ "paleta": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "67477a6268f8",
+  "kB": 12.1
+ },
+ "panev": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "5663f327c27c",
+  "kB": 14.5
+ },
+ "paska": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "7aa4dcd0b8b4",
+  "kB": 6.0
+ },
+ "piratsky-klobouk": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "1b75222c6682",
+  "kB": 15.6
+ },
+ "pistalka": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "14621b810109",
+  "kB": 10.8
+ },
+ "plany": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "00e0ea585748",
+  "kB": 12.6
+ },
+ "plast": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "8239babd5d14",
+  "kB": 12.0
+ },
+ "pochoden": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 0.998,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "fd5fbd113e1a",
+  "kB": 21.2
+ },
+ "pohar": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "b05136d8ea4f",
+  "kB": 13.4
+ },
+ "popcorn": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "ff8e25baa268",
+  "kB": 15.8
+ },
+ "praporky": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "267a3300995b",
+  "kB": 9.9
+ },
+ "prilba": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "c63ce493f461",
+  "kB": 12.2
+ },
+ "pulmesicove-bryle": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 0.993,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "0d74349a1a91",
+  "kB": 11.2
+ },
+ "sala": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "6411f3569b6b",
+  "kB": 10.9
+ },
+ "sala-zimni": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "c429901680e3",
+  "kB": 20.4
+ },
+ "sitka": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "cedd675057ff",
+  "kB": 17.6
+ },
+ "slamak": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "80ca086b9653",
+  "kB": 19.9
+ },
+ "sluchatka": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "aa74e52d2c6b",
+  "kB": 15.5
+ },
+ "slunecni-bryle": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "a5e137555716",
+  "kB": 8.1
+ },
+ "snorchl": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 0.999,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "e1022656919d",
+  "kB": 18.8
+ },
+ "srdickove-bryle": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "b0c4fca1e3a4",
+  "kB": 10.5
+ },
+ "stetoskop": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "a8ea8a1c230e",
+  "kB": 11.5
+ },
+ "svatozar": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "2ddb81232c86",
+  "kB": 19.5
+ },
+ "svitek": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "befb3641427b",
+  "kB": 13.2
+ },
+ "tesarska-tuzka": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "5013a667b12a",
+  "kB": 4.6
+ },
+ "tuzka": {
+  "zdroj": 0.0001,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "bb3fefdf3192",
+  "kB": 11.4
+ },
+ "vavrin": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "02345742bdef",
+  "kB": 9.1
+ },
+ "vencek": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "2d6faf70d4e6",
+  "kB": 19.4
+ },
+ "vlajka": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "4f31596993d2",
+  "kB": 8.8
+ },
+ "vrtulka": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "f922acdfc678",
+  "kB": 11.8
+ },
+ "vybuch": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "dd4a1839e1e2",
+  "kB": 7.2
+ },
+ "zlate-rouno": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "b9aaa09d42a2",
+  "kB": 16.1
+ },
+ "zlaty-retez": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "4f1cd27a2990",
+  "kB": 13.9
+ },
+ "zmrzlina": {
+  "zdroj": 0.0,
+  "diry": 0,
+  "mimo": 0,
+  "barva": 1.0,
+  "alfa": 0,
+  "lem": 0.0,
+  "otisk": "9c4540e332c2",
+  "kB": 11.4
+ }
+}

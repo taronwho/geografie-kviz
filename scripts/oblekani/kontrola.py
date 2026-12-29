@@ -20,7 +20,7 @@ def one(n):
     if it.get('telo'): vy|=~shrink(al>250,8)
     d=np.abs(z[...,:3]-src).max(2)>48; r={'zdroj':round(float((d&ins&~vy).sum()/max(ins.sum(),1)),4)}
     q=nd.binary_fill_holes(al>128)&~(al>128); hl,k=nd.label(q); b=cv2.resize(BASES[base_for(n,L(n))].astype(np.float32),(W//2,H//2),interpolation=cv2.INTER_AREA)
-    bg=cv2.resize(nd.binary_dilation(okoli(L(n),bgmask(L(n))),iterations=3).astype(np.uint8),(W//2,H//2))>0; same=(np.abs(src-b).max(2)<40)|bg
+    bg=cv2.resize(nd.binary_dilation(okoli(L(n),bgmask(L(n))),iterations=3).astype(np.uint8),(W//2,H//2))>0; same=(np.abs(src-b).max(2)<40)|bg|(cv2.resize(latka(L(n)).astype(np.uint8),(W//2,H//2))>0)
     znam={hl[y//2,x//2] for x,y in it.get('dira',[])}; ubr=[cv2.resize(poly(p).astype(np.uint8),(W//2,H//2))>0 for p in it.get('ubrat',[])]
     r['diry']=sum(1 for i in range(1,k+1) if i not in znam and (hl==i).sum()>12 and same[hl==i].mean()<.6 and not any(u[hl==i].mean()>.5 for u in ubr))
     fs=[n+'.webp',n+'-lem.webp']
