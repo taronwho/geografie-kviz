@@ -337,7 +337,7 @@ SCENE_REACH = 19   # kam nejdál od průhledného okolí sahá krémový okraj (
 # Křídla cetie ve fázi 2 mají krémový okraj samolepky dvojnásobně široký
 SCENE_REACH_OF = {'hnizdo-jednorozec-4': 14, 'hnizdo-cetie-2-kridla': 36, 'vejce-achatove': 14,
                   'hnizdo-koi-1': 13, 'hnizdo-koi-2': 13, 'hnizdo-koi-3': 13, 'hnizdo-koi-4': 15, 'hnizdo-koi-5': 13,
-                  'hnizdo-dudek-2': 12}
+                  'hnizdo-dudek-2': 12, 'hnizdo-dudek-2-kridla': 12}
 SCENE_INSET = 2.5   # o kolik pixelů zdroje (1024) se maska scény zúží od vnějšího kraje tmavého obrysu (obrys má asi 9 px)
 # Druhy s hustými dlouhými bodlinami (krtník ve fázi 4 a 5, docs/OBRAZKY.md oddíl 73): krémový okraj samolepky vyplní mezery mezi
 # bodlinami hlouběji než SCENE_REACH od průhledného okolí a ve scéně by mezi trny zůstaly krémové zbytky. U nich se k okolí přidá
@@ -363,7 +363,7 @@ SCENE_CREAM_FLOOD = ('krtnik', 'tukan', 'plamenak', 'sykora', 'kos', 'vrabec', '
 # tu nejsou ze stejného důvodu
 # Výjimky (26. 12. 2026): světlá hruď a podšívka vzdáleného křídla mají barvu okraje samolepky a výplň do nich mezerou v obrysu protekla
 # (cetie ve fázi 2 měla ve scéně díru v hrudi). Mezery u nohou těchto snímků řeší scripts/hnizdo-mezery.py
-SCENE_FLOOD_OFF = ('hnizdo-cetie-2', 'hnizdo-cetie-2-kridla', 'hnizdo-alkoun-2-kridla', 'hnizdo-alkoun-4-kridla', 'hnizdo-sokol-2-kridla', 'hnizdo-dudek-2')
+SCENE_FLOOD_OFF = ('hnizdo-cetie-2', 'hnizdo-cetie-2-kridla', 'hnizdo-alkoun-2-kridla', 'hnizdo-alkoun-4-kridla', 'hnizdo-sokol-2-kridla', 'hnizdo-dudek-2', 'hnizdo-dudek-2-kridla')
 cream_flood = lambda name: name not in SCENE_FLOOD_OFF and any(f'-{sp}-' in f'{name}-' for sp in SCENE_CREAM_FLOOD)
 EGG_RIM = 12        # vejce a skořápky mají kreslený obrys asi dvakrát silnější než sovy (asi 20 px zdroje): ve scéně se ztenčí na tolik
 # Vejce s krémovým okrajem samolepky širším než SCENE_REACH: výplň krémovou plochou až k obrysu, jinak kolem obrysu zbyl světlý proužek
