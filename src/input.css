@@ -9256,7 +9256,7 @@ details.den-xp { display: block; margin-top: 0; }
 .mis-tema { position: relative; display: flex; width: 100%; height: 100%; min-height: 4.75rem; flex-direction: column; align-items: center; justify-content: center; gap: 0.15rem; padding: 0.3rem 0 0.4rem; border-radius: 0.9rem; text-align: center; color: theme('colors.slate.800'); }
 .mis-tema:active { transform: scale(0.96); }
 .mis-obraz { width: 2.05rem; height: 2.05rem; }
-.mis-nic { border: 1.5px dashed theme('colors.slate.300'); color: theme('colors.slate.600'); }
+.mis-nic { border: 1.5px dashed theme('colors.slate.300'); padding-top: calc(0.3rem - 1.5px); padding-bottom: calc(0.4rem - 1.5px); color: theme('colors.slate.600'); }
 .mis-cast { background: #fff; box-shadow: inset 0 0 0 1.5px rgb(217 154 28 / 0.75), 0 1px 3px rgb(15 23 42 / 0.14); }
 .mis-plne { color: #4a2410; }
 .mis-hvezdy { display: flex; justify-content: center; }
@@ -9279,10 +9279,17 @@ details.den-xp { display: block; margin-top: 0; }
     .mis-pruh { padding-top: 0.45rem; padding-bottom: 0.4rem; }
     .mis-mrizka { column-gap: 0.4rem; row-gap: 0.4rem; }
     .mis-tema { min-height: 0; gap: 0.1rem; padding: 0.2rem 0 0.3rem; }
+    .mis-nic { padding-top: calc(0.2rem - 1.5px); padding-bottom: calc(0.3rem - 1.5px); }
     .mis-obraz { width: 1.6rem; height: 1.6rem; }
     .mis-hvezda { width: 0.95rem; height: 0.95rem; }
     .odz-sin .mis-hvezda { width: 1.15rem; height: 1.15rem; }
     .mis-cesta { height: 4px; }
+}
+@media (max-height: 600px) {
+    .mis-mrizka { row-gap: 0.35rem; }
+    .mis-obraz { width: 1.4rem; height: 1.4rem; }
+    .mis-hvezda { width: 0.85rem; height: 0.85rem; }
+    .odz-sin .mis-hvezda { width: 1rem; height: 1rem; }
 }
 
 /* Zlatý medailon (gold.js medallionHtml): pět střípků jednoho obrázku, chybějící místa jsou tmavý otisk */
