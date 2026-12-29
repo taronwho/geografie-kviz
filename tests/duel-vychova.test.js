@@ -59,27 +59,30 @@ const scene = (correct = true) => {
 };
 
 // --- Posílený útok a výdrž ---
-test('posílený útok je vždy o 1 vyšší, posílená výdrž o 1 vždy a o 1 při správné odpovědi', () => {
+test('posílený útok je vždy o 2 vyšší, výdrž o 2 a při správné odpovědi o další 2, obojí o 1 a k tomu 1 výdrž hrdinovi', () => {
     const base = { c: S('kos').c, a: S('kos').a, h: S('kos').h };
-    assert.deepEqual(D.creatureStats({ id: 'kos', own: true, vy: 'a' }), { ...base, a: base.a + 1 });
-    assert.deepEqual(D.creatureStats({ id: 'kos', own: true, vy: 'h' }), { ...base, h: base.h + 1 });
-    assert.equal(D.vedeniOf({ id: 'kos', own: true, vy: 'a' }), null);
-    assert.deepEqual(D.vedeniOf({ id: 'kos', own: true, vy: 'h' }), { hp: 1 });
-    assert.deepEqual(D.vedeniOf({ id: 'sycek', own: true, vy: 'h' }), { atk: S('sycek').ab.vedeni.atk, hp: 1 }, 'sečte se s bonusem druhu');
+    assert.deepEqual(D.creatureStats({ id: 'kos', own: true, vy: 'a2' }), { ...base, a: base.a + 2 });
+    assert.deepEqual(D.creatureStats({ id: 'kos', own: true, vy: 'h2' }), { ...base, h: base.h + 2 });
+    assert.deepEqual(D.creatureStats({ id: 'kos', own: true, vy: 'o2' }), { ...base, a: base.a + 1, h: base.h + 1 });
+    assert.equal(D.vedeniOf({ id: 'kos', own: true, vy: 'a2' }), null);
+    assert.deepEqual(D.vedeniOf({ id: 'kos', own: true, vy: 'h2' }), { hp: 2 });
+    assert.deepEqual(D.vedeniOf({ id: 'kos', own: true, vy: 'o2' }), { heroHp: 1 });
+    assert.deepEqual(D.vedeniOf({ id: 'sycek', own: true, vy: 'h2' }), { atk: S('sycek').ab.vedeni.atk, hp: 2 }, 'sečte se s bonusem druhu');
     for (const correct of [true, false]) for (const vy of BODIES) {
         const g = scene(correct);
         const c = g.unit(g.play('postolka', { vy }).u);
-        assert.deepEqual([c.a, c.h, c.m], [S('postolka').a + (vy === 'a' ? 1 : 0), S('postolka').h + (vy === 'h' ? (correct ? 2 : 1) : 0), c.h], `${vy} ${correct}`);
+        assert.deepEqual([c.a, c.h, c.m], [S('postolka').a + { a2: 2, h2: 0, o2: 1 }[vy], S('postolka').h + { a2: 0, h2: correct ? 4 : 2, o2: 1 }[vy], c.h], `${vy} ${correct}`);
+        assert.equal(g.st.p[0].hp, g.st.p[0].max0 + (vy === 'o2' && correct ? 1 : 0), `${vy} ${correct}: hrdina`);
     }
 });
 
 test('výchovu má jen vlastní druh: půjčená karta, mládě ani neplatný údaj nic nedostanou', () => {
-    for (const card of [{ id: 'kos', vy: 'a', sk: 'l' }, { id: 'kos', own: false, young: true, vy: 'h', sk: 'p' }, { id: 'kos', own: true, vy: 'x', sk: 'toString' }, { id: 'vrabcik', own: true, vy: 'a', sk: 'r' }, { id: 'mapa', own: true, vy: 'a', sk: 'r' }]) {
+    for (const card of [{ id: 'kos', vy: 'a2', sk: 'l' }, { id: 'kos', own: false, young: true, vy: 'h2', sk: 'p' }, { id: 'kos', own: true, vy: 'x', sk: 'toString' }, { id: 'vrabcik', own: true, vy: 'a2', sk: 'r' }, { id: 'mapa', own: true, vy: 'a2', sk: 'r' }]) {
         assert.equal(D.bodyOf(card), null);
         assert.equal(D.skillOf(card), null);
         assert.equal(D.isRaised(card), false);
     }
-    const st = D.newGame({ seed: 'x', first: 0, sides: [{ deck: deckOf([{ id: 'sycek', vy: 'a', sk: 'l' }, ...BASE.slice(1)]) }, { deck: deckOf([{ id: 'sycek', own: true, vy: '?', sk: 'l', st: 3 }, ...BASE.slice(1)]) }] });
+    const st = D.newGame({ seed: 'x', first: 0, sides: [{ deck: deckOf([{ id: 'sycek', vy: 'a2', sk: 'l' }, ...BASE.slice(1)]) }, { deck: deckOf([{ id: 'sycek', own: true, vy: '?', sk: 'l', st: 3 }, ...BASE.slice(1)]) }] });
     const card = (side) => [...st.p[side].deck, ...st.p[side].hand].find(c => c.id === 'sycek');
     assert.deepEqual([card(0).vy, card(0).sk, card(0).own], [undefined, undefined, false]);
     assert.deepEqual([card(1).vy, card(1).sk, card(1).st], [undefined, 'l', 1], 'neplatné posílení zmizí, schopnost zůstane a hvězdičky k ní neplatí');
@@ -175,7 +178,7 @@ test('Ochrana: v příštím tahu soupeře ztratí tvor jednou o 3 výdrže mén
     for (const by of ['utok', 'odveta', 'pomucka', 'lov']) {
         const g = scene();
         const foe = g.put(1, 'cap', { a: 2, h: 9, m: 9 });
-        const { u, events } = g.play('kos', { vy: 'h', sk: 'b' });
+        const { u, events } = g.play('kos', { vy: 'h2', sk: 'b' });
         assert.deepEqual(events.filter(e => e.why === 'umi-b'), [{ type: 'shield', side: 0, u, by: u, why: 'umi-b' }], by);
         assert.equal(g.unit(u).sh, 3);
         const h = g.unit(u).h;
@@ -194,20 +197,20 @@ test('Ochrana: v příštím tahu soupeře ztratí tvor jednou o 3 výdrže mén
 
 test('Ochrana platí jen do začátku dalšího tahu svého hráče a ve vlastním tahu nechrání', () => {
     const g = scene();
-    const { u } = g.play('kos', { vy: 'h', sk: 'b' });
+    const { u } = g.play('kos', { vy: 'h2', sk: 'b' });
     g.end().end();
     assert.equal(g.unit(u).sh, undefined, 'nevyužitý štít zmizel');
     // V tahu, kdy přišel (Rychlost mít nemůže, proto rychlý druh), ho odveta zraní a štít zůstane na tah soupeře
     const own = scene();
     const foe = own.put(1, 'cap', { a: 1, h: 9, m: 9 });
-    const quick = own.play('sokol', { vy: 'h', sk: 'b' }).u;
+    const quick = own.play('sokol', { vy: 'h2', sk: 'b' }).u;
     const h = own.unit(quick).h;
     own.attack(quick, foe);
     assert.deepEqual([own.unit(quick).h, own.unit(quick).sh], [h - 1, 3]);
     // Silnější útok: štít zachytí 3 a zbytek tvor ztratí. Událost nese obojí, aby šlo říct „místo 5“
     const big = scene();
     const bear = big.put(1, 'cap', { a: 4, h: 9, m: 9 });
-    const w = big.play('labut', { vy: 'h', sk: 'b' }).u;
+    const w = big.play('labut', { vy: 'h2', sk: 'b' }).u;
     const full = big.unit(w).h;
     big.end(true);
     const hit = big.attack(bear, w).events.find(e => e.type === 'hit' && e.u === w);
@@ -218,7 +221,7 @@ test('Ochrana a ostatní pravidla: Pancíř ji neplýtvá, jed zastaví jen celo
     const hitBy = (id, stats, own, extra = {}) => {
         const g = scene();
         const foe = g.put(1, id, stats);
-        const u = g.play(own, { vy: 'h', sk: 'b' }).u;
+        const u = g.play(own, { vy: 'h2', sk: 'b' }).u;
         Object.assign(g.unit(u), extra);
         const h = g.unit(u).h;
         g.end();
@@ -243,20 +246,20 @@ test('Ochrana a ostatní pravidla: Pancíř ji neplýtvá, jed zastaví jen celo
 
 test('Ochrana: skrytého tvora chrání i před plošným účinkem, po návratu do ruky štít zmizí, mládě z vejce ho nemá', () => {
     const g = scene();
-    const u = g.play('vyrecek', { vy: 'h', sk: 'b' }).u;
+    const u = g.play('vyrecek', { vy: 'h2', sk: 'b' }).u;
     assert.ok(g.unit(u).kw.includes('skryty'));
     const h = g.unit(u).h;
     g.end(true);
     g.foe('dracek');
     assert.deepEqual([g.unit(u).h, g.unit(u).sh], [h, undefined]);
     const back = scene();
-    const w = back.play('kos', { vy: 'h', sk: 'b' }).u;
+    const w = back.play('kos', { vy: 'h2', sk: 'b' }).u;
     back.end(true);
     back.foe('noh', w);
     assert.equal(back.unit(w), undefined);
     assert.ok(back.st.p[0].hand.some(c => c.id === 'kos' && c.sh === undefined && c.sk === 'b'), 'schopnost na kartě zůstala, štít ne');
     const again = scene();
-    const fenix = again.play('fenix', { vy: 'a', sk: 'b' }).u;
+    const fenix = again.play('fenix', { vy: 'a2', sk: 'b' }).u;
     Object.assign(again.unit(fenix), { h: 1, fr: false });
     again.attack(fenix, again.put(1, 'cap', { a: 3, h: 9, m: 9 }));
     assert.deepEqual([again.unit(fenix).h, again.unit(fenix).rb, again.unit(fenix).sh], [again.unit(fenix).m, false, undefined], 'Fénix se vrátil bez štítu');
@@ -267,25 +270,25 @@ test('Léčení: hrdina dostane zpět 2 výdrže, nejvýš do plného počtu, pl
     for (const lost of [5, heal, 1]) {
         const g = scene();
         g.set(st => { st.p[0].hp = st.p[0].max0 - lost; });
-        const { u, events } = g.play('kos', { vy: 'a', sk: 'c' });
+        const { u, events } = g.play('kos', { vy: 'a2', sk: 'c' });
         assert.equal(g.st.p[0].hp, g.st.p[0].max0 - Math.max(0, lost - heal), `chybí ${lost}`);
         assert.deepEqual(events.filter(e => e.why === 'umi-c'), [{ type: 'heal', side: 0, hero: true, n: Math.min(heal, lost), by: u, why: 'umi-c' }]);
         assert.equal(g.unit(u).h, S('kos').h);
     }
     const full = scene();
-    const { u, events } = full.play('kos', { vy: 'a', sk: 'c' });
+    const { u, events } = full.play('kos', { vy: 'a2', sk: 'c' });
     assert.equal(full.st.p[0].hp, full.st.p[0].max0);
     assert.deepEqual([full.unit(u).h, full.unit(u).m], [S('kos').h + alone, S('kos').h + alone]);
     assert.deepEqual(events.filter(e => e.why === 'umi-c').map(e => [e.type, e.u, e.h]), [['buff', u, alone]]);
     // Hrdina nad plným počtem (výdrž navíc od druhu nebo z Pomůcky) se nesníží a léčit není co
     const over = scene();
     over.set(st => { st.p[0].hp = st.p[0].max0 + 3; });
-    over.play('kos', { vy: 'a', sk: 'c' });
+    over.play('kos', { vy: 'a2', sk: 'c' });
     assert.equal(over.st.p[0].hp, over.st.p[0].max0 + 3);
     // Sýkora si po správné odpovědi bere kartu: z prázdného balíčku hrdinu porazí únava a Léčení ho už nezachrání
     const empty = scene();
     empty.set(st => { st.p[0].deck = []; st.p[0].hp = 1; });
-    empty.play('sykora', { vy: 'a', sk: 'c' });
+    empty.play('sykora', { vy: 'a2', sk: 'c' });
     assert.deepEqual([empty.st.phase, empty.st.win.side], ['over', 1]);
 });
 
@@ -294,14 +297,14 @@ test('druh, který už léčí hrdinu nebo má Pancíř, z Léčení i Ochrany n
     const healers = K.SPECIES_IDS.filter(id => ((S(id).ab || {}).end || {}).healHero);
     assert.ok(healers.length);
     for (const id of healers) {
-        const run = (sk) => { const g = scene(); g.set(st => { st.p[0].hp = 5; }); g.play(id, { vy: 'a', sk }); g.end(); return g.st.p[0].hp; };
+        const run = (sk) => { const g = scene(); g.set(st => { st.p[0].hp = 5; }); g.play(id, { vy: 'a2', sk }); g.end(); return g.st.p[0].hp; };
         assert.equal(run('c') - run('r'), R.SKILLS.c.heal, id);
     }
 });
 
 test('Uspávání bez cíle: výdrž o 1 vyšší má tvor sám', () => {
     const g = scene();
-    const { u, events } = g.play('kos', { vy: 'a', sk: 's' });
+    const { u, events } = g.play('kos', { vy: 'a2', sk: 's' });
     assert.equal(g.unit(u).h, S('kos').h + R.SKILLS.s.alone);
     assert.deepEqual(events.filter(e => e.why === 'umi-s').map(e => [e.type, e.u, e.h]), [['buff', u, 1]]);
 });
@@ -322,7 +325,7 @@ test('skrytého tvora, vejce ani prázdné pole Lov a Uspávání nenajdou, po �
     for (const sk of SKILLS) {
         const g = scene(false);
         g.put(1, 'kos'); g.put(0, 'kos');
-        const { u, events } = g.play('cap', { vy: 'a', sk });
+        const { u, events } = g.play('cap', { vy: 'a2', sk });
         assert.deepEqual(events.filter(e => String(e.why).startsWith('umi-')), [], sk);
         assert.equal(g.unit(u).vd, 0);
     }
@@ -339,8 +342,8 @@ test('Rychlost u druhu, který hned útočí sám, dá místo toho útok o 1 vy�
         assert.doesNotMatch(Texty.short({ id, own: true, sk: 'r' }), /smí hned zaútočit\.$/);
     }
     const g = scene();
-    const { u, events } = g.play('sokol', { vy: 'a', sk: 'r' });
-    assert.equal(g.unit(u).a, S('sokol').a + 2);
+    const { u, events } = g.play('sokol', { vy: 'a2', sk: 'r' });
+    assert.equal(g.unit(u).a, S('sokol').a + 3);
     assert.equal(events.some(e => e.type === 'rush'), false);
     // Výpad jinak smí hned jen na tvora, šnek na hrdinu nesmí nikdy: věta na kartě to říká
     const dive = scene();
@@ -362,13 +365,32 @@ test('stará karta s hvězdičkami platí dál beze změny a hvězdičky s vých
         assert.equal(g.unit(u).h, S('kos').h + R.OWN_HP + ((bonus.vedeni || {}).hp || 0));
         assert.equal(events.some(e => String(e.why).startsWith('umi-')), false);
     }
-    assert.deepEqual(D.creatureStats({ id: 'kos', own: true, st: 3, vy: 'a' }), { c: S('kos').c, a: S('kos').a + 1, h: S('kos').h });
-    assert.deepEqual(D.vedeniOf({ id: 'kos', own: true, st: 3, vy: 'h' }), { hp: 1 });
+    assert.deepEqual(D.creatureStats({ id: 'kos', own: true, st: 3, vy: 'a2' }), { c: S('kos').c, a: S('kos').a + 2, h: S('kos').h });
+    assert.deepEqual(D.vedeniOf({ id: 'kos', own: true, st: 3, vy: 'h2' }), { hp: 2 });
     assert.match(Texty.blocks({ id: 'kos', own: true, st: 3 }).find(b => b.key === 'bonus').rows[1].text, /za 3 hvězdičky talentu/);
 });
 
+test('hra rozehraná před druhým bodem z jídla: karty s písmenem a nebo h mají do konce hry sílu i texty podle dřívějších pravidel', () => {
+    const base = { c: S('kos').c, a: S('kos').a, h: S('kos').h };
+    assert.deepEqual(R.BODY_OLD, { h: { h: 1, vedeni: { hp: 1 } }, a: { a: 1 } });
+    assert.deepEqual(D.creatureStats({ id: 'kos', own: true, vy: 'a' }), { ...base, a: base.a + 1 });
+    assert.deepEqual(D.creatureStats({ id: 'kos', own: true, vy: 'h' }), { ...base, h: base.h + 1 });
+    // Uložená hra: karty v ruce i v balíčku si písmeno nesou, zahraný tvor má všude tutéž sílu
+    for (const correct of [true, false]) {
+        const g = scene(correct);
+        const c = g.unit(g.play('postolka', { vy: 'h' }).u);
+        assert.deepEqual([c.a, c.h, g.st.p[0].hp], [S('postolka').a, S('postolka').h + (correct ? 2 : 1), g.st.p[0].max0]);
+    }
+    assert.equal(rows(raised('kos', { vy: 'a' }))[0].text, 'Útok o 1 vyšší.');
+    assert.equal(rows(raised('kos', { vy: 'h' }))[0].text, 'Výdrž o 1 vyšší, a když ho zahraješ v tahu se správnou odpovědí, o 2.');
+    // Nová karta staré písmeno nikdy nedostane a odveta pozná, komu sílu obnovit
+    assert.deepEqual(Object.values(R.BODY_FROM_NEST).sort(), [...BODIES].sort());
+    assert.deepEqual([{ vy: 'a' }, { st: 3 }, { sk: 'l' }, { vy: 'a2' }, { vy: 'o2', sk: 'l' }].map(x => D.isDated(raised('kos', x))), [true, true, false, false, false]);
+    for (const foe of K.BOT_IDS) for (const card of Boti.botDeck(foe, { seed: 'nove', points: 37 }).deck) if (card.vy) assert.ok(BODIES.includes(card.vy), card.vy);
+});
+
 test('server a telefon: stejný stav a události i po převodu na JSON a v pohledu hráče', () => {
-    const own = (id, i) => ({ id, own: true, st: 1, src: 'tvor', ref: id, vy: BODIES[i % 2], sk: SKILLS[i % SKILLS.length] });
+    const own = (id, i) => ({ id, own: true, st: 1, src: 'tvor', ref: id, vy: BODIES[i % BODIES.length], sk: SKILLS[i % SKILLS.length] });
     const sides = ['a', 'b'].map(tag => ({ name: tag, bs: tag, deck: [...BASE.map(own), ...OTHERS.map(id => ({ id }))] }));
     let phone = D.newGame({ seed: 'server', first: 0, sides });
     let server = JSON.parse(JSON.stringify(phone));
@@ -388,15 +410,15 @@ test('server a telefon: stejný stav a události i po převodu na JSON a v pohle
 });
 
 // --- Balíček a boti ---
-test('body síly: vlastní tvor 1, posílení a schopnost po půl bodu, dospělý vyjde jako dřív se třemi hvězdičkami', () => {
+test('body síly: vlastní tvor 1, posílení jídlem 1,5 a schopnost půl bodu', () => {
     const own = (extra) => ({ id: 'kos', own: true, st: 1, ...extra });
-    assert.deepEqual([own({}), own({ vy: 'h' }), own({ vy: 'a', sk: 'l' }), { id: 'kos', own: false, vy: 'a', sk: 'l' }].map(Balicek.pointsOf), [1, 1.5, 2, 0]);
-    assert.equal(Balicek.pointsOf(own({ vy: 'h', sk: 'p' })), Balicek.pointsOf(own({ st: 3 })));
-    assert.deepEqual([Balicek.cardOf(own({ vy: 'a', sk: 'r', ref: 'x' }))].map(c => [c.vy, c.sk, c.st]), [['a', 'r', 1]]);
+    assert.deepEqual([own({}), own({ vy: 'h2' }), own({ vy: 'a2', sk: 'l' }), { id: 'kos', own: false, vy: 'a2', sk: 'l' }].map(Balicek.pointsOf), [1, 2.5, 3, 0]);
+    assert.deepEqual([1, 2, 3].map(st => Balicek.pointsOf(own({ st }))), [1, 1.5, 2], 'karta s hvězdičkami postaru');
+    assert.deepEqual([Balicek.cardOf(own({ vy: 'a2', sk: 'r', ref: 'x' }))].map(c => [c.vy, c.sk, c.st]), [['a2', 'r', 1]]);
 });
 
 test('doporučený balíček: ze stejně silných mají přednost ti, kterým posílení sedí', () => {
-    const wrong = { a: 'h', h: 'a' };
+    const wrong = { a2: 'h2', h2: 'a2' };
     const at = (id, vy, ref) => ({ id, own: true, st: 1, src: 'tvor', ref, vy, sk: 'l' });
     const two = [at('kachna', wrong[K.bodyHint('kachna')], 'horsi'), at('kachna', K.bodyHint('kachna'), 'lepsi')];
     assert.ok(K.bodyHint('kachna'));
@@ -406,10 +428,10 @@ test('doporučený balíček: ze stejně silných mají přednost ti, kterým po
     assert.deepEqual([...Balicek.recommendOwn(entries)].sort(), ids.filter((id, i) => i % 2).sort());
 });
 
-test('bot: výchovu dostane za stejné body jako hráč, posílení podle rady k druhu a schopnosti častěji podle povahy', () => {
+test('bot: výchovu dostane za stejné body jako hráč, posílení, které se k druhu hodí, a schopnosti častěji podle povahy', () => {
     const count = Object.fromEntries(K.BOT_IDS.map(id => [id, Object.fromEntries(SKILLS.map(sk => [sk, 0]))]));
     for (const foe of K.BOT_IDS) for (let i = 0; i < 40; i++) {
-        const points = [0, 6, 13.5, 20, 24][i % 5];
+        const points = [0, 6, 13.5, 24, 34][i % 5];
         const bot = Boti.botDeck(foe, { seed: `v${i}`, points });
         assert.equal(D.validateDeck(bot.deck), '');
         const sum = bot.deck.reduce((n, card) => n + Balicek.pointsOf(card), 0);
@@ -428,8 +450,8 @@ test('bot: ze dvou stejně drahých tvorů zahraje po správné odpovědi toho, 
         const g = scene(correct);
         if (foe) g.put(1, 'cap', { a: 5, h: 1 });
         const st = g.st;
-        const one = D.giveCard(st, 0, { id: 'cap', own: true, st: 1, vy: 'h' });
-        const two = D.giveCard(one.state, 0, { id: 'cap', own: true, st: 1, vy: 'h', sk: 'l' });
+        const one = D.giveCard(st, 0, { id: 'cap', own: true, st: 1, vy: 'h2' });
+        const two = D.giveCard(one.state, 0, { id: 'cap', own: true, st: 1, vy: 'h2', sk: 'l' });
         return Boti.chooseCard(two.state, 0, Boti.LEVELS.medium, {}).card.u === two.u;
     };
     assert.equal(pick(true, true), true, 'Lov porazí tvora s 1 výdrží');
@@ -441,7 +463,7 @@ const raised = (id, extra = {}) => ({ id, own: true, st: 1, ...extra });
 const rows = (card, foe = false) => Texty.blocks(card, { foe }).find(b => b.key === 'vychova').rows;
 test('věty výchovy: útok a výdrž rovnou, slovo tělo ani nedokončená věta se hráči neukáže', () => {
     const texts = [];
-    for (const vy of BODIES) texts.push(Texty.bodyName(vy), Texty.bodyText(vy));
+    for (const t of Object.keys(R.BODY_FROM_NEST)) texts.push(Texty.bodyName(t), Texty.bodyText(t));
     for (const id of K.SPECIES_IDS) for (const sk of SKILLS) {
         texts.push(Texty.skillText(sk, id));
         for (const foe of [false, true]) for (const vy of BODIES) for (const live of [{}, { a: 2, h: 2, m: 2, kw: [], vd: 1 }, { a: 2, h: 2, m: 2, kw: [], vd: 0 }]) {
@@ -453,15 +475,16 @@ test('věty výchovy: útok a výdrž rovnou, slovo tělo ani nedokončená vět
         assert.doesNotMatch(text, /(^|[^\p{L}])těl(o|a|u|em|esn\p{L}*)([^\p{L}]|$)/iu, text);
         assert.doesNotMatch(text, /…|\.\.\.|;|[{}[\]|]|undefined|NaN|zranění|vědění/i, text);
     }
-    assert.equal(Texty.bodyText('a'), 'Útok o 1 vyšší.');
-    assert.equal(Texty.bodyText('h'), 'Výdrž o 1 vyšší, a když tvora zahraješ po správné odpovědi, o 2.');
-    assert.equal(Texty.bodyText('h', 'palena'), 'Výdrž o 1 vyšší, a když ji zahraješ po správné odpovědi, o 2.');
+    assert.equal(Texty.bodyText('a'), 'Útok o 2 vyšší.');
+    assert.equal(Texty.bodyText('h'), 'Výdrž o 2 vyšší, a když tvora zahraješ po správné odpovědi, o 4.');
+    assert.equal(Texty.bodyText('V', 'kos'), 'Útok i výdrž o 1 vyšší, a když ho zahraješ po správné odpovědi, tvůj hrdina dostane 1 výdrž.');
+    assert.equal(Texty.bodyText('h', 'palena'), 'Výdrž o 2 vyšší, a když ji zahraješ po správné odpovědi, o 4.');
     assert.deepEqual([Texty.bodyText('x'), Texty.skillText('x', 'kos'), Texty.bodyName('')], ['', '', '']);
     for (const id of K.SPECIES_IDS) for (const sk of SKILLS) assert.match(Texty.skillText(sk, id), /^Když (ho|ji) zahraješ po správné odpovědi, .+\.$/);
 });
 
 test('čísla ve větách výchovy jsou čísla z pravidel', () => {
-    assert.deepEqual(R.BODY, { h: { h: 1, vedeni: { hp: 1 } }, a: { a: 1 } });
+    assert.deepEqual(R.BODY, { h2: { h: 2, vedeni: { hp: 2 } }, a2: { a: 2 }, o2: { a: 1, h: 1, vedeni: { heroHp: 1 } } });
     assert.deepEqual(R.SKILLS, { r: { rush: true }, l: { hit: 1 }, s: { freeze: true, alone: 1 }, p: { team: 1, alone: 1 }, b: { shield: 3 }, c: { heal: 2, alone: 1 } });
     assert.deepEqual(R.SKILL_SWAP, { r: { kw: 'rychly', vedeni: { atk: 1 } } });
     assert.match(Texty.skillText('l', 'kos'), /tvor soupeře s nejvyšším útokem ztratí 1 výdrž\. Skrytého tvora nenajde\.$/);
@@ -471,38 +494,40 @@ test('čísla ve větách výchovy jsou čísla z pravidel', () => {
     assert.match(Texty.skillText('p', 'palena'), /ostatní tvoji tvorové na poli mají výdrž o 1 vyšší\. Když tam žádný není, má ji o 1 vyšší sama\.$/);
 });
 
-test('rada k druhu: slabému útočníkovi útok, silnému a křehkému výdrž', () => {
-    for (const id of K.SPECIES_IDS) assert.ok(['a', 'h', ''].includes(Texty.bodyAdvice(id)), id);
-    assert.equal(Texty.bodyAdvice('neznamy'), '');
-    const by = (x) => K.SPECIES_IDS.filter(id => Texty.bodyAdvice(id) === x).length;
-    assert.ok(by('a') > 15 && by('h') > 15, `útok ${by('a')}, výdrž ${by('h')}, obojí ${by('')}`);
-    for (const id of K.SPECIES_IDS.filter(x => S(x).kw.includes('jed'))) assert.equal(Texty.bodyAdvice(id), 'h', `${id} porazí jedem i s malým útokem`);
+test('co se k druhu hodí, ví jen balíček bota a pořadí doporučeného balíčku, hráči se to neradí', () => {
+    const by = (x) => K.SPECIES_IDS.filter(id => K.bodyHint(id) === x).length;
+    assert.equal(by('a2') + by('h2') + by(''), K.SPECIES_IDS.length);
+    assert.ok(by('a2') > 15 && by('h2') > 15);
+    assert.equal(K.bodyHint('neznamy'), '');
+    assert.equal(Texty.bodyAdvice, undefined);
 });
 
 test('detail karty vysvětlí posílení i schopnost, na poli řekne, jak to dopadlo', () => {
-    assert.deepEqual(rows(raised('kos', { vy: 'h', sk: 'l' })).map(x => `${x.title}: ${x.text}`), [
-        'Posílená výdrž: Výdrž o 1 vyšší, a když ho zahraješ v tahu se správnou odpovědí, o 2.',
+    assert.deepEqual(rows(raised('kos', { vy: 'h2', sk: 'l' })).map(x => `${x.title}: ${x.text}`), [
+        'Posílená výdrž: Výdrž o 2 vyšší, a když ho zahraješ v tahu se správnou odpovědí, o 4.',
         'Lov: Když ho zahraješ v tahu se správnou odpovědí, tvor soupeře s nejvyšším útokem ztratí 1 výdrž. Skrytého tvora nenajde.'
     ]);
     assert.match(rows(raised('palena', { sk: 's' }), true)[0].text, /^Když ji soupeř zahraje v tahu se správnou odpovědí, tvůj tvor s nejvyšším útokem nesmí v příštím tahu útočit\./);
     const on = (extra) => raised('kos', { a: 3, h: 4, m: 4, kw: [], ...extra });
     const seen = (extra, foe) => rows(on(extra), foe).map(x => [x.text, Boolean(x.off)]);
-    assert.deepEqual(seen({ vy: 'h', vd: 1 }), [['Výdrž o 2 vyšší, protože tvoje odpověď byla správná.', false]]);
-    assert.deepEqual(seen({ vy: 'h', sk: 'p', vd: 0 }, true), [['Výdrž o 1 vyšší. O další 1 ne, protože soupeř odpověděl špatně.', false], ['Tentokrát ne, protože soupeř odpověděl špatně.', true]]);
+    assert.deepEqual(seen({ vy: 'h2', vd: 1 }), [['Výdrž o 4 vyšší, protože tvoje odpověď byla správná.', false]]);
+    assert.deepEqual([seen({ vy: 'o2', vd: 1 }), seen({ vy: 'o2', vd: 0 }, true)].map(x => x[0][0]), ['Útok i výdrž o 1 vyšší. Tvůj hrdina dostal 1 výdrž, protože tvoje odpověď byla správná.', 'Útok i výdrž o 1 vyšší. Hrdina soupeře výdrž nedostal, protože soupeř odpověděl špatně.']);
+    assert.equal(rows(raised('palena', { vy: 'o2' }), true)[0].text, 'Útok i výdrž o 1 vyšší, a když ji soupeř zahraje po správné odpovědi, jeho hrdina dostane 1 výdrž.');
+    assert.deepEqual(seen({ vy: 'h2', sk: 'p', vd: 0 }, true), [['Výdrž o 2 vyšší. O další 2 ne, protože soupeř odpověděl špatně.', false], ['Tentokrát ne, protože soupeř odpověděl špatně.', true]]);
     assert.equal(seen({ sk: 'r', vd: 1, rt: true })[0][1], false, 'v tahu, kdy přišel, Rychlost ještě platí');
     assert.equal(seen({ sk: 'r', vd: 1 })[0][1], true);
     const swap = rows(raised('sokol', { a: 4, h: 2, m: 2, kw: ['rychly'], sk: 'r', vd: 1 }))[0];
     assert.deepEqual([swap.text, Boolean(swap.off)], ['Útok o 1 vyšší, protože tvoje odpověď byla správná. Zaútočit hned smí vždycky.', false]);
     // Bonus samotného druhu je dál ve svém bloku a výchova se do něj nepočítá
-    const bonus = Texty.blocks(raised('sycek', { vy: 'h', sk: 'l' })).find(b => b.key === 'bonus');
+    const bonus = Texty.blocks(raised('sycek', { vy: 'h2', sk: 'l' })).find(b => b.key === 'bonus');
     assert.deepEqual(bonus.rows.map(x => x.text), ['Když ho zahraješ v tahu se správnou odpovědí, má útok o 1 vyšší až do konce hry.']);
-    assert.equal(Texty.blocks(raised('cap', { vy: 'a', sk: 'l' })).some(b => b.rows.some(x => /Nemá žádnou zvláštní schopnost/.test(x.text))), false);
-    const html = Karta.detail(raised('kos', { vy: 'a', sk: 's' })).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
-    assert.match(html, /Výchova z Hnízda Posílený útok: Útok o 1 vyšší\. Uspávání: Když ho zahraješ/);
+    assert.equal(Texty.blocks(raised('cap', { vy: 'a2', sk: 'l' })).some(b => b.rows.some(x => /Nemá žádnou zvláštní schopnost/.test(x.text))), false);
+    const html = Karta.detail(raised('kos', { vy: 'a2', sk: 's' })).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+    assert.match(html, /Výchova z Hnízda Posílený útok: Útok o 2 vyšší\. Uspávání: Když ho zahraješ/);
 });
 
 test('krátký text: bonus v jedné větě a vejde se do panelu, symbol na kartě ukáže naučenou schopnost', () => {
-    assert.match(Texty.short(raised('kachna', { vy: 'h', sk: 'r' })), /Bonus za správnou odpověď: útok o 1 a výdrž o 2 vyšší a smí hned zaútočit\.$|Bonus za správnou odpověď: .*smí hned zaútočit\.$/);
+    assert.match(Texty.short(raised('kachna', { vy: 'h2', sk: 'r' })), /Bonus za správnou odpověď: útok o 1 a výdrž o 3 vyšší a smí hned zaútočit\.$|Bonus za správnou odpověď: .*smí hned zaútočit\.$/);
     for (const id of K.SPECIES_IDS) for (const vy of ['', ...BODIES]) for (const sk of ['', ...SKILLS]) for (const foe of [false, true]) {
         const text = Texty.short(raised(id, { vy, sk }), { foe });
         assert.ok(text.length <= 190, `${id} ${vy}${sk}: ${text.length} znaků`);
@@ -521,12 +546,12 @@ test('průběh: bonus a schopnost jsou jeden krok s popiskem a v záznamu je vid
     const g = scene();
     const foe = g.put(1, 'cap', { a: 5 });
     const run = (id, card) => { const r = g.play(id, card); const steps = Kroky.plan({ before: r.before, events: r.events, frames: r.frames, after: r.state }); return { ...r, steps, bonus: steps.filter(x => x.type === 'vedeni') }; };
-    const lov = run('kos', { vy: 'h', sk: 'l' });
+    const lov = run('kos', { vy: 'h2', sk: 'l' });
     assert.equal(lov.bonus.length, 1);
     assert.deepEqual(lov.bonus[0].changes.map(x => x.u).sort(), [lov.u, foe].sort());
-    assert.equal(Kroky.captionOf(lov.bonus[0]).text, 'Bonus za správnou odpověď: výdrž o 1 vyšší. Lov: tvor soupeře s nejvyšším útokem ztratí 1 výdrž.');
-    assert.equal(Kroky.sentence(lov.bonus[0], who), 'Máš bonus za správnou odpověď, Kos použil schopnost Lov. Kos má výdrž o 1 vyšší, Čáp ztratil 1 výdrž.');
-    const sleep = run('labut', { vy: 'a', sk: 's' }).bonus[0];
+    assert.equal(Kroky.captionOf(lov.bonus[0]).text, 'Bonus za správnou odpověď: výdrž o 2 vyšší. Lov: tvor soupeře s nejvyšším útokem ztratí 1 výdrž.');
+    assert.equal(Kroky.sentence(lov.bonus[0], who), 'Máš bonus za správnou odpověď, Kos použil schopnost Lov. Kos má výdrž o 2 vyšší, Čáp ztratil 1 výdrž.');
+    const sleep = run('labut', { vy: 'a2', sk: 's' }).bonus[0];
     assert.equal(Kroky.captionOf(sleep).text, 'Uspávání za správnou odpověď: tvor soupeře s nejvyšším útokem nesmí v příštím tahu útočit.');
     assert.match(Kroky.sentence(sleep, who), /použila schopnost Uspávání\. Čáp nesmí v příštím tahu útočit\.$/);
     const fast = run('sykora', { sk: 'r' }).bonus;
@@ -544,7 +569,7 @@ test('průběh: bonus a schopnost jsou jeden krok s popiskem a v záznamu je vid
 
 test('panel karty předem řekne, že Lov nemá cíl a že Uspávání, Pomoc nebo Léčení pomůže jen tvorovi samotnému', () => {
     const g = scene();
-    const warn = (sk, id = 'kos') => { const r = D.giveCard(g.st, 0, { id, own: true, st: 1, vy: 'h', sk }); return Nahled.warn(r.state, r.state.p[0].hand.find(c => c.u === r.u)); };
+    const warn = (sk, id = 'kos') => { const r = D.giveCard(g.st, 0, { id, own: true, st: 1, vy: 'h2', sk }); return Nahled.warn(r.state, r.state.p[0].hand.find(c => c.u === r.u)); };
     assert.equal(warn('l'), 'Lov teď nemá na koho zapůsobit.');
     assert.equal(warn('s'), 'Uspávání: nemá koho uspat, výdrž o 1 vyšší má sám.');
     assert.equal(warn('p', 'palena'), 'Pomoc: na poli jiný tvor není, výdrž o 1 vyšší má sama.');

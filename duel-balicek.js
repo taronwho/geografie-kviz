@@ -24,7 +24,7 @@
     // Přepínač nabídky vajec před hrou (85.34): false = příprava balíčku se chová, jako by vejce nebyla, pravidla hry je znají dál
     const EGGS_OPEN = true;
 
-    // --- Body síly (85.19, oddíl 136): vlastní dospívající či dospělý 1, tělo +0,5, naučená schopnost +0,5; mládě, Sbírka a půjčená 0 ---
+    // --- Body síly (85.19, oddíl 136): vlastní dospívající či dospělý 1, tělo +1,5, naučená schopnost +0,5; mládě, Sbírka a půjčená 0 ---
     const pointsOf = (entry) => {
         if (!entry || !entry.own) return 0;
         if (!Duel.isRaised(entry)) return R.POINTS.own + (R.POINTS.stars[entry.st] || 0);

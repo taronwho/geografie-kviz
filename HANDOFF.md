@@ -138,7 +138,7 @@ Všechno popsané v oddílu 1 je nasazené a otestované. Poslední týden přib
 - **Půlnoční výzva** (27. 12. 2026, `docs/sovicka/149-pulnocni-vyzva-revize.md`): známé věci, neomezené pokusy, vejce jednou za 8 správných odpovědí z 12.
 - **Mořský koník, mlok, pět žab a legendární Yatagarasu** (schéma 121, dělal agent Antigravity, `docs/sovicka/147-konik-mlok-yatagarasu-zaby.md`). Kontrola 28. 12. 2026 opravila oči, výrazy,
   barvy, zajímavosti a dlouhá jména na malé kartě duelu (`Mrizka.setName`).
-- **Výchova v Karetním duelu** (27. 12. 2026, oddíly 135 a 136): jídlo posiluje útok, nebo výdrž, hraní učí schopnost. Hráčům se nikdy nepíše slovo tělo.
+- **Výchova v Karetním duelu** (27. 12. 2026, oddíly 135 a 136): jídlo posiluje útok, nebo výdrž, hraní učí schopnost. Od 29. 12. 2026 dává jídlo dva body: útok o 2, výdrž o 2, nebo obojí o 1 (oddíly 135.7 a 136.9), a hra neradí, co je lepší. Hráčům se nikdy nepíše slovo tělo.
 - **Start hry** (27. 12. 2026, oddíl 140): skripty v několika balících, hlídač startu `start-hlidac.js` a spuštění i se špatným datem v telefonu (`nestClock.now()` se nesmí volat, dokud `app.js` startuje).
 - **Postup podle účtu** (`postup-*.js`): hra hosta se nikdy neslučuje s účtem, který už v telefonu má postup.
 - **Nepořádek podle tvora a místa** (22. 12. 2026, `nest-neporadek-ui.js`, `docs/sovicka/90-neporadek.md`, obrázky `docs/obrazky/94-neporadek.md`):

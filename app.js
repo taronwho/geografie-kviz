@@ -254,7 +254,7 @@
     // 123 = Nové předměty do Hnízda (jídlo, hračky, péče, výzdoba, Bylinka zapomnění) jdou darovat, prodat a vyměnit.
     // 124 = Triceratops, stegosaurus, brachiosaurus, archaeopteryx a krevetka (super vzácní) a kapr koi v katalogu Hnízda, domov Podvodní zahrada.
     // 125 = Převod hry ze staré adresy na mudrlant.eu (prenos_ulozit, prenos_vyzvednout, prenos_potvrdit, prenos_stav).
-    const REQUIRED_SCHEMA = 126;
+    const REQUIRED_SCHEMA = 127;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)
     const HISTORY_SIZE = 1500;
     const REQUEST_TIMEOUT = 12000;
@@ -18249,7 +18249,9 @@
             loadTopics: async () => {
                 const ids = ['zemepis', 'vlajky', 'architektura', 'historie', 'literatura', 'hudba', 'umeni', 'film', 'sport', 'fyzika', 'chemie', 'biologie', 'mytologie'];
                 const loaded = await Promise.all(ids.map(id => (TOPIC_BY_ID[id] ? loadTopic(id).catch(() => null) : null)));
-                return Object.fromEntries(ids.map((id, i) => [id, loaded[i] ? loaded[i].items : []]));
+                // Údaje pro druhy otázek navíc (conquest-otazky.js); bez nich jen ubude druhů
+                const extra = await fetchJson('data/dobyvani-otazky.json').catch(() => null);
+                return { ...Object.fromEntries(ids.map((id, i) => [id, loaded[i] ? loaded[i].items : []])), dobyvani: extra };
             },
             award: ({ xp = 0, badge = false }) => {
                 const before = loadProgress();

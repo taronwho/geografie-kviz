@@ -799,11 +799,11 @@ a `pozadi-savci`. U varianty C by se znak Bájní použil jako odznak Bájný tv
 
 - karta půjčená, karta ze Sbírky karet a mládě ve fázi 1 až 3: 0 bodů,
 - vlastní dospívající nebo dospělý tvor: 1 bod (+1 výdrž),
-- talent ★★: +0,5 bodu, ★★★: +1 bod (změřeno 0,6 a 1,1 bodu, váhy sedí),
+- výchova z Hnízda (místo hvězdiček talentu): posílení jídlem +1,5 bodu (do 29. 12. 2026 +0,5), naučená schopnost +0,5 (136.9),
 - hrdina: 1 bod za každé 2 výdrže nad 24 (Pouto 4 a 5 parťáka = 1 bod, změřeno 0,95 bodu ještě s výdrží 20).
 
 **Síla sbírky** = součet bodů 12 nejsilnějších různých druhů, které hráč má (tolik, kolik je tvorů v balíčku, ale ne balíček, který si
-zvolí), plus hrdina. Nejvíc je to 25 bodů (12 dospělých s ★★★ a hrdina s výdrží 26). Kdo dá do
+zvolí), plus hrdina. Nejvíc je to 37 bodů (12 dospělých s posílením a schopností a hrdina s výdrží 26). Kdo dá do
 balíčku slabší tvory nebo mládě, úroveň si tím nesníží, jen si uškodí.
 
 **Výsledky:** (výhry − prohry z posledních 20 her proti lidem) / 10, nejvýš ±1 bod. Hry proti botům se nepočítají.

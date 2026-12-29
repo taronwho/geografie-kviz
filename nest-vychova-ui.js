@@ -6,9 +6,9 @@
 // - okno volby pro tvory, kteří vyrostli dřív, řádek ve Víc a jednou připomínka v bublině,
 // - Bylinka zapomnění (oddíl 138): tlačítko na záložce Duel dospělého tvora, jen když ji hráč má, a stejné okno pro nový výběr.
 // Karetní duel se načítá až na požádání (duel-nacteni.js), proto nic z tohohle souboru na duel-*.js nezávisí: co přesně tělo a schopnost
-// v duelu dělají, řekne duel-texty.js (bodyText, skillText, bodyAdvice), když je po ruce, jinak krátké věty BODY_FX a SKILL_FX.
+// v duelu dělají, řekne duel-texty.js (bodyText, skillText), když je po ruce, jinak krátké věty BODY_FX a SKILL_FX.
 // Texty musí pochopit i hráč, který pravidla nezná (přání uživatele 27. 12. 2026). Každý proto říká, co se rozhoduje, čím to hráč ovlivní,
-// kdy se to rozhodne a co to v Karetním duelu udělá.
+// kdy se to rozhodne a co to v Karetním duelu udělá. Co je pro kterého tvora lepší, se nikde neradí (přání uživatele 29. 12. 2026).
 // Žádné inline styly (CSP), dynamické hodnoty přes style.setProperty.
 (function (root, factory) {
     const node = typeof module === 'object' && module.exports;
@@ -18,20 +18,23 @@
 })(typeof self !== 'undefined' ? self : this, (root, Nest) => {
     'use strict';
     const { BODY_INFO, SKILL_INFO, FOOD_BODY, TOY_SKILL } = Nest;
-    const BODIES = ['h', 'a'];
+    const BODIES = ['h', 'V', 'a'];
     const SKILLS = ['r', 'l', 's', 'p', 'b', 'c'];
-    // Jeden klíč = jedna věc všude: a útok, h výdrž, r rychlost, l lov, s uspávání, p pomoc, b ochrana, c léčení. Kreslené ikony jsou z duelu, barva .vy-<klíč>
+    // Jeden klíč = jedna věc všude: a útok, h výdrž, V obojí, r rychlost, l lov, s uspávání, p pomoc, b ochrana, c léčení. Kreslené ikony jsou z duelu, barva .vy-<klíč>
     const ART = { a: 'stat-utok', h: 'stat-vydrz', r: 'sym-blesk', l: 'sym-terc', s: 'sym-zzz', p: 'sym-vlajka', b: 'stav-stit', c: 'sym-naplast' };
     // Co tělo a schopnost v duelu dělají, dokud nejsou po ruce věty z duel-texty.js (stejné pravidlo jako tabulka v oddílu 135.1)
-    const BODY_FX = { a: 'Útok o 1 vyšší.', h: 'Výdrž o 1 vyšší, a když tvora zahraješ po správné odpovědi, o 2.' };
+    const BODY_FX = {
+        a: 'Útok o 2 vyšší.', h: 'Výdrž o 2 vyšší, a když tvora zahraješ po správné odpovědi, o 4.',
+        V: 'Útok i výdrž o 1 vyšší, a když tvora zahraješ po správné odpovědi, tvůj hrdina dostane 1 výdrž.'
+    };
     const WHEN = 'Když tvora zahraješ po správné odpovědi,';
     const SKILL_FX = {
         r: `${WHEN} smí zaútočit hned.`, l: `${WHEN} tvor soupeře s nejvyšším útokem ztratí 1 výdrž.`,
         s: `${WHEN} tvor soupeře s nejvyšším útokem nesmí v příštím tahu útočit.`, p: `${WHEN} ostatní tvoji tvorové na poli mají výdrž o 1 vyšší.`,
         b: `${WHEN} štít mu v příštím tahu soupeře jednou zachrání až 3 výdrže.`, c: `${WHEN} vrátí tvému hrdinovi 2 výdrže.`
     };
-    // Totéž do dlaždice volby, kde je na větu málo místa
-    const BODY_SHORT = { a: 'Vždy o 1 vyšší.', h: 'O 1 vyšší, po správné odpovědi o 2.' };
+    // Do dlaždice volby a do posuvníku jen o kolik, celou větu má řádek pod dlaždicemi
+    const BODY_SHORT = { a: 'o 2 vyšší', h: 'o 2 vyšší', V: 'o 1 vyšší' };
     // Slovo „tělo“ hráč nikde neuvidí, píše se rovnou útok a výdrž (přání uživatele 27. 12. 2026, hlídá test)
     const HINT = 'Jídlo posiluje útok, nebo výdrž do Karetního duelu. Hraní učí schopnost. Jak na tom tvor je, uvidíš v jeho profilu pod Duel.';
     const TITLE = 'Výchova do duelu';
@@ -45,25 +48,26 @@
     const days = (n) => plural(n, 'den', 'dny', 'dní');
     const infoOf = (k) => BODY_INFO[k] || SKILL_INFO[k];
     const keyOf = (teach) => (teach && (teach.t || teach.s)) || '';
-    const icon = (k, cls = 'vy-ico') => `<img src="icons/duel/${ART[k]}.webp" alt="" class="${cls}" draggable="false">`;
+    const picture = (k, cls) => `<img src="icons/duel/${ART[k]}.webp" alt=""${cls ? ` class="${cls}"` : ''} draggable="false">`;
+    // Obojí má jablko i drápy přes sebe na místě jedné ikony
+    const icon = (k, cls = 'vy-ico') => (k === 'V' ? `<span class="${cls} vy-two" aria-hidden="true">${picture('h')}${picture('a')}</span>` : picture(k, cls));
 
     // ----- Štítek: ikona a slovo -----
     const chipHtml = (k, cls = '') => (infoOf(k) ? `<span data-vychova-chip="${k}" class="vy-fx vy-${k}${cls ? ` ${cls}` : ''}">${icon(k, 'vy-fx-ico')}<span>${esc(infoOf(k).gives)}</span></span>` : '');
     // Věta v Zásobě a v Tržnici bez ohledu na to, kdo je zrovna doma ('' = věc nic neučí)
     const purpose = (itemId) => { const k = FOOD_BODY[itemId] || TOY_SKILL[itemId]; return k ? infoOf(k).use : ''; };
 
-    // ----- Věty o účinku: { body(k), skill(k), advice }. T = duel-texty.js, nebo null -----
+    // ----- Věty o účinku: { body(k), skill(k) }. T = duel-texty.js, nebo null -----
     const sentence = (text) => { const t = String(text || '').trim(); return t ? cap(/[.!?]$/.test(t) ? t : `${t}.`) : ''; };
     // masc = rod tvora (Nest.isMasc), ať okno nemluví o jedné sově jednou jako o něm a jednou jako o ní. Bez něj rod druhu jako na kartě
-    const textsOf = (T, sp = '', advice = '', masc = null) => ({
+    const textsOf = (T, sp = '', masc = null) => ({
         body: (k) => sentence(T && T.bodyText && T.bodyText(k, sp, SEX(masc))) || BODY_FX[k] || '',
-        skill: (k) => sentence(T && T.skillText && T.skillText(k, sp, SEX(masc))) || SKILL_FX[k] || '',
-        advice: T && T.bodyAdvice ? T.bodyAdvice(sp) || '' : advice
+        skill: (k) => sentence(T && T.skillText && T.skillText(k, sp, SEX(masc))) || SKILL_FX[k] || ''
     });
     const SEX = (masc) => (masc === null ? '' : masc ? 'm' : 'f');
     const PLAIN = textsOf(null);
     // Za nadpisem „Posílený útok:“ se slovo útok neopakuje („o 1 vyšší“)
-    const afterLabel = (k, text) => { const word = `${BODY_INFO[k].name} `; return text.startsWith(word) ? text.slice(word.length) : lower(text); };
+    const afterLabel = (k, text) => { const word = `${cap(BODY_INFO[k].low)} `; return text.startsWith(word) ? text.slice(word.length) : lower(text); };
     // Do malých míst stačí první věta (výjimky jsou v celém vysvětlení karty pod lupou): na nízkém displeji se další věty schovají,
     // do dlaždice pod nadpis „Schopnost po správné odpovědi“ jde jen zbytek první věty
     const firstOf = (text) => (String(text).match(/^.*?[.!?](?=\s|$)/) || [String(text)])[0];
@@ -72,7 +76,7 @@
 
     // ----- Souhrn na jeden řádek (záložka O tvorovi): „Vyšší útok a schopnost Lov“, „Zatím vede výdrž a Rychlost“, „Vyšší útok, zatím vede Lov“ -----
     const summary = (v) => {
-        const t = lower(BODY_INFO[v.t].name);
+        const t = BODY_INFO[v.t].low;
         const s = v.s ? SKILL_INFO[v.s].name : '';
         if (v.tFix && v.sFix) return `Vyšší ${t} a schopnost ${s}`;
         if (v.tFix) return s ? `Vyšší ${t}, zatím vede ${s}` : `Vyšší ${t}`;
@@ -82,29 +86,30 @@
     const newsText = (name, news) => (!news || (!news.t && !news.s) ? '' : `${name} má v Karetním duelu ${[news.t ? BODY_INFO[news.t].has : '', news.s ? `schopnost ${SKILL_INFO[news.s].name}` : ''].filter(Boolean).join(' a ')}.`);
 
     // ----- Profil: posuvník těla -----
-    // Kde je jezdec: podíl dnů na útok, bez dnů uprostřed; kraje zůstanou v dráze
-    const bodyAt = (body) => { const all = body.h + body.a; return all ? Math.round(8 + (body.a / all) * 84) : 50; };
-    // Co se rozhoduje, čím a co to udělá, pak co zatím vede a co se kartě hodí. advice = 'a', 'h', '' (obojí stejně)
-    const BODY_RULE = 'Podle toho, co bude jíst víc dní, bude v Karetním duelu o 1 vyšší útok, nebo výdrž.';
-    const bodyLine = (v, advice) => {
-        const word = (k) => `<b>${lower(BODY_INFO[k].name)}</b>`;
-        const fits = advice ? `kartě se víc hodí ${word(advice)}` : 'kartě se hodí obojí';
-        if (!(v.body.h + v.body.a)) return `Téhle ${fits}.`;
-        const now = `${v.body.h === v.body.a ? 'Dnů je stejně, vede poslední jídlo:' : 'Zatím vede'} ${word(v.t)}`;
-        return advice === v.t ? `${now} a kartě se hodí víc.` : `${now}, ${fits}.`;
+    // Dráha má tři stejně široká pásma (výdrž, obojí, útok) a jezdec je vždy celý v tom, které zatím platí: na hranici třetin dnů se
+    // odsune dovnitř. Bez dnů jezdec není, nic ještě nevede
+    const bodyAt = (body) => {
+        const all = body.h + body.a;
+        const share = all ? body.a / all : 0.5;
+        const [from, to, low, high] = body.a >= 2 * body.h && all ? [2 / 3, 1, 72, 95] : body.h >= 2 * body.a && all ? [0, 1 / 3, 5, 28] : [1 / 3, 2 / 3, 39, 61];
+        return Math.round(low + ((share - from) / (to - from)) * (high - low));
     };
+    // Podle čeho se to rozhodne, kolik co dá a co by tvor získal teď
+    const BODY_RULE = 'Co má aspoň dvě třetiny dnů, bude v duelu o 2 vyšší, jinak obojí o 1.';
+    const bodyLine = (v) => (v.body.h + v.body.a ? `Teď by tvor získal <b>${BODY_INFO[v.t].has}</b>.` : `Bez těchto jídel získá <b>${BODY_INFO.h.has}</b>.`);
     // Jen na vyšším displeji: jak se dny počítají
     const BODY_MORE = 'Počítá se první krmení každý den.';
     const left = (n) => `<span class="vy-left">rozhodne se za ${days(n)}</span>`;
-    const bodyPanel = (v, texts) => `<section data-vychova-body="${v.t}" class="hn-panel vy-box">
+    // Popisky pod pásmy
+    const BAND = { h: 'výdrž o 2', V: 'obojí o 1', a: 'útok o 2' };
+    const any = (v) => v.body.h + v.body.a > 0;
+    const bodyPanel = (v) => `<section data-vychova-body="${v.t}" class="hn-panel vy-box">
             <div class="vy-head"><h3 class="hn-ink">Útok, nebo výdrž</h3>${left(v.leftBody)}</div>
-            <div class="vy-scale" role="img" aria-label="Výdrž ${days(v.body.h)}, útok ${days(v.body.a)}">
-                <span class="vy-end vy-h">${icon('h')}<span><b>Výdrž</b><i>${days(v.body.h)}</i></span></span>
-                <span class="vy-bar"><span class="vy-pin" data-vychova-at="${bodyAt(v.body)}"></span></span>
-                <span class="vy-end vy-end-r vy-a"><span><b>Útok</b><i>${days(v.body.a)}</i></span>${icon('a')}</span>
-            </div>
+            <div class="vy-ends"><span class="vy-end vy-h">${icon('h')}<b>Výdrž</b><i>${days(v.body.h)}</i></span><span class="vy-end vy-a"><i>${days(v.body.a)}</i><b>Útok</b>${icon('a')}</span></div>
             <div class="vy-foods hn-ink-2" data-vychova-foods><span>${BODY_INFO.h.from}</span><span>${BODY_INFO.a.from}</span></div>
-            <p class="hn-ink-2 vy-text">${glue(BODY_RULE)} <span data-vychova-advice="${texts.advice || 'oboji'}">${glue(bodyLine(v, texts.advice))}</span><span class="hn-pf-hide-short"> ${glue(BODY_MORE)}</span></p>
+            <div class="vy-bar" role="img" aria-label="Výdrž ${days(v.body.h)}, útok ${days(v.body.a)}">${BODIES.map(k => `<span class="vy-band vy-band-${k}${any(v) && v.t === k ? ' vy-band-on' : ''}"></span>`).join('')}${any(v) ? `<span class="vy-pin" data-vychova-at="${bodyAt(v.body)}"></span>` : ''}</div>
+            <div class="vy-bands hn-ink-2" data-vychova-bands>${BODIES.map(k => `<span${any(v) && v.t === k ? ' class="vy-band-now"' : ''}>${BAND[k]}</span>`).join('')}</div>
+            <p class="hn-ink-2 vy-text">${glue(BODY_RULE)} <span data-vychova-now-gets="${any(v) ? v.t : ''}">${glue(bodyLine(v))}</span><span class="hn-pf-hide-short"> ${glue(BODY_MORE)}</span></p>
         </section>`;
 
     // ----- Profil: žetony schopností -----
@@ -137,7 +142,7 @@
     const whyOf = (v, masc) => {
         const [a, him] = masc ? ['', 'mu'] : ['a', 'jí'];
         if (v.tWait && v.sWait) return { why: `Vyrostl${a} dřív, než výchova začala`, what: `${him} posílení i schopnost jednou vybereš`, rest: 'jídlo a hraní' };
-        return v.tWait ? { why: `Dospíval${a} už před začátkem výchovy`, what: `${him} vyšší útok, nebo výdrž jednou vybereš`, rest: 'jídlo' }
+        return v.tWait ? { why: `Dospíval${a} už před začátkem výchovy`, what: `${him} posílení jednou vybereš`, rest: 'jídlo' }
             : { why: `Schopnost se hraním naučit nestihl${a}`, what: 'ji jednou vybereš', rest: 'hraní' };
     };
     const whyText = (v, masc = true) => { const x = whyOf(v, masc); return `${x.why}, proto ${x.what}. U ostatních rozhoduje ${x.rest}.`; };
@@ -152,7 +157,7 @@
         const row = waitHtml(v, ro, masc) + (forget && !ro && v.tFix && v.sFix ? forgetHtml() : '');
         return {
             settled: rowsHtml(v, texts) + row,
-            growing: `${!v.tFix && !v.tWait ? bodyPanel(v, texts) : ''}${!v.sFix && !v.sWait ? skillPanel(v, texts) : ''}`,
+            growing: `${!v.tFix && !v.tWait ? bodyPanel(v) : ''}${!v.sFix && !v.sWait ? skillPanel(v, texts) : ''}`,
             row: !!row
         };
     };
@@ -193,11 +198,12 @@
     const HERB_TEXT = 'Bylinka se spotřebuje, až volbu potvrdíš.';
     // Na nízkém displeji jsou schopnosti jen ikona a jméno ve dvou řadách a co dělá ta vybraná, řekne věta pod nimi (jinak je věta v dlaždici)
     const saidHtml = (k, texts) => (SKILL_INFO[k] ? `<b class="vy-${k}">${esc(SKILL_INFO[k].name)}:</b> ${esc(glue(lower(tail(texts.skill(k)))))}` : '');
+    const saidBody = (k, texts) => (BODY_INFO[k] ? `<b class="vy-${k}">${esc(BODY_INFO[k].name)}:</b> ${esc(glue(lower(texts.body(k))))}` : '');
     const choiceHtml = (w, h) => {
         const { texts, pick, forget } = w;
         const v = forget ? { tWait: true, sWait: true } : w.v;
         const isNow = (half, k) => Boolean(forget) && forget[half] === k;
-        const body = !v.tWait ? '' : `<div class="vy-group"><div class="vy-ask"><h3 class="hn-ink">Vyšší útok, nebo výdrž?</h3>${texts.advice ? `<span class="vy-tip" data-vychova-tip="${texts.advice}">Víc se hodí ${lower(BODY_INFO[texts.advice].name)}</span>` : ''}</div><div class="vy-opts">${BODIES.map(k => option('t', k, pick.t === k, BODY_SHORT[k], isNow('t', k))).join('')}</div></div>`;
+        const body = !v.tWait ? '' : `<div class="vy-group"><h3 class="hn-ink">Vyšší výdrž, útok, nebo obojí?</h3><div class="vy-opts vy-opts-t">${BODIES.map(k => option('t', k, pick.t === k, BODY_SHORT[k], isNow('t', k))).join('')}</div><p data-vychova-said-t role="status" class="hn-ink vy-said vy-said-t">${saidBody(pick.t, texts)}</p></div>`;
         const skill = !v.sWait ? (v.sFix || !v.tWait ? '' : '<p class="hn-ink-2 vy-text px-0.5">Schopnost teď nevybíráš, do dospělosti ji naučí hračky.</p>')
             : `<div class="vy-group"><h3 class="hn-ink">Schopnost po správné odpovědi</h3><div class="vy-opts vy-opts-s">${SKILLS.map(k => option('s', k, pick.s === k, tail(texts.skill(k)), isNow('s', k))).join('')}</div><p data-vychova-said role="status" class="hn-ink vy-said">${saidHtml(pick.s, texts)}</p></div>`;
         const yes = `<button type="button" data-vychova-yes class="${h.BTN} w-full">${w.left > 1 ? 'Potvrdit a další' : 'Potvrdit'}</button>`;
@@ -259,7 +265,7 @@
                 brief: !s ? who('dospíval', 'dospívali', 'dospívalo', ' před výchovou') : !t ? who('schopnost nezískal', 'schopnost nezískali', 'schopnost nezískalo', '') : who('vyrostl', 'vyrostli', 'vyrostlo', ' před výchovou'),
                 who: !s ? who('dospíval', 'dospívali', 'dospívalo', ' už před začátkem výchovy') : !t ? who('se hraním naučit schopnost nestihl', 'se hraním naučit schopnost nestihli', 'se hraním naučit schopnost nestihlo', '')
                     : who('vyrostl', 'vyrostli', 'vyrostlo', ' dřív, než výchova začala'),
-                what: t && s ? 'posílení a schopnost' : t ? 'vyšší útok, nebo výdrž' : 'schopnost', them: n > 1 ? 'jim' : masc ? 'mu' : 'jí'
+                what: t && s ? 'posílení a schopnost' : t ? 'posílení' : 'schopnost', them: n > 1 ? 'jim' : masc ? 'mu' : 'jí'
             };
         };
 
@@ -307,7 +313,7 @@
         // --- Okno volby. only = jen tenhle tvor (z profilu), back = kam po volbě nebo Nechat na později ---
         let win = null;
         const close = () => { const back = win && win.back; win = null; if (back) back(); else deps.closeDialog(); };
-        const defaults = (state, id) => { const v = N.vychovaOf(state.c[id], id); return { t: texts(state.c[id].sp).advice || v.t, s: v.s || 'p' }; };
+        const defaults = (state, id) => { const v = N.vychovaOf(state.c[id], id); return { t: v.t, s: v.s || 'p' }; };
         const draw = (fresh = false) => {
             const state = load();
             // Mezitím mohl tvor dostat výchovu na jiném zařízení nebo odejít: přeskočí se
@@ -374,6 +380,8 @@
                 pick.closest('.vy-opts').querySelectorAll('[data-vychova-pick]').forEach(el => { el.setAttribute('aria-pressed', String(el === pick)); el.classList.toggle('vy-opt-on', el === pick); });
                 const said = half === 's' ? pick.closest('.vy-group').querySelector('[data-vychova-said]') : null;
                 if (said) said.innerHTML = saidHtml(k, textsFor(load(), win.id));
+                const saidT = half === 't' ? pick.closest('.vy-group').querySelector('[data-vychova-said-t]') : null;
+                if (saidT) saidT.innerHTML = saidBody(k, textsFor(load(), win.id));
                 return;
             }
             if (win.forget && on('[data-vychova-yes]')) { useHerb(on('[data-vychova-yes]')); return; }
