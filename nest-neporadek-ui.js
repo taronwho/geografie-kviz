@@ -21,18 +21,18 @@
             'blakiston', 'trpaslici', 'kralici', 'virginsky', 'brylaty', 'americky'],
         // pírka a slupky slunečnicových semínek
         ptak: ['sykora', 'kos', 'vrabec', 'vlastovka', 'kachna', 'husa', 'labut', 'kivi', 'pav', 'kolibrik', 'kakadu', 'ara', 'tukan', 'slepice',
-            'pstros', 'hyl', 'cervenka', 'stehlik', 'sojka', 'straka', 'strakapoud', 'holub', 'brhlik', 'postolka', 'havran', 'krkavec', 'cikavac',
+            'pstros', 'dodo', 'hyl', 'cervenka', 'stehlik', 'sojka', 'straka', 'strakapoud', 'holub', 'brhlik', 'postolka', 'havran', 'krkavec', 'cikavac',
             'drozd', 'cetie', 'emu', 'tinama', 'sokol', 'kulik', 'vlhovec', 'dudek', 'vlha'],
         // pírko, rybí kostra, krunýř krevety a rybí šupina
-        rybar: ['cap', 'lednacek', 'papuchalk', 'pelikan', 'plamenak', 'albatros', 'tucnak', 'chobotnice', 'alkoun', 'konik'],
+        rybar: ['cap', 'lednacek', 'papuchalk', 'pelikan', 'plamenak', 'albatros', 'tucnak', 'chobotnice', 'alkoun', 'konik', 'bennu'],
         // svlečená kůže a šupiny
-        plaz: ['chameleon', 'jesterka', 'zelvicka', 'naga', 'amfisbaena', 'uzovka', 'varan', 'kareta', 'lochneska', 'hydra', 'bazilisek'],
+        plaz: ['chameleon', 'jesterka', 'zelvicka', 'naga', 'amfisbaena', 'uzovka', 'varan', 'kareta', 'lochneska', 'hydra', 'bazilisek', 'cinskydrak'],
         // průsvitné kousky svlečené kůže
         mlok: ['axolotl', 'salamandra', 'mlok', 'strasna', 'dvoubarva', 'barvirska', 'trojbarva', 'rohatka', 'krevetka'],
         // šupiny a prachová pírka
         pravek: ['raptor', 'pterodaktyl', 'triceratops', 'stegosaurus', 'brachiosaurus', 'archaeopteryx'],
         // ohryzané lístky a drobečky
-        hmyz: ['beruska', 'svetluska', 'rohac', 'rumenice', 'tesarik', 'golias', 'vazka', 'jednorozec', 'koi'],
+        hmyz: ['beruska', 'svetluska', 'rohac', 'rumenice', 'tesarik', 'golias', 'vazka', 'jednorozec', 'koi', 'origami'],
         // ohryzané lístky a stříbrné stopy slizu
         snek: ['snek'],
         // kousky pavučiny
@@ -44,7 +44,7 @@
         // šroubek, matka a kapky oleje
         robot: ['robot'],
         // zlatá duhová pírka a zlaté chmýří
-        bajny: ['noh', 'hipogryf', 'kokatrice', 'garuda', 'aruna', 'yatagarasu'],
+        bajny: ['noh', 'hipogryf', 'kokatrice', 'garuda', 'aruna', 'yatagarasu', 'ohnivak'],
         // zelené ostny s kuličkou
         krtnik: ['krtnik'],
         // chomáčky srsti a krunýře malých raků
@@ -116,6 +116,9 @@
         tun: { y: 1235, x: 12, name: 'Vyčistit dno', tool: NET, done: 'Oblázky na dně jsou čisté a voda průzračná.' },
         tundra: { y: 1191, name: 'Vymést důlek', tool: BROOM, done: 'Důlek na kopečku je čistý a suchý.' },
         koruna: { y: 1187, art: 'nest', name: 'Vymést hnízdo', tool: BROOM, done: 'Hnízdo ve větvích je vymetené a nastlané suchou trávou.' },
+        sad: { y: 1230, name: 'Vymést pelíšek', tool: BROOM, done: 'Proutěný pelíšek je čistý a nastlaný čerstvým jetelem.' },
+        vodopad: { y: 1222, name: 'Omést ostrůvek', tool: BROOM, done: 'Mechový ostrůvek je ometený a zelený.' },
+        mauricius: { y: 1240, name: 'Vymést hnízdo', tool: BROOM, done: 'Hnízdo z palmových listů je čisté a suché.' },
         bazina: { y: 1192, name: 'Uklidit mech', tool: BROOM, done: 'Rákosový ostrůvek je čistý a mech zase načechraný.' },
         zeland: { y: 1209, name: 'Uhrabat listí', tool: RAKE, done: 'Listí před norou je uhrabané a načechrané.' }
     };

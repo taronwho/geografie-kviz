@@ -386,7 +386,8 @@ test('SQL: Dobývání', { skip: !available && 'PostgreSQL není dostupný' }, a
         assert.ok(botMoves(st, 0) > 0, `boti hráli sami (${botMoves(st, 0)})`);
         clock = '2026-12-02T07:30:00Z';
         st = json(state(DEV, game.id));
-        assert.ok(botMoves(st, 0) >= 3 * 5 - 3, `boti dohráli (${botMoves(st, 0)})`);
+        // Bot, kterého jiný bot připraví o všechna území, už táhnout nemůže: jistých je jen 10 z 15 tahů, zbytek hlídá idle() níž
+        assert.ok(botMoves(st, 0) >= 2 * 5, `boti dohráli (${botMoves(st, 0)})`);
         assert.equal(idle(), '0', 'boti s územím vyčerpali tahy období');
         assert.equal(st.budget.left, 5, 'moje tahy zůstaly');
         assert.ok(st.moves.filter(m => m.u !== DEV && m.k === 'attack').every(m => m.s), 'útok bota vede z jeho území');

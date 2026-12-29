@@ -297,7 +297,14 @@
         krevetka: { name: 'Krevetka sladkovodní', short: 'Krevetka', say: 'krevetka', tier: 'super', bug: true, water: true, g: 'f', wings: false, fact: 'Drobná krevetka z potoků a jezírek východní Asie, měří 3 až 4 centimetry. Samička nosí vajíčka pod zadečkem a ovívá je nožkami. Vylíhnou se z nich rovnou hotové malé krevetky.' },
         // Hydra a bazilišek (29. 12. 2026, schéma 131, docs/sovicka/177-hydra-bazilisek.md): Hydra bydlí v bažině, bájný bazilišek na zřícenině
         hydra: { name: 'Hydra', short: 'Hydra', say: 'hydra', tier: 'super', kind: 'pohadka', g: 'f', wings: false, fact: 'Mnohohlavý vodní had z řeckých bájí, který žil v bažinách u Lerny. Kolik měl hlav, vypráví každý jinak: nejčastěji devět, někde i padesát nebo sto. Ve skutečnosti nikdy nežil.' },
-        bazilisek: { name: 'Bazilišek', short: 'Bazilišek', say: 'bazilišek', tier: 'super', kind: 'pohadka', g: 'm', wings: false, fact: 'Král hadů ze středověkých knih o zvířatech. Jeho jméno znamená v řečtině „malý král“ a na hlavě nosí něco jako korunku. Lidé věřili, že jeho pohled je smrtící a že se bojí lasičky. Ve skutečnosti nikdy nežil.' }
+        bazilisek: { name: 'Bazilišek', short: 'Bazilišek', say: 'bazilišek', tier: 'super', kind: 'pohadka', g: 'm', wings: false, fact: 'Král hadů ze středověkých knih o zvířatech. Jeho jméno znamená v řečtině „malý král“ a na hlavě nosí něco jako korunku. Lidé věřili, že jeho pohled je smrtící a že se bojí lasičky. Ve skutečnosti nikdy nežil.' },
+        // Pětice legendárních tvorů (29. 12. 2026, schéma 132, docs/sovicka/178-pet-legendarnich.md): sad, vodopád a ostrovní les jsou nové domovy,
+        // Bennu bydlí v oáze a origami ptáček v dílně. Dodo je skutečný vyhynulý pták, proto nemá kind
+        ohnivak: { name: 'Pták Ohnivák', short: 'Ohnivák', say: 'pták Ohnivák', tier: 'super', kind: 'pohadka', g: 'm', wings: true, fact: 'Pták ze slovanských pohádek, kterému září zlaté peří. V pohádce Karla Jaromíra Erbena Pták Ohnivák a liška Ryška chodí do královské zahrady na zlatá jablka. Ve skutečnosti nikdy nežil.' },
+        cinskydrak: { name: 'Čínský drak', short: 'Čínský drak', say: 'čínský drak', tier: 'super', kind: 'pohadka', g: 'm', wings: false, fact: 'Dlouhý drak z čínských bájí. Létá i bez křídel, patří k vodě a dešti a nosí štěstí. Podle pověsti se v draka promění kapr, který na Žluté řece přeskočí vodopád zvaný Dračí brána. Ve skutečnosti nikdy nežil.' },
+        bennu: { name: 'Bennu', short: 'Bennu', say: 'Bennu', tier: 'super', kind: 'pohadka', g: 'm', wings: true, fact: 'Pták z bájí starého Egypta. Malíři ho kreslili jako šedou volavku se dvěma dlouhými pery na hlavě. Možná právě podle něj vznikla pověst o fénixovi. Ve skutečnosti nikdy nežil.' },
+        dodo: { name: 'Blboun nejapný', short: 'Dodo', say: 'dodo', tier: 'super', g: 'm', wings: false, fact: 'Velký nelétavý pták z ostrova Mauricius, říká se mu dodo nebo dronte mauricijský. Patří mezi holuby. Naposledy ho lidé spolehlivě viděli kolem roku 1662 a dnes je vyhynulý.' },
+        origami: { name: 'Origami ptáček', short: 'Origami ptáček', say: 'origami ptáček', tier: 'super', kind: 'pohadka', g: 'm', wings: false, fact: 'Vymyšlený pohádkový ptáček složený z papíru. Origami je japonské umění skládat papír bez stříhání. Nejstarší známá kniha o skládání papíru pro radost vyšla v Japonsku roku 1797 a učí skládat jeřáby.' }
     };
     const SPECIES_IDS = Object.keys(SPECIES);
     // Sovy = druhy bez super vzácnosti (bezne, vzacne); od 1. 12. 2026 mají barevné formy (docs/SOVICKA.md oddíl 27, OWL_FORMS)
@@ -590,6 +597,12 @@
         // Hydra a bazilišek (29. 12. 2026, oddíl 177): vejce nic neprozradí, ani hlavy, ani korunu
         bismutove: { sp: 'hydra', tone: 'fialova', name: 'Bismutové vejce', hint: 'Duhově lesklé schůdky bismutu stočené do čtverců.', fx: '#7a4fd0', legend: true },
         rozetove: { sp: 'bazilisek', tone: 'modra', name: 'Rozetové vejce', hint: 'Barevná skla složená do rozety z okna katedrály.', fx: '#e0a83a', legend: true },
+        // Pětice (29. 12. 2026, oddíl 178): vejce ukazuje jen materiál a řemeslo, ne tvora
+        filigranove: { sp: 'ohnivak', tone: 'fialova', name: 'Filigránové vejce', hint: 'Krajka ze stříbrných drátků na malinovém smaltu.', fx: '#b0406f', legend: true },
+        celadonove: { sp: 'cinskydrak', tone: 'zelena', name: 'Seladonové vejce', hint: 'Světle zelený porcelán s vyřezanou pivoňkou.', fx: '#8fc0a4', legend: true },
+        fajansove: { sp: 'bennu', tone: 'modra', name: 'Fajánsové vejce', hint: 'Tyrkysová fajáns s lekníny a pásem barevných korálků.', fx: '#2fb5ad', legend: true },
+        ebenove: { sp: 'dodo', tone: 'seda', name: 'Ebenové vejce', hint: 'Černé ebenové dřevo vykládané perletí.', fx: '#d9cfe0', legend: true },
+        lakove: { sp: 'origami', tone: 'zlata', name: 'Lakové vejce', hint: 'Rumělkový lak s krajinou malovanou zlatem.', fx: '#d0432a', legend: true },
         // Pět vajec z leštěných kamenů (28. 12. 2026, oddíl 150): hladký ovál, zlatá výzdoba uvnitř obrysu, nic nenapoví pravěk ani vodu
         achatove: { sp: 'triceratops', tone: 'ruzova', name: 'Achátové vejce', hint: 'Leštěný achát s proužky v barvách západu slunce.', fx: '#e8835a' },
         malachitove: { sp: 'stegosaurus', tone: 'zelena', name: 'Malachitové vejce', hint: 'Zelené kruhy malachitu protkané zlatem.', fx: '#2f9e6b' },
@@ -710,6 +723,12 @@
         // Hydra jako červenofigurová váza s meandrem, bazilišek jako iniciála ve středověkém rukopisu (29. 12. 2026, oddíl 177)
         anticka: { name: 'Antická váza', loc: 'antické vázy', tier: 'vzor', only: ['hydra'], hex: '#c4622d', noun: true },
         iluminovana: { name: 'Iluminovaná', loc: 'iluminované', tier: 'vzor', only: ['bazilisek'], hex: '#1f4aa0' },
+        // Pětice (29. 12. 2026, oddíl 178): chochlomská malba, hedvábný brokát, malba na papyru, barevné země z Chamarelu a vzorovaný papír čijogami
+        chochloma: { name: 'Chochlomská', loc: 'chochlomské', tier: 'vzor', only: ['ohnivak'], hex: '#a8231c' },
+        brokatova: { name: 'Brokátová', loc: 'brokátové', tier: 'vzor', only: ['cinskydrak'], hex: '#0f7a55' },
+        papyrusova: { name: 'Papyrusová', loc: 'papyrusové', tier: 'vzor', only: ['bennu'], hex: '#d3b06a' },
+        sedmibarevna: { name: 'Sedmibarevná', loc: 'sedmibarevné', tier: 'vzor', only: ['dodo'], hex: '#b5533c' },
+        cijogami: { name: 'Papír čijogami', loc: 'papíru čijogami', tier: 'vzor', only: ['origami'], hex: '#a3182a', noun: true },
         // Pravěcí tvorové (28. 12. 2026, oddíl 150): triceratops jako mozaika z barevných kamínků, stegosaurus s deskami z podzimního
         // listí, brachiosaurus porostlý mechem a kapradím jako kus pralesa, archaeopteryx s peřím z broušených drahokamů
         mozaikova: { name: 'Mozaiková', loc: 'mozaikové', tier: 'vzor', only: ['triceratops'], hex: '#2f8fae' },
@@ -2521,6 +2540,11 @@
         yatagarasu: ['Krók-kó!', 'Ke slunci!', 'Tři kroky!', 'Zlatý let!'],
         hydra: ['Sss-sss-sss!', 'Žbluňk!', 'Která hlava?', 'Víc hlav víc ví!'],
         bazilisek: ['Sss!', 'Cink!', 'Korunku vzhůru!', 'Na hradby!'],
+        ohnivak: ['Fíu-fí!', 'Zlaté jablko!', 'Zářím!', 'Frrr!'],
+        cinskydrak: ['Hrrr!', 'Nad vodopád!', 'Prší!', 'Plavu vzduchem!'],
+        bennu: ['Krá-ák!', 'Vychází slunce!', 'Do oázy!', 'Klap-klap!'],
+        dodo: ['Du-dó!', 'Ťap-ťap!', 'Dodo!', 'Spadlo ovoce!'],
+        origami: ['Šust!', 'Cvrk!', 'Přelož mě!', 'Šustí mi křídla!'],
         // Pravěcí tvorové a tvorové pod vodou (oddíl 150)
         triceratops: ['Dup-dup!', 'Frrk!', 'Mám tři rohy!', 'Jé, kapradí!'],
         stegosaurus: ['Dup!', 'Švih ocasem!', 'Chroup-chroup!', 'Na sluníčko!'],
@@ -3807,6 +3831,11 @@
         yatagarasu: { hlad: 'datle', nalada: 'zrcatko', fact: 'V japonských pověstech provedl třínohý krkavec Yatagarasu prvního císaře Džimmu horskými průsmyky jako nebeský posel slunce.' },
         hydra: { hlad: 'rybicka', nalada: 'bubliny', fact: 'Souhvězdí Hydry je největší ze všech 88 na obloze. U nás je nejlépe vidět na jaře.' },
         bazilisek: { hlad: 'mysi-susenka', nalada: 'zrcatko', fact: 'Podle starých knih se bazilišek bál jen lasičky a kohoutího zakokrhání.' },
+        ohnivak: { hlad: 'maliny', nalada: 'zvonecek', fact: 'V ruské pohádce Ohnivák nosí z carské zahrady zlatá jablka. Nejmladšímu careviči po něm zůstane v ruce zářivé pero.' },
+        cinskydrak: { hlad: 'rybicka', nalada: 'klubicko', fact: 'Učenec Wang Fu popsal čínského draka podle devíti zvířat. Parohy má prý jako jelen a krk jako had.' },
+        bennu: { hlad: 'rybicka', nalada: 'zrcatko', fact: 'Po Bennu pojmenovali vědci vyhynulou volavku. Znají ji jen podle kousku jediné kosti a byla nejspíš větší než dnešní volavky.' },
+        dodo: { hlad: 'datle', nalada: 'siska', fact: 'Dodo měl v žaludku velký kámen, který mu pomáhal rozmělnit spadané ovoce a semena. Jeho nejbližší žijící příbuzný je holub nikobarský.' },
+        origami: { hlad: 'seminka', nalada: 'micek-z-peri', fact: 'V Japonsku se říká, že kdo složí tisíc papírových jeřábů, tomu se splní jedno přání.' },
         triceratops: { hlad: 'mrkev', nalada: 'micek-z-peri', fact: 'Triceratops měl v čelistech stovky zubů srovnaných do řad. Když se jeden obrousil, nahradil ho nový.' },
         stegosaurus: { hlad: 'pampeliska', nalada: 'klubicko', fact: 'Stegosaurus spásal nízké rostliny. Trhal je bezzubým zobákem, drobné zuby měl až vzadu v tlamě.' },
         brachiosaurus: { hlad: 'koprivy', nalada: 'siska', fact: 'Brachiosaurus neuměl žvýkat. Listí polykal vcelku a rozložily ho až bakterie ve střevech.' },
@@ -4366,6 +4395,11 @@
         yatagarasu: { name: 'Posel slunce', text: 'Ze sluneční svatyně přinese sladké datle a 3 peříčka.', brings: 'datle a 3 peříčka', gift: { f: 3, i: { datle: 1 } } },
         hydra: { name: 'Víc hlav víc ví', text: 'Z bažiny přinese rybičku a 3 peříčka.', brings: 'rybičku a 3 peříčka', gift: { f: 3, i: { rybicka: 1 } } },
         bazilisek: { name: 'Korunovaný strážce', text: 'Z hradeb přinese myší sušenku a 3 peříčka.', brings: 'myší sušenku a 3 peříčka', gift: { f: 3, i: { 'mysi-susenka': 1 } } },
+        ohnivak: { name: 'Zářivé pero', text: 'Jeho pero svítí jako lampička: přinese lampičku a 3 peříčka.', brings: 'lampičku a 3 peříčka', gift: { f: 3, i: { lampicka: 1 } } },
+        cinskydrak: { name: 'Pán deště', text: 'Přivolá teplý déšť: přinese koupel a 3 peříčka.', brings: 'koupel a 3 peříčka', gift: { f: 3, i: { koupel: 1 } } },
+        bennu: { name: 'Načesaná chocholka', text: 'Rád se upravuje: přinese hřebínek a 3 peříčka.', brings: 'hřebínek a 3 peříčka', gift: { f: 3, i: { hrebinek: 1 } } },
+        dodo: { name: 'Sběrač plodů', text: 'Z ostrovního lesa přinese oříškovou kuličku a 3 peříčka.', brings: 'oříškovou kuličku a 3 peříčka', gift: { f: 3, i: { orisky: 1 } } },
+        origami: { name: 'Šikovné sklady', text: 'Vyrobí novou hračku: přinese peříčko na proutku a 3 peříčka.', brings: 'peříčko na proutku a 3 peříčka', gift: { f: 3, i: { 'pericko-na-proutku': 1 } } },
         triceratops: { name: 'Tři rohy', text: 'Rohem setřese z keře maliny a 3 peříčka.', brings: 'maliny a 3 peříčka', gift: { f: 3, i: { maliny: 1 } } },
         stegosaurus: { name: 'Desky na slunci', text: 'Když se vyhřívá na mýtině, najde pampelišku a 3 peříčka.', brings: 'pampelišku a 3 peříčka', gift: { f: 3, i: { pampeliska: 1 } } },
         brachiosaurus: { name: 'Dlouhý krk', text: 'Z koruny vysokého stromu sundá šišku a 3 peříčka.', brings: 'šišku a 3 peříčka', gift: { f: 3, i: { siska: 1 } } },
@@ -4536,7 +4570,8 @@
         havran: 'HAV', krkavec: 'KRK', kareta: 'KAR', chobotnice: 'CHO',
         triceratops: 'TRI', stegosaurus: 'STG', brachiosaurus: 'BCH', archaeopteryx: 'ARC', koi: 'KOI', krevetka: 'KRV',
         alkoun: 'ALK', drozd: 'DRZ', cetie: 'CET', emu: 'EMU', tinama: 'TIN', sokol: 'SOK', kulik: 'KLK', vlhovec: 'VLH', dudek: 'DUD', vlha: 'VLP',
-        konik: 'KON', mlok: 'MLK', strasna: 'PRS', dvoubarva: 'DVO', barvirska: 'BAR', trojbarva: 'TRO', rohatka: 'RHT', yatagarasu: 'YAT', hydra: 'HYD', bazilisek: 'BAZ'
+        konik: 'KON', mlok: 'MLK', strasna: 'PRS', dvoubarva: 'DVO', barvirska: 'BAR', trojbarva: 'TRO', rohatka: 'RHT', yatagarasu: 'YAT', hydra: 'HYD', bazilisek: 'BAZ',
+        ohnivak: 'OHN', cinskydrak: 'CIN', bennu: 'BNU', dodo: 'DOD', origami: 'ORI'
     };
     const serialOf = (seed, id, c) => {
         let h = hash(`${seed}|${id}|cislo`);
@@ -4736,7 +4771,7 @@
         konik: 'Hippocampus guttulatus', mlok: 'Salamandra salamandra', strasna: 'Phyllobates terribilis',
         dvoubarva: 'Phyllobates bicolor', barvirska: 'Dendrobates tinctorius', trojbarva: 'Epipedobates tricolor', rohatka: 'Proceratophrys boiei',
         triceratops: 'Triceratops horridus', stegosaurus: 'Stegosaurus stenops', brachiosaurus: 'Brachiosaurus altithorax', archaeopteryx: 'Archaeopteryx lithographica',
-        koi: 'Cyprinus rubrofuscus', krevetka: 'Neocaridina davidi'
+        koi: 'Cyprinus rubrofuscus', krevetka: 'Neocaridina davidi', dodo: 'Raphus cucullatus'
     };
     // Data sběratelské karty (nest-card.js kreslí): vše skutečné z tvora, nic vymyšleného
     // Póza karty: uložená u karty (c.kr.o), jinak spočítaná ze semínka (mládě s náhledem karty)
