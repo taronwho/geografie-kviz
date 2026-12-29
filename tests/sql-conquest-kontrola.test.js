@@ -256,10 +256,10 @@ test('SQL: kontrola Dobývání (schéma 109)', { skip: !available && 'PostgreSQ
         assert.deepEqual([A, C].map(u => claim(u, g.id).xp), [50, 50], 'společné třetí místo: oba plnou odměnu');
     });
 
-    await t.test('další kolo (bod 3): vyřazený člověk ve hře už jen s boty smí Chci další kolo; dokud na mapě je jiný člověk, ne a server to řekne', () => {
+    await t.test('další kolo (bod 3, kola po hodině): vyřazený člověk ve hře už jen s boty smí Chci další kolo; dokud na mapě je jiný člověk, ne a server to řekne', () => {
         const [A, B] = people(2);
         clock = '2026-12-10T10:00:00Z';
-        const solo = create(A, { players: 2 });
+        const solo = create(A, { players: 2, ...HOUR });
         const bot = addBots(A, solo.id, 1, 'easy').players.find(p => p.bot).id;
         clearMap(solo.id); place(solo.id, 'Q36', bot, { home: true });
         q(`delete from player_items where user_id = '${A}'`);
@@ -268,12 +268,12 @@ test('SQL: kontrola Dobývání (schéma 109)', { skip: !available && 'PostgreSQ
         clock = plus(clock, 10); st = state(A, solo.id);
         assert.deepEqual([st.round.done, st.round.can_ready], [true, true], 'bot dohrál, vyřazený rozhoduje');
         assert.ok(json(roundReady(A, solo.id)).next_at, 'odpočet běží');
-        clock = plus(clock, 11);
+        clock = plus(clock, 6);
         assert.equal(state(A, solo.id).round.period, 1);
         // Ve hře je další člověk s územím: vyřazený chce další kolo sám a nic neblokuje
-        const pair = started([A, B], {}, ['Q213', 'Q36']);
+        const pair = started([A, B], HOUR, ['Q213', 'Q36']);
         place(pair.id, 'Q213', null);
-        for (let i = 0; i < 2; i++) ok(build(B, pair.id, 'Q36', 'fortify', false));
+        for (let i = 0; i < 3; i++) ok(build(B, pair.id, 'Q36', 'fortify', false));
         st = state(A, pair.id);
         assert.deepEqual([st.round.done, st.round.can_ready, st.round.ready], [true, false, [A]]);
         denied(roundReady(A, pair.id), /Další kolo chtějí hráči, kteří mají na mapě území\./);
