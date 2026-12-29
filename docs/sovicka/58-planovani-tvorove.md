@@ -6,7 +6,7 @@ Seznam **60 tvorů**, kteří se líhnou z vajec, v aplikaci ještě nejsou (nad
 
 - **Pouze právně čisté motivy (public domain / příroda / vlastní nápady):** reální živočichové, pravěk a dinosauři, klasická světová mytologie, středověké bestiáře, pohádky s dávno vypršenými autorskými právy a vlastní autorské nápady.
 - **Vynechat chráněné značky, knihy, filmy a hry:** žádní Pokémoni, postavy z Harryho Pottera, Zaklínače, Pána prstenů, Minecraftu, Maria, Final Fantasy, Avataru, Star Wars, Vetřelce apod. (ani rozpoznatelné názvy konkrétních ras).
-- **Generování obrázků:** primárně nejlevnější model `gemini-3.1-flash-lite-image` přes **Gemini REST Batch API s `inlineData`** (cca 0,39 Kč/obrázek; celá sada 25 zdrojů cca 10 Kč); po vizuální kontrole jednotlivé opravy standardním `generateContent` Lite. Komerční použití výstupů z placeného Gemini API je povolené.
+- **Generování obrázků:** primárně vestavěné kredity v Antigravity; při vyčerpání pak nejlevnější model `gemini-3.1-flash-lite-image` (Nano Banana 2 Lite) přes **Gemini REST Batch API s `inlineData`** (cca 0,39 Kč/obrázek; celá sada 25 zdrojů cca 10 Kč) a jednotlivé opravy standardním `generateContent` Lite. Komerční použití výstupů z placeného Gemini API je povolené.
 - **Stav přidávání:** `[ ]` = čeká, `[x]` = přidáno (nebo připraveno, je-li to napsané).
 
 ---
@@ -95,11 +95,80 @@ Seznam **60 tvorů**, kteří se líhnou z vajec, v aplikaci ještě nejsou (nad
 - [ ] **Kouzelná labuť / „Ošklivé káčátko“** *(H. Ch. Andersen)* — pohádková verze *(pozn.: reálná `labut` s proměnou z ošklivého káčátka už ve hře je od 20. 12. 2026)*
 - [ ] **Origami / křišťálový ptáček** — vlastní autorský motiv (stejně jako `robot`)
 
+### 8. Ptáci vyskytující se v ČR (50, přidáno do plánu 29. 12. 2026)
+
+*Kromě druhů, které už jsou ve hře, a dudka chocholatého s vlhou pestrou ze sekce 1.*
+
+#### Pěvci ze zahrad, parků a lesů (21)
+
+- [ ] **Sýkora modřinka** (*Cyanistes caeruleus*) — modrá čepička a žluté bříško, častý návštěvník krmítek
+- [ ] **Sýkora parukářka** (*Lophophanes cristatus*) — výrazná černobílá chocholka, žije v jehličnatých lesích
+- [ ] **Mlynařík dlouhoocasý** (*Aegithalos caudatus*) — kulatá bílo-růžová kulička s dlouhým ocáskem
+- [ ] **Pěnkava obecná** (*Fringilla coelebs*) — nejpočetnější pták v ČR, samec s růžovou hrudí a modrošedou hlavou
+- [ ] **Zvonek zelený** (*Chloris chloris*) — olivově zelený se žlutým lemem křídel
+- [ ] **Čížek lesní** (*Spinus spinus*) — drobný žlutozelený pěvec s černou čepičkou
+- [ ] **Dlask tlustozobý** (*Coccothraustes coccothraustes*) — mohutný zobák na louskání pecek třešní
+- [ ] **Křivka obecná** (*Loxia curvirostra*) — zkřížené špičky zobáku na vybírání semen ze šišek
+- [ ] **Brkoslav severní** (*Bombycilla garrulus*) — elegantní chocholka a červené špičky letek, zimní host
+- [ ] **Králíček obecný** (*Regulus regulus*) — nejmenší pták Evropy se zlatožlutým proužkem na temeni
+- [ ] **Střízlík obecný** (*Troglodytes troglodytes*) — drobný hnědý ptáček s kolmo vztyčeným ocáskem
+- [ ] **Rehek domácí** (*Phoenicurus ochruros*) — tmavě šedý s rezavým ocáskem, hnízdí u domů
+- [ ] **Konipas bílý** (*Motacilla alba*) — černobílý štíhlý ptáček, neustále pohupuje dlouhým ocasem
+- [ ] **Skřivan polní** (*Alauda arvensis*) — symbol jara a polí, zpívá vysoko v letu
+- [ ] **Slavík obecný** (*Luscinia megarhynchos*) — nenápadný hnědý pěvec, proslulý zpěvák
+- [ ] **Žluva hajní** (*Oriolus oriolus*) — zářivě žlutý samec s černými křídly v korunách stromů
+- [ ] **Špaček obecný** (*Sturnus vulgaris*) — kovově lesklý s bílými perličkami, skvělý imitátor hlasů
+- [ ] **Drozd zpěvný** (*Turdus philomelos*) — skvrnitá hruď, tyrkysová vejce s černými tečkami *(jiný druh než americký `drozd`)*
+- [ ] **Jiřička obecná** (*Delichon urbicum*) — blízká příbuzná vlaštovky s bílým kostřecem a hnízdem pod střechou
+- [ ] **Šoupálek dlouhoprstý** (*Certhia familiaris*) — šplhá po kůře stromů směrem vzhůru
+- [ ] **Ťuhýk obecný** (*Lanius collurio*) — černá maska přes oči a rezavá záda, hnízdí v trnitých keřích
+
+#### Šplhavci, kukačky, rorýsi, krkavcovití a holubovití (8)
+
+- [ ] **Datel černý** (*Dryocopus martius*) — náš největší šplhavec, celý černý s rudou čepičkou
+- [ ] **Žluna zelená** (*Picus viridis*) — zelený šplhavec s červenou čepičkou, hledá mravence na zemi
+- [ ] **Kukačka obecná** (*Cuculus canorus*) — známý hnízdní parazit s voláním „kuku“
+- [ ] **Rorýs obecný** (*Apus apus*) — srpovitá křídla, téměř celý život tráví ve vzduchu
+- [ ] **Vrána šedá** (*Corvus cornix*) — šedé tělo a černá hlava s křídly
+- [ ] **Kavka obecná** (*Coloeus monedula*) — menší krkavcovitý pták se světlýma očima a šedým zátylkem
+- [ ] **Ořešník kropenatý** (*Nucifraga caryocatactes*) — tmavě hnědý s bílými kapkami, ukládá si oříšky
+- [ ] **Hrdlička zahradní** (*Streptopelia decaocto*) — pískově šedá s černým půlměsícem na krku
+
+#### Dravci (6)
+
+- [ ] **Káně lesní** (*Buteo buteo*) — náš nejběžnější dravec, krouží nad loukami a poli
+- [ ] **Orel mořský** (*Haliaeetus albicilla*) — náš největší dravec se žlutým zobákem a bílým ocasem
+- [ ] **Krahujec obecný** (*Accipiter nisus*) — obratný lesní lovec s příčně pruhovanou hrudí
+- [ ] **Jestřáb lesní** (*Astur gentilis*) — silný lesní dravec s bílým nadočním proužkem
+- [ ] **Luňák červený** (*Milvus milvus*) — rezavý dravec s výrazně vykrojeným vidlicovitým ocasem
+- [ ] **Moták pochop** (*Circus aeruginosus*) — loví v nízkém letu nad rákosím a mokřady
+
+#### Vodní ptáci, brodiví a bahňáci (11)
+
+- [ ] **Volavka popelavá** (*Ardea cinerea*) — vysoký šedobílý pták s černou chocholkou u rybníků
+- [ ] **Volavka bílá** (*Ardea alba*) — sněhobílá elegantní volavka
+- [ ] **Čáp černý** (*Ciconia nigra*) — plachý lesní čáp s kovově černým peřím a červeným zobákem
+- [ ] **Jeřáb popelavý** (*Grus grus*) — vysoký pták s červenou korunkou a hlasitým troubením
+- [ ] **Potápka roháč** (*Podiceps cristatus*) — ozdobné límce a růžky v jarním šatu, vozí mláďata na zádech
+- [ ] **Lyska černá** (*Fulica atra*) — černý vodní pták s nápadnou bílou lysinou na čele
+- [ ] **Slípka zelenonohá** (*Gallinula chloropus*) — tmavá vodní slípka s červeným zobákem se žlutou špičkou
+- [ ] **Kormorán velký** (*Phalacrocorax carbo*) — tmavý rybář, po lovu suší roztažená křídla
+- [ ] **Racek chechtavý** (*Chroicocephalus ridibundus*) — v létě tmavohnědá hlava, běžný u českých vod
+- [ ] **Čejka chocholatá** (*Vanellus vanellus*) — dlouhá tenká chocholka a kovově zelený hřbet na lukách
+- [ ] **Skorec vodní** (*Cinclus cinclus*) — zavalitý hnědý ptáček s bílou náprsenkou v horských potocích
+
+#### Hrabaví a polní ptáci (4)
+
+- [ ] **Bažant obecný** (*Phasianus colchicus*) — pestrobarevný kohout s dlouhým ocasem
+- [ ] **Koroptev polní** (*Perdix perdix*) — zavalitý polní pták s rezavou tváří a podkovou na břiše
+- [ ] **Křepelka polní** (*Coturnix coturnix*) — drobný tažný hrabavý pták s voláním „pět peněz“
+- [ ] **Tetřev hlušec** (*Tetrao urogallus*) — vzácný horský obr s vějířovitým ocasem a červeným obočím
+
 ---
 
-### Přidáno navíc mimo původních 60 (44 druhů; stav ke 27. 12. 2026 = celkem 105 druhů ve hře, z původních 60 zbývá 36)
+### Přidáno navíc mimo původních 60 (45 druhů; stav ke 29. 12. 2026 = celkem 111 druhů v `nest.js`, v plánu zbývá 81 druhů: 31 z původních 60 + 50 ptáků z ČR)
 
 - **Sovy ze světa (4):** sýček králičí (`kralici`), výr virginský (`virginsky`), puštík brýlatý (`brylaty`), výreček americký (`americky`).
 - **Další běžní a vzácní ptáci (24):** sýkora koňadra (`sykora`), kos černý (`kos`), vrabec domácí (`vrabec`), čáp bílý (`cap`), vlaštovka obecná (`vlastovka`), kachna divoká (`kachna`), husa velká (`husa`), ara ararauna (`ara`), stehlík obecný (`stehlik`), sojka obecná (`sojka`), straka obecná (`straka`), strakapoud velký (`strakapoud`), holub hřivnáč (`holub`), brhlík lesní (`brhlik`), poštolka obecná (`postolka`), havran polní (`havran`), alkoun úzkozobý (`alkoun`), drozd stěhovavý (`drozd`), cetie jižní (`cetie`), emu hnědý (`emu`), tinama větší (`tinama`), sokol stěhovavý (`sokol`), kulík zlatý (`kulik`), vlhovec červenokřídlý (`vlhovec`).
-- **Plazi, obojživelníci a bezobratlí (12):** kareta obrovská (`kareta`), pralesnička strašná (`strasna`), pralesnička dvoubarevná (`dvoubarva`), pralesnička barvířská (`barvirska`), pralesnička trojbarvá (`trojbarva`), rohatka Boieova (`rohatka`), sklípkan barevný (`tarantule`), roháč obecný (`rohac`), hlemýžď zahradní (`snek`), ruměnice pospolná (`rumenice`), tesařík alpský (`tesarik`), goliáš obrovský (`golias`).
+- **Plazi, obojživelníci a bezobratlí (13):** kareta obrovská (`kareta`), pralesnička strašná (`strasna`), pralesnička dvoubarevná (`dvoubarva`), pralesnička barvířská (`barvirska`), pralesnička trojbarvá (`trojbarva`), rohatka Boieova (`rohatka`), sklípkan barevný (`tarantule`), roháč obecný (`rohac`), hlemýžď zahradní (`snek`), ruměnice pospolná (`rumenice`), tesařík alpský (`tesarik`), goliáš obrovský (`golias`), krevetka sladkovodní (`krevetka`).
 - **Bájní a legendární (4):** Aruna (`aruna`), Cikavac (`cikavac`), Lochneská příšera (`lochneska`), Jednorožec (`jednorozec`).
