@@ -337,12 +337,12 @@
         { id: 'hrnek', hidesHand: true, title: 'Hrnek kakaa', slot: 'hand', hue: 180, chest: 50 },
         // Sady doplňků k tématům (docs/OBRAZKY.md č. 177–204, docs/DOPLNKY-TEMAT.md): ke kusu za zběhlost (výše) dva další kusy na jiných místech,
         // první za odznak tématu 3. stupně (300 správných odpovědí v tématu), druhý za 5. stupeň (1000). Pořadí v tématu = pořadí v sadě (topicSet).
-        // fixed = nová ruka a nepřebarvitelné části jsou i ve vrstvě <id>-zaklad.webp (scripts/owl-accessories.py FIXED_SPLIT)
+        // Ruku, peří a obrys barevné varianty nemění (scripts/oblekani-barvy.py). fixed má jen vlaječka: tyčka je nad vlajkou státu (<id>-zaklad.webp)
         { id: 'cestovatelsky-klobouk', hidesHat: true, title: 'Cestovatelský klobouk', slot: 'head', hue: 35, badge: 'tema-zemepis-300' },
         { id: 'globus', hidesHand: true, title: 'Globus', slot: 'hand', hue: 205, badge: 'tema-zemepis-1000' },
         { id: 'namornicka-cepice', hidesHat: true, title: 'Námořnická čepice', slot: 'head', hue: 220, badge: 'tema-vlajky-300' },
         { id: 'praporky', title: 'Signální praporky', slot: 'neck', hue: 0, badge: 'tema-vlajky-1000' },
-        // Dvourohý klobouk (č. 181): černá plocha se přebarvuje, peří hlavy pod ním a zlatý lem jsou v <id>-zaklad.webp
+        // Dvourohý klobouk (č. 181): přebarvuje se jen černá plocha, peří a zlatý lem ne
         { id: 'dvourohy-klobouk', hidesHat: true, title: 'Dvourohý klobouk', slot: 'head', hue: 40, badge: 'tema-historie-300' },
         { id: 'krejzlik', title: 'Krejzlík', slot: 'neck', hue: 0, badge: 'tema-historie-1000' },
         { id: 'blesk', hidesHand: true, title: 'Blesk vládce hromu', slot: 'hand', hue: 45, badge: 'tema-mytologie-300' },

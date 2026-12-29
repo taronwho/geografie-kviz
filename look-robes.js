@@ -21,7 +21,8 @@
 
     let robe = 'vinova';
     let robeColor = Look.ROBE_COLOR_DEFAULT;
-    let note = '';
+    // Zamčený talár, na který hráč klepl: karta řekne, za co se odemkne
+    let locked = null;
     const retint = (img) => {
         const keep = img.hasAttribute('data-keep');
         const color = img.getAttribute('data-robe-color') || (!keep && robe === CUSTOM ? robeColor : null);
@@ -33,6 +34,9 @@
             if (img.getAttribute('data-owl-tint') === key) return;
             img.setAttribute('data-owl-base', vinova);
             img.setAttribute('data-owl-tint', key);
+            // Už přebarvená sova se vymění hned, bez probliknutí vínové
+            const now = RobeColor.ready(vinova, color);
+            if (now) { if (img.getAttribute('src') !== now) img.setAttribute('src', now); return; }
             if (!/^blob:/.test(img.getAttribute('src') || '')) img.setAttribute('src', vinova);
             RobeColor.tint(vinova, color).then(url => { if (img.getAttribute('data-owl-tint') === key && url) img.setAttribute('src', url); });
             return;
@@ -58,89 +62,75 @@
         });
         observer.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['src', 'data-robe-color'] });
     };
-    // Náhled při tažení posuvníkem (okno se překreslí až po puštění, 'change'): sova v dlaždici a puntík barvy
+    // Tažení posuvníkem: velká sova v okně, její dlaždice i čip Oblek se přebarvují hned, uloží se až po puštění ('change')
     const draft = (scope) => {
         const hue = scope.querySelector('[data-robe-hue]');
         const light = scope.querySelector('[data-robe-light]');
         return hue && light ? (Look.cleanRobeColor(`${Math.round(Number(hue.value) / 5) * 5 % 360}.${Math.round(Number(light.value) / 5) * 5}`) || robeColor) : robeColor;
     };
     document.addEventListener('input', (event) => {
-        const range = event.target.closest && event.target.closest('[data-robe-hue], [data-robe-light]');
-        const box = range ? range.closest('[data-robe-custom]') : null;
+        const box = event.target.closest && event.target.closest('[data-robe-hue], [data-robe-light]') ? event.target.closest('[data-robe-custom]') : null;
         if (!box) return;
         const color = draft(box);
-        const preview = box.querySelector('[data-robe-preview]');
-        if (preview) preview.setAttribute('data-robe-color', color);
+        (box.closest('[data-look="owl"]') || box).querySelectorAll('[data-robe-preview], [data-owl-slots] [data-owl] > img').forEach(img => img.setAttribute('data-robe-color', color));
     });
 
-    // Horní řádek karty: dlaždice vlastní barvy, vedle ní nadpis „Barva obleku“ s názvem taláru a pod ním posuvníky odstínu a světlosti
-    // vedle sebe; zamčená do úrovně 20 („Od 20. úrovně“, posuvníky se neukážou). Nadpis a vlastní barva sdílejí jeden řádek vysoký
-    // jako dlaždice, ať se karta Mudrlant vejde bez posouvání i na 360×640 (s nejdelším výběrem doplňků). Posuvníky mají pruhy z tříd
-    // (duha, tma → světlo), žádné vložené styly (CSP).
-    const headRow = (ctx, heading) => {
-        const item = Look.find('robes', CUSTOM);
-        if (!item) return `<div class="mb-1 px-1">${heading}</div>`;
-        const open = Look.isUnlocked(item, ctx);
-        const selected = ctx.prefs.robe === CUSTOM;
-        const color = ctx.prefs.robeColor || Look.ROBE_COLOR_DEFAULT;
+    // Posuvníky vlastní barvy jsou vidět, jen když ji Mudrlant nosí: ukazují tak vždy barvu, kterou má na sobě
+    const sliders = (color) => {
         const [hue, light] = color.split('.').map(Number);
-        const tile = `<button type="button" data-robe-pick="${CUSTOM}" ${open ? '' : 'aria-disabled="true"'} aria-pressed="${selected}" aria-label="${esc(item.title)}${open ? '' : ', zamčeno: od 20. úrovně'}" title="${esc(item.title)}${open ? '' : ': od 20. úrovně'}"
-                class="relative flex h-11 w-11 shrink-0 p-px ${open ? '' : 'cursor-not-allowed'}">
-                <span class="robe-rainbow flex h-full w-full items-center justify-center rounded-xl p-0.5 ${selected ? 'ring-2 ring-brand-500' : ''}"><span class="flex h-full w-full items-center justify-center rounded-[0.6rem] bg-slate-50 dark:bg-slate-700"><img src="icons/topics/sova-vitej.webp" alt="" data-keep data-robe-preview data-robe-color="${esc(color)}" class="h-9 w-full max-w-[2.25rem] object-contain ${open ? '' : 'opacity-40 grayscale'}"></span></span>
-                ${open ? '' : '<span class="absolute bottom-0.5 right-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-slate-600 text-white ring-1 ring-white dark:bg-slate-300 dark:text-slate-900 dark:ring-slate-800" aria-hidden="true"><i data-lucide="lock" class="h-2 w-2"></i></span>'}
-            </button>`;
-        const below = open
-            ? `<div class="mt-1 flex items-center gap-3">
-                    <input type="range" min="0" max="355" step="5" value="${hue}" data-robe-hue aria-label="Vlastní barva obleku: odstín" class="robe-range robe-range-hue h-4 min-w-0 flex-1 cursor-pointer">
-                    <input type="range" min="-40" max="40" step="5" value="${light}" data-robe-light aria-label="Vlastní barva obleku: světlost" class="robe-range robe-range-light h-4 min-w-0 flex-1 cursor-pointer">
-                </div>`
-            : '<p class="mt-0.5 text-[11px] font-bold leading-tight text-slate-500 dark:text-slate-400">Vlastní barva obleku: Od 20. úrovně</p>';
-        return `<div data-robe-custom ${open ? '' : 'data-locked '}class="mb-1 flex items-center gap-2 px-1">${tile}<div class="min-w-0 flex-1">${heading}${below}</div></div>`;
+        const row = (label, input) => `<label class="flex h-7 items-center gap-2 text-[12px] font-bold text-slate-600 dark:text-slate-300"><span class="w-14 shrink-0">${label}</span>${input}</label>`;
+        return `<div data-robe-custom class="flex flex-col">
+            ${row('Odstín', `<input type="range" min="0" max="355" step="5" value="${hue}" data-robe-hue aria-label="Vlastní barva obleku: odstín" class="robe-range robe-range-hue h-4 min-w-0 flex-1 cursor-pointer">`)}
+            ${row('Světlost', `<input type="range" min="-40" max="40" step="5" value="${light}" data-robe-light aria-label="Vlastní barva obleku: světlost" class="robe-range robe-range-light h-4 min-w-0 flex-1 cursor-pointer">`)}
+        </div>`;
     };
+    // Krátký název pod dlaždicí: „Vínový talár“ → „Vínový“, vlastní barva → „Vlastní“
+    const shortTitle = (item) => item.title.split(' ')[0];
 
     Look.register({
-        id: 'robes', tab: 'owl', title: 'Barva obleku', order: 20, tight: true, noTitle: true,
-        // Kompaktně (karta Mudrlant se vejde bez posouvání): osm talárů v jedné řadě, jen sova v dlaždici 44 px, zamčená zašedlá se zámkem;
-        // název a jak se odemyká je v popisku (i pro čtečku) a vpravo v nadpisu (vybraný talár, nebo zamčený, na který hráč klepl).
-        // Řada sahá i do okraje karty a tlačítka nemají mezery (i na 360 px aspoň 40 px na šířku); mezeru mezi dlaždicemi dělá okraj
-        // tlačítka kolem barevného podkladu. Vlastní barva je v řádku s nadpisem nad nimi (headRow).
+        // panel: kreslí ho šatník (look-satnik.js) po klepnutí na Oblek, samostatnou kartu v Nastavení nemá
+        id: 'robes', tab: 'owl', title: 'Barva obleku', order: 20, panel: true, noTitle: true,
+        reset: () => { locked = null; },
         render: (ctx) => {
+            // Šatník se načítá až po tomhle souboru
+            const Wardrobe = window.MudrlantWardrobe || null;
             const chosen = ctx.prefs.robe;
-            const tiles = Look.ROBES.filter(item => item.id !== CUSTOM).map(item => {
+            const color = ctx.prefs.robeColor || Look.ROBE_COLOR_DEFAULT;
+            const mine = Look.ROBES.filter(item => Look.isUnlocked(item, ctx)).length;
+            const tiles = Look.ROBES.map(item => {
                 const open = Look.isUnlocked(item, ctx);
                 const selected = item.id === chosen;
-                const art = owlSrc('icons/topics/sova-vitej.webp', item.id);
-                const lockText = open ? '' : Look.unlockText(item).replace('Úroveň', 'Úr.');
-                return `<button type="button" data-robe-pick="${item.id}" ${open ? '' : 'aria-disabled="true"'} aria-pressed="${selected}" aria-label="${esc(item.title)}${open ? '' : `, zamčeno: ${esc(Look.unlockText(item))}`}" title="${esc(item.title)}${open ? '' : `: ${esc(Look.unlockText(item))}`}"
-                    class="relative flex h-11 min-w-0 p-px ${open ? '' : 'cursor-not-allowed'}">
-                    <span class="flex h-full w-full min-w-0 items-center justify-center rounded-xl ${selected ? 'bg-brand-50 ring-2 ring-brand-500 dark:bg-brand-950' : 'bg-slate-50 dark:bg-slate-700/50'}"><img src="${art}" alt="" data-keep class="h-10 w-full max-w-[2.5rem] object-contain ${open ? '' : 'opacity-40 grayscale'}"></span>
-                    ${open ? '' : `<span class="absolute bottom-0.5 right-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-slate-600 text-white ring-1 ring-white dark:bg-slate-300 dark:text-slate-900 dark:ring-slate-800" aria-hidden="true"><i data-lucide="lock" class="h-2 w-2"></i></span>`}
-                    <span class="sr-only">${esc(lockText)}</span>
-                </button>`;
+                const how = open ? '' : Look.unlockText(item);
+                const art = item.custom ? 'icons/topics/sova-vitej.webp' : owlSrc('icons/topics/sova-vitej.webp', item.id);
+                return `<button type="button" data-robe-pick="${item.id}" ${open ? '' : 'aria-disabled="true"'} aria-pressed="${selected}" aria-label="${esc(item.title)}${open ? '' : `, zamčeno: ${esc(how)}`}" title="${esc(item.title)}${open ? '' : `: ${esc(how)}`}" class="flex min-w-0 p-0.5 active:scale-95">
+                    <span class="relative flex h-[4.5rem] w-full min-w-0 flex-col items-center justify-center rounded-xl border-2 short:h-16 ${selected ? 'border-brand-500 bg-brand-50 dark:bg-brand-950' : locked === item ? 'border-amber-500 bg-amber-50 dark:bg-amber-950/50' : 'border-transparent bg-slate-100 dark:bg-slate-700/60'}">
+                        <span class="flex h-11 w-11 items-center justify-center short:h-10 ${item.custom ? 'robe-rainbow rounded-full p-0.5' : ''}"><img src="${art}" alt="" data-keep ${item.custom ? `data-robe-preview data-robe-color="${esc(color)}"` : ''} class="h-full w-full object-contain ${item.custom ? 'rounded-full bg-slate-100 dark:bg-slate-700' : ''} ${open ? '' : 'opacity-60 saturate-50'}"></span>
+                        <span class="text-[11px] font-black leading-tight text-slate-700 dark:text-slate-200">${esc(open ? shortTitle(item) : how.replace('Úroveň', 'Úr.'))}</span>
+                        ${open || !Wardrobe ? '' : Wardrobe.LOCK_BADGE}
+                    </span></button>`;
             }).join('');
             const current = Look.find('robes', chosen) || Look.ROBES[0];
-            const heading = `<div class="flex items-baseline justify-between gap-2"><h3 class="shrink-0 text-[11px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">Barva obleku</h3><span class="min-w-0 wrap-anywhere text-[11px] font-bold ${note ? 'text-brand-700 dark:text-brand-300' : 'text-slate-600 dark:text-slate-300'}">${esc(note || current.title)}</span></div>`;
-            return `${headRow(ctx, heading)}
-                <div class="-mx-1 grid grid-cols-8" role="group" aria-label="Barva obleku Mudrlanta">${tiles}</div>`;
+            const below = locked && Wardrobe ? Wardrobe.lockedCard(locked) : chosen === CUSTOM ? sliders(color) : '';
+            return `<div class="flex items-baseline justify-between gap-2"><h3 class="min-w-0 wrap-anywhere text-[13px] font-black leading-tight text-slate-800 dark:text-slate-100">Oblek: ${esc(current.title)}</h3><span class="shrink-0 text-[12px] font-bold text-slate-500 dark:text-slate-400">Máš ${mine} z ${Look.ROBES.length}</span></div>
+                <div class="-mx-1 mt-1 grid grid-cols-5" role="group" aria-label="Barva obleku Mudrlanta">${tiles}</div>
+                ${below ? `<div class="mt-1.5">${below}</div>` : ''}`;
         },
         click: (event, ctx) => {
             const button = event.target.closest('[data-robe-pick]');
             if (!button) return false;
             const item = Look.find('robes', button.dataset.robePick);
             if (!item) return false;
-            if (!Look.isUnlocked(item, ctx)) { note = `${item.title}: ${item.custom ? 'od 20. úrovně' : Look.unlockText(item)}`; return true; }
-            note = '';
-            return Look.setPref('robe', item.id, ctx);
+            const hadCard = Boolean(locked);
+            locked = Look.isUnlocked(item, ctx) ? null : item;
+            return locked ? true : Look.setPref('robe', item.id, ctx) || hadCard;
         },
-        // Puštěný posuvník: barva se uloží a vlastní talár se rovnou oblékne
         change: (event, ctx) => {
             const box = event.target.closest('[data-robe-custom]');
             if (!box || !event.target.closest('[data-robe-hue], [data-robe-light]')) return false;
             const item = Look.find('robes', CUSTOM);
             if (!item || !Look.isUnlocked(item, ctx)) return false;
-            note = '';
+            locked = null;
             Look.setPref('robeColor', draft(box), ctx);
-            if (ctx.prefs.robe !== CUSTOM) Look.setPref('robe', CUSTOM, ctx);
             return true;
         },
         apply: (prefs) => {

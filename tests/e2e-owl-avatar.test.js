@@ -109,6 +109,7 @@ test('sova jako obrázek profilu', { skip: !chromium && 'Playwright není nainst
         await nav.settings(one.tab);
         // Barva obleku a brýle z Nastavení → Mudrlant
         await one.tab.click('[data-me-tab="owl"]');
+        await one.tab.click('[data-owl-slot="oblek"]');
         await one.tab.click('[data-robe-pick="zelena"]');
         await one.tab.click('[data-me-tab="owl"]');
         await pickAcc(one.tab, 'face:bryle');
@@ -275,6 +276,7 @@ test('sova jako obrázek profilu', { skip: !chromium && 'Playwright není nainst
         // Změna barvy obleku přeuloží profil a sova titulu změní barvu (pro mě hned, pro ostatní z databáze)
         await nav.settings(one.tab);
         await one.tab.click('[data-me-tab="owl"]');
+        await one.tab.click('[data-owl-slot="oblek"]');
         await one.tab.click('[data-robe-pick="modra"]');
         await one.tab.click('#settings-overlay [data-close]');
         await one.tab.waitForSelector('#btn-settings img[data-owl-pose="titul-4"][src="icons/topics/sova-titul-4-modra.webp"]');
