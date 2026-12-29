@@ -5,7 +5,7 @@ tady je jen obsah otázek.
 
 ### Co bylo špatně (měřeno na 45 hrách na mapu a 300 semínkách na území)
 
-- Hodně zeměpisu: 73 % otázek na Evropě, 83 % v Americe a v Česku, 87 % v Asii, 92 % v Africe. Stejný obor přišel dvakrát za sebou v 54–85 % případů.
+- Hodně zeměpisu: 73 % otázek na Evropě, 83 % v Americe, 84 % v Česku, 87 % v Asii, 92 % v Africe. Stejný obor přišel dvakrát za sebou v 54–85 % případů.
 - Malá území měla pár otázek: Guinea-Bissau 5 různých, Gambie, Katar a Brunej 7, Lucembursko 10. Méně než 40 různých mělo 48 ze 49 území Afriky.
 - V další hře téhož hráče se vrátila stejná odpověď v 15–26 % případů a stejná otázka v 7–12 %.
 - Chyby ve znění: „ve státě Mali“, „se státem Rusko (na této mapě)“, názvy děl bez uvozovek, „Kde v Praze leží Praha?“, možnosti

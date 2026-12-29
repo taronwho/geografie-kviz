@@ -2141,7 +2141,7 @@
         }
         const formsFor = (from) => { const forms = readyForms(from, local).filter(form => !only || form.id === only); return weightedOrder(forms, formShares(forms, lv), rng); };
         const order = formsFor(ctx);
-        const lastOf = (list, count) => (Array.isArray(list) ? list : []).slice(-count);
+        const lastOf = (list, count) => (count > 0 && Array.isArray(list) ? list.slice(-count) : []);
         const used = new Set(((avoid && avoid.answers) || []).map(namePlain));
         const usedLong = new Set([...used, ...((avoid && avoid.recent) || []).map(namePlain)]);
         const forms = (avoid && (avoid.forms || avoid.families)) || [];
