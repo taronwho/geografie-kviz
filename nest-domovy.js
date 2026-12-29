@@ -192,11 +192,12 @@
         kmen: {
             name: 'Starý kmen', short: 'Kmen', where: 've starém kmeni', to: 'do starého kmene',
             text: 'Zlomený kmen starého listnatého stromu s měkkým tlejícím dřevem, mechem a choroši.',
-            sp: ['tesarik', 'rohac'], hosts: ['strakapoud', 'brhlik'], plan: [],
+            sp: ['tesarik', 'rohac'], hosts: ['strakapoud', 'brhlik', 'dudek'], plan: [],
             care: { label: 'Zavrtat se do trouchu', icon: 'bug', text: 'Měkké tlející dřevo je pro larvy brouků domov i spíž. Larvy roháče v něm rostou i několik let.',
                 guest: {
                     strakapoud: { label: 'Oťukat kůru', icon: 'trees', text: 'Ťuk, ťuk do kůry. V měkkém tlejícím dřevě najde strakapoud larvy brouků.' },
-                    brhlik: { label: 'Prohlédnout dutinu', icon: 'house', text: 'Ve starém kmeni bývá dutina jako stvořená pro brhlíka. Vchod si zmenší blátem.' }
+                    brhlik: { label: 'Prohlédnout dutinu', icon: 'house', text: 'Ve starém kmeni bývá dutina jako stvořená pro brhlíka. Vchod si zmenší blátem.' },
+                    dudek: { label: 'Hledat larvy v trouchu', text: 'V měkkém trouchu nahmatá dudek dlouhým zobákem tučné larvy. V dutinách starých stromů také hnízdí.' }
                 } }
         },
         // Varan krajkový a ježura (rozhodnutí hráče 22. 12. 2026: nový domov pro oba): suchý blahovičníkový les východní Austrálie.

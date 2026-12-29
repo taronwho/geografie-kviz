@@ -392,8 +392,10 @@ test('motivace: tematický víkend, prestiž, pozvi kamarády, reakce a efekty, 
         await waitForHome(locked.tab);
         await nav.settings(locked.tab);
         await locked.tab.click('[data-me-tab="owl"]');
-        await locked.tab.waitForSelector('[data-robe-custom][data-locked]');
-        assert.match(await locked.tab.textContent('[data-robe-custom]'), /Od 20\. úrovně/);
+        await locked.tab.click('[data-owl-slot="oblek"]');
+        await locked.tab.click('[data-robe-pick="vlastni"]', { force: true });
+        await locked.tab.waitForSelector('[data-owl-locked="vlastni"]');
+        assert.match(await locked.tab.textContent('[data-owl-locked]'), /Úroveň 20/);
         assert.equal(await locked.tab.locator('[data-robe-hue]').count(), 0);
         await shot(locked.tab, 'barva-obleku-zamcena');
         await locked.context.close();
@@ -404,6 +406,9 @@ test('motivace: tematický víkend, prestiž, pozvi kamarády, reakce a efekty, 
         await waitForHome(tab);
         await nav.settings(tab);
         await tab.click('[data-me-tab="owl"]');
+        await tab.click('[data-owl-slot="oblek"]');
+        assert.equal(await tab.locator('[data-robe-hue]').count(), 0, 'u hotového taláru posuvníky nejsou');
+        await tab.click('[data-robe-pick="vlastni"]');
         await tab.waitForSelector('[data-robe-hue]');
         await tab.evaluate(() => { const range = document.querySelector('[data-robe-hue]'); range.value = '210'; range.dispatchEvent(new Event('input', { bubbles: true })); range.dispatchEvent(new Event('change', { bubbles: true })); });
         await tab.waitForSelector('[data-robe-pick="vlastni"][aria-pressed="true"]');

@@ -255,8 +255,9 @@
     // 124 = Triceratops, stegosaurus, brachiosaurus, archaeopteryx a krevetka (super vzácní) a kapr koi v katalogu Hnízda, domov Podvodní zahrada.
     // 125 = Převod hry ze staré adresy na mudrlant.eu (prenos_ulozit, prenos_vyzvednout, prenos_potvrdit, prenos_stav).
     // 128 = Dudek chocholatý (ptáci z ČR) v katalogu Hnízda.
-    // 129 = Vlha pestrá (ptáci z ČR) v katalogu Hnízda.
-    const REQUIRED_SCHEMA = 129;
+    // 129 = Dobývání: v rychlé hře začne další kolo samo, odpočet do dalšího kola 5 s.
+    // 130 = Vlha pestrá (ptáci z ČR) v katalogu Hnízda.
+    const REQUIRED_SCHEMA = 130;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)
     const HISTORY_SIZE = 1500;
     const REQUEST_TIMEOUT = 12000;
@@ -1867,6 +1868,7 @@
     try { if (Look && Look.setDevUnlockAll && devOn() && devActive() && localStorage.getItem(DEV_ALL) === '1') Look.setDevUnlockAll(true); } catch (e) { /* bez úložiště nic */ }
     const Tutorial = window.MudrlantTutorial;
     const Owl = window.MudrlantOwl;
+    const Oblek = window.MudrlantWardrobe || null; // šatník Mudrlanta (look-satnik.js)
     // Logo sovy s vybranými doplňky (bez modulu jen obrázek)
     const owlLogo = (wrapClass, imgClass) => Owl ? Owl.logoHtml(wrapClass, imgClass) : `<img src="icons/logo.webp" alt="" class="${wrapClass} ${imgClass}">`;
     let framesCtl = null; // okno Rámeček profilu a rámečky za cíle (look-ramecky-okno-ui.js), založí se u Alba sbírky
@@ -1903,7 +1905,7 @@
     // Části vzhledu jedné záložky Nastavení (look-*.js, vlastnost tab): ve Hře barevné téma, v Profilu rámeček a titul u jména,
     // u Mudrlanta doplňky a barva obleku. card: false = bez bílé karty (řádek mezi ostatními volbami), bleed = o 4 px širší
     // (osm kuliček barevných témat v řadě se tak i na 360 px vejde po 40 px). Nadpis si část kreslí sama (noTitle), nebo ho dostane tady.
-    const lookSections = (tab, ctx = lookContext()) => !Look ? '' : Look.getSections().filter(section => (section.tab || 'owl') === tab).map(section => `
+    const lookSections = (tab, ctx = lookContext()) => !Look ? '' : Look.getSections().filter(section => !section.panel && (section.tab || 'owl') === tab).map(section => `
             <section data-look="${section.id}" class="min-w-0 ${section.bleed ? '-mx-1 ' : ''}${section.card === false ? '' : `rounded-2xl bg-white ${section.tight ? 'px-1.5 py-2 short:py-1.5' : 'px-2.5 py-2'} shadow-sm dark:bg-slate-800`}">
                 ${section.noTitle ? '' : `<h3 class="${ME_HEADING} mb-1${section.tight ? ' px-1' : ''}">${escapeHtml(section.title)}</h3>`}
                 ${section.render(ctx)}
@@ -2682,7 +2684,7 @@
         overlay.innerHTML = `
             <div class="${reopened ? '' : 'fade-in '}max-h-[94dvh] w-full max-w-md overflow-y-auto rounded-[1.75rem] bg-slate-50 p-4 shadow-2xl short:max-h-[calc(100dvh-0.75rem)] short:py-2.5 max-[380px]:px-3 dark:bg-slate-900">
                 <div class="flex items-center gap-3">
-                    ${shown ? avatarHtml(shown, 'h-14 w-14 text-3xl short:h-12 short:w-12') : owlLogo('shrink-0 mt-1', 'h-14 w-auto drop-shadow-md short:h-12')}
+                    ${shown ? avatarHtml(shown, 'h-14 w-14 text-3xl short:h-12 short:w-12') : owlLogo('shrink-0 mt-1 drop-shadow-md', 'h-14 w-auto short:h-12')}
                     <div class="min-w-0 flex-1">
                         <h2 id="settings-title" class="${nameField ? 'sr-only' : 'wrap-anywhere text-lg font-black leading-tight text-slate-800 dark:text-slate-100'}">${user ? escapeHtml(playerName(profile)) : 'Nastavení'}</h2>
                         ${nameField || `<p class="wrap-anywhere text-xs text-slate-500 short:hidden dark:text-slate-400">${user ? escapeHtml(user.email || user.name) : 'Hraješ bez účtu'}</p>`}
@@ -3457,7 +3459,7 @@
         iconSlot.className = 'flex shrink-0';
         // Režim (Bleskovka, Přežití, Ukaž na mapě) má vlastní ilustraci, téma svou ilustraci, jinak čárová ikona
         iconSlot.innerHTML = place.logo
-            ? owlLogo('-my-1', 'h-11 w-auto drop-shadow-md')
+            ? owlLogo('-my-1 drop-shadow-md', 'h-11 w-auto')
             : place.art ? uiArt(place.art, 'h-7 w-7 -my-1 max-[430px]:h-6 max-[430px]:w-6')
             : place.topic && topicArt(place.topic) && (place.icon === place.topic.icon || place.topicArt) ? topicIcon(place.topic, 'h-7 w-7 -my-1 max-[430px]:h-6 max-[430px]:w-6')
             : `<i data-lucide="${place.icon}" class="w-5 h-5 ${style ? '' : 'text-slate-600 dark:text-slate-300'}"></i>`;
@@ -9789,6 +9791,7 @@
             // Sova titulu jako profilovka z účtu (nové zařízení): převezme se, když tu žádná zvolená není
             const accountPose = Owl && myProfile.owl ? (Owl.parseOwl(myProfile.owl) || {}).pose : null;
             if (accountPose && !ctx.prefs.pose) Look.setPref('pose', accountPose, ctx);
+            if (Oblek) Oblek.adopt(myProfile.owl, ctx);
         } finally { adoptingLook = false; }
         const now = Look.prefs(ctx);
         const pushFrame = now.frame !== 'zadny' && now.frame !== (myProfile.frame || 'zadny');
@@ -9822,7 +9825,7 @@
         showCelebration('vitez', 'Celý look', `${look.title} – celá sada tématu ${look.topicTitle}`, 'badge', art);
     };
     if (Look) Look.onChange((prefs, key) => {
-        if (key === 'acc') celebrateLook(prefs);
+        if (key === 'acc' && !adoptingLook) celebrateLook(prefs);
         if (key === 'robeColor') touchTip('robeColor');
         if ((key === 'acc' || key === 'robe' || key === 'robeColor') && myProfile && myProfile.owl) {
             updateProfileButton();
@@ -10782,7 +10785,7 @@
     };
     const openLoginDialog = () => showDialog('Účet', `
         <div class="flex flex-col gap-4">
-            ${owlLogo('mx-auto flex', 'h-24 w-auto drop-shadow-lg')}
+            ${owlLogo('mx-auto flex drop-shadow-lg', 'h-24 w-auto')}
             <p class="text-sm text-slate-600 dark:text-slate-300">S účtem Google si vybereš přezdívku a obrázek, můžeš vyzývat kamarády nebo náhodné hráče a porovnat s nimi výsledky. Hra dál funguje i bez přihlášení.</p>
             <button type="button" data-auth-login-dialog class="${PRIMARY_BUTTON}"><i data-lucide="log-in" class="h-5 w-5"></i> Přihlásit se přes Google</button>
         </div>`, { onClick: (event) => { if (event.target.closest('[data-auth-login-dialog]')) startLogin(); } });
@@ -11806,7 +11809,7 @@
         const duel = user && duelLiga ? duelLiga.mine() : null;
         const card = `
             <div id="ja-card" class="flex shrink-0 items-center gap-3 rounded-[1.4rem] ${SURFACE} p-3 short:p-2.5">
-                ${profile ? prestigeGlow(profile, avatarHtml(profile, 'h-16 w-16 text-4xl short:h-14 short:w-14 short:text-3xl')) : owlLogo('shrink-0', 'h-16 w-auto drop-shadow-md short:h-14')}
+                ${profile ? prestigeGlow(profile, avatarHtml(profile, 'h-16 w-16 text-4xl short:h-14 short:w-14 short:text-3xl')) : owlLogo('shrink-0 drop-shadow-md', 'h-16 w-auto short:h-14')}
                 <div class="min-w-0 flex-1">
                     <p data-ja-name class="wrap-anywhere text-xl font-black leading-tight text-slate-800 short:text-lg dark:text-slate-100">${user ? escapeHtml(playerName(profile)) : 'Hraješ bez účtu'}</p>
                     <button type="button" data-ja="progress" class="-my-2.5 flex min-h-[2.5rem] max-w-full items-center gap-1 text-left text-[12.5px] font-black text-brand-700 dark:text-cream"><span class="wrap-anywhere">${escapeHtml(ownTitleText(level.level))}</span><i data-lucide="chevron-right" class="h-3.5 w-3.5 shrink-0"></i></button>
@@ -12089,8 +12092,8 @@
             if (seen && info.stage <= seen) return;
             writeJson(AGE_KEY, info.stage);
             if (!seen || info.stage < 2) return;
-            const art = Owl && Owl.logoHtml ? `<span class="-my-4 flex h-20 shrink-0">${Owl.logoHtml('', 'h-20 w-auto drop-shadow-lg')}</span>` : '';
-            showCelebration('radost', 'Mudrlant zestárl', `Po ${plural(days, 'dni', 'dnech', 'dnech')} hraní je z tvého Mudrlanta ${info.title}. ${info.next ? `Další podobu získá za ${plural(info.next.left, 'den', 'dny', 'dní')} hraní.` : 'Víc už nezestárne, je legendární.'}`, 'badge', art);
+            const art = Owl && Owl.logoHtml ? `<span class="-my-4 flex h-20 shrink-0">${Owl.logoHtml('drop-shadow-lg', 'h-20 w-auto')}</span>` : '';
+            showCelebration('radost', 'Mudrlant zestárl', `Po ${plural(days, 'dni', 'dnech', 'dnech')} hraní je z tvého Mudrlanta ${info.title}.`, 'badge', art);
             saveOwlToAccount();
         } catch (error) { console.error(error); }
     };

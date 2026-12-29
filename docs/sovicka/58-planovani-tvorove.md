@@ -20,7 +20,7 @@ Seznam **60 tvorů**, kteří se líhnou z vajec, v aplikaci ještě nejsou (nad
 - [x] **Kakadu** — chocholka, která může reagovat na náladu *(přidáno 20. 12. 2026)*
 - [x] **Dudek chocholatý** — výrazná pruhovaná křídla a chocholka *(přidáno 29. 12. 2026, schéma 128, oddíl 174)*
 - [ ] **Kvesal** — dlouhá smaragdová ocasní pera
-- [x] **Vlha pestrá** — pestrý evropský pták *(přidáno 29. 12. 2026, schéma 129, oddíl 175)*
+- [x] **Vlha pestrá** — pestrý evropský pták *(přidáno 29. 12. 2026, schéma 130, oddíl 175)*
 - [x] **Krkavec** *(i straka)* — skvělý kontrast pro vědomostní hru *(straka přidána 23. 12. 2026, oddíl 99; krkavec 24. 12. 2026, oddíl 111)*
 - [x] **Červenka** — malá, kulatá, oranžová náprsenka *(přidáno 23. 12. 2026, schéma 100, oddíl 99)*
 - [x] **Labuť** — krásná proměna z „ošklivého káčátka“ *(přidáno 20. 12. 2026)*

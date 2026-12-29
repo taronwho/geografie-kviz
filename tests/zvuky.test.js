@@ -166,6 +166,20 @@ test('naráz hrají nejvýš tři zvuky a slabší ustoupí důležitějšímu',
     assert.equal(log.sources.length, 5, 'po dohrání je zase místo');
 });
 
+test('ztlumení ukončí jen zvuk toho jména a neskončí ho useknutě', async () => {
+    const { sound, log } = make();
+    sound.unlock();
+    await sound.prepare('duel');
+    await settle();
+    sound.play('duel-utok');
+    sound.play('duel-zasah');
+    sound.hush('duel-utok', 0.3);
+    assert.deepEqual(log.sources.map(source => Boolean(source.stopped)), [true, false]);
+    assert.equal(log.gains.filter(gain => gain.faded).length, 1);
+    sound.hush('neznamy');
+    sound.hush('duel-utok');
+});
+
 test('karta soupeře zní tišeji a bez výšek, stejná podoba nezazní dvakrát po sobě', async () => {
     const { sound, log } = make();
     sound.unlock();

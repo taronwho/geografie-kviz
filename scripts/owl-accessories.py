@@ -1,3 +1,5 @@
+# POZOR: ikonky, čisté vrstvy a barvy dnes dělají scripts/oblekani-ikony.py, oblekani-barvy.py a složka scripts/oblekani (docs/obrazky/132-ikony-oblekani.md).
+# Spuštění tohohle skriptu by vrátilo starší vzhled.
 # Doplňky sovy: z obrázků sovy s doplňky (branding/doplnky/<id>.jpg, generátor je překreslil na plátno 2048×2048 vždy trochu jinak)
 # vyrobí průhledné vrstvy icons/doplnky/<id>.webp ve stejném rámu jako icons/logo.webp (258×320), které se v aplikaci skládají
 # přes sovu. Postup: obrázek se zarovná na původní sovu (affinní ECC), rozdíl proti původní sově je doplněk, ten se vyřízne.
