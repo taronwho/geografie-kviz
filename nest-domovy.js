@@ -245,6 +245,25 @@
             text: 'Dno čisté tůně s oblázky a vodními rostlinami. Shora sem mezi listy leknínů padá světlo.',
             sp: ['koi', 'krevetka'], hosts: [], plan: [],
             care: { label: 'Prohledat oblázky', icon: 'fish', text: 'Mezi oblázky se vždycky něco najde. Kapr koi tam hledá potravu vousky, krevetka spásá řasy z kamenů.' }
+        },
+        // Domovy jen pro běžné a vzácné ptáky ze země (29. 12. 2026, oddíl 164): nikdo speciální tu nebydlí (sp prázdné), hráč je získá stavbou
+        tundra: {
+            name: 'Severská tundra', short: 'Tundra', where: 'v severské tundře', to: 'do severské tundry',
+            text: 'Širá krajina bez stromů, s mechem, nízkou trávou a suchým kopečkem, ze kterého je vidět daleko kolem.',
+            sp: [], hosts: ['snezna', 'kulik', 'pustovka'], plan: [],
+            care: { label: 'Rozhlédnout se z kopečku', icon: 'eye', text: 'Stromy v tundře nerostou, a tak je i z malého kopečku vidět daleko.',
+                guest: {
+                    snezna: { text: 'Sovice sněžná loví i za světla. Z kopečku hlídá, kde se v trávě pohne lumík.' },
+                    kulik: { label: 'Poslouchat v mechu', icon: 'footprints', text: 'Kulík zlatý kousek popoběhne, na chvíli ztuhne a naslouchá, kde se v mechu pohnul brouček.' },
+                    pustovka: { label: 'Proletět se nízko', icon: 'feather', text: 'Kalous pustovka létá nízko nad trávou a hledá hraboše. Často i za světla.' }
+                } }
+        },
+        zeland: {
+            name: 'Novozélandský les', short: 'Zéland', where: 'v novozélandském lese', to: 'do novozélandského lesa',
+            text: 'Vlhký les plný stromových kapradin, s norou mezi kořeny starého stromu.',
+            sp: [], hosts: ['kivi'], plan: [],
+            care: { label: 'Čenichat v listí', icon: 'leaf', text: 'V listí na zemi se vždycky něco hýbe.',
+                guest: { kivi: { text: 'Kivi má nozdry až na špičce zobáku. V noci jím čenichá v listí po žížalách.' } } }
         }
     };
     const DOMOV_IDS = Object.keys(DOMOVY);
@@ -293,7 +312,7 @@
     // Obrázky domovů (icons/hnizdo/domov-<id>-<den|soumrak|noc>.webp a -predek.webp, docs/obrazky/87-specialni-domovy.md) jsou
     // od 21. 12. 2026 hotové pro všech 22 tehdejších domovů, starý kmen (23.) a blahovičníkový háj (24.) od 22. 12. 2026, podvodní zahrada (29.) od 28. 12. 2026. Nový domov bez obrázků se sem nezapíše a do té doby má skalní výklenek
     // (skala-<doba>.webp) a jeho přední okraj.
-    const ART_READY = [...DOMOV_IDS];
+    const ART_READY = DOMOV_IDS.filter(id => !['tundra', 'zeland'].includes(id));
     const ART_DIR = 'icons/hnizdo';
     // Scéna Tajemného hnízda je jen jedna pro všechna místa (docs/obrazky/109-tajemne-hnizdo.md): klíč obrázků a tabulek vzhledu
     const artKey = (place) => (isTajne(place) ? 'tajne' : place);
