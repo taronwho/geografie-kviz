@@ -13,6 +13,7 @@ import math
 import os
 import subprocess
 import sys
+import cv2
 import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage
@@ -68,6 +69,14 @@ SMAZAT = {
     'cepice-zimni': []
 }
 
+# Díry v kresbě mezi barvou doplňku a jeho okolím se dokreslí podle okolí
+VYPLNIT = {'kladivko': [(212, 348), (255, 318), (262, 330), (268, 342), (228, 368), (214, 362)], 'pohar': [(144, 234), (162, 238), (178, 238), (186, 250), (184, 272), (165, 292), (158, 290), (146, 262)]}
+DOPLNIT_OBRYS = ['svitek', 'pohar', 'blesk', 'mec', 'klic', 'panev', 'plany', 'popcorn', 'magnet', 'banka', 'hrnek', 'globus', 'zmrzlina', 'tuzka', 'destnik', 'sitka', 'brk',
+                 'mikrofon', 'lupa', 'kytara', 'metr', 'plast', 'helma', 'prilba', 'baret', 'vrtulka', 'cestovatelsky-klobouk', 'namornicka-cepice', 'dvourohy-klobouk', 'hnizdo',
+                 'knihy', 'kucharska-cepice', 'karneval', 'snorchl', 'knir', '3d-bryle', 'lab-bryle', 'sluchatka', 'sala', 'sala-zimni', 'medaile', 'cylindr',
+                 'kouzelnicky-klobouk', 'piratsky-klobouk', 'tesarska-tuzka', 'kvetina', 'konvalinky', 'jarni-venecek', 'dyne']
+OBRYS = (58, 10, 32)
+
 
 def committed(name):
     data = subprocess.check_output(['git', 'show', f'{ZDROJ}:icons/doplnky/{name}.webp'], cwd=ROOT)
@@ -78,6 +87,29 @@ def area(points):
     big = Image.new('L', (SIZE[0] * 4, SIZE[1] * 4))
     ImageDraw.Draw(big).polygon([(x * 4, y * 4) for x, y in points], fill=255)
     return np.asarray(big.resize(SIZE, Image.BOX)).astype(np.float32) / 255
+
+
+def outline(image):
+    """Tmavý obrys, který při vyříznutí zmizel spolu s tmavým pozadím, se vrátí do úzkých mezer mimo sovu."""
+    logo = Image.open(os.path.join(ROOT, 'icons', 'logo.webp')).convert('RGBA')
+    under = Image.new('RGBA', SIZE)
+    under.paste(logo, (round(0.34 * logo.width), round(0.26 * logo.height)))
+    solid = image[..., 3] > 110
+    disk = np.hypot(*np.mgrid[-3:4, -3:4]) <= 3.2
+    gap = ndimage.binary_closing(np.pad(solid, 5), disk)[5:-5, 5:-5] & (image[..., 3] < 235) & (np.asarray(under)[..., 3] < 60)
+    part = ndimage.gaussian_filter(gap.astype(np.float32), 0.5) * (gap | solid)
+    a = image[..., 3:].astype(np.float32) / 255
+    part = part[..., None] * (1 - a)
+    full = a + part
+    rgb = (image[..., :3] * a + np.array(OBRYS) * part) / np.maximum(full, 1e-3)
+    return np.dstack([rgb, full * 255]).round().clip(0, 255).astype(np.uint8)
+
+
+def fill(image, points):
+    hole = (area(points) > 0.5) & (image[..., 3] < 200)
+    rgb = cv2.inpaint(image[..., :3].copy(), (hole | (image[..., 3] < 40)).astype(np.uint8), 3, cv2.INPAINT_TELEA)
+    image[hole] = np.dstack([rgb, np.full(hole.shape, 255, np.uint8)])[hole]
+    return image
 
 
 def rebuild(name, tools):
@@ -98,7 +130,7 @@ def rebuild(name, tools):
 def main(args):
     folder = next((a[5:] for a in args if a.startswith('--do=')), OUT)
     os.makedirs(folder, exist_ok=True)
-    ids = [a for a in args if not a.startswith('--')] or [*ZNOVU, *SMAZAT]
+    ids = [a for a in args if not a.startswith('--')] or [*ZNOVU, *SMAZAT, *DOPLNIT_OBRYS]
     tools = None
     for name in ids:
         if name in ZNOVU:
@@ -110,17 +142,21 @@ def main(args):
                 tools = (acc, base, acc.logo_frame(base))
             result = {name: rebuild(name, tools)}
         else:
-            parts = [name] + ([f'{name}-zaklad'] if os.path.exists(os.path.join(OUT, f'{name}-zaklad.webp')) else [])
+            parts = [name]
             result = {}
             for part in parts:
                 image = committed(part)
-                for points in SMAZAT[name]:
+                for points in SMAZAT.get(name, []):
                     image[..., 3] = (image[..., 3] * (1 - area(points))).round()
                 if name == 'cepice-zimni':
                     # kousky obličeje pod lemem: světle hnědá do 58 % výšky
                     r, g, b = (image[..., i].astype(int) for i in range(3))
                     skin = (r - b > 45) & (r > 150) & (np.arange(SIZE[1])[:, None] > 203) & (np.abs(np.arange(SIZE[0])[None] - 233) < 74)
                     image[ndimage.binary_dilation(skin, iterations=1) & (np.arange(SIZE[1])[:, None] > 203) & (np.abs(np.arange(SIZE[0])[None] - 233) < 74), 3] = 0
+                if part in VYPLNIT:
+                    image = fill(image, VYPLNIT[part])
+                if part == name and name not in ('svatozar', 'celovka', 'jablko'):
+                    image = outline(image)
                 result[part] = image
         for part, image in result.items():
             image[image[..., 3] < 4] = 0
