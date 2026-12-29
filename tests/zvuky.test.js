@@ -7,6 +7,7 @@ const path = require('node:path');
 const Zvuky = require('../zvuky.js');
 const Sound = require('../sound.js');
 const K = require('../duel-katalog.js');
+const Licence = require('../licence.js');
 
 const ROOT = path.join(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
@@ -41,8 +42,8 @@ test('každý zvuk má malý soubor a existující náhradní tón', () => {
     const wanted = Object.keys(Zvuky.FILES).flatMap(Zvuky.pathsOf);
     let total = 0;
     for (const file of wanted) {
-        total += fs.statSync(path.join(ROOT, file)).size;
         const { size } = fs.statSync(path.join(ROOT, file));
+        if (/^zvuky\/(duel|kviz)-/.test(file)) total += size;
         assert.ok(size > 1000 && size < 40000, `${file}: ${size} B`);
     }
     assert.ok(total <= 700000, `zvuky duelu mají dohromady ${total} B`);
@@ -54,7 +55,7 @@ test('každý zvuk má malý soubor a existující náhradní tón', () => {
 });
 
 test('každý zvuk má zapsaný zdroj a licenci, která dovoluje komerční použití', () => {
-    assert.deepEqual(Object.keys(SOURCES.zvuky).sort(), Object.keys(Zvuky.FILES).sort());
+    assert.deepEqual(Object.keys(SOURCES.zvuky).sort(), [...Zvuky.namesOf('duel'), ...Zvuky.namesOf('kviz')].sort());
     for (const [name, sound] of Object.entries(SOURCES.zvuky)) {
         for (const option of ['A', 'B']) {
             assert.ok(sound[option].length, `${name} ${option}`);
@@ -67,6 +68,16 @@ test('každý zvuk má zapsaný zdroj a licenci, která dovoluje komerční pou�
         }
     }
     assert.doesNotMatch(read('zvuky/zdroje-duel.json'), /[?&](?:X-|sig|token|Expires)|@[a-z]+\.[a-z]/i, 'žádné podepsané adresy ani e-mail');
+});
+
+test('stránka Zdroje a licence ukazuje zvuky duelu i kvízů', () => {
+    const [, duel, kviz] = Licence.SOUND_LISTS.map(({ file, html }) => html(JSON.parse(read(file))));
+    for (const name of Object.keys(SOURCES.zvuky)) assert.ok(duel.includes(`data-sound="${name}"`), name);
+    assert.match(duel, /Kenney \(kenney\.nl\), <a href="https:\/\/kenney\.nl/);
+    assert.match(duel, /publicdomain\/zero\/1\.0/);
+    for (const row of JSON.parse(read('zvuky/zdroje-kviz.json'))) if (row.autor) assert.ok(kviz.includes(row.stranka), row.id);
+    for (const html of [duel, kviz]) assert.doesNotMatch(html, /undefined|null/);
+    assert.match(read('licence.html'), /zdroje-duel\.json[\s\S]*zdroje-kviz\.json/);
 });
 
 test('duel hraje jen zvuky, které existují, každý soubor se někde použije a obyčejné tóny nezbyly', () => {
@@ -169,24 +180,18 @@ test('karta soupeře zní tišeji a bez výšek, stejná podoba nezazní dvakrá
     assert.notEqual(log.sources[0].buffer.data, log.sources[1].buffer.data);
 });
 
-test('zvuky odpovědí hrají ze souborů jen v duelu, v kvízech je zapne jeden vypínač', async () => {
-    assert.equal(Sound.QUIZ_FILES, false);
+test('jedna odpověď, jeden zvuk: soubor jen v duelu, v kvízech tón', async () => {
     for (const name of Object.values(Sound.QUIZ)) assert.ok(name in Zvuky.FILES, name);
     const quiz = make();
     quiz.sound.unlock();
     await quiz.sound.prepare('kviz');
     await settle();
     quiz.sound.answer(true);
-    assert.ok(quiz.log.tones > 0 && !quiz.log.sources.length, 'kvíz hraje dál tónem');
+    assert.ok(quiz.log.tones > 0 && !quiz.log.sources.length, 'kvíz hraje tónem');
+    const { tones } = quiz.log;
     quiz.sound.answer(true, { real: true });
-    assert.equal(quiz.log.sources[0].buffer.data, 'zvuky/kviz-spravne.mp3');
-    const all = make({ env: { quizFiles: true } });
-    all.sound.unlock();
-    await settle();
-    await settle();
-    all.sound.answer(false);
-    all.sound.play('tick');
-    assert.deepEqual(all.log.sources.map(x => x.buffer.data), ['zvuky/kviz-spatne.mp3', 'zvuky/kviz-odpocet.mp3']);
+    assert.equal(quiz.log.tones, tones, 'v duelu tón nezní');
+    assert.deepEqual(quiz.log.sources.map(x => x.buffer.data), ['zvuky/kviz-spravne.mp3']);
     assert.match(read('app.js'), /Sound\.answer\(correct, \{ real: true \}\)/);
 });
 

@@ -570,8 +570,8 @@
   "duel-zvedni": {
    "nazev": "Zvednutí karty z ruky",
    "vybrano": "A",
-   "A": ["card-slide-4", "card-slide-7", "card-slide-8"],
-   "B": ["card-fan-1", "card-fan-2"]
+   "A": ["card-slide-3", "card-slide-5", "card-slide-6"],
+   "B": ["otoceni-listu", "svih"]
   },
   "duel-zpet": {
    "nazev": "Karta se vrátí do ruky",
@@ -605,7 +605,7 @@
   },
   "duel-vymena": {
    "nazev": "Výměna karet: zamíchání zpátky do balíčku",
-   "vybrano": "A",
+   "vybrano": "B",
    "A": ["card-shove-1", "card-shuffle"],
    "B": ["card-fan-1", "card-place-4"]
   },
@@ -624,13 +624,13 @@
   "duel-zasah-velky": {
    "nazev": "Velký zásah",
    "vybrano": "A",
-   "A": ["card-shove-3", "card-slide-2", "rana-drevo-1", "rana-mekka"],
+   "A": ["card-slide-2", "rana-drevo-1", "rana-mekka"],
    "B": ["card-place-1", "rana-drevo-1", "rana-mekka"]
   },
   "duel-porazeny": {
    "nazev": "Poražený tvor: karta se odsune na hromádku",
    "vybrano": "A",
-   "A": ["5-porazeny-d", "card-place-2", "card-place-4", "card-shove-1", "card-shove-3"],
+   "A": ["5-porazeny-d", "card-place-2", "card-place-4", "card-shove-1"],
    "B": ["card-place-2", "card-place-4", "card-shove-1", "card-shove-4"]
   },
   "duel-vyber": {
@@ -647,7 +647,7 @@
   },
   "duel-lucerna-pryc": {
    "nazev": "Zaplacení lucernou",
-   "vybrano": "A",
+   "vybrano": "B",
    "A": ["ele-lucerna-pryc-a"],
    "B": ["ele-lucerna-pryc-b"]
   },
@@ -659,7 +659,7 @@
   },
   "duel-souper-tah": {
    "nazev": "Na tahu je soupeř",
-   "vybrano": "A",
+   "vybrano": "B",
    "A": ["ele-prohra-b", "rana-drevo-1"],
    "B": ["ele-souper-tah-a"]
   },
@@ -671,9 +671,9 @@
   },
   "duel-stit": {
    "nazev": "Štít praskne",
-   "vybrano": "A",
+   "vybrano": "B",
    "A": ["rana-drevo-1", "sklo-cink", "sklo-puk"],
-   "B": ["ele-kra-a", "sklo-cink"]
+   "B": ["ele-kra-a", "sklo-cink", "sklo-puk"]
   },
   "duel-odraz": {
    "nazev": "Zásah o štít",
@@ -701,7 +701,7 @@
   },
   "duel-spanek": {
    "nazev": "Tvor usne",
-   "vybrano": "A",
+   "vybrano": "B",
    "A": ["ele-muj-tah-b", "ele-prohra-b"],
    "B": ["ele-spanek-a"]
   },
@@ -737,7 +737,7 @@
   },
   "duel-zidka": {
    "nazev": "Prostředí Zídka",
-   "vybrano": "A",
+   "vybrano": "B",
    "A": ["ele-zidka-a"],
    "B": ["ele-zidka-b"]
   },
@@ -797,7 +797,7 @@
   },
   "duel-lest-odhal": {
    "nazev": "Lest se spustí",
-   "vybrano": "A",
+   "vybrano": "B",
    "A": ["ele-lest-odhal-a", "ele-prohra-b", "hnizdo-karta-otoc-a", "svih"],
    "B": ["ele-lest-odhal-b"]
   },
@@ -809,37 +809,37 @@
   },
   "duel-prohra": {
    "nazev": "Prohra",
-   "vybrano": "A",
+   "vybrano": "B",
    "A": ["ele-muj-tah-b", "ele-prohra-b"],
    "B": ["ele-prohra-a"]
   },
   "duel-remiza": {
    "nazev": "Remíza",
-   "vybrano": "A",
+   "vybrano": "B",
    "A": ["ele-remiza-a"],
    "B": ["ele-muj-tah-b", "ele-prohra-b"]
   },
   "duel-nalezeno": {
    "nazev": "Soupeř si přisedl ke stolu",
-   "vybrano": "A",
+   "vybrano": "B",
    "A": ["ele-nalezeno-a", "ele-nalezeno-b"],
    "B": ["ele-nalezeno-b"]
   },
   "duel-odveta": {
    "nazev": "Soupeř chce odvetu: zaťuká na stůl",
-   "vybrano": "A",
+   "vybrano": "B",
    "A": ["rana-drevo-1"],
    "B": ["tukani-1"]
   },
   "duel-odmena": {
    "nazev": "Odměna po hře",
-   "vybrano": "A",
+   "vybrano": "B",
    "A": ["hnizdo-karta-vzacna-a"],
    "B": ["hnizdo-karta-vzacna-b"]
   },
   "duel-rada": {
    "nazev": "Rada: lístek přisunutý po stole",
-   "vybrano": "A",
+   "vybrano": "B",
    "A": ["card-shove-4"],
    "B": ["otoceni-listu"]
   },
@@ -857,7 +857,7 @@
   },
   "kviz-spatne": {
    "nazev": "Špatná odpověď",
-   "vybrano": "A",
+   "vybrano": "B",
    "A": ["ele-kviz-spatne-a"],
    "B": ["ele-muj-tah-b", "ele-prohra-b"]
   },

@@ -12,7 +12,6 @@ const Duel = require('../duel.js');
 const Boti = require('../duel-boti.js');
 const Nest = require('../nest.js');
 const Vyber = require('../duel-vyber-ui.js');
-const ZVUKY = require('../zvuky.js');
 const PAGES = require('../duel-navod-ui.js').PAGES.length; // stránky návodu Jak se hraje
 
 let chromium = null;
@@ -739,4 +738,84 @@ test('Karetní duel: návod Jak se hraje otevře jen jeho tlačítko, listuje se
         assert.deepEqual(problems, []);
         await context.close();
     }
+});
+
+// Přání uživatele 29. 12. 2026 (oddíl 165): co se stane jednou, zazní jednou
+test('Karetní duel: jeden děj na stole má jen jeden zvuk', { skip }, async (t) => {
+    const browser = await launch();
+    t.after(() => browser.close());
+    const change = (st0) => {
+        let s = P.toMain(st0);
+        for (const p of s.p) { p.board = []; p.hand = []; p.secrets = []; }
+        s = Duel.place(s, 0, { id: 'kalous' }, { ready: true }).state;
+        for (const id of ['rohac', 'labut']) s = Duel.place(s, 1, { id }, { ready: true }).state;
+        for (const id of ['vrabec', 'kos', 'ostruzini', 'louka']) s = Duel.giveCard(s, 0, { id }).state;
+        s.n = [5, 4];
+        s.p[0].mana = 10; s.p[0].cap = 10; s.p[0].hp = 25; s.p[1].hp = 25;
+        return s;
+    };
+    const { context, tab, problems } = await P.open(browser, { save: P.gameSave(P.nestOf(6), { change }), tempo: 0.3, viewport: { width: 390, height: 780 } });
+    await tab.evaluate(() => {
+        window.__heard = [];
+        const S = window.MudrlantSound;
+        const { play, answer } = S;
+        S.play = (name, how) => { window.__heard.push(name); return play(name, how); };
+        S.answer = (correct, how) => { window.__heard.push(correct ? 'odpověď ano' : 'odpověď ne'); return answer(correct, how); };
+    });
+    await P.openDuel(tab);
+    await waitForMe(tab);
+    const now = async () => (await P.saved(tab)).game.st;
+    const inHand = async (id) => (await now()).p[0].hand.find(c => c.id === id).u;
+    const centre = (selector) => tab.evaluate((s) => { const b = document.querySelector(s).getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; }, selector);
+    const heard = async (label, wanted) => {
+        await waitForMe(tab);
+        await tab.waitForTimeout(500);
+        const list = (await tab.evaluate(() => window.__heard.splice(0))).filter(name => name !== 'duel-prejeti');
+        for (const [name, count] of Object.entries(wanted)) assert.equal(list.filter(x => x === name).length, count, `${label}: ${name} (${list.join(', ')})`);
+        return list;
+    };
+    await tab.evaluate(() => { window.__heard.length = 0; });
+    const byTap = async (id) => { await tapCard(tab, '.du-h', await inHand(id)); await tab.click('[data-duel-act="use"]'); };
+
+    await byTap('vrabec');
+    await heard('tvor klepnutím', { 'duel-zvedni': 1, 'duel-dopad': 1, 'duel-lucerna-pryc': 1 });
+    await byTap('ostruzini');
+    await heard('Lest', { 'duel-zvedni': 1, 'duel-lest': 1, 'duel-dopad': 0, 'duel-lucerna-pryc': 1 });
+    await byTap('louka');
+    await heard('Prostředí', { 'duel-zvedni': 1, 'duel-dopad': 1, 'duel-louka': 1, 'duel-posila': 0, 'duel-lucerna-pryc': 1 });
+    // Kos čeká na poli, komu přidá výdrž: na stůl dosedl jednou, po výběru cíle už ne podruhé
+    const card = await centre(`.du-h[data-u="${await inHand('kos')}"]`);
+    const kalous = `.du-c[data-u="${(await now()).p[0].board.find(c => c.id === 'kalous').u}"]`;
+    const mine = await centre(kalous);
+    await tab.mouse.move(card.x, card.y);
+    await tab.mouse.down();
+    await tab.mouse.move(card.x, card.y - 60, { steps: 5 });
+    await tab.mouse.move(mine.x + 60, mine.y, { steps: 8 });
+    await tab.waitForTimeout(150);
+    await tab.mouse.up();
+    await tab.waitForSelector('.du-tah-ceka');
+    await tab.click(kalous);
+    await heard('tvor prstem s cílem', { 'duel-zvedni': 1, 'duel-dopad': 1, 'duel-posila': 1, 'duel-lucerna-pryc': 1 });
+
+    const st = await now();
+    const [attacker, target] = [st.p[0].board.find(c => c.id === 'kalous').u, st.p[1].board.find(c => c.id === 'rohac').u];
+    await tapCard(tab, '.du-c', attacker);
+    await tapCard(tab, '.du-c', target);
+    const strike = await heard('útok', { 'duel-utok': 1 });
+    assert.equal(strike.filter(x => /^duel-(zasah|zasah-velky|stit|odraz)$/.test(x)).length, 1, strike.join(', '));
+    assert.ok(strike.filter(x => x === 'duel-porazeny').length <= 1, strike.join(', '));
+
+    await tapEnd(tab);
+    if (await tab.$('[data-du="konec"][data-sure="1"]')) await tapEnd(tab);
+    await heard('tah soupeře', { 'duel-souper-tah': 1, 'duel-muj-tah': 1 });
+    await tab.click('.du-topic');
+    await tab.waitForSelector('[data-duel-q] .du-ans:not([disabled])');
+    await tab.evaluate(() => { window.__heard.length = 0; });
+    const { q } = (await P.saved(tab)).game;
+    await tab.click(`[data-duel-act="answer"][data-i="${q.data.choices.findIndex(c => c.correct)}"]`);
+    await tab.waitForFunction(() => !document.querySelector('[data-duel-q]'), null, { timeout: 30000 });
+    const reply = await heard('odpověď', { 'odpověď ano': 1, 'duel-lucerna': 1 });
+    assert.deepEqual(reply.filter(x => /^(kviz|otazky)-|^(correct|wrong)$/.test(x)), [], 'žádný další zvuk odpovědi');
+    assert.deepEqual(problems, []);
+    await context.close();
 });

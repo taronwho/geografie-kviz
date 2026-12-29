@@ -30,7 +30,8 @@ s kartami, aby to mělo správné takové papírové kartové zvuky. Samozřejm�
 | Otázky | `kviz-spravne`, `kviz-spatne`, `kviz-odpocet` posledních pět vteřin, `kviz-konec` |
 
 - **Bez zvuku schválně:** konec posílení po tahu (jen číslo), posílení, které přinese Prostředí, okna a tlačítka.
-- **Otázky v ostatních kvízech** hrají dál tóny. Zapnou se jedním slovem: `QUIZ_FILES = true` v `sound.js`.
+- **Otázky:** `kviz-*` hrají jen v duelu. V ostatních kvízech zní tón správně nebo špatně a po něm zvuky skupiny `otazky-` (oddíl 170),
+  proto na jednu odpověď nikdy nezní dva zvuky odpovědi. Vypínač `QUIZ_FILES` je zrušený.
 - Rozdání před hrou má novou drobnou animaci: karty v okně výměny přijdou jedna po druhé, každá se zvukem líznutí (`deal` v `duel-ui.js`).
 
 ### Odkud zvuky jsou
@@ -44,6 +45,22 @@ s kartami, aby to mělo správné takové papírové kartové zvuky. Samozřejm�
 - **Vlastní:** dřevěná znělka (kalimba), klepnutí o stůl a odezva desky se počítají ve skriptu.
 - Nepoužité zdroje: BigSoundBank má CC0, ale žádá, aby umělá inteligence zvuky sama nestahovala. Freesound, OpenGameArt a web Kenney
   stahování robotem také nechtějí. Nahrávku odtud může stáhnout jen člověk.
+
+### Výběr uživatele a jeden úder na jeden děj (29. 12. 2026)
+
+- B má výměna karet, zaplacení lucernou, tah soupeře, štít, usnutí, Zídka, spuštění Lsti, prohra, remíza, nalezený soupeř, odveta, odměna, rada
+  a špatná odpověď. Zbytek je A. U zvednutí karty se nelíbila žádná možnost, má proto dvě nové: jeden plynulý pohyb papíru bez lupnutí (A ze
+  sjíždějící karty, B ze švihu a listu). Ve hře je A, dokud uživatel nevybere.
+- Uživatel: „u některých zvuků, kde by to mělo být jen jednou, se to opakuje dvakrát nebo i třikrát za sebou“. Příčiny byly tři:
+  1. **Uvnitř zvuku** víc úderů. Zkrácené nebo předělané na jeden: líznutí (1. podoba), Lest, zásah hrdiny, velký zásah, štít, poražený tvor,
+     jed, usnutí, Pomůcka, nalezený soupeř, rada, nejde.
+  2. **Ve hře** dvojí volání: zvednutí při výběru karty i při zahrání, dopad při položení prstem i po výběru cíle, dvě poražené karty
+     90 ms po sobě a prasknutí vejce ještě před třemi prasklinami.
+  3. **Na stránce k poslechu** hrály dvě až tři podoby schválně za sebou. Ve hře zazní vždy jen jedna.
+- **Víc zvuků schválně:** míchání a výměna karet, rozdání po kartách, listování, znělky a stoupající tóny (tahy, léčení, posílení, výhra,
+  prohra, remíza, odměna, legenda, správná odpověď), zaťukání o odvetu (dvakrát), tři praskliny vejce podle tří otřesů, líhnutí (skořápka a tón)
+  a nálada Prostředí. Výpad a náraz jsou dva děje.
+- Jedno volání na jeden děj hlídá `tests/e2e-duel.test.js`. Údery uvnitř zvuku se počítaly z obálky hlasitosti a spektrogramu.
 
 ### Jak zvuk vyměnit
 

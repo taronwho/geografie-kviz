@@ -174,9 +174,9 @@
                 jobs.push(pause(CASY.ZMENA));
             }
             if (step.dead.some(d => K.EGGS[d.id])) { fx.sound('duel-rozbite'); fx.buzz('snap'); }
-            // Poražené karty se odsunou z pole: moje blíž, soupeřova o kousek později a tišeji
-            const gone = [0, 1].filter(side => step.dead.some(d => d.side === side && !K.EGGS[d.id]));
-            gone.forEach((side, i) => { if (i) wait(90).then(() => playHere('duel-porazeny', side)); else fx.sound('duel-porazeny', side); });
+            // Poražené karty se odsunou z pole naráz, proto jeden zvuk: moje blíž, jen soupeřova tišeji
+            const gone = step.dead.filter(d => !K.EGGS[d.id]);
+            if (gone.length) fx.sound('duel-porazeny', gone.some(d => d.side === 0) ? 0 : 1);
             if ((step.returned || []).length) fx.sound('duel-zvedni', step.returned[0].side);
             if (step.back.length) fx.sound('duel-leceni');
             await Promise.all(jobs);
@@ -280,8 +280,7 @@
                 const handEl = mine ? board.el('karta', step.u) : null;
                 const from = (mine ? step.origin || boxOf(handEl) : boxAt('r1')) || boxAt(`h${step.side}`);
                 repaint(step.first);
-                // Klepnutá karta se zvedne z ruky, kartu puštěnou prstem už zvedl. Lucerny za ni zhasnou
-                if (mine && !from.drop) fx.sound('duel-zvedni');
+                // Zvednutí karty už zaznělo, když ji hráč vybral nebo vzal do prstů. Lucerny za ni zhasnou
                 if (mine && step.first.p[0].mana < step.was.p[0].mana) wait(60).then(() => playHere('duel-lucerna-pryc'));
                 let view = null;
                 let start = from;
@@ -299,7 +298,7 @@
                     const target = board.el('tvor', step.u);
                     // Tvor puštěný prstem je už skoro na místě: jen dosedne
                     const isEgg = step.kind === 'vejce';
-                    const fly = await flyTo(isEgg ? Karta.face({ ...playing(step.card), eg: 0 }, { cost: false, states: true }) : Karta.face(playing(step.card), { cost: false }), target, start, { ...(start.drop ? { ms: 230, bow: 0.03, turn: start.r } : { ms: move(CASY.ODLET), bow: mine ? 0.14 : -0.14, turn: mine ? 0 : 8 }), touch: thud(step.side) });
+                    const fly = await flyTo(isEgg ? Karta.face({ ...playing(step.card), eg: 0 }, { cost: false, states: true }) : Karta.face(playing(step.card), { cost: false }), target, start, { ...(start.drop ? { ms: 230, bow: 0.03, turn: start.r } : { ms: move(CASY.ODLET), bow: mine ? 0.14 : -0.14, turn: mine ? 0 : 8 }), touch: start.held ? null : thud(step.side) }); // held = na pole už ji položil prst
                     show(step.u);
                     step.born.forEach(x => show(x.u));
                     if (fly) { drop(fly.el); fx.land(fly.box, TIER(step.card.id), step.to.env && step.to.env.id, target); landed(step.card.id); }
@@ -368,7 +367,6 @@
                 const shell = Alba.isAlbum(own) && !Alba.eggAt(own) ? { id: step.egg } : own;
                 const ripe = Number.isFinite(unit.eg) && Texty.hatchTime(unit).ripe;
                 const light = fx.ring(from, 'cause');
-                fx.sound('duel-prasklina', 1); // zatím jen tlumeně zevnitř
                 await egg.wobble(spot, { force: 9, ms: CASY.KYMACENI });
                 light.gone();
                 if (stopped() || !from) return;
