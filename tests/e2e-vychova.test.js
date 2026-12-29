@@ -163,7 +163,7 @@ test('Hnízdo oddíl 135: výchova', { skip: !chromium && 'Playwright není nain
             assert.equal(await tab.$(`${DLG} [data-duel-dot]`), null, 'mládě na volbu nečeká');
             await tab.waitForSelector(`${DLG} [data-nest-profile="tvor"][data-tab="d"] [data-vychova-body="a"]`);
             const body = await read(tab, `${DLG} [data-vychova-body]`);
-            assert.match(body, /Útok, nebo výdrž rozhodne se za 29 dní Výdrž 4 dny 9 dní Útok rostliny, semínka, sušenky maso, ryby, hmyz výdrž o 2 obojí o 1 útok o 2 Aspoň dvě třetiny dnů na jedné straně zvýší v Karetním duelu útok, nebo výdrž o 2\. Jinak zvýší obojí o 1\. Teď by tvor získal o 2 vyšší útok ?\./);
+            assert.match(body, /Útok, nebo výdrž rozhodne se za 29 dní Výdrž 4 dny 9 dní Útok rostliny, semínka, sušenky maso, ryby, hmyz výdrž o 2 obojí o 1 útok o 2 Co má aspoň dvě třetiny dnů, bude v duelu o 2 vyšší, jinak obojí o 1\. Teď by tvor získal o 2 vyšší útok ?\./);
             assert.match(await read(tab, `${DLG} [data-vychova-rule]`), /^Získá tu, kterou se učí nejvíc dní(\.|, zatím vede Lov\.)/);
             assert.match(await read(tab, `${DLG} [data-vychova-line]`), /^Lov učí Peříčko na proutku, Šiška, Papírový drak nebo Schovaný poklad\. Když ho zahraješ po správné odpovědi, .*\.$/);
             const pin = await tab.$eval(`${DLG} .vy-pin`, el => { const a = el.getBoundingClientRect(); const b = el.parentElement.getBoundingClientRect(); return { at: (a.left + a.width / 2 - b.left) / b.width, inside: a.left >= b.left - 1 && a.right <= b.right + 1 }; });

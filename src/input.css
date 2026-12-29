@@ -7741,9 +7741,12 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
     .vy-box { padding: 3px 9px 4px; }
     .vy-tokens { margin-top: 2px; }
     .vy-ends { margin-top: 0; }
+    .vy-end .vy-ico { width: 17px; height: 17px; }
+    .vy-end { line-height: 1; }
+    .vy-foods { margin-top: 0; }
     .vy-bar { height: 10px; margin-top: 3px; }
     .vy-pin { width: 18px; height: 18px; margin: -9px 0 0 -9px; }
-    .vy-bands { margin-top: 3px; }
+    .vy-bands { margin-top: 2px; line-height: 1.05; }
     .vy-opt { min-height: 0; padding: 4px 7px 6px; }
     .vy-opts { gap: 5px; }
     .vy-group h3 { margin-bottom: 3px; }
