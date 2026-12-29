@@ -270,7 +270,8 @@
     const onBoard = (card) => Number.isFinite(card.a) && Number.isFinite(card.h);
 
     // --- Bonus za správnou odpověď ---
-    const bonusParts = (v, foe) => {
+    // brief = nejkratší znění do panelu, kde je víc bonusů najednou
+    const bonusParts = (v, foe, brief = false) => {
         const parts = [];
         const same = v.atk && v.atk === v.hp;
         if (same) parts.push(`útok i výdrž o ${v.atk} vyšší`);
@@ -279,14 +280,14 @@
         else if (v.hp) parts.push(`výdrž o ${v.hp} vyšší`);
         const more = [];
         if (v.draw) more.push(`${foe ? 'soupeř si vezme' : 'vezmeš si'} ${karty(v.draw)} z balíčku`);
-        if (v.heroHp) more.push(`${foe ? 'hrdina soupeře' : 'tvůj hrdina'} dostane ${vydrze(v.heroHp)}`);
+        if (v.heroHp) more.push(brief ? `hrdinovi ${vydrze(v.heroHp)}` : `${foe ? 'hrdina soupeře' : 'tvůj hrdina'} dostane ${vydrze(v.heroHp)}`);
         return { stats: parts[0] || '', more };
     };
     const vedOf = (card) => (K.SPECIES[card.id] ? Duel.vedeniOf(card) : null);
 
     // --- Výchova z Hnízda (oddíl 136) ---
-    // Posílení jídlem podle písmena na kartě (RULES.BODY a BODY_OLD): name = nadpis řádku, s = věta do profilu, d = věta do detailu karty, on a off = na poli, když odpověď byla správná
-    // a když nebyla (WHY = proč)
+    // Posílení jídlem podle písmena na kartě (RULES.BODY a BODY_OLD): name = nadpis řádku, s = věta do profilu, d = věta do detailu karty,
+    // on a off = na poli, když odpověď byla správná a když nebyla (WHY = proč)
     const WHY = { on: '[tvoje odpověď byla správná|soupeř odpověděl správně]', off: '[tvoje odpověď byla špatná|soupeř odpověděl špatně]' };
     const WHEN = 'když {ho} [zahraješ|soupeř zahraje] v tahu se správnou odpovědí';
     const BODY = {
@@ -356,7 +357,7 @@
     const bonusShort = (card, foe, brief = false) => {
         const d = CARDS[card.id];
         if (d) return d.bonus ? say(`Bonus za správnou odpověď: ${d.bonus.s}`, card.id, foe) : '';
-        const { stats, more } = bonusParts(vedOf(card) || {}, foe);
+        const { stats, more } = bonusParts(vedOf(card) || {}, foe, brief);
         const all = [stats, ...more, skillShort(card, foe, brief)].filter(Boolean);
         return all.length ? `Bonus za správnou odpověď: ${all.length > 2 ? `${all.slice(0, -1).join(', ')} a ${all[all.length - 1]}` : all.join(' a ')}.` : '';
     };

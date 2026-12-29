@@ -139,7 +139,7 @@ test('Výchova v duelu: zahraný tvor ukáže bonus i schopnost a záznam řekne
         await play(husa.u, 'rychlost');
         await play(sycek.u, 'ochrana');
         const seen = await tab.evaluate(() => window.__seen);
-        assert.ok(seen.some(x => /Bonus za správnou odpověď: výdrž o 1 vyšší\. Lov: tvor soupeře s nejvyšším útokem ztratí 1 výdrž\./.test(x)), seen.join(' | '));
+        assert.ok(seen.some(x => /Bonus za správnou odpověď: výdrž o 2 vyšší\. Lov: tvor soupeře s nejvyšším útokem ztratí 1 výdrž\./.test(x)), seen.join(' | '));
         assert.ok(seen.some(x => /Rychlost.*: smí zaútočit hned\./.test(x)), seen.join(' | '));
         assert.ok(seen.some(x => /Smí hned útočit/.test(x)), seen.join(' | '));
         // Ochrana: na kartě na poli je modrý štít celý vidět, dokud chrání. Nikdo jiný ho nemá
@@ -163,7 +163,7 @@ test('Výchova v duelu: zahraný tvor ukáže bonus i schopnost a záznam řekne
         await tab.click('[data-du="prehled"]');
         await tab.waitForSelector('.du-log');
         const text = (await tab.textContent('.du-log')).replace(/\s+/g, ' ');
-        assert.match(text, /Máš bonus za správnou odpověď, Labuť použila schopnost Lov\. Labuť má výdrž o 1 vyšší, Čáp ztratil 1 výdrž\./);
+        assert.match(text, /Máš bonus za správnou odpověď, Labuť použila schopnost Lov\. Labuť má výdrž o 2 vyšší, Čáp ztratil 1 výdrž\./);
         assert.match(text, /smí hned zaútočit\./);
         assert.doesNotMatch(text, /(^|[^\p{L}])těl(o|a|em)([^\p{L}]|$)/iu);
         await P.assertFits(tab, `${label} záznam`);

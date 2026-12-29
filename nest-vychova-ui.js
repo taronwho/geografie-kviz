@@ -96,7 +96,7 @@
     };
     // Podle čeho se to rozhodne, kolik co dá a co by tvor získal teď
     const BODY_RULE = 'Aspoň dvě třetiny dnů na jedné straně zvýší v Karetním duelu útok, nebo výdrž o 2. Jinak zvýší obojí o 1.';
-    const bodyLine = (v) => (v.body.h + v.body.a ? `Teď by tvor získal <b>${BODY_INFO[v.t].has}</b>.` : `Bez tohohle jídla získá <b>${BODY_INFO.h.has}</b>.`);
+    const bodyLine = (v) => (v.body.h + v.body.a ? `Teď by tvor získal <b>${BODY_INFO[v.t].has}</b>.` : `Bez těchto jídel získá <b>${BODY_INFO.h.has}</b>.`);
     // Jen na vyšším displeji: jak se dny počítají
     const BODY_MORE = 'Počítá se první krmení každý den.';
     const left = (n) => `<span class="vy-left">rozhodne se za ${days(n)}</span>`;
@@ -142,7 +142,7 @@
     const whyOf = (v, masc) => {
         const [a, him] = masc ? ['', 'mu'] : ['a', 'jí'];
         if (v.tWait && v.sWait) return { why: `Vyrostl${a} dřív, než výchova začala`, what: `${him} posílení i schopnost jednou vybereš`, rest: 'jídlo a hraní' };
-        return v.tWait ? { why: `Dospíval${a} už před začátkem výchovy`, what: `${him} posílení útoku a výdrže jednou vybereš`, rest: 'jídlo' }
+        return v.tWait ? { why: `Dospíval${a} už před začátkem výchovy`, what: `${him} posílení jednou vybereš`, rest: 'jídlo' }
             : { why: `Schopnost se hraním naučit nestihl${a}`, what: 'ji jednou vybereš', rest: 'hraní' };
     };
     const whyText = (v, masc = true) => { const x = whyOf(v, masc); return `${x.why}, proto ${x.what}. U ostatních rozhoduje ${x.rest}.`; };
@@ -265,7 +265,7 @@
                 brief: !s ? who('dospíval', 'dospívali', 'dospívalo', ' před výchovou') : !t ? who('schopnost nezískal', 'schopnost nezískali', 'schopnost nezískalo', '') : who('vyrostl', 'vyrostli', 'vyrostlo', ' před výchovou'),
                 who: !s ? who('dospíval', 'dospívali', 'dospívalo', ' už před začátkem výchovy') : !t ? who('se hraním naučit schopnost nestihl', 'se hraním naučit schopnost nestihli', 'se hraním naučit schopnost nestihlo', '')
                     : who('vyrostl', 'vyrostli', 'vyrostlo', ' dřív, než výchova začala'),
-                what: t && s ? 'posílení a schopnost' : t ? 'posílení útoku a výdrže' : 'schopnost', them: n > 1 ? 'jim' : masc ? 'mu' : 'jí'
+                what: t && s ? 'posílení a schopnost' : t ? 'posílení' : 'schopnost', them: n > 1 ? 'jim' : masc ? 'mu' : 'jí'
             };
         };
 
