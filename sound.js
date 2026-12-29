@@ -159,6 +159,20 @@
                 return true;
             } catch (error) { return false; }
         };
+        // Zahraje, až dozní tón odpovědi a předchozí zvuk z téhle řady (série, článek řetězu, oslava), ať nehrají přes sebe. Hra na nic
+        // nečeká. Zvuk, který by přišel pozdě, se vynechá, ať se řada nehromadí. Nový zvuk nikdy nezdrží tóny správně a špatně
+        let followUntil = 0;
+        const follow = (name) => {
+            if (!prefs.sound || !ctx || !master || ctx.state !== 'running' || hidden()) return false;
+            const now = ctx.currentTime;
+            const wait = Math.max(busyUntil, followUntil) - now;
+            if (wait > MAX_DELAY) return false;
+            const length = files && files.has(name) && files.lengthOf ? files.lengthOf(name) : 0;
+            followUntil = Math.max(now, now + wait) + length * 0.6;
+            if (wait <= 0.02) return play(name);
+            setTimeout(() => play(name), wait * 1000);
+            return true;
+        };
         const vibrate = (name) => {
             if (!prefs.vibration || !canVibrate() || hidden() || !(name in VIBRATIONS)) return false;
             try { return nav.vibrate(VIBRATIONS[name]) !== false; } catch (error) { return false; }
@@ -179,7 +193,7 @@
         if (doc && doc.addEventListener) {
             for (const type of ['pointerdown', 'touchend', 'keydown', 'click']) doc.addEventListener(type, unlock, { capture: true, passive: true });
         }
-        return { prefs: getPrefs, set, unlock, prepare, play, vibrate, answer, canVibrate, hasAudio: () => Boolean(AudioContextClass) };
+        return { prefs: getPrefs, set, unlock, prepare, play, follow, vibrate, answer, canVibrate, hasAudio: () => Boolean(AudioContextClass) };
     };
 
     return { KEY, DEFAULTS, SOUNDS, VIBRATIONS, MASTER, lengthOf, readPrefs, create };
