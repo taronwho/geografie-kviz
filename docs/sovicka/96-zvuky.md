@@ -223,10 +223,10 @@ Přání uživatele 22. 12. 2026: zvukové efekty z ElevenLabs do hry, až se ob
 - Verze B u poraženého tvora byla z ElevenLabs velmi tichá (zesílená o 28 dB), proto je v ní slyšet víc šumu než u ostatních.
 - **Výběr uživatele (29. 12. 2026):** začátek tahu B, líznutí B, vyložení B, útok B, zásah A, příchod legendárního tvora B, výhra B.
   U poraženého tvora ani jedna („moc useklym konec“). Šum měl na konci souboru jen o 15 dB méně než uprostřed, takže zněl useknutě.
-  Nové čtyři pokusy (16 kreditů, 2,4 s, v promptu „slowly fading out into complete silence, long natural decay“): C a D vítr s peřím
+  Nové čtyři pokusy (16 kreditů, 2,4 s, v promptu „slowly fading out into complete silence, long natural decay“): C a E vítr s peřím
   („Gentle whirl of feathers and dry leaves swept up by a gust and drifting away into the distance, clear whoosh at the start“),
-  E a F tiché puf („Soft airy poof as a small creature disappears, followed by two gentle falling notes of a wooden chime“).
-  Ve hře je D. **Ponaučení:** dozvuk si vyžádat v promptu, dát mu aspoň dvojnásobnou délku a u šumů zadat `scripts/zvuky-uprav.py`
+  D a F tiché puf („Soft airy poof as a small creature disappears, followed by two gentle falling notes of a wooden chime“).
+  Ve hře je C (bez prvních 0,25 s), na stránce k poslechu C a D. **Ponaučení:** dozvuk si vyžádat v promptu, dát mu aspoň dvojnásobnou délku a u šumů zadat `scripts/zvuky-uprav.py`
   i dozvuk (čtvrtý parametr, 0,4 až 0,7 s).
 
 ### 96.2 Zapojení
