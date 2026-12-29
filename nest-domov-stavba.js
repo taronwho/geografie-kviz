@@ -1,5 +1,4 @@
-// Hnízdo: rychlá stavba domova pro ptáky, kteří nehnízdí na stromě (docs/sovicka/164-stavba-domova.md), a hnízda ve větvích pro ptáky,
-// kteří si staví hnízdo v koruně stromu (docs/sovicka/171-hnizdo-ve-vetvich.md), část logiky nest.js.
+// Hnízdo: rychlá stavba domova pro ptáky, kteří nehnízdí na stromě (docs/sovicka/164-stavba-domova.md), část logiky nest.js.
 // Když se vylíhne pták ze země, od vody nebo z útesu a hráč pro něj ještě žádný domov nemá, může ho postavit: tři kroky po čtyřech
 // kusech materiálu. Materiál dávají hry a péče (vždy právě ten kus, který chybí, nejvýš HOME_DAY_CAP denně z her), takže stavba
 // trvá 2 až 4 dny. Mládě se zatím má dobře na stromě, nic nespěchá a nic se neztrácí. Hotový domov zůstane navždy a platí stejně
@@ -13,10 +12,7 @@
 })(typeof self !== 'undefined' ? self : this, () => {
     'use strict';
     // Materiál jen na domovy (předměty jsou v nest.js ITEMS, bound: patří jen hráči, nekoupí se, neprodá ani nevymění)
-    const HOME_MATS = ['hlina', 'oblazky', 'sucha-trava', 'spadane-listi', 'orobinec', 'kapradi', 'proutky'];
-    // Hnízdo ve větvích (oddíl 171): jediný domov, který si žádá už vejce. Pozná se podle vzhledu, který hráč vidí (c.re.s, u kukaččího
-    // vejce taky jen vzhled), takže hra nic neprozradí. Do dostavění leží vejce v dubu nebo tam, kam přišlo.
-    const CROWN = 'koruna';
+    const HOME_MATS = ['hlina', 'oblazky', 'sucha-trava', 'spadane-listi', 'orobinec', 'kapradi'];
     // Kdo si domov žádá (druh → proč nepatří na strom, fakta ověřená ve zdrojích, viz docs 164) a tři kroky stavby.
     // Texty kroků nesmí jmenovat jiné druhy: hráč neví, kdo další ve hře je. V domově může bydlet i ten, kdo tu není (hosts
     // v nest-domovy.js: papoušci, kolibřík, cetie), ti ale na stromě bydlí taky dobře, a proto si stavbu nežádají ani se sami nestěhují.
@@ -106,21 +102,6 @@
                 { name: 'Kapradí u vchodu', text: 'Kapradí zakryje vchod, aby do nory přes den nesvítilo slunce.', need: { kapradi: 4 } },
                 { name: 'Listí na dno', text: 'Suché listí, aby v noře bylo měkko.', need: { 'spadane-listi': 4 } }
             ]
-        },
-        // Proutky jsou vlastní materiál: větvičky patří lípě a skále, takže si stavby nic neberou navzájem
-        koruna: {
-            for: {
-                kos: 'Kos černý si staví hnízdo v keři nebo ve větvích stromu.', stehlik: 'Stehlík obecný si staví malé hnízdo na konci větve.',
-                sojka: 'Sojka obecná si staví hnízdo ve větvích, často blízko kmene.', straka: 'Straka obecná si staví ve větvích velké hnízdo se stříškou.',
-                holub: 'Holub hřivnáč si staví ve větvích řídké hnízdo z proutků.', havran: 'Havran polní hnízdí v korunách vysokých stromů.',
-                krkavec: 'Krkavec velký hnízdí vysoko na stromě nebo na skále.', drozd: 'Drozd stěhovavý si staví na větvi hnízdo z trávy a hlíny.',
-                kolibrik: 'Kolibřík rubínový má na větvi hnízdo velké jako půlka ořechu.', cetie: 'Cetie jižní si staví hnízdo nízko ve větvích hustého keře.'
-            },
-            kroky: [
-                { name: 'Základ z proutků', text: 'Proutky zapletené mezi větve. Hnízdo nespadne ani ve větru.', need: { proutky: 4 } },
-                { name: 'Hlína na zpevnění', text: 'Mokrá hlína mezi proutky ztvrdne a hnízdo drží tvar.', need: { hlina: 4 } },
-                { name: 'Výstelka z trávy', text: 'Suchá tráva dovnitř, aby vejce leželo v měkkém.', need: { 'sucha-trava': 4 } }
-            ]
         }
     };
     const STAVBY_IDS = Object.keys(STAVBY);
@@ -134,29 +115,23 @@
     const homeBuilt = (state, id) => Boolean(STAVBY[id]) && homeStepsDone(state, id) >= HOME_STEPS;
     // Domovy, které by si druh žádal postavit, a věta proč
     const homesFor = (sp) => STAVBY_IDS.filter(id => STAVBY[id].for[sp]);
-    // Vejce, které podle vzhledu patří do hnízda ve větvích
-    const crownEgg = (c) => Boolean(c && !c.hatched && !c.end && c.re && STAVBY[CROWN].for[c.re.s]);
     const whyHome = (id, sp) => (STAVBY[id] && STAVBY[id].for[sp]) || '';
 
     const create = (ctx) => {
         const { addDays, balance, bump, clone, domovOwned, ensureDevice, fail, grant, has, hash, homeId, hostDomovy, isAdult, isDay, maxDay, needsOf, NESTS, started, TAJNE_IDS } = ctx;
-        // Domov, který si tvor žádá: vylíhnutý, když hráč nemá žádný z domovů, kam se hodí, vejce jen hnízdo ve větvích ('' = nic nepotřebuje)
+        // Domov, který si vylíhnutý tvor žádá: hráč nemá žádný z domovů, kam se hodí ('' = nic nepotřebuje)
         const homeWanted = (state, c) => {
-            if (crownEgg(c)) return c.w === 'memory' || domovOwned(state, CROWN) ? '' : CROWN;
             if (!c || !c.hatched || !c.sp || hostDomovy(c.sp).some(id => domovOwned(state, id))) return '';
             return homesFor(c.sp)[0] || '';
         };
-        // Domovy, které teď jde stavět: napřed rozestavěné, pak hnízdo ve větvích, když na něj čeká vejce (líhne se 7 dní), a pak podle
-        // toho, čí pták se vylíhl dřív. Stačí jeden vylíhnutý pták a stavba zůstane otevřená, i když mezitím dospěl nebo odešel. Hnízdo ve
-        // větvích zůstane otevřené i tomu, kdo na něj už má proutky a z vejce se vylíhl někdo jiný.
+        // Domovy, které teď jde stavět: napřed rozestavěné, pak podle toho, čí pták se vylíhl dřív. Stačí jeden vylíhnutý pták a stavba
+        // zůstane otevřená, i když mezitím dospěl nebo odešel.
         const homesToBuild = (state) => {
             const first = {};
             for (const c of Object.values((state && state.c) || {})) {
                 const id = homeWanted(state, c);
-                const day = c.hatched || '0000';
-                if (id && (!first[id] || day < first[id])) first[id] = day;
+                if (id && (!first[id] || c.hatched < first[id])) first[id] = c.hatched;
             }
-            if (!first[CROWN] && !domovOwned(state, CROWN) && balance(state).items.proutky > 0) first[CROWN] = '9999';
             for (const id of STAVBY_IDS) if (homeStepsDone(state, id) > 0 && !domovOwned(state, id)) first[id] = first[id] || '9999';
             return Object.keys(first).sort((a, b) => Number(homeStepsDone(state, b) > 0) - Number(homeStepsDone(state, a) > 0)
                 || (first[a] < first[b] ? -1 : first[a] > first[b] ? 1 : STAVBY_IDS.indexOf(a) - STAVBY_IDS.indexOf(b)));
@@ -207,11 +182,8 @@
         const withDrop = (out, drop) => (out && drop ? { ...out, i: joinCounts(out.i, drop) } : out);
         // Mláďata, pro která se domov staví: bydlí na stromě, v Tajemném hnízdě nebo čekají u babičky
         const PLACES = [...NESTS, ...TAJNE_IDS, 'wait'];
-        // Do hnízda ve větvích i vejce: napřed to, které už někde leží, pak mládě a naposled vejce ze skladu
-        const eggFor = (id, c) => id === CROWN && crownEgg(c) && [...NESTS, ...TAJNE_IDS, 'sklad'].includes(c.w);
-        const rank = (c) => (c.hatched ? 1 : c.w === 'sklad' ? 2 : 0);
-        const homeKids = (state, id) => Object.keys(state.c).filter(key => { const c = state.c[key]; return eggFor(id, c) || (c.hatched && !isAdult(c) && PLACES.includes(c.w) && Boolean(STAVBY[id].for[c.sp])); })
-            .sort((a, b) => rank(state.c[a]) - rank(state.c[b]) || PLACES.indexOf(state.c[a].w) - PLACES.indexOf(state.c[b].w) || (state.c[a].hatched < state.c[b].hatched ? -1 : state.c[a].hatched > state.c[b].hatched ? 1 : a < b ? -1 : 1));
+        const homeKids = (state, id) => Object.keys(state.c).filter(key => { const c = state.c[key]; return c.hatched && !isAdult(c) && PLACES.includes(c.w) && Boolean(STAVBY[id].for[c.sp]); })
+            .sort((a, b) => PLACES.indexOf(state.c[a].w) - PLACES.indexOf(state.c[b].w) || (state.c[a].hatched < state.c[b].hatched ? -1 : state.c[a].hatched > state.c[b].hatched ? 1 : a < b ? -1 : 1));
         // Přehled stavby domova pro okno Stavba domova a cedulku ve scéně: want = který domov (jinak první v pořadí)
         const homeInfo = (state, today = '', want = '') => {
             const list = homesToBuild(state);
@@ -243,7 +215,7 @@
                 kids, why: kinds.map(sp => whyHome(id, sp)), day: isDay(today) ? { got: homeMatsOn(state, today), cap: HOME_DAY_CAP } : null
             };
         };
-        // Postavit další krok domova. Po třetím je domov hráčův navždy a mládě (do hnízda ve větvích i vejce), pro které se stavěl (kid = z jehož hnízda hráč okno
+        // Postavit další krok domova. Po třetím je domov hráčův navždy a mládě, pro které se stavěl (kid = z jehož hnízda hráč okno
         // otevřel, jinak první v pořadí), se do něj hned přestěhuje. Dospělí a ostatní mláďata zůstanou, kde jsou.
         const buildHome = (input, today, id, kid = '', now = Date.now()) => {
             if (!started(input) || !isDay(today)) return fail(input, 'Hnízdo zatím nemáš.');
@@ -263,7 +235,6 @@
                     const c = state.c[moved];
                     from = c.w;
                     // Mládě od babičky: péče i úklid se počítají od včerejška (stejně jako při cestě do hnízda, nest-trznice.js moveToNest)
-                    if (from === 'sklad') c.vl = maxDay(c.vl, today);
                     if (from === 'wait') for (const need of [...needsOf({ ...c, w: id }), 'uklid']) c.done[need] = maxDay(c.done[need], addDays(today, -1));
                     c.w = id; c.st = ''; c.at = bump(c.at, now);
                 }
@@ -272,5 +243,5 @@
         };
         return { homeWanted, homesToBuild, homeMatsOn, homeNext, homeDrop, withDrop, joinCounts, homeInfo, buildHome };
     };
-    return { CROWN, crownEgg, HOME_MATS, STAVBY, STAVBY_IDS, HOME_STEPS, HOME_DAY_CAP, HOME_KEY, homeNeed, homeStepsDone, homeBuilt, homesFor, whyHome, create };
+    return { HOME_MATS, STAVBY, STAVBY_IDS, HOME_STEPS, HOME_DAY_CAP, HOME_KEY, homeNeed, homeStepsDone, homeBuilt, homesFor, whyHome, create };
 });

@@ -1,7 +1,7 @@
 // Dobývání: hry o mapu pro 2–8 hráčů (lobby, Rychlá hra, vlastní hry s nastavením). Čistá logika bez DOMu a sítě: pravidla (zrcadlo
 // serveru, supabase/schema.sql blok „21: Dobývání“), barvy a znaky hráčů, mapa (sousedé, regiony, zobrazení bodů), otázky o území
 // z dat témat (otázky Mudrlanta o stavbách, osobnostech, dílech, místech a událostech území: popis se zakrytým názvem, fakta, obrázek,
-// letopočet; k tomu krátké otázky z conquest-otazky.js, bod na mapě, odhad čísla, vlajka, hlavní město, soused a přes 40 vztahových rodin),
+// letopočet; k tomu bod na mapě, odhad čísla, vlajka, hlavní město, soused a jako záloha přes 40 vztahových rodin v šesti oborech),
 // kronika tažení, přehrání a odměny.
 // Vykreslení jako HTML a SVG (mapa na pergamenu, šrafy hráčů, vlaječky se znaky, opevnění, poklady, ozdoby). Ovládání v prohlížeči
 // (přiblížení, animace, okna) je v conquest-ui.js. Mapy: data/dobyvani-<mapa>.json (scripts/build-dobyvani.js). Testy: tests/conquest.test.js.
@@ -10,11 +10,10 @@
     // Tvary názvů států („ve Francii“, „z Francie“) a národnosti v popisech má chain.js; v prohlížeči se načítá až za tímto
     // skriptem, proto se vezme až při první otázce (bez něj otázky o osobnostech a dílech nejsou a státy mají „ve státě X“)
     const chain = () => (isNode ? require('./chain.js') : root.MudrlantChain || null);
-    const api = factory(isNode ? require('./quiz-core.js') : root.MudrlantCore, chain, isNode ? require('./conquest-odmena.js') : root.MudrlantConquestOdmena,
-        isNode ? require('./conquest-menu.js') : root.MudrlantConquestMenu, isNode ? require('./conquest-deska.js') : root.MudrlantConquestDeska, isNode ? require('./conquest-otazky.js') : root.MudrlantConquestOtazky);
+    const api = factory(isNode ? require('./quiz-core.js') : root.MudrlantCore, chain, isNode ? require('./conquest-odmena.js') : root.MudrlantConquestOdmena);
     if (isNode) module.exports = api;
     else root.MudrlantConquest = api;
-})(typeof self !== 'undefined' ? self : this, (core, chainModule, Odmena, Menu, Deska, Otazky) => {
+})(typeof self !== 'undefined' ? self : this, (core, chainModule, Odmena) => {
     'use strict';
 
     // --- Obrázky (docs/OBRAZKY.md): do dodání existující obrázky nebo kresby SVG; po dodání stačí doplnit název souboru ---
@@ -719,19 +718,19 @@
             if (info.level >= max) return { attack: false, fortify: false, reason: info.home ? 'Domovské území je opevněné naplno (Pevnost).' : 'Území je opevněné naplno (Hradba). Pevnost jde postavit jen na domovském území.' };
             // Území bez stavby mimo domov: Postavit (Palisáda, Strážní věž, Důl), jinak jen opevnit o úroveň
             const build = !info.home && !info.building && buildsOn(view);
-            return { attack: false, fortify: left > 0 && !build, ...(left > 0 && build ? { build: true } : {}), reason: left > 0 ? '' : 'V tomhle kole už nemáš žádný tah.', ...(left > 0 ? {} : { spent: true }) };
+            return { attack: false, fortify: left > 0 && !build, ...(left > 0 && build ? { build: true } : {}), reason: left > 0 ? '' : 'Tahy na tohle období už nemáš.', ...(left > 0 ? {} : { spent: true }) };
         }
         if (!view.targets.has(id)) {
             if (view.mine.size) return { attack: false, fortify: false, reason: 'Útočit jde jen na území, které sousedí s tvým.' };
             // Bez území: do schématu 38 Návrat do hry v dalším období, od bloku 39 jen Ankhem vzkříšení
-            if (!reviveOn(view)) return { attack: false, fortify: false, reason: 'Nemáš žádné území. V dalším kole dostaneš nové.' };
+            if (!reviveOn(view)) return { attack: false, fortify: false, reason: 'Nemáš žádné území. V dalším období dostaneš nové.' };
             return { attack: false, fortify: false, out: true, reason: view.state.items.can_revive ? 'Všechna tvá území padla. Vrať se do hry pomůckou Ankh vzkříšení.'
                 : view.state.items.revive ? `Všechna tvá území padla. ${view.state.items.revive_block || 'Ankh vzkříšení teď použít nejde.'}` : 'Všechna tvá území padla. Bez Ankhu vzkříšení hru už jen sleduješ.' };
         }
         // Chráněné území po Ankhu vzkříšení (blok 39): 60 s na něj nikdo nezaútočí
         const shielded = shieldLeft(view, id);
         if (shielded > 0) return { attack: false, fortify: false, shielded: true, reason: `Území je chráněné po vzkříšení ještě ${shieldSeconds(shielded)} s.` };
-        return { attack: left > 0, fortify: false, reason: left > 0 ? '' : 'V tomhle kole už nemáš žádný tah.', ...(left > 0 ? {} : { spent: true }) };
+        return { attack: left > 0, fortify: false, reason: left > 0 ? '' : 'Tahy na tohle období už nemáš.', ...(left > 0 ? {} : { spent: true }) };
     };
 
     // --- Otázky o území (4 možnosti, jedna správná) ---
@@ -762,9 +761,15 @@
     // Tvary názvu území v otázce: in „ve Francii“ / „v Jihočeském kraji“, from „z Francie“, of 2. pád „Francie“, adj kmen přídavného
     // jména „francouzsk“ (jen státy z tabulky chain.js), with 7. pád se „s“ („se Středočeským krajem“, „se státem Mali“)
     const ZE = /^[sSzZšŠžŽ][^aáeéěiíoóuúůyý]/;
-    // Státy, které tabulka chain.js nemá, a 7. pád všech států (conquest-otazky.js)
+    // Území, která nejsou státem (data mapy: of): odkud, kde, s čím
+    const PART_WORDS = {
+        'Grónsko': ['z Grónska', 'v Grónsku', 's Grónskem'],
+        'Portoriko': ['z Portorika', 'v Portoriku', 's Portorikem'],
+        'Francouzská Guyana': ['z Francouzské Guyany', 've Francouzské Guyaně', 's Francouzskou Guyanou']
+    };
     const withPhrase = (item) => {
-        if (!item.loc) return Otazky.WITH[item.n] || `se státem ${item.n}`;
+        if (!item.loc && PART_WORDS[item.n]) return PART_WORDS[item.n][2];
+        if (!item.loc) return `se státem ${item.n}`;
         if (item.n === 'Praha') return 's Prahou';
         if (/^Kraj /.test(item.n)) return `s Krajem ${item.n.slice(5)}`;
         const adjective = item.n.split(' ')[0].replace(/ý$/, 'ým');
@@ -772,7 +777,8 @@
     };
     const formsOf = (item) => {
         if (item.loc) { const of = item.gen || item.n; return { in: item.loc, of, from: `${ZE.test(of) ? 'ze' : 'z'} ${of}`, adj: '', with: withPhrase(item) }; }
-        const words = Otazky.FROM_IN[item.n] || countryWords(item.n);
+        const words = countryWords(item.n) || PART_WORDS[item.n];
+        if (words && PART_WORDS[item.n]) return { in: words[1], from: words[0], of: words[0].replace(/^ze? /, ''), adj: '', with: words[2] };
         if (words) return { in: words[1], from: words[0], of: words[0].replace(/^ze? /, ''), adj: words[2] || '', with: withPhrase(item) };
         return { in: `ve státě ${item.n}`, from: `ze státu ${item.n}`, of: `státu ${item.n}`, adj: '', with: withPhrase(item) };
     };
@@ -859,7 +865,7 @@
         'Čching': ['Q148', 'Q711', 'Q865'], 'Jüan': ['Q148', 'Q711'], 'Čchin': ['Q148'], 'Ming': ['Q148'], 'Chan': ['Q148'], 'Tchang': ['Q148'], 'Sung': ['Q148']
     };
     // Města, u kterých „ve státě“ není samozřejmé (zámořská území, zvláštní správní oblasti; jako chain.js)
-    const SKIP_CITIES = new Set(['Gibraltar', 'Hongkong', 'Macao', 'Nuuk', 'Ciudad de la Paz']);
+    const SKIP_CITIES = new Set(['Gibraltar', 'Hongkong', 'Macao', 'Nuuk']);
     // Sporná území (komu patří, záleží na tom, koho se ptáte): ani správnou, ani nesprávnou možností
     const DISPUTED = /Krym|Kuril|Golan|Kašmír|Senkak|Spratl|Paracel|Falkland|Malvín|Abcház|Osetie|Karabach|Podněstř|Západní Sahar|Essequib|Esequib|Aksai|Arunáčal|Gibraltar|Tchaj-wan|Ajún|Dachla|Smara|Sevastopol|Simferopol|Jalta|Kerč/i;
     // Státy, kde „hlavní město“ není jednoznačné (víc hlavních měst, sídlo vlády jinde, sporné; jako chain.js)
@@ -937,13 +943,6 @@
     // --- Zásoby otázek pro mapu (z dat témat; pamatují se pro dvojici témata + mapa) ---
     const questionPools = new WeakMap();
     // Města pro „Najdi na mapě“ a hlavní města (u států podle státu položky, u krajů podle polohy)
-    // Státy, které jsou u řeky v datech kvůli povodí nebo přítokům, ale řeka toho jména jimi neteče
-    const RIVER_BASIN = {
-        Nil: ['Q967', 'Q1037', 'Q115'], 'Bílý Nil': ['Q974', 'Q1036', 'Q1037', 'Q924'], Kongo: ['Q953'], 'Šebeli': ['Q986'], 'Jordán': ['Q858', 'Q822'],
-        Brahmaputra: ['Q837'], Syrdarja: ['Q813'], Logone: ['Q929'], Hangang: ['Q423']
-    };
-    // Ostrov, na kterém celý stát leží, „neleží na Haiti“
-    const ISLAND_AROUND = { Hispaniola: ['Q790', 'Q786'], Borneo: ['Q921'] };
     const PLACE_CATEGORIES = new Set(['mesto', 'hora', 'jezero', 'ostrov', 'priroda', 'stavba', 'stavby', 'hrady', 'mosty', 'mrakodrapy']);
     // Stavby Architektury jsou ve čtyřech kategoriích (stavby, hrady a zámky, mosty a tunely, mrakodrapy)
     const BUILDING_CATEGORIES = new Set(['stavba', 'stavby', 'hrady', 'mosty', 'mrakodrapy']);
@@ -951,26 +950,10 @@
     const poolsOf = (data, topics) => {
         if (!questionPools.has(topics)) questionPools.set(topics, new WeakMap());
         const cache = questionPools.get(topics);
-        const entry = cache.get(data) || { steps: poolSteps(data, topics), pools: null };
-        cache.set(data, entry);
-        while (!entry.pools) { const step = entry.steps.next(); if (step.done) entry.pools = step.value; }
-        return entry.pools;
+        if (!cache.has(data)) cache.set(data, buildPools(data, topics));
+        return cache.get(data);
     };
-    // Stavba po kouscích nejvýš asi 8 ms (slice), mezi nimi pauza (pause vrací Promise)
-    const warmPools = async (data, topics, { slice = 8, pause = () => new Promise(resolve => setTimeout(resolve, 0)), alive = () => true } = {}) => {
-        if (!questionPools.has(topics)) questionPools.set(topics, new WeakMap());
-        const cache = questionPools.get(topics);
-        const entry = cache.get(data) || { steps: poolSteps(data, topics), pools: null };
-        cache.set(data, entry);
-        while (!entry.pools && alive()) {
-            const until = Date.now() + slice;
-            while (!entry.pools && Date.now() < until) { const step = entry.steps.next(); if (step.done) entry.pools = step.value; }
-            if (!entry.pools) await pause();
-        }
-    };
-    // Zásoby se staví po položkách (yield): na telefonu trvá celá stavba sekundy, takže ji conquest-ui.js po otevření hry pouští po kouscích
-    // (warmPools) a mapa se mezitím nezasekne. Kdo je potřebuje hned (poolsOf), rozdělanou stavbu dokončí najednou.
-    const poolSteps = function* (data, topics) {
+    const buildPools = (data, topics) => {
         const kraje = isKraje(data);
         const ids = new Set(data.t.map(item => item.id));
         // Území, která nejsou státem (Grónsko, Francouzská Guyana: of = stát, ke kterému patří v datech témat): položka toho státu
@@ -1007,10 +990,9 @@
         };
         // Kraj obce podle Vlajek a znaků (f.kraj), stejně pojmenované obce ve dvou krajích = null; jinak podle polohy
         const krajByName = new Map();
-        const krajIds = new Map(kraje ? data.t.map(item => [item.n, item.id]) : []);
         if (kraje) {
             const byName = new Map(data.t.map(item => [item.n, item.id]));
-            for (const item of list('vlajky')) { yield;
+            for (const item of list('vlajky')) {
                 const kraj = item.c === 'cesko' && item.n ? byName.get((item.f || {}).kraj) : null;
                 if (!kraj) continue;
                 const key = namePlain(item.n);
@@ -1020,9 +1002,7 @@
         const krajOf = (item) => {
             if (!(item.co || []).includes('Q213')) return null;
             const key = namePlain(item.n);
-            if (item.c === 'mesto' && krajByName.has(key)) return krajByName.get(key);
-            const named = Otazky.krajFromText(item.d);
-            return (named && krajIds.get(named)) || located(item);
+            return item.c === 'mesto' && krajByName.has(key) ? krajByName.get(key) : located(item);
         };
         // Známost: pořadí v kategorii (data jsou seřazená podle známosti), známé (k = 1) před ostatními; 0 = nejznámější, < 1 známé
         const fame = new Map();
@@ -1040,14 +1020,12 @@
         // Státy podle názvu (osobnosti a díla mají zemi názvem)
         const stateByName = new Map(Object.entries(CLEAN_LANDS));
         const capitals = new Map();
-        // Rovníková Guinea hlavní město stěhuje (dekret z 2. 1. 2026): neptáme se na něj
-        const MOVING_CAPITAL = new Set(['Q983']);
         const stats = new Map();
-        for (const item of list('zemepis')) { yield;
+        for (const item of list('zemepis')) {
             if (item.c !== 'stat' || !item.q) continue;
             stateByName.set(item.n, item.q);
             const f = item.f || {};
-            if (f.cap && !MOVING_CAPITAL.has(item.q)) capitals.set(item.q, f.cap);
+            if (f.cap) capitals.set(item.q, f.cap);
             if (f.pop > 0 && f.area > 0) stats.set(item.q, { pop: f.pop, area: f.area });
         }
         // Území, která nejsou státem, mají hlavní město, obyvatele a rozlohu v datech mapy (scripts/build-dobyvani.js EXTRA)
@@ -1075,7 +1053,7 @@
         const placeNames = new Map();
         const nameAt = (name, territory) => { const key = namePlain(name); if (!key || !territory) return; if (!placeNames.has(key)) placeNames.set(key, new Set()); placeNames.get(key).add(territory); };
         for (const topic of ['zemepis', 'architektura', 'vlajky']) {
-            for (const item of list(topic)) { yield;
+            for (const item of list(topic)) {
                 if (!item.n || item.c === 'stat' || item.c === 'vlajka' || item.c === 'znak' || item.c === 'uzemi' || item.c === 'historie' || item.c === 'slohy' || item.c === 'prvky' || item.c === 'architekti' || item.c === 'meny') continue;
                 if (kraje) nameAt(item.n, item.c === 'cesko' ? krajByName.get(namePlain(item.n)) || located({ ...item, co: ['Q213'] }) : krajOf(item));
                 else (item.co || []).forEach(q => nameAt(item.n, q));
@@ -1116,7 +1094,7 @@
         };
         const places = { byTerritory: new Map(data.t.map(item => [item.id, []])), capitals };
         for (const topic of ['zemepis', 'architektura']) {
-            for (const item of list(topic)) { yield;
+            for (const item of list(topic)) {
                 const id = geoFamily(item);
                 if (!id || !item.n || DISPUTED.test(item.n) || (id === 'city' && SKIP_CITIES.has(item.n)) || ((id === 'building' || id === 'castle') && genericBuilding(item.n))) continue;
                 const co = (item.co || []).filter(Boolean);
@@ -1126,21 +1104,15 @@
                 // Řeka teče i státy mimo co (pole ca: pramen, hraniční úsek, povodí – Garonna pramení ve Španělsku): pro ně není
                 // správnou odpovědí ani nesprávnou možností (scripts/lib/zemepis-reky.mjs)
                 const also = kraje ? [] : (item.ca || []).filter(Boolean);
-                // Povodí není tok (Nil v Burundi, Kongo v Zambii): řeka tu není odpovědí, ale ani nesprávnou možností
-                if (id === 'river' && !kraje) home = home.filter(q => !(RIVER_BASIN[item.n] || []).includes(q));
-                if (id === 'island' && !kraje) home = home.filter(q => !(ISLAND_AROUND[item.n] || []).includes(q));
-                if (!home.length) continue;
                 const multi = !kraje && co.length + also.length > 1;
-                // Místo přes víc než tři státy (Sahara, Africký roh) k žádnému z nich nepatří natolik, aby bylo odpovědí (řeky a pohoří ano)
-                const wide = !kraje && co.length > 3 && id !== 'river' && id !== 'mountain';
-                add(id, { ...about(item, topic), home, ok: wide ? [] : home, rel: new Set(kraje ? home : [...co, ...also, ...nationQ(item.d)]), text: kraje ? '' : item.d || '', multi, sub: item.ty || '', place: true });
+                add(id, { ...about(item, topic), home, ok: home, rel: new Set(kraje ? home : [...co, ...also, ...nationQ(item.d)]), text: kraje ? '' : item.d || '', multi, sub: item.ty || '', place: true });
                 // Najdi na mapě: město v území (u států jen v jednom státě)
                 if (PLACE_CATEGORIES.has(item.c) && !multi && !(item.ty && /moře|oceán|záliv|zátoka|průliv/.test(item.ty))) places.byTerritory.get(home[0]).push({ item, topic });
             }
         }
         // Velká města pro „Které z těchto měst má nejvíc obyvatel?“
         const cities = new Map();
-        for (const item of list('zemepis')) { yield;
+        for (const item of list('zemepis')) {
             if (item.c !== 'mesto' || !item.n || !((item.f || {}).pop > 0) || DISPUTED.test(item.n)) continue;
             const co = item.co || [];
             const at = kraje ? krajOf(item) : co.length === 1 && ids.has(co[0]) && !SKIP_CITIES.has(item.n) ? co[0] : null;
@@ -1155,7 +1127,7 @@
         }
         if (!kraje) {
             // Regiony států (Vlajky a znaky: kraje, spolkové země, provincie)
-            for (const item of list('vlajky')) { yield;
+            for (const item of list('vlajky')) {
                 if (item.c !== 'regiony' || (item.co || []).length !== 1 || !ids.has(item.co[0]) || !item.n || DISPUTED.test(item.n) || COMMON_REGION_NAME.test(item.n)) continue;
                 add('region', { ...about(item, 'vlajky'), home: [item.co[0]], ok: [item.co[0]], rel: new Set(item.co), text: item.d || '', clean: true, place: true });
             }
@@ -1166,7 +1138,7 @@
             const personByQ = new Map();
             const nameOfQ = new Map([...stateByName].filter(([name]) => !CLEAN_LANDS[name]).map(([name, q]) => [q, name]));
             for (const [id, topic, categories, pickOf, confirm] of PEOPLE) {
-                for (const item of list(topic)) { yield;
+                for (const item of list(topic)) {
                     if (!categories.includes(item.c) || !item.n) continue;
                     const nameKey = namePlain(item.n);
                     if (!nameQs.has(nameKey)) nameQs.set(nameKey, new Set());
@@ -1223,7 +1195,7 @@
             const personNamed = (name) => { const qs = nameQs.get(namePlain(name || '')); return !qs ? undefined : qs.size === 1 ? personByQ.get([...qs][0]) || null : null; };
             for (const item of list('literatura')) if (item.c === 'dila') work('book', item, 'literatura', people.get(`literatura:${(item.f || {}).byq}`), (item.f || {}).land);
             // Hudební díla (alba, písně, muzikály) a zvlášť opery s operetami (podle skladatele)
-            for (const item of list('hudba')) { yield;
+            for (const item of list('hudba')) {
                 if (item.c !== 'dila' && item.c !== 'opery') continue;
                 const id = item.c === 'opery' && OPERA_TYPES.has(item.ty) ? 'opera' : 'music-work';
                 work(id, item, 'hudba', people.get(`hudba:${(item.f || {}).byq}`), (item.f || {}).land);
@@ -1232,7 +1204,7 @@
             const artistOf = (q) => people.get(`umeni:${q}`) || personByQ.get(q);
             for (const item of list('umeni')) if (item.c === 'obrazy' && PAINT_TYPES.has(item.ty)) work('painting', item, 'umeni', artistOf((item.f || {}).bq), (item.f || {}).land);
             // Sochy podle sochaře (jediný autor: Q, jinak jméno); pravěké sošky bez autora ne („vytvořil sochař z …“)
-            for (const item of list('umeni')) { yield;
+            for (const item of list('umeni')) {
                 const f = item.f || {};
                 if (item.c !== 'sochy' || !f.by || /\sa\s|,/.test(f.by)) continue;
                 const author = (f.bq ? artistOf(f.bq) : personNamed(f.by)) || null;
@@ -1241,7 +1213,7 @@
             for (const item of list('film')) if (item.c === 'filmy' || item.c === 'animovane') work('film', item, 'film', people.get(`film:${(item.f || {}).dirq}`), (item.f || {}).land || []);
             // Vynálezy (Fyzika): země vynálezu; sporné prvenství (f.xn: vynalezli i jiní) ani dva vynálezci ne; vynálezce mezi
             // osobnostmi musí pocházet z téže země (jinak vynález správnou odpovědí není a nesprávnou ani pro jeho zemi)
-            for (const item of list('fyzika')) { yield;
+            for (const item of list('fyzika')) {
                 const f = item.f || {};
                 if (item.c !== 'vynalezy' || !item.n || (f.xn || []).length || nationalitiesIn(item.n).length || COMPOUND_NATION.test(item.d || '')) continue;
                 const land = landsOf(f.land);
@@ -1255,7 +1227,7 @@
             }
             // Plemena psů (Biologie) podle země původu; název s národností („Německý ovčák“) odpověď prozradí. Kočky ne: známá
             // plemena mají zemi v názvu (perská, britská, ruská, norská…) a ostatních je na otázku málo
-            for (const item of list('biologie')) { yield;
+            for (const item of list('biologie')) {
                 const f = item.f || {};
                 if (item.c !== 'plemena' || f.kind !== 'pes' || !item.n || nationalitiesIn(item.n).length || COMPOUND_NATION.test(item.d || '')) continue;
                 const land = landsOf(f.land);
@@ -1265,7 +1237,7 @@
                 add('dog', { ...about(item, 'biologie'), home: [q].filter(at => ids.has(at)), ok: nations.every(other => other === q) ? [q] : [], rel: new Set([...land.rel, ...nations]), text: item.d || '' });
             }
             // Olympijské hry (pořadatelský stát; historický stát v datech vyloučí i dnešní státy na jeho území)
-            for (const item of list('sport')) { yield;
+            for (const item of list('sport')) {
                 if (item.c !== 'olympiady' || (item.co || []).length !== 1 || !ids.has(item.co[0])) continue;
                 const f = item.f || {};
                 const rel = new Set([...item.co, ...(HISTORIC_LANDS[f.land] || []), ...(GAMES_ALSO[item.n] || [])]);
@@ -1273,7 +1245,7 @@
             }
         }
         // Sportovní kluby a sportoviště (země z dat, poloha musí ležet v ní), bitvy (stát a poloha souhlasí)
-        for (const item of list('sport')) { yield;
+        for (const item of list('sport')) {
             if ((item.c !== 'kluby' && item.c !== 'sportoviste') || !item.n || genericBuilding(item.n)) continue;
             const land = landsOf((item.f || {}).land);
             if (land.bad || land.clean.size !== 1) continue;
@@ -1289,7 +1261,7 @@
             const cityLands = (item.f || {}).city ? [...(placeNames.get(namePlain(item.f.city)) || [])] : [];
             add(id, { ...about(item, 'sport'), home: [q], ok: nations.every(other => other === q) ? [q] : [], rel: new Set([...land.rel, ...nations, ...cityLands]), text: item.d || '' });
         }
-        for (const item of list('historie')) { yield;
+        for (const item of list('historie')) {
             if (item.c !== 'bitva' || item.ty !== 'bitva' || (item.co || []).length !== 1 || !item.n) continue;
             const at = located(item);
             if (!at || (kraje ? item.co[0] !== 'Q213' : item.co[0] !== at)) continue;
@@ -1297,7 +1269,7 @@
         }
         // Události (smlouvy, konference, katastrofy, revoluce…): mezi státy v datech jediný dnešní a poloha leží v něm (historické
         // státy jako Sovětský svaz u Černobylu nevadí); celostátní nebo vícestátní události (Pražské jaro, Holokaust) ne
-        for (const item of list('historie')) { yield;
+        for (const item of list('historie')) {
             const event = item.c === 'udalosti' || (item.c === 'bitva' && EVENT_WAR_TYPES.has(item.ty || ''));
             if (!event || !item.n || DISPUTED.test(item.n) || EVENT_AMBIGUOUS.has(item.n)) continue;
             const modern = (item.co || []).filter(q => modernStates.has(q));
@@ -1307,21 +1279,10 @@
             add('event', { ...about(item, 'historie'), home: [at], ok: [at], rel: new Set(kraje ? [at] : [...modern, ...nationQ(item.d || '')]), text: kraje ? '' : item.d || '' });
         }
         if (kraje) {
-            // Osobnosti podle kraje narození (topics.dobyvani.rodaci: kraj → Q osobností)
-            const born = new Map(Object.entries((topics && topics.dobyvani && topics.dobyvani.rodaci) || {}).flatMap(([at, qs]) => (ids.has(at) ? qs.map(q => [q, at]) : [])));
-            if (born.size) {
-                for (const [id, topic, categories, pickOf] of PEOPLE) {
-                    if (id === 'band') continue;
-                    for (const item of list(topic)) {
-                        const at = categories.includes(item.c) && item.n ? born.get(item.q) : null;
-                        if (at && (!pickOf || pickOf(item))) add(id, { ...about(item, topic), home: [at], ok: [at], rel: new Set([at]), text: '', sub: item.ty || '' });
-                    }
-                }
-            }
             // Kapely podle města vzniku (město v Česku podle Zeměpisu)
             const czechCities = new Map();
             for (const item of list('zemepis')) if (item.c === 'mesto' && (item.co || []).includes('Q213')) czechCities.set(item.n, czechCities.has(item.n) ? null : item);
-            for (const item of list('hudba')) { yield;
+            for (const item of list('hudba')) {
                 const f = item.f || {};
                 if (item.c !== 'kapely' || !/^(?:Česko|Československo)$/.test(f.land || '') || !czechCities.get(f.city)) continue;
                 const at = krajOf(czechCities.get(f.city));
@@ -1413,9 +1374,6 @@
         if (spec.lenient) return count.usable > 0;
         return count.known >= (spec.minKnown || 1) && (ctx.level <= 1 ? count.known : count.usable) > 0;
     };
-    // Možnosti jednoho druhu: hory a sopky zvlášť od pohoří, ostrovy od souostroví (Mount Rushmore vedle And odpověď napoví)
-    const PEAK_TYPES = new Set(['hora', 'sopka', 'stratovulkán', 'kopec']);
-    const sortOf = (id, entry) => (id === 'mountain' ? (PEAK_TYPES.has(entry.sub) ? 'hora' : 'pohoří') : id === 'island' ? entry.sub : '');
     // Otázka „Která z těchto … (vazba na území)?“ z rodiny položek
     const factQuestion = (spec, ctx) => {
         const { data, item, level, rng, pools } = ctx;
@@ -1430,7 +1388,6 @@
         if (!own.length) return null;
         const names = pools.placeNames;
         // Nesprávná možnost: vazbu nesplňuje ani podle popisu, stejně pojmenované místo v cíli není, u přírody ne od sousedů
-        const fits = (entry, pick) => sortOf(spec.id, entry) === sortOf(spec.id, pick);
         const wrongOk = (entry) => usable(entry, level) && !entry.noWrong && !entry.home.includes(item.id) && !entry.rel.has(item.id)
             && (spec.near !== false || (!entry.home.some(at => neighbours.has(at)) && ![...entry.rel].some(at => neighbours.has(at))))
             && !(spec.places && names.has(entry.key) && names.get(entry.key).has(item.id)) && !mentions(entry.text, item) && fine(entry);
@@ -1452,7 +1409,7 @@
                     if (!found) continue;
                     const ranked = found.map(entry => ({ entry, score: wrongScore(entry, pick, level, rng) })).sort((a, b) => a.score - b.score);
                     // Ani druhé jméno odpovědi nebo jiné možnosti (stejné místo, stejný výrazný kmen jména)
-                    const hit = ranked.find(({ entry }) => !used.has(entry.key) && wrongOk(entry) && fits(entry, pick)
+                    const hit = ranked.find(({ entry }) => !used.has(entry.key) && wrongOk(entry)
                         && ![pick, ...wrong].some(other => clash(other.label, entry.label) || nearDuplicate(other, entry, spec.id, ctx, spec.kind === 'person' && spec.id !== 'band')));
                     if (!hit) continue;
                     used.add(hit.entry.key);
@@ -1496,10 +1453,7 @@
         const ladder = () => {
             // Čtyři hodnoty po násobcích (nízko 3×, výš 2×), správná na náhodném místě
             const ratio = [3, 2.5, 2, 2][level];
-            // Víc lidí než v Číně ani větší stát než Rusko není: takové možnosti se nenabízejí; u rekordmanů jen srovnání
-            const lowest = Math.max(0, 3 - Math.max(0, Math.floor(Math.log((field === 'area' ? 17.2e6 : 1.45e9) / value) / Math.log(ratio))));
-            if (lowest >= 3) return null;
-            const at = lowest + Math.floor(rng() * (4 - lowest));
+            const at = Math.floor(rng() * 4);
             const choices = [0, 1, 2, 3].map(i => ({ label: spec.format(value * ratio ** (i - at)), correct: i === at }));
             return distinctLabels(choices) ? { kind: 'number', prompt: spec.ask(item), choices } : null;
         };
@@ -1568,23 +1522,21 @@
     // Stát se jménem cíle (Guinea – Guinea-Bissau, Súdán – Jižní Súdán, Niger – Nigérie) by odpověď napověděl
     // (kraje se jménem nepřekrývají, jen slovem „kraj“, které by censorName vzal za shodu)
     const sameNamed = (other, item) => !item.loc && (hitsAny(other.n, territoryNames(item)) || hitsAny(item.n, territoryNames(other)));
-    const neighbourQuestion = ({ data, item, level, rng, kraje, forms, topics }) => {
+    const neighbourQuestion = ({ data, item, level, rng, kraje, forms }) => {
         const index = indexMap(data);
         const near = index.neighbours.get(item.id);
-        // Jen soused po souši: námořní spojení mapy (Saúdská Arábie – Írán) sousedství není, ostrov bez sousedů se na ně neptá
+        // Správně soused po souši; námořní spojení mapy (Saúdská Arábie – Írán) jen u ostrovů bez sousedů po souši
         // Otázka je na státy: území, které státem není (Francouzská Guyana), správnou ani nesprávnou možností není, jde-li to jinak
         const named = [...near].filter(other => !sameNamed(index.byId.get(other), item));
         const states = named.filter(other => kraje || !index.byId.get(other).of);
-        // Skuteční sousedé (topics.dobyvani.sousede): i státy mimo mapu, správná odpověď mezi nimi je a nesprávná není
-        const real = kraje ? null : ((topics && topics.dobyvani && topics.dobyvani.sousede) || {})[item.id] || null;
-        const land = (states.length ? states : named).filter(other => !index.sea.has(item.id < other ? `${item.id}|${other}` : `${other}|${item.id}`) && (!real || real.includes(other)));
-        const correct = shuffle(land, rng)[0];
+        const land = (states.length ? states : named).filter(other => !index.sea.has(item.id < other ? `${item.id}|${other}` : `${other}|${item.id}`));
+        const correct = shuffle(land.length ? land : states.length ? states : named, rng)[0];
         if (!correct) return null;
-        const far = nearbyTerritories(data, item.id).filter(other => !near.has(other.id) && !sameNamed(other, item) && !other.of && !(real && real.includes(other.id)));
+        const far = nearbyTerritories(data, item.id).filter(other => !near.has(other.id) && !sameNamed(other, item) && !other.of);
         // Nízko státy z dálky, výš nejbližší (nesousedí, ale leží hned vedle)
         const pool = level <= 0 && far.length >= 7 ? far.slice(4, 14) : far.slice(0, level <= 1 ? 9 : 5);
         const choices = options({ label: index.byId.get(correct).n }, shuffle(pool, rng).map(other => ({ label: other.n })), rng);
-        return choices && { kind: 'neighbour', prompt: kraje ? `Který z těchto krajů sousedí ${forms.with}?` : `Který z těchto států sousedí ${forms.with}?`, choices };
+        return choices && { kind: 'neighbour', prompt: kraje ? `Který z těchto krajů sousedí ${forms.with}?` : `Který z těchto států sousedí ${forms.with} (na této mapě)?`, choices };
     };
     // Najdi na mapě: obrys území a čtyři body (A–D); správný je skutečná poloha města, ostatní jiná místa v území
     const mapQuestion = ({ data, item, level, rng, pools, forms }) => {
@@ -1594,11 +1546,7 @@
         const span = Math.hypot(x1 - x0, y1 - y0);
         const all = (pools.places.byTerritory.get(item.id) || []).filter(entry => Number.isFinite(entry.item.la))
             .map(entry => ({ ...entry, xy: project(data, entry.item.la, entry.item.lo) })).filter(entry => pointInRings(entry.xy[0], entry.xy[1], rings));
-        // Města, výš i hory, jezera, příroda a stavby (v Praze jen stavby: město je celé území)
-        const fine = all.filter(entry => (level <= 1 ? entry.item.k === 1 : entry.item.x !== 1) && namePlain(entry.item.n) !== namePlain(item.n) && !/[()]/.test(entry.item.n));
-        const towns = fine.filter(entry => entry.item.c === 'mesto');
-        const others = fine.filter(entry => entry.item.c !== 'mesto' && !(entry.topic === 'architektura' && item.n !== 'Praha'));
-        const targets = [...(towns.length && (!others.length || rng() < 0.7) ? shuffle(towns, rng) : []), ...shuffle(others, rng), ...shuffle(towns, rng)];
+        const targets = shuffle(all.filter(entry => entry.item.c === 'mesto' && (level <= 1 ? entry.item.k === 1 : true)), rng);
         for (const pick of targets.slice(0, 3)) {
             const points = [pick.xy];
             for (const other of shuffle(all, rng)) {
@@ -1609,7 +1557,7 @@
             const letters = ['A', 'B', 'C', 'D'];
             const order = shuffle([0, 1, 2, 3], rng);
             const choices = order.map((source, slot) => ({ label: letters[slot], correct: source === 0, point: points[source] }));
-            return { kind: 'map', prompt: `Kde ${forms.in} ${BUILDING_CATEGORIES.has(pick.item.c) ? 'stojí' : 'leží'} ${pick.item.n}?`, choices, territory: item.id, answerLabel: pick.item.n };
+            return { kind: 'map', prompt: `Kde ${forms.in} leží ${pick.item.n}?`, choices, territory: item.id, answerLabel: pick.item.n };
         }
         return null;
     };
@@ -1648,16 +1596,14 @@
 
     // --- Rodiny otázek ---
     // Obory a jejich podíl na otázkách (obor, který pro území nejde, svůj podíl rozdělí mezi ostatní); rodina nejvýš FAMILY_CAP
-    const DOMAINS = { geo: 0.2, history: 0.2, culture: 0.24, life: 0.12, science: 0.08, sport: 0.11, nature: 0.05 };
+    const DOMAINS = { geo: 0.3, history: 0.2, culture: 0.25, science: 0.1, sport: 0.1, nature: 0.05 };
     const FAMILY_CAP = 0.12;
     // w = váhy rodiny v oboru podle úrovně 0–3 (snadné rodiny nízko víc, mapa a čísla výš víc); states / kraje = na které mapě
     // rodina je; ready(ctx, spec) = jde pro území (bez ready vždy, jen může otázku nesložit). Fakta: prompt(forms, item, choices),
     // near = false: nesprávné možnosti ne od sousedů, places: hlídat stejný název místa v cíli, minKnown: kolik známých odpovědí
     // území potřebuje, lenient: místa (zeměpis) jdou i bez známé odpovědi (factReady)
-    const fact = (id, domain, kind, prompt, extra = {}) => ({ id, domain, kind, w: [1, 1, 1, 1], states: true, kraje: kind === 'person', minKnown: 1, lenient: domain === 'geo',
-        ready: factReady, build: (ctx, spec) => factQuestion(spec, ctx), ...extra,
-        // V kraji rozhoduje místo narození („Která z těchto osobností se narodila v Libereckém kraji?“)
-        prompt: kind === 'person' && id !== 'band' ? (f, item, found) => { const text = prompt(f, item, found); return item.loc ? text.replace(/ pochází .*$/, ` se narodila ${f.in}?`) : text; } : prompt });
+    const fact = (id, domain, kind, prompt, extra = {}) => ({ id, domain, kind, w: [1, 1, 1, 1], states: true, kraje: false, minKnown: 1, lenient: domain === 'geo',
+        ready: factReady, build: (ctx, spec) => factQuestion(spec, ctx), prompt, ...extra });
     // „Která z těchto osobností astronomie (a kosmonautiky) …“ podle toho, kdo mezi možnostmi je
     const astronomyWord = (found) => {
         const kinds = new Set(found.map(entry => (/^kosmonaut/.test(entry.sub) ? 'kosmonautiky' : 'astronomie')));
@@ -1672,7 +1618,7 @@
         fact('city', 'geo', 'place', (f) => `Které z těchto měst leží ${f.in}?`, { kraje: true, places: true }),
         fact('building', 'geo', 'place', (f) => `Která z těchto staveb stojí ${f.in}?`, { kraje: true, places: true }),
         fact('castle', 'geo', 'place', (f) => `Který z těchto hradů a zámků stojí ${f.in}?`, { states: false, kraje: true, places: true }),
-        fact('mountain', 'geo', 'place', (f, item, found) => `${found.every(entry => !PEAK_TYPES.has(entry.sub)) ? 'Které z těchto pohoří' : 'Která z těchto hor'} leží ${f.in}?`, { kraje: true, near: false, places: true }),
+        fact('mountain', 'geo', 'place', (f) => `Která z těchto hor leží ${f.in}?`, { kraje: true, near: false, places: true }),
         fact('lake', 'geo', 'place', (f, item, found) => (found.every(entry => entry.sub === 'jezero') ? `Které z těchto jezer leží ${f.in}?` : `Která z těchto vodních ploch leží ${f.in}?`), { kraje: true, near: false, places: true }),
         fact('island', 'geo', 'place', (f) => `Který z těchto ostrovů leží ${f.in}?`, { near: false, places: true, w: [0.8, 1, 1, 1] }),
         fact('nature', 'geo', 'place', (f) => `Které z těchto přírodních míst leží ${f.in}?`, { kraje: true, near: false, places: true }),
@@ -1777,25 +1723,24 @@
     // ask = otázka u popisu a faktů, photo = otázka u obrázku: jeden obrázek a čtyři možnosti textem, u každé rodiny, jejíž obrázek
     // název nenese (stavby, místa, osoby, díla výtvarného umění, plemena); rodina bez ní na obrázek nejde: obal knihy, plakát filmu,
     // znak klubu a emblém olympiády nesou název, bitva, událost a vynález mívají obraz scény, tabuli nebo nákres s popiskem;
-    // photoOf = obrázek jen u druhu, který jde z fotky poznat (řeky, jezera, ostrovy a pohoří bez obrázku), noText = text před odpovědí téma neukazuje (regiony), person = osoby
+    // photoKnown = obrázek jen u známé položky (jezero, řeka), noText = text před odpovědí téma neukazuje (regiony), person = osoby
     const PERSON_ASK = { ask: 'Kdo to je?', photo: 'Kdo je na obrázku?', person: true };
     // Hory a sopky, nebo pohoří (podle toho, co mezi možnostmi je)
+    const PEAK_TYPES = new Set(['hora', 'sopka', 'stratovulkán', 'kopec']);
     const mountainWord = (found) => (found.every(entry => PEAK_TYPES.has(entry.sub)) ? 'Která hora' : found.every(entry => entry.sub === 'pohoří') ? 'Které pohoří' : 'Která hora nebo pohoří');
-    // Příroda, kterou jde z fotky poznat (rezervace, parky a pouště ne)
-    const SIGHT_TYPES = new Set(['vodopád', 'jeskyně', 'kaňon', 'skála', 'skalní útvar', 'skalní suk', 'ledovec', 'kráter']);
     const MUDRLANT = {
         city: { ask: 'Které město to je?', photo: 'Které město je na fotce?' },
         building: { ask: 'Která stavba to je?', photo: 'Co je to za stavbu?' },
         castle: { ask: 'Který hrad nebo zámek to je?', photo: 'Který hrad nebo zámek je na fotce?' },
-        mountain: { ask: (src, found) => `${mountainWord(found)} to je?`, photoOf: (src) => PEAK_TYPES.has(src.ty), photo: (src, found) => `${mountainWord(found)} je na fotce?` },
-        lake: { ask: (src, found) => (found.every(entry => entry.sub === 'jezero') ? 'Které jezero to je?' : 'Která vodní plocha to je?') },
-        island: { ask: (src) => (src.ty === 'souostroví' ? 'Které souostroví to je?' : 'Který ostrov to je?') },
-        nature: { ask: (src, found) => (found.every(entry => entry.sub === 'národní park') ? 'Který národní park to je?' : 'Které přírodní místo to je?'), photoOf: (src) => SIGHT_TYPES.has(src.ty), photo: 'Které přírodní místo je na fotce?' },
-        river: { ask: 'Která řeka to je?' },
+        mountain: { ask: (src, found) => `${mountainWord(found)} to je?`, photo: (src, found) => `${mountainWord(found)} je na fotce?` },
+        lake: { ask: 'Která vodní plocha to je?', photoKnown: true, photo: (src, found) => (found.every(entry => entry.sub === 'jezero') ? 'Které jezero je na fotce?' : 'Která vodní plocha je na fotce?') },
+        island: { ask: 'Který ostrov to je?', photo: 'Který ostrov je na fotce?' },
+        nature: { ask: 'Které přírodní místo to je?', photo: 'Které přírodní místo je na fotce?' },
+        river: { ask: 'Která řeka to je?', photoKnown: true, photo: 'Která řeka je na fotce?' },
         region: { ask: 'Který region to je?', noText: true, photo: (src) => (src.it === 'v' ? 'Kterému regionu patří tato vlajka?' : 'Kterému regionu patří tento znak?') },
         band: { ask: 'Která kapela to je?', photo: 'Která kapela je na fotce?' },
-        book: { ask: 'Které dílo to je?' },
-        'music-work': { ask: (src, found) => (found.every(entry => (entry.srcs.hudba.f || {}).kind === 'album') ? 'Které album to je?' : 'Které hudební dílo to je?') },
+        book: { ask: 'Které literární dílo to je?' },
+        'music-work': { ask: 'Které hudební dílo to je?' },
         opera: { ask: (src, found) => (found.every(entry => entry.sub === 'opera') ? 'Která opera to je?' : 'Která opera nebo opereta to je?') },
         painting: { ask: 'Který obraz to je?', photo: 'Který obraz to je?' },
         sculpture: { ask: 'Která socha to je?', photo: 'Která socha to je?' },
@@ -1812,11 +1757,11 @@
     const srcOf = (entry, topic = entry.topic) => entry.srcs[topic];
     // Obrázek, který otázka na obrázek opravdu ukáže (app.js conquestRound jako hlavní hra): u staveb Architektury, obrazů a soch
     // Umění a vlajek a znaků obrázek otázky, jinak jen skutečná fotka (.jpg, .webp; kresbu, mapu ani .png či .tif hlavní hra
-    // za fotku nebere a otázka by skončila místní zálohou); jen druhy, které jde z fotky poznat (photoOf)
+    // za fotku nebere a otázka by skončila místní zálohou); jezero a řeka jen známé (photoKnown)
     const SHOWN_IMAGE = { architektura: (src) => BUILDING_CATEGORIES.has(src.c), umeni: (src) => src.c === 'obrazy' || src.c === 'sochy', vlajky: () => true };
     const hasImage = (entry, spec = null) => {
         const src = srcOf(entry);
-        if (!src || !src.im || !src.ih || (spec && spec.photoOf && !spec.photoOf(src))) return false;
+        if (!src || !src.im || !src.ih || (spec && spec.photoKnown && !entry.known)) return false;
         const shown = SHOWN_IMAGE[entry.topic];
         return Boolean(shown && shown(src)) || !(core && core.isRealPhoto) || core.isRealPhoto(src.im);
     };
@@ -1881,7 +1826,7 @@
     const distractorsFor = (pick, own, spec, ctx, family = '') => {
         const topic = pick.topic;
         const src = srcOf(pick);
-        const ranked = own.filter(entry => entry !== pick && entry.srcs[topic] && sortOf(family, entry) === sortOf(family, pick) && (!spec.person || sexOf(entry.srcs[topic]) === sexOf(src)))
+        const ranked = own.filter(entry => entry !== pick && entry.srcs[topic] && (!spec.person || sexOf(entry.srcs[topic]) === sexOf(src)))
             .map(entry => {
                 const other = entry.srcs[topic];
                 const fame = ctx.level <= 1 ? entry.fame : Math.abs(entry.fame - pick.fame);
@@ -1895,12 +1840,10 @@
         }
         return chosen.length === 3 ? chosen : null;
     };
-    // Rodiny bez oborů posledních otázek a bez druhů, které hráč nedávno měl (ctx.skip, nastavuje buildQuestion)
-    const freshFamilies = (ctx, form, families) => (ctx.skip ? families.filter(family => !ctx.skip.domains.has(family.domain) && !ctx.skip.kinds.has(`${form}:${family.id}`)) : families);
     // Otázka Mudrlanta (popis, fakta, obrázek): rodina podle oborů, položka podle úrovně, možnosti z území; obsah doplní prepareQuestion
     const mudrlantQuestion = (ctx, form, used) => {
         const { level, rng } = ctx;
-        const families = freshFamilies(ctx, form, mudrlantFamilies(ctx, form));
+        const families = mudrlantFamilies(ctx, form);
         for (const family of weightedOrder(families, familyShares(families, level), rng).slice(0, 8)) {
             const spec = MUDRLANT[family.id];
             const own = choiceEntries(ctx, family.id);
@@ -1925,34 +1868,31 @@
     // --- Letopočet: „V jakém roce se narodil Victor Hugo?“ (položka území, čtyři roky po stejném kroku, správný na náhodném místě) ---
     // field = pole z dat (první, které položka má), min = nejstarší rok (stavby až od roku 1800: u starších data míchají začátek
     // a konec stavby), latest = nejpozdější rok mezi možnostmi, when = jen některé názvy. Název s letopočtem (olympiády) ne
-    // Názvy děl v uvozovkách; název s otazníkem, vykřičníkem nebo uvozovkami (Co dělat?) se do otázky nedává
-    const TITLED = new Set(['book', 'music-work', 'opera', 'painting', 'sculpture', 'film']);
     const YEARS = {
-        book: { field: 'year', ask: (label) => `Kdy vzniklo dílo „${label}“?` },
-        'music-work': { field: 'year', from: 1500, ask: (label, src) => ((src.f || {}).kind === 'album' ? `Kdy vyšlo album „${label}“?` : (src.f || {}).kind === 'pisen' ? `Kdy vznikla píseň „${label}“?` : `Kdy vznikla skladba „${label}“?`) },
-        opera: { field: 'year', from: 1600, ask: (label, src) => `Kdy vznikla ${src.ty === 'opereta' ? 'opereta' : 'opera'} „${label}“?` },
-        painting: { field: 'year', ask: (label) => `Kdy vznikl obraz „${label}“?` },
-        sculpture: { field: 'year', ask: (label) => `Kdy vznikla socha „${label}“?` },
-        film: { field: 'year', from: 1900, ask: (label) => `Kdy měl premiéru film „${label}“?` },
-        band: { field: 'from', from: 1950, ask: (label) => `Kdy vznikla kapela ${label}?` },
-        club: { field: 'from', from: 1850, ask: (label) => `Kdy vznikl klub ${label}?` },
-        venue: { field: 'opened', from: 1850, ask: (label, src) => (src.ty === 'stadion' ? `Kdy se otevřel ${/stadion/i.test(label) ? '' : 'stadion '}${label}?` : `Od kterého roku slouží sportu ${label}?`) },
-        battle: { field: 'year', when: (label) => /^Bitva /.test(label), ask: (label) => `Kdy se odehrála ${label.charAt(0).toLocaleLowerCase('cs')}${label.slice(1)}?` },
-        // Události, které trvaly roky (Holokaust, epidemie, krize), jedno datum nemají
-        event: { field: 'year', skip: /^(?:epidemie|krize|hladomor|expedice|proces|protest)$/, skipLabel: /Holokaust/, ask: (label) => `Kdy to bylo: ${label}?` },
-        building: { field: ['year', 'y'], min: 1800, from: 1700, ask: (label) => `Ze kterého roku je ${label}?` }
+        book: { field: 'year', ask: (label) => `V jakém roce vzniklo literární dílo ${label}?` },
+        'music-work': { field: 'year', ask: (label) => `V jakém roce vzniklo hudební dílo ${label}?` },
+        opera: { field: 'year', ask: (label, src) => `V jakém roce vznikla ${src.ty === 'opereta' ? 'opereta' : 'opera'} ${label}?` },
+        painting: { field: 'year', ask: (label) => `V jakém roce vznikl obraz ${label}?` },
+        sculpture: { field: 'year', ask: (label) => `V jakém roce vznikla socha ${label}?` },
+        film: { field: 'year', ask: (label) => `V jakém roce měl premiéru film ${label}?` },
+        band: { field: 'from', ask: (label) => `V jakém roce vznikla kapela ${label}?` },
+        club: { field: 'from', ask: (label) => `V jakém roce byl založen klub ${label}?` },
+        venue: { field: 'opened', ask: (label) => `V jakém roce bylo otevřeno sportoviště ${label}?` },
+        battle: { field: 'year', when: (label) => /^Bitva /.test(label), ask: (label) => `V jakém roce se odehrála ${label.charAt(0).toLocaleLowerCase('cs')}${label.slice(1)}?` },
+        event: { field: 'year', ask: (label) => `V jakém roce se odehrála událost ${label}?` },
+        building: { field: ['year', 'y'], min: 1800, ask: (label) => `Ze kterého roku pochází ${label}?` }
     };
     const THIS_YEAR = new Date().getFullYear();
     // Osoby: rok narození (žádná možnost mladší než 16 let)
-    PEOPLE.forEach(([id]) => { if (MUDRLANT[id] === PERSON_ASK) YEARS[id] = { field: 'born', latest: THIS_YEAR - 16, ask: (label, src) => `Kdy se ${src.sx === 'f' ? 'narodila' : 'narodil'} ${label}?` }; });
+    PEOPLE.forEach(([id]) => { if (MUDRLANT[id] === PERSON_ASK) YEARS[id] = { field: 'born', latest: THIS_YEAR - 16, ask: (label, src) => `V jakém roce se ${src.sx === 'f' ? 'narodila' : 'narodil'} ${label}?` }; });
     // Krok mezi roky podle doby (u dávných dějin větší) a úrovně (nízko daleko od sebe)
     const YEAR_STEP = [3, 2.2, 1.6, 1.2];
-    const yearGap = (value) => (value >= 1950 ? 6 : value >= 1900 ? 9 : value >= 1700 ? 15 : value >= 1400 ? 30 : 60);
+    const yearGap = (value) => (value >= 1900 ? 10 : value >= 1700 ? 15 : value >= 1400 ? 30 : 60);
     const yearText = (value) => (core && core.formatYear ? core.formatYear(value) : String(value));
     const yearOf = (id, entry) => {
         const spec = YEARS[id];
         if (spec.when && !spec.when(entry.label)) return null;
-        if (/\d{3,4}/.test(entry.label) || (TITLED.has(id) && /[?!.…„“]/.test(entry.label)) || (spec.skipLabel && spec.skipLabel.test(entry.label)) || (spec.skip && spec.skip.test(entry.sub || srcOf(entry).ty || ''))) return null;
+        if (/\d{3,4}/.test(entry.label)) return null;
         for (const src of Object.values(entry.srcs)) {
             for (const key of [].concat(spec.field)) {
                 const value = (src.f || {})[key];
@@ -1962,23 +1902,17 @@
         return null;
     };
     const yearEntries = (ctx) => cached(ctx, 'years', () => Object.keys(YEARS).flatMap(id => ownEntries(ctx, id).map(entry => ({ id, entry, value: yearOf(id, entry) })).filter(row => row.value !== null)));
-    // Čtyři roky po kroku, žádný v budoucnosti (ani po latest) ani dřív, než dává smysl (from: kapela z roku 1875 ne). U nedávného
-    // roku se krok zmenší tak, aby aspoň jedna možnost mohla být pozdější: poslední rok by jinak byl vždycky správný
-    const yearChoices = (year, level, rng, latest = THIS_YEAR, from = 0) => {
-        const after = latest - year;
-        const before = Math.max(0, year - from);
-        let step = Math.max(2, Math.round(yearGap(year) * YEAR_STEP[level]));
-        if (after >= 3) step = Math.min(step, after);
-        step = Math.max(2, Math.min(step, Math.floor((latest - from) / 3)));
-        const lowest = Math.max(0, 3 - Math.floor(after / step));
-        const highest = Math.max(lowest, Math.min(3, Math.floor(before / step)));
-        const at = lowest + Math.floor(rng() * (highest - lowest + 1));
+    // Čtyři roky po kroku, žádný v budoucnosti (ani po latest)
+    const yearChoices = (year, level, rng, latest = THIS_YEAR) => {
+        const step = Math.max(2, Math.round(yearGap(year) * YEAR_STEP[level]));
+        const lowest = Math.max(0, 3 - Math.floor((latest - year) / step));
+        const at = lowest + Math.floor(rng() * (4 - lowest));
         const choices = [0, 1, 2, 3].map(i => ({ label: yearText(year + step * (i - at)), correct: i === at }));
         return distinctLabels(choices) ? choices : null;
     };
     // Položka podle rodin (losování podle oborů, ať nepřeváží spisovatelé) a úrovně
-    const pickByFamily = (ctx, rows, form) => {
-        const families = freshFamilies(ctx, form, [...new Set(rows.map(row => row.id))].map(id => ({ id, domain: FAMILY_DOMAIN[id] || 'geo', w: [1, 1, 1, 1] })));
+    const pickByFamily = (ctx, rows) => {
+        const families = [...new Set(rows.map(row => row.id))].map(id => ({ id, domain: FAMILY_DOMAIN[id] || 'geo', w: [1, 1, 1, 1] }));
         const family = weightedOrder(families, familyShares(families, ctx.level), ctx.rng)[0];
         if (!family) return null;
         const own = rows.filter(row => row.id === family.id);
@@ -1986,10 +1920,8 @@
         return own.find(row => row.entry === pick) || null;
     };
     const yearQuestion = (ctx, used) => {
-        const row = pickByFamily(ctx, yearEntries(ctx).filter(other => !used.has(other.entry.key)), 'year');
-        // Politik ani zpěvačka narození po roce 2000 by byli zjevně špatně (u sportovců ne)
-        const latest = row && YEARS[row.id].field === 'born' && row.id !== 'athlete' ? Math.min(YEARS[row.id].latest, Math.max(row.value + 3, 2000)) : row && YEARS[row.id].latest;
-        const choices = row && yearChoices(row.value, ctx.level, ctx.rng, latest, YEARS[row.id].from);
+        const row = pickByFamily(ctx, yearEntries(ctx).filter(other => !used.has(other.entry.key)));
+        const choices = row && yearChoices(row.value, ctx.level, ctx.rng, YEARS[row.id].latest);
         if (!choices) return null;
         const src = Object.values(row.entry.srcs).find(other => other.sx) || srcOf(row.entry);
         return { kind: 'year', form: 'year', family: row.id, prompt: YEARS[row.id].ask(row.entry.label, src), choices, topic: row.entry.topic, answerItem: row.entry.label };
@@ -2003,9 +1935,9 @@
         { id: 'mountain', field: 'elev', unit: ' m', min: 300, max: 8900, when: (src) => PEAK_TYPES.has(src.ty), ask: (label) => `Jakou nadmořskou výšku přibližně má ${label}?` },
         { id: 'river', field: 'len', unit: ' km', min: 80, max: 7000, ask: (label) => `Jak dlouhá je přibližně řeka ${label}?` },
         { id: 'building', field: 'h', unit: ' m', min: 100, max: 900, when: (src) => TOWER_TYPES.has(src.ty), ask: (label) => `Kolik metrů přibližně měří ${label}?` },
-        { id: 'island', field: 'area', unit: ' km²', min: 20, when: (src) => src.ty === 'ostrov', ask: (label) => `Jakou rozlohu přibližně má ${/ostrov/i.test(label) ? '' : 'ostrov '}${label}?` },
-        { id: 'lake', field: 'area', unit: ' km²', min: 5, when: (src) => src.ty === 'jezero', ask: (label) => `Jakou rozlohu přibližně má ${/jezero|nádrž|moře|rybník|pleso/i.test(label) ? '' : 'jezero '}${label}?` },
-        { id: 'venue', field: 'capacity', unit: '', min: 5000, max: 130000, when: (src) => /^(?:stadion|aréna)$/.test(src.ty || ''), ask: (label) => `Kolik diváků přibližně pojme ${label}?` },
+        { id: 'island', field: 'area', unit: ' km²', min: 20, when: (src) => src.ty === 'ostrov', ask: (label) => `Jakou rozlohu přibližně má ${label}?` },
+        { id: 'lake', field: 'area', unit: ' km²', min: 5, when: (src) => src.ty === 'jezero', ask: (label) => `Jakou rozlohu přibližně má ${label}?` },
+        { id: 'venue', field: 'capacity', unit: '', min: 5000, when: (src) => /^(?:stadion|aréna)$/.test(src.ty || ''), ask: (label) => `Kolik diváků přibližně pojme ${label}?` },
         // Počet obyvatel měst jen u českých obcí (u velkoměst světa záleží na tom, co se za město počítá)
         { id: 'city', field: 'pop', unit: '', min: 3000, czech: true, ask: (label) => `Kolik obyvatel přibližně má ${label}?` }
     ];
@@ -2020,7 +1952,7 @@
     }));
     const magnitudeQuestion = (ctx, used) => {
         const { level, rng } = ctx;
-        const row = pickByFamily(ctx, magnitudeEntries(ctx).filter(other => !used.has(other.entry.key)), 'estimate');
+        const row = pickByFamily(ctx, magnitudeEntries(ctx).filter(other => !used.has(other.entry.key)));
         if (!row) return null;
         const ratio = MAGNITUDE_RATIO[level];
         const room = row.spec.max ? Math.floor(Math.log(row.spec.max / row.value) / Math.log(ratio)) : 3;
@@ -2051,7 +1983,7 @@
         return null;
     };
     const relationalQuestion = (ctx, used) => {
-        const families = freshFamilies(ctx, 'relational', readyFamilies(ctx).filter(family => RELATIONAL.has(family.id)));
+        const families = readyFamilies(ctx).filter(family => RELATIONAL.has(family.id));
         for (const family of weightedOrder(families, familyShares(families, ctx.level), ctx.rng)) {
             const question = retried(used, () => family.build(ctx, family));
             if (question) return { ...question, family: family.id };
@@ -2060,25 +1992,8 @@
     };
     const simple = (family, build) => (ctx, used) => { const question = retried(used, () => build(ctx)); return question && { ...question, family }; };
     // Skupiny a jejich podíl na otázkách území (skupina, která pro území nejde, svůj podíl rozdělí mezi ostatní)
-    // Skupina mudrlant: popis, fakta, letopočet a obrázek (jeden obrázek, čtyři možnosti textem); kviz: krátké otázky s jednou
-    // správnou odpovědí (měna, autor, dřívější název, co neleží v území…; conquest-otazky.js); formy: bod na mapě a odhad čísla;
-    // stát: vlajka, hlavní město a soused; relational: „Která z těchto staveb stojí ve Francii?“
-    const GROUPS = { mudrlant: 0.42, kviz: 0.34, forms: 0.08, state: 0.09, relational: 0.07 };
-    const KVIZ = Otazky.create({
-        namePlain, shuffle, options, clash, levelWindow, revealsTerritory, revealsName, stemHit, hitsAny, territoryNames, indexMap, nearbyTerritories, ownEntries, choiceEntries, numberText,
-        accusativeOf: (item) => accusativeOf(item), domainOf: (id) => FAMILY_DOMAIN[id] || 'geo', seeded: seededRandom,
-        revealsCapital: (label, city) => hitsAny(label, CAPITAL_FORMS[city] || []),
-        // Položky jiných území, které do cíle nepatří ani podle popisu (na otázku „Které z těchto měst neleží ve Francii?“)
-        strangers: (ctx, id) => cached(ctx, `strangers|${id}`, () => {
-            const family = ctx.pools.families.get(id);
-            const near = new Set(nearbyTerritories(ctx.data, ctx.item.id).slice(0, 14).map(other => other.id));
-            return !family ? [] : [...new Set([...family.byTerritory].filter(([at]) => near.has(at)).flatMap(([at, found]) => found.filter(entry => entry.ok.includes(at))))]
-                .filter(entry => usable(entry, ctx.level) && !entry.noWrong && !entry.rel.has(ctx.item.id) && !entry.home.includes(ctx.item.id) && !mentions(entry.text, ctx.item)
-                    && !(ctx.pools.placeNames.has(entry.key) && ctx.pools.placeNames.get(entry.key).has(ctx.item.id)));
-        }),
-        // Název nepřipomíná žádné území mapy: drahá zkouška, ptá se až na losovanou položku, ne na celý seznam
-        neutral: (ctx, entry) => !revealsOther(entry.label, [], ctx.data, ctx.pools)
-    });
+    // Skupina mudrlant: popis, fakta, letopočet a obrázek (jeden obrázek, čtyři možnosti textem); formy: bod na mapě a odhad čísla
+    const GROUPS = { mudrlant: 0.7, forms: 0.15, state: 0.15 };
     // w = váha formy ve skupině podle úrovně 0–3: výš víc popisu a faktů, méně obrázků a letopočtů (obrázek asi čtvrtina otázek
     // skupiny mudrlant, výš asi pětina); remote = potřebuje síť (roundFor)
     const FORMS = [
@@ -2086,7 +2001,6 @@
         { id: 'facts', group: 'mudrlant', w: [0.23, 0.24, 0.26, 0.28], remote: true, ready: (ctx) => mudrlantFamilies(ctx, 'facts').length > 0, build: (ctx, used) => mudrlantQuestion(ctx, 'facts', used) },
         { id: 'year', group: 'mudrlant', w: [0.23, 0.21, 0.19, 0.17], ready: (ctx) => yearEntries(ctx).length > 0, build: yearQuestion },
         { id: 'photo', group: 'mudrlant', w: [0.28, 0.26, 0.23, 0.2], remote: true, ready: (ctx) => mudrlantFamilies(ctx, 'photo').length > 0, build: (ctx, used) => mudrlantQuestion(ctx, 'photo', used) },
-        ...KVIZ,
         { id: 'map', group: 'forms', w: [0.25, 0.28, 0.32, 0.35], build: simple('map', mapQuestion) },
         { id: 'estimate', group: 'forms', w: [0.3, 0.32, 0.36, 0.4], build: estimateQuestion,
             ready: (ctx) => magnitudeEntries(ctx).length > 0 || ctx.pools.stats.has(ctx.item.id) || (ctx.pools.cities.get(ctx.item.id) || []).length >= 4 },
@@ -2100,20 +2014,16 @@
     // Forma otázky staré rodiny (only = rodina)
     const FORM_OF_FAMILY = { capital: 'capital', flag: 'flag', neighbour: 'neighbour', map: 'map', population: 'estimate', area: 'estimate', bigcity: 'estimate' };
     const readyForms = (ctx, local) => FORMS.filter(form => !(local && form.remote) && (!form.ready || form.ready(ctx)));
-    // Podíly forem: podíl skupiny podle vah forem úrovně (u skupiny kviz jen mezi formami, které pro území jdou, nejvýš KVIZ_CAP
-    // jedna). Podíl forem skupiny mudrlant, které pro území nejdou (málo známých položek, bez sítě), převezmou z poloviny vztahové
-    // rodiny (také otázky na položky území), ale nejvýš do RELATIONAL_CAP otázek; zbytek a podíl ostatních chybějících forem se
-    // rozdělí mezi všechny přítomné formy
-    const RELATIONAL_CAP = 0.18;
-    const KVIZ_CAP = 0.1;
+    // Podíly forem: podíl skupiny podle vah forem úrovně. Podíl forem skupiny mudrlant, které pro území nejdou (málo známých položek,
+    // bez sítě), převezmou vztahové rodiny (také otázky na položky území), ale nejvýš RELATIONAL_CAP otázek; zbytek a podíl ostatních
+    // chybějících forem se rozdělí mezi všechny přítomné formy
+    const RELATIONAL_CAP = 0.25;
     const formShares = (forms, level) => {
         const ready = new Set(forms.map(form => form.id));
-        const weights = (group) => (group === 'kviz' ? forms : FORMS).filter(other => other.group === group).reduce((sum, other) => sum + other.w[level], 0);
-        const total = Object.fromEntries(Object.keys(GROUPS).map(group => [group, weights(group)]));
-        const base = (form) => { const share = GROUPS[form.group] * form.w[level] / total[form.group]; return form.group === 'kviz' ? Math.min(KVIZ_CAP, share) : share; };
+        const base = (form) => (GROUPS[form.group] || 0) * form.w[level] / FORMS.filter(other => other.group === form.group).reduce((sum, other) => sum + other.w[level], 0);
         const missing = FORMS.filter(form => form.group === 'mudrlant' && !ready.has(form.id)).reduce((sum, form) => sum + base(form), 0);
         const others = forms.filter(form => form.group !== 'relational').reduce((sum, form) => sum + base(form), 0);
-        const relational = !(others > 0) ? 1 : ready.has('relational') ? Math.min(RELATIONAL_CAP, GROUPS.relational + missing / 2) : 0;
+        const relational = !(others > 0) ? 1 : ready.has('relational') ? Math.min(RELATIONAL_CAP, missing) : 0;
         return forms.map(form => (form.group === 'relational' ? relational : (1 - relational) * base(form) / others));
     };
     const clampLevel = (level) => Math.max(0, Math.min(3, Math.round(Number(level) || 0)));
@@ -2130,16 +2040,10 @@
     // Správná odpověď otázky (pro hlídání opakování): položka, na kterou se otázka ptá (i u letopočtu a odhadu), u mapy název místa,
     // jinak popisek správné možnosti
     const answerKey = (question) => namePlain(question.answerItem || (question.kind === 'map' ? question.answerLabel : ((question.choices || []).find(choice => choice.correct) || {}).label) || '');
-    // Druh otázky pro střídání: forma a rodina („text:city“, „autor:autor-book“)
-    const questionKind = (question) => `${question.form || ''}:${question.family || ''}`;
-    // Otázka pro tah: semínko = hra, území, druh tahu a pořadí tahu (stejná otázka i po zavření aplikace). avoid = co hráč už dostal
-    // (conquest-pamet.js): { answers: [klíče odpovědí v této hře], recent: [klíče odpovědí z posledních her], forms, domains, kinds:
-    // [formy, obory a druhy posledních otázek, nejnovější na konci] }. Pravidla se uvolňují postupně, když pro území otázka nejde:
-    // 1. ne obor posledních dvou otázek, ne forma posledních FORM_GAP, ne druh posledních KIND_GAP a ne odpověď z minulých her,
-    // 2. ne obor ani forma poslední otázky a ne odpověď z minulých her, 3. ne forma poslední otázky, 4. aspoň nová odpověď v této hře.
-    // local = jen formy bez sítě; only = jen tato forma nebo stará rodina (testy a ladění)
-    const FORM_GAP = 4;
-    const KIND_GAP = 10;
+    // Otázka pro tah: semínko = hra, území, druh tahu a pořadí tahu (stejná otázka i po zavření aplikace). avoid = { answers: [klíče
+    // odpovědí, které hráč v této hře už dostal], forms: [formy posledních otázek, nejnovější na konci] }: stejná položka se ve hře
+    // nezopakuje a stejná forma nejde dvakrát po sobě; když jinak otázka nejde, pravidla se postupně uvolní. local = jen formy bez
+    // sítě; only = jen tato forma nebo stará rodina (testy a ladění)
     const buildQuestion = ({ data, territory, level = 0, topics = {}, seed = '', only = null, avoid = null, local = false }) => {
         const item = indexMap(data).byId.get(territory);
         if (!item) return null;
@@ -2148,7 +2052,7 @@
         const ctx = contextOf(data, item, lv, topics, rng);
         const finish = (question) => {
             const form = question.form || FORM_OF_FAMILY[question.family] || 'relational';
-            return { ...question, form, group: (FORM_BY_ID[form] || FORM_BY_ID.relational).group, domain: question.domain || FAMILY_DOMAIN[question.family] || 'geo', level, difficulty: Math.min(3, Math.max(1, level + 1)) };
+            return { ...question, form, group: (FORM_BY_ID[form] || FORM_BY_ID.relational).group, domain: FAMILY_DOMAIN[question.family] || 'geo', level, difficulty: Math.min(3, Math.max(1, level + 1)) };
         };
         // Jedna stará rodina (testy a ladění)
         if (only && !FORM_BY_ID[only]) {
@@ -2156,45 +2060,35 @@
             const question = family && family.build(ctx, family);
             return question ? finish({ ...question, family: family.id }) : null;
         }
-        const formsFor = (from) => { const forms = readyForms(from, local).filter(form => !only || form.id === only); return weightedOrder(forms, formShares(forms, lv), rng); };
-        const order = formsFor(ctx);
-        const lastOf = (list, count) => (count > 0 && Array.isArray(list) ? list.slice(-count) : []);
+        const forms = readyForms(ctx, local).filter(form => !only || form.id === only);
+        const order = weightedOrder(forms, formShares(forms, lv), rng);
         const used = new Set(((avoid && avoid.answers) || []).map(namePlain));
-        const usedLong = new Set([...used, ...((avoid && avoid.recent) || []).map(namePlain)]);
-        const forms = (avoid && (avoid.forms || avoid.families)) || [];
+        const last = ((avoid && (avoid.forms || avoid.families)) || []).slice(-1)[0] || null;
         const none = new Set();
-        const rule = (formGap, domainGap, kindGap) => ({ forms: new Set(lastOf(forms, formGap)), domains: new Set(lastOf(avoid && avoid.domains, domainGap)), kinds: new Set(lastOf(avoid && avoid.kinds, kindGap)) });
-        // Jeden průchod formami území: skip = odpovědi, které už padly, limits = formy, obory a druhy, které teď nejdou
-        const pick = (from, list, skip, limits = null) => {
-            const at = limits ? { ...from, skip: limits, memo: from.memo || (from.memo = new Map()) } : from;
+        // Jeden průchod formami území: varied = ne stejná forma jako minule, skip = odpovědi, které už padly
+        const pick = (from, list, skip, varied) => {
             for (const form of list) {
-                if (limits && limits.forms.has(form.id) && list.length > 1) continue;
-                const question = form.build(at, skip);
-                if (!question) continue;
-                const done = finish({ ...question, form: question.form || form.id });
-                if (limits && (limits.domains.has(done.domain) || limits.kinds.has(questionKind(done)))) continue;
-                if (skip.size && skip.has(answerKey(done))) continue;
-                return done;
+                if (varied && form.id === last && list.length > 1) continue;
+                const question = form.build(from, skip);
+                if (question) return finish({ ...question, form: question.form || form.id });
             }
             return null;
         };
-        if (!avoid) return pick(ctx, order, none);
-        const strict = rule(FORM_GAP, 2, KIND_GAP);
-        const mild = rule(2, 1, 3);
-        const loose = rule(1, 0, 0);
-        const passes = (from, list, long, short) => pick(from, list, long, strict) || pick(from, list, long, mild) || pick(from, list, short, mild) || pick(from, list, short, loose) || pick(from, list, short);
-        const fresh = passes(ctx, order, usedLong, used);
+        if (!avoid) return pick(ctx, order, none, false);
+        const fresh = pick(ctx, order, used, true) || pick(ctx, order, used, false);
         if (fresh) return fresh;
         // Malé území (Gambie, Katar) má jen pár odpovědí: než by se některá opakovala, přijde otázka ze sousedního území (near = jeho
         // název do záhlaví otázky). Odpovědí nesmí být napadené území, to by záhlaví prozradilo
-        const own = namePlain(item.n);
+        const nearUsed = new Set([...used, namePlain(item.n)]);
         const around = [...(item.nb || [])].map(id => [rng(), indexMap(data).byId.get(id)]).filter(row => row[1]).sort((a, b) => a[0] - b[0]);
         for (const [, near] of around) {
             const nearCtx = contextOf(data, near, lv, topics, rng);
-            const question = passes(nearCtx, formsFor(nearCtx), new Set([...usedLong, own]), new Set([...used, own]));
+            const nearForms = readyForms(nearCtx, local).filter(form => !only || form.id === only);
+            const nearOrder = weightedOrder(nearForms, formShares(nearForms, lv), rng);
+            const question = pick(nearCtx, nearOrder, nearUsed, true) || pick(nearCtx, nearOrder, nearUsed, false);
             if (question) return { ...question, near: near.n };
         }
-        return pick(ctx, order, none);
+        return pick(ctx, order, none, false);
     };
 
     // --- Doplnění otázky Mudrlanta obsahem z hlavní hry ---
@@ -2229,8 +2123,6 @@
         }
         return null;
     };
-    // Fakta, která jsou jen číslem nebo datem (completeQuestion)
-    const DRY_FACTS = /^(?:Počet obyvatel|Rozloha|Nadmořská výška|Délka|Výška|Narození|Úmrtí|Vznik|Kapacita|Státy|Plocha|Hloubka)$/;
     const completeQuestion = (question, data, last = null) => {
         if (!question || !question.pending || !data) return null;
         const seen = new Set();
@@ -2246,8 +2138,6 @@
         const isGeneric = (word) => Boolean(core && core.isGenericWord && core.isGenericWord(word));
         const text = raw && core && core.sealAnswerWords ? core.sealAnswerWords(raw, question.choices, { isGeneric, keep }) : raw;
         const leaks = text && core && core.answerWordsLeft ? core.answerWordsLeft(text, question.choices, { isGeneric, keep }) : [];
-        // Samá čísla (obyvatelé, rozloha, výška) nebo jen data života: hráč jen hádá, taková fakta sama otázku neudělají
-        const telling = facts.some(fact => !DRY_FACTS.test(fact.label));
         const readable = Boolean(text) && !leaks.length && maskShare(text) <= MAX_MASK_SHARE;
         const article = readable && (data.origin === 'article' || data.origin === 'zajimavost') && realWords(text) >= MIN_TEXT_WORDS;
         let content = null;
@@ -2255,9 +2145,9 @@
             if (article) content = { text };
             else if (readable && facts.length >= 2) content = { text, facts: shownFacts(facts.slice(0, 3)) };
             // Popis po zakrytí skoro samé [***] nebo žádný: otázka na fakta (když předchozí otázka nebyla na fakta), jinak místní otázka
-            else if (last !== 'facts' && facts.length >= 2 && telling) return completeQuestion({ ...question, form: 'facts' }, { ...data, text: '' }, last);
+            else if (last !== 'facts' && facts.length >= 2) return completeQuestion({ ...question, form: 'facts' }, { ...data, text: '' }, last);
         } else if (question.form === 'facts') {
-            if (facts.length >= 2 && telling) content = { facts: shownFacts(facts.slice(0, 4)) };
+            if (facts.length >= 2) content = { facts: shownFacts(facts.slice(0, 4)) };
             else if (last !== 'text' && article) return completeQuestion({ ...question, form: 'text' }, { ...data, facts: [] });
         } else if (question.form === 'photo' && data.image) content = { image: String(data.image) };
         if (!content) return null;
@@ -2265,7 +2155,7 @@
         const clue = content.image ? [] : uniqueClue(content, data, facts);
         if (!clue) return null;
         if (clue.length) content.clue = clue;
-        const { pending, request, sameType, ...rest } = question;
+        const { pending, request, ...rest } = question;
         return { ...rest, content: { ...content, type: question.sameType ? String(data.typeLabel || '') : '' } };
     };
     // Otázka pro tah i s obsahem: rozpracovanou otázku doplní roundFor, při chybě nebo po timeout ms místní otázka (fallback: true)
@@ -2702,7 +2592,7 @@
     // --- HTML ---
     const LABEL = 'text-[11px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400';
     const CARD = 'rounded-2xl bg-white shadow-sm ring-1 ring-slate-200/70 dark:bg-slate-800 dark:ring-slate-700/70';
-    const BUTTON = 'flex min-h-[2.75rem] min-w-0 items-center justify-center gap-1.5 rounded-xl px-3 text-[13px] font-black active:scale-95 disabled:opacity-50';
+    const BUTTON = 'flex min-h-[2.5rem] min-w-0 items-center justify-center gap-1.5 rounded-xl px-3 text-[13px] font-black active:scale-95 disabled:opacity-50';
     const BRAND_BUTTON = `${BUTTON} btn-3d bg-brand-700 text-white`;
     const GOLD_BUTTON = `${BUTTON} btn-3d bg-gradient-to-b from-gold-400 to-gold-600 text-brand-950`;
     const LIGHT_BUTTON = `${BUTTON} btn-3d-light bg-white text-slate-800 dark:bg-slate-800 dark:text-slate-100`;
@@ -2710,14 +2600,76 @@
     const art = (name, cls) => `<img src="${artUrl(name)}" alt="" class="${cls} shrink-0 object-contain drop-shadow-sm">`;
     const chip = (text, icon = '') => `<span class="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-900 ring-1 ring-amber-200/80 dark:bg-amber-900/30 dark:text-amber-100 dark:ring-amber-700/60">${icon ? `<i data-lucide="${icon}" class="h-3 w-3"></i>` : ''}${esc(text)}</span>`;
     const mapTitle = (id) => (MAP_BY_ID[id] ? MAP_BY_ID[id].title : id);
+    const paramChips = (game) => [chip(mapTitle(game.map), 'map'), chip(minutesLabel(gameMinutes(game)), 'hourglass'), chip(`${(game.players || []).length}/${game.max_players}`, 'users'),
+        chip(actionsLabel(game.actions, game.period), 'swords'), ...(game.visibility === 'private' ? [chip('Soukromá', 'lock')] : [])].join('');
     // --- Pomůcky (blok 30): pečeť pomůcky, pruh se zásobou v rozcestníku, okno Pomůcky, nabídka Tahu navíc, tlačítko 50/50 ---
     // Pečeť: zlatá pergamenová medaile s ikonou a značkou (+1, ½); empty = zásoba je prázdná (zašedlá); mark = třída velikosti značky
-    const itemSealHtml = (kind, cls = 'h-8 w-8', { empty = false, mark = 'text-[10px]' } = {}) => {
+    const itemSealHtml = (kind, cls = 'h-8 w-8', { empty = false, mark = 'text-[9px]' } = {}) => {
         const item = ITEMS[kind];
         if (!item) return '';
         const face = item.art ? `<img src="${artUrl(item.art)}" alt="" class="h-full w-full object-contain">` : `<i data-lucide="${item.icon}" class="h-[52%] w-[52%]"></i>`;
         const badge = item.mark ? `<span class="cq-item-mark absolute -bottom-[3px] -right-[5px] rounded-full px-[3px] ${mark} font-black leading-[1.15]">${item.mark}</span>` : '';
         return `<span class="cq-item-seal cq-item-${kind}${empty ? ' cq-item-empty' : ''} relative inline-flex ${cls} shrink-0 items-center justify-center rounded-full" aria-hidden="true">${face}${badge}</span>`;
+    };
+    // Pruh v rozcestníku (Moje hry): pomůcky do Dobývání a kolik jich je; klepnutí otevře okno Pomůcky (co dělají a jak je získat).
+    // S Ankhem vzkříšení (blok 39) tři, na úzkém displeji názvy zkrácené
+    const itemsStripHtml = (items) => {
+        if (!items) return '';
+        const kinds = itemIdsFor(items);
+        const tile = (kind) => `<span class="flex min-w-0 items-center gap-1.5" data-cq-item="${kind}">${itemSealHtml(kind, 'h-7 w-7', { empty: !items[kind] })}<span class="flex min-w-0 flex-col leading-none"><span class="wrap-anywhere text-[11px] font-black">${esc(ITEMS[kind].name)}</span><span class="mt-0.5 text-[12.5px] font-black tabular-nums">${stockText(items, kind)}</span></span></span>`;
+        const label = `Pomůcky: ${kinds.map(kind => `${ITEMS[kind].name} ${stockLabel(items, kind)}`).join(', ')}. Co dělají a jak je získat`;
+        return `<button type="button" data-cq="items" data-cq-items class="cq-items flex min-h-[2.75rem] w-full items-center gap-2 rounded-2xl px-2.5 py-1 text-left" aria-label="${esc(label)}">
+            <span class="cq-ledger-title shrink-0${kinds.length > 2 ? ' max-[400px]:hidden' : ''}">Pomůcky</span>
+            <span class="flex min-w-0 flex-1 items-center justify-end ${kinds.length > 2 ? 'gap-2' : 'gap-3'}">${kinds.map(tile).join('')}</span>
+            <i data-lucide="info" class="h-4 w-4 shrink-0 opacity-70"></i></button>`;
+    };
+    // Okno Pomůcky: každá pomůcka s pečetí, zásobou, co dělá a jak ji získat; ve hře (game) i co jde použít teď (Tah navíc s tlačítkem,
+    // nebo proč ne; 50/50 se použije u otázky)
+    const itemsDialogHtml = (items, { game = false } = {}) => {
+        const have = items || { extra_move: 0, fifty: 0 };
+        const card = (kind) => {
+            const item = ITEMS[kind];
+            let status = '';
+            if (game && kind === 'extra_move') {
+                status = have.extra_used ? '<p class="cq-item-note">V této hře už je použitý.</p>'
+                    : have.can_extra ? `<button type="button" data-cq="extra-use" class="${GOLD_BUTTON} mt-1 w-full"><i data-lucide="${item.icon}" class="h-4 w-4"></i> Použít Tah navíc</button>`
+                        : have.extra_move && have.extra_block ? `<p class="cq-item-note">${esc(have.extra_block)}</p>` : '';
+            } else if (game && kind === 'fifty') {
+                status = have.fifty_used ? '<p class="cq-item-note">V této hře už je použitá.</p>'
+                    : have.fifty ? '<p class="cq-item-note">Použiješ ji u otázky: tlačítko ½ vedle hvězdiček.</p>' : '';
+            } else if (game && kind === 'revive') {
+                status = have.can_revive ? `<button type="button" data-cq="revive-use" class="${GOLD_BUTTON} mt-1 w-full"><i data-lucide="${item.icon}" class="h-4 w-4"></i> Použít Ankh vzkříšení</button>`
+                    : have.revive && have.revive_block && !/nezbylo žádné území/.test(have.revive_block) ? `<p class="cq-item-note">${esc(have.revive_block)}</p>`
+                        : have.revive ? '<p class="cq-item-note">Nabídne se sám, když přijdeš o všechna území.</p>' : '';
+            }
+            return `<li class="cq-item-card flex gap-2.5 rounded-2xl p-2" data-cq-item-card="${kind}">
+                ${itemSealHtml(kind, 'h-12 w-12', { empty: !have[kind], mark: 'text-[12px]' })}
+                <div class="min-w-0 flex-1">
+                    <div class="flex items-baseline justify-between gap-2"><b class="cq-ledger-title text-[15px]">${esc(item.name)}</b><span class="shrink-0 text-[13px] font-black tabular-nums" aria-label="Máš ${stockLabel(have, kind)}">${stockText(have, kind)}</span></div>
+                    <p class="text-[12.5px] font-semibold leading-snug">${esc(item.what)}</p>
+                    <p class="mt-0.5 text-[12px] font-semibold leading-snug opacity-80"><b>Jak získat:</b> ${esc(item.how)}</p>
+                    ${status}
+                </div></li>`;
+        };
+        // Mimo hru (rozcestník) i pomůcky do jiných módů, které databáze zná (Záchrana navíc do Řetězovky, blok 37: items.chain_rescue):
+        // jen krátký řádek (pečeť, název, kam patří, zásoba), ať se okno vejde i na malý displej
+        const otherRow = (kind) => {
+            const item = ITEMS[kind];
+            return `<li class="cq-item-card flex items-center gap-2.5 rounded-2xl px-2 py-1.5" data-cq-item-card="${kind}">
+                ${itemSealHtml(kind, 'h-9 w-9', { empty: !have[kind], mark: 'text-[10px]' })}
+                <div class="min-w-0 flex-1 leading-tight"><b class="cq-ledger-title text-[14px]">${esc(item.name)}</b><span class="block text-[11.5px] font-semibold opacity-80">Do Řetězovky dne: zachrání řetěz ještě jednou.</span></div>
+                <span class="shrink-0 text-[13px] font-black tabular-nums" aria-label="Máš ${stockLabel(have, kind)}">${stockText(have, kind)}</span></li>`;
+        };
+        const others = game ? [] : Object.keys(ITEMS).filter(kind => ITEMS[kind].place && typeof have[kind] === 'number');
+        const kinds = itemIdsFor(have);
+        const note = kinds.includes('revive')
+            ? `Pomůcky jsou vzácné. Tah navíc a 50/50 jdou v jedné hře použít jen jednou. Najednou můžeš mít nejvýš ${ITEMS.extra_move.max}× Tah navíc, ${ITEMS.fifty.max}× 50/50 a ${ITEMS.revive.max}× Ankh vzkříšení.`
+            : `Pomůcky jsou vzácné a každou jde v jedné hře použít jen jednou. Najednou můžeš mít nejvýš ${ITEMS.extra_move.max}× Tah navíc a ${ITEMS.fifty.max}× 50/50.`;
+        return `<div class="flex flex-col gap-2" data-cq-items-dialog>
+            <ul class="flex flex-col gap-2">${kinds.map(card).join('')}</ul>
+            <p class="px-1 text-[11.5px] font-semibold leading-snug text-slate-500 dark:text-slate-400">${esc(note)}</p>
+            ${others.length ? `<ul class="flex flex-col gap-2">${others.map(otherRow).join('')}</ul>` : ''}
+        </div>`;
     };
     // Potvrzení Tahu navíc (vzácná pomůcka: klepnutí a potvrzení); hlavní akce vpravo jako v ostatních dvojicích (Zpět | Použít)
     const extraConfirmHtml = (items) => `<div class="flex flex-col items-center gap-2.5 text-center" data-cq-extra-confirm>
@@ -2735,7 +2687,7 @@
     const reviveRowHtml = (view) => (reviveOn(view) && outOfGame(view) && view.state.items.can_revive ? `<button type="button" data-cq="revive-use" class="cq-extra-offer flex min-h-[2.75rem] w-full items-center gap-2 rounded-xl px-2 py-1 text-left">
             ${itemSealHtml('revive', 'h-8 w-8')}<span class="min-w-0 flex-1 leading-tight"><span class="block text-[13.5px] font-black">Použít Ankh vzkříšení</span><span class="block text-[11.5px] font-semibold opacity-80">vyber si území na mapě · máš ${stockLabel(view.state.items, 'revive')}</span></span><i data-lucide="chevron-right" class="h-4 w-4 shrink-0"></i></button>` : '');
     // Štítek dole na mapě, když hráči došly tahy a Tah navíc jde použít
-    const extraChipHtml = (view) => (extraReady(view) && view.budget && view.budget.left <= 0 ? `<button type="button" data-cq="extra-use" class="cq-extra-chip pointer-events-auto flex min-h-[2.75rem] max-w-full items-center gap-1.5 rounded-full py-1 pl-1.5 pr-3 text-[12.5px] font-black">${itemSealHtml('extra_move', 'h-8 w-8')}<span class="min-w-0 wrap-anywhere">Tah navíc</span></button>` : '');
+    const extraChipHtml = (view) => (extraReady(view) && view.budget && view.budget.left <= 0 ? `<button type="button" data-cq="extra-use" class="cq-extra-chip pointer-events-auto flex max-w-full items-center gap-1.5 rounded-full py-1 pl-1 pr-2.5 text-[12.5px] font-black">${itemSealHtml('extra_move', 'h-6 w-6', { mark: 'text-[8px]' })}<span class="min-w-0 wrap-anywhere">Tah navíc</span></button>` : '');
     // --- Ankh vzkříšení (blok 39): okno po ztrátě všech území, výběr území na mapě, štítek dole na mapě ---
     // Okno „Všechna tvá území padla“: s Ankhem vzkříšení nabídka (Použít → výběr území), bez něj jak ho získat; jinak proč teď nejde.
     // quit = hráč smí hru opustit (schéma 109): tlačítko dole; battle = je v rozehrané bitvě, výhra ho vrátí i bez Ankhu
@@ -2762,7 +2714,7 @@
     // Výběr území: pruh nahoře na mapě (co dělat, Zrušit) a zlatá záře platných území (vrstva .cq-fx)
     const reviveBarHtml = (count) => `<div class="cq-revive-bar pointer-events-auto flex max-w-full items-center gap-2 rounded-xl py-1 pl-1.5 pr-1" role="status" data-cq-revive-bar>
             ${itemSealHtml('revive', 'h-7 w-7')}<span class="min-w-0 flex-1 text-[13px] font-black leading-tight">Klepni na zářící území<span class="block text-[11px] font-semibold opacity-80">${esc(territoriesWord(count))} k výběru</span></span>
-            <button type="button" data-cq="revive-cancel" class="flex h-11 shrink-0 items-center rounded-lg px-3 text-[13px] font-black cq-revive-cancel">Zrušit</button></div>`;
+            <button type="button" data-cq="revive-cancel" class="flex h-9 shrink-0 items-center rounded-lg px-2.5 text-[12.5px] font-black cq-revive-cancel">Zrušit</button></div>`;
     const reviveLayerHtml = (view, targets) => {
         const { w, h } = view.data;
         return `<rect class="cq-dimmer cq-dimmer-in" data-cq-revive-layer x="${-w}" y="${-h}" width="${w * 3}" height="${h * 3}"/>`
@@ -2773,18 +2725,19 @@
         if (!reviveOn(view) || !outOfGame(view)) return '';
         const items = view.state.items;
         return items.can_revive
-            ? `<button type="button" data-cq="revive-use" class="cq-extra-chip cq-revive-chip pointer-events-auto flex min-h-[2.75rem] max-w-full items-center gap-1.5 rounded-full py-1 pl-1.5 pr-3 text-[12.5px] font-black">${itemSealHtml('revive', 'h-6 w-6')}<span class="min-w-0 wrap-anywhere">Ankh vzkříšení ${stockText(items, 'revive')}</span></button>`
-            : `<button type="button" data-cq="revive-how" class="cq-out-chip pointer-events-auto flex min-h-[2.75rem] max-w-full items-center gap-1.5 rounded-full py-1 pl-1.5 pr-3 text-[12.5px] font-black">${itemSealHtml('revive', 'h-6 w-6', { empty: true })}<span class="min-w-0 wrap-anywhere">Mimo hru · jak se vrátit</span></button>`;
+            ? `<button type="button" data-cq="revive-use" class="cq-extra-chip cq-revive-chip pointer-events-auto flex max-w-full items-center gap-1.5 rounded-full py-1 pl-1 pr-2.5 text-[12.5px] font-black">${itemSealHtml('revive', 'h-6 w-6')}<span class="min-w-0 wrap-anywhere">Ankh vzkříšení ${stockText(items, 'revive')}</span></button>`
+            : `<button type="button" data-cq="revive-how" class="cq-out-chip pointer-events-auto flex max-w-full items-center gap-1.5 rounded-full py-1 pl-1 pr-2.5 text-[12.5px] font-black">${itemSealHtml('revive', 'h-6 w-6', { empty: true })}<span class="min-w-0 wrap-anywhere">Mimo hru · jak se vrátit</span></button>`;
     };
     // Tlačítko 50/50 v záhlaví otázky: nabídka (offer), potvrzení (confirm: druhé klepnutí použije) nebo použito (used)
     const fiftyButtonHtml = (fifty) => {
         if (!fifty || !fifty.state) return '';
         if (fifty.state === 'used') return '<span class="cq-fifty cq-fifty-used flex h-7 shrink-0 items-center gap-1 rounded-full px-2 text-[11.5px] font-black" data-cq-fifty-used><span class="cq-half-glyph">½</span>použito</span>';
         const confirm = fifty.state === 'confirm';
-        return `<button type="button" data-cq="fifty" class="cq-fifty${confirm ? ' cq-fifty-confirm' : ''} relative flex h-9 shrink-0 items-center gap-1 rounded-full pl-1.5 pr-2.5 text-[13px] font-black after:absolute after:-inset-1 after:content-['']" aria-label="${confirm ? 'Opravdu použít 50/50? Klepni znovu' : `50/50: odebere dvě špatné odpovědi (máš ${esc(stockLabel(fifty.items, 'fifty'))})`}"><span class="cq-half-glyph flex h-5 w-5 items-center justify-center rounded-full">½</span>${confirm ? 'Opravdu?' : '50/50'}</button>`;
+        return `<button type="button" data-cq="fifty" class="cq-fifty${confirm ? ' cq-fifty-confirm' : ''} flex h-7 shrink-0 items-center gap-1 rounded-full pl-1 pr-2 text-[11.5px] font-black" aria-label="${confirm ? 'Opravdu použít 50/50? Klepni znovu' : `50/50: odebere dvě špatné odpovědi (máš ${esc(stockLabel(fifty.items, 'fifty'))})`}"><span class="cq-half-glyph flex h-5 w-5 items-center justify-center rounded-full">½</span>${confirm ? 'Opravdu?' : '50/50'}</button>`;
     };
     // „½“ u hráče, který v bitvě použil 50/50 (účastníci, čekání, výsledek)
-    const halfBadge = (player) => (player && player.fifty ? '<span class="cq-half-badge flex h-4 shrink-0 items-center rounded-full px-1 text-[11px] font-black leading-none" title="Pomůcka 50/50" aria-label="s pomůckou 50/50">½</span>' : '');
+    const halfBadge = (player) => (player && player.fifty ? '<span class="cq-half-badge flex h-4 shrink-0 items-center rounded-full px-1 text-[10.5px] font-black leading-none" title="Pomůcka 50/50" aria-label="s pomůckou 50/50">½</span>' : '');
+    const playerDots = (game) => `<span class="flex -space-x-1">${(game.players || []).map(player => `<span title="${esc(player.display_name)}" class="flex h-6 w-6 items-center justify-center rounded-full bg-white ring-1 ring-slate-200 dark:bg-slate-700 dark:ring-slate-600">${pennantSvg(player.flag_color, player.emblem, 'h-4 w-5')}</span>`).join('')}</span>`;
 
     // --- Pozvánky přátel (blok 24 ve schema.sql) ---
     // Obrázek hráče: app.js předá avatarHtml (postavička, sova, rámeček, barva); bez něj (testy) emoji v kolečku
@@ -2800,10 +2753,10 @@
     };
     const inviterName = (invite) => (invite && invite.invited_by && invite.invited_by.display_name) || 'Kamarád';
     const inviteFacts = (invite) => `${mapTitle(invite.map)} · ${minutesLabel(gameMinutes(invite))} · ${(invite.players || []).length}/${invite.max_players}`;
-    // „Petr Svoboda tě zve do hry“, „Petr Svoboda tě zve“: dlouhé jméno se zalomí, zbytek věty zůstane vcelku
+    // „Petr Svoboda tě zve do hry“, „Pozvánka od Petr Svoboda“: dlouhé jméno se zkrátí, zbytek věty zůstane vidět
     const nameLine = (invite, { before = '', after = '', cls = '' } = {}) => `<span class="flex min-w-0 ${cls}">${before ? `<span class="shrink-0 whitespace-pre">${esc(before)}</span>` : ''}<span class="wrap-anywhere">${esc(inviterName(invite))}</span>${after ? `<span class="shrink-0 whitespace-pre">${esc(after)}</span>` : ''}</span>`;
-    // „Petr Svoboda tě zve“; bez toho, kdo zve (smazaný účet), jen „Pozvánka do hry“
-    const fromLine = (invite, cls) => (invite && invite.invited_by && invite.invited_by.display_name ? nameLine(invite, { after: ' tě zve', cls })
+    // „Pozvánka od Petr Svoboda“; bez toho, kdo zve (smazaný účet), jen „Pozvánka do hry“ (ne „od Kamarád“)
+    const fromLine = (invite, cls) => (invite && invite.invited_by && invite.invited_by.display_name ? nameLine(invite, { before: 'Pozvánka od ', cls })
         : `<span class="wrap-anywhere ${cls}">Pozvánka do hry</span>`);
 
     // Moje hra v rozcestníku (lobby: owners = { území: místo hráče }), ve které mi nezbylo žádné území (blok 39), a kolik tahů v ní můžu hrát
@@ -2815,14 +2768,14 @@
     // Řádek Dobývání v části Čeká na tebe (záložka Soupeři): moje rozehraná hra (náhled, zbývá, tahy) nebo pozvánka do lobby; pozvánka od přítele (invites) jako
     // hlavní obsah karty, nebo s rozehranou hrou jako proužek pod ní, vždy s tlačítkem Přidat se (barva a znak, pak do hry)
     // Tlačítko akce v řádku na záložce Soupeři: stejná šířka, výška a rozložení jako ostatní tlačítka řádků (app.js CTA_BRAND)
-    const HOME_CTA = 'btn-3d relative flex h-10 w-[6rem] shrink-0 items-center gap-1 whitespace-nowrap rounded-xl bg-brand-700 pl-2.5 pr-1.5 text-[13px] font-black leading-none text-white after:absolute after:-inset-1 after:content-[\'\'] short:h-9';
+    const HOME_CTA = 'btn-3d flex h-10 w-[6rem] shrink-0 items-center gap-1 whitespace-nowrap rounded-xl bg-brand-700 pl-2.5 pr-1.5 text-[13px] font-black leading-none text-white short:h-9';
     const HOME_CARD = 'rounded-[1.15rem] bg-white shadow-sm ring-1 ring-slate-200/80 dark:bg-slate-800/80 dark:ring-slate-700/70';
     const homeCardHtml = ({ games = null, invites = [], maps = {}, now = Date.now(), loading = false, avatar = null }) => {
         const running = (games || []).filter(game => game.status === 'running');
         const waiting = (games || []).filter(game => game.status === 'lobby');
-        // Nejdřív hra, ve které má hráč ještě tahy (stejně jako dlaždice)
-        const first = running.find(game => movesLeft(game) > 0) || running[0];
+        const first = running[0];
         const invite = (invites || [])[0] || null;
+        const moreInvites = (invites || []).length > 1 ? ` · +${invites.length - 1}` : '';
         const draw = avatarFn(avatar);
         // Pozvánky od přátel: zlatý odznak s počtem u názvu karty
         const count = (invites || []).length;
@@ -2834,11 +2787,11 @@
             const seatColors = Object.fromEntries(first.players.map(player => [player.seat, player.flag_color]));
             const seatPatterns = Object.fromEntries(first.players.filter(player => player.pattern).map(player => [player.seat, player.pattern]));
             const budget = first.budget || { left: 0, total: first.actions };
-            const more = running.length > 1 ? `<span class="font-bold text-slate-600 dark:text-slate-300"> · další hry: ${running.length - 1}</span>` : '';
+            const more = running.length > 1 ? ` · +${running.length - 1}` : '';
             const row = `<button type="button" data-action="conquest-open" class="flex min-w-0 flex-1 items-center gap-2.5 text-left" aria-label="Otevřít Dobývání">
                     <span class="cq-thumb-frame flex h-12 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl">${data ? thumbSvg(data, first.owners || {}, seatColors, 'h-12 w-14', seatPatterns, first.status === 'finished' ? first.monument : null) : art(ART.card, 'h-10 w-10')}</span>
-                    ${head}<span class="wrap-anywhere text-[11.5px] font-bold text-slate-600 dark:text-slate-300">${esc(mapTitle(first.map))} · zbývá ${esc(timeLeft((parseTime(first.ends_at) || now) - now))}</span>
-                    <span class="flex items-center gap-1 text-[11.5px] font-black text-brand-800 dark:text-gold-200" data-conquest-moves>${meSeat !== undefined ? pennantSvg(first.players.find(p => p.me).flag_color, first.players.find(p => p.me).emblem, 'h-3.5 w-4') : ''}<span>Tahy ${budget.left}/${budget.total}${more}</span></span></span>
+                    ${head}<span class="wrap-anywhere text-[11.5px] font-bold text-slate-600 dark:text-slate-300">${esc(mapTitle(first.map))} · zbývá ${esc(timeLeft((parseTime(first.ends_at) || now) - now))}${esc(more)}</span>
+                    <span class="flex items-center gap-1 text-[11.5px] font-black text-brand-800 dark:text-gold-200" data-conquest-moves>${meSeat !== undefined ? pennantSvg(first.players.find(p => p.me).flag_color, first.players.find(p => p.me).emblem, 'h-3.5 w-4') : ''}Tahy ${budget.left}/${budget.total}</span></span>
                 </button>
                 <button type="button" data-action="conquest-play" data-game="${esc(first.id)}" data-cta class="${HOME_CTA}"><i data-lucide="play" class="h-4 w-4 shrink-0"></i><span data-cta-label class="min-w-0 flex-1 text-center">Hrát</span></button>`;
             if (!invite) return `<div id="conquest-card" class="flex items-center gap-2.5 ${HOME_CARD} cq-card-paper p-2 pr-3 max-[379px]:pr-2.5">${row}</div>`;
@@ -2846,7 +2799,7 @@
                 <div class="flex items-center gap-2.5">${row}</div>
                 <div data-cq-card-invite="${esc(invite.id)}" class="flex items-center gap-2 border-t border-amber-900/15 pt-1.5 dark:border-gold-200/15">
                     ${draw(invite.invited_by || {}, 'h-8 w-8 text-base')}
-                    <span class="flex min-w-0 flex-1 flex-col leading-tight">${fromLine(invite, 'text-[12px] font-bold text-slate-700 dark:text-slate-200')}<span class="wrap-anywhere text-[11px] font-semibold text-slate-500 dark:text-slate-400">${esc(mapTitle(invite.map))} · ${esc(minutesLabel(gameMinutes(invite)))}</span></span>
+                    <span class="flex min-w-0 flex-1 flex-col leading-tight">${fromLine(invite, 'text-[12px] font-bold text-slate-700 dark:text-slate-200')}<span class="wrap-anywhere text-[11px] font-semibold text-slate-500 dark:text-slate-400">${esc(mapTitle(invite.map))} · ${esc(minutesLabel(gameMinutes(invite)))}${esc(moreInvites)}</span></span>
                     <button type="button" data-action="conquest-invite" data-game="${esc(invite.id)}" data-cta class="${HOME_CTA}"><i data-lucide="user-plus" class="h-4 w-4 shrink-0"></i><span data-cta-label class="min-w-0 flex-1 text-center">Přidat se</span></button>
                 </div>
             </div>`;
@@ -2856,7 +2809,7 @@
                 <button type="button" data-action="conquest-open" class="flex min-w-0 flex-1 items-center gap-2.5 text-left" aria-label="Otevřít Dobývání">
                     <span class="relative shrink-0">${art(ART.card, 'h-11 w-11 -my-1')}<span class="absolute -bottom-1.5 -right-1.5 rounded-full ring-2 ring-white dark:ring-slate-800">${draw(invite.invited_by || {}, 'h-6 w-6 text-xs')}</span></span>
                     ${head}${fromLine(invite, 'text-[12px] font-bold text-slate-600 dark:text-slate-300')}
-                    <span class="wrap-anywhere text-[11px] font-semibold text-slate-500 dark:text-slate-400">${esc(mapTitle(invite.map))} · ${esc(minutesLabel(gameMinutes(invite)))}</span></span>
+                    <span class="wrap-anywhere text-[11px] font-semibold text-slate-500 dark:text-slate-400">${esc(mapTitle(invite.map))} · ${esc(minutesLabel(gameMinutes(invite)))}${esc(moreInvites)}</span></span>
                 </button>
                 <button type="button" data-action="conquest-invite" data-game="${esc(invite.id)}" data-cta class="${HOME_CTA}"><i data-lucide="user-plus" class="h-4 w-4 shrink-0"></i><span data-cta-label class="min-w-0 flex-1 text-center">Přidat se</span></button>
             </div>`;
@@ -2881,7 +2834,7 @@
         let html;
         if (first) {
             const budget = first.budget || { left: 0, total: first.actions };
-            const more = running.length > 1 ? ` · další hry: ${running.length - 1}` : '';
+            const more = running.length > 1 ? ` · +${running.length - 1}` : '';
             html = `${esc(mapTitle(first.map))} · <span data-conquest-moves class="font-black text-brand-800 dark:text-gold-200">Tahy ${budget.left}/${budget.total}</span> · zbývá ${esc(timeLeft((parseTime(first.ends_at) || now) - now))}${esc(more)}`;
         } else if (count) {
             const from = invites[0] && invites[0].invited_by && invites[0].invited_by.display_name;
@@ -2892,6 +2845,75 @@
         return { html, badge: count + movable, waits: count > 0 || movable > 0 };
     };
 
+    // Rozcestník Dobývání: záložky Moje hry / Lobby / Založit hru
+    const HUB_TABS = [['mine', 'Moje hry', 'flag'], ['lobby', 'Lobby', 'users'], ['create', 'Založit hru', 'plus']];
+    // invites = počet čekajících pozvánek (zlatý odznak na záložce Moje hry, kde pozvánky jsou)
+    const hubHtml = ({ tab = 'mine', body = '', invites = 0 }) => `
+        <div id="conquest-hub" class="flex min-h-full flex-col gap-2.5 p-3 short:gap-2 short:p-2">
+            <div class="flex items-center gap-2.5">
+                ${art(ART.card, 'h-12 w-12 -my-1 short:h-10 short:w-10')}
+                <div class="min-w-0 flex-1"><h1 class="text-[18px] font-black leading-tight text-slate-800 dark:text-slate-100">Dobývání</h1>
+                <p class="text-[12px] font-semibold leading-snug text-slate-500 short:hidden dark:text-slate-400">Dobývej území otázkami a opevňuj je. Kdo má na konci nejvíc bodů, vyhrává.</p></div>
+                <button type="button" data-cq="help" class="cq-help-btn btn-3d flex h-10 shrink-0 items-center justify-center gap-1 rounded-xl bg-gold-400 px-2.5 text-[13px] font-black text-brand-950 active:scale-95" aria-label="Jak se Dobývání hraje" title="Jak se hraje"><i data-lucide="book-open" class="h-4 w-4"></i><span>Jak hrát</span></button>
+            </div>
+            <div role="tablist" class="flex shrink-0 gap-1 rounded-2xl bg-slate-200/70 p-1 dark:bg-slate-800">${HUB_TABS.map(([id, label, icon]) => `
+                <button type="button" role="tab" data-cq-tab="${id}" aria-selected="${tab === id}" class="flex min-h-[2.5rem] flex-1 items-center justify-center gap-1.5 rounded-xl px-1 text-[12.5px] font-black ${tab === id ? 'btn-3d bg-brand-700 text-white' : 'text-slate-600 dark:text-slate-300'}"><i data-lucide="${icon}" class="h-4 w-4 shrink-0"></i>${label}${id === 'mine' && invites > 0 ? `<span data-cq-invite-count class="-ml-0.5 flex h-[1.125rem] min-w-[1.125rem] shrink-0 items-center justify-center rounded-full bg-gold-400 px-1 text-[10.5px] font-black leading-none text-brand-950"><span class="sr-only">Pozvánky: </span>${invites}</span>` : ''}</button>`).join('')}
+            </div>
+            <div data-cq-body class="flex flex-col gap-2">${body}</div>
+        </div>`;
+    const note = (text, owl = '') => `<div class="flex items-center gap-3 ${CARD} p-2.5">${owl ? art(owl, 'h-12 w-12') : ''}<p class="min-w-0 text-[13px] font-semibold leading-snug text-slate-600 dark:text-slate-300">${esc(text)}</p></div>`;
+    // Řádek hry v seznamu (Moje hry, Lobby)
+    const gameRowHtml = (game, { maps = {}, now = Date.now(), mine = false } = {}) => {
+        const data = maps[game.map];
+        const seatColors = Object.fromEntries((game.players || []).map(player => [player.seat, player.flag_color]));
+        const seatPatterns = Object.fromEntries((game.players || []).filter(player => player.pattern).map(player => [player.seat, player.pattern]));
+        const me = (game.players || []).find(player => player.me);
+        let status = '';
+        let button = '';
+        if (game.status === 'running') {
+            const budget = game.budget || { left: 0, total: game.actions };
+            const left = movesLeft(game);
+            status = `Zbývá ${timeLeft((parseTime(game.ends_at) || now) - now)} · ${gameOut(game) ? 'všechna tvá území padla' : `Tahy ${budget.left}/${budget.total}`}`;
+            button = `<button type="button" data-cq-play="${esc(game.id)}" class="${left ? GOLD_BUTTON : LIGHT_BUTTON} shrink-0"><i data-lucide="${left ? 'play' : 'map'}" class="h-4 w-4"></i>${left ? 'Hrát' : 'Mapa'}</button>`;
+            // Vyřazený hráč může hru opustit a uvolnit si místo (schéma 109)
+            if (mine && game.can_quit) button = `<span class="flex shrink-0 flex-col gap-1">${button}<button type="button" data-cq="quit" data-game="${esc(game.id)}" class="flex min-h-[2.25rem] items-center justify-center gap-1 rounded-xl px-2 text-[12.5px] font-black text-rose-700 active:scale-95 dark:text-rose-300" aria-label="Opustit hru ${esc(mapTitle(game.map))}"><i data-lucide="log-out" class="h-4 w-4"></i>Opustit</button></span>`;
+        } else if (game.status === 'lobby') {
+            const ready = (game.players || []).filter(player => player.ready).length;
+            status = mine ? `Čeká na hráče · připraveno ${ready}/${(game.players || []).length}` : `${playersWord((game.players || []).length)} z ${game.max_players}`;
+            button = mine ? `<button type="button" data-cq-lobby="${esc(game.id)}" class="${LIGHT_BUTTON} shrink-0"><i data-lucide="users" class="h-4 w-4"></i>Otevřít</button>`
+                : `<button type="button" data-cq-join="${esc(game.id)}" class="${BRAND_BUTTON} shrink-0"><i data-lucide="user-plus" class="h-4 w-4"></i>Přidat se</button>`;
+        } else {
+            status = me && me.place ? `Konec · ${me.place}. místo · ${pointsWord(me.score)}` : 'Konec hry';
+            button = `<button type="button" data-cq-play="${esc(game.id)}" class="${LIGHT_BUTTON} shrink-0"><i data-lucide="trophy" class="h-4 w-4"></i>Výsledky</button>`;
+        }
+        return `<li data-cq-game="${esc(game.id)}" class="flex items-center gap-2 ${CARD} p-1.5">
+            <span class="cq-thumb-frame flex h-12 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl">${data ? thumbSvg(data, game.owners || {}, seatColors, 'h-12 w-14', seatPatterns, game.status === 'finished' ? game.monument : null) : ''}</span>
+            <span class="flex min-w-0 flex-1 flex-col gap-0.5">
+                <span class="flex min-w-0 items-center gap-1.5"><span class="wrap-anywhere text-[14px] font-black leading-tight text-slate-800 dark:text-slate-100">${esc(mapTitle(game.map))}</span>${game.preset ? chip(PRESET_NAMES[game.preset] || 'Rychlá hra', 'zap') : ''}${game.visibility === 'private' ? '<i data-lucide="lock" class="h-3.5 w-3.5 shrink-0 text-slate-400"></i>' : ''}</span>
+                <span class="wrap-anywhere text-[11px] font-semibold text-slate-500 dark:text-slate-400">${esc(game.status === 'lobby' ? `${minutesLabel(gameMinutes(game))} · ${actionsLabel(game.actions, game.period)}` : status)}</span>
+                <span class="flex min-w-0 items-center gap-1.5">${playerDots(game)}${game.status === 'lobby' ? `<span class="wrap-anywhere text-[11px] font-bold text-slate-600 dark:text-slate-300">${esc(status)}</span>` : ''}</span>
+            </span>
+            ${button}
+        </li>`;
+    };
+    const codeRow = () => `<button type="button" data-cq="code" class="flex min-h-[2.5rem] items-center justify-center gap-1.5 rounded-xl text-[13px] font-black text-brand-700 dark:text-cream"><i data-lucide="hash" class="h-4 w-4"></i> Mám kód hry</button>`;
+    // Pozvánka od přítele (Moje hry, nahoře): kdo zve, mapa, délka a obsazenost, náhled mapy; Odmítnout a vpravo hlavní Přidat se (barva a znak, pak do hry)
+    const inviteCardHtml = (invite, { maps = {}, avatar = null } = {}) => {
+        const data = maps[invite.map];
+        const seatColors = Object.fromEntries((invite.players || []).map(player => [player.seat, player.flag_color]));
+        return `<li data-cq-invite="${esc(invite.id)}" class="flex flex-col gap-1.5 ${CARD} cq-card-paper p-1.5 ring-2 ring-gold-400/70 dark:ring-gold-500/50">
+            <div class="flex items-center gap-2">
+                ${avatarFn(avatar)(invite.invited_by || {}, 'h-10 w-10 text-xl')}
+                <span class="flex min-w-0 flex-1 flex-col gap-0.5">${nameLine(invite, { after: ' tě zve do hry', cls: 'text-[14px] font-black leading-tight text-slate-800 dark:text-slate-100' })}
+                    <span class="flex min-w-0 items-center gap-1 text-[12px] font-bold text-slate-600 dark:text-slate-300"><span class="wrap-anywhere">${esc(inviteFacts(invite))}</span>${invite.visibility === 'private' ? '<i data-lucide="lock" class="h-3.5 w-3.5 shrink-0 text-slate-400"></i>' : ''}</span></span>
+                <span class="cq-thumb-frame flex h-10 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl">${data ? thumbSvg(data, {}, seatColors, 'h-10 w-12') : ''}</span>
+            </div>
+            <div class="flex gap-1.5">
+                <button type="button" data-cq-decline="${esc(invite.id)}" class="${LIGHT_BUTTON} shrink-0"><i data-lucide="x" class="h-4 w-4"></i> Odmítnout</button>
+                <button type="button" data-cq-accept="${esc(invite.id)}" class="${GOLD_BUTTON} min-w-0 flex-1"><i data-lucide="user-plus" class="h-4 w-4"></i> Přidat se</button>
+            </div>
+        </li>`;
+    };
     // „Evropa · Rychlá hra“, u vlastní hry „Asie · 1 den“
     const inviteLine = (invite) => `${mapTitle(invite.map)} · ${invite.preset ? PRESET_NAMES[invite.preset] || 'Rychlá hra' : minutesLabel(gameMinutes(invite))}`;
     // Okno po otevření aplikace (conquest-ui.js promptInvites): kdo zve a do jaké hry, Přijmout / Odmítnout / Později. Ukáže se jednou
@@ -2914,10 +2936,46 @@
             </div>
         </div>`;
     };
+    const invitesHtml = (invites, opts) => (invites && invites.length ? `<section aria-label="Pozvánky" class="flex flex-col gap-1.5">
+        <p class="flex items-center gap-1.5 px-1 ${LABEL}"><span class="h-2 w-2 rounded-full bg-gold-500"></span>Pozvánky od přátel</p>
+        <ul class="flex flex-col gap-1.5">${invites.map(invite => inviteCardHtml(invite, opts)).join('')}</ul></section>` : '');
+    // Moje hry: nahoře pozvánky od přátel, pod nimi moje hry (bez her a bez pozvánek rada, kde hru najít)
+    // Dohrané hry: nejnovější nahoře (podle konce hry), ukáže se prvních FINISHED_PAGE a další se přidají, až hráč doscrolluje na konec
+    const FINISHED_PAGE = 5;
+    const orderedGames = (games, limit = FINISHED_PAGE) => {
+        const ended = (game) => parseTime(game.ends_at) || 0;
+        const active = games.filter(game => game.status !== 'finished');
+        const finished = games.filter(game => game.status === 'finished').sort((a, b) => ended(b) - ended(a));
+        return { list: [...active, ...finished.slice(0, limit)], more: Math.max(0, finished.length - limit) };
+    };
+    const mineHtml = ({ games, invites = [], maps = {}, now = Date.now(), error = '', avatar = null, items = null, finishedLimit = FINISHED_PAGE, rewardsLeft = null }) => {
+        // Pozvánky nahoře, pod nimi pruh pomůcek (blok 30) a kolik her s odměnou dnes zbývá (schéma 109, jinak null); rada bez her jen tehdy, když nečeká ani pozvánka
+        const invited = invitesHtml(invites, { maps, avatar });
+        const top = invited + itemsStripHtml(items) + Odmena.leftHtml(rewardsLeft);
+        if (games === null) return `${top}${note(error || 'Načítám tvoje hry', 'sova-ceka')}`;
+        if (!games.length) return `${top}${invited ? '' : note('Zatím nehraješ žádnou hru. Přidej se k Rychlé hře v Lobby, nebo založ vlastní.', 'sova-dalekohled')}
+            <div class="grid grid-cols-2 gap-2"><button type="button" data-cq-tab="lobby" class="${BRAND_BUTTON}"><i data-lucide="users" class="h-4 w-4"></i> Lobby</button><button type="button" data-cq-tab="create" class="${LIGHT_BUTTON}"><i data-lucide="plus" class="h-4 w-4"></i> Založit hru</button></div>${codeRow()}`;
+        const { list, more } = orderedGames(games, finishedLimit);
+        const loader = more ? `<li data-cq-more aria-label="Načítají se další dohrané hry" class="flex items-center justify-center gap-1.5 py-2 text-[12px] font-bold text-slate-500 dark:text-slate-400"><i data-lucide="loader" class="h-4 w-4"></i>Další dohrané hry (${more})</li>` : '';
+        return `${top}<ul class="flex flex-col gap-1.5">${list.map(game => gameRowHtml(game, { maps, now, mine: true })).join('')}${loader}</ul>${codeRow()}`;
+    };
+    const lobbyHtml = ({ games, maps, now, error = '' }) => {
+        if (games === null) return note(error || 'Načítám lobby', 'sova-ceka');
+        const open = games.filter(game => !game.mine);
+        return `${open.length ? `<ul class="flex flex-col gap-1.5">${open.map(game => gameRowHtml(game, { maps, now })).join('')}</ul>` : note('Teď tu žádná otevřená hra není. Založ vlastní a počkej na ostatní.', 'sova-ceka')}${codeRow()}`;
+    };
+
     // Formulář Založit hru: mapa, délka, hráči a tahy (krokování), období a kdo se může přidat, barva a znak; nahoře živý náhled
+    const segment = (name, value, options, current, extra = '') => `<div role="radiogroup" aria-label="${esc(name)}" class="flex gap-1 ${extra}">${options.map(([id, label, disabled]) => `
+        <button type="button" role="radio" aria-checked="${String(id) === String(current)}" data-cq-set="${value}" data-value="${esc(id)}" ${disabled ? 'disabled' : ''} class="min-h-[2.5rem] min-w-0 flex-1 rounded-xl px-1 text-[12.5px] font-black leading-tight disabled:opacity-35 ${String(id) === String(current) ? 'bg-brand-700 text-white shadow-sm' : 'bg-white text-slate-700 ring-1 ring-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:ring-slate-700'}">${esc(label)}</button>`).join('')}</div>`;
+    const stepper = (name, key, value, min, max) => `<div class="flex items-center justify-between gap-1 rounded-xl bg-white p-0.5 ring-1 ring-slate-200 dark:bg-slate-800 dark:ring-slate-700" role="group" aria-label="${esc(name)}">
+        <button type="button" data-cq-step="${key}" data-delta="-1" ${value <= min ? 'disabled' : ''} class="flex h-9 w-10 items-center justify-center rounded-lg text-slate-700 active:scale-95 disabled:opacity-30 dark:text-slate-200" aria-label="${esc(name)}: méně"><i data-lucide="minus" class="h-4 w-4"></i></button>
+        <output class="min-w-[1.75rem] text-center text-[16px] font-black text-slate-800 dark:text-slate-100" data-cq-value="${key}">${value}</output>
+        <button type="button" data-cq-step="${key}" data-delta="1" ${value >= max ? 'disabled' : ''} class="flex h-9 w-10 items-center justify-center rounded-lg text-slate-700 active:scale-95 disabled:opacity-30 dark:text-slate-200" aria-label="${esc(name)}: víc"><i data-lucide="plus" class="h-4 w-4"></i></button></div>`;
+    const field = (label, inner, extra = '') => `<div class="flex min-w-0 flex-col gap-0.5 ${extra}"><span class="px-1 text-[10px] font-black uppercase leading-3 tracking-widest text-slate-500 dark:text-slate-400">${esc(label)}</span>${inner}</div>`;
     // Řádek-tlačítko formuláře (popisek a hodnota); half = polovina šířky vedle Pozvat přátele (bez tužky, popisek se zkrátí, hodnota
     // hustěji a na nízkém displeji menším písmem: vzhled s výplní a sadou hradů má tři řádky a formulář se i tak vejde na 360×640 s lištou)
-    const pickRow = (action, icon, label, value, half) => `<button type="button" data-cq="${action}" class="cq-pick flex min-h-[2.75rem] min-w-0 items-center gap-2 ${CARD} ${half ? 'px-2' : 'px-2.5'} text-left">${icon}<span class="min-w-0 flex-1"><span class="block wrap-anywhere text-[11px] font-black uppercase leading-3 ${half ? 'tracking-wider' : 'tracking-widest'} text-slate-500 dark:text-slate-400">${esc(label)}</span><span class="block wrap-anywhere text-[13px] font-bold ${half ? 'leading-tight short:text-[12px]' : ''} text-slate-700 dark:text-slate-200">${esc(value)}</span></span>${half ? '' : '<i data-lucide="pencil" class="h-4 w-4 text-brand-700 dark:text-cream"></i>'}</button>`;
+    const pickRow = (action, icon, label, value, half) => `<button type="button" data-cq="${action}" class="cq-pick flex min-h-[2.75rem] min-w-0 short:min-h-[2.5rem] items-center gap-2 ${CARD} ${half ? 'px-2' : 'px-2.5'} text-left">${icon}<span class="min-w-0 flex-1"><span class="block wrap-anywhere text-[10px] font-black uppercase leading-3 ${half ? 'tracking-wider' : 'tracking-widest'} text-slate-500 dark:text-slate-400">${esc(label)}</span><span class="block wrap-anywhere text-[13px] font-bold ${half ? 'leading-tight short:text-[12px]' : ''} text-slate-700 dark:text-slate-200">${esc(value)}</span></span>${half ? '' : '<i data-lucide="pencil" class="h-4 w-4 text-brand-700 dark:text-cream"></i>'}</button>`;
     const lookRow = (draft, half) => pickRow('look', pennantSvg(draft.color, draft.emblem, 'h-7 w-9'), 'Barva a znak', `${colorOf(draft.color).name} · ${emblemOf(draft.emblem).name}${patternOf(draft.pattern) ? ` · ${patternOf(draft.pattern).name}` : ''}${castleSetOf(draft.castle) ? ` · ${castleSetOf(draft.castle).name}` : ''}`, half);
     const inviteRow = (invites, avatar) => pickRow('invite-pick', invites.length ? avatarStack(invites, avatar)
         : '<span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gold-100 text-gold-800 dark:bg-gold-900/40 dark:text-gold-200"><i data-lucide="user-plus" class="h-4 w-4"></i></span>',
@@ -2925,11 +2983,11 @@
     // Prvky formuláře Založit hru: nadpis skupiny (kapitálky), řada voleb jako segmenty a krokování počtu
     const formLabel = (text, extra = '') => `<span class="cq-form-label flex items-center justify-between gap-2 px-0.5">${esc(text)}${extra}</span>`;
     const optionRow = (name, key, options, current, cls = '') => `<div role="radiogroup" aria-label="${esc(name)}" class="grid gap-1 ${cls}">${options.map(([id, label]) => `
-        <button type="button" role="radio" aria-checked="${String(id) === String(current)}" data-cq-set="${key}" data-value="${esc(id)}" class="cq-opt flex min-h-[2.75rem] min-w-0 items-center justify-center rounded-lg px-1 text-[13px] font-black">${esc(label)}</button>`).join('')}</div>`;
-    const formStepper = (name, key, value, min, max, unit) => `<div class="cq-opt-box flex items-center justify-between rounded-lg" role="group" aria-label="${esc(name)}">
-        <button type="button" data-cq-step="${key}" data-delta="-1" ${value <= min ? 'disabled' : ''} class="flex h-11 w-11 shrink-0 items-center justify-center rounded-md disabled:opacity-30" aria-label="Méně"><i data-lucide="minus" class="h-4 w-4"></i></button>
+        <button type="button" role="radio" aria-checked="${String(id) === String(current)}" data-cq-set="${key}" data-value="${esc(id)}" class="cq-opt flex min-h-[2.125rem] min-w-0 items-center justify-center rounded-lg px-1 text-[13px] font-black">${esc(label)}</button>`).join('')}</div>`;
+    const formStepper = (name, key, value, min, max, unit) => `<div class="cq-opt-box flex items-center justify-between gap-1 rounded-lg p-0.5" role="group" aria-label="${esc(name)}">
+        <button type="button" data-cq-step="${key}" data-delta="-1" ${value <= min ? 'disabled' : ''} class="flex h-8 w-9 items-center justify-center rounded-md disabled:opacity-30" aria-label="Méně"><i data-lucide="minus" class="h-4 w-4"></i></button>
         <span class="min-w-0 wrap-anywhere text-center text-[13px] font-black"><output class="text-[16px]" data-cq-value="${key}">${value}</output> ${esc(unit)}</span>
-        <button type="button" data-cq-step="${key}" data-delta="1" ${value >= max ? 'disabled' : ''} class="flex h-11 w-11 shrink-0 items-center justify-center rounded-md disabled:opacity-30" aria-label="Víc"><i data-lucide="plus" class="h-4 w-4"></i></button></div>`;
+        <button type="button" data-cq-step="${key}" data-delta="1" ${value >= max ? 'disabled' : ''} class="flex h-8 w-9 items-center justify-center rounded-md disabled:opacity-30" aria-label="Víc"><i data-lucide="plus" class="h-4 w-4"></i></button></div>`;
     // Robotí postavičky botů (docs/OBRAZKY.md §37, scripts/avatar-icons.py): Robosova Mudrlátko a Super Mudrlant mají svou, střední boti
     // jednoho z robotů podle id; barva plátování podle barvy vlajky (jinak profilu) bota. Robot bez vrstvy barvy 1 má vínovou jako základ.
     // Robosova Mudrlant (rmudrl) je obrázek obtížnosti Mudrlant (BOT_ART) a odměna za všechny roboty, tvář středních botů ale zůstává
@@ -2965,8 +3023,10 @@
     const botBadgeHtml = (level, { short = false, cls = '' } = {}) => {
         const item = BOT_BY_ID[level];
         if (!item) return '';
-        return `<span class="cq-bot-badge cq-bot-${item.id} inline-flex shrink-0 items-center gap-0.5 rounded-full ${short ? 'p-0.5' : 'py-px pl-1 pr-1.5'} text-[11px] font-black leading-tight ${cls}" title="Bot: ${esc(item.name)}" data-cq-bot-badge="${item.id}">${botLevelArt(item.id, '-my-0.5 h-3.5 w-3.5')}${short ? `<span class="sr-only">Bot ${esc(item.name)}</span>` : `<span class="sr-only">Bot </span>${esc(item.name)}`}</span>`;
+        return `<span class="cq-bot-badge cq-bot-${item.id} inline-flex shrink-0 items-center gap-0.5 rounded-full ${short ? 'p-0.5' : 'py-px pl-1 pr-1.5'} text-[10.5px] font-black leading-tight ${cls}" title="Bot: ${esc(item.name)}" data-cq-bot-badge="${item.id}">${botLevelArt(item.id, '-my-0.5 h-3.5 w-3.5')}${short ? `<span class="sr-only">Bot ${esc(item.name)}</span>` : `<span class="sr-only">Bot </span>${esc(item.name)}`}</span>`;
     };
+    // Štítek správce lobby (schéma 43): kdo smí přidávat a odebírat boty, od schématu 109 i odebrat hráče, který ještě nechce hrát
+    const adminBadgeHtml = () => '<span class="cq-admin-badge inline-flex shrink-0 items-center gap-0.5 rounded-full py-px pl-1 pr-1.5 text-[10.5px] font-black leading-tight" data-cq-admin title="Správce lobby: přidává a odebírá boty a může odebrat hráče, který nechce hrát"><i data-lucide="shield-check" class="h-3 w-3 shrink-0"></i>správce lobby</span>';
     // Počty botů podle obtížnosti { easy, medium, hard } (formulář Založit hru, okno Boti) a jejich obtížnosti jako seznam
     const botCounts = (value) => Object.fromEntries(BOT_LEVELS.map(level => [level.id, Math.max(0, Math.min(7, Math.floor(Number(value && value[level.id]) || 0)))]));
     const botLevelsOf = (counts) => { const now = botCounts(counts); return BOT_LEVELS.flatMap(level => Array.from({ length: now[level.id] }, () => level.id)); };
@@ -2984,14 +3044,14 @@
         const share = botXpShare([...have, ...botLevelsOf(now)]);
         return `<div data-cq-bots class="flex flex-col gap-2">
             <p class="text-[12.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300">Boti hrají jako lidé: tahy si rozloží do kola, chvíli přemýšlí, útočí a přidávají se do bitev. Obtížnosti jde míchat.</p>
-            <ul class="flex flex-col gap-1.5">${BOT_LEVELS.map(level => `<li class="cq-bot-card flex flex-col gap-1 rounded-2xl p-2" data-cq-bot-level="${level.id}">
-                <span class="flex items-center gap-2"><span class="cq-bot-face cq-bot-${level.id} flex h-11 w-11 shrink-0 items-center justify-center rounded-xl">${botLevelArt(level.id, 'h-10 w-10')}</span>
-                <span class="min-w-0 flex-1 leading-tight"><span class="block wrap-anywhere text-[14.5px] font-black text-slate-800 dark:text-slate-100">${esc(level.name)}</span><span class="block text-[12px] font-bold text-slate-600 dark:text-slate-300">XP ${level.xp} %</span></span>
-                <span class="cq-bot-stepper flex shrink-0 items-center rounded-xl" role="group" aria-label="${esc(level.name)}: počet">
-                    <button type="button" data-cq-bot-step="${level.id}" data-delta="-1" ${now[level.id] <= 0 ? 'disabled' : ''} class="flex h-11 w-11 items-center justify-center rounded-l-xl disabled:opacity-30" aria-label="${esc(level.name)}: méně"><i data-lucide="minus" class="h-4 w-4"></i></button>
-                    <output class="min-w-[1.25rem] text-center text-[17px] font-black leading-none" data-cq-bot-count="${level.id}">${now[level.id]}</output>
-                    <button type="button" data-cq-bot-step="${level.id}" data-delta="1" ${total >= max ? 'disabled' : ''} class="flex h-11 w-11 items-center justify-center rounded-r-xl disabled:opacity-30" aria-label="${esc(level.name)}: víc"><i data-lucide="plus" class="h-4 w-4"></i></button></span></span>
-                <span class="text-[12px] font-semibold leading-snug text-slate-600 dark:text-slate-300">${esc(level.text)}</span></li>`).join('')}</ul>
+            <ul class="flex flex-col gap-1.5">${BOT_LEVELS.map(level => `<li class="cq-bot-card flex items-center gap-2 rounded-2xl p-1.5 pl-2" data-cq-bot-level="${level.id}">
+                <span class="cq-bot-face cq-bot-${level.id} flex h-10 w-10 shrink-0 items-center justify-center rounded-xl">${botLevelArt(level.id, 'h-9 w-9')}</span>
+                <span class="min-w-0 flex-1"><span class="flex items-center gap-1.5"><span class="wrap-anywhere text-[14px] font-black text-slate-800 dark:text-slate-100">${esc(level.name)}</span><span class="shrink-0 text-[11px] font-black text-slate-500 dark:text-slate-400">XP ${level.xp} %</span></span>
+                    <span class="block text-[11.5px] font-semibold leading-tight text-slate-600 dark:text-slate-300">${esc(level.text)}</span></span>
+                <span class="cq-bot-stepper flex shrink-0 flex-col items-center rounded-xl" role="group" aria-label="${esc(level.name)}: počet">
+                    <button type="button" data-cq-bot-step="${level.id}" data-delta="1" ${total >= max ? 'disabled' : ''} class="flex h-7 w-9 items-center justify-center rounded-t-xl disabled:opacity-30" aria-label="${esc(level.name)}: víc"><i data-lucide="plus" class="h-4 w-4"></i></button>
+                    <output class="text-[15px] font-black leading-none" data-cq-bot-count="${level.id}">${now[level.id]}</output>
+                    <button type="button" data-cq-bot-step="${level.id}" data-delta="-1" ${now[level.id] <= 0 ? 'disabled' : ''} class="flex h-7 w-9 items-center justify-center rounded-b-xl disabled:opacity-30" aria-label="${esc(level.name)}: méně"><i data-lucide="minus" class="h-4 w-4"></i></button></span></li>`).join('')}</ul>
             <p class="flex items-center justify-between gap-2 px-0.5 text-[12px] font-bold text-slate-600 dark:text-slate-300"><span data-cq-bots-room>${max > 0 ? `Místa pro boty: ${total}/${max}${friends ? `, pozvaní: ${friends}` : ''}` : friends ? 'Volná místa čekají na pozvané přátele.' : 'Pro boty už tu není místo.'}</span><span class="cq-xp-share shrink-0 rounded-full px-2 py-0.5 font-black" data-cq-bots-xp>XP za hru: ${share} %</span></p>
             <button type="button" data-cq-bots-done ${busy || (lobby && !total) ? 'disabled' : ''} class="${GOLD_BUTTON} w-full py-2.5 text-[15px]"><i data-lucide="${lobby ? 'user-plus' : 'check'}" class="h-5 w-5"></i> ${lobby ? (busy ? 'Přidávám' : total > 1 ? `Přidat boty (${total})` : 'Přidat bota') : 'Hotovo'}</button>
             ${error ? `<p class="text-[13px] font-semibold text-rose-700 dark:text-rose-400" role="status">${esc(error)}</p>` : ''}
@@ -3032,15 +3092,15 @@
         const tempos = custom
             ? `<div class="flex items-center gap-1"><span class="cq-form-label w-9 shrink-0" aria-hidden="true">Kolo</span>${optionRow('Délka kola', 'period', PERIODS.map(id => [id, roundLabel(id)]), period, 'min-w-0 flex-1 grid-cols-4')}</div>
                <div class="flex items-center gap-1"><span class="cq-form-label w-9 shrink-0" aria-hidden="true">Hra</span>${optionRow('Délka hry', 'minutes', LENGTHS[period].map(value => [value, minutesLabel(value)]), minutes, `min-w-0 flex-1 ${LENGTHS[period].length === 3 ? 'grid-cols-3' : 'grid-cols-4'}`)}</div>`
-            : `<div role="radiogroup" aria-label="Tempo" class="grid grid-cols-4 gap-1">${TEMPOS.map(item => `<button type="button" role="radio" aria-checked="${item.id === tempo.id}" data-cq-tempo="${item.id}" class="cq-opt cq-tempo flex min-h-[2.75rem] min-w-0 flex-col items-center justify-center rounded-lg px-0.5 py-0.5">
+            : `<div role="radiogroup" aria-label="Tempo" class="grid grid-cols-4 gap-1">${TEMPOS.map(item => `<button type="button" role="radio" aria-checked="${item.id === tempo.id}" data-cq-tempo="${item.id}" class="cq-opt cq-tempo flex min-w-0 flex-col items-center justify-center rounded-lg px-0.5 py-0.5">
                 <i data-lucide="${item.icon}" class="h-4 w-4 short:hidden"></i><span class="max-w-full wrap-anywhere text-[12.5px] font-black leading-tight">${esc(item.name)}</span><span class="flex max-w-full items-center justify-center gap-0.5 text-[11px] font-bold leading-tight"><i data-lucide="${item.icon}" class="hidden h-3 w-3 shrink-0 short:block"></i><span class="min-w-0 wrap-anywhere opacity-80">${esc(minutesLabel(item.minutes))}</span></span></button>`).join('')}</div>`;
-        const toggle = `<button type="button" data-cq="tempo-custom" class="cq-form-link relative flex items-center gap-0.5 px-1 normal-case tracking-normal after:absolute after:-inset-3 after:content-[''] short:-my-0.5">${custom ? '<i data-lucide="chevron-left" class="h-3.5 w-3.5"></i>Předvolby' : 'Vlastní<i data-lucide="chevron-right" class="h-3.5 w-3.5"></i>'}</button>`;
-        const botRow = `<button type="button" data-cq="bots-pick" class="cq-opt flex min-h-[2.75rem] min-w-0 items-center gap-1.5 rounded-lg px-1.5 text-left" aria-label="Boti: ${esc(botsSummary(bots))}, ${esc(xpText.replace(':', ''))}">
+        const toggle = `<button type="button" data-cq="tempo-custom" class="cq-form-link flex items-center gap-0.5 normal-case tracking-normal short:-my-0.5">${custom ? '<i data-lucide="chevron-left" class="h-3.5 w-3.5"></i>Předvolby' : 'Vlastní<i data-lucide="chevron-right" class="h-3.5 w-3.5"></i>'}</button>`;
+        const botRow = `<button type="button" data-cq="bots-pick" class="cq-opt flex min-h-[2.5rem] min-w-0 short:min-h-[2.25rem] items-center gap-1.5 rounded-lg px-1.5 text-left" aria-label="Boti: ${esc(botsSummary(bots))}, ${esc(xpText.replace(':', ''))}">
                 <span class="cq-bot-face cq-bot-${strongest} flex h-7 w-7 shrink-0 items-center justify-center rounded-lg">${botLevelArt(strongest, 'h-6 w-6')}</span>
-                <span class="min-w-0 flex-1 leading-tight"><span class="block wrap-anywhere text-[12.5px] font-black">${botTotal ? esc(plural(botTotal, 'bot', 'boti', 'botů')) : 'Bez botů'}</span><span class="block wrap-anywhere text-[11px] font-bold opacity-80" data-cq-xp-share>${esc(xpText)}</span></span>
-                <i data-lucide="plus" class="h-4 w-4 shrink-0 opacity-70 max-[380px]:hidden"></i></button>`;
+                <span class="min-w-0 flex-1 leading-tight"><span class="block wrap-anywhere text-[12.5px] font-black">${botTotal ? esc(plural(botTotal, 'bot', 'boti', 'botů')) : 'Bez botů'}</span><span class="block wrap-anywhere text-[10.5px] font-bold opacity-80" data-cq-xp-share>${esc(xpText)}</span></span>
+                <i data-lucide="plus" class="h-4 w-4 shrink-0 opacity-70"></i></button>`;
         const visibility = `<div role="radiogroup" aria-label="Kdo se přidá" class="grid grid-cols-2 gap-1">${[['public', 'Kdokoli', 'Kdokoli z Lobby', 'globe'], ['private', 'S kódem', 'Jen s kódem', 'lock']].map(([id, label, full, icon]) => `
-                <button type="button" role="radio" aria-checked="${draft.visibility === id}" aria-label="${full}" data-cq-set="visibility" data-value="${id}" class="cq-opt flex min-h-[2.75rem] min-w-0 flex-col items-center justify-center rounded-lg px-0.5 text-[12px] font-black leading-tight"><i data-lucide="${icon}" class="h-3.5 w-3.5"></i><span class="max-w-full wrap-anywhere">${label}</span></button>`).join('')}</div>`;
+                <button type="button" role="radio" aria-checked="${draft.visibility === id}" aria-label="${full}" data-cq-set="visibility" data-value="${id}" class="cq-opt flex min-h-[2.5rem] min-w-0 short:min-h-[2.25rem] flex-col items-center justify-center rounded-lg px-0.5 text-[12px] font-black leading-tight"><i data-lucide="${icon}" class="h-3.5 w-3.5"></i><span class="max-w-full wrap-anywhere">${label}</span></button>`).join('')}</div>`;
         return `<form data-cq-form class="cq-form flex flex-col gap-1.5 rounded-2xl p-2 short:gap-1 short:p-1.5" autocomplete="off">
             ${summary}
             <section class="cq-group flex flex-col gap-[5px] rounded-xl p-1.5 short:gap-1 short:p-1" aria-label="Mapa a tempo">
@@ -3149,20 +3209,19 @@
                 return `<button type="button" role="radio" aria-checked="${item.id === color}" aria-label="${esc(item.name)}${off ? ' (má jiný hráč)' : ''}" data-cq-color="${item.id}" ${off ? 'disabled' : ''} class="cq-seal-pick relative flex h-[4.25rem] items-center justify-center rounded-xl">${sealSvg(item.id, emblem, 'h-14 w-14')}${off ? '<i data-lucide="lock" class="cq-seal-lock absolute bottom-1 right-2 h-4 w-4"></i>' : ''}</button>`;
             }).join('')}</div>`;
         } else if (current === 'emblem') {
-            const stamp = (item, locked) => `<button type="button" role="radio" aria-checked="${item.id === emblem}" aria-label="${esc(item.name)}${locked ? ' (zamčený)' : ''}" title="${esc(item.name)}" data-cq-emblem="${item.id}"${locked ? ' data-cq-locked="emblem"' : ''} class="cq-stamp${locked ? ' cq-look-locked' : ''} relative flex h-10 items-center justify-center rounded-lg after:absolute after:-inset-0.5 after:content-['']">${item.id === emblem ? sealSvg(color, item.id, 'h-10 w-10') : emblemSvg(item.id, 'currentColor', 'h-6 w-6 text-[#5a3416] dark:text-[#e2cfa4]')}${locked ? lockMark : ''}</button>`;
-            // Řádek mezi základními a vzácnými znaky: nadpis, po klepnutí na zamčený znak jak ho získat (okno se vejde i na 360×640)
-            const rareLine = lockedInfo('emblem') || infoLine(RARE_EMBLEM_BY_ID[emblem] ? `Vzácný znak <b>${esc(emblemOf(emblem).name)}</b>` : 'Vzácné znaky získáš za výhry a úspěchy v Dobývání.', false);
+            const stamp = (item, locked) => `<button type="button" role="radio" aria-checked="${item.id === emblem}" aria-label="${esc(item.name)}${locked ? ' (zamčený)' : ''}" title="${esc(item.name)}" data-cq-emblem="${item.id}"${locked ? ' data-cq-locked="emblem"' : ''} class="cq-stamp${locked ? ' cq-look-locked' : ''} relative flex ${looks ? 'h-8' : 'h-11'} items-center justify-center rounded-lg">${item.id === emblem ? sealSvg(color, item.id, looks ? 'h-[1.875rem] w-[1.875rem]' : 'h-10 w-10') : emblemSvg(item.id, 'currentColor', 'h-6 w-6 text-[#5a3416] dark:text-[#e2cfa4]')}${locked ? lockMark : ''}</button>`;
             body = `<div role="radiogroup" aria-label="Znak" class="flex flex-col gap-1"><div class="grid grid-cols-6 gap-1">${EMBLEMS.map(item => stamp(item, false)).join('')}</div>`
-                + (looks ? `${rareLine}<div class="grid grid-cols-6 gap-1" data-cq-rare>${RARE_EMBLEMS.map(item => stamp(item, !lookOwned(looks, 'emblem', item.id))).join('')}</div>` : '')
-                + '</div>';
+                + (looks ? `<p class="cq-ledger-title mt-0.5 text-[12px]">Vzácné znaky</p><div class="grid grid-cols-6 gap-1" data-cq-rare>${RARE_EMBLEMS.map(item => stamp(item, !lookOwned(looks, 'emblem', item.id))).join('')}</div>` : '')
+                + '</div>'
+                + (looks ? (lockedInfo('emblem') || (RARE_EMBLEM_BY_ID[emblem] ? infoLine(`Vzácný znak <b>${esc(emblemOf(emblem).name)}</b>`, false) : infoLine('Vzácné znaky získáš za výhry a úspěchy v Dobývání.', false))) : '');
         } else if (current === 'castle') {
             const tile = (item, locked) => {
                 const id = item ? item.id : '';
                 const name = item ? item.name : 'Základní';
                 const { have, need } = item ? lookProgress(looks, item) : { have: 0, need: 0 };
                 return `<button type="button" role="radio" aria-checked="${(id || null) === (sada ? sada.id : null)}" aria-label="${esc(name)}${locked ? ` (zamčený, ${have} z ${need})` : ''}" title="${esc(name)}" data-cq-castle="${id}"${locked ? ' data-cq-locked="castle"' : ''} class="cq-stamp${locked ? ' cq-look-locked' : ''} relative flex min-h-[4.6rem] min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg px-0.5 py-1">`
-                    + `${castlePreviewSvg(color, id || null, 'h-8 w-[3.2rem]')}<span class="max-w-full text-center text-[11px] font-black leading-[1.15] tracking-tight text-amber-950 dark:text-gold-100">${esc(name)}</span>`
-                    + (locked ? `<span class="flex items-center gap-0.5 text-[11px] font-black leading-none text-amber-900/80 dark:text-gold-200/80"><i data-lucide="lock" class="h-3 w-3"></i>${have}/${need}</span>` : '')
+                    + `${castlePreviewSvg(color, id || null, 'h-8 w-[3.2rem]')}<span class="max-w-full text-center text-[10.5px] font-black leading-[1.15] tracking-tight text-amber-950 dark:text-gold-100">${esc(name)}</span>`
+                    + (locked ? `<span class="flex items-center gap-0.5 text-[10.5px] font-black leading-none text-amber-900/80 dark:text-gold-200/80"><i data-lucide="lock" class="h-3 w-3"></i>${have}/${need}</span>` : '')
                     + '</button>';
             };
             // Základní a 6 sad (blok 41) ve čtyřech sloupcích (dva řádky), ať se okno vejde i na 360×640
@@ -3177,9 +3236,9 @@
                 + (lockedInfo('pattern') || infoLine(vzor ? `Výplň území <b>${esc(vzor.name)}</b>` : takenPatterns.some(id => PATTERN_BY_ID[id]) ? `${esc(takenPatterns.map(id => PATTERN_BY_ID[id]).filter(Boolean).map(item => item.name).join(', '))} už má jiný hráč.` : 'Výplně území získáš v Dobývání i v ostatních módech.', false));
         }
         return `
-        <div class="cq-look cq-card-paper flex flex-col gap-2 rounded-2xl p-2.5 short:gap-1 short:px-2 short:py-1.5" data-cq-look>
-            <div class="flex items-center justify-center gap-3">${sada ? territoryCastleSvg(color, vzor ? vzor.id : null, sada.id, 'h-12 w-16') : vzor ? fillSwatchSvg(color, vzor.id, 'h-12 w-16') : ''}${pennantSvg(color, emblem, 'h-12 w-16')}<span class="flex min-w-0 flex-col"><span class="cq-ledger-title text-[16px] leading-tight short:text-[14px]">${esc(colorOf(color).name)} · ${esc(emblemOf(emblem).name)}${vzor ? ` · ${esc(vzor.name)}` : ''}</span><span class="text-[11.5px] font-semibold leading-snug text-amber-900/75 dark:text-gold-200/80">${sada || vzor ? 'Takhle tě uvidí ostatní' : 'Takhle tě uvidí ostatní na mapě'}</span></span></div>
-            <div role="tablist" class="cq-look-tabs flex gap-1 rounded-xl p-1">${tabs.map(([id, label, icon]) => `<button type="button" role="tab" aria-selected="${current === id}" data-cq-look-tab="${id}" class="cq-look-tab flex min-h-[2.75rem] flex-1 items-center justify-center gap-1.5 rounded-lg text-[13px] font-black"><i data-lucide="${icon}" class="h-4 w-4"></i>${label}</button>`).join('')}</div>
+        <div class="cq-look cq-card-paper flex flex-col gap-2 rounded-2xl p-2.5" data-cq-look>
+            <div class="flex items-center justify-center gap-3">${sada ? territoryCastleSvg(color, vzor ? vzor.id : null, sada.id, 'h-12 w-16') : vzor ? fillSwatchSvg(color, vzor.id, 'h-12 w-16') : ''}${pennantSvg(color, emblem, 'h-12 w-16')}<span class="flex min-w-0 flex-col"><span class="cq-ledger-title text-[16px] leading-tight">${esc(colorOf(color).name)} · ${esc(emblemOf(emblem).name)}${vzor ? ` · ${esc(vzor.name)}` : ''}</span><span class="text-[11.5px] font-semibold leading-snug text-amber-900/75 dark:text-gold-200/80">${sada || vzor ? 'Takhle tě uvidí ostatní' : 'Takhle tě uvidí ostatní na mapě'}</span></span></div>
+            <div role="tablist" class="cq-look-tabs flex gap-1 rounded-xl p-1">${tabs.map(([id, label, icon]) => `<button type="button" role="tab" aria-selected="${current === id}" data-cq-look-tab="${id}" class="cq-look-tab flex min-h-[2.5rem] flex-1 items-center justify-center gap-1.5 rounded-lg text-[13px] font-black"><i data-lucide="${icon}" class="h-4 w-4"></i>${label}</button>`).join('')}</div>
             ${body}
             <button type="button" data-cq="look-done" class="${GOLD_BUTTON} w-full py-2.5 text-[15px]"><i data-lucide="check" class="h-5 w-5"></i> Hotovo</button>
             ${error ? `<p class="text-[13px] font-semibold text-rose-700 dark:text-rose-400" role="status">${esc(error)}</p>` : ''}
@@ -3218,29 +3277,124 @@
         </div>`;
     };
 
+    // Detail otevřené hry (lobby): hráči, Chci hrát, Odejít, kód a pozvánka
+    // Lišta vývojáře (vývojářský režim, účet v dev_admins; blok 22 ve schema.sql): v lobby boti do hry, ve hře jejich tahy hned a další období
     const DEV_CHIP = 'rounded-lg bg-amber-100 px-2 py-1 text-[11px] font-bold text-amber-900 active:scale-95 disabled:opacity-50 dark:bg-amber-900/50 dark:text-amber-100';
     const devBarHtml = ({ kind, free = 0 }) => {
         const buttons = kind === 'lobby'
             ? [['dev-bot', '+1 bot', free >= 1], ['dev-bots-full', `Doplnit boty (${free})`, free >= 2]]
-            : [['dev-play', 'Boti odehrají tahy', true], ['dev-period', 'Další kolo', true]];
+            : [['dev-play', 'Boti odehrají tahy', true], ['dev-period', 'Další období', true]];
         const shown = buttons.filter(([, , show]) => show);
         if (!shown.length) return '';
         return `<div data-cq-dev class="flex shrink-0 flex-wrap items-center gap-1 rounded-xl border-2 border-dashed border-amber-400/70 px-2 py-1">
-            <span class="mr-0.5 text-[11px] font-black uppercase tracking-wider text-amber-700 dark:text-amber-400">Vývojář</span>
+            <span class="mr-0.5 text-[10px] font-black uppercase tracking-widest text-amber-700 dark:text-amber-400">Vývojář</span>
             ${shown.map(([action, label]) => `<button type="button" data-cq="${action}" class="${DEV_CHIP}">${esc(label)}</button>`).join('')}
         </div>`;
     };
+    // Pozvaní přátelé, kteří se ještě nepřidali (game.invited, jen hráčům hry): zašedlé řádky s čárkovaným okrajem „Pozváno“.
+    // invitable = databáze pozvánky zná (blok 24): hráč má Pozvat přátele (jen když jsou volná místa), sdílení odkazu je vedle něj.
+    // Hráč i bot: obrázek profilu a v rohu vlaječka. Boti (blok 42): u bota štítek s obtížností, správce lobby ho může odebrat (křížek); správce s volným místem má řádek Přidat bota
+    // s podílem XP za hru (botsOn = databáze boty pro všechny zná). Boti chtějí hrát hned. Správce lobby (schéma 43, game.admin a player.admin):
+    // zakladatel, v Rychlé hře kdo je v lobby nejdéle; jeho řádek má štítek „správce lobby“. Starší databáze bez admin: jen zakladatel vlastní hry.
+    // Od schématu 109 může správce odebrat i hráče, který ještě nechce hrát (player.can_kick), a řádek pod hráči řekne, kdy hra odměnu nedá
+    // (Odmena.note: hra ve dvou, vyčerpané odměny dne; rewardsLeft = kolik jich dnes zbývá).
+    const lobbyDetailHtml = ({ game, maps = {}, busy = false, error = '', dev = false, invitable = false, avatar = null, botsOn = false, rewardsLeft = null }) => {
+        const data = maps[game.map];
+        const me = (game.players || []).find(player => player.me);
+        const draw = avatarFn(avatar);
+        const owner = Boolean(me && botsOn && (game.admin !== undefined ? game.admin : game.creator && !game.preset));
+        const rows = (game.players || []).map(player => `<li class="flex items-center gap-2 rounded-2xl bg-white p-1.5 pr-2.5 shadow-sm short:py-1 dark:bg-slate-800 ${player.me ? 'ring-2 ring-brand-600 dark:ring-brand-400' : ''}" ${player.bot ? `data-cq-bot-row="${esc(player.id)}"` : ''}>
+                ${player.bot ? `<span class="relative h-8 w-9 shrink-0">${botFaceHtml(player, 'h-8 w-8')}${pennantSvg(player.flag_color, player.emblem, 'absolute -bottom-0.5 -right-0.5 h-3.5 w-[1.15rem]')}</span>` : `<span class="relative h-8 w-9 shrink-0" data-cq-player-face>${draw(player, 'h-8 w-8 text-base')}${pennantSvg(player.flag_color, player.emblem, 'absolute -bottom-0.5 -right-0.5 h-3.5 w-[1.15rem]')}</span>`}<span class="flex min-w-0 flex-1 items-center gap-1.5"><span class="min-w-0 wrap-anywhere text-[13.5px] font-bold text-slate-800 dark:text-slate-100">${esc(player.display_name || 'Hráč')}${player.me ? ' (ty)' : ''}</span>${botBadgeHtml(player.bot)}${player.admin && !player.bot ? adminBadgeHtml() : ''}</span>
+                <span class="flex shrink-0 items-center gap-1 text-[11.5px] font-black ${player.ready ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-500 dark:text-slate-400'}"><i data-lucide="${player.ready ? 'circle-check' : 'clock'}" class="h-4 w-4"></i>${player.bot ? '<span class="sr-only">Chce hrát</span>' : player.ready ? 'Chce hrát' : 'Čeká'}</span>
+                ${player.bot && owner ? `<button type="button" data-cq="bot-remove" data-bot="${esc(player.id)}" class="-my-1 -mr-1.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-slate-500 active:scale-95 dark:text-slate-400" aria-label="Odebrat bota ${esc(player.display_name || '')}"><i data-lucide="x" class="h-4 w-4"></i></button>` : ''}${player.can_kick && !player.bot && !player.me ? `<button type="button" data-cq="player-kick" data-player="${esc(player.id)}" class="-my-1 -mr-1.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-rose-700 active:scale-95 dark:text-rose-300" aria-label="Odebrat ze hry: ${esc(player.display_name || 'Hráč')}"><i data-lucide="user-minus" class="h-4 w-4"></i></button>` : ''}</li>`).join('');
+        const invitedRows = (me ? game.invited || [] : []).map(friend => `<li data-cq-invited="${esc(friend.id)}" class="flex items-center gap-2 rounded-2xl border-2 border-dashed border-slate-300 p-0.5 pl-1.5 pr-2 dark:border-slate-600">
+                <span class="flex w-9 shrink-0 justify-center opacity-60 grayscale">${draw(friend, 'h-6 w-6 text-xs')}</span><span class="min-w-0 flex-1 wrap-anywhere text-[13.5px] font-bold text-slate-500 dark:text-slate-400">${esc(friend.display_name || 'Hráč')}</span>
+                <span class="flex shrink-0 items-center gap-1 text-[11.5px] font-black text-slate-500 dark:text-slate-400"><i data-lucide="send" class="h-4 w-4"></i>Pozváno</span></li>`).join('');
+        const empty = Math.max(0, game.max_players - (game.players || []).length);
+        const canInvite = Boolean(me && invitable && empty > 0);
+        const share = botXpShare((game.players || []).map(player => player.bot));
+        const note = Odmena.note({ players: (game.players || []).length, max: game.max_players, minutes: gameMinutes(game), left: Number.isInteger(game.rewards_left) ? game.rewards_left : rewardsLeft, rule: game.reward_rule || null });
+        const xpText = note && note.tone === 'warn' ? '' : `XP za hru: ${share} %`;
+        // Tlačítka po dvou v řadě (liché poslední přes celou šířku): Pozvat přátele, sdílení odkazu, Barva a znak, Odejít
+        const buttons = [
+            canInvite ? `<button type="button" data-cq="invite-pick" class="${LIGHT_BUTTON}"><i data-lucide="user-plus" class="h-4 w-4"></i> Pozvat přátele</button>` : '',
+            `<button type="button" data-cq="share" class="${LIGHT_BUTTON}"><i data-lucide="share-2" class="h-4 w-4"></i> ${canInvite ? 'Sdílet odkaz' : 'Pozvat'}</button>`,
+            me ? `<button type="button" data-cq="look" class="${LIGHT_BUTTON}"><i data-lucide="palette" class="h-4 w-4"></i> Barva a znak</button>` : '',
+            me ? `<button type="button" data-cq="leave" class="${DANGER_BUTTON}"><i data-lucide="log-out" class="h-4 w-4"></i> ${busy === 'leave' ? 'Opravdu odejít?' : 'Odejít'}</button>` : ''
+        ].filter(Boolean).map((html, i, all) => (all.length % 2 && i === all.length - 1 ? html.replace('class="', 'class="col-span-2 ') : html));
+        // Na nízkém displeji (short:) menší mezery a bez odkazu Moje hry (stejná záložka je hned nahoře), ať se vejdou i pozvaní
+        return `<div data-cq-lobby-detail="${esc(game.id)}" class="flex flex-col gap-2 short:gap-1.5">
+            <div class="flex items-center gap-2 ${CARD} cq-card-paper p-1.5 ${owner ? 'short:p-1' : ''}">
+                <span class="cq-thumb-frame flex h-14 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl ${owner ? 'short:h-10 short:w-12' : ''}">${data ? thumbSvg(data, {}, {}, `h-14 w-16 ${owner ? 'short:h-10 short:w-12' : ''}`) : ''}</span>
+                <span class="flex min-w-0 flex-1 flex-wrap gap-1">${paramChips(game)}${share < 100 && xpText && !(owner && empty) ? `<span class="cq-xp-share inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-[11.5px] font-black" data-cq-lobby-xp>${xpText}</span>` : ''}</span>
+            </div>
+            <ul class="flex flex-col gap-1.5 short:gap-1">${rows}${invitedRows}${owner && empty ? `<li><button type="button" data-cq="bot-add" class="cq-bot-add flex min-h-[2.75rem] w-full short:min-h-[2.375rem] items-center gap-2 rounded-2xl border-2 border-dashed p-1 pl-1.5 pr-2.5 text-left active:scale-[0.99]">
+                    <span class="cq-bot-face cq-bot-none flex h-8 w-9 shrink-0 items-center justify-center rounded-xl"><i data-lucide="bot" class="h-5 w-5"></i></span><span class="min-w-0 flex-1 wrap-anywhere text-[13.5px] font-black">Přidat bota</span>
+                    ${xpText ? `<span class="cq-xp-share shrink-0 rounded-full px-2 py-0.5 text-[11.5px] font-black" data-cq-lobby-xp>${xpText}</span>` : ''}</button></li>` : ''}${empty ? `<li class="px-2 text-[12px] font-semibold text-slate-500 dark:text-slate-400 ${owner ? 'short:hidden' : ''}">Volná místa: ${empty}. Hra začne, až bude plná, nebo až budou chtít hrát všichni (aspoň dva).</li>` : ''}</ul>
+            ${me ? Odmena.noteHtml(note) : ''}
+            ${dev && me ? devBarHtml({ kind: 'lobby', free: empty }) : ''}
+            ${me ? `<button type="button" role="switch" aria-checked="${Boolean(me.ready)}" data-cq="ready" ${busy ? 'disabled' : ''} class="${me.ready ? BRAND_BUTTON : GOLD_BUTTON} w-full py-2.5 text-[15px]"><i data-lucide="${me.ready ? 'square-check-big' : 'square'}" class="h-5 w-5"></i> Chci hrát${me.ready ? ': ano' : ''}</button>` : ''}
+            <div class="grid grid-cols-2 gap-2">${buttons.join('')}</div>
+            ${game.code ? `<p class="px-1 text-center text-[12px] font-semibold text-slate-500 dark:text-slate-400">Kód hry <b class="font-mono text-[14px] tracking-[0.2em] text-slate-800 dark:text-slate-100">${esc(game.code)}</b></p>` : ''}
+            <button type="button" data-cq-tab="mine" class="flex min-h-[2.5rem] items-center justify-center gap-1 rounded-xl text-[13px] font-bold text-slate-500 short:hidden dark:text-slate-400"><i data-lucide="chevron-left" class="h-4 w-4"></i> Moje hry</button>
+            ${error ? `<p class="text-[13px] font-semibold text-rose-700 dark:text-rose-400" role="status">${esc(error)}</p>` : ''}
+        </div>`;
+    };
+
+    // Obrazovka hry: lišta (zpět, kartuše s mapou a časem, tahy, kronika), mapa (výška podle tvaru mapy, nastaví conquest-ui.js), pod ní
+    // hráči a poslední události; spodní list (území, otázka, výsledek) přes spodek obrazovky. Pořadí je vidět celé: panel pod mapou
+    // je aspoň tak vysoký jako ono (--cq-rank-h nastaví conquest-ui.js fitRanking), vysoká mapa (Amerika) se kvůli němu zmenší
+    const gameScreenHtml = (view, { now = Date.now(), dev = false } = {}) => {
+        const game = view.state;
+        const budget = view.budget;
+        const end = parseTime(game.ends_at);
+        const status = view.finished ? 'Hra skončila' : end ? `zbývá ${timeLeft(end - servedNow(view, now))}` : '';
+        return `<div id="conquest-game" data-game="${esc(game.id)}" class="cq-screen relative flex h-full min-h-0 flex-col gap-1.5 overflow-hidden p-2 short:gap-1 short:p-1.5">
+            <div class="flex shrink-0 items-center gap-1.5">
+                <button type="button" data-cq="hub" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl btn-3d-light bg-white text-slate-700 dark:bg-slate-800 dark:text-slate-200" aria-label="Moje hry"><i data-lucide="chevron-left" class="h-5 w-5"></i></button>
+                <div class="flex min-w-0 flex-1 justify-center">
+                    <div class="${ART.cartouche ? `cq-cartouche-art aspect-[29/10] h-[4rem] max-w-full px-[15%] ${roundsInfo(game) ? 'cq-cartouche-rounds' : 'pt-px'}` : 'cq-cartouche min-h-10 w-full rounded-xl px-2 py-0.5'} flex min-w-0 flex-col items-center justify-center text-center">
+                        <span class="cq-cartouche-title max-w-full wrap-anywhere">${esc(mapTitle(game.map))}</span>
+                        <span class="max-w-full wrap-anywhere text-[10.5px] font-bold leading-3 text-amber-900/80" data-cq-clock>${esc(status)}</span>
+                        ${roundsHtml(game)}
+                    </div>
+                </div>
+                ${budget ? `<button type="button" data-cq="items" data-cq-budget class="relative flex h-10 shrink-0 items-center gap-1 rounded-xl bg-white px-2 text-[13px] font-black text-slate-800 shadow-sm ring-1 ring-slate-200/70 dark:bg-slate-800 dark:text-slate-100 dark:ring-slate-700" title="${esc(budgetTitle(budget))}">${budgetInnerHtml(budget)}</button>` : ''}
+                <button type="button" data-cq="feed" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl btn-3d-light bg-white text-slate-700 dark:bg-slate-800 dark:text-slate-200" aria-label="Kronika tažení"><i data-lucide="scroll-text" class="h-5 w-5"></i></button>
+            </div>
+            <div data-cq-wrap class="cq-map-wrap relative min-h-0 w-full shrink overflow-hidden rounded-2xl">
+                <div data-cq-map class="cq-paper cq-map absolute inset-0 touch-none select-none">${mapSvg(view.data, view)}</div>
+                <div class="cq-vignette pointer-events-none absolute inset-0 rounded-2xl"></div>
+                <button type="button" data-cq="zoom-reset" class="absolute right-1.5 top-1.5 hidden h-10 w-10 items-center justify-center rounded-xl bg-white/90 text-slate-700 shadow ring-1 ring-black/10 dark:bg-slate-800/90 dark:text-slate-200" aria-label="Celá mapa"><i data-lucide="expand" class="h-4 w-4"></i></button>
+                <div data-cq-banner class="pointer-events-none absolute inset-x-0 top-2 flex justify-center px-2"></div>
+                <div data-cq-revive class="pointer-events-none absolute inset-x-0 top-1.5 z-10 flex justify-center px-1.5"></div>
+                <div data-cq-chips class="pointer-events-none absolute bottom-1.5 left-1.5 right-1.5 flex flex-col items-start gap-1">${view.sieges.size ? siegeChipsHtml(view, { offset: view.offset || 0, now }) : ''}</div>
+            </div>
+            <div data-cq-round class="pointer-events-none absolute inset-0 z-30 hidden"></div>
+            <div data-cq-panel class="flex min-h-[max(2.25rem,var(--cq-rank-h,0px))] flex-1 flex-col gap-1.5 overflow-hidden short:min-h-[max(14rem,var(--cq-rank-h,0px))] short:gap-1">
+                <section data-cq-players class="cq-ledger shrink-0 rounded-2xl px-2 pb-1.5 pt-1 short:pb-1" aria-label="Pořadí">${playersStripHtml(view, { now })}</section>
+                <button type="button" data-cq="feed" data-cq-recent class="cq-ledger flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl px-2 pb-1 pt-1 text-left">${recentHtml(view, { now })}</button>
+                ${dev && !view.finished ? devBarHtml({ kind: 'game' }) : ''}
+            </div>
+            <div data-cq-sheet class="absolute inset-x-0 bottom-0 z-20"></div>
+        </div>`;
+    };
+    // Kolo pod časem v kartuši (v posledním kole zvýrazněné); conquest-ui.js updateClock ho obnovuje
+    const roundsHtml = (state) => {
+        const info = roundsInfo(state);
+        return `<span data-cq-rounds class="cq-rounds${info && info.last ? ' cq-rounds-last' : ''}${info ? '' : ' hidden'} max-w-full wrap-anywhere">${esc(roundsText(state))}</span>`;
+    };
     // Počítadlo tahů v liště hry (3/5); po ztrátě domovského hradu (server: budget.penalty) navíc červené „−1“ s hradem
     // Klepnutí na počítadlo otevře okno Pomůcky; s použitým Tahem navíc (budget.extra, blok 30) zlaté „+1“ v rohu
-    const budgetTitle = (budget) => `Tahy v tomto kole${budget && budget.penalty ? ' (o 1 méně kvůli ztracenému hradu)' : ''}${budget && budget.extra ? ' (včetně tahu navíc)' : ''}. Klepni pro pomůcky`;
-    const budgetInnerHtml = (budget) => `<span class="w-full text-center text-[11px] font-bold">Tahy </span>${budget.left}/${budget.total}${budget.penalty
+    const budgetTitle = (budget) => `Tahy v tomto období${budget && budget.penalty ? ' (o 1 méně kvůli ztracenému hradu)' : ''}${budget && budget.extra ? ' (včetně tahu navíc)' : ''}. Klepni pro pomůcky`;
+    const budgetInnerHtml = (budget) => `<i data-lucide="swords" class="h-4 w-4 text-brand-700 dark:text-gold-300"></i><span class="sr-only">Tahy </span>${budget.left}/${budget.total}${budget.penalty
         ? '<span data-cq-penalty class="flex items-center text-[11px] font-black text-rose-700 dark:text-rose-300"><i data-lucide="castle" class="h-3.5 w-3.5"></i><span aria-hidden="true">−1</span><span class="sr-only">, o 1 méně kvůli ztracenému hradu</span></span>' : ''}${budget.extra
-        ? '<span data-cq-extra class="cq-plus-badge absolute -right-1.5 -top-1.5 rounded-full px-1 text-[11px] font-black leading-[1.35]"><span aria-hidden="true">+1</span><span class="sr-only">, včetně tahu navíc</span></span>' : ''}`;
+        ? '<span data-cq-extra class="cq-plus-badge absolute -right-1.5 -top-1.5 rounded-full px-1 text-[9.5px] font-black leading-[1.35]"><span aria-hidden="true">+1</span><span class="sr-only">, včetně tahu navíc</span></span>' : ''}`;
     // Toast na začátku období (Začal 3. den hry.) a po otevření hry v období, kdy hráč kvůli ztracenému hradu má o tah méně
-    const PENALTY_TEXT = 'Kvůli ztracenému hradu máš v tomto kole o tah méně.';
+    const PENALTY_TEXT = 'Kvůli ztracenému hradu máš v tomto období o tah méně.';
     const periodStartText = (state) => {
         const budget = state && state.budget;
-        if (!budget) return 'Začalo další kolo.';
+        if (!budget) return 'Začalo další období.';
         const number = budget.period + 1;
         const start = state.period === 'min5' || state.period === 'min10' ? `Začalo ${number}. kolo.` : state.period === 'hour' ? `Začala ${number}. hodina hry.` : `Začal ${number}. den hry.`;
         return budget.penalty ? `${start} Kvůli ztracenému hradu máš o tah méně.` : start;
@@ -3289,10 +3443,60 @@
         const next = view.running ? nextPeriodAt(view.state) : null;
         // Poslední kolo (roundsInfo jako kartuše; blok 42): hra skončí, jakmile ho všichni dohrají, nejpozději po čase
         const info = view.running ? roundsInfo(view.state) : null;
-        if (view.running && (!next || (info && info.last))) return 'Poslední kolo · konec po dohrání';
+        if (view.running && (!next || (info && info.last))) return `${fastPeriod(view.state.period) ? 'Poslední kolo' : 'Poslední období'} · konec po dohrání`;
         if (next && fastPeriod(view.state.period)) return `Další kolo za ${clockText(next - now)}`;
         return next ? `Nové tahy za ${timeLeft(next - now)}` : '';
     };
+    // Pořadí pod mapou: místo (medaile pro první tři), praporec, jméno, kolik území a regionů drží, podíl na mapě v barvě hráče a body.
+    // Do tří hráčů po řádcích, víc hráčů ve dvou sloupcích (vejde se i osm na nejmenší displej)
+    // Tahy hráče v tomto kole (schéma 27: state.budgets) jako „⚔ 3/5“; kdo je dohrál, má je zašedlé
+    const movesChip = (view, player, small = false) => {
+        const budget = view.running && view.state.budgets ? view.state.budgets[player.id] : null;
+        if (!budget || !Number.isFinite(budget.total)) return '';
+        const left = Math.max(0, budget.left);
+        // Tah navíc (blok 30): zlaté „+1“ v rohu, vidí ho všichni
+        const extra = budget.extra ? `<span class="cq-plus-badge absolute -right-1.5 -top-1.5 rounded-full px-[3px] text-[8.5px] font-black leading-[1.3]" aria-hidden="true">+1</span>` : '';
+        return `<span class="cq-moves${left ? '' : ' cq-moves-done'}${extra ? ' relative' : ''} flex shrink-0 items-center gap-0.5 rounded-full ${small ? 'px-1 text-[10.5px]' : 'px-1.5 text-[11.5px]'} font-black tabular-nums" title="Tahy v tomto kole: zbývá ${left} z ${budget.total}${extra ? ' (včetně tahu navíc)' : ''}" aria-label="tahy ${left} z ${budget.total}${extra ? ', včetně tahu navíc' : ''}"${extra ? ' data-cq-moves-extra' : ''}><i data-lucide="swords" class="${small ? 'h-2.5 w-2.5' : 'h-3 w-3'}"></i>${left}/${budget.total}${extra}</span>`;
+    };
+    // Bot má v pořadí jen malý štítek s ikonou v barvě obtížnosti (celý název obtížnosti je v lobby), ať se jméno bota na 360 px nezkracuje
+    const playersStripHtml = (view, { now = Date.now() } = {}) => {
+        const total = view.data.t.length || 1;
+        const compact = view.ranking.length > 3;
+        const rows = view.ranking.map(player => {
+            const count = view.territoriesOf(player.id).length;
+            const regions = view.regionsOf(player.id).length;
+            const share = Math.round(count / total * 1000) / 10;
+            const name = player.me ? 'Ty' : player.display_name || 'Hráč';
+            const medal = `<span class="cq-medal cq-medal-${player.place <= 3 ? player.place : 'x'} flex ${compact ? 'h-5 w-5 text-[10.5px]' : 'h-6 w-6 text-[12px]'} shrink-0 items-center justify-center rounded-full font-black" aria-hidden="true">${player.place}</span>`;
+            const bar = `<span class="cq-bar mt-0.5 block h-1 overflow-hidden rounded-full" aria-hidden="true"><svg viewBox="0 0 100 1" preserveAspectRatio="none" class="block h-full w-full"><rect width="${count ? Math.max(2, share) : 0}" height="1" fill="${player.color.hex}"/></svg></span>`;
+            const label = `${player.place}. ${name}: ${pointsWord(player.score)}, ${territoriesWord(count)}${regions ? `, ${regionsWord(regions)}` : ''}`;
+            if (compact) {
+                return `<li class="cq-rank-row${player.me ? ' cq-rank-me' : ''} flex min-w-0 items-center gap-1.5 rounded-lg px-1 py-0.5" aria-label="${esc(label)}">${medal}${player.bot ? botFaceHtml(player, 'h-5 w-5') : pennantSvg(player.flag_color, player.emblem, 'h-4 w-5 shrink-0')}
+                    <span class="min-w-0 flex-1"><span class="flex items-center gap-1"><span class="min-w-0 flex-1 wrap-anywhere text-[12px] font-bold text-slate-800 dark:text-slate-100">${esc(name)}</span>${botBadgeHtml(player.bot, { short: true })}${movesChip(view, player, true)}<b class="shrink-0 text-[13px] font-black text-slate-900 dark:text-white">${player.score}</b></span>${bar}</span></li>`;
+            }
+            const detail = `${territoriesWord(count)}${regions ? ` · ${regionsWord(regions)}` : ''}`;
+            return `<li class="cq-rank-row${player.me ? ' cq-rank-me' : ''} flex min-w-0 items-center gap-2 rounded-xl px-1.5 py-1 short:py-0.5" aria-label="${esc(label)}">${medal}${player.bot ? botFaceHtml(player, 'h-6 w-[1.6rem]') : pennantSvg(player.flag_color, player.emblem, 'h-5 w-[1.6rem] shrink-0')}
+                <span class="min-w-0 flex-1"><span class="flex items-center gap-1.5"><span class="min-w-0 wrap-anywhere text-[13.5px] font-black text-slate-800 dark:text-slate-100">${esc(name)}</span>${botBadgeHtml(player.bot, { short: true })}<span class="min-w-0 flex-1 wrap-anywhere text-[11px] font-semibold text-slate-500 dark:text-slate-400">${esc(detail)}</span>${movesChip(view, player)}</span>${bar}</span>
+                <span class="flex w-9 shrink-0 flex-col items-end leading-none"><b class="text-[17px] font-black text-slate-900 dark:text-white">${player.score}</b><span class="mt-0.5 text-[9px] font-bold uppercase tracking-wide text-slate-500 short:hidden dark:text-slate-400">${esc(pointsWord(player.score).replace(/^\d+ /, ''))}</span></span></li>`;
+        }).join('');
+        return `<div class="flex items-baseline justify-between gap-2"><h2 class="cq-ledger-title">Pořadí</h2><span data-cq-next class="wrap-anywhere text-[11px] font-bold text-amber-900/75 dark:text-gold-200/80">${esc(periodLine(view, now))}</span></div>
+            <ol class="mt-0.5 ${compact ? 'grid grid-cols-2 gap-x-1.5 gap-y-0.5' : 'flex flex-col gap-0.5'}">${rows}</ol>`;
+    };
+    // Poslední události pod mapou (klepnutí otevře celou kroniku); karta vyplní zbytek obrazovky, kolik se vejde, tolik je vidět.
+    // Na nízkém displeji (short:) je každá událost na jednom řádku (co · kde vlevo, kdo a kdy vpravo), ať jsou vidět aspoň tři
+    const recentHtml = (view, { now = Date.now() } = {}) => {
+        const items = feedItems(view.state.moves || [], view).slice(0, 8);
+        const head = `<span class="flex w-full shrink-0 items-baseline justify-between gap-2"><span class="cq-ledger-title">Kronika tažení</span>${items.length ? '<span class="flex items-center gap-0.5 text-[11px] font-bold text-amber-900/75 dark:text-gold-200/80">Celá kronika<i data-lucide="chevron-right" class="h-3.5 w-3.5"></i></span>' : ''}</span>`;
+        if (!items.length) return `${head}<span class="flex min-h-0 flex-1 items-center justify-center px-2 text-center text-[12px] font-semibold text-slate-500 dark:text-slate-400">Zatím je klid. Každé dobytí, opevnění i odražený útok se zapíše sem.</span>`;
+        // Dva řádky: území a co se stalo vlevo, vpravo kdo (jméno, za ním praporec, praporce pod sebou v jednom sloupci) a kdy
+        const rows = items.map(item => `<span class="cq-feed-row flex min-w-0 shrink-0 items-center gap-2 py-1 short:py-[3px]">
+                <span class="cq-tone cq-tone-${item.tone} flex h-6 w-6 shrink-0 items-center justify-center rounded-full short:h-5 short:w-5"><i data-lucide="${item.icon}" class="h-3.5 w-3.5"></i></span>
+                <span class="min-w-0 flex-1 leading-tight short:flex short:items-baseline short:gap-1"><b class="block wrap-anywhere text-[12.5px] font-black text-slate-900 short:max-w-[60%] short:shrink-0 dark:text-white">${esc(item.title)}</b><span class="block wrap-anywhere text-[11.5px] font-semibold text-slate-600 short:min-w-0 short:flex-1 dark:text-slate-300">${esc(item.text)}</span></span>
+                <span class="flex min-w-0 max-w-[45%] shrink-0 flex-col items-end leading-tight short:flex-row short:items-center short:gap-1.5">${item.actor ? `<span class="flex min-w-0 max-w-full items-center gap-1 text-[11.5px] font-bold text-slate-700 dark:text-slate-200"><span class="min-w-0 wrap-anywhere">${esc(item.actor.me ? 'ty' : item.actor.display_name)}</span>${pennantSvg(item.actor.flag_color, item.actor.emblem, 'h-3 w-4')}</span>` : ''}
+                    <span class="text-[10.5px] font-semibold tabular-nums text-slate-400 dark:text-slate-500">${esc(agoLabel(item.at, servedNow(view, now)))}</span></span></span>`).join('');
+        return `${head}<span class="cq-feed-list flex min-h-0 w-full flex-1 flex-col overflow-hidden">${rows}</span>`;
+    };
+
     // Spodní list území: majitel, opevnění, region, poklad; Zaútočit (s výběrem, odkud) / Opevnit
     // Region území v listu: název a kdo ho drží celý, jinak kolik jeho území je moje (celý region = +1 tah za období a body navíc)
     const regionLine = (view, region, regionOwner) => {
@@ -3333,7 +3537,7 @@
             + `<button type="button" data-cq="siege-join" class="${GOLD_BUTTON} w-full py-2.5 text-[15px]"><i data-lucide="swords" class="h-5 w-5"></i> Přidat se do bitvy</button>`;
         else {
             const left = view.budget ? view.budget.left : 0;
-            const why = !open ? 'Přidat se do bitvy už nejde.' : !view.targets.has(id) ? 'Přidat se může jen ten, komu území sousedí s jeho vlastním.' : left <= 0 ? 'V tomhle kole už nemáš žádný tah.' : 'Přidat se teď nejde.';
+            const why = !open ? 'Přidat se do bitvy už nejde.' : !view.targets.has(id) ? 'Přidat se může jen ten, komu území sousedí s jeho vlastním.' : left <= 0 ? 'Tahy na tohle období už nemáš.' : 'Přidat se teď nejde.';
             action = `<p class="text-[12.5px] font-semibold text-slate-600 dark:text-slate-300">${esc(why)}</p>`;
         }
         return `<div class="cq-siege-box rounded-xl px-2.5 py-2" data-cq-siege-box="${esc(siege.id)}">
@@ -3352,8 +3556,8 @@
             <span class="text-[11.5px] font-black uppercase tracking-wider text-amber-900 dark:text-amber-200">Postavit</span>
             <div class="grid grid-cols-3 gap-1.5">${BUILD_OPTIONS.map(option => `<button type="button" data-cq="build" data-build="${option.id}" class="cq-build-option btn-3d-light flex min-w-0 flex-col items-center gap-0.5 rounded-xl px-1 pb-1.5 pt-1 text-center active:scale-95">
                 ${buildArtSvg(option.icon, set, colorId)}<b class="w-full wrap-anywhere text-[12.5px] font-black leading-tight text-slate-900 dark:text-white">${esc(option.name)}</b>
-                <span class="w-full wrap-anywhere text-[11px] font-semibold leading-tight text-slate-600 dark:text-slate-300">${esc(option.effect)}</span>
-                <span class="cq-build-cost mt-0.5 rounded-full px-1.5 text-[11px] font-black leading-[1.35]">1 tah</span></button>`).join('')}</div></div>`;
+                <span class="w-full wrap-anywhere text-[10.5px] font-semibold leading-tight text-slate-600 dark:text-slate-300">${esc(option.effect)}</span>
+                <span class="cq-build-cost mt-0.5 rounded-full px-1.5 text-[10.5px] font-black leading-[1.35]">1 tah</span></button>`).join('')}</div></div>`;
     const sheetHtml = (view, id, { source = null, offset = 0, now = Date.now() } = {}) => {
         const item = view.index.byId.get(id);
         const info = view.owners.get(id) || { owner: null, level: 0, home: false, treasure: false };
@@ -3388,11 +3592,11 @@
         const siege = view.sieges && view.sieges.get(id);
         const battle = siege ? siegeBoxHtml(view, id, siege, { offset, now }) : '';
         // Útok s bitvami: ostatní se můžou přidat, vyhraje nejrychlejší správná odpověď
-        const race = actions.attack && view.battles ? '<p class="text-[11.5px] font-semibold text-slate-500 dark:text-slate-400">Na odpověď máš 60 s. Kdo s územím sousedí, může se k bitvě přidat. Vyhraje nejrychlejší správná odpověď.</p>' : '';
+        const race = actions.attack && view.battles ? '<p class="text-[11.5px] font-semibold text-slate-500 dark:text-slate-400">Na odpověď máš 60 s. Kdo s územím sousedí, může se k bitvě přidat; vyhraje nejrychlejší správná odpověď.</p>' : '';
         return `<div class="cq-sheet cq-sheet-in rounded-t-2xl p-2.5 pb-3" role="dialog" aria-label="${esc(item.n)}">
             <div class="flex items-start gap-2"><div class="min-w-0 flex-1"><h2 class="wrap-anywhere text-[17px] font-black leading-tight text-slate-900 dark:text-white">${esc(item.n)}</h2>
                 <div class="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[12px] font-semibold text-slate-600 dark:text-slate-300">${facts}</div></div>
-                <button type="button" data-cq="sheet-close" class="-mr-1 -mt-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-slate-500 dark:text-slate-400" aria-label="Zavřít"><i data-lucide="x" class="h-5 w-5"></i></button></div>
+                <button type="button" data-cq="sheet-close" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-slate-500 dark:text-slate-400" aria-label="Zavřít"><i data-lucide="x" class="h-5 w-5"></i></button></div>
             <div class="mt-2 flex flex-col gap-1.5">${battle}${harder}${race}${buttons}${hint}</div>
         </div>`;
     };
@@ -3470,16 +3674,12 @@
         if (question.kind === 'map') {
             const [x0, y0, x1, y1] = item.b;
             const pad = Math.max(x1 - x0, y1 - y0) * 0.12;
-            // Body jsou na displeji vidět a jde přečíst číslo (asi 9 px poloměr v obrázku 330 × 176 px), ale nikdy se nepřekryjí
-            const zoom = Math.min(330 / (x1 - x0 + pad * 2), 176 / (y1 - y0 + pad * 2));
-            const points = question.choices.map(choice => choice.point);
-            const gaps = points.flatMap((a, i) => points.slice(i + 1).map(b => Math.hypot(a[0] - b[0], a[1] - b[1]))).filter(gap => gap > 0);
-            const r = Math.max(4 / zoom, Math.min(9 / zoom, Math.min(...gaps, Infinity) * 0.48));
+            const r = Math.max(x1 - x0, y1 - y0) * 0.035;
             const dots = question.choices.map((choice, i) => {
                 const state = answered === null ? '' : right === null ? (answered === i ? ' cq-dot-picked' : '') : right === i ? ' cq-dot-ok' : answered === i ? ' cq-dot-bad' : '';
                 return `<g class="cq-dot${state}"><circle cx="${choice.point[0].toFixed(1)}" cy="${choice.point[1].toFixed(1)}" r="${r.toFixed(1)}"/><text x="${choice.point[0].toFixed(1)}" y="${(choice.point[1] + r * 0.42).toFixed(1)}" font-size="${(r * 1.25).toFixed(1)}" text-anchor="middle">${esc(choice.label)}</text></g>`;
             }).join('');
-            visual = `<svg viewBox="${(x0 - pad).toFixed(1)} ${(y0 - pad).toFixed(1)} ${(x1 - x0 + pad * 2).toFixed(1)} ${(y1 - y0 + pad * 2).toFixed(1)}" class="cq-qmap cq-paper mx-auto h-56 w-full rounded-xl short:h-44" aria-hidden="true"><path d="${item.d}" class="cq-qmap-land"/>${dots}</svg>`;
+            visual = `<svg viewBox="${(x0 - pad).toFixed(1)} ${(y0 - pad).toFixed(1)} ${(x1 - x0 + pad * 2).toFixed(1)} ${(y1 - y0 + pad * 2).toFixed(1)}" class="cq-qmap cq-paper mx-auto h-32 w-full rounded-xl short:h-24" aria-hidden="true"><path d="${item.d}" class="cq-qmap-land"/>${dots}</svg>`;
         }
         // Krátké možnosti (letopočty, čísla) ve dvou sloupcích
         const grid = question.images || question.kind === 'year' || question.kind === 'number' ? 'grid grid-cols-2 gap-1.5' : question.kind === 'map' ? 'grid grid-cols-4 gap-1.5' : 'grid grid-cols-1 gap-1.5';
@@ -3535,7 +3735,7 @@
                     : 'Bitva se právě vyhodnocuje.';
         return `<div class="cq-wait mt-2 rounded-xl px-2.5 py-2" data-cq-wait>
             <div class="flex items-center gap-1.5 text-[12.5px] font-black"><i data-lucide="hourglass" class="h-4 w-4 shrink-0"></i><span class="min-w-0 flex-1">Čeká se na ostatní</span>
-                <button type="button" data-cq="battle-hide" class="-my-2 flex h-11 shrink-0 items-center rounded-lg px-2 text-[12.5px] font-black underline">Zavřít</button></div>
+                <button type="button" data-cq="battle-hide" class="-my-1 flex h-8 shrink-0 items-center rounded-lg px-2 text-[11.5px] font-black underline">Zavřít</button></div>
             <ul class="mt-1 flex flex-col gap-0.5 text-[12px] font-bold">${rows}</ul>
             <p data-cq-wait-why class="mt-1 text-[12px] font-bold leading-snug">${why}</p>
             <p class="mt-0.5 text-[11.5px] font-semibold leading-snug opacity-80">${esc(text)}</p></div>`;
@@ -3557,7 +3757,7 @@
         return `<div class="cq-sheet cq-sheet-in rounded-t-2xl p-2.5 pb-3" role="dialog" aria-label="Výsledek bitvy">
             <div class="flex items-start gap-2"><div class="min-w-0 flex-1"><span class="block text-[11.5px] font-black uppercase tracking-wider text-amber-900 dark:text-amber-200">Výsledek bitvy</span>
                 <h2 class="wrap-anywhere text-[17px] font-black leading-tight text-slate-900 dark:text-white">${esc(item ? item.n : '')}</h2></div>
-                <button type="button" data-cq="sheet-close" class="-mr-1 -mt-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-slate-500 dark:text-slate-400" aria-label="Zavřít"><i data-lucide="x" class="h-5 w-5"></i></button></div>
+                <button type="button" data-cq="sheet-close" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-slate-500 dark:text-slate-400" aria-label="Zavřít"><i data-lucide="x" class="h-5 w-5"></i></button></div>
             <p class="mt-1 text-[13px] font-bold leading-snug text-slate-700 dark:text-slate-200">${esc(outcome)}</p>
             <ol class="cq-ledger mt-1.5 flex flex-col gap-0.5 rounded-xl px-2 py-1.5 text-[12.5px] font-bold">${fighters.map(player => `<li class="flex items-center gap-1.5" data-cq-result-player="${esc(player.id)}">${fighterFlag(view, player, 'h-4 w-5')}<span class="min-w-0 wrap-anywhere">${esc(fighterName(view, player))}</span>${halfBadge(player)}<span class="flex-1"></span><span class="shrink-0">${label(player)}</span></li>`).join('')}</ol>
         </div>`;
@@ -3568,7 +3768,7 @@
         .slice(0, 2).map(siege => {
             const item = view.index.byId.get(siege.territory);
             const until = siege.mine ? localTime(siege.deadline, offset) : localTime(siege.can_defend && siege.defend_until ? siege.defend_until : siege.join_until, offset);
-            return `<button type="button" data-cq-siege-open="${esc(siege.territory)}" class="cq-siege-chip pointer-events-auto flex min-h-[2.75rem] max-w-full items-center gap-1.5 rounded-full py-1 pl-2 pr-2.5 text-[12.5px] font-black">
+            return `<button type="button" data-cq-siege-open="${esc(siege.territory)}" class="cq-siege-chip pointer-events-auto flex max-w-full items-center gap-1.5 rounded-full py-1 pl-2 pr-2.5 text-[12.5px] font-black">
                 <i data-lucide="${siege.can_defend && !siege.mine ? 'shield-check' : 'swords'}" class="h-4 w-4 shrink-0"></i><span class="min-w-0 wrap-anywhere">${esc(siege.mine ? 'Vrátit se do bitvy' : siege.can_defend ? `Bránit: ${item.n}` : `Bitva o ${accusativeOf(item)}`)}</span>
                 ${until !== null ? `<span class="shrink-0 tabular-nums opacity-80" data-cq-until="${until}">${clockText(until - now)}</span>` : ''}</button>`;
         }).join('');
@@ -3600,7 +3800,7 @@
                 ${people}</div>`;
         }
         return `<div class="cq-round-card cq-round-in relative flex w-full max-w-[20rem] flex-col gap-2 rounded-2xl p-3" role="dialog" aria-label="Kolo dohráno">
-            <button type="button" data-cq="round-close" class="absolute right-0.5 top-0.5 flex h-11 w-11 items-center justify-center rounded-xl text-amber-900/70 dark:text-gold-200/70" aria-label="Zavřít"><i data-lucide="x" class="h-5 w-5"></i></button>
+            <button type="button" data-cq="round-close" class="absolute right-1 top-1 flex h-9 w-9 items-center justify-center rounded-xl text-amber-900/70 dark:text-gold-200/70" aria-label="Zavřít"><i data-lucide="x" class="h-5 w-5"></i></button>
             <div class="flex flex-col items-center gap-0.5 px-8 text-center"><span class="cq-ledger-title text-[17px]">Kolo ${round.period + 1} dohráno</span>
                 <span class="text-[12.5px] font-semibold leading-snug text-amber-950/75 dark:text-gold-100/75">Všichni odehráli své tahy. Až budou fajfky u všech, další kolo začne za ${ROUND_COUNTDOWN} s.</span></div>
             ${people}
@@ -3615,7 +3815,7 @@
     const roundChipHtml = (view, round) => {
         if (!round || !round.done || round.next_at || round.last) return '';
         const ready = new Set(round.ready || []);
-        return `<button type="button" data-cq="round-open" class="cq-siege-chip cq-round-chip pointer-events-auto flex min-h-[2.75rem] max-w-full items-center gap-1.5 rounded-full py-1 pl-2 pr-2.5 text-[12.5px] font-black"><i data-lucide="repeat" class="h-4 w-4 shrink-0"></i><span class="min-w-0 wrap-anywhere">Další kolo?</span><span class="shrink-0 tabular-nums opacity-80">${view.players.filter(player => ready.has(player.id)).length}/${view.players.length}</span></button>`;
+        return `<button type="button" data-cq="round-open" class="cq-siege-chip cq-round-chip pointer-events-auto flex max-w-full items-center gap-1.5 rounded-full py-1 pl-2 pr-2.5 text-[12.5px] font-black"><i data-lucide="repeat" class="h-4 w-4 shrink-0"></i><span class="min-w-0 wrap-anywhere">Další kolo?</span><span class="shrink-0 tabular-nums opacity-80">${view.players.filter(player => ready.has(player.id)).length}/${view.players.length}</span></button>`;
     };
     // Otázka Mudrlanta na pergamenu: záhlaví s tahem a hvězdami, otázka, rámeček s popisem, fakty nebo obrázkem a štítkem druhu, pod ním
     // čtyři možnosti ve dvou sloupcích; po odpovědi správná možnost. Popis a fakta: list je vysoký podle obsahu (krátký popis = list
@@ -3700,7 +3900,7 @@
         return `<div class="flex flex-col gap-2 short:gap-1.5" data-cq-result>
             <div class="cq-podium flex items-end gap-1.5 px-1 pt-1">${podium}</div>
             ${prize}
-            <section class="cq-ledger rounded-2xl px-2 pb-1.5 pt-1" aria-label="Konečné pořadí">${deska.playersStripHtml(view)}</section>
+            <section class="cq-ledger rounded-2xl px-2 pb-1.5 pt-1" aria-label="Konečné pořadí">${playersStripHtml(view)}</section>
             <p class="px-1 short:hidden text-[11.5px] font-semibold leading-snug text-slate-500 dark:text-slate-400">Body: 1 za každé území (s dolem 2) a ${REGION_POINTS} za celý region. Při shodě vyhrává, kdo svých bodů dosáhl dřív, pak víc vyhraných bitev.</p>
             <button type="button" data-cq="replay" class="${GOLD_BUTTON} w-full py-2.5 text-[15px]"><i data-lucide="repeat" class="h-5 w-5"></i> Přehrát celé tažení</button></div>`;
     };
@@ -3752,17 +3952,11 @@
         const index = HELP_TABS.findIndex(([id]) => id === current);
         const next = HELP_TABS[index + 1];
         return `<div data-cq-help="${current}" class="flex flex-col gap-2.5">
-            <div role="tablist" class="grid grid-cols-5 gap-0.5 rounded-2xl bg-slate-200/70 p-1 dark:bg-slate-800">${HELP_TABS.map(([id, label]) => `<button type="button" role="tab" aria-selected="${id === current}" data-cq-help-tab="${id}" class="flex min-h-[2.75rem] min-w-0 items-center justify-center rounded-xl px-0 text-[11px] font-black tracking-tight ${id === current ? 'btn-3d bg-brand-700 text-white' : 'text-slate-600 dark:text-slate-300'}">${label}</button>`).join('')}</div>
+            <div role="tablist" class="grid grid-cols-5 gap-0.5 rounded-2xl bg-slate-200/70 p-1 dark:bg-slate-800">${HELP_TABS.map(([id, label]) => `<button type="button" role="tab" aria-selected="${id === current}" data-cq-help-tab="${id}" class="flex min-h-[2.5rem] min-w-0 items-center justify-center rounded-xl px-0 text-[11px] font-black tracking-tight ${id === current ? 'btn-3d bg-brand-700 text-white' : 'text-slate-600 dark:text-slate-300'}">${label}</button>`).join('')}</div>
             <div class="flex flex-col gap-2 text-[13px] leading-snug text-slate-700 dark:text-slate-200">${HELP_PAGES[current].map(text => `<p>${text}</p>`).join('')}</div>
             ${next ? `<button type="button" data-cq-help-tab="${next[0]}" class="${LIGHT_BUTTON} w-full">Dál: ${next[1]} <i data-lucide="chevron-right" class="h-4 w-4"></i></button>` : ''}
         </div>`;
     };
-
-    // Rozcestník, detail hry před začátkem a okno Pomůcky (conquest-menu.js), obrazovka hry s pořadím a kronikou (conquest-deska.js)
-    const menu = Menu.create({ esc, art, chip, CARD, LABEL, BRAND_BUTTON, GOLD_BUTTON, LIGHT_BUTTON, DANGER_BUTTON, ART, Odmena, ITEMS, PRESET_NAMES, thumbSvg, pennantSvg, botFaceHtml, botBadgeHtml, avatarFn, itemSealHtml, itemIdsFor, stockText, stockLabel,
-        mapTitle, timeLeft, parseTime, minutesLabel, gameMinutes, actionsLabel, pointsWord, movesLeft, gameOut, botXpShare, devBarHtml, inviteFacts, nameLine });
-    const deska = Deska.create({ esc, mapSvg, mapTitle, roundsInfo, roundsText, periodLine, timeLeft, parseTime, servedNow, siegeChipsHtml, devBarHtml, budgetTitle, budgetInnerHtml, botFaceHtml, botBadgeHtml, pennantSvg,
-        pointsWord, territoriesWord, regionsWord, feedItems, agoLabel, outOfGame });
 
     return {
         ART, MAPS, MAP_BY_ID, DURATIONS, PERIODS, PERIOD_MINUTES, LENGTHS, TEMPOS, tempoOf, defaultMinutes, minutesLabel, gameMinutes, roundLabel, MIN_PLAYERS, MAX_PLAYERS, MAX_ACTIONS, MAX_GAMES, MAX_OWN_LOBBIES, REGION_POINTS, LEVELS, REWARD_XP, BOT_LEVELS, BOT_BY_ID, BOT_ART, botXpShare, botBadgeHtml, botCounts, botLevelsOf, botsSummary, botsDialogHtml,
@@ -3771,19 +3965,19 @@
         // Stavby a ozdoby (blok 41)
         BUILD_OPTIONS, BUILDING_KINDS, BUILDING_NAMES, MINE_POINTS, DEFEND_TEXT, setIcon, territoryIcon, ruinsOf, monumentOf, buildHtml,
         buildingUrl, buildingTileKey, buildingFactors, lookItem, lookOwned, emblemAllowed, patternAllowed, lookProgress, lookHowText, lookNews, lookNewsArt, fillSwatchSvg, patternTintRows, tileKey, COLORED_PATTERNS, inkOf, isLight, emblemInk, luminance, maxLevel, rewardFor,
-        durationLabel, periodLabel, actionsLabel, timeLeft, movesWord, pointsWord, playersWord, territoriesWord, regionsWord, nextPeriodAt, agoLabel, periodLine, roundsInfo, roundsText,
+        durationLabel, periodLabel, actionsLabel, timeLeft, movesWord, pointsWord, playersWord, territoriesWord, regionsWord, nextPeriodAt, agoLabel, periodLine, roundsInfo, roundsText, roundsHtml,
         budgetTitle, budgetInnerHtml, periodStartText, PENALTY_TEXT,
         indexMap, parseRings, pointInRings, spansAt, labelSpot, labelMax, labelAt, labelFit, project, territoryAt, isAdjacent, viewOf, rank, sourcesFor, actionsFor,
         // Pomůcky (blok 30)
-        ITEMS, ITEM_IDS, itemIdsFor, fiftyAllowed, fiftyPick, stockText, stockLabel, grantNews, itemSealHtml, extraConfirmHtml, extraReady, extraOfferHtml,
+        ITEMS, ITEM_IDS, itemIdsFor, fiftyAllowed, fiftyPick, stockText, stockLabel, grantNews, itemSealHtml, itemsStripHtml, itemsDialogHtml, extraConfirmHtml, extraReady, extraOfferHtml,
         extraChipHtml, fiftyButtonHtml, halfBadge,
         // Ankh vzkříšení (blok 39)
         reviveOn, outOfGame, shieldLeft, shieldSeconds, reviveWhy, reviveTargets, reviveOfferHtml, reviveBarHtml, reviveLayerHtml, reviveChipHtml, reviveRowHtml, gameOut, movesLeft,
         buildQuestion, prepareQuestion, completeQuestion, isFullQuestion, moveTitle, accusativeOf, ROUND_TIMEOUT, formPlan, FORM_IDS, GROUPS, RELATIONAL_CAP, MUDRLANT_IDS, nearDuplicate,
-        answerKey, familyPlan, kindsFor, placesOf, poolsOf, warmPools, formsOf, FAMILY_IDS, FAMILY_DOMAIN, DOMAINS, FAMILY_CAP, flagUrl, flagFallback, THUMB, feedItems, replaySteps, capturedWord, hatchPattern, levelIcon, iconMarkup,
-        robotOf, defeatedRobots, pennantSvg, pennantGroup, emblemSvg, sealSvg, mapSvg, thumbSvg, marksFor, clockText, localTime, roundHtml, roundChipHtml, ROUND_COUNTDOWN, fastPeriod, battleWaitHtml, battleResultHtml, joinedHtml, fightersHtml, siegeChipsHtml, RISK_TEXT, homeCardHtml, homeTile, botFaceHtml, createHtml, lookHtml,
-        ...menu, ...deska, unitsFor: Menu.unitsFor, pagesOf: Menu.pagesOf, shortNames: Deska.shortNames, sheetHtml, devBarHtml, questionHtml, feedHtml, resultHtml, helpHtml, HELP_TABS, mapTitle,
+        answerKey, familyPlan, kindsFor, placesOf, poolsOf, formsOf, FAMILY_IDS, FAMILY_DOMAIN, DOMAINS, FAMILY_CAP, flagUrl, flagFallback, THUMB, feedItems, replaySteps, capturedWord, hatchPattern, levelIcon, iconMarkup,
+        robotOf, defeatedRobots, pennantSvg, pennantGroup, emblemSvg, sealSvg, mapSvg, thumbSvg, marksFor, clockText, localTime, roundHtml, roundChipHtml, ROUND_COUNTDOWN, fastPeriod, battleWaitHtml, battleResultHtml, joinedHtml, fightersHtml, siegeChipsHtml, RISK_TEXT, homeCardHtml, homeTile, hubHtml, mineHtml, FINISHED_PAGE, botFaceHtml, lobbyHtml, createHtml, lookHtml, lobbyDetailHtml,
+        gameScreenHtml, playersStripHtml, recentHtml, sheetHtml, devBarHtml, questionHtml, feedHtml, resultHtml, helpHtml, HELP_TABS, mapTitle, paramChips,
         // Pozvánky přátel (blok 24)
-        friendsPickerHtml, inviteLine, invitePromptHtml
+        friendsPickerHtml, inviteCardHtml, inviteLine, invitePromptHtml
     };
 });

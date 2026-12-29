@@ -109,8 +109,7 @@
         if (!teach) return true;
         const v = vychovaOf(c, id);
         const [count, now, want] = teach.t ? [v.body, v.t, teach.t] : [v.skill, v.s, teach.s];
-        // Vyrovnaný tvor si přeje jídlo, kterého měl míň dnů (nebo stejně), ať ho přání z rovnováhy nevychýlí
-        return !Object.values(count).some(n => n > 0) || now === want || (now === 'V' && count[want] <= Math.min(count.a, count.h));
+        return !Object.values(count).some(n => n > 0) || now === want;
     };
     // Barevné kuličky řídí barvu tvora, ty si nepřeje nikdy
     const itemsFor = (state, id, need) => {

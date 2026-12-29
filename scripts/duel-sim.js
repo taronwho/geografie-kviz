@@ -172,7 +172,7 @@ const runLevels = (n, label) => LEVEL_ROWS.map(([name, { a = [0], b = [0], heroH
 const hinted = (card, next) => ({ ...adult()(card, next), vy: K.bodyHint(card.id) || one(BODIES, next) });
 const RAISE_ROWS = [
     ['náhodná výchova proti dřívějším ★★★', adult(), old(3)],
-    ...BODIES.map(vy => [`posílen${{ h2: 'á výdrž', a2: 'ý útok', o2: 'ý útok i výdrž' }[vy]} u všech proti náhodné výchově`, adult(vy), adult()]),
+    ...BODIES.map(vy => [`posílen${vy === 'h' ? 'á výdrž' : 'ý útok'} u všech proti náhodné výchově`, adult(vy), adult()]),
     ['posílení podle rady druhu proti náhodné výchově', hinted, adult()],
     ...SKILLS.map(sk => [`${{ r: 'Rychlost', l: 'Lov', s: 'Uspávání', p: 'Pomoc', b: 'Ochrana', c: 'Léčení' }[sk]} u všech proti náhodné výchově`, adult('', sk), adult()]),
     ['náhodná výchova proti půjčeným kartám', adult(), null],

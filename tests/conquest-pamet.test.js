@@ -21,7 +21,7 @@ test('otázka zavřená tlačítkem Zpět na místě čeká, i po novém otevře
     const phone = device();
     const first = phone.open();
     first.pin('g-1', AT, question('Bratislava'));
-    assert.deepEqual(first.asked('g-1', AT), { answers: [], recent: [], forms: [], domains: [], kinds: [], count: 0 }, 'nezodpovězená se nepočítá a semínko se nemění');
+    assert.deepEqual(first.asked('g-1', AT), { answers: [], forms: [], count: 0 }, 'nezodpovězená se nepočítá a semínko se nemění');
     const again = phone.open();
     assert.equal(again.pinned('g-1', AT).question.choices[0].label, 'Bratislava');
     assert.equal(again.pinned('g-1', HOME), null, 'jinde nečeká nic');
@@ -45,7 +45,7 @@ test('50/50 u zavřené otázky zůstane použitá; území s jinou hradbou nebo
 
 test('úložiště: starý zápis bez čekajících otázek, poškozená data, plné úložiště a soukromé okno; čekající otázky jen v posledních hrách', () => {
     const old = device({ [Pamet.KEY]: JSON.stringify({ 'g-1': { a: ['praha'], f: ['text'], t: 1 }, 'g-2': 'x', 'g-3': { a: 5, p: [1] } }) }).open();
-    assert.deepEqual(old.asked('g-1'), { answers: ['praha'], recent: [], forms: ['text'], domains: [], kinds: [], count: 1 });
+    assert.deepEqual(old.asked('g-1'), { answers: ['praha'], forms: ['text'], count: 1 });
     assert.deepEqual([old.asked('g-2').count, old.asked('g-3').count, old.pinned('g-3', AT)], [0, 0, null]);
     assert.equal(device({ [Pamet.KEY]: '{rozbité' }).open().asked('g-1').count, 0);
     const none = Pamet.create({ storage: () => null, answerKey: C.answerKey });

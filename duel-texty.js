@@ -6,7 +6,7 @@
 // - Pojem na kartě nikdy nestojí sám. Pojmenované jsou jen Hlídka a Skrytý (odkazují na ně jiné karty), zbytek je věta.
 // - Bonus za správnou odpověď se skládá z čísel enginu (Duel.vedeniOf), takže počítá i s výchovou z Hnízda.
 // - Výchova (oddíl 136): bodyText(vy) = co dá jídlo (posílený útok nebo výdrž), skillText(sk, druh) = co dá naučená schopnost zrovna
-//   u tohohle druhu. Stejné věty používá profil v Hnízdě. Hráči se píše „útok“ a „výdrž“,
+//   u tohohle druhu, bodyAdvice(druh) = co se k druhu hodí víc. Stejné věty používá profil v Hnízdě. Hráči se píše „útok“ a „výdrž“,
 //   nikdy „tělo“.
 // Věty jsou ověřené proti enginu v tests/duel-texty.test.js.
 (function (root, factory) {
@@ -270,8 +270,7 @@
     const onBoard = (card) => Number.isFinite(card.a) && Number.isFinite(card.h);
 
     // --- Bonus za správnou odpověď ---
-    // brief = nejkratší znění do panelu, kde je víc bonusů najednou
-    const bonusParts = (v, foe, brief = false) => {
+    const bonusParts = (v, foe) => {
         const parts = [];
         const same = v.atk && v.atk === v.hp;
         if (same) parts.push(`útok i výdrž o ${v.atk} vyšší`);
@@ -280,28 +279,17 @@
         else if (v.hp) parts.push(`výdrž o ${v.hp} vyšší`);
         const more = [];
         if (v.draw) more.push(`${foe ? 'soupeř si vezme' : 'vezmeš si'} ${karty(v.draw)} z balíčku`);
-        if (v.heroHp) more.push(brief ? `hrdinovi ${vydrze(v.heroHp)}` : `${foe ? 'hrdina soupeře' : 'tvůj hrdina'} dostane ${vydrze(v.heroHp)}`);
+        if (v.heroHp) more.push(`${foe ? 'hrdina soupeře' : 'tvůj hrdina'} dostane ${vydrze(v.heroHp)}`);
         return { stats: parts[0] || '', more };
     };
     const vedOf = (card) => (K.SPECIES[card.id] ? Duel.vedeniOf(card) : null);
 
     // --- Výchova z Hnízda (oddíl 136) ---
-    // Posílení jídlem podle písmena na kartě (RULES.BODY a BODY_OLD): name = nadpis řádku, s = věta do profilu, d = věta do detailu karty,
-    // on a off = na poli, když odpověď byla správná a když nebyla (WHY = proč)
+    // Posílení jídlem: name = nadpis řádku, s = věta do profilu, d = věta do detailu karty, on a off = na poli, když odpověď byla správná
+    // a když nebyla (WHY = proč)
     const WHY = { on: '[tvoje odpověď byla správná|soupeř odpověděl správně]', off: '[tvoje odpověď byla špatná|soupeř odpověděl špatně]' };
     const WHEN = 'když {ho} [zahraješ|soupeř zahraje] v tahu se správnou odpovědí';
     const BODY = {
-        a2: { name: 'Posílený útok', art: 'stat-utok', s: 'Útok o 2 vyšší.', d: 'Útok o 2 vyšší.', on: 'Útok o 2 vyšší.', off: 'Útok o 2 vyšší.' },
-        h2: {
-            name: 'Posílená výdrž', art: 'stat-vydrz', s: 'Výdrž o 2 vyšší, a když {ho} zahraješ po správné odpovědi, o 4.', d: `Výdrž o 2 vyšší, a ${WHEN}, o 4.`,
-            on: `Výdrž o 4 vyšší, protože ${WHY.on}.`, off: `Výdrž o 2 vyšší. O další 2 ne, protože ${WHY.off}.`
-        },
-        o2: {
-            name: 'Posílený útok i výdrž', art: 'stat-utok', s: 'Útok i výdrž o 1 vyšší, a když {ho} zahraješ po správné odpovědi, tvůj hrdina dostane 1 výdrž.',
-            d: 'Útok i výdrž o 1 vyšší, a když {ho} [zahraješ|soupeř zahraje] po správné odpovědi, [tvůj hrdina|jeho hrdina] dostane 1 výdrž.',
-            on: `Útok i výdrž o 1 vyšší. [Tvůj hrdina|Hrdina soupeře] dostal 1 výdrž, protože ${WHY.on}.`, off: `Útok i výdrž o 1 vyšší. [Tvůj hrdina|Hrdina soupeře] výdrž nedostal, protože ${WHY.off}.`
-        },
-        // Hra rozehraná před 29. 12. 2026
         a: { name: 'Posílený útok', art: 'stat-utok', s: 'Útok o 1 vyšší.', d: 'Útok o 1 vyšší.', on: 'Útok o 1 vyšší.', off: 'Útok o 1 vyšší.' },
         h: {
             name: 'Posílená výdrž', art: 'stat-vydrz', s: 'Výdrž o 1 vyšší, a když {ho} zahraješ po správné odpovědi, o 2.', d: `Výdrž o 1 vyšší, a ${WHEN}, o 2.`,
@@ -328,11 +316,11 @@
     // Rychlost u druhů, které hned útočí jinak než ostatní: výpad smí jen na tvory a šnek na hrdinu neútočí nikdy
     const rushOf = (id) => { const kw = (K.SPECIES[id] || { kw: [] }).kw; return kw.includes('noface') ? { ...SKILL.r, more: 'Na hrdinu ani teď.' } : kw.includes('vypad') ? { ...SKILL.r, does: 'smí hned zaútočit i na hrdinu', x: 'smí hned zaútočit i na hrdinu' } : SKILL.r; };
     const skillFor = (sk, id) => (!SKILL[sk] ? null : Duel.swapOf({ id, own: true, sk }) ? { ...SKILL[sk], ...SWAP[sk], swap: true } : sk === 'r' ? rushOf(id) : SKILL[sk]);
-    // Pro návod a Hnízdo: t = písmeno výchovy z Hnízda (a, h, V), vždy podle dnešních pravidel. Bez druhu je místo zájmena slovo tvor
-    const nestBody = (t) => BODY[K.RULES.BODY_FROM_NEST[t]];
-    const bodyName = (t) => (nestBody(t) ? nestBody(t).name : '');
-    const bodyText = (t, id = '', sex = '') => { const x = nestBody(t); return x ? id ? say(x.s, id, false, sex) : x.s.replace('{ho}', 'tvora') : ''; };
+    const bodyName = (vy) => (BODY[vy] ? BODY[vy].name : '');
+    // Bez druhu (návod) je místo zájmena slovo tvor
+    const bodyText = (vy, id = '', sex = '') => (BODY[vy] ? id ? say(BODY[vy].s, id, false, sex) : BODY[vy].s.replace('{ho}', 'tvora') : '');
     const skillText = (sk, id, sex = '') => { const x = skillFor(sk, id); return x ? say(`Když {ho} zahraješ po správné odpovědi, ${x.does}.${x.more ? ` ${x.more}` : ''}`, id, false, sex) : ''; };
+    const bodyAdvice = (id) => K.bodyHint(id);
     // Popisek ve chvíli, kdy schopnost zapůsobí: { name, text }. alone = náhrada (INSTEAD), healed = kolik výdrže Léčení opravdu vrátilo
     const skillDone = (sk, id, foe, alone = false, healed = 0) => { const x = skillFor(sk, id); return x ? { name: x.name, text: say(alone ? INSTEAD[sk] : healed ? `vrátí [tvému hrdinovi|hrdinovi soupeře] ${vydrze(healed)}` : x.does, id, foe) } : null; };
     // Řádky do detailu karty. Na poli (vd z enginu: 1 = zahraný po správné odpovědi, 0 = po špatné) řeknou, jak to dopadlo
@@ -357,7 +345,7 @@
     const bonusShort = (card, foe, brief = false) => {
         const d = CARDS[card.id];
         if (d) return d.bonus ? say(`Bonus za správnou odpověď: ${d.bonus.s}`, card.id, foe) : '';
-        const { stats, more } = bonusParts(vedOf(card) || {}, foe, brief);
+        const { stats, more } = bonusParts(vedOf(card) || {}, foe);
         const all = [stats, ...more, skillShort(card, foe, brief)].filter(Boolean);
         return all.length ? `Bonus za správnou odpověď: ${all.length > 2 ? `${all.slice(0, -1).join(', ')} a ${all[all.length - 1]}` : all.join(' a ')}.` : '';
     };
@@ -538,5 +526,5 @@
         });
     };
 
-    return { glue, glueHtml, TRAITS, EFFECTS, CARDS, EGGS, hatchTime, KINDS, GROUP, genderOf, say, groupLabel, preyOf, huntersOf, vydrze, karty, rady, heroRows, listOf, partsOf, vedOf, short, openLine, lossLine, blocks, bodyName, bodyText, skillText, skillDone, shieldLine, starBonus, starLine };
+    return { glue, glueHtml, TRAITS, EFFECTS, CARDS, EGGS, hatchTime, KINDS, GROUP, genderOf, say, groupLabel, preyOf, huntersOf, vydrze, karty, rady, heroRows, listOf, partsOf, vedOf, short, openLine, lossLine, blocks, bodyName, bodyText, skillText, skillDone, shieldLine, bodyAdvice, starBonus, starLine };
 });

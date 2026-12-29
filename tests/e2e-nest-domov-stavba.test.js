@@ -200,8 +200,7 @@ test('Hnízdo: rychlá stavba domova', { skip: !chromium && 'Playwright není na
             await tab.click('[data-action="nest-open"]');
             // Staví-li se i hnízdo na stromě, je cedulka domova u mláděte v Tajemném hnízdě
             await tab.waitForSelector('[data-nest-screen]');
-            // (hnízdo ve větvích: mládě je v dubu, cedulka je u něj)
-            if (step === 1 && home !== Nest.CROWN) { await tab.click('[data-action="nest-switch"][data-to="tajne1"]'); await tab.waitForSelector('[data-nest-screen="tajne1"]'); }
+            if (step === 1) { await tab.click('[data-action="nest-switch"][data-to="tajne1"]'); await tab.waitForSelector('[data-nest-screen="tajne1"]'); }
             await tab.click('[data-action="nest-build-home"]');
             await tab.waitForSelector(`#dialog-overlay [data-build-home="${home}"][data-build-stage="${step}"]`);
             await fitOk(tab, `${home} ${step}`);
@@ -209,101 +208,5 @@ test('Hnízdo: rychlá stavba domova', { skip: !chromium && 'Playwright není na
         }
         assert.deepEqual(problems, []);
         await context.close();
-    });
-
-    // Hnízdo ve větvích (docs/sovicka/171-hnizdo-ve-vetvich.md): vejce v dubu, stavba, přestěhování vejce, další vejce rovnou do hnízda
-    const crownEgg = (steps, { more = {}, v = 1, sp = 'kos', tree = true, w = 'nest', extra = [], day } = {}) => {
-        const s = copy(building('sykora', 'jezirko', 0, {}, tree));
-        s.c = {};
-        const add = (id, at, place, look, over = {}) => { s.c[id] = { eg: { s: 'ovalne-hladke', c: 'kremova' }, sp: look, got: PREV, hatched: '', st: place === 'sklad' ? PREV : '', grown: [], gn: 0, boost: [], done: {}, sick: {}, cured: {}, name: '', nameAt: 0, pet: '', at, w: place, re: { s: look, t: Nest.SPECIES[look].tier, n: 0, k: 0, p: 0, v }, ke: { e: { d: PREV, s: 'slamene', t: 'obycejna', v: 1 } }, ...over }; };
-        add('v1', 50, w, sp, day || {});
-        extra.forEach(([look, place, over], i) => add(`x${i}`, 60 + i, place, look, over));
-        s.bd = { ...(s.bd || {}) };
-        const paid = { ...more };
-        for (let n = 1; n <= steps; n++) { s.bd[`koruna|${n}`] = PREV; for (const [m, k] of Object.entries(Nest.STAVBY.koruna.kroky[n - 1].need)) paid[m] = (paid[m] || 0) + k; }
-        s.g['test|vetve'] = { d: PREV, i: paid };
-        return seen(v ? Nest.parse(s) : s);
-    };
-    const unseen = (state) => { const s = copy(state); for (const c of Object.values(s.c)) if (c.re) c.re.v = 0; return Nest.parse(s); };
-    for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 360, height: 640 }, 'dark'], [{ width: 390, height: 780 }, 'light'], [{ width: 390, height: 780 }, 'dark']]) {
-        const label = `${viewport.width}×${viewport.height} ${colorScheme}`;
-        const file = `${viewport.width}-${colorScheme}`;
-        await t.test(`${label}: hnízdo ve větvích, okno převzetí nabídne stavbu a nic neprozradí`, async () => {
-            const { context, tab, problems } = await open({ state: unseen(crownEgg(0, { tree: false, extra: [['kos', 'sklad']] })), viewport, colorScheme });
-            await tab.waitForSelector('#dialog-overlay [data-real-take] [data-real-build]', { timeout: 10000 });
-            const text = await tab.textContent('#dialog-overlay [data-real-build]');
-            assert.match(text, /Patří do hnízda ve větvích/);
-            assert.match(text, /Zatím je mu dobře v dubu\./);
-            assert.doesNotMatch(await tab.textContent('#dialog-overlay'), /\bkos/i, 'druh se nejmenuje');
-            await fitOk(tab, `${label} převzetí`);
-            await shot(tab, `vetve-prevzeti-${file}`);
-            await tab.click('#dialog-overlay [data-real-build]');
-            await tab.waitForSelector('#dialog-overlay [data-build-home="koruna"][data-build-stage="0"]');
-            assert.match(await tab.textContent('#dialog-overlay'), /Stavba hnízda/);
-            const who = await tab.textContent('#dialog-overlay [data-home-who]');
-            assert.match(who, /Tohle vejce sem patří\. Až bude hotovo, samo se sem přestěhuje a péče mu zůstane\./);
-            assert.doesNotMatch(who, /\bkos/i);
-            assert.match(await tab.textContent('#dialog-overlay [data-build-go]'), /Ještě chybí: 4× vrbové proutky/);
-            await fitOk(tab, `${label} okno stavby`);
-            await shot(tab, `vetve-okno0-${file}`);
-            assert.equal(Nest.parse(await stored(tab)).c.v1.re.v, 1, 'vzhled je uložený');
-            assert.deepEqual(problems, []);
-            await context.close();
-        });
-        await t.test(`${label}: hnízdo ve větvích, poslední krok přestěhuje vejce a další vejce jde rovnou tam`, async () => {
-            const { context, tab, problems } = await open({ state: crownEgg(2, { more: { 'sucha-trava': 4 } }), viewport, colorScheme });
-            await tab.click('[data-nest-screen="nest"] [data-action="nest-build-home"][data-home="koruna"]');
-            await tab.waitForSelector('#dialog-overlay [data-build-home="koruna"][data-build-stage="2"]');
-            await fitOk(tab, `${label} okno krok 3`);
-            await shot(tab, `vetve-okno2-${file}`);
-            await tab.click('#dialog-overlay [data-build-go]');
-            await tab.waitForSelector('#dialog-overlay [data-home-celebrate="koruna"]', { timeout: 10000 });
-            assert.match(await tab.textContent('#dialog-overlay [data-home-celebrate]'), /Vejce teď leží v hnízdě ve větvích\. Péče mu zůstala\./);
-            await fitOk(tab, `${label} oslava`);
-            await shot(tab, `vetve-oslava-${file}`);
-            assert.equal(Nest.parse(await stored(tab)).c.v1.w, 'koruna');
-            await tab.click('#dialog-overlay [data-build-visit]');
-            await tab.waitForSelector('[data-nest-screen="koruna"] [data-nest-creature="egg"]');
-            await fitOk(tab, `${label} vejce v hnízdě`);
-            await tab.waitForTimeout(400);
-            await shot(tab, `vetve-vejce-${file}`);
-            assert.deepEqual(problems, []);
-            await context.close();
-        });
-        await t.test(`${label}: prázdné hnízdo ve větvích nabídne vejce ze skladu`, async () => {
-            const { context, tab, problems } = await open({ state: crownEgg(3, { sp: 'sykora', extra: [['kos', 'sklad'], ['sykora', 'sklad']] }), viewport, colorScheme });
-            await tab.click('[data-action="nest-switch"][data-to="koruna"]');
-            await tab.waitForSelector('[data-nest-screen="koruna"][data-nest-empty]');
-            assert.match(await tab.textContent('[data-nest-screen="koruna"]'), /Ve skladu čeká 1 vejce, které sem patří\./);
-            await fitOk(tab, `${label} prázdné hnízdo`);
-            await shot(tab, `vetve-prazdne-${file}`);
-            await tab.click('[data-nest-screen="koruna"] [data-action="nest-pick-egg"]');
-            await tab.waitForSelector('#dialog-overlay');
-            assert.match(await tab.textContent('#dialog-overlay'), /Vložit do hnízda ve větvích/);
-            await fitOk(tab, `${label} výběr vejce`);
-            await shot(tab, `vetve-vyber-${file}`);
-            assert.deepEqual(problems, []);
-            await context.close();
-        });
-    }
-    // Vejce i pták stojí uprostřed hnízda (přání uživatele) ve dne, za soumraku i v noci
-    for (const [hour, tod] of [['11', 'den'], ['18', 'soumrak'], ['22', 'noc']]) await t.test(`hnízdo ve větvích: usazení uprostřed, ${tod}`, async () => {
-        for (const [what, over] of [['vejce', null], ['mlade', { hatched: Nest.addDays(DAY, -3), name: 'Kapka', grown: [], got: Nest.addDays(DAY, -11) }]]) {
-            const { context, tab, problems } = await open({ state: crownEgg(3, { w: 'koruna', day: over }), viewport: { width: 390, height: 780 } });
-            await tab.clock.setSystemTime(new Date(`${DAY}T${String(Number(hour) - 1).padStart(2, '0')}:00:00Z`));
-            await tab.reload();
-            await nav.waitForHome(tab);
-            await tab.click('[data-action="nest-open"]');
-            await tab.waitForSelector('[data-nest-screen="koruna"] [data-nest-creature], [data-action="nest-switch"][data-to="koruna"]');
-            if (!await tab.$('[data-nest-screen="koruna"]')) await tab.click('[data-action="nest-switch"][data-to="koruna"]');
-            await tab.waitForSelector('[data-nest-screen="koruna"] [data-nest-creature]');
-            await tab.waitForTimeout(process.env.REAL ? 900 : 100);
-            const off = await tab.evaluate(() => { const c = document.querySelector('[data-nest-screen="koruna"] [data-nest-creature]').getBoundingClientRect(); const s = document.querySelector('[data-nest-stage]').getBoundingClientRect(); return Math.abs((c.left + c.width / 2) - (s.left + s.width / 2)); });
-            assert.ok(off <= 2, `${tod} ${what}: ${off} bodů od středu`);
-            await fitOk(tab, `${tod} ${what}`);
-            await shot(tab, `vetve-scena-${tod}-${what}`);
-            assert.deepEqual(problems, []);
-            await context.close();
-        }
     });
 });

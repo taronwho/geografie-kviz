@@ -375,17 +375,15 @@ test('uložená hra se starým vejcem na poli: vejce si nechá výdrž, jde rozb
         assert.equal(broken.error, '', id);
         assert.equal(broken.state.p[1].board.length, 0, `${id}: rozbité`);
         // Líhnutí a dohrání
+        st = game.st;
         let hatched = false;
-        for (const bot of ['mudrlant', 'oriska', 'usacek', 'mudrlatko']) {
-            st = game.st;
-            for (let i = 0; i < 900 && st.phase !== 'over'; i++) {
-                const r = Duel.apply(st, Boti.botAction(Duel.view(st, st.cur), st.cur, bot));
-                assert.equal(r.error, '', id);
-                hatched = hatched || r.events.some(e => e.type === 'hatch');
-                st = r.state;
-            }
-            assert.equal(st.phase, 'over', `${id} ${bot}`);
+        for (let i = 0; i < 900 && st.phase !== 'over'; i++) {
+            const r = Duel.apply(st, Boti.botAction(Duel.view(st, st.cur), st.cur, 'mudrlant'));
+            assert.equal(r.error, '', id);
+            hatched = hatched || r.events.some(e => e.type === 'hatch');
+            st = r.state;
         }
+        assert.equal(st.phase, 'over', id);
         assert.ok(hatched, `${id}: aspoň jedno se vylíhlo`);
     }
 });

@@ -111,7 +111,7 @@
     // Symbol k větě v detailu: řádek z Texty.blocks má trait (vlastnost) nebo i (pořadí účinku), bloky bonus a silny jsou jen jednou
     const forRow = (card, row, block) => {
         if (block === 'silny') return '';
-        if (block === 'vychova') return row.sk ? one(SKILLS[row.sk], 'du-exp-art') : row.vy === 'o2' ? one('utok vydrz', 'du-exp-art') : '';
+        if (block === 'vychova') return row.sk ? one(SKILLS[row.sk], 'du-exp-art') : '';
         // Karta se dvěma účinky v jedné větě (Paprika, Lupa) má u ní oba symboly
         if (row.main && CARDS[card.id]) return CARDS[card.id].filter(x => x[0] !== '+').map(x => one(x, 'du-exp-art')).join('');
         const text = block === 'bonus' ? (CARDS[card.id] ? (CARDS[card.id].find(x => x[0] === '+') || '').slice(1) : bonusOf(card.id))

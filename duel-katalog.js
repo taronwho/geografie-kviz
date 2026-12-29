@@ -48,19 +48,14 @@
         FIRST_HP: 1,
         // Pojistka: po 30 tazích každého hráče vyhrává hrdina s vyšší výdrží, stejná výdrž je remíza
         TURN_CAP: 30,
-        // Výchova z Hnízda (oddíl 136): tělo dospívajícího a dospělého tvora (na kartě vy: 'h2' výdrž, 'a2' útok, 'o2' obojí) a naučená schopnost
+        // Výchova z Hnízda (oddíl 136): tělo dospívajícího a dospělého tvora (na kartě vy: 'h' výdrž, 'a' útok) a naučená schopnost
         // dospělého (na kartě sk: 'r' Rychlost, 'l' Lov, 's' Uspávání, 'p' Pomoc, 'b' Ochrana, 'c' Léčení; písmena podle nest-vychova.js).
         // a, h = vždy, vedeni a celé SKILLS jen při zahrání v tahu
         // se správnou odpovědí: rush = smí hned zaútočit, hit = zraní tvora soupeře s nejvyšším útokem, freeze = ten jeden tah neútočí,
         // team = výdrž ostatním tvým tvorům, shield = štít do začátku tvého dalšího tahu, v tahu soupeře jednou zachytí nejvýš tolik výdrží,
         // heal = výdrž zpět tvému hrdinovi, nejvýš do plného počtu, alone = výdrž jemu samotnému, když schopnost nemá co dělat (nikdo další
         // na poli, nikdo k uspání, plný hrdina). Mládě ve fázi 1 až 3, karta ze Sbírky a půjčená karta výchovu nemají
-        // Od 29. 12. 2026 dává jídlo dva body. Bonus po správné odpovědi drží všechny tři volby mezi 48 a 52 % výher (měření v 136.3)
-        BODY: { h2: { h: 2, vedeni: { hp: 2 } }, a2: { a: 2 }, o2: { a: 1, h: 1, vedeni: { heroHp: 1 } } },
-        // Dřívější jeden bod: hra rozehraná před 29. 12. 2026 má na kartách tahle písmena a dohraje se s nimi beze změny. Nová karta je nedostane
-        BODY_OLD: { h: { h: 1, vedeni: { hp: 1 } }, a: { a: 1 } },
-        // Písmeno výchovy z Hnízda (Nest.duelVychova) → písmeno na kartě
-        BODY_FROM_NEST: { h: 'h2', a: 'a2', V: 'o2' },
+        BODY: { h: { h: 1, vedeni: { hp: 1 } }, a: { a: 1 } },
         SKILLS: { r: { rush: true }, l: { hit: 1 }, s: { freeze: true, alone: 1 }, p: { team: 1, alone: 1 }, b: { shield: 3 }, c: { heal: 2, alone: 1 } },
         // Druh, který by z naučené schopnosti nic neměl, protože to umí sám (vlastnost kw), dostane po správné odpovědi místo ní tohle
         SKILL_SWAP: { r: { kw: 'rychly', vedeni: { atk: 1 } } },
@@ -96,9 +91,9 @@
         // Ekonomie aury (kalous, husa): true = +1 výdrž zůstane, i když tvor s aurou odejde (rozhodnuto 22. 12. 2026)
         AURA_STAYS: true,
         // Body síly pro skrytou úroveň (85.19, 1 bod je asi 3 % výhry, ověřeno enginem): vlastní dospívající či dospělý 1 bod,
-        // tělo +1,5, naučená schopnost +0,5 (dospělý má tedy 3 body, oddíl 136), hrdina 1 bod za každé 2 výdrže nad
+        // tělo +0,5, naučená schopnost +0,5 (dospělý tak má 2 body jako dřív se ★★★, oddíl 136), hrdina 1 bod za každé 2 výdrže nad
         // HERO_HP. stars platí jen pro karty bez výchovy
-        POINTS: { own: 1, body: 1.5, skill: 0.5, stars: { 1: 0, 2: 0.5, 3: 1 }, hero2: 1 },
+        POINTS: { own: 1, body: 0.5, skill: 0.5, stars: { 1: 0, 2: 0.5, 3: 1 }, hero2: 1 },
         // Výsledky do úrovně: (výhry − prohry z posledních 20 her proti lidem) / 10, nejvýš ±1 bod. Hry proti botům se nepočítají
         RESULTS: { games: 20, div: 10, max: 1 }
     };
@@ -268,15 +263,14 @@
     };
     const SPECIES_IDS = Object.keys(SPECIES);
 
-    // Které tělo se k druhu hodí víc (změřeno v oddílu 136): 'a2' útok slabému útočníkovi s velkou výdrží, 'h2' výdrž silnému nebo
-    // křehkému a každému, komu útok navíc málo pomůže (jed porazí i s malým) nebo kdo žije z toho, že zásah přežije. '' = vyjde nastejno.
-    // Jen pro balíček bota a pořadí tvorů v doporučeném balíčku. Hráči se žádná rada neukazuje (přání uživatele 29. 12. 2026)
+    // Které tělo z výchovy se k druhu hodí víc (změřeno v oddílu 136): 'a' útok slabému útočníkovi s velkou výdrží, 'h' výdrž silnému
+    // nebo křehkému a každému, komu útok navíc málo pomůže (jed porazí i s malým) nebo kdo žije z toho, že zásah přežije. '' = vyjde nastejno
     const bodyHint = (id) => {
         const d = SPECIES[id];
         if (!d) return '';
-        if (d.kw.includes('jed') || d.kw.includes('jedptaci') || d.ab.enrage || (d.ab.end || {}).healFull) return 'h2';
+        if (d.kw.includes('jed') || d.kw.includes('jedptaci') || d.ab.enrage || (d.ab.end || {}).healFull) return 'h';
         const more = d.h - 2 * d.a;
-        return more >= 0 ? 'a2' : more <= -2 ? 'h2' : '';
+        return more >= 0 ? 'a' : more <= -2 ? 'h' : '';
     };
 
     // --- Tvorové bez karty (přivolaní schopností nebo Lstí). Když se vrátí do ruky, jsou to karty za 1 lucernu ---

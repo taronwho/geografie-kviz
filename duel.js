@@ -50,20 +50,16 @@
     const EGG_POOL = Object.fromEntries(K.EGG_IDS.map(id => [id, K.eggPool(id)]));
     // --- Výchova z Hnízda (oddíl 136): tělo (vy) a naučená schopnost (sk) vlastního tvora. Karta, která nese aspoň jedno, hvězdičky
     // talentu nepoužívá. Karta bez výchovy platí postaru (OWN_HP a STARS), takže hra rozehraná před výchovou se dohraje beze změny ---
-    // Karta s jedním bodem z jídla (RULES.BODY_OLD) je ze hry rozehrané před 29. 12. 2026 a platí s ním dál
-    const BODIES = { ...R.BODY_OLD, ...R.BODY };
-    const BODY_IDS = Object.keys(BODIES);
+    const BODY_IDS = Object.keys(R.BODY);
     const SKILL_IDS = Object.keys(R.SKILLS);
     const raisable = (card) => Boolean(card && card.own && K.SPECIES[card.id]);
-    const bodyOf = (card) => (raisable(card) && BODY_IDS.includes(card.vy) ? BODIES[card.vy] : null);
+    const bodyOf = (card) => (raisable(card) && BODY_IDS.includes(card.vy) ? R.BODY[card.vy] : null);
     const skillOf = (card) => (raisable(card) && SKILL_IDS.includes(card.sk) ? R.SKILLS[card.sk] : null);
     // Náhrada za schopnost, kterou druh umí sám ({ kw, vedeni } z RULES.SKILL_SWAP), jinak null
     const swapOf = (card) => {
         const swap = skillOf(card) && R.SKILL_SWAP[card.sk];
         return swap && K.SPECIES[card.id].kw.includes(swap.kw) ? swap : null;
     };
-    // Síla z Hnízda podle dřívějších pravidel: hvězdičky, nebo jeden bod z jídla (odveta vezme dnešní, Hnizdo.renewDeck)
-    const isDated = (card) => !isRaised(card) || Boolean(bodyOf(card) && !R.BODY[card.vy]);
     const isRaised = (card) => Boolean(bodyOf(card) || skillOf(card));
     const starsOf = (card) => ([1, 2, 3].includes(card && card.st) && !isRaised(card) ? card.st : 1);
     // Útok, výdrž a cena karty tvora v balíčku: základ druhu a tělo vlastního dospívajícího či dospělého tvora (card.own). Půjčená karta,
@@ -969,7 +965,7 @@
     const rules = { def, kindOf, isCreatureId, isEgg, creatureStats, costOf, abOf, has, visible, atkOf, envAtk, lovOf, guardsOf, canAttack, attackTargets, heroAttackable, playTargets, playTargetKind, enemyTargets, maxAttacks, hasSecret, isOpen, onlyOpen, countsLoss, strongest };
 
     return {
-        VERSION, OKRUHY, OKRUH_TOPICS, rndKey, shuffleBy, clone, validateDeck, heroHpOf, adviceOf, creatureStats, vedeniOf, bodyOf, skillOf, swapOf, isRaised, isDated, newGame, apply, applyMut, legalActions,
+        VERSION, OKRUHY, OKRUH_TOPICS, rndKey, shuffleBy, clone, validateDeck, heroHpOf, adviceOf, creatureStats, vedeniOf, bodyOf, skillOf, swapOf, isRaised, newGame, apply, applyMut, legalActions,
         questionChoices, questionTopic, redrawTopics, view, eventsFor, resultFor, mulligan, chooseTopic, advice, answer, place, giveCard, rules
     };
 });

@@ -43,18 +43,11 @@ test('krmení a hraní se zapíšou jednou za den a péče řekne, co se tvor na
     assert.equal(c(free.state).vc[addDays(D0, 1)], '.0');
 });
 
-test('útok nebo výdrž od dvou třetin dnů, jinak obojí, u schopnosti rozhoduje, čeho bylo víc, při shodě to poslední', () => {
+test('rozhoduje, čeho bylo víc, při shodě to poslední, a nic se nebere za vynechaný den', () => {
     const v = (vc, over = {}) => Nest.vychovaOf(c(stateWith({ vc, ...over })), ID);
     assert.equal(v({ '2026-12-10': 'a.', '2026-12-11': 'a.', '2026-12-20': 'h.' }).t, 'a');
-    const days = (a, h) => Object.fromEntries(Array.from({ length: a + h }, (_, i) => [addDays('2026-11-01', i), i % 2 && i < 2 * h || i >= 2 * a ? 'h.' : 'a.']));
-    for (const [a, h, t] of [[1, 0, 'a'], [0, 1, 'h'], [1, 1, 'V'], [2, 1, 'a'], [1, 2, 'h'], [3, 2, 'V'], [2, 3, 'V'], [4, 2, 'a'], [2, 4, 'h'], [19, 10, 'V'], [20, 10, 'a'], [10, 20, 'h'], [10, 19, 'V']]) {
-        const x = v(days(a, h));
-        assert.deepEqual([x.body, x.t], [{ h, a }, t], `${a} : ${h}`);
-    }
-    // Barevné kuličky se do poměru nepočítají a na pořadí dnů nezáleží
-    assert.equal(v({ '2026-12-10': 'a.', '2026-12-11': '0.', '2026-12-12': '0.' }).t, 'a');
-    assert.equal(v({ '2026-12-10': 'a.', '2026-12-20': 'h.' }).t, 'V');
-    assert.equal(v({ '2026-12-10': 'h.', '2026-12-20': 'a.' }).t, 'V');
+    assert.equal(v({ '2026-12-10': 'a.', '2026-12-20': 'h.' }).t, 'h');
+    assert.equal(v({ '2026-12-10': 'h.', '2026-12-20': 'a.' }).t, 'a');
     assert.equal(v({ '2026-12-10': '.r', '2026-12-11': '.l', '2026-12-12': '.l' }).s, 'l');
     const none = v({});
     assert.equal(none.t, 'h');
@@ -76,33 +69,6 @@ test('tělo se ustálí při dospívání, schopnost v dospělosti, pak se zápi
     assert.deepEqual(c(adult.state).vy, { t: 'a', s: 's' });
     assert.equal(c(adult.state).vc, undefined);
     assert.equal(Nest.settle(adult.state, D0).events.filter(e => e.kind === 'vychova').length, 0);
-});
-
-test('vyrovnaný tvor: ustálí se jako obojí, jde do duelu a telefon se starší verzí o to tvora nepřipraví', () => {
-    const vc = { '2026-12-10': 'ar', '2026-12-11': 'hs' };
-    const teen = Nest.settle(stateWith({ gn: 49, vc, done: { hlad: D0, voda: D0, cistota: D0, nalada: D0, odpocinek: D0 } }), D0);
-    assert.deepEqual(c(teen.state).vy, { t: 'V' });
-    assert.deepEqual(teen.events.filter(e => e.kind === 'vychova'), [{ kind: 'vychova', id: ID, t: 'V' }]);
-    assert.deepEqual(Nest.duelVychova(c(teen.state), ID), { t: 'V', s: '' });
-    assert.deepEqual(Nest.vychovaNews(c(teen.state)), { t: 'V', s: '' });
-    assert.deepEqual(c(Nest.parse(JSON.parse(JSON.stringify(teen.state)))).vy, { t: 'V' }, 'přežije uložení');
-    // Kdo už útok nebo výdrž ustálené má, tomu zůstane totéž
-    for (const t of ['a', 'h']) assert.equal(c(Nest.settle(stateWith({ gn: 55, vy: { t }, vc }), D0).state).vy.t, t);
-    // Starší verze písmeno nezná: v uložení ho vynechá a tvor tam může čekat na volbu. Po sloučení obojí zůstane
-    const even = stateWith({ gn: 70, vy: { t: 'V', s: 'l', o: 'ts' } });
-    for (const older of [{ s: 'l' }, { t: 'a', s: 'l' }, { t: 'h', s: 'l' }, { t: 'h', s: 'r' }]) {
-        const old = stateWith({ gn: 70, vy: older });
-        for (const both of [Nest.merge(even, old, D0), Nest.merge(old, even, D0)]) assert.deepEqual(c(both).vy, { t: 'V', s: 'l', o: 'ts' }, JSON.stringify(older));
-    }
-    // Totéž po Bylince zapomnění, starší uložení po vynechání písmena má jen schopnost
-    const again = stateWith({ gn: 70, vy: { t: 'V', s: 'l', n: 1, o: 'ts' } });
-    for (const older of [{ s: 'l', n: 1, o: 's' }, { t: 'h', s: 'l', n: 1, o: 'ts' }]) {
-        const old = stateWith({ gn: 70, vy: older });
-        for (const both of [Nest.merge(again, old, D0), Nest.merge(old, again, D0)]) assert.deepEqual(c(both).vy, { t: 'V', s: 'l', n: 1, o: 'ts' });
-    }
-    // Obojí není jídlo: do zápisu dnů nepatří
-    assert.equal(c(stateWith({ vc: { '2026-12-10': 'V.' } })).vc, undefined);
-    assert.equal(Nest.chooseVychova(stateWith({ gn: 70 }), ID, { t: 'V', s: 'r' }).state.c[ID].vy.t, 'V');
 });
 
 test('kdo dostával jen barevné kuličky a hrál si bez hraček, má výdrž a schopnost podle povahy, volba se nenabízí', () => {

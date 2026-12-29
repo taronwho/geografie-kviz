@@ -138,4 +138,3 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [129. Hnízdo – Severská tundra, Novozélandský les a šest ikon materiálu: Muse Image 2, devět obrázků (549 kreditů), prompty a usazení ve scéně](obrazky/129-tundra-zeland-material.md)
 - [130. Hnízdo – Tajemná tůňka, scéna pro vodní vejce: Muse Image 2, tři obrázky (183 kreditů), prompty a průsvitná hladina](obrazky/130-tajemna-tunka.md)
 - [131. Hnízdo – 54 ikon zážitků v záložce Užít si: Muse Image 2, šest archů (366 kreditů), prompty](obrazky/131-ikony-zazitku.md)
-- [133. Hnízdo – Hnízdo ve větvích a ikony vrbových proutků a zážitku: Muse Image 2, čtyři obrázky (244 kreditů), prompty a usazení](obrazky/133-hnizdo-ve-vetvich.md)

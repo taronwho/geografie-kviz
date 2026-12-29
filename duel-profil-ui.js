@@ -30,8 +30,10 @@
     const ofCollection = (state, key, today) => { const e = state && state.sb ? state.sb[key] : null; return e && K.SPECIES[e.sp] ? withData(state, { id: e.sp, own: false, st: 1, src: 'sbirka', ref: key }, today) : null; };
 
     // --- Odkud je síla: druh a k němu výchova (oddíl 135), tělo dospívajícího a dospělého a schopnost dospělého tvora ---
-    // Věty o výchově jsou z duel-texty.js. Co je lepší, se hráči neradí (přání uživatele 29. 12. 2026). masc = rod tvora (Nest.isMasc), bez něj rod druhu
-    const vychovaTexts = (sp, masc = null) => VychovaUi.textsOf(Texty, sp, masc);
+    // Věty o výchově jsou z duel-texty.js. Rada, které tělo se k druhu hodí: útok tomu, kdo ho má slabý, výdrž drahým (měřeno, 135.2)
+    const adviceOf = (sp) => { if (Texty.bodyAdvice) return Texty.bodyAdvice(sp); const d = K.SPECIES[sp]; return !d ? '' : d.a <= 2 ? 'a' : d.c >= 4 ? 'h' : ''; };
+    // masc = rod tvora (Nest.isMasc), bez něj rod druhu
+    const vychovaTexts = (sp, masc = null) => VychovaUi.textsOf(Texty, sp, adviceOf(sp), masc);
     const lower = (text) => text.charAt(0).toLocaleLowerCase('cs') + text.slice(1).replace(/\.$/, '');
     const sources = (card, raised = null) => {
         const kind = Duel.creatureStats({ id: card.id, own: false, st: 1 });
@@ -87,7 +89,7 @@
             <span class="dp-top"><span class="dp-card">${Karta.face(card)}</span><span class="dp-facts">${Karta.statsHtml(card)}${groupHtml(card)}</span></span>
             <span class="dp-back-text">${esc(Texty.short(card))}</span>
             <span class="dp-back-vs">${versusHtml(card)}</span>
-            <span class="dp-back-src">${esc(card.src === 'sbirka' ? 'Karta ze Sbírky má v duelu základní sílu svého druhu.' : raisedLine(raised) || 'Podle jídla bude mít vyšší útok, výdrž, nebo obojí, až začne dospívat. Podle hraní získá v dospělosti schopnost.')}</span>
+            <span class="dp-back-src">${esc(card.src === 'sbirka' ? 'Karta ze Sbírky má v duelu základní sílu svého druhu.' : raisedLine(raised) || 'Podle jídla bude mít vyšší útok, nebo výdrž, až začne dospívat. Podle hraní získá v dospělosti schopnost.')}</span>
         </span>`).replace(/<(\/?)p\b/g, '<$1span').replace(/<(\/?)div\b/g, '<$1span');
 
     // --- Řádky jinde v Hnízdě ---

@@ -1,9 +1,6 @@
 // Hnízdo: výchova, část logiky nest.js (docs/sovicka/135-vychova-a-predmety.md, schváleno hráčem 27. 12. 2026).
 // Jídlo posiluje útok nebo výdrž, hraní učí schopnost. Tvor si obojí nese do Karetního duelu:
-// - útok nebo výdrž (vy.t): 'a' = útok (maso, ryby a hmyz), 'h' = výdrž (rostliny, semínka a sušenky), 'V' = obojí (vyrovnaný). Ustálí se,
-//   když tvor začne dospívat (fáze 4). Dva body dostane strana, která má aspoň dvě třetiny dnů, jinak je tvor vyrovnaný a má po jednom
-//   (přání uživatele 29. 12. 2026). Vyrovnaný není žádné jídlo, jen výsledek. Přibyl později a starší verze aplikace písmeno V nezná: při
-//   načtení ho vynechá. Velké V je v abecedě před a i h, při sloučení zařízení proto vyrovnaná volba vždy zůstane (mergeVychova).
+// - útok nebo výdrž (vy.t): 'a' = útok (maso, ryby a hmyz), 'h' = výdrž (rostliny, semínka a sušenky). Ustálí se, když tvor začne dospívat (fáze 4).
 // - schopnost (vy.s): 'r' = rychlost, 'l' = lov, 's' = uspávání, 'p' = pomoc, 'b' = ochrana (bránit), 'c' = léčení (z latinského cura), podle
 //   hraček. Ustálí se v dospělosti (fáze 5). Ochrana a léčení přibyly až po první verzi: zařízení se starší verzí jejich písmena nezná a při
 //   načtení je vynechá. Proto jsou v abecedě před ostatními, při sloučení zařízení tak nová schopnost vždy zůstane (mergeVychova).
@@ -13,7 +10,7 @@
 // - c.vy = { t, s, n, o } = ustálená výchova; n = kolikrát se dospělému tvorovi vybrala znovu s Bylinkou zapomnění (forgetVychova, oddíl 138;
 //   vyšší n má při sloučení zařízení přednost), o = které poloviny už hráč viděl oznámené ('t', 's', 'ts'), ať se oznámení ukáže právě
 //   jednou i na dvou zařízeních (seeVychova).
-// U schopnosti rozhoduje, čeho bylo víc dnů, při shodě to, co dostal naposled. Kdo dostával jen věci, které nic neučí, má výdrž a schopnost podle
+// Rozhoduje, čeho bylo víc dnů, při shodě to, co dostal naposled. Kdo dostával jen věci, které nic neučí, má výdrž a schopnost podle
 // povahy. Vynechaný den nic nebere. Tvor, který vyrostl ještě před tímhle pravidlem (žádný zápis), čeká na volbu hráče (jednou) a do té
 // doby má totéž co ten, koho nikdo neučil.
 // nest.js volá create(ctx); výstupy jsou ve veřejném API Nest.*. Čistá logika bez DOMu a bez sítě.
@@ -39,18 +36,15 @@
         tunel: 'b', 'dreveny-stit': 'b', 'stan-z-vetvi': 'b',
         'pohadkova-knizka': 'c', 'doktorsky-kufrik': 'c', 'plysovy-medvidek': 'c'
     };
-    const FOOD_KINDS = ['h', 'a'];
-    const EVEN = 'V';
-    const BODIES = ['h', EVEN, 'a'];
+    const BODIES = ['h', 'a'];
     const SKILLS = ['r', 'l', 's', 'p', 'b', 'c'];
     // Schopnost, když tvora žádná hračka nic nenaučila: podle povahy (PERSONALITIES). Nemění se ani s novou schopností: tvorům, kteří se
     // řídí povahou, by se sama vyměnila (Ochranu a Léčení proto učí jen hračky)
     const PERS_SKILL = { hrava: 'r', zvidava: 'l', statecna: 'l', klidna: 's', mazliva: 'p', mlsna: 'p' };
-    // Popisky pro obrazovky: name = štítek na kartě jídla a hračky i v profilu, gives = co karta dělá, low = v půlce věty, strong a has = „posílená výdrž“ a „má o 2 vyšší výdrž“ (slovo tělo hráč nikde neuvidí, přání uživatele 27. 12. 2026), learnt = „umí …“
+    // Popisky pro obrazovky: name = štítek na kartě jídla a hračky i v profilu, gives = co karta dělá, strong a has = „posílená výdrž“ a „má posílenou výdrž“ (slovo tělo hráč nikde neuvidí, přání uživatele 27. 12. 2026), learnt = „umí …“
     const BODY_INFO = {
-        h: { name: 'Výdrž', low: 'výdrž', gives: 'Posílí výdrž', use: 'V Karetním duelu posílí výdrž.', strong: 'posílená výdrž', has: 'o 2 vyšší výdrž', from: 'rostliny, semínka, sušenky' },
-        V: { name: 'Obojí', low: 'útok i výdrž', strong: 'posílený útok i výdrž', has: 'o 1 vyšší útok i výdrž' },
-        a: { name: 'Útok', low: 'útok', gives: 'Posílí útok', use: 'V Karetním duelu posílí útok.', strong: 'posílený útok', has: 'o 2 vyšší útok', from: 'maso, ryby, hmyz' }
+        h: { name: 'Výdrž', gives: 'Posílí výdrž', use: 'V Karetním duelu posílí výdrž.', strong: 'posílená výdrž', has: 'o 1 vyšší výdrž', from: 'rostliny, semínka, sušenky' },
+        a: { name: 'Útok', gives: 'Posílí útok', use: 'V Karetním duelu posílí útok.', strong: 'posílený útok', has: 'o 1 vyšší útok', from: 'maso, ryby, hmyz' }
     };
     const SKILL_INFO = {
         r: { name: 'Rychlost', gives: 'Učí rychlosti', use: 'Učí schopnost Rychlost do Karetního duelu.', from: 'Klubíčko, Míček z peří nebo Houpačka' },
@@ -67,13 +61,13 @@
     const BLANK = '.';
     const MAX_DAYS = 120;
     const MAX_N = 99;
-    const PICK_BOTH = 'Vyber, co bude posílené, a k tomu schopnost.';
+    const PICK_BOTH = 'Vyber útok, nebo výdrž, a k tomu schopnost.';
 
     const FORGET_ITEM = 'bylinka-zapomneni';
 
     const create = ({ balance, clone, fail, growOf, growth, isDay, isObject, persOf, phaseOf, useItem }) => {
         const pickOf = (v, pos) => (v ? v[pos] : BLANK);
-        const okFood = (ch) => FOOD_KINDS.includes(ch) || ch === NONE || ch === BLANK;
+        const okFood = (ch) => BODIES.includes(ch) || ch === NONE || ch === BLANK;
         const okToy = (ch) => SKILLS.includes(ch) || ch === NONE || ch === BLANK;
         const cleanLog = (raw) => {
             const out = {};
@@ -151,11 +145,7 @@
             const lead = ids.filter(id => n[id]).sort((a, b) => n[b] - n[a] || (last[a] > last[b] ? -1 : 1))[0] || '';
             return { n, lead, noted };
         };
-        // Útok nebo výdrž, když má jedna strana aspoň dvě třetiny dnů, jinak obojí ('' = žádné takové jídlo ještě nebylo)
-        const bodyCount = (c) => {
-            const { n, noted } = countOf(c, 0, FOOD_KINDS);
-            return { n, noted, lead: !(n.a + n.h) ? '' : n.a >= 2 * n.h ? 'a' : n.h >= 2 * n.a ? 'h' : EVEN };
-        };
+        const bodyCount = (c) => countOf(c, 0, BODIES);
         const skillCount = (c) => countOf(c, 1, SKILLS);
         // Podle povahy. Dokud se povaha neukázala (holátko), není co říct: ''
         const skillByNature = (c, id) => { const pers = persOf(c, id); return pers ? PERS_SKILL[pers] || 'p' : ''; };

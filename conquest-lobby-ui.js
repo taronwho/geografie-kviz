@@ -7,7 +7,7 @@
 })(typeof self !== 'undefined' ? self : this, () => {
     'use strict';
     const KICKED_KEY = 'mudrlant.conquestKicked';
-    const TITLES = { kick: 'Odebrat hráče', kicked: 'Odebrání ze hry', quit: 'Opustit hru', leave: 'Odejít ze hry' };
+    const TITLES = { kick: 'Odebrat hráče', kicked: 'Odebrání ze hry', quit: 'Opustit hru' };
     const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
     const BUTTON = 'flex min-h-[2.75rem] items-center justify-center gap-1.5 rounded-xl px-3 text-[14px] font-black';
     const LIGHT = `${BUTTON} btn-3d-light bg-white text-slate-800 dark:bg-slate-800 dark:text-slate-100`;
@@ -20,11 +20,6 @@
     const kickHtml = (player, options) => askHtml([`<b class="wrap-anywhere">${esc(player.display_name || 'Hráč')}</b> ještě nechce hrát a ostatní čekají. Odebrat ze hry?`, 'Místo se uvolní. Zpátky do téhle hry to půjde jen na pozvání.'], 'Odebrat', 'user-minus', options);
     const quitHtml = ({ map, revive = false }, options) => askHtml([`Nezbylo ti žádné území. Když hru ${esc(map)} opustíš, uvolní se ti místo pro jinou hru.`,
         `${revive ? 'Vrátit se Ankhem vzkříšení už pak nepůjde. ' : ''}Pokud máš na odměnu nárok, dostaneš ji, až hra skončí.`], 'Opustit hru', 'log-out', options);
-    // Odejít před začátkem: místo se uvolní; vlastní hra bez dalších lidí zmizí celá (conquest_leave)
-    const leaveHtml = (game, map, options) => {
-        const alone = !(game.players || []).some(player => !player.me && !player.bot);
-        return askHtml([`Opravdu chceš odejít ze hry ${esc(map)}? Ještě nezačala.`, alone && !game.preset ? 'Nikdo další v ní není, takže se tím zruší.' : 'Tvoje místo se uvolní pro někoho dalšího. Dokud bude volné, můžeš se vrátit.'], 'Odejít', 'log-out', options);
-    };
     const kickedHtml = (map) => askHtml([`Správce lobby uvolnil tvoje místo ve hře ${esc(map)}, protože hra čekala na Chci hrát.`, 'Do téhle hry se vrátíš jen na pozvání. Jiné hry najdeš v Lobby.'], 'Najít hru', 'users', { tone: BRAND, no: 'Rozumím' });
 
     // Místa: boti a pozvaní přátelé se dělí o stejná místa bez zakladatele. Kdyby se nevešli všichni, ustoupí boti
@@ -78,16 +73,6 @@
                 ctx.paintCard();
             }, 'Hru se nepodařilo opustit.');
         };
-        const leave = (game) => {
-            if (!game || !Social.conquestLeave) return;
-            ask(TITLES.leave, (options) => leaveHtml(game, C.mapTitle(game.map), options), () => Social.conquestLeave(game.id), () => {
-                const lobby = ctx.lobby();
-                if (lobby) lobby.mine = lobby.mine.filter(row => row.id !== game.id);
-                deps.showToast('Už nejsi ve hře.');
-                ctx.openHub('mine');
-                ctx.paintCard();
-            }, 'Odejít se nepodařilo.');
-        };
         // Zpráva odebranému hráči: jednou za odebrání (id hry a čas), pamatuje si ji zařízení
         const seen = () => { try { const value = JSON.parse(ctx.storage().getItem(KICKED_KEY) || '[]'); return Array.isArray(value) ? value : []; } catch (error) { return []; } };
         const shown = new Set();
@@ -106,8 +91,8 @@
         const kicked = () => ((ctx.lobby() || {}).kicked || []).some(tellKicked);
         // Otevřené lobby, ze kterého mě správce mezitím odebral: state = souhrn hry ze serveru, nebo null, když ho server nevydal
         const left = (state) => !state || (state.status === 'lobby' && !(state.players || []).some(player => player.me));
-        return { kick, quit, leave, kicked, left };
+        return { kick, quit, kicked, left };
     };
 
-    return { KICKED_KEY, TITLES, kickHtml, quitHtml, leaveHtml, kickedHtml, seatsOf, fitSeats, create };
+    return { KICKED_KEY, TITLES, kickHtml, quitHtml, kickedHtml, seatsOf, fitSeats, create };
 });

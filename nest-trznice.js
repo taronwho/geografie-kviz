@@ -10,7 +10,7 @@
     const {
         bump, addCreature, addDays, balance, clone, COMMON_CAP, commonCount, dayNum, EGG_CARD_TIERS, EGG_PRICE, eggSpec, eggTier, ensureDevice, fail, grant, has, hash,
         homeId, HOMES, inHome, isAdult, isCreatureSp, isDay, ITEM_IDS, ITEMS, kindOf, lastCare, maxDay, needsOf, NESTS, newCreature, phaseOf,
-        placeOf, rollExtraCard, SPECIES, spend, STORE_MAX, stored, freeHome, siteBuilt, placeFor, canPlace, isDomov, isTajne, kindFor, secretEgg, eggPlace, CROWN, freeTajne, DOMOVY
+        placeOf, rollExtraCard, SPECIES, spend, STORE_MAX, stored, freeHome, siteBuilt, placeFor, canPlace, isDomov, isTajne, kindFor, secretEgg, freeTajne, DOMOVY
     } = ctx;
     // --- Tržnice, sklad vajec, předání do dobrých rukou ---
     const MARKET_ITEMS = ITEM_IDS.filter(id => ITEMS[id].price);
@@ -110,10 +110,8 @@
         spend(state, offer.price);
         const egg = newCreature(offer.eg, today, 'sklad', now);
         addCreature(state, offerId, egg);
-        // Vejce, které podle vzhledu na strom nepatří, jde rovnou do Tajemného hnízda nebo tůňky (oddíl 164), vejce do hnízda ve větvích
-        // rovnou tam, když stojí a je volné (oddíl 171)
-        const crown = eggPlace(state, egg) === CROWN;
-        const place = crown ? CROWN : secretEgg(egg) ? freeTajne(state, egg) : free;
+        // Vejce, které podle vzhledu na strom nepatří, jde rovnou do Tajemného hnízda nebo tůňky (oddíl 164)
+        const place = secretEgg(egg) ? freeTajne(state, egg) : free;
         if (!place && full) return fail(input, `Sklad je plný (${STORE_MAX} vajec).`);
         if (place) { egg.w = place; egg.st = ''; }
         state.start = state.start || today;
@@ -133,7 +131,7 @@
         const place = HOMES.includes(target) ? target : placeFor(state, c) || kind;
         if (place === 'tajne') return fail(input, 'Všechna místa pro tohle vejce jsou obsazená. Počkej, až se některé vejce vylíhne.');
         if (!canPlace(state, c, place)) {
-            if (!c.hatched && kind !== 'krmitko') return fail(input, eggPlace(state, c) === CROWN ? `Tohle vejce patří ${DOMOVY[CROWN].to}.` : kind === 'tajne' ? 'Tohle vejce na strom nepatří.' : place === 'krmitko' ? 'V krmítku bydlí jen Vánoční tvor.' : 'Tohle vejce patří do hnízda na stromě.');
+            if (!c.hatched && kind !== 'krmitko') return fail(input, kind === 'tajne' ? 'Tohle vejce na strom nepatří.' : place === 'krmitko' ? 'V krmítku bydlí jen Vánoční tvor.' : 'Tohle vejce patří do hnízda na stromě.');
             return fail(input, kind === 'krmitko' ? 'Tenhle tvor bydlí ve Vánočním krmítku.' : isDomov(kind) ? `Tenhle tvor bydlí ${DOMOVY[kind].where}.`
                 : place === 'krmitko' ? 'V krmítku bydlí jen Vánoční tvor.' : isDomov(place) ? `${DOMOVY[place].name} je pro jiné tvory.` : 'Sem se nehodí.');
         }

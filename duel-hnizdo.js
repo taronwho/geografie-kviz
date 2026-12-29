@@ -35,7 +35,7 @@
         const entry = { id: c.sp, own, st: 1, src: 'tvor', ref: id, name: c.name || '', phase, ob: [...(c.ob || [])] };
         if (own) {
             const { t, s } = Nest.duelVychova(c, id);
-            if (t) entry.vy = R.BODY_FROM_NEST[t];
+            if (t) entry.vy = t;
             if (s) entry.sk = s;
         } else entry.young = true;
         return entry;
@@ -49,11 +49,10 @@
         return out;
     };
 
-    // Balíček z hry, která začala podle dřívějších pravidel (vlastní karty mají hvězdičky st a ani vy, ani sk, nebo z jídla jen jeden bod),
-    // pro odvetu: dnešní síla podle Hnízda.
+    // Balíček z hry, která začala před výchovou (vlastní karty mají hvězdičky st a ani vy, ani sk), pro odvetu: dnešní síla podle Hnízda.
     // Kdo mezitím odešel, tomu zůstane, co měl
     const renewDeck = (nestState, deck) => deck.map(card => {
-        if (!card.own || !Duel.isDated(card)) return card;
+        if (!card.own || Duel.isRaised(card)) return card;
         const entry = entryOf(nestState, card.ref);
         if (!entry || !entry.own || entry.id !== card.id) return card;
         return { ...card, st: 1, ...(entry.vy ? { vy: entry.vy } : {}), ...(entry.sk ? { sk: entry.sk } : {}) };

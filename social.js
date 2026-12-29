@@ -1835,14 +1835,10 @@
     // Do kdy je Dobývání ('conquest') nebo jeho část vypnutá (čas v ms)
     const conquestOffUntil = {};
     const conquestOff = (part) => (conquestOffUntil[part] || 0) > Date.now();
-    // Odpověď, která nepřijde do CONQUEST_WAIT_MS (slabý signál), se bere jako výpadek: hráč jinak zůstane u otázky bez možnosti cokoli dělat
-    // a conquest-ui.js si pak sám ověří, jestli server tah zapsal
-    const CONQUEST_WAIT_MS = 15000;
-    const inTime = (work) => { let timer = 0; return Promise.race([work, new Promise((resolve, reject) => { timer = setTimeout(() => reject(new Error('timeout')), CONQUEST_WAIT_MS); })]).finally(() => clearTimeout(timer)); };
     const conquestCall = async (name, body, fallback, part = null) => {
         if (conquestOff('conquest')) throw new SocialError(CONQUEST_MISSING, 404);
         if (part && conquestOff(part)) throw new SocialError(PART_MISSING[part], 404);
-        try { return await inTime(request('POST', `rpc/${name}`, { body })); } catch (error) {
+        try { return await request('POST', `rpc/${name}`, { body }); } catch (error) {
             if (functionMissing(error)) {
                 conquestOffUntil[part || 'conquest'] = Date.now() + CONQUEST_OFF_MS;
                 throw new SocialError(part ? PART_MISSING[part] : CONQUEST_MISSING, 404);

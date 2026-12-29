@@ -34,8 +34,8 @@ test('vlastní karty: dospělý s výchovou z Hnízda, Pouto kartu nemění, ml�
     assert.deepEqual({ own: by.mistr.own, st: by.mistr.st, ob: by.mistr.ob, name: by.mistr.name }, { own: true, st: 1, ob: ['historie'], name: 'Mistr' });
     for (const id of ['mistr', 'druhy']) {
         const { t, s: skill } = Nest.duelVychova(s.c[id], id);
-        assert.ok(K.RULES.BODY[K.RULES.BODY_FROM_NEST[t]] && K.RULES.SKILLS[skill], `${id}: dospělý má posílení i schopnost`);
-        assert.deepEqual([by[id].st, by[id].vy, by[id].sk], [1, K.RULES.BODY_FROM_NEST[t], skill]);
+        assert.ok(K.RULES.BODY[t] && K.RULES.SKILLS[skill], `${id}: dospělý má posílení i schopnost`);
+        assert.deepEqual([by[id].st, by[id].vy, by[id].sk], [1, t, skill]);
     }
     assert.deepEqual([by.mlade.vy, by.mlade.sk], [undefined, undefined], 'mládě ještě nic neumí');
     assert.equal(by.pryc, undefined, 'darovaný tvor (vzpomínka) do duelu nejde');
@@ -71,9 +71,6 @@ test('odveta po hře z doby před výchovou: vlastní karty dostanou dnešní s�
     old.slice(2).forEach((card, i) => assert.equal(deck[i + 2], card, card.id));
     assert.deepEqual(H.renewDeck(s, deck), deck, 'karta s výchovou se podruhé nemění');
     assert.deepEqual(H.renewDeck(null, old), old, 'bez Hnízda zůstane, jak byl');
-    // Hra z doby, kdy jídlo dávalo jeden bod (písmena a, h): odveta má dva
-    const one = [{ ...deck[0], vy: 'h' }, { ...old[2], vy: 'a', sk: 'l' }];
-    assert.deepEqual(H.renewDeck(s, one), [deck[0], one[1]], 'kdo odešel, má dál jeden bod');
 });
 
 test('hrdina: parťák z lesa (výdrž 24 + polovina Pouta, Moudrost, obory), jinak tvor doma, bez tvora Mudrlant', () => {

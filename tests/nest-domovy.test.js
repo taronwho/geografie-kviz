@@ -29,7 +29,7 @@ const legacy = (day, phase = 2) => {
 };
 
 test('tabulka domovů: každý speciální tvor má domov, sovy a běžní ptáci ne; hosté jen běžní a vzácní, texty bez tří teček', () => {
-    assert.equal(Nest.DOMOV_IDS.length, 33);
+    assert.equal(Nest.DOMOV_IDS.length, 32);
     // Speciální = super vzácní a legendární (i ptáci) a všichni, kdo nejsou sova ani pták (plazi, ryby, bezobratlí); hýl má Vánoční krmítko
     for (const sp of Nest.SPECIES_IDS) {
         const special = Nest.isSuperSp(sp) || Nest.isReptileSp(sp) || Nest.isFishSp(sp) || Nest.isBugSp(sp);
@@ -82,8 +82,6 @@ test('tabulka domovů: každý speciální tvor má domov, sovy a běžní ptác
     // Tundra a novozélandský les (oddíl 164): ptáci ze země, kteří na strom nepatří
     assert.deepEqual(Nest.DOMOVY.tundra.hosts, ['snezna', 'kulik', 'pustovka']);
     assert.deepEqual(Nest.DOMOVY.zeland.hosts, ['kivi']);
-    // Hnízdo ve větvích (oddíl 171): ptáci, kteří si staví hnízdo v koruně stromu nebo v keři
-    assert.deepEqual(Nest.DOMOVY.koruna.hosts, ['kos', 'stehlik', 'sojka', 'straka', 'holub', 'havran', 'krkavec', 'drozd', 'kolibrik', 'cetie']);
     assert.deepEqual(Nest.DOMOVY.pravek.sp, ['raptor', 'pterodaktyl', 'triceratops', 'stegosaurus', 'brachiosaurus', 'archaeopteryx']);
     // Starý kmen (přání hráče 22. 12. 2026): tesařík z horské louky a roháč z rozkvetlé louky, larvy žijí v tlejícím dřevě
     assert.deepEqual(Nest.DOMOVY.kmen.sp, ['tesarik', 'rohac']);
@@ -207,7 +205,7 @@ test('sdílený domov: raptor a pterodaktyl na pravěké mýtině, jeden tvor na
 test('oblíbená péče hosta: každý host má vlastní větu a název podle svého chování, klíč a odměna jsou stejné', () => {
     const icons = require('node:fs').readFileSync(require.resolve('../icons.js'), 'utf8');
     const young = (sp, w) => ({ sp, w, eg: { s: 'ovalne-hladke', c: 'kremova' }, hatched: D, grown: [], gn: 0, boost: [], done: {} });
-    const names = {}; const crown = {};
+    const names = {};
     for (const id of Nest.DOMOV_IDS) {
         const { care, hosts } = Nest.DOMOVY[id];
         for (const sp of hosts) {
@@ -219,7 +217,7 @@ test('oblíbená péče hosta: každý host má vlastní větu a název podle sv
             assert.ok(shown.label.length <= 25 && !/[.!?]$/.test(shown.label), `${sp}: krátký název ${shown.label}`);
             assert.ok(icons.includes(`"${shown.icon}":`), `${sp}: ikona ${shown.icon}`);
             assert.equal('guest' in shown, false);
-            (id === Nest.CROWN ? crown : names)[sp] = shown.label;
+            names[sp] = shown.label;
         }
     }
     // Názvy, které by k ptákovi neseděly (hlášení 23. 12. 2026): ledňáček neplave mezi lekníny, papuchalk neplachtí, strakapoud ani brhlík
@@ -233,8 +231,6 @@ test('oblíbená péče hosta: každý host má vlastní větu a název podle sv
         pelikan: 'Nabrat ryby do vaku', plamenak: 'Zabrouzdat si v mělčině', papuchalk: 'Vyhrabat si noru', alkoun: 'Ponořit se do vln',
         strakapoud: 'Oťukat kůru', brhlik: 'Prohlédnout dutinu', emu: 'Proběhnout se hájem'
     });
-    // Hnízdo ve větvích (oddíl 171): zážitek je pro všechny stejný, liší se jen věta
-    assert.deepEqual([...new Set(Object.values(crown))], ['Houpat se ve větru']);
     // Domácí tvor má dál název domova
     assert.equal(Nest.careOf(young('tesarik', 'kmen')).label, 'Zavrtat se do trouchu');
 });
