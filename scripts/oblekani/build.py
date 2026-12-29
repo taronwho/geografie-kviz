@@ -13,7 +13,7 @@ def shrink(m,r): return nd.distance_transform_edt(np.pad(m,1))[1:-1,1:-1]>r
 def smooth(m,s=2.0): return cv2.GaussianBlur(m.astype(np.float32),(0,0),s)>.5
 def isl_(m,n=400):
     q,c=nd.label(m); s=nd.sum(m,q,np.arange(1,c+1)); return nd.binary_closing(m&~np.r_[False,s<n][q],iterations=2)
-META=json.load(open('meta.json'))
+META=json.load(open(os.path.join(HERE,'meta.json')))
 HID={k:np.load(f'mask/_{k}.npz')['a']<.5 for k in('cepice','ruka','oba')}
 CUTA=np.load('warp/_cut.npy')[...,3]>200
 def skryto(n):

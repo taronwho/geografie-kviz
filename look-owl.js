@@ -2,7 +2,7 @@
 // Ke každé patří světlý lem <doplněk>-lem.webp, který leží pod sovou: sova i doplněk tak mají jednu souvislou obrubu jako samolepka.
 // Vrstva má rám loga rozšířený o okraje (koruna, sluchátka a lupa přesahují obrys), proto je větší než logo a posunutá do záporu.
 // Hráč si v Nastavení → Mudrlant (look-satnik.js) vybere doplněk v každém místě (hlava, obličej, krk, ruka) a jeho barvu.
-// Hotové barvy vrstev i ikonek dělá scripts/oblekani-barvy.py, vlastní odstín doplnky-barva.js. Používá MudrlantLook (look.js).
+// Hotové barvy vrstev i ikonek dělá scripts/oblekani/export.py a scripts/oblekani-barvy.py, vlastní odstín doplnky-barva.js. Používá MudrlantLook (look.js).
 (function (root, factory) {
     const isNode = typeof module === 'object' && module.exports;
     const api = factory(root.MudrlantLook || (isNode ? require('./look.js') : null), root.MudrlantCore || (isNode ? require('./quiz-core.js') : null), root.MudrlantFlags || (isNode ? require('./look-flags.js') : null), root.MudrlantAccColor || (isNode ? require('./doplnky-barva.js') : null));

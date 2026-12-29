@@ -1,7 +1,7 @@
 import sys,os,numpy as np,cv2
 from PIL import Image,ImageDraw,ImageFont
 from scipy import ndimage as nd
-sys.path.insert(0,'.')
+HERE=os.path.dirname(os.path.abspath(__file__)); ROOT=os.path.dirname(os.path.dirname(HERE))
 L=lambda n:np.asarray(Image.open(f'warp/{n}.png').convert('RGB'))
 def lab(a): return cv2.cvtColor(a.astype(np.float32)/255,cv2.COLOR_RGB2Lab)
 BASES={k:L(k) for k in('_base','_nomono','_season') if os.path.exists(f'warp/{k}.png')}

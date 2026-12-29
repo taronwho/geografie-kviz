@@ -510,7 +510,7 @@ html.kb-typing .taj-form { position: sticky; top: 0; z-index: 10; margin: 0 -0.7
    jsou nad ní), skrytá. Rozsvítí ji jen krátká animace (WAAPI) po získání XP nebo nové úrovni. Při „omezit pohyb“ se vůbec nevloží. */
 .owl-vyraz { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; opacity: 0; pointer-events: none; user-select: none; }
 
-/* Vlajka státu na vlaječce sovy se maskou ořízne na tvar plátna (vnitřek bez obrysu, scripts/owl-accessories.py) */
+/* Vlajka státu na vlaječce sovy se maskou ořízne na tvar plátna (vnitřek bez obrysu, scripts/oblekani/export.py) */
 .owl-flag { -webkit-mask-image: url(icons/doplnky/vlajka-maska.webp); mask-image: url(icons/doplnky/vlajka-maska.webp); -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
 /* Vlnění vlajky: SVG filtr #owl-flag-wave (inline <svg> v index.html) posune obrázek vlajky podle mapy icons/doplnky/vlajka-vlna.webp, takže pruhy a znaky sledují střednici plátna. Bez podpory filtru zůstane vlajka rovná (vždy oříznutá maskou). */
 .owl-flag-img { filter: url(#owl-flag-wave); }

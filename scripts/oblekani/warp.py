@@ -1,7 +1,8 @@
 import sys,os,glob,importlib.util,numpy as np,cv2
 from multiprocessing import Pool
 from PIL import Image
-R='/home/user/geografie-kviz/.claude/worktrees/oblekani'
+# Zdroje branding/doplnky/<id> zarovnané na plátno 1608 × 1772 (sova + okraje): python3 warp.py [id …], výsledek do ./warp
+R=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); os.makedirs('warp',exist_ok=True); os.makedirs('mask',exist_ok=True)
 sp=importlib.util.spec_from_file_location('acc',R+'/scripts/owl-accessories.py');acc=importlib.util.module_from_spec(sp);sp.loader.exec_module(acc)
 W,H=1608,1772
 cv2.setNumThreads(1)

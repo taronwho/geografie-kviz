@@ -38,7 +38,7 @@ def one(n):
     r['otisk']=hashlib.sha1(''.join(otisk(OUT+f) for f in sorted(fs)).encode()).hexdigest()[:12]; r['kB']=round(os.path.getsize(OUT+n+'.webp')/1024,1)
     return n,r
 if __name__=='__main__':
-    cv2.setNumThreads(1); f='/home/user/geografie-kviz/.claude/worktrees/oblekani/scripts/oblekani/kontrola.json'; ns=sys.argv[1:] or list(META)
+    cv2.setNumThreads(1); f=os.path.join(HERE,'kontrola.json'); ns=sys.argv[1:] or list(META)
     old=json.load(open(f)) if os.path.exists(f) and sys.argv[1:] else {}
     with Pool(3) as p:
         for n,r in p.imap_unordered(one,ns): old[n]=r; print(n,r,flush=True)

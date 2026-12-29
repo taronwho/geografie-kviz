@@ -1,4 +1,4 @@
-# POZOR: ikonky, čisté vrstvy a barvy dnes dělají scripts/oblekani-ikony.py, oblekani-vrstvy.py a oblekani-barvy.py (docs/obrazky/132-ikony-oblekani.md).
+# POZOR: ikonky, čisté vrstvy a barvy dnes dělají scripts/oblekani-ikony.py, oblekani-barvy.py a složka scripts/oblekani (docs/obrazky/132-ikony-oblekani.md).
 # Spuštění tohohle skriptu by vrátilo starší vzhled.
 # Varianta scripts/owl-accessories.py pro sady doplňků k tématům (docs/OBRAZKY.md oddíl 13, branding/doplnky/<id>.jpg ze SETS): souběžně
 # vznikla s úpravami pro sezónní doplňky, proto je samostatně. Spuštění stejné jako u owl-accessories.py, jen s id ze sad.

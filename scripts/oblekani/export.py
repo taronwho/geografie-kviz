@@ -33,7 +33,6 @@ def masky(size=(387,480)):
         Image.fromarray(np.dstack([np.full(z.shape+(3,),255,np.uint8),(z*255).round().astype(np.uint8)]),'RGBA').save(IC+f+'.webp','WEBP',lossless=True,method=6)
 if __name__=='__main__':
     ns=[x for x in sys.argv[1:] if x!='--masky']
-    pass
     if ns==['vse']: ns=list(META)
     with Pool(3) as p:
         for n in p.imap_unordered(vrstva,ns): print(n,flush=True)

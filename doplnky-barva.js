@@ -1,5 +1,5 @@
 // Vlastní barva doplňku Mudrlanta (paleta, look.js barva 'h<odstín>', docs/sovicka/169-oblekani-mudrlanta.md): hotové barvy jsou soubory
-// icons/doplnky/<doplněk>[-ikona]-<barva>.webp (scripts/oblekani-barvy.py), libovolný odstín se z nich dopočítá v prohlížeči.
+// icons/doplnky/<doplněk>[-ikona]-<barva>.webp (scripts/oblekani/export.py a scripts/oblekani-barvy.py), libovolný odstín se z nich dopočítá v prohlížeči.
 // Vezme se nejbližší hotová barva a jen u bodů, které se barví, se otočí odstín. Které to jsou, prozradí rozdíl proti jiné hotové barvě:
 // peří, obrys, zobák, sklo a kov jsou v obou obrázcích stejné, takže se nezmění nikdy. Ikonka i vrstva na sově jdou stejnou cestou.
 // Obrázek má v data-acc-hue zvolený odstín a v src nejbližší hotovou barvu (vidět je hned a zůstane i bez plátna), pak dostane adresu blob:.
@@ -9,7 +9,7 @@
     else root.MudrlantAccColor = api;
 })(typeof self !== 'undefined' ? self : this, (root) => {
     'use strict';
-    // Odstín hotových barev (TARGET ve scripts/oblekani-barvy.py)
+    // Odstín hotových barev (TARGET ve scripts/oblekani/barvy.py a scripts/oblekani-barvy.py)
     const HUES = { cervena: 358, oranzova: 27, zluta: 46, zelena: 133, modra: 219, fialova: 273, ruzova: 333 };
     const KEEP = 60;
     const norm = (hue) => ((Math.round(Number(hue)) % 360) + 360) % 360;

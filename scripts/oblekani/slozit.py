@@ -5,7 +5,7 @@ def nomono():
     b=BASES['_nomono'].astype(np.float32); d=np.abs(b-BASES['_base']).max(2)>3
     r=CR.copy(); d=nd.binary_dilation(d,iterations=2); r[d]=b[d]; return r
 NMR=nomono()
-IC='/home/user/geografie-kviz/.claude/worktrees/oblekani/icons/'
+IC=os.path.join(ROOT,'icons','')
 def hide(f):
     a=np.asarray(Image.open(IC+f).convert('RGBA'))[...,3]; X0=.34/1.56*W; Y0=.26*320/(1.56*258)*W; w=round(W/1.56); h=round(w*320/258)
     z=np.full((H,W),255,np.uint8); z[round(Y0):round(Y0)+h,round(X0):round(X0)+w]=cv2.resize(a,(w,h),interpolation=cv2.INTER_LINEAR); return z/255.

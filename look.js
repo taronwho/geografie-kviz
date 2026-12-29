@@ -377,7 +377,7 @@
     ];
     // Měsíční doplňky Sezóny Mudrlanta (docs/OBRAZKY.md č. 134–145): jen ze Sezónní truhly svého měsíce (SEASON_BUNDLES níže),
     // úrovní, odznakem ani Truhlou Mudrlanta ne (exclusive, month a source jako rámečky sezóny SEASON_FRAMES). Ve výběru doplňků
-    // v Nastavení jsou, jen když je hráč má (look-owl.js). Vrstvy z průhledných PNG dělá scripts/owl-accessories.py (SEASON).
+    // v Nastavení jsou, jen když je hráč má (look-owl.js). Vrstvy dělá scripts/oblekani/export.py.
     // Pevné barvy (noColors): jarní věneček (bílé a žluté kvítky v zelených lístcích), konvalinky a dýně se zelenou stopkou.
     const SEASON_ACCESSORIES = [
         { id: 'cepice-zimni', hidesHat: true, title: 'Zimní čepice', slot: 'head', hue: 205 },
