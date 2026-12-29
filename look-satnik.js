@@ -134,7 +134,7 @@
     };
     const render = (ctx) => {
         const overlay = typeof document === 'undefined' ? null : document.getElementById('settings-overlay');
-        if (overlay && !overlay.firstElementChild) forget();
+        if (typeof document !== 'undefined' && !(overlay && overlay.firstElementChild)) forget();
         const acc = ctx.prefs.acc || {};
         const open = openSlotOf(acc);
         const chips = Look.SLOTS.map(slot => slotChip(slot, acc, open === slot.id));
@@ -222,6 +222,18 @@
         });
     }
 
+    // Nové zařízení (Mudrlant tu nemá nic na sobě): oblékne se podle sovy uložené v profilu účtu. Co na zařízení už je, to se nemění.
+    const adopt = (owlText, ctx) => {
+        const worn = owlText ? Owl.parseOwl(owlText) : null;
+        const now = Look.prefs(ctx);
+        if (!worn || now.robe !== 'vinova' || Object.keys(now.acc).length) return false;
+        const mine = Look.normalize({ robe: worn.robe, robeColor: worn.robeColor, acc: worn.acc }, ctx);
+        const color = worn.robeColor ? Look.setPref('robeColor', mine.robeColor, ctx) : false;
+        const robe = mine.robe !== 'vinova' && Look.setPref('robe', mine.robe, ctx);
+        const acc = Object.keys(mine.acc).length > 0 && Look.setPref('acc', mine.acc, ctx);
+        return Boolean(color || robe || acc);
+    };
+
     Look.register({ id: 'owl', tab: 'owl', title: 'Doplňky Mudrlanta', noTitle: true, tight: true, order: 5, render, click, change, apply: (prefs) => Owl.refresh(prefs.acc || {}) });
-    return { ROBE_SLOT, LOCK_BADGE, lockedCard, render, click, change };
+    return { adopt, ROBE_SLOT, LOCK_BADGE, lockedCard, render, click, change };
 });

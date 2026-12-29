@@ -310,6 +310,29 @@ test('šatník: ikonka místa i vybraná dlaždice mají barvu, kterou má dopln
     } finally { delete global.localStorage; }
 });
 
+test('nový telefon: Mudrlant bez oblečení se oblékne podle sovy z profilu účtu, vybrané oblečení se nepřepíše', () => {
+    const store = {};
+    global.localStorage = { getItem: (key) => store[key] ?? null, setItem: (key, value) => { store[key] = value; } };
+    try {
+        const ctx = { level: 90, badges: {} };
+        const worn = { neck: { id: 'sala', color: 'h275' }, face: { id: 'bez-monoklu' } };
+        const text = Owl.encodeOwl({ robe: 'vlastni', robeColor: '210.-15', acc: { ...worn, head: { id: 'helma', color: 'modra' } } });
+        assert.equal(Wardrobe.adopt(text, ctx), true);
+        const now = Look.prefs(ctx);
+        assert.deepEqual([now.robe, now.robeColor, now.acc], ['vlastni', '210.-15', worn], 'zamčená helma se vynechá');
+        assert.equal(Wardrobe.adopt('robe=zelena;head=koruna.modra', ctx), false, 'co na telefonu je, zůstane');
+        assert.deepEqual(Look.prefs(ctx).acc, worn);
+        assert.equal(Wardrobe.adopt(null, ctx), false);
+        // Nejdelší možný zápis sovy se do profilu vejde celý (nic se neuřízne)
+        const longest = (list) => list.map(item => item.id).sort((a, b) => b.length - a.length)[0];
+        const acc = Object.fromEntries(Look.SLOTS.map(slot => [slot.id, { id: longest(Look.ACCESSORIES.filter(item => item.slot === slot.id && !item.noColors)), color: 'oranzova' }]));
+        const full = Owl.parseOwl(Owl.encodeOwl({ robe: 'vlastni', robeColor: '210.-15', pose: 'titul-11', age: 5, acc }));
+        assert.deepEqual(full.acc, acc);
+        Look.setPref('acc', {}, ctx);
+        Look.setPref('robe', 'vinova', ctx);
+    } finally { delete global.localStorage; }
+});
+
 test('doplňky za zběhlost: každé téma má doplněk vázaný na odznak, který dá 12 v řadě nebo 3 hvězdy', () => {
     const Core = require('../quiz-core.js');
     const topics = ['zemepis', 'vlajky', 'historie', 'mytologie', 'biologie', 'geologie', 'chemie', 'fyzika', 'umeni', 'architektura', 'hudba', 'literatura', 'film', 'sport'];

@@ -1,3 +1,5 @@
+# POZOR: ikonky, čisté vrstvy a barvy dnes dělají scripts/oblekani-ikony.py, oblekani-vrstvy.py a oblekani-barvy.py (docs/obrazky/132-ikony-oblekani.md).
+# Spuštění tohohle skriptu by vrátilo starší vzhled.
 # Ikony doplňků sovy pro výběr v Nastavení → Sova: z obrázků branding/doplnky-ikony/<id>.jpg (doplněk na tmavém pozadí) vyřízne
 # pozadí (i uvnitř smyček, třeba u šály a medaile), ořízne na obsah a uloží icons/doplnky/<id>-ikona.webp (96×96, průhledné).
 # Spuštění: python3 scripts/owl-accessory-icons.py [id ...]   (Pillow, numpy, opencv-python-headless)

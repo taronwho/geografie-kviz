@@ -1865,6 +1865,7 @@
     try { if (Look && Look.setDevUnlockAll && devOn() && devActive() && localStorage.getItem(DEV_ALL) === '1') Look.setDevUnlockAll(true); } catch (e) { /* bez úložiště nic */ }
     const Tutorial = window.MudrlantTutorial;
     const Owl = window.MudrlantOwl;
+    const Oblek = window.MudrlantWardrobe || null; // šatník Mudrlanta (look-satnik.js)
     // Logo sovy s vybranými doplňky (bez modulu jen obrázek)
     const owlLogo = (wrapClass, imgClass) => Owl ? Owl.logoHtml(wrapClass, imgClass) : `<img src="icons/logo.webp" alt="" class="${wrapClass} ${imgClass}">`;
     let framesCtl = null; // okno Rámeček profilu a rámečky za cíle (look-ramecky-okno-ui.js), založí se u Alba sbírky
@@ -9767,6 +9768,7 @@
             // Sova titulu jako profilovka z účtu (nové zařízení): převezme se, když tu žádná zvolená není
             const accountPose = Owl && myProfile.owl ? (Owl.parseOwl(myProfile.owl) || {}).pose : null;
             if (accountPose && !ctx.prefs.pose) Look.setPref('pose', accountPose, ctx);
+            if (Oblek) Oblek.adopt(myProfile.owl, ctx);
         } finally { adoptingLook = false; }
         const now = Look.prefs(ctx);
         const pushFrame = now.frame !== 'zadny' && now.frame !== (myProfile.frame || 'zadny');
@@ -9800,7 +9802,7 @@
         showCelebration('vitez', 'Celý look', `${look.title} – celá sada tématu ${look.topicTitle}`, 'badge', art);
     };
     if (Look) Look.onChange((prefs, key) => {
-        if (key === 'acc') celebrateLook(prefs);
+        if (key === 'acc' && !adoptingLook) celebrateLook(prefs);
         if (key === 'robeColor') touchTip('robeColor');
         if ((key === 'acc' || key === 'robe' || key === 'robeColor') && myProfile && myProfile.owl) {
             updateProfileButton();
