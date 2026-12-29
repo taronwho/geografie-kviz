@@ -129,10 +129,10 @@
             // Výchova z Hnízda (oddíl 136): stejné symboly a stejné věty jako na kartě. Dvě stránky, ať se osm řádků vejde i na nízký displej
             id: 'vychova', title: 'Tvoji tvorové z Hnízda', alt: '',
             art: () => `<ul class="nv-steps nv-note">${[
-                ...Object.keys(R.BODY).map(vy => [lamp(vy === 'a' ? 'stat-utok' : 'stat-vydrz'), Texty.bodyName(vy), Texty.bodyText(vy)]),
+                ...Object.keys(R.BODY_FROM_NEST).map(t => [t === 'V' ? `<span class="nv-lamps nv-lamps-two">${lamp('stat-vydrz')}${lamp('stat-utok')}</span>` : lamp(t === 'a' ? 'stat-utok' : 'stat-vydrz'), Texty.bodyName(t), Texty.bodyText(t)]),
                 [lamp('sym-spravne'), 'Schopnost', 'Něco navíc, když tvora zahraješ po správné odpovědi. Co která umí, je na další stránce.']
             ].map(([art, name, text]) => icon(art, `<b>${esc(name)}.</b> ${esc(text)}`)).join('')}</ul>`,
-            lines: ['Jídlo posiluje útok, nebo výdrž. Maso, ryby a hmyz útok, rostliny, semínka a sušenky výdrž.', 'Hraní učí schopnost. Každá hračka učí jednu.', 'Posílení má tvor, až dospívá, schopnost až v dospělosti.']
+            lines: ['Jídlo posiluje útok, nebo výdrž. Maso, ryby a hmyz útok, rostliny, semínka a sušenky výdrž.', 'Posílí se to, čemu patřily aspoň dvě třetiny dnů, jinak obojí.', 'Hraní učí schopnost. Každá hračka učí jednu.', 'Posílení má tvor, až dospívá, schopnost až v dospělosti.']
         },
         {
             id: 'schopnosti', title: 'Schopnosti z hraní', alt: '',

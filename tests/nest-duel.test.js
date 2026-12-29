@@ -44,15 +44,15 @@ test('odkud je síla: součet řádků druhu a těla dá čísla z enginu u vše
     for (const id of K.SPECIES_IDS) {
         const base = Profil.sources({ id, own: false, st: 1 });
         assert.deepEqual(base.map(row => row.key), ['druh'], `${id}: mládě a karta ze Sbírky mají sílu druhu`);
-        for (const vy of K.RULES.BODY ? ['h', 'a'] : ['h']) {
+        for (const vy of ['h', 'V', 'a']) {
             const [kind, body, skill] = Profil.sources({ id, own: true, st: 1 }, { t: vy, s: 'l' });
             assert.deepEqual([kind.key, body.key, skill.key], ['druh', 'telo', 'schopnost'], id);
             const nums = kind.text.match(/^útok (\d+) a výdrž (\d+)$/);
             assert.ok(nums, `${id}: ${kind.text}`);
-            const real = Duel.creatureStats({ id, own: true, st: 1, vy });
+            const real = Duel.creatureStats({ id, own: true, st: 1, vy: K.RULES.BODY_FROM_NEST[vy] });
             assert.equal(Number(nums[1]) + add(body, 'útok'), real.a, `${id} ${vy}: útok`);
             assert.equal(Number(nums[2]) + add(body, 'výdrž'), real.h, `${id} ${vy}: výdrž`);
-            assert.equal(body.label, vy === 'a' ? 'Posílený útok' : 'Posílená výdrž');
+            assert.equal(body.label, { a: 'Posílený útok', h: 'Posílená výdrž', V: 'Posílený útok i výdrž' }[vy]);
             assert.equal(skill.label, 'Schopnost Lov');
         }
     }

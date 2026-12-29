@@ -322,7 +322,7 @@
         { id: 'hnizdo-posilovace', icon: 'sparkles', after: 8, title: 'Posilovače', text: 'Teplý kámen vylíhne vejce o den dřív. Vitamíny a zlatý pamlsek přidají mláděti den růstu, takže dospěje o den dřív. Dát jde jeden posilovač za den. Když nějaký máš, čeká v Hnízdě dole v záložce Posílit. Koupit je jde v Tržnici v Lékárně.',
             ready: (u) => Boolean(u.nest), used: (u) => Boolean(u.nestBoosted) },
         // Výchova (nest-vychova.js, oddíl 135): co jídlo a hraní dělá s tvorem pro Karetní duel
-        { id: 'hnizdo-vychova', icon: 'swords', after: 9, title: 'Výchova do duelu', text: 'Jídlo a hraní rozhodnou, jaký bude tvor v Karetním duelu. Maso, ryby a hmyz mu zvýší útok, rostliny, semínka a sušenky výdrž. Hračky ho učí schopnost. Dostane to, co bude mít nejvíc dní, než vyroste. Jak na tom je, uvidíš v jeho profilu pod Duel.',
+        { id: 'hnizdo-vychova', icon: 'swords', after: 9, title: 'Výchova do duelu', text: 'Jídlo a hraní rozhodnou, jaký bude tvor v Karetním duelu. Maso, ryby a hmyz mu zvýší útok, rostliny, semínka a sušenky výdrž. Když jí obojí podobně často, zvýší se obojí, ale míň. Hračky ho učí schopnost, získá tu, kterou se učí nejvíc dní. Jak na tom je, uvidíš v jeho profilu pod Duel.',
             ready: (u) => Boolean(u.nest), used: () => false },
         // Půlnoční výzva (midnight.js): jen v jejím čase (31. 12. od 18:00 do 1. 1.); tvora z vejce neprozradí
         { id: 'pulnocni-vyzva', icon: 'moon-star', after: 1, title: 'Půlnoční výzva', text: 'Do konce 1. ledna čeká na záložce Dnes Půlnoční výzva: silvestrovský kvíz s 12 otázkami. Za 8 správných odpovědí dostaneš Novoroční vejce, které jinde nezískáš. Pokusů máš, kolik chceš.',

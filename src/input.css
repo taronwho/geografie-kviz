@@ -7637,6 +7637,7 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
    .vy-l lov, .vy-s uspávání, .vy-p pomoc, .vy-b ochrana, .vy-c léčení). Štítek na kartě jídla a hračky, posuvník těla, žetony schopností a okno volby */
 .vy-a { --vy: #a04606; }
 .vy-h { --vy: #b02440; }
+.vy-V { --vy: #8a3a10; }
 .vy-r { --vy: #7a5600; }
 .vy-l { --vy: #1f6843; }
 .vy-s { --vy: #3a53b2; }
@@ -7644,6 +7645,10 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .vy-b { --vy: #0c6580; }
 .vy-c { --vy: #a3237a; }
 .vy-ico { width: 21px; height: 21px; flex: none; object-fit: contain; }
+/* Obojí: jablko a drápy přes sebe na místě jedné ikony */
+.vy-two { position: relative; display: inline-block; flex: none; }
+.vy-two img { position: absolute; width: 74%; height: 74%; object-fit: contain; left: -4%; top: -2%; }
+.vy-two img + img { left: auto; top: auto; right: -4%; bottom: -2%; }
 .vy-fx { display: flex; align-items: center; gap: 2px; margin-top: 2px; font-size: 10.5px; font-weight: 800; line-height: 1.12; color: var(--vy); }
 .vy-fx-ico { width: 13px; height: 13px; flex: none; object-fit: contain; }
 /* Štítek nad tvorem po krmení a hraní (nest-pece-ui.js floatChip): vystředěný nad hlavou, nezakryje ovládání */
@@ -7655,15 +7660,20 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .vy-left { flex: none; font-size: 11.5px; font-weight: 700; color: var(--hn-ink-2); }
 .vy-text { margin-top: 4px; font-size: 12px; font-weight: 600; line-height: 1.28; text-wrap: pretty; }
 .vy-text b { font-weight: 900; color: var(--hn-ink); }
-.vy-scale { display: flex; align-items: center; gap: 9px; margin-top: 3px; }
-.vy-end { display: flex; flex: none; align-items: center; gap: 4px; color: var(--vy); }
-.vy-end b, .vy-end i { display: block; white-space: nowrap; font-style: normal; line-height: 1.15; }
-.vy-end b { font-size: 11.5px; font-weight: 900; }
-.vy-end i { font-size: 11px; font-weight: 700; color: var(--hn-ink-2); }
-.vy-end-r { text-align: right; }
-.vy-bar { position: relative; height: 10px; min-width: 0; flex: 1; border-radius: 99px; background: linear-gradient(90deg, #cf3350, #efb4bb 45%, #efe4cd 50%, #f5d49a 55%, #d97a10); box-shadow: inset 0 1px 2px rgb(60 30 0 / 0.35); }
-.vy-bar::before { content: ''; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; border-radius: 2px; background: #6b4423; opacity: 0.45; }
+.vy-ends { display: flex; justify-content: space-between; gap: 8px; margin-top: 2px; }
+.vy-end { display: flex; flex: none; align-items: center; gap: 4px; color: var(--vy); line-height: 1.15; white-space: nowrap; }
+.vy-end b { font-size: 12px; font-weight: 900; }
+.vy-end i { font-size: 11.5px; font-weight: 700; font-style: normal; color: var(--hn-ink-2); }
+/* Tři stejně široká pásma s mezerou jako hranicí. To, ve kterém tvor zrovna je, je plné a má jezdce, ostatní jsou bledší */
+.vy-bar { position: relative; display: grid; height: 12px; margin: 4px 0 0; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; }
+.vy-band { opacity: 0.42; box-shadow: inset 0 1px 2px rgb(60 30 0 / 0.35); }
+.vy-band-h { border-radius: 99px 3px 3px 99px; background: #cf3350; }
+.vy-band-V { border-radius: 3px; background: linear-gradient(90deg, #cf3350, #d97a10); }
+.vy-band-a { border-radius: 3px 99px 99px 3px; background: #d97a10; }
+.vy-band-on { opacity: 1; }
 .vy-pin { position: absolute; left: var(--vy-at, 50%); top: 50%; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 99px; background: #fffaf0; box-shadow: inset 0 0 0 3px #6b4423, 0 2px 4px rgb(60 30 0 / 0.4); }
+.vy-bands { display: grid; margin-top: 4px; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; text-align: center; font-size: 11px; font-weight: 700; line-height: 1.15; }
+.vy-band-now { font-weight: 900; color: var(--hn-ink); }
 .vy-foods { display: flex; justify-content: space-between; gap: 8px; margin-top: 1px; font-size: 11px; font-weight: 700; line-height: 1.15; }
 .vy-tokens { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin-top: 4px; }
 .vy-token { display: flex; min-width: 0; min-height: 40px; align-items: center; gap: 4px; padding: 4px 3px 4px 5px; border-radius: 11px; text-align: left; line-height: 1.12; background: rgb(255 255 255 / 0.55); box-shadow: inset 0 0 0 1.5px rgb(120 80 40 / 0.22); -webkit-tap-highlight-color: transparent; }
@@ -7694,9 +7704,12 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .vy-opt i { margin-top: 2px; font-size: 12px; font-weight: 600; line-height: 1.22; color: var(--hn-ink-2); text-wrap: pretty; }
 .vy-opt-on { background: linear-gradient(#fff6d8, #ffeab4); box-shadow: inset 0 0 0 2.5px #b87708, 0 2px 0 #c98a1a; }
 .vy-opt-on i { color: var(--hn-ink); }
-.vy-ask { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
-.vy-ask h3 { margin-bottom: 0; }
-.vy-tip { flex: none; padding: 1px 8px; border-radius: 99px; font-size: 10.5px; font-weight: 900; line-height: 1.35; color: #fff; background: #3f7a1f; }
+/* Útok, výdrž, nebo obojí: tři dlaždice vedle sebe jen s ikonou, jménem a o kolik. Celou větu o vybrané má vždy řádek pod nimi */
+.vy-opts-t { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.vy-opts-t .vy-opt { min-height: 0; padding: 5px 5px 6px 7px; }
+.vy-opts-t .vy-opt i { margin-top: 1px; white-space: nowrap; }
+.vy-opts-t .vy-now { position: absolute; top: -7px; right: 4px; }
+.vy-said-t { display: block; min-height: 3.75em; margin-top: 4px; }
 /* Bylinka zapomnění (oddíl 138): řádek na záložce Duel a okno, ve kterém dospělý tvor dostane výchovu znovu. Teď = co umí doteď */
 .vy-herb { width: 30px; height: 30px; flex: none; object-fit: contain; }
 .vy-now { margin-left: auto; padding: 0 6px; border-radius: 99px; font-size: 10.5px; font-weight: 900; line-height: 1.5; color: #fff; background: #7a5a3c; }
@@ -7723,12 +7736,15 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
     .vy-opts-s .vy-now { position: absolute; top: -7px; right: 4px; }
     .vy-box { padding: 3px 9px 4px; }
     .vy-tokens { margin-top: 2px; }
-    .vy-scale { margin-top: 1px; }
+    .vy-ends { margin-top: 0; }
+    .vy-bar { height: 10px; margin-top: 3px; }
+    .vy-pin { width: 18px; height: 18px; margin: -9px 0 0 -9px; }
+    .vy-bands { margin-top: 3px; }
     .vy-opt { min-height: 0; padding: 4px 7px 6px; }
     .vy-opts { gap: 5px; }
     .vy-group h3 { margin-bottom: 3px; }
-    .vy-ask { margin-bottom: 3px; }
-    .vy-ask h3 { margin-bottom: 0; }
+    .vy-opts-t .vy-opt { padding: 3px 4px 4px 6px; }
+    .vy-said-t { margin-top: 3px; font-size: 12px; }
     .vy-wait { margin-top: 1px; }
     .vy-choose { min-height: 32px; }
     .vy-text { margin-top: 2px; line-height: 1.24; }
@@ -7740,6 +7756,7 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 @media (prefers-color-scheme: dark) {
     .vy-a { --vy: #ffb37d; }
     .vy-h { --vy: #ff9fac; }
+    .vy-V { --vy: #ffb08f; }
     .vy-r { --vy: #f6cf62; }
     .vy-l { --vy: #8fdcae; }
     .vy-s { --vy: #adbfff; }
@@ -7747,8 +7764,6 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
     .vy-b { --vy: #7fd8ee; }
     .vy-c { --vy: #ff9ad4; }
     .vy-float { background: rgb(40 27 15 / 0.95); box-shadow: 0 0 0 1.5px rgb(255 214 150 / 0.35), 0 4px 10px rgb(0 0 0 / 0.6); }
-    .vy-bar { background: linear-gradient(90deg, #d2405b, #7d3a42 45%, #5b4430 50%, #86602a 55%, #e08a1e); }
-    .vy-bar::before { background: #f6e9d0; }
     .vy-pin { background: #3a2817; box-shadow: inset 0 0 0 3px #f6e9d0, 0 2px 4px rgb(0 0 0 / 0.6); }
     .vy-token { background: rgb(20 12 8 / 0.4); box-shadow: inset 0 0 0 1.5px rgb(255 214 150 / 0.2); }
     .vy-token[aria-pressed="true"] { box-shadow: inset 0 0 0 2px #e0bf8d; }
@@ -7756,7 +7771,6 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
     .vy-lead[aria-pressed="true"] { box-shadow: inset 0 0 0 2px #f0be57, 0 2px 0 #8a5f14; }
     .vy-opt { background: rgb(20 12 8 / 0.4); box-shadow: inset 0 0 0 1.5px rgb(255 214 150 / 0.22); }
     .vy-opt-on { background: linear-gradient(#6d4d1b, #4f3711); box-shadow: inset 0 0 0 2.5px #f0be57, 0 2px 0 #8a5f14; }
-    .vy-tip { color: #10240a; background: #a9d876; }
 }
 /* Přání dne (oddíl 137, nest-prani-dne-ui.js): bublina tvora ve scéně. Místo a šířku (--hn-prani-x, -y, -w) i směr ocásku (--hn-prani-tail)
    počítá JS podle toho, kde tvor doopravdy je: pod ním nad tlačítky (.hn-prani-dole), nebo nad hlavou (.hn-prani-nahore). Nad hlavou má
@@ -8153,6 +8167,7 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .nv-steps li > span:last-child { min-width: 0; flex: 1; }
 .nv-step-art { display: flex; width: 82px; flex: none; align-items: center; justify-content: center; }
 .nv-step-art > img { width: 52px; height: 52px; object-fit: contain; }
+.nv-lamps-two img + img { margin-left: -12px; margin-top: 8px; }
 .nv-lamps { display: flex; }
 .nv-lamps img { width: auto; height: 38px; margin: 0 -2px; }
 .nv-play { --dk-w: calc(var(--nv-h) * 0.115); padding: 4px 0 2px 4px; }
