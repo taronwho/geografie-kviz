@@ -24,7 +24,7 @@
 
     const api = { DELAY, DELAY_PLACED, BLOCKERS, blocked, TILE_NAMES };
     const create = (ctx) => {
-        const { BTN, BTN_SOFT, deps, dialog, eggImg, esc, feather, here, img, isHome, load, Nest, plural, pruvodce, save, step, tint, today } = ctx;
+        const { BTN, BTN_SOFT, deps, dialog, eggImg, esc, feather, here, img, isHome, load, Nest, plural, prepareSound, pruvodce, save, sound, step, tint, today } = ctx;
         const doc = root.document;
         let timer = 0;
         const wrapEl = () => deps.appContent && deps.appContent.firstElementChild;
@@ -110,16 +110,19 @@
             const id = want && Nest.realFree(state.c[want]) ? want : pending.find(key => state.c[key].w === here()) || pending[0];
             if (!id) return false;
             const more = pending.filter(key => key !== id).length;
+            prepareSound('vejce');
             const shown = dialog('Nové vejce', takeHtml(state, id, -1, back ? 0 : more), (event) => {
                 const box = event.target.closest('[data-real-take]');
                 if (!box) return;
                 const tile = event.target.closest('[data-real-pick]');
                 if (tile) { choose(box, load(), id, Number(tile.dataset.realPick)); return; }
                 if (!event.target.closest('[data-real-save]')) return;
-                const result = Nest.realPick(load(), id, Number(box.dataset.realOn));
+                const pick = Number(box.dataset.realOn);
+                const result = Nest.realPick(load(), id, pick);
                 if (!result.ok) { deps.showToast(result.reason); return; }
                 stopWatch();
                 save(result.state);
+                sound(pick === -1 ? 'vejce-tuk' : 'vejce-nater');
                 if (back) back(); else deps.closeDialog();
                 if (ctx.render) ctx.render();
                 if (!back && Nest.realPending(result.state).length) root.setTimeout(() => { if (!layer()) openTake(); }, 350);
@@ -195,6 +198,7 @@
                 if (next) next.scrollLeft = left;
                 refresh(fresh);
             };
+            prepareSound('vejce');
             const shown = dialog('Přemalovat vejce', repaintHtml(state, id, pick, Boolean(back)), (event) => {
                 const box = event.target.closest('[data-real-repaint]');
                 if (!box) return;
@@ -209,6 +213,7 @@
                 const result = Nest.realRepaint(load(), id, pick);
                 if (!result.ok) { deps.showToast(result.reason); return; }
                 save(result.state);
+                sound(pick.n === 0 ? 'hnizdo-koupel' : 'vejce-nater');
                 deps.showToast(pick.n === 0 ? 'Vejce je zase přírodní.' : `Vejce je přemalované. -${plural(result.price, 'peříčko', 'peříčka', 'peříček')}`);
                 if (back) back(); else deps.closeDialog();
                 if (ctx.render) ctx.render();

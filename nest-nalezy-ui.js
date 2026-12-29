@@ -21,7 +21,7 @@
             : 'Zatím je prázdná. V den, kdy se o někoho doma postaráš, ti některý tvor občas přinese nález, který se nedá koupit.');
 
     const create = (ctx) => {
-        const { BTN, BTN_SOFT, calm, deps, dialog, esc, fem, img, load, Nest, plural, root, shortDate, sound, thumb } = ctx;
+        const { BTN, BTN_SOFT, calm, deps, dialog, esc, fem, hlasy, img, load, Nest, plural, root, shortDate, thumb } = ctx;
         const step = (key, reopen) => { if (ctx.step) ctx.step(key, reopen); };
         const factHtml = (fact) => `<div data-nalez-fact class="hn-panel flex w-full items-start gap-2.5 rounded-2xl px-3 py-2.5 text-left">
             ${img('icons/topics/sova-radost.webp', 'h-10 w-10 shrink-0 object-contain')}
@@ -81,7 +81,7 @@
                     deps.showToast(`${who} ti ${c ? fem(c, 'přinesla', 'přinesl') : 'přinesl'} nález: ${name}. Je ve vitríně v Zásobě.`);
                     return;
                 }
-                sound('nestPet');
+                hlasy.voice(Nest.lookOf(c));
                 dialog('Nález!', `
                     <div data-nalez-new="${nalez.id}" class="flex flex-col items-center gap-3 text-center">
                         <div class="flex items-end justify-center gap-2" aria-hidden="true">
