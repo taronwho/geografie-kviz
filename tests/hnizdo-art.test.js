@@ -65,7 +65,9 @@ const LAYERS = CRACKS.map(name => `${name}-vrstva`);
 const SCENES = [...SPECIES.flatMap(s => [1, 2, 3, 4, 5].map(n => `hnizdo-${s}-${n}`)), ...EGGS, ...SHELLS, ...THEMED, ...THEMED_SHELLS].map(name => `${name}-scena`);
 const ITEMS = ['pomocnik-babicka-sova', 'pericko', 'pericka-hromadka', 'denni-balicek', 'darek-od-sovy', 'ikona-hnizdo', 'ikona-trznice', 'mudrlant-vejce', 'ikona-fotak',
     // Ikony profilu tvora a okna Víc (docs/OBRAZKY.md oddíl 62, č. 1980–1993): vlastnosti a talent, dlaždice Víc, akce profilu
-    ...['moudrost', 'odvaha', 'hravost', 'pouto', 'talent', 'sklad', 'album', 'vyzdoba', 'partak-strazce', 'za-partaka', 'za-strazce', 'prestehovat', 'do-lesa', 'do-hnizda'].map(id => `ikona-${id}`)];
+    ...['moudrost', 'odvaha', 'hravost', 'pouto', 'talent', 'sklad', 'album', 'vyzdoba', 'partak-strazce', 'za-partaka', 'za-strazce', 'prestehovat', 'do-lesa', 'do-hnizda'].map(id => `ikona-${id}`),
+    // Zážitky v záložce Užít si (docs/obrazky/131-ikony-zazitku.md)
+    ...['pravek', 'jezirko', 'prales', 'zidka', 'dvorek', 'louka', 'dilna', 'hrad', 'ohen', 'sopka', 'sluj', 'stit', 'horska', 'oaza', 'savana', 'potok', 'laguna', 'kra', 'utes', 'nebesa', 'lotos', 'nora', 'kmen', 'haj', 'usvit', 'vcelin', 'jezero', 'paseka', 'svatyne', 'tun', 'tundra', 'zeland', 'lednacek', 'cetie', 'vlhovec', 'tukan', 'ara', 'kolibrik', 'brylaty', 'tinama', 'husa', 'postolka', 'pav', 'sokol', 'kulik', 'pelikan', 'papuchalk', 'alkoun', 'strakapoud', 'brhlik', 'emu', 'pustovka', 'pohladit', 'pomazlit'].map(id => `zazitek-${id}`)];
 // Široké obrázky do scény: vlaječky přes celou dutinu (oddíl 52) a pásy nepořádku podle místa a skupiny tvora (oddíl 94, tabulky
 // v nest-neporadek-ui.js), oříznuté na obsah, bez čtvercového rámu
 // Girlandy (hvězdičky, listí) visí obloukem, jsou o něco vyšší než vlaječky
