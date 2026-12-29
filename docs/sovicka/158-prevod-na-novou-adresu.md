@@ -1,4 +1,4 @@
-## 158. Převod hry na novou adresu mudrlant.eu (připraveno 28. 12. 2026, schéma 125, vypnuto)
+## 158. Převod hry na novou adresu mudrlant.eu (připraveno 28. 12. 2026, schéma 125, od 29. 12. 2026 stupeň zkouska)
 
 Hra se stěhuje z `taronwho.github.io/geografie-kviz/app/` na `mudrlant.eu/app/`. Postup hráče bez účtu a část údajů přihlášených je jen
 v úložišti prohlížeče pod starou adresou a nová adresa se k němu nedostane. Převod ho přenese přes server, zašifrovaně a jen na chvíli.
@@ -10,8 +10,8 @@ Logika je v `prenos.js`, obrazovky a napojení v `prenos-ui.js`, server v bloku 
 
 | Stupeň | Co se děje |
 |---|---|
-| `vypnuto` (teď) | hráč nevidí nic a server se na nic neptá. Slouží i jako záchranná brzda: kdyby nová adresa nešla, převedený hráč hraje dál na staré |
-| `zkouska` | jen vývojářský režim, nebo telefon, na kterém se jednou otevřela adresa s `?prevod=zkouska`. Karta na Dnes a řádek na Já ano, okno se samo neotevře. Odkaz s kódem funguje na nové adrese vždy a v ikoně na ploše je vidět i zadání kódu, protože parametr z adresy se do ní nedostane |
+| `vypnuto` | hráč nevidí nic a server se na nic neptá. Slouží i jako záchranná brzda: kdyby nová adresa nešla, převedený hráč hraje dál na staré |
+| `zkouska` (teď) | jen vývojářský režim, nebo telefon, na kterém se jednou otevřela adresa s `?prevod=zkouska`. Karta na Dnes a řádek na Já ano, okno se samo neotevře. Odkaz s kódem funguje na nové adrese vždy a v ikoně na ploše je vidět i zadání kódu, protože parametr z adresy se do ní nedostane |
 | `vsem` | navíc okno Mudrlant se stěhuje, jednou denně, jen na Dnes a v klidu |
 
 Před zapnutím musí být hotové: `https` na mudrlant.eu, aktualizace databáze 124 → 125, adresa `https://mudrlant.eu/app/` povolená

@@ -364,7 +364,8 @@
         // v domově, hýl v krmítku. Název a ikonu dá domov (zaplavat si, vyhřát se u uhlíků), jednou denně zdarma
         domov: { label: 'Oblíbené', action: 'Užít si', done: 'Hotovo', icon: 'house', every: 1, home: true, feathers: Domovy.CARE_FEATHERS }
     };
-    const OWL_NEEDS = ['hlad', 'cistota', 'nalada', 'odpocinek', 'voda'];
+    // Pořadí tlačítek: uspání až nakonec (přání uživatele 29. 12. 2026)
+    const OWL_NEEDS = ['hlad', 'cistota', 'nalada', 'voda', 'odpocinek'];
     // Potřeby, které jdou splnit i bez předmětu (mazlení); za předmět je peříčko navíc. Vejce zahřeje jen dečka (WARM_ITEM), první
     // uspání za den jen lampička nebo polštářek (od 30. 11. 2026, docs/SOVICKA.md oddíl 17).
     const FREE_NEEDS = ['nalada', 'voda'];
@@ -4303,7 +4304,7 @@
         kulik: { name: 'Severský poutník', text: 'Z vlhké louky přinese žížalky a 1 peříčko.', brings: 'žížalky a 1 peříčko', gift: { f: 1, i: { zizalky: 1 } } },
         vlhovec: { name: 'Strážce mokřadu', text: 'Nasbírá mezi stébly hrst semínek pro mládě.', brings: 'semínka', gift: { i: { seminka: 1 } } },
         dudek: { name: 'Korunovaný hledač', text: 'Na teplé louce nachytá kobylky a přidá 1 peříčko.', brings: 'kobylky a 1 peříčko', gift: { f: 1, i: { kobylky: 1 } } },
-        vlha: { name: 'Duhový letec', text: 'Z vyhřáté pískovny přinese cvrčka a 2 peříčka.', brings: 'cvrčka a 2 peříčka', gift: { f: 2, i: { cvrcek: 1 } } },
+        vlha: { name: 'Duhový letec', text: 'Z vyhřáté pískovny přinese misku s brouky a 2 peříčka.', brings: 'misku s brouky a 2 peříčka', gift: { f: 2, i: { brouci: 1 } } },
         papuchalk: { name: 'Lovec z útesu', text: 'Ponoří se do chladných vln a přinese mláděti rybičku.', brings: 'rybičku', gift: { i: { rybicka: 1 } } },
         kivi: { name: 'Noční čmuchal', text: 'Vyčmuchá v mechu čerstvé žížalky pro mládě.', brings: 'žížalky', gift: { i: { zizalky: 1 } } },
         pav: { name: 'Královské pírko', text: 'Nechá mláděti zářivé pírko a 3 peříčka navíc.', brings: '3 peříčka a zrcátko', gift: { f: 3, i: { zrcatko: 1 } } },

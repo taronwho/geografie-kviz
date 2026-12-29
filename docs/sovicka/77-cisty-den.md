@@ -15,8 +15,9 @@ peříček a balíček karet je jinak: viz Pestré dárky a milníky série ní�
 - **Upozornění** (`app.js` `cleanAlerts`), každé čekající se počítá:
   - čipy odměn na Dnes: Truhla týdne, Dárek, Zlatá truhla, Sezóna, Kronika týdne a Včerejší záhada (Kronika a záhada jdou skrýt,
     ostatní otevřít). Záchrana série se nepočítá: je to volba (jde ji nechat být), ne upozornění;
-  - Soupeři, tedy tečka na liště (`waitingRows`): zápas turnaje, rozehraná vlastní výzva, příchozí výzvy, Dobývání na tahu
-    a žádosti o přátelství (jen přihlášený hráč);
+  - Soupeři, tedy tečka na liště (`waitingRows`): zápas turnaje, rozehraná vlastní výzva, příchozí výzvy
+    a žádosti o přátelství (jen přihlášený hráč). Dobývání (tahy ani pozvánky) se od 29. 12. 2026 nepočítá: není mezi
+    denními hrami (přání uživatele). Tečka u Soupeřů a řádek Čeká na tebe ho ukazují dál;
   - žárovka u sovy: nepřečtená zajímavost dne, čekající tip, nebo pozvánka do turnaje, která už se v tomhle spuštění ukázala
     (stejně jako `updateFactHint`, ale bez vedlejších účinků);
   - neotevřené balíčky karet v Hnízdě.

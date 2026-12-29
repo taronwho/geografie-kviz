@@ -2397,8 +2397,8 @@ test('Hnízdo: věci z inventáře přetažením, stránky lesa, hýlek, pohrát
             // zahřátí, hlídání a posilovače, které hráč má (vitamíny; teplý kámen je jen pro vejce). Na záložkách nejsou žádná čísla
             const top = tabs.filter(x => !x.low);
             const low = tabs.filter(x => x.low);
-            assert.deepEqual(top.map(x => x.id), ['hlad', 'cistota', 'nalada', 'odpocinek', 'voda']);
-            assert.deepEqual(top.map(x => x.text), ['Nakrmit', 'Vykoupat', 'Pohrát', 'Uspat', 'Napojit']);
+            assert.deepEqual(top.map(x => x.id), ['hlad', 'cistota', 'nalada', 'voda', 'odpocinek']);
+            assert.deepEqual(top.map(x => x.text), ['Nakrmit', 'Vykoupat', 'Pohrát', 'Napojit', 'Uspat']);
             const LOW = { uklid: 'Uklidit', uceni: 'Učit se', zima: 'Zahřát', hlidani: 'Hlídání', posily: 'Posílit' };
             assert.deepEqual(low.map(x => x.id), Object.keys(LOW).filter(id => low.some(x => x.id === id)), 'spodní záložky ve stálém pořadí');
             for (const id of ['zima', 'hlidani', 'posily']) assert.ok(low.some(x => x.id === id), `spodní záložka ${id}`);

@@ -9716,3 +9716,9 @@ body:has(#conquest-hub) #app-header { display: none; }
     .cq-table .bg-rose-50, .cq-table [class*="bg-rose-950"] { background: linear-gradient(#5e2028, #45141c); color: #ffc9b8; box-shadow: 0 0 0 2px #14060a, inset 0 1.5px 0 rgb(255 200 180 / 0.2), 0 3px 0 1px #14060a; }
     #conquest-hub:has([data-cq-list])::after { opacity: 0.16; mix-blend-mode: normal; }
 }
+
+/* Místo, kde se ukáže fotka otázky (app.js photoFrame): prvních 0,6 s nic, při delším čekání se plocha jemně rozsvěcí */
+.photo-wait { opacity: 0; background: linear-gradient(100deg, transparent 20%, rgb(255 255 255 / 0.45) 50%, transparent 80%); }
+@media (prefers-color-scheme: dark) { .photo-wait { background: linear-gradient(100deg, transparent 20%, rgb(255 255 255 / 0.08) 50%, transparent 80%); } }
+@media (prefers-reduced-motion: no-preference) { .photo-wait { animation: photoWait 1.6s ease-in-out 0.6s infinite; } }
+@keyframes photoWait { 50% { opacity: 1; } }
