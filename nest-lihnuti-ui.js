@@ -143,6 +143,7 @@
         'prirodni-vazka': [196, 116, 316, 451],
         'prirodni-virginsky': [113, 87, 399, 451],
         'prirodni-vlastovka': [144, 137, 369, 452],
+        'prirodni-vlha': [143, 142, 369, 451],
         'prirodni-vlhovec': [141, 130, 371, 452],
         'prirodni-vrabec': [137, 128, 375, 452],
         'prirodni-vyr': [106, 76, 406, 452],

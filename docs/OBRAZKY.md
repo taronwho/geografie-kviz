@@ -140,3 +140,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [131. Hnízdo – 54 ikon zážitků v záložce Užít si: Muse Image 2, šest archů (366 kreditů), prompty](obrazky/131-ikony-zazitku.md)
 - [133. Hnízdo – Hnízdo ve větvích a ikony vrbových proutků a zážitku: Muse Image 2, čtyři obrázky (244 kreditů), prompty a usazení](obrazky/133-hnizdo-ve-vetvich.md)
 - [134. Hnízdo – dudek chocholatý (ptáci z ČR): fáze 1–5, roztažená křídla a přírodní vejce přes Antigravity `generate_image` (č. 5105–5114)](obrazky/134-dudek-chocholaty.md)
+- [135. Hnízdo – vlha pestrá (ptáci z ČR): fáze 1–5, roztažená křídla a přírodní vejce přes Antigravity `generate_image` (č. 5115–5124)](obrazky/135-vlha-pestra.md)

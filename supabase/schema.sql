@@ -12536,7 +12536,7 @@ language sql immutable set search_path = public as $$
                 ('cetie', 'vzacne', 70, 'malba', '[]', false, false), ('emu', 'vzacne', 70, 'malba', '[]', false, false),
                 ('tinama', 'vzacne', 70, 'malba', '[]', false, false), ('sokol', 'vzacne', 70, 'malba', '[]', false, false),
                 ('kulik', 'vzacne', 70, 'malba', '[]', false, false), ('vlhovec', 'vzacne', 70, 'malba', '[]', false, false),
-                ('dudek', 'vzacne', 70, 'malba', '[]', false, false),
+                ('dudek', 'vzacne', 70, 'malba', '[]', false, false), ('vlha', 'vzacne', 70, 'malba', '[]', false, false),
                 ('chameleon', 'vzacne', 70, 'malba', '[]', false, false), ('jesterka', 'vzacne', 70, 'malba', '[]', false, false),
                 ('uzovka', 'vzacne', 70, 'malba', '[]', false, false), ('varan', 'vzacne', 70, 'malba', '[]', false, false),
                 ('kareta', 'vzacne', 70, 'malba', '[]', false, false),
@@ -12638,7 +12638,7 @@ language sql immutable set search_path = public as $$
             "americky", "sykora", "kos", "vrabec", "cap", "vlastovka", "kachna", "cervenka", "stehlik", "sojka", "straka",
             "strakapoud", "holub", "brhlik", "postolka", "havran", "rousny", "belavy", "krahujova", "snezna", "bradaty", "vyr",
             "blakiston", "trpaslici", "lednacek", "tukan", "plamenak", "papuchalk", "kivi", "pav", "kolibrik", "husa", "labut",
-            "pelikan", "kakadu", "ara", "krkavec", "alkoun", "drozd", "cetie", "emu", "tinama", "sokol", "kulik", "vlhovec", "dudek",
+            "pelikan", "kakadu", "ara", "krkavec", "alkoun", "drozd", "cetie", "emu", "tinama", "sokol", "kulik", "vlhovec", "dudek", "vlha",
             "chameleon", "jesterka", "uzovka", "varan", "kareta", "konik", "mlok", "strasna", "dvoubarva", "barvirska", "trojbarva", "rohatka", "koi",
             "beruska", "vazka", "svetluska", "tarantule",
             "rohac", "snek", "rumenice", "tesarik", "golias", "chobotnice"]'::jsonb)
@@ -19000,7 +19000,8 @@ end $$;
 -- 127: nový domov Hnízdo ve větvích (koruna) pro ptáky, kteří si staví hnízdo ve větvích, a pro jejich vejce (nest_domov_ids), viz
 --     docs/sovicka/171-hnizdo-ve-vetvich.md. Stavbu a vrbové proutky server nezná.
 -- 128: dudek chocholatý (ptáci z ČR) v katalogu Hnízda (nest_admin_catalog: species i real), viz docs/sovicka/174-dudek-chocholaty.md.
+-- 129: vlha pestrá (ptáci z ČR) v katalogu Hnízda (nest_admin_catalog: species i real), viz docs/sovicka/175-vlha-pestra.md.
 create or replace function public.schema_version() returns integer
-language sql immutable as $$ select 128 $$;
+language sql immutable as $$ select 129 $$;
 revoke all on function public.schema_version() from public, anon;
 grant execute on function public.schema_version() to authenticated;
