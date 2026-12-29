@@ -27,9 +27,13 @@ Měřeno na 360×640 s procesorem zpomaleným 4×:
 
 | Co | Před | Po |
 |---|---|---|
-| Zaútočit → otázka | 960 ms | 500 ms |
-| Odpověď → výsledek na mapě | 2 670 ms | 1 890 ms |
-| Přiblížení, nejpomalejších 5 % snímků | 33 ms | 17 ms |
+| Nejdelší zaseknutí po otevření hry | 2 200–2 600 ms | 270–310 ms |
+| Zaútočit → otázka (druhý a další tah) | 960 ms | 500 ms |
+| Zaútočit → otázka (hned po otevření hry) | 970 ms | 2 100–3 000 ms |
+| Odpověď → výsledek na mapě | 2 700 ms | 1 870–2 200 ms |
+
+První otázka hned po otevření hry čeká na zásoby otázek. Dřív se kvůli nim na začátku zasekla celá mapa, teď se mapou dá mezitím hýbat. Kdo
+si mapu nejdřív pár sekund prohlíží, na otázku nečeká.
 
 ### Opravené chyby
 
@@ -43,6 +47,7 @@ Měřeno na 360×640 s procesorem zpomaleným 4×:
 
 ### V kódu
 
+- `conquest-zvuky.js`: kdy který zvuk hry zazní, každý děj jednou (oddíl 170).
 - `conquest-menu.js`: rozcestník, seznamy po stránkách (`pagesOf`, `unitsFor`), hra před začátkem, okno Pomůcky.
 - `conquest-strany-ui.js`: změří místo na displeji a podle něj určí, kolik řádků je na stránce. Totéž dělá s kronikou pod mapou.
 - `conquest-deska.js`: obrazovka hry (lišta, mapa, řádek Co teď, pořadí, kronika) a zkrácená jména (`shortNames`).
