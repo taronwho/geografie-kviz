@@ -45,7 +45,7 @@
         const doc = ctx.doc || (typeof document !== 'undefined' ? document : null);
         const win = ctx.win || (typeof window !== 'undefined' ? window : null);
         const random = ctx.random || Math.random;
-        const now = ctx.now || (() => Date.now());
+        const now = ctx.now || (() => performance.now());
         const every = ctx.setInterval || ((fn, ms) => setInterval(fn, ms));
         const stopEvery = ctx.clearInterval || ((id) => clearInterval(id));
         const load = ctx.fetch || ((url) => fetch(url));
