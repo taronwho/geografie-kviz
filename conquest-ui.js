@@ -89,6 +89,7 @@
         // a zavřel, na místě čeká (conquest-pamet.js). window.MUDRLANT_CONQUEST_ONLY = jen tato forma otázky (testy)
         const memory = Pamet.create({ storage, answerKey: (question) => C.answerKey(question) });
         let prepared = null; // { key, promise }
+        // Domovský hrad má otázku aspoň úrovně 1, i bez hradeb
         const prepare = (target, kind) => {
             const info = game.view.owners.get(target) || { level: 0 };
             const budget = game.view.budget || { period: 0, used: 0 };
@@ -100,7 +101,7 @@
             if (prepared && prepared.key === key) return prepared.promise;
             const data = game.data;
             const waiting = memory.pinned(game.id, place);
-            const promise = waiting ? Promise.resolve(waiting.question) : topics().catch(() => ({})).then(loaded => C.prepareQuestion({ data, territory: target, level: info.level || 0, topics: loaded, seed, avoid: asked, only,
+            const promise = waiting ? Promise.resolve(waiting.question) : topics().catch(() => ({})).then(async (loaded) => { await C.warmPools(data, loaded); return loaded; }).then(loaded => C.prepareQuestion({ data, territory: target, level: Math.max(info.level || 0, info.home ? 1 : 0), topics: loaded, seed, avoid: asked, only,
                 roundFor: deps.roundFor || null, timeout: C.ROUND_TIMEOUT }));
             // Obrázky otázky (vlajky) se stahují hned jako blob, ať je otázka ukáže bez čekání
             promise.then(question => { const Blob = root.MudrlantPhotoBlob; if (Blob) questionPhotos(question).forEach(photo => Blob.load(photo.url)); }).catch(() => null);
@@ -911,8 +912,8 @@
                     roundHidden: new Set() };
                 renderGame();
                 if (penaltyNews(state)) deps.showToast(C.PENALTY_TEXT);
-                // Témata a zásoby otázek pro mapu se připraví hned (první otázka pak nečeká na jejich sestavení)
-                topics().then(loaded => { if (game && game.data === data) C.poolsOf(data, loaded); }).catch(() => null);
+                // Témata a zásoby otázek pro mapu se připraví hned, po kouscích, ať se mapa nezasekne (první otázka pak na nic nečeká)
+                topics().then(loaded => (game && game.data === data ? C.warmPools(data, loaded, { alive: () => Boolean(game && game.data === data) }) : null)).catch(() => null);
                 if (game.view.finished) { if (!state.claimed) claim(id); finale(); }
                 else checkRevive();
                 schedule();
@@ -1449,7 +1450,9 @@
             if (!holder) return;
             holder.innerHTML = `<div class="cq-banner cq-banner-in flex max-w-full items-center gap-1.5 rounded-xl px-3 py-1.5 text-[14px]" role="status"><i data-lucide="${icon}" class="h-4 w-4 shrink-0"></i><span class="min-w-0">${esc(text)}</span></div>`;
             deps.renderIcons(holder);
-            setTimeout(() => { if (holder.isConnected) holder.innerHTML = ''; }, reduced() ? 2400 : 2700);
+            // Zmizí jen tahle zpráva: novější na jejím místě má vlastní čas
+            const shown = holder.firstElementChild;
+            setTimeout(() => { if (shown) shown.remove(); }, reduced() ? 2400 : 2700);
         };
 
         // --- Tah: otázka a výsledek ---

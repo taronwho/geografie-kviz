@@ -174,3 +174,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [163. Cestovní pas: osobní stránka s mapou světa, opravdová razítka a cesta za chybějícími státy (28. 12. 2026)](sovicka/163-cestovni-pas.md)
 - [164. Rychlá stavba domova a vejce ve správném prostředí (29. 12. 2026)](sovicka/164-stavba-domova.md)
 - [167. Dobývání: revize menu, lobby, obrazovky hry a plynulosti (29. 12. 2026)](sovicka/167-dobyvani-revize.md)
+- [168. Otázky v Dobývání: víc druhů, střídání oborů a chudá území (29. 12. 2026)](sovicka/168-dobyvani-otazky.md)
