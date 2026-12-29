@@ -77,7 +77,7 @@ test('vejce: 7 dní tepla, růst jen ve dny péče, líhnutí a druh', () => {
     assert.equal(Nest.care(s, at(9), 'teplo', 'decka').ok, true, 'péče jde dál (startovní dečka), ale vejce už neroste');
     const h = Nest.hatch(s, at(9), '  Pí<r>ko!!  ', 5);
     assert.ok(h.ok);
-    const c = owl(h.state);
+    const c = h.state.c['e-prvni']; // tvor s vlastním domovem (z kukaččího vejce) už v hnízdě ve stromě není
     assert.equal(c.name, 'Pírko');
     assert.ok(Nest.SPECIES_IDS.includes(c.sp));
     assert.equal(Nest.phaseOf(c), 1);

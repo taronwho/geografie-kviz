@@ -399,14 +399,14 @@
             chosen.push(pickId);
         }
         // Body síly: hrdina stejný jako hráčův, zbytek na vlastní tvory (+1 výdrž), pak na jejich tělo (to, které se k druhu hodí) a nakonec
-        // na naučené schopnosti (podle povahy bota)
+        // na naučené schopnosti (podle povahy bota), tu má jako u hráče jen tvor s posílením
         const heroHp = opts.heroHp || R.HERO_HP;
         let points = Math.max(0, (opts.points || 0) - Balicek.heroPoints(heroHp));
         const cards = chosen.map(id => ({ id, own: false, st: 1, src: 'bot' }));
         const order = Duel.shuffleBy(cards.map((c, i) => i), next);
         for (const i of order) if (points >= R.POINTS.own) { cards[i].own = true; points -= R.POINTS.own; }
         const one = (list) => list[Math.floor(next() * list.length)];
-        const raise = (key, step, choose) => { for (const i of order) if (cards[i].own && points >= step - 1e-9) { cards[i][key] = choose(cards[i].id); points -= step; } };
+        const raise = (key, step, choose) => { for (const i of order) if (cards[i].own && (key === 'vy' || cards[i].vy) && points >= step - 1e-9) { cards[i][key] = choose(cards[i].id); points -= step; } };
         raise('vy', R.POINTS.body, id => K.bodyHint(id) || one(Object.keys(R.BODY)));
         raise('sk', R.POINTS.skill, () => one([...Object.keys(R.SKILLS), ...(style.sk || []), ...(style.sk || [])]));
         // Ostatní karty ze všech jako u hráče (85.45), jen druh podle povahy přichází častěji

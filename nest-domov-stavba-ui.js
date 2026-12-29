@@ -120,7 +120,7 @@
                 const result = Nest.buildHome(load(), today(), id, kid, now());
                 if (!result.ok) { deps.showToast(result.reason); return; }
                 save(result.state);
-                sound('nest');
+                sound('hnizdo-stavba');
                 const end = () => celebrate(id, result);
                 if (!box) { if (result.done) end(); return; }
                 busy = true;
@@ -173,7 +173,7 @@
                 if (event.target.closest('[data-build-egg]')) { deps.closeDialog(); go(free); openEggs(free, eggs); }
             });
             render();
-            sound('nestHatch');
+            sound('hnizdo-rust');
         };
         return { hatchLine, openHome, plaque, tabsHtml };
     };

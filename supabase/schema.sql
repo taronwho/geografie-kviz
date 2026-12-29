@@ -18996,9 +18996,9 @@ end $$;
 --     zašifrovaný balík s postupem na 48 hodin, i pro hráče bez účtu, viz blok 125 a docs/sovicka/158-prevod-na-novou-adresu.md.
 -- 126: dva nové domovy v Hnízdě, Severská tundra a Novozélandský les (nest_domov_ids), viz docs/sovicka/164-stavba-domova.md. Stavba domova
 --     a její materiál server neznají: materiál se nekupuje, neprodává, nemění ani nedaruje.
--- 128: nový domov Hnízdo ve větvích (koruna) pro ptáky, kteří si staví hnízdo ve větvích, a pro jejich vejce (nest_domov_ids), viz
+-- 127: nový domov Hnízdo ve větvích (koruna) pro ptáky, kteří si staví hnízdo ve větvích, a pro jejich vejce (nest_domov_ids), viz
 --     docs/sovicka/171-hnizdo-ve-vetvich.md. Stavbu a vrbové proutky server nezná.
 create or replace function public.schema_version() returns integer
-language sql immutable as $$ select 128 $$;
+language sql immutable as $$ select 127 $$;
 revoke all on function public.schema_version() from public, anon;
 grant execute on function public.schema_version() to authenticated;

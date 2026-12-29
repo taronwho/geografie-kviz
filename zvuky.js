@@ -18,14 +18,47 @@
         'duel-legenda': { tone: null, gain: 0.6, rank: 3 },
         'duel-vyhra': { tone: 'record', gain: 0.6, rank: 4 }
     };
+    // Zvuky Hnízda (nest-hlasy.js): hlasy tvorů, péče, vejce, karty a dárky
+    const Hnizdo = typeof module === 'object' && module.exports ? require('./nest-hlasy.js') : self.MudrlantNestHlasy;
+    if (Hnizdo) Object.assign(FILES, Hnizdo.FILES);
+
     const MAX = 3;
     const VARY = 0.05;
+    const FAR = { gain: 0.6, cut: 2800 }; // karta soupeře na druhé straně stolu: tišší a bez výšek
+    const YIELD = 0.06; // slabší zvuk se za tuhle dobu ztiší, ať neskončí useknutě
+    const LOADERS = 6; // kolik souborů se stahuje naráz
     const DIR = 'zvuky/';
     const pathsOf = (name) => {
         const { takes = 1 } = FILES[name];
         return takes > 1 ? Array.from({ length: takes }, (_, i) => `${DIR}${name}-${i + 1}.mp3`) : [`${DIR}${name}.mp3`];
     };
-    const namesOf = (group) => Object.keys(FILES).filter(name => name.startsWith(`${group}-`));
+    const namesOf = (group) => Object.keys(FILES).filter(name => name === group || name.startsWith(`${group}-`));
+
+    // --- Zvuky kvízů, výsledků a her (oddíl 170), skupina = část jména před pomlčkou: stahuje se, až když je potřeba (app.js pripravZvuky) ---
+    // tah = drobný zvuk k pohybu ruky (slabší, při opakování trochu jiná výška), vec = děj ve hře, sláva = výsledek nebo oslava
+    const tah = (tone = null, takes = 1) => ({ tone, gain: 0.6, rank: 2, takes, vary: true });
+    const vec = (tone = null, takes = 1) => ({ tone, gain: 0.7, rank: 3, takes });
+    const slava = (tone = null, takes = 1) => ({ tone, gain: 0.7, rank: 5, takes });
+    Object.assign(FILES, {
+        'otazky-napoveda': tah(), 'otazky-serie3': vec(), 'otazky-serie5': vec(),
+        'vysledky-uroven': slava('level'), 'vysledky-titul': slava('title'), 'vysledky-odznak': slava('badge'), 'vysledky-rekord': slava('record'), 'vysledky-medaile': slava('badge'),
+        'vysledky-truhla': slava('record'), 'vysledky-strepek': vec('shard'), 'vysledky-serie-dne': slava(), 'vysledky-ochrana': slava(),
+        'retez-clanek': vec(), 'retez-praskne': vec(), 'retez-hotovy': slava(), 'retez-zachrana': vec(),
+        'razeni-zvedni': tah(null, 2), 'razeni-poloz': tah(null, 2), 'razeni-spravne': slava('correct'),
+        'vahy-zavazi': tah('snap', 2), 'vahy-naklon': vec('stamp', 2), 'vahy-rovnovaha': vec('correct'),
+        'hadej-karta': vec('stamp', 2), 'hadej-ano': vec('correct'), 'hadej-ne': vec('correct'), 'hadej-uhodnuto': slava('correct'),
+        'mapa-spendlik': tah(), 'mapa-odkryti': vec(),
+        'skladacka-zvedni': tah(), 'skladacka-zapadne': tah('snap'), 'skladacka-hotovo': slava('puzzle'),
+        'tajemna-napoveda': vec(), 'tajemna-rozlusteni': slava('correct'),
+        'boss-prichod': slava('bossRoar', 2), 'boss-zasah': vec('bossHit', 2), 'boss-zasah-velky': vec('bossStage', 2), 'boss-smich': vec('bossLaugh', 2), 'boss-porazen': slava('bossDown', 2), 'boss-vyhra': slava('record', 2),
+        'dobyvani-utok': vec(), 'dobyvani-dobyto': vec(), 'dobyvani-ubraneno': vec(), 'dobyvani-zasah-hradu': vec(), 'dobyvani-pad-hradu': slava(), 'dobyvani-muj-tah': vec(), 'dobyvani-zacatek': slava(), 'dobyvani-konec': slava(),
+        'sazky-zlata-otazka': vec('gold'), 'sazky-vklad': vec(null, 2), 'sazky-vyhra': slava('coins', 2),
+        'turnaj-postup': slava(), 'turnaj-vyrazeni': slava(), 'turnaj-vitez': slava(),
+        'pulnoc-hodiny': slava(), 'pulnoc-ohnostroj': vec(),
+        'pas-razitko': vec('stamp', 2), 'pas-stranka': tah(null, 2), 'pas-letadlo': vec(null, 2),
+        'den-hra-hotova': slava(), 'den-vse-hotovo': slava(), 'den-oslava': slava(null, 2),
+        'pratele-vyzva': slava()
+    });
 
     // env: { fetch, random } (testy podstrčí vlastní)
     const create = (env = {}) => {
@@ -45,9 +78,14 @@
                 try { Promise.resolve(ctx.decodeAudioData(data)).then(buffer => { if (buffer) ready[path] = buffer; }).catch(() => {}); } catch (error) { /* zůstane náhradní tón */ }
             }
         };
-        // Stáhne zvuky skupiny (duel, hnizdo). Co se nepovedlo, zkusí příště znovu
-        const prepare = (group, getCtx) => Promise.all(namesOf(group).flatMap(pathsOf).filter(path => load && !asked.has(path)).map(async (path) => {
-            asked.add(path);
+        // Stáhne zvuky skupiny (duel, kviz) po několika naráz v pořadí FILES. Co se nepovedlo, zkusí příště znovu
+        const prepare = (group, getCtx) => {
+            const queue = namesOf(group).flatMap(pathsOf).filter(path => load && !asked.has(path));
+            queue.forEach(path => asked.add(path));
+            const worker = async () => { while (queue.length) await fetchOne(queue.shift(), getCtx); };
+            return Promise.all(Array.from({ length: Math.min(LOADERS, queue.length) }, worker));
+        };
+        const fetchOne = async (path, getCtx) => {
             try {
                 const response = await load(path);
                 if (!response.ok) throw new Error(String(response.status));
@@ -55,14 +93,21 @@
                 const ctx = getCtx();
                 if (ctx) unpack(ctx);
             } catch (error) { asked.delete(path); }
-        }));
+        };
         const pick = (name) => {
             const paths = pathsOf(name).filter(path => ready[path]);
             const other = paths.length > 1 ? paths.filter(path => path !== last[name]) : paths;
             return other[Math.floor(random() * other.length)] || null;
         };
-        // Zahraje hned (patří k pohybu na ploše, do fronty tónů se nestaví). false = soubor ještě není, ať zazní náhradní tón
-        const play = (name, ctx, out) => {
+        const quiet = ({ source, gain }, ctx) => {
+            try {
+                if (gain.gain.setTargetAtTime) gain.gain.setTargetAtTime(0, ctx.currentTime, YIELD / 4);
+                source.stop(ctx.currentTime + YIELD);
+            } catch (error) { /* už dohrál */ }
+        };
+        // Zahraje hned (patří k pohybu na ploše, do fronty tónů se nestaví). far = karta soupeře, ozve se z druhé strany stolu.
+        // false = soubor ještě není, ať zazní náhradní tón
+        const play = (name, ctx, out, { far = false } = {}) => {
             const file = FILES[name];
             const path = pick(name);
             if (!path) return false;
@@ -70,7 +115,7 @@
             if (playing.length >= MAX) {
                 const weakest = playing.reduce((a, b) => (b.rank < a.rank ? b : a));
                 if (weakest.rank > file.rank) return true;
-                try { weakest.source.stop(); } catch (error) { /* už dohrál */ }
+                quiet(weakest, ctx);
                 playing = playing.filter(x => x !== weakest);
             }
             const source = ctx.createBufferSource();
@@ -78,16 +123,20 @@
             const rate = file.vary ? 1 + (random() * 2 - 1) * VARY : 1;
             source.buffer = ready[path];
             if (source.playbackRate) source.playbackRate.value = rate;
-            gain.gain.value = file.gain;
-            source.connect(gain);
+            gain.gain.value = file.gain * (far ? FAR.gain : 1);
+            const muffle = far && ctx.createBiquadFilter ? ctx.createBiquadFilter() : null;
+            if (muffle) { muffle.type = 'lowpass'; muffle.frequency.value = FAR.cut; source.connect(muffle); muffle.connect(gain); } else source.connect(gain);
             gain.connect(out);
             source.start(0);
             last[name] = path;
-            playing.push({ source, rank: file.rank, end: ctx.currentTime + ready[path].duration / rate });
+            playing.push({ source, gain, rank: file.rank, end: ctx.currentTime + ready[path].duration / rate });
             return true;
         };
-        return { has: (name) => name in FILES, toneOf: (name) => FILES[name].tone, prepare, unpack, play };
+        // Kdy (čas zvukového kontextu) skoro dozní zvuky, které teď hrají a nejsou jen drobnost: podle toho se řadí další (sound.js follow)
+        const TAIL = 0.4;
+        const freeAt = () => playing.filter(x => x.rank >= 3).reduce((max, x) => Math.max(max, x.end - x.source.buffer.duration * TAIL), 0);
+        return { has: (name) => name in FILES, toneOf: (name) => FILES[name].tone, freeAt, prepare, unpack, play };
     };
 
-    return { FILES, MAX, pathsOf, namesOf, create };
+    return { FILES, MAX, FAR, pathsOf, namesOf, create };
 });

@@ -88,6 +88,7 @@
             // Portrét bosse se nepřebarví podle obleku Mudrlanta (data-keep, look-robes.js)
             return item.keepArt ? html.replace('<img src=', '<img data-keep src=') : html;
         };
+        let doneNow = null; // hry dne hotové při posledním zjištění (zvuk za dohranou hru, zvuky-hra-ui.js)
         // Stav všech her dne: Hlavní hry (celé řádky) a Další hry (dlaždice, podle oblíbenosti); dohraná hra se zapíše jako dnes hraná
         const collect = () => {
             const soutez = ctx.soutez().map(norm).filter(Boolean);
@@ -98,7 +99,9 @@
             const played = (key) => (use.days[key] || []).length > 0;
             const hry = order(hryAll, ctx.readJson(KEY), day).map(item => ({ ...item, badge: item.badge || (item.isNew && !played(item.key) ? 'Nové' : '') }));
             const counted = [...soutez, ...hry].filter(item => item.counted);
-            return { soutez, hry, done: counted.filter(item => item.done), total: counted.length };
+            const done = counted.filter(item => item.done);
+            doneNow = { day, keys: done.map(item => item.key) };
+            return { soutez, hry, done, total: counted.length };
         };
 
         // --- Kroužek hotových her (SVG; délka oblouku atributem, ne stylem) ---
@@ -457,7 +460,7 @@
             if (tile) noteGame(tile.dataset.game);
         }, true);
 
-        return { render, relax, squeeze, openAll, openRewards, noteGame, collect, ringHtml, owlStale };
+        return { render, relax, squeeze, openAll, openRewards, noteGame, collect, seen: () => doneNow, ringHtml, owlStale };
     };
     factory.statics = statics;
     return factory;

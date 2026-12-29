@@ -31,7 +31,7 @@ Přání správce: tip o Burze (v Tipech od Mudrlanta žádný nebyl), současn�
   11. 12. 2026, oddíl 43) S Hnízdem (`nest`); kdo už posilovač dal
   (`nestBoosted` v `tipNest`: některý tvor má `c.boost`, v dospělosti se seznam maže), tip nedostane.
 - **Výchova do duelu (27. 12. 2026)**: tip *Výchova do duelu* (`hnizdo-vychova`, bez `news`, za ostatními tipy o Hnízdě, po
-  9 odpovědích): „Jídlo a hraní rozhodnou, jaký bude tvor v Karetním duelu. Maso, ryby a hmyz mu zvýší útok, rostliny, semínka a sušenky výdrž. Hračky ho učí schopnost. Dostane to, co bude mít nejvíc dní, než vyroste. Jak na tom je, uvidíš v jeho profilu pod Duel.“ S Hnízdem (`nest`). Výchovu popisuje oddíl 135.
+  9 odpovědích): „Maso, ryby a hmyz zvýší tvorovi v Karetním duelu útok, rostliny, semínka a sušenky výdrž. Když jí obojí podobně často, zvýší se od každého trochu. Hračky ho učí schopnost. Jak na tom je, uvidíš v jeho profilu pod Duel.“ S Hnízdem (`nest`). Výchovu popisuje oddíl 135.
 - **Tutoriál**: prohlídka má krok **Hnízdo** (`tutorial.js` `nest`, cíl `#nest-row`, na nízké obrazovce čip `[data-nest-chip]`). Kdo vejce
   nemá, tomu se krok vynechá a nepočítá. Nový hráč vejce ze začátku nemá, Mudrlant mu ho nabídne po 15 odpovězených otázkách (oddíl 151).
 - **Průvodce při první návštěvě Hnízda** (přání hráče 11. 12. 2026, podrobnější a s cestou zpátky od 28. 12. 2026: „zavede mě to do hnízda,

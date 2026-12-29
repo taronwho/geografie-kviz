@@ -22,7 +22,7 @@ Tři kroky po čtyřech kusech jako u ostatních domovů (oddíl 164): vrbové p
 
 ### Server a starší aplikace
 
-Schéma 128 přidává jen id domova (`nest_domov_ids`). Starší aplikace místo nezná a tvora v něm čte jako čekajícího, novější verze ho při sloučení vrátí do hnízda.
+Schéma 127 přidává jen id domova (`nest_domov_ids`). Starší aplikace místo nezná a tvora v něm čte jako čekajícího, novější verze ho při sloučení vrátí do hnízda.
 
 ### Testy
 
