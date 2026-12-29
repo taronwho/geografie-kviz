@@ -551,6 +551,11 @@ for _n, _base, _eyes in (
     ('krevetka-3', _KREVETKA, [{'ell': (686.2, 664.3, 34, 35.6)}]),
     ('krevetka-4', _KREVETKA, [{'ell': (749.7, 627.4, 30.8, 31.7)}]),
     ('krevetka-5', {**_KREVETKA, 'w': 5}, [{'ell': (794.6, 587.7, 23.5, 24.3)}]),
+    ('dudek-1', {**_KOI, 'w': 5, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (553.1, 556.0, 22.5, 21.5)}]),
+    ('dudek-2', {**_KOI, 'w': 5, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (573.6, 470.6, 20.5, 19.5)}]),
+    ('dudek-3', {**_KOI, 'w': 5, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (607.9, 399.3, 21.0, 20.0)}]),
+    ('dudek-4', {**_KOI, 'w': 5, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (647.4, 323.8, 22.5, 21.0)}]),
+    ('dudek-5', {**_KOI, 'w': 5, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (636.5, 367.9, 22.5, 21.5)}]),
 ):
     EYES[f'hnizdo-{_n}'] = {'make': VSE, 'base': _base, 'eyes': _eyes}
 # Vzory: drahokamový archaeopteryx má zlatou tvář se zrnitou kůží (kresba peří by na víčku nechala rezavé pruhy), víčko mozaikového triceratopse

@@ -157,6 +157,7 @@ Body obnovy:
 - `3a5276f2` (29. 12. 2026): nasazený stav před schématem 126 (rychlá stavba domova, Tajemná tůňka; schéma 125, PR #565, živě `mudrlant-37cdf34`).
 - `b016693b` (29. 12. 2026): nasazené zvuky Hnízda a skutečné hlasy zvířat, stav před schématem 127 (hnízdo ve větvích, výchova o dvou bodech, revize Dobývání; schéma 126, PR #568, živě `mudrlant-26e8d05`).
 - `47cc9fe2` (29. 12. 2026): nasazená revize Dobývání, hnízdo ve větvích a výchova o dvou bodech, stav před hudbou a papírovými zvuky duelu (schéma 127, PR #569, živě `mudrlant-0be77fc`).
+- `6a7bed95` (29. 12. 2026): nasazená hudba, papírové zvuky duelu a animace koupání, stav před schématem 128 (dudek chocholatý, ptáci z ČR; schéma 127, PR #570–#572).
 
 ## Testy
 - **Rychlá sada před nasazením** (přání uživatele 20. 12. 2026, platí pro každou změnu): logické testy oblasti, které se změna týká (`node --test tests/<oblast>*.test.js`), testy celku `tests/source-parts.test.js`, `tests/no-ellipsis.test.js` a `tests/docs.test.js`, prohlížečový test obrazovky, na které se pracovalo, a `tests/e2e-ui-audit.test.js` (vzhled, texty, lámání). Při změně okna i `tests/e2e-dialogs-fit.test.js`. Nejvýš dva prohlížečové soubory souběžně, velký `tests/e2e-nest.test.js` samostatně.
