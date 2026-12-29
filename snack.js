@@ -244,6 +244,7 @@
             const award = deps.awardXp(outcome.xp);
             g.outcome = { ...outcome, xp: { ...outcome.xp, badges: award && award.badges ? award.badges : [] } };
             if (deps.sound) deps.sound.answer(correct);
+            if (deps.run) deps.run(correct);
             render();
         };
         const again = () => {
