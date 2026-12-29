@@ -463,15 +463,16 @@ test('SQL: web push (odběry, tajemství, push_due, push_mark)', { skip: !availa
         q(`delete from push_sent`);
         const play = (uid, sql) => JSON.parse(last(ok(as(uid, TUE, sql))));
         const conquest = (uid) => dueRows(TUE, 9).filter(row => row.user === uid && row.kind.startsWith('conquest'));
-        const fastGame = () => {
-            const game = play(ONE, `select conquest_create('evropa', 2, null, 'min5', 2, 'private', 'cervena', 'lev', 20);`);
+        const newGame = (hours, period, minutes) => {
+            const game = play(ONE, `select conquest_create('evropa', 2, ${hours}, '${period}', 2, 'private', 'cervena', 'lev', ${minutes});`);
             play(TWO, `select conquest_join(null, '${game.code}', 'modra', 'orel');`);
             assert.equal(q(`select status from conquest_games where id = '${game.id}'`), 'running');
             return game;
         };
         for (const [uid, n] of [[ONE, 70], [TWO, 71]]) ok(as(uid, TUE, `select push_subscribe('${endpointOf(n)}', '${P256DH}', '${AUTH}');`));
         // Hra X: TWO dobude Slovensko hráče ONE a pak útočí marně, ONE dvakrát marně útočí: oba dohráli kolo 0
-        const x = fastGame();
+        // (kola po hodině: v rychlé hře začne další kolo samo a upozornění „všichni dohráli kolo“ nechodí, schéma 128)
+        const x = newGame(12, 'hour', null);
         q(`update conquest_territories set owner = null, level = 0, home = false, treasure = false where game_id = '${x.id}';
            update conquest_territories set owner = '${ONE}', home = (territory = 'Q213') where game_id = '${x.id}' and territory in ('Q213', 'Q214');
            update conquest_territories set owner = '${TWO}', home = true where game_id = '${x.id}' and territory = 'Q36';`);
@@ -481,7 +482,7 @@ test('SQL: web push (odběry, tajemství, push_due, push_mark)', { skip: !availa
         strike(ONE, x.id, 'Q40', false, 'Q213');
         strike(ONE, x.id, 'Q40', false, 'Q213');
         // Hra Y: kolo 0 skončí za minutu a půl (začalo před 3,5 minutami)
-        const y = fastGame();
+        const y = newGame(null, 'min5', 20);
         q(`update conquest_games set started_at = now() - interval '3 minutes 30 seconds', ends_at = now() + interval '16 minutes 30 seconds' where id = '${y.id}'`);
         // „Hra začala“ (schéma 109): kdo hru svým klepnutím nespustil a ještě nehrál; na telefon jednou za hru
         assert.deepEqual(conquest(ONE).filter(row => row.kind === 'conquest_start').map(row => [row.title, row.body, row.key]), [
