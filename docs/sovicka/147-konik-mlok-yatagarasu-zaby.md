@@ -24,7 +24,7 @@ Osm nových druhů v Hnízdě (celkem 105 druhů: 36 běžných, 41 vzácných a
 - `konik` (3 lucerny, 2/4, Pancíř, Vědění: dobereš 1 kartu),
 - `mlok` (3 lucerny, 2/5, Otrávená kůže / Trny 1),
 - `strasna` (4 lucerny, 2/3, Jed, Výpad),
-- `dvoubarva` (3 lucerny, 1/3, Jed, Vědění: +1 výdrž),
+- `dvoubarva` (3 lucerny, 1/2, do 29. 12. 2026 1/3, Jed, Vědění: +1 výdrž),
 - `barvirska` (4 lucerny, 2/5, Hlídka, Trny 1),
 - `trojbarva` (2 lucerny, 2/3, Rychlý, Lovec bezobratlých),
 - `rohatka` (5 luceren, 4/5, Výpad, Lovec bezobratlých),

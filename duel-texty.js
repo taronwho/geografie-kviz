@@ -97,6 +97,8 @@
     const HEAL_ONE = { art: 'stat-vydrz', s: '{konec} vrátí 1 výdrž jinému [tvému tvorovi|tvorovi soupeře], kterému jí chybí nejvíc.', d: '{konec} vrátí 1 výdrž jinému [tvému tvorovi|tvorovi soupeře]. Hra sama vybere toho, kterému chybí nejvíc.' };
     const GROW = { art: 'stat-vydrz', s: '{konec} se {mu} zvýší výdrž o 1.', d: '{konec} se {mu} pokaždé zvýší výdrž o 1.' };
     const thorns = (n) => ({ calm: true, art: 'stat-utok', s: `Tvor, který na {nej} zaútočí, ztratí navíc ${vydrze(n)}.`, d: `Tvor, který na {nej} zaútočí, ztratí ${vydrze(n)} navíc k té, kterou ztratí v boji.` });
+    const HEAL_TWO = { art: 'stat-vydrz', s: '{konec} vrátí 2 výdrže jinému [tvému tvorovi|tvorovi soupeře], kterému jí chybí nejvíc.', d: '{konec} vrátí 2 výdrže jinému [tvému tvorovi|tvorovi soupeře]. Hra sama vybere toho, kterému chybí nejvíc.' };
+    const REBIRTH = { art: 'stat-vydrz', s: 'Když je poprvé {porazeny}, hned se vrátí na pole s plnou výdrží.', d: 'Když je poprvé {porazeny}, hned se vrátí na pole s plnou výdrží. Útočit smí zase od [tvého příštího tahu|příštího tahu soupeře]. Podruhé už se nevrátí.', lost: c => c.rb === false, off: 'Jednou už se na pole vrátil. Podruhé se nevrátí.' };
     const LANTERN = { art: 'lucerna-sviti', s: 'Dokud je na poli, [dostaneš|dostane soupeř] na začátku každého svého tahu 1 lucernu navíc.', x: 'Na poli [ti|soupeři] dává každý tah 1 lucernu navíc.', d: 'Dokud je na poli, [dostaneš|dostane soupeř] na začátku každého svého tahu 1 lucernu navíc.' };
     const REVEAL = [
         { w: 'play', art: 'stav-lest', s: '{zahraj}, [uvidíš Lsti soupeře|uvidí tvoje Lsti] a [jeho|tvoji] tvorové přestanou být skrytí.', d: '{zahraj}, [uvidíš, jaké Lsti má soupeř nastražené|uvidí, jaké Lsti máš nastražené]. Lsti tím nezmizí a dál se spustí.' },
@@ -160,8 +162,10 @@
         snek: [GROW],
         rumenice: [thorns(1)],
         dracek: [{ w: 'play', art: 'stat-utok', s: '{zahraj}, každý [tvor soupeře|tvůj tvor] ztratí 1 výdrž.', d: '{zahraj}, ztratí každý [tvor soupeře|tvůj tvor] na poli 1 výdrž, i skrytý.' }],
-        fenix: [{ art: 'stat-vydrz', s: 'Když je poprvé {porazeny}, hned se vrátí na pole s plnou výdrží.', d: 'Když je poprvé {porazeny}, hned se vrátí na pole s plnou výdrží. Útočit smí zase od [tvého příštího tahu|příštího tahu soupeře]. Podruhé už se nevrátí.', lost: c => c.rb === false, off: 'Jednou už se na pole vrátil. Podruhé se nevrátí.' }],
-        robot: [{ art: 'stat-vydrz', s: '{konec} vrátí 2 výdrže jinému [tvému tvorovi|tvorovi soupeře], kterému jí chybí nejvíc.', d: '{konec} vrátí 2 výdrže jinému [tvému tvorovi|tvorovi soupeře]. Hra sama vybere toho, kterému chybí nejvíc.' }],
+        fenix: [REBIRTH],
+        bennu: [REBIRTH],
+        robot: [HEAL_TWO],
+        cinskydrak: [HEAL_TWO],
         noh: [{ w: 'play', art: 'rub', s: '{zahraj}, vrátí [soupeři|ti] do ruky vybraného tvora s cenou nejvýš 4 lucerny.', d: `{zahraj}, [vybereš tvora soupeře|vybere si tvého tvora] s cenou nejvýš 4 lucerny a ten se [vrátí soupeři|ti vrátí] do ruky. [Soupeř ho může zahrát znovu, ale musí ho znovu zaplatit.|Můžeš ho zahrát znovu, ale musíš ho znovu zaplatit.] Zvýšený útok a výdrž mu nezůstanou. Když už [má soupeř|máš] v ruce ${K.RULES.HAND_MAX} karet, vrácená karta se zahodí.` }],
         krtnik: [{
             art: 'stat-utok', s: 'Ve čtvrtém tahu po zahrání ztratí [hrdina soupeře|tvůj hrdina] 4 výdrže.',
