@@ -92,7 +92,7 @@
         };
         // Soupeř přijal. Hláška aplikace by štítek s časem zakryla, proto to tam na chvíli řekne sám
         const accepted = () => {
-            ui.sound.play('title');
+            ui.sound.play('duel-nalezeno');
             app.vibrate('record');
             const mine = chip;
             if (!mine) { ui.toast('Soupeř přijal Odvetu. Hra začne, až dáte Hrát oba.'); return; }

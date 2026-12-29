@@ -79,7 +79,7 @@
         const swap = (id, egg) => {
             ctx.closeBox();
             ctx.setPrep(ctx.exchange(ctx.load(), ctx.getPrep(), id, egg));
-            ctx.sound('snap');
+            ctx.sound('duel-vyber');
             ctx.render();
         };
         const actions = {
@@ -99,7 +99,7 @@
                 old.remove();
                 ctx.renderIcons(tile);
                 tile.querySelector(`[data-step="${step}"]`).focus({ preventScroll: true });
-                ctx.sound('snap');
+                ctx.sound('duel-vyber');
                 ctx.motion.run(tile.querySelector('.dk'), [{ transform: `translateX(${step * 26}px) rotate(${step * 5}deg)`, opacity: 0.1 }, { transform: 'none', opacity: 1 }], 200);
                 if (p.others.includes(id)) ctx.changed();
             },

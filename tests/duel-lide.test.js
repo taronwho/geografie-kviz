@@ -374,7 +374,7 @@ test('odveta se starší databází: začne, až ji zmáčknou oba, se stejnými
     assert.deepEqual([a.ui.state(), b.ui.state()], ['jde', 'jde']);
     a.ui.press();
     await w.run(5000);
-    assert.deepEqual([a.ui.state(), b.ui.state(), b.sounds, a.started], ['ceka', 'jde', ['snap'], '']);
+    assert.deepEqual([a.ui.state(), b.ui.state(), b.sounds, a.started], ['ceka', 'jde', ['duel-odveta'], '']);
     assert.ok(a.wants > w.db.clock.t, 'kdo ji zmáčkl a odejde k přátelům, toho telefon do hry vrátí');
     b.ui.press();
     await w.run(3000);
@@ -420,7 +420,7 @@ test('odveta: kdo ji zmáčkne, jde rovnou míchat balíček, soupeř vidí, že
     const asked = w.phones[0].sent.length;
     await w.run(4000);
     assert.equal(w.phones[0].sent.length, asked, 'dál se ptá míchání, ne okno výsledku');
-    assert.deepEqual([b.ui.state(), b.sounds, b.mix], ['jde', ['snap'], null]);
+    assert.deepEqual([b.ui.state(), b.sounds, b.mix], ['jde', ['duel-odveta'], null]);
     b.ui.press();
     await w.run(200);
     assert.equal(b.mix.michani.do, 60000);
