@@ -121,7 +121,7 @@
     const BASE_Y = 1147;
     // Tajemné hnízdo (jen mládě, které tu čeká na svůj domov): mechový pelíšek má nepořádek dubu
     const TAJNE_MESS = { y: BASE_Y + DomovyUi.bedY('tajne1') + Math.round(DomovyUi.bedPx('tajne1') * 0.74), art: 'nest', name: 'Vymést hnízdo', tool: BROOM, done: 'Mechový pelíšek je vymetený a čistý.' };
-    const TUNKA_MESS = { y: BASE_Y + DomovyUi.bedY('tajne21') + Math.round(DomovyUi.bedPx('tajne21') * 0.74), art: 'tun', name: 'Vyčistit tůňku', tool: NET, done: 'Voda v tůňce je zase čistá a průzračná.' };
+    const TUNKA_MESS = { x: DomovyUi.bedX('tajne21'), y: BASE_Y + DomovyUi.bedY('tajne21') + Math.round(DomovyUi.bedPx('tajne21') * 0.74), art: 'tun', name: 'Vyčistit tůňku', tool: NET, done: 'Voda v tůňce je zase čistá a průzračná.' };
     const messPlace = (place) => MESS_PLACE[place] || (DomovyUi.isTajne(place) ? (DomovyUi.isTunka(place) ? TUNKA_MESS : TAJNE_MESS) : null) || {
         y: BASE_Y + DomovyUi.bedY(place) + Math.round(DomovyUi.bedPx(place) * 0.74), x: DomovyUi.bedX(place), art: 'skala',
         name: 'Uklidit', tool: BROOM, done: 'Všude je zase čisto.'
