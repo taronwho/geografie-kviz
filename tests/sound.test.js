@@ -156,17 +156,18 @@ test('vibrace: při chybě krátce, jen když je zařízení umí a jsou zapnut�
 
 test('app.js přehrává jen existující zvuky a vibrace', () => {
     const app = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-    const played = [...app.matchAll(/Sound\.play\('([a-zA-Z]+)'\)/g)].map(match => match[1])
-        .concat([...app.matchAll(/Sound\.play\([^()']*\? '([a-zA-Z]+)' : '([a-zA-Z]+)'\)/g)].flatMap(match => [match[1], match[2]]));
+    const played = [...app.matchAll(/Sound\.(?:play|follow)\('([a-zA-Z0-9-]+)'\)/g)].map(match => match[1])
+        .concat([...app.matchAll(/Sound\.(?:play|follow)\([^()']*\? '([a-zA-Z-]+)' : '([a-zA-Z-]+)'\)/g)].flatMap(match => [match[1], match[2]]));
+    const { FILES } = require('../zvuky.js');
     const vibrated = [...app.matchAll(/Sound\.vibrate\('([a-zA-Z]+)'\)/g)].map(match => match[1]);
     // Zvuky oslav: poslední argument showCelebration (nová úroveň, titul, odznak)
-    const celebrations = [...app.matchAll(/newTitle \? '([a-z]+)' : '([a-z]+)'\)/g)].flatMap(match => [match[1], match[2]]);
+    const celebrations = [...app.matchAll(/newTitle \? '([a-z-]+)' : '([a-z-]+)'\)/g)].flatMap(match => [match[1], match[2]]);
     // (za zvukem může být ještě symbol odznaku do karty)
-    const badges = [...app.matchAll(/'Nový odznak', title, '([a-z]+)'[,)]/g)].map(match => match[1]);
-    for (const name of [...played, ...celebrations, ...badges]) assert.ok(Sound.SOUNDS[name], `zvuk ${name}`);
+    const badges = [...app.matchAll(/'Nový odznak', title, '([a-z-]+)'[,)]/g)].map(match => match[1]);
+    for (const name of [...played, ...celebrations, ...badges]) assert.ok(Sound.SOUNDS[name] || FILES[name], `zvuk ${name}`);
     for (const name of vibrated) assert.ok(name in Sound.VIBRATIONS, `vibrace ${name}`);
-    assert.deepEqual([...new Set(celebrations)].sort(), ['level', 'title']);
-    assert.deepEqual(badges, ['badge']);
+    assert.deepEqual([...new Set(celebrations)].sort(), ['vysledky-titul', 'vysledky-uroven']);
+    assert.deepEqual(badges, ['vysledky-odznak']);
     assert.ok(played.includes('record') && played.includes('tick') && played.includes('tickLast'));
     assert.match(app, /Sound\.answer\(/, 'zvuk odpovědi v běžné hře');
 });

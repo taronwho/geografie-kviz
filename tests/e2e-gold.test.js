@@ -76,6 +76,8 @@ test('Zlatá otázka', { skip: !chromium && 'Playwright není nainstalovaný' },
             for (const [key, value] of Object.entries(seed)) localStorage.setItem(key, JSON.stringify(value));
         }, seed);
         await context.route('**/*', route => {
+            // Test poznává zvuk podle náhradního tónu, který zazní, když soubor ještě není stažený (soubory hlídá zvuky-kviz.test.js)
+            if (/\/zvuky\/.+\.mp3/.test(route.request().url())) return route.fulfill({ status: 404, body: '' });
             const url = new URL(route.request().url());
             if (url.origin === origin) return route.fallback();
             if (url.hostname === 'cs.wikipedia.org') return route.fulfill({ json: { query: { pages: { 7: { pageid: 7, title: 'Zkouška', extract: extract(url.searchParams.get('titles')) } } } } });

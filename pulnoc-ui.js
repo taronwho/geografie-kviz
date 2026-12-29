@@ -67,6 +67,16 @@
     };
     document.addEventListener('visibilitychange', watch);
     setInterval(watch, 30000);
+    // Silvestrovská půlnoc s otevřenou aplikací: hodiny odbijí přesně, časovač se nastaví v poslední minutě (Praha má půlnoc v celou hodinu UTC)
+    let strike = 0;
+    const clock = () => {
+        const at = now();
+        if (!Sound || strike || !Midnight.windowOf(at).day.endsWith('-12-31')) return;
+        Sound.prepare('pulnoc');
+        if (!Midnight.windowOf(at + 45000).day.endsWith('-01-01')) return;
+        strike = setTimeout(() => { strike = 0; Sound.follow('pulnoc-hodiny'); }, 3600000 - at % 3600000);
+    };
+    setInterval(clock, 30000);
 
     // --- Hra: plán, výběr otázek a rozehraná hra ---
     let loading = null;
@@ -218,7 +228,7 @@
             if (forced()) devApply('nest');
             game.reward = ctx.nest.midnight({ season: game.season });
         }
-        if (outcome.pass && Sound) { Sound.play('record'); Sound.vibrate('record'); }
+        if ((outcome.pass || outcome.record) && Sound) { Sound.play(outcome.record ? 'vysledky-rekord' : 'record'); Sound.vibrate('record'); }
         game.xp = awardModeXp(outcome.xp, game);
         renderModeScreen();
         if (game.reward) showCelebration('vitez', 'Novoroční vejce!', game.reward.where ? `Je ${game.reward.where}, Mudrlant k němu přidal 2 dečky. Šťastný nový rok!` : 'Čeká ve skladu v Hnízdě a nikdy nevychladne. Šťastný nový rok!', null, game.reward.art);

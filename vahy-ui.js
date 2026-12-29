@@ -624,7 +624,7 @@
             afterChange(index, true);
             const card = round.cards[index];
             live = `${card.name} na misce. Na misce ${round.pan.length}.`;
-            if (calm() || !source) { if (ghost) ghost.el.remove(); refresh(); bump(); sound('snap'); return; }
+            if (calm() || !source) { if (ghost) ghost.el.remove(); refresh(); bump(); sound('vahy-zavazi'); return; }
             refresh({ arriving: index });
             const target = rectOf(q(`[data-vahy-pw="${index}"]`));
             const g = ghost || ghostOf(index);
@@ -633,7 +633,7 @@
                 const pw = q(`[data-vahy-pw="${index}"]`);
                 if (pw) { pw.classList.remove('vahy-arriving'); pw.classList.add('vahy-land'); }
                 bump();
-                sound('snap');
+                sound('vahy-zavazi');
             });
         };
         // Z misky zpátky na poličku
@@ -900,10 +900,11 @@
             refresh({ focus: '[data-action="vahy-confirm"]' });
             const token3 = q(`[data-vahy-weights] [data-index="${round.weighings.length - 1}"]`);
             if (token3 && !calm()) token3.classList.add('vahy-pop');
-            sound('stamp');
+            // Nakloněné misky vrznou hned, rovnováha zazní, až se vahadlo ustálí
+            if (!weighed.tilt.tremble) sound('vahy-naklon');
             moveBeam(weighed.tilt.angle, {
                 tremble: weighed.tilt.tremble,
-                done: () => { if (mine === weighToken) { say(text); if (weighed.tilt.tremble) sound('correct'); } }
+                done: () => { if (mine === weighToken) { say(text); if (weighed.tilt.tremble) sound('vahy-rovnovaha'); } }
             });
             setTimeout(() => { if (mine === weighToken && view === 'play' && round && !round.done) say(text); }, calm() ? 0 : 700);
         };
@@ -915,6 +916,7 @@
             busy = true;
             say('Tak se podíváme!');
             const final = V.tilt(round.result.sum, round.target.value);
+            if (!final.tremble) sound('vahy-naklon');
             moveBeam(final.angle, {
                 tremble: final.tremble,
                 done: () => {
@@ -929,7 +931,7 @@
                     speech = GRADE_SPEECH[round.result.grade] || '';
                     view = 'done';
                     render();
-                    sound(round.result.trefa ? 'record' : round.result.grade === 'priste' ? 'wrong' : 'correct');
+                    sound(round.result.trefa ? 'vahy-rovnovaha' : round.result.grade === 'priste' ? 'wrong' : 'correct');
                     if (round.result.trefa) sparks();
                 }
             });
