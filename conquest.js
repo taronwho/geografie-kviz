@@ -2074,9 +2074,10 @@
             const near = new Set(nearbyTerritories(ctx.data, ctx.item.id).slice(0, 14).map(other => other.id));
             return !family ? [] : [...new Set([...family.byTerritory].filter(([at]) => near.has(at)).flatMap(([at, found]) => found.filter(entry => entry.ok.includes(at))))]
                 .filter(entry => usable(entry, ctx.level) && !entry.noWrong && !entry.rel.has(ctx.item.id) && !entry.home.includes(ctx.item.id) && !mentions(entry.text, ctx.item)
-                    && !(ctx.pools.placeNames.has(entry.key) && ctx.pools.placeNames.get(entry.key).has(ctx.item.id))
-                    && !revealsOther(entry.label, [], ctx.data, ctx.pools));
-        })
+                    && !(ctx.pools.placeNames.has(entry.key) && ctx.pools.placeNames.get(entry.key).has(ctx.item.id)));
+        }),
+        // Název nepřipomíná žádné území mapy: drahá zkouška, ptá se až na losovanou položku, ne na celý seznam
+        neutral: (ctx, entry) => !revealsOther(entry.label, [], ctx.data, ctx.pools)
     });
     // w = váha formy ve skupině podle úrovně 0–3: výš víc popisu a faktů, méně obrázků a letopočtů (obrázek asi čtvrtina otázek
     // skupiny mudrlant, výš asi pětina); remote = potřebuje síť (roundFor)
@@ -2814,7 +2815,7 @@
     // Řádek Dobývání v části Čeká na tebe (záložka Soupeři): moje rozehraná hra (náhled, zbývá, tahy) nebo pozvánka do lobby; pozvánka od přítele (invites) jako
     // hlavní obsah karty, nebo s rozehranou hrou jako proužek pod ní, vždy s tlačítkem Přidat se (barva a znak, pak do hry)
     // Tlačítko akce v řádku na záložce Soupeři: stejná šířka, výška a rozložení jako ostatní tlačítka řádků (app.js CTA_BRAND)
-    const HOME_CTA = 'btn-3d flex h-11 w-[6rem] shrink-0 items-center gap-1 whitespace-nowrap rounded-xl bg-brand-700 pl-2.5 pr-1.5 text-[13px] font-black leading-none text-white';
+    const HOME_CTA = 'btn-3d relative flex h-10 w-[6rem] shrink-0 items-center gap-1 whitespace-nowrap rounded-xl bg-brand-700 pl-2.5 pr-1.5 text-[13px] font-black leading-none text-white after:absolute after:-inset-1 after:content-[\'\'] short:h-9';
     const HOME_CARD = 'rounded-[1.15rem] bg-white shadow-sm ring-1 ring-slate-200/80 dark:bg-slate-800/80 dark:ring-slate-700/70';
     const homeCardHtml = ({ games = null, invites = [], maps = {}, now = Date.now(), loading = false, avatar = null }) => {
         const running = (games || []).filter(game => game.status === 'running');

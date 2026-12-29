@@ -101,7 +101,7 @@
             if (prepared && prepared.key === key) return prepared.promise;
             const data = game.data;
             const waiting = memory.pinned(game.id, place);
-            const promise = waiting ? Promise.resolve(waiting.question) : topics().catch(() => ({})).then(async (loaded) => { await C.warmPools(data, loaded); return loaded; }).then(loaded => C.prepareQuestion({ data, territory: target, level: Math.max(info.level || 0, info.home ? 1 : 0), topics: loaded, seed, avoid: asked, only,
+            const promise = waiting ? Promise.resolve(waiting.question) : topics().catch(() => ({})).then(async (loaded) => { await C.warmPools(data, loaded, { slice: 40 }); return loaded; }).then(loaded => C.prepareQuestion({ data, territory: target, level: Math.max(info.level || 0, info.home ? 1 : 0), topics: loaded, seed, avoid: asked, only,
                 roundFor: deps.roundFor || null, timeout: C.ROUND_TIMEOUT }));
             // Obrázky otázky (vlajky) se stahují hned jako blob, ať je otázka ukáže bez čekání
             promise.then(question => { const Blob = root.MudrlantPhotoBlob; if (Blob) questionPhotos(question).forEach(photo => Blob.load(photo.url)); }).catch(() => null);

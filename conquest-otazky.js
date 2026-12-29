@@ -585,7 +585,7 @@
                 const mine = shuffle(level <= 1 ? pool.slice(0, 12) : pool, rng).slice(0, 3);
                 if (mine.some((a, i) => mine.some((b, j) => i < j && h.clash(a.label, b.label)))) continue;
                 const strangers = h.strangers(ctx, id).filter(entry => type(entry) && !used.has(entry.key) && !mine.some(other => h.clash(other.label, entry.label)));
-                const pick = pickOne(shuffle(strangers.filter(entry => entry.fame < 1), rng).slice(0, 12), rng);
+                const pick = shuffle(strangers.filter(entry => entry.fame < 1), rng).find(entry => h.neutral(ctx, entry));
                 if (!pick) continue;
                 const [domain, ask] = STRANGERS[id];
                 // V krajích rozhoduje rodiště (rodáci), ne původ
