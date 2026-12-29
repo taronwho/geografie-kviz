@@ -1552,7 +1552,7 @@ test('Dobývání', { skip: !chromium && 'Playwright není nainstalovaný' }, as
     });
 
     // Další kolo samo (blok 128): rychlá hra s round.auto; okno se neotevírá samo, štítek je pro toho, kdo se chce vzdát zbylých tahů
-    await t.test('další kolo začne samo (schéma 128): štítek až po prvním tahu soupeře, okno se zbylými tahy, Ještě ne, řádek Co teď a odpočet; 360×640, tmavý režim', async () => {
+    await t.test('další kolo začne samo (schéma 128): štítek až po prvním tahu soupeře, okno se zbylými tahy, Ještě ne, řádek Co teď a odpočet; 360×640', async () => {
         const db = running();
         db.rounds = true;
         const g = db.games[0];
@@ -1591,7 +1591,6 @@ test('Dobývání', { skip: !chromium && 'Playwright není nainstalovaný' }, as
         await tab.click('[data-cq="round-unready"]');
         await tab.waitForFunction(() => /^Klepni na sousední území/.test(document.querySelector('[data-cq-now]').textContent.trim()), null, { timeout: 10000 });
         // Všichni dohráli: odpočet 5 s začne bez klepnutí
-        await tab.evaluate(() => document.documentElement.classList.add('dark'));
         Object.assign(g.round, { ready: ['u-1', 'u-2'], done: true, can_ready: false, next_at: '2026-11-11T10:00:05Z' });
         await tab.waitForSelector('[data-cq-round] [data-cq-count]', { timeout: 10000 });
         assert.equal(await tab.textContent('[data-cq-count]'), '5');

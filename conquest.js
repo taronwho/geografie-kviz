@@ -3730,10 +3730,10 @@
     const HELP_PAGES = {
         zaklady: [
             'Cílem je mít na konci hry co nejvíc bodů. Body dostaneš za území, která na konci hry držíš.',
-            'Každý hráč začíná s jedním domovským územím, na kterém stojí jeho hrad. Ostatní území jsou na začátku volná.',
-            'Hra se hraje na kola. V každém kole máš několik tahů. Kolik ti jich zbývá, ukazuje počítadlo s meči nahoře.',
+            'Každý hráč začíná na svém domovském území, kde stojí jeho hrad. Ostatní území jsou volná.',
+            'Hra se hraje na kola. V každém máš několik tahů. Kolik jich zbývá, ukazuje počítadlo s meči.',
             'Jeden tah je vždy jedna otázka. Tahem můžeš zaútočit, postavit stavbu, nebo bránit své území.',
-            'Nevyužité tahy na konci kola propadnou. V rychlé hře začne další kolo samo, jakmile všichni dohrají. Zbylých tahů se vzdáš štítkem „Další kolo?“. V delší hře klepnete všichni na „Chci další kolo“.',
+            'Nevyužité tahy na konci kola propadnou. U kol po 5 a 10 minutách začne další kolo samo, jakmile všichni dohrají. Zbylých tahů se vzdáš štítkem „Další kolo?“. U delších kol klepnete všichni na „Chci další kolo“.',
             'Na volná místa ve hře jde přidat boty. Přidává je správce lobby: ten, kdo hru založil, v rychlé hře ten, kdo je v lobby nejdéle. Ve hře na den boti od 23 do 7 hodin spí.'
         ],
         utok: [
