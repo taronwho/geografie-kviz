@@ -138,7 +138,7 @@ test('Hnízdo: rychlá stavba domova', { skip: !chromium && 'Playwright není na
             await shot(tab, `vylihnuti-${file}`);
             await tab.click('#dialog-overlay button[type="submit"]');
             await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
-            await tab.waitForSelector('[data-nest-screen="nest"] [data-action="nest-build-home"][data-home="jezirko"]');
+            await tab.waitForSelector('[data-nest-screen="tajne1"] [data-action="nest-build-home"][data-home="jezirko"]');
             await fitOk(tab, `${label} scéna`);
             await shot(tab, `scena-${file}`);
             await tab.click('[data-action="nest-build-home"]');
@@ -158,7 +158,7 @@ test('Hnízdo: rychlá stavba domova', { skip: !chromium && 'Playwright není na
             assert.deepEqual(problems, []);
             await context.close();
         });
-        await t.test(`${label}: druhý a třetí krok, mládě se přestěhuje a dub je volný`, async () => {
+        await t.test(`${label}: druhý a třetí krok, mládě se přestěhuje z Tajemného hnízda`, async () => {
             const { context, tab, problems } = await open({ state: building('kachna', 'jezirko', 1, { orobinec: 6, 'sucha-trava': 2 }), viewport, colorScheme, motion: colorScheme === 'dark' ? 'reduce' : 'no-preference' });
             assert.ok(await tab.$('[data-action="nest-build-home"] [data-build-ready]'), 'tečka: jde stavět');
             await tab.click('[data-action="nest-build-home"]');
@@ -174,7 +174,7 @@ test('Hnízdo: rychlá stavba domova', { skip: !chromium && 'Playwright není na
             await tab.click('#dialog-overlay [data-build-go]');
             await tab.waitForSelector('#dialog-overlay [data-home-celebrate="jezirko"]', { timeout: 10000 });
             const text = await tab.textContent('#dialog-overlay [data-home-celebrate]');
-            assert.match(text, /Kapka teď bydlí v lesním jezírku\. Hnízdo v dubu je volné pro další vejce\./);
+            assert.match(text, /Kapka teď bydlí v lesním jezírku\. Domov ti zůstane napořád/);
             await fitOk(tab, `${label} oslava`);
             await tab.waitForTimeout(500);
             await shot(tab, `oslava-${file}`);
@@ -198,6 +198,9 @@ test('Hnízdo: rychlá stavba domova', { skip: !chromium && 'Playwright není na
             await tab.reload();
             await nav.waitForHome(tab);
             await tab.click('[data-action="nest-open"]');
+            // Staví-li se i hnízdo na stromě, je cedulka domova u mláděte v Tajemném hnízdě
+            await tab.waitForSelector('[data-nest-screen]');
+            if (step === 1) { await tab.click('[data-action="nest-switch"][data-to="tajne1"]'); await tab.waitForSelector('[data-nest-screen="tajne1"]'); }
             await tab.click('[data-action="nest-build-home"]');
             await tab.waitForSelector(`#dialog-overlay [data-build-home="${home}"][data-build-stage="${step}"]`);
             await fitOk(tab, `${home} ${step}`);
