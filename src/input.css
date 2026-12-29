@@ -9361,8 +9361,7 @@ details.den-xp { display: block; margin-top: 0; }
 .hn-zz-vrstva { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
 .hn-zz-voda { -webkit-mask-image: radial-gradient(ellipse var(--zz-rx, 40px) var(--zz-ry, 12px) at var(--zz-x, 50%) 0, transparent 82%, rgb(0 0 0 / 0.72) 100%, #000 210%); mask-image: radial-gradient(ellipse var(--zz-rx, 40px) var(--zz-ry, 12px) at var(--zz-x, 50%) 0, transparent 82%, rgb(0 0 0 / 0.72) 100%, #000 210%); }
 .hn-zz-kapka { border-radius: 9999px; opacity: 0; background: radial-gradient(circle at 36% 30%, #fff 0 24%, rgb(var(--zz-l) / 0.95) 45%, rgb(150 208 232 / 0.85) 100%); }
-.hn-zz-jazyk { opacity: 0; transform-origin: 50% 100%; border-radius: 20% 80% 30% 30% / 90% 60% 10% 10%; background: linear-gradient(0deg, rgb(var(--zz-l) / 0.15), rgb(var(--zz-l) / 0.75)); }
-.hn-zz-jazyk-l { border-radius: 80% 20% 30% 30% / 60% 90% 10% 10%; }
+.hn-zz-pena { border-radius: 50%; opacity: 0; background: radial-gradient(closest-side, rgb(var(--zz-l) / 0.95) 0 30%, rgb(var(--zz-l) / 0.55) 62%, transparent); }
 .hn-zz-kruh { opacity: 0; border-radius: 50%; border: 2px solid rgb(var(--zz-l) / calc(0.85 * var(--zz-a))); }
 .hn-zz-kruh-zad { clip-path: inset(-4px -4px 50% -4px); }
 .hn-zz-kruh-pred { clip-path: inset(50% -4px -4px -4px); }

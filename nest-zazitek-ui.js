@@ -16,15 +16,15 @@
     const MISTA = {
         jezirko: { voda: [0.37, 0.8], sirka: 0.7, kde: [0.5, 0.7] },
         laguna: { voda: [0.24, 0.41], sirka: 0.62, kde: [0.5, 0.68] },
-        potok: { voda: [0.3, 0.8], sirka: 0.66, kde: [0.5, 0.68] },
-        utes: { voda: [0.875, 0.45], sirka: 0.36, kde: [0.62, 0.68] },
+        potok: { voda: [0.42, 0.775], sirka: 0.66, kde: [0.5, 0.68] },
+        utes: { voda: [0.862, 0.45], sirka: 0.36, kde: [0.6, 0.68] },
         tun: { voda: [0.53, 0.63], sirka: 0.84, kde: [0.5, 0.86] }
     };
     // Zážitky s animací: typ a jak se tvor koupe (kousek), ponor = jaká část těla je pod hladinou
     const ZAZITKY = {
         'zazitek-jezirko': { typ: 'koupel', misto: 'jezirko', druhy: { kachna: { kousek: 'preklop' }, labut: { kousek: 'preklop' }, vazka: { ponor: 0.24 } } },
         'zazitek-laguna': { typ: 'koupel', misto: 'laguna', druhy: { plamenak: { kousek: 'brod', ponor: 0.24 }, konik: { ponor: 0.34 } } },
-        'zazitek-potok': { typ: 'koupel', misto: 'potok', kousek: 'ponor' },
+        'zazitek-potok': { typ: 'koupel', misto: 'potok', kousek: 'ponor', ponor: 0.46 },
         'zazitek-alkoun': { typ: 'koupel', misto: 'utes', kousek: 'ponor' },
         'zazitek-tun': { typ: 'podvodou', misto: 'tun' }
     };
@@ -34,7 +34,7 @@
 
     // ----- Předpisy typů. Časy jsou v ms od začátku. tvor: [čas, poloha, zrychlení k dalšímu], poloha je proti klidu ve vodě v násobcích
     // těla (x doprava, y dolů), r = natočení ve stupních, sx a sy = stlačení, doma = místo, odkud tvor vyjde, nad = nejmíň tolik nad hladinou.
-    // oci: [od, do, 'stastne' nebo 'zavrene'], kridla: [od, do], hladina = kdy voda zakryje spodek těla (tvor je v tu chvíli nad ní),
+    // oci: [od, do, 'stastne' nebo 'zavrene'], kridla: [od, do], pryc = kdy je celý pod vodou (čára hladiny kolem něj zmizí), hladina = kdy voda zakryje spodek těla (tvor je v tu chvíli nad ní),
     // castice: [čas, druh, síla], zvuky: [čas, jméno]. Zvuky jsou vybrané nahrávky z oddílu 96, bez nich je ticho. -----
     const KOUSKY = {
         // Plave ze strany na stranu, oči slastí zavřené
@@ -44,13 +44,13 @@
         },
         // Hlava pod vodou, ocásek nahoře (kachna, labuť)
         preklop: {
-            tvor: [[1700, { y: 0 }, 'ease-in'], [2000, { x: 0.04, y: 0.2, r: 96 }, 'ease-in-out'], [2170, { x: 0.02, y: 0.17, r: 88 }, 'ease-in-out'], [2340, { x: 0.05, y: 0.21, r: 102 }, 'ease-in-out'], [2510, { x: 0.03, y: 0.18, r: 92 }, 'ease-in-out'], [2800, { y: -0.05, r: -5 }, 'ease-in-out'], [2950, { y: 0 }, 'ease-in-out']],
+            tvor: [[1700, { y: 0 }, 'ease-in'], [2000, { x: 0.04, y: 0.34, r: 134 }, 'ease-in-out'], [2170, { x: 0.02, y: 0.31, r: 126 }, 'ease-in-out'], [2340, { x: 0.05, y: 0.35, r: 140 }, 'ease-in-out'], [2510, { x: 0.03, y: 0.32, r: 128 }, 'ease-in-out'], [2800, { y: -0.05, r: -5 }, 'ease-in-out'], [2950, { y: 0 }, 'ease-in-out']],
             oci: [], castice: [[1920, 'strik', 0.6], [1950, 'kruhy', 1], [2100, 'bubliny', 1], [2350, 'kruhy', 0.7], [2680, 'strik', 0.7]], zvuky: [[1900, 'pohyb-bublinky']]
         },
         // Celý pod vodu a zase ven (ptakopysk, alkoun)
         ponor: {
             tvor: [[1700, { y: -0.06, r: 0 }, 'ease-in'], [1980, { y: 1.15, r: 14 }, 'linear'], [2430, { x: 0.05, y: 1.15, r: -4 }, 'cubic-bezier(0.2, 0.8, 0.4, 1)'], [2680, { y: -0.16, r: -4 }, 'ease-in-out'], [2900, { y: 0.03 }, 'ease-in-out'], [3000, { y: 0 }, 'ease-in-out']],
-            oci: [[1700, 2560, 'zavrene']], castice: [[1830, 'strik', 0.8], [1860, 'kruhy', 1], [1980, 'bubliny', 1], [2210, 'bubliny', 0.8], [2500, 'strik', 1], [2520, 'kruhy', 1]], zvuky: [[1830, 'pohyb-bublinky']]
+            pryc: [1960, 2470], oci: [[1700, 2560, 'zavrene']], castice: [[1830, 'strik', 0.8], [1860, 'kruhy', 1], [1980, 'bubliny', 1], [2210, 'bubliny', 0.8], [2500, 'strik', 1], [2520, 'kruhy', 1]], zvuky: [[1830, 'pohyb-bublinky']]
         },
         // Brodí na dlouhých nohách a sklání hlavu k vodě (plameňák)
         brod: {
@@ -67,8 +67,8 @@
             cela: (x) => {
                 const k = KOUSKY[x.kousek] || KOUSKY.plavani;
                 return {
-                    kamera: [200, 1050], hladina: 700,
-                    tvor: [[0, 'doma', 'ease-in-out'], [280, 'doma', 'ease-out', { sx: 1.06, sy: 0.9 }], [700, { nad: 0.24, r: -7, sx: 0.97, sy: 1.04 }, 'ease-in'], [970, { y: 0.3, r: 4, sx: 1.05, sy: 0.95 }, 'ease-out'], [1200, { y: -0.09, r: -2 }, 'ease-in-out'], [1450, { y: 0.03 }, 'ease-in-out'], ...k.tvor,
+                    kamera: [260, 1150], hladina: 660, pryc: k.pryc,
+                    tvor: [[0, 'doma', 'ease-in-out'], [280, 'doma', 'ease-out', { sx: 1.06, sy: 0.9 }], [660, { nad: 0.12, r: -7, sx: 0.97, sy: 1.04 }, 'ease-in'], [970, { y: 0.3, r: 4, sx: 1.05, sy: 0.95 }, 'ease-out'], [1200, { y: -0.09, r: -2 }, 'ease-in-out'], [1450, { y: 0.03 }, 'ease-in-out'], ...k.tvor,
                         ...oklep(3040, 70, 8, x.kridla ? 3.5 : 6), [3620, { y: 0 }, 'ease-in-out'], [3800, { y: 0.025 }, 'ease-in-out'], [4000, { y: 0 }]],
                     oci: [[1120, k.oci.length ? k.oci[0][0] : 1700, 'stastne'], ...k.oci, [k.oci.length ? k.oci[0][1] : 1700, 4000, 'stastne']],
                     kridla: [[3040, 3180], [3250, 3390], [3460, 3600]],
@@ -156,11 +156,27 @@
         return { x, y, s, r: p.r || 0, sx: p.sx || 1, sy: p.sy || 1 };
     };
     const css = (p) => `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) rotate(${p.r.toFixed(1)}deg) scale(${(p.s * p.sx).toFixed(3)}, ${(p.s * p.sy).toFixed(3)})`;
-    // Klíčové snímky tvora. Skok z domova má vrchol v půli cesty, nad hladinou i nad místem, odkud vychází
+    // Kamera v podílu cesty f (0 = celá scéna, 1 = u vody). V čase hladiny je přesně v půlce, ať se ví, kam se vejde vrchol skoku
+    const kameraAt = (g, f) => ({ x: g.wide.x * (1 - f), y: g.wide.y * (1 - f), s: g.wide.s + (1 - g.wide.s) * f });
+    const PUL = 0.42;
+    const kameraFrames = (g, plan) => {
+        const at = (f) => { const k = kameraAt(g, f); return `translate(${k.x.toFixed(2)}px, ${k.y.toFixed(2)}px) scale(${k.s.toFixed(5)})`; };
+        const [a, b] = plan.kamera, mid = plan.hladina;
+        return [[0, 0], [a, 0, 'cubic-bezier(0.5, 0, 0.75, 0.6)'], ...(mid > a && mid < b ? [[mid, PUL, 'cubic-bezier(0.25, 0.4, 0.5, 1)']] : []), [b, 1], [plan.ms, 1]]
+            .map(([t, f, easing = 'linear']) => ({ offset: t / plan.ms, transform: at(f), easing }));
+    };
+    // Klíčové snímky tvora. Skok z domova má vrchol v půli cesty nad hladinou i nad pelíškem, hlava ale zůstane v záběru
     const tvorFrames = (g, plan) => plan.tvor.map(([t, pose, easing = 'linear', extra], i) => {
         const p = poseOf(g, pose, extra);
         const prev = plan.tvor[i - 1];
-        if (prev && prev[1] === 'doma' && pose !== 'doma') { p.x = (p.x + g.start.x) / 2; p.y = Math.min(p.y, g.start.y - g.th * 0.1); p.s = (1 + g.start.s) / 2; }
+        if (prev && prev[1] === 'doma' && pose !== 'doma') { 
+            p.x = (p.x + g.start.x) / 2; p.s = (1 + g.start.s) / 2;
+            if (plan.hladina) {
+                const k = kameraAt(g, PUL), rest = g.vy + (g.ponor - 0.5) * g.th; // rest = střed těla v klidu
+                const strop = (6 - g.top - k.y) / k.s + g.th * p.s * 0.55 - rest;
+                p.y = Math.max(strop, Math.min(g.vy - g.th * p.s * 0.55 - rest, g.start.y - g.th * 0.12));
+            }
+        }
         return { offset: t / plan.ms, transform: css(p), easing };
     });
     // Vrstva vidět jen v daných úsecích [od, do] (střih natvrdo, nebo krátké prolnutí fade ms)
@@ -252,11 +268,12 @@
                     const dx = a * g.tw * 0.42 * s * k, up = -g.th * 0.42 * s * k * (1.15 - Math.abs(a) * 0.6);
                     animate(el, [{ transform: 'translate(0, 0) scale(0.6)', opacity: 0, easing: 'cubic-bezier(0.2, 0.7, 0.5, 1)' }, { offset: 0.08, opacity: 1 }, { offset: 0.42, transform: `translate(${(dx * 0.6).toFixed(1)}px, ${up.toFixed(1)}px) scale(1)`, opacity: 1, easing: 'cubic-bezier(0.5, 0, 0.8, 0.4)' }, { offset: 0.94, opacity: 0.9 }, { offset: 1, transform: `translate(${dx.toFixed(1)}px, ${(g.th * 0.05).toFixed(1)}px) scale(0.8)`, opacity: 0 }], 460 + 160 * k, t);
                 }
-                // Vyzdvižená voda: dva světlé jazyky po stranách těla
-                if (s >= 0.6) for (const dir of [-1, 1]) {
-                    const w = g.tw * 0.34, h = g.th * 0.34 * Math.min(1.2, s);
-                    const el = node(`hn-zz-jazyk${dir < 0 ? ' hn-zz-jazyk-l' : ''}`, layers.front, [g.vx + dir * g.tw * 0.4 - w / 2, g.vy - h, w, h]);
-                    animate(el, [{ transform: 'scale(0.5, 0)', opacity: 0.9, easing: 'cubic-bezier(0.2, 0.7, 0.4, 1)' }, { offset: 0.4, transform: `translateX(${dir * 8}px) scale(1, 1)`, opacity: 0.85, easing: 'ease-in' }, { offset: 1, transform: `translateX(${dir * 20}px) scale(1.25, 0)`, opacity: 0.2 }], 480, t);
+                // Pěna: měkké bílé obláčky kolem těla, které se u hladiny rozlijí do stran
+                const m = Math.round(4 + 4 * s);
+                for (let i = 0; i < m; i++) {
+                    const a = (i + 0.5) / m * 2 - 1, d = g.tw * (0.2 + ((i * 13) % 5) * 0.035) * Math.min(1.15, 0.6 + s * 0.5);
+                    const el = node('hn-zz-pena', layers.front, [g.vx + a * g.tw * 0.44 - d / 2, g.vy + g.tw * 0.12 * Math.sqrt(1 - a * a) - d * 0.45, d, d * 0.7]);
+                    animate(el, [{ transform: 'scale(0.4)', opacity: 0, easing: 'ease-out' }, { offset: 0.18, transform: `translateY(${(-g.th * 0.06 * s * (1 - Math.abs(a) * 0.5)).toFixed(1)}px) scale(1)`, opacity: 0.95, easing: 'ease-out' }, { offset: 1, transform: `translate(${(a * g.tw * 0.2).toFixed(1)}px, 2px) scale(1.5, 0.7)`, opacity: 0 }], 620, t + (i % 3) * 25);
                 }
             },
             // Kruhy na hladině: zadní půlka za tělem, přední před ním
@@ -272,11 +289,11 @@
                 const n = Math.round(16 * s);
                 const y0 = g.vy - g.th * (0.5 - g.ponor / 2);
                 for (let i = 0; i < n; i++) {
-                    const a = Math.PI * (1.08 + (i + ((i * 7) % 5) / 6) / n * 0.84), k = 0.8 + ((i * 29) % 10) / 16;
-                    const d = 3.5 + ((i * 31) % 5) * 0.8;
+                    const a = Math.PI * (1.08 + (i + ((i * 7) % 5) / 6) / n * 0.84), k = 0.55 + ((i * 7 + 3) % 11) / 13;
+                    const d = 3 + ((i * 3) % 7) * 0.7;
                     const x = Math.cos(a), y = Math.sin(a);
-                    const el = node('hn-zz-kapka', layers.front, [g.vx + x * g.tw * 0.42 - d / 2, y0 + y * g.th * 0.3 - d / 2, d, d]);
-                    const dx = x * g.tw * 0.5 * k, dy = y * g.th * 0.32 * k;
+                    const el = node('hn-zz-kapka', layers.front, [g.vx + x * g.tw * 0.42 - d / 2, y0 + y * g.th * 0.24 - d / 2, d, d]);
+                    const dx = x * g.tw * 0.5 * k, dy = y * g.th * 0.2 * k;
                     animate(el, [{ transform: 'translate(0, 0) scale(0.7)', opacity: 0, easing: 'cubic-bezier(0.2, 0.7, 0.5, 1)' }, { offset: 0.1, opacity: 1 }, { offset: 0.45, transform: `translate(${(dx * 0.75).toFixed(1)}px, ${dy.toFixed(1)}px) scale(1)`, opacity: 1, easing: 'cubic-bezier(0.5, 0, 0.9, 0.5)' }, { offset: 1, transform: `translate(${dx.toFixed(1)}px, ${(g.th * 0.42).toFixed(1)}px) scale(0.8)`, opacity: 0 }], 520 + 120 * k, t);
                 }
             },
@@ -389,11 +406,7 @@
             const inMs = podoba === 'cela' ? 240 : podoba === 'klid' ? 420 : 170, outMs = podoba === 'klid' ? 420 : 300;
             now.fade = box.animate([{ offset: 0, opacity: 0 }, { offset: inMs / ms, opacity: 1 }, { offset: 1 - outMs / ms, opacity: 1 }, { offset: 1, opacity: 0 }], { duration: ms, fill: 'both' });
             now.anims.push(now.fade);
-            if (plan.kamera) {
-                const [a, b] = plan.kamera;
-                const wide = `translate(${g.wide.x.toFixed(2)}px, ${g.wide.y.toFixed(2)}px) scale(${g.wide.s.toFixed(5)})`;
-                animate(cam, [{ offset: 0, transform: wide }, { offset: a / ms, transform: wide, easing: 'cubic-bezier(0.45, 0, 0.3, 1)' }, { offset: b / ms, transform: 'translate(0px, 0px) scale(1)' }, { offset: 1, transform: 'translate(0px, 0px) scale(1)' }], ms);
-            }
+            if (plan.kamera) animate(cam, kameraFrames(g, plan), ms);
             animate(tvor, tvorFrames(g, plan), ms);
             if (water && plan.hladina) animate(water, spanFrames([[plan.hladina, ms]], ms), ms);
             for (const name of ['zavrene', 'stastne']) box.querySelectorAll(`[data-zz="${name}"]`).forEach(el => animate(el, spanFrames(plan.oci.filter(o => o[2] === name), ms, 60), ms));
@@ -407,7 +420,7 @@
                 const w = g.tw * 1.12, h = w * 0.24;
                 for (const [layer, cls] of [[layers.back, 'hn-zz-stin'], [layers.front, 'hn-zz-lem']]) {
                     const el = node(cls, layer, [g.vx - w / 2, g.vy - h / 2, w, h]);
-                    animate(el, od ? spanFrames([[od, ms]], ms, 160) : [{ opacity: 1 }, { opacity: 1 }], ms);
+                    animate(el, od ? spanFrames(plan.pryc ? [[od, plan.pryc[0]], [plan.pryc[1], ms]] : [[od, ms]], ms, 160) : [{ opacity: 1 }, { opacity: 1 }], ms);
                     if (podoba !== 'klid') animate(el, [{ transform: 'scale(0.98)' }, { transform: 'scale(1.05, 1.1)' }, { transform: 'scale(0.98)' }], ms).effect.updateTiming({ duration: 900, iterations: Math.ceil(ms / 900) });
                 }
             }
@@ -452,5 +465,5 @@
         };
         return { keep, play, prepare, running: () => Boolean(now && !now.leaving), skip, stop: drop };
     };
-    return { FAZE, KEY, KLID, KOUSKY, MISTA, PONOR, TYPY, ZAZITKY, create, layout, planOf, spanFrames, tvorFrames, zazitekOf };
+    return { FAZE, KEY, KLID, KOUSKY, MISTA, PONOR, TYPY, ZAZITKY, create, kameraFrames, layout, planOf, spanFrames, tvorFrames, zazitekOf };
 });
