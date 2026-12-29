@@ -4271,7 +4271,7 @@
             ...(Modes ? Modes.IDS.map(id => modeTile(`data-action="mode-tile" data-mode="${id}" title="${escapeHtml(`${Modes.MODES[id].title}: ${Modes.MODES[id].tagline}`)}"`, modeBadge(id, 'h-9 w-9 short:h-8 short:w-8', 'h-5 w-5'), escapeHtml(Modes.MODES[id].title))) : []),
             ...(mapaCtl ? [modeTile('data-action="map-tile" title="Na mapě: výprava po deseti místech"', uiArt('rezim-mapa', 'h-9 w-9 short:h-8 short:w-8'), 'Na mapě')] : []),
             // Seřaď to (sorting.js): vlastní obrázek (č. 1305 serad-to)
-            ...(sortingCtl ? [modeTile('data-action="sorting-open" title="Seřaď to: seřaď karty podle vlastnosti, bez časovače"', uiArt(SORTING_ART, 'h-9 w-9 short:h-8 short:w-8'), 'Seřaď to')] : []),
+            ...(sortingCtl ? [modeTile('data-action="sorting-open" title="Seřaď to: seřaď knihy podle vlastnosti, bez časovače"', uiArt(SORTING_ART, 'h-9 w-9 short:h-8 short:w-8'), 'Seřaď to')] : []),
             // Váhy (vahy-ui.js): vyrovnej váhu závažími se skrytými čísly
             ...(vahyCtl ? [modeTile('data-action="vahy-open" title="Váhy: vyrovnej váhu závažími, čísla uvidíš až na konci"', uiArt(VAHY_ART, 'h-9 w-9 short:h-8 short:w-8'), 'Váhy')] : []),
             // Hádej, co jsem a Hádej, kde jsem (hadej-co-ui.js, hadej-kde-ui.js): hádanky s Mudrlantem detektivem a cestovatelem
