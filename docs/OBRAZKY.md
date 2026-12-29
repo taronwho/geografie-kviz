@@ -136,3 +136,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [127. Hnízdo – nové předměty, nálezy do vitríny a výzdoba: 52 ikon ze sedmi archů (28. 12. 2026)](obrazky/127-nove-predmety.md)
 - [128. Okna záložky Postup: pět prázdných medailí, zlatý medailon, vitrína a stránka pasu, Muse Image 2 (č. 5101–5104)](obrazky/128-postup.md)
 - [129. Hnízdo – Severská tundra, Novozélandský les a šest ikon materiálu: Muse Image 2, devět obrázků (549 kreditů), prompty a usazení ve scéně](obrazky/129-tundra-zeland-material.md)
+- [130. Hnízdo – Tajemná tůňka, scéna pro vodní vejce: Muse Image 2, tři obrázky (183 kreditů), prompty a průsvitná hladina](obrazky/130-tajemna-tunka.md)
