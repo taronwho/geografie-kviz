@@ -10,7 +10,8 @@
     else root.MudrlantNestZazitekUi = api;
 })(typeof self !== 'undefined' ? self : this, (root) => {
     'use strict';
-    const KEY = 'mudrlant.zazitekDen'; // den, kdy v tomhle telefonu běžela celá animace
+    // Kolikrát už tenhle telefon ukázal „Klepnutím přeskočíš“: po RADY animacích, nebo jakmile hráč jednou přeskočí, už se neukáže
+    const KEY = 'mudrlant.zazitekRady', RADY = 3;
     // Lehčí podoba pro slabý telefon: méně kapek a rovná hladina bez masky, pohyb i délka stejné. Zapne se sama, když má telefon málo paměti
     // nebo jader, nebo když se minulá animace trhala (POMALE ms na snímek), a zase se vypne, když jde plynule (RYCHLE)
     const KEY_LEHKA = 'mudrlant.zazitekLite', POMALE = 34, RYCHLE = 20;
@@ -601,13 +602,8 @@
             } catch (error) { drop(); return; }
             cur.timers = [setTimeout(() => { if (now === cur) drop(); }, 150)];
         };
-        // Celá animace jen poprvé za den (v tomhle telefonu), další týž den krátká
-        const podobaOf = (day) => {
-            if (ctx.calm()) return 'klid';
-            if (deps.readJson(KEY, '') === day) return 'kratka';
-            deps.writeJson(KEY, day);
-            return 'cela';
-        };
+        // Animace je vždy celá (přání uživatele 29. 12. 2026), kdo nechce čekat, klepne
+        const rady = () => Number(deps.readJson(KEY, 0)) || 0;
         // Krátké měření za letu k vodě (24 snímků): podle něj se příště zvolí plná, nebo lehčí podoba
         const zmer = (cur) => {
             if (typeof root.requestAnimationFrame !== 'function') return;
@@ -637,7 +633,8 @@
                 w: rect.width, h: rect.height, misto: (!wings && z.bezKridel) || z.misto, ponor: z.ponor, phase: art.phase, voda: typ.voda, body: bodyOf(bodyImg),
                 doma: { x: at.left - rect.left, y: at.top - rect.top, size: at.width }
             });
-            const podoba = podobaOf(ctx.today());
+            const podoba = ctx.calm() ? 'klid' : 'cela', radit = podoba === 'cela' && rady() < RADY;
+            if (radit) deps.writeJson(KEY, rady() + 1);
             const lehka = podoba !== 'klid' && (slabyTelefon(root.navigator) || deps.readJson(KEY_LEHKA, 0) === 1);
             const cely = planOf(z, podoba, { peri: Nest.isFeathered(c.sp), kridla: wings }), plan = lehka ? lehkaOf(cely) : cely;
             const bg = Nest.sceneArt(place, tod);
@@ -668,7 +665,7 @@
                 </div>
                 ${plan.dest ? '<span class="hn-zz-pocasi hn-zz-sero" data-zz="pocasi"><span class="hn-zz-dest"></span><span class="hn-zz-dest hn-zz-dest2"></span></span>' : ''}
                 ${plan.slunce ? '<span class="hn-zz-pocasi" data-zz="pocasi"><span class="hn-zz-slunce"></span></span>' : ''}
-                ${podoba === 'cela' ? '<span class="hn-zz-preskoc pointer-events-none absolute" data-zz="preskoc">Klepnutím přeskočíš</span>' : ''}`;
+                ${radit ? '<span class="hn-zz-preskoc pointer-events-none absolute" data-zz="preskoc">Klepnutím přeskočíš</span>' : ''}`;
             const q = (name) => box.querySelector(`[data-zz="${name}"]`);
             const size = (el, x, y, w, h) => { el.style.setProperty('left', `${x.toFixed(2)}px`); el.style.setProperty('top', `${y.toFixed(2)}px`); el.style.setProperty('width', `${w.toFixed(2)}px`); el.style.setProperty('height', `${h.toFixed(2)}px`); };
             const cam = q('kamera'), tvor = q('tvor'), water = q('voda');
@@ -743,7 +740,7 @@
                 if (now !== cur) return;
                 const inside = cur.box.contains(event.target);
                 if (inside) { event.stopPropagation(); event.preventDefault(); }
-                if (Date.now() - cur.born > 300 || (inside && event.isTrusted === false)) skip();
+                if (Date.now() - cur.born > 300 || (inside && event.isTrusted === false)) { if (inside) deps.writeJson(KEY, RADY); skip(); }
             };
             const onKey = () => { if (now === cur && Date.now() - cur.born > 300) skip(); };
             cur.listeners = [['click', onClick], ['keydown', onKey]];
