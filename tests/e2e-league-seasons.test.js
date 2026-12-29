@@ -223,10 +223,10 @@ test('ligové sezóny a vitrína v profilu', { skip: !chromium && 'Playwright ne
             await nav.settings(tab);
             await tab.click('[data-open-progress]');
             await tab.click('[data-open-badges]');
-            await tab.click('#dialog-overlay [data-badge="vyhry-5"]');
-            assert.match(await text(tab, '#dialog-overlay .sticky.top-11'), /Do vitríny v profilu jde vystavit nejvyšší získaný stupeň/);
+            await nav.openBadge(tab, 'vyhry-5');
+            assert.match(await text(tab, '#dialog-overlay'), /Do vitríny v profilu jde vystavit nejvyšší získaný stupeň/);
             assert.equal(await tab.locator('[data-showcase-toggle]').count(), 0);
-            await tab.click('#dialog-overlay [data-badge="vyhry-25"]');
+            await nav.openBadge(tab, 'vyhry-25');
             await tab.click('[data-showcase-toggle="b:vyhry-25"]');
             await tab.waitForSelector('[data-showcase-toggle="b:vyhry-25"][aria-pressed="true"]');
             await until(() => db.profiles['u-1'].showcase.length === 2);
@@ -269,32 +269,41 @@ test('ligové sezóny a vitrína v profilu', { skip: !chromium && 'Playwright ne
             assert.equal(await tab.evaluate(() => { const box = document.querySelector('#settings-overlay > div'); return box.scrollHeight - box.clientHeight; }), 0, 'Profil se vejde bez posouvání');
             await shot(tab, 'nastaveni-profil-vitrina', scheme);
 
-            // Okno Vitrína: tři trofeje s Odebrat; odebrání uloží
+            // Okno Vitrína: tři trofeje ve skříni; klepnutí na výklenek trofej vybere, Vyndat ji odebere a uloží
             await tab.click('#settings-overlay [data-open-showcase]');
             await tab.waitForSelector('[data-showcase-dialog]');
             assert.deepEqual(await tab.$$eval('[data-showcase-dialog] [data-showcase-item]', nodes => nodes.map(node => node.dataset.showcaseItem)), ['l:2026-10:diamant', 'b:vyhry-25', 'd:zemepis']);
             assert.ok(await fits(tab) <= 0);
             await shot(tab, 'vitrina-okno', scheme);
+            assert.equal(await tab.locator('[data-showcase-remove]').count(), 0, 'bez výběru nic k vyndání');
+            await tab.click('[data-showcase-slot="1"]');
+            await shot(tab, 'vitrina-vybrana', scheme);
             await tab.click('[data-showcase-remove="b:vyhry-25"]');
             await tab.waitForFunction(() => document.querySelectorAll('[data-showcase-dialog] [data-showcase-item]').length === 2);
             await until(() => db.profiles['u-1'].showcase.length === 2);
-            await tab.waitForFunction(() => /Odebráno/.test((document.getElementById('toast') || {}).textContent || ''));
+            await tab.waitForFunction(() => /Vyndáno/.test((document.getElementById('toast') || {}).textContent || ''));
             assert.deepEqual(db.profiles['u-1'].showcase, ['l:2026-10:diamant', 'd:zemepis']);
             assert.equal(await tab.locator('[data-showcase-dialog] [data-showcase-empty]').count(), 1);
-            // Okna z Vitríny vedou zpět do Vitríny (tlačítkem i křížkem), z Vitríny křížek vrátí do Nastavení
-            await tab.click('[data-showcase-go="badges"]');
-            await waitTitle(tab, 'Odznaky');
-            assert.match(await text(tab, '#dialog-overlay [data-dialog-back]'), /Zpět na Vitrínu/);
-            await tab.click('#dialog-overlay [data-close]');
-            await waitTitle(tab, 'Vitrína');
-            await tab.click('[data-showcase-go="diplomas"]');
-            await waitTitle(tab, 'Diplomy');
-            await tab.click('#dialog-overlay [data-dialog-back]');
-            await waitTitle(tab, 'Vitrína');
-            await tab.click('[data-showcase-go="seasons"]');
-            await tab.waitForSelector('[data-league-seasons]');
-            await tab.keyboard.press('Escape');
-            await waitTitle(tab, 'Vitrína');
+            // Výběr pod skříní: všechny trofeje podle druhu, klepnutí postaví trofej na volné místo, vybraný výklenek se vymění
+            assert.deepEqual(await tab.$$eval('[data-showcase-group]', nodes => nodes.map(node => node.dataset.showcaseGroup)), ['badges', 'diplomas', 'seasons']);
+            assert.equal(await tab.locator('[data-showcase-pick="b:vyhry-5"]').count(), 0, 'nabízí se jen nejvyšší získaný stupeň');
+            await tab.click('[data-showcase-group="seasons"]');
+            assert.deepEqual(await tab.$$eval('[data-showcase-pick]', nodes => nodes.map(node => node.dataset.showcasePick)), ['l:2026-10:diamant', 'l:2026-09:zlato', 'l:2026-07:platina']);
+            await tab.click('[data-showcase-pick="l:2026-07:platina"]');
+            await until(() => db.profiles['u-1'].showcase.length === 3);
+            assert.deepEqual(db.profiles['u-1'].showcase, ['l:2026-10:diamant', 'd:zemepis', 'l:2026-07:platina']);
+            await tab.click('[data-showcase-pick="l:2026-09:zlato"]');
+            await tab.waitForFunction(() => /jsou 3 trofeje/.test((document.getElementById('toast') || {}).textContent || ''));
+            assert.equal(db.profiles['u-1'].showcase.length, 3, 'plná vitrína: nejdřív vybrat, co vyměnit');
+            await tab.click('[data-showcase-slot="2"]');
+            await tab.click('[data-showcase-pick="l:2026-09:zlato"]');
+            await until(() => db.profiles['u-1'].showcase[2] === 'l:2026-09:zlato');
+            assert.deepEqual(db.profiles['u-1'].showcase, ['l:2026-10:diamant', 'd:zemepis', 'l:2026-09:zlato']);
+            await tab.click('[data-showcase-slot="2"]');
+            await tab.click('[data-showcase-remove="l:2026-09:zlato"]');
+            await until(() => db.profiles['u-1'].showcase.length === 2);
+            await tab.waitForFunction(() => document.querySelectorAll('[data-showcase-dialog] [data-showcase-item]').length === 2);
+            assert.ok(await fits(tab) <= 0);
             await tab.click('#dialog-overlay [data-close]');
             await tab.waitForSelector('#settings-overlay [data-open-showcase]');
             await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
@@ -398,7 +407,7 @@ test('ligové sezóny a vitrína v profilu', { skip: !chromium && 'Playwright ne
         await tab.waitForSelector('#settings-overlay [data-frames-open]');
         await tab.click('[data-open-progress]');
         await tab.click('[data-open-badges]');
-        await tab.click('#dialog-overlay [data-badge="vyhry-25"]');
+        await nav.openBadge(tab, 'vyhry-25');
         assert.equal(await tab.locator('[data-showcase-toggle]').count(), 0, 'bez Vystavit');
         // Titul v hlavičce Nastavení vede na záložku Postup; okno Odznaky se zavře zpět na ni
         await escapeAll(tab);

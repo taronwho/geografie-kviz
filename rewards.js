@@ -522,48 +522,71 @@
     // rescue = kolik sérií Dnešních otázek jde teď ručně zachránit (tlačítko nahoře, jen když nějaká jde); history = dlaždice Série otevře
     // Přehled série Kvízu dne (quiz-streak.js, data-quiz-streak-open)
     const streakTileHtml = (streak, history) => {
-        const inner = `<img src="icons/topics/serie.webp" alt="" class="-my-1 h-8 w-8 shrink-0 object-contain drop-shadow-sm"><span class="min-w-0 leading-tight">Série<br><b class="text-[15px]">${streak ? daysWordOf(streak) : 'zatím žádná'}</b></span>`;
-        const cls = 'flex items-center gap-1.5 rounded-2xl bg-amber-50 p-2 font-bold text-amber-900 dark:bg-amber-900/30 dark:text-amber-100';
+        const inner = `<img src="icons/topics/serie.webp" alt="" class="h-16 w-16 object-contain drop-shadow-md short:h-10 short:w-10"><span class="block text-[12px] font-bold text-cream">Nejdelší série</span><b class="block text-xl font-black leading-tight text-white">${streak ? daysWordOf(streak) : 'zatím žádná'}</b>`;
+        const cls = 'flex flex-col items-center text-center leading-tight';
         return history
-            ? `<button type="button" data-quiz-streak-open aria-label="Série: ${streak ? daysWordOf(streak) : 'zatím žádná'}. Přehled dnů Kvízu dne" class="${cls} text-left ring-1 ring-amber-200 active:scale-[0.98] dark:ring-amber-800">${inner}<span class="ml-auto flex shrink-0 items-center text-[11px] font-black text-brand-700 dark:text-brand-300">Dny<i data-lucide="chevron-right" class="h-3.5 w-3.5"></i></span></button>`
+            ? `<button type="button" data-quiz-streak-open aria-label="Série: ${streak ? daysWordOf(streak) : 'zatím žádná'}. Přehled dnů Kvízu dne" class="${cls} active:scale-[0.98]">${inner}<span class="mt-1.5 flex items-center gap-0.5 rounded-full bg-gold-400 py-1 short:mt-1 short:py-0.5 pl-3 pr-2 text-[12px] font-black text-brand-950">Přehled dnů<i data-lucide="chevron-right" class="h-3.5 w-3.5"></i></span></button>`
             : `<p class="${cls}">${inner}</p>`;
     };
+    // Štíty ochrany: kolik jich hráč má, tolik jich svítí, zbytek je šedý
+    const shieldsHtml = (freezes) => `<p class="flex flex-col items-center text-center leading-tight" data-streak-shields="${freezes}"><span class="flex h-16 items-center short:h-10" aria-hidden="true">${Array.from({ length: MAX_FREEZES }, (_, i) => freezeArt(`-mx-1 h-14 w-14 short:h-10 short:w-10${i < freezes ? '' : ' opacity-40 grayscale'}`)).join('')}</span><span class="block text-[12px] font-bold text-cream">Ochrana série</span><b class="block text-xl font-black leading-tight text-white">${freezes} z ${MAX_FREEZES}</b></p>`;
     const freezeHelpHtml = (freezes, streak = null, log = [], rescue = 0, history = false) => `
-        <div class="flex flex-col gap-2 text-[13px] leading-snug text-slate-700 dark:text-slate-200" data-freeze-help>
-            ${rescue > 0 ? `<button type="button" data-action="streak-rescue" class="flex w-full items-center justify-center gap-2 rounded-2xl btn-3d bg-brand-700 px-4 py-2.5 text-[14px] font-black text-white">${freezeArt('h-6 w-6')} Zachránit sérii (${rescue})</button>` : ''}
-            <div class="grid grid-cols-2 gap-1.5" data-streak-now>
+        <div class="flex flex-col gap-2.5 text-[13px] leading-snug text-slate-700 short:gap-2 dark:text-slate-200" data-freeze-help>
+            <section class="odz-sin grid ${streak === null ? '' : 'grid-cols-2'} items-start gap-1.5" data-streak-now>
                 ${streak === null ? '' : streakTileHtml(streak, history)}
-                <p class="${streak === null ? 'col-span-2 ' : ''}flex items-center gap-1.5 rounded-2xl bg-sky-50 p-2 font-bold text-sky-900 dark:bg-sky-900/30 dark:text-sky-100">${freezeArt('h-8 w-8 -my-1')}<span class="min-w-0 leading-tight">Ochrana série<br><b class="text-[15px]">${freezes} z ${MAX_FREEZES}</b></span></p>
-            </div>
-            <p data-streak-what><b>Série</b> = kolik dní v řadě hraješ. Každé téma Dnešních otázek má svou (stačí v něm správně odpovědět na dnešní otázku), Kvíz dne vlastní (stačí ho dohrát). Plamen nahoře ukazuje nejdelší. Vynechaný den ji vynuluje.</p>
-            <div data-streak-gives><b>Co ti série dá:</b>
-                <ul class="mt-0.5 flex list-disc flex-col gap-0.5 pl-5 marker:text-amber-500">
-                    <li>Víc XP: +2 XP za každý den série k dnešní otázce i Kvízu dne, nejvýš +20 XP.</li>
-                    <li>Za každých ${FREEZE_EVERY} dní v řadě ochranu série.</li>
-                    <li>Za každých 30 dní v řadě vzácné vejce do Hnízda, za dlouhé série i rámečky a pomůcky do Dobývání.</li>
-                </ul>
-            </div>
-            <p><b>Ochrana série:</b> u Kvízu dne se po vynechaném dni použije sama, u Dnešních otázek ji použiješ ručně. Chrání série od ${MIN_PROTECTED} dní, dva vynechané dny v řadě nezachrání. Dostaneš ji za ${FREEZE_EVERY} dní v řadě a z Truhly Mudrlanta, nejvýš ${MAX_FREEZES}.</p>
+                ${shieldsHtml(freezes)}
+            </section>
+            ${rescue > 0 ? `<button type="button" data-action="streak-rescue" class="flex w-full items-center justify-center gap-2 rounded-2xl btn-3d bg-brand-700 px-4 py-2.5 text-[14px] font-black text-white">${freezeArt('h-6 w-6')} Zachránit sérii (${rescue})</button>` : ''}
+            <ul class="${RULE_CARD} short:!gap-1 short:!py-2 short:text-[12px] short:leading-tight">
+                <li data-streak-what><b class="text-slate-900 dark:text-white">Série je počet dní v řadě, kdy hraješ.</b> Vynechaný den ji vynuluje. Každé téma Dnešních otázek má svou (počítá se správná odpověď), Kvíz dne taky (stačí ho dohrát).</li>
+                <li class="flex flex-col gap-1 short:gap-0.5 border-t border-slate-200 pt-2 short:pt-1 dark:border-slate-700" data-streak-gives><b class="text-slate-900 dark:text-white">Co ti série dá</b>
+                    <span class="flex gap-2"><b class="w-[5.9rem] shrink-0 whitespace-nowrap text-gold-700 dark:text-gold-300">XP navíc</b><span class="min-w-0">+2 XP za každý den k dnešní otázce i Kvízu dne, nejvýš +20 XP</span></span>
+                    <span class="flex gap-2"><b class="w-[5.9rem] shrink-0 whitespace-nowrap text-gold-700 dark:text-gold-300">Každých ${FREEZE_EVERY} dní</b><span class="min-w-0">ochrana série</span></span>
+                    <span class="flex gap-2"><b class="w-[5.9rem] shrink-0 whitespace-nowrap text-gold-700 dark:text-gold-300">Každých 30 dní</b><span class="min-w-0">vzácné vejce do Hnízda</span></span>
+                    <span class="flex gap-2"><b class="w-[5.9rem] shrink-0 whitespace-nowrap text-gold-700 dark:text-gold-300">Dlouhá série</b><span class="min-w-0">rámečky a pomůcky do Dobývání</span></span>
+                </li>
+                <li class="border-t border-slate-200 pt-2 short:pt-1 dark:border-slate-700"><b class="text-slate-900 dark:text-white">Ochrana zachrání sérii od ${MIN_PROTECTED} dní, když vynecháš jeden den.</b> Dva vynechané dny v řadě nezachrání. U Kvízu dne se použije sama, u Dnešních otázek ji použiješ ručně. Najdeš ji i v Truhle Mudrlanta.</li>
+            </ul>
             ${freezeLogHtml(log)}
         </div>`;
-    const chestHelpHtml = (lastReward) => `
-        <div class="flex flex-col gap-2 text-[13px] leading-snug text-slate-700 dark:text-slate-200" data-chest-help>
-            <div class="flex items-center gap-3">${chestSvg('h-14 w-14 shrink-0')}<p>Splň všechny tři cíle týdne a dostaneš Truhlu Mudrlanta.</p></div>
-            <p>V truhle je vždy něco nového pro Mudrlanta: doplněk, barva doplňků, rámeček, talár nebo barevné téma, které by se ti jinak odemklo až později. Občas v ní je vzácný rámeček, který jinde nezískáš. Nic se neopakuje. Často v ní najdeš i ochranu série.</p>
-            ${lastReward ? `<p class="text-xs font-bold text-slate-500 dark:text-slate-400">Minule: ${esc(lastReward)}</p>` : ''}
+    // Řádek pravidla v oknech Truhla Mudrlanta a Série: obrázek vlevo, jedna myšlenka vpravo
+    const ruleHtml = (icon, text) => `<li class="flex items-center gap-2.5 text-[13px] font-semibold leading-snug text-slate-700 dark:text-slate-200"><span class="flex w-8 shrink-0 justify-center">${icon}</span><span class="min-w-0">${text}</span></li>`;
+    const RULE_CARD = 'flex flex-col gap-2 rounded-2xl bg-white p-3 shadow-sm ring-1 ring-slate-200/70 short:gap-1.5 short:p-2.5 dark:bg-slate-800 dark:ring-slate-700/70';
+    const ruleIcon = (name) => `<img src="icons/${name}.webp" alt="" class="h-8 w-8 object-contain drop-shadow-sm">`;
+    // done = kolik cílů týdne je splněných (null = neukazovat), total = kolik jich je
+    const chestHelpHtml = (lastReward, { done = null, total = 3 } = {}) => `
+        <div class="flex flex-col gap-3 short:gap-2" data-chest-help>
+            <section class="odz-sin flex flex-col items-center text-center">
+                ${chestSvg('h-32 w-32 short:h-24 short:w-24')}
+                <p class="mt-1 text-lg font-black leading-tight text-white">Splň všechny tři cíle týdne</p>
+                <p class="text-[13px] font-semibold leading-snug text-cream">a dostaneš Truhlu Mudrlanta.</p>
+                ${done === null ? '' : `<p class="mt-2 flex items-center gap-1.5" data-chest-goals="${done}" role="img" aria-label="Splněno ${done} z ${total} cílů týdne">${Array.from({ length: total }, (_, i) => `<span class="flex h-7 w-7 items-center justify-center rounded-full ${i < done ? 'bg-gold-400 text-brand-950' : 'border-2 border-dashed border-gold-200/60 text-gold-200/60'}"><i data-lucide="${i < done ? 'check' : 'target'}" class="h-4 w-4"></i></span>`).join('')}</p>`}
+            </section>
+            <ul class="${RULE_CARD}" aria-label="Co v truhle bývá">
+                ${ruleHtml(ruleIcon('topics/truhla'), 'Vždy něco nového pro Mudrlanta: doplněk, barva doplňků, rámeček, talár nebo barevné téma, které by se ti jinak odemklo až později.')}
+                ${ruleHtml('<i data-lucide="sparkles" class="h-6 w-6 text-gold-600 dark:text-gold-400"></i>', 'Občas vzácný rámeček, který jinde nezískáš. Nic se neopakuje.')}
+                ${ruleHtml(freezeArt('h-8 w-8'), 'Často i ochrana série.')}
+            </ul>
+            ${lastReward ? `<p class="text-center text-xs font-bold text-slate-500 dark:text-slate-400">Minule: ${esc(lastReward)}</p>` : ''}
         </div>`;
-    // Diplomy v Mém postupu: mřížka 7 × 2 témat (získané barevně, ostatní šedé se zámkem), klepnutím podrobnosti
+    // Okno Diplomy: sametový pruh s počtem a listiny všech témat. Získaná je pergamen s pečetí, nezískaná obrys s pruhem, kolik položek tématu je poznaných
     const diplomasHtml = (rows, h) => {
         const have = rows.filter(row => row.earned).length;
+        const share = (row) => (row.needed ? Math.min(1, (row.known || 0) / row.needed) : 0);
+        const sheet = (row) => `
+                <li><button type="button" data-diploma="${esc(row.topic.id)}" aria-label="${esc(`${row.title}: ${row.earned ? `získán ${formatDay(row.day)}` : `chybí ${row.missing} poznaných položek`}`)}" title="${esc(row.earned ? row.title : `${row.title}: poznej ještě ${row.missing} položek`)}" class="dip-list ${row.earned ? 'dip-mam' : 'dip-chybi'}">
+                    <span class="dip-obraz">${h.topicIcon(row.topic, 'h-9 w-9 short:h-7 short:w-7', '', 'h-6 w-6')}</span>
+                    <span class="dip-nazev">${esc(row.topic.shortTitle || row.topic.title || row.title)}</span>
+                    ${row.earned ? '<img src="icons/postup/medaile-brand.webp" alt="" class="dip-pecet">' : `<span class="dip-pruh" aria-hidden="true"><span data-progress="${Math.round(share(row) * 100)}"></span></span>`}
+                </button></li>`;
         return `
-        <div data-diplomas>
-            <div class="mb-1.5 flex items-center justify-between gap-2"><h3 class="flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400"><img src="icons/topics/diplom.webp" alt="" class="h-6 w-6 shrink-0 object-contain drop-shadow-sm">Diplomy</h3><span class="text-[11px] font-bold text-slate-500 dark:text-slate-400">${have} / ${rows.length}</span></div>
-            <p class="mb-1.5 text-[11px] leading-snug text-slate-500 dark:text-slate-400">Za plné mistrovství tématu (5 hvězdiček) dostaneš diplom, který můžeš sdílet, a legendární postavičku.</p>
-            <ul class="grid grid-cols-7 gap-1">${rows.map(row => `
-                <li><button type="button" data-diploma="${esc(row.topic.id)}" aria-label="${esc(`${row.title}: ${row.earned ? `získán ${formatDay(row.day)}` : `chybí ${row.missing} poznaných položek`}`)}" title="${esc(row.earned ? row.title : `${row.title}: poznej ještě ${row.missing} položek`)}" class="relative flex aspect-square w-full items-center justify-center rounded-xl ${row.earned ? `${h.styleOf(row.topic).soft} ring-2 ring-gold-400` : 'bg-slate-100 dark:bg-slate-700/60'}">
-                    <span class="${row.earned ? '' : 'opacity-40 grayscale'}">${h.topicIcon(row.topic, 'h-7 w-7', '', 'h-5 w-5')}</span>
-                    ${row.earned ? '<span class="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-gold-500 text-brand-950 ring-2 ring-white dark:ring-slate-800"><i data-lucide="award" class="h-2.5 w-2.5"></i></span>' : '<span class="absolute -bottom-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-slate-500 text-white ring-1 ring-white dark:bg-slate-400 dark:text-slate-900 dark:ring-slate-800"><i data-lucide="lock" class="h-2.5 w-2.5"></i></span>'}
-                </button></li>`).join('')}</ul>
+        <div data-diplomas class="flex flex-col gap-2.5 short:gap-2">
+            <section class="odz-sin flex items-center gap-3 text-left">
+                <img src="icons/topics/diplom.webp" alt="" class="h-16 w-16 shrink-0 object-contain drop-shadow-md short:h-12 short:w-12">
+                <div class="min-w-0"><p class="text-lg font-black leading-tight text-white">${have} z ${rows.length} diplomů</p>
+                <p class="mt-0.5 text-[12.5px] font-semibold leading-snug text-cream">Za plné mistrovství tématu (5 hvězdiček) dostaneš diplom, který můžeš sdílet, a legendární postavičku.</p></div>
+            </section>
+            <ul class="grid grid-cols-4 gap-2 short:gap-1.5">${rows.map(sheet).join('')}</ul>
         </div>`;
     };
     // Legendární postavička za diplom tématu (look.js diploma) v okně diplomu; obrázek kreslí h.avatar z app.js, bez něj (nebo bez postavičky) nic.
