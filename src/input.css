@@ -9480,6 +9480,17 @@ body:has(#conquest-hub) #app-header { display: none; }
 #conquest-hub { position: relative; isolation: isolate; }
 @media (min-height: 700px) { #conquest-hub:has([data-cq-list])::after { content: ""; position: absolute; z-index: -1; left: 50%; bottom: 78px; width: 170px; height: 170px; margin-left: -85px; background: url(icons/topics/vetrna-ruzice.webp) center / contain no-repeat; opacity: 0.26; mix-blend-mode: multiply; } }
 
+.cq-row-1 .cq-row-title { overflow-wrap: normal; }
+.cq-row-1 .cq-row-title + span { white-space: nowrap; }
+@media (max-width: 379px) {
+    .cq-row-1 [data-cq-join] { padding-left: 10px; padding-right: 10px; }
+    .cq-row-1 [data-cq-join] :is(svg, i) { display: none; }
+    .cq-row-1 .cq-thumb-board { margin: 0 3px; }
+    .cq-row-1 .cq-row-title { font-size: 16px; }
+}
+@media (min-height: 700px) { .cq-pedestal { font-size: 22px; } }
+@media (max-height: 699px) { .cq-pedestal { font-size: 16px; line-height: 1; } }
+
 /* --- Mapa: moře, okraj, dřevěný rám s kovanými rohy --- */
 .cq-map-wrap { margin: 5px 0 6px; box-shadow: 0 0 0 1.5px #3c121c, 0 0 0 5.5px #b9793a, 0 0 0 7px #3c121c, 0 10px 0 4px rgb(60 18 28 / 0.4); }
 .cq-vignette { box-shadow: inset 0 0 0 1.5px rgb(255 226 150 / 0.55), inset 0 3px 8px rgb(40 12 10 / 0.5); }
@@ -9576,7 +9587,7 @@ body:has(#conquest-hub) #app-header { display: none; }
 .cq-stage-points { color: #ffd98a; }
 .cq-stage-note { color: #f3d3b0; }
 .cq-podium { border-bottom: 3px solid #e2a93c; }
-.cq-pedestal { color: #3c121c; font-size: 22px; background: linear-gradient(#d99a55, #a9662f); box-shadow: 0 0 0 2px #2c0b13, inset 0 3px 0 rgb(255 226 170 / 0.55), inset 0 -8px 10px -6px rgb(60 18 10 / 0.55); text-shadow: 0 1px 0 rgb(255 230 180 / 0.7); }
+.cq-pedestal { color: #3c121c; background: linear-gradient(#d99a55, #a9662f); box-shadow: 0 0 0 2px #2c0b13, inset 0 3px 0 rgb(255 226 170 / 0.55), inset 0 -8px 10px -6px rgb(60 18 10 / 0.55); text-shadow: 0 1px 0 rgb(255 230 180 / 0.7); }
 .cq-pedestal-1 { border-top: 5px solid #ffd24a; background: linear-gradient(#e7ae5f, #b87434); }
 .cq-pedestal-2 { border-top: 5px solid #d5dde8; }
 .cq-pedestal-3 { border-top: 5px solid #d58a4c; }
