@@ -91,7 +91,12 @@
         koi: ['Ploutvík', 'Brokát', 'Vousek', 'Kohák', 'Bublínek', 'Skvrnek', 'Rybníček', 'Šupináček'],
         krevetka: ['Třešinka', 'Tykadélka', 'Cvrnkalka', 'Perlička', 'Řasenka', 'Bublinka', 'Rubínka', 'Nožička'],
         hydra: ['Lerna', 'Rákosinka', 'Mokřinka', 'Sedmihláska', 'Hadinka', 'Orobinka', 'Vlněnka', 'Amymóna'],
-        bazilisek: ['Rubínek', 'Granátek', 'Regulus', 'Kralevic', 'Korunek', 'Erbík', 'Plinius', 'Zlatoch']
+        bazilisek: ['Rubínek', 'Granátek', 'Regulus', 'Kralevic', 'Korunek', 'Erbík', 'Plinius', 'Zlatoch'],
+        ohnivak: ['Plamínek', 'Zářivka', 'Jablíčko', 'Zlatoper', 'Světlonoš', 'Sadař', 'Ryzáček', 'Svítílek'],
+        cinskydrak: ['Lung', 'Dešťák', 'Perlík', 'Peřej', 'Vousáč', 'Nefrit', 'Mlžníček', 'Štěstík'],
+        bennu: ['Ranní paprsek', 'Nil', 'Lotosek', 'Chocholka', 'Rákosníček', 'Papyrus', 'Bledule', 'Rozbřesk'],
+        dodo: ['Dodík', 'Mauric', 'Kolébal', 'Baculka', 'Ebínek', 'Oříšek', 'Plodík', 'Batolák'],
+        origami: ['Skládanka', 'Papírek', 'Lístek', 'Šustík', 'Přehyb', 'Hrana', 'Obálka', 'Archík']
     };
     // Neznámý druh, který není sova (nový tvor bez vlastního seznamu): jména bez sovího nádechu
     const NEUTRAL_NAMES = ['Puntík', 'Kulička', 'Hvězdička', 'Bambulka', 'Lískáček', 'Šiška', 'Knoflík', 'Jiskřička'];

@@ -66,7 +66,7 @@
         snek: ['Šneka', 'm'], rumenice: ['Ruměnici', 'f'], tesarik: ['Tesaříka', 'm'], golias: ['Goliáše', 'm'], chobotnice: ['Chobotnici', 'f'], dracek: ['Dráčka', 'm'],
         fenix: ['Fénixe', 'm'], robot: ['Robota Šroubka', 'm'], noh: ['Ptáka Noha', 'm'], hipogryf: ['Hipogryfa', 'm'], krtnik: ['Krtníka', 'm'],
         naga: ['Nágu', 'f'], salamandra: ['Salamandru', 'f'], kokatrice: ['Kokatrici', 'f'], wyverna: ['Wyvernu', 'f'],
-        amfisbaena: ['Amfisbaenu', 'f'], garuda: ['Garudu', 'm'], aruna: ['Arunu', 'm'], cikavac: ['Cikavce', 'm'], lochneska: ['Lochnesku', 'f'], jednorozec: ['Jednorožce', 'm'], yatagarasu: ['Yatagarasu', 'm'], hydra: ['Hydru', 'f'], bazilisek: ['Baziliška', 'm'], ptakopysk: ['Ptakopyska', 'm'], jezura: ['Ježuru', 'f'],
+        amfisbaena: ['Amfisbaenu', 'f'], garuda: ['Garudu', 'm'], aruna: ['Arunu', 'm'], cikavac: ['Cikavce', 'm'], lochneska: ['Lochnesku', 'f'], jednorozec: ['Jednorožce', 'm'], yatagarasu: ['Yatagarasu', 'm'], hydra: ['Hydru', 'f'], bazilisek: ['Baziliška', 'm'], ohnivak: ['Ohniváka', 'm'], cinskydrak: ['Čínského draka', 'm'], bennu: ['Bennu', 'm'], origami: ['Origami ptáčka', 'm'], dodo: ['Dodo', 'm'], ptakopysk: ['Ptakopyska', 'm'], jezura: ['Ježuru', 'f'],
         konik: ['Mořského koníka', 'm'], mlok: ['Mloka', 'm'], strasna: ['Pralesničku strašnou', 'f'], dvoubarva: ['Pralesničku dvoubarevnou', 'f'], barvirska: ['Pralesničku barvířskou', 'f'], trojbarva: ['Pralesničku trojbarvou', 'f'], rohatka: ['Rohatku', 'f'], vrabcik: ['Vrabce z hejna', 'm'], kure: ['Kuřátko', 'n'],
         ...Object.fromEntries(K.EGG_IDS.map(id => [id, [K.EGGS[id].name, 'n']]))
     };

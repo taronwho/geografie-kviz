@@ -27,15 +27,18 @@ Domov sdílí jen tvorové, u kterých je to jasné (dinosauři na pravěké mý
 | Kamenná zídka (`zidka`) | ještěrka, užovka stromová | červenka | | Vyhřát se na kameni |
 | Kurník (`dvorek`) | slepice | husa | zlatá husa | Pozobat zrní |
 | Rozkvetlá louka (`louka`) | beruška, světluška, šnek, ruměnice | stehlík | | Prolézt se po květech |
-| Vynálezcova dílna (`dilna`) | robot Šroubek | | origami ptáček, křišťálový ptáček | Vyleštit se |
+| Vynálezcova dílna (`dilna`) | robot Šroubek, origami ptáček | | křišťálový ptáček | Vyleštit se |
 | Hradní zřícenina (`hrad`) | kokatrice, bazilišek | poštolka | – | Hlídat z hradeb |
 | Bažina u platanu (`bazina`, oddíl 177) | Hydra | – | – | Poslouchat rákosí |
+| Sad se zlatými jablky (`sad`, oddíl 178) | Pták Ohnivák | – | – | Sesbírat jablka |
+| Vodopád v soutěsce (`vodopad`, oddíl 178) | čínský drak | – | – | Chytat vodní tříšť |
+| Ostrovní les (`mauricius`, oddíl 178) | dodo | – | – | Lehnout si pod palmu |
 | Ohnivé hnízdo na skále (`ohen`) | fénix | | raroh | Ohřát se v plamíncích |
 | Sopečná jeskyně (`sopka`) | salamandra | | | Vyhřát se u lávy |
 | Dračí sluj s pokladem (`sluj`) | dráček | | | Přepočítat poklad |
 | Skalní štít ve vichru (`stit`) | wyverna | | | Proletět se ve vichru |
 | Horská louka pod hradem (`horska`) | hipogryf | | | Proběhnout se po louce |
-| Pouštní oáza (`oaza`) | amfisbaena | | | Zchladit se ve stínu |
+| Pouštní oáza (`oaza`) | amfisbaena, Bennu | | | Zchladit se ve stínu |
 | Savana s akácií (`savana`) | pštros | sýček králičí | | Proběhnout se savanou |
 | Australský potok s norou (`potok`) | ptakopysk | | | Zalovit v potoce |
 | Písečná pláž (`laguna`) | želvička | pelikán, plameňák | | Zabrouzdat si v mělčině |

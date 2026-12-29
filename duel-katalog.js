@@ -1,7 +1,7 @@
 // Karetní duel: katalog karet a pravidla v číslech (docs/sovicka/85-karetni-duel.md, oddíly 85.0, 85.2, 85.16, 85.18, 85.25 a 85.27).
 // Čistá data bez DOMu a sítě, čte je engine (duel.js), stavění balíčku (duel-balicek.js), boti (duel-boti.js) a napojení na Hnízdo
 // (duel-hnizdo.js). Síla se nikde neukládá, vždy se spočítá z druhu a dat tvora, takže čísla jde kdykoli vyladit (85.11).
-// - SPECIES: všech 115 druhů z Hnízda (nest.js SPECIES): skupina g, vzácnost t (B běžný, V vzácný, S super vzácný, L legendární),
+// - SPECIES: všech 120 druhů z Hnízda (nest.js SPECIES): skupina g, vzácnost t (B běžný, V vzácný, S super vzácný, L legendární),
 //   cena c (lucerny), útok a, výdrž h, vlastnosti kw a schopnost ab z talentu (název schopnosti = název talentu, Nest.TALENTS).
 //   Čísla z ladění 22. 12. 2026 (85.25), doladěno skutečným enginem a botem (změny a výsledky v 85.25).
 // - GROUPS a lov podle skupin (varianta B z 85.18), lov podle druhů (ab.hunt) a pověsti bájných (ab.preyTo).
@@ -141,7 +141,7 @@
         svine: { name: 'Svine se' }
     };
 
-    // --- 115 druhů (85.25, užovka, varan a ježura 85.26, čtyři sovy ze světa oddíl 91, osm běžných ptáků oddíl 92, havran, krkavec, kareta a chobotnice 85.25, čtyři dinosauři, kapr koi a krevetka oddíl 150). Texty pro hráče jsou v duel-texty.js, role = co druh v balíčku dělá ---
+    // --- 120 druhů (85.25, užovka, varan a ježura 85.26, čtyři sovy ze světa oddíl 91, osm běžných ptáků oddíl 92, havran, krkavec, kareta a chobotnice 85.25, čtyři dinosauři, kapr koi a krevetka oddíl 150). Texty pro hráče jsou v duel-texty.js, role = co druh v balíčku dělá ---
     // ab: vedeni (Vědění při zahrání v tahu se správnou odpovědí: atk, hp, draw, heroHp), hunt (lov druhu: +1 útok proti skupině),
     // preyTo (kdo má navíc +1 proti němu), play (při příchodu: dmg + dmgVs, dmgAll, teamAtk + teamG, reveal, token, buffOther,
     // healTeam, manaNow, entangle, bounce), aura (ostatní tvorové skupiny +hp), end (na konci tahu: healOther, grow, healFull, pingAll,
@@ -194,7 +194,7 @@
         kulik: { g: 'ptak', t: 'V', c: 3, a: 3, h: 4, kw: ['prelet'], ab: { vedeni: { atk: 1 } }, role: 'vytrvalý dálkový letec' },
         vlhovec: { g: 'ptak', t: 'V', c: 3, a: 3, h: 3, kw: ['hlidka'], ab: { vedeni: { draw: 1 } }, role: 'strážce mokřadů, dobírá' },
         dudek: { g: 'ptak', t: 'V', c: 3, a: 3, h: 4, kw: ['vypad'], ab: {}, role: 'hbitý lovec z luk a sadů, útočí hned na tvora' },
-        vlha: { g: 'ptak', t: 'V', c: 3, a: 4, h: 3, kw: ['first'], ab: {}, role: 'obratný lovec v letu, udeří jako první' },
+        vlha: { g: 'ptak', t: 'V', c: 3, a: 3, h: 3, kw: ['first'], ab: {}, role: 'obratný lovec v letu, udeří jako první' },
         lednacek: { g: 'ptak', t: 'V', c: 3, a: 2, h: 5, kw: ['first'], ab: {}, role: 'čistý odstřel útokem' },
         tukan: { g: 'ptak', t: 'V', c: 3, a: 3, h: 4, kw: ['prelet'], ab: {}, role: 'obchází Hlídku' },
         plamenak: { g: 'ptak', t: 'V', c: 3, a: 2, h: 4, kw: [], ab: { end: { grow: 1 } }, role: 'roste, když přežije' },
@@ -225,7 +225,7 @@
         konik: { g: 'plaz', t: 'V', c: 3, a: 2, h: 4, kw: ['pancir'], ab: { vedeni: { draw: 1 } }, role: 'obrněný koník, dobírá za vědění' },
         mlok: { g: 'plaz', t: 'V', c: 3, a: 2, h: 5, kw: [], ab: { thorns: 1 }, role: 'odolný mlok, trestá útok' },
         strasna: { g: 'plaz', t: 'V', c: 4, a: 2, h: 3, kw: ['jed', 'vypad'], ab: {}, role: 'bleskový jedovatý úder na tvora' },
-        dvoubarva: { g: 'plaz', t: 'V', c: 3, a: 1, h: 3, kw: ['jed'], ab: { vedeni: { hp: 1 } }, role: 'jedovatá žabka, sílí za vědění' },
+        dvoubarva: { g: 'plaz', t: 'V', c: 3, a: 1, h: 2, kw: ['jed'], ab: { vedeni: { hp: 1 } }, role: 'jedovatá žabka, sílí za vědění' },
         barvirska: { g: 'plaz', t: 'V', c: 4, a: 2, h: 5, kw: ['hlidka'], ab: { thorns: 1 }, role: 'Hlídka s varovným jedem' },
         trojbarva: { g: 'plaz', t: 'V', c: 2, a: 2, h: 3, kw: ['rychly'], ab: { hunt: ['bezob'] }, role: 'rychlá žabka, loví hmyz' },
         rohatka: { g: 'plaz', t: 'V', c: 5, a: 4, h: 5, kw: ['vypad'], ab: { hunt: ['bezob'] }, role: 'velká žába z listí, útočí hned na tvora' },
@@ -266,6 +266,11 @@
         yatagarasu: { g: 'baj', t: 'L', c: 5, a: 4, h: 5, kw: ['prelet'], ab: { play: { teamAtk: 1 } }, role: 'sluneční průvodce, posílí ostatní tvory' },
         hydra: { g: 'baj', t: 'L', c: 5, a: 3, h: 5, kw: [], ab: { end: { healFull: true } }, role: 'co ztratí, to jí doroste' },
         bazilisek: { g: 'baj', t: 'L', c: 5, a: 3, h: 4, kw: [], ab: { play: { dmg: 2 }, preyTo: ['savec'] }, role: 'pohled, který zraní, bojí se jen lasičky' },
+        ohnivak: { g: 'baj', t: 'L', c: 5, a: 3, h: 5, kw: ['prelet'], ab: { vedeni: { draw: 1 } }, role: 'za vědění přinese kartu a útočí shora' },
+        cinskydrak: { g: 'baj', t: 'L', c: 6, a: 4, h: 6, kw: [], ab: { end: { healOther: 2 } }, role: 'déšť, který vrací sílu ostatním' },
+        bennu: { g: 'baj', t: 'L', c: 6, a: 3, h: 3, kw: ['prelet'], ab: { rebirth: true }, role: 'vrátí se jako slunce a útočí shora' },
+        origami: { g: 'baj', t: 'L', c: 4, a: 3, h: 3, kw: ['prelet', 'feign'], ab: {}, role: 'zmačká se a zase se složí' },
+        dodo: { g: 'ptak', t: 'L', c: 4, a: 2, h: 7, kw: ['hlidka', 'noface'], ab: {}, role: 'dobrácká Hlídka, která na hrdinu neútočí' },
         // Savci
         ptakopysk: { g: 'savec', t: 'S', c: 3, a: 2, h: 3, kw: ['jed', 'skryty'], ab: {}, role: 'skrytý jedovatý' },
         jezura: { g: 'savec', t: 'S', c: 4, a: 3, h: 5, kw: ['svine'], ab: { thorns: 1 }, role: 'obrana, která bodá' }
@@ -364,7 +369,7 @@
         rohac: 'bezob', snek: 'bezob', rumenice: 'bezob', tesarik: 'bezob', golias: 'bezob',
         havran: 'ptak', krkavec: 'ptak', kareta: 'plaz', chobotnice: 'bezob',
         alkoun: 'ptak', drozd: 'ptak', cetie: 'ptak', emu: 'ptak', tinama: 'ptak', sokol: 'ptak', kulik: 'ptak', vlhovec: 'ptak', dudek: 'ptak', vlha: 'ptak',
-        triceratops: 'plaz', stegosaurus: 'plaz', brachiosaurus: 'plaz', archaeopteryx: 'plaz', koi: 'plaz', krevetka: 'bezob'
+        triceratops: 'plaz', stegosaurus: 'plaz', brachiosaurus: 'plaz', archaeopteryx: 'plaz', koi: 'plaz', krevetka: 'bezob', dodo: 'ptak'
     };
     const groupRule = (nestSpecies, id) => {
         const s = nestSpecies && nestSpecies[id];

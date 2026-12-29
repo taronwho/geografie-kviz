@@ -80,7 +80,7 @@
         dilna: {
             name: 'Vynálezcova dílna', short: 'Dílna', where: 've vynálezcově dílně', to: 'do vynálezcovy dílny',
             text: 'Dílna s ponkem, ozubenými koly, lampou a papírovými jeřáby.',
-            sp: ['robot'], hosts: [], plan: ['origami ptáček', 'křišťálový ptáček'],
+            sp: ['robot', 'origami'], hosts: [], plan: ['křišťálový ptáček'],
             care: { label: 'Vyleštit se', icon: 'sparkles', text: 'Měkký hadřík a kapka oleje. Všechno se blýská jako nové.' }
         },
         hrad: {
@@ -126,7 +126,7 @@
         oaza: {
             name: 'Pouštní oáza', short: 'Oáza', where: 'v pouštní oáze', to: 'do pouštní oázy',
             text: 'Oáza s palmami a jezírkem u starého zdobeného sloupu v poušti.',
-            sp: ['amfisbaena'], hosts: [], plan: [],
+            sp: ['amfisbaena', 'bennu'], hosts: [], plan: [],
             care: { label: 'Zchladit se ve stínu', icon: 'palmtree', text: 'Ve stínu palem u jezírka je příjemně, i když poušť kolem pálí.' }
         },
         savana: {
@@ -293,6 +293,25 @@
             text: 'Mokřina plná rákosu u starého platanu, mezi jehož kořeny vyvěrá pramen.',
             sp: ['hydra'], hosts: [], plan: [],
             care: { label: 'Poslouchat rákosí', icon: 'waves', text: 'Rákos šustí, z kořenů platanu zurčí pramen a ve vodě něco žbluňklo.' }
+        },
+        // Tři domovy pětice legendárních tvorů (29. 12. 2026, oddíl 178): popis neprozradí, kdo tu bydlí
+        sad: {
+            name: 'Sad se zlatými jablky', short: 'Sad', where: 'v sadu', to: 'do sadu',
+            text: 'Starý jabloňový sad s vyřezávaným plotem, kde zrají zlatá jablka.',
+            sp: ['ohnivak'], hosts: [], plan: [],
+            care: { label: 'Sesbírat jablka', icon: 'apple', text: 'Do košíku padají zlatá jablka a celý sad voní medem.' }
+        },
+        vodopad: {
+            name: 'Vodopád v soutěsce', short: 'Vodopád', where: 'u vodopádu', to: 'k vodopádu',
+            text: 'Mechový ostrůvek pod vodopádem mezi skalami s borovicemi a bambusem.',
+            sp: ['cinskydrak'], hosts: [], plan: [],
+            care: { label: 'Chytat vodní tříšť', icon: 'waves', text: 'Vodopád hučí, drobné kapky létají vzduchem a dělají malou duhu.' }
+        },
+        mauricius: {
+            name: 'Ostrovní les', short: 'Ostrovní les', where: 'v ostrovním lese', to: 'do ostrovního lesa',
+            text: 'Pobřežní les s ebeny a palmami na ostrově Mauricius, za ním se modrá laguna.',
+            sp: ['dodo'], hosts: [], plan: [],
+            care: { label: 'Lehnout si pod palmu', icon: 'palmtree', text: 'Pod palmovými vějíři je stín a od laguny fouká slaný vítr.' }
         }
     };
     const DOMOV_IDS = Object.keys(DOMOVY);
@@ -329,7 +348,7 @@
     const ZEM_IDS = TAJNE_IDS.filter(id => !TUNKA_IDS.includes(id));
     const isTunka = (place) => TUNKA_IDS.includes(place);
     // Druhy, jejichž vejce nebo jikry leží ve vodě (axolotl, mlok a vážka ve sladké, chobotnice a koník v moři)
-    const WATER_SP = ['axolotl', 'mlok', 'vazka', 'rohatka', 'koi', 'krevetka', 'chobotnice', 'konik', 'lochneska', 'hydra'];
+    const WATER_SP = ['axolotl', 'mlok', 'vazka', 'rohatka', 'koi', 'krevetka', 'chobotnice', 'konik', 'lochneska', 'hydra', 'cinskydrak'];
     const inWater = (sp) => WATER_SP.includes(sp);
     // Pták ze země a od vody, který nemá domov zadarmo: hráč mu ho postaví (nest-domov-stavba.js)
     // Hnízdo ve větvích se nepočítá: kdo do něj patří, má na stromě být a v dubu mu nic nechybí (oddíl 171)
@@ -359,7 +378,7 @@
         return c;
     };
     // Obrázky domovů (icons/hnizdo/domov-<id>-<den|soumrak|noc>.webp a -predek.webp, docs/obrazky/87-specialni-domovy.md) jsou
-    // od 21. 12. 2026 hotové pro všech 22 tehdejších domovů, starý kmen (23.) a blahovičníkový háj (24.) od 22. 12. 2026, podvodní zahrada (29.) od 28. 12. 2026, tundra, novozélandský les a hnízdo ve větvích (30. až 32.) a bažina (33.) od 29. 12. 2026. Nový domov bez obrázků se sem nezapíše a do té doby má skalní výklenek
+    // od 21. 12. 2026 hotové pro všech 22 tehdejších domovů, starý kmen (23.) a blahovičníkový háj (24.) od 22. 12. 2026, podvodní zahrada (29.) od 28. 12. 2026, tundra, novozélandský les a hnízdo ve větvích (30. až 32.) bažina (33.), sad, vodopád a ostrovní les (34. až 36.) od 29. 12. 2026. Nový domov bez obrázků se sem nezapíše a do té doby má skalní výklenek
     // (skala-<doba>.webp) a jeho přední okraj.
     const ART_READY = [...DOMOV_IDS];
     const ART_DIR = 'icons/hnizdo';
