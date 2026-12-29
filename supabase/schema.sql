@@ -18999,7 +18999,7 @@ end $$;
 --     a její materiál server neznají: materiál se nekupuje, neprodává, nemění ani nedaruje.
 -- 127: nový domov Hnízdo ve větvích (koruna) pro ptáky, kteří si staví hnízdo ve větvích, a pro jejich vejce (nest_domov_ids), viz
 --     docs/sovicka/171-hnizdo-ve-vetvich.md. Stavbu a vrbové proutky server nezná.
--- 128: dudek chocholatý (ptáci z ČR) v katalogu Hnízda (nest_admin_catalog: species i real), viz docs/sovicka/172-dudek-chocholaty.md.
+-- 128: dudek chocholatý (ptáci z ČR) v katalogu Hnízda (nest_admin_catalog: species i real), viz docs/sovicka/174-dudek-chocholaty.md.
 create or replace function public.schema_version() returns integer
 language sql immutable as $$ select 128 $$;
 revoke all on function public.schema_version() from public, anon;

@@ -951,6 +951,7 @@
             paintRound();
             paintRevive();
             startClock();
+            if (deps.zvukVeHre) deps.zvukVeHre(); // volba zvuku na mapě (hudba-ui.js)
         };
         // Jen mapa a čísla (po tahu, při obnovení), bez přestavby celé obrazovky
         const repaintMap = () => {
@@ -2676,7 +2677,7 @@
         // Probíhá tah (oslavy z app.js počkají)
         const busy = () => Boolean(game && game.move);
 
-        return { cardHtml, tile, waitRows, paintCard, refresh, reset, openHub, openGame, openCode, openInvite, afterLogin, takeLink, back, busy, parseCode, checkInvites, promptInvites, inviteCount };
+        return { cardHtml, tile, waitRows, paintCard, refresh, reset, openHub, openGame, openCode, openInvite, afterLogin, takeLink, back, busy, playing: () => Boolean(game && ui.kind === 'game' && game.view.running), parseCode, checkInvites, promptInvites, inviteCount };
     };
 
     return { createUI, STORE, LINK_PARAM, PENDING_KEY, SEEN_INVITES_KEY, INVITE_CHECK_MS, parseCode };

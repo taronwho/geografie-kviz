@@ -1,4 +1,4 @@
--- Aktualizace databáze ze schématu 127 na 128 (dudek chocholatý, ptáci z ČR; docs/sovicka/172-dudek-chocholaty.md).
+-- Aktualizace databáze ze schématu 127 na 128 (dudek chocholatý, ptáci z ČR; docs/sovicka/174-dudek-chocholaty.md).
 -- Celý supabase/schema.sql je přes 1 MB a SQL Editor v Supabase ho odmítne („Query is too large“). Tenhle soubor obsahuje jen změny
 -- oproti schématu 127: katalog Hnízda (nest_admin_catalog: species i real) a verze schématu (128).
 -- Stávající data se nemění. Po spuštění: select schema_version(); musí vrátit 128.

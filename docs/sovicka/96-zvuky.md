@@ -273,7 +273,8 @@ patří na konec promptu „, close-mic“.
   Nové čtyři pokusy (16 kreditů, 2,4 s, v promptu „slowly fading out into complete silence, long natural decay“): C a E vítr s peřím
   („Gentle whirl of feathers and dry leaves swept up by a gust and drifting away into the distance, clear whoosh at the start“),
   D a F tiché puf („Soft airy poof as a small creature disappears, followed by two gentle falling notes of a wooden chime“).
-  Ve hře je C (bez prvních 0,25 s), na stránce k poslechu C a D. **Ponaučení:** dozvuk si vyžádat v promptu, dát mu aspoň dvojnásobnou délku a u šumů zadat `scripts/zvuky-uprav.py`
+  Ve hře bylo nejdřív C (bez prvních 0,25 s), uživatel 29. 12. 2026 vybral D. Teď zní pod odsunutím papírové karty na hromádku
+  (oddíl 165). **Ponaučení:** dozvuk si vyžádat v promptu, dát mu aspoň dvojnásobnou délku a u šumů zadat `scripts/zvuky-uprav.py`
   i dozvuk (čtvrtý parametr, 0,4 až 0,7 s).
 
 ### 96.2 Zapojení
@@ -286,7 +287,7 @@ patří na konec promptu „, close-mic“.
   přežijí novou verzi a změněný soubor se pozná podle otisku (`obrazky.bin`).
 - Kde co zní: `duel-muj-tah` pruh Jsi na tahu, `duel-lizni` líznutí a karta soupeře uprostřed, `duel-dopad` dosednutí na pole,
   `duel-legenda` navíc k dopadu legendárního tvora, `duel-utok` výpad, `duel-zasah` ztráta výdrže, `duel-porazeny` odchod poraženého
-  tvora, `duel-vyhra` okno výhry. Odpovědi, vejce, Lest a tikání mají dál tóny ze `sound.js`.
+  tvora, `duel-vyhra` okno výhry. Od 29. 12. 2026 má skutečný zvuk celý duel, seznam, zdroje a výměna zvuků jsou v oddílu 165.
 - Další zvuk = řádek ve `FILES`, soubor ve složce `zvuky/` a volání na místě, kde má zaznít. Hlídá `tests/zvuky.test.js`.
 
 ### 96.3 Zvuky Hnízda a hlasy tvorů k výběru (29. 12. 2026)

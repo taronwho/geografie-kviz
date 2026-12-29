@@ -764,7 +764,7 @@ test('druhy: 19 sov (11 běžných), 36 dalších ptáků (15 běžných), 5 vz�
     // Schéma 119: osm vzácných ptáků s pestrými vejci (alkoun, drozd, cetie, emu, tinama, sokol, kulík, vlhovec, oddíl 117)
     // Schéma 121: mořský koník, mlok skvrnitý, 5 jedovatých/rohatých žab a legendární Yatagarasu (oddíl 147)
     // 28. 12. 2026: super vzácní triceratops, stegosaurus, brachiosaurus, archaeopteryx a krevetka, vzácný kapr koi (ryba) (oddíl 150)
-    // 29. 12. 2026: dudek chocholatý (ptáci z ČR, schéma 128, oddíl 172)
+    // 29. 12. 2026: dudek chocholatý (ptáci z ČR, schéma 128, oddíl 174)
     assert.equal(Nest.SPECIES_IDS.length, 112);
     assert.equal(Nest.SPECIES_IDS.filter(sp => !Nest.isSuperSp(sp)).length, 79);
     assert.deepEqual(Nest.SPECIES_IDS.filter(Nest.isFishSp), ['koi']);
