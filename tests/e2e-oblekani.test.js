@@ -83,6 +83,8 @@ test('šatník Mudrlanta', { skip: !chromium && 'Playwright není nainstalovaný
                     await tab.click(`[data-owl-slot="${slot}"]`);
                     await tab.waitForSelector(`[data-owl-items="${slot}"]`);
                     await fits(slot);
+                    const small = await tab.$$eval('[data-owl-pick], [data-owl-slot]', nodes => nodes.map(node => node.getBoundingClientRect()).filter(box => box.width < 40 || box.height < 40).length);
+                    assert.equal(small, 0, `${slot}: dotyková plocha aspoň 40 px`);
                     // Nejdelší karta zamčeného doplňku (odznak s vysvětlením)
                     const locked = await tab.$$eval('[data-owl-pick][aria-disabled="true"]', nodes => nodes.map(node => [node.dataset.owlPick, node.title.length]).sort((a, b) => b[1] - a[1]).slice(0, 1).map(one => one[0]));
                     for (const pick of locked) { await tab.click(`[data-owl-pick="${pick}"]`, { force: true }); await tab.waitForSelector('[data-owl-locked]'); await fits(`zamčený ${pick}`); }

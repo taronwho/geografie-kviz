@@ -424,7 +424,7 @@ test('sova jako obrázek profilu', { skip: !chromium && 'Playwright není nainst
             await two.tab.click('#challenges-section [data-player-id="u-1"]');
             await two.tab.waitForSelector('#dialog-overlay [data-profile-head] [data-owl-look="zemepis"]');
             assert.equal((await two.tab.textContent('#dialog-overlay [data-owl-look]')).trim(), 'Celý look: Cestovatel');
-            assert.ok(await two.tab.locator('#dialog-overlay [data-profile-head] img[data-keep][src="icons/doplnky/globus.webp"]').count(), 'sova v profilu má globus');
+            assert.ok(await two.tab.locator('#dialog-overlay [data-profile-head] img[data-keep][data-acc-base="icons/doplnky/globus.webp"][data-acc-hue="40"]').count(), 'sova v profilu má globus');
             const box = await two.tab.locator('#dialog-overlay [data-owl-look]').boundingBox();
             assert.ok(box && box.x + box.width <= viewport.width - 16, 'štítek se vejde do okna');
             await shot(two.tab, `owl-look-profil-hrace-${viewport.width}.png`);

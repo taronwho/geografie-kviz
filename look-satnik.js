@@ -131,7 +131,7 @@
         const heading = `<div class="flex items-baseline justify-between gap-2"><h3 class="min-w-0 wrap-anywhere text-[13px] font-black leading-tight text-slate-800 dark:text-slate-100">${slot.title}: ${escapeHtml(wornIn(slot, acc).name)}</h3><span data-owl-count class="shrink-0 text-[12px] font-bold text-slate-500 dark:text-slate-400">Máš ${mine.length} z ${all.length}</span></div>`;
         const lockedColor = locked && item && Look.ACC_COLORS.includes(locked) ? locked : null;
         const below = locked && !lockedColor ? lockedCard(locked) : item ? colorPanel(slot.id, entry, item, ctx, lockedColor) : '';
-        return `${heading}<div data-owl-items="${slot.id}" class="-mx-1 grid grid-cols-8" role="group" aria-label="${escapeHtml(`Doplňky: ${slot.title}`)}">${firstTiles(slot.id, entry ? entry.id : 'none')}${[...mine, ...rest].map(one => tile(one, ctx, entry)).join('')}</div>${below ? `<div data-owl-below>${below}</div>` : ''}`;
+        return `${heading}<div data-owl-items="${slot.id}" class="-mx-2 grid grid-cols-8" role="group" aria-label="${escapeHtml(`Doplňky: ${slot.title}`)}">${firstTiles(slot.id, entry ? entry.id : 'none')}${[...mine, ...rest].map(one => tile(one, ctx, entry)).join('')}</div>${below ? `<div data-owl-below>${below}</div>` : ''}`;
     };
 
     // Karta zamčené věci patří jen k poslednímu klepnutí: zmizí po přepnutí místa a v nově otevřeném okně
@@ -152,7 +152,7 @@
         return `<div class="flex flex-col gap-1.5 px-1">
             <div data-owl-slots class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center">
                 <div class="z-10 flex flex-col gap-2 short:gap-1.5">${chips[0]}${chips[1]}</div>
-                <div class="flex min-w-0 flex-col items-center gap-1 pt-7 short:pt-5">${Owl.logoHtml('', 'h-36 w-auto drop-shadow-lg short:h-28', acc)}<div class="z-10 flex flex-col items-center gap-0.5">${robeChip(ctx, open === ROBE_SLOT)}${ageCaption()}</div></div>
+                <div class="flex min-w-0 flex-col items-center gap-1 pt-7 short:pt-5">${Owl.logoHtml('', 'h-36 w-auto drop-shadow-lg short:h-[6.5rem]', acc)}<div class="z-10 flex flex-col items-center gap-0.5">${robeChip(ctx, open === ROBE_SLOT)}${ageCaption()}</div></div>
                 <div class="z-10 flex flex-col gap-2 short:gap-1.5">${chips[2]}${chips[3]}</div>
             </div>
             ${look ? `<p data-owl-look-line class="-my-0.5 flex justify-center">${Owl.lookTagHtml(look)}</p>` : ''}
