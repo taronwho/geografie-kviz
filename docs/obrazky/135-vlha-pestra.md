@@ -27,3 +27,4 @@ Model: **Antigravity vestavěný `generate_image` (Gemini Nano Banana 3)** — 0
   - `python3 scripts/hnizdo-vyrazy.py vlha --barvy`: **110 výrazů, 30 obrázků, 5 masek scény — 0 nálezů**.
   - `python3 scripts/hnizdo-ochrana.py vlha --vypis`: **15 míst — 0 chyb, 0 výjimek** (oči 0,0–0,7 %, zobák 0,0 %, nohy 0,0 %, obrys max 5,0 %).
   - Vizuálně zkontrolovány 2× kontaktní archy očí (`eyes_2x.png`), růstu a křídel (`wings_check.png`) i všech 15 barevných variant (`barvy_preview.png`) na světlém i tmavém pozadí.
+- **Kontrola po sloučení (29. 12. 2026):** mládě (fáze 1) mělo zavřené a šťastné oko světle šedé jako brýle, protože se barva víčka brala z tyrkysového proužku nad okem. Barva se teď bere z tmavého pásku (`kuze: (532, 499)`). Fáze 3 a 4 v barvách se přegenerovaly, aby seděly k aktuálním tělům. Druhé oblíbené jídlo jsou kobylky, cvrček není jídlo.
