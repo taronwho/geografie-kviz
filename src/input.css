@@ -7433,6 +7433,10 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .dg-gain { position: relative; display: flex; align-items: center; gap: 2px; }
 .dg-gain img { width: 32px; height: 32px; object-fit: contain; }
 .dg-gain b { font-size: 17px; line-height: 1; }
+/* Pět a víc věcí (ke stavbě hnízda přibyl i kus na domov, oddíl 164): menší obrázky, ať řádek neroste do výšky */
+.dg-gains:has(> :nth-child(5)) { gap: 4px; }
+.dg-gains:has(> :nth-child(5)) .dg-gain img, .du-end-offer .dg-gains:has(> :nth-child(5)) .dg-gain img { width: 25px; height: 25px; }
+.dg-gains:has(> :nth-child(5)) .dg-gain b { font-size: 15px; }
 /* Na 360×640 se okno výsledku s řádkem Do Hnízda vejde s menším obrázkem, s nabídkou lekce (první skutečná hra) ještě úspornější */
 @media (max-height: 700px) {
     .du-end-prize:has(.dg-row) .du-end-art { height: calc(var(--du-h) * 0.15); }
