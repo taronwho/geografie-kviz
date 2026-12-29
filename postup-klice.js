@@ -24,7 +24,7 @@
         mystery weekendQuiz vahy hadej-co hadej-kde mapaHra archiv bossOdpovedi cistyDen answerStats.queue
         review mistakes pulnoc nestLearn leagueSeasons conquest conquestFinale conquestAsked conquestInvitesSeen conquestKicked`);
     const OWN = names('hnizdo hnizdoUcet hnizdoUcty ochranaUcty bonusUcty duel duelUcty');
-    const PHONE = names(`variant sound reviewOn tutorial tips account news schemaSeen errors cas casRekl history dnesHry hrajDal mapGap
+    const PHONE = names(`variant sound zvukHry zvukTurnaj reviewOn tutorial tips account news schemaSeen errors cas casRekl history dnesHry hrajDal mapGap
         fakt wiki pohyb misto hnizdo-predem duelZarizeni cq.lite mystery-zare nestAlbumBig nestBurzaDruh nestProfileTab nestSpinTip nestPetTip nestUkazatele
         hadejCo.pravidla vahy.pravidla quizSkipIntro tourPromo startZnovu
         prenos prenosZapis prenosKod prenosMisto prenosZkouska`);

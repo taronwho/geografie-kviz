@@ -91,6 +91,8 @@
         let busyUntil = 0;
         const MAX_DELAY = 1.5;
         const files = env.files || null;
+        let muted = () => false; // hra, ve které hráč zvuky nechce (hudba-ui.js)
+        let heard = () => {}; // komu říct, že zvuk opravdu zazněl (hudba.js se při něm ztiší)
         const wanted = new Set(); // skupiny zvuků ze souborů, které hráč v téhle části hry potřebuje
 
         const canVibrate = () => typeof nav.vibrate === 'function';
@@ -142,7 +144,12 @@
         };
         // Přehraje zvuk podle jména; vrátí true, když opravdu zazní (vypnuté zvuky, skrytá stránka nebo neodemčený kontext = ticho)
         const play = (asked) => {
-            if (!prefs.sound || !ctx || !master || ctx.state !== 'running' || hidden()) return false;
+            const done = sing(asked);
+            if (done) heard(asked);
+            return done;
+        };
+        const sing = (asked) => {
+            if (!prefs.sound || muted() || !ctx || !master || ctx.state !== 'running' || hidden()) return false;
             let name = asked;
             if (files && files.has(asked)) {
                 try { if (files.play(asked, ctx, master)) return true; } catch (error) { /* zazní náhradní tón */ }
@@ -165,7 +172,7 @@
         const FOLLOW_GAP = 0.6; // odstup dvou čekajících zvuků: první se teprve rozezní, pak se počítá jeho skutečná délka
         let followUntil = 0;
         const follow = (name) => {
-            if (!prefs.sound || !ctx || !master || ctx.state !== 'running' || hidden()) return false;
+            if (!prefs.sound || muted() || !ctx || !master || ctx.state !== 'running' || hidden()) return false;
             const now = ctx.currentTime;
             const until = now + FOLLOW_MAX;
             const start = Math.max(now, busyUntil, followUntil, files && files.freeAt ? files.freeAt() : 0);
@@ -201,7 +208,7 @@
         if (doc && doc.addEventListener) {
             for (const type of ['pointerdown', 'touchend', 'keydown', 'click']) doc.addEventListener(type, unlock, { capture: true, passive: true });
         }
-        return { prefs: getPrefs, set, unlock, prepare, play, follow, vibrate, answer, canVibrate, hasAudio: () => Boolean(AudioContextClass) };
+        return { prefs: getPrefs, set, unlock, prepare, play, follow, vibrate, answer, canVibrate, mute: (fn) => { muted = fn; }, listen: (fn) => { heard = fn; }, audio: () => (prefs.sound ? ctx : null), hasAudio: () => Boolean(AudioContextClass) };
     };
 
     return { KEY, DEFAULTS, SOUNDS, VIBRATIONS, MASTER, lengthOf, readPrefs, create };
