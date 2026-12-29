@@ -174,3 +174,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [163. Cestovní pas: osobní stránka s mapou světa, opravdová razítka a cesta za chybějícími státy (28. 12. 2026)](sovicka/163-cestovni-pas.md)
 - [164. Rychlá stavba domova a vejce ve správném prostředí (29. 12. 2026)](sovicka/164-stavba-domova.md)
 - [170. Zvuky v kvízech, výsledcích a hrách (29. 12. 2026)](sovicka/170-zvuky-v-kvizech.md)
+- [171. Hnízdo ve větvích pro vejce i ptáky (29. 12. 2026)](sovicka/171-hnizdo-ve-vetvich.md)

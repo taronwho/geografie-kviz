@@ -266,6 +266,25 @@
             sp: [], hosts: ['kivi'], plan: [],
             care: { label: 'Čenichat v listí', icon: 'leaf', text: 'V listí na zemi se vždycky něco hýbe.',
                 guest: { kivi: { text: 'Kivi má nozdry až na špičce zobáku. V noci jím čenichá v listí po žížalách.' } } }
+        },
+        // Hnízdo ve větvích (29. 12. 2026, oddíl 171): postaví se už pro vejce. Druhy, kterým patří, bydlí dál i v dubu, v lípě a ve skále
+        koruna: {
+            name: 'Hnízdo ve větvích', short: 'Větve', where: 'v hnízdě ve větvích', to: 'do hnízda ve větvích',
+            text: 'Hnízdo z proutků v koruně stromu, s listím kolem a výhledem do krajiny.',
+            sp: [], hosts: ['kos', 'stehlik', 'sojka', 'straka', 'holub', 'havran', 'krkavec', 'drozd', 'kolibrik', 'cetie'], plan: [],
+            care: { label: 'Houpat se ve větru', icon: 'leaf', text: 'Větve se pomalu houpou a listí šumí.',
+                guest: {
+                    kos: { text: 'Větve se houpou a kos k tomu zpívá. Nejradši ráno a večer, z nejvyššího místa v okolí.' },
+                    stehlik: { text: 'Stehlík se udrží i na tenkém stonku. Houpání ve větru mu vůbec nevadí.' },
+                    sojka: { text: 'Sojka z větví hlídá celý les. Když někdo jde, hlasitě na něj upozorní.' },
+                    straka: { text: 'Straka na větvi drží rovnováhu dlouhým ocasem.' },
+                    holub: { text: 'Holub sedí ve větvích a houká. Jeho hlas je slyšet daleko.' },
+                    havran: { text: 'Havran má rád společnost. Z koruny stromu volá na ostatní.' },
+                    krkavec: { text: 'Krkavec si rád hraje ve větru. Umí letět i chvíli břichem nahoru.' },
+                    drozd: { text: 'Drozd zpívá na větvi ještě před východem slunce.' },
+                    kolibrik: { text: 'Kolibřík si sedne na nejtenčí větvičku. Váží jen asi tři gramy.' },
+                    cetie: { text: 'Cetie se schová v listí a hlasitě zazpívá. Vidět není.' }
+                } }
         }
     };
     const DOMOV_IDS = Object.keys(DOMOVY);
@@ -305,7 +324,9 @@
     const WATER_SP = ['axolotl', 'mlok', 'vazka', 'rohatka', 'koi', 'krevetka', 'chobotnice', 'konik', 'lochneska'];
     const inWater = (sp) => WATER_SP.includes(sp);
     // Pták ze země a od vody, který nemá domov zadarmo: hráč mu ho postaví (nest-domov-stavba.js)
-    const isGroundBird = (sp) => !SP_DOMOV[sp] && Stavba.homesFor(sp).length > 0;
+    // Hnízdo ve větvích se nepočítá: kdo do něj patří, má na stromě být a v dubu mu nic nechybí (oddíl 171)
+    const { CROWN, crownEgg } = Stavba;
+    const isGroundBird = (sp) => !SP_DOMOV[sp] && Stavba.homesFor(sp).some(id => id !== CROWN);
     // Nepatří na strom: speciální tvor s vlastním domovem a pták ze země a od vody
     const offTree = (sp) => Boolean(SP_DOMOV[sp]) || isGroundBird(sp);
     const TUNKA = {
@@ -330,7 +351,7 @@
         return c;
     };
     // Obrázky domovů (icons/hnizdo/domov-<id>-<den|soumrak|noc>.webp a -predek.webp, docs/obrazky/87-specialni-domovy.md) jsou
-    // od 21. 12. 2026 hotové pro všech 22 tehdejších domovů, starý kmen (23.) a blahovičníkový háj (24.) od 22. 12. 2026, podvodní zahrada (29.) od 28. 12. 2026, tundra a novozélandský les (30. a 31.) od 29. 12. 2026. Nový domov bez obrázků se sem nezapíše a do té doby má skalní výklenek
+    // od 21. 12. 2026 hotové pro všech 22 tehdejších domovů, starý kmen (23.) a blahovičníkový háj (24.) od 22. 12. 2026, podvodní zahrada (29.) od 28. 12. 2026, tundra, novozélandský les a hnízdo ve větvích (30. až 32.) od 29. 12. 2026. Nový domov bez obrázků se sem nezapíše a do té doby má skalní výklenek
     // (skala-<doba>.webp) a jeho přední okraj.
     const ART_READY = [...DOMOV_IDS];
     const ART_DIR = 'icons/hnizdo';
@@ -379,7 +400,7 @@
         // čas přesunu zůstane, ať sloučení se starší verzí vejce nestěhuje tam a zpět. Dvě vejce na jednom místě si místo rozdělí.
         const seatEggs = (state) => {
             const order = (a, b) => (state.c[a].at - state.c[b].at) || (a < b ? -1 : 1);
-            const ids = Object.keys(state.c).filter(id => isTajne(state.c[id].w) || (!state.c[id].hatched && isDomov(state.c[id].w))).sort(order);
+            const ids = Object.keys(state.c).filter(id => isTajne(state.c[id].w) || (!state.c[id].hatched && isDomov(state.c[id].w) && !(state.c[id].w === CROWN && crownEgg(state.c[id])))).sort(order);
             const taken = new Set();
             const rest = [];
             for (const id of ids) { const w = state.c[id].w; if (isTajne(w) && !taken.has(w)) taken.add(w); else rest.push(id); }
@@ -396,8 +417,10 @@
         // a speciální tvor i v hnízdě na stromě: vyrostl tam dřív, než domovy byly, nebo se vylíhl ze vzácného vejce při plném domově.
         // Přestěhovaný druh (MOVED) i ve svém dřívějším domově, dokud je nový obsazený.
         const canStay = (c, place) => {
-            // V Tajemném hnízdě každý: vejce i mládě, které tu čeká, až se uvolní jeho domov. V domově jen vylíhnutý tvor
+            // V Tajemném hnízdě každý: vejce i mládě, které tu čeká, až se uvolní jeho domov. V domově jen vylíhnutý tvor, v hnízdě
+            // ve větvích i vejce, které tam podle vzhledu patří
             if (isTajne(place)) return true;
+            if (place === CROWN && crownEgg(c)) return true;
             if (c && !c.hatched && isDomov(place)) return false;
             const kind = placeOf(c);
             const site = kindOf(place);
@@ -411,19 +434,27 @@
             // Vejce do Tajemného hnízda, do krmítka, nebo na strom, do domova nikdy; mládě se do Tajemného hnízda nestěhuje, jen se v něm líhne
             // (a jen do prostředí, kam patří); mladý pták ze země tam počká, než mu hráč postaví domov, a na strom nejde
             if (isTajne(place) && !tajneSlots(c).includes(place)) return false;
+            if (crownEgg(c)) {
+                // Hnízdo ve větvích stojí a je volné: vejce jde jen tam
+                if (place === CROWN) return domovOwned(state, CROWN);
+                if (crownFree(state)) return false;
+            }
             if (c && !c.hatched) return kindOf(place) === kindFor(c) || (isTajne(place) && hostEgg(state, c));
             if (isTajne(place)) return grounded(c) && !preferredDomov(state, c);
             const kind = placeOf(c);
             if (kindOf(place) === kind) return !grounded(c);
             return isDomov(place) && kind === 'nest' && isHost(c, place) && domovOwned(state, place);
         };
-        // Volné získané domovy, kam se tvor hodí jako host (v pořadí tabulky)
-        const guestHomes = (state, c) => hostDomovy(c && c.sp).filter(place => domovOwned(state, place) && !homeId(state, place));
+        const crownFree = (state) => domovOwned(state, CROWN) && !homeId(state, CROWN);
+        // Volné získané domovy, kam se tvor hodí jako host (hnízdo ve větvích první, jinak v pořadí tabulky)
+        const guestHomes = (state, c) => hostDomovy(c && c.sp).filter(place => domovOwned(state, place) && !homeId(state, place)).sort((a, b) => Number(b === CROWN) - Number(a === CROWN));
         // Vejce hosta od vlastního páru či z balíčku (druh hráč zná): když by host měl volný domov, zahřívá se v Tajemném hnízdě a hnízdo
         // na stromě zůstane volné (stejný počet vajec naráz jako dřív, kdy vejce šlo rovnou do domova)
-        const hostEgg = (state, c) => Boolean(c) && !c.hatched && !secretEgg(c) && guestHomes(state, c).length > 0;
-        // Kam jde vejce: Tajemné hnízdo, krmítko, nebo volné hnízdo na stromě; '' = nikam (sklad)
+        const hostEgg = (state, c) => Boolean(c) && !c.hatched && !secretEgg(c) && guestHomes(state, c).some(place => place !== CROWN);
+        // Kam jde vejce: volné hnízdo ve větvích (jen vejce, které tam podle vzhledu patří), Tajemné hnízdo, krmítko, nebo volné hnízdo
+        // na stromě; '' = nikam (sklad)
         const eggPlace = (state, c) => {
+            if (crownEgg(c) && crownFree(state)) return CROWN;
             const kind = kindFor(c);
             return kind === 'tajne' || hostEgg(state, c) ? freeTajne(state, c) : freeHome(state, kind);
         };
@@ -477,7 +508,9 @@
                 const c = state.c[id];
                 const from = c.w;
                 let to = '';
-                if (!c.hatched) to = NESTS.includes(from) && secretEgg(c) ? freeTajne(state, c) : '';
+                // Vejce, které patří do hnízda ve větvích, se tam přestěhuje, jakmile hnízdo stojí a je volné. Péče mu zůstane
+                if (crownEgg(c) && crownFree(state)) to = CROWN;
+                else if (!c.hatched) to = NESTS.includes(from) && secretEgg(c) ? freeTajne(state, c) : '';
                 else if (!isAdult(c) && (isDomov(placeOf(c)) || (isTajne(from) && placeOf(c) === 'krmitko')) && !homeId(state, placeOf(c))) to = placeOf(c);
                 else if (grounded(c)) to = guestHomes(state, c)[0] || (NESTS.includes(from) ? freeTajne(state, c) : '');
                 // Vodní vejce ze starší verze leží v Tajemném hnízdě na zemi: přesune se do tůňky (a naopak)
@@ -495,8 +528,12 @@
         const hatchHome = (state, id, today, now) => {
             const out = { place: '', left: '', wait: '', fresh: false };
             const c = state.c[id];
-            if (!c || !(NESTS.includes(c.w) || isTajne(c.w))) return out;
-            const hidden = isTajne(c.w);
+            if (!c || !(NESTS.includes(c.w) || isTajne(c.w) || c.w === CROWN)) return out;
+            // Hnízdo ve větvích: kdo tam patří, zůstane. Jiný tvor (kukaččí vejce) jde jako z Tajemného hnízda do svého domova nebo do
+            // volného hnízda na stromě, a není-li kam, počká v Tajemném hnízdě
+            const crown = c.w === CROWN;
+            if (crown && isHost(c, CROWN)) return out;
+            const hidden = crown || isTajne(c.w);
             const own = placeOf(c);
             if (!hidden && isDomov(own) && (!today || today < DOMOVY_FROM)) return out;
             const go = (place) => { c.w = place; c.at = bump(c.at, now); out.place = place; };
@@ -508,18 +545,18 @@
                 const to = homes.find(place => !homeId(state, place)) || homes.find(place => isAdult(state.c[homeId(state, place)]));
                 if (to) { const cur = homeId(state, to); if (cur) aside(cur); go(to); return out; }
                 out.wait = homes[0] || '';
-                if (!hidden) { const free = freeTajne(state, c); if (free) go(free); }
+                if (!isTajne(c.w)) { const free = freeTajne(state, c); if (free) go(free); }
                 return out;
             }
             if (isDomov(own)) out.fresh = !Object.keys(state.c).some(other => other !== id && state.c[other].hatched && SP_DOMOV[state.c[other].sp] === own) && !Stavba.homeBuilt(state, own);
             if (hidden && own !== 'nest') {
                 const cur = homeId(state, own);
-                if (cur && !isAdult(state.c[cur])) { out.wait = own; return out; }
+                if (cur && !isAdult(state.c[cur])) { out.wait = own; if (crown) go(freeTajne(state, c)); return out; }
                 if (cur) aside(cur);
                 go(own);
                 return out;
             }
-            const to = preferredDomov(state, c) || (hidden ? freeHome(state, 'nest') : '');
+            const to = preferredDomov(state, c) || (hidden ? freeHome(state, 'nest') : '') || (crown ? freeTajne(state, c) : '');
             if (to) go(to); else if (isDomov(own)) out.wait = own;
             return out;
         };
@@ -549,7 +586,7 @@
         return { ownedDomovy, domovOwned, isHost, bornPlace, canStay, canPlace, guestHomes, preferredDomov, secretEgg, grounded, kindFor, freeTajne, tajneSlots, seatEggs, eggPlace, settleDomovy, settleMoved, hatchHome, moveHome, careOf };
     };
     return {
-        DOMOVY, DOMOV_IDS, TAJNE, TAJNE_IDS, TUNKA, TUNKA_IDS, WATER_SP, isGroundBird, isTunka, offTree, tajneInfo, CARE_EXTRA, SP_DOMOV, HOST_DOMOVY, MOVED, ART_READY, DOMOVY_FROM, CARE_FEATHERS,
+        CROWN, crownEgg, DOMOVY, DOMOV_IDS, TAJNE, TAJNE_IDS, TUNKA, TUNKA_IDS, WATER_SP, isGroundBird, isTunka, offTree, tajneInfo, CARE_EXTRA, SP_DOMOV, HOST_DOMOVY, MOVED, ART_READY, DOMOVY_FROM, CARE_FEATHERS,
         domovOf, hostDomovy, isDomov, isTajne, tajneIn, tajneOut, movedFrom, artKey, artReady, domovArt, domovFront, create
     };
 });

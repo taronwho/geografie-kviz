@@ -1612,7 +1612,7 @@
             // skupiny a hosté. Z hnízda na stromě jde vložit i vejce do Tajemného hnízda (oddíl 72): po klepnutí se ukáže tam
             const domov = Nest.isDomov(place);
             const tajne = !krm && !domov;
-            const ids = [...Nest.waiting(state), ...Nest.stored(state)].filter(id => Nest.canPlace(state, state.c[id], place) || (tajne && Nest.kindFor(state.c[id]) === 'tajne' && Nest.freeTajne(state, state.c[id])));
+            const ids = [...Nest.waiting(state), ...Nest.stored(state)].filter(id => Nest.canPlace(state, state.c[id], place) || (tajne && !state.c[id].hatched && Nest.placeFor(state, state.c[id]) === Nest.CROWN) || (tajne && Nest.kindFor(state.c[id]) === 'tajne' && Nest.freeTajne(state, state.c[id])));
             const rows = ids.map(id => {
                 const c = state.c[id];
                 const left = c.w === 'sklad' ? Nest.storeLeft(state, c, t) : null;
@@ -1622,7 +1622,7 @@
                     <span class="shrink-0 rounded-xl bg-brand-700 px-2.5 py-1.5 text-[12.5px] font-black text-white">Vložit</span>
                 </button>`;
             }).join('');
-            dialog(krm ? 'Vložit do krmítka' : domov ? `Od babičky: ${Nest.SITE_INFO[place].short}` : 'Vložit vejce do hnízda', `
+            dialog(krm ? 'Vložit do krmítka' : place === Nest.CROWN ? 'Vložit do hnízda ve větvích' : domov ? `Od babičky: ${Nest.SITE_INFO[place].short}` : 'Vložit vejce do hnízda', `
                 <div class="flex flex-col gap-2">
                     ${rows || (domov ? '<p data-pick-empty class="hn-panel hn-ink-2 rounded-2xl px-3 py-3 text-[13px] font-semibold leading-snug">U babičky sovy teď nikdo nečeká.</p>' : '') || (krm ? '<p data-pick-empty class="hn-panel hn-ink-2 rounded-2xl px-3 py-3 text-[13px] font-semibold leading-snug">Ve skladu není žádné Vánoční vejce. Přináší ho o Vánocích Kvíz dne.</p>' : '<p data-pick-empty class="hn-panel hn-ink-2 rounded-2xl px-3 py-3 text-[13px] font-semibold leading-snug">Sklad je prázdný. Vejce koupíš v Tržnici za peříčka.</p>')}
                     ${krm || domov ? '' : `<button type="button" data-pick-market class="${rows ? BTN_SOFT : BTN} w-full">${img(`${ART}/ikona-trznice.webp`, 'h-6 w-6 object-contain')}Koupit vejce v Tržnici</button>`}
@@ -1668,7 +1668,7 @@
         // Realistická vejce (oddíl 82): okno převzetí nového vejce a přemalování (nest-realvejce-ui.js)
         const realvejce = RealVejceUi.create({
             BTN, BTN_SOFT, busy: () => busy || Boolean(morph), deps, dialog, eggImg, esc, feather, here, img, isHome, load, Nest, plural, prepareSound: hlasy.prepare, pruvodce, save, sound,
-            step, tint, today, render: (...args) => render(...args)
+            step, tint, today, render: (...args) => render(...args), openHome: (...args) => domovStavba.openHome(...args)
         });
         // Atlas vajec (oddíl 94): záložka v albu, zpět do alb karet vede štítek v záhlaví
         const atlas = AtlasUi.create({
