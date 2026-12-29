@@ -23,6 +23,13 @@
 - **`scripts/hnizdo-barvy.py` a `scripts/hnizdo-ochrana.json`:** pravidlo `BIRD` s přesně změřenými 512px souřadnicemi očí, zobáku a nohou (včetně ochrany v `cut`).
 - **Kontrola:** 2× kontaktní archy očí (F1–F5 × 6 stavů), roztažených křídel (světlé i tmavé pozadí) a všech barevných variant zkontrolovány okem. `python3 scripts/hnizdo-vyrazy.py dudek --barvy`: **110 výrazů, 30 obrázků a 5 masek scény, 0 nálezů**.
 
+### Kontrola po sloučení a opravy (29. 12. 2026)
+
+- **Barvy:** pravidlo `BIRD` nechávalo u kořene zobáku oranžový flek, na břiše skvrny a křídla měla jinou barvu než tělo. Nové vlastní pravidlo `hue` (jako stehlík a poštolka) přebarví jen skořicové peří, černé a bílé pruhy, zobák, nohy a oči zůstávají. Pruhy složeného křídla drží mnohoúhelníky `DUDEK_PRUHY`. Všechny vrstvy ve všech barvách jsou přegenerované.
+- **Masky scény:** ve fázi 2 zůstával krém mezi nohama a u roztažených křídel maska ukusovala obrys špiček per a odkrývala místa bez peří (test hlásil 518 bodů, teď 0). Opraveno přes `SCENE_REACH_OF`, `SCENE_FLOOD_OFF` a body v `hnizdo-mezery.py`.
+- **Bez nálezu:** oči, víčka a mrkání ve všech fázích, smutný výraz se složeným víčkem, vejce a skořápky, usazení fází.
+- **Omezení zdrojů:** fáze 3 a 4 mají podobný postoj, liší se velikostí, chocholkou a délkou zobáku. Nový obrázek se kvůli tomu negeneroval.
+
 ### Co se nezkontrolovalo lokálně
 
 - V pracovním VM není nainstalovaný lokální PostgreSQL ani Playwright: shoda `nest_admin_catalog()` byla ověřena v Node a nasazením migrace `127 → 128` do Supabase; plné SQL a E2E Playwright testy ověřuje CI na GitHub Actions.
