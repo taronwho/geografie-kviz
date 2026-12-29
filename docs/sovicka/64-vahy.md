@@ -302,3 +302,4 @@ Přání uživatele: „přijde mi že ty denní otázky jsou moc těžký... M�
 - **Neopakuje se**: cíle jdou v pevném pořadí (`TARGETS`, jen cíle, ke kterým se zadání spolehlivě sestaví, `dailyTurn`), takže se cíl vrátí, až se vystřídají ostatní. Simulace tří let: žádné povolené zadání, nejkratší odstup stejného cíle 5 her téže vlastnosti (lodě), u většiny 20 až 60.
 - **Cedulky ve výsledku** ukazují krátké číslo (`shortValue`: bez „asi“ a bez slova, které říká otázka, od milionu „1,7 mil.“), celé znění zůstává v popisku pro čtečku, na cíli a na součtu. Bublina Mudrlanta uhne nad součet na pravé misce (`placeBubble`), a když nahoře není místo, schová se. Hlídá `tests/e2e-vahy.test.js` (osm dní, 360×640 a 390×780).
 
+- Pořadí dne a XP se do výsledku doplní až po vykreslení a scéně uberou místo. `ResizeObserver` na `data-vahy-stage` pak znovu spočítá rozměry, ať obrázek stánku nezasahuje do panelu výsledku (hlášení 29. 12. 2026).
