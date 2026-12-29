@@ -5,7 +5,8 @@ První druh ze seznamu ptáků vyskytujících se v ČR (celkem 112 druhů v `ne
 - **Dudek chocholatý** (`dudek`, *Upupa epops*, `vzacne`, `bird: true`, `g: 'm'`, `wings: true`, pohádkové barvy `paint: true` včetně Měsíční).
 - **Přírodní vejce** (`vejce-prirodni-dudek`, skupina `C`, velikost `M`): oválné bledě modrozelené až šedoolivové s jemným matným povrchem.
 - **Vývoj přes 5 fází:** F1 sedící chmýřové mládě bez chocholky a s krátkým zobáčkem, F2 malé stojící mládě s prvními špičkami chocholky, F3 odrostlé mládě s poloviční chocholkou, F4 dospívající se složenou dozadu položenou chocholkou a delším zahnutým zobákem, F5 dospělý dudek s plně rozevřenou vějířovitou korunkou.
-- **Péče a schopnosti:** oblíbené jídlo cvrček (a `larvy` v `FAVS2`), oblíbená hračka zrcátko, talent **Korunovaný hledač** (přinese cvrčka a 1 peříčko).
+- **Péče a schopnosti:** oblíbené jídlo `kobylky` (a `larvy` v `FAVS2`), oblíbená hračka zrcátko, talent **Korunovaný hledač** (přinese kobylky a 1 peříčko).
+- **Hlas:** vlastní nahrávku dudek nemá. Půjčuje si krátké houkání puštíka bělavého (`PUJCENE` v `nest-hlasy.js`), které je jeho hlubokému „hup hup hup“ nejblíž. Není to skutečný hlas dudka a hra ho tak nikde neuvádí.
 - **Karetní duel** (`duel-katalog.js`): vzácný pták za 3 lucerny (3/4, Výpad).
 - **Server** (schéma 128, `supabase/aktualizace-127-na-128.sql`): doplněn `dudek` do `nest_admin_catalog()` (`species` i `real`).
 
