@@ -3040,11 +3040,12 @@
                 return `<button type="button" role="radio" aria-checked="${item.id === color}" aria-label="${esc(item.name)}${off ? ' (má jiný hráč)' : ''}" data-cq-color="${item.id}" ${off ? 'disabled' : ''} class="cq-seal-pick relative flex h-[4.25rem] items-center justify-center rounded-xl">${sealSvg(item.id, emblem, 'h-14 w-14')}${off ? '<i data-lucide="lock" class="cq-seal-lock absolute bottom-1 right-2 h-4 w-4"></i>' : ''}</button>`;
             }).join('')}</div>`;
         } else if (current === 'emblem') {
-            const stamp = (item, locked) => `<button type="button" role="radio" aria-checked="${item.id === emblem}" aria-label="${esc(item.name)}${locked ? ' (zamčený)' : ''}" title="${esc(item.name)}" data-cq-emblem="${item.id}"${locked ? ' data-cq-locked="emblem"' : ''} class="cq-stamp${locked ? ' cq-look-locked' : ''} relative flex h-11 items-center justify-center rounded-lg">${item.id === emblem ? sealSvg(color, item.id, 'h-10 w-10') : emblemSvg(item.id, 'currentColor', 'h-6 w-6 text-[#5a3416] dark:text-[#e2cfa4]')}${locked ? lockMark : ''}</button>`;
+            const stamp = (item, locked) => `<button type="button" role="radio" aria-checked="${item.id === emblem}" aria-label="${esc(item.name)}${locked ? ' (zamčený)' : ''}" title="${esc(item.name)}" data-cq-emblem="${item.id}"${locked ? ' data-cq-locked="emblem"' : ''} class="cq-stamp${locked ? ' cq-look-locked' : ''} relative flex h-10 items-center justify-center rounded-lg after:absolute after:-inset-0.5 after:content-['']">${item.id === emblem ? sealSvg(color, item.id, 'h-10 w-10') : emblemSvg(item.id, 'currentColor', 'h-6 w-6 text-[#5a3416] dark:text-[#e2cfa4]')}${locked ? lockMark : ''}</button>`;
+            // Řádek mezi základními a vzácnými znaky: nadpis, po klepnutí na zamčený znak jak ho získat (okno se vejde i na 360×640)
+            const rareLine = lockedInfo('emblem') || infoLine(RARE_EMBLEM_BY_ID[emblem] ? `Vzácný znak <b>${esc(emblemOf(emblem).name)}</b>` : 'Vzácné znaky získáš za výhry a úspěchy v Dobývání.', false);
             body = `<div role="radiogroup" aria-label="Znak" class="flex flex-col gap-1"><div class="grid grid-cols-6 gap-1">${EMBLEMS.map(item => stamp(item, false)).join('')}</div>`
-                + (looks ? `<p class="cq-ledger-title mt-0.5 text-[12px] leading-tight">Vzácné znaky za výhry a úspěchy v Dobývání</p><div class="grid grid-cols-6 gap-1" data-cq-rare>${RARE_EMBLEMS.map(item => stamp(item, !lookOwned(looks, 'emblem', item.id))).join('')}</div>` : '')
-                + '</div>'
-                + (looks ? (lockedInfo('emblem') || (RARE_EMBLEM_BY_ID[emblem] ? infoLine(`Vzácný znak <b>${esc(emblemOf(emblem).name)}</b>`, false) : '')) : '');
+                + (looks ? `${rareLine}<div class="grid grid-cols-6 gap-1" data-cq-rare>${RARE_EMBLEMS.map(item => stamp(item, !lookOwned(looks, 'emblem', item.id))).join('')}</div>` : '')
+                + '</div>';
         } else if (current === 'castle') {
             const tile = (item, locked) => {
                 const id = item ? item.id : '';
@@ -3067,7 +3068,7 @@
                 + (lockedInfo('pattern') || infoLine(vzor ? `Výplň území <b>${esc(vzor.name)}</b>` : takenPatterns.some(id => PATTERN_BY_ID[id]) ? `${esc(takenPatterns.map(id => PATTERN_BY_ID[id]).filter(Boolean).map(item => item.name).join(', '))} už má jiný hráč.` : 'Výplně území získáš v Dobývání i v ostatních módech.', false));
         }
         return `
-        <div class="cq-look cq-card-paper flex flex-col gap-2 rounded-2xl p-2.5" data-cq-look>
+        <div class="cq-look cq-card-paper flex flex-col gap-2 rounded-2xl p-2.5 short:gap-1.5 short:p-2" data-cq-look>
             <div class="flex items-center justify-center gap-3">${sada ? territoryCastleSvg(color, vzor ? vzor.id : null, sada.id, 'h-12 w-16') : vzor ? fillSwatchSvg(color, vzor.id, 'h-12 w-16') : ''}${pennantSvg(color, emblem, 'h-12 w-16')}<span class="flex min-w-0 flex-col"><span class="cq-ledger-title text-[16px] leading-tight">${esc(colorOf(color).name)} · ${esc(emblemOf(emblem).name)}${vzor ? ` · ${esc(vzor.name)}` : ''}</span><span class="text-[11.5px] font-semibold leading-snug text-amber-900/75 dark:text-gold-200/80">${sada || vzor ? 'Takhle tě uvidí ostatní' : 'Takhle tě uvidí ostatní na mapě'}</span></span></div>
             <div role="tablist" class="cq-look-tabs flex gap-1 rounded-xl p-1">${tabs.map(([id, label, icon]) => `<button type="button" role="tab" aria-selected="${current === id}" data-cq-look-tab="${id}" class="cq-look-tab flex min-h-[2.75rem] flex-1 items-center justify-center gap-1.5 rounded-lg text-[13px] font-black"><i data-lucide="${icon}" class="h-4 w-4"></i>${label}</button>`).join('')}</div>
             ${body}

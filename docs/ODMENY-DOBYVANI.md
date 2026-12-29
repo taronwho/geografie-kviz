@@ -161,7 +161,7 @@ pomůcku nikdy.
 **Kde je hráč uvidí**
 - Rozcestník Dobývání (Moje hry): pergamenový pruh „Pomůcky“ s pečetěmi a zásobou („Tah navíc 1/1“, „Půl na půl 1/2“, „Vzkříšení 2/3“),
   klepnutím okno Pomůcky po záložkách (co dělají a „Jak získat“). Ve hře totéž okno klepnutím na počítadlo tahů, i s tím, co jde v té hře použít.
-  Hra, ve které hráči nezbylo žádné území, má v Mých hrách „všechna tvá území padla“ a tlačítko Mapa (nečeká na tah).
+  Hra, ve které hráči nezbylo žádné území, má v Mých hrách „nemáš žádné území“ a tlačítko Mapa (nečeká na tah).
 - **Vzkříšení**: když hráč přijde o poslední území (i když se na hru jen podívá), vyskočí okno „Všechna tvá území padla. Použít
   Vzkříšení?“ se zásobou (Teď ne / Použít); bez pomůcky „Vzkříšení nemáš, hru teď jen sleduješ“ a jak ho získat. Pak zůstane štítek
   dole na mapě (Vzkříšení 2/3, nebo Mimo hru · jak se vrátit) a nabídka v listu území. Po Použít mapa ztmavne, platná území zlatě září
