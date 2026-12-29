@@ -764,12 +764,12 @@ test('druhy: 19 sov (11 běžných), 36 dalších ptáků (15 běžných), 5 vz�
     // Schéma 119: osm vzácných ptáků s pestrými vejci (alkoun, drozd, cetie, emu, tinama, sokol, kulík, vlhovec, oddíl 117)
     // Schéma 121: mořský koník, mlok skvrnitý, 5 jedovatých/rohatých žab a legendární Yatagarasu (oddíl 147)
     // 28. 12. 2026: super vzácní triceratops, stegosaurus, brachiosaurus, archaeopteryx a krevetka, vzácný kapr koi (ryba) (oddíl 150)
-    // 29. 12. 2026: dudek chocholatý (ptáci z ČR, schéma 128, oddíl 174)
-    assert.equal(Nest.SPECIES_IDS.length, 112);
-    assert.equal(Nest.SPECIES_IDS.filter(sp => !Nest.isSuperSp(sp)).length, 79);
+    // 29. 12. 2026: dudek chocholatý (ptáci z ČR, schéma 128, oddíl 174), vlha pestrá (schéma 130, oddíl 175)
+    assert.equal(Nest.SPECIES_IDS.length, 113);
+    assert.equal(Nest.SPECIES_IDS.filter(sp => !Nest.isSuperSp(sp)).length, 80);
     assert.deepEqual(Nest.SPECIES_IDS.filter(Nest.isFishSp), ['koi']);
     assert.deepEqual(Nest.SPECIES_IDS.filter(Nest.isBugSp), ['beruska', 'vazka', 'svetluska', 'tarantule', 'rohac', 'snek', 'rumenice', 'tesarik', 'golias', 'chobotnice', 'krevetka']);
-    assert.deepEqual(Nest.SPECIES_IDS.filter(Nest.isBirdSp), ['sykora', 'kos', 'vrabec', 'cap', 'vlastovka', 'kachna', 'cervenka', 'stehlik', 'sojka', 'straka', 'strakapoud', 'holub', 'brhlik', 'postolka', 'havran', 'lednacek', 'tukan', 'plamenak', 'papuchalk', 'kivi', 'pav', 'kolibrik', 'husa', 'labut', 'pelikan', 'kakadu', 'ara', 'krkavec', 'alkoun', 'drozd', 'cetie', 'emu', 'tinama', 'sokol', 'kulik', 'vlhovec', 'dudek']);
+    assert.deepEqual(Nest.SPECIES_IDS.filter(Nest.isBirdSp), ['sykora', 'kos', 'vrabec', 'cap', 'vlastovka', 'kachna', 'cervenka', 'stehlik', 'sojka', 'straka', 'strakapoud', 'holub', 'brhlik', 'postolka', 'havran', 'lednacek', 'tukan', 'plamenak', 'papuchalk', 'kivi', 'pav', 'kolibrik', 'husa', 'labut', 'pelikan', 'kakadu', 'ara', 'krkavec', 'alkoun', 'drozd', 'cetie', 'emu', 'tinama', 'sokol', 'kulik', 'vlhovec', 'dudek', 'vlha']);
     assert.deepEqual(Nest.SPECIES_IDS.filter(Nest.isReptileSp), ['chameleon', 'jesterka', 'uzovka', 'varan', 'kareta', 'konik', 'mlok', 'strasna', 'dvoubarva', 'barvirska', 'trojbarva', 'rohatka']);
     assert.deepEqual(Nest.SPECIES_IDS.filter(sp => !Nest.isReadySp(sp)), []);
     assert.equal(Nest.SPECIES_IDS.filter(Nest.isSuperSp).length, 33);
@@ -1633,7 +1633,7 @@ test('usazení: tvorové s ocasem pod nohama sedí níž (nohy na mechu), ostatn
     const SINK = {
         fenix: [0, 0, 17, 19, 20], tukan: [0, 10, 10, 10, 13], kolibrik: [6, 6, 11, 14, 11], ara: [0, 0, 6, 7, 7],
         lednacek: [0, 5, 3, 4, 2], vlastovka: [0, 0, 0, 4, 0], belavy: [0, 0, 0, 3, 0], sykora: [3, 0, 0, 2, 3],
-        kos: [0, 4, 0, 5, 3], vrabec: [0, 4, 0, 5, 3], strakapoud: [0, 0, 0, 4, 0]
+        kos: [0, 4, 0, 5, 3], vrabec: [0, 4, 0, 5, 3], strakapoud: [0, 0, 0, 4, 0], vlha: [0, 0, 3, 3, 6]
     };
     for (const [sp, list] of Object.entries(SINK)) assert.deepEqual([1, 2, 3, 4, 5].map(p => Nest.sinkOf(sp, p)), list, sp);
     for (const sp of Object.keys(SINK)) assert.equal(Nest.sinkOf(sp, 0), 0, `${sp}: vejce bez posunu`);
