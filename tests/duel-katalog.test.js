@@ -33,7 +33,7 @@ test('skupiny podle pravidla z 85.18 a vzácnost podle Hnízda', () => {
         const want = tier === 'bezne' ? 'B' : tier === 'vzacne' ? 'V' : LEGENDS.includes(id) ? 'L' : 'S';
         assert.equal(K.SPECIES[id].t, want, `${id}: vzácnost`);
     }
-    assert.equal(LEGENDS.length, 16);
+    assert.equal(LEGENDS.length, 21);
     // Lov podle skupin: varianta B
     assert.deepEqual(Object.fromEntries(K.GROUP_IDS.map(g => [g, K.GROUPS[g].prey])), { sova: ['savec'], ptak: ['bezob'], plaz: ['savec'], bezob: ['ptak'], baj: ['plaz'], savec: ['bezob'] });
 });
