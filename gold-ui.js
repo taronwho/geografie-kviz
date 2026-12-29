@@ -68,7 +68,7 @@
             goldShownRound = ctx.round;
             card.classList.add('gold-enter');
             ribbon.querySelector('.gold-ribbon').classList.add('gold-enter');
-            if (Sound) Sound.play('gold');
+            if (Sound) Sound.play('sazky-zlata-otazka');
             // Vysvětlení při první zlaté otázce, ne ve výzvě a zápasu turnaje (čas tam rozhoduje při shodě); vysvětlí se pak v běžné hře
             const state = loadGold();
             if (!state.intro && ctx.mode !== 'challenge') { saveGold(Gold.markIntro(state)); goldBubbleRound = ctx.round; }
@@ -97,7 +97,7 @@
         if (!outcome.shard) return;
         // Pátý střípek: Zlatá truhla se sama otevře (ve výzvě a zápasu turnaje ne, ať hra plyne; čeká ve výsledku a v Mém postupu)
         const shown = ctx.round;
-        const landed = () => { if (Sound) Sound.play('shard'); if (outcome.chest && ctx.mode !== 'challenge') setTimeout(() => { if (ctx.screen === 'round' && ctx.round === shown && !document.getElementById('dialog-overlay')) openChestOverlay(true); }, 700); };
+        const landed = () => { if (Sound) Sound.play('vysledky-strepek'); if (outcome.chest && ctx.mode !== 'challenge') setTimeout(() => { if (ctx.screen === 'round' && ctx.round === shown && !document.getElementById('dialog-overlay')) openChestOverlay(true); }, 700); };
         if (!fx) { landed(); return; }
         const slot = root.querySelector('[data-gold-fresh]');
         const owl = verdict.querySelector('img') || verdict;
@@ -207,7 +207,7 @@
         const status = appContent.querySelector('[data-mode-timer], [data-mode-lives]');
         if (status) { const row = status.getBoundingClientRect(); hud.style.top = `${Math.round(row.top + row.height / 2 - hud.offsetHeight / 2)}px`; }
         goldSparkles(from);
-        goldFly(from, hud.querySelector('[data-gold-fresh]'), () => { if (Sound) Sound.play('shard'); });
+        goldFly(from, hud.querySelector('[data-gold-fresh]'), () => { if (Sound) Sound.play('vysledky-strepek'); });
         goldHudTimer = setTimeout(() => {
             if (!hud.isConnected) return;
             if (still || !hud.animate) { hud.remove(); return; }

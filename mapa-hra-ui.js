@@ -270,7 +270,7 @@
             U.countUp(deps.appContent.querySelector('[data-mapa-sum]'), sum.points, { calm });
             if (trip.record || sum.points >= sum.max * 0.7) {
                 U.sparks(deps.appContent.querySelector('[data-mapa-sparks]'), calm);
-                if (deps.sound) deps.sound.play('record');
+                if (deps.sound) deps.sound.play(trip.record ? 'vysledky-rekord' : 'record');
             }
         };
 
