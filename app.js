@@ -15943,7 +15943,7 @@
             onOpen: () => markNews(),
             controller: () => ({
                 appContent, setScreen: (name) => { screen = name; closePlaceInfo(); closeDialog(); }, getScreen: () => screen, renderHome, renderIcons, updateControlsUI, showToast,
-                reducedMotion: () => reducedMotion(), sound: { play: (name) => { if (Sound) Sound.play(name); }, answer: (correct) => { if (Sound) Sound.answer(correct); } },
+                reducedMotion: () => reducedMotion(), sound: { play: (name) => { if (Sound) Sound.play(name); }, answer: (correct) => { if (Sound) Sound.answer(correct); }, prepare: (group) => { if (Sound) Sound.prepare(group); } },
                 read: duelSaves.read, write: duelSaves.write, uid: duelUid, holder: duelHolder,
                 nestState: () => Nest.parse(readJson(Nest.KEY)), tintNest: (el) => { if (nestCtl && el) nestCtl.tint(el); }, today: () => getDayKey(), question: duelQuestion,
                 seeHint: seeNestHint, windowOpen: () => PUSH_OFFER_BLOCKERS.some(id => document.getElementById(id)),

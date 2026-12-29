@@ -275,7 +275,7 @@
             place(wait);
             d.copy.classList.add('du-tah-ceka');
             fx.run(d.copy, [{ transform: from }, { transform: d.copy.style.transform }], { ms: 200 });
-            fx.sound('stamp');
+            fx.sound('duel-dopad');
             ctx.select({ kind: 'hand', u: d.u });
         };
         // Výběr se změnil: čekající tvor zůstane, jen když je pořád vybraný

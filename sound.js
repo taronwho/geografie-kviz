@@ -1,10 +1,11 @@
-// Zvuky a vibrace: krátké tóny syntetizované přes Web Audio (žádné zvukové soubory) a navigator.vibrate.
+// Zvuky a vibrace: krátké tóny syntetizované přes Web Audio a navigator.vibrate. Skutečné zvuky ze souborů přidává zvuky.js (oddíl 96),
+// tóny jsou pro ně záloha, dokud se soubor nestáhne.
 // AudioContext vzniká a probouzí se až při gestu hráče (klepnutí, klávesa) – pravidlo prohlížečů pro automatické přehrávání.
 // Oboje jde vypnout v Nastavení → Hra (mudrlant.sound); ve výchozím stavu je zapnuté.
 (function (root, factory) {
     const api = factory();
     if (typeof module === 'object' && module.exports) module.exports = api;
-    else root.MudrlantSound = api.create({ window: root });
+    else root.MudrlantSound = api.create({ window: root, files: root.MudrlantZvuky ? root.MudrlantZvuky.create() : null });
 })(typeof self !== 'undefined' ? self : this, () => {
     'use strict';
     const KEY = 'mudrlant.sound';
@@ -76,7 +77,7 @@
         }
     };
 
-    // env: { window } v prohlížeči; testy podstrčí { storage, AudioContext, navigator, document }
+    // env: { window, files = zvuky ze souborů (zvuky.js create) } v prohlížeči; testy podstrčí { storage, AudioContext, navigator, document }
     const create = (env = {}) => {
         const win = env.window || {};
         const storage = env.storage || (() => { try { return win.localStorage; } catch (error) { return null; } })() || { getItem: () => null, setItem: () => {} };
@@ -89,6 +90,8 @@
         // Kdy dozní poslední spuštěný zvuk: další začne až po něm (odpověď a hned oslava nové úrovně se nepřekryjí)
         let busyUntil = 0;
         const MAX_DELAY = 1.5;
+        const files = env.files || null;
+        const wanted = new Set(); // skupiny zvuků ze souborů, které hráč v téhle části hry potřebuje
 
         const canVibrate = () => typeof nav.vibrate === 'function';
         const hidden = () => Boolean(doc && doc.hidden);
@@ -113,7 +116,14 @@
                     silent.start(0);
                 }
                 if (ctx.state !== 'running' && ctx.resume) ctx.resume().catch(() => {});
+                if (files) files.unpack(ctx);
             } catch (error) { ctx = null; master = null; }
+        };
+        // Hráč otevřel část hry se zvuky ze souborů (třeba 'duel'): stáhnou se na pozadí. S vypnutými zvuky se nestahuje nic
+        const prepare = (group) => {
+            wanted.add(group);
+            if (!prefs.sound || !files || !AudioContextClass) return Promise.resolve();
+            return files.prepare(group, () => ctx);
         };
         const tone = (start, note) => {
             const end = start + note.dur;
@@ -131,8 +141,14 @@
             osc.stop(end + 0.02);
         };
         // Přehraje zvuk podle jména; vrátí true, když opravdu zazní (vypnuté zvuky, skrytá stránka nebo neodemčený kontext = ticho)
-        const play = (name) => {
-            if (!prefs.sound || !SOUNDS[name] || !ctx || !master || ctx.state !== 'running' || hidden()) return false;
+        const play = (asked) => {
+            if (!prefs.sound || !ctx || !master || ctx.state !== 'running' || hidden()) return false;
+            let name = asked;
+            if (files && files.has(asked)) {
+                try { if (files.play(asked, ctx, master)) return true; } catch (error) { /* zazní náhradní tón */ }
+                name = files.toneOf(asked);
+            }
+            if (!SOUNDS[name]) return false;
             try {
                 const now = ctx.currentTime;
                 const start = Math.max(now + 0.01, busyUntil);
@@ -156,14 +172,14 @@
             prefs = { ...prefs, ...Object.fromEntries(Object.entries(change || {}).filter(([key, value]) => key in DEFAULTS && typeof value === 'boolean')) };
             try { storage.setItem(KEY, JSON.stringify(prefs)); } catch (error) { /* bez úložiště platí jen do zavření */ }
             if (!prefs.sound && ctx && ctx.suspend) ctx.suspend().catch(() => {});
-            if (prefs.sound) unlock();
+            if (prefs.sound) { unlock(); wanted.forEach(prepare); }
         };
         const getPrefs = () => ({ ...prefs });
 
         if (doc && doc.addEventListener) {
             for (const type of ['pointerdown', 'touchend', 'keydown', 'click']) doc.addEventListener(type, unlock, { capture: true, passive: true });
         }
-        return { prefs: getPrefs, set, unlock, play, vibrate, answer, canVibrate, hasAudio: () => Boolean(AudioContextClass) };
+        return { prefs: getPrefs, set, unlock, prepare, play, vibrate, answer, canVibrate, hasAudio: () => Boolean(AudioContextClass) };
     };
 
     return { KEY, DEFAULTS, SOUNDS, VIBRATIONS, MASTER, lengthOf, readPrefs, create };
