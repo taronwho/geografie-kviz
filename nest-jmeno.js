@@ -89,7 +89,9 @@
         brachiosaurus: ['Dlouhokrk', 'Kolohnát', 'Žebříček', 'Věžák', 'Obřík', 'Listoun', 'Stromáček', 'Mrakoun'],
         archaeopteryx: ['Drápek', 'Prapírko', 'Větvík', 'Inkoust', 'Plachtík', 'Opeřenec', 'Zoubek', 'Pravěčník'],
         koi: ['Ploutvík', 'Brokát', 'Vousek', 'Kohák', 'Bublínek', 'Skvrnek', 'Rybníček', 'Šupináček'],
-        krevetka: ['Třešinka', 'Tykadélka', 'Cvrnkalka', 'Perlička', 'Řasenka', 'Bublinka', 'Rubínka', 'Nožička']
+        krevetka: ['Třešinka', 'Tykadélka', 'Cvrnkalka', 'Perlička', 'Řasenka', 'Bublinka', 'Rubínka', 'Nožička'],
+        hydra: ['Lerna', 'Rákosinka', 'Mokřinka', 'Sedmihláska', 'Hadinka', 'Orobinka', 'Vlněnka', 'Amymóna'],
+        bazilisek: ['Rubínek', 'Granátek', 'Regulus', 'Kralevic', 'Korunek', 'Erbík', 'Plinius', 'Zlatoch']
     };
     // Neznámý druh, který není sova (nový tvor bez vlastního seznamu): jména bez sovího nádechu
     const NEUTRAL_NAMES = ['Puntík', 'Kulička', 'Hvězdička', 'Bambulka', 'Lískáček', 'Šiška', 'Knoflík', 'Jiskřička'];
