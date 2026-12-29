@@ -505,7 +505,8 @@ const fits = (tab) => tab.evaluate(() => {
 });
 // Klepnutí na území: bod popisku (je uvnitř území) převedený na obrazovku
 const tapTerritory = async (tab, id) => {
-    const point = await tab.evaluate((territory) => {
+    // Mapa se na začátku tahu ještě usazuje: klepne se, až když se území 200 ms nehnulo (na pomalém stroji jinak klepnutí minulo)
+    const at = () => tab.evaluate((territory) => {
         const svg = document.querySelector('[data-cq-map] svg');
         const label = svg.querySelector(`[data-label="${territory}"]`);
         const hit = svg.querySelector(`.cq-hit[data-t="${territory}"]`);
@@ -518,6 +519,14 @@ const tapTerritory = async (tab, id) => {
         const y = [Number(label.getAttribute('y')) - size * 1.2, Number(label.getAttribute('y')) - size * 0.25].find(inside) ?? Number(label.getAttribute('y')) - size * 1.2;
         return { x: ctm.a * x + ctm.c * y + ctm.e, y: ctm.b * x + ctm.d * y + ctm.f, ok: Boolean(hit), data };
     }, id);
+    let point = await at();
+    for (let i = 0; i < 25; i += 1) {
+        await tab.waitForTimeout(200);
+        const next = await at();
+        const still = Math.hypot(next.x - point.x, next.y - point.y) < 0.5;
+        point = next;
+        if (still) break;
+    }
     assert.ok(point.ok);
     await tab.mouse.click(point.x, point.y);
 };

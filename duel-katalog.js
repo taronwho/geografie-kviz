@@ -1,7 +1,7 @@
 // Karetní duel: katalog karet a pravidla v číslech (docs/sovicka/85-karetni-duel.md, oddíly 85.0, 85.2, 85.16, 85.18, 85.25 a 85.27).
 // Čistá data bez DOMu a sítě, čte je engine (duel.js), stavění balíčku (duel-balicek.js), boti (duel-boti.js) a napojení na Hnízdo
 // (duel-hnizdo.js). Síla se nikde neukládá, vždy se spočítá z druhu a dat tvora, takže čísla jde kdykoli vyladit (85.11).
-// - SPECIES: všech 111 druhů z Hnízda (nest.js SPECIES): skupina g, vzácnost t (B běžný, V vzácný, S super vzácný, L legendární),
+// - SPECIES: všech 115 druhů z Hnízda (nest.js SPECIES): skupina g, vzácnost t (B běžný, V vzácný, S super vzácný, L legendární),
 //   cena c (lucerny), útok a, výdrž h, vlastnosti kw a schopnost ab z talentu (název schopnosti = název talentu, Nest.TALENTS).
 //   Čísla z ladění 22. 12. 2026 (85.25), doladěno skutečným enginem a botem (změny a výsledky v 85.25).
 // - GROUPS a lov podle skupin (varianta B z 85.18), lov podle druhů (ab.hunt) a pověsti bájných (ab.preyTo).
@@ -141,7 +141,7 @@
         svine: { name: 'Svine se' }
     };
 
-    // --- 111 druhů (85.25, užovka, varan a ježura 85.26, čtyři sovy ze světa oddíl 91, osm běžných ptáků oddíl 92, havran, krkavec, kareta a chobotnice 85.25, čtyři dinosauři, kapr koi a krevetka oddíl 150). Texty pro hráče jsou v duel-texty.js, role = co druh v balíčku dělá ---
+    // --- 115 druhů (85.25, užovka, varan a ježura 85.26, čtyři sovy ze světa oddíl 91, osm běžných ptáků oddíl 92, havran, krkavec, kareta a chobotnice 85.25, čtyři dinosauři, kapr koi a krevetka oddíl 150). Texty pro hráče jsou v duel-texty.js, role = co druh v balíčku dělá ---
     // ab: vedeni (Vědění při zahrání v tahu se správnou odpovědí: atk, hp, draw, heroHp), hunt (lov druhu: +1 útok proti skupině),
     // preyTo (kdo má navíc +1 proti němu), play (při příchodu: dmg + dmgVs, dmgAll, teamAtk + teamG, reveal, token, buffOther,
     // healTeam, manaNow, entangle, bounce), aura (ostatní tvorové skupiny +hp), end (na konci tahu: healOther, grow, healFull, pingAll,
@@ -264,6 +264,8 @@
         lochneska: { g: 'baj', t: 'L', c: 5, a: 4, h: 5, kw: ['skryty', 'restealthOnce'], ab: {}, role: 'vynoří se, udeří a zmizí v hlubině' },
         jednorozec: { g: 'baj', t: 'L', c: 5, a: 4, h: 5, kw: ['nospell'], ab: { play: { healTeam: 2 } }, role: 'léčí celé pole a Pomůcky mu neublíží' },
         yatagarasu: { g: 'baj', t: 'L', c: 5, a: 4, h: 5, kw: ['prelet'], ab: { play: { teamAtk: 1 } }, role: 'sluneční průvodce, posílí ostatní tvory' },
+        hydra: { g: 'baj', t: 'L', c: 5, a: 3, h: 5, kw: [], ab: { end: { healFull: true } }, role: 'co ztratí, to jí doroste' },
+        bazilisek: { g: 'baj', t: 'L', c: 5, a: 3, h: 4, kw: [], ab: { play: { dmg: 2 }, preyTo: ['savec'] }, role: 'pohled, který zraní, bojí se jen lasičky' },
         // Savci
         ptakopysk: { g: 'savec', t: 'S', c: 3, a: 2, h: 3, kw: ['jed', 'skryty'], ab: {}, role: 'skrytý jedovatý' },
         jezura: { g: 'savec', t: 'S', c: 4, a: 3, h: 5, kw: ['svine'], ab: { thorns: 1 }, role: 'obrana, která bodá' }
@@ -292,7 +294,7 @@
     // ved = účinek místo eff, když se karta zahraje v tahu se správnou odpovědí (Vědění).
     // Prostředí: jedna společná karta uprostřed, působí na obě strany, nové staré nahradí. env = trvalý účinek.
     // Lest: zahraje se rubem nahoru, spustí se sama v tahu soupeře (trig) a odhalí se.
-    const WATER = ['kachna', 'labut', 'lednacek', 'axolotl', 'vazka', 'koi', 'krevetka'];
+    const WATER = ['kachna', 'labut', 'lednacek', 'axolotl', 'vazka', 'koi', 'krevetka', 'hydra'];
     const OTHERS = {
         rybicka: { k: 'pomucka', name: 'Rybička', c: 1, target: 'own', eff: { buff: { a: 2 } } },
         decka: { k: 'pomucka', name: 'Pletená dečka', c: 2, target: 'own', eff: { buff: { h: 3 } } },

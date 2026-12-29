@@ -161,6 +161,8 @@ Body obnovy:
 - `27adffb3` (29. 12. 2026): nasazený stav před předělaným oblékáním Mudrlanta a dalšími zážitky tvorů (schéma 128, PR #574, živě `mudrlant-5d54cd4`).
 - `4ab9dcd7` (29. 12. 2026): nasazené oblékání, zážitky a opravy Řetězovky a Vah, stav před schématem 129 (Dobývání: nový vzhled a další kolo samo; schéma 128, PR #576, živě `mudrlant-698b7a2`).
 - `ad637603` (29. 12. 2026): nasazené Dobývání (schéma 129, PR #577), stav před schématem 130 (vlha pestrá, ptáci z ČR).
+- `431d9b5c` (29. 12. 2026): nasazená vlha pestrá, stav před schématem 131 (Hydra a bazilišek, domov Bažina u platanu; schéma 130, PR #578).
+- `bb68f06d` (29. 12. 2026): nasazená vlha pestrá, obrázky otázek hned a zkouška převodu na mudrlant.eu, stav před schématem 131 (Hydra, bazilišek a domov Bažina; schéma 130, PR #579, živě `mudrlant-4649294`).
 
 ## Testy
 - **Rychlá sada před nasazením** (přání uživatele 20. 12. 2026, platí pro každou změnu): logické testy oblasti, které se změna týká (`node --test tests/<oblast>*.test.js`), testy celku `tests/source-parts.test.js`, `tests/no-ellipsis.test.js` a `tests/docs.test.js`, prohlížečový test obrazovky, na které se pracovalo, a `tests/e2e-ui-audit.test.js` (vzhled, texty, lámání). Při změně okna i `tests/e2e-dialogs-fit.test.js`. Nejvýš dva prohlížečové soubory souběžně, velký `tests/e2e-nest.test.js` samostatně.

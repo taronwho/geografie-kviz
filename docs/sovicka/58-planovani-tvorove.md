@@ -82,8 +82,8 @@ Seznam **60 tvorů**, kteří se líhnou z vajec, v aplikaci ještě nejsou (nad
 - [ ] **Východní / čínský drak** — dlouhý, bez křídel, vodní a oblačný (jiná silueta než `dracek`)
 - [x] **Wyverna** *(středověké erby)* — menší dvounohý okřídlený dráček *(přidáno 20. 12. 2026)*
 - [ ] **Lindworm** *(severské a německé legendy)* — dlouhý hadí drak se dvěma packami
-- [ ] **Hydra** *(řecké báje)* — roztomilá verze třeba jako maličký tříhlavý dráček
-- [ ] **Mytologický bazilišek** *(středověký bestiář)* — korunka, z kohoutího vejce vyseděného ropuchou
+- [x] **Hydra** *(řecké báje)* — mnohohlavý vodní had, hlavy přibývají s věkem *(přidáno 29. 12. 2026, oddíl 177)*
+- [x] **Mytologický bazilišek** *(středověký bestiář)* — král hadů s korunkou *(přidáno 29. 12. 2026, oddíl 177)*
 - [x] **Nága** *(Indie / jihovýchodní Asie)* — pestrobarevný had s korunkou či chocholkou *(přidáno 19. 12. 2026, oddíl 60)*
 - [x] **Amfisbaena** *(antický bestiář)* — malý dvouhlavý ještěr / had s křídly a nohama *(přidáno 20. 12. 2026)*
 

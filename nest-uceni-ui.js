@@ -23,7 +23,7 @@
         tucnak: 'pt', albatros: 'pt', slepice: 'pt', pstros: 'pt', hyl: 'pt', zelvicka: 'pl', axolotl: 'pl', salamandra: 'pl', chobotnice: 'mo', konik: 'mo',
         raptor: 'pr', pterodaktyl: 'pr', ptakopysk: 'sa', jezura: 'sa', krtnik: 'sa', robot: 'vy',
         dracek: 'ba', fenix: 'ba', noh: 'ba', hipogryf: 'ba', naga: 'ba', kokatrice: 'ba', wyverna: 'ba', amfisbaena: 'ba', garuda: 'ba', aruna: 'ba',
-        cikavac: 'ba', lochneska: 'ba', jednorozec: 'ba', yatagarasu: 'ba',
+        cikavac: 'ba', lochneska: 'ba', jednorozec: 'ba', yatagarasu: 'ba', hydra: 'ba', bazilisek: 'ba',
         triceratops: 'pr', stegosaurus: 'pr', brachiosaurus: 'pr', archaeopteryx: 'pr', koi: 'mo', krevetka: 'mo'
     };
     const nearTheme = (sp) => (Object.prototype.hasOwnProperty.call(NEAR_OWN, sp) ? NEAR_OWN[sp]

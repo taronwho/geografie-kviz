@@ -257,7 +257,8 @@
     // 128 = Dudek chocholatý (ptáci z ČR) v katalogu Hnízda.
     // 129 = Dobývání: v rychlé hře začne další kolo samo, odpočet do dalšího kola 5 s.
     // 130 = Vlha pestrá (ptáci z ČR) v katalogu Hnízda.
-    const REQUIRED_SCHEMA = 130;
+    // 131 = Hydra a bazilišek v katalogu Hnízda, domov Bažina u platanu.
+    const REQUIRED_SCHEMA = 131;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)
     const HISTORY_SIZE = 1500;
     const REQUEST_TIMEOUT = 12000;
