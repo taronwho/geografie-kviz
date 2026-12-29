@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Rozřezání archu s novými předměty na ikonky (docs/obrazky/127-nove-predmety.md). Bez generování.
 
-Použití: python3 scripts/rozrez-arch.py <číslo archu 1 až 7> <arch.png|jpg|webp> [--jen=losos,houby] [--zkouska=složka] [--nahled=cesta.png]
+Použití: python3 scripts/rozrez-arch.py <číslo archu 1 až 8> <arch.png|jpg|webp> [--jen=losos,houby] [--zkouska=složka] [--nahled=cesta.png]
   --jen=      jen některá políčka (názvy bez „predmet-“)
   --zkouska=  nic se nezapíše do branding ani icons, výsledek jde do dané složky
   --nahled=   kontaktní arch hotových ikonek 2× na světlém a tmavém podkladu (povinná kontrola okem)
@@ -38,7 +38,10 @@ SHEETS = {
         ['pohadka', 'doktorsky-kufrik', 'plysovy-medvidek']],
     6: [['jahody', 'orechovy-kolac', 'plastev-medu']],
     7: [['nalez-trilobit', 'nalez-praveky-zub', 'nalez-rimska-mince'],
-        ['nalez-sopecne-sklo', 'zlaty-globus', 'prochazka']]
+        ['nalez-sopecne-sklo', 'zlaty-globus', 'prochazka']],
+    # Materiál na stavbu domovů (docs/obrazky/129-tundra-zeland-material.md)
+    8: [['hlina', 'oblazky', 'sucha-trava'],
+        ['spadane-listi', 'rakos', 'kapradi']]
 }
 SOURCE = 1024      # strana zdroje v branding/hnizdo
 FILL = 0.84        # největší rozměr předmětu ve zdroji
@@ -206,6 +209,21 @@ def fix(a, bg, sheet):
             smooth = near * trust + smooth * (1 - trust)
         soft = ndimage.gaussian_filter(letters.astype(np.float32), 4)[..., None]
         coin[:] = coin * (1 - np.maximum(soft, letters[..., None])) + smooth * np.maximum(soft, letters[..., None])
+
+
+    if sheet == 8:
+        # Oblázky: pastelové barvy ubrané na barvy kamenů, ať ve 24 px nevypadají jako kraslice. Bílé odlesky, obrys a okraj zůstávají
+        part = a[180:560, 710:1250]
+        grey = part.mean(axis=2, keepdims=True)
+        stone = np.clip((part.max(axis=2) - part.min(axis=2) - 18) / 20, 0, 1) * np.clip((grey[..., 0] - 70) / 30, 0, 1)
+        stone *= far(part, CREAM, 40)
+        stone = ndimage.gaussian_filter(stone.astype(np.float32), 1)[..., None]
+        part[:] = part * (1 - stone) + (grey + (part - grey) * 0.45) * 0.97 * stone
+        # Kapradí: světlejší lístky, ve 24 px je pohltí jejich tmavé obrysy
+        part = a[660:1200, 1230:1830]
+        green = np.clip((part[..., 1] - part[..., 0]) / 30, 0, 1)
+        green = ndimage.gaussian_filter(green.astype(np.float32), 1)[..., None]
+        part[:] = part * (1 - green) + np.clip(part * 1.16 + 8, 0, 255) * green
 
 
 def cells(a, bg, rows, cols):
