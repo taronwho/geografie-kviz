@@ -310,6 +310,7 @@
             const keep = app.scrollTop;
             if (strany.paint(per => C.hubHtml({ tab, body: body(per), invites: invites.length, detail: Boolean(found) }), { quiet })) {
                 deps.renderIcons(app);
+                if (deps.zvukVeHre) deps.zvukVeHre(); // volba zvuku v liště (hudba-ui.js)
                 app.scrollTop = keep;
             }
             // Založit hru ukazuje plány všech map: nejdřív vybraná, ostatní se doplní, jak se načtou

@@ -32,6 +32,7 @@
             ${detail ? '' : `<div class="cq-sign flex shrink-0 items-center gap-2">
                 <button type="button" data-cq="exit" class="cq-plate flex h-11 w-11 shrink-0 items-center justify-center rounded-xl" aria-label="Zpět na Soupeře"><i data-lucide="chevron-left" class="h-5 w-5"></i></button>
                 <div class="flex min-w-0 flex-1 justify-center"><h1 class="cq-cartouche-art cq-cartouche-title flex aspect-[29/10] h-14 max-w-full items-center justify-center px-[13%] text-center">Dobývání</h1></div>
+                <button type="button" data-zvuk-hry class="cq-plate flex h-11 w-11 shrink-0 items-center justify-center rounded-xl"></button>
                 <button type="button" data-cq="help" class="cq-plate flex h-11 w-11 shrink-0 items-center justify-center rounded-xl" aria-label="Jak se Dobývání hraje" title="Jak se hraje"><i data-lucide="book-open" class="h-5 w-5"></i></button>
             </div>
             <div role="tablist" class="cq-rail flex shrink-0 gap-1 rounded-2xl p-1">${HUB_TABS.map(([id, label, icon]) => `

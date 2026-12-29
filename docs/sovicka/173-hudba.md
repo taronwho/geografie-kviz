@@ -5,7 +5,7 @@ Přání uživatele 29. 12. 2026: podkladová hudba ve dvou hrách, aspoň šest
 ### 173.1 Volba zvuku
 
 - Čtyři možnosti: **Všechno** (výchozí), **Jen hudba**, **Jen zvuky**, **Nic**. Pamatuje se zvlášť pro duel a zvlášť pro Dobývání (`mudrlant.zvukHry`, věc telefonu, na novou adresu se přenáší).
-- Tlačítko s ikonou podle volby: v hlavičce aplikace (výběr soupeře v duelu, nabídka Dobývání), v rozehraném duelu vedle křížku, ve hře Dobývání v levém horním rohu mapy. Klepnutí na tlačítko a na možnost stačí, okno se samo zavře. Hra ani soupeř se nezastaví.
+- Tlačítko s ikonou podle volby: v hlavičce aplikace (výběr soupeře v duelu), v liště rozcestníku Dobývání, v rozehraném duelu vedle křížku, ve hře Dobývání v levém horním rohu mapy. Klepnutí na tlačítko a na možnost stačí, okno se samo zavře. Hra ani soupeř se nezastaví.
 - Jen hudba a Nic ztlumí na obrazovce té hry úplně všechny zvuky ze `sound.js`, i tóny odpovědí (`Sound.mute`). Jinde v aplikaci se nemění nic. Vibrace mají dál vlastní vypínač.
 - **Vypnutý zvuk celé aplikace** (Nastavení → Zvuk) má přednost: tlačítko ukáže přeškrtnutý reproduktor a okno místo možností řekne, že je zvuk vypnutý v celé aplikaci, a nabídne ho zapnout.
 - Další hra: řádek v `GAMES` (`hudba-ui.js`). Bez skladeb v `Hudba.SONGS` má jen Zapnuto a Vypnuto.
