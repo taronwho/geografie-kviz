@@ -62,8 +62,12 @@
         const url = flag ? flagSrc(flag) : null;
         return Source && url ? Source.buttonHtml({ url, hidden: false, place: 'inline', tone: 'light', open: true }) : '';
     };
+    // Šedý a bílý Mudrlant (stupeň 4 a 5): doplněk s vlastní rukou (hidesHand, drawsHand) má navrch peří ruky v barvě sovy
+    // (icons/doplnky/<doplněk>-ruka-vek<n>.webp, scripts/oblekani/ruce.py). Mladší podoby mají ruku hnědou jako ve vrstvě doplňku.
+    const handSrc = (item, age) => (age >= 4 && (item.hidesHand || item.drawsHand) ? `icons/doplnky/${item.id}-ruka-vek${age}.webp` : null);
+    // age: stupeň stárnutí kreslené sovy (bez něj moje sova)
     // attrs: u živé sovy 'data-owl-layer' (přepisuje se podle voleb), u cizí sovy 'data-keep' (nechá se, jak je)
-    const layersHtml = (acc, attrs = 'data-owl-layer') => ORDER.map(slot => {
+    const layersHtml = (acc, attrs = 'data-owl-layer', age = myAge()) => ORDER.map(slot => {
         const entry = acc && acc[slot];
         const item = entry && Look ? Look.find('accessories', entry.id) : null;
         const flag = item && item.flags && entry.flag ? flagSrc(entry.flag) : null;
@@ -73,7 +77,8 @@
         // Pevná část doplňku (třeba tyčka vlajky) se nepřebarvuje: samostatná vrstva nad barevnou
         return `<img ${attrs} src="icons/doplnky/${item.id}-lem.webp" alt="" class="${RIM_CLASS}"><img ${attrs} ${flag ? `src="${src}"` : imageAttrs(entry.id, entry.color)} alt="" class="${LAYER_CLASS}">`
             + (flag ? `<span ${attrs} class="${FLAG_BOX_CLASS}"><img ${attrs} data-owl-flag-img src="${escapeHtml(flag)}" alt="" class="${FLAG_IMG_CLASS}"><img ${attrs} src="icons/doplnky/${item.id}-stin.webp" alt="" class="${FLAG_SHADE_CLASS}"></span>` : '')
-            + (item.fixed ? `<img ${attrs} src="icons/doplnky/${item.id}-zaklad.webp" alt="" class="${LAYER_CLASS}">` : '');
+            + (item.fixed ? `<img ${attrs} src="icons/doplnky/${item.id}-zaklad.webp" alt="" class="${LAYER_CLASS}">` : '')
+            + (handSrc(item, age) ? `<img ${attrs} src="${handSrc(item, age)}" alt="" class="${LAYER_CLASS}">` : '');
     }).join('');
     // Vlajka se ukáže, až se načte (a při chybě nebo bez sítě zůstane modré plátno); CSP zakazuje obslužné funkce v atributech, proto zachycení na dokumentu
     if (typeof document !== 'undefined') {
@@ -187,7 +192,7 @@
         if (parsed.pose) return poseHtml(parsed.pose, parsed.robe, parsed.robeColor);
         const file = robeFile(parsed.robe);
         const src = `${logoBase(parsed.acc, parsed.age || 1)}${file === 'vinova' ? '' : `-${file}`}.webp`;
-        return `<span class="${WRAP_CLASS} ${wrapClass}${maskClass(parsed.acc)}"><img data-keep${robeColorAttr(parsed.robe, parsed.robeColor)} src="${src}" alt="" class="${imgClass}">${layersHtml(parsed.acc, 'data-keep')}</span>`;
+        return `<span class="${WRAP_CLASS} ${wrapClass}${maskClass(parsed.acc)}"><img data-keep${robeColorAttr(parsed.robe, parsed.robeColor)} src="${src}" alt="" class="${imgClass}">${layersHtml(parsed.acc, 'data-keep', parsed.age || 1)}</span>`;
     };
 
     // Celý look tématu na sově z textu profilu (nebo z { robe, acc }): { topic, title, topicTitle } nebo null. Sova titulu (póza) doplňky

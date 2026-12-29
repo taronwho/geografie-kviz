@@ -1,6 +1,7 @@
 # Kontrolní archy z hotových souborů aplikace (sova ve výšce 480 bodů = přes trojnásobek velikosti v okně):
 #   python3 archy.py predmety <složka>    všechny (nebo dál vyjmenované) doplňky, původní a tři barvy, střídavě bílé a tmavé pozadí
 #   python3 archy.py vek <složka>         pět věků Mudrlanta v různých oblecích s doplňky
+#   python3 archy.py ruce <složka>        všechny předměty do ruky u šedé a bílé podoby
 #   python3 archy.py kombinace <složka>   kombinace čtyř doplňků
 import json, os, sys
 import numpy as np
@@ -37,6 +38,8 @@ def sova(acc, bg, robe='', age=1, barvy=None):
     for i, k in acc:
         c.alpha_composite(layer(i + (f'-{k}' if k else '')))
         if i == 'vlajka': c.alpha_composite(layer('vlajka-zaklad'))
+        # Šedá a bílá podoba: předmět s vlastní rukou má navrch peří ruky v barvě sovy (ruce.py, look-owl.js)
+        if age > 3 and os.path.exists(os.path.join(ICONS, 'doplnky', f'{i}-ruka-vek{age}.webp')): c.alpha_composite(layer(f'{i}-ruka-vek{age}'))
     return c.convert('RGB')
 
 
@@ -94,4 +97,11 @@ def vek(out):
     arch(cells, 5, os.path.join(out, 'vek.png'), 480, 529)
 
 
-{'predmety': predmety, 'kombinace': kombinace, 'vek': vek}[sys.argv[1]](sys.argv[2])
+def ruce(out):
+    cells = []
+    for i in [i for i in META if META[i]['slot'] == 'hand']:
+        for a in (4, 5): cells.append((f'{i} {a}', sova([(i, '')], TMAVA if a == 5 else BILA, 'zelena' if a == 4 else '', a).crop((0, SIZE[1] - 460, 400, SIZE[1])).resize((330, 380), Image.LANCZOS)))
+    for n in range(0, len(cells), 18): arch(cells[n:n + 18], 6, os.path.join(out, f'ruce-{n // 18 + 1}.png'), 330, 380)
+
+
+{'ruce': ruce, 'predmety': predmety, 'kombinace': kombinace, 'vek': vek}[sys.argv[1]](sys.argv[2])

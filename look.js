@@ -278,7 +278,7 @@
         { id: 9, title: 'Černá', hex: '#3f424c', dot: 'bg-[#3f424c] dark:ring-1 dark:ring-white/40' }
     ];
     // Doplňky sovy: každý patří do jednoho místa (slot), v každém místě je nejvýš jeden; ke každému hráč zvolí barvu.
-    // hidesHat = doplněk nahrazuje výchozí čepici (look-owl.js ji z loga skryje maskou), hidesHand = doplněk v ruce kreslí ruku jinak
+    // hidesHat = doplněk nahrazuje výchozí čepici (look-owl.js ji z loga skryje maskou), hidesHand = doplněk v ruce kreslí ruku jinak, drawsHand = kreslí druhou ruku navíc
     // (výchozí zvednutá ruka se skryje), keepsMonocle = doplněk v obličeji nezakrývá oči, takže sova k němu nosí monokl (viz monocleShown).
     // eyesFree = doplněk v obličeji nechá obě oči volné (knír), takže logo v hlavičce smí ukázat výraz očí (look-owl.js expressionSrc).
     // s ostatními doplňky v obličeji (brýle, maska, páska) se výraz vynechá.
@@ -349,7 +349,7 @@
         { id: 'zlate-rouno', title: 'Zlaté rouno', slot: 'neck', hue: 40, badge: 'tema-mytologie-1000' },
         { id: 'hnizdo', hidesHat: true, title: 'Ptačí hnízdo', slot: 'head', hue: 30, badge: 'tema-biologie-300' },
         { id: 'dalekohled', title: 'Dalekohled', slot: 'neck', hue: 35, badge: 'tema-biologie-1000' },
-        { id: 'kladivko', title: 'Geologické kladívko', slot: 'hand', hue: 30, badge: 'tema-geologie-300' },
+        { id: 'kladivko', drawsHand: true, title: 'Geologické kladívko', slot: 'hand', hue: 30, badge: 'tema-geologie-300' },
         { id: 'krystal', title: 'Krystal na šňůrce', slot: 'neck', hue: 275, badge: 'tema-geologie-1000' },
         { id: 'banka', hidesHand: true, title: 'Baňka s lektvarem', slot: 'hand', hue: 185, badge: 'tema-chemie-300' },
         { id: 'vybuch', title: 'Po výbuchu', slot: 'head', hue: 0, badge: 'tema-chemie-1000' },

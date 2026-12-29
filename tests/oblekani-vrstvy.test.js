@@ -10,6 +10,7 @@ const Look = require('../look.js');
 const ROOT = path.join(__dirname, '..');
 const DIR = path.join(ROOT, 'icons', 'doplnky');
 const MEASURED = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts', 'oblekani', 'kontrola.json'), 'utf8'));
+const HANDS = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts', 'oblekani', 'ruce.json'), 'utf8'));
 const COLORS = ['cervena', 'oranzova', 'zluta', 'zelena', 'modra', 'fialova', 'ruzova', 'cerna'];
 const sha = (data) => crypto.createHash('sha1').update(data).digest('hex');
 const items = Look.ACCESSORIES;
@@ -29,6 +30,20 @@ test('oblékání: každý doplněk má vrstvu, lem a barvy v rozměru 804 × 88
     }
     for (const mask of ['logo', 'logo-bez-monoklu', 'logo-maska', 'logo-maska-ruka', 'logo-maska-oba', 'logo-vek2', 'logo-vek5-bez-monoklu']) {
         assert.deepEqual(sizeOf(path.join(ROOT, 'icons', `${mask}.webp`)), [387, 480], mask);
+    }
+});
+
+test('oblékání: předmět s vlastní rukou má peří ruky pro šedou a bílou podobu, jiné předměty ne', () => {
+    const own = items.filter(item => item.hidesHand || item.drawsHand).map(item => item.id).sort();
+    const found = fs.readdirSync(DIR).map(file => /^(.+)-ruka-vek([45])\.webp$/.exec(file)).filter(Boolean);
+    for (const age of ['4', '5']) assert.deepEqual(found.filter(hit => hit[2] === age).map(hit => hit[1]).sort(), own, `věk ${age}`);
+    for (const [file, id] of found) {
+        assert.deepEqual(sizeOf(path.join(DIR, file)), [804, 886], file);
+        assert.ok(fs.statSync(path.join(DIR, file)).size < 14 * 1024, file);
+        assert.equal(sha(fs.readFileSync(path.join(DIR, file))).slice(0, 10), HANDS[file].otisk, `${file} se změnil, pusť scripts/oblekani/ruce.py ${id}`);
+        // Barva peří ruky proti ruce na logu stejné podoby a podíl peří, které zůstalo hnědé
+        assert.ok(HANDS[file].rozdil <= 12, `${file}: jiná barva než ruka sovy (${HANDS[file].rozdil})`);
+        assert.ok(HANDS[file].hneda <= 0.005, `${file}: zbylo hnědé peří (${HANDS[file].hneda})`);
     }
 });
 

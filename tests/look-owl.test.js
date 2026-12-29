@@ -531,3 +531,22 @@ test('celý look tématu: sova nosí všechny kusy sady (v jakýchkoli barvách)
     assert.equal(Owl.lookTagHtml(null), '');
     assert.doesNotMatch(Owl.lookTagHtml({ topic: '<b>', title: '<script>' }), /<script>|<b>/);
 });
+
+test('ruka šedého a bílého Mudrlanta: předmět s vlastní rukou má navrch peří v barvě sovy, mladší podoby a ostatní předměty ne', () => {
+    const own = Look.ACCESSORIES.filter(item => item.slot === 'hand' && (item.hidesHand || item.drawsHand));
+    assert.equal(own.length, 20);
+    for (const item of own) for (const age of [1, 2, 3, 4, 5]) {
+        const html = Owl.owlAvatarHtml({ robe: 'zelena', age, acc: { hand: { id: item.id, color: 'modra' } } });
+        const last = html.match(/<img [^>]*>/g).pop();
+        if (age < 4) assert.doesNotMatch(html, /-ruka-vek/, `${item.id} ${age}`);
+        else assert.ok(last.includes(`src="icons/doplnky/${item.id}-ruka-vek${age}.webp"`) && last.includes('data-keep'), `${item.id} ${age}`);
+    }
+    assert.doesNotMatch(Owl.owlAvatarHtml({ age: 5, acc: { hand: { id: 'lupa' }, head: { id: 'koruna' } } }), /-ruka-vek/);
+    // Moje sova (okno, hlavička, profil) podle dní ve hře
+    Look.setAgeDays(2000);
+    try {
+        assert.match(Owl.logoHtml('', '', { hand: { id: 'mec', color: 'h120' } }), /<img data-owl-layer src="icons\/doplnky\/mec-ruka-vek5\.webp"[^>]*><\/span>$/);
+        assert.doesNotMatch(Owl.owlAvatarHtml('robe=zelena;hand=mec.original'), /-ruka-vek/, 'cizí mladá sova se mým věkem neřídí');
+    } finally { Look.setAgeDays(0); }
+    assert.doesNotMatch(Owl.logoHtml('', '', { hand: { id: 'mec', color: 'original' } }), /-ruka-vek/);
+});

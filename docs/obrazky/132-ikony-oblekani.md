@@ -45,6 +45,10 @@ Postup v prázdné pracovní složce (`P` je složka `scripts/oblekani`):
 - Vrstva `<id>-zaklad.webp` je jen u vlaječky (tyčka nad vlajkou státu).
 - Skripty `owl-accessory-icons.py` a `owl-accessories*.py` tyhle soubory už nevyrábějí, spuštění by vrátilo dřívější vzhled. `owl-accessories.py` dál dodává zarovnání.
 
+### Ruka šedé a bílé podoby
+
+Dvacet předmětů má ve vrstvě nakreslenou i ruku, vždy hnědou. Pro šedou a bílou podobu Mudrlanta (stupeň 4 a 5) proto leží nad předmětem malá vrstva `<id>-ruka-vek4.webp` nebo `<id>-ruka-vek5.webp` (804 × 886, nejvýš 11 kB) jen s peřím ruky v barvě ruky z `logo-vek4` a `logo-vek5`. Obrys a předmět se nemění, proto funguje se všemi barvami předmětu i s vlastním odstínem a bez plátna. Vyrábí ji `python3 P/ruce.py vse` (stejná pracovní složka jako u vrstev, bez generování): plošky peří jsou v `PERI` určené bodem uvnitř. Skript po uložení změří barvu proti ruce na logu a zbylé hnědé peří a zapíše `P/ruce.json`, meze hlídá `tests/oblekani-vrstvy.test.js`. Prohlídka: `python3 P/archy.py ruce <složka>`. Lupa, Vlaječka, Svitek, Síťka, Mikrofon a Brk používají ruku z loga, takže vrstvu nepotřebují.
+
 ### Velikost
 
 Vrstva má průměrně 13,5 kB (nejvíc 30 kB, deštník), lem 5 kB. Stahuje se jen to, co má sova na sobě, tedy nejvýš čtyři vrstvy a čtyři lemy, asi 75 kB. Do první mezipaměti přibyl jen rozdíl velikosti log. Základní logo má 41 kB místo 23 kB, masky 2 až 4 kB.
@@ -60,7 +64,6 @@ Vrstva má průměrně 13,5 kB (nejvíc 30 kB, deštník), lem 5 kB. Stahuje se 
 - Deštník: sova ve zdroji je menší, předmět je proto přizpůsobený.
 - Čelovka nemá kužel světla a Vrtulka čárky pohybu, ve zdroji splývají s pozadím.
 - Brýle s průhledným sklem mají ve skle oko mladé sovy, i když je Mudrlant starší.
-- Pradávný Mudrlant (po 1825 dnech hraní) je bílý, ale ruka, která drží předmět, je u něj dál hnědá.
 - Ikonka Geologického kladívka má plochou a špičatou stranu, na sově je špičák. Ikonka Zlatého rouna je rozložená kožešina, na sově je kolem krku.
 
 ### Prompty
