@@ -131,11 +131,19 @@ test('nabídka dne: tři různé věci, pro všechny stejné, celá skupina se v
     assert.ok(byNeed('hlad').every(id => seen[0].has(id)), 'každé nové jídlo se vystřídá');
     assert.ok(byNeed('nalada').every(id => seen[1].has(id)), 'každá nová hračka se vystřídá');
     assert.deepEqual(Nest.dayOffer('nesmysl'), []);
-    // Žádná sleva: kupuje se za cenu z ITEMS
+    // Asi o desetinu levnější, vždy aspoň o 1 peříčko, a hned prodat se to nikdy nevyplatí. Mimo nabídku běžná cena
+    for (const one of Nest.MARKET_ITEMS.filter(x => seen.some(set => set.has(x)))) {
+        let d = DAY;
+        while (!Nest.dayOffer(d).includes(one)) d = Nest.addDays(d, 1);
+        const price = Nest.priceOf(one, d);
+        assert.ok(price <= Nest.ITEMS[one].price - 1 && price >= Nest.ITEMS[one].price * 0.8, `${one}: ${price}`);
+        assert.ok(Nest.itemSellPrice(one) < price, `${one}: prodej ${Nest.itemSellPrice(one)}, nákup ${price}`);
+        assert.equal(Nest.priceOf(one, Nest.addDays(d, 1)), Nest.ITEMS[one].price);
+    }
     const id = Nest.dayOffer(DAY)[0];
     const s = player(being('sycek'));
     const r = Nest.buyItem(s, id, DAY);
-    assert.equal(Nest.balance(s).feathers - Nest.balance(r.state).feathers, Nest.ITEMS[id].price);
+    assert.equal(Nest.balance(s).feathers - Nest.balance(r.state).feathers, Nest.priceOf(id, DAY));
 });
 
 test('Zlatý glóbus patří jen hráči: nekoupí se, neprodá, nedaruje, nevymění ani nedá do ceny', () => {

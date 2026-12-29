@@ -10,7 +10,7 @@
     const {
         bump, clone, eggTier, ensureSeed, fail, GAME_ITEMS, grant, has, homeId, HOMES, inHome, isAdult, isCreatureSp, kindOf, lastCare, MAX_PERCH,
         pickWeighted, placeOf, rand, settle, addAct, addMats, builtNests, cleanDayTopics, cleanFact, cleanLearned, matPick, siteBuilt,
-        canPlace, hostDomovy, isDomov
+        canPlace, hostDomovy, isDomov, homeDrop, withDrop
     } = ctx;
     // Dospělá z hnízda do Sovího lesa (hnízdo pak zůstane prázdné) a zpátky do prázdného hnízda (nebo výměnou za dospělou v hnízdě)
     const sendToForest = (input, id, now = Date.now()) => {
@@ -122,7 +122,7 @@
         const content = r < 0.7 ? { f: 3 + Math.floor(rand(seed, `${key}|kolik`) * 4) } : { i: { [pickWeighted(GAME_ITEMS.basic, rand(seed, `${key}|predmet`))]: 1 } };
         // Obyvatel lesa přinese i kousek materiálu na stavbu (hlavně vlnu), dokud se staví (oddíl 25)
         addMats(state, content, today, [matPick(seed, key, 'les')], 'les');
-        const out = grant(state, key, today, content);
+        const out = withDrop(grant(state, key, today, content), homeDrop(state, today, 'les'));
         state.c[id].pet = today;
         return { state, ok: true, grant: out };
     };

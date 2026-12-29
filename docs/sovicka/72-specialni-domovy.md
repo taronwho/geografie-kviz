@@ -92,6 +92,8 @@ Nový tvor se do domova přidá řádkem v `DOMOVY` (`sp`, případně `hosts`),
 
 ### Tajemné hnízdo (23. 12. 2026)
 
+Od 29. 12. 2026 se dělí na hnízdo na zemi a Tajemnou tůňku pro vodní vejce a leží v něm i skutečná vejce ptáků ze země (oddíl 164).
+
 Přání uživatele nad snímkem prázdné Dračí sluje s textem „Bydlí tu dráček. Až přijde další vejce, půjde rovnou sem“: „Tady ty popisky
 doufám nejsou i ve chvíli kdy hráč dostane vejce... Aby to neprozradilo co se vylíhne... Vylíhnutí musí být vždy překvapení“. Vejce dřív
 leželo rovnou v domově svého tvora, takže místo, cedulka i obrázek říkaly, kdo se vylíhne. Teď se to nedá poznat z místa, textu, ikony,
