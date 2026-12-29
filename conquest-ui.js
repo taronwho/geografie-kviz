@@ -2216,7 +2216,7 @@
             // V posledním kole další kolo nejde (hra skončí podle času)
             // Odpočet v rychlé hře začne sám, takže počká, až hráč zavře výsledek svého tahu (nové kolo na to nečeká)
             const show = Boolean(round && !round.last && !game.view.finished && !(game.move && (round.auto || !counting))
-                && (counting || (round.auto ? game.roundOpen === round.period && C.roundAutoOpen(game.view, round) : round.done && !game.roundHidden.has(round.period))));
+                && (counting || (round.auto ? game.roundOpen === round.period && (round.can_ready || C.roundAutoOpen(game.view, round)) : round.done && !game.roundHidden.has(round.period))));
             const key = show ? JSON.stringify([round.period, round.ready, round.next_at, round.auto && game.view.budget ? game.view.budget.left : null]) : '';
             if (holder.dataset.key === key) return;
             const mode = show ? `${round.period}:${counting}` : '';

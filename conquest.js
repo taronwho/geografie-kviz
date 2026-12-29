@@ -3733,7 +3733,7 @@
             'Každý hráč začíná s jedním domovským územím, na kterém stojí jeho hrad. Ostatní území jsou na začátku volná.',
             'Hra se hraje na kola. V každém kole máš několik tahů. Kolik ti jich zbývá, ukazuje počítadlo s meči nahoře.',
             'Jeden tah je vždy jedna otázka. Tahem můžeš zaútočit, postavit stavbu, nebo bránit své území.',
-            'Nevyužité tahy na konci kola propadnou. Když všichni dohrají dřív, začne v rychlé hře další kolo samo. Zbylých tahů se můžeš vzdát: na mapě klepni na „Další kolo?“. U kol po hodině a po dni klepnou všichni na „Chci další kolo“.',
+            'Nevyužité tahy na konci kola propadnou. V rychlé hře začne další kolo samo, jakmile všichni dohrají. Zbylých tahů se vzdáš štítkem „Další kolo?“. V delší hře klepnete všichni na „Chci další kolo“.',
             'Na volná místa ve hře jde přidat boty. Přidává je správce lobby: ten, kdo hru založil, v rychlé hře ten, kdo je v lobby nejdéle. Ve hře na den boti od 23 do 7 hodin spí.'
         ],
         utok: [
@@ -3760,7 +3760,7 @@
         ],
         pomucky: [
             'Pomůcky máš v zásobě a kolik jich máš, ukazuje rozcestník Dobývání. Tah navíc a 50/50 jdou v jedné hře použít jen jednou.',
-            'Tah navíc ti dá v tomto kole o jeden tah víc. Nabídne se sám, když ti tahy dojdou. Když v rychlé hře dohraješ jako poslední, hned začíná další kolo a použiješ ho až v něm. V posledním kole hry ho použít nejde.',
+            'Tah navíc ti dá v tomto kole o jeden tah víc. Nabídne se sám, když ti tahy dojdou. Když v rychlé hře dohraješ jako poslední, použiješ ho až v dalším kole. V posledním kole hry ho použít nejde.',
             '50/50 odebere u otázky se čtyřmi možnostmi dvě špatné odpovědi. Použiješ ho tlačítkem ½ u otázky, i v bitvě.',
             'Ankh vzkříšení se nabídne, když přijdeš o všechna území. Vybereš si volné nebo neopevněné území, dostaneš ho a hraješ dál. Prvních 60 sekund na něj nikdo nemůže zaútočit.'
         ]
