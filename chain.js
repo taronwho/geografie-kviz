@@ -40,8 +40,6 @@
     const ART = {
         tile: 'sova-retez', // č. 212 sova se zlatým řetězem (dlaždice na úvodu, úvod Řetězovky, tip); sova-* se přebarví podle obleku (look-robes.js)
         intro: 'sova-retez', // č. 212
-        full: 'sova-vitez', // celý řetěz
-        broken: 'sova-smutek', // přetržený řetěz (článek na kovadlině je z icons/retez, chain-ui.js sceneHtml)
         badge: 'retezovka' // záložní symbol odznaků Řetězovky; skupiny retezovka a retezovka-cela mají vlastní symboly č. 358 a 359 (app.js BADGE_ART)
     };
     // Skupiny odznaků Řetězovky (quiz-core.js): dohrané dny a celé řetězy bez Záchrany
@@ -2093,7 +2091,8 @@
     };
     // Dovětek k počtu článků: se Záchranou, se dvěma Záchranami (Záchrana navíc)
     const rescueNote = (summary) => (summary.rescued ? (summary.extra ? ' · se dvěma Záchranami' : ' · se Záchranou') : '');
-    const poseFor = (summary) => (summary.full ? 'vitez' : summary.links >= 5 ? 'oslava' : summary.links >= 3 ? 'radost' : 'premysleni');
+    // Sova výsledku a sdíleného obrázku: jásá až od pěti článků, u kratšího řetězu se jen povzbudivě usměje (přání uživatele 29. 12. 2026)
+    const poseFor = (summary) => (summary.full ? 'vitez' : summary.links >= 5 ? 'radost' : summary.links >= 2 ? 'prohra' : 'smutek');
     // Karta obrázku (share-card.js): mřížka = články (správně, přetržený, nedohraný), links = stavy článků pro nakreslený řetěz
     const cardInput = ({ day, attempt, rank = null, robe, url, appName }) => {
         const summary = summaryOf(attempt);
