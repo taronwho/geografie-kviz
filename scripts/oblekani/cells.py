@@ -9,16 +9,22 @@ def base_for(n,o):
     r={k:(np.abs(o.astype(int)-b).max(2)>40).mean() for k,b in BASES.items()}
     return min(r,key=r.get)
 def dark(o):
-    l=lab(o); return l[...,0]<24
+    l=lab(o); return l[...,0]<17
 def bgmask(o):
     bg=np.median(np.concatenate([o[:12].reshape(-1,3),o[-12:].reshape(-1,3)]),0)
     d=np.abs(o.astype(int)-bg).max(2)<22
     lb,_=nd.label(d); e=np.setdiff1d(np.unique(np.r_[lb[0],lb[-1],lb[:,0],lb[:,-1]]),0)
     return np.isin(lb,e)
+def okoli(o,bg):
+    """pozadí a světlý lem zdroje souvisle od kraje"""
+    l=lab(cv2.GaussianBlur(o,(0,0),1)); r=lab(np.array([254,225,177],np.uint8).reshape(1,1,3))[0,0]
+    c=np.sqrt(((l-r)**2).sum(2))<15; e=nd.binary_dilation(bg,iterations=2)|c
+    c2=e&~(bg|c); q,_=nd.label(bg|nd.binary_opening(e,iterations=1)); k=np.setdiff1d(np.unique(q[bg]),0); x=np.isin(q,k)
+    return nd.binary_dilation(x,iterations=2)
 def cells(n):
     o=L(n); b=BASES[base_for(n,o)]
     dk=dark(o); bg=bgmask(o)
-    body=~dk&~bg; body=nd.binary_opening(body,iterations=1)
+    body=~dk&~bg&~okoli(o,bg); body=nd.binary_opening(body,iterations=1)
     lb,k=nd.label(body)
     d=np.abs(cv2.GaussianBlur(o,(0,0),1.5).astype(int)-cv2.GaussianBlur(b,(0,0),1.5)).max(2)
     idx=np.arange(1,k+1); area=nd.sum(body,lb,idx); fr=nd.mean(d>30,lb,idx)
