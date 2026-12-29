@@ -344,8 +344,11 @@
         const reward = entry.reward;
         const earned = reward && badges[reward.id];
         const note = entry.ended ? `<p class="text-[10.5px] font-semibold leading-snug text-slate-500 dark:text-slate-400">Sezónní věci, které už nejde získat, se do procent nepočítají.</p>` : '';
+        // Celek je menší než u dlaždice Odznaky na záložce Postup: odznaky za samotné album se do alba nepočítají (isAlbumGroup)
+        const without = entry.id === 'badges' ? '<p data-album-badges-note class="-mt-1 px-0.5 text-[11px] font-semibold leading-tight text-slate-500 dark:text-slate-400">Odznaky za samotné album se tu nepočítají.</p>' : '';
         return `<section data-album-section="${esc(entry.id)}" class="flex min-h-0 flex-1 flex-col gap-1.5 rounded-2xl bg-white/60 p-2 ring-1 ring-slate-200/70 dark:bg-slate-800/50 dark:ring-slate-700/70" role="tabpanel" aria-label="${esc(entry.title)}">
             <div class="flex items-baseline justify-between gap-2 px-0.5"><h3 class="min-w-0 wrap-anywhere text-sm font-black text-slate-800 dark:text-slate-100">${esc(entry.title)}</h3><span data-album-count class="shrink-0 text-[12px] font-black tabular-nums ${entry.complete ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-600 dark:text-slate-300'}">${entry.owned} / ${entry.total}</span></div>
+            ${without}
             <span class="px-0.5">${BAR(entry.percent, entry.complete ? 'bg-emerald-500' : 'bg-gold-500')}</span>
             ${reward ? `<p data-album-section-title class="flex items-center gap-1 px-0.5 text-[11px] font-bold leading-snug ${earned ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'}"><i data-lucide="${earned ? 'circle-check' : 'award'}" class="h-3.5 w-3.5 shrink-0"></i><span class="min-w-0 wrap-anywhere">${earned ? `Celá sekce: titul „${esc(reward.title)}“ je tvůj` : `Za celou sekci titul „${esc(reward.title)}“`}</span></p>` : ''}
             <div data-album-scroll data-scroll-list class="-m-2 mt-0 flex min-h-0 flex-col gap-1.5 overflow-y-auto overscroll-y-contain p-2 pt-0.5">

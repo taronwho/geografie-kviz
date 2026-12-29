@@ -89,6 +89,9 @@ test('sekce v pořadí a počty z katalogu: věci od začátku se nepočítají,
     assert.equal(badges.total, Core.BADGES.filter(badge => !Core.isAlbumBadge(badge.id)).length);
     assert.ok(badges.entries.every(entry => !Core.isAlbumBadge(entry.group.badges[0].id)));
     assert.equal(badges.entries.reduce((sum, entry) => sum + entry.size, 0), badges.total);
+    // Celek je jiný než u dlaždice Odznaky na záložce Postup, sekce proto říká, co se nepočítá (jen u odznaků)
+    assert.match(Album.albumHtml(album, { section: 'badges' }), /data-album-badges-note[^>]*>Odznaky za samotné album se tu nepočítají\.</);
+    assert.doesNotMatch(Album.albumHtml(album, { section: 'diplomas' }), /data-album-badges-note/);
     assert.equal(sectionOf(album, 'diplomas').total, 16);
     assert.equal(album.percent, 0);
     assert.equal(album.owned, 0);
