@@ -11,10 +11,10 @@
     // skriptem, proto se vezme až při první otázce (bez něj otázky o osobnostech a dílech nejsou a státy mají „ve státě X“)
     const chain = () => (isNode ? require('./chain.js') : root.MudrlantChain || null);
     const api = factory(isNode ? require('./quiz-core.js') : root.MudrlantCore, chain, isNode ? require('./conquest-odmena.js') : root.MudrlantConquestOdmena,
-        isNode ? require('./conquest-menu.js') : root.MudrlantConquestMenu, isNode ? require('./conquest-deska.js') : root.MudrlantConquestDeska, isNode ? require('./conquest-otazky.js') : root.MudrlantConquestOtazky);
+        isNode ? require('./conquest-menu.js') : root.MudrlantConquestMenu, isNode ? require('./conquest-deska.js') : root.MudrlantConquestDeska, isNode ? require('./conquest-otazky.js') : root.MudrlantConquestOtazky, isNode ? require('./conquest-vzhled.js') : root.MudrlantConquestVzhled);
     if (isNode) module.exports = api;
     else root.MudrlantConquest = api;
-})(typeof self !== 'undefined' ? self : this, (core, chainModule, Odmena, Menu, Deska, Otazky) => {
+})(typeof self !== 'undefined' ? self : this, (core, chainModule, Odmena, Menu, Deska, Otazky, Vzhled) => {
     'use strict';
 
     // --- Obrázky (docs/OBRAZKY.md): do dodání existující obrázky nebo kresby SVG; po dodání stačí doplnit název souboru ---
@@ -705,6 +705,8 @@
             .map(id => ({ id, d: Math.hypot(view.index.byId.get(id).a[0] - item.a[0], view.index.byId.get(id).a[1] - item.a[1]) }))
             .sort((a, b) => a.d - b.d).map(entry => entry.id);
     };
+    // Dá se na území právě teď zaútočit? (mám tah, soused, není moje a není chráněné)
+    const canAttack = (view, id) => Boolean(view && view.running && view.me && view.budget && view.budget.left > 0 && view.targets.has(id) && !(shieldLeft(view, id) > 0));
     // Co jde s územím udělat: { attack, fortify, reason }
     const actionsFor = (view, id) => {
         const info = view.owners.get(id) || { owner: null, level: 0, home: false };
@@ -2581,8 +2583,13 @@
         }
         parts.push(`<g class="cq-borders" pointer-events="none">${data.t.map(item => `<path d="${item.d}"/>`).join('')}</g>`);
         // Rám mapy (dvojitá linka jako u tištěných map)
-        if (!opts.thumb) parts.push(`<rect class="cq-neat" x="0" y="0" width="${w}" height="${h}" pointer-events="none"/><rect class="cq-neat-inner" x="6" y="6" width="${w - 12}" height="${h - 12}" pointer-events="none"/>`);
+        if (!opts.thumb) parts.push(`<path class="cq-mat" d="M${-4 * w} ${-4 * h}H${5 * w}V${5 * h}H${-4 * w}ZM0 0V${h}H${w}V0Z" pointer-events="none"/><rect class="cq-neat" x="0" y="0" width="${w}" height="${h}" pointer-events="none"/>`);
         parts.push(`<g class="cq-inks" pointer-events="none">${inks.join('')}</g>`);
+        if (view && view.me && !opts.thumb) {
+            const empire = Vzhled.empireSvg(data.t.filter(item => view.ownerOf(item.id) === view.me.id), { w, h, prefix });
+            defs.push(empire.defs);
+            parts.push(empire.svg, Vzhled.targetsSvg(data.t.filter(item => canAttack(view, item.id))));
+        }
         // Námořní spoje: tečkovaný oblouk mezi body popisků
         if (!opts.thumb) {
             const routes = data.sea.map(([a, b]) => {
@@ -2614,7 +2621,7 @@
     };
     // Značky na území: opevnění nebo domovský hrad, poklad, vlaječka majitele (velikost 24 jednotek mapy; aplikace je při přiblížení zmenšuje)
     const MARK = 22;
-    const ICON_SCALE = { castle: 1.3, castle1: 1.34, castle2: 1.38, castle3: 1.44, fortress: 1.25, wall: 1.18, palisade: 1.16, treasure: 0.7,
+    const ICON_SCALE = { castle: 1.62, castle1: 1.66, castle2: 1.7, castle3: 1.78, fortress: 1.25, wall: 1.18, palisade: 1.16, treasure: 0.7,
         // Stavby a ozdoby (blok 41): věž a důl jako opevnění, zřícenina nízká a široká, tábor u pečeti bitvy menší (ozdoba), pomník jako hrad
         tower: 1.22, mine: 1.2, ruins: 1.14, camp: 0.82, monument: 1.05 };
     // Sady hradů: stejná velikost jako základní stavby téhož stupně (obrázky mají stejný rámeček 192 × 192 a stojí na stejné čáře);
@@ -2632,26 +2639,35 @@
         const ruin = view.ruins && view.ruins.has(item.id) && !territoryIcon(info) ? setIcon('ruins', view.ruins.get(item.id)) : '';
         const icon = territoryIcon(info, owner ? owner.castle : null) || ruin;
         // Hrad a opevnění větší, poklad menší (je to jen bonus, ne stavba); spodní okraj ikon zůstává na stejné čáře
+        const lone = icon && !info.home;
         const iconAt = (k, left) => `translate(${(left * k * MARK).toFixed(2)} ${(-(k - 0.05) * MARK).toFixed(2)}) scale(${(k * MARK / 24).toFixed(3)})`;
-        if (icon) inner += `<g class="cq-icon" data-icon="${icon}" transform="${iconAt(ICON_SCALE[icon] || 1, -0.05)}">${iconMarkup(icon, owner && icon !== ruin ? owner.flag_color : null, null, view.tiles)}${icon === 'castle' && info.level ? levelPips(info.level) : ''}</g>`;
+        if (icon) inner += `<g class="cq-icon" data-icon="${icon}" transform="${iconAt(ICON_SCALE[icon] || 1, -0.5)}">${iconMarkup(icon, owner && icon !== ruin ? owner.flag_color : null, null, view.tiles)}${icon === 'castle' && info.level ? levelPips(info.level) : ''}</g>`;
         // Tábor obléhatelů (blok 41): vpravo od stavby na stejné zemi, praporky v barvě útočníka (kdo bitvu začal)
         if (siege) {
             const attacker = view.byId.get(siege.started_by) || siege.participants.find(player => !player.defender) || null;
             const k = ICON_SCALE[icon] || 1;
-            inner += `<g class="cq-icon cq-camp" data-icon="camp" transform="translate(${((icon ? 0.9 * k : 0.35) * MARK).toFixed(2)} ${(-(ICON_SCALE.camp - 0.05) * MARK).toFixed(2)}) scale(${(ICON_SCALE.camp * MARK / 24).toFixed(3)})">${iconMarkup('camp', attacker ? attacker.flag_color : null, null, view.tiles)}</g>`;
+            inner += `<g class="cq-icon cq-camp" data-icon="camp" transform="translate(${((icon ? 0.42 * k : 0.35) * MARK).toFixed(2)} ${(-(ICON_SCALE.camp - 0.05) * MARK).toFixed(2)}) scale(${(ICON_SCALE.camp * MARK / 24).toFixed(3)})">${iconMarkup('camp', attacker ? attacker.flag_color : null, null, view.tiles)}</g>`;
         }
         // Pomník vítěze (blok 41): na domovském území vítěze po konci hry, vpravo od hradu na stejné zemi (bitvy už neběží)
         if (view.monument && view.monument.t === item.id) {
-            inner += `<g class="cq-icon cq-monument" data-icon="monument" transform="translate(${((icon ? 0.86 * (ICON_SCALE[icon] || 1) : 0.35) * MARK).toFixed(2)} ${(-(ICON_SCALE.monument - 0.05) * MARK).toFixed(2)}) scale(${(ICON_SCALE.monument * MARK / 24).toFixed(3)})">${iconMarkup('monument', view.monument.owner.flag_color, null, view.tiles)}</g>`;
+            inner += `<g class="cq-icon cq-monument" data-icon="monument" transform="translate(${((icon ? 0.4 * (ICON_SCALE[icon] || 1) : 0.35) * MARK).toFixed(2)} ${(-(ICON_SCALE.monument - 0.05) * MARK).toFixed(2)}) scale(${(ICON_SCALE.monument * MARK / 24).toFixed(3)})">${iconMarkup('monument', view.monument.owner.flag_color, null, view.tiles)}</g>`;
         }
         if (info.treasure && !owner) inner += `<g class="cq-icon cq-treasure" data-icon="treasure" transform="${iconAt(ICON_SCALE.treasure, -0.5)}">${iconMarkup('treasure')}</g>`;
         if (view.sieges && view.sieges.has(item.id)) inner += siegeBadge(view.sieges.get(item.id), view, icon);
         const shieldLeftMs = owner && info.shield && !(view.sieges && view.sieges.has(item.id)) ? shieldLeft(view, item.id) : 0;
-        if (owner) inner += `<g class="cq-pin" data-pin="${item.id}" transform="translate(${icon ? -MARK * 0.55 : -MARK * 0.1} 0)"><path d="M0 2V${-MARK * 1.25}" stroke="#3b2a1a" stroke-width="1.6" stroke-linecap="round"/><circle cx="0" cy="${-MARK * 1.25}" r="1.6" fill="#c9a227"/>`
-            + `<g transform="translate(0.8 ${-MARK * 1.22}) scale(${(MARK * 0.75 / 30).toFixed(3)})">${pennantGroup(owner.flag_color, owner.emblem)}</g></g>`;
+        // Praporec na krátké žerdi se světlým obrysem jako stavby. Hrad ho má za sebou vlevo, u ostatních staveb majitele říkají střechy
+        // a praporky v jeho barvě, takže tam druhá vlaječka není (jen v kódu kvůli animaci dobytí)
+        if (owner) {
+            const pin = `<g class="cq-pin${lone ? ' cq-pin-under' : ''}" data-pin="${item.id}" transform="translate(${info.home ? (-0.5 * (ICON_SCALE[icon] || 1) * MARK).toFixed(1) : -MARK * 0.42} 0)"><path class="cq-pole-edge" d="M0 0V${-MARK * 1.12}"/><path class="cq-pole" d="M0 0V${-MARK * 1.12}"/>`
+                + `<g transform="translate(1 ${-MARK * 1.1}) scale(${(MARK * 0.86 / 30).toFixed(3)})"><path class="cq-pennant-halo" d="${PENNANT}"/>${pennantGroup(owner.flag_color, owner.emblem)}<path class="cq-pennant-edge" d="${PENNANT}"/></g><circle class="cq-pole-top" cx="0" cy="${-MARK * 1.16}" r="2.1"/></g>`;
+            inner = info.home ? pin + inner : inner + pin;
+        }
         // Štít ochrany po Ankhu vzkříšení nad vlaječkou (vpravo od žerdi), ať ho nic nepřekryje
         if (shieldLeftMs > 0) inner += shieldBadge(item.id, Date.now() + shieldLeftMs, icon);
-        return `<g class="cq-mark" data-mark="${item.id}" transform="translate(${x} ${y})"><g class="cq-mark-scale">${inner}</g></g>`;
+        const kind = siege ? 'siege' : info.home ? 'home' : icon || (info.treasure && !owner) ? 'build' : owner ? 'flag' : '';
+        const wide = siege ? 2.2 : info.home ? (ICON_SCALE[icon] || 1) * 1.25 : icon ? ICON_SCALE[icon] || 1 : kind === 'build' ? ICON_SCALE.treasure : 0.95;
+        const tall = siege ? 2 : icon ? Math.max(1.2, (ICON_SCALE[icon] || 1) * 0.95) : kind === 'build' ? ICON_SCALE.treasure : 1.2;
+        return `<g class="cq-mark" data-mark="${item.id}" data-kind="${kind}"${owner && owner.me ? ' data-mine' : ''} data-w="${(wide * MARK).toFixed(1)}" data-h="${(tall * MARK).toFixed(1)}" transform="translate(${x} ${y})"><g class="cq-mark-scale">${inner}</g></g>`;
     };
     // Bitva na území: pečeť se zkříženými meči nad značkou (pulzující kruh) a pod ní praporky účastníků (nejvýš 4)
     const SWORDS = '<path d="M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2M14.5 6.5L18 3h3v3l-3.5 3.5M5 14l4 4M7 17l-3 3M3 19l2 2"/>';
@@ -2660,14 +2676,14 @@
             const known = view.byId.get(player.id) || player;
             return `<g transform="translate(${(i * 7 - (Math.min(siege.participants.length, 4) - 1) * 3.5 - 4).toFixed(1)} 6.5) scale(0.27)">${pennantGroup(known.flag_color, known.emblem)}</g>`;
         }).join('');
-        return `<g class="cq-siege-badge" data-siege="${siege.territory}" transform="translate(${icon ? (MARK * 0.62).toFixed(1) : (MARK * 0.3).toFixed(1)} ${(-MARK * 1.55).toFixed(1)})">`
+        return `<g class="cq-siege-badge" data-siege="${siege.territory}" transform="translate(${icon ? (MARK * 0.1).toFixed(1) : (MARK * 0.3).toFixed(1)} ${(-MARK * 1.55).toFixed(1)})">`
             + `<circle class="cq-siege-pulse" r="9.5"/><circle class="cq-siege-seal" r="8.5"/>`
             + `<g class="cq-siege-swords" transform="translate(-6.6 -6.6) scale(0.55)">${SWORDS}</g>${flags}</g>`;
     };
     // Ochrana po Ankhu vzkříšení (blok 39): modrozlatý štít nad značkou (pulzuje) a pod ním zbývající sekundy; conquest-ui.js je každou sekundu
     // přepíše (data-cq-shield-at = místní čas konce v ms) a po konci ochrany mapu překreslí
     const SHIELD_PATH = 'M0 -7.2L5.8 -5V-0.6C5.8 3.2 3.3 6 0 7.6C-3.3 6 -5.8 3.2 -5.8 -0.6V-5Z';
-    const shieldBadge = (id, until, icon) => `<g class="cq-shield-badge" data-shield="${id}" transform="translate(${icon ? (MARK * 0.95).toFixed(1) : (MARK * 0.85).toFixed(1)} ${(-MARK * 0.95).toFixed(1)})">`
+    const shieldBadge = (id, until, icon) => `<g class="cq-shield-badge" data-shield="${id}" transform="translate(${icon ? (MARK * 0.6).toFixed(1) : (MARK * 0.85).toFixed(1)} ${(-MARK * 0.95).toFixed(1)})">`
         + `<g class="cq-shield-pop"><circle class="cq-shield-pulse" r="10"/><circle class="cq-shield-seal" r="8.5"/><path class="cq-shield-icon" d="${SHIELD_PATH}"/>`
         + `<text class="cq-shield-text" y="19" text-anchor="middle" data-cq-shield-at="${Math.round(until)}">${shieldSeconds(until - Date.now())} s</text></g></g>`;
     // Úroveň opevnění domovského hradu: kamínky pod hradem
@@ -3020,13 +3036,10 @@
         const note = Odmena.note({ max: players, minutes, left: rewardsLeft });
         const xpText = note && note.tone === 'warn' ? 'Bez odměny' : `XP za hru: ${share} %`;
         const strongest = bots.hard ? 'hard' : bots.medium ? 'medium' : bots.easy ? 'easy' : 'none';
-        const summary = `<div class="flex items-center gap-2.5 px-0.5">
-                <span class="cq-thumb-frame flex h-11 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl short:h-9 short:w-12">${data ? thumbSvg(data, {}, {}, 'h-11 w-14 short:h-9 short:w-12') : ''}</span>
-                <span class="min-w-0 flex-1">
-                    <span class="flex min-w-0 items-center gap-1.5"><span class="cq-ledger-title wrap-anywhere text-[16px] leading-tight">${esc(map.title)}</span><span class="cq-tempo-badge inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-px text-[11px] font-black"><i data-lucide="${tempo ? tempo.icon : 'settings-2'}" class="h-3 w-3"></i>${esc(tempo ? tempo.name : 'Vlastní')}</span></span>
-                    <span class="block wrap-anywhere text-[12px] font-bold text-amber-950/80 dark:text-gold-100/85" data-cq-summary>Hra ${esc(minutesLabel(minutes))} · ${esc(plural(rounds, 'kolo', 'kola', 'kol'))} po ${esc(roundLabel(period))}</span>
-                    <span class="block wrap-anywhere text-[12px] font-semibold text-amber-950/65 short:hidden dark:text-gold-100/65">${esc(movesWord(draft.actions))} za kolo · až ${players} hráčů${botTotal ? ` · ${esc(plural(botTotal, 'bot', 'boti', 'botů'))}` : ''}</span>
-                </span></div>`;
+        const summary = `<div class="cq-form-head px-1 text-center">
+                <span class="flex min-w-0 flex-wrap items-center justify-center gap-x-1.5"><span class="cq-row-title text-[17px]">${esc(map.title)}</span><span class="cq-tempo-badge inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-px text-[11px] font-black"><i data-lucide="${tempo ? tempo.icon : 'settings-2'}" class="h-3 w-3"></i>${esc(tempo ? tempo.name : 'Vlastní')}</span><span class="wrap-anywhere text-[12px] font-bold" data-cq-summary>Hra ${esc(minutesLabel(minutes))} · ${esc(plural(rounds, 'kolo', 'kola', 'kol'))} po ${esc(roundLabel(period))}</span></span></div>`;
+        const mapRow = `<div role="radiogroup" aria-label="Mapa" class="grid grid-cols-5 gap-1">${MAPS.map(item => `
+            <button type="button" role="radio" aria-checked="${item.id === map.id}" data-cq-set="map" data-value="${esc(item.id)}" class="cq-opt cq-map-pick flex min-h-[2.75rem] min-w-0 flex-col items-center gap-0.5 rounded-lg p-[3px]"><span class="cq-thumb-frame flex h-12 w-full items-center justify-center overflow-hidden rounded-md short:h-9">${maps[item.id] ? thumbSvg(maps[item.id], {}, {}, 'h-12 w-full short:h-9') : ''}</span><span class="text-[12px] font-black leading-tight">${esc(item.title)}</span></button>`).join('')}</div>`;
         // Tempo: Vlastní (řádky Kolo a Hra), nebo dlaždice předvoleb s ikonou, názvem a délkou hry; na nízkém displeji je ikona
         // v řádku s délkou (dlaždice o řádek nižší, ať se formulář vejde na 360×640 i s delším vzhledem a pozvanými)
         const tempos = custom
@@ -3044,7 +3057,7 @@
         return `<form data-cq-form class="cq-form flex flex-col gap-1.5 rounded-2xl p-2 short:gap-1 short:p-1.5" autocomplete="off">
             ${summary}
             <section class="cq-group flex flex-col gap-[5px] rounded-xl p-1.5 short:gap-1 short:p-1" aria-label="Mapa a tempo">
-                <span class="short:hidden">${formLabel('Mapa')}</span>${optionRow('Mapa', 'map', MAPS.map(item => [item.id, item.title]), map.id, 'grid-cols-5')}
+                ${mapRow}
                 ${formLabel(custom ? 'Vlastní tempo' : 'Tempo', toggle)}${tempos}
             </section>
             <section class="cq-group grid grid-cols-2 gap-x-1.5 gap-y-[5px] rounded-xl p-1.5 short:gap-y-1 short:p-1" aria-label="Hráči a boti">
@@ -3420,9 +3433,10 @@
         return flagged >= 0 ? flagged : null;
     };
     // Bitva v záhlaví otázky: pruh odpočtu (conquest-ui.js ho posouvá) a praporky účastníků; místo pro „Do bitvy vstupuje…“
-    const battleBarHtml = (battle, view) => (battle ? `<div class="mt-1 flex shrink-0 items-center gap-2"><div class="cq-timer relative h-2 min-w-0 flex-1 overflow-hidden rounded-full"><div class="cq-timer-fill absolute inset-0" data-cq-timer></div></div>
-                <span class="w-9 shrink-0 text-right text-[12.5px] font-black tabular-nums text-slate-800 dark:text-slate-100" data-cq-timer-text>${clockText(battle.deadline - battle.now)}</span></div>
-            <div class="mt-1 flex min-w-0 shrink-0 items-center gap-1.5 text-[11.5px] font-bold text-slate-600 dark:text-slate-300" data-cq-fighters>${fightersHtml(view, battle.fighters)}</div>` : '');
+    // Odpočet jako doutnák: provaz ubývá zprava doleva a na jeho konci prská jiskra
+    const battleBarHtml = (battle, view) => (battle ? `<div class="mt-1.5 flex min-w-0 shrink-0 flex-wrap items-center gap-1.5 text-[12.5px] font-black text-slate-700 dark:text-slate-200" data-cq-fighters>${fightersHtml(view, battle.fighters)}</div>
+            <div class="mt-1 flex shrink-0 items-center gap-2"><div class="cq-timer relative h-2.5 min-w-0 flex-1"><div class="cq-timer-fill absolute inset-0" data-cq-timer><i class="cq-spark" aria-hidden="true"></i></div></div>
+                <span class="w-9 shrink-0 text-right text-[13px] font-black tabular-nums text-slate-800 dark:text-slate-100" data-cq-timer-text>${clockText(battle.deadline - battle.now)}</span></div>` : '');
     const joinedSlot = (top = '-top-11') => `<div data-cq-joined class="pointer-events-none absolute inset-x-2 ${top} z-10 flex justify-center" aria-live="polite"></div>`;
     // Otázka bitvy přichází od jiného hráče: vykreslí se jen to, co má správný tvar (mapa s body v číslech, fakta s popiskem a hodnotou),
     // ať cizí nebo poškozená otázka neshodí okno
@@ -3486,7 +3500,7 @@
         const options = question.choices.map((choice, i) => {
             // Náhled z Commons jako blob (conquest-ui.js mountPhotos; když náhled nejde, původní soubor)
             const inner = question.images ? `${photoImg(String(i), (photos || {})[i], 'h-12 w-full object-contain short:h-10')}<span class="sr-only">Možnost ${i + 1}</span>` : esc(choice.label);
-            return `<button type="button" data-cq-answer="${i}" ${answered !== null || gone.has(i) ? 'disabled' : ''}${gone.has(i) ? ' data-cq-gone' : ''} class="cq-choice${choiceState(i, answered, right)}${goneState(i, gone, fresh)} flex min-h-[2.75rem] items-center justify-center rounded-xl px-2 py-1 text-center text-[14px] font-bold leading-tight text-slate-800 dark:text-slate-100">${inner}</button>`;
+            return `<button type="button" data-cq-answer="${i}" ${answered !== null || gone.has(i) ? 'disabled' : ''}${gone.has(i) ? ' data-cq-gone' : ''} class="cq-choice${question.kind === 'map' ? ' cq-choice-letter' : ''}${choiceState(i, answered, right)}${goneState(i, gone, fresh)} flex min-h-[2.75rem] items-center justify-center rounded-xl px-2 py-1 text-center text-[14px] font-bold leading-tight text-slate-800 dark:text-slate-100">${inner}</button>`;
         }).join('');
         const solved = right !== null ? question.choices[right] : null;
         const after = [
@@ -3497,9 +3511,9 @@
         // Po odpovědi se list jen překreslí (bez nového vyjetí)
         return `<div class="cq-sheet${answered === null ? ' cq-sheet-in' : ''} relative rounded-t-2xl p-2.5 pb-3" role="dialog" aria-label="Otázka">
             ${battle ? joinedSlot() : ''}
-            <div class="flex items-center gap-2"><span class="min-w-0 flex-1 wrap-anywhere text-[11.5px] font-black uppercase tracking-wider text-amber-900 dark:text-amber-200">${esc(title)}</span>${fiftyButtonHtml(fifty)}${stars}${question.images ? SOURCE_SLOT : ''}</div>
+            <div class="flex items-center gap-2"><span class="flex min-w-0 flex-1"><span class="cq-ribbon cq-ribbon-${kind === 'attack' ? 'utok' : 'stavba'} min-w-0 wrap-anywhere">${esc(title)}</span></span>${fiftyButtonHtml(fifty)}${stars}${question.images ? SOURCE_SLOT : ''}</div>
             ${battleBarHtml(battle, view)}
-            <p class="mt-1 text-[15px] font-black leading-snug text-slate-900 dark:text-white">${esc(question.prompt)}</p>
+            <p class="mt-1 cq-prompt text-[16px] font-black leading-snug text-slate-900 dark:text-white">${esc(question.prompt)}</p>
             ${visual ? `<div class="mt-1.5">${visual}</div>` : ''}
             <div class="mt-2 ${grid}">${options}</div>
             ${after ? `<div class="mt-1.5">${after}</div>` : ''}
@@ -3508,7 +3522,7 @@
     };
     // Účastníci bitvy v otázce: praporky a jména (já = „ty“)
     const fightersHtml = (view, fighters = []) => `<i data-lucide="swords" class="h-3.5 w-3.5 shrink-0 text-rose-700 dark:text-rose-300"></i><span class="sr-only">V bitvě: </span>`
-        + fighters.map(player => `<span class="flex min-w-0 items-center gap-1" data-cq-fighter="${esc(player.id)}">${view ? fighterFlag(view, player, 'h-3 w-4') : ''}<span class="wrap-anywhere">${esc(view ? fighterName(view, player) : player.display_name || 'Hráč')}</span>${halfBadge(player)}</span>`).join('<span aria-hidden="true">·</span>');
+        + fighters.map(player => `<span class="flex min-w-0 items-center gap-1" data-cq-fighter="${esc(player.id)}">${view ? fighterFlag(view, player, 'h-[1.15rem] w-6') : ''}<span class="wrap-anywhere">${esc(view ? fighterName(view, player) : player.display_name || 'Hráč')}</span>${halfBadge(player)}</span>`).join('<span aria-hidden="true">·</span>');
     // Vyskakovací zpráva během otázky: kdo se k bitvě právě přidal
     const joinedHtml = (view, player) => `<div class="cq-joined cq-joined-in flex max-w-full items-center gap-1.5 rounded-xl px-3 py-1.5 text-[13.5px]" role="status"><i data-lucide="swords" class="h-4 w-4 shrink-0"></i>${fighterFlag(view, player, 'h-4 w-5')}<span class="min-w-0 wrap-anywhere">Do bitvy vstupuje ${esc(fighterName(view, player))}!</span></div>`;
     // Čekání po odpovědi: moje odpověď (správně a čas, nebo špatně), ostatní (odpovězeno, nebo kolik jim zbývá) a co teď rozhodne
@@ -3690,8 +3704,8 @@
             const first = player.place === 1;
             const flag = `<span class="relative flex h-16 w-16 items-end justify-center">${first ? (ART.laurel ? `<img src="${artUrl(ART.laurel)}" alt="" class="cq-laurel-art">` : LAUREL) : ''}<svg viewBox="0 0 40 52" class="relative h-14 w-11" aria-hidden="true" focusable="false"><path d="M4 2V50" stroke="#4a2f16" stroke-width="2.4" stroke-linecap="round"/><circle cx="4" cy="2.5" r="2.4" fill="#d69725" stroke="#7a461b" stroke-width="0.8"/><g class="cq-wave" transform="translate(5 4) scale(1.05)">${pennantGroup(player.flag_color, player.emblem)}</g></svg></span>`;
             return `<div class="cq-podium-step flex min-w-0 flex-1 flex-col items-center" data-place="${player.place}">${flag}
-                <span class="cq-ledger-title max-w-full wrap-anywhere text-[13px]">${esc(player.me ? 'Ty' : player.display_name || 'Hráč')}</span>
-                <span class="text-[11px] font-black text-amber-900/80 dark:text-gold-200/80">${esc(pointsWord(player.score))}</span>
+                <span class="cq-stage-name max-w-full wrap-anywhere text-[13.5px]">${esc(player.me ? 'Ty' : player.display_name || 'Hráč')}</span>
+                <span class="cq-stage-points text-[11.5px] font-black">${esc(pointsWord(player.score))}</span>
                 <span class="cq-pedestal cq-pedestal-${player.place <= 3 ? player.place : 'x'} mt-0.5 flex w-full ${height} items-start justify-center rounded-t-lg pt-1">${player.place <= 3 ? ROMAN[player.place - 1] : player.place}</span></div>`;
         }).join('');
         // Odměna, nebo proč ji hra nedala
@@ -3701,7 +3715,7 @@
             <div class="cq-podium flex items-end gap-1.5 px-1 pt-1">${podium}</div>
             ${prize}
             <section class="cq-ledger rounded-2xl px-2 pb-1.5 pt-1" aria-label="Konečné pořadí">${deska.playersStripHtml(view)}</section>
-            <p class="px-1 short:hidden text-[11.5px] font-semibold leading-snug text-slate-500 dark:text-slate-400">Body: 1 za každé území (s dolem 2) a ${REGION_POINTS} za celý region. Při shodě vyhrává, kdo svých bodů dosáhl dřív, pak víc vyhraných bitev.</p>
+            <p class="cq-stage-note px-1 short:hidden text-[11.5px] font-semibold leading-snug">Body: 1 za každé území (s dolem 2) a ${REGION_POINTS} za celý region. Při shodě vyhrává, kdo svých bodů dosáhl dřív, pak víc vyhraných bitev.</p>
             <button type="button" data-cq="replay" class="${GOLD_BUTTON} w-full py-2.5 text-[15px]"><i data-lucide="repeat" class="h-5 w-5"></i> Přehrát celé tažení</button></div>`;
     };
 
@@ -3759,10 +3773,10 @@
     };
 
     // Rozcestník, detail hry před začátkem a okno Pomůcky (conquest-menu.js), obrazovka hry s pořadím a kronikou (conquest-deska.js)
-    const menu = Menu.create({ esc, art, chip, CARD, LABEL, BRAND_BUTTON, GOLD_BUTTON, LIGHT_BUTTON, DANGER_BUTTON, ART, Odmena, ITEMS, PRESET_NAMES, thumbSvg, pennantSvg, botFaceHtml, botBadgeHtml, avatarFn, itemSealHtml, itemIdsFor, stockText, stockLabel,
+    const menu = Menu.create({ esc, art, chip, CARD: 'cq-tile rounded-2xl', LABEL, BRAND_BUTTON, GOLD_BUTTON, LIGHT_BUTTON, DANGER_BUTTON, ART, Odmena, ITEMS, PRESET_NAMES, thumbSvg, pennantSvg, botFaceHtml, botBadgeHtml, avatarFn, itemSealHtml, itemIdsFor, stockText, stockLabel,
         mapTitle, timeLeft, parseTime, minutesLabel, gameMinutes, actionsLabel, pointsWord, movesLeft, gameOut, botXpShare, devBarHtml, inviteFacts, nameLine });
     const deska = Deska.create({ esc, mapSvg, mapTitle, roundsInfo, roundsText, periodLine, timeLeft, parseTime, servedNow, siegeChipsHtml, devBarHtml, budgetTitle, budgetInnerHtml, botFaceHtml, botBadgeHtml, pennantSvg,
-        pointsWord, territoriesWord, regionsWord, feedItems, agoLabel, outOfGame });
+        pointsWord, territoriesWord, regionsWord, feedItems, agoLabel, outOfGame, cornersHtml: Vzhled.cornersHtml });
 
     return {
         ART, MAPS, MAP_BY_ID, DURATIONS, PERIODS, PERIOD_MINUTES, LENGTHS, TEMPOS, tempoOf, defaultMinutes, minutesLabel, gameMinutes, roundLabel, MIN_PLAYERS, MAX_PLAYERS, MAX_ACTIONS, MAX_GAMES, MAX_OWN_LOBBIES, REGION_POINTS, LEVELS, REWARD_XP, BOT_LEVELS, BOT_BY_ID, BOT_ART, botXpShare, botBadgeHtml, botCounts, botLevelsOf, botsSummary, botsDialogHtml,

@@ -34,9 +34,9 @@
     // ctx: funkce a obrázky z conquest.js
     const create = (ctx) => {
         const { esc, mapSvg, mapTitle, roundsInfo, roundsText, periodLine, timeLeft, parseTime, servedNow, siegeChipsHtml, devBarHtml, budgetTitle, budgetInnerHtml, botFaceHtml, botBadgeHtml, pennantSvg,
-            pointsWord, territoriesWord, regionsWord, feedItems, agoLabel, outOfGame } = ctx;
+            pointsWord, territoriesWord, regionsWord, feedItems, agoLabel, outOfGame, cornersHtml } = ctx;
 
-        const ROUND_BUTTON = 'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl btn-3d-light bg-white text-slate-700 dark:bg-slate-800 dark:text-slate-200';
+        const ROUND_BUTTON = 'cq-plate flex h-11 w-11 shrink-0 items-center justify-center rounded-xl';
         const clockLine = (view, now) => {
             const end = parseTime(view.state.ends_at);
             return view.finished ? 'Hra skončila' : end ? `zbývá ${timeLeft(end - servedNow(view, now))}` : '';
@@ -52,7 +52,7 @@
         const gameScreenHtml = (view, { now = Date.now(), dev = false } = {}) => {
             const game = view.state;
             const budget = view.budget;
-            return `<div id="conquest-game" data-game="${esc(game.id)}" class="cq-screen relative flex h-full min-h-0 flex-col gap-1.5 overflow-hidden p-2">
+            return `<div id="conquest-game" data-game="${esc(game.id)}" class="cq-table cq-screen relative flex h-full min-h-0 flex-col gap-1.5 overflow-hidden p-2">
             <div class="flex shrink-0 items-center gap-1.5">
                 <button type="button" data-cq="hub" class="${ROUND_BUTTON}" aria-label="Zpět na Moje hry"><i data-lucide="chevron-left" class="h-5 w-5"></i></button>
                 <div class="flex min-w-0 flex-1 justify-center">
@@ -61,13 +61,13 @@
                         ${view.finished ? '<span class="cq-rounds">hra skončila</span>' : roundsHtml(game)}
                     </div>
                 </div>
-                ${budget ? `<button type="button" data-cq="items" data-cq-budget class="relative flex h-11 min-w-[3.25rem] shrink-0 flex-wrap content-center items-center justify-center gap-x-1 rounded-xl btn-3d-light bg-white px-1.5 text-[15px] font-black leading-none text-slate-800 dark:bg-slate-800 dark:text-slate-100" title="${esc(budgetTitle(budget))}">${budgetInnerHtml(budget)}</button>` : ''}
+                ${budget ? `<button type="button" data-cq="items" data-cq-budget class="cq-plate relative flex h-11 min-w-[3.25rem] shrink-0 flex-wrap content-center items-center justify-center gap-x-1 rounded-xl px-1.5 text-[15px] font-black leading-none" title="${esc(budgetTitle(budget))}">${budgetInnerHtml(budget)}</button>` : ''}
                 <button type="button" data-cq="feed" class="${ROUND_BUTTON}" aria-label="Kronika tažení"><i data-lucide="scroll-text" class="h-5 w-5"></i></button>
             </div>
-            <div data-cq-wrap class="cq-map-wrap relative min-h-0 w-full shrink overflow-hidden rounded-2xl">
-                <div data-cq-map class="cq-paper cq-map absolute inset-0 touch-none select-none">${mapSvg(view.data, view)}</div>
-                <div class="cq-vignette pointer-events-none absolute inset-0 rounded-2xl"></div>
-                <button type="button" data-cq="zoom-reset" class="absolute right-1.5 top-1.5 hidden h-11 w-11 items-center justify-center rounded-xl bg-white/90 text-slate-700 shadow ring-1 ring-black/10 dark:bg-slate-800/90 dark:text-slate-200" aria-label="Celá mapa"><i data-lucide="expand" class="h-4 w-4"></i></button>
+            <div data-cq-wrap class="cq-map-wrap relative min-h-0 w-full shrink rounded-xl">
+                <div data-cq-map class="cq-paper cq-map absolute inset-0 touch-none select-none overflow-hidden rounded-xl">${mapSvg(view.data, view)}</div>
+                <div class="cq-vignette pointer-events-none absolute inset-0 rounded-xl"></div>${cornersHtml()}
+                <button type="button" data-cq="zoom-reset" class="absolute right-1.5 top-1.5 cq-plate hidden h-11 w-11 items-center justify-center rounded-xl" aria-label="Celá mapa"><i data-lucide="expand" class="h-4 w-4"></i></button>
                 <div data-cq-banner class="pointer-events-none absolute inset-x-0 top-2 flex justify-center px-2"></div>
                 <div data-cq-revive class="pointer-events-none absolute inset-x-0 top-1.5 z-10 flex justify-center px-1.5"></div>
                 <div data-cq-chips class="pointer-events-none absolute bottom-1.5 left-1.5 right-1.5 flex flex-col items-start gap-1">${view.sieges.size ? siegeChipsHtml(view, { offset: view.offset || 0, now }) : ''}</div>
@@ -96,9 +96,9 @@
             const state = nowState(view);
             if (!state) return '';
             const button = state.id === 'konec' ? ['results', 'trophy', 'Výsledky'] : view.state.items ? ['items', 'package', 'Pomůcky'] : null;
-            return `<div data-cq-now-state="${state.id}" class="cq-now cq-now-${state.id} flex min-h-[2.75rem] items-center gap-2 rounded-2xl pl-2.5 pr-1"><i data-lucide="${state.icon}" class="h-5 w-5 shrink-0"></i>
+            return `<div data-cq-now-state="${state.id}" class="cq-now cq-now-${state.id} flex min-h-[2.75rem] items-center gap-2 rounded-2xl pl-1.5 pr-1"><span class="cq-now-seal flex h-9 w-9 shrink-0 items-center justify-center rounded-full"><i data-lucide="${state.icon}" class="h-5 w-5"></i></span>
                 <p class="min-w-0 flex-1 text-[13px] font-bold leading-[1.2]">${esc(state.text)}</p>
-                ${button ? `<button type="button" data-cq="${button[0]}" class="cq-now-button flex min-h-[2.75rem] shrink-0 items-center gap-1 px-2 text-[13px] font-black"><i data-lucide="${button[1]}" class="h-4 w-4"></i>${button[2]}</button>` : ''}</div>`;
+                ${button ? `<button type="button" data-cq="${button[0]}" class="cq-now-button flex min-h-[2.75rem] shrink-0 items-center gap-1 px-2.5 text-[13px] font-black"><i data-lucide="${button[1]}" class="h-4 w-4"></i>${button[2]}</button>` : ''}</div>`;
         };
 
         // Tahy hráče v tomto kole (schéma 27: state.budgets) jako „⚔ 3/5“; kdo je dohrál, má je zašedlé
