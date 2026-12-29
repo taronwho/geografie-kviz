@@ -207,7 +207,7 @@ test('sdílený domov: raptor a pterodaktyl na pravěké mýtině, jeden tvor na
 test('oblíbená péče hosta: každý host má vlastní větu a název podle svého chování, klíč a odměna jsou stejné', () => {
     const icons = require('node:fs').readFileSync(require.resolve('../icons.js'), 'utf8');
     const young = (sp, w) => ({ sp, w, eg: { s: 'ovalne-hladke', c: 'kremova' }, hatched: D, grown: [], gn: 0, boost: [], done: {} });
-    const names = {};
+    const names = {}; const crown = {};
     for (const id of Nest.DOMOV_IDS) {
         const { care, hosts } = Nest.DOMOVY[id];
         for (const sp of hosts) {
@@ -219,7 +219,7 @@ test('oblíbená péče hosta: každý host má vlastní větu a název podle sv
             assert.ok(shown.label.length <= 25 && !/[.!?]$/.test(shown.label), `${sp}: krátký název ${shown.label}`);
             assert.ok(icons.includes(`"${shown.icon}":`), `${sp}: ikona ${shown.icon}`);
             assert.equal('guest' in shown, false);
-            names[sp] = shown.label;
+            (id === Nest.CROWN ? crown : names)[sp] = shown.label;
         }
     }
     // Názvy, které by k ptákovi neseděly (hlášení 23. 12. 2026): ledňáček neplave mezi lekníny, papuchalk neplachtí, strakapoud ani brhlík
@@ -233,6 +233,8 @@ test('oblíbená péče hosta: každý host má vlastní větu a název podle sv
         pelikan: 'Nabrat ryby do vaku', plamenak: 'Zabrouzdat si v mělčině', papuchalk: 'Vyhrabat si noru', alkoun: 'Ponořit se do vln',
         strakapoud: 'Oťukat kůru', brhlik: 'Prohlédnout dutinu', emu: 'Proběhnout se hájem'
     });
+    // Hnízdo ve větvích (oddíl 171): zážitek je pro všechny stejný, liší se jen věta
+    assert.deepEqual([...new Set(Object.values(crown))], ['Houpat se ve větru']);
     // Domácí tvor má dál název domova
     assert.equal(Nest.careOf(young('tesarik', 'kmen')).label, 'Zavrtat se do trouchu');
 });
