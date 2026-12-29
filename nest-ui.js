@@ -1474,7 +1474,7 @@
             go: (to) => { view = isHome(to) ? to : 'nest'; lastHome = view; render(); }
         });
         // Péče: okna událostí, péče a potřeby navíc, reakce, pohlazení, lék a věc přetažením na tvora (nest-pece-ui.js)
-        const zazitek = ZazitekUi.create({ Nest, calm, cut, deps, img, root, sceneMask, sound, sparkle: Album.sparkle, tint, today });
+        const zazitek = ZazitekUi.create({ Nest, calm, cut, deps, front: (place, tod) => (Nest.domovArtReady(place) ? { src: DomovyUi.frontSrc(place, tod), box: DomovyUi.frontBox(place) } : null), img, root, sceneMask, sound, sparkle: Album.sparkle, tint, today, ztis: hlasy.hush });
         const pece = PeceUi.create({
             adultWord, ART, BTN, BTN_SOFT, calm, cap, CARE_FX, deps, dialog, domovNews: (...args) => domovy.news(...args), nalezNews: (...args) => nalezy.announce(...args), praniDne: { done: (...args) => praniDne.done(...args), whenClear: (fn) => praniDne.whenClear(fn) }, duelNews: (...args) => duelOdmeny.news(...args), esc, EXTRA_FX, feather, fem, here, hereId, img, kindWord,
             load, hlasy, lookHere, neporadek, Nest, now, openSit, plural, root, save, Skills, sound, TalentUi, thumb, toast, today, useBoost, zazitek, say: bublina.say, vychova: { afterCare: (...args) => vychova.afterCare(...args), news: (id) => vychova.news(id), seen: (id) => vychova.seen(id), short: (id) => vychova.short(id) },

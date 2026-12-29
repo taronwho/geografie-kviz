@@ -298,9 +298,10 @@ test('vlastní barva obleku: od úrovně 20, barva v nastavení i v textu sovy, 
     assert.ok(lum(light) > lum(dark), 'světlost posune jas');
     assert.ok(RobeColor.areaFor('icons/topics/sova-titul-11.webp') && !RobeColor.areaFor('icons/logo.webp'));
     assert.match(RobeColor.swatch('120.0'), /^#[0-9a-f]{6}$/);
-    // Výběr v Nastavení: zamčený řádek „Od 20. úrovně“, posuvníky jen odemčené (look-robes.js je jen pro prohlížeč)
+    // Výběr v Nastavení: posuvníky jen u zvolené vlastní barvy, zamčená dlaždice s úrovní (look-robes.js je jen pro prohlížeč)
     const robesJs = read('look-robes.js');
-    assert.match(robesJs, /Od 20\. úrovně/);
+    assert.match(robesJs, /chosen === CUSTOM \? sliders\(color\)/);
+    assert.match(robesJs, /lockedCard\(locked\)/);
     assert.match(robesJs, /data-robe-hue/);
     assert.match(robesJs, /data-robe-light/);
     const styles = read('styles.css');

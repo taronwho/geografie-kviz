@@ -97,7 +97,7 @@ test('vlajka státu na vlaječce sovy', { skip: !chromium && 'Playwright není n
         await pickAcc(tab, 'hand:vlajka');
         await tab.waitForSelector('[data-owl-flag]');
         assert.equal(await tab.inputValue('[data-owl-flag]'), '', 'výchozí je modré plátno');
-        assert.equal(await tab.locator('[data-owl-flag] option').first().textContent(), 'Modré plátno (výchozí)');
+        assert.equal(await tab.locator('[data-owl-flag] option').first().textContent(), 'Bez vlajky státu');
         const options = await tab.$$eval('[data-owl-flag] option', nodes => nodes.map(node => node.textContent));
         assert.ok(options.length > 190, 'státy světa');
         assert.deepEqual(options.slice(1), [...options.slice(1)].sort(new Intl.Collator('cs').compare), 'abecedně');

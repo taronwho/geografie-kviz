@@ -1846,5 +1846,41 @@
    "vazka"
   ],
   "poznamka": "Není to nahrávka vážky. Zvuk je složený z upravených nahrávek křídel sarančete a letící pestřenky."
+ },
+ {
+  "id": "zazitek-vitr",
+  "soubor": "zazitek-vitr.mp3",
+  "jmeno": "Vítr ve větvích",
+  "databaze": "ElevenLabs (vytvořený zvuk)",
+  "cislo": "U3wj3utuprrqDZNUolO5",
+  "licence": "placený plán ElevenLabs",
+  "zmeny": "odfiltrované hluboké dunění, ořez, srovnaná hlasitost, jemný konec"
+ },
+ {
+  "id": "zazitek-dest",
+  "soubor": "zazitek-dest.mp3",
+  "jmeno": "Teplý déšť v pralese",
+  "databaze": "ElevenLabs (vytvořený zvuk)",
+  "cislo": "kpsQr9cGzfDslMoe9q42",
+  "licence": "placený plán ElevenLabs",
+  "zmeny": "odfiltrované hluboké dunění, ořez, srovnaná hlasitost, jemný konec"
+ },
+ {
+  "id": "zazitek-louka",
+  "soubor": "zazitek-louka.mp3",
+  "jmeno": "Čmelák na louce",
+  "databaze": "ElevenLabs (vytvořený zvuk)",
+  "cislo": "L7M21a8bv7WWXwNtZC3O",
+  "licence": "placený plán ElevenLabs",
+  "zmeny": "odfiltrované hluboké dunění, ořez, srovnaná hlasitost, jemný konec"
+ },
+ {
+  "id": "zazitek-slunce",
+  "soubor": "zazitek-slunce.mp3",
+  "jmeno": "Cvrčci u zídky",
+  "databaze": "ElevenLabs (vytvořený zvuk)",
+  "cislo": "qZ23CBbVqrhC6APkWlds",
+  "licence": "placený plán ElevenLabs",
+  "zmeny": "ponechané jen vysoké tóny cvrčků, potlačený šum, ořez, srovnaná hlasitost, jemný konec"
  }
 ]
