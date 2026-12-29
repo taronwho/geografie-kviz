@@ -55,14 +55,14 @@ Přání uživatele 29. 12. 2026: skutečné zvuky místo tónů i mimo duel a H
 | 37 | `boss-smich` (2×) | chyba a prohraný souboj | ElevenLabs |
 | 38 | `boss-porazen` (2×) | hned po posledním zásahu | ElevenLabs |
 | 39 | `boss-vyhra` (2×) | obrazovka výsledku | ElevenLabs |
-| 40 | `dobyvani-utok` | zatím nezapojeno: někdo zaútočí na sousední území | ElevenLabs |
-| 41 | `dobyvani-dobyto` | zatím nezapojeno: útočník území získá | ElevenLabs |
-| 42 | `dobyvani-ubraneno` | zatím nezapojeno: území se ubrání | ElevenLabs |
-| 43 | `dobyvani-zasah-hradu` | zatím nezapojeno: útok hrad pobourá, ale nezboří | Freesound 385938 |
-| 44 | `dobyvani-pad-hradu` | zatím nezapojeno: hrad se celý zřítí | Freesound 567249 |
-| 45 | `dobyvani-muj-tah` | zatím nezapojeno: hráč je na tahu | ElevenLabs |
-| 46 | `dobyvani-zacatek` | zatím nezapojeno: bitva o mapu začíná | ElevenLabs |
-| 47 | `dobyvani-konec` | zatím nezapojeno: hra skončila a vyhlašuje se pořadí | ElevenLabs |
+| 40 | `dobyvani-utok` | někdo zaútočí na moje nebo sousední území (víc bitev naráz zazní jednou) | ElevenLabs |
+| 41 | `dobyvani-dobyto` | útočník území získá (dobývám já, nebo někdo dobude moje) | ElevenLabs |
+| 42 | `dobyvani-ubraneno` | území se ubrání (moje, nebo to, na které útočím) | ElevenLabs |
+| 43 | `dobyvani-zasah-hradu` | útok pobourá hrad nebo opevnění, ale nezboří | Freesound 385938 |
+| 44 | `dobyvani-pad-hradu` | domovský hrad padne | Freesound 567249 |
+| 45 | `dobyvani-muj-tah` | začíná nové kolo a hráč má tahy, jednou za kolo | ElevenLabs |
+| 46 | `dobyvani-zacatek` | první otevření hry v prvním kole, místo `dobyvani-muj-tah` | ElevenLabs |
+| 47 | `dobyvani-konec` | hra skončila a vyhlašuje se pořadí, jednou za hru | ElevenLabs |
 | 48 | `sazky-zlata-otazka` | štítek Zlaté otázky přijede | ElevenLabs |
 | 49 | `sazky-vklad` (2×) | sázka nabídnutá nebo přijatá | Freesound 575583, Freesound 842173 |
 | 50 | `sazky-vyhra` (2×) | mince se sypou ke mně, oslava Sázka je tvoje | Freesound 118862, Freesound 184372 |
@@ -83,3 +83,5 @@ Přání uživatele 29. 12. 2026: skutečné zvuky místo tónů i mimo duel a H
 
 - `zvuky/zdroje-kviz.json`: ke každému souboru autor, stránka, licence a úpravy. Nahrávky jsou všechny CC0 1.0 (smí i do prodávané hry), ostatní zvuky vytvořil ElevenLabs (placený plán).
 - Další zvuk = řádek v bloku ve `zvuky.js`, soubor, zápis zdroje a volání. Hlídá `tests/zvuky-kviz.test.js`.
+
+Zvuky Dobývání rozhoduje `conquest-zvuky.js` (test `tests/conquest-zvuky.test.js`). Nahradily tóny u nové bitvy, dobytí regionu a pokladu a u odraženého útoku. Každý děj zazní jednou i po překreslení, obnově ze serveru a novém otevření hry.

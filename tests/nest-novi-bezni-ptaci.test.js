@@ -61,7 +61,8 @@ test('domovy: pět ptáků je hostem ve speciálním domově, jen když ho hrá�
     const give = (state, sp, now) => Nest.devGive(state, DAY, { eggs: [{ s: Nest.SUPER_SHAPES.find(id => Nest.EGG_SHAPES[id].sp === sp) || 'ovalne-hladke', sp }] }, now).state;
     const idOf = (state, sp) => Object.keys(state.c).find(k => state.c[k].sp === sp);
     for (const [sp, [home, owner]] of Object.entries(HOSTS)) {
-        assert.deepEqual(Nest.hostDomovy(sp), [home], sp);
+        // Hnízdo ve větvích (oddíl 171) se staví zvlášť, tady jde o domov získaný vylíhnutím
+        assert.deepEqual(Nest.hostDomovy(sp).filter(id => id !== Nest.CROWN), [home], sp);
         const plain = give(fresh(), sp, 20);
         assert.equal(Nest.moveToNest(plain, idOf(plain, sp), DAY, 21).place, 'nest', `${sp}: bez domova na strom`);
         const owned = give(give(fresh(), owner, 22), sp, 23);
@@ -84,7 +85,7 @@ test('domovy: pět ptáků je hostem ve speciálním domově, jen když ho hrá�
         assert.doesNotMatch(care.label, /zavrtat|prolézt|hradeb/i, sp);
         assert.equal(Nest.moveHome(young, id, 'nest', 29).state.c[id].w, 'nest');
     }
-    for (const sp of NEW.filter(sp => !HOSTS[sp])) assert.deepEqual(Nest.hostDomovy(sp), [], sp);
+    for (const sp of NEW.filter(sp => !HOSTS[sp])) assert.deepEqual(Nest.hostDomovy(sp).filter(id => id !== Nest.CROWN), [], sp);
 });
 
 test('texty: proměna podle rodu, 4. pád, ptačí nepořádek, bez teček na konci navíc', () => {
