@@ -254,7 +254,7 @@
     // 123 = Nové předměty do Hnízda (jídlo, hračky, péče, výzdoba, Bylinka zapomnění) jdou darovat, prodat a vyměnit.
     // 124 = Triceratops, stegosaurus, brachiosaurus, archaeopteryx a krevetka (super vzácní) a kapr koi v katalogu Hnízda, domov Podvodní zahrada.
     // 125 = Převod hry ze staré adresy na mudrlant.eu (prenos_ulozit, prenos_vyzvednout, prenos_potvrdit, prenos_stav).
-    const REQUIRED_SCHEMA = 126;
+    const REQUIRED_SCHEMA = 127;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)
     const HISTORY_SIZE = 1500;
     const REQUEST_TIMEOUT = 12000;
@@ -1857,7 +1857,7 @@
                 <span class="min-w-0 flex-1 text-[13px] font-black leading-tight text-slate-800 dark:text-slate-100">${title}</span>
                 ${switchMark(on)}
             </button>`;
-        return `<div data-sound-row class="grid ${vibration ? 'grid-cols-2 divide-x divide-slate-100 dark:divide-slate-700/70' : ''}">${cell('data-sound-toggle', prefs.sound ? 'volume-2' : 'volume-x', 'Zvuky', prefs.sound)}${vibration ? cell('data-vibration-toggle', 'vibrate', 'Vibrace', prefs.vibration) : ''}</div>`;
+        return `<div data-sound-row class="grid ${vibration ? 'grid-cols-2 divide-x divide-slate-100 dark:divide-slate-700/70' : ''}">${cell('data-sound-toggle', prefs.sound ? 'volume-2' : 'volume-x', 'Zvuk', prefs.sound)}${vibration ? cell('data-vibration-toggle', 'vibrate', 'Vibrace', prefs.vibration) : ''}</div>`;
     };
     // --- Vzhled: odměny (barevná témata, barva obleku sovy, rámečky, obrázky, titul) – části dodávají look-*.js přes MudrlantLook ---
     const Look = window.MudrlantLook;
@@ -2985,7 +2985,7 @@
                 const on = !Sound.prefs().sound;
                 Sound.set({ sound: on });
                 if (on) Sound.play('correct');
-                openSettings(on ? 'Zvuky jsou zapnuté.' : 'Zvuky jsou vypnuté.', '[data-sound-toggle]');
+                openSettings(on ? 'Zvuk je zapnutý v celé aplikaci.' : 'Zvuk je vypnutý v celé aplikaci, i hudba ve hrách.', '[data-sound-toggle]');
                 return;
             }
             if (event.target.closest('[data-vibration-toggle]') && Sound) {
@@ -3420,6 +3420,7 @@
 
     const updateControlsUI = () => {
         if (zvukyHra) zvukyHra.screen(screen);
+        if (zvukVeHre) zvukVeHre.sync();
         // Procvičování okruhu nebo chyb patří k učení
         const fromLearn = mode === 'practice' && (pool.kind === 'collection' || pool.kind === 'mistakes' || pool.kind === 'review' || pool.kind === 'obor');
         const section = screen === 'learn' ? 'learn' : screen === 'mode' ? (modeGame && modeGame.kind === 'midnight' ? 'home' : 'practice') : screen === 'round' ? (mode === 'daily' || mode === 'challenge' || mode === 'quiz' || mode === 'vikend' ? 'home' : fromLearn ? 'learn' : 'practice') : 'home';
@@ -4226,6 +4227,11 @@
     const renderDnes = () => (dnesCtl ? dnesCtl.render() : '');
     // Zvuky ve hře (zvuky-hra-ui.js): kdy se co stáhne a zvuky společné víc hrám
     const zvukyHra = window.MudrlantZvukyHra && Sound ? window.MudrlantZvukyHra.create({ Sound, screen: () => screen, dnes: () => dnesCtl, today: () => getDayKey(), readJson, writeJson }) : null;
+    // Hudba a volba zvuku v Karetním duelu a v Dobývání (hudba-ui.js)
+    const zvukVeHre = window.MudrlantHudbaUi && Sound ? window.MudrlantHudbaUi.create({
+        Sound, screen: () => screen, readJson, writeJson, showDialog: (...args) => showDialog(...args), closeDialog: () => closeDialog(), renderIcons: (el) => renderIcons(el), ranks: window.MudrlantZvuky ? window.MudrlantZvuky.FILES : {},
+        playing: () => (screen === 'duel' && duelCtl() && duelCtl().isPlaying() ? 'duel' : screen === 'conquest' && ConquestUI && ConquestUI.playing() ? 'conquest' : '')
+    }) : null;
 
     // ----- Záložka Hrát: volná hra podle chuti (Mix, 16 témat, režimy) -----
     // Rozehraná otázka tréninku (Domů uprostřed otázky, obnovená relace) jde dohrát tlačítkem vedle Mixu
@@ -15981,7 +15987,7 @@
             onOpen: () => markNews(),
             controller: () => ({
                 appContent, setScreen: (name) => { screen = name; closePlaceInfo(); closeDialog(); }, getScreen: () => screen, renderHome, renderIcons, updateControlsUI, showToast,
-                reducedMotion: () => reducedMotion(), sound: { play: (name) => { if (Sound) Sound.play(name); }, answer: (correct) => { if (Sound) Sound.answer(correct); }, prepare: (group) => { if (Sound) Sound.prepare(group); } },
+                reducedMotion: () => reducedMotion(), sound: { play: (name, how) => { if (Sound) Sound.play(name, how); }, answer: (correct) => { if (Sound) Sound.answer(correct, { real: true }); }, prepare: (group) => { if (Sound) Sound.prepare(group); } },
                 read: duelSaves.read, write: duelSaves.write, uid: duelUid, holder: duelHolder,
                 nestState: () => Nest.parse(readJson(Nest.KEY)), tintNest: (el) => { if (nestCtl && el) nestCtl.tint(el); }, today: () => getDayKey(), question: duelQuestion,
                 seeHint: seeNestHint, windowOpen: () => PUSH_OFFER_BLOCKERS.some(id => document.getElementById(id)),
@@ -18228,7 +18234,7 @@
     };
     if (window.MudrlantConquest && window.MudrlantConquestUI && Social) {
         ConquestUI = window.MudrlantConquestUI.createUI({
-            Conquest: window.MudrlantConquest, Social, appContent, signedUser, renderIcons, showDialog, closeDialog, showToast, storage: accountStorage,
+            Conquest: window.MudrlantConquest, Social, appContent, signedUser, renderIcons, showDialog, closeDialog, showToast, storage: accountStorage, zvukVeHre: () => { if (zvukVeHre) zvukVeHre.sync(); },
             // Okno s pozvánkou po otevření aplikace: jen na úvodu, ne přes jiné okno, oslavu, truhlu ani tutoriál
             canPrompt: () => screen === 'home' && !pushOfferBlocked() && !document.getElementById('chest-overlay') && !document.getElementById('season-overlay'),
             invitesChanged: () => paintChallenges(),
@@ -18245,7 +18251,9 @@
             loadTopics: async () => {
                 const ids = ['zemepis', 'vlajky', 'architektura', 'historie', 'literatura', 'hudba', 'umeni', 'film', 'sport', 'fyzika', 'chemie', 'biologie', 'mytologie'];
                 const loaded = await Promise.all(ids.map(id => (TOPIC_BY_ID[id] ? loadTopic(id).catch(() => null) : null)));
-                return Object.fromEntries(ids.map((id, i) => [id, loaded[i] ? loaded[i].items : []]));
+                // Údaje pro druhy otázek navíc (conquest-otazky.js); bez nich jen ubude druhů
+                const extra = await fetchJson('data/dobyvani-otazky.json').catch(() => null);
+                return { ...Object.fromEntries(ids.map((id, i) => [id, loaded[i] ? loaded[i].items : []])), dobyvani: extra };
             },
             award: ({ xp = 0, badge = false }) => {
                 const before = loadProgress();

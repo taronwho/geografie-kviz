@@ -24,10 +24,12 @@ volby (`mudrlant.look`) ani zápis sovy v profilu se nezměnily.
 - `doplnky-barva.js` (`MudrlantAccColor`): vlastní odstín doplňku. Vezme nejbližší hotovou barvu a otočí odstín jen u bodů, které se mezi hotovými
   barvami liší. Peří, obrys, zobák, kov a sklo jsou ve všech barvách stejné, proto se nezmění. Dřívější filtr `hue-rotate` barvil celou
   vrstvu včetně peří a ruky. Výsledek zůstává v paměti (nejvýš 60 obrázků), takže překreslení okna nebliká. Bez plátna zůstane nejbližší hotová barva.
+- `look-owl.js`: pořadí vrstev je lemy (pod sovou), logo, předměty. Lem `<id>-lem.webp` dělá krémový okraj kolem celé oblečené sovy bez plátna.
+  Stín (`drop-shadow`) patří na obal sovy (`wrapClass`), na samotném logu ho maska čepice uřízla a zůstal kolem něj šedý obdélník.
 - `robe-color.js`: `ready()` vrátí už přebarvenou sovu hned, takže vlastní oblek po překreslení neproblikne vínovou. Přebarvuje i starší podoby (`logo-vek2` až `logo-vek5`).
 - Obrázky a jejich výroba jsou v [oddílu 132 obrázků](../obrazky/132-ikony-oblekani.md).
 
 ### Testy
 
-`tests/e2e-oblekani.test.js` (bez posouvání na 390 × 780 a 360 × 640 ve světlém i tmavém režimu, barva ikonky a sovy, posuvníky, zamčené věci),
+`tests/oblekani-vrstvy.test.js` (měření vrstev, barev a lemů, otisky souborů), `tests/e2e-oblekani.test.js` (bez posouvání na 390 × 780 a 360 × 640 ve světlém i tmavém režimu, barva ikonky a sovy, posuvníky, zamčené věci),
 `tests/look-owl.test.js` (barvy, šatník, nový telefon), `tests/e2e-owl.test.js`, `tests/e2e-look-robes.test.js`, `tests/e2e-motivace.test.js`.

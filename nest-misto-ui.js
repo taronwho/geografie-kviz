@@ -28,6 +28,8 @@
         const c = state.c[id];
         // Vánoční tvor má jen krmítko, speciální tvor jen svůj domov, vejce s předem daným druhem Tajemné hnízdo (oddíl 72): bez výběru
         const kind = c ? Nest.kindFor(c) : '';
+        // Vejce do volného hnízda ve větvích jde rovnou (oddíl 171)
+        if (c && !c.hatched && Nest.placeFor(state, c) === Nest.CROWN) return { list: [Nest.CROWN], swap: false };
         if (!c || kind === 'krmitko' || kind === 'tajne' || Nest.isDomov(kind)) return { list: [], swap: false };
         // Host (běžný či vzácný tvor, který se hodí do získaného domova) může i do domova; domov je v nabídce první
         // (vejce jen do hnízd na stromě a do Tajemného hnízda, domov by prozradil, kdo se vylíhne)

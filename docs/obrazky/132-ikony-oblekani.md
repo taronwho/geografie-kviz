@@ -22,21 +22,46 @@ Bez generování, z čisté části vrstvy na sově s novým obrysem a okrajem, 
 
 | Zdroj | Ve hře | Skript |
 | --- | --- | --- |
-| `branding/doplnky-ikony/<id>.jpg` (výřez z archu) | `icons/doplnky/<id>-ikona.webp` (128 × 128) | `scripts/oblekani-ikony.py` |
-| `icons/doplnky/<id>.webp` z commitu `3a5276f2` a `branding/doplnky/<id>.jpg` | vyčištěná vrstva `icons/doplnky/<id>.webp` (402 × 443) | `scripts/oblekani-vrstvy.py` |
-| vrstva i ikonka | osm barev `<id>-<barva>.webp` a `<id>-ikona-<barva>.webp` | `scripts/oblekani-barvy.py` |
+| `branding/doplnky-ikony/<id>.jpg` (výřez z archu) | ikonka `<id>-ikona.webp` (128 × 128) | `scripts/oblekani-ikony.py` |
+| ikonka | osm barev `<id>-ikona-<barva>.webp` | `scripts/oblekani-barvy.py` |
+| `branding/doplnky/<id>.jpg` nebo `.png` | vrstva na sově `<id>.webp`, osm barev `<id>-<barva>.webp` a krémový lem `<id>-lem.webp` (vše 804 × 886) | `scripts/oblekani/` |
+| `branding/sova-original.jpg` a obrázky podob | loga `icons/logo*.webp` a masky `icons/logo-maska*.webp` (387 × 480) | `scripts/owl-logo.py`, `owl-age.py`, `owl-robes.py`, `oblekani/export.py --masky` |
 
-- Pořadí je vždy ikonky, vrstvy, barvy. Starší skripty `owl-accessory-icons.py` a `owl-accessories*.py` tyhle soubory už nevyrábějí, spuštění by vrátilo dřívější vzhled.
-- `RULES` ve `scripts/oblekani-barvy.py` říká, která plocha doplňku se barví. Stejné pravidlo platí pro vrstvu i ikonku. Ve vrstvě se navíc nezmění bod, který je stejný jako sova pod ním, takže peří, oči, zobák a obrys zůstanou.
-- Barevná varianta má přesně stejnou průhlednost jako původní obrázek. Spoléhá na to dopočet vlastního odstínu v prohlížeči.
-- Vrstva `<id>-zaklad.webp` zůstala jen u vlaječky (tyčka nad vlajkou státu). U ostatních vracela původní barvu přes nově obarvený doplněk.
+### Vrstvy na sově z velkých zdrojů (29. 12. 2026)
+
+První verze vrstev z téhož dne se hráči nelíbila: na Mudrlantovi zůstávala barva, okraje byly nečisté a šála měla podlouhlé skvrny. Byly to malé výřezy (402 × 443) dodatečně čištěné. Všech 87 vrstev se proto udělalo znovu z velkých zdrojů, bez generování a bez kreditů.
+
+Postup v prázdné pracovní složce (`P` je složka `scripts/oblekani`):
+
+1. `python3 P/warp.py` zarovná zdroje na společné plátno 1608 × 1772 (do `warp/`), `python3 P/masky.py` připraví místa, kde se logu skrývá čepice a ruka (do `mask/`).
+2. `P/items.py` je ruční popis každého předmětu: `ne` (plocha, která k němu nepatří), `cely` a `jen` (obrys), `oblast`, `ubrat`, `dira` (vyjmenované průhledné otvory), `barva` (co se barví), `zare` a `jiskry`. `P/build.py` z toho složí masku: plná silueta s tmavým obrysem, otvory jen vyjmenované. Vínová látka taláru ze zdroje se z vrstvy vždy odebere, jinak by byla vidět na jiném obleku.
+3. `python3 P/export.py vse` zapíše vrstvy, barvy a lemy do `icons/doplnky` (asi 20 minut), jednotlivě `python3 P/export.py sala lupa`.
+4. `python3 P/archy.py predmety|kombinace|vek <složka>` složí kontrolní archy z hotových souborů, `python3 P/kontrola.py` změří všechny vrstvy a zapíše `P/kontrola.json`.
+
+- **Lem je samostatná vrstva pod sovou.** Dřív byl součástí předmětu a kreslil se přes peří. Teď obepíná celou sovu i s doplňky a nikde ji nepřekrývá. Kreslí ho `look-owl.js` jako obyčejný obrázek (`-z-10`), bez plátna, takže je všude: v hlavičce, v profilu i u ostatních hráčů.
+- **Barví se jen plocha předmětu.** Barevná varianta má přesně stejnou průhlednost jako původní vrstva, na to spoléhá dopočet vlastního odstínu.
+- **Loga jsou větší** (387 × 480 místo 258 × 320). Starší podoby mají lem ve stejné barvě jako mladý Mudrlant a obrys kolem očí v barvě obleku. Bílý oblek je bez bílých teček na přechodech.
+- Dýně nově schová čepici (`hidesHat`), jinak z ní po stranách koukala.
+- Vrstva `<id>-zaklad.webp` je jen u vlaječky (tyčka nad vlajkou státu).
+- Skripty `owl-accessory-icons.py` a `owl-accessories*.py` tyhle soubory už nevyrábějí, spuštění by vrátilo dřívější vzhled. `owl-accessories.py` dál dodává zarovnání.
+
+### Velikost
+
+Vrstva má průměrně 13,5 kB (nejvíc 30 kB, deštník), lem 5 kB. Stahuje se jen to, co má sova na sobě, tedy nejvýš čtyři vrstvy a čtyři lemy, asi 75 kB. Do první mezipaměti přibyl jen rozdíl velikosti log. Základní logo má 41 kB místo 23 kB, masky 2 až 4 kB.
 
 ### Kontrola
 
-- Archy ve zvětšení 2× na tmavém i světlém pozadí: všechny ikonky a vrstvy v původní barvě a v osmi barvách.
-- 26 doplňků na sově ve věku 3 a 5 a 19 kombinací čtyř doplňků v různých barvách a oblecích.
-- Průhlednost variant se od původního obrázku neliší v žádném bodě (modrá u všech doplňků).
-- Rozdíly, o kterých se ví: ikonka Geologického kladívka má plochou a špičatou stranu, na sově je špičák. Ikonka Zlatého rouna je rozložená kožešina, na sově je kolem krku. Pradávný Mudrlant (po 1825 dnech hraní) je bílý, ale ruka, která drží předmět, je u něj dál hnědá.
+- `tests/oblekani-vrstvy.test.js` hlídá meze v `scripts/oblekani/kontrola.json`: shodu se zdrojem, otvory navíc, změnu mimo barvenou plochu, podíl obarvené plochy, průhlednost variant a úplnost lemu. Otisk souborů prozradí vrstvu změněnou bez nového měření.
+- Ručně prohlédnuté archy ve zvětšení 3×: každý předmět v původní barvě a ve třech barvách na vínovém, modrém, zeleném a bílém obleku, světlé i tmavé pozadí, pět podob Mudrlanta a 28 kombinací čtyř doplňků.
+
+### Co je dané zdrojem
+
+- Helma a medaile: řetízek monoklu je nakreslený ve zdroji přes předmět.
+- Deštník: sova ve zdroji je menší, předmět je proto přizpůsobený.
+- Čelovka nemá kužel světla a Vrtulka čárky pohybu, ve zdroji splývají s pozadím.
+- Brýle s průhledným sklem mají ve skle oko mladé sovy, i když je Mudrlant starší.
+- Pradávný Mudrlant (po 1825 dnech hraní) je bílý, ale ruka, která drží předmět, je u něj dál hnědá.
+- Ikonka Geologického kladívka má plochou a špičatou stranu, na sově je špičák. Ikonka Zlatého rouna je rozložená kožešina, na sově je kolem krku.
 
 ### Prompty
 

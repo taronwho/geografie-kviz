@@ -53,7 +53,9 @@ test('každé místo má čáru pelíšku, kartu, nástroj a hlášku', () => {
 });
 
 test('každé místo a každá skupina má zdroj i WebP, žádný pás nezbývá', () => {
-    const wanted = [...Object.keys(MESS_PLACE).map(place => `neporadek-misto-${place}`), ...Object.keys(GROUPS).map(group => `neporadek-tvor-${group}`)].sort();
+    // Místo s art si pás půjčuje od jiného (hnízdo ve větvích od dubu)
+    assert.deepEqual(Object.keys(MESS_PLACE).filter(place => MESS_PLACE[place].art).map(place => [place, MESS_PLACE[place].art]), [['koruna', 'nest']]);
+    const wanted = [...Object.keys(MESS_PLACE).filter(place => !MESS_PLACE[place].art).map(place => `neporadek-misto-${place}`), ...Object.keys(GROUPS).map(group => `neporadek-tvor-${group}`)].sort();
     for (const name of wanted) {
         assert.ok(fs.existsSync(png(name)), `chybí zdroj branding/hnizdo/${name}.png`);
         assert.ok(fs.existsSync(webp(name)), `chybí icons/hnizdo/${name}.webp: spusť python3 scripts/hnizdo-art.py ${name}`);

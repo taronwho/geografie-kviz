@@ -546,8 +546,8 @@ test('Záchrana navíc (pomůcka, blok 37): až po použité Záchraně, jednou 
     assert.match(C.grantNews({ kind: 'chain_rescue', granted: true, count: 1, source: 'chain-clean', at: 5 }).text, /^Za 5 celých řetězů bez Záchrany\. /);
     assert.deepEqual(C.grantNews({ kind: 'chain_rescue', granted: false, full: true, count: 1 }), { kind: 'full', text: 'Záchranu navíc už máš. Víc než jednu mít nejde, tahle propadla.' });
     assert.deepEqual(C.grantNews({ kind: 'chain_rescue', granted: true, already: true }), { kind: null });
-    // Okno Pomůcky v rozcestníku: Záchrana navíc krátkým řádkem, jen když ji databáze zná; ve hře ne
-    assert.match(C.itemsDialogHtml({ extra_move: 0, fifty: 1, chain_rescue: 1 }), /data-cq-item-card="chain_rescue"[\s\S]*Záchrana navíc[\s\S]*Do Řetězovky dne[\s\S]*1\/1/);
+    // Okno Pomůcky v rozcestníku: Záchrana navíc v řadě Do jiných her, jen když ji databáze zná; ve hře ne
+    assert.match(C.itemsDialogHtml({ extra_move: 0, fifty: 1, chain_rescue: 1 }), /Do jiných her[\s\S]*data-cq-item-tab="chain_rescue"[\s\S]*data-cq-item-card="chain_rescue"[\s\S]*Záchrana navíc[\s\S]*1\/1[\s\S]*Do Řetězovky dne/);
     assert.doesNotMatch(C.itemsDialogHtml({ extra_move: 0, fifty: 1 }), /chain_rescue/);
     assert.doesNotMatch(C.itemsDialogHtml({ extra_move: 0, fifty: 1, chain_rescue: 1 }, { game: true }), /chain_rescue/);
     // Pečeť z obrázku č. 360 (icons/topics/zachrana-navic.webp) se značkou „+1“

@@ -70,7 +70,7 @@
                 image.src = src;
             }));
             // Rozbalené body drží jen pár posledních obrázků (tažení posuvníkem), ne celý šatník
-            if (images.size > 12) images.delete(images.keys().next().value);
+            if (images.size > 8) images.delete(images.keys().next().value);
         }
         return images.get(src);
     };

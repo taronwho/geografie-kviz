@@ -27,9 +27,9 @@ test('62 vybraných zvuků, 17 z nich ve dvou podobách, a zdroj ke každému so
     assert.ok(total <= 1300000, `${total} B`);
 });
 
-test('každý zvuk se ve hře někde hraje (Dobývání volá conquest*.js)', () => {
+test('každý zvuk se ve hře někde hraje', () => {
     const code = fs.readdirSync(ROOT).filter(name => name.endsWith('.js') && !['zvuky.js', 'sw.js'].includes(name)).map(read).join('\n');
-    for (const name of NAMES.filter(entry => !entry.startsWith('dobyvani-'))) assert.ok(code.includes(`'${name}'`), `${name} se nikde nehraje`);
+    for (const name of NAMES) assert.ok(code.includes(`'${name}'`), `${name} se nikde nehraje`);
     for (const [, name] of code.matchAll(new RegExp(`'((?:${GROUPS.join('|')})-[a-z0-9-]+)'\\)`, 'g'))) {
         if (new RegExp(`(?:play|follow|sound)\\('${name}'\\)`).test(code)) assert.ok(name in Zvuky.FILES, name);
     }
