@@ -478,12 +478,13 @@
         vlna: { name: 'Chomáček vlny', mat: true, tier: 'mat', note: 'Na teplou výstelku nového hnízda.' },
         // --- Oddíl 164: materiál na domovy pro ptáky, kteří nehnízdí na stromě (nest-domov-stavba.js). bound: patří jen hráči (nekoupí se,
         // neprodá ani nevymění, server o něm neví), hry a péče dají jen kus, který na domov právě chybí
-        hlina: { name: 'Hlína', mat: true, tier: 'mat', bound: true, note: 'Na stavbu domova pro ptáky, kteří nehnízdí na stromě.' },
+        hlina: { name: 'Hlína', mat: true, tier: 'mat', bound: true, note: 'Na stavbu domova pro ptáky.' },
         oblazky: { name: 'Oblázky', mat: true, tier: 'mat', bound: true, note: 'Kulaté kameny z potoka. Na stavbu domova pro ptáky, kteří nehnízdí na stromě.' },
-        'sucha-trava': { name: 'Suchá tráva', mat: true, tier: 'mat', bound: true, note: 'Měkká a hřeje. Na stavbu domova pro ptáky, kteří nehnízdí na stromě.' },
+        'sucha-trava': { name: 'Suchá tráva', mat: true, tier: 'mat', bound: true, note: 'Měkká a hřeje. Na stavbu domova pro ptáky.' },
         'spadane-listi': { name: 'Spadané listí', mat: true, tier: 'mat', bound: true, note: 'Na stavbu domova pro ptáky, kteří nehnízdí na stromě.' },
         orobinec: { name: 'Orobinec', mat: true, tier: 'mat', bound: true, note: 'Vysoká rostlina od vody s hnědými palicemi. Často se plete s rákosem. Na stavbu domova pro ptáky, kteří nehnízdí na stromě.' },
         kapradi: { name: 'Kapradí', mat: true, tier: 'mat', bound: true, note: 'Na stavbu domova pro ptáky, kteří nehnízdí na stromě.' },
+        proutky: { name: 'Vrbové proutky', mat: true, tier: 'mat', bound: true, note: 'Tenké a ohebné. Na základ hnízda ve větvích.' },
         // --- Oddíl 138: druhá várka jídla, hraček, péče a výzdoby, Bylinka zapomnění a Zlatý glóbus (nest-predmety.js)
         ...Predmety.ITEMS
     };
@@ -1733,7 +1734,7 @@
         REAL_FROM, REAL_EGGS, REAL_IDS, REAL_GROUPS, REAL_SIZE, REAL_TEXTS, REPAINT_PRICE, PATTERN_PRICE, EGG_PULL_LATE,
         realOk, realBase, realAttach, cleanReal, mergeReal, isNatural, eggLook, realSize, realFact, realOffers, realFree, realPending, realSeen, realPick, repaintPrice,
         repaintShapes, realRepaint, realHatch, realLean, realIn, realAtlas, eggAtlas, realName
-    } = RealVejce.create({ balance, clone, EGG_COLORS, EGG_SHAPES, EGG_TIERS, ensureSeed, fail: (...args) => fail(...args), has, hash, isObject, isCream: Nater.isCream, isSuperEgg, offTree: Domovy.offTree, patternOf: Nater.patternOf, rand, READY_IDS, SPECIES, speciesFor, spend, wasSuper });
+    } = RealVejce.create({ balance, clone, EGG_COLORS, EGG_SHAPES, EGG_TIERS, ensureSeed, fail: (...args) => fail(...args), has, hash, isObject, isCream: Nater.isCream, isSuperEgg, offTree: Domovy.offTree, crownSp: (sp) => DomovStavba.homesFor(sp).includes(DomovStavba.CROWN), patternOf: Nater.patternOf, rand, READY_IDS, SPECIES, speciesFor, spend, wasSuper });
     // Druh při líhnutí: vlastní druh vejce (pár, balíček, super vejce), u realistického vejce druh podle vzhledu nebo kukaččí vejce, jinak los
     const hatchSpecies = (state, id, c) => {
         // Vejce věků: podle toho, jestli dozrálo (nest-zrani.js). Druh v c.sp do vylíhnutí nerozhoduje
@@ -2227,7 +2228,9 @@
             ids.sort((a, b) => rank(state.c[b]) - rank(state.c[a]) || (lastCare(state.c[b]) > lastCare(state.c[a]) ? 1 : lastCare(state.c[b]) < lastCare(state.c[a]) ? -1 : a < b ? -1 : 1));
             for (const id of ids.slice(1)) {
                 const c = state.c[id];
-                const free = isDomov(place) && c.hatched && !isAdult(c) ? freeTajne(state, c) : '';
+                // Z hnízda ve větvích napřed do volného hnízda na stromě, vejce i mládě
+                const free = place === DomovStavba.CROWN && !isAdult(c) ? freeHome(state, 'nest') || freeTajne(state, c)
+                    : isDomov(place) && c.hatched && !isAdult(c) ? freeTajne(state, c) : '';
                 if (free) { c.w = free; c.at = bump(c.at); } else moveAside(c, today);
             }
         }
@@ -2929,7 +2932,7 @@
         homeId, HOMES, inHome, isAdult, isCreatureSp, isDay, isMasc, ITEM_IDS, ITEMS, kindOf, lastCare, maxDay, needsOf, NESTS, newCreature, phaseOf,
         placeOf, rollExtraCard, SPECIES, spend, STORE_MAX, stored, freeHome: (...args) => freeHome(...args),
         siteBuilt: (...args) => siteBuilt(...args), placeFor: (...args) => placeFor(...args), canPlace: (...args) => canPlace(...args),
-        kindFor: (...args) => kindFor(...args), secretEgg: (...args) => secretEgg(...args), freeTajne: (...args) => freeTajne(...args), isDomov, isTajne, DOMOVY: Domovy.DOMOVY
+        kindFor: (...args) => kindFor(...args), secretEgg: (...args) => secretEgg(...args), eggPlace: (...args) => eggPlace(...args), CROWN: DomovStavba.CROWN, freeTajne: (...args) => freeTajne(...args), isDomov, isTajne, DOMOVY: Domovy.DOMOVY
     });
     // Soví les: do lesa a domů, vypuštění, větve, dárky a úroveň moudrosti (docs/SOVICKA.md oddíly 14 a 26; nest-les.js)
     const {
@@ -3398,7 +3401,7 @@
                 c.sp = born.sp;
                 if (born.cuckoo) c.re = { ...c.re, u: 1 };
                 // Z Tajemného hnízda rovnou do domova jako při líhnutí
-                if (isTajne(c.w)) hatchHome(state, id, today, now);
+                if (isTajne(c.w) || c.w === DomovStavba.CROWN) hatchHome(state, id, today, now);
             }
             if (!c.name) { c.name = nameFor(c.sp, id); c.nameAt = bump(c.nameAt, now); }
             c.gn = growOf(c.sp)[p];
@@ -5038,7 +5041,7 @@
         // Oddíl 25: další hnízda ze stavby
         SITES, NESTS, SITE_INFO, MATERIALS, STAGES, STAGE_COUNT, MAT_DAY_CAP, MAT_ODDS, kindOf, stagesDone, siteBuilt, builtNests, buildSite, building, freeHome,
         homeFor, matsOn, matsToday, addMats, careMats, buildInfo, buildStage, devBuild, devBuildHome, devUnbuild, stageNeed, stepKey, MAT_SOURCE_CAP,
-        HOME_MATS: DomovStavba.HOME_MATS, STAVBY: DomovStavba.STAVBY, STAVBY_IDS: DomovStavba.STAVBY_IDS, HOME_STEPS: DomovStavba.HOME_STEPS, HOME_DAY_CAP: DomovStavba.HOME_DAY_CAP,
+        CROWN: DomovStavba.CROWN, crownEgg: DomovStavba.crownEgg, HOME_MATS: DomovStavba.HOME_MATS, STAVBY: DomovStavba.STAVBY, STAVBY_IDS: DomovStavba.STAVBY_IDS, HOME_STEPS: DomovStavba.HOME_STEPS, HOME_DAY_CAP: DomovStavba.HOME_DAY_CAP,
         homeBuilt: DomovStavba.homeBuilt, homesFor: DomovStavba.homesFor, whyHome: DomovStavba.whyHome, homeWanted, homesToBuild, homeMatsOn, homeDrop, homeInfo, buildHome,
         COLORS, COLOR_IDS, COLOR_TIERS, COLOR_CHANCE, COMMON_COLORS, EGG_LEAN, TREAT_IDS, TREAT_PHASES, TREAT_CHANCE, TREAT_PULL, TREAT_HALF, EGG_PULL,
         hasColors, isOwlSp, isPaintSp, PAINT_CHANCE, PAINT_NATURAL, PAINT_REAL, PAINT_TREAT_FACT, PAINT_TREAT_FACTS, OWL_IDS, OWL_FORMS, OWL_MOON, OWL_TONE, OWL_PULL, OWL_TREAT_FACT, FORM_FACTS, formFact, formsOf, treatWorks, treatTargets, treatShares, drawColor, TREAT_SURE, treatsFor, treatNote, treatFact, factKey, artSp, artEgg, colorReady, colorsFor, eggTone, colorWeights, leanOf, colorChances, rollColor, colorOf, lookOf, parseLook, colorInfo, fateOf, noteFates, omenOf, presetCol, presetCard, presetPose, growStep, markGrown, album, albumKeys, maskArt,

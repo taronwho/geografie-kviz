@@ -23,7 +23,7 @@ let step = 0;
 const play = (state, day) => { const s = JSON.parse(JSON.stringify(state)); return { state: s, got: Nest.homeDrop(s, day, 'hra', `hra|${++step}`) }; };
 
 test('tabulka staveb: každý pták, který na strom nepatří, má domov, důvod a tři kroky po čtyřech kusech', () => {
-    assert.equal(Nest.HOME_MATS.length, 6);
+    assert.equal(Nest.HOME_MATS.length, 7);
     for (const id of Nest.HOME_MATS) {
         const item = Nest.ITEMS[id];
         assert.ok(item.mat && item.bound && item.tier === 'mat' && !item.price && item.note, id);
@@ -48,12 +48,12 @@ test('tabulka staveb: každý pták, který na strom nepatří, má domov, důvo
         }
     }
     // Materiál v textu kroku odpovídá tomu, co krok stojí
-    const word = { hlina: /hlín/i, oblazky: /obláz|kamen/i, 'sucha-trava': /tráv/i, 'spadane-listi': /list/i, orobinec: /orobin/i, kapradi: /kaprad/i };
+    const word = { hlina: /hlín/i, oblazky: /obláz|kamen/i, 'sucha-trava': /tráv/i, 'spadane-listi': /list/i, orobinec: /orobin/i, kapradi: /kaprad/i, proutky: /proutk/i };
     for (const id of Nest.STAVBY_IDS) for (const krok of Nest.STAVBY[id].kroky) {
         for (const m of Object.keys(krok.need)) assert.match(`${krok.name} ${krok.text}`, word[m], `${id}: ${krok.name}`);
     }
     // Kdo na stromě hnízdí, domov nežádá
-    for (const sp of ['tukan', 'ara', 'kolibrik', 'cervenka', 'sycek', 'postolka']) assert.deepEqual(Nest.homesFor(sp), [], sp);
+    for (const sp of ['tukan', 'ara', 'cervenka', 'sycek', 'postolka']) assert.deepEqual(Nest.homesFor(sp), [], sp);
 });
 
 test('bez ptáka ze země se nic nemění: žádné kusy, žádná stavba, vejce nic neprozradí', () => {
