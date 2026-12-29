@@ -1218,6 +1218,9 @@ body:has(#conquest-game) #app-header, body:has([data-cq-lobby-detail]) #app-head
 #conquest-game { padding-top: max(0.5rem, env(safe-area-inset-top)); }
 [data-cq-lobby-detail] { padding-top: env(safe-area-inset-top); }
 /* Řádek pod mapou: co má hráč teď udělat (conquest-deska.js nowHtml). Na tahu zlatý, jinak klidný pergamen */
+/* Otevřený list (území, otázka, výsledek) říká, co dál, sám: rada pod mapou ustoupí */
+[data-cq-now] { transition: opacity 0.2s; }
+.cq-screen:has([data-cq-sheet] > .cq-sheet) [data-cq-now] { opacity: 0.55; }
 .cq-now { background: #fbf3e0; box-shadow: inset 0 0 0 1px rgb(164 123 69 / 0.5); color: #4a2c12; }
 .cq-now-hraj { background: linear-gradient(100deg, #fff4cf, #f6dc8f); box-shadow: inset 0 0 0 1.5px #b07a24; }
 .cq-now-konec { background: linear-gradient(100deg, #fff4cf, #f6dc8f); box-shadow: inset 0 0 0 1.5px #b07a24; }

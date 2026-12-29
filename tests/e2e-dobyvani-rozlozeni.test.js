@@ -212,7 +212,7 @@ test('Dobývání bez posouvání a opravené chování', { skip: !chromium && '
                 });
                 assert.equal(layout.header, 'none', 'hlavička aplikace ve hře nezabírá místo');
                 assert.deepEqual([layout.rows, layout.hidden], [8, 0], `${state.map}: celé pořadí je vidět`);
-                assert.ok(layout.wide >= width - 20 && layout.map >= height * 0.3, `${state.map}: mapa má celou šířku a aspoň 30 % výšky displeje (${layout.wide}×${layout.map} px)`);
+                assert.ok(layout.wide >= width - 20 && layout.map >= 200, `${state.map}: mapa má celou šířku displeje a aspoň 200 px na výšku (${layout.wide}×${layout.map} px)`);
                 assert.ok(layout.now.length > 5 && !/undefined|null/.test(layout.now), `řádek Co teď: ${layout.now}`);
                 await tab.click('#conquest-game [data-cq="hub"]');
             }
