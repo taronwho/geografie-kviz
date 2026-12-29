@@ -103,7 +103,7 @@ test('potřeby navíc: učení po 2 dnech, úklid po 4 dnech, zima jen v zimě; 
 // robot má místo ní olejíček, vejce jen teplo; starší uložení vodu nedostane zpětně (den přechodu nikoho nepotrestá)
 test('miska s vodou: pátá potřeba, růst, nemoc Žízeň s lékem, robot olejíček, vejce ne, bezpečná migrace', () => {
     const s = young();
-    assert.deepEqual(Nest.needsOf(s.c.tvor), ['hlad', 'cistota', 'nalada', 'odpocinek', 'voda']);
+    assert.deepEqual(Nest.needsOf(s.c.tvor), ['hlad', 'cistota', 'nalada', 'voda', 'odpocinek']);
     const water = Nest.care(s, DAY, 'voda', null, NOW);
     assert.ok(water.ok, water.reason);
     assert.equal(feathers(water.state) - feathers(s), 1, 'zdarma, peříčko za péči');

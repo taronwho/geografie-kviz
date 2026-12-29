@@ -953,7 +953,12 @@
     const describeVisual = (spec) => Visuals.info(spec);
     const buildHints = (plan, options) => CoreBuildHints(plan, { photoMasks, describeVisual, ...options });
     // Otázka uložená starší verzí má nápovědy jen jako názvy kroků ('photo', 'visual', 'facts')
+    // Obrázky otázky (photo-blob.js preload): otázka uložená na serveru přijde hotová, proto se začnou stahovat hned s ní a před ukázáním
+    // se na ně chvíli počká (PHOTO_FIRST), ať místo obrázku neproblikne prázdná plocha
+    const PHOTO_FIRST = 2500;
+    const preloadPhotos = (data, wait = 0) => (PhotoBlob && PhotoBlob.preload ? PhotoBlob.preload(data, { wait, visualUrl: spec => commonsPhotoUrl(spec.file, spec.hash, 500) }) : Promise.resolve());
     const upgradeRoundData = (data) => {
+        preloadPhotos(data);
         if (data && Array.isArray(data.hints) && data.hints.some(step => typeof step === 'string')) {
             data.hints = buildHints(data.hints.map(step => step === 'visual' ? { kind: 'visual', spec: data.visual } : step === 'facts' ? { kind: 'facts', facts: data.facts } : { kind: step }),
                 { photoUrl: data.photoUrl, visibleText: '' });
@@ -4403,6 +4408,8 @@
             if (!element.isConnected) return;
             const size = shown;
             element.style.backgroundImage = cssUrl(shown.src);
+            const waiting = element.parentElement.querySelector('[data-photo-wait]');
+            if (waiting) waiting.classList.add('hidden');
             Visuals.maskOverlay(element, size.width, size.height, masks);
             const frame = element.parentElement;
             const backdrop = frame.querySelector('[data-photo-backdrop]');
@@ -4497,9 +4504,10 @@
         renderIcons(overlay);
         overlay.querySelector('[data-close]').focus();
     };
-    // Rámeček fotky: zástupná ikona, rozmazané pozadí, celá fotka a skryté tlačítko na zvětšení
+    // Rámeček fotky: klidná plocha (až při delším čekání se jemně rozsvěcí, .photo-wait), rozmazané pozadí, celá fotka a skryté tlačítko na zvětšení
     const photoFrame = (attributes) => `
-        <div class="absolute inset-0 flex items-center justify-center bg-slate-200 text-slate-500 dark:bg-slate-800 dark:text-slate-600"><i data-lucide="image" class="h-10 w-10"></i></div>
+        <div class="absolute inset-0 bg-slate-200 dark:bg-slate-800"></div>
+        <div data-photo-wait class="photo-wait absolute inset-0" aria-hidden="true"></div>
         <div data-photo-backdrop class="absolute inset-0 scale-110 bg-cover bg-center opacity-50 blur-xl" aria-hidden="true"></div>
         <div ${attributes} class="absolute inset-0 bg-contain bg-center bg-no-repeat" aria-hidden="true"></div>
         <div data-photo-failed class="hidden absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-slate-200 px-3 text-center dark:bg-slate-800">
@@ -5042,7 +5050,9 @@
     const hydrateItemCard = async (root, item, ctx, photoWidth) => {
         const photo = root.querySelector('[data-photo]');
         if (photo) {
-            showPhoto(photo, photoOf(item, photoWidth), () => { const box = root.querySelector('[data-card-photo]'); if (box) box.remove(); });
+            // Fotka z právě hrané otázky už je načtená ve větší velikosti
+            const large = photoOf(item, 960);
+            showPhoto(photo, PhotoBlob && PhotoBlob.resultFor(large) ? large : photoOf(item, photoWidth), () => { const box = root.querySelector('[data-card-photo]'); if (box) box.remove(); });
         }
         const visualBox = root.querySelector('[data-visual]');
         if (visualBox) Visuals.render(visualBox, ctx.topic.visual(item, ctx, 'card'), visualDeps);
@@ -7983,6 +7993,7 @@
             }
             const { dailyDate } = picked;
             data = soloMapRound(data);
+            await timed('obrazky', preloadPhotos(data, PHOTO_FIRST));
             // Kolo z archivu (Dnešní otázka nebo Kvíz dne minulého dne): bez statistik, Rozpisu odpovědí, Hnízda a uložení relace
             current = dailyDate ? { ...data, dailyDate, ...(picked.archive ? { archive: true } : {}) } : picked.archive ? { ...data, archive: true } : data;
             round = createRound();

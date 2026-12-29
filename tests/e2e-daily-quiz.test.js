@@ -537,6 +537,40 @@ test('Kvíz dne v prohlížeči', { skip: !chromium && 'Playwright není nainsta
         await context.close();
     });
 
+    // Obrázek otázky z hotové otázky ze serveru (docs/sovicka/176-obrazky-otazek-hned.md): otázka i výsledek ho mají od prvního snímku,
+    // i když stahování trvá, a stáhne se jen jednou
+    await t.test('zamrzlá otázka s obrázkem: obrázek je vidět od prvního snímku otázky i výsledku', async () => {
+        const db = newDb();
+        const url = 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Zkouska.png/960px-Zkouska.png';
+        db.snapshots = { [DQ.questionSeed(TODAY, 0)]: { ...frozenQuestion('Zamrzlá vlajka', ['Alfa', 'Beta', 'Gama', 'Delta'], 2), photoUrl: url, questionImage: { url, label: 'Vlajka', icon: 'flag', same: true, masks: null } } };
+        const { context, tab, log } = await setup(browser, login('tok-u1'), { db });
+        let loads = 0;
+        await tab.route(url, async route => { loads++; await new Promise(resolve => setTimeout(resolve, 700)); return route.fulfill({ contentType: 'image/png', headers: { 'access-control-allow-origin': '*' }, body: PNG }); });
+        await openQuiz(tab);
+        await tab.evaluate(() => {
+            window.__bez = [];
+            window.__videt = new Set();
+            const look = () => {
+                ['question-image', 'result-photo'].forEach(id => {
+                    const element = document.getElementById(id);
+                    if (!element || !element.getClientRects().length) return;
+                    if (element.style.backgroundImage) window.__videt.add(id); else window.__bez.push(id);
+                });
+                requestAnimationFrame(look);
+            };
+            look();
+        });
+        await tab.click('[data-action="quiz-start"]');
+        await tab.waitForSelector('#question-image', { timeout: 60000 });
+        await answer(tab, { correct: true, next: false });
+        await tab.waitForTimeout(300);
+        assert.deepEqual(await tab.evaluate(() => [window.__bez, [...window.__videt]]), [[], ['question-image', 'result-photo']]);
+        assert.equal(loads, 1, 'obrázek se stáhne jen jednou');
+        assert.equal(await tab.$$eval('[data-photo-wait]:not(.hidden)', list => list.filter(element => element.getClientRects().length).length), 0);
+        assert.deepEqual(log.errors, []);
+        await context.close();
+    });
+
     // Uložená otázka platí, i když ji zařízení samo na této pozici nemá (jiná verze aplikace): Seřaď i mapa se odehrají, spočítají a jsou v rozpisu
     await t.test('zamrzlé otázky Seřaď a Ukaž na mapě: odehrají se, body jdou na server, pokračování uprostřed řazení, rozpis', async () => {
         const db = newDb();
