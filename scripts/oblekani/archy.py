@@ -1,5 +1,5 @@
 # Kontrolní archy z hotových souborů aplikace (sova ve výšce 480 bodů = přes trojnásobek velikosti v okně):
-#   python3 archy.py predmety <složka>    všechny doplňky, původní a tři barvy, střídavě bílé a tmavé pozadí
+#   python3 archy.py predmety <složka>    všechny (nebo dál vyjmenované) doplňky, původní a tři barvy, střídavě bílé a tmavé pozadí
 #   python3 archy.py vek <složka>         pět věků Mudrlanta v různých oblecích s doplňky
 #   python3 archy.py kombinace <složka>   kombinace čtyř doplňků
 import json, os, sys
@@ -54,6 +54,7 @@ KONTRAST = {'neck': ['modra', 'zelena', 'cerna'], 'head': ['zluta', 'modra', 'ru
 
 def predmety(out):
     ids = sorted(META, key=lambda i: (['head', 'face', 'neck', 'hand'].index(META[i]['slot']), i)); cells = []
+    ids = [i for i in ids if not sys.argv[3:] or i in sys.argv[3:]]
     for i in ids:
         box = Image.open(os.path.join(ICONS, 'doplnky', i + '-lem.webp')).convert('RGBA').getchannel('A').point(lambda v: 255 if v > 30 else 0).getbbox()
         cx, cy = (box[0] + box[2]) / 2 * SCALE, (box[1] + box[3]) / 2 * SCALE; r = max(box[2] - box[0], box[3] - box[1]) * SCALE / 2 + 24; r = max(r, 150)
@@ -61,7 +62,7 @@ def predmety(out):
         ks = [''] + (KONTRAST[META[i]['slot']] if not META[i]['no'] else [''] )
         for n in range(4):
             if n >= len(ks): cells.append(('', Image.new('RGB', (330, 330), (95, 95, 95)))); continue
-            k = ks[n]; cells.append((f'{i}' if not n else k or 'tmavé pozadí', sova([(i, k)], TMAVA if n % 2 else BILA, robe='' if n < 2 else ['zelena', 'bila'][n - 2]).crop(vyrez).resize((330, 330), Image.LANCZOS)))
+            k = ks[n]; cells.append((f'{i}' if not n else k or 'tmavé pozadí', sova([(i, k)], TMAVA if n % 2 else BILA, robe=['', 'modra', 'zelena', 'bila'][n]).crop(vyrez).resize((330, 330), Image.LANCZOS)))
     for n in range(0, len(cells), 48): arch(cells[n:n + 48], 8, os.path.join(out, f'predmety-{n // 48 + 1}.png'), 330, 330)
 
 

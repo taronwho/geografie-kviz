@@ -19,6 +19,9 @@ CUTA=np.load('warp/_cut.npy')[...,3]>200
 def skryto(n):
     q=META.get(n,{}); k='cepice' if q.get('hat') else 'ruka' if q.get('hand') else None
     return HID[k]&CUTA if k else None
+def latka(a):
+    """vínová látka taláru a čepice (tři tóny), ne tmavý obrys a ne červené předměty"""
+    q=cv2.cvtColor(cv2.GaussianBlur(a,(0,0),.8).astype(np.float32)/255,cv2.COLOR_RGB2HSV); return (q[...,0]>322)&(q[...,0]<353)&(q[...,1]>.52)&(q[...,2]>.29)&(q[...,2]<.82)
 def silhouette(n):
     it=ITEMS.get(n,{})
     o,b,dk,bg,lb,area,fr,d=cells(n)
@@ -72,13 +75,18 @@ def silhouette(n):
     for p in it.get('ubrat',[]): m&=~poly(p)
     if it.get('jen'): m&=np.max([poly(p) for p in it['jen']],0)>0
     if it.get('jen') or it.get('bez_okoli'): m&=~ext
+    # látka sovy ze zdroje by zůstala vínová i na jiném obleku: kde je sova vidět, z vrstvy zmizí, pod skrytou rukou ztmavne na barvu obrysu
+    LATKA.pop(n,None)
+    if it.get('oblek',True):
+        t=nd.binary_opening(latka(o)&grow(latka(b),14)&m,iterations=3); q,c=nd.label(t); t=t&~np.r_[False,nd.sum(t,q,np.arange(1,c+1))<450][q]; t=grow(t,3)&m if t.any() else t
+        vid=~grow(hid,4) if hid is not None else np.ones_like(t); m&=~(t&vid); LATKA[n]=t&~vid if META.get(n,{}).get('hand') else None
     m=smooth(m,it.get('hladit',2.0))
     q,c=nd.label(m); 
     if c: 
         s=nd.sum(m,q,np.arange(1,c+1)); m=np.isin(q,1+np.nonzero(s>it.get('kus',300))[0])
     PRIDANE[n]=(auto,same) if auto is not None else None
     return o,m,core,dk,lb,obj
-PRIDANE={}; GLOW={}
+PRIDANE={}; GLOW={}; LATKA={}
 def layer4(n):
     """vrstva 4x: rgb s barvou protaženou zevnitř, alfa, lem"""
     o,m,core,dk,lb,obj=silhouette(n)
@@ -89,6 +97,8 @@ def layer4(n):
     if META.get(n,{}).get('hat') and PRIDANE.get(n):
         au,sm=PRIDANE[n]; hs=cv2.cvtColor(rgb.astype(np.float32)/255,cv2.COLOR_RGB2HSV); q=grow(au,4)&(hs[...,0]>318)&(hs[...,0]<358)&(hs[...,1]>.5)&(hs[...,2]>.26)
         if n not in('helma','vrtulka') : q=nd.binary_dilation(nd.binary_opening(q,iterations=2),iterations=3)&m; w=cv2.GaussianBlur(q.astype(np.float32),(0,0),1)[...,None]; rgb=rgb*(1-w)+np.array([61,11,30],np.float32)*w
+    if LATKA.get(n) is not None:
+        w=cv2.GaussianBlur((LATKA[n]&m).astype(np.float32),(0,0),1)[...,None]; rgb=rgb*(1-w)+np.array([61,11,30],np.float32)*w
     if it.get('telo'):
         w=cv2.GaussianBlur((~shrink(m,it['telo']-1)).astype(np.float32),(0,0),1)[...,None]; rgb=rgb*(1-w)+np.array([28,20,26],np.float32)*w
     for p,c in it.get('podsit',[]):
@@ -101,7 +111,10 @@ def layer4(n):
         q=None; u=t>a; rgb=np.where(u[...,None],o[ix[0],ix[1]].astype(np.float32),rgb); a=np.maximum(a,t)
     if it.get('zare'):
         c,k,sg=it['zare']; zd=ZARE_Z.get(n); z=m&(poly(zd) if zd else True); d=nd.distance_transform_edt(~z); dm=nd.distance_transform_edt(~m)
-        g=k*np.exp(-np.maximum(d-R,0)/sg*np.maximum(d-R,0)/sg)*np.clip((dm-R+1.5)/3,0,1)*(1-np.clip(np.load('warp/_cut.npy')[...,3]/255,0,1)); g[g<.02]=0
+        g=k*np.exp(-np.maximum(d-R,0)/sg*np.maximum(d-R,0)/sg)*np.clip((dm-R+1.5)/3,0,1)*(1-np.clip(np.load('warp/_cut.npy')[...,3]/255,0,1))
+        if n in('hulka','pochoden'):  # u čepice záře plynule mizí, ať pod jiným kloboukem nezůstane ostrý výřez
+            g=g*np.clip(nd.distance_transform_edt(np.load('warp/_cut.npy')[...,3]<128)/50,0,1)
+        g[g<.02]=0
         GLOW[n]=(g>.002)&(a<.02); n_=a+g*(1-a); rgb=np.where((n_>.001)[...,None],(rgb*a[...,None]+np.array(c,np.float32)*(g*(1-a))[...,None])/np.maximum(n_,.001)[...,None],rgb); a=n_
     return rgb,a,m,core,dk,lb,obj
 ZARE_Z={'hulka':[(280,480),(530,480),(530,700),(280,720)],'pochoden':[(0,0),(700,0),(700,740),(0,740)],'lampion':[(200,600),(640,600),(640,1060),(200,1060)]}
