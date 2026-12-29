@@ -363,7 +363,7 @@ SCENE_CREAM_FLOOD = ('krtnik', 'tukan', 'plamenak', 'sykora', 'kos', 'vrabec', '
                      'alkoun', 'drozd', 'cetie', 'emu', 'tinama', 'sokol', 'kulik', 'vlhovec',  # 8 ptáků s pestrými vejci (25. 12. 2026)
                      'konik', 'mlok', 'yatagarasu', 'strasna', 'dvoubarva', 'barvirska', 'trojbarva', 'rohatka',  # 8 nových tvorů (27. 12. 2026)
                      'stegosaurus', 'brachiosaurus', 'archaeopteryx', 'krevetka',  # docs/obrazky/126-ryba-kreveta-dinosauri.md, ověřit na prvních obrázcích
-                     'dudek',  # ptáci z ČR (29. 12. 2026)
+                     'dudek', 'vlha',  # ptáci z ČR (29. 12. 2026)
                      'hydra')  # krémové klíny mezi krky (29. 12. 2026)
 # Bazilišek tu není: smetanové břicho má barvu blízkou okraji samolepky, mezery řeší hnizdo-mezery.py.
 # Lochneska a jednorožec tu nejsou: výplň by prošla slonovinovým rohem, kopyty a bílou srstí (barva okraje samolepky), mezery
@@ -631,7 +631,7 @@ WINK_MAIN_EYE = ('papuchalk', 'kivi', 'pav', 'kolibrik', 'husa', 'labut', 'pelik
                  'garuda', 'aruna', 'cikavac', 'lochneska', 'jednorozec',
                  'alkoun', 'drozd', 'cetie', 'emu', 'tinama', 'sokol', 'kulik', 'vlhovec',
                  'konik', 'mlok', 'yatagarasu', 'strasna', 'dvoubarva', 'barvirska', 'trojbarva', 'rohatka',
-                 'triceratops', 'stegosaurus', 'brachiosaurus', 'archaeopteryx', 'koi', 'krevetka', 'dudek',
+                 'triceratops', 'stegosaurus', 'brachiosaurus', 'archaeopteryx', 'koi', 'krevetka', 'dudek', 'vlha',
                  'hydra', 'bazilisek')   # hydra: pootevře oko jedna hlava, ostatní spí
 WINK_ONE_PART = ()
 # Pootevřené oko bez pusy: nága ve fázi 4 má v zavřených očích otevřenou pusu s jazykem a maska očí i pusy je jeden celek; pootevřené
@@ -753,7 +753,7 @@ HEAD_HOLE_FILL = ('papuchalk', 'kivi', 'pav', 'kolibrik', 'husa', 'labut', 'peli
                   'havran', 'krkavec', 'kareta', 'chobotnice', 'garuda', 'aruna', 'cikavac', 'lochneska', 'jednorozec',  # oči ve světlých skvrnách se nesmí vyříznout
                   'alkoun', 'drozd', 'cetie', 'emu', 'tinama', 'sokol', 'kulik', 'vlhovec',
                   'konik', 'mlok', 'yatagarasu', 'strasna', 'dvoubarva', 'barvirska', 'trojbarva', 'rohatka',
-                  'triceratops', 'stegosaurus', 'brachiosaurus', 'archaeopteryx', 'koi', 'krevetka', 'dudek',
+                  'triceratops', 'stegosaurus', 'brachiosaurus', 'archaeopteryx', 'koi', 'krevetka', 'dudek', 'vlha',
                   'hydra', 'bazilisek')
 # Větší uzavřená plocha v horní polovině, která je kresba (px² obdélníku zdroje 1024): tmavý pruh mezi bílými pruhy štítu goliáše
 # ve fázi 5 vypadá jako mezera lemovaná krémovou barvou, černý pruh od zobáku k rameni mladého strakapouda má barvu pozadí
@@ -1172,15 +1172,15 @@ WING_BODY_SHOWS = ()
 # Složená křídla těla, která přesahují obrys tvora ve snímku s roztaženými křídly (docs/obrazky/104-wyverna-slozena-kridla.md
 # a 107-kridla-tvoru.md): v masce křídel platí snímek celý, i s krémovým okrajem samolepky a průhledným pozadím. Složené křídlo těla schová
 # ve scéně i na kartě maska -kridla-scena (nest-card.js, wingedBody).
-WING_FOLDS = ('wyverna', 'amfisbaena', 'kokatrice', 'husa', 'dracek', 'kolibrik', 'cap', 'papuchalk', 'tukan', 'kos', 'labut', 'kakadu', 'pelikan', 'slepice', 'pterodaktyl', 'albatros', 'hipogryf', 'vazka', 'vlastovka', 'plamenak', 'sykora', 'vrabec', 'kachna', 'lednacek', 'ara', 'pav', 'havran', 'krkavec', 'garuda', 'aruna', 'cikavac', 'alkoun', 'drozd', 'cetie', 'tinama', 'sokol', 'kulik', 'vlhovec', 'yatagarasu', 'archaeopteryx', 'dudek')
+WING_FOLDS = ('wyverna', 'amfisbaena', 'kokatrice', 'husa', 'dracek', 'kolibrik', 'cap', 'papuchalk', 'tukan', 'kos', 'labut', 'kakadu', 'pelikan', 'slepice', 'pterodaktyl', 'albatros', 'hipogryf', 'vazka', 'vlastovka', 'plamenak', 'sykora', 'vrabec', 'kachna', 'lednacek', 'ara', 'pav', 'havran', 'krkavec', 'garuda', 'aruna', 'cikavac', 'alkoun', 'drozd', 'cetie', 'tinama', 'sokol', 'kulik', 'vlhovec', 'yatagarasu', 'archaeopteryx', 'dudek', 'vlha')
 # Zdroje křídel, které jsou už usazené přesně na těle (docs/obrazky/111): dorovnání podle obličeje by je jen posunulo, protože
 # roztažené křídlo za zobákem měření mate (havran a krkavec ve fázi 5 měli dvojí chodidla)
-WING_SEATED = ('havran', 'krkavec', 'garuda', 'aruna', 'cikavac', 'sokol-5', 'drozd-5', 'kulik-4', 'tinama-3', 'cetie-3', 'yatagarasu', 'dudek')
+WING_SEATED = ('havran', 'krkavec', 'garuda', 'aruna', 'cikavac', 'sokol-5', 'drozd-5', 'kulik-4', 'tinama-3', 'cetie-3', 'yatagarasu', 'dudek', 'vlha')
 # Křídlo těsně za okem: vyhlazený kraj obrysu hlavy (průhlednost nad 85 %) patří ještě hlavě, jinak by vrstva křídel sahala na kraj oka
 WING_EYE = ('hnizdo-vazka-4',)
 # Snímky křídel nakreslené znovu na stejné tělo (docs/obrazky/107-kridla-tvoru.md): do masky křídel patří i malé rozdíly barvy, takže ze
 # složeného křídla těla nic neprosvítá a mnohoúhelník ve WING_FORCE není potřeba. Kreslí se s neutrálním tmavým obrysem (dark_any).
-WING_FINE = ('amfisbaena', 'kokatrice', 'husa', 'dracek', 'kolibrik', 'cap', 'papuchalk', 'tukan', 'kos', 'labut', 'kakadu', 'pelikan', 'slepice', 'pterodaktyl', 'albatros', 'hipogryf', 'vazka', 'vlastovka', 'plamenak', 'sykora', 'vrabec', 'kachna', 'lednacek', 'ara', 'pav', 'havran', 'krkavec', 'garuda', 'aruna', 'cikavac', 'alkoun', 'drozd', 'cetie', 'tinama', 'sokol', 'kulik', 'vlhovec', 'yatagarasu', 'archaeopteryx', 'dudek')
+WING_FINE = ('amfisbaena', 'kokatrice', 'husa', 'dracek', 'kolibrik', 'cap', 'papuchalk', 'tukan', 'kos', 'labut', 'kakadu', 'pelikan', 'slepice', 'pterodaktyl', 'albatros', 'hipogryf', 'vazka', 'vlastovka', 'plamenak', 'sykora', 'vrabec', 'kachna', 'lednacek', 'ara', 'pav', 'havran', 'krkavec', 'garuda', 'aruna', 'cikavac', 'alkoun', 'drozd', 'cetie', 'tinama', 'sokol', 'kulik', 'vlhovec', 'yatagarasu', 'archaeopteryx', 'dudek', 'vlha')
 # Wyverna: celé složené křídlo těla (kosti a blána jsou podobně tmavé jako bok pod nimi, jinak by z křídla zůstal dráp a spodní hrana).
 # Holub ve fázi 4: bílý proužek letek složeného křídla nad kořenem ocasu (docs/obrazky/99-novi-bezni-ptaci.md).
 WING_FORCE = {'hnizdo-holub-4-kridla': [(240, 630), (430, 630), (430, 695), (330, 725), (235, 750)],

@@ -556,9 +556,14 @@ for _n, _base, _eyes in (
     ('dudek-3', {**_KOI, 'w': 5, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (607.9, 399.3, 21.0, 20.0)}]),
     ('dudek-4', {**_KOI, 'w': 5, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (647.4, 323.8, 22.5, 21.0)}]),
     ('dudek-5', {**_KOI, 'w': 5, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (636.5, 367.9, 22.5, 21.5)}]),
+    ('vlha-1', {**_CERNY_S, 'w': 6, 'vicko': ((140, 140, 155), 0.32)}, [{'ell': (579.5, 493.5, 33.0, 31.5)}]),
+    ('vlha-2', {**_CERNY_S, 'w': 6, 'vicko': ((140, 140, 155), 0.32)}, [{'ell': (601.5, 406.5, 31.0, 28.5)}]),
+    ('vlha-3', {**_CERNY_S, 'w': 6, 'vicko': ((105, 105, 118), 0.18)}, [{'ell': (615.0, 303.0, 30.5, 28.5)}]),
+    ('vlha-4', {**_CERNY_S, 'w': 6, 'vicko': ((85, 82, 88), 0.08)}, [{'ell': (629.0, 249.5, 33.0, 31.5)}]),
+    ('vlha-5', {**_CERNY_S, 'w': 6, 'vicko': ((140, 140, 155), 0.32)}, [{'ell': (616.5, 207.0, 31.5, 29.5)}]),
 ):
     EYES[f'hnizdo-{_n}'] = {'make': VSE, 'base': _base, 'eyes': _eyes}
-# Hydra a bazilišek (29. 12. 2026, docs/obrazky/135-hydra-bazilisek.md): všechny výrazy z vlastního těla. Mnohoúhelník je změřený obrys
+# Hydra a bazilišek (29. 12. 2026, docs/obrazky/136-hydra-bazilisek.md): všechny výrazy z vlastního těla. Mnohoúhelník je změřený obrys
 # oka proti kůži kolem. Hydra má výraz ve všech hlavách naráz (1, 2, 3, 5 a 7 očí), slzičku jen nejvyšší hlava. Hvězda ve velkém oku
 # stojí mimo vlastní odlesk
 _HYDRA = {**_BAJNY, 'line': (84, 10, 24), 'grow': 6, 'lid_rim': 0, 'bulge': 0.08, 'brow': None, 'tear': (-0.34, 0.94, 0.32), 'sparks': [(0.34, 0.34, 0.24, 'star')]}

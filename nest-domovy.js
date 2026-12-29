@@ -287,7 +287,7 @@
                     cetie: { text: 'Cetie se schová v listí a hlasitě zazpívá. Vidět není.' }
                 } }
         },
-        // Bažina (29. 12. 2026, oddíl 175): podle Pausania vyrostla lernská Hydra pod platanem u pramene
+        // Bažina (29. 12. 2026, oddíl 177): podle Pausania vyrostla lernská Hydra pod platanem u pramene
         bazina: {
             name: 'Bažina u platanu', short: 'Bažina', where: 'v bažině', to: 'do bažiny',
             text: 'Mokřina plná rákosu u starého platanu, mezi jehož kořeny vyvěrá pramen.',

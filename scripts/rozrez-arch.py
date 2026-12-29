@@ -51,7 +51,7 @@ SHEETS = {
     14: [['pelikan', 'papuchalk', 'alkoun'], ['strakapoud', 'brhlik', 'emu'], ['pustovka', 'pohladit', 'pomazlit']],
     # Hnízdo ve větvích (docs/obrazky/133-hnizdo-ve-vetvich.md): materiál a zážitek
     15: [['proutky', 'koruna']],
-    # Bažina (docs/obrazky/135-hydra-bazilisek.md): zážitek
+    # Bažina (docs/obrazky/136-hydra-bazilisek.md): zážitek
     16: [['bazina']]
 }
 PREFIX = {n: 'zazitek' for n in range(9, 15)}  # jinak predmet

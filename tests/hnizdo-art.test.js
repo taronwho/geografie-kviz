@@ -374,7 +374,7 @@ test('icons/hnizdo je celkem menší než 23 MB a nasadí se na GitHub Pages', (
     // těla, výrazy, křídla, masky scény, přírodní vejce, skořápky a podklady nátěru), celkem asi 64,4 MiB.
     // 70 MiB: od 28. 12. 2026 52 ikon nových předmětů a nálezů (docs/obrazky/127, +0,8 MiB), celkem asi 67,7 MiB.
     // 75 MiB: od 28. 12. 2026 čtyři dinosauři, kapr koi, krevetka, šest vajec, Podvodní zahrada a káď (docs/obrazky/126, +3 MiB), celkem asi 70,2 MiB.
-    // 78 MiB: od 29. 12. 2026 Hydra a bazilišek, dvě vejce, domov Bažina, její nepořádek a zážitek (docs/obrazky/135), celkem asi 76 MiB.
+    // 78 MiB: od 29. 12. 2026 Hydra a bazilišek, dvě vejce, domov Bažina, její nepořádek a zážitek (docs/obrazky/136), celkem asi 76 MiB.
     assert.ok(total < 78 * 1024 * 1024, `celkem ${total} B`);
     // GitHub Pages kopírují celou složku icons
     assert.match(fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'pages.yml'), 'utf8'), /cp -r [^\n]* icons [^\n]*_site\/app\//);

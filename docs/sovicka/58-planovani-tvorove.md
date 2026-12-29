@@ -20,7 +20,7 @@ Seznam **60 tvorů**, kteří se líhnou z vajec, v aplikaci ještě nejsou (nad
 - [x] **Kakadu** — chocholka, která může reagovat na náladu *(přidáno 20. 12. 2026)*
 - [x] **Dudek chocholatý** — výrazná pruhovaná křídla a chocholka *(přidáno 29. 12. 2026, schéma 128, oddíl 174)*
 - [ ] **Kvesal** — dlouhá smaragdová ocasní pera
-- [ ] **Vlha pestrá** — pestrý evropský pták
+- [x] **Vlha pestrá** — pestrý evropský pták *(přidáno 29. 12. 2026, schéma 130, oddíl 175)*
 - [x] **Krkavec** *(i straka)* — skvělý kontrast pro vědomostní hru *(straka přidána 23. 12. 2026, oddíl 99; krkavec 24. 12. 2026, oddíl 111)*
 - [x] **Červenka** — malá, kulatá, oranžová náprsenka *(přidáno 23. 12. 2026, schéma 100, oddíl 99)*
 - [x] **Labuť** — krásná proměna z „ošklivého káčátka“ *(přidáno 20. 12. 2026)*
@@ -82,8 +82,8 @@ Seznam **60 tvorů**, kteří se líhnou z vajec, v aplikaci ještě nejsou (nad
 - [ ] **Východní / čínský drak** — dlouhý, bez křídel, vodní a oblačný (jiná silueta než `dracek`)
 - [x] **Wyverna** *(středověké erby)* — menší dvounohý okřídlený dráček *(přidáno 20. 12. 2026)*
 - [ ] **Lindworm** *(severské a německé legendy)* — dlouhý hadí drak se dvěma packami
-- [x] **Hydra** *(řecké báje)* — mnohohlavý vodní had, hlavy přibývají s věkem *(přidáno 29. 12. 2026, oddíl 175)*
-- [x] **Mytologický bazilišek** *(středověký bestiář)* — král hadů s korunkou *(přidáno 29. 12. 2026, oddíl 175)*
+- [x] **Hydra** *(řecké báje)* — mnohohlavý vodní had, hlavy přibývají s věkem *(přidáno 29. 12. 2026, oddíl 177)*
+- [x] **Mytologický bazilišek** *(středověký bestiář)* — král hadů s korunkou *(přidáno 29. 12. 2026, oddíl 177)*
 - [x] **Nága** *(Indie / jihovýchodní Asie)* — pestrobarevný had s korunkou či chocholkou *(přidáno 19. 12. 2026, oddíl 60)*
 - [x] **Amfisbaena** *(antický bestiář)* — malý dvouhlavý ještěr / had s křídly a nohama *(přidáno 20. 12. 2026)*
 
@@ -166,7 +166,7 @@ Seznam **60 tvorů**, kteří se líhnou z vajec, v aplikaci ještě nejsou (nad
 
 ---
 
-### Přidáno navíc mimo původních 60 (45 druhů; stav ke 29. 12. 2026 = celkem 112 druhů v `nest.js`, v plánu zbývá 80 druhů: 30 z původních 60 + 50 ptáků z ČR)
+### Přidáno navíc mimo původních 60 (45 druhů; stav ke 29. 12. 2026 = celkem 113 druhů v `nest.js`, v plánu zbývá 79 druhů: 29 z původních 60 + 50 ptáků z ČR)
 
 - **Sovy ze světa (4):** sýček králičí (`kralici`), výr virginský (`virginsky`), puštík brýlatý (`brylaty`), výreček americký (`americky`).
 - **Další běžní a vzácní ptáci (24):** sýkora koňadra (`sykora`), kos černý (`kos`), vrabec domácí (`vrabec`), čáp bílý (`cap`), vlaštovka obecná (`vlastovka`), kachna divoká (`kachna`), husa velká (`husa`), ara ararauna (`ara`), stehlík obecný (`stehlik`), sojka obecná (`sojka`), straka obecná (`straka`), strakapoud velký (`strakapoud`), holub hřivnáč (`holub`), brhlík lesní (`brhlik`), poštolka obecná (`postolka`), havran polní (`havran`), alkoun úzkozobý (`alkoun`), drozd stěhovavý (`drozd`), cetie jižní (`cetie`), emu hnědý (`emu`), tinama větší (`tinama`), sokol stěhovavý (`sokol`), kulík zlatý (`kulik`), vlhovec červenokřídlý (`vlhovec`).

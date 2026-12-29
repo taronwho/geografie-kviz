@@ -29,7 +29,7 @@ Domov sdílí jen tvorové, u kterých je to jasné (dinosauři na pravěké mý
 | Rozkvetlá louka (`louka`) | beruška, světluška, šnek, ruměnice | stehlík | | Prolézt se po květech |
 | Vynálezcova dílna (`dilna`) | robot Šroubek | | origami ptáček, křišťálový ptáček | Vyleštit se |
 | Hradní zřícenina (`hrad`) | kokatrice, bazilišek | poštolka | – | Hlídat z hradeb |
-| Bažina u platanu (`bazina`, oddíl 175) | Hydra | – | – | Poslouchat rákosí |
+| Bažina u platanu (`bazina`, oddíl 177) | Hydra | – | – | Poslouchat rákosí |
 | Ohnivé hnízdo na skále (`ohen`) | fénix | | raroh | Ohřát se v plamíncích |
 | Sopečná jeskyně (`sopka`) | salamandra | | | Vyhřát se u lávy |
 | Dračí sluj s pokladem (`sluj`) | dráček | | | Přepočítat poklad |

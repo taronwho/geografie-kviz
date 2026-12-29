@@ -92,6 +92,7 @@
         havran: { id: 'larvy', fact: 'Havrani rádi chodí po čerstvě zoraném poli za traktorem: v obrácené půdě je larev nejvíc.' },
         kulik: { id: 'larvy', fact: 'Kulík zlatý vytahuje z vlhké půdy larvy tiplic. Popoběhne, zastaví se, podívá se a klovne.' },
         dudek: { id: 'larvy', fact: 'Dudek chocholatý dlouhým zahnutým zobákem vytahuje ze země larvy brouků a krtonožky.' },
+        vlha: { id: 'cvrcek', fact: 'Vlha pestrá chytá létající hmyz obratně v letu; včelám a vosám před spolknutím oklepe žihadlo o větvičku.' },
         kivi: { id: 'larvy', fact: 'Kivi zapíchne dlouhý zobák hluboko do půdy a vytáhne kromě žížal i larvy brouků a cikád.' },
         axolotl: { id: 'larvy', fact: 'Axolotl ve svém mexickém jezeře chytá larvy vodního hmyzu, červy a drobné korýše.' },
         koi: { id: 'larvy', fact: 'Kapr nasaje bahno ze dna, larvy hmyzu si v tlamě vybere a zbytek vyplivne. Voda se za ním proto kalí.' },

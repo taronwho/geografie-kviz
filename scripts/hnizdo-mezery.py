@@ -399,7 +399,7 @@ MEZERY = {
     'jednorozec-3': [(363, 132), (244, 250), (116, 348), (156, 350), (186, 394), (290, 396), (296, 431)],
     'jednorozec-4': [(236, 306), (102, 332), (110, 346), (147, 355), (185, 337), (153, 427), (204, 417), (118, 382), (382, 111), (358, 108), (152, 268), (312, 385), (290, 431)],
     'jednorozec-5': [(385, 108), (408, 252), (320, 385), (163, 246), (438, 68), (388, 198), (356, 334), (192, 346), (148, 348), (144, 396), (326, 430), (154, 429), (298, 434)],
-    # Hydra a bazilišek (docs/obrazky/135-hydra-bazilisek.md): mezi krky, za ploutvemi, mezi cípy koruny, mezi šupinami na šíji a u ocasu
+    # Hydra a bazilišek (docs/obrazky/136-hydra-bazilisek.md): mezi krky, za ploutvemi, mezi cípy koruny, mezi šupinami na šíji a u ocasu
     'hydra-5': [(370, 258), (245, 268), (400, 280), (225, 302), (245, 345)],
     'bazilisek-1': [(144, 397)],
     'bazilisek-2': [(364, 188), (338, 190), (382, 336)],

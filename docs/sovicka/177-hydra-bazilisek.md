@@ -1,6 +1,6 @@
-## 175. Hydra a bazilišek: dva legendární tvorové a domov Bažina u platanu (29. 12. 2026, schéma 130)
+## 177. Hydra a bazilišek: dva legendární tvorové a domov Bažina u platanu (29. 12. 2026, schéma 131)
 
-Dva bájní tvorové ze seznamu v oddílu 58 (celkem 114 druhů v `nest.js`). Oba jsou `tier: 'super'` s legendárním vejcem. `LEGEND_CHANCE` ani ostatní šance se nemění, legendárních vajec je 15 a o 6 % se dělí rovným dílem.
+Dva bájní tvorové ze seznamu v oddílu 58 (celkem 115 druhů v `nest.js`). Oba jsou `tier: 'super'` s legendárním vejcem. `LEGEND_CHANCE` ani ostatní šance se nemění, legendárních vajec je 15 a o 6 % se dělí rovným dílem.
 
 | | Hydra (`hydra`) | Bazilišek (`bazilisek`) |
 | --- | --- | --- |
@@ -19,8 +19,8 @@ Dva bájní tvorové ze seznamu v oddílu 58 (celkem 114 druhů v `nest.js`). Ob
 - **Bažina** (34. místo k bydlení v `DOMOVY` včetně lotosu a nory): den, soumrak a noc, vlastní nepořádek a zážitek Poslouchat rákosí. Platan a pramen jsou podle Pausania, který pod nimi lernskou Hydru popisuje. V Tajemné tůňce prozradí Hydra jen vodní prostředí (`WATER_SP`).
 - **Zážitek s animací** v `nest-zazitek-ui.js` zatím není, tvorové mají běžnou péči domova s obrázkem.
 - **Duel** (`node scripts/duel-sim.js 60000`): Hydra 49,5 %, bazilišek 49,3 %, bájní průměrně 50,2 %. Mimo 47 až 53 % jsou těsně ptakopysk 53,1 %, Lochneska 53,3 % a pralesnička dvoubarevná 53,4 %. Před přidáním to byli ptakopysk 53,2 % a pralesnička 53,7 %, Lochneska měla 52,0 %. Hydra patří mezi vodní tvory posílené Lesním jezírkem.
-- **Server** (schéma 130, `supabase/aktualizace-129-na-130.sql`): `nest_admin_catalog`, `nest_domov_of`, `nest_domov_ids`. Engine duelu (`duel.js`) se nemění, mění se katalog karet.
+- **Server** (schéma 131, `supabase/aktualizace-130-na-131.sql`): `nest_admin_catalog`, `nest_domov_of`, `nest_domov_ids`. Engine duelu (`duel.js`) se nemění, mění se katalog karet.
 
 Zdroje k bájím: heslo Hydra v Encyclopædia Britannica 1911, Perseus (Herakles, Hydra) a Theoi (Drakon Hydra, Basiliskoi). Kohoutí zakokrhání a souhvězdí Hydry (největší z 88) jsou z obecných znalostí, při téhle práci se znovu neověřovaly.
 
-Obrázky, prompty a kontrola: `docs/obrazky/135-hydra-bazilisek.md`.
+Obrázky, prompty a kontrola: `docs/obrazky/136-hydra-bazilisek.md`.

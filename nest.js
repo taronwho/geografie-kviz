@@ -191,6 +191,7 @@
         kulik: { paint: true, name: 'Kulík zlatý', short: 'Kulík', tier: 'vzacne', bird: true, g: 'm', wings: true, fact: 'Severský bahňák vřesovišť a tundry, který na jaře obléká zlatě skvrnitý svatební šat s černou hrudí a ostrým bílým pruhem. Při tahu uletí tisíce kilometrů a snáší čtyři hruškovitá okrová vejce špičkami k sobě.' },
         vlhovec: { paint: true, name: 'Vlhovec červenokřídlý', short: 'Vlhovec', tier: 'vzacne', bird: true, g: 'm', wings: true, fact: 'Severoamerický obyvatel mokřadů a rákosin. Samce bezpečně poznáš podle sametově černého peří a zářivě šarlatové skvrny se žlutým lemem na křídle, kterou hrdě ukazuje při obhajobě svého území.' },
         dudek: { paint: true, name: 'Dudek chocholatý', short: 'Dudek', tier: 'vzacne', bird: true, g: 'm', wings: true, fact: 'Pestrý pták pastvin a starých sadů, u nás vzácný a nejčastější na jižní Moravě. Chocholku rozevře do vějíře, když přistane nebo se vyleká. Dlouhým zahnutým zobákem vytahuje ze země krtonožky a larvy, hnízdí v dutinách.' },
+        vlha: { paint: true, name: 'Vlha pestrá', short: 'Vlha', tier: 'vzacne', bird: true, g: 'f', wings: true, sink: [0, 0, 0, 0.03, 0.03, 0.06], fact: 'Jeden z nejpestřejších ptáků Evropy, který v létě hnízdí i na jižní Moravě. Má tyrkysové břicho, žluté hrdlo s černým límcem a kaštanový hřbet. Hnízdo si vyhrabává jako hlubokou noru v hlinitých a písčitých stěnách.' },
         // Vzácný plaz ze vzácného vejce (docs/SOVICKA.md oddíl 56, docs/OBRAZKY.md oddíl 74): první vzácný tvor, který není sova ani pták.
         // Fáze CREATURE_PHASES, texty a hlášky jako tvor, bez křídel. Pohádkové barvy jako vzácní ptáci (paint) a pro původní barvu navíc
         // mění odstín a sytost podle nálady (moodCol, stejně jako skutečný chameleon díky drobným krystalkům v kůži).
@@ -294,7 +295,7 @@
         // water = dýchá pod vodou, texty péče a nemocí podle toho (nest-skupiny.js). Bydlí spolu v podvodní zahradě.
         koi: { paint: true, name: 'Kapr koi', short: 'Kapr koi', tier: 'vzacne', fish: true, water: true, g: 'm', wings: false, fact: 'Pestrobarevný kapr, kterého vyšlechtili v Japonsku. Říká se mu tam nišikigoi, brokátový kapr. Dožívá se desítek let, pozná, kdo ho krmí, a naučí se brát jídlo z ruky.' },
         krevetka: { name: 'Krevetka sladkovodní', short: 'Krevetka', say: 'krevetka', tier: 'super', bug: true, water: true, g: 'f', wings: false, fact: 'Drobná krevetka z potoků a jezírek východní Asie, měří 3 až 4 centimetry. Samička nosí vajíčka pod zadečkem a ovívá je nožkami. Vylíhnou se z nich rovnou hotové malé krevetky.' },
-        // Hydra a bazilišek (29. 12. 2026, schéma 130, docs/sovicka/175-hydra-bazilisek.md): Hydra bydlí v bažině, bájný bazilišek na zřícenině
+        // Hydra a bazilišek (29. 12. 2026, schéma 131, docs/sovicka/177-hydra-bazilisek.md): Hydra bydlí v bažině, bájný bazilišek na zřícenině
         hydra: { name: 'Hydra', short: 'Hydra', say: 'hydra', tier: 'super', kind: 'pohadka', g: 'f', wings: false, fact: 'Mnohohlavý vodní had z řeckých bájí, který žil v bažinách u Lerny. Kolik měl hlav, vypráví každý jinak: nejčastěji devět, někde i padesát nebo sto. Ve skutečnosti nikdy nežil.' },
         bazilisek: { name: 'Bazilišek', short: 'Bazilišek', say: 'bazilišek', tier: 'super', kind: 'pohadka', g: 'm', wings: false, fact: 'Král hadů ze středověkých knih o zvířatech. Jeho jméno znamená v řečtině „malý král“ a na hlavě nosí něco jako korunku. Lidé věřili, že jeho pohled je smrtící a že se bojí lasičky. Ve skutečnosti nikdy nežil.' }
     };
@@ -585,7 +586,7 @@
         bodlinkove: { sp: 'jezura', tone: 'kremova', name: 'Bodlinkové vejce', hint: 'Tmavé leštěné dřevo s řadami bodlinek a jantarovou cestou.', fx: '#f0a030' },
         // Sluneční vejce (legendární Yatagarasu, 27. 12. 2026): tmavý obsidián se zlatým slunečním znamením
         slunecni: { sp: 'yatagarasu', tone: 'zlata', name: 'Sluneční vejce', hint: 'Tmavý obsidián se zlatými švy a zářícím slunečním znakem.', fx: '#e6b234', legend: true },
-        // Hydra a bazilišek (29. 12. 2026, oddíl 175): vejce nic neprozradí, ani hlavy, ani korunu
+        // Hydra a bazilišek (29. 12. 2026, oddíl 177): vejce nic neprozradí, ani hlavy, ani korunu
         bismutove: { sp: 'hydra', tone: 'fialova', name: 'Bismutové vejce', hint: 'Duhově lesklé schůdky bismutu stočené do čtverců.', fx: '#7a4fd0', legend: true },
         rozetove: { sp: 'bazilisek', tone: 'modra', name: 'Rozetové vejce', hint: 'Barevná skla složená do rozety z okna katedrály.', fx: '#e0a83a', legend: true },
         // Pět vajec z leštěných kamenů (28. 12. 2026, oddíl 150): hladký ovál, zlatá výzdoba uvnitř obrysu, nic nenapoví pravěk ani vodu
@@ -705,7 +706,7 @@
         pastelkova: { name: 'Pastelková', loc: 'pastelkové', tier: 'vzor', only: ['jezura'], hex: '#e8743b' },
         // Yatagarasu se zlatými švy japonského kintsugi a zářícím sluncem na hrudi (27. 12. 2026, docs/obrazky/125-konik-mlok-yatagarasu-zaby.md)
         kintsugi: { name: 'Zlatý kintsugi', loc: 'zlatého kintsugi', tier: 'vzor', only: ['yatagarasu'], hex: '#c89b2d', noun: true },
-        // Hydra jako červenofigurová váza s meandrem, bazilišek jako iniciála ve středověkém rukopisu (29. 12. 2026, oddíl 175)
+        // Hydra jako červenofigurová váza s meandrem, bazilišek jako iniciála ve středověkém rukopisu (29. 12. 2026, oddíl 177)
         anticka: { name: 'Antická váza', loc: 'antické vázy', tier: 'vzor', only: ['hydra'], hex: '#c4622d', noun: true },
         iluminovana: { name: 'Iluminovaná', loc: 'iluminované', tier: 'vzor', only: ['bazilisek'], hex: '#1f4aa0' },
         // Pravěcí tvorové (28. 12. 2026, oddíl 150): triceratops jako mozaika z barevných kamínků, stegosaurus s deskami z podzimního
@@ -785,6 +786,7 @@
         kulik: 'Skutečný kulík zlatý má ve svatebním šatu zlatě černě kropenatá záda, černé břicho a výrazný bílý pruh po stranách.',
         vlhovec: 'Skutečný samec vlhovce červenokřídlého je leskle černý se zářivě červenou a žlutě lemovanou skvrnou na křídle.',
         dudek: 'Skutečný dudek chocholatý má skořicové peří, vějířovitou chocholku s černými špičkami a pruhovaná křídla.',
+        vlha: 'Skutečná vlha pestrá má tyrkysové břicho, zářivě žluté hrdlo s černým proužkem, kaštanové temeno a zlatozelená křídla.',
         kareta: 'Skutečná kareta obrovská má olivově hnědý až jantarově žíhaný krunýř a světlé břicho.',
         chobotnice: 'Skutečná chobotnice karibská bývá nejčastěji modrozelená s hnědavým mramorováním, umí ale měnit barvu podle okolí.',
         konik: 'Skutečný mořský koník bývá hnědavý, žlutooranžový až červenohnědý a umí odstín přizpůsobit chaluhám kolem sebe.',
@@ -824,6 +826,7 @@
         kulik: 'Skutečný kulík mění peří podle ročního období, jídlem se nepřebarví. Pohádkové barvy jsou jen ve hře.',
         vlhovec: 'Červené skvrny na křídlech samce vlhovce tvoří karotenoidy z potravy, ostatní barvy tady jsou jen kouzlo hry.',
         dudek: 'Skutečný dudek má vždy skořicové peří a černobíle pruhovaná křídla, jídlem se nepřebarví. Pohádkové barvy jsou jen ve hře.',
+        vlha: 'Skutečná vlha pestrá má své duhové peří dané geny a věkem (mláďata jsou zelenější), jídlem se nepřebarví. Pohádkové barvy jsou jen ve hře.',
         kareta: 'Skutečné karetě barvu krunýře určují geny a věk, jídlem se nezmění. Pohádkové barvy jsou jen ve hře.',
         chobotnice: 'Skutečná chobotnice umí měnit barvu kůže podle okolí a nálady, ne jídlem. Pohádkové barvy jsou jen ve hře.',
         konik: 'Skutečný mořský koník přizpůsobuje odstín chaluhám kolem sebe, ne podle jídla. Pohádkové barvy jsou jen ve hře.',
@@ -2459,6 +2462,7 @@
         kulik: ['Tlý-í!', 'Plí-í!', 'Zlatá pírka!', 'Vítr ze severu!'],
         vlhovec: ['Konk-la-ríí!', 'Čak-čak!', 'Můj rákos!', 'Červená pírka!'],
         dudek: ['Pu-pu-pú!', 'Ú-pu-pú!', 'Chocholka!', 'Na louku!'],
+        vlha: ['Prürr-prürr!', 'Krrü!', 'Za sluncem!', 'Duhová pírka!'],
         papuchalk: ['Ááá-rr!', 'Šup do vln!', 'Rybička!', 'Brum!'],
         kivi: ['Kii-vii!', 'Šňup-šňup!', 'Křup!', 'Písk!'],
         pav: ['Le-ón!', 'Krásný ocas!', 'Víí-á!', 'Třpyt!'],
@@ -3740,6 +3744,7 @@
         kulik: { hlad: 'zizalky', nalada: 'micek-z-peri', fact: 'Kulík zlatý sbírá na vřesovištích a vlhkých loukách žížaly, brouky, larvy a na podzim i bobule.' },
         vlhovec: { hlad: 'seminka', nalada: 'zvonecek', fact: 'Vlhovec červenokřídlý jí v létě hlavně hmyz u vody a mimo hnízdní období velká hejna zobají semena.' },
         dudek: { hlad: 'kobylky', nalada: 'zrcatko', fact: 'Dudek chocholatý loví na pastvinách a v sadech krtonožky, cvrčky, kobylky a velké larvy brouků.' },
+        vlha: { hlad: 'larvy', nalada: 'pericko-na-proutku', fact: 'Vlha pestrá loví v letu včely, vosy, čmeláky, vážky a další větší hmyz nad teplými loukami a pískovnami.' },
         papuchalk: { hlad: 'rybicka', nalada: 'bubliny', fact: 'Papuchalk umí v zobáku udržet i víc než deset rybiček najednou: přidržuje je jazykem proti drsnému patru.' },
         kivi: { hlad: 'zizalky', nalada: 'siska', fact: 'Kivi loví v noci hlavně žížaly a brouky. Vyčmuchá je dírkami na samotné špičce zobáku.' },
         pav: { hlad: 'seminka', nalada: 'zrcatko', fact: 'Páv jí semínka, bobule, hmyz i drobné ještěrky. Rád se předvádí, i když si jen protahuje peří.' },
@@ -4298,6 +4303,7 @@
         kulik: { name: 'Severský poutník', text: 'Z vlhké louky přinese žížalky a 1 peříčko.', brings: 'žížalky a 1 peříčko', gift: { f: 1, i: { zizalky: 1 } } },
         vlhovec: { name: 'Strážce mokřadu', text: 'Nasbírá mezi stébly hrst semínek pro mládě.', brings: 'semínka', gift: { i: { seminka: 1 } } },
         dudek: { name: 'Korunovaný hledač', text: 'Na teplé louce nachytá kobylky a přidá 1 peříčko.', brings: 'kobylky a 1 peříčko', gift: { f: 1, i: { kobylky: 1 } } },
+        vlha: { name: 'Duhový letec', text: 'Z vyhřáté pískovny přinese cvrčka a 2 peříčka.', brings: 'cvrčka a 2 peříčka', gift: { f: 2, i: { cvrcek: 1 } } },
         papuchalk: { name: 'Lovec z útesu', text: 'Ponoří se do chladných vln a přinese mláděti rybičku.', brings: 'rybičku', gift: { i: { rybicka: 1 } } },
         kivi: { name: 'Noční čmuchal', text: 'Vyčmuchá v mechu čerstvé žížalky pro mládě.', brings: 'žížalky', gift: { i: { zizalky: 1 } } },
         pav: { name: 'Královské pírko', text: 'Nechá mláděti zářivé pírko a 3 peříčka navíc.', brings: '3 peříčka a zrcátko', gift: { f: 3, i: { zrcatko: 1 } } },
@@ -4528,7 +4534,7 @@
         vazka: 'VAZ', svetluska: 'SVE', tarantule: 'TAR', rohac: 'ROH', snek: 'HLE', rumenice: 'RUM', tesarik: 'TES', golias: 'GOL', jezura: 'JEZ',
         havran: 'HAV', krkavec: 'KRK', kareta: 'KAR', chobotnice: 'CHO',
         triceratops: 'TRI', stegosaurus: 'STG', brachiosaurus: 'BCH', archaeopteryx: 'ARC', koi: 'KOI', krevetka: 'KRV',
-        alkoun: 'ALK', drozd: 'DRZ', cetie: 'CET', emu: 'EMU', tinama: 'TIN', sokol: 'SOK', kulik: 'KLK', vlhovec: 'VLH', dudek: 'DUD',
+        alkoun: 'ALK', drozd: 'DRZ', cetie: 'CET', emu: 'EMU', tinama: 'TIN', sokol: 'SOK', kulik: 'KLK', vlhovec: 'VLH', dudek: 'DUD', vlha: 'VLP',
         konik: 'KON', mlok: 'MLK', strasna: 'PRS', dvoubarva: 'DVO', barvirska: 'BAR', trojbarva: 'TRO', rohatka: 'RHT', yatagarasu: 'YAT', hydra: 'HYD', bazilisek: 'BAZ'
     };
     const serialOf = (seed, id, c) => {
@@ -4725,7 +4731,7 @@
         snek: 'Helix pomatia', rumenice: 'Pyrrhocoris apterus', tesarik: 'Rosalia alpina', golias: 'Goliathus goliatus', jezura: 'Tachyglossus aculeatus',
         havran: 'Corvus frugilegus', krkavec: 'Corvus corax', kareta: 'Chelonia mydas', chobotnice: 'Octopus briareus',
         alkoun: 'Uria aalge', drozd: 'Turdus migratorius', cetie: 'Cettia cetti', emu: 'Dromaius novaehollandiae',
-        tinama: 'Tinamus major', sokol: 'Falco peregrinus', kulik: 'Pluvialis apricaria', vlhovec: 'Agelaius phoeniceus', dudek: 'Upupa epops',
+        tinama: 'Tinamus major', sokol: 'Falco peregrinus', kulik: 'Pluvialis apricaria', vlhovec: 'Agelaius phoeniceus', dudek: 'Upupa epops', vlha: 'Merops apiaster',
         konik: 'Hippocampus guttulatus', mlok: 'Salamandra salamandra', strasna: 'Phyllobates terribilis',
         dvoubarva: 'Phyllobates bicolor', barvirska: 'Dendrobates tinctorius', trojbarva: 'Epipedobates tricolor', rohatka: 'Proceratophrys boiei',
         triceratops: 'Triceratops horridus', stegosaurus: 'Stegosaurus stenops', brachiosaurus: 'Brachiosaurus altithorax', archaeopteryx: 'Archaeopteryx lithographica',

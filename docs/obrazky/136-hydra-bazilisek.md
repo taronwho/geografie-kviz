@@ -1,6 +1,6 @@
-## 135. Hnízdo – Hydra, bazilišek, dvě legendární vejce a domov Bažina (29. 12. 2026)
+## 136. Hnízdo – Hydra, bazilišek, dvě legendární vejce a domov Bažina (29. 12. 2026)
 
-**Stav: vygenerováno 29. 12. 2026 v ElevenLabs, model Muse Image 2, zpracováno a zapojeno.** Popis hry je v `docs/sovicka/175-hydra-bazilisek.md`.
+**Stav: vygenerováno 29. 12. 2026 v ElevenLabs, model Muse Image 2, zpracováno a zapojeno.** Popis hry je v `docs/sovicka/177-hydra-bazilisek.md`.
 
 - **20 obrázků, asi 61 kreditů za kus, dohromady asi 1 220 kreditů.** Flow `7Wpo6YW0J72Po2aGrZtp`, poměr 1 : 1, uzly a přesné prompty jsou níž. V aplikaci je 19 obrázků, druhá fáze baziliška se dělala podruhé, protože první pokus vypadal skoro jako fáze 1.
 - Nástroj na nahrání místních souborů v připojení chyběl, předlohou proto byly uzly, které už ve flow jsou.
