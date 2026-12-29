@@ -292,7 +292,7 @@ test('šatník: ikonka místa i vybraná dlaždice mají barvu, kterou má dopln
         const saved = JSON.stringify(Look.prefs(base).acc);
         assert.equal(press('[data-owl-pick]', { owlPick: 'head:helma' }), true);
         let html = Wardrobe.render(ctx());
-        assert.match(html, /data-owl-locked="helma"[\s\S]*Odznak: Posel bohů[\s\S]*v tématu Mytologie/);
+        assert.match(html, /data-owl-locked="helma"[\s\S]*Za odznak Posel bohů: [\s\S]*v tématu Mytologie/);
         assert.equal(JSON.stringify(Look.prefs(base).acc), saved);
         press('[data-owl-slot]', { owlSlot: 'neck' });
         assert.doesNotMatch(Wardrobe.render(ctx()), /data-owl-locked/, 'přepnutí místa kartu zavře');

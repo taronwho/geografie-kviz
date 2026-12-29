@@ -31,12 +31,14 @@
     // Karta zamčené věci: co to je a za co se odemkne (u odznaku i co pro něj udělat). Stojí na místě barev, hned pod mřížkou.
     const lockedCard = (item) => {
         const badge = badgeOf(item);
+        const title = item.level ? `${item.title}: ${howText(item)}` : item.title;
+        const text = item.level ? 'Na této úrovni se odemkne samo.' : badge ? `Za odznak ${badge.title}: ${badge.text}` : howText(item);
         return `<div role="status" data-owl-locked="${escapeHtml(item.id)}" class="flex min-h-[3.25rem] items-center gap-2 rounded-xl bg-amber-50 px-2.5 py-1.5 text-amber-950 ring-1 ring-amber-300 dark:bg-amber-950/50 dark:text-amber-50 dark:ring-amber-700"><i data-lucide="lock" class="h-5 w-5 shrink-0 text-amber-700 dark:text-amber-300"></i>
-            <p class="min-w-0 flex-1 wrap-anywhere text-[13px] font-semibold leading-tight"><b class="font-black">${escapeHtml(item.title)}: ${escapeHtml(howText(item))}</b><span class="mt-0.5 block text-[12px]">${escapeHtml(badge ? badge.text : item.level ? 'Odemkne se samo, až na tuhle úroveň dosáhneš.' : 'Zatím zamčeno.')}</span></p></div>`;
+            <p class="min-w-0 flex-1 wrap-anywhere text-[13px] font-semibold leading-tight"><b class="font-black">${escapeHtml(title)}</b><span class="mt-0.5 block text-[12px]">${escapeHtml(text)}</span></p></div>`;
     };
 
     // Dlaždice doplňku: tlačítko vyplní celou buňku mřížky, mezery mezi dlaždicemi jsou tak součástí dotykové plochy
-    const TILE_HIT = 'flex h-12 w-full items-center justify-center p-0.5 active:scale-95 short:h-11';
+    const TILE_HIT = 'flex h-12 w-full items-center justify-center p-px active:scale-95 short:h-11';
     const TILE = 'relative flex h-full w-full items-center justify-center rounded-xl border-2';
     const TILE_ON = 'border-brand-500 bg-brand-50 dark:bg-brand-950';
     const TILE_OFF = 'border-transparent bg-slate-100 dark:bg-slate-700/60';
@@ -48,7 +50,7 @@
         const selected = Boolean(entry && entry.id === item.id);
         const shown = !open && locked && locked.id === item.id;
         return `<button type="button" data-owl-pick="${item.slot}:${item.id}" aria-pressed="${selected}" ${open ? '' : 'aria-disabled="true"'} title="${escapeHtml(label)}" aria-label="${escapeHtml(label)}" class="${TILE_HIT}">
-            <span class="${TILE} ${selected ? TILE_ON : shown ? 'border-amber-500 bg-amber-50 dark:bg-amber-950/50' : TILE_OFF}">${Owl.iconHtml(item.id, selected ? entry.color : 'original', `${ICON} ${open ? '' : LOCKED_ICON}`)}${open ? '' : LOCK_BADGE}</span></button>`;
+            <span class="${TILE} ${selected ? TILE_ON : shown ? 'border-amber-500 bg-amber-50 dark:bg-amber-950/50' : TILE_OFF}">${Owl.iconHtml(item.id, selected && !entry.flag ? entry.color : 'original', `${ICON} ${open ? '' : LOCKED_ICON}`)}${selected ? flagMark(entry) : ''}${open ? '' : LOCK_BADGE}</span></button>`;
     };
     const plainTile = (slot, id, title, selected, inner) => `<button type="button" data-owl-pick="${slot}:${id}" aria-pressed="${selected}" title="${title}" aria-label="${title}" class="${TILE_HIT}"><span class="${TILE} ${selected ? TILE_ON : TILE_OFF}">${inner}</span></button>`;
     const NONE_ICON = '<i data-lucide="ban" class="h-6 w-6 text-slate-500 dark:text-slate-400"></i>';
@@ -59,11 +61,13 @@
         ? plainTile('face', 'none', 'Monokl', chosen === 'none', MONOCLE_ICON) + plainTile('face', Look.NO_MONOCLE, 'Bez monoklu', chosen === Look.NO_MONOCLE, NO_MONOCLE_ICON)
         : plainTile(slot, 'none', 'Bez doplňku', chosen === 'none', NONE_ICON);
 
+    // Vlaječka s vlajkou státu: malá vlajka v rohu ikonky (ukáže se, až se stáhne, look-owl.js)
+    const flagMark = (entry) => { const src = entry && entry.flag ? Owl.flagSrc(entry.flag) : null; return src ? `<span class="absolute bottom-0 left-0 opacity-0"><img data-owl-flag-img src="${escapeHtml(src)}" alt="" class="h-4 w-6 max-w-none rounded-sm object-cover ring-1 ring-white dark:ring-slate-800"></span>` : ''; };
     // Co je v místě nasazené: název a ikonka ve skutečné barvě (obličej bez doplňku má monokl, nebo „Bez monoklu“)
     const wornIn = (slot, acc) => {
         const entry = acc[slot.id];
         const item = entry ? Look.find('accessories', entry.id) : null;
-        if (item) return { item, name: item.title, icon: Owl.iconHtml(item.id, entry.flag ? 'original' : entry.color, 'h-9 w-9 object-contain short:h-7 short:w-7') };
+        if (item) return { item, name: item.title, icon: Owl.iconHtml(item.id, entry.flag ? 'original' : entry.color, 'h-9 w-9 object-contain short:h-7 short:w-7') + flagMark(entry) };
         if (slot.id === 'face') return Look.monocleShown(acc) ? { name: 'Monokl', icon: '<img src="icons/doplnky/monokl-ikona.webp" alt="" class="h-9 w-9 object-contain short:h-7 short:w-7">' } : { name: 'Bez monoklu', icon: '' };
         return { name: 'Bez doplňku', icon: '' };
     };
@@ -74,7 +78,7 @@
         const worn = wornIn(slot, acc);
         return `<button type="button" data-owl-slot="${slot.id}" aria-pressed="${open}" aria-label="${escapeHtml(`${slot.title}: ${worn.item ? worn.name : worn.name.toLocaleLowerCase('cs')}`)}" title="${escapeHtml(worn.name)}"
             class="${CHIP} h-[4.25rem] w-[4.5rem] flex-col gap-0.5 px-0.5 short:h-14 short:w-16 ${open ? CHIP_ON : CHIP_OFF}">
-            <span class="flex h-9 items-center justify-center short:h-7">${worn.icon || '<i data-lucide="plus" class="h-5 w-5 text-slate-400 dark:text-slate-400"></i>'}</span><span class="text-[12px] font-black leading-tight">${slot.title}</span></button>`;
+            <span class="relative flex h-9 items-center justify-center short:h-7">${worn.icon || '<i data-lucide="plus" class="h-5 w-5 text-slate-400 dark:text-slate-400"></i>'}</span><span class="text-[12px] font-black leading-tight">${slot.title}</span></button>`;
     };
     const robeChip = (ctx, open) => {
         const robe = Look.find('robes', ctx.prefs.robe) || Look.ROBES[0];
@@ -123,7 +127,7 @@
         const rest = all.filter(one => !mine.includes(one));
         const heading = `<div class="flex items-baseline justify-between gap-2"><h3 class="min-w-0 wrap-anywhere text-[13px] font-black leading-tight text-slate-800 dark:text-slate-100">${slot.title}: ${escapeHtml(wornIn(slot, acc).name)}</h3><span data-owl-count class="shrink-0 text-[12px] font-bold text-slate-500 dark:text-slate-400">Máš ${mine.length} z ${all.length}</span></div>`;
         const below = locked ? lockedCard(locked) : item ? colorPanel(slot.id, entry, item, ctx) : '';
-        return `${heading}<div data-owl-items="${slot.id}" class="-mx-1 grid grid-cols-[repeat(auto-fill,minmax(2.6rem,1fr))] content-start" role="group" aria-label="${escapeHtml(`Doplňky: ${slot.title}`)}">${firstTiles(slot.id, entry ? entry.id : 'none')}${[...mine, ...rest].map(one => tile(one, ctx, entry)).join('')}</div>${below ? `<div data-owl-below>${below}</div>` : ''}`;
+        return `${heading}<div data-owl-items="${slot.id}" class="-mx-1 grid grid-cols-8" role="group" aria-label="${escapeHtml(`Doplňky: ${slot.title}`)}">${firstTiles(slot.id, entry ? entry.id : 'none')}${[...mine, ...rest].map(one => tile(one, ctx, entry)).join('')}</div>${below ? `<div data-owl-below>${below}</div>` : ''}`;
     };
 
     // Karta zamčené věci patří jen k poslednímu klepnutí: zmizí po přepnutí místa a v nově otevřeném okně
@@ -144,7 +148,7 @@
         return `<div class="flex flex-col gap-1.5 px-1">
             <div data-owl-slots class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center">
                 <div class="z-10 flex flex-col gap-2 short:gap-1.5">${chips[0]}${chips[1]}</div>
-                <div class="flex min-w-0 flex-col items-center gap-1 pt-7 short:pt-5">${Owl.logoHtml('', 'h-32 w-auto drop-shadow-lg short:h-24', acc)}<div class="z-10 flex flex-col items-center gap-0.5">${robeChip(ctx, open === ROBE_SLOT)}${ageCaption()}</div></div>
+                <div class="flex min-w-0 flex-col items-center gap-1 pt-7 short:pt-5">${Owl.logoHtml('', 'h-36 w-auto drop-shadow-lg short:h-28', acc)}<div class="z-10 flex flex-col items-center gap-0.5">${robeChip(ctx, open === ROBE_SLOT)}${ageCaption()}</div></div>
                 <div class="z-10 flex flex-col gap-2 short:gap-1.5">${chips[2]}${chips[3]}</div>
             </div>
             ${look ? `<p data-owl-look-line class="-my-0.5 flex justify-center">${Owl.lookTagHtml(look)}</p>` : ''}
@@ -235,5 +239,5 @@
     };
 
     Look.register({ id: 'owl', tab: 'owl', title: 'Doplňky Mudrlanta', noTitle: true, tight: true, order: 5, render, click, change, apply: (prefs) => Owl.refresh(prefs.acc || {}) });
-    return { adopt, ROBE_SLOT, LOCK_BADGE, lockedCard, render, click, change };
+    return { adopt, ROBE_SLOT, LOCK_BADGE, LOCK_BADGE_TOP: LOCK_BADGE.replace('bottom-0', 'top-0'), lockedCard, render, click, change };
 });

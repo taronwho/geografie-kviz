@@ -106,7 +106,7 @@
                     <span class="relative flex h-[4.5rem] w-full min-w-0 flex-col items-center justify-center rounded-xl border-2 short:h-16 ${selected ? 'border-brand-500 bg-brand-50 dark:bg-brand-950' : locked === item ? 'border-amber-500 bg-amber-50 dark:bg-amber-950/50' : 'border-transparent bg-slate-100 dark:bg-slate-700/60'}">
                         <span class="flex h-11 w-11 items-center justify-center short:h-10 ${item.custom ? 'robe-rainbow rounded-full p-0.5' : ''}"><img src="${art}" alt="" data-keep ${item.custom ? `data-robe-preview data-robe-color="${esc(color)}"` : ''} class="h-full w-full object-contain ${item.custom ? 'rounded-full bg-slate-100 dark:bg-slate-700' : ''} ${open ? '' : 'opacity-60 saturate-50'}"></span>
                         <span class="text-[11px] font-black leading-tight text-slate-700 dark:text-slate-200">${esc(open ? shortTitle(item) : how.replace('Úroveň', 'Úr.'))}</span>
-                        ${open || !Wardrobe ? '' : Wardrobe.LOCK_BADGE}
+                        ${open || !Wardrobe ? '' : Wardrobe.LOCK_BADGE_TOP}
                     </span></button>`;
             }).join('');
             const current = Look.find('robes', chosen) || Look.ROBES[0];
