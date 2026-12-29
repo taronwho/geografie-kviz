@@ -301,6 +301,13 @@ test('odměny: truhla, ochrana série, diplomy, sdílení obrázku', { skip: !ch
             assert.equal(scroll.y, 0, `záložka Postup bez posouvání (přetéká o ${scroll.y} px)`);
             await tab.click('#tab-postup [data-open-mastery-all]');
             assert.equal(await tab.locator('#dialog-overlay [data-mastery-dialog] [data-mastery]').count(), 16, 'mistrovství všech témat');
+            // Součet hvězd, tři podoby tématu (300 položek plné mistrovství s pečetí, 70 položek tři hvězdy a pruh k další, bez hvězd obrys)
+            assert.equal(await tab.textContent('[data-mastery-total]'), '8 z 80 hvězd');
+            assert.equal(await tab.locator('[data-mastery="zemepis"].mis-plne .mis-hvezda-ma').count(), 5, 'plné mistrovství: pět zlatých hvězd');
+            assert.equal(await tab.locator('[data-mastery="zemepis"] .dip-pecet').count(), 1, 'plné mistrovství má pečeť');
+            assert.equal(await tab.locator('[data-mastery="historie"].mis-cast .mis-hvezda-ma').count(), 3);
+            assert.equal(await tab.$eval('[data-mastery="historie"] [data-progress]', bar => bar.style.width), '11%', 'pruh: 10 z 90 položek k další hvězdě');
+            assert.equal(await tab.locator('#dialog-overlay .mis-nic').count(), 14, 'témata bez hvězd');
             assert.ok((await overflow(tab)).y <= 0, 'okno Mistrovství témat bez posouvání');
             await tab.keyboard.press('Escape');
             assert.doesNotMatch(await tab.textContent('#tab-postup'), /sláva/, 'odznak jen pro slávu neuvádí odměnu');
@@ -320,6 +327,7 @@ test('odměny: truhla, ochrana série, diplomy, sdílení obrázku', { skip: !ch
             await tab.click('[data-rewards-info="diplomas"]');
             await tab.waitForSelector('[data-diplomas] [data-diploma="zemepis"]');
             await shot(tab, `diplomy-${tag}`);
+            assert.equal(await tab.$eval('[data-diploma="historie"] [data-progress]', bar => bar.style.width), '23%', 'pruh: 70 z 300 položek k diplomu');
             assert.ok((await overflow(tab)).y <= 0, 'okno Diplomy bez posouvání');
             // Zamčený diplom ukáže, co chybí
             await tab.click('[data-diploma="historie"]');
