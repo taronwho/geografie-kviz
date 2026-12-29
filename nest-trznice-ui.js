@@ -237,7 +237,7 @@
                 const result = Nest.buyItem(load(), id, today(), n);
                 if (!result.ok) { if (result.full) openFull(); else deps.showToast(result.reason); return; }
                 save(result.state);
-                sound('nest');
+                sound('burza-prodej');
                 deps.closeDialog();
                 deps.showToast(n > 1 ? `Koupeno: ${item.name} ${n}×` : `Koupeno: ${item.name}`);
                 render();
@@ -282,7 +282,7 @@
                 const result = Nest.sellItem(load(), id, p.n, today(), now(), { takeDown: true });
                 if (!result.ok) { deps.showToast(result.reason); return; }
                 save(result.state);
-                sound('nest');
+                sound('burza-prodej');
                 ctx.sellPick = null;
                 deps.closeDialog();
                 deps.showToast(`Prodáno: ${item.name} ${result.n}×. +${plural(result.feathers, 'peříčko', 'peříčka', 'peříček')}`);
@@ -304,6 +304,7 @@
                 const result = Nest.buyEgg(load(), today(), offerId, now(), ctx.lastHome);
                 if (!result.ok) { deps.showToast(result.reason); return; }
                 save(result.state);
+                sound('burza-prodej');
                 deps.closeDialog();
                 deps.showToast(result.toNest ? `Vejce je ${Nest.whereOf(result.place)}.` : 'Vejce je ve skladu.');
                 if (result.toNest) { ctx.view = result.place; ctx.lastHome = ctx.view; ctx.dropIn = true; }
@@ -317,7 +318,7 @@
             const result = Nest.buyItem(load(), itemId, today());
             if (!result.ok) { if (result.full) openFull(); else deps.showToast(result.reason); return false; }
             save(result.state);
-            sound('nest');
+            sound('burza-prodej');
             deps.showToast(`Koupeno: ${Nest.ITEMS[itemId].name}`);
             return true;
         };

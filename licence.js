@@ -103,7 +103,46 @@
         }));
     };
 
+    // --- Zvuky Hnízda (zvuky/zdroje.json, oddíl 96): skutečné nahrávky s autorem a licencí, zvlášť zvuky vytvořené generátorem ---
+    const isMade = (source) => /ElevenLabs/.test(String(source.databaze || ''));
+    const partsOf = (sound) => (Array.isArray(sound.casti) ? sound.casti : [sound]);
+    const link = (url, text) => (safeUrl(url) ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(text)}</a>` : escapeHtml(text));
+    const SHARE = 'Upravený zvuk je pod stejnou licencí.';
+    const soundGroups = (list) => {
+        const real = list.filter(sound => partsOf(sound).some(source => !isMade(source)));
+        const byName = (a, b) => a.jmeno.localeCompare(b.jmeno, 'cs');
+        return [
+            { id: 'nahravky-hlasy', label: 'Hlasy zvířat, skutečné nahrávky', list: real.filter(sound => sound.druhVeHre).sort(byName) },
+            { id: 'nahravky-ostatni', label: 'Pohyb, předměty a složené zvuky ze skutečných nahrávek', list: real.filter(sound => !sound.druhVeHre).sort(byName) },
+            { id: 'vytvorene', label: 'Zvuky vytvořené umělou inteligencí, nejsou to nahrávky', list: list.filter(sound => !real.includes(sound)).sort(byName) }
+        ];
+    };
+    const soundRowHtml = (sound) => {
+        const parts = partsOf(sound);
+        const species = [...new Set(parts.map(source => source.druh).filter(Boolean))].join(', ');
+        const note = (text) => (text ? `<span class="block text-xs text-slate-500 dark:text-slate-400">${escapeHtml(text)}</span>` : '');
+        const author = (source) => (isMade(source) ? 'Vytvořeno pro Mudrlanta v ElevenLabs' : `${escapeHtml(source.autor)}, ${link(source.stranka, `${String(source.databaze).split(' (')[0]} ${source.cislo}`)}`);
+        const license = (source) => (isMade(source) ? 'Vytvořeno pro hru' : link(source.licenceAdresa, source.licence));
+        const share = parts.some(source => /BY-SA/.test(source.licence)) ? SHARE : '';
+        const lines = (fn) => parts.map(source => `<span class="block">${fn(source)}</span>`).join('');
+        return `<tr data-sound="${escapeHtml(sound.id)}"><td>${escapeHtml(sound.jmeno)}${note(species)}${note(sound.poznamka)}</td><td>${lines(author)}</td><td>${lines(license)}${note(`Úpravy: ${sound.zmeny}.`)}${note(share)}</td></tr>`;
+    };
+    const soundTableHtml = (list) => `<div class="overflow-x-auto"><table class="licence-table"><thead><tr><th>Zvuk</th><th>Autor a zdroj</th><th>Licence a úpravy</th></tr></thead><tbody>${list.map(soundRowHtml).join('')}</tbody></table></div>`;
+    const soundsHtml = (list) => soundGroups(list).map(group => `<details class="licence-topic" data-sounds="${group.id}">
+                <summary><span>${escapeHtml(group.label)}</span><span class="text-xs font-semibold text-slate-500 dark:text-slate-400">${group.list.length} zvuků</span></summary>
+                <div class="licence-rows">${soundTableHtml(group.list)}</div>
+            </details>`).join('');
+    const initSounds = async (box) => {
+        try {
+            const response = await fetch('zvuky/zdroje.json', { cache: 'no-cache' });
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            box.innerHTML = soundsHtml(await response.json());
+        } catch (error) { box.textContent = 'Seznam zvuků se nepodařilo načíst. Zkus to prosím později.'; }
+    };
+
     const init = async () => {
+        const sounds = root.document && root.document.getElementById('licence-sounds');
+        if (sounds) initSounds(sounds);
         const fonts = root.document && root.document.getElementById('licence-fonts');
         if (fonts) fonts.innerHTML = fontsHtml();
         const container = root.document && root.document.getElementById('licence-topics');
@@ -136,5 +175,5 @@
         if (root.document.readyState === 'loading') root.document.addEventListener('DOMContentLoaded', init);
         else init();
     }
-    return { TOPIC_LABELS, FLAG_LABELS, FONTS, fontsHtml, groupByTopic, rowHtml, tableHtml, render, pageUrl, matches };
+    return { TOPIC_LABELS, FLAG_LABELS, FONTS, fontsHtml, soundsHtml, soundGroups, groupByTopic, rowHtml, tableHtml, render, pageUrl, matches };
 });
