@@ -12563,7 +12563,7 @@ language sql immutable set search_path = public as $$
                 ('cetie', 'vzacne', 70, 'malba', '[]', false, false), ('emu', 'vzacne', 70, 'malba', '[]', false, false),
                 ('tinama', 'vzacne', 70, 'malba', '[]', false, false), ('sokol', 'vzacne', 70, 'malba', '[]', false, false),
                 ('kulik', 'vzacne', 70, 'malba', '[]', false, false), ('vlhovec', 'vzacne', 70, 'malba', '[]', false, false),
-                ('dudek', 'vzacne', 70, 'malba', '[]', false, false),
+                ('dudek', 'vzacne', 70, 'malba', '[]', false, false), ('vlha', 'vzacne', 70, 'malba', '[]', false, false),
                 ('chameleon', 'vzacne', 70, 'malba', '[]', false, false), ('jesterka', 'vzacne', 70, 'malba', '[]', false, false),
                 ('uzovka', 'vzacne', 70, 'malba', '[]', false, false), ('varan', 'vzacne', 70, 'malba', '[]', false, false),
                 ('kareta', 'vzacne', 70, 'malba', '[]', false, false),
@@ -12665,7 +12665,7 @@ language sql immutable set search_path = public as $$
             "americky", "sykora", "kos", "vrabec", "cap", "vlastovka", "kachna", "cervenka", "stehlik", "sojka", "straka",
             "strakapoud", "holub", "brhlik", "postolka", "havran", "rousny", "belavy", "krahujova", "snezna", "bradaty", "vyr",
             "blakiston", "trpaslici", "lednacek", "tukan", "plamenak", "papuchalk", "kivi", "pav", "kolibrik", "husa", "labut",
-            "pelikan", "kakadu", "ara", "krkavec", "alkoun", "drozd", "cetie", "emu", "tinama", "sokol", "kulik", "vlhovec", "dudek",
+            "pelikan", "kakadu", "ara", "krkavec", "alkoun", "drozd", "cetie", "emu", "tinama", "sokol", "kulik", "vlhovec", "dudek", "vlha",
             "chameleon", "jesterka", "uzovka", "varan", "kareta", "konik", "mlok", "strasna", "dvoubarva", "barvirska", "trojbarva", "rohatka", "koi",
             "beruska", "vazka", "svetluska", "tarantule",
             "rohac", "snek", "rumenice", "tesarik", "golias", "chobotnice"]'::jsonb)
@@ -19121,7 +19121,8 @@ revoke all on function public.conquest_round_fast(public.conquest_games), public
 -- 128: dudek chocholatý (ptáci z ČR) v katalogu Hnízda (nest_admin_catalog: species i real), viz docs/sovicka/174-dudek-chocholaty.md.
 -- 129: v rychlých hrách Dobývání (kolo po 5 nebo 10 minutách) začne další kolo samo, jakmile všichni dohrají své tahy, a odpočet do dalšího
 --     kola je 5 s místo 10 s, viz blok 129 a docs/sovicka/167-dobyvani-revize.md.
+-- 130: vlha pestrá (ptáci z ČR) v katalogu Hnízda (nest_admin_catalog: species i real), viz docs/sovicka/175-vlha-pestra.md.
 create or replace function public.schema_version() returns integer
-language sql immutable as $$ select 129 $$;
+language sql immutable as $$ select 130 $$;
 revoke all on function public.schema_version() from public, anon;
 grant execute on function public.schema_version() to authenticated;

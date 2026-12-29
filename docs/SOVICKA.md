@@ -182,4 +182,5 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [172. Animace zážitku v Hnízdě: voda, vítr, květy, déšť a slunce (29. 12. 2026)](sovicka/172-animace-zazitku.md)
 - [173. Hudba v Karetním duelu a v Dobývání, volba zvuku ve hře (29. 12. 2026)](sovicka/173-hudba.md)
 - [174. Dudek chocholatý: první pták z rozšíření českých ptáků (29. 12. 2026, schéma 128)](sovicka/174-dudek-chocholaty.md)
+- [175. Vlha pestrá: druhý pták z rozšíření českých ptáků (29. 12. 2026, schéma 130)](sovicka/175-vlha-pestra.md)
 - [176. Obrázky otázek se ukážou hned s otázkou (29. 12. 2026)](sovicka/176-obrazky-otazek-hned.md)

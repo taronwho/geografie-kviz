@@ -80,6 +80,7 @@
         kulik: { z: 'L', g: 'B', d: 'asi 5,2 × 3,6 cm', n: '4 vejce', i: 'asi 27 dní', t: 'Hruškovité, žlutookrové až pískové s velkými tmavě hnědými až černými skvrnami.' },
         vlhovec: { z: 'S', g: 'C', d: 'asi 2,5 × 1,8 cm', n: '3 až 5 vajec', i: 'asi 12 dní', t: 'Bledě modrozelené s tmavými klikyháky, čárkami a skvrnkami hlavně u širšího konce.' },
         dudek: { z: 'S', g: 'C', d: 'asi 2,6 × 1,8 cm', n: '5 až 8 vajec', i: '15 až 16 dní', t: 'Oválné, zprvu bledě modrozelené až šedoolivové, během sezení postupně hnědnoucí v dutině.' },
+        vlha: { z: 'S', g: 'C', d: 'asi 2,6 × 2,2 cm', n: '5 až 7 vajec', i: 'asi 20 dní', t: 'Téměř kulaté, lesklé čistě bílé vejce kladené na konec hluboké nory v písčité stěně.' },
         chameleon: { z: 'S', g: 'F', d: 'asi 1,5 cm', n: '10 až 40 vajec', i: '7 až 12 měsíců', t: 'Kožovitá bělavá skořápka, samice snůšku zahrabe do země.' },
         jesterka: { z: 'S', g: 'F', d: '1,2 až 1,5 cm', n: '5 až 14 vajec', i: 'asi 2 měsíce', t: 'Bílá pergamenová skořápka, před líhnutím houbovitá.' },
         uzovka: { z: 'M', g: 'F', d: 'asi 4 cm', n: '5 až 11 vajec', i: 'asi 8 týdnů', t: 'Krémově bílé, protáhlé, s měkkou pergamenovou skořápkou. Samička je klade třeba do tlejícího listí nebo kompostu.' },

@@ -256,7 +256,8 @@
     // 125 = Převod hry ze staré adresy na mudrlant.eu (prenos_ulozit, prenos_vyzvednout, prenos_potvrdit, prenos_stav).
     // 128 = Dudek chocholatý (ptáci z ČR) v katalogu Hnízda.
     // 129 = Dobývání: v rychlé hře začne další kolo samo, odpočet do dalšího kola 5 s.
-    const REQUIRED_SCHEMA = 129;
+    // 130 = Vlha pestrá (ptáci z ČR) v katalogu Hnízda.
+    const REQUIRED_SCHEMA = 130;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)
     const HISTORY_SIZE = 1500;
     const REQUEST_TIMEOUT = 12000;
@@ -10424,7 +10425,8 @@
                 ${ctaHtml(resume ? 'Hrát dál' : 'Hrát', CTA_BRAND)}
             </button>`;
     };
-    const waitingRows = () => {
+    // conquest = false: bez Dobývání (podmínka Čistého dne, cleanAlerts)
+    const waitingRows = ({ conquest = true } = {}) => {
         const user = multiOn() ? signedUser() : null;
         if (!user) return [];
         const rows = [];
@@ -10434,7 +10436,7 @@
         (Tournament && tournamentView ? tournamentView : []).filter(view => view.state.step === 'play' || view.state.step === 'resume').forEach(view => rows.push(tournamentWaitRow(view)));
         if (ownChallengeInProgress()) rows.push(resumeRowHtml());
         visibleIncoming().forEach(invite => rows.push(incomingRow(invite)));
-        if (ConquestUI) rows.push(...ConquestUI.waitRows());
+        if (conquest && ConquestUI) rows.push(...ConquestUI.waitRows());
         if (Friends) Friends.split(friendRows).incoming.forEach(row => rows.push(Friends.requestRows([row], friendsHelpers())));
         return rows;
     };
@@ -16090,13 +16092,13 @@
 
     // Čistý den (cisty-den-ui.js, docs/sovicka/77-cisty-den.md): všechny hry dne, péče v Hnízdě a žádné čekající upozornění. Upozornění =
     // čipy odměn na Dnes (Truhla, Dárek, Zlatá truhla, Sezóna, Kronika, Včerejší záhada; Záchrana série ne, ta je volba), čekající věci
-    // u Soupeřů (tečka na liště: zápas turnaje, rozehraná výzva, pozvánky, Dobývání na tahu, žádosti o přátelství), žárovka u sovy
+    // u Soupeřů (tečka na liště: zápas turnaje, rozehraná výzva, pozvánky, žádosti o přátelství; Dobývání ne, není mezi hrami dne), žárovka u sovy
     // (zajímavost dne, tip, pozvánka do turnaje už ukázaná) a neotevřené balíčky karet v Hnízdě
     const CLEAN_SCHEMA = 92;
     const cleanAlerts = () => {
         let n = 0;
         try { n += dnesRewards().filter(item => item && item.id !== 'streak-rescue-row').length; } catch (error) { /* bez odměn */ }
-        try { n += waitingRows().length; } catch (error) { /* bez Soupeřů */ }
+        try { n += waitingRows({ conquest: false }).length; } catch (error) { /* bez Soupeřů */ }
         try { if (owlWaiting()) n += 1; } catch (error) { /* bez žárovky */ }
         try { n += nestCtl && nestCtl.packCount ? nestCtl.packCount() : 0; } catch (error) { /* bez Hnízda */ }
         return n;

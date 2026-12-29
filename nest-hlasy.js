@@ -40,7 +40,7 @@
     };
     // Druh bez vlastní nahrávky půjčuje hlas jiného druhu (není to jeho skutečný hlas a nikde se tak neuvádí): dudek volá hluboké měkké
     // „hup hup hup“, nejblíž mu je krátké houkání puštíka bělavého
-    const PUJCENE = { dudek: 'belavy' };
+    const PUJCENE = { dudek: 'belavy', vlha: 'lednacek' };
     // Zvuky dějů: tone = tón ze sound.js, než se soubor stáhne (null = ticho), gain, rank a takes jako v zvuky.js, s = délka,
     // kanal = zvuky, které se navzájem nehromadí (tentýž zazní znovu, až dozní)
     const DEJE = {
