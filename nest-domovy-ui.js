@@ -112,6 +112,14 @@
             ['bubble', [[0.21, 0.57], [0.13, 0.73], [0.83, 0.58], [0.92, 0.72], [0.31, 0.5], [0.7, 0.49]]],
             ['mote', [[0.36, 0.4], [0.45, 0.3], [0.52, 0.24], [0.62, 0.34], [0.68, 0.26]], 'den soumrak'],
             ['glint', [[0.54, 0.06], [0.74, 0.12], [0.6, 0.18], [0.36, 0.17]]]],
+        // Tundra: mlha nad plání, odlesky na jezírku, chmýří suchopýru ve vzduchu, v noci hvězdy (polární záře je v obrázku)
+        tundra: [['mist', [[-0.15, 0.355, 0.6, 0.05], [0.45, 0.42, 0.65, 0.05]]], ['glint', [[0.22, 0.396], [0.31, 0.39], [0.4, 0.4], [0.49, 0.393]], 'den soumrak'],
+            ['pollen', [[0.08, 0.52], [0.16, 0.44], [0.3, 0.34], [0.72, 0.46], [0.9, 0.6]], 'den soumrak'],
+            ['glint', [[0.12, 0.215], [0.28, 0.25], [0.44, 0.2], [0.6, 0.235], [0.78, 0.21], [0.93, 0.25], [0.2, 0.1], [0.54, 0.08], [0.8, 0.12]], 'noc']],
+        // Novozélandský les: paprsky mezi kmeny, mlha u kořenů a kapky z listů stromových kapradin (světlušky na Zélandu nejsou)
+        zeland: [['ray', [[0.12, 0, 0.44, 0.36]], 'den soumrak'], ['moon', [[0.05, 0, 0.55, 0.42]], 'noc'],
+            ['mist', [[-0.15, 0.3, 0.5, 0.08], [0.62, 0.34, 0.5, 0.08], [-0.05, 0.75, 0.6, 0.06]]], ['drop', [[0.26, 0.19], [0.14, 0.24], [0.74, 0.2], [0.88, 0.26]]],
+            ['mote', [[0.24, 0.22], [0.32, 0.28], [0.4, 0.2], [0.2, 0.32]], 'den soumrak'], ['glint', [[0.17, 0.42], [0.83, 0.44], [0.9, 0.7]], 'noc']],
         // Tajemné hnízdo (oddíl 109): mlha při zemi, světlo shora a pár jiskřiček nad mechem
         tajne: [['mist', [[-0.12, 0.46, 0.55, 0.09], [0.55, 0.5, 0.55, 0.09], [0.05, 0.74, 0.6, 0.08]]],
             ['ray', [[0.3, 0, 0.4, 0.42]], 'den'], ['moon', [[0.3, 0, 0.4, 0.42]], 'noc'],
@@ -142,7 +150,7 @@
         nora: [170, 1125, 910, 1300], ohen: [200, 1120, 905, 1330], stit: [210, 1135, 875, 1330], horska: [150, 1063, 950, 1300],
         savana: [280, 1140, 810, 1290], potok: [330, 1135, 850, 1280], kmen: [183, 1136, 895, 1300],
         haj: [130, 1183, 945, 1350], usvit: [160, 1103, 945, 1350], vcelin: [285, 1125, 810, 1330], jezero: [190, 1136, 935, 1350], paseka: [225, 1125, 870, 1350], svatyne: [168, 1140, 960, 1350],
-        tun: [238, 1186, 866, 1350], tajne: [160, 1138, 905, 1350]
+        tun: [238, 1186, 866, 1350], tundra: [198, 1083, 878, 1350], zeland: [188, 1122, 908, 1350], tajne: [160, 1138, 905, 1350]
     };
     // Usazení v pelíšku: o kolik pixelů pozadí jsou nohy dospělého tvora níž než v dubu (60 % výšky pozadí, 1147 px), aby stál uprostřed
     // pelíšku a přední okraj (hrana přední vrstvy, DOMOV_EDGE ve scripts/hnizdo-art.py) mu kryl prsty asi 5–15 px nad nohama jako mech
@@ -150,7 +158,7 @@
     // okrajem (lotos, květinové a ohnivé hnízdo) zůstávají na 0. nest-ui.js fitScene z toho dělá --hn-bed v px scény.
     const BED_PX = {
         pravek: 82, jezirko: 0, prales: 0, zidka: 0, dvorek: 47, louka: 0, dilna: 0, hrad: 12, sopka: 50, sluj: 32, oaza: 98, laguna: 100,
-        kra: 0, utes: 18, nebesa: 78, lotos: 0, nora: 52, ohen: 0, stit: 50, horska: 0, savana: 40, potok: 30, kmen: 0, haj: 100, usvit: 76, vcelin: 54, jezero: 74, paseka: 88, svatyne: 98, tun: 0, tajne: 45
+        kra: 0, utes: 18, nebesa: 78, lotos: 0, nora: 52, ohen: 0, stit: 50, horska: 0, savana: 40, potok: 30, kmen: 0, haj: 100, usvit: 76, vcelin: 54, jezero: 74, paseka: 88, svatyne: 98, tun: 0, tundra: 60, zeland: 30, tajne: 45
     };
     const bedPx = (place) => (Domovy.artReady(place) && BED_PX[Domovy.artKey(place)]) || 0;
     // Svisle celá plocha: o kolik px pozadí stojí všichni (dospělý, mládě i vejce stejně) níž (kladné) nebo výš (záporné) než v dubu.
@@ -160,7 +168,8 @@
     // 21. 12. 2026, robot). Tajemné hnízdo: mechová prohlubeň je níž než dutina dubu. nest-ui.js fitScene: --hn-bed-y.
     // Jezero: skalní tůňka, všichni jsou spodkem těla pod hladinou (přední vrstva scripts/hnizdo-tunka.py, čára ponoru 1150 px).
     // Podvodní zahrada: rovný písek v kruhu z oblázků leží níž, spodek vejce i nohy všech jsou těsně za kamínky přední řady.
-    const BED_Y = { zidka: -87, dilna: -37, tajne: 45, jezero: 26, tun: 88 };
+    // Novozélandský les: rovná vrstva listí leží níž, dospělý stojí v její přední půlce těsně za mechovým okrajem.
+    const BED_Y = { zidka: -87, dilna: -37, tajne: 45, jezero: 26, tun: 88, zeland: 40 };
     const bedY = (place) => (Domovy.artReady(place) && BED_Y[Domovy.artKey(place)]) || 0;
     // Vodorovně: o kolik px pozadí je střed pelíšku vpravo od středu scény (x 540), tvor i vejce se posunou s ním (jinde 0)
     const BED_X = { potok: 50, jezirko: 40, jezero: 14, tun: 12 };
@@ -222,7 +231,9 @@
         jezero: { vlevo: [0.03, 0.42, 0.15, 0.085], vpravo: [0.81, 0.4, 0.15, 0.085], 'mech-l': [0.05, 0.655, 0.11, 0.05], 'mech-r': [0.82, 0.6, 0.11, 0.05] },
         paseka: { vlevo: [0.04, 0.42, 0.15, 0.085], vpravo: [0.81, 0.42, 0.15, 0.085], 'mech-l': [0.08, 0.62, 0.11, 0.05], 'mech-r': [0.84, 0.62, 0.11, 0.05] },
         svatyne: { vlevo: [0.05, 0.42, 0.15, 0.085], vpravo: [0.80, 0.42, 0.15, 0.085], 'mech-l': [0.06, 0.62, 0.11, 0.05], 'mech-r': [0.83, 0.62, 0.11, 0.05] },
-        tun: { vlevo: [0.03, 0.445, 0.15, 0.085], vpravo: [0.82, 0.4, 0.15, 0.085], 'mech-l': [0.05, 0.69, 0.11, 0.05], 'mech-r': [0.85, 0.61, 0.11, 0.05] }
+        tun: { vlevo: [0.03, 0.445, 0.15, 0.085], vpravo: [0.82, 0.4, 0.15, 0.085], 'mech-l': [0.05, 0.69, 0.11, 0.05], 'mech-r': [0.85, 0.61, 0.11, 0.05] },
+        tundra: { vlevo: [0.03, 0.43, 0.15, 0.085], vpravo: [0.81, 0.43, 0.15, 0.085], 'mech-l': [0.05, 0.625, 0.11, 0.05], 'mech-r': [0.83, 0.62, 0.11, 0.05] },
+        zeland: { vlevo: [0.03, 0.42, 0.15, 0.085], vpravo: [0.82, 0.42, 0.15, 0.085], 'mech-l': [0.04, 0.63, 0.11, 0.05], 'mech-r': [0.86, 0.62, 0.11, 0.05] }
     };
     // Tajemné hnízdo ozdoby nemá: vejce v něm jen čeká na vylíhnutí
     const decoAt = (place) => (Domovy.isTajne(place) ? {} : DOMOV_DECO_AT[place] || DECO_AT);

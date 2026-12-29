@@ -178,7 +178,7 @@ FRONT_SNAP = (440, 565)   # úsek hrany (x v pixelech pozadí), který se dolad�
 # Výřezy u devíti domovů posouvají a mírně přibližují obraz, aby pelíšek seděl pod nohama a byl asi v polovině šířky.
 DOMOVY = ['pravek', 'jezirko', 'prales', 'zidka', 'dvorek', 'louka', 'dilna', 'hrad', 'sopka', 'sluj', 'oaza', 'laguna', 'kra', 'utes',
           'nebesa', 'lotos', 'nora', 'ohen', 'stit', 'horska', 'savana', 'potok', 'kmen', 'haj', 'usvit', 'vcelin', 'jezero', 'paseka',
-          'svatyne', 'tun', 'tajne']   # tajne = Tajemné hnízdo, kde se zahřívají vejce s předem daným druhem (docs/OBRAZKY.md oddíl 109), scéna jako domov
+          'svatyne', 'tun', 'tundra', 'zeland', 'tajne']   # tajne = Tajemné hnízdo, kde se zahřívají vejce s předem daným druhem (docs/OBRAZKY.md oddíl 109), scéna jako domov
 DOMOV_TODS = ['den', 'soumrak', 'noc']
 DOMOV_SRC = os.path.join(SRC, 'domovy')
 DOMOV_CROP = (0, 8, 768, 1360)
@@ -190,11 +190,15 @@ DOMOV_CROPS = {'utes': (13.8, 0.3, 710.5, 1257.8), 'oaza': (12.0, 136.3, 700.1, 
                'kmen': (66.6, 0, 628.9, 1113.3), 'haj': (38.7, 150.0, 692.5, 1226.0), 'tajne': (49.0, 172.0, 680.0, 1203.9),
                'usvit': (70, 0, 647, 1145.4), 'vcelin': (34, 0, 710, 1257),
                'jezero': (71.5, 0, 668, 1182.6), 'paseka': (48, 90, 669, 1184.4), 'svatyne': (84.0, 190.0, 668.0, 1182.6),
-               'tun': (52, 36.4, 716, 1267.6)}
+               'tun': (52, 36.4, 716, 1267.6),
+               # Zdroje 1168 × 2064 bodů (oddíl 129), výřez je v bodech zdroje
+               'tundra': (82, 84, 1086, 1922.6), 'zeland': (71, 125, 1061, 1878.4)}
 # Domov s pelíškem moc nízko, nahoře s něčím, co má být vidět (podvodní zahrada: lekníny na hladině). Místo většího výřezu se obraz
 # svisle plynule přeskládá: dvojice (řádek zdroje, nový řádek), mezi nimi hladká křivka. Volná voda se o šestinu stáhne, pelíšek se
 # nezmění a oblázky pod ním se o osminu protáhnou. DOMOV_CROPS se počítá až z takhle upraveného obrazu.
-DOMOV_ROWS = {'tun': [(0, 0), (190, 190), (800, 685), (1045, 930), (1376, 1304)]}
+DOMOV_ROWS = {'tun': [(0, 0), (190, 190), (800, 685), (1045, 930), (1376, 1304)],
+              # Novozélandský les: strom nad norou stažený asi o sedminu, nora a pelíšek beze změny, les pod nimi o desetinu protažený
+              'zeland': [(0, 0), (880, 760), (1540, 1420), (2064, 2004)]}
 # Pelíšek, který Gemini nakreslil moc široký a nízko (háj, věnec z listí): domov_bed() ho i se dnem zmenší a posune ještě ve zdroji
 # (768 × 1376), uvolněnou zem doplní stejnou zemí. outline = obrys pelíšku i s konci listů, ground = kousek čisté země na doplnění
 # (x0, y0, x1, y1), scale = zmenšení, at = střed pelíšku ve zdroji a kam přijde.
@@ -277,15 +281,24 @@ DOMOV_EDGE = {
                (800, 1150), (835, 1130), (860, 1180), (870, 1350)]),
     'svatyne': (10, [(168, 1350), (184, 1238), (231, 1155), (294, 1170), (351, 1200), (419, 1223), (488, 1235), (556, 1238), (624, 1231), (692, 1216),
                 (760, 1193), (828, 1165), (891, 1155), (943, 1228), (960, 1350)]),
+    # Severská tundra: mělký holý důlek na kopečku. Hrana vede po vnitřním kraji mechového okraje, tvor stojí na hlíně v důlku
+    'tundra': (8, [(198, 1350), (205, 1097), (235, 1122), (262, 1142), (290, 1159), (330, 1174), (370, 1188), (400, 1194), (450, 1198), (500, 1200),
+                  (540, 1200), (580, 1199), (610, 1195), (650, 1189), (690, 1185), (730, 1179), (755, 1169), (785, 1159), (805, 1148), (830, 1136),
+                  (850, 1117), (870, 1096), (878, 1350)]),
+    # Novozélandský les: rovná vrstva listí v kruhu z mechu a kapradí, hrana po mechovém okraji vpředu
+    'zeland': (6, [(188, 1350), (196, 1140), (225, 1155), (250, 1172), (272, 1190), (300, 1200), (320, 1215), (345, 1219), (360, 1215), (378, 1218),
+                  (395, 1229), (420, 1235), (450, 1239), (480, 1246), (510, 1245), (540, 1247), (570, 1245), (600, 1243), (625, 1242), (650, 1239),
+                  (680, 1234), (705, 1229), (725, 1224), (740, 1219), (760, 1207), (780, 1200), (800, 1196), (830, 1187), (850, 1173), (870, 1164),
+                  (890, 1150), (900, 1132), (908, 1350)]),
     'tajne': (8, [(160, 1350), (172, 1205), (205, 1153), (250, 1152), (290, 1168), (308, 1184), (350, 1188), (385, 1200), (415, 1213), (450, 1221),
                (490, 1215), (540, 1212), (600, 1216), (650, 1219), (680, 1206), (720, 1194), (748, 1189), (766, 1169), (800, 1159), (850, 1151), (890, 1190), (905, 1350)]),
 }
 # Zvlnění hrany u vláknitých a sypkých pelíšků (seno, větvičky, mech, tráva, vřes, mince, písek, sníh): amplituda v px, ať tvor
 # nemá nohy useknuté rovnou čarou (součet tří sinusovek s pevnou fází podle názvu domova)
 DOMOV_WOBBLE = {'pravek': 3, 'prales': 3, 'dvorek': 3, 'hrad': 2, 'sopka': 2, 'sluj': 3, 'oaza': 2, 'laguna': 2, 'kra': 2, 'utes': 3, 'nora': 3,
-                'ohen': 3, 'stit': 3, 'savana': 3, 'potok': 3, 'haj': 3, 'tajne': 3, 'usvit': 3, 'vcelin': 3, 'jezero': 3, 'svatyne': 3}
+                'ohen': 3, 'stit': 3, 'savana': 3, 'potok': 3, 'haj': 3, 'tajne': 3, 'usvit': 3, 'vcelin': 3, 'jezero': 3, 'svatyne': 3, 'tundra': 3, 'zeland': 2}
 DOMOV_BOTTOM = {'pravek': 1330, 'dvorek': 1295, 'sopka': 1300, 'sluj': 1280, 'oaza': 1350, 'laguna': 1350, 'utes': 1270, 'ohen': 1330, 'savana': 1290,
-                'potok': 1280, 'haj': 1350, 'tajne': 1350, 'usvit': 1350, 'vcelin': 1330, 'jezero': 1350, 'paseka': 1350, 'svatyne': 1350, 'tun': 1350}   # spodní kraj vrstvy (px pozadí), jinak 1260 nebo nejnižší bod hrany
+                'potok': 1280, 'haj': 1350, 'tajne': 1350, 'usvit': 1350, 'vcelin': 1330, 'jezero': 1350, 'paseka': 1350, 'svatyne': 1350, 'tun': 1350, 'tundra': 1350, 'zeland': 1350}   # spodní kraj vrstvy (px pozadí), jinak 1260 nebo nejnižší bod hrany
 PANORAMAS = ['cesta-do-lesa', 'cesta-do-lesa-den', 'cesta-do-lesa-noc']
 # Okolí voliéry Sovího lesa (dokreslené do stran, nahoru i dolů): původní obrázek na EXT_AT, zakrytý prostředek EXT_HOLE (x0, y0, x1, y1)
 EXTENDED = ['sovi-les-siroky', 'sovi-les-siroky-den', 'sovi-les-siroky-noc']
