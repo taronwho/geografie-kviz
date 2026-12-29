@@ -960,9 +960,10 @@
         // Zvuk a vibrace zapadnutí; po složení celého obrázku slavnostní tón
         const snapFeedback = (done) => {
             if (!deps.sound) return;
-            deps.sound.play(done ? 'puzzle' : 'snap');
+            deps.sound.play(done ? 'skladacka-hotovo' : 'skladacka-zapadne');
             deps.sound.vibrate(done ? 'puzzle' : 'snap');
         };
+        const liftSound = () => { if (deps.sound) deps.sound.play('skladacka-zvedni'); };
         // Pokus o položení (klepnutím i tažením); from = obdélník, odkud dílek přiletěl (tažení), jinak null
         const attempt = (piece, slot, from = null) => {
             if (!game || game.done) return 'none';
@@ -1008,7 +1009,7 @@
             if (!game || game.done || settled(game, slot)) return;
             message = '';
             if (selected !== null && selected !== slot) attemptSwap(selected, slot);
-            else { selected = selected === slot ? null : slot; snapSlot = -1; renderPlay(); }
+            else { selected = selected === slot ? null : slot; if (selected !== null) liftSound(); snapSlot = -1; renderPlay(); }
             const again = deps.appContent.querySelector(`button[data-pz-slot="${slot}"]`);
             if (again) again.focus({ preventScroll: true });
         };
@@ -1122,6 +1123,7 @@
         const tapPiece = (id) => {
             if (!game || game.done || !game.tray.includes(id)) return;
             selected = selected === id ? null : id;
+            if (selected !== null) liftSound();
             message = '';
             snapSlot = -1;
             renderPlay();
@@ -1164,6 +1166,7 @@
                 if (!drag.ghost) {
                     if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < DRAG_START) return;
                     startGhost(event);
+                    liftSound();
                 }
                 event.preventDefault();
                 moveGhost(event.clientX, event.clientY);

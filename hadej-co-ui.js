@@ -65,7 +65,7 @@
     };
     const shortOf = (id) => SHORT[id] || Co.QUESTIONS[id].text;
     // Druh odpovědi podle věty: ano, ne, slovo (barva značky v zápisu)
-    const toneOf = (answer) => (/^Ano\b/.test(answer) ? 'yes' : /^Ne\b/.test(answer) ? 'no' : 'word');
+    const toneOf = (answer) => (/^Ano[., ]/.test(answer) ? 'yes' : /^Ne[., ]/.test(answer) ? 'no' : 'word');
     const TONE_ICON = { yes: 'check', no: 'x', word: 'quote', miss: 'x' };
     // Popisek špatného tipu v zápisu stop podle vyhodnocení (hadej-co-tip.js closeness)
     const CLOSE_LABEL = { part: 'Tip, část názvu sedí', kin: 'Tip, blízko, jiný druh' };
@@ -462,7 +462,7 @@
             celebrate = false;
             view = round.done ? 'done' : 'play';
             render();
-            if (view === 'play' && !round.log.length) sound('stamp');
+            if (view === 'play' && !round.log.length) sound('hadej-karta');
             // Nová pravidla poprvé: okno s pravidly (i když hra přišla rovnou z karty na Dnes nebo z archivu, bez úvodu)
             if (view === 'play' && Co.usesTiers(round) && !rulesSeen()) showRules();
             // Tvary jmen pro psaný tip (hadej-co-tip.js) se spočítají předem, když prohlížeč nic nedělá (první tip pak nečeká)
@@ -530,7 +530,7 @@
             celebrate = !calm();
             view = 'done';
             render();
-            sound(round.won ? (Co.isMaster(round) ? 'record' : 'correct') : 'wrong');
+            sound(round.won ? 'hadej-uhodnuto' : 'wrong');
             if (bonus) U.sparks(q('[data-hadej-sparks]'), calm());
             celebrate = false;
         };
@@ -551,10 +551,12 @@
                 if (round !== asked || view !== 'play') return;
                 // Druh odhalený Co jsi zač? nebo od 23. 12. 2026 otázkami na druh: otázky druhu přijedou jedna po druhé
                 render({ focus: null }, { fresh: !calm(), unlocked: round.revealed && !wasRevealed && !calm(), prevOffer: calm() ? null : before });
+                // Zvuk s kartičkou odpovědi: ano, ne, jiná odpověď (Jsem kapalina.) jako nová nápověda
+                const reply = String((history().pop() || {}).answer || '');
+                sound(/^Ano[., ]/.test(reply) ? 'hadej-ano' : /^Ne[., ]/.test(reply) ? 'hadej-ne' : 'hadej-karta');
                 const counter = q('[data-hadej-counter]');
                 if (counter && !calm()) { counter.classList.remove('hadej-bump'); void counter.offsetWidth; counter.classList.add('hadej-bump'); }
             };
-            sound(round.revealed && !wasRevealed ? 'stamp' : 'correct');
             // Otázka s cenou: žeton vybraného štítku nejdřív zazáří (hadej-cena-glow) a nová stopa přijde asi o 200 ms později;
             // stav hry je uložený hned, při omezeném pohybu se překreslí bez čekání
             const coin = tiers && !calm() ? q(`[data-hadej-offer] [data-q="${id}"] .hadej-cena`) : null;

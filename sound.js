@@ -159,6 +159,28 @@
                 return true;
             } catch (error) { return false; }
         };
+        // Zahraje, až dozní tón odpovědi a zvuky, které teď hrají (série, článek řetězu, oslava), ať nezní přes sebe. Hra na nic nečeká.
+        // Co by přišlo pozdě, se vynechá. Tóny správně a špatně řada nikdy nezdrží
+        const FOLLOW_MAX = 2;
+        const FOLLOW_GAP = 0.6; // odstup dvou čekajících zvuků: první se teprve rozezní, pak se počítá jeho skutečná délka
+        let followUntil = 0;
+        const follow = (name) => {
+            if (!prefs.sound || !ctx || !master || ctx.state !== 'running' || hidden()) return false;
+            const now = ctx.currentTime;
+            const until = now + FOLLOW_MAX;
+            const start = Math.max(now, busyUntil, followUntil, files && files.freeAt ? files.freeAt() : 0);
+            if (start > until) return false;
+            followUntil = start + FOLLOW_GAP;
+            const run = () => {
+                // Zvuk před ním mezitím začal hrát: počká na něj, dokud to má smysl
+                const rest = (files && files.freeAt ? files.freeAt() : 0) - ctx.currentTime;
+                if (rest > 0.02 && ctx.currentTime + rest <= until) setTimeout(run, rest * 1000);
+                else if (rest <= 0.02) play(name);
+            };
+            if (start - now <= 0.02) return play(name);
+            setTimeout(run, (start - now) * 1000);
+            return true;
+        };
         const vibrate = (name) => {
             if (!prefs.vibration || !canVibrate() || hidden() || !(name in VIBRATIONS)) return false;
             try { return nav.vibrate(VIBRATIONS[name]) !== false; } catch (error) { return false; }
@@ -179,7 +201,7 @@
         if (doc && doc.addEventListener) {
             for (const type of ['pointerdown', 'touchend', 'keydown', 'click']) doc.addEventListener(type, unlock, { capture: true, passive: true });
         }
-        return { prefs: getPrefs, set, unlock, prepare, play, vibrate, answer, canVibrate, hasAudio: () => Boolean(AudioContextClass) };
+        return { prefs: getPrefs, set, unlock, prepare, play, follow, vibrate, answer, canVibrate, hasAudio: () => Boolean(AudioContextClass) };
     };
 
     return { KEY, DEFAULTS, SOUNDS, VIBRATIONS, MASTER, lengthOf, readPrefs, create };
