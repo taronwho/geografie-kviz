@@ -42,7 +42,7 @@ Přidání skladby: soubor přes `scripts/hudba-uprav.py`, jméno do `SONGS`, z�
 
 ### 173.4 Původ a licence
 
-- ElevenLabs Music, model `eleven_music_v2_5`, 29. 12. 2026, tarif Creator, flow `rE6ETeArqzr8MurNEBk8`, každá skladba 120 s bez zpěvu. První čtyři stály 4 × 900 kreditů, dalších osm má stejné nastavení.
+- ElevenLabs Music, model `eleven_music_v2_5`, 29. 12. 2026, tarif Creator, flow `rE6ETeArqzr8MurNEBk8`, každá skladba 120 s bez zpěvu. Každá stála 900 kreditů, celkem 10 800.
 - Podmínky: https://elevenlabs.io/music-terms (znění z 9. 10. 2026). Tarif Creator dovoluje i komerční použití online, uvedení autora nevyžaduje. Výjimkou jsou film, televize, rozhlas a Studio Game.
 - **Hra musí být Indie Game**: se všemi verzemi a doplňky vydělala od prvního komerčního vydání méně než 500 000 USD a zároveň všechny hry vývojáře za poslední uzavřený účetní rok méně než 1 000 000 USD. Počítají se všechny druhy výdělku (prodej, reklamy, předplatné) po odečtení poplatků obchodů a vrácených plateb. Kdo hranici překročí, má 60 dní na tarif, který dovoluje Studio Game (Enterprise Music), jinak musí hudbu z hry odebrat.
 - Tarif Creator je jen pro jednotlivce. Kdyby hru vydávala firma, je potřeba tarif Scale, Business nebo vyšší.

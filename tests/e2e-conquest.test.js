@@ -3106,4 +3106,36 @@ test('Dobývání', { skip: !chromium && 'Playwright není nainstalovaný' }, as
         assert.deepEqual(log.errors, []);
         await context.close();
     });
+
+    // Hudba a volba zvuku v běžící hře (hudba-ui.js, docs/sovicka/173-hudba.md)
+    await t.test('hudba hraje jen v běžící hře, volba platí hned na mapě a po konci hry je ticho', async () => {
+        const db = running();
+        const { context, tab, log } = await start(db);
+        await tab.evaluate(() => {
+            const live = new Set();
+            window.__hudba = () => live.size;
+            const { start, stop } = AudioBufferSourceNode.prototype;
+            AudioBufferSourceNode.prototype.start = function (...args) { if (this.buffer && this.buffer.duration > 60) live.add(this); return start.apply(this, args); };
+            AudioBufferSourceNode.prototype.stop = function (...args) { live.delete(this); return stop.apply(this, args); };
+        });
+        const music = (count) => tab.waitForFunction((count) => window.__hudba() === count, count, { timeout: 20000 });
+        const choose = async (id) => {
+            await tab.click('#btn-zvuk-hry');
+            await tab.click(`[data-zvuk-volba="${id}"]`);
+            await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
+            assert.equal(await tab.getAttribute('#btn-zvuk-hry', 'data-zvuk-hry'), id);
+            assert.ok(await tab.$('#conquest-game [data-cq-map] svg'), 'hra zůstane otevřená');
+        };
+        await tab.waitForFunction(() => /Tahy 5\/5/.test(document.getElementById('conquest-card').textContent), null, { timeout: 15000 });
+        await tab.click('#conquest-wait [data-action="conquest-play"]');
+        await tab.waitForSelector('#conquest-game [data-cq-map] svg');
+        await music(1);
+        await shot(tab, 'hudba');
+        for (const [id, count] of [['zvuky', 0], ['hudba', 1], ['nic', 0], ['vse', 1]]) { await choose(id); await music(count); }
+        db.games[0].status = 'finished';
+        await tab.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+        await music(0);
+        assert.deepEqual([log.errors, log.csp], [[], []]);
+        await context.close();
+    });
 });
