@@ -65,6 +65,8 @@ const fresh = () => Nest.acceptOffer(Nest.emptyState('dev1'), D0, 1).state;
 const hatched = () => {
     let s = fresh();
     for (let i = 0; i < 7; i++) s = Nest.care(give(s, { decka: 1 }, `t|${i}`, at(i)), at(i), 'teplo', 'decka', 10).state;
+    // Pevný druh ze stromu: náhodný pták ze země by se po vylíhnutí přestěhoval do Tajemného hnízda (oddíl 164)
+    s.c[Nest.nestId(s)].sp = 'sycek';
     return Nest.hatch(s, at(7), 'Pírko', 20).state;
 };
 const docOf = (hnizdo) => ({ v: 1, hnizdo: Nest.forAccount(hnizdo) });

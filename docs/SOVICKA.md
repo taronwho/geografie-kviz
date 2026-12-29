@@ -173,3 +173,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [162. Od koho dnes číst: autoři a zdroje pohádek (29. 12. 2026)](sovicka/162-autori-pohadek.md)
 - [163. Cestovní pas: osobní stránka s mapou světa, opravdová razítka a cesta za chybějícími státy (28. 12. 2026)](sovicka/163-cestovni-pas.md)
 - [167. Dobývání: revize menu, lobby, obrazovky hry a plynulosti (29. 12. 2026)](sovicka/167-dobyvani-revize.md)
+- [164. Rychlá stavba domova a vejce ve správném prostředí (29. 12. 2026)](sovicka/164-stavba-domova.md)
