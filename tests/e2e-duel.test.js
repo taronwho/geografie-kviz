@@ -119,7 +119,7 @@ test('Karetní duel: od dlaždice přes balíček celá hra proti botovi až do 
         await tab.waitForFunction((was) => { const s = JSON.parse(localStorage.getItem('mudrlant.duel')); return !s.game || JSON.stringify(s.game.st) !== was; }, before, { timeout: 20000 });
     }
     assert.ok(await tab.$('[data-duel-result]'), 'hra dojde do konce');
-    assert.deepEqual([...new Set(requests.filter(p => p.endsWith('.mp3')))].length, Object.keys(require('../zvuky.js').FILES).length, 'stáhly se všechny zvuky duelu');
+    assert.deepEqual([...new Set(requests.filter(p => p.endsWith('.mp3')))].length, require('../zvuky.js').namesOf('duel').length, 'stáhly se všechny zvuky duelu');
     assert.ok(await tab.evaluate(() => window.__zvuku) >= 5, 'během hry zní zvuky ze souborů');
     assert.ok(turns >= 3, `aspoň tři tahy (${turns})`);
     const done = await P.saved(tab);

@@ -319,7 +319,8 @@ patří na konec promptu „, close-mic“.
 | `pohyb-listi` | ještěrka, chameleon, želvička pro štěstí |
 | `pohyb-plizeni` | hlemýžď, mlok |
 | `pohyb-cupitani` | sklípkan, ruměnice |
-| `pohyb-kridla` | šídlo, světluška, slunéčko |
+| `pohyb-kridla` | světluška, slunéčko |
+| `pohyb-vazka` | šídlo |
 | `pohyb-brouk` | roháč, goliáš |
 | `pohyb-bublinky` | axolotl, chobotnice, mořský koník, krevetka |
 | `pohyb-splouch` | kareta, koi, ptakopysk |
@@ -334,5 +335,23 @@ patří na konec promptu „, close-mic“.
 - **Výběr uživatele z druhého kola (29. 12. 2026):** husa B (domácí husa, na obrázku je podle uživatele landeská, plemeno nahrávka neuvádí),
   let velkého brouka C, šplouchnutí A, otevření balíčku karet A, hipogryf C (skutečný dravec a kůň). Zdroje jsou v `zvuky/zdroje.json`.
   Nové pokusy v ElevenLabs stály 69 a 3 kredity.
-- **Křídla hmyzu (`pohyb-kridla`) čekají na třetí kolo.** Dosavadní možnosti byly třepotání, hmyz má znít jako rychlý suchý bzukot.
+- **Křídla hmyzu, třetí kolo (29. 12. 2026):** dřívější třepotání neznělo jako hmyz. Uživatel vybral šídlo B, světluška A, slunéčko A.
+  A (`pohyb-kridla`) je bzukot letící pestřenky. B (`pohyb-vazka`) **není nahrávka vážky**, volná žádná není: jsou to upravená křídla
+  sarančete a pestřenka s přidaným rytmem asi 35 mávnutí za sekundu. Obojí z iNaturalistu, 0 kreditů. Výběr je tím úplný.
 - Ostatních 17 bájných a pravěkých tvorů má dál hlas z ElevenLabs.
+
+### 96.5 Zvuky Hnízda ve hře (29. 12. 2026)
+
+- **Modul `nest-hlasy.js`:** tabulka hlasů druhů (`HLASY`), společných zvuků pohybu (`POHYB`) a dějů (`DEJE`) s hlasitostí, délkou a dosavadním
+  tónem. `zvuky.js` z něj bere soubory, `nest-ui.js` přes něj všechno v Hnízdě hraje (`hlasy`, `sound`). Nový druh = řádek v tabulce,
+  soubor ve `zvuky/` a zdroj v `zvuky/zdroje.json` (hlídá `tests/nest-hlasy.test.js`).
+- **Stahování:** s otevřením Hnízda základ (péče, karty, dárky, asi 0,4 MB), vejce až s vejcem na obrazovce, hlas jen u tvora, který je vidět.
+  Do instalační mezipaměti zvuky nejdou, uloží se při prvním použití jako obrázky. Než je soubor stažený, zazní dosavadní tón.
+- **Kde co zní:** krmení, pití, koupání, úklid, hračka, dečka, lampička, uspání, lék, hlazení (šustnutí a hlas), kýchnutí, zamávání křídly,
+  stěhování do lesa a zpět, ťuknutí na vejce, praskliny, vylíhnutí a první hlas mláděte, proměna, stavba hnízda i domova, nátěr vejce, leštění
+  karty, otevření balíčku, otočení karty, vzácná karta, nákup a prodej v Tržnici, padák a rozbalení dárku, pírka za nález, učení a dárek z lesa.
+- **Nehromadí se:** tentýž zvuk zazní znovu, až dozní, jiný hlas nejdřív za 0,8 s. Zvuk nikdy nezdrží animaci a chyba zvuku nic nezastaví.
+- **Vypnuté zvuky** v nastavení vypnou i Hnízdo a nic se nestahuje.
+- **Vejce neprozradí tvora:** hlas ani jeho stažení se u nevylíhlého vejce nespustí, hlas mláděte se stáhne až při líhnutí.
+- **Autoři a licence** jsou na stránce Zdroje a licence (`licence.html#zvuky`) ze `zvuky/zdroje.json`: hlasy zvířat, ostatní nahrávky a zvlášť
+  zvuky vytvořené umělou inteligencí. U CC BY-SA je uvedeno, že upravený zvuk má stejnou licenci.

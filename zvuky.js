@@ -18,6 +18,10 @@
         'duel-legenda': { tone: null, gain: 0.6, rank: 3 },
         'duel-vyhra': { tone: 'record', gain: 0.6, rank: 4 }
     };
+    // Zvuky Hnízda (nest-hlasy.js): hlasy tvorů, péče, vejce, karty a dárky
+    const Hnizdo = typeof module === 'object' && module.exports ? require('./nest-hlasy.js') : self.MudrlantNestHlasy;
+    if (Hnizdo) Object.assign(FILES, Hnizdo.FILES);
+
     const MAX = 3;
     const VARY = 0.05;
     const DIR = 'zvuky/';
@@ -25,7 +29,7 @@
         const { takes = 1 } = FILES[name];
         return takes > 1 ? Array.from({ length: takes }, (_, i) => `${DIR}${name}-${i + 1}.mp3`) : [`${DIR}${name}.mp3`];
     };
-    const namesOf = (group) => Object.keys(FILES).filter(name => name.startsWith(`${group}-`));
+    const namesOf = (group) => Object.keys(FILES).filter(name => name === group || name.startsWith(`${group}-`));
 
     // env: { fetch, random } (testy podstrčí vlastní)
     const create = (env = {}) => {
