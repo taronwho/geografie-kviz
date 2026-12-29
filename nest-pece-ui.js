@@ -18,7 +18,7 @@
     const create = (ctx) => {
         const {
             adultWord, ART, BTN, BTN_SOFT, calm, cap, CARE_FX, deps, dialog, esc, EXTRA_FX, feather, fem, here, hereId, img, kindWord,
-            load, neporadek, Nest, now, openSit, plural, root, save, say, Skills, sound, TalentUi, thumb, toast, today, useBoost, vychova, open, openReveal, refillNeed, render, revealCards
+            load, hlasy, lookHere, neporadek, Nest, now, openSit, plural, root, save, say, Skills, sound, TalentUi, thumb, toast, today, useBoost, vychova, open, openReveal, refillNeed, render, revealCards
         } = ctx;
         // Barva se ustálila (dospělý super vzácný tvor): věta do okna Dospělost
         const colorNews = (c) => {
@@ -171,14 +171,14 @@
                 const noted = Nest.note(result.state, need === 'nalada' ? 'znovu' : 'spanek', { today: today() });
                 if (noted.changed || result.prani) save(noted.state);
                 refillNeed(hereId(before), need);
-                sound(CARE_FX[need] === 'play' && !itemId ? 'nestPet' : 'nest');
+                hlasy.care(CARE_FX[need], itemId, lookHere());
                 react(CARE_FX[need] === 'play' && !itemId ? 'pet' : CARE_FX[need] || 'pet', itemId);
                 if (result.prani && ctx.praniDne) ctx.praniDne.done(result.prani);
                 return;
             }
             save(result.state);
             if (result.events && result.events.length) ctx.pendingEvents.push(...result.events);
-            sound('nest');
+            hlasy.care(CARE_FX[need], itemId, lookHere());
             // Hotovo: inventář přejde na další nesplněnou potřebu (výchozí záložka)
             if (ctx.invTab === need) ctx.invTab = '';
             ctx.justDone = need;
@@ -289,7 +289,7 @@
                 }
                 const overlay = dialog('Objev!', foundBody(v, itemId, need), null);
                 if (!overlay) { finish(); return; }
-                sound('nestPet');
+                hlasy.voice(Nest.lookOf(state.c[id]));
                 const gone = new MutationObserver(() => { if (!overlay.isConnected || overlay.dataset.title !== 'Objev!') { gone.disconnect(); finish(); } });
                 gone.observe(document.body, { childList: true });
                 gone.observe(overlay, { attributes: true, attributeFilter: ['data-title'] });
@@ -302,15 +302,16 @@
             const result = Nest.careExtra(before, today(), need, itemId, now(), here());
             if (!result.ok) { deps.showToast(result.reason); return; }
             save(result.state);
-            sound('nest');
             const v = Nest.creatureView(result.state, hereId(result.state), today());
+            const fx = (v && Nest.needOf(need, v.c.sp).fx) || EXTRA_FX[need] || 'pet';
+            hlasy.care(fx, itemId, lookHere());
             // Hotovo: police přejde na další nesplněnou potřebu (výchozí záložka)
             if (ctx.invTab === need) ctx.invTab = '';
             ctx.justDone = need;
             const swept = need === 'uklid' ? neporadek.take(root()) : [];
             render();
             ctx.justDone = '';
-            react((v && Nest.needOf(need, v.c.sp).fx) || EXTRA_FX[need] || 'pet', itemId);
+            react(fx, itemId);
             if (swept.length && root()) neporadek.play(root().querySelector('[data-nest-fx]'), swept, here());
             flyFeathers(Nest.balance(result.state).feathers - Nest.balance(before).feathers);
             const name = v ? v.name : '';
@@ -376,7 +377,7 @@
                     const result = Nest.learnWisdom(before, forestId, today(), q.fact, now(), q.topic);
                     if (!result.ok) { deps.showToast(result.reason); return; }
                     save(result.state);
-                    sound('nest');
+                    sound('pirka');
                     // Pod větu přibude řádek o Moudrosti (oddíl 47): nové pírko (a nová dovednost parťáka), dárek za učení, jinak kolik
                     // správných odpovědí zbývá do dalšího pírka
                     const c = result.state.c[forestId];
@@ -398,7 +399,7 @@
                 const result = Nest.learn(before, today(), q.fact, now(), here(), q.topic);
                 if (!result.ok) { deps.showToast(result.reason); return; }
                 save(result.state);
-                sound('nest');
+                sound('pirka');
                 if (ctx.invTab === 'uceni') ctx.invTab = '';
                 ctx.justDone = 'uceni';
                 render();
@@ -948,7 +949,7 @@
                 happy: cutEl.querySelector('.hn-happy'), closed: cutEl.querySelector('.hn-pe-closed'), big: cutEl.querySelector('.hn-pe-big'), wink: cutEl.querySelector('.hn-pe-wink')
             };
             const tone = PET[r.id](o, a);
-            sound(tone);
+            hlasy.pet(sp, { id: r.id, tone, asleep: target.classList.contains('hn-asleep') });
             return r;
         };
         // Podržení prstu na sově = mazlení (klepnutí, které po něm přijde, se už nepočítá)
@@ -1022,7 +1023,7 @@
             const result = Nest.cure(load(), today(), useId, now(), here());
             if (!result.ok) { deps.showToast(result.reason); render(); return false; }
             save(result.state);
-            sound('nest');
+            sound('hnizdo-lek');
             if (ctx.invTab === 'leky') ctx.invTab = '';
             const healed = hereId(result.state) ? result.state.c[hereId(result.state)] : null;
             const well = healed && !healed.hatched ? 'Vejce je v pořádku.' : healed && Nest.isCreatureSp(healed.sp) ? `${healed.name || cap(kindWord(healed))} je ${fem(healed, 'zdravá', 'zdravý')}.` : 'Sovička je zdravá.';
@@ -1130,7 +1131,7 @@
             const lift = ghost.firstElementChild;
             const small = Math.min(1, d.from.width / DRAG_SIZE);
             if (lift.animate) lift.animate(calm() ? [{ opacity: 0 }, { opacity: 1 }] : [{ transform: `scale(${small.toFixed(2)})` }, { transform: 'scale(1.12) rotate(-12deg)', offset: 0.6 }, { transform: 'scale(1) rotate(-8deg)' }], { duration: calm() ? 120 : 240, easing: 'ease-out', fill: 'forwards', id: 'hnCure-lift' });
-            sound('nestPet');
+            sound('hnizdo-hlazeni', 'nestPet');
         };
         const dragPaint = () => {
             const d = drag;

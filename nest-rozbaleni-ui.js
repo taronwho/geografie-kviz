@@ -142,7 +142,7 @@
         const burst = (o) => {
             clear(o);
             setPhase(o, 'burst');
-            if (ctx.sound) ctx.sound('badge');
+            if (ctx.sound) ctx.sound('darek-rozbal');
             later(o, TIMES.burst, () => reveal(o));
         };
         // Vánoční scéna (vanocni-darek.js): kroky z plan() jeden po druhém, po posledním panel s celým obsahem

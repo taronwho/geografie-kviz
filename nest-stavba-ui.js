@@ -61,7 +61,7 @@
                 else result = Nest.placeDeco(load(), DECO_PLACE(here()), slot.dataset.deco, slot.dataset.decoSlot, now());
                 if (!result.ok) { deps.showToast(result.reason); return; }
                 save(result.state);
-                sound('nest');
+                sound(buy ? 'burza-prodej' : 'hnizdo-decka');
                 if (buy) deps.showToast(`${Nest.ITEMS[buy.dataset.decoBuy].name} je tvoje. Vyber, kam ji dáš.`);
                 render();
                 const list = overlay && overlay.querySelector('[data-nest-decor-list]');
@@ -301,7 +301,7 @@
                 const n = Nest.stagesDone(result.state, site);
                 const need = (Nest.STAGES[site][n - 1] || {}).need || {};
                 save(result.state);
-                sound('nest');
+                sound('hnizdo-stavba');
                 if (!box) { if (result.done) celebrateBuild(site); return; }
                 busy = true;
                 go.disabled = true;
@@ -351,7 +351,7 @@
                     if (eggs) openPickEgg(site); else { ctx.marketTab = 'vejce'; open('market'); }
                 }
             });
-            sound('nestHatch');
+            sound('hnizdo-rust');
         };
         return { flyIn, openBuild, openDecor, openPhoto };
     };
