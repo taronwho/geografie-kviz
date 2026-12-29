@@ -892,7 +892,7 @@ const withSuper = (sps) => {
 
 // Tvor v místě, kde bydlí (sova a tvorové v hnízdě, Vánoční hýlek ve Vánočním krmítku)
 // Vejce v Tajemném hnízdě (Vánoční v krmítku), vylíhnutý tvor ve svém domově
-const home = (s, sp) => s.c[Nest.homeId(s, Nest.homeOf(sp)) || Nest.homeId(s, 'tajne1')];
+const home = (s, sp) => s.c[Nest.homeId(s, Nest.homeOf(sp)) || Nest.homeId(s, 'tajne1') || Nest.homeId(s, 'tajne21')];
 test('super vzácní tvorové: 33 tvorů s českým jménem a faktem, každé super vejce vylíhne vždy svého tvora', () => {
     assert.deepEqual(Nest.SPECIES_IDS.filter(Nest.isSuperSp).sort(), SUPER_SP);
     for (const sp of SUPER_SP) {
@@ -918,7 +918,7 @@ test('super vzácní tvorové: 33 tvorů s českým jménem a faktem, každé su
         assert.equal(home(s, egg.sp).sp, egg.sp, 'druh je daný už ve vejci');
         assert.equal(Nest.eggName(home(s, egg.sp).eg), egg.name);
         // Vejce v Tajemném hnízdě (Vánoční v krmítku), mládě po vylíhnutí ve svém domově (docs/sovicka/72-specialni-domovy.md)
-        const place = shape === 'vanocni' ? 'krmitko' : 'tajne1';
+        const place = shape === 'vanocni' ? 'krmitko' : Nest.tajneSlots({ eg: { s: shape } })[0];
         s = Nest.devPhase(s, D0, 'ready', 101, place).state;
         const h = Nest.hatch(s, D0, 'Jiskra', 102, place);
         assert.ok(h.ok, shape);

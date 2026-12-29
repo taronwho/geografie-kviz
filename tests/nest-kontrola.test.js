@@ -28,6 +28,7 @@ const hatched = () => {
     for (let n = 0; n < 7; n++) s = warmDay(s, n);
     s = Nest.hatch(s, at(7), 'Pírko', ms(7)).state;
     s.c['e-prvni'].sp = 'sycek';
+    s.c['e-prvni'].w = 'nest';
     return s;
 };
 const tablet = (state) => ({ ...copy(state), me: 'tablet' });
@@ -80,7 +81,7 @@ test('samočinná změna při usazení nepřebije to, co hráč udělal na druh�
     assert.ok(moved.ok, moved.reason);
     const late = Nest.settle(tablet(base), at(42), ms(42)).state;
     assert.equal(late.c['e-prvni-n'].w, 'sklad');
-    assert.equal(merged(moved.state, late, at(42), ms(42)).c['e-prvni-n'].w, 'nest');
+    assert.equal(merged(moved.state, late, at(42), ms(42)).c['e-prvni-n'].w, moved.place);
 });
 
 test('super vzácné vejce uklizené do skladu na druhém zařízení: vylíhnutý tvor zůstane doma', () => {

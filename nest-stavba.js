@@ -3,10 +3,14 @@
 // nest.js volá create(ctx) na místě, kde kód dřív byl (pořadí se nemění): ctx dává pomocníky a tabulky nest.js, výstupy jsou
 // dál ve veřejném API Nest.* beze změny. Čistá logika bez DOMu a bez sítě; v Node přes require, v prohlížeči se načte před nest.js.
 (function (root, create) {
-    if (typeof module === 'object' && module.exports) module.exports = { create };
-    else root.MudrlantNestStavba = { create };
-})(typeof self !== 'undefined' ? self : this, (ctx) => {
+    const node = typeof module === 'object' && module.exports;
+    const Domov = node ? require('./nest-domov-stavba.js') : root.MudrlantNestDomovStavba;
+    const api = { create: (ctx) => create(ctx, Domov) };
+    if (node) module.exports = api;
+    else root.MudrlantNestStavba = api;
+})(typeof self !== 'undefined' ? self : this, (ctx, Domov) => {
     'use strict';
+    const { HOME_KEY, homeNeed } = Domov;
     const {
         balance, clone, ensureDevice, ensureSeed, fail, grant, has, homeId, isDay, isObject, NESTS, pickWeighted, rand, SITES, started
     } = ctx;
@@ -66,10 +70,11 @@
     // krok etapy, jeho cena se počítá, jen když hraniční klíč chybí). Starší aplikace poloviční klíče při čtení zahodí a sloučení zařízení
     // je vrátí; hráč tak nikdy nezaplatí dvakrát a součet je stejný jako dřív.
     const BUILD_KEY = /^(lipa|skala)\|[1-3]a?$/;
+    // V bd jsou i kroky stavby domovů (nest-domov-stavba.js, oddíl 164): klíč „domov|1“ až „domov|3“ a jejich vlastní materiál
     const addNeed = (a, b) => { const out = { ...a }; for (const [id, n] of Object.entries(b)) out[id] = (out[id] || 0) + n; return out; };
     // Materiál, který klíč v bd spotřeboval (bd = celé state.bd: poloviční klíč vedle hraničního nestojí nic)
     const stageNeed = (key, bd = null) => {
-        if (!BUILD_KEY.test(key)) return {};
+        if (!BUILD_KEY.test(key)) return homeNeed(key);
         const [site, part] = key.split('|');
         const k = Number(part[0]);
         const first = STAGES[site][2 * k - 2].need;
@@ -78,7 +83,7 @@
     };
     const cleanBuild = (raw) => {
         const out = {};
-        if (isObject(raw)) for (const [key, day] of Object.entries(raw)) if (BUILD_KEY.test(key) && isDay(day)) out[key] = day;
+        if (isObject(raw)) for (const [key, day] of Object.entries(raw)) if ((BUILD_KEY.test(key) || HOME_KEY.test(key)) && isDay(day)) out[key] = day;
         return out;
     };
     // Je krok n místa hotový: lichý krok, když je jeho poloviční nebo hraniční klíč (starší aplikace postavila celou etapu naráz),

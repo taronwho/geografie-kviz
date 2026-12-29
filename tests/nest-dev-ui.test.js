@@ -30,7 +30,7 @@ for (const [where, w, add] of [
                 const list = dev(out.state);
                 assert.equal(list.length, 1, label);
                 const [id, c] = list[0];
-                assert.equal(c.w, w, label);
+                assert.equal(c.w, w === 'nest' && Nest.offTree(sp) ? Nest.tajneSlots(c)[0] : w, label);
                 assert.deepEqual([c.re.s, c.re.t, c.sp, c.hatched], [sp, Nest.SPECIES[sp].tier, '', ''], `${label}: vypadá jako druh a druh neprozradí`);
                 assert.equal(Nest.eggTier(c), Nest.SPECIES[sp].tier, `${label}: vzácnost podle druhu`);
                 const taken = look === 'prirodni' || look === 'nater';
@@ -50,7 +50,8 @@ test('skutečné vejce ve skladu jde do hnízda a vylíhne se z něj tvor', () =
     assert.deepEqual([out.state.c[rare].re.s, out.state.c[common].re.s], ['plamenak', 'kos'], 'víc vajec naráz');
     const moved = Nest.moveToNest(out.state, rare, DAY, NOW + 1);
     assert.ok(moved.ok, moved.reason);
-    const hatched = Nest.devPhase(moved.state, DAY, 1, NOW + 2, 'nest').state.c[rare];
+    assert.equal(moved.place, 'tajne1', 'plameňák nehnízdí na stromě');
+    const hatched = Nest.devPhase(moved.state, DAY, 1, NOW + 2, 'tajne1').state.c[rare];
     assert.ok(hatched.hatched && Nest.READY_IDS.includes(hatched.sp));
 });
 

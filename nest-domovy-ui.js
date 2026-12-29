@@ -112,10 +112,22 @@
             ['bubble', [[0.21, 0.57], [0.13, 0.73], [0.83, 0.58], [0.92, 0.72], [0.31, 0.5], [0.7, 0.49]]],
             ['mote', [[0.36, 0.4], [0.45, 0.3], [0.52, 0.24], [0.62, 0.34], [0.68, 0.26]], 'den soumrak'],
             ['glint', [[0.54, 0.06], [0.74, 0.12], [0.6, 0.18], [0.36, 0.17]]]],
+        // Tundra: mlha nad plání, odlesky na jezírku, chmýří suchopýru ve vzduchu, v noci hvězdy (polární záře je v obrázku)
+        tundra: [['mist', [[-0.15, 0.355, 0.6, 0.05], [0.45, 0.42, 0.65, 0.05]]], ['glint', [[0.22, 0.396], [0.31, 0.39], [0.4, 0.4], [0.49, 0.393]], 'den soumrak'],
+            ['pollen', [[0.08, 0.52], [0.16, 0.44], [0.3, 0.34], [0.72, 0.46], [0.9, 0.6]], 'den soumrak'],
+            ['glint', [[0.12, 0.215], [0.28, 0.25], [0.44, 0.2], [0.6, 0.235], [0.78, 0.21], [0.93, 0.25], [0.2, 0.1], [0.54, 0.08], [0.8, 0.12]], 'noc']],
+        // Novozélandský les: paprsky mezi kmeny, mlha u kořenů a kapky z listů stromových kapradin (světlušky na Zélandu nejsou)
+        zeland: [['ray', [[0.12, 0, 0.44, 0.36]], 'den soumrak'], ['moon', [[0.05, 0, 0.55, 0.42]], 'noc'],
+            ['mist', [[-0.15, 0.3, 0.5, 0.08], [0.62, 0.34, 0.5, 0.08], [-0.05, 0.75, 0.6, 0.06]]], ['drop', [[0.26, 0.19], [0.14, 0.24], [0.74, 0.2], [0.88, 0.26]]],
+            ['mote', [[0.24, 0.22], [0.32, 0.28], [0.4, 0.2], [0.2, 0.32]], 'den soumrak'], ['glint', [[0.17, 0.42], [0.83, 0.44], [0.9, 0.7]], 'noc']],
         // Tajemné hnízdo (oddíl 109): mlha při zemi, světlo shora a pár jiskřiček nad mechem
         tajne: [['mist', [[-0.12, 0.46, 0.55, 0.09], [0.55, 0.5, 0.55, 0.09], [0.05, 0.74, 0.6, 0.08]]],
             ['ray', [[0.3, 0, 0.4, 0.42]], 'den'], ['moon', [[0.3, 0, 0.4, 0.42]], 'noc'],
             ['mote', [[0.42, 0.36], [0.56, 0.3], [0.5, 0.43], [0.64, 0.4], [0.36, 0.45]], 'den soumrak'],
+            ['glint', [[0.4, 0.4], [0.6, 0.36], [0.5, 0.3], [0.32, 0.48], [0.68, 0.47]]]],
+        // Tajemná tůňka: mlha nad hladinou, kruhy na vodě a světlo shora
+        tunka: [['mist', [[-0.12, 0.42, 0.55, 0.09], [0.55, 0.46, 0.55, 0.09]]], ['ripple', [[0.1, 0.58, 0.16, 0.022], [0.72, 0.6, 0.18, 0.024]]],
+            ['ray', [[0.3, 0, 0.4, 0.42]], 'den'], ['moon', [[0.3, 0, 0.4, 0.42]], 'noc'],
             ['glint', [[0.4, 0.4], [0.6, 0.36], [0.5, 0.3], [0.32, 0.48], [0.68, 0.47]]]]
     };
     const layersOf = (place, tod) => (SCENE[Domovy.artKey(place)] || []).filter(([, , tods]) => !tods || tods.split(' ').includes(tod));
@@ -142,7 +154,7 @@
         nora: [170, 1125, 910, 1300], ohen: [200, 1120, 905, 1330], stit: [210, 1135, 875, 1330], horska: [150, 1063, 950, 1300],
         savana: [280, 1140, 810, 1290], potok: [330, 1135, 850, 1280], kmen: [183, 1136, 895, 1300],
         haj: [130, 1183, 945, 1350], usvit: [160, 1103, 945, 1350], vcelin: [285, 1125, 810, 1330], jezero: [190, 1136, 935, 1350], paseka: [225, 1125, 870, 1350], svatyne: [168, 1140, 960, 1350],
-        tun: [238, 1186, 866, 1350], tajne: [160, 1138, 905, 1350]
+        tun: [238, 1186, 866, 1350], tundra: [198, 1083, 878, 1350], zeland: [188, 1122, 908, 1350], tajne: [160, 1138, 905, 1350], tunka: [290, 1109, 810, 1300]
     };
     // Usazení v pelíšku: o kolik pixelů pozadí jsou nohy dospělého tvora níž než v dubu (60 % výšky pozadí, 1147 px), aby stál uprostřed
     // pelíšku a přední okraj (hrana přední vrstvy, DOMOV_EDGE ve scripts/hnizdo-art.py) mu kryl prsty asi 5–15 px nad nohama jako mech
@@ -150,7 +162,7 @@
     // okrajem (lotos, květinové a ohnivé hnízdo) zůstávají na 0. nest-ui.js fitScene z toho dělá --hn-bed v px scény.
     const BED_PX = {
         pravek: 82, jezirko: 0, prales: 0, zidka: 0, dvorek: 47, louka: 0, dilna: 0, hrad: 12, sopka: 50, sluj: 32, oaza: 98, laguna: 100,
-        kra: 0, utes: 18, nebesa: 78, lotos: 0, nora: 52, ohen: 0, stit: 50, horska: 0, savana: 40, potok: 30, kmen: 0, haj: 100, usvit: 76, vcelin: 54, jezero: 74, paseka: 88, svatyne: 98, tun: 0, tajne: 45
+        kra: 0, utes: 18, nebesa: 78, lotos: 0, nora: 52, ohen: 0, stit: 50, horska: 0, savana: 40, potok: 30, kmen: 0, haj: 100, usvit: 76, vcelin: 54, jezero: 74, paseka: 88, svatyne: 98, tun: 0, tundra: 60, zeland: 30, tajne: 45, tunka: 0
     };
     const bedPx = (place) => (Domovy.artReady(place) && BED_PX[Domovy.artKey(place)]) || 0;
     // Svisle celá plocha: o kolik px pozadí stojí všichni (dospělý, mládě i vejce stejně) níž (kladné) nebo výš (záporné) než v dubu.
@@ -160,10 +172,12 @@
     // 21. 12. 2026, robot). Tajemné hnízdo: mechová prohlubeň je níž než dutina dubu. nest-ui.js fitScene: --hn-bed-y.
     // Jezero: skalní tůňka, všichni jsou spodkem těla pod hladinou (přední vrstva scripts/hnizdo-tunka.py, čára ponoru 1150 px).
     // Podvodní zahrada: rovný písek v kruhu z oblázků leží níž, spodek vejce i nohy všech jsou těsně za kamínky přední řady.
-    const BED_Y = { zidka: -87, dilna: -37, tajne: 45, jezero: 26, tun: 88 };
+    // Novozélandský les: rovná vrstva listí leží níž, dospělý stojí v její přední půlce těsně za mechovým okrajem.
+    // Tajemná tůňka: vejce leží v důlku s oblázky, spodek má pod průsvitnou hladinou (DOMOV_WATER ve scripts/hnizdo-art.py).
+    const BED_Y = { zidka: -87, dilna: -37, tajne: 45, tunka: 45, jezero: 26, tun: 88, zeland: 40 };
     const bedY = (place) => (Domovy.artReady(place) && BED_Y[Domovy.artKey(place)]) || 0;
     // Vodorovně: o kolik px pozadí je střed pelíšku vpravo od středu scény (x 540), tvor i vejce se posunou s ním (jinde 0)
-    const BED_X = { potok: 50, jezirko: 40, jezero: 14, tun: 12 };
+    const BED_X = { potok: 50, jezirko: 40, jezero: 14, tun: 12, tunka: 8 };
     const bedX = (place) => (Domovy.artReady(place) && BED_X[Domovy.artKey(place)]) || 0;
     // Domov bez výřezu (nový, obrázek přes celé pozadí): celý obraz
     const FRONT_BOX = [0, 0, 1, 1];
@@ -222,7 +236,9 @@
         jezero: { vlevo: [0.03, 0.42, 0.15, 0.085], vpravo: [0.81, 0.4, 0.15, 0.085], 'mech-l': [0.05, 0.655, 0.11, 0.05], 'mech-r': [0.82, 0.6, 0.11, 0.05] },
         paseka: { vlevo: [0.04, 0.42, 0.15, 0.085], vpravo: [0.81, 0.42, 0.15, 0.085], 'mech-l': [0.08, 0.62, 0.11, 0.05], 'mech-r': [0.84, 0.62, 0.11, 0.05] },
         svatyne: { vlevo: [0.05, 0.42, 0.15, 0.085], vpravo: [0.80, 0.42, 0.15, 0.085], 'mech-l': [0.06, 0.62, 0.11, 0.05], 'mech-r': [0.83, 0.62, 0.11, 0.05] },
-        tun: { vlevo: [0.03, 0.445, 0.15, 0.085], vpravo: [0.82, 0.4, 0.15, 0.085], 'mech-l': [0.05, 0.69, 0.11, 0.05], 'mech-r': [0.85, 0.61, 0.11, 0.05] }
+        tun: { vlevo: [0.03, 0.445, 0.15, 0.085], vpravo: [0.82, 0.4, 0.15, 0.085], 'mech-l': [0.05, 0.69, 0.11, 0.05], 'mech-r': [0.85, 0.61, 0.11, 0.05] },
+        tundra: { vlevo: [0.03, 0.43, 0.15, 0.085], vpravo: [0.81, 0.43, 0.15, 0.085], 'mech-l': [0.05, 0.625, 0.11, 0.05], 'mech-r': [0.83, 0.62, 0.11, 0.05] },
+        zeland: { vlevo: [0.03, 0.45, 0.15, 0.085], vpravo: [0.82, 0.49, 0.15, 0.085], 'mech-l': [0.04, 0.63, 0.11, 0.05], 'mech-r': [0.86, 0.62, 0.11, 0.05] }
     };
     // Tajemné hnízdo ozdoby nemá: vejce v něm jen čeká na vylíhnutí
     const decoAt = (place) => (Domovy.isTajne(place) ? {} : DOMOV_DECO_AT[place] || DECO_AT);
@@ -282,7 +298,7 @@
         // Dospělý tvor odsud, který je v Sovím lese
         const awayAdults = (state, place) => Nest.forest(state).filter(id => Nest.canBringHome(state, id, place));
         // Prázdný domov: nikdo tu teď nebydlí. Nabídne mládě od babičky, které sem patří, dospělého z lesa, mladého hosta z hnízda,
-        // jinak řekne, kdo tu bydlí a kdo se sem hodí. O vejcích nemluví nikdy (ani když některé hráč má): mládě se sem nastěhuje
+        // jinak řekne, kdo z tvorů, které hráč zná, sem patří. O vejcích nemluví nikdy (ani když některé hráč má): mládě se sem nastěhuje
         // rovnou po vylíhnutí a do té doby je to překvapení (přání hráče 23. 12. 2026).
         // layers = { under, over } (scéna pod tlačítkem vejce a nad ním, staví nest-ui.js)
         const emptyHtml = (state, place, head, layers, ROOT) => {
@@ -292,15 +308,16 @@
             const guests = guestsAway(state, place);
             const names = (list) => list.map(sp => (Nest.SPECIES[sp] ? Nest.SPECIES[sp].short.toLowerCase() : sp));
             const join = (list) => (list.length > 1 ? `${list.slice(0, -1).join(', ')} a ${list[list.length - 1]}` : list[0] || '');
-            const who = join(names(d.sp));
-            const hosts = join(names(d.hosts));
+            // Jen tvorové, kteří se hráči už vylíhli: kdo další ve hře je, prázdný domov neprozradí
+            const met = new Set(Object.values(state.c).filter(c => c.hatched && c.sp).map(c => c.sp));
+            const who = names([...d.sp, ...d.hosts].filter(sp => met.has(sp)));
             const guest = guests.length ? state.c[guests[0]] : null;
             const adult = away.length ? state.c[away[0]] : null;
             const hint = stored.length
                 ? `U babičky sovy ${stored.length >= 2 && stored.length <= 4 ? 'čekají' : 'čeká'} ${plural(stored.length, 'mládě', 'mláďata', 'mláďat')}, ${stored.length > 1 ? 'která' : 'které'} sem patří.`
                 : adult ? `${adult.name || 'Tvor'} je v Sovím lese a může se sem vrátit.`
                     : guest ? `${guest.name || 'Mládě'} se sem hodí víc než do hnízda a může se přestěhovat.`
-                        : `Bydlí tu ${who}.${hosts ? ` Hodí se sem i ${hosts}.` : ''} Až se vylíhne další, nastěhuje se rovnou sem.`;
+                        : `${who.length ? `Z tvorů, které znáš, sem patří ${join(who)}. ` : ''}Až se ti vylíhne mládě, které sem patří, nastěhuje se rovnou sem.`;
             const button = stored.length
                 ? `<button type="button" data-action="nest-pick-egg" data-place="${place}" class="${BTN} w-full"><i data-lucide="house" class="h-4 w-4"></i>Vzít od babičky (${stored.length})</button>`
                 : adult ? `<button type="button" data-action="nest-bring" data-id="${esc(away[0])}" class="${BTN} w-full"><i data-lucide="trees" class="h-4 w-4"></i>Vzít ze Sovího lesa</button>`
@@ -356,7 +373,7 @@
                 return to ? { to, title: Nest.isDomov(to) ? 'Přestěhovat' : 'Přestěhovat do hnízda', text: Nest.isDomov(to) ? cap(info(to).to) : Nest.SITE_INFO[to].name } : null;
             }
             if (Nest.isDomov(c.w) && Nest.isHost(c, c.w)) {
-                const to = Nest.builtNests(state).find(p => !Nest.homeId(state, p));
+                const to = Nest.builtNests(state).find(p => !Nest.homeId(state, p) && Nest.canPlace(state, c, p));
                 return to ? { to, title: 'Přestěhovat do hnízda', text: Nest.SITE_INFO[to].name } : null;
             }
             if (Nest.NESTS.includes(c.w)) {
@@ -375,12 +392,16 @@
             deps.showToast(`${c.name || 'Mládě'} bydlí ${Nest.whereOf(to)}.`);
             ctx.go(to);
         };
-        // Novinka o stěhování (Nest.settle: událost domov-move): speciální tvor se přestěhoval z hnízda do svého domova. Vejce ze starší
-        // verze se do Tajemného hnízda přesune potichu (jen místo, o tom, kdo se vylíhne, nic neříká)
-        const news = (state, events) => events.filter(e => e.kind === 'domov-move' && state.c[e.id] && state.c[e.id].hatched && info(e.to)).map(e => {
+        // Novinka o stěhování (Nest.settle: událost domov-move): speciální tvor se přestěhoval z hnízda do svého domova. Vejce, které
+        // na stromě být nemá, se přesune do Tajemného hnízda nebo tůňky a hráč se dozví proč (kdo se vylíhne, neříká, oddíl 164)
+        const news = (state, events) => events.filter(e => e.kind === 'domov-move' && state.c[e.id] && Nest.SITE_INFO[e.to]).map(e => {
             const c = state.c[e.id];
+            // Vejce, které starší verze dala do domova, se vrátí potichu
+            if (!c.hatched && !Nest.NESTS.includes(e.from)) return '';
+            if (!c.hatched) return `Vejce se přestěhovalo ${Nest.SITE_INFO[e.to].to}${Nest.isTunka(e.to) ? ', patří do vody' : c.re && Nest.offTree(c.re.s) ? ', na strom nepatří' : ''}.`;
+            if (Nest.isTajne(e.to)) return `${c.name || 'Mládě'} teď bydlí ${Nest.whereOf(e.to)}, na strom nepatří.`;
             return `${c.name || 'Mládě'} teď bydlí ${Nest.whereOf(e.to)}.`;
-        }).join(' ');
+        }).filter(Boolean).join(' ');
         // Odhalení domova po vylíhnutí (Nest.hatch: moved = kam mládě šlo, fresh = domov, který hráč ještě neměl, left = dospělý, který
         // ustoupil do lesa, wait = domov, kde ještě bydlí mládě). Vrací { place, title, text }, nebo null (mládě zůstalo, kde se vylíhlo).
         const hatchHome = (state, r) => {
@@ -388,18 +409,18 @@
                 const who = state.c[Nest.homeId(state, r.wait)];
                 return { place: r.wait, fresh: false, title: `Patří ${info(r.wait).to}`, text: `Teď tam bydlí ${(who && who.name) || 'jiný tvor'}. Mládě počká ${Nest.whereOf(state.c[r.id].w)}, až se tam uvolní místo.` };
             }
-            if (!r.moved) return Nest.isTajne(state.c[r.id].w) ? { place: state.c[r.id].w, fresh: false, title: 'Zatím v Tajemném hnízdě', text: 'Hnízda na stromě jsou teď obsazená. Až se některé uvolní, můžeš tam mládě přestěhovat.' } : null;
+            if (!r.moved) return Nest.isTajne(state.c[r.id].w) ? { place: state.c[r.id].w, fresh: false, title: `Zatím ${Nest.whereOf(state.c[r.id].w)}`, text: 'Hnízda na stromě jsou teď obsazená. Až se některé uvolní, můžeš tam mládě přestěhovat.' } : null;
             const left = r.left && state.c[r.left] ? ` ${state.c[r.left].name || 'Dospělý tvor'} teď bydlí v Sovím lese.` : '';
-            if (!info(r.moved)) return { place: r.moved, fresh: false, title: `Bydlí ${Nest.whereOf(r.moved)}`, text: `Z Tajemného hnízda se mládě hned přestěhovalo.${left}` };
+            if (!info(r.moved)) return { place: r.moved, fresh: false, title: `Bydlí ${Nest.whereOf(r.moved)}`, text: `Mládě se tam hned přestěhovalo.${left}` };
             return r.fresh ? { place: r.moved, fresh: true, title: `Nový domov: ${info(r.moved).name}`, text: `Mládě se tam z hnízda hned nastěhovalo.${left}` }
                 : { place: r.moved, fresh: false, title: info(r.moved).name, text: `Mládě se z hnízda hned nastěhovalo ${info(r.moved).to}.${left}` };
         };
         // Karta oblíbené péče v záložce Užít si (Nest.extrasOf: id 'domov', label, icon a text z tabulky domovů)
         const careCard = (x) => ({
-            item: '', kind: 'extra', need: 'domov', name: x.label, icon: x.icon, ready: !x.today, free: true, why: 'Na dnes už hotovo.',
+            item: '', kind: 'extra', need: 'domov', name: x.label, art: x.art, icon: x.icon, ready: !x.today, free: true, why: 'Na dnes už hotovo.',
             effect: x.today ? 'Hotovo' : 'Oblíbené', say: x.today ? '' : `Oblíbené, ${plural(x.feathers || 0, 'peříčko', 'peříčka', 'peříček')}`
         });
         return { careCard, eligible, emptyHtml, hatchHome, homeAt, moveHome, moveOption, news, openPlaces, placeIcon };
     };
-    return { AMB, AMB_TYPES, BED_PX, BED_X, BED_Y, DECO_AT, DOMOV_DECO_AT, FRONT_BOX, FRONT_PX, MAX_PLAQUES, SCENE, TODS, bedPx, bedX, bedY, create, decoAt, decoSlots, fitPlaques, frontBox, frontHtml, frontSrc, isTajne: Domovy.isTajne, layersOf, moreLabel, pickPlaques, plaqueRoom, sceneHtml };
+    return { AMB, AMB_TYPES, BED_PX, BED_X, BED_Y, DECO_AT, DOMOV_DECO_AT, FRONT_BOX, FRONT_PX, MAX_PLAQUES, SCENE, TODS, bedPx, bedX, bedY, create, decoAt, decoSlots, fitPlaques, frontBox, frontHtml, frontSrc, isTajne: Domovy.isTajne, isTunka: Domovy.isTunka, layersOf, moreLabel, pickPlaques, plaqueRoom, sceneHtml };
 });
