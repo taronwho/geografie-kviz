@@ -146,7 +146,7 @@
     // --- Co se přenáší ---
     // Všechno, co patří hráčům (i odložené postupy dalších účtů v telefonu), a z věcí telefonu jen to, co si hráč sám vybral nebo už viděl.
     // Nikdy přihlášení (SIGN) a zkouška vývojáře (TEST), a to ani z cizího balíku: filtr platí při balení i při převzetí
-    const PHONE_TAKE = new Set(`variant sound reviewOn tutorial tips account news history dnesHry hrajDal mapGap fakt pohyb mystery-zare nestAlbumBig
+    const PHONE_TAKE = new Set(`variant sound reviewOn tutorial tips account news history dnesHry hrajDal mapGap fakt pohyb zvukTurnaj mystery-zare nestAlbumBig
         nestBurzaDruh nestProfileTab nestSpinTip nestPetTip nestUkazatele hadejCo.pravidla vahy.pravidla quizSkipIntro tourPromo`.trim().split(/\s+/).map(name => P + name));
     // Rozehraný duel proti člověku má svoje zařízení, nabídka upozornění se má na nové adrese ukázat znovu a návrat z přihlášení patří staré adrese
     const LEAVE = new Set(['duelHraje', 'pushOffer', 'nickPending', 'quizLogin', 'weekendLogin'].map(name => P + name));
