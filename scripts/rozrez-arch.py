@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Rozřezání archu s novými předměty na ikonky (docs/obrazky/127-nove-predmety.md). Bez generování.
 
-Použití: python3 scripts/rozrez-arch.py <číslo archu 1 až 8> <arch.png|jpg|webp> [--jen=losos,houby] [--zkouska=složka] [--nahled=cesta.png]
-  --jen=      jen některá políčka (názvy bez „predmet-“)
+Použití: python3 scripts/rozrez-arch.py <číslo archu 1 až 14> <arch.png|jpg|webp> [--jen=losos,houby] [--zkouska=složka] [--nahled=cesta.png]
+  --jen=      jen některá políčka (názvy bez předpony)
   --zkouska=  nic se nezapíše do branding ani icons, výsledek jde do dané složky
   --nahled=   kontaktní arch hotových ikonek 2× na světlém a tmavém podkladu (povinná kontrola okem)
 
@@ -41,8 +41,16 @@ SHEETS = {
         ['nalez-sopecne-sklo', 'zlaty-globus', 'prochazka']],
     # Materiál na stavbu domovů (docs/obrazky/129-tundra-zeland-material.md)
     8: [['hlina', 'oblazky', 'sucha-trava'],
-        ['spadane-listi', 'orobinec', 'kapradi']]
+        ['spadane-listi', 'orobinec', 'kapradi']],
+    # Zážitky v záložce Užít si (docs/obrazky/131-ikony-zazitku.md), soubory mají předponu zazitek- místo predmet-
+    9: [['pravek', 'jezirko', 'prales'], ['zidka', 'dvorek', 'louka'], ['dilna', 'hrad', 'ohen']],
+    10: [['sopka', 'sluj', 'stit'], ['horska', 'oaza', 'savana'], ['potok', 'laguna', 'kra']],
+    11: [['utes', 'nebesa', 'lotos'], ['nora', 'kmen', 'haj'], ['usvit', 'vcelin', 'jezero']],
+    12: [['paseka', 'svatyne', 'tun'], ['tundra', 'zeland', 'lednacek'], ['cetie', 'vlhovec', 'tukan']],
+    13: [['ara', 'kolibrik', 'brylaty'], ['tinama', 'husa', 'postolka'], ['pav', 'sokol', 'kulik']],
+    14: [['pelikan', 'papuchalk', 'alkoun'], ['strakapoud', 'brhlik', 'emu'], ['pustovka', 'pohladit', 'pomazlit']]
 }
+PREFIX = {n: 'zazitek' for n in range(9, 15)}  # jinak predmet
 SOURCE = 1024      # strana zdroje v branding/hnizdo
 FILL = 0.84        # největší rozměr předmětu ve zdroji
 DARK = (45, 48, 52)  # pozadí pro arch s průhledností (jako u ostatních zdrojů)
@@ -322,7 +330,7 @@ def main(argv):
     done = []
     for i, name in enumerate(names):
         if name not in only: continue
-        full = f'predmet-{name}'
+        full = f"{PREFIX.get(int(args[0]), 'predmet')}-{name}"
         square(a, bg, masks[i], name in SOLID).save(os.path.join(art.SRC, full + '.png'), optimize=True)
         path = art.item(full)
         done.append(path)
