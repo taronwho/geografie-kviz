@@ -68,6 +68,7 @@
                 <div data-cq-map class="cq-paper cq-map absolute inset-0 touch-none select-none">${mapSvg(view.data, view)}</div>
                 <div class="cq-vignette pointer-events-none absolute inset-0 rounded-2xl"></div>
                 <button type="button" data-cq="zoom-reset" class="absolute right-1.5 top-1.5 hidden h-11 w-11 items-center justify-center rounded-xl bg-white/90 text-slate-700 shadow ring-1 ring-black/10 dark:bg-slate-800/90 dark:text-slate-200" aria-label="Celá mapa"><i data-lucide="expand" class="h-4 w-4"></i></button>
+                <button type="button" data-zvuk-hry class="absolute left-1.5 top-1.5 z-[5] flex h-11 w-11 items-center justify-center rounded-xl bg-white/90 text-slate-700 shadow ring-1 ring-black/10 dark:bg-slate-800/90 dark:text-slate-200"></button>
                 <div data-cq-banner class="pointer-events-none absolute inset-x-0 top-2 flex justify-center px-2"></div>
                 <div data-cq-revive class="pointer-events-none absolute inset-x-0 top-1.5 z-10 flex justify-center px-1.5"></div>
                 <div data-cq-chips class="pointer-events-none absolute bottom-1.5 left-1.5 right-1.5 flex flex-col items-start gap-1">${view.sieges.size ? siegeChipsHtml(view, { offset: view.offset || 0, now }) : ''}</div>

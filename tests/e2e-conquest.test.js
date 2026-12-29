@@ -3126,10 +3126,10 @@ test('Dobývání', { skip: !chromium && 'Playwright není nainstalovaný' }, as
         });
         const music = (count) => tab.waitForFunction((count) => window.__hudba() === count, count, { timeout: 20000 });
         const choose = async (id) => {
-            await tab.click('#btn-zvuk-hry');
+            await tab.click('#conquest-game [data-zvuk-hry]');
             await tab.click(`[data-zvuk-volba="${id}"]`);
             await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
-            assert.equal(await tab.getAttribute('#btn-zvuk-hry', 'data-zvuk-hry'), id);
+            assert.equal(await tab.getAttribute('#conquest-game [data-zvuk-hry]', 'data-zvuk-hry'), id);
             assert.ok(await tab.$('#conquest-game [data-cq-map] svg'), 'hra zůstane otevřená');
         };
         await tab.waitForFunction(() => /Tahy 5\/5/.test(document.getElementById('conquest-card').textContent), null, { timeout: 15000 });

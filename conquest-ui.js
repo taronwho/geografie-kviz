@@ -951,6 +951,7 @@
             paintRound();
             paintRevive();
             startClock();
+            if (deps.zvukVeHre) deps.zvukVeHre(); // volba zvuku na mapě (hudba-ui.js)
         };
         // Jen mapa a čísla (po tahu, při obnovení), bez přestavby celé obrazovky
         const repaintMap = () => {

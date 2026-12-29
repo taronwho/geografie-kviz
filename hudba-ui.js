@@ -1,5 +1,5 @@
 // Zvuk ve hře (docs/sovicka/173-hudba.md), část app.js: volba Všechno, Jen hudba, Jen zvuky, Nic, zvlášť pro každou hru. Tlačítko
-// s ikonou podle volby je v hlavičce aplikace (nabídka i lobby hry), v Karetním duelu, který hlavičku zakrývá, vedle křížku.
+// s ikonou podle volby je v hlavičce aplikace (nabídka i lobby hry), v Karetním duelu, který hlavičku zakrývá, vedle křížku, ve hře Dobývání v rohu mapy.
 // Vypnutý zvuk celé aplikace (Nastavení) má přednost: okno to řekne a nabídne ho zapnout.
 (function (root, factory) {
     const api = factory(typeof module === 'object' && module.exports ? require('./hudba.js') : root.MudrlantHudba);
@@ -61,6 +61,9 @@
             const game = here();
             const head = doc.getElementById('btn-zvuk-hry');
             if (head) { head.classList.toggle('hidden', !game); head.classList.toggle('flex', Boolean(game)); if (game) paint(head, game); }
+            // Hra Dobývání je bez hlavičky: tlačítko je v rohu mapy (conquest-deska.js)
+            const map = game === 'conquest' ? doc.querySelector('#conquest-game [data-zvuk-hry]') : null;
+            if (map) paint(map, game);
             // Rozehraný duel hlavičku zakrývá: tlačítko dostane jeho plocha (duel-deska-ui.js shell)
             const table = game === 'duel' ? doc.querySelector('.du:not(.du-float-box) > [data-du-wrap]') : null;
             if (table) {
