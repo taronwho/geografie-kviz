@@ -303,8 +303,8 @@ patří na konec promptu „, close-mic“.
 ### 96.4 Skutečné nahrávky zvířat (29. 12. 2026)
 
 - Přání uživatele: místo vymyšlených hlasů skutečné nahrávky z volných databází, které smí být ve hře, co vydělává.
-  Skutečnou nahrávku má **64 druhů** (husa čeká na výběr). Autor, číslo nahrávky, stránka, licence a úpravy jsou u každého zvuku v `zvuky/zdroje.json`.
-- **Zdroje:** iNaturalist přes GBIF 57 (44 CC BY, 13 CC0), Tierstimmenarchiv Berlin 6 (CC BY-SA 3.0 DE), Freesound ze souboru FSD50K 1 (CC0).
+  Skutečnou nahrávku má **65 druhů**. Autor, číslo nahrávky, stránka, licence a úpravy jsou u každého zvuku v `zvuky/zdroje.json`.
+- **Zdroje:** iNaturalist přes GBIF 58 (45 CC BY, 13 CC0), Tierstimmenarchiv Berlin 6 (CC BY-SA 3.0 DE), Freesound ze souboru FSD50K 1 (CC0).
   Povolené jsou CC0, volné dílo a CC BY. Licence s NC nebo ND se nepoužívají nikdy.
 - **CC BY-SA** mají jen druhy, u kterých nic volnějšího použitelného nebylo: pelikán, sovice sněžná, sovice krahujová, puštík bradatý, emu a pštros.
   Upravený zvuk se musí šířit pod stejnou licencí.
@@ -331,7 +331,8 @@ patří na konec promptu „, close-mic“.
   leštění B, natírání A, rozbalení A, padák A, otočení karty A, vzácná karta A, nákup a prodej A, pírka A. Obě možnosti se střídají (`-1` a `-2`)
   u stavby hnízda, praskliny, vylíhnutí a vylíhnutí super vzácného tvora. Původní soubory jsou v `branding/zvuky/hnizdo/`.
 - **Výběr uživatele 29. 12. 2026:** pití B, hlazení C, ťuknutí na vejce B, pterodaktyl A, triceratops B, dráček A, krtník A, amfisbaena A.
-- **Druhé kolo čeká na výběr** (po třech možnostech): husa, křídla hmyzu, let velkého brouka, šplouchnutí, otevření balíčku a hipogryf.
-  Ve složce `zvuky/` zatím nejsou. Husa na obrázku je podle uživatele domácí (landeská), proto má mít hlas domácí husy. Plemeno
-  u nahrávek uvedené není. Nové pokusy v ElevenLabs stály 69 a 3 kredity.
+- **Výběr uživatele z druhého kola (29. 12. 2026):** husa B (domácí husa, na obrázku je podle uživatele landeská, plemeno nahrávka neuvádí),
+  let velkého brouka C, šplouchnutí A, otevření balíčku karet A, hipogryf C (skutečný dravec a kůň). Zdroje jsou v `zvuky/zdroje.json`.
+  Nové pokusy v ElevenLabs stály 69 a 3 kredity.
+- **Křídla hmyzu (`pohyb-kridla`) čekají na třetí kolo.** Dosavadní možnosti byly třepotání, hmyz má znít jako rychlý suchý bzukot.
 - Ostatních 17 bájných a pravěkých tvorů má dál hlas z ElevenLabs.

@@ -1657,5 +1657,124 @@
    }
   ],
   "zmeny": "zkrácení, úprava pásma a hlasitosti, případně výšky a složení, jemný konec"
+ },
+ {
+  "id": "hlas-husa",
+  "soubor": "hlas-husa.mp3",
+  "jmeno": "Husa domácí",
+  "druhVeHre": "husa",
+  "druh": "Anser anser f. domesticus",
+  "autor": "E. A.",
+  "databaze": "iNaturalist (přes GBIF)",
+  "cislo": "113243654",
+  "stranka": "https://www.inaturalist.org/sounds/407673",
+  "zvuk": "https://static.inaturalist.org/sounds/407673.mp3",
+  "licence": "CC BY 4.0",
+  "licenceAdresa": "http://creativecommons.org/licenses/by/4.0/",
+  "zmeny": "výřez, úprava pásma a hlasitosti, potlačený šum, jemný konec"
+ },
+ {
+  "id": "pohyb-brouk",
+  "soubor": "pohyb-brouk.mp3",
+  "jmeno": "Let velkého brouka",
+  "casti": [
+   {
+    "druh": null,
+    "autor": "klaskatt",
+    "databaze": "Freesound (soubor FSD50K)",
+    "cislo": "79931",
+    "stranka": "https://freesound.org/s/79931/",
+    "licence": "CC BY 3.0",
+    "licenceAdresa": "http://creativecommons.org/licenses/by/3.0/"
+   }
+  ],
+  "zmeny": "zkrácení, úprava pásma a hlasitosti, případně rychlosti, jemný konec",
+  "tvorove": [
+   "rohac",
+   "golias"
+  ]
+ },
+ {
+  "id": "pohyb-splouch",
+  "soubor": "pohyb-splouch.mp3",
+  "jmeno": "Šplouchnutí",
+  "casti": [
+   {
+    "druh": null,
+    "autor": "digifishmusic",
+    "databaze": "Freesound (soubor FSD50K)",
+    "cislo": "53684",
+    "stranka": "https://freesound.org/s/53684/",
+    "licence": "CC BY 3.0",
+    "licenceAdresa": "http://creativecommons.org/licenses/by/3.0/"
+   }
+  ],
+  "zmeny": "zkrácení, úprava pásma a hlasitosti, případně rychlosti, jemný konec",
+  "tvorove": [
+   "kareta",
+   "koi",
+   "ptakopysk"
+  ]
+ },
+ {
+  "id": "balicek-otevri",
+  "soubor": "balicek-otevri.mp3",
+  "jmeno": "Otevření balíčku karet",
+  "casti": [
+   {
+    "druh": null,
+    "autor": "InspectorJ",
+    "databaze": "Freesound (soubor FSD50K)",
+    "cislo": "415765",
+    "stranka": "https://freesound.org/s/415765/",
+    "licence": "CC BY 3.0",
+    "licenceAdresa": "http://creativecommons.org/licenses/by/3.0/"
+   },
+   {
+    "druh": null,
+    "autor": "Anthousai",
+    "databaze": "Freesound (soubor FSD50K)",
+    "cislo": "337520",
+    "stranka": "https://freesound.org/s/337520/",
+    "licence": "CC0",
+    "licenceAdresa": "http://creativecommons.org/publicdomain/zero/1.0/"
+   },
+   {
+    "druh": null,
+    "autor": "Kodack",
+    "databaze": "Freesound (soubor FSD50K)",
+    "cislo": "256508",
+    "stranka": "https://freesound.org/s/256508/",
+    "licence": "CC0",
+    "licenceAdresa": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  ],
+  "zmeny": "zkrácení, úprava pásma a hlasitosti, případně rychlosti, jemný konec, smíchání nahrávek"
+ },
+ {
+  "id": "hlas-hipogryf",
+  "soubor": "hlas-hipogryf.mp3",
+  "jmeno": "Hipogryf",
+  "casti": [
+   {
+    "druh": null,
+    "autor": "stackpool",
+    "databaze": "Freesound (soubor FSD50K)",
+    "cislo": "39338",
+    "stranka": "https://freesound.org/s/39338/",
+    "licence": "CC0",
+    "licenceAdresa": "http://creativecommons.org/publicdomain/zero/1.0/"
+   },
+   {
+    "druh": null,
+    "autor": "YleArkisto",
+    "databaze": "Freesound (soubor FSD50K)",
+    "cislo": "319330",
+    "stranka": "https://freesound.org/s/319330/",
+    "licence": "CC BY 3.0",
+    "licenceAdresa": "http://creativecommons.org/licenses/by/3.0/"
+   }
+  ],
+  "zmeny": "zkrácení, úprava pásma a hlasitosti, případně rychlosti, jemný konec, smíchání nahrávek"
  }
 ]
