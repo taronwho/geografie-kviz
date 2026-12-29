@@ -90,6 +90,9 @@ for (const name of ICONS) {
     icons[name] = node;
 }
 
+// Vlastní ikona podle lucide music: přeškrtnutá nota = bez hudby (hudba-ui.js)
+icons['music-off'] = [...icons.music, ['path', { d: 'm2 2 20 20' }]];
+
 writeFileSync(new URL('../icons.js', import.meta.url), [
     `// Vygenerováno skriptem scripts/build-icons.mjs z Lucide ${LUCIDE_VERSION} (ISC licence, https://lucide.dev/license)`,
     `window.MUDRLANT_ICONS = ${JSON.stringify(icons)};`,
