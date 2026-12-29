@@ -91,6 +91,7 @@
         strakapoud: { id: 'larvy', fact: 'Strakapoud vysekává larvy brouků ze starých a nemocných stromů. Lepkavý jazyk vysune daleko před zobák.' },
         havran: { id: 'larvy', fact: 'Havrani rádi chodí po čerstvě zoraném poli za traktorem: v obrácené půdě je larev nejvíc.' },
         kulik: { id: 'larvy', fact: 'Kulík zlatý vytahuje z vlhké půdy larvy tiplic. Popoběhne, zastaví se, podívá se a klovne.' },
+        dudek: { id: 'larvy', fact: 'Dudek chocholatý dlouhým zahnutým zobákem vytahuje ze země larvy brouků a krtonožky.' },
         kivi: { id: 'larvy', fact: 'Kivi zapíchne dlouhý zobák hluboko do půdy a vytáhne kromě žížal i larvy brouků a cikád.' },
         axolotl: { id: 'larvy', fact: 'Axolotl ve svém mexickém jezeře chytá larvy vodního hmyzu, červy a drobné korýše.' },
         koi: { id: 'larvy', fact: 'Kapr nasaje bahno ze dna, larvy hmyzu si v tlamě vybere a zbytek vyplivne. Voda se za ním proto kalí.' },
