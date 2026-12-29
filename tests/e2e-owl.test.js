@@ -53,7 +53,7 @@ test('doplňky sovy v Nastavení', { skip: !chromium && 'Playwright není nainst
     };
     // Doplněk se vybírá v otevřeném místě: nejdřív čip místa vedle sovy, pak dlaždice doplňku
     const pickAcc = async (tab, value, options = {}) => { await tab.click(`[data-owl-slot="${value.split(':')[0]}"]`); await tab.click(`[data-owl-pick="${value}"]`, options); };
-    const layers = (tab, scope = '#status-icon-slot') => tab.$$eval(`${scope} [data-owl-layer]`, nodes => nodes.map(node => node.getAttribute('src')));
+    const layers = (tab, scope = '#status-icon-slot') => tab.$$eval(`${scope} [data-owl-layer]:not([src$="-lem.webp"])`, nodes => nodes.map(node => node.getAttribute('src')));
 
     await t.test('výběr doplňku a barvy se projeví na logu v hlavičce a zůstane po načtení', async () => {
         const { context, tab, problems } = await open();
@@ -61,8 +61,8 @@ test('doplňky sovy v Nastavení', { skip: !chromium && 'Playwright není nainst
         await nav.settings(tab);
         await tab.click('[data-me-tab="owl"]');
         await tab.waitForSelector('[data-owl-pick]');
-        // Čtyři místa kolem sovy; otevřené (hlava) ukazuje své doplňky, dohromady 3 × „bez doplňku“, Monokl a Bez monoklu + 68 doplňků
-        assert.deepEqual(await tab.$$eval('[data-owl-slot]', nodes => nodes.map(node => [node.dataset.owlSlot, node.getAttribute('aria-pressed')])), [['head', 'true'], ['face', 'false'], ['neck', 'false'], ['hand', 'false']]);
+        // Čtyři místa kolem sovy a Oblek pod ní; otevřené (hlava) ukazuje své doplňky, dohromady 3 × „bez doplňku“, Monokl a Bez monoklu + 68 doplňků
+        assert.deepEqual(await tab.$$eval('[data-owl-slot]', nodes => nodes.map(node => [node.dataset.owlSlot, node.getAttribute('aria-pressed')])), [['head', 'true'], ['face', 'false'], ['oblek', 'false'], ['neck', 'false'], ['hand', 'false']]);
         let tiles = 0;
         for (const slot of ['head', 'face', 'neck', 'hand']) {
             await tab.click(`[data-owl-slot="${slot}"]`);
@@ -132,7 +132,7 @@ test('doplňky sovy v Nastavení', { skip: !chromium && 'Playwright není nainst
         await context.close();
     });
 
-    await t.test('nejlepší odměna: vlastní barva z palety přebarví doplněk z původního obrázku', async () => {
+    await t.test('nejlepší odměna: vlastní barva z palety přebarví doplněk na sově i ikonku', async () => {
         const { context, tab, problems } = await open(JSON.stringify({ xp: 238000, counters: {}, badges: {} }));
         await nav.settings(tab);
         await tab.click('[data-me-tab="owl"]');
@@ -142,18 +142,17 @@ test('doplňky sovy v Nastavení', { skip: !chromium && 'Playwright není nainst
         assert.equal(await tab.locator('[data-owl-hue]').count(), 0, 'posuvník je jen u vlastní barvy');
         await tab.click('[data-owl-color="head:vlastni"]');
         await tab.waitForSelector('[data-owl-hue]');
-        // Posuvník odstínu: koruna je zlatá (odstín 40), zvolený odstín 120 = otočení o 80°
+        // Posuvník začíná na odstínu koruny (zlatá, 40); vrstva i ikonky se dopočítají v prohlížeči (blob:)
+        assert.equal(await tab.inputValue('[data-owl-hue]'), '40');
         await tab.$eval('[data-owl-hue]', range => { range.value = '120'; range.dispatchEvent(new Event('change', { bubbles: true })); });
-        await tab.waitForFunction(() => document.querySelector('#status-icon-slot [data-owl-layer]'));
-        const layer = await tab.$eval('#status-icon-slot [data-owl-layer]', node => [node.getAttribute('src'), node.className]);
-        assert.equal(layer[0], 'icons/doplnky/koruna.webp');
-        assert.match(layer[1], /hue-rotate-\[80deg\]/);
+        const tinted = (scope) => tab.waitForFunction(where => { const node = document.querySelector(where); return node && node.dataset.accHue === '120' && node.src.startsWith('blob:'); }, scope);
+        await tinted('#status-icon-slot [data-owl-layer][data-acc-hue]');
+        await tinted('[data-owl-slot="head"] img');
+        await tinted('[data-owl-pick="head:koruna"] img');
         assert.equal(await tab.inputValue('[data-owl-hue]'), '120', 'posuvník drží zvolený odstín');
-        assert.equal(await tab.evaluate(() => getComputedStyle(document.querySelector('#status-icon-slot [data-owl-layer]')).filter.includes('hue-rotate')), true, 'filtr se skutečně použije');
         // Po načtení zůstane
         await tab.reload();
-        await tab.waitForSelector('#status-icon-slot [data-owl-layer]');
-        assert.match(await tab.$eval('#status-icon-slot [data-owl-layer]', node => node.className), /hue-rotate-\[80deg\]/);
+        await tinted('#status-icon-slot [data-owl-layer][data-acc-hue]');
         assert.deepEqual(problems, []);
         await context.close();
     });
@@ -172,7 +171,7 @@ test('doplňky sovy v Nastavení', { skip: !chromium && 'Playwright není nainst
             assert.equal(await tab.getAttribute(`[data-owl-pick="${pick}"]`, 'aria-disabled'), null, `${pick} je odemčený`);
             await pickAcc(tab, pick);
         }
-        await tab.waitForFunction(() => document.querySelectorAll('#status-icon-slot [data-owl-layer]').length === 3);
+        await tab.waitForFunction(() => document.querySelectorAll('#status-icon-slot [data-owl-layer]:not([src$="-lem.webp"])').length === 3);
         const sources = await layers(tab);
         // Pořadí vrstev: obličej, hlava, ruka; ruka vždy navrch
         assert.deepEqual(sources.map(src => src.replace('icons/doplnky/', '').replace('.webp', '')), ['lab-bryle', 'prilba', 'sitka']);
@@ -352,6 +351,7 @@ test('doplňky sovy v Nastavení', { skip: !chromium && 'Playwright není nainst
         assert.deepEqual(await layers(tab), ['icons/doplnky/knir.webp']);
         // Barva obleku: sova bez monoklu v zeleném taláru, s monoklem zase zelená
         await pickAcc(tab, 'face:bez-monoklu');
+        await tab.click('[data-owl-slot="oblek"]');
         await tab.click('[data-robe-pick="zelena"]');
         await logoIs('icons/logo-bez-monoklu-zelena.webp');
         await pickAcc(tab, 'face:none');
@@ -435,26 +435,26 @@ test('doplňky sovy v Nastavení', { skip: !chromium && 'Playwright není nainst
         await tab.waitForSelector('#status-icon-slot [data-owl-layer][src="icons/doplnky/zmrzlina-zelena.webp"]');
         await pickAcc(tab, 'face:snorchl');
         await tab.waitForSelector('#status-icon-slot [data-owl] > img[src="icons/logo-bez-monoklu.webp"]');
-        // Dýně sedí na čepici (čepice zůstane vidět) a má pevné barvy: místo palety věta
+        // Dýně čepici nahradí (jinak by za ní čouhala) a má pevné barvy: místo palety věta
         await pickAcc(tab, 'head:dyne');
         await tab.waitForSelector('[data-owl-pick="head:dyne"][aria-pressed="true"]');
-        await tab.waitForFunction(() => !document.querySelector('#status-icon-slot [data-owl]').classList.contains('owl-nohat'));
+        await tab.waitForFunction(() => document.querySelector('#status-icon-slot [data-owl]').classList.contains('owl-nohat'));
         assert.match(await tab.textContent('[data-owl-fixed]'), /Dýně má pevné barvy/);
         assert.equal(await tab.locator('[data-owl-color]').count(), 0);
         assert.deepEqual(await layers(tab), ['icons/doplnky/snorchl.webp', 'icons/doplnky/dyne.webp', 'icons/doplnky/zmrzlina-zelena.webp']);
-        // Všechny vrstvy, barvy a ikony sezónních doplňků existují a dají se načíst (rám vrstvy 402 px)
+        // Všechny vrstvy, barvy a ikony sezónních doplňků existují a dají se načíst (rám vrstvy 804 px)
         const sizes = await tab.evaluate(async (ids) => {
             const Look = window.MudrlantLook;
             const urls = ids.flatMap(id => {
                 const item = Look.find('accessories', id);
                 const colors = item.noColors ? [] : Look.ACC_COLORS.filter(color => color.id !== 'original' && color.id !== 'vlastni').map(color => `icons/doplnky/${id}-${color.id}.webp`);
-                return [`icons/doplnky/${id}.webp`, `icons/doplnky/${id}-ikona.webp`, ...colors];
+                return [`icons/doplnky/${id}.webp`, `icons/doplnky/${id}-ikona.webp`, `icons/doplnky/${id}-lem.webp`, ...colors];
             });
             const load = (src) => new Promise(resolve => { const img = new Image(); img.onload = () => resolve([src, img.naturalWidth]); img.onerror = () => resolve([src, 0]); img.src = src; });
             return Promise.all(urls.map(load));
         }, SEASON);
-        assert.equal(sizes.length, 12 * 2 + 9 * 8, 'vrstva a ikona u všech, barvy u devíti (věneček, konvalinky a dýně mají pevné barvy)');
-        assert.deepEqual(sizes.filter(([src, width]) => (src.endsWith('-ikona.webp') ? width !== 96 : width !== 402)), []);
+        assert.equal(sizes.length, 12 * 3 + 9 * 8, 'vrstva, lem a ikona u všech, barvy u devíti (věneček, konvalinky a dýně mají pevné barvy)');
+        assert.deepEqual(sizes.filter(([src, width]) => (src.endsWith('-ikona.webp') ? width !== 128 : width !== 804)), []);
         assert.deepEqual(problems, []);
         await context.close();
     });

@@ -35,6 +35,9 @@ test('každý druh má svůj zvuk a soubor, šídlo má jiný než světluška a
     assert.equal(Hlasy.nameOf('svetluska~zlata'), 'pohyb-kridla');
     assert.equal(Hlasy.nameOf('beruska'), 'pohyb-kridla');
     assert.equal(Hlasy.nameOf(''), '');
+    // Půjčený hlas jen u druhu bez vlastní nahrávky
+    for (const [sp, own] of Object.entries(Hlasy.PUJCENE)) assert.ok(Nest.SPECIES[sp] && !known.includes(sp) && Hlasy.HLASY[own], sp);
+    assert.equal(Hlasy.nameOf('dudek~zlata'), 'hlas-belavy');
 });
 
 test('každý zvuk děje se v Hnízdě hraje a má existující náhradní tón', () => {

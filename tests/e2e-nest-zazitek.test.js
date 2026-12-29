@@ -48,7 +48,14 @@ const stateFor = (sp = 'axolotl') => {
     return state;
 };
 
-test('Hnízdo: animace zážitku u vody', { skip: !chromium && 'Playwright není nainstalovaný' }, async (t) => {
+// Tvor v domově, který v základu nestojí (větve, louka, prales, zídka)
+const stateAt = (place, sp, phase) => {
+    let state = JSON.parse(JSON.stringify(born(Nest.devBuildHome(fresh(), DAY, 12).state, 'axolotl', phase, 20)));
+    for (const c of Object.values(state.c)) if (c.w === 'jezirko') Object.assign(c, { sp, w: place });
+    return seen(state);
+};
+
+test('Hnízdo: animace zážitku', { skip: !chromium && 'Playwright není nainstalovaný' }, async (t) => {
     const server = await startServer();
     const origin = `http://127.0.0.1:${server.address().port}`;
     const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
@@ -62,20 +69,20 @@ test('Hnízdo: animace zážitku u vody', { skip: !chromium && 'Playwright není
         await tab.waitForSelector(`[data-nest-screen="${place}"] [data-need="domov"][data-ready="1"]`);
         await tab.waitForTimeout(900);
     };
-    const open = async ({ sp, viewport = { width: 360, height: 640 }, colorScheme = 'light', reducedMotion = 'no-preference', place = 'jezirko', extra = {} } = {}) => {
+    const open = async ({ sp, viewport = { width: 360, height: 640 }, colorScheme = 'light', reducedMotion = 'no-preference', place = 'jezirko', phase = 0, hour = '10', extra = {} } = {}) => {
         const context = await browser.newContext({ serviceWorkers: 'block', viewport, colorScheme, reducedMotion });
         await context.addInitScript(({ entries }) => {
             window.MUDRLANT_NUMERIC_RATE = 0;
             if (sessionStorage.getItem('seeded')) return;
             sessionStorage.setItem('seeded', '1');
             for (const [key, value] of Object.entries(entries)) localStorage.setItem(`mudrlant.${key}`, JSON.stringify(value));
-        }, { entries: { account: 'host', tutorial: { how: 'done' }, tips: { off: true }, hnizdo: stateFor(sp), ...extra } });
+        }, { entries: { account: 'host', tutorial: { how: 'done' }, tips: { off: true }, hnizdo: phase ? stateAt(place, sp, phase) : stateFor(sp), ...extra } });
         await context.route('**/*', route => (new URL(route.request().url()).origin === origin ? route.fallback() : route.abort()));
         const tab = await context.newPage();
         const problems = [];
         tab.on('pageerror', error => problems.push(error.message));
         tab.on('console', message => { if ((message.type() === 'error' && !/Failed to load resource|Failed to fetch/.test(message.text())) || /Content Security Policy/i.test(message.text())) problems.push(message.text()); });
-        await tab.clock.setSystemTime(new Date(`${DAY}T10:00:00Z`));
+        await tab.clock.setSystemTime(new Date(`${DAY}T${hour}:00:00Z`));
         await tab.goto(`${origin}/`);
         await nav.waitForHome(tab);
         await tab.click('[data-action="nest-open"]');
@@ -85,16 +92,16 @@ test('Hnízdo: animace zážitku u vody', { skip: !chromium && 'Playwright není
         return { context, tab, problems, card: `[data-nest-screen="${place}"] [data-need="domov"]` };
     };
     // Dnešní zážitky a peříčka v uloženém stavu
-    const saved = (tab) => tab.evaluate(() => { const s = JSON.parse(localStorage.getItem('mudrlant.hnizdo')); return { done: Object.values(s.c).filter(c => c.done && c.done.domov).map(c => c.w).sort(), day: JSON.parse(localStorage.getItem('mudrlant.zazitekDen')) }; });
+    const saved = (tab) => tab.evaluate(() => { const s = JSON.parse(localStorage.getItem('mudrlant.hnizdo')); return { done: Object.values(s.c).filter(c => c.done && c.done.domov).map(c => c.w).sort(), day: JSON.parse(localStorage.getItem('mudrlant.zazitekRady')) }; });
     const gone = (tab, ms) => tab.waitForSelector(ZZ, { state: 'detached', timeout: ms });
 
     for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 390, height: 780 }, 'dark']]) {
         const label = `${viewport.width}×${viewport.height} ${colorScheme}`;
-        await t.test(`${label}: celá animace poprvé, zápis hned, tvor uprostřed vody a voda přes spodek těla, pak další tvor jen krátce`, async () => {
+        await t.test(`${label}: celá animace poprvé, zápis hned, tvor uprostřed vody a voda přes spodek těla, další tvor také celá`, async () => {
             const { context, tab, problems, card } = await open({ viewport, colorScheme });
             await tab.click(card);
             await tab.waitForSelector(`${ZZ}[data-nest-zazitek="koupel"][data-podoba="cela"]`);
-            assert.deepEqual(await saved(tab), { done: ['jezirko'], day: DAY });
+            assert.deepEqual(await saved(tab), { done: ['jezirko'], day: 1 });
             assert.match(await tab.textContent('[data-toast-text]'), /leknín/);
             assert.equal(await tab.locator(ZZ).count(), 1);
             await tab.waitForTimeout(1350);
@@ -116,12 +123,12 @@ test('Hnízdo: animace zážitku u vody', { skip: !chromium && 'Playwright není
             await tab.click(card);
             await tab.waitForTimeout(250);
             assert.equal(await tab.locator(ZZ).count(), 0);
-            // Druhý tvor týž den: krátká
+            // Druhý tvor týž den: zase celá a s radou
             await goHome(tab, 'potok');
             await tab.click('[data-nest-screen="potok"] [data-need="domov"]');
-            await tab.waitForSelector(`${ZZ}[data-podoba="kratka"]`);
+            await tab.waitForSelector(`${ZZ}[data-podoba="cela"] [data-zz="preskoc"]`);
             assert.deepEqual((await saved(tab)).done, ['jezirko', 'potok']);
-            await gone(tab, 3000);
+            await gone(tab, 6000);
             assert.deepEqual(problems, []);
             await context.close();
         });
@@ -134,6 +141,49 @@ test('Hnízdo: animace zážitku u vody', { skip: !chromium && 'Playwright není
         assert.ok(await tab.$(`${ZZ} [data-zz="kridla"]`), 'křídla načtená předem');
         await gone(tab, 7000);
         await tab.click('[data-nest-creature="owl"]');
+        assert.deepEqual(problems, []);
+        await context.close();
+    });
+
+    // Vítr ve větvích, květy, déšť a slunce
+    for (const [sp, place, phase, typ, how] of [['kos', 'koruna', 4, 'vitr', {}], ['stehlik', 'koruna', 1, 'vitr', { colorScheme: 'dark' }], ['stehlik', 'louka', 3, 'kvety', { hour: '21' }], ['snek', 'louka', 2, 'kvety', {}],
+        ['kakadu', 'prales', 4, 'dest', { viewport: { width: 390, height: 780 } }], ['uzovka', 'zidka', 3, 'slunce', { viewport: { width: 390, height: 780 }, colorScheme: 'dark', hour: '21' }]]) {
+        await t.test(`${sp} ${place} ${phase}: pozadí kryje celou scénu, tvor je v záběru, zápis hned a konec sám`, async () => {
+            const { context, tab, problems, card } = await open({ sp, place, phase, ...how });
+            await tab.click(card);
+            await tab.waitForSelector(`${ZZ}[data-nest-zazitek="${typ}"][data-podoba="cela"]`);
+            assert.deepEqual((await saved(tab)).done, [place]);
+            for (const [i, wait] of [900, 800, 800].entries()) {
+                await tab.waitForTimeout(wait);
+                const g = await tab.evaluate(() => {
+                    const r = (el) => { const b = el.getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom }; };
+                    const box = document.querySelector('[data-nest-zazitek]'), q = (name) => box.querySelector(`[data-zz="${name}"]`);
+                    return { stage: r(document.querySelector('[data-nest-stage]')), cam: r(q('kamera')), tvor: r(q('tvor')), predek: Boolean(q('predek')), vetev: Boolean(q('vetev')), pocasi: q('pocasi') ? Number(getComputedStyle(q('pocasi')).opacity) : -1, sirka: document.documentElement.scrollWidth - innerWidth };
+                });
+                const label = `${i} ${JSON.stringify(g)}`;
+                assert.ok(g.cam.l <= g.stage.l + 0.5 && g.cam.r >= g.stage.r - 0.5 && g.cam.t <= g.stage.t + 0.5 && g.cam.b >= g.stage.b - 0.5, label);
+                const x = (g.tvor.l + g.tvor.r) / 2, y = (g.tvor.t + g.tvor.b) / 2;
+                assert.ok(x > g.stage.l && x < g.stage.r && y > g.stage.t && y < g.stage.b, label);
+                assert.ok(g.predek && g.vetev === (typ === 'vitr') && g.sirka === 0, label);
+                if (i === 1) assert.equal(g.pocasi, ['dest', 'slunce'].includes(typ) ? 1 : -1, label);
+                if (SHOTS) await tab.screenshot({ path: path.join(SHOTS, `zazitek-${place}-${sp}-${phase}-${i}.png`) });
+            }
+            await gone(tab, 7000);
+            await tab.click('[data-nest-creature="owl"]');
+            assert.deepEqual(problems, []);
+            await context.close();
+        });
+    }
+
+    await t.test('déšť s omezeným pohybem jen stojí na obrázku', async () => {
+        const { context, tab, problems, card } = await open({ sp: 'kakadu', place: 'prales', phase: 3, reducedMotion: 'reduce' });
+        await tab.click(card);
+        await tab.waitForSelector(`${ZZ}[data-podoba="klid"] [data-zz="pocasi"]`);
+        const moves = await tab.evaluate(() => document.querySelector('[data-nest-zazitek]').getAnimations({ subtree: true }).filter(a => a.effect.getKeyframes && !(a instanceof CSSAnimation)
+            && new Set(a.effect.getKeyframes().map(k => k.transform).filter(Boolean)).size > 1).length);
+        assert.equal(moves, 0);
+        if (SHOTS) { await tab.waitForTimeout(700); await tab.screenshot({ path: path.join(SHOTS, 'zazitek-prales-klid.png') }); }
+        await gone(tab, 4000);
         assert.deepEqual(problems, []);
         await context.close();
     });
@@ -220,8 +270,8 @@ test('Hnízdo: animace zážitku u vody', { skip: !chromium && 'Playwright není
 
     // Skutečně vykreslené snímky ze záznamu prohlížeče. Smyčka requestAnimationFrame by sama přidala práci a výsledek zkreslila
     if (process.env.SNIMKY) await t.test('plynulost se čtyřikrát zpomaleným procesorem', async () => {
-        for (const sp of ['kachna', 'axolotl']) {
-            const { context, tab, card } = await open({ sp });
+        for (const [sp, place, phase] of [['kachna'], ['axolotl'], ['kos', 'koruna', 4], ['stehlik', 'louka', 4], ['kakadu', 'prales', 4], ['uzovka', 'zidka', 3]]) {
+            const { context, tab, card } = await open(place ? { sp, place, phase } : { sp });
             const cdp = await context.newCDPSession(tab);
             await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
             const times = [];

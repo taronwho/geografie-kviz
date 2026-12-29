@@ -190,7 +190,7 @@
         sokol: { paint: true, name: 'Sokol stěhovavý', short: 'Sokol', tier: 'vzacne', bird: true, g: 'm', wings: true, fact: 'Nejrychlejší živočich na planetě: při střemhlavém letu za kořistí přesáhne rychlost tři sta kilometrů za hodinu. Hnízdí na vysokých skalních římsách i věžích měst a poznáš ho podle černé helmy a výrazného vousu pod okem.' },
         kulik: { paint: true, name: 'Kulík zlatý', short: 'Kulík', tier: 'vzacne', bird: true, g: 'm', wings: true, fact: 'Severský bahňák vřesovišť a tundry, který na jaře obléká zlatě skvrnitý svatební šat s černou hrudí a ostrým bílým pruhem. Při tahu uletí tisíce kilometrů a snáší čtyři hruškovitá okrová vejce špičkami k sobě.' },
         vlhovec: { paint: true, name: 'Vlhovec červenokřídlý', short: 'Vlhovec', tier: 'vzacne', bird: true, g: 'm', wings: true, fact: 'Severoamerický obyvatel mokřadů a rákosin. Samce bezpečně poznáš podle sametově černého peří a zářivě šarlatové skvrny se žlutým lemem na křídle, kterou hrdě ukazuje při obhajobě svého území.' },
-        dudek: { paint: true, name: 'Dudek chocholatý', short: 'Dudek', tier: 'vzacne', bird: true, g: 'm', wings: true, fact: 'Nezaměnitelný pták českých sadů, pastvin a teplých nížin se skořicovou chocholkou s černými špičkami a černobíle pruhovanými křídly. Dlouhým zahnutým zobákem vytahuje ze země krtonožky a larvy a ozývá se dalekonosným voláním pu-pu-pú.' },
+        dudek: { paint: true, name: 'Dudek chocholatý', short: 'Dudek', tier: 'vzacne', bird: true, g: 'm', wings: true, fact: 'Pestrý pták pastvin a starých sadů, u nás vzácný a nejčastější na jižní Moravě. Chocholku rozevře do vějíře, když přistane nebo se vyleká. Dlouhým zahnutým zobákem vytahuje ze země krtonožky a larvy, hnízdí v dutinách.' },
         // Vzácný plaz ze vzácného vejce (docs/SOVICKA.md oddíl 56, docs/OBRAZKY.md oddíl 74): první vzácný tvor, který není sova ani pták.
         // Fáze CREATURE_PHASES, texty a hlášky jako tvor, bez křídel. Pohádkové barvy jako vzácní ptáci (paint) a pro původní barvu navíc
         // mění odstín a sytost podle nálady (moodCol, stejně jako skutečný chameleon díky drobným krystalkům v kůži).
@@ -775,7 +775,7 @@
         sokol: 'Skutečný sokol stěhovavý má modrošedá záda, černou helmu s vousem, bílé tváře a jemně pruhovanou hruď.',
         kulik: 'Skutečný kulík zlatý má ve svatebním šatu zlatě černě kropenatá záda, černé břicho a výrazný bílý pruh po stranách.',
         vlhovec: 'Skutečný samec vlhovce červenokřídlého je leskle černý se zářivě červenou a žlutě lemovanou skvrnou na křídle.',
-        dudek: 'Skutečný dudek chocholatý má skořicově oranžové tělo, vějířovitou chocholku s černobílými špičkami a pruhovaná křídla.',
+        dudek: 'Skutečný dudek chocholatý má skořicové peří, vějířovitou chocholku s černými špičkami a pruhovaná křídla.',
         kareta: 'Skutečná kareta obrovská má olivově hnědý až jantarově žíhaný krunýř a světlé břicho.',
         chobotnice: 'Skutečná chobotnice karibská bývá nejčastěji modrozelená s hnědavým mramorováním, umí ale měnit barvu podle okolí.',
         konik: 'Skutečný mořský koník bývá hnědavý, žlutooranžový až červenohnědý a umí odstín přizpůsobit chaluhám kolem sebe.',
@@ -3728,7 +3728,7 @@
         sokol: { hlad: 'maso', nalada: 'pericko-na-proutku', fact: 'Sokol stěhovavý loví středně velké ptáky přímo v letu po strmém střemhlavém útoku shora.' },
         kulik: { hlad: 'zizalky', nalada: 'micek-z-peri', fact: 'Kulík zlatý sbírá na vřesovištích a vlhkých loukách žížaly, brouky, larvy a na podzim i bobule.' },
         vlhovec: { hlad: 'seminka', nalada: 'zvonecek', fact: 'Vlhovec červenokřídlý jí v létě hlavně hmyz u vody a mimo hnízdní období velká hejna zobají semena.' },
-        dudek: { hlad: 'cvrcek', nalada: 'zrcatko', fact: 'Dudek chocholatý loví na pastvinách a v sadech krtonožky, cvrčky, kobylky a velké larvy brouků.' },
+        dudek: { hlad: 'kobylky', nalada: 'zrcatko', fact: 'Dudek chocholatý loví na pastvinách a v sadech krtonožky, cvrčky, kobylky a velké larvy brouků.' },
         papuchalk: { hlad: 'rybicka', nalada: 'bubliny', fact: 'Papuchalk umí v zobáku udržet i víc než deset rybiček najednou: přidržuje je jazykem proti drsnému patru.' },
         kivi: { hlad: 'zizalky', nalada: 'siska', fact: 'Kivi loví v noci hlavně žížaly a brouky. Vyčmuchá je dírkami na samotné špičce zobáku.' },
         pav: { hlad: 'seminka', nalada: 'zrcatko', fact: 'Páv jí semínka, bobule, hmyz i drobné ještěrky. Rád se předvádí, i když si jen protahuje peří.' },
@@ -4284,7 +4284,7 @@
         sokol: { name: 'Střemhlavý let', text: 'Sletí jako blesk a přinese masíčko a 2 peříčka.', brings: 'masíčko a 2 peříčka', gift: { f: 2, i: { maso: 1 } } },
         kulik: { name: 'Severský poutník', text: 'Z vlhké louky přinese žížalky a 1 peříčko.', brings: 'žížalky a 1 peříčko', gift: { f: 1, i: { zizalky: 1 } } },
         vlhovec: { name: 'Strážce mokřadu', text: 'Nasbírá mezi stébly hrst semínek pro mládě.', brings: 'semínka', gift: { i: { seminka: 1 } } },
-        dudek: { name: 'Korunovaný hledač', text: 'Z teplého sadu přinese cvrčka a 1 peříčko.', brings: 'cvrčka a 1 peříčko', gift: { f: 1, i: { cvrcek: 1 } } },
+        dudek: { name: 'Korunovaný hledač', text: 'Na teplé louce nachytá kobylky a přidá 1 peříčko.', brings: 'kobylky a 1 peříčko', gift: { f: 1, i: { kobylky: 1 } } },
         papuchalk: { name: 'Lovec z útesu', text: 'Ponoří se do chladných vln a přinese mláděti rybičku.', brings: 'rybičku', gift: { i: { rybicka: 1 } } },
         kivi: { name: 'Noční čmuchal', text: 'Vyčmuchá v mechu čerstvé žížalky pro mládě.', brings: 'žížalky', gift: { i: { zizalky: 1 } } },
         pav: { name: 'Královské pírko', text: 'Nechá mláděti zářivé pírko a 3 peříčka navíc.', brings: '3 peříčka a zrcátko', gift: { f: 3, i: { zrcatko: 1 } } },
