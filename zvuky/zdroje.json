@@ -510,21 +510,6 @@
   "zmeny": "zkrácení, srovnaná hlasitost, jemný konec, ztlumený šum, omezené pásmo"
  },
  {
-  "id": "husa",
-  "soubor": "hlas-husa.mp3",
-  "jmeno": "Husa velká",
-  "druhVeHre": "Anser anser",
-  "druh": "Anser anser (Linnaeus, 1758)",
-  "autor": "aga_l_",
-  "databaze": "iNaturalist (přes GBIF)",
-  "cislo": "345898430",
-  "stranka": "https://www.inaturalist.org/sounds/1828543",
-  "zvuk": "https://static.inaturalist.org/sounds/1828543.m4a",
-  "licence": "CC BY 4.0",
-  "licenceAdresa": "http://creativecommons.org/licenses/by/4.0/",
-  "zmeny": "zkrácení, srovnaná hlasitost, jemný konec, ztlumený šum, omezené pásmo"
- },
- {
   "id": "labut",
   "soubor": "hlas-labut.mp3",
   "jmeno": "Labuť velká",
@@ -1038,47 +1023,6 @@
   "zmeny": "zkrácení, úprava pásma a hlasitosti, případně rychlosti, jemný konec"
  },
  {
-  "id": "pohyb-kridla",
-  "soubor": "pohyb-kridla.mp3",
-  "tvorove": [
-   "vazka",
-   "svetluska",
-   "beruska"
-  ],
-  "casti": [
-   {
-    "druh": null,
-    "autor": "FunWithSound",
-    "databaze": "Freesound (soubor FSD50K)",
-    "cislo": "390733",
-    "stranka": "https://freesound.org/s/390733/",
-    "licence": "CC0",
-    "licenceAdresa": "http://creativecommons.org/publicdomain/zero/1.0/"
-   }
-  ],
-  "zmeny": "zkrácení, úprava pásma a hlasitosti, případně rychlosti, jemný konec"
- },
- {
-  "id": "pohyb-brouk",
-  "soubor": "pohyb-brouk.mp3",
-  "tvorove": [
-   "rohac",
-   "golias"
-  ],
-  "casti": [
-   {
-    "druh": null,
-    "autor": "FunWithSound",
-    "databaze": "Freesound (soubor FSD50K)",
-    "cislo": "390733",
-    "stranka": "https://freesound.org/s/390733/",
-    "licence": "CC0",
-    "licenceAdresa": "http://creativecommons.org/publicdomain/zero/1.0/"
-   }
-  ],
-  "zmeny": "zkrácení, úprava pásma a hlasitosti, případně rychlosti, jemný konec"
- },
- {
   "id": "pohyb-bublinky",
   "soubor": "pohyb-bublinky.mp3",
   "tvorove": [
@@ -1094,27 +1038,6 @@
     "databaze": "Freesound (soubor FSD50K)",
     "cislo": "411761",
     "stranka": "https://freesound.org/s/411761/",
-    "licence": "CC0",
-    "licenceAdresa": "http://creativecommons.org/publicdomain/zero/1.0/"
-   }
-  ],
-  "zmeny": "zkrácení, úprava pásma a hlasitosti, případně rychlosti, jemný konec"
- },
- {
-  "id": "pohyb-splouch",
-  "soubor": "pohyb-splouch.mp3",
-  "tvorove": [
-   "kareta",
-   "koi",
-   "ptakopysk"
-  ],
-  "casti": [
-   {
-    "druh": null,
-    "autor": "toiletrolltube",
-    "databaze": "Freesound (soubor FSD50K)",
-    "cislo": "174787",
-    "stranka": "https://freesound.org/s/174787/",
     "licence": "CC0",
     "licenceAdresa": "http://creativecommons.org/publicdomain/zero/1.0/"
    }
@@ -1586,5 +1509,153 @@
   "cislo": "QQ3h4mZRtAwNFFmmpRh5",
   "licence": "placený plán ElevenLabs",
   "zmeny": "ořez, srovnaná hlasitost, jemný konec"
+ },
+ {
+  "id": "hnizdo-piti",
+  "soubor": "hnizdo-piti.mp3",
+  "jmeno": "Pití",
+  "casti": [
+   {
+    "druh": null,
+    "autor": "dersuperanton",
+    "databaze": "Freesound (soubor FSD50K)",
+    "cislo": "433709",
+    "stranka": "https://freesound.org/s/433709/",
+    "licence": "CC BY",
+    "licenceAdresa": "http://creativecommons.org/licenses/by/3.0/"
+   },
+   {
+    "druh": null,
+    "autor": "giddster",
+    "databaze": "Freesound (soubor FSD50K)",
+    "cislo": "386440",
+    "stranka": "https://freesound.org/s/386440/",
+    "licence": "CC0",
+    "licenceAdresa": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  ],
+  "zmeny": "zkrácení, úprava pásma a hlasitosti, případně výšky a složení, jemný konec"
+ },
+ {
+  "id": "hnizdo-hlazeni",
+  "soubor": "hnizdo-hlazeni.mp3",
+  "jmeno": "Hlazení",
+  "casti": [
+   {
+    "druh": null,
+    "autor": "happy_boozer",
+    "databaze": "Freesound (soubor FSD50K)",
+    "cislo": "411533",
+    "stranka": "https://freesound.org/s/411533/",
+    "licence": "CC0",
+    "licenceAdresa": "http://creativecommons.org/publicdomain/zero/1.0/"
+   },
+   {
+    "druh": null,
+    "autor": "jochen1988",
+    "databaze": "Freesound (soubor FSD50K)",
+    "cislo": "401825",
+    "stranka": "https://freesound.org/s/401825/",
+    "licence": "CC0",
+    "licenceAdresa": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  ],
+  "zmeny": "zkrácení, úprava pásma a hlasitosti, případně výšky a složení, jemný konec"
+ },
+ {
+  "id": "vejce-tuk",
+  "soubor": "vejce-tuk.mp3",
+  "jmeno": "Ťuknutí na vejce",
+  "casti": [
+   {
+    "databaze": "ElevenLabs (vytvořený zvuk)",
+    "cislo": "rZfJG0DJ47qVp5feHL6v",
+    "popis": "Small wooden spoon tapping gently twice on a hollow ceramic egg, soft round tock tock, close-mic, natural room decay into silence",
+    "licence": "placený plán ElevenLabs"
+   }
+  ],
+  "zmeny": "zkrácení, úprava pásma a hlasitosti, případně výšky a složení, jemný konec"
+ },
+ {
+  "id": "pterodaktyl",
+  "soubor": "hlas-pterodaktyl.mp3",
+  "jmeno": "Pterodaktyl",
+  "casti": [
+   {
+    "databaze": "ElevenLabs (vytvořený zvuk)",
+    "cislo": "kvpemZtSvFAJGkGVLpUJ",
+    "popis": "Young flying reptile calling like a mix of a heron and a parrot, two warm croaky rising squawks, playful and curious, real organic animal voice, long soft natural decay into silence",
+    "licence": "placený plán ElevenLabs"
+   }
+  ],
+  "zmeny": "zkrácení, úprava pásma a hlasitosti, případně výšky a složení, jemný konec"
+ },
+ {
+  "id": "triceratops",
+  "soubor": "hlas-triceratops.mp3",
+  "jmeno": "Triceratops",
+  "casti": [
+   {
+    "druh": null,
+    "autor": "reinsamba",
+    "databaze": "Freesound (soubor FSD50K)",
+    "cislo": "57791",
+    "stranka": "https://freesound.org/s/57791/",
+    "licence": "CC BY",
+    "licenceAdresa": "http://creativecommons.org/licenses/by/3.0/"
+   },
+   {
+    "druh": null,
+    "autor": "black_trillium",
+    "databaze": "Freesound (soubor FSD50K)",
+    "cislo": "397236",
+    "stranka": "https://freesound.org/s/397236/",
+    "licence": "CC0",
+    "licenceAdresa": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  ],
+  "zmeny": "zkrácení, úprava pásma a hlasitosti, případně výšky a složení, jemný konec"
+ },
+ {
+  "id": "dracek",
+  "soubor": "hlas-dracek.mp3",
+  "jmeno": "Dráček",
+  "casti": [
+   {
+    "databaze": "ElevenLabs (vytvořený zvuk)",
+    "cislo": "UFNFJZ5d0SwikQYO89h5",
+    "popis": "Little dragon cub chirping and purring softly like a baby otter, ending with a small warm puff of fire, cute, real organic animal voice, long soft natural decay into silence",
+    "licence": "placený plán ElevenLabs"
+   }
+  ],
+  "zmeny": "zkrácení, úprava pásma a hlasitosti, případně výšky a složení, jemný konec"
+ },
+ {
+  "id": "krtnik",
+  "soubor": "hlas-krtnik.mp3",
+  "jmeno": "Krtník",
+  "casti": [
+   {
+    "databaze": "ElevenLabs (vytvořený zvuk)",
+    "cislo": "3JLKV4IDg2zIZFy3zgvB",
+    "popis": "Tiny hedgehog like creature making two cute squeaky chirrups and one round soft plop, real organic animal voice, long soft natural decay into silence",
+    "licence": "placený plán ElevenLabs"
+   }
+  ],
+  "zmeny": "zkrácení, úprava pásma a hlasitosti, případně výšky a složení, jemný konec"
+ },
+ {
+  "id": "amfisbaena",
+  "soubor": "hlas-amfisbaena.mp3",
+  "jmeno": "Amfisbaena",
+  "casti": [
+   {
+    "databaze": "ElevenLabs (vytvořený zvuk)",
+    "cislo": "8C6EEqUUX1p6y93icHfq",
+    "popis": "Two small friendly lizards answering each other, one low soft chirr and then one higher soft chirr, real organic animal voice, long soft natural decay into silence",
+    "licence": "placený plán ElevenLabs"
+   }
+  ],
+  "zmeny": "zkrácení, úprava pásma a hlasitosti, případně výšky a složení, jemný konec"
  }
 ]
