@@ -29,7 +29,7 @@ const legacy = (day, phase = 2) => {
 };
 
 test('tabulka domovů: každý speciální tvor má domov, sovy a běžní ptáci ne; hosté jen běžní a vzácní, texty bez tří teček', () => {
-    assert.equal(Nest.DOMOV_IDS.length, 30);
+    assert.equal(Nest.DOMOV_IDS.length, 32);
     // Speciální = super vzácní a legendární (i ptáci) a všichni, kdo nejsou sova ani pták (plazi, ryby, bezobratlí); hýl má Vánoční krmítko
     for (const sp of Nest.SPECIES_IDS) {
         const special = Nest.isSuperSp(sp) || Nest.isReptileSp(sp) || Nest.isFishSp(sp) || Nest.isBugSp(sp);
@@ -42,7 +42,8 @@ test('tabulka domovů: každý speciální tvor má domov, sovy a běžní ptác
     for (const id of Nest.DOMOV_IDS) {
         const d = Nest.DOMOVY[id];
         assert.match(id, /^[a-z]{2,12}$/);
-        assert.ok(d.sp.length >= 1 && d.sp.every(sp => Nest.SPECIES[sp] && Nest.homeOf(sp) === id), id);
+        // Tundra a novozélandský les (oddíl 164) se jen staví, žádný speciální tvor v nich nebydlí
+        assert.ok((d.sp.length >= 1 || Nest.STAVBY_IDS.includes(id)) && d.sp.every(sp => Nest.SPECIES[sp] && Nest.homeOf(sp) === id), id);
         for (const sp of d.hosts) {
             assert.ok(Nest.SPECIES[sp], `${id}: host ${sp}`);
             assert.ok(!Nest.isSuperSp(sp) && !Nest.isReptileSp(sp) && !Nest.isBugSp(sp) && Nest.homeOf(sp) === 'nest', `${id}: host ${sp} je běžný či vzácný`);
@@ -73,11 +74,14 @@ test('tabulka domovů: každý speciální tvor má domov, sovy a běžní ptác
     assert.deepEqual(Nest.DOMOVY.zidka.hosts, ['cervenka']);
     assert.deepEqual(Nest.DOMOVY.louka.hosts, ['stehlik']);
     assert.deepEqual(Nest.DOMOVY.kmen.hosts, ['strakapoud', 'brhlik']);
-    assert.deepEqual(Nest.DOMOVY.hrad.hosts, ['postolka']);
+    assert.deepEqual(Nest.DOMOVY.hrad.hosts, ['postolka', 'pav']);
     assert.deepEqual(Nest.DOMOVY.stit.hosts, ['sokol']);
     assert.deepEqual(Nest.DOMOVY.horska.hosts, ['kulik']);
     assert.deepEqual(Nest.DOMOVY.haj.hosts, ['emu']);
-    assert.deepEqual(Nest.SPECIES_IDS.filter(sp => Nest.SPECIES[sp].tier === 'bezne' && !Nest.isBirdSp(sp) && Nest.hostDomovy(sp).length).sort(), ['brylaty', 'kralici']);
+    assert.deepEqual(Nest.SPECIES_IDS.filter(sp => Nest.SPECIES[sp].tier === 'bezne' && !Nest.isBirdSp(sp) && Nest.hostDomovy(sp).length).sort(), ['brylaty', 'kralici', 'pustovka']);
+    // Tundra a novozélandský les (oddíl 164): ptáci ze země, kteří na strom nepatří
+    assert.deepEqual(Nest.DOMOVY.tundra.hosts, ['snezna', 'kulik', 'pustovka']);
+    assert.deepEqual(Nest.DOMOVY.zeland.hosts, ['kivi']);
     assert.deepEqual(Nest.DOMOVY.pravek.sp, ['raptor', 'pterodaktyl', 'triceratops', 'stegosaurus', 'brachiosaurus', 'archaeopteryx']);
     // Starý kmen (přání hráče 22. 12. 2026): tesařík z horské louky a roháč z rozkvetlé louky, larvy žijí v tlejícím dřevě
     assert.deepEqual(Nest.DOMOVY.kmen.sp, ['tesarik', 'rohac']);
@@ -223,7 +227,7 @@ test('oblíbená péče hosta: každý host má vlastní větu a název podle sv
         tukan: 'Utrhnout si plod', ara: 'Rozlousknout ořech', kakadu: 'Osvěžit se v dešti', kolibrik: 'Napít se nektaru',
         brylaty: 'Zdřímnout si v listí', tinama: 'Sbírat plody pod listím', cervenka: 'Vyhřát se na kameni',
         husa: 'Popást se na trávě', stehlik: 'Poletovat mezi květy', postolka: 'Vyhlížet hraboše',
-        sokol: 'Rozhlédnout se z útesu', kulik: 'Poslouchat na louce', kralici: 'Proběhnout se savanou',
+        sokol: 'Rozhlédnout se z útesu', kulik: 'Poslouchat v mechu', snezna: 'Rozhlédnout se z kopečku', pustovka: 'Proletět se nízko', kivi: 'Čenichat v listí', pav: 'Vyletět na hradby', kralici: 'Proběhnout se savanou',
         pelikan: 'Nabrat ryby do vaku', plamenak: 'Zabrouzdat si v mělčině', papuchalk: 'Vyhrabat si noru', alkoun: 'Ponořit se do vln',
         strakapoud: 'Oťukat kůru', brhlik: 'Prohlédnout dutinu', emu: 'Proběhnout se hájem'
     });
