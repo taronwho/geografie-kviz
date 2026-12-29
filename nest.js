@@ -62,6 +62,8 @@
     const Stavba = typeof module === 'object' && module.exports ? require('./nest-stavba.js') : root.MudrlantNestStavba;
     // Speciální domovy tvorů (docs/sovicka/72-specialni-domovy.md): statická tabulka hned pro HOMES, homeOf a kindOf, logika create(ctx)
     const Domovy = typeof module === 'object' && module.exports ? require('./nest-domovy.js') : root.MudrlantNestDomovy;
+    // Rychlá stavba domova pro ptáky, kteří nehnízdí na stromě (docs/sovicka/164-stavba-domova.md)
+    const DomovStavba = typeof module === 'object' && module.exports ? require('./nest-domov-stavba.js') : root.MudrlantNestDomovStavba;
     const Par = typeof module === 'object' && module.exports ? require('./nest-par.js') : root.MudrlantNestPar;
     const Upozorneni = typeof module === 'object' && module.exports ? require('./nest-upozorneni.js') : root.MudrlantNestUpozorneni;
     // Rodné jméno a zvykání dospělého na nové jméno (nest-jmeno.js, docs/sovicka/41-rodne-jmeno.md)
@@ -474,13 +476,23 @@
         vetvicky: { name: 'Větvičky', mat: true, tier: 'mat', note: 'Na kostru nového hnízda.' },
         mech: { name: 'Mech', mat: true, tier: 'mat', note: 'Na měkkou výplň nového hnízda.' },
         vlna: { name: 'Chomáček vlny', mat: true, tier: 'mat', note: 'Na teplou výstelku nového hnízda.' },
+        // --- Oddíl 164: materiál na domovy pro ptáky, kteří nehnízdí na stromě (nest-domov-stavba.js). bound: patří jen hráči (nekoupí se,
+        // neprodá ani nevymění, server o něm neví), hry a péče dají jen kus, který na domov právě chybí
+        hlina: { name: 'Hlína', mat: true, tier: 'mat', bound: true, note: 'Na stavbu domova pro ptáky, kteří nehnízdí na stromě.' },
+        oblazky: { name: 'Oblázky', mat: true, tier: 'mat', bound: true, note: 'Kulaté kameny z potoka. Na stavbu domova pro ptáky, kteří nehnízdí na stromě.' },
+        'sucha-trava': { name: 'Suchá tráva', mat: true, tier: 'mat', bound: true, note: 'Měkká a hřeje. Na stavbu domova pro ptáky, kteří nehnízdí na stromě.' },
+        'spadane-listi': { name: 'Spadané listí', mat: true, tier: 'mat', bound: true, note: 'Na stavbu domova pro ptáky, kteří nehnízdí na stromě.' },
+        orobinec: { name: 'Orobinec', mat: true, tier: 'mat', bound: true, note: 'Vysoká rostlina od vody s hnědými palicemi. Často se plete s rákosem. Na stavbu domova pro ptáky, kteří nehnízdí na stromě.' },
+        kapradi: { name: 'Kapradí', mat: true, tier: 'mat', bound: true, note: 'Na stavbu domova pro ptáky, kteří nehnízdí na stromě.' },
         // --- Oddíl 138: druhá várka jídla, hraček, péče a výzdoby, Bylinka zapomnění a Zlatý glóbus (nest-predmety.js)
         ...Predmety.ITEMS
     };
     // Předměty, se kterými se obchoduje a které zná server (nest_admin_item_ids). Bez věcí, které patří jen hráči (bound: Zlatý glóbus za
-    // plnou vitrínu nálezů, počítá ho stockOf): Burza, výměny a dárky dostanou jen TRADE_ITEMS, takže takovou věc ani neznají
+    // plnou vitrínu nálezů, počítá ho stockOf, a materiál na domovy, oddíl 164): Burza, výměny a dárky dostanou jen TRADE_ITEMS, takže takovou věc ani neznají
     const ITEM_IDS = Object.keys(ITEMS).filter(id => !ITEMS[id].bound);
     const TRADE_ITEMS = Object.fromEntries(ITEM_IDS.map(id => [id, ITEMS[id]]));
+    // Co může být v odměnách a zásobě uloženého Hnízda: předměty pro obchod a materiál na domovy
+    const COUNT_IDS = [...ITEM_IDS, ...DomovStavba.HOME_MATS];
     // Předměty s novým id (staré id → nové): uložení ze starších verzí a z jiných zařízení se při načtení převedou (parse)
     const RENAMED_ITEMS = { kakao: 'kastany' };
     const itemArt = (id) => (id === 'pomocnik-babicka-sova' ? `${ART}/${id}.webp` : `${ART}/predmet-${id}.webp`);
@@ -1246,7 +1258,7 @@
     const cleanCounts = (raw, max = 1e6) => {
         const out = {};
         if (!isObject(raw)) return out;
-        for (const id of ITEM_IDS) if (num(raw[id], max)) out[id] = num(raw[id], max);
+        for (const id of COUNT_IDS) if (num(raw[id], max)) out[id] = num(raw[id], max);
         // Přejmenované předměty: počty pod starým id (zásoba, nákupy, spotřeba, odměny) se přičtou k novému
         for (const [old, id] of Object.entries(RENAMED_ITEMS)) if (num(raw[old], max)) out[id] = Math.min(max, (out[id] || 0) + num(raw[old], max));
         return out;
@@ -2283,7 +2295,8 @@
         const grew = settleDay(state, id, today);
         // Celý dnešní seznam hotový: jednou denně kus materiálu na stavbu (oddíl 25)
         const list = checklist(state, c, today);
-        const mats = list.total && list.done === list.total ? careMats(state, today) : null;
+        // (a kus na domov, který se staví pro ptáka ze země, oddíl 164)
+        const mats = list.total && list.done === list.total ? joinCounts(careMats(state, today), homeDrop(state, today, 'pece')) : null;
         const prani = carePraniDne(state, today, id, itemId);
         // Oddíl 138: za den péče může některý tvor doma přinést nález do vitríny (nalez = { id, c, done } nebo null)
         const nalez = noteNalezy(state, today, id);
@@ -2600,7 +2613,7 @@
             key = `${today}|vyzva${n}`;
             const content = { i: {}, f: VYZVA_FEATHERS };
             addMats(state, content, today, [matPick(seed, key, 'hra')]);
-            const out = grant(state, key, today, content);
+            const out = withDrop(grant(state, key, today, content), homeDrop(state, today, 'hra', key));
             return { state, grant: out ? { key, game, ...out } : null, eggs: [] };
         }
         if (game === 'vikend') {
@@ -2611,7 +2624,7 @@
             content.i[pickWeighted(GAME_ITEMS.basic, rand(seed, `${key}|1`))] = 1;
             addMats(state, content, today, ['vetvicky', matPick(seed, key, 'hra')]);
             if (ctx.perfect === true || rand(seed, `${key}|lepsi`) < VIKEND_BETTER) addBetter(state, seed, key, today, content, ctx.now || Date.now());
-            const out = grant(state, key, today, content);
+            const out = withDrop(grant(state, key, today, content), homeDrop(state, today, 'hra', key, 2));
             const eggs = out && out.e && isSuperEgg(state.c[out.e].eg) ? [{ key, id: out.e, why: 'lepsi', place: state.c[out.e].w }] : [];
             return { state, grant: out ? { key, game, ...out } : null, eggs };
         }
@@ -2666,7 +2679,8 @@
         const betterToday = Object.values(state.g).some(g => g.b && g.d === today);
         const pity = dayNum(today) - dayNum(lastBetter(state) || today) >= PITY_DAYS;
         if (!betterToday && (pity || rand(seed, `${key}|lepsi`) < BETTER_CHANCE)) addBetter(state, seed, key, today, content, ctx.now || Date.now());
-        const out = grant(state, key, today, content);
+        // Kusy na rozestavěný domov (oddíl 164) jdou navíc: Kvíz dne dva, ostatní hry jeden, vždy právě ten, který chybí
+        const out = withDrop(grant(state, key, today, content), homeDrop(state, today, 'hra', key, game === 'kviz' ? 2 : 1));
         const eggs = out && out.e && isSuperEgg(state.c[out.e].eg) ? [{ key, id: out.e, why: 'lepsi', place: state.c[out.e].w }] : [];
         if (game === 'kviz' && out) eggs.push(...quizEggs(state, seed, today, ctx));
         if (game === 'dnes' && out && ctx.streak) eggs.push(...streakEggs(state, seed, today, ctx.streak, 'dnes-serie', ctx.now || Date.now(), ctx.run));
@@ -2690,11 +2704,13 @@
     } = DuelOdmeny.create({
         addDays, addMats: (...args) => addMats(...args), addPack: (...args) => addPack(...args), addRare, addSuperEgg, AUTO_AT, BASIC: GAME_ITEMS.basic,
         building: (...args) => building(...args), clone, dayNum, ensureSeed, grant, has, hash, hasPack: (...args) => hasPack(...args), inBase, isDay, isObject,
-        matPick: (...args) => matPick(...args), minDay, pickWeighted, rand, started, STREAK_RARE_SUPER, superHome: (...args) => superHome(...args)
+        matPick: (...args) => matPick(...args), minDay, pickWeighted, rand, started, STREAK_RARE_SUPER, superHome: (...args) => superHome(...args),
+        homeDrop: (...args) => homeDrop(...args), homeNext: (...args) => homeNext(...args), joinCounts: (...args) => joinCounts(...args)
     });
     // Odměny za Dobývání (nest-dobyvani-odmeny.js, oddíl 114)
     const { CONQUEST_DAY, CONQUEST_FEATHERS, CONQUEST_MATS, CONQUEST_MIN, CONQUEST_PIECES, conquestReward, rankConquest } = DobyvaniOdmeny.create({
-        basic: basicItem, clone, grant, has, hash, isDay, minDay, piece: gamePiece, started, timeIn
+        basic: basicItem, clone, grant, has, hash, isDay, minDay, piece: gamePiece, started, timeIn,
+        homeDrop: (...args) => homeDrop(...args), joinCounts: (...args) => joinCounts(...args)
     });
     // Super vzácná a sváteční vejce za Kvíz dne (každé pod vlastním klíčem odměny, takže jen jednou i na více zařízeních):
     // série 100 a 365 dní (ctx.streak a ctx.run z app.js), šance 1 : 200 každý den a sváteční vejce v období svátku. Vrací [{ key, id, why }].
@@ -2926,7 +2942,7 @@
         builtNests: (...args) => builtNests(...args), cleanDayTopics: (...args) => cleanDayTopics(...args),
         cleanFact: (...args) => cleanFact(...args), cleanLearned: (...args) => cleanLearned(...args), matPick: (...args) => matPick(...args),
         siteBuilt: (...args) => siteBuilt(...args), get TOPIC_IDS() { return TOPIC_IDS; }, get WISDOM_CAP() { return WISDOM_CAP; },
-        canPlace: (...args) => canPlace(...args), hostDomovy: Domovy.hostDomovy, isDomov
+        canPlace: (...args) => canPlace(...args), hostDomovy: Domovy.hostDomovy, isDomov, homeDrop: (...args) => homeDrop(...args), withDrop: (...args) => withDrop(...args)
     });
     // Pořadí přesunů tvora mezi hráči (docs/sovicka/104-kontrola-vymen.md; nest-presuny.js)
     const { cameBack, cleanPresun, isFinal, isGone, leaves, mergePresun, returns, rowTime, sendOnce, stamp, turnOf } = Presuny.create({
@@ -4822,6 +4838,11 @@
         ownedDomovy, domovOwned, isHost, canStay, canPlace, guestHomes, preferredDomov, secretEgg, kindFor, freeTajne, seatEggs, eggPlace,
         settleDomovy, hatchHome, moveHome: moveHomeIn, careOf
     } = Domovy.create({ bump, HOMES, NESTS, freeHome, homeId, isAdult, isSuperEgg, kindOf, placeOf });
+    // Rychlá stavba domova pro ptáky, kteří nehnízdí na stromě (docs/sovicka/164-stavba-domova.md; nest-domov-stavba.js)
+    const { homeWanted, homesToBuild, homeMatsOn, homeNext, homeDrop, withDrop, joinCounts, homeInfo, buildHome } = DomovStavba.create({
+        addDays, balance, bump, clone, domovOwned, ensureDevice, fail, grant, has, hash, homeId, hostDomovy: Domovy.hostDomovy, isAdult, isDay, maxDay, needsOf,
+        NESTS, started, TAJNE_IDS
+    });
     const SITE_INFO = {
         ...STAVBA_INFO,
         ...Object.fromEntries(DOMOV_IDS.map(id => [id, { name: Domovy.DOMOVY[id].name, short: Domovy.DOMOVY[id].short, where: Domovy.DOMOVY[id].where, to: Domovy.DOMOVY[id].to, place: Domovy.DOMOVY[id].name, text: Domovy.DOMOVY[id].text, domov: true }])),
@@ -5004,6 +5025,8 @@
         // Oddíl 25: další hnízda ze stavby
         SITES, NESTS, SITE_INFO, MATERIALS, STAGES, STAGE_COUNT, MAT_DAY_CAP, MAT_ODDS, kindOf, stagesDone, siteBuilt, builtNests, buildSite, building, freeHome,
         homeFor, matsOn, matsToday, addMats, careMats, buildInfo, buildStage, devBuild, devUnbuild, stageNeed, stepKey, MAT_SOURCE_CAP,
+        HOME_MATS: DomovStavba.HOME_MATS, STAVBY: DomovStavba.STAVBY, STAVBY_IDS: DomovStavba.STAVBY_IDS, HOME_STEPS: DomovStavba.HOME_STEPS, HOME_DAY_CAP: DomovStavba.HOME_DAY_CAP,
+        homeBuilt: DomovStavba.homeBuilt, homesFor: DomovStavba.homesFor, whyHome: DomovStavba.whyHome, homeWanted, homesToBuild, homeMatsOn, homeDrop, homeInfo, buildHome,
         COLORS, COLOR_IDS, COLOR_TIERS, COLOR_CHANCE, COMMON_COLORS, EGG_LEAN, TREAT_IDS, TREAT_PHASES, TREAT_CHANCE, TREAT_PULL, TREAT_HALF, EGG_PULL,
         hasColors, isOwlSp, isPaintSp, PAINT_CHANCE, PAINT_NATURAL, PAINT_REAL, PAINT_TREAT_FACT, PAINT_TREAT_FACTS, OWL_IDS, OWL_FORMS, OWL_MOON, OWL_TONE, OWL_PULL, OWL_TREAT_FACT, FORM_FACTS, formFact, formsOf, treatWorks, treatTargets, treatShares, drawColor, TREAT_SURE, treatsFor, treatNote, treatFact, factKey, artSp, artEgg, colorReady, colorsFor, eggTone, colorWeights, leanOf, colorChances, rollColor, colorOf, lookOf, parseLook, colorInfo, fateOf, noteFates, omenOf, presetCol, presetCard, presetPose, growStep, markGrown, album, albumKeys, maskArt,
         // Oddíl 22: oblíbené věci, potřeby navíc, učení a výzdoba

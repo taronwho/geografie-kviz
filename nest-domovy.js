@@ -5,10 +5,11 @@
 // na místě, kde je stavba hnízd, a výstupy jsou ve veřejném API Nest.*. Čistá logika bez DOMu a bez sítě; v Node přes require,
 // v prohlížeči se načte před nest.js.
 (function (root, factory) {
-    const api = factory();
-    if (typeof module === 'object' && module.exports) module.exports = api;
+    const node = typeof module === 'object' && module.exports;
+    const api = factory(node ? require('./nest-domov-stavba.js') : root.MudrlantNestDomovStavba);
+    if (node) module.exports = api;
     else root.MudrlantNestDomovy = api;
-})(typeof self !== 'undefined' ? self : this, () => {
+})(typeof self !== 'undefined' ? self : this, (Stavba) => {
     'use strict';
     // --- Domovy (přání hráče 21. 12. 2026) ---
     // Každý speciální tvor (všichni, kdo nejsou sova ani běžný či vzácný pták, a všichni super vzácní a legendární tvorové) bydlí
@@ -85,9 +86,10 @@
         hrad: {
             name: 'Hradní zřícenina', short: 'Zřícenina', where: 'na hradní zřícenině', to: 'na hradní zříceninu',
             text: 'Stará hradní zřícenina s cimbuřím a praporkem na věži.',
-            sp: ['kokatrice'], hosts: ['postolka'], plan: ['bazilišek (bájný)'],
+            sp: ['kokatrice'], hosts: ['postolka', 'pav'], plan: ['bazilišek (bájný)'],
             care: { label: 'Hlídat z hradeb', icon: 'castle', text: 'Z hradeb je vidět daleko do kraje. Stráž je důležitá práce.',
-                guest: { postolka: { label: 'Vyhlížet hraboše', icon: 'eye', text: 'Poštolka se třepotá na místě ve vzduchu a hledá v trávě hraboše. Ve starých zdech ráda i hnízdí.' } } }
+                guest: { postolka: { label: 'Vyhlížet hraboše', icon: 'eye', text: 'Poštolka se třepotá na místě ve vzduchu a hledá v trávě hraboše. Ve starých zdech ráda i hnízdí.' },
+                    pav: { label: 'Vyletět na hradby', icon: 'feather', text: 'Páv korunkatý hledá jídlo na zemi, ale nocuje vysoko. Na noc vyletí na strom nebo na zeď.' } } }
         },
         ohen: {
             name: 'Ohnivé hnízdo na skále', short: 'Ohnivé hnízdo', where: 'v ohnivém hnízdě', to: 'do ohnivého hnízda',
@@ -330,10 +332,12 @@
     const create = (ctx) => {
         const { bump, HOMES, NESTS, freeHome, homeId, isAdult, isSuperEgg, kindOf, placeOf } = ctx;
         // Získané domovy: hráč má (nebo měl) vylíhnutého speciálního tvora ze skupiny domova: mládě, dospělého v lese i vzpomínku.
-        // Vejce domov nedá (prozradilo by, kdo se vylíhne). Domov se nestaví a nezmizí (záznamy tvorů v Hnízdě zůstávají i jako vzpomínky).
+        // Vejce domov nedá (prozradilo by, kdo se vylíhne). Deset domovů pro ptáky ze země a od vody jde i postavit (nest-domov-stavba.js,
+        // oddíl 164). Domov nezmizí (záznamy tvorů v Hnízdě zůstávají i jako vzpomínky, postavené kroky taky).
         const ownedDomovy = (state) => {
             const out = new Set();
             for (const c of Object.values((state && state.c) || {})) if (c && c.hatched && SP_DOMOV[c.sp]) out.add(SP_DOMOV[c.sp]);
+            for (const id of Stavba.STAVBY_IDS) if (Stavba.homeBuilt(state, id)) out.add(id);
             return out;
         };
         const domovOwned = (state, place) => ownedDomovy(state).has(place);
@@ -462,7 +466,7 @@
             const own = placeOf(c);
             if (!hidden && isDomov(own) && (!today || today < DOMOVY_FROM)) return out;
             const go = (place) => { c.w = place; c.at = bump(c.at, now); out.place = place; };
-            if (isDomov(own)) out.fresh = !Object.keys(state.c).some(other => other !== id && state.c[other].hatched && SP_DOMOV[state.c[other].sp] === own);
+            if (isDomov(own)) out.fresh = !Object.keys(state.c).some(other => other !== id && state.c[other].hatched && SP_DOMOV[state.c[other].sp] === own) && !Stavba.homeBuilt(state, own);
             if (hidden && own !== 'nest') {
                 const cur = homeId(state, own);
                 if (cur && !isAdult(state.c[cur])) { out.wait = own; return out; }
