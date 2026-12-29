@@ -145,7 +145,7 @@
             put(box.querySelector('[data-hr-head]'), headHtml(heroAt(), list));
             put(box.querySelector('[data-hr-rows]'), rowsHtml(heroAt()));
             box.querySelectorAll('.hr-one').forEach(el => el.setAttribute('aria-checked', String(el.dataset.id === id)));
-            ctx.sound('snap');
+            ctx.sound('duel-vyber');
             ctx.motion.pop(box.querySelector('.du-hero'));
             box.querySelectorAll('[data-hr-row]').forEach((row, i) => ctx.motion.run(row, [{ transform: 'translateX(14px)', opacity: 0.2 }, { transform: 'none', opacity: 1 }], 200, { delay: i * 45, fill: 'backwards' }));
         };

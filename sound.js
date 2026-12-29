@@ -14,6 +14,10 @@
     // Tóny: f = frekvence (Hz), to = konečná frekvence (klouzání), at = začátek od spuštění zvuku (s), dur = délka (s),
     // type = tvar vlny, gain = hlasitost (před společnou hlasitostí MASTER). Tóny jsou krátké a měkké (trojúhelník a sinus, rychlý náběh, doznění).
     const MASTER = 0.6;
+    // Zvuky odpovědi a odpočtu ze souborů (skupina kviz ve zvuky.js, oddíl 165). Zatím je hraje jen Karetní duel (volá je jménem),
+    // QUIZ_FILES = true je zapne ve všech kvízech místo tónů
+    const QUIZ_FILES = false;
+    const QUIZ = { correct: 'kviz-spravne', wrong: 'kviz-spatne', tick: 'kviz-odpocet', tickLast: 'kviz-konec' };
     const n = (f, at, dur, extra = {}) => ({ f, at, dur, type: 'triangle', gain: 0.22, ...extra });
     const SOUNDS = {
         // Správně: dva stoupající tóny (E5 → A5)
@@ -91,6 +95,7 @@
         let busyUntil = 0;
         const MAX_DELAY = 1.5;
         const files = env.files || null;
+        const quizFiles = env.quizFiles === undefined ? QUIZ_FILES : env.quizFiles;
         const wanted = new Set(); // skupiny zvuků ze souborů, které hráč v téhle části hry potřebuje
 
         const canVibrate = () => typeof nav.vibrate === 'function';
@@ -118,6 +123,7 @@
                 if (ctx.state !== 'running' && ctx.resume) ctx.resume().catch(() => {});
                 if (files) files.unpack(ctx);
             } catch (error) { ctx = null; master = null; }
+            if (quizFiles) prepare('kviz');
         };
         // Hráč otevřel část hry se zvuky ze souborů (třeba 'duel'): stáhnou se na pozadí. S vypnutými zvuky se nestahuje nic
         const prepare = (group) => {
@@ -140,12 +146,14 @@
             osc.start(start);
             osc.stop(end + 0.02);
         };
-        // Přehraje zvuk podle jména; vrátí true, když opravdu zazní (vypnuté zvuky, skrytá stránka nebo neodemčený kontext = ticho)
-        const play = (asked) => {
+        // Přehraje zvuk podle jména; vrátí true, když opravdu zazní (vypnuté zvuky, skrytá stránka nebo neodemčený kontext = ticho).
+        // how = { far: true } zvuk ze souboru zní z druhé strany stolu
+        const play = (wish, how) => {
+            const asked = (quizFiles && QUIZ[wish]) || wish;
             if (!prefs.sound || !ctx || !master || ctx.state !== 'running' || hidden()) return false;
             let name = asked;
             if (files && files.has(asked)) {
-                try { if (files.play(asked, ctx, master)) return true; } catch (error) { /* zazní náhradní tón */ }
+                try { if (files.play(asked, ctx, master, how)) return true; } catch (error) { /* zazní náhradní tón */ }
                 name = files.toneOf(asked);
             }
             if (!SOUNDS[name]) return false;
@@ -163,9 +171,10 @@
             if (!prefs.vibration || !canVibrate() || hidden() || !(name in VIBRATIONS)) return false;
             try { return nav.vibrate(VIBRATIONS[name]) !== false; } catch (error) { return false; }
         };
-        // Po odpovědi: správně / špatně (při chybě i krátká vibrace)
-        const answer = (correct) => {
-            play(correct ? 'correct' : 'wrong');
+        // Po odpovědi: správně / špatně (při chybě i krátká vibrace). real = zvuk ze souboru, i když ho kvízy ještě nehrají (Karetní duel)
+        const answer = (correct, { real = false } = {}) => {
+            const name = correct ? 'correct' : 'wrong';
+            play(real ? QUIZ[name] : name);
             if (!correct) vibrate('wrong');
         };
         const set = (change) => {
@@ -182,5 +191,5 @@
         return { prefs: getPrefs, set, unlock, prepare, play, vibrate, answer, canVibrate, hasAudio: () => Boolean(AudioContextClass) };
     };
 
-    return { KEY, DEFAULTS, SOUNDS, VIBRATIONS, MASTER, lengthOf, readPrefs, create };
+    return { KEY, DEFAULTS, SOUNDS, QUIZ, QUIZ_FILES, VIBRATIONS, MASTER, lengthOf, readPrefs, create };
 });

@@ -146,7 +146,7 @@
             ctx.aim({ kind: 'hand', u });
             setMode(plan.zone || 'cil');
             fx.buzz('snap');
-            fx.sound('snap');
+            fx.sound('duel-zvedni');
             loop();
         };
         // Místo, které svítí jako cíl karty bez cíle: konec řady tvorů, pařez, nebo místo na Lsti u hrdiny
@@ -218,7 +218,7 @@
             const at = (x, y) => ({ transform: `translate(${x}px, ${y}px) ${base}` });
             fx.run(node, [at(0, 0), { ...at(0, -20), offset: 0.22 }, { ...at(-7, -20), offset: 0.36 }, { ...at(7, -20), offset: 0.52 }, { ...at(-4, -18), offset: 0.68 }, at(0, 0)], { ms: 460, easing: 'ease-out', soft: true });
             if (also) fx.shake(also, 5, 420);
-            fx.sound('wrong');
+            fx.sound('duel-nejde');
             fx.buzz('wrong');
             ctx.deny(why);
         };
@@ -231,6 +231,7 @@
             const item = { u, done: () => { fx.drop(copy); if (node) node.classList.remove('du-away'); homing = homing.filter(x => x !== item); } };
             if (!node || !to || !copy) { item.done(); return; }
             homing.push(item);
+            fx.sound('duel-zpet');
             const w = d.w || node.offsetWidth;
             const home = `translate3d(${to.x.toFixed(1)}px, ${to.y.toFixed(1)}px, 0) translate(-50%, -50%)`;
             const from = copy.style.transform;
@@ -285,13 +286,16 @@
         const take = (u) => { if (!wait || wait.u !== u) return null; const w = wait; wait = null; fx.drop(w.copy); return boxOfDrag(w); };
 
         // --- Listování rukou: karta pod prstem vykoukne, tahem nahoru se zvedne ---
+        // Prst přejel přes hranu karty: jen tiché cvaknutí papíru, při rychlém přejetí ne u každé
+        let riffled = 0;
+        const riffle = (at) => { if (at - riffled < 70) return; riffled = at; fx.sound('duel-prejeti'); };
         const browse = (event) => {
             const d = drag;
             const p = pointOf(event, d.m);
             const inRow = d.cards.filter(c => Math.abs(c.y - p.y) <= d.rowH / 2 + 4);
             const list = inRow.length ? inRow : d.cards;
             const hit = [...list].reverse().find(c => p.x >= c.x - c.w / 2) || list[0];
-            if (hit && hit.u !== d.u) { d.u = hit.u; mark('du-peek', el('karta', hit.u)); fx.buzz('snap'); }
+            if (hit && hit.u !== d.u) { d.u = hit.u; mark('du-peek', el('karta', hit.u)); fx.buzz('snap'); riffle(event.timeStamp); }
             if (d.y - p.y > GESTA.RAISE) { mark('du-peek', null); lift(d.u, event); } else d.y = Math.max(d.y, p.y);
         };
         const startBrowse = (u, event) => {
@@ -353,7 +357,7 @@
                 const why = ctx.whyNot(mineOf().find(c => c.u === u), miss);
                 const guards = Duel.rules.guardsOf(ctx.state(), FOE).filter(c => c.u !== miss);
                 for (const g of guards) { const light = fx.ring(fx.boxOf(el('tvor', g.u)), 'aim'); setTimeout(() => light.gone(), 900); fx.shake(el('tvor', g.u), 4, 360); }
-                fx.sound('wrong');
+                fx.sound('duel-nejde');
                 ctx.deny(why);
                 return;
             }

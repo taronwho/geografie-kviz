@@ -281,7 +281,7 @@
             shown = 'hra';
             net = Hra.create({
                 game, name, avatar: app.avatar(friend, 'h-9 w-9 text-lg'), question: ui.question, showImage: ui.showImage, claim: (result) => claims.claim(id, result),
-                reward: (result, late) => { const prize = claims.reward(id, result); if (late && prize) ui.toast(OdmenyUi.lateText(prize)); return prize; }, sound: (what) => ui.sound.play(what), vibrate: app.vibrate, now: ui.now, speed: ui.speed, liga: app.liga,
+                reward: (result, late) => { const prize = claims.reward(id, result); if (late && prize) ui.toast(OdmenyUi.lateText(prize)); return prize; }, sound: (what, how) => ui.sound.play(what, how), vibrate: app.vibrate, now: ui.now, speed: ui.speed, liga: app.liga,
                 gone: (kod, text) => (kod === 'jinde' ? elsewhere(id, friend) : back(text)), closed: (over) => { const now = app.marked(); if (over) mark(''); else if (now && now.id === id) app.mark({ ...now, left: true, at: Date.now() }); }, remember: (now) => mark(id, friend, now),
                 rematch: ({ live }) => Odveta.create({
                     id, device: app.device(), rpc: conn.rpc, now: ui.now, later, cancel, live, toast: ui.toast, sound: (what) => ui.sound.play(what), wants: (until) => { promised = until; },
