@@ -68,6 +68,8 @@
     const PeceUi = typeof module === 'object' && module.exports ? require('./nest-pece-ui.js') : root.MudrlantNestPeceUi;
     // Stavba a zdobení (výzdoba, foťák a stavba hnízda; nest-stavba-ui.js)
     const StavbaUi = typeof module === 'object' && module.exports ? require('./nest-stavba-ui.js') : root.MudrlantNestStavbaUi;
+    // Stavba domova pro ptáka, který na strom nepatří (cedulka Domov, okno, oslava; nest-domov-stavba-ui.js, docs/sovicka/164-stavba-domova.md)
+    const DomovStavbaUi = typeof module === 'object' && module.exports ? require('./nest-domov-stavba-ui.js') : root.MudrlantNestDomovStavbaUi;
     // Speciální domovy tvorů (živé prostředí, prázdný domov, cedulky míst, přestěhování; nest-domovy-ui.js, docs/sovicka/72-specialni-domovy.md)
     const DomovyUi = typeof module === 'object' && module.exports ? require('./nest-domovy-ui.js') : root.MudrlantNestDomovyUi;
     // Nepořádek podle tvora a místa (scéna, karta úklidu a její hláška; nest-neporadek-ui.js, docs/sovicka/90-neporadek.md)
@@ -910,7 +912,10 @@
         };
         // Cedulka Stavba (oddíl 25) v hnízdě v dubu pod cedulkou míst: kolik je hotovo a zlatá tečka, když jde postavit další krok
         // (dole uprostřed mezi Sovím lesem a Víc: v rozích nahoře visí ozdoby a cedulka míst)
+        // Mládě, které na strom nepatří, má na stejném místě cedulku Domov (oddíl 164); hnízdo na stromě je v okně jako další záložka
         const buildPlaque = (state, place) => {
+            const home = domovStavba.plaque(state, place);
+            if (home) return home;
             if (place !== 'nest' || !Nest.building(state)) return '';
             const b = Nest.buildInfo(state, today());
             return `<button type="button" data-action="nest-build" aria-label="${esc(`Stavba hnízda ${b.info.where}: hotovo ${b.pct} %${b.can ? ', další krok jde postavit' : ''}`)}" class="hn-plaque absolute bottom-2 left-1/2 z-10 flex min-h-[2.75rem] -translate-x-1/2 items-center gap-1 rounded-xl pl-1 pr-2 text-[12.5px] font-black">${img(`${ART}/predmet-vetvicky.webp`, 'h-8 w-8 -my-1 shrink-0 object-contain')}<span class="tabular-nums">${b.pct} %</span>${b.can ? '<span aria-hidden="true" data-build-ready class="hn-due -ml-0.5 h-2 w-2 shrink-0 self-start rounded-full"></span>' : ''}</button>`;
@@ -1470,7 +1475,8 @@
         });
         const { combos, doCare, flap, giveCure, held, maybePetTip, maybeSay, nowMs, openLearn, openOffer, petOwl, petSave, prepWings, react, showEvents, tapMs, treatNote } = pece;
         // Stavba a zdobení: výzdoba, foťák a stavba hnízda (nest-stavba-ui.js)
-        const { openBuild, openDecor, openPhoto } = StavbaUi.create({
+        const { flyIn, openBuild, openDecor, openPhoto } = StavbaUi.create({
+            openHome: (...args) => domovStavba.openHome(...args), buildTabs: (...args) => domovStavba.tabsHtml(...args),
             Album, ART, BTN, BTN_SOFT, Card, daysText, DECO_PLACE, deps, dialog, DomovyUi, step, esc, feather, FRONT_AT, here, hereId, img, isHome, load, Nest, now,
             Photo, pragueHour, progressBar, root, save, shortDate, sound, timeOfDay, today, open: (...args) => open(...args),
             openPickEgg: (...args) => openPickEgg(...args), openProfile: (...args) => openProfile(...args), render: (...args) => render(...args),
@@ -1478,6 +1484,13 @@
             get lastHome() { return lastHome; }, set lastHome(value) { lastHome = value; },
             get marketTab() { return marketTab; }, set marketTab(value) { marketTab = value; },
             get view() { return view; }, set view(value) { view = value; }
+        });
+        const domovStavba = DomovStavbaUi.create({
+            BTN, BTN_SOFT, deps, dialog, esc, flyIn, img, load, Nest, now, openTree: () => openBuild(), placeIcon: (...args) => domovy.placeIcon(...args), pragueHour, progressBar,
+            render: (...args) => render(...args), save, sound, timeOfDay, today,
+            go: (to) => { if (root() && isHome(view) && view !== to) switchTo(to, placeIndex(to) > placeIndex(here()) ? 1 : -1); else { view = to; lastHome = to; render(); } },
+            openEggs: Object.assign((place, eggs) => { if (eggs) openPickEgg(place); else { marketTab = 'vejce'; open('market'); } },
+                { count: (state) => [...Nest.stored(state), ...Nest.waiting(state)].filter(id => Nest.kindFor(state.c[id]) === 'nest').length })
         });
         // Zásoba ve Víc (nest-zasoba-ui.js, oddíl 43): klepnutí na věc ukáže, k čemu je, a akci (posilovač, záložka pod scénou,
         // hlídání, výzdoba). homeInfo = tvor v hnízdě, odkud hráč přišel, a jeho záložky pod scénou (null = prázdné hnízdo)
@@ -1741,7 +1754,7 @@
                 // Kukaččí vejce (oddíl 82): z realistického vejce se vylíhl vzácnější tvor, než ukazoval vzhled
                 if (result.cuckoo) deps.showToast(Nest.REAL_TEXTS.cuckoo);
                 render();
-                openName(id, true, result.sleep, null, domovy.hatchHome(result.state, result));
+                openName(id, true, result.sleep, null, domovStavba.hatchLine(result.state, id) || domovy.hatchHome(result.state, result));
             };
             if (!spot) { finish(); return; }
             lihnuti.play({ stage, spot, c, still: calm(), sound: () => sound('nestHatch'), done: finish });
@@ -1980,6 +1993,7 @@
             // Cedulka na scéně: posun k dalšímu místu (zprava), nebo zpátky (zleva) podle pořadí míst Nest.HOMES
             'nest-switch': (button) => { const to = isHome(button.dataset.to) ? button.dataset.to : 'nest'; if (deps.touch) deps.touch(); switchTo(to, placeIndex(to) > placeIndex(here()) ? 1 : -1); },
             'nest-build': () => openBuild(),
+            'nest-build-home': (button) => domovStavba.openHome(button.dataset.home, button.dataset.kid),
             // Speciální domovy (oddíl 72): cedulka Všechna místa (okno s mřížkou míst) a Přestěhovat sem (host z hnízda do domova)
             'nest-places': () => { const state = load(); domovy.openPlaces(state, here(), shownPlaces(state), (p) => placeDue(state, p), timeOfDay(pragueHour()), (to) => switchTo(to, placeIndex(to) > placeIndex(here()) ? 1 : -1)); },
             'nest-move-home': (button) => domovy.moveHome(button.dataset.id, button.dataset.to),

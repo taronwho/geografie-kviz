@@ -293,7 +293,7 @@
         // Dospělý tvor odsud, který je v Sovím lese
         const awayAdults = (state, place) => Nest.forest(state).filter(id => Nest.canBringHome(state, id, place));
         // Prázdný domov: nikdo tu teď nebydlí. Nabídne mládě od babičky, které sem patří, dospělého z lesa, mladého hosta z hnízda,
-        // jinak řekne, kdo tu bydlí a kdo se sem hodí. O vejcích nemluví nikdy (ani když některé hráč má): mládě se sem nastěhuje
+        // jinak řekne, kdo z tvorů, které hráč zná, sem patří. O vejcích nemluví nikdy (ani když některé hráč má): mládě se sem nastěhuje
         // rovnou po vylíhnutí a do té doby je to překvapení (přání hráče 23. 12. 2026).
         // layers = { under, over } (scéna pod tlačítkem vejce a nad ním, staví nest-ui.js)
         const emptyHtml = (state, place, head, layers, ROOT) => {
@@ -303,15 +303,16 @@
             const guests = guestsAway(state, place);
             const names = (list) => list.map(sp => (Nest.SPECIES[sp] ? Nest.SPECIES[sp].short.toLowerCase() : sp));
             const join = (list) => (list.length > 1 ? `${list.slice(0, -1).join(', ')} a ${list[list.length - 1]}` : list[0] || '');
-            const who = join(names(d.sp));
-            const hosts = join(names(d.hosts));
+            // Jen tvorové, kteří se hráči už vylíhli: kdo další ve hře je, prázdný domov neprozradí
+            const met = new Set(Object.values(state.c).filter(c => c.hatched && c.sp).map(c => c.sp));
+            const who = names([...d.sp, ...d.hosts].filter(sp => met.has(sp)));
             const guest = guests.length ? state.c[guests[0]] : null;
             const adult = away.length ? state.c[away[0]] : null;
             const hint = stored.length
                 ? `U babičky sovy ${stored.length >= 2 && stored.length <= 4 ? 'čekají' : 'čeká'} ${plural(stored.length, 'mládě', 'mláďata', 'mláďat')}, ${stored.length > 1 ? 'která' : 'které'} sem patří.`
                 : adult ? `${adult.name || 'Tvor'} je v Sovím lese a může se sem vrátit.`
                     : guest ? `${guest.name || 'Mládě'} se sem hodí víc než do hnízda a může se přestěhovat.`
-                        : `Bydlí tu ${who}.${hosts ? ` Hodí se sem i ${hosts}.` : ''} Až se vylíhne další, nastěhuje se rovnou sem.`;
+                        : `${who.length ? `Z tvorů, které znáš, sem patří ${join(who)}. ` : ''}Až se ti vylíhne mládě, které sem patří, nastěhuje se rovnou sem.`;
             const button = stored.length
                 ? `<button type="button" data-action="nest-pick-egg" data-place="${place}" class="${BTN} w-full"><i data-lucide="house" class="h-4 w-4"></i>Vzít od babičky (${stored.length})</button>`
                 : adult ? `<button type="button" data-action="nest-bring" data-id="${esc(away[0])}" class="${BTN} w-full"><i data-lucide="trees" class="h-4 w-4"></i>Vzít ze Sovího lesa</button>`

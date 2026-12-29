@@ -198,11 +198,13 @@ test('prázdný domov: mládě od babičky, dospělý z lesa, mladý host z hní
     // Albatros vypuštěný do divočiny: vzpomínka zůstává, domov taky
     assert.ok(Nest.domovShown(released.state, 'utes'));
     const html2 = ui({ state: released.state }).emptyHtml(released.state, 'utes', head, layers, 'root');
-    assert.match(html2, /Bydlí tu albatros\. Hodí se sem i papuchalk a alkoun\. Až se vylíhne další, nastěhuje se rovnou sem\./);
+    assert.match(html2, /Z tvorů, které znáš, sem patří albatros\. Až se ti vylíhne mládě, které sem patří, nastěhuje se rovnou sem\./);
+    // Tvory, které hráč ještě nepotkal, prázdný domov neprozradí (oddíl 164)
+    assert.doesNotMatch(html2, /papuchalk|alkoun/i);
     // Domov jen pro jeden druh (přání hráče 23. 12. 2026: dřív „Až přijde další vejce, půjde rovnou sem.“)
     const dragon = grownAway('dracek');
     const gone = Nest.release(dragon.s, dragon.id, D, 14).state;
-    assert.match(ui({ state: gone }).emptyHtml(gone, 'sluj', head, layers, 'root'), /Bydlí tu dráček\. Až se vylíhne další, nastěhuje se rovnou sem\./);
+    assert.match(ui({ state: gone }).emptyHtml(gone, 'sluj', head, layers, 'root'), /Z tvorů, které znáš, sem patří dráček\. Až se ti vylíhne mládě/);
     assert.doesNotMatch(html2, /data-action="nest-/);
 });
 

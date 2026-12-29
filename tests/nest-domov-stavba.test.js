@@ -79,8 +79,8 @@ test('hry nosí vždy právě to, co chybí, nejvýš pět kusů denně; péče 
     for (let i = 0; i < 9; i++) { const r = play(s, D); s = r.state; seen.push(r.got); }
     assert.equal(total(s), Nest.HOME_DAY_CAP, 'strop dne');
     assert.equal(Nest.homeMatsOn(s, D), 5);
-    // První čtyři hlína (první krok), pátý už orobinec na druhý krok
-    assert.deepEqual(matsOf(s), { hlina: 4, orobinec: 1 });
+    // První čtyři oblázky (první krok), pátý už orobinec na druhý krok
+    assert.deepEqual(matsOf(s), { oblazky: 4, orobinec: 1 });
     assert.equal(seen.filter(Boolean).length, 5);
     assert.ok(Nest.homeInfo(s, D).can, 'první krok už jde postavit');
     const pece = Nest.homeDrop(s, D, 'pece');
@@ -92,30 +92,30 @@ test('hry nosí vždy právě to, co chybí, nejvýš pět kusů denně; péče 
     let day = 1;
     while (total(s) < 12) { s = play(s, plus(day)).state; s = play(s, plus(day)).state; s = play(s, plus(day)).state; day++; }
     assert.equal(total(s), 12);
-    assert.deepEqual(matsOf(s), { hlina: 4, orobinec: 6, 'sucha-trava': 2 });
+    assert.deepEqual(matsOf(s), { oblazky: 4, orobinec: 6, 'sucha-trava': 2 });
     assert.deepEqual(matsOf(play(s, plus(day)).state), matsOf(s));
 });
 
 test('kusy jsou v okně odměny: Kvíz dne dva, výzva jeden, vlastní klíč ve stavu', () => {
     const s = withKid([['kachna', 'nest']]);
     const quiz = Nest.reward(s, 'kviz', { today: D, seed: 'testseed', now: 5, count: 10, total: 10 });
-    assert.equal(quiz.grant.i.hlina, 2);
-    assert.equal(matsOf(quiz.state).hlina, 2);
-    assert.equal((quiz.state.g[quiz.grant.key].i || {}).hlina, undefined, 'odměna hry kus neobsahuje, starší aplikace ji nezahodí');
+    assert.equal(quiz.grant.i.oblazky, 2);
+    assert.equal(matsOf(quiz.state).oblazky, 2);
+    assert.equal((quiz.state.g[quiz.grant.key].i || {}).oblazky, undefined, 'odměna hry kus neobsahuje, starší aplikace ji nezahodí');
     const duel = Nest.reward(quiz.state, 'vyzva', { today: D, seed: 'testseed', now: 6 });
-    assert.equal(duel.grant.i.hlina, 1);
+    assert.equal(duel.grant.i.oblazky, 1);
     // Podruhé za stejný kvíz nic
     assert.equal(Nest.reward(quiz.state, 'kviz', { today: D, seed: 'testseed', now: 7 }).grant, null);
-    assert.equal(matsOf(Nest.reward(quiz.state, 'kviz', { today: D, seed: 'testseed', now: 7 }).state).hlina, 2);
+    assert.equal(matsOf(Nest.reward(quiz.state, 'kviz', { today: D, seed: 'testseed', now: 7 }).state).oblazky, 2);
 });
 
 test('stejná hra na dvou zařízeních dá kus jen jednou, sloučení nic neztratí', () => {
     const s = withKid([['labut', 'nest']]);
     const a = JSON.parse(JSON.stringify(s));
     const b = JSON.parse(JSON.stringify(s));
-    assert.deepEqual(Nest.homeDrop(a, D, 'hra', 'duel|77'), { hlina: 1 });
-    assert.deepEqual(Nest.homeDrop(b, D, 'hra', 'duel|77'), { hlina: 1 });
-    assert.deepEqual(Nest.homeDrop(b, D, 'hra', 'duel|78'), { hlina: 1 });
+    assert.deepEqual(Nest.homeDrop(a, D, 'hra', 'duel|77'), { oblazky: 1 });
+    assert.deepEqual(Nest.homeDrop(b, D, 'hra', 'duel|77'), { oblazky: 1 });
+    assert.deepEqual(Nest.homeDrop(b, D, 'hra', 'duel|78'), { oblazky: 1 });
     assert.equal(total(Nest.merge(a, b)), 2);
     assert.equal(total(Nest.merge(b, a)), 2);
 });

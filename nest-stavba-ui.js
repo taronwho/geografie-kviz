@@ -202,6 +202,7 @@
             const b = Nest.buildInfo(state, today());
             if (!b.site) return `<div data-build-done class="flex flex-col gap-2"><p class="hn-panel hn-ink-2 rounded-2xl px-3 py-3 text-[13px] font-semibold leading-snug">Všechna hnízda stojí: v dubu, v lípě u potoka i ve skalním výklenku. V každém může růst jeden tvor.</p></div>`;
             return `<div data-build data-build-site="${b.site}" data-build-stage="${b.stage}" class="relative flex flex-col gap-1.5">
+                ${ctx.buildTabs ? ctx.buildTabs(state, 'strom') : ''}
                 ${buildScene(b)}
                 <div data-build-panel class="flex flex-col gap-1.5">${buildPanel(b)}</div>
                 <div data-build-fx aria-hidden="true" class="pointer-events-none absolute inset-0 z-10"></div>
@@ -215,11 +216,13 @@
         const BUILD_FLY = 620;
         const BUILD_GAP = 110;
         const BUILD_SETTLE = 560;
-        const animateStep = (box, site, n, need) => {
+        // Stejnou animaci má i Stavba domova (nest-domov-stavba-ui.js): html = nový obrázek, old = selektor předchozího, mats = druhy
+        // materiálu, still = nový obrázek se jen prolne (vybarvená část scény se nesmí posunout proti náčrtu pod ní)
+        const flyIn = (box, { html, old: oldSel, mats, still = false }) => {
             const frame = box.querySelector('[data-build-frame]');
-            const old = frame.querySelector('[data-build-art]');
+            const old = frame.querySelector(oldSel);
             const doc = box.ownerDocument;
-            const fresh = fromHtml(doc, stageImg(site, n));
+            const fresh = fromHtml(doc, html);
             frame.appendChild(fresh);
             const finish = () => { if (old && old.isConnected) old.remove(); };
             if (calm() || !fresh.animate) {
@@ -233,7 +236,7 @@
             const tx = target.x + target.w / 2;
             const ty = target.y + target.h * 0.62;
             const anims = [];
-            const pieces = Nest.MATERIALS.filter(m => need[m]).flatMap(m => [m, m]);
+            const pieces = mats.flatMap(m => [m, m]);
             pieces.forEach((m, i) => {
                 const tile = box.querySelector(`[data-build-mat="${m}"] img`);
                 if (!tile) return;
@@ -261,13 +264,13 @@
                 anims.push(piece.animate(frames, { duration: BUILD_FLY, delay: i * BUILD_GAP, easing: 'cubic-bezier(.45,.05,.55,.95)', fill: 'both' }));
             });
             const t0 = Math.max(0, (pieces.length - 1) * BUILD_GAP + BUILD_FLY * 0.75);
-            anims.push(fresh.animate([
+            anims.push(fresh.animate(still ? [{ opacity: 0 }, { opacity: 1 }] : [
                 { opacity: 0, transform: 'translateY(-4%) scale(0.96)' },
                 { opacity: 1, transform: 'translateY(1.5%) scale(1.025)', offset: 0.55 },
                 { opacity: 1, transform: 'translateY(-0.5%) scale(0.995)', offset: 0.8 },
                 { opacity: 1, transform: 'none' }
             ], { duration: BUILD_SETTLE, delay: t0, easing: 'ease-out', fill: 'backwards' }));
-            if (old) anims.push(old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: BUILD_SETTLE * 0.7, delay: t0, easing: 'ease-in', fill: 'forwards' }));
+            if (old && !still) anims.push(old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: BUILD_SETTLE * 0.7, delay: t0, easing: 'ease-in', fill: 'forwards' }));
             // Jiskřičky kolem hnízda při usazení
             [[-0.42, -0.2], [0.4, -0.3], [-0.2, -0.55], [0.18, -0.62], [0.47, 0.05], [-0.48, 0.08]].forEach(([dx, dy], i) => {
                 const spark = fromHtml(doc, '<span class="hn-bld-burst absolute">✦</span>');
@@ -282,9 +285,12 @@
             });
             return playAll(anims).then(() => { fx.replaceChildren(); finish(); });
         };
+        const animateStep = (box, site, n, need) => flyIn(box, { html: stageImg(site, n), old: '[data-build-art]', mats: Nest.MATERIALS.filter(m => need[m]) });
         const openBuild = () => {
             let busy = false;
             const overlay = dialog('Stavba hnízda', buildHtml(load()), (event) => {
+                const tab = event.target.closest('[data-build-tab]');
+                if (tab) { if (!busy && tab.dataset.buildTab !== 'strom') ctx.openHome(tab.dataset.buildTab); return; }
                 const go = event.target.closest('[data-build-go]');
                 if (!go || busy) return;
                 const box = overlay && overlay.querySelector('[data-build]');
@@ -346,7 +352,7 @@
             });
             sound('nestHatch');
         };
-        return { openBuild, openDecor, openPhoto };
+        return { flyIn, openBuild, openDecor, openPhoto };
     };
     return { create };
 });

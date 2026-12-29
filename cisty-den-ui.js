@@ -71,7 +71,7 @@
             const name = known ? known.name : OZDOBA.name;
             let art = OZDOBA.art;
             try { if (known && N.itemArt) art = N.itemArt(id); } catch (err) { art = OZDOBA.art; }
-            return { kind: 'item', id, n, name, art, label: known && known.tier === 'mat' ? 'Na stavbu hnízd' : 'Do Hnízda' };
+            return { kind: 'item', id, n, name, art, label: known && known.tier === 'mat' ? 'Na stavbu' : 'Do Hnízda' };
         };
         const itemsOf = (items) => Object.entries(items || {}).map(([id, n]) => itemOf(id, Math.max(1, Math.round(Number(n) || 1)))).filter(Boolean);
         const itemText = (item) => `${item.name}${C.itemCount(item.n)}`;

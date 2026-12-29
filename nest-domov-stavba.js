@@ -23,7 +23,7 @@
                 lednacek: 'Ledňáček říční hnízdí v noře, kterou si vyhrabe ve svislém břehu.', vlhovec: 'Vlhovec červenokřídlý si plete hnízdo mezi stébly orobince nad vodou.'
             },
             kroky: [
-                { name: 'Pevný břeh', text: 'Hlína zpevní břeh, aby ho voda neodnesla.', need: { hlina: 4 } },
+                { name: 'Ostrůvek z oblázků', text: 'Oblázky u břehu drží pevně, voda je neodnese.', need: { oblazky: 4 } },
                 { name: 'Orobinec u vody', text: 'Hustý orobinec schová hnízdo z obou stran.', need: { orobinec: 4 } },
                 { name: 'Suché lůžko', text: 'Navrch orobinec a suchá tráva, aby se hnízdo nenamočilo.', need: { orobinec: 2, 'sucha-trava': 2 } }
             ]
@@ -41,23 +41,23 @@
             kroky: [
                 { name: 'Rovná podlaha', text: 'Udusaná hlína, aby v kurníku nebylo mokro.', need: { hlina: 4 } },
                 { name: 'Podestýlka', text: 'Suchá tráva po celé podlaze. Je měkká a hřeje.', need: { 'sucha-trava': 4 } },
-                { name: 'Hnízdo v koutě', text: 'Kruh z orobince a uvnitř suchá tráva.', need: { orobinec: 2, 'sucha-trava': 2 } }
+                { name: 'Kulaté hnízdo', text: 'Kruh z orobince a uvnitř suchá tráva.', need: { orobinec: 2, 'sucha-trava': 2 } }
             ]
         },
         savana: {
             for: { kralici: 'Sýček králičí hnízdí v norách, které vyhrabala jiná zvířata.' },
             kroky: [
-                { name: 'Hliněný kopeček', text: 'Kopeček z hlíny, ve kterém je dost místa na noru.', need: { hlina: 4 } },
-                { name: 'Vchod do nory', text: 'Hlína a oblázky zpevní vchod, aby se nesesypal.', need: { hlina: 2, oblazky: 2 } },
-                { name: 'Dno nory', text: 'Suchá tráva na dno, aby v noře nebylo tvrdo.', need: { 'sucha-trava': 4 } }
+                { name: 'Důlek v zemi', text: 'Hluboký důlek s okrajem z udusané hlíny.', need: { hlina: 4 } },
+                { name: 'Pevný okraj', text: 'Hlína s oblázky drží okraj, aby se důlek nezasypal.', need: { hlina: 2, oblazky: 2 } },
+                { name: 'Měkké dno', text: 'Suchá tráva na dno, aby nebylo tvrdé.', need: { 'sucha-trava': 4 } }
             ]
         },
         laguna: {
             for: { pelikan: 'Pelikán bílý hnízdí na zemi, nejčastěji na ostrovech a v rákosí.', plamenak: 'Plameňák růžový si u vody staví kopeček z bahna.' },
             kroky: [
-                { name: 'Pevné dno', text: 'Oblázky zpevní mělčinu, aby se hnízdo neprobořilo.', need: { oblazky: 4 } },
+                { name: 'Kruh z oblázků', text: 'Oblázky drží písek pohromadě, aby ho nesmyla vlna.', need: { oblazky: 4 } },
                 { name: 'Kopeček z hlíny', text: 'Mokrá hlína na slunci ztvrdne. Nahoře zůstane sucho.', need: { hlina: 4 } },
-                { name: 'Orobinec a tráva', text: 'Měkký okraj z orobince a suché trávy.', need: { orobinec: 2, 'sucha-trava': 2 } }
+                { name: 'Orobinec a tráva', text: 'Měkké dno z orobince a suché trávy.', need: { orobinec: 2, 'sucha-trava': 2 } }
             ]
         },
         utes: {
@@ -79,9 +79,9 @@
         hrad: {
             for: { pav: 'Páv korunkatý hnízdí na zemi pod keři.' },
             kroky: [
-                { name: 'Nízká zídka', text: 'Zídka z oblázků u staré zdi, aby sem nefoukalo.', need: { oblazky: 4 } },
-                { name: 'Kapradí u zdi', text: 'Vysoké kapradí schová hnízdo stejně dobře jako keř.', need: { kapradi: 4 } },
-                { name: 'Pelíšek z listí', text: 'Suché listí v koutě mezi zdí a kapradím.', need: { 'spadane-listi': 4 } }
+                { name: 'Nízká zídka', text: 'Kulatá zídka z oblázků, aby sem nefoukalo.', need: { oblazky: 4 } },
+                { name: 'Kapradí okolo', text: 'Vysoké kapradí schová hnízdo stejně dobře jako keř.', need: { kapradi: 4 } },
+                { name: 'Pelíšek z listí', text: 'Suché listí dovnitř za zídku.', need: { 'spadane-listi': 4 } }
             ]
         },
         tundra: {
