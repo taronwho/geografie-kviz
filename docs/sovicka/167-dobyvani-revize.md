@@ -1,0 +1,36 @@
+## 167. Dobývání: revize menu, lobby, obrazovky hry a plynulosti (29. 12. 2026)
+
+Přání uživatele z 29. 12. 2026: revize hry včetně logiky, rozložení menu a lobby, co nejméně obrazovek s posouváním, vzhled a plynulost. Otázky (typy a rozmanitost) řeší samostatná práce, pravidla hry a odměny se tady nemění.
+
+### Žádná obrazovka se neposouvá
+
+- **Rozcestník** má nahoře jeden řádek: záložky Moje hry, Lobby, Založit hru a tlačítko Jak hrát. Seznam her je rozdělený na **stránky** podle místa na displeji (šipky a „1 z 3“). Pořadí mých her: pozvánky, hry na tahu, ostatní běžící, čekající na hráče, dohrané od nejnovější.
+- **Hra před začátkem** má vlastní obrazovku bez záložek. Když je ve hře víc než čtyři místa, jsou hráči ve dvou sloupcích. Dole jsou čtyři akce (Barva a znak, Přidat boty, Pozvat přátele, Poslat kód) a hlavní tlačítko Chci hrát.
+- **Pomůcky** jsou v okně po záložkách, jedna pomůcka na jedné záložce. Všechny panely leží na sobě v jedné mřížce, takže okno při přepnutí neskáče.
+- **Obrazovka hry** nemá hlavičku aplikace, mapa má o to víc místa. Pod mapou je řádek **Co teď**, který jednou větou řekne, co má hráč udělat (vybrat území, počkat na ostatní, použít pomůcku, podívat se na výsledek). U víc než tří hráčů je pořadí ve dvou sloupcích se zkrácenými jmény, plná jména jsou v kronice, v listu území a v pořadí po hře.
+- Vlastní posuvný seznam uvnitř pevného okna mají jen Kronika tažení, přátelé k pozvání a dlouhý popis u otázky.
+- Hlídá to `tests/e2e-dobyvani-rozlozeni.test.js` na 360×640 a 390×780: všechny obrazovky a okna, všech pět map s osmi hráči, tlačítka na displeji.
+
+### Plynulost
+
+- Odpovědi a animace se nečekají zbytečně dlouho. Všechny prodlevy jsou na jednom místě v `conquest-ui.js` (`PACE`).
+- Mapa a stav hry se načítají zároveň, ne po sobě.
+- Obnovení rozcestníku na pozadí nepřekresluje obrazovku, když se nic nezměnilo.
+- Ohňostroj po výhře jde přeskočit klepnutím na mapu.
+
+### Opravené chyby
+
+- Přehrávání dohrané hry zastavilo obnovování hry a tlačítko Zpět opustilo hru. Teď Zpět přehrávání ukončí a vrátí konečnou mapu s výsledkem.
+- K výsledku dohrané hry se po zavření nedalo vrátit. Teď je na řádku Co teď tlačítko Výsledek.
+- **Ztracená odpověď serveru** (slabý signál): aplikace hlásila, že se tah nepodařilo uložit, i když ho server zapsal. Teď si nejdřív ověří stav hry. Postavenou stavbu ukáže jako hotovou, rozběhnutou bitvu znovu otevře i s otázkou. Volání serveru má strop 15 s, takže hráč nezůstane viset u otázky.
+- Odejít ze hry před začátkem řekne, co se stane s hrou: s dalšími hráči se místo uvolní, bez nich se hra zruší.
+- Dlaždice na záložce Soupeři nabízela i hru bez zbylých tahů a psala nejasné „+1“. Teď nabídne hru, kde je co hrát, a napíše „další hry: 1“.
+- Slepá mapa v otázce byla vysoká 96 px a čísla bodů nešla přečíst. Má 176 px (na vyšším displeji 224 px) a body o poloměru 9 px, které se nepřekryjí.
+- Text říkal střídavě kolo a období. Teď všude **kolo**. (Zprávy serveru o období zůstaly, změnily by se až s novým schématem.)
+
+### V kódu
+
+- `conquest-menu.js`: rozcestník, seznamy po stránkách (`pagesOf`, `unitsFor`), hra před začátkem, okno Pomůcky.
+- `conquest-strany-ui.js`: změří místo na displeji a podle něj určí, kolik řádků je na stránce. Totéž dělá s kronikou pod mapou.
+- `conquest-deska.js`: obrazovka hry (lišta, mapa, řádek Co teď, pořadí, kronika) a zkrácená jména (`shortNames`).
+- `conquest.js` má dál pravidla, mapu, otázky a okna, `conquest-ui.js` ovládání, `conquest-lobby-ui.js` okna kolem lobby (odebrat, odejít).

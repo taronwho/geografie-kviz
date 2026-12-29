@@ -26,7 +26,7 @@ tahy si rozloží do kola, chvíli přemýšlí, zakládají bitvy a přidávaj�
   Kalibrátor, Dr. Čip, Logikus; Super Mudrlant Prof. Kvanťák, Encyklopedor, Baron Neuron. Volný účet se stejným jménem se použije
   znovu; starší účty s dřívějšími dlouhými jmény zůstávají, jak jsou (nové hry je nepoužijí). V pořadí má bot jen malý štítek
   s ikonou v barvě obtížnosti, celý název obtížnosti je v lobby.
-- Vývojářské nástroje zůstávají (`dev_conquest_add_bots` přidává Mudrlanty, Boti odehrají tahy, Další období).
+- Vývojářské nástroje zůstávají (`dev_conquest_add_bots` přidává Mudrlanty, Boti odehrají tahy, Další kolo).
 
 ## Obtížnosti
 
