@@ -5,8 +5,9 @@ Přání uživatele z 29. 12. 2026: revize hry včetně logiky, rozložení menu
 ### Žádná obrazovka se neposouvá
 
 - **Rozcestník** má nahoře jeden řádek: záložky Moje hry, Lobby, Založit hru a tlačítko Jak hrát. Seznam her je rozdělený na **stránky** podle místa na displeji (šipky a „1 z 3“). Pořadí mých her: pozvánky, hry na tahu, ostatní běžící, čekající na hráče, dohrané od nejnovější.
-- **Hra před začátkem** má vlastní obrazovku bez záložek. Když je ve hře víc než čtyři místa, jsou hráči ve dvou sloupcích. Dole jsou čtyři akce (Barva a znak, Přidat boty, Pozvat přátele, Poslat kód) a hlavní tlačítko Chci hrát.
-- **Pomůcky** jsou v okně po záložkách, jedna pomůcka na jedné záložce. Všechny panely leží na sobě v jedné mřížce, takže okno při přepnutí neskáče.
+- **Hra před začátkem** má vlastní obrazovku bez záložek a bez hlavičky aplikace. Vpravo nahoře je tlačítko Poslat kód. Když je ve hře víc než čtyři místa, jsou hráči ve dvou sloupcích. Dole jsou čtyři akce (Pozvat přátele, Přidat bota, Barva a znak, Odejít) a hlavní tlačítko Chci hrát.
+- **Pomůcky** jsou v okně po záložkách, jedna pomůcka na jedné záložce. Všechny panely leží na sobě v jedné mřížce, takže okno při přepnutí neskáče. Pomůcky do Dobývání mají na záložce název, ostatní (Řetězovka dne, Boss týdne) jsou v malé řadě „Do jiných her“.
+- **Barva a znak**: řádek mezi základními a vzácnými znaky řekne, jak se vzácné znaky získávají. Po klepnutí na zamčený znak se změní na postup k němu, takže okno neroste.
 - **Obrazovka hry** nemá hlavičku aplikace, mapa má o to víc místa. Pod mapou je řádek **Co teď**, který jednou větou řekne, co má hráč udělat (vybrat území, počkat na ostatní, použít pomůcku, podívat se na výsledek). U víc než tří hráčů je pořadí ve dvou sloupcích se zkrácenými jmény, plná jména jsou v kronice, v listu území a v pořadí po hře.
 - Vlastní posuvný seznam uvnitř pevného okna mají jen Kronika tažení, přátelé k pozvání a dlouhý popis u otázky.
 - Hlídá to `tests/e2e-dobyvani-rozlozeni.test.js` na 360×640 a 390×780: všechny obrazovky a okna, všech pět map s osmi hráči, tlačítka na displeji.
@@ -17,6 +18,8 @@ Přání uživatele z 29. 12. 2026: revize hry včetně logiky, rozložení menu
 - Mapa a stav hry se načítají zároveň, ne po sobě.
 - Obnovení rozcestníku na pozadí nepřekresluje obrazovku, když se nic nezměnilo.
 - Ohňostroj po výhře jde přeskočit klepnutím na mapu.
+- Když se tah ukládá déle než 3 s, řekne to krátká zpráva.
+- Posun a přiblížení mapy se dál překreslují přes `viewBox`. Rychlejší cesta přes transformaci celé vrstvy byla zavržená už dřív, na telefonech přetekla paměť grafiky (barevné čtverečky, černá obrazovka).
 
 ### Opravené chyby
 

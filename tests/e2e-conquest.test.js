@@ -1646,7 +1646,7 @@ test('Dobývání', { skip: !chromium && 'Playwright není nainstalovaný' }, as
         // Okno Pomůcky ve hře (klepnutí na počítadlo tahů): obojí v této hře použité
         await tab.click('[data-cq-budget]');
         await tab.waitForFunction(() => (document.getElementById('dialog-overlay') || { dataset: {} }).dataset.title === 'Pomůcky');
-        assert.match(await bodyText(tab, '#dialog-overlay'), /Tah navíc\s*0\/1[\s\S]*V této hře už je použitý\.[\s\S]*50\/50\s*1\/2[\s\S]*V této hře už je použitá\./);
+        assert.match(await bodyText(tab, '#dialog-overlay'), /Tah navíc\s*Máš 0\/1[\s\S]*V této hře už je použitý\.[\s\S]*50\/50\s*Máš 1\/2[\s\S]*V této hře už je použitá\./);
         assert.deepEqual(log.errors, []);
         assert.deepEqual(log.csp, []);
         await context.close();
