@@ -172,3 +172,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [161. Nový vzhled záložky Postup: odznaky, vitrína, zlaté střípky (28. 12. 2026)](sovicka/161-postup-novy-vzhled.md)
 - [162. Od koho dnes číst: autoři a zdroje pohádek (29. 12. 2026)](sovicka/162-autori-pohadek.md)
 - [163. Cestovní pas: osobní stránka s mapou světa, opravdová razítka a cesta za chybějícími státy (28. 12. 2026)](sovicka/163-cestovni-pas.md)
+- [165. Zvuky Karetního duelu: papírové karty u stolu, 53 zvuků, zdroje a licence, výměna zvuku (29. 12. 2026)](sovicka/165-zvuky-u-stolu.md)
