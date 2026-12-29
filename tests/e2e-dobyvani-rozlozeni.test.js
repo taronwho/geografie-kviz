@@ -235,7 +235,7 @@ test('Dobývání bez posouvání a opravené chování', { skip: !chromium && '
         const owned = await tab.locator('[data-cq-map] [data-wash]').count();
         await tab.click('[data-cq="replay"]');
         await tab.waitForFunction((count) => document.querySelectorAll('[data-cq-map] [data-wash]').length < count, owned);
-        await tab.click('#conquest-game [data-cq="hub"]');
+        await tab.evaluate(() => history.back()); // Zpět telefonu
         await tab.waitForFunction((count) => document.querySelectorAll('[data-cq-map] [data-wash]').length === count, owned);
         assert.equal(await tab.locator('#conquest-game').count(), 1, 'Zpět ukončí přehrávání, ne hru');
         assert.deepEqual(log.errors, []);

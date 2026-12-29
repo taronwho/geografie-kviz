@@ -8,12 +8,14 @@
     'use strict';
     // Nejmenší výška karty s kronikou, aby v ní byl nadpis a jeden celý řádek
     const RECENT_MIN = 52;
+    // Kolik místa zabere na Mých hrách všechno kromě seznamu (záložky, pomůcky, stránkování): první odhad, ať se seznam nekreslí dvakrát
+    const AROUND_LIST = 206;
 
     // ctx: { app, C, rowsFit(heights, room) }
     const create = (ctx) => {
         const { app, C, rowsFit } = ctx;
         const pages = {}; // { záložka: číslo stránky }
-        let per = 6;
+        let per = 0; // 0 = ještě se neměřilo
         let painted = null; // { hub, html, height }
 
         const page = (tab) => pages[tab] || 0;
@@ -23,6 +25,7 @@
         // ještě jednou). quiet = obnovení na pozadí: stejné HTML se nepřekresluje (náhledy map jsou drahé a obrazovka by problikla).
         // Vrací, jestli se obrazovka změnila
         const paint = (build, { quiet = false } = {}) => {
+            if (!per) per = C.unitsFor(app.clientHeight - AROUND_LIST);
             let html = build(per);
             const same = painted && painted.html === html && painted.hub === app.firstElementChild && painted.height === app.clientHeight;
             if (quiet && same) return false;

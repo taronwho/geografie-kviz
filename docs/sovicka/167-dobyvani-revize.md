@@ -23,7 +23,7 @@ Přání uživatele z 29. 12. 2026: revize hry včetně logiky, rozložení menu
 
 ### Opravené chyby
 
-- Přehrávání dohrané hry zastavilo obnovování hry a tlačítko Zpět opustilo hru. Teď Zpět přehrávání ukončí a vrátí konečnou mapu s výsledkem.
+- Přehrávání dohrané hry zastavilo obnovování hry a tlačítko Zpět telefonu pak nic nedělalo. Teď Zpět přehrávání ukončí a vrátí konečnou mapu s výsledkem.
 - K výsledku dohrané hry se po zavření nedalo vrátit. Teď je na řádku Co teď tlačítko Výsledek.
 - **Ztracená odpověď serveru** (slabý signál): aplikace hlásila, že se tah nepodařilo uložit, i když ho server zapsal. Teď si nejdřív ověří stav hry. Postavenou stavbu ukáže jako hotovou, rozběhnutou bitvu znovu otevře i s otázkou. Volání serveru má strop 15 s, takže hráč nezůstane viset u otázky.
 - Odejít ze hry před začátkem řekne, co se stane s hrou: s dalšími hráči se místo uvolní, bez nich se hra zruší.
