@@ -200,6 +200,7 @@
         const PENDING_NOTE = 'Odměna se uloží, až bude spojení.';
         const celebrate = async (day) => {
             const A = anim();
+            if (ctx.sound) { ctx.sound.prepare('den'); ctx.sound.prepare('pulnoc'); }
             let creatures = [];
             try { creatures = C.creaturesOf(ctx.Nest, ctx.nestState()).creatures; } catch (e) { creatures = []; }
             // Druh oslavy (průvod jen s vylíhnutým tvorem, nikdy dvakrát za sebou stejný) a obrázky dopředu, než doběhne zápis
@@ -217,7 +218,7 @@
             try { reduced = Boolean(ctx.reduced()); } catch (e) { reduced = false; }
             if (A && A.play) {
                 try {
-                    const run = A.play({ kind, root: typeof document !== 'undefined' ? document.body : null, creatures, reward, reduced, day, note: pending ? PENDING_NOTE : undefined });
+                    const run = A.play({ kind, root: typeof document !== 'undefined' ? document.body : null, creatures, reward, reduced, day, note: pending ? PENDING_NOTE : undefined, sound: ctx.sound || null });
                     // Hraný druh (průvod bez tvorů nahradí dopis) je příští prevKind
                     const played = await run;
                     if (typeof played === 'string' && played && played !== kind) save(C.markSeen(load(), day, played));

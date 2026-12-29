@@ -851,6 +851,7 @@
             }
         };
 
+        const sound = (name) => { if (deps.sound) deps.sound.play(name); };
         const announce = (text) => { live = text; const el = deps.appContent.querySelector('[data-sort-live]'); if (el) el.textContent = text; };
         const positionOf = (itemIndex) => round.order.indexOf(itemIndex);
         // Přesun s plynulým posunem karet, ohlášením pro čtečku a zachovaným fokusem
@@ -861,6 +862,7 @@
             picked = null;
             keep();
             const card = round.items[itemIndex];
+            sound('razeni-poloz');
             live = card ? `${card.name} je teď na ${positionOf(itemIndex) + 1}. místě.` : '';
             render({ before, focus: focusSel ? focusSel(positionOf(itemIndex)) : null });
         };
@@ -876,7 +878,7 @@
         };
         const tap = (position) => {
             if (Date.now() - draggedAt < 400 || !round || round.done || !isFree(round, position)) return;
-            if (picked === null) { picked = position; live = `Vybráno: ${round.items[round.order[position]].name}.`; render({ focus: `[data-action="sorting-card"][data-pos="${position}"]` }); return; }
+            if (picked === null) { picked = position; sound('razeni-zvedni'); live = `Vybráno: ${round.items[round.order[position]].name}.`; render({ focus: `[data-action="sorting-card"][data-pos="${position}"]` }); return; }
             if (picked === position) { picked = null; live = 'Výběr zrušen.'; render({ focus: `[data-action="sorting-card"][data-pos="${position}"]` }); return; }
             const itemIndex = round.order[picked];
             apply(swapCards(round, picked, position), itemIndex, () => `[data-action="sorting-card"][data-pos="${position}"]`);
@@ -892,7 +894,7 @@
                 const first = round.attempts === 1;
                 const xp = deps.archive ? deps.archive.finish('sorting', round.day, { base: DAILY_XP + (first ? DAILY_FIRST_XP : 0), note: attemptsText(round.attempts), ok: first }) : { total: 0, parts: [], note: '' };
                 xpHtml = deps.xpLine(xp, 'text-emerald-800 dark:text-emerald-300') + (xp.note ? `<p data-archiv-note class="text-[11px] font-semibold text-emerald-800 dark:text-emerald-300">${escapeHtml(xp.note)}</p>` : '');
-                if (deps.sound) deps.sound.play(first ? 'record' : 'correct');
+                if (deps.sound) deps.sound.play('razeni-spravne');
                 view = 'done';
                 render();
                 return;
@@ -902,7 +904,7 @@
                 save(outcome.state);
                 const xp = outcome.xp.total || outcome.xp.note ? deps.awardXp(outcome.xp, round.mode === 'daily' ? round.day : '') : outcome.xp;
                 xpHtml = deps.xpLine(xp, 'text-emerald-800 dark:text-emerald-300') + (xp.note ? `<p class="text-[11px] font-semibold text-emerald-800 dark:text-emerald-300">${escapeHtml(xp.note)}</p>` : '');
-                if (deps.sound) deps.sound.play(outcome.first ? 'record' : 'correct');
+                if (deps.sound) deps.sound.play('razeni-spravne');
                 view = 'done';
                 render();
                 return;
@@ -938,7 +940,7 @@
             if (!drag || event.pointerId !== drag.pointer) return;
             const dy = event.clientY - drag.startY;
             if (!drag.active && Math.abs(dy) < 8) return;
-            if (!drag.active) { drag.active = true; drag.el.classList.add('sort-lift'); picked = null; }
+            if (!drag.active) { drag.active = true; drag.el.classList.add('sort-lift'); picked = null; sound('razeni-zvedni'); }
             event.preventDefault();
             drag.el.style.transition = 'none';
             drag.el.style.transform = `translateY(${dy}px)`;
@@ -967,6 +969,7 @@
             const next = moveCard(round, from, target);
             round = next;
             keep();
+            sound('razeni-poloz');
             live = `${round.items[itemIndex].name} je teď na ${positionOf(itemIndex) + 1}. místě.`;
             render({ before });
         };

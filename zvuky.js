@@ -39,7 +39,7 @@
         'otazky-napoveda': tah(), 'otazky-serie3': vec(), 'otazky-serie5': vec(),
         'vysledky-uroven': slava('level'), 'vysledky-titul': slava('title'), 'vysledky-odznak': slava('badge'), 'vysledky-rekord': slava('record'), 'vysledky-medaile': slava('badge'),
         'vysledky-truhla': slava('record'), 'vysledky-strepek': vec('shard'), 'vysledky-serie-dne': slava(), 'vysledky-ochrana': slava(),
-        'retez-clanek': vec(), 'retez-praskne': vec(), 'retez-hotovy': slava(), 'retez-zachrana': vec('correct'),
+        'retez-clanek': vec(), 'retez-praskne': vec(), 'retez-hotovy': slava(), 'retez-zachrana': vec(),
         'razeni-zvedni': tah(null, 2), 'razeni-poloz': tah(null, 2), 'razeni-spravne': slava('correct'),
         'vahy-zavazi': tah('snap', 2), 'vahy-naklon': vec('stamp', 2), 'vahy-rovnovaha': vec('correct'),
         'hadej-karta': vec('stamp', 2), 'hadej-ano': vec('correct'), 'hadej-ne': vec('correct'), 'hadej-uhodnuto': slava('correct'),
@@ -128,9 +128,10 @@
             playing.push({ source, gain, rank: file.rank, end: ctx.currentTime + ready[path].duration / rate });
             return true;
         };
-        // Délka připraveného zvuku v sekundách (0 = soubor ještě není): podle ní se řadí zvuky po sobě (sound.js follow)
-        const lengthOf = (name) => { const path = pathsOf(name).find(one => ready[one]); return path ? ready[path].duration : 0; };
-        return { has: (name) => name in FILES, toneOf: (name) => FILES[name].tone, lengthOf, prepare, unpack, play };
+        // Kdy (čas zvukového kontextu) skoro dozní zvuky, které teď hrají a nejsou jen drobnost: podle toho se řadí další (sound.js follow)
+        const TAIL = 0.4;
+        const freeAt = () => playing.filter(x => x.rank >= 3).reduce((max, x) => Math.max(max, x.end - x.source.buffer.duration * TAIL), 0);
+        return { has: (name) => name in FILES, toneOf: (name) => FILES[name].tone, freeAt, prepare, unpack, play };
     };
 
     return { FILES, MAX, FAR, pathsOf, namesOf, create };

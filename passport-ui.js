@@ -205,7 +205,7 @@
             const freshBig = bigs.filter(continent => continent.doneFresh).map(continent => continent.id);
             if (freshIds.length || freshBig.length) {
                 writeJson(Passport.KEY, Passport.markSeen(load(), freshIds, freshBig));
-                if (Sound) Sound.play('stamp');
+                if (Sound) Sound.follow('pas-razitko');
                 onSeen();
             }
             return overlay;
@@ -224,6 +224,7 @@
             if (next === page) return;
             page = next;
             missing = false;
+            if (Sound) Sound.play('pas-stranka');
             render(step > 0 ? 'pas-list-dal' : 'pas-list-zpet');
             if (!focus) return;
             const button = (step > 0 ? ['[data-pas-next]', '[data-pas-prev]'] : ['[data-pas-prev]', '[data-pas-next]']).map(selector => document.querySelector(selector)).find(node => node && !node.disabled);
@@ -247,6 +248,7 @@
         // Otevře se na první stránce s novým razítkem, jinak na osobní stránce nebo tam, kde hráč minule skončil. area = rovnou světadíl
         const open = async (area = null) => {
             touchTip('passport');
+            if (Sound) Sound.prepare('pas');
             if (!await prepare()) return;
             const pass = bookNow();
             missing = false;
@@ -260,6 +262,7 @@
         const start = async (area) => {
             if (starting) return;
             starting = true;
+            if (Sound) Sound.prepare('pas');
             try {
                 if (!countries) countries = await loadCountries();
                 const topics = await Promise.all(Passport.TOPICS.map(topicId => loadTopic(topicId)));
@@ -276,7 +279,10 @@
                     const [topicId, id] = key.split(':');
                     const topic = await loadTopic(topicId);
                     const item = topic.byId.get(id);
-                    if (item) return { ctx: topic, item };
+                    if (!item) continue;
+                    // Otázka na další stát cesty: letadlo odlétá (náhradní otázka na stejný stát mlčí)
+                    if (!attempt && Sound) Sound.play('pas-letadlo');
+                    return { ctx: topic, item };
                 }
                 if (attempt) return null;
                 // Stát, který v nových datech už není, se z cesty vyřadí
