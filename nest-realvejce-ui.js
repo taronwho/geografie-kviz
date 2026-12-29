@@ -68,7 +68,7 @@
                 <p class="hn-ink-2 text-[11px] font-semibold leading-snug">První nátěr je zdarma. Najdeš ho i v profilu vejce.</p>
                 ${Nest.homeWanted(state, c) ? `<button type="button" data-real-build class="hn-panel flex min-h-[2.75rem] w-full items-center gap-2 rounded-xl px-2 py-1 text-left">
                     ${img(Nest.itemArt('proutky'), 'h-8 w-8 shrink-0 object-contain')}
-                    <span class="min-w-0 flex-1"><span class="hn-ink block text-[12.5px] font-black leading-tight">Patří ${esc(Nest.SITE_INFO[Nest.CROWN].to)}</span><span class="hn-ink-2 block text-[11.5px] font-semibold leading-tight">${esc(c.w === 'sklad' ? 'Zatím čeká ve skladu.' : `Zatím je mu dobře ${Nest.whereOf(c.w)}.`)}</span></span>
+                    <span class="min-w-0 flex-1"><span class="hn-ink block text-[12.5px] font-black leading-tight">Patří ${esc(Nest.SITE_INFO[Nest.CROWN].to)}</span><span class="hn-ink-2 block text-[11.5px] font-semibold leading-tight">${esc(c.w === 'sklad' ? 'Zatím čeká ve skladu.' : `Zatím je mu dobře ${c.w === 'nest' ? 'v dubu' : Nest.whereOf(c.w)}.`)}</span></span>
                     <span class="hn-accent shrink-0 text-[12.5px] font-black">Postavit</span>
                 </button>` : ''}
                 ${more ? `<p data-real-more class="hn-ink-2 text-[11px] font-bold">Další nové vejce: ještě ${more}</p>` : ''}

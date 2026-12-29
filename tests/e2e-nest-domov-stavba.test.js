@@ -215,7 +215,7 @@ test('Hnízdo: rychlá stavba domova', { skip: !chromium && 'Playwright není na
     const crownEgg = (steps, { more = {}, v = 1, sp = 'kos', tree = true, w = 'nest', extra = [], day } = {}) => {
         const s = copy(building('sykora', 'jezirko', 0, {}, tree));
         s.c = {};
-        const add = (id, at, place, look, over = {}) => { s.c[id] = { eg: { s: 'ovalne-hladke', c: 'kremova' }, sp: look, got: PREV, hatched: '', st: place === 'sklad' ? PREV : '', grown: [], gn: 0, boost: [], done: {}, sick: {}, cured: {}, name: '', nameAt: 0, pet: '', at, w: place, re: { s: look, t: Nest.SPECIES[look].tier, n: 0, k: 0, p: 0, v }, ...over }; };
+        const add = (id, at, place, look, over = {}) => { s.c[id] = { eg: { s: 'ovalne-hladke', c: 'kremova' }, sp: look, got: PREV, hatched: '', st: place === 'sklad' ? PREV : '', grown: [], gn: 0, boost: [], done: {}, sick: {}, cured: {}, name: '', nameAt: 0, pet: '', at, w: place, re: { s: look, t: Nest.SPECIES[look].tier, n: 0, k: 0, p: 0, v }, ke: { e: { d: PREV, s: 'slamene', t: 'obycejna', v: 1 } }, ...over }; };
         add('v1', 50, w, sp, day || {});
         extra.forEach(([look, place, over], i) => add(`x${i}`, 60 + i, place, look, over));
         s.bd = { ...(s.bd || {}) };
@@ -233,7 +233,7 @@ test('Hnízdo: rychlá stavba domova', { skip: !chromium && 'Playwright není na
             await tab.waitForSelector('#dialog-overlay [data-real-take] [data-real-build]', { timeout: 10000 });
             const text = await tab.textContent('#dialog-overlay [data-real-build]');
             assert.match(text, /Patří do hnízda ve větvích/);
-            assert.match(text, /Zatím je mu dobře v hnízdě v dubu\./);
+            assert.match(text, /Zatím je mu dobře v dubu\./);
             assert.doesNotMatch(await tab.textContent('#dialog-overlay'), /\bkos/i, 'druh se nejmenuje');
             await fitOk(tab, `${label} převzetí`);
             await shot(tab, `vetve-prevzeti-${file}`);

@@ -66,7 +66,7 @@
             const id = b.kids.includes(kid) ? kid : b.kids[0];
             const c = id ? state.c[id] : null;
             const crown = b.id === Nest.CROWN;
-            if (c && !c.hatched) return `Tohle vejce sem patří. Až bude hotovo, samo se sem přestěhuje a péče mu zůstane. ${c.w === 'sklad' ? 'Zatím čeká ve skladu.' : `Zatím je mu dobře ${Nest.whereOf(c.w)}.`} Když se vylíhne dřív, nic se neděje.`;
+            if (c && !c.hatched) return `Tohle vejce sem patří. Až bude hotovo, samo se sem přestěhuje a péče mu zůstane. ${c.w === 'sklad' ? 'Zatím čeká ve skladu.' : `Zatím je mu dobře ${c.w === 'nest' ? 'v dubu' : Nest.whereOf(c.w)}.`} Když se vylíhne dřív, nic se neděje.`;
             const why = c ? Nest.whyHome(b.id, c.sp) : b.why[0] || '';
             return `${why ? `${why} ` : ''}${c ? `Až bude hotovo, bydlet tu bude ${c.name || 'tvoje mládě'}.` : crown ? 'Hnízdo ti zůstane a další vejce, které sem patří, položíš rovnou sem.' : 'Domov ti zůstane a další mládě, které sem patří, se sem po vylíhnutí nastěhuje.'}`;
         };
