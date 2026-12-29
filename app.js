@@ -254,6 +254,8 @@
     // 123 = Nové předměty do Hnízda (jídlo, hračky, péče, výzdoba, Bylinka zapomnění) jdou darovat, prodat a vyměnit.
     // 124 = Triceratops, stegosaurus, brachiosaurus, archaeopteryx a krevetka (super vzácní) a kapr koi v katalogu Hnízda, domov Podvodní zahrada.
     // 125 = Převod hry ze staré adresy na mudrlant.eu (prenos_ulozit, prenos_vyzvednout, prenos_potvrdit, prenos_stav).
+    // 128 = Dudek chocholatý (ptáci z ČR) v katalogu Hnízda.
+    // 129 = Dobývání: v rychlé hře začne další kolo samo, odpočet do dalšího kola 5 s.
     const REQUIRED_SCHEMA = 129;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)
     const HISTORY_SIZE = 1500;

@@ -84,6 +84,7 @@
         'prirodni-chameleon': [126, 106, 386, 452],
         'prirodni-chobotnice': [197, 116, 316, 452],
         'prirodni-drozd': [142, 130, 371, 451],
+        'prirodni-dudek': [143, 142, 368, 452],
         'prirodni-dvoubarva': [126, 171, 387, 452],
         'prirodni-emu': [143, 132, 369, 450],
         'prirodni-golias': [141, 131, 371, 450],

@@ -74,6 +74,8 @@
     const DomovStavbaUi = typeof module === 'object' && module.exports ? require('./nest-domov-stavba-ui.js') : root.MudrlantNestDomovStavbaUi;
     // Speciální domovy tvorů (živé prostředí, prázdný domov, cedulky míst, přestěhování; nest-domovy-ui.js, docs/sovicka/72-specialni-domovy.md)
     const DomovyUi = typeof module === 'object' && module.exports ? require('./nest-domovy-ui.js') : root.MudrlantNestDomovyUi;
+    // Animace zážitku ze záložky Užít si (nest-zazitek-ui.js, docs/sovicka/172-animace-zazitku.md)
+    const ZazitekUi = typeof module === 'object' && module.exports ? require('./nest-zazitek-ui.js') : root.MudrlantNestZazitekUi;
     // Nepořádek podle tvora a místa (scéna, karta úklidu a její hláška; nest-neporadek-ui.js, docs/sovicka/90-neporadek.md)
     const NeporadekUi = typeof module === 'object' && module.exports ? require('./nest-neporadek-ui.js') : root.MudrlantNestNeporadekUi;
     // Záložky péče nahoře a dole pod scénou (nest-zalozky-ui.js, docs/sovicka/131-zalozky-pece.md)
@@ -848,6 +850,9 @@
             // vrstvě by ukázaly zmáčknutý kus obrázku (světlá skvrna kolem listu); přední okraj hnízda (front) zůstává, jak byl
             fitScene(wrap, '[data-nest-decor], [data-nest-layer], .hn-amb[data-nest-scene]');
             if (isHome(name)) setTimeout(preloadSwitch, 500);
+            // Rozběhnutá animace zážitku překreslení přečká, na jiné obrazovce skončí. Obrázky k ní se stáhnou předem
+            zazitek.keep(isHome(name) ? name : '');
+            if (isHome(name)) setTimeout(() => { const s = load(); const c = s.c[hereId(s)]; if (c) zazitek.prepare(c); }, 600);
             // Kopie ostatních míst pro plynulý posun mezi hnízdy (Předem připravená místa)
             if (isHome(name) && !calm()) preSchedule();
             if (isHome(name) && Predem) Predem.cardsSoon();
@@ -1469,9 +1474,10 @@
             go: (to) => { view = isHome(to) ? to : 'nest'; lastHome = view; render(); }
         });
         // Péče: okna událostí, péče a potřeby navíc, reakce, pohlazení, lék a věc přetažením na tvora (nest-pece-ui.js)
+        const zazitek = ZazitekUi.create({ Nest, calm, cut, deps, img, root, sceneMask, sound, sparkle: Album.sparkle, tint, today });
         const pece = PeceUi.create({
             adultWord, ART, BTN, BTN_SOFT, calm, cap, CARE_FX, deps, dialog, domovNews: (...args) => domovy.news(...args), nalezNews: (...args) => nalezy.announce(...args), praniDne: { done: (...args) => praniDne.done(...args), whenClear: (fn) => praniDne.whenClear(fn) }, duelNews: (...args) => duelOdmeny.news(...args), esc, EXTRA_FX, feather, fem, here, hereId, img, kindWord,
-            load, hlasy, lookHere, neporadek, Nest, now, openSit, plural, root, save, Skills, sound, TalentUi, thumb, toast, today, useBoost, say: bublina.say, vychova: { afterCare: (...args) => vychova.afterCare(...args), news: (id) => vychova.news(id), seen: (id) => vychova.seen(id), short: (id) => vychova.short(id) },
+            load, hlasy, lookHere, neporadek, Nest, now, openSit, plural, root, save, Skills, sound, TalentUi, thumb, toast, today, useBoost, zazitek, say: bublina.say, vychova: { afterCare: (...args) => vychova.afterCare(...args), news: (id) => vychova.news(id), seen: (id) => vychova.seen(id), short: (id) => vychova.short(id) },
             open: (...args) => open(...args), openReveal: (...args) => openReveal(...args), refillNeed, render: (...args) => render(...args), revealCards: (...args) => revealCards(...args),
             get busy() { return busy; }, set busy(value) { busy = value; }, get dropIn() { return dropIn; }, set dropIn(value) { dropIn = value; },
             get foundWait() { return foundWait; }, set foundWait(value) { foundWait = value; },
