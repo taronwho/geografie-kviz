@@ -14,7 +14,7 @@ volby (`mudrlant.look`) ani zápis sovy v profilu se nezměnily.
 - **Zamčená věc** je zřetelná a má zámek. Po klepnutí se pod mřížkou ukáže karta s názvem a podmínkou. U odznaku i věta, co pro něj udělat.
   Karta zmizí po dalším klepnutí, po přepnutí místa a po zavření okna.
 - **Nový telefon:** když má hráč sovu jako obrázek profilu a Mudrlant na telefonu nemá nic na sobě, oblékne se podle profilu
-  (`Wardrobe.adopt`). Co už na telefonu vybrané je, to se nepřepíše.
+  (`adopt` v `look-satnik.js`). Co už na telefonu vybrané je, to se nepřepíše.
 
 ### Kód
 
