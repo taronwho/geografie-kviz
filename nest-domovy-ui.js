@@ -124,6 +124,10 @@
         tajne: [['mist', [[-0.12, 0.46, 0.55, 0.09], [0.55, 0.5, 0.55, 0.09], [0.05, 0.74, 0.6, 0.08]]],
             ['ray', [[0.3, 0, 0.4, 0.42]], 'den'], ['moon', [[0.3, 0, 0.4, 0.42]], 'noc'],
             ['mote', [[0.42, 0.36], [0.56, 0.3], [0.5, 0.43], [0.64, 0.4], [0.36, 0.45]], 'den soumrak'],
+            ['glint', [[0.4, 0.4], [0.6, 0.36], [0.5, 0.3], [0.32, 0.48], [0.68, 0.47]]]],
+        // Tajemná tůňka: mlha nad hladinou, kruhy na vodě a světlo shora
+        tunka: [['mist', [[-0.12, 0.42, 0.55, 0.09], [0.55, 0.46, 0.55, 0.09]]], ['ripple', [[0.1, 0.58, 0.16, 0.022], [0.72, 0.6, 0.18, 0.024]]],
+            ['ray', [[0.3, 0, 0.4, 0.42]], 'den'], ['moon', [[0.3, 0, 0.4, 0.42]], 'noc'],
             ['glint', [[0.4, 0.4], [0.6, 0.36], [0.5, 0.3], [0.32, 0.48], [0.68, 0.47]]]]
     };
     const layersOf = (place, tod) => (SCENE[Domovy.artKey(place)] || []).filter(([, , tods]) => !tods || tods.split(' ').includes(tod));
@@ -368,7 +372,7 @@
                 return to ? { to, title: Nest.isDomov(to) ? 'Přestěhovat' : 'Přestěhovat do hnízda', text: Nest.isDomov(to) ? cap(info(to).to) : Nest.SITE_INFO[to].name } : null;
             }
             if (Nest.isDomov(c.w) && Nest.isHost(c, c.w)) {
-                const to = Nest.builtNests(state).find(p => !Nest.homeId(state, p));
+                const to = Nest.builtNests(state).find(p => !Nest.homeId(state, p) && Nest.canPlace(state, c, p));
                 return to ? { to, title: 'Přestěhovat do hnízda', text: Nest.SITE_INFO[to].name } : null;
             }
             if (Nest.NESTS.includes(c.w)) {
@@ -387,10 +391,12 @@
             deps.showToast(`${c.name || 'Mládě'} bydlí ${Nest.whereOf(to)}.`);
             ctx.go(to);
         };
-        // Novinka o stěhování (Nest.settle: událost domov-move): speciální tvor se přestěhoval z hnízda do svého domova. Vejce ze starší
-        // verze se do Tajemného hnízda přesune potichu (jen místo, o tom, kdo se vylíhne, nic neříká)
-        const news = (state, events) => events.filter(e => e.kind === 'domov-move' && state.c[e.id] && state.c[e.id].hatched && info(e.to)).map(e => {
+        // Novinka o stěhování (Nest.settle: událost domov-move): speciální tvor se přestěhoval z hnízda do svého domova. Vejce, které
+        // na stromě být nemá, se přesune do Tajemného hnízda nebo tůňky a hráč se dozví proč (kdo se vylíhne, neříká, oddíl 164)
+        const news = (state, events) => events.filter(e => e.kind === 'domov-move' && state.c[e.id] && Nest.SITE_INFO[e.to]).map(e => {
             const c = state.c[e.id];
+            if (!c.hatched) return `Vejce se přestěhovalo ${Nest.SITE_INFO[e.to].to}${Nest.isTunka(e.to) ? ', patří do vody' : c.re && Nest.offTree(c.re.s) ? ', na strom nepatří' : ''}.`;
+            if (Nest.isTajne(e.to)) return `${c.name || 'Mládě'} teď bydlí ${Nest.whereOf(e.to)}, na strom nepatří.`;
             return `${c.name || 'Mládě'} teď bydlí ${Nest.whereOf(e.to)}.`;
         }).join(' ');
         // Odhalení domova po vylíhnutí (Nest.hatch: moved = kam mládě šlo, fresh = domov, který hráč ještě neměl, left = dospělý, který
@@ -400,9 +406,9 @@
                 const who = state.c[Nest.homeId(state, r.wait)];
                 return { place: r.wait, fresh: false, title: `Patří ${info(r.wait).to}`, text: `Teď tam bydlí ${(who && who.name) || 'jiný tvor'}. Mládě počká ${Nest.whereOf(state.c[r.id].w)}, až se tam uvolní místo.` };
             }
-            if (!r.moved) return Nest.isTajne(state.c[r.id].w) ? { place: state.c[r.id].w, fresh: false, title: 'Zatím v Tajemném hnízdě', text: 'Hnízda na stromě jsou teď obsazená. Až se některé uvolní, můžeš tam mládě přestěhovat.' } : null;
+            if (!r.moved) return Nest.isTajne(state.c[r.id].w) ? { place: state.c[r.id].w, fresh: false, title: `Zatím ${Nest.whereOf(state.c[r.id].w)}`, text: 'Hnízda na stromě jsou teď obsazená. Až se některé uvolní, můžeš tam mládě přestěhovat.' } : null;
             const left = r.left && state.c[r.left] ? ` ${state.c[r.left].name || 'Dospělý tvor'} teď bydlí v Sovím lese.` : '';
-            if (!info(r.moved)) return { place: r.moved, fresh: false, title: `Bydlí ${Nest.whereOf(r.moved)}`, text: `Z Tajemného hnízda se mládě hned přestěhovalo.${left}` };
+            if (!info(r.moved)) return { place: r.moved, fresh: false, title: `Bydlí ${Nest.whereOf(r.moved)}`, text: `Mládě se tam hned přestěhovalo.${left}` };
             return r.fresh ? { place: r.moved, fresh: true, title: `Nový domov: ${info(r.moved).name}`, text: `Mládě se tam z hnízda hned nastěhovalo.${left}` }
                 : { place: r.moved, fresh: false, title: info(r.moved).name, text: `Mládě se z hnízda hned nastěhovalo ${info(r.moved).to}.${left}` };
         };
@@ -413,5 +419,5 @@
         });
         return { careCard, eligible, emptyHtml, hatchHome, homeAt, moveHome, moveOption, news, openPlaces, placeIcon };
     };
-    return { AMB, AMB_TYPES, BED_PX, BED_X, BED_Y, DECO_AT, DOMOV_DECO_AT, FRONT_BOX, FRONT_PX, MAX_PLAQUES, SCENE, TODS, bedPx, bedX, bedY, create, decoAt, decoSlots, fitPlaques, frontBox, frontHtml, frontSrc, isTajne: Domovy.isTajne, layersOf, moreLabel, pickPlaques, plaqueRoom, sceneHtml };
+    return { AMB, AMB_TYPES, BED_PX, BED_X, BED_Y, DECO_AT, DOMOV_DECO_AT, FRONT_BOX, FRONT_PX, MAX_PLAQUES, SCENE, TODS, bedPx, bedX, bedY, create, decoAt, decoSlots, fitPlaques, frontBox, frontHtml, frontSrc, isTajne: Domovy.isTajne, isTunka: Domovy.isTunka, layersOf, moreLabel, pickPlaques, plaqueRoom, sceneHtml };
 });

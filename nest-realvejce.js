@@ -16,7 +16,7 @@
     else root.MudrlantNestRealVejce = { create };
 })(typeof self !== 'undefined' ? self : this, (ctx) => {
     'use strict';
-    const { balance, clone, EGG_COLORS, EGG_SHAPES, EGG_TIERS, ensureSeed, fail, has, hash, isCream, isObject, isSuperEgg, patternOf, rand, READY_IDS, SPECIES, speciesFor, spend, wasSuper } = ctx;
+    const { balance, clone, EGG_COLORS, EGG_SHAPES, EGG_TIERS, ensureSeed, fail, has, hash, isCream, isObject, isSuperEgg, patternOf, rand, offTree, READY_IDS, SPECIES, speciesFor, spend, wasSuper } = ctx;
 
     // Den zapojení: vejce vzniklá dřív re nemají a chovají se jako dřív
     const REAL_FROM = '2026-12-22';
@@ -97,11 +97,11 @@
         chobotnice: { z: 'S', g: 'G', d: 'asi 1,2 cm', n: '200 až 500 vajec', i: 'asi 2 měsíce', t: 'Štíhlá průsvitná mléčná kapsle. Samička hlídá celé hrozny vajíček v úkrytu na útesu.' },
         konik: { z: 'XS', g: 'G', d: 'asi 1,5 až 2 mm', n: '100 až 300 jiker', i: '2 až 4 týdny', t: 'Jantarově oranžová průsvitná jikra. Sameček ji chrání v břišním vaku až do vylíhnutí.' },
         mlok: { z: 'XS', g: 'G', d: 'asi 4 až 5 mm', n: '20 až 40 larev', i: 'ještě uvnitř samice', t: 'Průhledná rosolovitá kulička s tmavým zárodkem. Samice ji nosí v sobě a do potůčku klade rovnou larvy se žábrami.' },
-        strasna: { z: 'XS', g: 'G', d: 'asi 2,5 až 3 mm', n: '10 až 25 vajec', i: 'asi 14 dní', t: 'Průhledný rosolovitý obal se zlatožlutým středem. Leží na vlhkém spadaném listu v pralese.' },
-        dvoubarva: { z: 'XS', g: 'G', d: 'asi 2,5 mm', n: '10 až 20 vajec', i: 'asi 14 až 16 dní', t: 'Čirá rosolovitá kulička s teplým oranžovým jádrem. Rodiče ji udržují vlhkou v podrostu pralesa.' },
-        barvirska: { z: 'XS', g: 'G', d: 'asi 3 mm', n: '4 až 10 vajec', i: 'asi 14 až 18 dní', t: 'Křišťálová rosolovitá kapka s tmavým modročerným zárodkem. Leží schovaná na vlhkém listu.' },
-        trojbarva: { z: 'XS', g: 'G', d: 'asi 2 až 2,5 mm', n: '15 až 30 vajec', i: 'asi 12 až 14 dní', t: 'Průsvitný rosolovitý obal s tmavě vínovým zárodkem. Sameček pak čerstvé pulce odnese do tůňky.' },
-        rohatka: { z: 'XS', g: 'G', d: 'asi 2 až 3 mm', n: '300 až 800 vajec', i: 'asi 3 až 5 dní', t: 'Čirá rosolovitá kulička s hnědozeleným jádrem. Leží v klidné lesní tůňce mezi listím.' },
+        strasna: { z: 'XS', g: 'G', d: 'asi 2,5 až 3 mm', n: '10 až 25 vajec', i: 'asi 14 dní', t: 'Kulička nahoře tmavá a dole světlá v průhledném rosolovitém obalu. Leží na vlhkém spadaném listu v pralese.' },
+        dvoubarva: { z: 'XS', g: 'G', d: 'asi 2,5 mm', n: '10 až 20 vajec', i: 'asi 14 až 16 dní', t: 'Tmavá kulička se světlým spodkem v čirém rosolovitém obalu. Rodiče ji udržují vlhkou v podrostu pralesa.' },
+        barvirska: { z: 'XS', g: 'G', d: 'asi 3 mm', n: '4 až 10 vajec', i: 'asi 14 až 18 dní', t: 'Čirý rosolovitý obal a v něm šedočerná kulička. Leží schovaná na vlhkém listu.' },
+        trojbarva: { z: 'XS', g: 'G', d: 'asi 2 až 2,5 mm', n: '15 až 30 vajec', i: 'asi 12 až 14 dní', t: 'Průhledný rosolovitý obal a v něm kulička, nahoře tmavá a dole světlá. Sameček pak čerstvé pulce odnese do tůňky.' },
+        rohatka: { z: 'XS', g: 'G', d: 'asi 2 až 3 mm', n: '300 až 800 vajec', i: 'asi 3 až 5 dní', t: 'Čirý rosolovitý obal a v něm hnědá kulička se světlejším spodkem. Leží v klidné lesní tůňce mezi listím.' },
         // Pod vodou (zdroje v docs/sovicka/150-ryba-kreveta-dinosauri.md)
         koi: { z: 'XS', g: 'G', d: 'asi 1,5 mm', n: 'až stovky tisíc jiker', i: 'asi 3 až 5 dní', t: 'Průsvitná kulatá jikra. Je lepkavá a drží přilepená na vodních rostlinách.' }
     };
@@ -155,7 +155,8 @@
     const realOk = (sp) => has(REAL_EGGS, sp) && has(SPECIES, sp) && TIERS.includes(SPECIES[sp].tier);
     // Základní los druhu bez překvapení: totéž jako speciesFor, když překvapení nepadne (test to hlídá)
     const realBase = (seed, id, tier) => {
-        const pool = READY_IDS.filter(sp => SPECIES[sp].tier === tier);
+        // První vejce je vždy vejce ptáka, který hnízdí na stromě: nový hráč začíná v dubu (oddíl 164)
+        const pool = READY_IDS.filter(sp => SPECIES[sp].tier === tier && !(id === 'e-prvni' && offTree(sp)));
         const list = pool.length ? pool : READY_IDS;
         return list[hash(`${seed}|${id}|druh`) % list.length];
     };

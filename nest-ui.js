@@ -1169,7 +1169,7 @@
             const drag = cd.ready && !buy && (cd.item || cd.free) ? ` data-care-drag="${cd.item}" data-care-need="${cd.kind === 'care' || cd.kind === 'extra' ? cd.need : cd.kind}"` : '';
             // Čtečka: název, počet, plnější popis (cd.say, jinak popisek; prázdný se vynechá) a co s kartou jde udělat
             const say = String(cd.say !== undefined ? cd.say : cd.effect || '').replace(/\.$/, '');
-            const label = buy ? `${name}: ${say}. Koupit za ${item.price} peříček` : `${name}${cd.n ? `, ${cd.n}×` : ''}. ${cd.wish ? 'Dnešní přání. ' : ''}${say ? `${say}. ` : ''}${cd.ready ? (drag ? `Přetáhni na ${whom}, nebo klepni` : 'Klepni') : cd.why}`;
+            const label = buy ? `${name}: ${say}. Koupit za ${Nest.priceOf(cd.item, today())} peříček` : `${name}${cd.n ? `, ${cd.n}×` : ''}. ${cd.wish ? 'Dnešní přání. ' : ''}${say ? `${say}. ` : ''}${cd.ready ? (drag ? `Přetáhni na ${whom}, nebo klepni` : 'Klepni') : cd.why}`;
             const art = cd.item ? img(Nest.itemArt(cd.item), 'h-full w-full object-contain') : cd.art ? img(`${ART}/${cd.art}.webp`, 'h-full w-full object-contain') : `<span class="hn-disc flex h-full w-full items-center justify-center rounded-full"><i data-lucide="${cd.icon}" class="h-5 w-5"></i></span>`;
             // Obrázek vlevo s počtem v rohu, název a popisek vedle něj: karta je nízká a oba texty zůstanou celé
             return `<button type="button" data-action="${buy ? 'nest-buy-item' : 'nest-use'}" data-kind="${cd.kind}" data-item="${cd.item}"${cd.need ? ` data-need="${cd.need}"` : ''} data-ready="${cd.ready ? 1 : 0}"${cd.ready ? '' : ` data-why="${esc(cd.why)}"`}${drag}${cd.tip ? ' data-card-how' : ''}${cd.wish ? ' data-card-wish' : ''} aria-label="${esc(cd.tip ? `${name}: ${cd.why}` : label)}" class="hn-card hn-card-${buy ? 'buy' : item ? item.tier : 'free'}${cd.hot ? ' hn-card-hot' : ''}${cd.wish ? ' hn-card-wish' : ''}${cd.ready || cd.tip ? '' : ' hn-card-off'} relative flex items-center gap-1.5 rounded-xl px-1.5 text-left">
@@ -1181,7 +1181,7 @@
                 <span class="min-w-0 flex-1" lang="cs">
                     <span class="hn-ink block hyphens-auto wrap-anywhere text-[12px] font-black leading-[1.12] short:text-[11.5px]">${esc(glue(name))}</span>
                     ${cd.vy ? VychovaUi.chipHtml(cd.vy) : ''}
-                    ${buy || cd.effect ? `<span class="hn-card-fx mt-0.5 flex flex-wrap items-center gap-x-0.5 text-[10.5px] font-extrabold leading-[1.12] short:text-[10px]">${buy ? `${feather('h-3.5 w-3.5')}<span class="tabular-nums">Koupit za ${item.price}</span>` : esc(glue(cd.effect))}</span>` : ''}
+                    ${buy || cd.effect ? `<span class="hn-card-fx mt-0.5 flex flex-wrap items-center gap-x-0.5 text-[10.5px] font-extrabold leading-[1.12] short:text-[10px]">${buy ? `${feather('h-3.5 w-3.5')}<span class="tabular-nums">Koupit za ${Nest.priceOf(cd.item, today())}</span>` : esc(glue(cd.effect))}</span>` : ''}
                 </span>
             </button>`;
         };
@@ -1205,7 +1205,7 @@
             // Koupě a Tržnice jsou vedle sebe, Tržnice jen obrázkem (stejný je nahoře vedle peříček)
             return `<div data-nest-empty-tab class="flex h-full items-center gap-2 px-1.5">
                 <p class="hn-ink-2 min-w-0 flex-1 text-[12px] font-semibold leading-[1.25] short:text-[11.5px]">${esc(glue(text))}</p>
-                ${buy ? `<button type="button" data-action="nest-buy-item" data-item="${buy}" aria-label="${esc(`Koupit: ${item.name} za ${item.price} peříček`)}" class="${BTN} !min-h-[2.75rem] shrink-0 !gap-1 !px-2.5 tabular-nums">${feather('h-4 w-4')}Koupit za ${item.price}</button>` : ''}
+                ${buy ? `<button type="button" data-action="nest-buy-item" data-item="${buy}" aria-label="${esc(`Koupit: ${item.name} za ${Nest.priceOf(buy, today())} peříček`)}" class="${BTN} !min-h-[2.75rem] shrink-0 !gap-1 !px-2.5 tabular-nums">${feather('h-4 w-4')}Koupit za ${Nest.priceOf(buy, today())}</button>` : ''}
                 <button type="button" data-action="nest-market" data-tab="zbozi" aria-label="Tržnice" class="${BTN_SOFT} !min-h-[2.75rem] w-11 shrink-0 !px-0">${img(`${ART}/ikona-trznice.webp`, 'h-7 w-7 object-contain')}</button>
             </div>`;
         };
@@ -1604,8 +1604,8 @@
             // Jen to, co sem smí (Nest.canPlace): do hnízda vejce, mladé sovy a ptáci, do krmítka Vánoční tvor, do domova mláďata jeho
             // skupiny a hosté. Z hnízda na stromě jde vložit i vejce do Tajemného hnízda (oddíl 72): po klepnutí se ukáže tam
             const domov = Nest.isDomov(place);
-            const tajne = !krm && !domov && Boolean(Nest.freeTajne(state));
-            const ids = [...Nest.waiting(state), ...Nest.stored(state)].filter(id => Nest.canPlace(state, state.c[id], place) || (tajne && Nest.kindFor(state.c[id]) === 'tajne'));
+            const tajne = !krm && !domov;
+            const ids = [...Nest.waiting(state), ...Nest.stored(state)].filter(id => Nest.canPlace(state, state.c[id], place) || (tajne && Nest.kindFor(state.c[id]) === 'tajne' && Nest.freeTajne(state, state.c[id])));
             const rows = ids.map(id => {
                 const c = state.c[id];
                 const left = c.w === 'sklad' ? Nest.storeLeft(state, c, t) : null;
@@ -2079,7 +2079,7 @@
             const result = Nest.moveToNest(load(), id, today(), now(), target);
             if (!result.ok) { deps.showToast(result.reason); return; }
             save(result.state);
-            if (Nest.isTajne(result.place)) deps.showToast('Vejce se zahřívá v Tajemném hnízdě.');
+            if (Nest.isTajne(result.place)) deps.showToast(result.state.c[id].hatched ? `${result.state.c[id].name || 'Mládě'} bydlí ${Nest.whereOf(result.place)}.` : `Vejce se zahřívá ${Nest.whereOf(result.place)}.`);
             view = result.place;
             lastHome = view;
             dropIn = true;

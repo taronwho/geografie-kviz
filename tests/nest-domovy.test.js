@@ -118,7 +118,7 @@ test('získání domova: až vylíhnutím speciálního tvora (i vzpomínkou), v
     assert.equal(Nest.moveToNest(s, id, D, 12, 'sopka').ok, false);
     const nest = Nest.moveToNest(Nest.devEmpty(s, D, 12).state, id, D, 13, 'nest');
     assert.equal(nest.ok, false);
-    assert.equal(nest.reason, 'Tohle vejce patří do Tajemného hnízda.');
+    assert.equal(nest.reason, 'Tohle vejce na strom nepatří.');
     // Vylíhnutí domov odhalí
     const ready = Nest.devPhase(moved.state, D, 'ready', 15, 'tajne1').state;
     const h = Nest.hatch(ready, D, '', 16, 'tajne1');
@@ -142,7 +142,7 @@ test('super vzácné vejce za hry jde rovnou do Tajemného hnízda s dečkami, a
     const eg = r.eggs.find(e => e.key === 'serie|100');
     assert.ok(eg);
     const c = r.state.c[eg.id];
-    assert.equal(c.w, 'tajne1');
+    assert.equal(c.w, Nest.tajneSlots(c)[0]);
     assert.equal(eg.place, c.w);
     assert.deepEqual(r.state.g['serie|100'].i, { [Nest.WARM_ITEM]: Nest.WARM_START });
     // Stejný den před DOMOVY_FROM: vejce do skladu jako dřív
@@ -156,8 +156,8 @@ test('super vzácné vejce za hry jde rovnou do Tajemného hnízda s dečkami, a
     busy = Nest.devPhase(busy, D, 2, 32, 'jezirko').state;
     for (const phase of [2, 5]) {
         const kept = Nest.parse(Nest.devPhase(busy, D, phase, 34, 'jezirko').state);
-        assert.deepEqual(Nest.deliverEgg(kept, second, D, 35), { place: 'tajne1', moved: '' });
-        assert.equal(kept.c[second].w, 'tajne1');
+        assert.deepEqual(Nest.deliverEgg(kept, second, D, 35), { place: 'tajne21', moved: '' });
+        assert.equal(kept.c[second].w, 'tajne21', 'jikry axolotla do tůňky');
         assert.equal(Nest.homeId(kept, 'jezirko'), first, 'obyvatel zůstal');
     }
 });
@@ -328,24 +328,23 @@ test('hosté: běžný tvor ve získaném a volném domově (až po vylíhnutí)
     let g = Nest.devPhase(born.state, D, 2, 97, 'jezirko').state;
     assert.equal(g.c[duck].w, 'jezirko');
     const warm = Nest.moveToNest(g, axo, D, 98);
-    assert.equal(warm.place, 'tajne1');
-    const waits = Nest.hatch(Nest.devPhase(warm.state, D, 'ready', 98, 'tajne1').state, D, '', 99, 'tajne1');
+    assert.equal(warm.place, 'tajne21');
+    const waits = Nest.hatch(Nest.devPhase(warm.state, D, 'ready', 98, 'tajne21').state, D, '', 99, 'tajne21');
     assert.deepEqual([waits.moved, waits.wait, waits.left], ['', 'jezirko', '']);
     assert.equal(waits.state.c[duck].w, 'jezirko');
     // Host má oblíbenou péči domova
     assert.equal(Nest.extrasOf(g, g.c[duck], D).find(e => e.id === 'domov').label, 'Zaplavat si');
-    // Host se sám nestěhuje: ručně do hnízda (a zpět) jde, usazení ho nevrátí
-    const toNest = Nest.moveHome(g, duck, 'nest', 100);
-    assert.ok(toNest.ok, toNest.reason);
-    assert.equal(Nest.settle(toNest.state, D, 101).state.c[duck].w, 'nest');
-    assert.ok(Nest.moveHome(toNest.state, duck, 'jezirko', 102).ok);
+    // Mladý pták od vody na strom nejde ani ručně (oddíl 164)
+    assert.equal(Nest.moveHome(g, duck, 'nest', 100).ok, false);
+    const up = Nest.parse({ ...g, c: { ...g.c, [duck]: { ...g.c[duck], w: 'nest' } } });
+    assert.equal(Nest.settle(up, D, 101).state.c[duck].w, 'jezirko', 'ze stromu se vrátí sám');
     // Sova se do jezírka nehodí
     const owl = Nest.devPhase(fresh(), D, 2, 103).state;
     assert.equal(Nest.moveHome(owl, Nest.nestId(owl), 'jezirko', 104).ok, false);
     // Dospělá kachna odchází do Sovího lesa a jezírko se uvolní pro axolotla
     g = Nest.devPhase(g, D, 5, 105, 'jezirko').state;
     g = Nest.sendToForest(g, duck, 106).state;
-    const axoIn = Nest.hatch(Nest.devPhase(Nest.moveToNest(g, axo, D, 107).state, D, 'ready', 108, 'tajne1').state, D, '', 109, 'tajne1');
+    const axoIn = Nest.hatch(Nest.devPhase(Nest.moveToNest(g, axo, D, 107).state, D, 'ready', 108, 'tajne21').state, D, '', 109, 'tajne21');
     assert.equal(axoIn.moved, 'jezirko');
     assert.equal(axoIn.state.c[axo].w, 'jezirko');
 });

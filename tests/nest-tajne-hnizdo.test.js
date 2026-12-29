@@ -35,9 +35,11 @@ const receive = (state, spec, now) => {
 };
 
 // Všechny domovy s dospělými: po jednom tvorovi na domov (obsazené), nebo všichni v Sovím lese (domovy prázdné)
+// (tundra a novozélandský les vlastního tvora nemají, staví se jen pro hosty, oddíl 164)
+const OWNED = Nest.DOMOV_IDS.filter(id => Nest.DOMOVY[id].sp.length);
 const residents = (away) => {
     let state = fresh('domovy');
-    Nest.DOMOV_IDS.forEach((home, i) => {
+    OWNED.forEach((home, i) => {
         const sp = Nest.DOMOVY[home].sp[0];
         const now = 100 + i;
         state = give(state, { s: 'ovalne-hladke', sp }, now);
@@ -45,7 +47,7 @@ const residents = (away) => {
         Object.assign(c, { hatched: day(-60), adult: day(-20), gn: Nest.growOf(sp)[5], got: day(-80), name: `Obyvatel ${i + 1}`, w: away ? 'forest' : home, st: '' });
     });
     state = Nest.settle(Nest.parse(copy(state)), D, 200).state;
-    for (const home of Nest.DOMOV_IDS) assert.equal(Boolean(Nest.homeId(state, home)), !away, home);
+    for (const home of OWNED) assert.equal(Boolean(Nest.homeId(state, home)), !away, home);
     return state;
 };
 
@@ -105,7 +107,7 @@ test('neprozradí: super vzácné a legendární vejce každého tvaru na žádn
     for (const shape of Nest.SUPER_SHAPES) {
         const { sp, name, hint } = Nest.EGG_SHAPES[shape];
         const now = 11;
-        const home = shape === 'vanocni' ? 'krmitko' : 'tajne1';
+        const home = shape === 'vanocni' ? 'krmitko' : Nest.tajneSlots({ eg: { s: shape } })[0];
         for (const place of [home, 'sklad']) {
             let state = Nest.devEgg(fresh(), D, { s: shape }, now).state;
             const id = Object.keys(state.c).find(key => state.c[key].eg.s === shape);
@@ -145,7 +147,7 @@ test('neprozradí: přijaté vejce stejného vzhledu dá pro každý druh stejn�
                         assert.equal(state.c[got.id].w, 'tajne1', `${sp}: ${home}`);
                     }
                     // V prázdných domovech se projde i každý domov (kdo tu bydlí, U babičky sovy)
-                    const homes = home === 'domovy prázdné' && tier === 'bezne' && place === 'sklad' ? Nest.DOMOV_IDS : [];
+                    const homes = home === 'domovy prázdné' && tier === 'bezne' && place === 'sklad' ? OWNED : [];
                     const seen = tour(state, got.id, [...(place === 'tajne' ? ['tajne1', 'nest'] : ['nest']), ...homes]);
                     if (!first) first = { sp, seen };
                     else same(seen, first.seen, `${home}, ${tier}, ${place}: ${sp} se liší od ${first.sp}`);
@@ -174,16 +176,19 @@ test('neprozradí: skutečné vejce od Mudrlanta s předem daným druhem vypadá
         assert.deepEqual([got.state.c[id].sp, got.state.c[id].re.s, got.state.c[id].re.f, got.state.c[id].w], ['', sp, 1, 'sklad'], sp);
         const plain = copy(got.state);
         delete plain.c[id].re.f;
-        for (const place of ['sklad', 'nest']) {
+        // Podle vzhledu: na strom, do Tajemného hnízda, nebo do tůňky, stejně jako obyčejné vejce toho vzhledu
+        const spot = Nest.offTree(sp) ? Nest.tajneSlots(got.state.c[id])[0] : 'nest';
+        for (const place of ['sklad', spot]) {
             const [mine, usual] = [got.state, Nest.parse(plain)].map(state => {
                 if (place === 'sklad') return state;
                 const moved = Nest.moveToNest(state, id, D, 701);
                 assert.ok(moved.ok, moved.reason);
                 return moved.state;
             });
-            assert.equal(mine.c[id].w, place, `${sp}: na strom jako každé vejce bez známého druhu, ne do Tajemného hnízda ani domova`);
-            const seen = tour(mine, id, ['nest']);
-            same(seen, tour(usual, id, ['nest']), `${sp}, ${place}`);
+            assert.equal(mine.c[id].w, place, `${sp}: místo podle vzhledu, do domova nikdy`);
+            const at = [...new Set([place === 'sklad' ? 'nest' : spot, 'nest'])];
+            const seen = tour(mine, id, at);
+            same(seen, tour(usual, id, at), `${sp}, ${place}`);
             for (const [where, html] of seen) {
                 // Adresa obrázku přírodního vejce a skořápky nese druh podle vzhledu (oddíl 82), stejně jako u každého přírodního vejce.
                 // Obyvatelé prázdných domovů jsou v Sovím lese, jejich obrázky a domovy na obrazovkách být mohou
@@ -193,7 +198,7 @@ test('neprozradí: skutečné vejce od Mudrlanta s předem daným druhem vypadá
             }
         }
         // Barvu dospělého a kartu vybral správce: vejce o nich ani o druhu neřekne nic, líhnutí dá přesně ten druh
-        const hatched = Nest.hatch(Nest.devPhase(Nest.moveToNest(got.state, id, D, 701).state, D, 'ready', 702, 'nest').state, D, 703, 'nest');
+        const hatched = Nest.hatch(Nest.devPhase(Nest.moveToNest(got.state, id, D, 701).state, D, 'ready', 702, spot).state, D, 703, 'x', spot);
         assert.ok(hatched.ok, hatched.reason);
         assert.equal(hatched.state.c[id].sp, sp);
     }
@@ -252,8 +257,10 @@ test('neprozradí: super vzácné vejce nezmění nic v prázdných domovech, kt
         return seen;
     };
     // Tvary se stejnou vzácností (rámeček a značka legendárního vejce se liší vzhledem, ne domovem)
-    for (const legend of [false, true]) {
-        const shapes = superShapes.filter(shape => Nest.isLegendEgg({ s: shape }) === legend);
+    // a stejným prostředím (voda, nebo zem: to hráč pozná záměrně, oddíl 164)
+    for (const [legend, water] of [[false, false], [false, true], [true, false], [true, true]]) {
+        const shapes = superShapes.filter(shape => Nest.isLegendEgg({ s: shape }) === legend && Nest.isTunka(Nest.tajneSlots({ eg: { s: shape } })[0]) === water);
+        if (shapes.length < 2) continue;
         const first = walk(shapes[0]);
         for (const shape of shapes.slice(1)) same(walk(shape), first, `${shape} se liší od ${shapes[0]}`);
     }
@@ -296,13 +303,13 @@ test('líhnutí bez obyvatele, s dospělým i s mládětem v domově: domov se u
 });
 
 test('víc vajec naráz: každé má své Tajemné hnízdo, všechna se jmenují stejně a rozezná je obrázek a název vejce', () => {
-    const shapes = ['supinate', 'ledove', 'zlate', 'supinate', 'ricni'];
+    const shapes = ['supinate', 'ledove', 'zlate', 'supinate', 'zlate'];
     let state = fresh();
     const ids = [];
     shapes.forEach((shape, i) => { const next = egg(state, shape, 40 + i); state = next.state; ids.push(next.id); });
     assert.deepEqual(ids.map(id => state.c[id].w), ['tajne1', 'tajne2', 'tajne3', 'tajne4', 'tajne5']);
     for (const id of ids) assert.equal(Nest.creatureView(state, id, D).list.total, 1, 'o každé vejce jde pečovat');
-    for (const place of Nest.TAJNE_IDS) assert.equal(Nest.SITE_INFO[place].name, 'Tajemné hnízdo');
+    for (const place of Nest.TAJNE_IDS) assert.equal(Nest.SITE_INFO[place].name, Nest.isTunka(place) ? 'Tajemná tůňka' : 'Tajemné hnízdo');
     const { ctl, out } = nestScreens(state, D, { now: 5000 });
     ctl.open('tajne1');
     ctl.actions['nest-places']();
@@ -407,7 +414,8 @@ test('sloučení se starší verzí tam a zpět: vejce se nestěhuje, péče, r�
         fresh2 = born.state;
         for (let round = 0; round < 3; round++) { syncNew(day(6)); syncOld(); }
         assert.equal(fresh2.c.vejce.w, born.state.c.vejce.w, name);
-        assert.equal(old.c.vejce.w, fresh2.c.vejce.w, name);
+        // Mladý pták bez postaveného domova zůstává v Tajemném hnízdě, starší verze ho vidí u babičky
+        assert.equal(old.c.vejce.w, Nest.isTajne(fresh2.c.vejce.w) ? 'wait' : fresh2.c.vejce.w, name);
         assert.equal(Object.values(fresh2.c).filter(c => c.w !== 'memory' && (c.sp || '') === born.state.c.vejce.sp).length, 1, `${name}: nezdvojil se`);
     }
 });

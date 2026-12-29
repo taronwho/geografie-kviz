@@ -32,8 +32,9 @@
             const buyable = Nest.DECO_IDS.filter(id => Nest.ITEMS[id].price && !(bal.items[id] > 0) && Nest.inSeason(id, today()));
             const shop = buyable.length ? `<p class="hn-ink-2 mt-0.5 text-[11px] font-black uppercase tracking-wide">Koupit</p><div data-deco-shop class="grid grid-cols-4 gap-1.5">${buyable.map(id => {
                 const item = Nest.ITEMS[id];
-                const ok = bal.feathers >= item.price;
-                return `<button type="button" data-deco-buy="${id}" data-deco-row="${id}" ${ok ? '' : 'aria-disabled="true"'} aria-label="${esc(`${item.name}, ${item.price} peříček. ${item.note}`)}" title="${esc(item.name)}" class="hn-panel flex flex-col items-center rounded-xl px-1 py-1 ${ok ? '' : 'opacity-60'}">${img(Nest.itemArt(id), 'h-9 w-9 object-contain')}<span class="hn-ink flex items-center gap-0.5 text-[12px] font-black tabular-nums">${feather('h-3.5 w-3.5')}${item.price}</span></button>`;
+                const price = Nest.priceOf(id, today());
+                const ok = bal.feathers >= price;
+                return `<button type="button" data-deco-buy="${id}" data-deco-row="${id}" ${ok ? '' : 'aria-disabled="true"'} aria-label="${esc(`${item.name}, ${price} peříček. ${item.note}`)}" title="${esc(item.name)}" class="hn-panel flex flex-col items-center rounded-xl px-1 py-1 ${ok ? '' : 'opacity-60'}">${img(Nest.itemArt(id), 'h-9 w-9 object-contain')}<span class="hn-ink flex items-center gap-0.5 text-[12px] font-black tabular-nums">${feather('h-3.5 w-3.5')}${price}</span></button>`;
             }).join('')}</div>` : '';
             return Nest.DECO_IDS.filter(id => bal.items[id] > 0).map(id => {
                 const item = Nest.ITEMS[id];

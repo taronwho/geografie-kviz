@@ -111,7 +111,7 @@
             const adults = Nest.forest(state).filter(f => Nest.placeOf(state.c[f]) === Nest.kindOf(here())).length;
             // Nástroje pracují s tím, odkud se panel otevřel: hnízdo, nebo Vánoční krmítko
             const krm = here() === 'krmitko';
-            const home = krm ? 'krmítka' : here() === 'nest' ? 'hnízda' : Nest.isDomov(here()) ? 'domova' : Nest.isTajne(here()) ? 'Tajemného hnízda' : `hnízda ${Nest.SITE_INFO[here()].where}`;
+            const home = krm ? 'krmítka' : here() === 'nest' ? 'hnízda' : Nest.isDomov(here()) ? 'domova' : Nest.isTajne(here()) ? Nest.SITE_INFO[here()].to.replace(/^do /, '') : `hnízda ${Nest.SITE_INFO[here()].where}`;
             // Stavba (oddíl 25): rozestavěné hnízdo hned celé, zbourat poslední (tvor z něj uhne) a materiál navíc
             const site = Nest.buildSite(state);
             const items = Nest.balance(state).items;
