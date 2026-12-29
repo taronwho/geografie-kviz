@@ -18,7 +18,7 @@ Dva bájní tvorové ze seznamu v oddílu 58 (celkem 115 druhů v `nest.js`). Ob
 - **Prozrazení:** jméno, vzhled ani popis vejce neříká, kdo se vylíhne. Popis Bažiny Hydru nejmenuje.
 - **Bažina** (34. místo k bydlení v `DOMOVY` včetně lotosu a nory): den, soumrak a noc, vlastní nepořádek a zážitek Poslouchat rákosí. Platan a pramen jsou podle Pausania, který pod nimi lernskou Hydru popisuje. V Tajemné tůňce prozradí Hydra jen vodní prostředí (`WATER_SP`).
 - **Zážitek s animací** v `nest-zazitek-ui.js` zatím není, tvorové mají běžnou péči domova s obrázkem.
-- **Duel** (`node scripts/duel-sim.js 60000`): Hydra 49,5 %, bazilišek 49,3 %, bájní průměrně 50,2 %. Mimo 47 až 53 % jsou těsně ptakopysk 53,1 %, Lochneska 53,3 % a pralesnička dvoubarevná 53,4 %. Před přidáním to byli ptakopysk 53,2 % a pralesnička 53,7 %, Lochneska měla 52,0 %. Hydra patří mezi vodní tvory posílené Lesním jezírkem.
+- **Duel** (`node scripts/duel-sim.js 60000`, stav s vlhou pestrou): Hydra 49,5 %, bazilišek 49,8 %, legendární tvorové dohromady 50,4 %. Mimo 47 až 53 % jsou Lochneska 53,9 % a pralesnička dvoubarevná 54 %. Před přidáním měly 52,3 % a 53 % a mimo rozsah byla červenka (46,8 %), která se vrátila dovnitř. Hydra patří mezi vodní tvory posílené Lesním jezírkem.
 - **Server** (schéma 131, `supabase/aktualizace-130-na-131.sql`): `nest_admin_catalog`, `nest_domov_of`, `nest_domov_ids`. Engine duelu (`duel.js`) se nemění, mění se katalog karet.
 
 Zdroje k bájím: heslo Hydra v Encyclopædia Britannica 1911, Perseus (Herakles, Hydra) a Theoi (Drakon Hydra, Basiliskoi). Kohoutí zakokrhání a souhvězdí Hydry (největší z 88) jsou z obecných znalostí, při téhle práci se znovu neověřovaly.
