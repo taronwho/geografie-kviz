@@ -19,6 +19,8 @@
     const Nest = typeof module === 'object' && module.exports ? require('./nest.js') : root.MudrlantNest;
     // Obrázky Hnízda předem (nest-predem.js); v Node bez stahování
     const Predem = typeof module === 'object' && module.exports ? null : root.MudrlantNestPredem;
+    // Hlasy tvorů a zvuky Hnízda (nest-hlasy.js, oddíl 96)
+    const Hlasy = typeof module === 'object' && module.exports ? require('./nest-hlasy.js') : root.MudrlantNestHlasy;
     // Barvy tvorů a Album sbírky (nest-album.js): okno Album, řádek s barvou, karta Pamlsky a třpyt třpytivých barev
     const Album = withButtons(typeof module === 'object' && module.exports ? require('./nest-album.js') : root.MudrlantNestAlbum);
     // Proměna do další fáze (oddíl 26, nest-promena.js)
@@ -581,7 +583,11 @@
             idle: () => !busy && !document.getElementById('dialog-overlay') && Boolean(document.querySelector('#app-content > [data-tab-root], [data-nest-screen]'))
         });
         const save = (state) => { deps.writeJson(Nest.KEY, state); if (deps.changed) deps.changed(); };
-        const sound = (name) => { try { if (deps.sound) deps.sound.play(name); } catch (e) { /* bez zvuku */ } };
+        // Zvuk podle jména z nest-hlasy.js (nebo tón ze sound.js); tone = tón, než je soubor stažený
+        const hlasy = Hlasy.create({ sound: () => deps.sound, feathered: Nest.isFeathered });
+        const sound = (name, tone) => hlasy.play(name, tone);
+        // Podoba tvora pro jeho hlas; vejce se neprozradí ('')
+        const lookHere = () => { const state = load(); const c = state.c[hereId(state)]; return c && c.hatched ? Nest.lookOf(c) : ''; };
         // Stav k dnešku: nemoci, dospělost, odlet; události se ukážou v okně (nejdřív ty nejdůležitější)
         // Hráčova témata a hraní (app.js deps.profile) pro schopnosti tvorů vylíhnutých dřív a obor bez kapek (oddíl 23)
         let profiled = false;
@@ -752,7 +758,7 @@
             const c = state.c[id];
             busy = true;
             morph = Promena.run(spot, wrap.querySelector('[data-nest-stage]'), {
-                c, steps: step.steps, scales: Nest.SCALES, scale: Nest.scaleOf(c), calm: calm(), sound: () => sound('nestHatch'),
+                c, steps: step.steps, scales: Nest.SCALES, scale: Nest.scaleOf(c), calm: calm(), sound: () => sound('hnizdo-rust'),
                 done: () => {
                     morph = null;
                     busy = false;
@@ -818,6 +824,7 @@
             deps.updateControlsUI();
             if (name === 'forest') { fitForest(); forestLife(); }
             if (isHome(name)) nestLife();
+            hlasy.scene(wrap);
             // Naučená věta v bublině (oddíl 22): občas při příchodu na obrazovku, ne po každém překreslení; ze začátku místo ní
             // bublina „Podrž na mně prst.“ (nest-talent-ui.js, nejvýš 3 dny a jen do prvního mazlení podržením). V den průvodce
             // Hnízdem (oddíl 42) ani jedno: průvodce je nahradí.
@@ -1464,7 +1471,7 @@
         // Péče: okna událostí, péče a potřeby navíc, reakce, pohlazení, lék a věc přetažením na tvora (nest-pece-ui.js)
         const pece = PeceUi.create({
             adultWord, ART, BTN, BTN_SOFT, calm, cap, CARE_FX, deps, dialog, domovNews: (...args) => domovy.news(...args), nalezNews: (...args) => nalezy.announce(...args), praniDne: { done: (...args) => praniDne.done(...args), whenClear: (fn) => praniDne.whenClear(fn) }, duelNews: (...args) => duelOdmeny.news(...args), esc, EXTRA_FX, feather, fem, here, hereId, img, kindWord,
-            load, neporadek, Nest, now, openSit, plural, root, save, Skills, sound, TalentUi, thumb, toast, today, useBoost, say: bublina.say, vychova: { afterCare: (...args) => vychova.afterCare(...args), news: (id) => vychova.news(id), seen: (id) => vychova.seen(id), short: (id) => vychova.short(id) },
+            load, hlasy, lookHere, neporadek, Nest, now, openSit, plural, root, save, Skills, sound, TalentUi, thumb, toast, today, useBoost, say: bublina.say, vychova: { afterCare: (...args) => vychova.afterCare(...args), news: (id) => vychova.news(id), seen: (id) => vychova.seen(id), short: (id) => vychova.short(id) },
             open: (...args) => open(...args), openReveal: (...args) => openReveal(...args), refillNeed, render: (...args) => render(...args), revealCards: (...args) => revealCards(...args),
             get busy() { return busy; }, set busy(value) { busy = value; }, get dropIn() { return dropIn; }, set dropIn(value) { dropIn = value; },
             get foundWait() { return foundWait; }, set foundWait(value) { foundWait = value; },
@@ -1508,7 +1515,7 @@
         });
         // Vitrína nálezů (nest-nalezy-ui.js, oddíl 138): okno pod Zásobou a oznámení, že tvor něco přinesl
         const nalezy = NalezyUi.create({
-            BTN, BTN_SOFT, calm, deps, dialog, step, esc, fem, img, load, Nest, plural, root, shortDate, sound, thumb,
+            BTN, BTN_SOFT, calm, deps, dialog, step, esc, fem, hlasy, img, load, Nest, plural, root, shortDate, thumb,
             openDecor: (...args) => openDecor(...args), openItems: (...args) => openItems(...args)
         });
         // Víc (oddíl 31): jen věci hnízda v mřížce 2 × 3 stejně velkých dlaždic s obrázky (zásoba, sklad vajec, album, výzdoba, parťák
@@ -1586,7 +1593,7 @@
         } = LesUi.create({
             ART, BTN, BTN_DANGER, BTN_SOFT, calm, CHIP, christmas, current, decorHtml, deps, dialog, esc, featherChip, fem, flap, forestSceneHtml, H1,
             homeSceneBtn, img, isHome, kad, LES_EXT, lesBg, lesExt, lesLight, liveOwlCut, load, Nest, now, nowMs, plural, pragueHour, prepWings, root,
-            ROOT, save, shadow, Skills, sound, SUB, thumb, timeOfDay, today, traitAttr, openProfile: (...args) => openProfile(...args),
+            hlasy, ROOT, save, shadow, Skills, sound, SUB, thumb, timeOfDay, today, traitAttr, openProfile: (...args) => openProfile(...args),
             render: (...args) => render(...args), switchTo: (...args) => switchTo(...args), travel: (...args) => travel(...args),
             get busy() { return busy; }, set busy(value) { busy = value; }, get drag() { return pece.drag; }, set drag(value) { pece.drag = value; },
             get dragEnded() { return pece.dragEnded; }, set dragEnded(value) { pece.dragEnded = value; },
@@ -1660,7 +1667,7 @@
         });
         // Realistická vejce (oddíl 82): okno převzetí nového vejce a přemalování (nest-realvejce-ui.js)
         const realvejce = RealVejceUi.create({
-            BTN, BTN_SOFT, busy: () => busy || Boolean(morph), deps, dialog, eggImg, esc, feather, here, img, isHome, load, Nest, plural, pruvodce, save,
+            BTN, BTN_SOFT, busy: () => busy || Boolean(morph), deps, dialog, eggImg, esc, feather, here, img, isHome, load, Nest, plural, prepareSound: hlasy.prepare, pruvodce, save, sound,
             step, tint, today, render: (...args) => render(...args)
         });
         // Atlas vajec (oddíl 94): záložka v albu, zpět do alb karet vede štítek v záhlaví
@@ -1673,7 +1680,7 @@
         const sbirka = SbirkaUi.create({
             Album, Binder, BTN, BTN_DANGER, BTN_SOFT, calm, Card, CardsUi, choosePlace: misto.choose, confirmRelease, confirmSell, confirmSend, deps, dialog, duel, step, eggImg, esc,
             feather, fem, isHome, lesBg, load, Nest, now, openLearn, openName, Pack, Photo, pragueHour, Profile, Reveal, root, save, shortDate,
-            Skills, sound, thumb, Tilt, timeOfDay, tint, toast, today, nextEvent: () => pece.nextEvent(), bring: (...args) => bring(...args), open: (...args) => open(...args),
+            prepareSound: hlasy.prepare, Skills, sound, thumb, Tilt, timeOfDay, tint, toast, today, nextEvent: () => pece.nextEvent(), bring: (...args) => bring(...args), open: (...args) => open(...args),
             openCardTrade: (...args) => openCardTrade(...args), openDev: (...args) => openDev(...args), openGift: (...args) => openGift(...args),
             openSell: (...args) => openSell(...args), openTrade: (...args) => openTrade(...args), placeBlock: misto.block, putEgg: (...args) => putEgg(...args),
             openRepaint: (...args) => realvejce.openRepaint(...args), openTake: (...args) => realvejce.openTake(...args), openAtlas: (...args) => atlas.openAtlas(...args),
@@ -1693,7 +1700,7 @@
         const KartaUi = BurzaKarta ? BurzaKarta.create({ Binder, deps, duel, Nest, load, today }) : null;
         const { entryMarketSync, openBurza, openCardTrade, openGift, openSell, openTrade, tradeApi } = BurzaUi.createFlows({
             BalicekUi, BalickyUi, BTN, BTN_SOFT, BurzaFiltr, BurzaUi, cap, Card, deps, dialog, esc, feather, img, KartaUi, kindWord, load, Nest, now, ObsahUi, openAlbum, openProfile, openReadProfile, plural, PomuckyUi, ROW, RozbaleniUi, save,
-            shortDate, SmenaUi, thumb, tint, today, openStyles: (...args) => openStyles(...args), render: (...args) => render(...args),
+            shortDate, SmenaUi, sound, thumb, tint, today, openStyles: (...args) => openStyles(...args), render: (...args) => render(...args),
             get prof() { return sbirka.prof; }, set prof(value) { sbirka.prof = value; }
         });
         // Od Mudrlanta: dárek a nabídka na burze od správce, přehled a Poslat do mého účtu ze zkoušky (nest-mudrlant-ui.js)
@@ -1757,7 +1764,10 @@
                 openName(id, true, result.sleep, null, domovStavba.hatchLine(result.state, id) || domovy.hatchHome(result.state, result));
             };
             if (!spot) { finish(); return; }
-            lihnuti.play({ stage, spot, c, still: calm(), sound: () => sound('nestHatch'), done: finish });
+            const look = Nest.lookOf(c);
+            hlasy.prepareVoice(look);
+            lihnuti.play({ stage, spot, c, still: calm(), done: finish,
+                sound: (part) => { if (part === 'prasklina') sound('vejce-prasklina'); else if (part === 'mlade') hlasy.voice(look); else hlasy.hatch(Nest.isSuperSp(c.sp) || Nest.isLegendSp(c.sp)); } });
         };
 
         // Přechody: Hnízdo ↔ Soví les, krmítko ↔ Soví les, posun a přejetí mezi hnízdy (nest-prechody-ui.js)
@@ -1778,9 +1788,9 @@
             const state = load();
             const id = hereId(state);
             if (!id || held(button)) return;
-            if (!state.c[id].hatched) { sound('nestPet'); react('pet'); return; }
+            if (!state.c[id].hatched) { sound('vejce-tuk'); react('pet'); return; }
             petSave(id);
-            if (!petOwl(button)) { sound('nestPet'); react('pet'); }
+            if (!petOwl(button)) { hlasy.touch(lookHere()); react('pet'); }
         };
         // ----- Navigace -----
         const render = () => {
@@ -2057,7 +2067,7 @@
                 save(result.state);
                 const g = result.grant || {};
                 deps.showToast(`Dárek ze Sovího lesa: ${g.f ? `${g.f} peříček` : Object.keys(g.i || {}).map(id => Nest.ITEMS[id].name).join(', ')}`);
-                sound('nest');
+                sound('pirka');
                 render();
             },
             // Oddíl 47: nález hravých sov v lese (jednou denně za celý les)
@@ -2090,8 +2100,8 @@
             const result = Nest.bringHome(load(), id, today(), now(), target);
             if (!result.ok) { deps.showToast(result.reason); return; }
             save(result.state);
-            sound('nest');
             const c = result.state.c[id];
+            hlasy.move(Nest.lookOf(c));
             // Dospělý, který místo uvolnil (vyměnili se): kdo odešel do lesa, řekne tatáž zpráva
             const left = result.swapped ? result.state.c[result.swapped] : null;
             const gone = left ? ` ${left.name || Nest.SPECIES[left.sp].short} ${fem(left, 'odešla', 'odešel')} do Sovího lesa.` : '';
