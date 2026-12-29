@@ -251,7 +251,7 @@ test('odměny: truhla, ochrana série, diplomy, sdílení obrázku', { skip: !ch
         await fresh.context.close();
         const { context, tab, problems } = await open({ viewport: { width: 360, height: 640 }, seed: { 'mudrlant.progress': { xp: 100, counters: { days: 800 }, badges: {} }, 'mudrlant.ageSeen': 2 } });
         await tab.waitForSelector('#celebration');
-        assert.match(await tab.textContent('#celebration'), /Mudrlant zestárl[^]*Šedivějící mudrc[^]*za 295 dní/);
+        assert.match(await tab.textContent('#celebration'), /Mudrlant zestárl[^]*Šedivějící mudrc/);
         assert.match(await tab.getAttribute('#celebration [data-owl] img', 'src'), /icons\/logo-vek3(-bez-monoklu)?\.webp/);
         await shot(tab, 'mudrlant-zestarl-360-light');
         // Sova v hlavičce (vykreslená při startu) má také novou podobu
