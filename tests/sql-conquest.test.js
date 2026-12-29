@@ -1122,7 +1122,7 @@ test('SQL: Dobývání', { skip: !available && 'PostgreSQL není dostupný' }, a
         assert.deepEqual([final.status, final.round], ['finished', null]);
         assert.equal(pulse(R2, fast.id).round, null);
         denied(roundReady(R1, fast.id), /Hra už skončila\./);
-        assert.equal(json(as(R1, `select conquest_claim('${fast.id}');`)).eligible, false, 'rychlá hra dvou hráčů odměnu nedává');
+        assert.equal(json(as(R1, `select conquest_claim('${fast.id}');`)).eligible, true, 'rychlá hra dvou hráčů dohraná až do posledního kola se počítá v plánované délce 20 minut');
     });
 
     await t.test('rychlé hry (blok 26): pozvánka „hra na 20 minut“; Rychlá hra Blesk začne plná a hned se doplní', () => {
