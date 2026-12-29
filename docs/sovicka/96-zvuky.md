@@ -299,3 +299,37 @@ patří na konec promptu „, close-mic“.
 - Uživatel vybírá na soukromé stránce „Zvuky Hnízda“. U zvuků volí A, B nebo ani jednu, u hlasů označí jen ty, které nesedí. Ty se vygenerují znovu.
 - Do hry přijdou až po výběru: nové skupiny `hnizdo-`, `vejce-`, `hlas-`, `darek-` ve `zvuky.js`, hlasy se stahují jen pro tvory, které hráč má
   nebo potká. Hlasy jsou vytvořené umělou inteligencí, hra je proto nesmí vydávat za skutečné nahrávky zvířat.
+
+### 96.4 Skutečné nahrávky zvířat (29. 12. 2026)
+
+- Přání uživatele: místo vymyšlených hlasů skutečné nahrávky z volných databází, které smí být ve hře, co vydělává.
+  Skutečnou nahrávku má **65 druhů**. Autor, číslo nahrávky, stránka, licence a úpravy jsou u každého zvuku v `zvuky/zdroje.json`.
+- **Zdroje:** iNaturalist přes GBIF 58 (45 CC BY, 13 CC0), Tierstimmenarchiv Berlin 6 (CC BY-SA 3.0 DE), Freesound ze souboru FSD50K 1 (CC0).
+  Povolené jsou CC0, volné dílo a CC BY. Licence s NC nebo ND se nepoužívají nikdy.
+- **CC BY-SA** mají jen druhy, u kterých nic volnějšího použitelného nebylo: pelikán, sovice sněžná, sovice krahujová, puštík bradatý, emu a pštros.
+  Upravený zvuk se musí šířit pod stejnou licencí.
+- **Uvedení autorů je povinné:** hra musí mít obrazovku nebo stránku se seznamem ze `zvuky/zdroje.json` dřív, než se zvuky nasadí.
+- **Příbuzný druh:** kivi (kivi severní), albatros (Thalassarche cauta), výr Blakistonův (výr velký, níž), pštros (emu, níž),
+  pralesnička strašná a dvoubarevná (Phyllobates lugubris, níž), barvířská (Oophaga pumilio, níž), trojbarvá (Ameerega trivittata).
+  U plameňáka autor nahrávky neuvedl druh.
+- **Zvířata bez hlasu** mají tichý společný zvuk pohybu `pohyb-<skupina>.mp3` ze skutečných nahrávek:
+
+| soubor | zvířata |
+|---|---|
+| `pohyb-listi` | ještěrka, chameleon, želvička pro štěstí |
+| `pohyb-plizeni` | hlemýžď, mlok |
+| `pohyb-cupitani` | sklípkan, ruměnice |
+| `pohyb-kridla` | šídlo, světluška, slunéčko |
+| `pohyb-brouk` | roháč, goliáš |
+| `pohyb-bublinky` | axolotl, chobotnice, mořský koník, krevetka |
+| `pohyb-splouch` | kareta, koi, ptakopysk |
+| `pohyb-syceni` | užovka, varan |
+| `hlas-tesarik` | tesařík alpský, skutečné vrzání druhu |
+| `hlas-jezura` | ježura, čenichání ježka v listí |
+
+- **Výběr uživatele z 96.3:** krmení B, koupání A, úklid A, hračka B, dečka A, lék A, lampička A, kýchnutí B, spánek A, křídla B, vyrostl B,
+  leštění B, natírání A, rozbalení A, padák A, otočení karty A, vzácná karta A, nákup a prodej A, pírka A. Obě možnosti se střídají (`-1` a `-2`)
+  u stavby hnízda, praskliny, vylíhnutí a vylíhnutí super vzácného tvora. Původní soubory jsou v `branding/zvuky/hnizdo/`.
+- **Čeká na výběr:** pití, hlazení, ťuknutí na vejce a otevření balíčku (po třech možnostech), pterodaktyl, triceratops, dráček, hipogryf,
+  krtník a amfisbaena (po dvou). Ve složce `zvuky/` zatím nejsou. Devatenáct nových pokusů v ElevenLabs stálo 69 kreditů.
+- Ostatních 17 bájných a pravěkých tvorů má dál hlas z ElevenLabs.
