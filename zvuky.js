@@ -1,4 +1,4 @@
-// Zvuky ze souborů (zvuky/<jméno>.mp3, oddíly 96 a 165): skutečné zvuky místo tónů skládaných v sound.js. Tahle část jen ví, které soubory
+// Zvuky ze souborů (zvuky/<jméno>.mp3, oddíl 96): skutečné zvuky místo tónů skládaných v sound.js. Tahle část jen ví, které soubory
 // jsou, stáhne je na pozadí (prepare), rozbalí a přehraje. Dokud soubor není, nebo se nenačte, sound.js zahraje náhradní tón (tone).
 (function (root, factory) {
     const api = factory();
@@ -7,26 +7,16 @@
 })(typeof self !== 'undefined' ? self : this, () => {
     'use strict';
     // takes = kolik podob soubor má (jedna: <jméno>.mp3, víc: <jméno>-1.mp3, <jméno>-2.mp3), tone = náhradní tón ze sound.js (null = ticho),
-    // gain = hlasitost, rank = důležitost (hraje jich nejvýš MAX naráz, slabší ustoupí), vary = při každém přehrání trochu jiná výška.
-    // Pořadí je i pořadí stahování: nejdřív karty, pak věci na stole a konec hry (oddíl 165)
-    const GAIN = 0.7;
-    const card = (rank, takes, tone = null) => ({ tone, gain: GAIN, rank, takes, vary: true });
-    const one = (rank, tone = null) => ({ tone, gain: GAIN, rank });
+    // gain = hlasitost, rank = důležitost (hraje jich nejvýš MAX naráz, slabší ustoupí), vary = při každém přehrání trochu jiná výška
     const FILES = {
-        // Karty na stole
-        'duel-lizni': card(2, 3), 'duel-dopad': card(3, 3, 'stamp'), 'duel-otoc': card(3, 2, 'snap'), 'duel-utok': card(3, 3), 'duel-zasah': card(4, 3, 'snap'), 'duel-porazeny': card(4, 2, 'nestHmpf'),
-        'duel-zvedni': card(2, 3, 'snap'), 'duel-zpet': card(2, 2), 'duel-prejeti': card(1, 3), 'duel-lest': card(3, 1, 'snap'), 'duel-vymena': one(3), 'duel-michani': one(2), 'duel-vyber': card(2, 2, 'snap'),
-        // Tahy, zásahy a efekty
-        'duel-muj-tah': one(3, 'nestMhm'), 'duel-souper-tah': one(3, 'nestHoot'), 'duel-zasah-velky': card(4, 1, 'snap'), 'duel-hrdina': card(4, 1, 'snap'), 'duel-stit': one(3, 'gold'), 'duel-odraz': card(4, 1, 'gold'),
-        'duel-lucerna': one(1), 'duel-lucerna-pryc': one(1), 'duel-leceni': one(2, 'nestPet'), 'duel-posila': one(2, 'gold'), 'duel-jed': one(2, 'gold'), 'duel-spanek': one(2, 'gold'), 'duel-pomucka': one(2), 'duel-vichrice': one(2),
-        'duel-lest-odhal': one(4, 'bossStage'), 'duel-legenda': one(3), 'duel-nejde': one(2, 'wrong'), 'duel-rada': one(3, 'nestHoot'),
-        // Vejce
-        'duel-prasklina': card(3, 3, 'snap'), 'duel-lihnuti': card(4, 2, 'gold'), 'duel-lihnuti-vzacne': one(4, 'puzzle'), 'duel-rozbite': one(4, 'stamp'),
-        // Konec hry, soupeř a odpovědi
-        'duel-vyhra': one(5, 'record'), 'duel-prohra': one(5, 'nestHoot'), 'duel-remiza': one(5, 'nestHoot'), 'duel-odmena': one(4, 'record'), 'duel-nalezeno': one(5, 'title'), 'duel-odveta': one(4, 'snap'),
-        'kviz-spravne': one(5, 'correct'), 'kviz-spatne': one(5, 'wrong'), 'kviz-odpocet': one(2, 'tick'), 'kviz-konec': one(3, 'tickLast'),
-        // Prostředí (nálada místa pod dopadem karty)
-        ...Object.fromEntries(['louka', 'jezirko', 'prales', 'zidka', 'dub', 'skala', 'kra', 'sopka'].map(id => [`duel-${id}`, one(1)]))
+        'duel-muj-tah': { tone: 'nestMhm', gain: 0.5, rank: 2 },
+        'duel-lizni': { tone: null, gain: 0.45, rank: 1, vary: true },
+        'duel-dopad': { tone: 'stamp', gain: 0.6, rank: 2, vary: true },
+        'duel-utok': { tone: null, gain: 0.4, rank: 1, vary: true },
+        'duel-zasah': { tone: 'snap', gain: 0.6, rank: 3, vary: true },
+        'duel-porazeny': { tone: 'nestHmpf', gain: 0.5, rank: 2, vary: true },
+        'duel-legenda': { tone: null, gain: 0.6, rank: 3 },
+        'duel-vyhra': { tone: 'record', gain: 0.6, rank: 4 }
     };
     // Zvuky Hnízda (nest-hlasy.js): hlasy tvorů, péče, vejce, karty a dárky
     const Hnizdo = typeof module === 'object' && module.exports ? require('./nest-hlasy.js') : self.MudrlantNestHlasy;

@@ -205,7 +205,7 @@
         const changed = () => {
             const s = state();
             if (s.stav !== last) {
-                if (s.stav === 'potvrdit' || (s.stav === 'ceka' && last === 'hleda')) { ui.sound.play('duel-nalezeno'); app.vibrate('record'); }
+                if (s.stav === 'potvrdit' || (s.stav === 'ceka' && last === 'hleda')) { ui.sound.play('title'); app.vibrate('record'); }
                 last = s.stav;
             }
             if (s.zprava && !open) { const text = NEWS[s.zprava]; search.seen(); ui.toast(text); return; }

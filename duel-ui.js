@@ -138,7 +138,7 @@
             hide: () => { if (G) modal(''); else closeFloat(); }, shown: () => Boolean(deps.appContent.querySelector('[data-duel-milnik]')),
             ready: () => (deps.getScreen() !== 'duel' || (G && G.st.phase !== 'over') || (lide && (lide.waiting() || lide.mixing())) ? -1
                 : (G ? modalOpen() : deps.appContent.querySelector('[data-duel-float]') || (deps.windowOpen && deps.windowOpen())) ? 0 : 1),
-            sound: () => deps.sound.play('duel-odmena'), toast: (text) => deps.showToast(Karta.glue(text))
+            sound: () => deps.sound.play('record'), toast: (text) => deps.showToast(Karta.glue(text))
         });
         const toNest = deps.odmeny && deps.odmeny.nest;
         const odmeny = Odmeny.create({
@@ -284,7 +284,7 @@
             if (G.guide && G.guide.allow && mine) { const ok = G.guide.allow(action, G.st); if (ok !== true) { if (ok) say(ok); return false; } }
             const before = G.st;
             const result = G.net ? G.net.act(action) : Duel.apply(before, action, { trace: true });
-            if (result.error) { if (mine) { say(result.error); deps.sound.play('duel-nejde'); } return false; }
+            if (result.error) { if (mine) { say(result.error); deps.sound.play('wrong'); } return false; }
             const spot = () => (mine && action.type === 'play' ? from || tahani.take(action.u) || pohyb.fx.boxOf(board.el('karta', action.u)) : null);
             let origin = result.wait ? null : spot();
             if (!G.net) G.st = G.guide && G.guide.turn ? G.guide.turn(result.state) : result.state;
@@ -404,20 +404,6 @@
                 <div class="du-swap">${hand.map(card => `<button type="button" class="du-swap-card${marked.has(card.u) ? ' du-swap-on' : ''}" data-duel-act="swap" data-u="${card.u}" aria-pressed="${marked.has(card.u)}" aria-label="${esc(Karta.labelOf(card))}">${Karta.tile(card)}<span class="du-swap-mark"><i data-lucide="shuffle"></i></span></button>`).join('')}</div>
                 <button type="button" class="dv-go" data-duel-act="swap-done" data-du="vymena-hotovo">${marked.size ? `Vyměnit ${Texty.karty(marked.size)}` : 'Nechat si všechny karty'}</button>
             </div>`);
-            if (!G.dealt) { G.dealt = true; deal(); }
-        };
-        // Začátek hry: balíček se zamíchá a první karty se rozdají jedna po druhé, každá se svým šustnutím
-        const DEAL = { from: 620, step: 130 };
-        const deal = () => {
-            const { fx } = pohyb;
-            const id = run;
-            fx.clock.next();
-            deps.sound.play('duel-michani');
-            board.layer().querySelectorAll('.du-swap-card').forEach((el, i) => {
-                const delay = DEAL.from + i * DEAL.step;
-                fx.run(el, [{ transform: 'translate(46px, -34px) rotate(5deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], { ms: 220, delay, fill: 'backwards' });
-                fx.wait(delay).then(() => { if (live(id)) deps.sound.play('duel-lizni'); });
-            });
         };
 
         // --- Hodiny: okruh a otázka ---
@@ -436,7 +422,7 @@
                 const paused = Boolean(G.q.pause);
                 const left = paused ? G.q.pause.left : G.q.until - clock();
                 const sec = quiz.tick(board.layer(), left, total, paused);
-                if (!paused && sec !== lastSecond && sec <= 5 && sec > 0 && lastSecond > 0) deps.sound.play(sec === 1 ? 'kviz-konec' : 'kviz-odpocet');
+                if (!paused && sec !== lastSecond && sec <= 5 && sec > 0 && lastSecond > 0) deps.sound.play(sec === 1 ? 'tickLast' : 'tick');
                 lastSecond = sec;
                 if (!paused && left <= 0) { stopClock(); onEnd(); }
             };
@@ -536,7 +522,7 @@
             }
             showAdvice();
             drawQuestion();
-            deps.sound.play('duel-rada');
+            deps.sound.play('nestHoot');
             if (G.guide && G.guide.after) G.guide.after([], G.st, { type: 'advice' });
         };
         const showAdvice = () => { G.q.adv = G.q.pause.advice; G.q.pause = null; persist(); };
@@ -572,7 +558,7 @@
             persist();
             if (!G.guide) odmeny.answer(G.q.data, correct);
             drawQuestion();
-            if (deps.sound.answer) deps.sound.answer(correct); else deps.sound.play(correct ? 'kviz-spravne' : 'kviz-spatne');
+            if (deps.sound.answer) deps.sound.answer(correct); else deps.sound.play(correct ? 'correct' : 'wrong');
             board.live(correct ? 'Správná odpověď' : 'Špatná odpověď');
             await Promise.race([wait(correct ? 1500 : 2600), new Promise(resolve => { G.skip = resolve; })]);
             if (!live(id) || G !== game) return;
@@ -627,7 +613,7 @@
             const id = run;
             const prize = G.guide ? null : G.net ? await G.net.prize() : settle(G.due);
             if (!live(id) || !G) return;
-            deps.sound.play({ win: 'duel-vyhra', loss: 'duel-prohra' }[result] || 'duel-remiza');
+            deps.sound.play(result === 'win' ? 'duel-vyhra' : 'nestHoot');
             const art = { win: 'vysledek-vyhra', loss: 'vysledek-prohra' }[result] || 'vysledek-remiza';
             // Vítěz se v okně výsledku raduje, poražený kouká smutně
             const mood = (side) => (!['win', 'loss'].includes(result) ? '' : (result === 'win') === (side === ME) ? 'stastne' : 'smutne');
@@ -744,8 +730,7 @@
             const card = byU(u);
             if (!card) return;
             if (G.net && !myMain()) { openCard(card); return; } // střed plochy je teď pro čekání
-            if (sel && sel.kind === 'hand' && sel.u === u) { deps.sound.play('duel-zpet'); select(null); return; }
-            deps.sound.play('duel-zvedni');
+            if (sel && sel.kind === 'hand' && sel.u === u) { select(null); return; }
             select({ kind: 'hand', u });
         };
         const tapCreature = (u) => {
@@ -798,9 +783,9 @@
             }
             act({ type: 'end' });
         };
-        const swap = (u) => { const list = new Set(G.swap || []); if (list.has(u)) list.delete(u); else list.add(u); G.swap = [...list]; deps.sound.play('duel-vyber'); showMulligan(); };
+        const swap = (u) => { const list = new Set(G.swap || []); if (list.has(u)) list.delete(u); else list.add(u); G.swap = [...list]; showMulligan(); };
 
-        const swapDone = () => { const cards = G.swap || []; G.swap = null; deps.sound.play(cards.length ? 'duel-vymena' : 'duel-zvedni'); layer(''); act({ type: 'mulligan', side: ME, cards }); };
+        const swapDone = () => { const cards = G.swap || []; G.swap = null; layer(''); act({ type: 'mulligan', side: ME, cards }); };
 
         const gameActs = {
             topic: (el) => pickTopic(Number(el.dataset.i)), answer: (el) => answer(Number(el.dataset.i)), advice: () => askAdvice(), 'question-retry': () => showQuestion(), 'question-other': () => otherTopic(),
@@ -865,7 +850,7 @@
         const onMenu = (event) => { if (event.target.closest('.du, .dv')) event.preventDefault(); };
         let bound = false;
         const bind = () => {
-            if (deps.sound.prepare) { deps.sound.prepare('duel'); deps.sound.prepare('kviz'); } // zvuky duelu a odpovědí ze souborů se stáhnou na pozadí
+            if (deps.sound.prepare) deps.sound.prepare('duel'); // zvuky duelu ze souborů se stáhnou na pozadí
             if (bound) return;
             bound = true;
             deps.appContent.addEventListener('click', (event) => { if (deps.getScreen() === 'duel' && event.target.closest('.du, .dv')) onClick(event); }, true);

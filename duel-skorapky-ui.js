@@ -70,7 +70,6 @@
         const { run, wait, add, drop, boxOf } = fx;
         const vars = (el, map) => { if (el) for (const [key, value] of Object.entries(map)) el.style.setProperty(key, value); };
         const tierOf = (id) => (K.EGGS[id] || { t: 'B' }).t;
-        const hatchSound = (tier) => (TIER_N[tier] >= 2 ? 'duel-lihnuti-vzacne' : 'duel-lihnuti');
 
         // Vejce na kartě node ([.dk]): obrázek, jeho místo ve vrstvě efektů a rám vejce v podílech obrázku
         const eggIn = (node, card) => {
@@ -151,7 +150,7 @@
             const halo = keep(add('', `du-vejce-zar du-vejce-zar-${tier}`, at, { '--size': `${(at.h * 2.5).toFixed(0)}px`, opacity: '0' }));
             if (puk) run(puk, [{ opacity: 0 }, { opacity: 1 }], { ms: 170, fill: 'forwards' });
             for (let i = 0; i < 3; i++) {
-                fx.sound('duel-prasklina');
+                fx.sound('snap');
                 fx.buzz('snap');
                 run(light, [{ opacity: i * 0.22 }, { opacity: 0.35 + i * 0.3 }], { ms: 220, fill: 'forwards' });
                 run(halo, [{ transform: `translate(-50%, -50%) scale(${0.7 + i * 0.12})`, opacity: i * 0.25 }, { transform: `translate(-50%, -50%) scale(${0.82 + i * 0.12})`, opacity: 0.35 + i * 0.28 }], { ms: 220, fill: 'forwards' });
@@ -179,11 +178,11 @@
                 fx.flash(at, 'efekt-jiskry', at.w * 3.4, 820);
                 fx.quake(tier === 'L' ? 7 : 4, 420);
             }
-            fx.sound(hatchSound(tier));
+            fx.sound({ S: 'puzzle', L: 'record' }[tier] || 'gold');
             fx.buzz('snap');
             await run(chick, [{ transform: 'translateY(18px) scale(.35)', opacity: 0 }, { transform: 'translateY(-10px) scale(1.09)', opacity: 1, offset: 0.55 }, { transform: 'translateY(2px) scale(.98)', opacity: 1, offset: 0.78 }, { transform: 'translateY(0) scale(1)', opacity: 1 }], { ms: CASY.VYLIHNUTI, fill: 'forwards' });
         };
-        return { wobble, smash, crackUp, burst, hatchSound: (id) => hatchSound(tierOf(id)) };
+        return { wobble, smash, crackUp, burst };
     };
 
     return { PROFILE, ART, widthAt, crackOf, shapesOf, coverBox, clipOf, crackSvg, create };

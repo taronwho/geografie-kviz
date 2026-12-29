@@ -77,8 +77,7 @@
     const create = (ctx) => {
         const clock = createClock(() => ctx.speed());
         const wait = clock.wait;
-        // side = 1: karta soupeře, zní tišeji z druhé strany stolu (zvuky.js FAR)
-        const sound = (name, side = 0) => { try { if (ctx.sound && ctx.sound.play) ctx.sound.play(name, side === 1 ? { far: true } : undefined); } catch (error) { /* zvuk není nutný */ } };
+        const sound = (name) => { try { if (ctx.sound && ctx.sound.play) ctx.sound.play(name); } catch (error) { /* zvuk není nutný */ } };
         const buzz = (name) => { try { if (ctx.sound && ctx.sound.vibrate) ctx.sound.vibrate(name); } catch (error) { /* bez vibrací */ } };
         const run = (el, frames, { ms = 300, delay = 0, easing = 'cubic-bezier(.2,.8,.3,1)', fill = 'none', soft = false } = {}) => {
             if (!el || !el.animate) return Promise.resolve();
@@ -118,12 +117,10 @@
 
         // --- Let karty: prvek leží v cíli a přiletí obloukem z místa from, cestou se nakloní a nese pod sebou stín ---
         // flip: let začíná rubem a uprostřed se karta otočí lícem nahoru (nebo naopak, když back = 'end')
-        // touch: zavolá se těsně před dosednutím, lead = o kolik ms dřív (zvuk má nejdřív šustnutí a teprve pak ťuknutí o stůl)
-        const flight = async (el, from, { ms = 380, bow = 0.16, turn = 0, spring = true, flip = null, fade = false, shadow = true, touch = null, lead = 35 } = {}) => {
+        const flight = async (el, from, { ms = 380, bow = 0.16, turn = 0, spring = true, flip = null, fade = false, shadow = true } = {}) => {
             const to = boxOf(el);
             if (!to || !from) return;
-            if (ctx.reduced()) { if (touch) touch(); await run(el, [{ opacity: 0 }, { opacity: 1 }], { ms: 160 }); return; }
-            if (touch) wait(Math.max(0, ms * (spring ? 0.86 : 0.97) - lead / ctx.speed())).then(touch);
+            if (ctx.reduced()) { await run(el, [{ opacity: 0 }, { opacity: 1 }], { ms: 160 }); return; }
             const path = curve(from, to, bow);
             const size = from.w / to.w;
             const tilt = Math.max(-16, Math.min(16, (to.x - from.x) / 9)) || 6;

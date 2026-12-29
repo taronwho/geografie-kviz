@@ -175,7 +175,7 @@
             const seen = q && q.data && shown.key === `${turn}|question|${q.data.id}` && now() - shown.at > 1500;
             show(resultHtml({ q, name, avatar: env.avatar }), 'hotovo', `${turn}|hotovo`);
             const r = resultOf(q, name);
-            env.sound(r.ok ? 'kviz-spravne' : 'kviz-spatne', { far: true });
+            env.sound(r.ok ? 'correct' : 'nestHmpf');
             ctx.live(resultText(r));
             await Promise.race([wait(seen || !q || !q.data ? SHOW : SHOW_NEW), new Promise(done => ctx.skip(done))]);
             if (closed) return;
@@ -243,7 +243,7 @@
             // Poslední vteřiny na karty jsou slyšet, po konci času už se nehraje a čeká se na server
             if (!main || !mine || !c.moje) { lastSec = -1; return; }
             const s = secs(left);
-            if (s !== lastSec && s <= 5 && s > 0 && lastSec > 0) env.sound(s === 1 ? 'kviz-konec' : 'kviz-odpocet');
+            if (s !== lastSec && s <= 5 && s > 0 && lastSec > 0) env.sound(s === 1 ? 'tickLast' : 'tick');
             lastSec = s;
             if (left <= 0 && !locked && !ctx.busy()) { locked = true; ctx.lock(true); ctx.say('Čas na tah vypršel.', 4000); }
         };

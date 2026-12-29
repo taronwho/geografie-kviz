@@ -453,7 +453,7 @@
                 if (sestava.isOpen()) { sestava.actions['swap-weak'](el); return; }
                 const p = load();
                 const advice = adviceOf(p.own);
-                if (advice) { ctx.sound('duel-vyber'); go(withPick(p, ctx.getPrep(), p.own.map(c => c.id).filter(id => !advice.drop.includes(id)))); }
+                if (advice) { ctx.sound('snap'); go(withPick(p, ctx.getPrep(), p.own.map(c => c.id).filter(id => !advice.drop.includes(id)))); }
             },
             card: (el) => {
                 const card = JSON.parse(el.dataset.card);
@@ -465,7 +465,7 @@
             // Namíchat: nový balíček hned na obrazovce
             namichat: () => {
                 ctx.setPrep(remix(ctx.nestState(), ctx.today(), ctx.getPrep(), ctx.newSeed));
-                ctx.sound('duel-vymena');
+                ctx.sound('snap');
                 render('namichat');
             },
             vratit: () => {
@@ -475,7 +475,7 @@
                 // Když se mezitím změnilo Hnízdo, platí doplněná sestava, ať se návrat nezasekne na jednom místě
                 const p = readyPlan();
                 trail = { key: trail.key, now: stateOf(p, ctx.getPrep()), list: trail.list.slice(0, -1) };
-                ctx.sound('duel-vyber');
+                ctx.sound('snap');
                 render('vratit');
             },
             swap: (el) => ctx.openBox(swapHtml(load(), el.dataset.id), 'Výměna karty'),
@@ -483,7 +483,7 @@
             pujcit: (el) => {
                 ctx.closeBox();
                 ctx.setPrep(lend(load(), ctx.getPrep(), el.dataset.id));
-                ctx.sound('duel-vyber');
+                ctx.sound('snap');
                 render();
             },
             'swap-kind': (el) => {
@@ -495,7 +495,7 @@
                 const old = el.closest('[data-dv-swap]').dataset.dvSwap;
                 ctx.closeBox();
                 ctx.setPrep(exchange(load(), ctx.getPrep(), old, el.dataset.id));
-                ctx.sound('duel-vyber');
+                ctx.sound('snap');
                 render();
             },
             start: () => {
