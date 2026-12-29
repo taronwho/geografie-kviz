@@ -1865,7 +1865,6 @@
     try { if (Look && Look.setDevUnlockAll && devOn() && devActive() && localStorage.getItem(DEV_ALL) === '1') Look.setDevUnlockAll(true); } catch (e) { /* bez úložiště nic */ }
     const Tutorial = window.MudrlantTutorial;
     const Owl = window.MudrlantOwl;
-    const Oblek = window.MudrlantWardrobe || null; // šatník Mudrlanta (look-satnik.js)
     // Logo sovy s vybranými doplňky (bez modulu jen obrázek)
     const owlLogo = (wrapClass, imgClass) => Owl ? Owl.logoHtml(wrapClass, imgClass) : `<img src="icons/logo.webp" alt="" class="${wrapClass} ${imgClass}">`;
     let framesCtl = null; // okno Rámeček profilu a rámečky za cíle (look-ramecky-okno-ui.js), založí se u Alba sbírky
@@ -1902,7 +1901,7 @@
     // Části vzhledu jedné záložky Nastavení (look-*.js, vlastnost tab): ve Hře barevné téma, v Profilu rámeček a titul u jména,
     // u Mudrlanta doplňky a barva obleku. card: false = bez bílé karty (řádek mezi ostatními volbami), bleed = o 4 px širší
     // (osm kuliček barevných témat v řadě se tak i na 360 px vejde po 40 px). Nadpis si část kreslí sama (noTitle), nebo ho dostane tady.
-    const lookSections = (tab, ctx = lookContext()) => !Look ? '' : Look.getSections().filter(section => !section.panel && (section.tab || 'owl') === tab).map(section => `
+    const lookSections = (tab, ctx = lookContext()) => !Look ? '' : Look.getSections().filter(section => (section.tab || 'owl') === tab).map(section => `
             <section data-look="${section.id}" class="min-w-0 ${section.bleed ? '-mx-1 ' : ''}${section.card === false ? '' : `rounded-2xl bg-white ${section.tight ? 'px-1.5 py-2 short:py-1.5' : 'px-2.5 py-2'} shadow-sm dark:bg-slate-800`}">
                 ${section.noTitle ? '' : `<h3 class="${ME_HEADING} mb-1${section.tight ? ' px-1' : ''}">${escapeHtml(section.title)}</h3>`}
                 ${section.render(ctx)}
@@ -9782,7 +9781,6 @@
             // Sova titulu jako profilovka z účtu (nové zařízení): převezme se, když tu žádná zvolená není
             const accountPose = Owl && myProfile.owl ? (Owl.parseOwl(myProfile.owl) || {}).pose : null;
             if (accountPose && !ctx.prefs.pose) Look.setPref('pose', accountPose, ctx);
-            if (Oblek) Oblek.adopt(myProfile.owl, ctx);
         } finally { adoptingLook = false; }
         const now = Look.prefs(ctx);
         const pushFrame = now.frame !== 'zadny' && now.frame !== (myProfile.frame || 'zadny');
@@ -9816,7 +9814,7 @@
         showCelebration('vitez', 'Celý look', `${look.title} – celá sada tématu ${look.topicTitle}`, 'badge', art);
     };
     if (Look) Look.onChange((prefs, key) => {
-        if (key === 'acc' && !adoptingLook) celebrateLook(prefs);
+        if (key === 'acc') celebrateLook(prefs);
         if (key === 'robeColor') touchTip('robeColor');
         if ((key === 'acc' || key === 'robe' || key === 'robeColor') && myProfile && myProfile.owl) {
             updateProfileButton();
@@ -18245,7 +18243,9 @@
             loadTopics: async () => {
                 const ids = ['zemepis', 'vlajky', 'architektura', 'historie', 'literatura', 'hudba', 'umeni', 'film', 'sport', 'fyzika', 'chemie', 'biologie', 'mytologie'];
                 const loaded = await Promise.all(ids.map(id => (TOPIC_BY_ID[id] ? loadTopic(id).catch(() => null) : null)));
-                return Object.fromEntries(ids.map((id, i) => [id, loaded[i] ? loaded[i].items : []]));
+                // Údaje pro druhy otázek navíc (conquest-otazky.js); bez nich jen ubude druhů
+                const extra = await fetchJson('data/dobyvani-otazky.json').catch(() => null);
+                return { ...Object.fromEntries(ids.map((id, i) => [id, loaded[i] ? loaded[i].items : []])), dobyvani: extra };
             },
             award: ({ xp = 0, badge = false }) => {
                 const before = loadProgress();

@@ -398,8 +398,6 @@ test('odměny: truhla, ochrana série, diplomy, sdílení obrázku', { skip: !ch
             await tab.waitForFunction(() => document.documentElement.getAttribute('data-theme') === 'zlata');
             // Mudrlant: talár (zlatý od úrovně 65) a doplňky
             await check('owl', '[data-robe-pick], [data-owl-pick], [data-owl-slot]');
-            await tab.click('[data-owl-slot="oblek"]');
-            await check('owl', '[data-robe-pick], [data-owl-slot]');
             await tab.click('[data-robe-pick="zlata"]', { force: true });
             await tab.waitForFunction(() => /Zlatý talár: Úroveň 65/.test(document.querySelector('[data-look="robes"]').textContent));
             assert.deepEqual(problems, []);

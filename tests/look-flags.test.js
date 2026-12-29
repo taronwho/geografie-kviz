@@ -62,7 +62,7 @@ test('vlajka státu: vykreslení – plátno, vlajka oříznutá maskou, stínov
     const tags = tagsOf(Owl.layersHtml({ hand: { id: 'vlajka', color: 'zelena', flag: 'q127155' } }));
     assert.equal(tags.length, 5, 'plátno, kontejner s maskou, vlajka, stínování, tyčka');
     assert.match(tags[0], /src="icons\/doplnky\/vlajka\.webp"/, 's vlajkou je plátno vždy původní (barva se neuplatní)');
-    assert.doesNotMatch(tags[0], /data-acc-hue/);
+    assert.doesNotMatch(tags[0], /hue-rotate/);
     assert.match(tags[1], /^<span data-owl-layer class="[^"]*\bowl-flag\b/);
     assert.doesNotMatch(Owl.layersHtml({ hand: { id: 'vlajka', color: 'zelena', flag: 'q127155' } }), /<div/, 'žádný <div>: sova bývá v odstavci a div by ho rozbil');
     assert.ok(tags[1].includes('aspect-[402/443]') && tags[1].includes('opacity-0'), 'poměr stran rámu, skrytá do načtení vlajky');

@@ -83,6 +83,6 @@ test('sova jako profilovka: vlastní barva z palety (h<odstín>) se zapíše, p�
     assert.equal(parsed.acc.head.color, 'h210');
     assert.equal(parsed.acc.face.color, 'zelena');
     assert.equal(Owl.parseOwl('head=koruna.h213').acc.head.color, 'original', 'neplatný odstín se zahodí');
-    assert.match(Owl.owlAvatarHtml(text, 'h-full w-auto'), /data-acc-hue="210" src="icons\/doplnky\/koruna-modra\.webp"/);
+    assert.match(Owl.owlAvatarHtml(text, 'h-full w-auto'), /hue-rotate-\[170deg\]/);
     assert.equal(Look.customHue('h210'), 210);
 });

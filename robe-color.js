@@ -106,9 +106,6 @@
 
     // --- Prohlížeč ---
     const cache = new Map();
-    const done = new Map();
-    // Už přebarvený obrázek (blob:), nebo null
-    const ready = (src, colorText) => done.get(`${src}|${clean(colorText) || DEFAULT}`) || null;
     const loadImage = (src) => new Promise((resolve, reject) => {
         const image = new root.Image();
         image.decoding = 'async';
@@ -135,9 +132,7 @@
                 recolorPixels(pixels.data, canvas.width, canvas.height, color, areaFor(src));
                 context.putImageData(pixels, 0, 0);
                 const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
-                if (!blob) return src;
-                done.set(key, root.URL.createObjectURL(blob));
-                return done.get(key);
+                return blob ? root.URL.createObjectURL(blob) : src;
             } catch (error) { return src; }
         })();
         cache.set(key, work);
@@ -146,8 +141,8 @@
     // Sdílecí obrázek (share-card.js): sova ve vínové barvě se přebarví, když hráč nosí vlastní barvu (current = barva, nebo null)
     let current = null;
     const setCurrent = (colorText) => { current = clean(colorText); };
-    const OWL_FILE = /^icons\/(?:logo(?:-vek\d)?(?:-bez-monoklu)?|topics\/sova-[a-z0-9-]+?)\.webp$/;
+    const OWL_FILE = /^icons\/(?:logo(?:-bez-monoklu)?|topics\/sova-[a-z0-9-]+?)\.webp$/;
     const forShare = (src) => (current && OWL_FILE.test(String(src || '')) ? tint(src, current) : Promise.resolve(src));
 
-    return { DEFAULT, parse, format, clean, specOf, swatch, AREAS, areaFor, recolorPixels, tint, ready, setCurrent, current: () => current, forShare };
+    return { DEFAULT, parse, format, clean, specOf, swatch, AREAS, areaFor, recolorPixels, tint, setCurrent, current: () => current, forShare };
 });

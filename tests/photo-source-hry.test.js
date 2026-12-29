@@ -30,7 +30,7 @@ const PLACES = [
     ['malá vlajka u názvu v závěru Skládačky', 'puzzle.js', /const miniFlag = /, 'puzzle.js', /holder\.dataset\.pzFlag = 'shown'; mountSource\(g, url, false\);/],
     ['fotka v závěru Skládačky', 'puzzle.js', /if \(VARIANTS\[g\.variant\]\.photo\)/, 'puzzle.js', /holder\.remove\(\); mountSource\(g, flagSourceUrl\(g, 960\), false\);/],
     ['vlajky v Cestovním pasu', 'passport.js', /Core\.commonsPhotoUrl\(cell\.flag\.file, cell\.flag\.hash, 120\)/, 'passport-ui.js', /PhotoSource\.attach\(slot, Passport\.pageSources\(\{ cells \}\)/],
-    ['vlaječka sovy (výběr v Nastavení)', 'look-owl.js', /const flagSrc = /, 'look-satnik.js', /\$\{Owl\.flagSourceHtml\(flag\)\}/],
+    ['vlaječka sovy (výběr v Nastavení)', 'look-owl.js', /const flagSrc = /, 'look-owl.js', /\$\{flagSourceHtml\(flagChosen\)\}/],
     ['fotka připíchnutá na spisu v Hádej, co jsem', 'hadej-co-ui.js', /U\.photoHtml\(round\.item/, 'hadej-co-ui.js', /U\.wirePhotos\(wrap\);/],
     ['fotka připíchnutá na spisu: „i“ po načtení (hadej-ui.js)', 'hadej-ui.js', /<img data-hadej-photo/, 'hadej-ui.js', /if \(info\) mountSource\(box, img\)/],
     ['pohlednice v Hádej, kde jsem (fotka, vlajka, znak)', 'hadej-kde-ui.js', /data-hadej-badge-img/, 'hadej-kde-ui.js', /wireSources\(wrap\);/],

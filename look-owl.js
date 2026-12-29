@@ -1,13 +1,12 @@
 // Doplňky sovy: průhledné vrstvy icons/doplnky/<doplněk>[-<barva>].webp (scripts/owl-accessories.py) se kladou přes logo sovy.
 // Vrstva má rám loga rozšířený o okraje (koruna, sluchátka a lupa přesahují obrys), proto je větší než logo a posunutá do záporu.
-// Hráč si v Nastavení → Mudrlant (look-satnik.js) vybere doplněk v každém místě (hlava, obličej, krk, ruka) a jeho barvu.
-// Hotové barvy vrstev i ikonek dělá scripts/oblekani-barvy.py, vlastní odstín doplnky-barva.js. Používá MudrlantLook (look.js).
+// Hráč si v Nastavení → Mudrlant vybere doplněk v každém místě (hlava, obličej, krk, ruka) a jeho barvu. Používá MudrlantLook (look.js).
 (function (root, factory) {
     const isNode = typeof module === 'object' && module.exports;
-    const api = factory(root.MudrlantLook || (isNode ? require('./look.js') : null), root.MudrlantCore || (isNode ? require('./quiz-core.js') : null), root.MudrlantFlags || (isNode ? require('./look-flags.js') : null), root.MudrlantAccColor || (isNode ? require('./doplnky-barva.js') : null));
+    const api = factory(root.MudrlantLook || (isNode ? require('./look.js') : null), root.MudrlantCore || (isNode ? require('./quiz-core.js') : null), root.MudrlantFlags || (isNode ? require('./look-flags.js') : null));
     if (isNode) module.exports = api;
     else root.MudrlantOwl = api;
-})(typeof self !== 'undefined' ? self : this, (Look, Core, Flags, AccColor) => {
+})(typeof self !== 'undefined' ? self : this, (Look, Core, Flags) => {
     'use strict';
     // Okraje vrstvy v podílu rozměrů loga (musí odpovídat PAD ve scripts/owl-accessories.py)
     const PAD = { l: 0.34, r: 0.22, t: 0.26, b: 0.12 };
@@ -23,7 +22,17 @@
     const FLAG_THUMB_WIDTH = 120;
     // Pořadí kreslení: krk dole, pak obličej, hlava a ruka nahoře
     const ORDER = ['neck', 'face', 'head', 'hand'];
+    // Vlastní barva z palety: původní obrázek doplňku se přebarví otočením odstínu (CSS filtr). Třídy jsou vypsané celé, ať je Tailwind najde.
+    const HUE_CLASSES = { 5: 'hue-rotate-[5deg]', 10: 'hue-rotate-[10deg]', 15: 'hue-rotate-[15deg]', 20: 'hue-rotate-[20deg]', 25: 'hue-rotate-[25deg]', 30: 'hue-rotate-[30deg]', 35: 'hue-rotate-[35deg]', 40: 'hue-rotate-[40deg]', 45: 'hue-rotate-[45deg]', 50: 'hue-rotate-[50deg]', 55: 'hue-rotate-[55deg]', 60: 'hue-rotate-[60deg]', 65: 'hue-rotate-[65deg]', 70: 'hue-rotate-[70deg]', 75: 'hue-rotate-[75deg]', 80: 'hue-rotate-[80deg]', 85: 'hue-rotate-[85deg]', 90: 'hue-rotate-[90deg]', 95: 'hue-rotate-[95deg]', 100: 'hue-rotate-[100deg]', 105: 'hue-rotate-[105deg]', 110: 'hue-rotate-[110deg]', 115: 'hue-rotate-[115deg]', 120: 'hue-rotate-[120deg]', 125: 'hue-rotate-[125deg]', 130: 'hue-rotate-[130deg]', 135: 'hue-rotate-[135deg]', 140: 'hue-rotate-[140deg]', 145: 'hue-rotate-[145deg]', 150: 'hue-rotate-[150deg]', 155: 'hue-rotate-[155deg]', 160: 'hue-rotate-[160deg]', 165: 'hue-rotate-[165deg]', 170: 'hue-rotate-[170deg]', 175: 'hue-rotate-[175deg]', 180: 'hue-rotate-[180deg]', 185: 'hue-rotate-[185deg]', 190: 'hue-rotate-[190deg]', 195: 'hue-rotate-[195deg]', 200: 'hue-rotate-[200deg]', 205: 'hue-rotate-[205deg]', 210: 'hue-rotate-[210deg]', 215: 'hue-rotate-[215deg]', 220: 'hue-rotate-[220deg]', 225: 'hue-rotate-[225deg]', 230: 'hue-rotate-[230deg]', 235: 'hue-rotate-[235deg]', 240: 'hue-rotate-[240deg]', 245: 'hue-rotate-[245deg]', 250: 'hue-rotate-[250deg]', 255: 'hue-rotate-[255deg]', 260: 'hue-rotate-[260deg]', 265: 'hue-rotate-[265deg]', 270: 'hue-rotate-[270deg]', 275: 'hue-rotate-[275deg]', 280: 'hue-rotate-[280deg]', 285: 'hue-rotate-[285deg]', 290: 'hue-rotate-[290deg]', 295: 'hue-rotate-[295deg]', 300: 'hue-rotate-[300deg]', 305: 'hue-rotate-[305deg]', 310: 'hue-rotate-[310deg]', 315: 'hue-rotate-[315deg]', 320: 'hue-rotate-[320deg]', 325: 'hue-rotate-[325deg]', 330: 'hue-rotate-[330deg]', 335: 'hue-rotate-[335deg]', 340: 'hue-rotate-[340deg]', 345: 'hue-rotate-[345deg]', 350: 'hue-rotate-[350deg]', 355: 'hue-rotate-[355deg]' };
+    // Pruh s duhou pod posuvníkem odstínu (třída musí být celá, ať ji Tailwind najde)
+    const HUE_BAR = 'appearance-none rounded-full bg-[linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)]';
+    const COLOR_DOT = {
+        original: 'bg-gradient-to-br from-amber-300 via-rose-400 to-sky-500', cervena: 'bg-red-600', oranzova: 'bg-orange-500', zluta: 'bg-yellow-400',
+        zelena: 'bg-green-600', modra: 'bg-blue-600', fialova: 'bg-purple-600', ruzova: 'bg-pink-400', cerna: 'bg-neutral-900 ring-1 ring-white/40',
+        vlastni: 'bg-[conic-gradient(#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)]'
+    };
     const escapeHtml = (text) => Core && Core.escapeHtml ? Core.escapeHtml(text) : String(text).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+    const badgeTitle = (id) => (Core && Core.BADGE_BY_ID && Core.BADGE_BY_ID[id] ? Core.BADGE_BY_ID[id].title : id);
 
     // Adresa obrázku vrstvy; neznámé id a barva se nevykreslí (cizí hodnota nic nerozbije). Doplněk s pevnými barvami (noColors) má jen původní.
     const layerSrc = (id, color) => {
@@ -32,20 +41,14 @@
         const known = !item.noColors && Look.ACC_COLORS.some(entry => entry.id === color && entry.id !== 'vlastni') ? color : 'original';
         return `icons/doplnky/${item.id}${known === 'original' ? '' : `-${known}`}.webp`;
     };
-    // Vlastní odstín z palety (h<stupně>), nebo null; doplněk s pevnými barvami ho nemá
-    const hueOf = (id, color) => {
+    // Třída přebarvení pro vlastní odstín (o kolik se má otočit odstín původního obrázku doplňku)
+    const hueClass = (id, color) => {
         const item = Look ? Look.find('accessories', id) : null;
-        return item && !item.noColors ? Look.customHue(color) : null;
+        const hue = Look ? Look.customHue(color) : null;
+        if (!item || item.noColors || hue === null) return '';
+        const turn = (((hue - (item.hue || 0)) % 360) + 360) % 360;
+        return HUE_CLASSES[Math.round(turn / 5) * 5 % 360] || '';
     };
-    // Atributy obrázku doplňku v jeho barvě: vrstva na sově (kind '') i ikonka (kind '-ikona') jdou stejnou cestou, takže mají vždy
-    // stejnou barvu. Vlastní odstín dopočítá doplnky-barva.js z hotových barev.
-    const imageAttrs = (id, color, kind = '') => {
-        const hue = hueOf(id, color);
-        if (hue !== null && AccColor) return AccColor.imgAttrs(`icons/doplnky/${id}${kind}.webp`, hue);
-        const src = layerSrc(id, color);
-        return src ? `src="${kind ? src.replace(`/${id}`, `/${id}${kind}`) : src}"` : '';
-    };
-    const iconHtml = (id, color, cls) => `<img ${imageAttrs(id, color, '-ikona')} alt="" class="${cls}">`;
     // Adresa miniatury vlajky státu (stejným způsobem jako fotky v kvízu); neznámá vlajka = null
     const flagSrc = (flag) => {
         const found = Flags && Look && Look.flagOk(flag) ? Flags.find(flag) : null;
@@ -67,7 +70,7 @@
         const src = entry ? layerSrc(entry.id, flag ? 'original' : entry.color) : null;
         if (!src) return '';
         // Pevná část doplňku (třeba tyčka vlajky) se nepřebarvuje: samostatná vrstva nad barevnou
-        return `<img ${attrs} ${flag ? `src="${src}"` : imageAttrs(entry.id, entry.color)} alt="" class="${LAYER_CLASS}">`
+        return `<img ${attrs} src="${src}" alt="" class="${LAYER_CLASS} ${flag ? '' : hueClass(entry.id, entry.color)}">`
             + (flag ? `<span ${attrs} class="${FLAG_BOX_CLASS}"><img ${attrs} data-owl-flag-img src="${escapeHtml(flag)}" alt="" class="${FLAG_IMG_CLASS}"><img ${attrs} src="icons/doplnky/${item.id}-stin.webp" alt="" class="${FLAG_SHADE_CLASS}"></span>` : '')
             + (item.fixed ? `<img ${attrs} src="icons/doplnky/${item.id}-zaklad.webp" alt="" class="${LAYER_CLASS}">` : '');
     }).join('');
@@ -243,11 +246,172 @@
         });
     };
 
+    // Otevřené místo (čip kolem sovy): jeho doplňky jsou v mřížce pod sovou a barva patří doplňku v něm. null = první místo
+    // s doplňkem (nebo hlava)
+    let activeSlot = null;
+    let note = '';
     const slotOf = (id) => (Look.find('accessories', id) || {}).slot;
-    // Odstín, od kterého začne vlastní barva: dosavadní hotová barva, jinak přirozený odstín doplňku
-    const startHue = (entry) => {
-        const hue = AccColor && AccColor.HUES[entry.color] !== undefined ? AccColor.HUES[entry.color] : (Look.find('accessories', entry.id) || {}).hue || 0;
-        return Math.round(hue / 5) * 5 % 360;
+    const openSlotOf = (acc) => (activeSlot && Look.SLOTS.some(slot => slot.id === activeSlot) ? activeSlot : (Look.SLOTS.map(slot => slot.id).find(id => acc[id]) || Look.SLOTS[0].id));
+
+    // Dlaždice doplňku: tlačítko vyplní celou buňku mřížky (aspoň 40 × 40 px dotykové plochy), vidět je jen vnitřní dlaždice
+    // s průhledným okrajem – mezery mezi dlaždicemi jsou tak součástí dotykové plochy, ne mrtvé místo
+    const TILE_HIT = 'flex h-10 w-full items-center justify-center p-0.5';
+    const TILE = 'flex h-9 w-full items-center justify-center rounded-xl border-2';
+    const TILE_ON = 'border-brand-500 bg-brand-50 dark:bg-brand-950';
+    const TILE_OFF = 'border-transparent bg-slate-50 dark:bg-slate-700/50';
+    const tile = (item, ctx, selected) => {
+        const open = Look.isUnlocked(item, ctx);
+        const label = open ? item.title : `${item.title}: ${Look.unlockText(item, item.badge ? badgeTitle(item.badge) : null)}`;
+        return `<button type="button" data-owl-pick="${item.slot}:${item.id}" aria-pressed="${selected}" ${open ? '' : 'aria-disabled="true"'} title="${escapeHtml(label)}" aria-label="${escapeHtml(label)}" class="${TILE_HIT} ${open ? '' : 'cursor-not-allowed'}">
+            <span class="${TILE} ${selected ? TILE_ON : TILE_OFF}"><img src="icons/doplnky/${item.id}-ikona.webp" alt="" class="h-7 w-7 object-contain ${open ? '' : 'opacity-40 grayscale'}"></span></button>`;
+    };
+    const noneTile = (slot, selected) => `<button type="button" data-owl-pick="${slot}:none" aria-pressed="${selected}" title="Bez doplňku" aria-label="Bez doplňku" class="${TILE_HIT}">
+        <span class="${TILE} text-lg font-black text-slate-500 dark:text-slate-400 ${selected ? TILE_ON : TILE_OFF}">–</span></button>`;
+    // Obličej začíná dvěma volbami bez doplňku: Monokl (výchozí sova, nic uloženo) a Bez monoklu; ikona monoklu je
+    // icons/doplnky/monokl-ikona.webp (scripts/owl-accessories.py --logo), u „Bez monoklu“ přeškrtnutá
+    const MONOCLE_ICON = '<img src="icons/doplnky/monokl-ikona.webp" alt="" class="h-7 w-7 object-contain">';
+    const NO_MONOCLE_ICON = '<span class="relative flex h-7 w-7 items-center justify-center"><img src="icons/doplnky/monokl-ikona.webp" alt="" class="h-7 w-7 object-contain opacity-40 grayscale"><span class="absolute h-0.5 w-8 rotate-45 rounded-full bg-slate-500 dark:bg-slate-300"></span></span>';
+    const monocleTiles = (chosen) => [['none', 'Monokl', MONOCLE_ICON], [Look.NO_MONOCLE, 'Bez monoklu', NO_MONOCLE_ICON]].map(([id, title, icon]) =>
+        `<button type="button" data-owl-pick="face:${id}" aria-pressed="${chosen === id}" title="${title}" aria-label="${title}" class="${TILE_HIT}">
+        <span class="${TILE} ${chosen === id ? TILE_ON : TILE_OFF}">${icon}</span></button>`).join('');
+    // Čip místa vedle sovy (jako výbava ve hře): název místa a ikona nasazeného doplňku (nebo pomlčka); vpravo od sovy zrcadlově
+    const slotChip = (slot, acc, open, right) => {
+        const item = acc[slot.id] ? Look.find('accessories', acc[slot.id].id) : null;
+        // Obličej bez doplňku: monokl (výchozí), nebo „Bez monoklu“
+        const bare = slot.id === 'face' && !item ? (Look.monocleShown(acc) ? 'Monokl' : 'Bez monoklu') : null;
+        const icon = item ? `<img src="icons/doplnky/${item.id}-ikona.webp" alt="" class="h-6 w-6 object-contain">`
+            : bare === 'Monokl' ? '<img src="icons/doplnky/monokl-ikona.webp" alt="" class="h-6 w-6 object-contain">'
+                : '<span class="text-base font-black leading-none text-slate-600 dark:text-slate-300">–</span>';
+        const name = item ? item.title : bare || 'Bez doplňku';
+        return `<button type="button" data-owl-slot="${slot.id}" aria-pressed="${open}" aria-label="${escapeHtml(`${slot.title}: ${item ? item.title : bare ? bare.toLocaleLowerCase('cs') : 'bez doplňku'}`)}" title="${escapeHtml(name)}"
+            class="flex h-11 w-full min-w-0 items-center gap-1.5 rounded-xl border-2 px-1 active:scale-95 short:h-10 ${right ? 'flex-row-reverse text-right' : 'text-left'} ${open ? 'border-brand-500 bg-brand-50 text-brand-800 dark:bg-brand-950 dark:text-brand-100' : 'border-transparent bg-slate-50 text-slate-700 dark:bg-slate-700/50 dark:text-slate-200'}">
+            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white shadow-sm dark:bg-slate-800">${icon}</span><span class="min-w-0 flex-1 wrap-anywhere text-[12px] font-black leading-tight">${slot.title}</span></button>`;
+    };
+
+    // Mudrlant stárne: pod sovou její podoba (nebo kdy zestárne), celé v popisku
+    const ageCaption = () => {
+        if (!Look || !Look.ageInfo) return '';
+        const info = Look.ageInfo();
+        const short = info.stage > 1 ? info.title : info.next ? `Zestárne za ${info.next.left}\u00a0dní` : info.title;
+        const full = `${info.title}${info.next ? `. Mudrlant stárne s tebou: za ${info.next.left} dní hraní z něj bude ${info.next.title}.` : '. Víc už nezestárne.'}`;
+        return `<span data-owl-age="${info.stage}" title="${escapeHtml(full)}" class="mt-0.5 block max-w-full wrap-anywhere text-center text-[10px] font-bold leading-tight tracking-tight text-slate-500 max-[380px]:text-[9.5px] dark:text-slate-400"><span class="sr-only">${escapeHtml(full)}</span><span aria-hidden="true">${escapeHtml(short)}</span></span>`;
+    };
+    const render = (ctx) => {
+        const acc = ctx.prefs.acc || {};
+        const open = openSlotOf(acc);
+        const [left1, left2, right1, right2] = Look.SLOTS;
+        // Sova uprostřed, místa (hlava, obličej | krk, ruka) kolem ní; vybrané místo ukáže pod sovou své doplňky
+        const owl = `<div data-owl-slots class="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1.5">
+            <div class="flex min-w-0 flex-col gap-1.5 short:gap-1">${slotChip(left1, acc, open === left1.id, false)}${slotChip(left2, acc, open === left2.id, false)}</div>
+            <div class="flex w-[6.25rem] flex-col items-center pt-4 short:w-[6rem] short:pt-2">${logoHtml('', 'h-20 w-auto drop-shadow-lg short:h-14', acc)}${ageCaption()}</div>
+            <div class="flex min-w-0 flex-col gap-1.5 short:gap-1">${slotChip(right1, acc, open === right1.id, true)}${slotChip(right2, acc, open === right2.id, true)}</div>
+        </div>`;
+        const chosen = acc[open] ? acc[open].id : 'none';
+        const first = open === 'face' ? monocleTiles(chosen) : noneTile(open, chosen === 'none');
+        // Pravidelná mřížka sloupců aspoň 40 px (7 na 360 px, 8 na 390 px); první dlaždice je vždy „bez doplňku“ (v obličeji Monokl
+        // a Bez monoklu). Výška na dva řádky
+        // (nejvíc doplňků má hlava), ať se okno při přepnutí místa neposkakuje.
+        const items = `<div data-owl-items="${open}" class="grid min-h-[5rem] grid-cols-[repeat(auto-fill,minmax(2.5rem,1fr))] content-start" role="group" aria-label="${escapeHtml(`Doplňky: ${(Look.SLOTS.find(slot => slot.id === open) || {}).title || ''}`)}">${first}${Look.ACCESSORIES.filter(item => item.slot === open && (!item.exclusive || Look.isUnlocked(item, ctx))).map(item => tile(item, ctx, chosen === item.id)).join('')}</div>`;
+        // Barva patří doplňku v otevřeném místě
+        const target = acc[open] && acc[open].id !== Look.NO_MONOCLE ? open : null;
+        const targetItem = target ? Look.find('accessories', acc[target].id) : null;
+        const current = target ? acc[target].color : null;
+        const custom = current !== null && Look.customHue(current) !== null;
+        const customOpen = Look.ACC_COLORS.find(color => color.id === 'vlastni');
+        const dot = (color) => {
+            const unlocked = Look.isUnlocked(color, ctx);
+            const selected = color.id === 'vlastni' ? custom : current === color.id;
+            const label = unlocked ? color.title : `${color.title}: ${Look.unlockText(color)}`;
+            return `<button type="button" data-owl-color="${target}:${color.id}" aria-pressed="${selected}" ${unlocked ? '' : 'aria-disabled="true"'} title="${escapeHtml(label)}" aria-label="${escapeHtml(label)}" class="flex h-9 min-w-0 items-center justify-center active:scale-95">
+                <span class="h-7 w-7 rounded-full ${COLOR_DOT[color.id] || ''} ${selected ? 'ring-2 ring-slate-800/70 ring-offset-2 dark:ring-white/80 dark:ring-offset-slate-800' : ''} ${unlocked ? '' : 'opacity-35 grayscale'}"></span></button>`;
+        };
+        const slider = custom && Look.isUnlocked(customOpen, ctx) ? `
+            <input type="range" min="0" max="355" step="5" value="${Look.customHue(current)}" data-owl-hue aria-label="Odstín vlastní barvy" class="mx-1 h-6 cursor-pointer ${HUE_BAR}">` : '';
+        // Vlajka státu na vlaječce (v otevřeném místě): s vlajkou se barva plátna neuplatní, proto se paleta skryje
+        const flagSlot = targetItem && targetItem.flags ? target : null;
+        const flagChosen = flagSlot ? acc[flagSlot].flag || '' : '';
+        const flagPicker = flagSlot ? `
+            <div class="flex items-center gap-2"><label class="flex min-w-0 flex-1 items-center gap-2 text-[11px] font-bold text-slate-500 dark:text-slate-400"><span class="shrink-0">Vlajka</span>
+                <select data-owl-flag="${flagSlot}" aria-label="Vlajka státu na vlaječce" class="h-9 min-w-0 flex-1 rounded-lg border-2 border-slate-200 bg-white px-2 text-sm font-bold text-slate-800 focus:border-brand-600 focus:outline-none dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100">
+                    <option value=""${flagChosen ? '' : ' selected'}>Modré plátno (výchozí)</option>${Flags ? Flags.list().map(flag => `<option value="${flag.id}"${flag.id === flagChosen ? ' selected' : ''}>${escapeHtml(flag.name)}</option>`).join('') : ''}
+                </select></label>${flagSourceHtml(flagChosen)}</div>` : '';
+        // Doplněk s pevnými barvami (noColors, třeba Dýně) barvu nemá: místo palety jen věta (stejná výška, okno neposkočí)
+        const colors = targetItem && flagChosen ? '' : targetItem && targetItem.noColors ? `
+            <p data-owl-fixed class="flex min-h-[2.25rem] items-center px-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400"><span><b class="text-slate-700 dark:text-slate-200">${escapeHtml(targetItem.title)}</b> má pevné barvy.</span></p>`
+            : targetItem ? `
+            <div class="flex flex-col gap-0.5"><p class="px-1 text-[11px] font-bold text-slate-500 dark:text-slate-400">Barva: <b class="text-slate-700 dark:text-slate-200">${escapeHtml(targetItem.title)}</b></p>
+            <div class="grid grid-cols-10" role="group" aria-label="Barva doplňku">${Look.ACC_COLORS.map(dot).join('')}</div>${slider}</div>`
+            : `<p class="flex min-h-[2.25rem] items-center px-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400">${chosen === 'none' ? 'Vyber doplněk a pak jeho barvu.' : ''}</p>`;
+        // Celý look tématu (všechny kusy jedné sady najednou): zlatý štítek pod sovou
+        const look = Look.activeTopicLook ? Look.activeTopicLook(acc) : null;
+        const lookLine = look ? `<p data-owl-look-line class="-my-0.5 flex justify-center">${lookTagHtml(look)}</p>` : '';
+        return `<div class="flex flex-col gap-1.5 short:gap-1">
+            ${owl}${lookLine}${items}<div class="flex flex-col gap-1.5">${colors}${flagPicker}</div>
+            ${note ? `<p role="status" class="px-1 text-[11px] font-bold text-brand-700 dark:text-brand-300">${escapeHtml(note)}</p>` : ''}
+        </div>`;
+    };
+    // Klepnutí: zamčený doplněk jen ukáže, jak se odemyká; odemčený se nasadí (nahradí doplněk ve svém místě), „–“ ho sundá
+    const click = (event, ctx) => {
+        const slotButton = event.target.closest('[data-owl-slot]');
+        const pick = event.target.closest('[data-owl-pick]');
+        const color = event.target.closest('[data-owl-color]');
+        const acc = { ...(ctx.prefs.acc || {}) };
+        // Čip místa otevře jeho doplňky (a barvu doplňku v něm)
+        if (slotButton) {
+            if (!Look.SLOTS.some(slot => slot.id === slotButton.dataset.owlSlot)) return false;
+            activeSlot = slotButton.dataset.owlSlot;
+            note = '';
+            return true;
+        }
+        if (pick) {
+            const [slot, id] = pick.dataset.owlPick.split(':');
+            note = '';
+            activeSlot = slot;
+            if (id === 'none') delete acc[slot];
+            else if (slot === 'face' && id === Look.NO_MONOCLE) acc.face = { id: Look.NO_MONOCLE };
+            else {
+                const item = Look.find('accessories', id);
+                if (!item || item.slot !== slot) return false;
+                if (!Look.isUnlocked(item, ctx)) { note = `${item.title}: ${Look.unlockText(item, item.badge ? badgeTitle(item.badge) : null)}`; return true; }
+                acc[slot] = acc[slot] && acc[slot].id === id ? acc[slot] : { id, color: 'original' };
+                activeSlot = slot;
+            }
+            return Look.setPref('acc', acc, ctx) || Boolean(note);
+        }
+        if (color) {
+            const [slot, id] = color.dataset.owlColor.split(':');
+            if (!acc[slot] || (Look.find('accessories', acc[slot].id) || {}).noColors) return false;
+            const item = Look.ACC_COLORS.find(entry => entry.id === id);
+            if (!item) return false;
+            activeSlot = slot;
+            if (!Look.isUnlocked(item, ctx)) { note = `${item.title}: ${Look.unlockText(item)}`; return true; }
+            note = '';
+            // Paleta začíná od odstínu, který už doplněk má, jinak od modré
+            const start = Look.customHue(acc[slot].color) !== null ? acc[slot].color : 'h210';
+            acc[slot] = { ...acc[slot], color: id === 'vlastni' ? start : id };
+            return Look.setPref('acc', acc, ctx);
+        }
+        return false;
+    };
+    // Posuvník odstínu vlastní barvy (uloží se po puštění) a výběr vlajky státu
+    const change = (event, ctx) => {
+        const select = event.target.closest('[data-owl-flag]');
+        if (select) {
+            const slot = select.dataset.owlFlag;
+            const acc = { ...(ctx.prefs.acc || {}) };
+            if (!acc[slot]) return false;
+            const { flag, ...rest } = acc[slot];
+            acc[slot] = Look.flagOk(select.value) ? { ...rest, flag: select.value } : rest;
+            activeSlot = slot;
+            return Look.setPref('acc', acc, ctx);
+        }
+        const range = event.target.closest('[data-owl-hue]');
+        if (!range) return false;
+        const acc = { ...(ctx.prefs.acc || {}) };
+        const slot = openSlotOf(acc);
+        if (!slot || !acc[slot]) return false;
+        acc[slot] = { ...acc[slot], color: `h${Math.round(Number(range.value) / 5) * 5 % 360}` };
+        return Look.setPref('acc', acc, ctx);
     };
 
     // Ikony okna Mudrlanta (doplňky v pořadí míst hlava, obličej, krk, ruka a barvy obleku) pro stahování předem (nest-predem.js).
@@ -258,5 +422,6 @@
         ...Look.ROBES.slice(1).filter(item => !item.custom).map(item => `icons/topics/sova-vitej-${item.id}.webp`)
     ] : []);
 
-    return { iconFiles, iconHtml, imageAttrs, flagSourceHtml, startHue, lookOf, lookTagHtml, logoHtml, expressionSrc, EXPRESSIONS, layersHtml, layerSrc, flagSrc, refresh, PAD, slotOf, encodeOwl, parseOwl, owlAvatarHtml, allowedPose, poseSrc, poseHtml, POSE_CROP, OWL_MAX };
+    if (Look) Look.register({ id: 'owl', tab: 'owl', title: 'Doplňky Mudrlanta', noTitle: true, tight: true, order: 5, render, click, change, apply: (prefs) => refresh(prefs.acc || {}) });
+    return { iconFiles, lookOf, lookTagHtml, logoHtml, expressionSrc, EXPRESSIONS, layersHtml, layerSrc, flagSrc, refresh, PAD, slotOf, encodeOwl, parseOwl, owlAvatarHtml, allowedPose, poseSrc, poseHtml, POSE_CROP, OWL_MAX };
 });

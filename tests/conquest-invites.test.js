@@ -84,28 +84,31 @@ test('Založit hru: Pozvat přátele vedle Barvy a znaku (vybraní s obrázky a 
 test('lobby: pozvaní zašedlí „Pozváno“ jen hráčům hry; Pozvat přátele jen hráči, s databází s pozvánkami a s volným místem', () => {
     const html = C.lobbyDetailHtml({ game: lobbyGame(), maps, invitable: true, avatar });
     clean(html, 'lobby');
-    assert.match(html, /data-cq-invited="u-2"[^>]*border-dashed[\s\S]*?grayscale[\s\S]*?data-avatar-of="u-2"[\s\S]*?Petr Svoboda[\s\S]*?Pozváno/);
-    assert.match(text(html), /Pozvat přátele Sdílet odkaz Barva a znak Odejít/);
-    assert.doesNotMatch(html, /col-span-2/, 'čtyři tlačítka po dvou');
+    assert.match(html, /data-cq-invited="u-2"[^>]*cq-seat-free[\s\S]*?grayscale[\s\S]*?data-avatar-of="u-2"[\s\S]*?Petr Svoboda[\s\S]*?Pozváno/);
+    assert.match(text(html), /Pozvat přátele Barva a znak Odejít/);
+    // Tři tlačítka: liché poslední přes celou šířku; odkaz s kódem se posílá nahoře vedle názvu mapy
+    assert.match(html, /data-cq="leave" class="col-span-2 /);
+    assert.match(html, /data-cq="share"[^>]*aria-label="Poslat ostatním kód hry [A-Z0-9]{6}"/);
     // Kdo hru nehraje, pozvané nevidí a pozvat nemůže
     const stranger = C.lobbyDetailHtml({ game: lobbyGame({ players: [{ ...lobbyGame().players[0], me: false }] }), maps, invitable: true, avatar });
     assert.doesNotMatch(stranger, /data-cq-invited|invite-pick/);
-    assert.match(stranger, /data-cq="share" class="col-span-2 [^"]*"><i data-lucide="share-2"[^>]*><\/i> Pozvat/, 'jen sdílení přes celou šířku');
-    // Starší databáze: tlačítko sdílení se jmenuje Pozvat jako dřív, Odejít přes celou šířku
+    assert.match(stranger, /data-cq="share"/, 'kód poslat může');
+    assert.doesNotMatch(stranger, /data-cq="(leave|look|ready)"/, 'kdo ve hře není, nemá co měnit');
+    // Starší databáze bez pozvánek: Barva a znak a Odejít vedle sebe
     const old = C.lobbyDetailHtml({ game: lobbyGame({ invited: [] }), maps });
     assert.doesNotMatch(old, /invite-pick/);
-    assert.match(text(old), /Pozvat Barva a znak Odejít/);
-    assert.match(old, /data-cq="leave" class="col-span-2 /);
+    assert.match(text(old), /Barva a znak Odejít/);
+    assert.doesNotMatch(old, /col-span-2/);
 });
 
 test('Moje hry: pozvánky od přátel nahoře (kdo zve, mapa, délka, obsazenost, Přidat se a Odmítnout); odznak s počtem na záložce', () => {
     const invites = [invite(), invite({ id: 'g-3', map: 'asie', hours: 24, max_players: 3, visibility: 'public', invited_by: person('u-3', 'Eva Mistr', '🦉') })];
     const html = C.mineHtml({ games: [], invites, maps, avatar });
     clean(html, 'Moje hry');
-    assert.match(text(html), /^Pozvánky od přátel 🦊 Jana Nováková tě zve do hry Evropa · 3 dny · 1\/4 Odmítnout Přidat se 🦉 Eva Mistr tě zve do hry Asie · 1 den · 1\/3 Odmítnout Přidat se/);
+    assert.match(text(html), /^🦊 Jana Nováková tě zve do hry Evropa · 3 dny · 1\/4 Odmítnout Přidat se 🦉 Eva Mistr tě zve do hry Asie · 1 den · 1\/3 Odmítnout Přidat se Mám kód hry$/);
     assert.match(html, /data-cq-decline="g-2"[\s\S]*data-cq-accept="g-2"[\s\S]*data-cq-accept="g-3"/, 'hlavní akce vpravo: Odmítnout | Přidat se');
     assert.doesNotMatch(html, /Zatím nehraješ žádnou hru/, 's pozvánkou bez rady „Zatím nehraješ“');
-    assert.match(html, /data-cq-tab="lobby"/, 'Lobby a Založit hru zůstanou');
+    assert.match(html, /<ul data-cq-list aria-label="Pozvánky od přátel a moje hry"/);
     // Dlouhé jméno: celé (zalomí se, nikdy tři tečky), „tě zve do hry“ zůstane vcelku
     assert.match(C.inviteCardHtml(invite({ invited_by: person('u-9', 'Alexandra Dlouhájménová-Nováková') })), /<span class="wrap-anywhere">Alexandra Dlouhájménová-Nováková<\/span><span class="shrink-0 whitespace-pre"> tě zve do hry<\/span>/);
     // Bez pozvánek jako dřív
@@ -116,24 +119,24 @@ test('Moje hry: pozvánky od přátel nahoře (kdo zve, mapa, délka, obsazenost
     assert.doesNotMatch(C.hubHtml({ tab: 'mine', body: '' }), /data-cq-invite-count/);
 });
 
-test('řádek Dobývání (Čeká na tebe): pozvánka od přítele s Přidat se; s rozehranou hrou proužek pod ní; víc pozvánek +N', () => {
+test('řádek Dobývání (Čeká na tebe): pozvánka od přítele s Přidat se; s rozehranou hrou proužek pod ní; víc pozvánek jen v odznaku', () => {
     const one = C.homeCardHtml({ games: [], invites: [invite()], maps, avatar });
     clean(one, 'karta s pozvánkou');
-    assert.match(text(one), /Dobývání 1 Pozvánka od Jana Nováková Evropa · 3 dny Přidat se$/);
+    assert.match(text(one), /Dobývání 1 Jana Nováková tě zve Evropa · 3 dny Přidat se$/);
     // Odznak s počtem pozvánek u názvu karty
     assert.match(one, /data-cq-invite-badge aria-label="Pozvánka do hry"/);
     assert.match(C.homeCardHtml({ games: [], invites: [invite(), invite({ id: 'g-3' })], maps, avatar }), /data-cq-invite-badge aria-label="Pozvánky do her: 2"/);
     assert.doesNotMatch(C.homeCardHtml({ games: [], maps }), /data-cq-invite-badge/);
     assert.match(one, /data-action="conquest-invite" data-game="g-2"/);
     assert.match(one, /data-avatar-of="u-1"/, 'obrázek toho, kdo zve');
-    assert.match(text(C.homeCardHtml({ games: [], invites: [invite(), invite({ id: 'g-3' })], maps, avatar })), /Evropa · 3 dny · \+1 Přidat se$/);
-    // Bez toho, kdo zve (smazaný účet): „Pozvánka do hry“, ne „Pozvánka od Kamarád“; v Mých hrách „Kamarád tě zve do hry“
+    assert.match(text(C.homeCardHtml({ games: [], invites: [invite(), invite({ id: 'g-3' })], maps, avatar })), /Evropa · 3 dny Přidat se$/, 'počet pozvánek nese odznak, ne nejasné +1');
+    // Bez toho, kdo zve (smazaný účet): „Pozvánka do hry“, ne „Kamarád tě zve“; v Mých hrách „Kamarád tě zve do hry“
     assert.match(text(C.homeCardHtml({ games: [], invites: [invite({ invited_by: null })], maps })), /Dobývání 1 Pozvánka do hry Evropa/);
     assert.match(text(C.inviteCardHtml(invite({ invited_by: null }))), /Kamarád tě zve do hry/);
     const running = { ...lobbyGame(), status: 'running', ends_at: '2026-11-14T10:00:00Z', budget: { left: 4, total: 5 }, players: [{ ...lobbyGame().players[0] }] };
     const both = C.homeCardHtml({ games: [running], invites: [invite()], maps, avatar, now: Date.parse('2026-11-11T10:00:00Z') });
     clean(both, 'karta s hrou a pozvánkou');
-    assert.match(text(both), /Tahy 4\/5 Hrát 🦊 Pozvánka od Jana Nováková Evropa · 3 dny Přidat se$/);
+    assert.match(text(both), /Tahy 4\/5 Hrát 🦊 Jana Nováková tě zve Evropa · 3 dny Přidat se$/);
     assert.match(both, /data-action="conquest-play"[\s\S]*data-cq-card-invite="g-2"[\s\S]*data-action="conquest-invite" data-game="g-2"/);
     // Bez pozvánky beze změny
     assert.doesNotMatch(C.homeCardHtml({ games: [running], maps }), /conquest-invite/);
