@@ -65,6 +65,31 @@
     // Jen Kaspické moře (jezero, nebo moře? do otázek o přístupu k moři nepatří)
     const CASPIAN = new Set(['Kazachstán', 'Ázerbájdžán', 'Turkmenistán']);
 
+    // Počet sousedů závisí na zámořských územích, exklávách nebo sporných hranicích: na číslo se neptá
+    const DISPUTED = new Set(['Francie', 'Španělsko', 'Maroko', 'Alžírsko', 'Mauritánie', 'Dánsko', 'Nizozemsko', 'Srbsko', 'Kosovo', 'Izrael', 'Egypt', 'Jordánsko', 'Malajsie', 'Thajsko', 'Brunej', 'Sýrie', 'Libanon',
+        'Spojené království', 'Itálie', 'Kypr', 'Zambie', 'Botswana', 'Namibie', 'Zimbabwe', 'Srí Lanka', 'Indie', 'Pákistán', 'Čína', 'Afghánistán', 'Kanada', 'Somálsko', 'Etiopie', 'Džibutsko', 'Omán', 'Albánie',
+        'Severní Makedonie', 'Černá Hora', 'Ázerbájdžán', 'Turecko', 'Rusko', 'Brazílie', 'Surinam']);
+
+    // --- Kraj podle okresu v popisu („hrad v okrese Brno-venkov“): přesnější než bod u zjednodušené hranice ---
+    const OKRESY = {
+        'Středočeský kraj': 'Benešov Beroun Kladno Kolín Kutná Hora Mělník Mladá Boleslav Nymburk Praha-východ Praha-západ Příbram Rakovník', 'Jihočeský kraj': 'České Budějovice Český Krumlov Jindřichův Hradec Písek Prachatice Strakonice Tábor',
+        'Plzeňský kraj': 'Domažlice Klatovy Plzeň-město Plzeň-jih Plzeň-sever Rokycany Tachov', 'Karlovarský kraj': 'Cheb Karlovy Vary Sokolov', 'Ústecký kraj': 'Děčín Chomutov Litoměřice Louny Most Teplice Ústí nad Labem',
+        'Liberecký kraj': 'Česká Lípa Jablonec nad Nisou Liberec Semily', 'Královéhradecký kraj': 'Hradec Králové Jičín Náchod Rychnov nad Kněžnou Trutnov', 'Pardubický kraj': 'Chrudim Pardubice Svitavy Ústí nad Orlicí',
+        'Kraj Vysočina': 'Havlíčkův Brod Jihlava Pelhřimov Třebíč Žďár nad Sázavou', 'Jihomoravský kraj': 'Blansko Brno-město Brno-venkov Břeclav Hodonín Vyškov Znojmo', 'Olomoucký kraj': 'Jeseník Olomouc Prostějov Přerov Šumperk',
+        'Zlínský kraj': 'Kroměříž Uherské Hradiště Vsetín Zlín', 'Moravskoslezský kraj': 'Bruntál Frýdek-Místek Karviná Nový Jičín Opava Ostrava-město'
+    };
+    const krajFromText = (text) => {
+        const found = /okres(?:e|u)? ([A-ZÁ-Ž][^,.;()]*)/.exec(String(text || ''));
+        if (!found) return null;
+        const words = found[1].split(' ');
+        for (let n = Math.min(3, words.length); n > 0; n--) {
+            const name = words.slice(0, n).join(' ');
+            const kraj = Object.keys(OKRESY).find(id => ` ${OKRESY[id]} `.includes(` ${name} `));
+            if (kraj) return kraj;
+        }
+        return null;
+    };
+
     // --- Měna: jednotka bez přídavného jména („Keňský šilink“ → šilink); název s přídavným jménem by odpověď prozradil ---
     const UNIT = { 'Libra šterlinků': 'libra', 'Dirham Spojených arabských emirátů': 'dirham', 'Dolar Trinidadu a Tobaga': 'dolar', 'Nový izraelský šekel': 'šekel', 'Koruna česká': 'koruna', 'CFP frank': '' };
     const unitOf = (name) => {
@@ -110,6 +135,9 @@
         'Skagerrak': 'Severní moře', 'záliv svatého Vavřince': 'Atlantský oceán', 'Río de la Plata': 'Atlantský oceán', 'Něvská zátoka': 'Baltské moře', 'Pečorské moře': 'Severní ledový oceán', 'Narvský záliv': 'Baltské moře',
         'Pochajské moře': 'Žluté moře', 'Guinejský záliv': 'Atlantský oceán', 'Tyrhénské moře': 'Středozemní moře', 'Lamanšský průliv': 'Lamanšský průliv' };
     const MOUTH_SKIP = new Set(['Šatt al-Arab', 'Jižní Aralské jezero', 'Malý Aral', 'delta Okavanga', 'Pandžnad', 'Karakum', 'Tarimská pánev', 'Strait of Georgia', 'Delaware', 'Solimões', 'Chung-ce-chu', 'Karimatský průliv', 'Firth of Clyde', 'Abbé']);
+    // Moře, která mohou být nesprávnou možností (Mezeňský nebo Oleňocký záliv nikdo nezná)
+    const KNOWN_SEAS = new Set(['Severní moře', 'Baltské moře', 'Karibské moře', 'Mexický záliv', 'Jaderské moře', 'Egejské moře', 'Azovské moře', 'Bílé moře', 'Barentsovo moře', 'Arabské moře', 'Bengálský záliv', 'Perský záliv',
+        'Rudé moře', 'Jihočínské moře', 'Východočínské moře', 'Japonské moře', 'Žluté moře', 'Ochotské moře', 'Beringovo moře', 'Hudsonův záliv']);
     const RIVER_SKIP = new Set(['Vezera', 'Murray', 'Colorado']);
 
     // --- Osobnosti: čím byly ---
@@ -138,10 +166,9 @@
     const JOB_WRONG = {
         literatura: [['spisovatel', 'spisovatelka'], ['básník', 'básnířka']], hudba: [['skladatel', 'skladatelka'], ['zpěvák', 'zpěvačka']], umeni: [['malíř', 'malířka'], ['sochař', 'sochařka']],
         architektura: [['architekt', 'architektka']], film: [['režisér', 'režisérka'], ['herec', 'herečka']], veda: [['fyzik', 'fyzička'], ['chemik', 'chemička'], ['lékař', 'lékařka'], ['astronom', 'astronomka']],
-        politika: [['politik', 'politička']], objevy: [['cestovatel', 'cestovatelka']], sport: [['tenista', 'tenistka'], ['atlet', 'atletka']], mysleni: [['filozof', 'filozofka']], vesmir: [['kosmonaut', 'kosmonautka']]
+        politika: [['politik', 'politička']], sport: [['tenista', 'tenistka'], ['atlet', 'atletka']], mysleni: [['filozof', 'filozofka']], vesmir: [['kosmonaut', 'kosmonautka']]
     };
     const AREA_FROM = { film: 1870, sport: 1880, vesmir: 1920 };
-    const AREA_UNTIL = { objevy: 1920 };
     // Sporty, které se pletou nebo se překrývají
     const SPORT_NEAR = [['alpské lyžování', 'běh na lyžích', 'biatlon', 'akrobatické lyžování', 'skoky na lyžích', 'snowboarding'], ['box', 'smíšená bojová umění', 'zápas', 'judo'], ['automobilové závody', 'motocyklové závody'],
         ['plavání', 'skoky do vody', 'triatlon'], ['krasobruslení', 'rychlobruslení'], ['tenis', 'stolní tenis', 'badminton']];
@@ -159,10 +186,7 @@
         auto: { domain: 'science', topic: 'technika', ask: (f) => `Která z těchto značek aut pochází ${f.from}?`, not: (f) => `Která z těchto značek aut nepochází ${f.from}?` },
         firma: { domain: 'science', topic: 'technika', ask: (f) => `Která z těchto značek pochází ${f.from}?`, not: (f) => `Která z těchto značek nepochází ${f.from}?` },
         zavod: { domain: 'sport', topic: 'sport', ask: (f) => `Která z těchto soutěží se koná ${f.in}?`, not: (f) => `Která z těchto soutěží se nekoná ${f.in}?` },
-        unesco: { domain: 'history', topic: 'zemepis', ask: (f) => `Která z těchto památek UNESCO leží ${f.in}?`, not: (f) => `Která z těchto památek UNESCO neleží ${f.in}?` },
-        pohroma: { domain: 'nature', topic: 'geologie', ask: (f) => `Která z těchto pohrom zasáhla ${f.accusative}?`, not: null },
-        zvire: { domain: 'nature', topic: 'biologie', ask: (f) => `Které z těchto zvířat žije ve volné přírodě ${f.in}?`, not: null },
-        park: { domain: 'nature', topic: 'zemepis', ask: (f) => `Který z těchto národních parků leží ${f.in}?`, not: null }
+        unesco: { domain: 'history', topic: 'zemepis', ask: (f) => `Která z těchto památek UNESCO leží ${f.in}?`, not: (f) => `Která z těchto památek UNESCO neleží ${f.in}?` }
     };
 
     // Druhy otázek: obor, váha podle úrovně 0–3
@@ -287,7 +311,8 @@
             const nameStart = namePlain(item.n).split(' ').map(word => word.slice(0, 3));
             const fine = mine.plain.filter(name => !nameStart.includes(namePlain(name).slice(0, 3)));
             if (!fine.length) return null;
-            const correct = pickOne(fine, rng);
+            // Na lehkém území první (nejrozšířenější) úřední jazyk
+            const correct = ctx.level <= 1 && ctx.item.n === 'Rovníková Guinea' ? 'španělština' : pickOne(fine, rng);
             const blocked = new Set([...mine.all, ...(LANGUAGE_ALSO[item.n] || [])]);
             const america = ctx.data.id === 'amerika';
             const pool = [];
@@ -298,7 +323,7 @@
         };
 
         // --- Platí o státu ---
-        const neighbourCount = (ctx, q) => { const nb = (factsOf(ctx).extra.sousede || {})[q]; return Array.isArray(nb) ? nb.length : null; };
+        const neighbourCount = (ctx, q) => { if (DISPUTED.has((ctx.item.id === q && ctx.item.n) || '')) return null; const nb = (factsOf(ctx).extra.sousede || {})[q]; return Array.isArray(nb) ? nb.length : null; };
         const statements = (ctx, item) => {
             const facts = factsOf(ctx);
             const stats = ctx.pools.stats.get(item.id);
@@ -307,8 +332,9 @@
             const add = (topic, text, ok) => { if (ok === true || ok === false) list.push({ topic, text, ok }); };
             const limit = (value, border, up) => (value > border * 1.3 ? up : value < border / 1.3 ? !up : null);
             if (!CASPIAN.has(item.n)) add('more', 'Nemá přístup k moři', LANDLOCKED.has(item.n));
+            // Rovník a jižní polokoule: v Evropě by šlo o zjevný nesmysl
             const lat = (facts.extra.sirky || {})[item.id];
-            if (lat) {
+            if (lat && ctx.data.id !== 'evropa') {
                 add('rovnik', 'Prochází tudy rovník', lat[0] < -0.3 && lat[1] > 0.3 ? true : lat[0] > 1 || lat[1] < -1 ? false : null);
                 add('jih', 'Celé území leží na jižní polokouli', lat[1] < -1 ? true : lat[0] > 1 || lat[1] > 1 ? false : null);
             }
@@ -341,7 +367,9 @@
             if (ctx.kraje || isPart(item)) return null;
             const list = statements(ctx, item);
             const keyOf = (row) => namePlain(`${item.n} ${row.text}`);
-            const yes = shuffle(list.filter(row => row.ok && !used.has(keyOf(row))), rng);
+            // Rozloha a počet obyvatel až po zajímavějších tvrzeních (jinak je to pořád „Je větší než Česko“)
+            const plain = (row) => (row.topic === 'rozloha' || row.topic === 'lide' ? 1 : 0);
+            const yes = shuffle(list.filter(row => row.ok && !used.has(keyOf(row))), rng).sort((a, b) => plain(a) - plain(b));
             for (const correct of yes) {
                 const wrong = [];
                 for (const row of shuffle(list.filter(other => !other.ok && other.topic !== correct.topic), rng)) if (!wrong.some(other => other.topic === row.topic)) wrong.push(row);
@@ -424,7 +452,10 @@
                 const row = pickOne(level <= 1 && known.length ? known : mine, rng);
                 const wrong = [];
                 const taken = new Set([item.id]);
-                for (const other of [...shuffle(all.filter(entry => entry[2] === 1), rng), ...shuffle(all.filter(entry => entry[2] !== 1), rng)]) {
+                // Památky na opevněném území napřed z okolí, jinak je Asie mezi Evropou poznat podle jména
+                const around = kind === 'unesco' && level >= 1 ? new Set(h.nearbyTerritories(ctx.data, item.id).slice(0, 10).map(at => at.id)) : null;
+                const close = around ? shuffle(all.filter(entry => around.has(entry[1])), rng) : [];
+                for (const other of [...close, ...shuffle(all.filter(entry => entry[2] === 1), rng), ...shuffle(all.filter(entry => entry[2] !== 1), rng)]) {
                     if (taken.has(other[1]) || (other[3] || []).includes(item.id) || !nameFine(ctx, other[0]) || h.clash(other[0], row[0])) continue;
                     taken.add(other[1]);
                     wrong.push(other[0]);
@@ -464,7 +495,7 @@
                 const sea = isSea(mouth);
                 const pool = [];
                 if (sea) {
-                    for (const other of shuffle([...new Set(rivers.map(mouthOf).filter(name => name && isSea(name)))], rng)) if (!seaClash(other, mouth) && !pool.some(name => seaClash(name, other))) pool.push(cap(other));
+                    for (const other of shuffle([...new Set(rivers.map(mouthOf).filter(name => name && isSea(name) && (SEA_GROUP[name] || KNOWN_SEAS.has(name))))], rng)) if (!seaClash(other, mouth) && !pool.some(name => seaClash(name, other))) pool.push(cap(other));
                     for (const other of shuffle(['Středozemní moře', 'Černé moře', 'Atlantský oceán', 'Indický oceán', 'Tichý oceán', 'Severní ledový oceán'], rng)) if (!seaClash(other, mouth) && !pool.some(name => seaClash(name, other))) pool.push(other);
                 } else {
                     // Řeky ze stejného území nebo z okolí, ne ta sama ani řeka, do které se vlévá až dál
@@ -553,7 +584,9 @@
                 const pick = pickOne(shuffle(strangers.filter(entry => entry.fame < 1), rng).slice(0, 12), rng);
                 if (!pick) continue;
                 const [domain, ask] = STRANGERS[id];
-                return make('cizi', domain, ask(forms), pick.label, mine.map(entry => entry.label), ctx, { family: `cizi-${id}`, topic: pick.topic });
+                // V krajích rozhoduje rodiště (rodáci), ne původ
+                const prompt = ctx.kraje ? ask(forms).replace(/nepochází (?:ze?|z) .*\?$/, `se nenarodil${id === 'band' ? 'a' : ''} ${forms.in}?`) : ask(forms);
+                return make('cizi', domain, prompt, pick.label, mine.map(entry => entry.label), ctx, { family: `cizi-${id}`, topic: pick.topic });
             }
             return null;
         };
@@ -577,7 +610,7 @@
                 const job = person && jobOf(item.ty, person.sx);
                 if (!job) continue;
                 const i = person.sx === 'f' ? 1 : 0;
-                const areas = shuffle(Object.keys(JOB_WRONG), rng).filter(area => area !== job.area && !person.areas.has(area) && !(AREA_FROM[area] > person.born) && !(AREA_UNTIL[area] < person.born));
+                const areas = shuffle(Object.keys(JOB_WRONG), rng).filter(area => area !== job.area && !person.areas.has(area) && !(AREA_FROM[area] > person.born));
                 if (areas.length < 3) continue;
                 const wrong = areas.slice(0, 3).map(area => pickOne(JOB_WRONG[area], rng)[i]);
                 const past = person.died > 0 || person.born < 1915;
@@ -683,7 +716,7 @@
             return capital && !list.includes(capital) ? [capital, ...list] : list;
         };
         const PLACED = {
-            building: ['geo', (n) => `Ve kterém městě stojí ${n}?`, (f) => f.city], castle: ['geo', (n) => `Ve kterém městě stojí ${n}?`, (f) => f.city],
+            building: ['geo', (n) => `Ve kterém městě stojí ${n}?`, (f) => f.city],
             club: ['sport', (n) => `Ve kterém městě sídlí klub ${n}?`, (f) => f.city], band: ['culture', (n) => `Ve kterém městě vznikla kapela ${n}?`, (f) => f.city]
         };
         const placeQuestion = (ctx, used) => {
@@ -694,7 +727,9 @@
             const firms = ctx.kraje ? [] : ((factsOf(ctx).extra.sidla || {})[item.id] || []).map(([label, city]) => ({ label, city, key: namePlain(label), firm: true }));
             const kinds = shuffle([...Object.keys(PLACED), ...(firms.length ? ['firma'] : [])], rng);
             for (const id of kinds) {
-                const rows = id === 'firma' ? firms : h.levelWindow(own(ctx, id).filter(entry => PLACED[id][2]((src(entry) || {}).f || {})), Math.max(1, ctx.level)).map(entry => ({ label: entry.label, key: entry.key, topic: entry.topic, city: PLACED[id][2](src(entry).f) }));
+                // Město stavby je v datech nejbližší město (Karlštejn → Řevnice): stačí jen, když ho potvrdí i popis
+                const sure = (entry) => { const { f = {}, d = '' } = src(entry) || {}; const city = PLACED[id][2](f); return Boolean(city) && (id !== 'building' || h.stemHit(d, city)); };
+                const rows = id === 'firma' ? firms : h.levelWindow(own(ctx, id).filter(sure), Math.max(1, ctx.level)).map(entry => ({ label: entry.label, key: entry.key, topic: entry.topic, city: PLACED[id][2](src(entry).f) }));
                 for (const row of shuffle(rows, rng).slice(0, 10)) {
                     const city = known.get(namePlain(row.city));
                     if (!city || used.has(row.key) || h.hitsAny(row.label, [city]) || h.revealsCapital(row.label, city)) continue;
@@ -756,5 +791,5 @@
         }));
     };
 
-    return { WITH, FROM_IN, LANDLOCKED, FORM_IDS, FORM_LIST, THINGS, SEA_GROUP, seaClash, unitOf, create };
+    return { WITH, FROM_IN, LANDLOCKED, FORM_IDS, FORM_LIST, THINGS, SEA_GROUP, krajFromText, seaClash, unitOf, create };
 });

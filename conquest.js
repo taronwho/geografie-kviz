@@ -984,6 +984,7 @@
         };
         // Kraj obce podle Vlajek a znaků (f.kraj), stejně pojmenované obce ve dvou krajích = null; jinak podle polohy
         const krajByName = new Map();
+        const krajIds = new Map(kraje ? data.t.map(item => [item.n, item.id]) : []);
         if (kraje) {
             const byName = new Map(data.t.map(item => [item.n, item.id]));
             for (const item of list('vlajky')) {
@@ -996,7 +997,9 @@
         const krajOf = (item) => {
             if (!(item.co || []).includes('Q213')) return null;
             const key = namePlain(item.n);
-            return item.c === 'mesto' && krajByName.has(key) ? krajByName.get(key) : located(item);
+            if (item.c === 'mesto' && krajByName.has(key)) return krajByName.get(key);
+            const named = Otazky.krajFromText(item.d);
+            return (named && krajIds.get(named)) || located(item);
         };
         // Známost: pořadí v kategorii (data jsou seřazená podle známosti), známé (k = 1) před ostatními; 0 = nejznámější, < 1 známé
         const fame = new Map();
@@ -2191,6 +2194,7 @@
         }
         return null;
     };
+    const DRY_FACTS = /^(?:Počet obyvatel|Rozloha|Nadmořská výška|Délka|Výška|Narození|Úmrtí|Vznik|Kapacita|Státy|Plocha|Hloubka)$/;
     const completeQuestion = (question, data, last = null) => {
         if (!question || !question.pending || !data) return null;
         const seen = new Set();
@@ -2206,6 +2210,8 @@
         const isGeneric = (word) => Boolean(core && core.isGenericWord && core.isGenericWord(word));
         const text = raw && core && core.sealAnswerWords ? core.sealAnswerWords(raw, question.choices, { isGeneric, keep }) : raw;
         const leaks = text && core && core.answerWordsLeft ? core.answerWordsLeft(text, question.choices, { isGeneric, keep }) : [];
+        // Samá čísla (obyvatelé, rozloha, výška) nebo jen data života: hráč jen hádá, taková fakta sama otázku neudělají
+        const telling = facts.some(fact => !DRY_FACTS.test(fact.label));
         const readable = Boolean(text) && !leaks.length && maskShare(text) <= MAX_MASK_SHARE;
         const article = readable && (data.origin === 'article' || data.origin === 'zajimavost') && realWords(text) >= MIN_TEXT_WORDS;
         let content = null;
@@ -2213,9 +2219,9 @@
             if (article) content = { text };
             else if (readable && facts.length >= 2) content = { text, facts: shownFacts(facts.slice(0, 3)) };
             // Popis po zakrytí skoro samé [***] nebo žádný: otázka na fakta (když předchozí otázka nebyla na fakta), jinak místní otázka
-            else if (last !== 'facts' && facts.length >= 2) return completeQuestion({ ...question, form: 'facts' }, { ...data, text: '' }, last);
+            else if (last !== 'facts' && facts.length >= 2 && telling) return completeQuestion({ ...question, form: 'facts' }, { ...data, text: '' }, last);
         } else if (question.form === 'facts') {
-            if (facts.length >= 2) content = { facts: shownFacts(facts.slice(0, 4)) };
+            if (facts.length >= 2 && telling) content = { facts: shownFacts(facts.slice(0, 4)) };
             else if (last !== 'text' && article) return completeQuestion({ ...question, form: 'text' }, { ...data, facts: [] });
         } else if (question.form === 'photo' && data.image) content = { image: String(data.image) };
         if (!content) return null;
