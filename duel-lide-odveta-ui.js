@@ -57,7 +57,7 @@
             if (r.odesel) { odesel = late = true; paint(); return; }
             if (Number.isFinite(r.do)) end = Math.min(end, env.now() + r.do);
             mine = mine || Boolean(r.ja);
-            if (r.on && !on) { on = true; if (!mine) { env.sound('snap'); env.live('Soupeř chce odvetu.'); } }
+            if (r.on && !on) { on = true; if (!mine) { env.sound('duel-odveta'); env.live('Soupeř chce odvetu.'); } }
             if (r.hra) { const { hra } = r; stop(); env.start(hra); return; }
             paint();
             // Hráč ji chce a míchat jde: na druhého se čeká až nad balíčkem

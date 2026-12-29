@@ -177,7 +177,7 @@
             });
         };
 
-        const change = (slots, moved) => { S.slots = slots; S.pending = ''; ctx.save(chosen(), S.start); ctx.sound('snap'); paint({ moved }); };
+        const change = (slots, moved) => { S.slots = slots; S.pending = ''; ctx.save(chosen(), S.start); ctx.sound('duel-vyber'); paint({ moved }); };
         const open = () => {
             const p = ctx.load();
             const own = ctx.sort(p.own).map(card => card.id);
