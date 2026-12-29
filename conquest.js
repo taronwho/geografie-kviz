@@ -3068,7 +3068,7 @@
                 + (lockedInfo('pattern') || infoLine(vzor ? `Výplň území <b>${esc(vzor.name)}</b>` : takenPatterns.some(id => PATTERN_BY_ID[id]) ? `${esc(takenPatterns.map(id => PATTERN_BY_ID[id]).filter(Boolean).map(item => item.name).join(', '))} už má jiný hráč.` : 'Výplně území získáš v Dobývání i v ostatních módech.', false));
         }
         return `
-        <div class="cq-look cq-card-paper flex flex-col gap-2 rounded-2xl p-2.5 short:gap-1.5 short:p-2" data-cq-look>
+        <div class="cq-look cq-card-paper flex flex-col gap-2 rounded-2xl p-2.5 short:gap-1 short:px-2 short:py-1.5" data-cq-look>
             <div class="flex items-center justify-center gap-3">${sada ? territoryCastleSvg(color, vzor ? vzor.id : null, sada.id, 'h-12 w-16') : vzor ? fillSwatchSvg(color, vzor.id, 'h-12 w-16') : ''}${pennantSvg(color, emblem, 'h-12 w-16')}<span class="flex min-w-0 flex-col"><span class="cq-ledger-title text-[16px] leading-tight short:text-[14px]">${esc(colorOf(color).name)} · ${esc(emblemOf(emblem).name)}${vzor ? ` · ${esc(vzor.name)}` : ''}</span><span class="text-[11.5px] font-semibold leading-snug text-amber-900/75 dark:text-gold-200/80">${sada || vzor ? 'Takhle tě uvidí ostatní' : 'Takhle tě uvidí ostatní na mapě'}</span></span></div>
             <div role="tablist" class="cq-look-tabs flex gap-1 rounded-xl p-1">${tabs.map(([id, label, icon]) => `<button type="button" role="tab" aria-selected="${current === id}" data-cq-look-tab="${id}" class="cq-look-tab flex min-h-[2.75rem] flex-1 items-center justify-center gap-1.5 rounded-lg text-[13px] font-black"><i data-lucide="${icon}" class="h-4 w-4"></i>${label}</button>`).join('')}</div>
             ${body}
