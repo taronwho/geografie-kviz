@@ -217,7 +217,7 @@
         { id: 'hnizdo-uspani', icon: 'moon', after: 4, title: 'Uspávání a hraní', text: 'Na první uspání za den potřebuješ věc na spaní, třeba lampičku nebo polštářek. Když žádnou nemáš, dá ti ji denní balíček za Kvíz dne. Pohrát si a uspat pak můžeš kolikrát chceš, zdarma a jen pro radost.',
             action: { kind: 'quiz', label: 'Zahrát Kvíz dne' }, ready: (u) => Boolean(u.nest), used: () => false },
         // Inventář pod scénou Hnízda (nest-ui.js invHtml, záložky potřeb): kdo Hnízdo má
-        { id: 'hnizdo-zasoba', icon: 'archive', after: 7, title: 'Zásoba pod obrázkem', text: 'Řádek Co dnes potřebuje pod obrázkem Hnízda je zároveň zásoba. Záložky Nakrmit, Vykoupat, Pohrát, Uspat a Napojit ukazují zeleným proužkem, jak na tom sovička je. Dole visí nepovinné věci, třeba Uklidit. Při nemoci přibudou nahoře Léky.',
+        { id: 'hnizdo-zasoba', icon: 'archive', after: 7, title: 'Zásoba pod obrázkem', text: 'Řádek Co dnes potřebuje pod obrázkem Hnízda je zároveň zásoba. Záložky Nakrmit, Vykoupat, Pohrát, Napojit a Uspat ukazují zeleným proužkem, jak na tom sovička je. Dole visí nepovinné věci, třeba Uklidit. Při nemoci přibudou nahoře Léky.',
             ready: (u) => Boolean(u.nest), used: () => false },
         // Barvy tvorů a barevné pamlsky (nest.js COLORS, ITEMS[…].tone): kdo Hnízdo má
         { id: 'hnizdo-barvy', icon: 'palette', after: 8, title: 'Barevné pamlsky', text: 'Plameňáci jsou růžoví díky barvivům z potravy. Dávej tvorovi od mláděte do dospívání každý den stejný barevný pamlsek z Tržnice a skoro jistě se podle něj zbarví. Bez pamlsků je barva překvapení, občas vzácná nebo třpytivá.',

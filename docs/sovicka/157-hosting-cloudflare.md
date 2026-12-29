@@ -104,6 +104,9 @@ Token nemá přístup k DNS, k ostatním nastavením domény ani k platbám. Hod
 
 ### 157.7 Kroky, které musí udělat majitel
 
+Hotovo 29. 12. 2026: všechny kroky A až E, hra běží na https://mudrlant.eu/app/ (nahrává ji každý běh workflow GitHub Pages).
+První vteřiny po úplně prvním nasazení vracela nová adresa stav 500, pak už ne.
+
 Všechno jde v prohlížeči telefonu. Cloudflare je anglicky, názvy jsou z jeho dokumentace z prosince 2026.
 
 **A. Účet a doména**

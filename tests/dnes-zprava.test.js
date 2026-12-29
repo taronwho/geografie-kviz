@@ -86,6 +86,7 @@ test('app.js: stejná zpráva pro žárovku, panel i podmínku Čistého dne', (
     assert.match(app, /const factWaiting = \(\) => Boolean\(dailyFact\(\)\) && !factRead\(\);/);
     assert.match(app, /const owlWaiting = \(\) => factWaiting\(\) \|\| Boolean\(tournamentOffer && !promoBulbDone && promoBulbSession\) \|\| Boolean\(nextTip\(\)\);/);
     assert.match(app, /if \(owlWaiting\(\)\) n \+= 1;/, 'cleanAlerts');
+    assert.match(app, /n \+= waitingRows\(\{ conquest: false \}\)\.length;/, 'Dobývání není mezi denními hrami, do Čistého dne se nepočítá');
     assert.match(app, /owl: \(\) => owlWaiting\(\)/, 'panel na Dnes');
     assert.match(app, /'sova-zprava': \(\) => \{ if \(!openOwlMessage\(\)\) renderHome\(\); \}/);
     assert.match(app, /getElementById\('fact-hint'\)\.addEventListener\('click', \(\) => \{ if \(!openOwlMessage\(\)\) openFact\(\); \}\)/);

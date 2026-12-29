@@ -399,7 +399,7 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
         await context.close();
     });
 
-    await t.test('fotka bez prozrazení: zvětšení i „i“ bez adresy z Commons, blob předchozí otázky se uvolní; když fetch nejde, fotka se ukáže obyčejně', async () => {
+    await t.test('fotka bez prozrazení: zvětšení i „i“ bez adresy z Commons, fotka zůstane připravená; když fetch nejde, fotka se ukáže obyčejně', async () => {
         const { context, tab, log } = await setup(browser);
         await tab.goto(`${ORIGIN}/`);
         await waitForHome(tab);
@@ -429,15 +429,10 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
         await waitForResult(tab);
         await tab.click('[data-action="daily-home"]');
         await waitForHome(tab);
-        // Další otázka: fotku předchozí otázky už nic neukazuje, její blob se uvolní
+        // Další otázka: fotka předchozí otázky zůstane připravená v paměti (oddíl 176; kolik nejvýš, hlídá tests/photo-blob.test.js)
         await nav.daily(tab, 'historie');
         await waitForQuestion(tab);
-        let released = false;
-        for (let i = 0; i < 50 && !released; i += 1) {
-            released = !(await loads(src));
-            if (!released) await tab.waitForTimeout(200);
-        }
-        assert.equal(released, true, 'blob předchozí fotky je uvolněný');
+        assert.equal(await loads(src), true, 'fotka předchozí otázky je pořád připravená');
         assert.deepEqual(log.errors, []);
         assert.deepEqual(log.csp, []);
         await context.close();

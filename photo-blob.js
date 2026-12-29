@@ -4,8 +4,9 @@
 // Access-Control-Allow-Origin: *) a ukáže se jako adresa blob: bez názvu. Když fetch nejde (prohlížeč bez něj, starší CSP
 // z mezipaměti, server bez CORS), načte se obrázek obyčejně: fotka má přednost před utajením. Odpověď serveru s chybou
 // (404, 429) se obyčejně nezkouší, obrázek by se nenačetl ani tak.
-// Blob se uvolní (URL.revokeObjectURL), když už ho na stránce nic neukazuje (prvky, které ho ukazovaly, zmizely: další otázka),
-// a nepoužité (ověřená fotka nápovědy, kterou hráč neotevřel) nejpozději, když jich je v paměti víc než KEEP.
+// Blob se uvolní (URL.revokeObjectURL), když už ho na stránce nic neukazuje (prvky, které ho ukazovaly, zmizely)
+// ani nikdo dlouho nechtěl: nepoužitých zůstává nejvýš KEEP. Obrázek otázky tak vydrží i do výsledku a nestahuje se podruhé.
+// Obrázky otázky se načtou a dekódují dřív, než se otázka ukáže (preload, docs/sovicka/176-obrazky-otazek-hned.md).
 // Čistá logika (createLoader) se testuje v Node (tests/photo-blob.test.js); v prohlížeči je jeden společný nakladač pro app.js,
 // visuals.js a conquest-ui.js.
 (function (root, factory) {
@@ -16,7 +17,9 @@
     'use strict';
     // Nejdéle se čeká na stažení (pak se fotka bere jako nenačtená); kolik nepoužitých blobů zůstane v paměti
     const TIMEOUT = 30000;
-    const KEEP = 12;
+    const KEEP = 24;
+    // Kolik malých obrázků (miniatury možností) se drží dekódovaných
+    const KEEP_WARM = 40;
 
     const isBlob = (src) => /^blob:/i.test(String(src || ''));
     const connected = (element) => Boolean(element && element.isConnected);
@@ -25,19 +28,17 @@
     // decode(src) → Promise<{ width, height }> (načtení obrázku, odmítne, když se nenačte)
     const createLoader = ({ fetchImpl = null, createUrl = null, revokeUrl = null, decode, timeout = TIMEOUT, keep = KEEP, setTimer = setTimeout, clearTimer = clearTimeout } = {}) => {
         const canFetch = typeof fetchImpl === 'function' && typeof createUrl === 'function';
-        // url → { promise, done, result: { src, url, width, height, hidden } | null, users: Set<prvek>, shown }
+        // url → { promise, done, result: { src, url, width, height, hidden } | null, users: Set<prvek> }
         const entries = new Map();
         const release = (url, entry) => {
             entries.delete(url);
             if (entry.result && entry.result.hidden && revokeUrl) { try { revokeUrl(entry.result.src); } catch (error) { /* už uvolněný */ } }
         };
-        // Úklid před každým dalším načtením: blob, jehož prvky už na stránce nejsou, se uvolní; z nepoužitých (nikde neukázaných)
-        // zůstane nejvýš keep, starší se uvolní. Rozpracované načtení ani adresa, která se právě chce (except), se neruší.
+        // Úklid před každým dalším načtením: z obrázků, které na stránce nic neukazuje, zůstane nejvýš keep, starší se uvolní. Rozpracované načtení ani adresa, která se právě chce (except), se neruší.
         const sweep = (except) => {
             for (const [url, entry] of [...entries]) {
                 if (url === except || !entry.done) continue;
                 entry.users.forEach(element => { if (!connected(element)) entry.users.delete(element); });
-                if (entry.shown && !entry.users.size) release(url, entry);
             }
             for (const [url, entry] of [...entries]) {
                 if (entries.size <= keep) break;
@@ -64,7 +65,10 @@
             try {
                 src = createUrl(got.blob);
                 const size = await decode(src);
-                return { src, url, width: size.width, height: size.height, hidden: true };
+                const result = { src, url, width: size.width, height: size.height, hidden: true };
+                // Dekódovaný obrázek se drží, dokud platí blob: pozadí prvku se pak vykreslí hned, bez problesknutí prázdné plochy
+                if (size.image) Object.defineProperty(result, 'image', { value: size.image });
+                return result;
             } catch (error) {
                 if (src && revokeUrl) { try { revokeUrl(src); } catch (e) { /* nic */ } }
                 return plain(url);
@@ -78,7 +82,7 @@
                 entries.set(url, entry);
                 return entry;
             }
-            entry = { done: false, result: null, users: new Set(), shown: false };
+            entry = { done: false, result: null, users: new Set() };
             entry.promise = fetchHidden(url).then(result => {
                 entry.done = true;
                 entry.result = result;
@@ -103,7 +107,6 @@
             sweep(url);
             const entry = ensure(url);
             if (element) entry.users.add(element);
-            entry.shown = true;
             return entry.promise;
         };
         // Další prvek ukazuje už načtený obrázek (zvětšená fotka, překreslený list otázky)
@@ -111,7 +114,6 @@
             for (const entry of entries.values()) {
                 if (entry.result && entry.result.src === src) {
                     if (element) entry.users.add(element);
-                    entry.shown = true;
                     return true;
                 }
             }
@@ -128,7 +130,8 @@
     // Společný nakladač v prohlížeči (app.js, visuals.js a conquest-ui.js sdílejí bloby i úklid)
     const decodeImage = (src) => new Promise((resolve, reject) => {
         const image = new root.Image();
-        image.onload = () => resolve({ width: image.naturalWidth, height: image.naturalHeight });
+        const done = () => resolve({ width: image.naturalWidth, height: image.naturalHeight, image });
+        image.onload = () => { if (typeof image.decode === 'function') image.decode().then(done, done); else done(); };
         image.onerror = () => reject(new Error('Obrázek se nenačetl'));
         image.src = src;
     });
@@ -146,8 +149,43 @@
         return shared;
     };
 
+    // Obrázky otázky: main = musí být vidět hned (obrázek otázky a miniatury možností), later = nápovědy a výsledek (fotka, vlajka, mapa
+    // rozšíření). small = miniatury, které ukazuje přímo adresa z Commons (numeric-questions.js, time-questions.js), ne blob.
+    // visualUrl(spec) → adresa obrazové nápovědy s obrázkem
+    const urlsOf = (data, visualUrl = null) => {
+        const main = [], small = [], later = [];
+        const add = (list, url) => { if (url && typeof url === 'string' && !list.includes(url)) list.push(url); };
+        if (!data) return { main, small, later };
+        if (data.questionImage) add(main, data.questionImage.url);
+        [data.numeric, data.time].forEach(part => {
+            if (!part) return;
+            Object.values(part).forEach(value => (Array.isArray(value) ? value : [value]).forEach(row => { if (row && typeof row === 'object') add(small, row.photo); }));
+        });
+        add(later, data.photoUrl);
+        if (visualUrl) [...(Array.isArray(data.hints) ? data.hints : []).map(hint => hint && hint.spec), data.visual, data.resultVisual]
+            .forEach(spec => { if (spec && spec.file && spec.hash) add(later, visualUrl(spec)); });
+        return { main, small, later: later.filter(url => !main.includes(url)) };
+    };
+    // Miniatury: dekódovaný obrázek se drží v paměti, pozadí se stejnou adresou se pak ukáže hned
+    const warmed = new Map();
+    const warm = (url) => {
+        if (!warmed.has(url)) {
+            warmed.set(url, decodeImage(url).catch(() => { warmed.delete(url); return null; }));
+            while (warmed.size > KEEP_WARM) warmed.delete(warmed.keys().next().value);
+        }
+        return warmed.get(url);
+    };
+    // Načte obrázky otázky. Slib se splní, jakmile jsou hotové ty, které mají být vidět hned (nejdéle za wait ms), zbytek se načítá dál
+    const preload = (data, { visualUrl = null, wait = 0 } = {}) => {
+        const { main, small, later } = urlsOf(data, visualUrl);
+        const first = Promise.all([...main.map(url => loader().load(url)), ...small.map(warm)]).catch(() => null);
+        first.then(() => later.forEach(url => loader().load(url)));
+        if (!wait || !(main.length + small.length)) return Promise.resolve();
+        return Promise.race([first, new Promise(resolve => setTimeout(resolve, wait))]).then(() => undefined);
+    };
+
     return {
-        TIMEOUT, KEEP, isBlob, createLoader,
+        TIMEOUT, KEEP, isBlob, createLoader, urlsOf, preload,
         load: (url) => loader().load(url),
         attach: (url, element) => loader().attach(url, element),
         hold: (src, element) => loader().hold(src, element),
