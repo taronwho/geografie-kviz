@@ -2681,13 +2681,17 @@
             store(attempt);
             const source = ask.rescue || ask.question;
             if (outcome === 'right' || outcome === 'saved') {
-                if (deps.sound) deps.sound.play('correct');
+                if (deps.sound) {
+                    deps.sound.play('correct');
+                    // Po tónu odpovědi: poslední článek = hotový řetěz, zachráněný článek, jinak nový článek zapadne
+                    deps.sound.follow(attempt.done ? 'retez-hotovy' : outcome === 'saved' ? 'retez-zachrana' : 'retez-clanek');
+                }
                 // Zachráněný článek: řetěz pokračuje ze správné odpovědi původní otázky (ukáže ji další otázka i cesta řetězu)
                 closeOut(attempt);
                 renderPlay({ phase: 'right', ask, marks: { chosen: id, right: true }, fresh: ask.k - 1 });
                 return;
             }
-            if (deps.sound) { deps.sound.play('wrong'); deps.sound.vibrate('wrong'); }
+            if (deps.sound) { deps.sound.play('wrong'); deps.sound.follow('retez-praskne'); deps.sound.vibrate('wrong'); }
             if (outcome === 'decide') { renderDecide(ask, { shake: true }); return; }
             // Přetržený řetěz: správná odpověď otázky na obrazovce (u záchrany té záchranné) svítí zeleně
             renderBroken({ ask, shake: true, marks: { chosen: id, right: false, reveal: source.options[source.answer].id } });
@@ -2715,7 +2719,11 @@
             const { trial: after, outcome } = nanecisto.answer(trial, id);
             if (!outcome) return;
             trial = after;
-            if (deps.sound) { deps.sound.play(outcome === 'right' ? 'correct' : 'wrong'); if (outcome !== 'right') deps.sound.vibrate('wrong'); }
+            if (deps.sound) {
+                deps.sound.play(outcome === 'right' ? 'correct' : 'wrong');
+                deps.sound.follow(outcome === 'right' ? 'retez-clanek' : 'retez-praskne');
+                if (outcome !== 'right') deps.sound.vibrate('wrong');
+            }
             renderTrial({ phase: outcome, ask, fresh: outcome === 'right' ? ask.k - 1 : -1, shake: outcome !== 'right',
                 marks: { chosen: id, right: outcome === 'right', reveal: ask.question.options[ask.question.answer].id } });
         };

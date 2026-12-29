@@ -79,6 +79,8 @@ test('Skládačka: vlajka a obrys státu z dílků', { skip: !chromium && 'Playw
         }, seed);
         const flagRequests = [];
         await context.route('**/*', route => {
+            // Test poznává zvuk podle náhradního tónu, který zazní, když soubor ještě není stažený (soubory hlídá zvuky-kviz.test.js)
+            if (/\/zvuky\/.+\.mp3/.test(route.request().url())) return route.fulfill({ status: 404, body: '' });
             const url = new URL(route.request().url());
             if (url.origin === origin) return route.fallback();
             if (url.hostname === 'upload.wikimedia.org' && flagsOff) return route.abort();

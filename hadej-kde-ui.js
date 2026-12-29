@@ -397,7 +397,7 @@
             needle = 0;
             view = round.done ? 'done' : 'play';
             render({}, { freshHint: round.log.length || calm() ? -1 : 0 });
-            if (view === 'play' && !round.log.length) sound('stamp');
+            if (view === 'play' && !round.log.length) sound('hadej-karta');
         };
         const startDaily = async (archiveDay = '') => {
             const day = archiveDay || today();
@@ -455,7 +455,7 @@
             celebrate = !calm();
             view = 'done';
             render();
-            sound(round.won ? (round.points === 1 ? 'record' : 'correct') : 'wrong');
+            sound(round.won ? 'hadej-uhodnuto' : 'wrong');
             if (bonus) U.sparks(q('[data-hadej-sparks]'), calm());
             celebrate = false;
         };
@@ -471,6 +471,7 @@
             const added = Kde.shownHints(round) > before;
             render({}, { fresh: !calm(), freshHint: added && !calm() ? Kde.shownHints(round) - 1 : -1, turn: true });
             sound('wrong');
+            if (added && deps.sound) deps.sound.follow('hadej-karta');
             const card = q('[data-hadej-last]');
             if (card && !calm()) card.classList.add('hadej-shake');
             // Počítadlo jen u vzdáleností od 10 km (blízký tip má hned svůj text: méně než 1 km, 3 km)

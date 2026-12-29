@@ -244,7 +244,7 @@ test('přihlášený, nový den (blok 96): peříčka, předměty a balíček dn
         ui.check();
         await settle();
         assert.deepEqual(plays2[0].reward.map(r => r.kind === 'item' ? `${r.id}:${r.n}:${r.label}` : r.kind === 'pack' ? `${r.title}:${r.egg}:${r.look}` : r.amount),
-            [10, 'vetvicky:3:Na stavbu hnízd', 'ozdoba:1:Do Hnízda', 'Pískový balíček:false:cistyk']);
+            [10, 'vetvicky:3:Na stavbu', 'ozdoba:1:Do Hnízda', 'Pískový balíček:false:cistyk']);
         assert.match(ui.panelHtml(), /3 dny v řadě/);
     } finally { delete global.CistyDenAnim; }
 });

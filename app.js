@@ -254,7 +254,7 @@
     // 123 = Nové předměty do Hnízda (jídlo, hračky, péče, výzdoba, Bylinka zapomnění) jdou darovat, prodat a vyměnit.
     // 124 = Triceratops, stegosaurus, brachiosaurus, archaeopteryx a krevetka (super vzácní) a kapr koi v katalogu Hnízda, domov Podvodní zahrada.
     // 125 = Převod hry ze staré adresy na mudrlant.eu (prenos_ulozit, prenos_vyzvednout, prenos_potvrdit, prenos_stav).
-    const REQUIRED_SCHEMA = 125;
+    const REQUIRED_SCHEMA = 126;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)
     const HISTORY_SIZE = 1500;
     const REQUEST_TIMEOUT = 12000;
@@ -3419,6 +3419,7 @@
     const BADGE_LOGO = 'min-h-[2.75rem] min-w-[2.75rem] flex items-center gap-2 rounded-2xl py-0.5 pr-1 text-left';
 
     const updateControlsUI = () => {
+        if (zvukyHra) zvukyHra.screen(screen);
         // Procvičování okruhu nebo chyb patří k učení
         const fromLearn = mode === 'practice' && (pool.kind === 'collection' || pool.kind === 'mistakes' || pool.kind === 'review' || pool.kind === 'obor');
         const section = screen === 'learn' ? 'learn' : screen === 'mode' ? (modeGame && modeGame.kind === 'midnight' ? 'home' : 'practice') : screen === 'round' ? (mode === 'daily' || mode === 'challenge' || mode === 'quiz' || mode === 'vikend' ? 'home' : fromLearn ? 'learn' : 'practice') : 'home';
@@ -4223,6 +4224,8 @@
         hrajDal: hrajDalCtl, prehled: prehledCtl
     }) : null;
     const renderDnes = () => (dnesCtl ? dnesCtl.render() : '');
+    // Zvuky ve hře (zvuky-hra-ui.js): kdy se co stáhne a zvuky společné víc hrám
+    const zvukyHra = window.MudrlantZvukyHra && Sound ? window.MudrlantZvukyHra.create({ Sound, screen: () => screen, dnes: () => dnesCtl, today: () => getDayKey(), readJson, writeJson }) : null;
 
     // ----- Záložka Hrát: volná hra podle chuti (Mix, 16 témat, režimy) -----
     // Rozehraná otázka tréninku (Domů uprostřed otázky, obnovená relace) jde dohrát tlačítkem vedle Mixu
@@ -4269,7 +4272,7 @@
             ...(Modes ? Modes.IDS.map(id => modeTile(`data-action="mode-tile" data-mode="${id}" title="${escapeHtml(`${Modes.MODES[id].title}: ${Modes.MODES[id].tagline}`)}"`, modeBadge(id, 'h-9 w-9 short:h-8 short:w-8', 'h-5 w-5'), escapeHtml(Modes.MODES[id].title))) : []),
             ...(mapaCtl ? [modeTile('data-action="map-tile" title="Na mapě: výprava po deseti místech"', uiArt('rezim-mapa', 'h-9 w-9 short:h-8 short:w-8'), 'Na mapě')] : []),
             // Seřaď to (sorting.js): vlastní obrázek (č. 1305 serad-to)
-            ...(sortingCtl ? [modeTile('data-action="sorting-open" title="Seřaď to: seřaď karty podle vlastnosti, bez časovače"', uiArt(SORTING_ART, 'h-9 w-9 short:h-8 short:w-8'), 'Seřaď to')] : []),
+            ...(sortingCtl ? [modeTile('data-action="sorting-open" title="Seřaď to: seřaď knihy podle vlastnosti, bez časovače"', uiArt(SORTING_ART, 'h-9 w-9 short:h-8 short:w-8'), 'Seřaď to')] : []),
             // Váhy (vahy-ui.js): vyrovnej váhu závažími se skrytými čísly
             ...(vahyCtl ? [modeTile('data-action="vahy-open" title="Váhy: vyrovnej váhu závažími, čísla uvidíš až na konci"', uiArt(VAHY_ART, 'h-9 w-9 short:h-8 short:w-8'), 'Váhy')] : []),
             // Hádej, co jsem a Hádej, kde jsem (hadej-co-ui.js, hadej-kde-ui.js): hádanky s Mudrlantem detektivem a cestovatelem
@@ -4773,7 +4776,12 @@
         const resultPhoto = document.getElementById('result-photo');
         if (resultPhoto) showPhoto(resultPhoto, current.photoUrl);
         const guessMap = document.getElementById('map-guess');
-        if (guessMap && MapQuestion) MapQuestion.mountResult(guessMap, current, round && round.map, { loadMap: loadMapData });
+        if (guessMap && MapQuestion) MapQuestion.mountResult(guessMap, current, round && round.map, { loadMap: loadMapData }).then(((shown) => (view) => {
+            // Správné místo se na mapě ukázalo poprvé (další překreslení výsledku mlčí)
+            if (!view || !shown || shown.mapHeard || !Sound) return;
+            shown.mapHeard = true;
+            Sound.follow('mapa-odkryti');
+        })(round));
         const satellite = document.getElementById('result-satellite');
         if (satellite && current.coords) renderTiles(satellite, current.coords.lat, current.coords.lon, RESULT_SATELLITE_ZOOM);
         renderMap();
@@ -4836,7 +4844,8 @@
         } else clearInterval(tourTimer);
         if (!keepScroll) appContent.scrollTo(0, 0);
         MapQuestion.mountQuestion(appContent, data, { guess: round.mapGuess || null, loadMap: loadMapData, onConfirm: () => ACTIONS['map-confirm'](),
-            onPlace: (guess) => { if (current === data && round && !round.answered) { round.mapGuess = guess; persistState(); } } });
+            onPlace: (guess) => { if (current === data && round && !round.answered) { round.mapGuess = guess; if (Sound) Sound.play('mapa-spendlik'); persistState(); } } });
+        if (Sound) Sound.prepare('mapa');
     };
     // --- Body ve hře: čip v záhlaví otázky (výzva, zápas turnaje, Kvíz dne a trénink) a součet ve výsledku otázky ---
     // Výzva a turnaj sčítají uložené odpovědi, Kvíz dne svůj pokus, trénink body od chvíle, kdy hráč začal hrát tohle téma (mix, okruh, chyby).
@@ -5719,7 +5728,7 @@
         // Vlastní obrázek může mít ikony (pečeť pomůcky do Dobývání) nebo obarvené vejce z Hnízda (turnaj)
         if (item.art) { renderIcons(card); if (nestCtl) nestCtl.tint(card); }
         // Zvuk oslavy (nová úroveň, titul, odznak) zazní, až se karta ukáže
-        if (item.sound && Sound) Sound.play(item.sound);
+        if (item.sound && Sound) Sound.follow(item.sound);
         const done = () => { if (!card.isConnected) return; card.remove(); setTimeout(nextCelebration, 250); };
         card.addEventListener('click', done);
         setTimeout(done, 4500);
@@ -5820,12 +5829,12 @@
         if (levelNow > levelBefore) {
             const newTitle = titleForLevel(levelNow) !== titleForLevel(levelBefore);
             // Nový titul slaví sova jeho stupně (sova titulu v barvě mého obleku)
-            showCelebration(newTitle ? titleOwlPose(levelNow) : 'oslava', newTitle ? 'Nový titul' : `Úroveň ${levelNow}`, newTitle ? `${titleForLevel(levelNow)} (úroveň ${levelNow})` : titleForLevel(levelNow), newTitle ? 'title' : 'level');
+            showCelebration(newTitle ? titleOwlPose(levelNow) : 'oslava', newTitle ? 'Nový titul' : `Úroveň ${levelNow}`, newTitle ? `${titleForLevel(levelNow)} (úroveň ${levelNow})` : titleForLevel(levelNow), newTitle ? 'vysledky-titul' : 'vysledky-uroven');
         }
         // Nový odznak ukáže svůj symbol (jako v Odznacích), který dopadne jako razítko (cele-stamp); bez symbolu sova
         badgeTitles.slice(0, 3).forEach(title => {
             const badge = freshBadgeIds.map(id => BADGE_BY_ID[id]).find(entry => entry && entry.title === title);
-            showCelebration('oslava', 'Nový odznak', title, 'badge', badge ? badgeCelebrationArt(badge) : '');
+            showCelebration('oslava', 'Nový odznak', title, 'vysledky-odznak', badge ? badgeCelebrationArt(badge) : '');
         });
         if (badgeTitles.length > 3) showCelebration('oslava', 'Další odznaky', `a ještě ${badgeTitles.length - 3}`);
         albumFresh.forEach(celebrateAlbum);
@@ -5949,7 +5958,7 @@
         // Sázka vyrovnaná na pozadí (po načtení výzev): výhra oslavou, prohra a remíza krátkou zprávou
         notify: (result) => {
             const f = result.unit === 'f';
-            if (result.delta > 0) showCelebration('vitez', 'Sázka je tvoje!', `${Bets.formatDelta(result.delta, result.unit)} za vyhranou sázku`, 'badge');
+            if (result.delta > 0) showCelebration('vitez', 'Sázka je tvoje!', `${Bets.formatDelta(result.delta, result.unit)} za vyhranou sázku`, 'sazky-vyhra');
             else if (result.outcome === 'loss') showToast(f ? `Sázka nevyšla: ${Bets.formatDelta(result.delta, 'f')}.` : result.delta ? `Sázka nevyšla: ${Bets.formatDelta(result.delta)}. Úroveň zůstává.` : 'Sázka nevyšla, ale úroveň je v bezpečí.');
             else if (result.outcome === 'draw') showToast(f ? 'Sázka skončila remízou, peříčka zůstávají.' : 'Sázka skončila remízou, XP zůstávají.');
         },
@@ -6004,7 +6013,7 @@
         if (!amount) return null;
         try {
             const row = await BetsApi.offer(code, amount, draft.taunt, unit);
-            if (row) { BetsCtl.remember(row); betNest(row); }
+            if (row) { BetsCtl.remember(row); betNest(row); if (Sound) Sound.play('sazky-vklad'); }
             return row;
         } catch (error) {
             showToast(`${error && error.message ? error.message : 'Sázku se nepodařilo nabídnout.'} Hraje se bez sázky.`);
@@ -6032,7 +6041,7 @@
         const panel = root && root.querySelector('[data-bet-result]');
         if (!panel) return false;
         const won = panel.dataset.betResult === 'won';
-        return Bets.pour(panel, { reduced: reducedMotion(), sound: Sound ? () => { Sound.play('coins'); if (won) Sound.vibrate('record'); } : null });
+        return Bets.pour(panel, { reduced: reducedMotion(), sound: Sound ? () => { Sound.play(won ? 'sazky-vyhra' : 'coins'); if (won) Sound.vibrate('record'); } : null });
     };
     // Detail výzvy: nabídka sázky (vyzvaný ještě nehrál), stav sázky, nebo výsledek s mincemi
     const betDetail = ({ code, def, user, info, results, mine }) => {
@@ -6053,7 +6062,7 @@
     const answerStake = async (code, accept) => {
         try {
             const row = await BetsApi.answer(code, accept);
-            if (row) { BetsCtl.remember(row); betNest(row); }
+            if (row) { BetsCtl.remember(row); betNest(row); if (accept && Sound) Sound.play('sazky-vklad'); }
             return null;
         } catch (error) {
             return error && error.message ? error.message : 'Sázku se nepodařilo potvrdit. Zkus to znovu.';
@@ -6652,7 +6661,7 @@
             const length = Rewards.streakEndingAt(quizDaysKnown(), Rewards.addDays(result.day, -1), Rewards.frozenForQuiz(before));
             const reason = `Kvíz dne: nebyl dohraný (série ${plural(length, 'den', 'dny', 'dní')})`;
             logFreeze(result.day, [reason]);
-            showCelebration('serie', 'Ochrana série zabrala', `Zachráněný den ${Rewards.formatDay(result.day)}. Nevyšlo: ${reason}. ${left ? `Zbývá ${left} ${Rewards.freezeWord(left)}.` : 'Další ochranu získáš z truhly nebo za 7 dní v řadě.'}`);
+            showCelebration('serie', 'Ochrana série zabrala', `Zachráněný den ${Rewards.formatDay(result.day)}. Nevyšlo: ${reason}. ${left ? `Zbývá ${left} ${Rewards.freezeWord(left)}.` : 'Další ochranu získáš z truhly nebo za 7 dní v řadě.'}`, 'vysledky-ochrana');
             setTimeout(() => { if (mainShown()) renderHeaderChips(); }, 0);
         }
     }) : null;
@@ -6705,6 +6714,7 @@
             if (!button.isConnected) return;
             if (!rescueStreak(button.dataset.topic)) return;
             showToast(`Série v tématu ${TOPIC_BY_ID[button.dataset.topic].title} je zachráněná.`);
+            if (Sound) Sound.play('vysledky-ochrana');
             paintTab();
             if (rescuableTopics().length) openStreakRescue(); else closeDialog();
         } });
@@ -6888,7 +6898,7 @@
             saveProgress(progress);
             opened = result;
             paint();
-            if (Sound) Sound.play('record');
+            if (Sound) Sound.play('vysledky-truhla');
             announce(levelBefore, levelProgress(progress.xp).level, titles);
             applyLook();
             updateControlsUI();
@@ -7071,7 +7081,7 @@
             saveProgress(progress);
             opened = result;
             paint();
-            if (Sound) Sound.play('record');
+            if (Sound) Sound.play('vysledky-truhla');
             announce(levelBefore, levelProgress(progress.xp).level, titles);
             applyLook();
             updateControlsUI();
@@ -7372,6 +7382,7 @@
             }
             const dayStreak = topicStreak(stats.daily[current.topic], undefined, current.topic);
             counters.bestStreak = Math.max(counters.bestStreak, dayStreak);
+            round.streakDay = round.correct && dayStreak > 1;
             if (round.correct && [3, 7, 14, 30, 60, 100, 200, 365].includes(dayStreak)) {
                 // S výhledem na další odměnu za sérii (odznaky do této délky se počítají jako získané, dostane je hráč právě teď)
                 const serie = BADGE_GROUPS.find(group => group.id === 'serie');
@@ -7579,6 +7590,7 @@
         // Zvuk odpovědi (Nevím = bez zvuku); oslavy nové úrovně a odznaku zazní až po něm
         if (Sound && !gaveUp) Sound.answer(correct);
         recordResult();
+        if (zvukyHra) zvukyHra.answered(correct, { day: Boolean(round.streakDay) });
         // Přivolaný parťák zareaguje a otázku, ve které se spletl, si zapamatuje (partak-rada-ui.js)
         if (partakRada) partakRada.answered();
         // Archiv: bez Rozpisu odpovědí, souhrnu odpovědí na serveru i Hnízda
@@ -7607,6 +7619,7 @@
         // Nově odemčená nápověda se hned ukáže ve své záložce
         round.tab = current.hints[round.hintLevel - 2].key;
         hintFresh = round;
+        if (Sound) Sound.play('otazky-napoveda');
         renderRound({ keepScroll: true });
     };
 
@@ -9101,6 +9114,7 @@
         if (game.kind === 'midnight') midnightCtl.keep(game, current, true);
         noteModeAnswer(current, Boolean(choice.correct));
         if (Sound) Sound.answer(Boolean(choice.correct));
+        if (zvukyHra) zvukyHra.answered(Boolean(choice.correct));
         freshVerdicts.add(round);
         // Přežití (bez spěchu): místo panelu otázky karta odpovědi s popisem z Wikipedie a fotkou, dál až klepnutím na Další otázka
         round.resultTab = 'about';
@@ -9190,7 +9204,7 @@
         game.outcome = outcome;
         game.phase = 'result';
         if (outcome.record) {
-            if (Sound) { Sound.play('record'); Sound.vibrate('record'); }
+            if (Sound) { Sound.follow('vysledky-rekord'); Sound.vibrate('record'); }
             showCelebration('vitez', 'Nový rekord!', `${def.title} · ${modeTopicOf(game).title}: ${Modes.scoreLabel(game.kind, game.score)}`);
         }
         game.xp = awardModeXp(withGoldXp(outcome.xp, game), game);
@@ -9511,7 +9525,7 @@
     if (Snack && Modes) {
         snackCtl = Snack.createController({
             appContent, escapeHtml, CARD, BACK_LINK, loadingArt: LOADING_OWL,
-            readJson, writeJson, dayKey: () => getDayKey(), sound: Sound, isLoading: () => isLoading,
+            readJson, writeJson, dayKey: () => getDayKey(), sound: Sound, run: (correct) => { if (zvukyHra) zvukyHra.answered(correct); }, isLoading: () => isLoading,
             setScreen: (name) => { screen = name; }, getScreen: () => screen, renderHome, renderIcons, updateControlsUI,
             closeOverlays: () => { closeChooser(); closeSettings(); closePlaceInfo(); },
             touch: () => touchTip('snack'),
@@ -10717,6 +10731,7 @@
             recentOlder = { rows: [], loading: false, done: false, error: false };
             myRating = rating;
             incomingList = incoming;
+            if (zvukyHra) { zvukyHra.prepare('pratele'); zvukyHra.incoming(visibleIncoming().map(invite => invite.id)); }
             paintChallenges();
             // Kamarádské sázky (bets.js): mince u výzev a vyrovnání dohraných sázek (databáze bez sázek nic neukáže)
             if (betsOn()) BetsCtl.refresh(user);
@@ -12093,8 +12108,8 @@
         if (!badge || !Album) return;
         const milestone = Album.MILESTONES.find(entry => entry.id === id);
         const owner = milestone ? null : Album.SECTIONS.find(entry => `album-${entry.id}` === id);
-        if (milestone) showCelebration('vitez', `Album sbírky: ${milestone.goal} %`, `Nový titul „${badge.title}“ – můžeš ho mít u jména`, 'badge');
-        else showCelebration('oslava', `Celá sekce: ${owner ? owner.title : 'album'}`, `Nový titul „${badge.title}“ – můžeš ho mít u jména`, 'badge');
+        if (milestone) showCelebration('vitez', `Album sbírky: ${milestone.goal} %`, `Nový titul „${badge.title}“ – můžeš ho mít u jména`, 'vysledky-titul');
+        else showCelebration('oslava', `Celá sekce: ${owner ? owner.title : 'album'}`, `Nový titul „${badge.title}“ – můžeš ho mít u jména`, 'vysledky-titul');
     };
     const albumHelpers = () => ({
         medal: medalHtml, avatar: (id, cls) => avatarArt(id, cls), topicIcon, styleOf,
@@ -13938,6 +13953,7 @@
         chronicleLog({ xp: attempt.xp.total });
         // Odznaky a cíle Kvízu dne (jednou za den, jako XP)
         progress.counters.quizDone += 1;
+        if (streak > 1 && Sound) Sound.follow('vysledky-serie-dne');
         if (summary.correct >= DailyQuiz.QUESTIONS) progress.counters.quizPerfect += 1;
         progress.counters.quizBestStreak = Math.max(progress.counters.quizBestStreak, streak);
         earnStreakFreeze('q', day, streak);
@@ -14421,7 +14437,7 @@
         const state = loadMystery();
         const entry = state.days[day];
         const shown = Mystery.cluesAt(Date.now());
-        if (entry && day === Mystery.pragueDay(Date.now()) && entry.seen < shown) { entry.seen = shown; saveMystery(state); }
+        if (entry && day === Mystery.pragueDay(Date.now()) && entry.seen < shown) { entry.seen = shown; saveMystery(state); if (Sound) Sound.play('tajemna-napoveda'); }
     };
     // Statistiky a přátelé (po dořešení nebo za minulý den); server je dává jen za posledních 30 dní (Mystery.STATS_DAYS)
     const loadMysteryStats = async () => {
@@ -14570,7 +14586,7 @@
         const after = state.days[view.day];
         const left = Mystery.tipsLeft(after);
         mysteryNotice(view, correct ? '' : mysteryWrongNotice(label, left, 'Tipy na dnešek došly, odpověď se dozvíš zítra.'));
-        if (Sound) Sound.play(correct ? 'correct' : 'wrong');
+        if (Sound) Sound.play(correct ? 'tajemna-rozlusteni' : 'wrong');
         if (!correct && Sound) Sound.vibrate('wrong');
         if (correct) awardMysteryXp(view.day);
         renderMystery();
@@ -14626,6 +14642,7 @@
         if (!Mystery || !view || !view.archive || !view.archive.play || !view.archive.data || screen !== 'mystery') return;
         Object.assign(view.archive, Mystery.archiveClue(view.archive));
         view.notice = '';
+        if (Sound) Sound.play('tajemna-napoveda');
         // Nová nápověda je nahoře v seznamu, hned pod tlačítkem (obrazovka zůstane, kde je)
         renderMystery();
     };
@@ -14641,7 +14658,7 @@
         Object.assign(play, Mystery.archiveTip(play, { text: label, correct, at: Date.now() }));
         const left = Mystery.tipsLeft(play.entry);
         mysteryNotice(view, correct ? '' : mysteryWrongNotice(label, left, 'Tipy došly, odpověď je nahoře.'));
-        if (Sound) Sound.play(correct ? 'correct' : 'wrong');
+        if (Sound) Sound.play(correct ? 'tajemna-rozlusteni' : 'wrong');
         if (!correct && Sound) Sound.vibrate('wrong');
         const over = Mystery.archiveDone(play);
         if (over) {
@@ -14947,7 +14964,7 @@
     };
     // Nástup: boss spadne do arény (CSS), zařve a řeč se píše po písmenech (bez pohybu se ukáže celá hned)
     const bossEntrance = () => {
-        if (Sound) Sound.play('bossRoar');
+        if (Sound) Sound.play('boss-prichod');
         const target = appContent.querySelector('[data-boss-speech-text]');
         if (!target || reducedMotion()) return;
         // Zbytek řeči je v bublině neviditelně od začátku: bublina má hned plnou výšku a nic pod ní neposkakuje
@@ -15280,7 +15297,8 @@
             state.open.shown = { ...state.open.shown, at: state.open.shown.at + Boss.FREE_HINT_MS };
             saveBoss(state);
         } else return;
-        if (Sound) Sound.play(kind === 'freeze' ? 'tick' : 'record');
+        // Nápověda zdarma zní jako každá nápověda (showBossHint)
+        if (Sound && kind !== 'free_hint') Sound.play(kind === 'freeze' ? 'tick' : 'record');
         repaintBossItems();
         bossTick();
     };
@@ -15332,6 +15350,7 @@
         renderIcons(box);
         mountPanels();
         markFreshHintTab(box);
+        if (Sound) Sound.play('otazky-napoveda');
     };
     // Hodiny: běží od ukázání otázky; v posledních 5 sekundách tikají, po vypršení se počítá chyba
     const bossTick = () => {
@@ -15526,7 +15545,7 @@
         box.insertAdjacentHTML('afterbegin', Boss.bubbleHtml(bossFight.boss, text, kind));
     };
     // Efekty zásahu: záblesk, otřes, letící číslo poškození (u plného bonusu „Rychlý zásah!“), jiskry
-    const bossHitFx = (damage, fast, big) => {
+    const bossHitFx = (damage, fast, big, { double = false, won = false } = {}) => {
         const strip = document.getElementById('boss-strip');
         if (!strip) return;
         replay(strip.querySelector('[data-boss-flash]'), big ? 'boss-flash-big' : 'boss-flash-on');
@@ -15536,14 +15555,14 @@
             fx.insertAdjacentHTML('beforeend', `<span class="boss-spark"></span><span class="boss-dmg${fast ? ' boss-dmg-big' : ''}">−${damage}</span>${fast ? '<span class="boss-dmg-tag">Rychlý zásah!</span>' : ''}`);
             setTimeout(() => { fx.innerHTML = ''; }, 1300);
         }
-        if (Sound) { Sound.play(big ? 'bossStage' : 'bossHit'); Sound.vibrate(big ? 'bossStage' : 'bossHit'); }
+        if (Sound) { Sound.follow(big || double ? 'boss-zasah-velky' : 'boss-zasah'); if (won) Sound.follow('boss-porazen'); Sound.vibrate(big ? 'bossStage' : 'bossHit'); }
     };
     // Chyba: srdce praskne, boss se posměje, okraj obrazovky zčervená
     const bossMissFx = () => {
         const strip = document.getElementById('boss-strip');
         if (strip) replay(strip.querySelector('.boss-body'), 'boss-laugh');
         replay(document.getElementById('boss-fight'), 'boss-ouch');
-        if (Sound) { Sound.play('bossLaugh'); Sound.vibrate('wrong'); }
+        if (Sound) { Sound.play('boss-smich'); Sound.vibrate('wrong'); }
     };
     const bossFeedback = (fight, before, after, { correct, ms }) => {
         const boss = fight.boss;
@@ -15552,7 +15571,7 @@
         let kind;
         let wait;
         if (correct) {
-            bossHitFx(before.hp - after.hp, Boss.speedBonus(ms) >= Boss.SPEED_BONUS, stageChanged);
+            bossHitFx(before.hp - after.hp, Boss.speedBonus(ms) >= Boss.SPEED_BONUS, stageChanged, { double: Boolean(round && round.double), won: after.won });
             paintBossStatus(after);
             if (after.won) { line = Boss.lineFor(boss, 'defeat', 4, Math.random, fight.lastLine); kind = 'defeat'; wait = 2800; }
             else if (stageChanged) { line = Boss.lineFor(boss, 'stage', after.stage, Math.random, fight.lastLine); kind = 'stage'; wait = 2400; }
@@ -15610,6 +15629,7 @@
         bossResult = { week: open.week, boss, status: done.status, n: open.n, firstWin: done.firstWin, emblemNew: done.status.won && emblemNew, xp,
             line: (fight && fight.lastLine) || Boss.lineFor(boss, done.status.won ? 'defeat' : 'win') };
         if (bossRanked()) pushBossAttempts().then(() => refreshBossServer(true));
+        if (zvukyHra) zvukyHra.gameDone();
         if (silent) return;
         current = null;
         round = null;
@@ -15646,7 +15666,7 @@
         const verdict = appContent.querySelector('[data-boss-verdict]');
         if (verdict) verdict.focus({ preventScroll: true });
         if (Sound) {
-            if (won) { Sound.play('bossDown'); Sound.play('record'); Sound.vibrate('record'); } else Sound.play('bossLaugh');
+            if (won) { Sound.play('boss-vyhra'); Sound.vibrate('record'); } else Sound.play('boss-smich');
         }
     };
     // Sdílet výsledek souboje: obrázek 1080 × 1350 jako obrazovka výsledku, jen zjednodušený (share-card-boss.js), s krátkým textem
@@ -16089,7 +16109,7 @@
             calm: () => mainShown() && navTab === 'dnes' && celebrationCalm() && !celebrating && !document.getElementById('celebration'),
             showCelebration: (...args) => showCelebration(...args),
             repaint: () => paintTab('dnes'),
-            badges: cleanBadges,
+            badges: cleanBadges, sound: Sound,
             reduced: () => Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
         });
     }
@@ -16237,6 +16257,7 @@
     // day = den, ke kterému hra dne patří: dohraná po půlnoci dostane odměnu za svůj den a dnešní zůstane na dnešní hru
     const nestGame = (game, { day = '', ...ctx } = {}) => {
         markPlayed();
+        if (zvukyHra && game !== 'vyzva' && game !== 'trenink') zvukyHra.gameDone();
         try {
             if (!nestCtl) return;
             // (špatné datum v zařízení: odměna jen za skutečný dnešek a bez vejce za sérii, dny hry nejsou skutečné; oddíl 107)
@@ -16439,6 +16460,7 @@
         Social.tournamentNoticesSeen(notices.map(notice => notice.id)).catch(() => {});
         if (!items.length) return;
         // Večerní připomínka neodehraného zápasu: kdo nemá zapnutá upozornění, dostane po zavření okna nabídku (nejvýš jednou za 7 dní)
+        if (items.some(({ notice }) => notice.kind === 'eliminated_noplay') && Sound) Sound.follow('turnaj-vyrazeni');
         if (items.some(({ notice }) => notice.kind === 'unplayed')) schedulePushOffer('tournament');
         const shareViews = new Map();
         showDialog('Turnaj', `
@@ -16454,7 +16476,7 @@
         });
         const medals = items.filter(({ notice, info }) => notice.kind === 'result' && info.place >= 1 && info.place <= 3).map(({ info }) => info.place);
         if (items.some(({ notice }) => notice.kind === 'result')) afterNotices(() => {
-            medals.forEach(place => showCelebration(place === 1 ? 'vitez' : 'oslava', place === 1 ? 'Vítěz turnaje' : `${place}. místo v turnaji`, 'Gratulujeme!'));
+            medals.forEach(place => showCelebration(place === 1 ? 'vitez' : 'oslava', place === 1 ? 'Vítěz turnaje' : `${place}. místo v turnaji`, 'Gratulujeme!', place === 1 ? 'turnaj-vitez' : 'vysledky-medaile'));
             items.filter(({ notice, info }) => notice.kind === 'result' && info.place <= 3).forEach(({ notice, info }) => nestTournament(notice.tournament_id, info.place));
             applyTournamentProgress({ stats: true });
         });
@@ -16546,7 +16568,7 @@
         if (seen === key) return;
         writeJson(PRESTIGE_SEEN, key);
         if (seen && String(seen).startsWith(`${view.prestige}:`) && Number(String(seen).split(':')[1]) < view.level) {
-            showCelebration('oslava', `Prestiž ★${view.prestige}`, `Úroveň ${view.level}${view.canPrestige ? ' – můžeš do další prestiže!' : ''}`, 'level', prestigeCelebrationArt(view.prestige));
+            showCelebration('oslava', `Prestiž ★${view.prestige}`, `Úroveň ${view.level}${view.canPrestige ? ' – můžeš do další prestiže!' : ''}`, 'vysledky-uroven', prestigeCelebrationArt(view.prestige));
         }
     };
     const doPrestige = async () => {
@@ -17033,6 +17055,8 @@
             }));
             if (!signedUser() || signedUser().id !== user.id) return;
             tournamentView = views.filter(view => view.tournament.status !== 'finished' || view.state.playing);
+            // Výsledek zápasu, který rozhodl až soupeř: postup nebo vyřazení zazní, jakmile se o něm hráč dozví (jednou)
+            if (zvukyHra && screen === 'home') { zvukyHra.prepare('turnaj'); tournamentView.forEach(view => zvukyHra.tournament(view.tournament.id, view.state)); }
             // Odměna do Hnízda za umístění i bez zprávy (zprávu mohlo ukázat jiné zařízení)
             tournamentView.filter(view => view.state.phase === 'finished' && view.state.playing && view.state.place <= 3).forEach(view => afterNotices(() => nestTournament(view.tournament.id, view.state.place)));
             // Rozehraný zápas bez uložené relace: eviduje-li server odpovědi (schéma 3), karta nabídne Pokračovat místo „nedokončil“
@@ -18033,6 +18057,7 @@
         renderIcons(appContent);
         appContent.scrollTo(0, 0);
         updateControlsUI();
+        if (zvukyHra && state === 'ok') zvukyHra.tournament(tour.tid, info);
     };
     // Reakce po zápase (👍 🔥 😅 🤝) na obrazovce výsledku výzvy nebo zápasu turnaje; opakovaná reakce tu první přepíše
     const sendReaction = async (emoji, toId) => {

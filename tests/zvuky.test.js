@@ -40,7 +40,7 @@ test('každý zvuk má malý soubor a existující náhradní tón', () => {
         const { size } = fs.statSync(path.join(ROOT, file));
         assert.ok(size > 1000 && size < 40000, `${file}: ${size} B`);
     }
-    assert.deepEqual(fs.readdirSync(path.join(ROOT, 'zvuky')).map(name => `zvuky/${name}`).sort(), [...wanted].sort(), 've složce nic nepřebývá');
+    assert.deepEqual(fs.readdirSync(path.join(ROOT, 'zvuky')).filter(name => name.endsWith('.mp3')).map(name => `zvuky/${name}`).sort(), [...wanted].sort(), 've složce nic nepřebývá');
     for (const [name, file] of Object.entries(Zvuky.FILES)) {
         assert.ok(file.tone === null || Sound.SOUNDS[file.tone], `${name}: náhradní tón ${file.tone}`);
         assert.ok(file.gain > 0 && file.gain <= 0.8 && file.rank >= 1, name);

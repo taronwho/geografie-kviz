@@ -113,13 +113,16 @@
         jezero: { y: 1190, x: 14, name: 'Vyčistit tůňku', tool: NET, done: 'Voda v tůňce je zase čistá a průzračná.' },
         paseka: { y: 1246, name: 'Uklidit paseku', tool: BROOM, done: 'Mechový pelíšek na pasece je čistý a voní květinami.' },
         svatyne: { y: 1238, name: 'Omést svatyni', tool: BROOM, done: 'Kamenný oltář je ometený a hnízdo voní podzimním listím.' },
-        tun: { y: 1235, x: 12, name: 'Vyčistit dno', tool: NET, done: 'Oblázky na dně jsou čisté a voda průzračná.' }
+        tun: { y: 1235, x: 12, name: 'Vyčistit dno', tool: NET, done: 'Oblázky na dně jsou čisté a voda průzračná.' },
+        tundra: { y: 1191, name: 'Vymést důlek', tool: BROOM, done: 'Důlek na kopečku je čistý a suchý.' },
+        zeland: { y: 1209, name: 'Uhrabat listí', tool: RAKE, done: 'Listí před norou je uhrabané a načechrané.' }
     };
     // Místo bez řádku (nový domov): čára podle usazení tvora (nest-domovy-ui.js BED_*), nepořádek ze skalního výklenku a obecné texty
     const BASE_Y = 1147;
     // Tajemné hnízdo (jen mládě, které tu čeká na svůj domov): mechový pelíšek má nepořádek dubu
     const TAJNE_MESS = { y: BASE_Y + DomovyUi.bedY('tajne1') + Math.round(DomovyUi.bedPx('tajne1') * 0.74), art: 'nest', name: 'Vymést hnízdo', tool: BROOM, done: 'Mechový pelíšek je vymetený a čistý.' };
-    const messPlace = (place) => MESS_PLACE[place] || (DomovyUi.isTajne(place) ? TAJNE_MESS : null) || {
+    const TUNKA_MESS = { x: DomovyUi.bedX('tajne21'), y: BASE_Y + DomovyUi.bedY('tajne21') + Math.round(DomovyUi.bedPx('tajne21') * 0.74), art: 'tun', name: 'Vyčistit tůňku', tool: NET, done: 'Voda v tůňce je zase čistá a průzračná.' };
+    const messPlace = (place) => MESS_PLACE[place] || (DomovyUi.isTajne(place) ? (DomovyUi.isTunka(place) ? TUNKA_MESS : TAJNE_MESS) : null) || {
         y: BASE_Y + DomovyUi.bedY(place) + Math.round(DomovyUi.bedPx(place) * 0.74), x: DomovyUi.bedX(place), art: 'skala',
         name: 'Uklidit', tool: BROOM, done: 'Všude je zase čisto.'
     };
