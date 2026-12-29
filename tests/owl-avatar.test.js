@@ -34,11 +34,12 @@ test('sova jako obrázek profilu: parseOwl zahodí neznámé a špatně umístě
 test('sova jako obrázek profilu: owlAvatarHtml kreslí zadanou sovu s data-keep a jen platné vrstvy', () => {
     const html = Owl.owlAvatarHtml('robe=zelena;head=koruna.modra;face=bryle.original;hand=neznamy.cervena');
     // Brýle monokl nahradí: cizí sova je bez něj (logo bez monoklu v barvě obleku)
-    assert.match(html, /^<span class="relative inline-flex shrink-0 h-\[88%\]"><img data-keep src="icons\/logo-bez-monoklu-zelena\.webp" alt="" class="h-full w-auto">/);
+    assert.match(html, /^<span class="relative isolate inline-flex shrink-0 h-\[88%\]"><img data-keep src="icons\/logo-bez-monoklu-zelena\.webp" alt="" class="h-full w-auto">/);
     assert.ok(html.includes('src="icons/doplnky/bryle.webp"') && html.includes('src="icons/doplnky/koruna-modra.webp"'));
     assert.ok(!html.includes('neznamy'));
     const layers = html.match(/<img [^>]+>/g).slice(1);
-    assert.equal(layers.length, 2);
+    assert.equal(layers.length, 4, 'dva doplňky a jejich lemy');
+    assert.ok(html.includes('src="icons/doplnky/bryle-lem.webp"') && html.includes('src="icons/doplnky/koruna-lem.webp"'));
     assert.ok(layers.every(tag => tag.includes('data-keep') && !tag.includes('data-owl-layer')), 'vrstvy cizí sovy pozorovatel nepřebarví ani nepřepíše');
     assert.match(Owl.owlAvatarHtml('robe=vinova'), /src="icons\/logo\.webp"/);
     assert.match(Owl.owlAvatarHtml(Owl.parseOwl('robe=cerna'), 'h-8'), /icons\/logo-cerna\.webp" alt="" class="h-8"/);
@@ -83,6 +84,6 @@ test('sova jako profilovka: vlastní barva z palety (h<odstín>) se zapíše, p�
     assert.equal(parsed.acc.head.color, 'h210');
     assert.equal(parsed.acc.face.color, 'zelena');
     assert.equal(Owl.parseOwl('head=koruna.h213').acc.head.color, 'original', 'neplatný odstín se zahodí');
-    assert.match(Owl.owlAvatarHtml(text, 'h-full w-auto'), /hue-rotate-\[170deg\]/);
+    assert.match(Owl.owlAvatarHtml(text, 'h-full w-auto'), /data-acc-hue="210" src="icons\/doplnky\/koruna-modra\.webp"/);
     assert.equal(Look.customHue('h210'), 210);
 });

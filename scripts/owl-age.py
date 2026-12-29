@@ -1,5 +1,5 @@
 # Mudrlant stárne (look.js AGE_STAGES): z obrázků branding/sova-vek-<n>.jpg (sova bez monoklu, stejná póza jako branding/sova-bez-monoklu.jpg)
-# vyrobí icons/logo-vek<n>-bez-monoklu.webp a s monoklem icons/logo-vek<n>.webp ve stejném rámu jako icons/logo.webp (258×320), takže
+# vyrobí icons/logo-vek<n>-bez-monoklu.webp a s monoklem icons/logo-vek<n>.webp ve stejném rámu jako icons/logo.webp (387×480), takže
 # na ně sedí doplňky. Obrázek se zarovná na původní sovu (scripts/owl-accessories.py align), průhlednost se vyřízne z tmavého pozadí
 # (jako scripts/logo-cutout.py) a monokl se přenese z původní sovy: jen zlaté obroučky, řetízek a jejich tmavý obrys, sklo a oko pod ním
 # zůstanou ze stárnoucí sovy. Barvy obleku pak: ONLY=logo-vek2,logo-vek2-bez-monoklu,… python3 scripts/owl-robes.py
@@ -46,6 +46,27 @@ def monocle_over(aged, base):
     return np.clip(aged.astype(np.float32) * (1 - a) + base.astype(np.float32) * a, 0, 255).astype(np.uint8)
 
 
+RIM = (254, 225, 177)  # lem základní sovy a lemy doplňků (scripts/oblekani/build.py)
+
+
+def even_rim(rgb, alpha):
+    """Světlý lem kolem stárnoucí sovy má ve zdroji trochu jiný odstín než u základní sovy a než lemy doplňků; srovná se na stejný.
+    Jen pás souvislý s okrajem samolepky, světlé peří uvnitř obrysu zůstane."""
+    f = rgb.astype(np.float32)
+    solid = (alpha > 0.98).astype(np.uint8)
+    dist = cv2.distanceTransform(solid, cv2.DIST_L2, 5)
+    cream = np.median(f[(dist > 6) & (dist < 10)], axis=0)
+    near = (np.abs(f - cream).max(axis=2) < 42) & (solid > 0)
+    count, labels = cv2.connectedComponents(near.astype(np.uint8))
+    outer = np.isin(labels, np.setdiff1d(np.unique(labels[(dist > 0) & (dist < 6)]), 0)) & (dist < 60)
+    outer = cv2.dilate(outer.astype(np.uint8), np.ones((3, 3), np.uint8)) | ((dist < 4) & (dist > 0)).astype(np.uint8)
+    weight = cv2.GaussianBlur(outer.astype(np.float32), (0, 0), 1.0)
+    light = np.clip(f.mean(axis=2) / cream.mean(), 0, 1)  # přechod do tmavého obrysu dostane jen podíl
+    out = np.clip(f + (np.array(RIM, np.float32) - cream) * (weight * light)[..., None], 0, 255)
+    out[dist < 6] = RIM  # krajní body mají v sobě tmavé pozadí zdroje, na světlém pozadí by byla vidět šedá linka
+    return out.astype(np.uint8)
+
+
 def to_logo(rgb, alpha, frame, path):
     x0, y0, w, h = frame
     size = Image.open(acc.LOGO).size
@@ -64,6 +85,7 @@ def main(stages):
         img = np.asarray(Image.open(os.path.join(ROOT, 'branding', f'sova-vek-{n}.jpg')).convert('RGB'))
         aged = acc.align(base, img, border=0)
         alpha = cutout_alpha(aged)
+        aged = even_rim(aged, alpha)
         to_logo(aged, alpha, frame, os.path.join(ROOT, 'icons', f'logo-vek{n}-bez-monoklu.webp'))
         to_logo(monocle_over(aged, base), alpha, frame, os.path.join(ROOT, 'icons', f'logo-vek{n}.webp'))
 

@@ -510,7 +510,7 @@ html.kb-typing .taj-form { position: sticky; top: 0; z-index: 10; margin: 0 -0.7
    jsou nad ní), skrytá. Rozsvítí ji jen krátká animace (WAAPI) po získání XP nebo nové úrovni. Při „omezit pohyb“ se vůbec nevloží. */
 .owl-vyraz { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; opacity: 0; pointer-events: none; user-select: none; }
 
-/* Vlajka státu na vlaječce sovy se maskou ořízne na tvar plátna (vnitřek bez obrysu, scripts/owl-accessories.py) */
+/* Vlajka státu na vlaječce sovy se maskou ořízne na tvar plátna (vnitřek bez obrysu, scripts/oblekani/export.py) */
 .owl-flag { -webkit-mask-image: url(icons/doplnky/vlajka-maska.webp); mask-image: url(icons/doplnky/vlajka-maska.webp); -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
 /* Vlnění vlajky: SVG filtr #owl-flag-wave (inline <svg> v index.html) posune obrázek vlajky podle mapy icons/doplnky/vlajka-vlna.webp, takže pruhy a znaky sledují střednici plátna. Bez podpory filtru zůstane vlajka rovná (vždy oříznutá maskou). */
 .owl-flag-img { filter: url(#owl-flag-wave); }
@@ -9430,6 +9430,21 @@ details.den-xp { display: block; margin-top: 0; }
 .hn-zz-lem { border-radius: 50%; border: 2.5px solid rgb(var(--zz-l) / calc(0.8 * var(--zz-a))); clip-path: inset(50% -4px -4px -4px); }
 .hn-zz-bublina { border-radius: 9999px; opacity: 0; border: 1.5px solid rgb(var(--zz-l) / 0.9); background: radial-gradient(circle at 34% 30%, rgb(255 255 255 / 0.9) 0 14%, rgb(var(--zz-l) / 0.2) 30%, rgb(var(--zz-l) / 0.12)); }
 .hn-zz-pisek { border-radius: 50%; opacity: 0; background: radial-gradient(closest-side, rgb(232 212 168 / 0.9), rgb(214 190 140 / 0.45) 60%, transparent); }
+/* Vítr, květy, déšť a slunce: výřez pozadí, který se kývá, listy, pyl a vrstva počasí přes celý záběr */
+.hn-zz-vyrez { overflow: hidden; -webkit-mask-image: radial-gradient(ellipse var(--zz-rx, 60px) var(--zz-ry, 60px) at var(--zz-x, 50%) var(--zz-y, 50%), #000 72%, transparent 98%); mask-image: radial-gradient(ellipse var(--zz-rx, 60px) var(--zz-ry, 60px) at var(--zz-x, 50%) var(--zz-y, 50%), #000 72%, transparent 98%); }
+.hn-zz-list { opacity: 0; border-radius: 0 85% 0 85%; background: linear-gradient(135deg, #a3d14b, #5f9a2b); box-shadow: 0 1px 2px rgb(20 40 10 / 0.3); }
+.hn-zz-list2 { background: linear-gradient(135deg, #e2c14c, #b9852c); }
+[data-light="noc"] .hn-zz-list { background: linear-gradient(135deg, #5d8f86, #2f5a5c); }
+.hn-zz-vanek { opacity: 0; border-radius: 9999px; background: linear-gradient(90deg, transparent, rgb(var(--zz-l) / 0.85), transparent); }
+.hn-zz-pyl { opacity: 0; border-radius: 9999px; background: radial-gradient(circle at 40% 35%, #fff3b0, #f6c52e 60%, #dd9a12); }
+.hn-zz-zar { opacity: 0; border-radius: 9999px; background: radial-gradient(closest-side, #fff7d6, rgb(255 211 105 / 0.75) 45%, transparent); }
+.hn-zz-pocasi { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.hn-zz-sero { background: linear-gradient(rgb(28 52 62 / 0.34), rgb(28 52 62 / 0.12)); }
+.hn-zz-dest { position: absolute; left: -10%; top: -200px; width: 125%; height: calc(100% + 210px); background-image: radial-gradient(ellipse 1.4px 17px at 14% 22%, rgb(var(--zz-l) / 0.95), transparent), radial-gradient(ellipse 1.2px 14px at 47% 68%, rgb(var(--zz-l) / 0.85), transparent), radial-gradient(ellipse 1.5px 19px at 79% 40%, rgb(var(--zz-l) / 0.95), transparent), radial-gradient(ellipse 1.2px 14px at 62% 12%, rgb(var(--zz-l) / 0.8), transparent); background-size: 130px 190px; }
+.hn-zz-dest2 { background-size: 84px 140px; opacity: 0.55; }
+.hn-zaz[data-lehka] .hn-zz-dest2 { display: none; }
+.hn-zz-slunce { position: absolute; inset: -6%; transform-origin: 78% 0; background: radial-gradient(ellipse 90% 75% at 78% -4%, rgb(255 236 160 / 0.75), rgb(255 214 120 / 0.32) 48%, transparent 78%), radial-gradient(ellipse 60% 34% at 50% 78%, rgb(255 206 110 / 0.34), transparent); }
+[data-light="noc"] .hn-zz-slunce { background: radial-gradient(ellipse 62% 40% at 50% 74%, rgb(255 190 110 / 0.42), transparent); }
 .hn-zz-preskoc { left: 50%; bottom: 8px; translate: -50% 0; opacity: 0; white-space: nowrap; border-radius: 9999px; background: rgb(15 23 42 / 0.62); padding: 3px 10px; font-size: 11.5px; font-weight: 700; color: #fff; }
 /* ===== Dobývání jako desková hra (návrh vzhledu, conquest-vzhled.js) =====
    Celé Dobývání leží na dřevěném stole: listiny z pergamenu s tlustým vínovým obrysem, mosazná tlačítka, kožená lišta záložek, mapa v dřevěném

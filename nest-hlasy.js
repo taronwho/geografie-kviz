@@ -38,6 +38,9 @@
         splouch: [0.75, 0.8, 'kareta koi ptakopysk'],
         syceni: [0.46, 1.9, 'uzovka varan']
     };
+    // Druh bez vlastní nahrávky půjčuje hlas jiného druhu (není to jeho skutečný hlas a nikde se tak neuvádí): dudek volá hluboké měkké
+    // „hup hup hup“, nejblíž mu je krátké houkání puštíka bělavého
+    const PUJCENE = { dudek: 'belavy' };
     // Zvuky dějů: tone = tón ze sound.js, než se soubor stáhne (null = ticho), gain, rank a takes jako v zvuky.js, s = délka,
     // kanal = zvuky, které se navzájem nehromadí (tentýž zazní znovu, až dozní)
     const DEJE = {
@@ -67,7 +70,12 @@
         'karta-otoc': { tone: 'nest', gain: 0.5, rank: 2, kanal: 'karta', s: 0.2, vary: true },
         'karta-vzacna': { tone: 'nestPet', gain: 0.32, rank: 3, kanal: 'karta', s: 2.8 },
         'balicek-otevri': { tone: 'nest', gain: 0.41, rank: 2, kanal: 'karta', s: 1.2 },
-        'burza-prodej': { tone: 'nest', gain: 0.42, rank: 2, kanal: 'nakup', s: 0.8 }
+        'burza-prodej': { tone: 'nest', gain: 0.42, rank: 2, kanal: 'nakup', s: 0.8 },
+        // Prostředí zážitku (nest-zazitek-ui.js), stahuje se jen k tvorovi, který takový zážitek má
+        'zazitek-vitr': { tone: null, gain: 0.5, rank: 1, kanal: 'zazitek', s: 3.7 },
+        'zazitek-dest': { tone: null, gain: 0.5, rank: 1, kanal: 'zazitek', s: 3.7 },
+        'zazitek-louka': { tone: null, gain: 0.42, rank: 1, kanal: 'zazitek', s: 3.7 },
+        'zazitek-slunce': { tone: null, gain: 0.36, rank: 1, kanal: 'zazitek', s: 3.7 }
     };
     const VSE = {
         ...DEJE,
@@ -80,7 +88,8 @@
     // Podoba tvora (druh nebo druh~barva) → jméno jeho zvuku
     const nameOf = (look) => {
         const sp = String(look || '').split('~')[0];
-        return HLASY[sp] ? `hlas-${sp}` : SKUPINA[sp] ? `pohyb-${SKUPINA[sp]}` : '';
+        const own = PUJCENE[sp] || sp;
+        return HLASY[own] ? `hlas-${own}` : SKUPINA[sp] ? `pohyb-${SKUPINA[sp]}` : '';
     };
     // Co se stáhne s otevřením Hnízda (vejce až s vejcem na obrazovce)
     const ZAKLAD = ['hnizdo', 'pirka', 'karta', 'balicek', 'burza', 'darek'];
@@ -108,6 +117,7 @@
             } catch (error) { /* bez zvuku */ }
         };
         const prepare = (group) => { try { const player = sound(); if (player && player.prepare) player.prepare(group); } catch (error) { /* zazní tón */ } };
+        const hush = (name, fade) => { try { const player = sound(); if (player && player.hush) player.hush(name, fade); if (VSE[name]) delete kanaly[VSE[name].kanal]; } catch (error) { /* dozní sám */ } };
         const prepareVoice = (look) => { const name = nameOf(look); if (name) prepare(name); };
         // Hlas tvora (bez podoby, třeba u vejce, jen tón)
         const voice = (look, tone = 'nestPet') => { const name = nameOf(look); if (name) play(name, tone); else if (tone) play(tone); };
@@ -137,8 +147,8 @@
             if (el.querySelector('[data-nest-creature="egg"]')) prepare('vejce');
             new Set([...el.querySelectorAll('[data-owl]')].map(owl => nameOf(owl.dataset.owl.split('|')[0])).filter(Boolean)).forEach(prepare);
         };
-        return { play, prepare, prepareVoice, voice, touch, care, pet, move, hatch, scene };
+        return { play, hush, prepare, prepareVoice, voice, touch, care, pet, move, hatch, scene };
     };
 
-    return { HLASY, POHYB, DEJE, VSE, FILES, ZAKLAD, PECE, NELETI, nameOf, create };
+    return { HLASY, POHYB, PUJCENE, DEJE, VSE, FILES, ZAKLAD, PECE, NELETI, nameOf, create };
 });

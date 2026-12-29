@@ -109,10 +109,10 @@
             const other = paths.length > 1 ? paths.filter(path => path !== last[name]) : paths;
             return other[Math.floor(random() * other.length)] || null;
         };
-        const quiet = ({ source, gain }, ctx) => {
+        const quiet = ({ source, gain }, ctx, fade = YIELD) => {
             try {
-                if (gain.gain.setTargetAtTime) gain.gain.setTargetAtTime(0, ctx.currentTime, YIELD / 4);
-                source.stop(ctx.currentTime + YIELD);
+                if (gain.gain.setTargetAtTime) gain.gain.setTargetAtTime(0, ctx.currentTime, fade / 4);
+                source.stop(ctx.currentTime + fade);
             } catch (error) { /* už dohrál */ }
         };
         // Zahraje hned (patří k pohybu na ploše, do fronty tónů se nestaví). far = karta soupeře, ozve se z druhé strany stolu.
@@ -139,13 +139,18 @@
             gain.connect(out);
             source.start(0);
             last[name] = path;
-            playing.push({ source, gain, rank: file.rank, end: ctx.currentTime + ready[path].duration / rate });
+            playing.push({ name, source, gain, rank: file.rank, end: ctx.currentTime + ready[path].duration / rate });
             return true;
+        };
+        // Zvuk, který ještě hraje, se za fade sekund ztiší a skončí (dlouhý šum prostředí s koncem animace)
+        const stop = (name, ctx, fade = 0.3) => {
+            for (const x of playing.filter(item => item.name === name && item.end > ctx.currentTime)) quiet(x, ctx, fade);
+            playing = playing.filter(item => item.name !== name);
         };
         // Kdy (čas zvukového kontextu) skoro dozní zvuky, které teď hrají a nejsou jen drobnost: podle toho se řadí další (sound.js follow)
         const TAIL = 0.4;
         const freeAt = () => playing.filter(x => x.rank >= 3).reduce((max, x) => Math.max(max, x.end - x.source.buffer.duration * TAIL), 0);
-        return { has: (name) => name in FILES, toneOf: (name) => FILES[name].tone, freeAt, prepare, unpack, play };
+        return { has: (name) => name in FILES, toneOf: (name) => FILES[name].tone, freeAt, prepare, unpack, play, stop };
     };
 
     return { FILES, MAX, FAR, pathsOf, namesOf, create };

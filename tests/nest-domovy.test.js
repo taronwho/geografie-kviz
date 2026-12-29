@@ -73,7 +73,7 @@ test('tabulka domovů: každý speciální tvor má domov, sovy a běžní ptác
     // Osm běžných ptáků (oddíl 92): červenka na zídce, stehlík na louce, strakapoud a brhlík ve starém kmeni, poštolka na zřícenině
     assert.deepEqual(Nest.DOMOVY.zidka.hosts, ['cervenka']);
     assert.deepEqual(Nest.DOMOVY.louka.hosts, ['stehlik']);
-    assert.deepEqual(Nest.DOMOVY.kmen.hosts, ['strakapoud', 'brhlik']);
+    assert.deepEqual(Nest.DOMOVY.kmen.hosts, ['strakapoud', 'brhlik', 'dudek']);
     assert.deepEqual(Nest.DOMOVY.hrad.hosts, ['postolka', 'pav']);
     assert.deepEqual(Nest.DOMOVY.stit.hosts, ['sokol']);
     assert.deepEqual(Nest.DOMOVY.horska.hosts, ['kulik']);
@@ -231,7 +231,7 @@ test('oblíbená péče hosta: každý host má vlastní větu a název podle sv
         husa: 'Popást se na trávě', stehlik: 'Poletovat mezi květy', postolka: 'Vyhlížet hraboše',
         sokol: 'Rozhlédnout se z útesu', kulik: 'Poslouchat v mechu', snezna: 'Rozhlédnout se z kopečku', pustovka: 'Proletět se nízko', kivi: 'Čenichat v listí', pav: 'Vyletět na hradby', kralici: 'Proběhnout se savanou',
         pelikan: 'Nabrat ryby do vaku', plamenak: 'Zabrouzdat si v mělčině', papuchalk: 'Vyhrabat si noru', alkoun: 'Ponořit se do vln',
-        strakapoud: 'Oťukat kůru', brhlik: 'Prohlédnout dutinu', emu: 'Proběhnout se hájem'
+        strakapoud: 'Oťukat kůru', brhlik: 'Prohlédnout dutinu', dudek: 'Hledat larvy v trouchu', emu: 'Proběhnout se hájem'
     });
     // Hnízdo ve větvích (oddíl 171): zážitek je pro všechny stejný, liší se jen věta
     assert.deepEqual([...new Set(Object.values(crown))], ['Houpat se ve větru']);
