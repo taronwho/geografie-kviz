@@ -537,14 +537,14 @@
         // Tvor a jeho řada dopředu, ať při výpadu neletí pod ostatními kartami
         const front = (el, on) => { for (const x of [el, el && el.parentElement]) { if (!x) continue; if (on) x.style.setProperty('z-index', '12'); else x.style.removeProperty('z-index'); } if (el) { if (on) el.dataset.front = '1'; else delete el.dataset.front; } };
         const envSpot = () => board.q('.du-env-card') || board.el('prostredi');
-        // Přivolaní tvorové vyskočí z příčiny
+        // Přivolaní tvorové vyskočí z příčiny a dosednou naráz, proto jeden zvuk
         const arrive = async (step, born, from) => {
             if (!born.length) return;
             repaint(step.to, { hide: born });
             await Promise.all(born.map(async (u, i) => {
                 const el = board.el('tvor', u);
                 const x = step.to.p[0].board.concat(step.to.p[1].board).find(c => c.u === u);
-                const fly = x && from ? await flyTo(Karta.face({ id: x.id }, { cost: false }), el, { ...from, w: from.w * 0.4 }, { ms: move(CASY.ODLET), fade: true, touch: i < 2 ? thud(step.side) : null, lead: i ? -30 : 35 }) : null;
+                const fly = x && from ? await flyTo(Karta.face({ id: x.id }, { cost: false }), el, { ...from, w: from.w * 0.4 }, { ms: move(CASY.ODLET), fade: true, touch: i ? null : thud(step.side) }) : null;
                 show(u);
                 if (fly) { drop(fly.el); fx.land(fly.box, 'B', step.to.env && step.to.env.id); }
             }));

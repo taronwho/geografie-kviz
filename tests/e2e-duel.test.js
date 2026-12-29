@@ -749,7 +749,7 @@ test('Karetní duel: jeden děj na stole má jen jeden zvuk', { skip }, async (t
         for (const p of s.p) { p.board = []; p.hand = []; p.secrets = []; }
         s = Duel.place(s, 0, { id: 'kalous' }, { ready: true }).state;
         for (const id of ['rohac', 'labut']) s = Duel.place(s, 1, { id }, { ready: true }).state;
-        for (const id of ['vrabec', 'kos', 'ostruzini', 'louka']) s = Duel.giveCard(s, 0, { id }).state;
+        for (const id of ['stehlik', 'kos', 'ostruzini', 'louka']) s = Duel.giveCard(s, 0, { id }).state;
         s.n = [5, 4];
         s.p[0].mana = 10; s.p[0].cap = 10; s.p[0].hp = 25; s.p[1].hp = 25;
         return s;
@@ -777,7 +777,7 @@ test('Karetní duel: jeden děj na stole má jen jeden zvuk', { skip }, async (t
     await tab.evaluate(() => { window.__heard.length = 0; });
     const byTap = async (id) => { await tapCard(tab, '.du-h', await inHand(id)); await tab.click('[data-duel-act="use"]'); };
 
-    await byTap('vrabec');
+    await byTap('stehlik');
     await heard('tvor klepnutím', { 'duel-zvedni': 1, 'duel-dopad': 1, 'duel-lucerna-pryc': 1 });
     await byTap('ostruzini');
     await heard('Lest', { 'duel-zvedni': 1, 'duel-lest': 1, 'duel-dopad': 0, 'duel-lucerna-pryc': 1 });

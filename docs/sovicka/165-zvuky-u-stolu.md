@@ -54,7 +54,7 @@ s kartami, aby to mělo správné takové papírové kartové zvuky. Samozřejm�
 - Uživatel: „u některých zvuků, kde by to mělo být jen jednou, se to opakuje dvakrát nebo i třikrát za sebou“. Příčiny byly tři:
   1. **Uvnitř zvuku** víc úderů. Zkrácené nebo předělané na jeden: líznutí (1. podoba), Lest, zásah hrdiny, velký zásah, štít, poražený tvor,
      jed, usnutí, Pomůcka, prasknutí vejce, nalezený soupeř, rada, nejde.
-  2. **Ve hře** dvojí volání: zvednutí při výběru karty i při zahrání, dopad při položení prstem i po výběru cíle, dvě poražené karty
+  2. **Ve hře** dvojí volání: zvednutí při výběru karty i při zahrání, dopad při položení prstem i po výběru cíle, dva poražení nebo přivolaní tvorové
      90 ms po sobě a prasknutí vejce ještě před třemi prasklinami.
   3. **Na stránce k poslechu** hrály dvě až tři podoby schválně za sebou. Ve hře zazní vždy jen jedna.
 - **Víc zvuků schválně:** míchání a výměna karet, rozdání po kartách, listování, znělky a stoupající tóny (tahy, léčení, posílení, výhra,
