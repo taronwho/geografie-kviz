@@ -45,7 +45,7 @@ si mapu nejdřív pár sekund prohlíží, na otázku nečeká.
 - Slepá mapa v otázce byla vysoká 96 px a čísla bodů nešla přečíst. Má 176 px (na vyšším displeji 224 px) a body o poloměru 9 px, které se nepřekryjí.
 - Text říkal střídavě kolo a období. Teď všude **kolo**. (Zprávy serveru o období zůstaly, změnily by se až s novým schématem.)
 
-### Další kolo v rychlé hře (schéma 128)
+### Další kolo v rychlé hře (schéma 129)
 
 Rychlá hra je hra s koly po 5 nebo 10 minutách.
 
@@ -64,7 +64,7 @@ Rychlá hra je hra s koly po 5 nebo 10 minutách.
 - Kolo se posune pod zámkem hry a jen jednou, i když dva hráči dohrají současně. Spustí ho tah, načtení hry, puls a každou minutu server, takže i se zavřenou
   aplikací.
 - Starší aplikace s novým serverem ukáže odpočet sama. Nová aplikace se starším serverem nabídne „Chci další kolo“ jako dřív (pozná to podle `round.auto`).
-- Server: blok 128 (`conquest_round_auto_next`), testy `tests/sql-conquest-kolo.test.js`.
+- Server: blok 129 (`conquest_round_auto_next`), testy `tests/sql-conquest-kolo.test.js`.
 
 ### V kódu
 

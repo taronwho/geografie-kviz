@@ -1,10 +1,10 @@
--- Aktualizace databáze ze schématu 127 na 128 (Dobývání: další kolo rychlé hry začne samo, odpočet 5 s, docs/sovicka/167-dobyvani-revize.md).
+-- Aktualizace databáze ze schématu 128 na 129 (Dobývání: další kolo rychlé hry začne samo, odpočet 5 s, docs/sovicka/167-dobyvani-revize.md).
 -- Celý supabase/schema.sql je přes 1 MB a SQL Editor v Supabase ho odmítne („Query is too large“). Tenhle soubor obsahuje jen změny
--- oproti schématu 127: blok 128, deset upravených funkcí Dobývání a verzi schématu (128). Tabulky ani data hráčů se nemění, rozehrané
+-- oproti schématu 128: blok 129, deset upravených funkcí Dobývání a verzi schématu (129). Tabulky ani data hráčů se nemění, rozehrané
 -- hry pokračují a dohrané kolo rychlé hry se posune při nejbližším pulsu.
--- Po spuštění: select schema_version(); musí vrátit 128.
+-- Po spuštění: select schema_version(); musí vrátit 129.
 
--- ===== 128: Dobývání – další kolo začne v rychlé hře samo (docs/sovicka/167-dobyvani-revize.md) — ZAČÁTEK BLOKU =====
+-- ===== 129: Dobývání – další kolo začne v rychlé hře samo (docs/sovicka/167-dobyvani-revize.md) — ZAČÁTEK BLOKU =====
 -- Rychlá hra = kolo po 5 nebo 10 minutách ('min5', 'min10'). Jakmile kolo dohrají všichni, začne odpočet 5 s (conquest_round_countdown) do dalšího
 -- kola bez klepnutí na „Chci další kolo“. Hry s koly po hodině a po dni dál čekají na klepnutí všech (blok 26), odpočet mají také 5 s.
 --   * Dohrané kolo (conquest_round_done): neběží žádná bitva a každý hráč nemá tah, nemá území, nemá co hrát, nebo klepl na „Chci další kolo“
@@ -94,15 +94,15 @@ $$;
 revoke all on function public.conquest_round_fast(public.conquest_games), public.conquest_round_passed(public.conquest_games, uuid),
     public.conquest_round_wait(public.conquest_games), public.conquest_round_begin_next(uuid), public.conquest_round_auto_due(public.conquest_games),
     public.conquest_round_auto_next(uuid) from public, anon, authenticated;
--- ===== 128: Dobývání – další kolo začne v rychlé hře samo — KONEC BLOKU =====
+-- ===== 129: Dobývání – další kolo začne v rychlé hře samo — KONEC BLOKU =====
 
 -- Upravené funkce (ve schema.sql na svém místě v blocích 21, 25, 26, 29 a 42)
--- Odpočet do předčasného začátku dalšího kola (do schématu 127 10 s)
+-- Odpočet do předčasného začátku dalšího kola (do schématu 128 10 s)
 create or replace function public.conquest_round_countdown() returns interval
 language sql immutable as $$ select interval '5 seconds' $$;
 
 -- Dohráli kolo všichni? Hra běží, žádná otevřená bitva a každý hráč kolo dohrál (v rychlé hře i ten, kdo na zbylé tahy nechce čekat,
--- blok 128, conquest_round_passed); během odpočtu do dalšího kola ano.
+-- blok 129, conquest_round_passed); během odpočtu do dalšího kola ano.
 create or replace function public.conquest_round_done(g public.conquest_games) returns boolean
 language plpgsql stable set search_path = public as $$
 begin
@@ -117,7 +117,7 @@ $$;
 -- Kolo pro hráče uid (jen běžící hra, jinak null): číslo, začátek a konec, done, kdo chce další kolo (ready: hráči bez území vždy, boti, až kolo
 -- dohrají, blok 42), začátek dalšího
 -- kola během odpočtu (next_at), jestli volající teď může chtít další kolo (can_ready; conquest_round_voter, tedy přesně to, co přijme conquest_round_ready),
--- jestli je kolo poslední (last), jestli další kolo začne samo (auto, rychlá hra, blok 128) a do kdy dohrané kolo ještě čeká na vyřazeného
+-- jestli je kolo poslední (last), jestli další kolo začne samo (auto, rychlá hra, blok 129) a do kdy dohrané kolo ještě čeká na vyřazeného
 -- s Ankhem (wait_until v posledním kole, conquest_revive_wait; hold_until v jiném kole rychlé hry, conquest_round_wait). V rychlé hře má v ready být i každý,
 -- kdo kolo dohrál, a can_ready má jen ten, komu zbývají tahy, nebo na koho se čeká.
 create or replace function public.conquest_round_json(g public.conquest_games, uid uuid) returns jsonb
@@ -148,7 +148,7 @@ end;
 $$;
 
 -- Chci další kolo (ready = true), nebo už ne (false): jen hráč běžící hry, ne v posledním kole a dokud neběží odpočet. Ve hře s koly po hodině
--- nebo po dni až tehdy, když všichni kolo dohráli (done). V rychlé hře (blok 128) kdykoli: hráč tím říká, že se na jeho zbylé tahy nemá čekat
+-- nebo po dni až tehdy, když všichni kolo dohráli (done). V rychlé hře (blok 129) kdykoli: hráč tím říká, že se na jeho zbylé tahy nemá čekat
 -- (do začátku dalšího kola je ještě může zahrát). Opakované volání nic nezmění. Napřed se hra uklidí a boti dohrají své tahy (když lidé
 -- dohráli). Když chtějí všichni lidé (boti a lidé bez území se počítají sami), v rychlé hře když každý dohrál nebo chce další kolo, začne odpočet
 -- (conquest_round_begin_next). Vrací kolo (conquest_round_json).
@@ -197,7 +197,7 @@ $$;
 
 -- Dohráli kolo všichni lidé (boti pak zbytek odehrají hned)? Dokud běží bitva, ve které je člověk, ještě ne (blok 109): boti by si jinak při jeho
 -- posledním tahu hned vyplýtvali tahy, takže by se naplánované obraně strážní věží ani přidání do bitvy nedostalo.
--- Dohrál i ten, kdo v rychlé hře na zbylé tahy nechce čekat (blok 128, conquest_round_passed).
+-- Dohrál i ten, kdo v rychlé hře na zbylé tahy nechce čekat (blok 129, conquest_round_passed).
 create or replace function public.conquest_round_humans_done(g public.conquest_games) returns boolean
 language plpgsql stable set search_path = public as $$
 begin
@@ -320,7 +320,7 @@ end;
 $$;
 
 -- Dobývání každou minutu (volá tournament_tick: otevření aplikace, odesílání upozornění, pg_cron): boti ve všech rozehraných hrách i s odpověďmi
--- v bitvách a od bloku 109 také hry jen s lidmi, kterým vypršel čas nebo v nich zůstala bitva po termínu, od bloku 128 i rychlé hry jen s lidmi (další kolo; aplikaci zrovna nikdo nemusí mít otevřenou).
+-- v bitvách a od bloku 109 také hry jen s lidmi, kterým vypršel čas nebo v nich zůstala bitva po termínu, od bloku 129 i rychlé hry jen s lidmi (další kolo; aplikaci zrovna nikdo nemusí mít otevřenou).
 -- Hry se zamykají podle id jako v conquest_lobby (jinak se dva souběžné běhy zablokují navzájem) a chyba jedné hry nezastaví ostatní, turnaje
 -- ani upozornění.
 create or replace function public.conquest_bots_tick() returns void
@@ -361,7 +361,7 @@ begin
     if member and to_regprocedure('public.conquest_round_json(public.conquest_games, uuid)') is not null then
         round_info := public.conquest_round_json(g, uid);
         -- Kolo je dohrané a na Ankh vyřazeného se už nečeká: poslední kolo = hra skončí hned, i když se jinak nic nemění (blok 109),
-        -- jiné kolo rychlé hry = začne odpočet do dalšího kola (blok 128)
+        -- jiné kolo rychlé hry = začne odpočet do dalšího kola (blok 129)
         if ((round_info ->> 'last')::boolean or (round_info ->> 'auto')::boolean) and (round_info ->> 'done')::boolean
             and round_info ->> 'next_at' is null and round_info ->> 'wait_until' is null and round_info ->> 'hold_until' is null then
             perform public.conquest_housekeep(game);
@@ -379,7 +379,7 @@ end;
 $$;
 
 -- Úklid hry: bitvy po termínu (blok 25), poslední kolo dohrané všemi = konec hry hned (blok 42, conquest_end_early), konec hry
--- (Návrat do hry do schématu 38); v rychlé hře po dohraném kole začne odpočet do dalšího kola sám (blok 128, conquest_round_auto_next)
+-- (Návrat do hry do schématu 38); v rychlé hře po dohraném kole začne odpočet do dalšího kola sám (blok 129, conquest_round_auto_next)
 create or replace function public.conquest_housekeep(gid uuid) returns void
 language plpgsql set search_path = public as $$
 begin
@@ -392,6 +392,6 @@ end;
 $$;
 
 create or replace function public.schema_version() returns integer
-language sql immutable as $$ select 128 $$;
+language sql immutable as $$ select 129 $$;
 revoke all on function public.schema_version() from public, anon;
 grant execute on function public.schema_version() to authenticated;

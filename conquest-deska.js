@@ -89,7 +89,7 @@
             if (view.finished) return { id: 'konec', icon: 'trophy', text: 'Hra skončila. Podívej se, kolik má kdo bodů.' };
             if (!view.me || !view.budget) return null;
             if (outOfGame(view)) return { id: 'mimo', icon: 'eye', text: 'Nezbylo ti žádné území. Hru teď sleduješ.' };
-            // Rychlá hra (schéma 128): další kolo začne samo; kdo se zbylých tahů vzdal, jen čeká
+            // Rychlá hra (schéma 129): další kolo začne samo; kdo se zbylých tahů vzdal, jen čeká
             const round = view.state.round;
             const auto = Boolean(round && round.auto && !round.last);
             if (auto && round.next_at) return { id: 'cekej', icon: 'hourglass', text: 'Všichni dohráli. Za chvíli začne další kolo.' };

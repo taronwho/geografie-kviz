@@ -997,7 +997,7 @@ test('SQL: Dobývání', { skip: !available && 'PostgreSQL není dostupný' }, a
         denied(roundReady(R1, id(999)), /nehraješ/);
     });
 
-    await t.test('další kolo (bloky 26 a 128): kolo je hotové, až nikdo nemá tah a neběží bitva; v rychlé hře pak samo odpočet 5 s → nové kolo s novými tahy; konec hry se zkrátí o přeskočený zbytek', () => {
+    await t.test('další kolo (bloky 26 a 129): kolo je hotové, až nikdo nemá tah a neběží bitva; v rychlé hře pak samo odpočet 5 s → nové kolo s novými tahy; konec hry se zkrátí o přeskočený zbytek', () => {
         clock = '2026-12-20T11:00:00Z';
         fast = json(createFast(R1, { actions: 2 }));
         denied(roundReady(R1, fast.id), /Hra ještě nezačala\./);
@@ -1299,7 +1299,7 @@ test('SQL: Dobývání', { skip: !available && 'PostgreSQL není dostupný' }, a
         // Kdo nemá co hrát (celá mapa jeho a všechno opevněné naplno), upozornění nedostane, i když tahy má
         q(`delete from push_sent; update conquest_territories set owner = '${T2}', level = case when home then 3 else 2 end where game_id = '${g1.id}'`);
         assert.equal(q(`set mudrlant.test_now = '${clock}'; select conquest_round_player_done(g, '${T2}') from conquest_games g where g.id = '${g1.id}'`), 't');
-        // (tahy bez conquest_state: dohrané kolo by rychlá hra hned posunula, blok 128)
+        // (tahy bez conquest_state: dohrané kolo by rychlá hra hned posunula, blok 129)
         assert.ok(Number(q(`set mudrlant.test_now = '${clock}'; select conquest_budget('${g1.id}', '${T2}') ->> 'left'`)) > 0);
         assert.deepEqual(roundItems().filter(row => row[1] === 'conquest_ending'), [], 'nemá co hrát');
         homes();

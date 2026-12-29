@@ -1857,7 +1857,7 @@
     const conquestText = (value, max = 24) => String(value || '').slice(0, max);
     // Kolo (blok 26): { period, started_at, ends_at (začátek dalšího kola, nejpozději konec hry), done (všichni dohráli), ready: [id hráčů,
     // kteří chtějí další kolo, i boti], next_at (začátek dalšího kola během odpočtu, jinak null), can_ready (můžu chtít další kolo), last
-    // (poslední kolo hry), auto (jen rychlá hra od schématu 128: další kolo začne samo, jakmile všichni dohrají), hold_until (dohrané kolo
+    // (poslední kolo hry), auto (jen rychlá hra od schématu 129: další kolo začne samo, jakmile všichni dohrají), hold_until (dohrané kolo
     // rychlé hry počká do té doby na vyřazeného s Ankhem) }; bez kola (hra neběží, starší databáze) null
     const conquestRound = (value) => (value && typeof value === 'object' && !Array.isArray(value) ? {
         period: wholeNumber(value.period, 1000000), started_at: value.started_at ? String(value.started_at) : null, ends_at: value.ends_at ? String(value.ends_at) : null,

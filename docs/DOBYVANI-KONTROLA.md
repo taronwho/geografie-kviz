@@ -10,7 +10,7 @@ má podtest v `tests/sql-conquest-kontrola.test.js`, který proti schématu 107 
 |---|---|---|
 | 1 | Lobby a minutový běh zamykaly hry v různém pořadí a mohly se navzájem zablokovat. Chyba v jedné hře shodila celý minutový běh i s upozorněními | Nejdřív zámek hráče (`conquest_player_lock`), pak hry podle id. Chyba jedné hry se v `conquest_bots_tick` zachytí a ostatní běží dál |
 | 2 | Odměna se označila za vyzvednutou dřív, než ji aplikace uložila. Výpadek ji vzal navždy, a nevyzvednutá hra zmizela po 7 dnech | Server ji s pevným klíčem vrací, dokud ji aplikace nepotvrdí (`conquest_claim_ack`), nevyzvednuté hry nabízí 60 dní (`unclaimed`) |
-| 3 | Vyřazený člověk ve hře jen s boty nemohl chtít další kolo a čekal na konec času | Když na mapě není jiný člověk s územím, rozhoduje on (`conquest_round_voter`). V rychlé hře od schématu 128 začne další kolo samo |
+| 3 | Vyřazený člověk ve hře jen s boty nemohl chtít další kolo a čekal na konec času | Když na mapě není jiný člověk s územím, rozhoduje on (`conquest_round_voter`). V rychlé hře od schématu 129 začne další kolo samo |
 | 4 | Při posledním tahu člověka boti kolo hned dohráli a do bitvy už se nepřidali ani nebránili | Dokud běží bitva s člověkem, kolo za dohrané neplatí |
 | 5 | Důl a věž se počítaly za opevnitelné, takže kolo na plné mapě čekalo na čas | `conquest_round_player_done` počítá jen to, co se opravdu dá postavit |
 | 6 | Bitva mohla mít termín až po konci hry a odpověď v ní propadla | Termín je nejpozději konec hry. Útok méně než 20 s a přidání méně než 10 s před koncem server odmítne s vysvětlením |

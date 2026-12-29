@@ -309,7 +309,7 @@ test('SQL: pomůcky do Dobývání', { skip: !available && 'PostgreSQL není dos
         assert.deepEqual([st.round.done, st.round.next_at, st.round.ready], [false, null, [B]]);
         st = json(useExtra(B, g2.id));
         assert.deepEqual([st.round.done, st.round.ready, st.budget.left], [false, [], 1]);
-        // Odpočet do dalšího kola (začne sám s posledním tahem, schéma 128): Tah navíc nejde (ve hře C)
+        // Odpočet do dalšího kola (začne sám s posledním tahem, schéma 129): Tah navíc nejde (ve hře C)
         setStock(C, 'extra_move', 1);
         ok(move(B, g2.id, 'Q213', 'fortify', true));
         ok(move(C, g2.id, 'Q183', 'fortify', true));

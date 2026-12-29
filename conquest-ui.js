@@ -913,7 +913,7 @@
                     seenSieges: new Set((state.sieges || []).map(siege => siege.id)), seenResults: new Set(),
                     // Kola, jejichž okno Další kolo hráč zavřel (dá se otevřít štítkem na mapě)
                     roundHidden: new Set(),
-                    // Kolo rychlé hry, jehož okno Další kolo hráč otevřel štítkem (samo se v ní neotevírá, schéma 128)
+                    // Kolo rychlé hry, jehož okno Další kolo hráč otevřel štítkem (samo se v ní neotevírá, schéma 129)
                     roundOpen: null };
                 renderGame();
                 if (penaltyNews(state)) deps.showToast(C.PENALTY_TEXT);

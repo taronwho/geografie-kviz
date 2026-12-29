@@ -3290,7 +3290,7 @@
         // Poslední kolo (roundsInfo jako kartuše; blok 42): hra skončí, jakmile ho všichni dohrají, nejpozději po čase
         const info = view.running ? roundsInfo(view.state) : null;
         if (view.running && (!next || (info && info.last))) return 'Poslední kolo · konec po dohrání';
-        // Dohrané kolo rychlé hry čeká na právě vyřazeného hráče s Ankhem (schéma 128)
+        // Dohrané kolo rychlé hry čeká na právě vyřazeného hráče s Ankhem (schéma 129)
         const hold = view.running && view.state.round ? parseTime(view.state.round.hold_until) : null;
         if (hold !== null && hold > now) return `Další kolo nejpozději za ${clockText(hold - now)}`;
         if (next && fastPeriod(view.state.period)) return `Další kolo za ${clockText(next - now)}`;
@@ -3578,7 +3578,7 @@
     // --- Další kolo (blok 26): když všichni odehrají své tahy, okno s hráči a políčky; kdo chce další kolo hned, má fajfku. Až ji mají
     // všichni, server spustí odpočet 5 s (round.next_at) a pak další kolo. round = { period, started_at, ends_at, done, ready: [id],
     // next_at, can_ready, auto, hold_until } z conquest_state a conquest_pulse; offset = čas serveru − čas zařízení
-    // Rychlá hra (round.auto, blok 128): odpočet začne sám, jakmile všichni dohrají. Okno otevře jen štítek na mapě a je pro toho, kdo má
+    // Rychlá hra (round.auto, blok 129): odpočet začne sám, jakmile všichni dohrají. Okno otevře jen štítek na mapě a je pro toho, kdo má
     // zbylé tahy a nechce je využít, nebo pro vyřazeného, na jehož Ankh se čeká; fajfku má i ten, kdo dohrál.
     const ROUND_COUNTDOWN = 5;
     const roundAutoText = (view, round, mine) => {

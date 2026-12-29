@@ -334,11 +334,11 @@ Hra více hráčů o území na mapě. Hráči si hry sami zakládají a přidá
 **Pravidla na mapě**
 - **Kola** (schéma 26 přidalo kola po 5 a 10 minutách): hra je rozdělená na kola (období) podle tempa. U rychlých kol běží pod názvem
   mapy odpočet „Další kolo za 3:12“.
-- **Další kolo v rychlé hře samo** (schéma 128): kolo po 5 nebo 10 minutách skončí samo, jakmile všichni dohrají. Podrobně v `docs/sovicka/167-dobyvani-revize.md`,
+- **Další kolo v rychlé hře samo** (schéma 129): kolo po 5 nebo 10 minutách skončí samo, jakmile všichni dohrají. Podrobně v `docs/sovicka/167-dobyvani-revize.md`,
   následující odstavec platí pro kola po hodině a po dni.
 - **Chci další kolo** (schéma 26): když všichni hráči odehrají své tahy, vyskočí okno „Kolo N dohráno“ s obrázky všech hráčů a políčkem
   u každého. Kdo klepne na „Chci další kolo“, má fajfku (jde ji vzít zpět „Ještě ne“, okno jde zavřít a otevřít štítkem „Další kolo?“
-  na mapě). Až ji mají všichni, server spustí odpočet 5 s (do schématu 127 10 s; kruh se každou sekundu vybije, číslo poskočí, poslední tři sekundy tikají)
+  na mapě). Až ji mají všichni, server spustí odpočet 5 s (do schématu 128 10 s; kruh se každou sekundu vybije, číslo poskočí, poslední tři sekundy tikají)
   a pak začne další kolo („Začalo 2. kolo.“). Jinak kolo začne samo podle času. Počet kol se nemění: zbytek přeskočeného kola se odečte i
   od konce hry (schéma 28), takže hra skončí dřív.
 - **Tahy**: počet tahů za kolo (podle nastavení hry). Nevyužité tahy propadají. Bonusy navíc:

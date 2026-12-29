@@ -471,7 +471,7 @@ test('SQL: web push (odběry, tajemství, push_due, push_mark)', { skip: !availa
         };
         for (const [uid, n] of [[ONE, 70], [TWO, 71]]) ok(as(uid, TUE, `select push_subscribe('${endpointOf(n)}', '${P256DH}', '${AUTH}');`));
         // Hra X: TWO dobude Slovensko hráče ONE a pak útočí marně, ONE dvakrát marně útočí: oba dohráli kolo 0
-        // (kola po hodině: v rychlé hře začne další kolo samo a upozornění „všichni dohráli kolo“ nechodí, schéma 128)
+        // (kola po hodině: v rychlé hře začne další kolo samo a upozornění „všichni dohráli kolo“ nechodí, schéma 129)
         const x = newGame(12, 'hour', null);
         q(`update conquest_territories set owner = null, level = 0, home = false, treasure = false where game_id = '${x.id}';
            update conquest_territories set owner = '${ONE}', home = (territory = 'Q213') where game_id = '${x.id}' and territory in ('Q213', 'Q214');

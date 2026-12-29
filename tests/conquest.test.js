@@ -1224,7 +1224,7 @@ test('další kolo (blok 26): okno s hráči a fajfkami, Chci další kolo / če
     for (const html of [open, waiting, counting]) assert.doesNotMatch(html, /\sstyle=|NaN|undefined/);
 });
 
-test('další kolo rychlé hry (schéma 128): samo; štítek a okno jen pro toho, kdo má zbylé tahy; řádek Co teď a hodiny přesně podle stavu', () => {
+test('další kolo rychlé hry (schéma 129): samo; štítek a okno jen pro toho, kdo má zbylé tahy; řádek Co teď a hodiny přesně podle stavu', () => {
     const text = (html) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
     const NOW = Date.parse('2026-11-12T10:20:00Z');
     const base = sampleState();

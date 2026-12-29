@@ -1,4 +1,4 @@
-// Další kolo v Dobývání (PostgreSQL 16, blok 128, docs/sovicka/167-dobyvani-revize.md): v rychlé hře začne samo, jakmile všichni dohrají, odpočet
+// Další kolo v Dobývání (PostgreSQL 16, blok 129, docs/sovicka/167-dobyvani-revize.md): v rychlé hře začne samo, jakmile všichni dohrají, odpočet
 // 5 s, nevyužité tahy, otevřená bitva, vyřazený hráč a Ankh, boti, poslední kolo, souběh, hra rozehraná před aktualizací, starší aplikace.
 // Spouští se jen s psql a serverem (viz tests/sql-rating.test.js), jinak se přeskočí.
 const test = require('node:test');
@@ -91,7 +91,7 @@ const round = (uid, game) => pulse(uid, game).round;
 const row = (game) => JSON.parse(q(`select jsonb_build_object('no', round_no, 'at', round_at, 'ends', ends_at, 'status', status) from conquest_games where id = '${game}'`));
 const give = (uid, kind, count) => q(`insert into player_items (user_id, kind, count) values ('${uid}', '${kind}', ${count}) on conflict (user_id, kind) do update set count = excluded.count`);
 
-test('SQL: další kolo Dobývání (blok 128)', { skip: !available && 'PostgreSQL není dostupný' }, async (t) => {
+test('SQL: další kolo Dobývání (blok 129)', { skip: !available && 'PostgreSQL není dostupný' }, async (t) => {
     assert.equal(psql('postgres', `create database ${dbName}`).status, 0);
     t.after(() => psql('postgres', `drop database if exists ${dbName} with (force)`));
     q(bootstrap);
@@ -361,7 +361,7 @@ test('SQL: další kolo Dobývání (blok 128)', { skip: !available && 'PostgreS
         clock = '2026-12-11T19:00:00Z';
         const waiting = () => {
             const g = started([A, B], {}, ['Q213', 'Q36']);
-            // Tahy zapsané bez úklidu hry = stav, ve kterém ji nechalo schéma 127; A už klepl
+            // Tahy zapsané bez úklidu hry = stav, ve kterém ji nechalo schéma 128; A už klepl
             q(`insert into conquest_moves (game_id, user_id, period, kind, territory, success, result, at) select '${g.id}', u, 0, 'fortify', 'Q213', false, 'fail', '${clock}'
                 from unnest(array['${A}', '${B}']::uuid[]) u, generate_series(1, 2);
                 insert into conquest_round_marks (game_id, period, user_id) values ('${g.id}', 0, '${A}')`);

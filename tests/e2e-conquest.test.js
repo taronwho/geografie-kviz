@@ -1551,8 +1551,8 @@ test('Dobývání', { skip: !chromium && 'Playwright není nainstalovaný' }, as
         await context.close();
     });
 
-    // Další kolo samo (blok 128): rychlá hra s round.auto; okno se neotevírá samo, štítek je pro toho, kdo se chce vzdát zbylých tahů
-    await t.test('další kolo začne samo (schéma 128): štítek až po prvním tahu soupeře, okno se zbylými tahy, Ještě ne, řádek Co teď a odpočet; 360×640', async () => {
+    // Další kolo samo (blok 129): rychlá hra s round.auto; okno se neotevírá samo, štítek je pro toho, kdo se chce vzdát zbylých tahů
+    await t.test('další kolo začne samo (schéma 129): štítek až po prvním tahu soupeře, okno se zbylými tahy, Ještě ne, řádek Co teď a odpočet; 360×640', async () => {
         const db = running();
         db.rounds = true;
         const g = db.games[0];
