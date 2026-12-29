@@ -26,7 +26,7 @@
         // pírko, rybí kostra, krunýř krevety a rybí šupina
         rybar: ['cap', 'lednacek', 'papuchalk', 'pelikan', 'plamenak', 'albatros', 'tucnak', 'chobotnice', 'alkoun', 'konik'],
         // svlečená kůže a šupiny
-        plaz: ['chameleon', 'jesterka', 'zelvicka', 'naga', 'amfisbaena', 'uzovka', 'varan', 'kareta', 'lochneska'],
+        plaz: ['chameleon', 'jesterka', 'zelvicka', 'naga', 'amfisbaena', 'uzovka', 'varan', 'kareta', 'lochneska', 'hydra', 'bazilisek'],
         // průsvitné kousky svlečené kůže
         mlok: ['axolotl', 'salamandra', 'mlok', 'strasna', 'dvoubarva', 'barvirska', 'trojbarva', 'rohatka', 'krevetka'],
         // šupiny a prachová pírka
@@ -116,6 +116,7 @@
         tun: { y: 1235, x: 12, name: 'Vyčistit dno', tool: NET, done: 'Oblázky na dně jsou čisté a voda průzračná.' },
         tundra: { y: 1191, name: 'Vymést důlek', tool: BROOM, done: 'Důlek na kopečku je čistý a suchý.' },
         koruna: { y: 1187, art: 'nest', name: 'Vymést hnízdo', tool: BROOM, done: 'Hnízdo ve větvích je vymetené a nastlané suchou trávou.' },
+        bazina: { y: 1192, name: 'Uklidit mech', tool: BROOM, done: 'Rákosový ostrůvek je čistý a mech zase načechraný.' },
         zeland: { y: 1209, name: 'Uhrabat listí', tool: RAKE, done: 'Listí před norou je uhrabané a načechrané.' }
     };
     // Místo bez řádku (nový domov): čára podle usazení tvora (nest-domovy-ui.js BED_*), nepořádek ze skalního výklenku a obecné texty
