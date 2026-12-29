@@ -268,3 +268,21 @@ test('přední vrstva: adresa nese výřez, nový výřez = nová adresa (scéna
     assert.deepEqual(box(tapeta), box(ui));
     assert.deepEqual(box(readSource('nest-photo.js')), box(ui));
 });
+
+// Zážitky v záložce Užít si (docs/obrazky/131-ikony-zazitku.md): každé mládě v každém domově, kde může bydlet, má svůj obrázek
+test('zážitky: každý domov i host má existující obrázek', () => {
+    const fs = require('node:fs');
+    const path = require('node:path');
+    const file = (name) => path.join(__dirname, '..', 'icons', 'hnizdo', `${name}.webp`);
+    const used = new Set(['zazitek-pomazlit', 'zazitek-pohladit']);
+    for (const sp of Object.keys(Nest.SPECIES)) {
+        for (const w of Nest.DOMOV_IDS) {
+            const care = Nest.careOf({ hatched: D, sp, w, gn: 0, grown: [], boost: [], done: {} });
+            if (!care || !care.art) continue;
+            used.add(care.art);
+            assert.ok(fs.existsSync(file(care.art)), `${sp} v ${w}: ${care.art}`);
+        }
+    }
+    const all = fs.readdirSync(path.dirname(file('x'))).filter(name => /^zazitek-.+\.webp$/.test(name)).map(name => name.slice(0, -5));
+    assert.deepEqual(all.filter(name => !used.has(name)), [], 'žádný obrázek není navíc');
+});
