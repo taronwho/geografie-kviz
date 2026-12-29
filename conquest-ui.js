@@ -312,7 +312,9 @@
                 deps.renderIcons(app);
                 app.scrollTop = keep;
             }
-            if (tab === 'create' && !maps[draft.map]) ensureMap(draft.map).then(() => renderHub()).catch(() => {});
+            // Založit hru ukazuje plány všech map: nejdřív vybraná, ostatní se doplní, jak se načtou
+            if (tab === 'create') [draft.map, ...C.MAPS.map(item => item.id)].filter((id, i, all) => !maps[id] && !mapLoads[id] && all.indexOf(id) === i)
+                .forEach(id => ensureMap(id).then(() => { if (ui.tab === 'create') renderHub({ quiet: true }); }).catch(() => {}));
         };
         const openHub = async (tab = null) => {
             if (!deps.signedUser()) { deps.login(); return; }
@@ -1408,8 +1410,9 @@
             const layer = fx();
             if (!layer) return;
             const r = 22 / Math.sqrt(zoomOf());
+            const hit = 92 * unitsPerPixel();
             const rays = Array.from({ length: 8 }, (_, i) => { const a = i * Math.PI / 4; return `<path class="cq-burst-ray" d="M${(Math.cos(a) * r * 0.5).toFixed(1)} ${(Math.sin(a) * r * 0.5).toFixed(1)}L${(Math.cos(a) * r).toFixed(1)} ${(Math.sin(a) * r).toFixed(1)}"/>`; }).join('');
-            layer.insertAdjacentHTML('beforeend', `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle class="cq-burst cq-burst-ring" r="${r.toFixed(1)}"/><g class="cq-burst-rays">${rays}</g></g>`);
+            layer.insertAdjacentHTML('beforeend', `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle class="cq-burst cq-burst-ring" r="${r.toFixed(1)}"/><g class="cq-burst-rays">${rays}</g><image class="cq-hit-art" href="icons/duel/efekt-zasah.webp" x="${(-hit / 2).toFixed(1)}" y="${(-hit / 2).toFixed(1)}" width="${hit.toFixed(1)}" height="${hit.toFixed(1)}"/></g>`);
         };
         // Barva nového majitele se rozlije z místa dopadu (maska s rostoucím kruhem)
         const inkSpread = (id, [x, y], player) => {
@@ -1457,14 +1460,15 @@
             chest.querySelectorAll('.cq-sparkle-fly').forEach((spark, i) => { spark.style.setProperty('--dx', `${(i - 2.5) * 3}px`); spark.style.setProperty('--dy', `${-10 - (i % 3) * 4}px`); });
         };
         // Po překreslení: vlaječka se zapíchne, opevnění vyroste s obláčkem prachu
-        const dropPin = (id) => { const pin = svg && svg.querySelector(`[data-pin="${id}"]`); if (pin) pin.classList.add('cq-pin-drop'); };
+        // Prach pod praporcem a stavbou
+        const puff = (mark) => { const scale = mark && mark.querySelector('.cq-mark-scale'); if (scale) scale.insertAdjacentHTML('beforeend', [[-12, 0], [-4, 2], [6, 2], [14, 0]].map(([x, y]) => `<circle class="cq-dust cq-dust-puff" cx="${x}" cy="${y}" r="5"/>`).join('')); };
+        const dropPin = (id) => { const pin = svg && svg.querySelector(`[data-pin="${id}"]`); if (!pin) return; pin.classList.add('cq-pin-drop'); puff(pin.closest('.cq-mark')); };
         const riseIcon = (id) => {
             const mark = svg && svg.querySelector(`[data-mark="${id}"]`);
             const icon = mark && mark.querySelector('.cq-icon:not(.cq-treasure)');
             if (!icon) return;
             icon.classList.add('cq-rise');
-            const scale = mark.querySelector('.cq-mark-scale');
-            if (scale) scale.insertAdjacentHTML('beforeend', [[-6, -2], [4, 0], [14, -2]].map(([x, y]) => `<circle class="cq-dust cq-dust-puff" cx="${x}" cy="${y}" r="4"/>`).join(''));
+            puff(mark);
         };
         const banner = (text, icon = 'sparkles') => {
             const holder = app.querySelector('[data-cq-banner]');

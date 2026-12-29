@@ -9471,6 +9471,15 @@ body:has(#conquest-hub) #app-header { display: none; }
 .cq-pick [class*="text-slate-5"] { color: #6b2a1c; }
 .cq-pick [class*="text-slate-7"] { color: #3c1f14; }
 
+.cq-table [data-cq-list] > .cq-row-1, .cq-table li.cq-row-1 { padding-right: 10px; }
+.cq-form .cq-pick { margin: 0 3px; }
+.cq-form .btn-3d { margin-top: 5px; }
+.cq-table .bg-rose-50 { background: linear-gradient(#fbe3cf, #f0c7ab); color: #8f1226; box-shadow: 0 0 0 2px #3c121c, inset 0 2px 0 rgb(255 255 255 / 0.5), 0 3px 0 1px #3c121c; }
+.cq-table > .cq-reward-note { background: #4a1822; color: #fbe9c4; box-shadow: 0 0 0 2px #2c0b13; }
+/* Růžice vypálená do prkna pod seznamem her */
+#conquest-hub { position: relative; isolation: isolate; }
+@media (min-height: 700px) { #conquest-hub::after { content: ""; position: absolute; z-index: -1; left: 50%; bottom: 78px; width: 170px; height: 170px; margin-left: -85px; background: url(icons/topics/vetrna-ruzice.webp) center / contain no-repeat; opacity: 0.26; mix-blend-mode: multiply; } }
+
 /* --- Mapa: moře, okraj, dřevěný rám s kovanými rohy --- */
 .cq-map-wrap { margin: 5px 0 6px; box-shadow: 0 0 0 1.5px #3c121c, 0 0 0 5.5px #b9793a, 0 0 0 7px #3c121c, 0 10px 0 4px rgb(60 18 28 / 0.4); }
 .cq-vignette { box-shadow: inset 0 0 0 1.5px rgb(255 226 150 / 0.55), inset 0 3px 8px rgb(40 12 10 / 0.5); }
@@ -9502,7 +9511,7 @@ body:has(#conquest-hub) #app-header { display: none; }
 .cq-inks path { stroke: #3c121c; stroke-width: 1.3; }
 .cq-inks .cq-ink-me { stroke-width: 1.3; }
 .cq-borders path { stroke: #7a4a2c; stroke-dasharray: none; stroke-opacity: 0.7; }
-.cq-region-glow { stroke-width: 5; stroke-opacity: 0.9; }
+.cq-region-glow { stroke: #fff3cf; stroke-width: 3.4; stroke-opacity: 0.95; }
 /* Moje říše má kolem sebe zlatý lem, území, na která teď jde zaútočit, světlou výplň a bíločervený přerušovaný obrys */
 .cq-empire path, .cq-targets path { stroke-linejoin: round; fill: none; vector-effect: non-scaling-stroke; }
 .cq-empire .cq-empire-ink { stroke: #3c121c; stroke-width: 9; }
@@ -9631,6 +9640,13 @@ body:has(#conquest-hub) #app-header { display: none; }
     .cq-result-sheet .cq-reward, .cq-result-sheet .cq-reward-none { background: linear-gradient(#573628, #43271e); color: #f6e4bf; }
 }
 @media (prefers-reduced-motion: no-preference) {
+    .cq-hit-art { transform-box: fill-box; transform-origin: center; animation: cqHitArt 0.6s ease-out both; }
     .cq-spark { animation: cqSpark2 0.5s ease-in-out infinite alternate; }
 }
 @keyframes cqSpark2 { from { transform: scale(0.8) rotate(0deg); } to { transform: scale(1.2) rotate(40deg); } }
+@keyframes cqHitArt { 0% { transform: scale(0.3) rotate(-20deg); opacity: 0; } 25% { transform: scale(1.12) rotate(0deg); opacity: 1; } 60% { transform: scale(1); opacity: 1; } 100% { transform: scale(1.18); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .cq-hit-art { display: none; } }
+@media (prefers-color-scheme: dark) {
+    .cq-table .bg-rose-50, .cq-table [class*="bg-rose-950"] { background: linear-gradient(#5e2028, #45141c); color: #ffc9b8; box-shadow: 0 0 0 2px #14060a, inset 0 1.5px 0 rgb(255 200 180 / 0.2), 0 3px 0 1px #14060a; }
+    #conquest-hub::after { opacity: 0.16; mix-blend-mode: normal; }
+}

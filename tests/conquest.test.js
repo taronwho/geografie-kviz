@@ -1858,7 +1858,7 @@ test('Moje hry: běžící nahoře, dohrané od nejnovější; seznam po stránk
     assert.deepEqual(out.ids, ['r1', 'f7', 'f6']);
     assert.deepEqual(C.pagesOf([2, 1, 1, 2, 1], 3), [[0, 2], [2, 4], [4, 5]]);
     assert.deepEqual(C.pagesOf([], 3), []);
-    assert.deepEqual([C.unitsFor(274), C.unitsFor(273), C.unitsFor(0)], [4, 3, 2]);
+    assert.deepEqual([C.unitsFor(322), C.unitsFor(321), C.unitsFor(0)], [4, 3, 2]);
 });
 
 test('boti mají robotí postavičku: Mudrlátko a Super Mudrlant svou, ostatní robota podle id, barva podle vlajky; člověk nic', () => {
