@@ -1,6 +1,6 @@
 ## 96. Zvukové efekty z ElevenLabs: plán, cena a zapojení (22. 12. 2026, zkouška osmi zvuků 28. 12. 2026)
 
-Přání uživatele 22. 12. 2026: zvukové efekty z ElevenLabs do hry, až se obnoví kredity. Kredity se obnovily 28. 12. 2026 a vznikla zkouška osmi zvuků duelu (96.1). Čeká se, které z nich uživatel schválí.
+Přání uživatele 22. 12. 2026: zvukové efekty z ElevenLabs do hry, až se obnoví kredity. Kredity se obnovily 28. 12. 2026 a vznikla zkouška osmi zvuků duelu (96.1), uživatel z nich 29. 12. 2026 vybral.
 
 ### Cena
 
@@ -221,6 +221,13 @@ Přání uživatele 22. 12. 2026: zvukové efekty z ElevenLabs do hry, až se ob
 - Původní soubory jsou v `branding/zvuky/zkouska/` (`<pořadí>-<zvuk>-<a|b>.mp3`). Do hry je upraví `scripts/zvuky-uprav.py`: ořízne ticho,
   převede na mono, srovná hlasitost a uloží mp3 80 kb/s (jeden zvuk 5 až 21 kB).
 - Verze B u poraženého tvora byla z ElevenLabs velmi tichá (zesílená o 28 dB), proto je v ní slyšet víc šumu než u ostatních.
+- **Výběr uživatele (29. 12. 2026):** začátek tahu B, líznutí B, vyložení B, útok B, zásah A, příchod legendárního tvora B, výhra B.
+  U poraženého tvora ani jedna („moc useklym konec“). Šum měl na konci souboru jen o 15 dB méně než uprostřed, takže zněl useknutě.
+  Nové čtyři pokusy (16 kreditů, 2,4 s, v promptu „slowly fading out into complete silence, long natural decay“): C a D vítr s peřím
+  („Gentle whirl of feathers and dry leaves swept up by a gust and drifting away into the distance, clear whoosh at the start“),
+  E a F tiché puf („Soft airy poof as a small creature disappears, followed by two gentle falling notes of a wooden chime“).
+  Ve hře je D. **Ponaučení:** dozvuk si vyžádat v promptu, dát mu aspoň dvojnásobnou délku a u šumů zadat `scripts/zvuky-uprav.py`
+  i dozvuk (čtvrtý parametr, 0,4 až 0,7 s).
 
 ### 96.2 Zapojení
 
