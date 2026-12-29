@@ -66,6 +66,11 @@
                 <div role="radiogroup" aria-label="Vzhled vejce" class="grid w-full grid-cols-4 gap-1.5">${[0, 1, 2, 3].map(i => tileHtml(c, offers, i, i - 1 === pick)).join('')}</div>
                 <button type="button" data-real-save class="${BTN} w-full"><i data-lucide="check" class="h-4 w-4"></i>Uložit</button>
                 <p class="hn-ink-2 text-[11px] font-semibold leading-snug">První nátěr je zdarma. Najdeš ho i v profilu vejce.</p>
+                ${Nest.homeWanted(state, c) ? `<button type="button" data-real-build class="hn-panel flex min-h-[2.75rem] w-full items-center gap-2 rounded-xl px-2 py-1 text-left">
+                    ${img(Nest.itemArt('proutky'), 'h-8 w-8 shrink-0 object-contain')}
+                    <span class="min-w-0 flex-1"><span class="hn-ink block text-[12.5px] font-black leading-tight">Patří ${esc(Nest.SITE_INFO[Nest.CROWN].to)}</span><span class="hn-ink-2 block text-[11.5px] font-semibold leading-tight">${esc(c.w === 'sklad' ? 'Zatím čeká ve skladu.' : `Zatím je mu dobře ${Nest.whereOf(c.w)}.`)}</span></span>
+                    <span class="hn-accent shrink-0 text-[12.5px] font-black">Postavit</span>
+                </button>` : ''}
                 ${more ? `<p data-real-more class="hn-ink-2 text-[11px] font-bold">Další nové vejce: ještě ${more}</p>` : ''}
             </div>`;
         };
@@ -115,11 +120,14 @@
                 if (!box) return;
                 const tile = event.target.closest('[data-real-pick]');
                 if (tile) { choose(box, load(), id, Number(tile.dataset.realPick)); return; }
-                if (!event.target.closest('[data-real-save]')) return;
+                const build = event.target.closest('[data-real-build]');
+                if (!build && !event.target.closest('[data-real-save]')) return;
                 const result = Nest.realPick(load(), id, Number(box.dataset.realOn));
                 if (!result.ok) { deps.showToast(result.reason); return; }
                 stopWatch();
                 save(result.state);
+                // Stavba hnízda ve větvích: vybraný vzhled se uloží a otevře se okno stavby
+                if (build) { deps.closeDialog(); if (ctx.render) ctx.render(); ctx.openHome(Nest.CROWN, id); return; }
                 if (back) back(); else deps.closeDialog();
                 if (ctx.render) ctx.render();
                 if (!back && Nest.realPending(result.state).length) root.setTimeout(() => { if (!layer()) openTake(); }, 350);

@@ -1,6 +1,7 @@
 // Hnízdo: okno Stavba domova, část ovladače nest-ui.js (docs/sovicka/164-stavba-domova.md). Domov pro ptáka, který na strom nepatří:
 // tři kroky, scéna je napřed jen náčrt a s každým krokem se kolem pelíšku vybarví o kus víc. Cedulka Domov ve scéně, řádek po
 // vylíhnutí, záložky, když se staví víc věcí naráz, a oslava hotového domova. Logika je v nest-domov-stavba.js.
+// Hnízdo ve větvích (oddíl 171) se staví už pro vejce: texty o vejci řeknou jen to, kam patří, nikdy kdo se vylíhne.
 // Texty nikdy nejmenují tvory, které hráč nezná. Žádné inline styly (CSP), jen třídy z src/input.css (.hn-dom-*).
 (function (root, factory) {
     const api = factory();
@@ -9,7 +10,7 @@
 })(typeof self !== 'undefined' ? self : this, () => {
     'use strict';
     // Materiál malými písmeny do věty „Ještě chybí: 2× orobinec“
-    const LACK = { hlina: 'hlína', oblazky: 'oblázky', 'sucha-trava': 'suchá tráva', 'spadane-listi': 'spadané listí', orobinec: 'orobinec', kapradi: 'kapradí' };
+    const LACK = { hlina: 'hlína', oblazky: 'oblázky', 'sucha-trava': 'suchá tráva', 'spadane-listi': 'spadané listí', orobinec: 'orobinec', kapradi: 'kapradí', proutky: 'vrbové proutky' };
     const create = (ctx) => {
         const { BTN, BTN_SOFT, deps, dialog, esc, flyIn, go, img, load, Nest, now, openEggs, openTree, placeIcon, pragueHour, progressBar, render, save, sound, timeOfDay, today } = ctx;
         const nameOf = (id) => Nest.DOMOVY[id].name;
@@ -64,8 +65,10 @@
         const who = (state, b, kid) => {
             const id = b.kids.includes(kid) ? kid : b.kids[0];
             const c = id ? state.c[id] : null;
+            const crown = b.id === Nest.CROWN;
+            if (c && !c.hatched) return `Tohle vejce sem patří. Až bude hotovo, samo se sem přestěhuje a péče mu zůstane. ${c.w === 'sklad' ? 'Zatím čeká ve skladu.' : `Zatím je mu dobře ${Nest.whereOf(c.w)}.`} Když se vylíhne dřív, nic se neděje.`;
             const why = c ? Nest.whyHome(b.id, c.sp) : b.why[0] || '';
-            return `${why ? `${why} ` : ''}${c ? `Až bude hotovo, bydlet tu bude ${c.name || 'tvoje mládě'}.` : 'Domov ti zůstane a další mládě, které sem patří, se sem po vylíhnutí nastěhuje.'}`;
+            return `${why ? `${why} ` : ''}${c ? `Až bude hotovo, bydlet tu bude ${c.name || 'tvoje mládě'}.` : crown ? 'Hnízdo ti zůstane a další vejce, které sem patří, položíš rovnou sem.' : 'Domov ti zůstane a další mládě, které sem patří, se sem po vylíhnutí nastěhuje.'}`;
         };
         const panelHtml = (state, b, kid) => {
             const next = b.stage + 1;
@@ -104,7 +107,7 @@
             if (!b) { openTree(); return; }
             const id = b.id;
             let busy = false;
-            const overlay = dialog('Stavba domova', bodyHtml(state, b, kid), (event) => {
+            const overlay = dialog(id === Nest.CROWN ? 'Stavba hnízda' : 'Stavba domova', bodyHtml(state, b, kid), (event) => {
                 const tab = event.target.closest('[data-build-tab]');
                 if (tab) {
                     if (busy || tab.dataset.buildTab === id) return;
@@ -150,8 +153,10 @@
             const c = result.moved ? state.c[result.moved] : null;
             const free = Nest.NESTS.includes(result.from) ? result.from : '';
             const eggs = free ? openEggs.count(state) : 0;
-            const text = `${c ? `${c.name || 'Mládě'} teď bydlí ${Nest.whereOf(id)}.` : ''}${free ? ` ${cap(Nest.SITE_INFO[free].name)} je volné pro další vejce.` : ''} Domov ti zůstane napořád a další mládě, které sem patří, se sem po vylíhnutí nastěhuje.`.trim();
-            dialog('Domov je hotový!', `
+            const crown = id === Nest.CROWN;
+            const text = crown ? `${!c ? '' : c.hatched ? `${c.name || 'Mládě'} teď bydlí ${Nest.whereOf(id)}.` : `Vejce teď leží ${Nest.whereOf(id)}. Péče mu zůstala.`}${free ? ` ${cap(Nest.SITE_INFO[free].name)} je volné pro další vejce.` : ''} Hnízdo ti zůstane napořád a další vejce, které sem patří, položíš rovnou sem.`.trim()
+                : `${c ? `${c.name || 'Mládě'} teď bydlí ${Nest.whereOf(id)}.` : ''}${free ? ` ${cap(Nest.SITE_INFO[free].name)} je volné pro další vejce.` : ''} Domov ti zůstane napořád a další mládě, které sem patří, se sem po vylíhnutí nastěhuje.`.trim();
+            dialog(crown ? 'Hnízdo je hotové!' : 'Domov je hotový!', `
                 <div data-home-celebrate="${id}" class="flex flex-col gap-2">
                     <div class="hn-bld-scene hn-bld-party hn-dom-party relative w-full shrink-0 overflow-hidden rounded-2xl">
                         ${img(Nest.sceneArt(id, timeOfDay(pragueHour())), 'absolute inset-0 h-full w-full object-cover object-[50%_62%]')}

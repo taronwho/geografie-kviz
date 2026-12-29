@@ -29,7 +29,7 @@ const legacy = (day, phase = 2) => {
 };
 
 test('tabulka domovů: každý speciální tvor má domov, sovy a běžní ptáci ne; hosté jen běžní a vzácní, texty bez tří teček', () => {
-    assert.equal(Nest.DOMOV_IDS.length, 32);
+    assert.equal(Nest.DOMOV_IDS.length, 33);
     // Speciální = super vzácní a legendární (i ptáci) a všichni, kdo nejsou sova ani pták (plazi, ryby, bezobratlí); hýl má Vánoční krmítko
     for (const sp of Nest.SPECIES_IDS) {
         const special = Nest.isSuperSp(sp) || Nest.isReptileSp(sp) || Nest.isFishSp(sp) || Nest.isBugSp(sp);
@@ -82,6 +82,8 @@ test('tabulka domovů: každý speciální tvor má domov, sovy a běžní ptác
     // Tundra a novozélandský les (oddíl 164): ptáci ze země, kteří na strom nepatří
     assert.deepEqual(Nest.DOMOVY.tundra.hosts, ['snezna', 'kulik', 'pustovka']);
     assert.deepEqual(Nest.DOMOVY.zeland.hosts, ['kivi']);
+    // Hnízdo ve větvích (oddíl 171): ptáci, kteří si staví hnízdo v koruně stromu nebo v keři
+    assert.deepEqual(Nest.DOMOVY.koruna.hosts, ['kos', 'stehlik', 'sojka', 'straka', 'holub', 'havran', 'krkavec', 'drozd', 'kolibrik', 'cetie']);
     assert.deepEqual(Nest.DOMOVY.pravek.sp, ['raptor', 'pterodaktyl', 'triceratops', 'stegosaurus', 'brachiosaurus', 'archaeopteryx']);
     // Starý kmen (přání hráče 22. 12. 2026): tesařík z horské louky a roháč z rozkvetlé louky, larvy žijí v tlejícím dřevě
     assert.deepEqual(Nest.DOMOVY.kmen.sp, ['tesarik', 'rohac']);
