@@ -64,3 +64,10 @@ Druhá dávka má čtyři nové zvuky prostředí z ElevenLabs (29. 12. 2026, mo
 - Úprava: bez hlubokého dunění (déšť pod 180 Hz, vítr a louka pod 90 Hz), 3,8 s, dozvuk 0,9 s, `scripts/zvuky-uprav.py`. Cvrčci přišli velmi tiše a v šumu, zůstaly z nich jen tóny nad 6 kHz s potlačeným šumem.
 - Stahují se jen k tvorovi, který takový zážitek má. S koncem animace i při přeskočení se ztlumí (`Sound.hush`, `zvuky.js stop`), takže krátká podoba nenechá znít celé čtyři vteřiny.
 - Ve větru se pták ozve svým hlasem (`hlas-<druh>`), při letu zní `hnizdo-kridla`.
+
+## Plán (schváleno 29. 12. 2026, stavba od 3. 1. 2027)
+
+- Zážitky dostanou všichni tvorové, i sovy na stromě. Každý tvor má tři, střídají se a dva dny po sobě není stejný.
+- Společné základy (vítr, déšť, koupel, slunění a další), výjimeční tvorové navíc vlastní (dráček poklad, pták Noh let nad oblaka).
+- Pohyb se řídí polohou tvora na obrázku: kdo stojí, skáče nebo letí, kdo leží, je stočený, sedí nebo plave, dostane pohyb vhodný pro svou polohu (klouzání, převalení, protažení, kývání). Poloha se určí pro každý druh a fázi podle obrázku a hotový zážitek se zkontroluje na pásu snímků u každého druhu ve všech fázích.
+- Pořadí: hýl, pták Noh, wyverna a dráček, potom po skupinách ostatní.
