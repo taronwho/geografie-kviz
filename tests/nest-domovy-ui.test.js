@@ -34,20 +34,20 @@ const ui = (over = {}) => {
 // Super vzácné vejce speciálního tvora se zahřívá v Tajemném hnízdě
 const withEgg = (sp, day = D) => {
     const s = Nest.devEgg(Nest.devEmpty(fresh(day), day, 10).state, day, { s: shapeOf(sp) }, 11).state;
-    return { s, id: Nest.homeId(s, 'tajne1') };
+    return { s, id: Nest.homeId(s, 'tajne1') || Nest.homeId(s, 'tajne21') };
 };
 // Tvor v domově dospěje a odejde do Sovího lesa: domov zůstane hráči, ale je prázdný
 const grownAway = (sp) => {
     const { s, id } = withEgg(sp);
-    const grown = Nest.devPhase(s, D, 5, 12, 'tajne1').state;
+    const grown = Nest.devPhase(s, D, 5, 12, s.c[id].w).state;
     return { s: Nest.sendToForest(grown, id, D, 13).state, id };
 };
 
 test('živé prostředí podle obrázků: každý domov a každá denní doba má vrstvu, polohy přes data-at, bez inline stylů, za soumraku teplý třpyt', () => {
     // Tajemné hnízdo má jednu scénu pro všechna svá místa (klíč tajne, data-nest-scene nese místo)
-    assert.deepEqual(Object.keys(DomovyUi.SCENE).sort(), [...Nest.DOMOV_IDS, 'tajne'].sort(), 'každý domov má scénu');
+    assert.deepEqual(Object.keys(DomovyUi.SCENE).sort(), [...Nest.DOMOV_IDS, 'tajne', 'tunka'].sort(), 'každý domov má scénu');
     assert.deepEqual(DomovyUi.layersOf('tajne3', 'den'), DomovyUi.layersOf('tajne1', 'den'));
-    for (const [id, key] of [...Nest.DOMOV_IDS.map(d => [d, d]), ['tajne1', 'tajne']]) {
+    for (const [id, key] of [...Nest.DOMOV_IDS.map(d => [d, d]), ['tajne1', 'tajne'], ['tajne21', 'tunka']]) {
         for (const [type, list, tods] of DomovyUi.SCENE[key]) {
             assert.ok(DomovyUi.AMB_TYPES.includes(type), `${id}: ${type}`);
             if (tods) for (const tod of tods.split(' ')) assert.ok(DomovyUi.TODS.includes(tod), `${id}: ${tods}`);
@@ -95,7 +95,7 @@ test('přední okraj a výzdoba domova: výřez vrstvy -predek.webp podle obráz
     const path = require('node:path');
     const ROOT = path.join(__dirname, '..');
     // Výřez v pixelech pozadí 1080 × 1912 = rozměr souboru vrstvy (hlídá i tests/hnizdo-art.test.js), na obrazovce ve zlomcích pozadí
-    assert.deepEqual(Object.keys(DomovyUi.FRONT_PX).sort(), [...Nest.DOMOV_IDS, 'tajne'].sort());
+    assert.deepEqual(Object.keys(DomovyUi.FRONT_PX).sort(), [...Nest.DOMOV_IDS, 'tajne', 'tunka'].sort());
     const [x0, y0, x1, y1] = DomovyUi.FRONT_PX.kra;
     assert.deepEqual(DomovyUi.frontBox('kra'), [x0 / 1080, y0 / 1912, (x1 - x0) / 1080, (y1 - y0) / 1912]);
     for (const id of [...Nest.DOMOV_IDS, 'tajne']) {
@@ -198,11 +198,13 @@ test('prázdný domov: mládě od babičky, dospělý z lesa, mladý host z hní
     // Albatros vypuštěný do divočiny: vzpomínka zůstává, domov taky
     assert.ok(Nest.domovShown(released.state, 'utes'));
     const html2 = ui({ state: released.state }).emptyHtml(released.state, 'utes', head, layers, 'root');
-    assert.match(html2, /Bydlí tu albatros\. Hodí se sem i papuchalk a alkoun\. Až se vylíhne další, nastěhuje se rovnou sem\./);
+    assert.match(html2, /Z tvorů, které znáš, sem patří albatros\. Až se ti vylíhne mládě, které sem patří, nastěhuje se rovnou sem\./);
+    // Tvory, které hráč ještě nepotkal, prázdný domov neprozradí (oddíl 164)
+    assert.doesNotMatch(html2, /papuchalk|alkoun/i);
     // Domov jen pro jeden druh (přání hráče 23. 12. 2026: dřív „Až přijde další vejce, půjde rovnou sem.“)
     const dragon = grownAway('dracek');
     const gone = Nest.release(dragon.s, dragon.id, D, 14).state;
-    assert.match(ui({ state: gone }).emptyHtml(gone, 'sluj', head, layers, 'root'), /Bydlí tu dráček\. Až se vylíhne další, nastěhuje se rovnou sem\./);
+    assert.match(ui({ state: gone }).emptyHtml(gone, 'sluj', head, layers, 'root'), /Z tvorů, které znáš, sem patří dráček\. Až se ti vylíhne mládě/);
     assert.doesNotMatch(html2, /data-action="nest-/);
 });
 
@@ -225,12 +227,10 @@ test('karta oblíbené péče, přestěhování hosta a novinka o stěhování',
     s = born.state;
     assert.equal(Nest.homeId(s, 'jezirko'), duck, 'mládě jde rovnou do získaného jezírka');
     const m = ui({ state: s });
-    assert.deepEqual(m.moveOption(s, duck), { to: 'nest', title: 'Přestěhovat do hnízda', text: 'Hnízdo v dubu' });
+    // Mladá kachna na strom nepatří: do hnízda se nenabídne ani nepřestěhuje (oddíl 164)
+    assert.equal(m.moveOption(s, duck), null);
     m.moveHome(duck, 'nest');
-    assert.equal(m.state().c[duck].w, 'nest');
-    assert.equal(m.went, 'nest');
-    assert.equal(m.shown.at(-1), 'Kačka bydlí v hnízdě.');
-    assert.deepEqual(m.moveOption(m.state(), duck), { to: 'jezirko', title: 'Přestěhovat', text: 'Do lesního jezírka' });
+    assert.equal(m.state().c[duck].w, 'jezirko');
     // Speciální tvor se stěhuje sám (settle): novinka jednou větou
     const news = m.news(m.state(), [{ kind: 'domov-move', id: duck, from: 'nest', to: 'jezirko' }, { kind: 'adult', id: duck }]);
     assert.match(news, /^Kačka teď bydlí v lesním jezírku\.$/);
@@ -267,4 +267,22 @@ test('přední vrstva: adresa nese výřez, nový výřez = nová adresa (scéna
     const box = (text) => text.match(/const KRM_FRONT = \[(\d+), (\d+), (\d+), (\d+)\];/).slice(1).map(Number);
     assert.deepEqual(box(tapeta), box(ui));
     assert.deepEqual(box(readSource('nest-photo.js')), box(ui));
+});
+
+// Zážitky v záložce Užít si (docs/obrazky/131-ikony-zazitku.md): každé mládě v každém domově, kde může bydlet, má svůj obrázek
+test('zážitky: každý domov i host má existující obrázek', () => {
+    const fs = require('node:fs');
+    const path = require('node:path');
+    const file = (name) => path.join(__dirname, '..', 'icons', 'hnizdo', `${name}.webp`);
+    const used = new Set(['zazitek-pomazlit', 'zazitek-pohladit']);
+    for (const sp of Object.keys(Nest.SPECIES)) {
+        for (const w of Nest.DOMOV_IDS) {
+            const care = Nest.careOf({ hatched: D, sp, w, gn: 0, grown: [], boost: [], done: {} });
+            if (!care || !care.art) continue;
+            used.add(care.art);
+            assert.ok(fs.existsSync(file(care.art)), `${sp} v ${w}: ${care.art}`);
+        }
+    }
+    const all = fs.readdirSync(path.dirname(file('x'))).filter(name => /^zazitek-.+\.webp$/.test(name)).map(name => name.slice(0, -5));
+    assert.deepEqual(all.filter(name => !used.has(name)), [], 'žádný obrázek není navíc');
 });

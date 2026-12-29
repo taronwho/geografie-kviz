@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Rozřezání archu s novými předměty na ikonky (docs/obrazky/127-nove-predmety.md). Bez generování.
 
-Použití: python3 scripts/rozrez-arch.py <číslo archu 1 až 7> <arch.png|jpg|webp> [--jen=losos,houby] [--zkouska=složka] [--nahled=cesta.png]
-  --jen=      jen některá políčka (názvy bez „predmet-“)
+Použití: python3 scripts/rozrez-arch.py <číslo archu 1 až 14> <arch.png|jpg|webp> [--jen=losos,houby] [--zkouska=složka] [--nahled=cesta.png]
+  --jen=      jen některá políčka (názvy bez předpony)
   --zkouska=  nic se nezapíše do branding ani icons, výsledek jde do dané složky
   --nahled=   kontaktní arch hotových ikonek 2× na světlém a tmavém podkladu (povinná kontrola okem)
 
@@ -38,8 +38,19 @@ SHEETS = {
         ['pohadka', 'doktorsky-kufrik', 'plysovy-medvidek']],
     6: [['jahody', 'orechovy-kolac', 'plastev-medu']],
     7: [['nalez-trilobit', 'nalez-praveky-zub', 'nalez-rimska-mince'],
-        ['nalez-sopecne-sklo', 'zlaty-globus', 'prochazka']]
+        ['nalez-sopecne-sklo', 'zlaty-globus', 'prochazka']],
+    # Materiál na stavbu domovů (docs/obrazky/129-tundra-zeland-material.md)
+    8: [['hlina', 'oblazky', 'sucha-trava'],
+        ['spadane-listi', 'orobinec', 'kapradi']],
+    # Zážitky v záložce Užít si (docs/obrazky/131-ikony-zazitku.md), soubory mají předponu zazitek- místo predmet-
+    9: [['pravek', 'jezirko', 'prales'], ['zidka', 'dvorek', 'louka'], ['dilna', 'hrad', 'ohen']],
+    10: [['sopka', 'sluj', 'stit'], ['horska', 'oaza', 'savana'], ['potok', 'laguna', 'kra']],
+    11: [['utes', 'nebesa', 'lotos'], ['nora', 'kmen', 'haj'], ['usvit', 'vcelin', 'jezero']],
+    12: [['paseka', 'svatyne', 'tun'], ['tundra', 'zeland', 'lednacek'], ['cetie', 'vlhovec', 'tukan']],
+    13: [['ara', 'kolibrik', 'brylaty'], ['tinama', 'husa', 'postolka'], ['pav', 'sokol', 'kulik']],
+    14: [['pelikan', 'papuchalk', 'alkoun'], ['strakapoud', 'brhlik', 'emu'], ['pustovka', 'pohladit', 'pomazlit']]
 }
+PREFIX = {n: 'zazitek' for n in range(9, 15)}  # jinak predmet
 SOURCE = 1024      # strana zdroje v branding/hnizdo
 FILL = 0.84        # největší rozměr předmětu ve zdroji
 DARK = (45, 48, 52)  # pozadí pro arch s průhledností (jako u ostatních zdrojů)
@@ -208,6 +219,21 @@ def fix(a, bg, sheet):
         coin[:] = coin * (1 - np.maximum(soft, letters[..., None])) + smooth * np.maximum(soft, letters[..., None])
 
 
+    if sheet == 8:
+        # Oblázky: pastelové barvy ubrané na barvy kamenů, ať ve 24 px nevypadají jako kraslice. Bílé odlesky, obrys a okraj zůstávají
+        part = a[180:560, 710:1250]
+        grey = part.mean(axis=2, keepdims=True)
+        stone = np.clip((part.max(axis=2) - part.min(axis=2) - 18) / 20, 0, 1) * np.clip((grey[..., 0] - 70) / 30, 0, 1)
+        stone *= far(part, CREAM, 40)
+        stone = ndimage.gaussian_filter(stone.astype(np.float32), 1)[..., None]
+        part[:] = part * (1 - stone) + (grey + (part - grey) * 0.45) * 0.97 * stone
+        # Kapradí: světlejší lístky, ve 24 px je pohltí jejich tmavé obrysy
+        part = a[660:1200, 1230:1830]
+        green = np.clip((part[..., 1] - part[..., 0]) / 30, 0, 1)
+        green = ndimage.gaussian_filter(green.astype(np.float32), 1)[..., None]
+        part[:] = part * (1 - green) + np.clip(part * 1.16 + 8, 0, 255) * green
+
+
 def cells(a, bg, rows, cols):
     """Pro každé políčko maska jeho samolepek: všechno uvnitř uzavřeného krémového okraje, takže záře, paprsky a stíny kolem nevadí.
     Velký kus patří políčku se svým středem, malý (bublina, nota) nejbližšímu velkému kusu."""
@@ -304,7 +330,7 @@ def main(argv):
     done = []
     for i, name in enumerate(names):
         if name not in only: continue
-        full = f'predmet-{name}'
+        full = f"{PREFIX.get(int(args[0]), 'predmet')}-{name}"
         square(a, bg, masks[i], name in SOLID).save(os.path.join(art.SRC, full + '.png'), optimize=True)
         path = art.item(full)
         done.append(path)

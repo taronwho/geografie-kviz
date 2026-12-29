@@ -30,7 +30,8 @@ const careDay = (state, day, place = 'nest') => {
     }
     return s;
 };
-const hatched = () => Nest.hatch(warm(fresh(), 0, 7), at(7), 'Pírko', 20).state;
+// Pevný druh ze stromu: náhodný pták ze země by se po vylíhnutí přestěhoval do Tajemného hnízda (oddíl 164)
+const hatched = () => { const s = warm(fresh(), 0, 7); s.c[Nest.nestId(s)].sp = 'sycek'; return Nest.hatch(s, at(7), 'Pírko', 20).state; };
 const prevDay = (day) => Nest.addDays(day, -1);
 
 // Kontrola proti celému enginu (celý stav, ne zúžená kopie v modulu): v den nemoci je tvor nemocný a den předtím ještě ne,
