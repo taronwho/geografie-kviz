@@ -25,7 +25,7 @@ const build = (dir) => {
     return { manifest: { cache: sandbox.__cache, files }, missing };
 };
 
-const IMAGE = /\.(?:webp|png|jpe?g|gif|svg|avif|woff2?|ttf|otf)$/i;
+const IMAGE = /\.(?:webp|png|jpe?g|gif|svg|avif|woff2?|ttf|otf|mp3)$/i;
 const firstWord = (...parts) => { const hash = crypto.createHash('sha1'); for (const part of parts) hash.update(part); return hash.digest().readUInt32BE(0); };
 const imageList = (dir, cacheName, shell) => {
     const skip = new Set(shell);

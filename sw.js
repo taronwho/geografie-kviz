@@ -66,7 +66,7 @@ const APP_SHELL = [
     'topics/jidlo.js', 'data/jidlo.json',
     'data/countries.json', 'data/world.json', 'data/mapa.json', 'data/mapa-vysledku.json', 'data/mapa-tvary.json', 'data/mapa-opravy.json', 'data/regiony.json', 'data/photo-text.json', 'data/photo-masks.json',
     // Režimy Bleskovka a Přežití, zvuky a vibrace
-    'modes.js', 'sound.js',
+    'modes.js', 'zvuky.js', 'sound.js',
     // Půlnoční výzva (silvestrovský kvíz za Novoroční vejce) a její silvestrovské otázky
     'midnight.js', 'pulnoc-vyber.js', 'pulnoc-ui.js', 'data/pulnoc.json',
     // Jednohubka (jedna otázka na jedno klepnutí)
@@ -266,7 +266,7 @@ self.addEventListener('install', (event) => {
     event.waitUntil(Promise.all([installShell(), installImageList()]).then(() => self.skipWaiting()));
 });
 
-// Obrázky a písma mimo APP_SHELL (icons/hnizdo asi 100 MB, icons/karty, icons/doplnky, fonts/): vlastní mezipaměť, která přežije
+// Obrázky, písma a zvuky (zvuky/) mimo APP_SHELL (icons/hnizdo asi 100 MB, icons/karty, icons/doplnky, fonts/): vlastní mezipaměť, která přežije
 // nasazení. Dřív je každé nasazení (i několikrát denně) smazalo a každé okno s obrázky je pak při prvním otevření stahovalo znovu,
 // na slabém signálu až NETWORK_WAIT. Uložený obrázek se teď vrátí hned; po novém nasazení se jednou porovná se seznamem otisků
 // (obrazky.bin) a překreslený se hned stáhne. Dřív se nejdřív ukázal starý a nový až při dalším otevření (22. 12. 2026: hlava wyverny
@@ -280,7 +280,7 @@ const SAVED = 'x-mudrlant-ulozeno';
 // Dřív se každý obrázek po každém nasazení při prvním použití celý přečetl, spočítal a znovu zapsal
 const WORD = 'x-mudrlant-otisk';
 const DEPLOYED_KEY = 'sw-nasazeno';
-const isImage = (url) => /\.(?:webp|png|jpe?g|gif|svg|avif|woff2?|ttf|otf)$/i.test(new URL(url).pathname);
+const isImage = (url) => /\.(?:webp|png|jpe?g|gif|svg|avif|woff2?|ttf|otf|mp3)$/i.test(new URL(url).pathname);
 const deployedKey = () => new URL(DEPLOYED_KEY, scopeUrl()).href;
 
 self.addEventListener('activate', (event) => {

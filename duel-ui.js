@@ -613,7 +613,7 @@
             const id = run;
             const prize = G.guide ? null : G.net ? await G.net.prize() : settle(G.due);
             if (!live(id) || !G) return;
-            deps.sound.play(result === 'win' ? 'record' : 'nestHoot');
+            deps.sound.play(result === 'win' ? 'duel-vyhra' : 'nestHoot');
             const art = { win: 'vysledek-vyhra', loss: 'vysledek-prohra' }[result] || 'vysledek-remiza';
             // Vítěz se v okně výsledku raduje, poražený kouká smutně
             const mood = (side) => (!['win', 'loss'].includes(result) ? '' : (result === 'win') === (side === ME) ? 'stastne' : 'smutne');
@@ -850,6 +850,7 @@
         const onMenu = (event) => { if (event.target.closest('.du, .dv')) event.preventDefault(); };
         let bound = false;
         const bind = () => {
+            if (deps.sound.prepare) deps.sound.prepare('duel'); // zvuky duelu ze souborů se stáhnou na pozadí
             if (bound) return;
             bound = true;
             deps.appContent.addEventListener('click', (event) => { if (deps.getScreen() === 'duel' && event.target.closest('.du, .dv')) onClick(event); }, true);
