@@ -30,7 +30,8 @@ const careDay = (state, day) => {
     const sweep = Nest.careExtra(s, day, 'uklid', null, 10);
     return sweep.ok ? sweep.state : s;
 };
-const hatched = () => Nest.hatch(warm(fresh(), 0, 7), at(7), 'Pírko', 20).state;
+// Pevný druh ze stromu: náhodný pták ze země nebo od vody by se po vylíhnutí přestěhoval do Tajemného hnízda (oddíl 164)
+const hatched = () => { const s = warm(fresh(), 0, 7); s.c[Nest.nestId(s)].sp = 'sycek'; return Nest.hatch(s, at(7), 'Pírko', 20).state; };
 const owl = (s) => s.c[Nest.nestId(s)];
 
 test('dny: pražské klíče, posun, efektivní dny bez hlídání', () => {

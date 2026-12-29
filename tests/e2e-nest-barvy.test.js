@@ -315,10 +315,10 @@ test('Barvy tvorů a Album sbírky', { skip: !chromium && 'Playwright není nain
         await t.test(`pohádkové barvy ledňáčka: nádech, pamlsek, les a pravdivá věta (${label})`, async () => {
             const { context, tab, problems } = await open({ viewport, colorScheme, entries: withNest(birdState()) });
             await tab.click('#nest-row');
-            await tab.waitForSelector('[data-nest-screen="nest"]');
+            await tab.waitForSelector('[data-nest-screen="tajne1"]'); // ledňáček hnízdí u vody, bez jezírka čeká v Tajemném hnízdě (oddíl 164)
             assert.match(await tab.getAttribute('[data-nest-creature] img', 'src'), /barvy\/hnizdo-lednacek-3-pulnocni\.webp$/, 'nádech pohádkové barvy');
             await assertFits(tab, `Hnízdo s ledňáčkem ${label}`);
-            await tab.click('[data-nest-screen="nest"] h1 [data-action="nest-profile"]');
+            await tab.click('[data-nest-screen="tajne1"] h1 [data-action="nest-profile"]');
             await tab.waitForSelector('#dialog-overlay [data-nest-color-hint]');
             assert.match(await tab.textContent('#dialog-overlay [data-nest-color-hint]'), /Ve skutečnosti barevné formy nemá, ve hře se ale může zbarvit do pohádkové barvy\./);
             await assertDialogFits(tab, `Profil ledňáčka ${label}`);
