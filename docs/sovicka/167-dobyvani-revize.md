@@ -17,9 +17,19 @@ Přání uživatele z 29. 12. 2026: revize hry včetně logiky, rozložení menu
 - Odpovědi a animace se nečekají zbytečně dlouho. Všechny prodlevy jsou na jednom místě v `conquest-ui.js` (`PACE`).
 - Mapa a stav hry se načítají zároveň, ne po sobě.
 - Obnovení rozcestníku na pozadí nepřekresluje obrazovku, když se nic nezměnilo.
+- Zásoby otázek pro mapu se po otevření hry staví po kouscích kolem 8 ms (`warmPools`), ne naráz. Výsledek je stejný, hlídá to `tests/conquest-otazky.test.js`.
+- Zpráva nad mapou má vlastní čas. Dřív ji mohl smazat časovač té předchozí.
 - Ohňostroj po výhře jde přeskočit klepnutím na mapu.
 - Když se tah ukládá déle než 3 s, řekne to krátká zpráva.
 - Posun a přiblížení mapy se dál překreslují přes `viewBox`. Rychlejší cesta přes transformaci celé vrstvy byla zavržená už dřív, na telefonech přetekla paměť grafiky (barevné čtverečky, černá obrazovka).
+
+Měřeno na 360×640 s procesorem zpomaleným 4×:
+
+| Co | Před | Po |
+|---|---|---|
+| Zaútočit → otázka | 960 ms | 500 ms |
+| Odpověď → výsledek na mapě | 2 670 ms | 1 890 ms |
+| Přiblížení, nejpomalejších 5 % snímků | 33 ms | 17 ms |
 
 ### Opravené chyby
 
