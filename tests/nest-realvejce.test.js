@@ -420,7 +420,7 @@ const mockUi = (get, set) => {
         BTN: 'btn', BTN_SOFT: 'btn-soft', deps: { renderIcons() {}, showToast() {}, closeDialog() {} }, dialog: (title, html) => { shown.push({ title, html }); return null; },
         eggImg: (eg) => `<i data-egg="${eg.r ? 'prirodni' : esc(`${eg.s}~${eg.c}`)}"></i>`, esc, feather: () => '', here: () => 'nest',
         img: (src) => `<img src="${esc(src)}">`, isHome: () => true, load: get, Nest, plural: (n, a, b, c) => `${n} ${n === 1 ? a : n < 5 ? b : c}`,
-        pruvodce: { pending: () => false }, save: set, step() {}, tint() {}, today: () => DAY
+        prepareSound() {}, pruvodce: { pending: () => false }, save: set, sound() {}, step() {}, tint() {}, today: () => DAY
     });
     return { ui, shown };
 };

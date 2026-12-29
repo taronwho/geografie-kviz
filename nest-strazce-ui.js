@@ -89,7 +89,7 @@
         if (!result.ok) { toast(result.reason); return; }
         save(result.state);
         toast(findText(before, result));
-        sound('nest');
+        sound('pirka');
         render();
     };
 
