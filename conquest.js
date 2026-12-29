@@ -10,10 +10,11 @@
     // Tvary názvů států („ve Francii“, „z Francie“) a národnosti v popisech má chain.js; v prohlížeči se načítá až za tímto
     // skriptem, proto se vezme až při první otázce (bez něj otázky o osobnostech a dílech nejsou a státy mají „ve státě X“)
     const chain = () => (isNode ? require('./chain.js') : root.MudrlantChain || null);
-    const api = factory(isNode ? require('./quiz-core.js') : root.MudrlantCore, chain, isNode ? require('./conquest-odmena.js') : root.MudrlantConquestOdmena);
+    const api = factory(isNode ? require('./quiz-core.js') : root.MudrlantCore, chain, isNode ? require('./conquest-odmena.js') : root.MudrlantConquestOdmena,
+        isNode ? require('./conquest-otazky.js') : root.MudrlantConquestOtazky);
     if (isNode) module.exports = api;
     else root.MudrlantConquest = api;
-})(typeof self !== 'undefined' ? self : this, (core, chainModule, Odmena) => {
+})(typeof self !== 'undefined' ? self : this, (core, chainModule, Odmena, Otazky) => {
     'use strict';
 
     // --- Obrázky (docs/OBRAZKY.md): do dodání existující obrázky nebo kresby SVG; po dodání stačí doplnit název souboru ---
@@ -761,15 +762,9 @@
     // Tvary názvu území v otázce: in „ve Francii“ / „v Jihočeském kraji“, from „z Francie“, of 2. pád „Francie“, adj kmen přídavného
     // jména „francouzsk“ (jen státy z tabulky chain.js), with 7. pád se „s“ („se Středočeským krajem“, „se státem Mali“)
     const ZE = /^[sSzZšŠžŽ][^aáeéěiíoóuúůyý]/;
-    // Území, která nejsou státem (data mapy: of): odkud, kde, s čím
-    const PART_WORDS = {
-        'Grónsko': ['z Grónska', 'v Grónsku', 's Grónskem'],
-        'Portoriko': ['z Portorika', 'v Portoriku', 's Portorikem'],
-        'Francouzská Guyana': ['z Francouzské Guyany', 've Francouzské Guyaně', 's Francouzskou Guyanou']
-    };
+    // Státy, které tabulka chain.js nemá, a 7. pád všech států (conquest-otazky.js)
     const withPhrase = (item) => {
-        if (!item.loc && PART_WORDS[item.n]) return PART_WORDS[item.n][2];
-        if (!item.loc) return `se státem ${item.n}`;
+        if (!item.loc) return Otazky.WITH[item.n] || `se státem ${item.n}`;
         if (item.n === 'Praha') return 's Prahou';
         if (/^Kraj /.test(item.n)) return `s Krajem ${item.n.slice(5)}`;
         const adjective = item.n.split(' ')[0].replace(/ý$/, 'ým');
@@ -777,8 +772,7 @@
     };
     const formsOf = (item) => {
         if (item.loc) { const of = item.gen || item.n; return { in: item.loc, of, from: `${ZE.test(of) ? 'ze' : 'z'} ${of}`, adj: '', with: withPhrase(item) }; }
-        const words = countryWords(item.n) || PART_WORDS[item.n];
-        if (words && PART_WORDS[item.n]) return { in: words[1], from: words[0], of: words[0].replace(/^ze? /, ''), adj: '', with: words[2] };
+        const words = Otazky.FROM_IN[item.n] || countryWords(item.n);
         if (words) return { in: words[1], from: words[0], of: words[0].replace(/^ze? /, ''), adj: words[2] || '', with: withPhrase(item) };
         return { in: `ve státě ${item.n}`, from: `ze státu ${item.n}`, of: `státu ${item.n}`, adj: '', with: withPhrase(item) };
     };
@@ -1105,7 +1099,9 @@
                 // správnou odpovědí ani nesprávnou možností (scripts/lib/zemepis-reky.mjs)
                 const also = kraje ? [] : (item.ca || []).filter(Boolean);
                 const multi = !kraje && co.length + also.length > 1;
-                add(id, { ...about(item, topic), home, ok: home, rel: new Set(kraje ? home : [...co, ...also, ...nationQ(item.d)]), text: kraje ? '' : item.d || '', multi, sub: item.ty || '', place: true });
+                // Místo přes víc než tři státy (Sahara, Africký roh) k žádnému z nich nepatří natolik, aby bylo odpovědí (řeky a pohoří ano)
+                const wide = !kraje && co.length > 3 && id !== 'river' && id !== 'mountain';
+                add(id, { ...about(item, topic), home, ok: wide ? [] : home, rel: new Set(kraje ? home : [...co, ...also, ...nationQ(item.d)]), text: kraje ? '' : item.d || '', multi, sub: item.ty || '', place: true });
                 // Najdi na mapě: město v území (u států jen v jednom státě)
                 if (PLACE_CATEGORIES.has(item.c) && !multi && !(item.ty && /moře|oceán|záliv|zátoka|průliv/.test(item.ty))) places.byTerritory.get(home[0]).push({ item, topic });
             }
@@ -1279,6 +1275,17 @@
             add('event', { ...about(item, 'historie'), home: [at], ok: [at], rel: new Set(kraje ? [at] : [...modern, ...nationQ(item.d || '')]), text: kraje ? '' : item.d || '' });
         }
         if (kraje) {
+            // Osobnosti podle kraje narození (topics.dobyvani.rodaci: kraj → Q osobností)
+            const born = new Map(Object.entries((topics && topics.dobyvani && topics.dobyvani.rodaci) || {}).flatMap(([at, qs]) => (ids.has(at) ? qs.map(q => [q, at]) : [])));
+            if (born.size) {
+                for (const [id, topic, categories, pickOf] of PEOPLE) {
+                    if (id === 'band') continue;
+                    for (const item of list(topic)) {
+                        const at = categories.includes(item.c) && item.n ? born.get(item.q) : null;
+                        if (at && (!pickOf || pickOf(item))) add(id, { ...about(item, topic), home: [at], ok: [at], rel: new Set([at]), text: '', sub: item.ty || '' });
+                    }
+                }
+            }
             // Kapely podle města vzniku (město v Česku podle Zeměpisu)
             const czechCities = new Map();
             for (const item of list('zemepis')) if (item.c === 'mesto' && (item.co || []).includes('Q213')) czechCities.set(item.n, czechCities.has(item.n) ? null : item);
@@ -1374,6 +1381,9 @@
         if (spec.lenient) return count.usable > 0;
         return count.known >= (spec.minKnown || 1) && (ctx.level <= 1 ? count.known : count.usable) > 0;
     };
+    // Možnosti jednoho druhu: hory a sopky zvlášť od pohoří, ostrovy od souostroví (Mount Rushmore vedle And odpověď napoví)
+    const PEAK_TYPES = new Set(['hora', 'sopka', 'stratovulkán', 'kopec']);
+    const sortOf = (id, entry) => (id === 'mountain' ? (PEAK_TYPES.has(entry.sub) ? 'hora' : 'pohoří') : id === 'island' ? entry.sub : '');
     // Otázka „Která z těchto … (vazba na území)?“ z rodiny položek
     const factQuestion = (spec, ctx) => {
         const { data, item, level, rng, pools } = ctx;
@@ -1388,6 +1398,7 @@
         if (!own.length) return null;
         const names = pools.placeNames;
         // Nesprávná možnost: vazbu nesplňuje ani podle popisu, stejně pojmenované místo v cíli není, u přírody ne od sousedů
+        const fits = (entry, pick) => sortOf(spec.id, entry) === sortOf(spec.id, pick);
         const wrongOk = (entry) => usable(entry, level) && !entry.noWrong && !entry.home.includes(item.id) && !entry.rel.has(item.id)
             && (spec.near !== false || (!entry.home.some(at => neighbours.has(at)) && ![...entry.rel].some(at => neighbours.has(at))))
             && !(spec.places && names.has(entry.key) && names.get(entry.key).has(item.id)) && !mentions(entry.text, item) && fine(entry);
@@ -1409,7 +1420,7 @@
                     if (!found) continue;
                     const ranked = found.map(entry => ({ entry, score: wrongScore(entry, pick, level, rng) })).sort((a, b) => a.score - b.score);
                     // Ani druhé jméno odpovědi nebo jiné možnosti (stejné místo, stejný výrazný kmen jména)
-                    const hit = ranked.find(({ entry }) => !used.has(entry.key) && wrongOk(entry)
+                    const hit = ranked.find(({ entry }) => !used.has(entry.key) && wrongOk(entry) && fits(entry, pick)
                         && ![pick, ...wrong].some(other => clash(other.label, entry.label) || nearDuplicate(other, entry, spec.id, ctx, spec.kind === 'person' && spec.id !== 'band')));
                     if (!hit) continue;
                     used.add(hit.entry.key);
@@ -1522,21 +1533,23 @@
     // Stát se jménem cíle (Guinea – Guinea-Bissau, Súdán – Jižní Súdán, Niger – Nigérie) by odpověď napověděl
     // (kraje se jménem nepřekrývají, jen slovem „kraj“, které by censorName vzal za shodu)
     const sameNamed = (other, item) => !item.loc && (hitsAny(other.n, territoryNames(item)) || hitsAny(item.n, territoryNames(other)));
-    const neighbourQuestion = ({ data, item, level, rng, kraje, forms }) => {
+    const neighbourQuestion = ({ data, item, level, rng, kraje, forms, topics }) => {
         const index = indexMap(data);
         const near = index.neighbours.get(item.id);
-        // Správně soused po souši; námořní spojení mapy (Saúdská Arábie – Írán) jen u ostrovů bez sousedů po souši
+        // Jen soused po souši: námořní spojení mapy (Saúdská Arábie – Írán) sousedství není, ostrov bez sousedů se na ně neptá
         // Otázka je na státy: území, které státem není (Francouzská Guyana), správnou ani nesprávnou možností není, jde-li to jinak
         const named = [...near].filter(other => !sameNamed(index.byId.get(other), item));
         const states = named.filter(other => kraje || !index.byId.get(other).of);
-        const land = (states.length ? states : named).filter(other => !index.sea.has(item.id < other ? `${item.id}|${other}` : `${other}|${item.id}`));
-        const correct = shuffle(land.length ? land : states.length ? states : named, rng)[0];
+        // Skuteční sousedé (topics.dobyvani.sousede): i státy mimo mapu, správná odpověď mezi nimi je a nesprávná není
+        const real = kraje ? null : ((topics && topics.dobyvani && topics.dobyvani.sousede) || {})[item.id] || null;
+        const land = (states.length ? states : named).filter(other => !index.sea.has(item.id < other ? `${item.id}|${other}` : `${other}|${item.id}`) && (!real || real.includes(other)));
+        const correct = shuffle(land, rng)[0];
         if (!correct) return null;
-        const far = nearbyTerritories(data, item.id).filter(other => !near.has(other.id) && !sameNamed(other, item) && !other.of);
+        const far = nearbyTerritories(data, item.id).filter(other => !near.has(other.id) && !sameNamed(other, item) && !other.of && !(real && real.includes(other.id)));
         // Nízko státy z dálky, výš nejbližší (nesousedí, ale leží hned vedle)
         const pool = level <= 0 && far.length >= 7 ? far.slice(4, 14) : far.slice(0, level <= 1 ? 9 : 5);
         const choices = options({ label: index.byId.get(correct).n }, shuffle(pool, rng).map(other => ({ label: other.n })), rng);
-        return choices && { kind: 'neighbour', prompt: kraje ? `Který z těchto krajů sousedí ${forms.with}?` : `Který z těchto států sousedí ${forms.with} (na této mapě)?`, choices };
+        return choices && { kind: 'neighbour', prompt: kraje ? `Který z těchto krajů sousedí ${forms.with}?` : `Který z těchto států sousedí ${forms.with}?`, choices };
     };
     // Najdi na mapě: obrys území a čtyři body (A–D); správný je skutečná poloha města, ostatní jiná místa v území
     const mapQuestion = ({ data, item, level, rng, pools, forms }) => {
@@ -1546,7 +1559,11 @@
         const span = Math.hypot(x1 - x0, y1 - y0);
         const all = (pools.places.byTerritory.get(item.id) || []).filter(entry => Number.isFinite(entry.item.la))
             .map(entry => ({ ...entry, xy: project(data, entry.item.la, entry.item.lo) })).filter(entry => pointInRings(entry.xy[0], entry.xy[1], rings));
-        const targets = shuffle(all.filter(entry => entry.item.c === 'mesto' && (level <= 1 ? entry.item.k === 1 : true)), rng);
+        // Města, výš i hory, jezera, příroda a stavby (v Praze jen stavby: město je celé území)
+        const fine = all.filter(entry => (level <= 1 ? entry.item.k === 1 : entry.item.x !== 1) && namePlain(entry.item.n) !== namePlain(item.n) && !/[()]/.test(entry.item.n));
+        const towns = fine.filter(entry => entry.item.c === 'mesto');
+        const others = fine.filter(entry => entry.item.c !== 'mesto' && !(entry.topic === 'architektura' && item.n !== 'Praha'));
+        const targets = [...(towns.length && (!others.length || rng() < 0.7) ? shuffle(towns, rng) : []), ...shuffle(others, rng), ...shuffle(towns, rng)];
         for (const pick of targets.slice(0, 3)) {
             const points = [pick.xy];
             for (const other of shuffle(all, rng)) {
@@ -1557,7 +1574,7 @@
             const letters = ['A', 'B', 'C', 'D'];
             const order = shuffle([0, 1, 2, 3], rng);
             const choices = order.map((source, slot) => ({ label: letters[slot], correct: source === 0, point: points[source] }));
-            return { kind: 'map', prompt: `Kde ${forms.in} leží ${pick.item.n}?`, choices, territory: item.id, answerLabel: pick.item.n };
+            return { kind: 'map', prompt: `Kde ${forms.in} ${BUILDING_CATEGORIES.has(pick.item.c) ? 'stojí' : 'leží'} ${pick.item.n}?`, choices, territory: item.id, answerLabel: pick.item.n };
         }
         return null;
     };
@@ -1596,14 +1613,16 @@
 
     // --- Rodiny otázek ---
     // Obory a jejich podíl na otázkách (obor, který pro území nejde, svůj podíl rozdělí mezi ostatní); rodina nejvýš FAMILY_CAP
-    const DOMAINS = { geo: 0.3, history: 0.2, culture: 0.25, science: 0.1, sport: 0.1, nature: 0.05 };
+    const DOMAINS = { geo: 0.2, history: 0.2, culture: 0.24, life: 0.12, science: 0.08, sport: 0.11, nature: 0.05 };
     const FAMILY_CAP = 0.12;
     // w = váhy rodiny v oboru podle úrovně 0–3 (snadné rodiny nízko víc, mapa a čísla výš víc); states / kraje = na které mapě
     // rodina je; ready(ctx, spec) = jde pro území (bez ready vždy, jen může otázku nesložit). Fakta: prompt(forms, item, choices),
     // near = false: nesprávné možnosti ne od sousedů, places: hlídat stejný název místa v cíli, minKnown: kolik známých odpovědí
     // území potřebuje, lenient: místa (zeměpis) jdou i bez známé odpovědi (factReady)
-    const fact = (id, domain, kind, prompt, extra = {}) => ({ id, domain, kind, w: [1, 1, 1, 1], states: true, kraje: false, minKnown: 1, lenient: domain === 'geo',
-        ready: factReady, build: (ctx, spec) => factQuestion(spec, ctx), prompt, ...extra });
+    const fact = (id, domain, kind, prompt, extra = {}) => ({ id, domain, kind, w: [1, 1, 1, 1], states: true, kraje: kind === 'person', minKnown: 1, lenient: domain === 'geo',
+        ready: factReady, build: (ctx, spec) => factQuestion(spec, ctx), ...extra,
+        // V kraji rozhoduje místo narození („Která z těchto osobností se narodila v Libereckém kraji?“)
+        prompt: kind === 'person' && id !== 'band' ? (f, item, found) => { const text = prompt(f, item, found); return item.loc ? text.replace(/ pochází .*$/, ` se narodila ${f.in}?`) : text; } : prompt });
     // „Která z těchto osobností astronomie (a kosmonautiky) …“ podle toho, kdo mezi možnostmi je
     const astronomyWord = (found) => {
         const kinds = new Set(found.map(entry => (/^kosmonaut/.test(entry.sub) ? 'kosmonautiky' : 'astronomie')));
@@ -1723,24 +1742,25 @@
     // ask = otázka u popisu a faktů, photo = otázka u obrázku: jeden obrázek a čtyři možnosti textem, u každé rodiny, jejíž obrázek
     // název nenese (stavby, místa, osoby, díla výtvarného umění, plemena); rodina bez ní na obrázek nejde: obal knihy, plakát filmu,
     // znak klubu a emblém olympiády nesou název, bitva, událost a vynález mívají obraz scény, tabuli nebo nákres s popiskem;
-    // photoKnown = obrázek jen u známé položky (jezero, řeka), noText = text před odpovědí téma neukazuje (regiony), person = osoby
+    // photoOf = obrázek jen u druhu, který jde z fotky poznat (řeky, jezera, ostrovy a pohoří bez obrázku), noText = text před odpovědí téma neukazuje (regiony), person = osoby
     const PERSON_ASK = { ask: 'Kdo to je?', photo: 'Kdo je na obrázku?', person: true };
     // Hory a sopky, nebo pohoří (podle toho, co mezi možnostmi je)
-    const PEAK_TYPES = new Set(['hora', 'sopka', 'stratovulkán', 'kopec']);
     const mountainWord = (found) => (found.every(entry => PEAK_TYPES.has(entry.sub)) ? 'Která hora' : found.every(entry => entry.sub === 'pohoří') ? 'Které pohoří' : 'Která hora nebo pohoří');
+    // Příroda, kterou jde z fotky poznat (rezervace, parky a pouště ne)
+    const SIGHT_TYPES = new Set(['vodopád', 'jeskyně', 'kaňon', 'skála', 'skalní útvar', 'skalní suk', 'ledovec', 'kráter']);
     const MUDRLANT = {
         city: { ask: 'Které město to je?', photo: 'Které město je na fotce?' },
         building: { ask: 'Která stavba to je?', photo: 'Co je to za stavbu?' },
         castle: { ask: 'Který hrad nebo zámek to je?', photo: 'Který hrad nebo zámek je na fotce?' },
-        mountain: { ask: (src, found) => `${mountainWord(found)} to je?`, photo: (src, found) => `${mountainWord(found)} je na fotce?` },
-        lake: { ask: 'Která vodní plocha to je?', photoKnown: true, photo: (src, found) => (found.every(entry => entry.sub === 'jezero') ? 'Které jezero je na fotce?' : 'Která vodní plocha je na fotce?') },
-        island: { ask: 'Který ostrov to je?', photo: 'Který ostrov je na fotce?' },
-        nature: { ask: 'Které přírodní místo to je?', photo: 'Které přírodní místo je na fotce?' },
-        river: { ask: 'Která řeka to je?', photoKnown: true, photo: 'Která řeka je na fotce?' },
+        mountain: { ask: (src, found) => `${mountainWord(found)} to je?`, photoOf: (src) => PEAK_TYPES.has(src.ty), photo: (src, found) => `${mountainWord(found)} je na fotce?` },
+        lake: { ask: (src, found) => (found.every(entry => entry.sub === 'jezero') ? 'Které jezero to je?' : 'Která vodní plocha to je?') },
+        island: { ask: (src) => (src.ty === 'souostroví' ? 'Které souostroví to je?' : 'Který ostrov to je?') },
+        nature: { ask: (src, found) => (found.every(entry => entry.sub === 'národní park') ? 'Který národní park to je?' : 'Které přírodní místo to je?'), photoOf: (src) => SIGHT_TYPES.has(src.ty), photo: 'Které přírodní místo je na fotce?' },
+        river: { ask: 'Která řeka to je?' },
         region: { ask: 'Který region to je?', noText: true, photo: (src) => (src.it === 'v' ? 'Kterému regionu patří tato vlajka?' : 'Kterému regionu patří tento znak?') },
         band: { ask: 'Která kapela to je?', photo: 'Která kapela je na fotce?' },
-        book: { ask: 'Které literární dílo to je?' },
-        'music-work': { ask: 'Které hudební dílo to je?' },
+        book: { ask: 'Které dílo to je?' },
+        'music-work': { ask: (src, found) => (found.every(entry => (entry.srcs.hudba.f || {}).kind === 'album') ? 'Které album to je?' : 'Které hudební dílo to je?') },
         opera: { ask: (src, found) => (found.every(entry => entry.sub === 'opera') ? 'Která opera to je?' : 'Která opera nebo opereta to je?') },
         painting: { ask: 'Který obraz to je?', photo: 'Který obraz to je?' },
         sculpture: { ask: 'Která socha to je?', photo: 'Která socha to je?' },
@@ -1757,11 +1777,11 @@
     const srcOf = (entry, topic = entry.topic) => entry.srcs[topic];
     // Obrázek, který otázka na obrázek opravdu ukáže (app.js conquestRound jako hlavní hra): u staveb Architektury, obrazů a soch
     // Umění a vlajek a znaků obrázek otázky, jinak jen skutečná fotka (.jpg, .webp; kresbu, mapu ani .png či .tif hlavní hra
-    // za fotku nebere a otázka by skončila místní zálohou); jezero a řeka jen známé (photoKnown)
+    // za fotku nebere a otázka by skončila místní zálohou); jen druhy, které jde z fotky poznat (photoOf)
     const SHOWN_IMAGE = { architektura: (src) => BUILDING_CATEGORIES.has(src.c), umeni: (src) => src.c === 'obrazy' || src.c === 'sochy', vlajky: () => true };
     const hasImage = (entry, spec = null) => {
         const src = srcOf(entry);
-        if (!src || !src.im || !src.ih || (spec && spec.photoKnown && !entry.known)) return false;
+        if (!src || !src.im || !src.ih || (spec && spec.photoOf && !spec.photoOf(src))) return false;
         const shown = SHOWN_IMAGE[entry.topic];
         return Boolean(shown && shown(src)) || !(core && core.isRealPhoto) || core.isRealPhoto(src.im);
     };
@@ -1826,7 +1846,7 @@
     const distractorsFor = (pick, own, spec, ctx, family = '') => {
         const topic = pick.topic;
         const src = srcOf(pick);
-        const ranked = own.filter(entry => entry !== pick && entry.srcs[topic] && (!spec.person || sexOf(entry.srcs[topic]) === sexOf(src)))
+        const ranked = own.filter(entry => entry !== pick && entry.srcs[topic] && sortOf(family, entry) === sortOf(family, pick) && (!spec.person || sexOf(entry.srcs[topic]) === sexOf(src)))
             .map(entry => {
                 const other = entry.srcs[topic];
                 const fame = ctx.level <= 1 ? entry.fame : Math.abs(entry.fame - pick.fame);
@@ -1840,10 +1860,12 @@
         }
         return chosen.length === 3 ? chosen : null;
     };
+    // Rodiny bez oborů posledních otázek a bez druhů, které hráč nedávno měl (ctx.skip, nastavuje buildQuestion)
+    const freshFamilies = (ctx, form, families) => (ctx.skip ? families.filter(family => !ctx.skip.domains.has(family.domain) && !ctx.skip.kinds.has(`${form}:${family.id}`)) : families);
     // Otázka Mudrlanta (popis, fakta, obrázek): rodina podle oborů, položka podle úrovně, možnosti z území; obsah doplní prepareQuestion
     const mudrlantQuestion = (ctx, form, used) => {
         const { level, rng } = ctx;
-        const families = mudrlantFamilies(ctx, form);
+        const families = freshFamilies(ctx, form, mudrlantFamilies(ctx, form));
         for (const family of weightedOrder(families, familyShares(families, level), rng).slice(0, 8)) {
             const spec = MUDRLANT[family.id];
             const own = choiceEntries(ctx, family.id);
@@ -1868,31 +1890,34 @@
     // --- Letopočet: „V jakém roce se narodil Victor Hugo?“ (položka území, čtyři roky po stejném kroku, správný na náhodném místě) ---
     // field = pole z dat (první, které položka má), min = nejstarší rok (stavby až od roku 1800: u starších data míchají začátek
     // a konec stavby), latest = nejpozdější rok mezi možnostmi, when = jen některé názvy. Název s letopočtem (olympiády) ne
+    // Názvy děl v uvozovkách; název s otazníkem, vykřičníkem nebo uvozovkami (Co dělat?) se do otázky nedává
+    const TITLED = new Set(['book', 'music-work', 'opera', 'painting', 'sculpture', 'film']);
     const YEARS = {
-        book: { field: 'year', ask: (label) => `V jakém roce vzniklo literární dílo ${label}?` },
-        'music-work': { field: 'year', ask: (label) => `V jakém roce vzniklo hudební dílo ${label}?` },
-        opera: { field: 'year', ask: (label, src) => `V jakém roce vznikla ${src.ty === 'opereta' ? 'opereta' : 'opera'} ${label}?` },
-        painting: { field: 'year', ask: (label) => `V jakém roce vznikl obraz ${label}?` },
-        sculpture: { field: 'year', ask: (label) => `V jakém roce vznikla socha ${label}?` },
-        film: { field: 'year', ask: (label) => `V jakém roce měl premiéru film ${label}?` },
-        band: { field: 'from', ask: (label) => `V jakém roce vznikla kapela ${label}?` },
-        club: { field: 'from', ask: (label) => `V jakém roce byl založen klub ${label}?` },
-        venue: { field: 'opened', ask: (label) => `V jakém roce bylo otevřeno sportoviště ${label}?` },
-        battle: { field: 'year', when: (label) => /^Bitva /.test(label), ask: (label) => `V jakém roce se odehrála ${label.charAt(0).toLocaleLowerCase('cs')}${label.slice(1)}?` },
-        event: { field: 'year', ask: (label) => `V jakém roce se odehrála událost ${label}?` },
-        building: { field: ['year', 'y'], min: 1800, ask: (label) => `Ze kterého roku pochází ${label}?` }
+        book: { field: 'year', ask: (label) => `Kdy vzniklo dílo „${label}“?` },
+        'music-work': { field: 'year', from: 1500, ask: (label, src) => ((src.f || {}).kind === 'album' ? `Kdy vyšlo album „${label}“?` : (src.f || {}).kind === 'pisen' ? `Kdy vznikla píseň „${label}“?` : `Kdy vznikla skladba „${label}“?`) },
+        opera: { field: 'year', from: 1600, ask: (label, src) => `Kdy vznikla ${src.ty === 'opereta' ? 'opereta' : 'opera'} „${label}“?` },
+        painting: { field: 'year', ask: (label) => `Kdy vznikl obraz „${label}“?` },
+        sculpture: { field: 'year', ask: (label) => `Kdy vznikla socha „${label}“?` },
+        film: { field: 'year', from: 1900, ask: (label) => `Kdy měl premiéru film „${label}“?` },
+        band: { field: 'from', from: 1950, ask: (label) => `Kdy vznikla kapela ${label}?` },
+        club: { field: 'from', from: 1850, ask: (label) => `Kdy vznikl klub ${label}?` },
+        venue: { field: 'opened', from: 1850, ask: (label, src) => (src.ty === 'stadion' ? `Kdy se otevřel ${/stadion/i.test(label) ? '' : 'stadion '}${label}?` : `Od kterého roku slouží sportu ${label}?`) },
+        battle: { field: 'year', when: (label) => /^Bitva /.test(label), ask: (label) => `Kdy se odehrála ${label.charAt(0).toLocaleLowerCase('cs')}${label.slice(1)}?` },
+        // Události, které trvaly roky (Holokaust, epidemie, krize), jedno datum nemají
+        event: { field: 'year', skip: /^(?:epidemie|krize|hladomor|expedice|proces|protest)$/, skipLabel: /Holokaust/, ask: (label) => `Kdy to bylo: ${label}?` },
+        building: { field: ['year', 'y'], min: 1800, from: 1700, ask: (label) => `Ze kterého roku je ${label}?` }
     };
     const THIS_YEAR = new Date().getFullYear();
     // Osoby: rok narození (žádná možnost mladší než 16 let)
-    PEOPLE.forEach(([id]) => { if (MUDRLANT[id] === PERSON_ASK) YEARS[id] = { field: 'born', latest: THIS_YEAR - 16, ask: (label, src) => `V jakém roce se ${src.sx === 'f' ? 'narodila' : 'narodil'} ${label}?` }; });
+    PEOPLE.forEach(([id]) => { if (MUDRLANT[id] === PERSON_ASK) YEARS[id] = { field: 'born', latest: THIS_YEAR - 16, ask: (label, src) => `Kdy se ${src.sx === 'f' ? 'narodila' : 'narodil'} ${label}?` }; });
     // Krok mezi roky podle doby (u dávných dějin větší) a úrovně (nízko daleko od sebe)
     const YEAR_STEP = [3, 2.2, 1.6, 1.2];
-    const yearGap = (value) => (value >= 1900 ? 10 : value >= 1700 ? 15 : value >= 1400 ? 30 : 60);
+    const yearGap = (value) => (value >= 1950 ? 6 : value >= 1900 ? 9 : value >= 1700 ? 15 : value >= 1400 ? 30 : 60);
     const yearText = (value) => (core && core.formatYear ? core.formatYear(value) : String(value));
     const yearOf = (id, entry) => {
         const spec = YEARS[id];
         if (spec.when && !spec.when(entry.label)) return null;
-        if (/\d{3,4}/.test(entry.label)) return null;
+        if (/\d{3,4}/.test(entry.label) || (TITLED.has(id) && /[?!.…„“]/.test(entry.label)) || (spec.skipLabel && spec.skipLabel.test(entry.label)) || (spec.skip && spec.skip.test(entry.sub || srcOf(entry).ty || ''))) return null;
         for (const src of Object.values(entry.srcs)) {
             for (const key of [].concat(spec.field)) {
                 const value = (src.f || {})[key];
@@ -1902,17 +1927,23 @@
         return null;
     };
     const yearEntries = (ctx) => cached(ctx, 'years', () => Object.keys(YEARS).flatMap(id => ownEntries(ctx, id).map(entry => ({ id, entry, value: yearOf(id, entry) })).filter(row => row.value !== null)));
-    // Čtyři roky po kroku, žádný v budoucnosti (ani po latest)
-    const yearChoices = (year, level, rng, latest = THIS_YEAR) => {
-        const step = Math.max(2, Math.round(yearGap(year) * YEAR_STEP[level]));
-        const lowest = Math.max(0, 3 - Math.floor((latest - year) / step));
-        const at = lowest + Math.floor(rng() * (4 - lowest));
+    // Čtyři roky po kroku, žádný v budoucnosti (ani po latest) ani dřív, než dává smysl (from: kapela z roku 1875 ne). U nedávného
+    // roku se krok zmenší tak, aby aspoň jedna možnost mohla být pozdější: poslední rok by jinak byl vždycky správný
+    const yearChoices = (year, level, rng, latest = THIS_YEAR, from = 0) => {
+        const after = latest - year;
+        const before = Math.max(0, year - from);
+        let step = Math.max(2, Math.round(yearGap(year) * YEAR_STEP[level]));
+        if (after >= 3) step = Math.min(step, after);
+        step = Math.max(2, Math.min(step, Math.floor((latest - from) / 3)));
+        const lowest = Math.max(0, 3 - Math.floor(after / step));
+        const highest = Math.max(lowest, Math.min(3, Math.floor(before / step)));
+        const at = lowest + Math.floor(rng() * (highest - lowest + 1));
         const choices = [0, 1, 2, 3].map(i => ({ label: yearText(year + step * (i - at)), correct: i === at }));
         return distinctLabels(choices) ? choices : null;
     };
     // Položka podle rodin (losování podle oborů, ať nepřeváží spisovatelé) a úrovně
-    const pickByFamily = (ctx, rows) => {
-        const families = [...new Set(rows.map(row => row.id))].map(id => ({ id, domain: FAMILY_DOMAIN[id] || 'geo', w: [1, 1, 1, 1] }));
+    const pickByFamily = (ctx, rows, form) => {
+        const families = freshFamilies(ctx, form, [...new Set(rows.map(row => row.id))].map(id => ({ id, domain: FAMILY_DOMAIN[id] || 'geo', w: [1, 1, 1, 1] })));
         const family = weightedOrder(families, familyShares(families, ctx.level), ctx.rng)[0];
         if (!family) return null;
         const own = rows.filter(row => row.id === family.id);
@@ -1920,8 +1951,8 @@
         return own.find(row => row.entry === pick) || null;
     };
     const yearQuestion = (ctx, used) => {
-        const row = pickByFamily(ctx, yearEntries(ctx).filter(other => !used.has(other.entry.key)));
-        const choices = row && yearChoices(row.value, ctx.level, ctx.rng, YEARS[row.id].latest);
+        const row = pickByFamily(ctx, yearEntries(ctx).filter(other => !used.has(other.entry.key)), 'year');
+        const choices = row && yearChoices(row.value, ctx.level, ctx.rng, YEARS[row.id].latest, YEARS[row.id].from);
         if (!choices) return null;
         const src = Object.values(row.entry.srcs).find(other => other.sx) || srcOf(row.entry);
         return { kind: 'year', form: 'year', family: row.id, prompt: YEARS[row.id].ask(row.entry.label, src), choices, topic: row.entry.topic, answerItem: row.entry.label };
@@ -1952,7 +1983,7 @@
     }));
     const magnitudeQuestion = (ctx, used) => {
         const { level, rng } = ctx;
-        const row = pickByFamily(ctx, magnitudeEntries(ctx).filter(other => !used.has(other.entry.key)));
+        const row = pickByFamily(ctx, magnitudeEntries(ctx).filter(other => !used.has(other.entry.key)), 'estimate');
         if (!row) return null;
         const ratio = MAGNITUDE_RATIO[level];
         const room = row.spec.max ? Math.floor(Math.log(row.spec.max / row.value) / Math.log(ratio)) : 3;
@@ -1983,7 +2014,7 @@
         return null;
     };
     const relationalQuestion = (ctx, used) => {
-        const families = readyFamilies(ctx).filter(family => RELATIONAL.has(family.id));
+        const families = freshFamilies(ctx, 'relational', readyFamilies(ctx).filter(family => RELATIONAL.has(family.id)));
         for (const family of weightedOrder(families, familyShares(families, ctx.level), ctx.rng)) {
             const question = retried(used, () => family.build(ctx, family));
             if (question) return { ...question, family: family.id };
@@ -1992,8 +2023,24 @@
     };
     const simple = (family, build) => (ctx, used) => { const question = retried(used, () => build(ctx)); return question && { ...question, family }; };
     // Skupiny a jejich podíl na otázkách území (skupina, která pro území nejde, svůj podíl rozdělí mezi ostatní)
-    // Skupina mudrlant: popis, fakta, letopočet a obrázek (jeden obrázek, čtyři možnosti textem); formy: bod na mapě a odhad čísla
-    const GROUPS = { mudrlant: 0.7, forms: 0.15, state: 0.15 };
+    // Skupina mudrlant: popis, fakta, letopočet a obrázek (jeden obrázek, čtyři možnosti textem); kviz: krátké otázky s jednou
+    // správnou odpovědí (měna, autor, dřívější název, co neleží v území…; conquest-otazky.js); formy: bod na mapě a odhad čísla;
+    // stát: vlajka, hlavní město a soused; relational: „Která z těchto staveb stojí ve Francii?“
+    const GROUPS = { mudrlant: 0.42, kviz: 0.34, forms: 0.08, state: 0.09, relational: 0.07 };
+    const KVIZ = Otazky.create({
+        namePlain, shuffle, options, clash, levelWindow, revealsTerritory, revealsName, stemHit, hitsAny, territoryNames, indexMap, nearbyTerritories, ownEntries, choiceEntries, numberText,
+        accusativeOf: (item) => accusativeOf(item), domainOf: (id) => FAMILY_DOMAIN[id] || 'geo', seeded: seededRandom,
+        revealsCapital: (label, city) => hitsAny(label, CAPITAL_FORMS[city] || []),
+        // Položky jiných území, které do cíle nepatří ani podle popisu (na otázku „Které z těchto měst neleží ve Francii?“)
+        strangers: (ctx, id) => cached(ctx, `strangers|${id}`, () => {
+            const family = ctx.pools.families.get(id);
+            const near = new Set(nearbyTerritories(ctx.data, ctx.item.id).slice(0, 14).map(other => other.id));
+            return !family ? [] : [...new Set([...family.byTerritory].filter(([at]) => near.has(at)).flatMap(([at, found]) => found.filter(entry => entry.ok.includes(at))))]
+                .filter(entry => usable(entry, ctx.level) && !entry.noWrong && !entry.rel.has(ctx.item.id) && !entry.home.includes(ctx.item.id) && !mentions(entry.text, ctx.item)
+                    && !(ctx.pools.placeNames.has(entry.key) && ctx.pools.placeNames.get(entry.key).has(ctx.item.id))
+                    && !revealsOther(entry.label, [], ctx.data, ctx.pools));
+        })
+    });
     // w = váha formy ve skupině podle úrovně 0–3: výš víc popisu a faktů, méně obrázků a letopočtů (obrázek asi čtvrtina otázek
     // skupiny mudrlant, výš asi pětina); remote = potřebuje síť (roundFor)
     const FORMS = [
@@ -2001,6 +2048,7 @@
         { id: 'facts', group: 'mudrlant', w: [0.23, 0.24, 0.26, 0.28], remote: true, ready: (ctx) => mudrlantFamilies(ctx, 'facts').length > 0, build: (ctx, used) => mudrlantQuestion(ctx, 'facts', used) },
         { id: 'year', group: 'mudrlant', w: [0.23, 0.21, 0.19, 0.17], ready: (ctx) => yearEntries(ctx).length > 0, build: yearQuestion },
         { id: 'photo', group: 'mudrlant', w: [0.28, 0.26, 0.23, 0.2], remote: true, ready: (ctx) => mudrlantFamilies(ctx, 'photo').length > 0, build: (ctx, used) => mudrlantQuestion(ctx, 'photo', used) },
+        ...KVIZ,
         { id: 'map', group: 'forms', w: [0.25, 0.28, 0.32, 0.35], build: simple('map', mapQuestion) },
         { id: 'estimate', group: 'forms', w: [0.3, 0.32, 0.36, 0.4], build: estimateQuestion,
             ready: (ctx) => magnitudeEntries(ctx).length > 0 || ctx.pools.stats.has(ctx.item.id) || (ctx.pools.cities.get(ctx.item.id) || []).length >= 4 },
@@ -2014,16 +2062,20 @@
     // Forma otázky staré rodiny (only = rodina)
     const FORM_OF_FAMILY = { capital: 'capital', flag: 'flag', neighbour: 'neighbour', map: 'map', population: 'estimate', area: 'estimate', bigcity: 'estimate' };
     const readyForms = (ctx, local) => FORMS.filter(form => !(local && form.remote) && (!form.ready || form.ready(ctx)));
-    // Podíly forem: podíl skupiny podle vah forem úrovně. Podíl forem skupiny mudrlant, které pro území nejdou (málo známých položek,
-    // bez sítě), převezmou vztahové rodiny (také otázky na položky území), ale nejvýš RELATIONAL_CAP otázek; zbytek a podíl ostatních
-    // chybějících forem se rozdělí mezi všechny přítomné formy
-    const RELATIONAL_CAP = 0.25;
+    // Podíly forem: podíl skupiny podle vah forem úrovně (u skupiny kviz jen mezi formami, které pro území jdou, nejvýš KVIZ_CAP
+    // jedna). Podíl forem skupiny mudrlant, které pro území nejdou (málo známých položek, bez sítě), převezmou z poloviny vztahové
+    // rodiny (také otázky na položky území), ale nejvýš do RELATIONAL_CAP otázek; zbytek a podíl ostatních chybějících forem se
+    // rozdělí mezi všechny přítomné formy
+    const RELATIONAL_CAP = 0.18;
+    const KVIZ_CAP = 0.1;
     const formShares = (forms, level) => {
         const ready = new Set(forms.map(form => form.id));
-        const base = (form) => (GROUPS[form.group] || 0) * form.w[level] / FORMS.filter(other => other.group === form.group).reduce((sum, other) => sum + other.w[level], 0);
+        const weights = (group) => (group === 'kviz' ? forms : FORMS).filter(other => other.group === group).reduce((sum, other) => sum + other.w[level], 0);
+        const total = Object.fromEntries(Object.keys(GROUPS).map(group => [group, weights(group)]));
+        const base = (form) => { const share = GROUPS[form.group] * form.w[level] / total[form.group]; return form.group === 'kviz' ? Math.min(KVIZ_CAP, share) : share; };
         const missing = FORMS.filter(form => form.group === 'mudrlant' && !ready.has(form.id)).reduce((sum, form) => sum + base(form), 0);
         const others = forms.filter(form => form.group !== 'relational').reduce((sum, form) => sum + base(form), 0);
-        const relational = !(others > 0) ? 1 : ready.has('relational') ? Math.min(RELATIONAL_CAP, missing) : 0;
+        const relational = !(others > 0) ? 1 : ready.has('relational') ? Math.min(RELATIONAL_CAP, GROUPS.relational + missing / 2) : 0;
         return forms.map(form => (form.group === 'relational' ? relational : (1 - relational) * base(form) / others));
     };
     const clampLevel = (level) => Math.max(0, Math.min(3, Math.round(Number(level) || 0)));
@@ -2040,10 +2092,16 @@
     // Správná odpověď otázky (pro hlídání opakování): položka, na kterou se otázka ptá (i u letopočtu a odhadu), u mapy název místa,
     // jinak popisek správné možnosti
     const answerKey = (question) => namePlain(question.answerItem || (question.kind === 'map' ? question.answerLabel : ((question.choices || []).find(choice => choice.correct) || {}).label) || '');
-    // Otázka pro tah: semínko = hra, území, druh tahu a pořadí tahu (stejná otázka i po zavření aplikace). avoid = { answers: [klíče
-    // odpovědí, které hráč v této hře už dostal], forms: [formy posledních otázek, nejnovější na konci] }: stejná položka se ve hře
-    // nezopakuje a stejná forma nejde dvakrát po sobě; když jinak otázka nejde, pravidla se postupně uvolní. local = jen formy bez
-    // sítě; only = jen tato forma nebo stará rodina (testy a ladění)
+    // Druh otázky pro střídání: forma a rodina („text:city“, „autor:autor-book“)
+    const questionKind = (question) => `${question.form || ''}:${question.family || ''}`;
+    // Otázka pro tah: semínko = hra, území, druh tahu a pořadí tahu (stejná otázka i po zavření aplikace). avoid = co hráč už dostal
+    // (conquest-pamet.js): { answers: [klíče odpovědí v této hře], recent: [klíče odpovědí z posledních her], forms, domains, kinds:
+    // [formy, obory a druhy posledních otázek, nejnovější na konci] }. Pravidla se uvolňují postupně, když pro území otázka nejde:
+    // 1. ne obor posledních dvou otázek, ne forma posledních FORM_GAP, ne druh posledních KIND_GAP a ne odpověď z minulých her,
+    // 2. ne obor ani forma poslední otázky a ne odpověď z minulých her, 3. ne forma poslední otázky, 4. aspoň nová odpověď v této hře.
+    // local = jen formy bez sítě; only = jen tato forma nebo stará rodina (testy a ladění)
+    const FORM_GAP = 4;
+    const KIND_GAP = 10;
     const buildQuestion = ({ data, territory, level = 0, topics = {}, seed = '', only = null, avoid = null, local = false }) => {
         const item = indexMap(data).byId.get(territory);
         if (!item) return null;
@@ -2052,7 +2110,7 @@
         const ctx = contextOf(data, item, lv, topics, rng);
         const finish = (question) => {
             const form = question.form || FORM_OF_FAMILY[question.family] || 'relational';
-            return { ...question, form, group: (FORM_BY_ID[form] || FORM_BY_ID.relational).group, domain: FAMILY_DOMAIN[question.family] || 'geo', level, difficulty: Math.min(3, Math.max(1, level + 1)) };
+            return { ...question, form, group: (FORM_BY_ID[form] || FORM_BY_ID.relational).group, domain: question.domain || FAMILY_DOMAIN[question.family] || 'geo', level, difficulty: Math.min(3, Math.max(1, level + 1)) };
         };
         // Jedna stará rodina (testy a ladění)
         if (only && !FORM_BY_ID[only]) {
@@ -2060,35 +2118,45 @@
             const question = family && family.build(ctx, family);
             return question ? finish({ ...question, family: family.id }) : null;
         }
-        const forms = readyForms(ctx, local).filter(form => !only || form.id === only);
-        const order = weightedOrder(forms, formShares(forms, lv), rng);
+        const formsFor = (from) => { const forms = readyForms(from, local).filter(form => !only || form.id === only); return weightedOrder(forms, formShares(forms, lv), rng); };
+        const order = formsFor(ctx);
+        const lastOf = (list, count) => (Array.isArray(list) ? list : []).slice(-count);
         const used = new Set(((avoid && avoid.answers) || []).map(namePlain));
-        const last = ((avoid && (avoid.forms || avoid.families)) || []).slice(-1)[0] || null;
+        const usedLong = new Set([...used, ...((avoid && avoid.recent) || []).map(namePlain)]);
+        const forms = (avoid && (avoid.forms || avoid.families)) || [];
         const none = new Set();
-        // Jeden průchod formami území: varied = ne stejná forma jako minule, skip = odpovědi, které už padly
-        const pick = (from, list, skip, varied) => {
+        const rule = (formGap, domainGap, kindGap) => ({ forms: new Set(lastOf(forms, formGap)), domains: new Set(lastOf(avoid && avoid.domains, domainGap)), kinds: new Set(lastOf(avoid && avoid.kinds, kindGap)) });
+        // Jeden průchod formami území: skip = odpovědi, které už padly, limits = formy, obory a druhy, které teď nejdou
+        const pick = (from, list, skip, limits = null) => {
+            const at = limits ? { ...from, skip: limits, memo: from.memo || (from.memo = new Map()) } : from;
             for (const form of list) {
-                if (varied && form.id === last && list.length > 1) continue;
-                const question = form.build(from, skip);
-                if (question) return finish({ ...question, form: question.form || form.id });
+                if (limits && limits.forms.has(form.id) && list.length > 1) continue;
+                const question = form.build(at, skip);
+                if (!question) continue;
+                const done = finish({ ...question, form: question.form || form.id });
+                if (limits && (limits.domains.has(done.domain) || limits.kinds.has(questionKind(done)))) continue;
+                if (skip.size && skip.has(answerKey(done))) continue;
+                return done;
             }
             return null;
         };
-        if (!avoid) return pick(ctx, order, none, false);
-        const fresh = pick(ctx, order, used, true) || pick(ctx, order, used, false);
+        if (!avoid) return pick(ctx, order, none);
+        const strict = rule(FORM_GAP, 2, KIND_GAP);
+        const mild = rule(2, 1, 3);
+        const loose = rule(1, 0, 0);
+        const passes = (from, list, long, short) => pick(from, list, long, strict) || pick(from, list, long, mild) || pick(from, list, short, mild) || pick(from, list, short, loose) || pick(from, list, short);
+        const fresh = passes(ctx, order, usedLong, used);
         if (fresh) return fresh;
         // Malé území (Gambie, Katar) má jen pár odpovědí: než by se některá opakovala, přijde otázka ze sousedního území (near = jeho
         // název do záhlaví otázky). Odpovědí nesmí být napadené území, to by záhlaví prozradilo
-        const nearUsed = new Set([...used, namePlain(item.n)]);
+        const own = namePlain(item.n);
         const around = [...(item.nb || [])].map(id => [rng(), indexMap(data).byId.get(id)]).filter(row => row[1]).sort((a, b) => a[0] - b[0]);
         for (const [, near] of around) {
             const nearCtx = contextOf(data, near, lv, topics, rng);
-            const nearForms = readyForms(nearCtx, local).filter(form => !only || form.id === only);
-            const nearOrder = weightedOrder(nearForms, formShares(nearForms, lv), rng);
-            const question = pick(nearCtx, nearOrder, nearUsed, true) || pick(nearCtx, nearOrder, nearUsed, false);
+            const question = passes(nearCtx, formsFor(nearCtx), new Set([...usedLong, own]), new Set([...used, own]));
             if (question) return { ...question, near: near.n };
         }
-        return pick(ctx, order, none, false);
+        return pick(ctx, order, none);
     };
 
     // --- Doplnění otázky Mudrlanta obsahem z hlavní hry ---
