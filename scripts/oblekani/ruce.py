@@ -22,20 +22,21 @@ def ruka(n):
     cv2.setNumThreads(1); rgb,a,*_=layer4(n); g=cv2.GaussianBlur(rgb,(0,0),1)
     ok=(np.sqrt(((g-OBRYS)**2).sum(2))>45)&(a>.9)&~dark(g.clip(0,255).astype(np.uint8)); lb,_=nd.label(nd.binary_opening(ok,iterations=1))
     ids=[lb[y,x] for x,y in PERI[n]]; assert all(ids),n
-    w=np.isin(lb,ids); al=a*cv2.GaussianBlur(grow(w,4).astype(np.float32),(0,0),1.2)
+    w=np.isin(lb,ids); bila=grow(nd.binary_opening(rgb.min(2)>185,iterations=3),4)  # dým a jiné bílé věci, které se peří dotýkají
+    w&=~bila; al=a*cv2.GaussianBlur((grow(w,4)&~bila).astype(np.float32),(0,0),1.2)
     jas=(rgb*np.array([.299,.587,.114],np.float32)).sum(2); plocha=float(np.median(jas[w]))
     for v,barvy in VEKY.items():
         c=np.dstack([np.interp(jas,JAS(plocha),[b[i] for b in barvy]) for i in range(3)]).astype(np.float32)
         z,q=down(c,al); rgba(z,np.where(q<.004,0,q)).save(f'{OUT}{n}-ruka-vek{v}.webp','WEBP',quality=84,alpha_quality=90,method=6)
     return n
-# Měření z hotových souborů: barva plochy ruky proti ruce na logu a podíl peří, které po složení zůstalo hnědé
+# Měření z hotových souborů: barva plochy ruky proti ruce na logu podíl peří, které po složení zůstalo hnědé, a zásah do bílých věcí (dým)
 def mereni(n):
     A=lambda f: np.asarray(Image.open(f).convert('RGBA')).astype(np.float32); z=A(OUT+n+'.webp'); r={}
     for v in VEKY:
         f=f'{n}-ruka-vek{v}.webp'; o=A(OUT+f); q=o[...,3]>250; j=o[q][:,:3]; plocha=np.median(j[j.sum(1)>330],0)
         l=A(f'{IC}logo-vek{v}.webp')[300:370,50:90]; l=l[l[...,3]>250][:,:3]; ruka_=np.median(l[l.sum(1)>330],0)
         c=z[...,:3]*(1-o[...,3:]/255)+o[...,:3]*o[...,3:]/255; w=o[...,3]>128
-        r[f]={'rozdil':round(float(np.abs(plocha-ruka_).max()),1),'hneda':round(float(((c[...,0]-c[...,2]>45)&w).sum()/w.sum()),4),'otisk':hashlib.sha1(open(OUT+f,'rb').read()).hexdigest()[:10]}
+        r[f]={'rozdil':round(float(np.abs(plocha-ruka_).max()),1),'hneda':round(float(((c[...,0]-c[...,2]>45)&w).sum()/w.sum()),4),'mimo':round(float(((z[...,:3].min(2)>200)&w).sum()/w.sum()),4),'otisk':hashlib.sha1(open(OUT+f,'rb').read()).hexdigest()[:10]}
     return r
 if __name__=='__main__':
     ns=sys.argv[1:]; ns=list(PERI) if ns==['vse'] else ns

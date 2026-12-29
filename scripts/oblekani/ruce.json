@@ -1,202 +1,242 @@
 {
  "banka-ruka-vek4.webp": {
-  "rozdil": 11.5,
-  "hneda": 0.0004,
-  "otisk": "21f15e33f7"
+  "rozdil": 5.0,
+  "hneda": 0.0006,
+  "mimo": 0.0,
+  "otisk": "46c5bcebc9"
  },
  "banka-ruka-vek5.webp": {
-  "rozdil": 5.0,
-  "hneda": 0.0003,
-  "otisk": "3df4f06b77"
+  "rozdil": 3.0,
+  "hneda": 0.0004,
+  "mimo": 0.0,
+  "otisk": "cf744b46c8"
  },
  "blesk-ruka-vek4.webp": {
   "rozdil": 5.0,
   "hneda": 0.0,
+  "mimo": 0.0,
   "otisk": "13d09cb4aa"
  },
  "blesk-ruka-vek5.webp": {
   "rozdil": 3.0,
   "hneda": 0.0,
+  "mimo": 0.0,
   "otisk": "4b7bdcfb81"
  },
  "destnik-ruka-vek4.webp": {
   "rozdil": 4.0,
   "hneda": 0.0,
+  "mimo": 0.0,
   "otisk": "b0a6e2816c"
  },
  "destnik-ruka-vek5.webp": {
   "rozdil": 3.0,
   "hneda": 0.0,
+  "mimo": 0.0,
   "otisk": "f7a147bc0c"
  },
  "globus-ruka-vek4.webp": {
   "rozdil": 4.0,
   "hneda": 0.0007,
+  "mimo": 0.0,
   "otisk": "771f8eb69d"
  },
  "globus-ruka-vek5.webp": {
   "rozdil": 5.0,
   "hneda": 0.0007,
+  "mimo": 0.0,
   "otisk": "d2bfae8f41"
  },
  "hrnek-ruka-vek4.webp": {
   "rozdil": 4.0,
   "hneda": 0.0,
+  "mimo": 0.0,
   "otisk": "53a0e08965"
  },
  "hrnek-ruka-vek5.webp": {
   "rozdil": 2.0,
   "hneda": 0.0,
+  "mimo": 0.0,
   "otisk": "df097d4dab"
  },
  "hulka-ruka-vek4.webp": {
   "rozdil": 5.0,
   "hneda": 0.0,
+  "mimo": 0.0002,
   "otisk": "d4d44ec54c"
  },
  "hulka-ruka-vek5.webp": {
   "rozdil": 3.0,
   "hneda": 0.0,
+  "mimo": 0.0002,
   "otisk": "a5b9dfa87e"
  },
  "kladivko-ruka-vek4.webp": {
   "rozdil": 5.0,
   "hneda": 0.0,
+  "mimo": 0.0,
   "otisk": "dfe9c15ecf"
  },
  "kladivko-ruka-vek5.webp": {
   "rozdil": 2.0,
   "hneda": 0.0,
+  "mimo": 0.0,
   "otisk": "676d3420e2"
  },
  "klic-ruka-vek4.webp": {
   "rozdil": 5.0,
   "hneda": 0.0,
+  "mimo": 0.0,
   "otisk": "67cd8f27d1"
  },
  "klic-ruka-vek5.webp": {
   "rozdil": 3.0,
   "hneda": 0.0,
+  "mimo": 0.0,
   "otisk": "48acac7adc"
  },
  "konvalinky-ruka-vek4.webp": {
   "rozdil": 5.0,
   "hneda": 0.0,
+  "mimo": 0.0,
   "otisk": "64332cb640"
  },
  "konvalinky-ruka-vek5.webp": {
   "rozdil": 2.0,
   "hneda": 0.0,
+  "mimo": 0.0,
   "otisk": "8e7d4b7ebd"
  },
  "lampion-ruka-vek4.webp": {
   "rozdil": 5.0,
   "hneda": 0.0,
+  "mimo": 0.0,
   "otisk": "559b496022"
  },
  "lampion-ruka-vek5.webp": {
   "rozdil": 3.0,
   "hneda": 0.0,
+  "mimo": 0.0,
   "otisk": "9b01cd4a74"
  },
  "magnet-ruka-vek4.webp": {
   "rozdil": 5.0,
   "hneda": 0.0,
+  "mimo": 0.0,
   "otisk": "a9051b5d3b"
  },
  "magnet-ruka-vek5.webp": {
   "rozdil": 3.0,
   "hneda": 0.0,
+  "mimo": 0.0,
   "otisk": "c72bee6929"
  },
  "mec-ruka-vek4.webp": {
   "rozdil": 5.0,
   "hneda": 0.0,
+  "mimo": 0.0,
   "otisk": "cfcfb3c8b8"
  },
  "mec-ruka-vek5.webp": {
   "rozdil": 3.0,
   "hneda": 0.0,
+  "mimo": 0.0,
   "otisk": "33b8032623"
  },
  "paleta-ruka-vek4.webp": {
   "rozdil": 3.0,
   "hneda": 0.0,
+  "mimo": 0.0,
   "otisk": "b7dc049f1a"
  },
  "paleta-ruka-vek5.webp": {
   "rozdil": 2.0,
   "hneda": 0.0,
+  "mimo": 0.0,
   "otisk": "62139db918"
  },
  "panev-ruka-vek4.webp": {
   "rozdil": 5.0,
   "hneda": 0.0,
+  "mimo": 0.0,
   "otisk": "0ffdafb148"
  },
  "panev-ruka-vek5.webp": {
   "rozdil": 3.0,
   "hneda": 0.0,
+  "mimo": 0.0,
   "otisk": "06b43202e0"
  },
  "plany-ruka-vek4.webp": {
   "rozdil": 5.0,
   "hneda": 0.0,
+  "mimo": 0.0,
   "otisk": "22b00942b5"
  },
  "plany-ruka-vek5.webp": {
   "rozdil": 3.0,
   "hneda": 0.0,
+  "mimo": 0.0,
   "otisk": "1098af63b1"
  },
  "pochoden-ruka-vek4.webp": {
   "rozdil": 5.0,
   "hneda": 0.0,
+  "mimo": 0.0,
   "otisk": "bbf41662f1"
  },
  "pochoden-ruka-vek5.webp": {
   "rozdil": 3.0,
   "hneda": 0.0,
+  "mimo": 0.0,
   "otisk": "4f561e630e"
  },
  "pohar-ruka-vek4.webp": {
   "rozdil": 5.0,
   "hneda": 0.0,
+  "mimo": 0.0,
   "otisk": "e3fedaf3c8"
  },
  "pohar-ruka-vek5.webp": {
   "rozdil": 3.0,
   "hneda": 0.0,
+  "mimo": 0.0,
   "otisk": "84c62fd092"
  },
  "popcorn-ruka-vek4.webp": {
   "rozdil": 5.0,
   "hneda": 0.0,
+  "mimo": 0.0,
   "otisk": "b97dee8a30"
  },
  "popcorn-ruka-vek5.webp": {
   "rozdil": 2.0,
   "hneda": 0.0,
+  "mimo": 0.0,
   "otisk": "2d14b839f8"
  },
  "tuzka-ruka-vek4.webp": {
   "rozdil": 5.0,
   "hneda": 0.0,
+  "mimo": 0.0,
   "otisk": "5969b4d5a3"
  },
  "tuzka-ruka-vek5.webp": {
   "rozdil": 3.0,
   "hneda": 0.0,
+  "mimo": 0.0,
   "otisk": "525dcaa86e"
  },
  "zmrzlina-ruka-vek4.webp": {
   "rozdil": 5.0,
   "hneda": 0.0,
+  "mimo": 0.0,
   "otisk": "592d759c44"
  },
  "zmrzlina-ruka-vek5.webp": {
   "rozdil": 3.0,
   "hneda": 0.0,
+  "mimo": 0.0,
   "otisk": "cd89a29a84"
  }
 }

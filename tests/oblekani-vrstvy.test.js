@@ -44,6 +44,7 @@ test('oblékání: předmět s vlastní rukou má peří ruky pro šedou a bílo
         // Barva peří ruky proti ruce na logu stejné podoby a podíl peří, které zůstalo hnědé
         assert.ok(HANDS[file].rozdil <= 12, `${file}: jiná barva než ruka sovy (${HANDS[file].rozdil})`);
         assert.ok(HANDS[file].hneda <= 0.005, `${file}: zbylo hnědé peří (${HANDS[file].hneda})`);
+        assert.ok(HANDS[file].mimo <= 0.005, `${file}: barví i předmět (${HANDS[file].mimo})`);
     }
 });
 
