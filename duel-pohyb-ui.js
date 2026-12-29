@@ -93,8 +93,38 @@
                 else if (main.tone !== 'down') run(el, [{ transform: 'scale(1)' }, { transform: 'scale(1.07)', offset: 0.35 }, { transform: 'scale(1)' }], { ms: 360, soft: true });
                 if (main.tone === 'heal') { heals += 1; if (item.hero) board.mood(item.side, 'stastne', 1400); }
             }
-            if (hits) { fx.sound('duel-zasah'); fx.buzz('snap'); } else if (heals) fx.sound('nestPet'); else if (step.changes.length) fx.sound('gold');
+            soundsOf(step).forEach((name, i) => { if (i) wait(i * 170).then(() => playHere(name)); else playHere(name); });
+            if (hits) fx.buzz('snap');
         };
+        // Co je ze změn slyšet (oddíl 165). Úder karty o kartu a rána do hrdiny mají přednost, kouzlo se ozve po nich, nejvýš dva zvuky
+        const BIG_HIT = 5;
+        const SOUNDS = { poison: 'duel-jed', sleep: 'duel-spanek', heal: 'duel-leceni', buff: 'duel-posila', shield: 'duel-posila' };
+        const soundsOf = (step) => {
+            if (step.type === 'konec-posil') return [];
+            const strike = step.type === 'uder';
+            const list = step.changes.map(item => ({ item, main: item.lines[0] || {} }));
+            const target = strike ? list.find(x => x.item.key !== `t${step.u}`) : null;
+            const nothing = (x) => x.main.tone === 'shield' && x.main.art === 'efekt-stit';
+            const hurt = list.filter(x => x.main.tone === 'hit' || (strike && x.main.tone === 'poison'));
+            const lost = Math.max(0, ...hurt.map(x => Number((/^−(\d+)/.exec(x.main.text) || [])[1]) || 0));
+            const out = [];
+            if (hurt.some(x => x.item.hero)) out.push('duel-hrdina');
+            else if (hurt.length && !(target && nothing(target))) out.push(lost >= BIG_HIT ? 'duel-zasah-velky' : 'duel-zasah');
+            const saved = list.find(nothing);
+            if (saved && !out.length) out.push(/štít zmizel/.test(saved.main.sub || '') ? 'duel-stit' : 'duel-odraz');
+            if (strike && !out.length) out.push('duel-odraz');
+            for (const { item, main } of list) {
+                const name = item.key[0] === 'l' ? 'duel-lucerna' : main.card ? (item.side ? 'duel-lizni' : '') : nothing({ main }) ? '' : SOUNDS[main.tone];
+                // Vyložené Prostředí má svůj zvuk místa, posílení tvorů k němu už nezní
+                if (name === 'duel-posila' && step.kind === 'prostredi') continue;
+                if (name && out.length < 2 && !out.includes(name)) out.push(name);
+            }
+            return out;
+        };
+        // Zvuk, který přijde o chvilku později: po odchodu ze hry už ne
+        const playHere = (name, side = 0) => { if (name && !stopped()) fx.sound(name, side); };
+        // Rozsvícené lucerny na začátku tahu a po správné odpovědi
+        const lamps = (step) => { if (step.to.p[step.side].mana > step.was.p[step.side].mana) fx.sound('duel-lucerna', step.side); };
         // Zásah hrdiny: rámeček se zatřese, hrdina chvíli kouká smutně, druhý se zaraduje a kraj plochy krátce zrudne
         const hurtHero = (side) => {
             board.mood(side, 'smutne', 1900);
@@ -143,8 +173,12 @@
                 fx.wave(box, 'L', 1.9, 560);
                 jobs.push(pause(CASY.ZMENA));
             }
-            if (step.dead.some(d => K.EGGS[d.id])) { fx.sound('stamp'); fx.buzz('snap'); }
-            if (step.dead.some(d => !K.EGGS[d.id])) fx.sound('duel-porazeny');
+            if (step.dead.some(d => K.EGGS[d.id])) { fx.sound('duel-rozbite'); fx.buzz('snap'); }
+            // Poražené karty se odsunou z pole naráz, proto jeden zvuk: moje blíž, jen soupeřova tišeji
+            const gone = step.dead.filter(d => !K.EGGS[d.id]);
+            if (gone.length) fx.sound('duel-porazeny', gone.some(d => d.side === 0) ? 0 : 1);
+            if ((step.returned || []).length) fx.sound('duel-zvedni', step.returned[0].side);
+            if (step.back.length) fx.sound('duel-leceni');
             await Promise.all(jobs);
             await fx.hush();
         };
@@ -172,7 +206,7 @@
         // --- Velká karta uprostřed ---
         const playing = (card) => { const own = card.card || (Number.isFinite(card.h) ? { id: card.id } : card); return { ...own, id: card.id }; };
         const TIER = (id) => (Karta.tierOf ? Karta.tierOf(id) : '') || 'B';
-        const big = async ({ card, side, title, from, hold, line }) => {
+        const big = async ({ card, side, title, from, hold, line, sound = 'duel-otoc' }) => {
             const known = Boolean(card && card.id);
             const dim = add('', 'du-dim');
             const el = add(`<p class="du-big-title">${ctx.face(side)}<span>${title}</span></p>
@@ -182,12 +216,14 @@
             const [head, face] = [el.querySelector('.du-big-title'), el.querySelector('.du-big-card')];
             const text = el.querySelector('.du-big-text');
             run(dim, [{ opacity: 0 }, { opacity: 1 }], { ms: 240 });
+            // Karta se cestou otočí lícem nahoru, neznámou Lest soupeř jen vytáhne z ruky
+            if (known) wait(40).then(() => playHere(sound, side)); else fx.sound('duel-zvedni', side);
             const flying = fx.flight(face, from, { ms: CASY.PRILET, bow: side ? 0.22 : -0.22, turn: side ? -28 : 28, flip: known ? el.querySelector('.du-big-back') : null });
             if (ctx.reduced() && known) el.querySelector('.du-big-back').remove();
             run(head, [{ transform: 'translateY(-14px) scale(.9)', opacity: 0 }, { transform: 'translateY(0) scale(1)', opacity: 1 }], { ms: 260, delay: CASY.PRILET * 0.45, fill: 'backwards' });
             if (text) run(text, [{ transform: 'translateY(16px) scale(.94)', opacity: 0 }, { transform: 'translateY(0) scale(1)', opacity: 1 }], { ms: 260, delay: CASY.PRILET * 0.6, fill: 'backwards' });
             await flying;
-            if (known) { fx.wave(boxOf(face), TIER(card.id), 1.25, 520); fx.sound('duel-lizni'); }
+            if (known) fx.wave(boxOf(face), TIER(card.id), 1.25, 520);
             await pause(hold);
             const box = boxOf(face);
             return {
@@ -209,7 +245,9 @@
         };
 
         // Karta tvora dosedla na pole; legendární tvor má k dopadu ještě vlastní zvuk
-        const landed = (id) => { fx.sound('duel-dopad'); if (TIER(id) === 'L') fx.sound('duel-legenda'); fx.buzz('snap'); };
+        const landed = (id) => { if (TIER(id) === 'L') fx.sound('duel-legenda'); fx.buzz('snap'); };
+        // Dopad papíru zazní ve chvíli, kdy se karta dotkne stolu (fx.flight touch)
+        const thud = (side, name = 'duel-dopad') => () => playHere(name, side);
 
         // --- Kroky ---
         const KINDS = {
@@ -217,25 +255,24 @@
             tah: async (step) => {
                 repaint(step.to);
                 const foe = step.side === 1;
-                fx.sound(foe ? 'nestHoot' : 'duel-muj-tah');
+                fx.sound(foe ? 'duel-souper-tah' : 'duel-muj-tah');
                 await fx.banner(`${ctx.face(step.side)}<span>${foe ? `<small>Na tahu je</small><b>${esc(ctx.who().name)}</b>` : '<b>Jsi na tahu</b>'}${foe && ctx.hint && ctx.hint() ? '<em>Klepnutím zrychlíš,<br>podržením zastavíš</em>' : ''}</span>`, foe ? 'du-banner-foe' : 'du-banner-me', CASY.PRUH - 400);
             },
             // Odpověď soupeře: okruh, výsledek a co z něj má
             odpoved: async (step, mine) => {
                 // quiet = odpověď skutečného hráče už ukázal panel čekajícího (duel-lide-hra-ui.js)
-                if (mine || step.quiet) { repaint(step.to); return; }
+                if (mine || step.quiet) { repaint(step.to); lamps(step); return; }
                 const q = step.was.q && step.was.q.opts ? step.was.q.opts[step.was.q.pick] : null;
                 const n = note(1, `${q ? `<small>Otázka: ${esc(q.n)}</small>` : ''}<b>${step.correct ? 'Správná odpověď, má o 1 lucernu víc' : 'Špatná odpověď'}</b>`, step.correct ? 'ok' : 'bad');
                 repaint(step.to);
-                fx.sound(step.correct ? 'correct' : 'nestHmpf');
+                fx.sound(step.correct ? 'kviz-spravne' : 'kviz-spatne', 1);
                 await pause(CASY.HLASKA);
                 n.gone();
             },
-            lucerny: async (step) => { repaint(step.to); },
+            lucerny: async (step) => { repaint(step.to); lamps(step); },
             liznuti: async (step) => {
                 const arrived = repaint(step.to);
-                if (!step.side) fx.sound('duel-lizni');
-                if (step.side) { const fly = await flyTo(Karta.back(), board.el('ruka-souper'), boxOf(board.el('balicek-souper')), { ms: move(CASY.LIZNUTI), bow: -0.5, spring: false }); if (fly) drop(fly.el); return; }
+                if (step.side) { fx.sound('duel-lizni', 1); const fly = await flyTo(Karta.back(), board.el('ruka-souper'), boxOf(board.el('balicek-souper')), { ms: move(CASY.LIZNUTI), bow: -0.5, spring: false }); if (fly) drop(fly.el); return; }
                 await arrived;
             },
             karta: async (step, mine) => {
@@ -243,6 +280,8 @@
                 const handEl = mine ? board.el('karta', step.u) : null;
                 const from = (mine ? step.origin || boxOf(handEl) : boxAt('r1')) || boxAt(`h${step.side}`);
                 repaint(step.first);
+                // Zvednutí karty už zaznělo, když ji hráč vybral nebo vzal do prstů. Lucerny za ni zhasnou
+                if (mine && step.first.p[0].mana < step.was.p[0].mana) wait(60).then(() => playHere('duel-lucerna-pryc'));
                 let view = null;
                 let start = from;
                 if (!mine) {
@@ -259,7 +298,7 @@
                     const target = board.el('tvor', step.u);
                     // Tvor puštěný prstem je už skoro na místě: jen dosedne
                     const isEgg = step.kind === 'vejce';
-                    const fly = await flyTo(isEgg ? Karta.face({ ...playing(step.card), eg: 0 }, { cost: false, states: true }) : Karta.face(playing(step.card), { cost: false }), target, start, start.drop ? { ms: 230, bow: 0.03, turn: start.r } : { ms: move(CASY.ODLET), bow: mine ? 0.14 : -0.14, turn: mine ? 0 : 8 });
+                    const fly = await flyTo(isEgg ? Karta.face({ ...playing(step.card), eg: 0 }, { cost: false, states: true }) : Karta.face(playing(step.card), { cost: false }), target, start, { ...(start.drop ? { ms: 230, bow: 0.03, turn: start.r } : { ms: move(CASY.ODLET), bow: mine ? 0.14 : -0.14, turn: mine ? 0 : 8 }), touch: start.held ? null : thud(step.side) }); // held = na pole už ji položil prst
                     show(step.u);
                     step.born.forEach(x => show(x.u));
                     if (fly) { drop(fly.el); fx.land(fly.box, TIER(step.card.id), step.to.env && step.to.env.id, target); landed(step.card.id); }
@@ -271,10 +310,10 @@
                 }
                 if (step.kind === 'prostredi') {
                     if (view) view.drop();
-                    const fly = await flyTo(face, envSpot(), start, { ms: move(CASY.ODLET), bow: 0.1 });
+                    const fly = await flyTo(face, envSpot(), start, { ms: move(CASY.ODLET), bow: 0.1, touch: thud(step.side) });
                     const tint = add('', `du-tint du-tint-${step.card.id}`);
                     run(tint, [{ opacity: 0 }, { opacity: 1, offset: 0.3 }, { opacity: 0 }], { ms: 1100, soft: true }).then(() => drop(tint));
-                    if (fly) { fx.wave(fly.box, 'env', 4.5, 800); fx.sound('duel-dopad'); }
+                    if (fly) { fx.wave(fly.box, 'env', 4.5, 800); fx.sound(`duel-${step.card.id}`); } // nálada místa pod dopadem karty
                     const done = outcome(step);
                     if (fly) drop(fly.el);
                     await done;
@@ -287,15 +326,15 @@
                     if (view) view.drop();
                     // Moje Lest se cestou otočí rubem nahoru
                     const front = step.side === 0 ? `<span class="du-big-back">${face}</span>` : '';
-                    const fly = await flyTo(`${Karta.back()}${front}`, icon, start, { ms: move(CASY.ODLET), bow: 0.2, spring: false, flip: front ? '.du-big-back' : null });
+                    const fly = await flyTo(`${Karta.back()}${front}`, icon, start, { ms: move(CASY.ODLET), bow: 0.2, spring: false, flip: front ? '.du-big-back' : null, touch: thud(step.side, 'duel-lest'), lead: 200 });
                     if (fly) { drop(fly.el); fx.wave(fly.box, 'lest', 2.2, 520); run(icon, [{ transform: 'scale(.4)' }, { transform: 'scale(1.35)', offset: 0.5 }, { transform: 'scale(1)' }], { ms: 340, soft: true }); }
-                    fx.sound('snap');
                     await wait(140);
                     return;
                 }
                 // Pomůcka: karta se rozplyne a z ní letí jiskry ke každému, koho ovlivní
                 let origin = start;
-                if (view) view.dissolve();
+                const spell = step.card.id === 'vichrice' ? 'duel-vichrice' : 'duel-pomucka';
+                if (view) { fx.sound(spell); view.dissolve(); }
                 else {
                     // Klepnutá Pomůcka přiletí doprostřed, puštěná prstem se rozplyne tam, kde ji prst pustil
                     const spot = start.drop ? null : add('', 'du-spot');
@@ -305,6 +344,7 @@
                     if (fly) {
                         origin = fly.box;
                         await wait(start.drop ? 60 : 170);
+                        fx.sound(spell);
                         fx.flash(fly.box, 'efekt-jiskry', fly.box.w * 1.9, 520);
                         run(fly.el, [{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(.5) rotate(-4deg)', opacity: 0 }], { ms: 240, fill: 'forwards' }).then(() => drop(fly.el));
                     }
@@ -327,7 +367,6 @@
                 const shell = Alba.isAlbum(own) && !Alba.eggAt(own) ? { id: step.egg } : own;
                 const ripe = Number.isFinite(unit.eg) && Texty.hatchTime(unit).ripe;
                 const light = fx.ring(from, 'cause');
-                fx.sound('snap');
                 await egg.wobble(spot, { force: 9, ms: CASY.KYMACENI });
                 light.gone();
                 if (stopped() || !from) return;
@@ -348,7 +387,7 @@
                 if (ctx.reduced()) {
                     if (puk) puk.style.removeProperty('opacity');
                     await wait(CASY.PUKANI);
-                    fx.sound('nestPet');
+                    fx.sound(egg.hatchSound(step.egg));
                     run(before, [{ opacity: 1 }, { opacity: 0 }], { ms: 300, fill: 'forwards' });
                     await run(after, [{ opacity: 0 }, { opacity: 1 }], { ms: 300, fill: 'forwards' });
                 } else {
@@ -370,7 +409,7 @@
                 run(text, [{ opacity: 1 }, { opacity: 0 }], { ms: 160, fill: 'forwards' });
                 repaint(step.to, { hide: [step.u] });
                 const target = board.el('tvor', step.u);
-                const flying = flyTo(Karta.face(chick, { cost: false }), target, start, { ms: CASY.ODLET, bow: foe ? -0.14 : 0.14 });
+                const flying = flyTo(Karta.face(chick, { cost: false }), target, start, { ms: CASY.ODLET, bow: foe ? -0.14 : 0.14, touch: thud(step.side) });
                 face.style.setProperty('visibility', 'hidden'); // místo zůstane, ať mizející nadpis a text neposkočí
                 const fly = await flying;
                 show(step.u);
@@ -413,8 +452,9 @@
                     const lean = Math.max(-9, Math.min(9, dx / 14));
                     front(el, true);
                     // Nádech dozadu a výpad
-                    fx.sound('duel-utok');
-                    await run(el, [{ transform: 'none' }, { transform: `translate(${(-dx * 0.13).toFixed(1)}px, ${(-dy * 0.13).toFixed(1)}px) rotate(${(-lean * 0.5).toFixed(1)}deg) scale(1.1)`, offset: 0.48, easing: 'cubic-bezier(.7,0,1,.5)' }, { transform: `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) rotate(${lean.toFixed(1)}deg) scale(1.04)` }], { ms: Math.max(240, move(CASY.VYPAD)), easing: 'cubic-bezier(.3,0,.4,1)', fill: 'forwards' });
+                    const lunge = Math.max(240, move(CASY.VYPAD));
+                    wait(Math.max(0, lunge - 230 / ctx.speed())).then(() => playHere('duel-utok', step.side));
+                    await run(el, [{ transform: 'none' }, { transform: `translate(${(-dx * 0.13).toFixed(1)}px, ${(-dy * 0.13).toFixed(1)}px) rotate(${(-lean * 0.5).toFixed(1)}deg) scale(1.1)`, offset: 0.48, easing: 'cubic-bezier(.7,0,1,.5)' }, { transform: `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) rotate(${lean.toFixed(1)}deg) scale(1.04)` }], { ms: lunge, easing: 'cubic-bezier(.3,0,.4,1)', fill: 'forwards' });
                     const at = { x: (a.x + dx + b.x) / 2, y: (a.y + dy + b.y) / 2, w: b.w, h: b.h };
                     fx.flash(at, 'efekt-zasah', 150, 380);
                     fx.wave({ ...at, w: 60, h: 60 }, 'hit', 2.4, 360);
@@ -440,8 +480,7 @@
             lest: async (step) => {
                 const from = boxAt(`s${step.side}`) || boxAt(`h${step.side}`);
                 repaint(step.was);
-                fx.sound('bossStage');
-                const view = await big({ card: step.card, side: step.side, from, hold: CASY.KARTA, title: !step.side ? 'Spustila se <b>tvoje Lest</b>' : ctx.who().human ? 'Spustila se <b>soupeřova Lest</b>' : `Spustila se Lest, kterou <b>${esc(ctx.who().name)}</b> ${Kroky.did(ctx.who(), 'nastražil')}`, line: Karta.lineOf(step.card, { foe: step.side === 1 }) });
+                const view = await big({ card: step.card, side: step.side, from, hold: CASY.KARTA, sound: 'duel-lest-odhal', title: !step.side ? 'Spustila se <b>tvoje Lest</b>' : ctx.who().human ? 'Spustila se <b>soupeřova Lest</b>' : `Spustila se Lest, kterou <b>${esc(ctx.who().name)}</b> ${Kroky.did(ctx.who(), 'nastražil')}`, line: Karta.lineOf(step.card, { foe: step.side === 1 }) });
                 if (stopped() || !view) return;
                 view.texts();
                 view.dissolve();
@@ -490,7 +529,7 @@
                 const n = step.side ? note(1, `<b>Plná ruka</b>Soupeř už má ${K.RULES.HAND_MAX} karet, další se zahodí`) : null;
                 repaint(step.to);
                 const view = step.side ? null : await big({ card: step.card, side: 0, from: boxOf(board.el('balicek')), hold: CASY.LEST, title: `V ruce máš ${K.RULES.HAND_MAX} karet, <b>tahle se zahodí</b>`, line: Karta.lineOf(step.card) });
-                if (view) { view.texts(); fx.leave(view.box, ''); await view.dissolve(); } else await pause(CASY.HLASKA);
+                if (view) { view.texts(); fx.sound('duel-zpet'); fx.leave(view.box, ''); await view.dissolve(); } else await pause(CASY.HLASKA);
                 if (n) n.gone();
             },
             jine: async (step) => { await outcome(step); }
@@ -498,18 +537,17 @@
         // Tvor a jeho řada dopředu, ať při výpadu neletí pod ostatními kartami
         const front = (el, on) => { for (const x of [el, el && el.parentElement]) { if (!x) continue; if (on) x.style.setProperty('z-index', '12'); else x.style.removeProperty('z-index'); } if (el) { if (on) el.dataset.front = '1'; else delete el.dataset.front; } };
         const envSpot = () => board.q('.du-env-card') || board.el('prostredi');
-        // Přivolaní tvorové vyskočí z příčiny
+        // Přivolaní tvorové vyskočí z příčiny a dosednou naráz, proto jeden zvuk
         const arrive = async (step, born, from) => {
             if (!born.length) return;
             repaint(step.to, { hide: born });
-            await Promise.all(born.map(async (u) => {
+            await Promise.all(born.map(async (u, i) => {
                 const el = board.el('tvor', u);
                 const x = step.to.p[0].board.concat(step.to.p[1].board).find(c => c.u === u);
-                const fly = x && from ? await flyTo(Karta.face({ id: x.id }, { cost: false }), el, { ...from, w: from.w * 0.4 }, { ms: move(CASY.ODLET), fade: true }) : null;
+                const fly = x && from ? await flyTo(Karta.face({ id: x.id }, { cost: false }), el, { ...from, w: from.w * 0.4 }, { ms: move(CASY.ODLET), fade: true, touch: i ? null : thud(step.side) }) : null;
                 show(u);
                 if (fly) { drop(fly.el); fx.land(fly.box, 'B', step.to.env && step.to.env.id); }
             }));
-            fx.sound('duel-dopad');
         };
         const cause = async (step, self) => {
             const el = self ? placeOf(self) : board.el('prostredi');
@@ -536,6 +574,7 @@
                 delete el.dataset.new;
                 const to = boxOf(el);
                 if (!to || !from) return null;
+                wait(i * 90).then(() => playHere('duel-lizni'));
                 const rest = getComputedStyle(el).transform;
                 const base = rest === 'none' ? '' : rest;
                 return run(el, [{ transform: `translate(${(from.x - to.x).toFixed(1)}px, ${(from.y - to.y).toFixed(1)}px) ${base} rotate(-24deg) scale(.24)`, opacity: 0 }, { transform: `translate(${((from.x - to.x) * 0.35).toFixed(1)}px, ${((from.y - to.y) * 0.35 - 46).toFixed(1)}px) ${base} rotate(-8deg) scale(.8)`, opacity: 1, offset: 0.5 }, { transform: `${base} scale(1.05)`, opacity: 1, offset: 0.86 }, { transform: base || 'none', opacity: 1 }], { ms: CASY.LIZNUTI, delay: i * 90, fill: 'backwards' });

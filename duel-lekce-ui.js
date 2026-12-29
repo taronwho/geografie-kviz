@@ -96,7 +96,7 @@
             const q = (name) => el.querySelector(`[data-dl-${name}]`);
             ui = { root: el, dim: q('dim'), path: el.querySelector('path'), cover: q('cover'), rings: q('rings'), chip: el.querySelector('.dl-chip'), bubble: q('bubble'), count: q('count'), title: q('title'), text: q('text'), next: q('next'), skip: el.querySelector('.dl-skip') };
             for (const button of [ui.chip, ui.skip]) button.addEventListener('click', () => ctx.leave());
-            ui.next.addEventListener('click', () => { if (!lesson || Date.now() - paintedAt < TAP_MS || !lesson.next(game.state())) return; ctx.sound('snap'); game.step(); layout(); });
+            ui.next.addEventListener('click', () => { if (!lesson || Date.now() - paintedAt < TAP_MS || !lesson.next(game.state())) return; ctx.sound('duel-rada'); game.step(); layout(); });
         };
 
         const paint = (view, nodes) => {
@@ -178,7 +178,7 @@
             const guide = {
                 lesson: id, timers: false, hold, allow, opponent, question, advice, turn,
                 after: (list, st, action) => { if (lesson && action) lesson.after(action); refresh(); },
-                done: () => { ctx.sound('record'); ctx.layer(endHtml(lesson)); layout(); }
+                done: () => { ctx.sound('duel-odmena'); ctx.layer(endHtml(lesson)); layout(); }
             };
             game = ctx.open({ state: lesson.state, foe: lesson.foe, guide });
             game.board.root().dataset.lekce = '1';
