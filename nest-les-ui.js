@@ -22,7 +22,7 @@
     const create = (ctx) => {
         const {
             ART, BTN, BTN_DANGER, BTN_SOFT, calm, CHIP, christmas, current, decorHtml, deps, dialog, esc, featherChip, fem, flap, forestSceneHtml, H1,
-            homeSceneBtn, img, isHome, kad, LES_EXT, lesBg, lesExt, lesLight, liveOwlCut, load, Nest, now, nowMs, plural, pragueHour, prepWings, root,
+            hlasy, homeSceneBtn, img, isHome, kad, LES_EXT, lesBg, lesExt, lesLight, liveOwlCut, load, Nest, now, nowMs, plural, pragueHour, prepWings, root,
             ROOT, save, shadow, Skills, sound, SUB, thumb, timeOfDay, today, traitAttr, openProfile, render, switchTo, travel
         } = ctx;
         // ----- Soví les -----
@@ -382,7 +382,7 @@
                 save(result.state);
                 ctx.sbirka.prof = null;
                 deps.closeDialog();
-                sound('nest');
+                hlasy.move(Nest.lookOf(c));
                 deps.showToast(`${name} je v Sovím lese.`);
                 // Sova jde s kamerou po cestě na svou polici (stránka voliéry, kde sedí, a její kartička)
                 ctx.forestPage = Math.floor(Nest.forest(result.state).indexOf(id) / Nest.PERCHES);
@@ -405,7 +405,7 @@
             if (dragId) ctx.forestMove = '';
             if (!result.moved) { if (dragId) render(); return; }
             save(result.state);
-            sound('nestPet');
+            hlasy.move(Nest.lookOf(load().c[id]));
             render();
             if (calm()) return;
             for (const owl of [id, result.swapped].filter(Boolean)) {
@@ -495,7 +495,7 @@
             if (lift.animate) lift.animate(calm() ? [{ opacity: 0 }, { opacity: 1 }] : [{ transform: 'scale(1)' }, { transform: 'scale(1.12) rotate(-6deg)', offset: 0.6 }, { transform: 'scale(1.06) rotate(-4deg)' }], { duration: calm() ? 120 : 240, easing: 'ease-out', fill: 'forwards', id: 'hnPerch-lift' });
             const src = deps.appContent.querySelector(`[data-action="nest-owl"][data-id="${d.id}"]`);
             if (src) src.classList.add('hn-perch-src');
-            sound('nestPet');
+            sound('hnizdo-hlazeni', 'nestPet');
             perchPaint();
         };
         const perchListen = (on) => {
@@ -583,7 +583,7 @@
                 ctx.sbirka.prof = null;
                 deps.closeDialog();
                 save(result.state);
-                sound('nest');
+                hlasy.move(Nest.lookOf(c));
                 ctx.forestPick = '';
                 deps.showToast(`${name} ${fem(c, Nest.partWord(c.sp, 'ona'), Nest.partWord(c.sp, 'on'))} do divočiny.${result.feathers ? ` ${fem(c, 'Nechala', 'Nechal')} ti ${plural(result.feathers, 'peříčko', 'peříčka', 'peříček')}.` : ''}`);
                 // Tvor zmizí z větve (sova vzlétne), potom se les překreslí

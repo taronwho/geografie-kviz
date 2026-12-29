@@ -66,7 +66,7 @@ const APP_SHELL = [
     'topics/jidlo.js', 'data/jidlo.json',
     'data/countries.json', 'data/world.json', 'data/mapa.json', 'data/mapa-vysledku.json', 'data/mapa-tvary.json', 'data/mapa-opravy.json', 'data/regiony.json', 'data/photo-text.json', 'data/photo-masks.json',
     // Režimy Bleskovka a Přežití, zvuky a vibrace
-    'modes.js', 'zvuky.js', 'sound.js',
+    'modes.js', 'nest-hlasy.js', 'zvuky.js', 'sound.js',
     // Půlnoční výzva (silvestrovský kvíz za Novoroční vejce) a její silvestrovské otázky
     'midnight.js', 'pulnoc-vyber.js', 'pulnoc-ui.js', 'data/pulnoc.json',
     // Jednohubka (jedna otázka na jedno klepnutí)

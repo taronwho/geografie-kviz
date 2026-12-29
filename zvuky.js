@@ -28,6 +28,10 @@
         // Prostředí (nálada místa pod dopadem karty)
         ...Object.fromEntries(['louka', 'jezirko', 'prales', 'zidka', 'dub', 'skala', 'kra', 'sopka'].map(id => [`duel-${id}`, one(1)]))
     };
+    // Zvuky Hnízda (nest-hlasy.js): hlasy tvorů, péče, vejce, karty a dárky
+    const Hnizdo = typeof module === 'object' && module.exports ? require('./nest-hlasy.js') : self.MudrlantNestHlasy;
+    if (Hnizdo) Object.assign(FILES, Hnizdo.FILES);
+
     const MAX = 3;
     const VARY = 0.05;
     const FAR = { gain: 0.6, cut: 2800 }; // karta soupeře na druhé straně stolu: tišší a bez výšek
@@ -38,7 +42,7 @@
         const { takes = 1 } = FILES[name];
         return takes > 1 ? Array.from({ length: takes }, (_, i) => `${DIR}${name}-${i + 1}.mp3`) : [`${DIR}${name}.mp3`];
     };
-    const namesOf = (group) => Object.keys(FILES).filter(name => name.startsWith(`${group}-`));
+    const namesOf = (group) => Object.keys(FILES).filter(name => name === group || name.startsWith(`${group}-`));
 
     // --- Zvuky kvízů, výsledků a her (oddíl 170), skupina = část jména před pomlčkou: stahuje se, až když je potřeba (app.js pripravZvuky) ---
     // tah = drobný zvuk k pohybu ruky (slabší, při opakování trochu jiná výška), vec = děj ve hře, sláva = výsledek nebo oslava
