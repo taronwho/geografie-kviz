@@ -15,10 +15,10 @@
     const isNode = typeof module === 'object' && module.exports;
     const api = factory(root, isNode ? require('./conquest-odmena.js') : root.MudrlantConquestOdmena, isNode ? require('./conquest-pamet.js') : root.MudrlantConquestPamet, isNode ? require('./conquest-zvuky.js') : root.MudrlantConquestZvuky,
         isNode ? require('./conquest-lobby-ui.js') : root.MudrlantConquestLobbyUI, isNode ? require('./conquest-strany-ui.js') : root.MudrlantConquestStranyUI,
-        isNode ? require('./conquest-deska.js') : root.MudrlantConquestDeska);
+        isNode ? require('./conquest-deska.js') : root.MudrlantConquestDeska, isNode ? require('./conquest-vzhled.js') : root.MudrlantConquestVzhled);
     if (isNode) module.exports = api;
     else root.MudrlantConquestUI = api;
-})(typeof self !== 'undefined' ? self : this, (root, Odmena, Pamet, Zvuky, LobbyUI, StranyUI, Deska) => {
+})(typeof self !== 'undefined' ? self : this, (root, Odmena, Pamet, Zvuky, LobbyUI, StranyUI, Deska, Vzhled) => {
     'use strict';
     const STORE = 'mudrlant.conquest';
     const LINK_PARAM = 'dobyvani';
@@ -312,7 +312,9 @@
                 deps.renderIcons(app);
                 app.scrollTop = keep;
             }
-            if (tab === 'create' && !maps[draft.map]) ensureMap(draft.map).then(() => renderHub()).catch(() => {});
+            // Založit hru ukazuje plány všech map: nejdřív vybraná, ostatní se doplní, jak se načtou
+            if (tab === 'create') [draft.map, ...C.MAPS.map(item => item.id)].filter((id, i, all) => !maps[id] && !mapLoads[id] && all.indexOf(id) === i)
+                .forEach(id => ensureMap(id).then(() => { if (ui.tab === 'create') renderHub({ quiet: true }); }).catch(() => {}));
         };
         const openHub = async (tab = null) => {
             if (!deps.signedUser()) { deps.login(); return; }
@@ -1111,16 +1113,34 @@
         };
         // Vlaječky a ikony mají na displeji skoro stálou velikost, popisky se ukážou, až se vejdou
         let markNodes = null;
+        let markFit = new Map(); // { území: měřítko značky }, ať se značky nepřekrývají (arrangeMarks)
         const updateMarks = () => {
             const upp = unitsPerPixel();
             const markScale = (13 * Math.pow(zoomOf(), 0.35) * upp) / 16.5;
             if (!markNodes || !markNodes.length || !markNodes[0].isConnected) markNodes = [...svg.querySelectorAll('.cq-mark-scale')];
-            const value = `scale(${markScale.toFixed(3)})`;
-            markNodes.forEach(element => element.setAttribute('transform', value));
+            markNodes.forEach(element => element.setAttribute('transform', `scale(${(markScale * (markFit.get(element.parentNode.dataset.mark) || 1)).toFixed(3)})`));
             return upp;
+        };
+        // Značky se rozmístí bez překrývání (conquest-vzhled.js declutter): přednost mají bitvy, hrady a stavby, vlaječka na malém území se
+        // schová (majitele říká barva) a po přiblížení se ukáže. Počítá se jen po gestu a po překreslení, ne v každém snímku
+        const MARK_RANK = { siege: 0, home: 1, build: 3, flag: 5 };
+        const arrangeMarks = () => {
+            const upp = unitsPerPixel();
+            const k = 13 * Math.pow(zoomOf(), 0.35) / 16.5;
+            const marks = [];
+            svg.querySelectorAll('.cq-mark').forEach(element => {
+                const { mark: id, kind } = element.dataset;
+                if (!kind) return;
+                const item = game.view.index.byId.get(id);
+                const mine = 'mine' in element.dataset;
+                marks.push({ id, x: item.a[0] / upp, y: item.a[1] / upp, w: element.dataset.w * k, h: element.dataset.h * k, size: item.r || 0, flag: kind === 'flag', rank: id === game.won ? -2 : id === game.selected ? -1 : MARK_RANK[kind] - (mine ? 0.5 : 0) });
+            });
+            markFit = Vzhled.declutter(marks);
+            svg.querySelectorAll('.cq-mark').forEach(element => element.classList.toggle('cq-mark-out', markFit.get(element.dataset.mark) === 0));
         };
         const updateDetail = () => {
             if (!svg || !game) return;
+            arrangeMarks();
             const upp = updateMarks();
             // Od 2,5× bez textury akvarelu (maska je při velkém přiblížení drahá a textura se stejně roztáhne na velké skvrny)
             svg.classList.toggle('cq-zoomed', zoomOf() > 2.5);
@@ -1442,14 +1462,15 @@
             chest.querySelectorAll('.cq-sparkle-fly').forEach((spark, i) => { spark.style.setProperty('--dx', `${(i - 2.5) * 3}px`); spark.style.setProperty('--dy', `${-10 - (i % 3) * 4}px`); });
         };
         // Po překreslení: vlaječka se zapíchne, opevnění vyroste s obláčkem prachu
-        const dropPin = (id) => { const pin = svg && svg.querySelector(`[data-pin="${id}"]`); if (pin) pin.classList.add('cq-pin-drop'); };
+        // Prach pod praporcem a stavbou
+        const puff = (mark) => { const scale = mark && mark.querySelector('.cq-mark-scale'); if (scale) scale.insertAdjacentHTML('beforeend', [[-12, 0], [-4, 2], [6, 2], [14, 0]].map(([x, y]) => `<circle class="cq-dust cq-dust-puff" cx="${x}" cy="${y}" r="5"/>`).join('')); };
+        const dropPin = (id) => { const pin = svg && svg.querySelector(`[data-pin="${id}"]`); if (!pin) return; pin.classList.add('cq-pin-drop'); puff(pin.closest('.cq-mark')); };
         const riseIcon = (id) => {
             const mark = svg && svg.querySelector(`[data-mark="${id}"]`);
             const icon = mark && mark.querySelector('.cq-icon:not(.cq-treasure)');
             if (!icon) return;
             icon.classList.add('cq-rise');
-            const scale = mark.querySelector('.cq-mark-scale');
-            if (scale) scale.insertAdjacentHTML('beforeend', [[-6, -2], [4, 0], [14, -2]].map(([x, y]) => `<circle class="cq-dust cq-dust-puff" cx="${x}" cy="${y}" r="4"/>`).join(''));
+            puff(mark);
         };
         const banner = (text, icon = 'sparkles') => {
             const holder = app.querySelector('[data-cq-banner]');
@@ -1644,6 +1665,7 @@
             }
             clearFx();
             setState(state);
+            game.won = done.r === 'capture' ? target : null; // praporec na právě dobytém území se ukáže vždy
             repaintMap();
             const name = game.view.index.byId.get(target).n;
             if (done.r === 'capture') {
@@ -2174,7 +2196,7 @@
             if (!move || !move.battle || !move.deadline) return;
             const left = move.deadline - Date.now();
             const fill = app.querySelector('[data-cq-timer]');
-            if (fill) { fill.style.transform = `scaleX(${Math.max(0, Math.min(1, left / BATTLE_MS)).toFixed(4)})`; fill.classList.toggle('cq-timer-low', left < 10000); }
+            if (fill) { fill.style.transform = `translateX(${(Math.max(0, Math.min(1, left / BATTLE_MS)) * 100 - 100).toFixed(2)}%)`; fill.classList.toggle('cq-timer-low', left < 10000); }
             const text = app.querySelector('[data-cq-timer-text]');
             if (text) text.textContent = move.phase === 'question' ? C.clockText(left) : '';
             if (move.phase !== 'question') return;
@@ -2368,7 +2390,7 @@
             holder.innerHTML = `<div class="cq-sheet cq-result-sheet cq-sheet-in max-h-[86vh] overflow-y-auto short:max-h-[90vh] short:pb-2 rounded-t-2xl p-2.5 pb-3" role="dialog" aria-label="Výsledky">
                 <div class="flex items-start gap-1"><span class="w-11 shrink-0"></span>
                 <div class="flex min-w-0 flex-1 justify-center"><div class="cq-cartouche-art aspect-[29/10] h-[4.5rem] short:h-16 max-w-full px-[15%] pt-[4px] flex min-w-0 flex-col items-center justify-center text-center"><h2 class="cq-cartouche-title max-w-full wrap-anywhere">Konec tažení</h2><span class="max-w-full wrap-anywhere text-[11px] font-bold leading-3 text-amber-900/80">${esc(C.mapTitle(game.state.map))}</span></div></div>
-                <button type="button" data-cq="sheet-close" class="-mt-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-slate-500 dark:text-slate-400" aria-label="Zavřít"><i data-lucide="x" class="h-5 w-5"></i></button></div>
+                <button type="button" data-cq="sheet-close" class="cq-stage-x -mt-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl" aria-label="Zavřít"><i data-lucide="x" class="h-5 w-5"></i></button></div>
                 ${C.resultHtml(game.view, { reward: rewards.get(game.id) || payer.paid(game.id), item: deps.nestItem })}</div>`;
             deps.renderIcons(holder);
         };
@@ -2577,6 +2599,7 @@
             else if (name === 'ready') toggleReady();
             else if (name === 'leave') leaveLobby();
             else if (name === 'share') shareGame(findGame(ui.gameId));
+            else if (name === 'exit') { const back = doc.getElementById('btn-home'); if (back) back.click(); }
             else if (name === 'hub') openHub('mine');
             else if (name === 'feed' && game) deps.showDialog('Kronika tažení', C.feedHtml(C.feedItems(game.state.moves || [], game.view)));
             else if (name === 'items') openItems();

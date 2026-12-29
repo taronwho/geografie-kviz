@@ -1044,11 +1044,11 @@ test('Dobývání', { skip: !chromium && 'Playwright není nainstalovaný' }, as
                 return results.filter(Boolean);
             });
             assert.deepEqual(missing, []);
-            // Stejná velikost jako základní stavba téhož stupně (měřítko ikony na mapě: domov 1,3 / 1,38 / 1,44, Palisáda 1,16, Hradba 1,18 × 22/24)
+            // Stejná velikost jako základní stavba téhož stupně (měřítko ikony na mapě: domov 1,62 / 1,7 / 1,78, Palisáda 1,16, Hradba 1,18 × 22/24)
             const scales = await tab.evaluate(() => Object.fromEntries(['Q213', 'Q214', 'Q40', 'Q183', 'Q29'].map(id => [id,
                 Number(/scale\(([\d.]+)\)/.exec(document.querySelector(`[data-mark="${id}"] .cq-icon`).getAttribute('transform'))[1])])));
             // (nízká japonská hradba je o kus větší: 1,36)
-            assert.deepEqual(scales, { Q213: 1.192, Q214: 1.063, Q40: sets['u-1'] === 'japonsky' ? 1.247 : 1.082, Q183: 1.32, Q29: 1.265 });
+            assert.deepEqual(scales, { Q213: 1.485, Q214: 1.063, Q40: sets['u-1'] === 'japonsky' ? 1.247 : 1.082, Q183: 1.632, Q29: 1.558 });
             assert.deepEqual(await fits(tab), { vertical: 0, page: 0, content: 0 });
             await tab.waitForTimeout(300);
             await shot(tab, `hrady-mapa-${width}-${colorScheme}`);
