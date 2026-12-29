@@ -38,7 +38,7 @@ Mono mp3 32 kHz, 64 kb/s, 118 až 120 s, každá do 1 MB, dohromady asi 11 MB. �
 | `dob-e` | U dvora | Dobývání | mono, srovnaná hlasitost, oříznuté ticho |
 | `dob-f` | Severní zima | Dobývání | mono, srovnaná hlasitost, oříznuté ticho |
 
-Přidání skladby: soubor přes `scripts/hudba-uprav.py`, jméno do `SONGS`, záznam do `hudba/zdroje.json`, řádek sem a na stránku licencí. Hlídá `tests/hudba.test.js`.
+Přidání skladby: soubor přes `scripts/hudba-uprav.py`, jméno do `SONGS`, záznam do `hudba/zdroje.json`, řádek sem a na stránku licencí. Hlídá `tests/hudba-hry.test.js`.
 
 ### 173.4 Původ a licence
 
