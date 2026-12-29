@@ -572,7 +572,7 @@
         // Co do území nepatří: tři položky území a jedna z jiného
         const STRANGERS = {
             city: ['geo', (f) => `Které z těchto měst neleží ${f.in}?`], building: ['geo', (f) => `Která z těchto staveb nestojí ${f.in}?`], castle: ['geo', (f) => `Který z těchto hradů a zámků nestojí ${f.in}?`],
-            river: ['geo', (f) => `Která z těchto řek neteče ${f.in}?`], mountain: ['geo', (f) => `Která z těchto hor neleží ${f.in}?`], writer: ['culture', (f) => `Kdo z těchto literátů nepochází ${f.from}?`],
+            river: ['geo', (f) => `Která z těchto řek neteče ${f.in}?`], mountain: ['geo', (f) => `Která z těchto hor neleží ${f.in}?`], writer: ['culture', (f) => `Kdo z literárního světa nepochází ${f.from}?`],
             musician: ['culture', (f) => `Kdo z hudebního světa nepochází ${f.from}?`], artist: ['culture', (f) => `Kdo z výtvarného umění nepochází ${f.from}?`], actor: ['culture', (f) => `Kdo z filmového světa nepochází ${f.from}?`],
             athlete: ['sport', (f) => `Kdo ze sportovního světa nepochází ${f.from}?`], club: ['sport', (f) => `Který z těchto klubů nesídlí ${f.in}?`], band: ['culture', (f) => `Která z těchto kapel nepochází ${f.from}?`]
         };

@@ -396,6 +396,7 @@ Paraguay: Španělsko
 Venezuela: Španělsko, Německo`;
 
 // Měny, které v tématu Vlajky a měny stát nemají (západoafrický a středoafrický frank), a měny před eurem s více státy
+// Grónsko, Portoriko, Francouzská Guyana: norden.org, topuertorico.org, countryreports.org, britannica.com
 export const MENY = `Mali: frank
 Burkina Faso: frank
 Niger: frank
@@ -403,7 +404,10 @@ Senegal: frank
 Guinea-Bissau: frank
 Pobřeží slonoviny: frank
 Togo: frank
-Benin: frank`;
+Benin: frank
+Grónsko: koruna
+Portoriko: dolar
+Francouzská Guyana: euro`;
 
 // Území | otázka | správně | tři nesprávné | obor | téma | od úrovně (0 = vždy) | zdroje
 export const FAKTA = `Lucembursko | Který soud sídlí v Lucembursku? | Soudní dvůr Evropské unie | Mezinárodní soudní dvůr; Mezinárodní trestní soud; Evropský soud pro lidská práva | history | historie | 0 | luxembourg.public.lu, curia.europa.eu
@@ -473,4 +477,12 @@ Uruguay | Co v roce 1930 poprvé na světě hostila Uruguay? | Mistrovství svě
 Surinam | Čím je Surinam mezi státy Jižní Ameriky výjimečný? | Je nejmenší | Je nejlidnatější; Leží nejjižněji; Leží nejvýš | geo | zemepis | 0 | ebsco.com, uwi.edu
 Paraguay | Který indiánský jazyk je v Paraguayi úřední? | Guaraní | Kečuánština; Nahuatl; Mayština | life | zemepis | 0 | cia.gov, ebsco.com
 Paraguay | Se kterou zemí sdílí Paraguay přehradu Itaipú? | Brazílie | Peru; Chile; Uruguay | geo | architektura | 0 | cia.gov, ebsco.com
-Grónsko | Kdo podle ság pojmenoval Grónsko? | Erik Rudý | Kryštof Kolumbus; Roald Amundsen; James Cook | history | historie | 0 | thecanadianencyclopedia.ca, worldhistory.org`;
+Grónsko | Kdo podle ság pojmenoval Grónsko? | Erik Rudý | Kryštof Kolumbus; Roald Amundsen; James Cook | history | historie | 0 | thecanadianencyclopedia.ca, worldhistory.org
+Grónsko | Ke kterému království patří Grónsko? | Dánsko | Norsko; Švédsko; Spojené království | history | historie | 0 | norden.org, newworldencyclopedia.org
+Grónsko | Jaký primát má Grónsko mezi ostrovy světa? | Je největší | Je nejlidnatější; Je nejjižnější; Je nejmladší | geo | zemepis | 0 | cia.gov, norden.org
+Grónsko | Jak velkou část Grónska pokrývá led? | Asi 80 % | Asi 10 %; Asi 30 %; Asi 50 % | nature | zemepis | 0 | cia.gov, norden.org
+Portoriko | Který koktejl je národním nápojem Portorika? | Piña colada | Mojito; Caipirinha; Bloody Mary | life | jidlo | 0 | discoverpuertorico.com, stories.hilton.com
+Portoriko | Co se v roce 2020 zřítilo v portorickém Arecibu? | Obří radioteleskop | Visutý most; Televizní věž; Fotbalový stadion | science | fyzika | 0 | npr.org, nationalgeographic.com
+Portoriko | Která země předala Portoriko v roce 1898 Spojeným státům? | Španělsko | Francie; Portugalsko; Nizozemsko | history | historie | 0 | loc.gov, worldstatesmen.org
+Francouzská Guyana | Které rakety startují u města Kourou ve Francouzské Guyaně? | Ariane | Saturn; Apollo; Falcon | science | technika | 1 | britannica.com, esa.int
+Francouzská Guyana | Co pokrývá většinu Francouzské Guyany? | Deštný prales | Písečná poušť; Travnatá step; Ledovec | nature | zemepis | 0 | encyclopedia.com, wikipedia.org`;

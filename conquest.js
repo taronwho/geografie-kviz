@@ -859,7 +859,7 @@
         'Čching': ['Q148', 'Q711', 'Q865'], 'Jüan': ['Q148', 'Q711'], 'Čchin': ['Q148'], 'Ming': ['Q148'], 'Chan': ['Q148'], 'Tchang': ['Q148'], 'Sung': ['Q148']
     };
     // Města, u kterých „ve státě“ není samozřejmé (zámořská území, zvláštní správní oblasti; jako chain.js)
-    const SKIP_CITIES = new Set(['Gibraltar', 'Hongkong', 'Macao', 'Nuuk']);
+    const SKIP_CITIES = new Set(['Gibraltar', 'Hongkong', 'Macao', 'Nuuk', 'Ciudad de la Paz']);
     // Sporná území (komu patří, záleží na tom, koho se ptáte): ani správnou, ani nesprávnou možností
     const DISPUTED = /Krym|Kuril|Golan|Kašmír|Senkak|Spratl|Paracel|Falkland|Malvín|Abcház|Osetie|Karabach|Podněstř|Západní Sahar|Essequib|Esequib|Aksai|Arunáčal|Gibraltar|Tchaj-wan|Ajún|Dachla|Smara|Sevastopol|Simferopol|Jalta|Kerč/i;
     // Státy, kde „hlavní město“ není jednoznačné (víc hlavních měst, sídlo vlády jinde, sporné; jako chain.js)
@@ -2248,7 +2248,7 @@
         const clue = content.image ? [] : uniqueClue(content, data, facts);
         if (!clue) return null;
         if (clue.length) content.clue = clue;
-        const { pending, request, ...rest } = question;
+        const { pending, request, sameType, ...rest } = question;
         return { ...rest, content: { ...content, type: question.sameType ? String(data.typeLabel || '') : '' } };
     };
     // Otázka pro tah i s obsahem: rozpracovanou otázku doplní roundFor, při chybě nebo po timeout ms místní otázka (fallback: true)
