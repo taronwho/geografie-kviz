@@ -78,7 +78,7 @@ test('Hnízdo oddíl 85.33: duel v profilu, v albu, na Burze a ve Víc', { skip:
             assert.deepEqual(await tab.$$eval(`${DLG} [data-profile-tab]`, els => els.map(el => el.dataset.profileTab)), ['o', 's', 'k', 'd']);
             const tight = await tab.$$eval(`${DLG} [data-profile-tab]`, els => els.filter(el => { const r = document.createRange(); r.selectNodeContents(el); const a = r.getBoundingClientRect(); const b = el.getBoundingClientRect(); return a.width > b.width - 6 || a.height > 24 || parseFloat(getComputedStyle(el).fontSize) < 13; }).map(el => el.textContent.trim()));
             assert.deepEqual(tight, [], `${label}: slova záložek jsou celá na jednom řádku plným písmem`);
-            const card = await tab.evaluate(([day]) => { const c = window.MudrlantDuelProfil.ofCreature(window.MudrlantNest.parse(JSON.parse(localStorage.getItem('mudrlant.hnizdo'))), 't0', day); return { id: c.id, own: c.own, st: c.st }; }, [P.DAY]);
+            const card = await tab.evaluate(([day]) => { const c = window.MudrlantDuelProfil.ofCreature(window.MudrlantNest.parse(JSON.parse(localStorage.getItem('mudrlant.hnizdo'))), 't0', day); return JSON.parse(JSON.stringify(c)); }, [P.DAY]);
             const s = Duel.creatureStats(card);
             assert.equal(await read(tab, `${DLG} [data-duel-tab] .du-detail-stats`), statsLine(s));
             assert.match(await read(tab, `${DLG} [data-duel-sources]`), /Druh Ptakopysk: útok \d+ a výdrž \d+ ?Posílená výdrž: .* ?Schopnost Uspávání: /);
