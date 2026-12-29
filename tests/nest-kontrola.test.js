@@ -26,8 +26,11 @@ const start = () => Nest.acceptOffer(Nest.emptyState('telefon'), D0, ms(0)).stat
 const hatched = () => {
     let s = start();
     for (let n = 0; n < 7; n++) s = warmDay(s, n);
+    // Pevný druh ze stromu: náhodný pták ze země by se po vylíhnutí přestěhoval do Tajemného hnízda (oddíl 164)
+    s.c[Nest.nestId(s)].sp = 'sycek';
     s = Nest.hatch(s, at(7), 'Pírko', ms(7)).state;
     s.c['e-prvni'].sp = 'sycek';
+    s.c['e-prvni'].w = 'nest';
     return s;
 };
 const tablet = (state) => ({ ...copy(state), me: 'tablet' });
@@ -80,7 +83,7 @@ test('samočinná změna při usazení nepřebije to, co hráč udělal na druh�
     assert.ok(moved.ok, moved.reason);
     const late = Nest.settle(tablet(base), at(42), ms(42)).state;
     assert.equal(late.c['e-prvni-n'].w, 'sklad');
-    assert.equal(merged(moved.state, late, at(42), ms(42)).c['e-prvni-n'].w, 'nest');
+    assert.equal(merged(moved.state, late, at(42), ms(42)).c['e-prvni-n'].w, moved.place);
 });
 
 test('super vzácné vejce uklizené do skladu na druhém zařízení: vylíhnutý tvor zůstane doma', () => {
@@ -116,6 +119,7 @@ test('vrácené vejce (oprava zchladlých): vejce, které je jinde v hnízdě ne
     assert.equal(late.c['e-prvni'].w, 'sklad');
     assert.equal(merged(phone, late, at(24), ms(24)).c['e-prvni'].w, 'nest');
     for (let n = 24; n < 27; n++) phone = warmDay(phone, n);
+    phone.c['e-prvni'].sp = 'sycek';
     const chick = Nest.hatch(phone, at(27), 'Pírko', ms(27)).state;
     assert.ok(chick.c['e-prvni'].hatched);
     assert.notEqual(merged(chick, Nest.settle(tablet(cooled), at(28), ms(28)).state, at(28), ms(28)).c['e-prvni'].w, 'sklad');

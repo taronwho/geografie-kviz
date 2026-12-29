@@ -3975,6 +3975,18 @@ button.pas-odkaz { text-decoration: underline; text-decoration-color: rgb(110 76
 .hn-bld-tod-noc { background: radial-gradient(circle at 88% 4%, rgb(205 220 255 / 0.55), rgb(205 220 255 / 0) 62%), linear-gradient(180deg, rgb(60 80 140 / 0.78), rgb(36 48 100 / 0.86)); mix-blend-mode: multiply; }
 /* Kroky stavby: malý obrázek kroku, číslo nebo fajfka; budoucí kroky jen naznačené */
 .hn-bld-later { opacity: 0.35; filter: grayscale(0.8); }
+/* Okno Stavba domova (nest-domov-stavba-ui.js): domov je napřed náčrt na pergamenu a s každým krokem se od pelíšku vybarví dál (stejný
+   obrázek s kruhovou maskou, po třetím kroku celý). Pelíšek je u všech domovů uprostřed asi v 60 % výšky obrázku. */
+.hn-dom-scene { aspect-ratio: 16 / 9.4; background: #e9dcc0; }
+/* Nízký telefon: scéna užší, ať se okno vejde bez posouvání; se záložkami (staví se víc věcí naráz) ještě o kus, i u hnízda na stromě */
+@media (max-height: 700px) {
+    .hn-dom-scene { aspect-ratio: 16 / 7.6; }
+    .hn-tabs + .hn-bld-scene { aspect-ratio: 16 / 5.4; }
+}
+.hn-dom-sketch { filter: grayscale(1) sepia(0.45) contrast(0.82) brightness(1.18); opacity: 0.62; }
+.hn-dom-bed { left: 25%; width: 50%; top: 56%; height: 9%; }
+.hn-dom-r1 { -webkit-mask-image: radial-gradient(ellipse 34% 8.5% at 50% 61.5%, #000 62%, transparent 100%); mask-image: radial-gradient(ellipse 34% 8.5% at 50% 61.5%, #000 62%, transparent 100%); }
+.hn-dom-r2 { -webkit-mask-image: radial-gradient(ellipse 58% 14.5% at 50% 61%, #000 66%, transparent 100%); mask-image: radial-gradient(ellipse 58% 14.5% at 50% 61%, #000 66%, transparent 100%); }
 .hn-step-done { box-shadow: inset 0 0 0 2px #6f9f38; }
 .hn-step-now { box-shadow: inset 0 0 0 2px #c98a1a, 0 4px 10px -6px rgb(120 70 10 / 0.6); }
 .hn-step-ok { color: #fff; background-color: #5f8f2c; }
@@ -7421,6 +7433,10 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .dg-gain { position: relative; display: flex; align-items: center; gap: 2px; }
 .dg-gain img { width: 32px; height: 32px; object-fit: contain; }
 .dg-gain b { font-size: 17px; line-height: 1; }
+/* Pět a víc věcí (ke stavbě hnízda přibyl i kus na domov, oddíl 164): menší obrázky, ať řádek neroste do výšky */
+.dg-gains:has(> :nth-child(5)) { gap: 4px; }
+.dg-gains:has(> :nth-child(5)) .dg-gain img, .du-end-offer .dg-gains:has(> :nth-child(5)) .dg-gain img { width: 25px; height: 25px; }
+.dg-gains:has(> :nth-child(5)) .dg-gain b { font-size: 15px; }
 /* Na 360×640 se okno výsledku s řádkem Do Hnízda vejde s menším obrázkem, s nabídkou lekce (první skutečná hra) ještě úspornější */
 @media (max-height: 700px) {
     .du-end-prize:has(.dg-row) .du-end-art { height: calc(var(--du-h) * 0.15); }

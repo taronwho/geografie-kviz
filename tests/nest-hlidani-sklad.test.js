@@ -24,8 +24,11 @@ const start = () => Nest.acceptOffer(Nest.emptyState('telefon'), D0, ms(0)).stat
 const hatched = () => {
     let s = start();
     for (let n = 0; n < 7; n++) s = warmDay(s, n);
+    // Pevný druh ze stromu: náhodný pták ze země by se po vylíhnutí přestěhoval do Tajemného hnízda (oddíl 164)
+    s.c[Nest.nestId(s)].sp = 'sycek';
     s = Nest.hatch(s, at(7), 'Pírko', ms(7)).state;
     s.c['e-prvni'].sp = 'sycek';
+    s.c['e-prvni'].w = 'nest';
     return s;
 };
 const tablet = (state) => ({ ...copy(state), me: 'tablet' });

@@ -92,6 +92,8 @@ Nový tvor se do domova přidá řádkem v `DOMOVY` (`sp`, případně `hosts`),
 
 ### Tajemné hnízdo (23. 12. 2026)
 
+Od 29. 12. 2026 se dělí na hnízdo na zemi a Tajemnou tůňku pro vodní vejce a leží v něm i skutečná vejce ptáků ze země (oddíl 164).
+
 Přání uživatele nad snímkem prázdné Dračí sluje s textem „Bydlí tu dráček. Až přijde další vejce, půjde rovnou sem“: „Tady ty popisky
 doufám nejsou i ve chvíli kdy hráč dostane vejce... Aby to neprozradilo co se vylíhne... Vylíhnutí musí být vždy překvapení“. Vejce dřív
 leželo rovnou v domově svého tvora, takže místo, cedulka i obrázek říkaly, kdo se vylíhne. Teď se to nedá poznat z místa, textu, ikony,
@@ -209,6 +211,9 @@ v odumřelém dřevě starých buků, larvy roháče v tlejícím dřevě (hlavn
 - **Dílna** (přání hráče 21. 12. 2026: „Robot ještě není uprostřed hnízda“): robot stál vodorovně uprostřed, ale nohy v 1147 px
   pozadí byly u předního švu polštáře. Horní plocha polštáře sahá asi od 997 (zadní obrys) do 1224 px (přední šev), `BED_Y` −37
   posune dospělého, mládě i vejce stejně doprostřed (nohy v 1110). Tvor mimo střed obrázku se navíc posune do strany (`dxOf`, oddíl 18).
+- **Mládě uprostřed pelíšku (29. 12. 2026):** kachnátko stálo v Tajemném hnízdě u předního okraje mechu. Tajemné hnízdo má teď
+  `BED_Y` −20 a `BED_PX` 40, nohy všech jsou uprostřed prohlubně. Stejně jsou upravené dvorek, útes, hrad, nora, podvodní zahrada
+  a novozélandský les: dospělý stojí stejně jako dřív, mládě asi o 20–25 px výš (menší `BED_Y`, o to větší `BED_PX`).
 - **Tvorové s ocasem pod nohama** (oddíl 18, `sinkOf`) sedí o kus níž i v domově, ocas leží přes přední okraj pelíšku (tukan,
   kolibřík a ara v pralese, ledňáček na leknínu).
 - **Ozdoby** na místech `DOMOV_DECO_AT` z oddílu 87 (`vlevo`, `vpravo`, `mech-l`, `mech-r`). Pozici nahoře (vlaječky, hvězdičky,
