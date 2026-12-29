@@ -88,7 +88,7 @@ const secrets = (sp, homes = [Nest.homeOf(sp), ...Nest.hostDomovy(sp)].filter(Ne
         { what: `id druhu ${sp}`, re: new RegExp(`["/\\-]${sp}(["\\-.]|$)`) },
         ...homes.flatMap(home => {
             const d = Nest.DOMOVY[home];
-            return [...[d.name, d.short, d.where, d.to].map(name => ({ what: `domov ${name}`, re: word(name) })), { what: `id domova ${home}`, re: new RegExp(`"${home}"|domov-${home}`) }];
+            return [...[d.name, d.short, d.where, d.to].map(name => ({ what: `domov ${name}`, re: word(name) })), { what: `id domova ${home}`, re: new RegExp(`"${home}"|domov-${home}(?![a-z])`) }];
         })
     ];
 };

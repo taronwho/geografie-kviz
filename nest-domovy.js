@@ -277,7 +277,7 @@
     const movedFrom = (sp) => MOVED[sp] || '';
     // Oblíbená péče v místě, které už bylo: Vánoční krmítko je domov hýla (SPECIES.hyl.home)
     const CARE_EXTRA = {
-        krmitko: { label: 'Pochutnat si na semínkách', icon: 'sprout', text: 'V krmítku jsou semínka a jeřabiny. Hýl má silný zobák a semínka louská snadno.' }
+        krmitko: { label: 'Pochutnat si na semínkách', icon: 'sprout', art: 'predmet-seminka', text: 'V krmítku jsou semínka a jeřabiny. Hýl má silný zobák a semínka louská snadno.' }
     };
     // Druh → domov (speciální tvor) a druh → domovy, kam se hodí jako host
     const SP_DOMOV = {};
@@ -540,7 +540,9 @@
             if (!c || !c.hatched || isAdult(c)) return null;
             if (isDomov(c.w) && (placeOf(c) === c.w || isHost(c, c.w))) {
                 const { guest, ...care } = DOMOVY[c.w].care;
-                return { ...care, ...((guest && guest[c.sp]) || {}) };
+                const own = (guest && guest[c.sp]) || {};
+                // Obrázek zážitku (docs/obrazky/131-ikony-zazitku.md): host s vlastním názvem má svůj, ostatní obrázek domova
+                return { ...care, art: `zazitek-${own.label && own.icon ? c.sp : c.w}`, ...own };
             }
             return CARE_EXTRA[c.w] && placeOf(c) === c.w ? CARE_EXTRA[c.w] : null;
         };

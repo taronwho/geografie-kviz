@@ -3622,6 +3622,19 @@
         state.bd = bd;
         return devDone(state, today, now);
     };
+    // Celý domov, který se teď staví (oddíl 164): materiál zdarma pod stejným klíčem jako u hnízd, takže do účtu nic nejde
+    const devBuildHome = (input, today, now = Date.now()) => {
+        const id = homesToBuild(input)[0];
+        if (!id) return fail(input, 'Žádný domov se nestaví.');
+        let state = clone(input);
+        for (let k = DomovStavba.homeStepsDone(state, id) + 1; k <= DomovStavba.HOME_STEPS; k++) {
+            state.g[`dev|stavba|${id}|${k}`] = { d: today, i: DomovStavba.homeNeed(`${id}|${k}`) };
+            const step = buildHome(state, today, id, '', now);
+            if (!step.ok) return fail(input, step.reason);
+            state = step.state;
+        }
+        return devDone(state, today, now);
+    };
     const devUnbuild = (input, today, now = Date.now()) => {
         const site = [...SITES].reverse().find(p => stagesDone(input, p) > 0);
         if (!site) return fail(input, 'Žádné hnízdo se nestaví.');
@@ -3834,7 +3847,7 @@
         const care = careOf(c);
         return Object.keys(EXTRA_NEEDS).filter(id => (c.done[id] === today && (!EXTRA_NEEDS[id].home || care)) || extraDue(state, c, id, today)).map(id => ({
             id, ...EXTRA_NEEDS[id], today: c.done[id] === today, ...(id === 'uklid' ? messInfo(state, c, today) : id === 'zima' ? needOf('zima', c.sp) : {}),
-            ...(EXTRA_NEEDS[id].home ? { label: care.label, icon: care.icon, text: care.text, place: c.w } : {})
+            ...(EXTRA_NEEDS[id].home ? { label: care.label, icon: care.icon, art: care.art, text: care.text, place: c.w } : {})
         }));
     };
     const winterJoke = (c, today) => (isWinter(today) && youngAtHome(c) ? winterWhy(c.sp) : '');
@@ -5024,7 +5037,7 @@
         domovFront: Domovy.domovFront,
         // Oddíl 25: další hnízda ze stavby
         SITES, NESTS, SITE_INFO, MATERIALS, STAGES, STAGE_COUNT, MAT_DAY_CAP, MAT_ODDS, kindOf, stagesDone, siteBuilt, builtNests, buildSite, building, freeHome,
-        homeFor, matsOn, matsToday, addMats, careMats, buildInfo, buildStage, devBuild, devUnbuild, stageNeed, stepKey, MAT_SOURCE_CAP,
+        homeFor, matsOn, matsToday, addMats, careMats, buildInfo, buildStage, devBuild, devBuildHome, devUnbuild, stageNeed, stepKey, MAT_SOURCE_CAP,
         HOME_MATS: DomovStavba.HOME_MATS, STAVBY: DomovStavba.STAVBY, STAVBY_IDS: DomovStavba.STAVBY_IDS, HOME_STEPS: DomovStavba.HOME_STEPS, HOME_DAY_CAP: DomovStavba.HOME_DAY_CAP,
         homeBuilt: DomovStavba.homeBuilt, homesFor: DomovStavba.homesFor, whyHome: DomovStavba.whyHome, homeWanted, homesToBuild, homeMatsOn, homeDrop, homeInfo, buildHome,
         COLORS, COLOR_IDS, COLOR_TIERS, COLOR_CHANCE, COMMON_COLORS, EGG_LEAN, TREAT_IDS, TREAT_PHASES, TREAT_CHANCE, TREAT_PULL, TREAT_HALF, EGG_PULL,

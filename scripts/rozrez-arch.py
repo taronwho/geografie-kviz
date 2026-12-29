@@ -41,7 +41,7 @@ SHEETS = {
         ['nalez-sopecne-sklo', 'zlaty-globus', 'prochazka']],
     # Materiál na stavbu domovů (docs/obrazky/129-tundra-zeland-material.md)
     8: [['hlina', 'oblazky', 'sucha-trava'],
-        ['spadane-listi', 'rakos', 'kapradi']]
+        ['spadane-listi', 'orobinec', 'kapradi']]
 }
 SOURCE = 1024      # strana zdroje v branding/hnizdo
 FILL = 0.84        # největší rozměr předmětu ve zdroji

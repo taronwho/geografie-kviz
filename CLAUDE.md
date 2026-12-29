@@ -154,6 +154,7 @@ Body obnovy:
 - `5c0fe6f8` (28. 12. 2026): nasazené ověřené zajímavosti, vlastní mapa ve výsledku a nahrazené rizikové obrázky, stav před schématem 123 (nové předměty, Přání dne, Ochrana a Léčení; schéma 122, PR #554, živě `mudrlant-8386452`).
 - `5019dc5f` (28. 12. 2026): nasazené nové předměty, Přání dne, Ochrana a Léčení, stav před schématem 124 (kapr koi, krevetka, čtyři dinosauři a Podvodní zahrada; schéma 123, PR #555, živě `mudrlant-b0d530d`).
 - `5b5f7952` (29. 12. 2026): nasazené pohádky od 358 autorů a pauza v duelu, stav před novým vzhledem záložky Postup (schéma 125, PR #562, živě `mudrlant-41d0396`).
+- `3a5276f2` (29. 12. 2026): nasazený stav před schématem 126 (rychlá stavba domova, Tajemná tůňka; schéma 125, PR #565, živě `mudrlant-37cdf34`).
 
 ## Testy
 - **Rychlá sada před nasazením** (přání uživatele 20. 12. 2026, platí pro každou změnu): logické testy oblasti, které se změna týká (`node --test tests/<oblast>*.test.js`), testy celku `tests/source-parts.test.js`, `tests/no-ellipsis.test.js` a `tests/docs.test.js`, prohlížečový test obrazovky, na které se pracovalo, a `tests/e2e-ui-audit.test.js` (vzhled, texty, lámání). Při změně okna i `tests/e2e-dialogs-fit.test.js`. Nejvýš dva prohlížečové soubory souběžně, velký `tests/e2e-nest.test.js` samostatně.
