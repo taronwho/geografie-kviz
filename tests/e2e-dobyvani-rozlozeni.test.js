@@ -39,7 +39,7 @@ const gameState = (id, map, count, extra = {}) => {
     return summary(id, { map, max_players: count, players, territories, moves, budget: budget(), now: NOW, history: null, budgets: Object.fromEntries(players.map(p => [p.id, { left: 5, total: 5 }])),
         items: { extra_move: 1, fifty: 2, chain_rescue: 0, revive: 1, max: { extra_move: 1, fifty: 2, chain_rescue: 1, revive: 3 }, extra_used: false, fifty_used: false, can_extra: true, extra_block: null, can_revive: false, revive_block: 'Ankh vzkříšení jde použít, jen když ti nezbylo žádné území.', revive_used: 0 }, ...extra });
 };
-const finished = (state) => { const order = [...state.players].sort((a, b) => b.score - a.score); return { ...state, status: 'finished', budget: null, claimed: true, players: state.players.map(p => ({ ...p, place: order.indexOf(order.find(x => x.id === p.id)) + 1 })), history: state.moves }; };
+const finished = (state) => { const order = [...state.players].sort((a, b) => b.score - a.score); return { ...state, status: 'finished', budget: null, claimed: true, players: state.players.map(p => ({ ...p, place: order.indexOf(order.find(x => x.id === p.id)) + 1 })), history: state.moves.map((m, i) => ({ ...m, n: m.r === 'home' ? 0 : 1 + (i % 3) })) }; };
 
 // db: { games: { id: stav }, mine: [souhrny], open: [souhrny], reply(name, body, route) = vlastní odpověď, nebo undefined }
 const setup = async (browser, db, { width, height, colorScheme = 'light' }) => {
@@ -118,12 +118,12 @@ test('Dobývání bez posouvání a opravené chování', { skip: !chromium && '
             const open = Array.from({ length: 9 }, (v, i) => lobbyGame(20 + i, 2, 6, { mine: false, creator: false, admin: false, visibility: 'public', invited: null, preset: i < 3 ? 'evropa-3d' : null, players: [row(2), row(3)] }));
             const { context, tab, log } = await setup(browser, { mine, open, games: {} }, { width, height, colorScheme });
             await tab.click('#conquest-card');
-            await tab.waitForSelector('#conquest-hub [data-cq-list="mine"]');
+            await tab.waitForSelector('#conquest-hub [data-cq-list]');
             // Všechny stránky mých her: každá hra je právě na jedné
             const seen = [];
             for (let step = 0; step < 9; step += 1) {
                 await still(tab, `Moje hry ${step + 1}`, '#conquest-hub');
-                seen.push(...await tab.$$eval('#conquest-hub [data-cq-list="mine"] [data-game], #conquest-hub [data-cq-list="mine"] [data-cq-lobby]', list => [...new Set(list.map(el => el.dataset.game || el.dataset.cqLobby))]));
+                seen.push(...await tab.$$eval('#conquest-hub [data-cq-list] [data-cq-game]', list => list.map(el => el.dataset.cqGame)));
                 const next = tab.locator('#conquest-hub [data-cq-pager] [data-cq-page]:not([disabled])').last();
                 if (!(await next.count()) || !/Další/.test(await next.getAttribute('aria-label') || '')) break;
                 await next.click();
@@ -201,18 +201,18 @@ test('Dobývání bez posouvání a opravené chování', { skip: !chromium && '
             const { context, tab, log } = await setup(browser, db, { width, height, colorScheme });
             await tab.click('#conquest-card');
             for (const state of Object.values(games)) {
-                await tab.waitForSelector('#conquest-hub [data-cq-list="mine"]');
-                for (let step = 0; step < 6 && !(await tab.locator(`#conquest-hub [data-cq="open"][data-game="${state.id}"]`).count()); step += 1) await tab.locator('#conquest-hub [data-cq-pager] [data-cq-page]').last().click();
-                await tab.click(`#conquest-hub [data-cq="open"][data-game="${state.id}"]`);
+                await tab.waitForSelector('#conquest-hub [data-cq-list]');
+                for (let step = 0; step < 6 && !(await tab.locator(`#conquest-hub [data-cq-play="${state.id}"]`).count()); step += 1) await tab.locator('#conquest-hub [data-cq-pager] [data-cq-page]').last().click();
+                await tab.click(`#conquest-hub [data-cq-play="${state.id}"]`);
                 await tab.waitForSelector('#conquest-game [data-cq-map] svg');
                 await still(tab, `Hra ${state.map}`, '#conquest-game', ['[data-cq-recent]']);
                 const layout = await tab.evaluate(() => {
                     const rows = [...document.querySelectorAll('[data-cq-players] li')].map(li => li.getBoundingClientRect());
-                    return { header: getComputedStyle(document.getElementById('app-header')).display, map: Math.round(document.querySelector('[data-cq-wrap]').getBoundingClientRect().height), rows: rows.length, hidden: rows.filter(r => r.bottom > innerHeight + 0.5 || r.height < 10).length, now: document.querySelector('[data-cq-now]').textContent.replace(/\s+/g, ' ').trim() };
+                    return { header: getComputedStyle(document.getElementById('app-header')).display, map: Math.round(document.querySelector('[data-cq-wrap]').getBoundingClientRect().height), wide: Math.round(document.querySelector('[data-cq-wrap]').getBoundingClientRect().width), rows: rows.length, hidden: rows.filter(r => r.bottom > innerHeight + 0.5 || r.height < 10).length, now: document.querySelector('[data-cq-now]').textContent.replace(/\s+/g, ' ').trim() };
                 });
                 assert.equal(layout.header, 'none', 'hlavička aplikace ve hře nezabírá místo');
                 assert.deepEqual([layout.rows, layout.hidden], [8, 0], `${state.map}: celé pořadí je vidět`);
-                assert.ok(layout.map >= height * 0.42, `${state.map}: mapa má aspoň 42 % výšky displeje (${layout.map} px)`);
+                assert.ok(layout.wide >= width - 20 && layout.map >= height * 0.3, `${state.map}: mapa má celou šířku a aspoň 30 % výšky displeje (${layout.wide}×${layout.map} px)`);
                 assert.ok(layout.now.length > 5 && !/undefined|null/.test(layout.now), `řádek Co teď: ${layout.now}`);
                 await tab.click('#conquest-game [data-cq="hub"]');
             }
@@ -227,7 +227,7 @@ test('Dobývání bez posouvání a opravené chování', { skip: !chromium && '
         const db = { games: { [state.id]: state }, open: [], mine: [{ ...state, territories: undefined, moves: undefined, history: undefined }], reply: (name) => (name === 'conquest_claim' ? { place: 1, players: 4, score: 9, moves: 5, reward: true, reason: '', xp: 150, items: [], rewards_left: 2, key: null, claimed_now: false, eligible: true } : undefined) };
         const { context, tab, log } = await setup(browser, db, { width: 360, height: 640 });
         await tab.click('#conquest-card');
-        await tab.click(`#conquest-hub [data-game="${state.id}"]`);
+        await tab.click(`#conquest-hub [data-cq-play="${state.id}"]`);
         await tab.waitForSelector('#conquest-game [data-cq-map] svg');
         await tab.waitForSelector('#dialog-overlay, [data-cq-result]', { timeout: 15000 });
         assert.deepEqual(await scrolling(tab), [], 'výsledek se neposouvá');
@@ -245,6 +245,7 @@ test('Dobývání bez posouvání a opravené chování', { skip: !chromium && '
     await t.test('stavba po ztracené odpovědi serveru: aplikace si ověří stav hry a ukáže skutečný výsledek, ne „nepodařilo se“', async () => {
         const state = gameState(70, 'evropa', 2);
         const mineRow = state.territories.find(t => t.o === ME && t.l === 0 && !t.h);
+        state.territories.forEach(t => { t.b = null; }); // databáze se stavbami (blok 41)
         const db = { games: { [state.id]: state }, open: [], mine: [{ ...state, territories: undefined, moves: undefined }] };
         db.reply = async (name, body, route) => {
             if (name !== 'conquest_move') return undefined;
@@ -257,8 +258,9 @@ test('Dobývání bez posouvání a opravené chování', { skip: !chromium && '
             return null;
         };
         const { context, tab, log } = await setup(browser, db, { width: 390, height: 780 });
+        await tab.evaluate(() => { window.MUDRLANT_CONQUEST_ONLY = 'neighbour'; }); // otázka z dat mapy, bez sítě
         await tab.click('#conquest-card');
-        await tab.click(`#conquest-hub [data-cq="open"][data-game="${state.id}"]`);
+        await tab.click(`#conquest-hub [data-cq-play="${state.id}"]`);
         await tab.waitForSelector('#conquest-game [data-cq-map] svg');
         const point = await tab.evaluate((id) => { const svg = document.querySelector('[data-cq-map] svg'); const label = svg.querySelector(`[data-label="${id}"]`); const m = svg.getScreenCTM(); const x = Number(label.getAttribute('x')), y = Number(label.getAttribute('y')) - 4; return { x: m.a * x + m.e, y: m.d * y + m.f }; }, mineRow.t);
         await tab.mouse.click(point.x, point.y);

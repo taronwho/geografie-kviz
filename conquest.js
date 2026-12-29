@@ -3279,7 +3279,7 @@
         const siege = view.sieges && view.sieges.get(id);
         const battle = siege ? siegeBoxHtml(view, id, siege, { offset, now }) : '';
         // Útok s bitvami: ostatní se můžou přidat, vyhraje nejrychlejší správná odpověď
-        const race = actions.attack && view.battles ? '<p class="text-[11.5px] font-semibold text-slate-500 dark:text-slate-400">Na odpověď máš 60 s. Kdo s územím sousedí, může se k bitvě přidat; vyhraje nejrychlejší správná odpověď.</p>' : '';
+        const race = actions.attack && view.battles ? '<p class="text-[11.5px] font-semibold text-slate-500 dark:text-slate-400">Na odpověď máš 60 s. Kdo s územím sousedí, může se k bitvě přidat. Vyhraje nejrychlejší správná odpověď.</p>' : '';
         return `<div class="cq-sheet cq-sheet-in rounded-t-2xl p-2.5 pb-3" role="dialog" aria-label="${esc(item.n)}">
             <div class="flex items-start gap-2"><div class="min-w-0 flex-1"><h2 class="wrap-anywhere text-[17px] font-black leading-tight text-slate-900 dark:text-white">${esc(item.n)}</h2>
                 <div class="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[12px] font-semibold text-slate-600 dark:text-slate-300">${facts}</div></div>

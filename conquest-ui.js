@@ -1569,10 +1569,13 @@
             const before = game.view;
             let result = null;
             let failure = null;
+            // Slabý signál: po 3 s hráč ví, že se tah ukládá, a ne že hra visí
+            const slow = setTimeout(() => { if (game && game.move === move) deps.showToast('Ukládám tah. Spojení je teď pomalé.'); }, 3000);
             await Promise.all([
                 Social.conquestMove(game.id, move.target, move.kind, correct, move.source).then(state => { result = state; }, error => { failure = error; }),
                 wait(correct ? PACE.right : PACE.wrong)
             ]);
+            clearTimeout(slow);
             if (!game || game.move !== move) return;
             fillSheet('');
             game.selected = null;

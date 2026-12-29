@@ -1123,7 +1123,7 @@ test('bitvy o území (blok 25): obléhané území na mapě, okno bitvy s varov
     const mine = C.viewOf({ ...state, sieges: [{ ...siege, mine: true, can_join: false, participants: [...siege.participants, fighter('A', 'Jana', 0, 'cervena', { me: true })] }] }, maps.evropa, 'A');
     assert.match(C.sheetHtml(mine, 'Q40', { now: NOW }), /data-cq="siege-resume"[^]*Vrátit se do bitvy/);
     // Útok jinam: upozornění, že se ostatní můžou přidat
-    assert.match(C.sheetHtml(view, 'Q183', { now: NOW }), /Na odpověď máš 60 s\. Kdo s územím sousedí, může se k bitvě přidat; vyhraje nejrychlejší správná odpověď\./);
+    assert.match(C.sheetHtml(view, 'Q183', { now: NOW }), /Na odpověď máš 60 s\. Kdo s územím sousedí, může se k bitvě přidat\. Vyhraje nejrychlejší správná odpověď\./);
     assert.doesNotMatch(C.sheetHtml(C.viewOf(sampleState(), maps.evropa, 'A'), 'Q183'), /60 s/);
     // Otázka v bitvě: odpočet, účastníci, místo pro „Do bitvy vstupuje…“; správnou možnost zná jen server (correctIndex)
     const question = { kind: 'text', prompt: 'Hlavní město Rakouska?', difficulty: 1, choices: ['Vídeň', 'Graz', 'Linec', 'Salcburk'].map(label => ({ label })) };
