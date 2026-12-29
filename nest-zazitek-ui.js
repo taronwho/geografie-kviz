@@ -1,6 +1,6 @@
 // Hnízdo: krátká animace zážitku ze záložky Užít si (docs/sovicka/172-animace-zazitku.md), část ovladače nest-ui.js. Přes scénu se
 // prolne její kopie: totéž pozadí místa, kamera přijede k vodě a tvor ze svého místa skočí dovnitř. Skládá se z hotových obrázků
-// (pozadí místa, tělo, oči, křídla) a z CSS (src/input.css .hn-zz-*), pohyb je Web Animations jen s transform a opacity.
+// (pozadí místa, tělo, oči, křídla) a z CSS (src/input.css .hn-zaz a .hn-zz-*), pohyb je Web Animations jen s transform a opacity.
 // Odměna i zápis péče jsou hotové dřív, než animace začne (nest-pece-ui.js doExtra), takže o nic nejde: play nikdy nevyhodí chybu a
 // vrátí false, když zážitek animaci nemá (pak běží dosavadní reakce). Klepnutí kamkoli ji ukončí.
 // Nový zážitek = řádek v ZAZITKY (klíč je obrázek zážitku z Nest.careOf), nový typ = předpis v TYPY, nové místo = řádek v MISTA.
@@ -29,13 +29,17 @@
         'zazitek-tun': { typ: 'podvodou', misto: 'tun' }
     };
     const PONOR = 0.38;
+    // Jak se tvor dostane k vodě a zpět: ptáci a vážka letí (číslo = délka jednoho máchnutí v ms), mládě bez křídel skočí, ostatní dojdou
+    // nebo sklouznou nízko při zemi. HLEDI = kam tvor na obrázku kouká (1 doprava, -1 doleva), ať se cestou otočí po směru pohybu
+    const LETCI = { alkoun: 75, kachna: 90, labut: 120, plamenak: 120, vazka: 45 };
+    const HLEDI = { alkoun: 1, kachna: 1, labut: 1, plamenak: 1, vazka: 1, mlok: 1, zelvicka: 1, kareta: 1, konik: 1, ptakopysk: -1 };
     // Velikost těla v záběru podle fáze (holátko je menší než dospělý)
     const FAZE = [0.72, 0.72, 0.8, 0.88, 0.94, 1];
 
     // ----- Předpisy typů. Časy jsou v ms od začátku. tvor: [čas, poloha, zrychlení k dalšímu], poloha je proti klidu ve vodě v násobcích
     // těla (x doprava, y dolů), r = natočení ve stupních, sx a sy = stlačení, doma = místo, odkud tvor vyjde, nad = nejmíň tolik nad hladinou.
-    // oci: [od, do, 'stastne' nebo 'zavrene'], kridla: [od, do], pryc = kdy je celý pod vodou (čára hladiny kolem něj zmizí), hladina = kdy voda zakryje spodek těla (tvor je v tu chvíli nad ní),
-    // castice: [čas, druh, síla], zvuky: [čas, jméno]. Zvuky jsou vybrané nahrávky z oddílu 96, bez nich je ticho. -----
+    // oci: [od, do, 'stastne' nebo 'zavrene'], kridla: [od, do], pryc = kdy je celý pod vodou (čára hladiny kolem něj zmizí),
+    // castice: [čas, druh, síla], zvuky: [čas, jméno], navrat: kdy kamera odjíždí zpět. Zvuky jsou vybrané nahrávky z oddílu 96, bez nich je ticho. -----
     const KOUSKY = {
         // Plave ze strany na stranu, oči slastí zavřené
         plavani: {
@@ -58,44 +62,66 @@
             oci: [[2100, 2550, 'zavrene']], castice: [[1880, 'kruhy', 0.7], [2060, 'strik', 0.3], [2260, 'kruhy', 0.7], [2720, 'strik', 0.3]], zvuky: [[1850, 'pohyb-bublinky']]
         }
     };
+    // Kousky mají časy od 1700 do 3000, v celé animaci běží od 1300 do 2500
+    const kdy = (t) => Math.round(1300 + (t - 1700) * 0.92);
+    const kousekOf = (name) => {
+        const k = KOUSKY[name] || KOUSKY.plavani;
+        return { tvor: k.tvor.map(([t, ...a]) => [kdy(t), ...a]), oci: k.oci.map(([a, b, o]) => [kdy(a), kdy(b), o]), castice: k.castice.map(([t, ...a]) => [kdy(t), ...a]), zvuky: k.zvuky.map(([t, n]) => [kdy(t), n]), pryc: k.pryc && k.pryc.map(kdy) };
+    };
+    // Mávání: v každém páru taktů jsou křídla o něco déle nahoře než u těla
+    const mavani = (od, konec, takt) => { const out = []; for (let t = od; t < konec; t += 2 * takt) out.push([t, Math.min(t + 1.25 * takt, konec)]); return out; };
+    const cestaOf = (x) => (!x.leti ? 'skluz' : x.kridla ? 'let' : 'skok');
     // Oklepání: rychlé kývání ze strany na stranu
     const oklep = (od, krok, n, r) => Array.from({ length: n }, (_, i) => [od + i * krok, { x: (i % 2 ? 0.02 : -0.02), y: -0.03, r: i % 2 ? r : -r, sx: 1.03, sy: 0.98 }, 'ease-in-out']);
     const TYPY = {
         koupel: {
             ms: 4000, kratce: 1500, voda: true,
-            // x = { kousek, peri: má peří, kridla: jsou načtená křídla }
+            // x = { kousek, peri: má peří, kridla: jsou načtená křídla, leti: takt mávání, zpet: vrací se stejnou cestou, hledi }.
+            // cesty: přesun [od, do] mezi pelíškem a vodou, voda: kdy kryje spodek těla (null = podle místa, viz vodaOf), vnitr: kdy je ve vodě
             cela: (x) => {
-                const k = KOUSKY[x.kousek] || KOUSKY.plavani;
+                const k = kousekOf(x.kousek), druh = cestaOf(x), pesky = druh === 'skluz', zpet = x.zpet !== false;
+                const T = x.leti || 0, mava = druh === 'let', brod = x.kousek === 'brod';
+                const tam = { od: 200, do: pesky ? 880 : 780, druh, takt: T, tam: true };
+                const domu = { od: pesky ? 3140 : 3300, do: 3800, druh, takt: T, tam: false };
                 return {
-                    kamera: [260, 1150], hladina: 660, pryc: k.pryc,
-                    tvor: [[0, 'doma', 'ease-in-out'], [280, 'doma', 'ease-out', { sx: 1.06, sy: 0.9 }], [660, { nad: 0.12, r: -7, sx: 0.97, sy: 1.04 }, 'ease-in'], [970, { y: 0.3, r: 4, sx: 1.05, sy: 0.95 }, 'ease-out'], [1200, { y: -0.09, r: -2 }, 'ease-in-out'], [1450, { y: 0.03 }, 'ease-in-out'], ...k.tvor,
-                        ...oklep(3040, 70, 8, x.kridla ? 3.5 : 6), [3620, { y: 0 }, 'ease-in-out'], [3800, { y: 0.025 }, 'ease-in-out'], [4000, { y: 0 }]],
-                    oci: [[1120, k.oci.length ? k.oci[0][0] : 1700, 'stastne'], ...k.oci, [k.oci.length ? k.oci[0][1] : 1700, 4000, 'stastne']],
-                    kridla: [[3040, 3180], [3250, 3390], [3460, 3600]],
-                    castice: [[880, 'strik', 1.3], [900, 'kruhy', 1.2], [1180, 'strik', 0.5], [1300, 'kruhy', 0.8], ...k.castice, [3050, 'kapky', 1], [3080, 'kruhy', 0.8], [3240, 'kapky', 1], [3430, 'kapky', 0.8], [3600, 'kruhy', 0.6]],
-                    zvuky: [[880, x.peri ? 'hnizdo-koupel' : 'pohyb-splouch'], ...k.zvuky, [3030, x.peri ? 'hnizdo-kridla' : 'pohyb-splouch']]
+                    kamera: [180, 950], navrat: zpet ? [3140, 3780] : null, cesty: zpet ? [tam, domu] : [tam],
+                    voda: pesky ? null : [780, zpet ? 3300 : 4000], vnitr: [900, zpet ? 3140 : 4000], pryc: k.pryc,
+                    tvor: [[0, 'doma', 'ease-in-out'], [100, 'doma', 'ease-in-out', { sx: 1.04, sy: 0.94 }], [200, 'doma', 'linear', { sx: 1.02, sy: 0.97 }],
+                        ...(pesky ? [[880, { y: 0.14 }, 'ease-out']] : [[780, { nad: 0.1 }, 'ease-in'], [930, { y: brod ? 0.06 : mava ? 0.2 : 0.3, sx: 1.04, sy: 0.96 }, 'ease-out']]),
+                        [1090, { y: brod ? -0.03 : -0.07 }, 'ease-in-out'], [1260, { y: 0.02 }, 'ease-in-out'], ...k.tvor, ...oklep(2550, 65, 8, x.kridla ? 3.5 : 6), [3060, { y: 0 }, 'ease-in-out'],
+                        ...(!zpet ? [[3500, { y: 0.03 }, 'ease-in-out'], [4000, { y: 0 }]] : [[3140, { y: pesky ? 0 : 0.07, sx: 1.03, sy: 0.95 }, 'ease-out'], ...(pesky ? [] : [[3300, { nad: 0.06 }, 'linear']]), [3800, 'doma', 'ease-out'], [3880, 'doma', 'ease-in-out', { sx: 1.03, sy: 0.95 }], [4000, 'doma']])],
+                    oci: [[1050, k.oci.length ? k.oci[0][0] : 1300, 'stastne'], ...k.oci, [k.oci.length ? k.oci[0][1] : 1300, 4000, 'stastne']],
+                    kridla: mava ? [...mavani(200, 780 - T / 2, T), [780, 930], [2550, 2680], [2745, 2875], [2935, 3050], ...mavani(3140, 3790, T)] : x.kridla ? [[2550, 2680], [2745, 2875], [2935, 3050]] : [],
+                    castice: [[850, 'strik', pesky ? 0.6 : brod ? 0.5 : mava ? 0.9 : 1.2], [870, 'kruhy', 1.1], [1150, 'kruhy', 0.8], ...k.castice, [2560, 'kapky', 1], [2590, 'kruhy', 0.8], [2780, 'kapky', 1], ...(zpet ? [[3200, 'kruhy', 0.8], [3210, pesky ? 'kapky' : 'strik', 0.5]] : [])],
+                    // Nahrávka křídel začíná náběhem 0,3 s a koupel má nejsilnější cákanec po 0,65 s, proto běží napřed
+                    zvuky: [...(mava && x.peri ? [[0, 'hnizdo-kridla']] : []), [860, 'pohyb-splouch'], ...(x.peri ? [[950, 'hnizdo-koupel']] : k.zvuky), ...(mava && x.peri ? [[2850, 'hnizdo-kridla']] : [[2540, 'pohyb-splouch']])]
                 };
             },
-            kratka: (x) => ({
-                kamera: null, hladina: 0,
-                tvor: [[0, { nad: 0.3, r: -5 }, 'linear'], [150, { nad: 0.32, r: -5 }, 'ease-in'], [380, { y: 0.3, r: 3, sx: 1.05, sy: 0.95 }, 'ease-out'], [580, { y: -0.08 }, 'ease-in-out'], [720, { y: 0 }, 'ease-in-out'], ...oklep(740, 65, 5, x.kridla ? 3.5 : 6), [1080, { y: 0 }, 'ease-in-out'], [1500, { y: 0.02 }]],
-                oci: [[430, 1500, 'stastne']], kridla: [[740, 860], [930, 1040]],
-                castice: [[300, 'strik', 1.2], [320, 'kruhy', 1.1], [560, 'kruhy', 0.8], [750, 'kapky', 1], [930, 'kapky', 0.8]],
-                zvuky: [[290, x.peri ? 'hnizdo-koupel' : 'pohyb-splouch']]
-            })
+            kratka: (x) => {
+                const druh = cestaOf(x), mava = druh === 'let', brod = x.kousek === 'brod', h = x.hledi || 1;
+                const start = druh === 'skluz' ? [[0, { x: -0.5 * h, y: -0.1, r: -4 * h }, 'ease-in-out'], [390, { y: 0.13 }, 'ease-out']]
+                    : [[0, { nad: 0.28, x: mava ? -0.5 * h : 0, r: 6 * h }, mava ? 'linear' : 'ease-in'], [mava ? 310 : 250, { nad: 0.05, x: mava ? -0.06 * h : 0, r: 0 }, 'ease-in'], [420, { y: brod ? 0.06 : 0.22, sx: 1.04, sy: 0.96 }, 'ease-out']];
+                return {
+                    kamera: null, voda: [0, 1500], vnitr: [360, 1500],
+                    tvor: [...start, [580, { y: brod ? -0.03 : -0.07 }, 'ease-in-out'], [700, { y: 0 }, 'ease-in-out'], ...oklep(740, 65, 5, x.kridla ? 3.5 : 6), [1080, { y: 0 }, 'ease-in-out'], [1500, { y: 0.02 }]],
+                    oci: [[450, 1500, 'stastne']], kridla: [...(mava ? [...mavani(0, 310 - x.leti / 2, x.leti), [310, 420]] : []), ...(x.kridla ? [[740, 860], [930, 1040]] : [])],
+                    castice: [[340, 'strik', druh === 'skluz' ? 0.6 : brod ? 0.5 : 0.9], [360, 'kruhy', 1.1], [600, 'kruhy', 0.8], [750, 'kapky', 1]],
+                    zvuky: [...(mava && x.peri ? [[0, 'hnizdo-kridla']] : []), [340, 'pohyb-splouch']]
+                };
+            }
         },
         // Tvor z podvodní zahrady: voda je všude, proto bez hladiny. Vyplave, zakrouží, prohrabe oblázky a vrátí se
         podvodou: {
             ms: 3700, kratce: 1500, voda: false,
             cela: () => ({
-                kamera: [200, 1000], hladina: 0,
-                tvor: [[0, 'doma', 'ease-in-out'], [260, 'doma', 'ease-in-out', { sx: 1.04, sy: 0.95 }], [850, { x: -0.22, y: -0.75, r: -16 }, 'ease-in-out'], [1350, { x: 0.24, y: -0.85, r: 5 }, 'ease-in-out'], [1750, { x: 0.12, y: -0.2, r: 34 }, 'ease-in-out'], [1900, { x: 0.15, y: -0.12, r: 40 }, 'ease-in-out'], [2050, { x: 0.12, y: -0.18, r: 32 }, 'ease-in-out'], [2200, { x: 0.15, y: -0.12, r: 40 }, 'ease-in-out'], [2350, { x: 0.12, y: -0.18, r: 32 }, 'ease-in-out'], [2850, { x: 0, y: -0.35, r: -8 }, 'ease-in-out'], [3250, { y: -0.12, r: 0 }, 'ease-in-out'], [3700, { y: -0.16 }]],
+                kamera: [200, 1000], navrat: [2700, 3380], voda: null,
+                tvor: [[0, 'doma', 'ease-in-out'], [260, 'doma', 'ease-in-out', { sx: 1.04, sy: 0.95 }], [850, { x: -0.22, y: -0.75, r: -16 }, 'ease-in-out'], [1350, { x: 0.24, y: -0.85, r: 5 }, 'ease-in-out'], [1750, { x: 0.12, y: -0.2, r: 34 }, 'ease-in-out'], [1900, { x: 0.15, y: -0.12, r: 40 }, 'ease-in-out'], [2050, { x: 0.12, y: -0.18, r: 32 }, 'ease-in-out'], [2200, { x: 0.15, y: -0.12, r: 40 }, 'ease-in-out'], [2350, { x: 0.12, y: -0.18, r: 32 }, 'ease-in-out'], [2700, { x: 0, y: -0.35, r: -8 }, 'ease-in-out'], [3400, 'doma', 'ease-in-out'], [3700, 'doma']],
                 oci: [[600, 1700, 'stastne'], [1750, 2400, 'zavrene'], [2450, 3700, 'stastne']], kridla: [],
                 castice: [[450, 'bubliny', 1], [1000, 'bubliny', 0.8], [1860, 'pisek', 1], [2160, 'pisek', 1], [2300, 'bubliny', 1], [2900, 'bubliny', 1]],
                 zvuky: [[450, 'pohyb-bublinky'], [2250, 'pohyb-bublinky']]
             }),
             kratka: () => ({
-                kamera: null, hladina: 0,
+                kamera: null, voda: null,
                 tvor: [[0, { x: -0.2, y: -0.6, r: -8 }, 'ease-in-out'], [500, { x: 0.14, y: -0.16, r: 34 }, 'ease-in-out'], [650, { x: 0.16, y: -0.1, r: 40 }, 'ease-in-out'], [800, { x: 0.12, y: -0.17, r: 32 }, 'ease-in-out'], [1200, { y: -0.2, r: -4 }, 'ease-in-out'], [1500, { y: -0.16 }]],
                 oci: [[850, 1500, 'stastne']], kridla: [], castice: [[100, 'bubliny', 0.8], [580, 'pisek', 1], [850, 'bubliny', 1]], zvuky: [[150, 'pohyb-bublinky']]
             })
@@ -103,20 +129,20 @@
     };
     // Klidná podoba (omezit pohyb): tvor sedí ve vodě a usmívá se, scéna se jen prolne
     const KLID = 1900;
-    const klid = (typ) => ({ kamera: null, hladina: 0, tvor: [[0, { y: typ.voda ? 0 : -0.16 }], [KLID, { y: typ.voda ? 0 : -0.16 }]], oci: [[0, KLID, 'stastne']], kridla: [], castice: [], zvuky: [[150, 'pohyb-splouch']] });
+    const klid = (typ) => ({ kamera: null, voda: [0, KLID], vnitr: [0, KLID], tvor: [[0, { y: typ.voda ? 0 : -0.16 }], [KLID, { y: typ.voda ? 0 : -0.16 }]], oci: [[0, KLID, 'stastne']], kridla: [], castice: [], zvuky: [[150, 'pohyb-splouch']] });
 
     // Animace zážitku tvora: { typ, misto, kousek, ponor }, nebo null
     const zazitekOf = (art, sp) => {
         const z = Object.prototype.hasOwnProperty.call(ZAZITKY, String(art)) ? ZAZITKY[art] : null;
         if (!z) return null;
         const { druhy = {}, ...zaklad } = z;
-        return { kousek: 'plavani', ponor: PONOR, ...zaklad, ...(druhy[sp] || {}) };
+        return { kousek: 'plavani', ponor: PONOR, leti: LETCI[sp] || 0, hledi: HLEDI[sp] || 0, ...zaklad, ...(druhy[sp] || {}) };
     };
-    // Celý předpis (podoba: 'cela', 'kratka', 'klid')
+    // Celý předpis (podoba: 'cela', 'kratka', 'klid'). Mládě alkouna bez křídel z moře na útes nevyskočí, to se scéna jen prolne
     const planOf = (z, podoba, x = {}) => {
         const typ = TYPY[z.typ];
         const ms = podoba === 'klid' ? KLID : podoba === 'kratka' ? typ.kratce : typ.ms;
-        return { ms, ...(podoba === 'klid' ? klid(typ) : typ[podoba === 'kratka' ? 'kratka' : 'cela']({ ...x, kousek: z.kousek })) };
+        return { ms, ...(podoba === 'klid' ? klid(typ) : typ[podoba === 'kratka' ? 'kratka' : 'cela']({ zpet: Boolean(!z.leti || x.kridla || z.misto !== 'utes'), leti: z.leti, hledi: z.hledi, ...x, kousek: z.kousek })) };
     };
 
     // ----- Rozměry (px scény). Pozadí kryje scénu stejně jako fitScene (object-cover 50 % 60 %), kamera = jeho kopie v konečném přiblížení.
@@ -156,29 +182,67 @@
         return { x, y, s, r: p.r || 0, sx: p.sx || 1, sy: p.sy || 1 };
     };
     const css = (p) => `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) rotate(${p.r.toFixed(1)}deg) scale(${(p.s * p.sx).toFixed(3)}, ${(p.s * p.sy).toFixed(3)})`;
-    // Kamera v podílu cesty f (0 = celá scéna, 1 = u vody). V čase hladiny je přesně v půlce, ať se ví, kam se vejde vrchol skoku
+    // Kamera v podílu cesty f (0 = celá scéna, 1 = u vody) a jaký podíl má v čase t
     const kameraAt = (g, f) => ({ x: g.wide.x * (1 - f), y: g.wide.y * (1 - f), s: g.wide.s + (1 - g.wide.s) * f });
-    const PUL = 0.42;
+    const hladce = (t, a, b) => { const u = mezi((t - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); };
+    const podilAt = (plan, t) => (!plan.kamera ? 1 : plan.navrat && t > plan.navrat[0] ? 1 - hladce(t, ...plan.navrat) : hladce(t, ...plan.kamera));
     const kameraFrames = (g, plan) => {
-        const at = (f) => { const k = kameraAt(g, f); return `translate(${k.x.toFixed(2)}px, ${k.y.toFixed(2)}px) scale(${k.s.toFixed(5)})`; };
-        const [a, b] = plan.kamera, mid = plan.hladina;
-        return [[0, 0], [a, 0, 'cubic-bezier(0.5, 0, 0.75, 0.6)'], ...(mid > a && mid < b ? [[mid, PUL, 'cubic-bezier(0.25, 0.4, 0.5, 1)']] : []), [b, 1], [plan.ms, 1]]
-            .map(([t, f, easing = 'linear']) => ({ offset: t / plan.ms, transform: at(f), easing }));
+        const useky = [plan.kamera, plan.navrat].filter(Boolean), times = [0];
+        for (const [a, b] of useky) for (let i = 0; i <= 12; i++) times.push(a + (b - a) * i / 12);
+        return [...times, plan.ms].map(t => { const k = kameraAt(g, podilAt(plan, t)); return { offset: t / plan.ms, transform: `translate(${k.x.toFixed(2)}px, ${k.y.toFixed(2)}px) scale(${k.s.toFixed(5)})` }; });
     };
-    // Klíčové snímky tvora. Skok z domova má vrchol v půli cesty nad hladinou i nad pelíškem, hlava ale zůstane v záběru
-    const tvorFrames = (g, plan) => plan.tvor.map(([t, pose, easing = 'linear', extra], i) => {
-        const p = poseOf(g, pose, extra);
-        const prev = plan.tvor[i - 1];
-        if (prev && prev[1] === 'doma' && pose !== 'doma') { 
-            p.x = (p.x + g.start.x) / 2; p.s = (1 + g.start.s) / 2;
-            if (plan.hladina) {
-                const k = kameraAt(g, PUL), rest = g.vy + (g.ponor - 0.5) * g.th; // rest = střed těla v klidu
-                const strop = (6 - g.top - k.y) / k.s + g.th * p.s * 0.55 - rest;
-                p.y = Math.max(strop, Math.min(g.vy - g.th * p.s * 0.55 - rest, g.start.y - g.th * 0.12));
-            }
-        }
-        return { offset: t / plan.ms, transform: css(p), easing };
-    });
+    // Kdy voda kryje spodek těla. Chodec, který bydlí nad hladinou, do ní sestupuje shora, takže voda může být vidět pořád. Kdo bydlí níž
+    // než voda (pláž), tomu se kolem těla prolne, až když do ní vejde
+    const vodaOf = (g, plan) => {
+        if (plan.voda) return { useky: [plan.voda], fade: 0 };
+        const nohy = g.ponor * g.th + g.start.y + (g.start.s - 1) * g.th / 2;
+        return nohy <= 2 ? { useky: [[0, plan.ms]], fade: 0 } : { useky: [[plan.vnitr[0] - 160, plan.vnitr[1]]], fade: 160 };
+    };
+    // Přesun mezi pelíškem a vodou, a = odkud, b = kam (px): let s náklonem a pohupováním podle máchnutí, skok obloukem, chůze s kolébáním.
+    // Tvor přitom zůstane celý v záběru kamery
+    const CESTY = {
+        let: { oblouk: 0.24, r: 10, houpe: (t, c) => 0.03 * Math.cos(Math.PI * t / c.takt) },
+        skok: { oblouk: 0.4, r: 9 },
+        skluz: { oblouk: 0, kolebe: 4, kroky: 2.5 }
+    };
+    const cestaFrames = (g, plan, c, a, b) => {
+        const jak = CESTY[c.druh], n = Math.max(6, Math.round((c.do - c.od) / 40)), smer = Math.sign(b.x - a.x);
+        return Array.from({ length: n - 1 }, (_, i) => {
+            const u = (i + 1) / n, t = c.od + (c.do - c.od) * u, e = 0.5 - Math.cos(Math.PI * u) / 2, mix = (p, q) => p + (q - p) * e;
+            const krok = jak.kroky ? Math.sin(2 * Math.PI * u * jak.kroky) : 0;
+            const s = mix(a.s, b.s), k = kameraAt(g, podilAt(plan, t));
+            let x = mix(a.x, b.x), y = mix(a.y, b.y) - g.th * s * (jak.oblouk * Math.sin(Math.PI * u) + 0.03 * Math.abs(krok) - (jak.houpe ? jak.houpe(t - c.od, c) : 0));
+            const rest = g.vy + (g.ponor - 0.5) * g.th; // střed těla v klidu
+            y = Math.max(y, (6 - g.top - k.y) / k.s + g.th * s * 0.55 - rest);
+            const kraj = g.tw * s * 0.6 + 4, od = (-g.left - k.x) / k.s + kraj - g.vx, az = (g.w - g.left - k.x) / k.s - kraj - g.vx;
+            if (od < az) x = mezi(x, od, az);
+            return [t, { x, y, s, r: mix(a.r, b.r) + (jak.r || 0) * smer * Math.sin(Math.PI * u) + (jak.kolebe || 0) * krok, sx: 1, sy: 1 }];
+        });
+    };
+    // Kam tvor kouká v čase t (1 = jako na obrázku, -1 = otočený): cestou tam i zpět po směru pohybu, doma zase jako předtím
+    const smerAt = (g, plan, hledi, t) => {
+        if (!plan.cesty || !hledi || Math.abs(g.start.x) < g.tw * 0.2) return 1;
+        const tam = -Math.sign(g.start.x) * hledi, [a, b] = plan.cesty;
+        if (t < a.od || (b && t > b.do)) return 1;
+        return b && t >= 3140 ? -tam : tam;
+    };
+    // Klíčové snímky tvora: předpis typu, mezi pelíškem a vodou doplněný o přesun
+    const tvorFrames = (g, plan, hledi = 0) => {
+        const out = [];
+        let drive = 1;
+        plan.tvor.forEach(([t, pose, easing = 'linear', extra], i) => {
+            const p = poseOf(g, pose, extra), f = smerAt(g, plan, hledi, t);
+            const push = (at, q, fl, ease) => out.push({ offset: at / plan.ms, transform: css({ ...q, sx: q.sx * fl }), easing: ease });
+            // Otočka je střih na místě: táž poloha dvakrát ve stejném čase, jen zrcadlově
+            const q = { ...p, x: pose === 'doma' ? p.x : p.x * f, r: p.r * f };
+            if (f !== drive) push(t, q, drive, 'linear');
+            drive = f;
+            push(t, q, f, easing);
+            const c = plan.cesty && plan.cesty.find(item => item.od === t);
+            if (c) { const [, pose2, , extra2] = plan.tvor[i + 1]; cestaFrames(g, plan, c, p, poseOf(g, pose2, extra2)).forEach(([at, q]) => push(at, q, f, 'linear')); }
+        });
+        return out;
+    };
     // Vrstva vidět jen v daných úsecích [od, do] (střih natvrdo, nebo krátké prolnutí fade ms)
     const spanFrames = (spans, ms, fade = 0) => {
         const list = [{ offset: 0, opacity: 0 }];
@@ -216,7 +280,7 @@
             else el.onload = () => { el.hnReady = true; };
             return el;
         };
-        const zvukyOf = (z) => [...new Set(['cela', 'kratka'].flatMap(podoba => [true, false].flatMap(peri => planOf(z, podoba, { peri }).zvuky.map(([, name]) => name))))];
+        const zvukyOf = (z) => [...new Set(['cela', 'kratka'].flatMap(podoba => [true, false].flatMap(peri => planOf(z, podoba, { peri, kridla: peri }).zvuky.map(([, name]) => name))))];
         // Obrázky a zvuky předem, jakmile je tvor s takovým zážitkem na obrazovce
         const prepare = (c) => {
             try {
@@ -249,6 +313,8 @@
             now.anims.push(anim);
             return anim;
         };
+        // Částice: po doběhnutí se odstraní
+        const castice = (el, frames, duration, delay, easing) => { const anim = animate(el, frames, duration, delay, easing); anim.onfinish = () => el.remove(); };
         const node = (cls, parent, sizes) => {
             const el = document.createElement('span');
             el.className = `${cls} pointer-events-none absolute`;
@@ -266,14 +332,14 @@
                     const d = 4 + ((i * 53) % 7) * 0.9;
                     const el = node('hn-zz-kapka', i % 3 ? layers.front : layers.back, [g.vx + a * g.tw * 0.42 - d / 2, g.vy - d / 2, d, d * 1.25]);
                     const dx = a * g.tw * 0.42 * s * k, up = -g.th * 0.42 * s * k * (1.15 - Math.abs(a) * 0.6);
-                    animate(el, [{ transform: 'translate(0, 0) scale(0.6)', opacity: 0, easing: 'cubic-bezier(0.2, 0.7, 0.5, 1)' }, { offset: 0.08, opacity: 1 }, { offset: 0.42, transform: `translate(${(dx * 0.6).toFixed(1)}px, ${up.toFixed(1)}px) scale(1)`, opacity: 1, easing: 'cubic-bezier(0.5, 0, 0.8, 0.4)' }, { offset: 0.94, opacity: 0.9 }, { offset: 1, transform: `translate(${dx.toFixed(1)}px, ${(g.th * 0.05).toFixed(1)}px) scale(0.8)`, opacity: 0 }], 460 + 160 * k, t);
+                    castice(el, [{ transform: 'translate(0, 0) scale(0.6)', opacity: 0, easing: 'cubic-bezier(0.2, 0.7, 0.5, 1)' }, { offset: 0.08, opacity: 1 }, { offset: 0.42, transform: `translate(${(dx * 0.6).toFixed(1)}px, ${up.toFixed(1)}px) scale(1)`, opacity: 1, easing: 'cubic-bezier(0.5, 0, 0.8, 0.4)' }, { offset: 0.94, opacity: 0.9 }, { offset: 1, transform: `translate(${dx.toFixed(1)}px, ${(g.th * 0.05).toFixed(1)}px) scale(0.8)`, opacity: 0 }], 460 + 160 * k, t);
                 }
                 // Pěna: měkké bílé obláčky kolem těla, které se u hladiny rozlijí do stran
                 const m = Math.round(4 + 4 * s);
                 for (let i = 0; i < m; i++) {
                     const a = (i + 0.5) / m * 2 - 1, d = g.tw * (0.2 + ((i * 13) % 5) * 0.035) * Math.min(1.15, 0.6 + s * 0.5);
                     const el = node('hn-zz-pena', layers.front, [g.vx + a * g.tw * 0.44 - d / 2, g.vy + g.tw * 0.12 * Math.sqrt(1 - a * a) - d * 0.45, d, d * 0.7]);
-                    animate(el, [{ transform: 'scale(0.4)', opacity: 0, easing: 'ease-out' }, { offset: 0.18, transform: `translateY(${(-g.th * 0.06 * s * (1 - Math.abs(a) * 0.5)).toFixed(1)}px) scale(1)`, opacity: 0.95, easing: 'ease-out' }, { offset: 1, transform: `translate(${(a * g.tw * 0.2).toFixed(1)}px, 2px) scale(1.5, 0.7)`, opacity: 0 }], 620, t + (i % 3) * 25);
+                    castice(el, [{ transform: 'scale(0.4)', opacity: 0, easing: 'ease-out' }, { offset: 0.18, transform: `translateY(${(-g.th * 0.06 * s * (1 - Math.abs(a) * 0.5)).toFixed(1)}px) scale(1)`, opacity: 0.95, easing: 'ease-out' }, { offset: 1, transform: `translate(${(a * g.tw * 0.2).toFixed(1)}px, 2px) scale(1.5, 0.7)`, opacity: 0 }], 620, t + (i % 3) * 25);
                 }
             },
             // Kruhy na hladině: zadní půlka za tělem, přední před ním
@@ -281,7 +347,7 @@
                 for (let i = 0; i < 2; i++) for (const [layer, half] of [[layers.back, 'hn-zz-kruh-zad'], [layers.front, 'hn-zz-kruh-pred']]) {
                     const w = g.tw * 1.1, h = w * 0.26;
                     const el = node(`hn-zz-kruh ${half}`, layer, [g.vx - w / 2, g.vy - h / 2, w, h]);
-                    animate(el, [{ transform: 'scale(0.75)', opacity: 0 }, { offset: 0.15, opacity: 0.9 * Math.min(1, s) }, { transform: `scale(${(1.35 + 0.55 * s).toFixed(2)})`, opacity: 0 }], 1150, t + i * 190, 'cubic-bezier(0.2, 0.6, 0.5, 1)');
+                    castice(el, [{ transform: 'scale(0.75)', opacity: 0 }, { offset: 0.15, opacity: 0.9 * Math.min(1, s) }, { transform: `scale(${(1.35 + 0.55 * s).toFixed(2)})`, opacity: 0 }], 1150, t + i * 190, 'cubic-bezier(0.2, 0.6, 0.5, 1)');
                 }
             },
             // Kapky z oklepaného těla do všech stran
@@ -294,7 +360,7 @@
                     const x = Math.cos(a), y = Math.sin(a);
                     const el = node('hn-zz-kapka', layers.front, [g.vx + x * g.tw * 0.42 - d / 2, y0 + y * g.th * 0.24 - d / 2, d, d]);
                     const dx = x * g.tw * 0.5 * k, dy = y * g.th * 0.2 * k;
-                    animate(el, [{ transform: 'translate(0, 0) scale(0.7)', opacity: 0, easing: 'cubic-bezier(0.2, 0.7, 0.5, 1)' }, { offset: 0.1, opacity: 1 }, { offset: 0.45, transform: `translate(${(dx * 0.75).toFixed(1)}px, ${dy.toFixed(1)}px) scale(1)`, opacity: 1, easing: 'cubic-bezier(0.5, 0, 0.9, 0.5)' }, { offset: 1, transform: `translate(${dx.toFixed(1)}px, ${(g.th * 0.42).toFixed(1)}px) scale(0.8)`, opacity: 0 }], 520 + 120 * k, t);
+                    castice(el, [{ transform: 'translate(0, 0) scale(0.7)', opacity: 0, easing: 'cubic-bezier(0.2, 0.7, 0.5, 1)' }, { offset: 0.1, opacity: 1 }, { offset: 0.45, transform: `translate(${(dx * 0.75).toFixed(1)}px, ${dy.toFixed(1)}px) scale(1)`, opacity: 1, easing: 'cubic-bezier(0.5, 0, 0.9, 0.5)' }, { offset: 1, transform: `translate(${dx.toFixed(1)}px, ${(g.th * 0.42).toFixed(1)}px) scale(0.8)`, opacity: 0 }], 520 + 120 * k, t);
                 }
             },
             // Bubliny: nad vodou praskají na hladině, pod vodou stoupají vzhůru
@@ -304,7 +370,7 @@
                     const d = 5 + ((i * 41) % 7) * 1.5, a = ((i * 47) % 100) / 100 - 0.5;
                     const x = g.vx + a * g.tw * (g.ponor ? 0.6 : 0.8), rise = g.ponor ? g.th * 0.1 : g.th * (1 + ((i * 17) % 10) / 12);
                     const el = node('hn-zz-bublina', layers.front, [x - d / 2, g.vy + (g.ponor ? g.th * 0.08 : -g.th * 0.45) - d / 2, d, d]);
-                    animate(el, [{ transform: 'translateY(0) scale(0.3)', opacity: 0 }, { offset: 0.25, transform: `translate(${(a * 6).toFixed(1)}px, ${(-rise * 0.25).toFixed(1)}px) scale(1)`, opacity: 0.95 }, { offset: 0.85, opacity: 0.9 }, { transform: `translate(${(a * -14).toFixed(1)}px, ${(-rise).toFixed(1)}px) scale(${g.ponor ? 1.35 : 1})`, opacity: 0 }], g.ponor ? 420 : 1150, t + i * (g.ponor ? 45 : 60), 'ease-out');
+                    castice(el, [{ transform: 'translateY(0) scale(0.3)', opacity: 0 }, { offset: 0.25, transform: `translate(${(a * 6).toFixed(1)}px, ${(-rise * 0.25).toFixed(1)}px) scale(1)`, opacity: 0.95 }, { offset: 0.85, opacity: 0.9 }, { transform: `translate(${(a * -14).toFixed(1)}px, ${(-rise).toFixed(1)}px) scale(${g.ponor ? 1.35 : 1})`, opacity: 0 }], g.ponor ? 420 : 1150, t + i * (g.ponor ? 45 : 60), 'ease-out');
                 }
             },
             // Zvířený písek u oblázků (podvodní zahrada)
@@ -313,7 +379,7 @@
                 for (let i = 0; i < n; i++) {
                     const a = (i + 0.5) / n * 2 - 1, d = g.tw * (0.14 + ((i * 23) % 5) * 0.03);
                     const el = node('hn-zz-pisek', layers.front, [g.vx + g.tw * (0.38 + a * 0.16) - d / 2, g.vy - d * 0.7, d, d * 0.7]);
-                    animate(el, [{ transform: 'scale(0.3)', opacity: 0 }, { offset: 0.25, transform: `translate(${(a * 8).toFixed(1)}px, -4px) scale(0.9)`, opacity: 0.85 }, { transform: `translate(${(a * 30).toFixed(1)}px, ${(-14 - 6 * (i % 3)).toFixed(1)}px) scale(1.7)`, opacity: 0 }], 800, t + (i % 3) * 40, 'ease-out');
+                    castice(el, [{ transform: 'scale(0.3)', opacity: 0 }, { offset: 0.25, transform: `translate(${(a * 8).toFixed(1)}px, -4px) scale(0.9)`, opacity: 0.85 }, { transform: `translate(${(a * 30).toFixed(1)}px, ${(-14 - 6 * (i % 3)).toFixed(1)}px) scale(1.7)`, opacity: 0 }], 800, t + (i % 3) * 40, 'ease-out');
                 }
             }
         };
@@ -365,7 +431,7 @@
             const plan = planOf(z, podoba, { peri: Nest.isFeathered(c.sp), kridla: wings });
             const bg = Nest.sceneArt(place, tod);
             const box = document.createElement('div');
-            box.className = 'hn-zz absolute inset-0 overflow-hidden';
+            box.className = 'hn-zaz absolute inset-0 overflow-hidden';
             box.dataset.nestZazitek = z.typ;
             box.dataset.podoba = podoba;
             box.setAttribute('aria-hidden', 'true');
@@ -403,12 +469,13 @@
             tint(box);
             now = { box, anims: [], timers: [], listeners: [], id: c, place, w: rect.width, h: rect.height, born: Date.now() };
             const ms = plan.ms;
-            const inMs = podoba === 'cela' ? 240 : podoba === 'klid' ? 420 : 170, outMs = podoba === 'klid' ? 420 : 300;
+            const inMs = podoba === 'cela' ? 200 : podoba === 'klid' ? 420 : 170, outMs = podoba === 'klid' ? 420 : plan.navrat ? 200 : 300;
             now.fade = box.animate([{ offset: 0, opacity: 0 }, { offset: inMs / ms, opacity: 1 }, { offset: 1 - outMs / ms, opacity: 1 }, { offset: 1, opacity: 0 }], { duration: ms, fill: 'both' });
             now.anims.push(now.fade);
             if (plan.kamera) animate(cam, kameraFrames(g, plan), ms);
-            animate(tvor, tvorFrames(g, plan), ms);
-            if (water && plan.hladina) animate(water, spanFrames([[plan.hladina, ms]], ms), ms);
+            animate(tvor, tvorFrames(g, plan, z.hledi), ms);
+            const kryje = water ? vodaOf(g, plan) : null;
+            if (kryje && (kryje.useky[0][0] > 0 || kryje.useky[0][1] < ms)) animate(water, spanFrames(kryje.useky, ms, kryje.fade), ms);
             for (const name of ['zavrene', 'stastne']) box.querySelectorAll(`[data-zz="${name}"]`).forEach(el => animate(el, spanFrames(plan.oci.filter(o => o[2] === name), ms, 60), ms));
             if (wings) {
                 animate(q('kridla'), spanFrames(plan.kridla, ms), ms);
@@ -416,19 +483,20 @@
             }
             if (typ.voda) {
                 // Stálá čára hladiny kolem těla a stín pod ním, od chvíle, kdy je tvor ve vodě
-                const od = podoba === 'klid' ? 0 : podoba === 'cela' ? 930 : 340;
+                const [od, az] = plan.vnitr;
                 const w = g.tw * 1.12, h = w * 0.24;
                 for (const [layer, cls] of [[layers.back, 'hn-zz-stin'], [layers.front, 'hn-zz-lem']]) {
                     const el = node(cls, layer, [g.vx - w / 2, g.vy - h / 2, w, h]);
-                    animate(el, od ? spanFrames(plan.pryc ? [[od, plan.pryc[0]], [plan.pryc[1], ms]] : [[od, ms]], ms, 160) : [{ opacity: 1 }, { opacity: 1 }], ms);
+                    animate(el, od ? spanFrames(plan.pryc ? [[od, plan.pryc[0]], [plan.pryc[1], az]] : [[od, az]], ms, 160) : [{ opacity: 1 }, { opacity: 1 }], ms);
                     if (podoba !== 'klid') animate(el, [{ transform: 'scale(0.98)' }, { transform: 'scale(1.05, 1.1)' }, { transform: 'scale(0.98)' }], ms).effect.updateTiming({ duration: 900, iterations: Math.ceil(ms / 900) });
                 }
             }
-            for (const [t, kind, sila] of plan.castice) CASTICE[kind](g, layers, t, sila);
             const hint = q('preskoc');
             if (hint) animate(hint, spanFrames([[700, ms - 500]], ms, 250), ms);
             stage.appendChild(box);
             const cur = now;
+            // Částice vzniknou až těsně před svou chvílí a po skončení zmizí, ať prohlížeč neskládá stovku vrstev po celou dobu
+            for (const [t, kind, sila] of plan.castice) cur.timers.push(setTimeout(() => { try { if (now === cur && !cur.leaving) CASTICE[kind](g, layers, t - (Number(cur.fade.currentTime) || 0), sila); } catch (error) { /* bez částic */ } }, Math.max(0, t - 60)));
             for (const [t, name] of plan.zvuky) cur.timers.push(setTimeout(() => { try { ctx.sound(name, null); } catch (error) { /* bez zvuku */ } }, t));
             cur.timers.push(setTimeout(() => { if (now === cur) drop(); }, ms + 20));
             // Klepnutí kamkoli animaci ukončí. Ve scéně jen přeskočí (tlačítka pod ní jsou schovaná), tlačítko mimo scénu udělá i svoje.
@@ -465,5 +533,5 @@
         };
         return { keep, play, prepare, running: () => Boolean(now && !now.leaving), skip, stop: drop };
     };
-    return { FAZE, KEY, KLID, KOUSKY, MISTA, PONOR, TYPY, ZAZITKY, create, kameraFrames, layout, planOf, spanFrames, tvorFrames, zazitekOf };
+    return { FAZE, KEY, KLID, KOUSKY, MISTA, PONOR, TYPY, ZAZITKY, create, kameraFrames, layout, mavani, planOf, spanFrames, tvorFrames, vodaOf, zazitekOf };
 });

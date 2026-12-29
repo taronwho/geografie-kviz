@@ -60,7 +60,7 @@ test('Předpisy: časy jdou po sobě, vejdou se do délky, celá 3 až 4 s, krá
 
 test('Zvuky animace jsou vybrané nahrávky z oddílu 96', () => {
     const file = path.join(ROOT, 'nest-hlasy.js');
-    const names = new Set(all.flatMap(([, , z]) => ['cela', 'kratka', 'klid'].flatMap(p => [true, false].flatMap(peri => Z.planOf(z, p, { peri }).zvuky.map(([, name]) => name)))));
+    const names = new Set(all.flatMap(([, , z]) => ['cela', 'kratka', 'klid'].flatMap(p => [true, false].flatMap(peri => Z.planOf(z, p, { peri, kridla: peri }).zvuky.map(([, name]) => name)))));
     assert.deepEqual([...names].sort(), ['hnizdo-koupel', 'hnizdo-kridla', 'pohyb-bublinky', 'pohyb-splouch']);
     // Seznam nahrávek přijde s větví zvuků; jakmile v aplikaci je, musí v něm všechny být
     if (fs.existsSync(file)) for (const name of names) assert.ok(require(file).FILES[name], name);
@@ -91,11 +91,50 @@ test('Rozměry: voda uprostřed záběru, pozadí kryje scénu, tvor celý v zá
     }
 });
 
-test('Voda zakryje tvora až ve skoku, když je celý nad hladinou', () => {
-    for (const [sp, , z] of all.filter(([, , x]) => Z.TYPY[x.typ].voda)) {
-        const plan = Z.planOf(z, 'cela', {});
-        const top = plan.tvor.find(([t]) => t === plan.hladina);
-        assert.ok(top && top[1].nad > 0, sp);
+test('Přesun k vodě a zpět: ptáci a vážka letí a mávají, mládě bez křídel skočí, ostatní jdou nízko při zemi', () => {
+    const body = { l: 0.12, t: 0.1, r: 0.88, b: 0.9 };
+    const LETI = ['alkoun', 'kachna', 'labut', 'plamenak', 'vazka'];
+    for (const [sp, , z] of all.filter(([, , x]) => Z.TYPY[x.typ].voda)) for (const kridla of [true, false]) {
+        const leti = LETI.includes(sp), plan = Z.planOf(z, 'cela', { peri: leti, kridla: leti && kridla }), label = `${sp} ${kridla}`;
+        assert.equal(Boolean(z.leti), leti, sp);
+        assert.equal(plan.cesty[0].druh, !leti ? 'skluz' : kridla ? 'let' : 'skok', label);
+        // Mládě alkouna z moře na útes nevyskočí, všichni ostatní se vrátí stejnou cestou
+        assert.equal(plan.cesty.length, sp === 'alkoun' && !kridla ? 1 : 2, label);
+        for (const c of plan.cesty) {
+            const times = plan.tvor.map(([t]) => t);
+            assert.equal(times.indexOf(c.do), times.indexOf(c.od) + 1, `${label}: přesun je mezi dvěma sousedními polohami`);
+            // Za letu aspoň dvakrát křídla nahoru a mezi tím dolů
+            if (c.druh === 'let') assert.ok(plan.kridla.filter(([a, b]) => a < c.do && b > c.od).length >= 2, `${label}: mává`);
+        }
+        if (!leti) assert.deepEqual(plan.kridla, [], label);
+        if (leti && kridla) assert.ok(Z.planOf(z, 'kratka', { peri: true, kridla: true }).kridla[0][0] < 100, `${label}: i krátká začíná máváním`);
+        // Voda zakryje letce až nad hladinou
+        if (leti) assert.ok(plan.tvor.find(([t]) => t === plan.voda[0])[1].nad > 0, label);
+        // Chodec nestoupá nad spojnici pelíšku a vody o víc než desetinu těla
+        const w = 366, h = 440, g = Z.layout({ w, h, misto: z.misto, ponor: z.ponor, phase: 3, body, voda: true, doma: { x: w * 0.25, y: h * 0.2, size: h * 0.4 } });
+        const ys = Z.tvorFrames(g, plan, z.hledi).filter(f => f.offset <= plan.cesty[0].do / plan.ms).map(f => Number(/translate\([^,]+, (-?[\d.]+)px/.exec(f.transform)[1]));
+        if (!leti) assert.ok(Math.min(...ys) > Math.min(ys[0], ys[ys.length - 1]) - g.th * g.start.s * 0.1, `${label}: ${ys}`);
+        // Končí přesně tam, kde začal
+        const frames = Z.tvorFrames(g, plan, z.hledi);
+        if (plan.navrat) assert.equal(frames[frames.length - 1].transform, frames[0].transform, label);
+        if (plan.navrat) assert.equal(Z.kameraFrames(g, plan).pop().transform, Z.kameraFrames(g, plan)[0].transform, label);
+        frames.forEach((f, i) => assert.ok(!i || f.offset >= frames[i - 1].offset, label));
+    }
+});
+
+test('Za letu i při chůzi zůstane tvor v záběru kamery', () => {
+    const body = { l: 0.12, t: 0.1, r: 0.88, b: 0.9 };
+    for (const [w, h] of [[336, 230], [366, 440], [600, 380]]) for (const [sp, , z] of all.filter(([, , x]) => Z.TYPY[x.typ].voda)) for (const kridla of [true, false]) {
+        const plan = Z.planOf(z, 'cela', { peri: true, kridla: Boolean(z.leti) && kridla });
+        const g = Z.layout({ w, h, misto: z.misto, ponor: z.ponor, phase: 5, body, voda: true, doma: { x: w * 0.25, y: h * 0.15, size: h * 0.55 } });
+        const cam = Z.kameraFrames(g, plan).map(f => [f.offset, ...f.transform.match(/-?[\d.]+/g).map(Number)]);
+        const at = (o) => { const i = Math.max(1, cam.findIndex(c => c[0] >= o)), [a, b] = [cam[i - 1], cam[i]], u = (o - a[0]) / (b[0] - a[0]); return a.map((v, k) => v + (b[k] - v) * u).slice(1); };
+        for (const f of Z.tvorFrames(g, plan, z.hledi).filter(q => plan.cesty.some(c => q.offset * plan.ms > c.od && q.offset * plan.ms < c.do))) {
+            const [x, y, , sx, sy] = f.transform.match(/-?[\d.]+/g).map(Number), [kx, ky, ks] = at(f.offset);
+            const cy = g.top + ky + ks * (g.vy + (g.ponor - 0.5) * g.th + y), cx = g.left + kx + ks * (g.vx + x);
+            assert.ok(cy - g.th * sy * ks * 0.5 > -3, `${sp} ${w}×${h}: hlava v záběru`);
+            assert.ok(cx - g.tw * Math.abs(sx) * ks * 0.5 > -3 && cx + g.tw * Math.abs(sx) * ks * 0.5 < w + 3, `${sp} ${w}×${h}: boky v záběru ${cx}`);
+        }
     }
 });
 
