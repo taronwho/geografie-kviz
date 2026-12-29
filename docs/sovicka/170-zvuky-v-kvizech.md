@@ -21,7 +21,7 @@ Přání uživatele 29. 12. 2026: skutečné zvuky místo tónů i mimo duel a H
 | 3 | `otazky-serie5` | pátá a každá další | ElevenLabs |
 | 4 | `vysledky-uroven` | karta oslavy Úroveň a Prestiž | ElevenLabs |
 | 5 | `vysledky-titul` | karta oslavy Nový titul, i titul za album | ElevenLabs |
-| 6 | `vysledky-odznak` | karta oslavy Nový odznak | Kenney metalLatch |
+| 6 | `vysledky-odznak` | karta oslavy Nový odznak | Kenney metalLatch a ElevenLabs |
 | 7 | `vysledky-rekord` | Bleskovka, Přežití, Půlnoční výzva, Hra na mapě | ElevenLabs |
 | 8 | `vysledky-medaile` | moje medaile dopadne v pořadí hry (jednou za den na obrazovku), 2. a 3. místo turnaje | Freesound 444798, Kenney cloth1 |
 | 9 | `vysledky-truhla` | Truhla Mudrlanta, Zlatá truhla a odměna sezóny ukážou obsah | Freesound 771164 |
@@ -30,7 +30,7 @@ Přání uživatele 29. 12. 2026: skutečné zvuky místo tónů i mimo duel a H
 | 12 | `vysledky-ochrana` | ochrana zabrala sama i po klepnutí na záchranu | ElevenLabs |
 | 13 | `retez-clanek` | po tónu správně | ElevenLabs |
 | 14 | `retez-praskne` | po tónu špatně | ElevenLabs |
-| 15 | `retez-hotovy` | místo článku po poslední správné odpovědi | Freesound 332838, Kenney metalLatch |
+| 15 | `retez-hotovy` | místo článku po poslední správné odpovědi | Freesound 332838, Kenney metalLatch a ElevenLabs |
 | 16 | `retez-zachrana` | po správné záchranné otázce | Freesound 455752, Freesound 871035 |
 | 17 | `razeni-zvedni` (2×) | začátek tažení a výběr klepnutím | Freesound 365527 a ElevenLabs |
 | 18 | `razeni-poloz` (2×) | kniha má nové místo (tažení, klepnutí, šipky) | Kenney bookPlace1 a ElevenLabs |
@@ -75,7 +75,7 @@ Přání uživatele 29. 12. 2026: skutečné zvuky místo tónů i mimo duel a H
 | 57 | `pas-stranka` (2×) | listování | Freesound 656546, Kenney bookFlip2 |
 | 58 | `pas-letadlo` (2×) | každá otázka na další stát cesty z pasu | Freesound 251971, Freesound 805168 |
 | 59 | `den-hra-hotova` | půl sekundy po dohrání hry dne | Freesound 85702 |
-| 60 | `den-vse-hotovo` | dohraná poslední hra dne | Freesound 85702 |
+| 60 | `den-vse-hotovo` | dohraná poslední hra dne | Freesound 85702 a ElevenLabs |
 | 61 | `den-oslava` (2×) | dárky začnou padat, jinak karta s odměnou | ElevenLabs |
 | 62 | `pratele-vyzva` | seznam výzev přinesl novou | ElevenLabs |
 

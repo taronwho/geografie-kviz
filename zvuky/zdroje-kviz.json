@@ -69,9 +69,9 @@
   "soubor": "vysledky-odznak.mp3",
   "jmeno": "Nový odznak",
   "druh": "složený",
-  "databaze": "vlastní (dopočítaný tón)",
+  "databaze": "ElevenLabs (vytvořený zvuk)",
   "cislo": "",
-  "licence": "vlastní",
+  "licence": "placený plán ElevenLabs",
   "zmeny": "sestřih, srovnaná hlasitost, jemný konec"
  },
  {
@@ -214,9 +214,9 @@
   "soubor": "retez-hotovy.mp3",
   "jmeno": "Hotový řetěz",
   "druh": "složený",
-  "databaze": "vlastní (dopočítaný tón)",
+  "databaze": "ElevenLabs (vytvořený zvuk)",
   "cislo": "",
-  "licence": "vlastní",
+  "licence": "placený plán ElevenLabs",
   "zmeny": "sestřih, srovnaná hlasitost, jemný konec"
  },
  {
@@ -1024,9 +1024,9 @@
   "soubor": "den-vse-hotovo.mp3",
   "jmeno": "Všechny denní hry hotové",
   "druh": "složený",
-  "databaze": "vlastní (dopočítaný tón)",
+  "databaze": "ElevenLabs (vytvořený zvuk)",
   "cislo": "",
-  "licence": "vlastní",
+  "licence": "placený plán ElevenLabs",
   "zmeny": "sestřih, srovnaná hlasitost, jemný konec"
  },
  {

@@ -20,7 +20,7 @@ test('62 vybraných zvuků, 17 z nich ve dvou podobách, a zdroj ke každému so
     const files = NAMES.flatMap(Zvuky.pathsOf).map(file => file.replace('zvuky/', '')).sort();
     assert.deepEqual([...new Set(SOURCES.map(row => row.soubor))].sort(), files);
     for (const row of SOURCES) {
-        assert.ok(['CC0 1.0', 'placený plán ElevenLabs', 'vlastní'].includes(row.licence), `${row.id}: ${row.licence}`);
+        assert.ok(['CC0 1.0', 'placený plán ElevenLabs'].includes(row.licence), `${row.id}: ${row.licence}`);
         if (row.licence === 'CC0 1.0') assert.ok(row.autor && row.nazev && /^https:\/\/(freesound|opengameart)\.org\//.test(row.stranka), row.id);
     }
     const total = files.reduce((sum, file) => sum + fs.statSync(path.join(ROOT, 'zvuky', file)).size, 0);

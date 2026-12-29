@@ -71,9 +71,9 @@
     let strike = 0;
     const clock = () => {
         const at = now();
-        if (!Sound || strike || Midnight.windowOf(at).phase !== 'open') return;
+        if (!Sound || strike || !Midnight.windowOf(at).day.endsWith('-12-31')) return;
         Sound.prepare('pulnoc');
-        if (!Midnight.windowOf(at).day.endsWith('-12-31') || !Midnight.windowOf(at + 45000).day.endsWith('-01-01')) return;
+        if (!Midnight.windowOf(at + 45000).day.endsWith('-01-01')) return;
         strike = setTimeout(() => { strike = 0; Sound.follow('pulnoc-hodiny'); }, 3600000 - at % 3600000);
     };
     setInterval(clock, 30000);
