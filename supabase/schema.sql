@@ -5731,13 +5731,24 @@ language sql stable set search_path = public as $$
     select case when g.status <> 'lobby' then coalesce(g.players_start, x.n) when x.n < 2 then g.max_players else x.n end::integer
       from (select count(*) as n from public.conquest_players c where c.game_id = g.id) x
 $$;
--- Dá hra odměnu? 'ok' = aspoň tři hráči (i boti), nebo hra ve dvou, která opravdu trvala aspoň 20 minut; 'aspon20' = hrají dva a rozhodne
--- skutečná délka; 'kratka' = hrají dva a 20 minut už to nebude (blok 109)
+-- Délka hry započítaná do odměny ve dvou (blok 129): v rychlé hře se přeskočený zbytek kola počítá, jako by se odehrál (hráči ho přeskočili tím,
+-- že dohráli), a kdo se dostal do posledního kola, má celou délku hry. Hry s koly po hodině a po dni počítají skutečný čas. until = konec, nebo teď
+create or replace function public.conquest_counted_length(g public.conquest_games, until timestamptz) returns interval
+language sql stable set search_path = public as $$
+    select case when g.started_at is null then make_interval(mins => public.conquest_minutes(g))
+        when public.conquest_period_length(g.period) > interval '10 minutes' then until - g.started_at
+        when x.counted >= x.planned - public.conquest_period_length(g.period) then x.planned
+        else x.counted end
+      from (select g.round_no * public.conquest_period_length(g.period) + (until - coalesce(g.round_at, g.started_at)) as counted,
+        make_interval(mins => public.conquest_minutes(g)) as planned) x
+$$;
+-- Dá hra odměnu? 'ok' = aspoň tři hráči (i boti), nebo hra ve dvou, která má započítaných aspoň 20 minut (conquest_counted_length); 'aspon20' =
+-- hrají dva a rozhodne skutečná délka; 'kratka' = hrají dva a 20 minut už to nebude (blok 109, přeskočené zbytky kol blok 129)
 create or replace function public.conquest_reward_rule(g public.conquest_games) returns text
 language sql stable set search_path = public as $$
     select case when public.conquest_reward_players(g) >= 3 then 'ok'
-        when public.conquest_real_length(g) < interval '20 minutes' then 'kratka'
-        when g.status = 'finished' or (g.status = 'running' and public.conquest_now() - g.started_at >= interval '20 minutes') then 'ok'
+        when public.conquest_counted_length(g, g.ends_at) < interval '20 minutes' then 'kratka'
+        when g.status = 'finished' or (g.status = 'running' and public.conquest_counted_length(g, public.conquest_now()) >= interval '20 minutes') then 'ok'
         else 'aspon20' end
 $$;
 -- Kolik odměn hráči dnes (pražský den) ještě zbývá: nejvýš tři hry denně, počítá se den, kdy hra skončila. Hra, která opravdu trvala
@@ -6298,7 +6309,7 @@ end;
 $$;
 
 -- Odměny za dohrané hry (blok 109). Rozhodnutí o odměně padne jednou (conquest_players.reward) a už se nemění: '' = odměna je, jinak proč ne:
---  'kratka' = hra ve dvou (i s botem) opravdu trvala méně než 20 minut (conquest_reward_rule),
+--  'kratka' = hra ve dvou (i s botem) má započítaných méně než 20 minut (conquest_reward_rule),
 --  'nic'    = hráč ve hře nedobyl ani jedno území,
 --  'malo'   = méně než 3 vlastní tahy, nebo na konci 0 bodů,
 --  'limit'  = čtvrtá a další hra s odměnou v tom pražském dni; počítá se den a pořadí konce hry (ne vyzvednutí) a hra, která opravdu trvala
@@ -6410,7 +6421,7 @@ revoke all on function public.conquest_now(), public.conquest_colors(), public.c
     public.conquest_housekeep(uuid), public.conquest_budget(uuid, uuid), public.conquest_invited_json(public.conquest_games, uuid), public.conquest_summary(public.conquest_games, uuid), public.conquest_ensure_lobbies(uuid),
     public.conquest_active_count(uuid), public.conquest_add_player(public.conquest_games, uuid, text, text, text, text), public.conquest_move_json(public.conquest_moves),
     public.conquest_besieged(uuid), public.conquest_attack_check(public.conquest_games, uuid, text, text), public.conquest_attack_apply(uuid, uuid, text, text, integer, boolean),
-    public.conquest_xp_share(uuid), public.conquest_lobby_admin(uuid), public.conquest_battles_won(uuid, uuid), public.conquest_real_length(public.conquest_games),
+    public.conquest_xp_share(uuid), public.conquest_lobby_admin(uuid), public.conquest_battles_won(uuid, uuid), public.conquest_real_length(public.conquest_games), public.conquest_counted_length(public.conquest_games, timestamptz),
     public.conquest_reward_players(public.conquest_games), public.conquest_reward_rule(public.conquest_games), public.conquest_reward_day(uuid, date),
     public.conquest_rewards_left(uuid), public.conquest_rewards_settle(uuid), public.conquest_reward_item(uuid, text), public.conquest_can_quit(public.conquest_games, uuid),
     public.conquest_homes(public.conquest_games, integer), public.conquest_home_sets(text, integer), public.conquest_player_lock(uuid), public.conquest_entry_block(public.conquest_games, uuid), public.conquest_lobby_fresh(public.conquest_games)
