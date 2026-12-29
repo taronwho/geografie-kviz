@@ -9249,6 +9249,42 @@ details.den-xp { display: block; margin-top: 0; }
 .dip-pruh > span { display: block; width: 0; height: 100%; border-radius: 9999px; background: #e8a91d; }
 @media (max-height: 770px) { .dip-list { min-height: 4.7rem; padding-top: 0.4rem; gap: 0.1rem; } }
 
+/* Okno Mistrovství témat (app.js openMasteryAll): téma bez hvězd je obrys, s hvězdami karta se zlatým lemem, plné mistrovství pergamen
+   s pečetí (.dip-mam jako získaný diplom). Obrázky témat jsou vždy barevné. Pruh na spodní hraně ukazuje cestu k další hvězdě */
+.mis-mrizka { column-gap: 0.5rem; row-gap: 0.5rem; }
+.mis-pruh { padding-top: 0.7rem; padding-bottom: 0.65rem; }
+.mis-tema { position: relative; display: flex; width: 100%; height: 100%; min-height: 4.75rem; flex-direction: column; align-items: center; justify-content: center; gap: 0.15rem; padding: 0.3rem 0 0.4rem; border-radius: 0.9rem; text-align: center; color: theme('colors.slate.800'); }
+.mis-tema:active { transform: scale(0.96); }
+.mis-obraz { width: 2.05rem; height: 2.05rem; }
+.mis-nic { border: 1.5px dashed theme('colors.slate.300'); color: theme('colors.slate.600'); }
+.mis-cast { background: #fff; box-shadow: inset 0 0 0 1.5px rgb(217 154 28 / 0.75), 0 1px 3px rgb(15 23 42 / 0.14); }
+.mis-plne { color: #4a2410; }
+.mis-hvezdy { display: flex; justify-content: center; }
+.mis-hvezda { width: 1.1rem; height: 1.1rem; margin: 0 -0.3px; fill: theme('colors.slate.200'); stroke: theme('colors.slate.300'); stroke-width: 1.5; }
+.mis-hvezda-ma { fill: #ffc22e; stroke: #a8650a; }
+.mis-cesta { position: absolute; bottom: -2px; left: 14%; width: 72%; height: 5px; background: theme('colors.slate.200'); box-shadow: 0 0 0 1.5px theme('colors.slate.50'); }
+@media (prefers-color-scheme: dark) {
+    .mis-tema { color: theme('colors.slate.100'); }
+    .mis-nic { border-color: theme('colors.slate.600'); color: theme('colors.slate.300'); }
+    .mis-cast { background: theme('colors.slate.800'); box-shadow: inset 0 0 0 1.5px rgb(217 154 28 / 0.65); }
+    .mis-plne { color: #4a2410; }
+    .mis-hvezda { fill: theme('colors.slate.700'); stroke: theme('colors.slate.600'); }
+    .mis-hvezda-ma { fill: #ffc22e; stroke: #8a4f0c; }
+    .mis-cesta { background: theme('colors.slate.700'); box-shadow: 0 0 0 1.5px theme('colors.slate.900'); }
+}
+/* Podrobnost tématu: větší hvězdy, chybějící jsou na sametu tmavý otisk */
+.odz-sin .mis-hvezda { width: 1.35rem; height: 1.35rem; }
+.odz-sin .mis-hvezda:not(.mis-hvezda-ma) { fill: rgb(0 0 0 / 0.35); stroke: rgb(255 226 160 / 0.5); }
+@media (max-height: 770px) {
+    .mis-pruh { padding-top: 0.45rem; padding-bottom: 0.4rem; }
+    .mis-mrizka { column-gap: 0.4rem; row-gap: 0.4rem; }
+    .mis-tema { min-height: 0; gap: 0.1rem; padding: 0.2rem 0 0.3rem; }
+    .mis-obraz { width: 1.6rem; height: 1.6rem; }
+    .mis-hvezda { width: 0.95rem; height: 0.95rem; }
+    .odz-sin .mis-hvezda { width: 1.15rem; height: 1.15rem; }
+    .mis-cesta { height: 4px; }
+}
+
 /* Zlatý medailon (gold.js medallionHtml): pět střípků jednoho obrázku, chybějící místa jsou tmavý otisk */
 .zl-medailon { position: relative; display: inline-block; aspect-ratio: 1; }
 .zl-medailon img { position: absolute; inset: 0; width: 100%; height: 100%; }

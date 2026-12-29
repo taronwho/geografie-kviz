@@ -30,3 +30,12 @@ Přání uživatele 28. 12. 2026: zlaté střípky, odznaky a vitrína mají bý
 - **Truhla Mudrlanta** (`chestHelpHtml`): velká truhla, kolik ze tří cílů týdne je splněných a co v truhle bývá.
 - **Série a ochrana série** (`freezeHelpHtml`): nahoře nejdelší série a dva štíty ochrany (kolik jich hráč má, tolik jich svítí), pod nimi, co série je, co dává a kdy ochrana pomůže. Pravidla se nezměnila.
 - Všechna okna záložky mají nahoře stejný sametový pruh (`.odz-sin`).
+
+### 161.6 Okno Mistrovství témat (`openMasteryAll` v `app.js`)
+- Nahoře součet hvězd ze všech témat a věta, za co hvězdy jsou, pod ní mřížka 16 témat a dlaždice Statistiky.
+- Téma má tři podoby: bez hvězd obrys (`.mis-nic`), s hvězdami karta se zlatým lemem (`.mis-cast`), plné mistrovství pergamen s pečetí jako získaný diplom (`.mis-plne`). Obrázky témat jsou vždy barevné.
+- Pruh na spodní hraně karty je cesta od poslední hvězdy k další. Plné mistrovství ho nemá.
+- Podrobnost tématu (`openMastery`) má stejný sametový pruh s hvězdami, počtem poznaných položek a cestou k další hvězdě. U pěti hvězdiček uvádí i diplom.
+
+### 161.7 Album: počet odznaků
+- Oddíl Odznaky v Albu sbírky má schválně menší celek než dlaždice Odznaky na záložce Postup, protože odznaky za samotné album se do alba nepočítají. Pod nadpisem oddílu to říká poznámka.
