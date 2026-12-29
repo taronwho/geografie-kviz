@@ -273,8 +273,8 @@ test('napojení: modul, service worker, nasazení, Tailwind, odznaky Zlatokop (a
     const Sound = require('../sound.js');
     for (const name of ['gold', 'shard']) assert.ok(Sound.SOUNDS[name] && Sound.lengthOf(name) <= 1.2, name);
     const app = readSource('app.js');
-    assert.match(app, /Sound\.play\('gold'\)/);
-    assert.match(app, /Sound\.play\('shard'\)/);
+    assert.match(app, /Sound\.play\('sazky-zlata-otazka'\)/);
+    assert.match(app, /Sound\.play\('vysledky-strepek'\)/);
     // Tip: obrázek stejný jako v okně, akce otevře okno Zlatá otázka
     const Tips = require('../tips.js');
     const tip = Tips.BY_ID.get('zlata');
