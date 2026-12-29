@@ -115,7 +115,7 @@ test('Hnízdo: animace zážitku u vody', { skip: !chromium && 'Playwright není
             await tab.waitForSelector(`${card}[data-ready="0"]`);
             await tab.click(card);
             await tab.waitForTimeout(250);
-            assert.equal(await tab.$(ZZ), null);
+            assert.equal(await tab.locator(ZZ).count(), 0);
             // Druhý tvor týž den: krátká
             await goHome(tab, 'potok');
             await tab.click('[data-nest-screen="potok"] [data-need="domov"]');
@@ -164,10 +164,10 @@ test('Hnízdo: animace zážitku u vody', { skip: !chromium && 'Playwright není
         const { context, tab, problems, card } = await open();
         await tab.click(card);
         await tab.waitForSelector(ZZ);
-        await tab.goBack();
-        await tab.waitForTimeout(400);
-        assert.equal(await tab.$(ZZ), null);
-        assert.equal(await tab.$('[data-nest-screen="jezirko"]'), null, 'zpět funguje hned');
+        await tab.evaluate(() => { history.back(); });
+        // Zpět přepíná obrazovku stejně rychle s animací i bez ní, animace zmizí zároveň s obrazovkou (dřív, než by sama doběhla)
+        await tab.waitForSelector('[data-nest-screen="jezirko"]', { state: 'detached', timeout: 3000 });
+        assert.equal(await tab.locator(ZZ).count(), 0);
         assert.deepEqual((await saved(tab)).done, ['jezirko']);
         await context.close();
         const other = await open();
@@ -176,7 +176,7 @@ test('Hnízdo: animace zážitku u vody', { skip: !chromium && 'Playwright není
         await other.tab.reload();
         await nav.waitForHome(other.tab);
         assert.deepEqual((await saved(other.tab)).done, ['jezirko']);
-        assert.equal(await other.tab.$(ZZ), null);
+        assert.equal(await other.tab.locator(ZZ).count(), 0);
         assert.deepEqual([...problems, ...other.problems], []);
         await other.context.close();
     });
@@ -199,7 +199,7 @@ test('Hnízdo: animace zážitku u vody', { skip: !chromium && 'Playwright není
         const moves = await tab.evaluate(() => document.querySelector('[data-nest-zazitek]').getAnimations({ subtree: true }).filter(a => a.effect.getKeyframes && !(a instanceof CSSAnimation)
             && new Set(a.effect.getKeyframes().map(k => k.transform).filter(Boolean)).size > 1).length);
         assert.equal(moves, 0);
-        assert.equal(await tab.$(`${ZZ} .hn-zz-kapka`), null);
+        assert.equal(await tab.locator(`${ZZ} .hn-zz-kapka`).count(), 0);
         if (SHOTS) { await tab.waitForTimeout(700); await tab.screenshot({ path: path.join(SHOTS, 'zazitek-klid.png') }); }
         await gone(tab, 4000);
         assert.deepEqual(problems, []);
