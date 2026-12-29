@@ -113,6 +113,7 @@ Hlavní obrazovky jsou záložky spodní lišty. Žádná se neposouvá, podrobn
 ## 4. Co je hotové
 
 Všechno popsané v oddílu 1 je nasazené a otestované. Poslední týden přibylo:
+- **Nový vzhled záložky Postup** (`docs/sovicka/161-postup-novy-vzhled.md`, obrázky `docs/obrazky/128-postup.md`): Odznaky po šesti skupinách s medailemi a cíli na dosah (`odznaky-ui.js`), Vitrína jako skříň, do které se trofej postaví klepnutím (`vitrina-ui.js`), zlatý medailon ze střípků (`gold-ui.js`). Cestovní pas vypadá jako pas a tlačítko Vyrazit na cestu se ptá jen na chybějící státy (`passport-*.js`, `docs/sovicka/163-cestovni-pas.md`). Bez změny schématu.
 - **Pohádky před spaním jen skutečné a podle autorů** (28. a 29. 12. 2026, `docs/sovicka/162-autori-pohadek.md`, pravidla v `137`): přes 750 starých příběhů od asi 360 autorů a sbírek v dílech `nest-pohadky*.js`. Hráč si vždycky vybere autora z dnešní šestice nebo z okna Všichni autoři po oblastech a nic se neopakuje, dokud je co nečteného. Pohádky se nikdy nevymýšlejí.
 - **Pauza v duelu proti člověku** (28. 12. 2026, `duel-pauza-ui.js`, oddíl 98.32): návrh pauzy na 5 minut, který musí soupeř potvrdit. Bez změny schématu.
 - **Převod dat z telefonu na mudrlant.eu** (schéma 125, 28. 12. 2026, `docs/sovicka/158-prevod-na-novou-adresu.md`): nasazené, ale vypnuté (`config.js` `prenos.stupen`), čeká na novou adresu.

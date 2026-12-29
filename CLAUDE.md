@@ -153,6 +153,7 @@ Body obnovy:
 - `af83fc43` (28. 12. 2026): nasazená příprava druhé adresy hry na Cloudflare, stav před výměnou rizikových obrázků (oddíl 155) a před vlastní mapou ve výsledku místo dlaždic OpenStreetMap (oddíl 154; schéma 122, PR #551, živě `mudrlant-8617de6`).
 - `5c0fe6f8` (28. 12. 2026): nasazené ověřené zajímavosti, vlastní mapa ve výsledku a nahrazené rizikové obrázky, stav před schématem 123 (nové předměty, Přání dne, Ochrana a Léčení; schéma 122, PR #554, živě `mudrlant-8386452`).
 - `5019dc5f` (28. 12. 2026): nasazené nové předměty, Přání dne, Ochrana a Léčení, stav před schématem 124 (kapr koi, krevetka, čtyři dinosauři a Podvodní zahrada; schéma 123, PR #555, živě `mudrlant-b0d530d`).
+- `5b5f7952` (29. 12. 2026): nasazené pohádky od 358 autorů a pauza v duelu, stav před novým vzhledem záložky Postup (schéma 125, PR #562, živě `mudrlant-41d0396`).
 
 ## Testy
 - **Rychlá sada před nasazením** (přání uživatele 20. 12. 2026, platí pro každou změnu): logické testy oblasti, které se změna týká (`node --test tests/<oblast>*.test.js`), testy celku `tests/source-parts.test.js`, `tests/no-ellipsis.test.js` a `tests/docs.test.js`, prohlížečový test obrazovky, na které se pracovalo, a `tests/e2e-ui-audit.test.js` (vzhled, texty, lámání). Při změně okna i `tests/e2e-dialogs-fit.test.js`. Nejvýš dva prohlížečové soubory souběžně, velký `tests/e2e-nest.test.js` samostatně.

@@ -134,3 +134,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [125. Hnízdo – mořský koník, mlok skvrnitý, pět žab a legendární Yatagarasu + Sluneční svatyně přes Gemini (č. 4999–5100)](obrazky/125-konik-mlok-yatagarasu-zaby.md)
 - [126. Hnízdo – kapr koi, krevetka a čtyři dinosauři, šest vajec, Podvodní zahrada a káď do Sovího lesa: Muse Image 2 v ElevenLabs, 51 obrázků, prompty, cena jednoho tvora a poučení](obrazky/126-ryba-kreveta-dinosauri.md)
 - [127. Hnízdo – nové předměty, nálezy do vitríny a výzdoba: 52 ikon ze sedmi archů (28. 12. 2026)](obrazky/127-nove-predmety.md)
+- [128. Okna záložky Postup: pět prázdných medailí, zlatý medailon, vitrína a stránka pasu, Muse Image 2 (č. 5101–5104)](obrazky/128-postup.md)

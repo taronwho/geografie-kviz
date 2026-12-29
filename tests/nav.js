@@ -124,4 +124,16 @@ const marketItem = async (tab, cat, id) => {
     return sel;
 };
 
-module.exports = { waitForHome, currentTab, go, challenges, tournaments, action, settings, settingsFromJa, dnesGame, dnesSheetTile, daily, dailySheet, topic, mix, learn, marketItem };
+// Okno Odznaky (odznaky-ui.js) je otevřené: přejde na řadu, do které odznak patří, a vybere jeho stupeň
+const openBadge = async (tab, id) => {
+    const { sectionOf } = require('../odznaky-ui.js');
+    const group = require('../quiz-core.js').BADGE_BY_ID[id].group;
+    await tab.waitForSelector('#dialog-overlay [data-badges-view]');
+    while (await tab.$('#dialog-overlay [data-badge-back]')) await tab.click('#dialog-overlay [data-badge-back]');
+    await tab.click(`#dialog-overlay [data-badge-section="${sectionOf(group).id}"]`);
+    await tab.click(`#dialog-overlay [data-badge-section-list] [data-badge-group="${group}"]`);
+    if (await tab.$(`#dialog-overlay button[data-badge="${id}"]`)) await tab.click(`#dialog-overlay button[data-badge="${id}"]`);
+    await tab.waitForSelector(`#dialog-overlay [data-badge-detail="${id}"]`);
+};
+
+module.exports = { openBadge, waitForHome, currentTab, go, challenges, tournaments, action, settings, settingsFromJa, dnesGame, dnesSheetTile, daily, dailySheet, topic, mix, learn, marketItem };

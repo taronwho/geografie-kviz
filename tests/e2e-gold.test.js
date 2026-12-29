@@ -329,7 +329,7 @@ test('Zlatá otázka', { skip: !chromium && 'Playwright není nainstalovaný' },
             assert.equal(await tab.evaluate(() => { const content = document.getElementById('app-content'); return content.firstElementChild.scrollHeight - content.clientHeight; }), 0, 'záložka Postup s dlaždicí se vejde');
             await tab.click('[data-rewards-info="gold"]');
             await tab.waitForSelector('[data-gold-info]');
-            assert.equal(await tab.getAttribute('#dialog-overlay', 'data-title'), 'Zlatá otázka');
+            assert.equal(await tab.getAttribute('#dialog-overlay', 'data-title'), 'Zlaté střípky');
             const info = (await tab.textContent('[data-gold-info]')).replace(/\s+/g, ' ');
             assert.match(info, /Zhruba jednou za 50 otázek přijde Zlatá otázka/);
             assert.match(info, /14\s*Zlaté otázky\s*11\s*Správné odpovědi\s*1\s*Otevřené truhly/);

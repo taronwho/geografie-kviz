@@ -41,7 +41,7 @@ const SCHEME = process.env.FIT_SCHEME === 'dark' ? 'dark' : 'light';
 // zůstane vidět (lepkavě). Lepkavý nadpis okna se zavíráním (data-dialog-head) se hlídá u všech výjimek v #dialog-overlay.
 const EXEMPT = {
     // Ze záložky Postup se otevírají bez rodičovského okna: zavírá je lepkavý nadpis s křížkem (hlídá se u všech výjimek)
-    'Všechny odznaky': { reason: 'seznam všech odznaků (stovky medailí po skupinách)' },
+    'Odznaky – skupina': { reason: 'řady odznaků jedné skupiny (v Tématech 35 karet)' },
     'Úrovně a tituly': { reason: 'seznam všech úrovní s tituly' },
     'Rozpis otázek výzvy': { reason: 'seznam všech otázek s odpověďmi obou hráčů (záhlaví sloupců lepkavě)' },
     'Moje odpovědi (Boss týdne)': { reason: 'všech deset otázek souboje s mou a správnou odpovědí (shrnutí pokusu lepkavě)' },
@@ -653,7 +653,9 @@ test('okna se vejdou bez posouvání', { skip: !chromium && 'Playwright není na
             await scene(tab, 'Záložka Postup', size, progress, { screen: true });
             await scene(tab, 'Mistrovství témat', size, async () => { await progress(); await tab.click('[data-open-mastery-all]'); await tab.waitForSelector('[data-mastery-dialog]'); });
             await scene(tab, 'Úrovně a tituly', size, async () => { await progress(); await tab.click('[data-open-levels]'); await waitTitle(tab, 'Úrovně a tituly'); });
-            await scene(tab, 'Všechny odznaky', size, async () => { await progress(); await tab.click('[data-open-badges]'); await waitTitle(tab, 'Odznaky'); });
+            await scene(tab, 'Odznaky', size, async () => { await progress(); await tab.click('[data-open-badges]'); await waitTitle(tab, 'Odznaky'); });
+            await scene(tab, 'Odznaky – skupina', size, async () => { await progress(); await tab.click('[data-open-badges]'); await tab.click('[data-badge-section="temata"]'); await waitTitle(tab, 'Témata'); });
+            await scene(tab, 'Odznaky – řada', size, async () => { await progress(); await tab.click('[data-open-badges]'); await nav.openBadge(tab, 'sberatel-50'); });
             // Mistrovství Zeměpisu: celá sada doplňků s tlačítkem Obléknout celou sadu (nejvyšší podoba okna)
             await scene(tab, 'Mistrovství tématu', size, async () => { await progress(); await tab.click('[data-open-mastery-all]'); await tab.click('[data-mastery="zemepis"]'); await tab.waitForFunction(() => /^Mistrovství/.test(document.getElementById('dialog-overlay').dataset.title)); await tab.waitForSelector('[data-mastery-look] [data-wear-set="zemepis"]'); });
             await scene(tab, 'Diplomy', size, async () => { await progress(); await tab.click('[data-rewards-info="diplomas"]'); await tab.waitForSelector('[data-diplomas]'); });
@@ -780,6 +782,8 @@ test('okna se vejdou bez posouvání', { skip: !chromium && 'Playwright není na
                 await tab.click('[data-me-tab="profile"]');
                 await tab.click('#settings-overlay [data-open-showcase]');
                 await tab.waitForSelector('[data-showcase-dialog] [data-showcase-item]');
+                await tab.click('[data-showcase-slot="0"]');
+                await tab.waitForSelector('[data-showcase-remove]');
             });
             // Skupiny
             await scene(tab, 'Skupiny – seznam', size, async () => { await action(tab, 'groups-open'); await waitTitle(tab, 'Skupiny'); await tab.waitForSelector('[data-group-open]'); });
