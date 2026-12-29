@@ -595,12 +595,12 @@
         // Sluneční vejce (legendární Yatagarasu, 27. 12. 2026): tmavý obsidián se zlatým slunečním znamením
         slunecni: { sp: 'yatagarasu', tone: 'zlata', name: 'Sluneční vejce', hint: 'Tmavý obsidián se zlatými švy a zářícím slunečním znakem.', fx: '#e6b234', legend: true },
         // Hydra a bazilišek (29. 12. 2026, oddíl 177): vejce nic neprozradí, ani hlavy, ani korunu
-        bismutove: { sp: 'hydra', tone: 'fialova', name: 'Bismutové vejce', hint: 'Duhově lesklé schůdky bismutu stočené do čtverců.', fx: '#7a4fd0', legend: true },
-        rozetove: { sp: 'bazilisek', tone: 'modra', name: 'Rozetové vejce', hint: 'Barevná skla složená do rozety z okna katedrály.', fx: '#e0a83a', legend: true },
+        bismutove: { sp: 'hydra', tone: 'fialova', name: 'Bismutové vejce', hint: 'Duhově lesklé schůdky bismutu.', fx: '#7a4fd0', legend: true },
+        rozetove: { sp: 'bazilisek', tone: 'modra', name: 'Rozetové vejce', hint: 'Barevná rozeta z okna katedrály.', fx: '#e0a83a', legend: true },
         // Pětice (29. 12. 2026, oddíl 178): vejce ukazuje jen materiál a řemeslo, ne tvora
-        filigranove: { sp: 'ohnivak', tone: 'fialova', name: 'Filigránové vejce', hint: 'Krajka ze stříbrných drátků na malinovém smaltu.', fx: '#b0406f', legend: true },
-        celadonove: { sp: 'cinskydrak', tone: 'zelena', name: 'Seladonové vejce', hint: 'Světle zelený porcelán s vyřezanou pivoňkou.', fx: '#8fc0a4', legend: true },
-        fajansove: { sp: 'bennu', tone: 'modra', name: 'Fajánsové vejce', hint: 'Tyrkysová fajáns s lekníny a pásem barevných korálků.', fx: '#2fb5ad', legend: true },
+        filigranove: { sp: 'ohnivak', tone: 'fialova', name: 'Filigránové vejce', hint: 'Stříbrná krajka na malinovém smaltu.', fx: '#b0406f', legend: true },
+        celadonove: { sp: 'cinskydrak', tone: 'zelena', name: 'Seladonové vejce', hint: 'Zelený porcelán s vyřezanou pivoňkou.', fx: '#8fc0a4', legend: true },
+        fajansove: { sp: 'bennu', tone: 'modra', name: 'Fajánsové vejce', hint: 'Tyrkysová fajáns s lekníny a korálky.', fx: '#2fb5ad', legend: true },
         ebenove: { sp: 'dodo', tone: 'seda', name: 'Ebenové vejce', hint: 'Černé ebenové dřevo vykládané perletí.', fx: '#d9cfe0', legend: true },
         lakove: { sp: 'origami', tone: 'zlata', name: 'Lakové vejce', hint: 'Rumělkový lak s krajinou malovanou zlatem.', fx: '#d0432a', legend: true },
         // Pět vajec z leštěných kamenů (28. 12. 2026, oddíl 150): hladký ovál, zlatá výzdoba uvnitř obrysu, nic nenapoví pravěk ani vodu
