@@ -170,6 +170,8 @@
                 return true;
             } catch (error) { return false; }
         };
+        // Ztlumí zvuk ze souboru, který ještě hraje
+        const hush = (name, fade) => { try { if (ctx && files && files.stop) files.stop(name, ctx, fade); } catch (error) { /* dozní sám */ } };
         // Zahraje, až dozní tón odpovědi a zvuky, které teď hrají (série, článek řetězu, oslava), ať nezní přes sebe. Hra na nic nečeká.
         // Co by přišlo pozdě, se vynechá. Tóny správně a špatně řada nikdy nezdrží
         const FOLLOW_MAX = 2;
@@ -213,7 +215,7 @@
         if (doc && doc.addEventListener) {
             for (const type of ['pointerdown', 'touchend', 'keydown', 'click']) doc.addEventListener(type, unlock, { capture: true, passive: true });
         }
-        return { prefs: getPrefs, set, unlock, prepare, play, follow, vibrate, answer, canVibrate, mute: (fn) => { muted = fn; }, listen: (fn) => { heard = fn; }, audio: () => (prefs.sound ? ctx : null), hasAudio: () => Boolean(AudioContextClass) };
+        return { prefs: getPrefs, set, unlock, prepare, play, hush, follow, vibrate, answer, canVibrate, mute: (fn) => { muted = fn; }, listen: (fn) => { heard = fn; }, audio: () => (prefs.sound ? ctx : null), hasAudio: () => Boolean(AudioContextClass) };
     };
 
     return { KEY, DEFAULTS, SOUNDS, QUIZ, VIBRATIONS, MASTER, lengthOf, readPrefs, create };

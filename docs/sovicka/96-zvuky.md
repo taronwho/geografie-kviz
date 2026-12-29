@@ -356,3 +356,4 @@ patří na konec promptu „, close-mic“.
 - **Vejce neprozradí tvora:** hlas ani jeho stažení se u nevylíhlého vejce nespustí, hlas mláděte se stáhne až při líhnutí.
 - **Autoři a licence** jsou na stránce Zdroje a licence (`licence.html#zvuky`) ze `zvuky/zdroje.json`: hlasy zvířat, ostatní nahrávky a zvlášť
   zvuky vytvořené umělou inteligencí. U CC BY-SA je uvedeno, že upravený zvuk má stejnou licenci.
+- **Prostředí zážitku** (vítr, déšť, louka, cvrčci, `zazitek-*`): čtyři zvuky z 29. 12. 2026 za 33 kreditů, prompty jsou v oddílu 172.
