@@ -1061,9 +1061,9 @@ test('kolo hry v kartuši: „kolo 3 z 8“, kolo začaté dřív, poslední kol
     assert.match(html, /data-cq-rounds class="cq-rounds cq-rounds-last max-w-full wrap-anywhere">poslední kolo</);
     assert.match(C.roundsHtml(state(2)), /class="cq-rounds max-w-full wrap-anywhere">kolo 3 z 8</);
     assert.match(C.roundsHtml({ ...state(2), status: 'finished' }), /class="cq-rounds hidden/);
-    // V kartuši obrazovky hry pod časem
+    // V kartuši obrazovky hry pod názvem mapy; kolik zbývá do konce hry, je v záhlaví pořadí
     const game = { ...sampleState(), started_at: '2026-11-12T08:00:00Z', ends_at: '2026-11-15T08:00:00Z', budget: { ...sampleState().budget, period: 0 } };
-    assert.match(C.gameScreenHtml(C.viewOf(game, maps.evropa, 'A'), { now: Date.parse('2026-11-12T10:00:00Z') }), /data-cq-clock>zbývá [^<]+<\/span>\s*<span data-cq-rounds class="cq-rounds max-w-full wrap-anywhere">kolo 1 z 3</);
+    assert.match(C.gameScreenHtml(C.viewOf(game, maps.evropa, 'A'), { now: Date.parse('2026-11-12T10:00:00Z') }), /Evropa<\/h1>\s*<span data-cq-rounds class="cq-rounds max-w-full wrap-anywhere">kolo 1 z 3<[\s\S]*Pořadí a body[\s\S]*data-cq-clock[^>]*>zbývá [^<]+</);
 });
 
 test('ztracený hrad: nápověda (záložka Stavby) říká, že kdo přijde o domovský hrad, má v příštím kole o tah méně; počítadlo tahů a toast', () => {
@@ -1188,7 +1188,7 @@ test('Založit hru: tempo (Blesk, Rychlovka, Odpoledne, Tažení, Vlastní), shr
     assert.equal(C.minutesLabel(90), '1 h 30 min');
     assert.equal(C.gameMinutes({ hours: 12 }), 720);
     assert.equal(C.gameMinutes({ minutes: 20, hours: 0 }), 20);
-    assert.match(C.paramChips({ map: 'evropa', minutes: 20, max_players: 4, players: [], actions: 5, period: 'min5', visibility: 'public' }), /20 min[^]*5 tahů za 5 min/);
+    assert.match(C.lobbyDetailHtml({ game: { id: 'g', map: 'evropa', minutes: 20, max_players: 4, players: [], actions: 5, period: 'min5', visibility: 'public' }, maps }), /20 min · 5 tahů za 5 min</);
     for (const html of [blesk, custom]) { assert.doesNotMatch(html, /\sstyle=|NaN|undefined/); }
 });
 
@@ -1838,16 +1838,27 @@ test('stavby s barvou majitele: jakmile aplikace předbarví obrázek (tiles), m
     assert.ok(r > 0 && g > r && b > 0 && g <= 1.28);
 });
 
-test('Moje hry: dohrané hry od nejnovější, ukáže se prvních pět a další až po doscrollování', () => {
+test('Moje hry: běžící nahoře, dohrané od nejnovější; seznam po stránkách, které se vejdou bez posouvání', () => {
     const game = (id, status, end) => ({ id, status, map: 'cesko', ends_at: end, period: 'day', actions: 5, players: [], owners: {}, budget: { left: 0, total: 5 } });
     const finished = Array.from({ length: 8 }, (_, i) => game(`f${i}`, 'finished', `2026-11-0${i + 1}T10:00:00Z`));
     const html = C.mineHtml({ games: [game('r1', 'running', '2026-12-01T10:00:00Z'), ...finished], maps: {}, now: Date.parse('2026-11-20T10:00:00Z') });
     const ids = [...html.matchAll(/data-cq-game="([^"]+)"/g)].map(match => match[1]);
-    assert.deepEqual(ids, ['r1', 'f7', 'f6', 'f5', 'f4', 'f3'], 'běžící nahoře, pak pět nejnovějších dohraných');
-    assert.match(html, /data-cq-more[^>]*>[^]*\(3\)/, 'zbývají tři');
-    const all = C.mineHtml({ games: finished, maps: {}, finishedLimit: 10 });
-    assert.equal([...all.matchAll(/data-cq-game=/g)].length, 8);
-    assert.doesNotMatch(all, /data-cq-more/);
+    assert.deepEqual(ids, ['r1', 'f7', 'f6', 'f5', 'f4', 'f3', 'f2', 'f1', 'f0'], 'bez stránek všechno, běžící nahoře');
+    assert.doesNotMatch(html, /data-cq-pager/);
+    // Na stránku se vejdou čtyři díly: 9 her = 3 stránky, číslo stránky mimo rozsah se srovná
+    const page = (number, extra = {}) => {
+        const part = C.mineHtml({ games: [game('r1', 'running', '2026-12-01T10:00:00Z'), ...finished], maps: {}, now: Date.parse('2026-11-20T10:00:00Z'), per: 4, page: number, ...extra });
+        return { html: part, ids: [...part.matchAll(/data-cq-game="([^"]+)"/g)].map(match => match[1]) };
+    };
+    assert.deepEqual([page(0).ids, page(1).ids, page(2).ids, page(9).ids], [['r1', 'f7', 'f6', 'f5'], ['f4', 'f3', 'f2', 'f1'], ['f0'], ['f0']]);
+    assert.match(page(0).html, /data-cq-page="-1" disabled[\s\S]*1 z 3[\s\S]*data-cq-page="1"  class/);
+    assert.match(page(2).html, /data-cq-page="1"  class[\s\S]*3 z 3[\s\S]*data-cq-page="3" disabled/);
+    // Hra s tlačítkem Opustit hru má dva díly, na stránku se s ní vejde o jednu hru míň
+    const out = page(0, { games: [{ ...game('r1', 'running', '2026-12-01T10:00:00Z'), can_quit: true }, ...finished] });
+    assert.deepEqual(out.ids, ['r1', 'f7', 'f6']);
+    assert.deepEqual(C.pagesOf([2, 1, 1, 2, 1], 3), [[0, 2], [2, 4], [4, 5]]);
+    assert.deepEqual(C.pagesOf([], 3), []);
+    assert.deepEqual([C.unitsFor(274), C.unitsFor(273), C.unitsFor(0)], [4, 3, 2]);
 });
 
 test('boti mají robotí postavičku: Mudrlátko a Super Mudrlant svou, ostatní robota podle id, barva podle vlajky; člověk nic', () => {

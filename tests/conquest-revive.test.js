@@ -152,7 +152,7 @@ test('zisk, pečeť a okno Pomůcky: Ankh vzkříšení bez značky, nejvýš 3;
     assert.match(strip, /aria-label="Pomůcky: Tah navíc 1 z 1, 50\/50 0 ze 2, Ankh vzkříšení 2 ze 3\. Co dělají a jak je získat"/);
     assert.doesNotMatch(C.itemsStripHtml({ extra_move: 1, fifty: 0 }), /Ankh vzkříšení/, 'databáze bez bloku 39');
     const hub = C.itemsDialogHtml({ extra_move: 0, fifty: 0, revive: 1 });
-    assert.match(hub, /Ankh vzkříšení[\s\S]*1\/3[\s\S]*Když ti nezbude žádné území, vrátí tě do hry[\s\S]*nejvýš 1× Tah navíc, 2× 50\/50 a 3× Ankh vzkříšení\./);
+    assert.match(hub, /Ankh vzkříšení[\s\S]*1\/3[\s\S]*Když ti nezbude žádné území, vrátí tě do hry[\s\S]*Najednou můžeš mít nejvýš 3\./);
     assert.match(C.itemsDialogHtml(ITEMS, { game: true }), /data-cq="revive-use"[^>]*>[\s\S]*Použít Ankh vzkříšení/);
     const owner = C.itemsDialogHtml({ ...ITEMS, can_revive: false, revive_block: 'Ankh vzkříšení jde použít, jen když ti nezbylo žádné území.' }, { game: true });
     assert.match(owner, /Nabídne se sám, když přijdeš o všechna území\./);
@@ -172,7 +172,7 @@ test('pořadí: hráči bez bodů podle toho, kdo vydržel déle; rozcestník: h
         players: [{ id: 'A', seat: 0, me: true, flag_color: 'cervena', emblem: 'lev' }, { id: 'B', seat: 1, flag_color: 'modra', emblem: 'orel' }], owners: { Q183: 1 } };
     assert.deepEqual([C.gameOut(game), C.movesLeft(game)], [true, 0]);
     assert.deepEqual([C.gameOut({ ...game, owners: { Q183: 1, Q213: 0 } }), C.movesLeft({ ...game, owners: { Q183: 1, Q213: 0 } })], [false, 3]);
-    assert.match(C.mineHtml({ games: [game], items: null }), /všechna tvá území padla[\s\S]*Mapa/);
+    assert.match(C.mineHtml({ games: [game], items: null }), /nemáš žádné území[\s\S]*Mapa/);
     assert.equal(C.homeTile({ games: [game] }).waits || 0, 0, 'nečeká na tah');
 });
 

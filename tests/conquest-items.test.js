@@ -80,9 +80,14 @@ test('rozcestník a okno Pomůcky: zásoba, co dělají, jak je získat; ve hře
     const empty = C.mineHtml({ games: [], items: { extra_move: 1, fifty: 0 } });
     assert.match(empty, /data-cq-items[\s\S]*Zatím nehraješ žádnou hru/);
     const hub = C.itemsDialogHtml({ extra_move: 1, fifty: 0 });
-    assert.match(hub, /Tah navíc[\s\S]*1\/1[\s\S]*Jak získat:<\/b> Poražený Boss týdne \(první výhra v týdnu\) a 15\. stupeň Sezóny Mudrlanta\./);
+    assert.match(hub, /data-cq-item-card="extra_move"[\s\S]*Tah navíc[\s\S]*1\/1[\s\S]*Jak získat<\/b>[\s\S]*Poražený Boss týdne \(první výhra v týdnu\) a 15\. stupeň Sezóny Mudrlanta\./);
     assert.match(hub, /50\/50[\s\S]*0\/2[\s\S]*Kvíz dne bez chyby a celá Řetězovka \(obojí jednou za týden\), výhra v Dobývání, 5\. stupeň Sezóny Mudrlanta a vzácně Truhla Mudrlanta\./);
     assert.doesNotMatch(hub, /data-cq="extra-use"/, 'mimo hru nic k použití');
+    // Vždy jedna pomůcka: přepínač nahoře, ostatní listy leží pod vybraným a nejdou na ně klepnout
+    assert.deepEqual([...hub.matchAll(/data-cq-item-tab="([^"]+)" aria-selected="([^"]+)"/g)].map(found => [found[1], found[2]]), [['extra_move', 'true'], ['fifty', 'false']]);
+    assert.match(hub, /data-cq-item-card="fifty" inert aria-hidden="true" class="[^"]*invisible/);
+    assert.match(C.itemsDialogHtml({ extra_move: 1, fifty: 0 }, { tab: 'fifty' }), /data-cq-item-card="extra_move" inert aria-hidden="true"[\s\S]*data-cq-item-card="fifty"  class/);
+    assert.match(C.itemsDialogHtml({ extra_move: 1, fifty: 0 }, { tab: 'nic' }), /data-cq-item-tab="extra_move" aria-selected="true"/, 'neznámá záložka = první');
     const game = C.itemsDialogHtml(state().items, { game: true });
     assert.match(game, /data-cq="extra-use"[^>]*>[\s\S]*Použít Tah navíc/);
     assert.match(game, /Použiješ ji u otázky: tlačítko ½ vedle hvězdiček\./);
