@@ -83,11 +83,11 @@ test('Odměny do Hnízda: první výhra dne dá peříčka, materiál a věci, z
     assert.equal(shown.slice(1).reduce((sum, [, n]) => sum + n, 0), 5);
     for (const [name] of shown.slice(1)) assert.ok(Object.values(Nest.ITEMS).some(item => item.name === name), name);
     assert.deepEqual(state.dv[TODAY].length, 1);
-    // Před další hrou: druhá výhra dne je menší a dá jeden kus na stavbu
+    // Před další hrou: druhá výhra dne je menší a dá kus na hnízdo a kus na domov
     await tab.click('[data-duel-act="other-foe"]');
     await tab.waitForSelector('[data-duel="vyber"]');
     assert.deepEqual(await tab.$$eval('.dv-foe-nest', list => list.map(el => el.getAttribute('aria-label').replace(/\u00a0/g, ' '))), [6, 13, 19].map(n => `výhra ${n} peříček do Hnízda`));
-    assert.match(plain(await tab.innerText('[data-duel-xp]')), /Výhra dá i 1 kus na stavbu do Hnízda\.$/);
+    assert.match(plain(await tab.innerText('[data-duel-xp]')), /Výhra dá i 2 kusy na stavbu do Hnízda\.$/);
     assert.equal(plain(await tab.innerText('.dg-week')), 'Výhry tento týden 2 ze 3 Další odměna: posilovač');
     // Po novém spuštění nic podruhé
     await tab.reload();
