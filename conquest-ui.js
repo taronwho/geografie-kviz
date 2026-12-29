@@ -1577,7 +1577,9 @@
             fillSheet('');
             game.selected = null;
             highlight();
-            if (failure || !result) {
+            if ((failure || !result) && lost(failure)) result = await savedMove(before, move);
+            if (!game || game.move !== move) return;
+            if (!result) {
                 clearFx();
                 game.move = null;
                 deps.showToast(errorText(failure, 'Tah se nepodařilo uložit.'));
@@ -1585,6 +1587,19 @@
                 return;
             }
             await playResult(before, result, move);
+        };
+        // Výpadek spojení: požadavek na server dorazit mohl, jen se nevrátila odpověď. Místo „nepodařilo se“ se proto napřed ověří stav hry
+        const lost = (error) => !error || !error.status || error.status >= 500;
+        // Stavba po ztracené odpovědi: server ji zapsal, když v tomhle kole přibyl použitý tah. Vrací stav hry i s výsledkem tahu, jinak null
+        const savedMove = async (before, move) => {
+            let state = null;
+            try { state = await Social.conquestState(game.id); } catch (error) { return null; }
+            const was = before.budget, now = state.budget;
+            if (!was || !now || was.period !== now.period || !(now.used > was.used)) return null;
+            const row = (state.territories || []).find(item => item.t === move.target) || {};
+            const info = before.owners.get(move.target) || {};
+            const built = (row.l || 0) > (info.level || 0) || (row.b || null) !== (info.building || null);
+            return { ...state, move: built ? { r: 'fortify', l: row.l || 0, b: row.b || null } : { r: 'fail' } };
         };
         const playResult = async (before, state, move) => {
             const done = state.move || { r: 'fail' };
@@ -1624,9 +1639,9 @@
                     const glow = svg && svg.querySelector(`[data-region="${fresh[0]}"]`);
                     if (glow) glow.classList.add('cq-region-new');
                     sound('record');
-                    banner(`Celý region ${region.n} je tvůj! +1 tah za období a +${C.REGION_POINTS} body`, 'crown');
+                    banner(`Celý region ${region.n} je tvůj! +1 tah v každém kole a +${C.REGION_POINTS} body`, 'crown');
                 } else if (info.treasure) { sound('badge'); banner('Poklad! Máš o 1 tah víc.', 'gem'); }
-                else if (info.home) banner(`Domovský hrad dobyt! Kořist: +1 tah v dalším období.`, 'castle');
+                else if (info.home) banner(`Domovský hrad dobyt! Kořist: +1 tah v příštím kole.`, 'castle');
                 else banner(`${name}: ${C.capturedWord(game.view.index.byId.get(target))}`, 'flag');
             } else if (done.r === 'breach') {
                 if (done.l > 0) riseIcon(target);
@@ -1909,10 +1924,23 @@
             deps.showToast(errorText(error, fallback));
             pulse().then(() => { if (game && game.selected) showSheet(game.selected); });
         };
+        // Ztracená odpověď na začátek bitvy: když bitva na serveru běží a jsem v ní, otázka se ukáže (čas už běží), jinak false
+        const backToBattle = async (move, error) => {
+            if (!lost(error) || !game || game.move !== move) return false;
+            let state = null;
+            try { state = await Social.conquestState(game.id); } catch (failure) { return false; }
+            if (!game || game.move !== move || !(state.sieges || []).some(siege => siege.territory === move.target && siege.mine && !siege.answered)) return false;
+            if (move.question && !move.asked) { move.asked = true; memory.remember(game.id, move.question, move.place); }
+            clearFx();
+            game.move = null;
+            setState(state);
+            await resumeBattle(move.target);
+            return true;
+        };
         // Útočník: obléhání začne a hned se ukáže otázka
         const beginBattle = async (move) => {
             let res;
-            try { res = await serverCall(() => Social.conquestSiegeBegin(game.id, move.target, move.question, null, move.source)); } catch (error) { failBattle(move, error, 'Útok se nepodařilo zahájit.'); return; }
+            try { res = await serverCall(() => Social.conquestSiegeBegin(game.id, move.target, move.question, null, move.source)); } catch (error) { if (!(await backToBattle(move, error))) failBattle(move, error, 'Útok se nepodařilo zahájit.'); return; }
             if (!game || game.move !== move) return;
             memory.remember(game.id, move.question, move.place);
             move.asked = true;
@@ -1939,7 +1967,7 @@
                 if (!question) { failBattle(move, null, 'Otázku k bitvě se nepodařilo připravit.'); return; }
             }
             let res;
-            try { res = await serverCall(() => Social.conquestSiegeJoin(siege.id, move.source, question)); } catch (error) { failBattle(move, error, defend ? 'Bránit se nepodařilo.' : 'Přidat se do bitvy se nepodařilo.'); return; }
+            try { res = await serverCall(() => Social.conquestSiegeJoin(siege.id, move.source, question)); } catch (error) { if (!(await backToBattle(move, error))) failBattle(move, error, defend ? 'Bránit se nepodařilo.' : 'Přidat se do bitvy se nepodařilo.'); return; }
             if (!game || game.move !== move) return;
             if (!res || !res.question || !Array.isArray(res.question.choices)) { failBattle(move, null, 'Otázku k bitvě se nepodařilo načíst.'); return; }
             move.question = res.question;
@@ -2032,6 +2060,9 @@
                 return;
             }
             if (!game || game.move !== move) return;
+            // Opakované odeslání po výpadku: platí odpověď, kterou server dostal první
+            const saved = res.siege && res.siege.answer;
+            if (index !== null && saved && Number.isInteger(saved.choice)) move.answered = saved.choice;
             move.correctIndex = res.correct_choice;
             move.mine = { correct: res.correct, answerMs: res.answer_ms, late: res.late && index !== null };
             if (index !== null) { sound(res.correct ? 'correct' : 'wrong'); if (deps.answered) deps.answered(move.question.topic, res.correct === true); }
@@ -2422,7 +2453,7 @@
         const devBotsPlay = () => devRun(async () => {
             if (!game) return;
             const made = await Social.devConquestBotsPlay(game.id);
-            deps.showToast(made ? `Boti odehráli ${C.movesWord(made)}.` : 'Boti už v tomhle období žádné tahy nemají.');
+            deps.showToast(made ? `Boti odehráli ${C.movesWord(made)}.` : 'Boti už v tomhle kole žádné tahy nemají.');
             await reloadGame();
         });
         const devNextPeriod = () => devRun(async () => {

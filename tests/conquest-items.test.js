@@ -107,7 +107,7 @@ test('Tah navíc ve hře: nabídka v listu území a štítek na mapě, až tahy
     const v = view();
     assert.equal(C.extraReady(v), true);
     const sheet = C.sheetHtml(v, 'Q40');
-    assert.match(sheet, /Tahy na tohle období už nemáš\.[\s\S]*data-cq="extra-use"[\s\S]*Použít Tah navíc[\s\S]*\+1 tah v tomto kole · máš 1 z 1/);
+    assert.match(sheet, /V tomhle kole už nemáš žádný tah\.[\s\S]*data-cq="extra-use"[\s\S]*Použít Tah navíc[\s\S]*\+1 tah v tomto kole · máš 1 z 1/);
     assert.equal(C.actionsFor(v, 'Q40').spent, true);
     assert.match(C.extraChipHtml(v), /data-cq="extra-use"[\s\S]*Tah navíc/);
     // S tahy, bez zásoby, ve skončené hře nic
@@ -119,7 +119,7 @@ test('Tah navíc ve hře: nabídka v listu území a štítek na mapě, až tahy
     assert.equal(C.extraChipHtml(view({ status: 'finished' })), '');
     // Počítadlo s Tahem navíc: „+1“ (i pro čtečku) a tooltip; pořadí: „+1“ u Petra, který ho použil
     const boosted = C.gameScreenHtml(view({ budget: { period: 1, base: 2, used: 2, total: 3, left: 1, extra: 1 } }));
-    assert.match(boosted, /data-cq="items" data-cq-budget[^>]*title="Tahy v tomto období \(včetně tahu navíc\)\. Klepni pro pomůcky">[\s\S]*1\/3<span data-cq-extra[^>]*><span aria-hidden="true">\+1<\/span><span class="sr-only">, včetně tahu navíc<\/span>/);
+    assert.match(boosted, /data-cq="items" data-cq-budget[^>]*title="Tahy v tomto kole \(včetně tahu navíc\)\. Klepni pro pomůcky">[\s\S]*1\/3<span data-cq-extra[^>]*><span aria-hidden="true">\+1<\/span><span class="sr-only">, včetně tahu navíc<\/span>/);
     const strip = C.playersStripHtml(v);
     assert.match(strip, /aria-label="tahy 1 z 3, včetně tahu navíc" data-cq-moves-extra/);
     assert.equal((strip.match(/data-cq-moves-extra/g) || []).length, 1, 'jen u toho, kdo ho použil');

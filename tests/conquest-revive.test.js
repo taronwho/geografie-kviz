@@ -56,7 +56,7 @@ test('kdy: jen s databází, která Ankh vzkříšení zná, a jen hráči bez �
     assert.equal(C.actionsFor(none, 'Q28').reason, 'Všechna tvá území padla. Bez Ankhu vzkříšení hru už jen sleduješ.');
     assert.doesNotMatch(C.sheetHtml(none, 'Q28'), /revive-use/);
     const old = view({ items: { extra_move: 0, fifty: 0, max: {}, can_extra: false } });
-    assert.equal(C.actionsFor(old, 'Q28').reason, 'Nemáš žádné území. V dalším období dostaneš nové.', 'starší databáze');
+    assert.equal(C.actionsFor(old, 'Q28').reason, 'Nemáš žádné území. V dalším kole dostaneš nové.', 'starší databáze');
     assert.equal(C.reviveChipHtml(old), '');
 });
 

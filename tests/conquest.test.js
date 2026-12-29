@@ -396,7 +396,7 @@ test('pohled hry: cíle útoku jen sousedé, opevnění do 2 (domov 3), zdroje �
     // Bez tahů nic
     const tired = C.viewOf({ ...sampleState(), budget: { ...sampleState().budget, left: 0 } }, maps.evropa, 'A');
     assert.equal(C.actionsFor(tired, 'Q183').attack, false);
-    assert.match(C.actionsFor(tired, 'Q183').reason, /Tahy na tohle období/);
+    assert.match(C.actionsFor(tired, 'Q183').reason, /V tomhle kole už nemáš žádný tah/);
     // Pořadí: shoda bodů → kdo dosáhl dřív (B)
     assert.deepEqual(view.ranking.map(p => [p.id, p.place]), [['B', 1], ['A', 2]]);
     assert.equal(C.maxLevel(true), 3);
@@ -1075,19 +1075,19 @@ test('ztracený hrad: nápověda (záložka Stavby) říká, že kdo přijde o d
     // Počítadlo v liště: bez postihu jen 4/5, s postihem 3/4 a červené −1 s hradem (i pro čtečku a v nápovědě po najetí)
     const state = sampleState();
     const plain = C.gameScreenHtml(C.viewOf(state, maps.evropa, 'A'));
-    assert.match(plain, /data-cq-budget[^>]*title="Tahy v tomto období\. Klepni pro pomůcky">/);
+    assert.match(plain, /data-cq-budget[^>]*title="Tahy v tomto kole\. Klepni pro pomůcky">/);
     assert.doesNotMatch(plain, /data-cq-penalty/);
     const lost = { ...state, budget: { ...state.budget, penalty: 1, total: 4, left: 3 } };
     const html = C.gameScreenHtml(C.viewOf(lost, maps.evropa, 'A'));
-    assert.match(html, /title="Tahy v tomto období \(o 1 méně kvůli ztracenému hradu\)\. Klepni pro pomůcky"/);
+    assert.match(html, /title="Tahy v tomto kole \(o 1 méně kvůli ztracenému hradu\)\. Klepni pro pomůcky"/);
     assert.match(html, /3\/4<span data-cq-penalty[^>]*><i data-lucide="castle"[^>]*><\/i><span aria-hidden="true">−1<\/span><span class="sr-only">, o 1 méně kvůli ztracenému hradu<\/span>/);
     assert.doesNotMatch(html, /\sstyle=/);
     // Toast na začátku období: den i hodina, po ztrátě hradu s větou o tahu méně
     assert.equal(C.periodStartText({ ...state, budget: { ...state.budget, period: 2 } }), 'Začal 3. den hry.');
     assert.equal(C.periodStartText({ ...state, period: 'hour', budget: { ...state.budget, period: 0 } }), 'Začala 1. hodina hry.');
     assert.equal(C.periodStartText({ ...lost, budget: { ...lost.budget, period: 2 } }), 'Začal 3. den hry. Kvůli ztracenému hradu máš o tah méně.');
-    assert.equal(C.periodStartText({ ...state, budget: null }), 'Začalo další období.');
-    assert.equal(C.PENALTY_TEXT, 'Kvůli ztracenému hradu máš v tomto období o tah méně.');
+    assert.equal(C.periodStartText({ ...state, budget: null }), 'Začalo další kolo.');
+    assert.equal(C.PENALTY_TEXT, 'Kvůli ztracenému hradu máš v tomto kole o tah méně.');
 });
 
 test('bitvy o území (blok 25): obléhané území na mapě, okno bitvy s varováním, odpočet a účastníci v otázce, čekání, výsledek, štítky', () => {

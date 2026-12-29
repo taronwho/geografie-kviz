@@ -875,7 +875,7 @@ test('Dobývání', { skip: !chromium && 'Playwright není nainstalovaný' }, as
         await tab.waitForSelector('#conquest-game [data-cq-map] svg');
         assert.deepEqual(db.calls.filter(call => call.name === 'dev_conquest_add_bots').map(call => call.body.how_many), [1, 2]);
         await tab.waitForSelector('#conquest-game [data-cq-dev]');
-        assert.match(await tab.textContent('#conquest-game [data-cq-dev]'), /Boti odehrají tahy\s*Další období/);
+        assert.match(await tab.textContent('#conquest-game [data-cq-dev]'), /Boti odehrají tahy\s*Další kolo/);
         assert.deepEqual(await fits(tab), { vertical: 0, page: 0, content: 0 }, 'hra s lištou vývojáře se vejde na 360×640');
         await shot(tab, 'vyvojar-hra-360');
         await tab.click('[data-cq="dev-play"]');
@@ -891,7 +891,7 @@ test('Dobývání', { skip: !chromium && 'Playwright není nainstalovaný' }, as
         await tab.waitForFunction(() => /^Začal 3\. den hry\. Kvůli ztracenému hradu máš o tah méně\.$/.test(((document.getElementById('toast') || {}).textContent || '').trim()));
         await tab.waitForSelector('[data-cq-budget] [data-cq-penalty]');
         assert.equal((await tab.textContent('[data-cq-budget]')).replace(/\s+/g, ' ').trim(), 'Tahy 4/4−1, o 1 méně kvůli ztracenému hradu');
-        assert.equal(await tab.getAttribute('[data-cq-budget]', 'title'), 'Tahy v tomto období (o 1 méně kvůli ztracenému hradu). Klepni pro pomůcky');
+        assert.equal(await tab.getAttribute('[data-cq-budget]', 'title'), 'Tahy v tomto kole (o 1 méně kvůli ztracenému hradu). Klepni pro pomůcky');
         assert.deepEqual(await fits(tab), { vertical: 0, page: 0, content: 0 }, 'hra s −1 se vejde na 360×640');
         const bar = await tab.evaluate(() => {
             const box = (el) => el.getBoundingClientRect();
@@ -921,7 +921,7 @@ test('Dobývání', { skip: !chromium && 'Playwright není nainstalovaný' }, as
         await backend(cold.context, db);
         await cold.tab.goto(`${ORIGIN}/?dobyvani=${code}`);
         await cold.tab.waitForSelector('#conquest-game [data-cq-map] svg', { timeout: 30000 });
-        await cold.tab.waitForFunction(() => /Kvůli ztracenému hradu máš v tomto období o tah méně\./.test((document.getElementById('toast') || {}).textContent || ''));
+        await cold.tab.waitForFunction(() => /Kvůli ztracenému hradu máš v tomto kole o tah méně\./.test((document.getElementById('toast') || {}).textContent || ''));
         assert.equal(await cold.tab.locator('#dialog-overlay').count(), 0);
         assert.doesNotMatch(cold.tab.url(), /dobyvani=/, 'kód z adresy zmizí');
         assert.deepEqual(cold.log.errors, []);
@@ -1212,7 +1212,7 @@ test('Dobývání', { skip: !chromium && 'Playwright není nainstalovaný' }, as
             // Kronika pod mapou: aspoň tři celé události i na 360×640 (na nízkém displeji je událost na jednom řádku a mapa ustoupí)
             const visibleEvents = await tab.evaluate(() => {
                 const card = document.querySelector('[data-cq-recent] .cq-feed-list').getBoundingClientRect();
-                return [...document.querySelectorAll('[data-cq-recent] .cq-feed-row')].filter(row => row.getBoundingClientRect().bottom <= card.bottom + 0.5).length;
+                return [...document.querySelectorAll('[data-cq-recent] .cq-feed-row')].filter(row => { const box = row.getBoundingClientRect(); return box.height > 0 && box.bottom <= card.bottom + 0.5; }).length;
             });
             assert.ok(visibleEvents >= 3, `vidět ${visibleEvents} událostí kroniky`);
             await shot(tab, `kronika-pod-mapou-${width}-${colorScheme}`);
@@ -1613,7 +1613,7 @@ test('Dobývání', { skip: !chromium && 'Playwright není nainstalovaný' }, as
         assert.match(await tab.textContent('[data-cq-budget]'), /0\/2/);
         await tapTerritory(tab, 'Q183');
         await tab.waitForSelector('[data-cq-sheet] [data-cq="extra-use"]');
-        assert.match(await bodyText(tab, '[data-cq-sheet]'), /Tahy na tohle období už nemáš\.\s*\+1\s*Použít Tah navíc\s*\+1 tah v tomto kole · máš 1 z 1/);
+        assert.match(await bodyText(tab, '[data-cq-sheet]'), /V tomhle kole už nemáš žádný tah\.\s*\+1\s*Použít Tah navíc\s*\+1 tah v tomto kole · máš 1 z 1/);
         assert.deepEqual(await fits(tab), { vertical: 0, page: 0, content: 0 });
         await tab.waitForTimeout(400);
         await shot(tab, 'pomucky-tah-navic-nabidka-360');
@@ -1990,7 +1990,7 @@ test('Dobývání', { skip: !chromium && 'Playwright není nainstalovaný' }, as
         await openFromHub(page.tab, old.games[0].id);
         await tapTerritory(page.tab, 'Q40');
         await page.tab.waitForSelector('[data-cq-sheet] .cq-sheet');
-        assert.match(await bodyText(page.tab, '[data-cq-sheet]'), /Nemáš žádné území\. V dalším období dostaneš nové\./);
+        assert.match(await bodyText(page.tab, '[data-cq-sheet]'), /Nemáš žádné území\. V dalším kole dostaneš nové\./);
         assert.equal(await page.tab.locator('#dialog-overlay').count(), 0);
         assert.equal(await page.tab.locator('[data-cq-chips] [data-cq^="revive"]').count(), 0);
         assert.deepEqual(page.log.errors, []);
@@ -2460,11 +2460,12 @@ test('Dobývání', { skip: !chromium && 'Playwright není nainstalovaný' }, as
     for (const [width, height, colorScheme, inset] of [[360, 640, 'light', 0], [390, 780, 'dark', 0], [412, 915, 'light', 56]]) {
         await t.test(`Amerika ${width}×${height}${inset ? ` s horním výřezem ${inset} px` : ''} (${colorScheme === 'dark' ? 'tmavý' : 'světlý'} režim): celé pořadí pod mapou, kolo v kartuši, spoje Karibiku, Grónsko a Francouzská Guyana`, async () => {
             const { context, tab, log } = await start(america(), { viewport: { width, height }, colorScheme });
-            // Horní výřez displeje (safe-area-inset-top): záhlaví aplikace o tolik vyšší
-            if (inset) await tab.evaluate((px) => { document.getElementById('app-header').style.paddingTop = `${px}px`; }, inset);
             await tab.waitForFunction(() => /Tahy 5\/5/.test(document.getElementById('conquest-card').textContent), null, { timeout: 15000 });
             await tab.click('#conquest-wait [data-action="conquest-play"]');
             await tab.waitForSelector('#conquest-game [data-cq-map] svg');
+            // Hlavička aplikace ve hře nezabírá místo; horní výřez displeje (safe-area-inset-top) má na starosti lišta hry
+            assert.equal(await tab.evaluate(() => getComputedStyle(document.getElementById('app-header')).display), 'none');
+            if (inset) await tab.evaluate((px) => { document.getElementById('conquest-game').style.paddingTop = `${px}px`; }, inset);
             assert.equal(await tab.locator('.cq-hit').count(), MAPS.amerika.t.length);
             for (const id of ['Q223', 'Q3769']) assert.equal(await tab.locator(`.cq-hit[data-t="${id}"]`).count(), 1, `${id} je území`);
             assert.equal(await tab.locator('.cq-routes path').count(), MAPS.amerika.sea.length, 'tečkované námořní spoje');
@@ -2697,7 +2698,7 @@ test('Dobývání', { skip: !chromium && 'Playwright není nainstalovaný' }, as
         await tab.click('#conquest-wait [data-action="conquest-play"]');
         await tab.waitForSelector('#conquest-game [data-cq-map] svg');
         assert.equal(await tab.locator('#conquest-game [data-cq-bot-badge="medium"]').count() >= 1, true, 'štítek bota v pořadí');
-        assert.match(await tab.textContent('[data-cq-next]'), /Poslední období · konec po dohrání/);
+        assert.match(await tab.textContent('[data-cq-next]'), /Poslední kolo · konec po dohrání/);
         await shot(tab, 'boti-hra-360');
         // Můj poslední tah: všichni dohráli poslední kolo, hra skončí hned a ukáže výsledek
         await tapTerritory(tab, 'Q213');

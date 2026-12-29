@@ -719,19 +719,19 @@
             if (info.level >= max) return { attack: false, fortify: false, reason: info.home ? 'Domovské území je opevněné naplno (Pevnost).' : 'Území je opevněné naplno (Hradba). Pevnost jde postavit jen na domovském území.' };
             // Území bez stavby mimo domov: Postavit (Palisáda, Strážní věž, Důl), jinak jen opevnit o úroveň
             const build = !info.home && !info.building && buildsOn(view);
-            return { attack: false, fortify: left > 0 && !build, ...(left > 0 && build ? { build: true } : {}), reason: left > 0 ? '' : 'Tahy na tohle období už nemáš.', ...(left > 0 ? {} : { spent: true }) };
+            return { attack: false, fortify: left > 0 && !build, ...(left > 0 && build ? { build: true } : {}), reason: left > 0 ? '' : 'V tomhle kole už nemáš žádný tah.', ...(left > 0 ? {} : { spent: true }) };
         }
         if (!view.targets.has(id)) {
             if (view.mine.size) return { attack: false, fortify: false, reason: 'Útočit jde jen na území, které sousedí s tvým.' };
             // Bez území: do schématu 38 Návrat do hry v dalším období, od bloku 39 jen Ankhem vzkříšení
-            if (!reviveOn(view)) return { attack: false, fortify: false, reason: 'Nemáš žádné území. V dalším období dostaneš nové.' };
+            if (!reviveOn(view)) return { attack: false, fortify: false, reason: 'Nemáš žádné území. V dalším kole dostaneš nové.' };
             return { attack: false, fortify: false, out: true, reason: view.state.items.can_revive ? 'Všechna tvá území padla. Vrať se do hry pomůckou Ankh vzkříšení.'
                 : view.state.items.revive ? `Všechna tvá území padla. ${view.state.items.revive_block || 'Ankh vzkříšení teď použít nejde.'}` : 'Všechna tvá území padla. Bez Ankhu vzkříšení hru už jen sleduješ.' };
         }
         // Chráněné území po Ankhu vzkříšení (blok 39): 60 s na něj nikdo nezaútočí
         const shielded = shieldLeft(view, id);
         if (shielded > 0) return { attack: false, fortify: false, shielded: true, reason: `Území je chráněné po vzkříšení ještě ${shieldSeconds(shielded)} s.` };
-        return { attack: left > 0, fortify: false, reason: left > 0 ? '' : 'Tahy na tohle období už nemáš.', ...(left > 0 ? {} : { spent: true }) };
+        return { attack: left > 0, fortify: false, reason: left > 0 ? '' : 'V tomhle kole už nemáš žádný tah.', ...(left > 0 ? {} : { spent: true }) };
     };
 
     // --- Otázky o území (4 možnosti, jedna správná) ---
@@ -3113,7 +3113,7 @@
     const devBarHtml = ({ kind, free = 0 }) => {
         const buttons = kind === 'lobby'
             ? [['dev-bot', '+1 bot', free >= 1], ['dev-bots-full', `Doplnit boty (${free})`, free >= 2]]
-            : [['dev-play', 'Boti odehrají tahy', true], ['dev-period', 'Další období', true]];
+            : [['dev-play', 'Boti odehrají tahy', true], ['dev-period', 'Další kolo', true]];
         const shown = buttons.filter(([, , show]) => show);
         if (!shown.length) return '';
         return `<div data-cq-dev class="flex shrink-0 flex-wrap items-center gap-1 rounded-xl border-2 border-dashed border-amber-400/70 px-2 py-1">
@@ -3123,15 +3123,15 @@
     };
     // Počítadlo tahů v liště hry (3/5); po ztrátě domovského hradu (server: budget.penalty) navíc červené „−1“ s hradem
     // Klepnutí na počítadlo otevře okno Pomůcky; s použitým Tahem navíc (budget.extra, blok 30) zlaté „+1“ v rohu
-    const budgetTitle = (budget) => `Tahy v tomto období${budget && budget.penalty ? ' (o 1 méně kvůli ztracenému hradu)' : ''}${budget && budget.extra ? ' (včetně tahu navíc)' : ''}. Klepni pro pomůcky`;
+    const budgetTitle = (budget) => `Tahy v tomto kole${budget && budget.penalty ? ' (o 1 méně kvůli ztracenému hradu)' : ''}${budget && budget.extra ? ' (včetně tahu navíc)' : ''}. Klepni pro pomůcky`;
     const budgetInnerHtml = (budget) => `<span class="w-full text-center text-[11px] font-bold">Tahy </span>${budget.left}/${budget.total}${budget.penalty
         ? '<span data-cq-penalty class="flex items-center text-[11px] font-black text-rose-700 dark:text-rose-300"><i data-lucide="castle" class="h-3.5 w-3.5"></i><span aria-hidden="true">−1</span><span class="sr-only">, o 1 méně kvůli ztracenému hradu</span></span>' : ''}${budget.extra
         ? '<span data-cq-extra class="cq-plus-badge absolute -right-1.5 -top-1.5 rounded-full px-1 text-[11px] font-black leading-[1.35]"><span aria-hidden="true">+1</span><span class="sr-only">, včetně tahu navíc</span></span>' : ''}`;
     // Toast na začátku období (Začal 3. den hry.) a po otevření hry v období, kdy hráč kvůli ztracenému hradu má o tah méně
-    const PENALTY_TEXT = 'Kvůli ztracenému hradu máš v tomto období o tah méně.';
+    const PENALTY_TEXT = 'Kvůli ztracenému hradu máš v tomto kole o tah méně.';
     const periodStartText = (state) => {
         const budget = state && state.budget;
-        if (!budget) return 'Začalo další období.';
+        if (!budget) return 'Začalo další kolo.';
         const number = budget.period + 1;
         const start = state.period === 'min5' || state.period === 'min10' ? `Začalo ${number}. kolo.` : state.period === 'hour' ? `Začala ${number}. hodina hry.` : `Začal ${number}. den hry.`;
         return budget.penalty ? `${start} Kvůli ztracenému hradu máš o tah méně.` : start;
@@ -3180,7 +3180,7 @@
         const next = view.running ? nextPeriodAt(view.state) : null;
         // Poslední kolo (roundsInfo jako kartuše; blok 42): hra skončí, jakmile ho všichni dohrají, nejpozději po čase
         const info = view.running ? roundsInfo(view.state) : null;
-        if (view.running && (!next || (info && info.last))) return `${fastPeriod(view.state.period) ? 'Poslední kolo' : 'Poslední období'} · konec po dohrání`;
+        if (view.running && (!next || (info && info.last))) return 'Poslední kolo · konec po dohrání';
         if (next && fastPeriod(view.state.period)) return `Další kolo za ${clockText(next - now)}`;
         return next ? `Nové tahy za ${timeLeft(next - now)}` : '';
     };
@@ -3224,7 +3224,7 @@
             + `<button type="button" data-cq="siege-join" class="${GOLD_BUTTON} w-full py-2.5 text-[15px]"><i data-lucide="swords" class="h-5 w-5"></i> Přidat se do bitvy</button>`;
         else {
             const left = view.budget ? view.budget.left : 0;
-            const why = !open ? 'Přidat se do bitvy už nejde.' : !view.targets.has(id) ? 'Přidat se může jen ten, komu území sousedí s jeho vlastním.' : left <= 0 ? 'Tahy na tohle období už nemáš.' : 'Přidat se teď nejde.';
+            const why = !open ? 'Přidat se do bitvy už nejde.' : !view.targets.has(id) ? 'Přidat se může jen ten, komu území sousedí s jeho vlastním.' : left <= 0 ? 'V tomhle kole už nemáš žádný tah.' : 'Přidat se teď nejde.';
             action = `<p class="text-[12.5px] font-semibold text-slate-600 dark:text-slate-300">${esc(why)}</p>`;
         }
         return `<div class="cq-siege-box rounded-xl px-2.5 py-2" data-cq-siege-box="${esc(siege.id)}">
@@ -3361,12 +3361,16 @@
         if (question.kind === 'map') {
             const [x0, y0, x1, y1] = item.b;
             const pad = Math.max(x1 - x0, y1 - y0) * 0.12;
-            const r = Math.max(x1 - x0, y1 - y0) * 0.035;
+            // Body jsou na displeji vidět a jde přečíst číslo (asi 9 px poloměr v obrázku 330 × 176 px), ale nikdy se nepřekryjí
+            const zoom = Math.min(330 / (x1 - x0 + pad * 2), 176 / (y1 - y0 + pad * 2));
+            const points = question.choices.map(choice => choice.point);
+            const gaps = points.flatMap((a, i) => points.slice(i + 1).map(b => Math.hypot(a[0] - b[0], a[1] - b[1]))).filter(gap => gap > 0);
+            const r = Math.max(4 / zoom, Math.min(9 / zoom, Math.min(...gaps, Infinity) * 0.48));
             const dots = question.choices.map((choice, i) => {
                 const state = answered === null ? '' : right === null ? (answered === i ? ' cq-dot-picked' : '') : right === i ? ' cq-dot-ok' : answered === i ? ' cq-dot-bad' : '';
                 return `<g class="cq-dot${state}"><circle cx="${choice.point[0].toFixed(1)}" cy="${choice.point[1].toFixed(1)}" r="${r.toFixed(1)}"/><text x="${choice.point[0].toFixed(1)}" y="${(choice.point[1] + r * 0.42).toFixed(1)}" font-size="${(r * 1.25).toFixed(1)}" text-anchor="middle">${esc(choice.label)}</text></g>`;
             }).join('');
-            visual = `<svg viewBox="${(x0 - pad).toFixed(1)} ${(y0 - pad).toFixed(1)} ${(x1 - x0 + pad * 2).toFixed(1)} ${(y1 - y0 + pad * 2).toFixed(1)}" class="cq-qmap cq-paper mx-auto h-32 w-full rounded-xl short:h-24" aria-hidden="true"><path d="${item.d}" class="cq-qmap-land"/>${dots}</svg>`;
+            visual = `<svg viewBox="${(x0 - pad).toFixed(1)} ${(y0 - pad).toFixed(1)} ${(x1 - x0 + pad * 2).toFixed(1)} ${(y1 - y0 + pad * 2).toFixed(1)}" class="cq-qmap cq-paper mx-auto h-56 w-full rounded-xl short:h-44" aria-hidden="true"><path d="${item.d}" class="cq-qmap-land"/>${dots}</svg>`;
         }
         // Krátké možnosti (letopočty, čísla) ve dvou sloupcích
         const grid = question.images || question.kind === 'year' || question.kind === 'number' ? 'grid grid-cols-2 gap-1.5' : question.kind === 'map' ? 'grid grid-cols-4 gap-1.5' : 'grid grid-cols-1 gap-1.5';
@@ -3422,7 +3426,7 @@
                     : 'Bitva se právě vyhodnocuje.';
         return `<div class="cq-wait mt-2 rounded-xl px-2.5 py-2" data-cq-wait>
             <div class="flex items-center gap-1.5 text-[12.5px] font-black"><i data-lucide="hourglass" class="h-4 w-4 shrink-0"></i><span class="min-w-0 flex-1">Čeká se na ostatní</span>
-                <button type="button" data-cq="battle-hide" class="-my-1 flex h-8 shrink-0 items-center rounded-lg px-2 text-[11.5px] font-black underline">Zavřít</button></div>
+                <button type="button" data-cq="battle-hide" class="-my-2 flex h-11 shrink-0 items-center rounded-lg px-2 text-[12.5px] font-black underline">Zavřít</button></div>
             <ul class="mt-1 flex flex-col gap-0.5 text-[12px] font-bold">${rows}</ul>
             <p data-cq-wait-why class="mt-1 text-[12px] font-bold leading-snug">${why}</p>
             <p class="mt-0.5 text-[11.5px] font-semibold leading-snug opacity-80">${esc(text)}</p></div>`;
@@ -3455,7 +3459,7 @@
         .slice(0, 2).map(siege => {
             const item = view.index.byId.get(siege.territory);
             const until = siege.mine ? localTime(siege.deadline, offset) : localTime(siege.can_defend && siege.defend_until ? siege.defend_until : siege.join_until, offset);
-            return `<button type="button" data-cq-siege-open="${esc(siege.territory)}" class="cq-siege-chip pointer-events-auto flex max-w-full items-center gap-1.5 rounded-full py-1 pl-2 pr-2.5 text-[12.5px] font-black">
+            return `<button type="button" data-cq-siege-open="${esc(siege.territory)}" class="cq-siege-chip pointer-events-auto flex min-h-[2.75rem] max-w-full items-center gap-1.5 rounded-full py-1 pl-2 pr-2.5 text-[12.5px] font-black">
                 <i data-lucide="${siege.can_defend && !siege.mine ? 'shield-check' : 'swords'}" class="h-4 w-4 shrink-0"></i><span class="min-w-0 wrap-anywhere">${esc(siege.mine ? 'Vrátit se do bitvy' : siege.can_defend ? `Bránit: ${item.n}` : `Bitva o ${accusativeOf(item)}`)}</span>
                 ${until !== null ? `<span class="shrink-0 tabular-nums opacity-80" data-cq-until="${until}">${clockText(until - now)}</span>` : ''}</button>`;
         }).join('');
@@ -3502,7 +3506,7 @@
     const roundChipHtml = (view, round) => {
         if (!round || !round.done || round.next_at || round.last) return '';
         const ready = new Set(round.ready || []);
-        return `<button type="button" data-cq="round-open" class="cq-siege-chip cq-round-chip pointer-events-auto flex max-w-full items-center gap-1.5 rounded-full py-1 pl-2 pr-2.5 text-[12.5px] font-black"><i data-lucide="repeat" class="h-4 w-4 shrink-0"></i><span class="min-w-0 wrap-anywhere">Další kolo?</span><span class="shrink-0 tabular-nums opacity-80">${view.players.filter(player => ready.has(player.id)).length}/${view.players.length}</span></button>`;
+        return `<button type="button" data-cq="round-open" class="cq-siege-chip cq-round-chip pointer-events-auto flex min-h-[2.75rem] max-w-full items-center gap-1.5 rounded-full py-1 pl-2 pr-2.5 text-[12.5px] font-black"><i data-lucide="repeat" class="h-4 w-4 shrink-0"></i><span class="min-w-0 wrap-anywhere">Další kolo?</span><span class="shrink-0 tabular-nums opacity-80">${view.players.filter(player => ready.has(player.id)).length}/${view.players.length}</span></button>`;
     };
     // Otázka Mudrlanta na pergamenu: záhlaví s tahem a hvězdami, otázka, rámeček s popisem, fakty nebo obrázkem a štítkem druhu, pod ním
     // čtyři možnosti ve dvou sloupcích; po odpovědi správná možnost. Popis a fakta: list je vysoký podle obsahu (krátký popis = list
