@@ -29,7 +29,7 @@ const surprise = (sp) => adult(sp, { got: before(40), hatched: before(33), adult
 
 test('devět bezobratlých je vzácných: vlastní příznak, fáze a texty tvora, ne sovy', () => {
     assert.equal(FROM, '2026-12-24');
-    assert.deepEqual(Nest.SPECIES_IDS.filter(Nest.isBugSp).sort(), [...BUGS, 'chobotnice', 'krevetka'].sort());
+    assert.deepEqual(Nest.SPECIES_IDS.filter(Nest.isBugSp).sort(), [...BUGS, 'chobotnice', 'krevetka', 'motyl'].sort());
     for (const sp of BUGS) {
         const info = Nest.SPECIES[sp];
         assert.equal(info.tier, COMMON.includes(sp) ? 'bezne' : 'vzacne', sp);
@@ -62,7 +62,7 @@ test('starší vejce už nikde nepadá, vzácné losy bezobratlé berou a šance
     for (const id of old) assert.ok(!picks.has(id), id);
     assert.equal(picks.size, Nest.LIVE_SUPER.filter(id => !Nest.EGG_SHAPES[id].season).length);
     // Krevetka (28. 12. 2026) je super vzácná od začátku, přesunutí bezobratlí mezi super vzácnými nejsou
-    for (const legend of [false, true]) assert.deepEqual(Nest.packPool('super', legend).filter(Nest.isBugSp), legend ? [] : ['krevetka']);
+    for (const legend of [false, true]) assert.deepEqual(Nest.packPool('super', legend).filter(Nest.isBugSp), legend ? ['motyl'] : ['krevetka']);
     for (const sp of BUGS) assert.ok(Nest.packPool(COMMON.includes(sp) ? 'bezne' : 'vzacne').includes(sp), sp);
     // Vzácné vejce: druh se losuje rovnoměrně mezi vzácnými, bezobratlý má podíl jako ostatní
     const n = 12000;

@@ -12606,6 +12606,7 @@ language sql immutable set search_path = public as $$
                 ('bennu', 'super', 70, 'super', '["papyrusova"]', false, true),
                 ('dodo', 'super', 70, 'super', '["sedmibarevna"]', false, true),
                 ('origami', 'super', 70, 'super', '["cijogami"]', false, true),
+                ('motyl', 'super', 70, 'super', '["alebrije"]', false, true),
                 ('jezura', 'super', 70, 'super', '["pastelkova"]'::jsonb, false, false),
                 ('triceratops', 'super', 70, 'super', '["mozaikova"]', false, false), ('stegosaurus', 'super', 70, 'super', '["podzimni"]', false, false),
                 ('brachiosaurus', 'super', 70, 'super', '["pralesni"]', false, false), ('archaeopteryx', 'super', 70, 'super', '["drahokamova"]', false, false),
@@ -12647,6 +12648,7 @@ language sql immutable set search_path = public as $$
             "fajansove": {"tier": "super", "sp": "bennu", "legend": true},
             "ebenove": {"tier": "super", "sp": "dodo", "legend": true},
             "lakove": {"tier": "super", "sp": "origami", "legend": true},
+            "obsidianove": {"tier": "super", "sp": "motyl", "legend": true},
             "vazci": {"tier": "super", "sp": "vazka"}, "svetelkujici": {"tier": "super", "sp": "svetluska"},
             "kokon": {"tier": "super", "sp": "tarantule"}, "dubove": {"tier": "super", "sp": "rohac"},
             "sneci": {"tier": "super", "sp": "snek"}, "rumenicove": {"tier": "super", "sp": "rumenice"},
@@ -15959,7 +15961,7 @@ language sql immutable set search_path = public as $$
         ('uzovka', 'zidka'), ('varan', 'haj'), ('jezura', 'haj'),
         ('garuda', 'usvit'), ('aruna', 'usvit'), ('cikavac', 'vcelin'),
         ('lochneska', 'jezero'), ('jednorozec', 'paseka'), ('yatagarasu', 'svatyne'), ('hydra', 'bazina'), ('bazilisek', 'hrad'),
-        ('ohnivak', 'sad'), ('cinskydrak', 'vodopad'), ('bennu', 'oaza'), ('dodo', 'mauricius'), ('origami', 'dilna'),
+        ('ohnivak', 'sad'), ('cinskydrak', 'vodopad'), ('bennu', 'oaza'), ('dodo', 'mauricius'), ('origami', 'dilna'), ('motyl', 'obsidian'),
         ('triceratops', 'pravek'), ('stegosaurus', 'pravek'), ('brachiosaurus', 'pravek'), ('archaeopteryx', 'pravek'),
         ('koi', 'tun'), ('krevetka', 'tun')
     ) as d (sp, domov) where d.sp = p_sp
@@ -15968,7 +15970,7 @@ revoke all on function public.nest_domov_of(text) from public, anon, authenticat
 create or replace function public.nest_domov_ids() returns text[]
 language sql immutable set search_path = public as $$
     select array['pravek', 'jezirko', 'prales', 'zidka', 'dvorek', 'louka', 'dilna', 'hrad', 'ohen', 'sopka', 'sluj', 'stit', 'horska', 'oaza',
-        'savana', 'potok', 'laguna', 'kra', 'utes', 'nebesa', 'lotos', 'nora', 'kmen', 'haj', 'usvit', 'vcelin', 'jezero', 'paseka', 'svatyne', 'tun', 'tundra', 'zeland', 'koruna', 'bazina', 'sad', 'vodopad', 'mauricius', 'ctyrlistky']::text[]
+        'savana', 'potok', 'laguna', 'kra', 'utes', 'nebesa', 'lotos', 'nora', 'kmen', 'haj', 'usvit', 'vcelin', 'jezero', 'paseka', 'svatyne', 'tun', 'tundra', 'zeland', 'koruna', 'bazina', 'sad', 'vodopad', 'mauricius', 'ctyrlistky', 'obsidian']::text[]
 $$;
 revoke all on function public.nest_domov_ids() from public, anon, authenticated;
 
@@ -19153,9 +19155,11 @@ revoke all on function public.conquest_round_fast(public.conquest_games), public
 --     nest_domov_of, nest_domov_ids), viz docs/sovicka/186-ctyrlistkova-louka.md.
 -- 137: šest vzácných druhů je běžných, Fénix a Dráček jsou legendární (nest_admin_catalog), viz docs/sovicka/184-presun-vzacnosti.md.
 -- 138: mlynařík dlouhoocasý (ptáci z ČR) v katalogu Hnízda (nest_admin_catalog: species i real), viz docs/sovicka/187-mlynarik-dlouhoocasy.md.
+-- 139: legendární Obsidiánový motýl a jeho domov Obsidiánová jeskyně (nest_admin_catalog, nest_domov_of, nest_domov_ids), viz
+--     docs/sovicka/188-obsidianovy-motyl.md.
 delete from public.conquest_games g where g.status = 'lobby' and g.preset in ('cesko-12h', 'afrika-7d')
     and not exists (select 1 from public.conquest_players c where c.game_id = g.id);
 create or replace function public.schema_version() returns integer
-language sql immutable as $$ select 138 $$;
+language sql immutable as $$ select 139 $$;
 revoke all on function public.schema_version() from public, anon;
 grant execute on function public.schema_version() to authenticated;
