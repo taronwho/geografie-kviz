@@ -28,7 +28,7 @@ test('Animaci má voda, vítr ve větvích, květy, déšť a vyhřívání, ost
         'potok: Zalovit v potoce': ['ptakopysk'],
         'utes: Ponořit se do vln': ['alkoun'],
         'tun: Prohledat oblázky': ['koi', 'krevetka'],
-        'koruna: Houpat se ve větru': ['cetie', 'drozd', 'havran', 'holub', 'kolibrik', 'kos', 'krkavec', 'penkava', 'sojka', 'stehlik', 'straka'],
+        'koruna: Houpat se ve větru': ['cetie', 'drozd', 'havran', 'holub', 'kolibrik', 'kos', 'krkavec', 'mlynarik', 'penkava', 'sojka', 'stehlik', 'straka'],
         'louka: Poletovat mezi květy': ['stehlik'],
         'louka: Prolézt se po květech': ['beruska', 'rumenice', 'snek', 'svetluska'],
         'prales: Osvěžit se v dešti': ['barvirska', 'chameleon', 'dvoubarva', 'golias', 'kakadu', 'rohatka', 'strasna', 'tarantule', 'trojbarva'],

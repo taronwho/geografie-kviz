@@ -576,6 +576,19 @@ for _n, _base, _eyes in (
     ('parukarka-3', {**_KOI, 'w': 5.0, 'grow': 6, 'bulge': 0, 'skin_tol': 200, 'line': (62, 24, 34)}, [{'ell': (574.0, 438.0, 21.5, 19.5), 'peri': (0, 50, 0.7)}]),
     ('parukarka-4', {**_KOI, 'w': 5.0, 'grow': 6, 'bulge': 0, 'skin_tol': 200, 'line': (62, 24, 34)}, [{'ell': (577.5, 409.5, 21.0, 19.0), 'peri': (0, 49, 0.7)}]),
     ('parukarka-5', {**_KOI, 'w': 5.0, 'grow': 6, 'bulge': 0, 'skin_tol': 200, 'line': (62, 24, 34)}, [{'ell': (588.5, 402.0, 22.0, 20.5), 'peri': (0, 53, 0.7)}]),
+    ('mlynarik-1', {**_KOI, 'w': 4.5, 'grow': 5, 'bulge': 0, 'skin_tol': 200, 'line': (62, 24, 34)}, [
+        {'ell': (541.5, 631.0, 17.0, 14.0), 'in': 1},
+        {'ell': (609.5, 626.5, 5.5, 12.0), 'in': -1, 'tear': None, 'sparks': []}]),
+    ('mlynarik-2', {**_KOI, 'w': 4.5, 'grow': 5, 'bulge': 0, 'skin_tol': 200, 'line': (62, 24, 34)}, [
+        {'ell': (543.5, 576.0, 17.5, 14.5), 'in': 1},
+        {'ell': (619.5, 570.5, 6.5, 13.0), 'in': -1, 'tear': None, 'sparks': []}]),
+    ('mlynarik-3', {**_KOI, 'w': 4.5, 'grow': 5, 'bulge': 0, 'skin_tol': 200, 'line': (62, 24, 34)}, [
+        {'ell': (569.0, 514.5, 17.5, 14.5)}]),
+    ('mlynarik-4', {**_KOI, 'w': 5.0, 'grow': 6, 'bulge': 0, 'skin_tol': 200, 'line': (62, 24, 34)}, [
+        {'ell': (568.5, 488.5, 20.5, 18.0)}]),
+    ('mlynarik-5', {**_KOI, 'w': 5.0, 'grow': 6, 'bulge': 0, 'skin_tol': 200, 'line': (62, 24, 34)}, [
+        {'ell': (550.5, 487.0, 22.0, 18.5), 'in': 1},
+        {'ell': (647.5, 480.0, 7.5, 16.5), 'in': -1, 'tear': None, 'sparks': []}]),
 ):
     EYES[f'hnizdo-{_n}'] = {'make': VSE, 'base': _base, 'eyes': _eyes}
 # Modřinka: víčko pokračuje v tmavém pruhu přes oko, prstenec kolem oka je ale hlavně obrys oka a světlé tváře. Místo je kousek pruhu
@@ -1195,6 +1208,26 @@ SPECKS_KEEP = [
     ('hnizdo-parukarka-3', 262, 180, 12, 'tmavá skvrnka peří chocholky u světlého lemu'),
     ('hnizdo-parukarka-3', 326, 304, 18, 'jemná kresba peří na bílé hrudi'),
     ('hnizdo-parukarka-5', 338, 288, 16, 'jemná kresba peří na bílé hrudi'),
+    ('hnizdo-mlynarik-1', 229, 314, 14, 'jemná kresba peří u světlého lemu hlavy'),
+    ('hnizdo-mlynarik-1', 301, 346, 18, 'jemná kresba peří na bílé hrudi'),
+    ('hnizdo-mlynarik-1', 293, 387, 22, 'jemná kresba peří na bílém bříšku'),
+    ('hnizdo-mlynarik-1', 201, 409, 14, 'špička ocasního pírka'),
+    ('hnizdo-mlynarik-2', 288, 277, 14, 'jemná kresba peří na tváři'),
+    ('hnizdo-mlynarik-2', 309, 266, 16, 'jemná kresba peří nad vzdáleným okem'),
+    ('hnizdo-mlynarik-2', 305, 354, 22, 'jemná kresba peří na bílé hrudi'),
+    ('hnizdo-mlynarik-2', 184, 397, 20, 'jemná kresba u kořene ocasu'),
+    ('hnizdo-mlynarik-3', 295, 237, 14, 'jemná kresba peří nad okem'),
+    ('hnizdo-mlynarik-3', 305, 302, 16, 'jemná kresba peří na bílé hrudi'),
+    ('hnizdo-mlynarik-3', 310, 341, 28, 'jemná kresba peří na bílém břiše'),
+    ('hnizdo-mlynarik-3', 291, 369, 20, 'jemná kresba peří na bílém břiše'),
+    ('hnizdo-mlynarik-4', 303, 271, 18, 'jemná kresba peří na tváři'),
+    ('hnizdo-mlynarik-4', 314, 333, 30, 'jemná kresba peří na bílé hrudi'),
+    ('hnizdo-mlynarik-4', 301, 350, 20, 'jemná kresba peří na bílém břiše'),
+    ('hnizdo-mlynarik-4', 166, 386, 22, 'jemná kresba u kořene ocasu'),
+    ('hnizdo-mlynarik-5', 322, 290, 18, 'jemná kresba peří na tváři'),
+    ('hnizdo-mlynarik-5', 326, 322, 26, 'jemná kresba peří na bílé hrudi'),
+    ('hnizdo-mlynarik-5', 299, 370, 18, 'jemná kresba peří na bílém břiše'),
+    ('hnizdo-mlynarik-5', 324, 240, 16, 'vzdálené oko na okraji bílé hlavy'),
 ]
 
 

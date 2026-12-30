@@ -273,7 +273,7 @@
         koruna: {
             name: 'Hnízdo ve větvích', short: 'Větve', where: 'v hnízdě ve větvích', to: 'do hnízda ve větvích',
             text: 'Hnízdo z proutků v koruně stromu, s listím kolem a výhledem do krajiny.',
-            sp: [], hosts: ['kos', 'stehlik', 'sojka', 'straka', 'holub', 'havran', 'krkavec', 'drozd', 'kolibrik', 'cetie', 'penkava'], plan: [],
+            sp: [], hosts: ['kos', 'stehlik', 'sojka', 'straka', 'holub', 'havran', 'krkavec', 'drozd', 'kolibrik', 'cetie', 'penkava', 'mlynarik'], plan: [],
             care: { label: 'Houpat se ve větru', icon: 'leaf', text: 'Větve se pomalu houpou a listí šumí.',
                 guest: {
                     kos: { text: 'Větve se houpou a kos k tomu zpívá. Nejradši ráno a večer, z nejvyššího místa v okolí.' },
@@ -286,7 +286,8 @@
                     drozd: { text: 'Drozd zpívá na větvi ještě před východem slunce.' },
                     kolibrik: { text: 'Kolibřík si sedne na nejtenčí větvičku. Váží jen asi tři gramy.' },
                     cetie: { text: 'Cetie se schová v listí a hlasitě zazpívá. Vidět není.' },
-                    penkava: { text: 'Pěnkava si splétá úhledné miskovité hnízdo z mechu a lišejníků přímo v rozsoše větví.' }
+                    penkava: { text: 'Pěnkava si splétá úhledné miskovité hnízdo z mechu a lišejníků přímo v rozsoše větví.' },
+                    mlynarik: { text: 'Mlynařík si z mechu, lišejníků a pavučin splétá kulaté hnízdo přímo mezi větvičkami a uvnitř ho vystýlá pírky.' }
                 } }
         },
         // Bažina (29. 12. 2026, oddíl 177): podle Pausania vyrostla lernská Hydra pod platanem u pramene
