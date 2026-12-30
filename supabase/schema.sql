@@ -12567,6 +12567,7 @@ language sql immutable set search_path = public as $$
                 ('modrinka', 'bezne', 70, 'malba', '[]', false, false),
                 ('penkava', 'bezne', 70, 'malba', '[]', false, false),
                 ('parukarka', 'bezne', 70, 'malba', '[]', false, false),
+                ('mlynarik', 'bezne', 70, 'malba', '[]', false, false),
                 ('chameleon', 'vzacne', 70, 'malba', '[]', false, false), ('jesterka', 'bezne', 70, 'malba', '[]', false, false),
                 ('uzovka', 'vzacne', 70, 'malba', '[]', false, false), ('varan', 'vzacne', 70, 'malba', '[]', false, false),
                 ('kareta', 'vzacne', 70, 'malba', '[]', false, false),
@@ -12682,7 +12683,7 @@ language sql immutable set search_path = public as $$
             "americky", "sykora", "kos", "vrabec", "cap", "vlastovka", "kachna", "cervenka", "stehlik", "sojka", "straka",
             "strakapoud", "holub", "brhlik", "postolka", "havran", "rousny", "belavy", "krahujova", "snezna", "bradaty", "vyr",
             "blakiston", "trpaslici", "lednacek", "tukan", "plamenak", "papuchalk", "kivi", "pav", "kolibrik", "husa", "labut",
-            "pelikan", "kakadu", "ara", "krkavec", "alkoun", "drozd", "cetie", "emu", "tinama", "sokol", "kulik", "vlhovec", "dudek", "vlha", "modrinka", "penkava", "parukarka",
+            "pelikan", "kakadu", "ara", "krkavec", "alkoun", "drozd", "cetie", "emu", "tinama", "sokol", "kulik", "vlhovec", "dudek", "vlha", "modrinka", "penkava", "parukarka", "mlynarik",
             "chameleon", "jesterka", "uzovka", "varan", "kareta", "konik", "mlok", "strasna", "dvoubarva", "barvirska", "trojbarva", "rohatka", "koi",
             "beruska", "vazka", "svetluska", "tarantule",
             "rohac", "snek", "rumenice", "tesarik", "golias", "chobotnice"]'::jsonb)
@@ -19151,9 +19152,10 @@ revoke all on function public.conquest_round_fast(public.conquest_games), public
 -- 136: želvička z Novoročního vejce má vlastní domov Čtyřlístková louka a dospěje za 22 dní jako hýlek (nest_admin_catalog,
 --     nest_domov_of, nest_domov_ids), viz docs/sovicka/186-ctyrlistkova-louka.md.
 -- 137: šest vzácných druhů je běžných, Fénix a Dráček jsou legendární (nest_admin_catalog), viz docs/sovicka/184-presun-vzacnosti.md.
+-- 138: mlynařík dlouhoocasý (ptáci z ČR) v katalogu Hnízda (nest_admin_catalog: species i real), viz docs/sovicka/187-mlynarik-dlouhoocasy.md.
 delete from public.conquest_games g where g.status = 'lobby' and g.preset in ('cesko-12h', 'afrika-7d')
     and not exists (select 1 from public.conquest_players c where c.game_id = g.id);
 create or replace function public.schema_version() returns integer
-language sql immutable as $$ select 137 $$;
+language sql immutable as $$ select 138 $$;
 revoke all on function public.schema_version() from public, anon;
 grant execute on function public.schema_version() to authenticated;
