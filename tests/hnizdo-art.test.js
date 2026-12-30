@@ -521,7 +521,8 @@ test('snímky křídel sedí na tělo pixel po pixelu, oči a obličej zůstanou
             assert.ok(r.seamPx > (owl ? 500 : 200) && r.seam < 4, `${wings}: šev bez posunu (${JSON.stringify(r)})`);
             // U tvorů s dlouhými složenými křídly (pterodaktyl) zmizí se zvednutím i jejich špička dál od nové vrstvy: trochu víc rozdílu
             // Bennu ve fázi 5 má složené křídlo až přes ocas, s rozpjatými křídly jeho špička zmizí (oddíl 137)
-            const outMax = owl ? 0.0005 : wings === 'hnizdo-bennu-5-kridla' ? 0.005 : 0.003;
+            // Modřinka: stejně zmizí špička složeného křídla u ocasu, z malého ptáčka je to větší podíl (oddíl 138)
+            const outMax = owl ? 0.0005 : /^hnizdo-modrinka-/.test(wings) ? 0.03 : wings === 'hnizdo-bennu-5-kridla' ? 0.005 : 0.003;
             assert.ok(r.outBad < outMax, `${wings}: mimo křídla stejná maska scény (${JSON.stringify(r)})`);
             assert.ok(r.ghost < 40, `${wings}: maska s křídly neodkryje místo bez peří (${JSON.stringify(r)})`);
             assert.ok(r.wing > 0.012, `${wings}: křídla se pohnula (${JSON.stringify(r)})`);
