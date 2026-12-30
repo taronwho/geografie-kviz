@@ -74,11 +74,11 @@ test('Moje data, smazání účtu a právní stránky', { skip: !chromium && 'Pl
     };
     const shot = async (tab, name) => { if (SHOTS) await tab.screenshot({ path: path.join(SHOTS, name), fullPage: true }); };
 
-    await t.test('po přihlášení přes Google hra jednou nabídne přezdívku (jméno z Googlu ostatní neuvidí)', async () => {
+    await t.test('po přihlášení přes Google si hráč vybere přezdívku (jméno z Googlu ostatní neuvidí)', async () => {
         const page = await open({ entries: { 'mudrlant.nickPending': JSON.stringify(Date.now()) } });
         await page.goto();
         await page.tab.waitForSelector('#nick-input', { timeout: 20000 });
-        assert.equal(await page.tab.inputValue('#nick-input'), 'Jana', 'návrh z křestního jména');
+        assert.equal(await page.tab.inputValue('#nick-input'), '', 'jméno z Googlu se nenabízí');
         await page.tab.fill('#nick-input', 'Janička');
         await page.tab.click('#nick-offer button[type="submit"]');
         await page.tab.waitForFunction(() => !document.getElementById('nick-input'));

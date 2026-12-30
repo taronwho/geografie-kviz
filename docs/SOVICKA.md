@@ -197,6 +197,7 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [187. Profil hráče: jméno obrázku, vlastní výsledky a vzájemné výhry (30. 12. 2026)](sovicka/187-profil-hrace.md)
 - [187. Mlynařík dlouhoocasý: šestý pták z rozšíření českých ptáků (30. 12. 2026, schéma 138)](sovicka/187-mlynarik-dlouhoocasy.md)
 - [188. Obsidiánový motýl a Obsidiánová jeskyně (30. 12. 2026, schéma 139)](sovicka/188-obsidianovy-motyl.md)
+- [189. Vstup do účtu: věk, podmínky a přezdívka (30. 12. 2026, schéma 141)](sovicka/189-vstup-do-uctu.md)
 - [190. Kratší texty otázek, víc fotek u slohů a korektura češtiny (30. 12. 2026)](sovicka/190-kratsi-texty-a-cestina.md)
 - [191. Neutrální tituly a názvy odznaků (30. 12. 2026)](sovicka/191-neutralni-tituly.md)
 - [192. Připomínka neodehraného zápasu ve hře a stejně velké okno profilu tvora (30. 12. 2026)](sovicka/192-pripominka-turnaje.md)
