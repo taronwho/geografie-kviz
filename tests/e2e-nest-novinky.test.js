@@ -384,7 +384,7 @@ test('Hnízdo oddíl 22: Navíc, oblíbené jídlo, učení, úklid, zima, výzd
         for (const el of await tab.$$('[data-nest-layer="vyzdoba"] [data-deco]')) {
             const box = rect(await el.boundingBox());
             const name = await el.getAttribute('data-deco');
-            for (const b of buttons) assert.equal(overlap(box, b), 0, `${name} nezakryje tlačítko`);
+            for (const b of buttons) assert.equal(overlap(box, b), 0, `${name} nezakryje tlačítko ${JSON.stringify([box, b])}`);
             if (name === 'venecek') assert.ok(overlap(box, { l: owl.l + (owl.r - owl.l) * 0.25, r: owl.r - (owl.r - owl.l) * 0.25, t: owl.t, b: owl.b }) === 0, 'věneček je vedle tvora');
         }
         await shot(tab, 'novinky-vyzdoba');

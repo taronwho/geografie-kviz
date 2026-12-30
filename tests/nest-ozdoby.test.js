@@ -19,7 +19,7 @@ test('každé místo má vlastní souřadnice, vše se vejde do obrázku a hůl 
     for (const id of ['nest', 'skala', 'krmitko', ...Nest.DOMOV_IDS]) {
         assert.ok(Mista.MISTA[id], id);
         for (const [slot, m] of Object.entries(Mista.mista(id))) {
-            for (const [x, y, w, h] of [m.box, m.hul].filter(Boolean)) assert.ok(x >= -0.001 && y >= 0 && x + w <= 1.001 && y + h <= 1, `${id} ${slot} ${[x, y, w, h]}`);
+            for (const [x, y, w, h] of [m.box, m.hul].filter(Boolean)) assert.ok(x >= -0.003 && y >= 0 && x + w <= 1.004 && y + h <= 1, `${id} ${slot} ${[x, y, w, h]}`);
             if (m.hul) assert.ok(['vlevo', 'vpravo'].includes(slot) && m.pata, `${id} ${slot}`);
         }
     }

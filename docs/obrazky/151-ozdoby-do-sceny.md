@@ -1,4 +1,4 @@
-# 151. Ozdoby do scény a hůl (30. 12. 2026)
+## 151. Ozdoby do scény a hůl (30. 12. 2026)
 
 - 22 obrázků `scena-<id>.webp`, `scena-pata.webp` (trs trávy) a `scena-vetrnik-vrtulka.webp` dělá bez kreditů
   `python3 scripts/ozdoby-scena.py` z hotových `predmet-<id>.webp`.

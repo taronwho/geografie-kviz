@@ -1,4 +1,4 @@
-# 204. Ozdoby jako součást hnízda (30. 12. 2026)
+## 204. Ozdoby jako součást hnízda (30. 12. 2026)
 
 Hráč: ozdoby „jsou jako pěst na oko, prostě jenom tak jak nějaký nálepky na obrazovce“, rozmístění „chce dobře promyslet, aby to dávalo
 smysl“, některé se mohou „pohybovat ve vánku“ a po klepnutí se mají „rozkývat“.
