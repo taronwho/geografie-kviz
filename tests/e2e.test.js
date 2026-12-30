@@ -348,14 +348,14 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
         assert.match(mastery, /Mistrovství: Zeměpis/);
         assert.match(mastery, /Poznáno \d+ polož/);
         assert.match(mastery, /Do další hvězdičky chybí \d+ polož/);
-        assert.match(mastery, /3 hvězdičky:.*Navigátor.*Kompas/);
-        assert.match(mastery, /5 hvězdiček:.*Mistr oboru/);
-        // Sada doplňků tématu: kus za zběhlost, za 300 a za 1000 správných odpovědí v tématu (odznaky Objevitel a Pán zeměkoule)
+        assert.match(mastery, /3 hvězdičky:.*Navigační eso.*Kompas/);
+        assert.match(mastery, /5 hvězdiček:.*Špička oboru/);
+        // Sada doplňků tématu: kus za zběhlost, za 300 a za 1000 správných odpovědí v tématu (odznaky Hvězda výprav a Ikona zeměkoule)
         assert.deepEqual(await tab.$$eval('[data-set-piece]', nodes => nodes.map(node => node.dataset.setPiece)), ['kompas', 'cestovatelsky-klobouk', 'globus']);
         assert.match(mastery, /Sada pro Mudrlantasprávně v tématu: \d+/);
         assert.match(mastery, /Kompas\s*3 hvězdičky nebo 12 správně v řadě/);
         assert.match(mastery, /Cestovatelský klobouk\s*300 správných \(odznak Hvězda výprav\)/);
-        assert.match(mastery, /Globus\s*1000 správných \(odznak Pán zeměkoule\)/);
+        assert.match(mastery, /Globus\s*1000 správných \(odznak Ikona zeměkoule\)/);
         await tab.click('[data-dialog-back]');
         await tab.waitForSelector('#dialog-overlay [data-mastery-dialog]');
         await closeDialogs(tab);
@@ -2155,7 +2155,7 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
 
     await t.test('sovy titulů: záložka Postup, okno Úrovně a tituly a oslava nového titulu ukazují sovu stupně titulu v barvě obleku', async () => {
         const core = require('../quiz-core.js');
-        // Kousek pod úrovní 7 (Učeň): první správná odpověď přinese nový titul a s ním sovu druhého stupně; zelený talár (úroveň 6)
+        // Kousek pod úrovní 7 (Učenlivá hlava): první správná odpověď přinese nový titul a s ním sovu druhého stupně; zelený talár (úroveň 6)
         const { context, tab, log } = await setup(browser, { storage: {
             'mudrlant.progress': JSON.stringify({ xp: core.xpForLevel(7) - 5, counters: {}, badges: {} }),
             'mudrlant.look': JSON.stringify({ robe: 'zelena', acc: { face: { id: 'bryle', color: 'original' } } })
@@ -2185,7 +2185,7 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
         await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
         assert.equal(await nav.currentTab(tab), 'postup');
 
-        // Správná odpověď → úroveň 7 → oslava „Nový titul: Učeň“ se sovou druhého stupně v zeleném taláru
+        // Správná odpověď → úroveň 7 → oslava „Nový titul: Učenlivá hlava“ se sovou druhého stupně v zeleném taláru
         await nav.daily(tab, 'zemepis');
         await waitForQuestion(tab);
         const data = await readRound(tab);
