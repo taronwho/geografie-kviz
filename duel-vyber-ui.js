@@ -111,7 +111,8 @@
             if (done) borrowed.push(...picks);
             return { ...round, picks: done ? picks : [], done };
         });
-        const otherOffer = free ? [...K.OTHER_IDS] : Balicek.otherOffer(prep.seed);
+        // Karty za božské tvory (oddíl 180) jsou na výběr vždy, hra je ale sama do balíčku nedá
+        const otherOffer = [...(base.divine || []), ...(free ? K.OTHER_IDS : Balicek.otherOffer(prep.seed))];
         const eggs = Balicek.EGGS_OPEN ? Balicek.eggOffer(base.eggs, prep.looks).map(card => Alba.withLook(state, card, today)) : [];
         // kept = co ze šesti ostatních karet pořád platí: karta z nabídky a nejvýš jedno vejce, které hráč pořád smí mít
         const kept = Losovani.capped([...new Set(prep.others || [])].filter(id => otherOffer.includes(id) || eggs.some(e => e.id === id)))
@@ -152,7 +153,7 @@
         // Kdyby výměny z dřívějška vzaly kartu, která by teď chyběla, platí samá doporučení
         if (p.rounds.some((round, i) => next.picks[i].length !== round.pick)) next.picks = p.rounds.map(round => round.best);
         // Chybějící ostatní karty hra doplní, ty zvolené zůstanou (třeba když hráč přišel o vlastní kartu super vzácného vejce)
-        if (!p.othersDone) next.others = [...p.kept, ...Losovani.others(key, R.OTHERS - p.kept.length, p.kept, p.otherOffer)];
+        if (!p.othersDone) next.others = [...p.kept, ...Losovani.others(key, R.OTHERS - p.kept.length, p.kept, p.otherOffer.filter(x => !K.OTHERS[x].divine))];
         return next;
     };
     // Namíchat: jiný hotový balíček. Proti botům nové semínko, tedy nové karty z celé hry. Proti lidem semínko dává server, tak se
@@ -207,7 +208,7 @@
     // Proti botům jsou v okně výměny druhy v záložkách. ids = karty na výběr, held = karty, které strop druhu drží plný
     const kindsFor = (p, id) => ['pomucka', 'prostredi', 'lest'].map(kind => {
         const ids = spareFor(p, id).filter(x => K.OTHERS[x].k === kind);
-        return { kind, ids: ids.sort((a, b) => K.OTHERS[a].c - K.OTHERS[b].c), held: ids.length ? [] : p.others.filter(x => x !== id && Karta.kindOf(x) === kind) };
+        return { kind, ids: ids.sort((a, b) => Boolean(K.OTHERS[b].divine) - Boolean(K.OTHERS[a].divine) || K.OTHERS[a].c - K.OTHERS[b].c), held: ids.length ? [] : p.others.filter(x => x !== id && Karta.kindOf(x) === kind) };
     });
     // Vejce, která smí přijít místo karty id. V balíčku je nejvýš jedno, proto je prázdné, když tam už jiné je
     const eggsFor = (p, id) => (p.others.includes(id) && (K.EGGS[id] || !Balicek.eggOf(p.others)) ? p.eggs.filter(e => e.id !== id).map(e => e.id) : []);
