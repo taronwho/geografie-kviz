@@ -322,10 +322,6 @@
         skala: { k: 'prostredi', name: 'Pískovcová skála', c: 2, env: { guardShield: 1 } },
         kra: { k: 'prostredi', name: 'Ledová kra', c: 2, env: { atkAll: -1, except: ['tucnak', 'snezna'] } },
         sopka: { k: 'prostredi', name: 'Sopečná jeskyně', c: 2, env: { endDmgAll: 1 } },
-        // Prostředí za vychovaného božského tvora (oddíl 180): divine = druh, kterého musí mít hráč doma v dospělosti. Nelosují se
-        zrod: { k: 'prostredi', name: 'Zrod světa', c: 2, divine: 'pchanku', env: { hpAll: 1 } },
-        svitani: { k: 'prostredi', name: 'První svítání', c: 2, divine: 'kejhal', env: { drawCorrect: 1 } },
-        cesta: { k: 'prostredi', name: 'Cesta slunce', c: 2, divine: 'cheprer', env: { endHeal: 1 } },
         ostruzini: { k: 'lest', name: 'Ostružiní', c: 2, trig: 'attack' },
         'mrtvy-brouk': { k: 'lest', name: 'Dělá mrtvého', c: 1, trig: 'death' },
         ukryt: { k: 'lest', name: 'Úkryt v listí', c: 1, trig: 'attackCreature' },
@@ -335,9 +331,7 @@
         ozvena: { k: 'lest', name: 'Ozvěna', c: 2, trig: 'playPomucka' },
         mlha: { k: 'lest', name: 'Ranní mlha', c: 1, trig: 'playCreature' }
     };
-    // Karty, které má každý (losuje z nich hra i boti), a karty jen pro toho, kdo vychoval božského tvora
-    const OTHER_IDS = Object.keys(OTHERS).filter(id => !OTHERS[id].divine);
-    const DIVINE_IDS = Object.keys(OTHERS).filter(id => OTHERS[id].divine);
+    const OTHER_IDS = Object.keys(OTHERS);
     const OTHER_KINDS = { pomucka: 'Pomůcka', prostredi: 'Prostředí', lest: 'Lest', vejce: 'Vejce' };
 
     // --- Vejce (85.34): jedna karta pro každou vzácnost, vlastní karta vejce z Hnízda mění jen vzhled ---
@@ -389,5 +383,5 @@
         return SUPER_GROUPS[id] || '';
     };
 
-    return { VERSION, RULES, GROUP_IDS, GROUPS, TIERS, KEYWORDS, SPECIES, SPECIES_IDS, bodyHint, TOKENS, WATER, OTHERS, OTHER_IDS, DIVINE_IDS, OTHER_KINDS, EGGS, EGG_IDS, eggPool, BOTS, BOT_IDS, SUPER_GROUPS, groupRule };
+    return { VERSION, RULES, GROUP_IDS, GROUPS, TIERS, KEYWORDS, SPECIES, SPECIES_IDS, bodyHint, TOKENS, WATER, OTHERS, OTHER_IDS, OTHER_KINDS, EGGS, EGG_IDS, eggPool, BOTS, BOT_IDS, SUPER_GROUPS, groupRule };
 });

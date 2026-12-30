@@ -133,7 +133,7 @@ test('SQL: boti v Dobývání (blok 42)', { skip: !available && 'PostgreSQL nen�
     });
 
     await t.test('Rychlá hra: boty přidává správce lobby (kdo je v ní nejdéle), po jeho odchodu další; boti nikdy; s posledním člověkem boti odejdou', () => {
-        const preset = json(as(C, 'select conquest_lobby();')).open.find(g => g.preset === 'cesko-12h');
+        const preset = json(as(C, 'select conquest_lobby();')).open.find(g => g.preset === 'cesko-20m');
         let summary = json(as(C, `select conquest_join('${preset.id}', null, 'cervena', 'lev');`));
         assert.equal(summary.admin, true, 'první, kdo se přidal, je správce');
         clock = plus(clock, 5);

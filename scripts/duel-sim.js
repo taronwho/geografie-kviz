@@ -321,21 +321,6 @@ module.exports = { randomDeck, playerDeck, playerOf, playOne, fatigueLost, runSp
 if (require.main === module) {
     const mode = process.argv[2] || 'druhy';
     const label = process.env.LABEL || 'druhy';
-    // Prostředí: strana A má v balíčku vždy danou kartu, strana B náhodný balíček (i karty za božské tvory, oddíl 180)
-    if (mode === 'prostredi') {
-        const n = Number(process.env.N) || 6000;
-        const only = process.env.KARTA ? process.env.KARTA.split(',') : Object.keys(K.OTHERS).filter(id => K.OTHERS[id].k === 'prostredi');
-        for (const acc of [null, [0.8, 0.8], [0.8, 0.5]]) for (const id of only) {
-            const res = runMatch({ n, label: 'prostredi', make: seed => {
-                const [a, b] = [randomDeck(seed, 'a'), randomDeck(seed, 'b')];
-                const at = a.findIndex(card => K.OTHERS[card.id] && K.OTHERS[card.id].k === 'prostredi');
-                a[at < 0 ? a.length - 1 : at] = { id };
-                return { decks: [a, b], ...(acc ? { acc } : {}) };
-            } });
-            console.log(acc ? `odpovědi ${acc.join(' proti ')}` : 'běžné odpovědi', id, JSON.stringify(res));
-        }
-        return;
-    }
     if (mode === 'souperi') {
         const n = Number(process.env.N) || 1000;
         for (const [player, { name }] of Object.entries(PLAYERS)) {

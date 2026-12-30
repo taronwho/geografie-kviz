@@ -259,7 +259,7 @@
     // 130 = Vlha pestrá (ptáci z ČR) v katalogu Hnízda.
     // 131 = Hydra a bazilišek v katalogu Hnízda, domov Bažina u platanu.
     // 132 = pět legendárních tvorů v katalogu Hnízda, domovy Sad, Vodopád a Ostrovní les.
-    const REQUIRED_SCHEMA = 133;
+    const REQUIRED_SCHEMA = 134;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)
     const HISTORY_SIZE = 1500;
     const REQUEST_TIMEOUT = 12000;
@@ -12018,7 +12018,6 @@
             const right = choices.find(choice => choice && choice.correct && choice.id);
             const ref = round.answerRef;
             const details = answerDetails();
-            if (round.correct === true) nestStar();
             writeJson(Stats.KEY, Stats.record(readJson(Stats.KEY), {
                 topic: current.topic, category: current.category, correct: round.correct === true, gaveUp: Boolean(round.gaveUp),
                 hints: details.hints, known: typeof current.known === 'boolean' ? current.known : null, ms: details.ms, mode,
@@ -12030,7 +12029,6 @@
     // Odpověď z her mimo Statistiky (Bleskovka, Přežití, Půlnoční výzva, Boss, Karetní duel, Dobývání, Učit se v Hnízdě): jen počet správně
     // podle témat pro cíle božských vajec (docs/sovicka/139-bozska-vejce-za-cile.md)
     const statsOther = (topic, correct) => {
-        if (correct) nestStar();
         if (!Stats || !topic || devActive()) return;
         try { writeJson(Stats.KEY, Stats.recordOther(readJson(Stats.KEY), topic, correct)); } catch (error) { console.error(error); }
     };
@@ -16287,8 +16285,6 @@
     // Schopnosti tvorů (oddíl 23): správná odpověď (kapky v tématu tvorovi doma a parťákovi; v klidné hře i Moudrost) a dohraná odvážná
     // hra (Odvaha). Jen záznam, nic se tím v kvízu nemění; bez Hnízda nic.
     const nestNote = (kind, ctx = {}) => { try { if (nestCtl && nestCtl.note) nestCtl.note(kind, ctx); } catch (error) { /* Hnízdo nesmí rozbít hru */ } };
-    // Hvězda dne na božských vejcích (nest-bozske.js, oddíl 180): správná odpověď v kterékoli hře, nebo dohraná hra dne
-    const nestStar = () => { try { if (nestCtl && nestCtl.star) nestCtl.star(); } catch (error) { /* Hnízdo nesmí rozbít hru */ } };
     // Věta k zapamatování z otázky (první věta popisu do 200 znaků s doplněným názvem), jako u učení tvora v Hnízdě
     const nestFact = (data) => {
         const first = String((data && data.questionText) || '').replace(/\s+/g, ' ').trim().split(/(?<=[.!?])\s+(?=[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ0-9„])/)[0] || '';
@@ -16299,7 +16295,6 @@
     // day = den, ke kterému hra dne patří: dohraná po půlnoci dostane odměnu za svůj den a dnešní zůstane na dnešní hru
     const nestGame = (game, { day = '', ...ctx } = {}) => {
         markPlayed();
-        nestStar();
         if (zvukyHra && game !== 'vyzva' && game !== 'trenink') zvukyHra.gameDone();
         try {
             if (!nestCtl) return;

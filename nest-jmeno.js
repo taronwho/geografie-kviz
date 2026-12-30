@@ -97,10 +97,7 @@
         cinskydrak: ['Lung', 'Dešťák', 'Perlík', 'Peřej', 'Vousáč', 'Nefrit', 'Mlžníček', 'Štěstík'],
         bennu: ['Ranní paprsek', 'Nil', 'Lotosek', 'Chocholka', 'Rákosníček', 'Papyrus', 'Bledule', 'Rozbřesk'],
         dodo: ['Dodík', 'Mauric', 'Kolébal', 'Baculka', 'Ebínek', 'Oříšek', 'Plodík', 'Batolák'],
-        origami: ['Skládanka', 'Papírek', 'Lístek', 'Šustík', 'Přehyb', 'Hrana', 'Obálka', 'Archík'],
-        pchanku: ['Chaosek', 'Horák', 'Obřík', 'Nebeklenek', 'Kamínek', 'Mlhovín', 'Prvník', 'Kolos'],
-        kejhal: ['Úsvitek', 'Zlatohlas', 'Kejhalka', 'Rozednílek', 'Paprsek', 'Gagík', 'Jitřenka', 'Zobáček'],
-        cheprer: ['Skarab', 'Kulička', 'Lazur', 'Rozbřesk', 'Koulik', 'Zlatokrov', 'Nilek', 'Sluníčko']
+        origami: ['Skládanka', 'Papírek', 'Lístek', 'Šustík', 'Přehyb', 'Hrana', 'Obálka', 'Archík']
     };
     // Neznámý druh, který není sova (nový tvor bez vlastního seznamu): jména bez sovího nádechu
     const NEUTRAL_NAMES = ['Puntík', 'Kulička', 'Hvězdička', 'Bambulka', 'Lískáček', 'Šiška', 'Knoflík', 'Jiskřička'];

@@ -15,8 +15,8 @@
     const zvykaText = (next, left) => `Zvyká si na jméno ${next}, ještě ${daysText(left)}.`;
     // Vzácnost vylíhlého mláděte: vždy z údajů o druhu (Nest.rankOf, tier v SPECIES), nikdy podle toho, že to není sova. Dřív okno
     // tvrdilo „Super vzácný tvor“ u každého ptáka, plaza i bezobratlého (hlášení hráče 25. 12. 2026). U běžného druhu nic
-    const TIER_TEXT = { bezne: '', vzacne: 'Vzácný druh.', super: 'Super vzácný tvor.', legend: 'Legendární tvor.', bozske: 'Božský tvor.' };
-    const tierText = (Nest, c) => TIER_TEXT[Nest.isDivineSp && Nest.isDivineSp(c.sp) ? 'bozske' : Nest.isLegendSp(c.sp) ? 'legend' : Nest.rankOf(c)] || '';
+    const TIER_TEXT = { bezne: '', vzacne: 'Vzácný druh.', super: 'Super vzácný tvor.', legend: 'Legendární tvor.' };
+    const tierText = (Nest, c) => TIER_TEXT[Nest.isLegendSp(c.sp) ? 'legend' : Nest.rankOf(c)] || '';
     const tierHtml = (Nest, c) => { const text = tierText(Nest, c); return text ? ` <b data-hatch-tier class="hn-super-text">${text}</b>` : ''; };
     const create = (ctx) => {
         const { BTN, BTN_SOFT, deps, esc, homeArt = () => '', img, load, Nest, now, owlPic, render, save, toast, today } = ctx;

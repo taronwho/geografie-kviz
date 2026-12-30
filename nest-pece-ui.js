@@ -17,7 +17,7 @@
     const UdalostiUi = typeof module === 'object' && module.exports ? require('./nest-udalosti-ui.js') : root.MudrlantNestUdalostiUi;
     const create = (ctx) => {
         const {
-            adultWord, ART, BTN, BTN_SOFT, bozske, calm, cap, CARE_FX, deps, dialog, esc, EXTRA_FX, feather, fem, here, hereId, img, kindWord,
+            adultWord, ART, BTN, BTN_SOFT, calm, cap, CARE_FX, deps, dialog, esc, EXTRA_FX, feather, fem, here, hereId, img, kindWord,
             load, hlasy, lookHere, neporadek, Nest, now, openSit, plural, root, save, say, Skills, sound, TalentUi, thumb, toast, today, useBoost, vychova, zazitek, open, openReveal, refillNeed, render, revealCards
         } = ctx;
         // Barva se ustálila (dospělý super vzácný tvor): věta do okna Dospělost
@@ -69,8 +69,6 @@
         const showOne = (events, more) => {
             const state = load();
             const nameOf = (id) => (state.c[id] && state.c[id].name) || 'Sovička';
-            const divine = events.find(e => e.kind === 'divine');
-            if (divine) { bozske.openGot(divine.id, more, more ? (event) => { if (event.target.closest('[data-event-next]') && !udalosti.next()) deps.closeDialog(); } : null); return; }
             const main = events.find(e => e.kind === 'adult' || UdalostiUi.KINDS.includes(e.kind));
             if (!main) return;
             const news = newsOf(state, events);
@@ -94,10 +92,9 @@
             }[main.kind]();
             // Dospělost s novou kartou: karta se odhalí přímo v okně Dospělost (rub, klepnutím se otočí)
             // Výchova (oddíl 135): u dospělosti věta, jaké má tělo a schopnost do duelu, jen jednou (vychova.seen)
-            const card = main.kind === 'adult' && who ? Nest.divineCard(who) : '';
-            const grown = card ? `Do Karetního duelu za to máš kartu prostředí ${card}. Najdeš ji při stavbě balíčku.` : main.kind === 'adult' && vychova ? vychova.news(main.id) : '';
+            const grown = main.kind === 'adult' && vychova ? vychova.news(main.id) : '';
             const intro = [texts[1], grown, newEgg, ...news].filter(Boolean).join(' ');
-            if (grown && !card) vychova.seen(main.id);
+            if (grown) vychova.seen(main.id);
             if (main.kind === 'adult' && who && who.kr && Nest.Cards.unseen(who.kr).some(r => r.k === 'd') && openReveal(main.id, { title: texts[0], intro })) return;
             dialog(texts[0], `
                 <div class="flex flex-col gap-3">
