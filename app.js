@@ -10437,7 +10437,7 @@
         return `
             <button type="button" data-action="${resume ? 'tournament-resume' : 'tournament-play'}" data-tid="${escapeHtml(tournament.id)}" data-wait="tournament" data-hot class="${WAIT_ROW}">
                 ${special ? specialArt(tournament) : uiArt('turnaj', 'h-10 w-10 short:h-9 short:w-9')}
-                <span class="min-w-0 flex-1"><span class="${ROW_TITLE}">${escapeHtml(title)}${state.roundName ? ` · ${escapeHtml(state.roundName)}` : ''}</span>
+                <span class="min-w-0 flex-1"><span class="${ROW_TITLE}">${escapeHtml(title)}</span>${state.roundName ? `<span data-wait-round class="${ROW_SUB}">${escapeHtml(state.roundName).replace(/ /g, '\u00a0')}</span>` : ''}
                     <span class="${ROW_SUB}">${resume ? 'Rozehraný zápas čeká na dohrání' : opponent ? `Dnes hraješ proti: ${escapeHtml(playerName(opponent.player))}` : 'Dnes hraješ zápas'}</span></span>
                 ${ctaHtml(resume ? 'Hrát dál' : 'Hrát', CTA_BRAND)}
             </button>`;
