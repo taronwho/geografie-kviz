@@ -4,7 +4,7 @@
 // Čas se počítá jen z pražských dnů (klíče RRRR-MM-DD), žádný běžící časovač: potřeba klesne o 25 za každý den bez péče, dny hlídání
 // (babička sova) se nepočítají. Růst počítá jen dny, kdy je „Co dnes potřebuje“ celé hotové a sovička není nemocná.
 // Fáze: vejce 7 dní, holátko 7, mládě 14, mladá sova 21, dospívající 21, pak dospělá (zůstane v hnízdě, dokud ji hráč nepošle do Sovího
-// lesa; nic nepotřebuje a nikdy neodletí; z lesa se dá vzít zpátky do prázdného hnízda). Vánoční hýlek roste rychleji (SPECIES.hyl.grow:
+// lesa; nic nepotřebuje a nikdy neodletí; z lesa se dá vzít zpátky do prázdného hnízda). Vánoční hýlek a želvička z Novoročního vejce rostou rychleji (SPECIES.hyl.grow:
 // vejce 3 dny, fáze 4/5/5/5, dospělý za 22 dní péče), ostatní druhy podle GROW. První uspání za den potřebuje lampičku nebo polštářek,
 // pohrát si a uspat jde pak znovu, kolikrát hráč chce (jen pro radost, bez odměn; docs/SOVICKA.md oddíl 17). Vejce hřeje pletená dečka (1 denně, denní balíček
 // za Kvíz dne ji s vejcem v hnízdě dá vždy). Nemoc přijde po 5 dnech bez dané potřeby a vyléčí ji jen její lék (nebo lékárnička); 14 dní
@@ -234,7 +234,7 @@
         // Novoroční tvor (docs/SOVICKA.md oddíl 21): líhne se jen z Novoročního vejce za Půlnoční výzvu (midnight.js, jednou za Silvestr,
         // midnightReward) a bydlí v hnízdě jako ostatní. Na krunýři čtyřlístek, dospělá drží v tlapce prskavku.
         // Obrázky docs/OBRAZKY.md oddíl 51 (vygenerované 30. 11. 2026).
-        zelvicka: { name: 'Želvička pro štěstí', short: 'Želvička', say: 'želvička', tier: 'super', season: 'novyrok', g: 'f', wings: false, fact: 'Želvy kladou kožovitá vejce do písku nebo do hlíny a mláďata se po vylíhnutí vyhrabou na svět sama. Některé želvy se dožívají přes sto let, a proto jsou v mnoha zemích symbolem štěstí a dlouhého života. Čtyřlístek je vzácný: najdeš ho jen mezi tisíci obyčejnými trojlístky jetele.' },
+        zelvicka: { name: 'Želvička pro štěstí', short: 'Želvička', say: 'želvička', tier: 'super', season: 'novyrok', g: 'f', wings: false, grow: [0, 3, 7, 12, 17, 22], lag: 4, fact: 'Želvy kladou kožovitá vejce do písku nebo do hlíny a mláďata se po vylíhnutí vyhrabou na svět sama. Některé želvy se dožívají přes sto let, a proto jsou v mnoha zemích symbolem štěstí a dlouhého života. Čtyřlístek je vzácný: najdeš ho jen mezi tisíci obyčejnými trojlístky jetele.' },
         // Legendární tvorové (docs/SOVICKA.md oddíl 28, obrázky docs/OBRAZKY.md oddíl 56): pohádkoví, z vlastních vajec, která padají
         // ještě mnohem vzácněji než ostatní super vejce (SUPER_EGGS legend, LEGEND_CHANCE)
         noh: { name: 'Pták Noh', short: 'Pták Noh', say: 'pták Noh', tier: 'super', kind: 'pohadka', g: 'm', wings: true, fact: 'Pohádkový obří pták z Tisíce a jedné noci: námořník Sindibád se k jeho noze přivázal turbanem a pták ho odnesl z pustého ostrova. Ve skutečnosti nikdy nežil. Pověst možná vznikla podle vyhynulého ptáka z Madagaskaru, který snášel vejce velká jako meloun.' },
@@ -1482,7 +1482,10 @@
 
     // --- Sovička: růst, fáze, potřeby, nemoci ---
     // gn = dny růstu bez seznamu dnů (dospělá v lese, nebo nastavené ve vývojářském režimu); dny péče a urychlovače se přičítají
-    const growth = (c) => c.gn + c.grown.length + c.boost.length;
+    // Druh s rychlým růstem, který má vlastní vejce (želvička), v cizím vejci (dárek s předem daným druhem) neprozradí líhnutí za 3 dny:
+    // takové vejce potřebuje běžných 7 dní a dny navíc se mláděti nepočítají, takže žádnou fázi nepřeskočí (oddíl 183)
+    const hideLag = (c) => { const sp = c.sp ? SPECIES[c.sp] : null; return sp && sp.lag && (EGG_SHAPES[(c.eg || {}).s] || {}).sp !== c.sp ? sp.lag : 0; };
+    const growth = (c) => c.gn + c.grown.length + c.boost.length - (c.hatched ? hideLag(c) : 0);
     const phaseOf = (c) => {
         if (!c.hatched) return 0;
         const g = growth(c);
@@ -1493,7 +1496,7 @@
     };
     // Vejce, které potřebuje trpělivost (nest-zrani.js, oddíl 120): volba před líhnutím a dny navíc
     const { ZRANI, ZRANI_TEXTS, bornSp, cleanZr, eggAlt, eggAsks, eggSps, hatchAt, mergeZr, ripen, ripening } = Zrani.create({
-        clone, EGG_SHAPES, fail: (...args) => fail(...args), growOf, growth, homeId: (...args) => homeId(...args), isDay, minDay
+        clone, EGG_SHAPES, fail: (...args) => fail(...args), growOf, growth, hideLag, homeId: (...args) => homeId(...args), isDay, minDay
     });
     const hatchReady = (c) => !c.hatched && growth(c) >= hatchAt(c);
     const isAdult = (c) => Boolean(c && c.hatched) && phaseOf(c) >= 5;
@@ -2800,7 +2803,7 @@
         return home;
     };
     // Dečky k vejci: Vánoční vejce vždy (jako dřív), vejce, které šlo rovnou do Tajemného hnízda, taky (hráč ho tam nevkládal sám)
-    const warmGift = (c, home) => Boolean(c) && (placeOf(c) === 'krmitko' || (isTajne(home.place) && home.place === c.w));
+    const warmGift = (c, home) => Boolean(c) && (placeOf(c) === 'krmitko' || Domovy.luckyEgg(c) || (isTajne(home.place) && home.place === c.w));
     const deliverEgg = (state, id, today, now) => {
         const c = state.c[id];
         if (!c || c.w !== 'sklad') return { place: c ? c.w : '', moved: '' };
@@ -2809,12 +2812,13 @@
             if (free) { c.w = free; c.st = ''; c.at = bump(c.at, now); }
             return { place: c.w, moved: '' };
         }
-        if (placeOf(c) !== 'krmitko') return { place: c.w, moved: '' };
-        const cur = homeId(state, 'krmitko');
+        const own = placeOf(c);
+        if (own !== 'krmitko' && !Domovy.luckyEgg(c)) return { place: c.w, moved: '' };
+        const cur = homeId(state, own);
         if (cur && !isAdult(state.c[cur])) return { place: 'sklad', moved: '' };
         if (cur) { const o = state.c[cur]; o.w = 'forest'; o.at = bump(o.at, now); o.pe = -1; o.peAt = bump(o.peAt, now); o.adult = o.adult || today; }
-        c.w = 'krmitko'; c.st = ''; c.at = bump(c.at, now);
-        return { place: 'krmitko', moved: cur };
+        c.w = own; c.st = ''; c.at = bump(c.at, now);
+        return { place: own, moved: cur };
     };
 
     // --- Turnaj: vítěz často dostane vzácné vejce (app.js volá po skončení turnaje; klíč turnaje, takže jen jednou i na více zařízeních) ---
@@ -2918,7 +2922,7 @@
     });
     // --- Půlnoční výzva (midnight.js, napojení app.js): Novoroční vejce jednou za Silvestr ---
     // Klíč odměny pulnoc|<rok Silvestra>, takže jen jednou i na více zařízeních (sloučení bere klíče odměn). ctx: { today, season (rok,
-    // kdy byl Silvestr), now }. Vejce jde do prázdného hnízda a Mudrlant k němu přidá 2 dečky na první zahřátí; jinak čeká ve skladu
+    // kdy byl Silvestr), now }. Vejce jde na Čtyřlístkovou louku a Mudrlant k němu přidá 2 dečky na první zahřátí; jinak čeká ve skladu
     // (i nad limit, nikdy nevychladne). Kdo Hnízdo ještě nemá, s Novoročním vejcem ho začne. Vrací { state, grant } (grant null = nic).
     const MIDNIGHT_EGG = 'novorocni';
     const midnightKey = (season) => `pulnoc|${season}`;
@@ -2935,11 +2939,9 @@
         const now = ctx.now || Date.now();
         const eggId = `p-${season}-${hash(`${seed}|${key}`).toString(36)}`.slice(0, 40);
         if (!addSuperEgg(state, seed, eggId, today, now, MIDNIGHT_EGG)) return { state: input, grant: null };
-        // Do volného hnízda, od DOMOVY_FROM do Tajemného hnízda (docs/sovicka/72-specialni-domovy.md)
-        const egg = state.c[eggId];
-        const free = secretEgg(egg) && today >= Domovy.DOMOVY_FROM ? freeTajne(state, egg) : started(input) ? freeHome(state, 'nest') : 'nest';
-        const toNest = Boolean(free);
-        if (toNest) { state.c[eggId].w = free; state.c[eggId].st = ''; }
+        // Na Čtyřlístkovou louku, která s vejcem přijde zadarmo (oddíl 183). Dospělý obyvatel z minulého roku ustoupí do Sovího lesa
+        const free = deliverEgg(state, eggId, today, now).place;
+        const toNest = free !== 'sklad';
         state.start = state.start || today;
         const out = grant(state, key, today, toNest ? { e: eggId, i: { [WARM_ITEM]: WARM_START } } : { e: eggId });
         if (!out) return { state: input, grant: null };
@@ -5110,7 +5112,7 @@
         // Oddíl 25: další hnízda ze stavby
         SITES, NESTS, SITE_INFO, MATERIALS, STAGES, STAGE_COUNT, MAT_DAY_CAP, MAT_ODDS, kindOf, stagesDone, siteBuilt, builtNests, buildSite, building, freeHome,
         homeFor, matsOn, matsToday, addMats, careMats, buildInfo, buildStage, devBuild, devBuildHome, devUnbuild, stageNeed, stepKey, MAT_SOURCE_CAP,
-        CROWN: DomovStavba.CROWN, crownEgg: DomovStavba.crownEgg, HOME_MATS: DomovStavba.HOME_MATS, STAVBY: DomovStavba.STAVBY, STAVBY_IDS: DomovStavba.STAVBY_IDS, HOME_STEPS: DomovStavba.HOME_STEPS, HOME_DAY_CAP: DomovStavba.HOME_DAY_CAP,
+        CROWN: DomovStavba.CROWN, crownEgg: DomovStavba.crownEgg, LUCKY: Domovy.LUCKY, luckyEgg: Domovy.luckyEgg, HOME_MATS: DomovStavba.HOME_MATS, STAVBY: DomovStavba.STAVBY, STAVBY_IDS: DomovStavba.STAVBY_IDS, HOME_STEPS: DomovStavba.HOME_STEPS, HOME_DAY_CAP: DomovStavba.HOME_DAY_CAP,
         homeBuilt: DomovStavba.homeBuilt, homesFor: DomovStavba.homesFor, whyHome: DomovStavba.whyHome, homeWanted, homesToBuild, homeMatsOn, homeDrop, homeInfo, buildHome,
         COLORS, COLOR_IDS, COLOR_TIERS, COLOR_CHANCE, COMMON_COLORS, EGG_LEAN, TREAT_IDS, TREAT_PHASES, TREAT_CHANCE, TREAT_PULL, TREAT_HALF, EGG_PULL,
         hasColors, isOwlSp, isPaintSp, PAINT_CHANCE, PAINT_NATURAL, PAINT_REAL, PAINT_TREAT_FACT, PAINT_TREAT_FACTS, OWL_IDS, OWL_FORMS, OWL_MOON, OWL_TONE, OWL_PULL, OWL_TREAT_FACT, FORM_FACTS, formFact, formsOf, treatWorks, treatTargets, treatShares, drawColor, TREAT_SURE, treatsFor, treatNote, treatFact, factKey, artSp, artEgg, colorReady, colorsFor, eggTone, colorWeights, leanOf, colorChances, rollColor, colorOf, lookOf, parseLook, colorInfo, fateOf, noteFates, omenOf, presetCol, presetCard, presetPose, growStep, markGrown, album, albumKeys, maskArt,

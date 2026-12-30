@@ -44,7 +44,7 @@ const residents = (away) => {
         const now = 100 + i;
         state = give(state, { s: 'ovalne-hladke', sp }, now);
         const c = state.c[idOf(now)];
-        Object.assign(c, { hatched: day(-60), adult: day(-20), gn: Nest.growOf(sp)[5], got: day(-80), name: `Obyvatel ${i + 1}`, w: away ? 'forest' : home, st: '' });
+        Object.assign(c, { hatched: day(-60), adult: day(-20), gn: Nest.GROW[5], got: day(-80), name: `Obyvatel ${i + 1}`, w: away ? 'forest' : home, st: '' });
     });
     state = Nest.settle(Nest.parse(copy(state)), D, 200).state;
     for (const home of OWNED) assert.equal(Boolean(Nest.homeId(state, home)), !away, home);
@@ -103,11 +103,11 @@ const same = (seen, first, label) => seen.forEach(([where, html], i) => {
 });
 
 test('neprozradí: super vzácné a legendární vejce každého tvaru na žádné obrazovce neřekne druh ani domov', () => {
-    // Vánoční vejce patří dál do Vánočního krmítka, ale kdo se z něj vylíhne, neřekne taky
+    // Vánoční vejce patří dál do Vánočního krmítka a Novoroční na Čtyřlístkovou louku (místo je u nich vidět záměrně, oddíl 183), ale kdo se z něj vylíhne, neřekne taky
     for (const shape of Nest.SUPER_SHAPES) {
         const { sp, name, hint } = Nest.EGG_SHAPES[shape];
         const now = 11;
-        const home = shape === 'vanocni' ? 'krmitko' : Nest.tajneSlots({ eg: { s: shape } })[0];
+        const home = shape === 'vanocni' ? 'krmitko' : shape === 'novorocni' ? Nest.LUCKY : Nest.tajneSlots({ eg: { s: shape } })[0];
         for (const place of [home, 'sklad']) {
             let state = Nest.devEgg(fresh(), D, { s: shape }, now).state;
             const id = Object.keys(state.c).find(key => state.c[key].eg.s === shape);
@@ -116,7 +116,7 @@ test('neprozradí: super vzácné a legendární vejce každého tvaru na žádn
             for (const [where, html] of tour(state, id, place === 'sklad' ? ['nest'] : [home, 'nest'])) {
                 // Jméno a popis vejce jsou záměrně dál vidět (Goliášovo, Ruměnicové, Šupinaté vejce)
                 const text = html.split(name).join('').split(hint).join('');
-                for (const { what, re } of secrets(sp)) assert.doesNotMatch(text, re, `${name}, ${where}: ${what}`);
+                for (const { what, re } of secrets(sp)) if (!(shape === 'novorocni' && /domov/.test(what))) assert.doesNotMatch(text, re, `${name}, ${where}: ${what}`);
             }
         }
         // Kontrola testu: po vylíhnutí jméno druhu i domov na stejných obrazovkách jsou
@@ -259,7 +259,7 @@ test('neprozradí: super vzácné vejce nezmění nic v prázdných domovech, kt
     // Tvary se stejnou vzácností (rámeček a značka legendárního vejce se liší vzhledem, ne domovem)
     // a stejným prostředím (voda, nebo zem: to hráč pozná záměrně, oddíl 164)
     for (const [legend, water] of [[false, false], [false, true], [true, false], [true, true]]) {
-        const shapes = superShapes.filter(shape => Nest.isLegendEgg({ s: shape }) === legend && Nest.isTunka(Nest.tajneSlots({ eg: { s: shape } })[0]) === water);
+        const shapes = superShapes.filter(shape => shape !== 'novorocni').filter(shape => Nest.isLegendEgg({ s: shape }) === legend && Nest.isTunka(Nest.tajneSlots({ eg: { s: shape } })[0]) === water);
         if (shapes.length < 2) continue;
         const first = walk(shapes[0]);
         for (const shape of shapes.slice(1)) same(walk(shape), first, `${shape} se liší od ${shapes[0]}`);

@@ -922,8 +922,8 @@ test('super vzácní tvorové: 40 tvorů s českým jménem a faktem, každé su
         let s = Nest.devEgg(fresh(), D0, { s: shape }, 100).state;
         assert.equal(home(s, egg.sp).sp, egg.sp, 'druh je daný už ve vejci');
         assert.equal(Nest.eggName(home(s, egg.sp).eg), egg.name);
-        // Vejce v Tajemném hnízdě (Vánoční v krmítku), mládě po vylíhnutí ve svém domově (docs/sovicka/72-specialni-domovy.md)
-        const place = shape === 'vanocni' ? 'krmitko' : Nest.tajneSlots({ eg: { s: shape } })[0];
+        // Vejce v Tajemném hnízdě (Vánoční v krmítku, Novoroční na louce), mládě po vylíhnutí ve svém domově (docs/sovicka/72-specialni-domovy.md)
+        const place = shape === 'vanocni' ? 'krmitko' : shape === 'novorocni' ? 'ctyrlistky' : Nest.tajneSlots({ eg: { s: shape } })[0];
         s = Nest.devPhase(s, D0, 'ready', 101, place).state;
         const h = Nest.hatch(s, D0, 'Jiskra', 102, place);
         assert.ok(h.ok, shape);
@@ -1405,7 +1405,8 @@ test('Vánoční krmítko: uložení a sloučení zařízení (nic se neztratí 
 // Vánoční hýlek roste rychleji (docs/SOVICKA.md oddíl 17): vejce 3 dny, fáze 4/5/5/5, dospělý za 22 dní péče; ostatní druhy beze změny
 test('hýlek: vejce se vylíhne za 3 dny, každá fáze 4–5 dní (dospělý za 22 dní); ostatní druhy beze změny', () => {
     assert.deepEqual(Nest.growOf('hyl'), [0, 3, 7, 12, 17, 22]);
-    for (const sp of Nest.SPECIES_IDS.filter(id => id !== 'hyl')) assert.deepEqual(Nest.growOf(sp), Nest.GROW, sp);
+    for (const sp of Nest.SPECIES_IDS.filter(id => !['hyl', 'zelvicka'].includes(id))) assert.deepEqual(Nest.growOf(sp), Nest.GROW, sp);
+    assert.deepEqual(Nest.growOf('zelvicka'), Nest.growOf('hyl'), 'želvička z Novoročního vejce stejně');
     assert.deepEqual(Nest.growOf(''), Nest.GROW, 'běžné vejce (druh je překvapení) podle GROW');
     const spans = Nest.growOf('hyl').slice(2).map((g, i) => g - Nest.growOf('hyl')[i + 1]);
     assert.deepEqual(spans, [4, 5, 5, 5], 'fáze po 4–5 dnech');

@@ -188,3 +188,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [178. Pět legendárních tvorů: Ohnivák, čínský drak, Bennu, dodo a origami ptáček, tři nové domovy (29. 12. 2026, schéma 132)](sovicka/178-pet-legendarnich.md)
 - [179. Sýkora modřinka: třetí pták z rozšíření českých ptáků (30. 12. 2026, schéma 133)](sovicka/179-sykora-modrinka.md)
 - [181. Dobývání: krátké hry napřed a hrad ve svém státě (30. 12. 2026, schéma 134)](sovicka/181-dobyvani-kratke-hry.md)
+- [183. Čtyřlístková louka: vlastní domov želvičky z Novoročního vejce a rychlý růst (30. 12. 2026, schéma 135)](sovicka/183-ctyrlistkova-louka.md)

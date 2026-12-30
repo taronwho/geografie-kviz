@@ -146,7 +146,8 @@
         laguna: {
             name: 'Písečná pláž', short: 'Pláž', where: 'na písečné pláži', to: 'na písečnou pláž',
             text: 'Teplá písečná pláž s mušlemi, hvězdicemi a palmou.',
-            sp: ['zelvicka', 'kareta', 'chobotnice', 'konik'], hosts: ['pelikan', 'plamenak'], plan: [],
+            // Želvička tu bydlela do 30. 12. 2026, pak dostala Čtyřlístkovou louku (MOVED)
+            sp: ['kareta', 'chobotnice', 'konik'], hosts: ['pelikan', 'plamenak'], plan: [],
             care: { label: 'Zabrouzdat si v mělčině', icon: 'shell', text: 'Teplá mělká voda a jemný písek. Mezi mušlemi je vždycky co objevovat.',
                 guest: {
                     pelikan: { label: 'Nabrat ryby do vaku', icon: 'fish', text: 'Pelikán nabere ryby do vaku pod zobákem jako do síťky. Vodu nechá vytéct a rybu spolkne.' },
@@ -312,6 +313,13 @@
             text: 'Pobřežní les s ebeny a palmami na ostrově Mauricius, za ním se modrá laguna.',
             sp: ['dodo'], hosts: [], plan: [],
             care: { label: 'Lehnout si pod palmu', icon: 'palmtree', text: 'Pod palmovými vějíři je stín a od laguny fouká slaný vítr.' }
+        },
+        // Domov tvora z Novoročního vejce (30. 12. 2026, oddíl 183): vejce sem jde rovnou, zadarmo a jen ono (LUCKY)
+        ctyrlistky: {
+            name: 'Čtyřlístková louka', short: 'Čtyřlístky', where: 'na čtyřlístkové louce', to: 'na čtyřlístkovou louku',
+            text: 'Louka plná jetele s lampiony na provázku. V noci nad ní září ohňostroj.',
+            sp: ['zelvicka'], hosts: [], plan: [],
+            care: { label: 'Hledat čtyřlístek', icon: 'clover', text: 'Jetel má většinou tři lístky. Čtyřlístek se najde jen občas, a proto se říká, že nosí štěstí.' }
         }
     };
     const DOMOV_IDS = Object.keys(DOMOVY);
@@ -319,7 +327,8 @@
     // do nového domova, jakmile je volný (settleDomovy), do té doby smí zůstat (canStay). Nikdo nic neztratí: tvor jen změní místo w,
     // ozdoby dřívějšího domova se do nového zkopírují (předměty se nespotřebují), oblíbená péče má stejný klíč (jednou denně dál platí).
     // 22. 12. 2026: tesařík z horské louky a roháč z rozkvetlé louky do starého kmene, varan a ježura od potoka do blahovičníkového háje.
-    const MOVED = { tesarik: 'horska', rohac: 'louka', varan: 'potok', jezura: 'potok' };
+    // 30. 12. 2026: želvička z písečné pláže na čtyřlístkovou louku.
+    const MOVED = { tesarik: 'horska', rohac: 'louka', varan: 'potok', jezura: 'potok', zelvicka: 'laguna' };
     const movedFrom = (sp) => MOVED[sp] || '';
     // Oblíbená péče v místě, které už bylo: Vánoční krmítko je domov hýla (SPECIES.hyl.home)
     const CARE_EXTRA = {
@@ -334,6 +343,10 @@
     }
     const domovOf = (sp) => SP_DOMOV[sp] || '';
     const hostDomovy = (sp) => HOST_DOMOVY[sp] || [];
+    // Domov, do kterého jde rovnou i vejce: Novoroční vejce na Čtyřlístkovou louku (oddíl 183, jako Vánoční do krmítka). Pozná se podle
+    // vzhledu vejce, takže místo neprozradí víc než vejce samo. Všechna ostatní vejce s daným druhem jdou do Tajemného hnízda.
+    const LUCKY = 'ctyrlistky';
+    const luckyEgg = (c) => Boolean(c) && !c.hatched && Boolean(c.eg) && c.eg.s === 'novorocni' && domovOf(c.sp) === LUCKY;
     const isDomov = (place) => Object.prototype.hasOwnProperty.call(DOMOVY, place);
     // Tajemné hnízdo (přání hráče 23. 12. 2026: vylíhnutí musí být vždy překvapení): tady se zahřívá každé vejce, u kterého je předem
     // dané, kdo se vylíhne. Domov by druh prozradil, proto se ukáže až při líhnutí (docs/sovicka/72-specialni-domovy.md). Míst je
@@ -409,12 +422,12 @@
         };
         const domovOwned = (state, place) => ownedDomovy(state).has(place);
         // Vejce do Tajemného hnízda, nikdy podle toho, kdo se z něj vylíhne: super vzácné a legendární (pozná se podle vzhledu, jen Vánoční
-        // vejce patří do Vánočního krmítka) a každé přijaté či vrácené vejce s předem daným druhem (dárek, výměna, Burza: c.dr, c.tz), i soví. Vejce od
+        // vejce patří do Vánočního krmítka a Novoroční na Čtyřlístkovou louku) a každé přijaté či vrácené vejce s předem daným druhem (dárek, výměna, Burza: c.dr, c.tz), i soví. Vejce od
         // vlastního páru a z balíčku karet (druh hráč zná) jen u speciálního tvora, ostatní do hnízda na stromě jako dosud. Běžné
         // a vzácné vejce ze hry a z Tržnice svůj druh nezná (c.sp je prázdné) a jde podle vzhledu: skutečné vejce druhu, který na strom
         // nepatří (c.re.s, oddíl 82), do Tajemného hnízda nebo tůňky, ostatní na strom. Vzhled hráč vidí tak jako tak, kukaččí vejce taky.
         const lookSp = (c) => (c.re ? c.re.s : isSuperEgg(c.eg) ? (EGG_SHAPES[c.eg.s] || {}).sp : '') || '';
-        const secretEgg = (c) => Boolean(c) && !c.hatched && (isSuperEgg(c.eg) ? placeOf(c) !== 'krmitko'
+        const secretEgg = (c) => Boolean(c) && !c.hatched && (isSuperEgg(c.eg) ? placeOf(c) !== 'krmitko' && !luckyEgg(c)
             : (Boolean(c.re) && offTree(c.re.s)) || (Boolean(c.sp) && (Boolean(c.dr || c.tz) || isDomov(placeOf(c)))));
         // Druh místa, kam patří: vejce 'tajne', 'krmitko', nebo 'nest', vylíhnutý tvor svůj domov, krmítko, nebo hnízdo (placeOf)
         const kindFor = (c) => (secretEgg(c) ? 'tajne' : placeOf(c));
@@ -427,7 +440,7 @@
         // čas přesunu zůstane, ať sloučení se starší verzí vejce nestěhuje tam a zpět. Dvě vejce na jednom místě si místo rozdělí.
         const seatEggs = (state) => {
             const order = (a, b) => (state.c[a].at - state.c[b].at) || (a < b ? -1 : 1);
-            const ids = Object.keys(state.c).filter(id => isTajne(state.c[id].w) || (!state.c[id].hatched && isDomov(state.c[id].w) && !(state.c[id].w === CROWN && crownEgg(state.c[id])))).sort(order);
+            const ids = Object.keys(state.c).filter(id => isTajne(state.c[id].w) || (!state.c[id].hatched && isDomov(state.c[id].w) && !(state.c[id].w === CROWN && crownEgg(state.c[id])) && !(state.c[id].w === LUCKY && luckyEgg(state.c[id])))).sort(order);
             const taken = new Set();
             const rest = [];
             for (const id of ids) { const w = state.c[id].w; if (isTajne(w) && !taken.has(w)) taken.add(w); else rest.push(id); }
@@ -448,6 +461,7 @@
             // ve větvích i vejce, které tam podle vzhledu patří
             if (isTajne(place)) return true;
             if (place === CROWN && crownEgg(c)) return true;
+            if (place === LUCKY && luckyEgg(c)) return true;
             if (c && !c.hatched && isDomov(place)) return false;
             const kind = placeOf(c);
             const site = kindOf(place);
@@ -537,6 +551,8 @@
                 let to = '';
                 // Vejce, které patří do hnízda ve větvích, se tam přestěhuje, jakmile hnízdo stojí a je volné. Péče mu zůstane
                 if (crownEgg(c) && crownFree(state)) to = CROWN;
+                // Novoroční vejce z Tajemného hnízda nebo ze stromu (starší verze) jde na svou louku, jakmile je volná
+                else if (luckyEgg(c)) to = homeId(state, LUCKY) ? '' : LUCKY;
                 else if (!c.hatched) to = NESTS.includes(from) && secretEgg(c) ? freeTajne(state, c) : '';
                 else if (!isAdult(c) && (isDomov(placeOf(c)) || (isTajne(from) && placeOf(c) === 'krmitko')) && !homeId(state, placeOf(c))) to = placeOf(c);
                 else if (grounded(c)) to = guestHomes(state, c)[0] || (NESTS.includes(from) ? freeTajne(state, c) : '');
@@ -613,7 +629,7 @@
         return { ownedDomovy, domovOwned, isHost, bornPlace, canStay, canPlace, guestHomes, preferredDomov, secretEgg, grounded, kindFor, freeTajne, tajneSlots, seatEggs, eggPlace, settleDomovy, settleMoved, hatchHome, moveHome, careOf };
     };
     return {
-        CROWN, crownEgg, DOMOVY, DOMOV_IDS, TAJNE, TAJNE_IDS, TUNKA, TUNKA_IDS, WATER_SP, isGroundBird, isTunka, offTree, tajneInfo, CARE_EXTRA, SP_DOMOV, HOST_DOMOVY, MOVED, ART_READY, DOMOVY_FROM, CARE_FEATHERS,
+        CROWN, crownEgg, LUCKY, luckyEgg, DOMOVY, DOMOV_IDS, TAJNE, TAJNE_IDS, TUNKA, TUNKA_IDS, WATER_SP, isGroundBird, isTunka, offTree, tajneInfo, CARE_EXTRA, SP_DOMOV, HOST_DOMOVY, MOVED, ART_READY, DOMOVY_FROM, CARE_FEATHERS,
         domovOf, hostDomovy, isDomov, isTajne, tajneIn, tajneOut, movedFrom, artKey, artReady, domovArt, domovFront, create
     };
 });

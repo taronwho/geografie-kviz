@@ -421,9 +421,10 @@
         const list = [];
         if (c.w === 'sklad' || c.w === 'wait') {
             const krm = Nest.kindFor(c) === 'krmitko';
+            const lucky = Nest.luckyEgg(c);
             // Mládě speciálního tvora či hosta, které půjde do domova (oddíl 72). Vejce vždy Do hnízda (i Tajemného), jen Vánoční do krmítka
             if (c.hatched && Nest.isDomov(Nest.placeFor(state, c) || Nest.placeOf(c))) list.push(actBtn('data-profile-act="nest"', 'house', 'Do domova', { primary: true }));
-            else list.push(actBtn('data-profile-act="nest"', krm ? 'bell' : icon('do-hnizda', img(`${ART}/ikona-hnizdo.webp`, 'h-6 w-6 -my-0.5 object-contain'), 'h-7 w-7 -my-1'), krm ? 'Do krmítka' : 'Do hnízda', { primary: true }));
+            else list.push(actBtn('data-profile-act="nest"', krm ? 'bell' : lucky ? 'clover' : icon('do-hnizda', img(`${ART}/ikona-hnizdo.webp`, 'h-6 w-6 -my-0.5 object-contain'), 'h-7 w-7 -my-1'), krm ? 'Do krmítka' : lucky ? 'Na louku' : 'Do hnízda', { primary: true }));
         } else if (!inDuel && c.w === 'forest' && c.hatched) {
             const sk = Nest.skillsView(state, id, today);
             list.push(actBtn('data-profile-act="pt"', icon('za-partaka', lucide(sk.partner ? 'circle-check' : 'graduation-cap', 'h-5 w-5'), 'h-7 w-7 -my-1'), sk.partner ? 'Parťák' : 'Za parťáka', { on: sk.partner }));

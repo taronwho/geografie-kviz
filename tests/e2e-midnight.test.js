@@ -288,15 +288,14 @@ test('Půlnoční výzva a Novoroční vejce', { skip: !chromium && 'Playwright 
         const seen = new Set(first.map(keyOf));
         assert.deepEqual(second.map(keyOf).filter(key => seen.has(key)), [], 'otázky se nevracejí');
         assert.equal(await tab.getAttribute('[data-mode-result]', 'data-midnight-pass'), '1');
-        // Vejce se zahřívá v Tajemném hnízdě, písečná pláž by želvičku prozradila (oddíl 72)
-        assert.match(await tab.textContent('[data-midnight-verdict]'), /Novoroční vejce je v Tajemném hnízdě/);
+        // Vejce má vlastní louku, která s ním přijde zadarmo (oddíl 183)
+        assert.match(await tab.textContent('[data-midnight-verdict]'), /Novoroční vejce je na čtyřlístkové louce/);
         // Snímek až po oslavách (vejce, úroveň), které se na chvíli ukážou přes výsledek
         if (SHOTS) { await tab.waitForTimeout(1500); await shot(tab, 'pulnoc-oslava-390'); await tab.waitForTimeout(9000); await shot(tab, 'pulnoc-vysledek-vejce-390'); }
         const nest = await storage(tab, 'mudrlant.hnizdo');
         const eggs = Object.values(nest.c).filter(c => c.eg.s === 'novorocni');
         assert.equal(eggs.length, 1);
-        // V Tajemném hnízdě (oddíl 72): kde želvička bydlí, ukáže až líhnutí
-        assert.equal(eggs[0].w, 'tajne1');
+        assert.equal(eggs[0].w, 'ctyrlistky');
         assert.equal(eggs[0].sp, 'zelvicka');
         assert.ok(nest.g['pulnoc|2026'], 'odměna pod klíčem Silvestra');
         // Druhé splnění: rekord, ale žádné další vejce
@@ -324,23 +323,22 @@ test('Půlnoční výzva a Novoroční vejce', { skip: !chromium && 'Playwright 
         await context.close();
     });
 
-    await t.test('želvička na písečné pláži: vlastní obrázek, scéna se vejde', async () => {
+    await t.test('želvička na čtyřlístkové louce: vlastní obrázek, scéna se vejde', async () => {
         const day = '2027-01-02';
         let state = Nest.devEgg(Nest.emptyState('dev1'), day, { s: 'novorocni' }, 100).state;
-        // Novoroční vejce je od 23. 12. 2026 v Tajemném hnízdě, vylíhnutá želvička bydlí v laguně (oddíl 72)
-        assert.equal(Object.values(state.c)[0].w, 'tajne1');
-        state = Nest.devPhase(state, day, 3, 101, 'tajne1').state;
-        assert.equal(Object.values(state.c)[0].w, 'laguna');
+        assert.equal(Object.values(state.c)[0].w, 'ctyrlistky');
+        state = Nest.devPhase(state, day, 3, 101, 'ctyrlistky').state;
+        assert.equal(Object.values(state.c)[0].w, 'ctyrlistky');
         const { context, tab, problems } = await open({ time: `${day}T10:00:00+01:00`, seed: { 'mudrlant.hnizdo': state } });
         assert.equal(await tab.$('#midnight-card'), null, '2. 1. už karta není');
-        // Řádek na Dnes vede do prázdného dubu (Vložit), na pláž se přejde cedulkou
+        // Řádek na Dnes vede do prázdného dubu (Vložit), na louku se přejde cedulkou
         await tab.click('#nest-row');
         await tab.waitForSelector('[data-nest-screen]');
         // (přes okno odhalení karty vzácného vejce, které se v Hnízdě otevře samo)
-        if (!(await tab.$('[data-nest-screen="laguna"]'))) await tab.$eval('[data-nest-screen="nest"] [data-action="nest-switch"][data-to="laguna"]', el => el.click());
-        await tab.waitForSelector('[data-nest-screen="laguna"] [data-owl^="zelvicka"] img');
-        assert.match(await tab.$eval('[data-nest-screen="laguna"] [data-owl^="zelvicka"] img', el => el.getAttribute('src')), /hnizdo-zelvicka-3/);
-        assert.equal(await tab.$eval('[data-nest-screen="laguna"] [data-owl^="zelvicka"] img', el => getComputedStyle(el).filter), 'none');
+        if (!(await tab.$('[data-nest-screen="ctyrlistky"]'))) await tab.$eval('[data-nest-screen="nest"] [data-action="nest-switch"][data-to="ctyrlistky"]', el => el.click());
+        await tab.waitForSelector('[data-nest-screen="ctyrlistky"] [data-owl^="zelvicka"] img');
+        assert.match(await tab.$eval('[data-nest-screen="ctyrlistky"] [data-owl^="zelvicka"] img', el => el.getAttribute('src')), /hnizdo-zelvicka-3/);
+        assert.equal(await tab.$eval('[data-nest-screen="ctyrlistky"] [data-owl^="zelvicka"] img', el => getComputedStyle(el).filter), 'none');
         assert.deepEqual(await fits(tab), { scroll: 0, wide: 0 });
         if (SHOTS) { await tab.waitForTimeout(1500); await shot(tab, 'pulnoc-zelvicka-390'); }
         assert.deepEqual(problems, []);
