@@ -153,6 +153,7 @@
         hydra: [{ art: 'stat-vydrz', s: '{konec} se {mu} vrátí všechna ztracená výdrž.' }],
         bazilisek: [hit(2)],
         koi: [{ art: 'stat-vydrz', s: 'Všichni ostatní [tvoji|soupeřovi] plazi, obojživelníci a ryby mají výdrž o 1 vyšší, i ti, které [zahraješ|zahraje] později.', d: 'Všichni ostatní [tvoji plazi, obojživelníci a ryby|plazi, obojživelníci a ryby soupeře] na poli mají výdrž o 1 vyšší. Dokud je kapr koi na poli, platí to i pro ty, které [zahraješ|soupeř zahraje] později. Vyšší výdrž jim zůstane, i když bude kapr koi poražený.' }],
+        motyl: [thorns(2)],
         stegosaurus: [thorns(2)],
         brachiosaurus: REVEAL,
         archaeopteryx: [hunt('bezob')],
@@ -221,6 +222,10 @@
         skala: { art: 'stav-stit', s: `Když má tvor s Hlídkou ztratit výdrž, ztratí o 1 méně.${BOTH}` },
         kra: { art: 'stat-utok', s: `Všichni tvorové kromě tučňáka a sovice sněžné mají útok o 1 nižší.${BOTH}`, d: `Všichni tvorové na poli kromě tučňáka a sovice sněžné mají útok o 1 nižší. Tvor, kterému útok klesne na 0, zaútočit nemůže.${BOTH}` },
         sopka: { art: 'stat-utok', s: 'Na konci každého tahu ztratí každý tvor na poli 1 výdrž, tvůj i soupeřův.', d: 'Na konci tvého tahu i na konci tahu soupeře ztratí každý tvor na poli 1 výdrž, tvůj i soupeřův. Tučňák ji neztratí a neztratí ji ani tvor, který umí ztrátu výdrže odvrátit nebo zmenšit.' },
+        // Prostředí za vychovaného božského tvora (oddíl 180)
+        zrod: { art: 'stav-stit', s: `Každý tvor na poli má výdrž o 1 vyšší.${BOTH}` },
+        svitani: { art: 'rub', s: 'Kdo na začátku svého tahu odpoví správně, vezme si z balíčku o 1 kartu víc. Platí pro tebe i pro soupeře.', d: 'Kdo na začátku svého tahu odpoví správně, vezme si z balíčku 2 karty místo jedné. Platí pro tebe i pro soupeře. Kdo už má balíček prázdný, kartu navíc si nebere.' },
+        cesta: { art: 'efekt-leceni', s: 'Na konci tvého tahu dostane každý tvůj zraněný tvor zpět 1 výdrž. Na konci tahu soupeře totéž platí pro jeho tvory.' },
 
         ostruzini: { art: 'stat-utok', s: 'Když [soupeř zaútočí, jeho tvor|zaútočíš, tvůj tvor] ještě před útokem ztratí 3 výdrže.', d: 'Když [soupeř zaútočí, jeho tvor|zaútočíš, tvůj tvor] ještě před útokem ztratí 3 výdrže. Když ho to porazí, k útoku už nedojde.' },
         'mrtvy-brouk': { icon: 'shield-check', s: 'Když má být [v tahu soupeře tvůj tvor|ve tvém tahu tvor soupeře] poražený, zůstane na poli s 1 výdrží.', d: 'Když má být [v tahu soupeře tvůj tvor|ve tvém tahu tvor soupeře] poražený, zůstane na poli s 1 výdrží. Zachrání prvního, komu se to stane. Fénix, který se poprvé vrátí sám, ji nespotřebuje.' },

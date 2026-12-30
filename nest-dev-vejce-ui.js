@@ -36,7 +36,7 @@
         const GRIDS = {
             real: () => grid('real', realGroups(Nest), attrs, mrizka.realPic, { cls: 'hn-dev-egg', find: 'Hledat druh' }),
             paint: () => grid('paint', paintGroups(Nest), attrs, paintPic, { cols: 'grid-cols-6', cls: 'hn-dev-bare' }),
-            super: () => grid('super', superGroups(Nest), attrs, mrizka.ownPic, { cls: 'hn-dev-egg', find: 'Hledat tvora nebo vejce' }),
+            super: () => grid('super', superGroups(Nest, true), attrs, mrizka.ownPic, { cls: 'hn-dev-egg', find: 'Hledat tvora nebo vejce' }),
             season: () => grid('season', seasonGroups(Nest), attrs, mrizka.ownPic, { cols: 'grid-cols-2', cls: 'hn-dev-egg' })
         };
         // Co je vybrané: obrázek, název a druhý řádek do lišty
@@ -49,9 +49,9 @@
         const colorRow = () => mrizka.colorRow('data-dev-color', form.c);
         const eggHtml = () => {
             // Vejce, které mezitím z nabídky zmizelo, nahradí první
-            for (const [key, groups] of [['real', realGroups], ['super', superGroups], ['season', seasonGroups]]) if (!groups(Nest).some(g => g.items.some(x => x.id === form[key]))) form[key] = first(groups(Nest));
+            for (const [key, groups] of [['real', realGroups], ['super', superGroups], ['season', seasonGroups]]) if (!groups(Nest, true).some(g => g.items.some(x => x.id === form[key]))) form[key] = first(groups(Nest, true));
             const kind = KINDS.find(([id]) => id === form.kind);
-            const species = form.kind !== 'paint' ? '' : `<label class="flex items-center gap-2 text-[12px] font-bold text-slate-600 dark:text-slate-300"><span class="shrink-0">Vylíhne se</span><select data-dev-field="sp" class="${h.field} flex-1 px-2">${h.opt('', 'podle vejce', form.sp)}${speciesGroups(Nest).map(g => `<optgroup label="${esc(g.title)}">${g.items.map(x => h.opt(x.id, x.name, form.sp)).join('')}</optgroup>`).join('')}</select></label>`;
+            const species = form.kind !== 'paint' ? '' : `<label class="flex items-center gap-2 text-[12px] font-bold text-slate-600 dark:text-slate-300"><span class="shrink-0">Vylíhne se</span><select data-dev-field="sp" class="${h.field} flex-1 px-2">${h.opt('', 'podle vejce', form.sp)}${speciesGroups(Nest, true).map(g => `<optgroup label="${esc(g.title)}">${g.items.map(x => h.opt(x.id, x.name, form.sp)).join('')}</optgroup>`).join('')}</select></label>`;
             return `${radio('data-dev-kind', KINDS, form.kind, 'Jaké vejce přidat', 'grid-cols-2')}
                 ${kind[2] ? `<p class="${h.hint}">${esc(kind[2])}</p>` : ''}
                 ${species}
@@ -120,7 +120,7 @@
             return { result, id, note: `${chosen().name}: vejce je ${where}`, take: Boolean(c && c.re && !c.re.v) };
         };
         // Záložka Tvor: mřížka všech druhů, klepnutí je hned nástroj (data-nest-dev="species")
-        const speciesHtml = () => grid('species', speciesGroups(Nest), sp => `data-nest-dev="species" data-value="${esc(sp)}"`, sp => lazy(Nest.owlArt(sp, 5)), { find: 'Hledat tvora' });
+        const speciesHtml = () => grid('species', speciesGroups(Nest, true), sp => `data-nest-dev="species" data-value="${esc(sp)}"`, sp => lazy(Nest.owlArt(sp, 5)), { find: 'Hledat tvora' });
         const syncSpecies = (scope, sp) => { const box = scope.querySelector('[data-dev-keep="species"]'); if (box) { press(box, sp); filter(scope, 'species'); } };
 
         return { add, click, eggHtml, form, input, speciesHtml, sync, syncSpecies };

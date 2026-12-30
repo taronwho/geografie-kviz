@@ -17,9 +17,10 @@ const AB_KEYS = {
     onKill: ['heal', 'draw', 'again'], enrage: null, kick: null, ignoreArmor: null, thorns: null, rebirth: null, krtnik: ['turn', 'dmg'], freezeAttacker: null
 };
 
-test('katalog má všech 120 druhů Hnízda a každý má talent (schopnost v duelu)', () => {
-    assert.deepEqual([...K.SPECIES_IDS].sort(), Object.keys(Nest.SPECIES).sort());
-    assert.equal(K.SPECIES_IDS.length, 123);
+test('katalog má všechny druhy Hnízda a každý má talent (schopnost v duelu), božští mají místo tvora kartu prostředí', () => {
+    assert.deepEqual([...K.SPECIES_IDS].sort(), Object.keys(Nest.SPECIES).filter(sp => !Nest.isDivineSp(sp)).sort());
+    assert.deepEqual(K.DIVINE_IDS.map(id => K.OTHERS[id].divine).sort(), [...Nest.DIVINE_IDS].map(id => (Nest.EGG_SHAPES[id] || { sp: id }).sp).sort());
+    assert.equal(K.SPECIES_IDS.length, 124);
     for (const id of K.SPECIES_IDS) assert.ok(Nest.TALENTS[id] && Nest.TALENTS[id].name, `${id}: talent`);
 });
 
@@ -33,7 +34,7 @@ test('skupiny podle pravidla z 85.18 a vzácnost podle Hnízda', () => {
         const want = tier === 'bezne' ? 'B' : tier === 'vzacne' ? 'V' : LEGENDS.includes(id) ? 'L' : 'S';
         assert.equal(K.SPECIES[id].t, want, `${id}: vzácnost`);
     }
-    assert.equal(LEGENDS.length, 23);
+    assert.equal(LEGENDS.length, 24);
     // Lov podle skupin: varianta B
     assert.deepEqual(Object.fromEntries(K.GROUP_IDS.map(g => [g, K.GROUPS[g].prey])), { sova: ['savec'], ptak: ['bezob'], plaz: ['savec'], bezob: ['ptak'], baj: ['plaz'], savec: ['bezob'] });
 });

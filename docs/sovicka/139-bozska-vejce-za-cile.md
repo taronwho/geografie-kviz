@@ -1,5 +1,7 @@
 ## 139. Božská vejce za pevné cíle: prověření, prahy a fakta (27. 12. 2026, prahy schválené, vejce zatím nepostavena)
 
+**První tři vejce jsou postavená 30. 12. 2026, viz oddíl [180](180-bozska-vejce.md).** Níž je příprava z 27. 12. 2026.
+
 Zadání uživatele 27. 12. 2026: nový stupeň vajec **Božská**, nad legendárními. Nahrazuje návrh se sedmi pečetěmi a čtyřmi strážci (oddíl 134), jeho logika `nest-bozske.js` zůstává nezapojená.
 
 ### 139.1 Pravidla ze zadání
