@@ -1275,7 +1275,7 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
         await new Promise(resolve => server.close(resolve));
     });
 
-    await t.test('obrázky Hnízda: mezipaměť obrázků přežije nasazení, po něm se obrázek jednou ověří, bez internetu se ukáže', async () => {
+    await t.test('obrázky Hnízda: mezipaměť obrázků přežije nasazení, po něm se obrázek jednou ověří, bez internetu se ukáže', async (st) => {
         // Jako GitHub Pages s novým service workerem při každém nasazení; hits = kolikrát server obrázek poslal (bez mezipaměti prohlížeče)
         let build = 'aaaaaaa';
         const hits = new Map();
@@ -1289,6 +1289,8 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
             response.end(body);
         });
         await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+        // Bez zavření by po pádu zůstal server otevřený a soubor by visel až do časového limitu
+        st.after(() => { server.closeAllConnections(); server.close(); });
         const origin = `http://127.0.0.1:${server.address().port}`;
         const { context, tab, log } = await setup(browser, { origin, serviceWorkers: 'allow' });
         await tab.goto(`${origin}/`);
@@ -1526,6 +1528,8 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
         assert.equal(await fresh.tab.locator('#account-welcome img[src="icons/topics/sova-vitej.webp"]').count(), 1);
         assert.match(await fresh.tab.textContent('#account-welcome [data-action="auth-login"]'), /Přihlásit se přes Google/);
         assert.match(await fresh.tab.textContent('#account-welcome [data-action="play-as-host"]'), /Pokračovat bez přihlášení/);
+        // Věk a podmínky (vstup-ucet.js) zkouší tests/e2e-vstup.test.js, tady jsou v zařízení už potvrzené
+        await fresh.tab.evaluate(v => localStorage.setItem('mudrlant.vstupUcty', JSON.stringify({ x: v })), require('../vstup-ucet.js').VERSION);
         await Promise.all([fresh.tab.waitForURL(/proj\.supabase\.co\/auth\/v1\/authorize/), fresh.tab.click('#account-welcome [data-action="auth-login"]')]);
         assert.equal(new URL(fresh.tab.url()).searchParams.get('provider'), 'google');
         await fresh.context.close();
@@ -1599,6 +1603,8 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
         await nav.settings(first.tab);
         await first.tab.waitForSelector('[data-auth-login]');
         assert.equal(await first.tab.locator('[data-auth-logout]').count(), 0);
+        // Věk a podmínky (vstup-ucet.js) zkouší tests/e2e-vstup.test.js, tady jsou v zařízení už potvrzené
+        await first.tab.evaluate(v => localStorage.setItem('mudrlant.vstupUcty', JSON.stringify({ x: v })), require('../vstup-ucet.js').VERSION);
         await Promise.all([first.tab.waitForURL(/proj\.supabase\.co\/auth\/v1\/authorize/), first.tab.click('[data-auth-login]')]);
         const target = new URL(first.tab.url());
         assert.equal(target.searchParams.get('provider'), 'google');
@@ -1619,7 +1625,9 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
         await back.tab.click('[data-me-tab="profile"]');
         assert.equal(await back.tab.locator('[data-auth-logout]').count(), 0, 'v Profilu odhlášení není');
         await back.tab.click('[data-me-tab="game"]');
-        assert.match(await back.tab.textContent('#settings-overlay'), /Jana Nováková/);
+        // Bez načteného profilu je tu „Hráč“ a vlastní e-mail, jméno z Googlu se nikde neukazuje (schéma 141)
+        assert.match(await back.tab.textContent('#settings-overlay'), /Hráč\s+jana@example\.com/);
+        assert.doesNotMatch(await back.tab.textContent('body'), /Jana Nováková/);
         assert.match(await back.tab.textContent('#settings-overlay'), /jana@example\.com/);
         assert.ok(calls.some(call => call.startsWith('GET /auth/v1/user')));
         // Po obnovení stránky zůstane přihlášený
@@ -2039,8 +2047,8 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
         await two.tab.waitForSelector('#dialog-overlay [data-rematch]');
         const profileText = await two.tab.textContent('#dialog-overlay');
         assert.match(profileText, /Janička/);
-        assert.match(profileText, /Vaše bilance/);
-        assert.match(profileText, /1\s*výhra/);
+        assert.match(profileText, /Vzájemné výhry/);
+        assert.match(await two.tab.getAttribute('[data-versus-row="vyzvy"]', 'aria-label'), /1 výhra/);
         assert.match(profileText, /Vyzvat k odvetě/);
         assert.match(profileText, /Zeměpis · 5 otázek/);
         // Pod odvetou je „Upravit nastavení výzvy“: otevře se formulář nové výzvy předvyplněný soupeřem a nastavením z poslední hry

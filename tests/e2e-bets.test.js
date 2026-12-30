@@ -309,7 +309,7 @@ test('Kamarádské sázky', { skip: !chromium && 'Playwright není nainstalovan�
             await tab.waitForSelector('[data-pick-opp="u-2"]');
             await tab.click('[data-pick-opp="u-2"]');
             await tab.waitForSelector('[data-stake-card]');
-            assert.match(await compact(tab, '[data-stake-summary]'), /^Bez sázky$/);
+            assert.match(await compact(tab, '[data-stake-summary]'), /^Jen tak$/);
             await shot(tab, `vyzvat-sbalene-${viewport.width}-${colorScheme}`);
             assert.ok(await overflow(tab) <= (viewport.height < 700 ? 24 : 0), `sbalený řádek Sázka se vejde (${viewport.width}×${viewport.height}): ${await overflow(tab)} px`);
             // Náhodný hráč a odkaz: bez sázky
@@ -322,10 +322,10 @@ test('Kamarádské sázky', { skip: !chromium && 'Playwright není nainstalovan�
             await tab.waitForSelector('[data-stake-picker]');
             // Limit 30 XP: 50 nejde, hláška řekne proč
             assert.equal(await tab.getAttribute('[data-stake-pick="50"]', 'aria-disabled'), 'true');
-            assert.match(await compact(tab, '[data-stake-note]'), /nejvýš 30 XP: víc XP za posledních 7 dní nemáš/);
+            assert.match(await compact(tab, '[data-stake-note]'), /nejvýš o 30 XP: víc XP za posledních 7 dní nemáš/);
             // Klepnutí na vklad nad limit (Playwright tlačítko s aria-disabled sám neklepne)
             await tab.$eval('[data-stake-pick="50"]', el => el.click());
-            await tab.waitForFunction(() => /nejvýš 30 XP/.test(document.querySelector('[data-stake-note]').textContent));
+            await tab.waitForFunction(() => /nejvýš o 30 XP/.test(document.querySelector('[data-stake-note]').textContent));
             assert.equal(await tab.getAttribute('[data-stake-pick="0"]', 'aria-pressed'), 'true', 'vklad nad limit se nevybere');
             await tab.click('[data-stake-pick="25"]');
             assert.equal(await tab.getAttribute('[data-stake-pick="25"]', 'aria-pressed'), 'true');
@@ -344,7 +344,7 @@ test('Kamarádské sázky', { skip: !chromium && 'Playwright není nainstalovan�
             await tab.waitForSelector('[data-bet-help]');
             await tab.waitForFunction(() => [...document.querySelectorAll('[data-bet-help] img')].every(img => img.complete && img.naturalWidth > 0), null, { timeout: 5000 });
             assert.match(await compact(tab, '#dialog-overlay'), /úroveň nikdy neklesne/);
-            assert.match(await compact(tab, '#dialog-overlay'), /Teď můžeš vsadit až 30 XP/);
+            assert.match(await compact(tab, '#dialog-overlay'), /Teď můžeš hrát až o 30 XP/);
             assert.ok(await overflow(tab) <= 0, 'pravidla sázek se vejdou');
             await shot(tab, `pravidla-${viewport.width}-${colorScheme}`);
             await tab.click('[data-dialog-back]');
@@ -360,7 +360,7 @@ test('Kamarádské sázky', { skip: !chromium && 'Playwright není nainstalovan�
             assert.deepEqual([created.invited_id, created.stake, created.stake_state, created.taunt], ['u-2', 25, 'offered', 1]);
             for (let i = 0; i < 5; i++) await giveUp(tab);
             await tab.waitForSelector('[data-stake-status="pending"]');
-            assert.match(await compact(tab, '[data-stake-status]'), /Sázka 25 XP čeká, až ji Petr Svoboda přijme/);
+            assert.match(await compact(tab, '[data-stake-status]'), /Výzva o 25 XP čeká, až ji Petr Svoboda přijme/);
             assert.deepEqual(log.errors, []);
             assert.deepEqual(log.csp, []);
             await context.close();
@@ -378,20 +378,20 @@ test('Kamarádské sázky', { skip: !chromium && 'Playwright není nainstalovan�
             db.force.PET234 = { correct: 3, points: 9 };
             const { context, tab, log } = await start(db, 'tok-u1', { viewport, colorScheme });
             await tab.waitForSelector('[data-action="challenge-open"][data-code="PET234"] [data-stake-badge="offer"]');
-            assert.match(await tab.getAttribute('[data-code="PET234"] [data-stake-badge]', 'title'), /Nabídka sázky 10 XP/);
+            assert.match(await tab.getAttribute('[data-code="PET234"] [data-stake-badge]', 'title'), /Nabídka výzvy o 10 XP/);
             assert.ok(await fitsScreen(tab), 'řádky s mincí bez vodorovného posunu');
             await shot(tab, `seznam-nabidky-${viewport.width}-${colorScheme}`);
             // Nad limit: chyba ze serveru, pak Hrát bez sázky
             await tab.click('[data-action="challenge-open"][data-code="EVA234"]');
             await tab.waitForSelector('[data-stake-offer]');
-            assert.match(await compact(tab, '[data-stake-offer]'), /Sázka 50 XP.*Eva Mistrová sází.*\+50 XP.*−50 XP.*„Tohle dám levou zadní!“/);
-            assert.match(await compact(tab, '[data-stake-short]'), /nejvýš 20 XP/);
+            assert.match(await compact(tab, '[data-stake-offer]'), /Výzva o 50 XP.*Eva Mistrová chce hrát o 50 XP.*\+50 XP.*−50 XP.*„Tohle dám levou zadní!“/);
+            assert.match(await compact(tab, '[data-stake-short]'), /nejvýš o 20 XP/);
             assert.equal(await tab.locator('[data-ch-play]').count(), 0, 'místo Hrát výzvu dvě tlačítka');
             await shot(tab, `nabidka-${viewport.width}-${colorScheme}`);
             assert.ok(await overflow(tab) <= (viewport.height < 700 ? 24 : 0), `nabídka sázky se vejde (${viewport.width}×${viewport.height}): ${await overflow(tab)} px`);
             await tab.click('[data-stake-answer="yes"]');
             await tab.waitForSelector('[data-stake-error]');
-            assert.match(await compact(tab, '[data-stake-error]'), /nejvýš 20 XP/);
+            assert.match(await compact(tab, '[data-stake-error]'), /nejvýš o 20 XP/);
             assert.equal(db.challenges.EVA234.stake_state, 'offered');
             await tab.click('[data-stake-answer="no"]');
             await tab.waitForSelector('[data-action="give-up"]', { timeout: 30000 });
@@ -422,7 +422,7 @@ test('Kamarádské sázky', { skip: !chromium && 'Playwright není nainstalovan�
             assert.ok(flying, 'mince letí k vítězi');
             await tab.waitForTimeout(500);
             await shot(tab, `vysledek-let-${viewport.width}-${colorScheme}`);
-            assert.match(await compact(tab, '[data-bet-result]'), /Sázka 10 XP.*Sázka je tvoje! \+10 XP.*Mince soupeře putují k tobě/);
+            assert.match(await compact(tab, '[data-bet-result]'), /Výzva o 10 XP.*Výzva je tvoje! \+10 XP.*Mince soupeře putují k tobě/);
             await tab.waitForFunction(() => !document.querySelector('.bet-flying'), null, { timeout: 5000 });
             await shot(tab, `vysledek-${viewport.width}-${colorScheme}`);
             assert.ok(await fitsScreen(tab), 'výsledek bez vodorovného posunu');
@@ -452,13 +452,13 @@ test('Kamarádské sázky', { skip: !chromium && 'Playwright není nainstalovan�
             const { context, tab, log } = await start(db, 'tok-u1', { viewport, colorScheme, storage: { 'mudrlant.progress': JSON.stringify({ xp: 2610, counters: { answered: 200, challenges: 4 }, badges: {} }), 'mudrlant.bets': JSON.stringify({ users: { 'u-1': { won: 0, lost: 0 } }, shown: [] }) } });
             await tab.waitForSelector('[data-code="MUJ234"] [data-stake-badge="lost"]', { timeout: 15000 });
             await tab.waitForSelector('#toast');
-            assert.match(await compact(tab, '#toast'), /Sázka nevyšla: −10 XP. Úroveň zůstává./);
+            assert.match(await compact(tab, '#toast'), /Výzva nevyšla: −10 XP. Úroveň zůstává./);
             assert.equal(db.profiles['u-1'].xp, 2600);
             assert.equal(db.profiles['u-1'].bet_lost, 10);
             await tab.waitForFunction(() => JSON.parse(localStorage.getItem('mudrlant.progress')).xp === 2600);
             assert.equal(core.levelFromXp(2600), core.levelFromXp(2610), 'úroveň neklesla');
-            assert.match(await tab.getAttribute('[data-code="MUJ234"] [data-stake-badge]', 'title'), /Prohraná sázka −10 XP/);
-            assert.match(await tab.getAttribute('[data-code="VYH234"] [data-stake-badge]', 'title'), /Vyhraná sázka \+10 XP/);
+            assert.match(await tab.getAttribute('[data-code="MUJ234"] [data-stake-badge]', 'title'), /Prohraná výzva −10 XP/);
+            assert.match(await tab.getAttribute('[data-code="VYH234"] [data-stake-badge]', 'title'), /Vyhraná výzva \+10 XP/);
             // Starší XP z hraní prohru v účtu nepřepíše (ani další sladění s účtem)
             await tab.waitForTimeout(600);
             assert.equal(db.profiles['u-1'].xp, 2600, 'starší XP z hraní prohru v účtu nepřepíše');
@@ -467,7 +467,7 @@ test('Kamarádské sázky', { skip: !chromium && 'Playwright není nainstalovan�
             // Detail: výsledek sázky s mincemi u Petra
             await tab.click('[data-action="challenge-open"][data-code="MUJ234"]');
             await tab.waitForSelector('#dialog-overlay [data-bet-result="lost"]');
-            assert.match(await compact(tab, '[data-bet-result]'), /Sázka 25 XP nevyšla. −10 XP/);
+            assert.match(await compact(tab, '[data-bet-result]'), /Výzva o 25 XP nevyšla. −10 XP/);
             // Mince se v detailu sypou při prvním otevření: snímek až po dosypání
             await tab.waitForFunction(() => !document.querySelector('.bet-flying'), null, { timeout: 5000 });
             await tab.waitForTimeout(700);
@@ -498,7 +498,7 @@ test('Kamarádské sázky', { skip: !chromium && 'Playwright není nainstalovan�
             assert.equal(await tab.locator('[data-stake-pick][data-stake-unit="f"]').count(), 4);
             assert.equal(await tab.getAttribute('[data-stake-pick="50"][data-stake-unit="f"]', 'aria-disabled'), 'true', '50 peříček nad limitem 40');
             await tab.$eval('[data-stake-pick="50"][data-stake-unit="f"]', el => el.click());
-            await tab.waitForFunction(() => /nejvýš 40 peříček/.test(document.querySelector('[data-stake-note]').textContent));
+            await tab.waitForFunction(() => /nejvýš o 40 peříček/.test(document.querySelector('[data-stake-note]').textContent));
             await tab.click('[data-stake-pick="25"][data-stake-unit="f"]');
             assert.equal(await tab.getAttribute('[data-stake-pick="25"][data-stake-unit="f"]', 'aria-pressed'), 'true');
             assert.equal(await tab.getAttribute('[data-stake-pick="25"][data-stake-unit="xp"]', 'aria-pressed'), 'false');
@@ -510,7 +510,7 @@ test('Kamarádské sázky', { skip: !chromium && 'Playwright není nainstalovan�
             await tab.click('[data-stake-help]');
             await tab.waitForSelector('[data-bet-help-f]');
             await tab.waitForFunction(() => [...document.querySelectorAll('[data-bet-help] img')].every(img => img.complete && img.naturalWidth > 0), null, { timeout: 5000 });
-            assert.match(await compact(tab, '#dialog-overlay'), /Teď můžeš vsadit až 30 XP nebo 40 peříček/);
+            assert.match(await compact(tab, '#dialog-overlay'), /Teď můžeš hrát až o 30 XP nebo o 40 peříček/);
             assert.ok(await overflow(tab) <= 0, `pravidla s peříčky se vejdou: ${await overflow(tab)} px`);
             await shot(tab, `pravidla-pericka-${viewport.width}-${colorScheme}`);
             await tab.click('[data-dialog-back]');
@@ -526,7 +526,7 @@ test('Kamarádské sázky', { skip: !chromium && 'Playwright není nainstalovan�
             assert.deepEqual(held.vs[created.id.toLowerCase()], { d: held.vs[created.id.toLowerCase()].d, f: 25 }, 'vklad v úschově Hnízda');
             for (let i = 0; i < 5; i++) await giveUp(tab);
             await tab.waitForSelector('[data-stake-status="pending"]');
-            assert.match(await compact(tab, '[data-stake-status]'), /Sázka 25 peříček čeká, až ji Petr Svoboda přijme/);
+            assert.match(await compact(tab, '[data-stake-status]'), /Výzva o 25 peříček čeká, až ji Petr Svoboda přijme/);
             assert.deepEqual(page.log.errors, []);
             assert.deepEqual(page.log.csp, []);
             await page.context.close();
@@ -535,10 +535,10 @@ test('Kamarádské sázky', { skip: !chromium && 'Playwright není nainstalovan�
             page = await start(db, 'tok-u2', { viewport, colorScheme, storage: nestWith(30) });
             tab = page.tab;
             await tab.waitForSelector(`[data-action="challenge-open"][data-code="${created.id}"] [data-stake-badge="offer"][data-stake-unit="f"]`);
-            assert.match(await tab.getAttribute(`[data-code="${created.id}"] [data-stake-badge]`, 'title'), /Nabídka sázky 25 peříček/);
+            assert.match(await tab.getAttribute(`[data-code="${created.id}"] [data-stake-badge]`, 'title'), /Nabídka výzvy o 25 peříček/);
             await tab.click(`[data-action="challenge-open"][data-code="${created.id}"]`);
             await tab.waitForSelector('[data-stake-offer][data-stake-unit="f"]');
-            assert.match(await compact(tab, '[data-stake-offer]'), /Sázka 25 peříček.*Jana Nováková sází.*\+25 peříček.*−25 peříček.*Platí 14 dní/);
+            assert.match(await compact(tab, '[data-stake-offer]'), /Výzva o 25 peříček.*Jana Nováková chce hrát o 25 peříček.*\+25 peříček.*−25 peříček.*Platí 14 dní/);
             assert.equal(await tab.locator('[data-stake-short]').count(), 0, '30 peříček na sázku stačí');
             assert.ok(await overflow(tab) <= (viewport.height < 700 ? 24 : 0), `nabídka o peříčka se vejde: ${await overflow(tab)} px`);
             await shot(tab, `nabidka-pericka-${viewport.width}-${colorScheme}`);
@@ -554,7 +554,7 @@ test('Kamarádské sázky', { skip: !chromium && 'Playwright není nainstalovan�
             await tab.click('[data-action="next"]');
             await tab.waitForSelector('[data-bet-result="won"][data-bet-unit="f"]');
             assert.ok(await tab.waitForSelector('img.bet-flying', { state: 'attached', timeout: 6000 }).then(() => true, () => false), 'k vítězi letí peříčka');
-            assert.match(await compact(tab, '[data-bet-result]'), /Sázka 25 peříček.*Sázka je tvoje! \+25 peříček.*Peříčka soupeře putují k tobě do Hnízda/);
+            assert.match(await compact(tab, '[data-bet-result]'), /Výzva o 25 peříček.*Výzva je tvoje! \+25 peříček.*Peříčka soupeře putují k tobě do Hnízda/);
             await tab.waitForFunction(() => !document.querySelector('.bet-flying'), null, { timeout: 5000 });
             await shot(tab, `vysledek-pericka-${viewport.width}-${colorScheme}`);
             assert.ok(await fitsScreen(tab), 'výsledek bez vodorovného posunu');
@@ -582,7 +582,7 @@ test('Kamarádské sázky', { skip: !chromium && 'Playwright není nainstalovan�
         const { context, tab, log } = await start(db, 'tok-u1', { reducedMotion: 'reduce' });
         await tab.click('[data-action="challenge-open"][data-code="RED234"]');
         await tab.waitForSelector('[data-stake-status="active"]');
-        assert.match(await compact(tab, '[data-stake-status]'), /Sázka 25 XP platí/);
+        assert.match(await compact(tab, '[data-stake-status]'), /Hrajete o 25 XP/);
         await tab.click('[data-ch-play]');
         for (let i = 0; i < 5; i++) await giveUp(tab);
         await tab.waitForSelector('[data-bet-result="won"]');
@@ -596,7 +596,7 @@ test('Kamarádské sázky', { skip: !chromium && 'Playwright není nainstalovan�
         await tab.waitForSelector('[data-action="challenge-open"][data-code="RED234"] [data-player-id="u-2"]');
         await tab.click('[data-action="challenge-open"][data-code="RED234"] [data-player-id="u-2"]');
         await tab.waitForSelector('[data-bet-balance]');
-        assert.match(await compact(tab, '[data-bet-balance]'), /Sázky\s*−25 XP\s*0 výher\s*1 prohra/);
+        assert.match(await compact(tab, '[data-bet-balance]'), /Vklady\s*−25 XP\s*0 výher, 1 prohra/);
         await shot(tab, 'profil-390-light');
         assert.ok(await overflow(tab) <= 0, 'profil s bilancí se vejde');
         await context.close();
@@ -638,7 +638,7 @@ test('Kamarádské sázky', { skip: !chromium && 'Playwright není nainstalovan�
             await tab.waitForSelector('[data-code="PRF234"] [data-stake-badge="lost"]');
             await tab.click('[data-action="challenge-open"][data-code="PRF234"] [data-player-id="u-2"]');
             await tab.waitForSelector('[data-bet-balance]');
-            assert.match(await compact(tab, '[data-bet-balance]'), /Sázky\s*\+15 XP\s*1 výhra\s*1 prohra/);
+            assert.match(await compact(tab, '[data-bet-balance]'), /Vklady\s*\+15 XP\s*1 výhra, 1 prohra/);
             await shot(tab, `profil-${viewport.width}-${colorScheme}`);
             assert.ok(await overflow(tab) <= (viewport.height < 700 ? 24 : 0), `profil se vejde: ${await overflow(tab)} px`);
             assert.deepEqual(log.errors, []);
