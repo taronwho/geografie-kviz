@@ -274,6 +274,7 @@
         bennu: { g: 'baj', t: 'L', c: 6, a: 3, h: 3, kw: ['prelet'], ab: { rebirth: true }, role: 'vrátí se jako slunce a útočí shora' },
         origami: { g: 'baj', t: 'L', c: 4, a: 3, h: 3, kw: ['prelet', 'feign'], ab: {}, role: 'zmačká se a zase se složí' },
         dodo: { g: 'ptak', t: 'L', c: 4, a: 2, h: 7, kw: ['hlidka', 'noface'], ab: {}, role: 'dobrácká Hlídka, která na hrdinu neútočí' },
+        motyl: { g: 'bezob', t: 'L', c: 5, a: 3, h: 4, kw: ['prelet'], ab: { thorns: 2 }, role: 'létá přes Hlídku a o hrany křídel se útočník pořeže' },
         // Savci
         ptakopysk: { g: 'savec', t: 'S', c: 3, a: 2, h: 3, kw: ['jed', 'skryty'], ab: {}, role: 'skrytý jedovatý' },
         jezura: { g: 'savec', t: 'S', c: 4, a: 3, h: 5, kw: ['svine'], ab: { thorns: 1 }, role: 'obrana, která bodá' }

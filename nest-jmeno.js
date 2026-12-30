@@ -102,7 +102,8 @@
         origami: ['Skládanka', 'Papírek', 'Lístek', 'Šustík', 'Přehyb', 'Hrana', 'Obálka', 'Archík'],
         pchanku: ['Chaosek', 'Horák', 'Obřík', 'Nebeklenek', 'Kamínek', 'Mlhovín', 'Prvník', 'Kolos'],
         kejhal: ['Úsvitek', 'Zlatohlas', 'Kejhalka', 'Rozednílek', 'Paprsek', 'Gagík', 'Jitřenka', 'Zobáček'],
-        cheprer: ['Skarab', 'Kulička', 'Lazur', 'Rozbřesk', 'Koulik', 'Zlatokrov', 'Nilek', 'Sluníčko']
+        cheprer: ['Skarab', 'Kulička', 'Lazur', 'Rozbřesk', 'Koulik', 'Zlatokrov', 'Nilek', 'Sluníčko'],
+        motyl: ['Třpytka', 'Zrcadélko', 'Sklíčko', 'Fialek', 'Večerník', 'Uhlík', 'Lávek', 'Půlnočník']
     };
     // Neznámý druh, který není sova (nový tvor bez vlastního seznamu): jména bez sovího nádechu
     const NEUTRAL_NAMES = ['Puntík', 'Kulička', 'Hvězdička', 'Bambulka', 'Lískáček', 'Šiška', 'Knoflík', 'Jiskřička'];

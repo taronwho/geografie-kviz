@@ -153,6 +153,7 @@
         hydra: [{ art: 'stat-vydrz', s: '{konec} se {mu} vrátí všechna ztracená výdrž.' }],
         bazilisek: [hit(2)],
         koi: [{ art: 'stat-vydrz', s: 'Všichni ostatní [tvoji|soupeřovi] plazi, obojživelníci a ryby mají výdrž o 1 vyšší, i ti, které [zahraješ|zahraje] později.', d: 'Všichni ostatní [tvoji plazi, obojživelníci a ryby|plazi, obojživelníci a ryby soupeře] na poli mají výdrž o 1 vyšší. Dokud je kapr koi na poli, platí to i pro ty, které [zahraješ|soupeř zahraje] později. Vyšší výdrž jim zůstane, i když bude kapr koi poražený.' }],
+        motyl: [thorns(2)],
         stegosaurus: [thorns(2)],
         brachiosaurus: REVEAL,
         archaeopteryx: [hunt('bezob')],

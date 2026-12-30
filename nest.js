@@ -314,7 +314,9 @@
         // společný domov Hvězdný kruh. grow: vejce 21 hvězd, pak stejně dlouho jako ostatní (o 14 víc než GROW)
         pchanku: { name: 'Pchan-ku', short: 'Pchan-ku', say: 'Pchan-ku', tier: 'super', kind: 'pohadka', divine: true, g: 'm', wings: false, grow: [0, 21, 28, 42, 63, 84], fact: 'Obr z čínských bájí o vzniku světa. Na začátku byl jen chaos podobný vejci a v něm vyrostl Pchan-ku. Osmnáct tisíc let pak rostl a odděloval nebe od země. V Číně má dodnes chrámy.' },
         kejhal: { name: 'Velký Kejhal', short: 'Kejhal', say: 'Velký Kejhal', tier: 'super', kind: 'pohadka', divine: true, g: 'm', wings: true, grow: [0, 21, 28, 42, 63, 84], fact: 'Husa z bájí starého Egypta. O jejím vejci píšou Texty rakví i Kniha mrtvých a badatelé ho vykládají jako vejce slunce. Jméno má podle hlasitého kejhání.' },
-        cheprer: { name: 'Cheprer', short: 'Cheprer', say: 'Cheprer', tier: 'super', kind: 'pohadka', divine: true, g: 'm', wings: true, wingsFrom: 4, grow: [0, 21, 28, 42, 63, 84], fact: 'Skarabeus z bájí starého Egypta, který představuje ranní slunce. Brouk valí po zemi kuličku a Egypťanům připomínal slunce putující po obloze. Nosili proto amulety skarabů, třeba z modrého lazuritu.' }
+        cheprer: { name: 'Cheprer', short: 'Cheprer', say: 'Cheprer', tier: 'super', kind: 'pohadka', divine: true, g: 'm', wings: true, wingsFrom: 4, grow: [0, 21, 28, 42, 63, 84], fact: 'Skarabeus z bájí starého Egypta, který představuje ranní slunce. Brouk valí po zemi kuličku a Egypťanům připomínal slunce putující po obloze. Nosili proto amulety skarabů, třeba z modrého lazuritu.' },
+        // Obsidiánový motýl (30. 12. 2026, schéma 138, docs/sovicka/188-obsidianovy-motyl.md): housenka a kukla křídla nemají
+        motyl: { name: 'Obsidiánový motýl', short: 'Obsidiánový motýl', say: 'motýl', tier: 'super', kind: 'pohadka', bug: true, g: 'm', wings: true, wingsFrom: 4, fact: 'Motýl z bájí starého Mexika. Hrany křídel měl z obsidiánu, černého sopečného skla, které se dá naštípat do ostrých čepelí. Ve skutečnosti nikdy nežil.' }
     };
     const SPECIES_IDS = Object.keys(SPECIES);
     // Sovy = druhy bez super vzácnosti (bezne, vzacne); od 1. 12. 2026 mají barevné formy (docs/SOVICKA.md oddíl 27, OWL_FORMS)
@@ -625,6 +627,8 @@
         fajansove: { sp: 'bennu', tone: 'modra', name: 'Fajánsové vejce', hint: 'Tyrkysová fajáns s lekníny a korálky.', fx: '#2fb5ad', legend: true },
         ebenove: { sp: 'dodo', tone: 'seda', name: 'Ebenové vejce', hint: 'Černé ebenové dřevo vykládané perletí.', fx: '#d9cfe0', legend: true },
         lakove: { sp: 'origami', tone: 'zlata', name: 'Lakové vejce', hint: 'Rumělkový lak s krajinou malovanou zlatem.', fx: '#d0432a', legend: true },
+        // Obsidiánový motýl (30. 12. 2026, oddíl 188): jen leštěný kámen, tvora neprozradí
+        obsidianove: { sp: 'motyl', tone: 'seda', name: 'Obsidiánové vejce', hint: 'Hladké, černé a lesklé jako zrcadlo.', fx: '#8d6fe0', legend: true },
         // Pět vajec z leštěných kamenů (28. 12. 2026, oddíl 150): hladký ovál, zlatá výzdoba uvnitř obrysu, nic nenapoví pravěk ani vodu
         achatove: { sp: 'triceratops', tone: 'ruzova', name: 'Achátové vejce', hint: 'Leštěný achát s proužky v barvách západu slunce.', fx: '#e8835a' },
         malachitove: { sp: 'stegosaurus', tone: 'zelena', name: 'Malachitové vejce', hint: 'Zelené kruhy malachitu protkané zlatem.', fx: '#2f9e6b' },
@@ -755,6 +759,8 @@
         papyrusova: { name: 'Papyrusová', loc: 'papyrusové', tier: 'vzor', only: ['bennu'], hex: '#d3b06a' },
         sedmibarevna: { name: 'Sedmibarevná', loc: 'sedmibarevné', tier: 'vzor', only: ['dodo'], hex: '#b5533c' },
         cijogami: { name: 'Papír čijogami', loc: 'papíru čijogami', tier: 'vzor', only: ['origami'], hex: '#a3182a', noun: true },
+        // Obsidiánový motýl malovaný jako alebrije, pestré dřevěné sošky z mexické Oaxacy (30. 12. 2026, oddíl 188)
+        alebrije: { name: 'Alebrije', loc: 'alebrije', tier: 'vzor', only: ['motyl'], hex: '#e0368c', noun: true },
         // Pravěcí tvorové (28. 12. 2026, oddíl 150): triceratops jako mozaika z barevných kamínků, stegosaurus s deskami z podzimního
         // listí, brachiosaurus porostlý mechem a kapradím jako kus pralesa, archaeopteryx s peřím z broušených drahokamů
         mozaikova: { name: 'Mozaiková', loc: 'mozaikové', tier: 'vzor', only: ['triceratops'], hex: '#2f8fae' },
@@ -2603,6 +2609,7 @@
         pchanku: ['Hou!', 'Držím nebe!', 'Buch!', 'Ještě výš!'],
         kejhal: ['Kejhák!', 'Ga-gá!', 'Svítá!', 'Kejhy!'],
         cheprer: ['Bzum!', 'Kutálím!', 'Slunce, jedeme!', 'Cvrk!'],
+        motyl: ['Frr!', 'Třpyt!', 'Letím k ohni!', 'Pozor, hrana!'],
         // Pravěcí tvorové a tvorové pod vodou (oddíl 150)
         triceratops: ['Dup-dup!', 'Frrk!', 'Mám tři rohy!', 'Jé, kapradí!'],
         stegosaurus: ['Dup!', 'Švih ocasem!', 'Chroup-chroup!', 'Na sluníčko!'],
@@ -3900,6 +3907,7 @@
         pchanku: { hlad: 'kastany', nalada: 'siska', fact: 'Na některých starých čínských obrázcích drží Pchan-ku dláto a kladivo, protože dával světu tvar.' },
         kejhal: { hlad: 'seminka', nalada: 'zvonecek', fact: 'Staří Egypťané husy chovali a malovali je na stěny. Slavný obraz hus z Médúmu je starý asi 4 600 let.' },
         cheprer: { hlad: 'pampeliska', nalada: 'micek-z-peri', fact: 'Skuteční skarabové tlačí kuličku trusu zadníma nohama. Směr si v noci umí držet i podle Mléčné dráhy.' },
+        motyl: { hlad: 'pampeliska', nalada: 'zrcatko', fact: 'Obsidián vzniká, když láva ztuhne tak rychle, že se v ní nestihnou vytvořit krystaly. Aztékové z něj leštili zrcadla.' },
         triceratops: { hlad: 'mrkev', nalada: 'micek-z-peri', fact: 'Triceratops měl v čelistech stovky zubů srovnaných do řad. Když se jeden obrousil, nahradil ho nový.' },
         stegosaurus: { hlad: 'pampeliska', nalada: 'klubicko', fact: 'Stegosaurus spásal nízké rostliny. Trhal je bezzubým zobákem, drobné zuby měl až vzadu v tlamě.' },
         brachiosaurus: { hlad: 'koprivy', nalada: 'siska', fact: 'Brachiosaurus neuměl žvýkat. Listí polykal vcelku a rozložily ho až bakterie ve střevech.' },
@@ -4470,6 +4478,7 @@
         pchanku: { name: 'Silné paže', text: 'Zvedne nebe i strom: přinese šišku a 3 peříčka.', brings: 'šišku a 3 peříčka', gift: { f: 3, i: { siska: 1 } } },
         kejhal: { name: 'Ranní budíček', text: 'Vítá každé ráno: přinese zvoneček a 3 peříčka.', brings: 'zvoneček a 3 peříčka', gift: { f: 3, i: { zvonecek: 1 } } },
         cheprer: { name: 'Kutálení', text: 'Cokoli kulatého přikutálí: přinese míček z peří a 3 peříčka.', brings: 'míček z peří a 3 peříčka', gift: { f: 3, i: { 'micek-z-peri': 1 } } },
+        motyl: { name: 'Černé zrcadlo', text: 'V jeskyni najde kousek obsidiánu a vyleští ho: přinese zrcátko a 3 peříčka.', brings: 'zrcátko a 3 peříčka', gift: { f: 3, i: { zrcatko: 1 } } },
         triceratops: { name: 'Tři rohy', text: 'Rohem setřese z keře maliny a 3 peříčka.', brings: 'maliny a 3 peříčka', gift: { f: 3, i: { maliny: 1 } } },
         stegosaurus: { name: 'Desky na slunci', text: 'Když se vyhřívá na mýtině, najde pampelišku a 3 peříčka.', brings: 'pampelišku a 3 peříčka', gift: { f: 3, i: { pampeliska: 1 } } },
         brachiosaurus: { name: 'Dlouhý krk', text: 'Z koruny vysokého stromu sundá šišku a 3 peříčka.', brings: 'šišku a 3 peříčka', gift: { f: 3, i: { siska: 1 } } },
@@ -4641,7 +4650,7 @@
         triceratops: 'TRI', stegosaurus: 'STG', brachiosaurus: 'BCH', archaeopteryx: 'ARC', koi: 'KOI', krevetka: 'KRV',
         alkoun: 'ALK', drozd: 'DRZ', cetie: 'CET', emu: 'EMU', tinama: 'TIN', sokol: 'SOK', kulik: 'KLK', vlhovec: 'VLH', dudek: 'DUD', vlha: 'VLP', modrinka: 'MOD', penkava: 'PEN', parukarka: 'PAR',
         konik: 'KON', mlok: 'MLK', strasna: 'PRS', dvoubarva: 'DVO', barvirska: 'BAR', trojbarva: 'TRO', rohatka: 'RHT', yatagarasu: 'YAT', hydra: 'HYD', bazilisek: 'BAZ',
-        ohnivak: 'OHN', cinskydrak: 'CIN', bennu: 'BNU', dodo: 'DOD', origami: 'ORI', pchanku: 'PCH', kejhal: 'KEJ', cheprer: 'CHE'
+        ohnivak: 'OHN', cinskydrak: 'CIN', bennu: 'BNU', dodo: 'DOD', origami: 'ORI', pchanku: 'PCH', kejhal: 'KEJ', cheprer: 'CHE', motyl: 'MOT'
     };
     const serialOf = (seed, id, c) => {
         let h = hash(`${seed}|${id}|cislo`);

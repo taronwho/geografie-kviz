@@ -340,6 +340,13 @@
             text: 'Louka plná jetele s lampiony na provázku. V noci nad ní září ohňostroj.',
             sp: ['zelvicka'], hosts: [], plan: [],
             care: { label: 'Hledat čtyřlístek', icon: 'clover', text: 'Jetel má většinou tři lístky. Čtyřlístek se najde jen občas, a proto se říká, že nosí štěstí.' }
+        },
+        // Domov Obsidiánového motýla (30. 12. 2026, oddíl 188): popis neprozradí, kdo tu bydlí
+        obsidian: {
+            name: 'Obsidiánová jeskyně', short: 'Obsidián', where: 'v obsidiánové jeskyni', to: 'do obsidiánové jeskyně',
+            text: 'Teplá jeskyně v úbočí sopky. Ze stěn rostou černé kameny lesklé jako sklo.',
+            sp: ['motyl'], hosts: [], plan: [],
+            care: { label: 'Dívat se do kamene', icon: 'gem', text: 'V hladkém černém kameni se jako v zrcadle leskne žhavá láva.' }
         }
     };
     const DOMOV_IDS = Object.keys(DOMOVY);
