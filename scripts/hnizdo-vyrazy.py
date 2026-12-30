@@ -589,6 +589,37 @@ for _n, _base, _eyes in (
     ('mlynarik-5', {**_KOI, 'w': 5.0, 'grow': 6, 'bulge': 0, 'skin_tol': 200, 'line': (62, 24, 34)}, [
         {'ell': (550.5, 487.0, 22.0, 18.5), 'in': 1},
         {'ell': (647.5, 480.0, 7.5, 16.5), 'in': -1, 'skin_tol': 45, 'tear': None, 'sparks': []}]),
+    ('zvonek-1', {**_KOI, 'w': 5.0, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (564.5, 628.0, 19.0, 18.5)}]),
+    ('zvonek-2', {**_KOI, 'w': 5.0, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (577.0, 549.0, 19.5, 18.5)}]),
+    ('zvonek-3', {**_KOI, 'w': 5.0, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (598.5, 505.5, 20.0, 19.0)}]),
+    ('zvonek-4', {**_KOI, 'w': 5.0, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (608.0, 458.0, 20.5, 19.5)}]),
+    ('zvonek-5', {**_KOI, 'w': 5.5, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (582.0, 429.0, 22.5, 20.5)}]),
+    ('cizek-1', {**_KOI, 'w': 5.0, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (562.0, 624.0, 20.5, 19.5)}]),
+    ('cizek-2', {**_KOI, 'w': 5.0, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (590.0, 556.5, 18.5, 17.0)}]),
+    ('cizek-3', {**_KOI, 'w': 5.0, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (592.0, 507.0, 18.5, 17.5)}]),
+    ('cizek-4', {**_KOI, 'w': 5.0, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (612.0, 471.5, 19.5, 18.0), 'kuze': (585, 468)}]),
+    ('cizek-5', {**_KOI, 'w': 5.0, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (617.0, 429.5, 17.5, 16.5), 'kuze': (592, 422)}]),
+    ('dlask-1', {**_KOI, 'w': 5.5, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (563.0, 629.0, 25.5, 24.5)}]),
+    ('dlask-2', {**_KOI, 'w': 4.5, 'grow': 5, 'bulge': 0, 'skin_tol': 200, 'line': (62, 24, 34)}, [{'ell': (585.0, 557.0, 14.5, 13.0), 'kuze': (562, 545)}]),
+    ('dlask-3', {**_KOI, 'w': 4.5, 'grow': 5, 'bulge': 0, 'skin_tol': 200, 'line': (62, 24, 34)}, [{'ell': (595.0, 513.0, 15.0, 13.5), 'kuze': (575, 534)}]),
+    ('dlask-4', {**_KOI, 'w': 4.5, 'grow': 5, 'bulge': 0, 'skin_tol': 200, 'line': (62, 24, 34)}, [{'ell': (612.5, 470.0, 16.5, 15.0), 'kuze': (590, 492)}]),
+    ('dlask-5', {**_KOI, 'w': 4.5, 'grow': 5, 'bulge': 0, 'skin_tol': 200, 'line': (62, 24, 34)}, [{'ell': (620.5, 437.5, 17.0, 15.5), 'kuze': (598, 459)}]),
+    ('krivka-1', {**_KOI, 'w': 5.0, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (565.5, 629.0, 18.0, 16.5)}]),
+    ('krivka-2', {**_KOI, 'w': 5.0, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (592.5, 548.5, 18.5, 16.5)}]),
+    ('krivka-3', {**_KOI, 'w': 5.0, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (606.5, 504.5, 19.0, 17.0)}]),
+    ('krivka-4', {**_KOI, 'w': 5.0, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (618.0, 469.5, 20.5, 18.5)}]),
+    ('krivka-5', {**_KOI, 'w': 5.5, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (624.5, 438.0, 21.5, 19.5)}]),
+    ('brkoslav-1', {**_KOI, 'w': 5.0, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (551.0, 636.5, 19.0, 17.5)}]),
+    # brkoslav: oko leží v černé masce, víčko je proto tmavé jako maska, jen o kousek světlejší, a čára řas černá
+    ('brkoslav-2', {**_KOI, 'w': 4.5, 'grow': 5, 'bulge': 0, 'skin_tol': 200, 'line': (14, 6, 12), 'vicko': ((168, 146, 150), 0.12)}, [{'ell': (587.0, 566.5, 16.5, 15.0), 'kuze': (612, 560)}]),
+    ('brkoslav-3', {**_KOI, 'w': 4.5, 'grow': 5, 'bulge': 0, 'skin_tol': 200, 'line': (14, 6, 12), 'vicko': ((168, 146, 150), 0.12)}, [{'ell': (617.0, 516.5, 16.5, 15.0), 'kuze': (642, 508)}]),
+    ('brkoslav-4', {**_KOI, 'w': 4.5, 'grow': 5, 'bulge': 0, 'skin_tol': 200, 'line': (14, 6, 12), 'vicko': ((168, 146, 150), 0.12)}, [{'ell': (618.0, 481.5, 16.5, 15.0), 'kuze': (643, 474)}]),
+    ('brkoslav-5', {**_KOI, 'w': 4.5, 'grow': 5, 'bulge': 0, 'skin_tol': 200, 'line': (14, 6, 12), 'vicko': ((168, 146, 150), 0.12)}, [{'ell': (570.5, 443.0, 17.0, 15.5), 'kuze': (596, 436)}]),
+    ('kralicek-1', {**_KOI, 'w': 5.0, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (572.5, 632.5, 16.5, 15.5)}]),
+    ('kralicek-2', {**_KOI, 'w': 5.0, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (570.5, 581.5, 19.5, 18.0)}]),
+    ('kralicek-3', {**_KOI, 'w': 5.0, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (574.0, 528.5, 22.0, 20.0)}]),
+    ('kralicek-4', {**_KOI, 'w': 5.0, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (586.0, 496.5, 23.0, 21.0)}]),
+    ('kralicek-5', {**_KOI, 'w': 5.5, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (572.5, 472.5, 24.0, 22.0)}]),
 ):
     EYES[f'hnizdo-{_n}'] = {'make': VSE, 'base': _base, 'eyes': _eyes}
 # Modřinka: víčko pokračuje v tmavém pruhu přes oko, prstenec kolem oka je ale hlavně obrys oka a světlé tváře. Místo je kousek pruhu
@@ -599,6 +630,10 @@ for _n, _p in (('1', (532, 495)), ('2', (580, 425)), ('3', (605, 309)), ('4', (5
 # kotouč. Místo ke srovnání je šedé peří mezi okem a pruhem
 for _n, _p in (('2', (512, 497)), ('3', (513, 444)), ('4', (513, 406)), ('5', (524, 399))):
     EYES[f'hnizdo-parukarka-{_n}']['kuze_z'] = [(_p, 'šedý okraj tmavého pruhu u oka, víčko je jeho pokračování')]
+for _n, _p in ((2, (612, 560)), (3, (642, 508)), (4, (643, 474)), (5, (596, 436))):
+    EYES[f'hnizdo-brkoslav-{_n}']['kuze_z'] = [(_p, 'černá maska přes oko, víčko je její pokračování')]
+for _n, _p in ((4, (585, 468)), (5, (588, 426))):
+    EYES[f'hnizdo-cizek-{_n}']['kuze_z'] = [(_p, 'olivové peří tváře u oka, víčko je jeho pokračování')]
 # Hydra a bazilišek (29. 12. 2026, docs/obrazky/136-hydra-bazilisek.md): všechny výrazy z vlastního těla. Mnohoúhelník je změřený obrys
 # oka proti kůži kolem. Hydra má výraz ve všech hlavách naráz (1, 2, 3, 5 a 7 očí), slzičku jen nejvyšší hlava. Hvězda ve velkém oku
 # stojí mimo vlastní odlesk
@@ -655,7 +690,7 @@ for _n, _base, _eyes in (
     ('cinskydrak-1', {**_CINSKY, 'w': 4.4, 'grow': 5}, [{'poly': [(624, 697.4), (618, 698.6), (611, 702.2), (604.2, 709), (600.6, 716), (599, 722), (599, 729), (600.8, 736), (605, 742.8), (612, 747.2), (618, 749.8), (625, 751.6), (632, 752), (639, 750.6), (646, 747.6), (652, 745.2), (656.2, 739), (657, 732), (656.6, 725), (654.4, 718), (651.4, 712), (645, 705), (638, 699.8), (631, 697.8)], 'c': (628, 724.5), 'r': (29.5, 28)}]),
     ('cinskydrak-2', {**_CINSKY, 'w': 3.8, 'grow': 5}, [{'poly': [(694.5, 654.2), (689.5, 656.5), (683.5, 661.5), (680, 667.5), (678.2, 673.5), (678.2, 678.5), (680, 684.5), (684.5, 690.5), (690.5, 695.8), (696.5, 698.8), (701.5, 700), (707.5, 700), (713.5, 699.5), (719.5, 697), (725.5, 693.5), (728, 688.5), (728, 682.5), (727.5, 676.5), (725.5, 670.5), (722.2, 664.5), (718.5, 659.8), (712.5, 656), (706.5, 654), (700.5, 654)], 'c': (703, 677.1), 'r': (25.5, 23.6)}]),
     ('cinskydrak-3', {**_CINSKY, 'w': 4.9, 'grow': 4}, [{'poly': [(664, 631.4), (657, 633.8), (650, 638.2), (643.8, 646), (641.2, 653), (640, 661), (641.4, 668), (644.8, 675), (652, 682), (659, 685.8), (667, 688.6), (674, 690), (682, 688.8), (689, 686.6), (696, 682.8), (702.8, 678), (704, 671), (704, 663), (702.6, 656), (699.8, 649), (694, 641), (687, 635), (679, 631.6), (672, 631)], 'c': (672, 660.5), 'r': (32.5, 30)}]),
-    ('cinskydrak-4', {**_CINSKY, 'w': 3.6, 'grow': 4}, [{'poly': [(712.5, 461.2), (707.5, 462.2), (702.5, 464.8), (697, 470.5), (694.8, 475.5), (693.5, 481.5), (694, 486.5), (695.5, 491.5), (700.5, 497.5), (705.5, 501), (711.5, 503.5), (716.5, 504.5), (722.5, 504.2), (727.5, 503.5), (732.5, 502.2), (738, 498.5), (739, 493.5), (739.8, 487.5), (739, 482.5), (737.5, 477.5), (734.2, 471.5), (729.5, 466.5), (723.5, 462.8), (718.5, 461.8)], 'c': (716.6, 483), 'r': (23.6, 22.5)}]),
+    ('cinskydrak-4', {**_CINSKY, 'w': 3.6, 'grow': 4}, [{'poly': [((753.0), (435.4)), ((748.0), (437.7)), ((743.1), (442.0)), ((739.9), (447.0)), ((738.1), (453.0)), ((738.1), (458.0)), ((739.4), (463.0)), ((743.0), (468.0)), ((749.0), (473.4)), ((754.0), (475.9)), ((759.0), (477.0)), ((764.0), (477.0)), ((770.0), (476.6)), ((775.0), (475.0)), ((780.0), (471.9)), ((782.9), (467.0)), ((783.0), (461.0)), ((782.7), (456.0)), ((781.3), (451.0)), ((779.1), (446.0)), ((774.0), (440.1)), ((769.0), (436.9)), ((764.0), (435.3)), ((759.0), (435.0))], 'c': ((760.5), (456.0)), 'r': ((22.5), (21.0))}]),
     ('cinskydrak-5', {**_CINSKY, 'w': 3.7, 'grow': 4}, [{'poly': [(738.5, 494.2), (733.5, 496.5), (727.5, 501.5), (724, 506.5), (722.2, 512.5), (722.5, 518.5), (724, 523.5), (728.5, 529.5), (734.5, 534.2), (739.5, 537), (745.5, 538.5), (750.5, 538.8), (756.5, 537.8), (762.5, 535.8), (767.5, 533.2), (770, 527.5), (770, 521.5), (770, 516.5), (768.2, 510.5), (766, 505.5), (761.5, 499.8), (755.5, 496), (750.5, 494), (744.5, 494)], 'c': (746, 516.5), 'r': (24.5, 23)}]),
     ('bennu-1', {**_BENNU, 'w': 5.5, 'grow': 5}, [{'poly': [(539.5, 564.3), (531.5, 566.8), (522.5, 572), (515.7, 579.5), (511.3, 588.5), (510, 596.5), (510.2, 605.5), (512.7, 613.5), (518.7, 622.5), (526.5, 628.8), (535.5, 632.7), (543.5, 634), (552.5, 633.7), (560.5, 631.3), (569.5, 626), (576.2, 618.5), (580.5, 609.5), (582, 601.5), (581.7, 592.5), (579, 584.5), (573.2, 575.5), (565.5, 569.3), (556.5, 565.5), (548.5, 564)], 'c': (546, 599), 'r': (36.5, 35.5)}]),
     ('bennu-2', {**_BENNU, 'w': 5.5, 'grow': 5}, [{'poly': [(584.5, 415.3), (576.5, 417.2), (567.5, 422), (559.8, 429.5), (554.8, 438.5), (553, 446.5), (552.8, 455.5), (554.8, 464.5), (559, 472.5), (567.5, 481), (575.5, 485.3), (584.5, 487.7), (593.5, 487.5), (601.5, 485.5), (610.5, 480.7), (617.8, 473.5), (622.8, 464.5), (624.8, 456.5), (625, 447.5), (622.8, 438.5), (618.5, 430.5), (610.5, 422.3), (602.5, 417.8), (593.5, 415.5)], 'c': (588.7, 451.5), 'r': (36.8, 37)}]),
@@ -804,7 +839,7 @@ for _n, _e in EYES.items(): _e.setdefault('eyes', [])
 # --- kreslení ---
 def spline(pts, n=24, closed=False):
     """Hladká křivka (Catmull-Rom) přes body."""
-    p = np.array(pts, np.float64)
+    p = np.array(pts, )
     if closed: q = np.vstack([p[-1], p, p[0], p[1]])
     else: q = np.vstack([2 * p[0] - p[1], p, 2 * p[-1] - p[-2]])
     t = np.linspace(0, 1, n, endpoint=False)[:, None]
@@ -828,7 +863,7 @@ class Window:
 
     def _pts(self, p):
         # střed bodu obrázku (x, y) leží v převzorkovaném plátně na (x + 0,5) · SS
-        return np.round((np.asarray(p, np.float64) - [self.x0, self.y0] + 0.5) * SS * 16).astype(np.int32)
+        return np.round((np.asarray(p, ) - [self.x0, self.y0] + 0.5) * SS * 16).astype(np.int32)
 
     def _down(self, big):
         return cv2.resize(big, (self.w, self.h), interpolation=cv2.INTER_AREA).astype(np.float32) / 255
@@ -1073,7 +1108,7 @@ def recolor(expr, poly, at):
     else: skin = np.median(expr[at[1] - 6:at[1] + 7, at[0] - 6:at[0] + 7].reshape(-1, 3), axis=0).astype(np.float32)
     lab = cv2.cvtColor((expr[win.sl] / 255).astype(np.float32), cv2.COLOR_RGB2Lab)
     s = cv2.cvtColor((skin / 255).reshape(1, 1, 3), cv2.COLOR_RGB2Lab)[0, 0]
-    a = win.fill(np.array(poly, np.float64))
+    a = win.fill(np.array(poly, ))
     lid = (a > 0.9) & (lab[..., 0] > 26)
     l0 = float(np.median(lab[..., 0][lid]))
     w = cv2.GaussianBlur(a, (0, 0), 0.8) * np.clip((lab[..., 0] - 14) / 12, 0, 1)
@@ -1341,6 +1376,8 @@ SPECKS_KEEP = [
     ('hnizdo-mlynarik-5', 326, 322, 26, 'jemná kresba peří na bílé hrudi'),
     ('hnizdo-mlynarik-5', 299, 370, 18, 'jemná kresba peří na bílém břiše'),
     ('hnizdo-mlynarik-5', 324, 240, 16, 'vzdálené oko na okraji bílé hlavy'),
+    ('hnizdo-cizek-2', 312, 335, 22, 'jemná kresba peří na světlé hrudi'),
+    ('hnizdo-zvonek-2', 305, 355, 18, 'jemná kresba peří na světlé hrudi'),
 ]
 
 
@@ -1357,7 +1394,7 @@ SKIN_PART = 15    # kolik procent okolí oka musí mít barvu víčka (zbytek sm
 
 
 def _lab(rgb):
-    c = np.asarray(rgb, np.float64).reshape(-1, 3) / 255
+    c = np.asarray(rgb, ).reshape(-1, 3) / 255
     c = np.where(c > 0.04045, ((c + 0.055) / 1.055) ** 2.4, c / 12.92)
     x = c @ np.array([[0.4124, 0.2126, 0.0193], [0.3576, 0.7152, 0.1192], [0.1805, 0.0722, 0.9505]]) / [0.9505, 1, 1.089]
     f = np.where(x > 0.008856, np.cbrt(x), 7.787 * x + 16 / 116)
@@ -1519,7 +1556,9 @@ MASK_BITE = 13      # nejmenší plocha (bodů 512) tmavého obrysu, který mask
 # Tmavá místa, která maska schová správně: (obrázek, x, y, poloměr, důvod)
 MASK_KEEP = [('hnizdo-plamenak-1', 237, 428, 12, 'stín mezi nohama mláděte, patří k mezeře'),
              ('hnizdo-drozd-1', 237, 434, 12, 'zbytek pozadí v mezeře mezi nohama mláděte'),
-             ('hnizdo-archaeopteryx-2', 242, 254, 12, 'cíp mezi chmýřím a krkem, ve scéně je obrys souvislý')]
+             ('hnizdo-archaeopteryx-2', 242, 254, 12, 'cíp mezi chmýřím a krkem, ve scéně je obrys souvislý'),
+             ('hnizdo-krivka-4', 304, 384, 12, 'břicho bez tmavé linky, chybí nejvýš jeden bod červeného peří a hrana je souvislá'),
+             ('hnizdo-krivka-5', 237, 244, 12, 'týl bez tmavé linky, chybí nejvýš jeden bod červeného peří a hrana je souvislá')]
 
 
 def kontrola_masky(species=()):

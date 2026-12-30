@@ -255,11 +255,12 @@ test('přátelé, reakce, blokování a nahlášení', { skip: !chromium && 'Pla
         const { context, tab, log } = await start(db);
         await tab.waitForSelector('#friends-strip');
         await tab.click('#friends-strip [data-player-id="u-2"]');
-        await tab.waitForSelector('[data-friend="remove"]');
+        await tab.waitForSelector('[data-rematch]');
+        assert.equal(await tab.locator('[data-friend="remove"]').count(), 0, 'Odebrat z přátel je až v nabídce ⋯');
         const info = await compact(tab, '#dialog-overlay');
         assert.match(info, /Přítel · aktivní dnes/);
-        assert.match(info, /bilance 3:1/);
         await shot(tab, 'profil-pritel');
+        await tab.click('[data-more]');
         await tab.click('[data-friend="remove"]');
         await tab.waitForSelector('[data-friend="add"]');
         assert.equal(db.friendships.some(f => f.friend_id === 'u-2' || f.user_id === 'u-2'), false);

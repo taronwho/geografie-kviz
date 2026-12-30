@@ -29,7 +29,7 @@
         warm: 'Božské vejce teplo nepotřebuje. Hvězdy na něm rozsvítí správné odpovědi.'
     };
 
-    const create = ({ addCreature, AUTO_AT, EGG_SHAPES, freeTajne, grant, growOf, growth, has, isBugSp, isFeathered, isSuperSp, newCreature, raised, SPECIES, wasSuper }) => {
+    const create = ({ addCreature, AUTO_AT, EGG_SHAPES, eggPlace, grant, growOf, growth, has, isBugSp, isFeathered, isSuperSp, newCreature, raised, SPECIES, wasSuper }) => {
         const isDivineEgg = (eg) => Boolean(eg && has(EGG_SHAPES, eg.s) && EGG_SHAPES[eg.s].divine);
         const isDivineSp = (sp) => Boolean(SPECIES[sp] && SPECIES[sp].divine);
         // Vejce i vylíhnutý tvor
@@ -50,7 +50,7 @@
                 return { id: goal.id, need: goal.need, goal: goal.goal, done: goal.done, got: g ? g.d : '', have: g ? goal.need : Math.min(goal.need, goalHave(list, goal)) };
             });
         };
-        // Splněný cíl: vejce jde do Tajemného hnízda (nic nevytlačí), při plném hnízdě do skladu, kde nikdy nevychladne. Čas přesunu AUTO_AT:
+        // Splněný cíl: vejce jde rovnou do domova svého tvora (nic nevytlačí), při obsazeném domově do skladu, kde nikdy nevychladne. Čas přesunu AUTO_AT:
         // zařízení, které cíl zjistí později, nesmí vejce vzít zpátky z místa, kam ho hráč mezitím dal, nebo kde se vylíhlo
         const settleDivine = (state, today) => {
             const list = raised(state);
@@ -58,7 +58,7 @@
                 if (has(state.g, key(goal.id)) || goalHave(list, goal) < goal.need) continue;
                 if (!addCreature(state, goal.id, newCreature({ s: goal.id, c: 'kremova' }, today, 'sklad', AUTO_AT))) continue;
                 const c = state.c[goal.id];
-                const free = freeTajne(state, c);
+                const free = eggPlace(state, c);
                 if (free) { c.w = free; c.st = ''; }
                 grant(state, key(goal.id), today, { e: goal.id });
             }

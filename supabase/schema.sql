@@ -77,16 +77,15 @@ create policy "profiles: čtení pro přihlášené" on public.profiles for sele
 drop policy if exists "profiles: vlastní změna" on public.profiles;
 create policy "profiles: vlastní změna" on public.profiles for update to authenticated using (auth.uid() = id) with check (auth.uid() = id);
 
--- Při registraci nového účtu se profil založí z jména od Googlu (s jedinečnou přezdívkou)
+-- Při registraci nového účtu se profil založí s neutrální přezdívkou „Hráč 1234“ (schéma 142). Jméno ani e-mail z Googlu ostatní nikdy
+-- neuvidí, přezdívku si hráč vybere hned po přihlášení (vstup-ucet.js)
 create or replace function public.handle_new_user() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
     begin
-        insert into public.profiles (id, display_name)
-        values (new.id, public.unique_display_name(coalesce(new.raw_user_meta_data ->> 'full_name', new.raw_user_meta_data ->> 'name', split_part(new.email, '@', 1))))
-        on conflict (id) do nothing;
+        insert into public.profiles (id, display_name) values (new.id, public.unique_display_name('Hráč ' || (1000 + floor(random() * 9000))::int)) on conflict (id) do nothing;
     exception when unique_violation then
-        -- souběžná registrace stejného jména: náhodná přezdívka, registrace se nikdy nezablokuje
+        -- souběžná registrace se stejným číslem: jiná náhodná přezdívka, registrace se nikdy nezablokuje
         insert into public.profiles (id, display_name) values (new.id, 'Hráč ' || substr(md5(new.id::text), 1, 8)) on conflict (id) do nothing;
     end;
     return new;
@@ -99,9 +98,9 @@ create trigger on_auth_user_created after insert on auth.users for each row exec
 do $$
 declare account record;
 begin
-    for account in select id, raw_user_meta_data, email from auth.users u where not exists (select 1 from public.profiles p where p.id = u.id) loop
+    for account in select id from auth.users u where not exists (select 1 from public.profiles p where p.id = u.id) loop
         insert into public.profiles (id, display_name)
-        values (account.id, public.unique_display_name(coalesce(account.raw_user_meta_data ->> 'full_name', account.raw_user_meta_data ->> 'name', split_part(account.email, '@', 1))))
+        values (account.id, public.unique_display_name('Hráč ' || (1000 + floor(random() * 9000))::int))
         on conflict (id) do nothing;
     end loop;
 end;
@@ -1187,7 +1186,8 @@ $$;
 -- (i) hra Dobývání, do které se hráč přidal, začala (conquest_start_push_items, blok 109),
 -- (j) Hnízdo: tvor doma dnes onemocní nebo mu hrozí odlet (nest_push_items, blok 62),
 -- (k) Hnízdo: přišel dárek od Mudrlanta nebo od kamaráda (nest_gift_push_items, blok 63),
--- (l) přítel zve na Karetní duel a čeká v aplikaci (duel_invite_push_items, blok 102).
+-- (l) přítel zve na Karetní duel a čeká v aplikaci (duel_invite_push_items, blok 102),
+-- (m) provozovateli: někdo nahlásil hráče (report_push_items, blok 142).
 -- Jeden řádek na odběr (zařízení); z každého druhu nejvýš jedna věc na hráče a běh a nic, co téhož druhu dostal v poslední hodině
 -- (útoky a pozvánky v Dobývání: v posledních 10 minutách, období hry bývá jen hodina a pozvaný se má přidat, dokud je místo;
 -- kola v Dobývání a pozvánka na Karetní duel: v posledních 3 minutách, kolo rychlé hry trvá 5 minut a pozvánka platí 10).
@@ -1280,6 +1280,9 @@ begin
         union all
         -- (l) „Karel tě zve na Karetní duel“ (druh 'duel_invite', klíč dui:), blok 102
         select c.user_id, c.kind, c.title, c.body, c.url, c.dedupe_key, c.sort_at from public.duel_invite_push_items() c
+        union all
+        -- (m) „Nahlášený hráč“ provozovateli (druh 'report', klíč rep:), blok 142
+        select c.user_id, c.kind, c.title, c.body, c.url, c.dedupe_key, c.sort_at from public.report_push_items() c
     ), fresh as (
         select i.*, row_number() over (partition by i.user_id, i.kind order by i.sort_at, i.dedupe_key) as rn
         from items i
@@ -1321,7 +1324,7 @@ begin
     select k, case when split_part(k, ':', 3) ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then split_part(k, ':', 3)::uuid end,
         case split_part(k, ':', 1) when 'tour' then 'tournament' when 'chal' then 'challenge' when 'chalr' then 'challenge' when 'notice' then 'notice' when 'test' then 'test'
             when 'cq' then 'conquest' when 'cqi' then 'conquest_invite' when 'cqr' then 'conquest_round' when 'cqe' then 'conquest_ending'
-            when 'cqs' then 'conquest_start' when 'cqd' then 'conquest_defend' when 'tsp' then 'tournament_special' when 'nest' then 'nest' when 'gift' then 'gift' when 'dui' then 'duel_invite' end
+            when 'cqs' then 'conquest_start' when 'cqd' then 'conquest_defend' when 'tsp' then 'tournament_special' when 'nest' then 'nest' when 'gift' then 'gift' when 'dui' then 'duel_invite' when 'rep' then 'report' end
     from unnest(coalesce(keys, '{}')) k where char_length(k) between 1 and 200
     on conflict (dedupe_key) do nothing;
     -- Odeslaná zkušební zpráva je vyřízená; novější žádost (jiný čas, jiný klíč) zůstane čekat. Nevyřízené žádosti starší než den se zahodí.
@@ -1586,7 +1589,7 @@ create or replace function public.question_reports_limit() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
     if (select count(*) from public.question_reports where user_id = new.user_id and created_at > now() - interval '24 hours') >= 20 then
-        raise exception 'Dnes už jsi poslal hodně hlášení, zkus to zítra.' using errcode = 'P0001';
+        raise exception 'Dnes už od tebe přišlo hodně hlášení. Zkus to zítra.' using errcode = 'P0001';
     end if;
     return new;
 end;
@@ -1632,6 +1635,7 @@ begin
         'pratele', coalesce((select jsonb_agg(to_jsonb(f) order by f.created_at) from public.friendships f where uid in (f.user_id, f.friend_id)), '[]'::jsonb),
         'zablokovani_hraci', coalesce((select jsonb_agg(to_jsonb(b) order by b.created_at) from public.player_blocks b where b.blocker = uid), '[]'::jsonb),
         'reakce', coalesce((select jsonb_agg(to_jsonb(r) order by r.created_at) from public.match_reactions r where uid in (r.from_id, r.to_id)), '[]'::jsonb),
+        'souhlas', (select jsonb_build_object('podminky', x.version, 'potvrzeno', x.accepted_at) from public.account_terms x where x.user_id = uid),
         'nahlaseni_hracu', coalesce((select jsonb_agg(to_jsonb(r) order by r.created_at) from public.player_reports r where r.reporter = uid), '[]'::jsonb),
         'hlaseni_otazek', coalesce((select jsonb_agg(to_jsonb(r) order by r.created_at) from public.question_reports r where r.user_id = uid), '[]'::jsonb),
         'upozorneni_odbery', coalesce((select jsonb_agg(jsonb_build_object('endpoint', s.endpoint, 'vytvoren', s.created_at)) from public.push_subscriptions s where s.user_id = uid), '[]'::jsonb),
@@ -1722,6 +1726,7 @@ begin
                where e.user_id = uid and t.status = 'running' and e.status = 'playing') then
         raise exception 'Právě hraješ turnaj. Účet půjde smazat, až z turnaje vypadneš nebo skončí.';
     end if;
+    delete from public.push_sent where user_id = uid;
     delete from public.profiles where id = uid;
     begin
         delete from auth.users where id = uid;
@@ -1994,7 +1999,7 @@ begin
     new.resolved_at := null;
     new.note := nullif(btrim(regexp_replace(coalesce(new.note, ''), '[[:cntrl:]]', ' ', 'g')), '');
     if (select count(*) from public.player_reports where reporter = new.reporter and created_at > now() - interval '1 day') >= 10 then
-        raise exception 'Dnes už jsi nahlásil příliš mnoho hráčů.' using errcode = 'P0001';
+        raise exception 'Pro dnešek je nahlášených hráčů už moc. Zkus to zítra.' using errcode = 'P0001';
     end if;
     return new;
 end;
@@ -12568,6 +12573,12 @@ language sql immutable set search_path = public as $$
                 ('penkava', 'bezne', 70, 'malba', '[]', false, false),
                 ('parukarka', 'bezne', 70, 'malba', '[]', false, false),
                 ('mlynarik', 'bezne', 70, 'malba', '[]', false, false),
+                ('zvonek', 'bezne', 70, 'malba', '[]', false, false),
+                ('cizek', 'bezne', 70, 'malba', '[]', false, false),
+                ('dlask', 'bezne', 70, 'malba', '[]', false, false),
+                ('krivka', 'bezne', 70, 'malba', '[]', false, false),
+                ('brkoslav', 'bezne', 70, 'malba', '[]', false, false),
+                ('kralicek', 'bezne', 70, 'malba', '[]', false, false),
                 ('chameleon', 'vzacne', 70, 'malba', '[]', false, false), ('jesterka', 'bezne', 70, 'malba', '[]', false, false),
                 ('uzovka', 'vzacne', 70, 'malba', '[]', false, false), ('varan', 'vzacne', 70, 'malba', '[]', false, false),
                 ('tlustozoby', 'vzacne', 70, 'malba', '[]', false, false), ('kvesal', 'vzacne', 70, 'malba', '[]', false, false),
@@ -12696,7 +12707,7 @@ language sql immutable set search_path = public as $$
             "americky", "sykora", "kos", "vrabec", "cap", "vlastovka", "kachna", "cervenka", "stehlik", "sojka", "straka",
             "strakapoud", "holub", "brhlik", "postolka", "havran", "rousny", "belavy", "krahujova", "snezna", "bradaty", "vyr",
             "blakiston", "trpaslici", "lednacek", "tukan", "plamenak", "papuchalk", "kivi", "pav", "kolibrik", "husa", "labut",
-            "pelikan", "kakadu", "ara", "krkavec", "alkoun", "drozd", "cetie", "emu", "tinama", "sokol", "kulik", "vlhovec", "dudek", "vlha", "modrinka", "penkava", "parukarka", "mlynarik",
+            "pelikan", "kakadu", "ara", "krkavec", "alkoun", "drozd", "cetie", "emu", "tinama", "sokol", "kulik", "vlhovec", "dudek", "vlha", "modrinka", "penkava", "parukarka", "mlynarik", "zvonek", "cizek", "dlask", "krivka", "brkoslav", "kralicek",
             "chameleon", "jesterka", "uzovka", "varan", "gekon", "agama", "tlustozoby", "kvesal", "mandelik", "mandarinka", "kareta", "konik", "mlok", "strasna", "dvoubarva", "barvirska", "trojbarva", "rohatka", "koi",
             "beruska", "vazka", "svetluska", "tarantule",
             "rohac", "snek", "rumenice", "tesarik", "golias", "chobotnice"]'::jsonb)
@@ -18962,6 +18973,77 @@ exception when others then raise notice 'Úklid převodů se do pg_cron nezapsal
 end $$;
 -- ===== 125: Převod hry na novou adresu — KONEC BLOKU =====
 
+-- ===== 142: Vstup do účtu: věk, podmínky a doby uložení =====
+-- docs/sovicka/189-vstup-do-uctu.md. account_terms drží jen to, že hráč potvrdil věk aspoň 16 let a kterou verzi podmínek přijal. Datum
+-- narození se na server neposílá. osobni_uklid() maže osobní údaje, kterým vypršela doba ze zásad (soukromi.html).
+create table if not exists public.account_terms (
+    user_id uuid primary key references public.profiles (id) on delete cascade,
+    version text not null,
+    accepted_at timestamptz not null default now()
+);
+alter table public.account_terms drop constraint if exists account_terms_version_format;
+alter table public.account_terms add constraint account_terms_version_format check (version ~ '^\d{4}-\d{2}-\d{2}$');
+alter table public.account_terms enable row level security;
+revoke all on public.account_terms from public, anon, authenticated;
+
+-- Kterou verzi podmínek hráč přijal (null = ještě žádnou)
+create or replace function public.my_terms() returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+begin
+    if auth.uid() is null then raise exception 'Přihlas se.' using errcode = '42501'; end if;
+    return jsonb_build_object('version', (select t.version from public.account_terms t where t.user_id = auth.uid()));
+end;
+$$;
+
+-- Potvrzení věku a podmínek. Bez potvrzeného věku se nezapíše nic.
+create or replace function public.accept_terms(p_version text, p_age_ok boolean) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid();
+begin
+    if uid is null then raise exception 'Přihlas se.' using errcode = '42501'; end if;
+    if p_age_ok is not true then raise exception 'Účet je od 16 let.' using errcode = '22023'; end if;
+    if p_version is null or p_version !~ '^\d{4}-\d{2}-\d{2}$' then raise exception 'Neplatná verze podmínek.' using errcode = '22023'; end if;
+    insert into public.account_terms (user_id, version) values (uid, p_version)
+    on conflict (user_id) do update set version = excluded.version, accepted_at = now() where account_terms.version < excluded.version;
+    return public.my_terms();
+end;
+$$;
+
+-- Nahlášený hráč: provozovatel (dev_admins) dostane upozornění na každé nevyřešené nahlášení z posledních 3 dnů. Vlastní nahlášení taky,
+-- ať jde cesta vyzkoušet. Jména v textu nejsou, najde je ve vývojářském režimu.
+create or replace function public.report_push_items() returns table (user_id uuid, kind text, title text, body text, url text, dedupe_key text, sort_at text)
+language sql stable set search_path = public as $$
+    select a.user_id, 'report'::text, 'Nahlášený hráč'::text,
+        case r.reason when 'prezdivka' then 'Důvod: přezdívka.' when 'obrazek' then 'Důvod: obrázek.' when 'jmeno' then 'Důvod: jméno tvora.'
+            when 'podvadeni' then 'Důvod: podvádění.' when 'obtezovani' then 'Důvod: obtěžování.' else 'Jiný důvod.' end || ' Podívej se na nahlášení ve vývojářském režimu.',
+        './'::text, 'rep:' || r.id || ':' || a.user_id, r.created_at::text
+    from public.player_reports r cross join public.dev_admins a
+    where r.resolved_at is null and r.created_at > now() - interval '3 days'
+$$;
+
+-- Doby uložení ze zásad: hlášení o technických chybách 90 dní, nahlášení hráčů a otázek rok, ochrana statistik 2 hodiny, záznamy
+-- o odeslaných upozorněních 14 dní. Vrací, kolik řádků smazal.
+create or replace function public.osobni_uklid() returns integer
+language plpgsql security definer set search_path = public as $$
+declare n integer; total integer := 0;
+begin
+    delete from public.client_errors where created_at < now() - interval '90 days'; get diagnostics n = row_count; total := total + n;
+    delete from public.player_reports where created_at < now() - interval '1 year'; get diagnostics n = row_count; total := total + n;
+    delete from public.question_reports where created_at < now() - interval '1 year'; get diagnostics n = row_count; total := total + n;
+    delete from public.answer_stats_limits where window_start < now() - interval '1 hour'; get diagnostics n = row_count; total := total + n;
+    delete from public.push_sent where sent_at < now() - interval '14 days'; get diagnostics n = row_count; total := total + n;
+    return total;
+end;
+$$;
+
+revoke all on function public.my_terms(), public.accept_terms(text, boolean), public.report_push_items(), public.osobni_uklid() from public, anon, authenticated;
+grant execute on function public.my_terms(), public.accept_terms(text, boolean) to authenticated;
+do $$ begin
+    if to_regnamespace('cron') is not null then execute $q$select cron.schedule('osobni-uklid', '37 * * * *', 'select public.osobni_uklid()')$q$; end if;
+exception when others then raise notice 'Úklid osobních údajů se do pg_cron nezapsal: %', sqlerrm;
+end $$;
+-- ===== 142: Vstup do účtu: věk, podmínky a doby uložení — KONEC BLOKU =====
+
 -- ===== 129: Dobývání – další kolo začne v rychlé hře samo (docs/sovicka/167-dobyvani-revize.md) — ZAČÁTEK BLOKU =====
 -- Rychlá hra = kolo po 5 nebo 10 minutách ('min5', 'min10'). Jakmile kolo dohrají všichni, začne odpočet 5 s (conquest_round_countdown) do dalšího
 -- kola bez klepnutí na „Chci další kolo“. Hry s koly po hodině a po dni dál čekají na klepnutí všech (blok 26), odpočet mají také 5 s.
@@ -19171,9 +19253,14 @@ revoke all on function public.conquest_round_fast(public.conquest_games), public
 -- 140: vzácní tvorové gekon leopardí, agama vousatá, alkoun tlustozobý, kvesal chocholatý, mandelík fialovoprsý a kachnička mandarinská,
 --     domov Vyhřáté skály a 32 vzorů vajec (nest_admin_catalog, nest_domov_of, nest_domov_ids, nest_market_find), viz
 --     docs/sovicka/193-gekon-a-agama.md a 195-vzory-na-vejce.md.
+-- 141: zvonek zelený, čížek lesní a dlask tlustozobý (ptáci z ČR) v katalogu Hnízda (nest_admin_catalog: species i real), viz docs/sovicka/196-zvonek-cizek-dlask.md.
+-- 142: vstup do účtu (account_terms, my_terms, accept_terms), první přezdívka nového účtu je „Hráč 1234“ místo jména z Googlu, úklid osobních
+--     údajů podle dob v zásadách (osobni_uklid), upozornění provozovateli na nahlášeného hráče (report_push_items), viz blok 142
+--     a docs/sovicka/189-vstup-do-uctu.md.
+-- 143: křivka obecná, brkoslav severní a králíček obecný (ptáci z ČR) v katalogu Hnízda (nest_admin_catalog: species i real), viz docs/sovicka/206-krivka-brkoslav-kralicek.md.
 delete from public.conquest_games g where g.status = 'lobby' and g.preset in ('cesko-12h', 'afrika-7d')
     and not exists (select 1 from public.conquest_players c where c.game_id = g.id);
 create or replace function public.schema_version() returns integer
-language sql immutable as $$ select 140 $$;
+language sql immutable as $$ select 143 $$;
 revoke all on function public.schema_version() from public, anon;
 grant execute on function public.schema_version() to authenticated;

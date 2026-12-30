@@ -79,7 +79,7 @@ test('živé prostředí podle obrázků: každý domov a každá denní doba m�
     // Blok animací domovů: jediný blok @media (prefers-reduced-motion: no-preference), který animuje .hn-dm-ember
     const start = css.lastIndexOf('@media (prefers-reduced-motion: no-preference) {', css.indexOf('.hn-dm-ember { animation:'));
     const block = css.slice(start, css.indexOf('\n}', start));
-    for (const cls of ['hn-dm-ember', 'hn-dm-ripple', 'hn-dm-pollen', 'hn-dm-snow', 'hn-dm-mist', 'hn-dm-drop', 'hn-dm-crystal']) {
+    for (const cls of ['hn-dm-ember', 'hn-dm-pollen', 'hn-dm-mist', 'hn-dm-drop', 'hn-dm-crystal']) {
         assert.ok(css.includes(`.${cls} {`), cls);
         assert.ok(block.includes(`.${cls} { animation:`), `${cls}: pohyb jen bez omezení`);
         assert.ok(!css.slice(0, start).includes(`.${cls} { animation:`) && !css.slice(start + block.length).includes(`.${cls} { animation:`), `${cls}: animace jen v bloku bez omezení`);

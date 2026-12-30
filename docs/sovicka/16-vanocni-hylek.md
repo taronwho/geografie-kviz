@@ -39,9 +39,9 @@ Rozhodnutí z dotazníku (obrázky `docs/OBRAZKY.md` oddíl 48, logika `nest.js`
   stejně krmítko ↔ Soví les. Přechod Hnízdo ↔ Soví les (kamera přes dub a lesní cestu) zůstal beze změny.
 - **Řádek na Dnes** ukáže oba (obrázek sovičky a v rohu hýlka) a společný seznam péče („Co dnes potřebuje 2/8 · hnízdo i krmítko“);
   vede tam, kde dnes něco čeká (jen krmítko, nebo prázdné hnízdo → do krmítka).
-- **Vánoční ozdoby 1. 12.–6. 1.** (pražský den, `isChristmas`): v Hnízdě, ve Vánočním krmítku a v Sovím lese **padá sníh** a na větvích
+- **Vánoční ozdoby 1. 12.–6. 1.** (pražský den, `isChristmas`): ve Vánočním krmítku **padá sníh** (od 30. 12. 2026 jinde ne, oddíl 200), v Hnízdě, v krmítku a v Sovím lese na větvích
   **blikají řetězy světýlek** (girlanda kolem dutiny dubu, po sloupcích a prkénku krmítka, pod policemi v lese). Jen vrstva přes
-  obrázek (souřadnice v obrázku pozadí, drát je SVG, žárovky a vločky jsou tečky), obrázky scén zůstávají stejné; animuje se jen
+  obrázek (souřadnice v obrázku pozadí, drát je SVG, žárovky jsou tečky, sníh plátno), obrázky scén zůstávají stejné; animuje se jen
   transform a opacity, při „omezit pohyb“ vločky stojí a světýlka svítí bez blikání. Při přechodu do lesa ozdoby zůstanou jen
   v kopii výchozí obrazovky (vrstvy kamery je vynechají jako ostatní živé prostředí). Vývojář je umí zapnout i mimo Vánoce.
 - **Synchronizace:** nové místo `krmitko` projde čištěním (`parse`) i sloučením (`merge`, `resolveNest` hlídá jednoho tvora

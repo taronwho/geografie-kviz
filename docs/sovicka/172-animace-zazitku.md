@@ -76,3 +76,16 @@ Druhá dávka má čtyři nové zvuky prostředí z ElevenLabs (29. 12. 2026, mo
 **Přibylo 30. 12. 2026:** zážitek má zatím jen obrázek a text, animaci je potřeba dodělat i pro nové domovy Bažina (Hydra), Sad se zlatými
 jablky (Ohnivák), Vodopád v soutěsce (čínský drak) a Ostrovní les (dodo) a pro baziliška v Hradní zřícenině, Bennu v Pouštní oáze
 a origami ptáčka ve Vynálezcově dílně. Želvička má od 30. 12. 2026 Čtyřlístkovou louku a péči Hledat čtyřlístek, také zatím bez animace.
+
+### Živá prostředí hnízd (přání uživatele 30. 12. 2026, zatím plán)
+
+Prostředí má působit jako živá příroda, ne jako obrázek. Zkouška na dvou základních hnízdech: dub a lípa u potoka. Nejdřív krátké video ke schválení, pak teprve ostatní domovy podle jejich prostředí.
+
+1. **Pohyb samotného obrázku** (bez nových obrázků): vítr ve vlnách, tedy klid a sem tam poryv zleva doprava, listy u kraje víc a kmen stojí. Potok teče kolem kamenů, odlesky a odraz měsíce se vlní. Světlo mezi listím se posouvá, přes měsíc občas přejde mrak. Vrstvy se při přejetí prstem posunou každá jinak.
+2. **Občasné události** nepravidelně po 20 až 60 s: padající list, veverka, brouček, netopýr, včely u květů, motýl, vážka, list na potoce, žába. Tvor se za nimi podívá. Asi 8 malých obrázků.
+3. **Proměny dne:** ranní mlha, déšť, duha, jinovatka a sníh.
+4. **Zvuky:** dlouhý podklad místa ze dvou vrstev různé délky, aby se spojení neopakovalo stejně, a k němu víc jednotlivých zvuků v náhodných rozestupech (ptáci, cvrčci, žába, datel, zapraskání větve). Zašumění listí zní zároveň s poryvem v obrázku. Ve dne, za soumraku a v noci jiná sada. Ztiší se při hlasu tvora a zážitku, vypíná se s ostatními zvuky a na pozadí mlčí.
+
+Nic nezakryje tvora ani tlačítka. Slabší telefon dostane jednodušší pohyb, při omezených animacích zůstane klidný obrázek.
+
+**Doplnění 30. 12. 2026:** hráč chce časem rozpohybovat **všechna** hnízda, „tam třeba i ten vodopád za drakem by měl padat fakt“. Pohyb musí vypadat skutečně, jednoduché kreslené tvary odmítl. Pořadí: ukázka dubu a lípy, po schválení ostatní. Vodopád v soutěsce bude opravdu padat (proudy vody posouvané v masce vodopádu, tříšť a mlha dole, kruhy na jezírku). Hotové první kousky: hladina (oddíl 199) a sníh (oddíl 200).

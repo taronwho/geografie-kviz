@@ -91,7 +91,7 @@ test('co se přenáší: každý druh klíče, nikdy přihlášení ani zkouška
     assert.deepEqual(Klice.WAIT.filter(key => !Prenos.carried(key)), [`${P}nickPending`, `${P}quizLogin`, `${P}weekendLogin`]);
     // Klíče telefonu: o každém je rozhodnuto (docs/sovicka/158-prevod-na-novou-adresu.md)
     assert.deepEqual(Klice.PHONE.filter(key => !Prenos.carried(key)).map(key => key.slice(P.length)).sort(),
-        ['cas', 'casRekl', 'cq.lite', 'duelZarizeni', 'errors', 'hnizdo-predem', 'misto', 'prenos', 'prenosKod', 'prenosMisto', 'prenosZapis', 'prenosZkouska', 'schemaSeen', 'startZnovu', 'wiki', 'zazitekLite', 'zazitekRady']);
+        ['cas', 'casRekl', 'cq.lite', 'duelZarizeni', 'errors', 'hnizdo-predem', 'misto', 'prenos', 'prenosKod', 'prenosMisto', 'prenosZapis', 'prenosZkouska', 'schemaSeen', 'startZnovu', 'vstup', 'wiki', 'zazitekLite', 'zazitekRady']);
     assert.ok(!Prenos.carried('mudrlant.nezname') && !Prenos.carried('cizi'));
     // Filtr platí i při převzetí: podstrčený balík nemůže přihlásit cizí účet ani zapnout zkoušku
     const evil = await pack({ [`${P}auth`]: '{"access_token":"x"}', [`${P}dev`]: '1', [`${P}dev.backup`]: '{}', cizi: '1', [`${P}progress`]: '{"xp":5}' });

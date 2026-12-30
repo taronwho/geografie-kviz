@@ -61,6 +61,7 @@
     const Obaly = typeof module === 'object' && module.exports ? require('./nest-obaly.js') : root.MudrlantNestObaly;
     const Stavba = typeof module === 'object' && module.exports ? require('./nest-stavba.js') : root.MudrlantNestStavba;
     // Speciální domovy tvorů (docs/sovicka/72-specialni-domovy.md): statická tabulka hned pro HOMES, homeOf a kindOf, logika create(ctx)
+    const Zima = typeof module === 'object' && module.exports ? require('./nest-zima.js') : root.MudrlantNestZima;
     const Domovy = typeof module === 'object' && module.exports ? require('./nest-domovy.js') : root.MudrlantNestDomovy;
     // Rychlá stavba domova pro ptáky, kteří nehnízdí na stromě (docs/sovicka/164-stavba-domova.md)
     const DomovStavba = typeof module === 'object' && module.exports ? require('./nest-domov-stavba.js') : root.MudrlantNestDomovStavba;
@@ -204,6 +205,12 @@
         penkava: { paint: true, name: 'Pěnkava obecná', short: 'Pěnkava', tier: 'bezne', bird: true, g: 'f', wings: true, sink: [0, 0, 0, 0.04, 0.04, 0.04], fact: 'Nejpočetnější pták v Česku: ozývá se znělým voláním „pink pink“ i veselým jarním trylkem skoro v každém lese, parku i zahradě. Samec má modrošedou hlavu a cihlově růžovou hruď, na křídlech vynikají dva bílé pruhy.' },
         parukarka: { paint: true, name: 'Sýkora parukářka', short: 'Parukářka', tier: 'bezne', bird: true, g: 'f', wings: true, fact: 'Obyvatelka našich jehličnatých lesů, kterou si nespleteš díky vysoké špičaté černobíle kropenaté chocholce. Je velmi čilá, často se ozývá drnčivým „cirr-r-r“ a hnízdo si vytesává v tlejícím dřevě starých stromů.' },
         mlynarik: { paint: true, name: 'Mlynařík dlouhoocasý', short: 'Mlynařík', tier: 'bezne', bird: true, g: 'm', wings: true, fact: 'Maličký načechraný ptáček podobný bílé růžově šmrncnuté kuličce s mimořádně dlouhým stupňovitým ocasem. Mimo hnízdění létá v družných hejnech a na jaře si splétá kulovité mechové hnízdo pokryté lišejníkem a pavučinami.' },
+        zvonek: { paint: true, name: 'Zvonek zelený', short: 'Zvonek', tier: 'bezne', bird: true, g: 'm', wings: true, fact: 'Zavalitý olivově zelený pěvec se zářivě žlutým lemem na složených křídlech a bocích vykrojeného ocasu. Ozývá se typickým táhlým „džüüü“ a na krmítku patří k častým návštěvníkům, kde silným zobákem louská slunečnicová semínka.' },
+        cizek: { paint: true, name: 'Čížek lesní', short: 'Čížek', tier: 'bezne', bird: true, g: 'm', wings: true, fact: 'Drobný neposedný žlutozelený pěvec s černou čepičkou a malou skvrnkou pod zobákem. Často se věší i hlavou dolů na jehličnany, olše a břízy, aby ze šištiček a jehněd vybral drobná semínka.' },
+        dlask: { paint: true, name: 'Dlask tlustozobý', short: 'Dlask', tier: 'bezne', bird: true, g: 'm', wings: true, fact: 'Největší z našich pěnkavovitých ptáků s nápadně mohutným ocelově šedomodrým zobákem. Dokáže jím bez námahy rozlousknout tvrdé pecky třešní a švestek, ale je plachý a většinou se drží vysoko v korunách stromů.' },
+        krivka: { paint: true, name: 'Křivka obecná', short: 'Křivka', tier: 'bezne', bird: true, g: 'f', wings: true, fact: 'Typický obyvatel smrkových lesů se zkříženými špičkami zobáku, kterými jako kleštěmi rozevírá šišky a vybírá semínka. Když je úroda šišek velká, dokáže hnízdit klidně uprostřed zimy.' },
+        brkoslav: { paint: true, name: 'Brkoslav severní', short: 'Brkoslav', tier: 'bezne', bird: true, g: 'm', wings: true, fact: 'Elegantní severský pěvec s výraznou chocholkou, černou maskou, žlutým koncem ocasu a červenými voskovými špičkami na křídlech. K nám přilétá v zimě ve velkých hejnech na jeřabiny a šípky.' },
+        kralicek: { paint: true, name: 'Králíček obecný', short: 'Králíček', tier: 'bezne', bird: true, g: 'm', wings: true, fact: 'Nejmenší pták Evropy, váží jen kolem pěti gramů jako kostka cukru. Na temeni má zářivý zlatožlutý proužek lemovaný černou linkou a téměř neustále poletuje mezi smrkovými větvičkami.' },
         // Vzácný plaz ze vzácného vejce (docs/SOVICKA.md oddíl 56, docs/OBRAZKY.md oddíl 74): první vzácný tvor, který není sova ani pták.
         // Fáze CREATURE_PHASES, texty a hlášky jako tvor, bez křídel. Pohádkové barvy jako vzácní ptáci (paint) a pro původní barvu navíc
         // mění odstín a sytost podle nálady (moodCol, stejně jako skutečný chameleon díky drobným krystalkům v kůži).
@@ -315,7 +322,7 @@
         bazilisek: { name: 'Bazilišek', short: 'Bazilišek', say: 'bazilišek', tier: 'super', kind: 'pohadka', g: 'm', wings: false, fact: 'Král hadů ze středověkých knih o zvířatech. Jeho jméno znamená v řečtině „malý král“ a na hlavě nosí něco jako korunku. Lidé věřili, že jeho pohled je smrtící a že se bojí lasičky. Ve skutečnosti nikdy nežil.' },
         // Pětice legendárních tvorů (29. 12. 2026, schéma 132, docs/sovicka/178-pet-legendarnich.md): sad, vodopád a ostrovní les jsou nové domovy,
         // Bennu bydlí v oáze a origami ptáček v dílně. Dodo je skutečný vyhynulý pták, proto nemá kind
-        ohnivak: { name: 'Pták Ohnivák', short: 'Ohnivák', say: 'pták Ohnivák', tier: 'super', kind: 'pohadka', g: 'm', wings: true, fact: 'Pták ze slovanských pohádek, kterému září zlaté peří. V pohádce Karla Jaromíra Erbena Pták Ohnivák a liška Ryška chodí do královské zahrady na zlatá jablka. Ve skutečnosti nikdy nežil.' },
+        ohnivak: { name: 'Pták Ohnivák', short: 'Ohnivák', say: 'pták Ohnivák', tier: 'super', kind: 'pohadka', g: 'm', wings: true, dx: [0, 0, 0, -0.1, -0.14, -0.14], fact: 'Pták ze slovanských pohádek, kterému září zlaté peří. V pohádce Karla Jaromíra Erbena Pták Ohnivák a liška Ryška chodí do královské zahrady na zlatá jablka. Ve skutečnosti nikdy nežil.' },
         cinskydrak: { name: 'Čínský drak', short: 'Čínský drak', say: 'čínský drak', tier: 'super', kind: 'pohadka', g: 'm', wings: false, fact: 'Dlouhý drak z čínských bájí. Létá i bez křídel, patří k vodě a dešti a nosí štěstí. Podle pověsti se v draka promění kapr, který na Žluté řece přeskočí vodopád zvaný Dračí brána. Ve skutečnosti nikdy nežil.' },
         bennu: { name: 'Bennu', short: 'Bennu', say: 'Bennu', tier: 'super', kind: 'pohadka', g: 'm', wings: true, fact: 'Pták z bájí starého Egypta. Malíři ho kreslili jako šedou volavku se dvěma dlouhými pery na hlavě. Možná právě podle něj vznikla pověst o fénixovi. Ve skutečnosti nikdy nežil.' },
         dodo: { name: 'Blboun nejapný', short: 'Dodo', say: 'dodo', tier: 'super', g: 'm', wings: false, fact: 'Velký nelétavý pták z ostrova Mauricius, říká se mu dodo nebo dronte mauricijský. Patří mezi holuby. Naposledy ho lidé spolehlivě viděli kolem roku 1662 a dnes je vyhynulý.' },
@@ -371,7 +378,13 @@
     const isPaintSp = (sp) => Boolean(SPECIES[sp] && SPECIES[sp].paint);
     // Fáze ptáků, kteří nejsou sovy (holátko jako u sov, dál jako tvorové)
     const BIRD_PHASES = ['Vejce', 'Holátko', 'Mládě', 'Odrostlé mládě', 'Dospívající', 'Dospělý'];
-    const phaseNames = (sp) => (isBirdSp(sp) ? BIRD_PHASES : (isSuperSp(sp) || isReptileSp(sp) || isBugSp(sp) || isFishSp(sp)) ? CREATURE_PHASES.map((name, i) => (i === 5 && SPECIES[sp].g === 'f' ? 'Dospělá' : name)) : PHASES);
+    const basePhases = (sp) => (isBirdSp(sp) ? BIRD_PHASES : (isSuperSp(sp) || isReptileSp(sp) || isBugSp(sp) || isFishSp(sp)) ? CREATURE_PHASES.map((name, i) => (i === 5 && SPECIES[sp].g === 'f' ? 'Dospělá' : name)) : PHASES);
+    // Larva, kukla, pulec, káčátko: druhy, které dospívají jinak, mají vlastní názvy fází 1 až 4 (nest-skupiny.js FAZE)
+    const phaseNames = (sp) => {
+        const base = basePhases(sp);
+        const own = Skupiny.FAZE[sp];
+        return own ? [base[0], ...own, base[5]] : base;
+    };
     // Názvy fází konkrétního tvora: dospělost podle jeho pohlaví („Dospělý“ u samečka sovy, „Dospělá“ u samičky dráčka)
     const phaseNamesOf = (c) => {
         // Vejce jen podle vzhledu (super vzácné „Mláďátko“, ostatní „Holátko“): podle druhu by napovědělo, kdo se vylíhne
@@ -861,6 +874,12 @@
         penkava: 'Skutečný samec pěnkavy obecné má modrošedé temeno, rezavě růžovou hruď a dva nápadné bílé pruhy na tmavých křídlech.',
         parukarka: 'Skutečná sýkora parukářka má vysokou špičatou černobíle tečkovanou chocholku, bílé tváře s černým obojkem a šedohnědá záda.',
         mlynarik: 'Skutečný mlynařík dlouhoocasý má kulaté načechrané tělíčko, čistě bílou hlavu, růžovohnědá ramena i boky a velmi dlouhý černobílý ocas.',
+        zvonek: 'Skutečný samec zvonka zeleného je olivově zelený se zářivě žlutým lemem křídel a boků ocasu.',
+        cizek: 'Skutečný samec čížka lesního je žlutozelený s černou čepičkou, jasně žlutým pruhem v křídle a čárkovanými boky.',
+        dlask: 'Skutečný dlask tlustozobý má mohutný ocelově šedý zobák, skořicovou hlavu, černou bradičku a bílé pole na modročerném křídle.',
+        krivka: 'Skutečný samec křivky obecné je cihlově červený s tmavými křídly a zkříženými špičkami zobáku.',
+        brkoslav: 'Skutečný brkoslav severní má hedvábně béžové peří, chocholku, černou masku, žlutý konec ocasu a červené špičky letek.',
+        kralicek: 'Skutečný králíček obecný je olivově zelený se zlatožlutým proužkem na temeni a dvěma bílými páskami v křídle.',
         kareta: 'Skutečná kareta obrovská má olivově hnědý až jantarově žíhaný krunýř a světlé břicho.',
         chobotnice: 'Skutečná chobotnice karibská bývá nejčastěji modrozelená s hnědavým mramorováním, umí ale měnit barvu podle okolí.',
         konik: 'Skutečný mořský koník bývá hnědavý, žlutooranžový až červenohnědý a umí odstín přizpůsobit chaluhám kolem sebe.',
@@ -911,6 +930,12 @@
         penkava: 'Skutečný samec pěnkavy obecné má modrošedou čepičku a růžovohnědou hruď, samička je nenápadně olivově hnědá. Pohádkové barvy jsou jen ve hře.',
         parukarka: 'Skutečná sýkora parukářka má vždy šedohnědý hřbet, bílé tváře a černobíle skvrnitou chocholku. Pohádkové barvy jsou jen ve hře.',
         mlynarik: 'Skutečný mlynařík dlouhoocasý má vždy bílou hlavu, jemně narůžovělé boky a dlouhý černobílý ocas, jídlem se nepřebarví. Pohádkové barvy jsou jen ve hře.',
+        zvonek: 'Skutečný samec zvonka zeleného je olivově zelený se žlutým lemem křídel, samička je tlumenější šedozelená. Pohádkové barvy jsou jen ve hře.',
+        cizek: 'Skutečný samec čížka lesního má černou čepičku a jasně žlutou hruď, samička je šedozelená s výraznějším čárkováním. Pohádkové barvy jsou jen ve hře.',
+        dlask: 'Skutečný samec dlaska tlustozobého má skořicovou hlavu, šedý límec a ocelový zobák, samička je o něco matnější. Pohádkové barvy jsou jen ve hře.',
+        krivka: 'Skutečný samec křivky obecné je cihlově červený, samička olivově zelená se žlutavým kostřecem. Pohádkové barvy jsou jen ve hře.',
+        brkoslav: 'Skutečný brkoslav severní má chocholku, černou masku, žlutý konec ocasu a červené voskové kapky na křídlech. Pohádkové barvy jsou jen ve hře.',
+        kralicek: 'Skutečný sameček králíčka obecného má na temeni oranžovožlutý proužek, samička čistě žlutý. Pohádkové barvy jsou jen ve hře.',
         kareta: 'Skutečné karetě barvu krunýře určují geny a věk, jídlo ji nezmění. Pohádkové barvy jsou jen ve hře.',
         chobotnice: 'Skutečná chobotnice umí měnit barvu kůže podle okolí a nálady, ne jídlem. Pohádkové barvy jsou jen ve hře.',
         konik: 'Skutečný mořský koník přizpůsobuje odstín chaluhám kolem sebe, ne podle jídla. Pohádkové barvy jsou jen ve hře.',
@@ -2154,7 +2179,7 @@
     };
     const keepRaised = (state) => { const keys = raised(state); if (Object.keys(keys).length) state.dch = keys; };
     const { DIVINE_IDS, DIVINE_STARS, DIVINE_TEXTS, divineCard, divineGoals, divineNews, divineWaits, isDivine, isDivineEgg, isDivineSp, lightStars, settleDivine, starsOf } = Bozske.create({
-        addCreature, AUTO_AT, EGG_SHAPES, freeTajne: (...args) => freeTajne(...args), grant, growOf, growth, has, isBugSp, isFeathered, isSuperSp, newCreature, raised, SPECIES, wasSuper
+        addCreature, AUTO_AT, EGG_SHAPES, eggPlace: (...args) => eggPlace(...args), grant, growOf, growth, has, isBugSp, isFeathered, isSuperSp, newCreature, raised, SPECIES, wasSuper
     });
     // Správná odpověď v kterékoli hře: hvězda dne na božských vejcích. Vrací { state, ids } (ids prázdné = beze změny)
     const divineStar = (input, today) => {
@@ -2583,6 +2608,12 @@
         penkava: ['Pink-pink!', 'Či-či-čarara!', 'Už je jaro!', 'Bílý proužek!'],
         parukarka: ['Cirr-r-r!', 'Zí-bí-bí!', 'Do smrčí!', 'Moje chocholka!'],
         mlynarik: ['Sí-sí-sí!', 'Cirr-cirr!', 'Dlouhý ocásek!', 'Hejno za mnou!'],
+        zvonek: ['Cvr-cvr!', 'Zvoní jaro!', 'Džüüü!', 'Slunečnice!'],
+        cizek: ['Číž-číž!', 'Tli-tli!', 'Na olši!', 'Vysoko ve smrku!'],
+        dlask: ['Cik-cik!', 'Křup pecku!', 'Silný zobák!', 'Třešňový sad!'],
+        krivka: ['Gip-gip!', 'Vůně šišek!', 'Zimní hnízdo!', 'Smrkový les!'],
+        brkoslav: ['Sirrr!', 'Jeřabiny!', 'Zimní host!', 'Chocholka!'],
+        kralicek: ['Sí-sí-sí!', 'Zlatá korunka!', 'Na smrku!', 'Pět gramů!'],
         papuchalk: ['Ááá-rr!', 'Šup do vln!', 'Rybička!', 'Brum!'],
         kivi: ['Kii-vii!', 'Šňup-šňup!', 'Křup!', 'Písk!'],
         pav: ['Le-ón!', 'Krásný ocas!', 'Víí-á!', 'Třpyt!'],
@@ -2660,7 +2691,9 @@
         krevetka: ['Cvrnk!', 'Šup za kámen!', 'Mňam, řasy!', 'Bublinka!']
     };
     const petCall = (sp, rnd = Math.random) => {
-        const list = PET_CALLS[isCreatureSp(sp) ? sp : 'sova'] || PET_CALLS.sova;
+        // sp může být i vzhled s barvou (druh~barva): barevný kapr nesmí houkat (hráč 30. 12. 2026)
+        const kind = String(sp || '').split('~')[0];
+        const list = PET_CALLS[isCreatureSp(kind) ? kind : 'sova'] || PET_CALLS.sova;
         return list[Math.min(list.length - 1, Math.floor(rnd() * list.length))];
     };
     const petCombo = (prev, now) => (prev && now >= prev.at && now - prev.at <= PET_DECAY ? { n: prev.n + 1, at: now } : { n: 1, at: now });
@@ -2902,7 +2935,7 @@
         return home;
     };
     // Dečky k vejci: Vánoční vejce vždy (jako dřív), vejce, které šlo rovnou do Tajemného hnízda, taky (hráč ho tam nevkládal sám)
-    const warmGift = (c, home) => Boolean(c) && (placeOf(c) === 'krmitko' || Domovy.luckyEgg(c) || (isTajne(home.place) && home.place === c.w));
+    const warmGift = (c, home) => Boolean(c) && (placeOf(c) === 'krmitko' || Domovy.ownHomeEgg(c) || (isTajne(home.place) && home.place === c.w));
     const deliverEgg = (state, id, today, now) => {
         const c = state.c[id];
         if (!c || c.w !== 'sklad') return { place: c ? c.w : '', moved: '' };
@@ -2912,7 +2945,7 @@
             return { place: c.w, moved: '' };
         }
         const own = placeOf(c);
-        if (own !== 'krmitko' && !Domovy.luckyEgg(c)) return { place: c.w, moved: '' };
+        if (own !== 'krmitko' && !Domovy.ownHomeEgg(c)) return { place: c.w, moved: '' };
         const cur = homeId(state, own);
         if (cur && !isAdult(state.c[cur])) return { place: 'sklad', moved: '' };
         if (cur) { const o = state.c[cur]; o.w = 'forest'; o.at = bump(o.at, now); o.pe = -1; o.peAt = bump(o.peAt, now); o.adult = o.adult || today; }
@@ -3101,7 +3134,7 @@
         builtNests: (...args) => builtNests(...args), cleanDayTopics: (...args) => cleanDayTopics(...args),
         cleanFact: (...args) => cleanFact(...args), cleanLearned: (...args) => cleanLearned(...args), matPick: (...args) => matPick(...args),
         siteBuilt: (...args) => siteBuilt(...args), get TOPIC_IDS() { return TOPIC_IDS; }, get WISDOM_CAP() { return WISDOM_CAP; },
-        canPlace: (...args) => canPlace(...args), hostDomovy: Domovy.hostDomovy, isDomov, homeDrop: (...args) => homeDrop(...args), withDrop: (...args) => withDrop(...args)
+        canPlace: (...args) => canPlace(...args), hostDomovy: Domovy.hostDomovy, isDomov, homeDrop: (...args) => homeDrop(...args), withDrop: (...args) => withDrop(...args), isDivineSp
     });
     // Pořadí přesunů tvora mezi hráči (docs/sovicka/104-kontrola-vymen.md; nest-presuny.js)
     const { cameBack, cleanPresun, isFinal, isGone, leaves, mergePresun, returns, rowTime, sendOnce, stamp, turnOf } = Presuny.create({
@@ -3890,6 +3923,12 @@
         penkava: { hlad: 'seminka', nalada: 'zvonecek', fact: 'Pěnkava obecná sbírá po zemi hlavně semínka, bukvice a drobné plody, ale mláďata v hnízdě krmí housenkami.' },
         parukarka: { hlad: 'seminka', nalada: 'siska', fact: 'Sýkora parukářka sbírá v jehličnatých lesích drobný hmyz, pavouky i semínka smrků a borovic, která si schovává pod kůru.' },
         mlynarik: { hlad: 'brouci', nalada: 'micek-z-peri', fact: 'Mlynařík dlouhoocasý sbírá po větvích brouky a jiný drobný hmyz. Hnízdo ve tvaru koule vystýlá i více než tisícem pírek.' },
+        zvonek: { hlad: 'seminka', nalada: 'zvonecek', fact: 'Zvonek zelený má silný kuželovitý zobák jako stvořený k louskání semínek, hlavně slunečnice a šípků.' },
+        cizek: { hlad: 'seminka', nalada: 'pericko-na-proutku', fact: 'Čížek lesní si pochutnává na drobných semínkách olší, bříz a smrků, často se přitom věší hlavou dolů.' },
+        dlask: { hlad: 'seminka', nalada: 'houpacka', fact: 'Dlask tlustozobý mohutným zobákem bez potíží rozlouskne i tvrdé pecky třešní a semena habrů.' },
+        krivka: { hlad: 'seminka', nalada: 'pericko-na-proutku', fact: 'Křivka obecná zkříženými špičkami zobáku rozevírá šupiny smrkových šišek a vybírá z nich semínka.' },
+        brkoslav: { hlad: 'boruvky', nalada: 'zvonecek', fact: 'Brkoslav severní je vyhlášený milovník bobulí — v zimě spořádá spoustu jeřabin a šípků.' },
+        kralicek: { hlad: 'brouci', nalada: 'micek-z-peri', fact: 'Králíček obecný loví mezi jehličím drobné pavoučky, mšice a drobný hmyz po celý rok.' },
         papuchalk: { hlad: 'rybicka', nalada: 'bubliny', fact: 'Papuchalk umí v zobáku udržet i víc než deset rybiček najednou: přidržuje je jazykem proti drsnému patru.' },
         kivi: { hlad: 'zizalky', nalada: 'siska', fact: 'Kivi loví v noci hlavně žížaly a brouky. Vyčmuchá je dírkami na samotné špičce zobáku.' },
         pav: { hlad: 'seminka', nalada: 'zrcatko', fact: 'Páv jí semínka, bobule, hmyz i drobné ještěrky. Rád se předvádí, i když si jen protahuje peří.' },
@@ -4469,6 +4508,12 @@
         penkava: { name: 'Jarní zpěvulka', text: 'Na kraji louky vysbírá spadlá semínka a přinese je do hnízda.', brings: 'semínka', gift: { i: { seminka: 1 } } },
         parukarka: { name: 'Lesní chocholka', text: 'Ze smrkových šišek vylouská chutná semínka pro mládě.', brings: 'semínka', gift: { i: { seminka: 1 } } },
         mlynarik: { name: 'Sběrač pírek', text: 'Z jemných větviček přinese mláděti míček z peří.', brings: 'míček z peří', gift: { i: { 'micek-z-peri': 1 } } },
+        zvonek: { name: 'Hledač slunečnic', text: 'U plotu i na krmítku najde semínka pro mládě.', brings: 'semínka', gift: { i: { seminka: 1 } } },
+        cizek: { name: 'Strážce olší', text: 'Z olšových šištiček vyklepe semínka pro mládě.', brings: 'semínka', gift: { i: { seminka: 1 } } },
+        dlask: { name: 'Louskáček pecek', text: 'V sadu rozlouskne tvrdé pecky a přinese semínka.', brings: 'semínka', gift: { i: { seminka: 1 } } },
+        krivka: { name: 'Otvírač šišek', text: 'Zkříženým zobákem vyloupne ze šišky semínka pro mládě.', brings: 'semínka', gift: { i: { seminka: 1 } } },
+        brkoslav: { name: 'Sběrač jeřabin', text: 'Ze zimního keře přinese zralé bobule.', brings: 'borůvky', gift: { i: { boruvky: 1 } } },
+        kralicek: { name: 'Zlatý průzkumník', text: 'Mezi smrkovým jehličím najde drobné brouky.', brings: 'brouky', gift: { i: { brouci: 1 } } },
         papuchalk: { name: 'Lovec z útesu', text: 'Ponoří se do chladných vln a přinese mláděti rybičku.', brings: 'rybičku', gift: { i: { rybicka: 1 } } },
         kivi: { name: 'Noční čmuchal', text: 'Vyčmuchá v mechu čerstvé žížalky pro mládě.', brings: 'žížalky', gift: { i: { zizalky: 1 } } },
         pav: { name: 'Královské pírko', text: 'Nechá mláděti zářivé pírko a 3 peříčka navíc.', brings: '3 peříčka a zrcátko', gift: { f: 3, i: { zrcatko: 1 } } },
@@ -4710,7 +4755,7 @@
         vazka: 'VAZ', svetluska: 'SVE', tarantule: 'TAR', rohac: 'ROH', snek: 'HLE', rumenice: 'RUM', tesarik: 'TES', golias: 'GOL', jezura: 'JEZ',
         havran: 'HAV', krkavec: 'KRK', kareta: 'KAR', chobotnice: 'CHO',
         triceratops: 'TRI', stegosaurus: 'STG', brachiosaurus: 'BCH', archaeopteryx: 'ARC', koi: 'KOI', krevetka: 'KRV',
-        alkoun: 'ALK', tlustozoby: 'TLU', kvesal: 'KVE', mandelik: 'MDL', mandarinka: 'MDR', drozd: 'DRZ', cetie: 'CET', emu: 'EMU', tinama: 'TIN', sokol: 'SOK', kulik: 'KLK', vlhovec: 'VLH', dudek: 'DUD', vlha: 'VLP', modrinka: 'MOD', penkava: 'PEN', parukarka: 'PAR', mlynarik: 'MLY',
+        alkoun: 'ALK', tlustozoby: 'TLU', kvesal: 'KVE', mandelik: 'MDL', mandarinka: 'MDR', drozd: 'DRZ', cetie: 'CET', emu: 'EMU', tinama: 'TIN', sokol: 'SOK', kulik: 'KLK', vlhovec: 'VLH', dudek: 'DUD', vlha: 'VLP', modrinka: 'MOD', penkava: 'PEN', parukarka: 'PAR', mlynarik: 'MLY', zvonek: 'ZVO', cizek: 'CIZ', dlask: 'DLA', krivka: 'KRI', brkoslav: 'BRK', kralicek: 'KLC',
         konik: 'KON', mlok: 'MLK', strasna: 'PRS', dvoubarva: 'DVO', barvirska: 'BAR', trojbarva: 'TRO', rohatka: 'RHT', yatagarasu: 'YAT', hydra: 'HYD', bazilisek: 'BAZ',
         ohnivak: 'OHN', cinskydrak: 'CIN', bennu: 'BNU', dodo: 'DOD', origami: 'ORI', pchanku: 'PCH', kejhal: 'KEJ', cheprer: 'CHE', motyl: 'MOT'
     };
@@ -4908,7 +4953,7 @@
         snek: 'Helix pomatia', rumenice: 'Pyrrhocoris apterus', tesarik: 'Rosalia alpina', golias: 'Goliathus goliatus', jezura: 'Tachyglossus aculeatus',
         havran: 'Corvus frugilegus', krkavec: 'Corvus corax', kareta: 'Chelonia mydas', chobotnice: 'Octopus briareus',
         alkoun: 'Uria aalge', tlustozoby: 'Uria lomvia', kvesal: 'Pharomachrus mocinno', mandelik: 'Coracias caudatus', mandarinka: 'Aix galericulata', drozd: 'Turdus migratorius', cetie: 'Cettia cetti', emu: 'Dromaius novaehollandiae',
-        tinama: 'Tinamus major', sokol: 'Falco peregrinus', kulik: 'Pluvialis apricaria', vlhovec: 'Agelaius phoeniceus', dudek: 'Upupa epops', vlha: 'Merops apiaster', modrinka: 'Cyanistes caeruleus', penkava: 'Fringilla coelebs', parukarka: 'Lophophanes cristatus', mlynarik: 'Aegithalos caudatus',
+        tinama: 'Tinamus major', sokol: 'Falco peregrinus', kulik: 'Pluvialis apricaria', vlhovec: 'Agelaius phoeniceus', dudek: 'Upupa epops', vlha: 'Merops apiaster', modrinka: 'Cyanistes caeruleus', penkava: 'Fringilla coelebs', parukarka: 'Lophophanes cristatus', mlynarik: 'Aegithalos caudatus', zvonek: 'Chloris chloris', cizek: 'Spinus spinus', dlask: 'Coccothraustes coccothraustes', krivka: 'Loxia curvirostra', brkoslav: 'Bombycilla garrulus', kralicek: 'Regulus regulus',
         konik: 'Hippocampus guttulatus', mlok: 'Salamandra salamandra', strasna: 'Phyllobates terribilis',
         dvoubarva: 'Phyllobates bicolor', barvirska: 'Dendrobates tinctorius', trojbarva: 'Epipedobates tricolor', rohatka: 'Proceratophrys boiei',
         triceratops: 'Triceratops horridus', stegosaurus: 'Stegosaurus stenops', brachiosaurus: 'Brachiosaurus altithorax', archaeopteryx: 'Archaeopteryx lithographica',
@@ -5211,7 +5256,7 @@
     // a Tajemné hnízdo má jednu scénu pro všechna svá místa
     const domovArtReady = (place) => (isDomov(place) || isTajne(place)) && Domovy.artReady(place);
     const sceneArt = (place, tod) => (domovArtReady(place) ? Domovy.domovArt(place, tod)
-        : `${ART}/${place === 'krmitko' ? 'krmitko' : SITES.includes(place) ? place : isDomov(place) ? 'skala' : 'hnizdo'}-${tod}.webp`);
+        : `${ART}/${Zima.zasnezeno(SITES.includes(place) || isDomov(place) ? place : place === 'krmitko' ? '' : 'nest') ? 'zima-' : ''}${place === 'krmitko' ? 'krmitko' : SITES.includes(place) ? place : isDomov(place) ? 'skala' : 'hnizdo'}-${tod}.webp`);
     // Okno Stavba hnízda (oddíl 25, obrázky docs/OBRAZKY.md oddíl 71): prázdné místo bez hnízda (jen den) a hnízdo po n-tém kroku
     // stavby (průhledné, všech šest kroků místa ve stejném rámečku)
     const emptyArt = (site) => `${ART}/${site}-prazdna.webp`;
@@ -5229,7 +5274,7 @@
         // Oddíl 42: jednorázové nápovědy (průvodce Hnízdem, karta K čemu jsou)
         HINT_IDS, FACT_RE, hintSeen, seeHint, guideFor, dragHintFor, burzaNewsFor,
         sitInfo, startSit, endSit, storeLeft, marketEggs, buyItem, BUY_MAX, buyLimit, buyEgg, moveToNest, sellPrice, canSell, sell, giftReady, claimGift,
-        merge, creatureView, homeView, owlArt, moodArt, eggArt, lookArt, offerLook, realOf, eggLayers, itemArt, wingArt, hasLeg, mouthArt, sinkOf, dxOf, placeCls, SPARKLER, sparklerOf, cleanName, started, PET_DECAY, PET_GRUMPY, PET_REACTIONS, PET_CALLS, petCall, petCombo, petReaction,
+        merge, creatureView, homeView, owlArt, moodArt, eggArt, lookArt, offerLook, realOf, eggLayers, itemArt, wingArt, hasLeg, mouthArt, sinkOf, dxOf, placeCls, SPARKLER, sparklerOf, cleanName, started, PET_DECAY, PET_GRUMPY, PERSONALITY_FROM, PET_REACTIONS, PET_CALLS, petCall, petCombo, petReaction,
         DEV_NEGLECT, DEV_BACKUP_KEY, devBackup, devRestore, devEgg, speciesFor, devPhase, devSpecies, devSick, devNeed, devNeglect, devDay, devGrow, devColor, devCard, devPolish, devPose, devGive,
         CREATURE_PHASES, BIRD_PHASES, phaseNames, phaseNamesOf, isSuperSp, isLegendSp, isLegendEgg, DIVINE_IDS, DIVINE_STARS, DIVINE_TEXTS, divineCard, divineGoals, divineNews, divineStar, isDivine, isDivineEgg, isDivineSp, starsOf, rankMark, COMMON_FROM, NOW_COMMON, tierOn, isBirdSp, isReptileSp, isBugSp, isFishSp, isWaterSp, isFeathered, careGroup, illOf, needOf, partWord, isMoodColSp, isCreatureSp, isReadySp, READY_IDS, SUPER_EGGS, SUPER_SHAPES, LIVE_SUPER, BUG_FROM, wasSuper, rankOf, isSuperEgg, superPick, LEGEND_CHANCE, eggName, shellArt, SUPER_FROM_RARE, SUPER_DAILY, TOURNAMENT_SUPER,
         STREAK_AGAIN_FROM, STREAK_EGGS, STREAK_RARE, STREAK_RARE_SUPER, streakEggs, streakEggText, streakFuture, streakWaits, streakWaitText, SEASON_CHANCE, SEASON_PITY, SEASONS, seasonOf, easter,
@@ -5247,7 +5292,7 @@
         // Oddíl 25: další hnízda ze stavby
         SITES, NESTS, SITE_INFO, MATERIALS, STAGES, STAGE_COUNT, MAT_DAY_CAP, MAT_ODDS, kindOf, stagesDone, siteBuilt, builtNests, buildSite, building, freeHome,
         homeFor, matsOn, matsToday, addMats, careMats, buildInfo, buildStage, devBuild, devBuildHome, devUnbuild, stageNeed, stepKey, MAT_SOURCE_CAP,
-        CROWN: DomovStavba.CROWN, crownEgg: DomovStavba.crownEgg, LUCKY: Domovy.LUCKY, luckyEgg: Domovy.luckyEgg, HOME_MATS: DomovStavba.HOME_MATS, STAVBY: DomovStavba.STAVBY, STAVBY_IDS: DomovStavba.STAVBY_IDS, HOME_STEPS: DomovStavba.HOME_STEPS, HOME_DAY_CAP: DomovStavba.HOME_DAY_CAP,
+        CROWN: DomovStavba.CROWN, crownEgg: DomovStavba.crownEgg, LUCKY: Domovy.LUCKY, luckyEgg: Domovy.luckyEgg, ownHomeEgg: Domovy.ownHomeEgg, HOME_MATS: DomovStavba.HOME_MATS, STAVBY: DomovStavba.STAVBY, STAVBY_IDS: DomovStavba.STAVBY_IDS, HOME_STEPS: DomovStavba.HOME_STEPS, HOME_DAY_CAP: DomovStavba.HOME_DAY_CAP,
         homeBuilt: DomovStavba.homeBuilt, homesFor: DomovStavba.homesFor, whyHome: DomovStavba.whyHome, homeWanted, homesToBuild, homeMatsOn, homeDrop, homeInfo, buildHome,
         COLORS, COLOR_IDS, COLOR_TIERS, COLOR_CHANCE, COMMON_COLORS, EGG_LEAN, TREAT_IDS, TREAT_PHASES, TREAT_CHANCE, TREAT_PULL, TREAT_HALF, EGG_PULL,
         hasColors, isOwlSp, isPaintSp, PAINT_CHANCE, PAINT_NATURAL, PAINT_REAL, PAINT_TREAT_FACT, PAINT_TREAT_FACTS, OWL_IDS, OWL_FORMS, OWL_MOON, OWL_TONE, OWL_PULL, OWL_TREAT_FACT, FORM_FACTS, formFact, formsOf, treatWorks, treatTargets, treatShares, drawColor, TREAT_SURE, treatsFor, treatNote, treatFact, factKey, artSp, artEgg, colorReady, colorsFor, eggTone, colorWeights, leanOf, colorChances, rollColor, colorOf, lookOf, parseLook, colorInfo, fateOf, noteFates, omenOf, presetCol, presetCard, presetPose, growStep, markGrown, album, albumKeys, maskArt,

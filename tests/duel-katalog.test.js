@@ -20,7 +20,7 @@ const AB_KEYS = {
 test('katalog má všechny druhy Hnízda a každý má talent (schopnost v duelu), božští mají místo tvora kartu prostředí', () => {
     assert.deepEqual([...K.SPECIES_IDS].sort(), Object.keys(Nest.SPECIES).filter(sp => !Nest.isDivineSp(sp)).sort());
     assert.deepEqual(K.DIVINE_IDS.map(id => K.OTHERS[id].divine).sort(), [...Nest.DIVINE_IDS].map(id => (Nest.EGG_SHAPES[id] || { sp: id }).sp).sort());
-    assert.equal(K.SPECIES_IDS.length, 131);
+    assert.equal(K.SPECIES_IDS.length, 137);
     for (const id of K.SPECIES_IDS) assert.ok(Nest.TALENTS[id] && Nest.TALENTS[id].name, `${id}: talent`);
 });
 

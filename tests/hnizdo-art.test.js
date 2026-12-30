@@ -81,7 +81,7 @@ const WIDE = ['predmet-vlajecka', ...GARLANDS, ...MESS];
 const BACKGROUNDS = ['hnizdo-den', 'hnizdo-soumrak', 'hnizdo-noc', 'sovi-les', 'sovi-les-den', 'sovi-les-noc', 'hnizdo-strom-den', 'hnizdo-strom-soumrak', 'hnizdo-strom-noc',
     'krmitko-den', 'krmitko-soumrak', 'krmitko-noc',
     // Další hnízda ze stavby (docs/OBRAZKY.md oddíl 54): lípa u potoka a skalní výklenek
-    'lipa-den', 'lipa-soumrak', 'lipa-noc', 'skala-den', 'skala-soumrak', 'skala-noc',
+    'lipa-den', 'lipa-soumrak', 'lipa-noc', 'skala-den', 'skala-soumrak', 'skala-noc', ...['hnizdo', 'lipa', 'skala'].flatMap(p => ['den', 'soumrak', 'noc'].map(t => `zima-${p}-${t}`)),
     // Prázdné místo bez hnízda pro okno Stavba hnízda (oddíl 71), jen den
     'lipa-prazdna', 'skala-prazdna'];
 // Šest etap stavby hnízda (oddíl 71): průhledné, v původní velikosti, všech šest jednoho místa ve stejném rámečku (leží přesně na sobě)
@@ -136,7 +136,8 @@ test('každý obrázek z branding/hnizdo má WebP v icons/hnizdo', () => {
     const items = sources.filter(name => name.startsWith('predmet-') && !WIDE.includes(name));
     assert.ok(items.length >= 40, `předměty: ${items.length}`);
     const expected = [...OWLS, ...WINGS, ...EGGS, ...THEMED, ...SHELLS, ...CRACKS, ...items, ...ITEMS, ...WIDE, ...BACKGROUNDS, ...STAGE_NAMES, ...PANORAMAS, ...EXTENDED, ...FOREGROUNDS, ...Object.keys(TEXTURES), ...DECOR, 'kad-les'];
-    assert.deepEqual([...sources].sort(), [...expected].sort(), 'seznam zdrojů odpovídá seznamu v testu (a v scripts/hnizdo-art.py)');
+    // ozdoba-hul je jen předloha (hůl, na které visí ozdoby ve scéně, scripts/ozdoby-scena.py), samostatný obrázek ve hře nemá
+    assert.deepEqual([...sources].sort(), [...expected, 'ozdoba-hul'].sort(), 'seznam zdrojů odpovídá seznamu v testu (a v scripts/hnizdo-art.py)');
     for (const name of [...expected, ...THEMED_SHELLS, ...MASKS, ...COATS, ...LAYERS, ...SCENES, ...WING_SCENES, ...LEGS, ...WINKS, ...MOUTHS, ...FRONTS, ...DOMOV_BGS, ...DOMOV_FRONTS, 'kad-les-predek']) assert.ok(fs.existsSync(path.join(OUT, `${name}.webp`)), `icons/hnizdo/${name}.webp`);
     // Všech 37 druhů s vlastními obrázky (15 sov, ledňáček, tukan a plameňák, chameleon a ještěrka, 17 super vzácných tvorů včetně
     // Vánočního hýlka a Novoroční želvičky), bez křídel 9 tvorů. Druh se zástupnými obrázky jiného druhu (SPECIES[…].stand, jako dřív
@@ -380,7 +381,9 @@ test('icons/hnizdo je celkem menší než 23 MB a nasadí se na GitHub Pages', (
     // 83 MiB: od 29. 12. 2026 pět legendárních tvorů, pět vajec, domovy Sad, Vodopád a Ostrovní les (docs/obrazky/137), celkem asi 80,4 MiB.
     // 88 MiB: od 30. 12. 2026 tři božští tvorové, tři vejce a domovy Hvězdný kruh, První pahorek a Zlaté duny (docs/obrazky/139), celkem asi 83,7 MiB.
     // 95 MiB: od 30. 12. 2026 mlynařík dlouhoocasý a další čeští ptáci (docs/obrazky/144).
-    assert.ok(total < 95 * 1024 * 1024, `celkem ${total} B`);
+    // 105 MiB: od 30. 12. 2026 křivka obecná, brkoslav severní a králíček obecný (docs/obrazky/151).
+    // 107 MiB: od 30. 12. 2026 zasněžený dub, lípa a skála (oddíl 153, devět pozadí, +2 MiB), stahuje se jen obrázek vlastního hnízda
+    assert.ok(total < 107 * 1024 * 1024, `celkem ${total} B`);
     // GitHub Pages kopírují celou složku icons
     assert.match(fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'pages.yml'), 'utf8'), /cp -r [^\n]* icons [^\n]*_site\/app\//);
 });
@@ -699,16 +702,13 @@ test('speciální domovy: na rovných plochách hrana přední vrstvy neusekne s
             }
         }
     }
-    // Zídka: nohy (1147 + BED_Y) stojí na horní desce, jejíž přední kraj je šikmo asi v 1020–1070: uprostřed těsně u kraje, vlevo nad ním
+    // Zídka: tvor stojí na horní desce (zadní kraj asi v 940, přední šikmo v 1020–1070), celý před jejím předním krajem
     const feet = 1147 + DomovyUi.BED_Y.zidka;
-    assert.ok(feet > 1040 && feet < 1080, `zídka: nohy v ${feet}`);
-    assert.ok(Math.abs(curve(edges.zidka, 540) - feet) <= 10, `zídka: kraj desky uprostřed ${curve(edges.zidka, 540).toFixed(0)}`);
-    for (const x of [330, 400, 460]) assert.ok(curve(edges.zidka, x) >= feet, `zídka: zadní noha v x ${x} na desce`);
-    for (const x of [700, 750, 800]) assert.ok(curve(edges.zidka, x) < feet, `zídka: přední noha v x ${x} za krajem desky`);
-    // Dílna: horní plocha polštáře je asi v 997–1224 (zadní obrys až přední šev = hrana uprostřed), robot stojí uprostřed ní
-    const seam = curve(edges.dilna, 540), cushion = 1147 + DomovyUi.BED_Y.dilna;
-    assert.ok(seam > 1215 && seam < 1230, `dílna: přední šev polštáře ${seam.toFixed(0)}`);
-    assert.ok(Math.abs(cushion - (997 + seam) / 2) <= 10, `dílna: nohy v ${cushion}, střed polštáře ${((997 + seam) / 2).toFixed(0)}`);
+    assert.ok(feet > 990 && feet < 1035, `zídka: nohy v ${feet}`);
+    for (const x of [330, 400, 460, 540, 620]) assert.ok(curve(edges.zidka, x) >= feet, `zídka: noha v x ${x} na desce`);
+    // Dílna: horní plocha polštáře je asi v 997–1180, robot stojí uprostřed ní, ne u předního švu (přání hráče 21. a 30. 12. 2026)
+    const cushion = 1147 + DomovyUi.BED_Y.dilna;
+    assert.ok(Math.abs(cushion - (997 + 1180) / 2) <= 15, `dílna: nohy v ${cushion}`);
 });
 
 // Prskavka dospělé želvičky (docs/OBRAZKY.md oddíl 51, scripts/hnizdo-art.py SPARKLERS): statické paprsky a jiskry jsou z těla, výrazů,

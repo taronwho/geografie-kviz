@@ -108,7 +108,7 @@ test('neprozradí: super vzácné a legendární vejce každého tvaru na žádn
     for (const shape of Nest.SUPER_SHAPES) {
         const { sp, name, hint } = Nest.EGG_SHAPES[shape];
         const now = 11;
-        const home = shape === 'vanocni' ? 'krmitko' : shape === 'novorocni' ? Nest.LUCKY : Nest.tajneSlots({ eg: { s: shape } })[0];
+        const home = shape === 'vanocni' ? 'krmitko' : shape === 'novorocni' || Nest.EGG_SHAPES[shape].divine ? Nest.homeOf(sp) : Nest.tajneSlots({ eg: { s: shape } })[0];
         for (const place of [home, 'sklad']) {
             let state = Nest.devEgg(fresh(), D, { s: shape }, now).state;
             const id = Object.keys(state.c).find(key => state.c[key].eg.s === shape);
@@ -116,8 +116,9 @@ test('neprozradí: super vzácné a legendární vejce každého tvaru na žádn
             if (place === 'sklad') { state = copy(state); state.c[id].w = 'sklad'; state.c[id].st = D; state = Nest.parse(state); }
             for (const [where, html] of tour(state, id, place === 'sklad' ? ['nest'] : [home, 'nest'])) {
                 // Jméno a popis vejce jsou záměrně dál vidět (Goliášovo, Ruměnicové, Šupinaté vejce)
-                const text = html.split(name).join('').split(hint).join('');
-                for (const { what, re } of secrets(sp)) if (!(shape === 'novorocni' && /domov/.test(what))) assert.doesNotMatch(text, re, `${name}, ${where}: ${what}`);
+                // Tržnice nabízí všem skutečné vejce náhodného druhu, s vejcem hráče nesouvisí
+                const text = html.split(name).join('').split(hint).join('').replace(/vejce-prirodni-[a-z]+/g, '');
+                for (const { what, re } of secrets(sp)) if (!((shape === 'novorocni' || Nest.EGG_SHAPES[shape].divine) && /domov/.test(what))) assert.doesNotMatch(text, re, `${name}, ${where}: ${what}`);
             }
         }
         // Kontrola testu: po vylíhnutí jméno druhu i domov na stejných obrazovkách jsou

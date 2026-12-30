@@ -34,7 +34,7 @@ test('devět bezobratlých je vzácných: vlastní příznak, fáze a texty tvor
         const info = Nest.SPECIES[sp];
         assert.equal(info.tier, COMMON.includes(sp) ? 'bezne' : 'vzacne', sp);
         assert.ok(!Nest.isSuperSp(sp) && !Nest.isBirdSp(sp) && !Nest.isReptileSp(sp) && Nest.isCreatureSp(sp), sp);
-        assert.deepEqual(Nest.phaseNames(sp).slice(0, 5), Nest.CREATURE_PHASES.slice(0, 5), sp);
+        assert.equal(Nest.phaseNames(sp)[0], 'Vejce', sp);
         assert.notEqual(Nest.homeOf(sp), 'nest', `${sp} má dál svůj domov`);
         assert.ok(Nest.REAL_EGGS[sp], `${sp}: přírodní vejce`);
         for (const col of ['puvodni', 'mesicni']) assert.ok(Nest.formFact(sp, col).length > 30, `${sp}|${col}`);

@@ -17,8 +17,8 @@ Nový stupeň vajec nad legendárními. Rozhodnutí uživatele 30. 12. 2026: prv
 Vejce se nezahřívá. Za každý den s aspoň jednou správnou odpovědí v kterékoli hře se rozsvítí jedna hvězda (`Nest.divineStar`, volá `app.js` ze zápisu statistik), i když je vejce ve skladu. S 21 hvězdami se líhne. Vynechaný den nic nebere a vejce nevychladne. Hvězdy jsou dny růstu (`c.grown`), takže se mezi zařízeními sčítají. Tvor pak roste jako ostatní, dospělý je za 63 dní péče po vylíhnutí.
 
 ### 180.3 Domov a obrazovky
-- Každý tvor má svůj domov: Pchan-ku Hvězdný kruh (`hvezdnykruh`), Velký Kejhal První pahorek (`pahorek`) a Cheprer Zlaté duny (`duny`). Vejce jde do Tajemného hnízda, při plném do skladu.
-- Část `nest-bozske-ui.js`: okno za splněný cíl, panel s hvězdami místo zásoby, zpráva o nové hvězdě a cíl s postupem v Atlasu vajec (oddíl Božská). Dokud hráč vejce nemá, vidí jen obrys, cíl a postup.
+- Každý tvor má svůj domov: Pchan-ku Hvězdný kruh (`hvezdnykruh`), Velký Kejhal První pahorek (`pahorek`) a Cheprer Zlaté duny (`duny`). Vejce jde od 30. 12. 2026 rovnou do domova svého tvora (`Domovy.ownHomeEgg`, stejná cesta jako Novoroční vejce na louku), při obsazeném domově do skladu. Vejce, které dřív leželo v Tajemném hnízdě, se přestěhuje samo. Dospělý tvor v domově zůstane, do Sovího lesa neodchází (oddíl 198).
+- Část `nest-bozske-ui.js`: okno za splněný cíl, panel s hvězdami místo zásoby (malovaná obloha podle vejce a 21 hvězd spojených do souhvězdí, `SKIES`, obrázky v oddílu 154 `docs/obrazky/154-hvezdna-obloha.md`), zpráva o nové hvězdě a cíl s postupem v Atlasu vajec (oddíl Božská). Dokud hráč vejce nemá, vidí jen obrys, cíl a postup.
 - Cheprer má křídla až jako brouk (`wingsFrom: 4`), larva a kukla se jen zavrtí.
 
 ### 180.4 Karetní duel

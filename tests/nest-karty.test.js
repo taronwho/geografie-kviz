@@ -565,7 +565,7 @@ test('karta fáze: v každé fázi před dospělostí jednou, styl losem jako u 
     let s = Nest.settle(Nest.parse(base({ ml: young('dracek', 20) })), DAY, 1).state;
     assert.equal(Nest.phaseOf(s.c.ml), 2);
     const info = Nest.phaseCardInfo(s, 'ml');
-    assert.deepEqual([info.can, info.kind, info.name, info.have], [true, 'f2', 'Mládě', false]);
+    assert.deepEqual([info.can, info.kind, info.name, info.have], [true, 'f2', 'Dráče', false]);
     const r1 = Nest.savePhaseCard(s, 'ml', DAY);
     assert.ok(r1.ok);
     assert.equal(r1.kind, 'f2');
@@ -579,12 +579,12 @@ test('karta fáze: v každé fázi před dospělostí jednou, styl losem jako u 
     // Data karty fáze: obrázek té fáze
     const d = Nest.cardData(r1.state, 'ml', DAY, 'f2');
     assert.match(d.art, /hnizdo-dracek-2/);
-    assert.equal(d.phaseName, 'Mládě');
+    assert.equal(d.phaseName, 'Dráče');
     assert.equal(d.card, r1.roll.s);
     // Další fáze: znovu jednou
     s = Nest.parse({ ...r1.state, c: { ...r1.state.c, ml: { ...r1.state.c.ml, gn: 30 } } });
     assert.equal(Nest.phaseOf(s.c.ml), 3);
-    assert.equal(Nest.phaseCardInfo(s, 'ml').name, 'Odrostlé mládě');
+    assert.equal(Nest.phaseCardInfo(s, 'ml').name, 'Odrostlé dráče');
     const r2 = Nest.savePhaseCard(s, 'ml', DAY);
     assert.ok(r2.ok);
     assert.deepEqual(Object.keys(r2.state.c.ml.ke), ['f2', 'f3']);

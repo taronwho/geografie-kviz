@@ -508,6 +508,8 @@ test('Hnízdo oddíl 25: další hnízda, stavba a přepínání', { skip: !chro
         });
         for (const [tod, hour] of [['den', '09'], ['soumrak', '17'], ['noc', '22']]) {
             const { context, tab, problems } = await open({ state, viewport: { width: 390, height: 780 }, time: `2026-12-05T${hour}:00:00Z`, reducedMotion: 'no-preference' });
+            // Zasněžené hnízdo listy nemá (nest-zima.js), tady se měří podoba bez sněhu
+            await tab.evaluate(() => window.MudrlantNestZima.napoj(() => ''));
             await tab.click('[data-action="nest-open"]');
             await tab.waitForSelector('#nest-screen [data-nest-stage] [data-nest-decor="nest"] .hn-bulb');
             for (const place of ['nest', 'lipa', 'skala']) {
