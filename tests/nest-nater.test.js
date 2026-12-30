@@ -113,7 +113,8 @@ test('nabídka v Tržnici: všechna vejce na stejném oválném vejci, liší se
     assert.equal(Nest.offerLook(rare), rare);
     const shop = readSource('nest-trznice-ui.js');
     assert.doesNotMatch(shop, /eggImg\(offer\.eg/);
-    assert.equal((shop.match(/eggImg\(Nest\.offerLook\(offer\.eg\)/g) || []).length, 2, 'nabídka i okno koupě');
+    // Od 30. 12. 2026 ukazuje nabídka přesně to vejce, které si hráč odnese (nest-realvejce.test.js)
+    assert.equal((shop.match(/eggImg\(Nest\.eggLook\(offer\.look\)/g) || []).length, 2, 'nabídka i okno koupě');
 });
 
 test('skořápky po líhnutí: nátěr jen na vnější straně podle zubaté hrany zlomu', () => {

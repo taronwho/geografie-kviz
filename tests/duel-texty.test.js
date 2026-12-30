@@ -282,6 +282,7 @@ const CLAIMS = {
     modrinka: () => claims.prelet('modrinka'),
     penkava: () => vedeni('penkava', (g, c, on) => eq(c.a, 2 + on)),
     parukarka: () => claims.hlidka('parukarka'),
+    mlynarik: () => claims.prelet('mlynarik'),
     zelvicka: () => { claims.hlidka('zelvicka'); claims.pancir('zelvicka'); const g = pos(); g.play('zelvicka'); eq(g.side(0).mana, 20 - S('zelvicka').c + 1); },
     raptor: () => { claims.rychly('raptor'); const g = pos(); const u = g.put(0, 'raptor'); const t = g.put(1, 'kure'); g.attack(u, t); assert.ok(g.targets(u).includes('hero')); g.attack(u, 'hero'); assert.deepEqual(g.targets(u), []); },
     pterodaktyl: () => { claims.prelet('pterodaktyl'); const g = pos(); const a = g.put(1, DUMMY); g.play('pterodaktyl', a); eq(g.h(a), 3); },

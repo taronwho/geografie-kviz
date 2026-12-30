@@ -68,6 +68,7 @@
         modrinka: ['Modřenka', 'Čepička', 'Azura', 'Kulička', 'Zvonilka', 'Blankytka', 'Budkařka', 'Pírka'],
         penkava: ['Pěnkavka', 'Zorka', 'Finka', 'Růženka', 'Zpěvulka', 'Pípka', 'Jarnička', 'Třpytka'],
         parukarka: ['Parukářka', 'Chocholka', 'Korunka', 'Smrčka', 'Čupřinka', 'Borůvka', 'Šiška', 'Jehlička'],
+        mlynarik: ['Kulička', 'Ocásek', 'Pírko', 'Růžík', 'Snížek', 'Vatík', 'Cukřík', 'Chmýřík'],
         krkavec: ['Vichr', 'Stín', 'Krók', 'Havraník', 'Skalák', 'Onyx', 'Mudrc', 'Bystrý'],
         kareta: ['Vlnka', 'Lagunka', 'Korálka', 'Ploutvička', 'Písečka', 'Mořenka', 'Krunýřka', 'Perla'],
         chobotnice: ['Inkoustka', 'Chápadélka', 'Tyrkyska', 'Úteska', 'Modřenka', 'Přísavka', 'Vlnka', 'Korálka'],

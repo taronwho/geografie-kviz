@@ -124,6 +124,7 @@
         'prirodni-mandarinka': [133, 122, 379, 452],
         'prirodni-mandelik': [117, 122, 395, 452],
         'prirodni-mlok': [126, 171, 387, 451],
+        'prirodni-mlynarik': [130, 126, 382, 448],
         'prirodni-modrinka': [131, 126, 381, 448],
         'prirodni-palena': [127, 123, 384, 451],
         'prirodni-papuchalk': [140, 122, 373, 452],

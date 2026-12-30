@@ -32,7 +32,7 @@ const weight = (c, id) => (Nest.colorWeights(c).find(([col]) => col === id) || [
 
 test('re dostane nové běžné i vzácné vejce od REAL_FROM, starší vejce, super vzácná a vejce s vlastním druhem ne', () => {
     assert.ok(DAY >= Nest.REAL_FROM && OLD < Nest.REAL_FROM);
-    assert.equal(Nest.REAL_IDS.length, 89);
+    assert.equal(Nest.REAL_IDS.length, 90);
     const common = realEgg('a', 'e1').c.e1;
     assert.ok(common.re, 'běžné vejce');
     assert.equal(common.re.t, 'bezne');
@@ -54,7 +54,7 @@ test('re dostane nové běžné i vzácné vejce od REAL_FROM, starší vejce, s
 });
 
 test('vznik vejce ve hře: Tržnice a první vejce od Mudrlanta dostanou re, Tržnice nátěr z nabídky jako první návrh', () => {
-    const s = player('trh', {}, 1000);
+    const s = player('trznice', {}, 1000);
     const offers = Nest.marketEggs(s, DAY);
     for (const offer of offers) {
         const r = Nest.buyEgg(s, DAY, offer.id, NOW);
@@ -63,6 +63,8 @@ test('vznik vejce ve hře: Tržnice a první vejce od Mudrlanta dostanou re, Tr�
         assert.ok(c.re, offer.id);
         assert.equal(c.re.t, offer.tier, 'vzácnost vejce jako v nabídce');
         assert.deepEqual(c.eg, offer.eg, 'nátěr z nabídky zůstává v eg');
+        assert.deepEqual(Nest.eggLook(offer.look), Nest.eggLook(c), 'Tržnice ukazuje přesně to vejce, které si hráč odnese');
+        assert.ok(Nest.eggLook(offer.look).r, 'skutečné vejce druhu, ne obecné barevné');
         const first = Nest.realOffers(r.state, offer.id)[0];
         assert.deepEqual({ s: first.s, c: first.c }, offer.eg, 'první návrh = to, co hráč viděl');
         assert.deepEqual(Nest.realPending(r.state), [offer.id], 'okno převzetí čeká');
@@ -171,11 +173,11 @@ test('krémový hladký nátěr se na krémovém vejci zdarma nenabízí (není 
     }
     // Vejce za hru nebo z truhly se před převzetím ukazuje přírodní, takže tam krémový návrh není
     const won = player('videl', { 'g-1': egg({ eg: { s: 'velke-hladke', c: 'kremova' } }) });
-    won.c['g-1'].re = { s: 'husa', t: 'vzacne', n: 0, k: 0, p: 0, v: 0 };
+    won.c['g-1'].re = { s: 'mandarinka', t: 'vzacne', n: 0, k: 0, p: 0, v: 0 };
     assert.ok(!Nest.realOffers(won, 'g-1').some(x => Nest.Nater.patternOf(x.s) === 'hladke' && x.c === 'kremova'));
-    // Placené přemalování: krémová jde u husy pořád vybrat
+    // Placené přemalování: krémová jde u mandarinky pořád vybrat
     const s = player('krem', { e: egg({ eg: { s: 'ovalne-hladke', c: 'modra' } }) }, 1000);
-    s.c.e.re = { s: 'husa', t: 'vzacne', n: 1, k: 0, p: 0, v: 1 };
+    s.c.e.re = { s: 'mandarinka', t: 'vzacne', n: 1, k: 0, p: 0, v: 1 };
     const r = Nest.realRepaint(s, 'e', { s: 'ovalne-hladke', c: 'kremova' });
     assert.equal(r.ok, true, r.reason);
     assert.deepEqual([r.state.c.e.eg.c, Nest.isNatural(r.state.c.e)], ['kremova', false]);
@@ -403,7 +405,7 @@ test('texty: druh se před vylíhnutím nikde nenapíše, každou zajímavost sd
 test('atlas vajec: vejce druhu se odkryje až po vylíhnutí', () => {
     const s = player('atlas', { a: { ...base, eg: { s: 'ovalne-hladke', c: 'kremova' }, sp: 'kos', got: ago(9), hatched: ago(3), w: 'nest', at: 1 } });
     const atlas = Nest.realAtlas(s);
-    assert.equal(atlas.total, 89);
+    assert.equal(atlas.total, 90);
     assert.equal(atlas.have, 1);
     assert.equal(atlas.list.find(x => x.sp === 'kos').got, ago(3));
     assert.equal(atlas.list.filter(x => x.got).length, 1);

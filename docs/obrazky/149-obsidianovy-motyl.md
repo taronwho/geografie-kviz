@@ -1,4 +1,4 @@
-## 144. Hnízdo – Obsidiánový motýl, Obsidiánové vejce a Obsidiánová jeskyně (30. 12. 2026)
+## 149. Hnízdo – Obsidiánový motýl, Obsidiánové vejce a Obsidiánová jeskyně (30. 12. 2026)
 
 **Stav: vygenerováno 30. 12. 2026 v ElevenLabs, model Muse Image 2, zpracováno a zapojeno.** Popis hry je v `docs/sovicka/188-obsidianovy-motyl.md`.
 

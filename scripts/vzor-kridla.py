@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Rozpjatá křídla vzoru Bennu (Papyrusová) a Ohniváka (Chochlomská) z přírodní vrstvy křídel (docs/obrazky/144-obsidianovy-motyl.md):
+# Rozpjatá křídla vzoru Bennu (Papyrusová) a Ohniváka (Chochlomská) z přírodní vrstvy křídel (docs/obrazky/149-obsidianovy-motyl.md):
 # pírka dostanou barvy vzoru po pásech od ramene, kresba, stín a průhlednost zůstanou z přírodní vrstvy. Kde se vrstva shoduje
 # s přírodním tělem, vezme se tělo vzoru. Převod barev z těla dělal z pestrých vzorů hnědou směs. Nic se negeneruje.
 #   python3 scripts/vzor-kridla.py          (Pillow, numpy, scipy; pouští se po scripts/hnizdo-art.py, který by vrstvy vyrobil znovu po starém)

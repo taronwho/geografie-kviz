@@ -203,6 +203,7 @@
         modrinka: { paint: true, name: 'Sýkora modřinka', short: 'Modřinka', tier: 'bezne', bird: true, g: 'f', wings: true, sink: [0, 0, 0, 0.04, 0.03, 0.04], fact: 'Drobná a neobyčejně obratná sýkora, která u nás žije po celý rok v parcích, sadech i lesích. Poznáš ji podle kobaltově modré čepičky, bílých tváří s tmavým proužkem přes oko a žlutého bříška. Často visí hlavou dolů na špičkách tenkých větviček.' },
         penkava: { paint: true, name: 'Pěnkava obecná', short: 'Pěnkava', tier: 'bezne', bird: true, g: 'f', wings: true, sink: [0, 0, 0, 0.04, 0.04, 0.04], fact: 'Nejpočetnější pták v Česku: ozývá se znělým voláním „pink pink“ i veselým jarním trylkem skoro v každém lese, parku i zahradě. Samec má modrošedou hlavu a cihlově růžovou hruď, na křídlech vynikají dva bílé pruhy.' },
         parukarka: { paint: true, name: 'Sýkora parukářka', short: 'Parukářka', tier: 'bezne', bird: true, g: 'f', wings: true, fact: 'Obyvatelka našich jehličnatých lesů, kterou si nespleteš díky vysoké špičaté černobíle kropenaté chocholce. Je velmi čilá, často se ozývá drnčivým „cirr-r-r“ a hnízdo si vytesává v tlejícím dřevě starých stromů.' },
+        mlynarik: { paint: true, name: 'Mlynařík dlouhoocasý', short: 'Mlynařík', tier: 'bezne', bird: true, g: 'm', wings: true, fact: 'Maličký načechraný ptáček podobný bílé růžově šmrncnuté kuličce s mimořádně dlouhým stupňovitým ocasem. Mimo hnízdění létá v družných hejnech a na jaře si splétá kulovité mechové hnízdo pokryté lišejníkem a pavučinami.' },
         // Vzácný plaz ze vzácného vejce (docs/SOVICKA.md oddíl 56, docs/OBRAZKY.md oddíl 74): první vzácný tvor, který není sova ani pták.
         // Fáze CREATURE_PHASES, texty a hlášky jako tvor, bez křídel. Pohádkové barvy jako vzácní ptáci (paint) a pro původní barvu navíc
         // mění odstín a sytost podle nálady (moodCol, stejně jako skutečný chameleon díky drobným krystalkům v kůži).
@@ -324,7 +325,7 @@
         pchanku: { name: 'Pchan-ku', short: 'Pchan-ku', say: 'Pchan-ku', tier: 'super', kind: 'pohadka', divine: true, g: 'm', wings: false, grow: [0, 21, 28, 42, 63, 84], fact: 'Obr z čínských bájí o vzniku světa. Na začátku byl jen chaos podobný vejci a v něm vyrostl Pchan-ku. Osmnáct tisíc let pak rostl a odděloval nebe od země. V Číně má dodnes chrámy.' },
         kejhal: { name: 'Velký Kejhal', short: 'Kejhal', say: 'Velký Kejhal', tier: 'super', kind: 'pohadka', divine: true, g: 'm', wings: true, grow: [0, 21, 28, 42, 63, 84], fact: 'Husa z bájí starého Egypta. O jejím vejci píšou Texty rakví i Kniha mrtvých a badatelé ho vykládají jako vejce slunce. Jméno má podle hlasitého kejhání.' },
         cheprer: { name: 'Cheprer', short: 'Cheprer', say: 'Cheprer', tier: 'super', kind: 'pohadka', divine: true, g: 'm', wings: true, wingsFrom: 4, grow: [0, 21, 28, 42, 63, 84], fact: 'Skarabeus z bájí starého Egypta, který představuje ranní slunce. Brouk valí po zemi kuličku a Egypťanům připomínal slunce putující po obloze. Nosili proto amulety skarabů, třeba z modrého lazuritu.' },
-        // Obsidiánový motýl (30. 12. 2026, schéma 138, docs/sovicka/188-obsidianovy-motyl.md): housenka a kukla křídla nemají
+        // Obsidiánový motýl (30. 12. 2026, schéma 139, docs/sovicka/188-obsidianovy-motyl.md): housenka a kukla křídla nemají
         motyl: { name: 'Obsidiánový motýl', short: 'Obsidiánový motýl', say: 'motýl', tier: 'super', kind: 'pohadka', bug: true, g: 'm', wings: true, wingsFrom: 4, fact: 'Motýl z aztéckých bájí, pojmenovaný podle obsidiánu. Z tohoto černého sopečného skla dělali Aztékové ostré čepele. Ve skutečnosti nikdy nežil.' }
     };
     const SPECIES_IDS = Object.keys(SPECIES);
@@ -859,6 +860,7 @@
         modrinka: 'Skutečná sýkora modřinka má kobaltově modrou čepičku, křídla i ocas, bílé tváře s tmavým proužkem přes oko a citrónově žluté břicho.',
         penkava: 'Skutečný samec pěnkavy obecné má modrošedé temeno, rezavě růžovou hruď a dva nápadné bílé pruhy na tmavých křídlech.',
         parukarka: 'Skutečná sýkora parukářka má vysokou špičatou černobíle tečkovanou chocholku, bílé tváře s černým obojkem a šedohnědá záda.',
+        mlynarik: 'Skutečný mlynařík dlouhoocasý má kulaté načechrané tělíčko, čistě bílou hlavu, růžovohnědá ramena i boky a velmi dlouhý černobílý ocas.',
         kareta: 'Skutečná kareta obrovská má olivově hnědý až jantarově žíhaný krunýř a světlé břicho.',
         chobotnice: 'Skutečná chobotnice karibská bývá nejčastěji modrozelená s hnědavým mramorováním, umí ale měnit barvu podle okolí.',
         konik: 'Skutečný mořský koník bývá hnědavý, žlutooranžový až červenohnědý a umí odstín přizpůsobit chaluhám kolem sebe.',
@@ -908,6 +910,7 @@
         modrinka: 'Skutečná sýkora modřinka má modrou čepičku a křídla, bílé tváře a žluté bříško, jídlem se nepřebarví. Pohádkové barvy jsou jen ve hře.',
         penkava: 'Skutečný samec pěnkavy obecné má modrošedou čepičku a růžovohnědou hruď, samička je nenápadně olivově hnědá. Pohádkové barvy jsou jen ve hře.',
         parukarka: 'Skutečná sýkora parukářka má vždy šedohnědý hřbet, bílé tváře a černobíle skvrnitou chocholku. Pohádkové barvy jsou jen ve hře.',
+        mlynarik: 'Skutečný mlynařík dlouhoocasý má vždy bílou hlavu, jemně narůžovělé boky a dlouhý černobílý ocas, jídlem se nepřebarví. Pohádkové barvy jsou jen ve hře.',
         kareta: 'Skutečné karetě barvu krunýře určují geny a věk, jídlo ji nezmění. Pohádkové barvy jsou jen ve hře.',
         chobotnice: 'Skutečná chobotnice umí měnit barvu kůže podle okolí a nálady, ne jídlem. Pohádkové barvy jsou jen ve hře.',
         konik: 'Skutečný mořský koník přizpůsobuje odstín chaluhám kolem sebe, ne podle jídla. Pohádkové barvy jsou jen ve hře.',
@@ -2579,6 +2582,7 @@
         modrinka: ['Cí-cí-cirr!', 'Tsi-tsi-tü!', 'Hlavou dolů!', 'Modrá čepička!'],
         penkava: ['Pink-pink!', 'Či-či-čarara!', 'Už je jaro!', 'Bílý proužek!'],
         parukarka: ['Cirr-r-r!', 'Zí-bí-bí!', 'Do smrčí!', 'Moje chocholka!'],
+        mlynarik: ['Sí-sí-sí!', 'Cirr-cirr!', 'Dlouhý ocásek!', 'Hejno za mnou!'],
         papuchalk: ['Ááá-rr!', 'Šup do vln!', 'Rybička!', 'Brum!'],
         kivi: ['Kii-vii!', 'Šňup-šňup!', 'Křup!', 'Písk!'],
         pav: ['Le-ón!', 'Krásný ocas!', 'Víí-á!', 'Třpyt!'],
@@ -3084,7 +3088,7 @@
         homeId, HOMES, inHome, isAdult, isCreatureSp, isDay, isMasc, ITEM_IDS, ITEMS, kindOf, lastCare, maxDay, needsOf, NESTS, newCreature, phaseOf,
         placeOf, rollExtraCard, SPECIES, spend, STORE_MAX, stored, freeHome: (...args) => freeHome(...args),
         siteBuilt: (...args) => siteBuilt(...args), placeFor: (...args) => placeFor(...args), canPlace: (...args) => canPlace(...args),
-        kindFor: (...args) => kindFor(...args), secretEgg: (...args) => secretEgg(...args), eggPlace: (...args) => eggPlace(...args), CROWN: DomovStavba.CROWN, freeTajne: (...args) => freeTajne(...args), isDomov, isTajne, DOMOVY: Domovy.DOMOVY
+        kindFor: (...args) => kindFor(...args), secretEgg: (...args) => secretEgg(...args), eggPlace: (...args) => eggPlace(...args), CROWN: DomovStavba.CROWN, freeTajne: (...args) => freeTajne(...args), isDomov, isTajne, DOMOVY: Domovy.DOMOVY, realAttach
     });
     // Soví les: do lesa a domů, vypuštění, větve, dárky a úroveň moudrosti (docs/SOVICKA.md oddíly 14 a 26; nest-les.js)
     const {
@@ -3885,6 +3889,7 @@
         modrinka: { hlad: 'seminka', nalada: 'zvonecek', fact: 'Sýkora modřinka v létě sbírá housenky, mšice a drobné larvy na špičkách větví, v zimě ráda navštěvuje krmítka se semínky.' },
         penkava: { hlad: 'seminka', nalada: 'zvonecek', fact: 'Pěnkava obecná sbírá po zemi hlavně semínka, bukvice a drobné plody, ale mláďata v hnízdě krmí housenkami.' },
         parukarka: { hlad: 'seminka', nalada: 'siska', fact: 'Sýkora parukářka sbírá v jehličnatých lesích drobný hmyz, pavouky i semínka smrků a borovic, která si schovává pod kůru.' },
+        mlynarik: { hlad: 'brouci', nalada: 'micek-z-peri', fact: 'Mlynařík dlouhoocasý sbírá po větvích brouky a jiný drobný hmyz. Hnízdo ve tvaru koule vystýlá i více než tisícem pírek.' },
         papuchalk: { hlad: 'rybicka', nalada: 'bubliny', fact: 'Papuchalk umí v zobáku udržet i víc než deset rybiček najednou: přidržuje je jazykem proti drsnému patru.' },
         kivi: { hlad: 'zizalky', nalada: 'siska', fact: 'Kivi loví v noci hlavně žížaly a brouky. Vyčmuchá je dírkami na samotné špičce zobáku.' },
         pav: { hlad: 'seminka', nalada: 'zrcatko', fact: 'Páv jí semínka, bobule, hmyz i drobné ještěrky. Rád se předvádí, i když si jen protahuje peří.' },
@@ -4463,6 +4468,7 @@
         modrinka: { name: 'Modrá akrobatka', text: 'Z tenkých větviček vyzobe slunečnicová semínka a donese je do hnízda.', brings: 'semínka', gift: { i: { seminka: 1 } } },
         penkava: { name: 'Jarní zpěvulka', text: 'Na kraji louky vysbírá spadlá semínka a přinese je do hnízda.', brings: 'semínka', gift: { i: { seminka: 1 } } },
         parukarka: { name: 'Lesní chocholka', text: 'Ze smrkových šišek vylouská chutná semínka pro mládě.', brings: 'semínka', gift: { i: { seminka: 1 } } },
+        mlynarik: { name: 'Sběrač pírek', text: 'Z jemných větviček přinese mláděti míček z peří.', brings: 'míček z peří', gift: { i: { 'micek-z-peri': 1 } } },
         papuchalk: { name: 'Lovec z útesu', text: 'Ponoří se do chladných vln a přinese mláděti rybičku.', brings: 'rybičku', gift: { i: { rybicka: 1 } } },
         kivi: { name: 'Noční čmuchal', text: 'Vyčmuchá v mechu čerstvé žížalky pro mládě.', brings: 'žížalky', gift: { i: { zizalky: 1 } } },
         pav: { name: 'Královské pírko', text: 'Nechá mláděti zářivé pírko a 3 peříčka navíc.', brings: '3 peříčka a zrcátko', gift: { f: 3, i: { zrcatko: 1 } } },
@@ -4704,7 +4710,7 @@
         vazka: 'VAZ', svetluska: 'SVE', tarantule: 'TAR', rohac: 'ROH', snek: 'HLE', rumenice: 'RUM', tesarik: 'TES', golias: 'GOL', jezura: 'JEZ',
         havran: 'HAV', krkavec: 'KRK', kareta: 'KAR', chobotnice: 'CHO',
         triceratops: 'TRI', stegosaurus: 'STG', brachiosaurus: 'BCH', archaeopteryx: 'ARC', koi: 'KOI', krevetka: 'KRV',
-        alkoun: 'ALK', tlustozoby: 'TLU', kvesal: 'KVE', mandelik: 'MDL', mandarinka: 'MDR', drozd: 'DRZ', cetie: 'CET', emu: 'EMU', tinama: 'TIN', sokol: 'SOK', kulik: 'KLK', vlhovec: 'VLH', dudek: 'DUD', vlha: 'VLP', modrinka: 'MOD', penkava: 'PEN', parukarka: 'PAR',
+        alkoun: 'ALK', tlustozoby: 'TLU', kvesal: 'KVE', mandelik: 'MDL', mandarinka: 'MDR', drozd: 'DRZ', cetie: 'CET', emu: 'EMU', tinama: 'TIN', sokol: 'SOK', kulik: 'KLK', vlhovec: 'VLH', dudek: 'DUD', vlha: 'VLP', modrinka: 'MOD', penkava: 'PEN', parukarka: 'PAR', mlynarik: 'MLY',
         konik: 'KON', mlok: 'MLK', strasna: 'PRS', dvoubarva: 'DVO', barvirska: 'BAR', trojbarva: 'TRO', rohatka: 'RHT', yatagarasu: 'YAT', hydra: 'HYD', bazilisek: 'BAZ',
         ohnivak: 'OHN', cinskydrak: 'CIN', bennu: 'BNU', dodo: 'DOD', origami: 'ORI', pchanku: 'PCH', kejhal: 'KEJ', cheprer: 'CHE', motyl: 'MOT'
     };
@@ -4902,7 +4908,7 @@
         snek: 'Helix pomatia', rumenice: 'Pyrrhocoris apterus', tesarik: 'Rosalia alpina', golias: 'Goliathus goliatus', jezura: 'Tachyglossus aculeatus',
         havran: 'Corvus frugilegus', krkavec: 'Corvus corax', kareta: 'Chelonia mydas', chobotnice: 'Octopus briareus',
         alkoun: 'Uria aalge', tlustozoby: 'Uria lomvia', kvesal: 'Pharomachrus mocinno', mandelik: 'Coracias caudatus', mandarinka: 'Aix galericulata', drozd: 'Turdus migratorius', cetie: 'Cettia cetti', emu: 'Dromaius novaehollandiae',
-        tinama: 'Tinamus major', sokol: 'Falco peregrinus', kulik: 'Pluvialis apricaria', vlhovec: 'Agelaius phoeniceus', dudek: 'Upupa epops', vlha: 'Merops apiaster', modrinka: 'Cyanistes caeruleus', penkava: 'Fringilla coelebs', parukarka: 'Lophophanes cristatus',
+        tinama: 'Tinamus major', sokol: 'Falco peregrinus', kulik: 'Pluvialis apricaria', vlhovec: 'Agelaius phoeniceus', dudek: 'Upupa epops', vlha: 'Merops apiaster', modrinka: 'Cyanistes caeruleus', penkava: 'Fringilla coelebs', parukarka: 'Lophophanes cristatus', mlynarik: 'Aegithalos caudatus',
         konik: 'Hippocampus guttulatus', mlok: 'Salamandra salamandra', strasna: 'Phyllobates terribilis',
         dvoubarva: 'Phyllobates bicolor', barvirska: 'Dendrobates tinctorius', trojbarva: 'Epipedobates tricolor', rohatka: 'Proceratophrys boiei',
         triceratops: 'Triceratops horridus', stegosaurus: 'Stegosaurus stenops', brachiosaurus: 'Brachiosaurus altithorax', archaeopteryx: 'Archaeopteryx lithographica',

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Mávnutí Obsidiánového motýla z vlastního těla (docs/obrazky/144-obsidianovy-motyl.md): křídla se jako celek pootočí kolem kořene,
+# Mávnutí Obsidiánového motýla z vlastního těla (docs/obrazky/149-obsidianovy-motyl.md): křídla se jako celek pootočí kolem kořene,
 # tělo, hlava a nohy zůstanou na místě a krémový okraj samolepky se udělá znovu. Nic se negeneruje.
 #   python3 scripts/motyl-kridla.py <složka> [alebrije]   z motyl-4.png a motyl-5.png zapíše tamtéž motyl-<fáze>-mavnuti.png, se jménem
 #   vzoru z <vzor>.png (stejná poloha jako motyl-5.png) <vzor>-mavnuti.png (Pillow, numpy, scipy)
