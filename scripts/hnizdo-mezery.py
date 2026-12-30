@@ -72,15 +72,16 @@ MEZERY = {
     'cizek-3-kridla': [(110, 266)],
     'cizek-5': [(263, 428)],
     'cizek-5-kridla': [(90, 198), (263, 428)],
-    'dlask-2-kridla': [(122, 239), (410, 254)],
+    'dlask-2-kridla': [(122, 239), (410, 254), (205, 375)],
+    'dlask-3-kridla': [(362, 268)],
     'dlask-4-kridla': [(116, 242)],
     'dlask-5': [(269, 428)],
     'dlask-5-kridla': [(92, 171), (269, 428)],
     'zvonek-1': [(269, 440)],
-    'zvonek-2-kridla': [(134, 318)],
+    'zvonek-2-kridla': [(134, 318), (189, 375)],
     'zvonek-3': [(264, 433)],
     'zvonek-3-kridla': [(264, 433)],
-    'zvonek-4-kridla': [(96, 240), (336, 294)],
+    'zvonek-4-kridla': [(96, 240), (336, 294), (362, 250)],
     'zvonek-5-kridla': [(99, 204), (333, 250)],
     # Křivka obecná, brkoslav severní a králíček obecný (30. 12. 2026): uzavřené krémové mezery mezi nohama a letkami
     'brkoslav-4-kridla': [(112, 246), (362, 324)],
@@ -600,6 +601,11 @@ VRATIT = {
 # --- konec dat ---
 
 
+# Tenký prst zadní nohy čížka a zvonka nemá tmavý obrys, maska z něj nechávala jen utrženou tečku
+PRSTY = {f'{sp}-{f}': [(264, 424), (313, 424), (313, 447), (264, 447)] for sp in ('cizek', 'zvonek') for f in (2, 3, 4, 5)}
+PRSTY['cizek-2-kridla'] = [(140, 412), (168, 396), (178, 390), (180, 402), (150, 418), (140, 418)]   # ocas u kořene
+
+
 def ellipse(d): return cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (d, d))
 
 
@@ -733,13 +739,24 @@ def restore(mask, points):
     return mask
 
 
+def toes(name, mask):
+    """Vrátí krytí tenkému kousku kresby bez obrysu, který maska odřízla s krémovým okrajem (mnohoúhelník z PRSTY)."""
+    for key, pic_of in ((name.replace('-kridla', ''), load), (name, picture)) if name.endswith('-kridla') else ((name, load),):
+        if key not in PRSTY: continue
+        pic = pic_of(key)
+        skin = np.clip((np.abs(pic[..., :3] - (248, 240, 222)).sum(2) - 70) / 90, 0, 1)
+        box = np.zeros(mask.shape, np.uint8); cv2.fillPoly(box, [np.array(PRSTY[key], np.int32)], 1)
+        mask = np.maximum(mask, 255 * skin * box).round()
+    return mask
+
+
 def new_mask(name, body_mask=None, seeds=None):
     """Maska s vyříznutými mezerami (0–255). body_mask = hotová maska těla pro snímek křídel."""
     mask = load_mask(name)
     if body_mask is not None:
         clear = cv2.erode((load(name)[..., 3] < 1).astype(np.uint8), ellipse(7)) > 0
         mask = np.where(clear, np.minimum(mask, body_mask), mask)
-    mask = restore(mask, VRATIT.get(name, []))
+    mask = toes(name, restore(mask, VRATIT.get(name, [])))
     for shape in ZBYTKY.get(name, []):
         disk = np.zeros((512 * K, 512 * K), np.uint8)
         if len(shape) == 3: cv2.circle(disk, tuple(int(round(v * K)) for v in shape[:2]), int(round(shape[2] * K)), 1, -1)
