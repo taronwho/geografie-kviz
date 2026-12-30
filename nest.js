@@ -3834,7 +3834,7 @@
         modrinka: { hlad: 'seminka', nalada: 'zvonecek', fact: 'Sýkora modřinka v létě sbírá housenky, mšice a drobné larvy na špičkách větví, v zimě ráda navštěvuje krmítka se semínky.' },
         penkava: { hlad: 'seminka', nalada: 'zvonecek', fact: 'Pěnkava obecná sbírá po zemi hlavně semínka, bukvice a drobné plody, ale mláďata v hnízdě krmí housenkami.' },
         parukarka: { hlad: 'seminka', nalada: 'siska', fact: 'Sýkora parukářka sbírá v jehličnatých lesích drobný hmyz, pavouky i semínka smrků a borovic, která si schovává pod kůru.' },
-        mlynarik: { hlad: 'larvy', nalada: 'micek-z-peri', fact: 'Mlynařík dlouhoocasý sbírá po větvích drobný hmyz, vajíčka a larvy; hnízdo ve tvaru koule vystýlá až tisíci pírky.' },
+        mlynarik: { hlad: 'brouci', nalada: 'micek-z-peri', fact: 'Mlynařík dlouhoocasý sbírá po větvích brouky a jiný drobný hmyz. Hnízdo ve tvaru koule vystýlá i více než tisícem pírek.' },
         papuchalk: { hlad: 'rybicka', nalada: 'bubliny', fact: 'Papuchalk umí v zobáku udržet i víc než deset rybiček najednou: přidržuje je jazykem proti drsnému patru.' },
         kivi: { hlad: 'zizalky', nalada: 'siska', fact: 'Kivi loví v noci hlavně žížaly a brouky. Vyčmuchá je dírkami na samotné špičce zobáku.' },
         pav: { hlad: 'seminka', nalada: 'zrcatko', fact: 'Páv jí semínka, bobule, hmyz i drobné ještěrky. Rád se předvádí, i když si jen protahuje peří.' },
