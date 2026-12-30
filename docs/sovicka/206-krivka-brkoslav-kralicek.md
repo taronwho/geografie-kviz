@@ -1,6 +1,6 @@
-## 197. Křivka obecná, brkoslav severní a králíček obecný
+## 206. Křivka obecná, brkoslav severní a králíček obecný
 
-*30. 12. 2026, schéma 142*
+*30. 12. 2026, schéma 143*
 
 Rozšíření Hnízda a Duels o další tři běžné ptáky z ČR ze seznamu [`58-planovani-tvorove.md`](58-planovani-tvorove.md):
 

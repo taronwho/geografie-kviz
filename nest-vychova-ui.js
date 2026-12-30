@@ -141,11 +141,11 @@
         v.tFix || v.tWait ? settledRow('t', v.t, texts.body(v.t)) : '',
         (v.sFix || v.sWait) && v.s ? settledRow('s', v.s, texts.skill(v.s)) : ''
     ].join('');
-    // Proč tady vybírá hráč, když jinak rozhoduje péče (přání uživatele 27. 12. 2026): tvor vyrostl dřív, než výchova začala. masc = rod textů
+    // Proč tady vybírá hráč, když jinak rozhoduje péče (přání uživatele 27. 12. 2026): tvor vyrostl dřív, než byla ve hře výchova. masc = rod textů
     const whyOf = (v, masc) => {
         const [a, him] = masc ? ['', 'mu'] : ['a', 'jí'];
-        if (v.tWait && v.sWait) return { why: `Vyrostl${a} dřív, než výchova začala`, what: `${him} posílení i schopnost jednou vybereš`, rest: 'jídlo a hraní' };
-        return v.tWait ? { why: `Dospíval${a} už před začátkem výchovy`, what: `${him} posílení jednou vybereš`, rest: 'jídlo' }
+        if (v.tWait && v.sWait) return { why: `Vyrostl${a} dřív, než byla ve hře výchova`, what: `${him} posílení i schopnost jednou vybereš`, rest: 'jídlo a hraní' };
+        return v.tWait ? { why: `Dospíval${a} dřív, než byla ve hře výchova`, what: `${him} posílení jednou vybereš`, rest: 'jídlo' }
             : { why: `Schopnost se hraním naučit nestihl${a}`, what: 'ji jednou vybereš', rest: 'hraní' };
     };
     const whyText = (v, masc = true) => { const x = whyOf(v, masc); return `${x.why}, proto ${x.what}. U ostatních rozhoduje ${x.rest}.`; };
@@ -171,7 +171,7 @@
         const wait = v.tWait || v.sWait;
         const to = ro ? '' : wait ? 'volba' : duel ? 'duel' : '';
         const body = `<span class="hn-disc flex h-7 w-7 shrink-0 items-center justify-center rounded-full short:h-6 short:w-6" aria-hidden="true">${icon(v.t, 'h-5 w-5 object-contain short:h-[1.1rem] short:w-[1.1rem]')}</span>
-            <span class="hn-pf-body min-w-0 flex-1"><span class="hn-pf-lab hn-ink-2 block text-[11px] font-bold leading-tight">${TITLE}</span><span class="hn-ink block text-[13px] font-black leading-snug">${esc(glue(!wait ? summary(v) : ro ? 'Půjde ještě jednou vybrat' : v.sWait && !v.tWait ? 'Schopnost teď vybereš ty' : `${v.sWait ? 'Vyrostl' : 'Dospíval'}${masc ? '' : 'a'} před výchovou, vybereš ty`))}</span></span>
+            <span class="hn-pf-body min-w-0 flex-1"><span class="hn-pf-lab hn-ink-2 block text-[11px] font-bold leading-tight">${TITLE}</span><span class="hn-ink block text-[13px] font-black leading-snug">${esc(glue(!wait ? summary(v) : ro ? 'Půjde ještě jednou vybrat' : v.sWait && !v.tWait ? 'Schopnost teď vybereš ty' : v.sWait ? 'Posílení i schopnost vybereš ty' : 'Posílení teď vybereš ty'))}</span></span>
             ${to === 'volba' ? '<span class="vy-choose">Vybrat</span>' : to ? '<i data-lucide="chevron-right" class="hn-ink-2 h-4 w-4 shrink-0" aria-hidden="true"></i>' : ''}`;
         const cls = `${duel ? 'hn-pf-hide-short ' : ''}flex w-full items-center gap-2.5 border-b border-black/5 py-1.5 text-left last:border-0 short:gap-2 short:py-1 dark:border-white/10`;
         return to ? `<button type="button" data-profile-vychova="${to}" class="${cls} active:scale-[0.99]">${body}</button>` : `<div data-profile-vychova="" class="${cls}">${body}</div>`;
@@ -256,7 +256,7 @@
         // Do řádku okna Noví dospělí tvorové: „posílený útok, Lov“
         const short = (id) => { const n = N.vychovaNews(load().c[id]); return [n.t ? BODY_INFO[n.t].strong : '', n.s ? SKILL_INFO[n.s].name : ''].filter(Boolean).join(', '); };
 
-        // Kdo čeká na volbu a proč, do bubliny a do řádku ve Víc: „3 tvorové vyrostli dřív, než výchova začala“
+        // Kdo čeká na volbu a proč, do bubliny a do řádku ve Víc: „3 tvorové vyrostli dřív, než byla ve hře výchova“
         const whoWaits = (state, ids) => {
             const all = ids.map(id => N.vychovaOf(state.c[id], id));
             const [t, s] = [all.some(v => v.tWait), all.some(v => v.sWait)];
@@ -264,10 +264,11 @@
             const masc = n > 1 || N.isMasc(state.c[ids[0]], state, ids[0]);
             const who = (one, few, many, rest) => (n === 1 ? `${nameOf(state, ids[0])} ${one}${masc ? '' : 'a'}` : plural(n, '', `tvorové ${few}`, `tvorů ${many}`)) + rest;
             return {
-                // Do bubliny (dva krátké řádky, úzký displej ukazuje větu po větě)
-                brief: !s ? who('dospíval', 'dospívali', 'dospívalo', ' před výchovou') : !t ? who('schopnost nezískal', 'schopnost nezískali', 'schopnost nezískalo', '') : who('vyrostl', 'vyrostli', 'vyrostlo', ' před výchovou'),
-                who: !s ? who('dospíval', 'dospívali', 'dospívalo', ' už před začátkem výchovy') : !t ? who('se hraním naučit schopnost nestihl', 'se hraním naučit schopnost nestihli', 'se hraním naučit schopnost nestihlo', '')
-                    : who('vyrostl', 'vyrostli', 'vyrostlo', ' dřív, než výchova začala'),
+                // Do bubliny (úzký displej ukazuje větu po větě), jen co z toho hráč má; důvod je ve Víc a v okně volby (hráč 30. 12. 2026:
+                // „Co znamená, že dospíval a vyrostl před výchovou?“)
+brief: `${n === 1 ? nameOf(state, ids[0]) : plural(n, '', 'tvorové', 'tvorů')} ${n > 1 && n < 5 ? 'můžou' : 'může'} zesílit do duelu`,
+                who: !s ? who('dospíval', 'dospívali', 'dospívalo', ' dřív, než byla ve hře výchova') : !t ? who('se hraním naučit schopnost nestihl', 'se hraním naučit schopnost nestihli', 'se hraním naučit schopnost nestihlo', '')
+                    : who('vyrostl', 'vyrostli', 'vyrostlo', ' dřív, než byla ve hře výchova'),
                 what: t && s ? 'posílení a schopnost' : t ? 'posílení' : 'schopnost', them: n > 1 ? 'jim' : masc ? 'mu' : 'jí'
             };
         };

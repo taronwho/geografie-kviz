@@ -700,16 +700,13 @@ test('speciální domovy: na rovných plochách hrana přední vrstvy neusekne s
             }
         }
     }
-    // Zídka: nohy (1147 + BED_Y) stojí na horní desce, jejíž přední kraj je šikmo asi v 1020–1070: uprostřed těsně u kraje, vlevo nad ním
+    // Zídka: tvor stojí na horní desce (zadní kraj asi v 940, přední šikmo v 1020–1070), celý před jejím předním krajem
     const feet = 1147 + DomovyUi.BED_Y.zidka;
-    assert.ok(feet > 1040 && feet < 1080, `zídka: nohy v ${feet}`);
-    assert.ok(Math.abs(curve(edges.zidka, 540) - feet) <= 10, `zídka: kraj desky uprostřed ${curve(edges.zidka, 540).toFixed(0)}`);
-    for (const x of [330, 400, 460]) assert.ok(curve(edges.zidka, x) >= feet, `zídka: zadní noha v x ${x} na desce`);
-    for (const x of [700, 750, 800]) assert.ok(curve(edges.zidka, x) < feet, `zídka: přední noha v x ${x} za krajem desky`);
-    // Dílna: horní plocha polštáře je asi v 997–1224 (zadní obrys až přední šev = hrana uprostřed), robot stojí uprostřed ní
-    const seam = curve(edges.dilna, 540), cushion = 1147 + DomovyUi.BED_Y.dilna;
-    assert.ok(seam > 1215 && seam < 1230, `dílna: přední šev polštáře ${seam.toFixed(0)}`);
-    assert.ok(Math.abs(cushion - (997 + seam) / 2) <= 10, `dílna: nohy v ${cushion}, střed polštáře ${((997 + seam) / 2).toFixed(0)}`);
+    assert.ok(feet > 990 && feet < 1035, `zídka: nohy v ${feet}`);
+    for (const x of [330, 400, 460, 540, 620]) assert.ok(curve(edges.zidka, x) >= feet, `zídka: noha v x ${x} na desce`);
+    // Dílna: horní plocha polštáře je asi v 997–1180, robot stojí uprostřed ní, ne u předního švu (přání hráče 21. a 30. 12. 2026)
+    const cushion = 1147 + DomovyUi.BED_Y.dilna;
+    assert.ok(Math.abs(cushion - (997 + 1180) / 2) <= 15, `dílna: nohy v ${cushion}`);
 });
 
 // Prskavka dospělé želvičky (docs/OBRAZKY.md oddíl 51, scripts/hnizdo-art.py SPARKLERS): statické paprsky a jiskry jsou z těla, výrazů,

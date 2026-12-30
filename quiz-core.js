@@ -3915,10 +3915,10 @@
     addGroup('dobyvatel', 'Vyhrané hry Dobývání', 'swords', (c) => c.conquestWins, (g) => g === 1 ? 'Vyhraj hru Dobývání.' : `Vyhraj ${g} ${g < 5 ? 'hry' : 'her'} Dobývání.`,
         [T(1, 'Dobyvatelská duše', 'dobyvatel'), T(3, 'Hlava výpravy'), T(10, 'Mozek tažení'), T(25, 'Postrach hranic'), T(50, 'Korunovaná hlava světa')]);
     // Kamarádské sázky (bets.js): odehrané výzvy se sázkou a vyhrané sázky v řadě („Neomylný“ už je odznak za odpovědi v řadě, proto „sázkař“)
-    addGroup('sazky', 'Kamarádské sázky', 'gem', (c) => c.bets, (g) => g === 1 ? 'Odehraj první výzvu se sázkou.' : `Odehraj ${g} výzev se sázkou.`,
-        [T(1, 'První sázka'), T(5, 'Odvážná duše', 'sazkar'), T(15, 'Cinkající měšec'), T(30, 'Plná pokladnice'), T(60, 'Zlatý důl')]);
-    addGroup('sazky-v-rade', 'Vyhrané sázky v řadě', 'crown', (c) => c.betBestRun, (g) => `Vyhraj ${g} ${g < 5 ? 'sázky' : 'sázek'} v řadě.`,
-        [T(3, 'Šťastná ruka'), T(5, 'Neomylný čich'), T(7, 'Sázková smršť'), T(10, 'Zlatá ruka'), T(15, 'Legenda sázek')]);
+    addGroup('sazky', 'Výzvy o XP a peříčka', 'gem', (c) => c.bets, (g) => g === 1 ? 'Odehraj první výzvu o XP nebo peříčka.' : `Odehraj ${g} výzev o XP nebo peříčka.`,
+        [T(1, 'První vklad'), T(5, 'Odvážná duše', 'sazkar'), T(15, 'Cinkající měšec'), T(30, 'Plná pokladnice'), T(60, 'Zlatý důl')]);
+    addGroup('sazky-v-rade', 'Vyhrané výzvy o XP a peříčka v řadě', 'crown', (c) => c.betBestRun, (g) => `Vyhraj ${g} ${g < 5 ? 'výzvy' : 'výzev'} o XP nebo peříčka v řadě.`,
+        [T(3, 'Šťastná ruka'), T(5, 'Neomylný čich'), T(7, 'Vítězná smršť'), T(10, 'Zlatá ruka'), T(15, 'Hvězda výzev')]);
     // Čistý den (cisty-den.js, docs/sovicka/77-cisty-den.md): celý kalendářní měsíc samých čistých dnů (všechny hry dne, péče v Hnízdě
     // a žádné čekající upozornění). Hodnotu dosazuje aplikace: x.clean = { months } (počet celých čistých měsíců, cisty-den.js fullMonths)
     addGroup('cisty-mesic', 'Čistý měsíc', 'calendar-check', (c, x) => (x && x.clean ? number(x.clean.months) : 0),

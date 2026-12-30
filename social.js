@@ -768,12 +768,20 @@
         try {
             return await request('POST', `rpc/${name}`, { body: {} });
         } catch (error) {
-            if (error instanceof SocialError && error.status === 404) throw new SocialError('Tato funkce na serveru zatím není zapnutá. Napiš provozovateli (kontakt v Zásadách ochrany osobních údajů).', 404);
+            if (error instanceof SocialError && error.status === 404) throw new SocialError('Tato funkce na serveru zatím není zapnutá. Napiš nám na podpora@mudrlant.eu.', 404);
             if (error instanceof SocialError && error.status === 401) throw new SocialError('Chybí přihlášení.', 401);
             if (error instanceof SocialError && error.status < 500 && /hraješ turnaj/.test(error.message)) throw error;
             throw new SocialError(fallback, error && error.status);
         }
     };
+    // Věk a podmínky (vstup-ucet.js): verze, kterou účet přijal, null = ještě žádnou, undefined = server to zatím neumí
+    const myTerms = async () => {
+        try {
+            const row = await request('POST', 'rpc/my_terms', { body: {} });
+            return row && typeof row === 'object' && 'version' in row ? row.version : undefined;
+        } catch (error) { if (error && error.status === 404) return undefined; throw error; }
+    };
+    const acceptTerms = (version) => request('POST', 'rpc/accept_terms', { body: { p_version: version, p_age_ok: true } });
     const exportMyData = () => accountCall('export_my_data', 'Data se nepodařilo stáhnout, zkus to znovu.');
     // true = smazáno úplně; false = data smazána, ale přihlašovací záznam u poskytovatele zůstal (smaže ho správce)
     const deleteMyAccount = async () => (await accountCall('delete_my_account', 'Účet se nepodařilo smazat, zkus to znovu.')) !== false;
@@ -2193,7 +2201,7 @@
     });
 
     return { CHALLENGE_BALANCED_MARK, AVATARS, ANIMALS, animalArt, allAvatars, cleanAvatar, cleanColor, customHue, nearestColor, cleanFrame, cleanOwl, saveOwl, cleanTitlePref, cleanPrestigeLevel, saveLook, COLORS, COUNTS, NAME_MAX, SocialError, cleanName, isValidName, newCode, parseCode, getProfile, saveProfile, saveAvatar, createChallenge, getChallenge, getResults, submitResult, myChallenges, searchPlayers, randomOpponent, incomingChallenges, playerStats, getProgress, saveProgress, getRating, getRatingChange, weeklyLeaderboard, getAccepts, saveAccepts,
-        tournamentTick, getTournaments, tournamentArchive, tournamentPoll, voteTournamentTheme, ARCHIVE_PAGE, inTournament, devTournament, devClientErrors, isDevAdmin, schemaVersion, reportQuestion, getQuestionReports, deleteQuestionReport, exportMyData, deleteMyAccount, getTournamentEntries, getTournamentMatches, joinTournament, leaveTournament, startTournamentMatch, finishTournamentMatch, myTournamentStats, tournamentNotices, tournamentNoticesSeen,
+        tournamentTick, getTournaments, tournamentArchive, tournamentPoll, voteTournamentTheme, ARCHIVE_PAGE, inTournament, devTournament, devClientErrors, isDevAdmin, schemaVersion, reportQuestion, getQuestionReports, deleteQuestionReport, myTerms, acceptTerms, exportMyData, deleteMyAccount, getTournamentEntries, getTournamentMatches, joinTournament, leaveTournament, startTournamentMatch, finishTournamentMatch, myTournamentStats, tournamentNotices, tournamentNoticesSeen,
         challengeProgress, saveChallengeProgress, tournamentAnswers, saveTournamentAnswer, claimTournamentXp, cleanAnswerLabel,
         // Rozpis otázek (schéma 10)
         challengeDetails, tournamentDetails,
