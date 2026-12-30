@@ -7,3 +7,4 @@ Přání uživatele: tituly mají sedět na každého, ale pořád musí znít j
 - **Id odznaků se nemění**, takže nikdo o nic nepřijde a databáze se nemění.
 - Názvy obleků Mudrlanta, rámečků, profilových obrázků a diplomů zůstávají, popisují obrázek nebo věc. Diplomy se budou předělávat zvlášť.
 - Žádný název se neopakuje mezi odznaky ani tituly úrovní (hlídá `tests/quiz-core.test.js`).
+- **Tituly Kroniky týdne** (`chronicle.js`) jsou taky neutrální: Cestovatelská duše, Vlajková hvězda, Mlsný jazýček a podobně.

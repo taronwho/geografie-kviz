@@ -227,10 +227,10 @@
     };
     // Titul za téma (téma s aspoň polovinou otázek týdne)
     const TOPIC_TITLES = {
-        zemepis: 'Zeměpisný cestovatel týdne', vlajky: 'Vlajkonoš týdne', historie: 'Strážce dějin týdne', mytologie: 'Znalec bájí týdne',
-        biologie: 'Přírodovědec týdne', geologie: 'Badatel podzemí týdne', chemie: 'Alchymista týdne', fyzika: 'Génius fyziky týdne',
-        umeni: 'Galerijní duše týdne', architektura: 'Stavitel týdne', hudba: 'Hudební duše týdne', literatura: 'Knihomol týdne',
-        film: 'Filmový fanoušek týdne', sport: 'Sportovní duše týdne', technika: 'Vynálezce týdne', jidlo: 'Gurmán týdne'
+        zemepis: 'Cestovatelská duše týdne', vlajky: 'Vlajková hvězda týdne', historie: 'Dějepisná hlava týdne', mytologie: 'Mytologická hvězda týdne',
+        biologie: 'Přírodovědné eso týdne', geologie: 'Geologické eso týdne', chemie: 'Chemický mozek týdne', fyzika: 'Fyzikální mozek týdne',
+        umeni: 'Galerijní duše týdne', architektura: 'Architektonické oko týdne', hudba: 'Hudební duše týdne', literatura: 'Čtenářská duše týdne',
+        film: 'Filmová hvězda týdne', sport: 'Sportovní duše týdne', technika: 'Vynálezecká hlava týdne', jidlo: 'Mlsný jazýček týdne'
     };
     // Titul týdne podle jednoduchých pravidel (první, které platí); owl = póza sovy (icons/topics/sova-<owl>.webp)
     // titles = { téma: název tématu } pro text
@@ -242,7 +242,7 @@
         if (s.answered >= 10 && share(s.hours[0]) >= 0.4) return { id: 'ranni', title: 'Ranní ptáče týdne', text: 'Nejvíc otázek padlo před devátou ráno. Kdo ráno vstává, ten vyhrává.', owl: 'radost' };
         if (s.challenges.won >= 3) return { id: 'postrach', title: 'Postrach soupeřů', text: `${plural(s.challenges.won, 'vyhraná výzva', 'vyhrané výzvy', 'vyhraných výzev')} – soupeři mají respekt.`, owl: 'vitez' };
         if (s.activeDays === 7) return { id: 'neunavny', title: 'Neúnavný Mudrlant', text: 'Sedm dní ze sedmi. Ani den bez Mudrlanta!', owl: 'serie' };
-        if (s.answered >= 30 && s.accuracy >= 90) return { id: 'ostrostrelec', title: 'Ostrostřelec týdne', text: `${s.accuracy} % správně. Skoro bez chyby!`, owl: 'oslava' };
+        if (s.answered >= 30 && s.accuracy >= 90) return { id: 'ostrostrelec', title: 'Přesná muška týdne', text: `${s.accuracy} % správně. Skoro bez chyby!`, owl: 'oslava' };
         if (s.top && s.top.answered >= 10 && share(s.top.answered) >= 0.5) {
             return { id: `tema-${s.top.id}`, topic: s.top.id, title: TOPIC_TITLES[s.top.id] || `${topicTitle(s.top.id)}: hvězda týdne`,
                 text: `Téma ${topicTitle(s.top.id)} vedlo s ${plural(s.top.answered, 'otázkou', 'otázkami', 'otázkami')}.`, owl: s.top.id === 'zemepis' ? 'dalekohled' : 'radost' };

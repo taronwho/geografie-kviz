@@ -102,7 +102,7 @@ test('kronika týdne: pruh, příběh, sdílení, skrytí a Můj postup', { skip
             await strip.waitFor();
             // Čip Kronika mezi čekajícími odměnami záložky Dnes (dnes-ui.js; cíle týdne má záložka Postup); celý text má pro čtečku
             assert.equal((await strip.textContent()).replace(/\s+/g, ' ').trim(), 'Kronika');
-            assert.equal(await strip.getAttribute('aria-label'), 'Kronika týdne: Zeměpisný cestovatel týdne · 9. – 15. 11.');
+            assert.equal(await strip.getAttribute('aria-label'), 'Kronika týdne: Cestovatelská duše týdne · 9. – 15. 11.');
             assert.equal(await strip.getAttribute('data-action'), 'chronicle-open');
             assert.equal(await tab.locator('#dnes-extras #chronicle-strip').count(), 1);
             assert.equal(await strip.isVisible(), true, 'čip je vidět');
@@ -122,7 +122,7 @@ test('kronika týdne: pruh, příběh, sdílení, skrytí a Můj postup', { skip
                 await tab.waitForTimeout(150);
                 await shot(tab, `kronika-${i + 1}-${pages[i]}-${tag}`);
                 if (pages[i] === 'titul') {
-                    assert.equal(await tab.textContent('[data-kr-title]'), 'Zeměpisný cestovatel týdne');
+                    assert.equal(await tab.textContent('[data-kr-title]'), 'Cestovatelská duše týdne');
                     assert.match(await tab.textContent('[data-chronicle]'), /Hráno 5 dní ze 7/);
                     assert.equal(await tab.locator('[data-kr-prev]').isDisabled(), true);
                 }
@@ -163,7 +163,7 @@ test('kronika týdne: pruh, příběh, sdílení, skrytí a Můj postup', { skip
             const shared = await tab.evaluate(() => window.__shared);
             assert.deepEqual(shared.files.map(file => [file.name, file.type]), [['mudrlant-tyden-2026-11-09.png', 'image/png']]);
             assert.ok(shared.files[0].size > 5000, 'obrázek není prázdný');
-            assert.match(shared.text, /^Můj týden v Mudrlantovi \(9\. – 15\. 11\.\): 50 odpovědí, 78 % správně, \+640 XP, 5 dní ze 7\. Titul: Zeměpisný cestovatel týdne\./);
+            assert.match(shared.text, /^Můj týden v Mudrlantovi \(9\. – 15\. 11\.\): 50 odpovědí, 78 % správně, \+640 XP, 5 dní ze 7\. Titul: Cestovatelská duše týdne\./);
             assert.equal((await storage(tab, 'mudrlant.progress')).counters.sharedImages, 1, 'počítadlo sdílených obrázků');
             // Hotovo zavře okno a pruh ze záložky Dnes zmizí
             await tab.click('[data-kr-next]');
@@ -228,7 +228,7 @@ test('kronika týdne: pruh, příběh, sdílení, skrytí a Můj postup', { skip
             // Ve středu: minulý týden (2.–8. 11.) je dokončený, jen úterý s Historií
             assert.equal(await tab.getAttribute('[data-kr-week="last"]', 'aria-selected'), 'true');
             assert.equal(await tab.getAttribute('[data-chronicle]', 'data-kr-week-key'), '2026-11-02');
-            assert.equal(await tab.textContent('[data-kr-title]'), 'Strážce dějin týdne');
+            assert.equal(await tab.textContent('[data-kr-title]'), 'Dějepisná hlava týdne');
             assert.deepEqual(await dialogOverflow(tab), { v: 0, h: 0 });
             assert.deepEqual(await smallButtons(tab), []);
             await shot(tab, `kronika-postup-minuly-${viewport.width}x${viewport.height}`);
