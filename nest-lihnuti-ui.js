@@ -118,6 +118,7 @@
         'prirodni-labut': [128, 106, 384, 452],
         'prirodni-lednacek': [144, 157, 368, 451],
         'prirodni-mlok': [126, 171, 387, 451],
+        'prirodni-mlynarik': [143, 142, 369, 452],
         'prirodni-modrinka': [143, 142, 369, 452],
         'prirodni-palena': [117, 81, 395, 452],
         'prirodni-papuchalk': [120, 78, 392, 452],
