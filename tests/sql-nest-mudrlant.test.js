@@ -327,7 +327,7 @@ test('SQL: dárek a nabídky od Mudrlanta (blok 60)', { skip: !available && 'Pos
             const rows = list(uid).rows;
             assert.deepEqual(rows.map(r => [r.id, r.seller, r.system]), [[o.id, 'Mudrlant', true]], `seznam hráče ${uid}`);
         }
-        assert.deepEqual(list(id(3), 'super').rows.map(r => r.id), [o.id]);
+        assert.deepEqual(list(id(3), 'legend').rows.map(r => r.id), [o.id]);
         assert.deepEqual(list(id(3), 'bezne').rows, []);
         // Hráč (i správce) ji obyčejně stáhnout nemůže
         denied(as(id(6), `select nest_market_cancel('${o.id}')`), /Nabídka neexistuje/);
