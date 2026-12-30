@@ -150,3 +150,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [141. Živý stánek ve Vahách: Mudrlant za pultem ve čtyřech pózách, Muse Image 2, 4 obrázky (244 kreditů), prompty](obrazky/141-zive-vahy.md)
 - [142. Hnízdo – pěnkava obecná a sýkora parukářka (ptáci z ČR): fáze 1–5, roztažená křídla a přírodní vejce přes Antigravity `generate_image` (č. 5135–5154)](obrazky/142-penkava-a-parukarka.md)
 - [143. Hnízdo – Čtyřlístková louka: domov ve třech denních dobách a zážitek, Muse Image 2, 4 obrázky (244 kreditů), prompty](obrazky/143-ctyrlistkova-louka.md)
+- [144. Hnízdo – Obsidiánový motýl, Obsidiánové vejce a Obsidiánová jeskyně, Muse Image 2, 13 obrázků (793 kreditů), prompty](obrazky/144-obsidianovy-motyl.md)

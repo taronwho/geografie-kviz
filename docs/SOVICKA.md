@@ -194,3 +194,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [184. Přesun vzácnosti: šest druhů mezi běžné, Fénix a Dráček mezi legendární (30. 12. 2026, schéma 137)](sovicka/184-presun-vzacnosti.md)
 - [185. Přihlášení přes Google rovnou na adresu hry (30. 12. 2026)](sovicka/185-prihlaseni-google.md)
 - [186. Čtyřlístková louka: vlastní domov želvičky z Novoročního vejce a rychlý růst (30. 12. 2026, schéma 136)](sovicka/186-ctyrlistkova-louka.md)
+- [188. Obsidiánový motýl a Obsidiánová jeskyně (30. 12. 2026, schéma 138)](sovicka/188-obsidianovy-motyl.md)

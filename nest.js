@@ -316,7 +316,7 @@
         kejhal: { name: 'Velký Kejhal', short: 'Kejhal', say: 'Velký Kejhal', tier: 'super', kind: 'pohadka', divine: true, g: 'm', wings: true, grow: [0, 21, 28, 42, 63, 84], fact: 'Husa z bájí starého Egypta. O jejím vejci píšou Texty rakví i Kniha mrtvých a badatelé ho vykládají jako vejce slunce. Jméno má podle hlasitého kejhání.' },
         cheprer: { name: 'Cheprer', short: 'Cheprer', say: 'Cheprer', tier: 'super', kind: 'pohadka', divine: true, g: 'm', wings: true, wingsFrom: 4, grow: [0, 21, 28, 42, 63, 84], fact: 'Skarabeus z bájí starého Egypta, který představuje ranní slunce. Brouk valí po zemi kuličku a Egypťanům připomínal slunce putující po obloze. Nosili proto amulety skarabů, třeba z modrého lazuritu.' },
         // Obsidiánový motýl (30. 12. 2026, schéma 138, docs/sovicka/188-obsidianovy-motyl.md): housenka a kukla křídla nemají
-        motyl: { name: 'Obsidiánový motýl', short: 'Obsidiánový motýl', say: 'motýl', tier: 'super', kind: 'pohadka', bug: true, g: 'm', wings: true, wingsFrom: 4, fact: 'Motýl z bájí starého Mexika. Hrany křídel měl z obsidiánu, černého sopečného skla, které se dá naštípat do ostrých čepelí. Ve skutečnosti nikdy nežil.' }
+        motyl: { name: 'Obsidiánový motýl', short: 'Obsidiánový motýl', say: 'motýl', tier: 'super', kind: 'pohadka', bug: true, g: 'm', wings: true, wingsFrom: 4, fact: 'Motýl z aztéckých bájí, pojmenovaný podle obsidiánu. Z tohoto černého sopečného skla dělali Aztékové ostré čepele. Ve skutečnosti nikdy nežil.' }
     };
     const SPECIES_IDS = Object.keys(SPECIES);
     // Sovy = druhy bez super vzácnosti (bezne, vzacne); od 1. 12. 2026 mají barevné formy (docs/SOVICKA.md oddíl 27, OWL_FORMS)
