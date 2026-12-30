@@ -7,18 +7,19 @@
 // Nabídka v Tržnici (look { s, c, n: 1 }) se kreslí stejnými vrstvami na obecném oválném vejci: tvar nabídky nerozhoduje, po koupi má
 // vejce obrys svého druhu.
 (function (root, factory) {
-    const api = factory();
+    const api = factory(typeof module === 'object' && module.exports ? require('./nest-vzory.js') : root.MudrlantNestVzory);
     if (typeof module === 'object' && module.exports) module.exports = api;
     else root.MudrlantNestNater = api;
-})(typeof self !== 'undefined' ? self : this, () => {
+})(typeof self !== 'undefined' ? self : this, (Vzory) => {
     'use strict';
+    const { COLORED } = Vzory;
     // Rám obrázků vajec je 512 × 512. EGGS: obdélník skořápky uvnitř obrysu, obdélník celé samolepky a 1 = vejce má vlastní kresbu
     // (podklad pod vzor zvlášť). STD: obdélník vejce ve vrstvě vzoru. OVAL: skořápka obecného oválného vejce. KREM: druhy s krémovým
     // vejcem, na kterých krémový hladký nátěr není poznat (v návrzích zdarma se vynechá).
     // NATER-START (scripts/vejce-nater.py, neupravovat ručně)
     const EGGS = {
         agama: [147, 126, 365, 448, 134, 113, 378, 461, 0, 441],
-        alkoun: [157, 128, 356, 451, 145, 113, 367, 461, 1, 345],
+        alkoun: [157, 127, 357, 451, 145, 113, 367, 461, 1, 345],
         americky: [120, 126, 393, 448, 107, 113, 406, 461, 1, 436],
         ara: [130, 126, 382, 448, 117, 113, 395, 461, 1, 430],
         barvirska: [129, 175, 383, 448, 116, 161, 396, 461, 1, 427],
@@ -39,7 +40,7 @@
         emu: [146, 126, 370, 452, 133, 113, 379, 461, 1, 437],
         gekon: [170, 126, 342, 448, 157, 113, 355, 461, 1, 442],
         golias: [143, 133, 370, 448, 129, 120, 383, 461, 1, 445],
-        havran: [141, 126, 372, 451, 128, 113, 384, 461, 1, 408],
+        havran: [141, 126, 372, 452, 128, 113, 384, 461, 1, 408],
         holub: [139, 126, 373, 448, 126, 113, 386, 461, 0, 437],
         husa: [147, 126, 365, 448, 134, 113, 378, 461, 1, 424],
         jesterka: [152, 126, 360, 448, 139, 113, 373, 461, 1, 442],
@@ -55,7 +56,7 @@
         krahujova: [131, 126, 381, 448, 118, 113, 394, 461, 1, 429],
         kralici: [123, 126, 389, 448, 110, 113, 402, 461, 1, 433],
         krkavec: [147, 126, 370, 452, 133, 113, 379, 461, 1, 409],
-        kulik: [147, 127, 365, 450, 135, 113, 377, 461, 1, 374],
+        kulik: [148, 127, 365, 451, 135, 113, 377, 461, 1, 374],
         kulisek: [128, 126, 384, 448, 115, 113, 397, 461, 1, 431],
         kvesal: [122, 126, 390, 448, 109, 113, 403, 461, 0, 423],
         labut: [149, 126, 363, 448, 136, 113, 376, 461, 1, 427],
@@ -96,14 +97,14 @@
         trojbarva: [129, 175, 383, 448, 116, 161, 396, 461, 1, 427],
         trpaslici: [118, 126, 394, 448, 105, 113, 407, 461, 0, 435],
         tukan: [137, 126, 376, 448, 124, 113, 388, 461, 1, 430],
-        uzovka: [166, 126, 346, 448, 153, 113, 359, 461, 0, 439],
+        uzovka: [166, 127, 346, 447, 153, 113, 359, 461, 0, 439],
         varan: [164, 126, 348, 448, 151, 113, 361, 461, 1, 445],
         vazka: [198, 118, 314, 450, 187, 106, 325, 461, 1, 431],
         virginsky: [120, 126, 393, 448, 107, 113, 406, 461, 1, 436],
         vlastovka: [141, 126, 371, 448, 128, 113, 384, 461, 1, 408],
         vlha: [125, 126, 387, 448, 112, 113, 400, 461, 1, 436],
-        vlhovec: [140, 126, 372, 448, 127, 113, 385, 461, 1, 413],
-        vrabec: [141, 126, 372, 452, 128, 113, 384, 461, 1, 416],
+        vlhovec: [141, 126, 372, 448, 127, 113, 385, 461, 1, 413],
+        vrabec: [141, 126, 371, 449, 128, 113, 384, 461, 1, 416],
         vyr: [124, 126, 388, 448, 111, 113, 401, 461, 1, 433],
         vyrecek: [116, 126, 396, 448, 103, 113, 409, 461, 0, 436]
     };
@@ -132,10 +133,12 @@
         const y = ((y0 + y1) / 2 - ((STD[1] + STD[3]) / 2) * h) / SIZE;
         return [x, y, w, h].map(v => Math.round(v * 1e5) / 1e5);
     };
+    // Vzory v plných barvách (nest-vzory.js COLORED): střední šeď v režimu hard-light nechá barvy malby, jak jsou
+    const PLAIN_TONE = '#808080';
     // Vrstvy barvy na přírodním obrázku: [{ mask, color }] a u vzoru ještě { mask, color, shade, at } (vzor na místě at, stínovaný
     // a oříznutý skořápkou shade). colors = [barva skořápky, barva vzoru].
     const coatOf = (art, shell, box, s, colors) => [{ mask: shell, color: colors[0] },
-        ...(patternOf(s) === 'hladke' ? [] : [{ mask: `${art}/nater-${patternOf(s)}.webp`, color: colors[1], shade: shell, at: fitBox(box) }])];
+        ...(patternOf(s) === 'hladke' ? [] : [{ mask: `${art}/nater-${patternOf(s)}.webp`, color: COLORED.includes(patternOf(s)) ? PLAIN_TONE : colors[1], shade: shell, at: fitBox(box) }])];
     const layersOf = (art, sp, s, colors) => coatOf(art, `${art}/vejce-prirodni-${sp}-${patternOf(s) !== 'hladke' && EGGS[sp][8] ? 'podklad' : 'skorapka'}.webp`, EGGS[sp], s, colors);
     // Totéž na obecném oválném vejci (nabídka v Tržnici)
     const OVAL_EGG = 'vejce-ovalne-hladke';

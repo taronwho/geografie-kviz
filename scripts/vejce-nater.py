@@ -44,11 +44,16 @@ MODEL = ('sycek', 'kakadu', 'cap', 'blakiston', 'tukan', 'trpaslici')
 _model = None
 # Vejce s velkými tmavými skvrnami u obrysu (osm běžných ptáků, docs/obrazky/99-novi-bezni-ptaci.md): skvrna, která se obrysu dotýká, by
 # kraj masky vtáhla dovnitř. Obrys je po celém obvodu skoro stejně silný, kraj se proto drží jeho obvyklé tloušťky v okolí (±1 px)
-EVEN_RIM = ('brhlik', 'postolka', 'straka', 'sojka', 'cervenka', 'stehlik', 'alkoun')
+EVEN_RIM = ('brhlik', 'postolka', 'straka', 'sojka', 'cervenka', 'stehlik', 'alkoun', 'tlustozoby', 'kulik',
+            'vrabec', 'krkavec', 'vlhovec', 'havran', 'uzovka')
 STD = (72, 14, 440, 498)   # obdélník vejce ve vrstvě vzoru (px rámu 512, poměr stran běžného vejce)
 # Malované listy vzorů po čtyřech (30. 12. 2026, docs/obrazky/147-malovane-vzory.md), políčka po řádcích
 LISTY = ('kvetinove girlandove listkove srdickove', 'hvezdickove hvezdne klikate kosoctverne', 'krajkove kropenate krystalove mandalove',
-         'mesicni mramorovane mrazive pavi', 'perlove plamenove pruhovane puntikate', 'spiralove vejirove vitrazove vlnkovane')
+         'mesicni mramorovane mrazive pavi', 'perlove plamenove pruhovane puntikate', 'spiralove vejirove vitrazove vlnkovane',
+         'cisarske emailove zilkovane draci', 'motyli alebrije koralove kolibrici', 'polarni artdeco perske fenixove',
+         'mapove vavrinove sovi hudebni', 'ctyrlistkove vesmirne supinove soukolove', 'goticke chemicke filmove hodovni',
+         'mineralove sportovni malirske praporkove', 'knizni pirkove lisci ohnostrojove')
+COLORED = 7       # od tohoto listu jsou vzory v plných barvách (nest-vzory.js COLORED): barva vejce mění jen skořápku pod nimi
 WRAP = 0.75       # jak moc se plochá malba obtočí kolem oblého vejce (0 = vůbec, 1 = jako koule)
 RAW = ()          # vzory, u kterých se tón měkkého kraje nedopočítává
 LUM = np.array([0.2126, 0.7152, 0.0722], np.float32)
@@ -116,10 +121,10 @@ def inner_edge(lum, alpha, even=False):
         while k > j - px(12) and L[i, k] < half: k -= 1
         r[i] = R[k]
     if even:
-        # Tloušťka obrysu s krémovým okrajem od kraje samolepky: širší okolí (čtvrtina obvodu) přes medián, odchylka nejvýš 1 px
+        # Tloušťka obrysu s krémovým okrajem od kraje samolepky: širší okolí (čtvrtina obvodu), skvrny tloušťku jen přidávají, odchylka nejvýš 1 px
         rim, n = R[out] - r, 90
         ext = np.concatenate([rim[-n:], rim, rim[:n]])
-        usual = np.array([np.median(ext[i:i + 2 * n + 1]) for i in range(RAYS)])
+        usual = np.array([np.percentile(ext[i:i + 2 * n + 1], 35) for i in range(RAYS)])
         r = R[out] - np.clip(rim, usual - UP, usual + UP)
     return cx, cy, smooth_ring(r)
 
@@ -272,6 +277,14 @@ def pattern_layer(name, place):
     shell = np.median(a[plain], axis=0)
     diff = np.linalg.norm(a - shell, axis=2)
     cover = np.clip((diff - 16) / 44, 0, 1) * inner
+    if sheet >= COLORED:
+        # Plná barva: z měkkého kraje se odečte šedá skořápka, ať vzor na jiné barvě vejce nemá šedý lem
+        c = np.maximum(cover, 0.12)[..., None]
+        tone = np.clip((a - shell * (1 - c)) / c, 0, 255)
+        weak = ((cover < 0.35) & (cover > 0)).astype(np.uint8)
+        tone = cv2.inpaint(tone.astype(np.uint8), weak, 2, cv2.INPAINT_TELEA).astype(np.float32)
+        tone = np.where((cover <= 0)[..., None], 128, tone)
+        return bend(name, sheet, tone, cover, hull, (x0, y0, x1, y1))
     solid = cover > 0.95
     # Polotóny malby: temná kontura (2 %) na 40, střední modrá na 128, bílá na 244
     low, mid = np.percentile(lum[solid], 3), np.percentile(lum[solid], 46)
@@ -280,6 +293,12 @@ def pattern_layer(name, place):
     fill = cv2.inpaint(grey.clip(0, 255).astype(np.uint8), ((cover > 0.02) & (cover < 0.8)).astype(np.uint8), 2, cv2.INPAINT_TELEA) if name not in RAW else grey
     grey = np.where(cover < 0.8, fill, grey)
     grey = np.where(cover <= 0.02, 122, grey)
+    return bend(name, sheet, np.dstack([grey] * 3), cover, hull, (x0, y0, x1, y1))
+
+
+def bend(name, sheet, tone, cover, hull, egg):
+    """Obtočí plochou malbu kolem oblého vejce a uloží vrstvu vzoru."""
+    x0, y0, x1, y1 = egg
     # Obtočení: bod cíle v podílu cesty ke kraji (0 střed, 1 kraj) → bod malby
     sx, sy = (x1 - x0) / (STD[2] - STD[0]), (y1 - y0) / (STD[3] - STD[1])
     Y, X = np.mgrid[0:1024, 0:1024].astype(np.float32)
@@ -294,9 +313,9 @@ def pattern_layer(name, place):
     k_ = np.where(rho > 1e-4, (rho * (1 - WRAP) + bent * WRAP) / np.maximum(rho, 1e-4), 1)
     k_ = np.minimum(k_, 0.985 / np.maximum(rho, 1e-4))
     grab = lambda m: cv2.remap(m.astype(np.float32), (cx + dx * k_).astype(np.float32), (cy + dy * k_).astype(np.float32), cv2.INTER_CUBIC)
-    im = np.dstack([grab(grey)] * 3 + [grab(cover) * 255]).round().clip(0, 255).astype(np.uint8)
+    im = np.dstack([grab(tone[..., i]) for i in range(3)] + [grab(cover) * 255]).round().clip(0, 255).astype(np.uint8)
     im = Image.fromarray(im, 'RGBA').resize((512, 512), Image.BOX)
-    im.save(art(f'nater-{name}'), 'WEBP', quality=62, alpha_quality=55, method=6)
+    im.save(art(f'nater-{name}'), 'WEBP', quality=74 if sheet >= COLORED else 62, alpha_quality=55, method=6)
     print(f'{name:14s} list {sheet}  {os.path.getsize(art(f"nater-{name}")) / 1024:.0f} kB')
 
 

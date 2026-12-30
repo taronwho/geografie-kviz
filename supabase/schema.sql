@@ -12625,6 +12625,14 @@ language sql immutable set search_path = public as $$
             "ovalne-krajkove": {"tier": "vzacne"}, "ovalne-vitrazove": {"tier": "vzacne"}, "kulate-hvezdne": {"tier": "vzacne"},
             "ovalne-pavi": {"tier": "vzacne"}, "velke-mandalove": {"tier": "vzacne"}, "ovalne-girlandove": {"tier": "vzacne"},
             "ovalne-vejirove": {"tier": "vzacne"}, "protahle-plamenove": {"tier": "vzacne"}, "kulate-mesicni": {"tier": "vzacne"},
+            "ovalne-motyli": {"tier": "vzacne"}, "ovalne-kolibrici": {"tier": "vzacne"}, "ovalne-zilkovane": {"tier": "vzacne"}, "ovalne-emailove": {"tier": "vzacne"},
+            "ovalne-koralove": {"tier": "vzacne"}, "ovalne-perske": {"tier": "vzacne"}, "ovalne-artdeco": {"tier": "vzacne"}, "ovalne-alebrije": {"tier": "vzacne"},
+            "ovalne-polarni": {"tier": "vzacne"}, "ovalne-fenixove": {"tier": "vzacne"}, "ovalne-draci": {"tier": "vzacne"}, "ovalne-cisarske": {"tier": "vzacne"},
+            "ovalne-mapove": {"tier": "vzacne"}, "ovalne-vavrinove": {"tier": "vzacne"}, "ovalne-sovi": {"tier": "vzacne"}, "ovalne-hudebni": {"tier": "vzacne"},
+            "ovalne-vesmirne": {"tier": "vzacne"}, "ovalne-supinove": {"tier": "vzacne"}, "ovalne-soukolove": {"tier": "vzacne"}, "ovalne-goticke": {"tier": "vzacne"},
+            "ovalne-chemicke": {"tier": "vzacne"}, "ovalne-filmove": {"tier": "vzacne"}, "ovalne-hodovni": {"tier": "vzacne"}, "ovalne-mineralove": {"tier": "vzacne"},
+            "ovalne-sportovni": {"tier": "vzacne"}, "ovalne-malirske": {"tier": "vzacne"}, "ovalne-praporkove": {"tier": "vzacne"}, "ovalne-knizni": {"tier": "vzacne"},
+            "ovalne-ctyrlistkove": {"tier": "vzacne"}, "ovalne-pirkove": {"tier": "vzacne"}, "ovalne-lisci": {"tier": "vzacne"}, "ovalne-ohnostrojove": {"tier": "vzacne"},
             "supinate": {"tier": "super", "sp": "dracek", "legend": true}, "ohnive": {"tier": "super", "sp": "fenix", "legend": true}, "vodni": {"tier": "super", "sp": "axolotl"},
             "ledove": {"tier": "super", "sp": "tucnak"}, "kovove": {"tier": "super", "sp": "robot"}, "otisky": {"tier": "super", "sp": "raptor"},
             "zkamenele": {"tier": "super", "sp": "pterodaktyl"}, "nebeske": {"tier": "super", "sp": "albatros"}, "zlate": {"tier": "super", "sp": "slepice"},
@@ -15016,7 +15024,7 @@ begin
     q := coalesce(p_find -> 'q' = 'true'::jsonb, false);
     bs := coalesce(p_find -> 'bs' = 'true'::jsonb, false);
     sp := public.nest_market_ids(p_find -> 'sp', 300);
-    eg := public.nest_market_ids(p_find -> 'eg', 400);
+    eg := public.nest_market_ids(p_find -> 'eg', 700);
     it := public.nest_market_ids(p_find -> 'i', 300);
     kd := public.nest_market_ids(p_find -> 'k', 6);
     pt := public.nest_market_ids(p_find -> 'pt', 12);

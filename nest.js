@@ -93,6 +93,7 @@
     const Zrani = typeof module === 'object' && module.exports ? require('./nest-zrani.js') : root.MudrlantNestZrani;
     // Božská vejce za pevné cíle: hvězdy za správné odpovědi místo zahřívání (nest-bozske.js, docs/sovicka/180-bozska-vejce.md)
     const Bozske = typeof module === 'object' && module.exports ? require('./nest-bozske.js') : root.MudrlantNestBozske;
+    const Vzory = typeof module === 'object' && module.exports ? require('./nest-vzory.js') : root.MudrlantNestVzory;
     // Péče a nemoci podle skupiny tvora: s peřím, bez peří a pod vodou (nest-skupiny.js, oddíl 150)
     const Skupiny = typeof module === 'object' && module.exports ? require('./nest-skupiny.js') : root.MudrlantNestSkupiny;
     // Realistická vejce: skutečné vejce druhu, nátěr při převzetí, přemalování, kukaččí vejce a atlas vajec (nest-realvejce.js, oddíl 82)
@@ -567,7 +568,9 @@
         'ovalne-krystalove': { tier: 'vzacne' }, 'ovalne-mrazive': { tier: 'vzacne' }, 'ovalne-perlove': { tier: 'vzacne' },
         'ovalne-krajkove': { tier: 'vzacne' }, 'ovalne-vitrazove': { tier: 'vzacne' }, 'kulate-hvezdne': { tier: 'vzacne' },
         'ovalne-pavi': { tier: 'vzacne' }, 'velke-mandalove': { tier: 'vzacne' }, 'ovalne-girlandove': { tier: 'vzacne' },
-        'ovalne-vejirove': { tier: 'vzacne' }, 'protahle-plamenove': { tier: 'vzacne' }, 'kulate-mesicni': { tier: 'vzacne' }
+        'ovalne-vejirove': { tier: 'vzacne' }, 'protahle-plamenove': { tier: 'vzacne' }, 'kulate-mesicni': { tier: 'vzacne' },
+        // Vzory v plných barvách ze sbírky vzorů (oddíl 195, nest-vzory.js; vzor: true = v losech vajec nejsou)
+        ...Vzory.SHAPES
     };
     // Super vzácná vejce: každé má vlastní obrázek (bez přebarvení) a vždy se z něj vylíhne jeho tvor (sp, hráč ho do vylíhnutí nezná). Sváteční
     // vejce (season) jsou jen v daném období. fx = barva úlomků při líhnutí; hint = popis vejce
@@ -1771,7 +1774,7 @@
 
     // --- Vejce ---
     const eggSpec = (seed, key, tier) => {
-        const shapes = Object.keys(EGG_SHAPES).filter(id => EGG_SHAPES[id].tier === tier);
+        const shapes = Object.keys(EGG_SHAPES).filter(id => EGG_SHAPES[id].tier === tier && !EGG_SHAPES[id].vzor);
         const colors = Object.keys(EGG_COLORS);
         return { s: shapes[Math.floor(rand(seed, `${key}|tvar`) * shapes.length)], c: colors[Math.floor(rand(seed, `${key}|barva`) * colors.length)] };
     };
@@ -1823,12 +1826,14 @@
         const list = pool.length ? pool : READY_IDS;
         return list[hash(`${seed}|${id}|druh`) % list.length];
     };
+    // Sbírka vzorů na vejce (oddíl 195)
+    const { ownsPattern, ownedPatterns, buyPattern, topicPatterns, chestPattern, givePattern, settlePatterns } = Vzory.create({ balance, clone, fail: (...args) => fail(...args), grant, has, isSuperEgg, patternOf: Nater.patternOf, rand, spend });
     // Realistická vejce (docs/sovicka/82-realisticka-vejce.md; nest-realvejce.js): vznik re, nátěr, přemalování, kukaččí vejce, atlas
     const {
-        REAL_FROM, REAL_EGGS, REAL_IDS, REAL_GROUPS, REAL_SIZE, REAL_TEXTS, REPAINT_PRICE, PATTERN_PRICE, EGG_PULL_LATE,
+        REAL_FROM, REAL_EGGS, REAL_IDS, REAL_GROUPS, REAL_SIZE, REAL_TEXTS, REPAINT_PRICE, EGG_PULL_LATE,
         realOk, realBase, realAttach, cleanReal, mergeReal, isNatural, eggLook, realSize, realFact, realOffers, realFree, realPending, realSeen, realPick, repaintPrice,
-        repaintShapes, realRepaint, realHatch, realLean, realIn, realAtlas, eggAtlas, realName
-    } = RealVejce.create({ balance, clone, EGG_COLORS, EGG_SHAPES, EGG_TIERS, ensureSeed, fail: (...args) => fail(...args), has, hash, isObject, isCream: Nater.isCream, isSuperEgg, offTree: Domovy.offTree, crownSp: (sp) => DomovStavba.homesFor(sp).includes(DomovStavba.CROWN), patternOf: Nater.patternOf, rand, READY_IDS, SPECIES, speciesFor, spend, tierFits, wasSuper });
+        repaintShapes, patternFree, realRepaint, realHatch, realLean, realIn, realAtlas, eggAtlas, realName
+    } = RealVejce.create({ balance, clone, EGG_COLORS, EGG_SHAPES, EGG_TIERS, ensureSeed, fail: (...args) => fail(...args), has, hash, isObject, isCream: Nater.isCream, isSuperEgg, offTree: Domovy.offTree, crownSp: (sp) => DomovStavba.homesFor(sp).includes(DomovStavba.CROWN), ownsPattern, patternIds: Vzory.PATTERN_IDS, patternOf: Nater.patternOf, rand, READY_IDS, SPECIES, speciesFor, spend, tierFits, wasSuper });
     // Druh při líhnutí: vlastní druh vejce (pár, balíček, super vejce), u realistického vejce druh podle vzhledu nebo kukaččí vejce, jinak los
     const hatchSpecies = (state, id, c) => {
         // Vejce věků: podle toho, jestli dozrálo (nest-zrani.js). Druh v c.sp do vylíhnutí nerozhoduje
@@ -2299,6 +2304,8 @@
         keepRaised(state);
         // Oddíl 180: božské vejce za splněný cíl
         settleDivine(state, today);
+        // Oddíl 195: vzory z vajec, která hráč měl před sbírkou vzorů
+        settlePatterns(state, today);
         settleSkills(state, today, events, migrate);
         // Oddíl 37: páry v lese, vejce od páru a adopce (po schopnostech: pohlaví bere sériové číslo, Pouto jiskry)
         settlePairs(state, today, events);
@@ -2943,6 +2950,13 @@
         const state = clone(input);
         const seed = ctx.seed || ensureSeed(state);
         if (rand(seed, `${key}|vejce`) >= CHEST_EGG[kind]) {
+            // Bez vejce: tu a tam vzor na vejce, který hráč ještě nemá (oddíl 195)
+            const pattern = chestPattern(state, seed, key, kind);
+            if (pattern) {
+                const got = grant(state, key, today, {});
+                if (got) givePattern(state, pattern, today);
+                return got ? { state, grant: { key, ...got, pattern } } : { state: input, grant: null };
+            }
             // Bez vejce: tu a tam ozdoba do hnízda, kterou hráč ještě nemá (i mimo sezónu)
             const have = balance(state).items;
             const missing = DECO_IDS.filter(id => !(have[id] > 0) && !ITEMS[id].bound);
@@ -4929,7 +4943,7 @@
         kropenate: 'kropenaté', pruhovane: 'pruhované', mramorovane: 'mramorované', hladke: 'hladké', vlnkovane: 'vlnkované', puntikate: 'puntíkaté', klikate: 'klikaté',
         hvezdickove: 'hvězdičkové', kvetinove: 'květinové', listkove: 'lístkové', kosoctverne: 'kosočtverečné', spiralove: 'spirálové', srdickove: 'srdíčkové',
         krystalove: 'krystalové', mrazive: 'mrazivé', perlove: 'perlové', krajkove: 'krajkové', vitrazove: 'vitrážové', hvezdne: 'hvězdné', pavi: 'pávové',
-        mandalove: 'mandalové', girlandove: 'girlandové', vejirove: 'vějířové', plamenove: 'plamenové', mesicni: 'měsíční'
+        mandalove: 'mandalové', girlandove: 'girlandové', vejirove: 'vějířové', plamenove: 'plamenové', mesicni: 'měsíční', ...Vzory.NAMES
     };
     // Karta vejce (oddíl 30): stejná data jako karta tvora (ať ji umí nakreslit každý styl), jen o vejci. Druh se neprozradí, dokud se
     // nevylíhne; pak karta zůstane jako památka a řekne, kdo se z vejce vylíhl.
@@ -5150,7 +5164,9 @@
     const shellArt = (eg, part) => (realOf(eg) ? `${ART}/skorapka-prirodni-${realOf(eg)}-${part}.webp` : isSuperEgg(eg) ? `${ART}/skorapka-${artEgg(eg.s)}-${part}.webp` : `${ART}/skorapka-${part}.webp`);
     const eggArt = (shape) => `${ART}/vejce-${artEgg(shape)}.webp`;
     // Obrázek vejce podle vzhledu (Nest.eggLook): realistické vejce podle druhu (i nabarvené), jinak podle tvaru
-    const lookArt = (eg) => (realOf(eg) ? `${ART}/vejce-prirodni-${realOf(eg)}.webp` : eg.n ? `${ART}/${Nater.OVAL_EGG}.webp` : eggArt(eg.s));
+    // Na obecném oválném vejci se kreslí nabídka (n) a vzory v plných barvách, které vlastní obrázek vejce nemají
+    const onOval = (eg) => Boolean(eg.n || (has(EGG_SHAPES, eg.s) && EGG_SHAPES[eg.s].vzor));
+    const lookArt = (eg) => (realOf(eg) ? `${ART}/vejce-prirodni-${realOf(eg)}.webp` : onOval(eg) ? `${ART}/${Nater.OVAL_EGG}.webp` : eggArt(eg.s));
     // Nabídka v Tržnici: všechna vejce na stejném oválném vejci, liší se jen vzorem a barvou (n = 1). Tvar po koupi určí druh vejce,
     // takže by kulatá nebo protáhlá nabídka slibovala něco, co neplatí.
     const offerLook = (eg) => (isSuperEgg(eg) ? eg : { s: eg.s, c: eg.c, n: 1 });
@@ -5160,7 +5176,7 @@
         if (!eg || eg.r || isSuperEgg(eg)) return [];
         const colors = EGG_TINTS[eg.c] || EGG_TINTS.kremova;
         if (eg.o) return Nater.layersOf(ART, eg.o, eg.s, colors);
-        if (eg.n) return Nater.ovalOf(ART, eg.s, colors);
+        if (onOval(eg)) return Nater.ovalOf(ART, eg.s, colors);
         const base = `${ART}/vejce-${artEgg(eg.s)}`;
         return [{ mask: `${base}-skorapka.webp`, color: colors[0] }, ...(EGG_SHAPES[eg.s] && EGG_SHAPES[eg.s].tier === 'vzacne' ? [{ mask: `${base}-vzor.webp`, color: colors[1] }] : [])];
     };
@@ -5286,8 +5302,8 @@
         // Oddíl 77: Čistý den (peříčka za čistý den)
         CLEAN_F, CLEAN_ITEMS, CLEAN_MAT_F, CLEAN_DECO_F, cleanItems, cleanKey, reconcileCleanDays,
         // Oddíl 82: realistická vejce (nest-realvejce.js)
-        REAL_FROM, REAL_EGGS, REAL_IDS, REAL_GROUPS, REAL_SIZE, REAL_TEXTS, REPAINT_PRICE, PATTERN_PRICE, EGG_PULL_LATE,
-        realBase, isNatural, eggLook, realSize, realFact, realOffers, realFree, realPending, realSeen, realPick, repaintPrice, repaintShapes, realRepaint, eggLookName, eggPatternName, Nater,
+        REAL_FROM, REAL_EGGS, REAL_IDS, REAL_GROUPS, REAL_SIZE, REAL_TEXTS, REPAINT_PRICE, EGG_PULL_LATE,
+        realBase, isNatural, eggLook, realSize, realFact, realOffers, realFree, realPending, realSeen, realPick, repaintPrice, repaintShapes, patternFree, realRepaint, Vzory, ownsPattern, ownedPatterns, buyPattern, topicPatterns, eggLookName, eggPatternName, Nater,
         realAtlas: (state) => realAtlas(albumKeys(state)), eggAtlas: (state) => eggAtlas(state, albumKeys(state)), realAttach, raised, eggTier, hatchSpecies
     };
 });

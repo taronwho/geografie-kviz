@@ -16,7 +16,7 @@
     else root.MudrlantNestRealVejce = { create };
 })(typeof self !== 'undefined' ? self : this, (ctx) => {
     'use strict';
-    const { balance, clone, EGG_COLORS, EGG_SHAPES, EGG_TIERS, ensureSeed, fail, has, hash, isCream, isObject, isSuperEgg, patternOf, rand, offTree, crownSp, READY_IDS, SPECIES, speciesFor, spend, tierFits, wasSuper } = ctx;
+    const { balance, clone, EGG_COLORS, EGG_SHAPES, EGG_TIERS, ensureSeed, fail, has, hash, isCream, isObject, isSuperEgg, ownsPattern, patternIds, patternOf, rand, offTree, crownSp, READY_IDS, SPECIES, speciesFor, spend, tierFits, wasSuper } = ctx;
 
     // Den zapojení: vejce vzniklá dřív re nemají a chovají se jako dřív
     const REAL_FROM = '2026-12-22';
@@ -130,10 +130,9 @@
     // Měřítko vejce ve scéně podle skutečné velikosti (obrázky mají vejce vždy stejně velké): XS do 1 cm, S do 2,5 cm, M do 4 cm, L do 6 cm,
     // XL víc
     const REAL_SIZE = { XS: 0.8, S: 0.88, M: 0.94, L: 1, XL: 1.1 };
-    // Přemalování: barva nátěru 20 peříček u běžného a 40 u vzácného vejce, jiný vzor navíc polovinu (vzor je jen ozdoba, barvu tvora
-    // neovlivní). Umytí zpět na přírodní je zdarma. Pozdější nátěr táhne barvu tvora polovinou síly (EGG_PULL_LATE místo EGG_PULL).
+    // Přemalování: barva nátěru 20 peříček u běžného a 40 u vzácného vejce. Vzor je zdarma, ale jen ze sbírky vzorů hráče (oddíl 195;
+    // vzor je jen ozdoba, barvu tvora neovlivní). Umytí zpět na přírodní je zdarma. Pozdější nátěr táhne barvu tvora polovinou síly (EGG_PULL_LATE místo EGG_PULL).
     const REPAINT_PRICE = { bezne: 20, vzacne: 40 };
-    const PATTERN_PRICE = { bezne: 10, vzacne: 20 };
     const EGG_PULL_LATE = 2;
     // Šance, že kolo návrhů má jeden vzácnější nátěr (běžné vejce vzor ze vzácných, vzácné jedno z ozdobných vajec oddílu 63)
     const RARER_CHANCE = 0.2;
@@ -148,16 +147,18 @@
     // Tvary nátěrů: běžné hladké, vzácné vzory a 12 ozdobných vajec (oddíl 63)
     const ORNATE = ['ovalne-krystalove', 'ovalne-mrazive', 'ovalne-perlove', 'ovalne-krajkove', 'ovalne-vitrazove', 'kulate-hvezdne', 'ovalne-pavi', 'velke-mandalove', 'ovalne-girlandove', 'ovalne-vejirove', 'protahle-plamenove', 'kulate-mesicni'];
     const PLAIN = Object.keys(EGG_SHAPES).filter(id => EGG_SHAPES[id].tier === 'bezne' && !EGG_SHAPES[id].sp);
-    const PATTERNS = Object.keys(EGG_SHAPES).filter(id => EGG_SHAPES[id].tier === 'vzacne' && !EGG_SHAPES[id].sp && !ORNATE.includes(id));
+    const PATTERNS = Object.keys(EGG_SHAPES).filter(id => EGG_SHAPES[id].tier === 'vzacne' && !EGG_SHAPES[id].sp && !EGG_SHAPES[id].vzor && !ORNATE.includes(id));
     const ORNATE_IDS = ORNATE.filter(id => has(EGG_SHAPES, id) && EGG_SHAPES[id].tier === 'vzacne');
     const COLOR_IDS = Object.keys(EGG_COLORS);
     // Běžné návrhy a vzácnější překvapení podle vzácnosti vejce
     const offerPool = (t, rarer) => (t === 'bezne' ? (rarer ? PATTERNS : PLAIN) : rarer ? ORNATE_IDS : PATTERNS);
     const isRarer = (t, s) => (t === 'bezne' ? !PLAIN.includes(s) : ORNATE_IDS.includes(s));
-    // Vzory pro přemalování: běžné vejce hladké a vzácné vzory, vzácné navíc ozdobná vejce. Nabarvené vejce má dál obrys svého druhu
-    // (nest-nater.js), takže rozhoduje jen vzor: z tvarů se stejným vzorem je v nabídce jeden (uloží se platné ID z EGG_SHAPES).
-    const repaintShapes = (t) => (t === 'vzacne' ? [...PLAIN, ...PATTERNS, ...ORNATE_IDS] : [...PLAIN, ...PATTERNS])
-        .filter((s, i, list) => list.findIndex(x => patternOf(x) === patternOf(s)) === i);
+    // Vzory pro přemalování v pořadí sbírky vzorů, stejné pro všechna vejce. Nabarvené vejce má dál obrys svého druhu (nest-nater.js), takže
+    // rozhoduje jen vzor: z tvarů se stejným vzorem je v nabídce jeden (uloží se platné ID z EGG_SHAPES).
+    const SHAPE_OF = Object.fromEntries(patternIds.map(id => [id, [...PLAIN, ...PATTERNS, ...ORNATE_IDS, ...Object.keys(EGG_SHAPES)].find(s => patternOf(s) === id)]));
+    const repaintShapes = () => patternIds.map(id => SHAPE_OF[id]);
+    // Vzor na tomhle vejci použít jde: hráč ho má, nebo je na vejci už teď
+    const patternFree = (state, c, s) => ownsPattern(state, patternOf(s)) || Boolean(c.re && c.re.n && patternOf(s) === patternOf(c.eg.s));
 
     const TIERS = ['bezne', 'vzacne'];
     const realOk = (sp) => has(REAL_EGGS, sp) && has(SPECIES, sp) && TIERS.includes(SPECIES[sp].tier);
@@ -271,22 +272,22 @@
         else { c.eg = { s: offers[pick].s, c: offers[pick].c }; c.re = { ...c.re, n: 1, v: 1 }; }
         return { state, ok: true };
     };
-    // Cena přemalování na look = { s, c } (nebo { n: 0 } = umýt): barva nátěru, když je vejce přírodní nebo se mění barva, a vzor navíc,
-    // když se mění (jiný tvar se stejným vzorem není změna). Umytí zdarma. Vrací { price, color, pattern, wash, same }.
+    // Cena přemalování na look = { s, c } (nebo { n: 0 } = umýt): barva nátěru, když je vejce přírodní nebo se mění barva. Vzor a umytí
+    // zdarma. Vrací { price, color, pattern, wash, same }.
     const repaintPrice = (c, look) => {
         if (!c || !c.re) return { price: 0, same: true };
-        const t = c.re.t;
         if (!look || look.n === 0) return { price: 0, wash: true, same: !c.re.n };
         const color = !c.re.n || look.c !== c.eg.c;
         const pattern = patternOf(look.s) !== patternOf(c.eg.s);
-        return { price: (color ? REPAINT_PRICE[t] : 0) + (pattern ? PATTERN_PRICE[t] : 0), color, pattern, wash: false, same: Boolean(c.re.n) && !color && !pattern };
+        return { price: color ? REPAINT_PRICE[c.re.t] : 0, color, pattern, wash: false, same: Boolean(c.re.n) && !color && !pattern };
     };
     // Přemalování ve skladu nebo v hnízdě (do vylíhnutí, po převzetí): look = { s, c } nebo { n: 0 }
     const realRepaint = (input, id, look) => {
         const c0 = input.c[id];
         if (!c0 || !c0.re || c0.hatched || c0.w === 'memory' || c0.end) return fail(input, 'Tohle vejce už nejde přemalovat.');
         const wash = !look || look.n === 0;
-        if (!wash && (!isObject(look) || !has(EGG_SHAPES, look.s) || !repaintShapes(c0.re.t).some(s => patternOf(s) === patternOf(look.s)) || !has(EGG_COLORS, look.c))) return fail(input, 'Vyber barvu a vzor.');
+        if (!wash && (!isObject(look) || !has(EGG_SHAPES, look.s) || !repaintShapes().some(s => patternOf(s) === patternOf(look.s)) || !has(EGG_COLORS, look.c))) return fail(input, 'Vyber barvu a vzor.');
+        if (!wash && !patternFree(input, c0, look.s)) return fail(input, 'Tenhle vzor ještě nemáš.');
         const cost = repaintPrice(c0, wash ? { n: 0 } : look);
         if (cost.same) return fail(input, 'Vejce už tak vypadá.');
         if (balance(input).feathers < cost.price) return fail(input, 'Nemáš dost peříček.');
@@ -364,8 +365,8 @@
     const realName = (c) => `${isNatural(c) ? 'Přírodní' : EGG_COLORS[c.eg.c] || EGG_COLORS.kremova} ${EGG_TIERS[c.re.t].toLowerCase()}`;
 
     return {
-        REAL_FROM, REAL_EGGS, REAL_IDS, REAL_GROUPS, REAL_SIZE, REAL_TEXTS, REPAINT_PRICE, PATTERN_PRICE, EGG_PULL_LATE, RARER_CHANCE, ORNATE: ORNATE_IDS,
+        REAL_FROM, REAL_EGGS, REAL_IDS, REAL_GROUPS, REAL_SIZE, REAL_TEXTS, REPAINT_PRICE,  EGG_PULL_LATE, RARER_CHANCE, ORNATE: ORNATE_IDS,
         realOk, realBase, realAttach, cleanReal, mergeReal, isNatural, eggLook, realSize, realFact, realOffers, realFree, realPending, realSeen, realPick, repaintPrice,
-        repaintShapes, realRepaint, realHatch, realLean, realIn, realAtlas, eggAtlas, realName, isRarer
+        repaintShapes, patternFree, realRepaint, realHatch, realLean, realIn, realAtlas, eggAtlas, realName, isRarer
     };
 });

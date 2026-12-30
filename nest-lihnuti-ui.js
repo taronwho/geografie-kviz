@@ -215,12 +215,15 @@
         return Math.min(1.45, Math.max(0.8, k));
     };
     // Natažení z oválného vejce na obrys vejce: x, y posun (podíl rámu), sx, sy měřítko (počátek v levém horním rohu)
+    const SPICATA = { 'prirodni-alkoun': 0.94, 'prirodni-konik': 0.97, 'prirodni-kulik': 0.97 };
     const fitOf = (src) => {
         const r = OBRYS[BASE];
         const t = boxOf(src);
-        const sx = (t[2] - t[0]) / (r[2] - r[0]);
-        const sy = (t[3] - t[1]) / (r[3] - r[1]);
-        return { x: (t[0] - r[0] * sx) / SIZE, y: (t[1] - r[1] * sy) / SIZE, sx, sy };
+        // Špičatá vejce: praskliny o kousek menší, ať je nahoře neusekne obrys (zmenšené ke středu spodku vejce)
+        const q = SPICATA[keyOf(src)] || 1;
+        const sx = (t[2] - t[0]) / (r[2] - r[0]) * q;
+        const sy = (t[3] - t[1]) / (r[3] - r[1]) * q;
+        return { x: ((t[0] + t[2]) / 2 - (r[0] + r[2]) / 2 * sx) / SIZE, y: (t[3] - r[3] * sy) / SIZE, sx, sy };
     };
     const num = (value) => String(Math.round(value * 10000) / 10000);
     const fitAttr = (fit) => [fit.x * 100, fit.y * 100, fit.sx, fit.sy].map(num).join(',');
@@ -260,7 +263,7 @@
         // Spodní skořápka a vršek po líhnutí: vlastní (super vzácné a realistické vejce), nebo obecné natažené na obrys vejce
         const shellHtml = (part, eg, cls) => {
             if (ownShell(eg)) return cut(sceneMask(Nest.shellArt(eg, part)), img(Nest.shellArt(eg, part), 'absolute inset-0 h-full w-full object-contain') + coatHtml(part, eg), true, cls);
-            return `<span class="${cls} absolute inset-0 block">${fitWrap(Nest.eggArt(eg.s), cut(`${ART}/skorapka-${part}-scena.webp`, tinted(`${ART}/skorapka-${part}`, eg, 'absolute inset-0 h-full w-full'), true))}</span>`;
+            return `<span class="${cls} absolute inset-0 block">${fitWrap(Nest.lookArt(eg), cut(`${ART}/skorapka-${part}-scena.webp`, tinted(`${ART}/skorapka-${part}`, eg, 'absolute inset-0 h-full w-full'), true))}</span>`;
         };
         // Obrázky, které se ukážou při výměně vejce za holátko (načtou se při klepnutí)
         const artOf = (c, look) => {
