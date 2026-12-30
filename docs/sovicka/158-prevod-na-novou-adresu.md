@@ -106,3 +106,6 @@ Omezení podle IP adresy schválně není, je to osobní údaj a stropy databáz
 vypršení, opakované vyzvednutí), `tests/e2e-prenos.test.js` (dvě skutečně různé adresy v jednom prohlížeči, všechny obrazovky).
 
 Vývojářský režim se nepřevádí. Na nové adrese se zapne jednou otevřením `https://mudrlant.eu/app/?vyvojar`, vypne `?vyvojar=0`.
+Na ostrých adresách se od 30. 12. 2026 zapne jen po přihlášení účtem správce (`dev_admins`, `devClaim` v app.js), jinému účtu se vypne.
+
+Karta na Dnes je na staré adrese velká a zlatá s pulzujícím tlačítkem Převést hru přes celou šířku (`bigCard`, `.prenos-velka`, přání uživatele 30. 12. 2026). Na nové adrese zůstává obyčejný řádek Přihlas se.
