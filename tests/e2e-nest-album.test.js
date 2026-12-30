@@ -393,7 +393,7 @@ test('Sběratelské album a odhalení karty v prohlížeči', { skip: !chromium 
             await before.tab.click('#dialog-overlay [data-card-album-open]');
             await before.tab.waitForSelector('#dialog-overlay [data-binder="styly"] [data-binder-page]');
             assert.equal(await before.tab.$eval('#dialog-overlay [data-card-album-lux]', el => el.dataset.cardAlbumLux), '30');
-            assert.equal((await before.tab.textContent('#dialog-overlay [data-card-album-lux]')).trim(), 'Objeveno 30 z 50: pak luxusní karta');
+            assert.equal((await before.tab.textContent('#dialog-overlay [data-card-album-lux]')).trim(), 'Objeveno 30 z 50, pak dostaneš luxusní kartu');
             assert.ok(await before.tab.$eval('#dialog-overlay [data-card-album-lux] [data-progress]', el => el.style.width === '60%'));
             await assertFits(before.tab, `${label}: album stylů s postupem`);
             await shot(before.tab, `album-luxus-postup-${viewport.width}-${colorScheme}`);

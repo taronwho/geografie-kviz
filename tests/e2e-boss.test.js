@@ -472,7 +472,7 @@ test('Boss týdne v prohlížeči', { skip: !chromium && 'Playwright není nains
         const lostCard = await sharedCard(tab, 'prohra');
         assert.deepEqual([lostCard.name, lostCard.type, lostCard.width, lostCard.height], [`mudrlant-boss-kapitan-${WEEK}.png`, 'image/png', 1080, 1350]);
         assert.ok(lostCard.size > 100000, `obrázek není prázdný (${lostCard.size})`);
-        assert.equal(lostCard.text, `Boss týdne v Mudrlantu: Kapitán Mudrlant vydržel s ${status.percent} % životů, ${status.correct} z ${status.answered} správně, ${status.damage} poškození. Zvládneš víc?\n${ORIGIN}/`);
+        assert.equal(lostCard.text, `Boss týdne v Mudrlantovi: Kapitán Mudrlant vydržel s ${status.percent} % životů, ${status.correct} z ${status.answered} správně, ${status.damage} poškození. Zvládneš víc?\n${ORIGIN}/`);
         assert.equal((await progress(tab)).counters.sharedImages, 1, 'sdílení se počítá do sdílených obrázků');
         await tab.evaluate(() => { navigator.canShare = () => false; });
         const [download] = await Promise.all([tab.waitForEvent('download'), tab.click('#boss-result [data-action="boss-share"]')]);
@@ -571,7 +571,7 @@ test('Boss týdne v prohlížeči', { skip: !chromium && 'Playwright není nains
         await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
         const wonCard = await sharedCard(tab, 'vyhra');
         assert.deepEqual([wonCard.name, wonCard.width, wonCard.height], [`mudrlant-boss-kapitan-${WEEK}.png`, 1080, 1350]);
-        assert.match(wonCard.text, new RegExp(`^Boss týdne v Mudrlantu: Kapitán Mudrlant poražen, \\d+ z \\d+ správně, \\d+ poškození\\. Zvládneš to taky\\?\\n${ORIGIN.replace(/\./g, '\\.')}/$`));
+        assert.match(wonCard.text, new RegExp(`^Boss týdne v Mudrlantovi: Kapitán Mudrlant poražen, \\d+ z \\d+ správně, \\d+ poškození\\. Zvládneš to taky\\?\\n${ORIGIN.replace(/\./g, '\\.')}/$`));
         const won = await progress(tab);
         assert.ok(won.badges['boss-kapitan'], 'emblém boss-kapitan mezi odznaky');
         assert.equal(won.counters.bossWins, 1);

@@ -88,7 +88,7 @@ test('stav karty: běžící turnaj a moje kolo', () => {
     card = state([match({ results: [{ user_id: ME, started_at: 'x', finished_at: null }] })], '2026-11-09');
     assert.equal(card.step, 'unfinished');
     assert.equal(card.canPlay, undefined);
-    assert.match(T.statusText(card, {}, '2026-11-09'), /začal a nedokončil, počítá se jako neodehrané/);
+    assert.match(T.statusText(card, {}, '2026-11-09'), /zůstalo nedokončené, počítá se jako neodehrané/);
     // odehrál, čeká na soupeře
     card = state([match({ results: [{ user_id: ME, started_at: 'x', finished_at: 'y', correct: 7, points: 20 }] })], '2026-11-09');
     assert.equal(card.step, 'waiting');
@@ -496,11 +496,11 @@ test('vstup obrázku umístění: skončený turnaj, místo z databáze, výhry,
 
 test('text ke sdílenému obrázku umístění: bez rodu, s počtem hráčů a vyhraných zápasů', () => {
     assert.equal(T.shareText({ kicker: 'Týdenní turnaj', subtitle: '9.–15. 11. 2026', headline: '3. místo', players: 32, wins: 4 }, 'https://x.test/'),
-        'Týdenní turnaj v Mudrlantu: 3. místo, 4 vyhrané zápasy. Hrálo 32 hráčů. Přidáš se příště?\nhttps://x.test/');
+        'Týdenní turnaj v Mudrlantovi: 3. místo, 4 vyhrané zápasy. Hrálo 32 hráčů. Přidáš se příště?\nhttps://x.test/');
     assert.equal(T.shareText({ kicker: 'Speciální turnaj', subtitle: 'Hrady a zámky', headline: '1. místo', players: 8, wins: 3 }),
-        'Speciální turnaj Hrady a zámky v Mudrlantu: 1. místo, 3 vyhrané zápasy. Hrálo 8 hráčů. Přidáš se příště?');
-    assert.equal(T.shareText({ kicker: 'Týdenní turnaj', headline: '65. místo', players: 128, wins: 0 }), 'Týdenní turnaj v Mudrlantu: 65. místo, 0 vyhraných zápasů. Hrálo 128 hráčů. Přidáš se příště?');
-    assert.equal(T.shareText({ kicker: 'Týdenní turnaj', headline: '2. místo', players: 4, wins: 1 }), 'Týdenní turnaj v Mudrlantu: 2. místo, 1 vyhraný zápas. Hráli 4 hráči. Přidáš se příště?');
+        'Speciální turnaj Hrady a zámky v Mudrlantovi: 1. místo, 3 vyhrané zápasy. Hrálo 8 hráčů. Přidáš se příště?');
+    assert.equal(T.shareText({ kicker: 'Týdenní turnaj', headline: '65. místo', players: 128, wins: 0 }), 'Týdenní turnaj v Mudrlantovi: 65. místo, 0 vyhraných zápasů. Hrálo 128 hráčů. Přidáš se příště?');
+    assert.equal(T.shareText({ kicker: 'Týdenní turnaj', headline: '2. místo', players: 4, wins: 1 }), 'Týdenní turnaj v Mudrlantovi: 2. místo, 1 vyhraný zápas. Hráli 4 hráči. Přidáš se příště?');
     for (const place of [1, 2, 3, 4, 5, 9, 17]) {
         const info = T.placement(place, 32);
         assert.doesNotMatch(`${info.headline} ${info.stage}`, /(vyhrál|vyhrála|skončil|skončila|vypadl|vypadla)/i);

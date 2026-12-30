@@ -269,7 +269,7 @@ test('texty oken karty pro nováčka: Šance jen věta a tabulka, Vyleštit jedn
     const poor = { ...view, polish: { ...view.polish, short: 15 } };
     const polish = CardsUi.polishHtml(poor, Card.CARD_STYLES, 5, '', '');
     assert.match(polish, /Karta dostane vzácnější styl\. Vyber si jeden ze tří\./);
-    assert.match(polish, /Úkol: 3 různé dny správně odpověz v kvízu, zatímco je tvor v hnízdě nebo je tvůj parťák \(hotovo 0 z 3\)\./);
+    assert.match(polish, /Úkol: 3 různé dny odpověz správně v kvízu v době, kdy je tvor v hnízdě nebo je tvůj parťák \(hotovo 0 z 3\)\./);
     assert.equal((polish.match(/Úkol/g) || []).length, 1, 'úkol jen jednou');
     assert.match(polish, /Zatím nejde: úkol ještě není hotový a chybí 15 peříček\./);
     for (const text of [odds, polish, CardsUi.stylesHtml(view, Card.CARD_STYLES), CardsUi.albumHtml({}, Card.CARD_STYLES, () => '')]) {
@@ -855,7 +855,7 @@ test('leštění karty vejce: v hnízdě i po vylíhnutí, vaječné styly o stu
         const p = Nest.extraView(top, 'vz', 'e', DAY).polish;
         assert.equal(p.can, false, style);
         assert.equal(p.options.length, 0, style);
-        assert.equal(p.reason, t === 'legendarni' ? 'Legendární karta je nejvýš, kam jde vyleštit.' : 'Tahle karta je tak vzácná, že se už leštit nedá.');
+        assert.equal(p.reason, t === 'legendarni' ? 'Výš než na legendární už karta vyleštit nejde.' : 'Tahle karta je tak vzácná, že se už leštit nedá.');
     }
     // Bez peříček ne
     const poor = Nest.parse({ ...st, g: {} });
@@ -1056,7 +1056,7 @@ test('HTML luxusní karty za milník: postup v Albu stylů, tlačítko když če
     const album = { les: { day: DAY, id: 'kal', ck: '' } };
     const styles = { les: { name: 'Les' } };
     const pending = Ui.albumHtml(album, styles, { count: 37, need: 50, ready: false, used: false });
-    assert.match(pending, /Objeveno <b[^>]*>37<\/b> z 50: pak luxusní karta/);
+    assert.match(pending, /Objeveno <b[^>]*>37<\/b> z 50, pak dostaneš luxusní kartu/);
     assert.match(pending, /data-progress="74"/);
     assert.match(Ui.albumHtml(album, styles, { count: 50, need: 50, ready: true, used: false }), /data-card-album-lux="ready"[\s\S]*Luxusní karta čeká: vyber tvora/);
     assert.doesNotMatch(Ui.albumHtml(album, styles, { count: 60, need: 50, ready: false, used: true }), /data-card-album-lux/);

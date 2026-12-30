@@ -1,6 +1,6 @@
 // Dárek a nabídky od Mudrlanta v databázi (PostgreSQL 16, blok 60 v supabase/schema.sql, docs/sovicka/34b-mudrlant.md): katalog
 // odpovídá nest.js a nest-cards.js, jen dev_admins, přísná kontrola obsahu od správce, dárek sobě i jinému hráči (schránka, přijetí,
-// odmítnutí, stažení, limity, export), nabídky Mudrlanta na burze (seznam, koupě bez prodávajícího, dražba, vypršení, stažení,
+// odmítnutí, stažení, limity, export), nabídky Mudrlanta na Burze (seznam, koupě bez prodávajícího, dražba, vypršení, stažení,
 // hráč je stáhnout nemůže, limity, historie) a opakované spuštění schématu. Spouští se jen když je dostupný psql a server
 // (viz tests/sql-rating.test.js).
 const test = require('node:test');
@@ -111,9 +111,9 @@ test('SQL: dárek a nabídky od Mudrlanta (blok 60)', { skip: !available && 'Pos
             const adult = item('tvor', { v: 1, c: { eg: { s: 'ovalne-hladke' }, sp, col: Nest.colorsFor(sp).at(-1) } });
             assert.ok(!adult.error, `${sp}: ${adult.error}`);
             assert.equal((Nest.giftView(adult.payload) || {}).kind, 'tvor', `${sp}: dospělý jako dárek`);
-            assert.equal((Nest.marketView(adult.payload, 'tvor') || {}).kind, 'tvor', `${sp}: dospělý na burze`);
+            assert.equal((Nest.marketView(adult.payload, 'tvor') || {}).kind, 'tvor', `${sp}: dospělý na Burze`);
             const young = item('mlady', { v: 1, c: { eg: { s: 'ovalne-hladke' }, sp, gn: 5 } });
-            assert.equal((Nest.marketView(young.payload, 'mlady') || {}).kind, 'mlady', `${sp}: mladý na burze`);
+            assert.equal((Nest.marketView(young.payload, 'mlady') || {}).kind, 'mlady', `${sp}: mladý na Burze`);
             assert.ok(Nest.giftCreature(young.payload, true), `${sp}: mladý s young`);
             const card = item('karta', { v: 1, k: { sp, s: 'list', c: Nest.colorsFor(sp).at(-1) } });
             assert.deepEqual(Nest.cardFromPayload(card.payload), { sp, s: 'list', ...(Nest.colorsFor(sp).at(-1) !== 'puvodni' ? { c: Nest.colorsFor(sp).at(-1) } : {}) });

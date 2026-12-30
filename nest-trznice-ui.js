@@ -95,7 +95,7 @@
                     </div>`;
                 }).join('');
                 body = `<div class="flex min-h-0 flex-1 flex-col gap-1.5">${rows || '<p class="hn-ink-2 px-1 py-6 text-center text-[13px] font-semibold">Sklad je prázdný. Vejce koupíš na kartě Vejce.</p>'}</div>
-                <p class="${HINT}">Ve skladu vydrží ${Nest.STORE_MAX} vajec ${Nest.STORE_DAYS} dní, pak vychladnou a promění se v peříčka. Super vzácná vejce nevychladnou.</p>`;
+                <p class="${HINT}">Do skladu se vejde ${Nest.STORE_MAX} vajec. Vydrží v něm ${Nest.STORE_DAYS} dní, pak vychladnou a promění se v peříčka. Super vzácná vejce nevychladnou.</p>`;
             }
             return `
                 <div id="nest-market" data-nest-screen="market" data-market-tab="${ctx.marketTab}" class="fade-in ${ROOT}">
@@ -138,7 +138,7 @@
             const t = today();
             const info = Nest.sitInfo(state, t);
             const body = info.active ? `
-                <p class="text-[14px] font-semibold leading-snug text-slate-700 dark:text-slate-200">Babička sova hlídá do ${shortDate(info.active.to)}. Do té doby se nic nezhorší, jen se zastaví růst.${info.active.from === t ? ' Když hlídání ukončíš ještě dnes, nepočítá se a zapnout znovu ho jde zítra.' : ''}</p>
+                <p class="text-[14px] font-semibold leading-snug text-slate-700 dark:text-slate-200">Babička sova hlídá do ${shortDate(info.active.to)}. Do té doby se nic nezhorší, jen se zastaví růst.${info.active.from === t ? ' Když hlídání ukončíš ještě dnes, nezapočítá se. Znovu ho můžeš zapnout zítra.' : ''}</p>
                 <button type="button" data-sit="end" class="${BTN} w-full">Jsem zpět, ukončit hlídání</button>` : `
                 <div class="flex items-center gap-3">${img(`${ART}/pomocnik-babicka-sova.webp`, 'h-16 w-16 shrink-0 object-contain')}<p class="text-[13.5px] font-semibold leading-snug text-slate-700 dark:text-slate-200">Jedeš pryč? Babička sova pohlídá hnízdo až ${Nest.SIT_DAYS} dní. Nic se nezhorší, jen se mezitím zastaví růst. Kdykoli se můžeš vrátit dřív.</p></div>
                 <p class="text-[12px] font-bold text-slate-500 dark:text-slate-400">${info.tomorrow ? 'Dnes už hlídání skončilo, další jde zítra.' : info.freeLeft ? `Letos zdarma ještě ${info.freeLeft}×.` : info.items ? `Hlídání zdarma letos došla, použije se babička ze zásoby (${info.items}×).` : 'Hlídání zdarma letos došla. Babičku sovu můžeš získat jako vzácnou věc za hraní.'}</p>

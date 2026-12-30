@@ -470,7 +470,7 @@
                         await Social.groupLeave(detail.id);
                         groups = Array.isArray(groups) ? groups.filter(item => item.id !== detail.id) : groups;
                         paintTile();
-                        deps.showToast(`Opustil jsi skupinu ${detail.name}.`);
+                        deps.showToast(`Už nejsi ve skupině ${detail.name}.`);
                         openList();
                     } catch (error) {
                         view.confirm = '';
@@ -518,7 +518,7 @@
                         detail.rows = detail.rows.filter(row => row.id !== memberId);
                         detail.members = Math.max(1, detail.members - 1);
                         state.confirm = '';
-                        deps.showToast('Člen je odebraný. Pokud nemá zpátky, vygeneruj nový kód.');
+                        deps.showToast('Člen je odebraný. Pokud se nemá vrátit, vytvoř nový kód.');
                         render();
                     } catch (error) { fail(error, 'Člena se nepodařilo odebrat.'); }
                     return;

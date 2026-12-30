@@ -173,7 +173,7 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Soví les, Tržnice a h
         await assertFits(tab, 'Dnes s nabídkou vejce');
         await tab.click('#nest-row');
         await tab.waitForSelector('#dialog-overlay [data-offer="no"]');
-        assert.match(await tab.textContent('#dialog-overlay'), /Našel jsem v lese vejce… postaráš se o něj\?/);
+        assert.match(await tab.textContent('#dialog-overlay'), /Našel jsem v lese vejce\. Postaráš se o něj\?/);
         await tab.click('#dialog-overlay [data-offer="no"]');
         await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
         await nav.waitForHome(tab);

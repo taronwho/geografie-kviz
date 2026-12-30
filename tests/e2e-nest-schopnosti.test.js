@@ -47,8 +47,8 @@ const seeded = () => ({
         axo: adult('axolotl', { name: 'Zlatoun', col: 'zlata', kp: { chemie: 200 }, ob: ['chemie', 'biologie'], sb: { m: 50, p: 30, h: 15 }, at: 4 }),
         kal: adult('kalous', { name: 'Hůhů', kp: { zemepis: 30 }, ob: ['zemepis'], sb: { m: 20, o: 10 }, at: 5 })
     },
-    x: {}, g: { 'test|start': { d: ago(2), f: 200, i: { brouci: 3, koupel: 2, lampicka: 2 } } }, dev: {}, sits: {}, base: { before: '', f: 0, i: {}, better: '' }, me: 'dtest', play: { d: '', n: 0 },
-    // Dospělý dráček a axolotl splní cíl Vejce chaosu (oddíl 180): i jeho okno už hráč viděl
+    x: {}, g: { 'test|start': { d: ago(2), f: 200, i: { brouci: 3, koupel: 2, lampicka: 2 } }, 'bozske|bozske1': { d: ago(2), f: 0, i: {} } }, dev: {}, sits: {}, base: { before: '', f: 0, i: {}, better: '' }, me: 'dtest', play: { d: '', n: 0 },
+    // Dospělý dráček a axolotl splní cíl Vejce chaosu (oddíl 180): hráč už ho dostal a jeho okno viděl
     nap: { bozske1: DAY },
     act: { [ago(1)]: { m: 8, p: 3 } }
 });
@@ -194,7 +194,7 @@ test('Hnízdo oddíl 23: sběratelská karta, schopnosti, parťák a strážce, 
             for (const p of parts) {
                 assert.ok(p.n >= 1 && p.n <= 5 && p.w >= 13 && p.h >= 13, JSON.stringify(p));
                 assert.match(p.clip, /^inset\(/, JSON.stringify(p));
-                assert.match(p.label, /^(Moudrost|Odvaha|Hravost|Pouto): \d pír(?:ko|ka|ek), další pírko (z šestiny|z třetiny|z poloviny|ze dvou třetin|z pěti šestin)$/);
+                assert.match(p.label, /^(Moudrost|Odvaha|Hravost|Pouto): \d pír(?:ko|ka|ek), další pírko (ze šestiny|ze třetiny|z poloviny|ze dvou třetin|z pěti šestin)$/);
             }
             const text =await tab.textContent('#dialog-overlay [data-nest-skills]');
             for (const t2 of Nest.TRAITS) assert.ok(text.includes(Nest.TRAIT_INFO[t2].grows), Nest.TRAIT_INFO[t2].name);

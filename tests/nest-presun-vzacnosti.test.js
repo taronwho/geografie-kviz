@@ -51,7 +51,7 @@ test('nevylíhnuté vzácné vejce z doby před přesunem si nechá vzhled, vzá
     }
 });
 
-test('karta ve sbírce, balíček a nabídka v Burze: rozhoduje den', () => {
+test('karta ve sbírce, balíček a nabídka na Burze: rozhoduje den', () => {
     const card = (d) => ({ sp: 'labut', s: 'list', c: 'puvodni', d });
     const at = (d) => Nest.sbCardData({ seed: 'x', sb: { 'burza|00000000-0000-4000-8000-000000000001': card(d) } }, 'burza|00000000-0000-4000-8000-000000000001').tier;
     assert.deepEqual([at(BEFORE), at(AFTER)], ['vzacne', 'bezne']);

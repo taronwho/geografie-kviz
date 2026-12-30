@@ -408,8 +408,8 @@ test('sdílení výsledku: tlačítko na výhře i prohře (jen když sdílení 
     assert.equal(Boss.shareCard({ boss: { id: 'neznamy' }, status: lost }), null);
     assert.equal(Boss.shareCard({ boss, status: null }), null);
     // Text: krátký, neutrální (bez „Porazil(a)“), skóre a adresa hry na dalším řádku; nekončí třemi tečkami
-    assert.equal(Boss.shareText(card, 'https://x.test/app/'), `Boss týdne v Mudrlantu: Profesor Ampér poražen, 9 z 9 správně, ${won.damage} poškození. Zvládneš to taky?\nhttps://x.test/app/`);
-    assert.equal(Boss.shareText(loss), 'Boss týdne v Mudrlantu: Profesor Ampér vydržel s 88 % životů, 1 z 4 správně, 110 poškození. Zvládneš víc?');
+    assert.equal(Boss.shareText(card, 'https://x.test/app/'), `Boss týdne v Mudrlantovi: Profesor Ampér poražen, 9 z 9 správně, ${won.damage} poškození. Zvládneš to taky?\nhttps://x.test/app/`);
+    assert.equal(Boss.shareText(loss), 'Boss týdne v Mudrlantovi: Profesor Ampér vydržel s 88 % životů, 1 z 4 správně, 110 poškození. Zvládneš víc?');
     for (const text of [Boss.shareText(card), Boss.shareText(loss)]) assert.doesNotMatch(text, /\(a\)|…|\.\.\./);
 });
 

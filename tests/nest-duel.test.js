@@ -81,7 +81,7 @@ test('záložka Duel s výchovou: mládě vidí, co se rozhoduje, dospělý co m
     const young = plain(tab(S, 'mlade'));
     assert.match(young, /Útok, nebo výdrž rozhodne se za \d+ dní/);
     assert.match(young, /Schopnost do duelu rozhodne se za \d+ dní/);
-    assert.match(young, /výdrž o 2 obojí o 1 útok o 2 Co má aspoň dvě třetiny dnů/);
+    assert.match(young, /výdrž o 2 obojí o 1 útok o 2 Co posílíš aspoň ve dvou třetinách dnů/);
     assert.doesNotMatch(young, /hodí/);
     assert.doesNotMatch(young, /Talent|★|Pouto/);
     // Dospělý z doby před výchovou: síla druhu, co platí teď, a tlačítko volby. Na Burze bez tlačítka

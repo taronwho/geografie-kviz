@@ -39,7 +39,7 @@ const base = { grown: [], gn: 0, boost: [], done: {}, sick: {}, cured: {}, name:
 const adult = (extra = {}) => ({ ...base, eg: { s: 'ovalne-hladke', c: 'kremova' }, sp: 'kalous', got: ago(90), hatched: ago(83), gn: 70, name: 'Hůhů', nameAt: 1, w: 'forest', at: 2, adult: ago(13), col: 'puvodni', ...extra });
 const young = (extra = {}) => ({ ...base, eg: { s: 'ovalne-hladke', c: 'kremova' }, sp: 'sycek', got: ago(27), hatched: ago(20), grown: Array.from({ length: 15 }, (_, i) => ago(15 - i)), gn: 7, w: 'nest', at: 5, ...extra });
 const egg = (extra = {}) => ({ ...base, eg: { s: 'ovalne-kropenate', c: 'modra' }, sp: '', got: ago(3), hatched: '', st: ago(3), w: 'sklad', at: 3, ...extra });
-// V lese kalous Hůhů, ve skladu vejce, na burze moje vejce (vzpomínka); 200 peříček
+// V lese kalous Hůhů, ve skladu vejce, na Burze moje vejce (vzpomínka); 200 peříček
 const seeded = () => ({
     v: Nest.VERSION, seed: 'testseed', start: ago(100), offer: { n: 0, next: '' }, nap: { novinkaBurza: ago(1) },
     c: {

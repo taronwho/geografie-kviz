@@ -342,9 +342,9 @@
         { id: 'jidlo-kalorie', topic: 'jidlo', category: 'jidlo', key: 'v', unit: 'kcal', own: 'jidlo',
             title: 'Kalorie ve 100 g', ask: (name) => `Které potraviny mají ve 100 g dohromady tolik kalorií jako ${lower(name)}?` },
         { id: 'zemepis-svet-od-prahy', topic: 'zemepis', category: 'mesto', value: fromPrague, unit: 'km', detail: countriesOf, filter: (item) => !czech(item),
-            title: 'Světová města od Prahy', ask: (name) => `Která města jsou od Prahy vzduchem dohromady tak daleko jako ${name}?` },
+            title: 'Světová města od Prahy', ask: (name) => `Která města jsou vzdušnou čarou od Prahy dohromady tak daleko jako ${name}?` },
         { id: 'zemepis-cesko-od-prahy', topic: 'zemepis', category: 'mesto', value: fromPrague, unit: 'km', filter: (item) => czech(item) && fromPrague(item) >= 15,
-            title: 'Česká města od Prahy', ask: (name) => `Která města jsou od Prahy vzduchem dohromady tak daleko jako ${name}?` }
+            title: 'Česká města od Prahy', ask: (name) => `Která města jsou vzdušnou čarou od Prahy dohromady tak daleko jako ${name}?` }
     ];
     const PROP_BY_ID = new Map(PROPS.map(prop => [prop.id, prop]));
     const TOPIC_IDS = [...new Set(PROPS.map(prop => prop.topic))];

@@ -362,7 +362,7 @@
             Promise.resolve(saved).then((how) => {
                 if (how !== 'failed' || typeof document === 'undefined') return;
                 const label = document.querySelector(`#dialog-overlay [data-cisty-tapeta="${day}"] [data-cisty-tapeta-label]`);
-                if (label) label.textContent = 'Nepovedlo se, zkus znovu';
+                if (label) label.textContent = 'Nepovedlo se, zkus to znovu';
             }).catch(() => null);
         };
         const paintCalendar = (focus = '') => {

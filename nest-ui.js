@@ -1155,7 +1155,7 @@
         // barva, barvu vybral Mudrlant) nebo „Tohoto tvora nebarví“; plná věta treatNote jde do aria-label
         const treatEffect = (note) => {
             if (!note.startsWith('Barevný pamlsek:')) return /až mláděti/.test(note) ? 'Barví až mládě' : /ustálená|vybral Mudrlant/.test(note) ? 'Už nebarví' : 'Tohoto tvora nebarví';
-            const text = note.replace(/^[^:]*:\s*/, '').replace(/,\s*pohádková barva jen ve hře/, '').replace(/^sovu táhne (k .+) formě/, '$1 formy').replace(/^k /, 'barví do ').replace(/\.$/, '');
+            const text = note.replace(/^[^:]*:\s*/, '').replace(/,\s*pohádková barva jen ve hře/, '').replace(/^sovu táhne (k .+) formě/, '$1 formy').replace(/^ke? /, 'barví do ').replace(/\.$/, '');
             return text.charAt(0).toLocaleUpperCase('cs') + text.slice(1);
         };
         // Popisek věci v záložce potřeby: barva u barevného pamlsku, jinak oblíbená věc a peříčko navíc (myší sušenka); u oblíbeného
@@ -1393,7 +1393,7 @@
             // Dospělá v hnízdě nic nepotřebuje; do Sovího lesa ji pošle jen hráč (s potvrzením)
             const adultPanel = v.adult && !sit ? `
                 <section data-nest-adult aria-label="${esc(adultWord(v.c))}" class="hn-panel flex shrink-0 flex-col gap-1.5 rounded-2xl px-3 py-2">
-                    <p class="hn-ink-2 text-[12.5px] font-semibold leading-snug">${esc(adultWord(v.c))} nic nepotřebuje a nikdy ne${Nest.partWord(v.c.sp, 'ted')}. Může zůstat tady, nebo se přestěhovat do Sovího lesa. ${krm ? 'Pak bude krmítko volné pro další Vánoční vejce.' : domov ? 'Pak se tu uvolní místo pro dalšího tvora.' : 'Pak bude hnízdo volné pro nové vejce.'}</p>
+                    <p class="hn-ink-2 text-[12.5px] font-semibold leading-snug">${esc(adultWord(v.c))} nic nepotřebuje a nikdy ne${Nest.partWord(v.c.sp, 'ted')}. Může zůstat tady, nebo se přestěhovat do Sovího lesa. ${krm ? 'Pak bude krmítko volné pro další vánoční vejce.' : domov ? 'Pak se tu uvolní místo pro dalšího tvora.' : 'Pak bude hnízdo volné pro nové vejce.'}</p>
                     <button type="button" data-action="nest-send" data-id="${esc(id)}" class="${BTN} w-full"><i data-lucide="trees" class="h-4 w-4"></i>Poslat do Sovího lesa</button>
                 </section>` : '';
             // Babička sova hlídá: místo zásoby jen zpráva; jinak inventář se záložkami potřeb (invHtml)

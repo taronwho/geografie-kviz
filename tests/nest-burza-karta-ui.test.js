@@ -1,4 +1,4 @@
-// Skutečná karta v Burze a v okně Od Mudrlanta (nest-burza-karta-ui.js, přání hráče 7. 12. 2026): malá karta (tlačítko zvětšení nebo
+// Skutečná karta na Burze a v okně Od Mudrlanta (nest-burza-karta-ui.js, přání hráče 7. 12. 2026): malá karta (tlačítko zvětšení nebo
 // jen obrázek), vodoznak Na prodej / Náhled jako vrstva CSS (ne v datech karty), data karty stejná jako po koupi ve Sbírce karet,
 // vlastní karta ze Hnízda, karta tvora od Mudrlanta a napojení do Burzy a okna Od Mudrlanta.
 const test = require('node:test');

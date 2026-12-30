@@ -1,6 +1,6 @@
 // Okno s vysvětlením schopnosti (nest-schopnost-ui.js, docs/sovicka/45-prani-13-12.md): ťuknutí na vlastnost nebo Talent v profilu
 // tvora. Nejvýš tři jednoduché řádky bez bodů (jak roste, teď, k čemu), podle stavu tvora (mládě, dospělý s rolí i bez ní, plná
-// vlastnost), bez „…“ a bez inline stylů; profil má karty ke ťuknutí jen u vlastního tvora, ne v Burze (jen pro čtení).
+// vlastnost), bez „…“ a bez inline stylů; profil má karty ke ťuknutí jen u vlastního tvora, ne na Burze (jen pro čtení).
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const Nest = require('../nest.js');

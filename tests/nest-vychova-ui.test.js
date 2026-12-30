@@ -58,7 +58,7 @@ test('profil rostoucího tvora: posuvník, dny, co by získal teď a z čeho se 
     clean(growing, 'mládě');
     const words = plain(growing);
     assert.match(words, /Útok, nebo výdrž rozhodne se za 29 dní Výdrž 1 den 2 dny Útok rostliny, semínka, sušenky maso, ryby, hmyz /);
-    assert.match(words, /výdrž o 2 obojí o 1 útok o 2 Co má aspoň dvě třetiny dnů, bude v duelu o 2 vyšší, jinak obojí o 1\. Teď by tvor získal o 2 vyšší útok ?\./);
+    assert.match(words, /výdrž o 2 obojí o 1 útok o 2 Co posílíš aspoň ve dvou třetinách dnů, bude v duelu o 2 vyšší\. Jinak bude obojí vyšší o 1\. Teď by tvor získal o 2 vyšší útok ?\./);
     assert.doesNotMatch(words, /hodí/);
     assert.match(words, /Schopnost do duelu rozhodne se za 50 dní Rychlost hráno 1 den Lov hráno 2 dny Uspávání hráno 0 dní Pomoc hráno 0 dní Ochrana hráno 0 dní Léčení hráno 0 dní/);
     assert.match(words, /Lov v duelu: Když tvora zahraješ po správné odpovědi, tvor soupeře s nejvyšším útokem ztratí 1 výdrž\. Učí ji: Peříčko na proutku, Šiška, Papírový drak nebo Schovaný poklad\. Získá tu, kterou se učí nejvíc dní ?, zatím vede Lov ?\./);
@@ -94,7 +94,7 @@ test('hráč bez znalosti pravidel: základ je vidět i na nízkém displeji, po
         if (v.phase < 4) {
             assert.match(words, /Útok, nebo výdrž rozhodne se za \d+ (den|dny|dní)/);
             for (const k of ['a', 'h']) assert.ok(words.includes(Nest.BODY_INFO[k].from), 'jídlo, které útok nebo výdrž zvýší');
-            assert.match(words, /Co má aspoň dvě třetiny dnů, bude v duelu o 2 vyšší, jinak obojí o 1\./);
+            assert.match(words, /Co posílíš aspoň ve dvou třetinách dnů, bude v duelu o 2 vyšší\. Jinak bude obojí vyšší o 1\./);
         }
         assert.match(words, /Schopnost do duelu rozhodne se za \d+ (den|dny|dní).*Získá tu, kterou se učí nejvíc dní\./);
         if (v.nature) assert.match(words, v.s ? new RegExp(`Bez hraní bude mít podle povahy ${Nest.SKILL_INFO[v.s].name} ?\\.`) : /Bez hraní ji určí povaha\./);
@@ -106,7 +106,7 @@ test('hráč bez znalosti pravidel: základ je vidět i na nízkém displeji, po
 test('holátko bez povahy a skloňování dnů', () => {
     const v = viewOf({ gn: 2 });
     const words = plain(Ui.panels(v).growing);
-    assert.match(words, /jinak obojí o 1\. Bez těchto jídel získá o 2 vyšší výdrž ?\./);
+    assert.match(words, /Jinak bude obojí vyšší o 1\. Bez těchto jídel získá o 2 vyšší výdrž ?\./);
     assert.match(words, /Klepni na schopnost a uvidíš, která hračka ji učí a co v duelu udělá\. Získá tu, kterou se učí nejvíc dní\..*Bez hraní ji určí povaha\./);
     assert.doesNotMatch(Ui.panels(v).growing, /aria-pressed="true"/);
     assert.equal(Ui.summary(v), 'Teprve se rozhodne');
@@ -374,7 +374,7 @@ test('slovo „tělo“ se v žádném textu výchovy hráči neukáže', () => 
     assert.ok(!bad.ok && bad.reason, 'neúplná volba má vysvětlení');
     texts.push(bad.reason, require('../tips.js').BY_ID.get('hnizdo-vychova').text);
     for (const text of texts) assert.doesNotMatch(String(text), BODY_WORD, String(text).slice(0, 80));
-    assert.match(Ui.HINT, /^Jídlo posiluje útok, nebo výdrž do Karetního duelu\. Hraní učí schopnost\. Jak na tom tvor je, uvidíš v jeho profilu pod Duel\.$/);
+    assert.match(Ui.HINT, /^Jídlo posiluje útok, nebo výdrž pro Karetní duel\. Hraní učí schopnost\. Jak na tom tvor je, uvidíš v jeho profilu pod Duel\.$/);
 });
 
 test('Bylinka zapomnění: tlačítko jen u hotové výchovy, když ji hráč má, na Burze nikdy', () => {

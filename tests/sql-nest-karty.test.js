@@ -1,6 +1,6 @@
 // Výměna karet v Hnízdě (PostgreSQL 16): blok 59 v supabase/schema.sql (docs/SOVICKA.md oddíl 33b, zatím nenasazený). Obsah karty bere
 // server z Hnízda v účtu, poslední karta tvora nejde, karta v nabídce nejde podruhé, přání, přijetí jinou kartou, opakované přijetí,
-// jedna karta do dvou výměn, odmítnutí a zrušení, limit 3 denně, karta z výměny 30 dní, blokovaný hráč a RLS; karta na burze
+// jedna karta do dvou výměn, odmítnutí a zrušení, limit 3 denně, karta z výměny 30 dní, blokovaný hráč a RLS; karta na Burze
 // (blok 58) nejde do výměny a karta ve výměně nejde na burzu.
 // Spouští se jen když je dostupný psql a server (viz tests/sql-security.test.js).
 const test = require('node:test');
@@ -165,7 +165,7 @@ test('SQL: výměna karet v Hnízdě (blok 59)', { skip: !available && 'PostgreS
         denied(asUser(B, `select nest_card_accept('${third.id}', 'x-k', 'kr:jeho:list')`), /neexistuje/);
     });
 
-    await t.test('karta na burze nejde do výměny a karta ve výměně nejde na burzu (bloky 58 a 59)', () => {
+    await t.test('karta na Burze nejde do výměny a karta ve výměně nejde na burzu (bloky 58 a 59)', () => {
         const D = '44444444-4444-4444-4444-444444444444';
         const E = '55555555-5555-5555-5555-555555555555';
         q(`insert into auth.users (id, email, raw_user_meta_data) values ('${D}', 'd@example.com', '{"full_name": "Dana"}'), ('${E}', 'e@example.com', '{"full_name": "Emil"}')`);
@@ -182,14 +182,14 @@ test('SQL: výměna karet v Hnízdě (blok 59)', { skip: !available && 'PostgreS
         // Na burze: karta ze sbírky i karta tvora; do výměny pak nejdou (ani jako přání kamaráda)
         const onMarket = ok(market('d-m1', { sb: 'liga|2026-10#0' }));
         ok(market('d-m2', { c: 'kal', s: 'folie' }));
-        denied(asUser(D, `select nest_card_offer('${E}', 'd-k1', 'sb:liga|2026-10#0', null)`), /na burze/);
-        denied(asUser(D, `select nest_card_offer('${E}', 'd-k2', 'kr:kal:folie', null)`), /na burze/);
+        denied(asUser(D, `select nest_card_offer('${E}', 'd-k1', 'sb:liga|2026-10#0', null)`), /na Burze/);
+        denied(asUser(D, `select nest_card_offer('${E}', 'd-k2', 'kr:kal:folie', null)`), /na Burze/);
         denied(asUser(E, `select nest_card_offer('${D}', 'e-k1', 'kr:jeho:list', 'sb:liga|2026-10#0')`), /kamaráda se teď vyměnit nedá/);
         const offered = ok(asUser(E, `select nest_card_items('${D}')`)).map(i => i.card);
-        assert.ok(!offered.includes('sb:liga|2026-10#0') && !offered.includes('kr:kal:folie'), 'karty na burze kamarád nevidí');
+        assert.ok(!offered.includes('sb:liga|2026-10#0') && !offered.includes('kr:kal:folie'), 'karty na Burze kamarád nevidí');
         // Úschova burzy podle Hnízda v účtu (sbb bez návratu) také
         saveNest(D, { ...nestD(), sbb: { 'liga|2026-10#2': { k: 'd-m9', d: today } } });
-        denied(asUser(D, `select nest_card_offer('${E}', 'd-k3', 'sb:liga|2026-10#2', null)`), /na burze/);
+        denied(asUser(D, `select nest_card_offer('${E}', 'd-k3', 'sb:liga|2026-10#2', null)`), /na Burze/);
         saveNest(D, nestD());
         // Ve výměně: karta tvora i karta ze sbírky na burzu nejdou
         ok(asUser(D, `select nest_card_offer('${E}', 'd-k4', 'kr:kal:akvarel', null)`));

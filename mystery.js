@@ -1005,8 +1005,8 @@
         }
         if (topicId === 'geologie' && Array.isArray(f.h) && f.h.length === 2 && f.h.every(value => num(value) !== null)) {
             // Mohsova stupnice: nehet má tvrdost asi 2,5, sklo asi 5,5
-            if (f.h[1] <= 2) what.push({ q: 'Poškrábe se nehtem?', a: true });
-            else if (f.h[0] >= 3) what.push({ q: 'Poškrábe se nehtem?', a: false });
+            if (f.h[1] <= 2) what.push({ q: 'Dá se poškrábat nehtem?', a: true });
+            else if (f.h[0] >= 3) what.push({ q: 'Dá se poškrábat nehtem?', a: false });
             if (f.h[0] >= 6) what.push({ q: 'Je tvrdší než sklo?', a: true });
             else if (f.h[1] <= 5) what.push({ q: 'Je tvrdší než sklo?', a: false });
         }

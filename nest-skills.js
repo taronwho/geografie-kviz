@@ -18,7 +18,7 @@
     // Pírka 1–5 (obrázek pírka; vypnutá jsou šedá a průsvitná). prog = postup k dalšímu pírku v šestinách (Nest.traitProgress,
     // null = neroste): první nezískané pírko se zespodu vybarví (třída .hn-pip-fill-1 až -5 v src/input.css, bez inline stylů),
     // name = název vlastnosti do popisu pro čtečku („Moudrost: 2 pírka, další pírko z poloviny“)
-    const SIXTHS = ['', 'z šestiny', 'z třetiny', 'z poloviny', 'ze dvou třetin', 'z pěti šestin'];
+    const SIXTHS = ['', 'ze šestiny', 'ze třetiny', 'z poloviny', 'ze dvou třetin', 'z pěti šestin'];
     const pipLabel = (n, prog, name) => {
         const count = name ? plural(n, 'pírko', 'pírka', 'pírek') : `${n} z ${Nest.TRAIT_MAX} pírek`;
         return `${name ? `${name}: ` : ''}${count}${prog ? `, další pírko ${SIXTHS[prog]}` : ''}`;

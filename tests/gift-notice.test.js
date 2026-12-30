@@ -21,9 +21,9 @@ test('summary: jen nepřijaté došlé dárky, nejnovější odesílatel, Mudrla
 test('view: texty řádku a čipu bez tří teček, české tvary počtu', () => {
     assert.equal(GiftNotice.view({ n: 0 }), null);
     assert.equal(GiftNotice.view(null), null);
-    assert.deepEqual(GiftNotice.view({ n: 1, from: 'Mudrlant', system: true }), { title: 'Dárek pro tebe', text: 'Od: Mudrlant · čeká v Burze', chip: 'Dárek od Mudrlanta' });
-    assert.deepEqual(GiftNotice.view({ n: 1, from: 'Petr', system: false }), { title: 'Dárek pro tebe', text: 'Od: Petr · čeká v Burze', chip: 'Dárek pro tebe' });
-    assert.deepEqual(GiftNotice.view({ n: 3, from: 'Petr' }), { title: '3 dárky pro tebe', text: 'Nejnovější od: Petr · čekají v Burze', chip: '3 dárky' });
+    assert.deepEqual(GiftNotice.view({ n: 1, from: 'Mudrlant', system: true }), { title: 'Dárek pro tebe', text: 'Od: Mudrlant · čeká na Burze', chip: 'Dárek od Mudrlanta' });
+    assert.deepEqual(GiftNotice.view({ n: 1, from: 'Petr', system: false }), { title: 'Dárek pro tebe', text: 'Od: Petr · čeká na Burze', chip: 'Dárek pro tebe' });
+    assert.deepEqual(GiftNotice.view({ n: 3, from: 'Petr' }), { title: '3 dárky pro tebe', text: 'Nejnovější od: Petr · čekají na Burze', chip: '3 dárky' });
     assert.equal(GiftNotice.view({ n: 5, from: 'Petr' }).title, '5 dárků pro tebe');
     for (const n of [1, 2, 5, 21]) for (const text of Object.values(GiftNotice.view({ n, from: 'Petr' }))) assert.doesNotMatch(text, /…|\.\.\./);
 });
@@ -33,10 +33,10 @@ test('popupView: titulek podle druhu a počtu, obsah neprozradí, poznámka jen 
     assert.equal(GiftNotice.popupView(null), null);
     const box = { id: 'b', k: 'balicek', w: 'vanoce', note: 'Vítej v Hnízdě!' };
     const egg = { id: 'e', k: 'egg', w: 'narozeniny', note: 'Na zkoušku' };
-    assert.deepEqual(GiftNotice.popupView([box]), { n: 1, ids: ['b'], title: 'Mudrlant ti poslal balíček', text: 'Čeká v Burze mezi dárky. Co je uvnitř, uvidíš po rozbalení.', note: 'Vítej v Hnízdě!', wrap: 'vanoce', kind: 'balicek' });
-    assert.deepEqual(GiftNotice.popupView([egg]), { n: 1, ids: ['e'], title: 'Mudrlant ti poslal dárek', text: 'Čeká v Burze mezi dárky. Co je uvnitř, uvidíš po rozbalení.', note: 'Na zkoušku', wrap: 'narozeniny', kind: 'egg' });
+    assert.deepEqual(GiftNotice.popupView([box]), { n: 1, ids: ['b'], title: 'Mudrlant ti poslal balíček', text: 'Čeká na Burze mezi dárky. Co je uvnitř, uvidíš po rozbalení.', note: 'Vítej v Hnízdě!', wrap: 'vanoce', kind: 'balicek' });
+    assert.deepEqual(GiftNotice.popupView([egg]), { n: 1, ids: ['e'], title: 'Mudrlant ti poslal dárek', text: 'Čeká na Burze mezi dárky. Co je uvnitř, uvidíš po rozbalení.', note: 'Na zkoušku', wrap: 'narozeniny', kind: 'egg' });
     const two = GiftNotice.popupView([egg, box]);
-    assert.deepEqual([two.n, two.title, two.text, two.note, two.wrap, two.kind], [2, 'Mudrlant ti poslal 2 dárky', 'Čekají v Burze mezi dárky. Co je uvnitř, uvidíš po rozbalení.', '', 'narozeniny', 'darky']);
+    assert.deepEqual([two.n, two.title, two.text, two.note, two.wrap, two.kind], [2, 'Mudrlant ti poslal 2 dárky', 'Čekají na Burze mezi dárky. Co je uvnitř, uvidíš po rozbalení.', '', 'narozeniny', 'darky']);
     assert.equal(GiftNotice.popupView([box, { ...box, id: 'c' }]).title, 'Mudrlant ti poslal 2 balíčky');
     assert.equal(GiftNotice.popupView(Array.from({ length: 5 }, (_, i) => ({ ...egg, id: `e${i}` }))).title, 'Mudrlant ti poslal 5 dárků');
     assert.equal(GiftNotice.popupView(Array.from({ length: 5 }, (_, i) => ({ ...box, id: `b${i}` }))).title, 'Mudrlant ti poslal 5 balíčků');
@@ -79,7 +79,7 @@ test('create: ověření, paměť pro účet, čip s předností, limit jedné m
     assert.deepEqual(JSON.parse(store[GiftNotice.KEY]), { u: 'u1', n: 2, from: 'Mudrlant', system: true, ids: ['a', 'b'], sys: [{ id: 'a', k: 'egg', w: 'vanoce', note: 'Ahoj' }] });
     const item = notice.item();
     assert.match(item.strip, /id="gift-row" data-action="nest-gifts" data-gift-count="2"/);
-    assert.match(item.strip, /title="2 dárky pro tebe" text="Nejnovější od: Mudrlant · čekají v Burze" cta="Ukázat" gold="true"/);
+    assert.match(item.strip, /title="2 dárky pro tebe" text="Nejnovější od: Mudrlant · čekají na Burze" cta="Ukázat" gold="true"/);
     assert.match(item.strip, /<img src="icons\/hnizdo\/darek-od-sovy\.webp" alt="" class="row-art gift-art /);
     assert.match(item.chip, /data-action="nest-gifts" data-gift-chip class="chip"[^]*chip-art[^]*>2 dárky</);
     // Čip na banneru Hnízda: přednost (pin), krátký název, popis pro čtečku
@@ -148,7 +148,7 @@ test('create: jiný účet, odhlášení, vypnuté výměny a chyba sítě', asy
     env.inbox = new Error('offline');
     await notice.check(true);
     assert.equal(notice.count(), 1, 'bez spojení zůstane poslední známý stav');
-    // Načtení v Burze (feed) aktualizuje stav i bez ověřování
+    // Načtení na Burze (feed) aktualizuje stav i bez ověřování
     notice.feed({ in: [] });
     assert.equal(notice.count(), 0);
     // Poslední známý stav se ukáže hned (live), ale na serveru se ověřuje až s ready (známá verze schématu)
@@ -179,7 +179,7 @@ test('okno s dárkem: jen nový dárek od Mudrlanta, jednou, Ukázat otevře dá
     assert.equal(dialog.title, 'Mudrlant ti poslal balíček');
     assert.match(dialog.body, /id="gift-popup" data-gift-popup="1" data-gift-popup-kind="balicek"/);
     assert.match(dialog.body, /<img src="icons\/hnizdo\/darek-narozeniny\.webp" alt="" data-gift-popup-art class="gift-pop-art /);
-    assert.match(dialog.body, /Čeká v Burze mezi dárky\. Co je uvnitř, uvidíš po rozbalení\./);
+    assert.match(dialog.body, /Čeká na Burze mezi dárky\. Co je uvnitř, uvidíš po rozbalení\./);
     assert.match(dialog.body, /data-gift-popup-note[^>]*>„Vítej v Hnízdě!“</);
     assert.match(dialog.body, /data-gift-popup-go class="primary">Ukázat</);
     assert.match(dialog.body, /data-close data-gift-popup-later class="secondary">Později</);
@@ -253,14 +253,14 @@ test('okno s dárkem: počká na klid a na Dnes, odchod z Dnes zkoušení ukonč
     assert.equal(auto.notice.fresh().length, 1, 'dárek zůstane nový');
 });
 
-test('okno s dárkem: seznam dárků otevřený z čipu nebo v Burze dárky zapamatuje, okno pro ně nepřijde', async () => {
+test('okno s dárkem: seznam dárků otevřený z čipu nebo na Burze dárky zapamatuje, okno pro ně nepřijde', async () => {
     const { notice, env, tick, seenIds } = setup({ inbox: { in: [sys('a', 'egg')] }, here: false });
     await notice.check(true);
     notice.seen();
     assert.deepEqual(seenIds(), ['a']);
     env.here = true;
     assert.equal(notice.offer(), false);
-    // Seznam dárků v Burze je otevřený, když přijde odpověď serveru: nový dárek je rovnou viděný
+    // Seznam dárků na Burze je otevřený, když přijde odpověď serveru: nový dárek je rovnou viděný
     env.inbox = { in: [sys('b', 'balicek', { created_at: '2026-12-07T10:00:00Z' }), sys('a', 'egg')] };
     notice.feed(env.inbox, { seen: true });
     assert.deepEqual(seenIds(), ['b', 'a']);

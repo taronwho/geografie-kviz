@@ -985,7 +985,7 @@ test('týdenní turnaje', { skip: !chromium && 'Playwright není nainstalovaný'
         runningEight(db, { myStarted: true });
         const { context, tab, log } = await start(db);
         await tab.waitForSelector('#tournament-card');
-        assert.match((await tab.textContent('#tournament-card')).replace(/\s+/g, ' '), /Kolo jsi začal a nedokončil, počítá se jako neodehrané/);
+        assert.match((await tab.textContent('#tournament-card')).replace(/\s+/g, ' '), /Kolo zůstalo nedokončené, počítá se jako neodehrané/);
         assert.equal(await tab.locator('[data-action="tournament-play"]').count(), 0);
         assert.equal(await tab.locator('[data-action="tournament-resume"]').count(), 0);
         assert.equal(await tab.locator('[data-action="challenge-resume"]').count(), 0);
@@ -1888,7 +1888,7 @@ test('týdenní turnaje', { skip: !chromium && 'Playwright není nainstalovaný'
             assert.equal(shared.type, 'image/png');
             assert.deepEqual([shared.width, shared.height], [1080, 1350]);
             assert.ok(shared.size > 20000, `obrázek není prázdný (${shared.size})`);
-            assert.equal(shared.text, `Týdenní turnaj v Mudrlantu: ${item.place}, ${item.wins} ${item.wins === 0 ? 'vyhraných zápasů' : item.wins >= 5 ? 'vyhraných zápasů' : 'vyhrané zápasy'}. Hrálo 32 hráčů. Přidáš se příště?\n${ORIGIN}/`);
+            assert.equal(shared.text, `Týdenní turnaj v Mudrlantovi: ${item.place}, ${item.wins} ${item.wins === 0 ? 'vyhraných zápasů' : item.wins >= 5 ? 'vyhraných zápasů' : 'vyhrané zápasy'}. Hrálo 32 hráčů. Přidáš se příště?\n${ORIGIN}/`);
             const progress = await progressOf(tab);
             assert.equal(progress.counters.sharedImages, 2, 'sdílení se počítá do sdílených obrázků');
             assert.equal(JSON.parse(await tab.evaluate(() => localStorage.getItem('mudrlant.tips'))).visited.tourShare, true, 'tip o sdílení umístění už není potřeba');
@@ -1934,7 +1934,7 @@ test('týdenní turnaje', { skip: !chromium && 'Playwright není nainstalovaný'
         await shot(tab, 'turnaj-archiv-sdileni-360');
         const shared = await sharedCard(tab, '#dialog-overlay [data-t-share]', 'turnaj-umisteni-archiv-finale');
         assert.equal(shared.name, 'mudrlant-turnaj-2026-11-02.png');
-        assert.match(shared.text, /^Týdenní turnaj v Mudrlantu: 2\. místo, 2 vyhrané zápasy\. Hrálo 8 hráčů\./);
+        assert.match(shared.text, /^Týdenní turnaj v Mudrlantovi: 2\. místo, 2 vyhrané zápasy\. Hrálo 8 hráčů\./);
         await tab.click('[data-t-archive-back]');
         await tab.waitForSelector(`[data-archive-open="${uuid(302)}"]`);
         await tab.click(`[data-archive-open="${uuid(302)}"]`);
@@ -1959,7 +1959,7 @@ test('týdenní turnaje', { skip: !chromium && 'Playwright není nainstalovaný'
             await shot(tab, `turnaj-zprava-sdileni-${width}-${colorScheme}`);
             const shared = await sharedCard(tab, '#tournament-notices [data-t-share]', `turnaj-umisteni-zprava-${width}`);
             assert.deepEqual([shared.name, shared.width, shared.height], ['mudrlant-turnaj-2026-11-09.png', 1080, 1350]);
-            assert.match(shared.text, /^Týdenní turnaj v Mudrlantu: 3\. místo, 4 vyhrané zápasy\./);
+            assert.match(shared.text, /^Týdenní turnaj v Mudrlantovi: 3\. místo, 4 vyhrané zápasy\./);
             assert.deepEqual(log.errors, []);
             assert.deepEqual(log.csp, []);
             await context.close();

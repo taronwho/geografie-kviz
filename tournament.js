@@ -308,11 +308,11 @@
         if (state.role === 'spectator') return 'Turnaj právě běží. Ty v něm nehraješ.';
         switch (state.step) {
         case 'play': return `Dnes hraješ proti ${opponent}.`;
-        case 'unfinished': return 'Kolo jsi začal a nedokončil, počítá se jako neodehrané.';
+        case 'unfinished': return 'Kolo zůstalo nedokončené, počítá se jako neodehrané.';
         case 'resume': return 'Zápas máš rozehraný, dohraj ho. Čas běží od začátku zápasu.';
         case 'waiting': return `Odehráno ${state.correct}/${QUESTIONS}, čekáš na soupeře.`;
         case 'later': return `Další kolo hraješ ${dayWord(state.day, today)} proti ${opponent}.`;
-        case 'counting': return state.expired ? 'Čas na zápas vypršel, kolo skončilo dřív, než jsi ho dohrál. Počítá se jako neodehrané.' : 'Kolo skončilo, výsledek se právě počítá.';
+        case 'counting': return state.expired ? 'Čas na zápas vypršel, kolo skončilo před dohráním. Počítá se jako neodehrané.' : 'Kolo skončilo, výsledek se právě počítá.';
         case 'won': return state.final ? (state.third ? 'Zápas o 3. místo je tvůj!' : 'Finále je tvoje!') : `Postupuješ, další kolo je ${dayWord(state.nextDay, today)}.`;
         case 'lost': return state.label ? `Konec v turnaji: ${state.label}.` : 'V turnaji už nepokračuješ.';
         default: return 'Čeká se na další kolo.';
@@ -324,7 +324,7 @@
     const noticeText = (notice) => {
         const detail = Math.floor(Number(notice && notice.detail));
         switch (notice && notice.kind) {
-        case 'excluded_full': return { title: 'Turnaj bez tebe', text: `Turnaj se hraje na pavouk, takže hrají jen nejdřív přihlášení${Number.isFinite(detail) && detail > 0 ? ` (tentokrát ${playersWord(detail)})` : ''}. Ty ses přihlásil mezi posledními, takže tentokrát nehraješ. Přihlas se do příštího turnaje, nejlépe hned při otevření přihlášek.` };
+        case 'excluded_full': return { title: 'Turnaj bez tebe', text: `Turnaj se hraje na pavouk, takže hrají jen nejdřív přihlášení${Number.isFinite(detail) && detail > 0 ? ` (tentokrát ${playersWord(detail)})` : ''}. Tvoje přihláška přišla mezi posledními, takže tentokrát nehraješ. Přihlas se do příštího turnaje, nejlépe hned při otevření přihlášek.` };
         case 'cancelled': return { title: 'Turnaj se zrušil', text: `Do turnaje se přihlásilo jen ${Number.isFinite(detail) ? playersWord(detail) : 'málo hráčů'}, a je jich potřeba aspoň ${MIN_PLAYERS}, takže se tenhle týden nehrál. Přihlas se do dalšího turnaje.` };
         case 'unplayed': return { title: 'Ještě tě čeká zápas', text: `Dnešní ${notice.detail ? String(notice.detail) : 'kolo'} turnaje máš ještě neodehrané. Zahraj si ho do půlnoci, jinak prohraješ kontumačně.` };
         case 'eliminated_noplay': return { title: 'Konec v turnaji', text: 'Kolo zůstalo neodehrané, a proto ho prohráváš kontumačně. Příště si ho zahraj v den kola.' };
@@ -342,7 +342,7 @@
         `Hraje nejvyšší mocnina dvou nejdřív přihlášených hráčů (nejvýš ${MAX_PLAYERS}, nejméně ${MIN_PLAYERS}). Ostatní nehrají. Když se přihlásí méně než ${MIN_PLAYERS}, turnaj se ruší.`,
         `Pavouk je vyřazovací. Jedno kolo trvá jeden den: dvojice mají ${QUESTIONS} stejných otázek z Mixu (jen ze známějších) a každý je odehraje kdykoli během dne, jen jednou.`,
         'Vyhraje ten, kdo má víc bodů (nápověda bod ubere), při shodě víc správných odpovědí, pak ten, kdo je rychlejší, a nakonec ten, kdo se přihlásil dřív.',
-        'Kdo kolo neodehraje, prohrává kontumačně a vypadává; soupeř, který odehrál, postupuje. Když neodehraje nikdo, postupuje dřívější přihlášený.',
+        'Kdo kolo neodehraje, prohrává kontumačně a vypadává. Soupeř, který odehrál, postupuje. Když neodehraje nikdo, postupuje, kdo se přihlásil dřív.',
         'Poražení semifinalisté hrají o 3. místo v den finále.',
         `Za každý vyhraný zápas dostaneš XP: ${WIN_XP} v 1. kole a s každým dalším kolem o ${WIN_XP_STEP} víc. Za umístění v turnajích jsou odznaky.`
     ];
@@ -514,11 +514,11 @@
             day: lastDay(tournament), week: String(tournament.week_start || '').slice(0, 10), robe, url, appName
         };
     };
-    // Text ke sdílenému obrázku (bez rodu): „Týdenní turnaj v Mudrlantu: 3. místo, 4 vyhrané zápasy. Hrálo 32 hráčů. Přidáš se příště?“
+    // Text ke sdílenému obrázku (bez rodu): „Týdenní turnaj v Mudrlantovi: 3. místo, 4 vyhrané zápasy. Hrálo 32 hráčů. Přidáš se příště?“
     const shareText = (card, url = '') => {
         const where = card.kicker === 'Speciální turnaj' && card.subtitle ? `Speciální turnaj ${card.subtitle}` : card.kicker;
         const played = `${card.players < 5 ? 'Hráli' : 'Hrálo'} ${playersWord(card.players)}`;
-        return `${where} v Mudrlantu: ${card.headline}, ${winsWord(card.wins)}. ${played}. Přidáš se příště?${url ? `\n${url}` : ''}`;
+        return `${where} v Mudrlantovi: ${card.headline}, ${winsWord(card.wins)}. ${played}. Přidáš se příště?${url ? `\n${url}` : ''}`;
     };
 
     // --- Pavouk (sloupce kol) ---

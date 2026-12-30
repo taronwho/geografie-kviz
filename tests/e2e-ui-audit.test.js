@@ -533,7 +533,7 @@ test('rozhraní na úzkém telefonu', { skip: !chromium && 'Playwright není nai
         const { context, tab, problems } = await open('light');
         const specs = {
             timeline: { type: 'timeline', spans: [{ kind: 'life', from: 356, to: 323 }, { kind: 'reign', from: 336, to: 323 }].map(span => ({ ...span, from: -span.from, to: -span.to })),
-                anchors: [[-399, 'smrt Sókrata', 1], [-490, 'bitva u Marathónu', 1], [-221, 'sjednocení Číny', 1]] },
+                anchors: [[-399, 'smrt Sókrata', 1], [-490, 'bitva u Marathonu', 1], [-221, 'sjednocení Číny', 1]] },
             scale: { type: 'scale', min: 1, max: 10, value: 2.25, valueLabel: 'tvrdost 2–2,5', minLabel: 'měkký', maxLabel: 'tvrdý',
                 ticks: ['mastek', 'sádrovec', 'kalcit', 'fluorit', 'apatit', 'živec', 'křemen', 'topaz', 'korund', 'diamant'].map((label, i) => ({ value: i + 1, label })) },
             periodic: { type: 'periodic', z: 10 }
