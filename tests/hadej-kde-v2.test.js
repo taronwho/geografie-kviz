@@ -256,7 +256,7 @@ test('obrazovky: karta s městem a blízkým tipem, pohlednice s vlajkou, znakem
     assert.doesNotMatch(html, /data-hadej-badge="znak"/, 'stavba bez znaku');
     assert.match(html, /<ul data-hadej-facts aria-label="Údaje o místě" class="hadej-facts hadej-facts-in">/);
     assert.match(html, /<li class="hadej-fact"><b>Praha<\/b><span>město<\/span><\/li>/, 'údaje hledaného místa (kaple), ne tipu');
-    assert.match(html, /Tip Katedrála svatého Víta v Praze platí, jsem jeho součástí · 52 s/);
+    assert.match(html, /Tip Katedrála svatého Víta v Praze platí, jsem jeho součástí · 52\u00a0s/);
     assert.match(html, />Nalezeno</);
     const almaty = Kde.giveUp(roundWith(byName('Almaty', 'mesto'), { day: OLD_DAY }));
     html = KdeUi.doneHtml(almaty, Kde.guesses(almaty, data), uiOf());

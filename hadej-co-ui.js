@@ -276,7 +276,7 @@
             <div class="vahy-sparks hadej-sparks" data-hadej-sparks></div>
         </div>`;
     };
-    const timeText = (ms) => { const s = Math.max(1, Math.round(ms / 1000)); return s >= 60 ? `${Math.floor(s / 60)} min ${s % 60} s` : `${s} s`; };
+    const timeText = (ms) => { const s = Math.max(1, Math.round(ms / 1000)); return s >= 60 ? `${Math.floor(s / 60)}\u00a0min ${s % 60}\u00a0s` : `${s}\u00a0s`; };
     const verdictHtml = (round, ui) => {
         const good = Co.isBonus(round);
         const art = !round.won ? 'sova-premysleni' : Co.isMaster(round) ? 'sova-vitez' : 'sova-radost';
@@ -297,8 +297,8 @@
             ${caseHtml(round, ui)}
             ${verdictHtml(round, ui)}
             ${round.mode === 'daily' && ui.rankHtml ? ui.rankHtml : ''}
-            ${cluesHtml(list, { label: 'Zápis hádanky' })}
-            <div class="flex shrink-0 gap-2">
+            ${list.length ? `<div data-hadej-okna class="hadej-okna flex shrink-0"><button type="button" data-action="${ID}-zapis" class="hadej-mapa-btn btn-3d-light"><i data-lucide="search" class="h-4 w-4 shrink-0"></i> Zápis hádanky</button></div>` : ''}
+            <div class="mt-auto flex shrink-0 gap-2">
                 ${round.archive ? `<button type="button" data-action="archiv-back" data-archiv-day="${esc(round.day)}" class="btn-3d-light flex min-h-[3rem] shrink-0 items-center justify-center gap-1.5 rounded-2xl bg-white px-4 text-base font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-100"><i data-lucide="calendar-range" class="h-5 w-5"></i> Archiv</button>`
                     : `<button type="button" data-action="${ID}-intro" class="btn-3d-light flex min-h-[3rem] shrink-0 items-center justify-center gap-1.5 rounded-2xl bg-white px-4 text-base font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-100"><i data-lucide="search" class="h-5 w-5"></i> Výběr</button>`}
                 <button type="button" data-action="${ID}-start" class="btn-3d flex min-h-[3rem] min-w-0 flex-1 items-center justify-center gap-2 rounded-2xl px-4 text-base font-black text-white ${ui.style.button}"><i data-lucide="shuffle" class="h-5 w-5"></i> ${round.mode === 'daily' ? 'Hrát volně' : 'Další hádanka'}</button>
@@ -617,6 +617,10 @@
             },
             [`${ID}-ask`]: (button) => ask(button.dataset.q),
             [`${ID}-giveup`]: () => giveUpNow(),
+            // Otázky a odpovědi celé hádanky v okně (dřív proužek seznamu, který se na výsledku posouval sám)
+            [`${ID}-zapis`]: () => {
+                if (view === 'done' && round && deps.showDialog) deps.showDialog('Zápis hádanky', `<div class="hadej-okno flex flex-col" data-hadej-game="${ID}">${cluesHtml(history(), { label: 'Zápis hádanky' })}</div>`);
+            },
             // Otazník v hlavičce hry: pravidla znovu
             [`${ID}-pravidla`]: () => showRules()
         };
