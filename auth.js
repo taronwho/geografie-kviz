@@ -80,6 +80,11 @@
         return params;
     };
 
+    // Kdo má v Chromu pro Google zapnutou verzi webu pro počítač, tomu ji prohlížeč po návratu z přihlášení nechá i ve hře: na telefonu
+    // je pak všechno drobné. Čerstvé načtení adresy hry (jednou, hned po přihlášení) už se řídí nastavením pro hru, ne pro Google.
+    const tiny = () => { const s = root.screen; return Boolean(s && s.width > 0 && Math.min(s.width, s.height) < 600 && root.innerWidth > s.width * 1.5); };
+    const freshView = () => { if (tiny() && root.location.replace) root.location.replace(root.location.pathname + root.location.search); };
+
     const init = async () => {
         if (!isConfigured()) return getState();
         const params = takeHash();
@@ -106,6 +111,7 @@
             if (e && /^google/.test(e.message)) error = 'Přihlášení se nepodařilo dokončit. Zkus to prosím znovu.';
             if (e && /^(user|refresh) (400|401|403|404)$/.test(e.message)) { session = null; generation++; write(null); error = 'Přihlášení vypršelo, přihlas se znovu.'; }
         }
+        if (params && session) freshView();
         emit();
         return getState();
     };
