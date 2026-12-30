@@ -79,8 +79,8 @@ test('tapeta: tvorové stojí nohama na zemi místa (v pelíšku, na jeho předn
     assert.equal(fenix.sink, Nest.SPECIES.fenix.sink[5]);
     assert.ok(fenix.sink > 0);
     // Speciální domov s hlubším pelíškem: dospělý sedí níž než v dubu
-    const laguna = Tapeta.layout([{ species: 'zelvicka', phase: 5 }], 1170, 2532, 'laguna').creatures[0];
-    assert.ok(laguna.feet > one.creatures[0].feet + 50, 'v pláži sedí tvor hlouběji v pelíšku');
+    const svatyne = Tapeta.layout([{ species: 'yatagarasu', phase: 5 }], 1170, 2532, 'svatyne').creatures[0];
+    assert.ok(svatyne.feet > one.creatures[0].feet + 50, 've svatyni sedí tvor hlouběji v pelíšku');
 });
 
 test('tapeta: sousedé se překryjí nejvýš trochu a větší stojí vpředu', () => {

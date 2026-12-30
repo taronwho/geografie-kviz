@@ -2796,6 +2796,8 @@ button.pas-odkaz { text-decoration: underline; text-decoration-color: rgb(110 76
 .hn-sink-17 { --hn-sink: 17%; translate: var(--hn-dx, 0) var(--hn-sink); }
 .hn-sink-19 { --hn-sink: 19%; translate: var(--hn-dx, 0) var(--hn-sink); }
 .hn-sink-20 { --hn-sink: 20%; translate: var(--hn-dx, 0) var(--hn-sink); }
+.hn-dx-m14 { --hn-dx: -14%; translate: var(--hn-dx) var(--hn-sink, 0); }
+.hn-dx-m10 { --hn-dx: -10%; translate: var(--hn-dx) var(--hn-sink, 0); }
 .hn-dx-m7 { --hn-dx: -7%; translate: var(--hn-dx) var(--hn-sink, 0); }
 .hn-dx-m4 { --hn-dx: -4%; translate: var(--hn-dx) var(--hn-sink, 0); }
 .hn-dx-4 { --hn-dx: 4%; translate: var(--hn-dx) var(--hn-sink, 0); }

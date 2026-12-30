@@ -76,7 +76,7 @@ test('řada leží těsně pod čárou pelíšku, uvnitř scény a drží krok s
     const BG = { w: 1080, h: 1912 };
     for (const place of Nest.HOMES) {
         const p = messPlace(place);
-        assert.ok(p.y >= 1050 && p.y <= 1280, `${place}: čára ${p.y}`);
+        assert.ok(p.y >= 1000 && p.y <= 1280, `${place}: čára ${p.y}`);
         // Posun do strany stejný jako u tvora (nest-domovy-ui.js BED_X), jinak by řada ležela mimo pelíšek
         assert.equal(p.x || 0, DomovyUi.bedX(place), `${place}: posun x je v BED_X jiný, uprav MESS_PLACE`);
         for (const [what, dx, dy, w] of [...FRONT_ROW, ...BACK_ROWS, ...(p.more || [])]) {

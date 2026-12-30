@@ -210,26 +210,30 @@
     // v dubu. Mládě a vejce se zanoří úměrně své velikosti. Rovné plochy (leknín, list, kámen, polštář, kra, kmen), větev a pelíšky s vyšším
     // okrajem (lotos, květinové a ohnivé hnízdo) zůstávají na 0. nest-ui.js fitScene z toho dělá --hn-bed v px scény.
     const BED_PX = {
-        pravek: 82, jezirko: 0, prales: 0, zidka: 0, dvorek: 82, louka: 0, dilna: 0, hrad: 52, sopka: 50, sluj: 32, oaza: 98, laguna: 100,
-        kra: 0, utes: 43, nebesa: 78, lotos: 0, nora: 92, ohen: 0, stit: 50, horska: 0, savana: 40, potok: 30, kmen: 0, haj: 100, usvit: 76, vcelin: 54, jezero: 74, paseka: 88, svatyne: 98, tun: 38, tundra: 60, zeland: 50, koruna: 40, bazina: 50, sad: 88, vodopad: 80, mauricius: 98, hvezdnykruh: 96, pahorek: 93, duny: 103, ctyrlistky: 90, obsidian: 85, skaly: 85, tajne: 40, tunka: 0
+        pravek: 52, jezirko: 0, prales: 0, zidka: 0, dvorek: 82, louka: 0, dilna: 0, hrad: 52, sopka: 32, sluj: 32, oaza: 52, laguna: 62, kra: 0, utes: 43, nebesa: 78, lotos: 0, nora: 92, ohen: 12, stit: 50, horska: 22, savana: 22, potok: 26, kmen: 0, haj: 62, usvit: 76, vcelin: 54, jezero: 74, paseka: 52, svatyne: 48, tun: 42, tundra: 62, zeland: 62, koruna: 32, bazina: 48, sad: 72, vodopad: 42, mauricius: 62, hvezdnykruh: 62, pahorek: 58, duny: 68, ctyrlistky: 42, obsidian: 62, skaly: 62, tajne: 40, tunka: 0
     };
     const bedPx = (place) => (Domovy.artReady(place) && BED_PX[Domovy.artKey(place)]) || 0;
     // Svisle celá plocha: o kolik px pozadí stojí všichni (dospělý, mládě i vejce stejně) níž (kladné) nebo výš (záporné) než v dubu.
-    // Zídka: nohy v 1147 by byly na přední stěně kamene, deska nahoře má přední kraj asi v 1020–1068 (šikmo), tvor stojí na ní v 1060
-    // a hrana přední vrstvy po kraji desky mu kryje prsty, kde je kraj výš (přání hráče 21. 12. 2026). Dílna: horní plocha polštáře
-    // je asi v 997–1224 (zadní obrys až přední šev), nohy v 1147 by stály u předního švu, v 1110 stojí uprostřed polštáře (přání hráče
-    // 21. 12. 2026, robot). nest-ui.js fitScene: --hn-bed-y.
+    // Zídka: horní deska kamene sahá od zadního kraje asi v 940 po přední v 1020–1068 (šikmo), tvor stojí na ní v 1017. Dílna: horní
+    // plocha polštáře je asi v 997–1180, robot stojí uprostřed ní v 1077. nest-ui.js fitScene: --hn-bed-y.
     // Jezero: skalní tůňka, všichni jsou spodkem těla pod hladinou (přední vrstva scripts/hnizdo-tunka.py, čára ponoru 1150 px).
-    // Podvodní zahrada: rovný písek v kruhu z oblázků leží níž, vejce a dospělí jsou těsně za kamínky přední řady, potěr uprostřed písku.
-    // Novozélandský les: rovná vrstva listí leží níž, dospělý stojí v její přední půlce těsně za mechovým okrajem.
+    // Podvodní zahrada: rovný písek v kruhu z oblázků, všichni plavou nad jeho středem.
+    // Novozélandský les: rovná vrstva listí, všichni stojí u jejího středu.
     // Tajemná tůňka: vejce leží v důlku s oblázky, spodek má pod průsvitnou hladinou (DOMOV_WATER ve scripts/hnizdo-art.py).
     // Mládě patří doprostřed pelíšku, ne k přednímu okraji (hráč 29. 12. 2026, kachnátko): v malých a kulatých pelíšcích (dvorek, útes,
     // hrad, nora, podvodní zahrada, novozélandský les) je proto BED_Y záporné nebo menší a BED_PX o to větší. Dospělý tak stojí stejně
     // jako dřív a mládě o 20–25 px výš. V Tajemném hnízdě stojí všichni uprostřed prohlubně (asi 1050–1194 px).
-    const BED_Y = { zidka: -87, dilna: -37, tajne: -20, tunka: 45, jezero: 26, tun: 50, zeland: 20, dvorek: -35, utes: -25, hrad: -40, nora: -40, koruna: -30, hvezdnykruh: -30, pahorek: -5, duny: -45, ctyrlistky: -8, obsidian: -60, skaly: -60 };
+    // Střed pelíšku (hráč 30. 12. 2026: mládě ve svatyni se vznášelo, robot a kuře v sadu stáli moc vepředu, hnízda nejsou přesně uprostřed
+    // obrázku): všech 43 domovů je změřených na mřížce. Na rovném dně stojí tvor v jeho středu (dospělý o kousek níž, je větší), v hlubokém
+    // hnízdě hned za předním okrajem, jinak visí nad tmavou prohlubní. Kontrola scripts/hnizdo-usazeni.py po každém novém tvorovi i domově.
+    const BED_Y = {
+        zidka: -130, dilna: -70, tajne: -20, tunka: 45, jezero: 26, tun: -2, zeland: -37, dvorek: -35, utes: -25, hrad: -40, nora: -40, koruna: -7, hvezdnykruh: -32, pahorek: 12, duny: -43, ctyrlistky: 18, obsidian: -87, skaly: -72, pravek: 13, ohen: -37, sopka: -7, horska: -82, oaza: -2, savana: -2, potok: -9, laguna: -37, kmen: -25, haj: -37, paseka: -22, svatyne: 50, tundra: -52, bazina: -35, sad: -62, vodopad: -2, mauricius: -37
+    };
     const bedY = (place) => (Domovy.artReady(place) && BED_Y[Domovy.artKey(place)]) || 0;
     // Vodorovně: o kolik px pozadí je střed pelíšku vpravo od středu scény (x 540), tvor i vejce se posunou s ním (jinde 0)
-    const BED_X = { potok: 50, jezirko: 40, jezero: 14, tun: 12, tunka: 8 };
+    const BED_X = {
+        potok: 60, jezirko: 40, jezero: 14, tun: 30, tunka: 8, pravek: 15, dvorek: -18, ohen: 14, sopka: 18, horska: 12, savana: 15, paseka: 8, svatyne: 27, tundra: -8, zeland: 10, koruna: 12, vodopad: 8, mauricius: 10, ctyrlistky: 10, skaly: 10, utes: 8, nebesa: 8, usvit: 8, vcelin: 20
+    };
     const bedX = (place) => (Domovy.artReady(place) && BED_X[Domovy.artKey(place)]) || 0;
     // Domov bez výřezu (nový, obrázek přes celé pozadí): celý obraz
     const FRONT_BOX = [0, 0, 1, 1];

@@ -250,3 +250,14 @@ v odumřelém dřevě starých buků, larvy roháče v tlejícím dřevě (hlavn
   v Hnízdě není.“), `nest_market_house` počítá místo na horské louce a louce místo v kmeni a `tests/sql-nest-domovy.test.js`
   (porovnání s `Nest.DOMOV_IDS` a `SP_DOMOV`) neprojde. Dárky, výměny (sklad a les) a `bonus_progress` (JSON bez kontroly `w`)
   se nemění.
+
+### Střed hnízda (30. 12. 2026)
+
+Hráč našel tvory mimo střed: mládě ve Sluneční svatyni se vznášelo, robot a kuře v Sadu se zlatými jablky stáli moc vepředu a dospělý Ohnivák měl nohy na pravém okraji. Hnízda navíc nejsou přesně uprostřed obrázku. Všech 43 domovů je proto znovu změřených na mřížce:
+
+- **Rovné dno** (polštář, mech, písek, tráva): tvor stojí ve středu dna, dospělý o kousek níž, protože je větší.
+- **Hluboké hnízdo** (svatyně, úsvit, včelín): tvor stojí hned za předním okrajem. Kdyby stál dál, visel by nad tmavou prohlubní.
+- **Do strany** (`BED_X`): střed hnízda, ne střed obrázku.
+- **Ohnivák**: od fáze 3 se posouvá doleva (`dx` v `nest.js`), aby měl nohy blízko středu.
+
+Stejné usazení berou nepořádek, tapeta i přehled dne. Kontrola je v `scripts/hnizdo-usazeni.py` a je povinná po každém novém tvorovi a domově.

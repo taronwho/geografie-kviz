@@ -90,11 +90,13 @@
                 const tod = hour >= 7 && hour < 17 ? 'den' : (hour >= 17 && hour < 20) || (hour >= 5 && hour < 7) ? 'soumrak' : 'noc';
                 scene = Nest.sceneArt(home, tod);
                 const Domovy = root.MudrlantNestDomovyUi;
-                feet = 0.6 + (Domovy && Domovy.bedPx ? Domovy.bedPx(home) : 0) / 1912;
                 if (first && first.phase >= 1) {
                     const look = first.color && first.color !== 'puvodni' ? `${first.species}~${first.color}` : first.species;
                     const kind = Nest.SPECIES[first.species] || {};
                     creature = { art: Nest.owlArt(look, first.phase), eyes: Nest.owlArt(look, first.phase, 'stastne'), scale: [1, 0.5, 0.62, 0.74, 0.87, 1][first.phase] || 1, sink: Array.isArray(kind.sink) ? Number(kind.sink[first.phase]) || 0 : 0 };
+                }
+                if (Domovy && Domovy.bedPx) {
+                    feet = 0.6 + (Domovy.bedPx(home) * (creature ? creature.scale : 1) + Domovy.bedY(home)) / 1912;
                 }
             } catch (error) { /* bez Hnízda jen Mudrlant */ }
             return { scene, creature, feet };
