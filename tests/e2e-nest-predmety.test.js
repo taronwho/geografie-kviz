@@ -200,7 +200,7 @@ test('Hnízdo oddíl 138: nabídka dne, posouvané zboží a vitrína nálezů',
                     await shot(tab, `trznice-jidlo-${sfx}`);
                 }
             }
-            assert.deepEqual([...seen].sort(), Nest.marketItems(DAY).filter(id => !Nest.ITEMS[id].tone).sort(), 'v kategoriích je všechno zboží právě jednou');
+            assert.deepEqual([...seen].sort(), Nest.marketItems(DAY).slice().sort(), 'v kategoriích je všechno zboží právě jednou');
             // Co jídlo a hračka posílí
             await tab.click('[data-action="nest-market-cat"][data-cat="jidlo"]');
             await tab.waitForSelector('[data-market-cat="jidlo"]');
