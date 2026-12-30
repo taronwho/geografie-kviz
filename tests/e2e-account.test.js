@@ -288,7 +288,8 @@ test('Moje data, smazání účtu a právní stránky', { skip: !chromium && 'Pl
             const page = await open({ signedIn: false, viewport: { width: 360, height: 740 }, scheme });
             await page.goto('/soukromi.html');
             await page.tab.waitForSelector('#smazani');
-            assert.ok(await page.tab.locator('.doplnit').count() > 3, 'chybějící údaje jsou zvýrazněné');
+            assert.equal(await page.tab.locator('.doplnit').count(), 0, 'v zásadách nezůstalo nic k doplnění');
+            assert.ok(!(await page.tab.locator('.legal-page').innerText()).includes('DOPLNIT'), 'v zásadách nezůstalo nic k doplnění');
             assert.equal(await page.tab.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, 'soukromi.html: vodorovný posun');
             const bg = await page.tab.evaluate(() => getComputedStyle(document.querySelector('.legal-page > div')).backgroundColor);
             assert.equal(bg, scheme === 'dark' ? 'rgb(33, 35, 38)' : 'rgb(247, 246, 243)');
