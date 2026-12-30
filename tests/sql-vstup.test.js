@@ -40,7 +40,7 @@ test('SQL: vstup do účtu', { skip: !available && 'PostgreSQL není dostupný' 
     q(bootstrap);
     const schema = path.join(__dirname, '..', 'supabase', 'schema.sql');
     for (let run = 0; run < 2; run++) { const r = psql(dbName, '', schema); assert.equal(r.status, 0, r.stderr); }
-    assert.ok(Number(q('select schema_version()')) >= 141);
+    assert.ok(Number(q('select schema_version()')) >= 142);
     q(`insert into auth.users (id, email, raw_user_meta_data) values ('${USER}', 'jana.novakova@example.com', '{"full_name": "Jana Nováková"}')`);
 
     await t.test('nový účet má neutrální přezdívku', () => {

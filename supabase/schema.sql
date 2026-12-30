@@ -77,7 +77,7 @@ create policy "profiles: čtení pro přihlášené" on public.profiles for sele
 drop policy if exists "profiles: vlastní změna" on public.profiles;
 create policy "profiles: vlastní změna" on public.profiles for update to authenticated using (auth.uid() = id) with check (auth.uid() = id);
 
--- Při registraci nového účtu se profil založí s neutrální přezdívkou „Hráč 1234“ (schéma 141). Jméno ani e-mail z Googlu ostatní nikdy
+-- Při registraci nového účtu se profil založí s neutrální přezdívkou „Hráč 1234“ (schéma 142). Jméno ani e-mail z Googlu ostatní nikdy
 -- neuvidí, přezdívku si hráč vybere hned po přihlášení (vstup-ucet.js)
 create or replace function public.handle_new_user() returns trigger
 language plpgsql security definer set search_path = public as $$
@@ -1187,7 +1187,7 @@ $$;
 -- (j) Hnízdo: tvor doma dnes onemocní nebo mu hrozí odlet (nest_push_items, blok 62),
 -- (k) Hnízdo: přišel dárek od Mudrlanta nebo od kamaráda (nest_gift_push_items, blok 63),
 -- (l) přítel zve na Karetní duel a čeká v aplikaci (duel_invite_push_items, blok 102),
--- (m) provozovateli: někdo nahlásil hráče (report_push_items, blok 141).
+-- (m) provozovateli: někdo nahlásil hráče (report_push_items, blok 142).
 -- Jeden řádek na odběr (zařízení); z každého druhu nejvýš jedna věc na hráče a běh a nic, co téhož druhu dostal v poslední hodině
 -- (útoky a pozvánky v Dobývání: v posledních 10 minutách, období hry bývá jen hodina a pozvaný se má přidat, dokud je místo;
 -- kola v Dobývání a pozvánka na Karetní duel: v posledních 3 minutách, kolo rychlé hry trvá 5 minut a pozvánka platí 10).
@@ -1281,7 +1281,7 @@ begin
         -- (l) „Karel tě zve na Karetní duel“ (druh 'duel_invite', klíč dui:), blok 102
         select c.user_id, c.kind, c.title, c.body, c.url, c.dedupe_key, c.sort_at from public.duel_invite_push_items() c
         union all
-        -- (m) „Nahlášený hráč“ provozovateli (druh 'report', klíč rep:), blok 141
+        -- (m) „Nahlášený hráč“ provozovateli (druh 'report', klíč rep:), blok 142
         select c.user_id, c.kind, c.title, c.body, c.url, c.dedupe_key, c.sort_at from public.report_push_items() c
     ), fresh as (
         select i.*, row_number() over (partition by i.user_id, i.kind order by i.sort_at, i.dedupe_key) as rn
@@ -12573,6 +12573,9 @@ language sql immutable set search_path = public as $$
                 ('penkava', 'bezne', 70, 'malba', '[]', false, false),
                 ('parukarka', 'bezne', 70, 'malba', '[]', false, false),
                 ('mlynarik', 'bezne', 70, 'malba', '[]', false, false),
+                ('zvonek', 'bezne', 70, 'malba', '[]', false, false),
+                ('cizek', 'bezne', 70, 'malba', '[]', false, false),
+                ('dlask', 'bezne', 70, 'malba', '[]', false, false),
                 ('chameleon', 'vzacne', 70, 'malba', '[]', false, false), ('jesterka', 'bezne', 70, 'malba', '[]', false, false),
                 ('uzovka', 'vzacne', 70, 'malba', '[]', false, false), ('varan', 'vzacne', 70, 'malba', '[]', false, false),
                 ('tlustozoby', 'vzacne', 70, 'malba', '[]', false, false), ('kvesal', 'vzacne', 70, 'malba', '[]', false, false),
@@ -12701,7 +12704,7 @@ language sql immutable set search_path = public as $$
             "americky", "sykora", "kos", "vrabec", "cap", "vlastovka", "kachna", "cervenka", "stehlik", "sojka", "straka",
             "strakapoud", "holub", "brhlik", "postolka", "havran", "rousny", "belavy", "krahujova", "snezna", "bradaty", "vyr",
             "blakiston", "trpaslici", "lednacek", "tukan", "plamenak", "papuchalk", "kivi", "pav", "kolibrik", "husa", "labut",
-            "pelikan", "kakadu", "ara", "krkavec", "alkoun", "drozd", "cetie", "emu", "tinama", "sokol", "kulik", "vlhovec", "dudek", "vlha", "modrinka", "penkava", "parukarka", "mlynarik",
+            "pelikan", "kakadu", "ara", "krkavec", "alkoun", "drozd", "cetie", "emu", "tinama", "sokol", "kulik", "vlhovec", "dudek", "vlha", "modrinka", "penkava", "parukarka", "mlynarik", "zvonek", "cizek", "dlask",
             "chameleon", "jesterka", "uzovka", "varan", "gekon", "agama", "tlustozoby", "kvesal", "mandelik", "mandarinka", "kareta", "konik", "mlok", "strasna", "dvoubarva", "barvirska", "trojbarva", "rohatka", "koi",
             "beruska", "vazka", "svetluska", "tarantule",
             "rohac", "snek", "rumenice", "tesarik", "golias", "chobotnice"]'::jsonb)
@@ -18967,7 +18970,7 @@ exception when others then raise notice 'Úklid převodů se do pg_cron nezapsal
 end $$;
 -- ===== 125: Převod hry na novou adresu — KONEC BLOKU =====
 
--- ===== 141: Vstup do účtu: věk, podmínky a doby uložení =====
+-- ===== 142: Vstup do účtu: věk, podmínky a doby uložení =====
 -- docs/sovicka/189-vstup-do-uctu.md. account_terms drží jen to, že hráč potvrdil věk aspoň 16 let a kterou verzi podmínek přijal. Datum
 -- narození se na server neposílá. osobni_uklid() maže osobní údaje, kterým vypršela doba ze zásad (soukromi.html).
 create table if not exists public.account_terms (
@@ -19036,7 +19039,7 @@ do $$ begin
     if to_regnamespace('cron') is not null then execute $q$select cron.schedule('osobni-uklid', '37 * * * *', 'select public.osobni_uklid()')$q$; end if;
 exception when others then raise notice 'Úklid osobních údajů se do pg_cron nezapsal: %', sqlerrm;
 end $$;
--- ===== 141: Vstup do účtu: věk, podmínky a doby uložení — KONEC BLOKU =====
+-- ===== 142: Vstup do účtu: věk, podmínky a doby uložení — KONEC BLOKU =====
 
 -- ===== 129: Dobývání – další kolo začne v rychlé hře samo (docs/sovicka/167-dobyvani-revize.md) — ZAČÁTEK BLOKU =====
 -- Rychlá hra = kolo po 5 nebo 10 minutách ('min5', 'min10'). Jakmile kolo dohrají všichni, začne odpočet 5 s (conquest_round_countdown) do dalšího
@@ -19247,12 +19250,13 @@ revoke all on function public.conquest_round_fast(public.conquest_games), public
 -- 140: vzácní tvorové gekon leopardí, agama vousatá, alkoun tlustozobý, kvesal chocholatý, mandelík fialovoprsý a kachnička mandarinská,
 --     domov Vyhřáté skály a 32 vzorů vajec (nest_admin_catalog, nest_domov_of, nest_domov_ids, nest_market_find), viz
 --     docs/sovicka/193-gekon-a-agama.md a 195-vzory-na-vejce.md.
--- 141: vstup do účtu (account_terms, my_terms, accept_terms), první přezdívka nového účtu je „Hráč 1234“ místo jména z Googlu, úklid osobních
---     údajů podle dob v zásadách (osobni_uklid), upozornění provozovateli na nahlášeného hráče (report_push_items), viz blok 141
+-- 141: zvonek zelený, čížek lesní a dlask tlustozobý (ptáci z ČR) v katalogu Hnízda (nest_admin_catalog: species i real), viz docs/sovicka/196-zvonek-cizek-dlask.md.
+-- 142: vstup do účtu (account_terms, my_terms, accept_terms), první přezdívka nového účtu je „Hráč 1234“ místo jména z Googlu, úklid osobních
+--     údajů podle dob v zásadách (osobni_uklid), upozornění provozovateli na nahlášeného hráče (report_push_items), viz blok 142
 --     a docs/sovicka/189-vstup-do-uctu.md.
 delete from public.conquest_games g where g.status = 'lobby' and g.preset in ('cesko-12h', 'afrika-7d')
     and not exists (select 1 from public.conquest_players c where c.game_id = g.id);
 create or replace function public.schema_version() returns integer
-language sql immutable as $$ select 141 $$;
+language sql immutable as $$ select 142 $$;
 revoke all on function public.schema_version() from public, anon;
 grant execute on function public.schema_version() to authenticated;
