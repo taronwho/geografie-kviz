@@ -325,7 +325,7 @@ test('Kamarádské sázky', { skip: !chromium && 'Playwright není nainstalovan�
             assert.match(await compact(tab, '[data-stake-note]'), /nejvýš o 30 XP: víc XP za posledních 7 dní nemáš/);
             // Klepnutí na vklad nad limit (Playwright tlačítko s aria-disabled sám neklepne)
             await tab.$eval('[data-stake-pick="50"]', el => el.click());
-            await tab.waitForFunction(() => /nejvýš 30 XP/.test(document.querySelector('[data-stake-note]').textContent));
+            await tab.waitForFunction(() => /nejvýš o 30 XP/.test(document.querySelector('[data-stake-note]').textContent));
             assert.equal(await tab.getAttribute('[data-stake-pick="0"]', 'aria-pressed'), 'true', 'vklad nad limit se nevybere');
             await tab.click('[data-stake-pick="25"]');
             assert.equal(await tab.getAttribute('[data-stake-pick="25"]', 'aria-pressed'), 'true');
@@ -498,7 +498,7 @@ test('Kamarádské sázky', { skip: !chromium && 'Playwright není nainstalovan�
             assert.equal(await tab.locator('[data-stake-pick][data-stake-unit="f"]').count(), 4);
             assert.equal(await tab.getAttribute('[data-stake-pick="50"][data-stake-unit="f"]', 'aria-disabled'), 'true', '50 peříček nad limitem 40');
             await tab.$eval('[data-stake-pick="50"][data-stake-unit="f"]', el => el.click());
-            await tab.waitForFunction(() => /nejvýš 40 peříček/.test(document.querySelector('[data-stake-note]').textContent));
+            await tab.waitForFunction(() => /nejvýš o 40 peříček/.test(document.querySelector('[data-stake-note]').textContent));
             await tab.click('[data-stake-pick="25"][data-stake-unit="f"]');
             assert.equal(await tab.getAttribute('[data-stake-pick="25"][data-stake-unit="f"]', 'aria-pressed'), 'true');
             assert.equal(await tab.getAttribute('[data-stake-pick="25"][data-stake-unit="xp"]', 'aria-pressed'), 'false');
