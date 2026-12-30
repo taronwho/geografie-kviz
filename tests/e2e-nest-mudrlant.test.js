@@ -473,7 +473,7 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             await tab.selectOption('#mudr-wrap', 'slavnostni');
             await tab.waitForSelector('#dialog-overlay [data-mudr-wrap-art="slavnostni"] img[src="icons/hnizdo/darek-slavnostni.webp"]');
             await tab.fill('#mudr-note', 'Díky za hraní');
-            assert.match(await tab.textContent('#dialog-overlay [data-mudr-preview="tvor"]'), /Super vzácné[^]*Fénix/);
+            assert.match(await tab.textContent('#dialog-overlay [data-mudr-preview="tvor"]'), /Legendární[^]*Fénix/);
             // V dlaždici jeho skutečná karta (styl Zlato, mrknutí); ve výběru je nahoře velká s vodoznakem Náhled
             await tab.waitForSelector(`${slot('card')} [data-mudr-card="zlato"][data-kn-drawn="1"]`, { timeout: 20000 });
             await openSlot(tab, 'card');
@@ -1218,7 +1218,7 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
         assert.deepEqual([await tap(), await tap()], ['burst', 'small']);
         assert.deepEqual(await tab.$$eval('#nest-unwrap [data-vd-small] .vd-item b', els => els.map(el => el.textContent)), ['55×', '35×', '40×', '4×', '1×']);
         assert.deepEqual(await tab.evaluate(() => { const box = document.getElementById('nest-unwrap'); while (box.dataset.unwrap === 'small') box.click(); return [box.dataset.unwrap, box.querySelector('[data-vd-title]').textContent.trim(), box.querySelectorAll('[data-vd-hero] .vd-pic').length]; }), ['hero', 'Pomůcky do her', 3]);
-        await tab.waitForFunction(() => /Super vzácné vejce/.test(document.querySelector('#nest-unwrap [data-vd-title]').textContent));
+        await tab.waitForFunction(() => /Legendární vejce/.test(document.querySelector('#nest-unwrap [data-vd-title]').textContent));
         assert.match(await tab.textContent('#nest-unwrap [data-vd-hero]'), /Co se z něj vylíhne, ukáže až líhnutí\./);
         assert.doesNotMatch(await tab.evaluate(() => document.querySelector('#nest-unwrap [data-vd-hero]').outerHTML), /dráč|dracek|pulnocni/i, 'kdo se vylíhne, je překvapení');
         await tab.waitForTimeout(1300);
