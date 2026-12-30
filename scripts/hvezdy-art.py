@@ -1,4 +1,4 @@
-"""Panel s hvězdami u božského vejce (docs/obrazky/150-hvezdna-obloha.md): malby branding/hvezdy/*.webp → icons/hvezdy/.
+"""Panel s hvězdami u božského vejce (docs/obrazky/154-hvezdna-obloha.md): malby branding/hvezdy/*.webp → icons/hvezdy/.
 Obloha se jen zmenší, hvězdě se odstraní bílé pozadí a ořízne se na čtverec. Spouští se bez parametrů, potřebuje ImageMagick."""
 import pathlib, subprocess
 SRC, OUT = pathlib.Path('branding/hvezdy'), pathlib.Path('icons/hvezdy')
