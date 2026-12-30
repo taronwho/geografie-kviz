@@ -30,7 +30,7 @@
         prenos prenosZapis prenosKod prenosMisto prenosZkouska`);
     const WAIT = names('pendingChallenge pendingConquest pendingGroup referral nickPending quizLogin weekendLogin');
     const TEST = names('dev avatarTest faktTest framesTest giftPopupTest newsTest');
-    const SIGN = names('auth nav accountDeleted');
+    const SIGN = names('auth nav accountDeleted prihlaseni');
     const PREFIX = { [`${P}dev.`]: 'TEST', [`${P}answerStats.topic.`]: 'PHONE', [BUNDLE]: 'OWN' };
 
     const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
