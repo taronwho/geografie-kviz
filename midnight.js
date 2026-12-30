@@ -196,7 +196,7 @@
             </div>`;
     };
     // Věta ve výsledku podle výsledku a vejce (reward: { place: 'nest' | místo | 'sklad', where } nebo null, had = vejce už bylo dřív,
-    // open = ještě jde hrát znovu). Novoroční vejce se zahřívá v Tajemném hnízdě (oddíl 72): where z nest-ui.js („v Tajemném hnízdě“)
+    // open = ještě jde hrát znovu). Novoroční vejce se zahřívá na Čtyřlístkové louce (oddíl 183): where z nest-ui.js („na čtyřlístkové louce“)
     const verdictText = ({ score, reward = null, had = false, open = true }) => {
         if (score < PASS) {
             const cheer = score >= PASS - 1 ? 'Tak blízko!' : score >= PASS - 3 ? 'Pěkná hra!' : 'Nevadí, začátek je za tebou.';

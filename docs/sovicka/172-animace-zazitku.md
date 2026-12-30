@@ -75,4 +75,4 @@ Druhá dávka má čtyři nové zvuky prostředí z ElevenLabs (29. 12. 2026, mo
 
 **Přibylo 30. 12. 2026:** zážitek má zatím jen obrázek a text, animaci je potřeba dodělat i pro nové domovy Bažina (Hydra), Sad se zlatými
 jablky (Ohnivák), Vodopád v soutěsce (čínský drak) a Ostrovní les (dodo) a pro baziliška v Hradní zřícenině, Bennu v Pouštní oáze
-a origami ptáčka ve Vynálezcově dílně.
+a origami ptáčka ve Vynálezcově dílně. Želvička má od 30. 12. 2026 Čtyřlístkovou louku a péči Hledat čtyřlístek, také zatím bez animace.
