@@ -566,6 +566,16 @@ for _n, _base, _eyes in (
     ('modrinka-3', {**_CERNY_S, 'w': 5.5, 'vicko': ((140, 140, 155), 0.24)}, [{'ell': (653.5, 318.5, 25.0, 23.0), 'kuze': (609, 309)}]),
     ('modrinka-4', {**_CERNY_S, 'w': 5.5, 'vicko': ((130, 130, 145), 0.16)}, [{'ell': (640.0, 269.0, 28.0, 26.5), 'kuze': (596, 260)}]),
     ('modrinka-5', {**_CERNY_S, 'w': 5.5, 'vicko': ((130, 130, 145), 0.16)}, [{'ell': (619.0, 242.5, 28.5, 26.0), 'kuze': (575, 235)}]),
+    ('penkava-1', {**_KOI, 'w': 5.0, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (547.5, 528.0, 22.0, 19.5)}]),
+    ('penkava-2', {**_KOI, 'w': 5.0, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (571.5, 449.0, 21.0, 19.5)}]),
+    ('penkava-3', {**_KOI, 'w': 5.0, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (594.0, 372.0, 22.5, 20.5)}]),
+    ('penkava-4', {**_KOI, 'w': 5.0, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (556.0, 318.5, 24.5, 20.5)}]),
+    ('penkava-5', {**_KOI, 'w': 5.0, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (610.0, 271.0, 26.5, 23.5)}]),
+    ('parukarka-1', {**_KOI, 'w': 4.5, 'grow': 5, 'line': (62, 24, 34)}, [{'ell': (560.0, 548.5, 16.5, 15.0), 'kuze': (572, 596)}]),
+    ('parukarka-2', {**_KOI, 'w': 4.5, 'grow': 5, 'line': (62, 24, 34)}, [{'ell': (567.5, 494.5, 18.0, 17.0), 'kuze': (551, 518)}]),
+    ('parukarka-3', {**_KOI, 'w': 5.0, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (574.0, 438.0, 21.5, 19.5), 'kuze': (590, 486)}]),
+    ('parukarka-4', {**_KOI, 'w': 5.0, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (577.5, 409.5, 21.0, 19.0), 'kuze': (561, 437)}]),
+    ('parukarka-5', {**_KOI, 'w': 5.0, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (588.5, 402.0, 22.0, 20.5), 'kuze': (604, 450)}]),
 ):
     EYES[f'hnizdo-{_n}'] = {'make': VSE, 'base': _base, 'eyes': _eyes}
 # Modřinka: víčko pokračuje v tmavém pruhu přes oko, prstenec kolem oka je ale hlavně obrys oka a světlé tváře. Místo je kousek pruhu
@@ -1175,6 +1185,12 @@ SPECKS_KEEP = [
     ('hnizdo-pustovka-3', 118, 172, 16, 'chmýří, které mláděti při pelichání odstává'),
     ('hnizdo-sycek-3', 111, 301, 14, 'pírko, které mláděti při pelichání odstává'),
     ('hnizdo-americky-3', 130, 278, 14, 'pírko, které mláděti při pelichání odstává'),
+    ('hnizdo-parukarka-1', 248, 248, 14, 'jemné peří chocholky u světlého lemu'),
+    ('hnizdo-parukarka-2', 310, 326, 22, 'jemná kresba peří na bílé hrudi'),
+    ('hnizdo-parukarka-2', 302, 354, 20, 'jemná kresba peří na bílé hrudi'),
+    ('hnizdo-parukarka-3', 262, 180, 12, 'tmavá skvrnka peří chocholky u světlého lemu'),
+    ('hnizdo-parukarka-3', 326, 304, 18, 'jemná kresba peří na bílé hrudi'),
+    ('hnizdo-parukarka-5', 338, 288, 16, 'jemná kresba peří na bílé hrudi'),
 ]
 
 

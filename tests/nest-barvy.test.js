@@ -417,5 +417,6 @@ test('obrázky: vzhled druh~barva vede na přebarvené obrázky ve stejném rám
     // 225 MiB: od 25. 12. 2026 Lochneska a jednorožec (oddíl 115) a osm vzácných ptáků s pestrými vejci (alkoun, drozd, cetie, emu, tinama, sokol, kulík, vlhovec; oddíl 117,
     // ~26 MiB pro všech 8 druhů ve všech barvách a vrstvách), celkem asi 215,4 MiB. Hráč dál stahuje jen barvu svého tvora.
     // 265 MiB: od 27. 12. 2026 koník, mlok, 5 žab a Yatagarasu (oddíl 125, celkem asi 237 MiB) a od 28. 12. 2026 čtyři dinosauři, kapr koi a krevetka (oddíl 126, odhad +17 MiB).
-    assert.ok(total < 265 * 1024 * 1024, `icons/hnizdo/barvy celkem ${total} B`);
+    // 295 MiB: od 30. 12. 2026 pěnkava obecná a sýkora parukářka (schéma 135, oddíl 183, celkem asi 267 MiB) s rezervou pro další ptáky z ČR.
+    assert.ok(total < 295 * 1024 * 1024, `icons/hnizdo/barvy celkem ${total} B`);
 });

@@ -61,8 +61,10 @@
         modrinka: [147, 147, 365, 448, 134, 133, 378, 461, 1],
         palena: [121, 85, 391, 449, 108, 72, 404, 461, 1],
         papuchalk: [125, 83, 388, 447, 111, 70, 401, 461, 1],
+        parukarka: [147, 146, 365, 448, 134, 133, 378, 461, 1],
         pav: [129, 102, 383, 447, 116, 88, 396, 461, 1],
         pelikan: [131, 91, 381, 446, 117, 76, 396, 461, 0],
+        penkava: [147, 146, 365, 448, 134, 133, 378, 461, 1],
         plamenak: [133, 104, 379, 446, 119, 89, 393, 461, 1],
         postolka: [123, 109, 389, 448, 110, 96, 402, 461, 1],
         pustik: [124, 121, 388, 447, 110, 107, 402, 461, 0],
@@ -101,7 +103,7 @@
     };
     const STD = [72, 14, 440, 498];
     const OVAL = [121, 89, 391, 439];
-    const KREM = ['brylaty', 'chameleon', 'husa', 'jesterka', 'kareta', 'papuchalk', 'pav', 'pustovka', 'snek', 'svetluska', 'tesarik', 'uzovka', 'varan', 'vyr'];
+    const KREM = ['brylaty', 'chameleon', 'husa', 'jesterka', 'kareta', 'papuchalk', 'parukarka', 'pav', 'pustovka', 'snek', 'svetluska', 'tesarik', 'uzovka', 'varan', 'vyr'];
     // NATER-KONEC
     const SIZE = 512;
     // O kolik smí být vzor v jednom směru natažený víc než v druhém (puntíky zůstanou kulaté), zbytek ořízne skořápka
